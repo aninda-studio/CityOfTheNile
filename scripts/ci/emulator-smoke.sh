@@ -17,6 +17,9 @@ adb shell dumpsys package com.android.webview 2>/dev/null | grep -m1 versionName
 adb shell dumpsys package com.google.android.webview 2>/dev/null | grep -m1 versionName || true
 echo "::endgroup::"
 
+# Skip Android's one-off "Viewing full screen" hint so screenshots show the game.
+adb shell settings put secure immersive_mode_confirmations confirmed || true
+
 adb install -r "$APK" || { echo "::error::APK install failed"; exit 1; }
 adb logcat -c || true
 adb shell am start -W -n "$PKG/$ACTIVITY" --es nile_args "selftest=1" || { echo "::error::Could not start the app"; exit 1; }
