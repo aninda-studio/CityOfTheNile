@@ -1,0 +1,273 @@
+# Builds, tests and packages Civilization of the Nile on GitHub's hosted runners.
+#
+#   web       type-check, lint, unit and simulation tests, production build,
+#             browser tests on emulated phones (Playwright + Chromium)
+#   android   packages the web build into the Android app (debug and release APKs),
+#             runs Android Lint and checks the package requests no permissions
+#   emulator  boots an open-source Android (AOSP) emulator, installs the APK,
+#             runs the game's built-in self-test and keeps screenshots
+#   preview   publishes the newest build of the default branch as a pre-release
+#   pages     publishes the playable web build to GitHub Pages (if Pages is enabled)
+#
+# Every tool used here is free and open-source software.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit and simulation tests
+        run: npm test
+
+      - name: Build the web bundle
+        run: npm run build
+
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests on emulated phones
+        run: npm run test:e2e
+
+      - name: Keep the web bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-bundle
+          path: dist/
+          if-no-files-found: error
+
+      - name: Keep browser test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+  android:
+    name: Android build
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Release signing is optional: it is used only when the repository owner has added
+      # these secrets. Without them the release APK is signed with a throw-away debug key.
+      HAS_SIGNING_KEY: ${{ secrets.NILE_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Fetch the web bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: web-bundle
+          path: android/app/src/main/assets/www
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Work out the version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "NILE_VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
+          echo "NILE_VERSION_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "Version $VERSION (build $GITHUB_RUN_NUMBER)"
+
+      - name: Prepare release signing
+        if: env.HAS_SIGNING_KEY == 'true'
+        env:
+          NILE_KEYSTORE_BASE64: ${{ secrets.NILE_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$NILE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "NILE_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Lint and assemble the APKs
+        working-directory: android
+        env:
+          NILE_KEYSTORE_PASSWORD: ${{ secrets.NILE_KEYSTORE_PASSWORD }}
+          NILE_KEY_ALIAS: ${{ secrets.NILE_KEY_ALIAS }}
+          NILE_KEY_PASSWORD: ${{ secrets.NILE_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:lintDebug :app:assembleDebug :app:assembleRelease
+
+      - name: Check the package (no permissions, expected Android versions)
+        run: bash scripts/ci/check-apk.sh android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Collect the APKs
+        run: |
+          mkdir -p apk
+          cp android/app/build/outputs/apk/release/app-release.apk "apk/civilization-of-the-nile-${NILE_VERSION_NAME}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "apk/civilization-of-the-nile-${NILE_VERSION_NAME}-debug.apk"
+          (cd apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Keep the APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-apk
+          path: apk/
+          if-no-files-found: error
+
+      - name: Keep the Android Lint report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-lint
+          path: android/app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+
+  emulator:
+    name: Android emulator test
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch the APKs
+        uses: actions/download-artifact@v8
+        with:
+          name: android-apk
+          path: apk
+
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the game on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -camera-back none
+          script: bash scripts/ci/emulator-smoke.sh "$(ls apk/*-debug.apk | head -n 1)"
+
+      - name: Keep emulator screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-results
+          path: emulator-artifacts/
+          if-no-files-found: ignore
+
+  preview:
+    name: Publish preview build
+    needs: [web, android, emulator]
+    # The emulator is the slowest and least predictable job: publish even if it fails, and
+    # say so in the notes, as long as the build itself succeeded.
+    if: >-
+      always() && needs.android.result == 'success' && github.event_name == 'push'
+      && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Assemble the files to publish
+        run: |
+          mkdir -p out
+          cp artifacts/android-apk/*.apk artifacts/android-apk/SHA256SUMS.txt out/
+          (cd artifacts/web-bundle && zip -q -r ../../out/civilization-of-the-nile-web.zip .)
+          if [ -d artifacts/emulator-results ]; then
+            (cd artifacts/emulator-results && zip -q -r ../../out/emulator-test-results.zip .)
+            for f in artifacts/emulator-results/*.png; do [ -f "$f" ] && cp "$f" "out/emulator-$(basename "$f")"; done
+          fi
+          if [ -d artifacts/browser-test-results ]; then
+            (cd artifacts/browser-test-results && zip -q -r ../../out/browser-test-results.zip .)
+          fi
+          ls -la out
+
+      - name: Publish as the "preview" pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EMULATOR_RESULT: ${{ needs.emulator.result }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          {
+            echo "Automatic build of the latest development version (${VERSION}, commit ${GITHUB_SHA::7})."
+            echo
+            echo "- **Android:** download the \`.apk\` file (not the \`-debug\` one) and open it on your phone."
+            echo "- **Web:** unzip \`civilization-of-the-nile-web.zip\` and open \`index.html\` through any local web server."
+            echo
+            echo "Checks on this build: web tests passed; Android build passed; emulator test: ${EMULATOR_RESULT}."
+            echo
+            echo "This build is signed with a temporary key. To install a newer build over it you may need to uninstall the old one first (export your saved games from the game's settings beforehand)."
+          } > notes.md
+          gh release delete preview --yes --cleanup-tag 2>/dev/null || true
+          sleep 3
+          gh release create preview out/* --prerelease --target "$GITHUB_SHA" \
+            --title "Latest development build" --notes-file notes.md
+
+  pages:
+    name: Publish the web build to GitHub Pages
+    needs: web
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Pages has to be switched on once by the repository owner (Settings > Pages > Source:
+    # GitHub Actions). Until then this job fails harmlessly and nothing else is affected.
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-bundle
+          path: site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

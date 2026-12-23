@@ -1,0 +1,30 @@
+# Node / web build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+blob-report/
+.vite/
+
+# Android build
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+android/.kotlin/
+android/captures/
+android/app/src/main/assets/www/
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# Editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

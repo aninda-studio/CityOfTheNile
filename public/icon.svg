@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Civilization of the Nile">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14304d"/>
+      <stop offset="0.55" stop-color="#2c5a7a"/>
+      <stop offset="1" stop-color="#e9a75a"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" rx="22" fill="url(#sky)"/>
+  <circle cx="54" cy="44" r="15" fill="#f4c55a"/>
+  <path d="M54 36 30 70h30z" fill="#e8b65c"/>
+  <path d="M54 36l6 34h18z" fill="#b9792e"/>
+  <rect x="26" y="70" width="56" height="10" fill="#2e8fa6"/>
+  <path d="M31 75q4-3 8 0t8 0 8 0 8 0 8 0 8 0" fill="none" stroke="#bfe8ee" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
