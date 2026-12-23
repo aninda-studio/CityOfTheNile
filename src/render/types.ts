@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Contract between the map renderer (src/render, src/art) and the app (src/app, src/ui, src/input).
+import type { BuildingId, GameState, PaintTool, PlacementCheck, ReachId, SimContext } from '../core/types';
+
+/** World units are pixels at zoom 1. A tile is TILE by TILE world pixels; tile (x, y) starts at (x * TILE, y * TILE). */
+export const TILE = 32;
+export const ZOOM_MIN = 0.45;
+export const ZOOM_MAX = 3;
+
+export interface Camera {
+  /** World position shown at the centre of the view. */
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export type Lens = 'none' | 'flood' | 'fertility' | 'water' | 'reach';
+
+export type Ghost =
+  | { kind: 'building'; b: BuildingId; x: number; y: number; check: PlacementCheck }
+  | { kind: 'paint'; tool: PaintTool; tiles: number[]; ok: boolean[] };
+
+export interface RenderOptions {
+  lens: Lens;
+  /** Flood height in cubits shown by the flood lens. */
+  lensLevel: number;
+  /** Which service the reach lens shows. */
+  lensReach: ReachId;
+  ghost: Ghost | null;
+  /** Id of the selected building, or 0. */
+  selectedId: number;
+  /** Tile to mark (for example where an alert points), or -1. */
+  markTile: number;
+  /** Milliseconds of animation time (stops while paused only if reducedMotion is set). */
+  timeMs: number;
+  /** How far the present day has run, 0..1, for smooth movement between steps. */
+  dayFraction: number;
+  reducedMotion: boolean;
+}
+
+export interface MapRenderer {
+  readonly camera: Camera;
+  /** Call when the canvas's CSS size or the device pixel ratio changes. */
+  resize(cssWidth: number, cssHeight: number, dpr: number): void;
+  render(s: GameState, ctx: SimContext, o: RenderOptions): void;
+  /** Tile under a point given in CSS pixels relative to the canvas; may lie off the map. */
+  tileAt(sx: number, sy: number): { x: number; y: number };
+  /** Centre of a tile in CSS pixels relative to the canvas. */
+  screenOf(tx: number, ty: number): { x: number; y: number };
+  panBy(dxCss: number, dyCss: number): void;
+  /** Zoom by `factor` keeping the point (sx, sy) fixed on screen. */
+  zoomAt(sx: number, sy: number, factor: number): void;
+  centreOn(tx: number, ty: number): void;
+  /** Keep the camera inside the map. */
+  clamp(s: GameState): void;
+  /** Drop cached drawings (after loading another game). */
+  reset(): void;
+  destroy(): void;
+}
