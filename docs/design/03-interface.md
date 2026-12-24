@@ -64,7 +64,7 @@ Up to three lines under the top strip, most serious first, each with an icon and
 
 ### Right-hand column
 
-- **Lens** button: opens a small menu (none, flood, fertility, water, reach). The flood lens has a stepper from 10 to 22 cubits and a line of text: "A flood of 17 cubits would cover the marked ground." The reach lens asks which service.
+- **Lens** button: opens a small menu (none, flood, water, reach). The flood lens has a stepper from 10 to 22 cubits and a line of text: "A flood of 17 cubits would cover the marked ground." The reach lens asks which service.
 - **Speed**: pause, 1, 3, 8, as one control that shows the present speed. A second tap on the present speed pauses.
 - **Menu**: the pause menu (resume, save, load, settings, history card, leave the mission).
 
@@ -94,7 +94,7 @@ A tap on a category opens a sheet of large tiles, two to a row in portrait: the 
 
 - A tap on a building opens its card as a sheet: name and level, a status line, the lines of detail from its view, the one thing that would help most, how many hands it has of how many it wants, and buttons: pause work, demolish (asks first), and a link where it helps (a dock to the trade panel, a school to knowledge, a great work to its stages).
 - A home's card lists the needs of its present level and of the next, each met or not, with where to get what is missing.
-- A tap on open ground opens a small card: what the ground is, at what flood height it goes under water, how fertile and how moist it is, and what is growing.
+- A tap on open ground opens a small card: what the ground is, at what flood height it goes under water, how moist it is, and what is growing.
 - The card closes with its close button, a tap on the map, or the back button.
 
 ### Panels

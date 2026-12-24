@@ -8,7 +8,7 @@
 - **Middle Kingdom (c. 2055–1650 BC).** A strong central state: a new Residence at Itjtawy, reclamation in the Faiyum, the planned town at Lahun, a chain of forts in Nubia, and expeditions to mines, quarries and Punt.
 - **Second Intermediate Period (c. 1650–1550 BC).** Levantine "Hyksos" kings at Avaris, Kerma in the south, Thebes between them. The horse and chariot, composite bow and better bronze are traditionally credited to this period; the evidence is weaker than older books say.
 - **New Kingdom (c. 1550–1069 BC).** Empire in Nubia and the Levant; Hatshepsut's Punt voyage, obelisks and terraced temple; Akhenaten's new capital; Ramesses II, Kadesh and the Hittite treaty; then the Sea Peoples, the first recorded strike, tomb robberies and the rise of the priests of Amun.
-- **For the two missions.** Section 6.5 (the Faiyum, c. 1850 BC; the designer's ruling has since moved it to Senusret II, c. 1880 BC, and 6.5 says what that changes) and section 6.6 (Waset under Hatshepsut, c. 1470 BC) list what a writer can state, what did not yet exist and where the evidence is thin.
+- **For the two missions.** Section 6.5 (the Faiyum, c. 1850 BC; the designer's ruling has since moved it to Senusret II, c. 1875 BC (at first c. 1880 BC), and 6.5 says what that changes) and section 6.6 (Waset under Hatshepsut, c. 1470 BC) list what a writer can state, what did not yet exist and where the evidence is thin.
 - **Caution.** Nearly every source is a Wikipedia article read through an automated summary; dates are approximate and chronologies differ. See "Gaps and unverified points".
 
 ## Terms used
@@ -472,7 +472,7 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 
 **Thin evidence, plainly.** (1) No ancient text describing the works was found; dykes, sluices and a regulator at Lahun are modern reconstruction. (2) The area reclaimed is unknown. (3) Nothing found links Senusret III in person to the Faiyum, so a mission set c. 1850 BC should present the scheme as his father's project continuing, or move a few decades to Amenemhat III. (4) The population of Lahun is an estimate.
 
-**After the designer's ruling (24 December 2026): the mission is set under Senusret II, c. 1880 BC.** What changes in the table above:
+**After the designer's ruling (24 December 2026): the mission is set under Senusret II, c. 1880 BC.** (The ruling was later settled at c. 1875 BC, which lies inside his reign on the dates this project uses, c. 1877–1870 BC; nothing else in this table changes.) What changes in the table above:
 
 | Point | At c. 1880 BC |
 |---|---|

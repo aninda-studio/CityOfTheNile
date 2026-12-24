@@ -56,26 +56,120 @@ Still to make:
 
 ## For mission authors (from the integrator's town of twelve years)
 
-- A dry strip six tiles wide holds a town of about 250 people and no more. A mission that asks for more needs wider dry ground, a second bank with a ferry, or mounds.
-- A mastaba needs limestone, which needs a quarry, the discovery of stone masonry and copper tools. Without a school that took four years. A mission that asks for an early great work must grant the discovery or stock the stone.
+- A strip of dry ground six tiles wide holds a town of about 250 people and no more (measured on the old land; since the land was redrawn the dry ground is the river bank: see the last section). A mission that asks for more needs a wider bank, a second bank with a ferry, rises inside the plain, or homes on the desert edge with wells.
+- The mastaba is built of mud brick, wood and reeds and needs no stone. Every great work after it needs limestone, which needs a quarry, the discovery of stone masonry and copper tools; a mission that asks for a stone work early must grant the discoveries or stock the stone.
 - A player who builds only homes loses the settlement within half a year. The first mission must lead the player to food and water before anything else.
 - Leave at least five tiles of map beyond the plain and the desert on the settlement's bank, or there is no rock for stone there.
 
 ## Still open, for the art and the renderer
 
-Docks, ferries, the fishery and the nilometer should face the river (a `waterSide` field). Smoke and pennants should move. The copper icon shows an oxhide ingot, a New Kingdom form, and should become a plain bun-shaped ingot.
+Docks, ferries, the fishery and the nilometer should face the river (a `waterSide` field). Smoke and pennants should move. The copper icon shows an oxhide ingot, a shape the research knows only from a shipwreck of the late fourteenth century BC (`egypt/03`, section 5.7); it should become a plain lump or bar of copper. (An earlier version of this note asked for a "bun-shaped ingot": the research does not mention that shape, so do not name it.)
 
 ## After the fact-check of the research (24 December 2026)
 
 Independent checkers went through every research document against other sources. What follows changes or restricts what the game may say. Each document's own "Verification log" has the detail.
 
-- **Words:** the king is "the king" in every mission; "pharaoh" as a word for the king is not certain before about 1350 BC. The strike of the tomb workmen is dated "year 29 of Ramesses III, in the 1150s BC" (the documents give c. 1158 and c. 1156 BC; do not pick one).
+- **Words:** the king is "the king" in every mission; "pharaoh" as a word for the king is not certain before about 1350 BC. The strike of the tomb workmen is dated "year 29 of Ramesses III, in the twelfth century BC" (the documents give c. 1158, c. 1156 and, on another reckoning, c. 1170 BC; only the regnal year is beyond doubt, so give no year BC).
 - **Pliny's scale** is confirmed (Natural History 5.57 to 5.58): 12 famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight. The saying that at 18 cubits a quarter of Egypt drowned is a seventh-century AD report, not Pliny: do not attach it to him.
 - **Great works:** the earliest mastabas were of mud brick, and most mastabas stayed brick. The game's mastaba is therefore built of mud brick, wood and reeds, with no stone and no quarry. Whoever balances the game changes its stages in `src/content/monuments.ts` accordingly (this is an instruction, although it is more than a number) and keeps the tests passing.
 - **Do not state as fact:** that Hatshepsut ordered the Unfinished Obelisk; that Sadd el-Kafara is the oldest dam in the world (it is the oldest of its size); the meat figures for the Giza town; the 3,000 men of Mentuhotep III's expedition; a weight for talatat blocks; named pets and similar charming details; "270 blocks a day" (if a rate is given, about 240, and as an estimate); a barge rate in tonnes a month (an estimate at best).
 - **Simplified, and to be labelled so where shown:** the festival of Min lasted four days (one in the game); the jubilee (Sed festival) came in year 30 and then every three to four years.
-- **Supported and usable:** rations more than about half a month late stopped work (18 days in the record); the yearly re-survey of fields by rope-stretchers; rest days of a quarter to a third of an artisan's year; fine stone arriving by boat in the flood season (Merer's log covers July to November, which does not prove that none moved at other times); 8,368 men on Ramesses IV's quarry expedition, of whom 900 died.
+- **Supported and usable:** rations more than about half a month late stopped work (18 days in the record); the yearly re-survey of fields by rope-stretchers; long runs of rest days for the tomb artisans (the record shows more than a third of the year at Deir el-Medina under Merneptah; "a quarter to a third" is this project's own round figure and must not be shown as history); fine stone arriving by boat in the flood season (Merer's log covers July to November, which does not prove that none moved at other times); 8,368 men on Ramesses IV's quarry expedition, of whom 900 died.
 - **Mission 7 (the Faiyum), more:** Senusret II is "credited with" beginning the works there; it is not proven. His pyramid and the town are being founded in the mission, not old. Do not show Senusret III's forts or canal, Amenemhat III's works at Hawara, or the colossi of Biahmu.
-- **Mission 8 (Waset), more:** the obelisk that survives was quarried in years 15 to 16 of the reign, about 1465 to 1464 BC, so the obelisks come late in the mission and the mission runs to about 1464 BC. Seven months for quarrying an obelisk is a recorded figure the game may use. Give no exact years for the building of the terraced temple.
+- **Mission 8 (Waset), more:** the obelisk that survives was quarried in years 15 to 16 of the reign, about 1465 to 1464 BC, so the obelisks come late in the mission and the mission runs to about 1464 BC. Seven months for the work in the quarry is the figure given by the inscription on the obelisk's own base (confirmed in the verification log of `egypt/03`; `egypt/07` could not confirm it separately): the game may use it, worded as "the inscription on its base says". Give no exact years for the building of the terraced temple.
 - **The end of the flood:** the yearly flood ended with the High Dam at Aswan (its reservoir filled from 1964; finished 1970), not with the dam of 1902.
 - **Placing by the water during the flood (ruling for the core, to be made in the next round of fixes):** a flood-proof building may be placed on its bank or marsh while the flood stands over it.
+
+## After the synthesis of the research (24 December 2026)
+
+When every research document was finished and checked, one reader compared the whole of the research with the design and found 31 places where they disagree (`docs/research/00-synthesis.md` has the research side). This section rules on each. Where it differs from anything above, or from the game design, this section wins.
+
+### 1. The land is redrawn: the river banks are the high ground
+
+The design had the plain rising steadily from the river to the desert. The real plain is the other way round (`egypt/01`, section 3): the river has built up its own banks, so the banks are the highest ground of the plain; the fields lie in wide, lower basins behind them; and the lowest, wettest ground is far from the river, at the foot of the desert. Villages stood on the banks.
+
+From the river outward, on each side, a map now has:
+
+| Band | Ground | Height in cubits | What it is for |
+|---|---|---|---|
+| River | water | 0 | boats, fish |
+| River bank (the natural bank the river has built) | soil | 17.5 to 18.5 on the crest, falling on the land side to about 15 | homes, workshops, gardens, date groves: dry in all but the highest floods |
+| Basin | soil | about 15 at the foot of the bank, falling gently to about 10 at the desert's foot | grain and flax: flooded every ordinary year |
+| Back marsh | marsh | 8 to 9.5, in patches along the desert's foot | reeds, papyrus, fowl, fish; too wet for crops |
+| Low desert | sand | 18 rising to 26 | cemeteries, great works, quarry camps, and homes for those who dig a well |
+| High desert | rock | 30 and more | stone |
+
+- **Flood channels.** Here and there an old flood channel cuts through the bank and crosses the basin to the back marsh: a line of low, reedy ground (marsh, about 8 to 9 cubits). The flood enters the basin through these channels and fills it from its low side upward. Every bank of every map has at least one. A player may block a channel with a dike, or dig a canal as a new one.
+- **The first settlement** stands on a mound on the bank (20 cubits or more, as now), beside the river.
+- **Rises inside the plain** (the `mounds` of the map parameters) stay as they are: islands of soil, 19 to 21 cubits, safe in every flood.
+- **What a flood of each height does** (a property the map generator must have, and its tests must prove, on a valley with the default parameters): at 12 cubits about three fifths of the basin is watered; at 13 about three quarters; at 14 to 15 nearly all of it; at 16 the water reaches the lower slope of the bank; the crest of the bank goes under only at 17.5 to 18.5 and above. A flood of 10 or less waters little more than the channels and the back marsh. These shares follow the research (`egypt/01`, sections 6 and 15), which records that even a flood about four cubits low still watered about two thirds of the valley.
+- The map parameters keep their names. `plainWest` and `plainEast` are now the whole width of the plain on that side, bank and basin together; `marsh` is the share of the valley's length that has back marsh at the desert's foot.
+
+Why it matters for play: the obvious place for a newcomer to build, beside the river, is now the right one, as it was in history. The danger is a rare high flood, which the forecast announces and a dike keeps out.
+
+### 2. Fields: no soil fertility
+
+The design gave every field a fertility that crops used up and the flood restored. The research says one crop a year did not exhaust flooded land, and that land the flood missed could not be sown at all, because in a land without rain a crop lives on the water the flood leaves in the soil (`egypt/01`, sections 6 and 9; `genre/04`, design point 7). So:
+
+- **Soil fertility is removed from the game**: from the state, the rules, the views, the lenses and the text. The yield of a field depends on how wet its soil is when it is sown, and on nothing else in the ground.
+- A field can be sown only where the soil is moist enough: where the flood stood, or beside a canal that carried water. This rule already exists and is now the whole rule.
+- The lenses are: flood, water and reach.
+
+### 3. Homes
+
+- **Capacities are our own:** 5, 7, 9, 12 and 16 people for the five ranks (they were 4, 6, 9, 12 and 15; the first two matched another game's huts and houses, which the review of the playlist told us to avoid).
+- **The ladder of ranks stays**, as the game's own simplification, and the history notes say so plainly: in Egypt a household's standing came from office and the king's favour, not from the goods it was supplied with, and the largest houses were many times the size of the smallest (`egypt/06`).
+- **Water from a canal** counts only while the canal carries water. Ancient canals carried flood water; canals that ran at low river are modern (`egypt/01`, section 11). Homes that are not beside the river need a well.
+
+### 4. Dikes, canals and the nilometer
+
+- **Dikes and canals need no discovery.** Basin irrigation was village work, older than the kings, and was never run by an office of scribes (`egypt/01`, section 11). The discovery "basin irrigation" is removed; the shaduf no longer depends on it. A mission allows dikes and canals simply by listing them.
+- **When they are dug:** in the dry months after the harvest, before the river rises. During the flood people watched the dikes. The design said "best built during the flood": that is corrected. (No rule changes: farmers are free after the harvest.)
+- **The nilometer's forecast is the game's own device**, and its card says so: in history the readings were used to reckon the harvest and the tax.
+- **The names of the flood heights** (hunger, gladness, delight and so on) follow Pliny, a Roman writer of the first century AD, whose gauge is not known. The game uses them at every place and date as its own scale, and says so once, on the calendar panel and in the history notes.
+
+### 5. Labour, in words
+
+- Say "it is thought that many farmers served on the king's works while their fields lay under water", not that they were free and did so. The evidence is indirect (`egypt/05`, `egypt/07`).
+- The duty is shown as a cost: the labour panel says what a call-up eats in rations each day, and what it does to ma'at when it runs all year. (The rules already charge both.)
+- The crews of a great work are paid and fed Egyptians. Never slaves.
+
+### 6. Trade, in words
+
+- **The word "deben" is not shown to the player.** It is a weight used to reckon prices in New Kingdom records, not something every period had (`egypt/05`). A unit of grain is worth exactly one unit of value in the game's tables, so the interface says "worth 12 measures of grain". The internal names stay.
+- **Stone, copper, gold, cedar and incense come by expedition** in every mission where the mission can offer one: the king's own expeditions fetched them; a market did not (`egypt/05`, sections 1.5 and 7). River partners deal in everyday goods.
+- **Granite** is allowed from mission 5 (it was used in Khufu's pyramid), fetched by expedition from Abu.
+- **Abu** is Elephantine, the island in the river beside modern Aswan. It is not Aswan itself (that was Swenet).
+- **No market in missions 1 and 2.** Markets are known from tomb scenes of the Old Kingdom, not before (`egypt/05`, `egypt/08`). Homes there are fed from the granary and the town centre.
+
+### 7. Missions
+
+| Mission | Ruling |
+|---|---|
+| 1 | No boats (none are known for the first farmers of the north): people arrive on foot. No cemetery (the first farmers buried their dead inside the settlement). No market, no dikes or canals to dig, no discoveries. The reed huts are a reasoned guess (the sites have hearths and storage pits, not houses): the history card says so. |
+| 2 | The goal is "raise the town's great shrine", not "the shrine of the falcon god": that Horus was worshipped at Nekhen this early is inferred from later evidence, and the card says so. No market. |
+| 3 | Worded: "White Walls (Inebu-hedj, later Memphis), c. 3100 BC". Tradition supplies the founding by Menes; the date is the modern estimate for the start of the First Dynasty; the early city has not been found. Copper tools belong here already. The scribes' office is allowed, and the card says that writing at this date means labels, seals and the names of years, and that the oldest written papyri yet found are five centuries later (Khufu's reign). |
+| 4 | As ruled before. |
+| 5 | Copper tools are not new here (they were in use from the Early Dynastic period). New in this mission: the great pyramid, granite by expedition, boat crews late in the work. |
+| 6 | The briefing does not say that poor floods ended the Old Kingdom. It says the kingdom has come apart, that governors rule their own districts, that the causes are argued over, and that the game sets a run of poor floods as the test. |
+| 7 | The school of scribes first appears here (the research places it in the Middle Kingdom). |
+| 8 | As ruled before. |
+| All | Dates carry "c.". The history card of missions 1 and 2 says that ma'at, the season names Akhet, Peret and Shemu, and the flood names are later than the mission, and that the game uses them throughout for the sake of one clear set of words. No discovery is given a date in its note: the research found no first dates for the potter's wheel, the plough or plank boats. |
+
+### 8. Smaller corrections
+
+- **The five days** at the end of the year were the birthdays of gods and were thought unlucky. The festival of the new year is the Opening of the Year, on the first day of the flood season. The design's "a festival if you can afford one" on the five days is removed; the festival the player may hold stays a free choice of day.
+- **The flood's timing:** the game's river rises for about 50 days, stands and falls, about 113 days in all. This is shortened: the real river began to rise in early June and reached its peak in early September, and Pliny gives a hundred days for rise and fall. The design's "about 55 days" is not a historical figure and is no longer presented as one.
+- **A game year** lasts about five and a half minutes at normal speed (`DAY_MS = 900`; it was 800), inside the five to nine minutes the research on other games recommends. To be tested in play.
+- **The oval court at Nekhen** is cited to an opened source in `egypt/02`, section 5 (its date was not found); `egypt/08` describes it from memory. Use it without detail, as ruled.
+
+### 9. Considered and not adopted
+
+- **One lasting town instead of eight places.** Three of the genre studies advise one town that the player keeps; the gazetteer proposes a tour of places. The game keeps its eight missions, each a different place and age, because each age has different things to teach; free building is the lasting town.
+- **The title.** The research advises a title that does not lead with the word "Civilization", which is a registered trade mark of another publisher for video games (`genre/03`, section 12.3). The owner of this project chose the name, so it stays, with these safeguards: the name is always written in full, never shortened to "Civ"; nothing imitates another game's logo or lettering; the About screen and the README say that the game has no connection with any other game or publisher; and the project is ready to change the name if asked. The owner is told of the risk in the final report.
+- **Undo of the last twenty placings.** The research on touch games asks for it. The game has undo of the last placing, a confirm step before anything is built, and removal of any unstarted site with all its materials returned. A longer undo is left for a later version and listed as such.
+- **Calling ma'at something else before the kings.** One name for one measure is clearer on a small screen; the history cards of missions 1 and 2 say that the word is later.
+
+### 10. All 31 findings and what became of them
+
+Adopted in the rules: the shape of the plain (1), soil fertility (2), what a low flood waters (3), the irrigation discovery (7), the housing numbers (11). Adopted in what missions allow: copper before Giza (12), granite from Giza (13), no boats and no cemetery in mission 1 (15, 22), the school from the Middle Kingdom (16), no market before the Old Kingdom (21). Adopted in words: Pliny's names (4), farmers in the flood season (5), when dikes are dug (6), the nilometer (8), canals and water (9), rank and office (10), undated discoveries (14), the shrine at Nekhen (17), the founding of White Walls (18), the lean years (19), Abu (20), deben and expeditions (21), the five days (23), the 55 days (24), the strike (25), the obelisk (26), the mastaba note (27), the copper icon (28), rest days (29), the oval court (30), the interface's lenses (31, in part). Not adopted: one lasting town and a new title (32, counted with 31 by the reader), a twenty-step undo (31, in part), other names for ma'at and the seasons before the kings (22, in part).
