@@ -86,7 +86,14 @@ export function strike(kit: Kit, t: number, attack: number, peak: number, fall: 
 }
 
 /** A loudness that rises, holds and falls in straight lines, as breath or a brush stroke does. */
-export function swell(kit: Kit, t: number, attack: number, hold: number, release: number, peak: number): Shape {
+export function swell(
+  kit: Kit,
+  t: number,
+  attack: number,
+  hold: number,
+  release: number,
+  peak: number,
+): Shape {
   const node = kit.ctx.createGain();
   node.gain.setValueAtTime(0, t);
   node.gain.linearRampToValueAtTime(peak, t + attack);
@@ -96,7 +103,13 @@ export function swell(kit: Kit, t: number, attack: number, hold: number, release
 }
 
 /** An oscillator that runs from `t` until just after `end`. */
-export function oscillator(kit: Kit, wave: OscillatorType | PeriodicWave, hz: number, t: number, end: number) {
+export function oscillator(
+  kit: Kit,
+  wave: OscillatorType | PeriodicWave,
+  hz: number,
+  t: number,
+  end: number,
+) {
   const osc = kit.ctx.createOscillator();
   if (typeof wave === 'object') osc.setPeriodicWave(wave);
   else osc.type = wave;
@@ -125,6 +138,9 @@ export function filter(kit: Kit, type: BiquadFilterType, hz: number, q = 0.7): B
   node.type = type;
   node.frequency.value = hz;
   node.Q.value = q;
+  // A filter that is being moved is worked out afresh for every sample unless told otherwise; once
+  // every few milliseconds is as good to the ear and far cheaper. (Old browsers lack the setting.)
+  if ('automationRate' in node.frequency) node.frequency.automationRate = 'k-rate';
   return node;
 }
 

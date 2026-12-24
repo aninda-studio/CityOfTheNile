@@ -4,7 +4,14 @@
 // Notes are handed to the audio clock a little ahead of time, so nothing here has to run on time.
 import { clamp } from './dice';
 import { filter, type Kit } from './kit';
-import { createComposer, type Exchange, midiToHz, type MusicMood, type NoteEvent, type Role } from './phrases';
+import {
+  createComposer,
+  type Exchange,
+  type MusicMood,
+  midiToHz,
+  type NoteEvent,
+  type Role,
+} from './phrases';
 import { drum, flute, pluck, shimmer } from './voices';
 
 export interface Music {
@@ -43,12 +50,29 @@ export function createMusic(kit: Kit, out: AudioNode, seed: number): Music {
   let playing: { exchange: Exchange; start: number; beat: number; next: number } | null = null;
 
   function playNote(event: NoteEvent, t: number, beat: number): void {
-    if (event.voice === 'pluck')
-      pluck(kit, tone, t, midiToHz(event.midi), event.level * PLUCK_LEVEL, PLACE[event.role]);
-    else if (event.voice === 'flute')
-      flute(kit, tone, t, midiToHz(event.midi), event.beats * beat, event.level * FLUTE_LEVEL, PLACE[event.role] * 0.6);
-    else if (event.voice === 'drum') drum(kit, tone, t, event.level * DRUM_LEVEL, event.deep);
-    else shimmer(kit, tone, t, event.level * SHIMMER_LEVEL, kit.dice.between(-0.5, 0.5));
+    switch (event.voice) {
+      case 'pluck':
+        pluck(kit, tone, t, midiToHz(event.midi), event.level * PLUCK_LEVEL, PLACE[event.role]);
+        break;
+      case 'flute': {
+        const seconds = event.beats * beat;
+        flute(
+          kit,
+          tone,
+          t,
+          midiToHz(event.midi),
+          seconds,
+          event.level * FLUTE_LEVEL,
+          PLACE[event.role] * 0.6,
+        );
+        break;
+      }
+      case 'drum':
+        drum(kit, tone, t, event.level * DRUM_LEVEL, event.deep);
+        break;
+      default:
+        shimmer(kit, tone, t, event.level * SHIMMER_LEVEL, kit.dice.between(-0.5, 0.5));
+    }
   }
 
   /** Hands over the notes of the present exchange that start before `horizon`; true when all are given. */

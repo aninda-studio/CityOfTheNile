@@ -124,7 +124,7 @@ const WORK_FULL = 0.9;
 
 /** A dial as a share from 0 to 1; a value that is not a number counts as `otherwise`. */
 function share(value: number, otherwise = 0): number {
-  return Number.isFinite(value) ? clamp(value, 0, 1) : otherwise;
+  return Number.isNaN(value) ? otherwise : clamp(value, 0, 1);
 }
 
 function seasonOf(scene: AudioScene): Season {

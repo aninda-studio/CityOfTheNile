@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The bar that takes the bottom bar's place while a building or a paint tool is in hand. Cancel is
+// on the left and confirm on the right, and they never swap. One line says whether the spot is good
+// and, if not, why; it sits right above the confirm button it explains.
+import type { BuildOption } from '../../core';
+import type { PlacementController, PlacementView } from '../../input/placement';
+import { feedback, type Services } from '../hooks';
+import { ArtIcon, Glyph, type GlyphId } from '../icons';
+import { Sheet } from '../sheet';
+import { CostList, TOOL_PICTURE } from './BuildSheet';
+import { t } from './text';
+
+interface StatusLine {
+  text: string;
+  tone: 'good' | 'warn' | 'bad' | 'plain';
+}
+
+const TONE_GLYPH: Record<StatusLine['tone'], GlyphId> = { good: 'tick', warn: 'alert', bad: 'cross', plain: 'note' };
+
+function buildingStatus(view: PlacementView): StatusLine {
+  if (view.reason) return { text: t(view.reason), tone: 'bad' };
+  if (view.warning) return { text: t(view.warning), tone: 'warn' };
+  if (!view.canConfirm) return { text: t('play.place.hintBuilding'), tone: 'plain' };
+  return { text: t('play.place.ok'), tone: 'good' };
+}
+
+function paintStatus(view: PlacementView): StatusLine {
+  if (view.refused > 0) return { text: t('play.place.refused', { n: view.refused }), tone: 'warn' };
+  if (view.reason) return { text: t(view.reason), tone: 'bad' };
+  if (view.moveMode) return { text: t('play.place.hintMove'), tone: 'plain' };
+  return { text: t('play.place.hintPaint'), tone: 'plain' };
+}
+
+/** What is in hand: its picture, its name and what it costs or how much is marked. */
+function InHand({ view, options }: { view: PlacementView; options: readonly BuildOption[] }) {
+  if (view.building) {
+    const option = options.find((o) => o.id === view.building);
+    return (
+      <>
+        <ArtIcon id={view.building} size={40} />
+        <span class="placing-name">{t(`b.${view.building}`)}</span>
+        <span class="placing-facts">
+          <CostList cost={option?.cost ?? []} />
+          {view.placed > 0 ? <span class="fact">{t('play.place.placed', { n: view.placed })}</span> : null}
+        </span>
+      </>
+    );
+  }
+  if (!view.tool) return null;
+  return (
+    <>
+      <ArtIcon id={TOOL_PICTURE[view.tool]} size={40} />
+      <span class="placing-name">{t(`play.tool.${view.tool}`)}</span>
+      <span class="placing-facts">
+        <span class="fact">{t('play.place.tiles', { n: view.tiles })}</span>
+        {view.work > 0 ? <span class="fact">{t('play.place.work', { n: Math.ceil(view.work) })}</span> : null}
+      </span>
+    </>
+  );
+}
+
+export interface PlacingBarProps {
+  services: Services;
+  placement: PlacementController;
+  view: PlacementView;
+  options: readonly BuildOption[];
+  /** Finished dikes or canals are among the marked tiles: the player must be asked. */
+  ask(): void;
+}
+
+export function PlacingBar({ services, placement, view, options, ask }: PlacingBarProps) {
+  const painting = view.mode === 'paint';
+  const status = painting ? paintStatus(view) : buildingStatus(view);
+
+  function confirm(): void {
+    const result = placement.confirm();
+    if (result.ask) ask();
+    else if (result.ok) feedback(services, painting ? 'paint' : 'place', 'confirm');
+    else feedback(services, 'refuse', 'reject');
+  }
+
+  function undo(): void {
+    if (placement.undo()) feedback(services, 'tap', 'tick');
+  }
+
+  return (
+    <div class="placing-bar" data-bar="placing" data-mode={view.mode}>
+      <div class="placing-hand">
+        <InHand view={view} options={options} />
+      </div>
+      <p class={`placing-status tone-${status.tone}`} role="status">
+        <Glyph id={TONE_GLYPH[status.tone]} size={20} />
+        <span>{status.text}</span>
+      </p>
+      <div class="placing-actions">
+        <button type="button" class="stack-btn" data-act="cancel" onClick={() => placement.cancel()}>
+          <Glyph id="cross" />
+          <span class="stack-label">{t('play.place.cancel')}</span>
+        </button>
+        <button type="button" class="stack-btn" data-act="undo" disabled={!view.canUndo} onClick={undo}>
+          <Glyph id="undo" />
+          <span class="stack-label">{t('play.place.undo')}</span>
+        </button>
+        {painting ? (
+          <button
+            type="button"
+            class={`stack-btn${view.moveMode ? ' on' : ''}`}
+            data-act="move"
+            role="switch"
+            aria-checked={view.moveMode}
+            aria-label={t(view.moveMode ? 'play.place.moveOn' : 'play.place.paintOn')}
+            onClick={() => placement.setMoveMode(!view.moveMode)}
+          >
+            <Glyph id="move" />
+            <span class="stack-label">{t('play.place.move')}</span>
+          </button>
+        ) : null}
+        <button
+          type="button"
+          class="btn primary placing-confirm"
+          data-act="confirm"
+          data-point="confirm"
+          disabled={!view.canConfirm}
+          onClick={confirm}
+        >
+          <Glyph id="tick" />
+          {t(painting ? 'play.place.confirmPaint' : 'play.place.confirm')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export interface AskClearProps {
+  /** Finished dike and canal tiles that would go. */
+  tiles: number;
+  /** The player agreed. */
+  remove(): void;
+  keep(): void;
+}
+
+/** Asked before clearing removes a finished dike or canal: the work in it cannot be had back. */
+export function AskClear({ tiles, remove, keep }: AskClearProps) {
+  return (
+    <Sheet
+      title={t('play.place.askTitle')}
+      onClose={keep}
+      modal
+      compact
+      name="ask-clear"
+      footer={
+        <>
+          <button type="button" class="btn" data-act="keep" onClick={keep}>
+            {t('play.place.askKeep')}
+          </button>
+          <button type="button" class="btn danger" data-act="remove" onClick={remove}>
+            {t('play.place.askRemove')}
+          </button>
+        </>
+      }
+    >
+      <p>{t('play.place.askClear', { n: tiles })}</p>
+    </Sheet>
+  );
+}

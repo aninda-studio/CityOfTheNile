@@ -148,7 +148,8 @@ export function createSession(content: Content, deps: SessionDeps): Session {
       speed = 1;
     }
     deliverFx(s);
-    if (seasonOf(s.day) !== before.season) save('auto');
+    // A listener may have left the mission or started another; the autosave is for this one only.
+    if (game === g && seasonOf(s.day) !== before.season) save('auto');
     return ended || cardCame || alertCame;
   }
 
@@ -156,14 +157,15 @@ export function createSession(content: Content, deps: SessionDeps): Session {
     const ms = Number.isFinite(dtMs) && dtMs > 0 ? dtMs : 0;
     sinceNotify = Math.min(NOTIFY_MS, sinceNotify + ms);
     let urgent = false;
-    if (game && speed > 0 && !held(game.state)) {
+    const g = game;
+    if (g && speed > 0 && !held(g.state)) {
       owed += (ms * speed) / DAY_MS;
       for (let steps = 0; owed >= 1 - DAY_EPS && steps < MAX_DAYS_PER_ADVANCE; steps++) {
         owed = Math.max(0, owed - 1);
         const speedWas = speed;
-        urgent = stepOne(game) || urgent;
-        // Days owed at the old speed are not played at the new one.
-        if (speed === 0 || held(game.state)) owed = 0;
+        urgent = stepOne(g) || urgent;
+        // Days owed at the old speed, or to a game a listener has just left, are not played.
+        if (game !== g || speed === 0 || held(g.state)) owed = 0;
         else if (speed !== speedWas) owed -= Math.floor(owed);
       }
       // Whatever is still owed after that is forgiven.

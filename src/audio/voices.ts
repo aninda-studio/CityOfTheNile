@@ -26,7 +26,10 @@ export function pluck(kit: Kit, out: AudioNode, t: number, hz: number, level: nu
   const mellow = filter(kit, 'lowpass', hz * 2, 0.7);
   mellow.frequency.setValueAtTime(Math.min(hz * 7, 7000), t);
   mellow.frequency.setTargetAtTime(hz * 1.8, t, fall * 0.35);
-  string.connect(mellow).connect(shape.node).connect(placed(kit, pan, out));
+  string
+    .connect(mellow)
+    .connect(shape.node)
+    .connect(placed(kit, pan, out));
   return shape.end;
 }
 
@@ -34,7 +37,15 @@ export function pluck(kit: Kit, out: AudioNode, t: number, hz: number, level: nu
  * An end-blown flute: a nearly pure tone that the breath brings in softly, with the breath itself
  * heard around it (most at the start of the note) and a slow waver once the note has settled.
  */
-export function flute(kit: Kit, out: AudioNode, t: number, hz: number, seconds: number, level: number, pan = 0) {
+export function flute(
+  kit: Kit,
+  out: AudioNode,
+  t: number,
+  hz: number,
+  seconds: number,
+  level: number,
+  pan = 0,
+) {
   const hold = Math.max(0.05, seconds - FLUTE_ATTACK);
   const shape = swell(kit, t, FLUTE_ATTACK, hold, FLUTE_RELEASE, level);
   const tube = oscillator(kit, kit.pipe, hz, t, shape.end);
@@ -64,7 +75,10 @@ export function flute(kit: Kit, out: AudioNode, t: number, hz: number, seconds: 
 export function drum(kit: Kit, out: AudioNode, t: number, level: number, deep: boolean): number {
   if (!deep) {
     const tap = strike(kit, t, 0.002, level * 1.6, 0.03);
-    noiseSource(kit, t, tap.end).connect(filter(kit, 'bandpass', 1050, 2.5)).connect(tap.node).connect(out);
+    noiseSource(kit, t, tap.end)
+      .connect(filter(kit, 'bandpass', 1050, 2.5))
+      .connect(tap.node)
+      .connect(out);
     const ring = strike(kit, t, 0.002, level * 0.4, 0.04);
     const rim = oscillator(kit, 'sine', 300, t, ring.end);
     rim.frequency.exponentialRampToValueAtTime(240, t + 0.06);
@@ -81,7 +95,10 @@ export function drum(kit: Kit, out: AudioNode, t: number, level: number, deep: b
   ringing.frequency.exponentialRampToValueAtTime(85 * SKIN_OVERTONE, t + 0.1);
   ringing.connect(over.node).connect(out);
   const hand = strike(kit, t, 0.002, level * 0.6, 0.025);
-  noiseSource(kit, t, hand.end).connect(filter(kit, 'lowpass', 600)).connect(hand.node).connect(out);
+  noiseSource(kit, t, hand.end)
+    .connect(filter(kit, 'lowpass', 600))
+    .connect(hand.node)
+    .connect(out);
   return body.end;
 }
 

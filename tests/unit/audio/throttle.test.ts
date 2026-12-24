@@ -2,8 +2,8 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { SoundId } from '../../../src/app/contract';
-import type { Fx } from '../../../src/core/types';
 import { CROWD_MOST, CROWD_WINDOW, createThrottle, MIN_GAP, soundFor } from '../../../src/audio/throttle';
+import type { Fx } from '../../../src/core/types';
 
 const SOUNDS = Object.keys(MIN_GAP) as SoundId[];
 

@@ -286,6 +286,20 @@ describe('effects', () => {
     expect(seen).toEqual(expected);
   });
 
+  it('copes with a listener that leaves the mission in the middle of a day', () => {
+    const { session, s, storage } = started(contentWith({ goals: [{ k: 'population', n: 10 }] }));
+    session.setSpeed(8);
+    session.onFx((fx) => {
+      if (fx.k === 'won') session.leave();
+    });
+    expect(() => session.advance(60_000)).not.toThrow();
+    expect(session.state()).toBeNull();
+    expect(session.speed()).toBe(0);
+    expect(session.dayFraction()).toBe(0);
+    // The game was saved as it was left: won, on the day it was won.
+    expect(storage.info('auto')?.day).toBe(s.day);
+  });
+
   it('stops delivering to a listener that has left', () => {
     const { session, s } = started();
     let calls = 0;

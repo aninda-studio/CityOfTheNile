@@ -1,0 +1,291 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The steward's smaller duties: answering decision cards, meeting requests, holding festivals,
+// choosing discoveries, standing orders at the dock, resting workplaces whose goods pile up, and the
+// call-up for great works. Each reads the day's `Sight` and writes commands into it.
+import {
+  type BuildingId,
+  type CardView,
+  cardView,
+  type DiscoveryId,
+  type GoalDef,
+  type GoodId,
+  K,
+  maatView,
+  requestViews,
+  tradeView,
+} from '../core';
+import type { Sight } from './sight';
+
+// ---------------------------------------------------------------- decision cards
+
+/** What a point of ma'at, a person and a point of knowledge are worth to the steward, in deben. */
+const MAAT_WORTH = 12;
+const PERSON_WORTH = 4;
+const KNOWLEDGE_WORTH = 4;
+/** Days of food below which the steward will not pay food for anything it can do without. */
+const FOOD_TO_SPARE_DAYS = 90;
+
+function goodOfLine(args: Record<string, string | number> | undefined): GoodId | null {
+  const name = args?.good;
+  return typeof name === 'string' && name.startsWith('good.') ? (name.slice(5) as GoodId) : null;
+}
+
+/** The worth of one choice on a card, read from the consequences the card shows. */
+function worthOfChoice(see: Sight, option: CardView['options'][number]): number {
+  const goods = see.ctx.content.goods;
+  let worth = 0;
+  for (const line of option.effects) {
+    const n = Number(line.args?.n ?? 0);
+    const good = goodOfLine(line.args);
+    const value = good ? goods[good].value : 0;
+    const scarceFood = good !== null && goods[good].store === 'food' && see.hud.foodDays < FOOD_TO_SPARE_DAYS;
+    if (line.key === 'line.card.cost') worth -= n * value * (scarceFood ? 4 : 1);
+    else if (line.key === 'line.card.gain') worth += n * value;
+    else if (line.key === 'line.card.debenCost') worth -= n;
+    else if (line.key === 'line.card.debenGain') worth += n;
+    else if (line.key === 'line.card.maatUp') worth += n * MAAT_WORTH;
+    else if (line.key === 'line.card.maatDown') worth -= n * MAAT_WORTH;
+    else if (line.key === 'line.card.peopleCome') worth += n * PERSON_WORTH;
+    else if (line.key === 'line.card.peopleLeave') worth -= n * PERSON_WORTH;
+    else if (line.key === 'line.card.knowledgeUp') worth += n * KNOWLEDGE_WORTH;
+    else if (line.key === 'line.card.knowledgeDown') worth -= n * KNOWLEDGE_WORTH;
+  }
+  return worth;
+}
+
+/** Answers the waiting card with the choice worth most among those the stores can pay for. */
+export function answerCard(see: Sight): void {
+  const card = cardView(see.s, see.ctx);
+  if (!card) return;
+  let best = -1;
+  let bestWorth = Number.NEGATIVE_INFINITY;
+  card.options.forEach((option, i) => {
+    if (!option.possible) return;
+    const worth = worthOfChoice(see, option);
+    if (worth > bestWorth) {
+      best = i;
+      bestWorth = worth;
+    }
+  });
+  if (best >= 0 && see.send({ t: 'card', uid: card.uid, option: best })) see.deeds.cardsAnswered += 1;
+}
+
+// ---------------------------------------------------------------- requests
+
+/** Days of food that must be left after a gift of food. */
+const FOOD_LEFT_AFTER_GIFT_DAYS = 100;
+/** With this few days left the steward gives if it can do so without going hungry soon. */
+const LAST_CALL_DAYS = 8;
+const FOOD_LEFT_AT_LAST_CALL_DAYS = 45;
+
+/** Hands over what a request asks for once the settlement can spare it. */
+export function meetRequests(see: Sight): void {
+  const goods = see.ctx.content.goods;
+  for (const r of requestViews(see.s, see.ctx)) {
+    if (r.state !== 'open' || r.have < r.n) continue;
+    const isFood = goods[r.good].store === 'food' && r.good !== 'rations';
+    const eatenPerDay = Math.max(1, see.hud.people) * K.foodPerPersonDay;
+    const daysLeftAfter = isFood ? see.hud.foodDays - r.n / eatenPerDay : Number.POSITIVE_INFINITY;
+    const needed = r.daysLeft <= LAST_CALL_DAYS ? FOOD_LEFT_AT_LAST_CALL_DAYS : FOOD_LEFT_AFTER_GIFT_DAYS;
+    if (daysLeftAfter < needed) continue;
+    if (see.send({ t: 'request', id: r.id })) see.deeds.requestsMet += 1;
+  }
+}
+
+// ---------------------------------------------------------------- festivals
+
+/** Ma'at below which a festival is worth its full price at any time of year. */
+const FESTIVAL_NEEDED_BELOW = 45;
+/** Days of food that must be left after the feast. */
+const FOOD_LEFT_AFTER_FEAST_DAYS = 100;
+
+/**
+ * Holds a festival in the five days at the year's end, when the feast is half provided for, or at
+ * any time when ma'at is low, as long as the stores can bear it.
+ */
+export function holdFestival(see: Sight): void {
+  if (!see.opt.festivals) return;
+  const inFiveDays = see.hud.date.season === 3;
+  if (!inFiveDays && see.hud.maat >= FESTIVAL_NEEDED_BELOW) return;
+  const festival = maatView(see.s, see.ctx).festival;
+  if (!festival.possible) return;
+  // Without bread and beer the feast is paid in grain, half as much again.
+  const inGrain = see.stock.rations < festival.costRations ? festival.costRations * 1.5 : 0;
+  const eatenPerDay = Math.max(1, see.hud.people) * K.foodPerPersonDay;
+  if (see.hud.foodDays - inGrain / eatenPerDay < FOOD_LEFT_AFTER_FEAST_DAYS) return;
+  if (see.send({ t: 'festival' })) see.deeds.festivals += 1;
+}
+
+// ---------------------------------------------------------------- discoveries
+
+/** The order in which a growing farming town has most use for what can be learnt. */
+const USEFUL_ORDER: readonly DiscoveryId[] = [
+  'recordKeeping',
+  'basinIrrigation',
+  'nilometer',
+  'granaryDesign',
+  'brickMoulds',
+  'copperTools',
+  'stoneMasonry',
+  'medicine',
+  'pottersWheel',
+  'oxPlough',
+  'weights',
+  'sledge',
+  'plankBoats',
+  'starCalendar',
+  'ramps',
+  'shaduf',
+  'bronze',
+];
+
+/** Great works the mission's goals name, whether or not a time limit is set around them. */
+export function worksAskedFor(goals: readonly GoalDef[]): BuildingId[] {
+  const works: BuildingId[] = [];
+  for (const goal of goals) {
+    const inner = goal.k === 'before' ? goal.goal : goal;
+    if (inner.k === 'monument' && !works.includes(inner.b)) works.push(inner.b);
+  }
+  return works;
+}
+
+/** Discoveries the mission's goals cannot be reached without: named outright, or needed to build. */
+function discoveriesAskedFor(see: Sight): DiscoveryId[] {
+  const asked: DiscoveryId[] = [];
+  const add = (d: DiscoveryId | undefined): void => {
+    if (d && !asked.includes(d)) asked.push(d);
+  };
+  const goals = [...see.ctx.mission.goals, ...see.ctx.mission.mastery];
+  for (const goal of goals) {
+    const inner = goal.k === 'before' ? goal.goal : goal;
+    if (inner.k === 'discover') add(inner.d);
+    if (inner.k === 'have') add(see.def(inner.b).needsDiscovery);
+  }
+  const works = worksAskedFor(goals);
+  if (see.opt.greatWork) works.push(see.opt.greatWork);
+  for (const work of works) add(see.def(work).needsDiscovery);
+  return asked;
+}
+
+/** A discovery with everything it rests on, the deepest first. */
+function withWhatItNeeds(see: Sight, d: DiscoveryId, into: DiscoveryId[]): void {
+  for (const need of see.ctx.content.discoveries[d].needs) withWhatItNeeds(see, need, into);
+  if (!into.includes(d)) into.push(d);
+}
+
+/**
+ * Makes the next discovery on the steward's list when the points are there. The points are saved for
+ * that one; they are not spent on something cheaper further down.
+ */
+export function learn(see: Sight): void {
+  const order: DiscoveryId[] = [];
+  for (const d of [...discoveriesAskedFor(see), ...USEFUL_ORDER]) withWhatItNeeds(see, d, order);
+  for (const d of order) {
+    const item = see.learning.items.find((x) => x.id === d);
+    if (!item || item.known || !item.offered) continue;
+    if (item.ready && see.send({ t: 'research', d })) see.deeds.discoveries.push(d);
+    return;
+  }
+}
+
+// ---------------------------------------------------------------- the dock
+
+/** Goods the steward sells when a partner buys them, and the amount it keeps for the town. */
+const KEEP_WHEN_SELLING: readonly [GoodId, number][] = [
+  ['pottery', 30],
+  ['linen', 35],
+  ['papyrus', 20],
+  ['jewellery', 6],
+];
+/** Days between looks at the standing orders. */
+const ORDERS_EVERY = 30;
+const WOOD_WANTED = 40;
+
+/** What the steward wants to buy this year, by good: wood for building, metal for the smiths. */
+function wantedFromAfar(see: Sight): Partial<Record<GoodId, number>> {
+  const wanted: Partial<Record<GoodId, number>> = {};
+  if (see.stock.wood < WOOD_WANTED) wanted.wood = WOOD_WANTED;
+  if (see.count('coppersmith') > 0) wanted.copper = 12;
+  if (see.count('goldsmith') > 0) wanted.gold = 6;
+  return wanted;
+}
+
+/** Sets standing orders once a dock works: sell what the workshops make too much of, buy what is short. */
+export function trade(see: Sight): void {
+  if (see.day % ORDERS_EVERY !== 5) return;
+  const view = tradeView(see.s, see.ctx);
+  if (!view.hasDock) return;
+  const has = (partner: string, good: GoodId, mode: string, amount: number): boolean =>
+    view.orders.some(
+      (o) => o.partner === partner && o.good === good && o.mode === mode && o.amount === amount,
+    );
+  const wanted = wantedFromAfar(see);
+  for (const partner of view.partners) {
+    if (!partner.open) continue;
+    for (const [good, keep] of KEEP_WHEN_SELLING) {
+      if (!partner.buys.some((b) => b.good === good) || has(partner.id, good, 'export', keep)) continue;
+      if (see.send({ t: 'order', partner: partner.id, good, mode: 'export', amount: keep }))
+        see.deeds.ordersSet += 1;
+    }
+    for (const g in wanted) {
+      const good = g as GoodId;
+      const amount = wanted[good] ?? 0;
+      if (!partner.sells.some((x) => x.good === good) || has(partner.id, good, 'import', amount)) continue;
+      if (see.send({ t: 'order', partner: partner.id, good, mode: 'import', amount }))
+        see.deeds.ordersSet += 1;
+      delete wanted[good];
+    }
+  }
+}
+
+// ---------------------------------------------------------------- resting workplaces
+
+/** Days of food below which no grain goes into bread and beer. */
+const NO_BAKING_BELOW_DAYS = 50;
+
+/** The most of each made good worth keeping; above it the workplace rests, below half it works again. */
+function mostWorthKeeping(see: Sight, building: boolean): [BuildingId, GoodId, number][] {
+  const homes = see.count('house');
+  return [
+    ['reedCutter', 'reeds', 90],
+    ['brickyard', 'mudbrick', building ? 700 : 260],
+    ['potter', 'pottery', 40 + homes],
+    ['woodcutter', 'wood', 90],
+    ['papyrusMaker', 'papyrus', 40],
+    ['weaver', 'linen', 50 + homes],
+    ['bakery', 'rations', Math.max(60, see.hud.people * 0.6) + (building ? 200 : 0)],
+    ['coppersmith', 'tools', 14],
+    ['quarry', 'limestone', building ? 300 : 80],
+    ['goldsmith', 'jewellery', 12],
+  ];
+}
+
+/**
+ * Rests workplaces whose goods pile up, so that their hands go where they are needed and the stores
+ * keep room, and sets them to work again when the pile has gone down.
+ */
+export function mindWorkplaces(see: Sight, greatWorkUnderWay: boolean): void {
+  const hungry = see.hud.foodDays < NO_BAKING_BELOW_DAYS;
+  for (const [type, good, most] of mostWorthKeeping(see, greatWorkUnderWay)) {
+    for (const b of see.all(type)) {
+      if (b.built < 1) continue;
+      const rest = see.stock[good] > most || (type === 'bakery' && hungry);
+      const wake = see.stock[good] < most / 2 && !(type === 'bakery' && hungry);
+      if (!b.paused && rest) see.send({ t: 'pause', id: b.id, paused: true });
+      else if (b.paused && wake) see.send({ t: 'pause', id: b.id, paused: false });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- the call-up
+
+/** Ma'at below which even a greedy steward lets the people go home outside the flood season. */
+const CALL_UP_RELENTS_BELOW = 30;
+
+/** Sets the call-up as the steward's temper asks, and relents when the people are close to a stoppage. */
+export function setCallUp(see: Sight): void {
+  const relent = see.hud.maat < CALL_UP_RELENTS_BELOW || see.hasAlert('strike');
+  const mode = relent ? 'akhet' : see.opt.callUp;
+  if (see.s.labour.callUp !== mode) see.send({ t: 'callUp', mode });
+}

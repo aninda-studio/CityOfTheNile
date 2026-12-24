@@ -32,7 +32,14 @@ const E6 = 88;
 const DAMPED = 0.36;
 
 /** Plucks the notes one after another, `gap` seconds apart. */
-function run(kit: Kit, out: AudioNode, t: number, notes: readonly number[], gap: number, level: number): void {
+function run(
+  kit: Kit,
+  out: AudioNode,
+  t: number,
+  notes: readonly number[],
+  gap: number,
+  level: number,
+): void {
   notes.forEach((midi, i) => {
     pluck(kit, out, t + i * gap, midiToHz(midi), level, (i % 2 === 0 ? -1 : 1) * 0.15, DAMPED);
   });
@@ -40,7 +47,15 @@ function run(kit: Kit, out: AudioNode, t: number, notes: readonly number[], gap:
 
 /** A soft tap: a small wooden tick. */
 const tap: Effect = (kit, out, t) => {
-  tone(kit, out, t, { hz: 620, to: 480, glide: 0.03, wave: 'triangle', attack: 0.002, fall: 0.022, level: 0.3 });
+  tone(kit, out, t, {
+    hz: 620,
+    to: 480,
+    glide: 0.03,
+    wave: 'triangle',
+    attack: 0.002,
+    fall: 0.022,
+    level: 0.3,
+  });
   hiss(kit, out, t, { hz: 2200, q: 1.5, attack: 0.001, fall: 0.008, level: 0.15 });
 };
 
@@ -60,9 +75,17 @@ const close: Effect = (kit, out, t) => {
 
 /** A building set down: a low thud and a knock of wood. */
 const place: Effect = (kit, out, t) => {
-  tone(kit, out, t, { hz: 230, to: 115, glide: 0.09, wave: 'triangle', attack: 0.003, fall: 0.06, level: 0.3 });
+  tone(kit, out, t, {
+    hz: 230,
+    to: 115,
+    glide: 0.09,
+    wave: 'triangle',
+    attack: 0.003,
+    fall: 0.05,
+    level: 0.16,
+  });
+  tone(kit, out, t, { hz: 430, to: 300, glide: 0.05, attack: 0.003, fall: 0.03, level: 0.22 });
   hiss(kit, out, t, { hz: 800, q: 3, attack: 0.002, fall: 0.025, level: 1.1 });
-  hiss(kit, out, t, { kind: 'lowpass', hz: 450, q: 0.7, attack: 0.002, fall: 0.04, level: 0.4 });
 };
 
 /** A stroke painted: one soft pass of a brush. It is heard many times in a row, so it is the quietest. */
@@ -78,11 +101,19 @@ const refuse: Effect = (kit, out, t) => {
 
 /** A building pulled down: a fall, dust, and a few bricks after it. */
 const demolish: Effect = (kit, out, t) => {
-  tone(kit, out, t, { hz: 190, to: 95, glide: 0.15, wave: 'triangle', attack: 0.004, fall: 0.09, level: 0.26 });
-  hiss(kit, out, t, { kind: 'lowpass', hz: 1400, to: 350, q: 0.7, attack: 0.005, hold: 0.05, release: 0.3, level: 0.32 });
+  tone(kit, out, t, {
+    hz: 220,
+    to: 120,
+    glide: 0.15,
+    wave: 'triangle',
+    attack: 0.004,
+    fall: 0.08,
+    level: 0.15,
+  });
+  hiss(kit, out, t, { hz: 1000, to: 400, q: 0.8, attack: 0.005, hold: 0.05, release: 0.3, level: 0.5 });
   for (let i = 0; i < 4; i++) {
     const at = t + 0.06 + i * 0.07 + kit.dice.between(0, 0.03);
-    hiss(kit, out, at, { hz: kit.dice.between(500, 1100), q: 3, attack: 0.002, fall: 0.02, level: 0.5 });
+    hiss(kit, out, at, { hz: kit.dice.between(500, 1100), q: 3, attack: 0.002, fall: 0.02, level: 0.6 });
   }
 };
 
@@ -106,7 +137,16 @@ const harvest: Effect = (kit, out, t) => {
 
 /** The flood arriving: water swelling over a low note. */
 const flood: Effect = (kit, out, t) => {
-  hiss(kit, out, t, { kind: 'lowpass', hz: 300, to: 1300, q: 0.7, attack: 0.45, hold: 0.2, release: 0.5, level: 0.36 });
+  hiss(kit, out, t, {
+    kind: 'lowpass',
+    hz: 300,
+    to: 1300,
+    q: 0.7,
+    attack: 0.45,
+    hold: 0.2,
+    release: 0.5,
+    level: 0.36,
+  });
   hiss(kit, out, t + 0.1, { hz: 1400, q: 1, attack: 0.5, hold: 0.1, release: 0.4, level: 0.3 });
   tone(kit, out, t, { hz: midiToHz(D3), attack: 0.35, fall: 0.2, level: 0.14 });
   tone(kit, out, t, { hz: midiToHz(A3), attack: 0.35, fall: 0.2, level: 0.1 });
@@ -127,11 +167,12 @@ const goal: Effect = (kit, out, t) => {
 
 /** A mission won: the strings climb, the drum marks it, the flute holds the high note. */
 const won: Effect = (kit, out, t) => {
-  drum(kit, out, t, 0.3, true);
-  run(kit, out, t + 0.05, [D4, FS4, A4, B4, D5, FS5, A5], 0.13, 0.2);
-  drum(kit, out, t + 0.5, 0.2, false);
-  drum(kit, out, t + 1.0, 0.3, true);
-  for (const [i, midi] of [D4, A4, D5, FS5].entries()) pluck(kit, out, t + 1.05 + i * 0.035, midiToHz(midi), 0.13);
+  drum(kit, out, t, 0.22, true);
+  run(kit, out, t + 0.05, [D4, FS4, A4, B4, D5, FS5, A5], 0.13, 0.17);
+  drum(kit, out, t + 0.5, 0.16, false);
+  drum(kit, out, t + 1.0, 0.22, true);
+  for (const [i, midi] of [D4, A4, D5, FS5].entries())
+    pluck(kit, out, t + 1.05 + i * 0.035, midiToHz(midi), 0.11);
   flute(kit, out, t + 1.1, midiToHz(D5), 0.5, 0.12);
   flute(kit, out, t + 1.65, midiToHz(FS5), 0.9, 0.12);
   shimmer(kit, out, t + 1.1, 0.06);
@@ -140,13 +181,13 @@ const won: Effect = (kit, out, t) => {
 
 /** A mission lost: the flute comes slowly down to the low note, alone but for a soft drum. */
 const lost: Effect = (kit, out, t) => {
-  drum(kit, out, t, 0.25, true);
-  flute(kit, out, t + 0.05, midiToHz(A4), 0.5, 0.16);
-  flute(kit, out, t + 0.6, midiToHz(F4), 0.45, 0.15);
-  flute(kit, out, t + 1.1, midiToHz(E4), 0.45, 0.14);
-  flute(kit, out, t + 1.6, midiToHz(D4), 0.9, 0.15);
-  drum(kit, out, t + 1.6, 0.2, true);
-  pluck(kit, out, t + 1.6, midiToHz(D3), 0.2, 0, 0.5);
+  drum(kit, out, t, 0.2, true);
+  flute(kit, out, t + 0.05, midiToHz(A4), 0.5, 0.13);
+  flute(kit, out, t + 0.6, midiToHz(F4), 0.45, 0.12);
+  flute(kit, out, t + 1.1, midiToHz(E4), 0.45, 0.115);
+  flute(kit, out, t + 1.6, midiToHz(D4), 0.9, 0.12);
+  drum(kit, out, t + 1.6, 0.16, true);
+  pluck(kit, out, t + 1.6, midiToHz(D3), 0.15, 0, 0.5);
 };
 
 /** An alert: the same clear note twice. It asks for a look; it does not alarm. */

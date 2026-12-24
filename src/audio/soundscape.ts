@@ -46,8 +46,8 @@ const VOLUME_EASE = 0.05;
 const MUSIC_TO_ROOM = 0.3;
 const EFFECTS_TO_ROOM = 0.12;
 /** The echo: its length in seconds and how fast it dies (the time to fall to about a third). */
-const ROOM_SECONDS = 1.2;
-const ROOM_FALL = 0.16;
+const ROOM_SECONDS = 0.9;
+const ROOM_FALL = 0.15;
 /** The music's level while a mission's last sound plays. */
 const STEPPED_BACK = 0.3;
 /** Up to this level the guard leaves the sound untouched; nothing ever passes the second. */
@@ -58,31 +58,36 @@ const PLAY_DELAY = 0.005;
 
 /**
  * The echo of an open courtyard, as the sound a single click would leave there: noise dying away,
- * duller than it began. Made once, from the seed.
+ * duller than it began. Made once, from the seed. It is the costliest node of all, so it is kept
+ * short and single: what is sent to it is first folded to one channel, which halves the work and is
+ * no loss on a phone's speaker.
  */
-function makeRoom(kit: Kit): ConvolverNode {
+function makeRoom(kit: Kit): { input: AudioNode; output: AudioNode } {
   const { ctx, dice } = kit;
   const length = Math.floor(ctx.sampleRate * ROOM_SECONDS);
   const start = Math.floor(ctx.sampleRate * 0.012);
-  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let channel = 0; channel < 2; channel++) {
-    const data = buffer.getChannelData(channel);
-    let dull = 0;
-    let power = 0;
-    for (let i = start; i < length; i++) {
-      dull += 0.35 * (dice.next() * 2 - 1 - dull);
-      const value = dull * Math.exp(-(i - start) / ctx.sampleRate / ROOM_FALL);
-      data[i] = value;
-      power += value * value;
-    }
-    // Scaled so that the echo of a steady sound is as loud as the sound sent in.
-    const scale = 1 / Math.sqrt(power);
-    for (let i = start; i < length; i++) data[i] = (data[i] as number) * scale;
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let dull = 0;
+  let power = 0;
+  for (let i = start; i < length; i++) {
+    dull += 0.35 * (dice.next() * 2 - 1 - dull);
+    const value = dull * Math.exp(-(i - start) / ctx.sampleRate / ROOM_FALL);
+    data[i] = value;
+    power += value * value;
   }
+  // Scaled so that the echo of a steady sound is as loud as the sound sent in.
+  const scale = 1 / Math.sqrt(power);
+  for (let i = start; i < length; i++) data[i] = (data[i] as number) * scale;
+
+  const input = ctx.createGain();
+  input.channelCount = 1;
+  input.channelCountMode = 'explicit';
   const room = ctx.createConvolver();
   room.normalize = false;
   room.buffer = buffer;
-  return room;
+  input.connect(room);
+  return { input, output: room };
 }
 
 /**
@@ -127,11 +132,11 @@ export function createSoundscape(ctx: BaseAudioContext, options: SoundscapeOptio
     master.gain.setTargetAtTime(1, ctx.currentTime, options.fadeIn / 3);
   }
   const room = makeRoom(kit);
-  room.connect(master);
+  room.output.connect(master);
 
-  const musicVolume = gainNode(ctx, 0, master, gainNode(ctx, MUSIC_TO_ROOM, room));
+  const musicVolume = gainNode(ctx, 0, master, gainNode(ctx, MUSIC_TO_ROOM, room.input));
   const stepBack = gainNode(ctx, 1, musicVolume);
-  const effectsVolume = gainNode(ctx, 0, master, gainNode(ctx, EFFECTS_TO_ROOM, room));
+  const effectsVolume = gainNode(ctx, 0, master, gainNode(ctx, EFFECTS_TO_ROOM, room.input));
   const backgroundVolume = gainNode(ctx, 0, master);
 
   const music: Music | null = options.music === false ? null : createMusic(kit, stepBack, options.seed + 1);

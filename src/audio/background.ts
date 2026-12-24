@@ -17,14 +17,16 @@ export interface Background {
 }
 
 /** Full level of each standing layer; see the notes for the measured mix. */
-const RIVER_LEVEL = 0.085;
-const RIPPLE_LEVEL = 0.045;
+const RIVER_LEVEL = 0.075;
+const RIPPLE_LEVEL = 0.04;
 const WIND_LEVEL = 0.07;
 const REEDS_LEVEL = 0.03;
 const BIRD_LEVEL = 0.028;
-const WORK_LEVEL = 0.07;
+const WORK_LEVEL = 0.16;
 /** Seconds over which the layers follow a new mix. */
 const MIX_EASE = 1.5;
+/** The standing layers are cut off above this many hertz. */
+const HISS_ABOVE = 3000;
 /** Work fainter than this is not made at all. */
 const WORK_HEARD_FROM = 0.03;
 
@@ -45,12 +47,23 @@ function sway(kit: Kit, hz: number, depth: number, target: AudioParam): void {
  * One standing layer of noise: source, colour, a breathing loudness, its level, its place. `breath`
  * is how fast and how deeply the loudness rises and falls.
  */
-function layer(kit: Kit, source: AudioNode, colour: BiquadFilterNode, breath: [number, number], pan: number, out: AudioNode) {
+function layer(
+  kit: Kit,
+  source: AudioNode,
+  colour: BiquadFilterNode,
+  breath: [number, number],
+  pan: number,
+  out: AudioNode,
+) {
   const breathing = kit.ctx.createGain();
   sway(kit, breath[0], breath[1], breathing.gain);
   const level = kit.ctx.createGain();
   level.gain.value = 0;
-  source.connect(colour).connect(breathing).connect(level).connect(placed(kit, pan, out));
+  source
+    .connect(colour)
+    .connect(breathing)
+    .connect(level)
+    .connect(placed(kit, pan, out));
   return { level, colour };
 }
 
@@ -69,7 +82,15 @@ function cheeps(kit: Kit, out: AudioNode, t: number, level: number, pan: number)
 function hoots(kit: Kit, out: AudioNode, t: number, level: number, pan: number): void {
   const hz = kit.dice.between(500, 560);
   for (let i = 0; i < 3; i++)
-    tone(kit, out, t + i * 0.22, { hz, to: hz * 0.94, glide: 0.1, attack: 0.02, fall: 0.04, level: level * 1.4, pan });
+    tone(kit, out, t + i * 0.22, {
+      hz,
+      to: hz * 0.94,
+      glide: 0.1,
+      attack: 0.02,
+      fall: 0.04,
+      level: level * 1.4,
+      pan,
+    });
 }
 
 /** One note that rises and falls: a swallow over the water. */
@@ -148,9 +169,10 @@ function waitFor(dice: Dice, perMinute: number): number {
 
 export function createBackground(kit: Kit, out: AudioNode): Background {
   const t0 = kit.ctx.currentTime;
-  // Two noise sources feed the four layers; each layer takes a different band of them.
-  const water = noiseSource(kit, t0, Number.POSITIVE_INFINITY);
-  const air = noiseSource(kit, t0, Number.POSITIVE_INFINITY);
+  // Two noise sources feed the four layers; each layer takes a different band of them. Both lose
+  // their top first: the layers' own filters are gentle, and what they let through up there is hiss.
+  const water = noiseSource(kit, t0, Number.POSITIVE_INFINITY).connect(filter(kit, 'lowpass', HISS_ABOVE));
+  const air = noiseSource(kit, t0, Number.POSITIVE_INFINITY).connect(filter(kit, 'lowpass', HISS_ABOVE));
 
   const river: Layer = layer(kit, water, filter(kit, 'lowpass', 600, 0.5), [0.13, 0.22], -0.2, out);
   const ripple: Layer = layer(kit, water, filter(kit, 'bandpass', 1100, 0.8), [0.31, 0.4], 0.25, out);

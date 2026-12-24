@@ -194,8 +194,10 @@ async function checkLive(page, problems) {
   await page.click('#unlock');
   await page.waitForTimeout(600);
   const afterTouch = await state();
-  if (afterTouch.length !== 1) problems.push(`After the touch there are ${afterTouch.length} audio contexts, not 1.`);
-  if (afterTouch[0] !== 'running') problems.push(`After the touch the audio is ${afterTouch[0]}, not running.`);
+  if (afterTouch.length !== 1)
+    problems.push(`After the touch there are ${afterTouch.length} audio contexts, not 1.`);
+  if (afterTouch[0] !== 'running')
+    problems.push(`After the touch the audio is ${afterTouch[0]}, not running.`);
   await page.click('#unlock');
   await page.click('#effects button');
   if ((await state()).length !== 1) problems.push('A second touch made a second audio context.');
@@ -223,7 +225,9 @@ async function measureScenes(page, seeds) {
     for (const layers of ['all', 'music', 'background']) {
       const measures = [];
       for (const seed of seeds)
-        measures.push(await page.evaluate(([s, l, n]) => window.__audioDev.renderScene(s, l, n), [scene, layers, seed]));
+        measures.push(
+          await page.evaluate(([s, l, n]) => window.__audioDev.renderScene(s, l, n), [scene, layers, seed]),
+        );
       results[`${scene} (${layers})`] = combine(measures);
     }
   }
@@ -244,33 +248,65 @@ function checkScenes({ scenes, results }, problems) {
     const music = results[`${scene} (music)`];
     const background = results[`${scene} (background)`];
     if (all.peak >= LIMITS.peakOrdinary) problems.push(`${scene}: the peak is ${all.peak.toFixed(3)}.`);
-    if (all.quietest < LIMITS.sceneQuietest) problems.push(`${scene}: it falls silent (${all.quietest.toFixed(1)} dB).`);
-    if (music.loud < LIMITS.musicFloor) problems.push(`${scene}: the music is too quiet (${music.loud.toFixed(1)} dB).`);
+    if (all.quietest < LIMITS.sceneQuietest)
+      problems.push(`${scene}: it falls silent (${all.quietest.toFixed(1)} dB).`);
+    if (music.loud < LIMITS.musicFloor)
+      problems.push(`${scene}: the music is too quiet (${music.loud.toFixed(1)} dB).`);
     if (background.loud < LIMITS.backgroundFloor)
       problems.push(`${scene}: the background is too quiet (${background.loud.toFixed(1)} dB).`);
     if (music.loud - background.loud < LIMITS.backgroundUnderMusic)
-      problems.push(`${scene}: the background is only ${(music.loud - background.loud).toFixed(1)} dB under the music.`);
+      problems.push(
+        `${scene}: the background is only ${(music.loud - background.loud).toFixed(1)} dB under the music.`,
+      );
     for (const r of [all, music, background]) {
-      if (r.low + r.mid < LIMITS.under4kScene) problems.push(`${scene}: ${Math.round(r.high * 100)} % of the energy is above 4 kHz.`);
-      if (r.step > LIMITS.step) problems.push(`${scene}: a jump of ${r.step.toFixed(3)} between samples (a click?).`);
+      if (r.low + r.mid < LIMITS.under4kScene)
+        problems.push(`${scene}: ${Math.round(r.high * 100)} % of the energy is above 4 kHz.`);
+      if (r.step > LIMITS.step)
+        problems.push(`${scene}: a jump of ${r.step.toFixed(3)} between samples (a click?).`);
     }
   }
 }
 
 function checkEffects(effects, musicLoud, problems) {
   for (const [sound, r] of Object.entries(effects)) {
-    const longest = LONG_EFFECTS.includes(sound) ? LIMITS.lengthLong : sound === 'flood' ? LIMITS.lengthFlood : LIMITS.lengthShort;
+    const longest = LONG_EFFECTS.includes(sound)
+      ? LIMITS.lengthLong
+      : sound === 'flood'
+        ? LIMITS.lengthFlood
+        : LIMITS.lengthShort;
     if (r.peak >= LIMITS.peakOrdinary) problems.push(`${sound}: the peak is ${r.peak.toFixed(3)}.`);
     if (r.loudest < LIMITS.effectFloor) problems.push(`${sound}: too quiet (${r.loudest.toFixed(1)} dB).`);
     if (r.loudest - musicLoud < LIMITS.effectOverMusic)
       problems.push(`${sound}: only ${(r.loudest - musicLoud).toFixed(1)} dB above the music.`);
-    if (r.low + r.mid < LIMITS.under4kEffect) problems.push(`${sound}: ${Math.round(r.high * 100)} % of the energy is above 4 kHz.`);
+    if (r.low + r.mid < LIMITS.under4kEffect)
+      problems.push(`${sound}: ${Math.round(r.high * 100)} % of the energy is above 4 kHz.`);
     if (r.mid + r.high < LIMITS.over250Effect)
       problems.push(`${sound}: ${Math.round(r.low * 100)} % of the energy is under 250 Hz, lost on a phone.`);
-    if (r.step > LIMITS.step) problems.push(`${sound}: a jump of ${r.step.toFixed(3)} between samples (a click?).`);
+    if (r.step > LIMITS.step)
+      problems.push(`${sound}: a jump of ${r.step.toFixed(3)} between samples (a click?).`);
     if (r.length > longest) problems.push(`${sound}: it lasts ${r.length.toFixed(2)} s.`);
     if (r.length < 0.02) problems.push(`${sound}: it is silent.`);
   }
+}
+
+/**
+ * A change of scene must be heard over seconds and a change of volume within a fraction of one,
+ * neither as a jump. The background is rendered alone: low water, then at 4 s the flood's peak, then
+ * at 10 s the volume from full to a third (which is 19 dB less).
+ */
+function checkChange(change, problems) {
+  const levels = change.perSecond.map(dB);
+  console.log('\nA change: low water, the flood at 4 s, the volume turned down at 10 s (dB for each second)');
+  console.log(levels.map((v) => v.toFixed(1)).join('  '));
+  const before = levels[3];
+  const settled = levels[9];
+  const rise = settled - before;
+  if (rise < 2) problems.push(`The river hardly rises with the flood (${rise.toFixed(1)} dB).`);
+  if (levels[4] - before > rise * 0.6) problems.push('The scene changes too suddenly.');
+  if (settled - levels[7] > 1.5) problems.push('The scene is still changing four seconds on.');
+  if (settled - levels[12] < 15) problems.push('The volume did not follow within two seconds.');
+  if (change.step > LIMITS.step / 4)
+    problems.push(`A change makes a jump of ${change.step.toFixed(3)} (a click?).`);
 }
 
 async function run(page, seeds, problems) {
@@ -288,16 +324,21 @@ async function run(page, seeds, problems) {
   checkEffects(effects, musicLoud, problems);
 
   const crowd = combine([await page.evaluate(() => window.__audioDev.renderCrowd(1))]);
-  console.log('\nThe worst moment: the busiest scene from close by, with every loud effect on the same instant');
+  console.log(
+    '\nThe worst moment: the busiest scene from close by, with every loud effect on the same instant',
+  );
   console.log(row('everything at once', crowd, false));
   if (crowd.peak >= LIMITS.peak) problems.push(`Everything at once: the peak is ${crowd.peak.toFixed(3)}.`);
+
+  const change = await page.evaluate(() => window.__audioDev.renderChange(1));
+  checkChange(change, problems);
 
   const loudestEffect = Math.max(...Object.values(effects).map((r) => r.loudest));
   const quietestEffect = Math.min(...Object.values(effects).map((r) => r.loudest));
   console.log(
     `\nMusic at its loudest season: ${musicLoud.toFixed(1)} dB. Effects: ${quietestEffect.toFixed(1)} to ${loudestEffect.toFixed(1)} dB.`,
   );
-  return { limits: LIMITS, scenes: scenes.results, effects, crowd };
+  return { limits: LIMITS, scenes: scenes.results, effects, crowd, change };
 }
 
 async function main() {

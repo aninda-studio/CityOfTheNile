@@ -1,11 +1,11 @@
 # Third Intermediate Period to Roman Egypt (c. 1069 BC – AD 395), and the afterlife of ancient Egypt
 
-*Egypt research for Civilization of the Nile, document 4 of 8. Drafted from memory on 23 December 2026; checked and completed on 24 December 2026 against the 13 web pages under "Sources" (15 requests, the session's limit). No independent fact-check yet. Numbers in square brackets refer to "Sources". Letters in square brackets refer to "Standard references", relied on from memory and not re-read. "(unverified)" marks a point not checked in this session. Dates before 664 BC are approximate.*
+*Egypt research for Civilization of the Nile, document 4 of 8. Drafted from memory on 23 December 2026; checked and completed on 24 December 2026 against the 13 web pages under "Sources" (15 requests, the session's limit). Fact-checked on 24 December 2026: seven claims, see the "Verification log" at the end and sources [14]–[20]. Numbers in square brackets refer to "Sources". Letters in square brackets refer to "Standard references", relied on from memory and not re-read. "(unverified)" marks a point not checked in this session. Dates before 664 BC are approximate.*
 
 ## Summary
 
 - **Scope.** Fourteen centuries in which Egypt was divided, then ruled by Libyans, Kushites, Saites, Persians, Macedonians and Romans, and finally became Christian.
-- **Continuity.** Foreign rulers kept the temples, the scripts and the farming year. The flood cycle lasted until the Aswan dams (1902, 1970).
+- **Continuity.** Foreign rulers kept the temples, the scripts and the farming year. The flood cycle lasted until the Aswan High Dam (reservoir filling from 1964, finished 1970); the Low Dam of 1902 only regulated it [19].
 - **What is new.** Iron tools, coins, Greek settlers, cash taxes, durum wheat, the waterwheel, a Mediterranean harbour city and sea trade with India all arrive after 700 BC. None belongs in a pharaonic mission.
 - **Numbers.** Peak population 4–8 million, best guess 4–5 million. Grain sent to Rome: roughly 50,000–140,000 tonnes a year.
 - **For the game.** Nothing here is needed for a first release. Ptolemaic Egypt is the strongest expansion; a Tanis mission is the only one that fits the existing systems.
@@ -52,7 +52,7 @@ When Ramesses XI died Egypt divided without a war. Smendes founded Dynasty 21 at
 
 Tanis was built with second-hand stone: every Ramesside monument there was brought from neighbouring Pi-Ramesses, which led early excavators to mistake Tanis for Ramesses' city [2].
 
-**The royal tombs.** Pierre Montet found them at Tanis in 1939–40 [2]: small stone chambers inside the temple enclosure, with no pyramid and no valley tomb [H]. The burials of Psusennes I, Amenemope and Shoshenq II were intact, the only intact royal burials known from Egypt, with gold masks and jewellery [2] and silver coffins [H].
+**The royal tombs.** Pierre Montet found them at Tanis in 1939–40 [2]: small stone chambers inside the temple enclosure, with no pyramid and no valley tomb [H]. The burials of Psusennes I, Amenemope and Shoshenq II were intact, with gold masks and jewellery [2] and silver coffins [H]. The tomb of Psusennes I is described as the only pharaoh's tomb ever found untouched by robbers; Tutankhamun's had been robbed twice in antiquity. Amenemope lay in the same tomb. In the damp Delta ground the wooden objects had rotted and mainly the metal survived [14]. (The first draft's "the only intact royal burials known from Egypt" claimed too much for all three.)
 
 ### 2.2 The Libyan dynasties (22–24)
 
@@ -100,7 +100,7 @@ Taharqa defeated Esarhaddon of Assyria in 674 BC [3] but lost Memphis to him in 
 | 404–343 BC | Dynasties 28–30, defended largely by Greek mercenaries. Nectanebo II is the last native pharaoh [A] |
 | 343–332 BC | Artaxerxes III reconquers Egypt [A] |
 
-**Coins arrive.** Greek silver coins reached Egypt from the 6th century BC and were treated as bullion, by weight. Dynasty 30 struck coins to pay Greek soldiers, including a gold piece of Nectanebo II with hieroglyphs reading "good gold" [D].
+**Coins arrive.** Greek silver coins reached Egypt from the 6th century BC and were treated as bullion, by weight. Dynasty 30 struck coins to pay Greek soldiers, including a gold piece of Nectanebo II with hieroglyphs reading "good gold" [D][16].
 
 ## 4. Alexander and the Ptolemies (332–30 BC)
 
@@ -113,7 +113,7 @@ Alexander entered Egypt late in 332 BC; the Persian satrap surrendered without a
 | Feature | Facts |
 |---|---|
 | City | A Greek grid-plan city between the sea and Lake Mareotis. A mole about 1.2 km long joined Pharos island to the shore and made a double harbour [6]. Diodorus (17.52) gives 300,000 free residents c. 60 BC [G]. |
-| Pharos lighthouse | Built c. 280 BC at the harbour mouth: a square tower with a fire basket on top, one of the Seven Wonders, "perhaps 140 metres" high [6]; other estimates are nearer 100 m (unverified). |
+| Pharos lighthouse | Built under Ptolemy II, between 284 and 246 BC, on Pharos island at the harbour mouth: a tower in three stages (square below, eight-sided in the middle, round on top), with a fire lit at night; one of the Seven Wonders [15]. Height: "perhaps 140 metres" in [6], but at least 100 m, and 103–118 m in the Arab descriptions, in [15]. Use "over 100 m". |
 | Mouseion and Library | A royal research institute with salaried scholars and antiquity's largest book collection. Euclid and Eratosthenes worked here. No single fire ended it; it declined over centuries [C]. |
 | Serapis | A god promoted by Ptolemy I, joining Osiris-Apis of Memphis to a Greek image [C]. The Serapeum of Alexandria was his greatest temple [7]; Christians destroyed it in AD 391 or 392 [C]. |
 
@@ -184,7 +184,7 @@ About 900–1,000 survive (unverified): faces painted in encaustic (pigment in h
 | c. 270–346 | Monasticism begins in Egypt with the hermit Antony and Pachomius' communities [K] |
 | 391–392 | Theodosius I bans pagan worship; the Serapeum is destroyed [C] |
 | 24 August 394 | The last hieroglyphic inscription, carved at Philae by the priest Esmet-Akhom with a Demotic text beside it. Soon nobody could read hieroglyphs [9] |
-| 452; c. 535 | Last Demotic graffito at Philae; Justinian closes the temple (both unverified) |
+| 452; 537 | Last known Demotic inscription at Philae; the temple is closed on Justinian's order, in AD 537 according to the historian Procopius [20] (c. 535 in the first draft) |
 
 ### 5.6 Postscript: to the Arab conquest (AD 641)
 
@@ -196,15 +196,15 @@ Persia held Egypt briefly in the 7th century [8]. An Arab army under Amr ibn al-
 
 | Thing | When in Egypt | Notes |
 |---|---|---|
-| Iron in common use | From c. 600 BC; normal for farm tools only under the Ptolemies (unverified) [L] | Egypt lacked fuel for smelting [3] |
+| Iron in common use | In quantity from Dynasty 26 (664–525 BC); the oldest iron workshops found are in the Greek-Egyptian towns, and the oldest dated smelting site, Hamama in the Eastern Desert, is early Ptolemaic [18]. Normal for farm tools only under the Ptolemies (unverified) [L] | Egypt lacked fuel for smelting [3] |
 | Coinage | Foreign coin as bullion from the 6th century BC; general from c. 305 BC [D] | 3.2, 4.3 |
 | Durum wheat as staple | 3rd century BC [D] | |
 | Saqiya (waterwheel) | Ptolemaic; common under Rome (unverified: the page opened to check this failed) | Waters gardens above flood level all year |
 | Archimedes screw | 3rd century BC (unverified) | Hand-turned; low lift |
-| Camel | In North Africa by 1500 BC at the latest, but not "extensively used" until later [12]; a regular pack animal in Egypt from Persian or Ptolemaic times (unverified) | No camels in pharaonic scenes |
+| Camel | [12] puts it in North Africa by 1500 BC at the latest, but not "extensively used" until later. For Egypt, UCL's Digital Egypt says the camel was the main desert transport animal certainly in the Ptolemaic period and perhaps already under the Persians (525–343 BC); other papers put the first references in the 7th–6th centuries BC [17] | Claimed pharaonic evidence, such as a rock carving of a loaded camel, is sparse and disputed [17] |
 | Cotton | Grown at Meroe by the 4th century BC [13] and in the oases under Rome (unverified); [13] dates Egyptian growing only "from at least 700 CE" | Linen was Egypt's cloth |
 | Royal pyramids | End in Egypt c. 1550 BC (unverified); Kush c. 750 BC – AD 300 [4] | |
-| Last hieroglyphs; last Demotic | AD 394 [9]; AD 452 (unverified) | |
+| Last hieroglyphs; last Demotic | AD 394 [9]; AD 452 [20] | |
 
 ### 6.2 Population estimates
 
@@ -230,7 +230,7 @@ A range of 50,000–140,000 tonnes in the 1st century AD is defensible. Ships ca
 
 ### 6.4 The farming year: continuity until the Aswan dams
 
-New machines and crops changed the edges, but the cycle of document 1 (flood, sowing on wet silt, harvest in April to June [8]) governed the valley under every regime here. Egypt built a cotton industry under Muhammad Ali in the early 19th century [13]; cotton is a summer crop and needs water outside the flood season (unverified). The Aswan Low Dam (1902) and High Dam (1970) ended the flood (dates from the project brief; unverified here).
+New machines and crops changed the edges, but the cycle of document 1 (flood, sowing on wet silt, harvest in April to June [8]) governed the valley under every regime here. Egypt built a cotton industry under Muhammad Ali in the early 19th century [13]; cotton is a summer crop and needs water outside the flood season (unverified). The Aswan Low Dam (built 1898–1902) regulated the flood but was too small to stop it; the High Dam (built 1960–1970, its reservoir filling from 1964) ended it [19].
 
 ## 7. Gameplay hooks
 
@@ -242,7 +242,7 @@ Everything in the right-hand column of 7.1 is our abstraction, not history.
 |---|---|---|
 | Coin | 3.2, 4.3 | A coin treasury beside the granary. Cash taxes and wages; silver earned only by exporting grain, so the harvest still matters |
 | Harbour and grain fleet | 4.2, 5.1, 6.3 | A yearly export quota shipped after the harvest; one sailing per ship per year |
-| Lighthouse | 4.2 | A late monument (100–140 m) that raises harbour capacity; its real effect on shipping is not measured |
+| Lighthouse | 4.2 | A late monument (over 100 m; 103–118 m in [15]) that raises harbour capacity; its real effect on shipping is not measured |
 | Library | 4.2 | A prestige building. Using it to "unlock" the saqiya is a convenience: no evidence links them |
 | Mixed population | 4.3–4.6, 5.1 | Two household types with different wants (wine, oil, a gymnasium; beer, temple festivals) and a "concord" gauge that falls with neglected temples or rising tax, ending in revolt in the south. Status was legal and fiscal and people crossed it: avoid caricature |
 | Temple bargain | 4.5, 4.6 | Paying for an Egyptian-style temple buys consent |
@@ -278,14 +278,14 @@ Everything in the right-hand column of 7.1 is our abstraction, not history.
 
 ## Gaps and unverified points
 
-- Not checked in this session: the saqiya and Archimedes screw; iron in common use; the camel after 1000 BC; oasis cotton; plot sizes and the Zenon archive's size; the 20 million *modii*; Diodorus' figures; mummy-portrait numbers; the dates 452 and c. 535 at Philae; desert-road times; the end of royal pyramids in Egypt; the dam dates.
-- Uncertain or disputed: the founding date of Naukratis and the lighthouse's height.
-- Every source opened is a Wikipedia article, so each figure is second-hand. The UCLA Encyclopedia of Egyptology was not consulted for lack of requests.
+- Not checked: the saqiya and Archimedes screw; iron for farm tools; oasis cotton; plot sizes and the Zenon archive's size; the 20 million *modii*; Diodorus' figures; mummy-portrait numbers; desert-road times; the end of royal pyramids in Egypt.
+- Uncertain or disputed: the founding date of Naukratis; the lighthouse's height (103–118 m in [15], 140 m in [6]); when the camel first reached Egypt ([12] against [17]).
+- Nearly every source opened is a Wikipedia article, so each figure is second-hand. The UCLA Encyclopedia of Egyptology was not consulted for lack of requests.
 - Not covered: the Jewish communities of Elephantine and Alexandria; towns such as Oxyrhynchus; law and the status of women.
 
 ## Sources
 
-All opened on 24 December 2026; all are English Wikipedia articles. Two further requests, both for the waterwheel, failed (a missing page and a redirect).
+Sources [1]–[13] were all opened on 24 December 2026 by the first author; all are English Wikipedia articles. Two further requests, both for the waterwheel, failed (a missing page and a redirect).
 
 1. "Third Intermediate Period of Egypt". https://en.wikipedia.org/wiki/Third_Intermediate_Period_of_Egypt
 2. "Tanis". https://en.wikipedia.org/wiki/Tanis
@@ -300,6 +300,16 @@ All opened on 24 December 2026; all are English Wikipedia articles. Two further 
 11. "Mons Claudianus". https://en.wikipedia.org/wiki/Mons_Claudianus
 12. "Dromedary". https://en.wikipedia.org/wiki/Dromedary
 13. "History of cotton". https://en.wikipedia.org/wiki/History_of_cotton
+
+**Added by the fact-check of 24 December 2026.** [14]–[16], [19] and [20] are English Wikipedia articles, opened and read in part. [17] and [18] are pages met in web searches and read only as the extracts the search returned, not in full.
+
+14. "Psusennes I". https://en.wikipedia.org/wiki/Psusennes_I
+15. "Lighthouse of Alexandria". https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria
+16. "Nectanebo II". https://en.wikipedia.org/wiki/Nectanebo_II
+17. The camel in Egypt (extracts): University College London, Digital Egypt for Universities, page on the camel, https://www.ucl.ac.uk/museums-static/digitalegypt//foodproduction/camel.html ; a paper in an Egyptian journal, https://journals.ekb.eg/article_153627_1163ef0e7b8797f65b5195ef7a29ec3b.pdf ; a 1998 conference paper by A. S. Saber, https://isocard.info/images/proceedings/FILEeaccdf0470981b4.pdf (which of the last two pages carries which statement was not established)
+18. Iron in Egypt (extracts): an article in a Polish archaeology journal on the 7th-century BC change in Egyptian iron working, https://pressto.amu.edu.pl/index.php/fpp/article/view/40824 ; "Early iron-smelting in Egypt", *Antiquity*, abstract, https://resolve.cambridge.org/core/journals/antiquity/article/abs/early-ironsmelting-in-egypt/515E184588C36E4DB9CBDFA601192D89 ; a library record for a 2022 study of the Hamama workshop, https://katalog.lib.cas.cz/KNAV/EdsRecord/edb,155218584 (which page carries the Hamama dating was not established)
+19. "Aswan High Dam". https://en.wikipedia.org/wiki/Aswan_High_Dam
+20. "Philae temple complex". https://en.wikipedia.org/wiki/Philae_temple_complex
 
 ## Standard references (not re-read for this document)
 
@@ -317,3 +327,17 @@ Relied on from memory. A statement tagged with one of them has not been checked 
 - [J] S. E. Sidebotham, *Berenike and the Ancient Maritime Spice Route* (2011).
 - [K] R. S. Bagnall, *Egypt in Late Antiquity* (1993).
 - [L] P. T. Nicholson and I. Shaw (eds), *Ancient Egyptian Materials and Technology* (2000).
+
+## Verification log
+
+Fact-check of 24 December 2026: seven claims, ten web requests (eight to Wikipedia: six articles not used by the first author, of which "Camel" held nothing useful, and a redirect met twice; two searches read as extracts). The three rulings that rest on this document (no camels, coins or iron tools in any mission) were taken first.
+
+| Claim | Verdict | Source checked |
+|---|---|---|
+| No camels in pharaonic Egypt; "in North Africa by 1500 BC" (ruling) | Ruling holds. Softened: for Egypt the first references are 7th–6th century BC, and regular desert use is Persian at the earliest and certain only under the Ptolemies; [12] and [17] are both shown | [17] |
+| Coins: foreign silver as bullion, then Dynasty 30 issues such as Nectanebo II's "good gold" piece (ruling) | Confirmed for the gold piece and its reading. The 6th-century bullion and c. 305 BC dates stay on [D], from memory | [16] |
+| Iron in common use from c. 600 BC (ruling) | Confirmed in substance and made more exact: in quantity from Dynasty 26 (664–525 BC); the oldest dated smelting site is early Ptolemaic. Farm tools still unverified | [18] |
+| The Aswan dams of 1902 and 1970 "ended the flood" | Corrected: the dates are right (1898–1902; 1960–1970), but only the High Dam ended the flood, from 1964 | [19] |
+| Tanis held "the only intact royal burials known from Egypt" | Softened: the claim belongs to the tomb of Psusennes I alone, and is set against Tutankhamun's, which was robbed twice | [14] |
+| Pharos: built c. 280 BC, a square tower, "perhaps 140 metres" | Corrected: three stages, built between 284 and 246 BC, at least 100 m (103–118 m); 140 m kept as the figure of [6] | [15] |
+| Last Demotic text AD 452; Philae closed c. 535 | 452 confirmed; closing corrected to AD 537 (Procopius) | [20] |

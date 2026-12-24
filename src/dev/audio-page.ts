@@ -78,6 +78,9 @@ const LOW_BELOW = 250;
 const HIGH_ABOVE = 4000;
 /** Sound below this is counted as over when the length of an effect is measured. */
 const OVER_BELOW = 0.003;
+/** As in the engine: what comes next is handed over every quarter of a second, a little over a second ahead. */
+const TICK = 0.25;
+const LOOK_AHEAD = 1.2;
 /** Effects are started this long into the render, to show that they start from silence. */
 const EFFECT_AT = 0.05;
 
@@ -200,7 +203,11 @@ interface Take {
   effects: readonly (readonly [SoundId, number])[];
 }
 
-/** Renders a take with the game's own sound code, at full volume, and measures the result. */
+/**
+ * Renders a take with the game's own sound code, at full volume, and measures the result. The render
+ * stops every quarter of a second of sound to be given what comes next, just as the engine's timer
+ * does in play, so that no more nodes exist at any moment than would in the game.
+ */
 async function render(take: Take): Promise<Measure> {
   const ctx = new OfflineAudioContext(2, Math.floor(take.seconds * RATE), RATE);
   const scape = createSoundscape(ctx, {
@@ -210,8 +217,15 @@ async function render(take: Take): Promise<Measure> {
   });
   scape.setVolumes(1, 1, true);
   scape.setScene(take.scene, true);
-  scape.scheduleUntil(take.seconds);
-  for (const [sound, at] of take.effects) scape.play(sound, at);
+  scape.scheduleUntil(LOOK_AHEAD);
+  for (let t = TICK; t < take.seconds; t += TICK) {
+    void ctx.suspend(t).then(() => {
+      scape.scheduleUntil(t + LOOK_AHEAD);
+      for (const [sound, at] of take.effects) if (at >= t && at < t + TICK) scape.play(sound, at);
+      void ctx.resume();
+    });
+  }
+  for (const [sound, at] of take.effects) if (at < TICK) scape.play(sound, at);
   const began = performance.now();
   const buffer = await ctx.startRendering();
   const renderMs = performance.now() - began;
@@ -244,7 +258,39 @@ function renderCrowd(seed: number): Promise<Measure> {
   const together: readonly SoundId[] = ['place', 'demolish', 'built', 'goal'];
   const effects = [1, 4, 7].flatMap((at) => together.map((sound) => [sound, at] as const));
   effects.push(['won', 8], ['flood', 8], ['lost', 8.01]);
-  return render({ seconds: 12, seed, layers: 'all', window: 0.4, scene: SCENES['near-harvest'] as AudioScene, effects });
+  return render({
+    seconds: 12,
+    seed,
+    layers: 'all',
+    window: 0.4,
+    scene: SCENES['near-harvest'] as AudioScene,
+    effects,
+  });
+}
+
+/**
+ * A change in the middle: the background alone, low water in the growing season, then at four seconds
+ * the flood at its peak, and at ten seconds the sound volume turned from full to a third. Returns
+ * the power of each second and the largest jump between samples, to show that changes are eased.
+ */
+async function renderChange(seed: number): Promise<{ perSecond: number[]; step: number }> {
+  const seconds = 14;
+  const ctx = new OfflineAudioContext(2, seconds * RATE, RATE);
+  const scape = createSoundscape(ctx, { seed, music: false });
+  scape.setVolumes(1, 1, true);
+  scape.setScene(SCENES.growing as AudioScene, true);
+  void ctx.suspend(4).then(() => {
+    scape.setScene(SCENES.flood as AudioScene);
+    void ctx.resume();
+  });
+  void ctx.suspend(10).then(() => {
+    scape.setVolumes(1, 0.33);
+    void ctx.resume();
+  });
+  const buffer = await ctx.startRendering();
+  const channels = [buffer.getChannelData(0), buffer.getChannelData(1)];
+  const perSecond = windowPowers(channels, 1).filter((_, i) => i % 4 === 0);
+  return { perSecond, step: measure(buffer, 1).step };
 }
 
 // ---------------------------------------------------------------- the page
@@ -267,7 +313,13 @@ function button(parent: HTMLElement, label: string, onPress: () => void): HTMLBu
 }
 
 /** A slider with its name and its value shown. */
-function slider(parent: HTMLElement, name: string, max: number, value: number, onChange: (v: number) => void) {
+function slider(
+  parent: HTMLElement,
+  name: string,
+  max: number,
+  value: number,
+  onChange: (v: number) => void,
+) {
   const label = document.createElement('label');
   const input = document.createElement('input');
   const shown = document.createElement('span');
@@ -318,7 +370,7 @@ function buildControls(): void {
   const seasons = SEASON_NAMES.map((name, i) =>
     button(byId('seasons'), name, () => {
       current.season = i as AudioScene['season'];
-      seasons.forEach((el, j) => el.setAttribute('aria-pressed', String(i === j)));
+      for (const [j, el] of seasons.entries()) el.setAttribute('aria-pressed', String(i === j));
       sendScene();
     }),
   );
@@ -382,6 +434,7 @@ const dev = {
   renderScene,
   renderEffect,
   renderCrowd,
+  renderChange,
 };
 
 declare global {

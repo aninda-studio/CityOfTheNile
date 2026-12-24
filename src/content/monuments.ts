@@ -13,7 +13,8 @@ export const MONUMENTS: Partial<Record<BuildingId, MonumentDef>> = {
       { key: 'pit', materials: {}, work: 300 },
       { key: 'chamber', materials: { mudbrick: 200, wood: 10 }, work: 600 },
       { key: 'superstructure', materials: { mudbrick: 600 }, work: 1500 },
-      { key: 'facade', materials: { mudbrick: 200, limestone: 20 }, work: 600 },
+      // Brick, wood and reed matting: the earliest mastabas had no stone in them (designer's ruling).
+      { key: 'facade', materials: { mudbrick: 200, wood: 10, reeds: 40 }, work: 600 },
     ],
   },
   whiteWalls: {

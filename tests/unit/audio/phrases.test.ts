@@ -2,17 +2,17 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { AudioScene } from '../../../src/app/contract';
-import type { Season } from '../../../src/core/types';
 import { musicMood } from '../../../src/audio/mood';
 import {
   createComposer,
   degreeToMidi,
   type Exchange,
   MODES,
-  midiToHz,
   type MusicMood,
+  midiToHz,
   type NoteEvent,
 } from '../../../src/audio/phrases';
+import type { Season } from '../../../src/core/types';
 
 const SEASONS: readonly Season[] = [0, 1, 2, 3];
 
@@ -152,10 +152,12 @@ describe('the composer', () => {
     }
   });
 
-  it('thins out when ma\'at is low: fewer notes a minute, hardly any drum, no sistrum', () => {
+  it("thins out when ma'at is low: fewer notes a minute, hardly any drum, no sistrum", () => {
     const perMinute = (mood: MusicMood, voice?: NoteEvent['voice']) => {
       const exchanges = run(5, [mood], 300);
-      const events = exchanges.flatMap((e) => e.events).filter((e) => voice === undefined || e.voice === voice);
+      const events = exchanges
+        .flatMap((e) => e.events)
+        .filter((e) => voice === undefined || e.voice === voice);
       const minutes = exchanges.reduce((sum, e) => sum + e.beats, 0) / mood.tempo;
       return events.length / minutes;
     };

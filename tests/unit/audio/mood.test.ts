@@ -2,9 +2,9 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { AudioScene } from '../../../src/app/contract';
-import type { Season } from '../../../src/core/types';
 import { backgroundMix, easeOf, MIX_LIMITS, MOOD_LIMITS, musicMood } from '../../../src/audio/mood';
 import { MODES } from '../../../src/audio/phrases';
+import type { Season } from '../../../src/core/types';
 
 /** Any scene at all, the impossible ones included: dials far outside their range, or not numbers. */
 const wild = fc.oneof(
@@ -67,7 +67,7 @@ describe('the scene dials', () => {
     expect(new Set([flood.mode, growing.mode, harvest.mode]).size).toBe(3);
   });
 
-  it('thin the music out and darken it as ma\'at falls', () => {
+  it("thin the music out and darken it as ma'at falls", () => {
     for (const season of [0, 1, 2, 3] as const) {
       const easy = musicMood(scene({ season, maat: 90 }));
       const thin = musicMood(scene({ season, maat: 5 }));
@@ -83,7 +83,7 @@ describe('the scene dials', () => {
     }
   });
 
-  it('never let the music grow as ma\'at falls', async () => {
+  it("never let the music grow as ma'at falls", async () => {
     await fc.assert(
       fc.property(anyScene, fc.integer({ min: 0, max: 100 }), fc.integer({ min: 0, max: 100 }), (s, a, b) => {
         const low = musicMood({ ...s, maat: Math.min(a, b) });
@@ -94,7 +94,7 @@ describe('the scene dials', () => {
     );
   });
 
-  it('read ma\'at as ease between 0 and 1', () => {
+  it("read ma'at as ease between 0 and 1", () => {
     expect(easeOf(0)).toBe(0);
     expect(easeOf(20)).toBe(0);
     expect(easeOf(45)).toBeCloseTo(0.5, 9);
@@ -104,14 +104,21 @@ describe('the scene dials', () => {
 
   it('make the river fuller as the flood rises', async () => {
     await fc.assert(
-      fc.property(anyScene, fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (s, a, b) => {
-        const low = backgroundMix({ ...s, flood: Math.min(a, b) });
-        const high = backgroundMix({ ...s, flood: Math.max(a, b) });
-        return low.river <= high.river && low.riverTone <= high.riverTone;
-      }),
+      fc.property(
+        anyScene,
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (s, a, b) => {
+          const low = backgroundMix({ ...s, flood: Math.min(a, b) });
+          const high = backgroundMix({ ...s, flood: Math.max(a, b) });
+          return low.river <= high.river && low.riverTone <= high.riverTone;
+        },
+      ),
       { numRuns: 300 },
     );
-    expect(backgroundMix(scene({ flood: 1 })).river).toBeGreaterThan(backgroundMix(scene({ flood: 0 })).river * 2);
+    expect(backgroundMix(scene({ flood: 1 })).river).toBeGreaterThan(
+      backgroundMix(scene({ flood: 0 })).river * 2,
+    );
   });
 
   it('bring out work only when the view is close, the game running and no menu shown', () => {

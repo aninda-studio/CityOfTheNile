@@ -29,5 +29,5 @@ export function makeDice(seed: number): Dice {
 }
 
 export function clamp(value: number, low: number, high: number): number {
-  return value < low ? low : value > high ? high : value;
+  return Math.min(Math.max(value, low), high);
 }
