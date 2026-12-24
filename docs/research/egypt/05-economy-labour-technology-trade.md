@@ -198,7 +198,7 @@ Soft stone was cut with copper chisels and wooden mallets and freed with levers.
 | Gold | Eastern Desert, with mines near Wadi Hammamat [17]; Wadi Allaqi; Nubia [1] | Quartz veins crushed, ground and washed. Used to finance wars and diplomatic gifts [1] |
 | Silver | Imported, largely through the Levant; Egypt has few deposits [1] | Thought to have been rated above gold before the late Middle Kingdom [1] |
 | Iron | Meteoritic only, until iron became common in the first millennium BC [1] | |
-| Turquoise | Wadi Maghara and Serabit el-Khadim, Sinai | State expeditions from the 3rd to the 20th Dynasty |
+| Turquoise | Wadi Maghara and Serabit el-Khadim, Sinai | State expeditions from the 3rd to the 20th Dynasty (unverified: no source was opened for these limits; found by the game's history check on 24 December 2026) |
 | Malachite, galena | Sinai and the Eastern Desert | Eye paints; malachite is also a copper ore |
 | Natron | Wadi Natrun; Elkab | A natural soda for mummification, cleaning and ritual purity, and a flux in glass and faience |
 
