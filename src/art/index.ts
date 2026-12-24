@@ -22,13 +22,16 @@
 // that the renderer has one door into the art.
 //
 // A mission may show a building with another drawing (`MissionDef.drawAs`: the store pit of the first
-// villages in place of the granary). `showDrawingsOf` says which mission is on screen; every lookup
-// below then answers with that mission's drawing, and `drawnAs` gives the drawing's name to whoever
-// keeps finished pictures, so that one mission's picture is never shown in another.
-import type { BuildingId, GoodId, MissionDef, Season } from '../core/types';
+// villages in place of the granary), and a good with another picture (under the key 'good:' and the
+// good's id, which no building's id can be mistaken for). `showDrawingsOf` says which mission is on
+// screen; every lookup below then answers with that mission's drawing, and `drawnAs` and `iconDrawnAs`
+// give the drawing's name to whoever keeps finished pictures, so that one mission's picture is never
+// shown in another. The icon of a home follows the mission too: it shows no home of a higher rank
+// than the mission lets homes reach.
+import type { BuildingId, GoodId, Season } from '../core/types';
 import { CIVIC } from './buildings/civic';
 import { CRAFTS } from './buildings/crafts';
-import { EARLY } from './buildings/early';
+import { EARLY, EARLY_GOODS } from './buildings/early';
 import { FOOD } from './buildings/food';
 import { HOMES } from './buildings/homes';
 import { type ArtGroup, type BuildingArt, Pen } from './buildings/kit';
@@ -98,15 +101,43 @@ const PLAIN: BuildingArt = { draw: plainBox, rise: 0.25 };
 /** Drawings that belong to no building of their own: a mission's `drawAs` names them. */
 const OTHER: Readonly<Record<string, BuildingArt>> = { ...EARLY };
 
+/** Pictures of goods that are no good's own, each drawn in a square of one unit. */
+const OTHER_GOODS: Readonly<Record<string, (p: Pen) => void>> = { ...EARLY_GOODS };
+
+const owns = Object.prototype.hasOwnProperty;
+
+/** The home rank shown on the build bar: the plain mud-brick house most streets are made of. */
+const ICON_HOME_RANK = 2;
+
+/**
+ * What the art needs to know of a mission: its `drawAs` table (which may also carry pictures of
+ * goods, under 'good:' and the good's id) and how far its homes may rise.
+ */
+export interface DrawingsOf {
+  drawAs?: Readonly<Record<string, string | undefined>>;
+  allowed?: { maxHouseLevel?: number };
+}
+
 /** The drawings the mission on screen shows in place of others, or null when it has none. */
-let drawAsNow: MissionDef['drawAs'] | null = null;
+let drawAsNow: DrawingsOf['drawAs'] | null = null;
+
+/** The rank of the home an icon shows in the mission on screen. */
+let homeRankNow = ICON_HOME_RANK;
 
 /**
  * Says whose drawings are shown from now on: the mission that has just been started or loaded, or
- * null when the game is left. Only the mission's `drawAs` table is kept; the rules are not touched.
+ * null when the game is left. Only the mission's `drawAs` table and the highest rank of its homes
+ * are kept; the rules are not touched.
  */
-export function showDrawingsOf(mission: Pick<MissionDef, 'drawAs'> | null): void {
+export function showDrawingsOf(mission: DrawingsOf | null): void {
   drawAsNow = mission?.drawAs ?? null;
+  const highest = mission?.allowed?.maxHouseLevel ?? ICON_HOME_RANK;
+  homeRankNow = Math.max(1, Math.min(ICON_HOME_RANK, highest));
+}
+
+/** The key under which a mission's `drawAs` names another picture for a good. */
+export function goodDrawAsKey(good: GoodId): string {
+  return `good:${good}`;
 }
 
 /**
@@ -116,12 +147,31 @@ export function showDrawingsOf(mission: Pick<MissionDef, 'drawAs'> | null): void
  */
 export function drawnAs(type: BuildingId): string {
   const other = drawAsNow?.[type];
-  return other !== undefined && Object.prototype.hasOwnProperty.call(OTHER, other) ? other : type;
+  return other !== undefined && owns.call(OTHER, other) ? other : type;
 }
 
-/** The names a mission's `drawAs` may use (for tests and the development pictures). */
+/** The names a mission's `drawAs` may use for a building (for tests and the development pictures). */
 export function otherDrawings(): string[] {
   return Object.keys(OTHER);
+}
+
+/** The names a mission's `drawAs` may use for a good (for tests and the development pictures). */
+export function otherGoodDrawings(): string[] {
+  return Object.keys(OTHER_GOODS);
+}
+
+/**
+ * The name of the picture a good has in the mission on screen: its own id, unless the mission shows
+ * it as another. As with buildings, a name the art does not have is passed over.
+ */
+function goodDrawnAs(good: GoodId): string {
+  const other = drawAsNow?.[goodDrawAsKey(good)];
+  return other !== undefined && owns.call(OTHER_GOODS, other) ? other : good;
+}
+
+/** The rank of the home an icon shows: the usual one, or the highest the mission on screen allows. */
+export function iconHomeRank(): number {
+  return homeRankNow;
 }
 
 /** The drawing the mission on screen shows in place of the building's own, if it has one. */
@@ -177,14 +227,27 @@ export function buildingHeight(type: BuildingId, level: number): number {
 
 /**
  * The name an icon's picture is kept under by whoever keeps finished pictures: the id itself, or, for
- * a building the mission on screen draws as something else, that drawing's name.
+ * a building or a good the mission on screen draws as something else, that drawing's name. A home
+ * shown at another rank than the usual one carries the rank in its name.
  */
 export function iconDrawnAs(id: IconId): string {
-  return isBuildingId(id) ? drawnAs(id) : id;
+  if (id === 'house') return homeRankNow === ICON_HOME_RANK ? id : `${id}:rank${homeRankNow}`;
+  if (isBuildingId(id)) return drawnAs(id);
+  return isToolId(id) ? id : goodDrawnAs(id);
 }
 
-/** The home rank shown on the build bar: the plain mud-brick house most streets are made of. */
-const ICON_HOME_RANK = 2;
+/** A good's picture: its own, or the one the mission on screen shows in its place. */
+function drawGood(c: Ctx2D, id: GoodId, px: number): void {
+  const name = goodDrawnAs(id);
+  const other = name === id ? undefined : OTHER_GOODS[name];
+  if (!other) {
+    drawGoodIcon(c, id, px);
+    return;
+  }
+  c.save();
+  other(new Pen(c, px, 0));
+  c.restore();
+}
 
 /**
  * A square picture of a good, a building or a paint tool for the interface. Cached by the caller.
@@ -192,7 +255,7 @@ const ICON_HOME_RANK = 2;
  */
 export function drawIcon(c: Ctx2D, id: IconId, px: number): void {
   if (isBuildingId(id)) {
-    const sprite = iconSprite(id, id === 'house' ? ICON_HOME_RANK : 0);
+    const sprite = iconSprite(id, id === 'house' ? homeRankNow : 0);
     const rise = buildingHeight(id, sprite.level);
     const art = standIn(id) ?? WORKS[id] ?? ART[id];
     const frame = art?.icon ?? { x: 0, y: -rise, w: sprite.w, h: sprite.h + rise };
@@ -200,6 +263,6 @@ export function drawIcon(c: Ctx2D, id: IconId, px: number): void {
   } else if (isToolId(id)) {
     drawToolIcon(c, id, px);
   } else {
-    drawGoodIcon(c, id, px);
+    drawGood(c, id, px);
   }
 }

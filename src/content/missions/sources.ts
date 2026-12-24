@@ -24,6 +24,11 @@ const AZIZ_2026 =
 const AERA_LOST_CITY = 'Ancient Egypt Research Associates, "The Lost City of the Pyramid Builders"';
 const AP_2010 = 'Associated Press, "More Evidence Slaves Didn\'t Build Pyramids", CBS News (2010)';
 const SHAW_2003 = 'J. Shaw, "Who Built the Pyramids?", Harvard Magazine (July–August 2003)';
+const UCL_LAHUN = 'University College London, Digital Egypt for Universities, "Lahun"';
+const HARTWIG_2022 =
+  'M. Hartwig, "Daily Life in the Village of Hetep-Senusret (Lahun)", Michael C. Carlos Museum, Emory University (2022)';
+const DIGITAL_KARNAK = 'Digital Karnak (University of California, Santa Cruz), "Obelisks of Wadjet Hall"';
+const DARNELL_2010 = 'J. C. Darnell, "Opet Festival", UCLA Encyclopedia of Egyptology (2010)';
 
 /** A Wikipedia article the researchers read, cited by its title. */
 const wikipedia = (title: string): string => `Wikipedia, "${title}"`;
@@ -87,5 +92,43 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     BUTZER_1976,
     wikipedia('Mentuhotep II'),
     wikipedia('Valley of the Kings'),
+  ],
+  // The University College London pages: the excavation of the town, its plan, houses, granaries,
+  // papyri and tools. Hartwig: the town's two names and its size. "Lake Moeris": the works in the lake
+  // country, who is credited with them, the lake's name and the later kings. "Senusret II": the other
+  // dates of the reign and the dike credited to him. "Kahun Papyri": the papers and their date.
+  // Butzer: the side channel and the farmland of the lake country in this age. "Mersa Gawasis": the
+  // voyages to Punt of other kings of the line. "Rope stretcher": the yearly measuring of the fields.
+  m7: [
+    UCL_LAHUN,
+    HARTWIG_2022,
+    BUTZER_1976,
+    wikipedia('Lake Moeris'),
+    wikipedia('Senusret II'),
+    wikipedia('El Lahun'),
+    wikipedia('Kahun Papyri'),
+    wikipedia('Middle Kingdom of Egypt'),
+    wikipedia('Mersa Gawasis'),
+    wikipedia('Rope stretcher'),
+  ],
+  // "Hatshepsut": her descent, the dates, the obelisks, the expeditions and what was done to her
+  // memory. "Land of Punt": the five ships, the cargo and where Punt may have lain. Digital Karnak:
+  // which obelisk still stands, its height and its fallen twin. "Mortuary Temple of Hatshepsut": the
+  // terraced temple, its reliefs, its unknown designer and its excavation. "Karnak": Ipet-sut and the
+  // later hall of columns. Darnell and "Opet Festival": the festival, its month and its length.
+  // "Beautiful Festival of the Valley": the festival of the dead. "List of Egyptian obelisks" and
+  // "Unfinished obelisk": heights, and the obelisk left in the quarry. "New Kingdom of Egypt": the age.
+  m8: [
+    wikipedia('Hatshepsut'),
+    wikipedia('Land of Punt'),
+    DIGITAL_KARNAK,
+    wikipedia('Mortuary Temple of Hatshepsut'),
+    wikipedia('Karnak'),
+    DARNELL_2010,
+    wikipedia('Opet Festival'),
+    wikipedia('Beautiful Festival of the Valley'),
+    wikipedia('List of Egyptian obelisks'),
+    wikipedia('Unfinished obelisk'),
+    wikipedia('New Kingdom of Egypt'),
   ],
 };

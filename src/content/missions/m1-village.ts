@@ -15,7 +15,19 @@
 // bricks that pay for it as dried mud (slabs of it, as in the huts of Merimde) and the fishing wharf
 // as a fishing place on the bank (no boats). The rules are untouched: the pit holds what a granary
 // holds and costs what a granary costs.
-import type { BuildingId, CardDef, CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+//
+// The town centre, which every mission has, is shown in the same way as a meeting ground: an open
+// yard with a shade, a hearth and the common store. No such place has been found in these villages;
+// its note says so. And the two lines that advise a storehouse, which the mission does not offer,
+// read otherwise here.
+import type {
+  BuildingId,
+  CardDef,
+  CardOptionDef,
+  GoodId,
+  MissionDef,
+  TutorialStepDef,
+} from '../../core/types';
 
 const TEXT = 'mission.m1';
 
@@ -36,7 +48,9 @@ const READ_OTHERWISE: readonly string[] = [
   'good.mudbrick',
   'good.mudbrick.h',
   'b.house.h',
+  'b.townCentre',
   'b.townCentre.d',
+  'b.townCentre.h',
   'alert.lowFood',
   'alert.noStoreRoom',
   'alert.floodDamage',
@@ -50,6 +64,8 @@ const READ_OTHERWISE: readonly string[] = [
   'line.tileRiver',
   'log.harvestLost',
   'panel.stores.noRoom.food',
+  'panel.stores.noRoom.goods',
+  'panel.stores.noRoom.bulk',
   'play.reach.granary',
   'play.hint.food1',
   'ui.tip.reserve',
@@ -59,10 +75,15 @@ const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
   READ_OTHERWISE.map((key) => [key, `${TEXT}.as.${key}`]),
 );
 
-/** The drawings of this age (src/art/buildings/early.ts), on the footprints of the buildings they stand for. */
-const DRAW_AS: Readonly<Partial<Record<BuildingId, string>>> = {
+/**
+ * The drawings of this age (src/art/buildings/early.ts), on the footprints of the buildings they stand
+ * for. A key that begins 'good:' gives a good another picture: the mud of this age was never moulded.
+ */
+const DRAW_AS: Readonly<Partial<Record<BuildingId | `good:${GoodId}`, string>>> = {
   granary: 'storePit',
   fishery: 'fishingPlace',
+  townCentre: 'meetingGround',
+  'good:mudbrick': 'driedMud',
 };
 
 const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({

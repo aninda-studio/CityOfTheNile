@@ -291,18 +291,9 @@ class CanvasRenderer implements Renderer {
    * building as something else, which then has a number of its own.
    */
   private pictureIndex(type: BuildingId, typeIndex: number): number {
-    const name = drawnAs(type);
-    if (name === type) return typeIndex;
-    const known = this.standInIndex.get(name);
-    if (known !== undefined) return known;
-    if (this.typeIndex.size + this.standInIndex.size >= SPRITE_TYPES_MAX) {
-      // No number is left: begin again with no pictures kept, so that none can be mistaken.
-      this.standInIndex.clear();
-      this.sprites.reset();
-    }
-    const next = this.typeIndex.size + this.standInIndex.size;
-    this.standInIndex.set(name, next);
-    return next;
+    return pictureNumber(drawnAs(type), type, typeIndex, this.typeIndex.size, this.standInIndex, () =>
+      this.sprites.reset(),
+    );
   }
 
   /** Brings the sorted list of trees and buildings up to date and notes how tall the tallest is. */
@@ -539,6 +530,35 @@ class CanvasRenderer implements Renderer {
     const ty = (o.markTile - tx) / map.w;
     markRing(c, tx * px - view.left, ty * px - view.top, px, o.timeMs, o.reducedMotion);
   }
+}
+
+/**
+ * The number the pictures of a drawing are kept under. A building drawn as itself (`name` is its own
+ * type) has its type's number. A drawing a mission shows in its place has a number of its own, after
+ * the `types` numbers of the building types, given out in the order the drawings are first met and
+ * remembered in `standIns`; so a stand-in never shares a sprite key with the building it stands for,
+ * and one mission's kept picture is never shown in another. When no number is left, `forget` is called
+ * to drop every kept picture and the numbering of stand-ins begins again.
+ */
+export function pictureNumber(
+  name: string,
+  type: BuildingId,
+  typeIndex: number,
+  types: number,
+  standIns: Map<string, number>,
+  forget: () => void,
+): number {
+  if (name === type) return typeIndex;
+  const known = standIns.get(name);
+  if (known !== undefined) return known;
+  if (types + standIns.size >= SPRITE_TYPES_MAX) {
+    // No number is left: begin again with no pictures kept, so that none can be mistaken.
+    standIns.clear();
+    forget();
+  }
+  const next = types + standIns.size;
+  standIns.set(name, next);
+  return next;
 }
 
 /** Whether flood water stands on the greater part of a building's footprint. */

@@ -310,16 +310,21 @@ async function zoom(page, factor) {
   await settle(page);
 }
 
-/** A tap on the middle of a building, by touch. */
+/** A tap on the middle of a building, by touch. `screenOf` answers for the centre of the tile it is given. */
 async function tapBuilding(page, b) {
-  const middle = { x: b.x + Math.floor(b.w / 2), y: b.y + Math.floor(b.h / 2) };
-  await show(page, middle);
-  const at = await page.evaluate(([x, y]) => window.__nileApp.map().screenOf(x + 0.5, y + 0.5), [
-    middle.x,
-    middle.y,
-  ]);
+  await show(page, { x: b.x + Math.floor(b.w / 2), y: b.y + Math.floor(b.h / 2) });
+  const at = await page.evaluate(
+    ([x, y]) => window.__nileApp.map().screenOf(x, y),
+    [b.x + (b.w - 1) / 2, b.y + (b.h - 1) / 2],
+  );
   await page.touchscreen.tap(at.x, at.y);
   await settle(page, 500);
+}
+
+/** Opens the history note on the card that is up, so that the picture shows its words. */
+async function openHistory(page) {
+  const note = page.locator('.sheet [data-act="history-note"]').first();
+  if (await note.isVisible()) await note.tap();
 }
 
 /** Closes whatever sheet is open and puts down whatever is in hand. */
@@ -372,11 +377,18 @@ async function app(page, problems) {
   await picture('m1-build-food', () => page.locator('[data-point="cat.food"]').tap());
   await picture('m1-card-store-pit', async () => {
     if (pit) await tapBuilding(page, pit);
+    await openHistory(page);
   });
   await picture('m1-card-fishing-place', async () => {
     if (fishing) await tapBuilding(page, fishing);
+    await openHistory(page);
   });
-  await picture('m1-stores', () => page.locator('[data-point="chip.food"]').tap());
+  await picture('m1-stores', async () => {
+    await page.locator('[data-point="chip.food"]').tap();
+    await settle(page);
+    // The dried mud is among the heavy materials, at the foot of the list.
+    await page.evaluate(() => document.querySelector('.sheet-body')?.scrollTo(0, 100_000));
+  });
 
   // Another mission straight after: every kept picture must be that mission's own again.
   await startMission(page, 'dev');

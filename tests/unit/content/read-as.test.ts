@@ -58,7 +58,7 @@ afterEach(() => {
 
 describe('readAs: the lookup', () => {
   it('reads nothing otherwise while no mission is on screen', () => {
-    expect(tr('b.granary')).toBe('Granary');
+    expect(tr('b.granary')).toBe(TEXT_EN['b.granary']);
     expect(readAs('b.granary')).toBe('b.granary');
   });
 
@@ -92,16 +92,16 @@ describe('readAs: the lookup', () => {
 
   it('keeps the usual words when the other key has no text', () => {
     showTextOf({ readAs: { 'b.granary': 'b.noSuchThing' } });
-    expect(tr('b.granary')).toBe('Granary');
+    expect(tr('b.granary')).toBe(TEXT_EN['b.granary']);
   });
 
   it('goes back to the usual words when told that no mission is on screen', () => {
     showTextOf(M1);
     expect(tr('b.granary')).toBe('Store pit');
     showTextOf(null);
-    expect(tr('b.granary')).toBe('Granary');
+    expect(tr('b.granary')).toBe(TEXT_EN['b.granary']);
     showTextOf(missionOf('m2'));
-    expect(tr('b.granary')).toBe('Granary');
+    expect(tr('b.granary')).toBe(TEXT_EN['b.granary']);
   });
 });
 
@@ -116,8 +116,8 @@ describe('readAs and drawAs: the running game', () => {
     expect(drawnAs('granary')).toBe('storePit');
     expect(drawnAs('fishery')).toBe('fishingPlace');
     s.leave();
-    expect(tr('b.granary')).toBe('Granary');
-    expect(tr('good.mudbrick')).toBe('mud bricks');
+    expect(tr('b.granary')).toBe(TEXT_EN['b.granary']);
+    expect(tr('good.mudbrick')).toBe(TEXT_EN['good.mudbrick']);
     expect(drawnAs('granary')).toBe('granary');
   });
 
@@ -126,7 +126,7 @@ describe('readAs and drawAs: the running game', () => {
     s.start('m1', 'standard');
     s.save('slot1');
     s.leave();
-    expect(tr('b.fishery')).toBe('Fishing wharf');
+    expect(tr('b.fishery')).toBe(TEXT_EN['b.fishery']);
     expect(s.load('slot1')).toBe(true);
     expect(tr('b.fishery')).toBe('Fishing place');
     expect(drawnAs('fishery')).toBe('fishingPlace');
@@ -137,7 +137,7 @@ describe('readAs and drawAs: the running game', () => {
     const s = session();
     s.start('m1', 'standard');
     s.start('m2', 'standard');
-    expect(tr('b.granary')).toBe('Granary');
+    expect(tr('b.granary')).toBe(TEXT_EN['b.granary']);
     expect(drawnAs('granary')).toBe('granary');
     s.leave();
   });
@@ -272,6 +272,19 @@ describe('mission 1 on screen', () => {
     // Without the mission the same list is full of them: the check below is not an empty one.
     const usual = textsOfM1().filter(([, text]) => LATER_WORDS.test(text));
     expect(usual.length).toBeGreaterThan(10);
+  });
+
+  it('TEMP lists', () => {
+    showTextOf(M1);
+    const wide = /storehouse|wharf|wharves|boat|skiff|brick|granar|plaster|\bwall|\btown/i;
+    const seen = new Set<string>();
+    const lines: string[] = [];
+    for (const [key, text] of textsOfM1()) {
+      if (!wide.test(text) || seen.has(key)) continue;
+      seen.add(key);
+      lines.push(`@@ ${key} => ${text.slice(0, 2000)}`);
+    }
+    require('node:fs').writeFileSync('/tmp/claude-0/s/069141286365/scratchpad/words.txt', lines.join('\n'));
   });
 
   it('never says granary, mud brick or wharf', () => {

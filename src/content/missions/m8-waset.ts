@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Mission 8: Waset (Thebes) in the reign of Hatshepsut, c. 1470 BC, running to about 1464 BC. A
-// terraced temple under way, ships to Punt for incense, and a pair of obelisks of granite raised
-// while the temple is still building.
+// Mission 8: Waset (Thebes) in the reign of Hatshepsut, c. 1470 BC, running to about 1464 BC. The
+// temple of Amun at Ipet-sut (Karnak) is enlarged, ships go to Punt for incense, and a pair of
+// obelisks of granite is raised while the temple is still building.
 //
 // History (docs/research/egypt/03, sections 4.2, 5.1 and 6.6; 07, section 4.3): the voyage to Punt
-// (five ships, in year 9 of the reign), the terraced temple Djeser-djeseru and two pairs of obelisks
-// at Ipet-sut are all recorded. The obelisk that still stands belongs to the later pair, of years 15
-// to 16 of the reign (c. 1465 to 1464 BC); the inscription on its base gives seven months for the
-// work in the quarry, and the journey to Abu in this mission takes as long. Not found or not settled:
-// where Punt lay, the size of the ships, who designed the temple, and what the living town looked
-// like. The game gives no years for the building of the temple (designer's ruling). No shaduf, none
-// of the later temples and colossi, and nobody calls the king anything but the king.
+// (five ships, in year 9 of the reign), her terraced temple Djeser-djeseru across the river and two
+// pairs of obelisks at Ipet-sut are all recorded. The obelisk that still stands belongs to the later
+// pair, of years 15 to 16 of the reign (c. 1465 to 1464 BC); the inscription on its base gives seven
+// months for the work in the quarry, and the journey to Abu in this mission takes as long. Not found
+// or not settled: where Punt lay, the size of the ships, who designed the terraced temple, and what
+// the living town looked like. No shaduf, none of the later temples and colossi, and nobody calls
+// the king anything but the king.
+//
+// The great temple of this mission is Amun's at Ipet-sut, not her terraced temple, which stood on the
+// other bank and looked nothing like the game's drawing (designer's ruling 1 of 24 December 2026).
+// The terraced temple is spoken of in the briefing and is not built. Nothing calls the great temple
+// hers; the history card says that it is drawn as the great temples of later reigns came to look.
 //
 // The mission begins about year 10 of the reign, so the end of its seventh year is year 16, when the
 // later obelisks stood: that is the mastery goal for speed. The king's own fleet had come home from
@@ -47,9 +52,9 @@ export const M8_WASET: MissionDef = {
   text: TEXT,
   yearBC: 1470,
   seed: 1470,
-  // The city stands on the east bank, where the plain is wide; the west bank is narrow, with the
-  // cliffs close behind it. Stone is cut in the rock on the city's side. There is no granite: it
-  // comes from Abu.
+  // The city and the temple of Amun stand on the east bank, where the plain is wide; the west bank
+  // is narrow, with the cliffs close behind it. Stone is cut in the rock on the city's side. There
+  // is no granite: it comes from Abu.
   map: {
     w: 100,
     h: 116,

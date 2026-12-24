@@ -9,10 +9,11 @@
 // Each frame every source in view is asked where its figure is at this moment. A figure's position
 // depends only on its source and the time, so nothing is remembered from frame to frame and panning
 // away and back finds everyone where they should be.
-import type { BoatKind, PersonKind } from '../art';
+import { type BoatKind, drawnAs, type PersonKind } from '../art';
 import {
   type Building,
   type BuildingDef,
+  type BuildingId,
   CropStage,
   Feature,
   type GameState,
@@ -170,6 +171,15 @@ function personFor(def: BuildingDef): PersonKind {
   if (def.category === 'religion') return 'priest';
   if (def.category === 'civic') return 'scribe';
   return 'porter';
+}
+
+/**
+ * Do the people of a mission have boats? They do where the mission offers a dock, a ferry, or a
+ * fishing wharf that is drawn as a wharf. A mission of an age without boats offers none of the three
+ * (its fishing place is drawn on the bank: `MissionDef.drawAs`), and its river is left empty.
+ */
+export function hasBoats(offered: readonly BuildingId[]): boolean {
+  return offered.some((b) => b === 'dock' || b === 'ferry' || (b === 'fishery' && drawnAs(b) === b));
 }
 
 export class Actors {
@@ -351,7 +361,7 @@ export class Actors {
     this.buildings = s.buildings.length;
     this.used = 0;
     this.pathEnd = 0;
-    this.planRiver(s);
+    this.planRiver(s, ctx);
     for (const b of s.buildings) this.planBuilding(s, ctx, b);
     this.planFields(s);
   }
@@ -420,8 +430,12 @@ export class Actors {
     }
   }
 
-  /** A few boats going up and down the river; a barge for each working dock, up to two. */
-  private planRiver(s: GameState): void {
+  /**
+   * A few boats going up and down the river; a barge for each working dock, up to two. None at all
+   * in a mission whose people have no boats.
+   */
+  private planRiver(s: GameState, ctx: SimContext): void {
+    if (!hasBoats(ctx.mission.allowed.buildings)) return;
     const map = s.map;
     let rows = 0;
     for (let y = 0; y < map.h; y++) if ((this.riverWide[y] ?? 0) >= 2) rows++;
@@ -458,7 +472,10 @@ export class Actors {
     }
     if (b.hp < 60 && s.labour.buildHands > 0) this.planRing(b, 'builder', 1);
     if (!b.active) return;
-    if (b.type === 'fishery' || b.type === 'dock') this.planMooring(s.map, b);
+    // A boat lies off a wharf only where the wharf is drawn as one: a mission of an age without boats
+    // shows a fishing place on the bank instead (`MissionDef.drawAs`), and its fishers wade.
+    const wharf = b.type === 'fishery' && drawnAs(b.type) === b.type;
+    if (wharf || b.type === 'dock') this.planMooring(s.map, b);
     else if (b.type === 'ferry') this.planFerry(s.map, b);
     if (def.production || def.storage || def.reach) this.planPorter(s, ctx, b, personFor(def), 0);
   }

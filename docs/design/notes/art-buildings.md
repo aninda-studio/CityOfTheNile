@@ -337,8 +337,105 @@ has three values (sound, below 60, below 30), and `site.ts` draws all three.
 ## Mission 1 honest on screen (24 December 2026)
 
 Ruling 5 of the designer's newest section: a mission may show a thing under another name and another
-drawing, without any change to the rules. This section is written as the work goes; "Progress" below
-is its log.
+drawing, without any change to the rules. Mission 1 (c. 4500 BC: no mud brick, no granaries, no boats)
+now shows a **Store pit** for the granary, **dried mud** for mud bricks and a **Fishing place** for
+the fishing wharf, each with its own words, history note and drawing. "Progress" at the end of this
+section is the log of the work.
+
+### How it works
+
+- **`MissionDef.readAs`** (`src/core/types.ts`): a text key on the left is shown with the text of the
+  key on the right. One step, exact keys only. `tr` in `src/content/text/index.ts` asks `readAs(key)`
+  first, for the key and for every value in `args` that is itself a key (`{ name: 'b.granary' }`).
+  A key whose other key has no text keeps its usual words.
+- **`MissionDef.drawAs`**: a building id is drawn with the drawing named on the right. The names are
+  the keys of `OTHER` in `src/art/index.ts` (today `storePit` and `fishingPlace`, from
+  `buildings/early.ts`; `otherDrawings()` lists them). `drawBuilding`, `buildingHeight` and `drawIcon`
+  all go through one lookup, `standIn`. A name the art does not have is passed over.
+- **Who says which mission is on screen:** `showMission` in `src/app/session.ts`, called in `begin`
+  (start, load, load from a file) and in `leave`. It calls `showTextOf` (text) and `showDrawingsOf`
+  (art). The default of both is none, so the menus, the title valley and the development pages show
+  the usual words and drawings.
+- **Kept pictures:** `drawnAs(type)` is the drawing's name. The map's sprite cache numbers a stand-in
+  drawing after the building types (`pictureIndex` in `src/render/index.ts`; the type field of a
+  sprite key holds 64 numbers, 42 are building types), so a pit and a granary never share a key. The
+  interface's icon cache (`src/ui/icons.tsx`) keys by `iconDrawnAs(id)`, and `ArtIcon` redraws when
+  that name changes: the Food button of the build bar showed the pit in the next mission until it did.
+- **No boat off a fishing place:** `src/render/actors.ts` moors a skiff off a fishery only where the
+  fishery is drawn as itself.
+- **Mission 1's table** (`src/content/missions/m1-village.ts`): every key in `READ_OTHERWISE` is read
+  as `mission.m1.as.<key>`, whose text is in `missions-a.en.ts` (the test of missions 1 to 4 wants
+  every key of that file to begin `mission.m1.` and so on). 26 keys: the three names in all their
+  forms (name, `.d`, `.h`), the note on homes (the general one speaks of brick houses), the town
+  centre's description (it said "granary"), thirteen alerts, lines of advice, log and panel lines,
+  and three texts of the interface's own tables (see the requests).
+- **The history card** lists the three notes by their own keys (`mission.m1.as.b.granary.h` ...),
+  not by the keys they stand in for: the card is also opened from the briefing, where no mission is
+  on screen. Its heading comes out right because the card strips `.h` and asks for the name.
+- **To add another:** write the drawing in `early.ts` (or a new module spread into `OTHER`), name it
+  in the mission's `drawAs`, add the keys to the mission's `readAs` and the texts beside the
+  mission's own. `tests/unit/content/read-as.test.ts` then holds the mission to it.
+
+### The two drawings
+
+Both are in `src/art/buildings/early.ts`, drawn with the same pen and props as every building, and
+dressed by `site.ts` like any other (idle, damaged, in flood, building site). Neither has a wall, so
+a site of either is pegged ground with bundles of reeds until half done, never rising brick.
+
+- **Store pit** (3 by 3, as the granary): a low round rise of dry ground in two tones; two lesser
+  pits at the back under mats of reeds; the great pit in front. Idle: the great pit is shut under its
+  mat, weighted with a stone. At work: the mat lies aside, and the eye looks into the pit from the
+  south: woven rim, the lining on the far side in shadow, grain heaped below the rim; a figure and a
+  full basket stand by. Baskets and a carrying pole lie in front. The sprite has no "how full" value
+  (`BuildingSprite` carries `active`, not stock), so "full and empty" is shown as open on its grain
+  and shut, as the granary shows its two states.
+- **Fishing place** (2 by 2, as the wharf): a drying rack with two rails of split fish, a net sagging
+  between two poles, two basket traps on the bank, and a weir of stakes and wattle in a wide V across
+  a small backwater at the south of the plot. At work a fisher wades at the point of the weir and a
+  basket of fish stands on the bank. No boat, no jetty, no shelter.
+- **The backwater is part of the drawing** because a drawing is not told on which side the river
+  lies. It reads as a pool at the water's edge whichever way the bank runs.
+- **Every other building is turned about** (`variant` odd), so that two side by side are not a stamp.
+- **Seen and changed** (`scripts/dev/shot-early.mjs`, two rounds): the mats first carried two pale
+  stones side by side and read as faces, so they now carry one stone and a small one, unevenly; the
+  fish were as dark as their outlines at 64 pixels a tile and are now four broad ones to a rail; the
+  water was a square inlet and is now a round pool with a lip of wet mud.
+
+### What the research carries (docs/research/egypt/02, section 3)
+
+- Store pit: "grain kept in clusters of basket-lined pits on higher ground, over 150 in all
+  (unverified)"; Merimde's "baskets and jars sunk in the floor as granaries (unverified)". The note
+  says both and that we could not check either.
+- Dried mud: Merimde's "sturdier [huts] of mud slabs" (source opened). That a pit uses up mud is the
+  game's own rule, and the note says so.
+- Fishing place: "fish dominate the bones" (source opened); boats not found. The research reports no
+  fishing gear for these villages (nets, traps and hooks are given for later Egypt, unverified), so
+  the note calls the racks, nets, traps and weir a reasoned guess, and the flood's better catch the
+  game's own rule (ruling 7).
+
+### Requests for files this work does not own
+
+1. **`src/ui/game/text.ts`, `t()`**: keys of its own table are answered before `tr` is asked, so
+   `readAs` never sees them. Two of them name a granary and show in mission 1: `play.reach.granary`
+   (the reach lens) and `play.hint.food1` (a home's unmet need). Mission 1 already carries their
+   texts. The change is one line at the top of `t`: `key = readAs(key)` (imported from
+   `src/content/text`), then fall through to `tr` when the table has no such key.
+2. **`src/ui/menus/text.ts`, `t()`**: the same, for `ui.tip.reserve` on the end screen ("Fill the
+   granary before you take in more people").
+3. **`src/render/actors.ts`, `planRiver`**: one to four skiffs always go up and down the river, in
+   mission 1 too, which has no boats. Suggested rule: river traffic only in a mission whose people
+   have boats, that is one that offers a dock, a ferry, or a fishing wharf drawn as itself. (The skiff
+   moored off each fishing place is already gone.)
+4. **Art, for a later round:** in mission 1 the town centre is still a plastered brick hall with a
+   pennant, the Homes button shows the rank 2 brick house, and the icon of "dried mud" is a stack of
+   bricks. `drawAs` covers buildings on the map and their icons; a good's icon has no such table yet.
+5. **`panel.stores.noRoom.goods` and `.bulk`** tell the player to build a storehouse, which mission 1
+   does not offer. Not one of the three words, so left alone.
+6. **`tests/unit/render`**: nothing there tests that a stand-in drawing gets a sprite key of its own
+   (`pictureIndex` is private to the renderer). The picture `later-build-food.png` and the map after
+   it are the check today.
+7. **`docs/design/notes/history-check-missions-1-4.md`**, "Mission 1's granary and mud bricks": its
+   request is now met; the section can say so.
 
 ### Progress
 
@@ -346,5 +443,19 @@ is its log.
 - Step 2 done (lookup): `tr` in `src/content/text/index.ts` reads the key through `readAs(key)` first; `showTextOf(mission | null)` sets the mission on screen. Left: mission 1's table and texts, tests.
 - Step 3 done (lookup): `src/art/index.ts` has `showDrawingsOf`, `drawnAs`, `iconDrawnAs`, `otherDrawings`; `drawBuilding`, `buildingHeight` and `drawIcon` honour the mission's `drawAs`. The renderer keeps a stand-in drawing's pictures under a number of its own (`pictureIndex` in `src/render/index.ts`); the interface's icon cache keys by `iconDrawnAs` (one line in `src/ui/icons.tsx`). The session calls both setters in `begin` and `leave`. `tsc` clean. Left: tests.
 - Step 4 first draft: `src/art/buildings/early.ts` (store pit, fishing place). Not yet looked at; no test yet.
-- Step 5 done: mission 1 carries `readAs` (25 keys, each read as `mission.m1.as.<key>`) and `drawAs` (granary as `storePit`, fishery as `fishingPlace`); new texts in `missions-a.en.ts`; card, tutorial (steps renamed `fishing` and `store`) and history notes agree. `npx vitest run tests/unit/missions/m1-4.test.ts tests/unit/content` passes (104). Left: the pictures have not been looked at; tests for readAs, drawAs and the drawings; the screenshot script.
+- Step 5 done: mission 1 carries `readAs` (25 keys, 26 once the note on homes was added, each read as `mission.m1.as.<key>`) and `drawAs` (granary as `storePit`, fishery as `fishingPlace`); new texts in `missions-a.en.ts`; card, tutorial (steps renamed `fishing` and `store`) and history notes agree. `npx vitest run tests/unit/missions/m1-4.test.ts tests/unit/content` passes (104). Left: the pictures have not been looked at; tests for readAs, drawAs and the drawings; the screenshot script.
 - Tests written and passing: `tests/unit/content/read-as.test.ts` (23) and `src/art/buildings/early.test.ts` (18). Left: the screenshot script, looking at the pictures (two rounds), the notes, the final checks.
+- Round 1 of looking done (sheets at 32 and 64, the village near, the Food sheet, the pit's card, the later Food sheet). Fixed after it: mats no longer look like faces, fish broader, the fishing place's water is a round backwater; no skiff lies off a fishing place (`src/render/actors.ts`); an icon is redrawn when its drawing changes (`src/ui/icons.tsx`). Left: round 2 of looking, notes, final checks.
+- Round 2 of looking done (sheet at 32, the village, the village near, the later Food sheet, the fishing place's card with its note, the stores with "Dried mud"). All checks run: biome clean on every file touched, `npx tsc --noEmit` clean, `npx vitest run tests/unit/content tests/unit/missions src/art tests/unit/render tests/unit/app tests/unit/ui` passes (25 files, 484 tests). Nothing is left of this package; the requests above are for others.
+
+## Mission 1 honest on screen, part two (24 December 2026)
+
+Four things on mission 1's screen were still of a later age: the town centre (a plastered brick hall
+with a pennant), the skiffs on the river, the pictures on the Homes button and of "dried mud", and
+two lines that advise a storehouse. This section is written as the work goes; "Progress" below is
+its log.
+
+### Progress
+
+- Part two, step 1 (art): `src/art/buildings/early.ts` has `meetingGround` (3 by 3, for the town centre) and `EARLY_GOODS.driedMud` (a heap of lumps, for the good's icon); `src/art/index.ts` shows a good's stand-in (`drawAs` key `good:<id>`, `goodDrawAsKey`), and a home's icon at no higher rank than the mission allows (`iconHomeRank`, kept under `house:rank1`). `npx vitest run src/art/buildings/early.test.ts` passes but for "is what mission 1 asks for", which waits for the mission's table. Left: the mission's `drawAs` and words, the river, the build bar, tests, pictures.
+- Part two, step 2: mission 1's `drawAs` now names `townCentre: 'meetingGround'` and `'good:mudbrick': 'driedMud'`, and its `readAs` the meeting ground's three keys and the two store-room lines (texts in `missions-a.en.ts`). The river is empty where a mission has no boats (`hasBoats` in `src/render/actors.ts`). The build bar shows the first building offered in each category (`pictureOf` in `BottomBar.tsx`). `pictureNumber` is exported from `src/render/index.ts` and tested in `tests/unit/render/pictures.test.ts` (9 tests pass, with `src/art/buildings/early.test.ts`, 33 in all). Left: `tests/unit/content/read-as.test.ts`, the grep of mission 1's words, the pictures (two rounds), the steward's run, the notes.

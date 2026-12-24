@@ -45,6 +45,8 @@ export interface ArtIconProps {
 export function ArtIcon({ id, size, class: className }: ArtIconProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const px = size * pixelRatio();
+  // The drawing is watched as well as the id: another mission may show the same building otherwise.
+  const drawing = iconDrawnAs(id);
   useLayoutEffect(() => {
     const canvas = ref.current;
     const c = canvas?.getContext('2d');
@@ -52,7 +54,7 @@ export function ArtIcon({ id, size, class: className }: ArtIconProps) {
     if (!canvas || !c || !source) return;
     c.clearRect(0, 0, px, px);
     c.drawImage(source, 0, 0);
-  }, [id, px]);
+  }, [id, px, drawing]);
   // The canvas sits in a box that is hidden from screen readers: the words beside it say what it is.
   return (
     <span

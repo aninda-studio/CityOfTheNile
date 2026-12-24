@@ -21,19 +21,6 @@ export const CATEGORIES: readonly BuildCategory[] = [
   'works',
 ];
 
-/** The picture that stands for each category: its most familiar building. */
-const PICTURE: Record<BuildCategory, IconId> = {
-  housing: 'house',
-  food: 'granary',
-  water: 'well',
-  materials: 'brickyard',
-  crafts: 'potter',
-  storage: 'storehouse',
-  civic: 'scribes',
-  religion: 'shrine',
-  works: 'pyramid',
-};
-
 /** What the bar has open above it, if anything. */
 export type BarChoice = BuildCategory | 'tools' | 'more' | null;
 
@@ -48,6 +35,15 @@ export function categoriesOf(options: readonly BuildOption[]): BuildCategory[] {
   return CATEGORIES.filter((c) => present.has(c));
 }
 
+/**
+ * The picture that stands for a category: the first building this mission offers in it. A mission of
+ * an early age has no brickyard and no storehouse, so no fixed picture would be true of every mission;
+ * the first thing offered is always something the player can build here. Null if nothing is offered.
+ */
+export function pictureOf(category: BuildCategory, options: readonly BuildOption[]): IconId | null {
+  return offered(options).find((o) => o.category === category)?.id ?? null;
+}
+
 export interface BottomBarProps {
   options: readonly BuildOption[];
   /** True if the mission allows any paint tool. */
@@ -59,20 +55,23 @@ export interface BottomBarProps {
 export function BottomBar({ options, hasTools, active, choose }: BottomBarProps) {
   return (
     <nav class="bottom-bar" data-bar="build">
-      {categoriesOf(options).map((category) => (
-        <button
-          type="button"
-          key={category}
-          class={`stack-btn bar-btn${active === category ? ' on' : ''}`}
-          data-point={`cat.${category}`}
-          aria-label={t(`cat.${category}`)}
-          aria-pressed={active === category}
-          onClick={() => choose(category)}
-        >
-          <ArtIcon id={PICTURE[category]} size={32} />
-          <span class="stack-label">{t(`play.short.${category}`)}</span>
-        </button>
-      ))}
+      {categoriesOf(options).map((category) => {
+        const picture = pictureOf(category, options);
+        return (
+          <button
+            type="button"
+            key={category}
+            class={`stack-btn bar-btn${active === category ? ' on' : ''}`}
+            data-point={`cat.${category}`}
+            aria-label={t(`cat.${category}`)}
+            aria-pressed={active === category}
+            onClick={() => choose(category)}
+          >
+            {picture ? <ArtIcon id={picture} size={32} /> : null}
+            <span class="stack-label">{t(`play.short.${category}`)}</span>
+          </button>
+        );
+      })}
       {hasTools ? (
         <button
           type="button"

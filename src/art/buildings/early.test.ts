@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The drawings of the first villages (the store pit and the fishing place), and the way a mission
-// shows them in place of a later building's own (`MissionDef.drawAs`), checked without a browser on a
-// context that only records what it is asked to do, as in buildings.test.ts. What the pictures look
-// like at phone size is seen with scripts/dev/shot-early.mjs.
+// The drawings of the first villages (the store pit, the fishing place, the meeting ground and the
+// heap of dried mud), and the way a mission shows them in place of a later thing's own
+// (`MissionDef.drawAs`), checked without a browser on a context that only records what it is asked to
+// do, as in buildings.test.ts. What the pictures look like at phone size is seen with
+// scripts/dev/shot-early.mjs.
 import { afterEach, describe, expect, it } from 'vitest';
 import { BUILDINGS } from '../../content/buildings';
 import { M1_VILLAGE } from '../../content/missions/m1-village';
@@ -15,12 +16,15 @@ import {
   drawBuilding,
   drawIcon,
   drawnAs,
+  goodDrawAsKey,
   iconDrawnAs,
+  iconHomeRank,
   otherDrawings,
+  otherGoodDrawings,
   showDrawingsOf,
 } from '../index';
 import { PAL } from '../palette';
-import { EARLY, type EarlyDrawing } from './early';
+import { EARLY, EARLY_GOODS, type EarlyDrawing } from './early';
 import { MAT, Pen } from './kit';
 import { dress } from './site';
 
@@ -70,9 +74,13 @@ function recorder(): Recorder {
 }
 
 /** The building each early drawing stands for, whose footprint it keeps. */
-const STANDS_FOR: Record<EarlyDrawing, BuildingId> = { storePit: 'granary', fishingPlace: 'fishery' };
+const STANDS_FOR: Record<EarlyDrawing, BuildingId> = {
+  storePit: 'granary',
+  fishingPlace: 'fishery',
+  meetingGround: 'townCentre',
+};
 const NAMES = Object.keys(STANDS_FOR) as EarlyDrawing[];
-const DRAW_AS = { granary: 'storePit', fishery: 'fishingPlace' } as const;
+const DRAW_AS = { granary: 'storePit', fishery: 'fishingPlace', townCentre: 'meetingGround' } as const;
 
 function spriteOf(type: BuildingId, over: Partial<BuildingSprite> = {}): BuildingSprite {
   const def = BUILDINGS[type];
@@ -209,6 +217,90 @@ describe('drawAs: the lookup', () => {
     showDrawingsOf(M1_VILLAGE);
     expect(drawnAs('granary')).toBe('storePit');
     expect(drawnAs('fishery')).toBe('fishingPlace');
+    expect(drawnAs('townCentre')).toBe('meetingGround');
+    expect(iconDrawnAs('mudbrick')).toBe('driedMud');
+    expect(iconHomeRank()).toBe(1);
+  });
+});
+
+describe('drawAs: the picture of a good', () => {
+  const MUD = { [goodDrawAsKey('mudbrick')]: 'driedMud' };
+
+  it('lists the pictures a mission may name, under a key no building has', () => {
+    expect(otherGoodDrawings().sort()).toEqual(Object.keys(EARLY_GOODS).sort());
+    expect(goodDrawAsKey('mudbrick')).toBe('good:mudbrick');
+    expect(Object.keys(BUILDINGS)).not.toContain(goodDrawAsKey('mudbrick'));
+  });
+
+  it('shows the heap of dried mud for the stack of bricks, and keeps it under its own name', () => {
+    const bricks = recorder();
+    drawIcon(bricks.ctx, 'mudbrick', 40);
+    expect(iconDrawnAs('mudbrick')).toBe('mudbrick');
+    showDrawingsOf({ drawAs: MUD });
+    expect(iconDrawnAs('mudbrick')).toBe('driedMud');
+    const mud = recorder();
+    drawIcon(mud.ctx, 'mudbrick', 40);
+    expect(mud.calls).not.toEqual(bricks.calls);
+    expect(mud.depth()).toBe(0);
+    for (const colour of BRICK) expect(fills(mud).has(colour), colour).toBe(false);
+    // No lump is a rectangle: a moulded brick would be.
+    expect(mud.calls.some((call) => call.name === 'rect' || call.name === 'fillRect')).toBe(false);
+  });
+
+  it('draws the heap inside its square at the sizes the interface uses', () => {
+    showDrawingsOf({ drawAs: MUD });
+    for (const px of [20, 22, 40, 56, 112]) {
+      const rec = recorder();
+      drawIcon(rec.ctx, 'mudbrick', px);
+      expect(rec.calls.length, `at ${px}`).toBeGreaterThan(12);
+      for (const call of rec.calls) {
+        if (call.name !== 'moveTo' && call.name !== 'lineTo') continue;
+        for (const v of call.args as number[]) {
+          expect(v, `${call.name} at ${px}`).toBeGreaterThanOrEqual(0);
+          expect(v, `${call.name} at ${px}`).toBeLessThanOrEqual(px);
+        }
+      }
+    }
+  });
+
+  it('touches no other good, and no building of the same name', () => {
+    const grain = recorder();
+    drawIcon(grain.ctx, 'grain', 40);
+    showDrawingsOf({ drawAs: MUD });
+    const shown = recorder();
+    drawIcon(shown.ctx, 'grain', 40);
+    expect(shown.calls).toEqual(grain.calls);
+    expect(iconDrawnAs('grain')).toBe('grain');
+    // A building's drawing is not taken for a good's, nor a good's for a building's.
+    showDrawingsOf({ drawAs: { [goodDrawAsKey('mudbrick')]: 'storePit', granary: 'driedMud' } });
+    expect(iconDrawnAs('mudbrick')).toBe('mudbrick');
+    expect(drawnAs('granary')).toBe('granary');
+  });
+});
+
+describe('the icon of a home', () => {
+  it('shows the usual rank unless the mission keeps homes below it', () => {
+    expect(iconHomeRank()).toBe(2);
+    expect(iconDrawnAs('house')).toBe('house');
+    const usual = recorder();
+    drawIcon(usual.ctx, 'house', 48);
+    showDrawingsOf({ allowed: { maxHouseLevel: 1 } });
+    expect(iconHomeRank()).toBe(1);
+    expect(iconDrawnAs('house')).not.toBe('house');
+    const hut = recorder();
+    drawIcon(hut.ctx, 'house', 48);
+    expect(hut.calls).not.toEqual(usual.calls);
+    // The reed hut is daubed with mud at its foot, but nothing of it is whitewashed.
+    for (const colour of [PAL.plaster, PAL.plasterShade, PAL.white]) {
+      expect(fills(hut).has(colour), colour).toBe(false);
+    }
+    for (const highest of [2, 3, 5]) {
+      showDrawingsOf({ allowed: { maxHouseLevel: highest } });
+      expect(iconHomeRank(), `homes to rank ${highest}`).toBe(2);
+      expect(iconDrawnAs('house')).toBe('house');
+    }
+    showDrawingsOf(null);
+    expect(iconHomeRank()).toBe(2);
   });
 });
 
@@ -263,12 +355,13 @@ describe('the drawings of the first villages', () => {
       expect(pen.masses, name).toEqual([]);
       for (const s of statesOf(type)) {
         const painted = fills(record(s));
-        for (const colour of BRICK) expect(painted.has(colour), `${name} built ${s.built}: ${colour}`).toBe(false);
+        for (const colour of BRICK)
+          expect(painted.has(colour), `${name} built ${s.built}: ${colour}`).toBe(false);
       }
     }
   });
 
-  it('shows a place at work differently from an idle one, and lights no fire in either', () => {
+  it('shows a place at work differently from an idle one, and lights a fire only in a hearth in use', () => {
     showDrawingsOf({ drawAs: DRAW_AS });
     for (const name of NAMES) {
       const type = STANDS_FOR[name];
@@ -276,7 +369,22 @@ describe('the drawings of the first villages', () => {
       const idle = record(spriteOf(type, { active: false }));
       expect(idle.calls, name).not.toEqual(working.calls);
       expect(working.calls.length, name).toBeGreaterThan(idle.calls.length);
-      expect(fills(working).has(MAT.smoke), name).toBe(false);
+      // Only the meeting ground has a hearth.
+      expect(fills(working).has(MAT.smoke), name).toBe(name === 'meetingGround');
+      expect(fills(idle).has(MAT.smoke), name).toBe(false);
+      expect(fills(idle).has(PAL.red), name).toBe(false);
+    }
+  });
+
+  it('gives the meeting ground no mast, no pennant and no whitewash', () => {
+    const centre = fills(record(spriteOf('townCentre')));
+    expect(centre.has(PAL.white)).toBe(true);
+    showDrawingsOf({ drawAs: DRAW_AS });
+    for (const s of statesOf('townCentre')) {
+      const painted = fills(record(s));
+      expect(painted.has(PAL.white), `built ${s.built}`).toBe(false);
+      // The pennant is the town centre's only red besides its door; here red is the fire alone.
+      if (!s.active) expect(painted.has(PAL.red), `built ${s.built}`).toBe(false);
     }
   });
 
@@ -320,7 +428,7 @@ describe('the drawings of the first villages', () => {
 
   it('fits its icon into the square: scaled to it and clipped', () => {
     showDrawingsOf({ drawAs: DRAW_AS });
-    for (const type of ['granary', 'fishery'] as const) {
+    for (const type of ['granary', 'fishery', 'townCentre'] as const) {
       const px = 48;
       const rec = recorder();
       drawIcon(rec.ctx, type, px);

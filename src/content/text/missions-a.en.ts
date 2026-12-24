@@ -92,7 +92,8 @@ const M1: Record<string, string> = {
   'mission.m1.as.b.granary.h':
     'Standard accounts of the first farming villages report grain kept in pits lined with basketry on higher ground, more than 150 of them in the Faiyum, and in baskets and jars sunk into the floors of huts at Merimde. Our researchers could not check either point, so the pit shown here is a reasoned guess.',
   'mission.m1.as.b.fishery': 'Fishing place',
-  'mission.m1.as.b.fishery.d': 'Catches fish all year, most of all during the flood. Set it beside the river.',
+  'mission.m1.as.b.fishery.d':
+    'Catches fish all year, most of all during the flood. Set it beside the river.',
   'mission.m1.as.b.fishery.h':
     "At the earliest farming sites found in Egypt most of the animal bones are of fish, and no boat is known from these villages. How the fish were caught is not reported: the racks, nets, traps and weir are a reasoned guess, and the better catch during the flood is the game's own rule.",
   'mission.m1.as.good.mudbrick': 'dried mud',
@@ -101,8 +102,12 @@ const M1: Record<string, string> = {
   // The general note on homes speaks of mud brick and flat roofs, which this age did not have.
   'mission.m1.as.b.house.h':
     'No home of these villages still stands. At el-Omari only post-holes and pits were found, and its huts are thought to have been of posts and matting; at Merimde the later huts were sturdier, of slabs of mud. The reed hut shown here is a reasoned guess.',
+  // The town centre of every mission, as this age could have had it: no brick hall, no walls, no mast.
+  'mission.m1.as.b.townCentre': 'Meeting ground',
   'mission.m1.as.b.townCentre.d':
-    'The heart of the settlement: a small store of food and goods, shared out to the homes around it.',
+    'The heart of the village: a small store, and food shared out to the homes within reach.',
+  'mission.m1.as.b.townCentre.h':
+    "No meeting place has been found in the farming villages of this age: what is reported from them is huts, hearths and pits. The meeting ground is the game's own device, a first store and a place to share out food.",
   // Advice, alerts and log lines that name the three things.
   'mission.m1.as.alert.lowFood': 'Only {n} days of food left. Add fishing places or fields.',
   'mission.m1.as.alert.noStoreRoom': 'A store is {n}% full. Dig another store pit.',
@@ -117,8 +122,14 @@ const M1: Record<string, string> = {
   'mission.m1.as.line.adviceNoStore': 'No store can be reached from here. Dig a store pit on this bank.',
   'mission.m1.as.line.adviceRepair': 'Damaged. Builders will repair it; dried mud in store makes it faster.',
   'mission.m1.as.line.tileRiver': 'The river. Fishing places stand on its bank.',
-  'mission.m1.as.log.harvestLost': 'The stores were full: {n} of the harvest was left to rot. Dig a store pit.',
+  'mission.m1.as.log.harvestLost':
+    'The stores were full: {n} of the harvest was left to rot. Dig a store pit.',
   'mission.m1.as.panel.stores.noRoom.food': 'No store room for food: dig a store pit.',
+  // The usual lines advise a storehouse, which this mission does not offer.
+  'mission.m1.as.panel.stores.noRoom.goods':
+    'No store room for goods: use what is in store before gathering more.',
+  'mission.m1.as.panel.stores.noRoom.bulk':
+    'No store room for heavy materials: use what is in store before gathering more.',
   // Three texts the interface keeps in tables of its own (see the note on `readAs` in
   // docs/design/notes/art-buildings.md for what must ask `readAs` before they show).
   'mission.m1.as.play.reach.granary': 'Store pit',
