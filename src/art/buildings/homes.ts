@@ -180,7 +180,7 @@ function estate(p: Pen, s: BuildingSprite): void {
 const RANKS: readonly Draw[] = [hut, mudHouse, townHouse, courtyardHouse, estate];
 
 /** Rise of each rank above the plot's north edge, in tiles. */
-const HOUSE_RISE: readonly number[] = [0.05, 0.15, 0.5, 0.35, 0.5];
+const HOUSE_RISE: readonly number[] = [0.1, 0.15, 0.5, 0.35, 0.5];
 
 /** A level outside 1 to 5 (0 on a ghost, say) is drawn as the nearest rank. */
 function rankOf(level: number): number {

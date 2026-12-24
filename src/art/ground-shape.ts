@@ -35,6 +35,15 @@ export function neighbourDy(k: number): number {
   return at(NEIGH_DY, k);
 }
 
+/** Offset of the tile diagonally across corner k (0 north-west, 1 north-east, 2 south-east, 3 south-west). */
+export function diagonalDx(k: number): number {
+  return at(DIAG_DX, k);
+}
+
+export function diagonalDy(k: number): number {
+  return at(DIAG_DY, k);
+}
+
 function radius(x0: number, y0: number, x1: number, y1: number): number {
   return Math.min(x1 - x0, y1 - y0) / 2;
 }
@@ -52,7 +61,14 @@ function cornerY(k: number, y0: number, y1: number): number {
  * Adds the sliver between corner k of a tile and the quarter circle facing it: the piece that fills an
  * inside corner of an area which wraps around this tile.
  */
-export function traceCornerPiece(c: CanvasPath, k: number, x0: number, y0: number, x1: number, y1: number): void {
+export function traceCornerPiece(
+  c: CanvasPath,
+  k: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): void {
   const r = radius(x0, y0, x1, y1);
   const cx = cornerX(k, x0, x1);
   const cy = cornerY(k, y0, y1);
@@ -63,7 +79,14 @@ export function traceCornerPiece(c: CanvasPath, k: number, x0: number, y0: numbe
 }
 
 /** Adds the square that lies under corner k of a tile when that corner is rounded off. */
-export function traceCornerPatch(c: CanvasPath, k: number, x0: number, y0: number, x1: number, y1: number): void {
+export function traceCornerPatch(
+  c: CanvasPath,
+  k: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): void {
   const r = radius(x0, y0, x1, y1);
   const q = k & 3;
   c.rect(q === 0 || q === 3 ? x0 : x1 - r, q < 2 ? y0 : y1 - r, r, r);
@@ -89,10 +112,12 @@ export function traceAreaTile(
   const s = inside(tx, ty + 1);
   const w = inside(tx - 1, ty);
   if (!inside(tx, ty)) {
-    if (w && n) traceCornerPiece(c, 0, x0, y0, x1, y1);
-    if (n && e) traceCornerPiece(c, 1, x0, y0, x1, y1);
-    if (e && s) traceCornerPiece(c, 2, x0, y0, x1, y1);
-    if (s && w) traceCornerPiece(c, 3, x0, y0, x1, y1);
+    // The area wraps round a corner only if the tile diagonally across belongs to it too. Where two
+    // tiles of the area merely touch at their corners they stay apart, each with its own rounded corner.
+    if (w && n && inside(tx - 1, ty - 1)) traceCornerPiece(c, 0, x0, y0, x1, y1);
+    if (n && e && inside(tx + 1, ty - 1)) traceCornerPiece(c, 1, x0, y0, x1, y1);
+    if (e && s && inside(tx + 1, ty + 1)) traceCornerPiece(c, 2, x0, y0, x1, y1);
+    if (s && w && inside(tx - 1, ty + 1)) traceCornerPiece(c, 3, x0, y0, x1, y1);
     return;
   }
   if (n && e && s && w) {
@@ -141,6 +166,7 @@ export function traceAreaEdge(
     for (let k = 0; k < 4; k++) {
       const before = inside(tx + at(NEIGH_DX, k + 3), ty + at(NEIGH_DY, k + 3));
       if (!before || !inside(tx + at(NEIGH_DX, k), ty + at(NEIGH_DY, k))) continue;
+      if (!inside(tx + at(DIAG_DX, k), ty + at(DIAG_DY, k))) continue;
       const cx = cornerX(k, x0, x1);
       const cy = cornerY(k, y0, y1);
       c.moveTo(cx + at(SIDE_DX, k) * r, cy + at(SIDE_DY, k) * r);

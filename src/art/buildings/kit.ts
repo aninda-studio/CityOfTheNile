@@ -45,6 +45,19 @@ export interface BuildingArt {
   draw: (p: Pen, s: BuildingSprite) => void;
   /** Tiles above the footprint's north edge; homes give it by rank. */
   rise: number | ((level: number) => number);
+  /**
+   * The part of the drawing its icon shows, in tiles from the footprint's top-left corner. Only for a
+   * building too large to be told when shown whole in a small square; the others show everything.
+   */
+  icon?: Frame;
+}
+
+/** A rectangle of a drawing, in tiles. */
+export interface Frame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 /** The buildings one module draws. The art index gathers these groups into its look-up table. */
@@ -57,6 +70,8 @@ export interface Mass {
   w: number;
   d: number;
   h: number;
+  /** Built of dressed limestone rather than brick: a site raises it in stone, and it breaks as stone. */
+  stone: boolean;
 }
 
 export class Pen {
@@ -257,8 +272,8 @@ export class Pen {
   }
 
   /** Remember a structural solid, and the biggest of them for the damage look. */
-  private note(x: number, y: number, w: number, d: number, h: number): void {
-    const m = { x, y, w, d, h };
+  private note(x: number, y: number, w: number, d: number, h: number, stone: boolean): void {
+    const m = { x, y, w, d, h, stone };
     this.masses.push(m);
     if (!this.mass || w * h > this.mass.w * this.mass.h) this.mass = m;
   }
@@ -282,7 +297,7 @@ export class Pen {
     if (shadow) this.shadow(x, y, w, d, h);
     this.rect(x, y + d - h, w, h, face);
     this.rect(x, y - h, w, d, top);
-    if (structural) this.note(x, y, w, d, h);
+    if (structural) this.note(x, y, w, d, h, top === PAL.limestone);
   }
 
   /** Flat-roofed walls in a building material: parapet rim, roof floor, shaded eave. */
@@ -297,7 +312,7 @@ export class Pen {
     if (this.t >= 12 && d > rim * 3.5) {
       this.rect(x + rim, y - h + rim, w - 2 * rim, d - 2 * rim, m.floor, PAL.inkSoft);
     }
-    this.note(x, y, w, d, h);
+    this.note(x, y, w, d, h, wall === 'stone');
   }
 
   /**
@@ -319,7 +334,7 @@ export class Pen {
     const ty = y + d - h;
     this.poly([x, y + d, x + lean, ty, x + w - lean, ty, x + w, y + d], face);
     this.rect(x + lean, y - h + lean, w - 2 * lean, d - lean, top);
-    this.note(x, y, w, d, h);
+    this.note(x, y, w, d, h, top === PAL.limestone);
   }
 
   /** A doorway on a south face: dark when open, a plank door when the place is idle. */

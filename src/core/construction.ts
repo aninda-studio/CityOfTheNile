@@ -7,7 +7,15 @@
 import { K } from './constants';
 import { hasGoods, takeGoods, takeStock, underWater, workWithTools } from './economy';
 import { productivity } from './maat';
-import { type Building, Crop, CropStage, Feature, type GameState, type MapState, type SimContext } from './types';
+import {
+  type Building,
+  Crop,
+  CropStage,
+  Feature,
+  type GameState,
+  type MapState,
+  type SimContext,
+} from './types';
 
 /** Builders asked for by each damaged building. */
 export const REPAIR_CREW = 2;
@@ -17,6 +25,10 @@ export const EARTH_CREW_MAX = 60;
 const NO_BRICK_SLOWDOWN = 2;
 /** Condition this close to full counts as full. */
 const HP_NEARLY_FULL = 99.999;
+
+/** Tile codes read in the loops over the whole map, kept at hand so that those loops stay tight. */
+const NO_FEATURE = Feature.None;
+const DIKE = Feature.Dike;
 
 /** Part of a tenth of a labour-day of digging carried to the next day, in `s.acc`. */
 const ACC_EARTH = 'earth';
@@ -85,8 +97,10 @@ export function needsRepair(s: GameState, ctx: SimContext, b: Building): boolean
 
 /** Tiles of dike or canal still to be finished. */
 export function plannedTiles(map: MapState): number {
+  // The array is taken out of the map once: this loop runs over every tile, every day.
+  const plan = map.plan;
   let tiles = 0;
-  for (let i = 0; i < map.plan.length; i++) if (map.plan[i] !== Feature.None) tiles += 1;
+  for (let i = 0; i < plan.length; i++) if (plan[i] !== NO_FEATURE) tiles += 1;
   return tiles;
 }
 
@@ -99,11 +113,7 @@ export function earthCrew(map: MapState): number {
 
 /** Mends one building with what is left of the day. Returns the labour-days still unspent. */
 function repair(s: GameState, b: Building, days: number): number {
-  const withBricks = Math.min(
-    100 - b.hp,
-    days / K.repairWorkPerHp,
-    s.stock.mudbrick / K.repairBrickPerHp,
-  );
+  const withBricks = Math.min(100 - b.hp, days / K.repairWorkPerHp, s.stock.mudbrick / K.repairBrickPerHp);
   takeStock(s, 'mudbrick', withBricks * K.repairBrickPerHp);
   b.hp += withBricks;
   days -= withBricks * K.repairWorkPerHp;
@@ -160,13 +170,9 @@ function buildSites(s: GameState, ctx: SimContext, days: number): number {
 // ---------------------------------------------------------------- earthworks
 
 /** A breached dike is put back on the list of work, if the flood step has not already done so. */
-function replanBreach(map: MapState, tile: number): boolean {
-  if (map.feature[tile] !== Feature.Dike || map.dikeHp[tile] > 0 || map.plan[tile] !== Feature.None) {
-    return false;
-  }
+function replanBreach(map: MapState, tile: number): void {
   map.plan[tile] = Feature.Dike;
   map.planWork[tile] = K.dikeWork * 10;
-  return true;
 }
 
 /** The planned dike or canal on this tile is done. Whatever grew or ran there before gives way to it. */
@@ -192,13 +198,18 @@ function digEarthworks(s: GameState, days: number): void {
   const tenths = days * 10 + (carried ?? 0);
   let budget = Math.floor(tenths);
   let changed = false;
-  for (let i = 0; i < map.plan.length; i++) {
-    if (replanBreach(map, i)) changed = true;
-    if (map.plan[i] === Feature.None) continue;
-    const done = Math.min(budget, map.planWork[i]);
-    map.planWork[i] -= done;
+  // The arrays are taken out of the map once: this loop runs over every tile, every day.
+  const { plan, planWork, feature, dikeHp } = map;
+  for (let i = 0; i < plan.length; i++) {
+    if (plan[i] === NO_FEATURE) {
+      if (feature[i] !== DIKE || dikeHp[i] > 0) continue;
+      replanBreach(map, i);
+      changed = true;
+    }
+    const done = Math.min(budget, planWork[i]);
+    planWork[i] -= done;
     budget -= done;
-    if (map.planWork[i] > 0) continue;
+    if (planWork[i] > 0) continue;
     finishPlan(map, i);
     changed = true;
   }

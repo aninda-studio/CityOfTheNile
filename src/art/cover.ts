@@ -17,10 +17,9 @@ import {
   canalJoins,
   type JoinTest,
   joinMask,
-  middleX,
-  middleY,
   traceJoins,
   traceStripOutline,
+  traceTrack,
 } from './cover-lines';
 import { clipToRegion } from './ground-shape';
 import { alpha, mix } from './ground-tones';
@@ -36,14 +35,16 @@ const ROAD_PEBBLE = alpha(PAL.rockDark, 0.55);
 
 const CANAL_EDGE = alpha(PAL.ink, 0.55);
 const CANAL_SPOIL = mix(PAL.siltDry, PAL.sandDark, 0.4);
-const CANAL_WALL = mix(PAL.silt, PAL.black, 0.55);
-const CANAL_BED = mix(PAL.silt, PAL.siltDry, 0.3);
-const CANAL_DAMP = alpha(PAL.shallows, 0.5);
+const CANAL_WALL = mix(PAL.silt, PAL.black, 0.85);
+// Damp mud has a cool cast, which sets the bed apart from the dry ground the canal is cut through.
+const CANAL_BED = mix(PAL.silt, PAL.riverDeep, 0.3);
+const CANAL_DAMP = alpha(PAL.shallows, 0.6);
 
-const DIKE_FACE = mix(PAL.siltDry, PAL.silt, 0.5);
-const DIKE_TOP = mix(PAL.siltDry, PAL.sand, 0.45);
-const DIKE_PATH = mix(PAL.road, PAL.sandLight, 0.3);
-const SCOUR = alpha(PAL.silt, 0.5);
+const DIKE_FACE = mix(PAL.siltDry, PAL.silt, 0.45);
+const DIKE_TOP = mix(PAL.siltDry, PAL.sandDark, 0.4);
+const DIKE_PATH = mix(PAL.road, PAL.siltDry, 0.25);
+const DIKE_HATCH = alpha(PAL.ink, 0.5);
+const SCOUR = alpha(PAL.black, 0.45);
 
 const CORD_SHADE = alpha(PAL.ink, 0.6);
 
@@ -113,17 +114,41 @@ function traceFeature(v: View, feature: number, joins: JoinTest, wobble: number)
   return any;
 }
 
+/** True when tile (x, y) and the three tiles to its east and south are all road: an open square. */
+function isSquare(isRoad: JoinTest, x: number, y: number): boolean {
+  return isRoad(x, y) && isRoad(x + 1, y) && isRoad(x, y + 1) && isRoad(x + 1, y + 1);
+}
+
+/** True when tile (x, y) is part of any open square of road. */
+function inSquare(isRoad: JoinTest, x: number, y: number): boolean {
+  return (
+    isSquare(isRoad, x, y) ||
+    isSquare(isRoad, x - 1, y) ||
+    isSquare(isRoad, x, y - 1) ||
+    isSquare(isRoad, x - 1, y - 1)
+  );
+}
+
+/** Begins a path with the road network; `worn` leaves out open squares, which have no single trodden line. */
+function traceRoads(v: View, isRoad: JoinTest, worn: boolean): boolean {
+  let any = false;
+  v.c.beginPath();
+  eachTile(v, (x, y, i, x0, y0) => {
+    if (v.map.feature[i] !== Feature.Road) return;
+    any = true;
+    if (worn && inSquare(isRoad, x, y)) return;
+    traceTrack(v.c, joinMask(isRoad, x, y), x, y, x0, y0, v.s, ROAD_WOBBLE);
+  });
+  return any;
+}
+
 /** Four road tiles in a square would leave a hole between their centre lines: this fills it. */
 function traceSquares(v: View, isRoad: JoinTest): void {
   const { c, s } = v;
   c.beginPath();
   eachTile(v, (x, y, _i, x0, y0) => {
-    if (!isRoad(x, y) || !isRoad(x + 1, y) || !isRoad(x, y + 1) || !isRoad(x + 1, y + 1)) return;
-    c.moveTo(middleX(x, y, x0, s, ROAD_WOBBLE), middleY(x, y, y0, s, ROAD_WOBBLE));
-    c.lineTo(middleX(x + 1, y, x0 + s, s, ROAD_WOBBLE), middleY(x + 1, y, y0, s, ROAD_WOBBLE));
-    c.lineTo(middleX(x + 1, y + 1, x0 + s, s, ROAD_WOBBLE), middleY(x + 1, y + 1, y0 + s, s, ROAD_WOBBLE));
-    c.lineTo(middleX(x, y + 1, x0, s, ROAD_WOBBLE), middleY(x, y + 1, y0 + s, s, ROAD_WOBBLE));
-    c.closePath();
+    if (!isSquare(isRoad, x, y)) return;
+    c.rect(x0 + s * 0.4, y0 + s * 0.4, s * 1.2, s * 1.2);
   });
 }
 
@@ -133,8 +158,8 @@ function roadPebbles(v: View): void {
   eachTile(v, (x, y, i, x0, y0) => {
     if (v.map.feature[i] !== Feature.Road) return;
     for (let n = 0; n < 2; n++) {
-      const px = middleX(x, y, x0, s, ROAD_WOBBLE) + (vary(x, y, 210 + n) - 0.5) * s * 0.3;
-      const py = middleY(x, y, y0, s, ROAD_WOBBLE) + (vary(x, y, 212 + n) - 0.5) * s * 0.3;
+      const px = x0 + (0.5 + (vary(x, y, 210 + n) - 0.5) * 0.26) * s;
+      const py = y0 + (0.5 + (vary(x, y, 212 + n) - 0.5) * 0.26) * s;
       blob(c, px, py, Math.max(0.6, s * 0.028), Math.max(0.5, s * 0.02));
     }
   });
@@ -146,13 +171,13 @@ function roadPebbles(v: View): void {
 function drawRoads(v: View): void {
   const { c, s } = v;
   const isRoad = featureTest(v.map, Feature.Road);
-  if (!traceFeature(v, Feature.Road, isRoad, ROAD_WOBBLE)) return;
+  if (!traceRoads(v, isRoad, false)) return;
   strokeLine(c, PAL.roadEdge, s * 0.5 + lineW(s) * 2);
   strokeLine(c, PAL.road, s * 0.5);
   traceSquares(v, isRoad);
   c.fillStyle = PAL.road;
   c.fill();
-  traceFeature(v, Feature.Road, isRoad, ROAD_WOBBLE);
+  traceRoads(v, isRoad, true);
   strokeLine(c, ROAD_WORN, s * 0.16);
   roadPebbles(v);
 }
@@ -192,7 +217,7 @@ function traceDikes(v: View, joins: JoinTest): boolean {
   v.c.beginPath();
   eachTile(v, (x, y, i, x0, y0) => {
     if (v.map.feature[i] !== Feature.Dike) return;
-    traceJoins(v.c, joinMask(joins, x, y), x, y, x0, y0, v.s, 0, isBreached(v.map, i) ? 0.24 : 1);
+    traceJoins(v.c, joinMask(joins, x, y), x, y, x0, y0, v.s, 0, isBreached(v.map, i) ? 0.04 : 1);
     any = true;
   });
   return any;
@@ -206,13 +231,13 @@ function drawSpill(v: View, mask: number, x: number, y: number, x0: number, y0: 
   const mx = x0 + s / 2;
   const my = y0 + s / 2;
   c.beginPath();
-  blob(c, mx, my, s * (alongX ? 0.2 : 0.44), s * (alongX ? 0.44 : 0.2));
+  blob(c, mx, my, s * (alongX ? 0.2 : 0.47), s * (alongX ? 0.47 : 0.2));
   c.fillStyle = SCOUR;
   c.fill();
-  for (let n = 0; n < 8; n++) {
-    const across = (vary(x, y, 220 + n) - 0.5) * 0.8;
-    const along = (vary(x, y, 230 + n) - 0.5) * 0.36;
-    const r = s * (0.045 + 0.05 * vary(x, y, 240 + n));
+  for (let n = 0; n < 9; n++) {
+    const across = (vary(x, y, 220 + n) - 0.5) * 0.84;
+    const along = (vary(x, y, 230 + n) - 0.5) * 0.4;
+    const r = s * (0.05 + 0.055 * vary(x, y, 240 + n));
     c.beginPath();
     blob(c, mx + (alongX ? along : across) * s, my + (alongX ? across : along) * s, r, r * 0.72);
     c.fillStyle = n % 3 === 0 ? DIKE_TOP : DIKE_FACE;
@@ -237,11 +262,16 @@ function drawDikes(v: View): void {
   traceDikes(v, joins);
   strokeLine(c, PAL.ink, s * 0.54 + lineW(s) * 2);
   strokeLine(c, DIKE_FACE, s * 0.54);
+  // Short strokes down the slope, as map-makers hatch a bank; the top then covers all but the face.
+  c.save();
+  c.setLineDash([Math.max(1, s * 0.035), Math.max(2, s * 0.09)]);
+  strokeLine(c, DIKE_HATCH, s * 0.5, 'butt');
+  c.restore();
   c.save();
   c.translate(-s * 0.015, -s * 0.07);
   traceDikes(v, joins);
-  strokeLine(c, DIKE_TOP, s * 0.34);
-  strokeLine(c, DIKE_PATH, s * 0.11);
+  strokeLine(c, DIKE_TOP, s * 0.32);
+  strokeLine(c, DIKE_PATH, s * 0.1);
   c.restore();
   eachTile(v, (x, y, i, x0, y0) => {
     if (isBreached(map, i)) drawSpill(v, joinMask(joins, x, y), x, y, x0, y0);
@@ -272,7 +302,15 @@ function drawStake(c: Ctx2D, x: number, y: number, s: number): void {
 }
 
 /** What has been set out between the cords: the first spade cuts of a canal, or basket-loads of earth for a dike. */
-function drawPlanMarks(v: View, kind: number, mask: number, x: number, y: number, x0: number, y0: number): void {
+function drawPlanMarks(
+  v: View,
+  kind: number,
+  mask: number,
+  x: number,
+  y: number,
+  x0: number,
+  y0: number,
+): void {
   const { c, s } = v;
   if (kind === Feature.Canal) {
     c.beginPath();
@@ -288,7 +326,7 @@ function drawPlanMarks(v: View, kind: number, mask: number, x: number, y: number
     const px = x0 + s * (heaps === 1 ? 0.5 : 0.36 + n * 0.28) + (vary(x, y, 250 + n) - 0.5) * s * 0.08;
     const py = y0 + s * 0.52 + (vary(x, y, 252 + n) - 0.5) * s * 0.14;
     c.beginPath();
-    c.ellipse(px, py, s * 0.1, s * 0.085, 0, Math.PI, 0);
+    c.ellipse(px, py, s * 0.12, s * 0.1, 0, Math.PI, 0);
     c.closePath();
     c.fillStyle = DIKE_TOP;
     c.fill();

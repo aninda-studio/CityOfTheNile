@@ -11,6 +11,8 @@ import { Feature, type MapState, Terrain } from '../core/types';
 import { type Ctx2D, lineW, vary } from './brush';
 import {
   clipToRegion,
+  diagonalDx,
+  diagonalDy,
   neighbourDx,
   neighbourDy,
   type TileTest,
@@ -180,7 +182,8 @@ function traceClassTile(
     const cb = clsAt(v, bx, by);
     // A lower tile takes a sliver of this class in a corner it wraps around; a higher tile, whose own
     // corner will be rounded off, needs this class painted underneath that corner.
-    const wraps = own < k && Math.min(ca, cb) === k;
+    // (Only if the tile diagonally across is as high: see traceAreaTile.)
+    const wraps = own < k && Math.min(ca, cb) === k && clsAt(v, x + diagonalDx(q), y + diagonalDy(q)) >= k;
     const under = own > k && ca < own && cb < own && Math.max(ca, cb) === k;
     if (!wraps && !under) continue;
     if ((ca === k ? toneAt(v, ax, ay) : toneAt(v, bx, by)) !== t) continue;
@@ -249,8 +252,8 @@ function drawRelief(c: Ctx2D, v: View, k: number): void {
   } else if (k === G.Sand) {
     castShade(c, v, k, s * 0.05, s * 0.07, PAL.shadeLight);
   } else if (k === G.Rock) {
-    castShade(c, v, k, s * 0.17, s * 0.22, PAL.shade);
-    castShade(c, v, k, 0, s * 0.14, PAL.cliff);
+    castShade(c, v, k, s * 0.17, s * 0.24, PAL.shade);
+    castShade(c, v, k, 0, s * 0.17, PAL.cliff);
     strokeClassEdge(c, v, k, PAL.inkSoft, lineW(s) * 2);
   }
 }
@@ -289,18 +292,42 @@ function blendEdge(
 ): void {
   if (a === b) return;
   const len = Math.abs(lx) + Math.abs(ly);
-  const along = len * 0.17;
-  const across = len * 0.21;
-  const marks: readonly (readonly [number, number])[] = [
-    [0.27 + h * 0.1, a],
-    [0.68 + h * 0.1, b],
+  // Two more numbers from the one hash, so that no two edges are dabbed quite alike.
+  const h2 = (h * 7.31) % 1;
+  const h3 = (h * 13.7) % 1;
+  const marks: readonly (readonly [number, number, number])[] = [
+    [0.2 + h * 0.2, a, 0.13 + h2 * 0.08],
+    [0.62 + h3 * 0.2, b, 0.13 + h * 0.08],
   ];
-  for (const [p, tone] of marks) {
+  for (const [p, tone, size] of marks) {
+    const along = len * size;
+    const across = len * (size + 0.03);
     c.beginPath();
     blob(c, ex + lx * p, ey + ly * p, lx ? along : across, lx ? across : along);
     c.fillStyle = tones[tone] ?? PAL.sand;
     c.fill();
   }
+}
+
+/** Where tiles of different tones meet at a corner, a dab of one of them takes the point off the corner. */
+function blendCorner(
+  c: Ctx2D,
+  v: View,
+  k: number,
+  tones: readonly string[],
+  x: number,
+  y: number,
+  px: number,
+  py: number,
+): void {
+  const all = [toneAt(v, x, y), toneAt(v, x + 1, y), toneAt(v, x, y + 1), toneAt(v, x + 1, y + 1)];
+  if (all.every((t) => t === all[0])) return;
+  if (clsAt(v, x + 1, y) !== k || clsAt(v, x, y + 1) !== k || clsAt(v, x + 1, y + 1) !== k) return;
+  const r = v.tile * (0.15 + 0.07 * vary(x, y, 24));
+  c.beginPath();
+  blob(c, px, py, r, r);
+  c.fillStyle = tones[all[Math.floor(vary(x, y, 23) * 4)] ?? 0] ?? PAL.sand;
+  c.fill();
 }
 
 function blendTones(c: Ctx2D, v: View, k: number): void {
@@ -315,6 +342,7 @@ function blendTones(c: Ctx2D, v: View, k: number): void {
     if (clsAt(v, x, y + 1) === k) {
       blendEdge(c, tones, t, toneAt(v, x, y + 1), x0, y1, x1 - x0, 0, vary(x, y, 22));
     }
+    blendCorner(c, v, k, tones, x, y, x1, y1);
   });
 }
 
@@ -540,14 +568,18 @@ function stoneBlock(c: Ctx2D, x: number, y: number, w: number, d: number, h: num
 
 function limestoneOutcrop(c: Ctx2D, x: number, y: number, x0: number, y0: number, s: number): void {
   const j = (vary(x, y, 100) - 0.5) * 0.1;
+  // Every other outcrop is the mirror image of its neighbour, so that a cluster does not look stamped.
+  const flip = vary(x, y, 102) < 0.5;
+  const at = (left: number, w: number): number => x0 + s * (flip ? 1 - left - w : left);
+  const grow = 0.9 + 0.2 * vary(x, y, 103);
   c.beginPath();
   blob(c, x0 + s * 0.52, y0 + s * 0.6, s * 0.5, s * 0.4);
   c.fillStyle = RUBBLE;
   c.fill();
   // Three benches stepping down towards the viewer, like a quarry face.
-  stoneBlock(c, x0 + s * (0.3 + j), y0 + s * 0.3, s * 0.52, s * 0.26, s * 0.24, s);
-  stoneBlock(c, x0 + s * (0.08 - j), y0 + s * 0.56, s * 0.42, s * 0.24, s * 0.15, s);
-  stoneBlock(c, x0 + s * (0.54 + j), y0 + s * 0.66, s * 0.36, s * 0.22, s * 0.1, s);
+  stoneBlock(c, at(0.3 + j, 0.52), y0 + s * 0.3, s * 0.52, s * 0.26, s * 0.24 * grow, s);
+  stoneBlock(c, at(0.08 - j, 0.42), y0 + s * 0.56, s * 0.42, s * 0.24, s * 0.15 * grow, s);
+  stoneBlock(c, at(0.54 + j, 0.36), y0 + s * 0.66, s * 0.36, s * 0.22, s * 0.1, s);
 }
 
 function boulder(c: Ctx2D, cx: number, cy: number, rx: number, ry: number, seed: number, s: number): void {
@@ -571,7 +603,13 @@ function boulder(c: Ctx2D, cx: number, cy: number, rx: number, ry: number, seed:
     const a = vary(seed, j, 110) * TAU;
     const d = 0.25 + 0.5 * vary(seed, j, 111);
     c.beginPath();
-    blob(c, cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, Math.max(0.6, s * 0.022), Math.max(0.6, s * 0.022));
+    blob(
+      c,
+      cx + Math.cos(a) * rx * d,
+      cy + Math.sin(a) * ry * d,
+      Math.max(0.6, s * 0.022),
+      Math.max(0.6, s * 0.022),
+    );
     c.fillStyle = j % 2 ? PAL.plaster : PAL.ink;
     c.fill();
   }
@@ -579,10 +617,13 @@ function boulder(c: Ctx2D, cx: number, cy: number, rx: number, ry: number, seed:
 
 function graniteOutcrop(c: Ctx2D, x: number, y: number, x0: number, y0: number, s: number): void {
   const j = (vary(x, y, 101) - 0.5) * 0.12;
+  const flip = vary(x, y, 104) < 0.5;
+  const at = (cx: number): number => x0 + s * (flip ? 1 - cx : cx);
+  const grow = 0.88 + 0.24 * vary(x, y, 105);
   const seed = x * 131 + y * 17;
-  boulder(c, x0 + s * (0.62 + j), y0 + s * 0.34, s * 0.27, s * 0.21, seed, s);
-  boulder(c, x0 + s * (0.3 - j), y0 + s * 0.6, s * 0.25, s * 0.2, seed + 1, s);
-  boulder(c, x0 + s * (0.74 + j), y0 + s * 0.76, s * 0.16, s * 0.12, seed + 2, s);
+  boulder(c, at(0.62 + j), y0 + s * 0.34, s * 0.27 * grow, s * 0.21 * grow, seed, s);
+  boulder(c, at(0.3 - j), y0 + s * 0.6, s * 0.25, s * 0.2, seed + 1, s);
+  boulder(c, at(0.74 + j), y0 + s * 0.76, s * 0.16 * grow, s * 0.12 * grow, seed + 2, s);
 }
 
 /** Reeds and stone stand up from the ground, so they are painted last, row by row from the north. */

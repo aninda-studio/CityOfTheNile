@@ -124,11 +124,66 @@ export function traceJoins(
 }
 
 /**
+ * Adds tile (x, y)'s piece of a trodden track: like `traceJoins`, but in curves. The track crosses
+ * every tile edge at a right angle, so the pieces of neighbouring tiles meet without a kink, and it
+ * swings through the tile between them the way a path worn by feet does.
+ */
+export function traceTrack(
+  c: CanvasPath,
+  mask: number,
+  x: number,
+  y: number,
+  x0: number,
+  y0: number,
+  s: number,
+  wobble: number,
+): void {
+  const sides: number[] = [];
+  for (let k = 0; k < 4; k++) {
+    if ((mask >> k) & 1) sides.push(k);
+  }
+  if (sides.length === 0) {
+    traceJoins(c, 0, x, y, x0, y0, s, wobble);
+    return;
+  }
+  const ex = (k: number): number => sideX(x, y, k, x0, s, wobble);
+  const ey = (k: number): number => sideY(x, y, k, y0, s, wobble);
+  const [a, b] = sides;
+  if (sides.length === 2 && a !== undefined && b !== undefined) {
+    // One sweep from side to side, leaving each of them squarely.
+    const pull = s * 0.36;
+    c.moveTo(ex(a), ey(a));
+    c.bezierCurveTo(
+      ex(a) - sideDx(a) * pull,
+      ey(a) - sideDy(a) * pull,
+      ex(b) - sideDx(b) * pull,
+      ey(b) - sideDy(b) * pull,
+      ex(b),
+      ey(b),
+    );
+    return;
+  }
+  const mx = middleX(x, y, x0, s, wobble);
+  const my = middleY(x, y, y0, s, wobble);
+  for (const k of sides) {
+    c.moveTo(ex(k), ey(k));
+    c.quadraticCurveTo(ex(k) - sideDx(k) * s * 0.3, ey(k) - sideDy(k) * s * 0.3, mx, my);
+  }
+}
+
+/**
  * Adds the outline of a strip of half-width `hw` that follows the joins of one tile: two parallel lines
  * along every arm and a closing line on each side that has none. This is the cord stretched round the
  * ground of a planned dike or canal.
  */
-export function traceStripOutline(c: CanvasPath, mask: number, x0: number, y0: number, s: number, hw: number): void {
+export function traceStripOutline(
+  c: CanvasPath,
+  mask: number,
+  x0: number,
+  y0: number,
+  s: number,
+  hw: number,
+): void {
   const mx = x0 + s / 2;
   const my = y0 + s / 2;
   for (let k = 0; k < 4; k++) {

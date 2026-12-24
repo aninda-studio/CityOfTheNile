@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The moving water: the river's ripples, flood water lying over the land and water standing in canals.
-// It is painted over the cached ground on every frame, so it is built for speed:
+// It is painted over the cached ground on every frame, so it is built for speed, and for the graphics
+// chip of a phone in particular, which copies pictures and fills plain rectangles very fast but is slow
+// at large outlines with many curves:
 //
-//  - the outlines (flooded area, its deeper middle, its rim, the river, the canals) are traced once into
-//    Path2D objects and kept until the water or the map changes, for a block of tiles a little larger
-//    than the view so that scrolling seldom rebuilds them;
+//  - the still part of the picture (the flood with its deeper middle and pale rim, and the canals) is
+//    painted once into an off-screen picture and kept until the water or the map changes. It covers a
+//    block of tiles a little larger than the view, so that scrolling seldom repaints it;
 //  - the ripples are one small tile of zigzag lines, painted once per zoom and laid over the water as a
-//    repeating pattern; movement is nothing more than shifting that pattern a little further north.
+//    repeating pattern through a short list of rectangles. Movement is nothing more than shifting that
+//    pattern a little further north.
 //
-// A frame is then a handful of fills. The flood is translucent, so the ground and the furrows of the
-// fields show faintly through it; it is paler at its edge and deeper away from it.
+// A frame is then one copy and a few hundred rectangles at most. The flood is translucent, so the
+// ground and the furrows of the fields show faintly through it.
 import { Feature, type MapState, Terrain } from '../core/types';
 import { type Ctx2D, vary } from './brush';
 import { CANAL_BED_DX, CANAL_BED_DY, CANAL_WATER, traceJoins } from './cover-lines';
@@ -24,50 +27,37 @@ const RIVER = 1;
 const FLOOD = 2;
 /** A canal carrying water between dry banks. */
 const CHANNEL = 3;
+/** A sound dike standing dry with flood water against it. */
+const BANK = 4;
 
-/** The outlines are built for blocks of this many tiles, so that they survive small movements of the view. */
-const SNAP = 8;
+/**
+ * How far the water comes onto a dike's tile before it meets the foot of the bank, as a fraction of a
+ * tile (the bank is drawn 0.54 wide down the middle of its tile, with an outline).
+ */
+const BANK_FOOT = 0.2;
+
 /** Tiles read around the block: tests on a tile's neighbours look this far. */
 const PAD = 3;
+/** The still picture is not kept above this many pixels (a very large screen): it is painted directly instead. */
+const STILL_PIXELS_MAX = 8_000_000;
 
-/** The ripple pattern repeats every so many tiles. A multiple of SNAP divides evenly, which keeps it anchored to the map. */
+/** The ripple pattern repeats every so many tiles. */
 const RIPPLE_TILES = 4;
 /** Tiles a second that the ripples travel north (downstream). */
 const RIVER_SPEED = 0.5;
 const FLOOD_SPEED = 0.28;
+/** Ripples keep this far, in tiles, from dry ground, where the water's edge is rounded and shallow. */
+const RIPPLE_INSET = 0.3;
 
-const FLOOD_DEEP = alpha(PAL.river, 0.34);
+const FLOOD_DEEP = alpha(PAL.river, 0.24);
 const FLOOD_RIM = alpha(PAL.shallows, 0.45);
 const CHANNEL_WATER = mix(PAL.river, PAL.riverLight, 0.6);
 const RIVER_RIPPLE_ALPHA = 0.3;
 const FLOOD_RIPPLE_ALPHA = 0.42;
 
-type Trace = (sink: CanvasPath) => boolean;
+type Surface = OffscreenCanvas | HTMLCanvasElement;
 
-/** One outline: kept as a Path2D where the browser has them, traced afresh on each use where it has not. */
-interface Layer {
-  any: boolean;
-  path: Path2D | null;
-  trace: Trace;
-}
-
-interface Shapes {
-  map: MapState;
-  rev: number;
-  waterRev: number;
-  tile: number;
-  /** The block of tiles the outlines cover. */
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  flood: Layer;
-  deep: Layer;
-  rim: Layer;
-  river: Layer;
-  channel: Layer;
-}
-
+/** The kinds of water on a block of tiles and PAD tiles around it. */
 interface Grid {
   map: MapState;
   x: number;
@@ -79,21 +69,20 @@ interface Grid {
   kinds: Uint8Array;
 }
 
-type Surface = OffscreenCanvas | HTMLCanvasElement;
-
-/** Takes path commands and does nothing: used to learn whether an outline is empty. */
-const NO_SINK: CanvasPath = {
-  arc() {},
-  arcTo() {},
-  bezierCurveTo() {},
-  closePath() {},
-  ellipse() {},
-  lineTo() {},
-  moveTo() {},
-  quadraticCurveTo() {},
-  rect() {},
-  roundRect() {},
-};
+/** Everything worked out for one block of tiles, kept from frame to frame. */
+interface Shapes {
+  map: MapState;
+  rev: number;
+  waterRev: number;
+  grid: Grid;
+  hasFlood: boolean;
+  hasChannel: boolean;
+  /** Rectangles (x, y, width, height in block pixels) through which the ripples show. */
+  riverRipples: Float32Array;
+  floodRipples: Float32Array;
+  /** Whether the still picture in `stillSurface` shows this block. */
+  stillPainted: boolean;
+}
 
 // ---------------------------------------------------------------- which water lies where
 
@@ -121,6 +110,23 @@ function kindOf(map: MapState, x: number, y: number): number {
   return canalOverflows(map, x, y) ? FLOOD : CHANNEL;
 }
 
+/** Marks the dry, sound dikes that have flood water beside them. */
+function markBanks(g: Grid): void {
+  const { map, ww, kinds } = g;
+  const flooded = (i: number, j: number): boolean => kinds[j * ww + i] === FLOOD;
+  for (let j = 1; j + 1 < kinds.length / ww; j++) {
+    for (let i = 1; i + 1 < ww; i++) {
+      const x = g.x - PAD + i;
+      const y = g.y - PAD + j;
+      if (kinds[j * ww + i] !== DRY || x < 0 || y < 0 || x >= map.w || y >= map.h) continue;
+      const t = y * map.w + x;
+      if (map.feature[t] !== Feature.Dike || !map.dikeHp[t]) continue;
+      if (flooded(i, j - 1) || flooded(i + 1, j) || flooded(i, j + 1) || flooded(i - 1, j))
+        kinds[j * ww + i] = BANK;
+    }
+  }
+}
+
 function makeGrid(map: MapState, x: number, y: number, w: number, h: number, tile: number): Grid {
   const ww = w + PAD * 2;
   const wh = h + PAD * 2;
@@ -131,7 +137,9 @@ function makeGrid(map: MapState, x: number, y: number, w: number, h: number, til
       kinds[j * ww + i] = kindOf(map, clamp(x - PAD + i, 0, map.w - 1), clamp(y - PAD + j, 0, map.h - 1));
     }
   }
-  return { map, x, y, w, h, tile, ww, kinds };
+  const g: Grid = { map, x, y, w, h, tile, ww, kinds };
+  markBanks(g);
+  return g;
 }
 
 function kindAt(g: Grid, x: number, y: number): number {
@@ -154,144 +162,204 @@ function eachTile(
   }
 }
 
-// ---------------------------------------------------------------- outlines
+// ---------------------------------------------------------------- the still picture
 
-/** Flood water over land, rounded where it ends on dry ground and square where it meets the river. */
-function traceFlood(g: Grid, sink: CanvasPath): boolean {
-  const wet: TileTest = (x, y) => kindAt(g, x, y) === RIVER || kindAt(g, x, y) === FLOOD;
+/** True where a flooded tile's water does not end in a rounded edge: at more water, or at the foot of a dike. */
+function holdsWater(g: Grid): TileTest {
+  return (x, y) => {
+    const k = kindAt(g, x, y);
+    return k === RIVER || k === FLOOD || k === BANK;
+  };
+}
+
+/** The strips of water on a dike's own tile, between the tile's edge and the foot of the bank. */
+function traceBankFoot(g: Grid, c: Ctx2D, x: number, y: number, x0: number, y0: number): void {
+  const s = g.tile;
+  const d = s * BANK_FOOT;
+  if (kindAt(g, x, y - 1) === FLOOD) c.rect(x0, y0, s, d);
+  if (kindAt(g, x + 1, y) === FLOOD) c.rect(x0 + s - d, y0, d, s);
+  if (kindAt(g, x, y + 1) === FLOOD) c.rect(x0, y0 + s - d, s, d);
+  if (kindAt(g, x - 1, y) === FLOOD) c.rect(x0, y0, d, s);
+  // Inside a bend of the dike the water touches this tile only at a corner.
+  for (const dy of [-1, 1]) {
+    for (const dx of [-1, 1]) {
+      if (kindAt(g, x + dx, y + dy) !== FLOOD) continue;
+      if (kindAt(g, x + dx, y) !== BANK || kindAt(g, x, y + dy) !== BANK) continue;
+      c.rect(dx < 0 ? x0 : x0 + s - d, dy < 0 ? y0 : y0 + s - d, d, d);
+    }
+  }
+}
+
+/**
+ * Flood water over land: rounded where it ends on dry ground, square where it meets the river, and
+ * brought up to the foot of any dike that holds it back.
+ */
+function traceFlood(g: Grid, c: Ctx2D): void {
+  const wet = holdsWater(g);
   const flooded: TileTest = (x, y) => kindAt(g, x, y) === FLOOD;
-  let any = false;
   eachTile(g, (x, y, x0, y0, x1, y1) => {
     const k = kindAt(g, x, y);
-    if (k === FLOOD) any = true;
+    if (k === BANK) traceBankFoot(g, c, x, y, x0, y0);
     // The river's own tiles are already water: only the corners that the flood wraps round are added there.
-    traceAreaTile(sink, k === FLOOD ? wet : flooded, x, y, x0, y0, x1, y1);
+    else traceAreaTile(c, k === FLOOD ? wet : flooded, x, y, x0, y0, x1, y1);
   });
-  return any;
 }
 
 /** The flood away from its edge: tiles with water on every side. */
-function traceDeep(g: Grid, sink: CanvasPath): boolean {
+function traceDeep(g: Grid, c: Ctx2D): void {
   const wet = (x: number, y: number): boolean => kindAt(g, x, y) === RIVER || kindAt(g, x, y) === FLOOD;
   const deep = (x: number, y: number): boolean =>
     kindAt(g, x, y) === FLOOD && wet(x, y - 1) && wet(x + 1, y) && wet(x, y + 1) && wet(x - 1, y);
   const inside: TileTest = (x, y) => kindAt(g, x, y) === RIVER || deep(x, y);
-  let any = false;
   eachTile(g, (x, y, x0, y0, x1, y1) => {
-    if (kindAt(g, x, y) === RIVER) return;
-    if (deep(x, y)) any = true;
-    traceAreaTile(sink, inside, x, y, x0, y0, x1, y1);
+    if (kindAt(g, x, y) !== RIVER) traceAreaTile(c, inside, x, y, x0, y0, x1, y1);
   });
-  return any;
 }
 
-/** The line where the flood ends on dry ground. */
-function traceRim(g: Grid, sink: CanvasPath): boolean {
-  const wet: TileTest = (x, y) => kindAt(g, x, y) === RIVER || kindAt(g, x, y) === FLOOD;
+/** The line where the flood ends on dry ground. There is none against a dike: the water stands at its foot. */
+function traceRim(g: Grid, c: Ctx2D): void {
+  const wet = holdsWater(g);
   const flooded: TileTest = (x, y) => kindAt(g, x, y) === FLOOD;
-  let any = false;
   eachTile(g, (x, y, x0, y0, x1, y1) => {
     const k = kindAt(g, x, y);
-    if (k === RIVER) return;
-    if (k === FLOOD) any = true;
-    traceAreaEdge(sink, k === FLOOD ? wet : flooded, x, y, x0, y0, x1, y1);
+    if (k !== RIVER && k !== BANK) traceAreaEdge(c, k === FLOOD ? wet : flooded, x, y, x0, y0, x1, y1);
   });
-  return any;
-}
-
-/** The river, with the same rounded banks as the ground gives it. */
-function traceRiver(g: Grid, sink: CanvasPath): boolean {
-  const river: TileTest = (x, y) => kindAt(g, x, y) === RIVER;
-  let any = false;
-  eachTile(g, (x, y, x0, y0, x1, y1) => {
-    if (river(x, y)) any = true;
-    traceAreaTile(sink, river, x, y, x0, y0, x1, y1);
-  });
-  return any;
 }
 
 /** Centre lines of canals that hold water between dry banks. */
-function traceChannels(g: Grid, sink: CanvasPath): boolean {
-  let any = false;
+function traceChannels(g: Grid, c: Ctx2D): void {
+  // Beyond the map there is nothing to join: the repeated edge tiles do not count here.
+  const wet = (x: number, y: number): boolean =>
+    x >= 0 && y >= 0 && x < g.map.w && y < g.map.h && kindAt(g, x, y) !== DRY;
   eachTile(g, (x, y, x0, y0) => {
     if (kindAt(g, x, y) !== CHANNEL) return;
     let mask = 0;
-    if (kindAt(g, x, y - 1) !== DRY) mask |= 1;
-    if (kindAt(g, x + 1, y) !== DRY) mask |= 2;
-    if (kindAt(g, x, y + 1) !== DRY) mask |= 4;
-    if (kindAt(g, x - 1, y) !== DRY) mask |= 8;
-    traceJoins(sink, mask, x, y, x0, y0, g.tile, 0);
-    any = true;
+    if (wet(x, y - 1)) mask |= 1;
+    if (wet(x + 1, y)) mask |= 2;
+    if (wet(x, y + 1)) mask |= 4;
+    if (wet(x - 1, y)) mask |= 8;
+    traceJoins(c, mask, x, y, x0, y0, g.tile, 0);
   });
-  return any;
 }
 
-function makeLayer(trace: Trace): Layer {
-  if (typeof Path2D === 'undefined') return { any: trace(NO_SINK), path: null, trace };
-  const path = new Path2D();
-  return { any: trace(path), path, trace };
-}
-
-let kept: Shapes | null = null;
-
-function snapDown(v: number): number {
-  return Math.floor(v / SNAP) * SNAP;
-}
-
-/** The outlines for the view, from the last frame if nothing has changed since. */
-function shapesFor(map: MapState, rx: number, ry: number, rw: number, rh: number, tile: number): Shapes {
-  const x = snapDown(rx);
-  const y = snapDown(ry);
-  const w = snapDown(rx + rw + SNAP - 1) - x;
-  const h = snapDown(ry + rh + SNAP - 1) - y;
-  const k = kept;
-  if (k && k.map === map && k.rev === map.rev && k.waterRev === map.waterRev && k.tile === tile) {
-    if (k.x === x && k.y === y && k.w === w && k.h === h) return k;
-  }
-  const g = makeGrid(map, x, y, w, h, tile);
-  kept = {
-    map,
-    rev: map.rev,
-    waterRev: map.waterRev,
-    tile,
-    x,
-    y,
-    w,
-    h,
-    flood: makeLayer((sink) => traceFlood(g, sink)),
-    deep: makeLayer((sink) => traceDeep(g, sink)),
-    rim: makeLayer((sink) => traceRim(g, sink)),
-    river: makeLayer((sink) => traceRiver(g, sink)),
-    channel: makeLayer((sink) => traceChannels(g, sink)),
-  };
-  return kept;
-}
-
-function fillLayer(c: Ctx2D, layer: Layer): void {
-  if (layer.path) {
-    c.fill(layer.path);
-    return;
-  }
+function paintFlood(c: Ctx2D, g: Grid): void {
   c.beginPath();
-  layer.trace(c);
+  traceFlood(g, c);
+  c.fillStyle = PAL.flood;
   c.fill();
-}
-
-function strokeLayer(c: Ctx2D, layer: Layer): void {
-  if (layer.path) {
-    c.stroke(layer.path);
-    return;
-  }
   c.beginPath();
-  layer.trace(c);
+  traceDeep(g, c);
+  c.fillStyle = FLOOD_DEEP;
+  c.fill();
+  // A pale band along the water's edge, half of it on the wet ground just beyond.
+  c.beginPath();
+  traceRim(g, c);
+  c.strokeStyle = FLOOD_RIM;
+  c.lineWidth = g.tile * 0.22;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
   c.stroke();
 }
 
-// ---------------------------------------------------------------- ripples
+function paintChannels(c: Ctx2D, g: Grid): void {
+  c.save();
+  c.translate(g.tile * CANAL_BED_DX, g.tile * CANAL_BED_DY);
+  c.beginPath();
+  traceChannels(g, c);
+  c.strokeStyle = CHANNEL_WATER;
+  c.lineWidth = g.tile * CANAL_WATER;
+  c.lineCap = 'butt';
+  c.lineJoin = 'round';
+  c.stroke();
+  c.restore();
+}
+
+/** Paints everything that does not move, with the block's corner at the origin. */
+function paintStill(c: Ctx2D, sh: Shapes): void {
+  if (sh.hasFlood) paintFlood(c, sh.grid);
+  if (sh.hasChannel) paintChannels(c, sh.grid);
+}
+
+function makeSurface(w: number, h: number): Surface | null {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
+  if (typeof document === 'undefined') return null;
+  const el = document.createElement('canvas');
+  el.width = w;
+  el.height = h;
+  return el;
+}
+
+function contextOf(surface: Surface): Ctx2D | null {
+  // Both kinds of canvas answer alike here; the cast only picks one of the two signatures.
+  return (surface as HTMLCanvasElement).getContext('2d');
+}
+
+/** One off-screen picture is reused for every block, so that scrolling does not keep asking for memory. */
+let stillSurface: Surface | null = null;
+
+/** The still picture of a block, painted if it is not there yet; null if it cannot be kept. */
+function stillFor(sh: Shapes): Surface | null {
+  const w = sh.grid.w * sh.grid.tile;
+  const h = sh.grid.h * sh.grid.tile;
+  if (w * h > STILL_PIXELS_MAX) return null;
+  if (sh.stillPainted && stillSurface) return stillSurface;
+  if (!stillSurface) stillSurface = makeSurface(w, h);
+  if (!stillSurface) return null;
+  const c = contextOf(stillSurface);
+  if (!c) return null;
+  if (stillSurface.width !== w || stillSurface.height !== h) {
+    stillSurface.width = w;
+    stillSurface.height = h;
+  } else c.clearRect(0, 0, w, h);
+  paintStill(c, sh);
+  sh.stillPainted = true;
+  return stillSurface;
+}
+
+// ---------------------------------------------------------------- where the ripples show
 
 /**
- * One short zigzag: the Egyptian painter's sign for water, used here as the highlight on a ripple.
+ * Lists rectangles that cover the tiles of one kind of water, held back from dry ground and joined
+ * along each row where they can be. Plain rectangles are the cheapest thing a phone can fill.
  */
+function rippleRects(g: Grid, own: number, wet: (kind: number) => boolean): Float32Array {
+  const out: number[] = [];
+  const s = g.tile;
+  const m = s * RIPPLE_INSET;
+  const dry = (x: number, y: number): number => (wet(kindAt(g, x, y)) ? 0 : m);
+  for (let y = g.y; y < g.y + g.h; y++) {
+    const y0 = (y - g.y) * s;
+    // The rectangle being built: left edge, right edge, top and bottom; `open` while its east side has no inset.
+    let xa = 0;
+    let xb = 0;
+    let ya = 0;
+    let yb = 0;
+    let open = false;
+    for (let x = g.x; x <= g.x + g.w; x++) {
+      const mine = x < g.x + g.w && kindAt(g, x, y) === own;
+      const top = mine ? y0 + dry(x, y - 1) : 0;
+      const bottom = mine ? y0 + s - dry(x, y + 1) : 0;
+      const left = mine ? dry(x - 1, y) : 0;
+      if (open && mine && left === 0 && top === ya && bottom === yb) {
+        xb = (x - g.x + 1) * s - dry(x + 1, y);
+        open = dry(x + 1, y) === 0;
+        continue;
+      }
+      if (xb > xa && yb > ya) out.push(xa, ya, xb - xa, yb - ya);
+      xa = xb = 0;
+      open = false;
+      if (!mine) continue;
+      xa = (x - g.x) * s + left;
+      xb = (x - g.x + 1) * s - dry(x + 1, y);
+      ya = top;
+      yb = bottom;
+      open = dry(x + 1, y) === 0;
+    }
+  }
+  return Float32Array.from(out);
+}
+
+/** One short zigzag: the Egyptian painter's sign for water, used here as the highlight on a ripple. */
 function traceWavelet(c: Ctx2D, x: number, y: number, peaks: number, s: number): void {
   const step = s * 0.085;
   const rise = s * 0.055;
@@ -322,15 +390,6 @@ function paintRipples(c: Ctx2D, tile: number): void {
   c.stroke();
 }
 
-function makeSurface(size: number): Surface | null {
-  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(size, size);
-  if (typeof document === 'undefined') return null;
-  const el = document.createElement('canvas');
-  el.width = size;
-  el.height = size;
-  return el;
-}
-
 const rippleTiles = new Map<number, Surface | null>();
 const patterns = new WeakMap<object, Map<number, CanvasPattern | null>>();
 
@@ -340,8 +399,8 @@ function rippleTile(tile: number): Surface | null {
   if (have !== undefined) return have;
   // Only the zooms in use are worth keeping: a pinch passes through many sizes once.
   if (rippleTiles.size > 12) rippleTiles.clear();
-  const surface = makeSurface(RIPPLE_TILES * tile);
-  const pc = surface ? (surface as HTMLCanvasElement).getContext('2d') : null;
+  const surface = makeSurface(RIPPLE_TILES * tile, RIPPLE_TILES * tile);
+  const pc = surface ? contextOf(surface) : null;
   if (pc) paintRipples(pc, tile);
   const made = pc ? surface : null;
   rippleTiles.set(tile, made);
@@ -364,65 +423,66 @@ function ripplePattern(c: Ctx2D, tile: number): CanvasPattern | null {
   return made;
 }
 
-/** Lays the ripples over one outline, moved `drift` pixels to the north. */
-function fillRipples(c: Ctx2D, sh: Shapes, layer: Layer, pattern: CanvasPattern, drift: number, strength: number): void {
-  if (!layer.any) return;
-  c.globalAlpha = strength;
-  c.fillStyle = pattern;
-  if (typeof DOMMatrix !== 'undefined' && typeof pattern.setTransform === 'function') {
-    pattern.setTransform(new DOMMatrix([1, 0, 0, 1, 0, -drift]));
-    fillLayer(c, layer);
-  } else {
-    // Without pattern transforms the outline becomes a clip and the whole pattern slides behind it.
-    c.save();
-    if (layer.path) c.clip(layer.path);
-    else {
-      c.beginPath();
-      layer.trace(c);
-      c.clip();
-    }
-    c.translate(0, -drift);
-    c.fillRect(0, 0, sh.w * sh.tile, sh.h * sh.tile + drift);
-    c.restore();
-  }
-  c.globalAlpha = 1;
-}
-
-// ---------------------------------------------------------------- the layer
-
-function paintFlood(c: Ctx2D, sh: Shapes): void {
-  if (!sh.flood.any) return;
-  c.fillStyle = PAL.flood;
-  fillLayer(c, sh.flood);
-  if (sh.deep.any) {
-    c.fillStyle = FLOOD_DEEP;
-    fillLayer(c, sh.deep);
-  }
-  // A pale band along the water's edge, half of it on the wet ground just beyond.
-  c.strokeStyle = FLOOD_RIM;
-  c.lineWidth = sh.tile * 0.22;
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  strokeLayer(c, sh.rim);
-}
-
-function paintChannels(c: Ctx2D, sh: Shapes): void {
-  if (!sh.channel.any) return;
-  c.save();
-  c.translate(sh.tile * CANAL_BED_DX, sh.tile * CANAL_BED_DY);
-  c.strokeStyle = CHANNEL_WATER;
-  c.lineWidth = sh.tile * CANAL_WATER;
-  c.lineCap = 'butt';
-  c.lineJoin = 'round';
-  strokeLayer(c, sh.channel);
-  c.restore();
-}
-
 /** Pixels the ripples have travelled, wrapped to the pattern's height so that the number stays small. */
 function driftAt(timeMs: number, speed: number, tile: number, still: boolean): number {
   if (still) return 0;
   const size = RIPPLE_TILES * tile;
-  return (((timeMs / 1000) * speed * tile) % size + size) % size;
+  return ((((timeMs / 1000) * speed * tile) % size) + size) % size;
+}
+
+/**
+ * Lays the ripples over the listed rectangles, moved `drift` pixels to the north. The pattern starts at
+ * the context's origin, so the origin is put where the pattern must start (a fixed place on the map,
+ * less the drift) and the rectangles are moved back by as much.
+ */
+function fillRipples(c: Ctx2D, g: Grid, rects: Float32Array, drift: number, strength: number): void {
+  if (rects.length === 0) return;
+  const size = RIPPLE_TILES * g.tile;
+  const ox = -((((g.x * g.tile) % size) + size) % size);
+  const oy = -((((g.y * g.tile) % size) + size) % size) - drift;
+  c.save();
+  c.globalAlpha = strength;
+  c.translate(ox, oy);
+  for (let i = 0; i + 3 < rects.length; i += 4) {
+    c.fillRect((rects[i] ?? 0) - ox, (rects[i + 1] ?? 0) - oy, rects[i + 2] ?? 0, rects[i + 3] ?? 0);
+  }
+  c.restore();
+}
+
+// ---------------------------------------------------------------- the layer
+
+/** Blocks are this many tiles on a side: smaller where tiles are large, to keep the still picture small. */
+function snapFor(tile: number): number {
+  return tile >= 96 ? 2 : tile >= 48 ? 4 : 8;
+}
+
+let kept: Shapes | null = null;
+
+/** What is known about the block of tiles around the view, from the last frame if nothing has changed since. */
+function shapesFor(map: MapState, rx: number, ry: number, rw: number, rh: number, tile: number): Shapes {
+  const snap = snapFor(tile);
+  const x = Math.floor(rx / snap) * snap;
+  const y = Math.floor(ry / snap) * snap;
+  const w = Math.ceil((rx + rw) / snap) * snap - x;
+  const h = Math.ceil((ry + rh) / snap) * snap - y;
+  const k = kept;
+  if (k && k.map === map && k.rev === map.rev && k.waterRev === map.waterRev) {
+    const g = k.grid;
+    if (g.tile === tile && g.x === x && g.y === y && g.w === w && g.h === h) return k;
+  }
+  const grid = makeGrid(map, x, y, w, h, tile);
+  kept = {
+    map,
+    rev: map.rev,
+    waterRev: map.waterRev,
+    grid,
+    hasFlood: grid.kinds.includes(FLOOD),
+    hasChannel: grid.kinds.includes(CHANNEL),
+    riverRipples: rippleRects(grid, RIVER, (kind) => kind === RIVER || kind === FLOOD),
+    floodRipples: rippleRects(grid, FLOOD, (kind) => kind === RIVER || kind === FLOOD || kind === BANK),
+    stillPainted: false,
+  };
+  return kept;
 }
 
 /** River and flood water for a region; called every frame, so it must be cheap. */
@@ -439,16 +499,22 @@ export function drawWater(
 ): void {
   if (rw <= 0 || rh <= 0) return;
   const sh = shapesFor(map, rx, ry, rw, rh, tile);
-  if (!sh.flood.any && !sh.river.any && !sh.channel.any) return;
+  const still = sh.hasFlood || sh.hasChannel;
+  if (!still && sh.riverRipples.length === 0) return;
+  const g = sh.grid;
   c.save();
   clipToRegion(c, map, rx, ry, rw, rh, tile);
-  c.translate((sh.x - rx) * tile, (sh.y - ry) * tile);
-  paintFlood(c, sh);
-  paintChannels(c, sh);
+  c.translate((g.x - rx) * tile, (g.y - ry) * tile);
+  if (still) {
+    const picture = stillFor(sh);
+    if (picture) c.drawImage(picture, 0, 0);
+    else paintStill(c, sh);
+  }
   const pattern = ripplePattern(c, tile);
   if (pattern) {
-    fillRipples(c, sh, sh.river, pattern, driftAt(timeMs, RIVER_SPEED, tile, reducedMotion), RIVER_RIPPLE_ALPHA);
-    fillRipples(c, sh, sh.flood, pattern, driftAt(timeMs, FLOOD_SPEED, tile, reducedMotion), FLOOD_RIPPLE_ALPHA);
+    c.fillStyle = pattern;
+    fillRipples(c, g, sh.riverRipples, driftAt(timeMs, RIVER_SPEED, tile, reducedMotion), RIVER_RIPPLE_ALPHA);
+    fillRipples(c, g, sh.floodRipples, driftAt(timeMs, FLOOD_SPEED, tile, reducedMotion), FLOOD_RIPPLE_ALPHA);
   }
   c.restore();
 }

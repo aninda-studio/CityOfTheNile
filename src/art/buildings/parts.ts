@@ -143,17 +143,35 @@ export function cow(p: Pen, x: number, base: number, s: number, hide: number, fa
   p.bend(hx + f * s * 0.03, hy - s * 0.07, hx + f * s * 0.22, hy - s * 0.22, hx + f * s * 0.1, hy - s * 0.36);
 }
 
-/** A pack donkey: grey-brown, long-eared, with panniers. */
+/** A pack donkey in profile: grey-brown, pale-muzzled and long-eared, with a pannier on its back. */
 export function donkey(p: Pen, x: number, base: number, s: number, facing: -1 | 1 = 1): void {
   const f = facing;
   for (const lx of [-0.22, -0.13, 0.1, 0.19])
     p.flat(x + lx * s, base - s * 0.28, s * 0.055, s * 0.28, PAL.inkSoft);
+  p.line(x - f * s * 0.27, base - s * 0.44, x - f * s * 0.32, base - s * 0.2, PAL.ink);
+  const hx = x + f * s * 0.38;
+  const hy = base - s * 0.56;
+  // the ears first, then the neck and the head over their roots
+  for (const k of [0.0, 0.07]) {
+    const ex = hx - f * s * (0.02 + k);
+    p.poly([ex - s * 0.03, hy, ex + s * 0.03, hy, ex - f * s * 0.03, hy - s * 0.24], PAL.rockDark);
+  }
+  p.poly(
+    [
+      x + f * s * 0.1,
+      base - s * 0.5,
+      hx - f * s * 0.06,
+      hy - s * 0.05,
+      hx,
+      hy + s * 0.06,
+      x + f * s * 0.26,
+      base - s * 0.34,
+    ],
+    PAL.rockDark,
+  );
   p.oval(x, base - s * 0.4, s * 0.28, s * 0.15, PAL.rockDark);
-  const hx = x + f * s * 0.36;
-  const hy = base - s * 0.52;
-  p.oval(hx, hy, s * 0.12, s * 0.075, PAL.rockDark);
-  p.line(hx - f * s * 0.05, hy - s * 0.06, hx - f * s * 0.09, hy - s * 0.24, PAL.ink, 1.4);
-  p.line(hx, hy - s * 0.06, hx - f * s * 0.01, hy - s * 0.25, PAL.ink, 1.4);
+  p.oval(hx + f * s * 0.03, hy + s * 0.01, s * 0.13, s * 0.075, PAL.rockDark);
+  p.blob(hx + f * s * 0.11, hy + s * 0.025, s * 0.045, s * 0.04, PAL.rockLight);
   p.rect(x - s * 0.15, base - s * 0.62, s * 0.3, s * 0.2, PAL.thatch);
 }
 

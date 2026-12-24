@@ -89,9 +89,23 @@ function plotOf(map: MapState, x: number, y: number, x0: number, y0: number, s: 
   };
 }
 
-/** The y of the foot of row j: where its furrow lies and its plants stand. */
+/** The y of the foot of row j: where its furrow lies and its plants stand. Never below the bed. */
 function rowBase(p: Plot, j: number): number {
-  return p.y0 + ((j + 1) * p.s) / p.rows - p.s * 0.07;
+  return Math.min(p.y0 + ((j + 1) * p.s) / p.rows - p.s * 0.03, p.by1 - Math.max(1, p.s * 0.03));
+}
+
+/** How far west and east the marks of a row may go: to the tile's edge where the field runs on, short of the bed's edge where it ends. */
+function rowLeft(p: Plot): number {
+  return p.open & 8 ? p.bx0 + p.s * 0.05 : p.x0;
+}
+
+function rowRight(p: Plot): number {
+  return p.open & 2 ? p.bx1 - p.s * 0.05 : p.x0 + p.s;
+}
+
+/** Plants in the northernmost row may not stand taller than the bed where the field ends there. */
+function capTop(p: Plot, y: number): number {
+  return p.open & 1 ? Math.max(y, p.by0 + 1) : y;
 }
 
 function rowHeight(p: Plot): number {
@@ -168,8 +182,8 @@ function strokeFurrows(c: Ctx2D, p: Plot, colour: string, width: number): void {
   c.beginPath();
   for (let j = 0; j < p.rows; j++) {
     const y = rowBase(p, j);
-    c.moveTo(p.bx0 + p.s * 0.05, y);
-    c.lineTo(p.bx1 - p.s * 0.05, y);
+    c.moveTo(rowLeft(p), y);
+    c.lineTo(rowRight(p), y);
   }
   c.strokeStyle = colour;
   c.lineWidth = width;
@@ -180,13 +194,17 @@ function strokeFurrows(c: Ctx2D, p: Plot, colour: string, width: number): void {
 // ---------------------------------------------------------------- marks in the rows
 
 /** Calls `fn` at evenly spaced points along every row, alternate rows shifted by half a step. */
-function alongRows(p: Plot, perRow: number, fn: (px: number, base: number, j: number, n: number) => void): void {
+function alongRows(
+  p: Plot,
+  perRow: number,
+  fn: (px: number, base: number, j: number, n: number) => void,
+): void {
   const step = p.s / perRow;
   for (let j = 0; j < p.rows; j++) {
     const base = rowBase(p, j);
     for (let n = 0; n < perRow; n++) {
       const px = p.x0 + (n + (j % 2 ? 0.75 : 0.25)) * step;
-      if (px < p.bx0 + p.s * 0.04 || px > p.bx1 - p.s * 0.04) continue;
+      if (px < rowLeft(p) || px > rowRight(p)) continue;
       fn(px, base, j, n);
     }
   }
@@ -276,7 +294,7 @@ function traceRow(c: Ctx2D, p: Plot, j: number, h: number, edgeOnly: boolean): v
   if (!edgeOnly) c.moveTo(p.bx0, base);
   for (let k = 0; k <= p.teeth * 2; k++) {
     const px = Math.max(p.bx0, Math.min(p.bx1, p.x0 + (k * pitch) / 2));
-    const py = base - h * ((k + odd) % 2 ? 1 : 0.68);
+    const py = capTop(p, base - h * ((k + odd) % 2 ? 1 : 0.68));
     if (edgeOnly && k === 0) c.moveTo(px, py);
     else c.lineTo(px, py);
   }
@@ -292,8 +310,8 @@ function eachTip(p: Plot, h: number, fn: (px: number, py: number, j: number, n: 
     const base = rowBase(p, j);
     for (let n = 0; n < p.teeth; n++) {
       const px = p.x0 + (n + (j % 2 ? 0 : 0.5)) * pitch;
-      if (px < p.bx0 + pitch * 0.3 || px > p.bx1 - pitch * 0.3) continue;
-      fn(px, base - h, j, n);
+      if (px < rowLeft(p) || px > rowRight(p)) continue;
+      fn(px, capTop(p, base - h), j, n);
     }
   }
 }
@@ -327,10 +345,15 @@ function fillFlowers(c: Ctx2D, p: Plot, h: number, share: number): void {
 
 /** Ears of grain, heavy enough to hang over towards the east. */
 function fillHeads(c: Ctx2D, p: Plot, h: number): void {
-  const rx = Math.max(0.9, p.s * 0.045);
-  const ry = Math.max(0.7, p.s * 0.028);
+  const rx = Math.max(1, p.s * 0.058);
+  const ry = Math.max(0.7, p.s * 0.03);
   c.beginPath();
-  eachTip(p, h, (px, py) => blob(c, px + rx * 0.5, py + ry * 1.1, rx, ry));
+  eachTip(p, h, (px, py) => {
+    const hx = px + rx * 0.6;
+    const hy = py + ry * 1.5;
+    c.moveTo(hx + rx, hy);
+    c.ellipse(hx, hy, rx, ry, 0.5, 0, TAU);
+  });
   c.fillStyle = HEAD;
   c.fill();
 }
@@ -373,7 +396,15 @@ function drawEmpty(c: Ctx2D, p: Plot, moist: boolean): void {
 }
 
 /** Draws the field on tile (x, y), whose top-left pixel is (x0, y0). */
-export function drawField(c: Ctx2D, map: MapState, x: number, y: number, x0: number, y0: number, s: number): void {
+export function drawField(
+  c: Ctx2D,
+  map: MapState,
+  x: number,
+  y: number,
+  x0: number,
+  y0: number,
+  s: number,
+): void {
   const i = y * map.w + x;
   const p = plotOf(map, x, y, x0, y0, s);
   const flax = map.crop[i] === Crop.Flax;

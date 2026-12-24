@@ -9,7 +9,7 @@ import { vary } from '../brush';
 import type { BuildingSprite } from '../index';
 import { PAL } from '../palette';
 import { MAT, type Mass, Pen } from './kit';
-import { brickStack, bundle, heap, plot, scaffold, sheaf, stakes } from './parts';
+import { brickStack, bundle, heap, plot, scaffold, sheaf, stakes, stone } from './parts';
 
 type Draw = (p: Pen, s: BuildingSprite) => void;
 
@@ -45,16 +45,23 @@ function largest(masses: readonly Mass[]): Mass | null {
   return big;
 }
 
-/** What the builders have brought: bricks and mud for walls, or poles and reeds for lighter works. */
-function supplies(p: Pen, s: BuildingSprite, brick: boolean): void {
+/**
+ * What the builders have brought: bricks and mud for walls (cut blocks too where the walls are of
+ * stone), or poles and reeds for lighter works.
+ */
+function supplies(p: Pen, s: BuildingSprite, masses: readonly Mass[]): void {
   const base = s.h - 0.16;
   const wide = s.w > 1;
   const x = s.w - (wide ? 0.66 : 0.5);
-  if (brick) {
+  if (masses.length > 0) {
     brickStack(p, x, base, wide ? 0.4 : 0.26, wide ? 0.2 : 0.17);
     if (wide) {
       brickStack(p, x - 0.3, base + 0.04, 0.24, 0.11);
       heap(p, 0.36, base, 0.36, 0.1, PAL.siltDry);
+    }
+    if (wide && masses.some((m) => m.stone)) {
+      stone(p, 0.66, base - 0.12, 0.3, 0.14, 0.13);
+      stone(p, 1.02, base - 0.1, 0.3, 0.14, 0.13);
     }
   } else {
     sheaf(p, x + 0.08, base, 0.3);
@@ -71,10 +78,10 @@ function footings(p: Pen, masses: readonly Mass[]): void {
   }
 }
 
-/** An unfinished wall: bare brick to the height reached, the top course still ragged. */
+/** An unfinished wall: bare brick (or stone) to the height reached, the top course still ragged. */
 function risingWall(p: Pen, m: Mass, k: number): void {
   const h = Math.max(0.05, m.h * k);
-  p.walls(m.x, m.y, m.w, m.d, h, 'mud', false);
+  p.walls(m.x, m.y, m.w, m.d, h, m.stone ? 'stone' : 'mud', false);
   if (m.w < 0.5 || h < 0.12) return;
   p.courses(m.x, m.y + m.d - h, m.w, h, Math.max(1, Math.round(h / 0.12)));
   if (!p.fine) return;
@@ -82,7 +89,8 @@ function risingWall(p: Pen, m: Mass, k: number): void {
   const n = Math.max(2, Math.round(m.w / 0.3));
   for (let i = 0; i < n; i++) {
     if (vary(i, Math.round(m.x * 16), 71) < 0.4) continue;
-    p.rect(m.x + (m.w * (i + 0.2)) / n, m.y + m.d - h - 0.045, (m.w * 0.5) / n, 0.045, PAL.mudbrick);
+    const fill = m.stone ? PAL.limestoneShade : PAL.mudbrick;
+    p.rect(m.x + (m.w * (i + 0.2)) / n, m.y + m.d - h - 0.045, (m.w * 0.5) / n, 0.045, fill);
   }
 }
 
@@ -109,7 +117,7 @@ export function site(p: Pen, s: BuildingSprite, draw: Draw): void {
     }
   }
   stakes(p, 0.1, 0.12, s.w - 0.2, s.h - 0.22);
-  supplies(p, s, masses.length > 0);
+  supplies(p, s, masses);
 }
 
 /** A crack running down a wall face from the eave. */
@@ -129,6 +137,19 @@ function litter(p: Pen, s: BuildingSprite, n: number): void {
   }
 }
 
+/** The mark the flood left along the foot of a wall: a band of dark mud with an uneven upper edge. */
+function tideLine(p: Pen, m: Mass, seed: number): void {
+  const base = m.y + m.d;
+  const band = Math.min(0.14, m.h * 0.32);
+  const pts = [m.x, base];
+  const n = Math.max(3, Math.round(m.w / 0.22));
+  for (let i = 0; i <= n; i++) {
+    pts.push(m.x + (m.w * i) / n, base - band * (0.6 + vary(seed, i, 59) * 0.4));
+  }
+  pts.push(m.x + m.w, base);
+  p.faint(0.85, () => p.flatPoly(pts, MAT.mud));
+}
+
 /** A corner of the wall that has slumped: the broken edge, the dark gap, and the fallen brick below. */
 function slump(p: Pen, m: Mass, side: -1 | 1): void {
   const base = m.y + m.d;
@@ -136,6 +157,8 @@ function slump(p: Pen, m: Mass, side: -1 | 1): void {
   const r = Math.min(0.26, m.w * 0.26, m.h * 0.7);
   const x = side > 0 ? m.x + m.w : m.x;
   const k = -side * r;
+  // what shows where the face has fallen away: the brick core, or broken stone
+  const core = m.stone ? MAT.stoneDeep : PAL.mudbrickDark;
   p.poly(
     [
       x + k,
@@ -153,9 +176,9 @@ function slump(p: Pen, m: Mass, side: -1 | 1): void {
       x + k * 0.5,
       top - r * 0.5,
     ],
-    PAL.mudbrickDark,
+    core,
   );
-  heap(p, x + k * 0.3, base + 0.07, r * 1.5, 0.08, PAL.mudbrickDark);
+  heap(p, x + k * 0.3, base + 0.07, r * 1.5, 0.08, core);
 }
 
 /**
@@ -170,8 +193,7 @@ export function damage(p: Pen, s: BuildingSprite): void {
   if (!m || m.w < 0.4) return;
   const base = m.y + m.d;
   const top = base - m.h;
-  const band = Math.min(0.12, m.h * 0.3);
-  p.faint(0.7, () => p.flat(m.x, base - band, m.w, band, MAT.mud));
+  tideLine(p, m, s.variant);
   crack(p, m.x + m.w * (0.22 + vary(s.variant, 1, 53) * 0.2), top, m.h * 0.75, s.variant);
   if (m.w >= 1) crack(p, m.x + m.w * 0.58, top, m.h * 0.5, s.variant + 9);
   slump(p, m, 1);

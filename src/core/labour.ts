@@ -8,7 +8,7 @@ import { K } from './constants';
 import { earthCrew, needsRepair, REPAIR_CREW, siteCrew } from './construction';
 import { inputsInStore, underWater } from './economy';
 import { fieldDemand } from './farming';
-import { monumentOf, worksDemand, worksUnderWay } from './monuments';
+import { monumentOf, worksDemand } from './monuments';
 import { workersAway } from './trade';
 import {
   type Building,
@@ -20,13 +20,6 @@ import {
 } from './types';
 
 type PerCategory = Record<LabourCategory, number>;
-
-/** What one building asks of the pool today. */
-interface Ask {
-  b: Building;
-  category: LabourCategory;
-  hands: number;
-}
 
 function noHands(): PerCategory {
   return { food: 0, services: 0, crafts: 0, building: 0, works: 0 };
@@ -50,18 +43,19 @@ export function workplaceDemand(s: GameState, b: Building, def: BuildingDef): nu
   return def.jobs;
 }
 
-/** One entry for every building, in building order. */
-function buildingAsks(s: GameState, ctx: SimContext): Ask[] {
-  const works = new Set(worksUnderWay(s, ctx));
-  return s.buildings.map((b): Ask => {
-    const def = ctx.content.buildings[b.type];
-    if (def.monument) {
-      const crew = works.has(b) ? (monumentOf(ctx, b)?.maxWorkers ?? 0) : 0;
-      return { b, category: 'works', hands: crew };
-    }
-    if (b.built < 1) return { b, category: 'building', hands: siteCrew(s, ctx, b) };
-    return { b, category: def.labour, hands: workplaceDemand(s, b, def) };
-  });
+/** The kind of work a building draws its hands from today. */
+function categoryOf(b: Building, def: BuildingDef): LabourCategory {
+  if (def.monument) return 'works';
+  return b.built < 1 ? 'building' : def.labour;
+}
+
+/** Hands a building asks of the pool today: a crew for a great work or a site, staff for a workplace. */
+function handsAsked(s: GameState, ctx: SimContext, b: Building, def: BuildingDef): number {
+  if (def.monument) {
+    // The same test as `worksUnderWay`: placed, unfinished and switched on.
+    return b.built < 1 && !b.paused ? (monumentOf(ctx, b)?.maxWorkers ?? 0) : 0;
+  }
+  return b.built < 1 ? siteCrew(s, ctx, b) : workplaceDemand(s, b, def);
 }
 
 /** Builders asked for beyond the crews of the sites: two for each damaged building, and the diggers. */
@@ -111,10 +105,15 @@ function isActive(b: Building, def: BuildingDef): boolean {
 
 export function updateLabour(s: GameState, ctx: SimContext): void {
   const lab = s.labour;
-  const asks = buildingAsks(s, ctx);
+  const defs = ctx.content.buildings;
   const fields = fieldDemand(s);
   const demand = noHands();
-  for (const ask of asks) demand[ask.category] += ask.hands;
+  // First pass: `staff` holds what each building asks for; the second pass turns it into what it gets.
+  for (const b of s.buildings) {
+    const def = defs[b.type];
+    b.staff = handsAsked(s, ctx, b, def);
+    demand[categoryOf(b, def)] += b.staff;
+  }
   demand.food += fields;
   demand.building += menderAndDiggerDemand(s, ctx);
   // The great works' own count is the one their crews are later shared out by.
@@ -124,9 +123,10 @@ export function updateLabour(s: GameState, ctx: SimContext): void {
   const given = shareOut(s, workers, demand);
   const share = noHands();
   for (const c of LABOUR_CATEGORIES) share[c] = demand[c] > 0 ? given[c] / demand[c] : 0;
-  for (const ask of asks) {
-    ask.b.staff = ask.hands * share[ask.category];
-    ask.b.active = isActive(ask.b, ctx.content.buildings[ask.b.type]);
+  for (const b of s.buildings) {
+    const def = defs[b.type];
+    b.staff *= share[categoryOf(b, def)];
+    b.active = isActive(b, def);
   }
 
   lab.workers = workers;

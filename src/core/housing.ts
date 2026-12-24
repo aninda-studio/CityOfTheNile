@@ -51,12 +51,13 @@ const PLACE_NEEDS: readonly [NeedId, ReachId][] = [
 ];
 
 /** Needs answered by a good drawn through the market, and what a home uses of it. */
-const GOODS_NEEDS: readonly { need: NeedId; goods: readonly GoodId[]; perHome: number; perPerson: number }[] = [
-  { need: 'pottery', goods: ['pottery'], perHome: K.potteryPerHomeDay, perPerson: 0 },
-  { need: 'linen', goods: ['linen'], perHome: K.linenPerHomeDay, perPerson: 0 },
-  { need: 'rations', goods: ['rations'], perHome: 0, perPerson: K.rationsPerPersonDay },
-  { need: 'fine', goods: FINE_GOODS, perHome: K.finePerHomeDay, perPerson: 0 },
-];
+const GOODS_NEEDS: readonly { need: NeedId; goods: readonly GoodId[]; perHome: number; perPerson: number }[] =
+  [
+    { need: 'pottery', goods: ['pottery'], perHome: K.potteryPerHomeDay, perPerson: 0 },
+    { need: 'linen', goods: ['linen'], perHome: K.linenPerHomeDay, perPerson: 0 },
+    { need: 'rations', goods: ['rations'], perHome: 0, perPerson: K.rationsPerPersonDay },
+    { need: 'fine', goods: FINE_GOODS, perHome: K.finePerHomeDay, perPerson: 0 },
+  ];
 
 // ---------------------------------------------------------------- queries
 
@@ -112,14 +113,14 @@ export function declinePatience(s: GameState): number {
  */
 function eat(s: GameState, foods: readonly GoodId[], need: number): number {
   let left = need;
-  let inStore = foods.filter((g) => s.stock[g] > EPS);
-  while (left > EPS && inStore.length > 0) {
-    const part = left / inStore.length;
-    for (const g of inStore) left -= takeStock(s, g, part);
-    const still = inStore.filter((g) => s.stock[g] > EPS);
-    // Nothing ran out, so everybody has eaten.
-    if (still.length === inStore.length) break;
-    inStore = still;
+  // Each round shares what is still wanted between the foods that are left. A round that leaves some
+  // hunger has emptied at least one food, so there are never more rounds than foods.
+  for (let round = 0; round < foods.length && left > EPS; round++) {
+    let kinds = 0;
+    for (const g of foods) if (s.stock[g] > EPS) kinds += 1;
+    if (kinds === 0) break;
+    const part = left / kinds;
+    for (const g of foods) if (s.stock[g] > EPS) left -= takeStock(s, g, part);
   }
   return need - Math.max(0, left);
 }

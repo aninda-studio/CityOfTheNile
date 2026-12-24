@@ -4,11 +4,18 @@
 // dev-buildings.html and photographed by scripts/dev/shot-buildings.mjs; it is not part of the game.
 //
 // To show more buildings, add their types to GROUPS (one picture per group) and, if they should be
-// judged beside their neighbours, to STREET. Nothing else needs to change.
-import { type BuildingSprite, buildingHeight, drawBuilding, drawnBuildings } from '../art';
+// judged beside their neighbours, to a scene in SCENES. Nothing else needs to change.
+import {
+  type BuildingSprite,
+  buildingHeight,
+  drawBuilding,
+  drawIcon,
+  drawnBuildings,
+  type IconId,
+} from '../art';
 import { PAL } from '../art/palette';
-import { BUILDINGS } from '../content/buildings';
-import type { BuildingId } from '../core/types';
+import { BUILD_ORDER, BUILDINGS } from '../content/buildings';
+import { type BuildingId, GOOD_IDS } from '../core/types';
 
 interface Group {
   id: string;
@@ -33,40 +40,98 @@ const GROUPS: Group[] = [
     title: 'Crafts, storage and movement',
     types: ['storehouse', 'dock', 'market', 'potter', 'weaver', 'papyrusMaker', 'coppersmith', 'goldsmith'],
   },
+  {
+    id: 'civic',
+    title: 'Civic',
+    types: ['townCentre', 'expeditionOffice', 'school', 'scribes', 'court', 'physician', 'guardPost'],
+  },
+  {
+    id: 'religion',
+    title: 'Religion and burial',
+    types: ['temple', 'cemetery', 'shrine'],
+  },
 ];
 
 /** A building standing in the street: type, west and north tile, then home rank and variant. */
 type Lot = readonly [type: BuildingId, x: number, y: number, level?: number, variant?: number];
 
-const STREET_W = 14;
-const STREET_H = 10;
-/** Tiles of river on the street's west side; black soil runs from there to SOIL_END, then sand. */
-const RIVER_END = 2;
-const SOIL_END = 7;
-const ROAD_ROW = 4;
-const STREET: Lot[] = [
-  ['fishery', 2, 0],
-  ['shaduf', 4, 1],
-  ['garden', 5, 0],
-  ['dock', 2, 3],
-  ['ferry', 2, 6],
-  ['pasture', 4, 5],
-  ['reedCutter', 2, 8],
-  ['brickyard', 4, 8],
-  ['house', 8, 0, 1, 0],
-  ['house', 10, 0, 2, 1],
-  ['house', 12, 0, 3, 2],
-  ['well', 7, 3],
-  ['bakery', 8, 2],
-  ['market', 12, 2],
-  ['house', 7, 5, 4, 3],
-  ['potter', 9, 5],
-  ['house', 11, 5, 5, 0],
-  ['well', 13, 6],
-  ['granary', 7, 7],
-  ['storehouse', 10, 7],
+/** A patch of town for judging buildings beside their neighbours. */
+interface Scene {
+  id: string;
+  title: string;
+  w: number;
+  h: number;
+  /** Tiles of river on the west side; black soil runs from there to `soilEnd`, then sand. */
+  riverEnd: number;
+  soilEnd: number;
+  /** The road: its row and the columns it runs between. */
+  road: readonly [row: number, from: number, to: number];
+  lots: Lot[];
+}
+
+const SCENES: Scene[] = [
+  {
+    id: 'street',
+    title: 'A street at tile 32, and the same enlarged twice',
+    w: 14,
+    h: 10,
+    riverEnd: 2,
+    soilEnd: 7,
+    road: [4, 7, 14],
+    lots: [
+      ['fishery', 2, 0],
+      ['shaduf', 4, 1],
+      ['garden', 5, 0],
+      ['dock', 2, 3],
+      ['ferry', 2, 6],
+      ['pasture', 4, 5],
+      ['reedCutter', 2, 8],
+      ['brickyard', 4, 8],
+      ['house', 8, 0, 1, 0],
+      ['house', 10, 0, 2, 1],
+      ['house', 12, 0, 3, 2],
+      ['well', 7, 3],
+      ['bakery', 8, 2],
+      ['market', 12, 2],
+      ['house', 7, 5, 4, 3],
+      ['potter', 9, 5],
+      ['house', 11, 5, 5, 0],
+      ['well', 13, 6],
+      ['granary', 7, 7],
+      ['storehouse', 10, 7],
+    ],
+  },
+  {
+    id: 'town',
+    title: 'The middle of a town at tile 32, and the same enlarged twice',
+    w: 14,
+    h: 11,
+    riverEnd: 0,
+    soilEnd: 0,
+    road: [4, 0, 10],
+    lots: [
+      ['townCentre', 0, 1],
+      ['scribes', 4, 2],
+      ['court', 7, 2],
+      ['temple', 10, 0],
+      ['school', 0, 5],
+      ['physician', 4, 5],
+      ['guardPost', 7, 5],
+      ['house', 8, 5, 3, 1],
+      ['shrine', 11, 6],
+      ['market', 4, 7],
+      ['expeditionOffice', 0, 8],
+      ['house', 4, 9, 2, 0],
+      ['well', 6, 8],
+      ['cemetery', 7, 8],
+      ['house', 11, 9, 4, 2],
+      ['guardPost', 13, 8],
+    ],
+  },
 ];
 
+/** Pictures the building sites are spread over, so that none grows too tall to read. */
+const STATE_PARTS = 4;
 const MARGIN = 10;
 const LABEL = 16;
 const TILES = [64, 32] as const;
@@ -277,8 +342,17 @@ function stateCards(drawn: readonly BuildingId[]): Card[] {
       cards.push({ title: `${type}: 0, 25, 50, 75%, damaged`, sand: states(type, 0), soil: [], tiles: [32] });
     }
   }
-  cards.push({ title: 'house 3 at tile 64', sand: states('house', 3), soil: [], tiles: [64] });
-  cards.push({ title: 'bakery at tile 64', sand: states('bakery', 0), soil: [], tiles: [64] });
+  for (const [type, level] of [
+    ['house', 3],
+    ['bakery', 0],
+    ['scribes', 0],
+    ['shrine', 0],
+    ['guardPost', 0],
+    ['temple', 0],
+  ] as const) {
+    if (!drawn.includes(type)) continue;
+    cards.push({ title: `${type} at tile 64`, sand: states(type, level), soil: [], tiles: [64] });
+  }
   return cards;
 }
 
@@ -288,27 +362,30 @@ function growthCard(): Card {
   return { title: 'dateGrove: progress 0, 25, 50, 75, 100%', sand: stages, soil: [], tiles: [32] };
 }
 
-function streetGround(c: CanvasRenderingContext2D, tile: number): void {
-  ground(c, 0, 0, STREET_W * tile, STREET_H * tile, false, tile);
-  ground(c, 0, 0, SOIL_END * tile, STREET_H * tile, true, tile);
+function sceneGround(c: CanvasRenderingContext2D, scene: Scene, tile: number): void {
+  ground(c, 0, 0, scene.w * tile, scene.h * tile, false, tile);
+  ground(c, 0, 0, scene.soilEnd * tile, scene.h * tile, true, tile);
   c.fillStyle = PAL.river;
-  c.fillRect(0, 0, RIVER_END * tile, STREET_H * tile);
+  c.fillRect(0, 0, scene.riverEnd * tile, scene.h * tile);
+  const [row, from, to] = scene.road;
   c.fillStyle = PAL.road;
-  c.fillRect(SOIL_END * tile, ROAD_ROW * tile + tile * 0.2, (STREET_W - SOIL_END) * tile, tile * 0.6);
+  c.fillRect(from * tile, row * tile + tile * 0.2, (to - from) * tile, tile * 0.6);
 }
 
 /** A patch of town at tile 32, once as the phone shows it and once enlarged pixel for pixel. */
-function street(drawn: ReadonlySet<BuildingId>): void {
+function street(scene: Scene, drawn: ReadonlySet<BuildingId>): void {
   const tile = 32;
   const top = tile;
-  const [small, sc] = canvasOf(STREET_W * tile, STREET_H * tile + top);
+  const [small, sc] = canvasOf(scene.w * tile, scene.h * tile + top);
   sc.fillStyle = PAL.sandDark;
   sc.fillRect(0, 0, small.width, top);
   sc.translate(0, top);
-  streetGround(sc, tile);
-  const lots = STREET.filter((lot) => drawn.has(lot[0])).sort((a, b) => {
-    return a[2] + BUILDINGS[a[0]].h - (b[2] + BUILDINGS[b[0]].h);
-  });
+  sceneGround(sc, scene, tile);
+  const lots = scene.lots
+    .filter((lot) => drawn.has(lot[0]))
+    .sort((a, b) => {
+      return a[2] + BUILDINGS[a[0]].h - (b[2] + BUILDINGS[b[0]].h);
+    });
   lots.forEach(([type, x, y, level, variant], i) => {
     sc.save();
     sc.translate(x * tile, y * tile);
@@ -324,33 +401,107 @@ function street(drawn: ReadonlySet<BuildingId>): void {
   c.drawImage(small, 0, 0);
   c.imageSmoothingEnabled = false;
   c.drawImage(small, small.width + MARGIN, 0, small.width * 2, small.height * 2);
-  section('street', 'A street at tile 32, and the same enlarged twice', canvas);
+  section(scene.id, scene.title, canvas);
 }
 
-/** Every type at the smallest tile sizes, enlarged pixel for pixel, to check that the far zoom stays crisp. */
+/** The six buildings whose working, idle, damaged and ruinous looks are shown side by side. */
+const LOOKS: readonly (readonly [BuildingId, number])[] = [
+  ['house', 3],
+  ['bakery', 0],
+  ['potter', 0],
+  ['scribes', 0],
+  ['shrine', 0],
+  ['townCentre', 0],
+];
+
+function lookCards(drawn: ReadonlySet<BuildingId>): Card[] {
+  return LOOKS.filter(([type]) => drawn.has(type)).map(([type, level]) => ({
+    title: `${type}: working, idle, damaged (40), ruinous (20)`,
+    sand: [
+      spriteOf(type, { level }),
+      spriteOf(type, { level, active: false }),
+      spriteOf(type, { level, hp: 40 }),
+      spriteOf(type, { level, hp: 20, active: false }),
+    ],
+    soil: [],
+    tiles: TILES,
+  }));
+}
+
+const ICON_SIZES = [48, 32] as const;
+const ICON_GAP = 6;
+const ICONS_A_ROW = 14;
+/** Paint tools, as the interface names their icons. */
+const TOOL_ICONS: readonly IconId[] = ['road', 'grain-field', 'flax-field', 'dike', 'canal', 'erase'];
+
+/** One row of icons on a button-coloured ground; returns the row's height. */
+function iconRow(
+  c: CanvasRenderingContext2D,
+  ids: readonly IconId[],
+  px: number,
+  y: number,
+  scale: number,
+): number {
+  const [small, sc] = canvasOf(ids.length * (px + ICON_GAP) + ICON_GAP, px + ICON_GAP * 2);
+  sc.fillStyle = '#3a342e';
+  sc.fillRect(0, 0, small.width, small.height);
+  ids.forEach((id, i) => {
+    const x = ICON_GAP + i * (px + ICON_GAP);
+    sc.fillStyle = PAL.sandLight;
+    sc.fillRect(x, ICON_GAP, px, px);
+    sc.save();
+    sc.translate(x, ICON_GAP);
+    drawIcon(sc, id, px);
+    sc.restore();
+  });
+  c.imageSmoothingEnabled = false;
+  c.drawImage(small, 0, y, small.width * scale, small.height * scale);
+  return small.height * scale + MARGIN;
+}
+
+/** Every icon at the sizes the interface uses, and the smaller size again enlarged twice. */
+function icons(): void {
+  // the town centre is not on the build bar, but its icon heads its panel
+  const all: readonly IconId[] = ['townCentre', ...BUILD_ORDER, ...GOOD_IDS, ...TOOL_ICONS];
+  const rows: (readonly IconId[])[] = [];
+  for (let i = 0; i < all.length; i += ICONS_A_ROW) rows.push(all.slice(i, i + ICONS_A_ROW));
+  const [canvas, c] = canvasOf(ICONS_A_ROW * (32 + ICON_GAP) * 2 + ICON_GAP * 2, 2400);
+  let y = 0;
+  for (const row of rows) {
+    for (const px of ICON_SIZES) y += iconRow(c, row, px, y, 1);
+  }
+  for (const row of rows.slice(0, 3)) y += iconRow(c, row, 32, y, 2);
+  const [cut, cc] = canvasOf(canvas.width, y);
+  cc.drawImage(canvas, 0, 0);
+  section(
+    'icons',
+    'Icons at 48 and 32 pixels (buildings in build order, then goods and tools); the buildings at 32 enlarged twice',
+    cut,
+  );
+}
+
+/**
+ * Every type at the smallest tile sizes, enlarged pixel for pixel, to check that the far zoom stays
+ * crisp: one picture for each tile size.
+ */
 function far(drawn: readonly BuildingId[]): void {
-  const rows = FAR_TILES.map(([tile, scale]) => {
+  for (const [tile, scale] of FAR_TILES) {
     const sprites = drawn.map((type) => spriteOf(type, { level: type === 'house' ? 3 : 0 }));
     const [, probe] = canvasOf(1, 1);
     const size = strip(probe, 0, 0, sprites, [tile], false, false);
     const [small, sc] = canvasOf(size.w, size.h);
     strip(sc, 0, 0, sprites, [tile], false, true);
-    return { small, scale, wrap: Math.floor(SHEET_WIDTH / scale) };
-  });
-  let height = 0;
-  for (const row of rows)
-    height += Math.ceil(row.small.width / row.wrap) * (row.small.height * row.scale + MARGIN);
-  const [canvas, c] = canvasOf(SHEET_WIDTH, height);
-  c.imageSmoothingEnabled = false;
-  let y = 0;
-  for (const { small, scale, wrap } of rows) {
-    for (let x = 0; x < small.width; x += wrap) {
-      const w = Math.min(wrap, small.width - x);
-      c.drawImage(small, x, 0, w, small.height, 0, y, w * scale, small.height * scale);
-      y += small.height * scale + MARGIN;
+    const wrap = Math.floor(SHEET_WIDTH / scale);
+    const bands = Math.ceil(small.width / wrap);
+    const [canvas, c] = canvasOf(SHEET_WIDTH, bands * (small.height * scale + MARGIN));
+    c.imageSmoothingEnabled = false;
+    for (let i = 0; i < bands; i++) {
+      const w = Math.min(wrap, small.width - i * wrap);
+      const y = i * (small.height * scale + MARGIN);
+      c.drawImage(small, i * wrap, 0, w, small.height, 0, y, w * scale, small.height * scale);
     }
+    section(`far-${tile}`, `Tile ${tile} enlarged ${scale} times`, canvas);
   }
-  section('far', 'Tile 14 enlarged three times, tile 20 enlarged twice', canvas);
 }
 
 /** Painted bounds of one drawing, in tiles from the footprint's top-left corner. */
@@ -389,6 +540,7 @@ function statesOf(type: BuildingId): BuildingSprite[] {
       out.push(spriteOf(type, { level, variant, hp: 30 }));
     }
     for (const built of [0, 0.25, 0.5, 0.875]) out.push(spriteOf(type, { level, built, active: false }));
+    out.push(spriteOf(type, { level, hp: 10, variant: 1, active: false }));
     for (const progress of [0, 0.5]) out.push(spriteOf(type, { level, progress }));
   }
   return out;
@@ -442,11 +594,14 @@ function main(): void {
     const cards = groupCards(group, has);
     if (cards.length > 0) flow(`group-${group.id}`, group.title, cards);
   }
-  street(has);
+  for (const scene of SCENES) street(scene, has);
+  flow('looks', 'Working, idle, damaged and ruinous', lookCards(has));
+  icons();
   const states = [...(has.has('dateGrove') ? [growthCard()] : []), ...stateCards(drawn)];
-  const half = Math.ceil(states.length / 2);
-  flow('states-1', 'Building sites and damage (1)', states.slice(0, half));
-  flow('states-2', 'Building sites and damage (2)', states.slice(half));
+  const part = Math.ceil(states.length / STATE_PARTS);
+  for (let i = 0; i < STATE_PARTS; i++) {
+    flow(`states-${i + 1}`, `Building sites and damage (${i + 1})`, states.slice(i * part, (i + 1) * part));
+  }
   far(drawn);
   flow('near', 'Tile 96, the closest zoom', [
     {

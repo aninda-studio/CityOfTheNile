@@ -14,17 +14,22 @@
 //  - Drawing must depend only on the arguments (and on fixed seeds), so the same input always gives the
 //    same picture.
 //
-// Buildings are drawn by the group modules in `buildings/`; this file only looks the type up. The
-// ground, water, trees, people and boats still come from the stand-ins in `fallback.ts`.
+// Buildings are drawn by the group modules in `buildings/`; this file only looks the type up and lets
+// `buildings/site.ts` dress the drawing as a site, as damaged or as idle. Icons are framed by
+// `icons.ts`. The ground, water, trees, people and boats still come from the stand-ins in `fallback.ts`.
 import type { BuildingId, GoodId, Season } from '../core/types';
+import { CIVIC } from './buildings/civic';
 import { CRAFTS } from './buildings/crafts';
 import { FOOD } from './buildings/food';
 import { HOMES } from './buildings/homes';
 import { type ArtGroup, type BuildingArt, Pen } from './buildings/kit';
 import { MATERIALS } from './buildings/materials';
-import { damage, plainBox, site } from './buildings/parts';
+import { plainBox } from './buildings/parts';
+import { RELIGION } from './buildings/religion';
+import { dress } from './buildings/site';
 import { STORAGE } from './buildings/storage';
 import { WATERWORKS } from './buildings/waterworks';
+import { drawBuildingIcon, drawGoodIcon, drawToolIcon, iconSprite, isBuildingId, isToolId } from './icons';
 
 export {
   drawBoat,
@@ -63,9 +68,6 @@ export type PersonKind = 'farmer' | 'porter' | 'builder' | 'fisher' | 'scribe' |
 export type BoatKind = 'skiff' | 'barge';
 export type IconId = GoodId | BuildingId | 'road' | 'grain-field' | 'flax-field' | 'dike' | 'canal' | 'erase';
 
-/** Below this condition a building is shown cracked and mud-stained. */
-const DAMAGED_BELOW = 60;
-
 /**
  * Every building that has its own drawing. A new group of buildings is added by spreading its table
  * here; a type that is in no table is drawn as a plain mud-brick box.
@@ -77,6 +79,8 @@ const ART: ArtGroup = {
   ...MATERIALS,
   ...CRAFTS,
   ...STORAGE,
+  ...CIVIC,
+  ...RELIGION,
 };
 
 const PLAIN: BuildingArt = { draw: plainBox, rise: 0.25 };
@@ -89,13 +93,7 @@ export function drawnBuildings(): BuildingId[] {
 export function drawBuilding(c: Ctx2D, b: BuildingSprite, tile: number, timeMs: number): void {
   const art = ART[b.type] ?? PLAIN;
   c.save();
-  const pen = new Pen(c, tile, timeMs);
-  if (b.built < 1) {
-    site(pen, b, art.draw);
-  } else {
-    art.draw(pen, b);
-    if (b.hp < DAMAGED_BELOW) damage(pen, b);
-  }
+  dress(new Pen(c, tile, timeMs), b, art.draw);
   c.restore();
 }
 
@@ -105,8 +103,22 @@ export function buildingHeight(type: BuildingId, level: number): number {
   return typeof rise === 'number' ? rise : rise(level);
 }
 
-/** A square picture of a good, a building or a paint tool for the interface. Cached by the caller. */
-export function drawIcon(c: Ctx2D, _id: IconId, px: number): void {
-  c.fillStyle = '#c9a66b';
-  c.fillRect(px * 0.15, px * 0.15, px * 0.7, px * 0.7);
+/** The home rank shown on the build bar: the plain mud-brick house most streets are made of. */
+const ICON_HOME_RANK = 2;
+
+/**
+ * A square picture of a good, a building or a paint tool for the interface. Cached by the caller.
+ * A building is shown whole, finished and at work, as large as the square allows.
+ */
+export function drawIcon(c: Ctx2D, id: IconId, px: number): void {
+  if (isBuildingId(id)) {
+    const sprite = iconSprite(id, id === 'house' ? ICON_HOME_RANK : 0);
+    const rise = buildingHeight(id, sprite.level);
+    const frame = ART[id]?.icon ?? { x: 0, y: -rise, w: sprite.w, h: sprite.h + rise };
+    drawBuildingIcon(c, sprite, px, frame, (s, tile) => drawBuilding(c, s, tile, 0));
+  } else if (isToolId(id)) {
+    drawToolIcon(c, id, px);
+  } else {
+    drawGoodIcon(c, id, px);
+  }
 }
