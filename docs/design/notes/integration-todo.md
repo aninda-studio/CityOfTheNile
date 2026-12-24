@@ -48,3 +48,20 @@ The designer keeps this list. Each line is a change that fell between two packag
 - Say in `src/core/types.ts` what `MissionDef.historyCards` holds.
 - **Export and import of a save are not offered anywhere**, though the storage layer and the Android bridge have them and the design promises them. Add "Save to a file" and "Load from a file" to the pause menu's save and load sheets, with the refusal sentences that already exist.
 
+## From the test player and the balance (24 December 2026)
+
+- **The "no workers" alert is noise:** it shows on about half the days of the first two years. Raise it only when a workplace has stood short of hands for ten days running, and clear it as soon as it is staffed (designer's ruling).
+- **Granaries:** a town of 500 needs ten. Raise the granary's store room from 600 to 900 (designer's ruling) and adjust the core tests that assume 600 (`c1-village`, `c1-production`); then run the mission tests again.
+- **Homes that lose a physician or a court for some weeks each year.** The cause was not confirmed; the suspicion is that flood channels under water cut the bank into islands (a flooded marsh tile costs twelve steps, a flooded road three). Confirm it with a test. If so: the first street that `newGame` lays, the test player and the first mission's guide lay a road across the channel beside the town; the reach lens's hint says that people cross a flooded road slowly and flooded reeds hardly at all.
+- **A building at the water's edge cannot be ringed by a dike.** The placing bar says so when the spot can flood and touches the river ("No room for a dike on the river side").
+- The development valley's bank is two tiles wide and full at about 500 people. It is a test fixture and stays as it is; every shipped valley gives the settlement's side a plain of 20 tiles or more (a crest of four), so that homes can stand one tile back from the water and a dike has room.
+- `tests/unit/input/placement.test.ts`, line 317, still names the removed discovery `basinIrrigation`: the only type error in the repository.
+- The test player builds up to six fisheries although fish is at its limit with three.
+
+## From the ground artist (24 December 2026)
+
+- `scripts/dev/shot-ground.mjs` still starts its server on a fixed port (5181): take the port from an argument, as `shot-render.mjs` now does.
+- The fixture tests in `tests/unit/render` pin exact tile positions; the fixture is now made by the map generator with seed 91, so a change to the generator can move those spots.
+- Under the flood lens the bank reads only as "not reached". Consider a legend line: "pale: stays dry at this height".
+- A map test (`c1-mapgen`, "give a playable map") failed once in forty runs of 150 random valleys and could not be made to fail again. If it fails for you, keep the valley's parameters and seed from the message: it is a real, rare fault in the generator.
+
