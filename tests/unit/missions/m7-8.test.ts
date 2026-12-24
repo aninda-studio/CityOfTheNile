@@ -453,7 +453,10 @@ describe('missions 7 and 8: wording', () => {
     expect(m7('changed')).toMatch(/standard histories, which we could not re-read, place such schools/);
     // Where the accounts of the town differ, both are given, and no single count is stated as known.
     expect(m7('unsure')).toMatch(/Accounts of the town differ/);
-    expect(m7('unsure')).toMatch(/seven great houses of about 2,700 square metres or ten of about 2,520/);
+    expect(m7('unsure')).toMatch(/One counts seven great houses of about 2,700 square metres/);
+    expect(m7('unsure')).toMatch(/another, ten great houses of about 2,520/);
+    // The local court is a guess for this date, as the cards of missions 5 and 6 say of theirs.
+    expect(m7('changed')).toMatch(/The local court is our guess for this date/);
     expect(m7('unsure')).toMatch(/estimates run from about 3,000 to 9,000/);
     expect(m7('known')).not.toMatch(/seven great houses/);
     // The picture of the measuring rope is five centuries later, and nothing dates it to the sowing.
@@ -500,6 +503,10 @@ describe('missions 7 and 8: wording', () => {
     // What rests on one account, on standard works nobody re-read, or on no source at all.
     expect(m8('known')).toMatch(/by the standard histories, the widow of Thutmose II/);
     expect(m8('unsure')).toMatch(/Standard histories, which we could not re-read, say/);
+    expect(m8('unsure')).toMatch(
+      /local courts and of physicians rests on evidence two to three centuries later/,
+    );
+    expect(M8_WASET.historyCards).toContain('b.rockTomb.h');
     expect(m8('known')).not.toMatch(/one barge/);
     expect(m8('after')).toMatch(/24 days or more/);
     // She is the king.

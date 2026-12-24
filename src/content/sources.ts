@@ -94,6 +94,7 @@ export const SOURCES: readonly SourceGroup[] = [
       'C. Stantis and others, "Who were the Hyksos? Challenging traditional narratives using strontium isotope (87Sr/86Sr) analysis of human remains from ancient Egypt", PLoS ONE 15 (2020)',
       'University College London, Digital Egypt for Universities, "Lahun"',
       'Digital Karnak (University of California, Santa Cruz), "Obelisks of Wadjet Hall"',
+      'Time Trips, "The Inscription on Hatshepsut\'s Obelisk" (an English translation, based on that of Amir Hussein)',
     ],
     wikipedia: [
       'El Lahun',

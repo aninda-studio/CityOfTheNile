@@ -324,8 +324,18 @@ export interface PlacementRule {
   besideWater?: boolean;
   /** At least one tile next to the footprint must be river water or marsh. */
   besideWaterOrMarsh?: boolean;
-  /** A water source (river, canal or well) must lie within this many tiles. */
+  /** At least one tile next to the footprint must be marsh: reeds grow nowhere else. */
+  besideMarsh?: boolean;
+  /**
+   * Water that is there all year (the river or a finished well) must lie within this many tiles. A
+   * canal does not count: it carries water in the flood and stands dry for the rest of the year.
+   */
   waterWithin?: number;
+  /**
+   * With `waterWithin`: a canal counts too, finished and flowing or not. For the shaduf, which lifts
+   * water from whatever stands beside it and rests while a canal beside it is dry.
+   */
+  canalCounts?: boolean;
   /** The footprint must cover at least one tile carrying one of these features. */
   onDeposit?: readonly FeatureId[];
   /** At least `min` tiles with this feature must lie within `radius` tiles. */
@@ -867,9 +877,11 @@ export type Why =
   | 'terrain'
   | 'needsWater'
   | 'needsBank'
+  | 'needsMarsh'
   | 'needsDeposit'
   | 'needsTrees'
   | 'tooFarFromWater'
+  | 'needsLastingWater'
   | 'notAllowed'
   | 'needsDiscovery'
   | 'needsRank'

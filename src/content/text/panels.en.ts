@@ -127,7 +127,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'panel.maat.gods.up': 'The gods are honoured: shrines are in reach of the homes.',
   'panel.maat.gods.down': 'The gods are neglected: build a shrine.',
   'panel.maat.gods.none': 'No shrine is in reach of the homes yet.',
-  'panel.maat.justice.up': 'A court of elders is in reach and the crews are paid.',
+  'panel.maat.justice.up': 'A local court is in reach and the crews are paid.',
   'panel.maat.justice.down': 'Labour is called up all year, or rations went unpaid.',
   'panel.maat.justice.none': 'No court yet, and nobody has been wronged.',
   'panel.maat.burial.up': 'The dead have a proper burial ground.',

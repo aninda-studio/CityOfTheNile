@@ -39,6 +39,15 @@ const step = (name: string, done: TutorialStepDef['done'], point?: string): Tuto
   point,
 });
 
+/**
+ * The rock-cut tomb is shown under its own name in this mission: a governor's tomb in his district,
+ * not one of the kings' hidden tombs (designer's rulings of the historians' reports). The texts are
+ * in src/content/text/missions-b.en.ts; the rules and the drawing are untouched.
+ */
+const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
+  ['b.rockTomb', 'b.rockTomb.d'].map((key) => [key, `${TEXT}.as.${key}`]),
+);
+
 const TUTORIAL: readonly TutorialStepDef[] = [
   step('stores', { k: 'built', b: 'granary', n: 3 }, 'cat.storage'),
   step('lowGround', { k: 'tap' }, 'lens'),
@@ -278,11 +287,14 @@ export const M6_LEAN_YEARS: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
+  readAs: READ_AS,
   historyCards: [
     'note.flood',
     'note.floodNames',
     'b.granary.h',
     'b.nilometer.h',
+    // The governor's tomb: the common note tells of governors' tombs first, then of the kings'.
+    'b.rockTomb.h',
     'note.maat',
     'note.sources.river',
     'note.sources.early',

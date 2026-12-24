@@ -8,6 +8,7 @@ import { K } from './constants';
 import { earthCrew, needsRepair, REPAIR_CREW, siteCrew } from './construction';
 import {
   cycleOutputs,
+  hasWaterToLift,
   inputsInStore,
   isMadeFood,
   madeFoodRoom,
@@ -46,12 +47,14 @@ export function workersToday(s: GameState): number {
 
 /**
  * Hands a finished workplace asks for: all its jobs, or none while it is switched off, in ruins, under
- * water (unless water does it no harm) or has nothing in store to work with.
+ * water (unless water does it no harm), has nothing in store to work with or no water to lift.
  */
-export function workplaceDemand(s: GameState, b: Building, def: BuildingDef): number {
+export function workplaceDemand(s: GameState, ctx: SimContext, b: Building, def: BuildingDef): number {
   if (def.jobs <= 0 || b.built < 1 || b.paused || b.hp <= 0) return 0;
   if (!standsInFlood(def) && underWater(s.map, b)) return 0;
   if (!inputsInStore(s, def.production?.inputs)) return 0;
+  // A shaduf by a dry canal has nothing to lift: its hand goes to other work until the flood.
+  if (!hasWaterToLift(s, ctx, b, def)) return 0;
   return def.jobs;
 }
 
@@ -125,7 +128,7 @@ function handsAsked(s: GameState, ctx: SimContext, b: Building, def: BuildingDef
     return hasWorkToday(s, ctx, b) ? (monumentOf(ctx, b)?.maxWorkers ?? 0) : 0;
   }
   if (b.built < 1) return siteCrew(s, ctx, b);
-  const jobs = workplaceDemand(s, b, def);
+  const jobs = workplaceDemand(s, ctx, b, def);
   // Whole hands only: a crew is sent even for a small day's work, and nobody for none.
   return jobs > 0 ? Math.max(0, Math.ceil(jobs * shareWanted(s, ctx, b, def, room) - 1e-9)) : 0;
 }

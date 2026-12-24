@@ -24,6 +24,7 @@ import {
   type ProductionDef,
   type SimContext,
   type StoreClass,
+  Terrain,
 } from './types';
 
 type Goods = Partial<Record<GoodId, number>>;
@@ -184,6 +185,28 @@ export function underWater(map: MapState, b: Building): boolean {
   for (let y = b.y; y < b.y + b.h; y++) {
     const row = y * map.w;
     for (let x = b.x; x < b.x + b.w; x++) if (map.water[row + x] === 1) return true;
+  }
+  return false;
+}
+
+/**
+ * True unless the building lifts water and has none at hand today. A shaduf beside the river or a
+ * well always has; one that stands by a canal alone lifts only while the canal carries water, which
+ * is while the flood stands in it.
+ */
+export function hasWaterToLift(s: GameState, ctx: SimContext, b: Building, def: BuildingDef): boolean {
+  const rule = def.placement;
+  if (!rule.canalCounts || rule.waterWithin === undefined) return true;
+  const map = s.map;
+  const gap = rule.waterWithin;
+  for (let y = Math.max(0, b.y - gap); y <= Math.min(map.h - 1, b.y + b.h - 1 + gap); y++) {
+    for (let x = Math.max(0, b.x - gap); x <= Math.min(map.w - 1, b.x + b.w - 1 + gap); x++) {
+      const i = y * map.w + x;
+      if (map.terrain[i] === Terrain.Water) return true;
+      if (map.feature[i] === Feature.Canal && map.water[i] === 1) return true;
+      const neighbour = map.bld[i] !== 0 ? ctx.cache.byId.get(map.bld[i]) : undefined;
+      if (neighbour?.type === 'well' && neighbour.built >= 1) return true;
+    }
   }
   return false;
 }

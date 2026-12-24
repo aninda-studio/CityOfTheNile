@@ -171,13 +171,39 @@ describe('readAs and drawAs: the missions', () => {
     'b.greatTemple.h': 'mission.m8.as.b.greatTemple.h',
   };
 
-  it('only mission 1 reads or draws anything otherwise, but for the temple of Amun in mission 8', () => {
+  // Mission 6 shows its rock-cut tomb as a governor's tomb in his own district (the same rulings): the
+  // name and what it does. Its history note is the common one, which tells of governors' tombs first.
+  const M6_READ_AS: Readonly<Record<string, string>> = {
+    'b.rockTomb': 'mission.m6.as.b.rockTomb',
+    'b.rockTomb.d': 'mission.m6.as.b.rockTomb.d',
+  };
+
+  /** What each mission other than the first reads otherwise: nothing, but for missions 6 and 8. */
+  const READ_AS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+    m6: M6_READ_AS,
+    m8: M8_READ_AS,
+  };
+
+  it('only mission 1 reads or draws anything otherwise, but for one great work each in missions 6 and 8', () => {
     for (const mission of CONTENT.missions) {
       if (mission.id === 'm1') continue;
-      if (mission.id === 'm8') expect(mission.readAs, mission.id).toEqual(M8_READ_AS);
+      if (mission.id in READ_AS) expect(mission.readAs, mission.id).toEqual(READ_AS[mission.id]);
       else expect(mission.readAs, mission.id).toBeUndefined();
       expect(mission.drawAs, mission.id).toBeUndefined();
     }
+  });
+
+  it("shows the rock-cut tomb of mission 6 as a governor's tomb, and lists the note that tells of both", () => {
+    const m6 = missionOf('m6');
+    showTextOf(m6);
+    expect(tr('b.rockTomb')).toBe("Governor's tomb");
+    expect(tr('b.rockTomb.d')).toBe(
+      "The governor's own tomb, cut into the cliff of his district. Build it on rock.",
+    );
+    expect(m6.historyCards).toContain('b.rockTomb.h');
+    expect(tr('b.rockTomb.h')).toMatch(/^Governors of the late Old Kingdom/);
+    showTextOf(null);
+    expect(tr('b.rockTomb')).toBe('Rock-cut tomb');
   });
 
   it('leaves every text of the other missions as it was', () => {
@@ -185,7 +211,7 @@ describe('readAs and drawAs: the missions', () => {
       if (mission.id === 'm1') continue;
       showTextOf(mission);
       for (const key of Object.keys(TEXT_EN)) {
-        const usual = mission.id === 'm8' ? (M8_READ_AS[key] ?? key) : key;
+        const usual = READ_AS[mission.id]?.[key] ?? key;
         expect(tr(key), `${mission.id}: ${key}`).toBe(TEXT_EN[usual]);
       }
     }

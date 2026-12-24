@@ -175,6 +175,78 @@ describe('a new game', () => {
     }
   });
 
+  it('keeps the first homes a tile back from the river wherever a flood could reach them', () => {
+    // A home that touches the water cannot be ringed by a dike. The mound stands above every flood
+    // and needs none; on the crest of the bank the homes leave the river side free.
+    const touchesRiver = (s: GameState, home: { x: number; y: number; w: number; h: number }): boolean => {
+      for (let y = home.y - 1; y <= home.y + home.h; y++) {
+        for (let x = home.x - 1; x <= home.x + home.w; x++) {
+          const onMap = x >= 0 && y >= 0 && x < s.map.w && y < s.map.h;
+          if (onMap && s.map.terrain[y * s.map.w + x] === Terrain.Water) return true;
+        }
+      }
+      return false;
+    };
+    const atTheEdge = (id: string, seed?: number): number => {
+      const { state: s } = newGame(CONTENT, id, 'standard', seed);
+      const highest = floodReachAt(s.map, K.floodMax);
+      const floods = (home: { x: number; y: number }): boolean =>
+        [0, 1, s.map.w, s.map.w + 1].some((d) => highest[home.y * s.map.w + home.x + d] === 1);
+      return s.buildings.filter((b) => b.type === 'house' && floods(b) && touchesRiver(s, b)).length;
+    };
+    // The crest of the development valley and of the lake country's river bank is two tiles wide or
+    // less: a home there has no drier place to step back to, and stays where it is. In the lean
+    // years fourteen homes fill a crest of two or three tiles between the mound and a flood channel,
+    // and the last of them takes the one dry plot that is left, at the water.
+    const narrowBank = ['dev', 'm6', 'm7'];
+    for (const mission of CONTENT.missions) {
+      if (!narrowBank.includes(mission.id)) expect(atTheEdge(mission.id), mission.id).toBe(0);
+    }
+    // Other valleys with the plain of the White Walls: before, one to three homes of eight stood at
+    // the water's edge on ten of twelve.
+    for (let seed = 1; seed <= 10; seed++) expect(atTheEdge('m3', seed), `m3, seed ${seed}`).toBe(0);
+  });
+
+  it('joins every first home to the town centre by road, across a flood channel where one lies between', () => {
+    // In flood a channel is twelve steps a tile for people on foot and three on a road: a home left
+    // beyond one without a road would lose the centre's food for weeks of every year.
+    let crossings = 0;
+    for (const mission of CONTENT.missions) {
+      const { state: s } = newGame(CONTENT, mission.id, 'standard');
+      const { w, terrain, feature } = s.map;
+      const centre = s.buildings[0];
+      const seen = new Set<number>([(centre.y - 1) * w + centre.x]);
+      const queue = [...seen];
+      for (let k = 0; k < queue.length; k++) {
+        for (const j of [queue[k] - 1, queue[k] + 1, queue[k] - w, queue[k] + w]) {
+          if (j < 0 || j >= terrain.length || seen.has(j) || feature[j] !== Feature.Road) continue;
+          seen.add(j);
+          queue.push(j);
+          if (terrain[j] === Terrain.Marsh) crossings += 1;
+        }
+      }
+      for (const home of s.buildings.filter((b) => b.type === 'house')) {
+        const doors = [
+          (home.y - 1) * w + home.x,
+          (home.y - 1) * w + home.x + 1,
+          (home.y + 2) * w + home.x,
+          (home.y + 2) * w + home.x + 1,
+          home.y * w + home.x - 1,
+          (home.y + 1) * w + home.x - 1,
+          home.y * w + home.x + 2,
+          (home.y + 1) * w + home.x + 2,
+        ];
+        expect(
+          doors.some((i) => seen.has(i)),
+          `${mission.id}: home at ${home.x}, ${home.y}`,
+        ).toBe(true);
+      }
+    }
+    // The missions that begin with many people do have homes beyond a channel (the lean years, the
+    // lake country and Waset): the test would be idle if none had.
+    expect(crossings).toBeGreaterThanOrEqual(3);
+  });
+
   it('lays a street from the town centre away from the river', () => {
     const { state: s } = newGame(CONTENT, 'dev', 'standard');
     const centre = s.buildings[0];

@@ -18,15 +18,15 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.house.h':
     "Ordinary homes were of sun-dried mud brick, with a flat roof used for sleeping, storage and cooking. Most stood on the plain and now lie under later towns, so what is known comes mainly from three towns founded by the state at the desert's edge, none of them typical.",
   'b.granary.h':
-    'Grain was collected as tax or rent, kept in granaries and paid out again as rations. A full granary could carry a town through a poor flood, as long as order held. Real granaries were brick silos; rows of domed ones, shaped like beehives, are known.',
+    'Under the kings, long after the first villages, grain was collected as tax or rent, kept in granaries and paid out again as rations. A full granary could carry a town through a poor flood, as long as order held. Real granaries were brick silos; rows of domed ones, shaped like beehives, are known from the Middle Kingdom.',
   'b.fishery.h':
-    "The river fed people long before anyone farmed beside it. At the earliest farming sites found in Egypt most of the animal bones are of fish, and more than three thousand years later dried fish was still part of a workman's pay.",
+    "The river fed people long before anyone farmed beside it. At the earliest farming sites found in Egypt most of the animal bones are of fish, and more than three thousand years later dried fish was still part of a workman's pay. Fish were plentiful in every season; that the catch is best during the flood is the game's own rule.",
   'b.garden.h':
     "Gardens lay on the high river banks, beside the villages, and vegetables were part of some workmen's pay. Grain grew on the water the flood left in the soil, but garden plots on higher ground had to be watered by hand. Before the shaduf, that meant buckets hung from a yoke across the shoulders.",
   'b.pasture.h':
     "Cattle drew the plough, threshed the grain and gave milk and meat. In the builders' town at Giza the excavators found bones of cattle, sheep and goats, enough by their own reckoning to feed several thousand people. Herds grazed the plain for eight or nine months of the year and moved to the river banks or the desert's edge when the flood came.",
   'b.dateGrove.h':
-    'Date palms grew on the river banks, the highest ground of the plain, among the villages and gardens. Dates were a staple food.',
+    "Date palms grew on the river banks, the highest ground of the plain, among the villages and gardens. Dates were a staple food. That a palm bears in the harvest season, and only two years after planting, is the game's own rule.",
   'b.huntersCamp.h':
     'Farming did not replace the older way of life: crops and herds were added to fishing, fowling, hunting and gathering. Ducks and geese came to the marshes in great flocks on their yearly journeys, and even the hippopotamus was eaten.',
   'b.bakery.h':
@@ -54,7 +54,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.potter.h':
     'Pots were the containers of daily life: beer jars, bread moulds, cooking pots and storage jars. Everyday wares were made of Nile mud, which fires red-brown, and baked in kilns fuelled with dung, chaff and scrub.',
   'b.weaver.h':
-    'Almost all clothing was linen, woven from flax and usually left undyed. Women sold cloth at market, and linen was a common means of payment. The first signs of weaving in Egypt come from its earliest farming sites.',
+    'Almost all clothing was linen, woven from flax and usually left undyed. Women sold cloth at market, and linen was a common means of payment. The first known signs of weaving in Egypt come from its earliest farming sites.',
   'b.papyrusMaker.h':
     'Papyrus is a tall plant of the marshes. Its pith was sliced, laid in two crossed layers, beaten and dried into sheets for writing. The oldest written papyri yet found are the logbook of a boat crew that carried stone for the Great Pyramid.',
   'b.coppersmith.h':
@@ -76,13 +76,13 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.townCentre.h':
     "The town centre is the game's own device: a first store and gathering place for a new settlement. Real villages stood on the high river banks. One town founded by a king of the Middle Kingdom was planned, with rows of houses inside a wall and another wall between rich and poor.",
   'b.scribes.h':
-    'Scribes filled every office: they measured the fields with knotted ropes, reckoned the harvest and kept the accounts. By one much-quoted estimate only about one person in a hundred could read. The earliest writing is short: labels and seals on goods, and the names of years.',
+    'Scribes filled every office: they measured the fields with knotted ropes, reckoned the harvest and kept the accounts. By one much-quoted estimate only about one person in a hundred could read. The earliest writing yet found is short: labels and seals on goods, and the names of years.',
   'b.school.h':
-    "Boys meant for office learned to write in a 'house of instruction' attached to a palace, temple or office. They copied classic texts for years; one of them mocks every trade except the scribe's. Such schools are known from the Middle Kingdom, some centuries after the great pyramids.",
+    "Boys meant for office learned to write in a 'house of instruction' attached to a palace, temple or office. They copied classic texts for years; one of them mocks every trade except the scribe's. Standard histories place such schools in the Middle Kingdom, some centuries after the great pyramids; we could not re-read them.",
   'b.court.h':
     "Disputes over debts, hired donkeys, inheritance and theft went before a council of local notables. Both sides spoke for themselves, women as well as men, and the court used oaths, witnesses and written records. Much of the evidence comes from the tomb-builders' village of the New Kingdom.",
   'b.physician.h':
-    "Physicians served the palace, the great estates and the work gangs. Healing joined remedies to spells, for the Egyptians did not separate medicine from magic. Medical texts survive on papyrus, and the records of one tomb-builders' crew note a man let off work to make remedies.",
+    "Standard works say that physicians served the palace, the great estates and the work gangs; we could not check them. Healing joined remedies to spells, for the Egyptians did not separate medicine from magic. Medical texts survive on papyrus, and the records of one tomb-builders' crew note a man let off work to make remedies.",
   'b.guardPost.h':
     "Stores and tombs needed guarding. A papyrus of c. 1100 BC records an official inspection of royal tombs at Waset (Thebes), which found one king's tomb robbed and the private tombs disturbed. Policing fell to patrolmen called Medjay, a name that first belonged to a desert people of Nubia.",
   'b.expeditionOffice.h':
@@ -98,9 +98,9 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---- great works
   'b.mastaba.h':
-    'A mastaba is a flat-topped tomb shaped like a bench. The first were of mud brick, and most stayed so even after building in stone began; large stone ones came later. The Step Pyramid itself began as a square mastaba of stone.',
+    'A mastaba is a flat-topped tomb shaped like a bench. The early ones were of mud brick, and most stayed so even after building in stone began; large stone ones came later. The Step Pyramid itself began as a square mastaba of stone.',
   'b.whiteWalls.h':
-    "Inebu-hedj, 'White Walls', was the early name of the city later called Memphis, where the valley meets the Delta. Tradition credits its founding to a king called Menes. The early city has not been found, so the walls shown in the game are imagined.",
+    "Standard histories give Inebu-hedj, 'White Walls', as the first name of the city later called Memphis, where the valley meets the Delta. Tradition credits its founding to a king called Menes. The early city has not been found, so the walls shown in the game are imagined.",
   'b.stepPyramid.h':
     "The Step Pyramid of King Djoser at Saqqara was Egypt's first pyramid. It began as a square, flat-topped tomb of stone and was enlarged, then built over with four steps and at last with six; some of these stages are inferred. The official Imhotep is credited with it, but no text of his time says who designed it.",
   'b.pyramid.h':
@@ -108,17 +108,17 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.sunTemple.h':
     'Kings of the Fifth Dynasty, in the generations after the great pyramids, built temples to the sun god Ra. As many as six or seven were built, and only two have been found. One of them had an altar of alabaster blocks and an obelisk on a high base, built of masonry and not cut from one stone.',
   'b.greatTemple.h':
-    'The temple of Hatshepsut, a woman who ruled as king, stands at Deir el-Bahari opposite Waset (Thebes): three terraces joined by ramps against a cliff, nearly all of limestone. It was more than ten years in building, and who designed it is not known. The game draws its great temple in another form of the same age, with gateway towers and a hall of columns: a simplification.',
+    'The great temples of the New Kingdom grew by stages: a sanctuary, a hall of columns in front of it and gateway towers before that, each king adding to the last. The temple of Amun at Ipet-sut (Karnak) in Waset (Thebes) was begun under Senusret I and enlarged by about thirty kings; its great hall of columns is of the thirteenth century BC. The game raises such a temple in a single reign: a simplification.',
   'b.rockTomb.h':
-    'In the New Kingdom the kings gave up pyramids for hidden tombs cut into the rock of a desert valley opposite Waset (Thebes), and used it for nearly 500 years. The men who cut and painted the tombs lived with their families in a village of their own. Tomb robbery was a real danger, recorded in the papers of the courts.',
+    'Governors of the late Old Kingdom and of the divided age after it were buried in decorated tombs cut into the cliffs of their own districts. Some six centuries later, by the standard histories, the kings gave up pyramids for hidden tombs cut in a desert valley opposite Waset (Thebes). The men who cut and painted those tombs lived in a village of their own, and court papers record tomb robbery.',
   'b.obelisks.h':
-    'An obelisk is a tall shaft cut from one piece of stone; one that cracked in the quarry still lies at Aswan, nearly 42 metres long. Hatshepsut set up two pairs at the temple of Karnak: one obelisk still stands, about 30 metres tall, and the inscription on its base says the work in the quarry took seven months. No Egyptian record explains how an obelisk was set upright.',
+    'An obelisk is a tall shaft cut from one piece of stone; no Egyptian record explains how one was set upright. Hatshepsut set up two pairs at Ipet-sut (Karnak): one of the second pair still stands, about 30 metres tall, and the inscription on its base gives seven months for the quarry work. By the inscription on the base, their upper parts were of electrum, a natural mix of gold and silver; the game uses gold.',
 
   // ---- discoveries (no dates: the research found none it could stand behind)
   'disc.nilometer.h':
     'A stone carved with the annals of the early kings gives the height of the flood year by year, from the first line of kings onward. Several gauges were in use along the river, not one. The readings told officials what harvest, and so what tax, to expect.',
   'disc.recordKeeping.h':
-    'The earliest Egyptian writing is short: labels and seals on goods, and the names of years. The oldest written papyri yet found are centuries later, from the reign of Khufu, who built the Great Pyramid. With records came a treasury and a count of the herds for tax, usually every second year.',
+    'The earliest Egyptian writing yet found is short: labels and seals on goods, and the names of years. The oldest written papyri yet found are centuries later, from the reign of Khufu, who built the Great Pyramid. With records came a treasury and a count of the herds for tax, usually every second year.',
   'disc.pottersWheel.h':
     "Egyptian potters first built their pots by hand and later turned them on a wheel. The research behind this game found no firm date for the wheel's arrival, so none is given. One god, Khnum, was said to shape people on a potter's wheel.",
   'disc.brickMoulds.h':

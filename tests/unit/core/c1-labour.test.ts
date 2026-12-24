@@ -458,6 +458,54 @@ describe('labour: a stoppage', () => {
   });
 });
 
+describe('labour: a shaduf', () => {
+  /** Soil with a strip of river on the west and a shaduf that asks for its one hand. */
+  function shadufAt(x: number): { l: Land; shaduf: Building } {
+    const map = flatMap(30, 12, 30, Terrain.Soil);
+    for (let y = 0; y < map.h; y++) {
+      map.terrain[y * map.w] = Terrain.Water;
+      map.water[y * map.w] = 1;
+    }
+    const l = land(map);
+    l.s.day = PERET;
+    l.s.capacity = { food: 4000, goods: 4000, bulk: 4000 };
+    addHome(l, 20, 8, 10);
+    return { l, shaduf: workplace(l, 'shaduf', x, 4) };
+  }
+
+  it('beside the river lifts all year', () => {
+    const { l, shaduf } = shadufAt(1);
+    updateLabour(l.s, l.ctx);
+    expect([shaduf.staff, shaduf.active]).toEqual([1, true]);
+  });
+
+  it('beside a canal lifts only while the canal carries water', () => {
+    const { l, shaduf } = shadufAt(10);
+    const canal = 4 * l.s.map.w + 11;
+    l.s.map.feature[canal] = Feature.Canal;
+    updateLabour(l.s, l.ctx);
+    // A dry canal: nothing to lift, the hand is free for other work, and nobody is said to be short.
+    expect([shaduf.staff, shaduf.active, shaduf.idleDays]).toEqual([0, false, undefined]);
+    expect(l.s.labour.free).toBe(5);
+    l.s.map.water[canal] = 1;
+    updateLabour(l.s, l.ctx);
+    expect([shaduf.staff, shaduf.active]).toEqual([1, true]);
+    l.s.map.water[canal] = 0;
+    updateLabour(l.s, l.ctx);
+    expect(shaduf.active).toBe(false);
+  });
+
+  it('beside a finished well lifts all year', () => {
+    const { l, shaduf } = shadufAt(10);
+    const well = addBuilding(l, 'well', 11, 4, { built: 0.5 });
+    updateLabour(l.s, l.ctx);
+    expect(shaduf.active).toBe(false);
+    well.built = 1;
+    updateLabour(l.s, l.ctx);
+    expect(shaduf.active).toBe(true);
+  });
+});
+
 describe('labour: a workplace that stands idle for want of hands', () => {
   /** One day of the labour step and of the alerts, as the day step runs them. */
   function day(l: Land): void {
@@ -507,7 +555,11 @@ describe('labour: a workplace that stands idle for want of hands', () => {
   it('says nothing of thin crews: a town a few hands short is not worth an alert', () => {
     // Six hands for three potters that ask for nine: each works on a thinned crew.
     const l = townWith(6);
-    const shops = [workplace(l, 'potter', 9, 0), workplace(l, 'potter', 12, 0), workplace(l, 'potter', 15, 0)];
+    const shops = [
+      workplace(l, 'potter', 9, 0),
+      workplace(l, 'potter', 12, 0),
+      workplace(l, 'potter', 15, 0),
+    ];
     for (let d = 0; d < K.shortOfHandsDays * 3; d++) day(l);
     expect(l.s.labour.demand.crafts).toBeGreaterThan(l.s.labour.assigned.crafts);
     expect(shops.map((b) => b.active)).toEqual([true, true, true]);

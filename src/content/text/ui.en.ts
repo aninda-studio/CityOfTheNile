@@ -202,7 +202,7 @@ export const TEXT: Readonly<Record<string, string>> = {
     'Every picture is drawn by code and every sound is composed by code: the game holds no image, font or sound files. It was written with the help of AI, under human direction.',
   'ui.about.history': 'About the history',
   'ui.about.history.text':
-    'The game simplifies, and says where. Each mission has a history card: what is known, what is uncertain and what the game changed.',
+    'The game simplifies, and says where. Each mission has a history card: what is known, what is uncertain and what the game changed. The decisions put to you during play are made-up situations, of kinds the sources describe.',
   'ui.about.sources': 'Sources',
   'ui.note.flood': 'The flood',
   'ui.note.floodNames': 'The names of the floods',
@@ -237,7 +237,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.tip.reserve':
     'Fill the granary before you take in more people: a town that eats as fast as it harvests has nothing for a lean year.',
   'ui.tip.lowFlood':
-    'The last flood was low and left fields dry. Keep some fields on the lowest ground behind the bank, which even a poor flood reaches.',
+    'The last flood was low and left fields dry. Keep some fields on the lowest ground of the basin, far from the river, which even a poor flood reaches.',
   'ui.tip.highFlood':
     'The last flood was high and did damage. Look at the flood lens before you build, and keep homes and stores on the crest of the river bank.',
   'ui.tip.maat.food':

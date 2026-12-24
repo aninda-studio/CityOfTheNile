@@ -118,6 +118,56 @@ describe('walking costs', () => {
   });
 });
 
+describe('a flood channel between a home and its physician', () => {
+  // The cause of the weeks each year in which homes lost a physician or a court (balance notes,
+  // finding 8), found by play and pinned here: the old channels fill before anything else, and a
+  // flooded reed bed costs twelve steps a tile where a flooded road costs three.
+  function acrossTheChannel(): { l: Land; home: Building; near: () => boolean; cost: () => number } {
+    const l = openSand(24, 14);
+    addBuilding(l, 'physician', 10, 0);
+    // The channel: two rows of reeds from one side of the map to the other.
+    setGround(l.s.map, 0, 5, 23, 6, 30, Terrain.Marsh);
+    const home = addHome(l, 10, 10);
+    const cost = (): number => {
+      ensureCache(l.s, l.ctx);
+      return reachOfBuilding(l.s, l.ctx, home, 'physician');
+    };
+    return { l, home, near: () => inReach(l.ctx, 'physician', cost()), cost };
+  }
+
+  function fillChannel(l: Land): void {
+    for (let x = 0; x < l.s.map.w; x++) for (const y of [5, 6]) l.s.map.water[at(l.s.map, x, y)] = 1;
+    l.s.map.waterRev += 1;
+  }
+
+  it('is crossed on foot while it is dry, and cuts the home off while it carries water', () => {
+    const { l, near, cost } = acrossTheChannel();
+    const dry = cost();
+    expect(near()).toBe(true);
+    fillChannel(l);
+    // Two tiles of flooded reeds put the walk beyond what anybody goes for a physician.
+    const flooded = dry + 2 * K.costMarsh * (K.costFloodedFactor - 1);
+    expect(flooded).toBeGreaterThan(maxReachRadius(l.ctx.content, 'physician') * 2);
+    expect(cost()).toBe(UNREACHED);
+    expect(near()).toBe(false);
+    // The water goes, and the physician is in reach again: nothing was wrong with the physician.
+    l.s.map.water.fill(0);
+    l.s.map.waterRev += 1;
+    expect(near()).toBe(true);
+  });
+
+  it('is no bar where a road has been laid across it', () => {
+    const { l, near, cost } = acrossTheChannel();
+    const dry = cost();
+    setFeature(l.s.map, 10, 5, 10, 6, Feature.Road);
+    // Dry, the road saves three steps a tile of reeds; flooded, it costs three a tile, not twelve.
+    expect(cost()).toBe(dry - 2 * (K.costMarsh - K.costRoad));
+    fillChannel(l);
+    expect(cost()).toBe(dry - 2 * K.costMarsh + 2 * K.costRoad * K.costFloodedFactor);
+    expect(near()).toBe(true);
+  });
+});
+
 describe('what stands in the way', () => {
   it('sends people round buildings', () => {
     const l = openSand(30, 9);

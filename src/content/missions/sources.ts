@@ -31,6 +31,8 @@ const KAHUN_PLANNED_TOWN =
   '"A Planned Town of the Middle Kingdom: Kahun", Arts and Humanities Through the Eras, on Encyclopedia.com';
 const DIGITAL_KARNAK = 'Digital Karnak (University of California, Santa Cruz), "Obelisks of Wadjet Hall"';
 const DARNELL_2010 = 'J. C. Darnell, "Opet Festival", UCLA Encyclopedia of Egyptology (2010)';
+const OBELISK_INSCRIPTION =
+  'Time Trips, "The Inscription on Hatshepsut\'s Obelisk" (an English translation, based on that of Amir Hussein)';
 
 /** A Wikipedia article the researchers read, cited by its title. */
 const wikipedia = (title: string): string => `Wikipedia, "${title}"`;
@@ -141,14 +143,13 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
   // festival of the dead. "List of Egyptian obelisks" and "Unfinished obelisk": heights, and the
   // obelisk left in the quarry. "Ancient Egyptian technology": bronze as the main working metal.
   // "Shadoof": the shaduf and its pictures. "New Kingdom of Egypt": the age.
-  //
-  // Not yet here: the translation of the inscription on the standing obelisk's base, from which the
-  // card takes the seven months' wording and the electrum (docs/research/egypt/03, source 41). It
-  // is not in src/content/sources.ts, which a test holds every citation to; add it here when it is.
+  // The translation of the inscription on the standing obelisk's base: the electrum of the upper
+  // parts (docs/research/egypt/03, source 41; one translation, not checked against a scholarly edition).
   m8: [
     wikipedia('Hatshepsut'),
     wikipedia('Land of Punt'),
     DIGITAL_KARNAK,
+    OBELISK_INSCRIPTION,
     wikipedia('Mortuary Temple of Hatshepsut'),
     wikipedia('Karnak'),
     DARNELL_2010,

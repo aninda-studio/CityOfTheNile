@@ -32,6 +32,7 @@ import {
   setFeature,
   setGround,
   setRiver,
+  touch,
 } from './helpers';
 
 function at(map: MapState, x: number, y: number): number {
@@ -160,26 +161,60 @@ describe('placing a building: the refusals', () => {
     expect(place(l, 'fishery', 2, 8).ok).toBe(true);
   });
 
-  it('wants a reed cutter beside the river or a marsh', () => {
-    const l = valley();
-    expect(place(l, 'reedCutter', 10, 4).why).toBe('needsBank');
-    setGround(l.s.map, 12, 4, 12, 4, 30, Terrain.Marsh);
-    expect(place(l, 'reedCutter', 10, 4).ok).toBe(true);
-    expect(place(l, 'reedCutter', 2, 10).ok).toBe(true);
+  it('wants a reed cutter and a papyrus maker beside a marsh, and nowhere else', () => {
+    for (const type of ['reedCutter', 'papyrusMaker'] as const) {
+      const l = valley();
+      expect(place(l, type, 10, 4).why).toBe('needsMarsh');
+      // The river's own bank does not do: reeds grow in the marsh (the designer's ruling).
+      expect(place(l, type, 2, 10).why).toBe('needsMarsh');
+      // Nor does a canal dug beside the spot.
+      setFeature(l.s.map, 12, 4, 12, 5, Feature.Canal);
+      expect(place(l, type, 10, 4).why).toBe('needsMarsh');
+      setGround(l.s.map, 10, 6, 10, 6, 30, Terrain.Marsh);
+      expect(place(l, type, 10, 4).ok).toBe(true);
+    }
   });
 
-  it('wants a garden within three tiles of the river, a canal or a finished well', () => {
+  it('wants the buildings of the river beside the river itself: a canal is not the river', () => {
+    for (const type of ['fishery', 'dock', 'ferry', 'nilometer'] as const) {
+      const l = valley();
+      l.s.knowledge.known.push('nilometer', 'plankBoats');
+      for (const good of ['wood', 'mudbrick', 'reeds', 'limestone'] as const) l.s.stock[good] = 100;
+      expect(place(l, type, 12, 4).why, type).toBe('needsWater');
+      // A canal on every side, with water in it, changes nothing.
+      setFeature(l.s.map, 11, 3, 15, 3, Feature.Canal);
+      setFeature(l.s.map, 11, 4, 11, 6, Feature.Canal);
+      for (let i = 0; i < l.s.map.water.length; i++) {
+        if (l.s.map.feature[i] === Feature.Canal) l.s.map.water[i] = 1;
+      }
+      touch(l.s.map);
+      expect(place(l, type, 12, 4).why, type).toBe('needsWater');
+      expect(place(l, type, 2, 10).ok, type).toBe(true);
+    }
+  });
+
+  it('wants a garden within three tiles of the river or a finished well: a canal runs dry', () => {
     const l = valley();
     setGround(l.s.map, 8, 0, 23, 15, 30, Terrain.Soil);
-    expect(place(l, 'garden', 5, 2).why).toBe('tooFarFromWater');
+    expect(place(l, 'garden', 5, 2).why).toBe('needsLastingWater');
     expect(place(l, 'garden', 4, 2).ok).toBe(true);
-    expect(place(l, 'garden', 14, 2).why).toBe('tooFarFromWater');
+    expect(place(l, 'garden', 14, 2).why).toBe('needsLastingWater');
     setFeature(l.s.map, 18, 2, 18, 2, Feature.Canal);
-    expect(place(l, 'garden', 14, 2).ok).toBe(true);
+    expect(place(l, 'garden', 14, 2).why).toBe('needsLastingWater');
     const well = addBuilding(l, 'well', 18, 10, { built: 0.5 });
-    expect(place(l, 'garden', 14, 10).why).toBe('tooFarFromWater');
+    expect(place(l, 'garden', 14, 10).why).toBe('needsLastingWater');
     well.built = 1;
     expect(place(l, 'garden', 14, 10).ok).toBe(true);
+  });
+
+  it('takes a shaduf beside the river, a well or a canal', () => {
+    const l = valley();
+    l.s.knowledge.known.push('shaduf');
+    setGround(l.s.map, 8, 0, 23, 15, 30, Terrain.Soil);
+    expect(place(l, 'shaduf', 14, 2).why).toBe('tooFarFromWater');
+    setFeature(l.s.map, 16, 2, 16, 2, Feature.Canal);
+    expect(place(l, 'shaduf', 14, 2).why).toBe('tooFarFromWater');
+    expect(place(l, 'shaduf', 15, 2).ok).toBe(true);
   });
 
   it('wants a quarry on an outcrop of stone', () => {

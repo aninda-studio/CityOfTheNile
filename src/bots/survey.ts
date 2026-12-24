@@ -33,6 +33,12 @@ export interface Bearings {
   centre: Spot;
   /** +1 if the desert lies east of the town, -1 if west. */
   inland: 1 | -1;
+  /**
+   * How many tiles wide the level crest of the town's bank is in most rows, as the flood lens shows
+   * it. On a crest of three or more a home stands one tile back from the water and the street runs
+   * one tile further in: a home at the water's edge cannot be ringed by a dike.
+   */
+  crest: number;
 }
 
 /**
@@ -65,10 +71,30 @@ export function takeBearings(s: GameState): Bearings {
     const east = centre.x + d;
     const west = centre.x - d;
     if (east < s.map.w && s.map.terrain[tileAt(s, east, centre.y)] === Terrain.Water)
-      return { centre, inland: -1 };
-    if (west >= 0 && s.map.terrain[tileAt(s, west, centre.y)] === Terrain.Water) return { centre, inland: 1 };
+      return withCrest(s, { centre, inland: -1, crest: 0 });
+    if (west >= 0 && s.map.terrain[tileAt(s, west, centre.y)] === Terrain.Water)
+      return withCrest(s, { centre, inland: 1, crest: 0 });
   }
-  return { centre, inland: 1 };
+  return { centre, inland: 1, crest: 0 };
+}
+
+/** A flood below this many cubits leaves the crest of a river bank dry and covers the slope behind it. */
+const CREST_DRY_BELOW = 17;
+
+/** Measures the crest of the town's bank: the width it has in the middle row of all that have one. */
+function withCrest(s: GameState, b: Bearings): Bearings {
+  const widths: number[] = [];
+  for (let y = 0; y < s.map.h; y++) {
+    const width = crestWidth(s, b, y, CREST_DRY_BELOW);
+    if (width > 0) widths.push(width);
+  }
+  widths.sort((a, c) => a - c);
+  return { ...b, crest: widths[widths.length >> 1] ?? 0 };
+}
+
+/** True if the bank is wide enough for a home to stand one tile back from the water with a street behind. */
+export function roomForDike(b: Bearings): boolean {
+  return b.crest >= HOME_BACK_FROM_CREST;
 }
 
 /** The first land tile on the town's side of the river in a row. */
@@ -128,16 +154,21 @@ export function crestWidth(s: GameState, b: Bearings, y: number, safe: number): 
 
 /** Tiles from the water's edge to the street behind the first row of the bank's buildings. */
 const BANK_STREET = 2;
+/** The narrowest crest on which a home (two tiles) can leave the tile at the water's edge free. */
+const HOME_BACK_FROM_CREST = 3;
 /** Where gardens stand behind the wharves the street runs this much further inland, round them. */
 const ROUND_THE_GARDENS = 2;
 
 /**
  * The bank street's place in a row: the third tile from the water, behind one row of homes or wharves,
- * or the fifth where gardens are to stand behind the wharves. Null where that tile is not land.
+ * or the fifth where gardens are to stand behind the wharves. Where the crest is wide enough the
+ * homes stand one tile back, leaving room for a dike on the river side, and the street with them.
+ * Null where that tile is not land.
  */
 export function bankStreetAt(s: GameState, b: Bearings, y: number, gardens: boolean): number | null {
   if (y < 0 || y >= s.map.h) return null;
-  const x = bankAt(s, b, y) + b.inland * (BANK_STREET + (gardens ? ROUND_THE_GARDENS : 0));
+  const behind = gardens ? ROUND_THE_GARDENS : roomForDike(b) ? 1 : 0;
+  const x = bankAt(s, b, y) + b.inland * (BANK_STREET + behind);
   if (!onMap(s, x, y)) return null;
   const terrain = s.map.terrain[tileAt(s, x, y)];
   return terrain === Terrain.Water || terrain === Terrain.Rock ? null : x;
@@ -236,6 +267,11 @@ export interface Where {
   apart?: boolean;
   /** This many tiles round the building must be free of river: the water's edge is kept for wharves. */
   offWater?: number;
+  /**
+   * No tile that shares an edge with the building may be river or reeds, unless the ground is too
+   * high to need a dike: a dike can then ring it.
+   */
+  dikeRoom?: boolean;
   /** A household standing here must have water within reach. */
   water?: boolean;
   /**
@@ -309,6 +345,28 @@ function nearRiver(s: GameState, x: number, y: number, w: number, h: number, gap
     }
   }
   return false;
+}
+
+/**
+ * True if the river or the reeds of a flood channel take a tile that shares an edge with the
+ * footprint. No dike stands in the river, and one across a channel would shut the fields off from
+ * their water: a building there is one the flood cannot be kept from.
+ */
+function besideRiver(s: GameState, x: number, y: number, w: number, h: number): boolean {
+  const wet = (i: number): boolean => s.map.terrain[i] === Terrain.Water || s.map.terrain[i] === Terrain.Marsh;
+  return ringAround(s, x, y, w, h).some(wet);
+}
+
+/**
+ * True if a building that stands at the water (a wharf, a dock, a reed cutter) shares an edge with
+ * the footprint: the flood comes through it as through an open door.
+ */
+function besideWharf(s: GameState, ctx: SimContext, x: number, y: number, w: number, h: number): boolean {
+  return ringAround(s, x, y, w, h).some((i) => {
+    const neighbour = s.map.bld[i] === 0 ? undefined : ctx.cache.byId.get(s.map.bld[i]);
+    const rule = neighbour ? ctx.content.buildings[neighbour.type].placement : undefined;
+    return rule?.besideWater === true || rule?.besideWaterOrMarsh === true || rule?.besideMarsh === true;
+  });
 }
 
 /** True if a building stands on any tile around the footprint, corners included. */
@@ -410,6 +468,9 @@ function leavesSliver(s: GameState, plot: Plot): boolean {
   return north || south;
 }
 
+/** The steward rings with a dike what a flood below this many cubits would reach (the mound is higher). */
+const DIKED_BELOW = 19.5;
+
 /** True if the steward would build here: the game allows it and every wish in `where` is met. */
 function suits(s: GameState, ctx: SimContext, type: BuildingId, x: number, y: number, where: Where): boolean {
   const def = ctx.content.buildings[type];
@@ -420,6 +481,9 @@ function suits(s: GameState, ctx: SimContext, type: BuildingId, x: number, y: nu
   if (where.street && !touchesRoad(s, x, y, def.w, def.h)) return false;
   if (where.apart && touchesBuilding(s, x, y, def.w, def.h)) return false;
   if (where.offWater && nearRiver(s, x, y, def.w, def.h, where.offWater)) return false;
+  // Ground that only the highest floods reach needs no dike, so the water's edge does no harm there.
+  const mayFlood = where.dikeRoom && lowestFlood(s, x, y, def.w, def.h) < DIKED_BELOW;
+  if (mayFlood && (besideRiver(s, x, y, def.w, def.h) || besideWharf(s, ctx, x, y, def.w, def.h))) return false;
   const check = checkPlacement(s, ctx, type, x, y);
   if (!check.ok || (!where.far && check.warnings.includes('farFromStore'))) return false;
   if (where.water && tileView(s, ctx, x, y)?.waterInReach !== true) return false;

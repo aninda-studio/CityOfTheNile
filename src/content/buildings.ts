@@ -20,6 +20,8 @@ const { Marsh, Soil, Sand, Rock } = Terrain;
 const DRY: PlacementRule = { terrain: [Soil, Sand] };
 const BANK: PlacementRule = { terrain: [Soil, Sand, Marsh], besideWater: true };
 const MUD: PlacementRule = { terrain: [Soil, Sand, Marsh], besideWaterOrMarsh: true };
+/** Where reeds and papyrus are cut: the river's own bank does not do (the designer's ruling). */
+const REEDS: PlacementRule = { terrain: [Soil, Sand, Marsh], besideMarsh: true };
 const DESERT: PlacementRule = { terrain: [Sand, Rock] };
 
 type Goods = Partial<Record<GoodId, number>>;
@@ -129,7 +131,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     'water',
     1,
     1,
-    { terrain: [Soil], waterWithin: 1 },
+    { terrain: [Soil], waterWithin: 1, canalCounts: true },
     { wood: 3, reeds: 2 },
     8,
     1,
@@ -141,7 +143,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   ),
 
   // ---- materials
-  reedCutter: b('reedCutter', 'materials', 2, 2, MUD, {}, 6, 3, 'crafts', {
+  reedCutter: b('reedCutter', 'materials', 2, 2, REEDS, {}, 6, 3, 'crafts', {
     production: make({ reeds: 4 }, 2),
     floodProof: true,
   }),
@@ -185,8 +187,10 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   weaver: b('weaver', 'crafts', 2, 2, DRY, { mudbrick: 12, wood: 2 }, 18, 4, 'crafts', {
     production: make({ linen: 2 }, 4, { flax: 3 }),
   }),
-  papyrusMaker: b('papyrusMaker', 'crafts', 2, 2, DRY, { mudbrick: 10 }, 15, 3, 'crafts', {
+  papyrusMaker: b('papyrusMaker', 'crafts', 2, 2, REEDS, { mudbrick: 10 }, 15, 3, 'crafts', {
     production: make({ papyrus: 2 }, 4, { reeds: 4 }),
+    // It stands at the marsh, which goes under every year, as the reed cutter's hut does.
+    floodProof: true,
   }),
   coppersmith: b('coppersmith', 'crafts', 2, 2, DRY, { mudbrick: 16, pottery: 2 }, 25, 4, 'crafts', {
     production: make({ tools: 2 }, 5, { copper: 1, wood: 1 }),

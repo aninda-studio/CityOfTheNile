@@ -56,6 +56,12 @@ const FIRST_STREET = 6;
  */
 const FLOODED_OFTEN = 1000;
 const FLOODED_SELDOM = 40;
+/**
+ * What a plot loses for touching the river where the bank is wide enough to stand one tile back on
+ * ground as dry: no dike can be laid on the river side of a home at the water's edge, so nothing can
+ * save it from a high flood. More than the longest walk to the town centre is worth.
+ */
+const AT_WATERS_EDGE = 200;
 /** The most effects kept from one day; the app clears the list after each step. */
 const FX_MAX = 64;
 
@@ -108,6 +114,14 @@ function stepsToRiver(map: MapState, x: number, y: number, step: number): number
   return map.w * 2;
 }
 
+/** The step along a row (1 east, -1 west) that leads from the town centre away from the river. */
+function inlandStep(map: MapState, centre: Building): number {
+  const y = centre.y + (centre.h >> 1);
+  const west = stepsToRiver(map, centre.x, y, -1);
+  const east = stepsToRiver(map, centre.x + centre.w - 1, y, 1);
+  return west > east ? -1 : 1;
+}
+
 /**
  * Lays the first street: from the middle of the town centre's yard straight away from the river. The
  * centre stands at the water's edge, on a mound hardly wider than itself and its first homes; without
@@ -116,9 +130,7 @@ function stepsToRiver(map: MapState, x: number, y: number, step: number): number
  */
 function layFirstStreet(map: MapState, centre: Building): void {
   const y = centre.y + (centre.h >> 1);
-  const west = stepsToRiver(map, centre.x, y, -1);
-  const east = stepsToRiver(map, centre.x + centre.w - 1, y, 1);
-  const step = west > east ? -1 : 1;
+  const step = inlandStep(map, centre);
   // The yard takes the first tile beyond the centre; the street starts after it.
   const from = step > 0 ? centre.x + centre.w + 1 : centre.x - 2;
   for (let n = 0; n < FIRST_STREET; n++) {
@@ -201,6 +213,16 @@ function plotFree(map: MapState, x: number, y: number, size: number): boolean {
   return true;
 }
 
+/** True if ground of this kind touches the plot, corners included. */
+function touches(map: MapState, x: number, y: number, size: number, terrain: number): boolean {
+  for (let ty = y - 1; ty <= y + size; ty++) {
+    for (let tx = x - 1; tx <= x + size; tx++) {
+      if (inMap(map, tx, ty) && map.terrain[idx(map, tx, ty)] === terrain) return true;
+    }
+  }
+  return false;
+}
+
 /** Every spot near the town centre where a first home could stand, best first. */
 function homePlots(s: GameState, ctx: SimContext, centre: Building): Plot[] {
   const map = s.map;
@@ -212,6 +234,18 @@ function homePlots(s: GameState, ctx: SimContext, centre: Building): Plot[] {
   const { mean, spread } = ctx.mission.flood;
   const often = (mean + spread) * QC;
   const seldom = (mean + 2 * spread) * QC;
+  /** What the floods cost a plot, or null if it is not wholly on the map. */
+  const riskAt = (x: number, y: number): { lowest: number; risk: number } | null => {
+    let lowest = 255;
+    for (let ty = y; ty < y + size; ty++) {
+      for (let tx = x; tx < x + size; tx++) {
+        if (!inMap(map, tx, ty)) return null;
+        lowest = Math.min(lowest, sills[idx(map, tx, ty)]);
+      }
+    }
+    return { lowest, risk: lowest < often ? FLOODED_OFTEN : lowest < seldom ? FLOODED_SELDOM : 0 };
+  };
+  const inland = inlandStep(map, centre);
   const plots: Plot[] = [];
   const reach = FIRST_HOMES_WITHIN;
   for (let y = centre.y - reach - size; y <= centre.y + centre.h + reach; y++) {
@@ -223,12 +257,20 @@ function homePlots(s: GameState, ctx: SimContext, centre: Building): Plot[] {
       if (gap < 2 || !plotFree(map, x, y, size)) continue;
       const spot = makeBuilding(ctx.content, 0, 'house', x, y);
       const dry = inReach(ctx, 'water', reachOfBuilding(s, ctx, spot, 'water')) ? 0 : 1;
-      let lowest = 255;
-      for (let ty = y; ty < y + size; ty++) {
-        for (let tx = x; tx < x + size; tx++) lowest = Math.min(lowest, sills[idx(map, tx, ty)]);
-      }
-      const risk = lowest < often ? FLOODED_OFTEN : lowest < seldom ? FLOODED_SELDOM : 0;
-      plots.push({ x, y, score: dry * 10000 + risk + gap * 10 + Math.min(9, gapX + gapY) });
+      const here = riskAt(x, y);
+      if (!here) continue;
+      // The mound stands above every flood, and a home at its edge needs no dike. On a crest two
+      // tiles wide a home has nowhere else to stand: one tile back it would be down the slope.
+      const back = riskAt(x + inland, y);
+      // The crest swells by half a cubit along the river; the slope behind it is a cubit lower.
+      const roomBehind = back !== null && here.lowest - back.lowest <= QC / 2;
+      const canFlood = here.lowest < K.floodMax * QC;
+      const atRiver = roomBehind && touches(map, x, y, size, Terrain.Water);
+      // Beside the reeds of a flood channel a ring of dike would have to cross the channel and shut
+      // the fields off from their water; there is always room a tile further along the bank.
+      const atReeds = touches(map, x, y, size, Terrain.Marsh);
+      const edge = canFlood && (atRiver || atReeds) ? AT_WATERS_EDGE : 0;
+      plots.push({ x, y, score: dry * 10000 + here.risk + edge + gap * 10 + Math.min(9, gapX + gapY) });
     }
   }
   // The sort is stable, so equal plots keep their map order and the layout is the same every time.

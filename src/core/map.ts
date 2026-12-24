@@ -70,5 +70,10 @@ export const MAP_ARRAYS = [
  */
 export function standsInFlood(def: BuildingDef): boolean {
   const rule = def.placement;
-  return def.floodProof === true || rule.besideWater === true || rule.besideWaterOrMarsh === true;
+  return (
+    def.floodProof === true ||
+    rule.besideWater === true ||
+    rule.besideWaterOrMarsh === true ||
+    rule.besideMarsh === true
+  );
 }

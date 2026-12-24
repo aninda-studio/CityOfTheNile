@@ -58,6 +58,7 @@ import {
   inWorksRows,
   lowestFlood,
   ringAround,
+  roomForDike,
   type Spot,
   takeBearings,
   type Where,
@@ -426,6 +427,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       within: 44,
       dry: opt.safeHeight,
       street: true,
+      // On a bank wide enough a home leaves the water's edge free: there a dike can ring it.
+      dikeRoom: roomForDike(see.land),
       water: needWater,
       ok: (hx, hy) => !keptForTown(hx, hy) && (hy - centre().y) * side > 0 && onRiverBank(hx, hy) === bank,
     });
@@ -549,7 +552,23 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return true;
   }
 
+  /**
+   * The first of the places that has a spot. On a bank wide enough, each place is first searched for
+   * a spot that leaves room for a dike all round: one building at the water's edge or against the
+   * reeds is a gap in the ring of every building that touches it.
+   */
   function spotFor(type: BuildingId, wheres: Where[]): Spot | null {
+    const rule = see.def(type).placement;
+    const byTheWater = rule.besideWater === true || rule.besideWaterOrMarsh === true || rule.besideMarsh === true;
+    if (roomForDike(see.land)) {
+      for (const where of wheres) {
+        if (where.dikeRoom || where.apart) continue;
+        // A wharf stands in the water whatever is done: it keeps clear of its neighbours instead.
+        const careful = byTheWater ? { ...where, apart: true } : { ...where, dikeRoom: true };
+        const diked = findSpot(see.s, see.ctx, type, careful);
+        if (diked) return diked;
+      }
+    }
     for (const where of wheres) {
       const spot = findSpot(see.s, see.ctx, type, where);
       if (spot) return spot;
@@ -1048,7 +1067,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       if (see.count(type) < n) list.push({ type, where });
     };
     const scribesAsked = asking('line.adviceScribes').length > 0;
-    more('papyrusMaker', see.done('dock') > 0 || see.knows('recordKeeping') ? 1 : 0);
+    // Papyrus is made where the reeds grow: the game takes the workshop nowhere else.
+    more('papyrusMaker', see.done('dock') > 0 || see.knows('recordKeeping') ? 1 : 0, byReeds);
     more('scribes', see.stock.papyrus >= 2 ? 1 + (scribesAsked && see.running('scribes') > 0 ? 1 : 0) : 0);
     for (const work of worksToBegin()) {
       const ready = see.hud.rank >= 1 && see.done('bakery') > 0 && see.stock.rations >= RATIONS_TO_BEGIN;

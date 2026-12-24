@@ -413,6 +413,8 @@ export function townPlayer(l: Land): TownPlayer {
     ok: (x, y) => !inWorksRows(y) && !onTownBank(x, y) && wellNear(x, y),
   });
   const onBank = (): Where => ({ near: centre, within: WORKS_ROWS + 2, overFields: true });
+  // Reeds and papyrus are cut beside a marsh, and the nearest flood channel may lie a little way off.
+  const byReeds = (): Where => ({ near: centre, within: 40, overFields: true, far: true });
   const inDesert = (): Where => ({ near: { x: desertFoot.x + inland * 2, y: hub.y }, within: 14, far: true });
 
   /** The field tile furthest from any store, or the centre if the fields are all near one. */
@@ -497,7 +499,7 @@ export function townPlayer(l: Land): TownPlayer {
     Math.min(7, Math.ceil((fieldsOf(Crop.Grain) * GRAIN_PER_FIELD * 1.8) / GRANARY_HOLDS));
   const wants: Want[] = [
     { type: 'fishery', n: fisheriesWanted, where: onBank },
-    { type: 'reedCutter', n: () => 1, where: onBank },
+    { type: 'reedCutter', n: () => 1, where: byReeds },
     { type: 'brickyard', n: () => 1, where: onBank },
     { type: 'granary', n: () => (day() > 20 ? 1 : 0), where: () => nearCentre() },
     { type: 'house', n: homesWanted, where: forHome, orElse: forHomeInland },
@@ -542,7 +544,7 @@ export function townPlayer(l: Land): TownPlayer {
     { type: 'cemetery', n: () => (rankOf(s, ctx) >= 1 ? 1 : 0), where: inDesert },
     { type: 'court', n: () => (rankOf(s, ctx) >= 1 && done('bakery') > 0 ? 1 : 0), where: () => nearHub() },
     { type: 'dock', n: () => (done('bakery') > 0 ? 1 : 0), where: onBank },
-    { type: 'papyrusMaker', n: () => (done('dock') > 0 ? 1 : 0), where: () => nearHub() },
+    { type: 'papyrusMaker', n: () => (done('dock') > 0 ? 1 : 0), where: byReeds },
     {
       type: 'scribes',
       n: () => (knows('recordKeeping') && s.stock.papyrus >= 2 ? 1 : 0),

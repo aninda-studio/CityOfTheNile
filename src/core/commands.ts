@@ -124,10 +124,15 @@ function besideFootprint(
   return found;
 }
 
-/** A place to draw water from: the river, a finished canal or a finished well. */
-function isWaterSource(s: GameState, ctx: SimContext, i: number): boolean {
+/**
+ * A place to draw water from all year: the river or a finished well. A canal counts only for a
+ * building whose rule says so (the shaduf): it carries water in the flood and no other time, so a
+ * garden beside one would go unwatered for most of the year (the designer's ruling on placing).
+ */
+function isWaterSource(s: GameState, ctx: SimContext, i: number, canalCounts: boolean): boolean {
   const map = s.map;
-  if (map.terrain[i] === Terrain.Water || map.feature[i] === Feature.Canal) return true;
+  if (map.terrain[i] === Terrain.Water) return true;
+  if (canalCounts && map.feature[i] === Feature.Canal) return true;
   const b = map.bld[i] !== 0 ? ctx.cache.byId.get(map.bld[i]) : undefined;
   return b !== undefined && b.type === 'well' && b.built >= 1;
 }
@@ -140,12 +145,15 @@ function ruleWhy(s: GameState, ctx: SimContext, def: BuildingDef, x: number, y: 
   if (rule.besideWater && !besideFootprint(map, x, y, def, river)) return 'needsWater';
   const riverOrReeds = (i: number) => river(i) || map.terrain[i] === Terrain.Marsh;
   if (rule.besideWaterOrMarsh && !besideFootprint(map, x, y, def, riverOrReeds)) return 'needsBank';
+  const reeds = (i: number) => map.terrain[i] === Terrain.Marsh;
+  if (rule.besideMarsh && !besideFootprint(map, x, y, def, reeds)) return 'needsMarsh';
   if (rule.waterWithin !== undefined) {
+    const canalCounts = rule.canalCounts === true;
     let near = false;
     forTilesAround(map, x, y, def, rule.waterWithin, (i, inside) => {
-      if (!inside && isWaterSource(s, ctx, i)) near = true;
+      if (!inside && isWaterSource(s, ctx, i, canalCounts)) near = true;
     });
-    if (!near) return 'tooFarFromWater';
+    if (!near) return canalCounts ? 'tooFarFromWater' : 'needsLastingWater';
   }
   if (rule.onDeposit) {
     let covered = false;

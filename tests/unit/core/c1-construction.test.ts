@@ -198,13 +198,16 @@ describe('building: raising a site', () => {
   it('builds every kind of bank building in water, and the table marks each of them flood-proof', () => {
     const l = ground();
     const defs = Object.values(l.ctx.content.buildings);
-    const bank = defs.filter((def) => def.placement.besideWater || def.placement.besideWaterOrMarsh);
+    const bank = defs.filter(
+      (def) => def.placement.besideWater || def.placement.besideWaterOrMarsh || def.placement.besideMarsh,
+    );
     expect(bank.map((def) => def.id).sort()).toEqual([
       'brickyard',
       'dock',
       'ferry',
       'fishery',
       'nilometer',
+      'papyrusMaker',
       'reedCutter',
     ]);
     for (const def of bank) {

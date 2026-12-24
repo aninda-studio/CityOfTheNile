@@ -243,7 +243,7 @@ describe("the designer's rulings, in the notes", () => {
   });
 
   it('says where the game draws a thing otherwise than the record has it', () => {
-    has('b.greatTemple.h', /three terraces.*a simplification/);
+    has('b.greatTemple.h', /grew by stages.*in a single reign: a simplification/);
     has('b.shaduf.h', /not grain fields.*a simplification/);
     has('b.whiteWalls.h', /has not been found.*imagined/);
     has('b.pyramid.h', /is not known.*one plain ramp/);
