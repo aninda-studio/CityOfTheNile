@@ -4,16 +4,16 @@ The designer keeps this list. Each line is a change that fell between two packag
 
 ## From the play screen (24 December 2026)
 
-- `src/app/contract.ts` (the comment on `Speed`) and `docs/design/notes/app.md` still say a day lasts 0.8 seconds. It lasts 0.9 (`DAY_MS = 900`).
+- `src/app/contract.ts` (the comment on `Speed`) and `docs/design/notes/app.md` still say a day lasts 0.8 seconds. It lasts 0.9 (`DAY_MS = 900`). (done, first integration package)
 - `tests/unit/app/session.test.ts`, "undo > takes back a painting", fails since the land was redrawn: its helper picks a tile where a road already stands. Find out whether a home is now wrongly allowed on a road tile (a fault in the core) or the test must pick an empty tile, and fix the right one.
-- `src/ui/game/GroundCard.tsx` still filters out lines that carry a `fert` argument. The core no longer makes such lines: remove the dead code.
+- `src/ui/game/GroundCard.tsx` still filters out lines that carry a `fert` argument. The core no longer makes such lines: remove the dead code. (done, first integration package)
 - The play screen's own words are in `src/ui/game/text.ts` under `play.*`. They may stay there; if they move into `src/content/text/`, `t()` becomes plain `tr`.
 
 ## From the history notes (24 December 2026)
 
-- Show the notes where the player meets the thing: `b.<id>.h` on a building's card, `disc.<id>.h` on a discovery in the knowledge panel, `good.<id>.h` on a good in the stores panel, `note.forecast` on the nilometer's card, `note.floodNames` on the calendar panel. Folded away by default on a small screen ("History" opens it).
-- The About screen shows `SOURCES` from `src/content/sources.ts` as its notes file describes, and `note.music` as the credit for the music.
-- `b.sunTemple.d` in `src/content/text/core-land.en.ts` says "An open court and a squat obelisk", which rests on a line the research marks unverified. Use "A court with an altar and an obelisk of masonry".
+- Show the notes where the player meets the thing: `b.<id>.h` on a building's card, `disc.<id>.h` on a discovery in the knowledge panel, `good.<id>.h` on a good in the stores panel, `note.forecast` on the nilometer's card, `note.floodNames` on the calendar panel. Folded away by default on a small screen ("History" opens it). (done, first integration package)
+- The About screen shows `SOURCES` from `src/content/sources.ts` as its notes file describes, and `note.music` as the credit for the music. (done, first integration package)
+- `b.sunTemple.d` in `src/content/text/core-land.en.ts` says "An open court and a squat obelisk", which rests on a line the research marks unverified. Use "A court with an altar and an obelisk of masonry". (done, first integration package)
 
 ## From the designer
 
@@ -32,28 +32,28 @@ The designer keeps this list. Each line is a change that fell between two packag
 
 ## From the panels (24 December 2026)
 
-- Views the panels had to work out for themselves, which belong in the core: the past floods (year, peak, band) and the log; the rations a call-up costs each day (in the labour view); why a trade partner is closed (in the trade view).
-- `checkCommand` for an expedition answers `busy` both when it is already away and when too few workers are free: give two reasons.
-- The `play.standin.*` keys in `src/ui/game/text.ts` and `.raw-view` in `src/ui/theme.css` are left over from the stand-ins.
-- `PANELS.history` is built but nothing opens it; the pause menu has its own history sheet. Keep one.
-- In landscape two tests of `tests/e2e/play.spec.ts` find no home a finger can reach, because the first homes lie under the side buttons: start the camera so that the town centre is in the clear part of the map.
+- Views the panels had to work out for themselves, which belong in the core: the past floods (year, peak, band) and the log; the rations a call-up costs each day (in the labour view); why a trade partner is closed (in the trade view). (done, first integration package)
+- `checkCommand` for an expedition answers `busy` both when it is already away and when too few workers are free: give two reasons. (done, first integration package)
+- The `play.standin.*` keys in `src/ui/game/text.ts` and `.raw-view` in `src/ui/theme.css` are left over from the stand-ins. (done, first integration package)
+- `PANELS.history` is built but nothing opens it; the pause menu has its own history sheet. Keep one. (done, first integration package)
+- In landscape two tests of `tests/e2e/play.spec.ts` find no home a finger can reach, because the first homes lie under the side buttons: start the camera so that the town centre is in the clear part of the map. (done, first integration package)
 
 ## From the menus (24 December 2026)
 
-- `tests/e2e/play.spec.ts`, the back-button test: leaving now asks first, so tap `[data-act="leave-sure"]` after `[data-act="leave"]`.
-- `scripts/dev/shot-app.mjs`: after the title's mission button it must also tap `[data-act="start"]`.
-- `src/content/text/index.ts`: add the table of `src/content/text/ui.en.ts`, so that the key check sees the `ui.*` keys.
-- Leaving a lost game saves it, so Continue on the title reopens a lost town. Do not keep a finished game (won or lost) as the automatic save.
-- Goal sentences keep "(now 24)" after the goal is reached.
-- Say in `src/core/types.ts` what `MissionDef.historyCards` holds.
-- **Export and import of a save are not offered anywhere**, though the storage layer and the Android bridge have them and the design promises them. Add "Save to a file" and "Load from a file" to the pause menu's save and load sheets, with the refusal sentences that already exist.
+- `tests/e2e/play.spec.ts`, the back-button test: leaving now asks first, so tap `[data-act="leave-sure"]` after `[data-act="leave"]`. (done, first integration package)
+- `scripts/dev/shot-app.mjs`: after the title's mission button it must also tap `[data-act="start"]`. (done, first integration package)
+- `src/content/text/index.ts`: add the table of `src/content/text/ui.en.ts`, so that the key check sees the `ui.*` keys. (done, first integration package)
+- Leaving a lost game saves it, so Continue on the title reopens a lost town. Do not keep a finished game (won or lost) as the automatic save. (done, first integration package)
+- Goal sentences keep "(now 24)" after the goal is reached. (done, first integration package)
+- Say in `src/core/types.ts` what `MissionDef.historyCards` holds. (done, first integration package)
+- **Export and import of a save are not offered anywhere**, though the storage layer and the Android bridge have them and the design promises them. Add "Save to a file" and "Load from a file" to the pause menu's save and load sheets, with the refusal sentences that already exist. (done, first integration package)
 
 ## From the test player and the balance (24 December 2026)
 
 - **The "no workers" alert is noise:** it shows on about half the days of the first two years. Raise it only when a workplace has stood short of hands for ten days running, and clear it as soon as it is staffed (designer's ruling).
 - **Granaries:** a town of 500 needs ten. Raise the granary's store room from 600 to 900 (designer's ruling) and adjust the core tests that assume 600 (`c1-village`, `c1-production`); then run the mission tests again.
 - **Homes that lose a physician or a court for some weeks each year.** The cause was not confirmed; the suspicion is that flood channels under water cut the bank into islands (a flooded marsh tile costs twelve steps, a flooded road three). Confirm it with a test. If so: the first street that `newGame` lays, the test player and the first mission's guide lay a road across the channel beside the town; the reach lens's hint says that people cross a flooded road slowly and flooded reeds hardly at all.
-- **A building at the water's edge cannot be ringed by a dike.** The placing bar says so when the spot can flood and touches the river ("No room for a dike on the river side").
+- **A building at the water's edge cannot be ringed by a dike.** The placing bar says so when the spot can flood and touches the river ("No room for a dike on the river side"). (done, first integration package)
 - The development valley's bank is two tiles wide and full at about 500 people. It is a test fixture and stays as it is; every shipped valley gives the settlement's side a plain of 20 tiles or more (a crest of four), so that homes can stand one tile back from the water and a dike has room.
 - `tests/unit/input/placement.test.ts`, line 317, still names the removed discovery `basinIrrigation`: the only type error in the repository.
 - The test player builds up to six fisheries although fish is at its limit with three.
@@ -62,22 +62,22 @@ The designer keeps this list. Each line is a change that fell between two packag
 
 - `scripts/dev/shot-ground.mjs` still starts its server on a fixed port (5181): take the port from an argument, as `shot-render.mjs` now does.
 - The fixture tests in `tests/unit/render` pin exact tile positions; the fixture is now made by the map generator with seed 91, so a change to the generator can move those spots.
-- Under the flood lens the bank reads only as "not reached". Consider a legend line: "pale: stays dry at this height".
+- Under the flood lens the bank reads only as "not reached". Consider a legend line: "pale: stays dry at this height". (done, first integration package)
 - A map test (`c1-mapgen`, "give a playable map") failed once in forty runs of 150 random valleys and could not be made to fail again. If it fails for you, keep the valley's parameters and seed from the message: it is a real, rare fault in the generator.
 
 ## Missions, tests and the development mission (designer, 24 December 2026)
 
-- **The development mission (`dev`) is a test fixture and is never shown to a player.** At present it is the "free building" valley (its text root is `mission.free`). Once the three free valleys exist (`free-small`, `free-medium`, `free-large`), free building means those: the free-building briefing offers the size as three buttons, like the difficulty. Give `MissionDef` a `hidden` mark, set it on `dev`, and let no menu, title picture or campaign order show a hidden mission.
-- **No test may depend on which mission comes first.** The browser tests (`tests/e2e/play.spec.ts`, `panels.spec.ts`, `smoke.spec.ts`) and the in-game self-test (`src/app/selftest.ts`) start the mission they need by its id (`dev`) through the test hook. Since the campaign's missions were registered, `[data-mission]`.first() is the guided village, which starts without homes: that is why "a refused spot says why" and "a building card opens on a tap" find no home. One test keeps going from the title through the first mission card by touch, and asserts only that the play screen appears.
-- `tests/e2e/menus.spec.ts`, "a mission that is won ends on the end screen": it expected four goal lines and found seven once the real missions were registered. Count from the mission's own data.
+- **The development mission (`dev`) is a test fixture and is never shown to a player.** At present it is the "free building" valley (its text root is `mission.free`). Once the three free valleys exist (`free-small`, `free-medium`, `free-large`), free building means those: the free-building briefing offers the size as three buttons, like the difficulty. Give `MissionDef` a `hidden` mark, set it on `dev`, and let no menu, title picture or campaign order show a hidden mission. (done, first integration package)
+- **No test may depend on which mission comes first.** The browser tests (`tests/e2e/play.spec.ts`, `panels.spec.ts`, `smoke.spec.ts`) and the in-game self-test (`src/app/selftest.ts`) start the mission they need by its id (`dev`) through the test hook. Since the campaign's missions were registered, `[data-mission]`.first() is the guided village, which starts without homes: that is why "a refused spot says why" and "a building card opens on a tap" find no home. One test keeps going from the title through the first mission card by touch, and asserts only that the play screen appears. (done, first integration package)
+- `tests/e2e/menus.spec.ts`, "a mission that is won ends on the end screen": it expected four goal lines and found seven once the real missions were registered. Count from the mission's own data. (done, first integration package)
 - The back-button test now taps `[data-act="leave-sure"]` (done by the designer on 24 December 2026).
 - `tests/unit/input/placement.test.ts` and `tests/unit/app/session.test.ts` ("takes back a painting") were put right by the designer on 24 December 2026: all 1,073 unit tests passed and the type check was clean at 12:05 UTC.
 
 ## From missions 1 to 4 (24 December 2026)
 
-- Interface: the history card shows a mission's sources as paragraphs (`mission.<id>.sources`); `MISSION_SOURCES[id]` in `src/content/missions/sources.ts` holds them as a list, if a proper list reads better.
-- Interface: while a building is being placed, say at how many cubits its ground floods ("This ground floods at 16 cubits"), so that a player can keep off the water's edge.
+- Interface: the history card shows a mission's sources as paragraphs (`mission.<id>.sources`); `MISSION_SOURCES[id]` in `src/content/missions/sources.ts` holds them as a list, if a proper list reads better. (done, first integration package)
+- Interface: while a building is being placed, say at how many cubits its ground floods ("This ground floods at 16 cubits"), so that a player can keep off the water's edge. (done, first integration package)
 - Rules: a tutorial step that is complete when a building site is placed (today a step can wait only for a finished building, so the steps for the White Walls and the Step Pyramid are "read and continue").
-- Tests: the tutorial texts name the bottom bar's labels (Homes, Food, Water, Materials, Crafts, Stores, Town, Gods, Works, Tools, More). Add a test that every label a tutorial text names in that way exists in the interface's table, so that a renamed label cannot strand a tutorial.
+- Tests: the tutorial texts name the bottom bar's labels (Homes, Food, Water, Materials, Crafts, Stores, Town, Gods, Works, Tools, More). Add a test that every label a tutorial text names in that way exists in the interface's table, so that a renamed label cannot strand a tutorial. (done, first integration package)
 - Rules, for the package that follows the missions: in mission 3's high flood the test player still loses about 22 buildings, mostly homes at the water's edge. The first homes that `newGame` lays and the test player's homes should stand at least one tile back from the river wherever the bank is wide enough, leaving room for a dike.
 

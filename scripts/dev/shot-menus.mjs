@@ -346,6 +346,7 @@ async function tour(page, shoot) {
   await back(page);
   await tap('[data-act="load"]');
   await settle(page);
+  await shoot('load');
   await tap('[data-slot="slot1"]');
   await settle(page);
   await shoot('load-ask');
@@ -400,7 +401,8 @@ async function tour(page, shoot) {
   await tap('[data-act="title"]');
   await title.waitFor();
   await settle(page, 1500);
-  await shoot('title-continue');
+  // A mission that has ended is not a game in progress: the title offers no Continue for it.
+  await shoot('title-after');
 
   await tap('[data-act="about"]');
   await settle(page);

@@ -227,3 +227,22 @@ the placing ghost is drawn.
 - With two fingers moving at once the browser reports them one after the other, so a pinch arrives
   as small alternating pans and zooms that cancel out within the frame. Apply them to the camera as
   they come and draw once a frame.
+
+## After the first integration package (24 December 2026)
+
+See `integration.md`. What changed in the app layer:
+
+- **`missions.ts`** (new): `isHidden`, `isFreeValley`, `campaign`, `freeValleys`, `nextMission`,
+  and the free-building choice that is kept on the device (`freeChoice`, `readFreeChoice`,
+  `rememberFreeChoice`). `progress.ts` asks it which missions count for the lock rule.
+- **The automatic save holds a mission in progress only.** `save('auto')` answers false for a
+  mission that has ended, and the automatic save of that same game is removed when it ends or is
+  left; another game's automatic save is left alone.
+- **Files.** `saveToFile(session)` and `loadFromFile(session)` beside the contract, on
+  `exportGame` and `importGame` of the storage layer (the game in play, in no slot). A refusal is
+  read with `lastProblem(session)`; `cancelled` means the player chose no file.
+- **The self-test** plays the development mission by its id (`SELF_TEST_MISSION`).
+- **The hook** `window.__nileApp.start(missionId, difficulty)` is set up in `main.tsx` and answered
+  by `App.tsx` with the same call as the briefing's Start button.
+- The sentences for `save.why.*` asked for under "Requests" exist as `ui.save.why.*` in
+  `src/content/text/ui.en.ts`.

@@ -142,7 +142,8 @@ export interface PlacingBarProps {
 
 export function PlacingBar({ services, placement, view, options, ask }: PlacingBarProps) {
   const painting = view.mode === 'paint';
-  const flood = painting ? null : floodStatus(services, placement);
+  // A spot that is refused says why and nothing else: at what flood it would go under is beside the point.
+  const flood = painting || view.reason ? null : floodStatus(services, placement);
   // The height says more than the general warning that a flood will reach the spot: it takes its place.
   const repeats = flood?.tone === 'warn' && view.warning === 'warn.floodRisk' && !view.reason;
   const status = painting ? paintStatus(view) : repeats && flood ? flood : buildingStatus(view);

@@ -204,6 +204,28 @@ node scripts/dev/shot-app.mjs       # PNGs in test-results/app/ (--size small|po
 
 ## Known limits
 
-- `GroundCard` still leaves out any line that carries a `fert` argument. The core no longer makes
-  one; the two lines of code can go.
-- The stand-ins are plain. They work, and the tests pass with them, but they are not the design.
+- None of those listed here before remain: the `fert` filter in `GroundCard` and the stand-ins
+  with their words and styles were removed by the first integration package.
+
+## After the first integration package (24 December 2026)
+
+See `integration.md`. What changed on the play screen:
+
+- **Test hook.** `window.__nileApp.start(missionId, difficulty)` starts a mission by its id and shows
+  the play screen, as the briefing's Start button does; the answer is null or the game's sentence.
+  The tests and `scripts/dev/shot-app.mjs` start the development mission (`dev`) that way.
+- **Where the map opens.** `meet()` in `MapCanvas.tsx` puts the town centre in the middle of the
+  largest part of the map that nothing of the interface covers (`clear.ts`: the strip, the alerts,
+  the side buttons, the speed control, the guide's card and the bar are cut away one after another).
+- **The placing bar** has a second line: "Under water in a flood of N cubits or more", with "No
+  room for a dike on the river side." when the building would touch the river (`floodUnder`,
+  `touchesRiver` in `PlacingBar.tsx`). The marks are `[data-flood-at]` and `[data-no-dike]`.
+- **History notes** (`src/ui/history.tsx`, `[data-history-note]`, button `[data-act="history-note"]`)
+  stand at the foot of a building's card. When one opens, the card grows and the map is asked again
+  to keep the building in view.
+- **The lens menu** shows the legend before the reach lens's list of services.
+- **Checks while others work:** use a private copy of the Playwright configuration (own port, own
+  `dist`, own output folder), and give the screenshot script a port and `--out`.
+- The requests under "Asked of others" that concerned the app, the panels and the menus are done;
+  the one to the core (a refusal that names the discovery) no longer applies, since dikes and canals
+  need no discovery.

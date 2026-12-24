@@ -472,7 +472,15 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
         { ...dry, near: land, within: 14, apart: true, overFields: true, ok: onTownBank },
         // In a wide plain the land that waits may lie far from any high ground: a store a cubit
         // lower, which the steward then dikes, is better than none.
-        { near: land, within: 14, dry: opt.safeHeight - 1, apart: true, overFields: true, far: true, ok: onTownBank },
+        {
+          near: land,
+          within: 14,
+          dry: opt.safeHeight - 1,
+          apart: true,
+          overFields: true,
+          far: true,
+          ok: onTownBank,
+        },
       ];
     }
     const there = (x: number, y: number): boolean => !onTownBank(x, y);
@@ -751,7 +759,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
 
   function grainFieldsWanted(): number {
     const mouths = Math.max(see.hud.people, placesInHomes());
-    const forFood = Math.round(80 + mouths * 2.2 + see.count('bakery') * 50 + crewBakeries() * FIELDS_PER_CREW_BAKERY);
+    const forFood = Math.round(
+      80 + mouths * 2.2 + see.count('bakery') * 50 + crewBakeries() * FIELDS_PER_CREW_BAKERY,
+    );
     // A harvest that a goal asks for is sown with a tenth to spare, once there are hands to bring it in.
     const hands = (see.hud.workers * K.fieldsShareMax * HARVEST_DAYS) / K.harvestWork;
     return Math.max(forFood, Math.min(Math.round(fieldsAskedFor() * 1.1), Math.floor(hands)));
@@ -812,7 +822,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   /** True if a main goal asks for more of the good in store than there is. */
   function goalsLack(good: GoodId): boolean {
     return see.ctx.mission.goals.some(
-      (goal, i) => goal.k === 'stock' && goal.good === good && !see.s.goals[i]?.done && see.stock[good] < goal.n,
+      (goal, i) =>
+        goal.k === 'stock' && goal.good === good && !see.s.goals[i]?.done && see.stock[good] < goal.n,
     );
   }
 

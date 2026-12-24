@@ -135,3 +135,21 @@ what they are about with a finger.
   reads "steady".
 - With no expedition office the expedition cards show needs and returns and one plain line, and no
   buttons.
+
+## After the first integration package (24 December 2026)
+
+See `integration.md`. What changed in the panels:
+
+- **The core now has the views asked for above**, and the panels read them: `floodRecord` (calendar),
+  `logView` (log), `labourView().callUpCost` (labour), `tradeView().partners[].closed` and `.needs`
+  (trade), and `busyWith` on an expedition that is refused as `busy` (already away, or too few free
+  workers). The risk of an expedition in words was not added: the core has no such figure.
+- **History notes** are shown where the thing is: under each discovery (`[data-history-note]`), on
+  the calendar panel (the names of the floods and the forecast), and under a good of the stores
+  panel, where a tap on the good's name (`[data-act="good-history"]`) unfolds it. A note that opens
+  is brought into view.
+- **One history sheet.** `HistoryPanel` draws the mission's history card of `src/ui/menus`; the
+  register keeps its entry so that `openPanel('history')` still works.
+- **Screenshots.** `shot-panels.mjs` takes the port as a bare number or `--port` and the folder as
+  `--out`, starts the development mission by its id, plays three years unless told otherwise, and
+  takes a picture with the first history note open ("-note") for the panels that have one.

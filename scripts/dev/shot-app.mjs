@@ -239,10 +239,30 @@ const OPEN_GROUND = `
   const t = y * s.map.w + x;
   return s.map.terrain[t] === 2 && s.map.bld[t] === 0 && s.map.feature[t] === 0 && s.map.crop[t] === 0;`;
 
-/** A tap on a tile of the map, by touch. The tile is first brought into the clear part of the map. */
+/** True if nothing of the interface lies over the tile's centre: a finger there touches the map. */
+function onMap(page, tile) {
+  return page.evaluate(
+    ([x, y]) => {
+      const at = window.__nileApp.map().screenOf(x, y);
+      return document.elementFromPoint(at.x, at.y) === document.querySelector('.map-canvas');
+    },
+    [tile.x, tile.y],
+  );
+}
+
+/**
+ * A tap on a tile of the map, by touch. The tile is first brought into the clear part of the map;
+ * if an alert still lies over it there, the map is dragged down a little, as a player would do.
+ */
 async function tapTile(page, tile) {
   await page.evaluate(([x, y]) => window.__nileApp.map().showTile(x, y), [tile.x, tile.y]);
   await settle(page);
+  for (let tries = 0; tries < 3 && !(await onMap(page, tile)); tries++) {
+    const view = page.viewportSize();
+    const grip = { x: view.width / 2, y: view.height / 2 };
+    await drag(page, [grip, { x: grip.x, y: grip.y + 40 }, { x: grip.x, y: grip.y + 90 }]);
+    await settle(page);
+  }
   const at = await screenOf(page, tile);
   await page.touchscreen.tap(at.x, at.y);
   await settle(page);

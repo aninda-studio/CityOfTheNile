@@ -4,7 +4,7 @@
 // (food, goods, heavy materials), each with how much room is used and free and every good it holds
 // with its amount and how that is changing by the month. A tap on a good's name unfolds its
 // history note.
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { type GoodId, type StockView, type StoreClass, stockView } from '../../core';
 import { hasText, t } from '../game/text';
 import { useView } from '../hooks';
@@ -90,6 +90,22 @@ function Room({ cls, view }: { cls: StoreClass; view: StockView }) {
 }
 
 /**
+ * A good's history note, in a line of its own under the good. It is drawn only once it has been asked
+ * for, and a note asked for at the foot of the sheet would open out of sight: it is brought into view.
+ */
+function GoodNote({ noteKey }: { noteKey: string }) {
+  const row = useRef<HTMLTableRowElement>(null);
+  useEffect(() => row.current?.scrollIntoView?.({ block: 'nearest' }), []);
+  return (
+    <tr ref={row} class="p-stock-note" data-history-note={noteKey}>
+      <td colSpan={3}>
+        <p class="history-note-text">{t(noteKey)}</p>
+      </td>
+    </tr>
+  );
+}
+
+/**
  * One good of the table. A good that has a history note carries a mark beside its name, and a tap
  * on the name unfolds the note in a line of its own beneath; the numbers stay where they are.
  */
@@ -121,13 +137,7 @@ function GoodRow({ row, open, toggle }: { row: Row; open: boolean; toggle(): voi
           <Trend perMonth={row.perMonth} />
         </td>
       </tr>
-      {open && hasNote ? (
-        <tr class="p-stock-note" data-history-note={noteKey}>
-          <td colSpan={3}>
-            <p class="history-note-text">{t(noteKey)}</p>
-          </td>
-        </tr>
-      ) : null}
+      {open && hasNote ? <GoodNote noteKey={noteKey} /> : null}
     </>
   );
 }

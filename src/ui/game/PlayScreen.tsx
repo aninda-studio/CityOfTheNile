@@ -112,6 +112,11 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
     if (cardTile) handle.current?.showTile(cardTile.x, cardTile.y);
   }, [cardKey, handle]);
 
+  /** The card has grown (its history note was opened): what it is about must not slip under it. */
+  function keepCardSubjectInView(): void {
+    if (cardTile) handle.current?.showTile(cardTile.x, cardTile.y);
+  }
+
   // A building that has gone (demolished, or taken back by undo) takes its card with it.
   const buildingGone = open?.kind === 'building' && !building;
   useEffect(() => {
@@ -246,7 +251,15 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
           />
         );
       case 'building':
-        return <BuildingCard services={services} view={building} openPanel={openPanel} close={close} />;
+        return (
+          <BuildingCard
+            services={services}
+            view={building}
+            openPanel={openPanel}
+            close={close}
+            resized={keepCardSubjectInView}
+          />
+        );
       case 'ground': {
         if (!ground) return null;
         const at = ground.floodsAt;

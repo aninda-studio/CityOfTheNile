@@ -164,9 +164,11 @@ export interface BuildingCardProps {
   view: BuildingView | null;
   openPanel(panel: PanelId): void;
   close(): void;
+  /** The card has grown or shrunk (its history note was opened or folded away). */
+  resized?(): void;
 }
 
-export function BuildingCard({ services, view, openPanel, close }: BuildingCardProps) {
+export function BuildingCard({ services, view, openPanel, close, resized }: BuildingCardProps) {
   const [asking, setAsking] = useState(false);
   if (!view) {
     return (
@@ -246,7 +248,7 @@ export function BuildingCard({ services, view, openPanel, close }: BuildingCardP
       {view.home ? <Home home={view.home} /> : null}
       {view.work ? <Work work={view.work} /> : null}
       {/* Last, and folded on a phone: the note must never push what it explains off the screen. */}
-      <HistoryNote keys={historyKeys(view.type)} about={t(`b.${view.type}`)} />
+      <HistoryNote keys={historyKeys(view.type)} about={t(`b.${view.type}`)} resized={resized} />
     </Sheet>
   );
 }

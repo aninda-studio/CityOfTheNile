@@ -113,8 +113,8 @@ card always ends with a line that points to the full list of sources under About
 
 ## Known limits
 
-- No export or import of a save to a file is offered; the sentence `ui.save.why.cancelled` exists
-  but nothing leads to it yet.
+- (Put right by the first integration package: "Save to a file" and "Load from a file" stand on the
+  pause menu's save and load sheets.)
 - Named saves can be loaded only from the pause menu. The title has Continue alone, as the design
   lists.
 - Volumes move in fifths.
@@ -122,8 +122,9 @@ card always ends with a line that points to the full list of sources under About
   made".
 - Small capitals in headings fall back to the device's font; on the development machine some
   letters look uneven. Not checked on an Android device.
-- The screenshots use three sample missions that the script adds in the page, because the content
-  has only the free valley. The tests use the real content and add nothing but a one-step guide.
+- The screenshots and the tests of the menus replace the page's missions by samples (copies of the
+  development mission: three of a campaign and three free valleys), so that neither changes with the
+  campaign.
 
 ## To see and to check
 
@@ -133,3 +134,26 @@ npx vite build && npx playwright test tests/e2e/menus.spec.ts
 ```
 
 Playwright empties `test-results/` when it starts, so take the screenshots after the tests.
+
+## After the first integration package (24 December 2026)
+
+See `integration.md`. All seven changes asked for under "Changes needed in files that are not mine"
+are done. What changed in the menus:
+
+- **Which missions are shown** is decided in `src/app/missions.ts`: a hidden mission never, a mission
+  whose id begins with "free" as a valley for free building, the rest as the campaign in `order`.
+  `missions.ts` here passes that on (`campaign`, `freeValleys`, `nextMission`, `isFree`).
+- **Free building.** The title shows the button only when the content has a valley. The briefing
+  shows `SizePicker` (`[data-part="size"]`, buttons `[data-size="<id>"]`) beside the difficulty when
+  there are two valleys or more, and keeps the choice on the device (`readFreeChoice`,
+  `rememberFreeChoice`).
+- **Continue** is offered only for a mission still being played: the session no longer keeps a
+  finished one as the automatic save.
+- **Files.** `SaveList` ends with "Save to a file" or "Load from a file" (`[data-act="save-file"]`,
+  `[data-act="load-file"]`), which call `saveToFile` and `loadFromFile` of `src/app/session.ts`. A
+  refusal reads as `ui.save.why.<code>`; choosing no file is said plainly too
+  (`ui.save.why.cancelled`), since nothing has changed.
+- **Goals** are worded by `goalSentence` (`src/ui/goals.ts`): the count in brackets goes once the
+  goal is reached.
+- **The history card** lists a mission's own sources (`<root>.sources`, one to a line) and is the
+  one history sheet of the game; About shows every group of `SOURCES` and the credit for the music.

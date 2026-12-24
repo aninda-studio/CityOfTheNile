@@ -115,8 +115,10 @@ export function LensMenu({ choice, reaches, change, close }: LensMenuProps) {
         ))}
       </div>
       {choice.lens === 'flood' ? <FloodStepper choice={choice} change={change} /> : null}
-      {choice.lens === 'reach' ? <ReachChoice choice={choice} reaches={reaches} change={change} /> : null}
+      {/* What the marks on the map mean comes before the long list of services: on a phone the
+          list fills the sheet, and a legend under it would be found only by scrolling. */}
       <p class="lens-line">{t(`play.lens.${choice.lens}.d`, { n: choice.level })}</p>
+      {choice.lens === 'reach' ? <ReachChoice choice={choice} reaches={reaches} change={change} /> : null}
     </Sheet>
   );
 }
