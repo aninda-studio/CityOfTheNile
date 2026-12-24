@@ -90,6 +90,10 @@ export interface GameStorage {
   exportSave(slot: SaveSlot): Promise<StorageVerdict>;
   /** Lets the player choose a file and keeps the game in it in the slot. */
   importSave(slot: SaveSlot, content: Content, now: number): Promise<StorageVerdict>;
+  /** Writes a game that is in no slot (the game in play) to a file, as `exportSave` writes a slot. */
+  exportGame(s: GameState, savedAt: number): Promise<StorageVerdict>;
+  /** Lets the player choose a file and opens the game in it, without keeping it in any slot. */
+  importGame(content: Content, now: number): Promise<LoadResult>;
   /** Small JSON values kept beside the saves (the settings, the progress). Null if absent or unreadable. */
   readJson(name: string): unknown;
   writeJson(name: string, value: unknown): boolean;
@@ -274,11 +278,20 @@ export function createStorage(
     }
   }
 
-  /** An export file is a slot record; a bare game as `serialize` writes it is taken too. */
-  function importText(slot: SaveSlot, text: string, content: Content, now: number): StorageVerdict {
+  /**
+   * The game in the text of a file, filed under `slot`, with the game's own text. An export file is
+   * a slot record; a bare game as `serialize` writes it is taken too. The info is filled from the
+   * game itself, so a file edited by hand cannot show one thing and load another.
+   */
+  function openText(
+    slot: SaveSlot,
+    text: string,
+    content: Content,
+    now: number,
+  ): { result: LoadResult; game: string } {
     const parsed = parseRecord(text, slot);
-    if (!parsed.ok && parsed.why === 'tooNew') return refuse('tooNew');
     const game = parsed.ok ? parsed.record.game : text;
+    if (!parsed.ok && parsed.why === 'tooNew') return { result: refuse('tooNew'), game };
     const placeholder: SaveRecord = {
       app: 'nile',
       format: RECORD_FORMAT,
@@ -286,10 +299,15 @@ export function createStorage(
       game,
     };
     const opened = openGame(placeholder, content);
-    if (!opened.ok) return opened;
-    // The list is filled from the game itself, so a file edited by hand cannot show one thing and load another.
+    if (!opened.ok) return { result: opened, game };
     const savedAt = parsed.ok ? parsed.record.info.savedAt : now;
-    const record: SaveRecord = { ...placeholder, info: saveInfo(slot, opened.state, savedAt) };
+    return { result: { ...opened, info: saveInfo(slot, opened.state, savedAt) }, game };
+  }
+
+  function importText(slot: SaveSlot, text: string, content: Content, now: number): StorageVerdict {
+    const { result, game } = openText(slot, text, content, now);
+    if (!result.ok) return result;
+    const record: SaveRecord = { app: 'nile', format: RECORD_FORMAT, info: result.info, game };
     return writeText(slotKey(slot), JSON.stringify(record));
   }
 
@@ -305,6 +323,26 @@ export function createStorage(
     if (!native) return refuse('unavailable');
     const text = await native.importFile();
     return text === null ? refuse('cancelled') : importText(slot, text, content, now);
+  }
+
+  async function exportGame(s: GameState, savedAt: number): Promise<StorageVerdict> {
+    if (!native) return refuse('unavailable');
+    let game: string;
+    try {
+      game = serialize(s);
+    } catch {
+      return refuse('damaged');
+    }
+    // A file belongs to no place; it is filed under the place it is loaded into.
+    const info = saveInfo('auto', s, savedAt);
+    const record: SaveRecord = { app: 'nile', format: RECORD_FORMAT, info, game };
+    return (await native.exportFile(exportName(info), JSON.stringify(record))) ? OK : refuse('cancelled');
+  }
+
+  async function importGame(content: Content, now: number): Promise<LoadResult> {
+    if (!native) return refuse('unavailable');
+    const text = await native.importFile();
+    return text === null ? refuse('cancelled') : openText('auto', text, content, now).result;
   }
 
   function readJson(name: string): unknown {
@@ -329,6 +367,8 @@ export function createStorage(
     importText,
     exportSave,
     importSave,
+    exportGame,
+    importGame,
     readJson,
     writeJson: (name, value) => writeText(KEY_PREFIX + name, JSON.stringify(value)).ok,
   };

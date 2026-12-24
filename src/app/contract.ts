@@ -4,7 +4,7 @@
 // written by different hands against this file; see docs/design/03-interface.md.
 import type { Command, Content, Difficulty, Fx, GameState, Season, SimContext, Verdict } from '../core/types';
 
-/** Game speed: days per 0.8 seconds. 0 is paused. */
+/** Game speed: days per 0.9 seconds (`DAY_MS` in session.ts). 0 is paused. */
 export type Speed = 0 | 1 | 3 | 8;
 
 /** Where a game can be saved: the automatic save and three named places. */
@@ -74,8 +74,12 @@ export interface Session {
 
   start(missionId: string, difficulty: Difficulty, seed?: number): void;
   load(slot: SaveSlot): boolean;
+  /**
+   * Keeps the game in a place. The automatic place takes only a mission that is still being played:
+   * for one that has ended, won or lost, the answer is false and nothing is kept there.
+   */
   save(slot: SaveSlot): boolean;
-  /** Saves to the automatic slot and ends play. */
+  /** Ends play. A mission still being played is saved to the automatic slot first; a finished one is not. */
   leave(): void;
 
   speed(): Speed;

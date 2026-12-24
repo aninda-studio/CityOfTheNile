@@ -7,9 +7,9 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Progress } from '../../app/contract';
 import type { ProgressStore } from '../../app/progress';
-import type { Difficulty, GoalView } from '../../core';
+import type { Difficulty, GoalView, MissionDef } from '../../core';
 import { Glyph } from '../icons';
-import { DIFFICULTIES, difficultyLine } from './missions';
+import { DIFFICULTIES, difficultyLine, sizeLabel } from './missions';
 import { t } from './text';
 import './menus.css';
 
@@ -130,6 +130,41 @@ export function GoalList({ goals, verdicts }: GoalListProps) {
         );
       })}
     </ul>
+  );
+}
+
+export interface SizePickerProps {
+  /** The valleys for free building, in order. */
+  valleys: readonly MissionDef[];
+  /** The id of the chosen one. */
+  value: string;
+  onChange(missionId: string): void;
+}
+
+/**
+ * The valleys for free building as a choice of size, like the difficulty. With one valley there is
+ * nothing to choose and nothing is shown.
+ */
+export function SizePicker({ valleys, value, onChange }: SizePickerProps) {
+  if (valleys.length < 2) return null;
+  return (
+    <section class="m-diff" aria-label={t('ui.size.title')}>
+      <h2 class="m-label">{t('ui.size.title')}</h2>
+      <div class="m-seg">
+        {valleys.map((valley) => (
+          <button
+            type="button"
+            key={valley.id}
+            class={`choice${valley.id === value ? ' on' : ''}`}
+            data-size={valley.id}
+            aria-pressed={valley.id === value}
+            onClick={() => onChange(valley.id)}
+          >
+            {sizeLabel(valley)}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

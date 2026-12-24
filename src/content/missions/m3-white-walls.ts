@@ -29,12 +29,16 @@ const step = (name: string, done: TutorialStepDef['done'], point?: string): Tuto
 /** The year whose flood tops the bank: late enough for a gauge to stand and a town to be worth saving. */
 const HIGH_FLOOD_YEAR = 4;
 
+/**
+ * The gauge and the scribes wait on discoveries, so the steps that only explain come first and the
+ * one step that waits for a building comes after them.
+ */
 const TUTORIAL: readonly TutorialStepDef[] = [
-  step('gauge', { k: 'built', b: 'nilometer', n: 1 }, 'more'),
+  step('learn', { k: 'tap' }, 'more'),
+  step('walls', { k: 'tap' }, 'cat.works'),
+  step('office', { k: 'tap' }, 'cat.civic'),
+  step('gauge', { k: 'built', b: 'nilometer', n: 1 }, 'cat.water'),
   step('dike', { k: 'painted', tool: 'dike', n: 6 }, 'tools'),
-  step('scribes', { k: 'built', b: 'scribes', n: 1 }, 'cat.civic'),
-  step('walls', { k: 'built', b: 'whiteWalls', n: 0 }, 'cat.works'),
-  step('office', { k: 'built', b: 'expeditionOffice', n: 1 }, 'cat.civic'),
 ];
 
 export const M3_WHITE_WALLS: MissionDef = {
@@ -114,7 +118,7 @@ export const M3_WHITE_WALLS: MissionDef = {
   ],
   mastery: [
     { k: 'monument', b: 'mastaba' },
-    { k: 'before', year: 9, goal: { k: 'monument', b: 'whiteWalls' } },
+    { k: 'before', year: 7, goal: { k: 'monument', b: 'whiteWalls' } },
     { k: 'maat', n: 75, days: 200 },
   ],
   lastYear: 0,
@@ -172,10 +176,7 @@ export const M3_WHITE_WALLS: MissionDef = {
       // The high flood of the scripted year, announced as the river begins to rise.
       id: 'm3.highRiver',
       day: dayOf(HIGH_FLOOD_YEAR, 12),
-      options: [
-        option('m3.highRiver', 1, { cost: { rations: 30 }, maat: 3 }),
-        option('m3.highRiver', 2),
-      ],
+      options: [option('m3.highRiver', 1, { cost: { rations: 30 }, maat: 3 }), option('m3.highRiver', 2)],
     },
     {
       // Writing at this date: marks on jars, seals and labels (research document 2, section 7).

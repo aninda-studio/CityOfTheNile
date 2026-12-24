@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The missions: the difficulty, then the campaign in order as cards, then the valley for free
-// building. A card says where and when the mission is set, what it is about in one line, and how it
+// The missions: the difficulty, then the campaign in order as cards, then the way to free building
+// (if the content has a valley for it). A card says where and when the mission is set, what it is about in one line, and how it
 // stands: won (in how many years, on which difficulty, with which mastery goals), open, or locked
 // with the mission that opens it. Everything is read from the content, so a new mission appears here
 // by being added there.
 import { useState } from 'preact/hooks';
 import type { Progress } from '../../app/contract';
+import { readFreeChoice } from '../../app/missions';
 import type { Content, Difficulty, MissionDef } from '../../core';
 import { Glyph } from '../icons';
 import type { ScreenProps } from './index';
-import { campaign, freeMission, isFree, lockOf, oneLine, placeAndDate } from './missions';
+import { campaign, lockOf, oneLine, placeAndDate } from './missions';
 import { DifficultyPicker, Page, useProgress } from './parts';
 import { t } from './text';
 import './menus.css';
@@ -25,7 +26,7 @@ interface MissionCardProps {
   content: Content;
   progress: Progress;
   mission: MissionDef;
-  /** Its place in the campaign, from 1; 0 for free building. */
+  /** Its place in the campaign, from 1. */
   number: number;
   pick(mission: MissionDef): void;
 }
@@ -45,9 +46,7 @@ function MissionCard({ content, progress, mission, number, pick }: MissionCardPr
         onClick={() => pick(mission)}
       >
         <span class="m-card-top">
-          <span class="m-kicker">
-            {number > 0 ? t('ui.missions.number', { n: number }) : t('ui.missions.free')}
-          </span>
+          <span class="m-kicker">{t('ui.missions.number', { n: number })}</span>
           {win ? (
             <span class="m-badge m-badge-won">
               <Glyph id="tick" size={16} />
@@ -58,14 +57,12 @@ function MissionCard({ content, progress, mission, number, pick }: MissionCardPr
         </span>
         <span class="m-card-name">{t(`${mission.text}.title`)}</span>
         <span class="m-card-where">{placeAndDate(mission)}</span>
-        <span class="m-card-line">{isFree(mission) ? t('ui.missions.free.line') : oneLine(mission)}</span>
+        <span class="m-card-line">{oneLine(mission)}</span>
         {lock.open || !lock.after ? null : (
           <span class="m-card-status">{t('ui.missions.opens', { name: t(`${lock.after.text}.title`) })}</span>
         )}
         {win ? <span class="m-card-status">{wonLine(win)}</span> : null}
-        {lock.open && !win && !isFree(mission) ? (
-          <span class="m-card-status">{t('ui.missions.open')}</span>
-        ) : null}
+        {lock.open && !win ? <span class="m-card-status">{t('ui.missions.open')}</span> : null}
         {marks.length > 0 && lock.open ? (
           <span class="m-card-status m-mastery">
             <span class="m-marks" aria-hidden="true">
@@ -82,12 +79,28 @@ function MissionCard({ content, progress, mission, number, pick }: MissionCardPr
   );
 }
 
+/** The way to free building at the foot of the list: one card, whatever the number of valleys. */
+function FreeCard({ pick }: { pick(): void }) {
+  return (
+    <li>
+      <button type="button" class="m-card" data-act="free" data-state="open" onClick={pick}>
+        <span class="m-card-top">
+          <span class="m-kicker">{t('ui.missions.free')}</span>
+        </span>
+        <span class="m-card-name">{t('ui.missions.free.name')}</span>
+        <span class="m-card-line">{t('ui.missions.free.line')}</span>
+        <Glyph id="forward" class="m-card-go" />
+      </button>
+    </li>
+  );
+}
+
 export function Missions({ services, back, go, choice, choose }: ScreenProps) {
   const { content } = services.session;
   const progress = useProgress(services.progress);
   const [difficulty, setDifficulty] = useState<Difficulty>(choice?.difficulty ?? 'standard');
   const list = campaign(content);
-  const free = freeMission(content);
+  const free = readFreeChoice(services.storage, content);
 
   function pick(mission: MissionDef): void {
     choose({ missionId: mission.id, difficulty });
@@ -110,7 +123,12 @@ export function Missions({ services, back, go, choice, choose }: ScreenProps) {
           />
         ))}
         {free ? (
-          <MissionCard content={content} progress={progress} mission={free} number={0} pick={pick} />
+          <FreeCard
+            pick={() => {
+              choose(free);
+              go('briefing');
+            }}
+          />
         ) : null}
       </ol>
     </Page>

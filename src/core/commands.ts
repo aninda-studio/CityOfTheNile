@@ -18,10 +18,12 @@ import { idx, inMap, standsInFlood } from './map';
 import { rankOf } from './objectives';
 import { ensureCache, reachOfBuilding } from './pathing';
 import { makeBuilding } from './state';
+import { expeditionAway } from './trade';
 import {
   type Building,
   type BuildingDef,
   type BuildingId,
+  type BusyWith,
   type Command,
   Crop,
   CropStage,
@@ -479,9 +481,31 @@ function run(s: GameState, ctx: SimContext, cmd: Command, checkOnly: boolean): V
       return setPriority(s, cmd.order, checkOnly);
     case 'callUp':
       return setCallUp(s, cmd.mode, checkOnly);
+    case 'expedition':
+      return expedition(s, ctx, cmd, checkOnly);
     default:
       return applyWorldCommand(s, ctx, cmd, checkOnly) ?? no('unknown');
   }
+}
+
+/**
+ * Which of its two meanings `busy` has for an expedition: one to that place is away already, or
+ * (the only other cause) too few workers are free to go.
+ */
+export function expeditionBusyWith(s: GameState, dest: string): BusyWith {
+  return expeditionAway(s, dest) ? 'away' : 'noHands';
+}
+
+/** An expedition's verdict, with a `busy` told apart. What was away before the command decides. */
+function expedition(
+  s: GameState,
+  ctx: SimContext,
+  cmd: Extract<Command, { t: 'expedition' }>,
+  checkOnly: boolean,
+): Verdict {
+  const busyWith = expeditionBusyWith(s, cmd.dest);
+  const verdict = applyWorldCommand(s, ctx, cmd, checkOnly) ?? no('unknown');
+  return verdict.why === 'busy' ? { ...verdict, busyWith } : verdict;
 }
 
 /** Checks a command and, if it may be done, does it. The verdict says whether it was done, or why not. */

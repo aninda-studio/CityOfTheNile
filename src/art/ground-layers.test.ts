@@ -173,10 +173,13 @@ describe('high ground and low ground', () => {
       expect(crest - fall).toBeGreaterThan(8);
       expect(rise - fall).toBeGreaterThan(8);
     }
-    // Even a soaked crest is paler than the basin when the basin has dried right out.
+    // The two dry tones, which once were the same, are far apart.
     expect(lightness(BANK_TONES[bankTone(0, false)] ?? '')).toBeGreaterThan(
       lightness(SOIL_TONES[0] ?? '') + 30,
     );
+    // Even a soaked crest or rise is paler than the basin when the basin has dried right out.
+    expect(lightness(BANK_TONES[bankTone(100, false)] ?? '')).toBeGreaterThan(lightness(SOIL_TONES[0] ?? ''));
+    expect(lightness(BANK_TONES[bankTone(100, true)] ?? '')).toBeGreaterThan(lightness(SOIL_TONES[0] ?? ''));
   });
 
   it("paints dry high soil in the bank's own earth, and dry basin without it", () => {

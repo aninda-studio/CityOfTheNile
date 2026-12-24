@@ -4,11 +4,14 @@
 //
 // Every function here only reads the state. Text is returned as keys with arguments; an argument that
 // is itself a text key (`good.grain`, `b.mastaba`) is meant to be translated before it is put in.
+import { dayOfYear, yearOf } from './calendar';
+import { expeditionBusyWith } from './commands';
 import { K } from './constants';
 import { cardDef, cardOptionPossible, countBuilt, goodsList, tutorialNeedsTap } from './events';
 import { adminCapacityOf, adminLoadOf, checkResearch, knowledgePerDay, knows } from './knowledge';
 import { checkFestival, festivalCost, festivalDaysUntil, MAAT_PARTS, productivity } from './maat';
 import { goalFailed, rankOf } from './objectives';
+import { dateView } from './selectors';
 import {
   buyPrice,
   checkExpedition,
@@ -32,10 +35,14 @@ import type {
 } from './types';
 import type {
   CardView,
+  FloodBand,
   GoalView,
   KnowledgeView,
   Line,
+  LogView,
   MaatView,
+  PartnerClosed,
+  PastFlood,
   RequestView,
   TradeView,
   TutorialView,
@@ -190,10 +197,21 @@ function priceList(
   return goodsList(goods).map(([good]) => ({ good, price: round2(price(good)) }));
 }
 
+/** Why a partner does not call, the lasting cause first: no dock, boats not known, the dock not staffed. */
+function partnerClosed(s: GameState, p: PartnerDef): PartnerClosed | null {
+  if (partnerOpen(s, p)) return null;
+  if (!hasDock(s)) return 'noDock';
+  if (p.needsDiscovery !== undefined && !knows(s, p.needsDiscovery)) return 'needsDiscovery';
+  return 'dockIdle';
+}
+
 function partnerView(s: GameState, ctx: SimContext, p: PartnerDef): TradeView['partners'][number] {
+  const closed = partnerClosed(s, p);
   return {
     id: p.id,
-    open: partnerOpen(s, p),
+    open: closed === null,
+    closed,
+    needs: closed === 'needsDiscovery' ? (p.needsDiscovery ?? null) : null,
     nextVisit: daysToVisit(s, p),
     sells: priceList(p.sells, (good) => buyPrice(s, ctx, p, good)),
     buys: priceList(p.buys, (good) => sellPrice(s, ctx, p, good)),
@@ -206,6 +224,7 @@ function expeditionView(s: GameState, ctx: SimContext, e: ExpeditionDef): TradeV
     id: e.id,
     open: verdict.ok,
     why: verdict.why,
+    ...(verdict.why === 'busy' ? { busyWith: expeditionBusyWith(s, e.id) } : {}),
     days: e.days,
     workers: e.workers,
     rations: e.rations,
@@ -224,6 +243,60 @@ export function tradeView(s: GameState, ctx: SimContext): TradeView {
     hasOffice: hasOffice(s),
     expeditions: ctx.mission.expeditions.map((e) => expeditionView(s, ctx, e)),
   };
+}
+
+// ---------------------------------------------------------------- the record: past floods and the log
+
+const BAND_LOW_UNDER = 12;
+const BAND_HIGH_OVER = 16;
+/** From this many cubits a flood is a good one (gladness and better). */
+const BAND_GOOD_FROM = 14;
+
+/** The name of a flood's height on the game's scale: its whole cubits decide. */
+export function floodBand(peak: number): FloodBand {
+  const cubits = Math.floor(peak + 1e-9);
+  if (cubits < BAND_LOW_UNDER) return 'low';
+  if (cubits > BAND_HIGH_OVER) return 'high';
+  return cubits as FloodBand;
+}
+
+function pastFlood(year: number, peak: number): PastFlood {
+  const band = floodBand(peak);
+  const tone = band === 'low' || band === 'high' ? 'bad' : band >= BAND_GOOD_FROM ? 'good' : 'warn';
+  return { year, peak, band, tone };
+}
+
+/** True once this year's flood has reached its peak, so that its height is no longer a secret. */
+function peakKnown(s: GameState): boolean {
+  return dayOfYear(s.day) >= K.riseEnd;
+}
+
+/**
+ * The floods so far, oldest first: one for each year that has ended, and this year's once its peak
+ * has been reached (a mission that begins after the flood has its first report instead).
+ */
+export function floodRecord(s: GameState, _ctx: SimContext): PastFlood[] {
+  const floods = s.flood.history.map((peak, i) => pastFlood(i + 1, peak));
+  const year = yearOf(s.day);
+  if (floods.length >= year) return floods;
+  const report = s.flood.lastReport;
+  if (peakKnown(s)) floods.push(pastFlood(year, s.flood.peak));
+  else if (report && report.year === year) floods.push(pastFlood(year, report.peak));
+  return floods;
+}
+
+/** The newest `limit` events, newest first, and how many older ones the game still remembers. */
+export function logView(s: GameState, _ctx: SimContext, limit = 60): LogView {
+  const log = s.events.log;
+  const shown = Math.max(0, Math.floor(limit));
+  const entries = (shown > 0 ? log.slice(-shown) : [])
+    .reverse()
+    .map((entry) => ({ date: dateView(entry.day), line: lineOf(entry.key, entry.args) }));
+  return { entries, older: Math.max(0, log.length - entries.length) };
+}
+
+function lineOf(key: string, args: Args | undefined): Line {
+  return args ? { key, args: { ...args } } : { key };
 }
 
 // ---------------------------------------------------------------- decision cards

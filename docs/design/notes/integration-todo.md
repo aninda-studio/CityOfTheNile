@@ -73,3 +73,11 @@ The designer keeps this list. Each line is a change that fell between two packag
 - The back-button test now taps `[data-act="leave-sure"]` (done by the designer on 24 December 2026).
 - `tests/unit/input/placement.test.ts` and `tests/unit/app/session.test.ts` ("takes back a painting") were put right by the designer on 24 December 2026: all 1,073 unit tests passed and the type check was clean at 12:05 UTC.
 
+## From missions 1 to 4 (24 December 2026)
+
+- Interface: the history card shows a mission's sources as paragraphs (`mission.<id>.sources`); `MISSION_SOURCES[id]` in `src/content/missions/sources.ts` holds them as a list, if a proper list reads better.
+- Interface: while a building is being placed, say at how many cubits its ground floods ("This ground floods at 16 cubits"), so that a player can keep off the water's edge.
+- Rules: a tutorial step that is complete when a building site is placed (today a step can wait only for a finished building, so the steps for the White Walls and the Step Pyramid are "read and continue").
+- Tests: the tutorial texts name the bottom bar's labels (Homes, Food, Water, Materials, Crafts, Stores, Town, Gods, Works, Tools, More). Add a test that every label a tutorial text names in that way exists in the interface's table, so that a renamed label cannot strand a tutorial.
+- Rules, for the package that follows the missions: in mission 3's high flood the test player still loses about 22 buildings, mostly homes at the water's edge. The first homes that `newGame` lays and the test player's homes should stand at least one tile back from the river wherever the bank is wide enough, leaving room for a dike.
+

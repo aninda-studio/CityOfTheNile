@@ -462,7 +462,14 @@ export function findSpot(s: GameState, ctx: SimContext, type: BuildingId, where:
 const REACH_IN_HAND = 10;
 
 /** True if a granary or the town centre reaches some tile of the footprint, with steps to spare. */
-export function foodReaches(s: GameState, ctx: SimContext, x: number, y: number, w: number, h: number): boolean {
+export function foodReaches(
+  s: GameState,
+  ctx: SimContext,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): boolean {
   const limit = maxReachRadius(ctx.content, 'granary') * 2 - REACH_IN_HAND;
   for (let ty = y; ty < y + h; ty++) {
     for (let tx = x; tx < x + w; tx++) {

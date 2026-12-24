@@ -741,6 +741,18 @@ export function labourView(s: GameState, _ctx: SimContext): LabourView {
     farmHands: lab.farmHands,
     farmDemand: fieldDemand(s),
     note: labourNote(s),
+    callUpCost: callUpCost(s),
+  };
+}
+
+/** What the crews at the great works eat today, and what a call-up all year does to ma'at. */
+function callUpCost(s: GameState): LabourView['callUpCost'] {
+  const hands = Math.max(0, s.labour.worksHands);
+  return {
+    hands,
+    rations: hands * K.rationsPerWorksDay,
+    handsPerRation: 1 / K.rationsPerWorksDay,
+    maatAllYear: K.callUpAlwaysMaat,
   };
 }
 

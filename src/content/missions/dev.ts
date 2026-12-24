@@ -9,6 +9,7 @@ import { DISCOVERY_ORDER } from '../discoveries';
 export const DEV_MISSION: MissionDef = {
   id: 'dev',
   order: 99,
+  hidden: true,
   text: 'mission.free',
   yearBC: 2500,
   seed: 20261223,

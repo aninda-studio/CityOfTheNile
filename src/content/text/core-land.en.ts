@@ -106,7 +106,7 @@ export const TEXT: Record<string, string> = {
   'b.pyramid': 'Pyramid',
   'b.pyramid.d': 'A smooth-sided royal tomb of stone: the work of many years.',
   'b.sunTemple': 'Sun temple',
-  'b.sunTemple.d': 'An open court and a squat obelisk raised to the sun god.',
+  'b.sunTemple.d': 'A court with an altar and an obelisk of masonry.',
   'b.greatTemple': 'Great temple',
   'b.greatTemple.d': 'A temple of terraces and columns, built in stages.',
   'b.rockTomb': 'Rock-cut tomb',

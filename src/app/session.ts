@@ -2,7 +2,7 @@
 //
 // The running game. The session owns the state, turns real time into game days, applies the
 // player's commands, hands the simulation's effects to whoever listens, saves at each new season
-// and keeps what is needed to take back the last placement. It knows nothing of the screen: the
+// (while the mission is still being played) and keeps what is needed to take back the last placement. It knows nothing of the screen: the
 // play screen calls `advance` every frame and reads the state through the views.
 import type { AlertKind, Command, Content, Fx, Game, GameState, SimContext, Verdict } from '../core';
 import {
@@ -34,7 +34,13 @@ const SERIOUS_ALERTS: readonly AlertKind[] = ['hunger', 'strike', 'floodDamage']
 const DAY_EPS = 1e-9;
 
 export interface SessionDeps {
-  storage: Pick<GameStorage, 'save' | 'load'>;
+  /**
+   * Where games are kept. `remove` lets the session clear the automatic save when its game ends;
+   * `exportGame` and `importGame` carry a game to and from a file. A store without them (a test's)
+   * simply cannot do those things.
+   */
+  storage: Pick<GameStorage, 'save' | 'load'> &
+    Partial<Pick<GameStorage, 'remove' | 'exportGame' | 'importGame'>>;
   /** Read each time it matters, so a change in the settings screen is followed at once. */
   settings: { get(): Settings };
   /** Where a won mission is noted. Null keeps no progress (tests, the self-test). */
@@ -47,6 +53,8 @@ export interface SessionDeps {
 interface Internals {
   stepDays(days: number): number;
   problem(): StorageVerdict | null;
+  saveToFile(): Promise<boolean>;
+  loadFromFile(): Promise<boolean>;
 }
 
 const INTERNALS = new WeakMap<Session, Internals>();
@@ -82,6 +90,8 @@ export function createSession(content: Content, deps: SessionDeps): Session {
   /** The game as it was just before the last placement or painting, and the day that was done. */
   let undoShot: { day: number; text: string } | null = null;
   let problem: StorageVerdict | null = null;
+  /** True while the automatic save holds this very game: loaded from it, or written to it since. */
+  let autoIsOurs = false;
   const listeners = new Set<() => void>();
   const fxListeners = new Set<(fx: Fx, s: GameState) => void>();
 
@@ -107,8 +117,9 @@ export function createSession(content: Content, deps: SessionDeps): Session {
     return s.events.cards.length > 0;
   }
 
-  function begin(next: Game): void {
+  function begin(next: Game, fromAuto = false): void {
     game = next;
+    autoIsOurs = fromAuto;
     // What happened before play began (the first flood, an earlier sitting) is not news.
     next.state.fx.length = 0;
     owed = 0;
@@ -117,11 +128,31 @@ export function createSession(content: Content, deps: SessionDeps): Session {
     changed();
   }
 
+  const finished = (g: Game): boolean => g.state.outcome !== 'playing';
+
+  /**
+   * The automatic save is the game in progress, which "Continue" goes back to. A mission that has
+   * ended, won or lost, is not in progress: it is never written there, and what was written of it
+   * before goes when it ends. The player's own places take any game.
+   */
   function save(slot: SaveSlot): boolean {
     if (!game) return false;
+    if (slot === 'auto' && finished(game)) {
+      forgetAuto();
+      problem = null;
+      return false;
+    }
     const verdict = deps.storage.save(slot, game.state, deps.now());
     problem = verdict.ok ? null : verdict;
+    if (slot === 'auto' && verdict.ok) autoIsOurs = true;
     return verdict.ok;
+  }
+
+  /** Clears the automatic save if it holds this game; another game's is left alone. */
+  function forgetAuto(): void {
+    if (!autoIsOurs) return;
+    deps.storage.remove?.('auto');
+    autoIsOurs = false;
   }
 
   /**
@@ -144,6 +175,7 @@ export function createSession(content: Content, deps: SessionDeps): Session {
     if (ended) {
       speed = 0;
       owed = 0;
+      forgetAuto();
     } else if ((cardCame || alertCame) && speed > 1 && deps.settings.get().autoSlow) {
       speed = 1;
     }
@@ -229,6 +261,27 @@ export function createSession(content: Content, deps: SessionDeps): Session {
       return false;
     }
     problem = null;
+    begin({ state: result.state, ctx: makeContext(content, result.state) }, slot === 'auto');
+    return true;
+  }
+
+  /** Writes the game in play to a file the player chooses. */
+  async function saveToFile(): Promise<boolean> {
+    if (!game || !deps.storage.exportGame) return false;
+    const verdict = await deps.storage.exportGame(game.state, deps.now());
+    problem = verdict.ok ? null : verdict;
+    return verdict.ok;
+  }
+
+  /** Lets the player choose a file and plays the game in it. The game in play is left alone if it cannot be read. */
+  async function loadFromFile(): Promise<boolean> {
+    if (!deps.storage.importGame) return false;
+    const result = await deps.storage.importGame(content, deps.now());
+    if (!result.ok) {
+      problem = result;
+      return false;
+    }
+    problem = null;
     begin({ state: result.state, ctx: makeContext(content, result.state) });
     return true;
   }
@@ -294,7 +347,7 @@ export function createSession(content: Content, deps: SessionDeps): Session {
     undo,
     canUndo,
   };
-  INTERNALS.set(session, { stepDays, problem: () => problem });
+  INTERNALS.set(session, { stepDays, problem: () => problem, saveToFile, loadFromFile });
   return session;
 }
 
@@ -313,6 +366,22 @@ export function fastForward(session: Session, days: number): number {
  */
 export function lastProblem(session: Session): StorageVerdict | null {
   return INTERNALS.get(session)?.problem() ?? null;
+}
+
+/**
+ * Writes the game in play to a file the player chooses (Android) or downloads (a browser). False if
+ * it was not written; `lastProblem` then says why (`cancelled` if the player chose no file).
+ */
+export function saveToFile(session: Session): Promise<boolean> {
+  return INTERNALS.get(session)?.saveToFile() ?? Promise.resolve(false);
+}
+
+/**
+ * Lets the player choose a file and plays the game in it. False if no game was loaded: the game in
+ * play then goes on untouched, and `lastProblem` says why.
+ */
+export function loadFromFile(session: Session): Promise<boolean> {
+  return INTERNALS.get(session)?.loadFromFile() ?? Promise.resolve(false);
 }
 
 /**

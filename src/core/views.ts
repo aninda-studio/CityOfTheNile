@@ -6,6 +6,7 @@ import type {
   Alert,
   BuildCategory,
   BuildingId,
+  BusyWith,
   DiscoveryId,
   FloodReport,
   GoodId,
@@ -179,6 +180,17 @@ export interface LabourView {
   farmDemand: number;
   /** A sentence for the season, for example "The fields are under water: farmers are free." */
   note: Line;
+  /** What the call-up costs, for the panel to put into words. */
+  callUpCost: {
+    /** Hands at the great works today. */
+    hands: number;
+    /** Rations those hands eat today. */
+    rations: number;
+    /** How many hands one ration feeds for a day. */
+    handsPerRation: number;
+    /** What a call-up that runs all year adds to ma'at (a negative number). */
+    maatAllYear: number;
+  };
 }
 
 export interface MaatView {
@@ -227,6 +239,12 @@ export interface TradeView {
   partners: {
     id: string;
     open: boolean;
+    /**
+     * Why the partner does not call, or null while it does: no dock stands, the dock has no workers
+     * today, or the boats it sails in are not known yet (`needs` then names the discovery).
+     */
+    closed: PartnerClosed | null;
+    needs: DiscoveryId | null;
     nextVisit: number; // days
     sells: { good: GoodId; price: number }[];
     buys: { good: GoodId; price: number }[];
@@ -237,6 +255,8 @@ export interface TradeView {
     id: string;
     open: boolean;
     why: Why;
+    /** Only with `why: 'busy'`: whether it is away already or too few workers are free. */
+    busyWith?: BusyWith;
     days: number;
     workers: number;
     rations: number;
@@ -245,6 +265,34 @@ export interface TradeView {
     /** Days left if one is under way, otherwise -1. */
     daysLeft: number;
   }[];
+}
+
+/** Why a trade partner does not call. */
+export type PartnerClosed = 'noDock' | 'dockIdle' | 'needsDiscovery';
+
+/**
+ * The name of a flood's height on the game's own scale: under 12 cubits, one name for each whole
+ * cubit from 12 to 16, and 17 or more. The words are the text keys `flood.band.<band>`.
+ */
+export type FloodBand = 'low' | 12 | 13 | 14 | 15 | 16 | 'high';
+
+/** One flood of the record. */
+export interface PastFlood {
+  /** The year of the mission, from 1. */
+  year: number;
+  /** Its peak in cubits. */
+  peak: number;
+  band: FloodBand;
+  /** Gladness and better are good years; famine and hunger are lean; the two ends are trouble. */
+  tone: 'good' | 'warn' | 'bad';
+}
+
+/** What has happened, for the log panel. */
+export interface LogView {
+  /** The newest events first, each with its date and its sentence as a line. */
+  entries: { date: DateView; line: Line }[];
+  /** How many older events there are than those listed. */
+  older: number;
 }
 
 export interface CardView {

@@ -2,13 +2,22 @@
 //
 // The briefing: where and when the mission is set, the situation, the goals as the game itself words
 // them, the way to the history card, and Start. For free building, which is reached straight from
-// the title, the difficulty is chosen here.
+// the title, the size of the valley (if there is more than one) and the difficulty are chosen here.
 import { useMemo, useState } from 'preact/hooks';
+import { type FreeChoice, rememberFreeChoice } from '../../app/missions';
 import type { GoalView } from '../../core';
 import { HistorySheet } from './HistoryCard';
 import type { ScreenProps } from './index';
-import { difficultyLine, goalsBefore, isFree, lockOf, missionOf, placeAndDate } from './missions';
-import { DifficultyPicker, GoalList, Page, Paragraphs, useProgress } from './parts';
+import {
+  difficultyLine,
+  freeValleys,
+  goalsBefore,
+  isFree,
+  lockOf,
+  missionOf,
+  placeAndDate,
+} from './missions';
+import { DifficultyPicker, GoalList, Page, Paragraphs, SizePicker, useProgress } from './parts';
 import { t } from './text';
 import './menus.css';
 
@@ -33,6 +42,18 @@ export function Briefing({ services, back, choice, choose, start }: ScreenProps)
   }
 
   const lock = lockOf(content, progress, mission);
+  const free = isFree(mission);
+
+  /** Free building: the valley and the difficulty are chosen here, and kept for the next time. */
+  function chooseFree(next: FreeChoice): void {
+    rememberFreeChoice(services.storage, next);
+    choose(next);
+  }
+
+  function onStart(missionId: string): void {
+    if (free) rememberFreeChoice(services.storage, { missionId, difficulty });
+    setProblem(start(missionId, difficulty));
+  }
   const main = goals.filter((goal) => !goal.mastery);
   const mastery = goals.filter((goal) => goal.mastery);
   const footer = (
@@ -45,7 +66,7 @@ export function Briefing({ services, back, choice, choose, start }: ScreenProps)
         class="btn primary"
         data-act="start"
         disabled={!lock.open}
-        onClick={() => setProblem(start(mission.id, difficulty))}
+        onClick={() => onStart(mission.id)}
       >
         {t('ui.briefing.start')}
       </button>
@@ -80,11 +101,18 @@ export function Briefing({ services, back, choice, choose, start }: ScreenProps)
           <GoalList goals={mastery} />
         </section>
       ) : null}
-      {isFree(mission) ? (
-        <DifficultyPicker
-          value={difficulty}
-          onChange={(d) => choose({ missionId: mission.id, difficulty: d })}
-        />
+      {free ? (
+        <>
+          <SizePicker
+            valleys={freeValleys(content)}
+            value={mission.id}
+            onChange={(missionId) => chooseFree({ missionId, difficulty })}
+          />
+          <DifficultyPicker
+            value={difficulty}
+            onChange={(d) => chooseFree({ missionId: mission.id, difficulty: d })}
+          />
+        </>
       ) : (
         <section class="m-section">
           <h2 class="m-label">{t('ui.briefing.difficulty', { name: `ui.diff.${difficulty}` })}</h2>

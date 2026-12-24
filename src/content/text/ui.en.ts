@@ -38,6 +38,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.diff.gentle': 'Gentle',
   'ui.diff.standard': 'Standard',
   'ui.diff.hard': 'Hard',
+  'ui.size.title': 'Size of the valley',
   'ui.diff.same': 'The river, the stores and the patience of the people are as each mission sets them.',
   'ui.diff.flood.less': 'A calmer river: floods stray {n}% less from the ordinary.',
   'ui.diff.flood.more': 'A wilder river: floods stray {n}% further from the ordinary.',
@@ -57,6 +58,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.missions.opens': 'Opens when you have won "{name}".',
   'ui.missions.mastery': 'Mastery goals: {done} of {total}',
   'ui.missions.free': 'Free building',
+  'ui.missions.free.name': 'A valley of your own',
   'ui.missions.free.line': 'A valley to build in as you please, at your own pace.',
   'ui.missions.none': 'The missions are not in this version of the game yet.',
 

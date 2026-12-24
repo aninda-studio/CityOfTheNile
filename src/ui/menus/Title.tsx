@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The title: the game's name on a plaque over a small living valley, and the ways into the game.
-// Continue shows only when there is an automatic save, and says which game it is.
+// Continue shows only when there is an automatic save (a mission still being played), and says
+// which game it is. Free building shows only when the content has a valley for it.
 import { useState } from 'preact/hooks';
 import type { SaveInfo } from '../../app/contract';
+import { readFreeChoice } from '../../app/missions';
 import { lastProblem } from '../../app/session';
 import type { Content } from '../../core';
 import { yearOf } from '../../core';
 import { useSettings } from '../hooks';
 import type { ScreenProps } from './index';
-import { freeMission, peopleLine, savedMission } from './missions';
+import { peopleLine, savedMission } from './missions';
 import { whyLine } from './Saves';
 import { TitleValley } from './TitleValley';
 import { t } from './text';
@@ -28,7 +30,8 @@ export function Title({ services, go, choose, resume }: ScreenProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const auto = storage.slots().find((status) => status.slot === 'auto');
   const saved = auto?.info ?? null;
-  const free = freeMission(session.content);
+  // Free building is offered only when the content has a valley for it; it opens with the last choice.
+  const free = readFreeChoice(storage, session.content);
   // A save that is there but cannot be read is said at once, not found out by a missing button.
   const unreadable = auto && auto.problem !== 'none' && auto.problem !== 'empty' ? auto.problem : null;
 
@@ -38,7 +41,7 @@ export function Title({ services, go, choose, resume }: ScreenProps) {
 
   function onFree(): void {
     if (!free) return;
-    choose({ missionId: free.id, difficulty: 'standard' });
+    choose(free);
     go('briefing');
   }
 
@@ -78,7 +81,7 @@ export function Title({ services, go, choose, resume }: ScreenProps) {
             {t('ui.title.missions')}
           </button>
           {free ? (
-            <button type="button" class="btn m-wide" data-act="free" data-mission={free.id} onClick={onFree}>
+            <button type="button" class="btn m-wide" data-act="free" onClick={onFree}>
               {t('ui.title.free')}
             </button>
           ) : null}

@@ -2,9 +2,10 @@
 //
 // Campaign progress: which missions have been won, at what difficulty, with which mastery goals and
 // in how many years. Kept on the device between games.
-import type { Content, Difficulty, GameState } from '../core';
+import type { Content, Difficulty, GameState, MissionDef } from '../core';
 import { DIFF_INDEX, yearOf } from '../core';
 import type { Progress } from './contract';
+import { campaign, freeValleys } from './missions';
 import type { GameStorage } from './storage';
 
 /** The name the progress is kept under (see `GameStorage.readJson`). */
@@ -83,14 +84,23 @@ function sameWin(a: Win | undefined, b: Win): boolean {
 }
 
 /**
- * May this mission be played? The first two of the campaign are always open; each later one opens
- * when the mission before it has been won.
+ * May this mission be played? A valley for free building always. Of the campaign the first two are
+ * always open, and each later one opens when the mission before it has been won. A hidden mission is
+ * not part of the campaign and is never open to a player.
  */
 export function missionOpen(content: Content, progress: Progress, missionId: string): boolean {
-  const inOrder = [...content.missions].sort((a, b) => a.order - b.order);
-  const at = inOrder.findIndex((m) => m.id === missionId);
+  if (freeValleys(content).some((m) => m.id === missionId)) return true;
+  const list = campaign(content);
+  const at = list.findIndex((m) => m.id === missionId);
   if (at < 0) return false;
-  return at < OPEN_FROM_START || inOrder[at - 1].id in progress.won;
+  return at < OPEN_FROM_START || list[at - 1].id in progress.won;
+}
+
+/** The campaign mission that must be won to open this one, or null if nothing would open it. */
+export function opensAfter(content: Content, missionId: string): MissionDef | null {
+  const list = campaign(content);
+  const at = list.findIndex((m) => m.id === missionId);
+  return at >= OPEN_FROM_START ? list[at - 1] : null;
 }
 
 export function createProgress(storage: Pick<GameStorage, 'readJson' | 'writeJson'>): ProgressStore {

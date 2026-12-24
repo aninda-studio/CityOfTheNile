@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Mission 5: Giza in the reign of Khufu, c. 2570 BC. The greatest of the pyramids: stone from the
+// quarries beside it, fine white stone by boat, granite by expedition from Abu, and crews that must
+// be fed all the while.
+//
+// History (docs/research/egypt/02, section 8; 07, sections 1 and 3; 08, A1): firm on the size of the
+// pyramid, on where its stone came from and on the boats (the logbook of the inspector Merer, whose
+// crew of about 40 carried white limestone from Tura late in the reign). Not found: where Khufu's own
+// builders lived (the excavated town is that of the next two reigns), how many they were (modern
+// estimates run from 10,000 to 40,000) and how the upper courses were raised. The date holds only
+// on the Oxford dates the research uses (Khufu c. 2589 to 2566 BC). No Sphinx and no other pyramid
+// stood on the plateau yet.
+import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+
+const TEXT = 'mission.m5';
+
+const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({
+  key: `card.${id}.o${n}`,
+  ...effects,
+});
+
+/** The day of the game on which a day of a year falls (years and days counted from 1). */
+const dayOf = (year: number, dayOfYear: number): number => (year - 1) * 365 + dayOfYear - 1;
+
+const step = (name: string, done: TutorialStepDef['done'], point?: string): TutorialStepDef => ({
+  id: `${TEXT}.tut.${name}`,
+  done,
+  point,
+});
+
+const TUTORIAL: readonly TutorialStepDef[] = [
+  step('scale', { k: 'tap' }, 'cat.works'),
+  step('granite', { k: 'built', b: 'expeditionOffice', n: 1 }, 'cat.civic'),
+  step('boats', { k: 'tap' }, 'more'),
+];
+
+export const M5_GIZA: MissionDef = {
+  id: 'm5',
+  order: 5,
+  text: TEXT,
+  yearBC: 2570,
+  seed: 2570,
+  // The west bank below the plateau: the widest plain of the campaign so far, to feed the crews; a
+  // deep shelf of desert for the pyramid; and limestone in the rock beside it, where the core stone
+  // of the real pyramid was cut. There is no granite here: it comes from Abu.
+  map: {
+    w: 88,
+    h: 104,
+    riverAt: 0.7,
+    riverWidth: 5,
+    meander: 0.4,
+    plainWest: 28,
+    plainEast: 9,
+    desertWest: 16,
+    desertEast: 5,
+    marsh: 0.4,
+    mounds: 3,
+    trees: 8,
+    limestone: 6,
+    granite: 0,
+    shape: 'valley',
+  },
+  start: {
+    people: 80,
+    stock: {
+      grain: 600,
+      fish: 80,
+      rations: 120,
+      reeds: 120,
+      mudbrick: 320,
+      wood: 100,
+      limestone: 200,
+      pottery: 30,
+      linen: 16,
+      papyrus: 14,
+      copper: 12,
+      tools: 14,
+    },
+    // Everything the builders of Saqqara knew. Copper tools are old by now (ruling 12).
+    known: [
+      'nilometer',
+      'recordKeeping',
+      'pottersWheel',
+      'brickMoulds',
+      'copperTools',
+      'stoneMasonry',
+      'oxPlough',
+      'granaryDesign',
+      'sledge',
+      'weights',
+      'medicine',
+      'ramps',
+    ],
+    deben: 100,
+  },
+  allowed: {
+    buildings: [
+      'house',
+      'granary',
+      'fishery',
+      'garden',
+      'pasture',
+      'dateGrove',
+      'bakery',
+      'well',
+      'nilometer',
+      'reedCutter',
+      'brickyard',
+      'woodcutter',
+      'quarry',
+      'potter',
+      'weaver',
+      'papyrusMaker',
+      'coppersmith',
+      'storehouse',
+      'market',
+      'dock',
+      'ferry',
+      'scribes',
+      'court',
+      'physician',
+      'guardPost',
+      'expeditionOffice',
+      'shrine',
+      'temple',
+      'cemetery',
+      'mastaba',
+      'pyramid',
+    ],
+    discoveries: [
+      'nilometer',
+      'recordKeeping',
+      'pottersWheel',
+      'brickMoulds',
+      'copperTools',
+      'stoneMasonry',
+      'oxPlough',
+      'granaryDesign',
+      'sledge',
+      'weights',
+      'medicine',
+      'ramps',
+      'plankBoats',
+      'starCalendar',
+    ],
+    maxHouseLevel: 4,
+    paint: ['road', 'grain', 'flax', 'dike', 'canal', 'erase'],
+  },
+  flood: { mean: 15, spread: 1.4 },
+  goals: [
+    { k: 'monument', b: 'pyramid' },
+    { k: 'homes', level: 3, n: 40 },
+    { k: 'maat', n: 60, days: 360 },
+    { k: 'stock', good: 'granite', n: 150 },
+  ],
+  mastery: [
+    { k: 'before', year: 9, goal: { k: 'monument', b: 'pyramid' } },
+    { k: 'deliver', request: 'm5.harbour' },
+    { k: 'rank', n: 3 },
+  ],
+  lastYear: 0,
+  partners: [
+    {
+      id: 'm5.delta',
+      sells: { grain: 1.1, flax: 1.1, wood: 1.2 },
+      buys: { linen: 1, pottery: 1, papyrus: 1.1 },
+      every: 60,
+      capacity: 320,
+    },
+    {
+      id: 'm5.south',
+      sells: { grain: 1.2, linen: 1.2, pottery: 1.1 },
+      buys: { rations: 0.9, papyrus: 1, linen: 0.9 },
+      every: 75,
+      capacity: 320,
+    },
+  ],
+  expeditions: [
+    {
+      // Merer's crew of about 40 carried white limestone from Tura to the pyramid, two or three
+      // round trips every ten days (document 7, section 3.2). The boats come late in the work, as
+      // the casing stone did, so they wait for the discovery; the history card says that boats of
+      // planks were in fact older than Khufu.
+      id: 'm5.tura',
+      days: 20,
+      workers: 40,
+      rations: 80,
+      cost: { wood: 6 },
+      returns: { limestone: 320 },
+      risk: 0.1,
+      needsDiscovery: 'plankBoats',
+    },
+    {
+      // Granite for the king's chamber came by barge from the far south, over 900 km (document 7).
+      id: 'm5.abu',
+      days: 110,
+      workers: 50,
+      rations: 150,
+      cost: { wood: 20 },
+      returns: { granite: 160 },
+      risk: 0.2,
+    },
+    {
+      // Royal inscriptions in Sinai speak of turquoise and copper (document 5, section 7).
+      id: 'm5.sinai',
+      days: 100,
+      workers: 25,
+      rations: 50,
+      cost: { pottery: 6 },
+      returns: { copper: 40 },
+      risk: 0.2,
+    },
+  ],
+  requests: [
+    {
+      // Merer's log names a harbour below the plateau where the stone boats unloaded.
+      id: 'm5.harbour',
+      day: dayOf(3, 150),
+      good: 'rations',
+      n: 150,
+      days: 240,
+      reward: { maat: 5, goods: { limestone: 300 } },
+      penalty: { maat: -4 },
+    },
+  ],
+  cards: [
+    {
+      // Officials were buried beside the king's pyramid (document 2, section 8); the asking is the game's.
+      id: 'm5.tombPlot',
+      chance: 0.35,
+      minYear: 2,
+      needsBuilding: 'quarry',
+      options: [
+        option('m5.tombPlot', 1, { cost: { mudbrick: 80 }, maat: 4 }),
+        option('m5.tombPlot', 2, { maat: 1 }),
+        option('m5.tombPlot', 3, { maat: -2 }),
+      ],
+    },
+    {
+      // The skeletons of pyramid builders show worn backs and healed injuries (document 7, section 3.5).
+      id: 'm5.hurt',
+      chance: 0.35,
+      minYear: 2,
+      needsBuilding: 'bakery',
+      options: [
+        option('m5.hurt', 1, { cost: { rations: 40, linen: 4 }, maat: 5 }),
+        option('m5.hurt', 2, { cost: { grain: 40 }, maat: 2 }),
+        option('m5.hurt', 3, { maat: -4 }),
+      ],
+    },
+  ],
+  tutorial: TUTORIAL,
+  historyCards: [
+    'b.pyramid.h',
+    'good.granite.h',
+    'b.quarry.h',
+    'disc.ramps.h',
+    'note.labour',
+    'b.expeditionOffice.h',
+    'note.sources.early',
+    'note.sources.monuments',
+  ],
+};

@@ -504,6 +504,12 @@ export interface TutorialStepDef {
 export interface MissionDef {
   id: string;
   order: number;
+  /**
+   * True for a mission that is never shown to a player: a fixture for tests, the test player and the
+   * self-test (the development mission). No menu, list, title picture, campaign order, lock rule or
+   * "next mission" shows or counts a hidden mission; it can still be started by its id.
+   */
+  hidden?: boolean;
   /** Text key root: `${text}.title`, `.place`, `.date`, `.brief`, `.changed`, `.after`. */
   text: string;
   yearBC: number;
@@ -539,6 +545,14 @@ export interface MissionDef {
   requests: readonly RequestDef[];
   cards: readonly CardDef[];
   tutorial?: readonly TutorialStepDef[];
+  /**
+   * What the mission's history card shows after its own three parts (`${text}.known`, `.unsure` and
+   * `.changed`), as text keys in the order they are shown. A key that is the title of a group of
+   * sources (`note.sources.<subject>`, see src/content/sources.ts) lists that group's works; any
+   * other key that has text is shown as a note under the name of its subject: `b.<id>.h` for a
+   * building, `good.<id>.h` for a good, `disc.<id>.h` for a discovery, `note.<name>` for a note that
+   * stands alone. A key without text is left out.
+   */
   historyCards: readonly string[];
 }
 
@@ -850,9 +864,18 @@ export type Why =
   | 'tooSoon'
   | 'unknown';
 
+/**
+ * The two things `busy` can mean for an expedition: it is away already, or too few workers are free
+ * to go with it. (They are told apart beside `why`, not inside it: `busy` keeps its meaning for
+ * everything that already reads it.)
+ */
+export type BusyWith = 'away' | 'noHands';
+
 export interface Verdict {
   ok: boolean;
   why: Why;
+  /** With `why: 'busy'` from `checkCommand` or `applyCommand` for an expedition: which of the two it is. */
+  busyWith?: BusyWith;
 }
 
 export interface PlacementCheck extends Verdict {

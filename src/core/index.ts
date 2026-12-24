@@ -20,8 +20,11 @@ export {
 } from './selectors';
 export {
   cardView,
+  floodBand,
+  floodRecord,
   goalViews,
   knowledgeView,
+  logView,
   maatView,
   requestViews,
   tradeView,

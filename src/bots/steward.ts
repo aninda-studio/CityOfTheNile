@@ -38,8 +38,8 @@ import {
   holdFestival,
   learn,
   meetRequests,
-  sendExpeditions,
   mindWorkplaces,
+  sendExpeditions,
   setCallUp,
   trade,
   worksAskedFor,
@@ -827,7 +827,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const templeAsked = asking('line.advicePlace:b.temple');
     // A great work of stone eats more than one quarry cuts; the second waits for the first to work.
     const quarries = worksLack('limestone') && see.running('quarry') > 0 ? 2 : 1;
+    // Stone cut across the river reaches no store: the town's own bank comes first.
     more('quarry', stoneAsked || templeAsked.length > 0 ? quarries : 0, () => [
+      { near: centre(), within: 60, far: true, ok: onTownBank },
       { near: centre(), within: 60, far: true },
     ]);
     serviceFor(list, 'physician', asking('line.advicePlace:b.physician'));

@@ -153,7 +153,7 @@ export const M2_NEKHEN: MissionDef = {
       ],
     },
     {
-      // Wild animals were buried in the leaders' cemetery (the same section).
+      // Wild animals were buried at Nekhen about this time, a hartebeest among them (the same section).
       id: 'm2.wildAnimal',
       chance: 0.3,
       minYear: 2,

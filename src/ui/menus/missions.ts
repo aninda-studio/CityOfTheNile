@@ -1,59 +1,48 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // What the menus need to know about missions, read from the content as data: which are the
-// campaign's and which is the valley for free building, what opens a locked one, what a difficulty
-// changes, and how a mission's goals read before it has begun. A mission added to the content
-// appears on every screen without a change here.
+// campaign's and which are the valleys for free building (decided in src/app/missions.ts, which
+// also leaves out a hidden mission), what opens a locked one, what a difficulty changes, and how a
+// mission's goals read before it has begun. A mission added to the content appears on every screen
+// without a change here.
 import type { Progress, SaveInfo } from '../../app/contract';
-import { missionOpen } from '../../app/progress';
+import { campaign, freeValleys, isFreeValley, nextMission } from '../../app/missions';
+import { missionOpen, opensAfter } from '../../app/progress';
 import type { Content, Difficulty, GoalView, MissionDef } from '../../core';
 import { DIFF_INDEX, dateView, goalViews, K, newGame } from '../../core';
 import { hasText, t } from './text';
 
+export { campaign, freeValleys, nextMission };
+
 export const DIFFICULTIES: readonly Difficulty[] = ['gentle', 'standard', 'hard'];
 
-/** The text root of the valley for free building. A mission with this root is not part of the campaign. */
-const FREE_TEXT = 'mission.free';
-
-const inOrder = (content: Content): MissionDef[] => [...content.missions].sort((a, b) => a.order - b.order);
-
-export function isFree(mission: MissionDef): boolean {
-  return mission.text === FREE_TEXT;
-}
-
-/** The campaign's missions in order. */
-export function campaign(content: Content): MissionDef[] {
-  return inOrder(content).filter((m) => !isFree(m));
-}
-
-/** The valley for free building, or null if the content has none. */
-export function freeMission(content: Content): MissionDef | null {
-  return content.missions.find(isFree) ?? null;
-}
+/** True for a valley for free building (see src/app/missions.ts). */
+export const isFree = isFreeValley;
 
 export function missionOf(content: Content, id: string | undefined): MissionDef | null {
   return content.missions.find((m) => m.id === id) ?? null;
 }
 
-/** The campaign mission that follows this one, or null after the last. */
-export function nextMission(content: Content, id: string): MissionDef | null {
-  const list = campaign(content);
-  const at = list.findIndex((m) => m.id === id);
-  return at >= 0 ? (list[at + 1] ?? null) : null;
-}
-
 /**
- * Whether a mission may be played and, if not, the mission that must be won first. Free building is
- * always open; for the campaign the app's own rule decides (`missionOpen`).
+ * Whether a mission may be played and, if not, the mission that must be won first. The app's own
+ * rule decides (`missionOpen`): free building is always open, a hidden mission never.
  */
 export function lockOf(
   content: Content,
   progress: Progress,
   mission: MissionDef,
 ): { open: boolean; after: MissionDef | null } {
-  if (isFree(mission) || missionOpen(content, progress, mission.id)) return { open: true, after: null };
-  const list = inOrder(content);
-  return { open: false, after: list[list.indexOf(mission) - 1] ?? null };
+  if (missionOpen(content, progress, mission.id)) return { open: true, after: null };
+  return { open: false, after: opensAfter(content, mission.id) };
+}
+
+/**
+ * What a valley for free building is called where the valleys are offered as a choice of size: its
+ * own short word (`<root>.size`: "Small") if the content has one, otherwise its title.
+ */
+export function sizeLabel(mission: MissionDef): string {
+  const key = `${mission.text}.size`;
+  return t(hasText(key) ? key : `${mission.text}.title`);
 }
 
 /** "Buto, c. 4000 BC": where and when a mission is set. */

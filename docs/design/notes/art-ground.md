@@ -261,3 +261,133 @@ give the same picture for every tree, figure and boat; trees stay inside the pic
 for them and sway; a figure does not change within a step, differs between the two steps and stays inside
 its box; boats move with their phase and paint nothing below the waterline but its marks; every icon stays
 inside its square at 24, 32, 48 and 96 pixels and is not empty.
+
+---
+
+# The redrawn land: bank, basin, rises, channels and back marsh
+
+24 December 2026 (later the same day). Covers the changes to `src/art/ground.ts`, `ground-shape.ts`,
+`ground-tones.ts` and `ground-layers.test.ts`, the copper icon in `icons-goods.ts`, the test scene
+(`src/dev/fixture.ts`, `render-page.ts`, `scripts/dev/shot-render.mjs`) and the sheet
+(`src/dev/ground-sheet.ts`). Where this section and the ones above disagree, this one holds: in
+particular "mound in black land" is now high ground of the bank's family, and decision 7 on the copper
+icon is withdrawn (see below).
+
+## What was wrong
+
+The land was redrawn (technical design §5.2, `core-land.md`), but the art still coloured soil by
+moisture alone. The river bank showed only while the basin was damp and the bank dry; once the basin
+dried both had the same pale soil tone. Rises showed as square pale patches, flood channels as lawn-green
+ribbons.
+
+## How height now decides the look
+
+Soil has no kinds of its own on the map, so the art reads a tile's height (quarter cubits) and its
+neighbours. The generator leaves a gap at each of these heights (measured over three seeds of the
+development valley and of the wide one: basin 10 to 15 cubits, fall 15.25 to 16.75, crest 17.75 to 18.25,
+rises and mounds 19 to 21).
+
+| Height | Class | Look |
+|---|---|---|
+| below 15.25 cubits | basin | the black land: dark silt in seven steps by moisture, cracks when dry, glints when soaked |
+| 15.25 to 17.25 | fall of the bank | mid-brown earth in three steps by moisture, short strokes pointing downhill |
+| 17.25 and above | crest of the bank | warm pale dry earth in three steps, a lit lip on the north-west, a few pebbles and dry tufts |
+| 19 and above | rise or mound | the crest's earth, a little sandier |
+
+- **Order of painting:** river, marsh, basin, fall, high soil, sand, rock; each a rounded area over the
+  ones below.
+- **The step down:** the high soil casts a short shadow to the south-east and has two soft dark strokes
+  along its foot, clipped to the land so that nothing is cast on the river.
+- **Rises:** a rise has no fall of its own on the map, so the art gives it one, a skirt of the fall's dry
+  earth one tile wide around all high soil. A free-standing corner of the fall or the high soil is
+  rounded with a whole tile's radius (`softCorner` in `ground-shape.ts`), so a rise of three tiles by
+  three is close to a disc. Steps of a staircase keep the small radius, or the bank would break up.
+- **Edges:** basin, fall, high soil and sand bulge over lower ground in long shallow tongues (at most a
+  fifth of a tile), placed by tile coordinates. A tongue is long only where the edge runs straight on
+  both sides, never lies over water or higher ground, and is left out at a rounded corner.
+- **Flood channels:** a marsh tile that is part of no two-by-two block of marsh is a watercourse. Its
+  bed is drawn as one line through the tile's middle (shifted a little, by tile) to the points where it
+  crosses into the next tile, so it winds; a narrower line of standing water runs in it, with a pool at
+  each bend. The marsh's green is its reedy margin.
+- **Back marsh, and channels two tiles wide:** a dark wet middle with pools, the marsh's green kept as a
+  margin 0.3 tile wide where the land begins, reeds and papyrus on top as before.
+- **Wet and dry:** moisture still darkens every class, but the darkest high soil is paler than the driest
+  basin beside it (tested: see `ground-layers.test.ts`, "high ground and low ground").
+
+Nothing is added per frame: all of this is in `drawGround`, which the renderer paints once per block and
+keeps. `src/render/chunks.ts` did not need changing: its signature already carries a tile's height and
+its soil tone, and the three steps of dampness on high ground are a coarser reading of that tone. The
+art now reads three tiles around a block instead of two.
+
+## Tones
+
+No entry was added to `palette.ts`. Every new tone is a mix of existing entries, kept in
+`ground-tones.ts` (lightness in brackets, 0 black to 255 white):
+
+- Basin, dry to soaked: `siltDry` and `silt` mixed, from `#66503d` (84) to `#31231b` (38). The dry end
+  is darker than before, on purpose: it used to be `siltPale`, the tone the bank needed.
+- Fall: `#896d52` (114), `#705842` (93), `#584333` (71).
+- Crest: `mudbrickLight` and `siltPale` in equal parts, `#ad8c68` (146); damp `#8f7356` (120); soaked
+  `#6e5640` (91). Rise: the same with three parts in ten of `sandDark`, `#b7966a` (155).
+- Channel bed `#3c4129` (`marshDark` with `silt`), standing water `#2b5951` (`marshDark` with
+  `riverDeep`), marsh middle between the two.
+
+## What the pictures show
+
+`node scripts/dev/shot-render.mjs --land` draws three lands (the development mission's valley; a wide
+valley with plains of 22 and 16; the test town) in three states (flood standing at 15 cubits; growing
+season; dry season), whole and close up on the edge between bank and basin, and with the flood lens at
+13 and 16 cubits: `test-results/render/land-<land>-<state>-whole.png`, `-close.png`,
+`land-<land>-lens-13.png`, `-16.png`. Looked at in four rounds.
+
+- **Dry season:** the crest is a pale tan strip on both sides of the river, the fall a mid-brown band,
+  the basin dark brown with cracks. This is the state that failed before.
+- **Growing season:** the basin is near black under the green fields; the bank is unchanged.
+- **Flood:** the water covers the basin; crest, fall, rises and the settlement's mound stand dry.
+- **Rises** are round hillocks with a skirt, not squares. **Channels** are dark reedy lines from the
+  river to the back marsh, with a thread of water. **Back marsh** is dark reed beds at the desert's foot.
+- No seam between blocks, no banding: the sheet compares painting whole with painting in blocks of 16, 8
+  and 5 tiles and reports no difference.
+
+Cost of ground and cover per 16 by 16 block on the development valley (headless Chromium, software
+drawing, mean over 40 blocks, dry season): 4.1 ms at tile 16, 5.9 ms at tile 32, 10.3 ms at tile 64;
+worst block 7.4, 11.1 and 17.4 ms. The table above (3.2, 5.6, 9.8 ms) was measured on the sheet's old
+hand-made valley, so the two are not a strict before and after. Frame times in the test scene are
+unchanged in kind (0.3 to 2.2 ms issued per frame). Not measured on a phone.
+
+## What is still weak
+
+- Where the river meanders, the landward edge of the crest steps tile by tile. The tongues and rounding
+  soften it; it is still a staircase at tile 16.
+- A field laid against a rise is painted over the rise's skirt, which cuts that side straight.
+- A rise is three tiles across with a one-tile skirt: at tile 14 the lit lip and the pebbles are gone and
+  it is a pale dot with a darker ring.
+- On the flood lens the bank reads only as "not reached"; the lens is the renderer's, not the art's.
+- Under the flood the channels and back marsh show as paler green bands in the water. That is the water
+  layer over the marsh's tones, left as it was.
+- The fall's three tones and the basin's seven change at different moistures, so for a few days in the
+  drying season the lowest tile of the fall and the highest of the basin are close in tone. The skirt
+  line still separates them.
+
+## The copper icon
+
+Decision 7 above kept the "oxhide" ingot. The designer's ruling (`designer-rulings.md`) is that the shape
+is known only from a shipwreck of the late fourteenth century BC, so the icon is now a plain rough lump
+of copper with a smaller piece beside it, a light on its shoulder and, from 30 pixels, a few slag pits.
+It differs from bread and pottery by its colour and its flat-based, uneven outline.
+
+## The test scene and the sheet
+
+- `src/dev/fixture.ts` is built on the generator (`generateLand`, 54 by 64 tiles, seed 91, chosen so
+  that the spots the fixture tests pin still hold). Roads, dikes, canals, fields and buildings are laid
+  on that land by hand; fields go only in the basin. `Scene` has a `land` (`town`, `dev`, `wide`) and a
+  `dry` season; the page reads `?land=` and `?season=`.
+- The flood's scratch space is keyed on `map.rev`, so the fixture raises `map.rev` before it asks where
+  the water reaches; otherwise dikes laid after generation are ignored.
+- `scripts/dev/shot-render.mjs` takes its port as a bare number or `--port` (default 5211), has
+  `--land`, and no longer takes the `lens-fertility` picture. The pictures in `docs/media` were not
+  regenerated.
+- `src/dev/ground-sheet.ts`: the sheet's valley is a short generated one (seed 12) with a rise raised by
+  hand; `terrain-low` shows back marsh, a channel, the basin by moisture, the bank and a rise; `soil`
+  shows basin, fall, crest and rise at five moistures. `scripts/dev/shot-ground.mjs` was not changed
+  and still uses port 5181.

@@ -29,7 +29,7 @@ const step = (name: string, done: TutorialStepDef['done'], point?: string): Tuto
 const TUTORIAL: readonly TutorialStepDef[] = [
   step('quarry', { k: 'built', b: 'quarry', n: 1 }, 'cat.materials'),
   step('rations', { k: 'stock', good: 'rations', n: 120 }, 'cat.food'),
-  step('site', { k: 'built', b: 'stepPyramid', n: 0 }, 'cat.works'),
+  step('site', { k: 'tap' }, 'cat.works'),
   step('callUp', { k: 'tap' }, 'more'),
 ];
 
@@ -135,7 +135,7 @@ export const M4_SAQQARA: MissionDef = {
     { k: 'noFamine', years: 3 },
   ],
   mastery: [
-    { k: 'before', year: 10, goal: { k: 'monument', b: 'stepPyramid' } },
+    { k: 'before', year: 8, goal: { k: 'monument', b: 'stepPyramid' } },
     { k: 'deliver', request: 'm4.wallStone' },
     { k: 'homes', level: 4, n: 10 },
   ],
@@ -158,7 +158,8 @@ export const M4_SAQQARA: MissionDef = {
   ],
   expeditions: [
     {
-      // The king's expeditions to the mines of Sinai are recorded from this dynasty on (document 5).
+      // The king's expeditions to Sinai are recorded from this dynasty on (document 2); they went for
+      // turquoise, and the copper is the game's, which the history card says.
       id: 'm4.sinai',
       days: 100,
       workers: 25,
@@ -182,7 +183,7 @@ export const M4_SAQQARA: MissionDef = {
   ],
   cards: [
     {
-      // The plan changed more than once while the tomb was building (document 7, section 1).
+      // The plan changed more than once while the tomb was building (document 2, section 8).
       id: 'm4.newPlan',
       chance: 0.35,
       minYear: 2,
@@ -194,7 +195,7 @@ export const M4_SAQQARA: MissionDef = {
       ],
     },
     {
-      // Crews were paid in bread and beer; late rations stopped work (document 5).
+      // The game pays its crews in bread and beer; the complaint itself is the game's own event.
       id: 'm4.crews',
       chance: 0.35,
       minYear: 2,
