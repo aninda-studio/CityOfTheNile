@@ -168,14 +168,14 @@ Each mission has a briefing (place, date, situation), three to five goals of dif
 |---|---|---|---|
 | 1 | A farming village in the north, c. 4500 BC | Homes, fishing, fields, the flood, storing grain (guided) | Bring the village through three floods, one of them poor, on what was stored |
 | 2 | Nekhen (Hierakonpolis), c. 3500 BC | Crafts, beer, a shrine, dikes and canals, trade by river | Become a town; raise the town's great shrine |
-| 3 | The "White Walls" (Inebu-hedj, later Memphis), c. 3100 BC | Scribes, the nilometer, copper tools, a market | Protect the new capital from the flood; build the White Walls |
+| 3 | The "White Walls" (Inebu-hedj, later Memphis), c. 3100 BC | Scribes, the nilometer, copper tools | Protect the new capital from the flood; build the White Walls |
 | 4 | Saqqara, reign of Djoser, c. 2650 BC | Stone, staged monuments, rations, call-up | Build the step pyramid |
 | 5 | Giza, reign of Khufu, c. 2570 BC | Stone by boat, granite by expedition | Build the great pyramid; mastery goal for speed |
 | 6 | Upper Egypt in the lean years, c. 2150 BC | The kingdom has come apart; the game sets a run of poor floods as the test (whether poor floods were a cause is argued) | Keep the people fed and in balance for ten years |
 | 7 | The lake country (Faiyum), reign of Senusret II, c. 1875 BC | Large-scale reclamation with canals, the school of scribes | Bring a set area under crops; found the planned town of Hetep-Senusret |
 | 8 | Waset (Thebes), reign of Hatshepsut, c. 1470 BC | Obelisks, the voyage to Punt, a great temple, bronze | Raise the terraced temple and, while it is building, the obelisks |
 
-Mission 3's founding by Menes is tradition; its date is the modern estimate for the start of the First Dynasty, and the early city has not been found. Missions 1 and 2 have no market (markets are first seen in tomb scenes of the Old Kingdom), and mission 1 has no boats and no cemetery. The research is divided on whether a game like this should be one lasting town or a tour of places; this game keeps eight places, each of a different age, and offers the lasting town as free building.
+Mission 3's founding by Menes is tradition; its date is the modern estimate for the start of the First Dynasty, and the early city has not been found. Scenes of barter are first carved in tombs of the Old Kingdom, so the market is a guess before then: mission 1 has none, and the history cards of missions 2 and 3 say so. Mission 1 also has no boats and no cemetery. The research is divided on whether a game like this should be one lasting town or a tour of places; this game keeps eight places, each of a different age, and offers the lasting town as free building.
 
 After the campaign: **free building** on a generated valley with chosen size, flood temper and goals. Later missions under consideration: the Nubian forts, Akhetaten, Pi-Ramesses.
 
