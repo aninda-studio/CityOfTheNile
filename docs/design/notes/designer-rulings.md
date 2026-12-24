@@ -22,7 +22,7 @@
 | 7, Faiyum | Set under Senusret II, **c. 1875 BC** (he reigned c. 1877 to 1870 BC on the Oxford dates, so c. 1880 BC was just too early), with the planned, walled town Hetep-Senusret (Lahun). Copper, not bronze, is still the everyday metal. Egyptian names, not the later Greek ones. Dikes, sluices and the area gained are game design |
 | 8, Waset | No shaduf and none of the later temples. Goals follow the record: the terraced temple under way, and the obelisks raised while it was still being built (the two overlap). Nobody calls the king "pharaoh" |
 
-The shaduf is therefore offered in free building only. Wording: it is "not shown in Egyptian art until the Amarna period, about 1350 BC"; it may have been in use somewhat earlier, so never say it did not exist.
+The shaduf is therefore offered in free building only. Wording: the checkers disagree on the date of its first picture (one source gives the Amarna period, about 1350 BC; another says only "most likely the Eighteenth Dynasty" and names pictures of about 1250 BC). So write that the shaduf "appears in Egypt in the New Kingdom, and its pictures are later than Hatshepsut's time"; give no year, and never say it did not exist in her day.
 
 ## Things no mission shows
 
@@ -75,3 +75,7 @@ Independent checkers went through every research document against other sources.
 - **Do not state as fact:** that Hatshepsut ordered the Unfinished Obelisk; that Sadd el-Kafara is the oldest dam in the world (it is the oldest of its size); the meat figures for the Giza town; the 3,000 men of Mentuhotep III's expedition; a weight for talatat blocks; named pets and similar charming details; "270 blocks a day" (if a rate is given, about 240, and as an estimate); a barge rate in tonnes a month (an estimate at best).
 - **Simplified, and to be labelled so where shown:** the festival of Min lasted four days (one in the game); the jubilee (Sed festival) came in year 30 and then every three to four years.
 - **Supported and usable:** rations more than about half a month late stopped work (18 days in the record); the yearly re-survey of fields by rope-stretchers; rest days of a quarter to a third of an artisan's year; fine stone arriving by boat in the flood season (Merer's log covers July to November, which does not prove that none moved at other times); 8,368 men on Ramesses IV's quarry expedition, of whom 900 died.
+- **Mission 7 (the Faiyum), more:** Senusret II is "credited with" beginning the works there; it is not proven. His pyramid and the town are being founded in the mission, not old. Do not show Senusret III's forts or canal, Amenemhat III's works at Hawara, or the colossi of Biahmu.
+- **Mission 8 (Waset), more:** the obelisk that survives was quarried in years 15 to 16 of the reign, about 1465 to 1464 BC, so the obelisks come late in the mission and the mission runs to about 1464 BC. Seven months for quarrying an obelisk is a recorded figure the game may use. Give no exact years for the building of the terraced temple.
+- **The end of the flood:** the yearly flood ended with the High Dam at Aswan (its reservoir filled from 1964; finished 1970), not with the dam of 1902.
+- **Placing by the water during the flood (ruling for the core, to be made in the next round of fixes):** a flood-proof building may be placed on its bank or marsh while the flood stands over it.

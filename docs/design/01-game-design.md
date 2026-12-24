@@ -131,7 +131,7 @@ High ma'at brings newcomers and willing work. Low ma'at slows work, drives peopl
 - **Scribes** keep the records. Each scribes' office, supplied with papyrus, lets the settlement run a certain number of fields and workplaces well. Beyond that, stores leak and work slows a little.
 - A **school of scribes** turns papyrus into knowledge points, spent on **discoveries**. Each mission offers only what its period knew.
 
-Planned discoveries (about 16): basin irrigation (dikes and canals), the nilometer, record-keeping, the potter's wheel, brick moulds, copper tools, the ox-drawn plough, granary design, stone masonry, the sledge and wetted track, building ramps, plank boats, weights and measures, medicine, star calendar, the shaduf (a counterweighted water-lifting pole, not shown in Egyptian art until about 1350 BC, so offered in free building only), bronze (the everyday metal only from the New Kingdom, so offered in the last mission and free building).
+Planned discoveries (about 16): basin irrigation (dikes and canals), the nilometer, record-keeping, the potter's wheel, brick moulds, copper tools, the ox-drawn plough, granary design, stone masonry, the sledge and wetted track, building ramps, plank boats, weights and measures, medicine, star calendar, the shaduf (a counterweighted water-lifting pole that appears in Egypt in the New Kingdom; its pictures are later than the last mission's date, so it is offered in free building only), bronze (the everyday metal only from the New Kingdom, so offered in the last mission and free building).
 
 ## 11. Great works
 

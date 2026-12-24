@@ -81,7 +81,7 @@ Helper names used below: `doy` = day of the year (0 to 364), `year` = `floor(day
 ### 5.4 Labour (`labour.ts`)
 
 - `workers = floor(people * K.workerShare)` minus workers away on expeditions.
-- Demand by category. **food**: the fields (below) plus the jobs of finished, switched-on food workplaces. **services**, **crafts**: the jobs of their finished, switched-on workplaces; a workplace whose inputs are not in store asks for none. **building**: for each unfinished site `min(K.siteCrewMax, ceil(workLeft * K.siteCrewPerWork))`, plus `min(60, planTiles * K.earthCrewPerTile)`, plus 2 for each damaged building. **works**: `maxWorkers` of each great work under way.
+- Demand by category. **food**: the fields (below) plus the jobs of finished, switched-on food workplaces. **services**, **crafts**: the jobs of their finished, switched-on workplaces; a workplace whose inputs are not in store asks for none. **building**: for each unfinished site `min(K.siteCrewMax, ceil(workLeft * K.siteCrewPerWork))`, plus `min(60, planTiles * K.earthCrewPerTile)`, plus 2 for each damaged building. **works**: `maxWorkers` of each great work under way that has work today (see 5.8).
 - Fields ask for `ceil(sowable * sowWork / 15 + ripe * K.harvestWork / 15 + growing * K.careWork)` hands, but never more than `K.fieldsShareMax` (0.5) of the workers, where `sowWork` is `K.sowWork`, times `K.oxPloughSowFactor` if `oxPlough` is known and a pasture stands.
 - A workplace under water (and not flood-proof) asks for none. A workplace asks only for the hands that today's room in the stores can use (`labour.handsAsked`): none when its product has no room, and its card then says so before any word about workers.
 - Hands are given in two rounds (`labour.shareOut`). First round: in priority order (rank 1 first), each category gets up to half of what it asks. Second round: what is left, in the same order, until each has all it asked. (Half is the staff a workplace needs to work at all. With a strict order, a town that lost people collapsed whichever category came first.) Great works are served at their rank only if `callUp` is `'always'`, or `'akhet'` and it is Akhet; otherwise they wait for the second round and get what is left after every other category. Inside `services` the oldest buildings are staffed whole (a market with a third of its staff serves nobody); inside the other categories each asker gets the same fraction of what it asked for.
@@ -176,7 +176,7 @@ Target = `clamp(50 + sum of parts, 0, 100)`; the value moves `K.maatDrift` a day
 
 - **Requests:** arrive on their day; the player hands the goods over with the `request` command. Met in time: the reward. Missed: the penalty as a ma'at modifier lasting 120 days.
 - **Cards:** fixed-day cards appear on their day; chance cards (from the mission and from `content.cards`) are tested once a year on a day picked at new year. Only one card waits at a time; others queue. The `card` command applies the chosen option; an option whose cost cannot be paid is not possible.
-- **Alerts:** rebuilt every day from the state (see `AlertKind`), most serious first, at most six.
+- **Alerts:** rebuilt every day from the state (see `AlertKind`), most serious first, at most six. The `decline` alert carries the need most homes lack in `Alert.need`; `alertLine(alert)` turns any alert into a text key with its arguments.
 - **Log:** the last 100 entries.
 - **Tutorial:** if the mission has steps, advance when the present step's condition holds.
 

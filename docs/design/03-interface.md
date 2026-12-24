@@ -119,6 +119,15 @@ Each is a sheet with a title and a close button.
 - A **tutorial card** sits above the bottom bar: one or two sentences, and either a Next button or the thing to do. It can point at a control with a ring. It never blocks the map.
 - The game slows to normal speed when a card or an alert of the most serious kind appears, unless that setting is off.
 
+### Showing what the core says
+
+- Every sentence comes from the text tables through `tr(key, args)` (`src/content/text`). The core hands the interface keys with arguments, never English.
+- **Alerts** are shown through `alertLine(alert)` from the core, then `tr(line.key, line.args)`: some alerts carry more than a count (the decline alert names the need most homes lack).
+- **A lost mission** says why: `tr('log.lost.' + hud.lossReason)`. In the goals panel a goal with `failed` set is marked as failed, not as merely unfinished.
+- A building card's advice line is a plain note when it only explains (for example "the stores hold enough fish for now"), and a warning only when the player should act.
+- An `Error` thrown by `newGame` or `deserialize` carries a complete sentence for the player: show it as written.
+- The labour panel says in one line that every kind of work first gets half of what it asks, and that the order decides who gets the rest.
+
 ## 4. Look of the interface
 
 - Panels and bars are the colour of pale plaster with dark-umber text and thin umber rules; the active or chosen thing is marked in Egyptian blue; warnings in ochre; trouble in red ochre. All colours come from the art palette, exposed as CSS variables.
