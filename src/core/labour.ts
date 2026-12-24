@@ -6,7 +6,7 @@
 import { seasonOf } from './calendar';
 import { K } from './constants';
 import { earthCrew, needsRepair, REPAIR_CREW, siteCrew } from './construction';
-import { inputsInStore, underWater } from './economy';
+import { cycleOutputs, inputsInStore, madeFoodRoom, STORE_CLASSES, storeRoom, underWater } from './economy';
 import { fieldDemand } from './farming';
 import { standsInFlood } from './map';
 import { monumentOf, worksDemand } from './monuments';
@@ -16,8 +16,10 @@ import {
   type BuildingDef,
   type GameState,
   LABOUR_CATEGORIES,
+  type GoodId,
   type LabourCategory,
   type SimContext,
+  type StoreClass,
 } from './types';
 
 type PerCategory = Record<LabourCategory, number>;
@@ -53,6 +55,50 @@ export function fieldHandsAsked(s: GameState, workers: number): number {
   return Math.min(fieldDemand(s), Math.ceil(workers * K.fieldsShareMax));
 }
 
+// ---------------------------------------------------------------- room for what is made
+
+/** Room left today for what the workplaces make, counted down as each one is given its hands. */
+interface Room {
+  byClass: Record<StoreClass, number>;
+  byGood: Partial<Record<GoodId, number>>;
+}
+
+function roomToday(s: GameState, ctx: SimContext): Room {
+  const byClass = {} as Record<StoreClass, number>;
+  for (const cls of STORE_CLASSES) byClass[cls] = storeRoom(s, ctx, cls);
+  return { byClass, byGood: {} };
+}
+
+/**
+ * The share (0..1) of its full day's work that the stores can take from a workplace, taking that
+ * much out of the room left for those that come after it. A wharf has no need of all its crew when
+ * the stores hold all the fish they may: the hands it does not need are free for other work.
+ */
+function shareWanted(s: GameState, ctx: SimContext, b: Building, def: BuildingDef, room: Room): number {
+  const prod = def.production;
+  if (!prod) return 1;
+  const made = cycleOutputs(s, b, prod);
+  const season = seasonOf(s.day);
+  const perDay = (prod.seasonal ? prod.seasonal[season === 3 ? 2 : season] : 1) / prod.days;
+  let share = 1;
+  for (const g in made) {
+    const good = g as GoodId;
+    const full = (made[good] ?? 0) * perDay;
+    if (full <= 0) continue;
+    const goodRoom = room.byGood[good] ?? madeFoodRoom(s, ctx, good);
+    room.byGood[good] = goodRoom;
+    share = Math.min(share, goodRoom / full, room.byClass[ctx.content.goods[good].store] / full);
+  }
+  share = Math.max(0, share);
+  for (const g in made) {
+    const good = g as GoodId;
+    const taken = (made[good] ?? 0) * perDay * share;
+    room.byGood[good] = (room.byGood[good] ?? 0) - taken;
+    room.byClass[ctx.content.goods[good].store] -= taken;
+  }
+  return share;
+}
+
 /** The kind of work a building draws its hands from today. */
 function categoryOf(b: Building, def: BuildingDef): LabourCategory {
   if (def.monument) return 'works';
@@ -60,12 +106,15 @@ function categoryOf(b: Building, def: BuildingDef): LabourCategory {
 }
 
 /** Hands a building asks of the pool today: a crew for a great work or a site, staff for a workplace. */
-function handsAsked(s: GameState, ctx: SimContext, b: Building, def: BuildingDef): number {
+function handsAsked(s: GameState, ctx: SimContext, b: Building, def: BuildingDef, room: Room): number {
   if (def.monument) {
     // The same test as `worksUnderWay`: placed, unfinished and switched on.
     return b.built < 1 && !b.paused ? (monumentOf(ctx, b)?.maxWorkers ?? 0) : 0;
   }
-  return b.built < 1 ? siteCrew(s, ctx, b) : workplaceDemand(s, b, def);
+  if (b.built < 1) return siteCrew(s, ctx, b);
+  const jobs = workplaceDemand(s, b, def);
+  // Whole hands only: a crew is sent even for a small day's work, and nobody for none.
+  return jobs > 0 ? Math.ceil(jobs * shareWanted(s, ctx, b, def, room) - 1e-9) : 0;
 }
 
 /** Builders asked for beyond the crews of the sites: two for each damaged building, and the diggers. */
@@ -92,15 +141,31 @@ export function servingOrder(s: GameState): LabourCategory[] {
   return [...order.filter((c) => c !== 'works'), 'works'];
 }
 
-/** Gives each kind of work what it asks for while the pool lasts. In a stoppage only food is served. */
+/** The share of its staff a workplace needs to work at all; with less it stands idle. */
+const WORKING_SHARE = 0.5;
+
+/**
+ * Shares the workers out in two rounds, each in the order of work. The first round gives every kind
+ * of work up to half of what it asks for, which is just enough to keep its places working; the
+ * second gives what is left until each has all it asked for. So a town short of hands runs on half
+ * crews everywhere before the first kind of work takes them all: with markets staffed and wharves
+ * empty, or wharves staffed and markets empty, the people starve either way.
+ * Great works that are not called up wait for the second round. In a stoppage only food is served.
+ */
 function shareOut(s: GameState, workers: number, demand: PerCategory): PerCategory {
   const given = noHands();
   const strike = s.maat.strike > 0;
+  const calledUp = worksCalledUp(s);
+  const order = servingOrder(s);
   let left = workers;
-  for (const category of servingOrder(s)) {
-    if (strike && category !== 'food') continue;
-    given[category] = Math.min(demand[category], left);
-    left -= given[category];
+  for (const part of [WORKING_SHARE, 1]) {
+    for (const category of order) {
+      if (strike && category !== 'food') continue;
+      if (part < 1 && category === 'works' && !calledUp) continue;
+      const more = Math.max(0, Math.min(demand[category] * part - given[category], left));
+      given[category] += more;
+      left -= more;
+    }
   }
   return given;
 }
@@ -108,7 +173,7 @@ function shareOut(s: GameState, workers: number, demand: PerCategory): PerCatego
 /** Finished, switched on, standing, and with at least half its staff (or needing none). */
 function isActive(b: Building, def: BuildingDef): boolean {
   if (b.built < 1 || b.paused || b.hp <= 0) return false;
-  return def.jobs <= 0 || b.staff >= def.jobs / 2;
+  return def.jobs <= 0 || b.staff >= def.jobs * WORKING_SHARE;
 }
 
 // ---------------------------------------------------------------- the daily step
@@ -119,10 +184,11 @@ export function updateLabour(s: GameState, ctx: SimContext): void {
   const workers = workersToday(s);
   const fields = fieldHandsAsked(s, workers);
   const demand = noHands();
+  const room = roomToday(s, ctx);
   // First pass: `staff` holds what each building asks for; the second pass turns it into what it gets.
   for (const b of s.buildings) {
     const def = defs[b.type];
-    b.staff = handsAsked(s, ctx, b, def);
+    b.staff = handsAsked(s, ctx, b, def, room);
     demand[categoryOf(b, def)] += b.staff;
   }
   demand.food += fields;
@@ -133,9 +199,16 @@ export function updateLabour(s: GameState, ctx: SimContext): void {
   const given = shareOut(s, workers, demand);
   const share = noHands();
   for (const c of LABOUR_CATEGORIES) share[c] = demand[c] > 0 ? given[c] / demand[c] : 0;
+  // A market or a granary with a third of its staff serves nobody, so when hands are short the
+  // services are not thinned like the rest: the oldest are staffed in full and the newest go without.
+  let servicesLeft = given.services;
   for (const b of s.buildings) {
     const def = defs[b.type];
-    b.staff *= share[categoryOf(b, def)];
+    const category = categoryOf(b, def);
+    if (category === 'services') {
+      b.staff = Math.min(b.staff, servicesLeft);
+      servicesLeft -= b.staff;
+    } else b.staff *= share[category];
     b.active = isActive(b, def);
   }
 

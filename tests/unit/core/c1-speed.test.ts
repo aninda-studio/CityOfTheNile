@@ -115,9 +115,6 @@ function bigTown(): Land {
     s.stock[good] = 400;
   s.stock.grain = 4000;
   s.capacity = storeCapacity(s, ctx);
-  // This town has far more food workplaces for its size than a played one, and its fields are vast:
-  // its people keep the stores and markets staffed first, as a player in their place would.
-  s.labour.priority = { services: 1, food: 2, building: 3, crafts: 4, works: 5 };
   s.flood.peak = drawPeak(s, ctx, 1);
   updateFlood(s, ctx);
   ensureCache(s, ctx);

@@ -537,10 +537,17 @@ function treeShadow(c: CanvasRenderingContext2D, x: number, y: number, tile: num
   c.fill();
 }
 
-function actorShadow(c: CanvasRenderingContext2D, x: number, y: number, tile: number, boat: boolean): void {
+function actorShadow(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  tile: number,
+  boat: BoatKind | null,
+): void {
+  const half = boat === 'barge' ? 0.75 : boat ? 0.5 : 0.12;
   c.fillStyle = SHADE;
   c.beginPath();
-  c.ellipse(x + tile * 0.05, y, tile * (boat ? 0.5 : 0.13), tile * (boat ? 0.09 : 0.05), 0, 0, Math.PI * 2);
+  c.ellipse(x + tile * 0.05, y, tile * half, tile * (boat ? 0.09 : 0.045), 0, 0, Math.PI * 2);
   c.fill();
 }
 
@@ -588,7 +595,7 @@ function person(
   facing: -1 | 1,
   phase: number,
 ): void {
-  actorShadow(c, x, y, tile, false);
+  actorShadow(c, x, y, tile, null);
   c.save();
   c.translate(Math.round(x), Math.round(y));
   drawPerson(c, w.kind, facing, phase, tile, w.look);
@@ -605,7 +612,7 @@ function boat(
   facing: -1 | 1,
   phase: number,
 ): void {
-  actorShadow(c, x, y, tile, true);
+  actorShadow(c, x, y, tile, kind);
   c.save();
   c.translate(Math.round(x), Math.round(y));
   drawBoat(c, kind, facing, phase, tile);

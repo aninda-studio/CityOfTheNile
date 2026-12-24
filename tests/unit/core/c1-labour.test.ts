@@ -12,6 +12,8 @@ const AKHET = 10;
 function townWith(workers: number, day = PERET): Land {
   const l = land(flatMap(40, 24, 30, Terrain.Sand));
   l.s.day = day;
+  // Stores with room: a workplace with nowhere to put its work is sent no hands.
+  l.s.capacity = { food: 4000, goods: 4000, bulk: 4000 };
   addHome(l, 0, 0, workers * 2);
   return l;
 }
@@ -189,19 +191,41 @@ describe('labour: sharing by priority', () => {
     return l;
   }
 
-  it('serves the kinds of work in rank order until the pool is empty', () => {
+  it('gives every kind of work half of what it asks, in rank order, before any gets it all', () => {
     const l = fourKinds(8);
     updateLabour(l.s, l.ctx);
-    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 0, building: 1, works: 0 });
+    // Services 1.5, food 2 and building 3.5 have their halves; the last hand goes to the crafts.
+    expect(l.s.labour.assigned).toEqual({ food: 2, services: 1.5, crafts: 1, building: 3.5, works: 0 });
+    expect(l.s.labour.free).toBe(0);
+  });
+
+  it('then fills the kinds of work in rank order until the pool is empty', () => {
+    const l = fourKinds(12);
+    updateLabour(l.s, l.ctx);
+    // The halves take 8.5 hands; the other 3.5 fill the services and the food, first in the order.
+    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 1.5, building: 3.5, works: 0 });
     expect(l.s.labour.free).toBe(0);
   });
 
   it('follows the order the player sets', () => {
-    const l = fourKinds(8);
+    const l = fourKinds(12);
     setPriority(l, 'building', 'crafts', 'food', 'services', 'works');
     updateLabour(l.s, l.ctx);
-    expect(l.s.labour.assigned).toEqual({ food: 0, services: 0, crafts: 1, building: 7, works: 0 });
+    expect(l.s.labour.assigned).toEqual({ food: 2, services: 1.5, crafts: 1.5, building: 7, works: 0 });
     expect(l.s.labour.buildHands).toBe(7);
+  });
+
+  it('keeps wharves and markets both working when a town has lost half its people', () => {
+    const l = townWith(8);
+    const wharves = [0, 1].map((i) => workplace(l, 'fishery', 6 + i * 3, 0)); // 8 hands
+    const markets = [0, 1].map((i) => workplace(l, 'market', 6 + i * 3, 4)); // 6 hands
+    updateLabour(l.s, l.ctx);
+    // Services come first by default, yet they do not take the hands that keep the food coming in.
+    expect(l.s.labour.assigned).toMatchObject({ services: 4, food: 4 });
+    expect(wharves.map((b) => b.active)).toEqual([true, true]);
+    // The older market is staffed in full; a market with a third of its staff would serve nobody.
+    expect(markets.map((b) => b.staff)).toEqual([3, 1]);
+    expect(markets.map((b) => b.active)).toEqual([true, false]);
   });
 
   it('gives every asker in a kind of work the same share of what it asked for', () => {
@@ -275,9 +299,10 @@ describe('labour: call-up for great works', () => {
     const { l, tomb } = withWorks(30, AKHET);
     updateLabour(l.s, l.ctx);
     expect(servingOrder(l.s)[0]).toBe('works');
-    expect(l.s.labour.assigned).toEqual({ food: 0, services: 0, crafts: 0, building: 0, works: 30 });
-    expect(l.s.labour.worksHands).toBe(30);
-    expect(tomb.staff).toBe(30);
+    // Half crews first (20, 2 and 1.5), then the great work, first in the order, takes the rest.
+    expect(l.s.labour.assigned).toEqual({ food: 2, services: 1.5, crafts: 0, building: 0, works: 26.5 });
+    expect(l.s.labour.worksHands).toBe(26.5);
+    expect(tomb.staff).toBe(26.5);
   });
 
   it('gives great works only what is left outside Akhet', () => {
@@ -292,8 +317,8 @@ describe('labour: call-up for great works', () => {
     const { l } = withWorks(30, PERET);
     l.s.labour.callUp = 'always';
     updateLabour(l.s, l.ctx);
-    expect(l.s.labour.assigned.works).toBe(30);
-    expect(l.s.labour.assigned.food).toBe(0);
+    expect(l.s.labour.assigned.works).toBe(26.5);
+    expect(l.s.labour.assigned.food).toBe(2);
   });
 
   it('never calls anyone up when the call-up is switched off, even in Akhet', () => {
@@ -357,6 +382,6 @@ describe('labour: a new game', () => {
     const l = land(flatMap(8, 8, 30, Terrain.Sand), landMission());
     expect(l.s.labour.callUp).toBe('akhet');
     // Builders are served before the crafts, so that a reed cutter and a brickyard cannot stop all building.
-    expect(servingOrder(l.s)).toEqual(['food', 'services', 'building', 'crafts', 'works']);
+    expect(servingOrder(l.s)).toEqual(['services', 'food', 'building', 'crafts', 'works']);
   });
 });

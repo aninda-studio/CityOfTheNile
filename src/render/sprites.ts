@@ -45,7 +45,15 @@ const SPILL = 0.3;
 const PERSON_SIDE = 0.62;
 const PERSON_ABOVE = 0.7;
 const PERSON_BELOW = 0.06;
-const PERSON_KINDS: readonly PersonKind[] = ['farmer', 'porter', 'builder', 'fisher', 'scribe', 'priest', 'hauler'];
+const PERSON_KINDS: readonly PersonKind[] = [
+  'farmer',
+  'porter',
+  'builder',
+  'fisher',
+  'scribe',
+  'priest',
+  'hauler',
+];
 /** Keys below this are figures; tree keys lie between it and zero, building keys at zero and above. */
 const PERSON_KEY_BASE = -1000;
 

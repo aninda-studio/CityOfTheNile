@@ -182,7 +182,7 @@ const LOOKS: Record<Lens, readonly Look[]> = {
     look(2, 'rgba(150,92,36,0.52)', 'diag'),
     look(3, 'rgba(176,196,70,0.48)'),
     look(4, 'rgba(226,255,140,0.6)'),
-    look(NOT_SOIL, 'rgba(34,32,36,0.5)'),
+    look(NOT_SOIL, 'rgba(34,32,36,0.36)'),
   ],
   water: [
     look(1, 'rgba(255,238,196,0.42)'),

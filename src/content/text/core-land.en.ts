@@ -290,6 +290,7 @@ export const TEXT: Record<string, string> = {
   'line.adviceUnderWater': 'Under water, so nobody can work here. Wait for the flood to fall.',
   'line.adviceNoInput': 'No {good} in store, so nobody is working here.',
   'line.adviceNoRoom.food': 'The food stores are full. Build another granary.',
+  'line.adviceEnoughFood': 'The stores hold enough {good} for now; room is kept for the harvest. More granaries hold more.',
   'line.adviceNoRoom.goods': 'The stores for goods are full. Build another storehouse.',
   'line.adviceNoRoom.bulk': 'The stores for materials are full. Build another storehouse.',
   'line.adviceNoStore': 'No store can be reached from here. Build a storehouse or granary on this bank.',

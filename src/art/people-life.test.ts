@@ -12,7 +12,7 @@ import { drawBoat } from './boats';
 import type { Ctx2D } from './brush';
 import { drawGoodIcon, drawToolIcon, type ToolIconId } from './icons-goods';
 import type { BoatKind, PersonKind } from './index';
-import { drawPerson } from './people';
+import { drawPerson, PERSON_HEIGHT } from './people';
 import { arm, type Build, body, joint, poise } from './people-body';
 import { line, oval, paint, tick } from './people-sketch';
 import { drawTree, treeHeight } from './trees';
@@ -164,8 +164,7 @@ describe('people', () => {
   it('mirrors the figure for the other facing and scales it with the tile', () => {
     const right = record((c) => drawPerson(c, 'porter', 1, 0.25, 32));
     const left = record((c) => drawPerson(c, 'porter', -1, 0.25, 32));
-    // A figure is 0.4 tile tall.
-    const size = 32 * 0.4;
+    const size = 32 * PERSON_HEIGHT;
     expect(right).toContain(`scale(${show(size)},${show(-size)})`);
     expect(left).toContain(`scale(${show(-size)},${show(-size)})`);
     expect(left.slice(2)).toEqual(right.slice(2));

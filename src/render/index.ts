@@ -93,6 +93,8 @@ const SHADE = 'rgba(43,29,20,0.28)';
 /** Below this tile size shadows of trees and figures are specks not worth drawing. */
 const SHADOW_PX_MIN = 12;
 const GHOST_ALPHA = 0.62;
+/** The moment at which figures and boats are held when motion is reduced. */
+const STILL_MS = 0;
 
 class CanvasRenderer implements Renderer {
   readonly camera: Camera = { x: 0, y: 0, zoom: 1 };
@@ -233,8 +235,11 @@ class CanvasRenderer implements Renderer {
 
     this.sprites.beginFrame(this.frame, buildPx);
     this.useStanding(s);
-    const density = o.reducedMotion ? 0 : densityFor(view.tilePx / (TILE * vp.dpr));
-    const walkers = density > 0 ? this.actors.collect(s, ctx, tiles, o.timeMs, density) : 0;
+    // With reduced motion the figures and boats are still there, each held where it stands at one
+    // moment: a town with nobody in it reads as abandoned, and nothing that stands still can unsettle.
+    const density = densityFor(view.tilePx / (TILE * vp.dpr));
+    const clock = o.reducedMotion ? STILL_MS : o.timeMs;
+    const walkers = this.actors.collect(s, ctx, tiles, clock, density);
     this.drawShadows(c, view, tiles, walkers);
     this.stats.standing = this.drawStanding(c, s, view, tiles, o, walkers);
 

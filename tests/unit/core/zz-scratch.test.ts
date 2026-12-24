@@ -28,11 +28,11 @@ it('town', () => {
   console.log(yearTable(run.rows));
   console.log(run.rows.map((r) => `y${r.year} rank${r.rank} prestige${r.prestige}`).join(' | '));
   const types: Record<string, string> = {};
-  for (const b of s.buildings) types[b.type] = `${(types[b.type] ?? '')}${b.built >= 1 ? 'F' : Math.round(b.built * 100)}${b.paused ? 'p' : ''} `;
-  console.log(JSON.stringify(types));
+  for (const b of s.buildings) types[b.type] = `${(types[b.type] ?? '')}${b.built >= 1 ? 'F' : Math.round(b.built * 100)}${b.paused ? 'p' : ''}${b.active ? '' : '!'}`;
+  console.log(Object.entries(types).map(([k, v]) => `${k}:${v.length > 12 ? v.length : v}`).join(' '));
   console.log('deeds', JSON.stringify({ ...run.player.deeds, canalTiles: run.player.deeds.canalTiles.length, dikeTiles: run.player.deeds.dikeTiles.length }));
   console.log('broken', run.broken, 'maat', run.maatMin, run.maatMax, 'outcome', s.outcome, 'known', s.knowledge.known.join(','));
   const ms = run.stepMs;
   console.log('avg ms', (ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(3), 'max', Math.max(...ms).toFixed(1));
-  console.log('log tail', s.events.log.slice(-12).map((e) => `${e.day}:${e.key}`).join(' '));
+  console.log('log tail', s.events.log.filter((e) => e.key === 'log.harvestLost').slice(-6).map((e) => `${e.day}:${JSON.stringify(e.args)}`).join(' '));
 });

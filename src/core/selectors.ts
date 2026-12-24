@@ -15,6 +15,7 @@ import {
   foodDays,
   monthlyChange,
   STORE_CLASSES,
+  madeFoodRoom,
   storeRoom,
   storeUsed,
   totalFood,
@@ -479,13 +480,33 @@ function missingInput(s: GameState, def: BuildingDef): GoodId | null {
   return null;
 }
 
-/** Advice about carrying: no room for what is made, or a long way to the nearest store. */
+/** Room for less than this much of a good counts as none: the stores take a little each day as people eat. */
+const ROOM_TO_SPEAK_OF = 2;
+/** A made food within this share of all it may fill counts as enough: what is eaten each day frees a little. */
+const NEARLY_ENOUGH = 0.9;
+
+/** True if the stores hold about as much of a made food as they may (see `madeFoodRoom`). */
+function enoughInStore(s: GameState, ctx: SimContext, good: GoodId): boolean {
+  const room = madeFoodRoom(s, ctx, good);
+  return room <= ROOM_TO_SPEAK_OF || s.stock[good] >= (s.stock[good] + room) * NEARLY_ENOUGH;
+}
+
+/**
+ * Advice when the stores can take no more of what is made here. It comes before any word about
+ * workers, because a place with nowhere to put its work is sent no hands, and that is not a shortage.
+ */
+function roomAdvice(s: GameState, ctx: SimContext, def: BuildingDef): Line | null {
+  for (const [good] of goodsList(def.production?.outputs)) {
+    const cls = ctx.content.goods[good].store;
+    if (storeRoom(s, ctx, cls) <= ROOM_TO_SPEAK_OF) return say(`line.adviceNoRoom.${cls}`, undefined, 'warn');
+    if (enoughInStore(s, ctx, good)) return say('line.adviceEnoughFood', { good: `good.${good}` });
+  }
+  return null;
+}
+
+/** Advice about carrying: a long way to the nearest store, or none at all. */
 function haulAdvice(s: GameState, ctx: SimContext, b: Building, def: BuildingDef): Line | null {
   if (!def.production) return null;
-  for (const [good] of goodsList(def.production.outputs)) {
-    const cls = ctx.content.goods[good].store;
-    if (storeRoom(s, ctx, cls) <= EPS) return say(`line.adviceNoRoom.${cls}`, undefined, 'warn');
-  }
   const dist = reachOfBuilding(s, ctx, b, 'store');
   if (dist >= UNREACHED) return say('line.adviceNoStore', undefined, 'bad');
   return reachFactor(dist) < 1 ? say('line.adviceFarFromStore', undefined, 'warn') : null;
@@ -508,6 +529,7 @@ function workplaceCard(s: GameState, ctx: SimContext, b: Building, def: Building
     !standsInFlood(def) && underWater(s.map, b) && say('line.adviceUnderWater', undefined, 'bad'),
     def.jobs > 0 && lacking && say('line.adviceNoInput', { good: `good.${lacking}` }, 'warn'),
     idleInStrike && say('line.adviceStrike', undefined, 'bad'),
+    roomAdvice(s, ctx, def),
     !staffed && say('line.adviceNoWorkers', { cat: `labour.${def.labour}` }, 'warn'),
     haulAdvice(s, ctx, b, def),
     specialAdvice(s, b, def),

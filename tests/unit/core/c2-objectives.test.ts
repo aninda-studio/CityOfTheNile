@@ -43,9 +43,9 @@ describe('standing', () => {
   it('needs both the people and the prestige of a town', () => {
     const w = world();
     addHome(w, 0, 0, K.rankPeople[2], 3); // 4
-    add(w, 'whiteWalls', 12, 0); // 200
     add(w, 'mastaba', 24, 0); // 60
-    for (let i = 0; i < 7; i++) add(w, 'shrine', i * 3, 40); // 35
+    for (let i = 0; i < 3; i++) add(w, 'temple', i * 5, 30); // 120
+    for (let i = 0; i < 3; i++) add(w, 'shrine', i * 3, 40); // 15
     expect(prestigeOf(w.s, w.ctx)).toBe(K.rankPrestige[2] - 1);
     expect(rankOf(w.s, w.ctx)).toBe(1);
     add(w, 'house', 4, 0); // an empty hut: 1
@@ -106,11 +106,11 @@ describe('goals of each kind', () => {
 
   it('rank: progress follows the threshold further off', () => {
     const w = goalWorld({ k: 'rank', n: 2 });
-    addHome(w, 0, 0, 200); // people enough, prestige 1 of 300
-    add(w, 'whiteWalls', 12, 0); // 201 of 300
+    addHome(w, 0, 0, 200); // people enough, prestige 1 of 200
+    add(w, 'mastaba', 12, 0); // 61 of 200
     const g = judge(w);
     expect(g.done).toBe(false);
-    expect(g.progress).toBeCloseTo(201 / 300);
+    expect(g.progress).toBeCloseTo(61 / K.rankPrestige[2]);
   });
 
   it('stock', () => {

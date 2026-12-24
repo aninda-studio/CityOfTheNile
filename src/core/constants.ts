@@ -66,6 +66,8 @@ export const K = {
   rationsPerPersonDay: 0.3 / 30,
   finePerHomeDay: 0.05 / 30,
 
+  madeFoodShareMax: 0.25, // the most of the food stores that fish, bread or any other made food may fill
+
   // ---- reach (in half ground tiles: a road tile costs 1, open ground 2)
   costRoad: 1,
   costGround: 2,
@@ -125,7 +127,7 @@ export const K = {
 
   // ---- standing (index = rank)
   rankPeople: [0, 60, 200, 600, 1400],
-  rankPrestige: [0, 0, 300, 1200, 3500],
+  rankPrestige: [0, 0, 200, 1200, 3500],
 
   // ---- difficulty: [gentle, standard, hard]
   diffFloodSpread: [0.6, 1, 1.3],

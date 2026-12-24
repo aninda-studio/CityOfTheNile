@@ -51,7 +51,8 @@ export function plot(
       const x = 0.2 + i * 0.5 + vary(i, w, 11) * 0.12;
       if (x + 0.22 < w - 0.1) p.line(x, h - 0.12, x + 0.22, h - 0.12, PAL.shallows);
     }
-    for (let j = 0; j < h; j++) p.line(w - 0.3, 0.5 + j + vary(j, h, 12) * 0.2, w - 0.12, 0.5 + j, PAL.shallows);
+    for (let j = 0; j < h; j++)
+      p.line(w - 0.3, 0.5 + j + vary(j, h, 12) * 0.2, w - 0.12, 0.5 + j, PAL.shallows);
   });
 }
 

@@ -22,9 +22,11 @@ import {
   type Command,
   type Content,
   Crop,
+  CropStage,
   type Difficulty,
   type DiscoveryId,
   Feature,
+  FOOD_IDS,
   type GameState,
   GOOD_IDS,
   type GoodId,
@@ -65,24 +67,87 @@ interface Where {
   far?: boolean;
   /** The building may take the place of field tiles (wharves and pits on a bank that has been sown). */
   overFields?: boolean;
+  /** A further test of the spot, for parts of the town kept for one use. */
+  ok?: (x: number, y: number) => boolean;
 }
 
 /** Ground that a flood of 19 cubits leaves dry: safe in all but the rarest years. Homes go there. */
 const SAFE = 19;
-/** Workshops and gardens make do with ground a cubit lower, at the edge of the black land. */
+/** Workshops make do with ground a cubit lower, at the edge of the black land. */
 const FAIRLY_SAFE = 18;
+/** Gardens need soil, which lies lower still; they cost nothing to plant again after a great flood. */
+const GARDEN_SAFE = 17;
 
-/** True if the footprint keeps clear of roads and fields, and no building touches it, corners included. */
-function standsClear(l: Land, x: number, y: number, w: number, h: number, overFields = false): boolean {
+interface Plot {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const within = (p: Plot, x: number, y: number): boolean => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h;
+
+/** Open ground a building must be able to walk out onto: fewer tiles than this is a walled-in yard. */
+const OPEN_GROUND = 48;
+
+/**
+ * True if somebody leaving the plot can walk out into the town, with `taken` built over. Buildings
+ * packed side by side can close a yard that no carrier can leave: the workshop inside it then
+ * reaches no store, though free ground lies at its door.
+ */
+function hasWayOut(l: Land, plot: Plot, taken: Plot): boolean {
   const map = l.s.map;
+  const seen = new Set<number>();
+  const queue: number[] = [];
+  const visit = (x: number, y: number): void => {
+    if (x < 0 || y < 0 || x >= map.w || y >= map.h || within(taken, x, y)) return;
+    const i = y * map.w + x;
+    if (seen.has(i) || map.terrain[i] === Terrain.Water || map.bld[i] !== 0) return;
+    seen.add(i);
+    queue.push(i);
+  };
+  for (let x = plot.x; x < plot.x + plot.w; x++) {
+    visit(x, plot.y - 1);
+    visit(x, plot.y + plot.h);
+  }
+  for (let y = plot.y; y < plot.y + plot.h; y++) {
+    visit(plot.x - 1, y);
+    visit(plot.x + plot.w, y);
+  }
+  for (let head = 0; head < queue.length && seen.size < OPEN_GROUND; head++) {
+    const i = queue[head] ?? 0;
+    const x = i % map.w;
+    const y = (i - x) / map.w;
+    visit(x + 1, y);
+    visit(x - 1, y);
+    visit(x, y + 1);
+    visit(x, y - 1);
+  }
+  return seen.size >= OPEN_GROUND;
+}
+
+/**
+ * True if a careful player would build here: not on a road or (unless allowed) on a field, with a
+ * way out for the new building, and without walling in any building it would stand against.
+ */
+function standsClear(l: Land, x: number, y: number, w: number, h: number, overFields = false): boolean {
+  const { s, ctx } = l;
+  const map = s.map;
+  const spot: Plot = { x, y, w, h };
+  const neighbours = new Set<number>();
   for (let ty = y - 1; ty <= y + h; ty++) {
     for (let tx = x - 1; tx <= x + w; tx++) {
       if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) continue;
       const i = ty * map.w + tx;
-      const inside = tx >= x && tx < x + w && ty >= y && ty < y + h;
-      const taken = map.feature[i] === Feature.Road || (!overFields && map.crop[i] !== Crop.None);
-      if (inside ? taken : map.bld[i] !== 0) return false;
+      const inside = within(spot, tx, ty);
+      if (inside && (map.feature[i] === Feature.Road || (!overFields && map.crop[i] !== Crop.None))) return false;
+      if (!inside && map.bld[i] !== 0) neighbours.add(map.bld[i]);
     }
+  }
+  if (!hasWayOut(l, spot, spot)) return false;
+  for (const id of neighbours) {
+    const b = ctx.cache.byId.get(id);
+    if (b && !hasWayOut(l, b, spot)) return false;
   }
   return true;
 }
@@ -119,6 +184,7 @@ function findPlace(l: Land, type: BuildingId, where: Where): Spot | null {
     for (let x = cx - where.within; x <= cx + where.within; x++) {
       const far = Math.abs(x + def.w / 2 - where.near.x) + Math.abs(y + def.h / 2 - where.near.y);
       if (far >= bestFar || x < 0 || y < 0) continue;
+      if (where.ok && !where.ok(x, y)) continue;
       if (!standsClear(l, x, y, def.w, def.h, where.overFields)) continue;
       if (where.dryBelow && !staysDry(l, x, y, def.w, def.h, where.dryBelow)) continue;
       if (type !== 'quarry' && x + def.w <= s.map.w && y + def.h <= s.map.h && coversStone(l, x, y, def.w, def.h))
@@ -145,6 +211,8 @@ export interface Deeds {
   canalTiles: number[];
   dikeTiles: number[];
   refused: Partial<Record<string, number>>;
+  /** Times a building was wanted and no spot was found for it, by kind. */
+  noSpot: Partial<Record<string, number>>;
 }
 
 export interface TownPlayer {
@@ -181,8 +249,27 @@ const KEEP_AT_MOST: readonly [BuildingId, GoodId, number][] = [
   ['papyrusMaker', 'papyrus', 40],
   ['quarry', 'limestone', 30],
   ['weaver', 'linen', 60],
+  ['bakery', 'rations', 160],
   ['coppersmith', 'tools', 12],
 ];
+
+/** What a careful player expects in a year from a wharf, a garden and a field in an ordinary flood. */
+const FISHERY_YEAR = 450;
+const GARDEN_YEAR = 190;
+const GRAIN_PER_FIELD = 3;
+/** A harvest after a poor flood, as a share of the one before: the player does not count on more. */
+const LEAN_YEAR = 0.7;
+/** Days of food kept in hand beyond what the sums need: for bread and beer, spoiling and a lean flood. */
+const SPARE_DAYS = 75;
+/** About when the grain comes in, as a day of the year. */
+const HARVEST_DAY = 215;
+const GRANARY_HOLDS = 600;
+const START_HOMES = 8;
+/** The town the player is aiming at: a little past the two hundred the test asks for. */
+const PEOPLE_AIMED_AT = 270;
+
+/** Days before the player looks again for a spot for a building it found none for. */
+const LOOK_AGAIN_AFTER = 15;
 
 /** Sites the builders may have in hand at once: more would only spread the crews and lock materials. */
 const SITES_AT_ONCE = 3;
@@ -202,6 +289,7 @@ export function townPlayer(l: Land): TownPlayer {
     canalTiles: [],
     dikeTiles: [],
     refused: {},
+    noSpot: {},
   };
   /** Which side of the river the town stands on: +1 east, -1 west. Dry ground lies away from the river. */
   const inland = riverSide();
@@ -238,8 +326,30 @@ export function townPlayer(l: Land): TownPlayer {
 
   // ---- where things go
 
+  let gardenWells = 0;
+
+  /** True if a well, finished or not, already stands within a few steps of the spot. */
+  const wellNear = (x: number, y: number): boolean =>
+    all('well').some((b) => Math.abs(b.x - x) + Math.abs(b.y - y) <= 6);
+
+  /** Rows on either side of the town centre kept for stores, workshops and public buildings. */
+  const WORKS_ROWS = 7;
+  const inWorksRows = (y: number): boolean => Math.abs(y + 1 - hub.y) <= WORKS_ROWS;
   const nearCentre = (within = 10): Where => ({ near: centre, within, dryBelow: FAIRLY_SAFE });
   const nearHub = (within = 16): Where => ({ near: hub, within, dryBelow: FAIRLY_SAFE });
+  /** Homes go north and south of the workshops in turn, so that both quarters grow together. */
+  const forHome = (): Where => {
+    const north = all('house').filter((b) => b.y < hub.y).length;
+    const side = north * 2 <= count('house') ? -1 : 1;
+    return {
+      near: { x: hub.x, y: hub.y + side * (WORKS_ROWS + 2) },
+      within: 20,
+      dryBelow: SAFE,
+      water: true,
+      // A well close by, not the flood at the door: that water is gone again by the sowing.
+      ok: (x, y) => !inWorksRows(y) && wellNear(x, y),
+    };
+  };
   const onBank = (): Where => ({ near: centre, within: 14, overFields: true });
   const inDesert = (): Where => ({ near: { x: hub.x + inland * 4, y: hub.y }, within: 14, far: true });
 
@@ -261,48 +371,90 @@ export function townPlayer(l: Land): TownPlayer {
   // ---- what to build, in the order a town grows
 
   const people = (): number => s.people;
-  const homesWanted = (): number => {
-    const hud = hudView(s, ctx);
-    // Room for newcomers only while the stores can feed them.
-    const room = hud.foodDays > 90 ? 14 : hud.foodDays > 50 ? 6 : 0;
-    return Math.min(46, Math.ceil((people() + room) / 4.5));
+  /** The last harvest the player saw brought in, and the year it is counting now. */
+  let lastHarvest = 0;
+  let harvestSoFar = 0;
+  function noteHarvest(): void {
+    if (s.stats.harvestThisYear < harvestSoFar) lastHarvest = harvestSoFar;
+    harvestSoFar = s.stats.harvestThisYear;
+  }
+
+  /**
+   * Grain the player expects at the next harvest: from the crop that stands in the fields, or,
+   * before the sowing, about what the last harvest gave. Fields only marked out promise nothing yet.
+   */
+  const grainExpected = (): number => {
+    let standing = 0;
+    for (let i = 0; i < map.crop.length; i++) {
+      const stage = map.cropStage[i];
+      if (map.crop[i] === Crop.Grain && stage !== CropStage.Empty && stage !== CropStage.Stubble) standing += 1;
+    }
+    return standing > 0 ? standing * GRAIN_PER_FIELD : lastHarvest * LEAN_YEAR;
   };
-  /** The first home that has no source of this kind within reach, if any. */
-  const homeWithout = (id: 'market' | 'shrine'): Building | undefined =>
-    all('house').find((b) => b.built >= 1 && !inReach(ctx, id, reachOfBuilding(s, ctx, b, id)));
+
+  /**
+   * How many people the town can feed, as a careful player reckons it. Two sums must both come out:
+   * the stores and the wharves must last until the grain comes in, and the stores, the wharves and
+   * that harvest together must last until the harvest after it.
+   */
+  const feedable = (): number => {
+    const fresh = done('fishery') * FISHERY_YEAR + done('garden') * GARDEN_YEAR;
+    const until = (HARVEST_DAY - dayOfYear(s.day) + 365) % 365 || 365;
+    const inStore = FOOD_IDS.reduce((sum, g) => sum + s.stock[g], 0);
+    const eatenBy = (days: number): number => K.foodPerPersonDay * (days + SPARE_DAYS);
+    const toHarvest = (inStore + (fresh * until) / 365) / eatenBy(until);
+    const pastIt = until + 365;
+    const toNextYear = (inStore + (fresh * pastIt) / 365 + grainExpected()) / eatenBy(pastIt);
+    return Math.min(toHarvest, toNextYear, PEOPLE_AIMED_AT);
+  };
+  /** Homes grow: one that will have linen, bread and a shrine comes to hold nine people, not four. */
+  const homeWillHold = (): number => (count('weaver') > 0 && count('bakery') > 0 ? 9 : 6);
+  const homesWanted = (): number =>
+    Math.max(count('house'), START_HOMES, Math.ceil(feedable() / homeWillHold()));
+  /**
+   * The first home that has no source of this kind within reach, if any. While one of that kind is
+   * still being built or is short of staff, the answer is "none": that one may yet serve the home.
+   */
+  const homeWithout = (id: 'market' | 'shrine'): Building | undefined => {
+    if (all(id).some((b) => !b.active)) return undefined;
+    return all('house').find((b) => b.built >= 1 && !inReach(ctx, id, reachOfBuilding(s, ctx, b, id)));
+  };
   const byHomeWithout = (id: 'market' | 'shrine') => (): Where => {
     const home = homeWithout(id) ?? town;
     return { near: { x: home.x + 1, y: home.y + 1 }, within: 10, dryBelow: FAIRLY_SAFE };
   };
   /** More fishing wharves as the town grows, and one more when the stores run low. */
   const fisheriesWanted = (): number =>
-    1 + Math.floor(people() / 60) + (people() > 40 && hudView(s, ctx).foodDays < 100 ? 1 : 0);
+    Math.min(7, 2 + Math.floor(people() / 50) + (people() > 40 && hudView(s, ctx).foodDays < 100 ? 1 : 0));
+  /** Granaries enough to take in the harvest of the fields marked out, beside the fish and the bread. */
+  const granariesWanted = (): number =>
+    Math.min(7, Math.ceil((fieldsOf(Crop.Grain) * GRAIN_PER_FIELD * 1.8) / GRANARY_HOLDS));
   const wants: Want[] = [
     { type: 'fishery', n: fisheriesWanted, where: onBank },
     { type: 'reedCutter', n: () => 1, where: onBank },
     { type: 'brickyard', n: () => 1, where: onBank },
     { type: 'granary', n: () => (day() > 20 ? 1 : 0), where: () => nearCentre() },
-    { type: 'house', n: homesWanted, where: () => ({ near: hub, within: 24, dryBelow: SAFE, water: true }) },
+    { type: 'house', n: homesWanted, where: forHome },
     { type: 'woodcutter', n: () => (done('granary') > 0 ? 1 : 0), where: () => ({ near: centre, within: 24, dryBelow: FAIRLY_SAFE, far: true }) },
-    { type: 'storehouse', n: () => (done('granary') > 0 ? 1 : 0) + (people() > 150 ? 1 : 0), where: () => nearHub() },
+    { type: 'storehouse', n: () => (done('granary') > 0 ? 1 : 0) + (people() > 150 ? 1 : 0), where: () => nearHub(30) },
     { type: 'potter', n: () => (done('storehouse') > 0 ? 1 : 0), where: () => nearHub() },
     {
       type: 'garden',
-      n: () => (done('granary') > 0 ? 1 : 0) + (people() > 60 ? 1 : 0) + (people() > 110 ? 1 : 0) + (people() > 160 ? 1 : 0),
-      where: () => ({ near: centre, within: 14, dryBelow: FAIRLY_SAFE }),
+      n: () => (done('granary') > 0 ? Math.min(6, 1 + Math.floor(people() / 40)) : 0),
+      where: () => ({ near: centre, within: 16, dryBelow: GARDEN_SAFE }),
     },
-    { type: 'market', n: () => done('market') + (people() > 40 && homeWithout('market') ? 1 : 0), where: byHomeWithout('market') },
-    { type: 'shrine', n: () => (people() > 55 ? Math.max(1, done('shrine') + (homeWithout('shrine') ? 1 : 0)) : 0), where: byHomeWithout('shrine') },
-    { type: 'granary', n: () => 1 + (people() > 70 ? 1 : 0) + (people() > 130 ? 1 : 0) + (people() > 190 ? 1 : 0), where: () => ({ near: farFields(), within: 8, dryBelow: SAFE, far: true }) },
+    { type: 'market', n: () => Math.min(6, count('market') + (people() > 40 && homeWithout('market') ? 1 : 0)), where: byHomeWithout('market') },
+    { type: 'shrine', n: () => (people() > 55 ? Math.min(5, Math.max(1, count('shrine') + (homeWithout('shrine') ? 1 : 0))) : 0), where: byHomeWithout('shrine') },
+    { type: 'granary', n: granariesWanted, where: () => ({ near: farFields(), within: 16, dryBelow: SAFE, far: true }) },
     { type: 'weaver', n: () => (done('shrine') > 0 ? 1 : 0), where: () => nearHub() },
-    { type: 'bakery', n: () => (done('shrine') > 0 ? 1 : 0) + (count('mastaba') > 0 ? 1 : 0), where: () => nearHub() },
+    { type: 'bakery', n: () => (done('shrine') > 0 ? 1 : 0) + (count('mastaba') > 0 ? 1 : 0), where: () => nearHub(30) },
     { type: 'cemetery', n: () => (rankOf(s, ctx) >= 1 ? 1 : 0), where: inDesert },
     { type: 'court', n: () => (rankOf(s, ctx) >= 1 && done('bakery') > 0 ? 1 : 0), where: () => nearHub() },
     { type: 'dock', n: () => (done('bakery') > 0 ? 1 : 0), where: onBank },
     { type: 'papyrusMaker', n: () => (done('dock') > 0 ? 1 : 0), where: () => nearHub() },
     { type: 'scribes', n: () => (knows('recordKeeping') && s.stock.papyrus >= 2 ? 1 : 0), where: () => nearHub() },
     { type: 'mastaba', n: () => (done('court') > 0 && s.stock.rations > 30 ? 1 : 0), where: inDesert },
-    { type: 'school', n: () => (knows('recordKeeping') && rankOf(s, ctx) >= 2 ? 1 : 0), where: () => nearHub() },
+    { type: 'school', n: () => (knows('recordKeeping') && rankOf(s, ctx) >= 2 ? 1 : 0), where: () => nearHub(34) },
     { type: 'coppersmith', n: () => (knows('copperTools') && done('dock') > 0 ? 1 : 0), where: () => nearHub() },
     { type: 'quarry', n: () => (knows('stoneMasonry') ? 1 : 0), where: () => ({ near: hub, within: 24, far: true }) },
     { type: 'nilometer', n: () => (knows('nilometer') ? 1 : 0), where: onBank },
@@ -312,11 +464,12 @@ export function townPlayer(l: Land): TownPlayer {
   function wellForHomes(): void {
     if (all('well').some((b) => b.built < 1) || !canPay('well')) return;
     // Rings of spots round the hub, nearest first: the first that has no water gets the well.
+    const home = forHome();
     for (let ring = 0; ring <= 12; ring += 3) {
       for (const [dx, dy] of [[0, 0], [0, -1], [0, 1], [1, 0], [1, -1], [1, 1], [-1, 0]] as const) {
-        const near = { x: hub.x + dx * ring * inland, y: hub.y + dy * ring };
-        const spot = findPlace(l, 'house', { near, within: 2, dryBelow: SAFE });
-        if (!spot || tileView(s, ctx, spot.x, spot.y)?.waterInReach) continue;
+        const near = { x: home.near.x + dx * ring * inland, y: home.near.y + dy * ring };
+        const spot = findPlace(l, 'house', { near, within: 2, dryBelow: SAFE, ok: (_x, y) => !inWorksRows(y) });
+        if (!spot || wellNear(spot.x, spot.y)) continue;
         const well = findPlace(l, 'well', { near: { x: spot.x + 2.5, y: spot.y + 1 }, within: 3, dryBelow: SAFE });
         if (well && send({ t: 'place', b: 'well', x: well.x, y: well.y })) return;
       }
@@ -331,7 +484,7 @@ export function townPlayer(l: Land): TownPlayer {
         if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) continue;
         const i = ty * map.w + tx;
         const free = map.bld[i] === 0 && map.feature[i] === Feature.None && map.crop[i] === Crop.None;
-        if (map.terrain[i] === Terrain.Soil && free && staysDry(l, tx, ty, 1, 1, FAIRLY_SAFE)) room += 1;
+        if (map.terrain[i] === Terrain.Soil && free && staysDry(l, tx, ty, 1, 1, GARDEN_SAFE)) room += 1;
       }
     }
     return room;
@@ -342,12 +495,12 @@ export function townPlayer(l: Land): TownPlayer {
    * player digs a well at the dry edge of the black land and plants the gardens round it.
    */
   function wellForGardens(): void {
-    if (all('well').some((b) => b.built < 1) || !canPay('well')) return;
+    if (gardenWells >= 2 || all('well').some((b) => b.built < 1) || !canPay('well')) return;
     let best: Spot | null = null;
     let bestScore = 0;
     for (let y = Math.floor(centre.y) - 16; y <= Math.floor(centre.y) + 16; y++) {
       for (let x = Math.floor(centre.x) - 10; x <= Math.floor(centre.x) + 10; x++) {
-        if (x < 0 || y < 0 || x >= map.w || y >= map.h || !staysDry(l, x, y, 1, 1, FAIRLY_SAFE)) continue;
+        if (x < 0 || y < 0 || x >= map.w || y >= map.h || !staysDry(l, x, y, 1, 1, GARDEN_SAFE)) continue;
         if (!checkPlacement(s, ctx, 'well', x, y).ok) continue;
         const score = gardenRoom(x, y) - (Math.abs(x - centre.x) + Math.abs(y - centre.y)) / 4;
         if (score > bestScore && gardenRoom(x, y) >= 12) {
@@ -356,8 +509,11 @@ export function townPlayer(l: Land): TownPlayer {
         }
       }
     }
-    if (best) send({ t: 'place', b: 'well', x: best.x, y: best.y });
+    if (best && send({ t: 'place', b: 'well', x: best.x, y: best.y })) gardenWells += 1;
   }
+
+  /** The day the player next looks for a spot for a kind of building it found none for. */
+  const lookAgain: Partial<Record<BuildingId, number>> = {};
 
   function build(): void {
     let open = sites();
@@ -366,8 +522,11 @@ export function townPlayer(l: Land): TownPlayer {
       if (count(want.type) >= want.n() || !canPay(want.type)) continue;
       // One site of a kind at a time, so that a shortage of builders shows in one place.
       if (all(want.type).some((b) => b.built < 1)) continue;
+      if (day() < (lookAgain[want.type] ?? 0)) continue;
       const spot = findPlace(l, want.type, want.where());
       if (!spot) {
+        lookAgain[want.type] = day() + LOOK_AGAIN_AFTER;
+        deeds.noSpot[want.type] = (deeds.noSpot[want.type] ?? 0) + 1;
         if (want.type === 'house') wellForHomes();
         if (want.type === 'garden') wellForGardens();
         continue;
@@ -404,7 +563,8 @@ export function townPlayer(l: Land): TownPlayer {
   /** Marks out more fields as the town grows: grain for bread and beer as well as for the table. */
   function fields(): void {
     if (day() % 15 !== 2 || count('reedCutter') === 0) return;
-    const grainWanted = Math.min(460, Math.round(60 + people() * 1.7));
+    // The fields lead the town: next year's newcomers eat from this year's sowing.
+    const grainWanted = Math.min(460, Math.round(90 + people() * 2.2));
     const more = grainWanted - fieldsOf(Crop.Grain);
     if (more >= 10) send({ t: 'paint', tool: 'grain', tiles: freeFieldTiles(more, 15) });
     const flaxWanted = count('weaver') > 0 ? 36 : 0;
@@ -465,8 +625,12 @@ export function townPlayer(l: Land): TownPlayer {
     if (!knows('basinIrrigation') || seasonOf(s.day) !== 0 || dayOfYear(s.day) !== 100) return;
     const cy = Math.floor(centre.y);
     const south = deeds.canalTiles.length === 0;
-    const canal = south ? canalAlongFields(cy + 6, cy + 30) : canalAlongFields(cy - 6, cy - 26);
-    if (deeds.canalTiles.length > 60 || canal.length < 4) return;
+    if (deeds.canalTiles.length > 60) return;
+    // The canal leaves the river at the first row beyond the town where the bank is free.
+    let canal: number[] = [];
+    for (let k = 6; k < 14 && canal.length < 12; k++)
+      canal = south ? canalAlongFields(cy + k, cy + 30) : canalAlongFields(cy - k, cy - 28);
+    if (canal.length < 12) return;
     if (!send({ t: 'paint', tool: 'canal', tiles: canal })) return;
     deeds.canalTiles.push(...canal);
     if (!south) return;
@@ -545,13 +709,14 @@ export function townPlayer(l: Land): TownPlayer {
     if (day() % 10 !== 7 || all('well').some((b) => b.built < 1) || !canPay('well')) return;
     for (const b of all('house')) {
       if (b.built < 1 || buildingView(s, ctx, b.id)?.advice?.key !== 'line.adviceWater') continue;
-      const well = findPlace(l, 'well', { near: { x: b.x + 1, y: b.y + 1 }, within: 4, dryBelow: SAFE });
+      const well = findPlace(l, 'well', { near: { x: b.x + 1, y: b.y + 1 }, within: 4, dryBelow: FAIRLY_SAFE });
       if (well && send({ t: 'place', b: 'well', x: well.x, y: well.y })) return;
     }
   }
 
   function play(): void {
     if (s.outcome === 'lost') return;
+    noteHarvest();
     build();
     fields();
     earthworks();

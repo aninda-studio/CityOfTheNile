@@ -244,6 +244,16 @@ function outputsOf(s: GameState, b: Building, prod: ProductionDef): Goods {
   return onGranite ? GRANITE_CYCLE : prod.outputs;
 }
 
+/** What a workplace makes in one cycle at efficiency 1, with what the discoveries add. */
+export function cycleOutputs(s: GameState, b: Building, prod: ProductionDef): Goods {
+  const outputs = outputsOf(s, b, prod);
+  const boost = outputBoost(s, b.type);
+  if (boost === 1) return outputs;
+  const boosted: Goods = {};
+  for (const g in outputs) boosted[g as GoodId] = (outputs[g as GoodId] ?? 0) * boost;
+  return boosted;
+}
+
 /** How much more a cycle yields once the discovery that improves this craft is known. */
 function outputBoost(s: GameState, type: BuildingId): number {
   if (type === 'potter' && knows(s, 'pottersWheel')) return DISCOVERY_BOOST;
@@ -277,6 +287,17 @@ function efficiencyOf(s: GameState, ctx: SimContext, b: Building, def: BuildingD
   return eff > 0 && def.usesTools ? eff * workWithTools(s, b.staff) : eff;
 }
 
+/**
+ * Room the food stores still give to one food that workplaces make (fish, vegetables, meat, dates,
+ * bread and beer). Each may fill only a share of the granaries: the rest is kept for the harvest,
+ * which comes all at once and would otherwise find the stores full of fish and be left to rot.
+ * Grain is never held back, nor is any good outside the food stores.
+ */
+export function madeFoodRoom(s: GameState, ctx: SimContext, good: GoodId): number {
+  if (good === 'grain' || ctx.content.goods[good].store !== 'food') return Number.POSITIVE_INFINITY;
+  return Math.max(0, s.capacity.food * K.madeFoodShareMax - s.stock[good]);
+}
+
 /** The most cycles the stores allow: inputs to hand, and room for what would be made. */
 function cyclesAllowed(
   s: GameState,
@@ -293,7 +314,11 @@ function cyclesAllowed(
     most = Math.min(most, s.stock[g as GoodId] / n);
     gain[ctx.content.goods[g as GoodId].store] -= n;
   }
-  for (const g in outputs) gain[ctx.content.goods[g as GoodId].store] += (outputs[g as GoodId] ?? 0) * boost;
+  for (const g in outputs) {
+    const made = (outputs[g as GoodId] ?? 0) * boost;
+    gain[ctx.content.goods[g as GoodId].store] += made;
+    if (made > EPS) most = Math.min(most, madeFoodRoom(s, ctx, g as GoodId) / made);
+  }
   // What a cycle takes out of a class of store makes room there for what it puts in.
   for (const cls of STORE_CLASSES) {
     if (gain[cls] > EPS) most = Math.min(most, storeRoom(s, ctx, cls) / gain[cls]);

@@ -2,7 +2,7 @@
 //
 // The small figures that walk the map: farmer, porter, builder, fisher, scribe, priest and hauler.
 // They are drawn as Egyptian painters drew people: in profile, brown-skinned, black-haired, in white
-// linen. A figure is about 0.4 tile tall, so each kind is told apart by its outline and by what it
+// linen. A figure is about a third of a tile tall, so each kind is told apart by its outline and by what it
 // carries rather than by detail: a hoe swung up and down, a basket on the head, bricks on the shoulder,
 // a net hung from a pole, a long kilt and a papyrus roll, a shaven head and a robe, a body leaning on a
 // rope.
@@ -15,8 +15,12 @@ import { PAL } from './palette';
 import { arm, type Build, body, figureEdge, joint, poise } from './people-body';
 import { bend, dab, leaf, line, oval, paint, quad, tick, WARE } from './people-sketch';
 
-/** A figure's height in tiles. */
-const PERSON_HEIGHT = 0.36;
+/**
+ * A figure's height in tiles. The people the building art stands in yards are about 0.32 tile tall;
+ * the walkers are a little taller so that they still read at the far zoom, but not so much taller
+ * that they look like giants beside the doors.
+ */
+export const PERSON_HEIGHT = 0.36;
 /** Below this tile size cords, weaves and joints are left out: they would only be noise. */
 const FINE_TILE = 28;
 

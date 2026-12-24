@@ -82,6 +82,21 @@ function noise(x: number, y: number, salt = 0): number {
   return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 }
 
+/**
+ * Scatter that changes slowly from tile to tile, in [0, 1): the values at the corners of squares
+ * `cell` tiles wide, blended between. Soil is richer and damper in broad patches, not tile by tile.
+ */
+function patchy(x: number, y: number, salt: number, cell = 5): number {
+  const gx = Math.floor(x / cell);
+  const gy = Math.floor(y / cell);
+  const ease = (t: number): number => t * t * (3 - 2 * t);
+  const u = ease(x / cell - gx);
+  const v = ease(y / cell - gy);
+  const top = noise(gx, gy, salt) * (1 - u) + noise(gx + 1, gy, salt) * u;
+  const bottom = noise(gx, gy + 1, salt) * (1 - u) + noise(gx + 1, gy + 1, salt) * u;
+  return top * (1 - v) + bottom * v;
+}
+
 /** Column of the middle of the river on row `y`; the river is five tiles wide and wanders a little. */
 export function riverCentre(y: number): number {
   return 28 + Math.round(1.6 * Math.sin(y * 0.13) + 0.8 * Math.sin(y * 0.31 + 1));
@@ -126,8 +141,8 @@ function shapeRow(map: MapState, y: number): void {
       const marsh = fromBank < marshDepth(y, west);
       map.terrain[i] = marsh ? Terrain.Marsh : Terrain.Soil;
       map.elev[i] = marsh ? cubits(7 + fromBank) : cubits(11 + (6 * fromBank) / span + jitter * 0.6);
-      map.fert[i] = 45 + Math.floor(noise(x, y, 1) * 35);
-      map.wet[i] = marsh ? 100 : 10 + Math.floor(noise(x, y, 2) * 35);
+      map.fert[i] = 45 + Math.floor(patchy(x, y, 1) * 35);
+      map.wet[i] = marsh ? 100 : 10 + Math.floor(patchy(x, y, 2) * 35);
     }
   }
 }
@@ -286,7 +301,14 @@ function layFields(map: MapState): void {
  * The fields of the showcase: the same blocks of grain and flax in every season, at the stage the
  * season brings. `late` blocks were sown last, so they are the last to green and the last to be cut.
  */
-const FIELD_BLOCKS: readonly (readonly [x0: number, y0: number, x1: number, y1: number, crop: CropId, late: boolean])[] = [
+const FIELD_BLOCKS: readonly (readonly [
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  crop: CropId,
+  late: boolean,
+])[] = [
   [14, 0, 20, 5, Crop.Grain, false],
   [21, 0, 25, 5, Crop.Flax, true],
   [14, 6, 25, 11, Crop.Grain, false],
@@ -327,9 +349,10 @@ function seasonSoil(map: MapState, look: SeasonLook): void {
     if (map.terrain[i] !== Terrain.Soil) continue;
     const x = i % map.w;
     const y = (i - x) / map.w;
-    map.wet[i] = lo + Math.floor(noise(x, y, 2) * (hi - lo));
+    map.wet[i] = lo + Math.floor(patchy(x, y, 2) * (hi - lo));
     // The mounds stand above the flood and get no silt.
-    if (look.flood === 0 && (map.elev[i] ?? 0) < cubits(17.5)) map.fert[i] = Math.min(100, (map.fert[i] ?? 0) + 28);
+    if (look.flood === 0 && (map.elev[i] ?? 0) < cubits(17.5))
+      map.fert[i] = Math.min(100, (map.fert[i] ?? 0) + 28);
   }
 }
 
@@ -466,7 +489,12 @@ function buildGreatWorks(s: GameState, works: number | null): void {
   addGreatWork(s, 'whiteWalls', 37, 42, at(0.3));
 }
 
-function buildTown(s: GameState): void {
+/**
+ * The town. In the test scene some of it is damaged or still being built, so that every look is on
+ * show; `sound` leaves all of it finished and in good repair but for the two homes going up.
+ */
+function buildTown(s: GameState, sound: boolean): void {
+  const worn = (patch: Partial<Building>): Partial<Building> => (sound ? {} : patch);
   // The desert edge north of the town: burial ground, quarry, hunters, a guard for the tombs.
   add(s, 'cemetery', 10, 19);
   add(s, 'quarry', 8, 24);
@@ -487,12 +515,12 @@ function buildTown(s: GameState): void {
   add(s, 'well', 11, 40);
   add(s, 'coppersmith', 14, 40);
   add(s, 'goldsmith', 16, 40);
-  add(s, 'potter', 6, 43, { hp: 20 });
-  add(s, 'weaver', 8, 43, { built: 0.3 });
+  add(s, 'potter', 6, 43, worn({ hp: 20 }));
+  add(s, 'weaver', 8, 43, worn({ built: 0.3 }));
   add(s, 'papyrusMaker', 10, 43);
   add(s, 'scribes', 14, 43);
-  add(s, 'court', 16, 43, { hp: 45 });
-  add(s, 'school', 6, 46, { built: 0.7 });
+  add(s, 'court', 16, 43, worn({ hp: 45 }));
+  add(s, 'school', 6, 46, worn({ built: 0.7 }));
   add(s, 'physician', 9, 46);
   add(s, 'shrine', 11, 46);
   add(s, 'expeditionOffice', 14, 46);
@@ -500,13 +528,13 @@ function buildTown(s: GameState): void {
   add(s, 'temple', 7, 51);
   add(s, 'house', 11, 51, { built: 0.3 });
   add(s, 'house', 11, 54, { built: 0.7 });
-  add(s, 'house', 6, 57, { level: 2, hp: 45 });
+  add(s, 'house', 6, 57, { level: 2, ...worn({ hp: 45 }) });
   add(s, 'house', 8, 57, { level: 2 });
   add(s, 'house', 10, 57, { level: 3 });
   add(s, 'woodcutter', 10, 60);
 }
 
-function buildCountry(s: GameState): void {
+function buildCountry(s: GameState, sound: boolean): void {
   // On the plain, by the canal.
   add(s, 'pasture', 14, 25);
   add(s, 'garden', 17, 27);
@@ -518,7 +546,7 @@ function buildCountry(s: GameState): void {
   add(s, 'house', 34, 55, { level: 1 });
   // Along the river.
   addOnBank(s, 'reedCutter', 11, true, {}, true);
-  addOnBank(s, 'brickyard', 16, true, { hp: 55 });
+  addOnBank(s, 'brickyard', 16, true, sound ? {} : { hp: 55 });
   addOnBank(s, 'fishery', 20, true);
   addOnBank(s, 'dock', 37, true);
   addOnBank(s, 'ferry', 44, true);
@@ -606,7 +634,23 @@ function fillReach(s: GameState, ctx: SimContext, id: ReachId): void {
 
 // ---------------------------------------------------------------- the whole scene
 
+/** A workplace the flood stands in does no work (technical design 5.4), unless it is built for the water. */
+function idleFlooded(s: GameState): void {
+  const map = s.map;
+  for (const b of s.buildings) {
+    if (CONTENT.buildings[b.type].floodProof || b.level !== undefined) continue;
+    let wet = 0;
+    for (let y = b.y; y < b.y + b.h; y++)
+      for (let x = b.x; x < b.x + b.w; x++) wet += map.water[y * map.w + x] ?? 0;
+    if (wet * 2 <= b.w * b.h) continue;
+    b.active = false;
+    b.staff = 0;
+    b.eff = 0;
+  }
+}
+
 function settle(s: GameState, look: SeasonLook): void {
+  idleFlooded(s);
   let people = 0;
   for (const b of s.buildings) people += b.built >= 1 ? (b.people ?? 0) : 0;
   s.people = people;
@@ -641,8 +685,8 @@ export function makeFixture(scene: Partial<Scene> = {}): { state: GameState; ctx
   flood(map, look);
   const state = emptyState(missionById(CONTENT, 'dev'), map, 'standard', 7);
   buildGreatWorks(state, works);
-  buildTown(state);
-  buildCountry(state);
+  buildTown(state, season !== 'test');
+  buildCountry(state, season !== 'test');
   settle(state, look);
   map.rev++;
   map.waterRev++;

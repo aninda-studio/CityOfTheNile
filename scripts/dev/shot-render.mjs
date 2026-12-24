@@ -68,8 +68,8 @@ const MEDIA_BYTES_MAX = 600_000;
  * `w` and `h` are the panel's size in pixels and `tile` the size of a ground tile in it.
  */
 const MEDIA_SHOTS = [
-  { name: 'valley-portrait', panels: [{ scene: 'season=growing', w: 540, h: 1200, at: [24, 34], tile: 19 }] },
-  { name: 'valley-landscape', panels: [{ scene: 'season=flood', w: 1200, h: 540, at: [23, 38], tile: 25 }] },
+  { name: 'valley-portrait', panels: [{ scene: 'season=growing', w: 540, h: 1200, at: [24, 32], tile: 19 }] },
+  { name: 'valley-landscape', panels: [{ scene: 'season=flood', w: 1200, h: 540, at: [24, 38], tile: 25 }] },
   { name: 'town-street', panels: [{ scene: 'season=harvest', w: 1200, h: 760, at: [11.5, 39.5], tile: 64 }] },
   {
     name: 'fields-three-seasons',
@@ -77,7 +77,7 @@ const MEDIA_SHOTS = [
       scene: `season=${season}`,
       w: 396,
       h: 700,
-      at: [19.5, 55],
+      at: [19.8, 10.3],
       tile: 34,
     })),
   },
@@ -87,8 +87,8 @@ const MEDIA_SHOTS = [
       scene: `season=flood&works=${works}`,
       w: 596,
       h: 760,
-      at: [6.5, 12],
-      tile: 40,
+      at: [8.8, 11.2],
+      tile: 34,
     })),
   },
   {
@@ -287,7 +287,8 @@ async function runSize(browser, size, opts, problems) {
   }
   const times = {};
   if (full) {
-    for (const shot of SHOTS.filter((sh) => TIMED.includes(sh.name))) times[shot.name] = await measure(page, shot);
+    for (const shot of SHOTS.filter((sh) => TIMED.includes(sh.name)))
+      times[shot.name] = await measure(page, shot);
   }
   await context.close();
   return times;
@@ -347,7 +348,15 @@ async function makeMedia(browser, shot, problems) {
 
 /** Reads the command line (see the head of this file). */
 function readArgs(argv) {
-  const opts = { only: null, sizes: SIZES, scene: '', look: null, lens: undefined, timesOnly: false, media: false };
+  const opts = {
+    only: null,
+    sizes: SIZES,
+    scene: '',
+    look: null,
+    lens: undefined,
+    timesOnly: false,
+    media: false,
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => argv[++i] ?? '';
@@ -355,9 +364,11 @@ function readArgs(argv) {
     else if (arg === '--size') {
       const name = value();
       opts.sizes = SIZES.filter((size) => size.name === name);
-    }
-    else if (arg === '--scene') opts.scene = value().split(',').join('&');
-    else if (arg === '--lens') opts.lens = value().split(',').map((v) => (Number.isNaN(Number(v)) ? v : Number(v)));
+    } else if (arg === '--scene') opts.scene = value().split(',').join('&');
+    else if (arg === '--lens')
+      opts.lens = value()
+        .split(',')
+        .map((v) => (Number.isNaN(Number(v)) ? v : Number(v)));
     else if (arg === '--times') opts.timesOnly = true;
     else if (arg === '--media') opts.media = true;
     else if (arg === '--look') {
