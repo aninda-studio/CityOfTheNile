@@ -10,13 +10,17 @@
 //   node scripts/dev/shot-menus.mjs --size landscape     one size only (small, portrait or landscape)
 //   node scripts/dev/shot-menus.mjs --only title,pause   some pictures only
 //
-// While the campaign's missions are still being written the content holds one valley only, which
-// would leave most of these screens nearly empty. So the page is given three sample missions with
-// sample words (below): one won, one open, one locked, the first with a tutorial, mastery goals and a
-// history card. They exist in this script alone, to judge the layout with; none of it is shipped.
+//   node scripts/dev/shot-menus.mjs 5300                 the same, with the server on port 5300
+//   node scripts/dev/shot-menus.mjs --out /tmp/shots     where the pictures go
 //
-// It starts the Vite development server itself (port 5191), opens the app with `?hooks=1`, writes
-// PNGs to test-results/menus/ and stops the server again.
+// The pictures must not change with the campaign, so the page's missions are replaced by samples
+// with sample words (below): three of a campaign (one won, one open, one locked, the first with a
+// tutorial, mastery goals and a history card) and three valleys for free building, every one a copy
+// of the development mission. They exist in this script alone, to judge the layout with; none of it
+// is shipped.
+//
+// It starts the Vite development server itself (port 5191 unless told otherwise), opens the app
+// with `?hooks=1`, writes PNGs to test-results/menus/ and stops the server again.
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -24,9 +28,6 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const OUT = resolve(ROOT, 'test-results/menus');
-const PORT = 5191;
-const PAGE = `http://localhost:${PORT}/index.html?hooks=1`;
 
 const SIZES = [
   { name: 'small', width: 360, height: 740 },
@@ -39,8 +40,17 @@ function option(name) {
   return at >= 0 ? (process.argv[at + 1] ?? '') : null;
 }
 
+/** A number standing alone on the command line (not the value of an option) is the server's port. */
+function barePort() {
+  const args = process.argv.slice(2);
+  return args.find((arg, i) => /^\d+$/.test(arg) && !args[i - 1]?.startsWith('--')) ?? null;
+}
+
 const ONLY = option('only')?.split(',') ?? null;
 const SIZE = option('size');
+const OUT = resolve(ROOT, option('out') ?? 'test-results/menus');
+const PORT = Number(option('port') ?? barePort() ?? 5191);
+const PAGE = `http://localhost:${PORT}/index.html?hooks=1`;
 
 /** Sample words for the sample missions: layout only. They follow the designer's rulings in substance. */
 const SAMPLE_TEXT = {
@@ -69,6 +79,11 @@ const SAMPLE_TEXT = {
   'mission.sample3.date': 'c. 3100 BC',
   'mission.sample3.line': 'Found the city where the valley meets the Delta.',
   'mission.sample3.brief': 'The Two Lands are one, and the king wants a city where they meet.',
+  'mission.samplefree.title': 'Free building',
+  'mission.samplefree.place': 'A valley of your own',
+  'mission.samplefree.date': 'no set time',
+  'mission.samplefree.brief':
+    'A valley with no task set. Build what you like, at your own pace, with everything the game has to offer.',
   'tutorial.sample.first.title': 'Homes first',
   'tutorial.sample.first.text':
     'People need a roof before anything else. Tap Homes to see what you can build.',
@@ -77,16 +92,32 @@ const SAMPLE_TEXT = {
 };
 
 /**
- * Run in the page: puts the sample missions into the content, marks the first as won and gives the
- * first a tutorial. The valley for free building stays the pattern for all three.
+ * Run in the page: replaces the missions of the content by the samples (the development mission
+ * stays, hidden as shipped, and is the pattern for every sample), marks the first as won and gives
+ * the first a tutorial. Three valleys for free building follow the campaign.
  */
 function addSampleMissions() {
   const { session, progress } = window.__nileApp.services;
   const missions = session.content.missions;
   if (missions.some((m) => m.id === 'sample1')) return;
-  const pattern = missions.find((m) => m.text === 'mission.free') ?? missions[0];
+  const pattern = missions.find((m) => m.id === 'dev');
+  if (!pattern) throw new Error('the development mission is missing from the content');
+  missions.splice(0, missions.length, pattern);
+  const valley = (n, size) => ({
+    ...pattern,
+    hidden: false,
+    id: `free-${size}`,
+    order: 100 + n,
+    // The words are shared; the interface has a word for each size under the valley's id.
+    text: 'mission.samplefree',
+    goals: [],
+    mastery: [],
+    tutorial: [],
+    lastYear: 0,
+  });
   const sample = (n, more) => ({
     ...pattern,
+    hidden: false,
     id: `sample${n}`,
     order: n,
     text: `mission.sample${n}`,
@@ -112,6 +143,9 @@ function addSampleMissions() {
     }),
     sample(2, { goals: [{ k: 'have', b: 'temple', n: 1 }], mastery: [{ k: 'population', n: 400 }] }),
     sample(3, { goals: [{ k: 'population', n: 800 }] }),
+    valley(1, 'small'),
+    valley(2, 'medium'),
+    valley(3, 'large'),
   );
   progress.recordWin('sample1', { difficulty: 'standard', mastery: [true, false, true], years: 7 });
 }
@@ -247,8 +281,26 @@ async function tour(page, shoot) {
   await title.waitFor();
   // The valley paints its ground over the first frames.
   await settle(page, 1500);
-  await shoot('title');
   await page.evaluate(addSampleMissions);
+  // The title was drawn before the samples came: leave it and come back, so that it is drawn again.
+  await tap('[data-act="about"]');
+  await back(page);
+  await title.waitFor();
+  await settle(page, 1500);
+  await shoot('title');
+
+  // Free building: the valleys as a choice of size beside the difficulty.
+  await tap('[data-act="free"]');
+  await settle(page);
+  await shoot('free');
+  await page.locator('.m-body').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await settle(page, 200);
+  await shoot('free-end');
+  await tap('[data-size="free-large"]');
+  await settle(page, 200);
+  await shoot('free-large');
+  await back(page);
+  await title.waitFor();
 
   await tap('[data-act="missions"]');
   await settle(page);

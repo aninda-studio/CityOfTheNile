@@ -437,7 +437,11 @@ test('the flood report shows itself when the water has gone and leads to the flo
   const calendar = sheet(page, 'panel-calendar');
   await expect(calendar.locator('[data-flood-year]').first()).toContainText('cubits');
   await expect(calendar.locator('[data-act="see-flood"]')).toBeVisible();
-  await expect(calendar).toContainText(/Pliny/);
+  // The history note on the names of the floods is folded away on a phone and opens at a tap.
+  const note = calendar.locator('[data-history-note]');
+  await expect(calendar).not.toContainText(/Pliny/);
+  await note.locator('[data-act="history-note"]').tap();
+  await expect(note).toContainText(/Pliny/);
 });
 
 interface Measure {

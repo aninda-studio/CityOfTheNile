@@ -258,7 +258,8 @@ export function traceAreaEdge(
  * Adds the part of a disc that lies in one of the three squares outside a rounded corner. The corner is
  * corner m of a tile of the area, at pixel (px, py), and is rounded with radius `rho`; the disc shares
  * the centre of that rounding and is `reach` in radius. `part` chooses the square: 0 the tile across
- * side m, 1 the tile across side m + 3, 2 the tile diagonally across.
+ * side m, 1 the tile across side m + 3, 2 the tile diagonally across (which a small disc does not
+ * reach). Returns whether it added anything.
  */
 function traceBandCorner(
   c: CanvasPath,
@@ -268,7 +269,7 @@ function traceBandCorner(
   rho: number,
   reach: number,
   part: number,
-): void {
+): boolean {
   // U points along the edge towards the tile across side m + 3, V towards the tile across side m; the
   // corner lies rho along each of them from the centre. Angles are measured from U towards V.
   const ux = at(NEIGH_DX, m + 3);
@@ -292,11 +293,12 @@ function traceBandCorner(
     c.arc(cx, cy, reach, turn, turn + low);
     if (far) c.lineTo(px, py);
   } else {
-    if (!far) return;
+    if (!far) return false;
     c.moveTo(px, py);
     c.arc(cx, cy, reach, turn + low, turn + high);
   }
   c.closePath();
+  return true;
 }
 
 /**
@@ -369,18 +371,15 @@ export function traceBandTile(
     // A rounded outer corner of a neighbour: this tile takes its share of the ring round it.
     if (a && !g) {
       const rho = radiusOf(at(NEIGH_DX, j + 3), at(NEIGH_DY, j + 3), j + 1);
-      traceBandCorner(c, j + 1, px, py, rho, rho + depth, 0);
-      drew = true;
+      if (traceBandCorner(c, j + 1, px, py, rho, rho + depth, 0)) drew = true;
     }
     if (b && !g) {
       const rho = radiusOf(at(NEIGH_DX, j), at(NEIGH_DY, j), j + 3);
-      traceBandCorner(c, j + 3, px, py, rho, rho + depth, 1);
-      drew = true;
+      if (traceBandCorner(c, j + 3, px, py, rho, rho + depth, 1)) drew = true;
     }
     if (!a && !b && g) {
       const rho = radiusOf(at(DIAG_DX, j), at(DIAG_DY, j), j + 2);
-      traceBandCorner(c, j + 2, px, py, rho, rho + depth, 2);
-      drew = true;
+      if (traceBandCorner(c, j + 2, px, py, rho, rho + depth, 2)) drew = true;
     }
   }
   // Straight runs: a strip along each side that has the area beyond it, stopping short of an end where

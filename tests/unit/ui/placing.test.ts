@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { newGame, Terrain, tileView } from '../../../src/core';
-import type { Ghost } from '../../../src/input/placement';
+import type { Ghost } from '../../../src/render/types';
 import { touchesRiver } from '../../../src/ui/game/PlacingBar';
 import { hasText, t } from '../../../src/ui/game/text';
 

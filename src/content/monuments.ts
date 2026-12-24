@@ -64,6 +64,8 @@ export const MONUMENTS: Partial<Record<BuildingId, MonumentDef>> = {
     maxWorkers: 150,
     maat: 6,
     stages: [
+      // The research gives the altar and the masonry obelisk on its pedestal; the brick below them is
+      // the game's own, and the stage is shown simply as "Levelling and foundations".
       { key: 'platform', materials: { mudbrick: 1500 }, work: 6000 },
       { key: 'court', materials: { limestone: 700 }, work: 8000 },
       { key: 'obelisk', materials: { limestone: 800, granite: 40 }, work: 12000 },
@@ -75,6 +77,8 @@ export const MONUMENTS: Partial<Record<BuildingId, MonumentDef>> = {
     maxWorkers: 300,
     maat: 10,
     stages: [
+      // The stages are those of the usual temple of the New Kingdom (sanctuary, hall of columns,
+      // gateway towers), not the three terraces of Hatshepsut's own temple: the history note says so.
       // Labour cut by a third (docs/design/notes/missions.md, changed numbers): with the obelisks
       // beside it, the temple of mission 8 took a careful steward more than ten years.
       { key: 'foundations', materials: { mudbrick: 1000 }, work: 6000 },
@@ -102,6 +106,8 @@ export const MONUMENTS: Partial<Record<BuildingId, MonumentDef>> = {
       { key: 'bases', materials: { limestone: 100 }, work: 2000 },
       { key: 'hauling', materials: { granite: 200, wood: 40 }, work: 8000 },
       { key: 'raising', materials: { cedar: 20 }, work: 12000 },
+      // Shown to the player as "Finishing and dedication": the research does not say how the tips of
+      // these obelisks were finished, so the name of the stage claims nothing about gilding.
       { key: 'gilding', materials: { gold: 6 }, work: 2000 },
     ],
   },

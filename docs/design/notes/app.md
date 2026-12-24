@@ -48,7 +48,7 @@ runSelfTest(session, () => drawOneFrame());
 
 ### The session
 
-- **The clock.** A day lasts 800 ms divided by the speed. `advance(dtMs)` steps at most three days a
+- **The clock.** A day lasts 900 ms (`DAY_MS`) divided by the speed. `advance(dtMs)` steps at most three days a
   call; days still owed after that are forgiven, so a frame that took seconds (or a return from the
   background) costs three days at most. A frame time that is negative or not a number counts as
   nought.

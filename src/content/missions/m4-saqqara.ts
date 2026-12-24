@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Mission 4: Saqqara in the reign of Djoser, c. 2650 BC. The first great work of stone: quarries,
+// Mission 4: Saqqara in the reign of Djoser, c. 2650 BC. Egypt's first pyramid, in stone: quarries,
 // hauling, a monument that rises in stages, crews paid in bread and beer, and the call-up.
 //
 // History (docs/research/egypt/02, section 8; 07, sections 1 and 6): the firmest ground of the four.
@@ -8,6 +8,11 @@
 // and at last six; some of these stages are inferred. The official Imhotep is credited with it; no
 // text of his time says who designed it, and his attested title is chancellor. How many people built
 // it and how long it took were not found, so the mission sets no time limit.
+//
+// Guessed or borrowed from later evidence, and said to be so on the card: the call-up paid in bread
+// and beer (known from later reigns), sledges and ramps (how this pyramid's stone was moved is not
+// recorded), the physician's house (the research has Old Kingdom physicians only from a standard work
+// it did not re-read), and copper as the cargo of the Sinai expedition.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m4';
@@ -158,8 +163,10 @@ export const M4_SAQQARA: MissionDef = {
   ],
   expeditions: [
     {
-      // The king's expeditions to Sinai are recorded from this dynasty on (document 2); they went for
-      // turquoise, and the copper is the game's, which the history card says.
+      // State expeditions to Sinai for turquoise are reported from this dynasty on (document 5,
+      // section 4.3, a row without a source), and Sneferu's annals record turquoise mining there
+      // (document 2, section 8). Copper also came from Sinai (document 5), but that these expeditions
+      // fetched it is the game's, which the history card says.
       id: 'm4.sinai',
       days: 100,
       workers: 25,

@@ -4,8 +4,9 @@ import type { DiscoveryDef, DiscoveryId } from '../core/types';
 const d = (id: DiscoveryId, cost: number, needs: DiscoveryId[] = []): DiscoveryDef => ({ id, cost, needs });
 
 /**
- * Sixteen discoveries. Dikes and canals are not among them: they were dug from the first villages on
- * and need no discovery (the designer's ruling on dikes, canals and the nilometer).
+ * Sixteen discoveries. Dikes and canals are not among them: basin irrigation was village work, older
+ * than the kings, and needs no discovery (the designer's ruling on dikes, canals and the nilometer).
+ * No discovery has a date in its note: the research found none it could stand behind.
  */
 export const DISCOVERIES: Record<DiscoveryId, DiscoveryDef> = {
   nilometer: d('nilometer', 15),

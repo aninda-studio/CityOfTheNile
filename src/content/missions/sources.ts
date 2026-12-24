@@ -15,8 +15,14 @@ const LINSEELE_2014 =
   'V. Linseele and others, "New archaeozoological data from the Fayum \'Neolithic\' with a critical assessment of the evidence for early stock keeping in Egypt", PLoS ONE 9 (2014), abstract';
 const ROSSEL_2008 =
   'S. Rossel and others, "Domestication of the donkey: timing, processes, and indicators", Proceedings of the National Academy of Sciences 105 (2008), abstract';
+const BUTZER_1976 =
+  'K. W. Butzer, Early Hydraulic Civilization in Egypt: A Study in Cultural Ecology (University of Chicago Press, 1976)';
+const GHONEIM_2024 =
+  'E. Ghoneim and others, "The Egyptian pyramid chain was built along the now abandoned Ahramat Nile Branch", Communications Earth & Environment 5 (2024)';
 const AZIZ_2026 =
   'A. M. Aziz, R. Friedman and T. Attia, "Unveiling hidden prehistoric structure via high-resolution GPR survey at Hierakonpolis, Aswan, Egypt", Scientific Reports 16 (2026)';
+const AERA_LOST_CITY = 'Ancient Egypt Research Associates, "The Lost City of the Pyramid Builders"';
+const AP_2010 = 'Associated Press, "More Evidence Slaves Didn\'t Build Pyramids", CBS News (2010)';
 
 /** A Wikipedia article the researchers read, cited by its title. */
 const wikipedia = (title: string): string => `Wikipedia, "${title}"`;
@@ -24,7 +30,54 @@ const wikipedia = (title: string): string => `Wikipedia, "${title}"`;
 /** Short citations for each mission's history card, by mission id. */
 export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
   m1: [LINSEELE_2014, KUPER_2006, wikipedia('Prehistoric Egypt')],
-  m2: [AZIZ_2026, DEE_2013, wikipedia('Hierakonpolis'), wikipedia('Prehistoric Egypt')],
-  m3: [DEE_2013, ROSSEL_2008, wikipedia('Narmer'), wikipedia('Diary of Merer')],
-  m4: [BRONK_RAMSEY_2010, wikipedia('Pyramid of Djoser'), wikipedia('Imhotep')],
+  // Butzer: the oldest evidence of digging to lead the flood, and village water works older than kings.
+  m2: [AZIZ_2026, DEE_2013, BUTZER_1976, wikipedia('Hierakonpolis'), wikipedia('Prehistoric Egypt')],
+  // Ghoneim: the river's move eastward. "Prehistoric Egypt": the copper adzes of Maadi. "Palermo
+  // Stone": the yearly flood heights. "Umm El Qa'ab": the royal tombs at Abydos. "Diary of Merer": the
+  // oldest written papyri.
+  m3: [
+    DEE_2013,
+    ROSSEL_2008,
+    GHONEIM_2024,
+    wikipedia('Narmer'),
+    wikipedia('Prehistoric Egypt'),
+    wikipedia('Palermo Stone'),
+    wikipedia("Umm El Qa'ab"),
+    wikipedia('Diary of Merer'),
+  ],
+  // "List of Egyptian pyramids": the other height of 60 m. "Sneferu": the pyramids of the afterword.
+  m4: [
+    BRONK_RAMSEY_2010,
+    wikipedia('Pyramid of Djoser'),
+    wikipedia('Imhotep'),
+    wikipedia('List of Egyptian pyramids'),
+    wikipedia('Sneferu'),
+  ],
+  // "Great Pyramid of Giza": size, stone and time. "Construction of the Egyptian pyramids": ramps,
+  // gangs and the numbers of builders. "Diary of Merer": the boats from Tura. "Khufu": the dates of
+  // the reign. The Lost City: the workers' town and its date. Associated Press: the builders' tombs.
+  // "List of Egyptian pyramids" and "Pyramid of Menkaure": the pyramids of the afterword.
+  m5: [
+    wikipedia('Great Pyramid of Giza'),
+    wikipedia('Construction of the Egyptian pyramids'),
+    wikipedia('Diary of Merer'),
+    wikipedia('Khufu'),
+    AERA_LOST_CITY,
+    AP_2010,
+    wikipedia('Great Sphinx of Giza'),
+    wikipedia('List of Egyptian pyramids'),
+    wikipedia('Pyramid of Menkaure'),
+  ],
+  // "First Intermediate Period of Egypt": the rival houses and the debate. "Ankhtifi": the famine
+  // text. "Pepi II Neferkare": the long reign, the governors and the temples freed from tax.
+  // "4.2-kiloyear event": the dry phase and the doubts about it. Butzer: low floods and feeble
+  // government. "Mentuhotep II": the reunion and why its year is not known.
+  m6: [
+    wikipedia('First Intermediate Period of Egypt'),
+    wikipedia('Ankhtifi'),
+    wikipedia('Pepi II Neferkare'),
+    wikipedia('4.2-kiloyear event'),
+    BUTZER_1976,
+    wikipedia('Mentuhotep II'),
+  ],
 };

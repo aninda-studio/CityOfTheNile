@@ -89,11 +89,15 @@ const SERVICE_NEAR = 10;
 /** Tiles from such a home within which a plot kept for the town is looked for. */
 const SERVICE_LOOK = 16;
 /**
- * Buildings of one kind of service that are plenty: two, and one more for every seventy people. At
- * one for every forty a town of 560 kept fourteen physicians, and had nobody left for its great work.
+ * Buildings of one kind of service that are plenty: two, and one more for every seventy people, or
+ * for every forty where every home asks for it from its second rank on (the market). At one for
+ * every forty a town of 560 kept fourteen physicians, and had nobody left for its great work; at one
+ * market for every seventy the homes at the desert's foot of a town of 280 never saw one, and stayed
+ * huts.
  */
 const SERVICES_FOR_A_HAMLET = 2;
 const PEOPLE_PER_SERVICE = 70;
+const PEOPLE_PER_MARKET = 40;
 /** Fishing wharves at most: the water's edge beside the town centre holds no more with a dock. */
 const WHARVES_AT_MOST = 6;
 /** Wells dug at the edge of the fields for gardens, at most. */
@@ -910,7 +914,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const asker = unserved[Math.floor(unserved.length / 2)];
     // A home that still asks with this many about is cut off by water or by walls: one more beside it
     // would stand as idle as the last, and take a worker from the bakery.
-    const plenty = see.count(type) >= SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / PEOPLE_PER_SERVICE);
+    const each = type === 'market' ? PEOPLE_PER_MARKET : PEOPLE_PER_SERVICE;
+    const plenty = see.count(type) >= SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / each);
     if (see.count(type) < atLeast) list.push({ type, where: amongWorks });
     else if (asker && !idle && !plenty) list.push({ type, where: () => closeTo(asker, SERVICE_LOOK) });
   }

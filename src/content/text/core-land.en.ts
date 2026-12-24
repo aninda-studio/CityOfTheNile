@@ -72,7 +72,7 @@ export const TEXT: Record<string, string> = {
   'b.storehouse': 'Storehouse',
   'b.storehouse.d': 'Stores goods and building materials. Workplaces near a store work best.',
   'b.market': 'Market',
-  'b.market.d': 'Brings every food and household good in store to the homes within reach.',
+  'b.market.d': 'Goods for goods, no coins. Brings every food and household good in store to homes in reach.',
   'b.dock': 'Dock',
   'b.dock.d': 'Brings river traders, stores heavy goods and links the two banks.',
   'b.ferry': 'Ferry',
@@ -90,7 +90,7 @@ export const TEXT: Record<string, string> = {
   'b.guardPost': 'Guard post',
   'b.guardPost.d': 'Keeps watch over stores and tombs within reach.',
   'b.expeditionOffice': 'Expedition office',
-  'b.expeditionOffice.d': 'Sends expeditions abroad for copper, gold, cedar and incense.',
+  'b.expeditionOffice.d': 'Sends expeditions for fine stone, copper, gold, cedar and incense.',
   'b.shrine': 'Shrine',
   'b.shrine.d': "A small house for a god. It raises ma'at, and town houses need one within reach.",
   'b.temple': 'Temple',
@@ -98,9 +98,10 @@ export const TEXT: Record<string, string> = {
   'b.cemetery': 'Cemetery',
   'b.cemetery.d': "A burial ground in the desert. A village without one loses ma'at.",
   'b.mastaba': 'Mastaba tomb',
-  'b.mastaba.d': 'A flat-topped brick tomb for a great lord, built in stages.',
+  'b.mastaba.d': 'A flat-topped brick tomb for a high official, built in stages.',
   'b.whiteWalls': 'The White Walls',
-  'b.whiteWalls.d': 'The white-plastered brick walls of the new capital, built in stages.',
+  'b.whiteWalls.d':
+    'The walls of the new capital, built in stages. Their brick and white plaster are a guess.',
   'b.stepPyramid': 'Step pyramid',
   'b.stepPyramid.d': 'A royal tomb of stone that rises in six great steps.',
   'b.pyramid': 'Pyramid',
@@ -108,11 +109,11 @@ export const TEXT: Record<string, string> = {
   'b.sunTemple': 'Sun temple',
   'b.sunTemple.d': 'A court with an altar and an obelisk of masonry.',
   'b.greatTemple': 'Great temple',
-  'b.greatTemple.d': 'A temple of terraces and columns, built in stages.',
+  'b.greatTemple.d': 'A stone temple with a hall of columns and gateway towers, built in stages.',
   'b.rockTomb': 'Rock-cut tomb',
   'b.rockTomb.d': 'A tomb cut deep into the cliff. Build it on rock.',
   'b.obelisks': 'Pair of obelisks',
-  'b.obelisks.d': 'Two granite needles, quarried far away and raised before a temple.',
+  'b.obelisks.d': 'Two tall shafts of granite, each cut in one piece far away and raised at a temple.',
 
   // ---------------------------------------------------------------- what homes need
   'need.water': 'Water within reach',
@@ -207,7 +208,7 @@ export const TEXT: Record<string, string> = {
   'month.9': 'Second month of Shemu',
   'month.10': 'Third month of Shemu',
   'month.11': 'Fourth month of Shemu',
-  'month.12': 'The five days upon the year',
+  'month.12': 'The five days between the years',
 
   // ---------------------------------------------------------------- standing and the land
   'rank.0': 'Hamlet',
@@ -337,5 +338,5 @@ export const TEXT: Record<string, string> = {
   'log.floodDamage': 'Flood damage. Buildings damaged: {damaged}; lost: {lost}; dikes breached: {breached}.',
   'log.harvestLost': 'The stores were full: {n} of the harvest was left to rot. Build a granary.',
   'log.hungerLeaving': 'There is no food. {n} people have left, and more will follow each day.',
-  'log.homelessLeft': '{n} people found no home and have gone down the river.',
+  'log.homelessLeft': '{n} people found no home and have moved on.',
 };

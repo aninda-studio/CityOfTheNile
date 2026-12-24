@@ -3,7 +3,11 @@ import type { GoodDef, GoodId, StoreClass } from '../core/types';
 
 const g = (id: GoodId, store: StoreClass, value: number, spoil = 0): GoodDef => ({ id, store, value, spoil });
 
-/** Value is in deben (a weight of metal used as a measure of value) and matters only for trade. */
+/**
+ * Value matters only for trade. A unit of grain is worth 1, so the player reads every value as
+ * "worth 12 measures of grain". The code calls the unit `deben`, after a weight used to reckon prices
+ * in New Kingdom records; that word belongs to one period and is never shown to the player.
+ */
 export const GOODS: Record<GoodId, GoodDef> = {
   grain: g('grain', 'food', 1, 0.005),
   fish: g('fish', 'food', 1.2, 0.03),

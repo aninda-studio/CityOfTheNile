@@ -9,6 +9,11 @@
 // name, so nobody is named and nothing is learnt from scribes. The goal is "the town's shrine", not
 // the shrine of a named god: that the falcon god was worshipped here this early is inferred from
 // later evidence. The market is a guess at this date and the history card says so.
+//
+// Early here, and said to be so on the card: the brickyard and mud-brick homes (the houses found at
+// Nekhen were of wooden posts; mud brick in bulk at this date is unverified in the research), and
+// dikes and canals (the oldest evidence is a macehead of c. 3100 BC: document 1, section 11). The
+// court of elders and the river trade with Nubt and Tjeni are the game's own, and the card says so.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m2';

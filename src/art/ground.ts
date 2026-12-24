@@ -35,13 +35,13 @@ import {
   bankTone,
   CHANNEL_BED,
   CHANNEL_DAMP,
-  dampOfTone,
   dampStep,
   FOOT_SHADE,
   MARSH_TONES,
   mix,
   ROCK_TONES,
   SAND_TONES,
+  SKIRT_TONES,
   SLOPE_TONES,
   SOIL_TONES,
   soilTone,
@@ -92,8 +92,11 @@ const SOFT: readonly boolean[] = [false, false, false, false, true, true, false,
 const PAD = 3;
 
 const TAU = Math.PI * 2;
-/** How far each of the two reaches from the foot, as a share of a tile. */
-const FOOT_DEPTHS: readonly number[] = [0.42, 0.23];
+/**
+ * How far each of the two reaches, as a share of a tile. It is measured from the edge of the high
+ * ground's tiles, and its tongues (up to a fifth of a tile) lie over the first of it.
+ */
+const FOOT_DEPTHS: readonly number[] = [0.52, 0.33];
 const DRY_TUFT = mix(PAL.reed, PAL.stubble, 0.5);
 const DRY_TUFT_DARK = mix(PAL.marshDark, PAL.stubble, 0.4);
 const PEBBLE = mix(PAL.rockLight, PAL.limestoneShade, 0.5);
@@ -362,15 +365,13 @@ function fillClass(c: Ctx2D, v: View, k: number, lx = 0, ly = 0): void {
   }
 }
 
-/** The rounded area of class k (and what lies above it), as a filled shape or as its boundary line. */
-function traceClassArea(c: Ctx2D, v: View, k: number, edge: boolean): void {
+/** The boundary of the rounded area of class k (and what lies above it), as lines for stroking. */
+function traceClassEdge(c: Ctx2D, v: View, k: number): void {
   const atLeast: TileTest = (x, y) => clsAt(v, x, y) >= k;
   eachTile(v, (x, y, x0, y0, x1, y1) => {
     const own = clsAt(v, x, y);
     if (own > k) return;
-    const square = own === k ? squareCorners(v, k, x, y) : 0;
-    if (edge) traceAreaEdge(c, atLeast, x, y, x0, y0, x1, y1, square);
-    else traceAreaTile(c, atLeast, x, y, x0, y0, x1, y1, false, square);
+    traceAreaEdge(c, atLeast, x, y, x0, y0, x1, y1, own === k ? squareCorners(v, k, x, y) : 0);
   });
 }
 
@@ -382,20 +383,47 @@ function traceClassShape(c: Ctx2D, v: View, k: number): void {
   });
 }
 
+/** Whether tile (x, y) has ground lower than class k beside it or diagonally across a corner. */
+function atEdge(v: View, k: number, x: number, y: number): boolean {
+  for (let q = 0; q < 4; q++) {
+    if (clsAt(v, x + neighbourDx(q), y + neighbourDy(q)) < k) return true;
+    if (clsAt(v, x + diagonalDx(q), y + diagonalDy(q)) < k) return true;
+  }
+  return false;
+}
+
+/**
+ * The layer of class k laid a little to the south-east in `colour`, before the layer itself is painted
+ * over it: what is left showing is its shadow, or the south face of a cliff. Only the tiles at the
+ * layer's edge are laid; the copy of a tile in its middle would be painted over entirely.
+ */
 function castShade(c: Ctx2D, v: View, k: number, dx: number, dy: number, colour: string): void {
+  const atLeast: TileTest = (x, y) => clsAt(v, x, y) >= k;
+  const lobed = (LOBE_DEPTH[k] ?? 0) > 0;
+  let any = false;
   c.save();
   c.translate(dx, dy);
   c.beginPath();
-  if ((LOBE_DEPTH[k] ?? 0) > 0) traceClassShape(c, v, k);
-  else traceClassArea(c, v, k, false);
-  c.fillStyle = colour;
-  c.fill();
+  eachTile(v, (x, y, x0, y0, x1, y1) => {
+    const own = clsAt(v, x, y);
+    if (own === k && !atEdge(v, k, x, y)) return;
+    if (lobed) {
+      if (traceClassTile(c, v, k, -1, atLeast, x, y, x0, y0, x1, y1)) any = true;
+    } else if (own <= k) {
+      traceAreaTile(c, atLeast, x, y, x0, y0, x1, y1, false, own === k ? squareCorners(v, k, x, y) : 0);
+      any = true;
+    }
+  });
+  if (any) {
+    c.fillStyle = colour;
+    c.fill();
+  }
   c.restore();
 }
 
 function strokeClassEdge(c: Ctx2D, v: View, k: number, colour: string, width: number): void {
   c.beginPath();
-  traceClassArea(c, v, k, true);
+  traceClassEdge(c, v, k);
   c.strokeStyle = colour;
   c.lineWidth = width;
   c.lineCap = 'round';
@@ -403,10 +431,15 @@ function strokeClassEdge(c: Ctx2D, v: View, k: number, colour: string, width: nu
   c.stroke();
 }
 
+/** Which of the skirt's tones lies on a basin tile whose soil has tone `tone`: 1 if it is soaked through. */
+function skirtTone(tone: number): number {
+  return tone >= SOIL_TONES.length - 1 ? 1 : 0;
+}
+
 /**
  * Adds the ground left bare under the rounded corners of tile (x, y), a tile of class k, where that
- * ground is of a class from `lo` to `hi`, and (unless `damp` is negative) as damp as `damp`. Returns
- * whether it added anything.
+ * ground is of a class from `lo` to `hi` and (unless `skirt` is negative) would take a skirt of tone
+ * `skirt`. Returns whether it added anything.
  */
 function traceUnder(
   c: Ctx2D,
@@ -420,7 +453,7 @@ function traceUnder(
   y1: number,
   lo: number,
   hi: number,
-  damp: number,
+  skirt: number,
 ): boolean {
   let drew = false;
   for (let q = 0; q < 4; q++) {
@@ -433,7 +466,7 @@ function traceUnder(
     if (ca >= k || cb >= k || ca < G.Marsh !== cb < G.Marsh) continue;
     const under = Math.max(ca, cb);
     if (under < lo || under > hi) continue;
-    if (damp >= 0 && dampOfTone(ca === under ? toneAt(v, ax, ay) : toneAt(v, bx, by)) !== damp) continue;
+    if (skirt >= 0 && skirtTone(ca === under ? toneAt(v, ax, ay) : toneAt(v, bx, by)) !== skirt) continue;
     if (softCornerOf(v, k, x, y) === q) c.rect(x0, y0, x1 - x0, y1 - y0);
     else traceCornerPatch(c, q, x0, y0, x1, y1);
     drew = true;
@@ -446,8 +479,10 @@ function traceUnder(
  * the fall lies between crest and basin it disappears under it, and round a rise, which has no fall of
  * its own, it rounds the rise's square of tiles into the fields. It is half a tile wide and lies on the
  * basin only, never on reeds or water, so an old flood channel that cuts through the bank keeps its bed.
- * On each tile it takes the fall's tone for that tile's own dampness: under a flood it darkens with the
- * basin instead of showing through the water as pale blocks.
+ *
+ * It has the fall's dry tone, with which it runs on into the fall, except on soil that is soaked
+ * through (the basin's last tone: ground the flood stands on or has just left). There it is dark, or
+ * it would show through the flood water as pale blocks.
  */
 function drawSkirt(c: Ctx2D, v: View): void {
   const raised: TileTest = (x, y) => {
@@ -455,23 +490,23 @@ function drawSkirt(c: Ctx2D, v: View): void {
     return k === G.Slope || k === G.Bank;
   };
   const depth = v.tile / 2;
+  const soaked = 1 << (SOIL_TONES.length - 1);
   const basin = v.seen[G.Basin] ?? 0;
-  for (let t = 0; t < SLOPE_TONES.length; t++) {
-    // The basin's seven tones read as three steps of dampness: 0 to 2, 3 and 4, 5 and 6.
-    if ((basin & (t === 0 ? 7 : t === 1 ? 24 : 96)) === 0) continue;
+  for (let t = 0; t < SKIRT_TONES.length; t++) {
+    if ((basin & (t === 0 ? soaked - 1 : soaked)) === 0) continue;
     let any = false;
     c.beginPath();
     eachTile(v, (x, y, x0, y0, x1, y1) => {
       const k = clsAt(v, x, y);
       if (k === G.Basin) {
-        if (dampOfTone(toneAt(v, x, y)) !== t) return;
+        if (skirtTone(toneAt(v, x, y)) !== t) return;
         if (traceBandTile(c, raised, x, y, x0, y0, x1, y1, depth, true)) any = true;
       } else if (k === G.Slope || k === G.Bank) {
         if (traceUnder(c, v, k, x, y, x0, y0, x1, y1, G.Basin, G.Basin, t)) any = true;
       }
     });
     if (!any) continue;
-    c.fillStyle = SLOPE_TONES[t] ?? PAL.siltDry;
+    c.fillStyle = SKIRT_TONES[t] ?? PAL.siltDry;
     c.fill();
   }
 }
@@ -555,9 +590,7 @@ function drawBankFoot(c: Ctx2D, v: View): void {
  */
 function drawRelief(c: Ctx2D, v: View, k: number): void {
   const s = v.tile;
-  if (k === G.Slope) {
-    drawSkirt(c, v);
-  } else if (k === G.Bank) {
+  if (k === G.Bank) {
     drawBankFoot(c, v);
   } else if (k === G.Sand) {
     castShade(c, v, k, s * 0.05, s * 0.07, PAL.shadeLight);
@@ -656,7 +689,9 @@ function blendCorner(
 
 function blendTones(c: Ctx2D, v: View, k: number): void {
   const tones = CLASS_TONES[k] ?? [];
-  if (tones.length < 2) return;
+  const seen = v.seen[k] ?? 0;
+  // With one tone in sight there is nothing to blend.
+  if (tones.length < 2 || (seen & (seen - 1)) === 0) return;
   eachTile(v, (x, y, x0, y0, x1, y1) => {
     if (clsAt(v, x, y) !== k) return;
     const t = toneAt(v, x, y);
@@ -1178,6 +1213,8 @@ export function drawGround(
   c.save();
   clipToRegion(c, map, rx, ry, rw, rh, tile);
   for (let k: number = G.Deep; k <= G.Rock; k++) {
+    // The skirt lies under the fall, and round rises too, which have no fall of their own.
+    if (k === G.Slope && (v.seen[G.Slope] || v.seen[G.Bank])) drawSkirt(c, v);
     // A class with no tile in or near the region has nothing to paint.
     if (!v.seen[k]) continue;
     drawRelief(c, v, k);

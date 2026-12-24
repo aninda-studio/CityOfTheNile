@@ -50,7 +50,7 @@ export const TEXT: Record<string, string> = {
   'stage.whiteWalls.gate': 'Gateway',
   'stage.whiteWalls.whitewash': 'White plaster coat',
   'stage.stepPyramid.levelling': 'Levelling the ground',
-  'stage.stepPyramid.shaft': 'Burial shaft',
+  'stage.stepPyramid.shaft': 'Tunnels and rooms below ground',
   'stage.stepPyramid.firstMastaba': 'First stone tomb',
   'stage.stepPyramid.fourSteps': 'Four steps',
   'stage.stepPyramid.sixSteps': 'Six steps',
@@ -60,10 +60,10 @@ export const TEXT: Record<string, string> = {
   'stage.pyramid.lowerCourses': 'Lower courses',
   'stage.pyramid.chamber': 'Granite burial chamber',
   'stage.pyramid.upperCourses': 'Upper courses',
-  'stage.pyramid.casing': 'Casing and capstone',
-  'stage.sunTemple.platform': 'Brick platform',
+  'stage.pyramid.casing': 'Casing of fine white stone',
+  'stage.sunTemple.platform': 'Levelling and foundations',
   'stage.sunTemple.court': 'Open court',
-  'stage.sunTemple.obelisk': 'Great obelisk',
+  'stage.sunTemple.obelisk': 'Obelisk of masonry',
   'stage.sunTemple.altar': 'Altar',
   'stage.greatTemple.foundations': 'Foundations',
   'stage.greatTemple.sanctuary': 'Sanctuary',
@@ -76,7 +76,7 @@ export const TEXT: Record<string, string> = {
   'stage.obelisks.bases': 'Stone bases',
   'stage.obelisks.hauling': 'Hauling the shafts',
   'stage.obelisks.raising': 'Raising the obelisks',
-  'stage.obelisks.gilding': 'Gilded tips',
+  'stage.obelisks.gilding': 'Finishing and dedication',
 
   // ---------------------------------------------------------------- ma'at
   'maat.food': 'Food and reserves',
@@ -121,7 +121,7 @@ export const TEXT: Record<string, string> = {
   'goal.before.noFamine': 'By year {year}, go {n} years in a row without a day of hunger',
 
   // ---------------------------------------------------------------- trade partners and expeditions
-  'partner.abu': 'Abu',
+  'partner.abu': 'Abu (Elephantine)',
   'partner.delta': 'The Delta',
   'exp.sinai': 'Sinai',
   'exp.nubia': 'Nubia',
@@ -170,24 +170,23 @@ export const TEXT: Record<string, string> = {
   'log.cargo': 'Brought home: {n} {good}.',
 
   // ---------------------------------------------------------------- decision cards
-  'card.boundary.title': 'The markers have moved',
+  'card.boundary.title': 'A boundary in doubt',
   'card.boundary.text':
-    'The flood has shifted the boundary stones. Two families each say the same strip of field is theirs.',
+    'The flood has blurred the edges of the fields. Two families each say the same strip is theirs.',
   'card.boundary.o1': 'Measure the fields again',
   'card.boundary.o2': 'Split the strip between them',
   'card.boundary.o3': 'Farm the strip for the common stores',
 
   'card.copperTrader.title': 'Copper for grain',
   'card.copperTrader.text':
-    'A trader has tied up at the bank with copper from the eastern desert. He wants grain for it.',
+    'A trader in the service of a great household has tied up at the bank. He has copper to exchange and wants grain for it.',
   'card.copperTrader.o1': 'Pay in grain',
-  'card.copperTrader.o2': 'Pay from the treasury',
+  'card.copperTrader.o2': 'Pay from your trade credit',
   'card.copperTrader.o3': 'Send him on his way',
 
   'card.granaryPests.title': 'Pests in the grain',
-  'card.granaryPests.text':
-    'Mice and weevils have got into the grain bins. The longer it is left, the more is spoiled.',
-  'card.granaryPests.o1': 'Smoke the bins and line them with fresh reeds',
+  'card.granaryPests.text': 'Pests have got into the grain bins. The longer it is left, the more is spoiled.',
+  'card.granaryPests.o1': 'Empty the bins, clean them and line them with fresh reeds',
   'card.granaryPests.o2': 'Share out the doubtful grain now',
   'card.granaryPests.o3': 'Throw out the worst bins',
 
@@ -201,7 +200,7 @@ export const TEXT: Record<string, string> = {
   'card.fishRun.text': 'The fishers say the river is thick with fish. It will not last many days.',
   'card.fishRun.o1': 'Make more nets and baskets',
   'card.fishRun.o2': 'Let the fishers take what they can',
-  'card.fishRun.o3': 'Hold a fish supper for everyone',
+  'card.fishRun.o3': 'Share a meal of fish with everyone',
 
   'card.sandstorm.title': 'Sandstorm',
   'card.sandstorm.text': 'A storm from the desert has torn roofs and buried the paths in sand.',
@@ -230,13 +229,13 @@ export const TEXT: Record<string, string> = {
 
   'card.neighbours.title': 'Neighbours in need',
   'card.neighbours.text':
-    'A town downriver has had a lean year. Its elders ask for grain to see them to the harvest.',
+    'A settlement downriver has had a lean year. Its people ask for grain to see them to the harvest.',
   'card.neighbours.o1': 'Send a generous gift of grain',
   'card.neighbours.o2': 'Take some of their families in',
   'card.neighbours.o3': 'Refuse',
 
   'card.newcomers.title': 'Families ask to settle',
-  'card.newcomers.text': 'A boat of families from upriver has landed. They ask to make their home here.',
+  'card.newcomers.text': 'Families from upriver have arrived on foot. They ask to make their home here.',
   'card.newcomers.o1': 'Welcome them with food',
   'card.newcomers.o2': 'Those who can feed themselves may stay',
   'card.newcomers.o3': 'Send them on',

@@ -20,11 +20,11 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.granary.h':
     'Grain was collected as tax or rent, kept in granaries and paid out again as rations. A full granary could carry a town through a poor flood, as long as order held. Real granaries were brick silos; rows of domed ones, shaped like beehives, are known.',
   'b.fishery.h':
-    "The river fed people long before anyone farmed beside it. At the earliest farming sites found in Egypt most of the animal bones are of fish, and some three thousand years later dried fish was still part of a workman's pay.",
+    "The river fed people long before anyone farmed beside it. At the earliest farming sites found in Egypt most of the animal bones are of fish, and more than three thousand years later dried fish was still part of a workman's pay.",
   'b.garden.h':
     "Gardens lay on the high river banks, beside the villages, and vegetables were part of some workmen's pay. Grain grew on the water the flood left in the soil, but garden plots on higher ground had to be watered by hand. Before the shaduf, that meant buckets hung from a yoke across the shoulders.",
   'b.pasture.h':
-    "Cattle drew the plough, trod the grain out on the threshing floor and gave milk and meat. In the builders' town at Giza the bones of cattle, sheep and goats show meat enough for several thousand people. Herds grazed the plain for eight or nine months of the year and moved to the river banks or the desert's edge when the flood came.",
+    "Cattle drew the plough, threshed the grain and gave milk and meat. In the builders' town at Giza the excavators found bones of cattle, sheep and goats, enough by their own reckoning to feed several thousand people. Herds grazed the plain for eight or nine months of the year and moved to the river banks or the desert's edge when the flood came.",
   'b.dateGrove.h':
     'Date palms grew on the river banks, the highest ground of the plain, among the villages and gardens. Dates were a staple food.',
   'b.huntersCamp.h':
@@ -38,11 +38,11 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.nilometer.h':
     "A nilometer measured how high the flood rose. The one at Abu (Elephantine) was a stairway down the bank with level marks, and it saw the flood before any other in Egypt. The readings served to reckon the harvest and set the tax; the forecast is the game's own device.",
   'b.shaduf.h':
-    "A shaduf is a pole on a pivot, with a bucket at one end and a weight at the other, that lifts water more than a metre. It appears in Egypt in the New Kingdom, the age of the great temples, and its pictures are later than Hatshepsut's time. It watered gardens and plots on the banks, not grain fields.",
+    "A shaduf is a pole on a pivot, with a bucket at one end and a weight at the other, that lifts water more than a metre. It appears in Egypt in the New Kingdom, the age of the great temples, and its pictures are later than Hatshepsut's time. It watered gardens and plots on the banks, not grain fields; the game lets it keep a field damp as well, which is a simplification.",
 
   // ---- buildings: materials
   'b.reedCutter.h':
-    'Reeds and papyrus grew in the marshes. Reed matting was everywhere: the huts of one early village were probably of posts and matting, and ordinary people were buried wrapped in a mat. Under the Step Pyramid, rooms are lined with blue tiles that imitate it.',
+    'Reeds and papyrus grew in the marshes. Reed matting had many uses: the huts of one early village were probably of posts and matting, and at the city of Akhetaten (Amarna) ordinary people were buried wrapped in cloth and a mat. Under the Step Pyramid, rooms are lined with blue tiles that imitate it.',
   'b.brickyard.h':
     'Mud brick was the building material of Egypt: river mud mixed with chopped straw, shaped in an open wooden mould and dried in the sun. Houses, granaries, town walls and palaces were built of it. Stone was kept for tombs and temples, and for a long time not even for those.',
   'b.woodcutter.h':
@@ -100,15 +100,15 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.mastaba.h':
     'A mastaba is a flat-topped tomb shaped like a bench. The first were of mud brick, and most stayed so even after building in stone began; large stone ones came later. The Step Pyramid itself began as a square mastaba of stone.',
   'b.whiteWalls.h':
-    "Inebu-hedj, 'White Walls', was the first name of the city later called Memphis, where the valley meets the Delta. Tradition credits its founding to a king called Menes. The early city has not been found, so the walls shown in the game are imagined.",
+    "Inebu-hedj, 'White Walls', was the early name of the city later called Memphis, where the valley meets the Delta. Tradition credits its founding to a king called Menes. The early city has not been found, so the walls shown in the game are imagined.",
   'b.stepPyramid.h':
     "The Step Pyramid of King Djoser at Saqqara was Egypt's first pyramid. It began as a square, flat-topped tomb of stone and was enlarged, then built over with four steps and at last with six; some of these stages are inferred. The official Imhotep is credited with it, but no text of his time says who designed it.",
   'b.pyramid.h':
-    'The Great Pyramid of King Khufu at Giza (c. 2570 BC) holds about 2.3 million blocks, laid in about 26 years: by one estimate, some 240 a day. Sledges, ropes, levers and ramps of some kind were used, and half the stone rose less than 30 metres. How the highest courses were raised is not known, and the game shows one plain ramp.',
+    'The Great Pyramid of King Khufu at Giza (c. 2570 BC) holds about 2.3 million blocks, laid in about 26 years: a rough sum gives some 240 a day. Sledges, ropes, levers and ramps of some kind were used, and half the stone rose less than 30 metres. How the highest courses were raised is not known, and the game shows one plain ramp.',
   'b.sunTemple.h':
-    'Kings of the Fifth Dynasty, in the generations after the great pyramids, built temples to the sun god Ra. Six or seven were built and only two have been found. One of them had an altar of alabaster blocks and an obelisk on a high base, built of masonry and not cut from one stone.',
+    'Kings of the Fifth Dynasty, in the generations after the great pyramids, built temples to the sun god Ra. As many as six or seven were built, and only two have been found. One of them had an altar of alabaster blocks and an obelisk on a high base, built of masonry and not cut from one stone.',
   'b.greatTemple.h':
-    "The game's great temple follows that of Hatshepsut, a woman who ruled as king, at Deir el-Bahari opposite Waset (Thebes). It rises in three terraces joined by ramps against a cliff, nearly all of limestone, and was more than ten years in building. Who designed it is not known.",
+    'The temple of Hatshepsut, a woman who ruled as king, stands at Deir el-Bahari opposite Waset (Thebes): three terraces joined by ramps against a cliff, nearly all of limestone. It was more than ten years in building, and who designed it is not known. The game draws its great temple in another form of the same age, with gateway towers and a hall of columns: a simplification.',
   'b.rockTomb.h':
     'In the New Kingdom the kings gave up pyramids for hidden tombs cut into the rock of a desert valley opposite Waset (Thebes), and used it for nearly 500 years. The men who cut and painted the tombs lived with their families in a village of their own. Tomb robbery was a real danger, recorded in the papers of the courts.',
   'b.obelisks.h':
@@ -118,17 +118,17 @@ export const TEXT: Readonly<Record<string, string>> = {
   'disc.nilometer.h':
     'A stone carved with the annals of the early kings gives the height of the flood year by year, from the first line of kings onward. Several gauges were in use along the river, not one. The readings told officials what harvest, and so what tax, to expect.',
   'disc.recordKeeping.h':
-    'The earliest Egyptian writing is short: labels and seals on goods, and the names of years. The oldest written papyri yet found are centuries later, from the reign of Khufu, who built the Great Pyramid. With records came a treasury and a count of the herds for tax every second year.',
+    'The earliest Egyptian writing is short: labels and seals on goods, and the names of years. The oldest written papyri yet found are centuries later, from the reign of Khufu, who built the Great Pyramid. With records came a treasury and a count of the herds for tax, usually every second year.',
   'disc.pottersWheel.h':
     "Egyptian potters first built their pots by hand and later turned them on a wheel. The research behind this game found no firm date for the wheel's arrival, so none is given. One god, Khnum, was said to shape people on a potter's wheel.",
   'disc.brickMoulds.h':
     "A brick mould is an open wooden frame. Mud mixed with chopped straw, which stops it cracking, is pressed into the frame, the frame is lifted away and the brick dries in the sun. House bricks were roughly 30 by 15 by 8 centimetres, and those for the state's works were larger.",
   'disc.copperTools.h':
-    'Copper was worked in Egypt before the first kings: copper adzes have been found in a village of that time in the north. By the pyramid age masons had copper chisels, saws and drills, used with sand as the cutting grit. Flint tools stayed in use beside them.',
+    'Copper was in use in Egypt before the first kings: copper adzes have been found in a village of that time in the north. By the pyramid age masons had copper chisels, saws and drills, used with sand as the cutting grit. Flint tools stayed in use beside them.',
   'disc.oxPlough.h':
-    'The Egyptian plough was a light wooden scratch-plough drawn by a team of oxen, with one man guiding it and another leading the animals; it never changed. Seed was thrown by hand on to the soil the flood had left wet. No date for its first use was found, so none is given.',
+    'The Egyptian plough was a wooden scratch-plough drawn by a team of oxen, with one man guiding it and another leading the animals; it never changed. Seed was thrown by hand on to the soil the flood had left wet. No date for its first use was found, so none is given.',
   'disc.granaryDesign.h':
-    "The earliest farming sites have storage pits. Later towns had brick silos, and rows of domed bins shaped like beehives are known. No ancient figure for how much stored grain spoiled has been found: the game's rates are its own.",
+    "The earliest farmers are said to have kept their grain in pits. Later towns had brick silos, and rows of domed bins shaped like beehives are known. No ancient figure for how much stored grain spoiled has been found: the game's rates are its own.",
   'disc.stoneMasonry.h':
     'For centuries the kings built in mud brick. Building in cut stone on a great scale begins with the Step Pyramid at Saqqara, called the earliest colossal stone building in Egypt, though a stone enclosure near it may be older.',
   'disc.sledge.h':
@@ -150,7 +150,7 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---- goods
   'good.grain.h':
-    "The grains of Egypt were emmer, an old kind of wheat, for bread, and barley for beer. Seed was sown on the wet soil as the flood drew back, and the crop was ripe three to four months later with no further watering. So this summer's flood decided next year's food.",
+    "The grains of Egypt were emmer, a kind of wheat, for bread, and barley for beer. Seed was sown on the wet soil as the flood drew back, and the crop was ripe three to four months later with no further watering. So this summer's flood decided next year's food.",
   'good.fish.h':
     "Fish were plentiful in every season: Nile perch, catfish, mullet and others. Split and dried in the sun, they kept, and were given out as part of workmen's pay.",
   'good.vegetables.h':
@@ -160,17 +160,17 @@ export const TEXT: Readonly<Record<string, string>> = {
   'good.dates.h':
     'Dates were a staple food. The palms grew on the high river banks, among the villages and gardens.',
   'good.rations.h':
-    "Wages were paid in food: the king's tomb-builders drew wheat for bread and barley for beer each month. In year 29 of Ramesses III, in the twelfth century BC, they stopped work, saying that 18 days of the month had passed without their rations. It is the earliest stoppage of work on record.",
+    "Wages were paid in food: the king's tomb-builders drew wheat for bread and barley for beer each month. In year 29 of Ramesses III, in the twelfth century BC, they stopped work, saying that 18 days of the month had passed without their rations. It is the earliest stoppage of work by a whole crew that is recorded.",
   'good.reeds.h':
-    'Reeds and papyrus grew in the marshes. Reed matting walled the simplest huts and wrapped the dead of ordinary people.',
+    'Reeds and papyrus grew in the marshes. The huts of one early village were probably of posts and reed matting, and at one later city ordinary people were buried wrapped in cloth and a mat.',
   'good.mudbrick.h':
-    'Bricks of river mud and chopped straw, shaped in a mould and dried in the sun. Nearly everything was built of them, from houses to palaces: the whole city of Akhetaten (Amarna) was brick.',
+    'Bricks of river mud and chopped straw, shaped in a mould and dried in the sun. Nearly everything was built of them, from houses to palaces: the city of Akhetaten (Amarna) was brick, apart from its stone temples.',
   'good.wood.h':
-    "Wood from the valley's own trees: acacia, tamarisk and palm. Long timber such as cedar had to be brought by sea.",
+    "Wood from the valley's own trees: acacia, tamarisk and palm. Timber for great works, such as cedar, was brought from abroad by ship.",
   'good.limestone.h':
     'Ordinary blocks were quarried as near the building as possible. The fine white limestone for the smooth outer casing of the Great Pyramid came by boat from Tura, about 10 km away.',
   'good.granite.h':
-    'Red granite came from Aswan, more than 900 km upriver from Giza, and travelled by barge. It was used in the burial chamber of the Great Pyramid in blocks of 25 to 80 tonnes, and obelisks were cut from it in one piece. In the game an expedition fetches it from Abu (Elephantine), the island beside the quarries.',
+    'Red granite came from the quarries at modern Aswan, more than 900 km upriver from Giza, and travelled by barge. It was used in the burial chamber of the Great Pyramid in blocks of 25 to 80 tonnes, and obelisks were cut from it in one piece. In the game an expedition fetches it from Abu (Elephantine), the island beside the quarries.',
   'good.copper.h':
     'Copper ore was mined in the Eastern Desert and in Sinai and smelted with charcoal. Copper was the working metal of the pyramid age. In later records prices are stated as weights of copper, though payment was made in goods.',
   'good.pottery.h':
@@ -180,7 +180,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'good.linen.h':
     'Linen, woven from flax, clothed almost everyone, in grades from coarse cloth to a fine, nearly transparent weave. Cloth was also a common means of payment.',
   'good.papyrus.h':
-    'Sheets made from the pith of the papyrus plant, written on with brush and ink: black, with red for headings and totals. Notes, receipts and school exercises were also written on potsherds and flakes of stone.',
+    'Sheets made from the pith of the papyrus plant, written on with brush and ink: black, with red for headings and totals. Prices, notes and school exercises were also written on potsherds and flakes of stone.',
   'good.tools.h':
     'Chisels, saws, adzes and drills of copper, with wooden mallets, stone hammers and sand as the cutting grit. No iron tools were in use when the pyramids were built.',
   'good.jewellery.h':
@@ -188,7 +188,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'good.cedar.h':
     'Long beams and ship planks of cedar came by sea from Lebanon. The annals of King Sneferu record forty shiploads of conifer wood, and the ship buried beside the Great Pyramid is of cedar.',
   'good.incense.h':
-    'Incense and myrrh are tree resins, burnt before the gods. The most famous came from Punt, a land reached by ship on the Red Sea. Where Punt lay is still uncertain: most scholars place it in Africa south-east of Egypt, around the Horn of Africa.',
+    'Incense and myrrh are tree resins, offered to the gods. Egyptian ships fetched them from Punt, a land reached by way of the Red Sea. Where Punt lay is still uncertain: most scholars place it in Africa south-east of Egypt, around the Horn of Africa.',
   'good.gold.h':
     'Gold was mined in the Eastern Desert and in Nubia, to the south, by crushing and washing quartz rock. It paid for wars and went to foreign courts as royal gifts. For much of the New Kingdom gold was reckoned at twice the worth of silver, which Egypt had to import.',
 
@@ -210,11 +210,11 @@ export const TEXT: Readonly<Record<string, string>> = {
   'note.maat':
     "Ma'at meant truth, justice and right order, pictured as a goddess wearing a feather. Upholding it was the king's duty: to supply the gods, judge fairly, feed the people and guard the borders. It was an ideal, not a code of law, and nobody in Egypt gave it a number. The number in the game is the game's own measure, built from those duties.",
   'note.music':
-    'No melody of ancient Egypt survives: no written music is known, and nobody knows what was played. The music is made by the game itself as it plays: an evocation that imitates the kinds of instrument tomb scenes and finds show, such as the harp, the flute, the drum and the sistrum, a sacred rattle. It claims nothing about how Egyptian music sounded.',
+    'No melody of ancient Egypt survives: no written music is known, and nobody knows what was played. The music is made by the game itself as it plays: an evocation that imitates the kinds of instrument the Egyptians are known to have played, such as the harp, the flute, the drum and the sistrum, a sacred rattle. It claims nothing about how Egyptian music sounded.',
 
   // ---- the list of sources on the About screen (src/content/sources.ts)
   'note.sources.intro':
-    'These are the works that were opened and read for the history in this game, most of them online in December 2026. Many are encyclopaedia articles, not works of scholarship, and some standard books were consulted only from memory and are not listed. Where the reading left a point in doubt, the game says so or leaves it out.',
+    'These are the works that were opened for the history in this game, most of them online in December 2026; some were read only in part. Many are encyclopaedia articles, not works of scholarship, and some standard books were consulted only from memory and are not listed. Where the reading left a point in doubt, the game says so or leaves it out.',
   'note.sources.wikipedia':
     'Wikipedia, the free encyclopedia, articles in English read in December 2026: {titles}.',
   'note.sources.river': 'The river, the flood and the farming year',

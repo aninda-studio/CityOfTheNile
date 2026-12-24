@@ -296,10 +296,11 @@ rises and mounds 19 to 21).
 
 - **Order of painting:** river, marsh, basin, fall, high soil, sand, rock; each a rounded area over the
   ones below.
-- **The step down:** the high soil casts a short shadow to the south-east and has two soft dark strokes
-  along its foot, clipped to the land so that nothing is cast on the river.
+- **The step down:** the high soil casts a short shadow to the south-east and has two soft dark bands
+  along its foot. Both lie on basin and fall only, never on reeds or water (see "After the critic's
+  review" below).
 - **Rises:** a rise has no fall of its own on the map, so the art gives it one, a skirt of the fall's dry
-  earth one tile wide around all high soil. A free-standing corner of the fall or the high soil is
+  earth half a tile wide on the basin around all high soil. A free-standing corner of the fall or the high soil is
   rounded with a whole tile's radius (`softCorner` in `ground-shape.ts`), so a rise of three tiles by
   three is close to a disc. Steps of a staircase keep the small radius, or the bank would break up.
 - **Edges:** basin, fall, high soil and sand bulge over lower ground in long shallow tongues (at most a
@@ -349,17 +350,19 @@ season; dry season), whole and close up on the edge between bank and basin, and 
 - No seam between blocks, no banding: the sheet compares painting whole with painting in blocks of 16, 8
   and 5 tiles and reports no difference.
 
-Cost of ground and cover per 16 by 16 block on the development valley (headless Chromium, software
-drawing, mean over 40 blocks, dry season): 4.1 ms at tile 16, 5.9 ms at tile 32, 10.3 ms at tile 64;
-worst block 7.4, 11.1 and 17.4 ms. The table above (3.2, 5.6, 9.8 ms) was measured on the sheet's old
-hand-made valley, so the two are not a strict before and after. Frame times in the test scene are
-unchanged in kind (0.3 to 2.2 ms issued per frame). Not measured on a phone.
+Cost: as first redrawn, ground and cover took about twice as long per block as before (4.1, 5.9 and
+10.3 ms at tile 16, 32 and 64 on the development valley in the dry season). That has been put right; the
+strict before and after on the same maps is in "After the critic's review" below. Frame times in the
+test scene are unchanged in kind (0.3 to 2.2 ms issued per frame). Not measured on a phone.
 
 ## What is still weak
 
 - Where the river meanders, the landward edge of the crest steps tile by tile. The tongues and rounding
   soften it; it is still a staircase at tile 16.
-- A field laid against a rise is painted over the rise's skirt, which cuts that side straight.
+- A field laid against a rise is painted over the rise's skirt and tongues, which cuts that side
+  straight. The step is now drawn again on the field's edge (see below), so the side reads as a step,
+  but it is still a straight one, and where the rise's corner is rounded a small dark notch is left
+  between the field's square corner and the round of the rise.
 - A rise is three tiles across with a one-tile skirt: at tile 14 the lit lip and the pebbles are gone and
   it is a pale dot with a darker ring.
 - On the flood lens the bank reads only as "not reached"; the lens is the renderer's, not the art's.
@@ -368,6 +371,13 @@ unchanged in kind (0.3 to 2.2 ms issued per frame). Not measured on a phone.
 - The fall's three tones and the basin's seven change at different moistures, so for a few days in the
   drying season the lowest tile of the fall and the highest of the basin are close in tone. The skirt
   line still separates them.
+- The skirt has only two tones (dry, and dark on soaked soil). On damp but not soaked basin in the
+  growing season it is the dry tone, a clear pale band; where one basin tile is soaked and the next is
+  not, the skirt changes tone at the tile's edge.
+- The bands at the foot of high ground follow the tiles' rounded edge, not the tongues, and do not know
+  about the corners kept square at the shore (below): there the band stops a little short of the corner.
+- Where a channel meets the river its bed still ends in a round cap that reaches a little into the water.
+- An empty dry field bed (`BED_DRY`) was not changed with the stubble and is still paler than the basin.
 
 ## The copper icon
 
@@ -391,3 +401,77 @@ It differs from bread and pottery by its colour and its flat-based, uneven outli
   hand; `terrain-low` shows back marsh, a channel, the basin by moisture, the bank and a rise; `soil`
   shows basin, fall, crest and rise at five moistures. `scripts/dev/shot-ground.mjs` was not changed
   and still uses port 5181.
+
+## After the critic's review
+
+A critic looked at the pictures and the code and found six defects (two major). All six were there. What
+was changed, in `ground.ts`, `ground-shape.ts`, `ground-tones.ts`, `cover.ts`, `cover-fields.ts` and
+`ground-layers.test.ts`:
+
+1. **Flood channels were painted over where they cut through the bank** (major). The skirt and the shade
+   at the foot were strokes clipped to "land", and marsh counted as land. Now the skirt lies on basin
+   tiles only, and the foot bands and the cast shadow on basin and fall only. A channel keeps its green
+   margin, its dark bed and its thread of water all the way to the river. Tested: "a channel through the
+   bank" (no skirt, band or shadow has a point inside the marsh tiles or the river; the same tile gets
+   them when it is basin).
+2. **Painting a block took about twice as long** (major). The time went on three clips with long paths
+   and on wide round-joined strokes, not on the script. All of them are gone:
+   - `traceBandTile` (`ground-shape.ts`) lays a band of a given depth round an area as filled pieces
+     inside each neighbouring tile (strips along sides, pie pieces round outer corners, a ring quarter
+     in a corner the area wraps). The caller chooses tile by tile where it lies and in what tone. Skirt,
+     foot bands and the marsh's green margin use it.
+   - The lit lip is the crest filled whole in the lip's tone and then again in its own tones, each tile
+     shifted a little south-east (not shifted towards open water directly beside it).
+   - The cast shadow is each high tile's own shape laid east and south, only where basin or fall lies
+     there. `castShade` (sand, rock) now lays only the tiles at the layer's edge.
+   - A class, or a tone of a class, with no tile in or near the block is skipped.
+
+   Ground and cover per 16 by 16 block, same maps, same machine (headless Chromium, software drawing;
+   the three versions painted in turn, eight times each, quickest painting of each block, mean over all
+   blocks of the map; milliseconds). "Before" is the art at commit 29efad3, "redrawn" the first redrawn
+   land (f3d7bcf), "now" this state.
+
+   | Map and season | Tile | Before | Redrawn | Now | Worst block: before / redrawn / now |
+   |---|---|---|---|---|---|
+   | development valley, dry | 16 | 1.93 | 3.88 | 2.23 | 2.5 / 7.0 / 3.5 |
+   | | 32 | 2.94 | 5.69 | 3.29 | 3.7 / 10.5 / 5.5 |
+   | | 64 | 5.89 | 10.16 | 6.19 | 6.9 / 17.1 / 9.1 |
+   | development valley, growing | 16 | 2.08 | 3.96 | 2.29 | 2.7 / 7.3 / 3.8 |
+   | | 32 | 3.41 | 6.12 | 3.71 | 5.1 / 11.9 / 6.9 |
+   | | 64 | 8.76 | 12.85 | 8.85 | 12.5 / 22.4 / 14.5 |
+   | wide valley, dry | 16 | 1.83 | 3.71 | 2.10 | 2.3 / 7.2 / 3.0 |
+   | | 32 | 2.98 | 5.67 | 3.38 | 4.7 / 10.6 / 5.4 |
+   | | 64 | 5.77 | 9.96 | 6.30 | 8.0 / 16.5 / 9.8 |
+   | wide valley, growing | 16 | 2.04 | 3.86 | 2.25 | 2.9 / 7.2 / 3.4 |
+   | | 32 | 3.44 | 6.04 | 3.78 | 6.4 / 10.6 / 7.0 |
+   | | 64 | 9.18 | 13.03 | 9.38 | 18.9 / 22.5 / 20.0 |
+
+   So the redrawn land now costs 1 to 16 per cent more than the old flat one, where it cost 42 to 103
+   per cent more. Taking the quickest of eight paintings leaves out the browser's pauses; a mean over
+   single paintings is up to about 20 per cent higher, for all three alike. Not measured on a phone.
+3. **Pale blocks under the flood.** The skirt was the fall's dry tone whatever the soil. On soil that is
+   soaked through (the basin's last tone, which is what the flood stands on) it now has a dark tone of
+   its own, two thirds of the way from the soaked fall to the soaked basin (`SKIRT_TONES`). Matching the
+   fall's three steps of dampness tile by tile was tried first: it left a visible pale block under the
+   water and put tone steps along tile edges in the growing season.
+4. **A rise was cut ruler-straight by a field.** `drawFieldSteps` in `cover.ts` runs after the fields:
+   on a field tile beside high ground it draws two soft shade strips, a short cast shadow where the high
+   ground lies north or west, and the lit lip where it lies south or east. The side is still straight
+   (see "What is still weak").
+5. **A green wedge at a channel's mouth.** An outer corner of a class with open water on one side and
+   lower land on the other now stays square, so the crest runs straight on to the shore
+   (`squareCorners` in `ground.ts`; `traceAreaTile` and `traceAreaEdge` take a mask of corners to keep
+   square).
+6. **Stubble had the bank's tone.** The bed under stubble is now the dry basin's tone with six parts in a
+   hundred of `stubble` (`BED_STUBBLE`). Measured on the development valley in the dry season: stubble
+   plot (115, 93, 70), bare basin (101, 79, 60), fall (136, 109, 82); it was (145, 121, 86). The pale
+   stalks still tell a harvested plot from bare ground. No palette entry was added.
+
+Also found and fixed while testing: the skirt was only painted when a tile of the fall was in or near
+the block, so a rise far from the bank could lose it in some blocks. It is now painted whenever fall or
+high ground is near.
+
+Checked afterwards: all three lands re-shot in all states and looked at; the sheet's audit (painting
+whole against painting in blocks of 16, 8 and 5 tiles, and twice the same) reports no problems.
+`chunks.ts` did not need changing: the skirt's tone depends only on the soil tone already in the block's
+signature.

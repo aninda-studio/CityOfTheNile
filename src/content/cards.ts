@@ -5,6 +5,15 @@
 // Nothing here is supernatural and nothing is drawn from a particular recorded event; the cards show
 // the ordinary troubles and chances of a farming town. Amounts are the game's own, not history's.
 //
+// What the research attests behind each kind of card (docs/design/notes/history-check-things.md):
+// fields measured again each year because the flood blurred their edges; traders who served a temple
+// or a great household; festivals at which work stopped; robbed tombs; towns that fed their
+// neighbours in a lean year. The rest (pests, a storm, a fallen house, stray cattle, a run of fish,
+// newcomers) is everyday life that needs no source. No card shows a strike: the one stoppage of work
+// on record is of year 29 of Ramesses III, and the rules, not a card, stop the work when rations fail.
+// A card with no `needsBuilding` can turn up in the first village, c. 4500 BC, so its text must not
+// speak of boats, towns, scribes, metal or a market.
+//
 // Each card is tested once a year (see events.ts). `needsBuilding` keeps a card out of settlements
 // where it would make no sense, and so out of periods that did not have the thing it speaks of.
 import type { CardDef, CardOptionDef } from '../core/types';
@@ -17,7 +26,7 @@ const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {})
 
 export const COMMON_CARDS: readonly CardDef[] = [
   {
-    // The flood has shifted the field markers; two families claim the same strip.
+    // The flood has blurred the edges of the fields; two families claim the same strip.
     id: 'boundary',
     chance: 0.25,
     minYear: 2,
@@ -28,7 +37,7 @@ export const COMMON_CARDS: readonly CardDef[] = [
     ],
   },
   {
-    // A trader on the river has copper and wants grain for it.
+    // A trader in the service of a great household has copper to exchange and wants grain for it.
     id: 'copperTrader',
     chance: 0.2,
     minYear: 2,
@@ -40,12 +49,12 @@ export const COMMON_CARDS: readonly CardDef[] = [
     ],
   },
   {
-    // Mice and weevils have got into the grain bins.
+    // Pests have got into the grain bins.
     id: 'granaryPests',
     chance: 0.2,
     needsBuilding: 'granary',
     options: [
-      option('granaryPests', 1, { cost: { grain: 8, reeds: 15 } }), // smoke the bins and line them afresh
+      option('granaryPests', 1, { cost: { grain: 8, reeds: 15 } }), // clean the bins and line them afresh
       option('granaryPests', 2, { cost: { grain: 40 }, maat: 2 }), // share out the doubtful grain now
       option('granaryPests', 3, { cost: { grain: 25 } }), // throw out the worst bins
     ],
@@ -70,7 +79,7 @@ export const COMMON_CARDS: readonly CardDef[] = [
     options: [
       option('fishRun', 1, { cost: { reeds: 12 }, goods: { fish: 70 } }), // more nets and baskets
       option('fishRun', 2, { goods: { fish: 25 } }), // the fishers take what they can
-      option('fishRun', 3, { goods: { fish: 10 }, maat: 3 }), // a fish supper for everyone
+      option('fishRun', 3, { goods: { fish: 10 }, maat: 3 }), // a meal of fish for everyone
     ],
   },
   {
@@ -120,7 +129,7 @@ export const COMMON_CARDS: readonly CardDef[] = [
     ],
   },
   {
-    // A neighbouring town has had a lean year and asks for grain.
+    // A neighbouring settlement has had a lean year and asks for grain.
     id: 'neighbours',
     chance: 0.15,
     minYear: 3,
@@ -131,7 +140,7 @@ export const COMMON_CARDS: readonly CardDef[] = [
     ],
   },
   {
-    // A boat of families from upriver asks to settle.
+    // Families from upriver ask to settle. They come on foot: the first village has no boats.
     id: 'newcomers',
     chance: 0.2,
     options: [

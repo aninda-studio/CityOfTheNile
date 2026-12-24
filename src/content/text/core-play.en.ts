@@ -17,7 +17,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   // ---- the plain valley (free building)
   'mission.free.title': 'A valley of your own',
   'mission.free.place': 'A stretch of the Nile valley',
-  'mission.free.date': 'About 2500 BC',
+  'mission.free.date': 'c. 2500 BC',
   'mission.free.brief':
     'A quiet stretch of the valley, with black land on both banks and stone in the desert behind. Nothing is asked of you here. Build as you like, and see how large a town the river will feed.',
   'mission.free.changed': 'Every building and every discovery is open to you.',

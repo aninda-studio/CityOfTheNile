@@ -4,10 +4,16 @@
 // can see that every building, discovery, great work and good has a note, that a note fits on a
 // phone, and that none carries a tell-tale word of the myths the game has promised to keep out
 // (docs/research/egypt/08-sites-gazetteer-and-pitfalls.md, part D, and the designer's rulings).
+// The same watch is kept on the names, descriptions, stages and decision cards, and on the sentences
+// the rulings fixed word for word (docs/design/notes/history-check-things.md has the full check).
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { SOURCES, SOURCES_INTRO_KEY, SOURCES_WIKIPEDIA_KEY } from '../../../src/content/sources';
 import { TEXT_EN, tr } from '../../../src/content/text';
+import { TEXT as LAND } from '../../../src/content/text/core-land.en';
+import { TEXT as PLAY } from '../../../src/content/text/core-play.en';
+import { TEXT as RULES } from '../../../src/content/text/core-rules.en';
+import { TEXT as WORLD } from '../../../src/content/text/core-world.en';
 import { TEXT as HISTORY } from '../../../src/content/text/history.en';
 
 /** The discovery the designer removed (rulings, "Dikes and canals need no discovery"): it gets no note. */
@@ -205,6 +211,122 @@ describe('the history notes: the pitfalls', () => {
     ).toHaveLength(0);
     expect(/(?<!\bc\. )\b\d[\d,]*\s?BC\b/.test('Built in 2570 BC.')).toBe(true);
     expect(/(?<!\bc\. )\b\d[\d,]*\s?BC\b/.test('Built c. 2570 BC.')).toBe(false);
+  });
+});
+
+/** Names, descriptions, stages, cards and log lines: the text of the things of the game. */
+const THINGS: [string, string][] = [LAND, PLAY, RULES, WORLD].flatMap((table) => Object.entries(table));
+
+describe("the designer's rulings, in the notes", () => {
+  const has = (key: string, words: RegExp) => expect(HISTORY[key], key).toMatch(words);
+
+  it("says that the forecast and the ladder of homes are the game's own", () => {
+    has('b.nilometer.h', /the game's own device/);
+    has('note.forecast', /the game's own device/);
+    has('note.homes', /the game's simplification/);
+    has('note.floodNames', /Pliny.*its own scale/);
+  });
+
+  it('says "it is thought" of the farmers on the great works, and never "slaves" but to deny it', () => {
+    has('note.labour', /It is thought that many farmers served/);
+    has('note.labour', /never by slaves/);
+  });
+
+  it('calls an early market a guess, and reckons value in measures of grain', () => {
+    has('b.market.h', /no coins.*guess/);
+    has('note.value', /measures of grain/);
+  });
+
+  it('credits Imhotep without proof, and dates the strike by the reign alone', () => {
+    has('b.stepPyramid.h', /is credited with it, but no text of his time/);
+    has('good.rations.h', /year 29 of Ramesses III, in the twelfth century BC/);
+  });
+
+  it('says where the game draws a thing otherwise than the record has it', () => {
+    has('b.greatTemple.h', /three terraces.*a simplification/);
+    has('b.shaduf.h', /not grain fields.*a simplification/);
+    has('b.whiteWalls.h', /has not been found.*imagined/);
+    has('b.pyramid.h', /is not known.*one plain ramp/);
+  });
+});
+
+describe('names, descriptions and cards: the pitfalls', () => {
+  const NEVER_IN_THINGS: [string, RegExp][] = [
+    ['the king is "the king"', /pharaoh/i],
+    ['values are in measures of grain', /deben/i],
+    ['nobody is a slave or a lord', /\bslaves?\b|\blords?\b/i],
+    [
+      'no coins (but to say there were none), camels, carts or iron',
+      /(?<!\bno )\bcoins?\b|camel|\bcarts?\b|\biron\b/i,
+    ],
+    ['dates are written BC and AD', /\bB\.?C\.?E\b|\bCE\b/],
+    ['nothing answers prayer: no curse, miracle or omen', /curse|miracle|\bomens?\b/i],
+  ];
+
+  it.each(NEVER_IN_THINGS)('%s', (_rule, word) => {
+    expect(THINGS.filter(([, text]) => word.test(text)).map(([key]) => key)).toEqual([]);
+  });
+
+  it('writes "c." before every year BC', () => {
+    const wrong = THINGS.filter(([, text]) => /(?<!\bc\. )\b\d[\d,]*\s?BC\b|\babout \d+ BC\b/i.test(text));
+    expect(wrong.map(([key]) => key)).toEqual([]);
+  });
+
+  it('says of the market: goods for goods, no coins', () => {
+    expect(LAND['b.market.d']).toMatch(/Goods for goods, no coins/);
+  });
+
+  it('calls the five days the days between the years', () => {
+    expect(LAND['month.12']).toMatch(/between the years/);
+  });
+
+  it('names Abu with the name a player may know', () => {
+    expect(WORLD['partner.abu']).toBe('Abu (Elephantine)');
+  });
+
+  it('names the flood heights as Pliny does', () => {
+    const names = ['12', '13', '14', '15', '16'].map((cubits) => PLAY[`flood.band.${cubits}`]);
+    expect(names).toEqual(['Famine', 'Hunger', 'Gladness', 'Freedom from worry', 'Delight']);
+  });
+
+  it('claims no gilded tip, capstone or burial shaft that the research does not hold', () => {
+    const stages = THINGS.filter(([key]) => key.startsWith('stage.'));
+    expect(stages.length).toBeGreaterThan(30);
+    expect(stages.filter(([, text]) => /gild|capstone|shaft\b/i.test(text)).map(([key]) => key)).toEqual([]);
+  });
+});
+
+describe('the decision cards', () => {
+  const cardText = (id: string): string =>
+    THINGS.filter(([key]) => key.startsWith(`card.${id}.`))
+      .map(([, text]) => text)
+      .join(' ');
+
+  it('has words for every card and every choice', () => {
+    for (const card of CONTENT.cards) {
+      expect(WORLD[`card.${card.id}.title`], card.id).toBeTruthy();
+      expect(WORLD[`card.${card.id}.text`], card.id).toBeTruthy();
+      for (const option of card.options) expect(WORLD[option.key], option.key).toBeTruthy();
+    }
+  });
+
+  it('keeps boats, towns, scribes, metal and markets out of cards the first village can draw', () => {
+    // A card with no `needsBuilding` can turn up c. 4500 BC, before any of these is known.
+    const early = CONTENT.cards.filter((card) => card.needsBuilding === undefined);
+    expect(early.length).toBeGreaterThan(0);
+    const late = /\bboats?\b|\bships?\b|tied up|\btowns?\b|scribe|copper|gold|market|temple|\bking\b/i;
+    expect(early.filter((card) => late.test(cardText(card.id))).map((card) => card.id)).toEqual([]);
+  });
+
+  it('shows no strike: the one stoppage on record is of year 29 of Ramesses III', () => {
+    const strike = /strike|stopp(ed|age)|put down their tools|walk(ed)? out/i;
+    expect(CONTENT.cards.filter((card) => strike.test(cardText(card.id))).map((card) => card.id)).toEqual([]);
+  });
+
+  it('puts no modern word into an ancient mouth', () => {
+    const modern =
+      /\bmoney\b|\bwages?\b|\bsalar|\btax(es)?\b|police|\bunion\b|\bvote|rights\b|profit|\bbank(er|ing)\b/i;
+    expect(CONTENT.cards.filter((card) => modern.test(cardText(card.id))).map((card) => card.id)).toEqual([]);
   });
 });
 

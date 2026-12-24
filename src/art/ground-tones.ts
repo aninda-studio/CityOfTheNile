@@ -64,11 +64,21 @@ export const FOOT_SHADE = alpha(PAL.ink, 0.1);
 /** The bank's landward fall, between the crest's earth and the basin's silt. */
 const SLOPE_EARTH = mix(BANK_EARTH, PAL.siltDry, 0.55);
 
-/** The fall of the bank from dry to soaked. Its dry tone also skirts the rises (see the ground art). */
+/** The fall of the bank from dry to soaked. */
 export const SLOPE_TONES: readonly string[] = [
   SLOPE_EARTH,
   mix(SLOPE_EARTH, PAL.silt, 0.32),
   mix(SLOPE_EARTH, PAL.silt, 0.62),
+];
+
+/**
+ * The skirt of earth round high soil (see the ground art): the fall's dry tone, with which it runs on
+ * into the fall, and, on soil that is soaked through, a tone two thirds of the way from the soaked fall
+ * to the soaked basin, which all but disappears under flood water.
+ */
+export const SKIRT_TONES: readonly string[] = [
+  SLOPE_EARTH,
+  mix(mix(SLOPE_EARTH, PAL.silt, 0.62), mix(PAL.silt, PAL.black, 0.35), 0.65),
 ];
 
 /** Low desert from its foot (index 0) to its top: higher is lighter. */
@@ -110,11 +120,7 @@ export function soilTone(wet: number): number {
  * `soilTone`, so whatever watches that for a change of look (the renderer's cache) sees these change too.
  */
 export function dampStep(wet: number): number {
-  return dampOfTone(soilTone(wet));
-}
-
-/** The step of dampness (0 dry, 1 damp, 2 soaked) that a tone index of the basin's soil stands for. */
-export function dampOfTone(tone: number): number {
+  const tone = soilTone(wet);
   return tone < 3 ? 0 : tone < 5 ? 1 : 2;
 }
 

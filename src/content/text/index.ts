@@ -9,6 +9,7 @@ import { TEXT as RULES_TEXT } from './core-rules.en';
 import { TEXT as WORLD_TEXT } from './core-world.en';
 import { TEXT as HISTORY_TEXT } from './history.en';
 import { TEXT as MISSIONS_A_TEXT } from './missions-a.en';
+import { TEXT as MISSIONS_B_TEXT } from './missions-b.en';
 import { TEXT as PANELS_TEXT } from './panels.en';
 import { TEXT as UI_TEXT } from './ui.en';
 
@@ -22,6 +23,7 @@ export const TEXT_TABLES_EN: readonly Readonly<Record<string, string>>[] = [
   PANELS_TEXT,
   UI_TEXT,
   MISSIONS_A_TEXT,
+  MISSIONS_B_TEXT,
 ];
 
 /** Every English text by key. */

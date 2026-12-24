@@ -10,6 +10,9 @@
 // floods are at most one strain among them. The famine texts of the governors are of the time but
 // they are self-praise. So the briefing does not say that poor floods ended the Old Kingdom; it says
 // that the game sets a run of poor floods as the test. The town has no name: it stands for many.
+// Dates are the Oxford ones the research uses: kings at Nen-nesu from c. 2160 BC, the house of Waset
+// from c. 2125 BC (after this mission), Mentuhotep II king from c. 2055 BC; the year in which he
+// reunited the country is not known and none is given.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m6';
@@ -35,12 +38,15 @@ const TUTORIAL: readonly TutorialStepDef[] = [
 ];
 
 /**
- * The river's ten years, in cubits. Two ordinary floods to build on, a falling one, then five lean
- * years with the worst in the fifth and the seventh, and a slow return. A flood of 12 waters about
- * three fifths of the basin and one of 11.6 about half: the highest fields stay dry unless a canal
- * reaches them.
+ * The river's ten years, in cubits: the game's own test, not a record. Two ordinary floods to build
+ * on and a falling one, then five lean years with the worst in the fifth and the sixth, and a slow
+ * return. A flood of 12 waters about three fifths of the basin and one of 11 less than half: the
+ * higher fields stay dry unless a canal reaches them, and the stores of the good years must carry
+ * the town. With this script a careful steward's stores fall to four weeks of food on standard and
+ * to two weeks on gentle (where its town is larger), and nobody goes hungry
+ * (docs/design/notes/missions.md).
  */
-const FLOODS: readonly number[] = [14.8, 15.4, 13.6, 12.4, 11.8, 12.8, 11.6, 12.6, 13.8, 15.2];
+const FLOODS: readonly number[] = [15.0, 14.6, 13.0, 11.8, 11.2, 11.0, 12.2, 11.4, 13.0, 15.0];
 
 export const M6_LEAN_YEARS: MissionDef = {
   id: 'm6',
@@ -129,7 +135,6 @@ export const M6_LEAN_YEARS: MissionDef = {
       'shrine',
       'temple',
       'cemetery',
-      'mastaba',
       'rockTomb',
     ],
     discoveries: [
@@ -153,15 +158,18 @@ export const M6_LEAN_YEARS: MissionDef = {
   },
   // After the ten scripted years the river is its ordinary self again.
   flood: { mean: 15, spread: 1.4, script: FLOODS },
+  // Fed and in balance for ten years (the design's goal for this mission). A town is asked for so
+  // that the test cannot be passed by keeping a hamlet small. Six years without hunger, counted from
+  // any year, must include lean ones; a hungry year starts the count again and the mission goes on.
   goals: [
     { k: 'surviveYears', n: 10 },
-    { k: 'noFamine', years: 5 },
-    { k: 'maat', n: 60, days: 730 },
+    { k: 'noFamine', years: 6 },
+    { k: 'maat', n: 60, days: 1460 },
     { k: 'rank', n: 2 },
   ],
   mastery: [
     { k: 'deliver', request: 'm6.aid2' },
-    { k: 'noFamine', years: 9 },
+    { k: 'noFamine', years: 10 },
     { k: 'monument', b: 'rockTomb' },
   ],
   lastYear: 0,
@@ -184,8 +192,9 @@ export const M6_LEAN_YEARS: MissionDef = {
   ],
   expeditions: [
     {
-      // Copper came from the eastern desert and Sinai (document 5, section 6). With no king's
-      // expedition to rely on, the town sends its own small party; the history card says so.
+      // Copper came from the Eastern Desert and Sinai (document 5, the table of materials). For
+      // these years the research found no royal expeditions abroad (document 2, table 10b): the
+      // small party the town sends into the desert is the game's own, and the history card says so.
       id: 'm6.desert',
       days: 70,
       workers: 20,
@@ -197,21 +206,24 @@ export const M6_LEAN_YEARS: MissionDef = {
   ],
   requests: [
     {
-      // Governors of this age claim to have sent grain to other towns (document 2, section 9).
-      // Refusing is allowed: it costs some ma'at and nothing else.
+      // Governors of this age claim to have sent grain to other towns (document 2, section 9); the
+      // claims are self-praise, and these two requests are the game's own. Each comes after a lean
+      // harvest. Refusing is allowed: it costs some ma'at and nothing else, and neither request is a
+      // main goal.
       id: 'm6.aid1',
-      day: dayOf(4, 300),
+      day: dayOf(4, 250),
       good: 'grain',
-      n: 150,
-      days: 180,
+      n: 400,
+      days: 200,
       reward: { maat: 6 },
       penalty: { maat: -3 },
     },
     {
+      // After the worst harvest of the ten years: the gift is about a month of the town's own food.
       id: 'm6.aid2',
-      day: dayOf(7, 260),
+      day: dayOf(6, 250),
       good: 'grain',
-      n: 250,
+      n: 600,
       days: 240,
       reward: { maat: 8, goods: { copper: 10 } },
       penalty: { maat: -3 },
@@ -220,6 +232,7 @@ export const M6_LEAN_YEARS: MissionDef = {
   cards: [
     {
       // A royal house ruled from Nen-nesu (Herakleopolis) from c. 2160 BC (document 2, section 9).
+      // How far south its word ran is not established, so the card claims no more than a messenger.
       id: 'm6.envoy',
       chance: 0.3,
       minYear: 3,
@@ -261,7 +274,6 @@ export const M6_LEAN_YEARS: MissionDef = {
     'note.floodNames',
     'b.granary.h',
     'b.nilometer.h',
-    'b.rockTomb.h',
     'note.maat',
     'note.sources.river',
     'note.sources.early',

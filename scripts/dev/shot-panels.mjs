@@ -5,17 +5,20 @@
 // within reach of a thumb?
 //
 //   node scripts/dev/shot-panels.mjs                     every picture at every size
+//   node scripts/dev/shot-panels.mjs 5300                the same, with the server on port 5300
 //   node scripts/dev/shot-panels.mjs --size small        one size only (small, portrait, landscape, long)
 //   node scripts/dev/shot-panels.mjs --only labour,trade some pictures only
-//   node scripts/dev/shot-panels.mjs --years 3           how long the settlement has stood (5 if left out)
+//   node scripts/dev/shot-panels.mjs --years 5           how long the settlement has stood (3 if left out)
+//   node scripts/dev/shot-panels.mjs --out /tmp/shots    where the pictures go
 //
 // The size "long" is not a phone: it is a very tall screen of a small phone's width, on which a
 // panel shows from top to bottom in one picture. It is taken only when asked for by name.
 //
-// The script starts the Vite development server itself (port 5189), opens the app with `?hooks=1`,
-// starts free building, lets the steward (src/bots) play some years, adds what the panels have to
-// show (a dock, an expedition office, orders, a request, a decision), writes PNGs to
-// test-results/panels/ and stops the server again. Nothing here is part of the shipped app.
+// The script starts the Vite development server itself (port 5189 unless told otherwise), opens the
+// app with `?hooks=1`, starts the development mission by its id, lets the steward (src/bots) play
+// some years, adds what the panels have to show (a dock, an expedition office, orders, a request, a
+// decision), writes PNGs to test-results/panels/ and stops the server again. A panel with history
+// notes gets a picture with the first of them opened ("-note"). Nothing here is part of the shipped app.
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -23,9 +26,6 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const OUT = resolve(ROOT, 'test-results/panels');
-const PORT = 5189;
-const PAGE = `http://localhost:${PORT}/index.html?hooks=1`;
 
 const SIZES = [
   { name: 'small', width: 360, height: 740 },
@@ -34,17 +34,28 @@ const SIZES = [
   { name: 'long', width: 360, height: 2800, onlyByName: true },
 ];
 
-/** The pictures taken with the phone on its side: three are enough to judge the side sheet. */
-const LANDSCAPE_SHOTS = ['labour', 'trade', 'card'];
+/** The pictures taken with the phone on its side: a few are enough to judge the side sheet. */
+const LANDSCAPE_SHOTS = ['labour', 'trade', 'stores', 'card'];
 
 function option(name) {
   const at = process.argv.indexOf(`--${name}`);
   return at >= 0 ? (process.argv[at + 1] ?? '') : null;
 }
 
+/** A number standing alone on the command line (not the value of an option) is the server's port. */
+function barePort() {
+  const args = process.argv.slice(2);
+  return args.find((arg, i) => /^\d+$/.test(arg) && !args[i - 1]?.startsWith('--')) ?? null;
+}
+
 const ONLY = option('only')?.split(',') ?? null;
 const SIZE = option('size');
-const YEARS = Number(option('years') ?? 5);
+const YEARS = Number(option('years') ?? 3);
+const OUT = resolve(ROOT, option('out') ?? 'test-results/panels');
+const PORT = Number(option('port') ?? barePort() ?? 5189);
+const PAGE = `http://localhost:${PORT}/index.html?hooks=1`;
+/** The mission the pictures are taken in: the development mission, a fixture no menu shows. */
+const MISSION = 'dev';
 
 // ---------------------------------------------------------------- the development server
 
@@ -132,19 +143,16 @@ const settle = (page, ms = 350) => page.waitForTimeout(ms);
 
 // ---------------------------------------------------------------- a game some years in
 
-/** From the title to the play screen: free building if the title offers it, else the first mission. */
+/**
+ * From the title to the play screen of the development mission, started by its id through the
+ * page's hook as the briefing's Start button would: no picture depends on what the campaign holds.
+ */
 async function startMission(page) {
   await page.goto(PAGE);
-  const mission = page.locator('[data-mission]').first();
-  const missions = page.locator('[data-act="missions"]');
-  await mission.or(missions).first().waitFor();
-  if (!(await mission.isVisible())) await missions.tap();
-  await mission.tap();
-  const start = page.locator('[data-act="start"]');
-  const play = page.locator('[data-screen="play"]');
-  await play.or(start).first().waitFor();
-  if (!(await play.isVisible())) await start.tap();
-  await play.waitFor();
+  await page.locator('[data-screen="title"]').waitFor();
+  const refusal = await page.evaluate((id) => window.__nileApp.start(id, 'standard'), MISSION);
+  if (refusal) throw new Error(`The mission "${MISSION}" did not start: ${refusal}`);
+  await page.locator('[data-screen="play"]').waitFor();
   await settle(page, 600);
 }
 
@@ -373,15 +381,43 @@ async function scrollTo(page, selector) {
 }
 
 /**
+ * Opens the first history note of the open sheet, brings it to the top and takes its picture: does
+ * the note leave the thing it explains on the screen?
+ */
+async function shootNote(page, shoot) {
+  // A good of the stores panel unfolds its note at a tap on its name; the other notes have a button.
+  const button = page
+    .locator('.sheet')
+    .locator('[data-act="history-note"], [data-act="good-history"]')
+    .first();
+  if ((await button.count()) === 0) return;
+  await page.evaluate(() => {
+    document.querySelector('.sheet-body').scrollTop = 0;
+  });
+  await button.scrollIntoViewIfNeeded();
+  await button.tap();
+  await settle(page, 250);
+  await shoot();
+}
+
+/**
  * The pictures, in the order they are taken. Each opens a sheet; an entry of `lower` takes a second
  * picture after scrolling to a part further down, since a panel is longer than a phone.
  */
 const SHOTS = {
-  calendar: { open: (page) => page.locator('[data-point="chip.season"]').tap(), lower: '.p-floods' },
+  calendar: {
+    open: (page) => page.locator('[data-point="chip.season"]').tap(),
+    lower: '.p-floods',
+    note: true,
+  },
   labour: { open: (page) => page.locator('[data-point="chip.people"]').tap(), lower: '[data-call-up]' },
-  stores: { open: (page) => page.locator('[data-point="chip.food"]').tap(), lower: '[data-store="goods"]' },
+  stores: {
+    open: (page) => page.locator('[data-point="chip.food"]').tap(),
+    lower: '[data-store="goods"]',
+    note: true,
+  },
   maat: { open: (page) => page.locator('[data-point="chip.maat"]').tap(), lower: '[data-act="festival"]' },
-  knowledge: { open: (page) => more(page, 'knowledge'), lower: '[data-discovery]:nth-child(3)' },
+  knowledge: { open: (page) => more(page, 'knowledge'), lower: '[data-discovery]:nth-child(3)', note: true },
   trade: { open: (page) => more(page, 'trade'), lower: '[data-expedition]' },
   goals: { open: (page) => page.locator('[data-point="chip.goals"]').tap() },
   log: { open: (page) => more(page, 'log') },
@@ -449,6 +485,7 @@ async function runSize(browser, size, problems) {
         await settle(page, 250);
         await shoot(`${name}-2`);
       }
+      if (shot.note && size.name !== 'long') await shootNote(page, () => shoot(`${name}-note`));
       if (shot.after) await shot.after(page);
     } catch (error) {
       problems.push(`${size.name}: ${name}: ${error.message.split('\n')[0]}`);

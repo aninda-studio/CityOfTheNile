@@ -8,6 +8,12 @@
 // estimate for the start of the First Dynasty; the early city has not been found, so the walls are
 // imagined. Copper tools were in use; writing meant labels, seals and the names of years. Stone and
 // copper come by the king's expeditions, and the river partners deal in everyday goods.
+//
+// Early or guessed here, and said to be so on the card: the expedition office (the king's
+// expeditions are first recorded some centuries later), the papyrus maker and the scribes' office
+// (the oldest written papyri are of Khufu's reign), the market, and the nilometer (annals carved
+// later give a flood height for each year back to the First Dynasty; the gauge itself is unknown).
+// The plough and better granaries are offered as discoveries without a date: the research found none.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m3';
@@ -140,7 +146,8 @@ export const M3_WHITE_WALLS: MissionDef = {
   ],
   expeditions: [
     {
-      // Copper came from Sinai and the eastern desert, by pack donkey (research documents 2 and 5).
+      // Copper came from Sinai and the eastern desert (research document 5, section 4.3), and pack
+      // donkeys are attested by about this date (document 2, section 7). The journey is the game's.
       id: 'm3.sinai',
       days: 100,
       workers: 20,

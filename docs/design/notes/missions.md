@@ -99,3 +99,14 @@ All were faults of the steward, not of a mission.
 - The tutorial texts were checked against the label tables, not on a screen.
 - Mastery goals are not all within the steward's reach: it holds 95 people in mission 1 (the goal is 100) and rarely keeps ten homes of rank 4 in mission 4. They are meant as a stretch for a person.
 - On hard, mission 2 is not won by the steward within 7 years (standing reaches 93% of a town). The task asks only that hard does not crash.
+
+## Progress
+
+Missions 5 and 6 (second attempt, 24 December 2026). One line for each finished step.
+
+- Read the drafts of `m5-giza.ts` and `m6-lean-years.ts` against the research and the rulings, and played both with the steward. Mission 5's draft is won in year 7 on standard; mission 6's draft is won but its lean years do not bite. Left: texts, sources, test, tuning of mission 6.
+- Found mission 2 no longer won on standard (the cut-off attempt had halved the steward's markets and shrines). Fixed in `src/bots/steward.ts`: markets and shrines one for every 40 people again, other services one for every 70. Mission 2 is won in year 3, day 94, as before. Left: run all of `tests/unit/missions` again at the end.
+- `src/content/index.ts` lists the development mission and missions 1 to 6; the drafts of missions 7 and 8 and of the free valleys are out of the list (their files are untouched).
+- `m5-giza.ts` reviewed and finished: granite goal set to 80 (one journey to Abu even when it returns half empty), speed goal set to year 8, a third card (the gangs). The steward wins it on standard in year 7, day 69, on gentle in year 7, day 104, and on hard in year 6. Left: texts, sources, test.
+- `m6-lean-years.ts` reviewed and finished: a harsher river (15.0, 14.6, 13.0, 11.8, 11.2, 11.0, 12.2, 11.4, 13.0, 15.0), goals of ten years, six years without hunger, ma'at 60 for 1,460 days and a town; larger requests for grain (400 and 600) after the lean harvests; no mastaba. The steward wins it on all three difficulties on year 11, day 1, with no day of hunger; its stores fall to 29 days of food on standard and 13 on gentle. Left: texts, sources, test.
+- `src/content/text/missions-b.en.ts` written (briefings, history cards, afterwords, tutorial, cards, requests, partners and expeditions of missions 5 and 6) and added to `src/content/text/index.ts`; `MISSION_SOURCES` has `m5` and `m6`. Left: the test `tests/unit/missions/m5-6.test.ts`, then the notes.

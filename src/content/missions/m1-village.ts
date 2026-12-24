@@ -8,6 +8,12 @@
 // and no cemetery; so the mission offers no brickyard, no trade and no burial ground, homes stay
 // reed huts, and there is nothing to learn. The flood enters the basin through its old channels by
 // itself: nobody digs here yet.
+//
+// Three things the mission shows under a later name, because the core has one name for each thing in
+// every mission: the "granary" (a store pit, itself known only from standard accounts), the "mud
+// bricks" that pay for it (slabs of dried mud, as in the huts of Merimde) and the "fishing wharf" (a
+// fishing place on the bank: no boats). The history card says so under "what the game changed", and
+// docs/design/notes/history-check-missions-1-4.md says what the core would need to name them rightly.
 import type { CardDef, CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m1';
@@ -113,8 +119,9 @@ export const M1_VILLAGE: MissionDef = {
     never('newcomers'),
     never('neighbours'),
     {
-      // Herders left the drying grasslands west of the valley for the river (research document 2,
-      // section 2).
+      // As the Sahara dried, from c. 5300 BC, people left it for the river (research document 2,
+      // section 2). That they came as herders with cattle is the research's reading, so the card
+      // says only "with their herds"; the event itself is the game's own.
       id: 'm1.herders',
       day: dayOf(1, 300),
       options: [
@@ -134,5 +141,7 @@ export const M1_VILLAGE: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
-  historyCards: ['note.floodNames', 'note.maat', 'b.granary.h', 'b.huntersCamp.h', 'note.sources.early'],
+  // No note on the granary: the general one speaks of tax, rations and brick silos, none of which
+  // this age had. The mission's own card says what stored the grain here.
+  historyCards: ['note.floodNames', 'note.maat', 'b.fishery.h', 'b.huntersCamp.h', 'note.sources.early'],
 };

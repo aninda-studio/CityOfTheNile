@@ -67,14 +67,23 @@ const startMission = (page: Page): Promise<void> => startDev(page);
 const screenOf = (page: Page, tile: Tile): Promise<Point> =>
   page.evaluate(([x, y]) => window.__nileApp.map().screenOf(x, y), [tile.x, tile.y]);
 
+/** How `findTiles` looks: how many tiles, how many in a row must be touchable, and whether to look off the screen. */
+interface Search {
+  count?: number;
+  /** The tile and so many east of it in all must be clear of the interface (a row to draw along). */
+  wide?: number;
+  /** Look at the whole valley, not only at what can be touched as the map stands. */
+  anywhere?: boolean;
+}
+
 /**
  * Tiles near the town, nearest first, that pass a test run in the page and lie where a finger can
  * reach the map (nothing of the interface over them). `test` is the body of a function of
  * (session, s, x, y) that returns true or false.
  */
-function findTiles(page: Page, body: string, count = 1): Promise<Tile[]> {
+function findTiles(page: Page, body: string, search: Search = {}): Promise<Tile[]> {
   return page.evaluate(
-    ([test, n]) => {
+    ([test, n, wide, anywhere]) => {
       const { session } = window.__nileApp.services;
       const map = window.__nileApp.map();
       const s = session.state();
@@ -91,13 +100,19 @@ function findTiles(page: Page, body: string, count = 1): Promise<Tile[]> {
           [-24, 0, 24].every((dy) => document.elementFromPoint(at.x + dx, at.y + dy) === canvas),
         );
       };
+      const touchable = (x: number, y: number) => {
+        for (let i = 0; i < (wide as number); i++) if (!onMap(x + i, y)) return false;
+        return true;
+      };
       const found: { x: number; y: number }[] = [];
-      for (let r = 1; r < 24 && found.length < (n as number); r++) {
+      const reach = anywhere ? Math.max(s.map.w, s.map.h) : 24;
+      for (let r = 1; r < reach && found.length < (n as number); r++) {
         for (let y = cy - r; y <= cy + r; y++) {
           for (let x = cx - r; x <= cx + r; x++) {
+            if (found.length >= (n as number)) continue;
             const onRing = Math.max(Math.abs(x - cx), Math.abs(y - cy)) === r;
             const inMap = x >= 0 && y >= 0 && x < s.map.w && y < s.map.h;
-            if (found.length < (n as number) && onRing && inMap && onMap(x, y) && check(session, s, x, y)) {
+            if (onRing && inMap && (anywhere || touchable(x, y)) && check(session, s, x, y)) {
               found.push({ x, y });
             }
           }
@@ -105,8 +120,26 @@ function findTiles(page: Page, body: string, count = 1): Promise<Tile[]> {
       }
       return found;
     },
-    [body, count],
+    [body, search.count ?? 1, search.wide ?? 1, search.anywhere ?? false] as const,
   );
+}
+
+/**
+ * A tile that passes the test and can be touched. A phone on its side shows a strip of the valley
+ * five tiles high, so what a test needs is often not in view: the map is then moved to the nearest
+ * such place, as a player would drag it there, and the tile is looked for again.
+ */
+async function reachTile(page: Page, body: string, what: string, wide = 1): Promise<Tile> {
+  const [inView] = await findTiles(page, body, { wide });
+  if (inView) return inView;
+  for (const far of await findTiles(page, body, { count: 8, anywhere: true })) {
+    await page.evaluate(([x, y]) => window.__nileApp.map().showTile(x, y), [far.x, far.y]);
+    // The map glides to the place; wait until it has come to rest.
+    await page.waitForTimeout(400);
+    const [now] = await findTiles(page, body, { wide });
+    if (now) return now;
+  }
+  throw new Error(`The valley has no ${what} that a finger can reach.`);
 }
 
 /** A home fits here and one tile to the east. */
@@ -119,8 +152,6 @@ const FIELD_ROW = `
   for (let i = 0; i < 3; i++) {
     if (x + i >= s.map.w) return false;
     const tile = y * s.map.w + x + i;
-    const at = window.__nileApp.map().screenOf(x + i, y);
-    if (document.elementFromPoint(at.x, at.y) !== document.querySelector('.map-canvas')) return false;
     if (s.map.crop[tile] !== 0 || !session.check({ t: 'paint', tool: 'grain', tiles: [tile] }).ok) return false;
   }
   return true;`;
@@ -281,8 +312,7 @@ test('fields are painted with one finger and confirmed', async ({ page }) => {
   const bar = page.locator('[data-bar="placing"]');
   await expect(bar).toHaveAttribute('data-mode', 'paint');
 
-  const [row] = await findTiles(page, FIELD_ROW);
-  expect(row, 'three tiles in a row where grain can be sown').toBeTruthy();
+  const row = await reachTile(page, FIELD_ROW, 'row of three tiles where grain can be sown', 3);
   const from = await screenOf(page, row);
   const to = await screenOf(page, { x: row.x + 2, y: row.y });
   await drag(page, path(from, to));
@@ -422,8 +452,7 @@ test("a home at the water's edge is told that no dike can stand on the river sid
   await startMission(page);
   await page.locator('[data-point="cat.housing"]').tap();
   await page.locator('[data-building="house"]').tap();
-  const [bank] = await findTiles(page, HOME_AT_THE_RIVER);
-  expect(bank, 'a spot for a home against the river').toBeTruthy();
+  const bank = await reachTile(page, HOME_AT_THE_RIVER, 'spot for a home against the river');
   const at = await screenOf(page, bank);
   await page.touchscreen.tap(at.x, at.y);
   const bar = page.locator('[data-bar="placing"]');
@@ -432,7 +461,7 @@ test("a home at the water's edge is told that no dike can stand on the river sid
 
 test('open ground has a card of its own', async ({ page }) => {
   await startMission(page);
-  const [row] = await findTiles(page, FIELD_ROW);
+  const row = await reachTile(page, FIELD_ROW, 'open ground where grain can be sown');
   const at = await screenOf(page, row);
   await page.touchscreen.tap(at.x, at.y);
   const card = page.locator('[data-sheet="ground"]');

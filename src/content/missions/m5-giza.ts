@@ -4,13 +4,17 @@
 // quarries beside it, fine white stone by boat, granite by expedition from Abu, and crews that must
 // be fed all the while.
 //
-// History (docs/research/egypt/02, section 8; 07, sections 1 and 3; 08, A1): firm on the size of the
-// pyramid, on where its stone came from and on the boats (the logbook of the inspector Merer, whose
-// crew of about 40 carried white limestone from Tura late in the reign). Not found: where Khufu's own
-// builders lived (the excavated town is that of the next two reigns), how many they were (modern
-// estimates run from 10,000 to 40,000) and how the upper courses were raised. The date holds only
-// on the Oxford dates the research uses (Khufu c. 2589 to 2566 BC). No Sphinx and no other pyramid
-// stood on the plateau yet.
+// History (docs/research/egypt/02, sections 1 and 8; 07, sections 1 and 3; 08, A1): firm on the size
+// of the pyramid, on where its stone came from and on the boats (the logbook of the inspector Merer,
+// whose crew of about 40 carried white limestone from Tura late in the reign). Not found: where
+// Khufu's own builders lived (the excavated town is best dated to Khafre and Menkaure), how many they
+// were (modern estimates run from about 10,000 to 40,000) and how the upper courses were raised. The
+// date holds only on the Oxford dates the research uses (Khufu c. 2589 to 2566 BC), and the length
+// of the reign is itself uncertain. No Sphinx and no other pyramid stood on the plateau yet.
+//
+// New in this mission (designer's rulings): the great pyramid, granite by expedition, and boat crews
+// late in the work. Copper tools are old by now. No time limit: the design asks for a mastery goal
+// for speed instead.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m5';
@@ -152,10 +156,11 @@ export const M5_GIZA: MissionDef = {
     { k: 'monument', b: 'pyramid' },
     { k: 'homes', level: 3, n: 40 },
     { k: 'maat', n: 60, days: 360 },
-    { k: 'stock', good: 'granite', n: 150 },
+    // One journey to Abu brings this much even when it comes back half empty.
+    { k: 'stock', good: 'granite', n: 80 },
   ],
   mastery: [
-    { k: 'before', year: 9, goal: { k: 'monument', b: 'pyramid' } },
+    { k: 'before', year: 8, goal: { k: 'monument', b: 'pyramid' } },
     { k: 'deliver', request: 'm5.harbour' },
     { k: 'rank', n: 3 },
   ],
@@ -202,7 +207,9 @@ export const M5_GIZA: MissionDef = {
       risk: 0.2,
     },
     {
-      // Royal inscriptions in Sinai speak of turquoise and copper (document 5, section 7).
+      // Sinai gave turquoise and copper, and royal inscriptions stand at its mines (document 5, the
+      // tables of materials and of places abroad). That a party went from Giza for copper in these
+      // years is the game's, which the history card says.
       id: 'm5.sinai',
       days: 100,
       workers: 25,
@@ -214,7 +221,8 @@ export const M5_GIZA: MissionDef = {
   ],
   requests: [
     {
-      // Merer's log names a harbour below the plateau where the stone boats unloaded.
+      // Merer's log names a harbour at Giza where the stone boats delivered (document 7, section
+      // 3.2). The request for bread and beer is the game's own event.
       id: 'm5.harbour',
       day: dayOf(3, 150),
       good: 'rations',
@@ -247,6 +255,19 @@ export const M5_GIZA: MissionDef = {
         option('m5.hurt', 1, { cost: { rations: 40, linen: 4 }, maat: 5 }),
         option('m5.hurt', 2, { cost: { grain: 40 }, maat: 2 }),
         option('m5.hurt', 3, { maat: -4 }),
+      ],
+    },
+    {
+      // The builders worked in named gangs; "Friends of Khufu" is one of the names that survive
+      // (document 7, section 3.5). The race between two of them is the game's.
+      id: 'm5.gangs',
+      chance: 0.3,
+      minYear: 3,
+      needsBuilding: 'quarry',
+      options: [
+        option('m5.gangs', 1, { cost: { rations: 30 }, maat: 3 }),
+        option('m5.gangs', 2, { maat: 1 }),
+        option('m5.gangs', 3, { maat: -1 }),
       ],
     },
   ],
