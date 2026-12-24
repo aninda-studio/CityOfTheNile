@@ -3,7 +3,7 @@ export const meta = {
   description: 'Six independent reviews of the finished game (rules, Android shell and privacy, a new player, accessibility, history and originality, the game as a game), then fixes by area by engineers who check each finding first, the public documents, and a last integration pass',
   phases: [
     { title: 'Review', detail: 'six reviewers in three groups, each with a different lens; they change no product code' },
-    { title: 'Fix', detail: 'each finding checked and fixed by area; the public documents written' },
+    { title: 'Fix', detail: 'each finding checked and fixed by area, in two rounds; the public documents written' },
     { title: 'Integration', detail: 'everything together once more; final pictures and checks' },
   ],
 }
@@ -117,7 +117,7 @@ const AREAS = [
     key: 'ui',
     label: 'fixes: interface, app, map and sound',
     areas: ['ui', 'app', 'render', 'audio'],
-    own: 'src/ui, src/app, src/input, src/render, src/art, src/audio, src/main.tsx, index.html, tests/unit (app, input, render, audio), tests/e2e, scripts/dev',
+    own: 'src/ui, src/app, src/input, src/render, src/art, src/audio, src/main.tsx, index.html, src/content/text/ui.en.ts (the words of the menus and the About screen), tests/unit (app, input, ui, render, audio), tests/e2e, scripts/dev',
     port: 5232,
   },
   {
@@ -130,7 +130,7 @@ const AREAS = [
 ]
 
 const fixPrompt = (a, list) => `${CONTEXT}
-YOUR PACKAGE: fix the confirmed findings of the reviews in your area. Six reviewers examined the finished game and reported the findings below. Nobody has checked them yet: you are the second pair of eyes. Other engineers are fixing other areas at the same time, each in their own files.
+YOUR PACKAGE: fix the confirmed findings of the reviews in your area. Independent reviewers examined the game, each through one lens, and reported the findings below. Nobody has checked them yet: you are the second pair of eyes. THE DESIGNER HAS ANSWERED SOME FINDINGS: before you start, read the sections of docs/design/notes/designer-rulings.md that begin "After the first two reviews" and any section after it, and follow those answers; an answer that falls in your files is yours to carry out even where its finding was filed under another area (the About screen's part on open-source licences, a renamed building in a text you own). Other engineers are working in other areas at the same time, each in their own files: a test that fails in a file somebody else is changing at this moment is not yours to fix (look at git status and the file's time); never rewrite a shared file whole, make small edits and read the file again just before each.
 
 OWN: ${a.own}. Never edit anything else: if a finding needs a change outside your files, say so under not_fixed.
 Development server port, if you need one: ${a.port}.
@@ -181,51 +181,72 @@ THE FIX ENGINEERS' REPORTS:
 const EFFORT = 'high'
 const byKey = {}
 for (const r of REVIEWS) byKey[r.key] = r
+const areaByKey = {}
+for (const a of AREAS) areaByKey[a.key] = a
 const review = (key) => () =>
   agent(reviewPrompt(byKey[key]), { label: `review: ${byKey[key].label}`, phase: 'Review', schema: FINDINGS, effort: EFFORT })
     .then(f => (f ? { key, found: f } : null), () => null)
 const brief = (list) => list.filter(Boolean).map(i => ({ lens: i.key, summary: i.found.summary, checked: i.found.checked, not_checked: i.found.not_checked, findings: i.found.findings }))
 const missing = (keys, list) => keys.filter((k, n) => !list[n])
+const rank = { blocker: 0, major: 1, minor: 2 }
+const findingsOf = (list) => {
+  const out = []
+  for (const item of list) for (const f of item.found.findings) out.push({ ...f, lens: item.key })
+  out.sort((a, b) => rank[a.severity] - rank[b.severity])
+  return out
+}
+// One engineer for each area that has findings; an area with none is passed over.
+const fixes = (list, keys, round) => keys.map(k => {
+  const a = areaByKey[k]
+  const mine = list.filter(f => a.areas.includes(f.area))
+  return () => mine.length
+    ? agent(fixPrompt(a, mine), { label: `${a.label} (${round})`, phase: 'Fix', schema: REPORT, effort: EFFORT })
+        .then(r => ({ area: a.key, round, asked: mine.length, report: r }), () => ({ area: a.key, round, asked: mine.length, report: null }))
+    : Promise.resolve({ area: a.key, round, asked: 0, report: null })
+})
+const unfinishedOf = (list) => list.filter(f => f && f.asked && !f.report).map(f => `${f.area} (${f.round})`)
 
 phase('Review')
 // The order of the groups follows what was ready to be reviewed first.
 const KEYS1 = ['shell', 'history']
 const first = await parallel(KEYS1.map(review))
+if (missing(KEYS1, first).length) {
+  log(`reviews that did not finish: ${missing(KEYS1, first).join(', ')}; run this stage again`)
+  return { stage: 2, missing: missing(KEYS1, first) }
+}
+const firstFindings = findingsOf(first)
+phase('Fix')
+const fixA1 = await parallel(fixes(firstFindings, ['ui', 'shell'], 'first round'))
+const fixA2 = await parallel(fixes(firstFindings, ['core'], 'first round'))
+const fixA = fixA1.concat(fixA2)
+if (unfinishedOf(fixA).length) {
+  log(`fix packages that did not finish: ${unfinishedOf(fixA).join(', ')}; run this stage again`)
+  return { stage: 4, unfinished: unfinishedOf(fixA) }
+}
+phase('Review')
 const KEYS2 = ['core']
 const second = await parallel(KEYS2.map(review))
 const KEYS3 = ['newplayer', 'access', 'play']
 const third = await parallel(KEYS3.map(review))
-const reviewsDone = first.concat(second, third)
-const gone = missing(KEYS1, first).concat(missing(KEYS2, second), missing(KEYS3, third))
+const later = second.concat(third)
+const gone = missing(KEYS2, second).concat(missing(KEYS3, third))
 if (gone.length) {
   log(`reviews that did not finish: ${gone.join(', ')}; run this stage again to finish them before anything is fixed`)
-  return { stage: 4, missing: gone, reviews: brief(reviewsDone) }
+  return { stage: 6, missing: gone, reviews: brief(later) }
 }
-const rank = { blocker: 0, major: 1, minor: 2 }
-const toFix = []
-for (const item of reviewsDone) for (const f of item.found.findings) toFix.push({ ...f, lens: item.key })
-toFix.sort((a, b) => rank[a.severity] - rank[b.severity])
-log(`findings: ${toFix.length} (${toFix.filter(f => f.severity === 'blocker').length} blockers, ${toFix.filter(f => f.severity === 'major').length} major)`)
-
+const laterFindings = findingsOf(later)
+log(`findings of the second group: ${laterFindings.length} (${laterFindings.filter(f => f.severity === 'blocker').length} blockers, ${laterFindings.filter(f => f.severity === 'major').length} major)`)
 phase('Fix')
-const fixJobs = AREAS.map(a => {
-  const list = toFix.filter(f => a.areas.includes(f.area))
-  return () => list.length
-    ? agent(fixPrompt(a, list), { label: a.label, phase: 'Fix', schema: REPORT, effort: EFFORT })
-        .then(r => ({ area: a.key, asked: list.length, report: r }), () => ({ area: a.key, asked: list.length, report: null }))
-    : Promise.resolve({ area: a.key, asked: 0, report: null })
-})
-const docFindings = toFix.filter(f => f.area === 'docs')
+const docFindings = firstFindings.concat(laterFindings).filter(f => f.area === 'docs')
 const docsJob = () => agent(DOCS + '\n\nFINDINGS ABOUT DOCUMENTS from the reviewers (' + docFindings.length + '); see each for yourself first, then put it right or say why not:\n' + JSON.stringify(docFindings, null, 1), { label: 'project documents', phase: 'Fix', effort: EFFORT })
-  .then(t => ({ area: 'docs', asked: docFindings.length, report: t }), () => ({ area: 'docs', asked: docFindings.length, report: null }))
-const fixed = await parallel(fixJobs.concat([docsJob]))
-const unfinished = fixed.filter(f => f && !f.report && (f.asked || f.area === 'docs')).map(f => f.area)
-if (unfinished.length) {
-  log(`fix packages that did not finish: ${unfinished.join(', ')}; run this stage again to finish them before the last pass`)
-  return { stage: 5, unfinished, fixes: fixed }
+  .then(t => ({ area: 'docs', round: 'second round', asked: docFindings.length || 1, report: t }), () => ({ area: 'docs', round: 'second round', asked: docFindings.length || 1, report: null }))
+const fixB = await parallel(fixes(laterFindings, ['core', 'ui', 'shell'], 'second round').concat([docsJob]))
+if (unfinishedOf(fixB).length) {
+  log(`fix packages that did not finish: ${unfinishedOf(fixB).join(', ')}; run this stage again to finish them before the last pass`)
+  return { stage: 7, unfinished: unfinishedOf(fixB), fixes: fixB }
 }
 phase('Integration')
-const fixReports = fixed.filter(Boolean).filter(f => f.area !== 'docs')
+const fixReports = fixA.concat(fixB).filter(Boolean).filter(f => f.area !== 'docs')
 const last = await agent(X4 + JSON.stringify(fixReports, null, 1) + '\n\nYour final answer is the structured report: be plain about what does not yet work.', { label: 'last integration pass', phase: 'Integration', schema: REPORT, effort: EFFORT })
   .then(r => r, () => null)
-return { stage: 5, reviews: brief(reviewsDone).map(r => ({ lens: r.lens, summary: r.summary, findings: r.findings.length })), fixes: fixed, integration: last }
+return { stage: 7, reviews: brief(first.concat(later)).map(r => ({ lens: r.lens, summary: r.summary, findings: r.findings.length })), fixes: fixA.concat(fixB), integration: last }

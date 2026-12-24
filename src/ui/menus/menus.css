@@ -208,34 +208,14 @@
   font-weight: 600;
 }
 
-/* On a narrow phone the name is set by the width of the screen, so that it never breaks. */
-.m-name-big {
-  font-variant: small-caps;
+/* The whole name is set in one size and one style, on two lines: no word of it stands larger or
+   wider spaced than the rest. On a narrow phone the size follows the width of the screen, so that
+   neither line breaks. */
+.m-name-line {
   font-size: 8.4vw;
-  letter-spacing: 0.14em;
-  /* The spacing after the last letter would push the word off centre. */
-  margin-right: -0.14em;
-  line-height: 1.1;
-}
-
-.m-name-small {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  margin: 5px 0 3px;
-  font-size: 0.8125rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.m-name-small::before,
-.m-name-small::after {
-  flex: 1;
-  height: 1px;
-  margin: 0 12px;
-  background: var(--ink-soft);
-  content: "";
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 .m-tagline {
@@ -868,7 +848,7 @@ html.reduced-motion .m-ring {
 
 /* From this width on the name has its full size. It is display lettering and keeps to pixels. */
 @media (min-width: 381px) {
-  .m-name-big {
+  .m-name-line {
     font-size: 32px;
   }
 }

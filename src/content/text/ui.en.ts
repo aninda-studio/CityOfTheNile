@@ -27,9 +27,9 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.trade.closed.needsDiscovery': 'They will call once you have learnt: {name}.',
 
   // ---- title
+  // The name on the title screen, on two lines of one size and one style.
   'ui.title.name.first': 'Civilization',
-  'ui.title.name.middle': 'of the',
-  'ui.title.name.last': 'Nile',
+  'ui.title.name.second': 'of the Nile',
   'ui.title.tagline': 'Build a town beside the river, and learn to live by its flood.',
   'ui.title.continue': 'Continue',
   'ui.title.continue.for': '{mission}: year {year}, {people}',

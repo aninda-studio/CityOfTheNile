@@ -122,6 +122,8 @@ export class Sight {
   /** Room in the stores by class, and how much of it is used. */
   readonly stores: ReturnType<typeof stockView>;
   readonly commands: Command[] = [];
+  /** Tiles that the commands written down today build or paint on. */
+  private readonly taken = new Set<number>();
   private knowledge: KnowledgeView | null = null;
   private offered: Map<BuildingId, boolean> | null = null;
 
@@ -141,11 +143,35 @@ export class Sight {
     for (const row of this.stores.rows) this.stock[row.good] = row.n;
   }
 
-  /** Writes a command down if the game would accept it today. */
+  /**
+   * Writes a command down if the game would accept it today. The day's commands are all carried out
+   * after the steward has spoken, so a building is not set out on ground that an earlier command of
+   * the same day has taken (a street, a dike, another building): the game would refuse it.
+   */
   send(cmd: Command): boolean {
     if (!checkCommand(this.s, this.ctx, cmd).ok) return false;
+    const tiles = this.tilesOf(cmd);
+    if (cmd.t === 'place' && tiles.some((i) => this.taken.has(i))) return false;
+    for (const i of tiles) this.taken.add(i);
     this.commands.push(cmd);
     return true;
+  }
+
+  /** True if a command written down earlier today builds or paints on the tile. */
+  isTaken(i: number): boolean {
+    return this.taken.has(i);
+  }
+
+  /** The tiles a command builds or paints on; none for a command that touches no ground. */
+  private tilesOf(cmd: Command): number[] {
+    if (cmd.t === 'paint') return cmd.tool === 'erase' ? [] : cmd.tiles;
+    if (cmd.t !== 'place') return [];
+    const def = this.def(cmd.b);
+    const tiles: number[] = [];
+    for (let y = cmd.y; y < cmd.y + def.h; y++) {
+      for (let x = cmd.x; x < cmd.x + def.w; x++) tiles.push(y * this.s.map.w + x);
+    }
+    return tiles;
   }
 
   def(type: BuildingId): BuildingDef {

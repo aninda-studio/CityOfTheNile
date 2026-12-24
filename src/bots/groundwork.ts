@@ -21,7 +21,8 @@ import {
 /** Sends a drag of the tool over the tiles the game would accept. Returns how many were painted. */
 function paint(see: Sight, tool: PaintTool, tiles: number[]): number {
   const check = checkPaint(see.s, see.ctx, tool, tiles);
-  const wanted = tiles.filter((_, i) => check.tiles[i]);
+  // Ground that a building set out earlier today stands on is left alone: the game would refuse it.
+  const wanted = tiles.filter((tile, i) => check.tiles[i] && (tool === 'erase' || !see.isTaken(tile)));
   if (wanted.length === 0 || !see.send({ t: 'paint', tool, tiles: wanted })) return 0;
   return wanted.length;
 }

@@ -51,9 +51,9 @@ export function Title({ services, go, choose, resume }: ScreenProps) {
       <div class="m-title-layout">
         <header class="m-plaque">
           <h1 class="m-name" aria-label={t('ui.name')}>
-            <span class="m-name-big">{t('ui.title.name.first')}</span>
-            <span class="m-name-small">{t('ui.title.name.middle')}</span>
-            <span class="m-name-big">{t('ui.title.name.last')}</span>
+            {/* The whole name in one size and one style, on two balanced lines (designer's ruling). */}
+            <span class="m-name-line">{t('ui.title.name.first')}</span>
+            <span class="m-name-line">{t('ui.title.name.second')}</span>
           </h1>
           <p class="m-tagline">{t('ui.title.tagline')}</p>
         </header>
