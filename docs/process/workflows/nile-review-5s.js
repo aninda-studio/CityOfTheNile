@@ -2,7 +2,7 @@ export const meta = {
   name: 'nile-review-5s',
   description: 'Six independent reviews of the finished game (rules, Android shell and privacy, a new player, accessibility, history and originality, the game as a game), then fixes by area by engineers who check each finding first, the public documents, and a last integration pass',
   phases: [
-    { title: 'Review', detail: 'six reviewers in two groups of three, each with a different lens; they change no product code' },
+    { title: 'Review', detail: 'six reviewers in three groups, each with a different lens; they change no product code' },
     { title: 'Fix', detail: 'each finding checked and fixed by area; the public documents written' },
     { title: 'Integration', detail: 'everything together once more; final pictures and checks' },
   ],
@@ -100,7 +100,7 @@ const SCRATCH = '/tmp/claude-0/s/069141286365/scratchpad'
 const reviewPrompt = (r) => `${CONTEXT}
 ${REVIEW_RULES}
 Your folder: ${SCRATCH}/review/${r.key} . Your port, if you need a server: ${r.port}.
-OTHER REVIEWERS WORK IN THE SAME TREE NOW. Never run the repository's own Playwright configuration (it empties a shared folder and serves a shared build): drive the browser from scripts of your own. If you need the built app, build it into your own folder and serve that:  npx vite build --outDir ${SCRATCH}/review/${r.key}/dist --emptyOutDir  then  npx vite preview --outDir ${SCRATCH}/review/${r.key}/dist --port ${r.port} --strictPort . Leave the shared dist/ folder alone unless your lens is the Android build.
+OTHER REVIEWERS, AND SOMETIMES ENGINEERS, WORK IN THE SAME TREE NOW (a test that fails in a file somebody is changing at this moment is not a finding: look at git status and the file's time, and try again later). Never run the repository's own Playwright configuration (it empties a shared folder and serves a shared build): drive the browser from scripts of your own. If you need the built app, build it into your own folder and serve that:  npx vite build --outDir ${SCRATCH}/review/${r.key}/dist --emptyOutDir  then  npx vite preview --outDir ${SCRATCH}/review/${r.key}/dist --port ${r.port} --strictPort . Leave the shared dist/ folder alone unless your lens is the Android build.
 KEEP A LOG. This work has been cut off before by a usage limit, without warning, and it may happen to you. As soon as you finish one part of your lens, write into ${SCRATCH}/review/${r.key}/notes.md one line on what you checked and every finding of that part in full (id, severity, area, title, evidence, fix). If that file is there when you start, a reviewer before you was cut off: keep its findings (look at two of them again to be sure they are sound), and go on with the parts it has not done.
 
 ${r.prompt}`
@@ -188,18 +188,22 @@ const brief = (list) => list.filter(Boolean).map(i => ({ lens: i.key, summary: i
 const missing = (keys, list) => keys.filter((k, n) => !list[n])
 
 phase('Review')
-const KEYS1 = ['core', 'shell', 'newplayer']
+// The order of the groups follows what was ready to be reviewed first.
+const KEYS1 = ['shell', 'history']
 const first = await parallel(KEYS1.map(review))
-const KEYS2 = ['access', 'history', 'play']
+const KEYS2 = ['core']
 const second = await parallel(KEYS2.map(review))
-const gone = missing(KEYS1, first).concat(missing(KEYS2, second))
+const KEYS3 = ['newplayer', 'access', 'play']
+const third = await parallel(KEYS3.map(review))
+const reviewsDone = first.concat(second, third)
+const gone = missing(KEYS1, first).concat(missing(KEYS2, second), missing(KEYS3, third))
 if (gone.length) {
   log(`reviews that did not finish: ${gone.join(', ')}; run this stage again to finish them before anything is fixed`)
-  return { stage: 3, missing: gone, reviews: brief(first.concat(second)) }
+  return { stage: 4, missing: gone, reviews: brief(reviewsDone) }
 }
 const rank = { blocker: 0, major: 1, minor: 2 }
 const toFix = []
-for (const item of first.concat(second)) for (const f of item.found.findings) toFix.push({ ...f, lens: item.key })
+for (const item of reviewsDone) for (const f of item.found.findings) toFix.push({ ...f, lens: item.key })
 toFix.sort((a, b) => rank[a.severity] - rank[b.severity])
 log(`findings: ${toFix.length} (${toFix.filter(f => f.severity === 'blocker').length} blockers, ${toFix.filter(f => f.severity === 'major').length} major)`)
 
@@ -218,10 +222,10 @@ const fixed = await parallel(fixJobs.concat([docsJob]))
 const unfinished = fixed.filter(f => f && !f.report && (f.asked || f.area === 'docs')).map(f => f.area)
 if (unfinished.length) {
   log(`fix packages that did not finish: ${unfinished.join(', ')}; run this stage again to finish them before the last pass`)
-  return { stage: 4, unfinished, fixes: fixed }
+  return { stage: 5, unfinished, fixes: fixed }
 }
 phase('Integration')
 const fixReports = fixed.filter(Boolean).filter(f => f.area !== 'docs')
 const last = await agent(X4 + JSON.stringify(fixReports, null, 1) + '\n\nYour final answer is the structured report: be plain about what does not yet work.', { label: 'last integration pass', phase: 'Integration', schema: REPORT, effort: EFFORT })
   .then(r => r, () => null)
-return { stage: 4, reviews: brief(first.concat(second)).map(r => ({ lens: r.lens, summary: r.summary, findings: r.findings.length })), fixes: fixed, integration: last }
+return { stage: 5, reviews: brief(reviewsDone).map(r => ({ lens: r.lens, summary: r.summary, findings: r.findings.length })), fixes: fixed, integration: last }

@@ -85,7 +85,7 @@ This is the real shape of the valley, and it is the opposite of what most people
 | 1 | Reed hut | 5 | Water, any food |
 | 2 | Mud-brick house | 7 | Mud bricks to build, pottery, two kinds of food |
 | 3 | Town house | 9 | Linen, bread and beer, a shrine within reach |
-| 4 | Courtyard house | 12 | Three kinds of food, a physician, a court of elders |
+| 4 | Courtyard house | 12 | Three kinds of food, a physician, a local court |
 | 5 | Estate | 16 | Fine goods (jewellery or incense), a temple, a school of scribes |
 
 Better homes hold more people on the same ground, raise ma'at and raise the settlement's standing (hamlet, village, town, city, royal city), which opens new buildings and is often a mission goal.
@@ -126,7 +126,7 @@ Ma'at is a score from 0 to 100 that moves slowly towards a target set by how the
 |---|---|
 | Everyone fed, with reserves | Hunger; no reserves before the flood |
 | Shrines and temples within reach; festivals held | Gods neglected |
-| A court of elders within reach; rations paid in full | Labour called up outside Akhet; unpaid rations |
+| A local court within reach; rations paid in full | Labour called up outside Akhet; unpaid rations |
 | A cemetery for the dead | No place of burial |
 | Homes in good repair; better homes | Flood-damaged or abandoned homes; homeless people |
 | Finished monuments | |

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The places where the settlement is run: the headman's house at its centre, the scribes' office, the
-// school, the court of elders, the physician, the guard post and the expedition office. Each is told
+// school, the local court, the physician, the guard post and the expedition office. Each is told
 // by one thing no other building has: the tall mast, the scroll jars, the rows of pupils, the elders'
 // bench, the herb beds, the tower and shield, the laden donkey.
 import type { BuildingSprite } from '../index';
@@ -174,7 +174,7 @@ function school(p: Pen, s: BuildingSprite): void {
   jar(p, mx(2.16), 1.82, 0.22);
 }
 
-/** Court of elders: a linen canopy on a brick dais before a white wall, and under it the elders' bench. */
+/** The local court: a linen canopy on a brick dais before a white wall, and under it the bench of those who judge. */
 function court(p: Pen, s: BuildingSprite): void {
   const flip = s.variant % 2 === 1;
   const mx = mirrored(flip, 2);
