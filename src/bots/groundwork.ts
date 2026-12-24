@@ -1,10 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the steward paints on the ground: the street, the fields, canals and dikes. Each is offered to
+// What the steward paints on the ground: the streets, the fields, canals and dikes. Each is offered to
 // the game through `checkPaint` first, as a player's drag is, and only what would be painted is sent.
-import { type Building, checkPaint, Crop, Feature, floodHeights, type PaintTool, Terrain } from '../core';
+import {
+  type Building,
+  checkPaint,
+  Crop,
+  Feature,
+  floodHeights,
+  type PaintTool,
+  Terrain,
+} from '../core';
 import type { Sight } from './sight';
-import { bankAt, bankOf, lowestFlood, ringAround, type Spot, streetAt, streetTiles, wayToRoad } from './survey';
+import {
+  bankAt,
+  bankOf,
+  bankStreetAt,
+  crestWidth,
+  desertStreetAt,
+  inWorksRows,
+  lineTiles,
+  lowestFlood,
+  ringAround,
+  type Spot,
+  wayToRoad,
+} from './survey';
 
 /** Sends a drag of the tool over the tiles the game would accept. Returns how many were painted. */
 function paint(see: Sight, tool: PaintTool, tiles: number[]): number {
@@ -14,29 +34,33 @@ function paint(see: Sight, tool: PaintTool, tiles: number[]): number {
   return wanted.length;
 }
 
-// ---------------------------------------------------------------- the street
+// ---------------------------------------------------------------- the streets
 
-/** Steps the link from the street to the roads round the town centre may take. */
+/** Steps the link from a street to the roads round the town centre may take. */
 const LINK_REACH = 30;
 
+/** A street's tiles for the whole length of the valley, with a link to the roads the town began with. */
+function streetWithLink(see: Sight, at: (y: number) => number | null): number[] {
+  const { s, land } = see;
+  const line = lineTiles(s, 0, s.map.h - 1, at);
+  const x = at(land.centre.y);
+  if (x === null || line.length === 0) return line;
+  // No tile of the street, old or new, is a place for the link to end.
+  const link = wayToRoad(s, land.centre.y * s.map.w + x, new Set(line), LINK_REACH);
+  return [...line, ...link].filter((i) => s.map.feature[i] !== Feature.Road);
+}
+
 /**
- * Lays the street along the dry ground from row `north` to row `south`, and joins it to the roads the
- * settlement began with. The street costs nothing and takes no hands; it is the plan of the town.
+ * Lays the town's two streets: one behind the first row of buildings on the river bank, and one along
+ * the dry ground at the desert's foot. Roads cost nothing and take no hands; they are the plan of the
+ * town, and ground that is street is never built over.
  */
-export function layStreet(see: Sight, north: number, south: number): void {
+export function layStreets(see: Sight): void {
   const { s, land, opt } = see;
-  const tiles = streetTiles(s, land, north, south, opt.safeHeight);
-  const x = streetAt(s, land, land.centre.y, opt.safeHeight);
-  if (x !== null && tiles.length > 0) {
-    // Every tile of the street, old or new, is no place for the link to end.
-    const street = new Set<number>(tiles);
-    for (let y = north; y <= south; y++) {
-      const sx = streetAt(s, land, y, opt.safeHeight);
-      if (sx !== null) street.add(y * s.map.w + sx);
-    }
-    tiles.push(...wayToRoad(s, land.centre.y * s.map.w + x, street, LINK_REACH));
-  }
-  see.deeds.roadTiles += paint(see, 'road', tiles);
+  const bank = streetWithLink(see, (y) => bankStreetAt(s, land, y, inWorksRows(land, y)));
+  see.deeds.roadTiles += paint(see, 'road', bank);
+  const desert = streetWithLink(see, (y) => desertStreetAt(s, land, y, opt.safeHeight));
+  see.deeds.roadTiles += paint(see, 'road', desert);
 }
 
 // ---------------------------------------------------------------- fields
@@ -45,6 +69,10 @@ export function layStreet(see: Sight, north: number, south: number): void {
 const ACROSS_THE_RIVER = 200;
 /** Steps from a store beyond which too much of a field's crop is lost on the way. */
 const FIELD_REACH = 22;
+/** A flood of this many cubits is a lean one: ground it still covers is watered in every year. */
+const LEAN_FLOOD = 12;
+/** Steps nearer a store that are worth as much as one cubit lower ground. */
+const STEPS_PER_CUBIT = 5;
 
 /** A building that takes in the harvest, with the bank it stands on. */
 interface StoreSpot extends Spot {
@@ -67,33 +95,50 @@ function stepsToNearest(spots: StoreSpot[], x: number, y: number, bank: number):
   return best;
 }
 
-/** Bare black land that the flood reaches in an ordinary year, with its distance to a store. */
-function bareBlackLand(see: Sight): { tile: number; steps: number }[] {
+interface BareTile {
+  tile: number;
+  steps: number;
+  /** How good the tile is: the lower the better. Low ground near a store comes first. */
+  order: number;
+}
+
+/**
+ * Bare soil in the basin that the flood reaches in an ordinary year, the best first: the lowest
+ * ground is watered even by a lean flood, so it is sown before the higher ground at the bank's foot.
+ */
+function bareBasin(see: Sight): BareTile[] {
   const { s, opt } = see;
   const map = s.map;
   const floods = floodHeights(map);
   const stores = storeSpots(see);
-  const found: { tile: number; steps: number }[] = [];
+  const found: BareTile[] = [];
   for (let tile = 0; tile < map.terrain.length; tile++) {
     if (map.terrain[tile] !== Terrain.Soil || floods[tile] > opt.fieldHeight) continue;
     const free = map.bld[tile] === 0 && map.feature[tile] === Feature.None && map.plan[tile] === 0;
     if (!free || map.crop[tile] !== Crop.None) continue;
     const x = tile % map.w;
     const y = (tile - x) / map.w;
-    found.push({ tile, steps: stepsToNearest(stores, x, y, bankOf(s, x, y)) });
+    const steps = stepsToNearest(stores, x, y, bankOf(s, x, y));
+    const cubitsAboveLean = Math.max(0, floods[tile] - LEAN_FLOOD);
+    found.push({ tile, steps, order: steps + cubitsAboveLean * STEPS_PER_CUBIT });
   }
-  return found.sort((a, b) => a.steps - b.steps || a.tile - b.tile);
+  return found.sort((a, b) => a.order - b.order || a.tile - b.tile);
 }
 
-/** Of the good land out of reach of every store, the tile nearest the town: its own bank comes first. */
-function nearestBeyondReach(see: Sight, tiles: number[]): Spot | null {
+/**
+ * Of the good land out of reach of every store, the tile nearest the town: its own bank comes first,
+ * unless `acrossOnly` says that no store finds room there.
+ */
+function nearestBeyondReach(see: Sight, tiles: number[], acrossOnly: boolean): Spot | null {
   const { s, land } = see;
   let best: Spot | null = null;
   let bestFar = Number.POSITIVE_INFINITY;
   for (const tile of tiles) {
     const x = tile % s.map.w;
     const y = (tile - x) / s.map.w;
-    const across = bankOf(s, x, y) === land.inland ? 0 : ACROSS_THE_RIVER;
+    const near = bankOf(s, x, y) === land.inland;
+    if (near && acrossOnly) continue;
+    const across = near ? 0 : ACROSS_THE_RIVER;
     const far = Math.abs(y - land.centre.y) + Math.abs(x - land.centre.x) / 4 + across;
     if (far < bestFar) {
       best = { x, y };
@@ -110,12 +155,17 @@ export function fieldsOf(see: Sight, crop: number): number {
 }
 
 /**
- * Marks out fields up to the numbers wanted, on black land the flood reaches, nearest the stores
- * first. Returns the place of the nearest good land that lies too far from every store, if the
- * wish could not be met without it: a granary there would open it.
+ * Marks out fields up to the numbers wanted, in the basin where the flood reaches, the lowest ground
+ * near a store first. Returns the place of the nearest good land that lies too far from every store,
+ * if the wish could not be met without it: a granary there would open it.
  */
-export function markFields(see: Sight, grainWanted: number, flaxWanted: number): Spot | null {
-  const land = bareBlackLand(see);
+export function markFields(
+  see: Sight,
+  grainWanted: number,
+  flaxWanted: number,
+  acrossOnly: boolean,
+): Spot | null {
+  const land = bareBasin(see);
   const near = land.filter((t) => t.steps <= FIELD_REACH).map((t) => t.tile);
   const moreGrain = Math.max(0, grainWanted - fieldsOf(see, Crop.Grain));
   const moreFlax = Math.max(0, flaxWanted - fieldsOf(see, Crop.Flax));
@@ -126,79 +176,199 @@ export function markFields(see: Sight, grainWanted: number, flaxWanted: number):
   if (grain.length > 0) see.deeds.fieldsMarked += paint(see, 'grain', grain);
   if (flax.length > 0) see.deeds.fieldsMarked += paint(see, 'flax', flax);
   if (grain.length >= moreGrain && flax.length >= moreFlax) return null;
-  return nearestBeyondReach(see, land.filter((t) => t.steps > FIELD_REACH).map((t) => t.tile));
+  return nearestBeyondReach(
+    see,
+    land.filter((t) => t.steps > FIELD_REACH).map((t) => t.tile),
+    acrossOnly,
+  );
 }
 
-// ---------------------------------------------------------------- canals and dikes
+// ---------------------------------------------------------------- canals
 
-/** Rows between the town centre and the first canal, and between one canal and the next. */
-const CANAL_ROWS_APART = 11;
-const CANALS_AT_MOST = 4;
+/** The longest canal the steward orders in one year, in tiles. */
+const CANAL_LONGEST = 28;
 /** A canal shorter than this is not worth digging. */
 const CANAL_SHORTEST = 5;
-/** Ground a flood of this many cubits reaches is low: what stands on it gets a dike. */
-const LOW_GROUND = 18;
+/** Rows from the town centre within which a flood channel is near enough to lead a canal from. */
+const CHANNEL_NEAR_ROWS = 40;
 
-/** A straight cut from the bank inland through the black land in one row, as far as the sand. */
-function canalRow(see: Sight, y: number): number[] {
+/** Rows on either side of the town centre in which the width of the bank is measured. */
+const BANK_MEASURED_ROWS = 10;
+
+/**
+ * Tiles from the water's edge to the second tile of the basin, measured beside the town where the bank
+ * is whole: past the crest and the slope, to the first ground an ordinary flood covers, and one more.
+ */
+function basinSecondTile(see: Sight): number {
+  const { s, land, opt } = see;
+  const floods = floodHeights(s.map);
+  const votes = new Map<number, number>();
+  const cy = Math.round(land.centre.y);
+  for (let y = Math.max(0, cy - BANK_MEASURED_ROWS); y <= Math.min(s.map.h - 1, cy + BANK_MEASURED_ROWS); y++) {
+    if (crestWidth(s, land, y, opt.safeHeight) === 0) continue;
+    const edge = bankAt(s, land, y);
+    for (let step = 1; step <= 12; step++) {
+      const x = edge + land.inland * step;
+      if (x < 0 || x >= s.map.w || s.map.terrain[y * s.map.w + x] !== Terrain.Soil) break;
+      if (floods[y * s.map.w + x] > opt.fieldHeight) continue;
+      votes.set(step + 1, (votes.get(step + 1) ?? 0) + 1);
+      break;
+    }
+  }
+  let best = 5;
+  let most = 0;
+  for (const [steps, n] of votes) {
+    if (n > most || (n === most && steps < best)) {
+      best = steps;
+      most = n;
+    }
+  }
+  return best;
+}
+
+/**
+ * The canal's place in a row: the second tile of the basin behind the bank. The highest fields, at the
+ * bank's foot, are the first a lean flood misses; a canal there carries water to them whenever the
+ * river is up at all.
+ */
+function canalAt(see: Sight, y: number, fromEdge: number): number | null {
+  const { s, land } = see;
+  const x = bankAt(s, land, y) + land.inland * fromEdge;
+  if (x < 1 || x >= s.map.w - 1) return null;
+  const terrain = s.map.terrain[y * s.map.w + x];
+  return terrain === Terrain.Soil || terrain === Terrain.Marsh ? x : null;
+}
+
+/** True if an old flood channel crosses the canal's line in this row. */
+function channelCrosses(see: Sight, y: number, fromEdge: number): boolean {
+  const x = canalAt(see, y, fromEdge);
+  return x !== null && see.s.map.terrain[y * see.s.map.w + x] === Terrain.Marsh;
+}
+
+/** The rows near the town in which a flood channel crosses the basin, the nearest to the town first. */
+function channelRows(see: Sight, fromEdge: number): number[] {
+  const rows: number[] = [];
+  const cy = Math.round(see.land.centre.y);
+  for (let d = 2; d <= CHANNEL_NEAR_ROWS; d++) {
+    for (const y of [cy - d, cy + d]) {
+      if (y < 1 || y >= see.s.map.h - 1 || !channelCrosses(see, y, fromEdge)) continue;
+      // A channel two rows wide is one channel: the canal starts from its nearer row.
+      if (!rows.some((row) => Math.abs(row - y) <= 2)) rows.push(y);
+    }
+  }
+  return rows;
+}
+
+/** The soil tiles of a canal led from a channel's row towards the town, as far as it may be painted. */
+function canalFrom(see: Sight, row: number, fromEdge: number): number[] {
+  const { s, land } = see;
+  const towards = row < land.centre.y ? 1 : -1;
+  const far = row + towards * CANAL_LONGEST;
+  const line = lineTiles(s, Math.min(row, far), Math.max(row, far), (y) => canalAt(see, y, fromEdge));
+  const floods = floodHeights(s.map);
+  if (towards < 0) line.reverse();
+  const tiles: number[] = [];
+  for (const tile of line) {
+    const made = s.map.feature[tile] === Feature.Canal || s.map.plan[tile] === Feature.Canal;
+    if (s.map.terrain[tile] === Terrain.Marsh || made) {
+      // The channel itself, or a canal dug in an earlier year: the new one begins beyond it.
+      if (tiles.length > 0) break;
+      continue;
+    }
+    if (s.map.terrain[tile] !== Terrain.Soil || tiles.length >= CANAL_LONGEST) break;
+    // The settlement's mound and the rises are no place for a canal: it stops where the basin ends.
+    if (floods[tile] > see.opt.fieldHeight + 1 || s.map.bld[tile] !== 0) break;
+    tiles.push(tile);
+  }
+  return tiles;
+}
+
+/** A straight cut from the river through the bank and across the basin in one row, as far as the sand. */
+function cutThroughBank(see: Sight, y: number): number[] {
   const { s, land } = see;
   const tiles: number[] = [];
   if (y < 1 || y >= s.map.h - 1) return tiles;
   for (let x = bankAt(s, land, y); x >= 0 && x < s.map.w; x += land.inland) {
     const tile = y * s.map.w + x;
     const terrain = s.map.terrain[tile];
-    if (terrain !== Terrain.Soil && terrain !== Terrain.Marsh) break;
-    if (s.map.bld[tile] !== 0) break;
+    if ((terrain !== Terrain.Soil && terrain !== Terrain.Marsh) || s.map.bld[tile] !== 0) break;
     tiles.push(tile);
   }
   return tiles;
 }
 
-function countCanalRows(see: Sight): number {
-  const { s } = see;
-  const rows = new Set<number>();
-  for (let i = 0; i < s.map.feature.length; i++) {
-    if (s.map.feature[i] === Feature.Canal || s.map.plan[i] === Feature.Canal) rows.add(Math.floor(i / s.map.w));
-  }
-  return rows.size;
-}
-
 /**
- * Orders one canal a year, late in the flood when the farmers are free: a cut from the river through
- * the fields beside the town, north and south in turn. In a lean year it carries water to the fields
- * on either side of it, and it brings water close to the gardens and the homes at its end.
+ * Orders one canal, in the dry months when the farmers are free. The `nth` canal (0, 1, 2 ...) is led
+ * from the nth nearest flood channel along the top of the basin towards the town: the channel already
+ * brings the river through the bank. Where no channel is near, a cut is made through the bank itself.
+ * Returns true if a canal was ordered.
  */
-export function digCanal(see: Sight): void {
-  const dug = countCanalRows(see);
-  if (dug >= CANALS_AT_MOST) return;
-  const side = dug % 2 === 0 ? 1 : -1;
-  const rowsOut = CANAL_ROWS_APART * (Math.floor(dug / 2) + 1);
-  const tiles = canalRow(see, see.land.centre.y + side * rowsOut);
-  if (tiles.length < CANAL_SHORTEST) return;
-  see.deeds.canalTiles += paint(see, 'canal', tiles);
+export function digCanal(see: Sight, nth: number): boolean {
+  const fromEdge = basinSecondTile(see);
+  const rows = channelRows(see, fromEdge);
+  let tiles: number[] = [];
+  if (rows.length > 0) {
+    if (nth >= rows.length) return false;
+    tiles = canalFrom(see, rows[nth], fromEdge);
+  } else {
+    const side = nth % 2 === 0 ? 1 : -1;
+    const rowsOut = (Math.floor(nth / 2) + 1) * 13;
+    tiles = cutThroughBank(see, Math.round(see.land.centre.y) + side * rowsOut);
+  }
+  if (tiles.length < CANAL_SHORTEST) return false;
+  const painted = paint(see, 'canal', tiles);
+  see.deeds.canalTiles += painted;
+  return painted > 0;
 }
 
-/** True if the flood would harm this building and it stands on low ground. */
-function standsLow(see: Sight, b: Building): boolean {
+// ---------------------------------------------------------------- dikes
+
+/** True if flood water would harm this building. */
+function harmedByFlood(see: Sight, b: Building): boolean {
   const def = see.def(b.type);
-  if (def.floodProof || def.monument || b.type === 'townCentre') return false;
-  return lowestFlood(see.s, b.x, b.y, b.w, b.h) < LOW_GROUND;
+  const rule = def.placement;
+  if (def.floodProof || def.monument || rule.besideWater || rule.besideWaterOrMarsh) return false;
+  return b.type !== 'townCentre';
 }
 
 /**
- * Rings every building that stands on low ground with a dike, one building a day. The steward keeps
- * its own buildings off such ground; this is for the huts the settlement began with and for anything
- * that had to go where the land allowed.
+ * The buildings a dike could save from a flood that covers ground below `below` cubits: those that
+ * the water would harm, that stand on such ground, and that do not stand at the water's edge or
+ * beside the reeds of a channel (no dike can be raised in the river, and one across a channel is
+ * overtopped every year and shuts the basin off from its water).
  */
-export function dikeLowBuildings(see: Sight): void {
+function lowBuildings(see: Sight, below: number): Building[] {
   const { s } = see;
-  for (const b of s.buildings) {
-    if (!standsLow(see, b)) continue;
-    const ring = ringAround(s, b.x, b.y, b.w, b.h).filter(
-      (i) => s.map.feature[i] !== Feature.Dike && s.map.plan[i] !== Feature.Dike && s.map.bld[i] === 0,
-    );
-    const painted = paint(see, 'dike', ring);
-    see.deeds.dikeTiles += painted;
-    if (painted > 0) return;
+  const firm = (i: number): boolean => s.map.terrain[i] !== Terrain.Water && s.map.terrain[i] !== Terrain.Marsh;
+  return s.buildings.filter((b) => {
+    if (!harmedByFlood(see, b) || lowestFlood(s, b.x, b.y, b.w, b.h) >= below) return false;
+    return ringAround(s, b.x, b.y, b.w, b.h).every(firm);
+  });
+}
+
+/**
+ * Rings the buildings that stand on ground lower than `below` cubits with a dike. Buildings side by
+ * side share one ring. Ground that is high enough already, or carries a building, is left alone, and
+ * a street in the way becomes the dike: its top is a causeway. Returns how many tiles were ordered.
+ */
+export function dikeLowBuildings(see: Sight, below: number): number {
+  const { s } = see;
+  const floods = floodHeights(s.map);
+  const low = lowBuildings(see, below);
+  if (low.length === 0) return 0;
+  const inside = new Set<number>();
+  for (const b of low) {
+    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) inside.add(y * s.map.w + x);
   }
+  const ring = new Set<number>();
+  for (const b of low) {
+    for (const i of ringAround(s, b.x, b.y, b.w, b.h)) {
+      if (inside.has(i) || s.map.bld[i] !== 0 || floods[i] >= below) continue;
+      if (s.map.feature[i] === Feature.Canal || s.map.plan[i] === Feature.Canal) continue;
+      ring.add(i);
+    }
+  }
+  const painted = paint(see, 'dike', [...ring]);
+  see.deeds.dikeTiles += painted;
+  return painted;
 }

@@ -4,9 +4,11 @@
 // stands on it, the flood lens (the lowest flood that reaches each tile), and the verdict of the
 // placement ghost. Nothing here changes the game.
 //
-// The town is laid out the way the valley asks for: one street runs along the dry ground between the
-// black land and the rock, and every building of the town stands against it. A building that touches
-// the street can never be walled in, and on a street a market, a well or a store reaches twice as far.
+// The town is laid out the way the valley asks for. The river has built its banks higher than the
+// plain behind them, so the first quarter of the town stands on the crest of the bank, with a street
+// behind it; the fields lie in the basin; and when the bank is full a second quarter grows along a
+// street at the desert's foot, by wells. A building that touches a street can never be walled in, and
+// on a street a market, a well or a store reaches twice as far.
 import {
   type BuildingId,
   checkPlacement,
@@ -30,6 +32,18 @@ export interface Bearings {
   centre: Spot;
   /** +1 if the desert lies east of the town, -1 if west. */
   inland: 1 | -1;
+}
+
+/**
+ * Rows on either side of the town centre kept for wharves, gardens, stores, workshops and public
+ * buildings. On a crest two tiles wide a wharf and a home cannot share a row, and a wharf wants a
+ * free row beside it.
+ */
+export const WORKS_ROWS = 14;
+
+/** True in the rows kept for the town's work. */
+export function inWorksRows(b: Bearings, y: number): boolean {
+  return Math.abs(y + 0.5 - b.centre.y) <= WORKS_ROWS;
 }
 
 /** Flood heights above this never happen (see the flood lens): such ground is dry for good. */
@@ -86,12 +100,55 @@ function lastBeforeRock(s: GameState, b: Bearings, y: number): number {
   return x;
 }
 
+/** Tiles between a tile and the water's edge on the town's side, in its row: 0 at the edge itself. */
+export function fromWater(s: GameState, b: Bearings, x: number, y: number): number {
+  return (x - bankAt(s, b, y)) * b.inland;
+}
+
+/** The widest river bank a map has (technical design 5.2): dry ground further in is a mound or a rise. */
+const BANK_WIDEST = 8;
+
 /**
- * The street's place in a row: on dry ground, with room for one row of homes between it and the rock.
- * Where the dry ground is narrower than that, the street runs along its river side. Null where the
- * row has no dry ground at all.
+ * How many tiles of the bank in a row, counted from the water's edge, a flood below `safe` cubits
+ * leaves dry: the level crest the river has built, as the flood lens shows it. 0 where a flood channel
+ * or low ground meets the river.
  */
-export function streetAt(s: GameState, b: Bearings, y: number, safe: number): number | null {
+export function crestWidth(s: GameState, b: Bearings, y: number, safe: number): number {
+  if (y < 0 || y >= s.map.h) return 0;
+  const floods = floodHeights(s.map);
+  const edge = bankAt(s, b, y);
+  let n = 0;
+  for (let x = edge; onMap(s, x, y) && n < BANK_WIDEST; x += b.inland) {
+    const i = tileAt(s, x, y);
+    if (s.map.terrain[i] !== Terrain.Soil || floods[i] < safe) break;
+    n += 1;
+  }
+  return n;
+}
+
+/** Tiles from the water's edge to the street behind the first row of the bank's buildings. */
+const BANK_STREET = 2;
+/** Where gardens stand behind the wharves the street runs this much further inland, round them. */
+const ROUND_THE_GARDENS = 2;
+
+/**
+ * The bank street's place in a row: the third tile from the water, behind one row of homes or wharves,
+ * or the fifth where gardens are to stand behind the wharves. Null where that tile is not land.
+ */
+export function bankStreetAt(s: GameState, b: Bearings, y: number, gardens: boolean): number | null {
+  if (y < 0 || y >= s.map.h) return null;
+  const x = bankAt(s, b, y) + b.inland * (BANK_STREET + (gardens ? ROUND_THE_GARDENS : 0));
+  if (!onMap(s, x, y)) return null;
+  const terrain = s.map.terrain[tileAt(s, x, y)];
+  return terrain === Terrain.Water || terrain === Terrain.Rock ? null : x;
+}
+
+/**
+ * The desert street's place in a row: on dry ground at the desert's foot, with room for one row of
+ * homes between it and the rock. Where the dry ground is narrower than that, the street runs along
+ * its river side. Null where the row has no dry ground at all.
+ */
+export function desertStreetAt(s: GameState, b: Bearings, y: number, safe: number): number | null {
   if (y < 0 || y >= s.map.h) return null;
   const floods = floodHeights(s.map);
   const far = lastBeforeRock(s, b, y);
@@ -108,19 +165,20 @@ export function streetAt(s: GameState, b: Bearings, y: number, safe: number): nu
 }
 
 /**
- * The tiles of the street from row `y0` to row `y1`, joined where it steps sideways, leaving out
- * tiles that are road already. Rows without dry ground break the street.
+ * The tiles of a line that runs along the river from row `y0` to row `y1` at the place `at` gives for
+ * each row, joined where it steps sideways. Tiles under buildings are left out. Rows for which `at`
+ * gives null break the line.
  */
-export function streetTiles(s: GameState, b: Bearings, y0: number, y1: number, safe: number): number[] {
+export function lineTiles(s: GameState, y0: number, y1: number, at: (y: number) => number | null): number[] {
   const tiles: number[] = [];
   let before: number | null = null;
   for (let y = Math.max(0, y0); y <= Math.min(s.map.h - 1, y1); y++) {
-    const x = streetAt(s, b, y, safe);
+    const x = at(y);
     if (x !== null) {
       const from: number = before ?? x;
       for (let tx = Math.min(from, x); tx <= Math.max(from, x); tx++) {
         const i = tileAt(s, tx, y);
-        if (s.map.feature[i] !== Feature.Road && s.map.bld[i] === 0) tiles.push(i);
+        if (s.map.terrain[i] !== Terrain.Water && s.map.bld[i] === 0) tiles.push(i);
       }
     }
     before = x;
@@ -171,12 +229,16 @@ export interface Where {
   street?: boolean;
   /** The building must touch no other building, not even at a corner. */
   apart?: boolean;
+  /** This many tiles round the building must be free of river: the water's edge is kept for wharves. */
+  offWater?: number;
   /** A household standing here must have water within reach. */
   water?: boolean;
   /** Take a spot even if the game warns that it is far from every store. */
   far?: boolean;
   /** The building may take the place of fields. */
   overFields?: boolean;
+  /** The building may take the place of road tiles, as a wharf does on a yard that runs to the water. */
+  overRoads?: boolean;
   /** Every tile must be rock: ground that nothing else can use. */
   rock?: boolean;
   /** A further test of the spot. */
@@ -198,7 +260,7 @@ function coversWhatMustStay(
     for (let tx = x; tx < x + w; tx++) {
       const i = ty * map.w + tx;
       const feature = map.feature[i];
-      if (feature === Feature.Road || feature === Feature.Trees) return true;
+      if (feature === Feature.Trees || (feature === Feature.Road && !where.overRoads)) return true;
       if (type !== 'quarry' && (feature === Feature.Limestone || feature === Feature.Granite)) return true;
       if (!where.overFields && map.crop[i] !== Crop.None) return true;
       if (where.rock && map.terrain[i] !== Terrain.Rock) return true;
@@ -224,6 +286,16 @@ function touchesRoad(s: GameState, x: number, y: number, w: number, h: number): 
   return false;
 }
 
+/** True if the river lies within `gap` tiles of the footprint in any of its own rows. */
+function nearRiver(s: GameState, x: number, y: number, w: number, h: number, gap: number): boolean {
+  for (let ty = y; ty < y + h; ty++) {
+    for (let tx = x - gap; tx < x + w + gap; tx++) {
+      if (onMap(s, tx, ty) && s.map.terrain[tileAt(s, tx, ty)] === Terrain.Water) return true;
+    }
+  }
+  return false;
+}
+
 /** True if a building stands on any tile around the footprint, corners included. */
 function touchesBuilding(s: GameState, x: number, y: number, w: number, h: number): boolean {
   for (let ty = y - 1; ty <= y + h; ty++) {
@@ -232,6 +304,95 @@ function touchesBuilding(s: GameState, x: number, y: number, w: number, h: numbe
     }
   }
   return false;
+}
+
+/** Open ground a building's door must give onto: fewer tiles than this is a walled-in yard. */
+const OPEN_GROUND = 40;
+
+interface Plot {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const inPlot = (p: Plot, x: number, y: number): boolean =>
+  x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h;
+
+/**
+ * True if somebody leaving the plot can walk out into the town once `taken` is built over. Buildings
+ * packed side by side can close a yard that no carrier can leave: the workshop inside it then reaches
+ * no store, though free ground lies at its door.
+ */
+function hasWayOut(s: GameState, plot: Plot, taken: Plot): boolean {
+  const { w, terrain, bld } = s.map;
+  const open = (i: number): boolean =>
+    terrain[i] !== Terrain.Water && bld[i] === 0 && !inPlot(taken, i % w, Math.floor(i / w));
+  const seen = new Set<number>();
+  const queue = ringAround(s, plot.x, plot.y, plot.w, plot.h).filter(open);
+  for (const i of queue) seen.add(i);
+  for (let head = 0; head < queue.length && seen.size < OPEN_GROUND; head++) {
+    const i = queue[head];
+    const x = i % w;
+    const y = Math.floor(i / w);
+    for (const [nx, ny] of [
+      [x - 1, y],
+      [x + 1, y],
+      [x, y - 1],
+      [x, y + 1],
+    ]) {
+      if (!onMap(s, nx, ny)) continue;
+      const j = tileAt(s, nx, ny);
+      if (seen.has(j) || !open(j)) continue;
+      seen.add(j);
+      queue.push(j);
+    }
+  }
+  return seen.size >= OPEN_GROUND;
+}
+
+/**
+ * True if the new building would wall nothing in: not itself, not a building beside it, and not a
+ * pocket of open ground at its side, which may be the only door of a building further along.
+ */
+function leavesWaysOut(s: GameState, ctx: SimContext, plot: Plot): boolean {
+  if (!hasWayOut(s, plot, plot)) return false;
+  const beside = new Set<number>();
+  for (const i of ringAround(s, plot.x, plot.y, plot.w, plot.h)) {
+    if (s.map.bld[i] !== 0) beside.add(s.map.bld[i]);
+    else if (s.map.terrain[i] !== Terrain.Water) {
+      const tile = { x: i % s.map.w, y: Math.floor(i / s.map.w), w: 1, h: 1 };
+      if (!hasWayOut(s, tile, plot)) return false;
+    }
+  }
+  for (const id of beside) {
+    const b = ctx.cache.byId.get(id);
+    if (b && !hasWayOut(s, b, plot)) return false;
+  }
+  return true;
+}
+
+/** True if nothing can be built on the tile: it is off the map, built over, a road, water, reeds or rock. */
+function taken(s: GameState, x: number, y: number): boolean {
+  if (!onMap(s, x, y)) return true;
+  const i = tileAt(s, x, y);
+  const terrain = s.map.terrain[i];
+  if (s.map.bld[i] !== 0 || s.map.feature[i] === Feature.Road) return true;
+  return terrain !== Terrain.Soil && terrain !== Terrain.Sand;
+}
+
+/**
+ * True if the plot would leave a strip one tile wide between itself and whatever stands next along
+ * the river: ground too narrow for anything, lost to the town.
+ */
+function leavesSliver(s: GameState, plot: Plot): boolean {
+  const rowTaken = (y: number): boolean => {
+    for (let x = plot.x; x < plot.x + plot.w; x++) if (taken(s, x, y)) return true;
+    return false;
+  };
+  const north = !rowTaken(plot.y - 1) && rowTaken(plot.y - 2);
+  const south = !rowTaken(plot.y + plot.h) && rowTaken(plot.y + plot.h + 1);
+  return north || south;
 }
 
 /** True if the steward would build here: the game allows it and every wish in `where` is met. */
@@ -243,12 +404,21 @@ function suits(s: GameState, ctx: SimContext, type: BuildingId, x: number, y: nu
   if (where.dry && !staysDry(s, x, y, def.w, def.h, where.dry)) return false;
   if (where.street && !touchesRoad(s, x, y, def.w, def.h)) return false;
   if (where.apart && touchesBuilding(s, x, y, def.w, def.h)) return false;
+  if (where.offWater && nearRiver(s, x, y, def.w, def.h, where.offWater)) return false;
   const check = checkPlacement(s, ctx, type, x, y);
   if (!check.ok || (!where.far && check.warnings.includes('farFromStore'))) return false;
-  return !where.water || tileView(s, ctx, x, y)?.waterInReach === true;
+  if (where.water && tileView(s, ctx, x, y)?.waterInReach !== true) return false;
+  return leavesWaysOut(s, ctx, { x, y, w: def.w, h: def.h });
 }
 
-/** The spot nearest to `where.near` that the game allows and the steward would accept, or null. */
+/** How many steps further away a plot may be to be preferred because it wastes no ground. */
+const SLIVER_COSTS_STEPS = 6;
+
+/**
+ * The spot nearest to `where.near` that the game allows and the steward would accept, or null. Along
+ * a street a spot that packs tightly against its neighbours is preferred to a slightly nearer one that
+ * would leave a strip of waste ground.
+ */
 export function findSpot(s: GameState, ctx: SimContext, type: BuildingId, where: Where): Spot | null {
   const def = ctx.content.buildings[type];
   const cx = Math.round(where.near.x);
@@ -257,7 +427,9 @@ export function findSpot(s: GameState, ctx: SimContext, type: BuildingId, where:
   let bestFar = Number.POSITIVE_INFINITY;
   for (let y = cy - where.within; y <= cy + where.within; y++) {
     for (let x = cx - where.within; x <= cx + where.within; x++) {
-      const far = Math.abs(x + (def.w - 1) / 2 - where.near.x) + Math.abs(y + (def.h - 1) / 2 - where.near.y);
+      let far = Math.abs(x + (def.w - 1) / 2 - where.near.x) + Math.abs(y + (def.h - 1) / 2 - where.near.y);
+      if (far >= bestFar) continue;
+      if (where.street && leavesSliver(s, { x, y, w: def.w, h: def.h })) far += SLIVER_COSTS_STEPS;
       if (far >= bestFar || !suits(s, ctx, type, x, y, where)) continue;
       best = { x, y };
       bestFar = far;

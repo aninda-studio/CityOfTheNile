@@ -423,6 +423,12 @@ async function runSize(browser, size, problems) {
   if (town.outcome === 'lost')
     throw new Error('The settlement did not last: there is nothing to take pictures of.');
   await settle(page, 600);
+  // A town that did well has met the mission's goals: the end screen comes up, and play goes on.
+  const playOn = page.locator('[data-act="play-on"]');
+  if (await playOn.isVisible()) {
+    await playOn.tap();
+    await settle(page, 400);
+  }
 
   // On the tall screen only the sheet is of interest: the picture is cut to it.
   const shoot = (name) => {

@@ -54,7 +54,7 @@ export interface StewardOptions {
 export const CAREFUL: StewardOptions = {
   homesFirst: false,
   spareFoodDays: 75,
-  safeHeight: 19,
+  safeHeight: 18,
   fieldHeight: 15,
   sitesAtOnce: 3,
   daysBetweenBuildings: 3,
@@ -69,7 +69,7 @@ export const CARELESS: StewardOptions = {
   ...CAREFUL,
   homesFirst: true,
   spareFoodDays: 0,
-  safeHeight: 17,
+  safeHeight: 16,
   sitesAtOnce: 5,
   daysBetweenBuildings: 2,
   callUp: 'always',

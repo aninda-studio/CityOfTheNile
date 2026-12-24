@@ -244,7 +244,7 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---------------------------------------------------------------- log
   'panel.log.empty': 'Nothing has happened yet.',
-  'panel.log.date': 'Year {year}, {month}, day {day}',
+  'panel.log.date': '{month}, day {day}, year {year}',
   'panel.log.older': 'Older events are not kept.',
 
   // ---------------------------------------------------------------- history

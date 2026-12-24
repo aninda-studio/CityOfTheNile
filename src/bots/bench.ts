@@ -14,6 +14,7 @@ import {
   GOOD_IDS,
   hudView,
   K,
+  type NeedId,
   newGame,
   type SimContext,
   stepDay,
@@ -40,6 +41,13 @@ export interface YearRow {
   decisions: [number, number, number];
   /** Days of the year on which each kind of alert was showing. */
   alertDays: Partial<Record<AlertKind, number>>;
+  /** How full the stores of food, goods and bulk were at the year's end, in hundredths. */
+  storesFull: [number, number, number];
+  /** Days on which homes were about to fall back a rank, by the need most of them lacked. */
+  lacking: Partial<Record<NeedId, number>>;
+  /** The most homes, and the most buildings of any kind, that stood under water on one day of the year. */
+  homesFlooded: number;
+  buildingsFlooded: number;
 }
 
 export interface Run {
@@ -67,6 +75,8 @@ export interface PlayOptions {
   seed?: number;
   /** Carry on with this game, under a new steward, in place of a new one. */
   from?: { s: GameState; ctx: SimContext };
+  /** Days to play beyond the end of the last year. */
+  moreDays?: number;
   /** Called after every day. */
   eachDay?: (s: GameState, ctx: SimContext) => void;
 }
@@ -128,6 +138,25 @@ function milestonesReached(s: GameState, ctx: SimContext, rank: number): string[
   return reached;
 }
 
+/** Homes, and buildings of every kind the water harms, with a tile under water today. */
+function underWater(s: GameState, ctx: SimContext): { homes: number; all: number } {
+  let homes = 0;
+  let all = 0;
+  for (const b of s.buildings) {
+    const def = ctx.content.buildings[b.type];
+    const rule = def.placement;
+    if (def.floodProof || def.monument || rule.besideWater || rule.besideWaterOrMarsh) continue;
+    let wet = false;
+    for (let y = b.y; y < b.y + b.h && !wet; y++) {
+      for (let x = b.x; x < b.x + b.w && !wet; x++) wet = s.map.water[y * s.map.w + x] === 1;
+    }
+    if (!wet) continue;
+    all += 1;
+    if (b.type === 'house') homes += 1;
+  }
+  return { homes, all };
+}
+
 function applyAll(run: Run, commands: Command[]): void {
   for (const cmd of commands) {
     const verdict = applyCommand(run.s, run.ctx, cmd);
@@ -152,7 +181,10 @@ export function play(options: PlayOptions): Run {
   let leastMaat = 100;
   let decisions: [number, number, number] = [0, 0, 0];
   let alertDays: Partial<Record<AlertKind, number>> = {};
-  const lastDay = options.years * K.daysPerYear - 1;
+  let lacking: Partial<Record<NeedId, number>> = {};
+  let homesFlooded = 0;
+  let buildingsFlooded = 0;
+  const lastDay = options.years * K.daysPerYear - 1 + (options.moreDays ?? 0);
   while (s.day < lastDay) {
     const commands = steward.step(s, ctx);
     decisions[Math.min(2, Math.floor((s.day % K.daysPerYear) / K.seasonDays))] += commands.length;
@@ -167,7 +199,13 @@ export function play(options: PlayOptions): Run {
     }
     leastFoodDays = Math.min(leastFoodDays, hud.foodDays);
     leastMaat = Math.min(leastMaat, hud.maat);
-    for (const alert of hud.alerts) alertDays[alert.kind] = (alertDays[alert.kind] ?? 0) + 1;
+    for (const alert of hud.alerts) {
+      alertDays[alert.kind] = (alertDays[alert.kind] ?? 0) + 1;
+      if (alert.kind === 'decline' && alert.need) lacking[alert.need] = (lacking[alert.need] ?? 0) + 1;
+    }
+    const wet = underWater(s, ctx);
+    homesFlooded = Math.max(homesFlooded, wet.homes);
+    buildingsFlooded = Math.max(buildingsFlooded, wet.all);
     options.eachDay?.(s, ctx);
     if (hud.date.dayOfYear !== K.daysPerYear - 1) continue;
     run.rows.push({
@@ -183,7 +221,18 @@ export function play(options: PlayOptions): Run {
       hungerDays: s.stats.hungerDaysThisYear,
       decisions,
       alertDays,
+      storesFull: [
+        Math.round(hud.storeUse.food * 100),
+        Math.round(hud.storeUse.goods * 100),
+        Math.round(hud.storeUse.bulk * 100),
+      ],
+      lacking,
+      homesFlooded,
+      buildingsFlooded,
     });
+    lacking = {};
+    homesFlooded = 0;
+    buildingsFlooded = 0;
     leastFoodDays = Number.POSITIVE_INFINITY;
     leastMaat = 100;
     decisions = [0, 0, 0];
@@ -215,13 +264,19 @@ export function yearTable(rows: YearRow[]): string {
 
 /** What the steward decided season by season, and the alerts that showed, year by year. */
 export function seasonTable(rows: YearRow[]): string {
-  const head = 'year  decisions in Akhet, Peret, Shemu  days with an alert showing';
+  const head =
+    'year  decisions in Akhet, Peret, Shemu  days with an alert showing; stores of food/goods/bulk at the year end';
   const lines = rows.map((r) => {
     const alerts = Object.entries(r.alertDays)
       .sort((a, b) => b[1] - a[1])
       .map(([kind, days]) => `${kind} ${days}`)
       .join(', ');
-    return `${String(r.year).padStart(4)}  ${r.decisions.join(', ').padStart(32)}  ${alerts || 'none'}`;
+    const lacking = Object.entries(r.lacking)
+      .map(([need, days]) => `${need} ${days}`)
+      .join(', ');
+    const more = `stores ${r.storesFull.join('/')}%${lacking ? `; homes lacked ${lacking}` : ''}`;
+    const wet = r.buildingsFlooded > 0 ? `; under water ${r.buildingsFlooded} (${r.homesFlooded} homes)` : '';
+    return `${String(r.year).padStart(4)}  ${r.decisions.join(', ').padStart(32)}  ${alerts || 'none'}; ${more}${wet}`;
   });
   return [head, ...lines].join('\n');
 }
