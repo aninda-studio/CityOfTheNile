@@ -34,7 +34,9 @@ export const MONUMENTS: Partial<Record<BuildingId, MonumentDef>> = {
     maat: 8,
     stages: [
       { key: 'levelling', materials: {}, work: 3000 },
-      { key: 'shaft', materials: { limestone: 300, granite: 20 }, work: 5000 },
+      // Limestone only: granite comes into the game with Giza (designer's ruling 13), and mission 4
+      // has no way to fetch it.
+      { key: 'shaft', materials: { limestone: 320 }, work: 5000 },
       { key: 'firstMastaba', materials: { limestone: 900 }, work: 9000 },
       { key: 'fourSteps', materials: { limestone: 1800 }, work: 16000 },
       { key: 'sixSteps', materials: { limestone: 2400 }, work: 20000 },

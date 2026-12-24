@@ -203,11 +203,16 @@ const KEEP_WHEN_SELLING: readonly [GoodId, number][] = [
 /** Days between looks at the standing orders. */
 const ORDERS_EVERY = 30;
 const WOOD_WANTED = 40;
+/** Days of food below which the steward buys grain, and how much more than it has it asks for. */
+const GRAIN_BOUGHT_BELOW_DAYS = 45;
+const GRAIN_BOUGHT = 300;
 
 /** What the steward wants to buy this year, by good: wood for building, metal for the smiths. */
 function wantedFromAfar(see: Sight): Partial<Record<GoodId, number>> {
   const wanted: Partial<Record<GoodId, number>> = {};
   if (see.stock.wood < WOOD_WANTED) wanted.wood = WOOD_WANTED;
+  // Grain is bought when the stores run low; the credit comes from what the workshops sell.
+  if (see.hud.foodDays < GRAIN_BOUGHT_BELOW_DAYS) wanted.grain = see.stock.grain + GRAIN_BOUGHT;
   if (see.count('coppersmith') > 0) wanted.copper = 12;
   if (see.count('goldsmith') > 0) wanted.gold = 6;
   return wanted;
@@ -237,6 +242,39 @@ export function trade(see: Sight): void {
       if (see.send({ t: 'order', partner: partner.id, good, mode: 'import', amount }))
         see.deeds.ordersSet += 1;
       delete wanted[good];
+    }
+  }
+}
+
+// ---------------------------------------------------------------- expeditions
+
+/** Days between looks at the expeditions. */
+const EXPEDITIONS_EVERY = 5;
+/** Days of food below which no crew is sent away with rations. */
+const NO_EXPEDITION_BELOW_DAYS = 60;
+/** A workshop's raw material is fetched from afar when fewer than this many are in store. */
+const FETCH_BELOW = 8;
+
+/** True if a standing workshop is fed with the good, as the coppersmith is with copper. */
+function workshopsUse(see: Sight, good: GoodId): boolean {
+  return see.s.buildings.some((b) => b.built >= 1 && (see.def(b.type).production?.inputs?.[good] ?? 0) > 0);
+}
+
+/**
+ * Sends an expedition for what the town cannot make or buy: metal for a workshop that stands idle
+ * for want of it, and whatever a great work lacks (`lacks` is the steward's reading of its sites).
+ */
+export function sendExpeditions(see: Sight, lacks: (good: GoodId) => boolean): void {
+  if (see.ctx.mission.expeditions.length === 0 || see.day % EXPEDITIONS_EVERY !== 2) return;
+  if (see.hud.foodDays < NO_EXPEDITION_BELOW_DAYS) return;
+  for (const journey of tradeView(see.s, see.ctx).expeditions) {
+    if (!journey.open) continue;
+    const wanted = journey.returns.some(
+      ({ good }) => lacks(good) || (workshopsUse(see, good) && see.stock[good] < FETCH_BELOW),
+    );
+    if (wanted && see.send({ t: 'expedition', dest: journey.id })) {
+      see.deeds.expeditions += 1;
+      return;
     }
   }
 }

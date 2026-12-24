@@ -20,6 +20,7 @@ import {
   Terrain,
   tileView,
 } from '../core';
+import { maxReachRadius, reachOfTile } from '../core/pathing';
 
 export interface Spot {
   x: number;
@@ -237,6 +238,11 @@ export interface Where {
   offWater?: number;
   /** A household standing here must have water within reach. */
   water?: boolean;
+  /**
+   * A household standing here must have a granary or the town centre within reach, as the reach lens
+   * shows it: where a mission has no market, a home is handed food from nowhere else.
+   */
+  fed?: boolean;
   /** Take a spot even if the game warns that it is far from every store. */
   far?: boolean;
   /** The building may take the place of fields. */
@@ -417,6 +423,7 @@ function suits(s: GameState, ctx: SimContext, type: BuildingId, x: number, y: nu
   const check = checkPlacement(s, ctx, type, x, y);
   if (!check.ok || (!where.far && check.warnings.includes('farFromStore'))) return false;
   if (where.water && tileView(s, ctx, x, y)?.waterInReach !== true) return false;
+  if (where.fed && !foodReaches(s, ctx, x, y, def.w, def.h)) return false;
   return leavesWaysOut(s, ctx, { x, y, w: def.w, h: def.h });
 }
 
@@ -445,6 +452,24 @@ export function findSpot(s: GameState, ctx: SimContext, type: BuildingId, where:
     }
   }
   return best;
+}
+
+/**
+ * Steps of reach kept in hand, in the reach field's own measure (half a tile of open ground). While
+ * the flood stands in the old channels the way across them is three times as long, and a home at the
+ * very edge of a granary's reach goes unfed for the season.
+ */
+const REACH_IN_HAND = 10;
+
+/** True if a granary or the town centre reaches some tile of the footprint, with steps to spare. */
+export function foodReaches(s: GameState, ctx: SimContext, x: number, y: number, w: number, h: number): boolean {
+  const limit = maxReachRadius(ctx.content, 'granary') * 2 - REACH_IN_HAND;
+  for (let ty = y; ty < y + h; ty++) {
+    for (let tx = x; tx < x + w; tx++) {
+      if (reachOfTile(s, ctx, tileAt(s, tx, ty), 'granary') <= limit) return true;
+    }
+  }
+  return false;
 }
 
 /** True if no flood ever reaches the tile. */

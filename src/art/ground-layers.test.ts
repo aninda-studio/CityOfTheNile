@@ -13,8 +13,8 @@ import { drawGroundCover } from './cover';
 import { growthStep } from './cover-fields';
 import { canalJoins, joinMask, traceJoins } from './cover-lines';
 import { drawGround } from './ground';
-import { traceAreaEdge, traceAreaTile } from './ground-shape';
-import { mix, SOIL_TONES, soilTone } from './ground-tones';
+import { softCorner, traceAreaEdge, traceAreaTile } from './ground-shape';
+import { BANK_TONES, bankTone, dampStep, mix, SLOPE_TONES, SOIL_TONES, soilTone } from './ground-tones';
 import { drawWater } from './water';
 
 interface Recorder {
@@ -137,7 +137,102 @@ describe('ground tones', () => {
   });
 });
 
+/** How light a colour is, from 0 (black) to 255 (white), as the eye weighs red, green and blue. */
+function lightness(hex: string): number {
+  const part = (at: number): number => Number.parseInt(hex.slice(at, at + 2), 16);
+  return 0.299 * part(1) + 0.587 * part(3) + 0.114 * part(5);
+}
+
+/** Flat dry basin, 9 by 9, in which `raise` lifts some tiles to a height in cubits. */
+function basin(raise: (x: number, y: number) => number): MapState {
+  const map = createMap(9, 9);
+  for (let y = 0; y < map.h; y++) {
+    for (let x = 0; x < map.w; x++) set(map, x, y, Terrain.Soil, raise(x, y) || 12);
+  }
+  return map;
+}
+
+describe('high ground and low ground', () => {
+  it('reads dampness on high ground in three steps that only rise', () => {
+    expect(dampStep(0)).toBe(0);
+    expect(dampStep(100)).toBe(2);
+    for (let wet = 0; wet < 100; wet += 5) expect(dampStep(wet + 5)).toBeGreaterThanOrEqual(dampStep(wet));
+    for (const wet of [0, 50, 100]) {
+      expect(BANK_TONES[bankTone(wet, false)]).toBeDefined();
+      expect(BANK_TONES[bankTone(wet, true)]).toBeDefined();
+    }
+  });
+
+  it('keeps the bank paler than the basin at every dampness, with its fall between the two', () => {
+    for (let wet = 0; wet <= 100; wet += 10) {
+      const low = lightness(SOIL_TONES[soilTone(wet)] ?? '');
+      const fall = lightness(SLOPE_TONES[dampStep(wet)] ?? '');
+      const crest = lightness(BANK_TONES[bankTone(wet, false)] ?? '');
+      const rise = lightness(BANK_TONES[bankTone(wet, true)] ?? '');
+      expect(fall - low).toBeGreaterThan(8);
+      expect(crest - fall).toBeGreaterThan(8);
+      expect(rise - fall).toBeGreaterThan(8);
+    }
+    // Even a soaked crest is paler than the basin when the basin has dried right out.
+    expect(lightness(BANK_TONES[bankTone(0, false)] ?? '')).toBeGreaterThan(
+      lightness(SOIL_TONES[0] ?? '') + 30,
+    );
+  });
+
+  it("paints dry high soil in the bank's own earth, and dry basin without it", () => {
+    const dryBank = BANK_TONES[0] ?? '';
+    const flat = drawn((c) =>
+      drawGround(
+        c,
+        basin(() => 0),
+        0,
+        0,
+        9,
+        9,
+        32,
+      ),
+    );
+    const banked = drawn((c) =>
+      drawGround(
+        c,
+        basin((x) => (x < 3 ? 18 : x < 5 ? 16 : 0)),
+        0,
+        0,
+        9,
+        9,
+        32,
+      ),
+    );
+    expect(flat).not.toContain('fillStyle=' + dryBank);
+    expect(banked).toContain('fillStyle=' + dryBank);
+    expect(banked).toContain('fillStyle=' + (SLOPE_TONES[0] ?? ''));
+    expect(banked.length).toBeGreaterThan(flat.length);
+  });
+
+  it('draws a rise as round ground, not as a square of tiles', () => {
+    const rise = (x: number, y: number): number => (x >= 3 && x <= 5 && y >= 3 && y <= 5 ? 20 : 0);
+    const log = drawn((c) => drawGround(c, basin(rise), 0, 0, 9, 9, 32));
+    // Each of its four corner tiles is a quarter disc a whole tile in radius.
+    const quarter = log.filter((line) => /^ellipse\([\d.]+,[\d.]+,32,32,0,/.test(line));
+    expect(quarter.length).toBeGreaterThanOrEqual(4);
+    expect(log.join(' ')).not.toMatch(/NaN|Infinity|undefined/);
+  });
+});
+
 describe('rounded areas', () => {
+  it('finds the free corners of a block, and none on its sides or on a staircase', () => {
+    const block = (x: number, y: number): boolean => x >= 2 && x <= 4 && y >= 2 && y <= 4;
+    expect(softCorner(block, 2, 2)).toBe(0);
+    expect(softCorner(block, 4, 2)).toBe(1);
+    expect(softCorner(block, 4, 4)).toBe(2);
+    expect(softCorner(block, 2, 4)).toBe(3);
+    expect(softCorner(block, 3, 2)).toBe(-1);
+    expect(softCorner(block, 3, 3)).toBe(-1);
+    // A staircase running down to the south-east: its steps keep the small radius.
+    const stairs = (x: number, y: number): boolean => x <= y;
+    expect(softCorner(stairs, 3, 3)).toBe(-1);
+  });
+
   it('draws a tile in the middle of an area as a plain square', () => {
     const log = drawn((c) => traceAreaTile(c, () => true, 3, 3, 0, 0, 32, 32));
     expect(log).toEqual(['rect(0,0,32,32)']);

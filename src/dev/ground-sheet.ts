@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Development only: a sheet of the ground art (terrain, ground cover and water) on small hand-made maps,
-// and of the living things that stand on it (trees, people, boats) and the icons of goods and paint
-// tools, for judging the drawings by eye. It is opened through dev-ground.html and photographed by
-// scripts/dev/shot-ground.mjs; it is not part of the game.
+// Development only: a sheet of the ground art (terrain, ground cover and water) on small maps, and of
+// the living things that stand on it (trees, people, boats) and the icons of goods and paint tools, for
+// judging the drawings by eye. The patches are hand-made; the valley is a short stretch from the game's
+// own map generator, so that the sheet shows the land a player gets: the river bank as the highest
+// ground of the plain, the basin behind it, a flood channel, back marsh and a settlement's mound. It
+// is opened through dev-ground.html and photographed by scripts/dev/shot-ground.mjs; it is not part of
+// the game.
 //
 // Each section is one canvas. The larger scenes are painted in small blocks of tiles, as the renderer
 // paints its cached chunks, so that a seam between blocks would show here first; `audit` checks the same
@@ -19,6 +22,7 @@ import { drawTree, treeHeight } from '../art/trees';
 import { drawWater } from '../art/water';
 import { floodReachAt } from '../core/flood';
 import { createMap } from '../core/map';
+import { generateMap } from '../core/mapgen';
 import { Crop, CropStage, Feature, GOOD_IDS, type GoodId, type MapState, Terrain } from '../core/types';
 
 const GAP = 12;
@@ -177,17 +181,41 @@ function outcrop(feature: number): MapState {
   return map;
 }
 
+/** Whether a tile of a patch lies on an old flood channel that winds across it from west to east. */
+function onChannel(x: number, y: number): boolean {
+  return (y === 2 && x <= 3) || (y === 3 && x >= 3);
+}
+
+/** A river bank from west to east: two tiles of crest, two of its fall, then the basin. */
+function bankHeight(x: number): number {
+  return x < 2 ? 18 : x === 2 ? 16.5 : x === 3 ? 15.5 : 14 - (x - 4);
+}
+
 const PATCHES: readonly Patch[] = [
   { name: 'river', make: () => patch((m, x, y) => land(m, x, y, Terrain.Water, 0)) },
-  { name: 'marsh', make: () => patch((m, x, y) => land(m, x, y, Terrain.Marsh, 6 + wob(x, y, 2) * 3)) },
+  { name: 'back marsh', make: () => patch((m, x, y) => land(m, x, y, Terrain.Marsh, 8.5 + wob(x, y, 2))) },
   {
-    name: 'black land',
-    make: () => patch((m, x, y) => land(m, x, y, Terrain.Soil, 13, 95 - y * 9)),
+    name: 'old flood channel in the basin',
+    make: () =>
+      patch((m, x, y) =>
+        onChannel(x, y) ? land(m, x, y, Terrain.Marsh, 8.5) : land(m, x, y, Terrain.Soil, 12, 30),
+      ),
   },
   {
-    name: 'mound in black land',
+    name: 'basin (black land), soaked at the top to dry at the bottom',
+    make: () => patch((m, x, y) => land(m, x, y, Terrain.Soil, 13, 100 - y * 20)),
+  },
+  {
+    name: 'river bank: crest, fall, basin (dry above, damp below)',
+    make: () => patch((m, x, y) => land(m, x, y, Terrain.Soil, bankHeight(x), x < 4 ? 8 : y < 3 ? 8 : 80)),
+  },
+  {
+    name: 'rise in the basin',
     make: () =>
-      patch((m, x, y) => land(m, x, y, Terrain.Soil, inBlock(x, y) ? 20 : 14, inBlock(x, y) ? 15 : 70)),
+      patch((m, x, y) => {
+        const rise = x >= 2 && x <= 4 && y >= 1 && y <= 3;
+        land(m, x, y, Terrain.Soil, rise ? 20 : 12, rise ? 10 : 70);
+      }),
   },
   { name: 'low desert', make: () => patch((m, x, y) => land(m, x, y, Terrain.Sand, 18 + x * 1.4)) },
   { name: 'high desert', make: () => patch((m, x, y) => land(m, x, y, Terrain.Rock, 29 + x * 2.4)) },
@@ -216,14 +244,30 @@ function terrainSheet(id: string, title: string, patches: readonly Patch[]): voi
 
 const MOISTURE = [0, 25, 50, 75, 100] as const;
 
-/** One row of soil patches, from dry to soaked. Returns the width it took. */
-function soilRow(c: CanvasRenderingContext2D, x0: number, y0: number, tile: number, size: number): number {
+/** The heights (cubits) at which soil is shown: the basin, the bank's fall, its crest, a rise. */
+const SOIL_HEIGHTS: readonly (readonly [string, number])[] = [
+  ['basin', 13],
+  ['fall of the bank', 16],
+  ['crest', 18],
+  ['rise', 20],
+];
+
+/** One row of soil patches at one height, from dry to soaked. Returns the width it took. */
+function soilRow(
+  c: CanvasRenderingContext2D,
+  x0: number,
+  y0: number,
+  tile: number,
+  size: number,
+  name: string,
+  cubits: number,
+): number {
   const side = tile * size;
   MOISTURE.forEach((wet, col) => {
     const map = createMap(size, size);
-    each(map, (x, y) => land(map, x, y, Terrain.Soil, 13, wet));
+    each(map, (x, y) => land(map, x, y, Terrain.Soil, cubits, wet));
     const x = x0 + col * (side + GAP);
-    label(c, `moisture ${wet}`, x, y0);
+    label(c, `${name}, moisture ${wet}`, x, y0);
     paint(c, map, x, y0 + LABEL, { tile });
   });
   return MOISTURE.length * (side + GAP);
@@ -231,10 +275,14 @@ function soilRow(c: CanvasRenderingContext2D, x0: number, y0: number, tile: numb
 
 function soilSheet(): void {
   const width = GAP + MOISTURE.length * (192 + GAP) + MOISTURE.length * (160 + GAP);
-  const [canvas, c] = canvasOf(width, GAP + 192 + LABEL + GAP);
-  const used = soilRow(c, GAP, GAP, 64, 3);
-  soilRow(c, GAP + used, GAP, 32, 5);
-  section('soil', 'Black land by moisture (tile 64 and 32)', canvas);
+  const rowH = 192 + LABEL + GAP;
+  const [canvas, c] = canvasOf(width, GAP + rowH * SOIL_HEIGHTS.length);
+  SOIL_HEIGHTS.forEach(([name, cubits], row) => {
+    const y = GAP + row * rowH;
+    const used = soilRow(c, GAP, y, 64, 3, name, cubits);
+    soilRow(c, GAP + used, y, 32, 5, name, cubits);
+  });
+  section('soil', 'Soil by height and moisture (tile 64 and 32)', canvas);
 }
 
 // ---------------------------------------------------------------- the valley
@@ -242,41 +290,70 @@ function soilSheet(): void {
 const VALLEY_W = 30;
 const VALLEY_H = 20;
 
-function riverCentre(y: number): number {
-  return 8 + 3 * Math.sin((y / (VALLEY_H - 1)) * Math.PI * 1.2 + 0.4);
-}
+/**
+ * The generator's seed for the sheet's valley. With it the river runs on columns 5 to 8; east of it lie
+ * the bank (crest on 9 and 10, fall on 11 and 12), the basin to column 20, sand and rock; the
+ * settlement's mound stands on the bank on rows 6 to 14, and flood channels cross on rows 1, 2, 17 and
+ * 18. What `farmedValley` lays on the land is placed for this seed.
+ */
+const VALLEY_SEED = 12;
 
-function isMound(x: number, y: number): boolean {
-  return Math.hypot(x - 14, y - 5) < 1.7 || Math.hypot(x - 16.5, y - 14.5) < 1.5;
-}
+/** Soil below this height (quarter cubits) is basin: where fields go. */
+const BASIN_BELOW = 61;
 
-function valleyTile(map: MapState, x: number, y: number): void {
-  const d = x + 0.5 - riverCentre(y);
-  const far = Math.abs(d);
-  const sandAt = 19 + Math.round(1.3 * Math.sin(y * 0.5 + 1));
-  const rockAt = 24 + Math.round(1.6 * Math.sin(y * 0.7));
-  if (far < 2) land(map, x, y, Terrain.Water, 0);
-  else if (far < 3.2 && (d < 0 ? y >= 2 && y <= 9 : y >= 10 && y <= 17))
-    land(map, x, y, Terrain.Marsh, 6 + far);
-  else if (x <= 1 && d < 0) land(map, x, y, Terrain.Sand, 19 + (1 - x) * 3);
-  else if (x >= rockAt) land(map, x, y, Terrain.Rock, 30 + (x - rockAt) * 4);
-  else if (x >= sandAt) land(map, x, y, Terrain.Sand, 18 + (x - sandAt) * 1.8);
-  else if (isMound(x, y)) land(map, x, y, Terrain.Soil, 20, 10);
-  else land(map, x, y, Terrain.Soil, 10.5 + far * 0.6, Math.max(0, Math.round(100 - far * 8)));
+/** Column of the middle of the river on row `y` of a map. */
+function riverCentre(map: MapState, y: number): number {
+  const row = Math.max(0, Math.min(map.h - 1, Math.floor(y))) * map.w;
+  let lo = 0;
+  while (lo < map.w - 1 && map.terrain[row + lo] !== Terrain.Water) lo++;
+  let hi = lo;
+  while (hi + 1 < map.w && map.terrain[row + hi + 1] === Terrain.Water) hi++;
+  return (lo + hi + 1) / 2;
 }
 
 function addOutcrops(map: MapState): void {
   each(map, (x, y, i) => {
     if (map.terrain[i] !== Terrain.Rock) return;
-    if (Math.hypot(x - 26.5, y - 4.5) < 1.9) map.feature[i] = Feature.Limestone;
+    map.feature[i] = Feature.None;
+    if (Math.hypot(x - 27.5, y - 4.5) < 1.9) map.feature[i] = Feature.Limestone;
     if (Math.hypot(x - 27.5, y - 13.5) < 1.9) map.feature[i] = Feature.Granite;
   });
 }
 
-/** A river bend with marsh, plain, two mounds, the desert edge, cliffs and both kinds of stone. */
+/**
+ * A short stretch of generated valley: the river, its bank with the settlement's mound, the basin with
+ * its channels and back marsh, the desert edge, cliffs and both kinds of stone. The generator finds no
+ * room for a rise in so short a basin, so one is raised by hand, at a rise's height.
+ */
 function valley(): MapState {
-  const map = createMap(VALLEY_W, VALLEY_H);
-  each(map, (x, y) => valleyTile(map, x, y));
+  const map = generateMap(
+    {
+      w: VALLEY_W,
+      h: VALLEY_H,
+      riverAt: 0.24,
+      riverWidth: 4,
+      meander: 0.5,
+      plainWest: 2,
+      plainEast: 12,
+      desertWest: 2,
+      desertEast: 5,
+      marsh: 0.5,
+      mounds: 2,
+      trees: 0,
+      limestone: 1,
+      granite: 1,
+      shape: 'valley',
+    },
+    VALLEY_SEED,
+  );
+  each(map, (x, y, i) => {
+    if (map.terrain[i] === Terrain.Water) map.water[i] = 1;
+    if (x >= 18 && x <= 20 && y >= 4 && y <= 6 && map.terrain[i] === Terrain.Soil) map.elev[i] = 78;
+    // Damp near the river and in the low basin, dry on the high ground.
+    if (map.terrain[i] === Terrain.Soil) {
+      map.wet[i] = (map.elev[i] ?? 0) >= BASIN_BELOW ? 8 : Math.round(30 + 50 * wob(x >> 2, y >> 2, 3));
+    }
+  });
   addOutcrops(map);
   return map;
 }
@@ -307,21 +384,25 @@ function farmedValley(floodCubits: number): MapState {
     map.feature[i] = Feature.Dike;
     map.dikeHp[i] = i % 5 === 0 ? 0 : 100;
   });
-  line(map, 12, 16, 17, 16, (i) => {
+  // A canal cut through the bank from the river into the basin, with a short arm and a planned one.
+  line(map, 9, 15, 17, 15, (i) => {
     if (map.terrain[i] !== Terrain.Water) map.feature[i] = Feature.Canal;
   });
-  line(map, 17, 17, 17, 18, (i) => {
+  line(map, 17, 16, 17, 16, (i) => {
     map.feature[i] = Feature.Canal;
   });
-  line(map, 18, 18, 21, 18, (i) => {
+  line(map, 18, 16, 20, 16, (i) => {
     map.plan[i] = Feature.Canal;
   });
   const stages = [CropStage.Empty, CropStage.Sown, CropStage.Growing, CropStage.Ripe, CropStage.Stubble];
-  each(map, (x, y) => {
-    if (x < 11 || x > 18 || y < 4 || y > 15 || isMound(x, y)) return;
-    const block = Math.floor((x - 11) / 3) + Math.floor((y - 4) / 3) * 3;
+  each(map, (x, y, i) => {
+    // Fields lie in the basin only: not on the bank, the mound or the rise.
+    if (x < 13 || x > 20 || y < 4 || y > 14 || (map.elev[i] ?? 0) >= BASIN_BELOW) return;
+    const block = Math.floor((x - 13) / 3) + Math.floor((y - 4) / 3) * 3;
     plant(map, x, y, block % 4 === 3 ? Crop.Flax : Crop.Grain, stages[block % 5] ?? 0, 20 + block * 9);
   });
+  // The scratch space of the flood is keyed on the map's revision: the dike and canal are new.
+  map.rev++;
   if (floodCubits > 0) map.water.set(floodReachAt(map, floodCubits));
   map.waterRev++;
   return map;
@@ -897,8 +978,10 @@ function valleyLife(map: MapState): Placed[] {
   const list: Placed[] = [];
   each(map, (x, y, i) => {
     const free = !map.feature[i] && !map.crop[i] && !map.plan[i] && !map.water[i];
-    const margin = map.terrain[i] === Terrain.Sand ? 0.34 : map.terrain[i] === Terrain.Soil ? 0.1 : 0;
-    if (free && x > 12 && y > 0 && wob(x, y, 9) < margin) placeTree(list, x, y);
+    // Groves grow on the desert's margin and on the high ground of the bank.
+    const bank = map.terrain[i] === Terrain.Soil && (map.elev[i] ?? 0) >= BASIN_BELOW;
+    const margin = map.terrain[i] === Terrain.Sand ? 0.34 : bank ? 0.12 : 0;
+    if (free && x > 8 && y > 0 && wob(x, y, 9) < margin) placeTree(list, x, y);
   });
   // Field hands in the ripe and the newly sown blocks, porters and others on the road.
   placePerson(list, 0, 16.4, 5.7, 1, 0.25);
@@ -914,10 +997,10 @@ function valleyLife(map: MapState): Placed[] {
   placePerson(list, 8, 21.4, 11.4, 1, 0.25);
   placePerson(list, 8, 22.0, 11.6, 1, 0.75);
   placePerson(list, 4, 22.6, 7.5, -1, 0.25);
-  placeBoat(list, 'skiff', riverCentre(3) - 0.2, 3.4, 1);
-  placeBoat(list, 'skiff', riverCentre(15) + 0.5, 15.5, -1);
-  placeBoat(list, 'barge', riverCentre(9), 9.5, 1);
-  placeBoat(list, 'barge', riverCentre(18) - 0.3, 18.6, -1);
+  placeBoat(list, 'skiff', riverCentre(map, 3) - 0.2, 3.4, 1);
+  placeBoat(list, 'skiff', riverCentre(map, 15) + 0.5, 15.5, -1);
+  placeBoat(list, 'barge', riverCentre(map, 9), 9.5, 1);
+  placeBoat(list, 'barge', riverCentre(map, 18) - 0.3, 18.6, -1);
   return list.sort((a, b) => a.south - b.south);
 }
 
@@ -1167,10 +1250,15 @@ declare global {
 }
 
 function main(): void {
-  terrainSheet('terrain-low', 'Terrain: river, marsh, black land, mound', PATCHES.slice(0, 4));
-  terrainSheet('terrain-high', 'Terrain: low desert, high desert, stone outcrops', PATCHES.slice(4));
+  terrainSheet('terrain-low', 'Terrain: river, marsh, channel, basin, river bank, rise', PATCHES.slice(0, 6));
+  terrainSheet('terrain-high', 'Terrain: low desert, high desert, stone outcrops', PATCHES.slice(6));
   soilSheet();
-  valleySheet('bend', 'A river bend: marsh, mounds, desert edge, cliffs, outcrops', valley(), {});
+  valleySheet(
+    'bend',
+    'A generated valley: bank, mound, basin, channels, back marsh, desert, cliffs',
+    valley(),
+    {},
+  );
   closeUp('bend-close', 'The river bend, close', valley(), {});
   cropSheet();
   worksSheet();

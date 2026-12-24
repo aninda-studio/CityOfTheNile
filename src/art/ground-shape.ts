@@ -93,9 +93,54 @@ export function traceCornerPatch(
 }
 
 /**
+ * Tells whether a tile of an area is a free-standing outer corner of it, and which (0 north-west,
+ * 1 north-east, 2 south-east, 3 south-west; -1 if it is none). Such a corner has the area on its two
+ * other sides and diagonally behind it, and the edge runs straight on from it both ways: it is the
+ * corner of a block, not a step of a staircase. It can be rounded with a whole tile's radius.
+ */
+export function softCorner(inside: TileTest, tx: number, ty: number): number {
+  for (let k = 0; k < 4; k++) {
+    // The two sides that meet at corner k are sides k + 3 and k.
+    if (inside(tx + at(NEIGH_DX, k + 3), ty + at(NEIGH_DY, k + 3))) continue;
+    if (inside(tx + at(NEIGH_DX, k), ty + at(NEIGH_DY, k))) continue;
+    if (!inside(tx + at(NEIGH_DX, k + 1), ty + at(NEIGH_DY, k + 1))) return -1;
+    if (!inside(tx + at(NEIGH_DX, k + 2), ty + at(NEIGH_DY, k + 2))) return -1;
+    if (!inside(tx + at(DIAG_DX, k + 2), ty + at(DIAG_DY, k + 2))) return -1;
+    // A step of a staircase has the area again diagonally beside the corner; that keeps the small radius.
+    if (inside(tx + at(DIAG_DX, k + 3), ty + at(DIAG_DY, k + 3))) return -1;
+    if (inside(tx + at(DIAG_DX, k + 1), ty + at(DIAG_DY, k + 1))) return -1;
+    return k;
+  }
+  return -1;
+}
+
+/**
+ * Adds a tile as a quarter disc a whole tile in radius, centred on the corner opposite corner k: the
+ * shape of a free-standing outer corner (see `softCorner`). It meets the straight edges of the tiles
+ * on both sides without a kink.
+ */
+export function traceSoftCorner(
+  c: CanvasPath,
+  k: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): void {
+  const cx = cornerX(k + 2, x0, x1);
+  const cy = cornerY(k + 2, y0, y1);
+  const start = ((k & 3) - 2) * (Math.PI / 2);
+  c.moveTo(cx, cy);
+  c.ellipse(cx, cy, x1 - x0, y1 - y0, 0, start, start + Math.PI / 2);
+  c.closePath();
+}
+
+/**
  * Adds to the current path the part of the area that lies inside the square of tile (tx, ty), whose
  * pixel corners are (x0, y0) and (x1, y1). For a tile of the area that is its square with the outer
- * corners rounded; for a tile outside it, the slivers in corners that the area wraps around.
+ * corners rounded; for a tile outside it, the slivers in corners that the area wraps around. With
+ * `soft`, a free-standing outer corner is rounded with a whole tile's radius instead of half a tile's,
+ * which turns a small square block into something close to a disc.
  */
 export function traceAreaTile(
   c: CanvasPath,
@@ -106,6 +151,7 @@ export function traceAreaTile(
   y0: number,
   x1: number,
   y1: number,
+  soft = false,
 ): void {
   const n = inside(tx, ty - 1);
   const e = inside(tx + 1, ty);
@@ -123,6 +169,13 @@ export function traceAreaTile(
   if (n && e && s && w) {
     c.rect(x0, y0, x1 - x0, y1 - y0);
     return;
+  }
+  if (soft) {
+    const corner = softCorner(inside, tx, ty);
+    if (corner >= 0) {
+      traceSoftCorner(c, corner, x0, y0, x1, y1);
+      return;
+    }
   }
   const r = radius(x0, y0, x1, y1);
   const nw = !n && !w;
@@ -193,6 +246,33 @@ export function traceAreaEdge(
     c.lineTo(ex - (endTurns ? dx * r : 0), ey - (endTurns ? dy * r : 0));
     if (endRounds) c.arcTo(ex, ey, ex + at(SIDE_DX, k + 1) * r, ey + at(SIDE_DY, k + 1) * r, r);
   }
+}
+
+/**
+ * Adds a shallow tongue that bulges out of side k of a tile (0 north, 1 east, 2 south, 3 west): half
+ * an ellipse `along` long to either side of the side's middle (moved `shift` along the side) and
+ * `depth` deep. Tongues of different depths on neighbouring tiles overlap into one wavy edge, which
+ * hides the straight runs of the grid where one kind of ground lies against another.
+ */
+export function traceSideLobe(
+  c: CanvasPath,
+  k: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  along: number,
+  depth: number,
+  shift: number,
+): void {
+  const q = k & 3;
+  const level = q === 0 || q === 2;
+  const cx = level ? (x0 + x1) / 2 + shift : q === 1 ? x1 : x0;
+  const cy = level ? (q === 0 ? y0 : y1) : (y0 + y1) / 2 + shift;
+  const rx = level ? along : depth;
+  const ry = level ? depth : along;
+  c.moveTo(cx + rx, cy);
+  c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
 }
 
 /** Clips to the part of the region that lies on the map, so that nothing spills over either edge. */

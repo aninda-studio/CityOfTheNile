@@ -1,19 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A hand-made test scene for the map renderer: a short stretch of valley that holds one of everything
-// the renderer has to draw, so that a single screenshot shows whether layering, sorting and the lenses
+// The test scene for the map renderer: a short stretch of valley that holds one of everything the
+// renderer has to draw, so that a single screenshot shows whether layering, sorting and the lenses
 // are right. It is development scaffolding: the shipped game never loads it.
 //
-// The scene is built directly from the state's building blocks rather than by playing the simulation,
-// so it does not depend on which rules are finished, and it is the same every time. It is not a
-// reachable game position: every crop stage and every great work stand side by side on one day.
+// The land is the game's own: it comes from the map generator (`generateLand`), with the river bank as
+// the highest ground of the plain, the basin behind it, flood channels, back marsh and rises. What
+// stands on it is laid out by hand for one seed, directly from the state's building blocks rather than
+// by playing the simulation, so it does not depend on which rules are finished, and it is the same
+// every time. It is not a reachable game position: every crop stage and every great work stand side by
+// side on one day. The river quarter of the town stands on the settlement's mound and the bank; the
+// older quarter stands at the desert's foot round its well; the fields lie in the basin.
 //
 // The same valley can also be shown as it would look in each season, with the great works at a chosen
-// point: that is the showcase the pictures in docs/media are taken from (see `Scene`).
+// point: that is the showcase the pictures in docs/media are taken from (see `Scene`). And `land` can
+// ask for a bare generated valley instead (the development mission's, or a wide one), with nothing on
+// it but the first town centre and fields: that is what the ground art is judged on.
 import { CONTENT, missionById } from '../content';
 import { K, QC } from '../core/constants';
 import { floodReachAt } from '../core/flood';
-import { createMap } from '../core/map';
+import { Band, findStartSite, generateLand, type Land } from '../core/mapgen';
 import { emptyState, makeBuilding, makeContext } from '../core/state';
 import {
   type Building,
@@ -25,6 +31,7 @@ import {
   Feature,
   type FeatureId,
   type GameState,
+  type MapGenParams,
   type MapState,
   REACH_IDS,
   type ReachId,
@@ -32,23 +39,59 @@ import {
   Terrain,
 } from '../core/types';
 
-export const FIXTURE_W = 48;
+export const FIXTURE_W = 54;
 export const FIXTURE_H = 64;
 
 /**
- * Which part of the year the valley is shown in. `test` is the renderer's own scene: a middling flood
- * with every crop stage side by side behind the dike. The other three are the valley as a player would
- * see it: under the flood (Akhet), green (Peret) and at harvest (Shemu).
+ * The generator's parameters for the test scene, and its seed. Everything below is laid out for the
+ * land this seed gives: west to east rock, sand to column 13 or 14, the basin, the bank (its crest on
+ * columns 24 and 25), the river on columns 26 to 30, the east bank, the east basin, sand and rock. The
+ * settlement's mound stands on the west bank on rows 30 to 38. If the generator changes, `add` throws
+ * at the first building that no longer fits.
  */
-export type SceneSeason = 'test' | 'flood' | 'growing' | 'harvest';
+const FIXTURE_LAND: MapGenParams = {
+  w: FIXTURE_W,
+  h: FIXTURE_H,
+  riverAt: 0.528,
+  riverWidth: 5,
+  meander: 0.15,
+  plainWest: 12,
+  plainEast: 10,
+  desertWest: 8,
+  desertEast: 8,
+  marsh: 0.4,
+  mounds: 3,
+  trees: 5,
+  limestone: 2,
+  granite: 2,
+  shape: 'valley',
+};
+const FIXTURE_SEED = 91;
+
+/**
+ * Which part of the year the valley is shown in. `test` is the renderer's own scene: a middling flood
+ * with every crop stage side by side behind the dike. The others are the valley as a player would see
+ * it: under the flood (Akhet), green (Peret), at harvest (Shemu), and dried out before the next flood.
+ */
+export type SceneSeason = 'test' | 'flood' | 'growing' | 'harvest' | 'dry';
+
+/**
+ * Which land is shown: `town` is the test scene; `dev` is the development mission's valley and `wide`
+ * a valley with plains 22 and 16 tiles wide, both bare but for the first town centre and fields.
+ */
+export type SceneLand = 'town' | 'dev' | 'wide';
 
 export interface Scene {
   season: SceneSeason;
   /** Share of every great work that is done, 0 to 1; null leaves each at its own point. */
   works: number | null;
+  land: SceneLand;
 }
 
-const TEST_SCENE: Scene = { season: 'test', works: null };
+const TEST_SCENE: Scene = { season: 'test', works: null, land: 'town' };
+
+/** The flood stands at this height (cubits) on the bare valleys: an ordinary flood. */
+const VALLEY_FLOOD = 15;
 
 /** What a season sets: the river's height in cubits (0 keeps it in its bed), the day, the soil's moisture. */
 interface SeasonLook {
@@ -65,15 +108,15 @@ const SEASONS: Record<SceneSeason, SeasonLook> = {
   flood: { flood: 15.5, day: 70, wet: [10, 45], farmHands: 0 },
   growing: { flood: 0, day: 185, wet: [62, 92], farmHands: 18 },
   harvest: { flood: 0, day: 262, wet: [12, 40], farmHands: 40 },
+  dry: { flood: 0, day: 340, wet: [0, 14], farmHands: 4 },
 };
 
-const UNREACHED = 65535;
+/** Ground the flood has not covered this year keeps little moisture: the bank, the rises, the mound. */
+const HIGH_WET: readonly [number, number] = [2, 16];
+/** Soil at or above this height (quarter cubits) is the bank's slope or higher: an ordinary flood misses it. */
+const HIGH_QC = 61;
 
-/** West to east the land is rock, sand, black land, river, black land, sand, rock. */
-const WEST_ROCK = 6; // rock on columns below this
-const WEST_PLAIN = 14; // first column of the west plain
-const EAST_PLAIN = 38; // last column of the east plain
-const EAST_ROCK = 44; // rock from this column on
+const UNREACHED = 65535;
 
 /** Stateless scatter in [0, 1) for a tile. */
 function noise(x: number, y: number, salt = 0): number {
@@ -97,66 +140,9 @@ function patchy(x: number, y: number, salt: number, cell = 5): number {
   return top * (1 - v) + bottom * v;
 }
 
-/** Column of the middle of the river on row `y`; the river is five tiles wide and wanders a little. */
-export function riverCentre(y: number): number {
-  return 28 + Math.round(1.6 * Math.sin(y * 0.13) + 0.8 * Math.sin(y * 0.31 + 1));
-}
-
 const cubits = (c: number): number => Math.max(0, Math.min(255, Math.round(c * QC)));
 
-function inRange(v: number, lo: number, hi: number): boolean {
-  return v >= lo && v <= hi;
-}
-
 // ---------------------------------------------------------------- the land
-
-/** Reeds along the bank: how many tiles deep the marsh is on this row, on each side. */
-function marshDepth(y: number, west: boolean): number {
-  if (west) return inRange(y, 6, 10) ? 3 : inRange(y, 2, 14) ? 2 : 0;
-  return inRange(y, 24, 30) ? 3 : inRange(y, 14, 34) || inRange(y, 52, 60) ? 2 : 0;
-}
-
-function shapeRow(map: MapState, y: number): void {
-  const cx = riverCentre(y);
-  const westBank = cx - 3;
-  const eastBank = cx + 3;
-  for (let x = 0; x < map.w; x++) {
-    const i = y * map.w + x;
-    const jitter = noise(x, y) - 0.5;
-    if (Math.abs(x - cx) <= 2) {
-      map.terrain[i] = Terrain.Water;
-      map.elev[i] = 0;
-    } else if (x < WEST_ROCK || x >= EAST_ROCK) {
-      map.terrain[i] = Terrain.Rock;
-      map.elev[i] = cubits(30 + (x < WEST_ROCK ? WEST_ROCK - 1 - x : x - EAST_ROCK) * 1.5 + jitter * 2);
-    } else if (x < WEST_PLAIN || x > EAST_PLAIN) {
-      const out = x < WEST_PLAIN ? (WEST_PLAIN - 1 - x) / 7 : (x - EAST_PLAIN - 1) / 4;
-      map.terrain[i] = Terrain.Sand;
-      map.elev[i] = cubits(18 + 8 * out + jitter);
-    } else {
-      // The black land rises from 11 cubits at the bank to 17 at the desert's edge.
-      const west = x < cx;
-      const fromBank = west ? westBank - x : x - eastBank;
-      const span = west ? westBank - WEST_PLAIN : EAST_PLAIN - eastBank;
-      const marsh = fromBank < marshDepth(y, west);
-      map.terrain[i] = marsh ? Terrain.Marsh : Terrain.Soil;
-      map.elev[i] = marsh ? cubits(7 + fromBank) : cubits(11 + (6 * fromBank) / span + jitter * 0.6);
-      map.wet[i] = marsh ? 100 : 10 + Math.floor(patchy(x, y, 2) * 35);
-    }
-  }
-}
-
-/** A low rise of soil inside the plain, safe from all but the highest floods. */
-function raiseMound(map: MapState, cx: number, cy: number, r: number): void {
-  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
-    for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-      const d = Math.hypot(x - cx, y - cy);
-      const i = y * map.w + x;
-      if (d > r || map.terrain[i] !== Terrain.Soil) continue;
-      map.elev[i] = cubits(21 - d * 0.8);
-    }
-  }
-}
 
 /** Sets a feature on about `share` of the bare tiles of a block that carry one of the given terrains. */
 function scatter(
@@ -189,21 +175,18 @@ function outcrop(map: MapState, x0: number, y0: number, x1: number, y1: number):
   }
 }
 
-function shapeLand(map: MapState): void {
-  for (let y = 0; y < map.h; y++) shapeRow(map, y);
-  raiseMound(map, 19, 13, 2.4);
-  raiseMound(map, 35, 56, 2);
-  // Stone: limestone by the western quarry and on the eastern cliffs, granite at both ends.
+/** The generated valley of the test scene, with the stone and the trees the scene needs added by hand. */
+function shapeLand(): Land {
+  const land = generateLand(FIXTURE_LAND, FIXTURE_SEED);
+  const map = land.map;
+  // Stone for the western quarry, and granite and limestone wherever the generator put none.
   outcrop(map, 7, 23, 11, 27);
   scatter(map, 7, 24, 11, 27, Feature.Limestone, [Terrain.Rock], 0.8);
-  scatter(map, 44, 19, 47, 24, Feature.Limestone, [Terrain.Rock], 0.6);
   scatter(map, 0, 35, 3, 38, Feature.Granite, [Terrain.Rock], 0.7);
-  scatter(map, 45, 40, 47, 44, Feature.Granite, [Terrain.Rock], 0.7);
-  // Groves on the plain's outer edge and the desert margin.
-  scatter(map, 14, 14, 16, 20, Feature.Trees, [Terrain.Soil], 0.7);
+  scatter(map, 51, 19, 53, 24, Feature.Limestone, [Terrain.Rock], 0.6);
+  // A grove for the woodcutter on the desert margin.
   scatter(map, 6, 60, 8, 63, Feature.Trees, [Terrain.Sand], 0.8);
-  scatter(map, 38, 50, 41, 56, Feature.Trees, [Terrain.Soil, Terrain.Sand], 0.65);
-  scatter(map, 38, 2, 40, 7, Feature.Trees, [Terrain.Soil, Terrain.Sand], 0.7);
+  return land;
 }
 
 /** A straight run of road, canal or dike; `plan` leaves it as work still to be done. */
@@ -234,27 +217,31 @@ function line(
 }
 
 function layEarthworks(map: MapState): void {
-  // Roads: the town's spine, its two cross streets, the quay road, and the east bank's.
+  // Roads: the spine of the desert quarter and its two cross streets. The first runs on as a causeway
+  // across the basin to the quay on the mound; a path follows the bank's slope south to the ferry.
   line(map, 13, 13, 13, 62, Feature.Road);
-  line(map, 6, 39, 24, 39, Feature.Road);
-  line(map, 6, 49, 21, 49, Feature.Road);
-  line(map, 24, 40, 24, 45, Feature.Road);
-  line(map, 35, 28, 35, 47, Feature.Road);
-  line(map, 36, 41, 43, 41, Feature.Road);
-  line(map, 32, 45, 34, 45, Feature.Road);
-  // A finished canal from the river into the plain, and its planned northward arm.
-  line(map, 15, 30, 23, 30, Feature.Canal);
-  line(map, 19, 22, 19, 29, Feature.Canal, true);
+  line(map, 6, 39, 25, 39, Feature.Road);
+  line(map, 6, 49, 14, 49, Feature.Road);
+  line(map, 25, 30, 25, 38, Feature.Road);
+  line(map, 23, 40, 23, 45, Feature.Road);
+  // The east bank: a causeway from the ferry across the basin, and a road along the desert's foot.
+  line(map, 32, 45, 41, 45, Feature.Road);
+  line(map, 41, 27, 41, 44, Feature.Road);
+  // A finished canal cut through the bank into the basin, and its planned northward arm.
+  line(map, 15, 19, 25, 19, Feature.Canal);
+  line(map, 18, 14, 18, 18, Feature.Canal, true);
   // A finished dike round the southern basin, one stretch of it in poor repair, and a planned one.
-  line(map, 14, 50, 22, 50, Feature.Dike);
-  line(map, 22, 51, 22, 63, Feature.Dike);
+  // It keeps to the basin's own soil: over the reeds north of it, which lie a cubit lower, the same
+  // bank would be overtopped by the test scene's flood.
+  line(map, 14, 51, 22, 51, Feature.Dike);
+  line(map, 22, 52, 22, 63, Feature.Dike);
   for (let y = 57; y <= 58; y++) map.dikeHp[y * map.w + 22] = 40;
-  line(map, 17, 31, 22, 31, Feature.Dike, true);
+  line(map, 16, 24, 20, 24, Feature.Dike, true);
 }
 
-/** Marks a block of soil as fields of one crop at one stage. */
+/** Marks the basin's soil inside a block as fields of one crop at one stage. */
 function sow(
-  map: MapState,
+  { map, band }: Land,
   x0: number,
   y0: number,
   x1: number,
@@ -266,7 +253,8 @@ function sow(
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const i = y * map.w + x;
-      if (map.terrain[i] !== Terrain.Soil || map.feature[i] || map.plan[i] || map.bld[i]) continue;
+      if (band[i] !== Band.Basin || map.terrain[i] !== Terrain.Soil) continue;
+      if (map.feature[i] || map.plan[i] || map.bld[i]) continue;
       map.crop[i] = crop;
       map.cropStage[i] = stage;
       map.cropAge[i] = age;
@@ -275,30 +263,30 @@ function sow(
   }
 }
 
-function layFields(map: MapState): void {
+function layFields(land: Land): void {
   const { Grain, Flax } = Crop;
-  // The northern plain lies open to the river: last year's stubble, and bare where the water stands.
-  sow(map, 14, 0, 25, 11, Grain, CropStage.Stubble, 0);
-  sow(map, 14, 21, 18, 23, Grain, CropStage.Growing, 40);
-  sow(map, 31, 0, 37, 12, Flax, CropStage.Stubble, 0);
-  sow(map, 31, 48, 36, 53, Grain, CropStage.Stubble, 0);
+  // The open basins: last year's stubble, and bare where the water stands.
+  sow(land, 16, 0, 21, 11, Grain, CropStage.Stubble, 0);
+  sow(land, 35, 0, 41, 11, Flax, CropStage.Stubble, 0);
+  sow(land, 35, 52, 40, 59, Grain, CropStage.Stubble, 0);
   // Behind the dike every stage stands side by side: grain to the west, flax to the east.
   const rows: readonly [number, number, CropStageId, number][] = [
-    [51, 52, CropStage.Empty, 0],
+    [52, 52, CropStage.Empty, 0],
     [53, 55, CropStage.Sown, 2],
     [56, 58, CropStage.Growing, 45],
     [59, 61, CropStage.Ripe, 110],
     [62, 63, CropStage.Stubble, 0],
   ];
   for (const [y0, y1, stage, age] of rows) {
-    sow(map, 14, y0, 17, y1, Grain, stage, age);
-    sow(map, 18, y0, 21, y1, Flax, stage, age);
+    sow(land, 14, y0, 17, y1, Grain, stage, age);
+    sow(land, 18, y0, 21, y1, Flax, stage, age);
   }
 }
 
 /**
  * The fields of the showcase: the same blocks of grain and flax in every season, at the stage the
  * season brings. `late` blocks were sown last, so they are the last to green and the last to be cut.
+ * All of them lie in the basin; a block that reaches onto the bank or a rise is cut short there.
  */
 const FIELD_BLOCKS: readonly (readonly [
   x0: number,
@@ -308,54 +296,100 @@ const FIELD_BLOCKS: readonly (readonly [
   crop: CropId,
   late: boolean,
 ])[] = [
-  [14, 0, 20, 5, Crop.Grain, false],
-  [21, 0, 25, 5, Crop.Flax, true],
-  [14, 6, 25, 11, Crop.Grain, false],
-  [31, 0, 37, 6, Crop.Flax, false],
-  [31, 7, 37, 12, Crop.Grain, true],
-  [18, 33, 23, 36, Crop.Grain, true],
-  [18, 40, 22, 43, Crop.Flax, false],
-  [18, 44, 22, 48, Crop.Grain, false],
-  [31, 48, 36, 53, Crop.Grain, false],
-  [14, 51, 17, 63, Crop.Grain, false],
-  [18, 51, 21, 57, Crop.Flax, false],
+  [16, 0, 21, 5, Crop.Grain, false],
+  [17, 6, 21, 11, Crop.Flax, true],
+  [15, 14, 21, 18, Crop.Grain, false],
+  [17, 44, 21, 47, Crop.Grain, true],
+  [14, 52, 17, 63, Crop.Grain, false],
+  [18, 52, 21, 57, Crop.Flax, false],
   [18, 58, 21, 63, Crop.Grain, true],
+  [35, 0, 38, 5, Crop.Flax, false],
+  [35, 6, 40, 11, Crop.Grain, true],
+  [35, 14, 40, 18, Crop.Grain, false],
+  [36, 24, 40, 31, Crop.Flax, false],
+  [35, 34, 40, 37, Crop.Grain, true],
+  [35, 41, 40, 44, Crop.Grain, false],
+  [35, 53, 39, 63, Crop.Grain, false],
 ];
 
-function laySeasonFields(map: MapState, season: SceneSeason): void {
+/** Brings one block of fields to the stage the season brings. */
+function sowForSeason(
+  land: Land,
+  season: SceneSeason,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  crop: CropId,
+  late: boolean,
+): void {
+  if (season === 'flood' || season === 'test') sow(land, x0, y0, x1, y1, crop, CropStage.Empty, 0);
+  else if (season === 'dry') sow(land, x0, y0, x1, y1, crop, CropStage.Stubble, 0);
+  else if (season === 'growing') {
+    // The late blocks are being sown from the north; the rest stand green.
+    if (!late) sow(land, x0, y0, x1, y1, crop, CropStage.Growing, 70);
+    else {
+      const mid = Math.floor((y0 + y1) / 2);
+      sow(land, x0, y0, x1, mid, crop, CropStage.Growing, 18);
+      sow(land, x0, mid + 1, x1, y1, crop, CropStage.Sown, 2);
+    }
+  } else {
+    // The early blocks are being cut from the north; the late ones still stand ripe.
+    sow(land, x0, y0, x1, y1, crop, CropStage.Ripe, K.growDays + 4);
+    if (!late) sow(land, x0, y0, x1, y0 + Math.floor((y1 - y0) / 3), crop, CropStage.Stubble, 0);
+  }
+}
+
+function laySeasonFields(land: Land, season: SceneSeason): void {
   for (const [x0, y0, x1, y1, crop, late] of FIELD_BLOCKS) {
-    if (season === 'flood') sow(map, x0, y0, x1, y1, crop, CropStage.Empty, 0);
-    else if (season === 'growing') {
-      // The late blocks are being sown from the north; the rest stand green.
-      if (!late) sow(map, x0, y0, x1, y1, crop, CropStage.Growing, 70);
-      else {
-        const mid = Math.floor((y0 + y1) / 2);
-        sow(map, x0, y0, x1, mid, crop, CropStage.Growing, 18);
-        sow(map, x0, mid + 1, x1, y1, crop, CropStage.Sown, 2);
-      }
-    } else {
-      // The early blocks are being cut from the north; the late ones still stand ripe.
-      sow(map, x0, y0, x1, y1, crop, CropStage.Ripe, K.growDays + 4);
-      if (!late) sow(map, x0, y0, x1, y0 + Math.floor((y1 - y0) / 3), crop, CropStage.Stubble, 0);
+    sowForSeason(land, season, x0, y0, x1, y1, crop, late);
+  }
+}
+
+/** Side of a block of fields on a bare valley, in tiles, with one tile of untilled ground between blocks. */
+const BLOCK_W = 7;
+const BLOCK_H = 6;
+
+/**
+ * Fields for a bare generated valley: blocks of grain and flax over about two thirds of the basin,
+ * the rest left fallow, so that the pictures show both tilled and open black land.
+ */
+function layValleyFields(land: Land, season: SceneSeason): void {
+  const map = land.map;
+  for (let by = 0; by * BLOCK_H < map.h; by++) {
+    for (let bx = 0; bx * BLOCK_W < map.w; bx++) {
+      const pick = noise(bx, by, 31);
+      if (pick < 0.34) continue;
+      const x0 = bx * BLOCK_W + 1;
+      const y0 = by * BLOCK_H + 1;
+      const crop = pick < 0.78 ? Crop.Grain : Crop.Flax;
+      sowForSeason(land, season, x0, y0, x0 + BLOCK_W - 2, y0 + BLOCK_H - 2, crop, noise(bx, by, 32) < 0.3);
     }
   }
 }
 
-/** Soil the water does not stand on: as damp as the season leaves it. */
+/**
+ * Soil the water does not stand on: the basin as damp as the season leaves it, and the ground an
+ * ordinary flood never covers (the bank, the rises, the mound) no damper than rain and dew leave it.
+ */
 function seasonSoil(map: MapState, look: SeasonLook): void {
-  const [lo, hi] = look.wet;
   for (let i = 0; i < map.terrain.length; i++) {
     if (map.terrain[i] !== Terrain.Soil) continue;
     const x = i % map.w;
     const y = (i - x) / map.w;
+    const high = (map.elev[i] ?? 0) >= HIGH_QC;
+    const lo = high ? Math.min(look.wet[0], HIGH_WET[0]) : look.wet[0];
+    const hi = high ? Math.min(look.wet[1], HIGH_WET[1]) : look.wet[1];
     map.wet[i] = lo + Math.floor(patchy(x, y, 2) * (hi - lo));
   }
 }
 
-/** Lets the river out over the plain, and leaves the ground as a flood leaves it. */
-function flood(map: MapState, look: SeasonLook): void {
+/** Lets the river out over the plain to `level` cubits, and leaves the ground as a flood leaves it. */
+function flood(map: MapState, look: SeasonLook, level: number): void {
   seasonSoil(map, look);
-  const covered = look.flood > 0 ? floodReachAt(map, look.flood) : null;
+  // The roads, canals and dikes were laid after the generator last looked at the land.
+  map.rev++;
+  const covered = level > 0 ? floodReachAt(map, level) : null;
   for (let i = 0; i < map.water.length; i++) {
     const wet = map.terrain[i] === Terrain.Water || covered?.[i] === 1;
     map.water[i] = wet ? 1 : 0;
@@ -442,9 +476,14 @@ function addOnBank(
     }
     return true;
   };
+  // The river's own tiles on this row: the first run of water that is as low as the river bed.
+  let lo = 0;
+  while (lo < map.w && (map.terrain[y * map.w + lo] !== Terrain.Water || map.elev[y * map.w + lo])) lo++;
+  let hi = lo;
+  while (hi + 1 < map.w && map.terrain[y * map.w + hi + 1] === Terrain.Water) hi++;
   const step = west ? -1 : 1;
-  let x = west ? riverCentre(y) - 2 - def.w : riverCentre(y) + 3;
-  while (!fits(x)) x += step;
+  let x = west ? lo - def.w : hi + 1;
+  while (x >= 0 && x + def.w <= map.w && !fits(x)) x += step;
   return add(s, type, x, y, patch);
 }
 
@@ -476,47 +515,39 @@ function buildGreatWorks(s: GameState, works: number | null): void {
   addGreatWork(s, 'stepPyramid', 1, 15, at(0.7));
   addGreatWork(s, 'mastaba', 9, 15, at(1));
   addGreatWork(s, 'sunTemple', 1, 24, at(0.15));
-  addGreatWork(s, 'rockTomb', 44, 6, at(0.9));
-  addGreatWork(s, 'greatTemple', 36, 28, at(0.55));
-  addGreatWork(s, 'obelisks', 38, 39, at(0.05));
-  addGreatWork(s, 'whiteWalls', 37, 42, at(0.3));
+  addGreatWork(s, 'rockTomb', 49, 3, at(0.9));
+  addGreatWork(s, 'greatTemple', 42, 28, at(0.55));
+  addGreatWork(s, 'obelisks', 43, 39, at(0.05));
+  addGreatWork(s, 'whiteWalls', 43, 42, at(0.3));
 }
 
 /**
- * The town. In the test scene some of it is damaged or still being built, so that every look is on
- * show; `sound` leaves all of it finished and in good repair but for the two homes going up.
+ * The older quarter of the town, at the desert's foot round its well. In the test scene some of it is
+ * damaged or still being built, so that every look is on show; `sound` leaves all of it finished and in
+ * good repair but for the two homes going up.
  */
-function buildTown(s: GameState, sound: boolean): void {
+function buildDesertQuarter(s: GameState, sound: boolean): void {
   const worn = (patch: Partial<Building>): Partial<Building> => (sound ? {} : patch);
   // The desert edge north of the town: burial ground, quarry, hunters, a guard for the tombs.
   add(s, 'cemetery', 10, 19);
   add(s, 'quarry', 8, 24);
   add(s, 'huntersCamp', 8, 29);
   add(s, 'guardPost', 12, 29);
-  // Homes of every rank in one row, poorest to the west.
+  // Homes of the lower ranks in one row, poorest to the west.
   add(s, 'house', 6, 32, { level: 1 });
   add(s, 'house', 9, 32, { level: 2 });
   add(s, 'house', 11, 32, { level: 3 });
-  add(s, 'house', 14, 32, { level: 4 });
-  add(s, 'house', 16, 32, { level: 5 });
-  // The centre, between the two cross streets.
+  // Between the two cross streets.
   add(s, 'storehouse', 6, 35);
-  add(s, 'townCentre', 10, 35);
-  add(s, 'granary', 14, 35);
   add(s, 'market', 6, 40);
   add(s, 'bakery', 8, 40);
   add(s, 'well', 11, 40);
-  add(s, 'coppersmith', 14, 40);
-  add(s, 'goldsmith', 16, 40);
   add(s, 'potter', 6, 43, worn({ hp: 20 }));
   add(s, 'weaver', 8, 43, worn({ built: 0.3 }));
   add(s, 'papyrusMaker', 10, 43);
-  add(s, 'scribes', 14, 43);
-  add(s, 'court', 16, 43, worn({ hp: 45 }));
   add(s, 'school', 6, 46, worn({ built: 0.7 }));
   add(s, 'physician', 9, 46);
   add(s, 'shrine', 11, 46);
-  add(s, 'expeditionOffice', 14, 46);
   // South of the second street: the temple, homes being built and one the flood has hurt.
   add(s, 'temple', 7, 51);
   add(s, 'house', 11, 51, { built: 0.3 });
@@ -527,23 +558,39 @@ function buildTown(s: GameState, sound: boolean): void {
   add(s, 'woodcutter', 10, 60);
 }
 
+/**
+ * The river quarter: the town centre, the granary and the better homes on the settlement's mound, the
+ * highest ground beside the river, and workshops on the crest of the bank south of it.
+ */
+function buildRiverQuarter(s: GameState, sound: boolean): void {
+  add(s, 'house', 20, 30, { level: 5 });
+  add(s, 'townCentre', 22, 31);
+  add(s, 'house', 20, 32, { level: 4 });
+  add(s, 'court', 19, 34, sound ? {} : { hp: 45 });
+  add(s, 'granary', 22, 34);
+  add(s, 'scribes', 20, 36);
+  add(s, 'goldsmith', 22, 37);
+  add(s, 'coppersmith', 24, 40);
+  add(s, 'expeditionOffice', 23, 46);
+}
+
 function buildCountry(s: GameState, sound: boolean): void {
-  // On the plain, by the canal.
-  add(s, 'pasture', 14, 25);
-  add(s, 'garden', 17, 27);
-  add(s, 'dateGrove', 20, 26, { timer: 800 });
-  add(s, 'shaduf', 18, 29);
-  // Huts on the mounds.
-  add(s, 'house', 18, 12, { level: 1 });
-  add(s, 'house', 20, 13, { level: 1 });
-  add(s, 'house', 34, 55, { level: 1 });
-  // Along the river.
-  addOnBank(s, 'reedCutter', 11, true, {}, true);
-  addOnBank(s, 'brickyard', 16, true, sound ? {} : { hp: 55 });
-  addOnBank(s, 'fishery', 20, true);
-  addOnBank(s, 'dock', 37, true);
+  // In the basin, by the canal.
+  add(s, 'dateGrove', 15, 20, { timer: 800 });
+  add(s, 'garden', 18, 20);
+  add(s, 'shaduf', 21, 20);
+  add(s, 'pasture', 17, 27);
+  // Huts on the rises.
+  add(s, 'house', 19, 41, { level: 1 });
+  add(s, 'house', 34, 20, { level: 1 });
+  add(s, 'house', 35, 38, { level: 1 });
+  // Beside the back marsh, and along the river.
+  add(s, 'reedCutter', 17, 7);
+  addOnBank(s, 'brickyard', 8, true, sound ? {} : { hp: 55 });
+  addOnBank(s, 'fishery', 16, true);
+  addOnBank(s, 'nilometer', 21, true);
+  addOnBank(s, 'dock', 28, true);
   addOnBank(s, 'ferry', 44, true);
-  addOnBank(s, 'nilometer', 47, true);
   addOnBank(s, 'ferry', 44, false);
 }
 
@@ -663,23 +710,15 @@ function settle(s: GameState, look: SeasonLook): void {
   Object.assign(s.labour, { workers, farmHands: look.farmHands, buildHands: 16, worksHands: 80, free: 0 });
 }
 
-/**
- * The renderer's test scene: a valley of 48 by 64 tiles with one of everything on it. With a `scene`
- * the same valley is shown in one season, and the great works at one point of their building.
- */
-export function makeFixture(scene: Partial<Scene> = {}): { state: GameState; ctx: SimContext } {
-  const { season, works } = { ...TEST_SCENE, ...scene };
-  const look = SEASONS[season];
-  const map = createMap(FIXTURE_W, FIXTURE_H);
-  shapeLand(map);
-  layEarthworks(map);
-  if (season === 'test') layFields(map);
-  else laySeasonFields(map, season);
-  flood(map, look);
-  const state = emptyState(missionById(CONTENT, 'dev'), map, 'standard', 7);
-  buildGreatWorks(state, works);
-  buildTown(state, season !== 'test');
-  buildCountry(state, season !== 'test');
+/** The generator's parameters for a bare valley: the development mission's, or the same made wide. */
+function valleyParams(land: SceneLand): MapGenParams {
+  const dev = missionById(CONTENT, 'dev').map;
+  return land === 'wide' ? { ...dev, w: 76, riverAt: 0.52, plainWest: 22, plainEast: 16 } : dev;
+}
+
+/** Ends a scene: the counters that tell the renderer and the caches that the map is new, and the reach fields. */
+function finish(state: GameState, look: SeasonLook): { state: GameState; ctx: SimContext } {
+  const map = state.map;
   settle(state, look);
   map.rev++;
   map.waterRev++;
@@ -690,4 +729,42 @@ export function makeFixture(scene: Partial<Scene> = {}): { state: GameState; ctx
   ctx.cache.waterRev = map.waterRev;
   ctx.cache.day = state.day;
   return { state, ctx };
+}
+
+/** A generated valley as a new game finds it, with fields in its basin and the town centre on its mound. */
+function makeValley(scene: Scene): { state: GameState; ctx: SimContext } {
+  const mission = missionById(CONTENT, 'dev');
+  const look = SEASONS[scene.season];
+  const land = generateLand(valleyParams(scene.land), mission.seed);
+  const map = land.map;
+  layValleyFields(land, scene.season);
+  flood(map, look, Math.min(look.flood, VALLEY_FLOOD));
+  const state = emptyState(mission, map, 'standard', mission.seed);
+  const site = findStartSite(map);
+  if (site >= 0) add(state, 'townCentre', site % map.w, Math.floor(site / map.w));
+  return finish(state, look);
+}
+
+/**
+ * The renderer's test scene: a generated valley of 54 by 64 tiles with one of everything on it. With a
+ * `scene` the same valley is shown in one season, and the great works at one point of their building;
+ * or, with `land`, a bare generated valley is shown instead.
+ */
+export function makeFixture(scene: Partial<Scene> = {}): { state: GameState; ctx: SimContext } {
+  const full: Scene = { ...TEST_SCENE, ...scene };
+  if (full.land !== 'town') return makeValley(full);
+  const { season, works } = full;
+  const look = SEASONS[season];
+  const land = shapeLand();
+  const map = land.map;
+  layEarthworks(map);
+  if (season === 'test') layFields(land);
+  else laySeasonFields(land, season);
+  flood(map, look, look.flood);
+  const state = emptyState(missionById(CONTENT, 'dev'), map, 'standard', 7);
+  buildGreatWorks(state, works);
+  buildDesertQuarter(state, season !== 'test');
+  buildRiverQuarter(state, season !== 'test');
+  buildCountry(state, season !== 'test');
+  return finish(state, look);
 }

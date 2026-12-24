@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Takes screenshots of the map renderer's test scene (dev-render.html) at a phone's size, upright and
-// on its side, measures the time a frame takes, and makes the pictures for the project page.
+// on its side, measures the time a frame takes, draws the land of generated valleys in three states of
+// the year, and makes the pictures for the project page.
 //
 //   node scripts/dev/shot-render.mjs                     every test picture, both sizes, and frame times
+//   node scripts/dev/shot-render.mjs 5300                the same, with the server on port 5300
+//   node scripts/dev/shot-render.mjs --land              the land only: see LANDS below
+//   node scripts/dev/shot-render.mjs --land dev,wide     the land of some valleys only
 //   node scripts/dev/shot-render.mjs --only town,river   some pictures only (no frame times)
 //   node scripts/dev/shot-render.mjs --size portrait     one size only
 //   node scripts/dev/shot-render.mjs --scene season=harvest,works=1   another state of the valley
@@ -23,8 +27,10 @@ import { chromium } from 'playwright';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = resolve(ROOT, 'test-results/render');
 const MEDIA = resolve(ROOT, 'docs/media');
-const PORT = 5179;
-const PAGE = `http://localhost:${PORT}/dev-render.html`;
+/** The development server's port unless the command line names another. */
+const PORT_DEFAULT = 5211;
+let port = PORT_DEFAULT;
+const pageUrl = () => `http://localhost:${port}/dev-render.html`;
 
 const SIZES = [
   { name: 'portrait', width: 412, height: 915 },
@@ -37,23 +43,38 @@ const SIZES = [
  * of the zoom: a tile of about 14 and of 96 CSS pixels.
  */
 const SHOTS = [
-  { name: 'overview', at: [24, 32], zoom: 0.45 },
+  { name: 'overview', at: [27, 32], zoom: 0.45 },
   { name: 'town', at: [11, 40], zoom: 1 },
   { name: 'zoomed-in', at: [10, 36], zoom: 2.4 },
   { name: 'great-works', at: [8, 14], zoom: 0.8 },
-  { name: 'river', at: [25, 42], zoom: 1.4 },
+  { name: 'river', at: [25, 36], zoom: 1.4 },
   { name: 'fields', at: [17, 57], zoom: 1.2 },
-  { name: 'far', at: [14, 44], zoom: 0.45 },
-  { name: 'near', at: [15, 34], zoom: 3 },
-  { name: 'lens-flood', at: [24, 32], zoom: 0.6, lens: ['flood', 16] },
-  { name: 'lens-fertility', at: [24, 40], zoom: 0.6, lens: ['fertility'] },
+  { name: 'far', at: [17, 44], zoom: 0.45 },
+  { name: 'near', at: [22, 34], zoom: 3 },
+  { name: 'lens-flood', at: [27, 32], zoom: 0.6, lens: ['flood', 16] },
   { name: 'lens-water', at: [18, 36], zoom: 0.8, lens: ['water'] },
   { name: 'lens-reach', at: [14, 42], zoom: 0.6, lens: ['reach', 16, 'market'] },
-  { name: 'ghost-allowed', at: [40, 22], zoom: 1.5, ghost: ['building', 41, 22] },
+  { name: 'ghost-allowed', at: [45, 22], zoom: 1.5, ghost: ['building', 45, 22] },
   { name: 'ghost-refused', at: [9, 35], zoom: 1.5, ghost: ['building', 9, 34] },
-  { name: 'marks', at: [12, 37], zoom: 1.5, ghost: ['paint', 10, 38], marks: true },
+  { name: 'marks', at: [21, 36], zoom: 1.5, ghost: ['paint', 20, 40], marks: true },
   { name: 'reduced-motion', at: [16, 56], zoom: 1, reduced: true },
 ];
+
+/**
+ * The land: each valley in three states of the year, whole and close up on the edge between the river
+ * bank and the basin, and with the flood lens at two heights. `dev` is the development mission's
+ * generated valley, `wide` a generated valley with plains 22 and 16 tiles wide, `town` the test scene.
+ * A whole picture is one map tile to 16 pixels; a close one is 48 pixels to the tile.
+ */
+const LANDS = ['dev', 'wide', 'town'];
+const LAND_STATES = [
+  { name: 'flood', season: 'flood' },
+  { name: 'growing', season: 'growing' },
+  { name: 'dry', season: 'dry' },
+];
+const LAND_LENS_LEVELS = [13, 16];
+const LAND_TILE = 16;
+const LAND_CLOSE = { zoom: 1.5, width: 960, height: 720 };
 
 /** The views whose frame time is measured. */
 const TIMED = ['overview', 'town', 'zoomed-in'];
@@ -68,8 +89,8 @@ const MEDIA_BYTES_MAX = 600_000;
  * `w` and `h` are the panel's size in pixels and `tile` the size of a ground tile in it.
  */
 const MEDIA_SHOTS = [
-  { name: 'valley-portrait', panels: [{ scene: 'season=growing', w: 540, h: 1200, at: [24, 32], tile: 19 }] },
-  { name: 'valley-landscape', panels: [{ scene: 'season=flood', w: 1200, h: 540, at: [24, 38], tile: 25 }] },
+  { name: 'valley-portrait', panels: [{ scene: 'season=growing', w: 540, h: 1200, at: [23, 32], tile: 19 }] },
+  { name: 'valley-landscape', panels: [{ scene: 'season=flood', w: 1200, h: 540, at: [27, 36], tile: 23 }] },
   { name: 'town-street', panels: [{ scene: 'season=harvest', w: 1200, h: 760, at: [11.5, 39.5], tile: 64 }] },
   {
     name: 'fields-three-seasons',
@@ -77,7 +98,7 @@ const MEDIA_SHOTS = [
       scene: `season=${season}`,
       w: 396,
       h: 700,
-      at: [19.8, 10.3],
+      at: [20.5, 9.5],
       tile: 34,
     })),
   },
@@ -93,7 +114,7 @@ const MEDIA_SHOTS = [
   },
   {
     name: 'flood-lens',
-    panels: [{ scene: 'season=growing', w: 1200, h: 620, at: [22, 40], tile: 28, lens: ['flood', 16] }],
+    panels: [{ scene: 'season=growing', w: 1200, h: 620, at: [27, 38], tile: 23, lens: ['flood', 16] }],
   },
 ];
 
@@ -102,7 +123,7 @@ const MEDIA_SHOTS = [
  * `extra` holds further arguments for Vite.
  */
 function startServer(extra = []) {
-  const child = spawn('npx', ['vite', '--port', String(PORT), '--strictPort', ...extra], {
+  const child = spawn('npx', ['vite', '--port', String(port), '--strictPort', ...extra], {
     cwd: ROOT,
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -132,7 +153,7 @@ async function waitForServer(server) {
   while (Date.now() < deadline) {
     if (server.child.exitCode !== null) return false;
     try {
-      const res = await fetch(PAGE);
+      const res = await fetch(pageUrl());
       if (res.ok) return true;
     } catch {
       // Not listening yet.
@@ -189,7 +210,7 @@ async function arrange(page, shot) {
     if (sh.marks) {
       const map = dev.state.map;
       const granary = dev.state.buildings.find((b) => b.type === 'granary');
-      dev.select(granary?.id ?? 0, 35 * map.w + 8);
+      dev.select(granary?.id ?? 0, 42 * map.w + 18);
     } else {
       dev.select(0);
     }
@@ -208,9 +229,9 @@ async function takeShot(page, size, shot, scene) {
   if (shot.marks) {
     await page.evaluate(() => {
       const dev = window.__renderDev;
-      dev.effect('sparkle', 9, 34);
-      dev.effect('dust', 12, 34);
-      dev.effect('rise', 15, 34);
+      dev.effect('sparkle', 19, 33);
+      dev.effect('dust', 22, 33);
+      dev.effect('rise', 25, 33);
     });
     await page.waitForTimeout(120);
   }
@@ -238,8 +259,8 @@ async function takeMidZoom(page, size) {
 async function checkPicking(page, size, problems) {
   const want = await page.evaluate(() => {
     const dev = window.__renderDev;
-    dev.look(15, 36, 1.3);
     const granary = dev.state.buildings.find((b) => b.type === 'granary');
+    dev.look(granary.x, granary.y, 1.3);
     const at = dev.renderer.screenOf(granary.x + 1, granary.y + 1);
     return { id: granary.id, x: at.x, y: at.y };
   });
@@ -265,7 +286,7 @@ async function openPage(browser, size, scale, query, problems) {
   await page.route('**/@vite/client', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: QUIET_CLIENT }),
   );
-  await page.goto(query ? `${PAGE}?${query}` : PAGE);
+  await page.goto(query ? `${pageUrl()}?${query}` : pageUrl());
   await page.waitForFunction(() => window.__renderDev?.ready === true);
   return { context, page };
 }
@@ -292,6 +313,66 @@ async function runSize(browser, size, opts, problems) {
   }
   await context.close();
   return times;
+}
+
+// ---------------------------------------------------------------- the land
+
+/**
+ * The tile to centre a close picture on: a tile of the west bank's landward slope about two thirds of
+ * the way down the map, clear of the first settlement's mound, so that the picture holds the river, the
+ * bank, the step down and the basin behind it.
+ */
+function bankEdge(page) {
+  return page.evaluate(() => {
+    const map = window.__renderDev.state.map;
+    const slope = (x, y) => {
+      const i = y * map.w + x;
+      return map.terrain[i] === 2 && map.elev[i] >= 61 && map.elev[i] < 69;
+    };
+    for (let step = 0; step < map.h; step++) {
+      const y = Math.round(map.h * 0.68) + (step % 2 ? -1 : 1) * Math.ceil(step / 2);
+      if (y < 0 || y >= map.h) continue;
+      let river = 0;
+      while (river < map.w && map.terrain[y * map.w + river] !== 0) river++;
+      for (let x = river - 1; x >= 0 && x > river - 12; x--) if (slope(x, y)) return [x - 1, y];
+    }
+    return [map.w / 2, map.h / 2];
+  });
+}
+
+/** The pictures of one valley: every state whole and close up, and the flood lens over the growing season. */
+async function shootLand(browser, land, problems) {
+  for (const state of LAND_STATES) {
+    const query = `land=${land}&season=${state.season}&bare=1`;
+    // The window is sized once the map's own size is known: the first page only reads it.
+    const probe = await openPage(browser, { name: land, width: 400, height: 400 }, 1, query, problems);
+    const dims = await probe.page.evaluate(() => {
+      const map = window.__renderDev.state.map;
+      return [map.w, map.h];
+    });
+    await probe.context.close();
+    const size = { name: land, width: dims[0] * LAND_TILE, height: dims[1] * LAND_TILE };
+    const { context, page } = await openPage(browser, size, 1, query, problems);
+    const whole = { at: [dims[0] / 2, dims[1] / 2], zoom: LAND_TILE / 32 };
+    await arrange(page, whole);
+    await page.screenshot({ path: resolve(OUT, `land-${land}-${state.name}-whole.png`) });
+    if (state.season === 'growing') {
+      for (const level of LAND_LENS_LEVELS) {
+        await arrange(page, { ...whole, lens: ['flood', level] });
+        await page.screenshot({ path: resolve(OUT, `land-${land}-lens-${level}.png`) });
+      }
+    }
+    await arrange(page, { at: await bankEdge(page), zoom: LAND_CLOSE.zoom });
+    const clip = {
+      x: Math.max(0, Math.round((size.width - LAND_CLOSE.width) / 2)),
+      y: Math.max(0, Math.round((size.height - LAND_CLOSE.height) / 2)),
+      width: Math.min(size.width, LAND_CLOSE.width),
+      height: Math.min(size.height, LAND_CLOSE.height),
+    };
+    await page.screenshot({ path: resolve(OUT, `land-${land}-${state.name}-close.png`), clip });
+    await context.close();
+    console.log(`land-${land}-${state.name}`);
+  }
 }
 
 // ---------------------------------------------------------------- pictures for the project page
@@ -356,6 +437,8 @@ function readArgs(argv) {
     lens: undefined,
     timesOnly: false,
     media: false,
+    land: null,
+    landOnly: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -370,7 +453,16 @@ function readArgs(argv) {
         .split(',')
         .map((v) => (Number.isNaN(Number(v)) ? v : Number(v)));
     else if (arg === '--times') opts.timesOnly = true;
-    else if (arg === '--media') opts.media = true;
+    else if (/^\d+$/.test(arg)) port = Number(arg);
+    else if (arg === '--port') port = Number(value()) || PORT_DEFAULT;
+    else if (arg === '--land') {
+      // A list of valleys may follow; without one, all of them are drawn.
+      const next = argv[i + 1] ?? '';
+      const names = next.split(',').filter((name) => LANDS.includes(name));
+      if (names.length > 0) i++;
+      opts.land = names.length > 0 ? names : LANDS;
+      opts.landOnly = true;
+    } else if (arg === '--media') opts.media = true;
     else if (arg === '--look') {
       const [x, y, zoom] = value().split(',').map(Number);
       opts.look = { at: [x, y], zoom };
@@ -404,7 +496,12 @@ async function main() {
       const wanted = MEDIA_SHOTS.filter((shot) => !opts.only || opts.only.includes(shot.name));
       for (const shot of wanted) await makeMedia(browser, shot, problems);
     } else {
-      for (const size of opts.sizes) times[size.name] = await runSize(browser, size, opts, problems);
+      if (!opts.landOnly) {
+        for (const size of opts.sizes) times[size.name] = await runSize(browser, size, opts, problems);
+      }
+      // A full run draws the land too; a run for some pictures, one view or the frame times does not.
+      const plain = !opts.only && !opts.look && !opts.timesOnly && !opts.scene;
+      for (const land of opts.land ?? (plain ? LANDS : [])) await shootLand(browser, land, problems);
     }
   } finally {
     await browser?.close();

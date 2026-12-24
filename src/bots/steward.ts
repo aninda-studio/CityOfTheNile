@@ -38,6 +38,7 @@ import {
   holdFestival,
   learn,
   meetRequests,
+  sendExpeditions,
   mindWorkplaces,
   setCallUp,
   trade,
@@ -51,6 +52,7 @@ import {
   bankOf,
   desertStreetAt,
   findSpot,
+  foodReaches,
   fromWater,
   inWorksRows,
   lowestFlood,
@@ -85,6 +87,9 @@ const BANK_PLOTS_FROM = 6;
 const SERVICE_NEAR = 10;
 /** Tiles from such a home within which a plot kept for the town is looked for. */
 const SERVICE_LOOK = 16;
+/** Buildings of one kind of service that are plenty: two, and one more for every forty people. */
+const SERVICES_FOR_A_HAMLET = 2;
+const PEOPLE_PER_SERVICE = 40;
 /** Fishing wharves at most: the water's edge beside the town centre holds no more with a dock. */
 const WHARVES_AT_MOST = 6;
 /** Wells dug at the edge of the fields for gardens, at most. */
@@ -318,6 +323,17 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     ];
   };
 
+  /**
+   * For a great work: the rock or the dry ground behind the town if it fits there, else the nearest
+   * open ground wide enough, fields included. A city wall is too wide for a narrow desert's edge.
+   */
+  const forGreatWork = (): Where[] => [
+    ...onRock(),
+    { near: hub(), within: 60, dry: opt.safeHeight, apart: true, far: true },
+    { near: hub(), within: 60, dry: GARDEN_SAFE, apart: true, far: true, overFields: true },
+    { near: hub(), within: 60, apart: true, far: true, overFields: true },
+  ];
+
   const byTrees = (): Where[] => [
     { near: centre(), within: 44, dry: opt.safeHeight - 1, apart: true, far: true, ok: onTownBank },
     { near: centre(), within: 44, dry: GARDEN_SAFE, apart: true, far: true, ok: onTownBank },
@@ -346,6 +362,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
    * year. When the bank is full they go to the desert street, where they need a well.
    */
   function forHome(needWater: boolean): Where[] {
+    if (!see.offers('market')) return hamletHomes(needWater, true);
     const north = see.all('house').filter((b) => b.y < centre().y).length;
     const first = north * 2 <= see.count('house') ? -1 : 1;
     const edge = bankAt(see.s, see.land, Math.round(centre().y));
@@ -366,16 +383,48 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   }
 
   /**
+   * Homes where no market can be built: on the town's bank, clear of the water's edge, and within
+   * reach of a granary or the town centre if `fed` is set, since nothing else hands them food.
+   */
+  function hamletHomes(needWater: boolean, fed: boolean): Where[] {
+    // Asked for plots that are not fed, the steward is looking for where the next granary must go.
+    const unfed = (x: number, y: number): boolean => !foodReaches(see.s, see.ctx, x, y, 2, 2);
+    // Flood water at the door is water only while the flood lasts: the homes keep to the river bank.
+    const lasting = (x: number, y: number): boolean => see.offers('well') || onRiverBank(x, y);
+    const home = {
+      near: centre(),
+      within: 44,
+      dry: opt.safeHeight,
+      water: needWater,
+      fed,
+      offWater: WHARF_STRIP,
+      ok: (x: number, y: number) => onTownBank(x, y) && lasting(x, y) && (fed || unfed(x, y)),
+    };
+    // Beyond the rows kept for the wharves a home may stand at the water's edge.
+    const atTheEdge = (x: number, y: number): boolean => !worksRows(y) && home.ok(x, y);
+    return [{ ...home, street: true }, home, { ...home, offWater: 0, ok: atTheEdge }];
+  }
+
+  /**
    * Where the next granary goes: level with good land that lies too far from every store, on the
    * street if that land is on the town's bank and on the nearest dry ground if it is across the river;
    * or among the workshops when no land is waiting.
    */
   function forGranary(): Where[] {
+    // With no market, a granary is also what feeds the homes round it: it goes where homes will stand.
+    const unfed = see.offers('market') ? null : spotFor('house', hamletHomes(true, false));
+    if (unfed) return closeTo(unfed, 6);
     const land = fieldFrontier;
     if (!land) return forStores();
     const dry = { dry: opt.safeHeight, far: true };
     if (!acrossTheRiver(land)) {
-      return [{ ...dry, near: { x: hub().x, y: land.y }, within: 10, street: true, ok: keptForTown }];
+      const level = { x: hub().x, y: land.y };
+      return [
+        { ...dry, near: level, within: 10, street: true, ok: keptForTown },
+        // Sooner a granary on a home plot, or out among the fields, than good land left unsown.
+        { ...dry, near: level, within: 16, street: true, ok: onTownBank },
+        { ...dry, near: land, within: 14, apart: true, overFields: true, ok: onTownBank },
+      ];
     }
     const there = (x: number, y: number): boolean => !onTownBank(x, y);
     return [
@@ -487,6 +536,23 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     // The homes follow as soon as the well gives water.
     lookAgain.house = see.day + 3;
     return wellNear(dry);
+  }
+
+  /**
+   * Where no market can be built and no spot within reach of food is left, a granary among the next
+   * home plots brings the food to them.
+   */
+  function granaryForHomes(): boolean {
+    if (see.siteOf('granary') || !see.canPay('granary')) return false;
+    const spot = spotFor('granary', forGranary());
+    // The homes follow once the granary stands and its reach shows.
+    lookAgain.house = see.day + 10;
+    return spot !== null && place('granary', spot);
+  }
+
+  /** What to do when no home finds a place: a well where the ground is dry, or a granary where it is unfed. */
+  function roomForMoreHomes(): boolean {
+    return see.offers('market') ? roomForHomes() : granaryForHomes();
   }
 
   /** No garden spot has water close by: dig a well at the edge of the black land where gardens fit. */
@@ -659,11 +725,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const unfed = asking('line.adviceFoodReach').filter((home) => !servedBy('market', home));
     const hungry = unfed[Math.floor(unfed.length / 2)];
     if (hungry && !see.all('market').some((b) => !b.active)) {
-      list.push({
-        type: 'market',
-        where: () => closeTo(hungry, SERVICE_LOOK),
-        urgent: !see.siteOf('market'),
-      });
+      // Where the mission has no market, a granary beside the homes hands them their food.
+      const type = see.offers('market') ? 'market' : 'granary';
+      list.push({ type, where: () => closeTo(hungry, SERVICE_LOOK), urgent: !see.siteOf(type) });
     }
   }
 
@@ -683,8 +747,11 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const idle = see.all(type).some((b) => !b.active);
     const unserved = askers.filter((home) => !servedBy(type, home));
     const asker = unserved[Math.floor(unserved.length / 2)];
+    // A home that still asks with this many about is cut off by water or by walls: one more beside it
+    // would stand as idle as the last, and take a worker from the bakery.
+    const plenty = see.count(type) >= SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / PEOPLE_PER_SERVICE);
     if (see.count(type) < atLeast) list.push({ type, where: amongWorks });
-    else if (asker && !idle) list.push({ type, where: () => closeTo(asker, SERVICE_LOOK) });
+    else if (asker && !idle && !plenty) list.push({ type, where: () => closeTo(asker, SERVICE_LOOK) });
   }
 
   /** The careless steward's whole plan: homes, and whatever the alerts shout about. */
@@ -707,7 +774,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     more('fishery', dockFirst ? Math.min(WHARVES_BEFORE_DOCK, fisheriesWanted()) : fisheriesWanted(), onBank);
     more('granary', 1, forStores);
     more('brickyard', worksUnderWay().length > 0 || see.hud.people > 160 ? 2 : 1, byReeds);
-    more('house', homesWanted(), () => forHome(true), roomForHomes);
+    more('house', homesWanted(), () => forHome(true), roomForMoreHomes);
     more('woodcutter', see.done('granary') > 0 ? 1 : 0, byTrees);
     more('storehouse', storehousesWanted(), forStores);
     more('dock', see.done('granary') > 0 && see.hud.people >= DOCK_FROM_PEOPLE ? 1 : 0, onBank);
@@ -750,13 +817,17 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     more('scribes', see.stock.papyrus >= 2 ? 1 + (scribesAsked && see.running('scribes') > 0 ? 1 : 0) : 0);
     for (const work of worksWanted()) {
       const ready = see.hud.rank >= 1 && see.done('bakery') > 0 && see.stock.rations >= RATIONS_TO_BEGIN;
-      more(work, ready ? 1 : 0, onRock);
+      more(work, ready ? 1 : 0, forGreatWork);
     }
     more('school', 1, forStores);
+    // Only the king's office can send for what no river partner sells.
+    more('expeditionOffice', see.ctx.mission.expeditions.length > 0 && see.hud.rank >= 2 ? 1 : 0);
     more('coppersmith', see.done('dock') > 0 ? 1 : 0);
     const stoneAsked = asking('line.adviceMaterials:good.limestone').length > 0 || worksLack('limestone');
     const templeAsked = asking('line.advicePlace:b.temple');
-    more('quarry', stoneAsked || templeAsked.length > 0 ? 1 : 0, () => [
+    // A great work of stone eats more than one quarry cuts; the second waits for the first to work.
+    const quarries = worksLack('limestone') && see.running('quarry') > 0 ? 2 : 1;
+    more('quarry', stoneAsked || templeAsked.length > 0 ? quarries : 0, () => [
       { near: centre(), within: 60, far: true },
     ]);
     serviceFor(list, 'physician', asking('line.advicePlace:b.physician'));
@@ -771,8 +842,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   /** Stores where the cards of workplaces complain of the way, or of no room. */
   function storeWants(list: Want[]): void {
     const far = [...asking('line.adviceNoStore'), ...asking('line.adviceFarFromStore')];
-    const lost = far[0];
-    if (lost && far.length >= 2) {
+    // A quarry stands where the stone is, often alone: it is worth a store of its own.
+    const lost = far.find((b) => b.type === 'quarry') ?? far[0];
+    if (lost && (far.length >= 2 || lost.type === 'quarry')) {
       const type = see.def(lost.type).category === 'food' ? 'granary' : 'storehouse';
       list.push({ type, where: () => closeTo(lost, 12) });
     }
@@ -880,6 +952,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     tendGreatWorks();
     mindWorkplaces(see, worksUnderWay().length > 0);
     trade(see);
+    sendExpeditions(see, worksLack);
     groundwork();
     giveUpStuckSites();
     build();

@@ -84,6 +84,8 @@ export interface Deeds {
   festivals: number;
   discoveries: DiscoveryId[];
   ordersSet: number;
+  /** Expeditions sent out. */
+  expeditions: number;
   fieldsMarked: number;
   roadTiles: number;
   canalTiles: number;
@@ -100,6 +102,7 @@ export function noDeeds(): Deeds {
     festivals: 0,
     discoveries: [],
     ordersSet: 0,
+    expeditions: 0,
     fieldsMarked: 0,
     roadTiles: 0,
     canalTiles: 0,

@@ -22,6 +22,7 @@ const BREAD = '#d9a55b';
 const CEDAR = mix(PAL.wood, PAL.red, 0.5);
 const GOLD_LIGHT = mix(PAL.gold, PAL.white, 0.45);
 const COPPER_LIGHT = mix(WARE.copper, PAL.white, 0.3);
+const COPPER_DARK = mix(WARE.copper, PAL.ink, 0.3);
 const GRANITE_LIGHT = mix(PAL.granite, PAL.white, 0.25);
 
 /** One icon being drawn: the context scaled so that the square is 1 by 1, and the outline's width. */
@@ -298,27 +299,42 @@ function granite(k: Kit): void {
   dot(k, 0.22, 0.74, r, PAL.graniteDark);
 }
 
-/** Copper: an ingot cast in the shape of a stretched hide, with a handle at each corner. */
+/**
+ * Copper: a plain rough lump of smelted metal with a smaller piece beside it. No cast shape is shown:
+ * the "oxhide" ingot drawn here before is known only from a shipwreck of the late fourteenth century
+ * BC, far later than most of the game.
+ */
 function copper(k: Kit): void {
-  const hide = (grow: number): void => {
-    const c = k.c;
-    const x0 = 0.5 - 0.43 * grow;
-    const x1 = 0.5 + 0.43 * grow;
-    const y0 = 0.5 - 0.33 * grow;
-    const y1 = 0.5 + 0.33 * grow;
-    c.beginPath();
-    c.moveTo(x0, y0);
-    c.quadraticCurveTo(0.5, y0 + 0.2 * grow, x1, y0);
-    c.quadraticCurveTo(x1 - 0.2 * grow, 0.5, x1, y1);
-    c.quadraticCurveTo(0.5, y1 - 0.2 * grow, x0, y1);
-    c.quadraticCurveTo(x0 + 0.2 * grow, 0.5, x0, y0);
-    c.closePath();
-  };
-  hide(1);
+  const c = k.c;
+  // The small piece, behind and to the right.
+  c.beginPath();
+  c.moveTo(0.62, 0.84);
+  c.quadraticCurveTo(0.6, 0.62, 0.76, 0.6);
+  c.quadraticCurveTo(0.93, 0.62, 0.92, 0.84);
+  c.closePath();
+  ink(k, COPPER_DARK);
+  // The lump: flat where it lay in the hearth, uneven above.
+  c.beginPath();
+  c.moveTo(0.08, 0.84);
+  c.quadraticCurveTo(0.04, 0.56, 0.2, 0.42);
+  c.quadraticCurveTo(0.3, 0.26, 0.46, 0.3);
+  c.quadraticCurveTo(0.62, 0.2, 0.7, 0.4);
+  c.quadraticCurveTo(0.82, 0.58, 0.78, 0.84);
+  c.closePath();
   ink(k, WARE.copper);
-  hide(0.52);
-  k.c.fillStyle = COPPER_LIGHT;
-  k.c.fill();
+  // Light on its shoulder, and the pits left by the slag.
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(0.2, 0.56);
+  c.quadraticCurveTo(0.26, 0.4, 0.42, 0.4);
+  c.lineWidth = Math.max(k.lw * 1.4, 0.06);
+  c.strokeStyle = COPPER_LIGHT;
+  c.stroke();
+  if (!roomy(k)) return;
+  const r = Math.max(0.025, k.lw * 0.6);
+  dot(k, 0.56, 0.5, r, COPPER_DARK);
+  dot(k, 0.4, 0.66, r, COPPER_DARK);
+  dot(k, 0.64, 0.7, r * 0.8, COPPER_DARK);
 }
 
 // ---------------------------------------------------------------- made goods

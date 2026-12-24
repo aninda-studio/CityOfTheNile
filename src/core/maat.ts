@@ -126,8 +126,18 @@ function hasSourceOf(s: GameState, ctx: SimContext, id: ReachId): boolean {
   );
 }
 
+/**
+ * True if the mission lets the player build something that gives this reach. A village is not held
+ * to account for a shrine or a burial ground that its age did not have and the mission does not offer.
+ */
+function missionOffers(ctx: SimContext, id: ReachId): boolean {
+  return ctx.mission.allowed.buildings.some((type) =>
+    (ctx.content.buildings[type].reach ?? []).some((r) => r.id === id),
+  );
+}
+
 function godsPart(s: GameState, ctx: SimContext, rank: number): number {
-  const neglected = rank >= VILLAGE && !hasSourceOf(s, ctx, 'shrine');
+  const neglected = rank >= VILLAGE && missionOffers(ctx, 'shrine') && !hasSourceOf(s, ctx, 'shrine');
   return (
     10 * peopleServed(s, ctx, 'shrine') + 4 * templeSupply(s, ctx) + s.maat.festival - (neglected ? 6 : 0)
   );
@@ -146,9 +156,12 @@ function justicePart(s: GameState, ctx: SimContext, rank: number): number {
   return part;
 }
 
-/** A hamlet buries its dead beside its huts; from a village up a proper cemetery is expected. */
+/**
+ * A hamlet buries its dead beside its huts; from a village up a proper cemetery is expected, where
+ * the mission has one to offer.
+ */
 function burialPart(s: GameState, ctx: SimContext, rank: number): number {
-  if (rank < VILLAGE) return 0;
+  if (rank < VILLAGE || !missionOffers(ctx, 'burial')) return 0;
   return peopleServed(s, ctx, 'burial') >= 0.5 ? 4 : -5;
 }
 
