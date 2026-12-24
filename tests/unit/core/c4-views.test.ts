@@ -199,7 +199,10 @@ describe('an expedition that cannot leave because of its people', () => {
   it('leaves every other verdict as it was', () => {
     const w = ready();
     w.s.stock.rations = 0;
-    expect(checkCommand(w.s, w.ctx, { t: 'expedition', dest: 'sinai' })).toEqual({ ok: false, why: 'noGoods' });
+    expect(checkCommand(w.s, w.ctx, { t: 'expedition', dest: 'sinai' })).toEqual({
+      ok: false,
+      why: 'noGoods',
+    });
     const view = tradeView(w.s, w.ctx).expeditions[0];
     expect(view.why).toBe('noGoods');
     expect(view.busyWith).toBeUndefined();

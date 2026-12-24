@@ -18,6 +18,15 @@ import './menus.css';
 
 type View = 'menu' | 'save' | 'load' | 'history' | 'leave';
 
+/** What becomes of the game when the player leaves, and the few words for it on the menu's last row. */
+type Leaving = 'saved' | 'notSaved' | 'finished';
+
+const LEAVE_WORD: Record<Leaving, string> = {
+  saved: 'ui.pause.leave.for',
+  notSaved: 'ui.pause.leave.lost',
+  finished: 'ui.pause.leave.finished',
+};
+
 interface RowProps {
   act: string;
   sign: SignId;
@@ -46,6 +55,12 @@ export function PauseMenu({ services, close, go, leave }: PauseMenuProps) {
   const hud = useView(session, hudView);
   const mission = session.ctx()?.mission ?? null;
   const toMenu = () => setView('menu');
+  // What leaving does with the game: a mission that has ended is not kept for "Continue".
+  const leaving: Leaving = !storage.available
+    ? 'notSaved'
+    : hud && hud.outcome !== 'playing'
+      ? 'finished'
+      : 'saved';
 
   function show(next: View): void {
     feedback(services, 'tap', 'tick');
@@ -82,7 +97,7 @@ export function PauseMenu({ services, close, go, leave }: PauseMenuProps) {
     );
     return (
       <Sheet title={t('ui.leave.ask')} onClose={toMenu} modal compact footer={footer} name="pause">
-        <p class="m-text">{t(storage.available ? 'ui.leave.saved' : 'ui.leave.notSaved')}</p>
+        <p class="m-text">{t(`ui.leave.${leaving}`)}</p>
       </Sheet>
     );
   }
@@ -132,7 +147,7 @@ export function PauseMenu({ services, close, go, leave }: PauseMenuProps) {
           act="leave"
           sign="leave"
           name={t('ui.pause.leave')}
-          what={t(storage.available ? 'ui.pause.leave.for' : 'ui.pause.leave.lost')}
+          what={t(LEAVE_WORD[leaving])}
           onPress={() => show('leave')}
         />
       </div>

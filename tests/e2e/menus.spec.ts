@@ -12,6 +12,7 @@
 // The tests name no mission: they take the first one the missions screen offers, so they hold when
 // the campaign is written.
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { SAMPLE_CAMPAIGN, SAMPLE_VALLEYS, sampleMissions, startById, TEST_MISSION } from './helpers';
 
 interface Goal {
   done: boolean;
@@ -88,12 +89,17 @@ const day = async (page: Page): Promise<number> => (await game(page))?.day ?? -1
 const back = (page: Page): Promise<boolean> =>
   page.evaluate(() => (window as unknown as HooksWindow).__nile.onBack());
 
-async function openTitle(page: Page): Promise<void> {
+/**
+ * The title, with sample missions in the page (see helpers.ts): what the menus show is then the
+ * same whatever missions the game ships with. `valleys` is how many valleys free building has.
+ */
+async function openTitle(page: Page, valleys = 3): Promise<void> {
   await page.goto('/?hooks=1');
   await expect(screen(page, 'title')).toBeVisible();
+  await sampleMissions(page, valleys);
 }
 
-/** From the title to the briefing of the first mission that is open. */
+/** From the title to the briefing of the first sample mission that is open. */
 async function toBriefing(page: Page): Promise<void> {
   await screen(page, 'title').locator('[data-act="missions"]').tap();
   const missions = screen(page, 'missions');
@@ -102,14 +108,8 @@ async function toBriefing(page: Page): Promise<void> {
   await expect(screen(page, 'briefing')).toBeVisible();
 }
 
-/** From the title into play. */
-async function toPlay(page: Page): Promise<void> {
-  await toBriefing(page);
-  await screen(page, 'briefing').locator('[data-act="start"]').tap();
-  await expect(screen(page, 'play')).toBeVisible();
-  // The map has drawn once a frame or two have passed.
-  await page.waitForTimeout(300);
-}
+/** A town to work on: the development mission, started by its id. */
+const toPlay = (page: Page): Promise<void> => startById(page, TEST_MISSION);
 
 async function openPause(page: Page): Promise<Locator> {
   await page.locator('[data-point="menu"]').tap();
@@ -183,6 +183,7 @@ test('from the title through the missions and the briefing into play, and back o
   const started = await game(page);
   expect(started?.outcome).toBe('playing');
   expect(started?.difficulty).toBe('hard');
+  expect(started?.missionId).toBe(SAMPLE_CAMPAIGN[0]);
 
   // Leaving asks first, and says that the game is saved.
   const pause = await openPause(page);
@@ -203,12 +204,79 @@ test('from the title through the missions and the briefing into play, and back o
   // The game that was left is there to continue, on the title and after the app is opened again.
   await expect(title.locator('[data-act="continue"]')).toBeVisible();
   await page.reload();
+  // The page is new, so its missions are the game's own again: the samples are put back.
+  await sampleMissions(page);
   await title.locator('[data-act="continue"]').tap();
   await expect(play).toBeVisible();
   const resumed = await game(page);
   expect(resumed?.difficulty).toBe('hard');
   expect(resumed?.day).toBeGreaterThanOrEqual(left);
   expect(resumed?.day).toBeLessThan(left + 5);
+});
+
+test('free building offers its valleys as a choice of size and remembers the last choice', async ({
+  page,
+}) => {
+  await openTitle(page);
+  const title = screen(page, 'title');
+  const briefing = screen(page, 'briefing');
+  await title.locator('[data-act="free"]').tap();
+  await expect(briefing).toBeVisible();
+  // Three valleys: three sizes to choose from, the first chosen, beside the difficulty.
+  const sizes = briefing.locator('[data-size]');
+  await expect(sizes).toHaveCount(SAMPLE_VALLEYS.length);
+  await expect(briefing.locator(`[data-size="${SAMPLE_VALLEYS[0]}"]`)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await briefing.locator(`[data-size="${SAMPLE_VALLEYS[1]}"]`).tap();
+  await expect(briefing.locator(`[data-size="${SAMPLE_VALLEYS[1]}"]`)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await briefing.locator('[data-difficulty="gentle"]').tap();
+  await briefing.locator('[data-act="start"]').tap();
+  await expect(screen(page, 'play')).toBeVisible();
+  const started = await game(page);
+  expect(started?.missionId).toBe(SAMPLE_VALLEYS[1]);
+  expect(started?.difficulty).toBe('gentle');
+
+  // The next time, the valley and the difficulty chosen last are chosen already; and the missions
+  // screen leads to the same briefing.
+  const pause = await openPause(page);
+  await pause.locator('[data-act="leave"]').tap();
+  await page.locator('[data-act="leave-sure"]').tap();
+  await title.locator('[data-act="missions"]').tap();
+  const missions = screen(page, 'missions');
+  // The valleys are not cards of the campaign, and neither is the hidden development mission.
+  await expect(missions.locator('[data-mission]')).toHaveCount(SAMPLE_CAMPAIGN.length);
+  await missions.locator('[data-act="free"]').tap();
+  await expect(briefing.locator(`[data-size="${SAMPLE_VALLEYS[1]}"]`)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(briefing.locator('[data-difficulty="gentle"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('free building with one valley has no choice of size, and without a valley it is not offered', async ({
+  page,
+}) => {
+  await openTitle(page, 1);
+  const title = screen(page, 'title');
+  await title.locator('[data-act="free"]').tap();
+  const briefing = screen(page, 'briefing');
+  await expect(briefing.locator('[data-difficulty]')).toHaveCount(3);
+  await expect(briefing.locator('[data-size]')).toHaveCount(0);
+  await briefing.locator('[data-act="start"]').tap();
+  await expect(screen(page, 'play')).toBeVisible();
+  expect((await game(page))?.missionId).toBe(SAMPLE_VALLEYS[0]);
+
+  await openTitle(page, 0);
+  await expect(title.locator('[data-act="missions"]')).toBeVisible();
+  await expect(title.locator('[data-act="free"]')).toHaveCount(0);
+  await title.locator('[data-act="missions"]').tap();
+  await expect(screen(page, 'missions').locator('[data-mission]')).toHaveCount(SAMPLE_CAMPAIGN.length);
+  await expect(screen(page, 'missions').locator('[data-act="free"]')).toHaveCount(0);
 });
 
 test('the title shows a valley that drifts, and stands still when motion is reduced', async ({ page }) => {
@@ -296,6 +364,57 @@ test('a game is saved in a place, shown there with its details, and loaded again
   );
   await load.locator('[data-slot="slot1"]').tap();
   await load.locator('[data-act="load-sure"]').tap();
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  await expect(screen(page, 'play')).toBeVisible();
+  const now = await day(page);
+  expect(now).toBeGreaterThanOrEqual(saved.day);
+  expect(now).toBeLessThan(saved.day + 6);
+});
+
+test('a game is saved to a file and loaded from it, and a file that is no game says why', async ({
+  page,
+}, testInfo) => {
+  await openTitle(page);
+  await toPlay(page);
+  const saved = await game(page);
+  if (!saved) throw new Error('no game is in play');
+  let pause = await openPause(page);
+  await pause.locator('[data-act="save"]').tap();
+  const save = sheet(page, 'save');
+
+  // In a browser the file comes as a download.
+  const coming = page.waitForEvent('download');
+  await save.locator('[data-act="save-file"]').tap();
+  const download = await coming;
+  expect(download.suggestedFilename()).toMatch(/^nile-.+\.json$/);
+  await expect(save.locator('[data-said="good"]')).toBeVisible();
+  const file = testInfo.outputPath('saved-game.json');
+  await download.saveAs(file);
+
+  // Play on, then come back to the game in the file.
+  await save.locator('.sheet-close').tap();
+  await sheet(page, 'pause').locator('[data-act="resume"]').tap();
+  await page.locator('[data-speed="8"]').tap();
+  await expect.poll(() => day(page), { timeout: 30_000 }).toBeGreaterThan(saved.day + 12);
+  pause = await openPause(page);
+  await pause.locator('[data-act="load"]').tap();
+  const load = sheet(page, 'load');
+
+  // A file that holds no game is refused with a reason, and the game in play goes on.
+  let choosing = page.waitForEvent('filechooser');
+  await load.locator('[data-act="load-file"]').tap();
+  await (await choosing).setFiles({
+    name: 'notes.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"this is not": a saved game'),
+  });
+  await expect(load.locator('[data-said="bad"]')).toBeVisible();
+  await expect(load.locator('[data-said="bad"]')).not.toBeEmpty();
+  expect(await day(page)).toBeGreaterThan(saved.day + 12);
+
+  choosing = page.waitForEvent('filechooser');
+  await load.locator('[data-act="load-file"]').tap();
+  await (await choosing).setFiles(file);
   await expect(page.locator('.sheet')).toHaveCount(0);
   await expect(screen(page, 'play')).toBeVisible();
   const now = await day(page);
@@ -462,8 +581,10 @@ test('about and sources: the project, the licences, the notes on the history and
 
 test('a mission that is won ends on the end screen, and the win is kept', async ({ page }) => {
   await openTitle(page);
-  await toPlay(page);
-  const mission = (await game(page))?.missionId ?? '';
+  // A mission of the sample campaign, so that the missions screen has a card to show the win on.
+  const mission = SAMPLE_CAMPAIGN[0];
+  await startById(page, mission);
+  // How many goal lines to expect is read from the mission in play, whichever it is.
   const goals = (await game(page))?.goals.length ?? 0;
   expect(goals, 'the mission has goals to win').toBeGreaterThan(0);
   await endMission(page, true);
@@ -482,10 +603,14 @@ test('a mission that is won ends on the end screen, and the win is kept', async 
   await expect(screen(page, 'play')).toBeVisible();
   expect((await game(page))?.outcome).toBe('won');
 
-  // And the missions screen remembers the win.
+  // And the missions screen remembers the win. Leaving says that a mission that has ended is not
+  // kept for "Continue", and the title does not offer it.
   const pause = await openPause(page);
   await pause.locator('[data-act="leave"]').tap();
+  await expect(sheet(page, 'pause')).toContainText('not kept');
   await page.locator('[data-act="leave-sure"]').tap();
+  await expect(screen(page, 'title')).toBeVisible();
+  await expect(screen(page, 'title').locator('[data-act="continue"]')).toHaveCount(0);
   await screen(page, 'title').locator('[data-act="missions"]').tap();
   await expect(screen(page, 'missions').locator(`[data-mission="${mission}"]`)).toHaveAttribute(
     'data-state',
@@ -735,18 +860,28 @@ for (const [name, size, large] of [
     await sheet(page, 'pause').locator('[data-act="resume"]').tap();
     await expect(page.locator('.sheet')).toHaveCount(0);
 
+    // Out to the title, which now has a game to continue.
+    await openPause(page);
+    await sheet(page, 'pause').locator('[data-act="leave"]').tap();
+    await page.locator('[data-act="leave-sure"]').tap();
+    await expect(title).toBeVisible();
+    await expect(title.locator('[data-act="continue"]')).toBeVisible();
+    problems.push(...(await measureAll(page, 'title with Continue')));
+
+    // Free building: the briefing with the choice of size and of difficulty.
+    await title.locator('[data-act="free"]').tap();
+    await expect(screen(page, 'briefing').locator('[data-size]')).toHaveCount(SAMPLE_VALLEYS.length);
+    problems.push(...(await measureAll(page, 'briefing of free building')));
+    await screen(page, 'briefing').locator('[data-act="back"]').tap();
+
+    await title.locator('[data-act="continue"]').tap();
+    await expect(screen(page, 'play')).toBeVisible();
     await endMission(page, true);
     problems.push(...(await measureAll(page, 'end, won')));
     await screen(page, 'end').locator('[data-act="title"]').tap();
     await expect(title).toBeVisible();
-    // The title again, now with a game to continue.
-    await expect(title.locator('[data-act="continue"]')).toBeVisible();
-    problems.push(...(await measureAll(page, 'title with Continue')));
 
-    await title.locator('[data-act="missions"]').tap();
-    await screen(page, 'missions').locator('[data-mission]:not([data-state="locked"])').first().tap();
-    await screen(page, 'briefing').locator('[data-act="start"]').tap();
-    await expect(screen(page, 'play')).toBeVisible();
+    await startById(page, TEST_MISSION);
     await page.locator('[data-act="tutorial-next"]').tap();
     await endMission(page, false);
     problems.push(...(await measureAll(page, 'end, lost')));

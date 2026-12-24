@@ -4,7 +4,7 @@
 // on the left and confirm on the right, and they never swap. One line says whether the spot is good
 // and, if not, why; it sits right above the confirm button it explains.
 import type { BuildOption, Content, GameState, SimContext } from '../../core';
-import { tileView } from '../../core';
+import { Terrain, tileView } from '../../core';
 import type { PlacementController, PlacementView } from '../../input/placement';
 import type { Ghost } from '../../render/types';
 import { feedback, type Services } from '../hooks';
@@ -16,6 +16,8 @@ import { t } from './text';
 interface StatusLine {
   text: string;
   tone: 'good' | 'warn' | 'bad' | 'plain';
+  /** True on the flood line when it also says that a dike cannot close on the river side. */
+  noDike?: boolean;
 }
 
 const TONE_GLYPH: Record<StatusLine['tone'], GlyphId> = {
@@ -55,7 +57,28 @@ export function floodUnder(
   return lowest;
 }
 
-/** The line that says at what flood the spot goes under water; a warning if an ordinary good flood does it. */
+/**
+ * True if the building in hand would stand at the water's edge: some tile beside it (not at a
+ * corner) is river. A dike is a tile of earth, so on that side there is nowhere to raise one.
+ */
+export function touchesRiver(s: GameState, ctx: SimContext, content: Content, ghost: Ghost | null): boolean {
+  if (ghost?.kind !== 'building') return false;
+  const def = content.buildings[ghost.b];
+  const isRiver = (x: number, y: number) => tileView(s, ctx, x, y)?.terrain === Terrain.Water;
+  for (let dx = 0; dx < def.w; dx++) {
+    if (isRiver(ghost.x + dx, ghost.y - 1) || isRiver(ghost.x + dx, ghost.y + def.h)) return true;
+  }
+  for (let dy = 0; dy < def.h; dy++) {
+    if (isRiver(ghost.x - 1, ghost.y + dy) || isRiver(ghost.x + def.w, ghost.y + dy)) return true;
+  }
+  return false;
+}
+
+/**
+ * The line that says at what flood the spot goes under water; a warning if an ordinary good flood
+ * does it. A spot that can flood and touches the river cannot be ringed by a dike, and the line
+ * says so: the player should hear it before building there, not when the dike will not close.
+ */
 function floodStatus(services: Services, placement: PlacementController): StatusLine | null {
   const s = services.session.state();
   const ctx = services.session.ctx();
@@ -64,7 +87,13 @@ function floodStatus(services: Services, placement: PlacementController): Status
   const at = floodUnder(s, ctx, services.session.content, ghost);
   if (at === null) return null;
   const risky = ghost.check.warnings.includes('floodRisk');
-  return { text: t('play.place.floodsAt', { n: Math.ceil(at) }), tone: risky ? 'warn' : 'plain' };
+  const height = t('play.place.floodsAt', { n: Math.ceil(at) });
+  const noDike = touchesRiver(s, ctx, services.session.content, ghost);
+  return {
+    text: noDike ? `${height} ${t('play.place.noDike')}` : height,
+    tone: risky ? 'warn' : 'plain',
+    noDike,
+  };
 }
 
 function paintStatus(view: PlacementView): StatusLine {
@@ -146,12 +175,21 @@ export function PlacingBar({ services, placement, view, options, ask }: PlacingB
         <InHand view={view} options={options} />
       </div>
       <div class="placing-lines">
-        <p class={`placing-status tone-${status.tone}`} role="status" data-status={status.tone}>
+        <p
+          class={`placing-status tone-${status.tone}`}
+          role="status"
+          data-status={status.tone}
+          data-no-dike={status.noDike ? 'true' : undefined}
+        >
           <Glyph id={TONE_GLYPH[status.tone]} size={20} />
           <span>{status.text}</span>
         </p>
         {second ? (
-          <p class={`placing-status tone-${second.tone}`} data-flood-at>
+          <p
+            class={`placing-status tone-${second.tone}`}
+            data-flood-at
+            data-no-dike={second.noDike ? 'true' : undefined}
+          >
             <Glyph id="river" size={20} />
             <span>{second.text}</span>
           </p>

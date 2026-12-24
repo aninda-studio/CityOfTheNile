@@ -10,9 +10,11 @@ import {
   DAY_MS,
   fastForward,
   lastProblem,
+  loadFromFile,
   MAX_DAYS_PER_ADVANCE,
   NOTIFY_MS,
   saveInBackground,
+  saveToFile,
 } from '../../../src/app/session';
 import { createMemoryStore, createStorage, type KeyValue } from '../../../src/app/storage';
 import { CONTENT } from '../../../src/content';
@@ -296,8 +298,9 @@ describe('effects', () => {
     expect(session.state()).toBeNull();
     expect(session.speed()).toBe(0);
     expect(session.dayFraction()).toBe(0);
-    // The game was saved as it was left: won, on the day it was won.
-    expect(storage.info('auto')?.day).toBe(s.day);
+    // A finished mission is not kept for "Continue".
+    expect(s.outcome).toBe('won');
+    expect(storage.info('auto')).toBeNull();
   });
 
   it('stops delivering to a listener that has left', () => {
@@ -552,6 +555,67 @@ describe('the end of a mission', () => {
     expect(fastForward(session, 5)).toBe(0);
   });
 
+  it('does not keep a lost game as the automatic save', () => {
+    const { session, s, storage } = started(hopeless);
+    fastForward(session, 200);
+    // While it is played the game saves itself at each new season.
+    expect(storage.info('auto')).not.toBeNull();
+    fastForward(session, 400);
+    expect(s.outcome).toBe('lost');
+    // The mission has ended: there is nothing to continue, at once and after leaving.
+    expect(storage.info('auto')).toBeNull();
+    expect(session.save('auto')).toBe(false);
+    session.leave();
+    expect(storage.info('auto')).toBeNull();
+  });
+
+  it('does not keep a won game as the automatic save, however long it is played on', () => {
+    const { session, s, storage } = started(easy);
+    fastForward(session, 2);
+    expect(s.outcome).toBe('won');
+    expect(storage.info('auto')).toBeNull();
+    // A whole year of playing on passes four new seasons and saves at none of them.
+    fastForward(session, 365);
+    expect(storage.info('auto')).toBeNull();
+    session.leave();
+    expect(storage.info('auto')).toBeNull();
+  });
+
+  it("keeps a finished game in a place of the player's own when asked", () => {
+    const { session, storage } = started(easy);
+    fastForward(session, 2);
+    expect(session.save('slot2')).toBe(true);
+    expect(storage.info('slot2')?.missionId).toBe('dev');
+  });
+
+  it("leaves another game's automatic save alone when a finished game is left", () => {
+    const { session, storage } = started(hopeless);
+    fastForward(session, 400);
+    session.save('slot1');
+    session.leave();
+    // A new game is begun and left: the automatic save is now that game's.
+    session.start('dev', 'standard');
+    fastForward(session, 3);
+    session.leave();
+    const kept = storage.info('auto')?.day;
+    expect(kept).toBeDefined();
+    // The lost game is loaded from its place and left again: it must not wipe the other.
+    expect(session.load('slot1')).toBe(true);
+    session.leave();
+    expect(storage.info('auto')?.day).toBe(kept);
+  });
+
+  it('clears the automatic save when the game loaded from it ends', () => {
+    const first = started(hopeless);
+    fastForward(first.session, 200);
+    first.session.leave();
+    expect(first.storage.info('auto')).not.toBeNull();
+    expect(first.session.load('auto')).toBe(true);
+    fastForward(first.session, 400);
+    expect(first.session.state()?.outcome).toBe('lost');
+    expect(first.storage.info('auto')).toBeNull();
+  });
+
   it('opens a finished game paused', () => {
     const { session } = started(hopeless);
     fastForward(session, 400);
@@ -560,6 +624,86 @@ describe('the end of a mission', () => {
     expect(session.load('slot1')).toBe(true);
     expect(session.state()?.outcome).toBe('lost');
     expect(session.speed()).toBe(0);
+  });
+});
+
+describe('saving to a file and loading from one', () => {
+  /** A session whose storage writes files into `files` and reads the one in `pick`. */
+  function withFiles() {
+    const files: { name: string; text: string }[] = [];
+    const box: { pick: string | null } = { pick: null };
+    const native = createNative({
+      host: {},
+      style: null,
+      web: {
+        download: (name, text) => {
+          files.push({ name, text });
+          return true;
+        },
+        pickFile: () => Promise.resolve(box.pick),
+      },
+    });
+    const storage = createStorage(createMemoryStore(), native);
+    const session = createSession(CONTENT, {
+      storage,
+      settings: { get: () => DEFAULT_SETTINGS },
+      progress: null,
+      now: () => NOW,
+    });
+    return { session, storage, files, box };
+  }
+
+  it('writes the game in play to a file without touching any place', async () => {
+    const { session, storage, files } = withFiles();
+    session.start('dev', 'standard');
+    fastForward(session, 5);
+    expect(await saveToFile(session)).toBe(true);
+    expect(files).toHaveLength(1);
+    expect(files[0].name).toMatch(/^nile-dev-day\d+\.json$/);
+    expect(storage.list()).toEqual([]);
+    expect(lastProblem(session)).toBeNull();
+  });
+
+  it('plays the game from a file, on the day it was written', async () => {
+    const { session, files, box } = withFiles();
+    session.start('dev', 'standard');
+    fastForward(session, 5);
+    const day = session.state()?.day;
+    await saveToFile(session);
+    fastForward(session, 30);
+    box.pick = files[0].text;
+    expect(await loadFromFile(session)).toBe(true);
+    expect(session.state()?.day).toBe(day);
+    expect(session.speed()).toBe(1);
+  });
+
+  it('says so when no file was chosen, and plays on', async () => {
+    const { session } = withFiles();
+    session.start('dev', 'standard');
+    const s = session.state();
+    expect(await loadFromFile(session)).toBe(false);
+    expect(lastProblem(session)?.why).toBe('cancelled');
+    expect(session.state()).toBe(s);
+  });
+
+  it('refuses a file that is not a game with a reason, and plays on', async () => {
+    const { session, box } = withFiles();
+    session.start('dev', 'standard');
+    const s = session.state();
+    box.pick = 'Dear diary';
+    expect(await loadFromFile(session)).toBe(false);
+    expect(lastProblem(session)?.why).toBe('damaged');
+    expect(session.state()).toBe(s);
+  });
+
+  it('does nothing on the menus, or where the storage has no files', async () => {
+    const { session } = withFiles();
+    expect(await saveToFile(session)).toBe(false);
+    const plain = setUp().session;
+    plain.start('dev', 'standard');
+    // This storage was made without the bridge, so it has no way to a file.
+    expect(await saveToFile(plain)).toBe(false);
+    expect(lastProblem(plain)?.why).toBe('unavailable');
   });
 });
 

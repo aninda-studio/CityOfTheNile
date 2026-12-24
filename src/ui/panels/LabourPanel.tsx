@@ -6,7 +6,6 @@
 // it runs all year, the ma'at it takes.
 import {
   type GameState,
-  K,
   type LabourCategory,
   type LabourState,
   type LabourView,
@@ -146,15 +145,16 @@ function Order({ services, data }: { services: Services; data: LabourData }) {
   );
 }
 
-/** What the crews eat, in words: the rule, and today's figure from the hands at the great works. */
+/** What the crews eat, in words: the rule, and today's figure, both from the labour view. */
 function Rations({ labour }: { labour: LabourView }) {
-  const hands = Math.round(labour.rows.find((row) => row.cat === 'works')?.assigned ?? 0);
+  const cost = labour.callUpCost;
+  const hands = Math.round(cost.hands);
   return (
     <>
-      <Note>{t('panel.labour.rations', { n: Math.round(1 / K.rationsPerWorksDay) })}</Note>
+      <Note>{t('panel.labour.rations', { n: Math.round(cost.handsPerRation) })}</Note>
       <Note>
         {hands > 0
-          ? t('panel.labour.rationsToday', { hands, n: oneDecimal(hands * K.rationsPerWorksDay) })
+          ? t('panel.labour.rationsToday', { hands, n: oneDecimal(cost.rations) })
           : t('panel.labour.rationsNone')}
       </Note>
     </>
@@ -179,7 +179,7 @@ function CallUpChoice({ services, labour }: { services: Services; labour: Labour
         ))}
       </div>
       <p class="p-text" data-call-up-cost>
-        {t(`panel.labour.callUp.${labour.callUp}.d`, { n: Math.abs(K.callUpAlwaysMaat) })}
+        {t(`panel.labour.callUp.${labour.callUp}.d`, { n: Math.abs(labour.callUpCost.maatAllYear) })}
       </p>
       <Rations labour={labour} />
     </Section>

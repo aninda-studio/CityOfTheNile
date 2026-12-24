@@ -1104,7 +1104,7 @@ button:disabled {
   margin-bottom: 6px;
 }
 
-/* ---------------------------------------------------------------- menu screens and stand-ins */
+/* ---------------------------------------------------------------- menu screens */
 
 .screen {
   position: absolute;
@@ -1179,25 +1179,39 @@ button:disabled {
   color: var(--on-blue);
 }
 
-.raw-view {
-  font-size: var(--t-small);
-}
+/* ---------------------------------------------------------------- history notes */
 
-.raw-row {
-  display: grid;
-  grid-template-columns: 8em minmax(0, 1fr);
-  column-gap: var(--gap);
-  padding: 4px 0;
+/* A note on the history of the thing shown, folded behind its button until asked for. */
+.history-note {
+  margin-top: var(--gap);
   border-top: 1px solid var(--rule-light);
 }
 
-.raw-row > dt {
+.history-note-toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--t-small);
   font-weight: 600;
+  text-align: left;
 }
 
-.raw-row > dd {
-  margin: 0;
-  overflow-wrap: anywhere;
+.history-note-toggle > span {
+  flex: 1;
+  margin-left: 6px;
+}
+
+.history-note-text {
+  margin: 0 0 8px;
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--ink-soft);
 }
 
 .selftest-line {

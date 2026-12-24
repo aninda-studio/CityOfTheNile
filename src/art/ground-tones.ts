@@ -56,6 +56,11 @@ export const BANK_TONES: readonly string[] = [
   mix(RISE_EARTH, PAL.silt, 0.55),
 ];
 
+/** The lit lip of high ground, on its north and west edges. */
+export const BANK_RIM = mix(BANK_EARTH, PAL.sandLight, 0.6);
+/** The soft shade at the foot of high ground, laid twice: wide and faint, then narrower. */
+export const FOOT_SHADE = alpha(PAL.ink, 0.1);
+
 /** The bank's landward fall, between the crest's earth and the basin's silt. */
 const SLOPE_EARTH = mix(BANK_EARTH, PAL.siltDry, 0.55);
 
@@ -105,7 +110,11 @@ export function soilTone(wet: number): number {
  * `soilTone`, so whatever watches that for a change of look (the renderer's cache) sees these change too.
  */
 export function dampStep(wet: number): number {
-  const tone = soilTone(wet);
+  return dampOfTone(soilTone(wet));
+}
+
+/** The step of dampness (0 dry, 1 damp, 2 soaked) that a tone index of the basin's soil stands for. */
+export function dampOfTone(tone: number): number {
   return tone < 3 ? 0 : tone < 5 ? 1 : 2;
 }
 

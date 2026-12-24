@@ -45,17 +45,17 @@ export const M7_FAIYUM: MissionDef = {
   // wide basin that lies lower than the flood but that no water reaches until a canal is cut. The
   // plain alone cannot bear the harvest the mission asks for.
   map: {
-    w: 96,
-    h: 100,
+    w: 88,
+    h: 104,
     riverAt: 0.74,
     riverWidth: 5,
     meander: 0.4,
-    plainWest: 14,
-    plainEast: 6,
-    desertWest: 8,
+    plainWest: 10,
+    plainEast: 5,
+    desertWest: 12,
     desertEast: 4,
     marsh: 0.35,
-    mounds: 2,
+    mounds: 3,
     trees: 7,
     limestone: 4,
     granite: 0,

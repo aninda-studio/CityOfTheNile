@@ -181,8 +181,15 @@ function Sold({ services, data, partner, good, price, canOrder }: WareProps) {
   );
 }
 
+/** Why a partner does not call, in a sentence that says what would bring it. */
+function closedLine(partner: Partner): string {
+  if (partner.closed === 'needsDiscovery' && partner.needs) {
+    return t('ui.trade.closed.needsDiscovery', { name: `disc.${partner.needs}` });
+  }
+  return t(partner.closed ? `ui.trade.closed.${partner.closed}` : 'panel.trade.closed');
+}
+
 function visitLine(partner: Partner): string {
-  if (!partner.open) return t('panel.trade.closed');
   return partner.nextVisit <= 1
     ? t('panel.trade.nextVisitOne')
     : t('panel.trade.nextVisit', { n: partner.nextVisit });
@@ -192,11 +199,13 @@ function PartnerCard({ services, data, partner }: { services: Services; data: Tr
   const hasDock = data.trade.hasDock;
   const canOrder = hasDock && partner.open;
   return (
-    <li class="p-card" data-partner={partner.id}>
+    <li class="p-card" data-partner={partner.id} data-closed={partner.closed ?? undefined}>
       <div class="p-card-head">
         <span class="p-card-name">{t(`partner.${partner.id}`)}</span>
-        {hasDock ? <span class="p-card-cost">{visitLine(partner)}</span> : null}
+        {partner.open ? <span class="p-card-cost">{visitLine(partner)}</span> : null}
       </div>
+      {/* Without a dock the panel says so once, above; with one, each partner says what keeps it away. */}
+      {hasDock && !partner.open ? <Refusal>{closedLine(partner)}</Refusal> : null}
       {partner.sells.length > 0 ? (
         <>
           <h4 class="p-sub">{t('panel.trade.sells')}</h4>
@@ -251,9 +260,9 @@ function bringsLine(e: Expedition): string {
   return listOf(e.returns.map(({ good, n }) => t('panel.amount', { n, good: goodName(good) })));
 }
 
-/** Why an expedition cannot leave. "Busy" from the core covers two cases that need different words. */
+/** Why an expedition cannot leave. The core says which of its two meanings "busy" has. */
 function expeditionRefusal(e: Expedition): string {
-  if (e.why === 'busy') return t('panel.trade.exp.noHands', { n: e.workers });
+  if (e.busyWith === 'noHands') return t('panel.trade.exp.noHands', { n: e.workers });
   return t(`why.${e.why}`);
 }
 

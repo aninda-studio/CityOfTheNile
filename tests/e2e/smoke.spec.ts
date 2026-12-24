@@ -17,7 +17,8 @@ test('the page loads without errors', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await expect(page).toHaveTitle(/Civilization of the Nile/);
-  await expect(page.locator('[data-mission]').first()).toBeVisible();
+  await expect(page.locator('[data-screen="title"]')).toBeVisible();
+  await expect(page.locator('[data-act="missions"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

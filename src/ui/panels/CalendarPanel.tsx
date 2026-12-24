@@ -8,24 +8,22 @@ import {
   type DateView,
   type FloodReport,
   type FloodView,
+  floodBand,
+  floodRecord,
   type GameState,
   hudView,
   K,
+  type PastFlood,
   type SimContext,
 } from '../../core';
 import { FLOOD_LENS_MAX, FLOOD_LENS_MIN } from '../game/LensMenu';
 import { t } from '../game/text';
+import { HistoryNote } from '../history';
 import { useView } from '../hooks';
 import { Glyph } from '../icons';
 import { Sheet } from '../sheet';
 import type { PanelProps } from './index';
 import { Fact, Facts, Note, oneDecimal, Section, Told } from './parts';
-
-/** One flood of the record. */
-interface PastFlood {
-  year: number;
-  peak: number;
-}
 
 interface CalendarData {
   date: DateView;
@@ -36,37 +34,24 @@ interface CalendarData {
 
 const FLOODS_SHOWN = 5;
 
-/**
- * The date, the river and the record of floods. No view of the core lists past floods, so the record
- * is read from the state: one peak for each year that has ended, and this year's once it is known.
- */
+/** The date, the river and the record of floods, all from the core's views. */
 function calendarData(s: GameState, ctx: SimContext): CalendarData {
   const hud = hudView(s, ctx);
-  const floods = s.flood.history.map((peak, i) => ({ year: i + 1, peak }));
-  const thisYear = hud.date.year;
-  const report = hud.flood.lastReport;
-  if (floods.length < thisYear) {
-    if (hud.flood.peak !== null) floods.push({ year: thisYear, peak: hud.flood.peak });
-    else if (report && report.year === thisYear) floods.push({ year: thisYear, peak: report.peak });
-  }
-  return { date: hud.date, flood: hud.flood, floods: floods.slice(-FLOODS_SHOWN).reverse() };
+  return { date: hud.date, flood: hud.flood, floods: floodRecord(s, ctx).slice(-FLOODS_SHOWN).reverse() };
 }
 
 // ---------------------------------------------------------------- flood heights in words
 
-/** The name of a flood height on the game's scale (text keys `flood.band.*`): under 12, 12 to 16, 17 and over. */
+/** The name of a flood height on the game's scale, as a text key (`flood.band.*`). */
 export function floodBandKey(peak: number): string {
-  const cubits = Math.floor(peak + 1e-9);
-  if (cubits < 12) return 'flood.band.low';
-  if (cubits > 16) return 'flood.band.high';
-  return `flood.band.${cubits}`;
+  return `flood.band.${floodBand(peak)}`;
 }
 
 /** Gladness and better are good years; hunger and famine are lean; the two ends are trouble. */
 export function floodTone(peak: number): 'good' | 'warn' | 'bad' {
-  const cubits = Math.floor(peak + 1e-9);
-  if (cubits < 12 || cubits > 16) return 'bad';
-  return cubits >= 14 ? 'good' : 'warn';
+  const band = floodBand(peak);
+  if (band === 'low' || band === 'high') return 'bad';
+  return band >= 14 ? 'good' : 'warn';
 }
 
 // ---------------------------------------------------------------- the year ring
@@ -245,7 +230,7 @@ function PastFloods({ floods, thisYear }: { floods: PastFlood[]; thisYear: numbe
       {floods.length === 0 ? <Note>{t('panel.calendar.noFloods')}</Note> : null}
       <ul class="p-floods">
         {floods.map((flood) => {
-          const tone = floodTone(flood.peak);
+          const { tone } = flood;
           return (
             <li key={flood.year} class={`p-flood tone-${tone}`} data-flood-year={flood.year}>
               <Glyph id={tone === 'good' ? 'tick' : 'alert'} size={18} />
@@ -255,7 +240,7 @@ function PastFloods({ floods, thisYear }: { floods: PastFlood[]; thisYear: numbe
                   : t('panel.calendar.year', { n: flood.year })}
               </span>
               <span class="p-flood-peak">{t('panel.cubits', { n: oneDecimal(flood.peak) })}</span>
-              <span class="p-flood-name">{t(floodBandKey(flood.peak))}</span>
+              <span class="p-flood-name">{t(`flood.band.${flood.band}`)}</span>
             </li>
           );
         })}
@@ -319,10 +304,8 @@ export function CalendarPanel({ services, close, showLens }: PanelProps) {
       <River flood={flood} />
       <PastFloods floods={floods} thisYear={date.year} />
       <LastReport report={flood.lastReport} show={(level) => showLens({ lens: 'flood', level })} />
-      <Section title={t('panel.calendar.about')}>
-        <Note>{t('note.floodNames')}</Note>
-        <Note>{t('note.forecast')}</Note>
-      </Section>
+      {/* Whose names these are, and that the forecast is the game's own device: folded on a phone. */}
+      <HistoryNote keys={['note.floodNames', 'note.forecast']} about={t('panel.calendar.about')} />
     </Sheet>
   );
 }

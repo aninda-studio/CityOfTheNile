@@ -10,14 +10,15 @@ import { createSession, saveInBackground } from './app/session';
 import { createSettings } from './app/settings';
 import { createMemoryStore, createStorage } from './app/storage';
 import { CONTENT } from './content';
-import { App, type AppParts } from './ui/App';
+import type { Difficulty } from './core';
+import { App, type AppHandle, type AppParts } from './ui/App';
 import type { MapHandle } from './ui/game/MapCanvas';
 import './ui/theme.css';
 
 const query = new URLSearchParams(location.search);
-/** `?selftest=1`: play two years of the first mission in the real app and report (the emulator job waits for the line). */
+/** `?selftest=1`: play two years of the development mission in the real app and report (the emulator job waits for the line). */
 const selfTest = query.get('selftest') === '1';
-/** `?hooks=1`: hang the session and the map on the window, for the browser tests and the screenshot script. */
+/** `?hooks=1`: hang the session, the map and a way to start a mission by its id on the window, for the browser tests and the screenshot scripts. */
 const withHooks = query.get('hooks') === '1';
 
 const native = getNative();
@@ -31,13 +32,20 @@ saveInBackground(session, native);
 
 const parts: AppParts = { session, settings, storage, progress, native };
 const mapHandle: { current: MapHandle | null } = { current: null };
+const appHandle: { current: AppHandle | null } = { current: null };
 
 if (withHooks) {
   (window as unknown as { __nileApp?: unknown }).__nileApp = {
     services: parts,
     map: () => mapHandle.current,
+    // Starts a mission by its id and shows the play screen, as the briefing's Start button does.
+    // The answer is null, or the sentence that says why the mission could not be started.
+    start: (missionId: string, difficulty: Difficulty = 'standard'): string | null =>
+      appHandle.current ? appHandle.current.start(missionId, difficulty) : 'The app is not on the page yet.',
   };
 }
 
 const root = document.getElementById('app');
-if (root) render(<App parts={parts} selfTest={selfTest} mapHandle={mapHandle} />, root);
+if (root) {
+  render(<App parts={parts} selfTest={selfTest} mapHandle={mapHandle} appHandle={appHandle} />, root);
+}

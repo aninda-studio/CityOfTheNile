@@ -8,8 +8,9 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Progress } from '../../app/contract';
 import type { ProgressStore } from '../../app/progress';
 import type { Difficulty, GoalView, MissionDef } from '../../core';
+import { goalSentence } from '../goals';
 import { Glyph } from '../icons';
-import { DIFFICULTIES, difficultyLine, sizeLabel } from './missions';
+import { DIFFICULTIES, difficultyLine, sizeLabel, sizeLine } from './missions';
 import { t } from './text';
 import './menus.css';
 
@@ -123,7 +124,7 @@ export function GoalList({ goals, verdicts }: GoalListProps) {
           >
             <Glyph id={state === 'done' ? 'tick' : state === 'failed' ? 'cross' : 'goal'} size={20} />
             <span class="m-goal-text">
-              <span>{t(goal.line.key, goal.line.args)}</span>
+              <span>{goalSentence(goal)}</span>
               {verdicts ? <span class="m-goal-state">{t(`ui.end.goal.${state}`)}</span> : null}
             </span>
           </li>
@@ -147,8 +148,10 @@ export interface SizePickerProps {
  */
 export function SizePicker({ valleys, value, onChange }: SizePickerProps) {
   if (valleys.length < 2) return null;
+  const chosen = valleys.find((valley) => valley.id === value);
+  const line = chosen ? sizeLine(chosen) : null;
   return (
-    <section class="m-diff" aria-label={t('ui.size.title')}>
+    <section class="m-diff" data-part="size" aria-label={t('ui.size.title')}>
       <h2 class="m-label">{t('ui.size.title')}</h2>
       <div class="m-seg">
         {valleys.map((valley) => (
@@ -164,6 +167,7 @@ export function SizePicker({ valleys, value, onChange }: SizePickerProps) {
           </button>
         ))}
       </div>
+      {line ? <p class="m-note">{line}</p> : null}
     </section>
   );
 }

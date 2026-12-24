@@ -42,9 +42,10 @@ import {
   sendExpeditions,
   setCallUp,
   trade,
+  type Wanted,
   worksAskedFor,
 } from './duties';
-import { digCanal, dikeLowBuildings, fieldsOf, layStreets, markFields } from './groundwork';
+import { cutToHollow, digCanal, dikeLowBuildings, fieldsOf, layStreets, markFields } from './groundwork';
 import { CAREFUL, type Deeds, noDeeds, Sight, type StewardOptions } from './sight';
 import {
   type Bearings,
@@ -87,15 +88,49 @@ const BANK_PLOTS_FROM = 6;
 const SERVICE_NEAR = 10;
 /** Tiles from such a home within which a plot kept for the town is looked for. */
 const SERVICE_LOOK = 16;
-/** Buildings of one kind of service that are plenty: two, and one more for every forty people. */
+/**
+ * Buildings of one kind of service that are plenty: two, and one more for every seventy people. At
+ * one for every forty a town of 560 kept fourteen physicians, and had nobody left for its great work.
+ */
 const SERVICES_FOR_A_HAMLET = 2;
-const PEOPLE_PER_SERVICE = 40;
+const PEOPLE_PER_SERVICE = 70;
 /** Fishing wharves at most: the water's edge beside the town centre holds no more with a dock. */
 const WHARVES_AT_MOST = 6;
 /** Wells dug at the edge of the fields for gardens, at most. */
 const GARDEN_WELLS_AT_MOST = 2;
 const BANK_PLOT_ROWS = 8;
 const BAKERIES_AT_MOST = 5;
+/** Great works a steward takes on together; a mission that names more is climbed one at a time. */
+const WORKS_AT_ONCE = 2;
+/** Fine goods in store below which an expedition is sent for more, once the best homes ask for them. */
+const FINE_SHORT = 4;
+/** People from which a town without a dock sets its site out even before it can pay for it. */
+const DOCK_OVERDUE_PEOPLE = 150;
+/** Days in which the steward looks for a hollow to bring the flood to, and how often it looks. */
+const HOLLOW_LOOKED_FOR_UNTIL = 1100;
+const HOLLOW_EVERY = 20;
+/** Bakeries a town may come to while the crews of a great work go short of bread and beer. */
+const BAKERIES_WITH_CREWS_AT_MOST = 9;
+/** Fields sown for each bakery that bakes for the crews, and the grain it takes in a year. */
+const FIELDS_PER_CREW_BAKERY = 150;
+const GRAIN_PER_CREW_BAKERY = 900;
+/** Grain in store, and days of food, with which a town may set up another bakery for the crews. */
+const GRAIN_FOR_MORE_BREAD = 500;
+const FOOD_FOR_MORE_BREAD_DAYS = 100;
+/** Granaries at most in an ordinary town, and the people for each one beyond that in a city. */
+const GRANARIES_AT_MOST = 10;
+const PEOPLE_PER_GRANARY = 55;
+/** Granaries at most where good land still lies out of reach of every store: each opens more fields. */
+const GRANARIES_FOR_LAND_AT_MOST = 24;
+/** Woodcutters at most, and the wood in store below which a growing town sets up another. */
+const WOODCUTTERS_AT_MOST = 3;
+const WOOD_SHORT = 12;
+const PEOPLE_PER_WOODCUTTER = 150;
+/** Quarries at most while a great work waits for stone, and the stone in store that counts as waiting. */
+const QUARRIES_AT_MOST = 5;
+const STONE_SHORT = 60;
+/** Days of food a town must have in store before it opens a third quarry for a great work. */
+const FOOD_FOR_MORE_CREWS_DAYS = 80;
 /** The most of a year's food the steward lets fish, greens and meat stand for; grain is the rest. */
 const FRESH_SHARE_AT_MOST = 0.6;
 /** Workers for each building site the steward keeps in hand: a hamlet does not build three things at once. */
@@ -118,6 +153,8 @@ const ROOM_ENOUGH = 10;
  * pass 15.5 cubits to wet. They leave the crest to homes and wharves, and get a dike of their own.
  */
 const GARDEN_SAFE = 16;
+/** Days in which a ripe crop is brought in without loss: the steward sows no more than that allows. */
+const HARVEST_DAYS = 30;
 /** About when the grain comes in, as a day of the year. */
 const HARVEST_DAY = 225;
 /** Grain a careful steward counts on from one field in an ordinary year, and in a lean one. */
@@ -170,6 +207,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   const thoughts: string[] = [];
   let streetLaid = false;
   let canalsDug = 0;
+  /** Set once a canal has been ordered through to low ground that the flood did not reach. */
+  let hollowCut = false;
   let gardenWells = 0;
   /** Set once the careless steward has been frightened into thinking of food. */
   let foodMinded = false;
@@ -303,6 +342,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       ok: (x, y) => worksRows(y) && onTownBank(x, y),
     },
     { near: centre(), within: 44, apart: true, overFields: true, far: true, ok: onTownBank },
+    // Where the first homes of a town already line its bank, a wide building fits only across the
+    // bank road further along.
+    { near: centre(), within: 44, overFields: true, overRoads: true, far: true, ok: onTownBank },
   ];
 
   /**
@@ -424,6 +466,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
         // Sooner a granary on a home plot, or out among the fields, than good land left unsown.
         { ...dry, near: level, within: 16, street: true, ok: onTownBank },
         { ...dry, near: land, within: 14, apart: true, overFields: true, ok: onTownBank },
+        // In a wide plain the land that waits may lie far from any high ground: a store a cubit
+        // lower, which the steward then dikes, is better than none.
+        { near: land, within: 14, dry: opt.safeHeight - 1, apart: true, overFields: true, far: true, ok: onTownBank },
       ];
     }
     const there = (x: number, y: number): boolean => !onTownBank(x, y);
@@ -462,9 +507,15 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return !(near && far && landings.every((b) => b.built >= 1));
   }
 
+  /** The most granaries worth having: ten for a town, and more for a city that the land must feed. */
+  function granariesAtMost(): number {
+    return Math.max(GRANARIES_AT_MOST, Math.ceil(placesInHomes() / PEOPLE_PER_GRANARY));
+  }
+
   /** One granary more than there are, while good land waits for a store and none is going up. */
   function openLandGranaries(): number {
-    return fieldFrontier && !see.siteOf('granary') ? Math.min(10, see.count('granary') + 1) : 0;
+    const most = Math.max(granariesAtMost(), GRANARIES_FOR_LAND_AT_MOST);
+    return fieldFrontier && !see.siteOf('granary') ? Math.min(most, see.count('granary') + 1) : 0;
   }
 
   // ---- placing
@@ -627,7 +678,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const pastIt = until + K.daysPerYear;
     const toNextYear = (inStore + (fresh * pastIt) / K.daysPerYear + grainExpected()) / eatenBy(pastIt);
     // Fish and greens do not keep, and the stores take only so much of them: grain must carry the rest.
-    const byGrain = grainExpected() / (K.foodPerPersonDay * K.daysPerYear * (1 - FRESH_SHARE_AT_MOST));
+    // What the crews' bakeries take is not there to eat.
+    const toEat = Math.max(0, grainExpected() - crewBakeries() * GRAIN_PER_CREW_BAKERY);
+    const byGrain = toEat / (K.foodPerPersonDay * K.daysPerYear * (1 - FRESH_SHARE_AT_MOST));
     const grainMatters = see.s.stats.years.length > 0 || see.s.stats.harvestThisYear > 0;
     return Math.min(toHarvest, toNextYear, grainMatters ? byGrain : Number.POSITIVE_INFINITY);
   }
@@ -658,7 +711,18 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   function granariesWanted(): number {
     const forHarvest = Math.ceil((fieldsOf(see, Crop.Grain) * GRAIN_PER_FIELD * 1.8) / 600);
     const full = see.hud.storeUse.food > 0.85 ? see.done('granary') + 1 : 0;
-    return Math.min(10, Math.max(1, forHarvest, full));
+    return Math.min(granariesAtMost(), Math.max(1, forHarvest, full));
+  }
+
+  /**
+   * One woodcutter, and another when a town that has outgrown the first is out of wood: every better
+   * home, every boat and every expedition asks for it.
+   */
+  function woodcuttersWanted(): number {
+    const have = see.count('woodcutter');
+    const short = see.stock.wood < WOOD_SHORT && see.running('woodcutter') === have;
+    const outgrown = see.hud.people >= have * PEOPLE_PER_WOODCUTTER;
+    return Math.min(WOODCUTTERS_AT_MOST, Math.max(1, short && outgrown ? have + 1 : have));
   }
 
   function storehousesWanted(): number {
@@ -667,9 +731,26 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return Math.min(4, Math.max(1 + (see.hud.people > 150 ? 1 : 0), full ? see.done('storehouse') + 1 : 0));
   }
 
+  /** Bakeries beyond those a town keeps for itself: they bake for the crews of a great work. */
+  function crewBakeries(): number {
+    return Math.max(0, see.count('bakery') - BAKERIES_AT_MOST);
+  }
+
+  /** The harvest a main goal still asks for, in field tiles brought in within one year; 0 if none does. */
+  function fieldsAskedFor(): number {
+    let most = 0;
+    see.ctx.mission.goals.forEach((goal, i) => {
+      if (goal.k === 'fields' && !see.s.goals[i]?.done) most = Math.max(most, goal.n);
+    });
+    return most;
+  }
+
   function grainFieldsWanted(): number {
     const mouths = Math.max(see.hud.people, placesInHomes());
-    return Math.round(80 + mouths * 2.2 + see.count('bakery') * 50);
+    const forFood = Math.round(80 + mouths * 2.2 + see.count('bakery') * 50 + crewBakeries() * FIELDS_PER_CREW_BAKERY);
+    // A harvest that a goal asks for is sown with a tenth to spare, once there are hands to bring it in.
+    const hands = (see.hud.workers * K.fieldsShareMax * HARVEST_DAYS) / K.harvestWork;
+    return Math.max(forFood, Math.min(Math.round(fieldsAskedFor() * 1.1), Math.floor(hands)));
   }
 
   function flaxFieldsWanted(): number {
@@ -684,6 +765,17 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return works;
   }
 
+  /**
+   * The great works to have in hand today: all that the mission asks for or, where it offers a long
+   * ladder of them (free building), the first that does not yet stand, one at a time.
+   */
+  function worksToBegin(): BuildingId[] {
+    const works = worksWanted();
+    if (works.length <= WORKS_AT_ONCE) return works;
+    const next = works.find((work) => see.done(work) === 0);
+    return next ? [next] : [];
+  }
+
   const worksUnderWay = (): Building[] =>
     see.s.buildings.filter((b) => see.def(b.type).monument && b.built < 1);
 
@@ -692,6 +784,75 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return worksUnderWay().some((b) =>
       buildingView(see.s, see.ctx, b.id)?.work?.materials.some((m) => m.good === good && m.have < m.need),
     );
+  }
+
+  /** Units of a material that the stages in hand still need brought to their sites. */
+  function worksMissing(good: GoodId): number {
+    let missing = 0;
+    for (const b of worksUnderWay()) {
+      for (const m of buildingView(see.s, see.ctx, b.id)?.work?.materials ?? []) {
+        if (m.good === good) missing += Math.max(0, m.need - m.have);
+      }
+    }
+    return missing;
+  }
+
+  /** Materials of the stage after the one in hand that are not yet in store: a far journey is begun early. */
+  function worksWillLack(good: GoodId): boolean {
+    return worksUnderWay().some((b) => {
+      const next = see.ctx.content.monuments[b.type]?.stages[(b.stage ?? 0) + 1];
+      return next !== undefined && (next.materials[good] ?? 0) > see.stock[good];
+    });
+  }
+
+  /** True if a main goal asks for more of the good in store than there is. */
+  function goalsLack(good: GoodId): boolean {
+    return see.ctx.mission.goals.some(
+      (goal, i) => goal.k === 'stock' && goal.good === good && !see.s.goals[i]?.done && see.stock[good] < goal.n,
+    );
+  }
+
+  /** True if a workplace that the mission offers makes the good: such a good needs no journey ahead of time. */
+  function madeAtHome(good: GoodId): boolean {
+    return see.ctx.mission.allowed.buildings.some((b) => (see.def(b).production?.outputs[good] ?? 0) > 0);
+  }
+
+  /**
+   * How much the town waits for a good from afar. Pressing: a stage in hand misses more of it than is
+   * in store, or a goal asks to have it. Soon: the next stage will need it and nothing at home makes
+   * it, or the best homes ask for fine goods and there is no incense.
+   */
+  function lacksFromAfar(good: GoodId): Wanted {
+    if (worksMissing(good) > see.stock[good] || goalsLack(good)) return 2;
+    if (worksWillLack(good) && !madeAtHome(good)) return 1;
+    const fineAsked = good === 'incense' && asking('line.adviceGood.fine').length > 0;
+    return fineAsked && see.stock.incense + see.stock.jewellery < FINE_SHORT ? 1 : 0;
+  }
+
+  /**
+   * One bakery more than there are while the crews of a great work go short of bread and the grain is
+   * there to bake: a great work eats far more than the town it stands beside.
+   */
+  function bakeriesForCrews(): number {
+    const have = see.count('bakery');
+    if (worksUnderWay().length === 0 || have === 0 || have >= BAKERIES_WITH_CREWS_AT_MOST) return 0;
+    const short = see.hasAlert('unpaidRations') || see.stock.rations < RATIONS_TO_RESUME;
+    const allBaking = see.running('bakery') === have;
+    const fed = see.hud.foodDays >= FOOD_FOR_MORE_BREAD_DAYS && see.stock.grain >= GRAIN_FOR_MORE_BREAD;
+    return short && allBaking && fed ? have + 1 : 0;
+  }
+
+  /**
+   * Quarries for a great work of stone: a second once the first works, and then one more at a time
+   * while the stores stand empty of stone and the town has food and hands for another crew.
+   */
+  function quarriesForWorks(): number {
+    if (!worksLack('limestone')) return 1;
+    const have = see.count('quarry');
+    if (see.running('quarry') < have || have === 0) return Math.max(1, have);
+    if (have < 2) return 2;
+    const waiting = see.stock.limestone < STONE_SHORT && see.hud.foodDays >= FOOD_FOR_MORE_CREWS_DAYS;
+    return Math.min(QUARRIES_AT_MOST, waiting ? have + 1 : have);
   }
 
   /**
@@ -775,9 +936,13 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     more('granary', 1, forStores);
     more('brickyard', worksUnderWay().length > 0 || see.hud.people > 160 ? 2 : 1, byReeds);
     more('house', homesWanted(), () => forHome(true), roomForMoreHomes);
-    more('woodcutter', see.done('granary') > 0 ? 1 : 0, byTrees);
+    more('woodcutter', see.done('granary') > 0 ? woodcuttersWanted() : 0, byTrees);
     more('storehouse', storehousesWanted(), forStores);
-    more('dock', see.done('granary') > 0 && see.hud.people >= DOCK_FROM_PEOPLE ? 1 : 0, onBank);
+    if (see.done('granary') > 0 && see.hud.people >= DOCK_FROM_PEOPLE && see.count('dock') < 1) {
+      // A town that cannot pay for its dock sets the site out all the same: the wood then goes to it
+      // before any home is improved, and the dock is what brings more wood.
+      list.push({ type: 'dock', where: onBank, urgent: see.hud.people >= DOCK_OVERDUE_PEOPLE });
+    }
     more('nilometer', 1, onBank);
     const gardens = see.done('granary') > 0 ? Math.min(7, 1 + Math.floor(see.hud.people / 40)) : 0;
     more('garden', gardens, forGarden, roomForGardens);
@@ -803,7 +968,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       BAKERIES_AT_MOST,
       Math.floor(people / 170) + (worksUnderWay().length > 0 ? 1 : 0),
     );
-    more('bakery', see.done('shrine') > 0 || breadAsked ? 1 + bakeries : 0, forStores);
+    const forHomes = see.done('shrine') > 0 || breadAsked ? 1 + bakeries : 0;
+    more('bakery', Math.max(forHomes, bakeriesForCrews()), forStores);
     more('cemetery', see.hud.rank >= 1 ? 1 : 0, onRock);
     serviceFor(list, 'court', asking('line.advicePlace:b.court'), see.done('bakery') > 0 ? 1 : 0);
   }
@@ -815,7 +981,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const scribesAsked = asking('line.adviceScribes').length > 0;
     more('papyrusMaker', see.done('dock') > 0 || see.knows('recordKeeping') ? 1 : 0);
     more('scribes', see.stock.papyrus >= 2 ? 1 + (scribesAsked && see.running('scribes') > 0 ? 1 : 0) : 0);
-    for (const work of worksWanted()) {
+    for (const work of worksToBegin()) {
       const ready = see.hud.rank >= 1 && see.done('bakery') > 0 && see.stock.rations >= RATIONS_TO_BEGIN;
       more(work, ready ? 1 : 0, forGreatWork);
     }
@@ -825,8 +991,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     more('coppersmith', see.done('dock') > 0 ? 1 : 0);
     const stoneAsked = asking('line.adviceMaterials:good.limestone').length > 0 || worksLack('limestone');
     const templeAsked = asking('line.advicePlace:b.temple');
-    // A great work of stone eats more than one quarry cuts; the second waits for the first to work.
-    const quarries = worksLack('limestone') && see.running('quarry') > 0 ? 2 : 1;
+    // A great work of stone eats more than one quarry cuts; each new one waits for the last to work.
+    const quarries = quarriesForWorks();
     // Stone cut across the river reaches no store: the town's own bank comes first.
     more('quarry', stoneAsked || templeAsked.length > 0 ? quarries : 0, () => [
       { near: centre(), within: 60, far: true, ok: onTownBank },
@@ -926,11 +1092,16 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       streetLaid = true;
     }
     const farming = !opt.homesFirst || foodMinded;
+    // What was true of the near bank last year need not be true now: the steward looks again.
+    if (see.day % K.daysPerYear === 0) nearLandShut = false;
     if (farming && see.day % FIELDS_EVERY === 0) {
       fieldFrontier = markFields(see, grainFieldsWanted(), flaxFieldsWanted(), nearLandShut);
     }
     // A careless steward moves no earth.
     if (!opt.homesFirst) earthworks();
+    if (!opt.homesFirst && !hollowCut && see.day < HOLLOW_LOOKED_FOR_UNTIL && see.day % HOLLOW_EVERY === 7) {
+      hollowCut = cutToHollow(see);
+    }
   }
 
   function step(s: GameState, ctx: SimContext): Command[] {
@@ -954,7 +1125,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     tendGreatWorks();
     mindWorkplaces(see, worksUnderWay().length > 0);
     trade(see);
-    sendExpeditions(see, worksLack);
+    sendExpeditions(see, lacksFromAfar);
     groundwork();
     giveUpStuckSites();
     build();

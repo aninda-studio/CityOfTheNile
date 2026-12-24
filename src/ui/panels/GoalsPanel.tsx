@@ -12,11 +12,12 @@ import {
   type SimContext,
 } from '../../core';
 import { t } from '../game/text';
+import { goalSentence } from '../goals';
 import { type Services, useView } from '../hooks';
 import { Glyph } from '../icons';
 import { Sheet } from '../sheet';
 import type { PanelProps } from './index';
-import { days, goodName, Meter, Note, Refusal, Section, say, send } from './parts';
+import { days, goodName, Meter, Note, Refusal, Section, send } from './parts';
 
 interface GoalsData {
   goals: GoalView[];
@@ -39,7 +40,7 @@ const STATE_GLYPH = { done: 'tick', failed: 'cross', open: 'goal' } as const;
 function Goal({ goal }: { goal: GoalView }) {
   const state = stateOf(goal);
   const pct = Math.round(Math.min(1, Math.max(0, goal.progress)) * 100);
-  const sentence = say(goal.line);
+  const sentence = goalSentence(goal);
   return (
     <li class={`p-goal p-goal-${state}`} data-goal={state}>
       <Glyph id={STATE_GLYPH[state]} size={20} />

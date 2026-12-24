@@ -207,10 +207,32 @@ const WOOD_WANTED = 40;
 const GRAIN_BOUGHT_BELOW_DAYS = 45;
 const GRAIN_BOUGHT = 300;
 
-/** What the steward wants to buy this year, by good: wood for building, metal for the smiths. */
+/** What is kept in store beyond the dearest journey's cost in a good, so that the town can still use it. */
+const BESIDE_A_JOURNEY: Partial<Record<GoodId, number>> = { wood: 20, linen: 12 };
+
+/** The most of a good that any one of the mission's journeys costs; 0 if none asks for it. */
+function journeyCost(see: Sight, good: GoodId): number {
+  let most = 0;
+  for (const journey of see.ctx.mission.expeditions) most = Math.max(most, journey.cost[good] ?? 0);
+  return most;
+}
+
+/** What must be in store of a good for the dearest journey to leave: 0 if no journey asks for it. */
+function keptForJourneys(see: Sight, good: GoodId): number {
+  const cost = see.count('expeditionOffice') > 0 ? journeyCost(see, good) : 0;
+  return cost > 0 ? cost + (BESIDE_A_JOURNEY[good] ?? 0) : 0;
+}
+
+/**
+ * What the steward wants to buy this year, by good: wood for building, metal for the smiths, and
+ * what the king's journeys cost.
+ */
 function wantedFromAfar(see: Sight): Partial<Record<GoodId, number>> {
   const wanted: Partial<Record<GoodId, number>> = {};
-  if (see.stock.wood < WOOD_WANTED) wanted.wood = WOOD_WANTED;
+  const wood = Math.max(WOOD_WANTED, keptForJourneys(see, 'wood'));
+  if (see.stock.wood < wood) wanted.wood = wood;
+  const linen = keptForJourneys(see, 'linen');
+  if (linen > 0 && see.stock.linen < linen) wanted.linen = linen;
   // Grain is bought when the stores run low; the credit comes from what the workshops sell.
   if (see.hud.foodDays < GRAIN_BOUGHT_BELOW_DAYS) wanted.grain = see.stock.grain + GRAIN_BOUGHT;
   if (see.count('coppersmith') > 0) wanted.copper = 12;
@@ -230,7 +252,8 @@ export function trade(see: Sight): void {
   const wanted = wantedFromAfar(see);
   for (const partner of view.partners) {
     if (!partner.open) continue;
-    for (const [good, keep] of KEEP_WHEN_SELLING) {
+    for (const [good, least] of KEEP_WHEN_SELLING) {
+      const keep = Math.max(least, keptForJourneys(see, good) + least);
       if (!partner.buys.some((b) => b.good === good) || has(partner.id, good, 'export', keep)) continue;
       if (see.send({ t: 'order', partner: partner.id, good, mode: 'export', amount: keep }))
         see.deeds.ordersSet += 1;
@@ -252,6 +275,13 @@ export function trade(see: Sight): void {
 const EXPEDITIONS_EVERY = 5;
 /** Days of food below which no crew is sent away with rations. */
 const NO_EXPEDITION_BELOW_DAYS = 60;
+/**
+ * The share of the workers that may be away at once. Every journey takes its people for months: with
+ * four parties gone together a town had nobody left to bring the harvest in.
+ */
+const AWAY_SHARE_AT_MOST = 0.3;
+/** Bread and beer that must be left in store when a party has taken its rations. */
+const RATIONS_LEFT_AT_HOME = 30;
 /** A workshop's raw material is fetched from afar when fewer than this many are in store. */
 const FETCH_BELOW = 8;
 
@@ -260,21 +290,47 @@ function workshopsUse(see: Sight, good: GoodId): boolean {
   return see.s.buildings.some((b) => b.built >= 1 && (see.def(b.type).production?.inputs?.[good] ?? 0) > 0);
 }
 
+/** How much a journey's cargo is wanted: not at all, soon, or by work that waits for it today. */
+export type Wanted = 0 | 1 | 2;
+
 /**
  * Sends an expedition for what the town cannot make or buy: metal for a workshop that stands idle
- * for want of it, and whatever a great work lacks (`lacks` is the steward's reading of its sites).
+ * for want of it, and whatever a great work or a goal lacks (`lacks` is the steward's reading of
+ * them). A journey that work waits for today goes first, and while it waits for its own cost to be
+ * gathered no lesser journey may spend the same goods.
  */
-export function sendExpeditions(see: Sight, lacks: (good: GoodId) => boolean): void {
+export function sendExpeditions(see: Sight, lacks: (good: GoodId) => Wanted): void {
   if (see.ctx.mission.expeditions.length === 0 || see.day % EXPEDITIONS_EVERY !== 2) return;
   if (see.hud.foodDays < NO_EXPEDITION_BELOW_DAYS) return;
-  for (const journey of tradeView(see.s, see.ctx).expeditions) {
-    if (!journey.open) continue;
-    const wanted = journey.returns.some(
-      ({ good }) => lacks(good) || (workshopsUse(see, good) && see.stock[good] < FETCH_BELOW),
-    );
-    if (wanted && see.send({ t: 'expedition', dest: journey.id })) {
-      see.deeds.expeditions += 1;
-      return;
+  const journeys = tradeView(see.s, see.ctx).expeditions;
+  let away = 0;
+  for (const journey of journeys) if (journey.daysLeft >= 0) away += journey.workers;
+  const mayBeAway = Math.floor(see.hud.people * K.workerShare * AWAY_SHARE_AT_MOST);
+  const wanted = (journey: (typeof journeys)[number]): Wanted => {
+    let most: Wanted = 0;
+    for (const { good } of journey.returns) {
+      const forShops = workshopsUse(see, good) && see.stock[good] < FETCH_BELOW ? 1 : 0;
+      most = Math.max(most, lacks(good), forShops) as Wanted;
+    }
+    return most;
+  };
+  const held = new Set<GoodId>();
+  for (const journey of journeys) {
+    if (wanted(journey) < 2 || journey.daysLeft >= 0 || journey.why !== 'noGoods') continue;
+    for (const { good } of journey.cost) held.add(good);
+    if (see.stock.rations < journey.rations + RATIONS_LEFT_AT_HOME) held.add('rations');
+  }
+  for (const pressing of [2, 1]) {
+    for (const journey of journeys) {
+      if (wanted(journey) !== pressing || !journey.open || away + journey.workers > mayBeAway) continue;
+      // The crews at home are paid from the same bread: a journey must leave them some.
+      if (see.stock.rations - journey.rations < RATIONS_LEFT_AT_HOME) continue;
+      const spendsHeld = held.has('rations') || journey.cost.some(({ good }) => held.has(good));
+      if (pressing < 2 && spendsHeld) continue;
+      if (see.send({ t: 'expedition', dest: journey.id })) {
+        see.deeds.expeditions += 1;
+        return;
+      }
     }
   }
 }

@@ -9,7 +9,7 @@
 // is what keeps them from looking like a row of square tiles.
 import { Feature, type MapState } from '../core/types';
 import { type Ctx2D, lineW, vary } from './brush';
-import { drawField } from './cover-fields';
+import { drawField, isField } from './cover-fields';
 import {
   CANAL_BED_DX,
   CANAL_BED_DY,
@@ -21,8 +21,9 @@ import {
   traceStripOutline,
   traceTrack,
 } from './cover-lines';
+import { isHighGround } from './ground';
 import { clipToRegion } from './ground-shape';
-import { alpha, mix } from './ground-tones';
+import { alpha, BANK_RIM, FOOT_SHADE, mix } from './ground-tones';
 import { PAL } from './palette';
 
 const TAU = Math.PI * 2;
@@ -98,6 +99,63 @@ function drawFields(v: View): void {
   eachTile(v, (x, y, i, x0, y0) => {
     if (v.map.crop[i]) drawField(v.c, v.map, x, y, x0, y0, v.s);
   });
+}
+
+/** How far the soft shade at the foot of high ground reaches over a field, in two strengths. */
+const STEP_SHADE: readonly number[] = [0.24, 0.12];
+
+/** Adds a strip `depth` deep along side q (0 north, 1 east, 2 south, 3 west) of the tile at (x0, y0). */
+function sideStrip(c: Ctx2D, q: number, x0: number, y0: number, s: number, depth: number): void {
+  if (q === 0) c.rect(x0, y0, s, depth);
+  else if (q === 1) c.rect(x0 + s - depth, y0, depth, s);
+  else if (q === 2) c.rect(x0, y0 + s - depth, s, depth);
+  else c.rect(x0, y0, depth, s);
+}
+
+/**
+ * A field laid against high ground (the crest of the bank, a rise, a mound) is painted over the shade
+ * at its foot and over the tongues of its edge, which would leave that side of the high ground
+ * ruler-straight and flat. So the step is drawn again along the field's edge: the soft shade of the
+ * foot; the shadow the high ground casts where it lies to the north or west; its lit lip, on the baulk,
+ * where it lies to the south or east. `pass` 0 and 1 are the soft shade, 2 the shadow, 3 the lip.
+ */
+function traceFieldSteps(v: View, pass: number): boolean {
+  const { c, s, map } = v;
+  let any = false;
+  c.beginPath();
+  eachTile(v, (x, y, i, x0, y0) => {
+    if (!map.crop[i] || isHighGround(map, x, y)) return;
+    for (let q = 0; q < 4; q++) {
+      const nx = x + (q === 1 ? 1 : q === 3 ? -1 : 0);
+      const ny = y + (q === 0 ? -1 : q === 2 ? 1 : 0);
+      if (!isHighGround(map, nx, ny) || isField(map, nx, ny)) continue;
+      const lit = q === 1 || q === 2;
+      if (pass < 2) sideStrip(c, q, x0, y0, s, s * (STEP_SHADE[pass] ?? 0));
+      else if (pass === 2 && !lit) sideStrip(c, q, x0, y0, s, s * (q === 0 ? 0.13 : 0.1));
+      else if (pass === 3 && lit) sideStrip(c, q, x0, y0, s, Math.max(1, Math.round(s * 0.06)));
+      else continue;
+      any = true;
+    }
+  });
+  return any;
+}
+
+function drawFieldSteps(v: View): void {
+  const { c } = v;
+  // Nearly every block has no field against high ground: the first pass finds that out.
+  if (!traceFieldSteps(v, 0)) return;
+  c.fillStyle = FOOT_SHADE;
+  c.fill();
+  traceFieldSteps(v, 1);
+  c.fill();
+  if (traceFieldSteps(v, 2)) {
+    c.fillStyle = PAL.shade;
+    c.fill();
+  }
+  if (traceFieldSteps(v, 3)) {
+    c.fillStyle = BANK_RIM;
+    c.fill();
+  }
 }
 
 // ---------------------------------------------------------------- roads
@@ -385,6 +443,7 @@ export function drawGroundCover(
   c.save();
   clipToRegion(c, map, rx, ry, rw, rh, tile);
   drawFields(v);
+  drawFieldSteps(v);
   drawCanals(v);
   drawRoads(v);
   drawDikes(v);

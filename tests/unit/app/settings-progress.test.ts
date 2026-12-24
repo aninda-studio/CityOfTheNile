@@ -195,7 +195,12 @@ describe('progress', () => {
   });
 
   it('opens the first two missions always and each later one when the one before is won', () => {
-    const missions = ['a', 'b', 'c', 'd'].map((id, order) => ({ ...DEV_MISSION, id, order: 4 - order }));
+    const missions = ['a', 'b', 'c', 'd'].map((id, order) => ({
+      ...DEV_MISSION,
+      hidden: false,
+      id,
+      order: 4 - order,
+    }));
     const content: Content = { ...CONTENT, missions };
     // Order is by the mission's number, not by its place in the list: d, c, b, a.
     const open = (p: Progress) => ['d', 'c', 'b', 'a'].map((id) => missionOpen(content, p, id));

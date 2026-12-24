@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The self-test (`?selftest=1`). It plays two game years of the first mission inside the real app
+// The self-test (`?selftest=1`). It plays two game years of the development mission inside the real app
 // with a small script of its own, draws a frame every thirty days through the app's own renderer,
 // saves, loads and compares, looks for numbers that have gone wrong, and writes one console line
 // that the Android emulator test waits for:
@@ -9,7 +9,7 @@
 //   NILE_SELFTEST FAIL {"people":0,"days":212,"frames":7,"ms":900,"reason":"..."}
 import type { BuildingId, GameState, MissionDef, SimContext } from '../core';
 import { cardView, checkPaint, checkPlacement, floodHeights, serialize, tileView } from '../core';
-import type { Session } from './contract';
+import type { SaveSlot, Session } from './contract';
 import { fastForward, lastProblem } from './session';
 
 export interface SelfTestReport {
@@ -84,9 +84,15 @@ function breathe(): Promise<void> {
   });
 }
 
-/** The mission the campaign begins with (with only the development mission in the content, that one). */
-function firstMission(session: Session): MissionDef | null {
-  return [...session.content.missions].sort((a, b) => a.order - b.order)[0] ?? null;
+/**
+ * The mission the test plays: the development mission, by its id. It is a fixture made for this (a
+ * plain valley with everything allowed, hidden from players), so the test does not change when the
+ * campaign does.
+ */
+export const SELF_TEST_MISSION = 'dev';
+
+function testMission(session: Session): MissionDef | null {
+  return session.content.missions.find((m) => m.id === SELF_TEST_MISSION) ?? null;
 }
 
 function play(session: Session): Play {
@@ -245,12 +251,18 @@ function faultIn(s: GameState): string | null {
   return null;
 }
 
+/**
+ * Where the test saves: a named place, which takes a game in any state (the automatic save refuses
+ * a mission that has ended).
+ */
+const TEST_SLOT: SaveSlot = 'slot1';
+
 /** Saves, loads and compares. Returns what went wrong, or null. */
 function saveAndLoadFault(session: Session): string | null {
   const before = serialize(play(session).s);
-  if (!session.save('auto'))
+  if (!session.save(TEST_SLOT))
     return `The game could not be saved (${lastProblem(session)?.why ?? 'unknown'}).`;
-  if (!session.load('auto')) {
+  if (!session.load(TEST_SLOT)) {
     const problem = lastProblem(session);
     return `The saved game could not be loaded (${problem?.message ?? problem?.why ?? 'unknown'}).`;
   }
@@ -273,8 +285,8 @@ async function playThrough(
   tally: Tally,
   t0: number,
 ): Promise<string | null> {
-  const mission = firstMission(session);
-  if (!mission) return 'The game has no mission to play.';
+  const mission = testMission(session);
+  if (!mission) return `The game has no mission "${SELF_TEST_MISSION}" to play.`;
   session.start(mission.id, 'standard');
   session.setSpeed(0);
   const script = createScript(session);
@@ -298,8 +310,8 @@ async function playThrough(
 
 /**
  * Runs the self-test on the given session and writes its one line to the console. `renderFrame`
- * draws the map as the play screen does. It uses the automatic save slot, so the app should give it
- * a session whose saves the player will not miss.
+ * draws the map as the play screen does. It saves into the first named place, so the app should
+ * give it a session whose saves the player will not miss.
  */
 export async function runSelfTest(session: Session, renderFrame: () => void): Promise<SelfTestReport> {
   const t0 = clock();

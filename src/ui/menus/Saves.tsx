@@ -3,10 +3,12 @@
 // The places a game is kept in, as a list to save into or to load from. Each place shows its game
 // (the mission, the date in the game, how many people and when it was saved), or says that it is
 // empty or cannot be read. Saving over a game and loading one ask first; the answer, and the reason
-// for a refusal, appear under the place that was touched.
+// for a refusal, appear under the place that was touched. Under the places, the game in play can be
+// written to a file, or a game read from one, so that a town can be kept outside the app or carried
+// to another device.
 import { useState } from 'preact/hooks';
 import type { SaveSlot } from '../../app/contract';
-import { lastProblem } from '../../app/session';
+import { lastProblem, loadFromFile, saveToFile } from '../../app/session';
 import type { SlotStatus, StorageVerdict } from '../../app/storage';
 import { feedback, type Services } from '../hooks';
 import { Glyph } from '../icons';
@@ -26,9 +28,12 @@ export function whyLine(verdict: StorageVerdict | null): string {
 
 const placeName = (slot: SaveSlot): string => t(`ui.save.slot.${slot}`);
 
+/** A file stands beside the places in the list and has the same line of answer under it. */
+type Place = SaveSlot | 'file';
+
 /** What was last said under a place: that it worked, or why it did not. */
 interface Said {
-  slot: SaveSlot;
+  slot: Place;
   text: string;
   good: boolean;
 }
@@ -66,6 +71,23 @@ export function SaveList({ services, mode, loaded }: SaveListProps) {
     }
     feedback(services, 'refuse', 'reject');
     setSaid({ slot, good: false, text: whyLine(lastProblem(session)) });
+  }
+
+  /**
+   * To a file, or from one. The device's own file dialog does the asking, so there is no second
+   * question here; closing it without choosing is said plainly, since nothing has changed.
+   */
+  async function file(): Promise<void> {
+    setAsking(null);
+    setSaid(null);
+    feedback(services, 'tap', 'tick');
+    const good = mode === 'save' ? await saveToFile(session) : await loadFromFile(session);
+    if (good && mode === 'load') {
+      loaded();
+      return;
+    }
+    feedback(services, good ? 'place' : 'refuse', good ? 'confirm' : 'reject');
+    setSaid({ slot: 'file', good, text: good ? t('ui.file.saved') : whyLine(lastProblem(session)) });
   }
 
   function touch(status: SlotStatus): void {
@@ -113,19 +135,36 @@ export function SaveList({ services, mode, loaded }: SaveListProps) {
               </div>
             </div>
           ) : null}
-          {said?.slot === status.slot ? (
-            <p
-              class={`m-said ${said.good ? 'tone-good' : 'tone-bad'}`}
-              role="status"
-              data-said={said.good ? 'good' : 'bad'}
-            >
-              <Glyph id={said.good ? 'tick' : 'alert'} size={20} />
-              <span>{said.text}</span>
-            </p>
-          ) : null}
+          {said?.slot === status.slot ? <SaidLine said={said} /> : null}
         </li>
       ))}
+      <li class="m-slot m-slot-file">
+        <button
+          type="button"
+          class="btn m-wide"
+          data-act={mode === 'save' ? 'save-file' : 'load-file'}
+          onClick={file}
+        >
+          {t(mode === 'save' ? 'ui.file.save' : 'ui.file.load')}
+        </button>
+        <p class="m-note">{t(mode === 'save' ? 'ui.file.save.for' : 'ui.file.load.for')}</p>
+        {said?.slot === 'file' ? <SaidLine said={said} /> : null}
+      </li>
     </ul>
+  );
+}
+
+/** What was said under a place: a tick and the news, or a warning sign and the reason. */
+function SaidLine({ said }: { said: Said }) {
+  return (
+    <p
+      class={`m-said ${said.good ? 'tone-good' : 'tone-bad'}`}
+      role="status"
+      data-said={said.good ? 'good' : 'bad'}
+    >
+      <Glyph id={said.good ? 'tick' : 'alert'} size={20} />
+      <span>{said.text}</span>
+    </p>
   );
 }
 

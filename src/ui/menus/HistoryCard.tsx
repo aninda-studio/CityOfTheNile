@@ -38,6 +38,21 @@ export function SourceWorks({ group }: { group: SourceGroup }) {
   );
 }
 
+/** A mission's own sources: the text holds one citation to a line, and they are shown as a list. */
+function Citations({ text }: { text: string }) {
+  const works = text
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return (
+    <ul class="m-works" data-part="own-sources">
+      {works.map((work) => (
+        <li key={work}>{work}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** The card's contents, for a sheet or a page. */
 export function HistoryBody({ mission }: { mission: MissionDef }) {
   const parts = PARTS.filter((part) => hasText(`${mission.text}.${part}`));
@@ -69,7 +84,7 @@ export function HistoryBody({ mission }: { mission: MissionDef }) {
       ) : null}
       <section class="m-section" data-part="sources">
         <h3 class="m-label">{t('ui.history.sources')}</h3>
-        {ownSources ? <Paragraphs text={ownSources} class="m-note" /> : null}
+        {ownSources ? <Citations text={ownSources} /> : null}
         {groups.map((group) => (
           <div key={group.title} class="m-entry">
             <h4 class="m-entry-name">{t(group.title)}</h4>

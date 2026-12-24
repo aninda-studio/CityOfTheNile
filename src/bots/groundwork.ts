@@ -317,6 +317,91 @@ export function digCanal(see: Sight, nth: number): boolean {
   return painted > 0;
 }
 
+// ---------------------------------------------------------------- a hollow beyond a ridge
+
+/** Soil this low, in cubits, would be under an ordinary flood if the water could reach it. */
+const HOLLOW_LOW = 13;
+/** A hollow smaller than this many tiles is not worth a canal (and may be the inside of a dike). */
+const HOLLOW_SMALLEST = 80;
+/** The widest ridge the steward cuts through, in tiles. */
+const RIDGE_WIDEST = 6;
+/** Quarter cubits to the cubit: the map keeps its heights in quarters. */
+const QUARTERS = 4;
+
+/** One way through a ridge: the tiles to dig, in a single row, from flooded ground to the hollow. */
+interface Cut {
+  tiles: number[];
+  rowsFromTown: number;
+}
+
+/**
+ * Orders a canal through to low ground that the flood does not reach because higher ground lies
+ * between: the basin of the lake country behind its ridge of sand. The steward reads the height of the
+ * land here, as a player reads the hollow drawn on the map and the flood lens that leaves it dry. The
+ * cut is made where the ridge is narrowest, in the row nearest the town among those. Returns true if
+ * a canal was ordered.
+ */
+export function cutToHollow(see: Sight): boolean {
+  const { s, land, opt } = see;
+  const map = s.map;
+  const floods = floodHeights(map);
+  const stranded = (i: number): boolean =>
+    map.terrain[i] === Terrain.Soil && map.elev[i] <= HOLLOW_LOW * QUARTERS && floods[i] > opt.fieldHeight + 1;
+  let hollow = 0;
+  for (let i = 0; i < map.terrain.length; i++) if (stranded(i) && map.bld[i] === 0) hollow += 1;
+  if (hollow < HOLLOW_SMALLEST) return false;
+  let best: Cut | null = null;
+  for (let y = 1; y < map.h - 1; y++) {
+    for (let x = 0; x < map.w; x++) {
+      const from = y * map.w + x;
+      if (floods[from] > opt.fieldHeight || map.terrain[from] === Terrain.Water) continue;
+      for (const dir of [-1, 1]) {
+        const cut = ridgeCut(see, floods, x, y, dir, stranded);
+        if (!cut) continue;
+        const rowsFromTown = Math.abs(y - land.centre.y);
+        const better =
+          !best ||
+          cut.length < best.tiles.length ||
+          (cut.length === best.tiles.length && rowsFromTown < best.rowsFromTown);
+        if (better) best = { tiles: cut, rowsFromTown };
+      }
+    }
+  }
+  if (!best) return false;
+  const painted = paint(see, 'canal', best.tiles);
+  see.deeds.canalTiles += painted;
+  return painted > 0;
+}
+
+/**
+ * The tiles of a cut that starts beside a flooded tile and runs along its row in one direction: bare
+ * natural ground too high for the flood, at most `RIDGE_WIDEST` of it, ending on the first tile of the
+ * hollow. Null if the row does not lead to a hollow that way.
+ */
+function ridgeCut(
+  see: Sight,
+  floods: ArrayLike<number>,
+  x0: number,
+  y: number,
+  dir: number,
+  stranded: (i: number) => boolean,
+): number[] | null {
+  const map = see.s.map;
+  const tiles: number[] = [];
+  for (let step = 1; step <= RIDGE_WIDEST + 1; step++) {
+    const x = x0 + dir * step;
+    if (x < 0 || x >= map.w) return null;
+    const i = y * map.w + x;
+    const bare = map.bld[i] === 0 && map.feature[i] === Feature.None && map.plan[i] === 0;
+    if (!bare) return null;
+    if (stranded(i)) return tiles.length > 0 ? [...tiles, i] : null;
+    const ridge = map.terrain[i] === Terrain.Sand || map.terrain[i] === Terrain.Soil;
+    if (!ridge || floods[i] <= see.opt.fieldHeight) return null;
+    tiles.push(i);
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------- dikes
 
 /** True if flood water would harm this building. */

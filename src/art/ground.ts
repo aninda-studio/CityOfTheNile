@@ -22,19 +22,22 @@ import {
   type TileTest,
   traceAreaEdge,
   traceAreaTile,
+  traceBandTile,
   traceCornerPatch,
   traceCornerPiece,
   traceSideLobe,
 } from './ground-shape';
 import {
   alpha,
-  BANK_EARTH,
   BANK_LINE,
+  BANK_RIM,
   BANK_TONES,
   bankTone,
   CHANNEL_BED,
   CHANNEL_DAMP,
+  dampOfTone,
   dampStep,
+  FOOT_SHADE,
   MARSH_TONES,
   mix,
   ROCK_TONES,
@@ -89,10 +92,8 @@ const SOFT: readonly boolean[] = [false, false, false, false, true, true, false,
 const PAD = 3;
 
 const TAU = Math.PI * 2;
-/** The lit lip of high ground, on its north and west edges. */
-const BANK_RIM = mix(BANK_EARTH, PAL.sandLight, 0.6);
-/** The soft shade at the foot of high ground, laid twice: wide and faint, then narrower. */
-const FOOT_SHADE = alpha(PAL.ink, 0.1);
+/** How far each of the two reaches from the foot, as a share of a tile. */
+const FOOT_DEPTHS: readonly number[] = [0.42, 0.23];
 const DRY_TUFT = mix(PAL.reed, PAL.stubble, 0.5);
 const DRY_TUFT_DARK = mix(PAL.marshDark, PAL.stubble, 0.4);
 const PEBBLE = mix(PAL.rockLight, PAL.limestoneShade, 0.5);
@@ -112,6 +113,8 @@ interface View {
   ww: number;
   cls: Uint8Array;
   tone: Uint8Array;
+  /** For each class, the tones found in the window, one bit a tone: nothing else needs painting. */
+  seen: Uint8Array;
 }
 
 type TileFn = (x: number, y: number, x0: number, y0: number, x1: number, y1: number) => void;
@@ -142,6 +145,16 @@ function groundClass(map: MapState, x: number, y: number): number {
   return t === Terrain.Rock ? G.Rock : G.Sand;
 }
 
+/**
+ * Whether tile (x, y) is high soil: the crest of the river bank, a rise in the basin or a settlement's
+ * mound. The ground cover asks, to draw the step again where a field is laid against it.
+ */
+export function isHighGround(map: MapState, x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= map.w || y >= map.h) return false;
+  const i = y * map.w + x;
+  return map.terrain[i] === Terrain.Soil && (map.elev[i] ?? 0) >= BANK_QC;
+}
+
 function groundTone(map: MapState, cls: number, i: number): number {
   const elev = map.elev[i] ?? 0;
   if (cls === G.Basin) return soilTone(map.wet[i] ?? 0);
@@ -158,17 +171,20 @@ function makeView(map: MapState, rx: number, ry: number, rw: number, rh: number,
   const wh = rh + PAD * 2;
   const cls = new Uint8Array(ww * wh);
   const tone = new Uint8Array(ww * wh);
+  const seen = new Uint8Array(G.Rock + 1);
   for (let j = 0; j < wh; j++) {
     for (let i = 0; i < ww; i++) {
       // Beyond the map the nearest tile repeats, so that no shore or cliff is drawn along the map's edge.
       const x = clamp(rx - PAD + i, 0, map.w - 1);
       const y = clamp(ry - PAD + j, 0, map.h - 1);
       const k = groundClass(map, x, y);
+      const t = groundTone(map, k, y * map.w + x);
       cls[j * ww + i] = k;
-      tone[j * ww + i] = groundTone(map, k, y * map.w + x);
+      tone[j * ww + i] = t;
+      seen[k] = (seen[k] ?? 0) | (1 << t);
     }
   }
-  return { map, rx, ry, rw, rh, tile, ww, cls, tone };
+  return { map, rx, ry, rw, rh, tile, ww, cls, tone, seen };
 }
 
 function clsAt(v: View, x: number, y: number): number {
@@ -200,8 +216,32 @@ function blob(c: Ctx2D, x: number, y: number, rx: number, ry: number): void {
 // ---------------------------------------------------------------- layers
 
 /**
+ * The outer corners of tile (x, y), a tile of class k, that stay square although the ground on both
+ * their sides is lower: those with open water on one side and land on the other. The shore runs
+ * straight on past such a corner, so rounding it would only bare a wedge of the lower land, with a hard
+ * right angle, between the corner and the river. One bit a corner, as `traceAreaTile` takes them.
+ */
+function squareCorners(v: View, k: number, x: number, y: number): number {
+  let mask = 0;
+  for (let q = 0; q < 4; q++) {
+    const ca = clsAt(v, x + neighbourDx(q + 3), y + neighbourDy(q + 3));
+    const cb = clsAt(v, x + neighbourDx(q), y + neighbourDy(q));
+    if (ca < k && cb < k && ca < G.Marsh !== cb < G.Marsh) mask |= 1 << q;
+  }
+  return mask;
+}
+
+/** The corner of tile (x, y), a tile of class k, that is rounded with a whole tile's radius; -1 if none is. */
+function softCornerOf(v: View, k: number, x: number, y: number): number {
+  if (!SOFT[k]) return -1;
+  const corner = softCorner((ax, ay) => clsAt(v, ax, ay) >= k, x, y);
+  return corner >= 0 && (squareCorners(v, k, x, y) & (1 << corner)) !== 0 ? -1 : corner;
+}
+
+/**
  * Adds the tongues with which a tile of class k bulges over the lower land beside it. A side that ends
  * at an outer corner of the area gets a short tongue, so that the rounded corner keeps its shape.
+ * `sides` leaves sides out (bit 0 north, 1 east, 2 south, 3 west; all four unless given).
  */
 function traceLobes(
   c: Ctx2D,
@@ -213,13 +253,15 @@ function traceLobes(
   y0: number,
   x1: number,
   y1: number,
+  sides = 15,
 ): void {
   const reach = LOBE_DEPTH[k] ?? 0;
   if (reach <= 0) return;
   // A corner rounded with a whole tile's radius has drawn back from both its sides: no tongues there.
-  if (SOFT[k] && softCorner((ax, ay) => clsAt(v, ax, ay) >= k, x, y) >= 0) return;
+  if (softCornerOf(v, k, x, y) >= 0) return;
   const s = v.tile;
   for (let q = 0; q < 4; q++) {
+    if ((sides & (1 << q)) === 0) continue;
     const across = clsAt(v, x + neighbourDx(q), y + neighbourDy(q));
     // No tongue over higher ground, over the same ground, or out into the river.
     if (across >= k || across < G.Marsh) continue;
@@ -244,6 +286,10 @@ function traceLobes(
 /**
  * Adds what tile (x, y) contributes to the layer of class k in tone t (any tone if t is negative);
  * returns whether it added anything.
+ *
+ * With `lx` and `ly` the layer is laid that many pixels to the south-east of its place (see
+ * `fillRaised`). A piece is not moved towards open water that lies right beside it, so that the layer
+ * never spills over the shore; over any other ground a pixel or two more of it does no harm.
  */
 function traceClassTile(
   c: Ctx2D,
@@ -257,12 +303,17 @@ function traceClassTile(
   y0: number,
   x1: number,
   y1: number,
+  lx = 0,
+  ly = 0,
 ): boolean {
   const own = clsAt(v, x, y);
   if (own === k) {
     if (t >= 0 && toneAt(v, x, y) !== t) return false;
-    traceAreaTile(c, atLeast, x, y, x0, y0, x1, y1, SOFT[k]);
-    traceLobes(c, v, k, x, y, x0, y0, x1, y1);
+    const sx = lx !== 0 && clsAt(v, x + 1, y) >= G.Marsh ? lx : 0;
+    const sy = ly !== 0 && clsAt(v, x, y + 1) >= G.Marsh ? ly : 0;
+    const square = squareCorners(v, k, x, y);
+    traceAreaTile(c, atLeast, x, y, x0 + sx, y0 + sy, x1 + sx, y1 + sy, SOFT[k], square);
+    traceLobes(c, v, k, x, y, x0 + sx, y0 + sy, x1 + sx, y1 + sy);
     return true;
   }
   let drew = false;
@@ -277,25 +328,33 @@ function traceClassTile(
     // corner will be rounded off, needs this class painted underneath that corner.
     // (Only if the tile diagonally across is as high: see traceAreaTile.)
     const wraps = own < k && Math.min(ca, cb) === k && clsAt(v, x + diagonalDx(q), y + diagonalDy(q)) >= k;
-    const under = own > k && ca < own && cb < own && Math.max(ca, cb) === k;
+    // (And not under a corner that stays square: see squareCorners.)
+    const under = own > k && ca < own && cb < own && Math.max(ca, cb) === k && ca < G.Marsh === cb < G.Marsh;
     if (!wraps && !under) continue;
     if (t >= 0 && (ca === k ? toneAt(v, ax, ay) : toneAt(v, bx, by)) !== t) continue;
-    if (wraps) traceCornerPiece(c, q, x0, y0, x1, y1);
-    else if (SOFT[own]) c.rect(x0, y0, x1 - x0, y1 - y0);
+    if (wraps) {
+      // A sliver in a corner of a water tile moves only away from that water.
+      const wet = own < G.Marsh;
+      const sx = wet && (q === 0 || q === 3) ? 0 : lx;
+      const sy = wet && q < 2 ? 0 : ly;
+      traceCornerPiece(c, q, x0 + sx, y0 + sy, x1 + sx, y1 + sy);
+    } else if (softCornerOf(v, own, x, y) === q) c.rect(x0, y0, x1 - x0, y1 - y0);
     else traceCornerPatch(c, q, x0, y0, x1, y1);
     drew = true;
   }
   return drew;
 }
 
-function fillClass(c: Ctx2D, v: View, k: number): void {
+function fillClass(c: Ctx2D, v: View, k: number, lx = 0, ly = 0): void {
   const tones = CLASS_TONES[k] ?? [];
   const atLeast: TileTest = (x, y) => clsAt(v, x, y) >= k;
+  const seen = v.seen[k] ?? 0;
   for (let t = 0; t < tones.length; t++) {
+    if ((seen & (1 << t)) === 0) continue;
     let any = false;
     c.beginPath();
     eachTile(v, (x, y, x0, y0, x1, y1) => {
-      if (traceClassTile(c, v, k, t, atLeast, x, y, x0, y0, x1, y1)) any = true;
+      if (traceClassTile(c, v, k, t, atLeast, x, y, x0, y0, x1, y1, lx, ly)) any = true;
     });
     if (!any) continue;
     c.fillStyle = tones[t] ?? PAL.sand;
@@ -307,9 +366,11 @@ function fillClass(c: Ctx2D, v: View, k: number): void {
 function traceClassArea(c: Ctx2D, v: View, k: number, edge: boolean): void {
   const atLeast: TileTest = (x, y) => clsAt(v, x, y) >= k;
   eachTile(v, (x, y, x0, y0, x1, y1) => {
-    if (clsAt(v, x, y) > k) return;
-    if (edge) traceAreaEdge(c, atLeast, x, y, x0, y0, x1, y1);
-    else traceAreaTile(c, atLeast, x, y, x0, y0, x1, y1);
+    const own = clsAt(v, x, y);
+    if (own > k) return;
+    const square = own === k ? squareCorners(v, k, x, y) : 0;
+    if (edge) traceAreaEdge(c, atLeast, x, y, x0, y0, x1, y1, square);
+    else traceAreaTile(c, atLeast, x, y, x0, y0, x1, y1, false, square);
   });
 }
 
@@ -319,14 +380,6 @@ function traceClassShape(c: Ctx2D, v: View, k: number): void {
   eachTile(v, (x, y, x0, y0, x1, y1) => {
     traceClassTile(c, v, k, -1, atLeast, x, y, x0, y0, x1, y1);
   });
-}
-
-/** Clips to the land, with its rounded shores, so that what is painted next stays off the river. */
-function clipToLand(c: Ctx2D, v: View): void {
-  const land: TileTest = (x, y) => clsAt(v, x, y) >= G.Marsh;
-  c.beginPath();
-  eachTile(v, (x, y, x0, y0, x1, y1) => traceAreaTile(c, land, x, y, x0, y0, x1, y1));
-  c.clip();
 }
 
 function castShade(c: Ctx2D, v: View, k: number, dx: number, dy: number, colour: string): void {
@@ -351,46 +404,148 @@ function strokeClassEdge(c: Ctx2D, v: View, k: number, colour: string, width: nu
 }
 
 /**
- * A skirt of dry earth round all soil that stands above the basin, painted before the bank's fall:
- * where the fall lies between crest and basin it disappears under it, and round a rise, which has no
- * fall of its own, it rounds the rise's square of tiles into the fields.
+ * Adds the ground left bare under the rounded corners of tile (x, y), a tile of class k, where that
+ * ground is of a class from `lo` to `hi`, and (unless `damp` is negative) as damp as `damp`. Returns
+ * whether it added anything.
+ */
+function traceUnder(
+  c: Ctx2D,
+  v: View,
+  k: number,
+  x: number,
+  y: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  lo: number,
+  hi: number,
+  damp: number,
+): boolean {
+  let drew = false;
+  for (let q = 0; q < 4; q++) {
+    const ax = x + neighbourDx(q + 3);
+    const ay = y + neighbourDy(q + 3);
+    const bx = x + neighbourDx(q);
+    const by = y + neighbourDy(q);
+    const ca = clsAt(v, ax, ay);
+    const cb = clsAt(v, bx, by);
+    if (ca >= k || cb >= k || ca < G.Marsh !== cb < G.Marsh) continue;
+    const under = Math.max(ca, cb);
+    if (under < lo || under > hi) continue;
+    if (damp >= 0 && dampOfTone(ca === under ? toneAt(v, ax, ay) : toneAt(v, bx, by)) !== damp) continue;
+    if (softCornerOf(v, k, x, y) === q) c.rect(x0, y0, x1 - x0, y1 - y0);
+    else traceCornerPatch(c, q, x0, y0, x1, y1);
+    drew = true;
+  }
+  return drew;
+}
+
+/**
+ * A skirt of earth round all soil that stands above the basin, painted before the bank's fall: where
+ * the fall lies between crest and basin it disappears under it, and round a rise, which has no fall of
+ * its own, it rounds the rise's square of tiles into the fields. It is half a tile wide and lies on the
+ * basin only, never on reeds or water, so an old flood channel that cuts through the bank keeps its bed.
+ * On each tile it takes the fall's tone for that tile's own dampness: under a flood it darkens with the
+ * basin instead of showing through the water as pale blocks.
  */
 function drawSkirt(c: Ctx2D, v: View): void {
   const raised: TileTest = (x, y) => {
     const k = clsAt(v, x, y);
     return k === G.Slope || k === G.Bank;
   };
-  c.save();
-  clipToLand(c, v);
+  const depth = v.tile / 2;
+  const basin = v.seen[G.Basin] ?? 0;
+  for (let t = 0; t < SLOPE_TONES.length; t++) {
+    // The basin's seven tones read as three steps of dampness: 0 to 2, 3 and 4, 5 and 6.
+    if ((basin & (t === 0 ? 7 : t === 1 ? 24 : 96)) === 0) continue;
+    let any = false;
+    c.beginPath();
+    eachTile(v, (x, y, x0, y0, x1, y1) => {
+      const k = clsAt(v, x, y);
+      if (k === G.Basin) {
+        if (dampOfTone(toneAt(v, x, y)) !== t) return;
+        if (traceBandTile(c, raised, x, y, x0, y0, x1, y1, depth, true)) any = true;
+      } else if (k === G.Slope || k === G.Bank) {
+        if (traceUnder(c, v, k, x, y, x0, y0, x1, y1, G.Basin, G.Basin, t)) any = true;
+      }
+    });
+    if (!any) continue;
+    c.fillStyle = SLOPE_TONES[t] ?? PAL.siltDry;
+    c.fill();
+  }
+}
+
+/** Whether the shade of high ground may lie on ground of class k: on lower soil, never on reeds or water. */
+function takesShade(k: number): boolean {
+  return k >= G.Basin && k < G.Bank;
+}
+
+/**
+ * The short shadow high ground casts to the south-east: each of its tiles laid a little to the east
+ * where lower soil lies east of it, and a little to the south where lower soil lies south of it. The
+ * high ground itself, painted afterwards, covers all but the edge.
+ */
+function castBankShade(c: Ctx2D, v: View): void {
+  const s = v.tile;
+  const dx = s * 0.15;
+  const dy = s * 0.2;
+  const bank: TileTest = (x, y) => clsAt(v, x, y) >= G.Bank;
+  let any = false;
   c.beginPath();
-  eachTile(v, (x, y, x0, y0, x1, y1) => traceAreaEdge(c, raised, x, y, x0, y0, x1, y1));
-  c.strokeStyle = SLOPE_TONES[0] ?? PAL.siltDry;
-  c.lineWidth = v.tile;
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  c.stroke();
-  c.restore();
+  eachTile(v, (x, y, x0, y0, x1, y1) => {
+    const k = clsAt(v, x, y);
+    if (k === G.Bank) {
+      const sx = takesShade(clsAt(v, x + 1, y)) ? dx : 0;
+      const sy = takesShade(clsAt(v, x, y + 1)) ? dy : 0;
+      if (sx === 0 && sy === 0) return;
+      const square = squareCorners(v, k, x, y);
+      traceAreaTile(c, bank, x, y, x0 + sx, y0 + sy, x1 + sx, y1 + sy, true, square);
+      traceLobes(c, v, k, x, y, x0 + sx, y0 + sy, x1 + sx, y1 + sy, (sx ? 2 : 0) | (sy ? 4 : 0));
+      any = true;
+    } else if (takesShade(k)) {
+      // Where the high ground wraps round a corner of this tile, its sliver casts a shadow too.
+      for (let q = 0; q < 4; q++) {
+        if (q === 2) continue;
+        if (clsAt(v, x + neighbourDx(q + 3), y + neighbourDy(q + 3)) !== G.Bank) continue;
+        if (clsAt(v, x + neighbourDx(q), y + neighbourDy(q)) !== G.Bank) continue;
+        if (!bank(x + diagonalDx(q), y + diagonalDy(q))) continue;
+        const sx = q === 1 ? 0 : dx;
+        const sy = q === 3 ? 0 : dy;
+        traceCornerPiece(c, q, x0 + sx, y0 + sy, x1 + sx, y1 + sy);
+        any = true;
+      }
+    }
+  });
+  if (!any) return;
+  c.fillStyle = PAL.shade;
+  c.fill();
 }
 
 /**
  * The step down from high ground to what lies behind it: a short shadow to the south-east and a soft
- * band of shade all round its foot, in two strengths. Both stay on land, so that the river side of the
- * bank keeps its clean shore; the high ground itself, painted next, covers their inner halves.
+ * band of shade all round its foot, in two strengths. Both lie on lower soil only, so that the river
+ * side of the bank keeps its clean shore and a channel through the bank its bed; the high ground
+ * itself, painted next, covers what reaches under it.
  */
 function drawBankFoot(c: Ctx2D, v: View): void {
   const s = v.tile;
-  c.save();
-  clipToLand(c, v);
-  castShade(c, v, G.Bank, s * 0.1, s * 0.13, PAL.shade);
-  c.beginPath();
-  traceClassShape(c, v, G.Bank);
-  c.strokeStyle = FOOT_SHADE;
-  c.lineJoin = 'round';
-  c.lineWidth = s * 0.84;
-  c.stroke();
-  c.lineWidth = s * 0.46;
-  c.stroke();
-  c.restore();
+  const high: TileTest = (x, y) => clsAt(v, x, y) === G.Bank;
+  castBankShade(c, v);
+  c.fillStyle = FOOT_SHADE;
+  for (const depth of FOOT_DEPTHS) {
+    let any = false;
+    c.beginPath();
+    eachTile(v, (x, y, x0, y0, x1, y1) => {
+      const k = clsAt(v, x, y);
+      if (takesShade(k)) {
+        if (traceBandTile(c, high, x, y, x0, y0, x1, y1, s * depth, true)) any = true;
+      } else if (k === G.Bank) {
+        if (traceUnder(c, v, k, x, y, x0, y0, x1, y1, G.Basin, G.Slope, -1)) any = true;
+      }
+    });
+    if (any) c.fill();
+  }
 }
 
 /**
@@ -415,8 +570,8 @@ function drawRelief(c: Ctx2D, v: View, k: number): void {
 
 /**
  * High ground is filled twice: once whole in the pale tone of its lip, then again in its own tones a
- * little to the south-east and kept inside the first shape. What is left of the first filling is a
- * thin lit lip along the north and west edges, opposite the shadow: together they lift the ground.
+ * little to the south-east. What is left of the first filling is a thin lit lip along the north and
+ * west edges, opposite the shadow: together they lift the ground.
  */
 function fillRaised(c: Ctx2D, v: View, k: number): void {
   const s = v.tile;
@@ -424,13 +579,7 @@ function fillRaised(c: Ctx2D, v: View, k: number): void {
   traceClassShape(c, v, k);
   c.fillStyle = BANK_RIM;
   c.fill();
-  c.save();
-  c.beginPath();
-  traceClassShape(c, v, k);
-  c.clip();
-  c.translate(Math.max(1, Math.round(s * 0.05)), Math.max(1, Math.round(s * 0.07)));
-  fillClass(c, v, k);
-  c.restore();
+  fillClass(c, v, k, Math.max(1, Math.round(s * 0.05)), Math.max(1, Math.round(s * 0.07)));
 }
 
 /** Where land meets the river: the water pales towards the bank, then a turquoise line of shallows. */
@@ -779,29 +928,28 @@ function traceCourses(c: Ctx2D, v: View): void {
  * water and mud, with the marsh's own green left as a margin round it where the land begins.
  */
 function drawMarshCore(c: Ctx2D, v: View): void {
-  const s = v.tile;
   const broad: TileTest = (x, y) => isMarsh(v, x, y) && !isCourse(v, x, y);
-  const low: TileTest = (x, y) => clsAt(v, x, y) <= G.Marsh;
-  c.beginPath();
-  eachTile(v, (x, y, x0, y0, x1, y1) => traceAreaTile(c, broad, x, y, x0, y0, x1, y1));
-  c.fillStyle = MARSH_CORE;
-  c.fill();
-  // The margin is the edge of the low ground (marsh and river together, so that a channel's mouth stays
-  // open), stroked in the marsh's green and kept to the marsh itself.
-  c.save();
+  const dry: TileTest = (x, y) => clsAt(v, x, y) > G.Marsh;
+  let any = false;
   c.beginPath();
   eachTile(v, (x, y, x0, y0, x1, y1) => {
-    if (isMarsh(v, x, y)) c.rect(x0, y0, x1 - x0, y1 - y0);
+    if (!isMarsh(v, x, y)) return;
+    traceAreaTile(c, broad, x, y, x0, y0, x1, y1);
+    any = true;
   });
-  c.clip();
+  if (!any) return;
+  c.fillStyle = MARSH_CORE;
+  c.fill();
+  // The margin: a band of the marsh's green along the dry land, on the marsh's own tiles. None is laid
+  // along the river, so that a channel's mouth stays open.
+  any = false;
   c.beginPath();
-  eachTile(v, (x, y, x0, y0, x1, y1) => traceAreaEdge(c, low, x, y, x0, y0, x1, y1));
-  c.strokeStyle = MARSH_TONES[0] ?? PAL.marsh;
-  c.lineWidth = s * 0.6;
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  c.stroke();
-  c.restore();
+  eachTile(v, (x, y, x0, y0, x1, y1) => {
+    if (isMarsh(v, x, y) && traceBandTile(c, dry, x, y, x0, y0, x1, y1, v.tile * 0.3)) any = true;
+  });
+  if (!any) return;
+  c.fillStyle = MARSH_TONES[0] ?? PAL.marsh;
+  c.fill();
 }
 
 /**
@@ -1030,6 +1178,8 @@ export function drawGround(
   c.save();
   clipToRegion(c, map, rx, ry, rw, rh, tile);
   for (let k: number = G.Deep; k <= G.Rock; k++) {
+    // A class with no tile in or near the region has nothing to paint.
+    if (!v.seen[k]) continue;
     drawRelief(c, v, k);
     if (k === G.Bank) fillRaised(c, v, k);
     else fillClass(c, v, k);

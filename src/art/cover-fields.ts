@@ -12,7 +12,7 @@
 import { K } from '../core/constants';
 import { Crop, CropStage, type MapState } from '../core/types';
 import { type Ctx2D, lineW, vary } from './brush';
-import { alpha, mix } from './ground-tones';
+import { alpha, mix, SOIL_TONES } from './ground-tones';
 import { PAL } from './palette';
 
 const TAU = Math.PI * 2;
@@ -23,7 +23,11 @@ const GROW_START = 10;
 const BED_MOIST = mix(PAL.silt, PAL.black, 0.3);
 const BED_DRY = mix(PAL.siltDry, PAL.siltPale, 0.6);
 const BED_SOWN = mix(PAL.silt, PAL.siltDry, 0.3);
-const BED_STUBBLE = mix(PAL.siltDry, PAL.stubble, 0.45);
+/**
+ * Stubble stands on the basin's own dry soil, with only a cast of straw in it: a spent field keeps the
+ * low ground's dark value, so that plots of stubble are not mistaken for the pale river bank.
+ */
+const BED_STUBBLE = mix(SOIL_TONES[0] ?? PAL.siltDry, PAL.stubble, 0.14);
 const RIDGE_MOIST = mix(PAL.silt, PAL.siltDry, 0.75);
 const GLOSS = alpha(PAL.shallows, 0.8);
 const FURROW = alpha(PAL.ink, 0.38);

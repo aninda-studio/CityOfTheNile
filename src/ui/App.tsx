@@ -70,12 +70,24 @@ function useAudio({ session, settings, native }: AppParts, wanted: boolean): () 
   return useCallback(() => slot.current, []);
 }
 
+/** What the app itself offers the tests' hooks (`?hooks=1`), beside the services and the map. */
+export interface AppHandle {
+  /**
+   * Starts a mission by its id and shows the play screen, as if the player had chosen it on the
+   * menus: the same call the briefing's Start button makes. A hidden mission can be started this
+   * way and in no other. The answer is null, or the game's sentence if the mission cannot be made.
+   */
+  start(missionId: string, difficulty: Difficulty): string | null;
+}
+
 export interface AppProps {
   parts: AppParts;
   /** Run the self-test instead of the game (the page was opened with ?selftest=1). */
   selfTest?: boolean;
   /** Where the play screen's map handle is kept, for the tests' hooks. */
   mapHandle?: { current: MapHandle | null };
+  /** Where the app's own handle is kept, for the tests' hooks. */
+  appHandle?: { current: AppHandle | null };
 }
 
 /**
@@ -122,7 +134,7 @@ function SelfTest({ services }: { services: Services }) {
   );
 }
 
-export function App({ parts, selfTest, mapHandle }: AppProps) {
+export function App({ parts, selfTest, mapHandle, appHandle }: AppProps) {
   const { session, native } = parts;
   const audio = useAudio(parts, !selfTest);
   const services = useMemo<Services>(() => ({ ...parts, audio }), [parts, audio]);
@@ -159,6 +171,15 @@ export function App({ parts, selfTest, mapHandle }: AppProps) {
     },
     [session, go],
   );
+
+  // The tests start the mission they need by its id, through the same door as the player.
+  useEffect(() => {
+    if (!appHandle) return;
+    appHandle.current = { start };
+    return () => {
+      appHandle.current = null;
+    };
+  }, [appHandle, start]);
 
   const resume = useCallback(
     (slot: SaveSlot): boolean => {

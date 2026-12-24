@@ -2,7 +2,7 @@
 //
 // The small card of a piece of open ground: what it is, at what flood it goes under water, how
 // moist its soil is, and what is growing. The sentences come from the core's tile view.
-import { type Line, Terrain, type TileView } from '../../core';
+import { Terrain, type TileView } from '../../core';
 import { Sheet } from '../sheet';
 import { ViewLine } from './BuildingCard';
 import { t } from './text';
@@ -12,14 +12,6 @@ function groundTitle(view: TileView): string {
   if (view.crop > 0) return t('play.ground.field', { crop: `crop.${view.crop}` });
   if (view.feature > 0) return t('play.ground.on', { feature: `feature.${view.feature}`, terrain });
   return terrain;
-}
-
-/**
- * Soil fertility has left the game (the designer's ruling of 24 December 2026). A line that still
- * carries it is left out: the meter below says how moist the soil is.
- */
-function saysNothingOfFertility(line: Line): boolean {
-  return !line.args || !('fert' in line.args);
 }
 
 function Meter({ label, value }: { label: string; value: number }) {
@@ -57,7 +49,7 @@ export function GroundCard({ view, showFlood, close }: GroundCardProps) {
         ) : undefined
       }
     >
-      {view.lines.filter(saysNothingOfFertility).map((line) => (
+      {view.lines.map((line) => (
         <ViewLine key={line.key} line={line} />
       ))}
       {soil ? (

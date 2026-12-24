@@ -6,6 +6,7 @@
 import { useState } from 'preact/hooks';
 import type { PanelId } from '../../app/contract';
 import type { BuildingId, BuildingView, GoodId, Line, NeedView } from '../../core';
+import { HistoryNote } from '../history';
 import { feedback, type Services } from '../hooks';
 import { ArtIcon, Glyph, type GlyphId } from '../icons';
 import { Sheet } from '../sheet';
@@ -149,6 +150,14 @@ function cardTitle(view: BuildingView): string {
   return name;
 }
 
+/**
+ * The history notes of a kind of building: its own, and for the nilometer the note that says the
+ * forecast is the game's own device (the designer's ruling of 24 December 2026).
+ */
+function historyKeys(type: BuildingId): string[] {
+  return type === 'nilometer' ? [`b.${type}.h`, 'note.forecast'] : [`b.${type}.h`];
+}
+
 export interface BuildingCardProps {
   services: Services;
   /** The building's view, or null if it has gone (demolished, or taken back by undo). */
@@ -236,6 +245,8 @@ export function BuildingCard({ services, view, openPanel, close }: BuildingCardP
       {view.production && view.built >= 1 ? <Production production={view.production} /> : null}
       {view.home ? <Home home={view.home} /> : null}
       {view.work ? <Work work={view.work} /> : null}
+      {/* Last, and folded on a phone: the note must never push what it explains off the screen. */}
+      <HistoryNote keys={historyKeys(view.type)} about={t(`b.${view.type}`)} />
     </Sheet>
   );
 }

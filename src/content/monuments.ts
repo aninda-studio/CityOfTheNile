@@ -47,13 +47,16 @@ export const MONUMENTS: Partial<Record<BuildingId, MonumentDef>> = {
     id: 'pyramid',
     maxWorkers: 800,
     maat: 12,
+    // About twice the step pyramid in stone and labour, not many times as the real one was: a mission
+    // must fit an evening (docs/design/notes/missions.md, changed numbers). No gold: the research
+    // records none for Khufu's pyramid.
     stages: [
-      { key: 'levelling', materials: {}, work: 8000 },
-      { key: 'causeway', materials: { limestone: 800 }, work: 10000 },
-      { key: 'lowerCourses', materials: { limestone: 6000 }, work: 50000 },
-      { key: 'chamber', materials: { limestone: 3000, granite: 300 }, work: 40000 },
-      { key: 'upperCourses', materials: { limestone: 7000 }, work: 70000 },
-      { key: 'casing', materials: { limestone: 3000, gold: 5 }, work: 40000 },
+      { key: 'levelling', materials: {}, work: 5000 },
+      { key: 'causeway', materials: { limestone: 600 }, work: 7000 },
+      { key: 'lowerCourses', materials: { limestone: 3800 }, work: 28000 },
+      { key: 'chamber', materials: { limestone: 1800, granite: 300 }, work: 22000 },
+      { key: 'upperCourses', materials: { limestone: 4000 }, work: 36000 },
+      { key: 'casing', materials: { limestone: 1800 }, work: 22000 },
     ],
   },
   sunTemple: {
@@ -72,11 +75,13 @@ export const MONUMENTS: Partial<Record<BuildingId, MonumentDef>> = {
     maxWorkers: 300,
     maat: 10,
     stages: [
-      { key: 'foundations', materials: { mudbrick: 1000 }, work: 8000 },
-      { key: 'sanctuary', materials: { limestone: 1500, granite: 40 }, work: 18000 },
-      { key: 'hall', materials: { limestone: 3000, cedar: 60 }, work: 30000 },
-      { key: 'pylon', materials: { limestone: 2500 }, work: 24000 },
-      { key: 'decoration', materials: { gold: 10, incense: 20, linen: 40 }, work: 10000 },
+      // Labour cut by a third (docs/design/notes/missions.md, changed numbers): with the obelisks
+      // beside it, the temple of mission 8 took a careful steward more than ten years.
+      { key: 'foundations', materials: { mudbrick: 1000 }, work: 6000 },
+      { key: 'sanctuary', materials: { limestone: 1500, granite: 40 }, work: 12000 },
+      { key: 'hall', materials: { limestone: 3000, cedar: 60 }, work: 20000 },
+      { key: 'pylon', materials: { limestone: 2500 }, work: 16000 },
+      { key: 'decoration', materials: { gold: 10, incense: 20, linen: 40 }, work: 6000 },
     ],
   },
   rockTomb: {

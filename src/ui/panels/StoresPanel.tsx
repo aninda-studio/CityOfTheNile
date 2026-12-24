@@ -2,9 +2,11 @@
 //
 // The stores panel: how many days the food in store would last, and then the three kinds of store
 // (food, goods, heavy materials), each with how much room is used and free and every good it holds
-// with its amount and how that is changing by the month.
-import { type StockView, type StoreClass, stockView } from '../../core';
-import { t } from '../game/text';
+// with its amount and how that is changing by the month. A tap on a good's name unfolds its
+// history note.
+import { useState } from 'preact/hooks';
+import { type GoodId, type StockView, type StoreClass, stockView } from '../../core';
+import { hasText, t } from '../game/text';
 import { useView } from '../hooks';
 import { Glyph, type GlyphId } from '../icons';
 import { Sheet } from '../sheet';
@@ -87,8 +89,53 @@ function Room({ cls, view }: { cls: StoreClass; view: StockView }) {
   );
 }
 
+/**
+ * One good of the table. A good that has a history note carries a mark beside its name, and a tap
+ * on the name unfolds the note in a line of its own beneath; the numbers stay where they are.
+ */
+function GoodRow({ row, open, toggle }: { row: Row; open: boolean; toggle(): void }) {
+  const noteKey = `good.${row.good}.h`;
+  const hasNote = hasText(noteKey);
+  return (
+    <>
+      <tr data-good={row.good}>
+        <th scope="row">
+          {hasNote ? (
+            <button
+              type="button"
+              class="p-good-btn"
+              data-act="good-history"
+              aria-expanded={open}
+              aria-label={t('play.history.of', { name: `good.${row.good}` })}
+              onClick={toggle}
+            >
+              <GoodLabel good={row.good} />
+              <Glyph id="note" size={16} class="p-good-mark" />
+            </button>
+          ) : (
+            <GoodLabel good={row.good} />
+          )}
+        </th>
+        <td class="p-stock-n">{whole(row.n)}</td>
+        <td>
+          <Trend perMonth={row.perMonth} />
+        </td>
+      </tr>
+      {open && hasNote ? (
+        <tr class="p-stock-note" data-history-note={noteKey}>
+          <td colSpan={3}>
+            <p class="history-note-text">{t(noteKey)}</p>
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+}
+
 function StoreClassBlock({ cls, view }: { cls: StoreClass; view: StockView }) {
   const rows = view.rows.filter((row) => row.store === cls && listed(row));
+  // One note at a time: a second tap on the same good folds it away again.
+  const [noteOf, setNoteOf] = useState<GoodId | null>(null);
   return (
     <Section title={t(`panel.stores.class.${cls}`)}>
       <Room cls={cls} view={view} />
@@ -107,15 +154,12 @@ function StoreClassBlock({ cls, view }: { cls: StoreClass; view: StockView }) {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.good} data-good={row.good}>
-                <th scope="row">
-                  <GoodLabel good={row.good} />
-                </th>
-                <td class="p-stock-n">{whole(row.n)}</td>
-                <td>
-                  <Trend perMonth={row.perMonth} />
-                </td>
-              </tr>
+              <GoodRow
+                key={row.good}
+                row={row}
+                open={noteOf === row.good}
+                toggle={() => setNoteOf(noteOf === row.good ? null : row.good)}
+              />
             ))}
           </tbody>
         </table>
@@ -133,6 +177,7 @@ export function StoresPanel({ services, close }: PanelProps) {
       {CLASSES.map((cls) => (
         <StoreClassBlock key={cls} cls={cls} view={view} />
       ))}
+      <Note>{t('ui.stores.history')}</Note>
     </Sheet>
   );
 }

@@ -20,6 +20,12 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.people': '{n} people',
   'ui.people.one': '1 person',
 
+  // ---- words for what the game's views report, used by the panels
+  'ui.stores.history': 'Tap the name of a good to read a note on its history.',
+  'ui.trade.closed.noDock': 'They will call once you have a dock.',
+  'ui.trade.closed.dockIdle': 'The dock has no workers today, so nobody calls.',
+  'ui.trade.closed.needsDiscovery': 'They will call once you have learnt: {name}.',
+
   // ---- title
   'ui.title.name.first': 'Civilization',
   'ui.title.name.middle': 'of the',
@@ -39,6 +45,10 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.diff.standard': 'Standard',
   'ui.diff.hard': 'Hard',
   'ui.size.title': 'Size of the valley',
+  // Used only while the content gives a valley no word of its own (`<text root>.size`).
+  'ui.size.free-small': 'Small',
+  'ui.size.free-medium': 'Medium',
+  'ui.size.free-large': 'Large',
   'ui.diff.same': 'The river, the stores and the patience of the people are as each mission sets them.',
   'ui.diff.flood.less': 'A calmer river: floods stray {n}% less from the ordinary.',
   'ui.diff.flood.more': 'A wilder river: floods stray {n}% further from the ordinary.',
@@ -100,10 +110,13 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.pause.leave': 'Leave the mission',
   'ui.pause.leave.for': 'The game is saved for you',
   'ui.pause.leave.lost': 'This device cannot keep the game',
+  'ui.pause.leave.finished': 'The mission has ended',
   'ui.leave.ask': 'Leave the mission?',
   'ui.leave.saved': 'The game is saved as you leave. "Continue" on the title screen brings you back to it.',
   'ui.leave.notSaved':
     'This device does not let the game keep anything, so this game will be lost if you leave.',
+  'ui.leave.finished':
+    'This mission has ended, so it is not kept for "Continue". To come back to this town, save it in a place of your own first.',
   'ui.leave.stay': 'Stay',
   'ui.leave.go': 'Leave',
 
@@ -127,6 +140,12 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.load.ask': 'Load the game from {place}?',
   'ui.load.text': 'What you have done since you last saved will be lost.',
   'ui.load.yes': 'Load',
+  'ui.file.save': 'Save to a file',
+  'ui.file.save.for': 'Writes this game to a file that you can keep anywhere, or carry to another device.',
+  'ui.file.saved': 'The file is written.',
+  'ui.file.load': 'Load from a file',
+  'ui.file.load.for':
+    'Opens a game from a file saved by this game. What you have done since you last saved will be lost.',
   'ui.save.why.empty': 'Nothing is saved in this place. Choose another place, or save a game here first.',
   'ui.save.why.damaged':
     'This save is damaged and cannot be read. Load another save, or save over this one to use the place again.',
@@ -181,8 +200,6 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.about.made': 'How it was made',
   'ui.about.made.text':
     'Every picture is drawn by code and every sound is composed by code: the game holds no image, font or sound files. It was written with the help of AI, under human direction.',
-  'ui.about.music':
-    'The music is made by the game itself as it plays. No melody of ancient Egypt has survived, so it is an evocation with the instruments the paintings show, not a reconstruction.',
   'ui.about.history': 'About the history',
   'ui.about.history.text':
     'The game simplifies, and says where. Each mission has a history card: what is known, what is uncertain and what the game changed.',

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The English words of the play screen and of the stand-in panels and menus, and `t`, the function
-// the interface uses to turn a key into a sentence. Every key here begins with `play.`, so none can
-// clash with a key of the game's own tables (src/content/text). `t` looks here first and hands every
-// other key to `tr`; once this table is merged into src/content/text/index.ts, `t` is plain `tr`.
+// The English words of the play screen, and `t`, the function the interface uses to turn a key into
+// a sentence. Every key here begins with `play.`, so none can clash with a key of the game's own
+// tables (src/content/text). `t` looks here first and hands every other key to `tr`.
 import { tr } from '../../content/text';
 
 export const TEXT: Readonly<Record<string, string>> = {
@@ -41,9 +40,11 @@ export const TEXT: Readonly<Record<string, string>> = {
   'play.lens.water': 'Water',
   'play.lens.reach': 'Reach',
   'play.lens.none.d': 'The map as it is.',
-  'play.lens.flood.d': 'A flood of {n} cubits would cover the marked ground.',
+  'play.lens.flood.d':
+    'A flood of {n} cubits would cover the marked ground. Pale ground stays dry at this height.',
   'play.lens.water.d': 'Deeper blue is wetter soil. A white dot marks ground where a home can fetch water.',
-  'play.lens.reach.d': 'Pale ground is within reach. Hatched ground is far, and crossed ground out of reach.',
+  'play.lens.reach.d':
+    'Pale ground is within reach. Hatched ground is far, and crossed ground out of reach. People cross a flooded road slowly, and flooded reeds hardly at all.',
   'play.lens.cubits': '{n} cubits',
   'play.lens.lower': 'Lower flood',
   'play.lens.higher': 'Higher flood',
@@ -131,6 +132,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'play.place.hintMove': 'Moving the map. Switch Move off to paint again.',
   'play.place.ok': 'This spot is good.',
   'play.place.floodsAt': 'Under water in a flood of {n} cubits or more.',
+  'play.place.noDike': 'No room for a dike on the river side.',
   'play.place.placed': 'Placed: {n}',
   'play.place.tiles': 'Tiles: {n}',
   'play.place.refused': 'Not possible on {n} of the marked tiles.',
@@ -191,58 +193,16 @@ export const TEXT: Readonly<Record<string, string>> = {
   // ---------------------------------------------------------------- shared small words
   'play.close': 'Close',
   'play.back': 'Back',
-  'play.selftest.running': 'Self-test: playing two years of the first mission.',
+  'play.history': 'History',
+  'play.history.of': 'History: {name}',
+  'play.selftest.running': 'Self-test: playing two years of the development mission.',
   'play.selftest.pass': 'Self-test passed: {days} days, {people} people, {frames} frames, {ms} ms.',
   'play.selftest.fail': 'Self-test failed: {reason}',
 
-  // ---------------------------------------------------------------- stand-ins (replaced by the real panels and menus)
-  'play.standin.note': 'A plain stand-in. The finished panel will take its place.',
-  'play.standin.title': 'Civilization of the Nile',
-  'play.standin.tagline': 'Build a town on the river, one flood at a time.',
-  'play.standin.continue': 'Continue',
-  'play.standin.start': 'Start',
-  'play.standin.missions': 'Missions',
-  'play.standin.settings': 'Settings',
-  'play.standin.about': 'About and sources',
-  'play.standin.aboutText':
-    'An original, free and open-source city-building game about ancient Egypt. It works offline, shows no adverts, sells nothing and sends no data anywhere.',
-  'play.standin.difficulty.gentle': 'Gentle',
-  'play.standin.difficulty.standard': 'Standard',
-  'play.standin.difficulty.hard': 'Hard',
-  'play.standin.won': 'The mission is won',
-  'play.standin.lost': 'The mission is lost',
-  'play.standin.playOn': 'Play on',
-  'play.standin.again': 'Try again',
-  'play.standin.toTitle': 'To the title',
-  'play.standin.resume': 'Resume',
-  'play.standin.save': 'Save',
-  'play.standin.saved': 'Saved.',
-  'play.standin.notSaved': 'The game could not be saved.',
-  'play.standin.load': 'Load the last save',
-  'play.standin.leave': 'Leave the mission',
-  'play.standin.paused': 'Paused',
   'play.goal.done': 'Reached.',
   'play.goal.failed': 'Failed: it can no longer be reached.',
   'play.goal.open': 'Not yet reached.',
   'play.goal.mastery': 'A mastery goal: not needed to win.',
-  'play.standin.next': 'Next',
-  'play.standin.step': 'Step {n} of {of}',
-  'play.standin.decision': 'A decision',
-  'play.standin.floodReport': 'The flood of year {year}',
-  'play.standin.floodLine': 'It peaked at {peak} cubits. Fields watered: {watered}; left dry: {dry}.',
-  'play.standin.floodDamage': 'Buildings damaged: {damaged}; lost: {lost}; dikes breached: {breached}.',
-  'play.standin.seeOnMap': 'See it on the map',
-  'play.standin.set.music': 'Music',
-  'play.standin.set.sound': 'Sound',
-  'play.standin.set.reducedMotion': 'Reduced motion',
-  'play.standin.set.autoSlow': 'Slow down for decisions',
-  'play.standin.set.largeText': 'Large text',
-  'play.standin.set.haptics': 'Vibration',
-  'play.standin.set.keepAwake': 'Keep the screen on',
-  'play.standin.on': 'On',
-  'play.standin.off': 'Off',
-  'play.standin.quieter': 'Quieter',
-  'play.standin.louder': 'Louder',
 };
 
 const PLACEHOLDER = /\{(\w+)\}/g;

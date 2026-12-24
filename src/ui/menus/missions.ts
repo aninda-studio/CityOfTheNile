@@ -38,11 +38,19 @@ export function lockOf(
 
 /**
  * What a valley for free building is called where the valleys are offered as a choice of size: its
- * own short word (`<root>.size`: "Small") if the content has one, otherwise its title.
+ * own short word (`<text root>.size`: "Small") if the content has one, otherwise its title. Valleys
+ * that share one text root would all read alike that way, so a word kept under the valley's own id
+ * (`mission.<id>.size`, or the interface's `ui.size.<id>`) comes before the shared title.
  */
 export function sizeLabel(mission: MissionDef): string {
-  const key = `${mission.text}.size`;
-  return t(hasText(key) ? key : `${mission.text}.title`);
+  const own = [`${mission.text}.size`, `mission.${mission.id}.size`, `ui.size.${mission.id}`].find(hasText);
+  return t(own ?? `${mission.text}.title`);
+}
+
+/** One line on what a valley of this size is like, if the content has one under the valley's own id. */
+export function sizeLine(mission: MissionDef): string | null {
+  const key = `mission.${mission.id}.line`;
+  return hasText(key) ? t(key) : null;
 }
 
 /** "Buto, c. 4000 BC": where and when a mission is set. */

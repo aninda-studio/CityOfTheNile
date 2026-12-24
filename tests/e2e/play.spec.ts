@@ -4,10 +4,12 @@
 // fields, change the speed, open and close a card, press back. And a measure of every control on the
 // screen: none smaller than 48 by 48 CSS pixels, none overlapping, none off the screen.
 //
-// The page is opened with `?hooks=1`, which hangs the session and the map on `window.__nileApp`
-// (src/main.tsx). The tests use them only to ask where things are and to read the game afterwards;
-// everything that changes the game is done with a finger.
+// The page is opened with `?hooks=1`, which hangs the session, the map and a way to start a mission
+// by its id on `window.__nileApp` (src/main.tsx). The tests start the development mission that way
+// (no test depends on which mission comes first), ask where things are and read the game
+// afterwards; everything that changes the game is done with a finger.
 import { expect, type Page, test } from '@playwright/test';
+import { startDev } from './helpers';
 
 interface Tile {
   x: number;
@@ -26,7 +28,7 @@ interface Hooks {
       state(): {
         day: number;
         buildings: { id: number; type: string; x: number; y: number; w: number; h: number }[];
-        map: { w: number; h: number; crop: ArrayLike<number> };
+        map: { w: number; h: number; crop: ArrayLike<number>; terrain: ArrayLike<number> };
       };
       speed(): number;
       check(cmd: unknown): { ok: boolean };
@@ -59,23 +61,8 @@ test.afterEach(() => {
   expect(errors, 'errors the page reported').toEqual([]);
 });
 
-/** From the title to the play screen of the first mission, by touch. */
-async function startMission(page: Page): Promise<void> {
-  await page.goto('/?hooks=1');
-  const mission = page.locator('[data-mission]').first();
-  const missions = page.locator('[data-act="missions"]');
-  await expect(mission.or(missions).first()).toBeVisible();
-  // A title that does not list the missions itself leads to them through its Missions button.
-  if (!(await mission.isVisible())) await missions.tap();
-  await mission.tap();
-  const start = page.locator('[data-act="start"]');
-  const play = page.locator('[data-screen="play"]');
-  await expect(play.or(start).first()).toBeVisible();
-  if (!(await play.isVisible())) await start.tap();
-  await expect(play).toBeVisible();
-  // The map has drawn and the town is in view once a frame or two have passed.
-  await page.waitForTimeout(400);
-}
+/** A town to work on: the development mission, started by its id (see helpers.ts). */
+const startMission = (page: Page): Promise<void> => startDev(page);
 
 const screenOf = (page: Page, tile: Tile): Promise<Point> =>
   page.evaluate(([x, y]) => window.__nileApp.map().screenOf(x, y), [tile.x, tile.y]);
@@ -138,6 +125,11 @@ const FIELD_ROW = `
   }
   return true;`;
 
+/** A home fits here with the river against its east or west side. */
+const HOME_AT_THE_RIVER = `
+  const water = (tx, ty) => s.map.terrain[ty * s.map.w + tx] === 0;
+  return session.check({ t: 'place', b: 'house', x, y }).ok && (water(x + 2, y) || water(x - 1, y));`;
+
 const IS_HOME = `return s.buildings.some((b) => b.type === 'house' && b.x === x && b.y === y);`;
 
 /** Nothing is built on this tile. */
@@ -174,7 +166,19 @@ const speed = (page: Page): Promise<number> => page.evaluate(() => window.__nile
 const day = (page: Page): Promise<number> =>
   page.evaluate(() => window.__nileApp.services.session.state().day);
 
-test('a mission starts from the title', async ({ page }) => {
+test('the first mission is reached from the title by touch', async ({ page }) => {
+  // The one test that goes the player's way: the title, the missions, the first card, its briefing.
+  // It knows nothing of which mission that is, and asks only that the play screen appears (and, as
+  // every test here does, that the page reports no error).
+  await page.goto('/?hooks=1');
+  await page.locator('[data-act="missions"]').tap();
+  await page.locator('[data-mission]').first().tap();
+  await expect(page.locator('[data-screen="briefing"]')).toBeVisible();
+  await page.locator('[data-act="start"]').tap();
+  await expect(page.locator('[data-screen="play"]')).toBeVisible();
+});
+
+test('the development mission starts by its id and the clock runs', async ({ page }) => {
   await startMission(page);
   await expect(page.locator('.top-strip')).toBeVisible();
   await expect(page.locator('[data-bar="build"]')).toBeVisible();
@@ -365,6 +369,65 @@ test('a building card opens on a tap and closes three ways', async ({ page }) =>
   await card.locator('[data-act="demolish-sure"]').tap();
   await expect.poll(() => homes(page)).toBe(before - 1);
   await expect(card).toHaveCount(0);
+});
+
+test('a building card keeps its note on the history folded until asked', async ({ page }) => {
+  await startMission(page);
+  const [home] = await findTiles(page, IS_HOME);
+  const at = await screenOf(page, home);
+  await page.touchscreen.tap(at.x, at.y);
+  const card = page.locator('[data-sheet="building"]');
+  await expect(card).toBeVisible();
+  const button = card.locator('[data-act="history-note"]');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(card.locator('.history-note-text')).toHaveCount(0);
+  await button.tap();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(card.locator('.history-note-text').first()).toBeVisible();
+  await button.tap();
+  await expect(card.locator('.history-note-text')).toHaveCount(0);
+});
+
+for (const [name, size] of [
+  ['upright', SMALL],
+  ['on its side', SIDEWAYS],
+] as const) {
+  test(`the play screen opens with the town centre in the clear part of the map: ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await startMission(page);
+    const town = await page.evaluate(() => {
+      const s = window.__nileApp.services.session.state();
+      const centre = s.buildings.find((b) => b.type === 'townCentre') ?? s.buildings[0];
+      const at = window.__nileApp
+        .map()
+        .screenOf(centre.x + Math.floor(centre.w / 2), centre.y + Math.floor(centre.h / 2));
+      const canvas = document.querySelector('.map-canvas');
+      // Nothing of the interface within a finger's width of it, in any direction.
+      const clear = [-24, 0, 24].every((dx) =>
+        [-24, 0, 24].every((dy) => document.elementFromPoint(at.x + dx, at.y + dy) === canvas),
+      );
+      const strip = document.querySelector('.top-strip')?.getBoundingClientRect().bottom ?? 0;
+      const bar = document.querySelector('.bottom-bar')?.getBoundingClientRect().top ?? innerHeight;
+      return { clear, y: at.y, middle: (strip + bar) / 2, room: bar - strip };
+    });
+    expect(town.clear, 'no control lies over the town centre').toBe(true);
+    // Between the strip and the bar it stands near the middle, not against either.
+    expect(Math.abs(town.y - town.middle)).toBeLessThan(town.room / 4);
+  });
+}
+
+test("a home at the water's edge is told that no dike can stand on the river side", async ({ page }) => {
+  await startMission(page);
+  await page.locator('[data-point="cat.housing"]').tap();
+  await page.locator('[data-building="house"]').tap();
+  const [bank] = await findTiles(page, HOME_AT_THE_RIVER);
+  expect(bank, 'a spot for a home against the river').toBeTruthy();
+  const at = await screenOf(page, bank);
+  await page.touchscreen.tap(at.x, at.y);
+  const bar = page.locator('[data-bar="placing"]');
+  await expect(bar.locator('[data-no-dike="true"]')).toContainText('No room for a dike on the river side');
 });
 
 test('open ground has a card of its own', async ({ page }) => {

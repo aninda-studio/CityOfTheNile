@@ -934,3 +934,40 @@
     max-height: 82%;
   }
 }
+
+/* ---------------------------------------------------------------- history notes in the stores */
+
+/* The name of a good that has a history note is a button the height of a finger. */
+.p-good-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.p-good-mark {
+  flex: none;
+  margin-left: 6px;
+  color: var(--ink-soft);
+}
+
+.p-good-btn[aria-expanded="true"] .p-good-mark {
+  color: var(--blue);
+}
+
+.p-stock tbody tr.p-stock-note {
+  border-top: 0;
+}
+
+.p-stock tr.p-stock-note > td {
+  width: auto;
+  padding: 0 0 8px;
+  text-align: left;
+}

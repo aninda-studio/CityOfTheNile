@@ -140,7 +140,8 @@ export function traceSoftCorner(
  * pixel corners are (x0, y0) and (x1, y1). For a tile of the area that is its square with the outer
  * corners rounded; for a tile outside it, the slivers in corners that the area wraps around. With
  * `soft`, a free-standing outer corner is rounded with a whole tile's radius instead of half a tile's,
- * which turns a small square block into something close to a disc.
+ * which turns a small square block into something close to a disc. `square` names outer corners that
+ * are to stay square all the same (bit 0 north-west, 1 north-east, 2 south-east, 3 south-west).
  */
 export function traceAreaTile(
   c: CanvasPath,
@@ -152,6 +153,7 @@ export function traceAreaTile(
   x1: number,
   y1: number,
   soft = false,
+  square = 0,
 ): void {
   const n = inside(tx, ty - 1);
   const e = inside(tx + 1, ty);
@@ -172,23 +174,23 @@ export function traceAreaTile(
   }
   if (soft) {
     const corner = softCorner(inside, tx, ty);
-    if (corner >= 0) {
+    if (corner >= 0 && (square & (1 << corner)) === 0) {
       traceSoftCorner(c, corner, x0, y0, x1, y1);
       return;
     }
   }
   const r = radius(x0, y0, x1, y1);
-  const nw = !n && !w;
+  const nw = !n && !w && (square & 1) === 0;
   c.moveTo(x0 + (nw ? r : 0), y0);
-  if (!n && !e) {
+  if (!n && !e && (square & 2) === 0) {
     c.lineTo(x1 - r, y0);
     c.arcTo(x1, y0, x1, y0 + r, r);
   } else c.lineTo(x1, y0);
-  if (!e && !s) {
+  if (!e && !s && (square & 4) === 0) {
     c.lineTo(x1, y1 - r);
     c.arcTo(x1, y1, x1 - r, y1, r);
   } else c.lineTo(x1, y1);
-  if (!s && !w) {
+  if (!s && !w && (square & 8) === 0) {
     c.lineTo(x0 + r, y1);
     c.arcTo(x0, y1, x0, y1 - r, r);
   } else c.lineTo(x0, y1);
@@ -202,7 +204,8 @@ export function traceAreaTile(
 /**
  * Adds, as open lines for stroking, the part of the area's boundary that runs through the square of
  * tile (tx, ty). Calling it for every tile draws the whole rounded boundary once, with no lines
- * between neighbouring tiles of the area.
+ * between neighbouring tiles of the area. `square` names outer corners of this tile that stay square,
+ * as in `traceAreaTile`.
  */
 export function traceAreaEdge(
   c: CanvasPath,
@@ -213,6 +216,7 @@ export function traceAreaEdge(
   y0: number,
   x1: number,
   y1: number,
+  square = 0,
 ): void {
   const r = radius(x0, y0, x1, y1);
   if (!inside(tx, ty)) {
@@ -233,11 +237,13 @@ export function traceAreaEdge(
     const dy = at(SIDE_DY, k);
     // The line is shortened where the boundary turns: outwards round this tile's own corner, or
     // inwards into the corner of the tile across this side.
-    const startTurns =
-      !inside(tx + at(NEIGH_DX, k + 3), ty + at(NEIGH_DY, k + 3)) ||
-      inside(tx + at(DIAG_DX, k), ty + at(DIAG_DY, k));
-    const endRounds = !inside(tx + at(NEIGH_DX, k + 1), ty + at(NEIGH_DY, k + 1));
-    const endTurns = endRounds || inside(tx + at(DIAG_DX, k + 1), ty + at(DIAG_DY, k + 1));
+    const startOpen = !inside(tx + at(NEIGH_DX, k + 3), ty + at(NEIGH_DY, k + 3));
+    const startTurns = startOpen
+      ? (square & (1 << k)) === 0
+      : inside(tx + at(DIAG_DX, k), ty + at(DIAG_DY, k));
+    const endOpen = !inside(tx + at(NEIGH_DX, k + 1), ty + at(NEIGH_DY, k + 1));
+    const endRounds = endOpen && (square & (1 << ((k + 1) & 3))) === 0;
+    const endTurns = endOpen ? endRounds : inside(tx + at(DIAG_DX, k + 1), ty + at(DIAG_DY, k + 1));
     const sx = cornerX(k, x0, x1) + (startTurns ? dx * r : 0);
     const sy = cornerY(k, y0, y1) + (startTurns ? dy * r : 0);
     const ex = cornerX(k + 1, x0, x1);
@@ -246,6 +252,156 @@ export function traceAreaEdge(
     c.lineTo(ex - (endTurns ? dx * r : 0), ey - (endTurns ? dy * r : 0));
     if (endRounds) c.arcTo(ex, ey, ex + at(SIDE_DX, k + 1) * r, ey + at(SIDE_DY, k + 1) * r, r);
   }
+}
+
+/**
+ * Adds the part of a disc that lies in one of the three squares outside a rounded corner. The corner is
+ * corner m of a tile of the area, at pixel (px, py), and is rounded with radius `rho`; the disc shares
+ * the centre of that rounding and is `reach` in radius. `part` chooses the square: 0 the tile across
+ * side m, 1 the tile across side m + 3, 2 the tile diagonally across.
+ */
+function traceBandCorner(
+  c: CanvasPath,
+  m: number,
+  px: number,
+  py: number,
+  rho: number,
+  reach: number,
+  part: number,
+): void {
+  // U points along the edge towards the tile across side m + 3, V towards the tile across side m; the
+  // corner lies rho along each of them from the centre. Angles are measured from U towards V.
+  const ux = at(NEIGH_DX, m + 3);
+  const uy = at(NEIGH_DY, m + 3);
+  const vx = at(NEIGH_DX, m);
+  const vy = at(NEIGH_DY, m);
+  const cx = px - rho * (ux + vx);
+  const cy = py - rho * (uy + vy);
+  const turn = ((m & 3) - 2) * (Math.PI / 2);
+  // Where the circle crosses the two lines through the corner: `far` if beyond the corner itself.
+  const cross = Math.sqrt(Math.max(0, reach * reach - rho * rho));
+  const far = cross > rho;
+  const low = Math.atan2(Math.min(rho, cross), Math.max(rho, cross));
+  const high = Math.PI / 2 - low;
+  if (part === 0) {
+    c.moveTo(cx + rho * vx, cy + rho * vy);
+    if (far) c.lineTo(px, py);
+    c.arc(cx, cy, reach, turn + high, turn + Math.PI / 2);
+  } else if (part === 1) {
+    c.moveTo(cx + rho * ux, cy + rho * uy);
+    c.arc(cx, cy, reach, turn, turn + low);
+    if (far) c.lineTo(px, py);
+  } else {
+    if (!far) return;
+    c.moveTo(px, py);
+    c.arc(cx, cy, reach, turn + low, turn + high);
+  }
+  c.closePath();
+}
+
+/**
+ * Adds the part of a band round an area that lies in the square of tile (tx, ty), a tile outside the
+ * area: the ground within `depth` pixels of the area's rounded boundary. Calling it for the tiles round
+ * an area lays the same band a stroke along the boundary would, but as plain filled pieces, each kept
+ * to its own tile: the caller chooses tile by tile where the band may lie and in which colour, and
+ * nothing needs clipping. With `soft`, the area's free-standing corners have a whole tile's radius, as
+ * in `traceAreaTile`. Returns whether it added anything.
+ */
+export function traceBandTile(
+  c: CanvasPath,
+  inside: TileTest,
+  tx: number,
+  ty: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  depth: number,
+  soft = false,
+): boolean {
+  if (inside(tx, ty)) return false;
+  let sides = 0;
+  let diags = 0;
+  for (let k = 0; k < 4; k++) {
+    if (inside(tx + at(NEIGH_DX, k), ty + at(NEIGH_DY, k))) sides |= 1 << k;
+    if (inside(tx + at(DIAG_DX, k), ty + at(DIAG_DY, k))) diags |= 1 << k;
+  }
+  if (sides === 0 && diags === 0) return false;
+  const w = x1 - x0;
+  const h = y1 - y0;
+  const whole = Math.min(w, h);
+  const r = whole / 2;
+  const on = (mask: number, k: number): boolean => (mask & (1 << (k & 3))) !== 0;
+  // The radius with which corner m of the area's tile (dx, dy) away is rounded.
+  const radiusOf = (dx: number, dy: number, m: number): number =>
+    soft && softCorner(inside, tx + dx, ty + dy) === (m & 3) ? whole : r;
+  let drew = false;
+  // Corners. Corner j of this tile is shared with the tiles across sides j + 3 and j and the one
+  // diagonally across; whichever of them belongs to the area decides what the boundary does here.
+  for (let j = 0; j < 4; j++) {
+    const a = on(sides, j + 3);
+    const b = on(sides, j);
+    const g = on(diags, j);
+    const px = cornerX(j, x0, x1);
+    const py = cornerY(j, y0, y1);
+    if (a && b && g) {
+      // The area wraps round this corner: the band follows the inside of its quarter circle.
+      if (depth >= r) traceCornerPatch(c, j, x0, y0, x1, y1);
+      else {
+        const ux = at(NEIGH_DX, j + 3);
+        const uy = at(NEIGH_DY, j + 3);
+        const vx = at(NEIGH_DX, j);
+        const vy = at(NEIGH_DY, j);
+        const cx = px - r * (ux + vx);
+        const cy = py - r * (uy + vy);
+        const inner = r - depth;
+        const turn = (j - 2) * (Math.PI / 2);
+        c.moveTo(cx + inner * ux, cy + inner * uy);
+        c.lineTo(cx + r * ux, cy + r * uy);
+        c.lineTo(px, py);
+        c.lineTo(cx + r * vx, cy + r * vy);
+        c.arc(cx, cy, inner, turn + Math.PI / 2, turn, true);
+        c.closePath();
+      }
+      drew = true;
+      continue;
+    }
+    // A rounded outer corner of a neighbour: this tile takes its share of the ring round it.
+    if (a && !g) {
+      const rho = radiusOf(at(NEIGH_DX, j + 3), at(NEIGH_DY, j + 3), j + 1);
+      traceBandCorner(c, j + 1, px, py, rho, rho + depth, 0);
+      drew = true;
+    }
+    if (b && !g) {
+      const rho = radiusOf(at(NEIGH_DX, j), at(NEIGH_DY, j), j + 3);
+      traceBandCorner(c, j + 3, px, py, rho, rho + depth, 1);
+      drew = true;
+    }
+    if (!a && !b && g) {
+      const rho = radiusOf(at(DIAG_DX, j), at(DIAG_DY, j), j + 2);
+      traceBandCorner(c, j + 2, px, py, rho, rho + depth, 2);
+      drew = true;
+    }
+  }
+  // Straight runs: a strip along each side that has the area beyond it, stopping short of an end where
+  // the boundary turns (the corner pieces above take over there).
+  for (let q = 0; q < 4; q++) {
+    if (!on(sides, q)) continue;
+    if (soft) {
+      const corner = softCorner(inside, tx + at(NEIGH_DX, q), ty + at(NEIGH_DY, q));
+      if (corner === ((q + 2) & 3) || corner === ((q + 3) & 3)) continue;
+    }
+    const len = q & 1 ? h : w;
+    const from = on(diags, q) && !on(sides, q + 3) ? 0 : r;
+    const to = on(diags, q + 1) && !on(sides, q + 1) ? len : len - r;
+    if (to <= from) continue;
+    if (q === 0) c.rect(x0 + from, y0, to - from, depth);
+    else if (q === 1) c.rect(x1 - depth, y0 + from, depth, to - from);
+    else if (q === 2) c.rect(x1 - to, y1 - depth, to - from, depth);
+    else c.rect(x0, y1 - to, depth, to - from);
+    drew = true;
+  }
+  return drew;
 }
 
 /**

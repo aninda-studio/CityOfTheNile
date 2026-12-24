@@ -10,6 +10,7 @@
 // panel has to show (a dock that is built, a decision that waits, knowledge points) and to read the
 // game afterwards. What a test is about is always done with a finger.
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { startDev } from './helpers';
 
 interface Order {
   partner: string;
@@ -74,26 +75,8 @@ declare global {
   }
 }
 
-/** From the title to the play screen of free building, where everything is allowed, by touch. */
-async function startFree(page: Page): Promise<void> {
-  await page.goto('/?hooks=1');
-  const free = page.locator('[data-act="free"]');
-  const mission = page.locator('[data-mission]').first();
-  const missions = page.locator('[data-act="missions"]');
-  await expect(free.or(mission).or(missions).first()).toBeVisible();
-  if (await free.isVisible()) await free.tap();
-  else {
-    // A title without free building: the first mission, through the list if need be.
-    if (!(await mission.isVisible())) await missions.tap();
-    await mission.tap();
-  }
-  const start = page.locator('[data-act="start"]');
-  const play = page.locator('[data-screen="play"]');
-  await expect(play.or(start).first()).toBeVisible();
-  if (!(await play.isVisible())) await start.tap();
-  await expect(play).toBeVisible();
-  await page.waitForTimeout(400);
-}
+/** A town to work on: the development mission, where everything is allowed, started by its id. */
+const startFree = (page: Page): Promise<void> => startDev(page);
 
 /** Tells the screen that the game has changed: any command does, and this one changes nothing. */
 const REDRAW = `s.command({ t: 'callUp', mode: s.state().labour.callUp });`;
@@ -222,6 +205,65 @@ test('every panel opens from its chip or from the More menu, and closes', async 
     await page.evaluate(() => (window as unknown as { __nile: { onBack(): boolean } }).__nile.onBack());
     await expect(open).toHaveCount(0);
   }
+});
+
+test('the notes on the history stay folded until asked for: a good, the calendar, a discovery', async ({
+  page,
+}) => {
+  await startFree(page);
+  await stopClock(page);
+
+  // In the stores the name of a good is the button; its note opens beneath it and folds away again.
+  const stores = await openFromMore(page, 'stores');
+  const good = stores.locator('[data-act="good-history"]').first();
+  await expect(good).toHaveAttribute('aria-expanded', 'false');
+  await expect(stores.locator('.p-stock-note')).toHaveCount(0);
+  await good.tap();
+  await expect(good).toHaveAttribute('aria-expanded', 'true');
+  await expect(stores.locator('.p-stock-note')).toHaveCount(1);
+  expect((await stores.locator('.p-stock-note').innerText()).trim().length).toBeGreaterThan(30);
+  await good.tap();
+  await expect(stores.locator('.p-stock-note')).toHaveCount(0);
+  await closeSheet(page, 'panel-stores');
+
+  // Elsewhere a button named "History" does it.
+  for (const [open, name] of [
+    [() => page.locator('[data-point="chip.season"]').tap(), 'calendar'],
+    [() => openFromMore(page, 'knowledge'), 'knowledge'],
+  ] as const) {
+    await open();
+    const panel = sheet(page, `panel-${name}`);
+    const button = panel.locator('[data-act="history-note"]').first();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel.locator('.history-note-text')).toHaveCount(0);
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel.locator('.history-note-text').first()).toBeVisible();
+    await closeSheet(page, `panel-${name}`);
+  }
+});
+
+test('a river partner that cannot be dealt with says why', async ({ page }) => {
+  await startFree(page);
+  await stopClock(page);
+  // Without a dock the panel says so once, and every partner is marked with that reason.
+  let trade = await openFromMore(page, 'trade');
+  const cards = trade.locator('[data-partner]');
+  expect(await cards.count()).toBeGreaterThan(0);
+  for (const card of await cards.all()) await expect(card).toHaveAttribute('data-closed', 'noDock');
+  await closeSheet(page, 'panel-trade');
+
+  // A dock that stands but has nobody at work: each partner that would call says so in a sentence.
+  await buildDock(page);
+  await stopClock(page);
+  await arrange(page, `for (const b of g.buildings) if (b.type === 'dock') b.active = false;`);
+  trade = await openFromMore(page, 'trade');
+  const idle = trade.locator('[data-partner][data-closed="dockIdle"]');
+  expect(await idle.count()).toBeGreaterThan(0);
+  for (const card of await idle.all()) {
+    await expect(card.locator('[data-refusal]').first()).toContainText('dock');
+  }
+  await expect(trade).not.toContainText(/ui\.trade|panel\./);
 });
 
 test('a kind of work is moved in the order and the labour table follows', async ({ page }) => {

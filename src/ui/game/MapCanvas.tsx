@@ -12,6 +12,7 @@ import type { PlacementController } from '../../input/placement';
 import { createRenderer, type EffectKind, type Renderer } from '../../render';
 import { type Lens, ZOOM_MAX, ZOOM_MIN } from '../../render/types';
 import { type Services, useLatest } from '../hooks';
+import { type Box, clearBox, middleOf } from './clear';
 
 /** What the map shows beside the ground itself. */
 export interface MapLook {
@@ -58,6 +59,9 @@ const FRAME_MS_MAX = 250;
 const GLIDE_MS = 180;
 /** How often the sound is told what the scene is. */
 const SCENE_EVERY_MS = 500;
+/** Everything of the play screen that lies over the map while nothing is open. */
+const INTERFACE_OVER_MAP =
+  '.top-strip, .alert, .side-buttons, .speed, .tutorial-card, .bottom-bar, .placing-bar';
 /** A tile counts as in view only if it is this far inside the clear part of the map. */
 const VIEW_MARGIN = 40;
 
@@ -146,6 +150,24 @@ export function MapCanvas(props: MapCanvasProps) {
       return part;
     }
 
+    /**
+     * The part of the map with nothing of the interface over it at all: clear of the strip and the
+     * alerts, of the buttons and the speed control at the side, of the guide's card and of the bar.
+     */
+    function openPart(): Box {
+      const { root, box } = place();
+      const covers = [...(root?.querySelectorAll(INTERFACE_OVER_MAP) ?? [])].map((part) => {
+        const at = part.getBoundingClientRect();
+        return {
+          left: at.left - box.left,
+          top: at.top - box.top,
+          right: at.right - box.left,
+          bottom: at.bottom - box.top,
+        };
+      });
+      return clearBox({ left: 0, top: 0, right: box.width, bottom: box.height }, covers);
+    }
+
     /** Where the thing in hand stands on the screen: the middle of the map between the bars. */
     function focus(): { x: number; y: number } {
       const part = clearPart(false);
@@ -209,6 +231,11 @@ export function MapCanvas(props: MapCanvasProps) {
         const home = homeTile(s);
         renderer.camera.zoom = 1;
         renderer.centreOn(home.x, home.y);
+        // The middle of the screen is not the middle of what can be seen: on its side the phone has
+        // the buttons at the right, upright the bars take more at the foot than at the head.
+        const at = renderer.screenOf(home.x, home.y);
+        const open = middleOf(openPart());
+        renderer.panBy(open.x - at.x, open.y - at.y);
       }
       settle();
     }

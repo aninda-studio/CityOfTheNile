@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // "About and sources": what the game is, that it is free and keeps to the device, the licences, how
-// it was made, the general history notes and the works the history rests on, grouped by subject.
+// it was made, the credit for the music, the general history notes and the works the history rests
+// on, grouped by subject.
 // The notes and the sources are read from the content, so what is written there appears here.
 import type { ComponentChildren } from 'preact';
 import { SOURCES, SOURCES_INTRO_KEY } from '../../content/sources';
@@ -14,8 +15,10 @@ import { hasText, optional, t } from './text';
 import './menus.css';
 
 const NOTE = /^note\.(\w+)$/;
-/** Said in this screen's own words under "How it was made", so not repeated among the notes. */
-const NOTES_LEFT_OUT: readonly string[] = ['note.music'];
+/** The credit for the music, in the words of the history notes. It has a part of its own on this screen. */
+const MUSIC_NOTE = 'note.music';
+/** Shown in full above, so not repeated among the folded notes. */
+const NOTES_LEFT_OUT: readonly string[] = [MUSIC_NOTE];
 
 /** The general history notes that are written: 'note.<subject>', but not the headings of the source list. */
 function generalNotes(): string[] {
@@ -54,8 +57,13 @@ export function About({ back }: ScreenProps) {
       <section class="m-section">
         <h2 class="m-label">{t('ui.about.made')}</h2>
         <p class="m-text">{t('ui.about.made.text')}</p>
-        <p class="m-text">{t('ui.about.music')}</p>
       </section>
+      {hasText(MUSIC_NOTE) ? (
+        <section class="m-section" data-part="music">
+          <h2 class="m-label">{t('ui.note.music')}</h2>
+          <Paragraphs text={t(MUSIC_NOTE)} />
+        </section>
+      ) : null}
       <section class="m-section" data-part="history">
         <h2 class="m-label">{t('ui.about.history')}</h2>
         <p class="m-text">{t('ui.about.history.text')}</p>

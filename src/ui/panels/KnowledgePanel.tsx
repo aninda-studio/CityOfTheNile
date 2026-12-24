@@ -5,6 +5,7 @@
 // button to learn it. A discovery that cannot be learnt yet says what is missing.
 import { type DiscoveryId, type KnowledgeView, knowledgeView } from '../../core';
 import { t } from '../game/text';
+import { HistoryNote } from '../history';
 import { type Services, useView } from '../hooks';
 import { Glyph } from '../icons';
 import { Sheet } from '../sheet';
@@ -60,6 +61,7 @@ function Discovery({ services, item, view }: { services: Services; item: Item; v
           {item.ready ? null : <Refusal>{whyNot(item, view)}</Refusal>}
         </div>
       )}
+      <HistoryNote keys={[`disc.${item.id}.h`]} about={name} />
     </li>
   );
 }
