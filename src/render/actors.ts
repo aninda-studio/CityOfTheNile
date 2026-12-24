@@ -52,7 +52,15 @@ export interface Actor {
   facing: -1 | 1;
   /** Walk or bob cycle, 0..1. */
   phase: number;
+  /**
+   * People only: which of the LOOKS looks this figure has (skin tone, and hoe or sickle, basket or
+   * yoke). It belongs to the figure's source, so it stays the same from frame to frame.
+   */
+  look?: number;
 }
+
+/** Different looks a figure of one kind can have. */
+export const LOOKS = 8;
 
 interface Source {
   mode: ModeId;
@@ -213,6 +221,7 @@ export class Actors {
       if (a.x < tiles.x0 - 1 || a.x > tiles.x1 + 1 || a.y < tiles.y0 - 1 || a.y > tiles.y1 + 2) continue;
       a.person = src.person;
       a.boat = src.boat;
+      a.look = Math.floor(src.seed * LOOKS) % LOOKS;
       n++;
     }
     this.count = n;

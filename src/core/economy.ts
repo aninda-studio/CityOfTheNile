@@ -8,6 +8,7 @@
 import { seasonOf } from './calendar';
 import { K } from './constants';
 import { adminFactor, knows } from './knowledge';
+import { standsInFlood } from './map';
 import { productivity } from './maat';
 import { reachFactor, reachOfBuilding } from './pathing';
 import {
@@ -261,7 +262,7 @@ interface Today {
 /** Today's efficiency of a finished, switched-on workplace (technical design 5.6). */
 function efficiencyOf(s: GameState, ctx: SimContext, b: Building, def: BuildingDef, today: Today): number {
   const prod = def.production;
-  if (!prod || (!def.floodProof && underWater(s.map, b))) return 0;
+  if (!prod || (!standsInFlood(def) && underWater(s.map, b))) return 0;
   const staffed = def.jobs > 0 ? Math.max(0, Math.min(1, b.staff / def.jobs)) : 1;
   const seasonal = prod.seasonal ? prod.seasonal[today.season] : 1;
   const condition = Math.max(0, Math.min(1, b.hp / 100));

@@ -215,13 +215,16 @@ export function whiteWalls(p: Pen, s: BuildingSprite): void {
 // ---- obelisks
 
 /** A shaft: its width at the foot, its height, how much each side leans in, and the height of its point. */
-const NEEDLE = { w: 0.34, h: 2.6, lean: 0.05, cap: 0.34 } as const;
+const NEEDLE = { w: 0.34, h: 2.5, lean: 0.05, cap: 0.34 } as const;
 /** The pedestals on the ground, and the screen height of their upper south edge, where a shaft stands. */
-const PEDESTAL = { w: 0.74, y: 0.86, d: 0.48, h: 0.3 } as const;
+const PEDESTAL = { w: 0.74, y: 0.5, d: 0.48, h: 0.3 } as const;
 const STAND_Y = PEDESTAL.y + PEDESTAL.d / 2 + NEEDLE.w / 2 - PEDESTAL.h;
-/** Where each shaft stands, where it lies when it has been hauled in, and which way its point lies. */
+/**
+ * Where each shaft stands, where it lies when it has been hauled in (both before the pedestals, one
+ * behind the other), and which way its point lies.
+ */
 const PAIR = [
-  { x: 1.0, lieX: 0.84, lieY: 0.66, dir: 1 },
+  { x: 1.0, lieX: 0.84, lieY: 1.36, dir: 1 },
   { x: 3.0, lieX: 3.16, lieY: 1.8, dir: -1 },
 ] as const;
 type Needle = (typeof PAIR)[number];
@@ -250,20 +253,23 @@ function needle(p: Pen, x: number, foot: number, gilded: boolean, lit: 1 | -1): 
   p.faint(0.5, () => p.line(x, foot - 0.14, x, foot - NEEDLE.h + 0.1, PAL.graniteDark));
 }
 
-/** A shaft lying on its sledge, `in` of the way onto the plot from the side it is hauled from. */
+/** A shaft lashed to its sledge, `arrived` of the way onto the plot from the side it is hauled from. */
 function lying(p: Pen, n: Needle, arrived: number, seed: number): void {
-  const shift = -n.dir * (1 - arrived) * 4;
-  const x = n.lieX + shift;
+  const x = n.lieX - n.dir * (1 - arrived) * 4;
   const len = NEEDLE.h + NEEDLE.cap;
+  const under = n.lieY + NEEDLE.w / 2;
   within(p, 0, -1, 4, 3.2, () => {
-    const from = n.dir > 0 ? x - 0.1 : x - len;
-    p.rect(from, n.lieY + NEEDLE.w / 2, len + 0.1, 0.05, PAL.woodDark);
+    p.rect(n.dir > 0 ? x - 0.12 : x - len + 0.3, under - 0.02, len - 0.18, 0.07, PAL.woodDark);
     p.turned(x, n.lieY, (n.dir * Math.PI) / 2, () => needle(p, x, n.lieY, false, n.dir));
-    if (arrived < 1) {
-      const lead = x + n.dir * (len + 0.2);
-      p.line(x + n.dir * len * 0.8, n.lieY + NEEDLE.w / 2, lead + n.dir * 0.5, n.lieY + 0.02, PAL.inkSoft);
-      gang(p, lead, n.lieY + 0.2, 3, seed, n.dir);
+    if (p.fine) {
+      for (const k of [0.2, 0.5, 0.8] as const) {
+        p.line(x + n.dir * len * k, under - NEEDLE.w + 0.03, x + n.dir * len * k, under + 0.03, PAL.linen);
+      }
     }
+    if (arrived >= 1) return;
+    const lead = x + n.dir * (len + 0.2);
+    p.line(x + n.dir * len * 0.8, under, lead + n.dir * 0.5, n.lieY + 0.02, PAL.inkSoft);
+    gang(p, lead, n.lieY + 0.2, 3, seed, n.dir);
   });
 }
 
@@ -280,8 +286,7 @@ function raising(p: Pen, n: Needle, up: number): void {
   const tipX = x + Math.sin(angle) * reach;
   const tipY = y - Math.cos(angle) * reach;
   // the bank under the shaft, highest while the shaft is half-way up
-  const bank = Math.sin(Math.PI * ease);
-  if (bank > 0.05) {
+  if (Math.sin(Math.PI * ease) > 0.05) {
     const far = x + n.dir * (0.7 + 1.5 * (1 - ease));
     const foot = Math.min(2.04, y + 0.2);
     p.poly([x, foot, far, foot, x + Math.sin(angle) * 1.2, y - Math.cos(angle) * 1.2 + 0.1], PAL.sandDark);
@@ -292,17 +297,15 @@ function raising(p: Pen, n: Needle, up: number): void {
   p.turned(x, y, angle, () => needle(p, x, y, false, n.dir));
 }
 
-function pedestal(p: Pen, x: number, k: number): void {
+/** The court of the obelisks: its paving and the two pedestals of white stone, raised to `k`. */
+function obeliskCourt(p: Pen, k: number): void {
+  plot(p, 4, 2);
   if (k <= 0) return;
-  p.block(
-    x - PEDESTAL.w / 2,
-    PEDESTAL.y,
-    PEDESTAL.w,
-    PEDESTAL.d,
-    Math.max(0.05, PEDESTAL.h * k),
-    PAL.white,
-    PAL.limestone,
-  );
+  p.rect(0.3, 0.3, 3.4, 1.5, PAL.plaster, PAL.roadEdge);
+  const h = Math.max(0.05, PEDESTAL.h * k);
+  for (const n of PAIR) {
+    p.block(n.x - PEDESTAL.w / 2, PEDESTAL.y, PEDESTAL.w, PEDESTAL.d, h, PAL.white, PAL.limestone);
+  }
 }
 
 /**
@@ -311,32 +314,25 @@ function pedestal(p: Pen, x: number, k: number): void {
  */
 export function obelisks(p: Pen, s: BuildingSprite): void {
   const r = riseOf(s);
-  const based = r.done ? 1 : grown(r, 0);
-  plot(p, 4, 2);
-  if (based > 0) p.rect(0.3, 0.6, 3.4, 1.16, PAL.plaster, PAL.roadEdge);
-  const up = PAIR.map((_, i) => (r.done ? 1 : grown(r, 2, i * 0.5, i * 0.5 + 0.5)));
-  const here = PAIR.map((_, i) => grown(r, 1, i * 0.5, i * 0.5 + 0.5));
-  const gilt = PAIR.map((_, i) => r.done || grown(r, 3) > 0.4 + i * 0.4);
-  // the shaft that lies north of the pedestals is behind them
-  if ((here[0] ?? 0) > 0 && (up[0] ?? 0) <= 0) lying(p, PAIR[0], here[0] ?? 0, s.variant + 101);
-  for (const n of PAIR) pedestal(p, n.x, based);
+  obeliskCourt(p, grown(r, 0));
+  const gilding = grown(r, 3);
   PAIR.forEach((n, i) => {
-    const k = up[i] ?? 0;
-    if (k >= 1) needle(p, n.x, STAND_Y, gilt[i] ?? false, 1);
-    else if (k > 0) raising(p, n, k);
+    const up = grown(r, 2, i * 0.5, i * 0.5 + 0.5);
+    const here = grown(r, 1, i * 0.5, i * 0.5 + 0.5);
+    const gilded = gilding > 0.4 + i * 0.4;
+    if (up >= 1) needle(p, n.x, STAND_Y, gilded, 1);
+    else if (up > 0) raising(p, n, up);
+    else if (here > 0) lying(p, n, here, s.variant + 101 + i * 4);
+    // the gilders' scaffold stands by each point until it is done
+    if (gilding > 0 && !gilded) scaffold(p, n.x + 0.2, STAND_Y + 0.3, 0.3, NEEDLE.h + 0.5);
   });
-  if ((here[1] ?? 0) > 0 && (up[1] ?? 0) <= 0) lying(p, PAIR[1], here[1] ?? 0, s.variant + 105);
   if (r.done) {
     if (s.active) person(p, 2.0, 1.9, 0.34, s.variant + 109, 1);
     return;
   }
-  stakes(p, 0.1, 0.5, 3.8, 1.42);
-  if (based < 1) blockPile(p, 1.7, 1.86, 3);
-  // the gilders' scaffold stands by each point until it is done
-  PAIR.forEach((n, i) => {
-    if (grown(r, 3) > 0 && !(gilt[i] ?? false)) scaffold(p, n.x + 0.2, STAND_Y + 0.3, 0.3, NEEDLE.h + 0.5);
-  });
+  stakes(p, 0.1, 0.2, 3.8, 1.72);
+  if (grown(r, 0) < 1) blockPile(p, 1.7, 1.86, 3);
 }
 
 /** Tiles each of these works rises above the north edge of its footprint. */
-export const CITY_RISE = { whiteWalls: 0.6, obelisks: 2.25 } as const;
+export const CITY_RISE = { whiteWalls: 0.6, obelisks: 2.5 } as const;

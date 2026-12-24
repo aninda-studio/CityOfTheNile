@@ -5,6 +5,10 @@
 // effects. It is not part of the shipped app. Its wording is written here, not in the text tables,
 // because no player ever sees it.
 //
+// The address may choose the state of the valley: `?season=flood|growing|harvest` shows it in one
+// season, `&works=0.5` sets how far every great work has come, and `&bare=1` hides the read-out and
+// the buttons, for the pictures of the project page.
+//
 // The page also offers `window.__renderDev`, a handful of functions that the screenshot script
 // (scripts/dev/shot-render.mjs) calls to set up each picture and to measure the frame time.
 import { CONTENT } from '../content';
@@ -18,7 +22,7 @@ import {
 } from '../core/types';
 import { createRenderer, type EffectKind } from '../render';
 import type { Ghost, Lens, RenderOptions } from '../render/types';
-import { makeFixture } from './fixture';
+import { makeFixture, type Scene, type SceneSeason } from './fixture';
 
 type GhostMode = 'off' | 'building' | 'paint';
 
@@ -43,7 +47,21 @@ const ghostButton = byId<HTMLButtonElement>('ghost');
 const motionButton = byId<HTMLButtonElement>('motion');
 const effectsButton = byId<HTMLButtonElement>('effects');
 
-const { state, ctx } = makeFixture();
+const SEASONS: readonly SceneSeason[] = ['test', 'flood', 'growing', 'harvest'];
+
+/** The scene the page's address asks for; anything it does not name is left as in the test scene. */
+function sceneFromAddress(query: URLSearchParams): Partial<Scene> {
+  const scene: Partial<Scene> = {};
+  const season = SEASONS.find((name) => name === query.get('season'));
+  if (season) scene.season = season;
+  const works = Number(query.get('works') ?? Number.NaN);
+  if (works >= 0 && works <= 1) scene.works = works;
+  return scene;
+}
+
+const query = new URLSearchParams(window.location.search);
+document.body.classList.toggle('bare', query.has('bare'));
+const { state, ctx } = makeFixture(sceneFromAddress(query));
 const renderer = createRenderer(canvas);
 const options: RenderOptions = {
   lens: 'none',

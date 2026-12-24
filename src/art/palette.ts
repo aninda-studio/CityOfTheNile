@@ -16,7 +16,7 @@ export const PAL = {
   riverLight: '#2f8fa8',
   riverDeep: '#17546f',
   shallows: '#58b0b6', // turquoise edge
-  flood: 'rgba(47,143,168,0.62)', // water lying over land
+  flood: 'rgba(92,176,174,0.58)', // water lying over land: paler and greener than the river, and thin
   foam: '#e6f1e8',
 
   // land

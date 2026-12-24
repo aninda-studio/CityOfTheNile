@@ -98,7 +98,13 @@ describe('a village on the development mission', () => {
       leastFoodDays = Math.min(leastFoodDays, hud.foodDays);
       // One row at the end of each year (the day before the new year), and one for the last day.
       if (dayOfYear(s.day) === K.daysPerYear - 1 || day === YEARS * K.daysPerYear - 1) {
-        const cells = [yearOf(s.day), s.flood.peak.toFixed(1), hud.people, hud.foodDays, homesByLevel(s).join(' ')];
+        const cells = [
+          yearOf(s.day),
+          s.flood.peak.toFixed(1),
+          hud.people,
+          hud.foodDays,
+          homesByLevel(s).join(' '),
+        ];
         rows.push(cells.map((c) => String(c).padStart(5)).join('  '));
       }
     }
@@ -167,7 +173,9 @@ describe('the top strip and the build bar of a new village', () => {
       expect(flood.progress).toBeLessThanOrEqual(1);
       if (flood.phase === 'low') {
         expect(flood.level).toBe(K.lowWater);
-        expect(flood.daysToFlood).toBe(doy < K.riseStart ? K.riseStart - doy : K.daysPerYear - doy + K.riseStart);
+        expect(flood.daysToFlood).toBe(
+          doy < K.riseStart ? K.riseStart - doy : K.daysPerYear - doy + K.riseStart,
+        );
         expect(flood.peak).toBeNull();
       } else expect(flood.daysToFlood).toBe(0);
       if (flood.phase === 'rising') expect(flood.peak).toBeNull();
@@ -396,7 +404,8 @@ describe('a building card', () => {
 
   it('never lets the town centre or a finished great work be demolished', () => {
     const l = town();
-    const tomb = addBuilding(l, 'mastaba', 20, 2);
+    // A finished great work has all four of its stages behind it.
+    const tomb = addBuilding(l, 'mastaba', 20, 2, { stage: 4, stageWork: 0 });
     expect(buildingView(l.s, l.ctx, l.s.buildings[0].id)?.canDemolish).toBe(false);
     const view = buildingView(l.s, l.ctx, tomb.id);
     expect(view?.canDemolish).toBe(false);
@@ -425,13 +434,24 @@ describe('a building card', () => {
       maxWorkers: 40,
       progress: 0.1,
     });
-    expect(view?.lines[0]).toEqual({ key: 'line.workStage', args: { name: 'stage.mastaba.chamber', n: 2, of: 4 } });
-    expect(view?.advice).toEqual({ key: 'line.adviceWorkGood', args: { good: 'good.mudbrick' }, tone: 'warn' });
+    expect(view?.lines[0]).toEqual({
+      key: 'line.workStage',
+      args: { name: 'stage.mastaba.chamber', n: 2, of: 4 },
+    });
+    expect(view?.advice).toEqual({
+      key: 'line.adviceWorkGood',
+      args: { good: 'good.mudbrick' },
+      tone: 'warn',
+    });
     l.s.stock.mudbrick = 100;
     l.s.stock.wood = 20;
     expect(advice(l, tomb.id)?.key).toBe('line.adviceCallUp');
     l.s.labour.callUp = 'always';
-    expect(advice(l, tomb.id)).toEqual({ key: 'line.adviceNoWorkers', args: { cat: 'labour.works' }, tone: 'warn' });
+    expect(advice(l, tomb.id)).toEqual({
+      key: 'line.adviceNoWorkers',
+      args: { cat: 'labour.works' },
+      tone: 'warn',
+    });
     l.s.events.flags.unpaidDay = l.s.day;
     expect(advice(l, tomb.id)?.key).toBe('line.adviceRations');
     expect(view?.canDemolish).toBe(true);
@@ -477,12 +497,20 @@ describe('the card of a home', () => {
     l.s.stock.pottery = 5;
     townDays(l, 3);
     const view = buildingView(l.s, l.ctx, id);
-    expect(view?.lines[1]).toEqual({ key: 'line.homeImproving', args: { days: K.upgradeDays - 3 }, tone: 'good' });
+    expect(view?.lines[1]).toEqual({
+      key: 'line.homeImproving',
+      args: { days: K.upgradeDays - 3 },
+      tone: 'good',
+    });
     expect(view?.advice).toBeNull();
     townDays(l, K.upgradeDays);
     const ready = buildingView(l.s, l.ctx, id);
     expect(ready?.lines[1]).toEqual({ key: 'line.homeReady', tone: 'good' });
-    expect(ready?.advice).toEqual({ key: 'line.adviceMaterials', args: { good: 'good.mudbrick', n: 10 }, tone: 'warn' });
+    expect(ready?.advice).toEqual({
+      key: 'line.adviceMaterials',
+      args: { good: 'good.mudbrick', n: 10 },
+      tone: 'warn',
+    });
     l.s.stock.mudbrick = 10;
     townDay(l);
     expect(buildingView(l.s, l.ctx, id)?.home).toMatchObject({ level: 2, capacity: 6 });
@@ -527,14 +555,25 @@ describe('the card of a home', () => {
   });
 
   it('warns that a house whose needs fail will decline, and asks for a shrine when one is the next need', () => {
-    const { l, id } = hutByTheCentre({ grain: 80, fish: 80, pottery: 5, linen: 5, rations: 20, mudbrick: 10 });
+    const { l, id } = hutByTheCentre({
+      grain: 80,
+      fish: 80,
+      pottery: 5,
+      linen: 5,
+      rations: 20,
+      mudbrick: 10,
+    });
     townDays(l, K.upgradeDays + 1);
     expect(buildingView(l.s, l.ctx, id)?.home?.level).toBe(2);
     expect(advice(l, id)).toEqual({ key: 'line.advicePlace', args: { name: 'b.shrine' }, tone: 'plain' });
     l.s.stock.pottery = 0;
     townDays(l, 4);
     const view = buildingView(l.s, l.ctx, id);
-    expect(view?.lines[1]).toEqual({ key: 'line.homeDeclining', args: { days: K.declineDays - 4 }, tone: 'bad' });
+    expect(view?.lines[1]).toEqual({
+      key: 'line.homeDeclining',
+      args: { days: K.declineDays - 4 },
+      tone: 'bad',
+    });
     expect(view?.advice).toEqual({ key: 'line.adviceGood.pottery', tone: 'bad' });
   });
 });
@@ -618,7 +657,10 @@ describe('a tile card', () => {
     map.dikeHp[at(4, 8)] = 0;
     expect(keys(4, 8)).toContain('line.dikeBreached');
     expect(keys(5, 8)).toContain('line.canalDry');
-    expect(tileView(l.s, l.ctx, 6, 8)?.lines).toContainEqual({ key: 'line.tileFeature', args: { name: 'feature.4' } });
+    expect(tileView(l.s, l.ctx, 6, 8)?.lines).toContainEqual({
+      key: 'line.tileFeature',
+      args: { name: 'feature.4' },
+    });
     expect(tileView(l.s, l.ctx, 7, 8)?.lines).toContainEqual({
       key: 'line.tilePlan',
       args: { name: 'feature.2', days: 3 },
@@ -631,8 +673,16 @@ describe('a tile card', () => {
     setGround(l.s.map, 8, 0, 11, 5, 19);
     ensureCache(l.s, l.ctx);
     expect(tileView(l.s, l.ctx, 3, 3)).toMatchObject({ floodsAt: 14, height: 13 });
-    expect(tileView(l.s, l.ctx, 3, 3)?.lines[0]).toEqual({ key: 'line.tileFloodsAt', args: { cubits: 14 }, tone: 'warn' });
-    expect(tileView(l.s, l.ctx, 9, 3)?.lines[0]).toEqual({ key: 'line.tileFloodsAt', args: { cubits: 20 }, tone: 'plain' });
+    expect(tileView(l.s, l.ctx, 3, 3)?.lines[0]).toEqual({
+      key: 'line.tileFloodsAt',
+      args: { cubits: 14 },
+      tone: 'warn',
+    });
+    expect(tileView(l.s, l.ctx, 9, 3)?.lines[0]).toEqual({
+      key: 'line.tileFloodsAt',
+      args: { cubits: 20 },
+      tone: 'plain',
+    });
   });
 });
 
@@ -682,17 +732,49 @@ describe('the English text for the land, the town and play', () => {
   it('has a sentence for every refusal, warning and alert', () => {
     // Listed as records so that a new reason, warning or alert kind fails to compile until it has its text.
     const whys: Record<Why, true> = {
-      ok: true, offMap: true, occupied: true, terrain: true, needsWater: true, needsBank: true,
-      needsDeposit: true, needsTrees: true, tooFarFromWater: true, notAllowed: true, needsDiscovery: true,
-      needsRank: true, unique: true, underWater: true, noPoints: true, alreadyKnown: true, noDock: true,
-      noOffice: true, noGoods: true, busy: true, noShrine: true, tooSoon: true, unknown: true,
+      ok: true,
+      offMap: true,
+      occupied: true,
+      terrain: true,
+      needsWater: true,
+      needsBank: true,
+      needsDeposit: true,
+      needsTrees: true,
+      tooFarFromWater: true,
+      notAllowed: true,
+      needsDiscovery: true,
+      needsRank: true,
+      unique: true,
+      underWater: true,
+      noPoints: true,
+      alreadyKnown: true,
+      noDock: true,
+      noOffice: true,
+      noGoods: true,
+      busy: true,
+      noShrine: true,
+      tooSoon: true,
+      unknown: true,
     };
     const warnings: Record<PlacementCheck['warnings'][number], true> = {
-      floodRisk: true, farFromStore: true, noWorkers: true, noMaterials: true,
+      floodRisk: true,
+      farFromStore: true,
+      noWorkers: true,
+      noMaterials: true,
     };
     const alerts: Record<AlertKind, true> = {
-      hunger: true, lowFood: true, noWater: true, noStoreRoom: true, floodDamage: true, noWorkers: true,
-      noMaterials: true, farFromStore: true, strike: true, request: true, unpaidRations: true, homeless: true,
+      hunger: true,
+      lowFood: true,
+      noWater: true,
+      noStoreRoom: true,
+      floodDamage: true,
+      noWorkers: true,
+      noMaterials: true,
+      farFromStore: true,
+      strike: true,
+      request: true,
+      unpaidRations: true,
+      homeless: true,
     };
     for (const why of Object.keys(whys)) has(`why.${why}`);
     for (const warning of Object.keys(warnings)) has(`warn.${warning}`);
@@ -713,7 +795,16 @@ describe('the English text for the land, the town and play', () => {
   });
 
   it('has every line and log key that the land, the town and play can emit', () => {
-    const files = ['flood', 'farming', 'economy', 'construction', 'housing', 'labour', 'commands', 'selectors'];
+    const files = [
+      'flood',
+      'farming',
+      'economy',
+      'construction',
+      'housing',
+      'labour',
+      'commands',
+      'selectors',
+    ];
     const keys = new Set<string>();
     for (const file of files) {
       const source = readFileSync(`src/core/${file}.ts`, 'utf8');
@@ -736,7 +827,8 @@ describe('the English text for the land, the town and play', () => {
   });
 
   it('keeps to the agreed families of keys, repeats none of the other table and fits a phone', () => {
-    const families = /^(good|b|need|why|warn|alert|cat|labour|season|month|rank|terrain|feature|crop|stage\.crop|line|log)\./;
+    const families =
+      /^(good|b|need|why|warn|alert|cat|labour|season|month|rank|terrain|feature|crop|stage\.crop|line|log)\./;
     for (const [key, text] of Object.entries(TEXT)) {
       expect(key).toMatch(families);
       expect(WORLD_TEXT[key], `${key} is in both tables`).toBeUndefined();

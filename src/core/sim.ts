@@ -123,7 +123,8 @@ function wayToRoad(map: MapState, x: number, y: number, size: number): number[] 
   for (let steps = 0; steps <= FIRST_ROAD_MAX && frontier.length > 0; steps++) {
     const next: number[] = [];
     for (const i of frontier) {
-      if (map.feature[i] === Feature.Road) return pathBack(from, i).filter((t) => map.feature[t] !== Feature.Road);
+      if (map.feature[i] === Feature.Road)
+        return pathBack(from, i).filter((t) => map.feature[t] !== Feature.Road);
       for (const j of doorTiles(map, i % map.w, Math.floor(i / map.w), 1, 1)) {
         if (from.has(j) || inPlot(j) || !canTakeRoad(map, j)) continue;
         from.set(j, i);

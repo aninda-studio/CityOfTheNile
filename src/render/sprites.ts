@@ -7,8 +7,18 @@
 //
 // A picture is made at one tile size. When the zoom moves on, the old picture is shown stretched until
 // its turn comes to be repainted, a few per frame, so a pinch never stalls on a screen full of houses.
-import { type BuildingSprite, buildingHeight, type Ctx2D, drawBuilding, drawTree, treeHeight } from '../art';
+import {
+  type BuildingSprite,
+  buildingHeight,
+  type Ctx2D,
+  drawBuilding,
+  drawPerson,
+  drawTree,
+  type PersonKind,
+  treeHeight,
+} from '../art';
 import type { Building, Season } from '../core/types';
+import { LOOKS } from './actors';
 import { contextOf, makeSurface, releaseSurface, type Surface } from './surface';
 
 /** Steps of construction a site is shown in; the last one is the finished building. */
@@ -27,6 +37,20 @@ const TREE_FRAME_MS = 160;
  * south-east. Anything drawn further out than this is cut off.
  */
 const SPILL = 0.3;
+
+/**
+ * The box a walking figure is drawn in, in tiles from its feet: to each side, above and below. The
+ * figure art keeps inside it with its load, hoe or rope (its development sheet checks this).
+ */
+const PERSON_SIDE = 0.62;
+const PERSON_ABOVE = 0.7;
+const PERSON_BELOW = 0.06;
+const PERSON_KINDS: readonly PersonKind[] = ['farmer', 'porter', 'builder', 'fisher', 'scribe', 'priest', 'hauler'];
+/** Keys below this are figures; tree keys lie between it and zero, building keys at zero and above. */
+const PERSON_KEY_BASE = -1000;
+
+/** Days a date grove takes to bear fruit; the art shows its palms growing over that time. */
+const GROVE_DAYS = 730;
 
 /** A picture bigger than this is not kept; the thing is drawn afresh each frame instead. */
 const SPRITE_PIXELS_MAX = 1_600_000;
@@ -61,6 +85,7 @@ export function damageStep(hp: number): number {
 /**
  * One number for one look. Every field has a fixed range, so two different looks never share a key:
  * type below 64, level below 8, stage below 16, progress up to 16, built up to 8, damage below 4.
+ * `flooded` is the top bit, so every key without it is the number it always was.
  */
 export function spriteKey(
   typeIndex: number,
@@ -72,8 +97,10 @@ export function spriteKey(
   active: boolean,
   season: number,
   variant: number,
+  flooded = false,
 ): number {
-  let k = typeIndex;
+  let k = flooded ? 1 : 0;
+  k = k * 64 + typeIndex;
   k = k * 8 + level;
   k = k * 16 + stage;
   k = k * 32 + progress;
@@ -84,19 +111,25 @@ export function spriteKey(
   return k * VARIANTS + variant;
 }
 
+/** How far a date grove has grown, as the `progress` the art reads; every other ordinary building has none. */
+function growth(b: Building): number {
+  return b.type === 'dateGrove' ? Math.min(1, (b.timer ?? 0) / GROVE_DAYS) : 0;
+}
+
 /**
  * Fills `out` with the look of a building as it will be drawn, already quantised, and returns its key.
- * Great works carry their overall progress in `built`.
+ * Great works carry their overall progress in `built`. `flooded` says that water stands on its plot.
  */
 export function describeBuilding(
   out: BuildingSprite,
   b: Building,
   typeIndex: number,
   season: Season,
+  flooded = false,
 ): number {
   const monument = b.stage !== undefined;
   const built = builtStep(b.built);
-  const progress = monument ? progressStep(b.built) : 0;
+  const progress = progressStep(monument ? b.built : growth(b));
   const damage = damageStep(b.hp);
   const stage = Math.min(15, b.stage ?? 0);
   const level = Math.min(7, b.level ?? 0);
@@ -113,7 +146,8 @@ export function describeBuilding(
   out.variant = variant;
   out.active = active;
   out.season = season;
-  return spriteKey(typeIndex, level, stage, progress, built, damage, active, season, variant);
+  out.flooded = flooded;
+  return spriteKey(typeIndex, level, stage, progress, built, damage, active, season, variant, flooded);
 }
 
 /** Which sway frame a tree shows now: there and back again through the frames, each tree out of step. */
@@ -210,6 +244,28 @@ export class SpriteCache {
     const rise = Math.ceil(treeHeight() * t);
     const fresh = this.prepare(key, sp, t + pad * 2, t + rise + pad * 2, pad, pad + rise);
     drawTree(fresh.ctx, t, variant, frame * TREE_FRAME_MS);
+    fresh.ctx.restore();
+    return fresh;
+  }
+
+  /**
+   * The picture of a walking figure at one of its two steps. A figure's picture depends on nothing
+   * else, so a street full of people costs one small copy each instead of some thirty strokes.
+   */
+  person(kind: PersonKind, facing: -1 | 1, phase: number, look: number): Sprite {
+    const t = this.buildPx;
+    const step = phase - Math.floor(phase) < 0.5 ? 0 : 1;
+    const which = ((PERSON_KINDS.indexOf(kind) * LOOKS + look) * 2 + step) * 2 + (facing < 0 ? 0 : 1);
+    const key = PERSON_KEY_BASE - which;
+    const sp = this.sprites.get(key);
+    if (sp && (sp.tilePx === t || this.painted >= REPAINT_PER_FRAME)) {
+      sp.lastUsed = this.frame;
+      return sp;
+    }
+    const side = Math.ceil(t * PERSON_SIDE);
+    const above = Math.ceil(t * PERSON_ABOVE);
+    const fresh = this.prepare(key, sp, side * 2, above + Math.ceil(t * PERSON_BELOW), side, above);
+    drawPerson(fresh.ctx, kind, facing, step * 0.5, t, look);
     fresh.ctx.restore();
     return fresh;
   }

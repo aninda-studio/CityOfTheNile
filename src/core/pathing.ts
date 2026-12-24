@@ -258,9 +258,11 @@ function seedBuildings(
 
 /** The river bank and the sides of a finished canal are places to draw water. */
 function seedOpenWater(map: MapState, work: Work, field: Uint16Array, start: number): void {
-  const { w, h, terrain, feature } = map;
+  const { w, h, terrain, feature, water } = map;
   const n = w * h;
-  const gives = (j: number): boolean => terrain[j] === Terrain.Water || feature[j] === Feature.Canal;
+  // Ground the flood stands on gives water as the river does: in Akhet the river comes to the door.
+  const gives = (j: number): boolean =>
+    terrain[j] === Terrain.Water || feature[j] === Feature.Canal || water[j] === 1;
   for (let i = 0; i < n; i++) {
     if (work.enter[i] === 0) continue;
     const x = i % w;

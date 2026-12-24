@@ -21,7 +21,6 @@ import {
   drawBuilding,
   drawGround,
   drawGroundCover,
-  drawPerson,
   drawWater,
   treeHeight,
 } from '../art';
@@ -142,6 +141,7 @@ class CanvasRenderer implements Renderer {
     variant: 0,
     active: false,
     season: 0,
+    flooded: false,
   };
 
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -228,7 +228,7 @@ class CanvasRenderer implements Renderer {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
     this.drawSurround(c, map, view);
-    this.ground.draw(c, map, view, tiles, buildPx, this.frame);
+    this.ground.draw(c, map, view, tiles, buildPx, this.frame, s.day);
     this.drawWater(c, map, view, tiles, o);
 
     this.sprites.beginFrame(this.frame, buildPx);
@@ -334,9 +334,9 @@ class CanvasRenderer implements Renderer {
       const a = this.actors.out[i] as Actor;
       const cx = (a.x + 0.05) * px - view.left;
       const cy = a.y * px - view.top;
-      const rx = px * (a.boat ? 0.5 : 0.13);
+      const rx = px * (a.boat === 'barge' ? 0.75 : a.boat ? 0.5 : 0.12);
       c.moveTo(cx + rx, cy);
-      c.ellipse(cx, cy, rx, px * (a.boat ? 0.09 : 0.05), 0, 0, Math.PI * 2);
+      c.ellipse(cx, cy, rx, px * (a.boat ? 0.09 : 0.045), 0, 0, Math.PI * 2);
     }
     c.fillStyle = SHADE;
     c.fill();
@@ -374,7 +374,7 @@ class CanvasRenderer implements Renderer {
       } else {
         const b = item.building as Building;
         if (item.y >= tiles.y1 && item.y - buildingHeight(b.type, b.level ?? 0) >= tiles.y1) continue;
-        this.drawBuilding(c, b, item.typeIndex, season, view);
+        this.drawBuilding(c, s.map, b, item.typeIndex, season, view);
       }
       drawn++;
     }
@@ -389,9 +389,16 @@ class CanvasRenderer implements Renderer {
     blitSprite(c, sp, item.x * px - view.left, item.y * px - view.top, px);
   }
 
-  private drawBuilding(c: Ctx2D, b: Building, typeIndex: number, season: Season, view: ViewTransform): void {
+  private drawBuilding(
+    c: Ctx2D,
+    map: MapState,
+    b: Building,
+    typeIndex: number,
+    season: Season,
+    view: ViewTransform,
+  ): void {
     const px = view.tilePx;
-    const key = describeBuilding(this.desc, b, typeIndex, season);
+    const key = describeBuilding(this.desc, b, typeIndex, season, standsInWater(map, b));
     this.drawSprite(c, key, b.x * px - view.left, b.y * px - view.top, px);
   }
 
@@ -408,13 +415,19 @@ class CanvasRenderer implements Renderer {
     c.restore();
   }
 
+  /** A figure is copied from its kept picture; a boat, which rocks with its phase, is drawn afresh. */
   private drawActor(c: Ctx2D, a: Actor, view: ViewTransform): void {
     const px = view.tilePx;
-    c.save();
-    c.translate(Math.round(a.x * px) - view.left, Math.round(a.y * px) - view.top);
-    if (a.boat) drawBoat(c, a.boat, a.facing, a.phase, px);
-    else if (a.person) drawPerson(c, a.person, a.facing, a.phase, px);
-    c.restore();
+    const x = Math.round(a.x * px) - view.left;
+    const y = Math.round(a.y * px) - view.top;
+    if (a.person) {
+      blitSprite(c, this.sprites.person(a.person, a.facing, a.phase, a.look ?? 0), x, y, px);
+    } else if (a.boat) {
+      c.save();
+      c.translate(x, y);
+      drawBoat(c, a.boat, a.facing, a.phase, px);
+      c.restore();
+    }
   }
 
   // ------------------------------------------------------------------ marks for the player's hand
@@ -480,6 +493,7 @@ class CanvasRenderer implements Renderer {
     d.variant = 0;
     d.active = false;
     d.season = season;
+    d.flooded = false;
     const progress = stages > 0 ? PROGRESS_STEPS : 0;
     return spriteKey(this.typeIndexOf(type), d.level, d.stage, progress, BUILT_STEPS, 0, false, season, 0);
   }
@@ -490,6 +504,15 @@ class CanvasRenderer implements Renderer {
     const ty = (o.markTile - tx) / map.w;
     markRing(c, tx * px - view.left, ty * px - view.top, px, o.timeMs, o.reducedMotion);
   }
+}
+
+/** Whether flood water stands on the greater part of a building's footprint. */
+function standsInWater(map: MapState, b: Building): boolean {
+  let wet = 0;
+  for (let y = b.y; y < b.y + b.h; y++) {
+    for (let x = b.x; x < b.x + b.w; x++) wet += map.water[y * map.w + x] ?? 0;
+  }
+  return wet * 2 > b.w * b.h;
 }
 
 /** Makes the renderer for a canvas. Call `resize` before the first `render`. */

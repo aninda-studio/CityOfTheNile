@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Content, MissionDef } from '../core/types';
 import { BUILDINGS } from './buildings';
+import { COMMON_CARDS } from './cards';
 import { DISCOVERIES } from './discoveries';
 import { GOODS } from './goods';
 import { HOUSE_LEVELS } from './houses';
@@ -16,7 +17,7 @@ export const CONTENT: Content = {
   houseLevels: HOUSE_LEVELS,
   monuments: MONUMENTS,
   discoveries: DISCOVERIES,
-  cards: [],
+  cards: COMMON_CARDS,
   missions: MISSIONS,
 };
 

@@ -12,7 +12,15 @@ import { DISCOVERY_ORDER } from '../../../src/content/discoveries';
 import { applyCommand, checkCommand } from '../../../src/core/commands';
 import { MAP_ARRAYS } from '../../../src/core/map';
 import { deserialize, serialize } from '../../../src/core/save';
-import { buildingView, buildOptions, hudView, labourView, paintOptions, stockView, tileView } from '../../../src/core/selectors';
+import {
+  buildingView,
+  buildOptions,
+  hudView,
+  labourView,
+  paintOptions,
+  stockView,
+  tileView,
+} from '../../../src/core/selectors';
 import { type Game, newGame, stepDay } from '../../../src/core/sim';
 import { makeContext } from '../../../src/core/state';
 import {
@@ -57,7 +65,8 @@ function spotFor(s: GameState, m: Move): { x: number; y: number } {
 function stripFor(s: GameState, m: Move): number[] {
   const { x, y } = spotFor(s, m);
   const tiles: number[] = [];
-  for (let k = 0; k < 1 + (m.c % 9); k++) tiles.push(m.d % 2 === 0 ? y * s.map.w + x + k : (y + k) * s.map.w + x);
+  for (let k = 0; k < 1 + (m.c % 9); k++)
+    tiles.push(m.d % 2 === 0 ? y * s.map.w + x + k : (y + k) * s.map.w + x);
   return tiles;
 }
 
@@ -100,10 +109,18 @@ function commandFor(s: GameState, m: Move): Command {
       return { t: 'research', d: DISCOVERY_ORDER[m.a % DISCOVERY_ORDER.length] };
     case 13: {
       const mode = (['import', 'export', 'none'] as const)[m.b % 3];
-      return { t: 'order', partner: m.a % 2 ? 'abu' : 'delta', good: GOOD_IDS[m.c % GOOD_IDS.length], mode, amount: m.d % 200 };
+      return {
+        t: 'order',
+        partner: m.a % 2 ? 'abu' : 'delta',
+        good: GOOD_IDS[m.c % GOOD_IDS.length],
+        mode,
+        amount: m.d % 200,
+      };
     }
     case 14:
-      return m.a % 2 ? { t: 'festival' } : { t: 'expedition', dest: ['sinai', 'nubia', 'byblos', 'punt'][m.b % 4] };
+      return m.a % 2
+        ? { t: 'festival' }
+        : { t: 'expedition', dest: ['sinai', 'nubia', 'byblos', 'punt'][m.b % 4] };
     default:
       return m.a % 3 === 0
         ? { t: 'tutorialNext' }
@@ -119,10 +136,13 @@ const scenario = fc.record({
   /** A settlement that already knows everything and has full stores tries far more of the rules. */
   rich: fc.boolean(),
   /** Each turn: some commands, then some days. */
-  turns: fc.array(fc.record({ moves: fc.array(move, { maxLength: 6 }), days: fc.integer({ min: 1, max: 30 }) }), {
-    minLength: 4,
-    maxLength: 14,
-  }),
+  turns: fc.array(
+    fc.record({ moves: fc.array(move, { maxLength: 6 }), days: fc.integer({ min: 1, max: 30 }) }),
+    {
+      minLength: 4,
+      maxLength: 14,
+    },
+  ),
 });
 
 function start(seed: number, difficulty: Difficulty, rich: boolean): Game {
@@ -147,7 +167,7 @@ function expectNoBadNumbers(value: unknown, path: string): void {
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) throw new Error(`${path} is ${value}`);
   } else if (Array.isArray(value)) {
-    value.forEach((v, i) => expectNoBadNumbers(v, `${path}[${i}]`));
+    for (let i = 0; i < value.length; i++) expectNoBadNumbers(value[i], `${path}[${i}]`);
   } else if (value && typeof value === 'object' && !ArrayBuffer.isView(value)) {
     for (const [k, v] of Object.entries(value)) expectNoBadNumbers(v, `${path}.${k}`);
   }
@@ -176,7 +196,8 @@ function expectMapInRange(s: GameState): void {
   for (const name of MAP_ARRAYS) {
     const limit = MAP_LIMITS[name];
     const values = map[name];
-    for (let i = 0; i < values.length; i++) if (values[i] > limit) throw new Error(`map.${name}[${i}] = ${values[i]}`);
+    for (let i = 0; i < values.length; i++)
+      if (values[i] > limit) throw new Error(`map.${name}[${i}] = ${values[i]}`);
   }
   const standing = new Map(s.buildings.map((b) => [b.id, b]));
   let footprints = 0;

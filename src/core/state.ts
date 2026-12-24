@@ -68,7 +68,9 @@ export function emptyState(
     arrivals: 0,
     hunger: 0,
     labour: {
-      priority: { food: 1, services: 2, crafts: 3, building: 4, works: 5 },
+      // Builders come before the crafts: a new settlement that staffs a reed cutter and a brickyard
+      // must still be able to build. Stores and markets come before both, so that homes can draw food.
+      priority: { food: 1, services: 2, building: 3, crafts: 4, works: 5 },
       callUp: 'akhet',
       workers: 0,
       demand: { food: 0, services: 0, crafts: 0, building: 0, works: 0 },

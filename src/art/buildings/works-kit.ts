@@ -108,7 +108,8 @@ export function span(v: number, from: number, to: number): number {
 
 /**
  * Reads a sprite's stage and overall progress as one number. The stage decides which part of the work
- * is going up; the progress says how far that part has come.
+ * is going up; the progress says how far that part has come. A finished work counts every stage as
+ * done, so a painter needs no special case for it beyond what only the finished work has.
  */
 export function riseOf(s: BuildingSprite): Rise {
   const ends = stageEnds(s.type);

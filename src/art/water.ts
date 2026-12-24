@@ -49,7 +49,9 @@ const FLOOD_SPEED = 0.28;
 /** Ripples keep this far, in tiles, from dry ground, where the water's edge is rounded and shallow. */
 const RIPPLE_INSET = 0.3;
 
-const FLOOD_DEEP = alpha(PAL.river, 0.24);
+// Away from its edge the flood deepens towards the river's blue, but never reaches it: the river must
+// still be found inside a flooded plain.
+const FLOOD_DEEP = alpha(PAL.riverLight, 0.3);
 const FLOOD_RIM = alpha(PAL.shallows, 0.45);
 const CHANNEL_WATER = mix(PAL.river, PAL.riverLight, 0.6);
 const RIVER_RIPPLE_ALPHA = 0.3;
@@ -325,7 +327,8 @@ function stillFor(sh: Shapes): Surface | null {
 function rippleRects(g: Grid, own: number, wet: (kind: number) => boolean): Float32Array {
   const out: number[] = [];
   const s = g.tile;
-  const m = s * RIPPLE_INSET;
+  // Whole pixels, so that the rectangles have hard edges and are filled by the fastest path.
+  const m = Math.round(s * RIPPLE_INSET);
   const dry = (x: number, y: number): number => (wet(kindAt(g, x, y)) ? 0 : m);
   for (let y = g.y; y < g.y + g.h; y++) {
     const y0 = (y - g.y) * s;
@@ -423,11 +426,15 @@ function ripplePattern(c: Ctx2D, tile: number): CanvasPattern | null {
   return made;
 }
 
-/** Pixels the ripples have travelled, wrapped to the pattern's height so that the number stays small. */
+/**
+ * Pixels the ripples have travelled, wrapped to the pattern's height so that the number stays small.
+ * Always a whole number: a pattern moved by part of a pixel has to be blended from its neighbours for
+ * every pixel it covers, which blurs the wavelets and was the dearest thing in the whole frame.
+ */
 function driftAt(timeMs: number, speed: number, tile: number, still: boolean): number {
   if (still) return 0;
   const size = RIPPLE_TILES * tile;
-  return ((((timeMs / 1000) * speed * tile) % size) + size) % size;
+  return Math.round(((((timeMs / 1000) * speed * tile) % size) + size) % size) % size;
 }
 
 /**

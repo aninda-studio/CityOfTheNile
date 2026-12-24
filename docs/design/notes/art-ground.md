@@ -126,3 +126,138 @@ still view cost 17.6 ms at tile 16. It was not measured on a phone.
 the sheet to `test-results/art-ground/` and prints the result of the sheet's own checks (same input gives
 the same picture; no difference between painting whole and in blocks of 16, 8 and 5 tiles; nothing painted
 outside the region; water moves in 500 ms and is still with reduced motion).
+
+---
+
+# Living things and icons: notes
+
+24 December 2026. Covers `src/art/trees.ts`, `people.ts`, `boats.ts`, `icons-goods.ts`, the helper modules
+`people-sketch.ts` and `people-body.ts`, the tests in `src/art/people-life.test.ts`, and the sections added
+to the development sheet (`trees`, `trees-sizes`, `people`, `boats`, `icons-goods`, `icons-24`, `life`,
+`life-close`).
+
+## What each module draws
+
+**Trees (`drawTree`, `treeHeight`).** Even variants are date palms, odd ones acacias. The next bit of the
+variant picks the taller palm or the wider acacia, and a hash of the variant sets the lean, so the
+renderer's four variants are four different trees.
+
+- Date palm: a ringed trunk that leans a little, thirteen arching fronds in two layers (dark behind, light
+  in front, the ones facing the light paler still) and two clusters of dates, one yellow and one red.
+- Acacia: a dark trunk that forks low, three boughs, and a flat crown: a dark underside with three paler
+  lobes above it and dabs of light along the top.
+- The palm is about 1.7 tiles tall and the acacia about 1.1, so a grove has an uneven skyline. Crowns
+  spread at most 0.3 tile beyond the tile's sides and rise at most one tile above it (`treeHeight()` is 1).
+- Sway: the tips of the fronds move about a pixel either way at tile 32, the acacia's crown half that.
+  One full sway takes 1600 ms; the renderer's six frames, played forwards and back, cover exactly that.
+
+**People (`drawPerson`).** A figure is 0.4 tile tall, in profile, with brown skin in four tones, black hair
+and a white kilt. At that size detail is lost, so each kind has its own outline and one mark of colour:
+
+| Kind | Outline | Mark |
+|---|---|---|
+| Farmer | Bent forward; the hoe goes up on one step and into the ground on the next | Dark hoe (or a sheaf of gold and a sickle) |
+| Porter | Upright, one arm raised | Yellow basket of grain on the head (or a yoke with two red jars) |
+| Builder | Leaning a little | A board with three mud bricks on the shoulder, behind the head |
+| Fisher | A pole over the shoulder | A net bag hanging from it, with blue fish inside |
+| Scribe | Long kilt to the shin | A pale papyrus roll in front, a wooden palette slung behind |
+| Priest | Shaven head, white robe from chest to ankle | Yellow sash, a small gold bowl |
+| Hauler | Leaning hard, legs driving | A taut rope from the shoulder back towards the load |
+
+`phase` is read as two steps: below 0.5 the legs are at full stride, from 0.5 they pass each other and the
+body rides a little higher. Within a step the picture does not change.
+
+**Boats (`drawBoat`).** Seen from the side, like the fronts of buildings. Everything below the waterline is
+cut away, so a hull sits in the water; `phase` lifts and tips it slightly.
+
+- Skiff: a green papyrus bundle with bound, upturned ends, a basket in the bows and one figure working a
+  pole. About 1.1 tiles long.
+- Barge: a wooden hull with darker lower strakes, a reed-mat cabin, a helmsman with a steering oar over
+  the quarter and a cargo on the fore deck. About 1.7 tiles long.
+
+**Icons (`drawGoodIcon`, `drawToolIcon`).** Goods are shown as the thing itself; paint tools as a small
+square of ground with the work on it, in the map's own tones. Outlines are whole pixels: one at 24 and 32
+pixels, two at 48.
+
+## Decisions
+
+1. **One outline round the whole figure.** An outline round every limb leaves no colour at 13 pixels tall.
+   The shapes of a group are collected and painted twice: first all in the outline colour, slightly
+   larger, then all in their own colours (`people-sketch.ts`). Loads are a second group, so that they are
+   outlined against the body. The crowns of trees and the crews of boats are drawn the same way. Nothing
+   is allocated while drawing.
+2. **An optional sixth argument, `look`, on `drawPerson`.** The contract's five arguments cannot tell one
+   farmer from another, so the task's alternatives (hoe or sickle, basket or yoke) and the several skin
+   tones had nowhere to come from. Using the facing or the phase would make a figure change its load as it
+   turned. `look` defaults to 0, so the contract's call works unchanged: each kind then has one look and
+   its own skin tone. See request 3.
+3. **The barge's cargo follows its facing:** stone blocks heading right, jars heading left. A facing is
+   steady for a boat on the river, and a ferry or trader shows a different load on its way back.
+4. **No shadows in these drawings.** The renderer casts them for trees, figures and boats. The sheet copies
+   the renderer's shadow shapes so that the pictures are judged as the game shows them.
+5. **Figures are not snapped to whole pixels,** unlike buildings: their limbs are slanted, and snapping
+   would make the two steps jump. They are a little soft at tile 32 as a result.
+6. **Colours added** (kept beside their use): fired clay and copper (the same values as the building
+   kit's), net cord, papyrus, bread, cedar (wood mixed with red ochre).
+7. **History.** The copper ingot is the "oxhide" shape (a slab with four handles), the form people
+   recognise. Research document 3 has it in the cargo of the Uluburun ship, in New Kingdom times, so it
+   is too late for the early missions; the plain bars and lumps of earlier periods would read as bread.
+   The pottery icon is a red jar with a blackened top, the Predynastic ware research document 2 mentions.
+   Gold is shown as ring ingots, as Egyptian painters showed gold from Nubia (from memory; not checked
+   against the research documents). The boats carry no sail: the task asked for a pole and a steering oar.
+8. **The test file is `src/art/people-life.test.ts`.** The task listed no test file; the name follows the
+   `people-*` pattern for helper modules.
+
+## Measured cost
+
+Headless Chromium on the build machine, software drawing (no graphics chip):
+
+| | Cost |
+|---|---|
+| 120 figures drawn directly, tile 16 / 32 / 64 | 4.4 / 5.3 / 7.2 ms a frame |
+| One boat, tile 32 | 0.10 ms |
+| One tree, tile 32 (the renderer keeps it as a picture) | 0.14 ms |
+| One icon, 32 pixels | 0.03 ms |
+
+The figures are too dear to draw directly every frame at the cap of 120 (see request 4). Gathering
+neighbouring strokes into one path was tried and saved only 5%, so the simpler code was kept. It was not
+measured on a phone.
+
+## Requests to other owners
+
+1. **`src/art/index.ts` (building artist):** export `drawTree` and `treeHeight` from `./trees`,
+   `drawPerson` from `./people` and `drawBoat` from `./boats` instead of the stand-ins in `fallback.ts`.
+   With request 1 of the ground notes done as well, `fallback.ts` has nothing left in it and can go.
+2. **`src/art/icons.ts` (building artist):** import `drawGoodIcon` and `drawToolIcon` from `./icons-goods`
+   and delete the plain marks at the foot of the file (`GOOD_TONES`, `TOOL_TONES` and the two stand-in
+   functions). The names and arguments are the same.
+3. **`src/render/actors.ts` and `index.ts` (renderer):** give each `Actor` a small whole number that stays
+   the same for one figure (for example `Math.floor(src.seed * 8)`) and pass it as the sixth argument of
+   `drawPerson`. Without it every farmer carries a hoe, every porter a basket and each kind has one skin
+   tone.
+4. **`src/render/sprites.ts` (renderer):** keep figures as pictures, as trees are kept. A figure's picture
+   depends only on kind, facing, step (`phase < 0.5`), look and tile size: 7 kinds by 2 facings by 2 steps
+   by the looks in use. It fits in a box from 0.62 tile left to 0.62 tile right of the feet, 0.7 tile above
+   them and 0.06 tile below (the sheet checks this).
+5. **`src/render/index.ts`, `drawShadows` (renderer):** the boat shadow is one tile wide for both boats.
+   The barge is 1.7 tiles long; a half-width of 0.75 tile would suit it, and 0.5 the skiff.
+
+## Known limits
+
+- At tiles 14 and 16 a figure is five or six pixels tall: a mark of white linen and brown skin, with the
+  load as a speck of colour. Kinds can no longer be told apart; the renderer shows few figures there.
+- A figure's outline is dark umber, so on wet black land it is carried by the kilt and the skin alone.
+- A figure or a boat facing left is the mirror of the one facing right, so its light is mirrored too.
+  Neither has side shading, so this does not show.
+- The hauler's rope ends in the air 0.38 tile behind the feet; the renderer has to stand the hauler in
+  front of a load for it to make sense.
+- The pole of the skiff and the oar of the barge reach up to 0.2 tile beyond the hull.
+
+## How to look at it
+
+`node scripts/dev/shot-ground.mjs trees trees-sizes people boats icons-goods icons-24 life life-close`
+writes those sections to `test-results/art-ground/`. The sheet's checks now also cover: the same arguments
+give the same picture for every tree, figure and boat; trees stay inside the picture the renderer keeps
+for them and sway; a figure does not change within a step, differs between the two steps and stays inside
+its box; boats move with their phase and paint nothing below the waterline but its marks; every icon stays
+inside its square at 24, 32, 48 and 96 pixels and is not empty.

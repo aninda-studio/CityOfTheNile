@@ -22,6 +22,7 @@ export const MAT = {
   coreStoneDark: '#b89c68',
   smoke: 'rgba(110,96,86,0.42)',
   mud: '#4a372a', // flood mud left on a wall
+  mudWet: '#5d4a3a', // a plot the flood stands on
 } as const;
 
 /** What a wall is made of: sun-dried brick, whitewashed brick, or dressed limestone. */
@@ -88,6 +89,8 @@ export class Pen {
    * drawing asks for. The state looks in `site.ts` set it.
    */
   working = true;
+  /** Flood water stands on the building's ground: the plot is drawn as wet mud with water at its edge. */
+  flooded = false;
 
   constructor(
     readonly c: Ctx2D,

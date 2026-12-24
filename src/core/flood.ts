@@ -12,6 +12,7 @@ import { DIFF_INDEX, K, QC } from './constants';
 import { removeBuilding } from './construction';
 import { logEvent } from './events';
 import { knows } from './knowledge';
+import { standsInFlood } from './map';
 import { hash01, randNormal } from './rng';
 import { emptyReport } from './state';
 import {
@@ -387,7 +388,7 @@ function floodBuildings(s: GameState, ctx: SimContext): void {
   for (let k = s.buildings.length - 1; k >= 0; k--) {
     const b = s.buildings[k];
     const def = ctx.content.buildings[b.type];
-    if (def.floodProof || !footprintWet(s.map, b)) continue;
+    if (standsInFlood(def) || !footprintWet(s.map, b)) continue;
     if (def.storage && b.built >= 1) tally.foodLost += spoilStore(s, ctx, def);
     if (b.hp >= 100) tally.buildingsDamaged++;
     b.hp -= K.floodDamagePerDay;

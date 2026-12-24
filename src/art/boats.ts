@@ -83,7 +83,8 @@ function skiffHull(p: Pen): void {
   c.closePath();
   inked(p, PAL.reed);
   // The bundle is bound at intervals, closest at the ends where it is drawn up tight.
-  for (const x of [-0.3, -0.15, 0, 0.15, 0.3]) seam(p, x, SKIFF_DECK + 0.01, x - 0.01, 0.05, PAL.marshDark, 0.8);
+  for (const x of [-0.3, -0.15, 0, 0.15, 0.3])
+    seam(p, x, SKIFF_DECK + 0.01, x - 0.01, 0.05, PAL.marshDark, 0.8);
   if (p.tile < 20) return;
   seam(p, -0.47, -0.2, -0.41, -0.22, PAL.marshDark, 0.8);
   seam(p, -0.5, -0.3, -0.45, -0.31, PAL.marshDark, 0.8);
@@ -218,11 +219,13 @@ function helm(p: Pen): void {
   arm(joint.sx + 0.16, joint.sy - 0.12, PAL.skin[2]);
   paint(p.c, edge);
   p.c.restore();
-  // Loom and blade, outlined by drawing each twice.
-  oar(-0.5, -0.44, -0.92, 0.06, 0.028 + p.lw * 2, PAL.ink);
-  oar(-0.84, -0.06, -0.94, 0.1, 0.07 + p.lw * 2, PAL.ink);
-  oar(-0.5, -0.44, -0.92, 0.06, 0.028, PAL.wood);
-  oar(-0.84, -0.06, -0.94, 0.1, 0.07, PAL.wood);
+  // Loom and blade, outlined by drawing each twice. The outline is lighter than the hull's: at the
+  // full width the thin loom would be all ink.
+  const rim = p.lw * 1.3;
+  oar(-0.5, -0.44, -0.92, 0.06, 0.03 + rim, PAL.ink);
+  oar(-0.84, -0.06, -0.94, 0.1, 0.075 + rim, PAL.ink);
+  oar(-0.5, -0.44, -0.92, 0.06, 0.03, PAL.mudbrickLight);
+  oar(-0.84, -0.06, -0.94, 0.1, 0.075, PAL.mudbrickLight);
 }
 
 function barge(p: Pen, facing: -1 | 1): void {

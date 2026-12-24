@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
 import { K } from '../../../src/core/constants';
-import { servingOrder, updateLabour, workersToday } from '../../../src/core/labour';
+import { fieldHandsAsked, servingOrder, updateLabour, workersToday } from '../../../src/core/labour';
 import { type Building, Crop, Feature, type LabourCategory, Terrain } from '../../../src/core/types';
 import { addBuilding, addHome, flatMap, type Land, land, landMission } from './helpers';
 
@@ -192,7 +192,7 @@ describe('labour: sharing by priority', () => {
   it('serves the kinds of work in rank order until the pool is empty', () => {
     const l = fourKinds(8);
     updateLabour(l.s, l.ctx);
-    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 1, building: 0, works: 0 });
+    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 0, building: 1, works: 0 });
     expect(l.s.labour.free).toBe(0);
   });
 
@@ -217,12 +217,28 @@ describe('labour: sharing by priority', () => {
   });
 
   it('shares between fields and food workplaces in the same way', () => {
-    const l = townWith(4);
+    const l = townWith(6);
     dampFields(l, 30); // 4 hands
     const fishery = workplace(l, 'fishery', 6, 0); // 4 hands
+    const second = workplace(l, 'fishery', 9, 0); // 4 hands
     updateLabour(l.s, l.ctx);
-    expect(l.s.labour.farmHands).toBe(2);
-    expect(fishery.staff).toBe(2);
+    // The fields may call on half of the six workers, so 11 hands are asked for and 6 given.
+    expect(l.s.labour.demand.food).toBe(11);
+    expect(l.s.labour.farmHands).toBeCloseTo((3 * 6) / 11, 9);
+    expect(fishery.staff).toBeCloseTo((4 * 6) / 11, 9);
+    expect(second.staff).toBeCloseTo((4 * 6) / 11, 9);
+  });
+
+  it('never lets the fields call on more than their share of the workers', () => {
+    const l = townWith(20);
+    dampFields(l, 150); // 20 hands by the rule of the fields
+    const market = workplace(l, 'market', 6, 0);
+    updateLabour(l.s, l.ctx);
+    expect(fieldHandsAsked(l.s, 20)).toBe(20 * K.fieldsShareMax);
+    expect(l.s.labour.farmHands).toBe(10);
+    // The market keeps its staff through sowing and harvest, so homes can still draw their food.
+    expect(market.staff).toBe(3);
+    expect(market.active).toBe(true);
   });
 
   it('marks a workplace with under half its staff as not working', () => {
@@ -340,6 +356,7 @@ describe('labour: a new game', () => {
   it('starts with call-up in Akhet only and great works served last', () => {
     const l = land(flatMap(8, 8, 30, Terrain.Sand), landMission());
     expect(l.s.labour.callUp).toBe('akhet');
-    expect(servingOrder(l.s)).toEqual(['food', 'services', 'crafts', 'building', 'works']);
+    // Builders are served before the crafts, so that a reed cutter and a brickyard cannot stop all building.
+    expect(servingOrder(l.s)).toEqual(['food', 'services', 'building', 'crafts', 'works']);
   });
 });

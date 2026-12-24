@@ -82,6 +82,7 @@ describe('a saved game', () => {
 
   it('never carries the effects of the day', () => {
     const s = villageAfter(3);
+    s.fx.length = 0;
     s.fx.push({ k: 'floodPeak' }, { k: 'built', id: 3 });
     const text = serialize(s);
     expect(text).not.toContain('"fx"');
@@ -156,8 +157,12 @@ describe('text that cannot be loaded', () => {
     const data = JSON.parse(good);
     expect(() => deserialize(JSON.stringify({ ...data, map: undefined }))).toThrow(/damaged/);
     expect(() => deserialize(JSON.stringify({ ...data, map: { ...data.map, w: 9 } }))).toThrow(/damaged/);
-    expect(() => deserialize(JSON.stringify({ ...data, map: { ...data.map, elev: '!!!' } }))).toThrow(/damaged/);
-    expect(() => deserialize(JSON.stringify({ ...data, map: { ...data.map, bld: 'AAAA' } }))).toThrow(/damaged/);
+    expect(() => deserialize(JSON.stringify({ ...data, map: { ...data.map, elev: '!!!' } }))).toThrow(
+      /damaged/,
+    );
+    expect(() => deserialize(JSON.stringify({ ...data, map: { ...data.map, bld: 'AAAA' } }))).toThrow(
+      /damaged/,
+    );
     expect(() => deserialize(JSON.stringify({ ...data, buildings: undefined }))).toThrow(/damaged/);
   });
 

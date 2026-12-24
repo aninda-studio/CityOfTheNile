@@ -41,7 +41,7 @@ export const DEV_MISSION: MissionDef = {
     maxHouseLevel: 5,
     paint: ['road', 'grain', 'flax', 'dike', 'canal', 'erase'],
   },
-  flood: { mean: 16, spread: 1.6 },
+  flood: { mean: 15, spread: 1.4 },
   goals: [{ k: 'population', n: 300 }],
   mastery: [],
   lastYear: 0,

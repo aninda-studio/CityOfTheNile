@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Development only: photographs the ground sheet (dev-ground.html) section by section, so that the
-// terrain, the ground cover and the water can be judged by eye. It starts its own Vite server and stops
-// it again.
+// terrain, the ground cover and the water, and the trees, people, boats and icons that go with them, can
+// be judged by eye. It starts its own Vite server and stops it again.
+//
+// Sections: terrain-low, terrain-high, soil, bend, bend-close, crops, works, flood, flood-sizes, valley,
+// valley-close (the ground); trees, trees-sizes, people, boats, icons-goods, icons-24, life, life-close
+// (the living things and the icons).
 //
 //   node scripts/dev/shot-ground.mjs [section-id ...]
 //

@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Takes screenshots of the map renderer's test scene (dev-render.html) at a phone's size, upright and
-// on its side, and measures the time a frame takes. Run it with:  node scripts/dev/shot-render.mjs
+// on its side, measures the time a frame takes, and makes the pictures for the project page.
+//
+//   node scripts/dev/shot-render.mjs                     every test picture, both sizes, and frame times
+//   node scripts/dev/shot-render.mjs --only town,river   some pictures only (no frame times)
+//   node scripts/dev/shot-render.mjs --size portrait     one size only
+//   node scripts/dev/shot-render.mjs --scene season=harvest,works=1   another state of the valley
+//   node scripts/dev/shot-render.mjs --look 12,40,3      one view (tile x, tile y, zoom) as look.png
+//   node scripts/dev/shot-render.mjs --times             frame times only
+//   node scripts/dev/shot-render.mjs --media             the pictures in docs/media
 //
 // It starts the Vite development server itself, drives the page through the hooks in
 // src/dev/render-page.ts, writes PNGs and frame-times.json to test-results/render/, and stops the
@@ -14,6 +22,7 @@ import { chromium } from 'playwright';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = resolve(ROOT, 'test-results/render');
+const MEDIA = resolve(ROOT, 'docs/media');
 const PORT = 5179;
 const PAGE = `http://localhost:${PORT}/dev-render.html`;
 
@@ -24,7 +33,8 @@ const SIZES = [
 
 /**
  * Each picture: the tile to centre on, the zoom, and what to switch on. The allowed ghost stands on
- * open desert; the refused one overlaps a house and the town centre.
+ * open desert; the refused one overlaps a house and the town centre. `far` and `near` are the two ends
+ * of the zoom: a tile of about 14 and of 96 CSS pixels.
  */
 const SHOTS = [
   { name: 'overview', at: [24, 32], zoom: 0.45 },
@@ -32,6 +42,9 @@ const SHOTS = [
   { name: 'zoomed-in', at: [10, 36], zoom: 2.4 },
   { name: 'great-works', at: [8, 14], zoom: 0.8 },
   { name: 'river', at: [25, 42], zoom: 1.4 },
+  { name: 'fields', at: [17, 57], zoom: 1.2 },
+  { name: 'far', at: [14, 44], zoom: 0.45 },
+  { name: 'near', at: [15, 34], zoom: 3 },
   { name: 'lens-flood', at: [24, 32], zoom: 0.6, lens: ['flood', 16] },
   { name: 'lens-fertility', at: [24, 40], zoom: 0.6, lens: ['fertility'] },
   { name: 'lens-water', at: [18, 36], zoom: 0.8, lens: ['water'] },
@@ -40,6 +53,48 @@ const SHOTS = [
   { name: 'ghost-refused', at: [9, 35], zoom: 1.5, ghost: ['building', 9, 34] },
   { name: 'marks', at: [12, 37], zoom: 1.5, ghost: ['paint', 10, 38], marks: true },
   { name: 'reduced-motion', at: [16, 56], zoom: 1, reduced: true },
+];
+
+/** The views whose frame time is measured. */
+const TIMED = ['overview', 'town', 'zoomed-in'];
+
+/** No picture for the project page may be longer than this on its long side, or heavier than this. */
+const MEDIA_LONG_SIDE = 1200;
+const MEDIA_BYTES_MAX = 600_000;
+
+/**
+ * The pictures for the project page. Each is one or more panels set side by side; a panel is a view
+ * of the valley in one state (`scene` is the page's query: the season, how far the great works are).
+ * `w` and `h` are the panel's size in pixels and `tile` the size of a ground tile in it.
+ */
+const MEDIA_SHOTS = [
+  { name: 'valley-portrait', panels: [{ scene: 'season=growing', w: 540, h: 1200, at: [24, 34], tile: 19 }] },
+  { name: 'valley-landscape', panels: [{ scene: 'season=flood', w: 1200, h: 540, at: [23, 38], tile: 25 }] },
+  { name: 'town-street', panels: [{ scene: 'season=harvest', w: 1200, h: 760, at: [11.5, 39.5], tile: 64 }] },
+  {
+    name: 'fields-three-seasons',
+    panels: ['flood', 'growing', 'harvest'].map((season) => ({
+      scene: `season=${season}`,
+      w: 396,
+      h: 700,
+      at: [19.5, 55],
+      tile: 34,
+    })),
+  },
+  {
+    name: 'great-work-half-and-finished',
+    panels: [0.5, 1].map((works) => ({
+      scene: `season=flood&works=${works}`,
+      w: 596,
+      h: 760,
+      at: [6.5, 12],
+      tile: 40,
+    })),
+  },
+  {
+    name: 'flood-lens',
+    panels: [{ scene: 'season=growing', w: 1200, h: 620, at: [22, 40], tile: 28, lens: ['flood', 16] }],
+  },
 ];
 
 /**
@@ -123,7 +178,8 @@ async function settle(page) {
   await page.waitForTimeout(150);
 }
 
-async function takeShot(page, size, shot) {
+/** Sets the page up for one view: lens, ghost, motion, camera and marks. */
+async function arrange(page, shot) {
   await page.evaluate((sh) => {
     const dev = window.__renderDev;
     dev.lens(...(sh.lens ?? ['none']));
@@ -139,6 +195,16 @@ async function takeShot(page, size, shot) {
     }
   }, shot);
   await settle(page);
+}
+
+/** Where a test picture goes; a picture of another state of the valley carries that state in its name. */
+function shotPath(size, name, scene) {
+  const tag = scene ? `-${scene.replace(/[^a-z0-9.]+/gi, '-')}` : '';
+  return resolve(OUT, `${size.name}-${name}${tag}.png`);
+}
+
+async function takeShot(page, size, shot, scene) {
+  await arrange(page, shot);
   if (shot.marks) {
     await page.evaluate(() => {
       const dev = window.__renderDev;
@@ -148,20 +214,12 @@ async function takeShot(page, size, shot) {
     });
     await page.waitForTimeout(120);
   }
-  await page.screenshot({ path: resolve(OUT, `${size.name}-${shot.name}.png`) });
+  await page.screenshot({ path: shotPath(size, shot.name, scene) });
 }
 
 /** Frame times in milliseconds for a view: issuing the drawing only, and with each frame carried out. */
 async function measure(page, shot) {
-  await page.evaluate((sh) => {
-    const dev = window.__renderDev;
-    dev.lens('none');
-    dev.ghost('off');
-    dev.select(0);
-    dev.reducedMotion(false);
-    dev.look(sh.at[0], sh.at[1], sh.zoom);
-  }, shot);
-  await settle(page);
+  await arrange(page, { at: shot.at, zoom: shot.zoom });
   return page.evaluate(async () => {
     const dev = window.__renderDev;
     await dev.measure(20, true);
@@ -171,14 +229,7 @@ async function measure(page, shot) {
 
 /** One frame caught in the middle of a zoom, when cached drawings are shown stretched. */
 async function takeMidZoom(page, size) {
-  await page.evaluate(() => {
-    const dev = window.__renderDev;
-    dev.lens('none');
-    dev.ghost('off');
-    dev.select(0);
-    dev.look(16, 36, 1);
-  });
-  await settle(page);
+  await arrange(page, { at: [16, 36], zoom: 1 });
   const url = await page.evaluate(() => window.__renderDev.midZoom(1.31));
   await writeFile(resolve(OUT, `${size.name}-mid-zoom.png`), Buffer.from(url.split(',')[1], 'base64'));
 }
@@ -198,10 +249,11 @@ async function checkPicking(page, size, problems) {
   await page.evaluate(() => window.__renderDev.select(0));
 }
 
-async function runSize(browser, size, problems) {
+/** Opens the test scene in a window of the given size; `query` chooses the state of the valley. */
+async function openPage(browser, size, scale, query, problems) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
-    deviceScaleFactor: 2,
+    deviceScaleFactor: scale,
     hasTouch: true,
     isMobile: true,
   });
@@ -213,31 +265,110 @@ async function runSize(browser, size, problems) {
   await page.route('**/@vite/client', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: QUIET_CLIENT }),
   );
-  await page.goto(PAGE);
+  await page.goto(query ? `${PAGE}?${query}` : PAGE);
   await page.waitForFunction(() => window.__renderDev?.ready === true);
-  for (const shot of SHOTS) await takeShot(page, size, shot);
-  await takeMidZoom(page, size);
-  await checkPicking(page, size, problems);
+  return { context, page };
+}
+
+/** The pictures (and, on a full run, the frame times) for one size of window. */
+async function runSize(browser, size, opts, problems) {
+  const { context, page } = await openPage(browser, size, 2, opts.scene, problems);
+  const wanted = SHOTS.filter((shot) => !opts.only || opts.only.includes(shot.name));
+  if (opts.look) {
+    await arrange(page, { ...opts.look, lens: opts.lens });
+    await page.screenshot({ path: shotPath(size, 'look', opts.scene) });
+  } else if (!opts.timesOnly) {
+    for (const shot of wanted) await takeShot(page, size, shot, opts.scene);
+  }
+  const full = !opts.only && !opts.look;
+  if (full && !opts.timesOnly) {
+    await takeMidZoom(page, size);
+    await checkPicking(page, size, problems);
+  }
   const times = {};
-  for (const shot of SHOTS.slice(0, 3)) times[shot.name] = await measure(page, shot);
+  if (full) {
+    for (const shot of SHOTS.filter((sh) => TIMED.includes(sh.name))) times[shot.name] = await measure(page, shot);
+  }
   await context.close();
   return times;
 }
 
-async function main() {
-  await mkdir(OUT, { recursive: true });
-  const server = await serve();
-  const problems = [];
-  const times = {};
-  let browser;
-  try {
-    browser = await chromium.launch();
-    for (const size of SIZES) times[size.name] = await runSize(browser, size, problems);
-  } finally {
-    await browser?.close();
-    stopServer(server);
+// ---------------------------------------------------------------- pictures for the project page
+
+/** One panel as PNG bytes: its own window, the page stripped of its buttons, the view arranged. */
+async function shootPanel(browser, panel, shrink, problems) {
+  const size = { name: 'media', width: Math.round(panel.w * shrink), height: Math.round(panel.h * shrink) };
+  const { context, page } = await openPage(browser, size, 1, `${panel.scene}&bare=1`, problems);
+  const zoom = (panel.tile * shrink) / 32;
+  await arrange(page, { at: panel.at, zoom, lens: panel.lens });
+  const png = await page.screenshot();
+  await context.close();
+  return { png, width: size.width, height: size.height };
+}
+
+/** Sets panels side by side with a narrow dark gap between them and returns the PNG bytes. */
+async function joinPanels(browser, panels) {
+  if (panels.length === 1) return panels[0].png;
+  const gap = 6;
+  const width = panels.reduce((sum, p) => sum + p.width, 0) + gap * (panels.length - 1);
+  const height = Math.max(...panels.map((p) => p.height));
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const urls = panels.map((p) => `data:image/png;base64,${p.png.toString('base64')}`);
+  await page.setContent(
+    `<body style="margin:0;background:#241b14;display:flex;gap:${gap}px">${urls
+      .map((url) => `<img src="${url}" style="display:block">`)
+      .join('')}</body>`,
+  );
+  await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+  const png = await page.screenshot();
+  await context.close();
+  return png;
+}
+
+/** Makes one picture for the project page, a little smaller each time until it is light enough. */
+async function makeMedia(browser, shot, problems) {
+  for (let shrink = 1; shrink > 0.5; shrink -= 0.08) {
+    const panels = [];
+    for (const panel of shot.panels) panels.push(await shootPanel(browser, panel, shrink, problems));
+    const png = await joinPanels(browser, panels);
+    if (png.length > MEDIA_BYTES_MAX) continue;
+    await writeFile(resolve(MEDIA, `${shot.name}.png`), png);
+    const width = panels.reduce((sum, p) => sum + p.width, 0) + 6 * (panels.length - 1);
+    const height = Math.max(...panels.map((p) => p.height));
+    if (Math.max(width, height) > MEDIA_LONG_SIDE) problems.push(`${shot.name} is ${width} by ${height}`);
+    console.log(`${shot.name}.png  ${width} by ${height}  ${Math.round(png.length / 1024)} KB`);
+    return;
   }
-  await writeFile(resolve(OUT, 'frame-times.json'), `${JSON.stringify(times, null, 2)}\n`);
+  problems.push(`${shot.name} could not be made lighter than ${MEDIA_BYTES_MAX} bytes`);
+}
+
+// ---------------------------------------------------------------- the run
+
+/** Reads the command line (see the head of this file). */
+function readArgs(argv) {
+  const opts = { only: null, sizes: SIZES, scene: '', look: null, lens: undefined, timesOnly: false, media: false };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    const value = () => argv[++i] ?? '';
+    if (arg === '--only') opts.only = value().split(',');
+    else if (arg === '--size') {
+      const name = value();
+      opts.sizes = SIZES.filter((size) => size.name === name);
+    }
+    else if (arg === '--scene') opts.scene = value().split(',').join('&');
+    else if (arg === '--lens') opts.lens = value().split(',').map((v) => (Number.isNaN(Number(v)) ? v : Number(v)));
+    else if (arg === '--times') opts.timesOnly = true;
+    else if (arg === '--media') opts.media = true;
+    else if (arg === '--look') {
+      const [x, y, zoom] = value().split(',').map(Number);
+      opts.look = { at: [x, y], zoom };
+    } else throw new Error(`Unknown argument: ${arg}`);
+  }
+  return opts;
+}
+
+function printTimes(times) {
   for (const [size, views] of Object.entries(times)) {
     for (const [view, t] of Object.entries(views)) {
       const f = (v) => v.toFixed(2).padStart(6);
@@ -247,11 +378,36 @@ async function main() {
       );
     }
   }
+}
+
+async function main() {
+  const opts = readArgs(process.argv.slice(2));
+  await mkdir(opts.media ? MEDIA : OUT, { recursive: true });
+  const server = await serve();
+  const problems = [];
+  const times = {};
+  let browser;
+  try {
+    browser = await chromium.launch();
+    if (opts.media) {
+      const wanted = MEDIA_SHOTS.filter((shot) => !opts.only || opts.only.includes(shot.name));
+      for (const shot of wanted) await makeMedia(browser, shot, problems);
+    } else {
+      for (const size of opts.sizes) times[size.name] = await runSize(browser, size, opts, problems);
+    }
+  } finally {
+    await browser?.close();
+    stopServer(server);
+  }
+  if (Object.values(times).some((views) => Object.keys(views).length > 0)) {
+    await writeFile(resolve(OUT, 'frame-times.json'), `${JSON.stringify(times, null, 2)}\n`);
+    printTimes(times);
+  }
   if (problems.length > 0) {
     console.error(`Problems on the page:\n${problems.join('\n')}`);
     process.exitCode = 1;
   }
-  console.log(`Screenshots are in ${OUT}`);
+  console.log(`Pictures are in ${opts.media ? MEDIA : OUT}`);
 }
 
 await main();

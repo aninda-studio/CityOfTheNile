@@ -545,7 +545,14 @@ function actorShadow(c: CanvasRenderingContext2D, x: number, y: number, tile: nu
 }
 
 /** A tree on the tile whose top-left corner is at (x, y) pixels, with its shadow. */
-function tree(c: CanvasRenderingContext2D, x: number, y: number, tile: number, variant: number, timeMs = 0): void {
+function tree(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  tile: number,
+  variant: number,
+  timeMs = 0,
+): void {
   treeShadow(c, x, y, tile);
   c.save();
   c.translate(x, y);
@@ -641,16 +648,25 @@ function treeStrip(
 }
 
 function treeSheet(): void {
-  const [canvas, c] = canvasOf(GAP * 2 + 17 * 64, GAP + 2 * (192 + LABEL + GAP) + 96 + 48 + 2 * (LABEL + GAP));
+  const [canvas, c] = canvasOf(
+    GAP * 2 + 17 * 64,
+    GAP + 2 * (192 + LABEL + GAP) + 96 + 48 + 2 * (LABEL + GAP),
+  );
   let y = GAP;
   for (const terrain of [Terrain.Sand, Terrain.Soil]) {
-    label(c, 'tile 64: date palm, acacia, tall palm, wide acacia; at 0 ms and at 800 ms (the other end of the sway)', GAP, y);
+    label(
+      c,
+      'tile 64: date palm, acacia, tall palm, wide acacia; at 0 ms and at 800 ms (the other end of the sway)',
+      GAP,
+      y,
+    );
     treeStrip(c, GAP, y + LABEL, 64, terrain, [0, 800]);
     y += 192 + LABEL + GAP;
   }
   label(c, 'tile 32', GAP, y);
   let x = GAP;
-  for (const terrain of [Terrain.Sand, Terrain.Soil]) x += treeStrip(c, x, y + LABEL, 32, terrain, [0, 800]) + GAP;
+  for (const terrain of [Terrain.Sand, Terrain.Soil])
+    x += treeStrip(c, x, y + LABEL, 32, terrain, [0, 800]) + GAP;
   y += 96 + LABEL + GAP;
   label(c, 'tile 16 and tile 14', GAP, y);
   x = GAP;
@@ -707,7 +723,12 @@ function peopleSheet(): void {
     GAP * 4 + names + wide * (64 + 32 + 16),
     GAP * 2 + LABEL + WALKERS.length * 64,
   );
-  label(c, 'tile 64: right step 1, step 2, left step 1, step 2; on sand, then on black land', GAP + names, GAP);
+  label(
+    c,
+    'tile 64: right step 1, step 2, left step 1, step 2; on sand, then on black land',
+    GAP + names,
+    GAP,
+  );
   WALKERS.forEach((w, row) => {
     label(c, w.name, GAP, GAP + LABEL + row * 64 + 24);
   });
@@ -751,7 +772,12 @@ function boatGrid(c: CanvasRenderingContext2D, x: number, y: number, tile: numbe
 
 function boatSheet(): void {
   const [canvas, c] = canvasOf(GAP * 4 + 9 * (64 + 32 + 16), GAP * 2 + LABEL + 6 * 64);
-  label(c, 'tile 64: skiff right and left, barge right (stone) and left (jars); phase 0, 0.25, 0.5, 0.75', GAP, GAP);
+  label(
+    c,
+    'tile 64: skiff right and left, barge right (stone) and left (jars); phase 0, 0.25, 0.5, 0.75',
+    GAP,
+    GAP,
+  );
   boatGrid(c, GAP, GAP + LABEL, 64);
   const x32 = GAP * 2 + 9 * 64;
   label(c, 'tile 32', x32, GAP);
@@ -779,7 +805,13 @@ const ICON_COLS = 7;
 const PANEL_PALE = PAL.plaster;
 const PANEL_DARK = '#2a2622';
 
-function iconAt(c: CanvasRenderingContext2D, id: GoodId | ToolIconId, x: number, y: number, px: number): void {
+function iconAt(
+  c: CanvasRenderingContext2D,
+  id: GoodId | ToolIconId,
+  x: number,
+  y: number,
+  px: number,
+): void {
   c.save();
   c.translate(x, y);
   if ((TOOL_IDS as readonly string[]).includes(id)) drawToolIcon(c, id as ToolIconId, px);
@@ -967,10 +999,12 @@ function auditTrees(problems: string[]): void {
         });
       const a = at(0);
       if (differing(a, at(0)) > 0) problems.push(`tree ${variant}: two paintings differ at tile ${tile}`);
-      if (tile >= 32 && differing(a, at(800)) === 0) problems.push(`tree ${variant}: no sway at tile ${tile}`);
+      if (tile >= 32 && differing(a, at(800)) === 0)
+        problems.push(`tree ${variant}: no sway at tile ${tile}`);
       for (const time of [0, 400, 800]) {
         const n = outside(at(time), side, ox - pad, oy - rise - pad, ox + tile + pad, oy + tile + pad);
-        if (n > 0) problems.push(`tree ${variant}: ${n} pixels outside its picture at tile ${tile}, ${time} ms`);
+        if (n > 0)
+          problems.push(`tree ${variant}: ${n} pixels outside its picture at tile ${tile}, ${time} ms`);
       }
     }
   }
@@ -992,7 +1026,14 @@ function auditPeople(problems: string[]): void {
       if (differing(a, at(1, 0.3)) > 0) problems.push(`${w.name}: changes within one step at tile ${tile}`);
       if (tile >= 32 && differing(a, at(1, 0.75)) === 0) problems.push(`${w.name}: both steps are the same`);
       // No taller than 0.7 tile with its load, no wider than 0.62 tile to either side, nothing below the feet.
-      const n = outside(a, side, ox - tile * 0.62, oy - tile * 0.7, ox + tile * 0.62, oy + Math.ceil(tile * 0.06));
+      const n = outside(
+        a,
+        side,
+        ox - tile * 0.62,
+        oy - tile * 0.7,
+        ox + tile * 0.62,
+        oy + Math.ceil(tile * 0.06),
+      );
       if (n > 0) problems.push(`${w.name}: ${n} pixels outside its bounds at tile ${tile}`);
     }
   }
@@ -1023,7 +1064,8 @@ function auditIcons(problems: string[]): void {
       const data = inkOf(px * 2, px * 2, (c) => iconAt(c, id, px / 2, px / 2, px));
       const n = outside(data, px * 2, px / 2, px / 2, px * 1.5, px * 1.5);
       if (n > 0) problems.push(`icon ${id}: ${n} pixels outside its square at ${px} px`);
-      if (outside(data, px * 2, 0, 0, 0, 0) < px * px * 0.2) problems.push(`icon ${id}: almost empty at ${px} px`);
+      if (outside(data, px * 2, 0, 0, 0, 0) < px * px * 0.2)
+        problems.push(`icon ${id}: almost empty at ${px} px`);
     }
   }
 }

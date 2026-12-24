@@ -4,7 +4,8 @@
 // They are drawn as Egyptian painters drew people: in profile, brown-skinned, black-haired, in white
 // linen. A figure is about 0.4 tile tall, so each kind is told apart by its outline and by what it
 // carries rather than by detail: a hoe swung up and down, a basket on the head, bricks on the shoulder,
-// a net and a fish, a long kilt and a papyrus roll, a shaven head and a robe, a body leaning on a rope.
+// a net hung from a pole, a long kilt and a papyrus roll, a shaven head and a robe, a body leaning on a
+// rope.
 //
 // The origin is the feet. `phase` 0..1 is the walk: its first half is one step (full stride), its
 // second half the other (legs passing, the body a little higher). The renderer casts the shadow.
@@ -15,7 +16,7 @@ import { arm, type Build, body, figureEdge, joint, poise } from './people-body';
 import { bend, dab, leaf, line, oval, paint, quad, tick, WARE } from './people-sketch';
 
 /** A figure's height in tiles. */
-export const PERSON_HEIGHT = 0.4;
+const PERSON_HEIGHT = 0.36;
 /** Below this tile size cords, weaves and joints are left out: they would only be noise. */
 const FINE_TILE = 28;
 

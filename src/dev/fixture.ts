@@ -7,6 +7,9 @@
 // The scene is built directly from the state's building blocks rather than by playing the simulation,
 // so it does not depend on which rules are finished, and it is the same every time. It is not a
 // reachable game position: every crop stage and every great work stand side by side on one day.
+//
+// The same valley can also be shown as it would look in each season, with the great works at a chosen
+// point: that is the showcase the pictures in docs/media are taken from (see `Scene`).
 import { CONTENT, missionById } from '../content';
 import { K, QC } from '../core/constants';
 import { floodReachAt } from '../core/flood';
@@ -32,9 +35,38 @@ import {
 export const FIXTURE_W = 48;
 export const FIXTURE_H = 64;
 
-/** The river stands at this height in the scene: a middling flood, part of the way up the plain. */
-const FLOOD_CUBITS = 14.5;
-const DAY = 60;
+/**
+ * Which part of the year the valley is shown in. `test` is the renderer's own scene: a middling flood
+ * with every crop stage side by side behind the dike. The other three are the valley as a player would
+ * see it: under the flood (Akhet), green (Peret) and at harvest (Shemu).
+ */
+export type SceneSeason = 'test' | 'flood' | 'growing' | 'harvest';
+
+export interface Scene {
+  season: SceneSeason;
+  /** Share of every great work that is done, 0 to 1; null leaves each at its own point. */
+  works: number | null;
+}
+
+const TEST_SCENE: Scene = { season: 'test', works: null };
+
+/** What a season sets: the river's height in cubits (0 keeps it in its bed), the day, the soil's moisture. */
+interface SeasonLook {
+  flood: number;
+  day: number;
+  /** Moisture of soil the water does not cover, lowest and highest. */
+  wet: readonly [number, number];
+  farmHands: number;
+}
+
+const SEASONS: Record<SceneSeason, SeasonLook> = {
+  // A middling flood, part of the way up the plain.
+  test: { flood: 14.5, day: 60, wet: [10, 45], farmHands: 24 },
+  flood: { flood: 15.5, day: 70, wet: [10, 45], farmHands: 0 },
+  growing: { flood: 0, day: 185, wet: [62, 92], farmHands: 18 },
+  harvest: { flood: 0, day: 262, wet: [12, 40], farmHands: 40 },
+};
+
 const UNREACHED = 65535;
 
 /** West to east the land is rock, sand, black land, river, black land, sand, rock. */
@@ -250,11 +282,63 @@ function layFields(map: MapState): void {
   }
 }
 
+/**
+ * The fields of the showcase: the same blocks of grain and flax in every season, at the stage the
+ * season brings. `late` blocks were sown last, so they are the last to green and the last to be cut.
+ */
+const FIELD_BLOCKS: readonly (readonly [x0: number, y0: number, x1: number, y1: number, crop: CropId, late: boolean])[] = [
+  [14, 0, 20, 5, Crop.Grain, false],
+  [21, 0, 25, 5, Crop.Flax, true],
+  [14, 6, 25, 11, Crop.Grain, false],
+  [31, 0, 37, 6, Crop.Flax, false],
+  [31, 7, 37, 12, Crop.Grain, true],
+  [18, 33, 23, 36, Crop.Grain, true],
+  [18, 40, 22, 43, Crop.Flax, false],
+  [18, 44, 22, 48, Crop.Grain, false],
+  [31, 48, 36, 53, Crop.Grain, false],
+  [14, 51, 17, 63, Crop.Grain, false],
+  [18, 51, 21, 57, Crop.Flax, false],
+  [18, 58, 21, 63, Crop.Grain, true],
+];
+
+function laySeasonFields(map: MapState, season: SceneSeason): void {
+  for (const [x0, y0, x1, y1, crop, late] of FIELD_BLOCKS) {
+    if (season === 'flood') sow(map, x0, y0, x1, y1, crop, CropStage.Empty, 0);
+    else if (season === 'growing') {
+      // The late blocks are being sown from the north; the rest stand green.
+      if (!late) sow(map, x0, y0, x1, y1, crop, CropStage.Growing, 70);
+      else {
+        const mid = Math.floor((y0 + y1) / 2);
+        sow(map, x0, y0, x1, mid, crop, CropStage.Growing, 18);
+        sow(map, x0, mid + 1, x1, y1, crop, CropStage.Sown, 2);
+      }
+    } else {
+      // The early blocks are being cut from the north; the late ones still stand ripe.
+      sow(map, x0, y0, x1, y1, crop, CropStage.Ripe, K.growDays + 4);
+      if (!late) sow(map, x0, y0, x1, y0 + Math.floor((y1 - y0) / 3), crop, CropStage.Stubble, 0);
+    }
+  }
+}
+
+/** Soil the water does not stand on: as damp as the season leaves it, and silted by the last flood. */
+function seasonSoil(map: MapState, look: SeasonLook): void {
+  const [lo, hi] = look.wet;
+  for (let i = 0; i < map.terrain.length; i++) {
+    if (map.terrain[i] !== Terrain.Soil) continue;
+    const x = i % map.w;
+    const y = (i - x) / map.w;
+    map.wet[i] = lo + Math.floor(noise(x, y, 2) * (hi - lo));
+    // The mounds stand above the flood and get no silt.
+    if (look.flood === 0 && (map.elev[i] ?? 0) < cubits(17.5)) map.fert[i] = Math.min(100, (map.fert[i] ?? 0) + 28);
+  }
+}
+
 /** Lets the river out over the plain, and leaves the ground as a flood leaves it. */
-function flood(map: MapState): void {
-  const covered = floodReachAt(map, FLOOD_CUBITS);
+function flood(map: MapState, look: SeasonLook): void {
+  seasonSoil(map, look);
+  const covered = look.flood > 0 ? floodReachAt(map, look.flood) : null;
   for (let i = 0; i < map.water.length; i++) {
-    const wet = map.terrain[i] === Terrain.Water || covered[i] === 1;
+    const wet = map.terrain[i] === Terrain.Water || covered?.[i] === 1;
     map.water[i] = wet ? 1 : 0;
     if (!wet || map.terrain[i] === Terrain.Water) continue;
     map.floodDays[i] = 20;
@@ -350,6 +434,7 @@ function addOnBank(
 
 /** A great work part of the way through its stages: `share` of all its labour is done. */
 function addGreatWork(s: GameState, type: BuildingId, x: number, y: number, share: number): Building {
+  if (share >= 1) return add(s, type, x, y, { stage: (CONTENT.monuments[type]?.stages.length ?? 1) - 1 });
   const stages = CONTENT.monuments[type]?.stages ?? [];
   let total = 0;
   for (const st of stages) total += st.work;
@@ -368,15 +453,17 @@ function addGreatWork(s: GameState, type: BuildingId, x: number, y: number, shar
   });
 }
 
-function buildGreatWorks(s: GameState): void {
-  addGreatWork(s, 'pyramid', 1, 1, 0.45);
-  addGreatWork(s, 'stepPyramid', 1, 15, 0.7);
-  addGreatWork(s, 'mastaba', 9, 15, 1);
-  addGreatWork(s, 'sunTemple', 1, 24, 0.15);
-  addGreatWork(s, 'rockTomb', 44, 6, 0.9);
-  addGreatWork(s, 'greatTemple', 36, 28, 0.55);
-  addGreatWork(s, 'obelisks', 38, 39, 0.05);
-  addGreatWork(s, 'whiteWalls', 37, 42, 0.3);
+/** The eight great works, each at its own point in the test scene, or all at `works` when that is set. */
+function buildGreatWorks(s: GameState, works: number | null): void {
+  const at = (own: number): number => works ?? own;
+  addGreatWork(s, 'pyramid', 1, 1, at(0.45));
+  addGreatWork(s, 'stepPyramid', 1, 15, at(0.7));
+  addGreatWork(s, 'mastaba', 9, 15, at(1));
+  addGreatWork(s, 'sunTemple', 1, 24, at(0.15));
+  addGreatWork(s, 'rockTomb', 44, 6, at(0.9));
+  addGreatWork(s, 'greatTemple', 36, 28, at(0.55));
+  addGreatWork(s, 'obelisks', 38, 39, at(0.05));
+  addGreatWork(s, 'whiteWalls', 37, 42, at(0.3));
 }
 
 function buildTown(s: GameState): void {
@@ -519,13 +606,13 @@ function fillReach(s: GameState, ctx: SimContext, id: ReachId): void {
 
 // ---------------------------------------------------------------- the whole scene
 
-function settle(s: GameState): void {
+function settle(s: GameState, look: SeasonLook): void {
   let people = 0;
   for (const b of s.buildings) people += b.built >= 1 ? (b.people ?? 0) : 0;
   s.people = people;
-  s.day = DAY;
-  s.flood.peak = FLOOD_CUBITS;
-  s.flood.level = FLOOD_CUBITS;
+  s.day = look.day;
+  s.flood.peak = look.flood || SEASONS.test.flood;
+  s.flood.level = look.flood || K.lowWater;
   Object.assign(s.stock, {
     grain: 420,
     fish: 60,
@@ -536,21 +623,27 @@ function settle(s: GameState): void {
   });
   const workers = Math.floor(people * K.workerShare);
   // Hands are set so that every kind of figure has a reason to be out: the scene is for looking at.
-  Object.assign(s.labour, { workers, farmHands: 24, buildHands: 16, worksHands: 80, free: 0 });
+  Object.assign(s.labour, { workers, farmHands: look.farmHands, buildHands: 16, worksHands: 80, free: 0 });
 }
 
-/** The renderer's test scene: a valley of 48 by 64 tiles with one of everything on it. */
-export function makeFixture(): { state: GameState; ctx: SimContext } {
+/**
+ * The renderer's test scene: a valley of 48 by 64 tiles with one of everything on it. With a `scene`
+ * the same valley is shown in one season, and the great works at one point of their building.
+ */
+export function makeFixture(scene: Partial<Scene> = {}): { state: GameState; ctx: SimContext } {
+  const { season, works } = { ...TEST_SCENE, ...scene };
+  const look = SEASONS[season];
   const map = createMap(FIXTURE_W, FIXTURE_H);
   shapeLand(map);
   layEarthworks(map);
-  layFields(map);
-  flood(map);
+  if (season === 'test') layFields(map);
+  else laySeasonFields(map, season);
+  flood(map, look);
   const state = emptyState(missionById(CONTENT, 'dev'), map, 'standard', 7);
-  buildGreatWorks(state);
+  buildGreatWorks(state, works);
   buildTown(state);
   buildCountry(state);
-  settle(state);
+  settle(state, look);
   map.rev++;
   map.waterRev++;
   map.cropRev++;

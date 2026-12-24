@@ -17,8 +17,9 @@
 // Buildings are drawn by the group modules in `buildings/`; this file only looks the type up and lets
 // `buildings/site.ts` dress the drawing as a site, as damaged or as idle. The great works
 // (`buildings/works.ts`) are the exception: they show their own stages as they rise. Icons are framed
-// by `icons.ts`. The ground, water, trees, people and boats still come from the stand-ins in
-// `fallback.ts`.
+// by `icons.ts`; the pictures of goods and paint tools come from `icons-goods.ts`. The ground, its
+// cover, the water, trees, people and boats each have their own module and are re-exported here, so
+// that the renderer has one door into the art.
 import type { BuildingId, GoodId, Season } from '../core/types';
 import { CIVIC } from './buildings/civic';
 import { CRAFTS } from './buildings/crafts';
@@ -32,17 +33,15 @@ import { DAMAGED_BELOW, damage, dress } from './buildings/site';
 import { STORAGE } from './buildings/storage';
 import { WATERWORKS } from './buildings/waterworks';
 import { stageAt, WORKS } from './buildings/works';
-import { drawBuildingIcon, drawGoodIcon, drawToolIcon, iconSprite, isBuildingId, isToolId } from './icons';
+import { drawBuildingIcon, iconSprite, isBuildingId, isToolId } from './icons';
+import { drawGoodIcon, drawToolIcon } from './icons-goods';
 
-export {
-  drawBoat,
-  drawGround,
-  drawGroundCover,
-  drawPerson,
-  drawTree,
-  drawWater,
-  treeHeight,
-} from './fallback';
+export { drawBoat } from './boats';
+export { drawGroundCover } from './cover';
+export { drawGround } from './ground';
+export { drawPerson } from './people';
+export { drawTree, treeHeight } from './trees';
+export { drawWater } from './water';
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -65,6 +64,8 @@ export interface BuildingSprite {
   /** Working today (smoke, open doors, people about) or idle. */
   active: boolean;
   season: Season;
+  /** Flood water stands on the building's ground: its plot is then shown under water. */
+  flooded?: boolean;
 }
 
 export type PersonKind = 'farmer' | 'porter' | 'builder' | 'fisher' | 'scribe' | 'priest' | 'hauler';
@@ -118,9 +119,11 @@ function drawWork(p: Pen, b: BuildingSprite, art: BuildingArt): void {
 
 export function drawBuilding(c: Ctx2D, b: BuildingSprite, tile: number, timeMs: number): void {
   const work = WORKS[b.type];
+  const pen = new Pen(c, tile, timeMs);
+  pen.flooded = b.flooded === true;
   c.save();
-  if (work) drawWork(new Pen(c, tile, timeMs), b, work);
-  else dress(new Pen(c, tile, timeMs), b, (ART[b.type] ?? PLAIN).draw);
+  if (work) drawWork(pen, b, work);
+  else dress(pen, b, (ART[b.type] ?? PLAIN).draw);
   c.restore();
 }
 

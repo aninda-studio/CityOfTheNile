@@ -8,6 +8,7 @@ import { K } from './constants';
 import { earthCrew, needsRepair, REPAIR_CREW, siteCrew } from './construction';
 import { inputsInStore, underWater } from './economy';
 import { fieldDemand } from './farming';
+import { standsInFlood } from './map';
 import { monumentOf, worksDemand } from './monuments';
 import { workersAway } from './trade';
 import {
@@ -38,9 +39,18 @@ export function workersToday(s: GameState): number {
  */
 export function workplaceDemand(s: GameState, b: Building, def: BuildingDef): number {
   if (def.jobs <= 0 || b.built < 1 || b.paused || b.hp <= 0) return 0;
-  if (!def.floodProof && underWater(s.map, b)) return 0;
+  if (!standsInFlood(def) && underWater(s.map, b)) return 0;
   if (!inputsInStore(s, def.production?.inputs)) return 0;
   return def.jobs;
+}
+
+/**
+ * Hands the fields ask for today. However much land is under crops, the fields never call on more
+ * than a set share of the workers: a harvest that emptied the granaries and markets of their staff
+ * would leave the homes unable to draw the very food being brought in.
+ */
+export function fieldHandsAsked(s: GameState, workers: number): number {
+  return Math.min(fieldDemand(s), Math.ceil(workers * K.fieldsShareMax));
 }
 
 /** The kind of work a building draws its hands from today. */
@@ -106,7 +116,8 @@ function isActive(b: Building, def: BuildingDef): boolean {
 export function updateLabour(s: GameState, ctx: SimContext): void {
   const lab = s.labour;
   const defs = ctx.content.buildings;
-  const fields = fieldDemand(s);
+  const workers = workersToday(s);
+  const fields = fieldHandsAsked(s, workers);
   const demand = noHands();
   // First pass: `staff` holds what each building asks for; the second pass turns it into what it gets.
   for (const b of s.buildings) {
@@ -119,7 +130,6 @@ export function updateLabour(s: GameState, ctx: SimContext): void {
   // The great works' own count is the one their crews are later shared out by.
   demand.works = worksDemand(s, ctx);
 
-  const workers = workersToday(s);
   const given = shareOut(s, workers, demand);
   const share = noHands();
   for (const c of LABOUR_CATEGORIES) share[c] = demand[c] > 0 ? given[c] / demand[c] : 0;

@@ -405,8 +405,10 @@ export function villagePlayer(l: Land): () => void {
   function minding(): void {
     for (const [type, good, most] of KEEP_AT_MOST) {
       const b = s.buildings.find((x) => x.type === type && x.built >= 1);
-      if (b && !b.paused && s.stock[good] > most) applyCommand(s, ctx, { t: 'pause', id: b.id, paused: true });
-      if (b?.paused && s.stock[good] < most / 2) applyCommand(s, ctx, { t: 'pause', id: b.id, paused: false });
+      if (b && !b.paused && s.stock[good] > most)
+        applyCommand(s, ctx, { t: 'pause', id: b.id, paused: true });
+      if (b?.paused && s.stock[good] < most / 2)
+        applyCommand(s, ctx, { t: 'pause', id: b.id, paused: false });
     }
     const second = s.buildings.filter((x) => x.type === 'fishery')[1];
     if (second && !second.paused && s.stock.fish > FISH_PLENTY)
@@ -435,7 +437,7 @@ export function villagePlayer(l: Land): () => void {
     }
     // The fields are marked out once the first buildings have taken their places on the bank.
     if (!fieldsPainted && intents[2].count === 0) {
-      applyCommand(s, ctx, { t: 'paint', tool: 'grain', tiles: fieldsNearStores(l, 100) });
+      applyCommand(s, ctx, { t: 'paint', tool: 'grain', tiles: fieldsNearStores(l, 140) });
       fieldsPainted = true;
     }
     rebuildBrickyard();

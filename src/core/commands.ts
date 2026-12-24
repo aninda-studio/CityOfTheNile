@@ -6,14 +6,15 @@
 // preview (a ghost building, a painted stretch of dike, a greyed-out button) always gives the verdict
 // the command itself would get. This file handles placing, painting, demolishing, switching a building
 // off, the order of work and the call-up; everything else goes to commands2.ts.
-import { K, QC } from './constants';
+
 import { applyWorldCommand } from './commands2';
+import { K, QC } from './constants';
 import { removeBuilding } from './construction';
 import { hasGoods } from './economy';
 import { no, yes } from './events';
 import { floodSills } from './flood';
 import { knows } from './knowledge';
-import { idx, inMap } from './map';
+import { idx, inMap, standsInFlood } from './map';
 import { rankOf } from './objectives';
 import { ensureCache, reachOfBuilding } from './pathing';
 import { makeBuilding } from './state';
@@ -170,7 +171,7 @@ function floodToFear(ctx: SimContext): number {
 function placementWarnings(s: GameState, ctx: SimContext, def: BuildingDef, x: number, y: number): Warning[] {
   const warnings: Warning[] = [];
   const map = s.map;
-  if (!def.floodProof) {
+  if (!standsInFlood(def)) {
     const sills = floodSills(map);
     const level = floodToFear(ctx) * QC;
     let risky = false;

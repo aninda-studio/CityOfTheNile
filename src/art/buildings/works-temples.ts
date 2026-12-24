@@ -171,17 +171,12 @@ function sunRamp(p: Pen, r: Rise, seed: number): void {
  */
 export function sunTemple(p: Pen, s: BuildingSprite): void {
   const r = riseOf(s);
-  const walled = r.done ? 1 : grown(r, 1);
-  deck(p, r.done ? 1 : grown(r, 0), walled);
+  const walled = grown(r, 1);
+  deck(p, grown(r, 0), walled);
   courtWall(p, walled, false, s.active);
-  podium(p, r.done ? 1 : grown(r, 2, 0, 0.4));
-  sunObelisk(
-    p,
-    r.done ? 1 : grown(r, 2, 0.4, 0.92),
-    r.done || grown(r, 2, 0.92, 1) > 0,
-    r.done || grown(r, 3) > 0.7,
-  );
-  altar(p, r.done ? 1 : grown(r, 3), s.active, s.variant + 64);
+  podium(p, grown(r, 2, 0, 0.4));
+  sunObelisk(p, grown(r, 2, 0.4, 0.92), grown(r, 2, 0.92, 1) > 0, grown(r, 3) > 0.7);
+  altar(p, grown(r, 3), s.active, s.variant + 64);
   if (!r.done) sunRamp(p, r, s.variant + 63);
   courtWall(p, walled, true, s.active);
   if (!r.done) sunSite(p, r, s);
@@ -385,36 +380,17 @@ function templeSite(p: Pen, r: Rise, s: BuildingSprite): void {
   if (grown(r, 4) <= 0) sledgeTeam(p, 3.2, 9.8, 3, s.variant + 79, 1);
 }
 
-/**
- * Great temple: footings, the sanctuary, the hall of columns, the court and the gateway towers, and
- * at the end the paint, the flag poles and the palms of its approach.
- */
-export function greatTemple(p: Pen, s: BuildingSprite): void {
-  const r = riseOf(s);
-  const paint = r.done ? 1 : grown(r, 4);
-  const towers = r.done ? 1 : grown(r, 3, 0, 0.85);
-  footings(p, r.done ? 1 : grown(r, 0));
-  sanctuary(p, r.done ? 1 : grown(r, 1));
-  hypostyle(p, r.done ? 1 : grown(r, 2, 0, 0.5), r.done ? 1 : grown(r, 2, 0.5, 1), paint > 0.55);
-  templeCourt(p, r.done ? 1 : grown(r, 3, 0, 0.3), r.done && s.active, s.variant + 80);
-  if (towers > 0) {
-    gate(p, r.done ? 1 : grown(r, 3, 0.6, 1), paint, s.active);
-    for (const x of TOWER_X) tower(p, x, towers, paint);
-    marks(p, TOWER_X[0] + TOWER.lean, TOWER.y, TOWER.w - 2 * TOWER.lean, TOWER.d, TOWER.h * towers, true);
-  } else {
-    // nothing a flood would mark stands in view yet: the hall's own walls are behind its columns
-    p.mass = null;
-  }
-  if (!r.done) templeSite(p, r, s);
-  // the flag poles go up one by one, each stepped in a stone socket
-  const raised = r.done ? MASTS.length : Math.floor(grown(r, 4, 0.5, 0.95) * MASTS.length);
+/** The flag poles before the towers, of which `raised` stand: each in a stone socket, with a gilded tip. */
+function masts(p: Pen, raised: number): void {
   MASTS.slice(0, raised).forEach((x, i) => {
     p.rect(x - 0.08, PYLON_FOOT, 0.16, 0.1, PAL.limestoneShade);
     flag(p, x, PYLON_FOOT + 0.08, 3.3, i === 0 || i === 3 ? PAL.red : PAL.blue, 0.42);
-    // the gilded tip of the pole
     p.rect(x - 0.035, PYLON_FOOT - 3.3, 0.07, 0.09, PAL.gold);
   });
-  if (!r.done) return;
+}
+
+/** Before the finished temple: the paved way to the gate between two palms, and those who come. */
+function forecourt(p: Pen, s: BuildingSprite): void {
   p.rect(3.5, PYLON_FOOT + 0.1, 1.0, 0.94, PAL.sandLight, PAL.roadEdge);
   palm(p, 0.6, 9.86, 0.7, s.variant + 3);
   palm(p, 7.4, 9.86, 0.7, s.variant + 5);
@@ -423,5 +399,30 @@ export function greatTemple(p: Pen, s: BuildingSprite): void {
   person(p, 5.0, 9.86, 0.36, s.variant + 84, -1);
 }
 
+/**
+ * Great temple: footings, the sanctuary, the hall of columns, the court and the gateway towers, and
+ * at the end the paint, the flag poles and the palms of its approach.
+ */
+export function greatTemple(p: Pen, s: BuildingSprite): void {
+  const r = riseOf(s);
+  const paint = grown(r, 4);
+  const towers = grown(r, 3, 0, 0.85);
+  footings(p, grown(r, 0));
+  sanctuary(p, grown(r, 1));
+  hypostyle(p, grown(r, 2, 0, 0.5), grown(r, 2, 0.5, 1), paint > 0.55);
+  templeCourt(p, grown(r, 3, 0, 0.3), r.done && s.active, s.variant + 80);
+  if (towers > 0) {
+    gate(p, grown(r, 3, 0.6, 1), paint, s.active);
+    for (const x of TOWER_X) tower(p, x, towers, paint);
+    marks(p, TOWER_X[0] + TOWER.lean, TOWER.y, TOWER.w - 2 * TOWER.lean, TOWER.d, TOWER.h * towers, true);
+  } else {
+    // nothing a flood would mark stands in view yet: the hall's own walls are behind its columns
+    p.mass = null;
+  }
+  if (!r.done) templeSite(p, r, s);
+  masts(p, Math.floor(grown(r, 4, 0.5, 0.95) * MASTS.length));
+  if (r.done) forecourt(p, s);
+}
+
 /** Tiles each temple rises above the north edge of its footprint. */
-export const TEMPLE_RISE = { sunTemple: 0.85, greatTemple: 0.3 } as const;
+export const TEMPLE_RISE = { sunTemple: 0.8, greatTemple: 0.25 } as const;

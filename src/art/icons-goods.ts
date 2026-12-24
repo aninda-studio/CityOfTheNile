@@ -221,8 +221,8 @@ function rations(k: Kit): void {
   poly(k, PAL.siltDry, 0.55, 0.24, 0.79, 0.24, 0.72, 0.08, 0.62, 0.08);
   c.beginPath();
   c.moveTo(0.56, 0.24);
-  c.bezierCurveTo(0.34, 0.42, 0.44, 0.9, 0.67, 0.9);
-  c.bezierCurveTo(0.9, 0.9, 1.0, 0.42, 0.78, 0.24);
+  c.bezierCurveTo(0.36, 0.42, 0.44, 0.9, 0.67, 0.9);
+  c.bezierCurveTo(0.9, 0.9, 0.97, 0.42, 0.78, 0.24);
   c.closePath();
   ink(k, WARE.clay);
   c.beginPath();

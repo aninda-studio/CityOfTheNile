@@ -153,7 +153,9 @@ export function deserialize(text: string, content?: Content): GameState {
   if (!Array.isArray(data.buildings) || !isRecord(data.stock))
     throw new Error('The saved game is damaged: part of it is missing.');
   if (content && !content.missions.some((m) => m.id === data.missionId))
-    throw new Error(`The saved game belongs to a mission this game does not have: ${String(data.missionId)}.`);
+    throw new Error(
+      `The saved game belongs to a mission this game does not have: ${String(data.missionId)}.`,
+    );
   const state = { ...data, map: unpackMap(data.map), fx: [] };
   return state as unknown as GameState;
 }

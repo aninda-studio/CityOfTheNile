@@ -279,4 +279,4 @@ export function rockTomb(p: Pen, s: BuildingSprite): void {
 }
 
 /** Tiles each tomb rises above the north edge of its footprint. */
-export const TOMB_RISE = { mastaba: 0.15, rockTomb: 0.95 } as const;
+export const TOMB_RISE = { mastaba: 0.1, rockTomb: 0.9 } as const;

@@ -5,7 +5,10 @@
 // changed, and only a few cells are painted per frame: until a cell is ready, the older drawing of the
 // same ground is shown stretched, so neither zooming nor a busy harvest stalls the frame.
 import type { Ctx2D } from '../art';
-import type { MapState } from '../core/types';
+import { growthStep } from '../art/cover-fields';
+import { soilTone } from '../art/ground-tones';
+import { K } from '../core/constants';
+import { CropStage, type MapState, Terrain } from '../core/types';
 import type { TileRect, ViewTransform } from './camera';
 import { contextOf, makeSurface, releaseSurface, type Surface } from './surface';
 
@@ -25,6 +28,12 @@ const BUILD_MS = 5;
 const BUILD_MS_COLD = 30;
 /** Cached pixels kept before cells that are out of view are dropped (4 bytes each). */
 const PIXEL_BUDGET = 14_000_000;
+/**
+ * Soil dries, is silted and crops grow day by day without the map's revision counters moving. Every
+ * so many days the cells are compared again, so that the ground follows them; all cells are compared
+ * on the same day, so neighbours never show the soil of different days.
+ */
+const SOIL_CHECK_DAYS = 4;
 
 /**
  * Side of a cached cell in tiles for a given tile size: a whole chunk normally, a half or a quarter of
@@ -74,13 +83,31 @@ export function cellSignature(map: MapState, x0: number, y0: number, size: numbe
         ((map.feature[i] ?? 0) << 3) |
         ((map.plan[i] ?? 0) << 6) |
         ((map.crop[i] ?? 0) << 9) |
-        ((map.cropStage[i] ?? 0) << 11);
+        ((map.cropStage[i] ?? 0) << 11) |
+        (soilLook(map, i) << 14);
       const rise = (map.elev[i] ?? 0) | ((map.dikeHp[i] ?? 0) << 8) | ((map.bld[i] ?? 0) << 16);
       h = Math.imul(h ^ lay, 16777619);
       h = Math.imul(h ^ rise, 16777619);
     }
   }
   return h;
+}
+
+/**
+ * What the ground art shows of a soil tile's slowly changing values, in a few bits: the tone of the
+ * soil (from fertility and moisture), how far a growing crop has come, and whether an empty field is
+ * damp enough to sow. These move without `map.rev` or `cropRev` moving, so the cache looks again every
+ * few days (see `SOIL_CHECK_DAYS`).
+ */
+function soilLook(map: MapState, i: number): number {
+  if (map.terrain[i] !== Terrain.Soil) return 0;
+  const wet = map.wet[i] ?? 0;
+  const tone = soilTone(map.fert[i] ?? 0, wet);
+  if (!map.crop[i]) return tone;
+  const stage = map.cropStage[i];
+  const growing = stage === CropStage.Growing ? growthStep(map.cropAge[i] ?? 0) : 0;
+  const ready = stage === CropStage.Empty && wet >= K.sowMoisture ? 1 : 0;
+  return tone | (growing << 4) | (ready << 7);
 }
 
 /** Paints tiles rx..rx+rw-1 by ry..ry+rh-1 with the context's origin at the block's corner. */
@@ -141,6 +168,7 @@ export class GroundCache {
   private terrain: Uint8Array | null = null;
   private rev = -1;
   private cropRev = -1;
+  private soilCheck = -1;
   private pixels = 0;
   private readonly range: CellRange = { cx0: 0, cy0: 0, cx1: 0, cy1: 0 };
 
@@ -149,17 +177,32 @@ export class GroundCache {
     private readonly backdrop: string,
   ) {}
 
-  /** Draws the ground for the visible tiles onto `c`, painting a few missing or stale cells first. */
-  draw(c: Ctx2D, map: MapState, view: ViewTransform, tiles: TileRect, buildPx: number, frame: number): void {
+  /**
+   * Draws the ground for the visible tiles onto `c`, painting a few missing or stale cells first.
+   * `day` is the game's day number, by which the slow changes of the soil are looked for.
+   */
+  draw(
+    c: Ctx2D,
+    map: MapState,
+    view: ViewTransform,
+    tiles: TileRect,
+    buildPx: number,
+    frame: number,
+    day = 0,
+  ): void {
     if (this.terrain !== map.terrain) {
       this.reset();
       this.terrain = map.terrain;
     }
+    const soilCheck = Math.floor(day / SOIL_CHECK_DAYS);
     let grid = this.current;
     if (!grid || grid.tilePx !== buildPx) grid = this.switchTo(buildPx, map);
-    else if (map.rev !== this.rev || map.cropRev !== this.cropRev) this.sign(grid, map, true);
+    else if (map.rev !== this.rev || map.cropRev !== this.cropRev || soilCheck !== this.soilCheck) {
+      this.sign(grid, map, true);
+    }
     this.rev = map.rev;
     this.cropRev = map.cropRev;
+    this.soilCheck = soilCheck;
 
     const range = visibleCells(tiles, grid.cellTiles, this.range);
     const missing = this.build(grid, map, range);

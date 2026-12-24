@@ -1,9 +1,9 @@
-# Art notes: buildings, parts 1 and 2
+# Art notes: buildings, parts 1 to 3
 
 Notes from the work on `src/art/index.ts`, `src/art/icons.ts`, `src/art/fallback.ts` and
-`src/art/buildings/` (the pen, the props, the 34 ordinary buildings, the looks they share and the
-building icons). They record how the pieces fit, how to add the great works, the decisions the art
-direction left open, and changes wanted in files this work does not own.
+`src/art/buildings/` (the pen, the props, the 34 ordinary buildings, the looks they share, the
+building icons and, in part 3, the eight great works). They record how the pieces fit, the decisions
+the art direction left open, and changes wanted in files this work does not own.
 
 ## What is drawn
 
@@ -17,9 +17,10 @@ direction left open, and changes wanted in files this work does not own.
 | `buildings/storage.ts` | `storehouse`, `market`, `dock`, `ferry` |
 | `buildings/civic.ts` | `townCentre`, `scribes`, `school`, `court`, `physician`, `guardPost`, `expeditionOffice` |
 | `buildings/religion.ts` | `shrine`, `temple`, `cemetery` |
+| `buildings/works.ts` and `works-*.ts` | the eight great works: `mastaba`, `whiteWalls`, `stepPyramid`, `pyramid`, `sunTemple`, `greatTemple`, `rockTomb`, `obelisks` |
 
-The eight great works are still drawn as a plain mud-brick box (`plainBox` in `parts.ts`) until their
-own drawings exist.
+The eight great works are drawn by `buildings/works.ts` and its `works-*.ts` modules; see "The great
+works" below. `plainBox` in `parts.ts` remains only for a type that has no drawing at all.
 
 What tells each of the part 2 buildings from the rest: the town centre by its niched white front, tall
 mast and red pennant; the scribes by the full-width portico with a blue band and the jars of rolls; the
@@ -64,9 +65,9 @@ and small tombs.
    run the sheet and set `rise` just above the figure it measures.
 
 The great works are the exception: they show their own stages (`stage`, `progress`) as they rise, so
-their drawings should not pass through `dress` in `site.ts`. When their module is added, `drawBuilding`
-needs a second table (or a flag on `BuildingArt`) to send them straight to their painter. The damage
-step of the renderer has three values (sound, below 60, below 30), and `site.ts` draws all three.
+their drawings do not pass through `dress` in `site.ts`. `drawBuilding` looks a type up in a second
+table, `WORKS`, first and sends a great work straight to its painter. The damage step of the renderer
+has three values (sound, below 60, below 30), and `site.ts` draws all three.
 
 ### Conventions worth knowing
 
@@ -120,8 +121,8 @@ step of the renderer has three values (sound, below 60, below 30), and `site.ts`
 - **`icons.ts` reads footprints and the number of stages** from `src/content/buildings.ts` and
   `src/content/monuments.ts`. This is the only place the art reads the content tables; the
   alternative, a second table of footprints, would drift.
-- **Great-work icons** ask for the last stage with `progress` 1 and `built` 1; until the great works
-  are drawn they show the plain box.
+- **Great-work icons** ask for the last stage with `progress` 1 and `built` 1, so they show the
+  finished work. The large ones are framed on their most telling part (see below).
 
 - **Dock and ferry draw their own water.** The footprint is land beside water, and the sprite does
   not say on which side the water lies. Both therefore show a basin cut into the bank in the southern
@@ -147,6 +148,112 @@ step of the renderer has three values (sound, below 60, below 30), and `site.ts`
   the donkey was redrawn (ears, neck, pale muzzle); the rank 1 home's rise is declared as 0.1 (its
   site's stakes stood a pixel above 0.05).
 
+## The great works (part 3)
+
+| Module | Holds |
+|---|---|
+| `buildings/works.ts` | The table `WORKS`: painter, rise and icon frame of each great work |
+| `buildings/works-kit.ts` | Reading stage and progress (`riseOf`, `grown`), leaning solids (`solid`, `coursed`, `castLeaning`), ramps, gangs, sledges, block piles, the painted band |
+| `buildings/works-tombs.ts` | `mastaba`, `rockTomb` |
+| `buildings/works-pyramids.ts` | `stepPyramid`, `pyramid` |
+| `buildings/works-temples.ts` | `sunTemple`, `greatTemple` |
+| `buildings/works-city.ts` | `whiteWalls`, `obelisks` |
+
+### How a work is drawn
+
+- **One number for how far it has come.** `riseOf(sprite)` turns `stage` and `progress` into `at`:
+  stages finished plus the share of the present stage done (2.5 is half-way through the third stage).
+  The share is worked out from the labour-days of the stages in `src/content/monuments.ts`, exactly as
+  `overallProgress` in `src/core/monuments.ts` counts them, so the picture and the progress bar agree.
+  `grown(r, stage, from, to)` then gives each part of a drawing its own 0 to 1: the hall's columns
+  stand during the first half of the `hall` stage and its roof is laid during the second.
+- **`stage` wins over `progress` when the two disagree.** The renderer shows progress in sixteenths,
+  rounded down, so just after a stage ends the progress it passes can still lie inside the stage
+  before; the share is then held at 0 (and at 1 the other way round). `progress` of 1 always means
+  the finished work, whatever `stage` says. `built` is not read.
+- **Leaning solids.** `solid` keeps to the pen's projection (a point h high is drawn h tiles up the
+  screen), so a pyramid shows three faces: the west one lit, the south one plain, the east one
+  shaded; a truncated pyramid shows its top as well. `coursed` lays faint courses round the faces
+  (level on the south face, upright on the two slanted ones). `castLeaning` gives the shadow: the top
+  thrown to the south-east and joined to the base, which makes a triangle for a pyramid.
+- **No ordinary building site.** Each painter draws its own site: stakes and cord at 0%, then what
+  the stage needs (spoil heaps, brick stacks, block piles, ramps with timber sleepers, lashed-pole
+  scaffolds, sledges and gangs). `site.ts` is used only for the marks of a flood: when `hp` is below
+  60, `damage` lays mud on the plot and cracks the wall the painter names with `marks` (the mastaba's
+  front, the gateway tower, the south side of an enclosure). Where no wall stands yet, or none is in
+  view, only the mud is drawn.
+- **Gangs are always shown on a site.** The renderer passes `active` as false until a work is
+  finished, so a site cannot tell a working day from an idle one; a great site with nobody on it would
+  look abandoned, so a few haulers and layers are always there. On the finished work, people (priests,
+  visitors, guards) and open doors follow `active` as for any building.
+- **Rise** is the true rise above the footprint's north edge: mastaba 0.1, White Walls 0.6, step
+  pyramid 0.1, pyramid 0.55, sun temple 0.8, great temple 0.25, rock tomb 0.9, obelisks 2.5. The
+  pyramids rise so little above their footprint because their bases are deep: the apex of the great
+  pyramid stands 5.7 tiles high over a point 5.25 tiles south of the north edge.
+- **Icons.** Small works show whole. The White Walls show their gate, the step pyramid its stepped
+  mass, the sun temple its obelisk and altar court, the great temple its gateway towers.
+
+### What each work shows, stage by stage
+
+- **Mastaba** (4 by 3): the pit with its spoil; the pit lined in brick and roofed with palm logs; the
+  bench-shaped mass rising in courses; niches cut along the front from the west, a false door of white
+  stone and a whitewashed plinth. Finished: an offering slab with loaves, a jar, a stela.
+- **White Walls** (6 by 6): footings laid round the plan in the order of building; the wall raised in
+  stepped sections (north side from the west, the two flanks, then the south side from its corners
+  towards the gate), each with its niches and corner towers; the two leaning gate towers, the passage
+  and door, and the residence inside; whitewash brought along from the west. Finished: two red
+  pennants at the gate, the mast, palms.
+- **Step pyramid** (8 by 8): the court levelled from the north; the shaft sunk; the first mastaba;
+  four steps; six steps (a straight ramp climbs the south face to the level being laid); the pale
+  casing from the top tier down while the ramp is taken away, the niched enclosure wall, the gate
+  near the south-east corner and three small chapels.
+- **Pyramid** (12 by 12): the square levelled; the causeway laid from the south and the footing of the
+  temple; the core rising in courses (the top shows the next course half laid; the ramp climbs the
+  south face and bends towards the middle as the pyramid narrows); the granite beams of the chamber
+  laid across the open chamber; the upper courses and a small queen's pyramid; the white casing from
+  the top down as the ramp comes away, the temple at the foot, and the gilded capstone at the end.
+- **Sun temple** (6 by 8): the brick platform laid from the north; the paving and the court wall; the
+  leaning podium (white stone over a foot of red granite), then the broad obelisk of masonry, with a
+  ramp from the court; the altar, the washing basins and the gilding of the cap.
+- **Great temple** (8 by 10): the plan in brick footings from the back; the sanctuary, with its granite
+  shrine seen until the roof closes; the hall (walls and plain column shafts rising, then the roof
+  laid from the back and the raised middle aisle); the court and the two gateway towers with a ramp
+  against each, then the gate; the paint (cornice, bands, the sun disc over the gate, green capitals)
+  and the four flag poles, raised one by one, with gilded tips.
+- **Rock tomb** (3 by 3): the masons' red guide lines on the cliff; the front dressed from the top
+  down behind pole scaffolding, with a growing tip of chippings; the doorway cut and widened; the
+  painted lintel, red jambs and dado, and the walled forecourt with two stelae.
+- **Obelisks** (4 by 2): the paved court and two white pedestals; the two granite shafts hauled in on
+  sledges, the first from the west, the second from the east; each swung upright in turn on a bank of
+  sand, held by ropes; gilders' scaffolds and the gilded points.
+
+### Decisions the direction left open
+
+- **Every work faces south**, like the temple: the causeway, the gates and the tomb front are on the
+  side the player sees. At Giza and Saqqara the temples lie east or north of the pyramid.
+- **The pyramid keeps the Great Pyramid's slope** (about 52 degrees): 9 tiles square and 5.72 high.
+- **Ramps.** A straight ramp against the south face, which bends towards the middle higher up, is
+  what reads clearly at phone size. How the upper courses were really raised is not settled, and the
+  drawing is not a claim about it. The ramp is taken down as the casing comes down, which is how the
+  casing is thought to have been dressed.
+- **Raising an obelisk** is shown as a swing about the foot on a sand bank with ropes: a
+  simplification of the sand-ramp method, without any device the period did not have.
+- **The sun temple follows the remains at Abu Gurob**: a masonry obelisk on a podium, an altar in the
+  open court, a row of basins.
+- **The step pyramid's precinct** (wall, chapels, gate) is built during the casing stage, since no
+  stage is named for it.
+- **The White Walls hold a residence.** A bare court read as an empty pen, so a hall, store rooms and
+  a mast rise with the gate; they are not costed separately.
+- **The rock tomb brings its own outcrop**, because rock tiles are drawn flat: a lit top and a darker
+  face stand on the northern half of the footprint.
+- **Shadows of the pyramids** fall further than the short shadow of a house: with the short shadow a
+  pyramid would cast none beyond its own base, and the shadow is what tells the eye that the form
+  stands up rather than sinks in.
+- **No hieroglyphs anywhere.** Decoration is bands and upright strokes of colour; the sun disc over
+  the temple gate is a red disc on a blue bar; the panel down an obelisk's face is a plain line.
+- **Colours added:** two stone tones in `STONE` in `works-kit.ts` (core stone and granite in full
+  light). Nothing was added to `palette.ts` or `brush.ts`.
+
 ## The sheet
 
 - `dev-buildings.html` with `src/dev/building-sheet.ts` (development only, not in the build). Sections:
@@ -160,6 +267,13 @@ step of the renderer has three values (sound, below 60, below 30), and `site.ts`
   nothing rises above `buildingHeight`, nothing overhangs the footprint by more than 0.15 tile at the
   sides or the south, and two drawings with the same input are identical pixel for pixel. Problems are
   printed under the sheet and by the script, with the measured rise of each type.
+- The great works have their own sections: `work-<type>` (the work at 0, 15, 30, 45, 60, 75, 90 and
+  100% at tile 32, each named by its stage), `works-64-1` to `works-64-3` (finished, tile 64),
+  `works-mid-64` (six building sites at tile 64), `works-near` (tile 96), `works-far` (finished and
+  half built at tile 14 and 20), `works-looks` (idle, flooded while building, ruinous) and
+  `works-scale-desert` and `works-scale-town` (the finished works beside ordinary buildings). The
+  contract check covers every sixteenth of each work's progress, the idle and flooded looks, and a
+  stage that has begun while the progress shown still lags.
 - `node scripts/dev/shot-buildings.mjs [section ...]` starts Vite on port 5183, saves one PNG per
   section to `test-results/art-buildings/` and stops Vite again.
 
@@ -181,6 +295,18 @@ step of the renderer has three values (sound, below 60, below 30), and `site.ts`
    from `fallback.ts`. Each is one re-export line to change once the real module is finished; the
    ground artist cannot make that change, because `index.ts` belongs to this work.
 
+5. `src/render/sprites.ts`: `active` is false for a great work until it is finished, so the art
+   cannot tell a working site from one that waits for the flood season or for stone. A field such as
+   `crew` (hands at work today, or simply working or not) would let the gangs leave an idle site. It
+   would have to enter the sprite key.
+6. `src/art/buildings/buildings.test.ts` (part 2's file, not in part 3's list) runs every great work
+   in every state, but does not check that a work changes from stage to stage, that its straight
+   edges keep to the declared rise, or `workStageAt`. Three short tests there would guard this.
+7. `src/art/buildings/kit.ts`: the two stone tones in `STONE` (`works-kit.ts`) could join `MAT`, so
+   that all building-only colours sit in one table.
+8. `works-kit.ts` reads `src/content/monuments.ts` for the labour-days of the stages. With `icons.ts`
+   that makes two places where the art reads the content tables.
+
 ## Known weak points
 
 - At tile 14 the 1 by 1 works (well, shaduf) are little more than a blob and a diagonal; they read
@@ -196,3 +322,14 @@ step of the renderer has three values (sound, below 60, below 30), and `site.ts`
 - On the temple, the flag poles cross the view of the court, and the hall's colonnade is always open
   (only the gate shows shut when idle).
 - A grave (mound and stela) is small at tile 14; the cemetery then reads by its rows.
+- The step pyramid is deep (4.75 tiles) for its height (3), so in this projection the upper half of
+  its picture is the tops of the tiers seen from above, nested like trays; the stepped outline shows
+  on the south side only. Shadows thrown by each tier on the one below help the steps to read.
+- A pyramid part-built is a broad low platform for a long time: the whole stage of the lower courses
+  brings it to under a third of its height, so between 10 and 30% the picture changes slowly.
+- At tile 14 the gangs, sledges and block piles of a great site are specks; the site reads by its
+  mass, its ramp and its stakes.
+- The lying obelisk shafts cover each other's sledges at tile 32; they read as two red shafts.
+- The great temple's hall at the very start of its stage shows three rows of column stubs, which are
+  small at tile 32.
+- Icons of the White Walls and the great temple at 32 pixels are busy; they read at 48.

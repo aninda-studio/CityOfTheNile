@@ -50,6 +50,7 @@ export const K = {
 
   // ---- people
   workerShare: 0.5,
+  fieldsShareMax: 0.5, // the most of the workers the fields may call on: someone must mind the stores
   foodPerPersonDay: 1 / 30,
   arrivalBase: 0.5, // people per day
   arrivalPerHead: 0.004,

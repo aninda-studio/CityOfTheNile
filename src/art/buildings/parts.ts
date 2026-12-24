@@ -7,7 +7,11 @@ import type { BuildingSprite } from '../index';
 import { PAL } from '../palette';
 import { MAT, type Pen } from './kit';
 
-/** The trodden plot a building stands on; the terrain shows round its chamfered edge. */
+/**
+ * The trodden plot a building stands on; the terrain shows round its chamfered edge. When the flood
+ * stands on the building's ground the plot is wet mud with a pale line of water round it, so that the
+ * building is seen to stand in the flood and not to float on it.
+ */
 export function plot(
   p: Pen,
   w: number,
@@ -17,28 +21,38 @@ export function plot(
 ): void {
   const m = 0.04;
   const k = 0.1;
-  p.poly(
-    [
-      m + k,
-      m,
-      w - m - k,
-      m,
-      w - m,
-      m + k,
-      w - m,
-      h - m - k,
-      w - m - k,
-      h - m,
-      m + k,
-      h - m,
-      m,
-      h - m - k,
-      m,
-      m + k,
-    ],
-    fill,
-    edge,
-  );
+  const outline = [
+    m + k,
+    m,
+    w - m - k,
+    m,
+    w - m,
+    m + k,
+    w - m,
+    h - m - k,
+    w - m - k,
+    h - m,
+    m + k,
+    h - m,
+    m,
+    h - m - k,
+    m,
+    m + k,
+  ];
+  if (!p.flooded) {
+    p.poly(outline, fill, edge);
+    return;
+  }
+  p.poly(outline, MAT.mudWet, PAL.shallows);
+  if (!p.fine) return;
+  // Water lapping onto the plot from the south and the east, where the eye meets it first.
+  p.faint(0.5, () => {
+    for (let i = 0; i < w * 2; i++) {
+      const x = 0.2 + i * 0.5 + vary(i, w, 11) * 0.12;
+      if (x + 0.22 < w - 0.1) p.line(x, h - 0.12, x + 0.22, h - 0.12, PAL.shallows);
+    }
+    for (let j = 0; j < h; j++) p.line(w - 0.3, 0.5 + j + vary(j, h, 12) * 0.2, w - 0.12, 0.5 + j, PAL.shallows);
+  });
 }
 
 /**

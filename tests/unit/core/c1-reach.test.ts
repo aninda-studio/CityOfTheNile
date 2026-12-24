@@ -478,7 +478,9 @@ function slowField(l: Land, id: ReachId): number[] {
       const around = [x > 0 ? i - 1 : -1, x < map.w - 1 ? i + 1 : -1, i - map.w, i + map.w];
       const wet = around.some(
         (j) =>
-          j >= 0 && j < dist.length && (map.terrain[j] === Terrain.Water || map.feature[j] === Feature.Canal),
+          j >= 0 &&
+          j < dist.length &&
+          (map.terrain[j] === Terrain.Water || map.feature[j] === Feature.Canal || map.water[j] === 1),
       );
       if (wet) dist[i] = Math.min(dist[i], (widest - K.waterReach) * 2);
     }

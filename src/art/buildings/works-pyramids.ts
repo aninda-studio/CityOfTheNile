@@ -25,6 +25,7 @@ import {
   riseOf,
   sledgeTeam,
   solid,
+  type Tones,
 } from './works-kit';
 
 // ---- step pyramid
@@ -163,18 +164,8 @@ export function stepPyramid(p: Pen, s: BuildingSprite): void {
   const r = riseOf(s);
   const built = tiersBuilt(r);
   const walled = grown(r, 5, 0.25, 1);
-  if (r.done || grown(r, 0) >= 1) {
-    p.rect(
-      WALL.x0 + 0.1,
-      WALL.y0 + 0.1,
-      WALL.x1 - WALL.x0 - 0.2,
-      WALL.y1 - WALL.y0 - 0.2,
-      PAL.sandLight,
-      PAL.sandDark,
-    );
-  }
+  stepCourt(p, r);
   precinct(p, walled, false);
-  if (!r.done) stepCourt(p, r);
   stepTiers(p, built, grown(r, 5, 0, 0.7));
   if (grown(r, 5, 0.8, 1) > 0) for (const y of [1.6, 2.8, 4.0] as const) chapel(p, 6.85, y);
   if (!r.done) stepSite(p, r, s, built);
@@ -198,8 +189,11 @@ const PYR_RAMP = { x: 3.3, w: 0.8, foot: 11.0 } as const;
 /** Share of the height the gilded capstone takes. */
 const CAPSTONE = 0.075;
 
-/** The pyramid from the ground up to `to` of its height, as one leaning solid. */
-function courses(p: Pen, from: number, to: number, cased: boolean): void {
+/**
+ * The slice of the pyramid between `from` and `to` of its height, as one leaning solid: the rough core
+ * with its courses, the white casing with its faint joints, or the gilded capstone.
+ */
+function slice(p: Pen, from: number, to: number, tones: Tones): void {
   if (to <= from) return;
   const half = PYR.side / 2;
   const x = PYR.x + half * from;
@@ -207,13 +201,12 @@ function courses(p: Pen, from: number, to: number, cased: boolean): void {
   const side = PYR.side * (1 - from);
   const h = PYR.h * (to - from);
   const lean = half * (to - from);
-  const tones = cased ? (from >= 1 - CAPSTONE - 0.001 ? GILT : CASING) : CORE;
-  solid(p, x, y, side, side, h, lean, tones, PYR.h * from);
-  if (!cased) coursed(p, x, y, side, side, h, lean, Math.round(26 * (to - from)), PYR.h * from);
-  else if (tones === CASING) {
-    // the joints of the casing, barely seen: they tell the three faces apart and give the scale
-    coursed(p, x, y, side, side, h, lean, Math.round(11 * (to - from)), PYR.h * from, PAL.limestoneShade);
-  }
+  const lift = PYR.h * from;
+  solid(p, x, y, side, side, h, lean, tones, lift);
+  if (tones === CORE) coursed(p, x, y, side, side, h, lean, Math.round(26 * (to - from)), lift);
+  // the joints of the casing, barely seen: they tell the three faces apart and give the scale
+  if (tones === CASING)
+    coursed(p, x, y, side, side, h, lean, Math.round(11 * (to - from)), lift, PAL.limestoneShade);
 }
 
 /** Screen height of the south edge of the pyramid at `k` of its height, and the west end of that edge. */
@@ -318,24 +311,21 @@ function pyramidSite(p: Pen, r: Rise, s: BuildingSprite): void {
  */
 export function pyramid(p: Pen, s: BuildingSprite): void {
   const r = riseOf(s);
-  const level = r.done ? 1 : grown(r, 0);
-  const core = r.done ? 1 : coreHeight(r);
+  const level = grown(r, 0);
+  const core = coreHeight(r);
   // the casing is laid from the top down: `bare` is the share of the height still showing rough stone
-  const bare = r.done ? 0 : 1 - grown(r, 5, 0, 0.85);
-  const capped = r.done || grown(r, 5, 0.92, 1) > 0;
+  const bare = 1 - grown(r, 5, 0, 0.85);
+  const capped = grown(r, 5, 0.92, 1) > 0;
   if (level > 0) p.rect(SQUARE.x, SQUARE.y, SQUARE.w, SQUARE.h * level, PAL.sandLight, PAL.sandDark);
   if (!r.done) pyramidSite(p, r, s);
   if (core > 0) {
     castLeaning(p, PYR.x, PYR.y, PYR.side, PYR.side, (PYR.side / 2) * core, 0.2 + 0.7 * core);
-    courses(p, 0, Math.min(core, bare), false);
-    if (core >= 1 && bare < 1) {
-      const cap = 1 - CAPSTONE;
-      courses(p, bare, capped ? cap : 1, true);
-      if (capped) courses(p, cap, 1, true);
-    }
+    slice(p, 0, Math.min(core, bare), CORE);
+    slice(p, bare, capped ? 1 - CAPSTONE : 1, CASING);
+    if (capped) slice(p, 1 - CAPSTONE, 1, GILT);
   }
-  approach(p, r.done ? 1 : grown(r, 1), r.done ? 1 : grown(r, 5, 0.5, 0.9), s.active);
-  lesserPyramid(p, r.done ? 1 : grown(r, 4, 0.5, 1), r.done || grown(r, 5) > 0.6);
+  approach(p, grown(r, 1), grown(r, 5, 0.5, 0.9), s.active);
+  lesserPyramid(p, grown(r, 4, 0.5, 1), grown(r, 5) > 0.6);
   if (!r.done && core > 0) {
     if (core < 1) workingTop(p, r, core, s.variant + 51);
     pyramidRamp(p, Math.min(core, bare), s.variant + 55);
@@ -347,4 +337,4 @@ export function pyramid(p: Pen, s: BuildingSprite): void {
 }
 
 /** Tiles each pyramid rises above the north edge of its footprint. */
-export const PYRAMID_RISE = { stepPyramid: 0.1, pyramid: 0.6 } as const;
+export const PYRAMID_RISE = { stepPyramid: 0.1, pyramid: 0.55 } as const;

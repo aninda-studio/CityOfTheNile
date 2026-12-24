@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { MapState } from './types';
+import type { BuildingDef, MapState } from './types';
 
 /** An empty map of sand at height 20 cubits. Map generation and tests start from this. */
 export function createMap(w: number, h: number): MapState {
@@ -64,3 +64,13 @@ export const MAP_ARRAYS = [
   'cropYield',
   'bld',
 ] as const;
+
+/**
+ * True if flood water does this kind of building no harm: it is marked flood-proof, or its place is
+ * the water's edge. A wharf, a reed cutter's hut or a brick pit must stand on the bank, which goes
+ * under every year, so it is made to be flooded; otherwise the river would sweep it away each Akhet.
+ */
+export function standsInFlood(def: BuildingDef): boolean {
+  const rule = def.placement;
+  return def.floodProof === true || rule.besideWater === true || rule.besideWaterOrMarsh === true;
+}

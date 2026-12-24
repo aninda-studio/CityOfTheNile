@@ -26,7 +26,7 @@ import { floodHeights } from './flood';
 import { declinePatience, foodKinds, homeCapacity, isHome, maxHomeLevel, needMet } from './housing';
 import { adminOver, knows } from './knowledge';
 import { worksCalledUp } from './labour';
-import { idx, inMap } from './map';
+import { idx, inMap, standsInFlood } from './map';
 import { monumentOf, stageMissing, stageOf } from './monuments';
 import { rankOf } from './objectives';
 import { ensureCache, inReach, reachFactor, reachOfBuilding, reachOfTile, UNREACHED } from './pathing';
@@ -311,7 +311,8 @@ function needAdvice(s: GameState, ctx: SimContext, b: Building, need: NeedId, to
       break;
   }
   if (!near(s, ctx, b, 'market')) return say('line.adviceMarket', undefined, tone);
-  if (need === 'food2' || need === 'food3') return say('line.adviceFoodKinds', { n: need === 'food2' ? 2 : 3 }, tone);
+  if (need === 'food2' || need === 'food3')
+    return say('line.adviceFoodKinds', { n: need === 'food2' ? 2 : 3 }, tone);
   return say(`line.adviceGood.${need}`, undefined, tone);
 }
 
@@ -504,7 +505,7 @@ function workplaceCard(s: GameState, ctx: SimContext, b: Building, def: Building
   const idleInStrike = s.maat.strike > 0 && def.labour !== 'food' && def.jobs > 0;
   const advice = firstAdvice(
     b.paused && say('line.advicePaused', undefined, 'warn'),
-    !def.floodProof && underWater(s.map, b) && say('line.adviceUnderWater', undefined, 'bad'),
+    !standsInFlood(def) && underWater(s.map, b) && say('line.adviceUnderWater', undefined, 'bad'),
     def.jobs > 0 && lacking && say('line.adviceNoInput', { good: `good.${lacking}` }, 'warn'),
     idleInStrike && say('line.adviceStrike', undefined, 'bad'),
     !staffed && say('line.adviceNoWorkers', { cat: `labour.${def.labour}` }, 'warn'),
@@ -576,7 +577,8 @@ function fieldLines(s: GameState, tile: number): Line[] {
   }
   if (map.water[tile] === 1) return [say('line.fieldUnderWater', { crop })];
   const doy = dayOfYear(s.day);
-  if (isSowable(map, tile, doy)) return [say('line.fieldSowable', { crop, n: yieldIfSown(map, tile) / 10 }, 'good')];
+  if (isSowable(map, tile, doy))
+    return [say('line.fieldSowable', { crop, n: yieldIfSown(map, tile) / 10 }, 'good')];
   if (doy > SOW_LAST_DAY) return [say('line.fieldTooLate', { crop })];
   return [say('line.fieldTooDry', { crop }, 'warn')];
 }
@@ -587,7 +589,11 @@ function featureLines(s: GameState, tile: number): Line[] {
   const lines: Line[] = [];
   const feature = map.feature[tile];
   if (feature === Feature.Dike)
-    lines.push(map.dikeHp[tile] > 0 ? say('line.dikeSound', { cubits: K.dikeHeight }, 'good') : say('line.dikeBreached', undefined, 'bad'));
+    lines.push(
+      map.dikeHp[tile] > 0
+        ? say('line.dikeSound', { cubits: K.dikeHeight }, 'good')
+        : say('line.dikeBreached', undefined, 'bad'),
+    );
   else if (feature === Feature.Canal)
     lines.push(map.water[tile] === 1 ? say('line.canalWet', undefined, 'good') : say('line.canalDry'));
   else if (feature !== Feature.None) lines.push(say('line.tileFeature', { name: `feature.${feature}` }));
@@ -620,7 +626,8 @@ function tileLines(s: GameState, tile: number, floodsAt: number | null, water: b
   else if (terrain === Terrain.Soil)
     lines.push(say('line.tileSoil', { fert: map.fert[tile], wet: map.wet[tile] }));
   lines.push(...featureLines(s, tile));
-  if (terrain !== Terrain.Rock) lines.push(water ? say('line.tileWater') : say('line.tileNoWater', undefined, 'warn'));
+  if (terrain !== Terrain.Rock)
+    lines.push(water ? say('line.tileWater') : say('line.tileNoWater', undefined, 'warn'));
   return lines;
 }
 
@@ -672,7 +679,12 @@ export function labourView(s: GameState, _ctx: SimContext): LabourView {
   const lab = s.labour;
   const rows = [...LABOUR_CATEGORIES]
     .sort((a, b) => lab.priority[a] - lab.priority[b])
-    .map((cat) => ({ cat, priority: lab.priority[cat], demand: lab.demand[cat], assigned: lab.assigned[cat] }));
+    .map((cat) => ({
+      cat,
+      priority: lab.priority[cat],
+      demand: lab.demand[cat],
+      assigned: lab.assigned[cat],
+    }));
   return {
     workers: lab.workers,
     free: lab.free,

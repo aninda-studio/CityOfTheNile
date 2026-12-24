@@ -209,11 +209,18 @@ describe('placing a building: the deed and the warnings', () => {
     const b = l.s.buildings[0];
     expect(b).toMatchObject({ type: 'house', x: 4, y: 4, built: 0, paid: false, level: 1, people: 0 });
     expect(l.ctx.cache.byId.get(b.id)).toBe(b);
-    for (const [x, y] of [[4, 4], [5, 4], [4, 5], [5, 5]]) {
+    for (const [x, y] of [
+      [4, 4],
+      [5, 4],
+      [4, 5],
+      [5, 5],
+    ]) {
       expect(map.bld[at(map, x, y)]).toBe(b.id);
       expect(map.feature[at(map, x, y)]).toBe(Feature.None);
     }
-    expect([map.crop[at(map, 4, 5)], map.cropStage[at(map, 4, 5)], map.cropYield[at(map, 4, 5)]]).toEqual([0, 0, 0]);
+    expect([map.crop[at(map, 4, 5)], map.cropStage[at(map, 4, 5)], map.cropYield[at(map, 4, 5)]]).toEqual([
+      0, 0, 0,
+    ]);
     expect(map.rev).toBeGreaterThan(rev);
     expect(map.cropRev).toBeGreaterThan(cropRev);
     expect(l.s.nextId).toBe(b.id + 1);
@@ -552,7 +559,10 @@ describe('the order of work and the call-up', () => {
 describe('the other commands', () => {
   it('passes them on and returns their verdict', () => {
     const l = valley();
-    expect(applyCommand(l.s, l.ctx, { t: 'research', d: 'nilometer' })).toEqual({ ok: false, why: 'noPoints' });
+    expect(applyCommand(l.s, l.ctx, { t: 'research', d: 'nilometer' })).toEqual({
+      ok: false,
+      why: 'noPoints',
+    });
     l.s.knowledge.points = 1000;
     expect(applyCommand(l.s, l.ctx, { t: 'research', d: 'nilometer' }).ok).toBe(true);
     expect(l.s.knowledge.known).toContain('nilometer');

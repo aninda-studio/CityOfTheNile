@@ -18,10 +18,46 @@ import { addBuilding, FULL_VALLEY, type Land, land, landMission } from './helper
 const TOWN_SIZE = 300;
 /** The mix of a working town: mostly homes, with the workplaces and services they need among them. */
 const TOWN_MIX: BuildingId[] = [
-  'house', 'house', 'house', 'potter', 'house', 'house', 'market', 'house', 'house', 'weaver',
-  'house', 'house', 'well', 'house', 'house', 'granary', 'house', 'house', 'shrine', 'house',
-  'house', 'storehouse', 'house', 'house', 'bakery', 'house', 'house', 'papyrusMaker', 'house', 'house',
-  'scribes', 'house', 'house', 'court', 'house', 'house', 'physician', 'house', 'house', 'guardPost',
+  'house',
+  'house',
+  'house',
+  'potter',
+  'house',
+  'house',
+  'market',
+  'house',
+  'house',
+  'weaver',
+  'house',
+  'house',
+  'well',
+  'house',
+  'house',
+  'granary',
+  'house',
+  'house',
+  'shrine',
+  'house',
+  'house',
+  'storehouse',
+  'house',
+  'house',
+  'bakery',
+  'house',
+  'house',
+  'papyrusMaker',
+  'house',
+  'house',
+  'scribes',
+  'house',
+  'house',
+  'court',
+  'house',
+  'house',
+  'physician',
+  'house',
+  'house',
+  'guardPost',
 ];
 const BANK_MIX: BuildingId[] = ['fishery', 'reedCutter', 'brickyard'];
 
@@ -79,6 +115,9 @@ function bigTown(): Land {
     s.stock[good] = 400;
   s.stock.grain = 4000;
   s.capacity = storeCapacity(s, ctx);
+  // This town has far more food workplaces for its size than a played one, and its fields are vast:
+  // its people keep the stores and markets staffed first, as a player in their place would.
+  s.labour.priority = { services: 1, food: 2, building: 3, crafts: 4, works: 5 };
   s.flood.peak = drawPeak(s, ctx, 1);
   updateFlood(s, ctx);
   ensureCache(s, ctx);
