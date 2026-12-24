@@ -38,7 +38,7 @@ import {
 } from './duties';
 import { digCanal, dikeLowBuildings, fieldsOf, layStreet, markFields } from './groundwork';
 import { CAREFUL, type Deeds, noDeeds, Sight, type StewardOptions } from './sight';
-import { type Bearings, findSpot, type Spot, streetAt, takeBearings, type Where } from './survey';
+import { type Bearings, bankOf, findSpot, type Spot, streetAt, takeBearings, type Where } from './survey';
 
 export { CAREFUL, CARELESS, type Deeds, type StewardOptions } from './sight';
 
@@ -55,8 +55,6 @@ export interface Steward {
 const WORKS_ROWS = 8;
 /** Rows in a stretch of the street's river side: one stretch for homes, the next kept for the town. */
 const PLOT_ROWS = 6;
-/** Rows of street laid beyond the town at first, and added when the homes run out of room. */
-const STREET_AHEAD = 10;
 /** Days before the steward looks again for a spot for a building it found none for. */
 const LOOK_AGAIN_AFTER = 15;
 /** Days between readings of the cards of homes and workplaces. */
@@ -111,9 +109,6 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   let began = -1;
   let see: Sight;
   let cards: CardsRead = { day: -1000, asks: new Map() };
-  /** Rows the street has been laid to, north and south. */
-  let streetNorth = 0;
-  let streetSouth = 0;
   let streetLaid = false;
   /** Set once the careless steward has been frightened into thinking of food. */
   let foodMinded = false;
@@ -165,6 +160,10 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   const inWorksRows = (y: number): boolean => Math.abs(y + 0.5 - centre().y) <= WORKS_ROWS;
   const middleOf = (b: Building): Spot => ({ x: b.x + (b.w - 1) / 2, y: b.y + (b.h - 1) / 2 });
 
+  /** True on the town's own bank: workshops and homes are not scattered across the river. */
+  const onTownBank = (x: number, y: number): boolean => bankOf(see.s, x, y) === see.land.inland;
+  const acrossTheRiver = (spot: Spot): boolean => bankOf(see.s, spot.x, spot.y) === -see.land.inland;
+
   /** True on the river side of the street, where the ground is deep enough for stores and workshops. */
   const riverSide = (x: number): boolean => (x - hub().x) * see.land.inland < 0;
 
@@ -186,7 +185,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     { near: hub(), within: WORKS_ROWS + 4, dry: opt.safeHeight, street: true, ok: (_x, y) => inWorksRows(y) },
     { near: hub(), within: 44, dry: opt.safeHeight, street: true, far: true, ok: keptForTown },
     { near: hub(), within: 44, dry: opt.safeHeight - 1, street: true, far: true },
-    { near: hub(), within: 44, dry: opt.safeHeight - 1, apart: true, far: true },
+    { near: hub(), within: 44, dry: opt.safeHeight - 1, apart: true, far: true, ok: onTownBank },
   ];
 
   /** On the street close to a building, for what must be within its reach. */
@@ -195,14 +194,14 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return [
       { near, within, dry: opt.safeHeight, street: true, far: true, ok: keptForTown },
       { near, within, dry: opt.safeHeight, street: true, far: true },
-      { near, within: within + 4, dry: opt.safeHeight - 1, apart: true, far: true },
+      { near, within: within + 4, dry: opt.safeHeight - 1, apart: true, far: true, ok: onTownBank },
     ];
   };
 
   /** Beside the river, near the town centre first, and further along the bank if need be. */
   const onBank = (): Where[] => [
-    { near: centre(), within: 24, apart: true, overFields: true },
-    { near: centre(), within: 44, apart: true, overFields: true, far: true },
+    { near: centre(), within: 24, apart: true, overFields: true, ok: onTownBank },
+    { near: centre(), within: 44, apart: true, overFields: true, far: true, ok: onTownBank },
   ];
 
   /** On the rock behind the town, which nothing else can use. */
@@ -215,8 +214,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   };
 
   const byTrees = (): Where[] => [
-    { near: centre(), within: 44, dry: opt.safeHeight - 1, apart: true, far: true },
-    { near: centre(), within: 44, dry: GARDEN_SAFE, apart: true, far: true },
+    { near: centre(), within: 44, dry: opt.safeHeight - 1, apart: true, far: true, ok: onTownBank },
+    { near: centre(), within: 44, dry: GARDEN_SAFE, apart: true, far: true, ok: onTownBank },
   ];
 
   const forGarden = (): Where[] => [{ near: hub(), within: 36, dry: GARDEN_SAFE, far: true }];
@@ -233,6 +232,43 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       water: needWater,
       ok: (x: number, y: number) => !keptForTown(x, y) && (y - centre().y) * side > 0,
     }));
+  }
+
+  /**
+   * Where the next granary goes: level with good land that lies too far from every store, on the
+   * street if that land is on the town's bank and on the nearest dry ground if it is across the river;
+   * or among the workshops when no land is waiting.
+   */
+  function forGranary(): Where[] {
+    const land = fieldFrontier;
+    if (!land) return amongWorks();
+    if (!acrossTheRiver(land)) return closeTo({ x: hub().x, y: land.y }, 8);
+    return [{ near: land, within: 20, dry: opt.safeHeight - 1, apart: true, far: true }];
+  }
+
+  /** A landing on the far bank, level with the land to be opened there. */
+  const farLanding = (land: Spot): Where[] => [
+    { near: land, within: 30, apart: true, overFields: true, far: true, ok: (x, y) => !onTownBank(x, y) },
+  ];
+
+  /**
+   * Before the first granary across the river, the crossing: a landing on each bank (the dock counts
+   * as one). The harvest of the far bank comes home over it.
+   */
+  function crossingWants(list: Want[]): boolean {
+    const land = fieldFrontier;
+    if (!land || !acrossTheRiver(land) || !see.offers('ferry')) return false;
+    const landings = [...see.all('ferry'), ...see.all('dock')];
+    const near = landings.some((b) => onTownBank(b.x, b.y));
+    const far = landings.some((b) => !onTownBank(b.x, b.y));
+    if (!near) list.push({ type: 'ferry', where: onBank });
+    else if (!far) list.push({ type: 'ferry', where: () => farLanding(land) });
+    return !(near && far && landings.every((b) => b.built >= 1));
+  }
+
+  /** One granary more than there are, while good land waits for a store and none is going up. */
+  function openLandGranaries(): number {
+    return fieldFrontier && !see.siteOf('granary') ? Math.min(10, see.count('granary') + 1) : 0;
   }
 
   // ---- placing
@@ -286,22 +322,13 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return well !== null && place('well', well);
   }
 
-  /** No home spot has water: dig a well where homes could stand, or lengthen the street. */
+  /** No home spot has water: dig a well where homes could stand. */
   function roomForHomes(): boolean {
     const dry = spotFor('house', forHome(false));
-    if (dry) {
-      // The homes follow as soon as the well gives water.
-      lookAgain.house = see.day + 3;
-      return wellNear(dry);
-    }
-    const map = see.s.map;
-    if (streetNorth > 0 || streetSouth < map.h - 1) {
-      streetNorth = Math.max(0, streetNorth - STREET_AHEAD);
-      streetSouth = Math.min(map.h - 1, streetSouth + STREET_AHEAD);
-      streetLaid = false;
-      lookAgain.house = see.day + 1;
-    }
-    return false;
+    if (!dry) return false;
+    // The homes follow as soon as the well gives water.
+    lookAgain.house = see.day + 3;
+    return wellNear(dry);
   }
 
   /** No garden spot has water close by: dig a well at the edge of the black land where gardens fit. */
@@ -394,14 +421,14 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   function fisheriesWanted(): number {
     const people = Math.max(see.hud.people, placesInHomes() - 8);
     const low = see.hud.people > 40 && see.hud.foodDays < 100 ? 1 : 0;
-    return Math.min(9, 2 + Math.floor(people / 45) + low);
+    return Math.min(9, 2 + Math.floor(people / 60) + low);
   }
 
   /** Granaries enough to take in the harvest of the fields marked out, beside the fish and the bread. */
   function granariesWanted(): number {
     const forHarvest = Math.ceil((fieldsOf(see, Crop.Grain) * GRAIN_PER_FIELD * 1.8) / 600);
     const full = see.hud.storeUse.food > 0.85 ? see.done('granary') + 1 : 0;
-    return Math.min(8, Math.max(1, forHarvest, full));
+    return Math.min(10, Math.max(1, forHarvest, full));
   }
 
   function storehousesWanted(): number {
@@ -508,12 +535,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     more('potter', see.done('storehouse') > 0 || people > 40 ? 1 : 0);
     serviceFor(list, 'market', [...asking('line.adviceMarket'), ...asking('line.adviceFoodReach')]);
     serviceFor(list, 'shrine', asking('line.advicePlace:b.shrine'), people >= SHRINE_FROM_PEOPLE ? 1 : 0);
-    // A granary on the street level with good land that lies too far from every store opens that land.
-    const farFields = fieldFrontier ? { x: hub().x, y: fieldFrontier.y } : null;
-    const openLand = farFields && !see.siteOf('granary') ? see.count('granary') + 1 : 0;
-    more('granary', Math.max(granariesWanted(), openLand), () =>
-      farFields ? closeTo(farFields, 10) : amongWorks(),
-    );
+    const crossingFirst = crossingWants(list);
+    more('granary', crossingFirst ? 0 : Math.max(granariesWanted(), openLandGranaries()), forGranary);
     const linenAsked = asking('line.adviceGood.linen').length > 0;
     const breadAsked = asking('line.adviceGood.rations').length > 0;
     more('weaver', see.done('shrine') > 0 || linenAsked ? 1 : 0);
@@ -547,7 +570,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     serviceFor(list, 'temple', templeAsked);
     const thirdFood = asking('line.adviceFoodKinds:3').length > 0;
     more('pasture', see.knows('oxPlough') || (thirdFood && see.count('garden') > 3) ? 1 : 0, () => [
-      { near: hub(), within: 36, dry: GARDEN_SAFE, apart: true, far: true },
+      { near: hub(), within: 36, dry: GARDEN_SAFE, apart: true, far: true, ok: onTownBank },
     ]);
     more('goldsmith', asking('line.adviceGood.fine').length > 0 && see.done('dock') > 0 ? 1 : 0);
   }
@@ -600,13 +623,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   }
 
   function groundwork(): void {
-    const map = see.s.map;
     if (!streetLaid) {
-      if (streetSouth === 0) {
-        streetNorth = Math.max(0, centre().y - WORKS_ROWS - STREET_AHEAD);
-        streetSouth = Math.min(map.h - 1, centre().y + WORKS_ROWS + STREET_AHEAD);
-      }
-      layStreet(see, streetNorth, streetSouth);
+      // The whole street at once: it costs nothing, and ground that is street is never built over.
+      layStreet(see, 0, see.s.map.h - 1);
       streetLaid = true;
     }
     const farming = !opt.homesFirst || foodMinded;

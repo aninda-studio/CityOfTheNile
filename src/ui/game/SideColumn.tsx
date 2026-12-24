@@ -19,7 +19,7 @@ export interface SpeedControlProps {
 /** Pause, 1, 3 and 8 as one control that shows the present speed. A second tap on the present speed pauses. */
 export function SpeedControl({ speed, canRun, setSpeed }: SpeedControlProps) {
   return (
-    <fieldset class="speed" data-point="speed" aria-label={t('play.speed')}>
+    <div class="speed" role="group" data-point="speed" aria-label={t('play.speed')}>
       {SPEEDS.map((option) => (
         <button
           type="button"
@@ -34,7 +34,7 @@ export function SpeedControl({ speed, canRun, setSpeed }: SpeedControlProps) {
           {option === 0 ? <Glyph id="pause" /> : t('play.speed.times', { n: option })}
         </button>
       ))}
-    </fieldset>
+    </div>
   );
 }
 

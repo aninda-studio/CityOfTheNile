@@ -1,0 +1,1275 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+/*
+ * The whole look of the interface (interface design, section 4): pale plaster panels with dark-umber
+ * text and thin umber rules, the chosen thing in Egyptian blue, warnings in ochre, trouble in red
+ * ochre. Corners are slightly rounded, sheets have a short handle and a soft shadow, and there are no
+ * gradients, no glass and no glow. Portrait comes first; the landscape rules are at the foot.
+ *
+ * Layout uses grid, or flex with margins: `gap` on a flex box is missing in the oldest WebView the
+ * build is aimed at.
+ */
+
+:root {
+  /* The art palette (src/art/palette.ts); the name of each colour there is given beside it. */
+  --plaster: #efe6cf; /* plaster */
+  --plaster-light: #fbf7ea; /* white */
+  --plaster-shade: #d6c9a6; /* plasterShade */
+  --ink: #2b1d14; /* ink */
+  --ink-soft: #5a4030; /* inkSoft */
+  --rule: rgba(43, 29, 20, 0.28); /* shade */
+  --rule-light: rgba(43, 29, 20, 0.14); /* shadeLight */
+  --blue: #2f5fa3; /* blue: the chosen thing */
+  --on-blue: #fbf7ea; /* white */
+  --ochre: #dba93e; /* yellow: warnings */
+  --red: #b4482a; /* red: trouble, as a mark */
+  --red-deep: #86321f; /* redDeep: trouble, as text */
+  --green-deep: #33662f; /* leafDark: good news */
+  --river: #1f6f8f; /* river: the flood season on the ring */
+  --leaf: #4f8a3a; /* leaf: the growing season */
+  --grain: #e2b93b; /* grainRipe: the harvest */
+  --night: #241b14; /* what the renderer shows beyond the map's edge */
+
+  --radius: 6px;
+  /* The smallest thing a finger is asked to hit, and the room between two of them. */
+  --tap: 48px;
+  --gap: 8px;
+
+  /* Notches and system bars: from the Android bridge if it has written them, else from the browser. */
+  --inset-t: var(--inset-top, env(safe-area-inset-top, 0px));
+  --inset-r: var(--inset-right, env(safe-area-inset-right, 0px));
+  --inset-b: var(--inset-bottom, env(safe-area-inset-bottom, 0px));
+  --inset-l: var(--inset-left, env(safe-area-inset-left, 0px));
+
+  /* Type: the system sans-serif. Body is never under 14 px, a caption under a picture never under 12. */
+  --t-body: 0.9375rem;
+  --t-small: 0.875rem;
+  --t-caption: 0.75rem;
+  --t-number: 1rem;
+  --t-title: 1.125rem;
+
+  /* Heights other parts must keep clear of. */
+  --bar-h: 77px;
+  --strip-h: 65px;
+  --sheet-w: min(360px, 46%);
+}
+
+/* ---------------------------------------------------------------- the page */
+
+html {
+  height: 100%;
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The large-text setting: every size given in rem grows by a fifth; touch sizes stay as they are. */
+html.large-text {
+  font-size: 120%;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--night);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  font-size: var(--t-body);
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#app {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl {
+  margin: 0;
+  padding: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.caption {
+  font-size: var(--t-caption);
+  color: var(--ink-soft);
+}
+
+.glyph {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph .fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.art-icon {
+  display: block;
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- things to press */
+
+button {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* A plain button with words on it. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 4px 16px;
+  background: var(--plaster-light);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-align: center;
+}
+
+.btn > .glyph:first-child {
+  margin-right: 6px;
+}
+
+.btn > .glyph:last-child:not(:first-child) {
+  margin-left: 6px;
+}
+
+.btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-blue);
+}
+
+.btn.danger {
+  background: var(--red-deep);
+  border-color: var(--red-deep);
+  color: var(--on-blue);
+}
+
+.btn.danger-quiet {
+  border-color: var(--red-deep);
+  color: var(--red-deep);
+}
+
+/* A square button with only a sign on it. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+/* A picture with a short word under it. */
+.stack-btn {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  row-gap: 2px;
+  min-width: 64px;
+  height: 60px;
+  padding: 2px 6px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.stack-label {
+  font-size: var(--t-caption);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* One of several to choose from. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -4px;
+}
+
+.choice {
+  min-width: 64px;
+  min-height: var(--tap);
+  margin: 4px;
+  padding: 4px 14px;
+  background: var(--plaster-light);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+/* The chosen thing: filled with Egyptian blue, so that it differs in weight as well as in colour. */
+.stack-btn.on,
+.choice.on,
+.speed-btn.on {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-blue);
+  font-weight: 700;
+}
+
+/* A wide button in a list: a name, a line under it and, often, an arrow. */
+.rows {
+  display: grid;
+  row-gap: var(--gap);
+}
+
+.row-btn {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--gap);
+  min-height: 56px;
+  padding: 8px 12px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.row-text {
+  display: grid;
+  row-gap: 2px;
+}
+
+.row-name {
+  font-weight: 700;
+}
+
+.row-for {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+/* What cannot be pressed now: paler, and with a broken edge so that it is not told by tone alone. */
+button:disabled,
+.tile.dim {
+  border-style: dashed;
+  border-color: var(--ink-soft);
+  cursor: default;
+}
+
+button:disabled {
+  background: var(--plaster-shade);
+  color: var(--ink-soft);
+}
+
+button:disabled > .glyph,
+button:disabled > .art-icon {
+  opacity: 0.55;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(96px, 1fr) var(--tap);
+  align-items: center;
+  column-gap: var(--gap);
+  max-width: 280px;
+  margin: 12px 0 4px;
+}
+
+.stepper-value {
+  font-size: var(--t-title);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- lines of text with a tone */
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+
+.line > .glyph,
+.advice > .glyph,
+.placing-status > .glyph {
+  margin: 1px 6px 0 0;
+}
+
+.tone-good > .glyph {
+  color: var(--green-deep);
+}
+
+.tone-bad > .glyph {
+  color: var(--red-deep);
+}
+
+.line.tone-bad,
+.line.tone-warn {
+  font-weight: 600;
+}
+
+/* Advice and notices: a box with a bar at its left, ochre when the player should act. */
+.advice,
+.notice {
+  display: flex;
+  align-items: flex-start;
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-left: 6px solid var(--ink-soft);
+  border-radius: var(--radius);
+}
+
+.advice.tone-warn,
+.notice {
+  border-left-color: var(--ochre);
+}
+
+.notice.tone-bad {
+  border-left-color: var(--red);
+}
+
+.meter {
+  height: 10px;
+  overflow: hidden;
+  background: var(--plaster-light);
+  border: 1px solid var(--ink-soft);
+  border-radius: 5px;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--blue);
+}
+
+/* ---------------------------------------------------------------- the sheet */
+
+.sheet-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 19;
+  background: rgba(36, 27, 20, 0.5);
+}
+
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  max-height: 62%;
+  padding-bottom: var(--inset-b);
+  background: var(--plaster);
+  border-top: 1px solid var(--ink-soft);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: 0 -3px 14px rgba(43, 29, 20, 0.3);
+  animation: sheet-up 180ms ease-out;
+}
+
+/* The build sheet leaves the bottom bar in view, so that another category is one tap away. */
+.sheet-raised {
+  bottom: calc(var(--bar-h) + var(--inset-b));
+  max-height: 54%;
+  padding-bottom: 0;
+}
+
+.sheet-compact {
+  max-height: 50%;
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  margin: 6px auto 0;
+  background: var(--rule);
+  border-radius: 2px;
+}
+
+.sheet-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--gap);
+  min-height: 56px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Headings: small capitals, widely spaced. */
+.sheet-title,
+.block-title,
+.screen-name {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.sheet-title {
+  font-size: var(--t-title);
+  line-height: 1.2;
+}
+
+.sheet-subtitle {
+  font-size: var(--t-caption);
+  color: var(--ink-soft);
+}
+
+.sheet-body {
+  min-height: 0;
+  padding: 12px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 4px 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.sheet-foot > * {
+  flex: 1 1 auto;
+  margin: 4px;
+}
+
+.foot-question {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- the play screen */
+
+.play {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.map-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* The bars lie over the map. Only their own parts take touches; between them the map does. */
+.hud-top,
+.dock {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hud-top {
+  top: 0;
+}
+
+.dock {
+  bottom: 0;
+  display: grid;
+}
+
+.hud-top > *,
+.dock > *:not(.dock-upper),
+.dock-upper > * > *,
+.speed {
+  pointer-events: auto;
+}
+
+/* ----- top strip */
+
+.top-strip {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  grid-template-areas:
+    "season season season goals"
+    "river people food maat";
+  gap: var(--gap);
+  padding: calc(var(--gap) + var(--inset-t)) calc(var(--gap) + var(--inset-r)) var(--gap)
+    calc(var(--gap) + var(--inset-l));
+  background: var(--plaster);
+  border-bottom: 1px solid var(--ink-soft);
+}
+
+.chip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 6px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 2px 8px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.chip-season {
+  grid-area: season;
+  padding-left: 4px;
+}
+
+.chip-river {
+  grid-area: river;
+}
+
+.chip-people {
+  grid-area: people;
+}
+
+.chip-food {
+  grid-area: food;
+}
+
+.chip-maat {
+  grid-area: maat;
+}
+
+.chip-goals {
+  grid-area: goals;
+}
+
+.chip-picture {
+  display: flex;
+  align-items: center;
+}
+
+.chip-text {
+  display: grid;
+  min-width: 0;
+}
+
+.chip-value {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: var(--t-number);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-season .chip-value {
+  display: block;
+  font-size: var(--t-body);
+}
+
+.chip-label {
+  overflow: hidden;
+  font-size: var(--t-caption);
+  line-height: 1.25;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chip-arrow {
+  margin-left: 2px;
+}
+
+/* Food running low: a bar along the foot of the chip and a label that says so in words. */
+.chip.tone-warn {
+  border-color: var(--ink-soft);
+  box-shadow: inset 0 -4px 0 var(--ochre);
+}
+
+.chip.tone-bad {
+  border-color: var(--red-deep);
+  box-shadow: inset 0 -4px 0 var(--red);
+}
+
+.chip.tone-warn .chip-label,
+.chip.tone-bad .chip-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.season-ring {
+  display: block;
+}
+
+.ring-flood {
+  stroke: var(--river);
+}
+
+.ring-growing {
+  stroke: var(--leaf);
+}
+
+.ring-harvest {
+  stroke: var(--grain);
+}
+
+.ring-extra {
+  stroke: var(--red);
+}
+
+.ring-marker {
+  fill: var(--ink);
+  stroke: var(--plaster-light);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* ----- alerts */
+
+.alerts {
+  display: grid;
+  justify-items: start;
+  row-gap: var(--gap);
+  padding: var(--gap) calc(var(--gap) + var(--inset-r)) 0 calc(var(--gap) + var(--inset-l));
+  pointer-events: none !important;
+}
+
+.alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--gap);
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: 4px 10px 4px 8px;
+  background: var(--plaster);
+  border: 1px solid var(--ink-soft);
+  border-left: 6px solid var(--ochre);
+  border-radius: var(--radius);
+  font-size: var(--t-small);
+  line-height: 1.3;
+  text-align: left;
+  pointer-events: auto;
+}
+
+.alert.tone-bad {
+  border-left-color: var(--red);
+  font-weight: 600;
+}
+
+.alert-more,
+.alert-notice {
+  border-left-color: var(--ink-soft);
+}
+
+/* ----- the controls above the bottom bar */
+
+.dock-upper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tutorial buttons"
+    "speed speed";
+  align-items: end;
+  gap: var(--gap);
+  padding: 0 calc(var(--gap) + var(--inset-r)) var(--gap) calc(var(--gap) + var(--inset-l));
+}
+
+.tutorial-slot {
+  grid-area: tutorial;
+  min-width: 0;
+}
+
+.tutorial-card {
+  max-width: 420px;
+  padding: 8px 10px;
+  background: var(--plaster);
+  border: 1px solid var(--ink-soft);
+  border-left: 6px solid var(--blue);
+  border-radius: var(--radius);
+}
+
+.side-buttons {
+  grid-area: buttons;
+  display: grid;
+  gap: var(--gap);
+}
+
+.side-btn {
+  background: var(--plaster);
+  border-color: var(--ink-soft);
+}
+
+.speed {
+  grid-area: speed;
+  justify-self: end;
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--gap);
+  padding: 3px;
+  background: var(--plaster);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+}
+
+.speed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  font-size: var(--t-number);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----- bottom bar */
+
+.bottom-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(64px, max-content);
+  justify-content: start;
+  column-gap: var(--gap);
+  padding: var(--gap) calc(var(--gap) + var(--inset-r)) calc(var(--gap) + var(--inset-b))
+    calc(var(--gap) + var(--inset-l));
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  background: var(--plaster);
+  border-top: 1px solid var(--ink-soft);
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.bottom-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ----- placing bar */
+
+.placing-bar {
+  display: grid;
+  row-gap: 6px;
+  padding: var(--gap) calc(var(--gap) + var(--inset-r)) calc(var(--gap) + var(--inset-b))
+    calc(var(--gap) + var(--inset-l));
+  background: var(--plaster);
+  border-top: 1px solid var(--ink-soft);
+}
+
+.placing-hand {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--gap);
+}
+
+.placing-hand > .art-icon {
+  grid-row: 1 / span 2;
+}
+
+.placing-name {
+  font-size: var(--t-number);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.placing-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--t-small);
+}
+
+.fact {
+  margin-right: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Room for two lines always, so that the bar does not jump as the spot changes under the building. */
+.placing-status {
+  display: flex;
+  align-items: flex-start;
+  min-height: 2.7em;
+  font-size: var(--t-small);
+}
+
+.placing-status.tone-bad,
+.placing-status.tone-warn {
+  font-weight: 600;
+}
+
+.placing-actions {
+  display: flex;
+  align-items: stretch;
+}
+
+.placing-actions > * + * {
+  margin-left: var(--gap);
+}
+
+.placing-actions > .placing-confirm {
+  min-width: 112px;
+  margin-left: auto;
+  font-size: var(--t-number);
+}
+
+/* ---------------------------------------------------------------- build sheet */
+
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  row-gap: 4px;
+  min-height: var(--tap);
+  padding: 8px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.tile-picture {
+  justify-self: center;
+}
+
+.tile-name {
+  font-size: var(--t-number);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tile-for,
+.tile-why,
+.tile-hands {
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+
+.tile-for {
+  color: var(--ink-soft);
+}
+
+.tile-hands,
+.tile-why {
+  display: flex;
+  align-items: flex-start;
+}
+
+.tile-hands > .glyph,
+.tile-why > .glyph {
+  margin: 1px 4px 0 0;
+}
+
+.tile-why {
+  font-weight: 600;
+}
+
+.tile.dim {
+  background: var(--plaster-shade);
+}
+
+.tile.dim .tile-picture {
+  opacity: 0.5;
+}
+
+.cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--t-small);
+}
+
+.cost-item {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cost-item > .art-icon {
+  margin-right: 3px;
+}
+
+/* A cost the stores cannot meet yet: red-ochre words that also say how much there is. */
+.cost-item.short {
+  color: var(--red-deep);
+}
+
+.cost-none {
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- cards */
+
+.card-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 12px;
+}
+
+.card-block {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.block-title {
+  margin-bottom: 4px;
+  font-size: var(--t-body);
+}
+
+.production {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.goods {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.goods > .caption {
+  margin-right: 6px;
+}
+
+.needs {
+  list-style: none;
+}
+
+.need {
+  display: flex;
+  align-items: flex-start;
+  padding: 5px 0;
+}
+
+.need > .glyph {
+  margin: 1px 8px 0 0;
+}
+
+.need.met > .glyph {
+  color: var(--green-deep);
+}
+
+.need.unmet > .glyph {
+  color: var(--red-deep);
+}
+
+.need-text {
+  display: grid;
+}
+
+.need.unmet .need-name {
+  font-weight: 700;
+}
+
+.need-hint {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.ground-meters {
+  display: grid;
+  row-gap: 6px;
+  margin-top: 8px;
+}
+
+.ground-meter {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr) 2.5em;
+  align-items: center;
+  column-gap: var(--gap);
+}
+
+.meter-value {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lens-line {
+  margin-top: 10px;
+}
+
+.choice-group {
+  margin-top: 12px;
+}
+
+.choice-group > .caption {
+  margin-bottom: 6px;
+}
+
+/* ---------------------------------------------------------------- menu screens and stand-ins */
+
+.screen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  align-content: start;
+  row-gap: 12px;
+  padding: calc(16px + var(--inset-t)) calc(16px + var(--inset-r)) calc(16px + var(--inset-b))
+    calc(16px + var(--inset-l));
+  overflow-y: auto;
+  background: var(--plaster);
+}
+
+.screen-title {
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.screen-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+}
+
+.screen-name {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.screen-line {
+  max-width: 34em;
+}
+
+.screen-actions {
+  display: grid;
+  row-gap: var(--gap);
+  width: 100%;
+  max-width: 320px;
+}
+
+.setting-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 12px;
+}
+
+.setting-row > .stepper {
+  margin: 0;
+}
+
+.switch-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: 4px 10px;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  font-weight: 700;
+}
+
+.switch-mark.on {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-blue);
+}
+
+.raw-view {
+  font-size: var(--t-small);
+}
+
+.raw-row {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  column-gap: var(--gap);
+  padding: 4px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.raw-row > dt {
+  font-weight: 600;
+}
+
+.raw-row > dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.selftest-line {
+  position: absolute;
+  top: calc(var(--gap) + var(--inset-t));
+  right: calc(var(--gap) + var(--inset-r));
+  left: calc(var(--gap) + var(--inset-l));
+  z-index: 30;
+  padding: 10px 12px;
+  background: var(--plaster);
+  border: 1px solid var(--ink-soft);
+  border-left: 6px solid var(--ink-soft);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.selftest-line[data-selftest="pass"] {
+  border-left-color: var(--green-deep);
+}
+
+.selftest-line[data-selftest="fail"] {
+  border-left-color: var(--red);
+}
+
+/* ---------------------------------------------------------------- the phone on its side */
+
+@media (orientation: landscape) {
+  /* The strip is one row, with the goals at its right-hand end. */
+  .top-strip {
+    grid-template-columns: minmax(0, auto) repeat(4, auto) minmax(0, 1fr);
+    grid-template-areas: "season river people food maat goals";
+  }
+
+  .chip-goals {
+    justify-self: end;
+  }
+
+  .alerts {
+    max-width: 440px;
+  }
+
+  /* Lens, menu and speed in one row, to leave the map its height. */
+  .dock-upper {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "tutorial buttons speed";
+  }
+
+  .side-buttons {
+    grid-auto-flow: column;
+  }
+
+  /* Sheets stand at the right, under the top strip, and the bars keep their places beside them. */
+  .sheet,
+  .sheet-raised {
+    top: calc(var(--strip-h) + var(--inset-t));
+    bottom: 0;
+    left: auto;
+    width: var(--sheet-w);
+    max-height: none;
+    padding-right: var(--inset-r);
+    padding-bottom: var(--inset-b);
+    border-top: 1px solid var(--ink-soft);
+    border-left: 1px solid var(--ink-soft);
+    border-radius: var(--radius) 0 0 0;
+    box-shadow: -3px 0 14px rgba(43, 29, 20, 0.3);
+    animation-name: sheet-in;
+  }
+
+  .sheet-compact {
+    top: auto;
+    max-height: calc(100% - var(--strip-h) - var(--inset-t));
+  }
+
+  .sheet-handle {
+    display: none;
+  }
+
+  .play.has-sheet .dock {
+    right: var(--sheet-w);
+  }
+
+  .screen-actions {
+    max-width: 420px;
+  }
+}
+
+/* ---------------------------------------------------------------- calm */
+
+html.reduced-motion .sheet {
+  animation: none;
+}
+
+html.reduced-motion button:active:not(:disabled) {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}

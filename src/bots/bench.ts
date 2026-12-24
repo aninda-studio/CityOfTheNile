@@ -4,6 +4,7 @@
 // and keeps the table by year and the days on which milestones were reached. The tests and the
 // balance notes read their figures from here.
 import {
+  type AlertKind,
   applyCommand,
   type BuildingId,
   type Command,
@@ -35,6 +36,10 @@ export interface YearRow {
   peak: number;
   harvest: number;
   hungerDays: number;
+  /** Commands the steward gave in Akhet, Peret and Shemu (the five days count with Shemu). */
+  decisions: [number, number, number];
+  /** Days of the year on which each kind of alert was showing. */
+  alertDays: Partial<Record<AlertKind, number>>;
 }
 
 export interface Run {
@@ -145,9 +150,13 @@ export function play(options: PlayOptions): Run {
   const run: Run = { s, ctx, steward, rows: [], milestones: new Map(), refused: new Map(), broken: '', lostOn: -1 };
   let leastFoodDays = Number.POSITIVE_INFINITY;
   let leastMaat = 100;
+  let decisions: [number, number, number] = [0, 0, 0];
+  let alertDays: Partial<Record<AlertKind, number>> = {};
   const lastDay = options.years * K.daysPerYear - 1;
   while (s.day < lastDay) {
-    applyAll(run, steward.step(s, ctx));
+    const commands = steward.step(s, ctx);
+    decisions[Math.min(2, Math.floor((s.day % K.daysPerYear) / K.seasonDays))] += commands.length;
+    applyAll(run, commands);
     stepDay(s, ctx);
     s.fx.length = 0;
     const hud = hudView(s, ctx);
@@ -158,6 +167,7 @@ export function play(options: PlayOptions): Run {
     }
     leastFoodDays = Math.min(leastFoodDays, hud.foodDays);
     leastMaat = Math.min(leastMaat, hud.maat);
+    for (const alert of hud.alerts) alertDays[alert.kind] = (alertDays[alert.kind] ?? 0) + 1;
     options.eachDay?.(s, ctx);
     if (hud.date.dayOfYear !== K.daysPerYear - 1) continue;
     run.rows.push({
@@ -171,9 +181,13 @@ export function play(options: PlayOptions): Run {
       peak: s.flood.peak,
       harvest: Math.round(s.stats.harvestThisYear),
       hungerDays: s.stats.hungerDaysThisYear,
+      decisions,
+      alertDays,
     });
     leastFoodDays = Number.POSITIVE_INFINITY;
     leastMaat = 100;
+    decisions = [0, 0, 0];
+    alertDays = {};
   }
   return run;
 }
@@ -196,6 +210,19 @@ export function yearTable(rows: YearRow[]): string {
       String(r.hungerDays).padStart(11),
     ].join('  '),
   );
+  return [head, ...lines].join('\n');
+}
+
+/** What the steward decided season by season, and the alerts that showed, year by year. */
+export function seasonTable(rows: YearRow[]): string {
+  const head = 'year  decisions in Akhet, Peret, Shemu  days with an alert showing';
+  const lines = rows.map((r) => {
+    const alerts = Object.entries(r.alertDays)
+      .sort((a, b) => b[1] - a[1])
+      .map(([kind, days]) => `${kind} ${days}`)
+      .join(', ');
+    return `${String(r.year).padStart(4)}  ${r.decisions.join(', ').padStart(32)}  ${alerts || 'none'}`;
+  });
   return [head, ...lines].join('\n');
 }
 

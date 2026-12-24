@@ -59,8 +59,8 @@ function FloodStepper({ choice, change }: Pick<LensMenuProps, 'choice' | 'change
 
 function ReachChoice({ choice, change }: Pick<LensMenuProps, 'choice' | 'change'>) {
   return (
-    <fieldset class="choice-group">
-      <legend class="caption">{t('play.lens.which')}</legend>
+    <div class="choice-group" role="group" aria-label={t('play.lens.which')}>
+      <p class="caption">{t('play.lens.which')}</p>
       <div class="choices">
         {REACH_IDS.map((id) => (
           <button
@@ -74,7 +74,7 @@ function ReachChoice({ choice, change }: Pick<LensMenuProps, 'choice' | 'change'
           </button>
         ))}
       </div>
-    </fieldset>
+    </div>
   );
 }
 

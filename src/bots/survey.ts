@@ -64,6 +64,20 @@ export function bankAt(s: GameState, b: Bearings, y: number): number {
   return onMap(s, x, y) ? x + b.inland : b.centre.x;
 }
 
+/**
+ * Which bank a tile lies on: -1 west of the river, +1 east of it, 0 in the water. People and goods do
+ * not cross the river on foot, so a store serves only the fields of its own bank.
+ */
+export function bankOf(s: GameState, x: number, y: number): number {
+  const row = y * s.map.w;
+  if (s.map.terrain[row + x] === Terrain.Water) return 0;
+  for (let d = 1; d < s.map.w; d++) {
+    if (x - d >= 0 && s.map.terrain[row + x - d] === Terrain.Water) return 1;
+    if (x + d < s.map.w && s.map.terrain[row + x + d] === Terrain.Water) return -1;
+  }
+  return 1;
+}
+
 /** The last tile before the rock (or the edge of the map) inland of the town in a row. */
 function lastBeforeRock(s: GameState, b: Bearings, y: number): number {
   let x = bankAt(s, b, y);

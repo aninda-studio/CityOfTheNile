@@ -4,7 +4,7 @@
 // the game through `checkPaint` first, as a player's drag is, and only what would be painted is sent.
 import { type Building, checkPaint, Crop, Feature, floodHeights, type PaintTool, Terrain } from '../core';
 import type { Sight } from './sight';
-import { bankAt, lowestFlood, ringAround, type Spot, streetAt, streetTiles, wayToRoad } from './survey';
+import { bankAt, bankOf, lowestFlood, ringAround, type Spot, streetAt, streetTiles, wayToRoad } from './survey';
 
 /** Sends a drag of the tool over the tiles the game would accept. Returns how many were painted. */
 function paint(see: Sight, tool: PaintTool, tiles: number[]): number {
@@ -41,41 +41,66 @@ export function layStreet(see: Sight, north: number, south: number): void {
 
 // ---------------------------------------------------------------- fields
 
-/** Steps from a store beyond which a field loses part of its crop on the way. */
-const FIELD_REACH = 15;
+/** How much further away land across the river counts: it is taken up when the near bank is full. */
+const ACROSS_THE_RIVER = 200;
+/** Steps from a store beyond which too much of a field's crop is lost on the way. */
+const FIELD_REACH = 22;
 
-/** The middle of every building that takes in the harvest: granaries, storehouses, the town centre. */
-function storeSpots(see: Sight): Spot[] {
-  return see.s.buildings
-    .filter((b) => see.def(b.type).storage !== undefined && b.type !== 'dock')
-    .map((b) => ({ x: b.x + (b.w - 1) / 2, y: b.y + (b.h - 1) / 2 }));
+/** A building that takes in the harvest, with the bank it stands on. */
+interface StoreSpot extends Spot {
+  bank: number;
 }
 
-function stepsToNearest(spots: Spot[], x: number, y: number): number {
+/** The middle of every granary, storehouse and town centre, finished or going up. */
+function storeSpots(see: Sight): StoreSpot[] {
+  return see.s.buildings
+    .filter((b) => see.def(b.type).storage !== undefined && b.type !== 'dock')
+    .map((b) => ({ x: b.x + (b.w - 1) / 2, y: b.y + (b.h - 1) / 2, bank: bankOf(see.s, b.x, b.y) }));
+}
+
+/** Steps to the nearest store on the same bank; nobody carries grain across the river. */
+function stepsToNearest(spots: StoreSpot[], x: number, y: number, bank: number): number {
   let best = Number.POSITIVE_INFINITY;
-  for (const spot of spots) best = Math.min(best, Math.abs(spot.x - x) + Math.abs(spot.y - y));
+  for (const spot of spots) {
+    if (spot.bank === bank) best = Math.min(best, Math.abs(spot.x - x) + Math.abs(spot.y - y));
+  }
   return best;
 }
 
-/** Bare black land on the town's bank that the flood reaches in an ordinary year, with its distance to a store. */
+/** Bare black land that the flood reaches in an ordinary year, with its distance to a store. */
 function bareBlackLand(see: Sight): { tile: number; steps: number }[] {
-  const { s, land, opt } = see;
+  const { s, opt } = see;
   const map = s.map;
   const floods = floodHeights(map);
   const stores = storeSpots(see);
   const found: { tile: number; steps: number }[] = [];
-  for (let y = 0; y < map.h; y++) {
-    const bank = bankAt(s, land, y);
-    for (let x = bank; x >= 0 && x < map.w; x += land.inland) {
-      const tile = y * map.w + x;
-      const terrain = map.terrain[tile];
-      if (terrain === Terrain.Sand || terrain === Terrain.Rock) break;
-      if (terrain !== Terrain.Soil || floods[tile] > opt.fieldHeight) continue;
-      const free = map.bld[tile] === 0 && map.feature[tile] === Feature.None && map.plan[tile] === 0;
-      if (free && map.crop[tile] === Crop.None) found.push({ tile, steps: stepsToNearest(stores, x, y) });
-    }
+  for (let tile = 0; tile < map.terrain.length; tile++) {
+    if (map.terrain[tile] !== Terrain.Soil || floods[tile] > opt.fieldHeight) continue;
+    const free = map.bld[tile] === 0 && map.feature[tile] === Feature.None && map.plan[tile] === 0;
+    if (!free || map.crop[tile] !== Crop.None) continue;
+    const x = tile % map.w;
+    const y = (tile - x) / map.w;
+    found.push({ tile, steps: stepsToNearest(stores, x, y, bankOf(s, x, y)) });
   }
   return found.sort((a, b) => a.steps - b.steps || a.tile - b.tile);
+}
+
+/** Of the good land out of reach of every store, the tile nearest the town: its own bank comes first. */
+function nearestBeyondReach(see: Sight, tiles: number[]): Spot | null {
+  const { s, land } = see;
+  let best: Spot | null = null;
+  let bestFar = Number.POSITIVE_INFINITY;
+  for (const tile of tiles) {
+    const x = tile % s.map.w;
+    const y = (tile - x) / s.map.w;
+    const across = bankOf(s, x, y) === land.inland ? 0 : ACROSS_THE_RIVER;
+    const far = Math.abs(y - land.centre.y) + Math.abs(x - land.centre.x) / 4 + across;
+    if (far < bestFar) {
+      best = { x, y };
+      bestFar = far;
+    }
+  }
+  return best;
 }
 
 export function fieldsOf(see: Sight, crop: number): number {
@@ -101,8 +126,7 @@ export function markFields(see: Sight, grainWanted: number, flaxWanted: number):
   if (grain.length > 0) see.deeds.fieldsMarked += paint(see, 'grain', grain);
   if (flax.length > 0) see.deeds.fieldsMarked += paint(see, 'flax', flax);
   if (grain.length >= moreGrain && flax.length >= moreFlax) return null;
-  const beyond = land.find((t) => t.steps > FIELD_REACH);
-  return beyond ? { x: beyond.tile % see.s.map.w, y: Math.floor(beyond.tile / see.s.map.w) } : null;
+  return nearestBeyondReach(see, land.filter((t) => t.steps > FIELD_REACH).map((t) => t.tile));
 }
 
 // ---------------------------------------------------------------- canals and dikes

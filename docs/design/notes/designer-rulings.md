@@ -93,7 +93,7 @@ From the river outward, on each side, a map now has:
 | Band | Ground | Height in cubits | What it is for |
 |---|---|---|---|
 | River | water | 0 | boats, fish |
-| River bank (the natural bank the river has built) | soil | 17.5 to 18.5 on the crest, falling on the land side to about 15 | homes, workshops, gardens, date groves: dry in all but the highest floods |
+| River bank (the natural bank the river has built) | soil | 17.5 to 18.5 on its level crest, which is two to six tiles wide (wider on a wider plain); the last two tiles fall on the land side to about 15 | homes, workshops, gardens, date groves: dry in all but the highest floods |
 | Basin | soil | about 15 at the foot of the bank, falling gently to about 10 at the desert's foot | grain and flax: flooded every ordinary year |
 | Back marsh | marsh | 8 to 9.5, in patches along the desert's foot | reeds, papyrus, fowl, fish; too wet for crops |
 | Low desert | sand | 18 rising to 26 | cemeteries, great works, quarry camps, and homes for those who dig a well |
