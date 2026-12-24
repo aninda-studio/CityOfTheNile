@@ -6,10 +6,19 @@
 import { seasonOf } from './calendar';
 import { K } from './constants';
 import { earthCrew, needsRepair, REPAIR_CREW, siteCrew } from './construction';
-import { cycleOutputs, inputsInStore, madeFoodRoom, STORE_CLASSES, storeRoom, underWater } from './economy';
+import {
+  cycleOutputs,
+  inputsInStore,
+  isMadeFood,
+  madeFoodRoom,
+  madeFoodTotalRoom,
+  STORE_CLASSES,
+  storeRoom,
+  underWater,
+} from './economy';
 import { fieldDemand } from './farming';
 import { standsInFlood } from './map';
-import { monumentOf, worksDemand } from './monuments';
+import { hasWorkToday, monumentOf, worksDemand } from './monuments';
 import { workersAway } from './trade';
 import {
   type Building,
@@ -61,12 +70,14 @@ export function fieldHandsAsked(s: GameState, workers: number): number {
 interface Room {
   byClass: Record<StoreClass, number>;
   byGood: Partial<Record<GoodId, number>>;
+  /** Room for the made foods taken together (see `madeFoodTotalRoom`). */
+  madeFood: number;
 }
 
 function roomToday(s: GameState, ctx: SimContext): Room {
   const byClass = {} as Record<StoreClass, number>;
   for (const cls of STORE_CLASSES) byClass[cls] = storeRoom(s, ctx, cls);
-  return { byClass, byGood: {} };
+  return { byClass, byGood: {}, madeFood: madeFoodTotalRoom(s, ctx) };
 }
 
 /**
@@ -88,6 +99,7 @@ function shareWanted(s: GameState, ctx: SimContext, b: Building, def: BuildingDe
     const goodRoom = room.byGood[good] ?? madeFoodRoom(s, ctx, good);
     room.byGood[good] = goodRoom;
     share = Math.min(share, goodRoom / full, room.byClass[ctx.content.goods[good].store] / full);
+    if (isMadeFood(ctx, good)) share = Math.min(share, room.madeFood / full);
   }
   share = Math.max(0, share);
   for (const g in made) {
@@ -95,6 +107,7 @@ function shareWanted(s: GameState, ctx: SimContext, b: Building, def: BuildingDe
     const taken = (made[good] ?? 0) * perDay * share;
     room.byGood[good] = (room.byGood[good] ?? 0) - taken;
     room.byClass[ctx.content.goods[good].store] -= taken;
+    if (isMadeFood(ctx, good)) room.madeFood -= taken;
   }
   return share;
 }
@@ -108,8 +121,8 @@ function categoryOf(b: Building, def: BuildingDef): LabourCategory {
 /** Hands a building asks of the pool today: a crew for a great work or a site, staff for a workplace. */
 function handsAsked(s: GameState, ctx: SimContext, b: Building, def: BuildingDef, room: Room): number {
   if (def.monument) {
-    // The same test as `worksUnderWay`: placed, unfinished and switched on.
-    return b.built < 1 && !b.paused ? (monumentOf(ctx, b)?.maxWorkers ?? 0) : 0;
+    // The same test as `worksWithWork`: under way, and with something to haul or to build today.
+    return hasWorkToday(s, ctx, b) ? (monumentOf(ctx, b)?.maxWorkers ?? 0) : 0;
   }
   if (b.built < 1) return siteCrew(s, ctx, b);
   const jobs = workplaceDemand(s, b, def);

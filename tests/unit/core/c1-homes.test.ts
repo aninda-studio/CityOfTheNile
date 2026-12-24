@@ -3,16 +3,20 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { NEED_ORDER } from '../../../src/content/houses';
 import { K } from '../../../src/core/constants';
+import { updateConstruction } from '../../../src/core/construction';
 import { foodDays } from '../../../src/core/economy';
+import { updateEvents } from '../../../src/core/events';
 import {
   declinePatience,
   foodKinds,
+  goodsSitesWaitFor,
   homeCapacity,
   needMet,
   needsMask,
   updateHousing,
 } from '../../../src/core/housing';
 import { ensureCache } from '../../../src/core/pathing';
+import { buildingView } from '../../../src/core/selectors';
 import {
   type Building,
   type BuildingId,
@@ -113,7 +117,7 @@ describe('homes: water and food (rank 1)', () => {
     expect(needMet(far, 'water')).toBe(false);
   });
 
-  it('eats grain from a granary within reach', () => {
+  it('eats what the stores hold from a granary within reach, fish as well as grain', () => {
     const l = village();
     const b = home(l);
     serve(l, 'granary');
@@ -121,15 +125,39 @@ describe('homes: water and food (rank 1)', () => {
     l.s.stock.fish = 10;
     homeDay(l);
     expect(needMet(b, 'food1')).toBe(true);
-    expect(l.s.stock.grain).toBeCloseTo(10 - perDay(4), 9);
-    // A granary hands out grain and nothing else.
-    expect(l.s.stock.fish).toBe(10);
+    expect(l.s.stock.grain).toBeCloseTo(10 - perDay(4) / 2, 9);
+    expect(l.s.stock.fish).toBeCloseTo(10 - perDay(4) / 2, 9);
   });
 
-  it('goes without when the granary holds no grain, whatever else is in store', () => {
+  it('eats when the stores hold only fish, with a granary and no market', () => {
+    // The first farming villages lived mainly on fish: stores full of fish must not leave them hungry.
     const l = village();
     const b = home(l);
-    serve(l, 'granary');
+    serve(l, 'well', 'granary');
+    l.s.stock.fish = 10;
+    homeDays(l, 30);
+    expect(needMet(b, 'food1')).toBe(true);
+    expect(b.people).toBe(4);
+    expect(b.needDays).toBeGreaterThanOrEqual(0);
+    expect(l.s.stock.fish).toBeCloseTo(10 - 30 * perDay(4), 9);
+    expect(l.s.hunger).toBe(0);
+  });
+
+  it('eats fish by the town centre alone, which serves as a granary', () => {
+    const l = village();
+    const b = home(l);
+    addBuilding(l, 'townCentre', 14, 4);
+    l.s.stock.fish = 10;
+    homeDay(l);
+    expect(needMet(b, 'food1')).toBe(true);
+    expect(l.s.stock.fish).toBeCloseTo(10 - perDay(4), 9);
+  });
+
+  it('goes without by a granary that is not working, whatever is in store', () => {
+    const l = village();
+    const b = home(l);
+    addBuilding(l, 'granary', 14, 4, { active: false, staff: 0 });
+    l.s.stock.grain = 10;
     l.s.stock.fish = 10;
     homeDay(l);
     expect(needMet(b, 'food1')).toBe(false);
@@ -147,22 +175,23 @@ describe('homes: water and food (rank 1)', () => {
     expect(l.s.stock.grain).toBe(10);
   });
 
-  it('eats every food through a market, in equal parts', () => {
+  it('eats every food in proportion to what is in store', () => {
     const l = village();
     const b = home(l);
     serve(l, 'market');
-    l.s.stock.grain = 10;
+    l.s.stock.grain = 30;
     l.s.stock.fish = 10;
-    l.s.stock.dates = 10;
+    l.s.stock.dates = 20;
     homeDay(l);
     expect(needMet(b, 'food1')).toBe(true);
-    for (const food of ['grain', 'fish', 'dates'] as const) {
-      expect(l.s.stock[food]).toBeCloseTo(10 - perDay(4) / 3, 9);
-    }
+    const kept = 1 - perDay(4) / 60;
+    expect(l.s.stock.grain).toBeCloseTo(30 * kept, 9);
+    expect(l.s.stock.fish).toBeCloseTo(10 * kept, 9);
+    expect(l.s.stock.dates).toBeCloseTo(20 * kept, 9);
     expect(l.s.stock.meat).toBe(0);
   });
 
-  it('makes up from the other foods when one runs out', () => {
+  it('takes little of a scarce food, so that it lasts as long as the plentiful one', () => {
     const l = village();
     const b = home(l, 30); // one unit a day
     serve(l, 'market');
@@ -170,8 +199,32 @@ describe('homes: water and food (rank 1)', () => {
     l.s.stock.fish = 0.1;
     homeDay(l);
     expect(needMet(b, 'food1')).toBe(true);
-    expect(l.s.stock.fish).toBe(0);
-    expect(l.s.stock.grain).toBeCloseTo(9.1, 9);
+    // With equal parts the fish was gone on the first day. Now a hundredth of the meal is fish.
+    expect(l.s.stock.fish).toBeCloseTo(0.1 * (1 - 1 / 10.1), 9);
+    expect(l.s.stock.grain).toBeCloseTo(10 * (1 - 1 / 10.1), 9);
+    homeDays(l, 8);
+    expect(l.s.stock.fish).toBeGreaterThan(0);
+    expect(l.s.stock.fish / l.s.stock.grain).toBeCloseTo(0.01, 9);
+    // The tenth day's meal is the last full one, and it empties both foods together.
+    homeDay(l);
+    expect(needMet(b, 'food1')).toBe(true);
+    homeDay(l);
+    expect(needMet(b, 'food1')).toBe(false);
+    expect(l.s.stock.fish).toBeCloseTo(0, 9);
+    expect(l.s.stock.grain).toBeCloseTo(0, 9);
+  });
+
+  it('eats the same amount in all, however the foods are divided', () => {
+    const l = village();
+    home(l, 30);
+    serve(l, 'market');
+    l.s.stock.grain = 7;
+    l.s.stock.fish = 2;
+    l.s.stock.meat = 0.5;
+    l.s.stock.dates = 0.25;
+    homeDay(l);
+    const left = l.s.stock.grain + l.s.stock.fish + l.s.stock.meat + l.s.stock.dates;
+    expect(left).toBeCloseTo(9.75 - 1, 9);
   });
 
   it('has not eaten if the stores could not give it a full day', () => {
@@ -208,6 +261,32 @@ describe('homes: pottery and two kinds of food (rank 2)', () => {
     l.s.stock.dates = 3.6;
     l.s.stock.rations = 50; // bread and beer are not a kind of food
     expect(foodKinds(l.s)).toBe(2);
+  });
+
+  it('keeps its second food for as long as the first, with grain plentiful and fish scarce', () => {
+    // The old trap: equal parts ate up the scarce food first, and the home fell back a rank for want
+    // of a second kind of food while the granaries were full, turning a third of its people out.
+    const l = village();
+    const b = home(l, 6, 2);
+    serve(l, 'well', 'market');
+    l.s.stock.grain = 300;
+    l.s.stock.fish = 20;
+    l.s.stock.pottery = 50;
+    const share = l.s.stock.fish / l.s.stock.grain;
+    // With equal parts 20 fish fed six people for 200 days at half their food each: gone long before
+    // the grain. Play on until a third of all the food is left.
+    const days = Math.floor((320 * 2) / 3 / perDay(6));
+    for (let day = 0; day < days; day++) {
+      homeDay(l);
+      expect(needMet(b, 'food2')).toBe(true);
+      expect(b.needDays).toBeGreaterThanOrEqual(0);
+    }
+    expect(b.level).toBe(2);
+    expect(b.people).toBe(6);
+    expect(l.s.homeless).toBe(0);
+    expect(l.s.stock.fish / l.s.stock.grain).toBeCloseTo(share, 9);
+    expect(l.s.stock.grain).toBeCloseTo(100, 0);
+    expect(l.s.fx.some((f) => f.k === 'declined')).toBe(false);
   });
 
   it('has two kinds of food only through a market', () => {
@@ -420,6 +499,119 @@ describe('homes: improving', () => {
   });
 });
 
+describe('homes: building sites come before improvements', () => {
+  /** A hut that has waited its twenty days and needs only its ten mud bricks. */
+  function waitingHut(l: Land): Building {
+    const b = home(l);
+    serve(l, 'well', 'market');
+    l.s.stock.grain = 100;
+    l.s.stock.fish = 100;
+    l.s.stock.pottery = 20;
+    homeDays(l, K.upgradeDays);
+    expect(b.needDays).toBe(K.upgradeDays);
+    return b;
+  }
+
+  /** A site placed and not yet paid for. */
+  function site(l: Land, type: BuildingId, over: Partial<Building> = {}): Building {
+    return addBuilding(l, type, 40, 4, { built: 0, paid: false, staff: 0, active: false, ...over });
+  }
+
+  it('leaves the mud bricks alone while a site is waiting for mud bricks', () => {
+    const l = village();
+    const b = waitingHut(l);
+    const granary = site(l, 'granary'); // 30 mud bricks and 4 wood
+    l.s.stock.mudbrick = 25;
+    expect([...goodsSitesWaitFor(l.s, l.ctx)].sort()).toEqual(['mudbrick', 'wood']);
+    homeDays(l, 10);
+    expect(b.level).toBe(1);
+    expect(b.needDays).toBe(K.upgradeDays);
+    expect(l.s.stock.mudbrick).toBe(25);
+    // Once the site has its materials the home is free to take what is left.
+    granary.paid = true;
+    homeDay(l);
+    expect(b.level).toBe(2);
+    expect(l.s.stock.mudbrick).toBe(15);
+  });
+
+  it('pays for the granary site before any home improves, as the bricks come in', () => {
+    // The old trap: with five bricks made a day, the homes took every ten as they came and the
+    // granary site never saw its thirty.
+    const l = village();
+    const huts = [waitingHut(l), home(l, 4, 1, 20, 12), home(l, 4, 1, 26, 12)];
+    homeDays(l, K.upgradeDays);
+    const granary = site(l, 'granary');
+    l.s.stock.wood = 4;
+    let paidOn = 0;
+    let improvedOn = 0;
+    for (let day = 1; day <= 12; day++) {
+      l.s.stock.mudbrick += 5;
+      updateConstruction(l.s, l.ctx);
+      homeDay(l);
+      if (paidOn === 0 && granary.paid) paidOn = day;
+      if (improvedOn === 0 && huts.some((b) => b.level === 2)) improvedOn = day;
+    }
+    expect(paidOn).toBe(6); // thirty bricks at five a day
+    expect(improvedOn).toBe(8); // the next ten after that
+    expect(huts.filter((b) => b.level === 2)).toHaveLength(3);
+  });
+
+  it('is not held back by a site that costs other materials', () => {
+    const l = village();
+    const b = waitingHut(l);
+    site(l, 'market'); // reeds and wood
+    l.s.stock.mudbrick = 10;
+    homeDay(l);
+    expect(b.level).toBe(2);
+  });
+
+  it('is held back from the next rank by a site that waits for wood', () => {
+    const l = village();
+    const b = waitingHut(l);
+    serve(l, 'shrine');
+    l.s.stock.mudbrick = 10;
+    l.s.stock.linen = 20;
+    l.s.stock.rations = 20;
+    homeDay(l);
+    expect(b.level).toBe(2);
+    const market = site(l, 'market');
+    l.s.stock.mudbrick = 14;
+    l.s.stock.wood = 2; // enough for the home, and wanted by the market site with its reeds
+    homeDays(l, K.upgradeDays + 5);
+    expect(b.level).toBe(2);
+    expect(l.s.stock.wood).toBe(2);
+    market.paused = true;
+    homeDay(l);
+    expect(b.level).toBe(3);
+  });
+
+  it('is not held back by a site that is switched off, paid for, or a great work', () => {
+    for (const over of [{ paused: true }, { paid: true }] as const) {
+      const l = village();
+      const b = waitingHut(l);
+      site(l, 'granary', over);
+      l.s.stock.mudbrick = 10;
+      homeDay(l);
+      expect(b.level, JSON.stringify(over)).toBe(2);
+    }
+    const l = village();
+    const b = waitingHut(l);
+    site(l, 'mastaba'); // great works haul their own materials and reserve nothing
+    l.s.stock.mudbrick = 10;
+    homeDay(l);
+    expect(b.level).toBe(2);
+  });
+
+  it('says on the card of the home that sites are served first', () => {
+    const l = village();
+    const b = waitingHut(l);
+    site(l, 'granary');
+    l.s.stock.mudbrick = 25;
+    homeDay(l);
+    expect(buildingView(l.s, l.ctx, b.id)?.advice).toEqual({ key: 'line.adviceSitesFirst', tone: 'warn' });
+  });
+});
+
 describe('homes: declining', () => {
   /** A full mud-brick house with all it needs except pottery. */
   function houseWithoutPots(l: Land): Building {
@@ -443,6 +635,51 @@ describe('homes: declining', () => {
     expect(l.s.people).toBe(4);
     expect(l.s.fx).toContainEqual({ k: 'declined', id: b.id });
     expect(b.needDays).toBe(0);
+  });
+
+  it('warns from the eleventh day, falls back on the thirtieth, and those turned out wait thirty more', () => {
+    const l = village();
+    const b = houseWithoutPots(l);
+    const day = (): void => {
+      homeDay(l);
+      updateEvents(l.s, l.ctx);
+    };
+    const decline = () => l.s.events.alerts.find((a) => a.kind === 'decline');
+    for (let k = 0; k < 10; k++) day();
+    expect(decline()).toBeUndefined();
+    // More than a third of the thirty days gone: the alert names what the home lacks, with time to act.
+    day();
+    expect(decline()).toEqual({ kind: 'decline', n: 1, need: 'pottery', tile: 9 * 60 + 21 });
+    for (let k = 0; k < 18; k++) day();
+    expect(b.level).toBe(2);
+    expect(decline()?.need).toBe('pottery');
+    day();
+    expect(b.level).toBe(1);
+    expect(l.s.homeless).toBe(2);
+    // A hut asks for no pottery: nothing is lacking now, and the warning goes.
+    expect(decline()).toBeUndefined();
+    // The two turned out wait thirty days for a place, not ten, before they go down the river. The
+    // day they were turned out was the first; a hut finished on the thirtieth still takes them in.
+    for (let k = 0; k < K.homelessLeaveDays - 2; k++) day();
+    expect(l.s.homeless).toBe(2);
+    const hut = home(l, 0, 1, 20, 12);
+    day();
+    expect(l.s.homeless).toBe(0);
+    expect(hut.people).toBe(2);
+    expect(l.s.events.log.some((e) => e.key === 'log.homelessLeft')).toBe(false);
+  });
+
+  it('gives no warning when pottery comes back in time', () => {
+    const l = village();
+    const b = houseWithoutPots(l);
+    homeDays(l, 15);
+    updateEvents(l.s, l.ctx);
+    expect(l.s.events.alerts.map((a) => a.kind)).toContain('decline');
+    l.s.stock.pottery = 10;
+    homeDay(l);
+    updateEvents(l.s, l.ctx);
+    expect(l.s.events.alerts.map((a) => a.kind)).not.toContain('decline');
+    expect(b.level).toBe(2);
   });
 
   it('is more patient on a gentle game and less on a hard one', () => {
@@ -628,7 +865,8 @@ describe('homes: hunger and leaving', () => {
     expect(l.s.events.log.filter((e) => e.key === 'log.hungerLeaving')).toHaveLength(1);
   });
 
-  it('sends the homeless away after ten days without a place', () => {
+  it('sends the homeless away after thirty days without a place', () => {
+    expect(K.homelessLeaveDays).toBe(30);
     const l = village();
     const b = home(l, 4);
     serve(l, 'well', 'granary');

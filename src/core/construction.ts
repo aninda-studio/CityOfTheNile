@@ -7,6 +7,7 @@
 import { K } from './constants';
 import { hasGoods, takeGoods, takeStock, underWater, workWithTools } from './economy';
 import { productivity } from './maat';
+import { standsInFlood } from './map';
 import {
   type Building,
   Crop,
@@ -68,14 +69,24 @@ export function isSite(ctx: SimContext, b: Building): boolean {
   return b.built < 1 && !ctx.content.buildings[b.type].monument;
 }
 
+/**
+ * True while water keeps the builders off a site. A wharf, a dock or a brick pit is made to stand in
+ * the water and is built in it: the bank where it must stand is under the flood for a third of the year.
+ */
+export function siteHeldByWater(s: GameState, ctx: SimContext, b: Building): boolean {
+  return !standsInFlood(ctx.content.buildings[b.type]) && underWater(s.map, b);
+}
+
 /** A site whose materials have not been taken and are not in store: it waits, and the player is told. */
 export function siteWaitsForMaterials(s: GameState, ctx: SimContext, b: Building): boolean {
   return isSite(ctx, b) && !b.paused && !b.paid && !hasGoods(s, ctx.content.buildings[b.type].cost);
 }
 
-/** A site the builders can work on today: switched on, out of the water, and paid for or payable. */
+/**
+ * A site the builders can work on today: switched on, not held up by water, and paid for or payable.
+ */
 export function siteCanProceed(s: GameState, ctx: SimContext, b: Building): boolean {
-  if (!isSite(ctx, b) || b.paused || underWater(s.map, b)) return false;
+  if (!isSite(ctx, b) || b.paused || siteHeldByWater(s, ctx, b)) return false;
   return b.paid || hasGoods(s, ctx.content.buildings[b.type].cost);
 }
 
@@ -150,7 +161,7 @@ function finishSite(s: GameState, b: Building): void {
 function buildSites(s: GameState, ctx: SimContext, days: number): number {
   let waiting = 0;
   for (const b of s.buildings) {
-    if (!isSite(ctx, b) || b.paused || underWater(s.map, b)) continue;
+    if (!isSite(ctx, b) || b.paused || siteHeldByWater(s, ctx, b)) continue;
     const def = ctx.content.buildings[b.type];
     if (!b.paid) b.paid = takeGoods(s, def.cost);
     if (!b.paid) {

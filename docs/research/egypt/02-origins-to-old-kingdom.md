@@ -1,13 +1,13 @@
 # From the first farmers to the end of the Old Kingdom (c. 6000-2055 BC)
 
-*Egypt research for Civilization of the Nile, document 2 of 8. Drafted on 23 December 2026; completed on 24 December 2026 by a second researcher working from the saved web requests of the first. No independent fact-check yet. Numbers in square brackets refer to the Sources section and [R n] to the Standard references. "(unverified)" marks a point that could not be checked against a source opened for this document; "not found" marks a gap. All ancient dates are BC and approximate.*
+*Egypt research for Civilization of the Nile, document 2 of 8. Drafted on 23 December 2026; completed on 24 December 2026 by a second researcher working from the saved web requests of the first. Fact-checked on 24 December 2026 (see "Verification log" at the end). Numbers in square brackets refer to the Sources section and [R n] to the Standard references. "(unverified)" marks a point that could not be checked against a source opened for this document; "not found" marks a gap. All ancient dates are BC and approximate.*
 
 ## Summary
 
-- **Scope.** About 4,000 years, from fishing camps to the reunification of Egypt in c. 2055 BC, in nine narrative sections, two digest tables (section 10) and gameplay hooks for the six missions (section 11).
+- **Scope.** About 4,000 years, from fishing camps to the end of the First Intermediate Period, c. 2055 BC on the dates used here (the accession of Mentuhotep II, who reunited Egypt later in his reign: section 9), in nine narrative sections, two digest tables (section 10) and gameplay hooks for the six missions (section 11).
 - **Farming came late and from outside.** Wheat, barley, sheep and goats arrived from south-west Asia. In the Faiyum they appear from c. 5400 BC, yet fish stayed the main food [5].
 - **The state formed fast.** Radiocarbon dates allow only 600 to 700 years between the last Badarian villages and the first king, c. 3100 BC [1].
-- **Three southern towns led:** Nekhen, Nubt and Tjeni (Abydos). Nekhen was the largest settlement on the Nile by 3700 BC [9].
+- **Three southern towns led:** Nekhen, Nubt and Tjeni (Abydos). Nekhen was among the largest settlements on the Nile by 3700 BC, and the largest on the account in [9] (the superlative was not re-checked: see the Verification log).
 - **Unification was a process.** Narmer completed it; "Menes" is a later tradition; the founding of Memphis has no contemporary record.
 - **The Old Kingdom** runs from Djoser's Step Pyramid (c. 2650 BC) through the giant pyramids of Sneferu and Khufu to smaller royal tombs, sun temples, Pyramid Texts and ever stronger provincial governors.
 - **Its end was decentralisation rather than collapse.** Politics is the better-evidenced cause; low floods remain possible but unproven [20][22].
@@ -57,7 +57,7 @@ Reigns quoted below are Shaw's: Djoser 2667-2648, Sneferu 2613-2589, Khufu 2589-
 
 **How to read the citations.** [n] is a source that was opened, and whose saved text supports the statement. [R n] is a standard work relied on from memory and not re-read: treat such statements as likely but unchecked. "(unverified)" marks every statement that no opened source supports, including four passages (Nabta Playa, the Badarian, the Abydos tombs, Qustul) whose original sources the first researcher did not record.
 
-**Mission dates.** "Khufu c. 2560 BC" is the conventional date for the Great Pyramid, but on the dates used here Khufu died in 2566 BC; c. 2570 BC would sit inside his reign. "Memphis c. 3000 BC" is c. 3100 BC on radiocarbon dates [1].
+**Mission dates.** "Khufu c. 2560 BC" is the conventional date for the Great Pyramid, but on the dates used here Khufu died in 2566 BC; c. 2570 BC would sit inside his reign. "Memphis c. 3000 BC" is c. 3100 BC on radiocarbon dates [1]. The length of Khufu's reign is itself uncertain: 23 years on the dates used here, yet the logbook of Merer is dated to his year 26 [25]. On a low chronology that puts Khufu at c. 2509-2483 BC [26], c. 2570 BC would fall before his reign: the mission date holds only on the Oxford dates.
 
 ## 2. Before farming: river foragers and desert herders (to c. 5500 BC)
 
@@ -97,7 +97,7 @@ One point is checked. Linen wrappings from pit graves at Mostagedda, in the Bada
 | Naqada II | c. 3500-3200 BC [11] | Towns at Nekhen, Naqada and Abydos; mass-produced mud brick (unverified); separate elite cemeteries; the culture spreads into the Delta and Lower Nubia [R1] | Pale marl-clay jars painted in dark red with many-oared boats, animals and people (unverified); hard-stone vases, ripple-flaked flint knives, cast copper axes and daggers [R1]; silver, gold, lapis lazuli and faience ornaments (unverified) | Lapis lazuli from Afghanistan by relay; cylinder seals and motifs from Mesopotamia (unverified) [R1]; wine from the southern Levant [7]; Nubian ivory and ebony [R1] |
 | Naqada III | c. 3200-3000 BC | One material culture across Egypt [10]; kings' names in serekhs [12]; the first hieroglyphs (unverified) [R8] | Carved ceremonial palettes and maceheads [11][12]; standardised pottery [R1] | Egyptians in southern Canaan: Narmer's serekh at eight or nine sites there (the source gives both figures) [12] |
 
-Radiocarbon dates compress this sequence. A 2013 Oxford-led study puts the end of the Badarian in the 38th century BC, 200 to 300 years later than once thought, and the whole span from then to the first king at only 600 to 700 years [1]. The move from villages to a state was fast.
+Radiocarbon dates compress this sequence. A 2013 Oxford-led study puts the end of the Badarian in the 38th or early 37th century BC (3800-3667 BC at 68% probability), 200 to 300 years later than once thought, and the whole span from then to the first king at only 600 to 700 years [1]. The move from villages to a state was fast.
 
 ## 5. Chiefdoms and proto-states (c. 3600-3100 BC)
 
@@ -110,7 +110,7 @@ By Naqada II three Upper Egyptian towns had outgrown their neighbours. Each sat 
 | **Tjeni** (Thinis), with its cemetery at **Abdju** (Abydos) | Cemetery U: about 700 graves (unverified). Tomb U-j, assigned to a ruler known as Scorpion I and dated by radiocarbon to c. 3150 BC [7] (older accounts say c. 3300 BC, unverified): three of its rooms were stacked with some 700 jars of foreign type, holding wine most likely made in the southern Levant, with tree resin (probably terebinth) added, perhaps herbs, and in some jars a fig [7]. The tomb had 12 brick rooms and well over 100 small bone and ivory tags bearing signs; the first draft said 186 (unverified) [R8] | The tags are probably Egypt's earliest writing, about as old as Mesopotamia's first tablets (unverified) [R8]. Writing began as labels on a ruler's goods. These rulers became Dynasty 1 |
 | **Qustul** (Lower Nubia; now under Lake Nasser) | A-Group Cemetery L: rich rulers' tombs and an incense burner carved with a figure in what looks like the White Crown (unverified) [R9] | See below |
 
-**The Nekhen town in detail.** Houses were of wooden posts, known from post-holes. HK29A, a ceremonial centre near the desert edge, had an oval court over 40 m long inside a wall of posts, entered through a gateway of four large wooden pillars; finds point to feasting and the sacrifice of wild animals, probably ahead of the yearly flood. About 50 m north ran a palisade of close-set posts, uncovered for nearly 50 m in 2005-2008 and traced a further 18 m by ground radar in 2026. It may have enclosed over 1 ha of ceremonial, administrative and workshop space, and may also have kept out floodwater: high floods wrecked the settlement more than once. A Nile channel then ran along the desert edge. It dried up towards 3100 BC, and the people moved to a mound in the floodplain [9]. Date of HK29A itself: not found.
+**The Nekhen town in detail.** Houses were of wooden posts, known from post-holes. HK29A, a ceremonial centre near the desert edge, had an oval court over 40 m long inside a wall of posts, entered through a gateway of four large wooden pillars; finds point to feasting and the sacrifice of wild animals, probably ahead of the yearly flood. About 50 m north ran a palisade of close-set posts, uncovered for about 50 m in 2005-2008 (the abstract of [9] says "over 50 m") and traced a further 18 m by ground radar in 2026. It may have enclosed over 1 ha of ceremonial, administrative and workshop space, and may also have kept out floodwater: high floods wrecked the settlement more than once. A Nile channel then ran along the desert edge. It dried up towards 3100 BC, and the people moved to a mound in the floodplain [9]. Date of HK29A itself: not found.
 
 **The Qustul question.** The source for this paragraph was not recorded and could not be re-opened: all of it is (unverified) [R9]. Bruce Williams argued in the 1980s that Egypt's founding dynasty may have come from Qustul. Most specialists disagree: royal imagery in Upper Egypt is older, and one study holds that the burner is of Egyptian limestone, an import. Recent writers (the first draft named Gatto 2020 and Ehret 2023) take a middle view: Qustul's rulers helped to create the shared symbols of kingship alongside Upper Egypt's. The A-Group disappears early in Dynasty 1 [R1]. A game should not state either extreme as fact.
 
@@ -161,7 +161,7 @@ The capital stayed at Memphis; the royal cemetery moved along the desert edge fr
 
 | Dynasty | Rulers who matter | What they built | State and society |
 |---|---|---|---|
-| 3 | Djoser; his official Imhotep | The Step Pyramid at Saqqara: begun as a mastaba 63 m square, enlarged to six steps, 62.5 m high on a base of 109 by 121 m (330,400 m³). Its wall, 10.5 m high and over 1.6 km round, encloses 15 ha; below lie nearly 6 km of tunnels and over 40,000 stone vessels, some naming Dynasty 1-2 kings; some rooms are lined with blue faience tiles imitating reed matting; the wall was cased in Tura limestone [15] | The first pyramid and the earliest colossal stone building in Egypt, though some hold that a nearby stone enclosure, the Gisr el-Mudir, is older. Many Egyptologists credit Djoser's vizier Imhotep with the design [15]; he was worshipped as a god some 2,000 years later (unverified) [R1] |
+| 3 | Djoser; his official Imhotep | The Step Pyramid at Saqqara: begun as a mastaba 63 m square, enlarged to six steps, 62.5 m high on a base of 109 by 121 m (330,400 m³). Its wall, 10.5 m high and over 1.6 km round, encloses 15 ha; below lie nearly 6 km of tunnels and over 40,000 stone vessels, some naming Dynasty 1-2 kings; some rooms are lined with blue faience tiles imitating reed matting; the wall was cased in Tura limestone [15] | The first pyramid and the earliest colossal stone building in Egypt, though some hold that a nearby stone enclosure, the Gisr el-Mudir, is older. Many Egyptologists credit Djoser's official Imhotep with the design [15]. The credit rests on much later legend: the two inscriptions of his own time name him as chancellor, and the next text to name him is of c. 1391-1353 BC [24]. He is often called "vizier", but that title is not in the inscriptions of his lifetime as [24] reports them. He was worshipped as a god some 2,000 years later (unverified) [R1] |
 | 4 | Sneferu; Khufu; Khafre; Menkaure | Sneferu: three pyramids, one at Meidum and two at Dahshur (the Bent and the Red). The Bent Pyramid's slope drops from 55° (document 8 says about 54°) to about 43° because the structure proved unstable [14]. Together his three pyramids hold more stone than Khufu's one: 3.57 against 2.6 million m³ (document 7). The Red Pyramid is the first true, smooth-sided pyramid (unverified) [R4]. Khufu: the Great Pyramid at Giza, 146.6 m high on a base of about 230 m, some 2.3 million blocks laid in about 26 years (document 7, section 1; not re-checked here). Khafre: the second Giza pyramid and, on the usual view, the Great Sphinx, carved from bedrock in his quarry; no inscription names its maker (unverified) [R4]. Menkaure: a third pyramid with about a tenth of the volume of Khufu's (unverified) [R4] | The peak of central power; the highest offices went to the king's sons (unverified) [R1]. The annals of Sneferu record 40 shiploads of conifer timber, a ship 100 cubits (c. 52 m) long, and a raid on Nubia said to bring 7,000 captives and 200,000 animals (sheep and goats in [14]; cattle in other translations, unverified); also turquoise mining in Sinai. He probably reigned over 30 years, not the 24 of the king list [14] |
 | 5 | Userkaf; Sahure; Nyuserre; Unas | Sun temples for the god Ra: as many as six built, two found (Userkaf's and Nyuserre's at Abu Ghurab). Nyuserre's had a masonry obelisk on a pedestal, 35 to 50 m high in all, an altar of five alabaster blocks and a "Room of the Seasons" carved with scenes of nature; excavated 1898-1901. A mud-brick temple of about 60 by 20 m, announced in August 2022, may be another of the six [17]. Unas: the first Pyramid Texts, spells for the king's afterlife carved inside his pyramid (document 7, section 1; unverified here) [R1] | Pyramids shrink; temples, reliefs and priesthoods grow. Officials are now mostly non-royal, paid in land and offerings (unverified) [R1] |
 | 6 | Teti; Pepi I; Merenre; Pepi II | Standard pyramids of 150 by 100 cubits (c. 79 m base, 52.5 m high) (unverified) [R4] | Governors (nomarchs) live, rule and are buried in their provinces (unverified) [R1]; their posts become hereditary and their power grows as the king's shrinks; temples win tax exemptions, as in Pepi II's decree for the temple of Min [20] |
@@ -171,7 +171,7 @@ The capital stayed at Memphis; the royal cemetery moved along the desert edge fr
 
 **Pepi II** came to the throne aged six. Manetho gives him 94 years and the Turin king list over 90, but his highest contemporary date is "the year after the 31st count" (about year 63), so several Egyptologists now argue for some 64 years [20]. Either way it was long: he probably outlived many heirs, and his successor reigned about a year (unverified) [R1].
 
-**Giza under Khufu: what else a writer can use.** Stone came by boat: the logbook of the inspector Merer, found in 2013 at Wadi al-Jarf on the Red Sea, records a crew of about 40 ferrying Tura limestone to "Akhet-Khufu", the Great Pyramid (documents 5 and 7). The excavated builders' town at Giza, Heit el-Ghurab, is dated c. 2520-2472 BC in document 5, a generation after Khufu: where his own workforce lived is not found. The Sphinx and the two smaller pyramids did not yet exist.
+**Giza under Khufu: what else a writer can use.** Stone came by boat: the logbook of the inspector Merer, found in 2013 at Wadi al-Jarf on the Red Sea, records a crew of about 40 ferrying Tura limestone to "Akhet-Khufu", the Great Pyramid (documents 5 and 7). The excavated builders' town at Giza, Heit el-Ghurab, is dated c. 2520-2472 BC in document 5, a generation after Khufu: where his own workforce lived is not found. Those dates look like the reigns of Khafre and Menkaure on the excavators' own, lower chronology [R4], on which Khufu reigned c. 2551-2528 BC; on the Oxford dates used here the same two reigns are 2558-2503 BC. Do not set "2520-2472" beside "Khufu 2589-2566" as if they were on one scale (unverified: from memory of [R4], not re-checked). The Sphinx and the two smaller pyramids did not yet exist.
 
 **Daily life and belief.** Bread, beer, onions and fish for most; beef at feasts and offerings (documents 1 and 5). An official's afterlife depended on the king: tombs clustered round the royal pyramid, and offerings were "given by the king" [R1].
 
@@ -182,7 +182,7 @@ The capital stayed at Memphis; the royal cemetery moved along the desert edge fr
 | Dynasties 9-10 | Herakleopolis (*Nen-nesu*), near the Faiyum | Founded by Khety (Akhtoy), remembered by Manetho as a cruel king who went mad and was killed by a crocodile [22]; held the north and Middle Egypt (unverified) [R1] |
 | Nomarchs of Asyut | Middle Egypt | A buffer loyal to Herakleopolis; their tombs boast of canals, lower taxes, herds, an army and a fleet (unverified) [R1] |
 | Ankhtifi | Hefat (el-Mo'alla), south of Thebes | "Great Chief" of the nomes of Edfu and Nekhen, general, and a supporter of Herakleopolis; his tomb names a king Ka-nefer-Re (Neferkare); took Edfu from an ally of Thebes; fought the forces of Thebes and Coptos at the fortress of Armant [21]. His exact dates: not found |
-| Dynasty 11 | Thebes (*Waset*) | Intef II began the push north at Abydos and by c. 2060 BC had beaten a rival governor [22] (of Nekhen, unverified). Mentuhotep II defeated Herakleopolis and reunited Egypt: c. 2033 BC in one account (unverified); Shaw starts the reunited kingdom at 2055 BC but ends the Herakleopolitan line at 2025 BC [R1] |
+| Dynasty 11 | Thebes (*Waset*) | Intef II began the push north at Abydos and by c. 2060 BC had beaten a rival governor [22] (of Nekhen, unverified). Mentuhotep II defeated Herakleopolis and reunited Egypt. The year is not known: it is put shortly before his regnal year 39, when he took the name Sematawy, "he who unites the Two Lands" [23]. That is c. 2040 BC in [23], about 2016 BC on Shaw's dates (our arithmetic) and c. 2033 BC in one account (unverified). 2055 BC is his accession, not the reunification: Shaw begins the Middle Kingdom there but ends the Herakleopolitan line at 2025 BC [R1] |
 
 **Famine texts.** Ankhtifi says that "the whole of Upper Egypt died of hunger", to the point of people eating their children, while he sent grain to Nekhen, Edfu, Elephantine and Ombos, gave "bread to the hungry and clothing to the naked", and did what no governor before him had done (translation in [21]). The text is contemporary but it is self-praise; feeding the hungry is a stock claim of governors of this age (unverified) [R1]. Evidence from Elephantine once seemed to show above-average floods in these years (document 1, section 8; not re-checked here). The laments of Ipuwer, often quoted, are no longer dated to this period (unverified) [R1]. See document 1, section 8.
 
@@ -297,7 +297,7 @@ Ideas only: each is tied to a fact above, and inherits that fact's caution.
 3. *The great wall.* 10.5 m high and over 1.6 km round, enclosing 15 ha [15]: a large footprint to plan.
 4. *Stone-vessel hoard.* Over 40,000 vessels, some with earlier kings' names [15]: collect heirlooms as well as make new ones.
 5. *Faience workshop.* Blue tiles that imitate reed matting [15].
-6. *Imhotep* as adviser character: credited with the design by many [15]; his cult as a god is far later.
+6. *Imhotep* as adviser character: credited with the design by many [15]; his cult as a god is far later. His attested title is chancellor: avoid "vizier" and "architect" as titles [24].
 
 **Dahshur and Giza, Dynasty 4 (mission 5)**
 
@@ -327,7 +327,7 @@ Ideas only: each is tied to a fact above, and inherits that fact's caution.
 4. *Hostile neighbours.* Thebes and Coptos attack the fortress of Armant [21]: defence and river-borne troops.
 5. *Uncertain floods.* Lean years as a stress, never the sole cause of the kingdom's end (section 9).
 6. *The governor's boast.* End the mission with a tomb inscription built from the player's deeds, in Ankhtifi's stock phrases: fed the hungry, clothed the naked [21].
-7. *The way out.* Mentuhotep II of Thebes reunites Egypt, c. 2055 BC [R1].
+7. *The way out.* Mentuhotep II of Thebes, king from c. 2055 BC [R1], reunites Egypt later in his reign, some time between about 2040 and 2016 BC (section 9) [23]. Do not give 2055 BC as the year of reunification.
 
 ### 11.3 What a game set in this span must not show
 
@@ -337,7 +337,7 @@ Ideas only: each is tied to a fact above, and inherits that fact's caution.
 | First millennium BC; common only under the Ptolemies | Camels | Donkey caravans [8] | Documents 1, 5 and 8 |
 | Late Period, after 664 BC | Coinage | Rations, and values reckoned in grain or metal by weight | Documents 5 and 8 |
 | First millennium BC | Iron tools | Copper, flint and stone | Document 5 |
-| New Kingdom (first shown c. 1346-1334 BC) | The shaduf, a pivoted pole and bucket for lifting water | Water carried by hand; basin irrigation by the flood | Document 1, section 11 |
+| New Kingdom (first shown in tomb paintings of the Amarna period, c. 1346-1334 BC on the dates of document 1's source; first shown is not first used) | The shaduf, a pivoted pole and bucket for lifting water | Water carried by hand; basin irrigation by the flood | Document 1, section 11 |
 | Ptolemaic period | The animal-driven waterwheel | As above | Document 1 |
 | Not used for freight at any time in this span | Wheeled carts and wagons | Sledges, boats, porters, donkeys | Documents 5, 7 and 8 |
 | Middle to New Kingdom | Bronze as the everyday metal | Arsenical copper | Document 5 |
@@ -389,7 +389,7 @@ Within the span itself:
 | Sneferu's Nubian booty | 200,000 sheep and goats [14]; cattle in other translations (unverified) |
 | Harkhuf's journeys to Yam | Three narrated [18]; a fourth implied by the king's letter (unverified) |
 | Pepi II's reign | 94 years (Manetho), 90 or more (Turin list), about 64 (modern argument) [20] |
-| Reunification | c. 2055 BC [R1][22]; c. 2033 BC (unverified) |
+| Reunification | Year unknown, shortly before Mentuhotep II's year 39 [23]: c. 2040 BC [23]; about 2016 BC on Shaw's reign dates (our arithmetic); c. 2033 BC (unverified). 2055 BC [R1][22] is his accession and the conventional end of the period |
 | Cause of the Old Kingdom's end | Politics, low floods or both; no consensus [20][22] |
 
 **Not found**
@@ -402,7 +402,7 @@ Within the span itself:
 - First dates in Egypt for the sail, the potter's wheel and the plough.
 - What ordinary houses, diet and burials were like in a provincial town of c. 2150 BC: the texts are governors' boasts.
 
-**Cautions on the sources.** Thirteen of the 22 sources are Wikipedia pages: adequate for a first draft, not for a final check. Two statements in those pages were deliberately not used because they look wrong: wheat and barley at Wadi Kubbaniya, and sorghum grown at Merimde (unverified). Figures on royal monuments (Narmer's macehead, Sneferu's annals) are boasts. Section 9's judgement and all of section 11 are ours.
+**Cautions on the sources.** Thirteen of the first 22 sources, and all four added in the fact-check, are Wikipedia pages: adequate for a first draft, not for a final check. Two statements in those pages were deliberately not used because they look wrong: wheat and barley at Wadi Kubbaniya, and sorghum grown at Merimde (unverified). Figures on royal monuments (Narmer's macehead, Sneferu's annals) are boasts. Section 9's judgement and all of section 11 are ours.
 
 ## Sources
 
@@ -418,7 +418,7 @@ Sources 1 and 10 to 22 were opened by the first researcher on or before 23 Decem
 8. Rossel, S. and others (2008), "Domestication of the donkey: timing, processes, and indicators", *Proceedings of the National Academy of Sciences* 105. Abstract. https://doi.org/10.1073/pnas.0709692105
 9. Aziz, A. M., Friedman, R. and Attia, T. (2026), "Unveiling hidden prehistoric structure via high-resolution GPR survey at Hierakonpolis, Aswan, Egypt", *Scientific Reports* 16, published 16 July 2026. Full text (introduction and discussion). https://doi.org/10.1038/s41598-026-58177-8
 10. Wikipedia, "Prehistoric Egypt" (first part of the page only; also reached through the titles "Faiyum A culture" and "Buto-Maadi culture"). https://en.wikipedia.org/wiki/Prehistoric_Egypt
-11. Wikipedia, "Nekhen". https://en.wikipedia.org/wiki/Nekhen
+11. Wikipedia, "Nekhen" (on 24 December 2026 this title redirects to "Hierakonpolis", which was re-read for the fact-check). https://en.wikipedia.org/wiki/Nekhen
 12. Wikipedia, "Narmer". https://en.wikipedia.org/wiki/Narmer
 13. Wikipedia, "Ancient Egyptian retainer sacrifices". https://en.wikipedia.org/wiki/Ancient_Egyptian_retainer_sacrifices
 14. Wikipedia, "Sneferu". https://en.wikipedia.org/wiki/Sneferu
@@ -430,6 +430,10 @@ Sources 1 and 10 to 22 were opened by the first researcher on or before 23 Decem
 20. Wikipedia, "Pepi II Neferkare". https://en.wikipedia.org/wiki/Pepi_II_Neferkare
 21. Wikipedia, "Ankhtifi" (quotes the tomb text after Vandier 1950). https://en.wikipedia.org/wiki/Ankhtifi
 22. Wikipedia, "First Intermediate Period of Egypt". https://en.wikipedia.org/wiki/First_Intermediate_Period_of_Egypt
+23. Wikipedia, "Mentuhotep II" (opened for the fact-check of 24 December 2026). https://en.wikipedia.org/wiki/Mentuhotep_II
+24. Wikipedia, "Imhotep" (opened for the fact-check of 24 December 2026). https://en.wikipedia.org/wiki/Imhotep
+25. Wikipedia, "Diary of Merer" (opened for the fact-check of 24 December 2026). https://en.wikipedia.org/wiki/Diary_of_Merer
+26. Wikipedia, "Khufu" (opened for the fact-check of 24 December 2026). https://en.wikipedia.org/wiki/Khufu
 
 ## Standard references (not re-read for this document)
 
@@ -445,3 +449,27 @@ Relied on from memory. [R2] to [R5] and [R7] to [R10] were identified by the sec
 - [R8] Dreyer, G. (1998), *Umm el-Qaab I: Das prädynastische Königsgrab U-j und seine frühen Schriftzeugnisse*. Philipp von Zabern. The title is confirmed by the reference list of [7].
 - [R9] Williams, B. B. (1986), *The A-Group Royal Cemetery at Qustul: Cemetery L*. Oriental Institute, Chicago.
 - [R10] Brunton, G. and Caton-Thompson, G. (1928), *The Badarian Civilisation and Predynastic Remains near Badari*. British School of Archaeology in Egypt.
+
+## Verification log
+
+Fact-check of 24 December 2026: 15 claims or groups of claims were checked, first those behind the designer's rulings for missions 1 to 6, then those most likely to be wrong. Ten web requests were made: the abstracts of [2], [5], [6], [8] and [9] through Europe PMC, the full text of [1], and the source text of six Wikipedia pages. One request (a second route to the full text of [1]) failed and was not retried. Most checks could only be made against the source the document already used or against another Wikipedia page: where that is so, the verdict says it.
+
+| Claim | Verdict | Source checked |
+|---|---|---|
+| Mission 1. In the Faiyum, crops and herd animals appear from c. 5400 BC, yet fish dominate the bones at Kom K and Kom W (4850-4250 BC), as since c. 7350 BC; elsewhere only a few sheep or goat bones in the 6th millennium | Confirmed | Abstract of [5] |
+| Mission 2. Nekhen: 5,000 to 10,000 people from c. 3400 BC; brewery residues of c. 3500-3400 BC; a menagerie of c. 3500 BC; the painted Tomb 100 | Confirmed against the same page the document used; not checked elsewhere | Source text of [11] |
+| Mission 2. Nekhen "the largest settlement on the Nile by 3700 BC" | Softened. The abstract of [9] says "a major population and political center"; the superlative is in the part of [9] that was not re-opened | Abstract of [9] |
+| Mission 2. The 2026 radar survey: the paper exists; the wall runs a further 18 m; it probably also kept out floodwater | Confirmed. Length already dug corrected from "nearly 50 m" to about 50 m ("over 50 m" in the abstract) | Abstract of [9] |
+| Mission 3. Radiocarbon: accession of Aha 3111-3045 BC (68%); 600 to 700 years from the end of the Badarian to the first king; the other accession dates in section 7 | Confirmed. The 95% range for Aha is wider, 3218-3035 BC; the median is 3085 BC | Full text of [1] |
+| Mission 4. The Step Pyramid: a mastaba 63 m square, then four steps, then six; 62.5 m high; base 109 by 121 m; 330,400 m³; wall 10.5 m high; 15 ha; over 40,000 stone vessels; faience tiles; the Gisr el-Mudir may be older | Confirmed against the same page the document used (it cites Verner, Lehner and Lauer); not checked elsewhere | Source text of [15] |
+| Mission 4. "Djoser's vizier Imhotep" designed it | Corrected. His attested title is chancellor; the design is credited to him on later legend | Source text of [24] |
+| Mission 4. Djoser's reign began between 2691 and 2625 BC by radiocarbon | Confirmed | Abstract of [2] |
+| Mission 5. Khufu 2589-2566 BC, so c. 2570 BC is inside his reign | Confirmed on the dates used here. Two cautions added: a low chronology puts him at c. 2509-2483 BC, and Merer's logbook is dated to his year 26, against a reign of 23 years | Source text of [25] and [26] |
+| Mission 5. Merer's logbook: found in 2013 at Wadi al-Jarf; about 40 men; Tura limestone to "Akhet-Khufu" | Confirmed. The same page says the stone was probably casing, in the last years of the reign | Source text of [25] |
+| Mission 5. The workers' town dated c. 2520-2472 BC, "a generation after Khufu" | Uncertain. The dates appear to be on a different chronology from the one used here; a warning is added, marked (unverified) | Not checked on the web; memory of [R4] |
+| Mission 6 and the summary. "Reunification of Egypt in c. 2055 BC" | Corrected. 2055 BC is Mentuhotep II's accession; the reunification came later, shortly before his year 39 | Source text of [23] |
+| Resin-treated wrappings at Mostagedda; ten load-carrying donkeys at Abydos about 5,000 years ago | Confirmed | Abstracts of [6] and [8] |
+| Servants' graves: Aha 35 and 12; Djer 318 and 269, or 569; Djet 174; Den about 230; Qa'a about 30 | Confirmed against the same page the document used; not checked elsewhere | Source text of [13] |
+| Section 11.3. The shaduf "first shown c. 1346-1334 BC" | Confirmed as the statement of document 1's source, with a caution added: the dates are that author's for the Amarna period, and first shown is not first used | Document 1, sources [1] and [19] there |
+
+**Still uncertain after this check.** Everything marked (unverified) above, in particular the four passages whose sources were lost (Nabta Playa, the Badarian, the Abydos tombs, Qustul); the founding of Memphis; the dates of the workers' town at Giza; and the date of the Nekhen ceremonial court.

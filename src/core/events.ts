@@ -5,9 +5,11 @@
 // This file imports none of the other world modules (ma'at, knowledge, trade, great works, goals), so
 // each of them can write to the log through it without an import cycle. That is why the ma'at changes
 // of requests and cards are pushed here directly instead of through maat.addMaatMod.
+import { NEED_ORDER } from '../content/houses';
 import { dayOfYear, seasonOf, yearOf } from './calendar';
 import { K } from './constants';
 import { foodDays, hasGoods, storeUsed, takeStock } from './economy';
+import { declineWarningDays, NEED_BIT, needsMask } from './needs';
 import { inReach, reachFactor, reachOfBuilding } from './pathing';
 import { hash01, rand, randInt } from './rng';
 import {
@@ -22,6 +24,7 @@ import {
   Feature,
   type GameState,
   type GoodId,
+  type NeedId,
   type PaintTool,
   type RequestDef,
   type SimContext,
@@ -401,6 +404,7 @@ const SERIOUS = {
   unpaidRations: 85,
   noWater: 80,
   homeless: 75,
+  decline: 72,
   floodDamage: 70,
   requestDueSoon: 65,
   lowFood: 60,
@@ -430,8 +434,10 @@ interface Found {
 class AlertList {
   readonly found: Found[] = [];
 
-  add(rank: number, kind: AlertKind, n: number, tile = -1): void {
-    this.found.push({ rank, alert: { kind, tile, n } });
+  add(rank: number, kind: AlertKind, n: number, tile = -1, need?: NeedId): void {
+    const alert: Alert = { kind, tile, n };
+    if (need !== undefined) alert.need = need;
+    this.found.push({ rank, alert });
   }
 
   /** The most serious first; equal ranks keep the order in which they were found. */
@@ -466,6 +472,40 @@ function peopleAlerts(s: GameState, ctx: SimContext, list: AlertList): void {
   );
   const first = dry[0];
   if (first) list.add(SERIOUS.noWater, 'noWater', dry.length, centreTile(s, first));
+  declineAlert(s, ctx, list);
+}
+
+/** The needs of its present rank that a home went without today, as bits. */
+function needsLacking(ctx: SimContext, b: Building): number {
+  const level = ctx.content.houseLevels[(b.level ?? 1) - 1];
+  return level ? needsMask(level.needs) & ~(b.needsMet ?? 0) : 0;
+}
+
+/**
+ * Warns while homes have gone without a need of their rank for more than a third of the time it
+ * takes them to fall back, and names the need most of them lack. Before, the first the player knew
+ * of it was a third of the people turned out of their homes.
+ */
+function declineAlert(s: GameState, ctx: SimContext, list: AlertList): void {
+  const warnAfter = declineWarningDays(s);
+  const inDanger = s.buildings.filter(
+    (b) => b.type === 'house' && b.built >= 1 && -(b.needDays ?? 0) > warnAfter && needsLacking(ctx, b) !== 0,
+  );
+  if (inDanger.length === 0) return;
+  // The need most homes lack; where two are lacked by as many, the more basic one (earlier in the order).
+  let worst: NeedId | undefined;
+  let most = 0;
+  for (const need of NEED_ORDER) {
+    const homes = inDanger.filter((b) => (needsLacking(ctx, b) & NEED_BIT[need]) !== 0).length;
+    if (homes > most) {
+      most = homes;
+      worst = need;
+    }
+  }
+  if (worst === undefined) return;
+  const bit = NEED_BIT[worst];
+  const show = inDanger.find((b) => (needsLacking(ctx, b) & bit) !== 0) ?? inDanger[0];
+  list.add(SERIOUS.decline, 'decline', inDanger.length, show ? centreTile(s, show) : -1, worst);
 }
 
 function workAlerts(s: GameState, ctx: SimContext, list: AlertList): void {

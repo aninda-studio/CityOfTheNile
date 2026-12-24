@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
+import { tr } from '../../../src/content/text';
 import { K } from '../../../src/core/constants';
 import { goalFailed, lossReason, prestigeOf, rankOf, updateObjectives } from '../../../src/core/objectives';
-import type { GoalDef, GoalState, MissionDef } from '../../../src/core/types';
+import { hudView } from '../../../src/core/selectors';
+import { goalViews } from '../../../src/core/selectors2';
+import type { GoalDef, GoalState, LossReason, MissionDef } from '../../../src/core/types';
 import { add, addHome, fxCount, type World, world } from './helpers2';
 
 const YEAR = K.daysPerYear;
@@ -261,7 +264,8 @@ describe('goals of each kind', () => {
     expect(g.done).toBe(false);
     expect(goalFailed(g)).toBe(true);
     expect(g.progress).toBe(0.5);
-    expect(w.s.outcome).toBe('playing');
+    // A main goal that can no longer be reached ends the mission (see 'losing').
+    expect(w.s.outcome).toBe('lost');
     expect(fxCount(w.s, 'goal')).toBe(0);
   });
 
@@ -391,6 +395,87 @@ describe('losing', () => {
     expect(w.s.outcome).toBe('lost');
     expect(lossReason(w.s)).toBe('maat');
     expect(w.s.events.log.at(-1)?.key).toBe('log.lost.maat');
+  });
+
+  it('when a main goal can no longer be reached: its year has passed', () => {
+    // The old trap: the player could play on for years towards a win that was out of reach.
+    const w = goalWorld({ k: 'before', year: 2, goal: { k: 'population', n: 50 } }, { lastYear: 10 });
+    addHome(w, 0, 0, 25);
+    w.s.day = 2 * YEAR - 1;
+    updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('playing');
+    expect(hudView(w.s, w.ctx).lossReason).toBe(null);
+    expect(goalViews(w.s, w.ctx)[0]).toMatchObject({ done: false, failed: false });
+    w.s.day = 2 * YEAR;
+    updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('lost');
+    expect(lossReason(w.s)).toBe('goal');
+    expect(fxCount(w.s, 'lost')).toBe(1);
+    expect(w.s.events.log.at(-1)?.key).toBe('log.lost.goal');
+    // The end screen has the reason from the heads-up view, and the goals panel marks the goal.
+    const hud = hudView(w.s, w.ctx);
+    expect(hud.outcome).toBe('lost');
+    expect(hud.lossReason).toBe('goal');
+    expect(tr(`log.lost.${hud.lossReason}`)).toBe('A goal can no longer be reached. The mission is lost.');
+    expect(goalViews(w.s, w.ctx)[0]).toMatchObject({ done: false, failed: true, line: { tone: 'bad' } });
+  });
+
+  it('when a main goal can no longer be reached: its request was missed', () => {
+    const w = goalWorld({ k: 'deliver', request: 'residence' });
+    addHome(w, 0, 0, 25);
+    w.s.events.requests.push({ id: 'residence', good: 'grain', n: 50, dueDay: 90, state: 'open' });
+    updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('playing');
+    w.s.events.requests[0].state = 'missed';
+    updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('lost');
+    expect(lossReason(w.s)).toBe('goal');
+  });
+
+  it('but not when it is a mastery goal that can no longer be reached', () => {
+    const late: GoalDef = { k: 'before', year: 1, goal: { k: 'population', n: 500 } };
+    const w = goalWorld(goal, { mastery: [late] });
+    addHome(w, 0, 0, 25);
+    w.s.day = YEAR;
+    updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('playing');
+    const views = goalViews(w.s, w.ctx);
+    expect(views.map((v) => v.failed)).toEqual([false, true]);
+    // The main goal can still be reached, and the mission won.
+    addHome(w, 4, 0, 25);
+    updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('won');
+    expect(hudView(w.s, w.ctx).lossReason).toBe(null);
+  });
+
+  it('not for a goal reached in time, however late the others are', () => {
+    const early: GoalDef = { k: 'before', year: 1, goal: { k: 'population', n: 20 } };
+    const w = world({ goals: [early, goal] });
+    addHome(w, 0, 0, 25);
+    w.s.day = YEAR - 1;
+    updateObjectives(w.s, w.ctx);
+    w.s.day = 3 * YEAR;
+    updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('playing');
+    expect(goalViews(w.s, w.ctx).map((v) => [v.done, v.failed])).toEqual([
+      [true, false],
+      [false, false],
+    ]);
+  });
+
+  it('says that time ran out, not that a goal failed, when both happen on the same day', () => {
+    const w = goalWorld({ k: 'before', year: 2, goal: { k: 'population', n: 50 } }, { lastYear: 2 });
+    addHome(w, 0, 0, 25);
+    w.s.day = 2 * YEAR;
+    updateObjectives(w.s, w.ctx);
+    expect(lossReason(w.s)).toBe('time');
+  });
+
+  it('gives each reason for a loss its own sentence', () => {
+    const reasons: Record<LossReason, true> = { empty: true, time: true, maat: true, goal: true };
+    const sentences = Object.keys(reasons).map((why) => tr(`log.lost.${why}`));
+    expect(new Set(sentences).size).toBe(4);
+    for (const sentence of sentences) expect(sentence).toMatch(/^[A-Z].*The mission is lost\.$/);
   });
 
   it('ends the judging: nothing is reached or told after a loss', () => {

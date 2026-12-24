@@ -9,7 +9,7 @@ import { dayOfYear, yearOf } from './calendar';
 import { K } from './constants';
 import { foodDays } from './economy';
 import { logEvent } from './events';
-import type { BuildingId, GameState, GoalDef, GoalState, SimContext } from './types';
+import type { BuildingId, GameState, GoalDef, GoalState, LossReason, SimContext } from './types';
 
 /** Nobody left in the settlement loses the mission, but not in the first days while people settle in. */
 const EMPTY_LOSES_AFTER_DAY = 60;
@@ -24,8 +24,8 @@ const FAILED = -1;
 const FLAG_LOSS = 'lostWhy';
 
 /** Why a mission was lost, as kept in the event flags. */
-export const LOSS = { empty: 1, time: 2, maat: 3 } as const;
-export type LossReason = keyof typeof LOSS;
+export const LOSS: Record<LossReason, number> = { empty: 1, time: 2, maat: 3, goal: 4 };
+export type { LossReason };
 
 // ---------------------------------------------------------------- standing
 
@@ -191,18 +191,33 @@ function maatLostTooLong(s: GameState): boolean {
   return low >= MAAT_LOST_DAYS;
 }
 
+/**
+ * True if a main goal can no longer be reached. The mission cannot be won after that, so it ends at
+ * once and says why; before, the player could play on for years towards a win that was out of reach.
+ * Mastery goals are extras: one of those failing ends nothing.
+ */
+function mainGoalFailed(s: GameState, ctx: SimContext): boolean {
+  return ctx.mission.goals.some((_, i) => {
+    const g = s.goals[i];
+    return g !== undefined && goalFailed(g);
+  });
+}
+
 function lossToday(s: GameState, ctx: SimContext): LossReason | null {
   const maatLost = maatLostTooLong(s);
   if (s.day > EMPTY_LOSES_AFTER_DAY && s.people + s.homeless <= 0) return 'empty';
   if (ctx.mission.lastYear > 0 && yearOf(s.day) > ctx.mission.lastYear) return 'time';
-  return maatLost ? 'maat' : null;
+  if (maatLost) return 'maat';
+  return mainGoalFailed(s, ctx) ? 'goal' : null;
 }
+
+const LOSS_REASONS: readonly LossReason[] = ['empty', 'time', 'maat', 'goal'];
 
 /** Why the mission was lost, or null if it was not. */
 export function lossReason(s: GameState): LossReason | null {
   if (s.outcome !== 'lost') return null;
   const code = s.events.flags[FLAG_LOSS];
-  return code === LOSS.empty ? 'empty' : code === LOSS.time ? 'time' : code === LOSS.maat ? 'maat' : null;
+  return LOSS_REASONS.find((why) => LOSS[why] === code) ?? null;
 }
 
 function win(s: GameState): void {

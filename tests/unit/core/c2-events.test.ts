@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it, vi } from 'vitest';
+import { tr } from '../../../src/content/text';
 import { K } from '../../../src/core/constants';
 import {
   answerCard,
@@ -13,6 +14,8 @@ import {
   tutorialNext,
   updateEvents,
 } from '../../../src/core/events';
+import { needsMask } from '../../../src/core/needs';
+import { alertLine } from '../../../src/core/selectors';
 import type { CardDef, Content, MissionDef, RequestDef, TutorialStepDef } from '../../../src/core/types';
 import { add, addHome, fxCount, OUT, resetReach, setReach, type World, world } from './helpers2';
 
@@ -358,6 +361,81 @@ describe('alerts', () => {
     expect(kinds(w)).toEqual([]);
     runTo(w, 30);
     expect(w.s.events.alerts).toEqual([{ kind: 'request', tile: -1, n: 30 }]);
+  });
+
+  it('warn that homes will fall back once a third of their patience is gone, naming the need most lack', () => {
+    const w = town();
+    const first = addHome(w, 0, 0, 6, 2);
+    const second = addHome(w, 4, 0, 6, 2);
+    const third = addHome(w, 8, 0, 9, 3);
+    w.s.stock.grain = 100;
+    first.needsMet = needsMask(['water', 'food1', 'food2']); // no pottery
+    second.needsMet = needsMask(['water', 'food1', 'pottery']); // no second food
+    third.needsMet = needsMask(['water', 'food1', 'food2', 'linen', 'rations', 'shrine']); // no pottery
+    // Patience is thirty days at standard: ten days of going without are not yet more than a third.
+    first.needDays = -10;
+    second.needDays = -10;
+    third.needDays = -10;
+    runTo(w, 1);
+    expect(kinds(w)).toEqual([]);
+    second.needDays = -11;
+    runTo(w, 2);
+    expect(w.s.events.alerts).toEqual([{ kind: 'decline', tile: 1 * 48 + 5, n: 1, need: 'food2' }]);
+    first.needDays = -11;
+    third.needDays = -29;
+    runTo(w, 3);
+    // Two of the three lack pottery: that is the need named, and the first such home the place shown.
+    expect(w.s.events.alerts).toEqual([{ kind: 'decline', tile: 1 * 48 + 1, n: 3, need: 'pottery' }]);
+    // A home whose needs are met again is out of danger at once, whatever its count still says.
+    first.needsMet = needsMask(['water', 'food1', 'food2', 'pottery']);
+    third.needsMet = needsMask(['water', 'food1', 'food2', 'pottery', 'linen', 'rations', 'shrine']);
+    runTo(w, 4);
+    expect(w.s.events.alerts).toEqual([{ kind: 'decline', tile: 1 * 48 + 5, n: 1, need: 'food2' }]);
+  });
+
+  it('warn of a hut that goes without, and name the more basic need when two are lacked alike', () => {
+    const w = town();
+    const hut = addHome(w, 0, 0, 4);
+    w.s.stock.grain = 100;
+    hut.needsMet = 0; // neither water nor food reaches it
+    hut.needDays = -11;
+    runTo(w, 1);
+    expect(w.s.events.alerts).toContainEqual({ kind: 'decline', tile: 1 * 48 + 1, n: 1, need: 'water' });
+    hut.needsMet = needsMask(['water']);
+    runTo(w, 2);
+    expect(w.s.events.alerts).toEqual([{ kind: 'decline', tile: 1 * 48 + 1, n: 1, need: 'food1' }]);
+  });
+
+  it('warn sooner on a hard game, where patience is shorter, and later on a gentle one', () => {
+    for (const [difficulty, days] of [
+      ['hard', 8],
+      ['standard', 11],
+      ['gentle', 16],
+    ] as const) {
+      const w = town();
+      w.s.difficulty = difficulty;
+      const home = addHome(w, 0, 0, 6, 2);
+      w.s.stock.grain = 100;
+      home.needsMet = needsMask(['water', 'food1', 'food2']);
+      home.needDays = -(days - 1);
+      runTo(w, 1);
+      expect(kinds(w), difficulty).toEqual([]);
+      home.needDays = -days;
+      runTo(w, 2);
+      expect(kinds(w), difficulty).toEqual(['decline']);
+    }
+  });
+
+  it('give every alert as a line of text, the need by its name', () => {
+    expect(alertLine({ kind: 'lowFood', tile: -1, n: 12 })).toEqual({
+      key: 'alert.lowFood',
+      args: { n: 12 },
+    });
+    const line = alertLine({ kind: 'decline', tile: 49, n: 3, need: 'pottery' });
+    expect(line).toEqual({ key: 'alert.decline', args: { n: 3, need: 'need.pottery' } });
+    expect(tr(line.key, line.args)).toBe(
+      'Homes going without something they need: 3. They will soon fall back or lose people. Most lack: Pottery.',
+    );
   });
 
   it('tell of hands that are missing, but not during a stoppage', () => {

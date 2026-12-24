@@ -184,13 +184,13 @@ EACH MISSION HAS
 A mission should take a player 20 to 50 minutes and offer real choices of where and when to build.`
 
 const M1 = `${RULES}
-YOUR PACKAGE: missions 1 to 4. A farming village in the northern valley c. 5000 BC (guided: it teaches homes, fields, the flood and storing grain, step by step); Nekhen c. 3500 BC; Inebu-hedj, the White Walls, c. 3100 BC by tradition; Saqqara under Djoser c. 2650 BC. Period document: docs/research/egypt/02-origins-to-old-kingdom.md.
+YOUR PACKAGE: missions 1 to 4. A farming village in the north c. 4500 BC (guided: it teaches homes, fields, the flood and storing grain, step by step); Nekhen c. 3500 BC; Inebu-hedj, the White Walls, c. 3100 BC by tradition; Saqqara under Djoser c. 2650 BC. Period document: docs/research/egypt/02-origins-to-old-kingdom.md.
 ${MISSION_COMMON}
 
 OWN: src/content/missions/m1-village.ts, m2-nekhen.ts, m3-white-walls.ts, m4-saqqara.ts, src/content/missions/sources.ts (MISSION_SOURCES), src/content/index.ts (register the missions after the dev mission; keep everything else), src/content/text/missions-a.en.ts (and add it to src/content/text/index.ts), tests/unit/missions/m1-4.test.ts, docs/design/notes/missions.md. You may improve src/bots/*.
 ${TUNE}
 
-WHAT THE RESEARCH HAS ALREADY CHANGED (the designer's rulings; follow them unless the documents give you a better-supported choice, and say so if they do):
+WHAT THE RESEARCH HAS ALREADY CHANGED (the designer's rulings; docs/design/notes/designer-rulings.md has the full and latest list, including what the fact-check of the research changed: it wins over this summary; follow the rulings unless the documents give you a better-supported choice, and say so if they do):
 - Mission 1: the first farming villages lived mainly on fish, with crops adding food that can be stored; there was no mud brick, no metal and no named gods. So fishing comes first and fields second, grain goes into storage pits or a simple granary, homes stay reed huts, and the goal is to come through three floods, one of them poor, on what was stored.
 - Mission 2: no writing and no named ruler yet; the brewery, the oval ceremonial court and the leaders' cemetery are the well-evidenced things.
 - Mission 3: the founding of Memphis as Inebu-hedj rests on later tradition, not on contemporary record: tell it as tradition ("it is said that..."), and take the date from the research (it suggests c. 3100 BC).
@@ -201,16 +201,16 @@ The first mission is a new player's first ten minutes: its tutorial steps must t
 Finish with the checks named in the rules, then the report (name each mission's goals in the summary).`
 
 const M2 = `${RULES}
-YOUR PACKAGE: missions 5 to 8 and free building. Giza under Khufu c. 2570 BC; Upper Egypt in the lean years c. 2150 BC; the Faiyum under Senusret II c. 1880 BC; Waset (Thebes) under Hatshepsut c. 1470 BC. Period documents: docs/research/egypt/02-origins-to-old-kingdom.md (missions 5 and 6), 03-middle-and-new-kingdom.md (missions 7 and 8), and 07-monuments-and-construction.md for the great works. Missions 1 to 4 are written (src/content/missions/, docs/design/notes/missions.md): read one of them and its test first and follow the same pattern.
+YOUR PACKAGE: missions 5 to 8 and free building. Giza under Khufu c. 2570 BC; Upper Egypt in the lean years c. 2150 BC; the Faiyum under Senusret II c. 1875 BC; Waset (Thebes) under Hatshepsut c. 1470 BC. Period documents: docs/research/egypt/02-origins-to-old-kingdom.md (missions 5 and 6), 03-middle-and-new-kingdom.md (missions 7 and 8), and 07-monuments-and-construction.md for the great works. Missions 1 to 4 are written (src/content/missions/, docs/design/notes/missions.md): read one of them and its test first and follow the same pattern.
 ${MISSION_COMMON}
 
 OWN: src/content/missions/m5-giza.ts, m6-lean-years.ts, m7-faiyum.ts, m8-waset.ts, free.ts, src/content/missions/sources.ts (add to it), src/content/index.ts (register them), src/content/text/missions-b.en.ts (and add it to src/content/text/index.ts), tests/unit/missions/m5-8.test.ts, docs/design/notes/missions.md (add to it). You may improve src/bots/*.
 ${TUNE}
 
-WHAT THE RESEARCH HAS ALREADY CHANGED (the designer's rulings; follow them unless the documents give you a better-supported choice, and say so if they do):
+WHAT THE RESEARCH HAS ALREADY CHANGED (the designer's rulings; docs/design/notes/designer-rulings.md has the full and latest list, including what the fact-check of the research changed: it wins over this summary; follow the rulings unless the documents give you a better-supported choice, and say so if they do):
 - Mission 5: date it c. 2570 BC, inside Khufu's reign on the chronology the research uses; no Sphinx and no later pyramids on the plateau; where Khufu's own builders lived has not been found, so the workers' town is inferred from the later one.
 - Mission 6: the end of the Old Kingdom was a loosening of central rule with several causes; poor floods are one strain among others, never the whole story. The town stands on its own granaries, and may help or refuse its neighbours.
-- Mission 7: the research ties the Faiyum works to Senusret II and Amenemhat III, not to the king of c. 1850 BC. Set it under Senusret II (c. 1880 BC), with the planned town Hetep-Senusret (Lahun) as the town to found, and use Egyptian names, not the later Greek ones. The dikes, sluices and area gained are game design, not record: say so in the card.
+- Mission 7: the research ties the Faiyum works to Senusret II and Amenemhat III, not to the king of c. 1850 BC. Set it under Senusret II (c. 1875 BC), with the planned town Hetep-Senusret (Lahun) as the town to found, and use Egyptian names, not the later Greek ones. The dikes, sluices and area gained are game design, not record: say so in the card.
 - Mission 8: Hatshepsut's Waset has no shaduf (it is first shown more than a century later) and none of the later temples and colossi; the goals follow the record: the terraced temple under way, then the obelisks.
 - The shaduf therefore belongs to no mission of this version: allow it in free building only.
 
@@ -229,7 +229,7 @@ DO
 1. History notes: for each building (b.<id>.h), each discovery (disc.<id>.h), each good that needs one (good.<id>.h) and each great work, one to three plain sentences on what is known and, where it matters, what is uncertain or simplified in the game (for example: when the shaduf appears; that pyramid builders were paid and fed crews of Egyptians, not slaves; that "deben" is a measure of value, not a coin; that ancient melodies are lost). Only what the research supports.
 2. src/content/sources.ts: export const SOURCES: the works the game's history rests on, grouped by subject, as short citations taken from the research documents' source lists (author, title, year; no links needed), for the About screen.
 3. The accuracy pass: read every English text table and every mission file as a critical historian. List each statement of historical fact in history-check.md with the research section that supports it, or mark it unsupported; then correct or soften every unsupported or wrong statement in the text itself. Look for anachronisms in what each mission allows (things the period did not have) and fix them. Look for anything that states belief as fact, and for names in forms the research warns against.
-4. A test that every building and discovery has a history note, that every mission has the three parts of its history card, its afterword and at least two sources, and that no text contains the pitfalls' tell-tale words (the test lists them; for example "slave" beside "pyramid", "camel", "coin").
+4. A test that every building and discovery has a history note, that every mission has the three parts of its history card, its afterword and at least two sources, and that no text contains the pitfalls' tell-tale words (the test lists them; for example "slave" beside "pyramid", "camel", "coin", "pharaoh" in any mission's text). Read docs/design/notes/designer-rulings.md first: its last section lists what the fact-check of the research changed and what the game must not state as fact.
 
 Finish with the checks named in the rules, then the report (say how many statements you checked, how many you corrected, and name the most serious).`
 

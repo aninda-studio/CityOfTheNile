@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sound test page</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #241b14;
+        font: 15px/1.4 system-ui, sans-serif;
+        color: #f4ead8;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 4px 0 2px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 18px 0 6px;
+        color: #ffd75e;
+      }
+      p {
+        margin: 4px 0;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 8px;
+        background: rgba(20, 14, 10, 0.78);
+        color: inherit;
+        font: inherit;
+      }
+      button[aria-pressed="true"] {
+        background: #ffd75e;
+        color: #1a120c;
+      }
+      label {
+        display: grid;
+        grid-template-columns: 9em 1fr 3.5em;
+        gap: 8px;
+        align-items: center;
+        min-height: 36px;
+      }
+      label.tick {
+        display: inline-flex;
+        margin-right: 16px;
+      }
+      input[type="range"] {
+        width: 100%;
+      }
+      #status {
+        color: #cfe7d0;
+      }
+      #report {
+        white-space: pre;
+        overflow-x: auto;
+        font: 12px/1.35 ui-monospace, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sound test page</h1>
+      <p>Every sound of the game is made in code. Nothing is heard until “Start sound” is pressed.</p>
+      <p id="status">Sound is off.</p>
+      <div class="row">
+        <button type="button" id="unlock">Start sound</button>
+        <button type="button" id="suspend">Put the app away</button>
+        <button type="button" id="resume">Come back</button>
+      </div>
+      <h2>Effects</h2>
+      <div class="row" id="effects"></div>
+      <h2>Scene</h2>
+      <div class="row" id="seasons"></div>
+      <div id="dials"></div>
+      <div id="ticks"></div>
+      <h2>Volume</h2>
+      <div id="volumes"></div>
+      <h2>Measured</h2>
+      <div class="row"><button type="button" id="measure">Measure everything</button></div>
+      <output id="report"></output>
+    </main>
+    <script type="module" src="/src/dev/audio-page.ts"></script>
+  </body>
+</html>

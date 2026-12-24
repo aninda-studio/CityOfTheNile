@@ -72,12 +72,15 @@ export function storeUsed(s: GameState, ctx: SimContext, cls: StoreClass): numbe
   return n;
 }
 
-/** Adds up to `n` of a good, as far as the stores have room. Returns the amount added. */
+/**
+ * Adds up to `n` of a good, as far as the stores have room and, for a made food, as far as its share
+ * of the food stores allows (`madeFoodRoom`). Returns the amount added.
+ */
 export function addStock(s: GameState, ctx: SimContext, good: GoodId, n: number): number {
   if (n <= 0) return 0;
   const cls = ctx.content.goods[good].store;
   const room = Math.max(0, s.capacity[cls] - storeUsed(s, ctx, cls));
-  const add = Math.min(n, room);
+  const add = Math.min(n, room, madeFoodRoom(s, ctx, good));
   s.stock[good] += add;
   return add;
 }
@@ -287,15 +290,38 @@ function efficiencyOf(s: GameState, ctx: SimContext, b: Building, def: BuildingD
   return eff > 0 && def.usesTools ? eff * workWithTools(s, b.staff) : eff;
 }
 
+/** True for a food that is made all year round and not harvested: every good in the food stores but grain. */
+export function isMadeFood(ctx: SimContext, good: GoodId): boolean {
+  return good !== 'grain' && ctx.content.goods[good].store === 'food';
+}
+
+/** Units of made food (everything in the food stores but grain) now in store. */
+export function madeFoodInStore(s: GameState, ctx: SimContext): number {
+  let n = 0;
+  for (const g of GOOD_IDS) if (isMadeFood(ctx, g)) n += s.stock[g];
+  return n;
+}
+
+/**
+ * Room the food stores still give to the made foods taken together: they may fill three quarters and
+ * no more, so that the grain harvest always finds a quarter of the granaries kept for it, however many
+ * kinds of made food the settlement has.
+ */
+export function madeFoodTotalRoom(s: GameState, ctx: SimContext): number {
+  return Math.max(0, s.capacity.food * K.madeFoodTotalMax - madeFoodInStore(s, ctx));
+}
+
 /**
  * Room the food stores still give to one food that workplaces make (fish, vegetables, meat, dates,
- * bread and beer). Each may fill only a share of the granaries: the rest is kept for the harvest,
- * which comes all at once and would otherwise find the stores full of fish and be left to rot.
- * Grain is never held back, nor is any good outside the food stores.
+ * bread and beer). Each may fill only a share of the granaries, and all of them together a larger
+ * share: the rest is kept for the harvest, which comes all at once and would otherwise find the
+ * stores full of fish and be left to rot. Grain is never held back, nor is any good outside the food
+ * stores.
  */
 export function madeFoodRoom(s: GameState, ctx: SimContext, good: GoodId): number {
-  if (good === 'grain' || ctx.content.goods[good].store !== 'food') return Number.POSITIVE_INFINITY;
-  return Math.max(0, s.capacity.food * K.madeFoodShareMax - s.stock[good]);
+  if (!isMadeFood(ctx, good)) return Number.POSITIVE_INFINITY;
+  const own = Math.max(0, s.capacity.food * K.madeFoodShareMax - s.stock[good]);
+  return Math.min(own, madeFoodTotalRoom(s, ctx));
 }
 
 /** The most cycles the stores allow: inputs to hand, and room for what would be made. */

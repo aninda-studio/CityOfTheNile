@@ -16,6 +16,7 @@ import {
   GOOD_IDS,
   type GoalDef,
   LABOUR_CATEGORIES,
+  type LossReason,
   type MaatPart,
   Terrain,
   type Why,
@@ -52,6 +53,8 @@ const WHYS = namesOf<Why>({
   unknown: true,
 });
 
+const LOSSES = namesOf<LossReason>({ empty: true, time: true, maat: true, goal: true });
+
 const ALERTS = namesOf<AlertKind>({
   hunger: true,
   lowFood: true,
@@ -65,6 +68,7 @@ const ALERTS = namesOf<AlertKind>({
   request: true,
   unpaidRations: true,
   homeless: true,
+  decline: true,
 });
 
 const MAAT_PARTS = namesOf<MaatPart>({
@@ -186,6 +190,7 @@ describe('English for every name in the game', () => {
     ['needs of homes', NEED_ORDER.map((n) => `need.${n}`)],
     ['reasons', WHYS.map((w) => `why.${w}`)],
     ['alerts', ALERTS.map((a) => `alert.${a}`)],
+    ['reasons for a loss', LOSSES.map((why) => `log.lost.${why}`)],
     ["parts of ma'at", MAAT_PARTS.map((p) => `maat.${p}`)],
     ['kinds of work', LABOUR_CATEGORIES.map((c) => `labour.${c}`)],
     ['kinds of building', BUILD_CATEGORIES.map((c) => `cat.${c}`)],

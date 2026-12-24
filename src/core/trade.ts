@@ -7,7 +7,7 @@
 // asked for. Nothing is paid in coin; values are reckoned in deben, a weight of metal. State
 // expeditions take workers, rations and gear away for a season or more and come back with goods.
 import { DIFF_INDEX, K } from './constants';
-import { addStock, hasGoods, storeUsed, takeGoods, takeStock } from './economy';
+import { addStock, hasGoods, madeFoodRoom, storeUsed, takeGoods, takeStock } from './economy';
 import { giveGoods, goodsList, logEvent, no, yes } from './events';
 import { knows } from './knowledge';
 import { rand } from './rng';
@@ -120,6 +120,8 @@ function buyFrom(s: GameState, ctx: SimContext, partner: PartnerDef, budget: num
       (s.trade.deben - spent) / price,
       (budget - spent) / price,
       s.capacity[cls] - storeUsed(s, ctx, cls),
+      // A made food is bought only up to its share of the food stores, like one made at home.
+      madeFoodRoom(s, ctx, order.good),
     );
     if (units <= 0) continue;
     const added = addStock(s, ctx, order.good, units);

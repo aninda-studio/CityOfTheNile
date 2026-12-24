@@ -671,7 +671,9 @@ export type AlertKind =
   | 'strike'
   | 'request'
   | 'unpaidRations'
-  | 'homeless';
+  | 'homeless'
+  /** Homes have gone without a need of their rank for a while and will fall back if nothing is done. */
+  | 'decline';
 
 export interface Alert {
   kind: AlertKind;
@@ -679,7 +681,15 @@ export interface Alert {
   tile: number;
   /** A number for the message (for example days of food left). */
   n: number;
+  /** For `decline` only: the need most of the homes lack. The message takes it as `need.<id>`. */
+  need?: NeedId;
 }
+
+/**
+ * Why a mission was lost: nobody is left, the last year passed without a win, ma'at stayed lost for a
+ * season, or a main goal can no longer be reached. Each has its sentence, `log.lost.<reason>`.
+ */
+export type LossReason = 'empty' | 'time' | 'maat' | 'goal';
 
 export interface LogEntry {
   day: number;

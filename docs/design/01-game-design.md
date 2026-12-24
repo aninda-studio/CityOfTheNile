@@ -44,7 +44,7 @@ At normal speed a day lasts 0.8 seconds, so a year takes about five minutes. Spe
 
 ### The flood
 
-- Each year the flood reaches a peak height measured in cubits (one royal cubit is about 52 cm). Heights follow the long record of the Cairo nilometer: 15 cubits on average, most years between 13 and 17, and good and lean years tend to come in runs. The names of the heights are those the Roman writer Pliny the Elder recorded: 12 cubits meant famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight (research document 1).
+- Each year the flood reaches a peak height measured in cubits (one royal cubit is about 52 cm). The game's average is 15 cubits, with most years between 13 and 17. How much the heights vary from year to year, and the way good and lean years come in runs, follow the long record of the Cairo nilometer; the average itself is the game's choice, set so that the scale of the Roman writer Pliny the Elder reads naturally: 12 cubits meant famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight (research document 1).
 - Every tile of land has a height. Water spreads from the river across any ground lower than the day's river level, so a higher flood reaches further inland. This is a real spreading calculation, not a fixed zone: a dike blocks it, a canal carries it.
 - **Low flood** (13 cubits or less): only the lowest fields are watered; the harvest is small.
 - **Ordinary flood** (14 to 15): most of the black land is renewed; the highest fields stay dry unless a canal reaches them.
@@ -72,7 +72,7 @@ Fertility belongs to each field tile. A crop uses some of it and a good flood re
 
 - Homes are placed as 2 by 2 plots. People arrive by river when there is room, food in store and reasonable ma'at. They leave when hungry or homeless.
 - About half of the people are available as workers.
-- A household draws what it needs from the settlement's stores if a **market** (or, for plain food, a granary) is within walking reach, and needs water within reach: the river, a canal or a well.
+- A household draws its food from the settlement's stores if a working granary, the town centre or a **market** is within walking reach, and eats the foods in store in proportion to how much of each there is. Household goods, and the second and third kinds of food that better homes ask for, come through a market. It needs water within reach: the river, a canal, a well, or the flood itself while it stands.
 - When a home's needs for the next rank have been met for 20 days it improves itself; if the needs of its present rank fail for 30 days it declines.
 
 | Rank | Home | Holds | Needs, in addition to the rank below |
@@ -87,7 +87,7 @@ Better homes hold more people on the same ground, raise ma'at and raise the sett
 
 ## 7. Work and labour
 
-- There is one pool of workers. Every workplace asks for hands; the pool is shared out by five priorities the player can reorder: **food**, **services**, **crafts**, **building**, **great works**.
+- There is one pool of workers. Every workplace asks for hands; the pool is shared out by five priorities the player can reorder; the order to begin with is **services**, **food**, **building**, **crafts**, **great works**. Every kind of work first gets half of what it asks, so that nothing stands wholly idle; the rest goes by priority. The fields may call on half the workers at most.
 - Fields ask for labour only when there is something to do: sowing early in Peret, harvesting early in Shemu. In Akhet they ask for none.
 - **Call-up for great works.** The player chooses: never, during Akhet only (the default, with no cost to ma'at), or all year (faster, but it lowers ma'at). People working on state projects are paid in rations of bread and beer; if the rations run out, work slows and ma'at falls.
 - The labour panel shows, for today, who is working where and how many are free, in plain words.
@@ -96,7 +96,7 @@ This reflects current scholarship: the pyramids were built by Egyptians, a perma
 
 ## 8. Goods and production
 
-There is no money. Stores are held in common for the settlement; capacity comes from granaries (food) and storehouses (goods and heavy materials). A workplace works best when a store is within easy reach by road; a far-off workplace still works, more slowly.
+There is no money. Stores are held in common for the settlement; capacity comes from granaries (food) and storehouses (goods and heavy materials). A workplace works best when a store is within easy reach by road; a far-off workplace still works, more slowly. Room is always kept for the grain harvest: fish and every other food besides grain may each fill at most a quarter of the food stores, and a workplace whose product has no room rests and frees its workers.
 
 **Food:** grain, fish, vegetables, meat, dates. **Rations:** bread and beer, baked and brewed from grain. **Materials:** reeds, mud bricks, wood, limestone, granite, copper. **Made goods:** pottery, flax, linen, papyrus, tools, jewellery. **From afar:** cedar, incense, gold.
 
@@ -124,14 +124,14 @@ Ma'at is a score from 0 to 100 that moves slowly towards a target set by how the
 | Homes in good repair; better homes | Flood-damaged or abandoned homes; homeless people |
 | Finished monuments | |
 
-High ma'at brings newcomers and willing work. Low ma'at slows work, drives people away and, at worst, brings a stoppage: the workers put down their tools until rations and order return. The first strike known from written record happened in Egypt: the tomb workmen of Deir el-Medina stopped work in year 29 of Ramesses III, about 1156 BC, when their rations were late (research document 3).
+High ma'at brings newcomers and willing work. Low ma'at slows work, drives people away and, at worst, brings a stoppage: the workers put down their tools until rations and order return. The first strike known from written record happened in Egypt: the tomb workmen of Deir el-Medina stopped work in year 29 of Ramesses III, in the 1150s BC, when their rations were late (research documents 3 and 5).
 
 ## 10. Scribes and knowledge
 
 - **Scribes** keep the records. Each scribes' office, supplied with papyrus, lets the settlement run a certain number of fields and workplaces well. Beyond that, stores leak and work slows a little.
 - A **school of scribes** turns papyrus into knowledge points, spent on **discoveries**. Each mission offers only what its period knew.
 
-Planned discoveries (about 16): basin irrigation (dikes and canals), the nilometer, record-keeping, the potter's wheel, brick moulds, copper tools, the ox-drawn plough, granary design, stone masonry, the sledge and wetted track, building ramps, plank boats, weights and measures, medicine, star calendar, the shaduf (a counterweighted water-lifting pole, first shown about 1346 to 1334 BC, so offered in free building only), bronze.
+Planned discoveries (about 16): basin irrigation (dikes and canals), the nilometer, record-keeping, the potter's wheel, brick moulds, copper tools, the ox-drawn plough, granary design, stone masonry, the sledge and wetted track, building ramps, plank boats, weights and measures, medicine, star calendar, the shaduf (a counterweighted water-lifting pole, not shown in Egyptian art until about 1350 BC, so offered in free building only), bronze (the everyday metal only from the New Kingdom, so offered in the last mission and free building).
 
 ## 11. Great works
 
@@ -159,14 +159,14 @@ Each mission has a briefing (place, date, situation), three to five goals of dif
 
 | # | Place and time | New in this mission | The main goal |
 |---|---|---|---|
-| 1 | A farming village in the northern valley, c. 5000 BC | Homes, fishing, fields, the flood, storing grain (guided) | Bring the village through three floods, one of them poor, on what was stored |
+| 1 | A farming village in the north, c. 4500 BC | Homes, fishing, fields, the flood, storing grain (guided) | Bring the village through three floods, one of them poor, on what was stored |
 | 2 | Nekhen (Hierakonpolis), c. 3500 BC | Crafts, beer, a shrine, trade by river | Become a town; raise the shrine of the falcon god |
 | 3 | Inebu-hedj, the "White Walls" (Memphis), c. 3100 BC by tradition | Scribes, dikes and canals, the nilometer | Protect the new capital from the flood; build the White Walls |
 | 4 | Saqqara, reign of Djoser, c. 2650 BC | Stone, staged monuments, rations, call-up | Build the step pyramid |
 | 5 | Giza, reign of Khufu, c. 2570 BC | Stone by boat, copper tools, expeditions | Build the great pyramid; mastery goal for speed |
 | 6 | Upper Egypt in the lean years, c. 2150 BC | A run of poor floods, famine relief | Keep the people fed and in balance for ten years |
-| 7 | The lake country (Faiyum), reign of Senusret II, c. 1880 BC | Large-scale reclamation with canals | Bring a set area under crops; found the planned town of Hetep-Senusret |
-| 8 | Waset (Thebes), reign of Hatshepsut, c. 1470 BC | Granite, obelisks, the voyage to Punt, a great temple | Raise the terraced temple, then its obelisks |
+| 7 | The lake country (Faiyum), reign of Senusret II, c. 1875 BC | Large-scale reclamation with canals | Bring a set area under crops; found the planned town of Hetep-Senusret |
+| 8 | Waset (Thebes), reign of Hatshepsut, c. 1470 BC | Granite, obelisks, the voyage to Punt, a great temple | Raise the terraced temple and, while it is building, the obelisks |
 
 After the campaign: **free building** on a generated valley with chosen size, flood temper and goals. Later missions under consideration: the Nubian forts, Akhetaten, Pi-Ramesses.
 

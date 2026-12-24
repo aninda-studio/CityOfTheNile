@@ -5,6 +5,7 @@
 // whole-game tests call it as they go, and the text test then asks for English for each key.
 import { rankOf } from '../../../src/core/objectives';
 import {
+  alertLine,
   buildingView,
   buildOptions,
   hudView,
@@ -37,7 +38,7 @@ export function keysOfLine(line: Line | null | undefined): string[] {
 function panelKeys(s: GameState, ctx: SimContext): string[] {
   const hud = hudView(s, ctx);
   const keys = [`season.${hud.date.season}`, `month.${hud.date.month}`, `rank.${rankOf(s, ctx)}`];
-  for (const alert of hud.alerts) keys.push(`alert.${alert.kind}`);
+  for (const alert of hud.alerts) keys.push(...keysOfLine(alertLine(alert)));
   for (const option of buildOptions(s, ctx)) {
     keys.push(`b.${option.id}`, `b.${option.id}.d`, `cat.${option.category}`, `why.${option.why}`);
     for (const cost of option.cost) keys.push(`good.${cost.good}`);

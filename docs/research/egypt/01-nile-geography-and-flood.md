@@ -1,6 +1,6 @@
 # The Nile: geography, hydrology, the flood and farming year
 
-*Egypt research for Civilization of the Nile, document 1 of 8. Compiled on 23 December 2026. First draft: no independent fact-check yet. Numbers in square brackets refer to "Sources", opened for this document; letters refer to "Standard references", relied on from memory. "(unverified)" marks anything not checked against a source in this session, including well-established facts stated from memory. Ancient dates are approximate.*
+*Egypt research for Civilization of the Nile, document 1 of 8. Compiled on 23 December 2026. First draft of 23 December 2026, fact-checked on 24 December 2026 (see "Verification log" at the end). Numbers in square brackets refer to "Sources", opened for this document; letters refer to "Standard references", relied on from memory. "(unverified)" marks anything not checked against a source in this session, including well-established facts stated from memory. Ancient dates are approximate.*
 
 ## Summary
 
@@ -137,9 +137,9 @@ Every column shows the same pattern: 11 to 15 m in the narrow south, about half 
 
 ### The ideal flood
 
-Pliny the Elder (first century AD): "Its most desirable height is sixteen cubits" (translation Bostock and Riley) [5]. He does not name the gauge; it is usually taken to be at Memphis (unverified).
+Pliny the Elder (first century AD): "Its most desirable height is sixteen cubits" (translation Bostock and Riley) [5]; the Latin calls 16 cubits the *iustum incrementum*, the "proper rise" [20]. He does not name the gauge; it is usually taken to be at Memphis (unverified).
 
-| Rise | Pliny's verdict [5] | Metres |
+| Rise | Pliny's verdict [5][20] | Metres |
 |---|---|---|
 | 5 cubits | The lowest known (48 BC) | 2.6 |
 | 12 cubits | Famine | 6.3 |
@@ -151,21 +151,21 @@ Pliny the Elder (first century AD): "Its most desirable height is sixteen cubits
 
 Below 16, he says, the water does not reach everywhere; above it, the water drains too slowly and the sowing time is lost [5].
 
-The "good" number moved with the state of the dikes. Strabo: before the governor Petronius, 14 cubits gave the best crop and 8 meant famine; afterwards "when the Nile rose twelve cubits only, there was a most abundant crop" (translation Hamilton and Falconer) [6]. A medieval scale for the Cairo gauge runs: 14 sufficient, 16 abundant, 17 best, and 18 a quarter of Egypt drowned, with plague to follow [8].
+The "good" number moved with the state of the dikes. Strabo: before the governor Petronius, 14 cubits gave the best crop and 8 meant famine; afterwards "when the Nile rose twelve cubits only, there was a most abundant crop" (translation Hamilton and Falconer) [6]. A scale that Amr ibn al-As is said to have reported to the caliph after the Arab conquest (seventh century AD) runs: 14 sufficient, 16 abundant, 17 best, and 18 a quarter of Egypt drowned, usually with plague to follow [8].
 
 ### Bad years
 
 - **Too low:** higher basins stay dry or the water leaves too soon, so less is sown [1]. In 1877 the flood was only 2 m (under 4 cubits) below average, yet 35% of the valley went unwatered, including 75% of Girga province [1].
 - **Too high:** levees and dikes breach [1], low-lying houses are damaged [9] and sowing is late [5]. About one flood in ten overtopped the higher levees [1].
-- **Small margins:** at Cairo, yearly peaks from AD 640 to 1452 had a standard deviation (typical distance from the average) of only 0.75 m, about 1.4 cubits [4].
-- **Runs:** good and bad years clustered. The Cairo peaks and modern Aswan flows show a Hurst coefficient (a measure of how far high or low runs persist; 0.5 means none) of about 0.84, and a correlation of 0.3 to 0.45 between one year and the next [4].
+- **Small margins:** at Cairo, yearly peaks from AD 640 to 1452 had a standard deviation (typical distance from the average) of only 0.75 m, about 1.4 cubits, around a mean of 9.27 m on that gauge, which is 17 to 18 cubits [4]. The mean belongs to the Cairo gauge and its zero: it cannot be set beside Pliny's figures.
+- **Runs:** good and bad years clustered. The Cairo peaks and modern Aswan flows show a Hurst coefficient (a measure of how far high or low runs persist; 0.5 means none) of about 0.84, and a correlation between one year and the next of 0.43 for the Cairo peaks, 0.46 for the Cairo low-water levels and 0.32 for the yearly flow at Aswan [4].
 
 ## 7. Nilometers, records and taxes
 
 | Gauge or record | Notes |
 |---|---|
 | Elephantine | A stairway down the bank with level marks. As the first gauge inside Egypt it saw the flood first [8][9]. |
-| Roda island, Cairo | A marked column in a pit, built AD 861 to replace one of AD 715 [8]. Its readings for AD 640 to 1452 are the longest instrumental record in the world [4]. |
+| Roda island, Cairo | A marked column in a pit, built AD 861 to replace one of AD 715 [8]. Its yearly highest and lowest readings for AD 640 to 1452 (813 years) are, in the words of the authors of [4], "the longest instrumental data set available worldwide" [4]; that ranking is their claim and was not checked further. |
 | Karnak quay | Flood heights cut in the stone in the Third Intermediate and Late Periods [9]; repeated very high floods in the ninth and seventh centuries BC [1]. |
 | Second Cataract | 28 marks of c. 1840 to 1770 BC, from floods up to 9 m above the modern average level there [1]. |
 | Royal annals (the Palermo Stone, unverified) | 63 yearly flood heights from 11 early kings. They show a fall of about 1 m around 3000 to 2800 BC, which Butzer equates to roughly 30% less water [1][H]. |
@@ -223,7 +223,7 @@ The gains were more land watered in a poor flood, water held after a short crest
 
 | Device | In Egypt from | Lift | Effect |
 |---|---|---|---|
-| Shaduf: a pivoted pole with a bucket and a counterweight | First shown about 1346 to 1334 BC [1] | Well over 1 m [1] | Gardens and levee plots only. Butzer allows 10 to 15% more arable land by Ramesside times [1] |
+| Shaduf: a pivoted pole with a bucket and a counterweight | First shown in tomb paintings of the Amarna period, which Butzer dates c. 1346 to 1334 BC [1]; the same period is c. 1352 to 1336 BC on the Oxford dates used in document 2 (unverified). "First shown" is not "first used": Butzer himself speaks of its appearance "during the 18th Dynasty" [1], and [19] says some time after 2000 BC, most likely in the Eighteenth Dynasty. The oldest picture anywhere is on a Mesopotamian seal of about 2200 BC [19] | Well over 1 m [1] | Gardens and levee plots only. Butzer allows 10 to 15% more arable land by Ramesside times [1] |
 | Saqiya: an animal-driven wheel raising a chain of pots | Persian or Ptolemaic times [1] | Over 3.5 m, almost continuously [1] | "Revolutionized" lifting; a further 10 to 15% of land [1] |
 | Archimedes screw | Ptolemaic (unverified) | Low (unverified) | Short lifts, mainly in the Delta (unverified) |
 
@@ -285,7 +285,7 @@ Everything in this section is **our abstraction** unless a source number follows
 
 ### A yearly flood number
 
-Draw one flood height each year, in cubits on the capital's nilometer: mean 15, standard deviation 1.4 (the Cairo record [4]), correlation 0.4 with the previous year [4]. Band names up to 16 are Pliny's [5]; chances and effects are ours.
+Draw one flood height each year, in cubits on the capital's nilometer: mean 15, standard deviation 1.4, correlation 0.4 with the previous year. Only the last two come from the Cairo record, where the spread of the yearly peaks was 0.75 m (1.4 cubits) and the correlation 0.43 [4]. The mean of 15 is **our choice**, made so that the draw sits in the middle of Pliny's bands [5]: the Cairo record's own mean peak was 9.27 m, 17 to 18 cubits on its own gauge [4], and Pliny's own ideal was 16, not 15 [5]. Band names up to 16 are Pliny's [5]; chances and effects are ours.
 
 | Height | Band | Chance | Basin land watered | Other effects |
 |---|---|---|---|---|
@@ -297,7 +297,7 @@ Draw one flood height each year, in cubits on the capital's nilometer: mean 15, 
 | 17 | Over-full | 10% | 100% | Levee crests wet: 5 to 10% damage to low buildings and dikes |
 | 18 or more | Excess | 4% | 100%, sown late: yield down 25% | Dikes breach; mud-brick on low ground lost; sickness |
 
-Anchors: 2 m (4 cubits) below average left 35% unwatered in 1877 [1]; one flood in ten overtopped the levees [1]; 18 cubits drowned a quarter of the land and brought plague on the medieval scale [8]. With these settings a bad year (13 or less) is followed by another 34% of the time, against 14% by chance, and runs of three or more bad years come about 11 times in 1,000 years, against 2 or 3 (our simulation). "Seven lean years" becomes a rare but real threat.
+Anchors: 2 m (4 cubits) below average left 35% unwatered in 1877 [1]; one flood in ten overtopped the levees [1]; 18 cubits drowned a quarter of the land and brought plague on the scale attributed to Amr ibn al-As [8]. With these settings a bad year (13 or less) is followed by another about a third of the time (32% when re-run on 24 December 2026; the first draft had 34%), against 14% by chance, and runs of three or more bad years come about 10 or 11 times in 1,000 years, against 2 or 3 (our simulation). "Seven lean years" becomes a rare but real threat.
 
 ### Fact to mechanic
 
@@ -312,7 +312,7 @@ Anchors: 2 m (4 cubits) below average left 35% unwatered in 1877 [1]; one flood 
 | Food and land per person [1] | Consumption and farm-size rules | 200 kg of grain per person a year; 45% of the crop to seed, tax and trade; 2 arouras per person as a safe rule; family plots of 3 to 5 arouras [16] |
 | Grain keeps in dry air; granaries were state and temple business [1] | Granaries answer flood risk; relief works only while order holds | One 28 m³ bin [1] holds about 100 person-years of grain; reserve target 1 to 2 years; spoilage 2 to 5% a year (no ancient figure found) |
 | Farm work stops in the flood [1]. Merer's stone-hauling log covers July to November [17]. Loaded barges needed channels, since water over the fields was too shallow [1]; pyramid causeways end at harbours on an old branch [15] | Labour pool by season; monuments and stone hauling peak in Akhet; quays must sit on a channel or canal | Farm share of labour: Akhet 10 to 20%; sowing 70% for 3 to 4 weeks; growth 20 to 30%; harvest 100% for 6 to 8 weeks. One 40-man boat crew: 2 to 3 round trips per ten days, about 30 blocks of 2 to 3 tonnes a trip [17] |
-| Lifting devices arrived late [1] | Technology tiers: the shaduf (New Kingdom) gives year-round garden tiles beside water; the saqiya (Ptolemaic) gives a summer crop, at the cost of an ox team | Each tier adds 10 to 15% arable land [1]; lifts of 1 m and 3.5 m [1] |
+| Lifting devices arrived late [1] | Technology tiers: the shaduf (New Kingdom; first shown in the Amarna period [1]) gives year-round garden tiles beside water; the saqiya (Ptolemaic) gives a summer crop, at the cost of an ox team | Each tier adds 10 to 15% arable land [1]; lifts of 1 m and 3.5 m [1] |
 | Population densities by era [1] | Population caps per km² of floodplain | 75 (3000 BC), 130 (2500 BC), 180 (1250 BC), 240 (150 BC) |
 | River as road; cataracts as barriers [18] | Water tiles are free two-way transport; a cataract ends the map or needs an expedition | Land haulage several times dearer than water |
 | Channels move; branches die [1][15] | Rare long-campaign event: a harbour or branch silts up unless dredged | 2 to 3 km per thousand years [15]; one event per few centuries |
@@ -352,6 +352,8 @@ Map types follow from the geography: a narrow southern valley (small basins, sto
 16. Katary, S. L. D. (1999), "Land-Tenure in the New Kingdom: The Role of Women Smallholders and the Military", *Proceedings of the British Academy* 96. https://www.thebritishacademy.ac.uk/documents/3873/96p061.pdf
 17. Wikipedia, "Diary of Merer". https://en.wikipedia.org/wiki/Diary_of_Merer
 18. Wikipedia, "Cataracts of the Nile". https://en.wikipedia.org/wiki/Cataracts_of_the_Nile
+19. Wikipedia, "Shadoof" (opened for the fact-check of 24 December 2026). https://en.wikipedia.org/wiki/Shadoof
+20. Pliny the Elder, *Naturalis Historia*, book 5, sections 57 to 58, Latin text, Latin Wikisource (opened for the fact-check of 24 December 2026). https://la.wikisource.org/wiki/Naturalis_Historia/Liber_V
 
 ## Standard references (not re-read for this document)
 
@@ -365,3 +367,27 @@ Map types follow from the geography: a narrow southern valley (small basins, sto
 - [H] Bell, B. (1970), "The Oldest Records of the Nile Floods", *Geographical Journal* 136; Bell, B. (1971), "The Dark Ages in Ancient History, I: The First Dark Age in Egypt", *American Journal of Archaeology* 75. Known here through [1].
 - [I] Wittfogel, K. A. (1957), *Oriental Despotism*. Known here through [1].
 - [J] Seidlmayer, S. J. (2000), "The First Intermediate Period", in *The Oxford History of Ancient Egypt*, edited by I. Shaw.
+
+## Verification log
+
+Fact-check of 24 December 2026: 15 claims or groups of claims were checked, first those behind the designer's flood ruling, then those most likely to be wrong. Ten web requests were made. The full text of [1] and the slides of [4] were downloaded and searched; Pliny was read in Latin [20]; four Wikipedia pages were read as source text. One site (LacusCurtius) failed on an expired security certificate and was not retried.
+
+| Claim | Verdict | Source checked |
+|---|---|---|
+| Pliny's scale: 12 famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight; 18 the highest (Claudius), 5 the lowest (48 BC); 100 days; 16 the proper rise | Confirmed | Latin text of *Natural History* 5.57 to 5.58 [20] |
+| Cairo peaks, AD 640 to 1452: standard deviation 0.75 m, about 1.4 cubits | Confirmed. The table in [4] gives 0.75 m for the yearly maxima | Slides of [4], downloaded |
+| "Mean 15 ... (the Cairo record)" | Corrected. The mean of 15 is ours. The Cairo record's mean peak is 9.27 m, 17 to 18 cubits on its own gauge | Slides of [4] |
+| Correlation of 0.3 to 0.45 from year to year; Hurst coefficient about 0.84 | Confirmed and made exact: 0.43 (Cairo peaks), 0.46 (Cairo low water), 0.32 (Aswan yearly flow); 0.84 for both Cairo series | Slides of [4] |
+| The Roda readings are "the longest instrumental record in the world" | Softened: it is the claim of the authors of [4], now quoted as theirs | Slides and abstract page of [4] |
+| Aswan, 1870 to 2001: 21.6 km³ in September, 2.2 in June, 91.5 a year, 60% in three months, 20% variation | Confirmed (21.55, 2.24, 91.51; 60.3%; 18.38 of 91.51) | Slides of [4] |
+| Shaduf "first shown about 1346 to 1334 BC" | Confirmed as Butzer's statement, with two cautions added: the dates are his for the Amarna period, and first shown is not first used | Full text of [1]; [19] |
+| 1877: a flood 2 m below average left 35% of the valley and 75% of Girga province unwatered | Confirmed (Butzer adds 62% of Qena) | Full text of [1] |
+| 63 yearly flood heights from 11 rulers; a fall of about 1 m around 3000 to 2800 BC | Confirmed in [1]. Butzer does not name the Palermo Stone in that passage: the link stays (unverified) | Full text of [1] |
+| Second Cataract: 28 flood marks of c. 1840 to 1770 BC, 9 m above the modern average | Confirmed | Full text of [1] |
+| "Medieval scale": 14 sufficient, 16 abundant, 17 best, 18 a quarter drowned and plague | Corrected in attribution: reported by Amr ibn al-As after the Arab conquest, seventh century AD | Source text of [8] |
+| Merer: about 40 men, two or three round trips every ten days, about 30 blocks of 2 to 3 tonnes a trip; July to November | Confirmed. The same page says the stone was probably casing for the Great Pyramid, in the last years of Khufu | Source text of [17] |
+| Nile: 7,088 km; basin about 2.9 million km²; shares of 54%, 32% and 14%, and 70%, 20% and 10% in flood; 97% of the sediment; 800 km from Aswan to Cairo | Confirmed against the same source the document used; not checked elsewhere | Source text of [2] |
+| Butzer: one flood in ten over the higher levees; no canal irrigation before AD 1843; two-thirds of the plain cropped naturally; populations of 0.87, 1.6, 2.9 and 4.9 million; yields; Pi-Ramesses "shortly after 1200 BC"; the eight direct quotations | Confirmed | Full text of [1] |
+| Our simulation: a bad year followed by another 34% of the time; 11 runs of three bad years in 1,000 years | Corrected slightly: 32% and about 10 when re-run over two million years (14% and 2.4 if years are independent) | Our own calculation |
+
+**Still uncertain after this check.** Which gauge Pliny meant; the White Chapel heights; the Wilbour assessment rates; the Bostock and Riley wording of the quotation (the Latin was checked, the English was not re-opened); everything else marked (unverified) above. The 0.75 m spread is measured over 813 years in which the river bed and the gauge readings rose, so the spread from one year to the next within a lifetime was probably smaller (unverified).

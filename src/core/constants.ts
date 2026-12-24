@@ -60,13 +60,14 @@ export const K = {
   leaveShare: 0.03, // share of the people who leave per hungry day after that
   upgradeDays: 20,
   declineDays: 30,
-  homelessLeaveDays: 10,
+  homelessLeaveDays: 30, // days people turned out of a home wait for a place before they go
   potteryPerHomeDay: 0.3 / 30,
   linenPerHomeDay: 0.2 / 30,
   rationsPerPersonDay: 0.3 / 30,
   finePerHomeDay: 0.05 / 30,
 
   madeFoodShareMax: 0.25, // the most of the food stores that fish, bread or any other made food may fill
+  madeFoodTotalMax: 0.75, // the most that all made foods together may fill: the rest is kept for grain
 
   // ---- reach (in half ground tiles: a road tile costs 1, open ground 2)
   costRoad: 1,

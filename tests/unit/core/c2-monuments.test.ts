@@ -5,6 +5,7 @@ import { productivity } from '../../../src/core/maat';
 import {
   crewsToday,
   deliveredShare,
+  hasWorkToday,
   haulRate,
   updateMonuments,
   worksDemand,
@@ -52,6 +53,8 @@ describe('great works: hands', () => {
     expect(worksDemand(w.s, w.ctx)).toBe(0);
     site(w, 'mastaba', 0, 0);
     site(w, 'whiteWalls', 10, 0);
+    // The walls begin with bricks to haul; the tomb's pit needs none.
+    w.s.stock.mudbrick = 100;
     expect(worksDemand(w.s, w.ctx)).toBe(MASTABA_CREW + WALLS_CREW);
   });
 
@@ -80,6 +83,7 @@ describe('great works: hands', () => {
     const w = works(1000);
     site(w, 'mastaba', 0, 0);
     site(w, 'whiteWalls', 10, 0);
+    w.s.stock.mudbrick = 100;
     expect(crewsToday(w.s, w.ctx)).toEqual([MASTABA_CREW, WALLS_CREW]);
   });
 
@@ -90,6 +94,93 @@ describe('great works: hands', () => {
     expect(b.stageWork).toBe(0);
     expect(w.s.stock.rations).toBe(5000);
     expect(w.s.events.flags.unpaidDay).toBeUndefined();
+  });
+});
+
+describe('great works: nothing to haul and nothing to build', () => {
+  /** A mastaba at its chamber (200 mud bricks and 10 wood), with whatever is already on site. */
+  function chamber(w: World, delivered: Building['delivered'] = {}, stageWork = 0): Building {
+    return site(w, 'mastaba', 10, 10, { stage: CHAMBER, delivered, stageWork });
+  }
+
+  it('has work while its stage needs no materials', () => {
+    const w = works();
+    const b = site(w);
+    expect(hasWorkToday(w.s, w.ctx, b)).toBe(true);
+    expect(worksDemand(w.s, w.ctx)).toBe(MASTABA_CREW);
+  });
+
+  it('asks for nobody and eats no rations while it waits for materials the stores do not hold', () => {
+    // The old trap: forty hands stood at a tomb that waited for bricks, kept from every other kind
+    // of work and fed bread and beer for it, day after day.
+    const w = works();
+    const b = chamber(w);
+    expect(hasWorkToday(w.s, w.ctx, b)).toBe(false);
+    expect(worksDemand(w.s, w.ctx)).toBe(0);
+    expect(crewsToday(w.s, w.ctx)).toEqual([0]);
+    runDays(w, 30, updateMonuments);
+    expect(w.s.stock.rations).toBe(5000);
+    expect(w.s.events.flags.unpaidDay).toBeUndefined();
+    expect(b.staff).toBe(0);
+    expect(b.eff).toBe(0);
+    expect(b.stageWork).toBe(0);
+  });
+
+  it('is not marked as unpaid when it waits and there are no rations either', () => {
+    const w = works();
+    w.s.stock.rations = 0;
+    chamber(w);
+    runDays(w, 5, updateMonuments);
+    expect(w.s.events.flags.unpaidDay).toBeUndefined();
+  });
+
+  it('calls its crew back as soon as something it lacks is in store', () => {
+    const w = works();
+    const b = chamber(w);
+    w.s.stock.wood = 3;
+    expect(hasWorkToday(w.s, w.ctx, b)).toBe(true);
+    expect(worksDemand(w.s, w.ctx)).toBe(MASTABA_CREW);
+    day(w);
+    expect(b.delivered?.wood).toBe(3);
+    expect(w.s.stock.rations).toBeCloseTo(5000 - MASTABA_CREW * K.rationsPerWorksDay);
+    // The wood is on site, but a chamber with no bricks cannot be begun: the crew goes home again.
+    expect(hasWorkToday(w.s, w.ctx, b)).toBe(false);
+    day(w);
+    expect(w.s.stock.rations).toBeCloseTo(5000 - MASTABA_CREW * K.rationsPerWorksDay);
+  });
+
+  it('keeps its crew while the materials on site allow more building', () => {
+    const w = works();
+    const b = chamber(w, { mudbrick: 100, wood: 10 });
+    // Half the bricks are on site: half the chamber's 600 labour-days can be done, and then no more.
+    expect(hasWorkToday(w.s, w.ctx, b)).toBe(true);
+    runDays(w, 30, updateMonuments);
+    expect(b.stageWork).toBeCloseTo(300);
+    expect(hasWorkToday(w.s, w.ctx, b)).toBe(false);
+    const rations = w.s.stock.rations;
+    expect(rations).toBeLessThan(5000);
+    runDays(w, 10, updateMonuments);
+    expect(w.s.stock.rations).toBe(rations);
+  });
+
+  it('gives a waiting work nobody, and the whole crew to the work that can go on', () => {
+    const w = works(60);
+    const waiting = chamber(w);
+    const going = site(w, 'whiteWalls', 20, 10, { delivered: { mudbrick: 600 } });
+    expect(worksDemand(w.s, w.ctx)).toBe(WALLS_CREW);
+    expect(crewsToday(w.s, w.ctx)).toEqual([0, 60]);
+    day(w);
+    expect(waiting.staff).toBe(0);
+    expect(going.staff).toBe(60);
+    expect(w.s.stock.rations).toBeCloseTo(5000 - 60 * K.rationsPerWorksDay);
+  });
+
+  it('counts materials already on site as delivered, not as something to wait for', () => {
+    const w = works();
+    const b = chamber(w, { mudbrick: 200, wood: 10 }, 600);
+    // Everything is there and the work is done: the stage ends without a crew being called.
+    day(w);
+    expect(b.stage).toBe(CHAMBER + 1);
   });
 });
 

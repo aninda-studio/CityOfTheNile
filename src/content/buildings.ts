@@ -147,6 +147,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   }),
   brickyard: b('brickyard', 'materials', 3, 2, MUD, { reeds: 6 }, 12, 5, 'crafts', {
     production: make({ mudbrick: 10 }, 2, undefined, [0.5, 1, 1.2]),
+    floodProof: true,
   }),
   woodcutter: b(
     'woodcutter',

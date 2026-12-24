@@ -9,7 +9,7 @@
 import { dayOfMonth, dayOfYear, monthOf, seasonOf, yearOf } from './calendar';
 import { buildingAllowed, checkCommand, paintToolAllowed } from './commands';
 import { K, QC } from './constants';
-import { isSite, siteWaitsForMaterials } from './construction';
+import { isSite, siteHeldByWater, siteWaitsForMaterials } from './construction';
 import {
   DATE_GROVE_BEARS,
   foodDays,
@@ -18,20 +18,29 @@ import {
   STORE_CLASSES,
   storeRoom,
   storeUsed,
-  totalFood,
   underWater,
 } from './economy';
 import { goodsList } from './events';
 import { fieldCounts, fieldDemand, isSowable, SOW_LAST_DAY, yieldIfSown } from './farming';
 import { floodHeights } from './flood';
-import { declinePatience, foodKinds, homeCapacity, isHome, maxHomeLevel, needMet } from './housing';
+import {
+  declinePatience,
+  foodKinds,
+  goodsSitesWaitFor,
+  homeCapacity,
+  isHome,
+  maxHomeLevel,
+  needMet,
+  sitesComeFirst,
+} from './housing';
 import { adminOver, knows } from './knowledge';
 import { worksCalledUp } from './labour';
 import { idx, inMap, standsInFlood } from './map';
-import { monumentOf, stageMissing, stageOf } from './monuments';
-import { rankOf } from './objectives';
+import { hasWorkToday, monumentOf, stageMissing, stageOf } from './monuments';
+import { lossReason, rankOf } from './objectives';
 import { ensureCache, inReach, reachFactor, reachOfBuilding, reachOfTile, UNREACHED } from './pathing';
 import {
+  type Alert,
   type Building,
   type BuildingDef,
   type BuildingId,
@@ -161,6 +170,16 @@ function storeUse(s: GameState, ctx: SimContext): Record<StoreClass, number> {
   return use;
 }
 
+/**
+ * An alert as a line of text: its sentence is `alert.<kind>`, with the alert's number as `{n}` and,
+ * where the alert names a need of the homes, that need's name as `{need}`.
+ */
+export function alertLine(alert: Alert): Line {
+  const args: Args = { n: alert.n };
+  if (alert.need !== undefined) args.need = `need.${alert.need}`;
+  return say(`alert.${alert.kind}`, args);
+}
+
 export function hudView(s: GameState, ctx: SimContext): HudView {
   const drift = s.maat.target - s.maat.value;
   return {
@@ -180,6 +199,7 @@ export function hudView(s: GameState, ctx: SimContext): HudView {
     goalsDone: s.goals.filter((g) => g.done).length,
     goalsTotal: s.goals.length,
     outcome: s.outcome,
+    lossReason: lossReason(s),
   };
 }
 
@@ -257,7 +277,7 @@ function siteCard(s: GameState, ctx: SimContext, b: Building, def: BuildingDef):
   if (b.staff >= SHORT_OF_STAFF) lines.push(say('line.siteCrew', { n: Math.round(b.staff) }));
   const advice = firstAdvice(
     b.paused && say('line.advicePausedSite', undefined, 'warn'),
-    underWater(s.map, b) && say('line.adviceSiteUnderWater', undefined, 'warn'),
+    siteHeldByWater(s, ctx, b) && say('line.adviceSiteUnderWater', undefined, 'warn'),
     siteWaitsForMaterials(s, ctx, b) && waitingFor(s, def.cost),
     s.maat.strike > 0 && say('line.adviceStrike', undefined, 'bad'),
     b.staff < SHORT_OF_STAFF && say('line.adviceNoBuilders', undefined, 'warn'),
@@ -288,11 +308,9 @@ function homeNeeds(ctx: SimContext, b: Building): NeedView[] {
 
 /** What to do about a home's unmet need of food. */
 function foodAdvice(s: GameState, ctx: SimContext, b: Building): Line {
-  const market = near(s, ctx, b, 'market');
-  if (!market && !near(s, ctx, b, 'granary')) return say('line.adviceFoodReach', undefined, 'bad');
-  if (totalFood(s) <= EPS) return say('line.adviceNoFood', undefined, 'bad');
-  // A granary hands out grain and nothing else; fish and the rest come through a market.
-  return market ? say('line.adviceNoFood', undefined, 'bad') : say('line.adviceGrainOnly', undefined, 'bad');
+  // A granary, the town centre or a market hands out every food in store; the home needs one in reach.
+  const reached = near(s, ctx, b, 'market') || near(s, ctx, b, 'granary');
+  return say(reached ? 'line.adviceNoFood' : 'line.adviceFoodReach', undefined, 'bad');
 }
 
 /** What to do about one unmet need of a home. */
@@ -331,6 +349,12 @@ function homeMood(s: GameState, ctx: SimContext, b: Building): Line[] {
   return days > 0 ? [say('line.homeImproving', { days: K.upgradeDays - days }, 'good')] : [];
 }
 
+/** Why a home that is ready to improve has not done so: sites are served first, or the stores are short. */
+function improvementWaits(s: GameState, ctx: SimContext, next: HouseLevelDef): Line | null {
+  if (sitesComeFirst(goodsSitesWaitFor(s, ctx), next)) return say('line.adviceSitesFirst', undefined, 'warn');
+  return waitingFor(s, next.upgradeCost);
+}
+
 function homeCard(s: GameState, ctx: SimContext, b: Building): Card {
   const lines = [
     say('line.homePeople', { people: b.people ?? 0, capacity: homeCapacity(ctx, b) }),
@@ -344,7 +368,7 @@ function homeCard(s: GameState, ctx: SimContext, b: Building): Card {
   const advice = firstAdvice(
     underWater(s.map, b) && say('line.adviceHomeUnderWater', undefined, 'bad'),
     failing && needAdvice(s, ctx, b, failing.id, 'bad'),
-    !wanted && next && (b.needDays ?? 0) >= K.upgradeDays && waitingFor(s, next.upgradeCost),
+    !wanted && next && (b.needDays ?? 0) >= K.upgradeDays && improvementWaits(s, ctx, next),
     wanted && needAdvice(s, ctx, b, wanted.id, 'plain'),
   );
   return { lines, advice };
@@ -409,8 +433,11 @@ function monumentCard(s: GameState, ctx: SimContext, b: Building): Card {
   const lacking = missingMaterial(s, ctx, b);
   const unpaid = s.events.flags.unpaidDay !== undefined && s.day - s.events.flags.unpaidDay <= 1;
   const shortHanded = b.staff < crew / 2;
+  // With nothing to haul and nothing to build the crew is not called at all: say what it waits for.
+  const idle = !b.paused && !hasWorkToday(s, ctx, b);
   const advice = firstAdvice(
     b.paused && say('line.advicePaused', undefined, 'warn'),
+    idle && lacking && say('line.adviceWorkWaits', { good: `good.${lacking}` }, 'warn'),
     s.maat.strike > 0 && say('line.adviceStrike', undefined, 'bad'),
     unpaid && say('line.adviceRations', undefined, 'bad'),
     lacking && say('line.adviceWorkGood', { good: `good.${lacking}` }, 'warn'),

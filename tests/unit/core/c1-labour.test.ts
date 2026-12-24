@@ -133,6 +133,39 @@ describe('labour: who asks for hands', () => {
     expect([first.staff, second.staff]).toEqual([4, 2]);
   });
 
+  it('asks nothing for a fourth made food when the made foods together have their three quarters', () => {
+    const l = townWith(40);
+    const fishery = workplace(l, 'fishery', 6, 0);
+    const pasture = workplace(l, 'pasture', 9, 0);
+    const bakery = workplace(l, 'bakery', 13, 0);
+    l.s.stock.grain = 100;
+    // Fish, vegetables and dates hold a quarter each: three quarters in all, and a quarter kept for grain.
+    for (const food of ['fish', 'vegetables', 'dates'] as const) {
+      l.s.stock[food] = l.s.capacity.food * K.madeFoodShareMax;
+    }
+    updateLabour(l.s, l.ctx);
+    expect([fishery.staff, pasture.staff, bakery.staff]).toEqual([0, 0, 0]);
+    expect(l.s.labour.demand.food).toBe(0);
+  });
+
+  it('counts the room for made foods down across the workplaces that share it', () => {
+    const l = townWith(40);
+    const pasture = workplace(l, 'pasture', 6, 0);
+    const camp = workplace(l, 'huntersCamp', 10, 0);
+    const garden = workplace(l, 'garden', 13, 0, { hp: 100 });
+    // Room in all for what the pasture makes in a day (2 meat in 6 days) and a little over.
+    const aDay = 2 / 6;
+    l.s.stock.fish = l.s.capacity.food * K.madeFoodShareMax;
+    l.s.stock.dates = l.s.capacity.food * K.madeFoodShareMax;
+    l.s.stock.vegetables = l.s.capacity.food * K.madeFoodShareMax - 1.2 * aDay;
+    updateLabour(l.s, l.ctx);
+    // The pasture has its whole crew; the hunters, who come next, are sent one hand for the fifth of
+    // a day that is left; the garden, last, finds no room at all though its own quarter is not full.
+    expect(pasture.staff).toBe(3);
+    expect(camp.staff).toBe(1);
+    expect(garden.staff).toBe(0);
+  });
+
   it('asks for the fields only what sowing, care and harvest need today', () => {
     const l = townWith(40);
     dampFields(l, 30);
@@ -369,6 +402,27 @@ describe('labour: call-up for great works', () => {
     expect(l.s.labour.demand.works).toBe(0);
     // A finished great work has no jobs, so it counts as working without anyone.
     expect(tomb.active).toBe(true);
+  });
+
+  it('calls nobody to a great work that waits for materials, and leaves those hands to other work', () => {
+    const { l, tomb } = withWorks(30, AKHET);
+    const potter = workplace(l, 'potter', 20, 0);
+    // The chamber needs mud bricks and wood, and the stores hold neither.
+    tomb.stage = 1;
+    tomb.stageWork = 0;
+    tomb.delivered = {};
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.works).toBe(0);
+    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 3, building: 0, works: 0 });
+    expect(tomb.staff).toBe(0);
+    expect(potter.staff).toBe(3);
+    expect(l.s.labour.free).toBe(20);
+    // With bricks in store there is hauling to do, and the great work is first in the order again.
+    l.s.stock.mudbrick = 50;
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.works).toBe(40);
+    expect(l.s.labour.assigned.works).toBeGreaterThan(20);
+    expect(tomb.staff).toBe(l.s.labour.assigned.works);
   });
 });
 

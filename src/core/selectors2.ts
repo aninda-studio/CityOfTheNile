@@ -133,11 +133,12 @@ function goalView(
   mastery: boolean,
 ): GoalView {
   const done = g?.done ?? false;
-  // The view has no field for a goal that can no longer be reached, so the tone carries it.
-  const tone = done ? 'good' : g && goalFailed(g) ? 'bad' : 'plain';
+  const failed = g !== undefined && goalFailed(g);
+  const tone = done ? 'good' : failed ? 'bad' : 'plain';
   return {
     line: { key: goalKey(def), args: goalArgs(s, ctx, def, g), tone },
     done,
+    failed,
     progress: done ? 1 : Math.min(1, Math.max(0, g?.progress ?? 0)),
     mastery,
   };

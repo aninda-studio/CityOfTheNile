@@ -31,19 +31,30 @@ export function worksUnderWay(s: GameState, ctx: SimContext): Building[] {
   return s.buildings.filter((b) => b.built < 1 && !b.paused && monumentOf(ctx, b) !== undefined);
 }
 
+/**
+ * Great works that have something for a crew to do today (see `hasWorkToday`), in building order. Only
+ * these ask for hands; the labour step and the day's work both share the crews out among them.
+ */
+export function worksWithWork(s: GameState, ctx: SimContext): Building[] {
+  return worksUnderWay(s, ctx).filter((b) => hasWorkToday(s, ctx, b));
+}
+
 /** Hands the great works under way would like today. */
 export function worksDemand(s: GameState, ctx: SimContext): number {
   let n = 0;
-  for (const b of worksUnderWay(s, ctx)) n += monumentOf(ctx, b)?.maxWorkers ?? 0;
+  for (const b of worksWithWork(s, ctx)) n += monumentOf(ctx, b)?.maxWorkers ?? 0;
   return n;
 }
 
 /**
  * Today's hands for each great work under way, in the order of `worksUnderWay`: the hands given to
  * great works, shared in proportion to the largest crew each can use and never more than that crew.
+ * A work with nothing to haul or build gets nobody.
  */
 export function crewsToday(s: GameState, ctx: SimContext): number[] {
-  const crews = worksUnderWay(s, ctx).map((b) => monumentOf(ctx, b)?.maxWorkers ?? 0);
+  const crews = worksUnderWay(s, ctx).map((b) =>
+    hasWorkToday(s, ctx, b) ? (monumentOf(ctx, b)?.maxWorkers ?? 0) : 0,
+  );
   const wanted = crews.reduce((sum, crew) => sum + crew, 0);
   const hands = Math.max(0, s.labour.worksHands);
   return crews.map((crew) => (wanted > 0 ? Math.min(crew, (hands * crew) / wanted) : 0));
@@ -67,6 +78,31 @@ export function deliveredShare(b: Building, stage: MonumentStageDef): number {
       share = Math.min(share, 1 - stageMissing(b, stage, good) / need);
   }
   return Math.max(0, share);
+}
+
+/** True if the stores hold some of a material the present stage still lacks: there is something to haul. */
+function canHaul(s: GameState, b: Building, stage: MonumentStageDef): boolean {
+  for (const [good] of goodsList(stage.materials)) {
+    if (stageMissing(b, stage, good) > EPS && s.stock[good] > EPS) return true;
+  }
+  return false;
+}
+
+/** True if the materials on site allow more building than has been done. */
+function canBuild(b: Building, stage: MonumentStageDef): boolean {
+  return (b.stageWork ?? 0) < stage.work * deliveredShare(b, stage) - EPS;
+}
+
+/**
+ * True if a crew sent to this great work today would have something to do: materials to haul from the
+ * stores, or building that the materials on site allow. A work with neither asks for nobody and eats
+ * no rations: a crew standing at a tomb that waits for stone kept the hands from every other kind of
+ * work, and was fed bread and beer for it.
+ */
+export function hasWorkToday(s: GameState, ctx: SimContext, b: Building): boolean {
+  const stage = stageOf(ctx, b);
+  if (!stage || b.built >= 1 || b.paused) return false;
+  return canHaul(s, b, stage) || canBuild(b, stage);
 }
 
 /** Units a labour-day of hauling moves from the stores to this site. */

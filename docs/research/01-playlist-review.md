@@ -2,7 +2,7 @@
 
 Research document for "Civilization of the Nile". Written 23 December 2026. Numbers in square brackets point to the Sources section. Times are minutes and seconds into a video; "V3 24:55" means video 3 at that time.
 
-**Status: first draft. Not yet independently fact-checked** (five spot checks were made; see section 1).
+**Status: first draft, checked on 24 December 2026 against the analyst notes and caption transcripts** (25 statements traced; see the Verification log at the end). The frames were not re-viewed and nobody has played the demo.
 
 ## Summary
 
@@ -55,7 +55,7 @@ If time is short, watch videos 4 and 3: video 4 supersedes video 1, and video 3 
 
 ### Video 1: Mission 1, Mehrgarh (12:38) [1][6]
 
-**What it shows.** A briefing dated "c. 7000 BCE" (00:20), an optional history panel (00:36), about four minutes of tutorial, then seven and a half of free building towards 12 upgraded houses, won at 12:25.
+**What it shows.** A briefing dated "c. 7000 BCE" (00:20), an optional history panel (00:36), about four minutes of tutorial, then seven and a half of free building towards 12 upgraded houses, won at about 12:20 (the win box is on screen at 12:25).
 
 **What works**
 
@@ -66,7 +66,7 @@ If time is short, watch videos 4 and 3: video 4 supersedes video 1, and video 3 
 
 - The tutorial's own build order leaves 12 to 17 jobs unfilled from 03:10 to 06:50. No frame shows the game stating the cure, which is more homes.
 - Nothing can go wrong. Grain never falls below 61 in the sampled frames, and the developer calls the floods "very mild" (06:53).
-- The game's own author misplaces a building four times and forgets a path three times, with a mouse.
+- The game's own author makes four misplaced clicks ("Something is already here") and forgets a path three times, with a mouse.
 
 ### Video 2: Mission 2, Sheri Khan Tarakai (30:25) [2][7]
 
@@ -98,7 +98,7 @@ If time is short, watch videos 4 and 3: video 4 supersedes video 1, and video 3 
 **What does not**
 
 - The goal counter reads 0 of 14 until about 26:00. Grain reads 0 from 10:38 to 13:30 and again at 20:50, when 15 workers stand idle.
-- A flood at about 24:55 sweeps away the cattle camp and the whole grain stock (245 lost, by the game's report). The camp's own description says to build "beside a river or pool", and nothing previews how far a flood will reach.
+- A flood at about 24:55 sweeps away the cattle camp and the whole grain stock (245 lost, by the game's report). By the analyst's paraphrase, the camp's own description says to build beside a river or pool, and no preview of flood reach was seen in the frames.
 - At least five fires break out between 19:00 and 35:10, with no defence on offer. One burns the only maker of water jars (31:05) and the goal slips from 13 to 11 (the link is the analyst's inference). Another draws from him: "Are you kidding me? We're so close" (34:50).
 - Teaching is one tips card (02:44). The author forgets its advice himself (05:41) and makes at least seven planning errors.
 
@@ -109,12 +109,12 @@ If time is short, watch videos 4 and 3: video 4 supersedes video 1, and video 3 
 **What works**
 
 - The brick-site panel names the bottleneck and the remedy: "Households waiting: 8. Repairs go first. Another site would shorten the line." (game text, 12:20).
-- The labour rule is consistent. When families start making bricks, workers in jobs fall from 20 to 14 while those on temporary tasks rise from 2 to 10 (12:20 to 13:00).
-- Difficulty is described as a rule change: "Households eat less." (game text, 00:20).
+- The labour rule appears consistent (the analyst's inference from two frames). When families start making bricks, workers in jobs fall from 20 to 14 while those on temporary tasks rise from 2 to 10 (12:20 to 13:00).
+- Difficulty is described as a rule change. The Relaxed level reads: "Households eat less." (game text, 00:20).
 
 **What does not**
 
-- After 13:02 there is nothing left to build, and the developer fills the wait with the follow feature. No victory screen appears.
+- After 13:02 there is nothing left to build, and the developer fills the wait with the follow feature. No victory screen appears in any sampled frame.
 - Cards pile up. One flood is reported twice at once (11:40), and four panels are open together at 12:20.
 - Signals conflict. A green placement preview carries the warning "No water in reach" (04:20); the tutorial says barley while a panel says "Wheat farm" (14:20).
 
@@ -124,9 +124,9 @@ If time is short, watch videos 4 and 3: video 4 supersedes video 1, and video 3 
 |---|---|---|---|
 | Plots and housing | Paths and plots are free. Families build a hut (4 people, 2 workers) that rebuilds itself as a house (6 and 3) when its needs are met | V1 01:20; V4 07:00 | Genre staple, done generously. Only the two lowest of seven promised levels are shown |
 | Self-supplying households | Each home fetches its own water, food and goods and repairs itself. Distance to work is ignored | V1 09:44 | The biggest saving of player effort. Costly to compute, by the developer's account [5] |
-| Labour | Half the population works. The top bar shows employed, busy and free workers, plus unfilled jobs. Pausing a building frees its crew | V1 05:20; V3 07:24 | Sound rule, weak read-out, clumsy lever |
+| Labour | Half the population works in every frame read. The top bar shows employed, busy and free workers, plus unfilled jobs. Pausing a building frees its crew | V1 05:20; V3 07:24 | Sound rule, weak read-out, clumsy lever |
 | Grain as food and money | One counter feeds homes and pays for everything. Actions fail without "spendable grain" | V1 05:20; V3 13:30 | A real build-or-eat tension, but unreadable as a budget |
-| Farms and silt | Free hand-tilled farms need 8 workers. Wheat does better on fresh silt, barley on poor ground. Oxen halve the crew | V2 01:05; V3 27:16 | Ties farming to the river. The crop choice is never exercised |
+| Farms and silt | Free hand-tilled farms need 8 workers. Wheat does better on fresh silt, barley on poor ground. Oxen halve the crew, by the developer's account | V2 01:05; V3 27:16 | Ties farming to the river. The crop choice is never exercised |
 | Flood cycle | A storm warning, a flood of named size, then a report of mud, watered fields and losses with "Show me" | V1 04:08; V2 14:25; V3 25:00 | The best system shown. Risk is explained only after the loss |
 | Walls and mound | Walls are marked for free and paid for as built; water goes round open ends. High ground is safe but dry, and its edges can collapse | V2 05:30; V3 18:20, 24:55 | Good plan-then-pay model, but slow. The edge penalty arrives minutes later |
 | Water reach and jars | Homes must reach the river. A water jar lets a home stand far away; jars wear out | V1 07:55; V3 07:15 | Technology that changes the map |
@@ -143,27 +143,27 @@ If time is short, watch videos 4 and 3: video 4 supersedes video 1, and video 3 
 **What it gets right**
 
 - It says why. Placement previews, the hut panel and the Workers panel each name the cause.
-- Controls appear only when needed (V1 01:20 to 09:05).
+- Tools and counters appear as they are first needed, by one analyst's reading (V1 01:20 to 09:05) [1]. The video 4 analyst saw all six build categories in video 1's first still of play (01:40), so the unlocking there may be partial [4].
 - State shows in the world: silted paths are dark and flooded fields grey (V3 17:10).
 
 **What it gets wrong**
 
 1. **Labour, the central constraint, is the hardest thing to read.** It is four look-alike icons and a badge about 15 pixels wide. The developer decodes it aloud in both mission 1 videos (V1 05:15; V4 10:31).
-2. **The grain counter is not a budget.** It mixes food and money and swings by hundreds within seconds: 408 to 193 between V3 31:05 and 31:15. The "spendable" rule is never shown.
-3. **Risk lives in hover text or nowhere.** Edge warnings and smoke exposure appear only while the mouse pointer rests on something. Flood reach has no preview.
+2. **The grain counter is not a budget.** It mixes food and money and swings by hundreds within seconds of video at triple speed: 408 to 193 between V3 31:05 and 31:15. The "spendable" rule is never shown.
+3. **Risk lives in hover text or nowhere.** Edge warnings and smoke exposure appear only while the mouse pointer rests on something. No flood-reach preview was seen.
 4. **The goal counter hides its causes** (V2 27:40; V3 32:20).
 5. **Notifications compete** (V4 11:40, 12:20), and the alert bell's count reaches 10 (V3 24:50).
 6. **Numbers and icons go unlabelled**: the trade panel's "0/6" and "32", the map badges, several top-bar buttons.
 7. **It assumes a desk**: keys for moving, speed, rotation and cancel; hover cards; typed number boxes.
 
-**Size.** Text measures about 10 to 16 pixels and toolbar icons about 36 to 40 on a picture 1,080 pixels high [1][3]. On a phone with a 6.5-inch (16.5 cm) screen held sideways, that is text under 1 mm tall and icons under 3 mm. Android's guidance asks for touch targets of at least 48 dp (a dp is Android's screen-independent unit, about 0.16 mm). That is 7.6 mm by definition, or about 9 mm in the wording one analyst cites [1][3][4]. The layout would need redesign, not scaling.
+**Size.** Text measures about 10 to 16 pixels and toolbar icons about 36 to 40 on a picture 1,080 pixels high [1][3]. On a phone with a 6.5-inch (16.5 cm) screen held sideways, that is text about 1 mm tall or less and icons under 3 mm. Android's guidance asks for touch targets of at least 48 dp (a dp is Android's screen-independent unit, about 0.16 mm). That is 7.6 mm by definition, or about 9 mm in the wording one analyst cites [1][3][4]. The layout would need redesign, not scaling.
 
 ## 6. Pacing, difficulty and onboarding
 
 | Video | Length | First house that counts towards the goal | Share of video before that | The developer on waiting (caption wording) |
 |---|---|---|---|---|
 | 1 | 12:38 | about 05:00 | 40% | "Now we just wait a little bit" (03:33) |
-| 2 | 30:25 | 22:20 | 73% | "it's just a waiting game" (23:03) |
+| 2 | 30:25 | about 22:20 | 73% | "it's just a waiting game" (23:03) |
 | 3 | 36:16 | about 26:00 | 72% | "since we're just waiting" (13:25) |
 | 4 | 16:43 | about 13:10 | 79% | "we're just going to wait a little bit" (13:12) |
 
@@ -173,9 +173,9 @@ If time is short, watch videos 4 and 3: video 4 supersedes video 1, and video 3 
 - The economy stalls at zero grain. The wall takes every surplus in video 2, and 15 workers stand idle at V3 20:50.
 - Once they run, houses finish in a burst and the rest is fast-forward.
 
-A mission takes its author 12 to 36 minutes at double or triple speed. That is long for phone play, which I assume comes in short bursts.
+A mission takes its author 12 to 36 minutes, mostly at double or triple speed. That is long for phone play, which I assume comes in short bursts.
 
-**Difficulty.** Forgiving, then arbitrary. Missions 1 and 2 cannot be lost as shown. Mission 3 removes 245 grain in one flood that could not be previewed, and adds fires that no choice can prevent. The cost of mistakes is time, not failure [3]. Pressure comes from chance or from traps, seldom from a decision the player understood.
+**Difficulty.** Forgiving, then arbitrary. Missions 1 and 2 cannot be lost as shown. Mission 3 removes 245 grain in one flood for which no preview was seen, and adds fires that no choice can prevent. The cost of mistakes is time, not failure [3]. Pressure comes from chance or from traps, seldom from a decision the player understood.
 
 **Onboarding.** The mission 1 tutorial improved markedly between videos 1 and 4. But tutorials set traps: the labour shortage in video 1, the grain drought from building the wall first in video 2, a default that contradicts the tip in video 3. By mission 3 the teaching is one card plus the developer's voice. In his own words: "I still have some new players who seem to struggle with the game mechanics." [5]
 
@@ -187,7 +187,7 @@ A mission takes its author 12 to 36 minutes at double or triple speed. That is l
 
 | Mission | Supported | Doubtful or wrong |
 |---|---|---|
-| 1, Mehrgarh | 13 of 15 panel claims [1]. A second analyst found none of 14 contradicted [4] | The title, description and video 1 narration give c. 7000 BC as fact. A 2025 study dates the start of the early cemetery to between 5200 and 4900 BC [12]. Only the optional panel and the video 4 commentary (00:35) say so. An event card mentions pots (V1 02:10) although the panel says there was no pottery. The reed hut every family starts in is not listed as invented [1][4] |
+| 1, Mehrgarh | 13 of 15 panel claims [1]. A second analyst found none of 14 contradicted [4] | The title, description and video 1 narration give c. 7000 BC as fact. A 2025 study dates the start of the early cemetery to between 5200 and 4900 BC [12]. Only the optional panel and the video 4 commentary (00:35) say so. An event card mentions pots (V1 02:10) although the panel says there was no pottery. The reed hut every family starts in was not seen to be listed as invented, and neither analyst found a source for reed huts at Mehrgarh (unverified) [1][4] |
 | 2, Sheri Khan Tarakai | Date, crops, herding, hunting, houses, crafts and storm floods match the excavators' summary [2] | The description says "a large farming village". The excavators say "a small village, populated at any one time by perhaps a few hundred people" [13]. The map draws a permanent river where the game's own card describes a stream that runs only after rain. The flood wall, the mission's main activity, is invented for this site. The card says so, but the commentary presents walls as a popular Indus method (V2 01:38) [2] |
 | 3, Nausharo | Location, bricks in a 1:2:4 ratio, wide streets, no coins, flint from the Rohri Hills [3] | A potter's workshop is published, but the description's 25 pots left drying could not be traced. The mission is dated c. 2300 BC yet shows reed huts and what the developer calls "early stages" (V3 01:42). The developer's blog admits the campaign is a teaching order; the mission screen does not [3] |
 
@@ -208,15 +208,15 @@ A mission takes its author 12 to 36 minutes at double or triple speed. That is l
 
 1. **Dead time is built in.** Between 72% and 79% of videos 2, 3 and 4 pass before the goal moves.
 2. **Random loss with no counter-move.** At least five fires in video 3; the goal went backwards twice.
-3. **Risk is shown after the loss.** There is no flood-reach preview, and an edge collapse came about six and a half minutes after the placement that caused it (V3 18:20, 24:55).
+3. **Risk is shown after the loss.** No flood-reach preview was seen, and an edge collapse came about six and a half minutes after the placement that caused it (V3 18:20, 24:55).
 4. **Goals have no steps and can run backwards** (V2 27:40; V3 31:40).
 5. **Money and labour are hard to read** (section 5).
 6. **Missions do not test what they teach.** Mission 3 is won, in the developer's words, "without even using all the fancy buildings" (V3 31:25).
 7. **Depth is thin so far.** Trade needs no decisions after setup, and no rival, faith, health or administration appears. Only the opening missions are shown.
-8. **The interface is tied to the desktop**, and the per-household simulation is costly even on a PC [5].
+8. **The interface is tied to the desktop**, and routing every household trip costs processing power, by the developer's account; one player reported slow running on a laptop without a graphics card [5].
 9. **History is applied unevenly**, with no specialist review yet (section 7).
-10. **Project risks** [5]: one spare-time developer against about 18 promised missions with five built; AI-made assets being replaced; English only; a full price planned above its nearest rivals; no reviews or press.
-11. **As a playlist.** There is no edited overview. Video 2 has a truncated title and a placeholder left in its description. The captions garble every proper name ("Sheri Khan Terracotta").
+10. **Project risks** [5]: one spare-time developer against about 18 promised missions, with four in the demo and five due at Early Access; AI-made assets being replaced; English only; a full price planned above its nearest rivals; no reviews or press.
+11. **As a playlist.** There is no edited overview. Video 2 has a truncated title and a placeholder left in its description. The captions garble several proper names ("Sheri Khan Terracotta").
 
 ## 10. Reception so far
 
@@ -254,7 +254,7 @@ Points about Egypt are directions for the project's own Egypt research, not find
 
 - **Second-hand viewing.** I worked from notes and captions. The analysts saw still frames only (59, 90, 147 and 25), so brief events may have been missed.
 - **No sound or motion**, and machine captions that mis-hear names. Quoted commentary may be inexact.
-- **Not played.** Every rule is inferred from one expert's play, mostly on Standard difficulty.
+- **Not played.** Every rule is inferred from one expert's play. Videos 1 and 2 predate the difficulty levels, video 3 is on Standard, and video 4's level is uncertain: the developer says Standard, but the two frames of the selector show Relaxed [4].
 - **Old builds**, from 24 November to 4 December 2026. The demo has changed since.
 - **Approximate numbers.** Counters and pixel sizes were read from small digits. The analysts differ slightly on view counts and on 48 dp in millimetres.
 - **Partial history checks.** The analysts read summaries and open papers, not full excavation reports. Several details stay unverified, and blocked sources were not bypassed [1][2][3][4].
@@ -274,7 +274,7 @@ Points about Egypt are directions for the project's own Egypt research, not find
 8. YouTube, same channel: Mission 3, Nausharo, 30 November 2026. https://www.youtube.com/watch?v=oNZ_V4fnlLM
 9. YouTube, same channel: "Building Mehrgarh, 7000 BC" (Mission 1, new playthrough), 4 December 2026. https://www.youtube.com/watch?v=U56nFyIHVkw
 10. YouTube playlist page, "Harappa: Indus Valley City Builder Playthroughs". https://www.youtube.com/playlist?list=PLFMo_OwAd1PM
-11. Steam store data for "Harappa" (app 5491530). https://store.steampowered.com/api/appdetails?appids=5491530&l=en&cc=us
+11. Steam store data for "Harappa" (app 5491530). https://store.steampowered.com/api/appdetails?appids=5491530&l=en&cc=us . Read again on 24 December 2026 for the Verification log.
 12. Mutin, B., Zazzo, A., Bondioli, L. and eight others (2025). "New radiocarbon dates of human tooth enamel reveal a late appearance of farming life in the Indus Valley". Scientific Reports 15, 11345. https://doi.org/10.1038/s41598-025-92621-5 . Abstract read through Europe PMC.
 13. Khan, F., Knox, J.R., Thomas, K.D., Petrie, C.A. and Morris, J.C. (2010). Sheri Khan Tarakai and early village life in the borderlands of north-west Pakistan. Oxford: Oxbow Books. Summary (p. xviii) read in the publisher's preview: https://api.pageplace.de/preview/DT0400.9781842177372_A49455155/preview-9781842177372_A49455155.pdf
 14. Wikipedia, "Immortal Cities: Children of the Nile". https://en.wikipedia.org/wiki/Immortal_Cities:_Children_of_the_Nile . One analyst notes that its sentence on bread as currency carries no citation [4].
@@ -288,3 +288,48 @@ Full references are in the notes. The main ones are the Steam store page, announ
 ### Standard references (not re-read for this document)
 
 None. Nothing in this review rests on memory alone.
+
+## Verification log
+
+Method (24 December 2026): 25 statements were chosen for their weight in the review and traced by word search to the five analyst notes, the four caption transcripts and the saved video and playlist details; one web request re-read the Steam store data [11]. Caption times are the start of the caption block that holds the words. The still frames were not re-viewed, so game text and counter readings rest on the analysts' notes alone.
+
+| # | Claim | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Section 1 table: upload dates, lengths, views, likes and comments; 96 minutes in all | Confirmed | Saved video details for the four ids: 758 + 1,825 + 2,176 + 1,003 s = 5,762 s |
+| 2 | Playlist page shows videos 3 and 4 one second longer; last update 3 December 2026 | Confirmed | Saved playlist page data: 36:17, 16:44, "Last updated on Dec 3, 2026" |
+| 3 | Windows and macOS, no Linux; English only; Guild Games as developer and publisher; Early Access listed for 12 January 2027 | Confirmed | Steam store data read 24 December 2026 [11]. The US$19.99 price is not in that data; it rests on the context note, status table, row "Price" |
+| 4 | Demo out since 18 November 2026, four missions since 20 December 2026 (Amri inserted) | Supported by the note only | game-context.md, Summary "Status" and status table row "Demo"; "Mission numbering is unstable" |
+| 5 | V1: briefing dated "c. 7000 BCE" (00:20); mission won at 12:25 | Corrected: the win box runs from about 12:20 | video-1 note, timeline rows 00:00-00:32 and 12:20-12:38 |
+| 6 | V1: Workers panel shows 9 workers, 20 needed, 15 unfilled (05:20); grain never below 61 | Confirmed | video-1 note, timeline row 05:05-05:30; counter series; section 5 "Difficulty" |
+| 7 | V1: tutorial leaves 12 to 17 jobs unfilled from 03:10 to 06:50; cure not stated in any frame | Confirmed as the analyst's reading | video-1 note, section 5 "Surprise for a new player"; weakness 2; counter series reads 12, 16, 15, 13 |
+| 8 | V1: author "misplaces a building four times" and forgets a path three times | Corrected: four misplaced clicks, not all of them buildings | video-1 note, message table ("Something is already here"); section 5 "Developer mistakes" |
+| 9 | Nine quotations of commentary, with times (V1 03:33, 06:53; V2 01:38, 23:03; V3 01:42, 13:25, 31:25, 34:50; V4 13:12) | Confirmed as caption wording | Transcripts, caption blocks starting at those times |
+| 10 | V2: goal reads 0 of 14 for 22 minutes; first counted houses at 22:20 (73%) | Confirmed; time now "about" | video-2 note, Summary "Main faults"; counter table (22:20 reads 2); timeline row 19:39-27:27 (about 22:10) |
+| 11 | V2: grain 0 at 11:30, 13:55, 16:15; a 20-grain pottery yard unaffordable at 17:47; placed 19:10 | Confirmed | video-2 note, "A long wait for the first reward" (about 17:50); V2 transcript 17:47 |
+| 12 | V2: wall tile costs 24 grain and 6 bricks when built; planning free; cancelling refunds all | Confirmed | video-2 note, building table and "Plan first, pay later"; V2 transcript 18:28 |
+| 13 | V2: "Wide flood" muddies 12 homes at about 25:30 yet the counter rises; 10 falls to 9 at about 27:40 | Confirmed | video-2 note, timeline rows 19:39-27:27 and 27:27-30:25; "Low stakes"; counter table |
+| 14 | V3: goal 0 of 14 until about 26:00, reached 35:24; grain 0 from 10:38 to 13:30 and at 20:50 with 15 workers spare | Confirmed | video-3 note, timeline rows 10:33-13:25, 19:15-21:07, 25:35-27:16, 35:24-36:16; V3 transcript 35:24 |
+| 15 | V3: flood at about 24:55 takes the cattle camp and 245 grain; camp text quoted as "beside a river or pool"; "nothing previews" flood reach | Corrected: the phrase is the analyst's paraphrase, so the quotation marks were removed; the preview claim now reads "none was seen" | video-3 note, timeline row 24:30-25:35; rows "Flood losses" and "Cattle camp"; "Overlays" |
+| 16 | V3: at least five fires between 19:00 and 35:10; the only jar maker burns (31:05); goal 13 to 11; goal went backwards twice | Confirmed; the note rates the cause of 13 to 11 "Low", which the review already states | video-3 note, section 2.10; row "Goal counts homes that are supplied now"; weakness 1 |
+| 17 | V3: edge collapse about six and a half minutes after placement (18:20, 24:55); grain 408 to 193 between 31:05 and 31:15 | Confirmed; "at triple speed" added | video-3 note, row "Mound edges"; "Volatile money"; counter table |
+| 18 | V4: build bar grows from two icons to six; request card (12:00); follow feature (13:28); caveats on dating (00:35) and wells (03:18) | Confirmed | video-4 note, timeline rows; comparison table row "Build bar"; V4 transcript 00:35 and 02:45 to 03:18 |
+| 19 | V4: "The labour rule is consistent": jobs 20 to 14, temporary tasks 2 to 10 (12:20 to 13:00) | Softened: figures confirmed, rule marked as inference | video-4 note, counter table; mechanics row 11, rated "Medium (inferred)" |
+| 20 | V4: nothing to build after 13:02; no victory screen; first counted house about 13:10 (79%) | Softened: "in any sampled frame" (25 stills) | video-4 note, timeline rows 13:02-13:22 and 16:13-16:43; V4 transcript 13:12 |
+| 21 | Section 5: controls appear only when needed (V1); labour badge about 15 pixels; developer reads labour aloud (V1 05:15, V4 10:31) | Corrected: the notes disagree on video 1's build bar, so both readings are shown. The rest confirmed | video-1 note, mechanics row 23; video-4 note, comparison table "Build bar"; video-3 note, HUD table; V1 transcript 05:15; V4 transcript 10:31 |
+| 22 | Size: text 10 to 16 pixels and icons 36 to 40 at 1,080 high; "text under 1 mm"; 48 dp as 7.6 mm or about 9 mm | Corrected: 16 pixels scales to 1.0 mm, so now "about 1 mm tall or less" | video-1 note, size table; video-3 note, section 3.4; video-4 note, touch-size table |
+| 23 | History, mission 1: 13 of 15 claims supported; none of 14 contradicted; 2025 study gives 5200 to 4900 BC; pots on an event card; reed hut "not listed as invented" | Confirmed, except the reed hut, now "(unverified)" | video-1 note, Summary and history table (rows 10, 14; "Pots in a mission..."; "The reed starter hut"); video-4 note, Summary "History"; V4 transcript 00:35 |
+| 24 | History, missions 2 and 3: "a large farming village" against the excavators' small village; permanent river against a stream that runs after rain; Firing yard quotation; "25 pots" untraced; forum date a thousand years later | Confirmed | V2 saved description; video-2 note, history table; video-3 note, history section; game-context.md, risk 11 (2500 BC against 3500 BC) |
+| 25 | Reception: no Steam reviews; 20 player posts, three player comments on itch.io, three chosen quotes; five demo players; videos 2, 3 and 4 at about 3%, 5% and 10% of video 1's views | Confirmed | game-context.md, Summary "Reception", status table "Audience size signals", itch.io row; view counts from row 1 |
+
+Result: 16 confirmed (two with a small precision added), 1 supported by a note only, 8 corrected or softened.
+
+**Other wording changed while checking**
+
+- Section 4: the oxen saving is the developer's account, and "half the population works" is true of the frames read (video-3 note, row "Ploughed farms"; V3 transcript 27:16; video-1 note, mechanics row 9).
+- Section 6: missions are played "mostly" at double or triple speed, since video 1 runs mostly at normal speed until about 07:00 (video-1 note, section 5 "Speed"). The big flood is one "for which no preview was seen".
+- Section 9: "five built" became four in the demo and five due at Early Access; "costly even on a PC" became the developer's statement plus one player's report; captions garble "several" proper names, not every one, because the video 1 and video 4 transcripts spell Mehrgarh correctly (game-context.md, status table and reception table; V1 transcript 00:00; V4 transcript 00:35).
+- Section 12: the difficulty level is stated per video. In video 4 the frames show Relaxed selected although the developer says Standard (video-4 note, timeline row 01:40-02:14).
+
+**Checks on form.** The longest direct quotation is 16 words. No private person or individual commenter is named.
+
+**Not checked.** Still frames, sound and motion; the full text of the analyst notes beyond the passages searched; the history sources [12][13][14], which were not re-opened.

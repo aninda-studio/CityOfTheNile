@@ -11,6 +11,7 @@ import type {
   GoodId,
   LabourCategory,
   LabourState,
+  LossReason,
   MaatPart,
   NeedId,
   PaintTool,
@@ -71,6 +72,8 @@ export interface HudView {
   goalsDone: number;
   goalsTotal: number;
   outcome: 'playing' | 'won' | 'lost';
+  /** Why the mission was lost, for the end screen (its sentence is `log.lost.<reason>`); null unless lost. */
+  lossReason: LossReason | null;
 }
 
 export interface BuildOption {
@@ -196,6 +199,8 @@ export interface GoalView {
   /** Text key such as 'goal.population' with args. */
   line: Line;
   done: boolean;
+  /** True if the goal can no longer be reached: its year has passed, or its request was missed. */
+  failed: boolean;
   progress: number; // 0..1
   mastery: boolean;
 }

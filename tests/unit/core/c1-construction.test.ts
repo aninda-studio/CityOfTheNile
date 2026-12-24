@@ -7,12 +7,14 @@ import {
   needsRepair,
   plannedTiles,
   siteCrew,
+  siteHeldByWater,
   siteWaitsForMaterials,
   updateConstruction,
 } from '../../../src/core/construction';
 import { updateEvents } from '../../../src/core/events';
 import { productivity } from '../../../src/core/maat';
 import { ensureCache } from '../../../src/core/pathing';
+import { buildingView } from '../../../src/core/selectors';
 import { type Building, Crop, CropStage, Feature, type MapState, Terrain } from '../../../src/core/types';
 import { addBuilding, flatMap, type Land, land } from './helpers';
 
@@ -162,6 +164,69 @@ describe('building: raising a site', () => {
     expect(siteCrew(l.s, l.ctx, hut)).toBe(0);
     // It waits for the water, not for materials.
     expect(l.s.acc[ACC_SITES_WAITING]).toBe(0);
+  });
+
+  it('builds a dock in the flood: what is made to stand in water is built in it', () => {
+    // The old trap: the bank where a dock, a wharf or a brick pit must stand is under water for a
+    // third of the year, and a site placed there before the flood waited until it had fallen.
+    const l = ground();
+    const dock = site(l, 'dock', 2, 2);
+    const granary = site(l, 'granary', 10, 2);
+    l.s.stock.wood = 20;
+    l.s.stock.mudbrick = 50;
+    for (const b of [dock, granary]) {
+      for (let y = b.y; y < b.y + b.h; y++) {
+        for (let x = b.x; x < b.x + b.w; x++) l.s.map.water[at(l.s.map, x, y)] = 1;
+      }
+    }
+    expect(siteHeldByWater(l.s, l.ctx, dock)).toBe(false);
+    expect(siteHeldByWater(l.s, l.ctx, granary)).toBe(true);
+    expect(siteCrew(l.s, l.ctx, dock)).toBe(7); // 40 labour-days to do, a builder for every six
+    expect(siteCrew(l.s, l.ctx, granary)).toBe(0);
+    buildDay(l, 10);
+    expect(dock.paid).toBe(true);
+    expect(dock.built).toBeCloseTo((10 * productivity(l.s)) / 40, 9);
+    expect(l.s.stock.wood).toBe(10);
+    buildDays(l, 5, 10);
+    expect(dock.built).toBe(1);
+    // An ordinary building still waits for the water to fall, unpaid and untouched.
+    expect(granary.paid).toBe(false);
+    expect(granary.built).toBe(0);
+    expect(l.s.stock.mudbrick).toBe(40);
+  });
+
+  it('builds every kind of bank building in water, and the table marks each of them flood-proof', () => {
+    const l = ground();
+    const defs = Object.values(l.ctx.content.buildings);
+    const bank = defs.filter((def) => def.placement.besideWater || def.placement.besideWaterOrMarsh);
+    expect(bank.map((def) => def.id).sort()).toEqual([
+      'brickyard',
+      'dock',
+      'ferry',
+      'fishery',
+      'nilometer',
+      'reedCutter',
+    ]);
+    for (const def of bank) {
+      expect(def.floodProof, def.id).toBe(true);
+      const wet = land(flatMap(12, 8, 30, Terrain.Soil));
+      const b = site(wet, def.id, 2, 2);
+      wet.s.map.water.fill(1);
+      for (const good of ['wood', 'mudbrick', 'reeds'] as const) wet.s.stock[good] = 50;
+      buildDays(wet, 10, 12);
+      expect(b.built, def.id).toBe(1);
+    }
+  });
+
+  it('does not tell the player that a dock in the flood must wait for the water', () => {
+    const l = ground();
+    const dock = site(l, 'dock', 2, 2, { paid: true, staff: 5 });
+    const granary = site(l, 'granary', 10, 2, { paid: true, staff: 5 });
+    l.s.map.water[at(l.s.map, 3, 3)] = 1;
+    l.s.map.water[at(l.s.map, 11, 3)] = 1;
+    ensureCache(l.s, l.ctx);
+    expect(buildingView(l.s, l.ctx, dock.id)?.advice).toBe(null);
+    expect(buildingView(l.s, l.ctx, granary.id)?.advice).toMatchObject({ key: 'line.adviceSiteUnderWater' });
   });
 
   it('leaves a site alone while it is switched off', () => {

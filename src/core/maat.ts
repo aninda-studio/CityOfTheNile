@@ -102,13 +102,17 @@ export function peopleServed(s: GameState, ctx: SimContext, id: ReachId): number
   return clamp(served / s.people, 0, 1);
 }
 
-/** How well the finished temples are staffed and supplied with offerings, 0..1 (0 with no temple). */
+/**
+ * How well the temples are staffed and supplied with offerings, 0..1 (0 with none): the average over
+ * finished temples that are switched on. A temple the player has closed is not counted against the
+ * others; before, closing a second temple that could not be supplied halved the gods' favour.
+ */
 function templeSupply(s: GameState, ctx: SimContext): number {
   const jobs = ctx.content.buildings.temple.jobs;
   let temples = 0;
   let sum = 0;
   for (const b of s.buildings) {
-    if (b.type !== 'temple' || b.built < 1) continue;
+    if (b.type !== 'temple' || b.built < 1 || b.paused) continue;
     temples += 1;
     sum += (jobs > 0 ? clamp(b.staff / jobs, 0, 1) : 1) * clamp(b.buf, 0, 1);
   }

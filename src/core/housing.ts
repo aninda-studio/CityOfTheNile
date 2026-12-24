@@ -5,10 +5,11 @@
 // Households look after themselves: each home reads what is within walking reach of its door, draws
 // food and goods from the common stores, and improves or declines with how its needs are met. People
 // arrive when there is room, food and balance, and leave when they are hungry or without a roof.
-import { NEED_ORDER } from '../content/houses';
-import { DIFF_INDEX, K } from './constants';
+import { K } from './constants';
+import { isSite } from './construction';
 import { foodDays, hasGoods, takeGoods, takeStock, totalFood } from './economy';
 import { logEvent } from './events';
+import { declinePatience, NEED_BIT, needMet, needsMask } from './needs';
 import { inReach, reachOfBuilding } from './pathing';
 import {
   type Building,
@@ -31,14 +32,8 @@ const ARRIVAL_MAAT = 60;
 /** Days in a row that somebody has been without a home, in `s.acc`. */
 const ACC_HOMELESS_DAYS = 'homelessDays';
 
-const GRAIN_ONLY: readonly GoodId[] = ['grain'];
 const NO_FOOD: readonly GoodId[] = [];
 const FINE_GOODS: readonly GoodId[] = ['jewellery', 'incense'];
-
-const NEED_BIT = {} as Record<NeedId, number>;
-NEED_ORDER.forEach((need, i) => {
-  NEED_BIT[need] = 1 << i;
-});
 
 /** Needs answered simply by a place within reach, and the reach field that answers each. */
 const PLACE_NEEDS: readonly [NeedId, ReachId][] = [
@@ -65,17 +60,9 @@ export function isHome(b: Building): boolean {
   return b.type === 'house';
 }
 
-/** The bitmask over `NEED_ORDER` for a list of needs. */
-export function needsMask(needs: readonly NeedId[]): number {
-  let mask = 0;
-  for (const need of needs) mask |= NEED_BIT[need];
-  return mask;
-}
-
-/** True if the home had this need met on the last day worked out. */
-export function needMet(b: Building, need: NeedId): boolean {
-  return ((b.needsMet ?? 0) & NEED_BIT[need]) !== 0;
-}
+// The bits of the needs and the people's patience are kept in needs.ts, where the alerts can read
+// them too; they are handed on from here for those who think of them as part of the homes.
+export { declinePatience, needMet, needsMask };
 
 function levelDef(ctx: SimContext, level: number): HouseLevelDef {
   const levels = ctx.content.houseLevels;
@@ -100,35 +87,31 @@ export function foodKinds(s: GameState): number {
   return kinds;
 }
 
-/** Days a need of the present rank may go unmet before the home declines. */
-export function declinePatience(s: GameState): number {
-  return K.declineDays * K.diffPatience[DIFF_INDEX[s.difficulty]];
-}
-
 // ---------------------------------------------------------------- eating
 
 /**
- * Takes `need` units of food from the stores, in equal parts from each food listed that is in store.
- * When one runs out the others make up for it. Returns the amount eaten.
+ * Takes `need` units of food from the stores, from each food listed in proportion to the amount of it
+ * in store. So no food runs out before the others: with equal parts the scarcest was eaten up first,
+ * and homes went without a second kind of food while the granaries were full. Returns the amount
+ * eaten, which is less than `need` only when the stores could not give so much.
  */
 function eat(s: GameState, foods: readonly GoodId[], need: number): number {
-  let left = need;
-  // Each round shares what is still wanted between the foods that are left. A round that leaves some
-  // hunger has emptied at least one food, so there are never more rounds than foods.
-  for (let round = 0; round < foods.length && left > EPS; round++) {
-    let kinds = 0;
-    for (const g of foods) if (s.stock[g] > EPS) kinds += 1;
-    if (kinds === 0) break;
-    const part = left / kinds;
-    for (const g of foods) if (s.stock[g] > EPS) left -= takeStock(s, g, part);
-  }
-  return need - Math.max(0, left);
+  if (need <= EPS) return 0;
+  let inStore = 0;
+  for (const g of foods) inStore += Math.max(0, s.stock[g]);
+  if (inStore <= EPS) return 0;
+  const share = Math.min(1, need / inStore);
+  let eaten = 0;
+  for (const g of foods) eaten += takeStock(s, g, s.stock[g] * share);
+  return eaten;
 }
 
-/** Foods this home can draw: everything through a market, grain alone from a granary. */
+/**
+ * Foods this home can draw: everything in store, whether a working granary, the town centre or a
+ * working market is within reach. A village whose stores hold only fish eats fish.
+ */
 function foodsFor(market: boolean, granary: boolean): readonly GoodId[] {
-  if (market) return FOOD_IDS;
-  return granary ? GRAIN_ONLY : NO_FOOD;
+  return market || granary ? FOOD_IDS : NO_FOOD;
 }
 
 /** Feeds a home for the day. An empty home counts as fed when there is food it could draw. */
@@ -171,10 +154,34 @@ function useGoods(s: GameState, b: Building, level: HouseLevelDef, met: number):
 
 // ---------------------------------------------------------------- improving and declining
 
-function improve(s: GameState, b: Building, next: HouseLevelDef): void {
+/**
+ * The materials that unpaid building sites are waiting for. Sites come before home improvements:
+ * otherwise the homes spend every mud brick as it is made, and the granary site never gets its thirty.
+ * A site that is switched off waits for the player, not for materials, and holds nothing back.
+ */
+export function goodsSitesWaitFor(s: GameState, ctx: SimContext): ReadonlySet<GoodId> {
+  const goods = new Set<GoodId>();
+  for (const b of s.buildings) {
+    if (!isSite(ctx, b) || b.paused || b.paid) continue;
+    const cost = ctx.content.buildings[b.type].cost;
+    for (const g in cost) if ((cost[g as GoodId] ?? 0) > 0) goods.add(g as GoodId);
+  }
+  return goods;
+}
+
+/** True if an unpaid site is waiting for one of the materials this improvement costs. */
+export function sitesComeFirst(reserved: ReadonlySet<GoodId>, next: HouseLevelDef): boolean {
+  if (reserved.size === 0) return false;
+  for (const g in next.upgradeCost) {
+    if ((next.upgradeCost[g as GoodId] ?? 0) > 0 && reserved.has(g as GoodId)) return true;
+  }
+  return false;
+}
+
+function improve(s: GameState, b: Building, next: HouseLevelDef, reserved: ReadonlySet<GoodId>): void {
   // The wait is over but the materials may not be there yet: the home stays ready until they are.
   b.needDays = K.upgradeDays;
-  if (!hasGoods(s, next.upgradeCost)) return;
+  if (sitesComeFirst(reserved, next) || !hasGoods(s, next.upgradeCost)) return;
   takeGoods(s, next.upgradeCost);
   b.level = next.level;
   b.needDays = 0;
@@ -209,8 +216,16 @@ function badDay(s: GameState, ctx: SimContext, b: Building): void {
   if (-days % HUT_LOSS_EVERY === 0) turnOut(s, b, 1);
 }
 
+/** What every home's day needs to know about the settlement, worked out once. */
+interface Today {
+  /** Kinds of food in store, for the needs of the better homes. */
+  kinds: number;
+  /** Materials that unpaid building sites are waiting for. */
+  reserved: ReadonlySet<GoodId>;
+}
+
 /** Moves the home's counter: down while a present need fails, up while the next rank's are all met. */
-function judge(s: GameState, ctx: SimContext, b: Building, met: number): void {
+function judge(s: GameState, ctx: SimContext, b: Building, met: number, today: Today): void {
   const level = b.level ?? 1;
   const days = b.needDays ?? 0;
   const present = needsMask(levelDef(ctx, level).needs);
@@ -226,14 +241,14 @@ function judge(s: GameState, ctx: SimContext, b: Building, met: number): void {
     return;
   }
   b.needDays = Math.max(days, 0) + 1;
-  if (b.needDays >= K.upgradeDays) improve(s, b, next);
+  if (b.needDays >= K.upgradeDays) improve(s, b, next, today.reserved);
 }
 
-function homeDay(s: GameState, ctx: SimContext, b: Building, kinds: number): void {
-  const met = needsToday(s, ctx, b, kinds);
+function homeDay(s: GameState, ctx: SimContext, b: Building, today: Today): void {
+  const met = needsToday(s, ctx, b, today.kinds);
   b.needsMet = met;
   useGoods(s, b, levelDef(ctx, b.level ?? 1), met);
-  judge(s, ctx, b, met);
+  judge(s, ctx, b, met, today);
 }
 
 // ---------------------------------------------------------------- coming and going
@@ -326,8 +341,8 @@ function homelessDay(s: GameState): void {
 export function updateHousing(s: GameState, ctx: SimContext): void {
   const homes = s.buildings.filter((b) => isHome(b) && b.built >= 1);
   const foodAtDawn = totalFood(s);
-  const kinds = foodKinds(s);
-  for (const b of homes) homeDay(s, ctx, b, kinds);
+  const today: Today = { kinds: foodKinds(s), reserved: goodsSitesWaitFor(s, ctx) };
+  for (const b of homes) homeDay(s, ctx, b, today);
   // People without a roof eat from the stores like everyone else, whatever food there is.
   eat(s, FOOD_IDS, s.homeless * K.foodPerPersonDay);
   houseTheHomeless(s, ctx, homes);

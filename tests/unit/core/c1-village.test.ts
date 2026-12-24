@@ -6,7 +6,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
-import { TEXT } from '../../../src/content/text/core-land.en';
+import { TEXT as LAND_TEXT } from '../../../src/content/text/core-land.en';
+import { TEXT as RULES_TEXT } from '../../../src/content/text/core-rules.en';
 import { TEXT as WORLD_TEXT } from '../../../src/content/text/core-world.en';
 import {
   applyCommand,
@@ -25,6 +26,7 @@ import {
   yearOf,
 } from '../../../src/core';
 import { storeCapacity } from '../../../src/core/economy';
+import { needMet } from '../../../src/core/needs';
 import { ensureCache } from '../../../src/core/pathing';
 import {
   type AlertKind,
@@ -59,6 +61,12 @@ import {
 } from './helpers';
 
 const YEARS = 5;
+
+/**
+ * The English for the land, the town and play: the land engineer's table, and the lines added with
+ * the designer's rule changes. The two share no key (the text test checks every table against every other).
+ */
+const TEXT: Readonly<Record<string, string>> = { ...LAND_TEXT, ...RULES_TEXT };
 
 /** The text keys of everything the building cards, some tile cards, the panels and the log show today. */
 function keysShown(s: GameState, ctx: Parameters<typeof hudView>[1]): string[] {
@@ -438,12 +446,19 @@ describe('a building card', () => {
       key: 'line.workStage',
       args: { name: 'stage.mastaba.chamber', n: 2, of: 4 },
     });
+    // Nothing it lacks is in store, and the bricks on site are used up: it asks for nobody, and says so.
     expect(view?.advice).toEqual({
-      key: 'line.adviceWorkGood',
+      key: 'line.adviceWorkWaits',
       args: { good: 'good.mudbrick' },
       tone: 'warn',
     });
+    // With bricks to haul the crew is called again; the card then names what the stores still lack.
     l.s.stock.mudbrick = 100;
+    expect(advice(l, tomb.id)).toEqual({
+      key: 'line.adviceWorkGood',
+      args: { good: 'good.wood' },
+      tone: 'warn',
+    });
     l.s.stock.wood = 20;
     expect(advice(l, tomb.id)?.key).toBe('line.adviceCallUp');
     l.s.labour.callUp = 'always';
@@ -455,6 +470,45 @@ describe('a building card', () => {
     l.s.events.flags.unpaidDay = l.s.day;
     expect(advice(l, tomb.id)?.key).toBe('line.adviceRations');
     expect(view?.canDemolish).toBe(true);
+  });
+});
+
+describe('a dock ordered just before the flood', () => {
+  it('is built while the river stands over its bank, where an ordinary site is lost', () => {
+    // A low bank of black land (11 cubits) between the river and the dry sand where the village stands.
+    const map = flatMap(44, 16, 30, Terrain.Sand);
+    setRiver(map, 0, 0, 1, 15);
+    setGround(map, 2, 0, 7, 15, 11, Terrain.Soil);
+    const l = land(map, scriptedFlood(16, 16));
+    addBuilding(l, 'townCentre', 9, 6);
+    addBuilding(l, 'well', 14, 4);
+    for (let k = 0; k < 8; k++) addHome(l, 13 + 3 * (k % 4), k < 4 ? 6 : 9);
+    Object.assign(l.s.stock, { grain: 200, wood: 30, mudbrick: 60 });
+    startFlood(l, 16, 3); // two days before the river begins to rise
+    expect(applyCommand(l.s, l.ctx, { t: 'place', b: 'dock', x: 2, y: 2 }).ok).toBe(true);
+    expect(applyCommand(l.s, l.ctx, { t: 'place', b: 'granary', x: 3, y: 10 }).ok).toBe(true);
+    const dock = l.s.buildings.find((b) => b.type === 'dock');
+    const granary = l.s.buildings.find((b) => b.type === 'granary');
+    if (!dock || !granary) throw new Error('the sites were not placed');
+    // Keep both from being finished at low water, so that the flood finds them as sites.
+    dock.paused = true;
+    granary.paused = true;
+    townDays(l, 60);
+    expect(dayOfYear(l.s.day)).toBe(63);
+    expect(l.s.map.water[3 * l.s.map.w + 3]).toBe(1);
+    expect(l.s.map.water[11 * l.s.map.w + 4]).toBe(1);
+    dock.paused = false;
+    granary.paused = false;
+    // The river holds its peak until day 72 and is still far above the bank twenty days on.
+    townDays(l, 20);
+    expect(l.s.map.water[3 * l.s.map.w + 3]).toBe(1);
+    expect(dock.built).toBe(1);
+    expect(dock.hp).toBe(100);
+    // The granary site was never begun, and the water that the dock is made for has swept it away.
+    expect(granary.built).toBe(0);
+    expect(granary.paid).toBe(false);
+    expect(l.s.buildings.includes(granary)).toBe(false);
+    expect(l.s.stock.mudbrick).toBe(50);
   });
 });
 
@@ -533,7 +587,7 @@ describe('the card of a home', () => {
     expect(advice(l, hungry.id)).toEqual({ key: 'line.adviceFoodReach', tone: 'bad' });
   });
 
-  it('says that a granary gives only grain, and that better homes need a market within reach', () => {
+  it('feeds a home on fish from a granary, and says that better homes need a market within reach', () => {
     const l = town();
     addBuilding(l, 'well', 38, 6);
     addBuilding(l, 'granary', 38, 10);
@@ -542,11 +596,13 @@ describe('the card of a home', () => {
     l.s.stock.fish = 80;
     startFlood(l, 16, 150);
     townDays(l, 2);
-    expect(advice(l, home.id)).toEqual({ key: 'line.adviceGrainOnly', tone: 'bad' });
+    // A granary hands out whatever food is in store: the home eats, and nothing is wrong with it.
+    expect(needMet(home, 'food1')).toBe(true);
+    expect(advice(l, home.id)).toEqual({ key: 'line.adviceMarket', tone: 'plain' });
     l.s.stock.grain = 80;
     l.s.stock.pottery = 5;
     townDays(l, 2);
-    // Fed on grain from the granary; fish and pottery are in store but no market brings them.
+    // Two kinds of food and pottery are in store, but only a market makes them count for a better home.
     expect(advice(l, home.id)).toEqual({ key: 'line.adviceMarket', tone: 'plain' });
     l.s.stock.grain = 0;
     l.s.stock.fish = 0;
@@ -775,6 +831,7 @@ describe('the English text for the land, the town and play', () => {
       request: true,
       unpaidRations: true,
       homeless: true,
+      decline: true,
     };
     for (const why of Object.keys(whys)) has(`why.${why}`);
     for (const warning of Object.keys(warnings)) has(`warn.${warning}`);

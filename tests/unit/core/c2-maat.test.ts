@@ -112,6 +112,27 @@ describe("ma'at: gods", () => {
     expect(parts(w).gods).toBeCloseTo(0.5);
   });
 
+  it('does not count a temple that is switched off against the others', () => {
+    // The old trap: a second temple that could not be supplied halved the gods' favour, and closing
+    // it did not help, because the average was taken over every finished temple.
+    const w = world();
+    add(w, 'temple', 0, 0);
+    const second = add(w, 'temple', 10, 0, { staff: 0, buf: 0 });
+    expect(parts(w).gods).toBeCloseTo(2);
+    second.paused = true;
+    expect(parts(w).gods).toBeCloseTo(4);
+    // A temple still being built was never counted, and is not now.
+    add(w, 'temple', 20, 0, { built: 0.5, staff: 0, buf: 0 });
+    expect(parts(w).gods).toBeCloseTo(4);
+  });
+
+  it('has nothing from the temples when every one of them is switched off', () => {
+    const w = world();
+    add(w, 'temple', 0, 0, { paused: true });
+    add(w, 'temple', 10, 0, { paused: true });
+    expect(parts(w).gods).toBe(0);
+  });
+
   it('includes the festival glow', () => {
     const w = world();
     w.s.maat.festival = 6;

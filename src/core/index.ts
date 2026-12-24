@@ -8,6 +8,7 @@ export { DIFF_INDEX, K, QC, SAVE_VERSION } from './constants';
 export { floodHeights, floodReachAt, riverLevel } from './flood';
 export { deserialize, serialize } from './save';
 export {
+  alertLine,
   buildingView,
   buildOptions,
   dateView,

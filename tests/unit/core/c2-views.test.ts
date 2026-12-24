@@ -123,7 +123,8 @@ describe('goal views', () => {
     w.s.day = K.daysPerYear * 2;
     runDays(w, 1, updateObjectives);
     const late = goalViews(w.s, w.ctx)[2];
-    expect(late).toMatchObject({ done: false, line: { tone: 'bad' } });
+    expect(late).toMatchObject({ done: false, failed: true, line: { tone: 'bad' } });
+    expect(goalViews(w.s, w.ctx).map((g) => g.failed)).toEqual([false, false, true, false, false]);
   });
 
   it('copes with a save that has no state yet for a goal', () => {

@@ -4,7 +4,7 @@
 
 ## The flood (document 1, section "A yearly flood number")
 
-- The yearly peak is drawn with **mean 15 cubits, standard deviation 1.4** (the long Cairo record) and a **correlation of 0.4 with the year before**, so that good and lean years come in runs. Formula: `peak = mean + r * (last - mean) + spread * sqrt(1 - r*r) * difficultySpread * normal()`, with `r = K.floodPersistence = 0.4` (a new constant), clamped as before. A mission's scripted peaks still take precedence. The forecast must still contain the true peak.
+- The yearly peak is drawn with **mean 15 cubits, standard deviation 1.4** and a **correlation of 0.4 with the year before**, so that good and lean years come in runs. The spread and the correlation come from the long Cairo record (measured there: about 1.4 cubits and 0.43). The mean of 15 is the game's own choice, set so that Pliny's scale reads naturally; the Cairo gauge's own mean is 17 to 18 cubits on its own scale, and Pliny's ideal was 16. No text may say that the mean comes from the Cairo record. Formula: `peak = mean + r * (last - mean) + spread * sqrt(1 - r*r) * difficultySpread * normal()`, with `r = K.floodPersistence = 0.4` (a new constant), clamped as before. A mission's scripted peaks still take precedence. The forecast must still contain the true peak.
 - Missions use `flood: { mean: 15, spread: 1.4 }` unless their story needs otherwise (the lean years).
 - Pliny's scale names the bands, and the interface may quote it: 12 cubits famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight; 18 the highest he knew. Text keys: `flood.band.12` to `flood.band.16`, `flood.band.high` (17 and over), `flood.band.low` (under 12).
 - Consequence for the land: an ordinary year (15) should water most of the black land but leave the highest fields dry, so that canals earn their keep; a "delight" year (16) waters nearly all of it; 17 and over reaches the mounds and the foot of the low desert and damages what stands too low. Tune map heights to this, not the other way round.
@@ -13,20 +13,20 @@
 
 | Mission | Ruling |
 |---|---|
-| 1, farming village | Fish first, crops second: the first farming villages lived mainly on fish, with crops adding food that can be stored. No mud brick, no metal, no named gods; homes stay reed huts |
-| 2, Nekhen | No writing and no named ruler yet. Well evidenced: the brewery, the oval ceremonial court, the leaders' cemetery |
-| 3, White Walls | The founding of Memphis rests on later tradition: tell it as tradition. Date from the research (it suggests c. 3100 BC) |
-| 4, Saqqara | The Step Pyramid grew in stages from a mastaba. Imhotep is credited with it; that he designed it is not proven |
-| 5, Giza | Dated c. 2570 BC, inside Khufu's reign. No Sphinx, no later pyramids. The workers' town is inferred from the later one |
-| 6, lean years | Poor floods are one strain among several; the loosening of central rule is the story. The town stands on its own granaries |
-| 7, Faiyum | Set under Senusret II, c. 1880 BC, with the planned town Hetep-Senusret (Lahun). Egyptian names, not the later Greek ones. Dikes, sluices and the area gained are game design |
-| 8, Waset | No shaduf (first shown c. 1346 to 1334 BC) and none of the later temples. Goals follow the record: the terraced temple, then the obelisks |
+| 1, farming village | Dated **c. 4500 BC** (the main early farming sites of the Faiyum date to 4850 to 4250 BC, so c. 5000 BC was slightly early). Fish first, crops second: the first farming villages lived mainly on fish, with crops adding food that can be stored. No mud brick, no metal, no named gods; homes stay reed huts |
+| 2, Nekhen | No writing and no named ruler yet. Well evidenced: the brewery and the leaders' cemetery; the oval ceremonial court rests on a standard work not re-read, so describe it without detail. Say "one of the largest settlements on the Nile", not the largest; the figure of 5,000 to 10,000 people belongs to c. 3400 BC |
+| 3, White Walls | The founding of Memphis rests on later tradition: tell it as tradition. Dated **c. 3100 BC**, always with "c." |
+| 4, Saqqara | The Step Pyramid grew in stages from a square mastaba; some of the stages are inferred. Imhotep is credited with it; that he designed it is not proven. His attested title is chancellor: do not call him vizier or architect as a title |
+| 5, Giza | Dated c. 2570 BC, inside Khufu's reign on the Oxford dates (c. 2589 to 2566 BC); do not mix in dates from other schemes. No Sphinx, no later pyramids. The workers' town is inferred from the later one (the excavated town is that of Khafre's and Menkaure's builders). The boat crews bringing fine limestone belong late in the work (casing stone, near the end of the reign) |
+| 6, lean years | Poor floods are one strain among several; the loosening of central rule is the story. The town stands on its own granaries. The afterword must not say Egypt was reunited in c. 2055 BC: Mentuhotep II became king about then and reunited the country later in his reign |
+| 7, Faiyum | Set under Senusret II, **c. 1875 BC** (he reigned c. 1877 to 1870 BC on the Oxford dates, so c. 1880 BC was just too early), with the planned, walled town Hetep-Senusret (Lahun). Copper, not bronze, is still the everyday metal. Egyptian names, not the later Greek ones. Dikes, sluices and the area gained are game design |
+| 8, Waset | No shaduf and none of the later temples. Goals follow the record: the terraced temple under way, and the obelisks raised while it was still being built (the two overlap). Nobody calls the king "pharaoh" |
 
-The shaduf is therefore offered in free building only.
+The shaduf is therefore offered in free building only. Wording: it is "not shown in Egyptian art until the Amarna period, about 1350 BC"; it may have been in use somewhat earlier, so never say it did not exist.
 
 ## Things no mission shows
 
-Horses and chariots before c. 1550 BC; camels; coins; iron tools; wheeled carts for haulage; slaves building monuments; the pulley; glass before the New Kingdom; bronze as the everyday metal before the Middle Kingdom.
+Horses and chariots before c. 1550 BC; camels; coins; iron tools; wheeled carts for haulage; slaves building monuments; cranes or block and tackle; glass before the New Kingdom; bronze as the everyday metal before the New Kingdom (c. 1550 BC). These are limits on what the missions show, not claims about all of Egyptian history: do not write that Egypt never had carts or any kind of pulley, because later use is reported or disputed.
 
 ## Rule changes for the core
 
@@ -64,3 +64,14 @@ Still to make:
 ## Still open, for the art and the renderer
 
 Docks, ferries, the fishery and the nilometer should face the river (a `waterSide` field). Smoke and pennants should move. The copper icon shows an oxhide ingot, a New Kingdom form, and should become a plain bun-shaped ingot.
+
+## After the fact-check of the research (24 December 2026)
+
+Independent checkers went through every research document against other sources. What follows changes or restricts what the game may say. Each document's own "Verification log" has the detail.
+
+- **Words:** the king is "the king" in every mission; "pharaoh" as a word for the king is not certain before about 1350 BC. The strike of the tomb workmen is dated "year 29 of Ramesses III, in the 1150s BC" (the documents give c. 1158 and c. 1156 BC; do not pick one).
+- **Pliny's scale** is confirmed (Natural History 5.57 to 5.58): 12 famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight. The saying that at 18 cubits a quarter of Egypt drowned is a seventh-century AD report, not Pliny: do not attach it to him.
+- **Great works:** the earliest mastabas were of mud brick, and most mastabas stayed brick. The game's mastaba is therefore built of mud brick, wood and reeds, with no stone and no quarry. Whoever balances the game changes its stages in `src/content/monuments.ts` accordingly (this is an instruction, although it is more than a number) and keeps the tests passing.
+- **Do not state as fact:** that Hatshepsut ordered the Unfinished Obelisk; that Sadd el-Kafara is the oldest dam in the world (it is the oldest of its size); the meat figures for the Giza town; the 3,000 men of Mentuhotep III's expedition; a weight for talatat blocks; named pets and similar charming details; "270 blocks a day" (if a rate is given, about 240, and as an estimate); a barge rate in tonnes a month (an estimate at best).
+- **Simplified, and to be labelled so where shown:** the festival of Min lasted four days (one in the game); the jubilee (Sed festival) came in year 30 and then every three to four years.
+- **Supported and usable:** rations more than about half a month late stopped work (18 days in the record); the yearly re-survey of fields by rope-stretchers; rest days of a quarter to a third of an artisan's year; fine stone arriving by boat in the flood season (Merer's log covers July to November, which does not prove that none moved at other times); 8,368 men on Ramesses IV's quarry expedition, of whom 900 died.

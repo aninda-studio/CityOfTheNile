@@ -1,6 +1,6 @@
 # Middle Kingdom, Second Intermediate Period and New Kingdom (c. 2055–1069 BC)
 
-*Egypt research for Civilization of the Nile, document 3 of 8. Begun on 23 December 2026 and completed from the first researcher's saved request log on 24 December 2026; no independent fact-check yet. Numbers in square brackets refer to the Sources section. "(unverified)" marks a point that could not be checked against a source opened for this document; "not found" marks a gap. Author-and-year references, such as (Kemp 2006), point to the standard works listed at the end, which were relied on from memory and not re-read. Ancient dates are BC and approximate.*
+*Egypt research for Civilization of the Nile, document 3 of 8. Begun on 23 December 2026 and completed from the first researcher's saved request log on 24 December 2026. Fact-checked on 24 December 2026: twelve claims, see the "Verification log" at the end and sources [33]–[40]. Numbers in square brackets refer to the Sources section. "(unverified)" marks a point that could not be checked against a source opened for this document; "not found" marks a gap. Author-and-year references, such as (Kemp 2006), point to the standard works listed at the end, which were relied on from memory and not re-read. Ancient dates are BC and approximate.*
 
 ## Summary
 
@@ -8,7 +8,7 @@
 - **Middle Kingdom (c. 2055–1650 BC).** A strong central state: a new Residence at Itjtawy, reclamation in the Faiyum, the planned town at Lahun, a chain of forts in Nubia, and expeditions to mines, quarries and Punt.
 - **Second Intermediate Period (c. 1650–1550 BC).** Levantine "Hyksos" kings at Avaris, Kerma in the south, Thebes between them. The horse and chariot, composite bow and better bronze are traditionally credited to this period; the evidence is weaker than older books say.
 - **New Kingdom (c. 1550–1069 BC).** Empire in Nubia and the Levant; Hatshepsut's Punt voyage, obelisks and terraced temple; Akhenaten's new capital; Ramesses II, Kadesh and the Hittite treaty; then the Sea Peoples, the first recorded strike, tomb robberies and the rise of the priests of Amun.
-- **For the two missions.** Section 6.5 (the Faiyum, c. 1850 BC) and section 6.6 (Waset under Hatshepsut, c. 1470 BC) list what a writer can state, what did not yet exist and where the evidence is thin.
+- **For the two missions.** Section 6.5 (the Faiyum, c. 1850 BC; the designer's ruling has since moved it to Senusret II, c. 1880 BC, and 6.5 says what that changes) and section 6.6 (Waset under Hatshepsut, c. 1470 BC) list what a writer can state, what did not yet exist and where the evidence is thin.
 - **Caution.** Nearly every source is a Wikipedia article read through an automated summary; dates are approximate and chronologies differ. See "Gaps and unverified points".
 
 ## Terms used
@@ -65,7 +65,7 @@ Other chronologies are in use, and the sources opened for this document do not a
 |---|---|---|
 | Middle Kingdom | 2055–1650 | c. 2040–1782 or 1700, depending on definition [2] |
 | Dynasty 12 | 1985–1773 | 1991–1786 or 1991–1803 [2] |
-| Senusret II, length of reign | 7 years | 15 years [2] |
+| Senusret II, length of reign | 7 years (1877–1870) | 15 years [2]; c. 1897–1878 BC, with 19 years in the Turin King List against a highest attested year of 7 [36] |
 | Senusret III | 1870–1831 | c. 1878–1839; a reign of 19 or of 39 years, disputed [28] |
 | Hyksos Dynasty 15 | 1650–1550 | 108 years in the Turin King List; up to 149, or 160–180, proposed [6]; c. 1638–1530 [7] |
 | Start of the New Kingdom | 1550 | c. 1570 or 1550 [9] |
@@ -85,12 +85,12 @@ After about a century of division, Mentuhotep II of Thebes defeated the rival ki
 |---|---|---|
 | Mentuhotep II | Reunification [2]; terraced tomb-temple at Deir el-Bahari, which strongly influenced Hatshepsut's temple beside it 500 years later [25] | A provincial town becomes a capital |
 | Amenemhat I | Probably the vizier Amenemhat who led a quarrying expedition for Mentuhotep IV [2]. Built a new Residence, Amenemhat-Itj-tawy; its site is not located but is presumed to be near its cemetery at Lisht [2]. Built the "Walls of the Ruler" on the east Delta border [2]. Presumably murdered in a palace plot in his year 30 [2] | A capital founded between north and south |
-| Senusret I | Building at Karnak began in his reign [30]. The oldest surviving obelisks are his: one of 20.40 m still stands at Heliopolis, and one of 12.70 m is in the Faiyum at Abgig [29]. Forts in Lower Nubia, among them Buhen [8]. Ordered his vizier Intefiqer to send ships to "Bia-Punt" [5] | The expedition state |
-| Senusret II | Began irrigation and land reclamation in the Faiyum [23]; pyramid and planned town at Lahun [1] | Reclamation; planned housing |
-| Senusret III | At least four Nubian campaigns: years 8, 10, 16 and 19 in one account [28]; years 6, 8, 10 and 16, with a year-19 campaign turned back by a low Nile, in another [2]. Border fixed at Semna (section 2.4). Cleared a navigable canal through the First Cataract [28], re-dredging an Old Kingdom one [2]. A stela of his soldier Sebek-khu records a campaign to "Sekmem", thought to be Shechem in Palestine, called the earliest known Egyptian campaign in the Levant [28] | Fort chain; canal; central control |
+| Senusret I | Building at Karnak began in his reign [30]. The oldest large obelisks still standing are his: one of 20.40 m at Heliopolis, and one of 12.70 m in the Faiyum, from Abgig [29]. ("Oldest surviving" in the first draft was an overclaim: smaller Old Kingdom obelisks exist; unverified, from memory.) Forts in Lower Nubia, among them Buhen [8]. Ordered his vizier Intefiqer to send ships to "Bia-Punt" [5] | The expedition state |
+| Senusret II | Usually credited with beginning irrigation and land reclamation in the Faiyum [23]; the credit is not proven (section 2.2). Pyramid and planned town at Lahun [1] | Reclamation; planned housing |
+| Senusret III | At least four Nubian campaigns: years 8, 10, 16 and 19 in one account [28]; years 6, 8, 10 and 16, with a year-19 campaign turned back by a low Nile, in another [2]. Border fixed at Semna (section 2.4). Cleared a navigable canal through the First Cataract [28], re-dredging an Old Kingdom one [2]. A stela of his soldier Sebek-khu records a campaign to "Sekmem", thought to be Shechem in Palestine, called the earliest known Egyptian campaign in the Levant [28]; safer as "the earliest Middle Kingdom campaign there known from a text", since the Old Kingdom official Weni already records fighting in that direction (Lichtheim 1973, from memory; unverified) | Fort chain; canal; central control |
 | Amenemhat III | About 45 years [2]. Had the Hawara channel into the Faiyum dug out [23]; pyramid at Hawara and the two colossi at Biahmu (Shaw 2000). Greek writers later knew him as "King Moeris" [23]. Most of the Lahun papyri date from his reign [32] | The prosperous peak |
 
-The canal inscription of Senusret III on Sehel island names the canal "Beautiful are the Ways of Khakaure" and gives it as 150 cubits long, 50 wide and 15 deep, about 78 × 26 × 8 m (unverified; from memory of Breasted's translation).
+The canal inscription of Senusret III on Sehel island names the canal "Beautiful are the Ways of Khakaure" and gives it as 150 cubits long, 20 wide and 15 deep, about 78 × 10.5 × 8 m at 0.523 m to the cubit [39]. The inscription is dated to year 8 [39]. (The first draft gave the width as 50 cubits, from memory; the translations found in the fact-check all give 20.)
 
 ### 2.2 The Faiyum scheme and Lake Moeris
 
@@ -98,9 +98,9 @@ The Faiyum is a lake basin west of the valley, fed by the Bahr Yusuf, a side-cha
 
 | Point | What the sources say |
 |---|---|
-| Who | Senusret II "initiated irrigation and land reclamation projects" (Wikipedia, "Lake Moeris") to free lake land for farming; Amenemhat III ordered a large excavation of the Hawara channel, which increased the flow into the lake [23] |
+| Who | Senusret II "initiated irrigation and land reclamation projects" (Wikipedia, "Lake Moeris") to free lake land for farming; Amenemhat III ordered a large excavation of the Hawara channel, which increased the flow into the lake [23]. The credit to Senusret II is the usual one, not a recorded fact: other accounts start the canal work under Amenemhat I and Senusret I, and one scholarly paper doubts that the drainage works can be pinned on Senusret II at all [36] |
 | The channel | Document 1 treats the Bahr Yusuf as a natural branch; [23] speaks of the excavation as creating the canal now called Bahr Yusuf. Both can be true of a natural channel that was deepened and straightened |
-| Dykes and sluices | A dyke or regulator at Lahun under Dynasty 12 is the usual reconstruction (Shaw 2000), but [23] does not mention one: not found in the sources opened |
+| Dykes and sluices | A dyke or regulator at Lahun under Dynasty 12 is the usual reconstruction (Shaw 2000), but [23] does not mention one. Wikipedia's article on Senusret II credits him with a dyke and a network of canals [36]; no ancient text or excavated structure was cited for it in what was seen |
 | The name | The lake's Egyptian name, *mer-wer*, is glossed "Great Canal" in [23] and "Great Lake" in document 8; the Greek "Moeris" comes from it [23] |
 | Size | The ancient lake is estimated at 1,270–1,700 km² (no period given); its remnant, Lake Qarun, is about 202 km², with its surface 43 m below sea level [23] |
 | Land gained | No figure found in the sources opened. Document 1 quotes 275–450 km² of Dynasty 12 farmland from its own source |
@@ -111,11 +111,11 @@ The Faiyum is a lake basin west of the valley, fed by the Bahr Yusuf, a side-cha
 
 ### 2.3 Lahun (Kahun): a planned town
 
-Senusret II's pyramid town was excavated by Flinders Petrie in 1889–90, who called it Kahun; Borchardt (1899), Petrie again (1920) and Millet (1989–97) followed [1]. The locality was *Ra-henet*, "Mouth of the Canal" [1]; the town itself was *Hetep-Senusret*, "Senusret is satisfied" (document 8; Kemp 2006). It is the best evidence for state town planning in Egypt (Kemp 2006).
+Senusret II's pyramid town was excavated by Flinders Petrie in 1889–90, who called it Kahun; Borchardt (1899), Petrie again (1920) and Millet (1989–97) followed [1]. The locality was *Ra-henet*, "Mouth of the Canal" [1]; the town itself was *Hetep-Senusret*, "Senusret is satisfied" (document 8; Kemp 2006) [35]. The papyri also use a second name, *Sekhem-Senusret*; one account applies *Hetep-Senusret* to the larger eastern part of the town and *Sekhem-Senusret* to the western part, and another gives *Hetep-Senusret* as the name of both town and pyramid [35]. It is the best evidence for state town planning in Egypt (Kemp 2006).
 
 | Evidence | What it shows |
 |---|---|
-| Plan | A rectangular town, divided by an internal mudbrick wall running north to south that sets a western quarter of small houses apart [1]. Laid out on a grid, about 384 × 335 m (unverified; Kemp 2006 from memory) |
+| Plan | A rectangular town, divided by an internal mudbrick wall running north to south that sets a western quarter of small houses apart [1]. Laid out on a grid, about 384 × 335 m (Kemp 2006 from memory; the same figure is given in [35]) |
 | Houses | Seven mansions of about 2,700 m² each, four of them along the north wall; medium houses of 100–168 m²; small houses of 50 m² or less [1]. Total number of houses: not found |
 | Granaries | The mansions had granaries large enough to hold grain for the whole town [1], so their owners probably issued rations to dependants (Kemp 2006) |
 | Population | Not found in the sources opened. Estimates run from about 3,000 (counting houses) to 5,000 or more (from granary capacity) (unverified; Kemp 2006 from memory) |
@@ -234,9 +234,9 @@ Daughter of Thutmose I [25] and widow of Thutmose II (Shaw 2000), she ruled firs
 
 | Topic | Facts |
 |---|---|
-| **Punt expedition**, year 9 (c. 1471 BC) [10][24] | Five ships, led by the chancellor Nehsi [24]. They brought back gold, ivory, ebony, incense, aromatic resins, animal skins and live animals [24], and 31 live myrrh trees [10]. The reliefs at Deir el-Bahari show the ruler of Punt, Parahu, his wife Ati, houses on stilts, date palms and myrrh trees [24]. Ship size and crew: not found. Port of departure: not stated; cedar planks said to be from her expedition were found at Mersa Gawasis [5] |
+| **Punt expedition**, year 9 (c. 1471 BC) [10][24] | Five ships, led by the chancellor Nehsi [24][40]. They brought back gold, ivory, ebony, incense, aromatic resins, animal skins and live animals [24], and 31 live myrrh trees [10] (the count was not confirmed in the fact-check). The reliefs at Deir el-Bahari show the ruler of Punt, Parahu, his wife Ati, houses on stilts, date palms and myrrh trees [24]. Ship size and crew: not found. Port of departure: not stated; cedar planks said to be from her expedition were found at Mersa Gawasis [5] |
 | Where Punt was | Most scholars place it in Africa south-east of Egypt. A 2010 isotope study of mummified baboons pointed to eastern Ethiopia and Eritrea; a 2023 DNA study suggested, without proof, the later port of Adulis [24] |
-| **Obelisks** at Karnak | A first pair at the temple entrance, the tallest in the world at the time, and two more for her year 16 (c. 1464 BC, ours) [10][30]. One still stands: 29.56 m [29] (29 m and 328 tons in [30]), the second-tallest ancient obelisk still standing [10]. Which pair it belongs to is not clear from the sources opened. Its base inscription is usually said to give seven months for the quarrying, in years 15–16 (unverified) |
+| **Obelisks** at Karnak | Two pairs. An earlier pair, which [10] puts "at the temple entrance" and calls the tallest in the world at the time (neither point confirmed in the fact-check); Digital Karnak places Hatshepsut's other pair at the far east end of the temple of her day, raised under Senenmut [38]. A second pair in the Wadjet Hall, inscribed for her jubilee in year 16 (c. 1464 BC, ours) [10][30][34]. **The obelisk that still stands is the northern one of this second pair** [34]: 29.56 m [29] (30 m in [34]; 29 m and 328 tons in [30]), the second-tallest ancient obelisk still standing [10]. The top of its fallen twin lies by the sacred lake [34]. Its base inscription gives seven months for the work in the quarry, from year 15, second month of winter, day 1, to year 16, fourth month, last day (c. 1465–1464 BC, ours) [38]. One scholar doubts that these are the obelisks of Senenmut's rock inscription at Aswan [38] |
 | The Unfinished Obelisk at Aswan | One obelisk cracked in the quarry and was left there [10]: 41.75 m if finished, nearly 1,200 tonnes [29] (about 1,090 t in document 7). The link to Hatshepsut is the usual attribution, not an inscribed fact (unverified) |
 | **Deir el-Bahari** temple, *Djeser-djeseru*, "Holy of Holies" [25] | Built between her years 7 and 20 (c. 1473–1460 BC, ours) beside the temple of Mentuhotep II, which heavily influenced it [25]. Three terraces joined by ramps, with pillared porticoes (22 columns each on the lower terrace); a causeway 1 km long and 37 m wide led up from a valley temple, lined by more than 100 sandstone sphinxes; two persea trees and two T-shaped basins for papyrus and flowers were set in its grounds [25]. Nearly all limestone [25] |
 | Its reliefs and shrines | Porticoes show the Punt voyage, the shipping of two obelisks from Elephantine and her divine birth; shrines of Hathor and Anubis; a sanctuary of Amun, the end point of the Beautiful Festival of the Valley [25] |
@@ -388,7 +388,7 @@ Ten parts of copper to one of tin is the mix for bronze: the ship carried enough
 | Horse, chariot and composite bow | By the start of Dynasty 18, c. 1550 BC | A new, expensive military elite | Section 3.1 |
 | Tin bronze as the standard metal | New Kingdom | Harder tools and weapons; dependence on imported tin | Document 5 |
 | Glass | Dynasty 18 (unverified) | A new luxury craft; glass ingots were traded by sea [19] | Document 5 |
-| Shaduf | First shown c. 1346–1334 BC, late Dynasty 18 | Gardens and plots above flood level can be watered by hand | Document 1 |
+| Shaduf | First shown c. 1346–1334 BC, late Dynasty 18, according to document 1. Not confirmed in the fact-check: [37] says only that it reached Upper Egypt after 2000 BC, most likely in Dynasty 18, and names Theban tomb pictures of c. 1250 BC; a 1927 tomb publication refers to pictures in the Amarna tombs without calling them the first [37]. The date is that of the oldest picture, not of the invention | Gardens and plots above flood level can be watered by hand | Document 1; [37] |
 | Vertical two-beam loom | New Kingdom (unverified) | Wider and patterned cloth | Document 5 |
 | Foot bellows | New Kingdom (unverified) | Larger bronze castings | Document 5 |
 | *Talatat* building | Akhenaten only | Very fast temple building, and easy demolition | [12] |
@@ -472,6 +472,16 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 
 **Thin evidence, plainly.** (1) No ancient text describing the works was found; dykes, sluices and a regulator at Lahun are modern reconstruction. (2) The area reclaimed is unknown. (3) Nothing found links Senusret III in person to the Faiyum, so a mission set c. 1850 BC should present the scheme as his father's project continuing, or move a few decades to Amenemhat III. (4) The population of Lahun is an estimate.
 
+**After the designer's ruling (24 December 2026): the mission is set under Senusret II, c. 1880 BC.** What changes in the table above:
+
+| Point | At c. 1880 BC |
+|---|---|
+| King | Senusret II. The date sits inside his reign on one chronology (c. 1897–1878 BC [36]) and three years before it on Shaw's (1877–1870 BC); no single year lies inside both, so always write "c." |
+| Lahun | His pyramid and the town *Hetep-Senusret* are being founded and built, not yet old [1]. Building them can be the mission's own work |
+| The works | He is the king usually credited with starting them [23], which suits the ruling better than Senusret III did; the credit is not proven and the dyke is reconstruction (section 2.2) |
+| Already standing | Senusret I's 12.70 m monument at Abgig [29] |
+| Still to come | Senusret III's Nubian wars, the Semna border stelae, his cataract canal and the Palestine campaign (section 2.1); everything of Amenemhat III; nearly all the Lahun papyri [32] |
+
 ### 6.6 Mission notes: Waset (Thebes) under Hatshepsut, c. 1470 BC
 
 | Question | Answer |
@@ -479,12 +489,12 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 | Does the date fit? | Yes. About year 10 of the joint reign: the Punt fleet sailed in year 9 [10][24], the terraced temple was being built (years 7–20) [25], and the year-16 obelisks were still to come [10] |
 | People | Hatshepsut as king; the young Thutmose III as co-king; Senenmut, Overseer of Works; Hapuseneb, High Priest of Amun; Nehsi, the chancellor who led the Punt voyage [10][24] |
 | Names to use | City: *Waset*. Karnak: *Ipet-sut* [30]. Her temple: *Djeser-djeseru* [25]. Workmen's village: *Set-Maat* [16] |
-| Projects of the reign | The Punt voyage; two pairs of obelisks; the terraced temple with its causeway and sphinxes; the Red Chapel; the Precinct of Mut (4.2) |
+| Projects of the reign | The Punt voyage (year 9); two pairs of obelisks, the surviving one from years 15–16, c. 1465–1464 BC [34][38]; the terraced temple with its causeway and sphinxes; the Red Chapel; the Precinct of Mut (4.2) |
 | Festivals | Opet, and the Valley festival ending at her temple [18][25][31] |
 | Not yet built | The Great Hypostyle Hall (Seti I and Ramesses II) [30]; Luxor temple as it stands, the Colossi of Memnon, the Ramesseum and Medinet Habu (4.1, 4.4, 4.5); Amarna and all that follows |
-| Not yet in use | The shaduf, first shown more than a century later (5.8). Horses and chariots existed but were for war and display |
+| Not yet in use | The shaduf is not pictured until more than a century later (5.8); that shows it was not yet common, not that nobody in Egypt had one in c. 1470 BC (uncertain). Horses and chariots existed but were for war and display |
 
-**Thin evidence, plainly.** (1) Ship size, crew and port of the Punt voyage: not found; where Punt lay is still argued [24]. (2) Which obelisk pair the standing obelisk belongs to, and the seven-month quarrying time, are unverified. (3) The temple's architect is unknown [25]. (4) Deir el-Medina existed, but the gang size, wages, working week and strike are Ramesside evidence, 200–300 years later (5.2). (5) The layout and population of the living town of Waset under Hatshepsut: not found. (6) Whether she fought wars is uncertain [10].
+**Thin evidence, plainly.** (1) Ship size, crew and port of the Punt voyage: not found; where Punt lay is still argued [24]. (2) The standing obelisk belongs to the later pair, quarried in years 15–16, about five or six years after c. 1470 BC [34][38]; where the earlier pair stood and how tall it was are not settled. (3) The temple's architect is unknown [25]. (4) Deir el-Medina existed, but the gang size, wages, working week and strike are Ramesside evidence, 200–300 years later (5.2). (5) The layout and population of the living town of Waset under Hatshepsut: not found. (6) Whether she fought wars is uncertain [10].
 
 ## Gaps and unverified points
 
@@ -511,7 +521,7 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 - The Bahr Yusuf: a natural branch (document 1) or a canal created by excavation [23]; *mer-wer* as "Great Canal" [23] or "Great Lake" (document 8).
 - Ramesses III's Libyan wars: years 5 and 11 [26] or 6 and 11 [9].
 - Thutmose III's campaigns: 17, or at least 16 [9].
-- Amarna boundary stelae: 13 or 14, both in [12].
+- Amarna boundary stelae: 13 or 14, both in [12]. (Other works count 16; unverified, from memory.)
 - Tutankhamun's court: Thebes [9][12] or Memphis (Shaw 2000).
 - Papyrus Harris I: total temple holdings [17] or one king's gifts [26].
 - Hatshepsut's standing obelisk: 29.56 m [29], or 29 m and 328 tons [30]. The Unfinished Obelisk: nearly 1,200 t [29] or about 1,090 t (document 7).
@@ -520,9 +530,9 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 
 **Unverified, by topic** (each is marked in the text).
 
-- Middle Kingdom: the canal's name and size; Lahun's dimensions and population; wills and letters among the papyri; Petrie's small finds; the names Iken and Khesef-Iuntiu, the Mirgissa slipway and the Uronarti sealings; the full wording of the year 8 stela; the date of the Semna despatches; grain supply to the forts; the double-dated co-regency stela; the count of trades in the *Satire*; Sinai and Wadi el-Hudi; the 10,000 men at Hammamat.
+- Middle Kingdom: Lahun's population; wills and letters among the papyri; Petrie's small finds; the names Iken and Khesef-Iuntiu, the Mirgissa slipway and the Uronarti sealings; the full wording of the year 8 stela; the date of the Semna despatches; grain supply to the forts; the double-dated co-regency stela; the count of trades in the *Satire*; Sinai and Wadi el-Hudi; the 10,000 men at Hammamat.
 - Second Intermediate Period: the date of the Buhen horse; the vertical loom, new crops and humped cattle; Kerma's position; the 2021 CT study of Seqenenre.
-- New Kingdom: Thutmose I's tomb; the obelisk base inscription and the attribution of the Unfinished Obelisk; Amarna's population and the evidence of its cemetery; the terms of the Hittite treaty and its Egyptian copies; later strikes; grain price inflation; whether the High Priesthood became hereditary; the name *Ipet-resyt*; gang size and support staff at Deir el-Medina; the detail of the strike; temple stores paying the workmen; the debate over Papyrus Harris I; foreign troops on land grants; the viceroy not being a royal son; the rest of the Uluburun cargo; the dates of glass, the vertical loom and foot bellows.
+- New Kingdom: Thutmose I's tomb; the site and height of Hatshepsut's earlier pair of obelisks and the attribution of the Unfinished Obelisk; the count of 31 myrrh trees; the building years of her temple (7–20), which rest on [25] alone; the date of the first shaduf picture; Amarna's population and the evidence of its cemetery; the terms of the Hittite treaty and its Egyptian copies; later strikes; grain price inflation; whether the High Priesthood became hereditary; the name *Ipet-resyt*; gang size and support staff at Deir el-Medina; the detail of the strike; temple stores paying the workmen; the debate over Papyrus Harris I; foreign troops on land grants; the viceroy not being a royal son; the rest of the Uluburun cargo; the dates of glass, the vertical loom and foot bellows.
 
 **Not found.** The area of land reclaimed in the Faiyum under Dynasty 12; any ancient description of the works; the number of houses at Lahun; ship size and crew for Hatshepsut's Punt voyage and its port; punishments in the tomb robbery trials; quantities of Nubian gold; the layout and population of Waset under Hatshepsut; the origin of the Uluburun glass.
 
@@ -565,6 +575,17 @@ Sources [1]–[22] were opened in the first research session (on or before 23 De
 31. Wikipedia, "Beautiful Festival of the Valley". https://en.wikipedia.org/wiki/Beautiful_Festival_of_the_Valley
 32. Wikipedia, "Kahun Papyri". https://en.wikipedia.org/wiki/Kahun_Papyri
 
+**Added by the fact-check of 24 December 2026.** [33] and [34] were opened and read. [35]–[40] are pages met in web searches and read only as the extracts the search returned, not in full; treat them as pointers. Wikipedia could not be opened for this check (it answered "too many requests").
+
+33. University College London, Digital Egypt for Universities, "Lahun". https://www.ucl.ac.uk/museums-static/digitalegypt/lahun/town/index.html
+34. Digital Karnak (University of California, Santa Cruz), "Obelisks of Wadjet Hall". https://digitalkarnak.ucsc.edu/obelisks-of-wadjet-hall
+35. Lahun, name and size (extracts): Michael C. Carlos Museum, Emory University, "Daily Life in the Village of Hetep-Senusret (Lahun)", https://carlos.emory.edu/publications/LifeAndTheAfterlife/essays/life-in-the-village-of-hetep-senusret ; Griffith Institute, Oxford, list of Egyptian site names, https://egyptartefactsstatic.griffith.ox.ac.uk/resources/egyptian-site-names/index.html ; Encyclopedia.com, "A Planned Town of the Middle Kingdom: Kahun", https://encyclopedia.com/humanities/culture-magazines/planned-town-middle-kingdom-kahun
+36. Senusret II and the Faiyum (extracts): Wikipedia, "Senusret II", https://en.wikipedia.org/wiki/Senusret_II ; World History Encyclopedia, "Faiyum", https://www.worldhistory.org/Faiyum/ ; a paper on the Twelfth Dynasty pyramids, https://arxiv.org/pdf/1011.2122
+37. The shaduf (extracts): Wikipedia, "Shadoof", https://en.wikipedia.org/wiki/Shadoof ; N. de G. Davies, *Two Ramesside Tombs at Thebes* (1927), the tomb of Apy, https://digi.ub.uni-heidelberg.de/diglit/davies1927/0071
+38. Hatshepsut's obelisks (extracts): Digital Karnak, pages related to [34], https://digitalkarnak.ucsc.edu/ ; D. Niedziolka, article on Hatshepsut's obelisks in a 2003 conference volume, https://digi.ub.uni-heidelberg.de/diglit/popielska_grzybowska2003/0107 ; "The Inscription on Hatshepsut's Obelisk", https://timetrips.co.uk/TKH-obelisk%20inscription.htm
+39. The Sehel canal inscription (extracts): Thesaurus Linguae Aegyptiae, "Kleine Kanalinschrift Sesostris' III. auf der Insel von Sehel", https://thesaurus-linguae-aegyptiae.de/object/555BHYWK5NDDJM7SXHNVNTCIEM ; S. Quirke, paper in IBAES 10, https://ibaes.de/ibaes10/publikation/quirke_ibaes10.pdf ; a reading exercise hosted at the University of St Andrews, https://mjn.host.cs.st-andrews.ac.uk/egyptian/grammars/Ockinga_Reading_Exercise_4a.html
+40. The Punt voyage (extracts): PBS, "Egypt's Golden Empire", https://www.pbs.org/empires/egypt/special/virtual_library/soldiers_frieze.html ; World History Encyclopedia, "Punt", https://www.worldhistory.org/punt/
+
 ## Standard references (not re-read for this document)
 
 These are relied on from memory. A statement tagged with one of them has not been checked against the book.
@@ -589,3 +610,24 @@ These are relied on from memory. A statement tagged with one of them has not bee
 - I. Shaw (ed.), *The Oxford History of Ancient Egypt* (2000).
 - P. C. Smither, "The Semnah Despatches", *Journal of Egyptian Archaeology* 31 (1945).
 - A. J. Spalinger, *War in Ancient Egypt: The New Kingdom* (2005).
+
+## Verification log
+
+Fact-check of 24 December 2026: twelve claims, ten web requests (two pages opened, seven searches read as extracts, one refused request). Claims the game's rulings rest on were taken first. Arithmetic on regnal years and unit conversions was also re-done and found consistent with Shaw's dates.
+
+| Claim | Verdict | Source checked |
+|---|---|---|
+| The Lahun town was called *Hetep-Senusret* (ruling, mission 7) | Confirmed, with a note: a second name, *Sekhem-Senusret*, is also used and scholars divide the two differently | [35] |
+| Lahun measures about 384 × 335 m | Confirmed; "(unverified)" removed | [35] |
+| Senusret II reigned c. 1877–1870 BC, so c. 1880 BC is his time (ruling, mission 7) | Uncertain: 1897–1878 BC in other chronologies; reign of 7 or 19 years. "c. 1880" fits one and is three years early on the other | [36] |
+| Senusret II began the Faiyum works; no dyke in the sources | Softened: the credit is usual, not proven; one source does name a dyke and canals, without evidence | [36] |
+| Mission notes for the Faiyum name Senusret III, c. 1850 BC | Corrected by a note in 6.5 for the ruling's c. 1880 BC: Lahun is being built, and Senusret III's works are still to come | Designer's rulings; [1][23][36] |
+| The shaduf is first shown c. 1346–1334 BC (ruling, mission 8) | Uncertain: not confirmed. The source found says "most likely Dynasty 18" and names pictures of c. 1250 BC; Amarna pictures exist but "first" rests on document 1 | [37] |
+| Which pair Hatshepsut's standing obelisk belongs to was "not clear" (ruling, mission 8) | Corrected: it is the northern obelisk of the Wadjet Hall pair, tied to year 16 | [34] |
+| Seven months' quarrying in years 15–16 | Confirmed; "(unverified)" removed | [38] |
+| Punt voyage: year 9, five ships, Nehsi | Confirmed. The 31 myrrh trees were not confirmed and stay on [10] | [40] |
+| Hatshepsut's temple built in years 7–20 | Uncertain: not confirmed by the one search made; rests on [25] | [40] (not found there) |
+| Senusret III's canal: 150 × 50 × 15 cubits | Corrected to 150 × 20 × 15 cubits (about 78 × 10.5 × 8 m), year 8 | [39] |
+| "Oldest surviving obelisks" (Senusret I); "earliest known campaign in the Levant" (Sebek-khu) | Softened as overclaims; not checked online, marked unverified | From memory only |
+
+Not checked for lack of requests: the rulings on horses and chariots before c. 1550 BC and on glass before the New Kingdom (the document supports both, sections 3.1 and 5.8, but on Wikipedia and memory alone); who retook Buhen (Ahmose I in [3]; inscriptions of Kamose at the fort may point earlier; unverified); everything after c. 1470 BC.
