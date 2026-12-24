@@ -4,6 +4,7 @@
 // other key is answered by the play screen's lookup, which goes on to the game's shared tables. The
 // table is read here directly so that the menus have their words whether or not it has been merged
 // into the shared tables yet; once it is, both ways give the same text.
+import { readAs } from '../../content/text';
 import { TEXT as UI_TEXT } from '../../content/text/ui.en';
 import { hasText as hasShared, t as shared } from '../game/text';
 
@@ -21,7 +22,8 @@ export function hasText(key: string): boolean {
  * that a missing entry shows on the screen instead of hiding.
  */
 export function t(key: string, args?: Record<string, string | number>): string {
-  if (!owns.call(UI_TEXT, key)) return shared(key, args);
+  // A key that the mission on screen reads as another is answered by the shared lookup.
+  if (readAs(key) !== key || !owns.call(UI_TEXT, key)) return shared(key, args);
   const text = UI_TEXT[key];
   if (!args) return text;
   return text.replace(PLACEHOLDER, (whole, name: string) => {

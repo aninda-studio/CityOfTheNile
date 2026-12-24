@@ -3,7 +3,7 @@
 // The English words of the play screen, and `t`, the function the interface uses to turn a key into
 // a sentence. Every key here begins with `play.`, so none can clash with a key of the game's own
 // tables (src/content/text). `t` looks here first and hands every other key to `tr`.
-import { tr } from '../../content/text';
+import { readAs, tr } from '../../content/text';
 
 export const TEXT: Readonly<Record<string, string>> = {
   // ---------------------------------------------------------------- top strip
@@ -219,7 +219,9 @@ function shown(value: string | number): string {
  * missing entry shows on the screen instead of hiding.
  */
 export function t(key: string, args?: Record<string, string | number>): string {
-  if (!owns.call(TEXT, key)) return tr(key, args);
+  // A mission may show a thing under another name: such a key is answered by the game's tables,
+  // which follow the mission's `readAs`, even when this file has words of its own for it.
+  if (readAs(key) !== key || !owns.call(TEXT, key)) return tr(key, args);
   const text = TEXT[key];
   if (!args) return text;
   return text.replace(PLACEHOLDER, (whole, name: string) =>
