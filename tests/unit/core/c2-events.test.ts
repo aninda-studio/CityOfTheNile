@@ -175,7 +175,7 @@ describe('decision cards', () => {
 
   it('take the cost and apply the effects of the option chosen', () => {
     const w = town({ cards: [dispute, trader] });
-    addHome(w, 0, 0, 2); // a hut with room for two more
+    addHome(w, 0, 0, 3); // a hut with room for two more
     runTo(w, 5);
     w.s.stock.grain = 25;
     expect(answerCard(w.s, w.ctx, w.s.events.cards[0]?.uid ?? 0, 0).ok).toBe(true);
@@ -185,7 +185,7 @@ describe('decision cards', () => {
     const uid = w.s.events.cards[0]?.uid ?? 0;
     expect(checkCard(w.s, w.ctx, uid, 0).why).toBe('noGoods'); // no deben in the treasury
     expect(answerCard(w.s, w.ctx, uid, 1).ok).toBe(true);
-    expect(w.s.people).toBe(4);
+    expect(w.s.people).toBe(5);
     expect(w.s.homeless).toBe(3);
     expect(w.s.knowledge.points).toBe(4);
     expect(w.s.stock.pottery).toBe(2);

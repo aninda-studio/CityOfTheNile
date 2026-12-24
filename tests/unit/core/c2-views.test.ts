@@ -178,7 +178,7 @@ describe('knowledge view', () => {
   it('lists what the mission offers, with what is known, affordable and needed', () => {
     const offered: DiscoveryId[] = ['nilometer', 'recordKeeping', 'granaryDesign', 'starCalendar'];
     const w = world({
-      start: { people: 0, stock: {}, known: ['basinIrrigation', 'nilometer'], deben: 0 },
+      start: { people: 0, stock: {}, known: ['pottersWheel', 'nilometer'], deben: 0 },
       allowed: { ...DEV_MISSION.allowed, discoveries: offered },
     });
     addHome(w, 0, 0, 30);
@@ -187,7 +187,7 @@ describe('knowledge view', () => {
     expect(v.points).toBe(28);
     expect(v.perDay).toBeCloseTo(K.knowledgeBase + 30 * K.knowledgePerHead);
     // Known from the start but not on the mission's list comes first; then the list in its order.
-    expect(v.items.map((i) => i.id)).toEqual(['basinIrrigation', ...offered]);
+    expect(v.items.map((i) => i.id)).toEqual(['pottersWheel', ...offered]);
     expect(v.items.map((i) => i.known)).toEqual([true, true, false, false, false]);
     expect(v.items.map((i) => i.offered)).toEqual([false, true, true, true, true]);
     expect(v.items.map((i) => i.ready)).toEqual([false, false, true, false, false]);

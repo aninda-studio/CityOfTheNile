@@ -1,0 +1,954 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+/*
+ * The look of the menus: the title, the pages (missions, briefing, settings, about, the end of a
+ * mission), what the pause menu shows on its sheet, and the tutorial card. Colours, sizes and the
+ * buttons come from theme.css; every class here begins with "m-" so that the two never meet by
+ * accident. This file is loaded before theme.css, so a rule that must win over the theme names two
+ * classes. Layout uses grid, or flex with margins: `gap` on a flex box is missing in the oldest
+ * WebView the build is aimed at.
+ */
+
+/* ---------------------------------------------------------------- a page */
+
+.m-page {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--plaster);
+}
+
+.m-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  min-height: 64px;
+  padding: calc(8px + var(--inset-t)) calc(16px + var(--inset-r)) 8px calc(8px + var(--inset-l));
+  border-bottom: 1px solid var(--rule);
+}
+
+.m-heading {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+
+/* A short line over a heading: which mission, where and when. */
+.m-kicker {
+  font-size: var(--t-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.m-body {
+  padding: 16px calc(16px + var(--inset-r)) calc(24px + var(--inset-b)) calc(16px + var(--inset-l));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.m-column {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.m-column > * + * {
+  margin-top: 16px;
+}
+
+.m-foot {
+  padding: 8px calc(16px + var(--inset-r)) calc(8px + var(--inset-b)) calc(16px + var(--inset-l));
+  border-top: 1px solid var(--rule);
+}
+
+/* With a foot under it, the body no longer reaches the edge of the screen. */
+.m-page > .m-body:not(:last-child) {
+  padding-bottom: 24px;
+}
+
+.m-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.m-foot-row > * {
+  flex: 1 1 0;
+  margin-top: 0;
+}
+
+.m-foot-row > * + * {
+  margin-left: var(--gap);
+}
+
+/* Upright, the main action of three has a row to itself, above the other two. */
+.m-foot-row > .m-foot-main {
+  order: -1;
+  flex-basis: 100%;
+  margin: 0 0 var(--gap);
+}
+
+/* ---------------------------------------------------------------- text */
+
+.m-text {
+  max-width: 36em;
+  line-height: 1.45;
+}
+
+.m-note {
+  max-width: 38em;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* The heading of a part of a page: small capitals over a thin rule. */
+.m-label {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.m-section > * + * {
+  margin-top: 8px;
+}
+
+.m-entry > * + * {
+  margin-top: 6px;
+}
+
+.m-entry-name {
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+.m-wide {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- the title */
+
+.m-title {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.m-valley {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The name at the head, the ways in at the foot, in thumb reach; the valley shows between them. */
+.m-title-layout {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  padding: calc(20px + var(--inset-t)) calc(16px + var(--inset-r)) calc(16px + var(--inset-b))
+    calc(16px + var(--inset-l));
+}
+
+/* A plaster plaque with a second rule inside its edge, as a stela has. */
+.m-plaque {
+  position: relative;
+  grid-row: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  padding: 18px 20px 16px;
+  background: var(--plaster);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  box-shadow: 0 3px 14px rgba(43, 29, 20, 0.35);
+  text-align: center;
+}
+
+.m-plaque::before {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  bottom: 5px;
+  left: 5px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  content: "";
+  pointer-events: none;
+}
+
+.m-name {
+  display: grid;
+  justify-items: center;
+  font-weight: 600;
+}
+
+/* On a narrow phone the name is set by the width of the screen, so that it never breaks. */
+.m-name-big {
+  font-variant: small-caps;
+  font-size: 8.4vw;
+  letter-spacing: 0.14em;
+  /* The spacing after the last letter would push the word off centre. */
+  margin-right: -0.14em;
+  line-height: 1.1;
+}
+
+.m-name-small {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 5px 0 3px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.m-name-small::before,
+.m-name-small::after {
+  flex: 1;
+  height: 1px;
+  margin: 0 12px;
+  background: var(--ink-soft);
+  content: "";
+}
+
+.m-tagline {
+  margin-top: 12px;
+  font-size: var(--t-small);
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.m-title-actions {
+  grid-row: 3;
+  display: grid;
+  row-gap: var(--gap);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  max-height: 100%;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--plaster);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  box-shadow: 0 3px 14px rgba(43, 29, 20, 0.35);
+}
+
+.m-title-actions > .notice {
+  margin: 0;
+  font-size: var(--t-small);
+}
+
+/* A button with a second, smaller line under its name. */
+.btn.m-two-line {
+  display: grid;
+  justify-items: center;
+  row-gap: 1px;
+  padding: 7px 12px;
+}
+
+.m-btn-name {
+  font-size: 1.0625rem;
+}
+
+/* The theme sets a sign beside a button's words apart; this line stands under them instead. */
+.btn > .m-btn-for {
+  margin-left: 0;
+  font-size: var(--t-caption);
+  font-weight: 400;
+}
+
+.m-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--gap);
+}
+
+.m-pair > .btn {
+  padding: 4px 8px;
+}
+
+/* ---------------------------------------------------------------- difficulty */
+
+.m-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+  margin-top: 8px;
+}
+
+.m-seg > .choice {
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+}
+
+/* Room for three lines, so that the cards below do not jump when another difficulty is chosen. */
+.m-diff > .m-note {
+  min-height: 4.2em;
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- mission cards */
+
+.m-cards {
+  display: grid;
+  row-gap: 12px;
+  list-style: none;
+}
+
+.m-card {
+  position: relative;
+  display: grid;
+  row-gap: 3px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 44px 12px 14px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-left: 6px solid var(--blue);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.m-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+}
+
+.m-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 10px;
+  font-size: var(--t-caption);
+  font-weight: 700;
+}
+
+.m-badge > .glyph {
+  margin-right: 3px;
+}
+
+.m-badge-won {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+  color: var(--on-blue);
+}
+
+.m-card-name {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.m-card-where {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.m-card-line {
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.m-card-status {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+/* Mastery goals as small lozenges: filled when reached, hollow when not; the count is beside them. */
+.m-marks {
+  display: inline-flex;
+  margin-right: 8px;
+}
+
+.m-mark {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px;
+  border: 2px solid var(--blue);
+  transform: rotate(45deg);
+}
+
+.m-mark.on {
+  background: var(--blue);
+}
+
+.m-card-go {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  margin-top: -12px;
+  color: var(--blue);
+}
+
+/* ---------------------------------------------------------------- goals */
+
+.m-goals {
+  list-style: none;
+}
+
+.m-goal {
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 0;
+  line-height: 1.4;
+}
+
+.m-goal > .glyph {
+  margin: 1px 10px 0 0;
+  color: var(--blue);
+}
+
+.m-goal-done > .glyph {
+  color: var(--green-deep);
+}
+
+.m-goal-failed > .glyph {
+  color: var(--red-deep);
+}
+
+.m-goal-text {
+  display: grid;
+}
+
+.m-goal-state {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.m-goal-failed .m-goal-state {
+  font-weight: 700;
+  color: var(--red-deep);
+}
+
+/* ---------------------------------------------------------------- sheets of the menus */
+
+/* A menu's sheet is the only thing in use while it shows, so it may stand taller than a card does. */
+.sheet[data-sheet="pause"],
+.sheet[data-sheet="save"],
+.sheet[data-sheet="load"],
+.sheet[data-sheet="history"] {
+  max-height: 88%;
+}
+
+.m-menu {
+  display: grid;
+  row-gap: var(--gap);
+}
+
+.row-btn.m-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 12px;
+}
+
+.m-row > .glyph {
+  color: var(--ink-soft);
+}
+
+.m-history > * + * {
+  margin-top: 16px;
+}
+
+/* ---------------------------------------------------------------- saved games */
+
+.m-slots {
+  display: grid;
+  row-gap: 10px;
+  list-style: none;
+}
+
+.m-slot-btn {
+  display: grid;
+  row-gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.m-slot-name {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.m-slot-mission {
+  font-weight: 600;
+}
+
+.m-slot-line {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+/* A question under the place it is about: cancel on the left, the answer that acts on the right. */
+.m-ask {
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: var(--plaster-light);
+  border: 1px solid var(--ink-soft);
+  border-left: 6px solid var(--ochre);
+  border-radius: var(--radius);
+}
+
+.m-ask-question {
+  font-weight: 700;
+}
+
+.m-ask > .m-note {
+  margin-top: 2px;
+}
+
+.m-ask-row {
+  display: flex;
+  margin-top: 10px;
+}
+
+.m-ask-row > * {
+  flex: 1 1 0;
+}
+
+.m-ask-row > * + * {
+  margin-left: var(--gap);
+}
+
+.m-said {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.m-said > .glyph {
+  margin: 0 6px 0 0;
+}
+
+.m-said.tone-good {
+  color: var(--green-deep);
+}
+
+.m-said.tone-bad {
+  color: var(--red-deep);
+}
+
+/* ---------------------------------------------------------------- settings */
+
+.m-settings > * + * {
+  margin-top: 20px;
+}
+
+.m-setting {
+  display: grid;
+  row-gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.m-setting-text {
+  display: grid;
+  row-gap: 2px;
+}
+
+.m-volume {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
+  align-items: center;
+  column-gap: 12px;
+}
+
+.m-volume-value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.m-pips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 4px;
+}
+
+/* A mark of the volume: filled and tall when reached, hollow and low when not. */
+.m-pip {
+  box-sizing: border-box;
+  height: 8px;
+  align-self: center;
+  background: var(--plaster);
+  border: 1px solid var(--ink-soft);
+  border-radius: 2px;
+}
+
+.m-pip.on {
+  height: 14px;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.m-volume-figure {
+  min-width: 2.8em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.row-btn.m-switch-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  min-height: 64px;
+}
+
+/* A switch: the knob stands at the right and the track is blue when on; the word says it as well. */
+.m-switch {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 78px;
+  height: 32px;
+  padding: 0 10px 0 4px;
+  background: var(--plaster);
+  border: 1px solid var(--ink-soft);
+  border-radius: 16px;
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.m-switch-knob {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  background: var(--ink-soft);
+  border-radius: 50%;
+}
+
+.m-switch-word {
+  flex: 1;
+  text-align: center;
+}
+
+.m-switch.on {
+  flex-direction: row-reverse;
+  padding: 0 4px 0 10px;
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-blue);
+}
+
+.m-switch.on > .m-switch-knob {
+  margin: 0 0 0 8px;
+  background: var(--on-blue);
+}
+
+/* ---------------------------------------------------------------- about and sources */
+
+/* A heading that opens: long reading stays folded away until it is asked for. */
+.m-fold {
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.m-fold-title {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 4px 14px 4px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.m-fold-title::-webkit-details-marker {
+  display: none;
+}
+
+/* The sign at the right: an arrowhead that points down, and up once the fold is open. */
+.m-fold-title::after {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 auto;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.m-fold[open] > .m-fold-title::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.m-fold-title:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.m-fold-body {
+  padding: 0 12px 12px;
+}
+
+.m-fold-body > * + * {
+  margin-top: 8px;
+}
+
+.m-works {
+  padding-left: 1.2em;
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+
+.m-works > li + li {
+  margin-top: 6px;
+}
+
+/* ---------------------------------------------------------------- the end of a mission */
+
+.m-end > * + * {
+  margin-top: 16px;
+}
+
+.m-end > .notice {
+  margin-bottom: 0;
+}
+
+.m-reason {
+  font-weight: 600;
+}
+
+.m-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+
+.m-figure {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: 8px 4px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.m-figure-value {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.m-figure-name {
+  font-size: var(--t-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.m-tips {
+  display: grid;
+  row-gap: var(--gap);
+  list-style: none;
+}
+
+.m-tip {
+  padding: 10px 12px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-left: 6px solid var(--ochre);
+  border-radius: var(--radius);
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------- the tutorial card */
+
+.tutorial-card.m-tutorial {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 10px;
+  box-shadow: 0 2px 8px rgba(43, 29, 20, 0.25);
+}
+
+.m-tutorial-text > * + * {
+  margin-top: 2px;
+}
+
+.m-tutorial-title {
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.m-tutorial-line {
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+
+/* The ring round the control a step points at. It takes no touch: the control under it does. */
+.m-ring {
+  position: fixed;
+  z-index: 40;
+  box-sizing: border-box;
+  border: 3px solid var(--blue);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px var(--plaster-light),
+    inset 0 0 0 2px var(--plaster-light);
+  pointer-events: none;
+  animation: m-ring-beat 900ms ease-in-out infinite alternate;
+}
+
+@keyframes m-ring-beat {
+  to {
+    transform: scale(1.08);
+  }
+}
+
+html.reduced-motion .m-ring {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-ring {
+    animation: none;
+  }
+}
+
+/* From this width on the name has its full size. It is display lettering and keeps to pixels. */
+@media (min-width: 381px) {
+  .m-name-big {
+    font-size: 32px;
+  }
+}
+
+/* ---------------------------------------------------------------- the phone on its side */
+
+@media (orientation: landscape) {
+  .m-head {
+    min-height: 56px;
+    padding-top: calc(4px + var(--inset-t));
+    padding-bottom: 4px;
+  }
+
+  .m-column {
+    max-width: 720px;
+  }
+
+  /* The name at the left, the ways in at the right, the valley between and behind. */
+  .m-title-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    column-gap: 24px;
+    padding-top: calc(16px + var(--inset-t));
+  }
+
+  .m-plaque,
+  .m-title-actions {
+    grid-row: 1;
+  }
+
+  /* Missions and settings stand two abreast. */
+  .m-page[data-screen="missions"] .m-column,
+  .m-page[data-screen="settings"] .m-column {
+    max-width: 880px;
+  }
+
+  .m-cards,
+  .m-settings {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .m-settings {
+    display: grid;
+    align-items: start;
+    row-gap: 16px;
+  }
+
+  .m-settings > * + * {
+    margin-top: 0;
+  }
+
+  .m-diff > .m-note {
+    min-height: 0;
+  }
+
+  /* One row holds all three actions. */
+  .m-foot-row > .m-foot-main {
+    order: 0;
+    flex-basis: 0;
+    margin: 0 0 0 var(--gap);
+  }
+
+  /* A menu's sheet stands at the right from the top of the screen, wide enough to read in. */
+  .sheet[data-sheet="pause"],
+  .sheet[data-sheet="save"],
+  .sheet[data-sheet="load"],
+  .sheet[data-sheet="history"] {
+    top: 0;
+    max-height: none;
+  }
+
+  .sheet[data-sheet="history"] {
+    width: min(480px, 60%);
+  }
+
+  .sheet[data-sheet="pause"] .row-for {
+    display: none;
+  }
+
+  .sheet[data-sheet="pause"] .row-btn {
+    min-height: var(--tap);
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}

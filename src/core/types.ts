@@ -123,7 +123,6 @@ export type BuildCategory =
   'housing' | 'food' | 'water' | 'materials' | 'crafts' | 'storage' | 'civic' | 'religion' | 'works';
 
 export type DiscoveryId =
-  | 'basinIrrigation'
   | 'nilometer'
   | 'recordKeeping'
   | 'pottersWheel'

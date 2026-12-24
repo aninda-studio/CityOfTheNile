@@ -16,14 +16,7 @@ import { logEvent } from './events';
 import { knows } from './knowledge';
 import { productivity } from './maat';
 import { reachFactor, reachOfTile } from './pathing';
-import {
-  Crop,
-  CropStage,
-  type GameState,
-  type GoodId,
-  type MapState,
-  type SimContext,
-} from './types';
+import { Crop, CropStage, type GameState, type GoodId, type MapState, type SimContext } from './types';
 
 /** Last day of the year on which seed still has time to ripen before the next flood. */
 export const SOW_LAST_DAY = 200;

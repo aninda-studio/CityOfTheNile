@@ -79,16 +79,18 @@ describe('a new game', () => {
     expect(s.outcome).toBe('playing');
   });
 
-  it('has a finished town centre and finished huts for the first people, four to a hut, joined by road', () => {
+  it('has a finished town centre and finished huts for the first people, five to a hut, joined by road', () => {
     const { state: s, ctx } = newGame(CONTENT, 'dev', 'standard');
     const mission = ctx.mission;
     const centre = s.buildings[0];
     expect(centre).toMatchObject({ type: 'townCentre', built: 1, hp: 100 });
     const homes = s.buildings.slice(1);
-    expect(homes).toHaveLength(Math.ceil(mission.start.people / 4));
+    expect(homes).toHaveLength(Math.ceil(mission.start.people / 5));
     let housed = 0;
     for (const home of homes) {
-      expect(home).toMatchObject({ type: 'house', built: 1, level: 1, people: 4, hp: 100 });
+      expect(home).toMatchObject({ type: 'house', built: 1, level: 1, hp: 100 });
+      // Every hut is full but the last, which takes whoever is left.
+      expect(home.people).toBe(home === homes[homes.length - 1] ? mission.start.people - housed : 5);
       housed += home.people ?? 0;
       // Close by, on ground the flood is not standing on, with a road at the door.
       expect(Math.abs(home.x - centre.x)).toBeLessThanOrEqual(12);

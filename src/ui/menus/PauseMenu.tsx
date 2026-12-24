@@ -1,46 +1,139 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Stand-in for the pause menu: resume, save, load the last save, settings, the history card and
-// leaving the mission. The finished menu, with the three named save places, replaces this file.
+// The pause menu: a sheet over the stopped game with resume, save, load, settings, the history card
+// and leaving the mission. Saving, loading, the history and the question before leaving each take
+// the menu's place on the same sheet and lead back to it, so the clock stays stopped throughout.
 import { useState } from 'preact/hooks';
-import { t } from '../game/text';
+import { hudView } from '../../core';
+import { feedback, useView } from '../hooks';
+import { Glyph, type GlyphId } from '../icons';
 import { Sheet } from '../sheet';
+import { HistorySheet } from './HistoryCard';
 import type { PauseMenuProps } from './index';
+import { gameDate } from './missions';
+import { SaveList } from './Saves';
+import { t } from './text';
+import './menus.css';
 
-export function PauseMenu({ services, close, go, openPanel, leave }: PauseMenuProps) {
-  const [said, setSaid] = useState<string | null>(null);
-  const { session } = services;
+type View = 'menu' | 'save' | 'load' | 'history' | 'leave';
 
-  function save(): void {
-    setSaid(t(session.save('slot1') ? 'play.standin.saved' : 'play.standin.notSaved'));
-  }
+interface RowProps {
+  act: string;
+  glyph: GlyphId;
+  name: string;
+  what: string;
+  onPress(): void;
+}
 
-  function load(): void {
-    if (session.load('slot1') || session.load('auto')) close();
-  }
-
+/** One line of the menu: a sign, what it does and a word more on it. */
+function Row({ act, glyph, name, what, onPress }: RowProps) {
   return (
-    <Sheet title={t('play.standin.paused')} onClose={close} modal name="pause">
-      {said ? <p class="line">{said}</p> : null}
-      <div class="rows">
-        <button type="button" class="btn primary" data-act="resume" onClick={close}>
-          {t('play.standin.resume')}
+    <button type="button" class="row-btn m-row" data-act={act} onClick={onPress}>
+      <Glyph id={glyph} />
+      <span class="row-text">
+        <span class="row-name">{name}</span>
+        <span class="row-for">{what}</span>
+      </span>
+      <Glyph id="forward" size={20} />
+    </button>
+  );
+}
+
+export function PauseMenu({ services, close, go, leave }: PauseMenuProps) {
+  const { session, storage } = services;
+  const [view, setView] = useState<View>('menu');
+  const hud = useView(session, hudView);
+  const mission = session.ctx()?.mission ?? null;
+  const toMenu = () => setView('menu');
+
+  function show(next: View): void {
+    feedback(services, 'tap', 'tick');
+    setView(next);
+  }
+
+  if (view === 'history' && mission) return <HistorySheet mission={mission} onClose={toMenu} />;
+
+  if (view === 'save' || view === 'load') {
+    return (
+      <Sheet
+        title={t(`ui.${view}.title`)}
+        subtitle={t(`ui.${view}.intro`)}
+        onClose={toMenu}
+        modal
+        name={view}
+      >
+        {storage.available ? null : <p class="notice">{t('ui.save.why.unavailable')}</p>}
+        <SaveList services={services} mode={view} loaded={close} />
+      </Sheet>
+    );
+  }
+
+  if (view === 'leave') {
+    const footer = (
+      <>
+        <button type="button" class="btn" data-act="stay" onClick={toMenu}>
+          {t('ui.leave.stay')}
         </button>
-        <button type="button" class="btn" data-act="save" onClick={save}>
-          {t('play.standin.save')}
+        <button type="button" class="btn primary" data-act="leave-sure" onClick={leave}>
+          {t('ui.leave.go')}
         </button>
-        <button type="button" class="btn" data-act="load" onClick={load}>
-          {t('play.standin.load')}
+      </>
+    );
+    return (
+      <Sheet title={t('ui.leave.ask')} onClose={toMenu} modal compact footer={footer} name="pause">
+        <p class="m-text">{t(storage.available ? 'ui.leave.saved' : 'ui.leave.notSaved')}</p>
+      </Sheet>
+    );
+  }
+
+  const subtitle =
+    mission && hud
+      ? t('ui.pause.where', { mission: `${mission.text}.title`, date: gameDate(hud.date.day) })
+      : undefined;
+  return (
+    <Sheet title={t('ui.pause.title')} subtitle={subtitle} onClose={close} modal name="pause">
+      <div class="m-menu">
+        <button type="button" class="btn primary m-wide" data-act="resume" onClick={close}>
+          <Glyph id="play" />
+          <span>{t('ui.pause.resume')}</span>
         </button>
-        <button type="button" class="btn" data-act="settings" onClick={() => go('settings')}>
-          {t('play.standin.settings')}
-        </button>
-        <button type="button" class="btn" data-act="history" onClick={() => openPanel('history')}>
-          {t('play.panel.history')}
-        </button>
-        <button type="button" class="btn" data-act="leave" onClick={leave}>
-          {t('play.standin.leave')}
-        </button>
+        <Row
+          act="save"
+          glyph="note"
+          name={t('ui.pause.save')}
+          what={t('ui.pause.save.for')}
+          onPress={() => show('save')}
+        />
+        <Row
+          act="load"
+          glyph="undo"
+          name={t('ui.pause.load')}
+          what={t('ui.pause.load.for')}
+          onPress={() => show('load')}
+        />
+        <Row
+          act="settings"
+          glyph="tools"
+          name={t('ui.pause.settings')}
+          what={t('ui.pause.settings.for')}
+          onPress={() => go('settings')}
+        />
+        {mission ? (
+          <Row
+            act="history"
+            glyph="feather"
+            name={t('ui.pause.history')}
+            what={t('ui.pause.history.for')}
+            onPress={() => show('history')}
+          />
+        ) : null}
+        <Row
+          act="leave"
+          glyph="back"
+          name={t('ui.pause.leave')}
+          what={t(storage.available ? 'ui.pause.leave.for' : 'ui.pause.leave.lost')}
+          onPress={() => show('leave')}
+        />
       </div>
     </Sheet>
   );

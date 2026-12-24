@@ -3,8 +3,11 @@ import type { DiscoveryDef, DiscoveryId } from '../core/types';
 
 const d = (id: DiscoveryId, cost: number, needs: DiscoveryId[] = []): DiscoveryDef => ({ id, cost, needs });
 
+/**
+ * Sixteen discoveries. Dikes and canals are not among them: they were dug from the first villages on
+ * and need no discovery (the designer's ruling on dikes, canals and the nilometer).
+ */
 export const DISCOVERIES: Record<DiscoveryId, DiscoveryDef> = {
-  basinIrrigation: d('basinIrrigation', 20),
   nilometer: d('nilometer', 15),
   recordKeeping: d('recordKeeping', 25),
   pottersWheel: d('pottersWheel', 20),
@@ -19,13 +22,12 @@ export const DISCOVERIES: Record<DiscoveryId, DiscoveryDef> = {
   weights: d('weights', 35, ['recordKeeping']),
   medicine: d('medicine', 45, ['recordKeeping']),
   starCalendar: d('starCalendar', 40, ['nilometer', 'recordKeeping']),
-  shaduf: d('shaduf', 60, ['basinIrrigation']),
+  shaduf: d('shaduf', 60),
   bronze: d('bronze', 80, ['copperTools']),
 };
 
 /** Fixed display order. */
 export const DISCOVERY_ORDER: readonly DiscoveryId[] = [
-  'basinIrrigation',
   'nilometer',
   'recordKeeping',
   'pottersWheel',

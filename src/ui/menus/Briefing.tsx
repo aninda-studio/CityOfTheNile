@@ -1,42 +1,96 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Stand-in for the briefing: the mission's place, date and situation, and Start. The finished screen
-// replaces this file.
-import { useState } from 'preact/hooks';
-import { t } from '../game/text';
-import { Glyph } from '../icons';
+// The briefing: where and when the mission is set, the situation, the goals as the game itself words
+// them, the way to the history card, and Start. For free building, which is reached straight from
+// the title, the difficulty is chosen here.
+import { useMemo, useState } from 'preact/hooks';
+import type { GoalView } from '../../core';
+import { HistorySheet } from './HistoryCard';
 import type { ScreenProps } from './index';
+import { difficultyLine, goalsBefore, isFree, lockOf, missionOf, placeAndDate } from './missions';
+import { DifficultyPicker, GoalList, Page, Paragraphs, useProgress } from './parts';
+import { t } from './text';
+import './menus.css';
 
-export function Briefing({ services, back, choice, start }: ScreenProps) {
+export function Briefing({ services, back, choice, choose, start }: ScreenProps) {
+  const { content } = services.session;
+  const progress = useProgress(services.progress);
   const [problem, setProblem] = useState<string | null>(null);
-  const mission = services.session.content.missions.find((m) => m.id === choice?.missionId);
+  const [history, setHistory] = useState(false);
+  const mission = missionOf(content, choice?.missionId);
+  const difficulty = choice?.difficulty ?? 'standard';
+  const goals = useMemo<GoalView[]>(
+    () => (mission ? goalsBefore(content, mission, difficulty) : []),
+    [content, mission, difficulty],
+  );
+
+  if (!mission) {
+    return (
+      <Page name="briefing" title={t('ui.briefing.title')} back={back}>
+        <p class="m-text">{t('ui.briefing.none')}</p>
+      </Page>
+    );
+  }
+
+  const lock = lockOf(content, progress, mission);
+  const main = goals.filter((goal) => !goal.mastery);
+  const mastery = goals.filter((goal) => goal.mastery);
+  const footer = (
+    <>
+      <button type="button" class="btn" data-act="history" onClick={() => setHistory(true)}>
+        {t('ui.briefing.history')}
+      </button>
+      <button
+        type="button"
+        class="btn primary"
+        data-act="start"
+        disabled={!lock.open}
+        onClick={() => setProblem(start(mission.id, difficulty))}
+      >
+        {t('ui.briefing.start')}
+      </button>
+    </>
+  );
+
   return (
-    <main class="screen">
-      <header class="screen-head">
-        <button type="button" class="icon-btn" data-act="back" aria-label={t('play.back')} onClick={back}>
-          <Glyph id="back" />
-        </button>
-        <h1 class="sheet-title">{mission ? t(`${mission.text}.title`) : t('play.standin.missions')}</h1>
-      </header>
-      {mission && choice ? (
-        <>
-          <p class="caption">
-            {t(`${mission.text}.place`)}, {t(`${mission.text}.date`)}
-          </p>
-          <p class="screen-line">{t(`${mission.text}.brief`)}</p>
-          {problem ? <p class="notice tone-bad">{problem}</p> : null}
-          <div class="screen-actions">
-            <button
-              type="button"
-              class="btn primary"
-              data-act="start"
-              onClick={() => setProblem(start(mission.id, choice.difficulty))}
-            >
-              {t('play.standin.start')}
-            </button>
-          </div>
-        </>
+    <Page
+      name="briefing"
+      kicker={placeAndDate(mission)}
+      title={t(`${mission.text}.title`)}
+      back={back}
+      footer={footer}
+      overlay={history ? <HistorySheet mission={mission} onClose={() => setHistory(false)} /> : null}
+    >
+      {problem ? <p class="notice tone-bad">{problem}</p> : null}
+      {lock.open || !lock.after ? null : (
+        <p class="notice">{t('ui.missions.opens', { name: t(`${lock.after.text}.title`) })}</p>
+      )}
+      <Paragraphs text={t(`${mission.text}.brief`)} />
+      <section class="m-section">
+        <h2 class="m-label">{t('ui.briefing.goals')}</h2>
+        {main.length > 0 ? <GoalList goals={main} /> : <p class="m-text">{t('ui.briefing.goals.none')}</p>}
+        {mission.lastYear > 0 ? (
+          <p class="m-note">{t('ui.briefing.limit', { year: mission.lastYear })}</p>
+        ) : null}
+      </section>
+      {mastery.length > 0 ? (
+        <section class="m-section">
+          <h2 class="m-label">{t('ui.briefing.mastery')}</h2>
+          <p class="m-note">{t('ui.briefing.mastery.note')}</p>
+          <GoalList goals={mastery} />
+        </section>
       ) : null}
-    </main>
+      {isFree(mission) ? (
+        <DifficultyPicker
+          value={difficulty}
+          onChange={(d) => choose({ missionId: mission.id, difficulty: d })}
+        />
+      ) : (
+        <section class="m-section">
+          <h2 class="m-label">{t('ui.briefing.difficulty', { name: `ui.diff.${difficulty}` })}</h2>
+          <p class="m-note">{difficultyLine(difficulty)}</p>
+        </section>
+      )}
+    </Page>
   );
 }

@@ -162,7 +162,10 @@ export interface TileView {
   /** Lowest flood peak, in cubits, that would cover this tile as things stand; null if none up to the highest possible. */
   floodsAt: number | null;
   buildingId: number;
-  /** True if a household standing here could fetch water: the river, a canal or a well is within walking reach. */
+  /**
+   * True if a household standing here could fetch water today: the river, flood water, a canal that is
+   * carrying water or a well is within walking reach.
+   */
   waterInReach: boolean;
   lines: Line[];
 }

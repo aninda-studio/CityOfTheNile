@@ -5,9 +5,6 @@
 // Values in braces are filled in; a value such as {good} or {name} arrives already translated.
 export const TEXT: Record<string, string> = {
   // ---------------------------------------------------------------- discoveries
-  'disc.basinIrrigation': 'Basin irrigation',
-  'disc.basinIrrigation.d':
-    'Lets you build dikes to hold flood water in or out, and canals to carry it further.',
   'disc.nilometer': 'The nilometer',
   'disc.nilometer.d': 'Lets you build a nilometer, which forecasts how high the next flood will be.',
   'disc.recordKeeping': 'Record-keeping',
@@ -104,7 +101,7 @@ export const TEXT: Record<string, string> = {
   'goal.have': 'Build {n} of this: {name} (now {have})',
   'goal.deliver': 'Meet the request: {name}',
   'goal.discover': 'Discover: {name}',
-  'goal.exports': 'Sell goods worth {n} deben to traders ({have} so far)',
+  'goal.exports': 'Sell goods worth {n} measures of grain to traders ({have} so far)',
   'goal.noFamine': 'Go {n} years in a row without a day of hunger ({have} so far)',
   'goal.before': 'Before the end of year {year}',
   'goal.before.population': 'Reach {n} people before the end of year {year} (now {have})',
@@ -119,7 +116,8 @@ export const TEXT: Record<string, string> = {
   'goal.before.have': 'Before the end of year {year}, build {n} of this: {name} (now {have})',
   'goal.before.deliver': 'Meet the request: {name}',
   'goal.before.discover': 'Discover before the end of year {year}: {name}',
-  'goal.before.exports': 'Sell goods worth {n} deben before the end of year {year} ({have} so far)',
+  'goal.before.exports':
+    'Sell goods worth {n} measures of grain before the end of year {year} ({have} so far)',
   'goal.before.noFamine': 'By year {year}, go {n} years in a row without a day of hunger',
 
   // ---------------------------------------------------------------- trade partners and expeditions
@@ -132,9 +130,9 @@ export const TEXT: Record<string, string> = {
 
   // ---------------------------------------------------------------- what a choice on a card costs and gives
   'line.card.cost': 'Costs {n} {good}',
-  'line.card.debenCost': 'Costs {n} deben',
+  'line.card.debenCost': 'Costs {n} measures of grain in trade credit',
   'line.card.gain': 'Gives {n} {good}',
-  'line.card.debenGain': 'Gives {n} deben',
+  'line.card.debenGain': 'Gives {n} measures of grain in trade credit',
   'line.card.maatUp': "Ma'at +{n} for a season",
   'line.card.maatDown': "Ma'at -{n} for a season",
   'line.card.peopleCome': '{n} people arrive',
@@ -160,11 +158,11 @@ export const TEXT: Record<string, string> = {
   'log.lost.maat': "Ma'at stayed too low for too long and the community fell apart. The mission is lost.",
   'log.stage': '{name}: a stage is finished ({stage}).',
   'log.monument': "{name} is finished. Ma'at rises by {n} for good.",
-  'log.trade': '{name}: the traders took goods worth {sold} deben and left goods worth {bought} deben.',
-  'log.tradeSold': '{name}: the traders took goods worth {sold} deben.',
-  'log.tradeBought': '{name}: the traders left goods worth {bought} deben.',
+  'log.trade': '{name}: the traders took goods worth {sold} measures of grain and left goods worth {bought}.',
+  'log.tradeSold': '{name}: the traders took goods worth {sold} measures of grain.',
+  'log.tradeBought': '{name}: the traders left goods worth {bought} measures of grain.',
   'log.tradeNone':
-    '{name}: the traders called, but nothing changed hands. Check your orders, deben and store room.',
+    '{name}: the traders called, but nothing changed hands. Check your orders, your trade credit and your store room.',
   'log.expeditionOut': 'An expedition of {n} workers has left for {name}. Expect it back in {days} days.',
   'log.expeditionBack': 'The expedition to {name} is home with a full cargo.',
   'log.expeditionPoor':

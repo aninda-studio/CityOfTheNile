@@ -1,61 +1,118 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Stand-in for the missions screen: the missions in order and the three difficulties. Choosing one
-// goes to its briefing. The finished screen replaces this file.
+// The missions: the difficulty, then the campaign in order as cards, then the valley for free
+// building. A card says where and when the mission is set, what it is about in one line, and how it
+// stands: won (in how many years, on which difficulty, with which mastery goals), open, or locked
+// with the mission that opens it. Everything is read from the content, so a new mission appears here
+// by being added there.
 import { useState } from 'preact/hooks';
-import type { Difficulty } from '../../core';
-import { t } from '../game/text';
+import type { Progress } from '../../app/contract';
+import type { Content, Difficulty, MissionDef } from '../../core';
 import { Glyph } from '../icons';
 import type { ScreenProps } from './index';
+import { campaign, freeMission, isFree, lockOf, oneLine, placeAndDate } from './missions';
+import { DifficultyPicker, Page, useProgress } from './parts';
+import { t } from './text';
+import './menus.css';
 
-const DIFFICULTIES: readonly Difficulty[] = ['gentle', 'standard', 'hard'];
+/** How a won mission was won: "Won in 6 years on Standard". */
+function wonLine(win: Progress['won'][string]): string {
+  const args = { years: win.years, difficulty: `ui.diff.${win.difficulty}` };
+  return t(win.years === 1 ? 'ui.missions.won.one' : 'ui.missions.won', args);
+}
+
+interface MissionCardProps {
+  content: Content;
+  progress: Progress;
+  mission: MissionDef;
+  /** Its place in the campaign, from 1; 0 for free building. */
+  number: number;
+  pick(mission: MissionDef): void;
+}
+
+function MissionCard({ content, progress, mission, number, pick }: MissionCardProps) {
+  const lock = lockOf(content, progress, mission);
+  const win = progress.won[mission.id];
+  const marks = mission.mastery.map((_, i) => win?.mastery[i] === true);
+  return (
+    <li>
+      <button
+        type="button"
+        class="m-card"
+        data-mission={mission.id}
+        data-state={!lock.open ? 'locked' : win ? 'won' : 'open'}
+        disabled={!lock.open}
+        onClick={() => pick(mission)}
+      >
+        <span class="m-card-top">
+          <span class="m-kicker">
+            {number > 0 ? t('ui.missions.number', { n: number }) : t('ui.missions.free')}
+          </span>
+          {win ? (
+            <span class="m-badge m-badge-won">
+              <Glyph id="tick" size={16} />
+              {t('ui.missions.badge.won')}
+            </span>
+          ) : null}
+          {lock.open ? null : <span class="m-badge">{t('ui.missions.locked')}</span>}
+        </span>
+        <span class="m-card-name">{t(`${mission.text}.title`)}</span>
+        <span class="m-card-where">{placeAndDate(mission)}</span>
+        <span class="m-card-line">{isFree(mission) ? t('ui.missions.free.line') : oneLine(mission)}</span>
+        {lock.open || !lock.after ? null : (
+          <span class="m-card-status">{t('ui.missions.opens', { name: t(`${lock.after.text}.title`) })}</span>
+        )}
+        {win ? <span class="m-card-status">{wonLine(win)}</span> : null}
+        {lock.open && !win && !isFree(mission) ? (
+          <span class="m-card-status">{t('ui.missions.open')}</span>
+        ) : null}
+        {marks.length > 0 && lock.open ? (
+          <span class="m-card-status m-mastery">
+            <span class="m-marks" aria-hidden="true">
+              {marks.map((done, i) => (
+                <span key={i} class={`m-mark${done ? ' on' : ''}`} />
+              ))}
+            </span>
+            {t('ui.missions.mastery', { done: marks.filter(Boolean).length, total: marks.length })}
+          </span>
+        ) : null}
+        {lock.open ? <Glyph id="forward" class="m-card-go" /> : null}
+      </button>
+    </li>
+  );
+}
 
 export function Missions({ services, back, go, choice, choose }: ScreenProps) {
+  const { content } = services.session;
+  const progress = useProgress(services.progress);
   const [difficulty, setDifficulty] = useState<Difficulty>(choice?.difficulty ?? 'standard');
-  const missions = [...services.session.content.missions].sort((a, b) => a.order - b.order);
+  const list = campaign(content);
+  const free = freeMission(content);
+
+  function pick(mission: MissionDef): void {
+    choose({ missionId: mission.id, difficulty });
+    go('briefing');
+  }
+
   return (
-    <main class="screen">
-      <header class="screen-head">
-        <button type="button" class="icon-btn" data-act="back" aria-label={t('play.back')} onClick={back}>
-          <Glyph id="back" />
-        </button>
-        <h1 class="sheet-title">{t('play.standin.missions')}</h1>
-      </header>
-      <div class="choices">
-        {DIFFICULTIES.map((d) => (
-          <button
-            type="button"
-            key={d}
-            class={`choice${d === difficulty ? ' on' : ''}`}
-            aria-pressed={d === difficulty}
-            onClick={() => setDifficulty(d)}
-          >
-            {t(`play.standin.difficulty.${d}`)}
-          </button>
-        ))}
-      </div>
-      <div class="rows">
-        {missions.map((mission) => (
-          <button
-            type="button"
+    <Page name="missions" title={t('ui.missions.title')} back={back}>
+      <DifficultyPicker value={difficulty} onChange={setDifficulty} />
+      {list.length === 0 ? <p class="m-text">{t('ui.missions.none')}</p> : null}
+      <ol class="m-cards">
+        {list.map((mission, i) => (
+          <MissionCard
             key={mission.id}
-            class="row-btn"
-            data-mission={mission.id}
-            onClick={() => {
-              choose({ missionId: mission.id, difficulty });
-              go('briefing');
-            }}
-          >
-            <span class="row-text">
-              <span class="row-name">{t(`${mission.text}.title`)}</span>
-              <span class="row-for">
-                {t(`${mission.text}.place`)}, {t(`${mission.text}.date`)}
-              </span>
-            </span>
-            <Glyph id="forward" />
-          </button>
+            content={content}
+            progress={progress}
+            mission={mission}
+            number={i + 1}
+            pick={pick}
+          />
         ))}
-      </div>
-    </main>
+        {free ? (
+          <MissionCard content={content} progress={progress} mission={free} number={0} pick={pick} />
+        ) : null}
+      </ol>
+    </Page>
   );
 }

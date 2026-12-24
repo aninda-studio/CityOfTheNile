@@ -312,7 +312,8 @@ export const TEXT: Record<string, string> = {
   'line.tileWater': 'Water is within reach for a home here.',
   'line.tileNoWater': 'No water within reach here. Homes would need a well.',
   'line.fieldCrop': '{crop}, {stage}. Expect about {n} at harvest.',
-  'line.fieldUnderWater': 'A field of {crop}, under water. The soil is soaking up the water the crop will live on.',
+  'line.fieldUnderWater':
+    'A field of {crop}, under water. The soil is soaking up the water the crop will live on.',
   'line.fieldSowable': 'A field of {crop}, damp enough to sow. Expect about {n} at harvest.',
   'line.fieldTooLate': 'A field of {crop}. It is too late to sow this year.',
   'line.fieldTooDry': 'A field of {crop}, too dry to sow. It needs the flood, a canal or a shaduf.',

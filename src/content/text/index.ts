@@ -8,6 +8,7 @@ import { TEXT as PLAY_TEXT } from './core-play.en';
 import { TEXT as RULES_TEXT } from './core-rules.en';
 import { TEXT as WORLD_TEXT } from './core-world.en';
 import { TEXT as HISTORY_TEXT } from './history.en';
+import { TEXT as PANELS_TEXT } from './panels.en';
 
 /** The tables that make up the English text, in the order they are merged. A test checks they agree. */
 export const TEXT_TABLES_EN: readonly Readonly<Record<string, string>>[] = [
@@ -16,6 +17,7 @@ export const TEXT_TABLES_EN: readonly Readonly<Record<string, string>>[] = [
   PLAY_TEXT,
   RULES_TEXT,
   HISTORY_TEXT,
+  PANELS_TEXT,
 ];
 
 /** Every English text by key. */

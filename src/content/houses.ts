@@ -18,12 +18,15 @@ export const NEED_ORDER: readonly NeedId[] = [
   'school',
 ];
 
-/** Each level lists every need it has, including those of the levels below. */
+/**
+ * Each level lists every need it has, including those of the levels below. The five ranks hold 5, 7, 9,
+ * 12 and 16 people: numbers of our own (the designer's ruling on homes).
+ */
 export const HOUSE_LEVELS: readonly HouseLevelDef[] = [
-  { level: 1, capacity: 4, needs: ['water', 'food1'], upgradeCost: {}, prestige: 1 },
+  { level: 1, capacity: 5, needs: ['water', 'food1'], upgradeCost: {}, prestige: 1 },
   {
     level: 2,
-    capacity: 6,
+    capacity: 7,
     needs: ['water', 'food1', 'food2', 'pottery'],
     upgradeCost: { mudbrick: 10 },
     prestige: 2,
@@ -55,7 +58,7 @@ export const HOUSE_LEVELS: readonly HouseLevelDef[] = [
   },
   {
     level: 5,
-    capacity: 15,
+    capacity: 16,
     needs: [
       'water',
       'food1',

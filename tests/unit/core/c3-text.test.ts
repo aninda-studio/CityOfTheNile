@@ -6,6 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { NEED_ORDER } from '../../../src/content/houses';
 import { TEXT_EN, TEXT_TABLES_EN, tr } from '../../../src/content/text';
+import { TEXT as LAND_TEXT } from '../../../src/content/text/core-land.en';
+import { TEXT as PLAY_TEXT } from '../../../src/content/text/core-play.en';
+import { TEXT as RULES_TEXT } from '../../../src/content/text/core-rules.en';
+import { TEXT as WORLD_TEXT } from '../../../src/content/text/core-world.en';
 import {
   type AlertKind,
   type BuildCategory,
@@ -138,6 +142,27 @@ describe('the English text table', () => {
       expect(text.length, key).toBeGreaterThan(0);
       expect(text, key).toBe(text.trim());
     }
+  });
+
+  it('never shows the player the word deben, a soil fertility or the old irrigation discovery', () => {
+    // Value is reckoned in measures of grain on the screen (the designer's ruling); the internal
+    // names keep the old word. Fertility and the discovery have left the game altogether.
+    for (const [key, text] of Object.entries(TEXT_EN)) expect(text, key).not.toMatch(/deben/i);
+    // The history pages may speak of fertile land; the game's own sentences may not speak of a fertility.
+    for (const table of [LAND_TEXT, WORLD_TEXT, PLAY_TEXT, RULES_TEXT]) {
+      for (const [key, text] of Object.entries(table)) {
+        expect(text, key).not.toMatch(/fertil/i);
+        expect(text, key).not.toMatch(/basin irrigation/i);
+      }
+    }
+    expect(tr('goal.exports', { n: 40, have: 12 })).toBe(
+      'Sell goods worth 40 measures of grain to traders (12 so far)',
+    );
+    expect(tr('line.card.debenCost', { n: 70 })).toBe('Costs 70 measures of grain in trade credit');
+    expect(tr('log.tradeSold', { name: 'Abu', sold: 25 })).toBe(
+      'Abu: the traders took goods worth 25 measures of grain.',
+    );
+    expect(TEXT_EN['disc.basinIrrigation']).toBeUndefined();
   });
 
   it('cannot be changed by the game', () => {

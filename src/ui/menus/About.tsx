@@ -1,21 +1,81 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Stand-in for "About and sources": one paragraph on what the game is. The finished screen, with the
-// licences, the sources and the privacy note, replaces this file.
-import { t } from '../game/text';
-import { Glyph } from '../icons';
+// "About and sources": what the game is, that it is free and keeps to the device, the licences, how
+// it was made, the general history notes and the works the history rests on, grouped by subject.
+// The notes and the sources are read from the content, so what is written there appears here.
+import type { ComponentChildren } from 'preact';
+import { SOURCES, SOURCES_INTRO_KEY } from '../../content/sources';
+import { TEXT_EN } from '../../content/text';
+import { SourceWorks } from './HistoryCard';
 import type { ScreenProps } from './index';
+import { firstSentence } from './missions';
+import { Page, Paragraphs } from './parts';
+import { hasText, optional, t } from './text';
+import './menus.css';
+
+const NOTE = /^note\.(\w+)$/;
+/** Said in this screen's own words under "How it was made", so not repeated among the notes. */
+const NOTES_LEFT_OUT: readonly string[] = ['note.music'];
+
+/** The general history notes that are written: 'note.<subject>', but not the headings of the source list. */
+function generalNotes(): string[] {
+  return Object.keys(TEXT_EN).filter((key) => NOTE.test(key) && !NOTES_LEFT_OUT.includes(key));
+}
+
+/** A heading that opens to show what is under it: long reading stays out of the way until asked for. */
+function Fold({ title, children }: { title: string; children: ComponentChildren }) {
+  return (
+    <details class="m-fold">
+      <summary class="m-fold-title">{title}</summary>
+      <div class="m-fold-body">{children}</div>
+    </details>
+  );
+}
 
 export function About({ back }: ScreenProps) {
+  const notes = generalNotes();
   return (
-    <main class="screen">
-      <header class="screen-head">
-        <button type="button" class="icon-btn" data-act="back" aria-label={t('play.back')} onClick={back}>
-          <Glyph id="back" />
-        </button>
-        <h1 class="sheet-title">{t('play.standin.about')}</h1>
-      </header>
-      <p class="screen-line">{t('play.standin.aboutText')}</p>
-    </main>
+    <Page name="about" title={t('ui.about.title')} back={back}>
+      <section class="m-section">
+        <h2 class="m-label">{t('ui.about.game')}</h2>
+        <p class="m-text">{t('ui.about.game.text')}</p>
+        <p class="m-text">{t('ui.about.independent')}</p>
+      </section>
+      <section class="m-section">
+        <h2 class="m-label">{t('ui.about.free')}</h2>
+        <p class="m-text">{t('ui.about.free.text')}</p>
+      </section>
+      <section class="m-section">
+        <h2 class="m-label">{t('ui.about.licences')}</h2>
+        <p class="m-text">{t('ui.about.licences.code')}</p>
+        <p class="m-text">{t('ui.about.licences.art')}</p>
+        <p class="m-text">{t('ui.about.licences.you')}</p>
+      </section>
+      <section class="m-section">
+        <h2 class="m-label">{t('ui.about.made')}</h2>
+        <p class="m-text">{t('ui.about.made.text')}</p>
+        <p class="m-text">{t('ui.about.music')}</p>
+      </section>
+      <section class="m-section" data-part="history">
+        <h2 class="m-label">{t('ui.about.history')}</h2>
+        <p class="m-text">{t('ui.about.history.text')}</p>
+        {notes.map((key) => (
+          <Fold key={key} title={optional(`ui.${key}`) ?? firstSentence(t(key))}>
+            <Paragraphs text={t(key)} />
+          </Fold>
+        ))}
+      </section>
+      {SOURCES.length > 0 ? (
+        <section class="m-section" data-part="sources">
+          <h2 class="m-label">{t('ui.about.sources')}</h2>
+          {hasText(SOURCES_INTRO_KEY) ? <p class="m-text">{t(SOURCES_INTRO_KEY)}</p> : null}
+          {SOURCES.map((group) => (
+            <Fold key={group.title} title={t(group.title)}>
+              <SourceWorks group={group} />
+            </Fold>
+          ))}
+        </section>
+      ) : null}
+    </Page>
   );
 }

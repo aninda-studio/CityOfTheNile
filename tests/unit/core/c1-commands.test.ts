@@ -4,6 +4,7 @@
 // placing and painting leave on the map, demolishing and its refund, switching a building off, the
 // order of work and the call-up, and the rule that a check never changes anything.
 import { describe, expect, it } from 'vitest';
+import { DISCOVERIES, DISCOVERY_ORDER } from '../../../src/content/discoveries';
 import { applyCommand, checkCommand, checkPaint, checkPlacement } from '../../../src/core/commands';
 import { K } from '../../../src/core/constants';
 import { standsInFlood } from '../../../src/core/map';
@@ -298,13 +299,19 @@ describe('painting: the refusals', () => {
     expect(paint(l, 'grain', [tile]).ok).toBe(true);
   });
 
-  it('refuses dikes and canals until basin irrigation is known', () => {
+  it('lets dikes and canals be dug from the first day: they need no discovery', () => {
     const l = valley();
-    const tile = at(l.s.map, 4, 4);
-    expect(paint(l, 'dike', [tile]).why).toBe('needsDiscovery');
-    expect(paint(l, 'canal', [tile]).why).toBe('needsDiscovery');
-    l.s.knowledge.known.push('basinIrrigation');
-    expect(paint(l, 'dike', [tile]).ok).toBe(true);
+    expect(l.s.knowledge.known).toEqual([]);
+    expect(paint(l, 'dike', [at(l.s.map, 4, 4)]).ok).toBe(true);
+    expect(paint(l, 'canal', [at(l.s.map, 6, 4)]).ok).toBe(true);
+    // No discovery speaks of them any longer: sixteen remain.
+    expect(DISCOVERY_ORDER).toHaveLength(16);
+    expect(Object.keys(DISCOVERIES).sort()).toEqual([...DISCOVERY_ORDER].sort());
+    expect(Object.keys(DISCOVERIES).some((id) => /irrigation/i.test(id))).toBe(false);
+    expect(DISCOVERIES.shaduf.needs).toEqual([]);
+    // Only the mission can withhold them.
+    const none = valley(landMission({ allowed: { ...l.ctx.mission.allowed, paint: ['road'] } }));
+    expect(paint(none, 'dike', [at(none.s.map, 4, 4)]).why).toBe('notAllowed');
   });
 
   it('refuses no tiles at all, and tiles that are not on the map', () => {
@@ -318,7 +325,6 @@ describe('painting: the refusals', () => {
   it('lays roads on land only, and not over buildings, earthworks, stone or other roads', () => {
     const l = valley();
     const map = l.s.map;
-    l.s.knowledge.known.push('basinIrrigation');
     expect(paint(l, 'road', [at(map, 0, 4)]).why).toBe('terrain');
     addBuilding(l, 'potter', 10, 4);
     expect(paint(l, 'road', [at(map, 10, 4)]).why).toBe('occupied');
@@ -351,7 +357,6 @@ describe('painting: the refusals', () => {
   it('plans dikes and canals on soil, sand or marsh that is free of buildings', () => {
     const l = valley();
     const map = l.s.map;
-    l.s.knowledge.known.push('basinIrrigation');
     setGround(map, 20, 4, 20, 4, 30, Terrain.Rock);
     expect(paint(l, 'dike', [at(map, 20, 4)]).why).toBe('terrain');
     expect(paint(l, 'canal', [at(map, 0, 4)]).why).toBe('terrain');
@@ -429,7 +434,6 @@ describe('painting: what it leaves on the map', () => {
   it('plans a dike or canal as work to be done, and says how much', () => {
     const l = valley();
     const map = l.s.map;
-    l.s.knowledge.known.push('basinIrrigation');
     const tiles = [at(map, 10, 4), at(map, 11, 4), at(map, 12, 4)];
     expect(checkPaint(l.s, l.ctx, 'dike', tiles).work).toBe(3 * K.dikeWork);
     expect(checkPaint(l.s, l.ctx, 'canal', tiles).work).toBe(3 * K.canalWork);

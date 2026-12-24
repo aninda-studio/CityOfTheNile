@@ -2,6 +2,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { K } from '../../../src/core/constants';
+import { needMet, updateHousing } from '../../../src/core/housing';
 import { generateMap } from '../../../src/core/mapgen';
 import {
   ensureCache,
@@ -12,6 +13,7 @@ import {
   reachOfTile,
   UNREACHED,
 } from '../../../src/core/pathing';
+import { tileView } from '../../../src/core/selectors';
 import {
   type Building,
   Feature,
@@ -24,14 +26,19 @@ import {
   addBuilding,
   addHome,
   bestTime,
+  coveredLand,
   FULL_VALLEY,
   flatMap,
+  floodUntil,
   type Land,
   land,
+  riverPlain,
   sandWithRiver,
+  scriptedFlood,
   setFeature,
   setGround,
   setRiver,
+  startFlood,
   touch,
 } from './helpers';
 
@@ -310,21 +317,77 @@ describe('water', () => {
     expect(inReach(l.ctx, 'water', reachOfBuilding(l.s, l.ctx, home, 'water'))).toBe(false);
   });
 
-  it('comes from a finished canal, but not from one still being dug', () => {
-    const l = openSand(40, 6);
+  /**
+   * High dry ground (19 cubits) beside the river, with a home 24 tiles inland: too far to walk to the
+   * bank for water. A canal, finished or not, runs from the river to within a step of its door.
+   */
+  function homeByCanal(finished: boolean): { l: Land; home: Building; canalEnd: number } {
+    const map = riverPlain(40, 7, 19);
+    if (finished) setFeature(map, 1, 3, 22, 3, Feature.Canal);
+    else for (let x = 1; x <= 22; x++) map.plan[at(map, x, 3)] = Feature.Canal;
+    const l = land(map, scriptedFlood(16, 16));
+    const home = addHome(l, 24, 3);
+    return { l, home, canalEnd: at(map, 22, 3) };
+  }
+  const hasWater = (l: Land, home: Building): boolean => {
+    ensureCache(l.s, l.ctx);
+    return inReach(l.ctx, 'water', reachOfBuilding(l.s, l.ctx, home, 'water'));
+  };
+
+  it('comes from a canal only while the canal carries water', () => {
+    const { l, home, canalEnd } = homeByCanal(true);
     const map = l.s.map;
-    const home = addHome(l, 20, 2);
-    map.plan[at(map, 17, 2)] = Feature.Canal;
-    touch(map);
-    ensureCache(l.s, l.ctx);
-    expect(reachOfBuilding(l.s, l.ctx, home, 'water')).toBe(UNREACHED);
-    map.plan[at(map, 17, 2)] = 0;
-    setFeature(map, 17, 2, 17, 2, Feature.Canal);
-    ensureCache(l.s, l.ctx);
-    // The tile beside the canal is the source; the home's door tile (19, 2) is one step from it.
-    expect(reachOfBuilding(l.s, l.ctx, home, 'water')).toBe(K.costGround);
-    expect(value(l, 18, 2, 'water')).toBe(0);
-    expect(value(l, 17, 1, 'water')).toBe(0);
+    // Low river: the canal's bed (13 cubits) is dry, and so is the home.
+    startFlood(l, 16);
+    expect(map.water[canalEnd]).toBe(0);
+    expect(hasWater(l, home)).toBe(false);
+    expect(tileView(l.s, l.ctx, 23, 3)?.waterInReach).toBe(false);
+    // The flood fills the canal though the ground beside it stays dry: now there is water at the door.
+    floodUntil(l, K.riseEnd);
+    expect(map.water[canalEnd]).toBe(1);
+    expect(map.water[at(map, 23, 3)]).toBe(0);
+    expect(hasWater(l, home)).toBe(true);
+    expect(reachOfBuilding(l.s, l.ctx, home, 'water')).toBe(0);
+    expect(tileView(l.s, l.ctx, 23, 3)?.waterInReach).toBe(true);
+    // The household's own count agrees: the need is met in the flood and not after it.
+    updateHousing(l.s, l.ctx);
+    expect(needMet(home, 'water')).toBe(true);
+    // The river falls, the canal runs dry, and the home is without water until the next flood.
+    floodUntil(l, K.fallEnd + 1);
+    expect(map.water[canalEnd]).toBe(0);
+    expect(hasWater(l, home)).toBe(false);
+    updateHousing(l.s, l.ctx);
+    expect(needMet(home, 'water')).toBe(false);
+    // A well does for the dry months what the canal cannot.
+    addBuilding(l, 'well', 27, 3);
+    expect(hasWater(l, home)).toBe(true);
+  });
+
+  it('does not come from a canal that is still being dug, even in the flood', () => {
+    const { l, home, canalEnd } = homeByCanal(false);
+    startFlood(l, 16, K.riseEnd);
+    expect(l.s.map.water[canalEnd]).toBe(0);
+    expect(hasWater(l, home)).toBe(false);
+  });
+
+  it('comes from the flood itself while the water stands beside the home', () => {
+    // A plain at 12 cubits with a mound of 20, 24 tiles from the river: the home stands on the mound.
+    const map = riverPlain(40, 8, 12);
+    setGround(map, 23, 2, 27, 6, 20);
+    const l = land(map, scriptedFlood(16, 16));
+    const home = addHome(l, 24, 3);
+    startFlood(l, 16);
+    expect(hasWater(l, home)).toBe(false);
+    floodUntil(l, K.riseEnd);
+    // The home is dry and the water laps at the foot of its mound, two steps from the door.
+    expect(map.water[at(map, 24, 3)]).toBe(0);
+    expect(map.water[at(map, 22, 3)]).toBe(1);
+    expect(hasWater(l, home)).toBe(true);
+    updateHousing(l.s, l.ctx);
+    expect(needMet(home, 'water')).toBe(true);
+    floodUntil(l, K.fallEnd + 1);
+    expect(coveredLand(map)).toBe(0);
+    expect(hasWater(l, home)).toBe(false);
   });
 
   it('is not carried across the river by the bank alone', () => {
@@ -477,10 +540,7 @@ function slowField(l: Land, id: ReachId): number[] {
       const x = i % map.w;
       const around = [x > 0 ? i - 1 : -1, x < map.w - 1 ? i + 1 : -1, i - map.w, i + map.w];
       const wet = around.some(
-        (j) =>
-          j >= 0 &&
-          j < dist.length &&
-          (map.terrain[j] === Terrain.Water || map.feature[j] === Feature.Canal || map.water[j] === 1),
+        (j) => j >= 0 && j < dist.length && (map.terrain[j] === Terrain.Water || map.water[j] === 1),
       );
       if (wet) dist[i] = Math.min(dist[i], (widest - K.waterReach) * 2);
     }

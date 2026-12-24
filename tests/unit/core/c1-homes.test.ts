@@ -132,14 +132,14 @@ describe('homes: water and food (rank 1)', () => {
   it('eats when the stores hold only fish, with a granary and no market', () => {
     // The first farming villages lived mainly on fish: stores full of fish must not leave them hungry.
     const l = village();
-    const b = home(l);
+    const b = home(l, 5);
     serve(l, 'well', 'granary');
     l.s.stock.fish = 10;
     homeDays(l, 30);
     expect(needMet(b, 'food1')).toBe(true);
-    expect(b.people).toBe(4);
+    expect(b.people).toBe(5);
     expect(b.needDays).toBeGreaterThanOrEqual(0);
-    expect(l.s.stock.fish).toBeCloseTo(10 - 30 * perDay(4), 9);
+    expect(l.s.stock.fish).toBeCloseTo(10 - 30 * perDay(5), 9);
     expect(l.s.hunger).toBe(0);
   });
 
@@ -267,22 +267,22 @@ describe('homes: pottery and two kinds of food (rank 2)', () => {
     // The old trap: equal parts ate up the scarce food first, and the home fell back a rank for want
     // of a second kind of food while the granaries were full, turning a third of its people out.
     const l = village();
-    const b = home(l, 6, 2);
+    const b = home(l, 7, 2);
     serve(l, 'well', 'market');
     l.s.stock.grain = 300;
     l.s.stock.fish = 20;
     l.s.stock.pottery = 50;
     const share = l.s.stock.fish / l.s.stock.grain;
-    // With equal parts 20 fish fed six people for 200 days at half their food each: gone long before
+    // With equal parts 20 fish fed seven people for 171 days at half their food each: gone long before
     // the grain. Play on until a third of all the food is left.
-    const days = Math.floor((320 * 2) / 3 / perDay(6));
+    const days = Math.floor((320 * 2) / 3 / perDay(7));
     for (let day = 0; day < days; day++) {
       homeDay(l);
       expect(needMet(b, 'food2')).toBe(true);
       expect(b.needDays).toBeGreaterThanOrEqual(0);
     }
     expect(b.level).toBe(2);
-    expect(b.people).toBe(6);
+    expect(b.people).toBe(7);
     expect(l.s.homeless).toBe(0);
     expect(l.s.stock.fish / l.s.stock.grain).toBeCloseTo(share, 9);
     expect(l.s.stock.grain).toBeCloseTo(100, 0);
@@ -436,7 +436,7 @@ describe('homes: improving', () => {
     expect(b.needDays).toBe(0);
     expect(l.s.stock.mudbrick).toBe(15);
     expect(l.s.fx).toContainEqual({ k: 'upgraded', id: b.id });
-    expect(homeCapacity(l.ctx, b)).toBe(6);
+    expect(homeCapacity(l.ctx, b)).toBe(7);
   });
 
   it('waits for the materials, then improves at once', () => {
@@ -615,7 +615,7 @@ describe('homes: building sites come before improvements', () => {
 describe('homes: declining', () => {
   /** A full mud-brick house with all it needs except pottery. */
   function houseWithoutPots(l: Land): Building {
-    const b = home(l, 6, 2);
+    const b = home(l, 7, 2);
     serve(l, 'well', 'market');
     l.s.stock.grain = 200;
     l.s.stock.fish = 200;
@@ -630,9 +630,9 @@ describe('homes: declining', () => {
     expect(b.needDays).toBe(-(K.declineDays - 1));
     homeDay(l);
     expect(b.level).toBe(1);
-    expect(b.people).toBe(4);
+    expect(b.people).toBe(5);
     expect(l.s.homeless).toBe(2);
-    expect(l.s.people).toBe(4);
+    expect(l.s.people).toBe(5);
     expect(l.s.fx).toContainEqual({ k: 'declined', id: b.id });
     expect(b.needDays).toBe(0);
   });
@@ -750,12 +750,12 @@ describe('homes: arrivals', () => {
     const b = emptyHut(l, 500);
     l.s.arrivals = 9.5;
     homeDay(l);
-    expect(b.people).toBe(4);
+    expect(b.people).toBe(5);
     // Those who found no place went on down the river.
     expect(l.s.arrivals).toBeLessThan(1);
     homeDays(l, 20);
-    expect(b.people).toBe(4);
-    expect(l.s.people).toBe(4);
+    expect(b.people).toBe(5);
+    expect(l.s.people).toBe(5);
   });
 
   it('brings nobody without food in store', () => {
@@ -813,9 +813,9 @@ describe('homes: arrivals', () => {
     l.s.homeless = 3;
     l.s.arrivals = 5.2;
     homeDay(l);
-    expect(b.people).toBe(4);
+    expect(b.people).toBe(5);
     expect(l.s.homeless).toBe(0);
-    expect(l.s.fx).toContainEqual({ k: 'arrivals', n: 1 });
+    expect(l.s.fx).toContainEqual({ k: 'arrivals', n: 2 });
   });
 
   it('houses the homeless even when no newcomer would come', () => {
@@ -868,7 +868,7 @@ describe('homes: hunger and leaving', () => {
   it('sends the homeless away after thirty days without a place', () => {
     expect(K.homelessLeaveDays).toBe(30);
     const l = village();
-    const b = home(l, 4);
+    const b = home(l, 5);
     serve(l, 'well', 'granary');
     l.s.stock.grain = 100;
     l.s.homeless = 5;
@@ -876,13 +876,13 @@ describe('homes: hunger and leaving', () => {
     expect(l.s.homeless).toBe(5);
     homeDay(l);
     expect(l.s.homeless).toBe(0);
-    expect(b.people).toBe(4);
+    expect(b.people).toBe(5);
     expect(l.s.events.log.some((e) => e.key === 'log.homelessLeft' && e.args?.n === 5)).toBe(true);
   });
 
   it('starts the count again when everyone has found a place', () => {
     const l = village();
-    home(l, 4);
+    home(l, 5);
     serve(l, 'well', 'granary');
     l.s.stock.grain = 100;
     l.s.homeless = 2;
@@ -890,7 +890,7 @@ describe('homes: hunger and leaving', () => {
     const hut = home(l, 0, 1, 20, 12);
     homeDay(l);
     expect(hut.people).toBe(2);
-    hut.people = 4;
+    hut.people = 5;
     l.s.homeless = 3;
     homeDays(l, K.homelessLeaveDays - 1);
     expect(l.s.homeless).toBe(3);

@@ -274,8 +274,8 @@ describe('how the water spreads', () => {
     expect(allWater(cut, 4, 2, 6, 2)).toBe(true);
     expect(allDry(cut, 4, 0, 6, 1)).toBe(true);
     expect(allDry(cut, 4, 3, 6, 4)).toBe(true);
-    // The far field is silted like any flooded land.
-    expect(cut.fert[at(cut, 9, 0)]).toBeGreaterThan(0);
+    // The far field is soaked like any flooded land.
+    expect(cut.wet[at(cut, 9, 0)]).toBeGreaterThan(0);
     expect(cut.floodDays[at(cut, 9, 0)]).toBeGreaterThan(0);
   });
 
@@ -417,31 +417,69 @@ describe('flood queries for the map lenses', () => {
   });
 });
 
-describe('silt and moisture', () => {
-  it('renews flooded soil day by day and leaves dry soil alone', () => {
+describe('moisture', () => {
+  it('soaks flooded soil day by day and leaves dry soil alone', () => {
     const map = riverPlain(8, 2, 12);
     setGround(map, 5, 0, 7, 1, 19);
     const l = land(map, scriptedFlood(16));
     const low = at(map, 2, 0);
     const high = at(map, 6, 0);
-    map.fert[low] = 20;
-    map.fert[high] = 20;
     startFlood(l, 16);
     let days = 0;
     while (dayOfYear(l.s.day) < K.fallEnd) {
       floodDay(l);
       if (map.water[low] === 1) {
         days++;
-        expect(map.wet[low]).toBe(100);
-        expect(map.fert[low]).toBe(Math.min(100, 20 + days * K.siltPerDay));
+        expect(map.wet[low]).toBe(Math.min(100, days * K.soakPerDay));
         expect(map.floodDays[low]).toBe(days);
       }
     }
     expect(days).toBeGreaterThan(30);
-    expect(map.fert[low]).toBe(100);
-    expect(map.fert[high]).toBe(20);
+    // Soaked through long before the water left, and only a little drier since.
+    expect(100 / K.soakPerDay).toBeLessThan(days);
+    expect(map.wet[low]).toBeGreaterThan(80);
     expect(map.wet[high]).toBe(0);
     expect(map.floodDays[high]).toBe(0);
+  });
+
+  it('soaks no faster a field that was damp already, and never past full', () => {
+    const map = riverPlain(8, 2, 12);
+    const l = land(map, scriptedFlood(16));
+    const damp = at(map, 2, 0);
+    const full = at(map, 3, 0);
+    startFlood(l, 16);
+    while (map.water[damp] === 0) floodDay(l);
+    map.wet[damp] = 62;
+    map.wet[full] = 99;
+    floodDay(l);
+    expect(map.wet[damp]).toBe(62 + K.soakPerDay);
+    expect(map.wet[full]).toBe(100);
+    floodDay(l);
+    expect(map.wet[full]).toBe(100);
+  });
+
+  it('wets through, on a valley as the game makes it, every field an ordinary flood covers', () => {
+    const map = generateMap(FULL_VALLEY, 11);
+    const l = land(map, scriptedFlood(15));
+    startFlood(l, 15);
+    floodUntil(l, K.fallEnd + 1);
+    let covered = 0;
+    let dryCrest = 0;
+    for (let i = 0; i < map.terrain.length; i++) {
+      if (map.terrain[i] !== Terrain.Soil) continue;
+      if (map.floodDays[i] === 0) {
+        // The bank's crest, the mound and the rises stood above the water and are as dry as before.
+        expect(map.wet[i]).toBe(0);
+        dryCrest += 1;
+        continue;
+      }
+      covered += 1;
+      // Covered for the days the river holds its height at least: wet enough for a full crop.
+      expect(map.floodDays[i]).toBeGreaterThanOrEqual(K.fallStart - K.riseEnd);
+      expect(map.wet[i]).toBeGreaterThanOrEqual(K.sowMoisture);
+    }
+    expect(covered).toBeGreaterThan(1500);
+    expect(dryCrest).toBeGreaterThan(300);
   });
 
   it('lets the soil dry slowly once the water has gone', () => {
@@ -467,7 +505,7 @@ describe('silt and moisture', () => {
     expect(map.wet[high]).toBe(0);
   });
 
-  it('moistens and lightly silts the ground beside a canal in flow', () => {
+  it('moistens the ground beside a canal in flow, and changes nothing else in it', () => {
     const map = riverPlain(14, 9, 12);
     setGround(map, 3, 0, 13, 8, 19);
     setFeature(map, 1, 4, 10, 4, Feature.Canal);
@@ -475,7 +513,6 @@ describe('silt and moisture', () => {
     const beside = at(map, 8, 4 - K.canalSeep);
     const corner = at(map, 10 + K.canalSeep, 4 + K.canalSeep);
     const beyond = at(map, 8, 4 - K.canalSeep - 1);
-    for (const i of [beside, corner, beyond]) map.fert[i] = 50;
     startFlood(l, 16);
     floodUntil(l, K.riseEnd);
     expect(map.water[at(map, 8, 4)]).toBe(1);
@@ -483,12 +520,11 @@ describe('silt and moisture', () => {
     expect(map.wet[beside]).toBe(80);
     expect(map.wet[corner]).toBe(80);
     expect(map.wet[beyond]).toBe(0);
-    expect(map.fert[beside]).toBeGreaterThan(50);
-    expect(map.fert[beyond]).toBe(50);
-    // One point of silt a day, however many canal tiles are near.
-    const before = map.fert[beside];
+    // The ground beside the canal is damp, not flooded: no day under water is counted for it.
+    expect(map.floodDays[beside]).toBe(0);
+    // Damp enough for a full crop, and it stays so for as long as the canal runs.
     floodDay(l);
-    expect(map.fert[beside]).toBe(Math.min(100, before + 1));
+    expect(map.wet[beside]).toBe(80);
   });
 
   it('keeps the soil round a working shaduf damp enough to sow', () => {
@@ -764,12 +800,12 @@ describe('the flood year', () => {
   });
 
   it('gives the same year for the same seed', () => {
-    const run = (): { peaks: number[]; fert: number[] } => {
+    const run = (): { peaks: number[]; wet: number[]; days: number[] } => {
       const map = generateMap({ ...FULL_VALLEY, w: 48, h: 40, plainWest: 10, plainEast: 8 }, 3);
       const l = land(map, landMission(), 1234);
       startFlood(l, 16);
       for (let day = 0; day < K.daysPerYear * 3; day++) floodDay(l);
-      return { peaks: l.s.flood.history, fert: Array.from(map.fert) };
+      return { peaks: l.s.flood.history, wet: Array.from(map.wet), days: Array.from(map.floodDays) };
     };
     const first = run();
     expect(run()).toEqual(first);

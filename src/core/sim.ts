@@ -43,8 +43,6 @@ export interface Game {
 
 /** Day of the first year on which play begins unless the mission says otherwise: the flood is ebbing. */
 const DEFAULT_START_DAY = 95;
-/** People in each of the first homes. */
-const FIRST_HOME_PEOPLE = 4;
 /** How far from the town centre, in tiles, the first homes may stand. */
 const FIRST_HOMES_WITHIN = 10;
 /** The longest road, in tiles, laid to join one of the first homes to the others. */
@@ -242,6 +240,8 @@ function placeFirstHomes(s: GameState, ctx: SimContext, centre: Building): void 
   const map = s.map;
   const size = ctx.content.buildings.house.w;
   let waiting = Math.max(0, Math.floor(ctx.mission.start.people));
+  // The first homes are full: each holds as many as a home of the first rank can.
+  const household = ctx.content.houseLevels[0].capacity;
   layYard(map, centre);
   layFirstStreet(map, centre);
   ensureCache(s, ctx);
@@ -256,7 +256,7 @@ function placeFirstHomes(s: GameState, ctx: SimContext, centre: Building): void 
     home.built = 1;
     home.paid = true;
     home.active = true;
-    home.people = Math.min(FIRST_HOME_PEOPLE, waiting);
+    home.people = Math.min(household, waiting);
     waiting -= home.people;
     s.people += home.people;
   }

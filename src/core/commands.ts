@@ -264,11 +264,12 @@ function place(s: GameState, ctx: SimContext, cmd: Command & { t: 'place' }, che
 
 // ---------------------------------------------------------------- painting
 
-/** Whether the tool may be used at all: the mission offers it, and dikes and canals have been learnt. */
-export function paintToolAllowed(s: GameState, ctx: SimContext, tool: PaintTool): Why {
-  if (!PAINT_TOOLS.includes(tool) || !ctx.mission.allowed.paint.includes(tool)) return 'notAllowed';
-  const earthwork = tool === 'dike' || tool === 'canal';
-  return earthwork && !knows(s, 'basinIrrigation') ? 'needsDiscovery' : 'ok';
+/**
+ * Whether the tool may be used at all: the mission offers it. Dikes and canals need no discovery: a
+ * village could always dig them.
+ */
+export function paintToolAllowed(_s: GameState, ctx: SimContext, tool: PaintTool): Why {
+  return PAINT_TOOLS.includes(tool) && ctx.mission.allowed.paint.includes(tool) ? 'ok' : 'notAllowed';
 }
 
 /** True if the tile carries something the eraser removes. */

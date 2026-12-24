@@ -1,0 +1,914 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+/*
+ * The look of the panels, the decision card and the flood report. Colours, sizes and the sheet itself
+ * come from theme.css; this file only lays out what stands inside a sheet. Every class begins with
+ * `p-`. Layout uses grid, or flex with margins: `gap` on a flex box is missing in the oldest WebView
+ * the build is aimed at.
+ */
+
+/* ---------------------------------------------------------------- shared pieces */
+
+.p-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.p-section > .block-title {
+  margin-bottom: 6px;
+}
+
+.p-sub {
+  margin: 10px 0 2px;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.p-text {
+  margin-top: 6px;
+}
+
+.p-note {
+  margin-top: 6px;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.p-note-top {
+  margin: 0 0 8px;
+}
+
+/* Tones. Red ochre and green are always joined by a sign or a heavier weight: never colour alone. */
+.p-good {
+  color: var(--green-deep);
+}
+
+.p-warn,
+.p-bad {
+  font-weight: 700;
+}
+
+.p-bad {
+  color: var(--red-deep);
+}
+
+.p-told {
+  margin: 8px 0 0;
+}
+
+.p-told > .glyph {
+  margin-top: 2px;
+}
+
+.p-refusal {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 6px;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--red-deep);
+}
+
+.p-refusal > .glyph {
+  margin: 2px 6px 0 0;
+}
+
+/* Numbers with their labels, two to a row. */
+.p-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 10px;
+  margin: 0;
+}
+
+.p-facts > .p-span {
+  grid-column: 1 / -1;
+}
+
+.p-fact {
+  display: grid;
+  align-content: start;
+}
+
+.p-fact-label {
+  font-size: var(--t-small);
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+.p-fact-value {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-fact-unit {
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+
+/* The one number a panel is about, larger than the rest. */
+.p-headline {
+  display: grid;
+  margin-bottom: 4px;
+}
+
+.p-headline-label {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.p-headline-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-headline-word {
+  font-weight: 600;
+}
+
+.p-headline + .p-facts {
+  margin-top: 12px;
+}
+
+.p-item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.p-item > .art-icon {
+  margin-right: 6px;
+}
+
+.p-item-name {
+  font-weight: 600;
+}
+
+.p-stepper {
+  display: inline-grid;
+  grid-template-columns: var(--tap) minmax(72px, auto) var(--tap);
+  align-items: center;
+  column-gap: var(--gap);
+}
+
+.p-stepper-value {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.p-stepper-label {
+  font-size: var(--t-caption);
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.p-stepper-number {
+  font-size: var(--t-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-meter {
+  position: relative;
+  margin-top: 8px;
+  overflow: visible;
+}
+
+.p-meter > .meter-fill {
+  border-radius: 4px 0 0 4px;
+}
+
+.p-meter-warn > .meter-fill {
+  background: var(--ochre);
+}
+
+.p-meter-bad > .meter-fill {
+  background: var(--red);
+}
+
+/* Where the value is heading: a dark notch that stands out above and below the bar. */
+.p-meter-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.p-wide {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.p-choices {
+  margin-bottom: 4px;
+}
+
+.p-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p-pick > .glyph {
+  margin-right: 4px;
+}
+
+/* A boxed entry in a list: a discovery, a trader, an expedition, a request. */
+.p-cards,
+.p-wares,
+.p-orders,
+.p-works,
+.p-parts,
+.p-goals,
+.p-log,
+.p-notes,
+.p-floods,
+.p-options,
+.p-effects,
+.p-ring-key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.p-cards {
+  display: grid;
+  row-gap: var(--gap);
+}
+
+.p-card {
+  padding: 10px 12px;
+  background: var(--plaster-light);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.p-card-done {
+  background: none;
+}
+
+.p-card-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--gap);
+}
+
+.p-card-name {
+  font-weight: 700;
+}
+
+.p-card-cost {
+  font-size: var(--t-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-card-text {
+  margin-top: 4px;
+  font-size: var(--t-small);
+}
+
+.p-card-act {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  margin-top: 8px;
+}
+
+.p-card-act > .btn {
+  min-width: 96px;
+}
+
+.p-card-act > .p-refusal {
+  margin-top: 0;
+}
+
+.p-known {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--green-deep);
+}
+
+.p-known.p-bad {
+  color: var(--red-deep);
+}
+
+.p-known > .glyph {
+  margin-right: 4px;
+}
+
+.p-pairs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 2px;
+  margin: 6px 0 0;
+  font-size: var(--t-small);
+}
+
+.p-pairs > dt {
+  color: var(--ink-soft);
+}
+
+.p-pairs > dd {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- calendar and river */
+
+.p-year {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+}
+
+.p-ring {
+  display: block;
+}
+
+.p-ring-water {
+  stroke: var(--blue);
+}
+
+.p-ring-word {
+  fill: var(--ink-soft);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+}
+
+.p-ring-number {
+  fill: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.p-date {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.p-key-row {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.p-key-now {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.p-now {
+  padding: 0 5px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-size: var(--t-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.p-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 2px;
+}
+
+.p-swatch-ring-flood,
+.p-swatch-river {
+  background: var(--river);
+}
+
+.p-swatch-ring-growing {
+  background: var(--leaf);
+}
+
+.p-swatch-ring-harvest {
+  background: var(--grain);
+}
+
+.p-swatch-ring-extra {
+  background: var(--red);
+}
+
+.p-gauge {
+  margin: 12px 10px 0;
+}
+
+.p-gauge-bar {
+  position: relative;
+  height: 18px;
+  overflow: hidden;
+  background: var(--plaster-light);
+  border: 1px solid var(--ink-soft);
+  border-radius: 4px;
+}
+
+.p-gauge-fill {
+  height: 100%;
+  background: var(--river);
+}
+
+/* The forecast: a hatched band, so that it differs from the water in pattern as well as in colour. */
+.p-gauge-range,
+.p-swatch-range {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ink) 0,
+    var(--ink) 1.5px,
+    transparent 1.5px,
+    transparent 5px
+  );
+}
+
+.p-gauge-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  border-right: 1.5px solid var(--ink);
+  border-left: 1.5px solid var(--ink);
+}
+
+.p-gauge-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+
+.p-gauge-scale {
+  position: relative;
+  height: 18px;
+}
+
+.p-gauge-scale > span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  font-size: var(--t-caption);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.p-gauge-key {
+  display: flex;
+  margin: 0 -10px;
+}
+
+.p-gauge-key > .p-key-row {
+  margin-right: 16px;
+}
+
+.p-flood {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-flood:first-child {
+  border-top: 0;
+}
+
+.p-flood > .glyph {
+  margin-top: 1px;
+}
+
+.p-flood-year {
+  font-weight: 600;
+}
+
+.p-flood-peak {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.p-flood-name {
+  grid-column: 2 / -1;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- labour */
+
+.p-work {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) var(--tap) var(--tap);
+  align-items: center;
+  column-gap: var(--gap);
+  padding: 8px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-work:first-child {
+  border-top: 0;
+}
+
+.p-work-place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 50%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-work-main {
+  display: grid;
+}
+
+.p-work-name {
+  font-weight: 700;
+}
+
+.p-work-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 2px 0 0;
+  font-size: var(--t-small);
+}
+
+.p-work-numbers > div {
+  display: flex;
+  align-items: baseline;
+  margin-right: 12px;
+}
+
+.p-work-numbers dt {
+  margin-right: 4px;
+  color: var(--ink-soft);
+}
+
+.p-work-numbers dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-work-numbers > .p-bad dt {
+  color: var(--red-deep);
+}
+
+.p-work-extra {
+  margin-top: 2px;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- stores */
+
+.p-room {
+  margin-bottom: 6px;
+}
+
+.p-room > .p-meter {
+  margin-top: 2px;
+}
+
+.p-room-words {
+  margin-top: 5px;
+  font-size: var(--t-small);
+}
+
+.p-stock {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-stock th,
+.p-stock td {
+  padding: 5px 0;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.p-stock thead th {
+  padding-bottom: 2px;
+  font-size: var(--t-caption);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.p-stock tbody tr {
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-stock th + th,
+.p-stock td {
+  width: 72px;
+  padding-left: 8px;
+  text-align: right;
+}
+
+.p-stock th:last-child,
+.p-stock td:last-child {
+  width: 124px;
+}
+
+.p-stock-n {
+  font-size: var(--t-number);
+  font-weight: 700;
+}
+
+.p-trend {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--t-small);
+  white-space: nowrap;
+}
+
+.p-trend > .glyph {
+  margin-right: 3px;
+}
+
+.p-trend-up {
+  color: var(--green-deep);
+}
+
+.p-trend-down {
+  color: var(--red-deep);
+}
+
+.p-trend-steady {
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- ma'at */
+
+.p-part {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-part:first-child {
+  border-top: 0;
+}
+
+.p-part > .glyph {
+  margin-top: 1px;
+}
+
+.p-part-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.p-part-up > .glyph,
+.p-part-up > .p-part-amount {
+  color: var(--green-deep);
+}
+
+.p-part-down > .glyph,
+.p-part-down > .p-part-amount {
+  color: var(--red-deep);
+}
+
+.p-part-none > .glyph,
+.p-part-none > .p-part-amount {
+  color: var(--ink-soft);
+}
+
+.p-part-words {
+  display: grid;
+}
+
+.p-part-name {
+  font-weight: 600;
+}
+
+.p-part-why {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.p-part-none > .p-part-amount {
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+
+/* ---------------------------------------------------------------- trade */
+
+.p-orders > li {
+  padding: 5px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-orders > li:first-child {
+  border-top: 0;
+}
+
+.p-ware {
+  padding: 8px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-ware-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.p-ware-price {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.p-ware > .p-stepper,
+.p-ware-sell {
+  margin-top: 8px;
+}
+
+.p-ware-sell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.p-ware-sell > .p-pick {
+  margin: 0 12px 0 0;
+}
+
+/* ---------------------------------------------------------------- goals */
+
+.p-goal {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-goal:first-child {
+  border-top: 0;
+}
+
+.p-goal > .glyph {
+  margin-top: 1px;
+}
+
+.p-goal-done > .glyph {
+  color: var(--green-deep);
+}
+
+.p-goal-failed > .glyph {
+  color: var(--red-deep);
+}
+
+.p-goal-words {
+  display: grid;
+}
+
+.p-goal-name {
+  font-weight: 600;
+}
+
+.p-goal-failed .p-goal-name {
+  font-weight: 700;
+}
+
+.p-goal-words > .p-meter {
+  margin: 6px 0 2px;
+}
+
+.p-goal-state {
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.p-goal-failed .p-goal-state {
+  font-weight: 600;
+  color: var(--red-deep);
+}
+
+/* ---------------------------------------------------------------- log and history */
+
+.p-log-entry {
+  display: grid;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-log-entry:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.p-log-date {
+  font-size: var(--t-caption);
+  color: var(--ink-soft);
+}
+
+.p-history {
+  padding: 10px 0;
+  border-top: 1px solid var(--rule-light);
+}
+
+.p-history-title {
+  margin-bottom: 2px;
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+/* Text to be read at leisure: it may be marked and copied. */
+.p-history-text {
+  line-height: 1.45;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---------------------------------------------------------------- the decision card */
+
+.p-card-story {
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.p-options {
+  display: grid;
+  row-gap: 10px;
+}
+
+.p-option {
+  display: grid;
+  row-gap: 4px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px;
+  background: var(--plaster-light);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.p-option-name {
+  font-weight: 700;
+}
+
+.p-effect {
+  display: flex;
+  align-items: flex-start;
+  font-size: var(--t-small);
+}
+
+.p-effect > .glyph {
+  margin: 2px 6px 0 0;
+}
+
+.p-effect-good {
+  color: var(--green-deep);
+}
+
+.p-effect-bad {
+  font-weight: 700;
+  color: var(--red-deep);
+}
+
+.p-option:disabled .p-effect {
+  color: inherit;
+}
+
+/* A decision is read in full before it is answered: its sheet may stand taller than a panel. */
+@media (orientation: portrait) {
+  .sheet[data-sheet="decision"] {
+    max-height: 82%;
+  }
+}

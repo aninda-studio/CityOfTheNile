@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // A scripted player who grows the settlement of the development mission from a village into a town,
-// and the bench the whole-game tests run it on. The player changes the game through commands only
+// and the bench the whole-game tests run it on. The town is laid out as the land asks (technical design
+// 5.2): homes, wharves and workshops on the river bank, whose crest an ordinary flood leaves dry; fields
+// in the basin behind it; and, once the bank is full, a second quarter at the desert's foot round wells. The player changes the game through commands only
 // and decides by what a person could see on the screen. It touches every system of the core: homes,
 // three kinds of food, stores, water, crafts, a shrine, a market, a road, earthworks, discoveries,
 // trade by river, a festival, decision cards, a request from the Residence and a great work.
@@ -71,12 +73,34 @@ interface Where {
   ok?: (x: number, y: number) => boolean;
 }
 
-/** Ground that a flood of 19 cubits leaves dry: safe in all but the rarest years. Homes go there. */
-const SAFE = 19;
-/** Workshops make do with ground a cubit lower, at the edge of the black land. */
-const FAIRLY_SAFE = 18;
-/** Gardens need soil, which lies lower still; they cost nothing to plant again after a great flood. */
-const GARDEN_SAFE = 17;
+/**
+ * Ground that every flood below 18 cubits leaves dry: the crest of the river bank (17.5 cubits and
+ * more), the mound and the desert. An ordinary flood peaks at 15, so this is safe in all but the
+ * rarest years. Homes and workshops go there.
+ */
+const SAFE = 18;
+/**
+ * Gardens need soil and make do with the bank's inland slope, which a flood must pass 15.5 cubits to
+ * wet: they leave the crest to homes and wharves, and are planted again after a high flood.
+ */
+const GARDEN_SAFE = 16;
+/** Buildings that belong at the water's edge: the wharves, and the homes with their markets and shrines. */
+const AT_THE_EDGE: readonly BuildingId[] = [
+  'fishery',
+  'reedCutter',
+  'brickyard',
+  'dock',
+  'nilometer',
+  'house',
+  'market',
+  'shrine',
+];
+/** The widest a river bank is made (technical design 5.2): nothing further from the water is "on the bank". */
+const BANK_WIDEST = 8;
+/** Ground at or below this height, in cubits, is basin or channel: the foot of the bank has been passed. */
+const BASIN_TOP = 15;
+/** Ground at or below this height is a flood channel or the back marsh: water stands there in every flood. */
+const CHANNEL_TOP = 9.5;
 
 interface Plot {
   x: number;
@@ -234,10 +258,11 @@ interface Want {
   type: BuildingId;
   n: () => number;
   where: () => Where;
+  /** Where to look when the first place has no room left. */
+  orElse?: () => Where;
 }
 
 const RESEARCH_ORDER: readonly DiscoveryId[] = [
-  'basinIrrigation',
   'recordKeeping',
   'copperTools',
   'stoneMasonry',
@@ -306,9 +331,12 @@ export function townPlayer(l: Land): TownPlayer {
     refused: {},
     noSpot: {},
   };
-  /** Which side of the river the town stands on: +1 east, -1 west. Dry ground lies away from the river. */
+  /** Which side of the river the town stands on: +1 east, -1 west. */
   const inland = riverSide();
-  const hub: Spot = { x: centre.x + inland * 7, y: centre.y };
+  /** The town's middle is its mound on the bank: stores, workshops and public buildings gather there. */
+  const hub: Spot = centre;
+  /** The foot of the desert behind the basin: the quarter for the dead, the quarry and later homes. */
+  const desertFoot: Spot = { x: centre.x + inland * 9, y: centre.y };
 
   function riverSide(): number {
     for (let d = 1; d < map.w; d++) {
@@ -348,26 +376,44 @@ export function townPlayer(l: Land): TownPlayer {
   const wellNear = (x: number, y: number): boolean =>
     all('well').some((b) => Math.abs(b.x - x) + Math.abs(b.y - y) <= WELL_NEAR);
 
-  /** Rows on either side of the town centre kept for stores, workshops and public buildings. */
-  const WORKS_ROWS = 7;
+  /**
+   * Rows on either side of the town centre kept for wharves, stores, workshops and public buildings.
+   * The crest of the bank is two tiles wide here, so a wharf and a home cannot share a row.
+   */
+  const WORKS_ROWS = 14;
   const inWorksRows = (y: number): boolean => Math.abs(y + 1 - hub.y) <= WORKS_ROWS;
-  const nearCentre = (within = 10): Where => ({ near: centre, within, dryBelow: FAIRLY_SAFE });
-  const nearHub = (within = 30): Where => ({ near: hub, within, dryBelow: FAIRLY_SAFE });
-  /** Homes go north and south of the workshops in turn, so that both quarters grow together. */
-  const forHome = (): Where => {
+  const nearCentre = (within = 10): Where => ({ near: centre, within, dryBelow: SAFE });
+  const nearHub = (within = 30): Where => ({ near: hub, within, dryBelow: SAFE });
+  /** The side of the workshops, north (-1) or south (+1), that has fewer homes: both quarters grow together. */
+  const homeSide = (): number => {
     const north = all('house').filter((b) => b.y < hub.y).length;
-    const side = north * 2 <= count('house') ? -1 : 1;
-    return {
-      near: { x: hub.x, y: hub.y + side * (WORKS_ROWS + 2) },
-      within: 20,
-      dryBelow: SAFE,
-      water: true,
-      // A well close by, not the flood at the door: that water is gone again by the sowing.
-      ok: (x, y) => !inWorksRows(y) && wellNear(x, y),
-    };
+    return north * 2 <= count('house') ? -1 : 1;
   };
-  const onBank = (): Where => ({ near: centre, within: 14, overFields: true });
-  const inDesert = (): Where => ({ near: { x: hub.x + inland * 4, y: hub.y }, within: 14, far: true });
+  /**
+   * Homes go on the crest of the river bank, north and south of the wharves and workshops in turn:
+   * dry in all but the rarest floods, and the river at the door for water all year.
+   */
+  const forHome = (): Where => ({
+    near: { x: bankAt(Math.floor(hub.y)), y: hub.y + homeSide() * (WORKS_ROWS + 2) },
+    within: 34,
+    dryBelow: SAFE,
+    water: true,
+    ok: (x, y) => !inWorksRows(y) && onTownBank(x, y),
+  });
+  /**
+   * When the bank is full, homes go to the foot of the desert behind the fields. The river is too far
+   * to walk to from there, so they stand by a well: the flood at the door does not count, for that
+   * water is gone again by the sowing.
+   */
+  const forHomeInland = (): Where => ({
+    near: { x: desertFoot.x, y: hub.y + homeSide() * (WORKS_ROWS + 2) },
+    within: 20,
+    dryBelow: SAFE,
+    water: true,
+    ok: (x, y) => !inWorksRows(y) && !onTownBank(x, y) && wellNear(x, y),
+  });
+  const onBank = (): Where => ({ near: centre, within: WORKS_ROWS + 2, overFields: true });
+  const inDesert = (): Where => ({ near: { x: desertFoot.x + inland * 2, y: hub.y }, within: 14, far: true });
 
   /** The field tile furthest from any store, or the centre if the fields are all near one. */
   function farFields(): Spot {
@@ -425,10 +471,10 @@ export function townPlayer(l: Land): TownPlayer {
     return Math.min(toHarvest, toNextYear, PEOPLE_AIMED_AT);
   };
   /**
-   * Homes grow: with pottery and two foods one holds six people, and most of those that also have
+   * Homes grow: with pottery and two foods one holds seven people, and most of those that also have
    * linen, bread and a shrine come to hold nine.
    */
-  const homeWillHold = (): number => (count('weaver') > 0 && count('bakery') > 0 ? 7.5 : 6);
+  const homeWillHold = (): number => (count('weaver') > 0 && count('bakery') > 0 ? 8 : 7);
   const homesWanted = (): number =>
     Math.max(count('house'), START_HOMES, Math.ceil(feedable() / homeWillHold()));
   /**
@@ -441,7 +487,7 @@ export function townPlayer(l: Land): TownPlayer {
   };
   const byHomeWithout = (id: 'market' | 'shrine') => (): Where => {
     const home = homeWithout(id) ?? town;
-    return { near: { x: home.x + 1, y: home.y + 1 }, within: 12, dryBelow: FAIRLY_SAFE };
+    return { near: { x: home.x + 1, y: home.y + 1 }, within: 12, dryBelow: SAFE };
   };
   /** More fishing wharves as the town grows, and one more when the stores run low. */
   const fisheriesWanted = (): number =>
@@ -454,11 +500,11 @@ export function townPlayer(l: Land): TownPlayer {
     { type: 'reedCutter', n: () => 1, where: onBank },
     { type: 'brickyard', n: () => 1, where: onBank },
     { type: 'granary', n: () => (day() > 20 ? 1 : 0), where: () => nearCentre() },
-    { type: 'house', n: homesWanted, where: forHome },
+    { type: 'house', n: homesWanted, where: forHome, orElse: forHomeInland },
     {
       type: 'woodcutter',
       n: () => (done('granary') > 0 ? 1 : 0),
-      where: () => ({ near: centre, within: 24, dryBelow: FAIRLY_SAFE, far: true }),
+      where: () => ({ near: centre, within: 24, dryBelow: SAFE, far: true }),
     },
     {
       type: 'storehouse',
@@ -469,7 +515,7 @@ export function townPlayer(l: Land): TownPlayer {
     {
       type: 'garden',
       n: () => (done('granary') > 0 ? Math.min(6, 1 + Math.floor(people() / 40)) : 0),
-      where: () => ({ near: centre, within: 16, dryBelow: GARDEN_SAFE }),
+      where: () => ({ near: centre, within: 18, dryBelow: GARDEN_SAFE, ok: behindTheCrest }),
     },
     {
       type: 'market',
@@ -516,7 +562,7 @@ export function townPlayer(l: Land): TownPlayer {
     {
       type: 'quarry',
       n: () => (knows('stoneMasonry') ? 1 : 0),
-      where: () => ({ near: hub, within: 24, far: true }),
+      where: () => ({ near: desertFoot, within: 24, far: true }),
     },
     { type: 'nilometer', n: () => (knows('nilometer') ? 1 : 0), where: onBank },
   ];
@@ -524,8 +570,8 @@ export function townPlayer(l: Land): TownPlayer {
   /** Digs a well where the next homes should stand but water is out of reach. */
   function wellForHomes(): void {
     if (all('well').some((b) => b.built < 1) || !canPay('well')) return;
-    // Rings of spots round the hub, nearest first: the first that has no water gets the well.
-    const home = forHome();
+    // Rings of spots round the inland quarter, nearest first: the first that has no water gets the well.
+    const home = forHomeInland();
     for (let ring = 0; ring <= 12; ring += 3) {
       for (const [dx, dy] of [
         [0, 0],
@@ -541,15 +587,22 @@ export function townPlayer(l: Land): TownPlayer {
           near,
           within: 2,
           dryBelow: SAFE,
-          ok: (_x, y) => !inWorksRows(y),
+          ok: (x, y) => !inWorksRows(y) && !onTownBank(x, y),
         });
         if (!spot || wellNear(spot.x, spot.y)) continue;
-        const well = findPlace(l, 'well', {
-          near: { x: spot.x + 1, y: spot.y + 1 },
-          within: 3,
-          dryBelow: SAFE,
-          ok: (x, y) => Math.abs(x - spot.x) + Math.abs(y - spot.y) <= WELL_NEAR,
-        });
+        const well = findPlace(
+          l,
+          'well',
+          mine(
+            {
+              near: { x: spot.x + 1, y: spot.y + 1 },
+              within: 3,
+              dryBelow: SAFE,
+              ok: (x, y) => Math.abs(x - spot.x) + Math.abs(y - spot.y) <= WELL_NEAR,
+            },
+            'well',
+          ),
+        );
         if (well && send({ t: 'place', b: 'well', x: well.x, y: well.y })) return;
       }
     }
@@ -570,8 +623,9 @@ export function townPlayer(l: Land): TownPlayer {
   }
 
   /**
-   * Gardens must stand close to water, and the bank is under water for a third of the year. So the
-   * player digs a well at the dry edge of the black land and plants the gardens round it.
+   * Gardens must stand close to water, on soil that stays dry. Near the town that is the river bank,
+   * and they need no well there. When the bank has no room left, the player digs a well on dry soil
+   * further off (a rise in the basin, or a free stretch of the bank) and plants the gardens round it.
    */
   function wellForGardens(): void {
     if (gardenWells >= 2 || all('well').some((b) => b.built < 1) || !canPay('well')) return;
@@ -580,7 +634,7 @@ export function townPlayer(l: Land): TownPlayer {
     for (let y = Math.floor(centre.y) - 16; y <= Math.floor(centre.y) + 16; y++) {
       for (let x = Math.floor(centre.x) - 10; x <= Math.floor(centre.x) + 10; x++) {
         if (x < 0 || y < 0 || x >= map.w || y >= map.h || !staysDry(l, x, y, 1, 1, GARDEN_SAFE)) continue;
-        if (!checkPlacement(s, ctx, 'well', x, y).ok) continue;
+        if (offEdge(x, y, 1) < 2 || !checkPlacement(s, ctx, 'well', x, y).ok) continue;
         const score = gardenRoom(x, y) - (Math.abs(x - centre.x) + Math.abs(y - centre.y)) / 4;
         if (score > bestScore && gardenRoom(x, y) >= 12) {
           best = { x, y };
@@ -589,6 +643,35 @@ export function townPlayer(l: Land): TownPlayer {
       }
     }
     if (best && send({ t: 'place', b: 'well', x: best.x, y: best.y })) gardenWells += 1;
+  }
+
+  /** How many tiles lie between a footprint and the water's edge in its top row (0 = at the edge). */
+  const offEdge = (x: number, y: number, w: number): number =>
+    inland > 0 ? x - bankAt(y) : bankAt(y) - (x + w - 1);
+
+  /** True if a two-by-two plot leaves the crest of the bank alone: it starts at the bank street or behind it. */
+  function behindTheCrest(x: number, y: number): boolean {
+    for (const row of [y, y + 1]) {
+      const street = behindCrest(row);
+      if (street === null || ((inland > 0 ? x : x + 1) - street) * inland < 0) return false;
+    }
+    return true;
+  }
+
+  /**
+   * The same place, kept to the town's own side of the river (nobody can cross without a ferry), clear
+   * of the two tiles kept for the ends of the dike and, for all but wharves and homes, one tile back
+   * from the water: where the crest is two tiles wide, the water's edge is not spent on a workshop.
+   */
+  function mine(where: Where, type: BuildingId): Where {
+    const def = ctx.content.buildings[type];
+    const least = AT_THE_EDGE.includes(type) ? 0 : 1;
+    const kept = (x: number, y: number): boolean =>
+      dikePlan.some((i) => within({ x, y, w: def.w, h: def.h }, i % map.w, Math.floor(i / map.w)));
+    return {
+      ...where,
+      ok: (x, y) => offEdge(x, y, def.w) >= least && !kept(x, y) && (where.ok?.(x, y) ?? true),
+    };
   }
 
   /** The day the player next looks for a spot for a kind of building it found none for. */
@@ -602,7 +685,9 @@ export function townPlayer(l: Land): TownPlayer {
       // One site of a kind at a time, so that a shortage of builders shows in one place.
       if (all(want.type).some((b) => b.built < 1)) continue;
       if (day() < (lookAgain[want.type] ?? 0)) continue;
-      const spot = findPlace(l, want.type, want.where());
+      const spot =
+        findPlace(l, want.type, mine(want.where(), want.type)) ??
+        (want.orElse ? findPlace(l, want.type, mine(want.orElse(), want.type)) : null);
       if (!spot) {
         lookAgain[want.type] = day() + LOOK_AGAIN_AFTER;
         deeds.noSpot[want.type] = (deeds.noSpot[want.type] ?? 0) + 1;
@@ -670,24 +755,67 @@ export function townPlayer(l: Land): TownPlayer {
     return tiles;
   }
 
-  /** The first land tile inland of the river in a row. */
+  /** The first land tile inland of the river in a row: the water's edge on the town's side. */
   function bankAt(y: number): number {
+    const row = Math.max(0, Math.min(map.h - 1, y)) * map.w;
     let x = Math.floor(centre.x);
-    while (x > 0 && x < map.w - 1 && map.terrain[y * map.w + x] !== Terrain.Water) x -= inland;
-    return x + inland;
+    // Where the river bends under the town's column, the edge lies further inland.
+    while (x > 0 && x < map.w - 1 && map.terrain[row + x] === Terrain.Water) x += inland;
+    while (x > 0 && x < map.w - 1 && map.terrain[row + x - inland] !== Terrain.Water) x -= inland;
+    return x;
+  }
+
+  /** True if the spot is on the town's side of the river and no further from the water than a bank is wide. */
+  function onTownBank(x: number, y: number): boolean {
+    const off = (x - bankAt(y)) * inland;
+    return off >= 0 && off < BANK_WIDEST;
+  }
+
+  /** The height of a tile in cubits, as its card shows it. */
+  const heightAt = (x: number, y: number): number => tileView(s, ctx, x, y)?.height ?? 0;
+
+  /**
+   * The first tile behind the crest of the bank in a row: the top of the inland slope, where the bank
+   * street runs. Null where a flood channel cuts the bank or the row has no bank.
+   */
+  function behindCrest(y: number): number | null {
+    const edge = bankAt(y);
+    const floods = floodHeights(map);
+    for (let k = 0; k <= BANK_WIDEST; k++) {
+      const x = edge + inland * k;
+      if (x < 0 || x >= map.w || heightAt(x, y) <= BASIN_TOP) return null;
+      if (floods[y * map.w + x] < SAFE) return k > 0 ? x : null;
+    }
+    return null;
   }
 
   /**
-   * A canal that leaves the river at row `y0` and then runs along the valley, three tiles inland of
-   * the bank, as far as row `y1`: in a lean year it carries water to the fields on either side of it.
+   * The second tile of the basin behind the bank in a row, among the highest of the fields: the canal
+   * runs there, one tile clear of the bank's slope, where the dike stands.
    */
-  function canalAlongFields(y0: number, y1: number): number[] {
+  function bankFoot(y: number): number {
+    let x = bankAt(y);
+    for (let k = 0; k < BANK_WIDEST && x > 0 && x < map.w - 1 && heightAt(x, y) > BASIN_TOP; k++) x += inland;
+    return x + inland;
+  }
+
+  /** True where a flood channel cuts the bank in this row: the land at the water's edge is low. */
+  const channelRow = (y: number): boolean => heightAt(bankAt(y), y) <= BASIN_TOP;
+
+  /**
+   * A canal that leaves the flood channel in row `yc` and runs along the valley just inside the bank's
+   * foot as far as row `y1`, or the next channel. The fields there are the highest of the basin and the
+   * first a lean flood misses: the canal carries them water whenever the channel has any.
+   */
+  function canalAlongFields(yc: number, y1: number): number[] {
     const tiles: number[] = [];
-    const step = y1 >= y0 ? 1 : -1;
-    let x = bankAt(y0);
-    for (let y = y0; y !== y1 + step; y += step) {
-      if (y < 1 || y >= map.h - 1) break;
-      const target = bankAt(y) + inland * 3;
+    const step = y1 >= yc ? 1 : -1;
+    let x = bankFoot(yc + step);
+    // Beside the bank the channel runs straight; if it has turned aside here, one tile joins the canal to it.
+    if (heightAt(x, yc) > CHANNEL_TOP) tiles.push(...line(x, yc, 1, 0, 1));
+    for (let y = yc + step; y !== y1 + step; y += step) {
+      if (y < 1 || y >= map.h - 1 || channelRow(y)) break;
+      const target = bankFoot(y);
       // Each row is joined to the one before it, so that the water has an unbroken way.
       const run = line(Math.min(x, target), y, 1, 0, Math.abs(target - x) + 1);
       if (run.length < Math.abs(target - x) + 1) break;
@@ -698,61 +826,128 @@ export function townPlayer(l: Land): TownPlayer {
   }
 
   /**
-   * Once basin irrigation is known, in the last weeks of the flood when hands are free: a canal
-   * through the fields south of the town, then one to the north the year after, and a dike on the
-   * upper edge of the southern fields, between the flood and the dry ground.
+   * A dike along the foot of the bank's slope behind the homes south of the workshops, turned in to the
+   * crest at both ends. When a high flood fills the basin it keeps the water off the street behind the
+   * homes, and its top is a dry path. Decided on the first day, so that the street leaves its ends free.
+   */
+  function dikeBehindHomes(y0: number, y1: number): number[] {
+    const free = (i: number): boolean =>
+      map.bld[i] === 0 && map.feature[i] === Feature.None && map.plan[i] === Feature.None;
+    let run: number[] = [];
+    let best: number[] = [];
+    const close = (): void => {
+      if (run.length > best.length) best = run;
+      run = [];
+    };
+    for (let y = y0; y <= y1; y++) {
+      const street = behindCrest(y);
+      const i = street === null ? -1 : y * map.w + street + inland;
+      if (street === null || !free(i) || heightAt(street + inland, y) <= BASIN_TOP) close();
+      else run.push(i);
+    }
+    close();
+    if (best.length < 4) return [];
+    const ends = [best[0] - inland, best[best.length - 1] - inland];
+    return ends.every(free) ? [...ends, ...best] : [];
+  }
+  /** The tiles of the dike, its two ends first. */
+  const dikePlan: number[] = dikeBehindHomes(
+    Math.floor(centre.y) + WORKS_ROWS + 1,
+    Math.floor(centre.y) + WORKS_ROWS + 14,
+  );
+
+  /** The first row with a flood channel at or beyond `from`, going north (-1) or south (+1); -1 if none. */
+  function channelFrom(from: number, step: number): number {
+    for (let y = from; y > 1 && y < map.h - 2; y += step) if (channelRow(y)) return y;
+    return -1;
+  }
+
+  /**
+   * From the second year (the first year's hands are all needed for homes and food; dikes and canals
+   * need no discovery), in the last weeks of the flood when hands are free: a canal from the first flood
+   * channel south of the town along the high fields, then one to the north the year after, and the dike
+   * behind the southern homes.
    */
   function earthworks(): void {
-    if (!knows('basinIrrigation') || seasonOf(s.day) !== 0 || dayOfYear(s.day) !== 100) return;
+    if (yearOf(s.day) < 2 || seasonOf(s.day) !== 0 || dayOfYear(s.day) !== 100) return;
     const cy = Math.floor(centre.y);
     const south = deeds.canalTiles.length === 0;
     if (deeds.canalTiles.length > 60) return;
-    // The canal leaves the river at the first row beyond the town where the bank is free.
+    const step = south ? 1 : -1;
     let canal: number[] = [];
-    for (let k = 6; k < 14 && canal.length < 12; k++)
-      canal = south ? canalAlongFields(cy + k, cy + 30) : canalAlongFields(cy - k, cy - 28);
+    for (
+      let yc = channelFrom(cy + step * 4, step);
+      yc >= 0 && canal.length < 12;
+      yc = channelFrom(yc + step, step)
+    )
+      canal = canalAlongFields(yc, yc + step * 22);
     if (canal.length < 12) return;
     if (!send({ t: 'paint', tool: 'canal', tiles: canal })) return;
     deeds.canalTiles.push(...canal);
     if (!south) return;
-    const dike = line(bankAt(cy + 9) + inland * 6, cy + 7, 0, 1, 9).filter((i) => !canal.includes(i));
-    if (dike.length >= 4 && send({ t: 'paint', tool: 'dike', tiles: dike })) deeds.dikeTiles = dike;
+    const free = dikePlan.every(
+      (i) => map.bld[i] === 0 && map.feature[i] === Feature.None && map.plan[i] === Feature.None,
+    );
+    if (dikePlan.length >= 4 && free && send({ t: 'paint', tool: 'dike', tiles: dikePlan }))
+      deeds.dikeTiles = dikePlan;
   }
 
   // ---- the road
 
   /** The first rock tile inland of the town in a row: ground no building can use, but a road can. */
   function desertEdge(y: number): number {
-    let x = Math.floor(hub.x);
+    let x = Math.floor(desertFoot.x);
     while (x > 0 && x < map.w - 1 && map.terrain[y * map.w + x] !== Terrain.Rock) x += inland;
     return x;
   }
 
-  /**
-   * Lays a road along the edge of the desert, as long as the town. The dry ground is a narrow strip,
-   * so the town grows along it; on a road a market, a shrine and a store reach twice as far, and the
-   * road costs no ground that could carry a building.
-   */
-  function road(): void {
-    if (day() % 30 !== 1) return;
-    let y0 = Math.floor(hub.y);
-    let y1 = y0;
+  /** The rows, from first to last, that the buildings of one quarter stand in; null if it has none. */
+  function rowsOf(bank: boolean): [number, number] | null {
+    let rows: [number, number] | null = null;
     for (const b of s.buildings) {
-      y0 = Math.min(y0, b.y);
-      y1 = Math.max(y1, b.y + b.h - 1);
+      if (onTownBank(b.x, b.y) !== bank || (b.x - bankAt(b.y)) * inland < 0) continue;
+      rows = rows ? [Math.min(rows[0], b.y), Math.max(rows[1], b.y + b.h - 1)] : [b.y, b.y + b.h - 1];
     }
+    return rows;
+  }
+
+  /** The free tiles of a road that follows `at(y)` from row to row, a little past the last building. */
+  function roadAlong(rows: [number, number], at: (y: number) => number | null): number[] {
     const tiles: number[] = [];
-    let from = desertEdge(Math.max(1, y0 - ROAD_AHEAD));
-    for (let y = Math.max(1, y0 - ROAD_AHEAD); y <= Math.min(map.h - 2, y1 + ROAD_AHEAD); y++) {
-      const to = desertEdge(y);
-      // Each row is joined to the one before it, so that the road has no break where the edge bends.
-      for (let x = Math.min(from, to); x <= Math.max(from, to); x++) {
+    let from: number | null = null;
+    for (let y = Math.max(1, rows[0] - ROAD_AHEAD); y <= Math.min(map.h - 2, rows[1] + ROAD_AHEAD); y++) {
+      const to = at(y);
+      if (to === null) {
+        from = null;
+        continue;
+      }
+      // Each row is joined to the one before it, so that the road has no break where the line bends.
+      for (let x = Math.min(from ?? to, to); x <= Math.max(from ?? to, to); x++) {
         const i = y * map.w + x;
         const free = map.bld[i] === 0 && map.feature[i] === Feature.None && map.crop[i] === Crop.None;
-        if (free && map.terrain[i] !== Terrain.Water) tiles.push(i);
+        if (!free || map.plan[i] !== Feature.None || map.terrain[i] === Terrain.Water) continue;
+        if (!dikePlan.includes(i)) tiles.push(i);
       }
       from = to;
     }
+    return tiles;
+  }
+
+  /**
+   * Lays two roads as the town grows. The bank street runs behind the homes on the crest, north and
+   * south of the workshops, at the top of the bank's inland slope: the town is one long row beside the
+   * river, and on a road a market, a shrine and a store reach twice as far. The second road follows the edge of the desert once homes stand at
+   * its foot; it costs no ground that could carry a building.
+   */
+  function road(): void {
+    if (day() % 30 !== 1) return;
+    const bank = rowsOf(true);
+    const desert = rowsOf(false);
+    const tiles = [
+      // Among the wharves and workshops the slope behind the crest is left to the gardens.
+      ...(bank ? roadAlong(bank, (y) => (inWorksRows(y) ? null : behindCrest(y))) : []),
+      ...(desert ? roadAlong(desert, desertEdge) : []),
+    ];
     if (tiles.length > 0 && send({ t: 'paint', tool: 'road', tiles })) deeds.roadTiles += tiles.length;
   }
 
@@ -829,11 +1024,11 @@ export function townPlayer(l: Land): TownPlayer {
     if (day() % 10 !== 7 || all('well').some((b) => b.built < 1) || !canPay('well')) return;
     for (const b of all('house')) {
       if (b.built < 1 || buildingView(s, ctx, b.id)?.advice?.key !== 'line.adviceWater') continue;
-      const well = findPlace(l, 'well', {
-        near: { x: b.x + 1, y: b.y + 1 },
-        within: 4,
-        dryBelow: FAIRLY_SAFE,
-      });
+      const well = findPlace(
+        l,
+        'well',
+        mine({ near: { x: b.x + 1, y: b.y + 1 }, within: 4, dryBelow: SAFE }, 'well'),
+      );
       if (well && send({ t: 'place', b: 'well', x: well.x, y: well.y })) return;
     }
   }

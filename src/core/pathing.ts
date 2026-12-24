@@ -256,13 +256,17 @@ function seedBuildings(
   }
 }
 
-/** The river bank and the sides of a finished canal are places to draw water. */
+/**
+ * The river bank is a place to draw water, and so is any ground beside standing water: the flood, which
+ * in Akhet comes to the door, and a canal for as long as it carries water. A canal that has run dry gives
+ * none: the canals of the time carried flood water and no other (the designer's ruling on homes), so a
+ * home away from the river needs a well for the rest of the year.
+ */
 function seedOpenWater(map: MapState, work: Work, field: Uint16Array, start: number): void {
-  const { w, h, terrain, feature, water } = map;
+  const { w, h, terrain, water } = map;
   const n = w * h;
-  // Ground the flood stands on gives water as the river does: in Akhet the river comes to the door.
-  const gives = (j: number): boolean =>
-    terrain[j] === Terrain.Water || feature[j] === Feature.Canal || water[j] === 1;
+  // A canal in flow is under water like any flooded tile, so one test covers flood and canal alike.
+  const gives = (j: number): boolean => terrain[j] === Terrain.Water || water[j] === 1;
   for (let i = 0; i < n; i++) {
     if (work.enter[i] === 0) continue;
     const x = i % w;

@@ -1,47 +1,96 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Stand-in for the title screen: the name, Continue if there is an automatic save, one button for
-// each mission in the content, settings and about. The finished screen replaces this file.
+// The title: the game's name on a plaque over a small living valley, and the ways into the game.
+// Continue shows only when there is an automatic save, and says which game it is.
 import { useState } from 'preact/hooks';
-import { t } from '../game/text';
+import type { SaveInfo } from '../../app/contract';
+import { lastProblem } from '../../app/session';
+import type { Content } from '../../core';
+import { yearOf } from '../../core';
+import { useSettings } from '../hooks';
 import type { ScreenProps } from './index';
+import { freeMission, peopleLine, savedMission } from './missions';
+import { whyLine } from './Saves';
+import { TitleValley } from './TitleValley';
+import { t } from './text';
+import './menus.css';
 
-export function Title({ services, go, start, resume }: ScreenProps) {
+/** Which game Continue goes back to: its mission, the year it has reached and how many live there. */
+function continueLine(content: Content, saved: SaveInfo): string {
+  const mission = savedMission(content, saved);
+  const args = { mission, year: yearOf(saved.day), people: peopleLine(saved.people) };
+  return t(mission ? 'ui.title.continue.for' : 'ui.title.continue.plain', args);
+}
+
+export function Title({ services, go, choose, resume }: ScreenProps) {
+  const { session, storage } = services;
+  const settings = useSettings(services.settings);
   const [problem, setProblem] = useState<string | null>(null);
-  const missions = [...services.session.content.missions].sort((a, b) => a.order - b.order);
-  const saved = services.storage.info('auto');
+  const auto = storage.slots().find((status) => status.slot === 'auto');
+  const saved = auto?.info ?? null;
+  const free = freeMission(session.content);
+  // A save that is there but cannot be read is said at once, not found out by a missing button.
+  const unreadable = auto && auto.problem !== 'none' && auto.problem !== 'empty' ? auto.problem : null;
+
+  function onContinue(): void {
+    if (!resume('auto')) setProblem(whyLine(lastProblem(session)));
+  }
+
+  function onFree(): void {
+    if (!free) return;
+    choose({ missionId: free.id, difficulty: 'standard' });
+    go('briefing');
+  }
+
   return (
-    <main class="screen screen-title">
-      <h1 class="screen-name">{t('play.standin.title')}</h1>
-      <p class="screen-line">{t('play.standin.tagline')}</p>
-      {services.storage.available ? null : <p class="notice">{t('play.notice.noStorage')}</p>}
-      {problem ? <p class="notice tone-bad">{problem}</p> : null}
-      <div class="screen-actions">
-        {saved ? (
-          <button type="button" class="btn primary" data-act="continue" onClick={() => resume('auto')}>
-            {t('play.standin.continue')}
-          </button>
-        ) : null}
-        {missions.map((mission) => (
+    <main class="m-title" data-screen="title">
+      <TitleValley content={session.content} still={settings.reducedMotion} />
+      <div class="m-title-layout">
+        <header class="m-plaque">
+          <h1 class="m-name" aria-label={t('ui.name')}>
+            <span class="m-name-big">{t('ui.title.name.first')}</span>
+            <span class="m-name-small">{t('ui.title.name.middle')}</span>
+            <span class="m-name-big">{t('ui.title.name.last')}</span>
+          </h1>
+          <p class="m-tagline">{t('ui.title.tagline')}</p>
+        </header>
+        <nav class="m-title-actions" aria-label={t('ui.name')}>
+          {storage.available ? null : <p class="notice">{t('ui.save.why.unavailable')}</p>}
+          {unreadable ? <p class="notice tone-bad">{t(`ui.save.why.${unreadable}`)}</p> : null}
+          {problem ? <p class="notice tone-bad">{problem}</p> : null}
+          {saved ? (
+            <button
+              type="button"
+              class="btn primary m-wide m-two-line"
+              data-act="continue"
+              onClick={onContinue}
+            >
+              <span class="m-btn-name">{t('ui.title.continue')}</span>
+              <span class="m-btn-for">{continueLine(session.content, saved)}</span>
+            </button>
+          ) : null}
           <button
             type="button"
-            key={mission.id}
-            class={saved ? 'btn' : 'btn primary'}
-            data-mission={mission.id}
-            onClick={() => setProblem(start(mission.id, 'standard'))}
+            class={`btn m-wide${saved ? '' : ' primary'}`}
+            data-act="missions"
+            onClick={() => go('missions')}
           >
-            {t(`${mission.text}.title`)}
+            {t('ui.title.missions')}
           </button>
-        ))}
-        <button type="button" class="btn" data-act="missions" onClick={() => go('missions')}>
-          {t('play.standin.missions')}
-        </button>
-        <button type="button" class="btn" data-act="settings" onClick={() => go('settings')}>
-          {t('play.standin.settings')}
-        </button>
-        <button type="button" class="btn" data-act="about" onClick={() => go('about')}>
-          {t('play.standin.about')}
-        </button>
+          {free ? (
+            <button type="button" class="btn m-wide" data-act="free" data-mission={free.id} onClick={onFree}>
+              {t('ui.title.free')}
+            </button>
+          ) : null}
+          <div class="m-pair">
+            <button type="button" class="btn" data-act="settings" onClick={() => go('settings')}>
+              {t('ui.title.settings')}
+            </button>
+            <button type="button" class="btn" data-act="about" onClick={() => go('about')}>
+              {t('ui.title.about')}
+            </button>
+          </div>
+        </nav>
       </div>
     </main>
   );

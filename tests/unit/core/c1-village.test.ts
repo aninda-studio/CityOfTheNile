@@ -149,7 +149,8 @@ describe('the top strip and the build bar of a new village', () => {
     const hud = hudView(s, ctx);
     expect(hud.date).toEqual({ day: 96, year: 1, season: 0, month: 3, dayOfMonth: 7, dayOfYear: 96 });
     expect(hud.people).toBe(24);
-    expect(hud.housingRoom).toBe(0);
+    // Twenty-four people in five huts of five: one place is free.
+    expect(hud.housingRoom).toBe(1);
     expect(hud.workers).toBe(12);
     expect(hud.freeWorkers).toBe(12);
     // 190 units of food feed 24 people for about 237 days.
@@ -220,10 +221,8 @@ describe('the top strip and the build bar of a new village', () => {
     ]);
     const tools = paintOptions(s, ctx);
     expect(tools.map((o) => o.tool)).toEqual(['road', 'grain', 'flax', 'dike', 'canal', 'erase']);
-    expect(tools.filter((o) => !o.available).map((o) => [o.tool, o.why])).toEqual([
-      ['dike', 'needsDiscovery'],
-      ['canal', 'needsDiscovery'],
-    ]);
+    // Dikes and canals are there from the first day: they need no discovery.
+    expect(tools.filter((o) => !o.available)).toEqual([]);
   });
 
   it('lists a building the mission leaves out as not allowed, after the others', () => {
@@ -531,7 +530,7 @@ describe('the card of a home', () => {
       level: 1,
       maxLevel: 5,
       people: 4,
-      capacity: 4,
+      capacity: 5,
       needs: [
         { id: 'water', met: true, next: false },
         { id: 'food1', met: true, next: false },
@@ -540,7 +539,7 @@ describe('the card of a home', () => {
       ],
       upgradeCost: [{ good: 'mudbrick', n: 10, have: 4 }],
     });
-    expect(view?.lines[0]).toEqual({ key: 'line.homePeople', args: { people: 4, capacity: 4 } });
+    expect(view?.lines[0]).toEqual({ key: 'line.homePeople', args: { people: 4, capacity: 5 } });
     // A market is within reach (the town centre), so what is missing is a second kind of food.
     expect(view?.advice).toEqual({ key: 'line.adviceFoodKinds', args: { n: 2 }, tone: 'plain' });
   });
@@ -567,7 +566,7 @@ describe('the card of a home', () => {
     });
     l.s.stock.mudbrick = 10;
     townDay(l);
-    expect(buildingView(l.s, l.ctx, id)?.home).toMatchObject({ level: 2, capacity: 6 });
+    expect(buildingView(l.s, l.ctx, id)?.home).toMatchObject({ level: 2, capacity: 7 });
   });
 
   it('says when water or food does not reach it', () => {
