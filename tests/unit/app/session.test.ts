@@ -596,10 +596,12 @@ describe('undo', () => {
     const { session, s } = started();
     const spot = homeSpot(session);
     const tiles = [spot.y * s.map.w + spot.x, spot.y * s.map.w + spot.x + 1];
+    // The spot may lie in a grove on the river bank: what stood there must come back, whatever it was.
+    const before = tiles.map((tile) => s.map.feature[tile]);
     expect(session.command({ t: 'paint', tool: 'road', tiles }).ok).toBe(true);
-    expect(s.map.feature[tiles[0]]).not.toBe(0);
+    expect(tiles.map((tile) => s.map.feature[tile])).not.toEqual(before);
     expect(session.undo()).toBe(true);
-    expect(s.map.feature[tiles[0]]).toBe(0);
+    expect(tiles.map((tile) => s.map.feature[tile])).toEqual(before);
   });
 
   it('is refused once a day has passed', () => {

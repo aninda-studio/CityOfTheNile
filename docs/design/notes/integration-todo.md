@@ -65,3 +65,11 @@ The designer keeps this list. Each line is a change that fell between two packag
 - Under the flood lens the bank reads only as "not reached". Consider a legend line: "pale: stays dry at this height".
 - A map test (`c1-mapgen`, "give a playable map") failed once in forty runs of 150 random valleys and could not be made to fail again. If it fails for you, keep the valley's parameters and seed from the message: it is a real, rare fault in the generator.
 
+## Missions, tests and the development mission (designer, 24 December 2026)
+
+- **The development mission (`dev`) is a test fixture and is never shown to a player.** At present it is the "free building" valley (its text root is `mission.free`). Once the three free valleys exist (`free-small`, `free-medium`, `free-large`), free building means those: the free-building briefing offers the size as three buttons, like the difficulty. Give `MissionDef` a `hidden` mark, set it on `dev`, and let no menu, title picture or campaign order show a hidden mission.
+- **No test may depend on which mission comes first.** The browser tests (`tests/e2e/play.spec.ts`, `panels.spec.ts`, `smoke.spec.ts`) and the in-game self-test (`src/app/selftest.ts`) start the mission they need by its id (`dev`) through the test hook. Since the campaign's missions were registered, `[data-mission]`.first() is the guided village, which starts without homes: that is why "a refused spot says why" and "a building card opens on a tap" find no home. One test keeps going from the title through the first mission card by touch, and asserts only that the play screen appears.
+- `tests/e2e/menus.spec.ts`, "a mission that is won ends on the end screen": it expected four goal lines and found seven once the real missions were registered. Count from the mission's own data.
+- The back-button test now taps `[data-act="leave-sure"]` (done by the designer on 24 December 2026).
+- `tests/unit/input/placement.test.ts` and `tests/unit/app/session.test.ts` ("takes back a painting") were put right by the designer on 24 December 2026: all 1,073 unit tests passed and the type check was clean at 12:05 UTC.
+

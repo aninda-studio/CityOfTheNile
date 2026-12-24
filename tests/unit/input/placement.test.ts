@@ -313,8 +313,7 @@ describe('painting', () => {
   it('counts the days of digging for a dike', () => {
     const b = bench();
     const { placement, s, ctx } = b;
-    // Dikes need basin irrigation: the settlement is given the knowledge.
-    s.knowledge.known.push('basinIrrigation');
+    // Dikes need no discovery: any settlement may dig them.
     const row = fieldRow(b, 3);
     const tiles = [0, 1, 2].map((k) => row.y * s.map.w + row.x + k);
     placement.pickPaint('dike');

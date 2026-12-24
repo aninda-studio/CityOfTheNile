@@ -428,6 +428,8 @@ test('the back button closes the sheet, then cancels placing, then opens the pau
   // On the title nobody uses the press, so that it leaves the app.
   await page.locator('[data-point="menu"]').tap();
   await pause.locator('[data-act="leave"]').tap();
+  // Leaving asks first, and says that the game is saved.
+  await page.locator('[data-act="leave-sure"]').tap();
   await expect(page.locator('[data-screen="play"]')).toHaveCount(0);
   expect(await back(page)).toBe(false);
 });
