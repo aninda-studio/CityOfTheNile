@@ -15,8 +15,8 @@ import {
   type Building,
   type BuildingDef,
   type GameState,
-  LABOUR_CATEGORIES,
   type GoodId,
+  LABOUR_CATEGORIES,
   type LabourCategory,
   type SimContext,
   type StoreClass,
@@ -114,7 +114,7 @@ function handsAsked(s: GameState, ctx: SimContext, b: Building, def: BuildingDef
   if (b.built < 1) return siteCrew(s, ctx, b);
   const jobs = workplaceDemand(s, b, def);
   // Whole hands only: a crew is sent even for a small day's work, and nobody for none.
-  return jobs > 0 ? Math.ceil(jobs * shareWanted(s, ctx, b, def, room) - 1e-9) : 0;
+  return jobs > 0 ? Math.max(0, Math.ceil(jobs * shareWanted(s, ctx, b, def, room) - 1e-9)) : 0;
 }
 
 /** Builders asked for beyond the crews of the sites: two for each damaged building, and the diggers. */

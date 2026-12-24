@@ -107,6 +107,32 @@ describe('labour: who asks for hands', () => {
     expect(l.s.labour.demand.food).toBe(4);
   });
 
+  it('asks nothing for a workplace when the stores can take none of what it makes', () => {
+    const l = townWith(40);
+    const fishery = workplace(l, 'fishery', 6, 0);
+    const potter = workplace(l, 'potter', 9, 0);
+    // The stores hold all the fish they may, and the goods store is full to the roof.
+    l.s.stock.fish = l.s.capacity.food * K.madeFoodShareMax;
+    l.s.stock.copper = l.s.capacity.goods;
+    updateLabour(l.s, l.ctx);
+    expect([fishery.staff, potter.staff]).toEqual([0, 0]);
+    expect(l.s.labour.demand).toMatchObject({ food: 0, crafts: 0 });
+    // The hands they do not need are free for other work.
+    expect(l.s.labour.free).toBe(40);
+  });
+
+  it('asks for part of a crew when there is room for part of a day of work', () => {
+    const l = townWith(40);
+    const first = workplace(l, 'fishery', 6, 0);
+    const second = workplace(l, 'fishery', 9, 0);
+    // Room for what one wharf lands in 1.4 days of Peret (4 fish in 3 days, times 1.1).
+    const aDay = (4 / 3) * 1.1;
+    l.s.stock.fish = l.s.capacity.food * K.madeFoodShareMax - 1.4 * aDay;
+    updateLabour(l.s, l.ctx);
+    // The first wharf has its whole crew; the second is sent the two hands that 0.4 of a day needs.
+    expect([first.staff, second.staff]).toEqual([4, 2]);
+  });
+
   it('asks for the fields only what sowing, care and harvest need today', () => {
     const l = townWith(40);
     dampFields(l, 30);

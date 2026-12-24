@@ -1,6 +1,6 @@
 # Civilization of the Nile: technical design
 
-Version 0.3, 23 December 2026. This document is the specification the code is written against. The shared types in `src/core/types.ts`, `src/core/views.ts` and `src/render/types.ts`, the tunable numbers in `src/core/constants.ts` (called `K` below) and the tables in `src/content/` are part of it. If code and this document disagree, fix one of them in the same change.
+Version 0.4, 24 December 2026. This document is the specification the code is written against. The shared types in `src/core/types.ts`, `src/core/views.ts` and `src/render/types.ts`, the tunable numbers in `src/core/constants.ts` (called `K` below) and the tables in `src/content/` are part of it. If code and this document disagree, fix one of them in the same change.
 
 ## 1. Stack
 
@@ -59,8 +59,8 @@ Helper names used below: `doy` = day of the year (0 to 364), `year` = `floor(day
 - **Level.** `riverLevel(peak, doy)`: `K.lowWater` before `riseStart`; rises with `smooth` to `peak` at `riseEnd`; holds to `fallStart`; falls with `smooth` to `lowWater` at `fallEnd`; low after.
 - **Spread.** Each day, if the level in quarter cubits or `map.rev` changed: breadth-first fill from every `Water` tile through 4-neighbours. A tile is covered if its barrier is below the level. Barrier = `elev`; for a sound dike (`feature == Dike`, `dikeHp > 0`) `elev + K.dikeHeight*4`; for a canal `max(0, elev - K.canalBed*4)`. Buildings do not stop water. Write `map.water`, bump `waterRev` if it changed.
 - **Effects, daily.** For each covered land tile: `floodDays += 1`; on soil `fert = min(100, fert + K.siltPerDay)` and `wet = 100`. Tiles within `K.canalSeep` (in both axes) of a covered canal tile: `wet = max(wet, 80)`, `fert += 1` up to 100. Dry tiles lose `K.wetDecay` moisture a day on average (use the day number to spread the fraction). A staffed shaduf keeps soil within `K.shadufRadius` at `wet >= K.shadufWet`. A crop that is `Sown`, `Growing` or `Ripe` on a tile that becomes covered is lost (stage `Empty`).
-- **Dikes.** A sound dike next to covered ground with the level at or above its barrier loses `K.dikeBreachDamage` condition a day; at 0 it is breached and holds nothing until repaired.
-- **Buildings.** A finished or part-built building that is not `floodProof` and has any covered footprint tile loses `K.floodDamagePerDay` condition a day; at 0 it is destroyed (removed; its people become homeless; `fx destroyed`). A covered store loses `K.floodStoreLoss` of its share of the stock of each class it holds, per day.
+- **Dikes.** Water passes over a dike as soon as the level is above its barrier. A sound dike next to covered ground with the level at or above its barrier loses `K.dikeBreachDamage` condition a day; at 0 it is breached, holds nothing until rebuilt, and is planned again automatically.
+- **Buildings.** A finished or part-built building that is not `floodProof` and has any covered footprint tile loses `K.floodDamagePerDay` condition a day; at 0 it is destroyed (removed; its people become homeless; `fx destroyed`). The town centre and great works are never destroyed by water: their condition stops at 20. A building whose placing rule demands the bank or the marsh counts as flood-proof (`map.standsInFlood`), and the table marks it `floodProof`. A covered store loses `K.floodStoreLoss` of its share of the stock of each class it holds, per day.
 - **Forecast.** Null without an active nilometer. With one: from `K.forecastStartDay` the range is `nextPeak` plus or minus a half-width that starts at `K.forecastWide` (half that with `starCalendar`) and narrows linearly to `K.forecastNarrow` by the time the river has done 60% of its rise. The range is shifted by a fixed fraction of the half-width derived from a hash of seed and year, so the true peak always lies inside it and the range does not jitter.
 - **Report.** The day after `fallEnd`: count field tiles that were covered or are damp enough to sow (`fieldsWatered`) and those that are not (`fieldsDry`); copy the tally to `lastReport`; log it. `fx`: `floodStart` at `riseStart`, `floodPeak` at `riseEnd`, `floodEnd` with the report.
 - **Queries.** `floodReachAt(map, cubits): Uint8Array` (the same fill with no side effects) and `floodHeights(map): Uint8Array` (for each tile the lowest whole cubit from `floodMin` to `floodMax` that covers it, 255 if none; cached per `map.rev`).
@@ -73,7 +73,7 @@ Helper names used below: `doy` = day of the year (0 to 364), `year` = `floor(day
 
 - Walking cost to enter a tile: road or sound dike `K.costRoad`; marsh `K.costMarsh`; other land `K.costGround`; covered by water and not a dike: times `K.costFloodedFactor`. River tiles and tiles under buildings cannot be entered. Moves are 4-neighbour.
 - All finished docks and ferries are linked: from the walkable tiles around one you may continue from the walkable tiles around any other for `K.ferryCost`.
-- For each `ReachId` there is one distance field. Sources are active buildings whose definition lists that id; the walkable tiles around a source's footprint start at cost `(maxRadius - radius) * 2`, where `maxRadius` is the largest radius any definition gives that id. A tile is **in reach** if its value is at most `maxRadius * 2`. For `water`, every land tile next to river water or to a finished canal is also a source (radius `K.waterReach`). For `store` use plain distance (start at 0) because the distance itself matters.
+- For each `ReachId` there is one distance field. Sources are active buildings whose definition lists that id; the walkable tiles around a source's footprint start at cost `(maxRadius - radius) * 2`, where `maxRadius` is the largest radius any definition gives that id. A tile is **in reach** if its value is at most `maxRadius * 2`. For `water`, every land tile next to river water, to a finished canal or to ground the flood is standing on is also a source (radius `K.waterReach`). For `store` use plain distance (start at 0) because the distance itself matters.
 - A building's value for a field is the least value over the walkable tiles around its footprint.
 - `ensureCache` rebuilds all fields when `map.rev`, `map.waterRev` or the set of active sources changed, at most once per day step and once after each command that changes the map.
 - `reachFactor(dist)`: with `g = dist / 2` ground tiles: 1 up to `K.storeNear`; falling in a straight line to `K.storeFarFactor` at `K.storeFar`; `K.storeFarFactor` beyond; `K.storeNone` if unreachable.
@@ -82,9 +82,10 @@ Helper names used below: `doy` = day of the year (0 to 364), `year` = `floor(day
 
 - `workers = floor(people * K.workerShare)` minus workers away on expeditions.
 - Demand by category. **food**: the fields (below) plus the jobs of finished, switched-on food workplaces. **services**, **crafts**: the jobs of their finished, switched-on workplaces; a workplace whose inputs are not in store asks for none. **building**: for each unfinished site `min(K.siteCrewMax, ceil(workLeft * K.siteCrewPerWork))`, plus `min(60, planTiles * K.earthCrewPerTile)`, plus 2 for each damaged building. **works**: `maxWorkers` of each great work under way.
-- Fields ask for `ceil(sowable * sowWork / 15 + ripe * K.harvestWork / 15 + growing * K.careWork)` hands, where `sowWork` is `K.sowWork`, times `K.oxPloughSowFactor` if `oxPlough` is known and a pasture stands.
-- A workplace under water (and not flood-proof) asks for none.
-- Hands are given in priority order (rank 1 first), each category taking `min(demand, remaining)`. Great works are served at their rank only if `callUp` is `'always'`, or `'akhet'` and it is Akhet; otherwise they get what is left after every other category. Inside a category, each asker gets the same fraction of what it asked for.
+- Fields ask for `ceil(sowable * sowWork / 15 + ripe * K.harvestWork / 15 + growing * K.careWork)` hands, but never more than `K.fieldsShareMax` (0.5) of the workers, where `sowWork` is `K.sowWork`, times `K.oxPloughSowFactor` if `oxPlough` is known and a pasture stands.
+- A workplace under water (and not flood-proof) asks for none. A workplace asks only for the hands that today's room in the stores can use (`labour.handsAsked`): none when its product has no room, and its card then says so before any word about workers.
+- Hands are given in two rounds (`labour.shareOut`). First round: in priority order (rank 1 first), each category gets up to half of what it asks. Second round: what is left, in the same order, until each has all it asked. (Half is the staff a workplace needs to work at all. With a strict order, a town that lost people collapsed whichever category came first.) Great works are served at their rank only if `callUp` is `'always'`, or `'akhet'` and it is Akhet; otherwise they wait for the second round and get what is left after every other category. Inside `services` the oldest buildings are staffed whole (a market with a third of its staff serves nobody); inside the other categories each asker gets the same fraction of what it asked for.
+- The default order is services, food, building, crafts, works.
 - During a strike only **food** is served.
 - Set `staff` on every building and `active` (finished, switched on, `hp > 0`, and `staff >= jobs / 2` or no jobs). Fill `s.labour`.
 
@@ -100,7 +101,7 @@ Helper names used below: `doy` = day of the year (0 to 364), `year` = `floor(day
 
 ### 5.6 Stores and production (`economy.ts`)
 
-- `capacity[class]` = sum of `storage[class]` of finished buildings (food times 1.25 with `granaryDesign`). `addStock` adds what fits and returns the amount added; `takeStock` removes up to the amount asked and returns what it took.
+- `capacity[class]` = sum of `storage[class]` of finished buildings (food times 1.25 with `granaryDesign`). A made food (any food other than grain) may fill at most `K.madeFoodShareMax` (0.25) of the food room, and the made foods together at most `K.madeFoodTotalMax` (0.75), so that the grain harvest always finds room (`economy.madeFoodRoom`). `addStock` adds what fits within those limits and returns the amount added; `takeStock` removes up to the amount asked and returns what it took.
 - Spoilage each day: `stock *= 1 - spoil/30` (food spoils half as fast with `granaryDesign`). Stock above capacity loses 2% of the excess a day.
 - For each finished, switched-on workplace with `production`:
   `eff = staff/jobs * reachFactor * tools * productivity * admin * hp/100 * seasonal * special`, and 0 if under water and not flood-proof.
@@ -115,14 +116,14 @@ Helper names used below: `doy` = day of the year (0 to 364), `year` = `floor(day
 
 - Today's labour-days = `buildHands * productivity * tools`. Spend in this order:
   1. **Repair** damaged finished buildings not under water: `K.repairWorkPerHp` labour-days and `K.repairBrickPerHp` mud bricks per point (without bricks, at half speed).
-  2. **Sites** in array order: if not `paid` and the stores cover the cost, take it and set `paid`; if they do not, skip it and raise `noMaterials`. Add `spent / buildWork` to `built`; at 1 it is finished (`fx built`, bump `map.rev`). Sites under water wait.
+  2. **Sites** in array order: if not `paid` and the stores cover the cost, take it and set `paid`; if they do not, skip it and raise `noMaterials`. Add `spent / buildWork` to `built`; at 1 it is finished (`fx built`, bump `map.rev`). Sites under water wait, unless the building is flood-proof.
   3. **Earthworks:** planned tiles in index order; when a tile's `planWork` reaches 0 the feature is finished (a dike gets `dikeHp = 100`; a breached dike is repaired the same way by planning it again automatically).
 - A building with `buildWork == 0` is finished when placed.
 
 ### 5.8 Great works (`monuments.ts`)
 
 - A great work is a building whose definition has `monument: true`; its stages are in `content.monuments`. `built` is overall progress by labour-days and reaches 1 when the last stage ends.
-- Hands: `worksHands` shared between unfinished, switched-on great works in proportion to `maxWorkers`, never more than `maxWorkers` each.
+- Hands: `worksHands` shared between unfinished, switched-on great works in proportion to `maxWorkers`, never more than `maxWorkers` each. A work that can neither haul today (nothing it still lacks is in store) nor build (the delivered materials are used up) asks for nobody and eats no rations; its card says what it waits for.
 - Rations: need `hands * K.rationsPerWorksDay`; take what there is. With paid share `p`, work factor = `K.unpaidWorkFactor + (1 - K.unpaidWorkFactor) * p`. If `p < 1` set `events.flags.unpaidDay = day`.
 - Labour-days today `L = hands * productivity * factor * tools`. First **haul**: for each material still missing for the stage, move up to `K.haulPerDay * reachFactor(store distance) * (1 + K.sledgeBonus with sledge)` units per labour-day from the stores to `delivered`. Then **build** with what is left: `stageWork += rest * (1 + K.rampsBonus with ramps)`, but never beyond `stage.work * min(delivered/needed over the stage's materials)`.
 - Stage complete when the work is done and everything is delivered: next stage (`fx stage`, log). After the last: `built = 1`, `fx monument`, `maat.lasting += def.maat`.
@@ -131,11 +132,11 @@ Helper names used below: `doy` = day of the year (0 to 364), `year` = `floor(day
 
 - `kinds` = number of foods with more than `0.5 + people * K.foodPerPersonDay * 3` in store.
 - For each finished home, with reach read at the building:
-  - **Food access:** a market in reach gives all foods; otherwise a granary (or the town centre) in reach gives grain only. Each person eats `K.foodPerPersonDay` a day, shared equally between the foods available to that home that are in store.
+  - **Food access:** a working granary, the town centre or a working market in reach gives every food in store. Each person eats `K.foodPerPersonDay` a day, taken from the foods in store in proportion to the amount of each.
   - **Needs met today:** `water` (in reach); `food1` (ate today); `food2`, `food3` (market in reach and `kinds` at least 2, 3); `pottery`, `linen`, `rations` (market in reach and the good in store); `fine` (market in reach and jewellery or incense in store); `shrine`, `temple`, `court`, `physician`, `school` (in reach).
   - **Use:** a home at a level that has the need uses `K.potteryPerHomeDay`, `K.linenPerHomeDay`, `K.finePerHomeDay` a day and `K.rationsPerPersonDay` per person.
-  - **Improve:** if the level is below the mission's `maxHouseLevel` and every need of the next level is met, count up; after `K.upgradeDays` days, if the stores hold the upgrade cost, take it and raise the level (`fx upgraded`).
-  - **Decline:** if a need of the present level is unmet, count down; after `K.declineDays * K.diffPatience[d]` days lower the level by one (`fx declined`); people above the new capacity become homeless. At level 1 with no water or no food the home loses one person every 3 days.
+  - **Improve:** if the level is below the mission's `maxHouseLevel` and every need of the next level is met, count up; after `K.upgradeDays` days, if the stores hold the upgrade cost and no unpaid site is waiting for one of those materials, take it and raise the level (`fx upgraded`).
+  - **Decline:** if a need of the present level is unmet, count down; after `K.declineDays * K.diffPatience[d]` days lower the level by one (`fx declined`); people above the new capacity become homeless. While any home has lacked a need of its level for more than a third of that time, the alert `decline` names the need most homes lack. At level 1 with no water or no food the home loses one person every 3 days.
 - **Arrivals:** if there are free places in homes that have water and food, `foodDays >= K.arrivalMinFoodDays` and ma'at at least `K.arrivalMinMaat`: add `(K.arrivalBase + people * K.arrivalPerHead) * maat/60` to `s.arrivals`; whole people move in, homeless first (`fx arrivals`).
 - **Hunger:** if there is no food at all in store, `hunger += 1` (and count the day in the year's statistics); after `K.leaveHungerDays` days `ceil(people * K.leaveShare)` people leave each day. Otherwise `hunger = 0`.
 - Homeless people leave after `K.homelessLeaveDays` days without a place.
@@ -149,7 +150,7 @@ Target = `clamp(50 + sum of parts, 0, 100)`; the value moves `K.maatDrift` a day
 |---|---|
 | food | Hungry: -30. Otherwise by `foodDays`: 120 or more +12; 60 or more +8; 30 or more +2; 10 or more -6; fewer -15. |
 | homes | `(average level - 1) * 4` minus `25 * homeless share` minus `15 * share of homes below 60 condition`. |
-| gods | `10 * share of people with a shrine in reach` + `4 * how well temples are supplied` + the festival glow; -6 if the settlement is a village or more and has no shrine. |
+| gods | `10 * share of people with a shrine in reach` + `4 * how well temples are supplied` (the average over temples that are switched on) + the festival glow; -6 if the settlement is a village or more and has no shrine. |
 | justice | From village up: `6 * share of people with a court in reach`. -8 if call-up is `'always'`. -12 if rations went unpaid in the last 10 days. |
 | burial | From village up: +4 if at least half the people have a cemetery in reach, else -5. |
 | order | `-20 * share of buildings damaged`; -4 if administration is over capacity. |
@@ -183,7 +184,7 @@ Target = `clamp(50 + sum of parts, 0, 100)`; the value moves `K.maatDrift` a day
 
 - Standing (rank): the highest `r` with `people >= K.rankPeople[r]` and `prestige >= K.rankPrestige[r]`; prestige = sum over homes of the level's prestige + sum over finished buildings of their prestige.
 - Each `GoalDef` kind is evaluated as its comment in `types.ts` says; `progress` is a fair 0 to 1 measure for display. A `before` goal fails for good once its year has passed.
-- **Won** when every goal in `goals` is done (`fx won`); play may continue. **Lost** if nobody is left after day 60, if `lastYear` passes without a win, or if ma'at stays at 3 or below for 90 days.
+- **Won** when every goal in `goals` is done (`fx won`); play may continue. **Lost** if nobody is left after day 60, if `lastYear` passes without a win, if ma'at stays at 3 or below for 90 days, or if a main goal fails (reasons `empty`, `time`, `maat`, `goal`; the heads-up view carries the reason, and `GoalView.failed` marks the goal).
 
 ### 5.15 Commands (`commands.ts`)
 

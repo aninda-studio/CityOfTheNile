@@ -13,9 +13,9 @@ import { isSite, siteWaitsForMaterials } from './construction';
 import {
   DATE_GROVE_BEARS,
   foodDays,
+  madeFoodRoom,
   monthlyChange,
   STORE_CLASSES,
-  madeFoodRoom,
   storeRoom,
   storeUsed,
   totalFood,

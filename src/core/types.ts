@@ -585,7 +585,7 @@ export interface FloodState {
 }
 
 export interface LabourState {
-  /** Rank 1 (first served) to 5 for each category. */
+  /** Rank 1 (first served) to 5 for each category. Each gets half of what it asks before any gets all. */
   priority: Record<LabourCategory, number>;
   callUp: 'never' | 'akhet' | 'always';
   // The rest is recomputed every day.

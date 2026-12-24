@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { dayOfYear } from '../../../src/core/calendar';
 import { K, QC } from '../../../src/core/constants';
 import { drawPeak, floodHeights, floodReachAt, newYearFlood, riverLevel } from '../../../src/core/flood';
+import { standsInFlood } from '../../../src/core/map';
 import { generateMap } from '../../../src/core/mapgen';
 import { CropStage, Feature, type MapState, Terrain } from '../../../src/core/types';
 import {
@@ -568,6 +569,21 @@ describe('buildings and stores under water', () => {
     for (let day = 0; day < 10; day++) floodDay(l);
     expect(fishery.hp).toBe(100);
     expect(dock.hp).toBe(100);
+    expect(l.s.flood.tally.buildingsDamaged).toBe(0);
+  });
+
+  it('spares every building whose place is the bank, whether or not its table entry says so', () => {
+    const l = flooded();
+    // A brickyard and a reed cutter must stand by the water, which rises over them every year.
+    const brickyard = addBuilding(l, 'brickyard', 1, 1);
+    const reedCutter = addBuilding(l, 'reedCutter', 1, 4);
+    for (let day = 0; day < 10; day++) floodDay(l);
+    expect(standsInFlood(l.ctx.content.buildings.brickyard)).toBe(true);
+    expect(standsInFlood(l.ctx.content.buildings.reedCutter)).toBe(true);
+    expect(standsInFlood(l.ctx.content.buildings.house)).toBe(false);
+    expect(standsInFlood(l.ctx.content.buildings.granary)).toBe(false);
+    expect(brickyard.hp).toBe(100);
+    expect(reedCutter.hp).toBe(100);
     expect(l.s.flood.tally.buildingsDamaged).toBe(0);
   });
 

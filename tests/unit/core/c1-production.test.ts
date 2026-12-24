@@ -4,6 +4,7 @@ import { K } from '../../../src/core/constants';
 import {
   addStock,
   DATE_GROVE_BEARS,
+  madeFoodRoom,
   monthlyChange,
   storeCapacity,
   storeRoom,
@@ -233,6 +234,32 @@ describe('production: what holds it back', () => {
     l.s.stock.copper = 299.9;
     produce(l);
     expect(l.s.stock.pottery).toBeCloseTo(0.1, 6);
+  });
+
+  it('keeps room for the harvest: no made food may fill more than its share of the food stores', () => {
+    const l = town();
+    const fishery = beside(l, 'fishery');
+    produce(l); // sets the capacity: food 600
+    const most = l.s.capacity.food * K.madeFoodShareMax;
+    expect(madeFoodRoom(l.s, l.ctx, 'fish')).toBeCloseTo(most - l.s.stock.fish, 9);
+    l.s.stock.fish = most - 0.25;
+    produce(l);
+    // The wharf lands the last quarter of a measure the stores will take, and no more after it.
+    expect(l.s.stock.fish).toBeCloseTo(most, 6);
+    expect(fishery.active).toBe(true);
+    produce(l);
+    expect(l.s.stock.fish).toBeLessThanOrEqual(most);
+    expect(madeFoodRoom(l.s, l.ctx, 'fish')).toBeCloseTo(most - l.s.stock.fish, 9);
+  });
+
+  it('never holds back grain, nor anything that is not kept in the food stores', () => {
+    const l = town();
+    produce(l);
+    l.s.stock.grain = 590;
+    l.s.stock.pottery = 290;
+    expect(madeFoodRoom(l.s, l.ctx, 'grain')).toBe(Number.POSITIVE_INFINITY);
+    expect(madeFoodRoom(l.s, l.ctx, 'pottery')).toBe(Number.POSITIVE_INFINITY);
+    expect(madeFoodRoom(l.s, l.ctx, 'rations')).toBe(l.s.capacity.food * K.madeFoodShareMax);
   });
 
   it('counts the room its own inputs leave behind', () => {

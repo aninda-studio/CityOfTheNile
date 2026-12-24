@@ -25,7 +25,7 @@ export function randInt(s: HasRng, n: number): number {
 export function randNormal(s: HasRng): number {
   let t = 0;
   for (let i = 0; i < 6; i++) t += rand(s);
-  return (t - 3) * 1.4142;
+  return (t - 3) * Math.SQRT2;
 }
 
 /** Stateless noise in [0, 1) from a seed and up to two integers; for map generation and visual variety. */

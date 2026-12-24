@@ -8,8 +8,8 @@
 import { seasonOf } from './calendar';
 import { K } from './constants';
 import { adminFactor, knows } from './knowledge';
-import { standsInFlood } from './map';
 import { productivity } from './maat';
+import { standsInFlood } from './map';
 import { reachFactor, reachOfBuilding } from './pathing';
 import {
   type Building,

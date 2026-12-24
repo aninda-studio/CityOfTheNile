@@ -290,7 +290,8 @@ export const TEXT: Record<string, string> = {
   'line.adviceUnderWater': 'Under water, so nobody can work here. Wait for the flood to fall.',
   'line.adviceNoInput': 'No {good} in store, so nobody is working here.',
   'line.adviceNoRoom.food': 'The food stores are full. Build another granary.',
-  'line.adviceEnoughFood': 'The stores hold enough {good} for now; room is kept for the harvest. More granaries hold more.',
+  'line.adviceEnoughFood':
+    'The stores hold enough {good} for now; room is kept for the harvest. More granaries hold more.',
   'line.adviceNoRoom.goods': 'The stores for goods are full. Build another storehouse.',
   'line.adviceNoRoom.bulk': 'The stores for materials are full. Build another storehouse.',
   'line.adviceNoStore': 'No store can be reached from here. Build a storehouse or granary on this bank.',
@@ -323,7 +324,8 @@ export const TEXT: Record<string, string> = {
 
   // ---------------------------------------------------------------- the labour panel
   'line.labourStrike': 'The workers have stopped work, for {days} more days. Only food is brought in.',
-  'line.labourShort': 'Short of {n} workers. Work lower in the order goes without.',
+  'line.labourShort':
+    'Short of {n} workers. Every kind of work keeps half a crew; work lower in the order gets no more.',
   'line.labourHarvest': 'Harvest time: {n} fields stand ripe and need many hands.',
   'line.labourSowing': 'Sowing time: {n} fields are damp and ready for seed.',
   'line.labourAkhet': 'The fields are under water or resting: farmers are free for other work.',

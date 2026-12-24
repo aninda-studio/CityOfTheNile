@@ -4,10 +4,11 @@
 // Each part of the game keeps its own table in this folder; they are merged here. A translation is
 // another set of tables with the same keys.
 import { TEXT as LAND_TEXT } from './core-land.en';
+import { TEXT as PLAY_TEXT } from './core-play.en';
 import { TEXT as WORLD_TEXT } from './core-world.en';
 
 /** The tables that make up the English text, in the order they are merged. A test checks they agree. */
-export const TEXT_TABLES_EN: readonly Readonly<Record<string, string>>[] = [LAND_TEXT, WORLD_TEXT];
+export const TEXT_TABLES_EN: readonly Readonly<Record<string, string>>[] = [LAND_TEXT, WORLD_TEXT, PLAY_TEXT];
 
 /** Every English text by key. */
 export const TEXT_EN: Readonly<Record<string, string>> = Object.freeze(Object.assign({}, ...TEXT_TABLES_EN));
