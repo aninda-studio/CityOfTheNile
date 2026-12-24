@@ -152,7 +152,7 @@ function hasWayOut(l: Land, plot: Plot, taken: Plot): boolean {
 }
 
 /**
- * True if a careful player would build here: not on a road or (unless allowed) on a field, with a
+ * True if a careful player would build here: not on a road, on trees or (unless allowed) on a field, with a
  * way out for the new building, and without walling in any building it would stand against.
  */
 function standsClear(l: Land, x: number, y: number, w: number, h: number, overFields = false): boolean {
@@ -167,6 +167,8 @@ function standsClear(l: Land, x: number, y: number, w: number, h: number, overFi
       const inside = within(spot, tx, ty);
       if (inside && (map.feature[i] === Feature.Road || (!overFields && map.crop[i] !== Crop.None)))
         return false;
+      // Building clears the trees under it, and the valley has one small grove: the woodcutter's.
+      if (inside && map.feature[i] === Feature.Trees) return false;
       if (!inside && map.bld[i] !== 0) neighbours.add(map.bld[i]);
     }
   }

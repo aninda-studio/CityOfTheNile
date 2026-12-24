@@ -37,11 +37,12 @@ const HIGH_FLOOD_YEAR = 4;
 
 /**
  * The gauge and the scribes wait on discoveries, so the steps that only explain come first and the
- * one step that waits for a building comes after them.
+ * one step that waits for a finished building comes after them. The walls can be set out on the first
+ * day (brick moulds are known), so their step waits for the site and no longer for a tap.
  */
 const TUTORIAL: readonly TutorialStepDef[] = [
   step('learn', { k: 'tap' }, 'more'),
-  step('walls', { k: 'tap' }, 'cat.works'),
+  step('walls', { k: 'placed', b: 'whiteWalls', n: 1 }, 'cat.works'),
   step('office', { k: 'tap' }, 'cat.civic'),
   step('gauge', { k: 'built', b: 'nilometer', n: 1 }, 'cat.water'),
   step('dike', { k: 'painted', tool: 'dike', n: 6 }, 'tools'),

@@ -841,7 +841,7 @@ describe('any sensible parameters', () => {
       fc.property(params, fc.integer({ min: 0, max: 2 ** 31 - 1 }), (p, seed) => {
         checkPlayable(generateMap(p, seed), p, JSON.stringify({ p, seed }));
       }),
-      { numRuns: 150 },
+      { numRuns: Number(process.env.RUNS ?? 150), seed: process.env.FCSEED ? Number(process.env.FCSEED) : undefined, endOnFailure: true },
     );
   });
 });

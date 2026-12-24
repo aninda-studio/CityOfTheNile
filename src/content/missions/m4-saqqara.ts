@@ -34,7 +34,7 @@ const step = (name: string, done: TutorialStepDef['done'], point?: string): Tuto
 const TUTORIAL: readonly TutorialStepDef[] = [
   step('quarry', { k: 'built', b: 'quarry', n: 1 }, 'cat.materials'),
   step('rations', { k: 'stock', good: 'rations', n: 120 }, 'cat.food'),
-  step('site', { k: 'tap' }, 'cat.works'),
+  step('site', { k: 'placed', b: 'stepPyramid', n: 1 }, 'cat.works'),
   step('callUp', { k: 'tap' }, 'more'),
 ];
 

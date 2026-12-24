@@ -148,6 +148,11 @@ describe.each(FREE_VALLEYS.map((mission) => ({ mission })))('$mission.id: what i
     expect(mission.lastYear).toBe(0);
     expect(mission.requests).toEqual([]);
     expect(mission.tutorial ?? []).toEqual([]);
+    // A valley of one's own is not lost through ma'at (the designer's answer); a story mission is.
+    expect(mission.maatNeverLoses).toBe(true);
+    for (const other of CONTENT.missions) {
+      if (!other.id.startsWith('free')) expect(other.maatNeverLoses, other.id).toBeUndefined();
+    }
     // With no main goal the game is never won, so it is never closed.
     const { s, ctx } = start(mission);
     expect(s.outcome).toBe('playing');

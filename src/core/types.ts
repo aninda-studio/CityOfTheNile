@@ -508,6 +508,9 @@ export interface TutorialStepDef {
   /** The step completes when this becomes true. */
   done:
     | { k: 'built'; b: BuildingId; n: number }
+    // The site is set out, finished or not: for a great work, which takes years to finish, and for
+    // anything else the step is only there to show the player where to find and how to place.
+    | { k: 'placed'; b: BuildingId; n: number }
     | { k: 'painted'; tool: PaintTool; n: number }
     | { k: 'day'; n: number }
     | { k: 'season'; s: Season }
@@ -526,6 +529,13 @@ export interface MissionDef {
    * "next mission" shows or counts a hidden mission; it can still be started by its id.
    */
   hidden?: boolean;
+  /**
+   * True if ma'at at its lowest for a season does not end the game here. For the valleys of free
+   * building (the designer's answer: a valley of one's own is not lost through ma'at). Everything else
+   * that low ma'at does stays: no newcomers, slower work, stoppages; and the valley is still lost
+   * when its last people have gone. Every mission with a story leaves this unset.
+   */
+  maatNeverLoses?: boolean;
   /** Text key root: `${text}.title`, `.place`, `.date`, `.brief`, `.changed`, `.after`. */
   text: string;
   yearBC: number;

@@ -315,6 +315,7 @@ function beginTutorial(s: GameState, steps: readonly TutorialStepDef[]): void {
   steps.forEach((step, i) => {
     const d = step.done;
     if (d.k === 'built') s.acc[`tut.${i}`] = countBuilt(s, d.b);
+    if (d.k === 'placed') s.acc[`tut.${i}`] = countPlaced(s, d.b);
     if (d.k === 'painted') s.acc[`tut.${i}`] = countPainted(s, d.tool);
   });
 }
@@ -332,12 +333,21 @@ function needed(asked: number, before: number): number {
   return asked > before ? asked : before + asked;
 }
 
+/** Buildings of one type that stand or are set out: sites count as much as finished ones. */
+function countPlaced(s: GameState, type: BuildingId): number {
+  let n = 0;
+  for (const b of s.buildings) if (b.type === type) n += 1;
+  return n;
+}
+
 function stepDone(s: GameState, step: TutorialStepDef, index: number): boolean {
   const d = step.done;
   const before = s.acc[`tut.${index}`] ?? 0;
   switch (d.k) {
     case 'built':
       return countBuilt(s, d.b) >= needed(d.n, before);
+    case 'placed':
+      return countPlaced(s, d.b) >= needed(d.n, before);
     case 'painted':
       return d.tool !== 'erase' && countPainted(s, d.tool) >= needed(d.n, before);
     case 'day':

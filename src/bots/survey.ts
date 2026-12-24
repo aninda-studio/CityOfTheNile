@@ -154,8 +154,13 @@ export function crestWidth(s: GameState, b: Bearings, y: number, safe: number): 
 
 /** Tiles from the water's edge to the street behind the first row of the bank's buildings. */
 const BANK_STREET = 2;
-/** The narrowest crest on which a home (two tiles) can leave the tile at the water's edge free. */
-const HOME_BACK_FROM_CREST = 3;
+/**
+ * The narrowest crest on which the homes can leave the tile at the water's edge free: one tile for
+ * the dike, two for the home, one for the street, and a tile to spare where the crest narrows. On a
+ * crest of three (Nekhen, the Faiyum's mouth) the rule left no room for homes at all, and the town
+ * stood still for a year.
+ */
+const HOME_BACK_FROM_CREST = 5;
 /** Where gardens stand behind the wharves the street runs this much further inland, round them. */
 const ROUND_THE_GARDENS = 2;
 
@@ -353,7 +358,8 @@ function nearRiver(s: GameState, x: number, y: number, w: number, h: number, gap
  * their water: a building there is one the flood cannot be kept from.
  */
 function besideRiver(s: GameState, x: number, y: number, w: number, h: number): boolean {
-  const wet = (i: number): boolean => s.map.terrain[i] === Terrain.Water || s.map.terrain[i] === Terrain.Marsh;
+  const wet = (i: number): boolean =>
+    s.map.terrain[i] === Terrain.Water || s.map.terrain[i] === Terrain.Marsh;
   return ringAround(s, x, y, w, h).some(wet);
 }
 
@@ -483,7 +489,8 @@ function suits(s: GameState, ctx: SimContext, type: BuildingId, x: number, y: nu
   if (where.offWater && nearRiver(s, x, y, def.w, def.h, where.offWater)) return false;
   // Ground that only the highest floods reach needs no dike, so the water's edge does no harm there.
   const mayFlood = where.dikeRoom && lowestFlood(s, x, y, def.w, def.h) < DIKED_BELOW;
-  if (mayFlood && (besideRiver(s, x, y, def.w, def.h) || besideWharf(s, ctx, x, y, def.w, def.h))) return false;
+  if (mayFlood && (besideRiver(s, x, y, def.w, def.h) || besideWharf(s, ctx, x, y, def.w, def.h)))
+    return false;
   const check = checkPlacement(s, ctx, type, x, y);
   if (!check.ok || (!where.far && check.warnings.includes('farFromStore'))) return false;
   if (where.water && tileView(s, ctx, x, y)?.waterInReach !== true) return false;

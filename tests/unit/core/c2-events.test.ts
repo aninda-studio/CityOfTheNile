@@ -465,6 +465,39 @@ describe('the tutorial', () => {
     { id: 'wait', done: { k: 'day', n: 5 } },
   ];
 
+  it('takes a site that has been set out for a step that asks for one to be placed', () => {
+    const placing: TutorialStepDef[] = [
+      { id: 'walls', done: { k: 'placed', b: 'whiteWalls', n: 1 } },
+      { id: 'homes', done: { k: 'placed', b: 'house', n: 2 } },
+      { id: 'store', done: { k: 'built', b: 'granary', n: 1 } },
+    ];
+    const w = town({ tutorial: placing });
+    for (let i = 0; i < 2; i++) addHome(w, i * 3, 24, 4); // the homes the mission starts with
+    w.s.day = 99;
+    runTo(w, 100);
+    expect(w.s.tutorial).toBe(0);
+    // Such a step is not one to read and tap away: the player is to do something.
+    expect(checkTutorialNext(w.s, w.ctx).ok).toBe(false);
+    // The walls take years to build; the step is done the day their ground is marked out.
+    add(w, 'whiteWalls', 20, 20, { built: 0 });
+    runTo(w, 101);
+    expect(w.s.tutorial).toBe(1);
+    // "Place two homes" means two more than there were, finished or not.
+    add(w, 'house', 6, 20, { built: 0 });
+    runTo(w, 102);
+    expect(w.s.tutorial).toBe(1);
+    add(w, 'house', 9, 20, { built: 0.3 });
+    runTo(w, 103);
+    expect(w.s.tutorial).toBe(2);
+    // A step that asks for a finished building still waits for the last brick.
+    const granary = add(w, 'granary', 12, 20, { built: 0.9 });
+    runTo(w, 104);
+    expect(w.s.tutorial).toBe(2);
+    granary.built = 1;
+    runTo(w, 105);
+    expect(w.s.tutorial).toBe(-1);
+  });
+
   it('is absent from a mission without steps', () => {
     const w = town();
     expect(w.s.tutorial).toBe(-1);

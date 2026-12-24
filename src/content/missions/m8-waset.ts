@@ -55,9 +55,9 @@ const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
 );
 
 const TUTORIAL: readonly TutorialStepDef[] = [
-  step('temple', { k: 'tap' }, 'cat.works'),
+  step('temple', { k: 'placed', b: 'greatTemple', n: 1 }, 'cat.works'),
   step('punt', { k: 'built', b: 'expeditionOffice', n: 1 }, 'cat.civic'),
-  step('obelisks', { k: 'tap' }, 'cat.works'),
+  step('obelisks', { k: 'placed', b: 'obelisks', n: 1 }, 'cat.works'),
 ];
 
 export const M8_WASET: MissionDef = {

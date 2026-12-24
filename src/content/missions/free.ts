@@ -131,6 +131,8 @@ function valley(id: string, order: number, seed: number, map: MapGenParams): Mis
     flood: { mean: 15, spread: 1.4 },
     // No main goals: nothing to win and so nothing that ends the game.
     goals: [],
+    // Nor does low ma'at end it (the designer's answer): the valley is lost only when it is empty.
+    maatNeverLoses: true,
     mastery: LADDER,
     lastYear: 0,
     partners: PARTNERS,

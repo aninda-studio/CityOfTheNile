@@ -207,7 +207,7 @@ function lossToday(s: GameState, ctx: SimContext): LossReason | null {
   const maatLost = maatLostTooLong(s);
   if (s.day > EMPTY_LOSES_AFTER_DAY && s.people + s.homeless <= 0) return 'empty';
   if (ctx.mission.lastYear > 0 && yearOf(s.day) > ctx.mission.lastYear) return 'time';
-  if (maatLost) return 'maat';
+  if (maatLost && !ctx.mission.maatNeverLoses) return 'maat';
   return mainGoalFailed(s, ctx) ? 'goal' : null;
 }
 

@@ -397,6 +397,22 @@ describe('losing', () => {
     expect(w.s.events.log.at(-1)?.key).toBe('log.lost.maat');
   });
 
+  it("not through ma'at in a mission that says so, though an empty valley is lost there too", () => {
+    const w = goalWorld(goal, { maatNeverLoses: true, lastYear: 0 });
+    const home = addHome(w, 0, 0, 10);
+    w.s.maat.value = 0;
+    for (let i = 0; i < 400; i++) updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('playing');
+    expect(lossReason(w.s)).toBe(null);
+    // The last people go: that still ends it.
+    home.people = 0;
+    w.s.people = 0;
+    w.s.day = 2 * YEAR;
+    updateObjectives(w.s, w.ctx);
+    expect(w.s.outcome).toBe('lost');
+    expect(lossReason(w.s)).toBe('empty');
+  });
+
   it('when a main goal can no longer be reached: its year has passed', () => {
     // The old trap: the player could play on for years towards a win that was out of reach.
     const w = goalWorld({ k: 'before', year: 2, goal: { k: 'population', n: 50 } }, { lastYear: 10 });

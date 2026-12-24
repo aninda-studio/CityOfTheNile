@@ -30,6 +30,7 @@ import {
   GOOD_IDS,
   type GoodId,
   K,
+  type LabourCategory,
   type SimContext,
   Terrain,
 } from '../core';
@@ -210,6 +211,13 @@ interface CardsRead {
   /** Buildings by the advice on their card, e.g. 'line.advicePlace:b.shrine'. */
   asks: Map<string, Building[]>;
 }
+
+/** Food and building get less than this share of the hands while the services take the rest: stranded. */
+const STRANDED_SHARE = 0.2;
+/** Days of food in store above which a stranded town builds and cuts reeds before it fishes. */
+const FED_FOR_NOW_DAYS = 60;
+/** The usual order comes back when the town has this share of the hands its services and makers ask for. */
+const RECOVERED_SHARE = 0.9;
 
 export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   const opt: StewardOptions = { ...CAREFUL, ...options };
@@ -552,23 +560,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return true;
   }
 
-  /**
-   * The first of the places that has a spot. On a bank wide enough, each place is first searched for
-   * a spot that leaves room for a dike all round: one building at the water's edge or against the
-   * reeds is a gap in the ring of every building that touches it.
-   */
+  /** The first of the places that has a spot. */
   function spotFor(type: BuildingId, wheres: Where[]): Spot | null {
-    const rule = see.def(type).placement;
-    const byTheWater = rule.besideWater === true || rule.besideWaterOrMarsh === true || rule.besideMarsh === true;
-    if (roomForDike(see.land)) {
-      for (const where of wheres) {
-        if (where.dikeRoom || where.apart) continue;
-        // A wharf stands in the water whatever is done: it keeps clear of its neighbours instead.
-        const careful = byTheWater ? { ...where, apart: true } : { ...where, dikeRoom: true };
-        const diked = findSpot(see.s, see.ctx, type, careful);
-        if (diked) return diked;
-      }
-    }
     for (const where of wheres) {
       const spot = findSpot(see.s, see.ctx, type, where);
       if (spot) return spot;
@@ -910,6 +903,39 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   }
 
   /**
+   * After a disaster a handful of people is left in a town built for hundreds, and its stores and
+   * shrines, which are served first, take every hand: nobody fishes, nobody builds, and the town
+   * never grows again (a valley lost nine years after one flood over the bank). While that is so the
+   * steward puts food and building first, and goes back to the usual order once the town has people
+   * for its services again.
+   */
+  function shareOutHands(): void {
+    const { workers, demand, assigned, priority } = see.s.labour;
+    const usual = priority.services < priority.food && priority.services < priority.building;
+    const makers = assigned.food + assigned.building;
+    const asked = demand.food + demand.building;
+    const stranded = workers >= 1 && makers < workers * STRANDED_SHARE && asked >= workers * 0.5;
+    const recovered = workers >= (demand.services + asked) * RECOVERED_SHARE;
+    if (usual ? !stranded : recovered) {
+      if (!usual) order(['services', 'food', 'building', 'crafts', 'works']);
+      return;
+    }
+    // With food in store the first need is homes for newcomers, and reeds and bricks to build them.
+    const fed = see.hud.foodDays >= FED_FOR_NOW_DAYS;
+    order(
+      fed
+        ? ['building', 'crafts', 'food', 'services', 'works']
+        : ['food', 'building', 'crafts', 'services', 'works'],
+    );
+  }
+
+  /** Sets the order in which the kinds of work are given hands, unless it is that already. */
+  function order(wanted: LabourCategory[]): void {
+    const now = see.s.labour.priority;
+    if (wanted.some((kind, i) => now[kind] !== i + 1)) see.send({ t: 'priority', order: wanted });
+  }
+
+  /**
    * Rests a great work when the bread runs out or food is short, and takes it up again when the
    * bakeries have caught up: a crew that is not paid works at half speed and ma'at pays for it.
    */
@@ -1211,6 +1237,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     holdFestival(see);
     learn(see);
     setCallUp(see);
+    shareOutHands();
     tendGreatWorks();
     mindWorkplaces(see, worksUnderWay().length > 0, worksStillNeed);
     trade(see);
