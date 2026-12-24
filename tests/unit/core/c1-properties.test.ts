@@ -176,7 +176,6 @@ function expectNoBadNumbers(value: unknown, path: string): void {
 const MAP_LIMITS: Record<(typeof MAP_ARRAYS)[number], number> = {
   terrain: 4,
   elev: 255,
-  fert: 100,
   wet: 100,
   water: 1,
   floodDays: 255,

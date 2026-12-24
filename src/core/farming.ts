@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Fields (technical design 5.5): sowing while the ground is damp, growth, harvest into the stores, waste
-// when a ripe crop stands too long, and the slow recovery of tired soil.
+// Fields (technical design 5.5): sowing while the ground is damp, growth, harvest into the stores, and
+// waste when a ripe crop stands too long.
+//
+// A crop uses nothing up. In a land without rain it lives on the water the flood left in the soil: one
+// crop a year did not exhaust land the flood covered, and land the flood missed could not be sown at
+// all. What a field gives depends on how wet its soil is when it is sown, and on nothing else.
 //
 // A field is a tile with a crop mark. Nothing here walks: the farm hands the labour step grants are
 // turned into labour-days and spent on tiles in index order, harvest before sowing.
@@ -19,7 +23,6 @@ import {
   type GoodId,
   type MapState,
   type SimContext,
-  Terrain,
 } from './types';
 
 /** Last day of the year on which seed still has time to ripen before the next flood. */
@@ -28,8 +31,6 @@ export const SOW_LAST_DAY = 200;
 const SPROUT_DAYS = 10;
 /** Sowing and harvest are each spread over about this many days, which sets the hands they ask for. */
 const FIELD_WORK_SPREAD = 15;
-/** Soil poorer than this recovers a little when it lies fallow. */
-const FALLOW_BELOW = 40;
 /** Harvest effects sent to the renderer in one day; more would only be noise. */
 const HARVEST_FX_MAX = 3;
 /** Moisture at which a seed gets everything it needs; drier ground gives less, down to half. */
@@ -43,7 +44,6 @@ const ACC_LOST_YEAR = 'harvestLostYear';
 // Tile codes read in the loops over the whole map, kept at hand so that those loops stay tight.
 const { Empty, Sown, Growing, Ripe, Stubble } = CropStage;
 const NO_CROP = Crop.None;
-const SOIL = Terrain.Soil;
 
 export interface FieldCounts {
   /** Every tile marked as a field. */
@@ -107,7 +107,7 @@ export function fieldDemand(s: GameState): number {
 export function yieldIfSown(map: MapState, tile: number): number {
   const base = map.crop[tile] === Crop.Flax ? K.flaxYield : K.grainYield;
   const damp = Math.max(0.5, Math.min(1, map.wet[tile] / FULL_YIELD_WET));
-  return Math.round(((10 * base * map.fert[tile]) / 100) * damp);
+  return Math.round(10 * base * damp);
 }
 
 // ---------------------------------------------------------------- growth
@@ -152,26 +152,15 @@ function growTile(s: GameState, tile: number): boolean {
   return left <= 0;
 }
 
-/**
- * Ages every crop and rests every bare tile: tired soil that lies bare and dry mends a little, slowly,
- * without the river's help. Returns the number of ripe tiles.
- */
+/** Ages every crop. Returns the number of ripe tiles. */
 function growAll(s: GameState): number {
   const map = s.map;
-  // The arrays are taken out of the map once: this loop runs over every tile, every day.
-  const { cropStage, terrain, fert, water } = map;
-  const day = s.day;
-  const recovery = K.fallowRecovery;
+  const cropStage = map.cropStage;
   let ripe = 0;
   let changed = false;
   for (let i = 0; i < cropStage.length; i++) {
     const stage = cropStage[i];
-    if (stage === Empty || stage === Stubble) {
-      if (fert[i] < FALLOW_BELOW && terrain[i] === SOIL && water[i] === 0) {
-        fert[i] += slowStep(day + i, recovery);
-      }
-      continue;
-    }
+    if (stage === Empty || stage === Stubble) continue;
     if (growTile(s, i)) changed = true;
     if (cropStage[i] === Ripe) ripe += 1;
   }
@@ -231,7 +220,6 @@ function sowTile(map: MapState, tile: number): void {
   map.cropYield[tile] = Math.min(255, yieldIfSown(map, tile));
   map.cropStage[tile] = Sown;
   map.cropAge[tile] = 0;
-  map.fert[tile] = Math.max(0, map.fert[tile] - K.cropFertilityUse);
 }
 
 /** Spends labour-days on sowable tiles in index order. Returns what is left. */

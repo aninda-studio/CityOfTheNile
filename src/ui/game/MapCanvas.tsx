@@ -29,6 +29,8 @@ export interface MapLook {
 export interface MapHandle {
   /** Brings a tile into the part of the map that an open sheet leaves free. */
   showTile(tx: number, ty: number): void;
+  /** Points the thing in hand at the middle of the clear part of the map again (the bars have changed). */
+  aim(): void;
   /** Draws one frame now, as the frame loop does (the self-test asks for this). */
   drawFrame(): void;
   /** Where a tile's centre is on the screen, in CSS pixels. */
@@ -56,8 +58,8 @@ const FRAME_MS_MAX = 250;
 const GLIDE_MS = 180;
 /** How often the sound is told what the scene is. */
 const SCENE_EVERY_MS = 500;
-/** When a card is opened, its tile is brought to this share of the free part of the map. */
-const FREE_SHARE = 0.3;
+/** A tile counts as in view only if it is this far inside the clear part of the map. */
+const VIEW_MARGIN = 40;
 
 /** Which map effect, if any, answers an effect from the simulation (see docs/design/notes/render.md). */
 const EFFECT_OF: Partial<Record<Fx['k'], EffectKind>> = {
@@ -120,10 +122,40 @@ export function MapCanvas(props: MapCanvasProps) {
 
     const width = () => canvas.clientWidth;
     const height = () => canvas.clientHeight;
+    /** The canvas's box on the page, and the play screen it lies in. */
+    const place = () => ({ root: canvas.parentElement, box: canvas.getBoundingClientRect() });
 
-    /** Points the ghost at the tile in the middle of the map. */
+    /**
+     * The part of the map that nothing covers, in CSS pixels of the canvas: under the top strip,
+     * above the bar at the foot and, with `sheets`, clear of an open sheet as well.
+     */
+    function clearPart(sheets: boolean): { left: number; top: number; right: number; bottom: number } {
+      const { root, box } = place();
+      const strip = root?.querySelector('.top-strip')?.getBoundingClientRect();
+      const bar = root?.querySelector('.bottom-bar, .placing-bar')?.getBoundingClientRect();
+      const sheet = sheets ? root?.querySelector('.sheet')?.getBoundingClientRect() : undefined;
+      const part = {
+        left: 0,
+        top: strip ? strip.bottom - box.top : 0,
+        right: box.width,
+        bottom: bar ? bar.top - box.top : box.height,
+      };
+      // A sheet stands at the right when the phone is on its side, and rises from the foot otherwise.
+      if (sheet && width() > height()) part.right = Math.min(part.right, sheet.left - box.left);
+      else if (sheet) part.bottom = Math.min(part.bottom, sheet.top - box.top);
+      return part;
+    }
+
+    /** Where the thing in hand stands on the screen: the middle of the map between the bars. */
+    function focus(): { x: number; y: number } {
+      const part = clearPart(false);
+      return { x: (part.left + part.right) / 2, y: (part.top + part.bottom) / 2 };
+    }
+
+    /** Points the ghost at the tile in the middle of the clear part of the map. */
     function aim(): void {
-      const centre = renderer.tileAt(width() / 2, height() / 2);
+      const at = focus();
+      const centre = renderer.tileAt(at.x, at.y);
       placement.aim(centre.x, centre.y);
     }
 
@@ -225,7 +257,8 @@ export function MapCanvas(props: MapCanvasProps) {
     const binding = attachGestures(canvas, {
       tap(x, y) {
         const tile = renderer.tileAt(x, y);
-        if (placement.view().mode === 'building') bring(tile.x, tile.y, width() / 2, height() / 2);
+        const at = focus();
+        if (placement.view().mode === 'building') bring(tile.x, tile.y, at.x, at.y);
         else if (placement.view().mode === 'idle') latest.current.onTap(tile.x, tile.y);
       },
       pan(dx, dy) {
@@ -265,15 +298,16 @@ export function MapCanvas(props: MapCanvasProps) {
 
     handle.current = {
       showTile(tx, ty) {
-        const landscape = width() > height();
-        const sheet = document.querySelector<HTMLElement>('.sheet');
-        // The part of the map a sheet leaves free: above it when upright, left of it on the side.
-        const freeW = landscape && sheet ? width() - sheet.offsetWidth : width();
-        const freeH = !landscape && sheet ? height() - sheet.offsetHeight : height();
+        const part = clearPart(true);
         const at = renderer.screenOf(tx, ty);
-        const inView = at.x > 48 && at.x < freeW - 48 && at.y > 96 && at.y < freeH - 48;
-        if (!inView) bring(tx, ty, freeW / 2, Math.max(96, freeH * (landscape ? 0.5 : 1 - FREE_SHARE)));
+        const inView =
+          at.x > part.left + VIEW_MARGIN &&
+          at.x < part.right - VIEW_MARGIN &&
+          at.y > part.top + VIEW_MARGIN &&
+          at.y < part.bottom - VIEW_MARGIN;
+        if (!inView) bring(tx, ty, (part.left + part.right) / 2, (part.top + part.bottom) / 2);
       },
+      aim,
       drawFrame: draw,
       screenOf: (tx, ty) => renderer.screenOf(tx, ty),
       renderer: () => renderer,
@@ -292,6 +326,11 @@ export function MapCanvas(props: MapCanvasProps) {
       renderer.destroy();
     };
   }, [services, placement, handle, latest]);
+
+  // The bar at the foot changes height when something is taken in hand, and with it the middle of
+  // the clear part of the map: the ghost is pointed there again once the bar has been drawn.
+  const mode = placement.view().mode;
+  useEffect(() => handle.current?.aim(), [mode, handle]);
 
   return <canvas ref={canvasRef} class="map-canvas" />;
 }

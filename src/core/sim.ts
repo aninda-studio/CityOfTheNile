@@ -49,6 +49,15 @@ const FIRST_HOME_PEOPLE = 4;
 const FIRST_HOMES_WITHIN = 10;
 /** The longest road, in tiles, laid to join one of the first homes to the others. */
 const FIRST_ROAD_MAX = 14;
+/** Length of the first street, in tiles, from the town centre's yard away from the river. */
+const FIRST_STREET = 6;
+/**
+ * What a plot for a first home loses for the floods that reach it, on the scale of ten points for each
+ * tile it lies from the town centre: ground flooded in about one year in six is the last resort, and
+ * ground flooded in one year in forty is worth a walk of four tiles to avoid.
+ */
+const FLOODED_OFTEN = 1000;
+const FLOODED_SELDOM = 40;
 /** The most effects kept from one day; the app clears the list after each step. */
 const FX_MAX = 64;
 
@@ -89,6 +98,37 @@ function layYard(map: MapState, b: Building): void {
     for (let x = b.x - 1; x <= b.x + b.w; x++) {
       if (inMap(map, x, y) && canTakeRoad(map, idx(map, x, y))) map.feature[idx(map, x, y)] = Feature.Road;
     }
+  }
+  map.rev += 1;
+}
+
+/** Steps along the row from (x, y) to the river in the direction `step`, or a large number if it is not there. */
+function stepsToRiver(map: MapState, x: number, y: number, step: number): number {
+  for (let tx = x, n = 0; inMap(map, tx, y); tx += step, n++) {
+    if (map.terrain[idx(map, tx, y)] === Terrain.Water) return n;
+  }
+  return map.w * 2;
+}
+
+/**
+ * Lays the first street: from the middle of the town centre's yard straight away from the river. The
+ * centre stands at the water's edge, on a mound hardly wider than itself and its first homes; without
+ * a street kept open through them, the homes could wall the centre in against the water, and nothing
+ * built later could be reached from it.
+ */
+function layFirstStreet(map: MapState, centre: Building): void {
+  const y = centre.y + (centre.h >> 1);
+  const west = stepsToRiver(map, centre.x, y, -1);
+  const east = stepsToRiver(map, centre.x + centre.w - 1, y, 1);
+  const step = west > east ? -1 : 1;
+  // The yard takes the first tile beyond the centre; the street starts after it.
+  const from = step > 0 ? centre.x + centre.w + 1 : centre.x - 2;
+  for (let n = 0; n < FIRST_STREET; n++) {
+    const x = from + n * step;
+    if (!inMap(map, x, y)) break;
+    const i = idx(map, x, y);
+    if (!canTakeRoad(map, i) || map.terrain[i] === Terrain.Marsh || map.water[i] === 1) break;
+    map.feature[i] = Feature.Road;
   }
   map.rev += 1;
 }
@@ -145,7 +185,7 @@ function pathBack(from: Map<number, number>, end: number): number[] {
 interface Plot {
   x: number;
   y: number;
-  /** Lower is better: water within reach first, then safe from the flood, then near the centre. */
+  /** Lower is better: water within reach first, then out of the usual floods, then near the centre. */
   score: number;
 }
 
@@ -168,8 +208,12 @@ function homePlots(s: GameState, ctx: SimContext, centre: Building): Plot[] {
   const map = s.map;
   const size = ctx.content.buildings.house.w;
   const sills = floodSills(map);
-  // Ground that a flood two spreads above the usual would reach is no place for the first homes.
-  const fear = (ctx.mission.flood.mean + 2 * ctx.mission.flood.spread) * QC;
+  // Ground that a flood one spread above the usual would reach is no place for the first homes. Ground
+  // that only a flood two spreads above it reaches (the crest of the river bank) is where villages
+  // stood: it is taken after the mound, but before a place a long walk away across the fields.
+  const { mean, spread } = ctx.mission.flood;
+  const often = (mean + spread) * QC;
+  const seldom = (mean + 2 * spread) * QC;
   const plots: Plot[] = [];
   const reach = FIRST_HOMES_WITHIN;
   for (let y = centre.y - reach - size; y <= centre.y + centre.h + reach; y++) {
@@ -181,11 +225,12 @@ function homePlots(s: GameState, ctx: SimContext, centre: Building): Plot[] {
       if (gap < 2 || !plotFree(map, x, y, size)) continue;
       const spot = makeBuilding(ctx.content, 0, 'house', x, y);
       const dry = inReach(ctx, 'water', reachOfBuilding(s, ctx, spot, 'water')) ? 0 : 1;
-      let risky = 0;
+      let lowest = 255;
       for (let ty = y; ty < y + size; ty++) {
-        for (let tx = x; tx < x + size; tx++) if (sills[idx(map, tx, ty)] < fear) risky = 1;
+        for (let tx = x; tx < x + size; tx++) lowest = Math.min(lowest, sills[idx(map, tx, ty)]);
       }
-      plots.push({ x, y, score: dry * 10000 + risky * 1000 + gap * 10 + Math.min(9, gapX + gapY) });
+      const risk = lowest < often ? FLOODED_OFTEN : lowest < seldom ? FLOODED_SELDOM : 0;
+      plots.push({ x, y, score: dry * 10000 + risk + gap * 10 + Math.min(9, gapX + gapY) });
     }
   }
   // The sort is stable, so equal plots keep their map order and the layout is the same every time.
@@ -198,6 +243,7 @@ function placeFirstHomes(s: GameState, ctx: SimContext, centre: Building): void 
   const size = ctx.content.buildings.house.w;
   let waiting = Math.max(0, Math.floor(ctx.mission.start.people));
   layYard(map, centre);
+  layFirstStreet(map, centre);
   ensureCache(s, ctx);
   for (const plot of homePlots(s, ctx, centre)) {
     if (waiting <= 0) break;

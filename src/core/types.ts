@@ -228,7 +228,6 @@ export interface MapState {
   h: number;
   terrain: Uint8Array; // TerrainId
   elev: Uint8Array; // height in quarter cubits above river low water
-  fert: Uint8Array; // fertility 0..100 (meaningful on soil)
   wet: Uint8Array; // soil moisture 0..100
   water: Uint8Array; // 1 if under water today (river tiles are always 1)
   floodDays: Uint8Array; // days under water in the current flood year, capped at 255

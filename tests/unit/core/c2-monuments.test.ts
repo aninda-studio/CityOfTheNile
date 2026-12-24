@@ -346,7 +346,7 @@ describe('great works: stages and completion', () => {
     const b = site(w, 'mastaba', 10, 10, {
       stage: FACADE,
       stageWork: 590,
-      delivered: { mudbrick: 200, limestone: 20 },
+      delivered: { mudbrick: 200, wood: 10, reeds: 40 },
     });
     expect(w.s.maat.lasting).toBe(0);
     day(w);
@@ -363,7 +363,7 @@ describe('great works: stages and completion', () => {
     site(w, 'mastaba', 10, 10, {
       stage: FACADE,
       stageWork: 590,
-      delivered: { mudbrick: 200, limestone: 20 },
+      delivered: { mudbrick: 200, wood: 10, reeds: 40 },
     });
     day(w);
     const rations = w.s.stock.rations;
@@ -375,7 +375,8 @@ describe('great works: stages and completion', () => {
 
   it('builds a whole mastaba from a full store', () => {
     const w = works();
-    Object.assign(w.s.stock, { mudbrick: 1000, wood: 10, limestone: 20 });
+    // Brick, wood and reed matting: the mastaba has no stone in it (ruling after the fact-check).
+    Object.assign(w.s.stock, { mudbrick: 1000, wood: 20, reeds: 40 });
     const b = site(w);
     let days = 0;
     while (b.built < 1 && days < 400) {
@@ -385,7 +386,7 @@ describe('great works: stages and completion', () => {
     expect(b.built).toBe(1);
     expect(fxCount(w.s, 'stage')).toBe(3);
     expect(w.s.stock.mudbrick).toBeCloseTo(0);
-    // 3000 labour-days of building and 1030 units to haul, with forty hands.
+    // 3000 labour-days of building and 1060 units to haul, with forty hands.
     expect(days).toBeGreaterThan(3000 / MASTABA_CREW);
     expect(days).toBeLessThan(120);
   });

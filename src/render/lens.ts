@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Map lenses: a tint laid over the map to answer one question at a glance. Where would a flood of this
-// height reach? How fertile is the soil? Where is the ground damp, and where can a home fetch water?
-// What lies within reach of the market?
+// height reach? Where is the ground damp, and where can a home fetch water? What lies within reach of
+// the market?
 //
 // Colour is never the only signal. Every lens steps in brightness from one class to the next, and the
 // classes a player must not confuse also differ in pattern (hatching, waves, dots), so the lenses read
@@ -30,8 +30,7 @@ const UNREACHED = 65535;
 /** Class 0 is always "leave this tile alone". */
 export const FLOOD_COVERED = 1;
 export const FLOOD_DRY = 2;
-/** Fertility and moisture come in four bands, 1 (least) to 4 (most); 5 marks ground that is not soil. */
-export const NOT_SOIL = 5;
+/** Moisture comes in four bands, 1 (driest) to 4 (wettest). */
 /** Added to a moisture band where a home could fetch water. */
 export const WATER_NEAR = 8;
 export const REACH_IN = 1;
@@ -40,11 +39,6 @@ export const REACH_OUT = 3;
 
 /** How far beyond reach still counts as "far" rather than "out of reach": half as far again. */
 const FAR_FACTOR = 1.5;
-
-/** 1 poor (below 25), 2 thin, 3 good, 4 rich (75 and over). */
-export function fertilityBand(fert: number): number {
-  return fert >= 75 ? 4 : fert >= 50 ? 3 : fert >= 25 ? 2 : 1;
-}
 
 /** 1 dry, 2 drying, 3 damp enough to sow, 4 soaked. */
 export function moistureBand(wet: number): number {
@@ -78,13 +72,6 @@ function classifyFlood(out: Uint8Array, map: MapState, cubits: number): void {
   const covered = floodReachAt(map, cubits);
   for (let i = 0; i < out.length; i++) {
     out[i] = map.terrain[i] === Terrain.Water ? 0 : covered[i] ? FLOOD_COVERED : FLOOD_DRY;
-  }
-}
-
-function classifyFertility(out: Uint8Array, map: MapState): void {
-  for (let i = 0; i < out.length; i++) {
-    const t = map.terrain[i];
-    out[i] = t === Terrain.Water ? 0 : t === Terrain.Soil ? fertilityBand(map.fert[i] ?? 0) : NOT_SOIL;
   }
 }
 
@@ -147,7 +134,6 @@ export function classifyLens(
   reach: ReachId,
 ): void {
   if (lens === 'flood') classifyFlood(out, s.map, level);
-  else if (lens === 'fertility') classifyFertility(out, s.map);
   else if (lens === 'water') classifyWater(out, s, ctx);
   else if (lens === 'reach') classifyReach(out, s, ctx, reach);
   else out.fill(0);
@@ -173,17 +159,10 @@ const look = (value: number, fill: string | null, hatch: Hatch = 'none', mask = 
   hatch,
 });
 
-/** Brightness falls from dry to covered, rises with fertility, falls with moisture, falls with distance. */
+/** Brightness falls from dry to covered, falls with moisture, falls with distance. */
 const LOOKS: Record<Lens, readonly Look[]> = {
   none: [],
   flood: [look(FLOOD_COVERED, 'rgba(18,62,140,0.52)', 'waves'), look(FLOOD_DRY, 'rgba(255,246,214,0.5)')],
-  fertility: [
-    look(1, 'rgba(70,24,16,0.62)', 'cross'),
-    look(2, 'rgba(150,92,36,0.52)', 'diag'),
-    look(3, 'rgba(176,196,70,0.48)'),
-    look(4, 'rgba(226,255,140,0.6)'),
-    look(NOT_SOIL, 'rgba(34,32,36,0.36)'),
-  ],
   water: [
     look(1, 'rgba(255,238,196,0.42)'),
     look(2, 'rgba(150,200,214,0.48)'),

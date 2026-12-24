@@ -3,7 +3,8 @@
 // Tunable numbers for the simulation. Balance work changes this file and the content tables, not the
 // formulas. Heights are in cubits here; code converts to quarter cubits (QC) where it touches the map.
 
-export const SAVE_VERSION = 1;
+/** 2: moisture is all the map keeps about a tile's soil; an older save holds an array this game has not. */
+export const SAVE_VERSION = 2;
 
 /** Quarter cubits per cubit: map heights are stored as integers in this unit. */
 export const QC = 4;
@@ -26,7 +27,7 @@ export const K = {
   dikeBreachDamage: 34, // condition lost per day while overtopped
   canalBed: 6, // a canal's bed lies this far below the ground it was dug through
   canalSeep: 2, // tiles within this distance of a canal carrying water are moistened
-  siltPerDay: 3, // fertility gained per day under water
+  soakPerDay: 5, // moisture the ground takes up per day under water: soaked through after 20 days
   wetDecay: 0.45, // moisture lost per day once dry
   shadufRadius: 3,
   shadufWet: 70,
@@ -42,10 +43,8 @@ export const K = {
   growDays: 105, // days from sowing to ripe
   ripeGrace: 30, // days a ripe crop stands before it starts to waste
   ripeLoss: 0.03, // share of the yield lost per day after that
-  grainYield: 6, // units from one tile at fertility 100
+  grainYield: 6, // units from one tile sown in soil that is wet through
   flaxYield: 4,
-  cropFertilityUse: 30, // fertility a crop takes
-  fallowRecovery: 0.02, // fertility regained per day by an unflooded, unplanted tile, up to 40
   oxPloughSowFactor: 0.6,
 
   // ---- people

@@ -33,11 +33,16 @@ const FLOOD_SAFE = K.floodMax * QC;
 const RIDGE_WIDTH = 2;
 /** Tiles of rock a bank must show, by the mission's widths, to be counted on for stone. */
 const ROCK_ROOM = 5;
+/**
+ * The lowest crest of a river bank, in cubits. The highest is three quarters of a cubit more, so that a
+ * flood of 18.5 cubits stands over every crest and one of 17.5 over none.
+ */
+const CREST_LOW = 17.5;
 /** The tiles of a river bank that fall from its crest to the basin, when the bank has room for them. */
 const BANK_SLOPE = 2;
 /** Every row keeps at least this much basin behind its bank, so that the basins join along the valley. */
 const BASIN_MIN = 2;
-/** The settlement's mound: how far its centre lies from the water, and how far its edge from its centre. */
+/** The settlement's mound: how far its middle lies from the water, and how far it runs along the valley. */
 const MOUND_FROM_WATER = 4;
 const MOUND_REACH = 6;
 /** Flood channels come about this far apart along the valley, in tiles. */
@@ -96,14 +101,12 @@ interface Side {
   desert: Int16Array;
   /** Width of the back marsh at the desert's foot. */
   marsh: Int16Array;
-  /** 1 in the rows an old flood channel runs along. */
-  channel: Uint8Array;
 }
 
 /** Where the first settlement's mound is raised. */
 interface Settlement {
   west: boolean;
-  cx: number;
+  /** The row of its middle. */
   cy: number;
 }
 
@@ -122,6 +125,8 @@ interface Layout {
   /** Width of the reeds in the middle of a delta's island, seen from each branch. */
   islandMarsh: [Int16Array, Int16Array];
   band: Uint8Array;
+  /** 1 on the tiles of the old flood channels. */
+  channel: Uint8Array;
   /** 1 on tiles kept clear of groves (the first settlement's mound). */
   reserved: Uint8Array;
 }
@@ -357,16 +362,50 @@ function channelRows(lay: Layout, side: Side, home: Settlement): number[] {
   return rows;
 }
 
-/** Marks the rows of the flood channels on each side that has a plain worth the name. */
+/** The row an old channel would be in, `dist` tiles from the water: its own row, or one to either side. */
+function channelDrift(lay: Layout, lane: number, dist: number): number {
+  return clamp(Math.round((noise1(lay.seed, lane, dist, 4) - 0.5) * 4), -1, 1);
+}
+
+/**
+ * Marks one flood channel. It cuts straight through the bank from the water in row `y`, then crosses
+ * the basin to the desert's foot, stepping a row north or south here and there as an old watercourse
+ * does. With `wide`, the row to the south is channel too.
+ */
+function traceChannel(lay: Layout, side: Side, y: number, wide: boolean): void {
+  const { w, h } = lay.p;
+  const water = side.west ? lay.westLo[y] : lay.eastHi[y];
+  const lane = 70 + y * 2 + (side.west ? 0 : 1);
+  const last = h - (wide ? 3 : 2);
+  let row = y;
+  for (let dist = 1; ; dist++) {
+    const x = side.west ? water - dist : water + dist;
+    if (x < 0 || x >= w) return;
+    const rows = [row];
+    if (dist > side.bank[y] + 1) {
+      const want = clamp(y + channelDrift(lay, lane, dist), Math.min(y, 1), Math.max(y, last));
+      // One row at a time, with both rows open where it steps, so that the water has a way through.
+      if (want !== row) rows.push(row + Math.sign(want - row));
+      row = rows[rows.length - 1];
+    }
+    if (wide) rows.push(Math.max(...rows) + 1);
+    for (const r of rows) {
+      // The channel ends where it leaves the plain of the row it has strayed into.
+      const from = side.west ? lay.westLo[r] - x : x - lay.eastHi[r];
+      if (from < 1 || from > side.plain[r]) return;
+    }
+    for (const r of rows) lay.channel[r * w + x] = 1;
+  }
+}
+
+/** Marks the flood channels on each side that has a plain worth the name. */
 function layChannels(lay: Layout, home: Settlement): void {
   for (const side of [lay.westSide, lay.eastSide]) {
     const plain = side.west ? lay.p.plainWest : lay.p.plainEast;
     if (plain < 3) continue;
     for (const y of channelRows(lay, side, home)) {
-      side.channel[y] = 1;
-      const beside = y + 1;
-      const clear = side.west !== home.west || Math.abs(beside - home.cy) > MOUND_REACH + 1;
-      if (plain >= WIDE_PLAIN && beside <= lay.p.h - 2 && clear) side.channel[beside] = 1;
+      const clear = side.west !== home.west || Math.abs(y + 1 - home.cy) > MOUND_REACH + 2;
+      traceChannel(lay, side, y, plain >= WIDE_PLAIN && y + 1 <= lay.p.h - 2 && clear);
     }
   }
 }
@@ -388,7 +427,7 @@ function paintRiverBank(map: MapState, lay: Layout, side: Side, i: number, y: nu
   if (dist <= crest) {
     // The crest is level across; a slow swell along the valley decides where it is higher and lower.
     const swell = noise1(lay.seed, side.west ? 40 : 41, y, 23);
-    setTile(map, lay, i, Terrain.Soil, 17.5 + 0.7 * swell + 0.3 * bump, Band.Crest);
+    setTile(map, lay, i, Terrain.Soil, CREST_LOW + 0.55 * swell + 0.3 * bump, Band.Crest);
     return;
   }
   const step = dist - crest;
@@ -429,7 +468,7 @@ function paintDesert(map: MapState, lay: Layout, i: number, y: number, beyond: n
 function paintSide(map: MapState, lay: Layout, side: Side, i: number, y: number, dist: number): void {
   const plain = side.plain[y];
   if (dist > plain) paintDesert(map, lay, i, y, dist - plain, side.desert[y]);
-  else if (side.channel[y] === 1)
+  else if (lay.channel[i] === 1)
     setTile(map, lay, i, Terrain.Marsh, 8 + rough(lay.seed, i % map.w, y), Band.Channel);
   else if (dist <= side.bank[y]) paintRiverBank(map, lay, side, i, y, dist);
   else paintBasin(map, lay, side, i, y, dist - side.bank[y]);
@@ -447,7 +486,7 @@ function paintIsland(map: MapState, lay: Layout, i: number, x: number, y: number
   const middle = Math.ceil(wide / 2);
   const bump = rough(lay.seed, x, y);
   if (dist <= 1) {
-    setTile(map, lay, i, Terrain.Soil, 12.75 + (bump - 0.5), Band.Island);
+    setTile(map, lay, i, Terrain.Soil, 11.5 + (bump - 0.5), Band.Island);
     return;
   }
   const reeds = wide >= 7 ? lay.islandMarsh[fromWest <= fromEast ? 0 : 1][y] : 0;
@@ -455,7 +494,7 @@ function paintIsland(map: MapState, lay: Layout, i: number, x: number, y: number
     setTile(map, lay, i, Terrain.Marsh, 9 + bump * 0.5, Band.Island);
     return;
   }
-  const height = clamp(12 - 0.4 * (dist - 2) + (bump - 0.5) * 0.8, 10.5, 12.5);
+  const height = clamp(11.25 - 0.3 * (dist - 2) + (bump - 0.5) * 0.8, 10, 11.5);
   setTile(map, lay, i, Terrain.Soil, height, Band.Island);
 }
 
@@ -558,36 +597,33 @@ function startsWest(p: MapGenParams): boolean {
  * flood channels must keep clear of it.
  */
 function siteSettlement(lay: Layout, dice: Dice): Settlement {
-  const { w, h } = lay.p;
-  const west = startsWest(lay.p);
+  const h = lay.p.h;
   const along = lay.p.shape === 'delta' ? 0.62 : 0.5;
   const cy = clamp(
     Math.round(h * along + (rand(dice) - 0.5) * h * 0.08),
     Math.min(6, h >> 1),
     Math.max(h - 7, h >> 1),
   );
-  // Measure from the nearest water in any row the mound touches, so that a bend cannot drown its core.
-  let water = west ? w : -1;
-  for (let y = Math.max(0, cy - 5); y <= Math.min(h - 1, cy + 5); y++) {
-    water = west ? Math.min(water, lay.westLo[y]) : Math.max(water, lay.eastHi[y]);
-  }
-  const cx = clamp(west ? water - MOUND_FROM_WATER : water + MOUND_FROM_WATER, 2, w - 3);
-  return { west, cx, cy };
+  return { west: startsWest(lay.p), cy };
 }
 
 /**
  * Raises the mound the first settlement stands on: a broad, low mound of old silt on the river bank,
  * with a core beyond the reach of any flood. It guarantees that every map has somewhere safe to begin.
+ * The mound is measured from the water in each row, so it follows the bank round a bend and always
+ * stands at the water's edge.
  */
 function raiseSettlementMound(map: MapState, lay: Layout, dice: Dice, home: Settlement): void {
   const { w, h } = map;
-  const { cx, cy } = home;
+  const { west, cy } = home;
   const rx = 3.7 + rand(dice) * 0.5;
   const ry = 4.3 + rand(dice) * 0.6;
   for (let y = Math.max(0, cy - MOUND_REACH); y <= Math.min(h - 1, cy + MOUND_REACH); y++) {
-    for (let x = Math.max(0, cx - 5); x <= Math.min(w - 1, cx + 5); x++) {
+    for (let dist = 1; dist <= MOUND_FROM_WATER + 5; dist++) {
+      const x = west ? lay.westLo[y] - dist : lay.eastHi[y] + dist;
+      if (x < 0 || x >= w) break;
       const i = y * w + x;
-      const e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+      const e = ((dist - MOUND_FROM_WATER) / rx) ** 2 + ((y - cy) / ry) ** 2;
       if (map.terrain[i] === Terrain.Water || e >= 0.85 + 0.3 * noise2(lay.seed + 404, x, y, 3)) continue;
       const top = Math.max(map.elev[i], e < 0.6 ? FLOOD_SAFE : DRY + 1);
       // Reeds and bare rock give way; sand stays sand where the mound runs into the desert.
@@ -785,7 +821,6 @@ function newSide(west: boolean, h: number): Side {
     bank: new Int16Array(h),
     desert: new Int16Array(h),
     marsh: new Int16Array(h),
-    channel: new Uint8Array(h),
   };
 }
 
@@ -802,6 +837,7 @@ function newLayout(p: MapGenParams, seed: number): Layout {
     eastSide: newSide(false, p.h),
     islandMarsh: [rows(), rows()],
     band: new Uint8Array(p.w * p.h),
+    channel: new Uint8Array(p.w * p.h),
     reserved: new Uint8Array(p.w * p.h),
   };
 }

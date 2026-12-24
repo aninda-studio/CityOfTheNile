@@ -61,8 +61,8 @@ export const WATER_DEEP = mix(PAL.river, PAL.riverDeep, 0.75);
 /** The wet line where land meets the river. */
 export const BANK_LINE = mix(PAL.silt, PAL.ink, 0.4);
 
-/** Tone index for a soil tile: fertility counts for most, moisture for the rest. */
-export function soilTone(fert: number, wet: number): number {
-  const richness = (fert * 0.62 + wet * 0.38) / 100;
-  return Math.max(0, Math.min(SOIL_TONES.length - 1, Math.round(richness * (SOIL_TONES.length - 1))));
+/** Tone index for a soil tile: the wetter the soil, the darker (moisture 0 to 100). */
+export function soilTone(wet: number): number {
+  const dampness = wet / 100;
+  return Math.max(0, Math.min(SOIL_TONES.length - 1, Math.round(dampness * (SOIL_TONES.length - 1))));
 }

@@ -95,14 +95,14 @@ export function cellSignature(map: MapState, x0: number, y0: number, size: numbe
 
 /**
  * What the ground art shows of a soil tile's slowly changing values, in a few bits: the tone of the
- * soil (from fertility and moisture), how far a growing crop has come, and whether an empty field is
+ * soil (from its moisture), how far a growing crop has come, and whether an empty field is
  * damp enough to sow. These move without `map.rev` or `cropRev` moving, so the cache looks again every
  * few days (see `SOIL_CHECK_DAYS`).
  */
 function soilLook(map: MapState, i: number): number {
   if (map.terrain[i] !== Terrain.Soil) return 0;
   const wet = map.wet[i] ?? 0;
-  const tone = soilTone(map.fert[i] ?? 0, wet);
+  const tone = soilTone(wet);
   if (!map.crop[i]) return tone;
   const stage = map.cropStage[i];
   const growing = stage === CropStage.Growing ? growthStep(map.cropAge[i] ?? 0) : 0;

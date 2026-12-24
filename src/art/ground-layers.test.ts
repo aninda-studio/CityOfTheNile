@@ -67,7 +67,6 @@ function valley(): MapState {
       else if (x === 2) set(map, x, y, Terrain.Marsh, 7);
       else if (x < 8) {
         const i = set(map, x, y, Terrain.Soil, x === 5 && y === 4 ? 20 : 12);
-        map.fert[i] = 40 + x * 8;
         map.wet[i] = y * 12;
       } else if (x < 10) set(map, x, y, Terrain.Sand, 18 + x);
       else set(map, x, y, Terrain.Rock, 30 + y);
@@ -127,12 +126,13 @@ describe('ground tones', () => {
     expect(mix('#102030', '#304050', 0.5)).toBe('#203040');
   });
 
-  it('gives richer and wetter soil a darker tone, never out of range', () => {
-    expect(soilTone(0, 0)).toBe(0);
-    expect(soilTone(100, 100)).toBe(SOIL_TONES.length - 1);
-    for (let fert = 0; fert < 100; fert += 10) {
-      expect(soilTone(fert + 10, 50)).toBeGreaterThanOrEqual(soilTone(fert, 50));
-      expect(soilTone(50, fert + 10)).toBeGreaterThanOrEqual(soilTone(50, fert));
+  it('gives wetter soil a darker tone, never out of range', () => {
+    expect(soilTone(0)).toBe(0);
+    expect(soilTone(100)).toBe(SOIL_TONES.length - 1);
+    expect(soilTone(-5)).toBe(0);
+    expect(soilTone(180)).toBe(SOIL_TONES.length - 1);
+    for (let wet = 0; wet < 100; wet += 10) {
+      expect(soilTone(wet + 10)).toBeGreaterThanOrEqual(soilTone(wet));
     }
   });
 });

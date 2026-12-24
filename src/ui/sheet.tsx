@@ -33,11 +33,15 @@ export interface SheetProps {
 export function Sheet(props: SheetProps) {
   const { title, onClose, modal, locked, raised, compact, subtitle, footer, name, children } = props;
   const services = useServices();
-  useBack(services?.native ?? getNative(), () => {
-    if (!locked) onClose();
-    // A locked sheet still uses the press: nothing behind it may be reached.
-    return true;
-  });
+  useBack(
+    services?.native ?? getNative(),
+    () => {
+      if (!locked) onClose();
+      // A locked sheet still uses the press: nothing behind it may be reached.
+      return true;
+    },
+    'sheet',
+  );
   const classes = ['sheet', raised ? 'sheet-raised' : '', compact ? 'sheet-compact' : '']
     .filter(Boolean)
     .join(' ');

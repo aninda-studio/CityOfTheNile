@@ -107,7 +107,7 @@ describe('packing the map', () => {
     const l = land(flatMap(40, 30, 20));
     const map = l.s.map;
     // 1,200 tiles of one value: several full runs of 255 and a remainder.
-    map.fert.fill(70);
+    map.elev.fill(70);
     for (let i = 0; i < map.wet.length; i++) map.wet[i] = i % 7;
     map.bld[0] = 65535;
     map.bld[1] = 256;
@@ -144,6 +144,13 @@ describe('text that cannot be loaded', () => {
     expect(() => deserialize(newer)).toThrow(new RegExp(`save format ${SAVE_VERSION + 1}`));
     const older = good.replace(`{"v":${SAVE_VERSION},`, '{"v":0,');
     expect(() => deserialize(older)).toThrow(/different version of the game/);
+    // Format 1 kept a number for each tile that this game no longer has: such a save is refused
+    // with the same plain sentence, not half read.
+    expect(SAVE_VERSION).toBe(2);
+    const first = good.replace(`{"v":${SAVE_VERSION},`, '{"v":1,');
+    expect(() => deserialize(first)).toThrow(
+      'This saved game was made by a different version of the game (save format 1; this game reads format 2). It cannot be loaded.',
+    );
   });
 
   it('refuses text that is not a saved game', () => {

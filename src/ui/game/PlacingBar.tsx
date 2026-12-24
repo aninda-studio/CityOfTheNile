@@ -130,6 +130,16 @@ export function PlacingBar({ services, placement, view, options, ask }: PlacingB
     if (placement.undo()) feedback(services, 'tap', 'tick');
   }
 
+  function cancel(): void {
+    placement.cancel();
+    feedback(services, 'close');
+  }
+
+  function toggleMove(): void {
+    placement.setMoveMode(!view.moveMode);
+    feedback(services, 'tap', 'tick');
+  }
+
   return (
     <div class="placing-bar" data-bar="placing" data-mode={view.mode}>
       <div class="placing-hand">
@@ -148,28 +158,30 @@ export function PlacingBar({ services, placement, view, options, ask }: PlacingB
         ) : null}
       </div>
       <div class="placing-actions">
-        <button type="button" class="stack-btn" data-act="cancel" onClick={() => placement.cancel()}>
-          <Glyph id="cross" />
-          <span class="stack-label">{t('play.place.cancel')}</span>
-        </button>
-        <button type="button" class="stack-btn" data-act="undo" disabled={!view.canUndo} onClick={undo}>
-          <Glyph id="undo" />
-          <span class="stack-label">{t('play.place.undo')}</span>
-        </button>
-        {painting ? (
-          <button
-            type="button"
-            class={`stack-btn${view.moveMode ? ' on' : ''}`}
-            data-act="move"
-            role="switch"
-            aria-checked={view.moveMode}
-            aria-label={t(view.moveMode ? 'play.place.moveOn' : 'play.place.paintOn')}
-            onClick={() => placement.setMoveMode(!view.moveMode)}
-          >
-            <Glyph id="move" />
-            <span class="stack-label">{t('play.place.move')}</span>
+        <div class="placing-left">
+          <button type="button" class="stack-btn" data-act="cancel" onClick={cancel}>
+            <Glyph id="cross" />
+            <span class="stack-label">{t('play.place.cancel')}</span>
           </button>
-        ) : null}
+          <button type="button" class="stack-btn" data-act="undo" disabled={!view.canUndo} onClick={undo}>
+            <Glyph id="undo" />
+            <span class="stack-label">{t('play.place.undo')}</span>
+          </button>
+          {painting ? (
+            <button
+              type="button"
+              class={`stack-btn${view.moveMode ? ' on' : ''}`}
+              data-act="move"
+              role="switch"
+              aria-checked={view.moveMode}
+              aria-label={t(view.moveMode ? 'play.place.moveOn' : 'play.place.paintOn')}
+              onClick={toggleMove}
+            >
+              <Glyph id="move" />
+              <span class="stack-label">{t('play.place.move')}</span>
+            </button>
+          ) : null}
+        </div>
         <button
           type="button"
           class="btn primary placing-confirm"

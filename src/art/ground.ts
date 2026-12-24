@@ -98,8 +98,8 @@ function groundClass(map: MapState, x: number, y: number): number {
 
 function groundTone(map: MapState, cls: number, i: number): number {
   const elev = map.elev[i] ?? 0;
-  if (cls === G.Soil) return soilTone(map.fert[i] ?? 0, map.wet[i] ?? 0);
-  if (cls === G.Mound) return Math.max(0, soilTone(map.fert[i] ?? 0, map.wet[i] ?? 0) - 1);
+  if (cls === G.Soil) return soilTone(map.wet[i] ?? 0);
+  if (cls === G.Mound) return Math.max(0, soilTone(map.wet[i] ?? 0) - 1);
   if (cls === G.Sand) return clamp(Math.floor((elev - 68) / 9), 0, SAND_TONES.length - 1);
   if (cls === G.Rock) return clamp(Math.floor((elev - 112) / 20), 0, ROCK_TONES.length - 1);
   if (cls === G.Marsh) return elev < 30 ? 1 : 0;

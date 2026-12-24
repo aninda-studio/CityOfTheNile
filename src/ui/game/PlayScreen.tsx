@@ -212,11 +212,14 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
     markTile: open?.kind === 'ground' ? open.y * s.map.w + open.x : -1,
   };
 
-  const notice = !services.storage.available
-    ? t('play.notice.noStorage')
-    : hud.outcome !== 'playing'
-      ? t(`play.notice.over.${hud.outcome}`)
-      : null;
+  // A lost mission says why, in the core's own sentence.
+  const over =
+    hud.outcome === 'lost' && hud.lossReason
+      ? t(`log.lost.${hud.lossReason}`)
+      : hud.outcome !== 'playing'
+        ? t(`play.notice.over.${hud.outcome}`)
+        : null;
+  const notice = over ?? (services.storage.available ? null : t('play.notice.noStorage'));
 
   function sheet() {
     if (!open || !s || !ctx) return null;

@@ -155,7 +155,6 @@ export interface TileView {
   plan: number;
   /** Height in cubits. */
   height: number;
-  fertility: number;
   moisture: number;
   crop: number;
   cropStage: number;

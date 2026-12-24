@@ -141,7 +141,6 @@ function shapeRow(map: MapState, y: number): void {
       const marsh = fromBank < marshDepth(y, west);
       map.terrain[i] = marsh ? Terrain.Marsh : Terrain.Soil;
       map.elev[i] = marsh ? cubits(7 + fromBank) : cubits(11 + (6 * fromBank) / span + jitter * 0.6);
-      map.fert[i] = 45 + Math.floor(patchy(x, y, 1) * 35);
       map.wet[i] = marsh ? 100 : 10 + Math.floor(patchy(x, y, 2) * 35);
     }
   }
@@ -342,7 +341,7 @@ function laySeasonFields(map: MapState, season: SceneSeason): void {
   }
 }
 
-/** Soil the water does not stand on: as damp as the season leaves it, and silted by the last flood. */
+/** Soil the water does not stand on: as damp as the season leaves it. */
 function seasonSoil(map: MapState, look: SeasonLook): void {
   const [lo, hi] = look.wet;
   for (let i = 0; i < map.terrain.length; i++) {
@@ -350,9 +349,6 @@ function seasonSoil(map: MapState, look: SeasonLook): void {
     const x = i % map.w;
     const y = (i - x) / map.w;
     map.wet[i] = lo + Math.floor(patchy(x, y, 2) * (hi - lo));
-    // The mounds stand above the flood and get no silt.
-    if (look.flood === 0 && (map.elev[i] ?? 0) < cubits(17.5))
-      map.fert[i] = Math.min(100, (map.fert[i] ?? 0) + 28);
   }
 }
 
@@ -366,13 +362,10 @@ function flood(map: MapState, look: SeasonLook): void {
     if (!wet || map.terrain[i] === Terrain.Water) continue;
     map.floodDays[i] = 20;
     map.wet[i] = 100;
-    map.fert[i] = Math.min(100, (map.fert[i] ?? 0) + 30);
     // A standing crop that goes under is lost (technical design 5.1).
     if (map.crop[i]) map.cropStage[i] = CropStage.Empty;
   }
   seepFromCanals(map);
-  // One corner of the northern plain is worn out, to show the poorest band of the fertility lens.
-  for (let y = 0; y <= 4; y++) for (let x = 14; x <= 16; x++) map.fert[y * map.w + x] = 8 + ((x + y) % 5) * 3;
 }
 
 function seepFromCanals(map: MapState): void {

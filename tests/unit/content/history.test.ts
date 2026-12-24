@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The history notes and the list of sources. A machine cannot tell whether a sentence is true, but it
+// can see that every building, discovery, great work and good has a note, that a note fits on a
+// phone, and that none carries a tell-tale word of the myths the game has promised to keep out
+// (docs/research/egypt/08-sites-gazetteer-and-pitfalls.md, part D, and the designer's rulings).
+import { describe, expect, it } from 'vitest';
+import { CONTENT } from '../../../src/content';
+import { SOURCES, SOURCES_INTRO_KEY, SOURCES_WIKIPEDIA_KEY } from '../../../src/content/sources';
+import { TEXT_EN, tr } from '../../../src/content/text';
+import { TEXT as HISTORY } from '../../../src/content/text/history.en';
+
+/** The discovery the designer removed (rulings, "Dikes and canals need no discovery"): it gets no note. */
+const REMOVED_DISCOVERY = 'basinIrrigation';
+
+const GENERAL_NOTES = [
+  'note.flood',
+  'note.floodNames',
+  'note.forecast',
+  'note.land',
+  'note.homes',
+  'note.labour',
+  'note.value',
+  'note.maat',
+  'note.music',
+] as const;
+
+const MIN_LENGTH = 40;
+const MAX_LENGTH = 420;
+
+const buildingIds = Object.keys(CONTENT.buildings);
+const greatWorkIds = Object.keys(CONTENT.monuments);
+const discoveryIds = Object.keys(CONTENT.discoveries).filter((id) => id !== REMOVED_DISCOVERY);
+const goodIds = Object.keys(CONTENT.goods);
+
+/** True for a key that holds a note: a paragraph of history, not a heading or a frame for a list. */
+function isNote(key: string): boolean {
+  return (
+    key.endsWith('.h') || (GENERAL_NOTES as readonly string[]).includes(key) || key === SOURCES_INTRO_KEY
+  );
+}
+
+const notes: [string, string][] = Object.entries(HISTORY).filter(([key]) => isNote(key));
+
+/** Sentences in a note. "c." before a year is an abbreviation, not an ending. */
+function sentences(text: string): number {
+  return (text.replace(/\bc\. /g, 'c ').match(/[.!?](?=\s|$)/g) ?? []).length;
+}
+
+/** Every place where `word` occurs within `reach` characters of `other`, as the text around it. */
+function near(text: string, word: RegExp, other: RegExp, reach: number): string[] {
+  const found: string[] = [];
+  for (const hit of text.matchAll(new RegExp(word.source, 'gi'))) {
+    const around = text.slice(Math.max(0, hit.index - reach), hit.index + hit[0].length + reach);
+    if (other.test(around)) found.push(around);
+  }
+  return found;
+}
+
+describe('the history notes: coverage', () => {
+  it('has a note for every building', () => {
+    expect(buildingIds.filter((id) => !(`b.${id}.h` in HISTORY))).toEqual([]);
+  });
+
+  it('has a note for every great work', () => {
+    expect(greatWorkIds.length).toBeGreaterThan(0);
+    expect(greatWorkIds.filter((id) => !(`b.${id}.h` in HISTORY))).toEqual([]);
+  });
+
+  it('has a note for every discovery, and none for the one that was removed', () => {
+    expect(discoveryIds.filter((id) => !(`disc.${id}.h` in HISTORY))).toEqual([]);
+    expect(`disc.${REMOVED_DISCOVERY}.h` in HISTORY).toBe(false);
+  });
+
+  it('has a note for every good', () => {
+    expect(goodIds.filter((id) => !(`good.${id}.h` in HISTORY))).toEqual([]);
+  });
+
+  it('has every general note', () => {
+    expect(GENERAL_NOTES.filter((key) => !(key in HISTORY))).toEqual([]);
+  });
+
+  it('has no note for a thing that is not in the game', () => {
+    const known = new Set<string>([
+      ...buildingIds.map((id) => `b.${id}.h`),
+      ...discoveryIds.map((id) => `disc.${id}.h`),
+      ...goodIds.map((id) => `good.${id}.h`),
+    ]);
+    const strays = Object.keys(HISTORY).filter((key) => !key.startsWith('note.') && !known.has(key));
+    expect(strays).toEqual([]);
+  });
+
+  it('is merged into the text of the game', () => {
+    for (const [key, text] of Object.entries(HISTORY)) expect(TEXT_EN[key], key).toBe(text);
+    expect(tr('b.granary.h')).toBe(HISTORY['b.granary.h']);
+  });
+});
+
+describe('the history notes: form', () => {
+  it(`keeps every note between ${MIN_LENGTH} and ${MAX_LENGTH} characters`, () => {
+    const wrong = notes.filter(([, text]) => text.length < MIN_LENGTH || text.length > MAX_LENGTH);
+    expect(wrong.map(([key, text]) => `${key}: ${text.length}`)).toEqual([]);
+  });
+
+  it('gives a building, discovery or good one to three sentences, and a general note at most five', () => {
+    const wrong = notes.filter(([key, text]) => {
+      const n = sentences(text);
+      return n < 1 || n > (key.endsWith('.h') ? 3 : 5);
+    });
+    expect(wrong.map(([key, text]) => `${key}: ${sentences(text)}`)).toEqual([]);
+  });
+
+  it('writes whole sentences: a capital first, a full stop last, single spaces, nothing to fill in', () => {
+    for (const [key, text] of notes) {
+      expect(text, key).toMatch(/^["']?[A-Z]/);
+      expect(text, key).toMatch(/\.$/);
+      expect(text, key).not.toMatch(/\s{2,}|\{|\}|\n/);
+    }
+  });
+});
+
+/** Words that give a myth away wherever they stand. */
+const NEVER: [string, RegExp][] = [
+  ['the king is "the king" (the word is not certain for the king before about 1350 BC)', /pharaoh/i],
+  ['the weight used in New Kingdom price lists is not shown to the player', /deben/i],
+  ['no camels', /camel/i],
+  ['no aliens and no lost civilisation', /alien|atlantis|lost (civili[sz]ation|race)/i],
+  ['no curse', /curse/i],
+  ['no Hebrews at the pyramids', /hebrew|israelite/i],
+  ['no whips', /\bwhip/i],
+  ['no carts, and no claim that there never were any', /\bcarts?\b/i],
+  ['hieroglyphs are not picture-writing', /picture[- ]writing/i],
+  ['no rate of 270 blocks a day', /\b270\b/],
+  ['not "the oldest dam in the world"', /oldest dam/i],
+  ['dates are written BC and AD', /\bB\.?C\.?E\b|\bCE\b/],
+];
+
+/** Words allowed only when the sentence denies them. */
+const ONLY_DENIED: [string, RegExp][] = [
+  ['coins', /(?<!\bno )\bcoin/i],
+  ['iron', /(?<!\bno )\biron\b/i],
+];
+
+describe('the history notes: the pitfalls', () => {
+  it.each(NEVER)('%s', (_rule, word) => {
+    expect(notes.filter(([, text]) => word.test(text)).map(([key]) => key)).toEqual([]);
+  });
+
+  it.each(ONLY_DENIED)('mentions %s only to say there were none', (_what, word) => {
+    expect(notes.filter(([, text]) => word.test(text)).map(([key]) => key)).toEqual([]);
+  });
+
+  it('never puts slaves at a pyramid or a great work, except to deny it', () => {
+    const wrong = notes.filter(
+      ([, text]) =>
+        near(text, /(?<!\b(?:never by|never|not|no) )slave/, /pyramid|great work|monument/i, 160).length,
+    );
+    expect(wrong.map(([key]) => key)).toEqual([]);
+  });
+
+  it('never makes a granary of a pyramid', () => {
+    const wrong = notes.filter(([, text]) =>
+      text.split(/(?<=[.!?])\s/).some((sentence) => /pyramid/i.test(sentence) && /granar/i.test(sentence)),
+    );
+    expect(wrong.map(([key]) => key)).toEqual([]);
+  });
+
+  it('gives Imhotep no title that his own time does not record', () => {
+    const wrong = notes.filter(([, text]) => near(text, /imhotep/, /vizier|architect/i, 200).length);
+    expect(wrong.map(([key]) => key)).toEqual([]);
+  });
+
+  it('never says that Hatshepsut ordered the obelisk left in the quarry', () => {
+    const wrong = notes.filter(
+      ([, text]) => /unfinished obelisk/i.test(text) && /hatshepsut (ordered|began|commissioned)/i.test(text),
+    );
+    expect(wrong.map(([key]) => key)).toEqual([]);
+  });
+
+  it('writes "c." before every year BC', () => {
+    const wrong = notes.filter(([, text]) => /(?<!\bc\. )\b\d[\d,]*\s?BC\b/.test(text));
+    expect(wrong.map(([key]) => key)).toEqual([]);
+  });
+
+  it('gives no discovery a date', () => {
+    const dated = notes.filter(
+      ([key, text]) =>
+        key.startsWith('disc.') && /\bBC\b|\bAD\b|centur(y|ies) (BC|AD)|millenni|\b\d{4}\b/.test(text),
+    );
+    expect(dated.map(([key]) => key)).toEqual([]);
+  });
+
+  it('catches the myths it is meant to catch', () => {
+    // The rules above pass on the real notes; these sentences show that they can fail.
+    const caught = (text: string, word: RegExp) => word.test(text);
+    expect(caught('Camel trains crossed the desert.', NEVER[2][1])).toBe(true);
+    expect(caught('People paid in coins.', ONLY_DENIED[0][1])).toBe(true);
+    expect(caught('There were no coins.', ONLY_DENIED[0][1])).toBe(false);
+    expect(caught('Masons used iron chisels.', ONLY_DENIED[1][1])).toBe(true);
+    expect(caught('No iron tools were in use.', ONLY_DENIED[1][1])).toBe(false);
+    const slaves = /(?<!\b(?:never by|never|not|no) )slave/;
+    expect(near('Slaves built the pyramid.', slaves, /pyramid/i, 160)).toHaveLength(1);
+    expect(
+      near('The pyramid was built by Egyptians: never by slaves.', slaves, /pyramid/i, 160),
+    ).toHaveLength(0);
+    expect(/(?<!\bc\. )\b\d[\d,]*\s?BC\b/.test('Built in 2570 BC.')).toBe(true);
+    expect(/(?<!\bc\. )\b\d[\d,]*\s?BC\b/.test('Built c. 2570 BC.')).toBe(false);
+  });
+});
+
+describe('the list of sources', () => {
+  const works = SOURCES.flatMap((group) => group.works);
+  const articles = SOURCES.flatMap((group) => group.wikipedia);
+
+  it('has a heading in the text table for every subject, and an introduction', () => {
+    expect(SOURCES.length).toBeGreaterThan(0);
+    for (const group of SOURCES) {
+      expect(TEXT_EN[group.title], group.title).toBeTruthy();
+      expect(group.works.length + group.wikipedia.length, group.title).toBeGreaterThan(0);
+    }
+    expect(new Set(SOURCES.map((group) => group.title)).size).toBe(SOURCES.length);
+    expect(TEXT_EN[SOURCES_INTRO_KEY]).toBeTruthy();
+  });
+
+  it('lists every work once', () => {
+    expect(new Set(works).size).toBe(works.length);
+    expect(new Set(articles).size).toBe(articles.length);
+  });
+
+  it('gives short citations without links', () => {
+    for (const entry of [...works, ...articles]) {
+      expect(entry, entry).toBe(entry.trim());
+      expect(entry.length, entry).toBeGreaterThan(2);
+      expect(entry.length, entry).toBeLessThanOrEqual(240);
+      expect(entry, entry).not.toMatch(/https?:|www\.|\.(com|org|edu)\//i);
+    }
+  });
+
+  it('can name the encyclopaedia articles of a subject in one sentence', () => {
+    for (const group of SOURCES) {
+      if (group.wikipedia.length === 0) continue;
+      const titles = group.wikipedia.join('; ');
+      const sentence = tr(SOURCES_WIKIPEDIA_KEY, { titles });
+      expect(sentence).toContain(titles);
+      expect(sentence).not.toContain('{');
+    }
+  });
+});

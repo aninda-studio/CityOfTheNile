@@ -53,7 +53,6 @@ interface Scratch {
   head: Int32Array;
   next: Int32Array;
   list: Int32Array;
-  mark: Uint8Array;
 }
 
 const scratchByMap = new WeakMap<MapState, Scratch>();
@@ -74,7 +73,6 @@ function scratchFor(map: MapState): Scratch {
       head: new Int32Array(SILL_MAX + 1),
       next: new Int32Array(n),
       list: new Int32Array(n),
-      mark: new Uint8Array(n),
     };
     scratchByMap.set(map, st);
   }
@@ -268,10 +266,14 @@ function showWater(map: MapState, st: Scratch, level: number): void {
   st.shownLevel = level;
 }
 
-/** Silt and moisture where the water stands, drying where it does not, and the strain on dikes. */
+/**
+ * Moisture where the water stands, drying where it does not, and the strain on dikes. Nothing else in
+ * the ground changes: the flood leaves water in the soil, and a crop lives on that water (technical
+ * design 5.5).
+ */
 function soakAndDry(s: GameState, st: Scratch): void {
   const map = s.map;
-  const { terrain, water, wet, fert, floodDays, feature, cropStage } = map;
+  const { terrain, water, wet, floodDays, feature, cropStage } = map;
   const n = map.w * map.h;
   const drying = slowStep(s.day, K.wetDecay);
   let cropsLost = false;
@@ -282,8 +284,9 @@ function soakAndDry(s: GameState, st: Scratch): void {
     const f = feature[i];
     if (water[i] === 1) {
       if (floodDays[i] < 255) floodDays[i]++;
-      wet[i] = 100;
-      if (t === Terrain.Soil) fert[i] = Math.min(100, fert[i] + K.siltPerDay);
+      // The ground drinks for as long as the water stands on it: a flood that only passes over a
+      // field leaves it too dry to sow, and one that stays a fortnight leaves it less than full.
+      if (wet[i] < 100) wet[i] = Math.min(100, wet[i] + K.soakPerDay);
       if (cropStage[i] !== CropStage.Empty && cropStage[i] !== CropStage.Stubble) {
         clearCrop(map, i);
         cropsLost = true;
@@ -304,32 +307,19 @@ function clearCrop(map: MapState, i: number): void {
   map.cropYield[i] = 0;
 }
 
-/** Ground within K.canalSeep tiles of a canal in flow is moistened and gains a little silt. */
+/** Ground within K.canalSeep tiles of a canal in flow is moistened. */
 function seep(map: MapState, st: Scratch, canals: number): void {
-  const { w, h, terrain, water, wet, fert } = map;
-  const { list, mark } = st;
+  const { w, h, terrain, water, wet } = map;
   const r = K.canalSeep;
   for (let k = 0; k < canals; k++) {
-    const i = list[k];
+    const i = st.list[k];
     const cx = i % w;
     const cy = (i - cx) / w;
     for (let y = Math.max(0, cy - r); y <= Math.min(h - 1, cy + r); y++) {
       for (let x = Math.max(0, cx - r); x <= Math.min(w - 1, cx + r); x++) {
         const j = y * w + x;
-        // The mark stops a tile near several canal tiles from being silted more than once a day.
-        if (mark[j] === 1 || water[j] === 1 || terrain[j] === Terrain.Water) continue;
-        mark[j] = 1;
-        if (wet[j] < SEEP_WET) wet[j] = SEEP_WET;
-        if (terrain[j] === Terrain.Soil && fert[j] < 100) fert[j]++;
+        if (water[j] === 0 && terrain[j] !== Terrain.Water && wet[j] < SEEP_WET) wet[j] = SEEP_WET;
       }
-    }
-  }
-  for (let k = 0; k < canals; k++) {
-    const i = list[k];
-    const cx = i % w;
-    const cy = (i - cx) / w;
-    for (let y = Math.max(0, cy - r); y <= Math.min(h - 1, cy + r); y++) {
-      mark.fill(0, y * w + Math.max(0, cx - r), y * w + Math.min(w - 1, cx + r) + 1);
     }
   }
 }
@@ -469,7 +459,10 @@ function report(s: GameState): void {
   let dry = 0;
   for (let i = 0; i < map.crop.length; i++) {
     if (map.crop[i] === 0) continue;
-    if (map.floodDays[i] > 0 || map.wet[i] >= K.sowMoisture) watered++;
+    // Watered: damp enough to sow today, or sown already while it was.
+    const stage = map.cropStage[i];
+    const sown = stage === CropStage.Sown || stage === CropStage.Growing || stage === CropStage.Ripe;
+    if (sown || map.wet[i] >= K.sowMoisture) watered++;
     else dry++;
   }
   tally.year = yearOf(s.day);

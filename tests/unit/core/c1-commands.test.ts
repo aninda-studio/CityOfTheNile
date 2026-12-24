@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyCommand, checkCommand, checkPaint, checkPlacement } from '../../../src/core/commands';
 import { K } from '../../../src/core/constants';
+import { standsInFlood } from '../../../src/core/map';
 import { ensureCache } from '../../../src/core/pathing';
 import { serialize } from '../../../src/core/save';
 import {
@@ -119,6 +120,32 @@ describe('placing a building: the refusals', () => {
     const check = checkPlacement(l.s, l.ctx, 'house', 10, 4);
     expect(check.why).toBe('underWater');
     expect(check.tiles).toEqual([true, true, true, false]);
+  });
+
+  it('lets a flood-proof building be placed on its bank or marsh while the flood stands over it', () => {
+    const l = valley();
+    const { map } = l.s;
+    // The flood stands over the bank beside the river and over a bed of reeds farther in.
+    setGround(map, 14, 6, 15, 7, 8, Terrain.Marsh);
+    for (let y = 0; y < map.h; y++) for (let x = 2; x <= 17; x++) map.water[at(map, x, y)] = 1;
+    // Every building that stands in the flood is allowed where its own rule puts it.
+    for (const def of Object.values(l.ctx.content.buildings)) {
+      if (!standsInFlood(def)) continue;
+      const rule = def.placement;
+      if (!rule.besideWater && !rule.besideWaterOrMarsh) continue;
+      const check = checkPlacement(l.s, l.ctx, def.id, 2, 4);
+      expect(check.why, def.id).not.toBe('underWater');
+      expect(check.tiles.every(Boolean), def.id).toBe(true);
+    }
+    expect(checkPlacement(l.s, l.ctx, 'fishery', 2, 4)).toMatchObject({ ok: true, why: 'ok' });
+    expect(checkPlacement(l.s, l.ctx, 'reedCutter', 12, 6)).toMatchObject({ ok: true, why: 'ok' });
+    // The order is carried out, and the site is paid for and built while the water still stands.
+    expect(place(l, 'fishery', 2, 4).ok).toBe(true);
+    // Away from its bank it is refused for its own reason, not for the water.
+    expect(place(l, 'fishery', 10, 4).why).toBe('needsWater');
+    // A home, a granary or a workshop still waits for the flood to fall.
+    for (const type of ['house', 'granary', 'potter'] as const)
+      expect(checkPlacement(l.s, l.ctx, type, 8, 4).why, type).toBe('underWater');
   });
 
   it('wants a fishing wharf beside the river', () => {

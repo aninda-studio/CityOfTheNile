@@ -3,7 +3,7 @@
 // What every screen is handed (the services) and the hooks that tie components to them: a component
 // draws again when the session reports a change, when the settings change, when the phone is turned.
 import { createContext } from 'preact';
-import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AudioEngine, Session, Settings, SoundId } from '../app/contract';
 import type { HapticKind, Native } from '../app/native';
 import type { ProgressStore } from '../app/progress';
@@ -71,17 +71,64 @@ export function usePlacement(session: Session, placement: PlacementController): 
 }
 
 /**
- * Puts a handler on the back button for as long as the component shows it. The handler returns true
- * if it used the press. Null takes no part.
+ * Who answers the back button first. A sheet lies over the play screen, and the play screen over the
+ * frame of the app, whatever the order in which they were drawn.
  */
-export function useBack(native: Native | null, handler: (() => boolean) | null): void {
+export type BackRank = 'frame' | 'screen' | 'sheet';
+
+const RANK_ORDER: Record<BackRank, number> = { frame: 0, screen: 1, sheet: 2 };
+
+interface BackEntry {
+  rank: number;
+  handle(): boolean;
+}
+
+/** The handlers of the interface, the oldest first, for each bridge that has any. */
+const BACK_LISTS = new WeakMap<Native, BackEntry[]>();
+
+/**
+ * The interface's handlers for one bridge. The bridge's own stack asks the newest first, which is
+ * not always right for components: the parts of one screen are drawn together, the innermost first.
+ * So the bridge is given one handler, which asks ours by rank and, within a rank, the newest first.
+ */
+function backList(native: Native): BackEntry[] {
+  const known = BACK_LISTS.get(native);
+  if (known) return known;
+  const list: BackEntry[] = [];
+  BACK_LISTS.set(native, list);
+  native.pushBack(() => {
+    const ordered = list
+      .map((entry, age) => ({ entry, age }))
+      .sort((a, b) => b.entry.rank - a.entry.rank || b.age - a.age);
+    return ordered.some(({ entry }) => entry.handle());
+  });
+  return list;
+}
+
+/**
+ * Puts a handler on the back button for as long as the component shows. The handler returns true if
+ * it used the press. Null takes no part.
+ */
+export function useBack(
+  native: Native | null,
+  handler: (() => boolean) | null,
+  rank: BackRank = 'screen',
+): void {
   const active = handler !== null;
-  // The newest handler is called without taking the old one off the stack: its place must not change.
+  // The newest handler is called without taking the old one out of the list: its place must not change.
   const latest = useLatest(handler);
-  useEffect(() => {
+  // In step with the page, not after the next frame: a handler must never outlive what it closes,
+  // or a second press straight after the first would be used up by a sheet that has already gone.
+  useLayoutEffect(() => {
     if (!native || !active) return;
-    return native.pushBack(() => latest.current?.() ?? false);
-  }, [native, active, latest]);
+    const list = backList(native);
+    const entry: BackEntry = { rank: RANK_ORDER[rank], handle: () => latest.current?.() ?? false };
+    list.push(entry);
+    return () => {
+      const at = list.indexOf(entry);
+      if (at >= 0) list.splice(at, 1);
+    };
+  }, [native, active, latest, rank]);
 }
 
 /** A box that always holds the newest value, for callbacks that outlive a render. */

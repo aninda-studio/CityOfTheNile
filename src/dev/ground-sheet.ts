@@ -99,12 +99,11 @@ function paint(c: CanvasRenderingContext2D, map: MapState, px: number, py: numbe
 // ---------------------------------------------------------------- map making
 
 /** Sets a tile's terrain and its height in cubits (the map stores quarter cubits). */
-function land(map: MapState, x: number, y: number, terrain: number, cubits: number, fert = 0, wet = 0): void {
+function land(map: MapState, x: number, y: number, terrain: number, cubits: number, wet = 0): void {
   if (x < 0 || y < 0 || x >= map.w || y >= map.h) return;
   const i = y * map.w + x;
   map.terrain[i] = terrain;
   map.elev[i] = Math.round(cubits * 4);
-  map.fert[i] = fert;
   map.wet[i] = wet;
   map.water[i] = terrain === Terrain.Water ? 1 : 0;
 }
@@ -141,7 +140,7 @@ function fromPlan(rows: readonly string[]): MapState {
     const ch = rows[y]?.[x] ?? '.';
     if (ch === '~') land(map, x, y, Terrain.Water, 0);
     else if (ch === ':') land(map, x, y, Terrain.Sand, 19 + x * 0.3);
-    else land(map, x, y, Terrain.Soil, 13, 55 + Math.round(wob(x >> 1, y >> 1, 1) * 30), 35);
+    else land(map, x, y, Terrain.Soil, 13, 20 + Math.round(wob(x >> 1, y >> 1, 1) * 30));
     if (ch === 'r') map.feature[i] = Feature.Road;
     if (ch === 'd' || ch === 'x' || ch === 'X') map.feature[i] = Feature.Dike;
     if (ch === 'd') map.dikeHp[i] = 100;
@@ -183,12 +182,12 @@ const PATCHES: readonly Patch[] = [
   { name: 'marsh', make: () => patch((m, x, y) => land(m, x, y, Terrain.Marsh, 6 + wob(x, y, 2) * 3)) },
   {
     name: 'black land',
-    make: () => patch((m, x, y) => land(m, x, y, Terrain.Soil, 13, 85 - x * 5, 95 - y * 9)),
+    make: () => patch((m, x, y) => land(m, x, y, Terrain.Soil, 13, 95 - y * 9)),
   },
   {
     name: 'mound in black land',
     make: () =>
-      patch((m, x, y) => land(m, x, y, Terrain.Soil, inBlock(x, y) ? 20 : 14, 75, inBlock(x, y) ? 15 : 70)),
+      patch((m, x, y) => land(m, x, y, Terrain.Soil, inBlock(x, y) ? 20 : 14, inBlock(x, y) ? 15 : 70)),
   },
   { name: 'low desert', make: () => patch((m, x, y) => land(m, x, y, Terrain.Sand, 18 + x * 1.4)) },
   { name: 'high desert', make: () => patch((m, x, y) => land(m, x, y, Terrain.Rock, 29 + x * 2.4)) },
@@ -215,29 +214,27 @@ function terrainSheet(id: string, title: string, patches: readonly Patch[]): voi
 
 // ---------------------------------------------------------------- soil
 
-const FERTILITY = [20, 60, 100] as const;
-const MOISTURE = [0, 50, 100] as const;
+const MOISTURE = [0, 25, 50, 75, 100] as const;
 
-function soilGrid(c: CanvasRenderingContext2D, x0: number, y0: number, tile: number, size: number): number {
+/** One row of soil patches, from dry to soaked. Returns the width it took. */
+function soilRow(c: CanvasRenderingContext2D, x0: number, y0: number, tile: number, size: number): number {
   const side = tile * size;
-  FERTILITY.forEach((fert, row) => {
-    MOISTURE.forEach((wet, col) => {
-      const map = createMap(size, size);
-      each(map, (x, y) => land(map, x, y, Terrain.Soil, 13, fert, wet));
-      const x = x0 + col * (side + GAP);
-      const y = y0 + row * (side + LABEL + GAP);
-      label(c, `fertility ${fert}, moisture ${wet}`, x, y);
-      paint(c, map, x, y + LABEL, { tile });
-    });
+  MOISTURE.forEach((wet, col) => {
+    const map = createMap(size, size);
+    each(map, (x, y) => land(map, x, y, Terrain.Soil, 13, wet));
+    const x = x0 + col * (side + GAP);
+    label(c, `moisture ${wet}`, x, y0);
+    paint(c, map, x, y0 + LABEL, { tile });
   });
-  return 3 * (side + GAP);
+  return MOISTURE.length * (side + GAP);
 }
 
 function soilSheet(): void {
-  const [canvas, c] = canvasOf(GAP + 3 * (192 + GAP) + 3 * (160 + GAP), GAP + 3 * (192 + LABEL + GAP));
-  const used = soilGrid(c, GAP, GAP, 64, 3);
-  soilGrid(c, GAP + used, GAP, 32, 5);
-  section('soil', 'Black land by fertility and moisture (tile 64 and 32)', canvas);
+  const width = GAP + MOISTURE.length * (192 + GAP) + MOISTURE.length * (160 + GAP);
+  const [canvas, c] = canvasOf(width, GAP + 192 + LABEL + GAP);
+  const used = soilRow(c, GAP, GAP, 64, 3);
+  soilRow(c, GAP + used, GAP, 32, 5);
+  section('soil', 'Black land by moisture (tile 64 and 32)', canvas);
 }
 
 // ---------------------------------------------------------------- the valley
@@ -264,11 +261,8 @@ function valleyTile(map: MapState, x: number, y: number): void {
   else if (x <= 1 && d < 0) land(map, x, y, Terrain.Sand, 19 + (1 - x) * 3);
   else if (x >= rockAt) land(map, x, y, Terrain.Rock, 30 + (x - rockAt) * 4);
   else if (x >= sandAt) land(map, x, y, Terrain.Sand, 18 + (x - sandAt) * 1.8);
-  else if (isMound(x, y)) land(map, x, y, Terrain.Soil, 20, 60, 10);
-  else {
-    const fert = 35 + Math.round(wob(x >> 1, y >> 1, 3) * 60);
-    land(map, x, y, Terrain.Soil, 10.5 + far * 0.6, fert, Math.max(0, Math.round(100 - far * 8)));
-  }
+  else if (isMound(x, y)) land(map, x, y, Terrain.Soil, 20, 10);
+  else land(map, x, y, Terrain.Soil, 10.5 + far * 0.6, Math.max(0, Math.round(100 - far * 8)));
 }
 
 function addOutcrops(map: MapState): void {
@@ -377,7 +371,7 @@ const CROP_STATES: readonly CropState[] = [
 function fieldMap(size: number, crop: number, state: CropState): MapState {
   const map = createMap(size, size);
   each(map, (x, y) => {
-    land(map, x, y, Terrain.Soil, 13, 70, state.wet);
+    land(map, x, y, Terrain.Soil, 13, state.wet);
     plant(map, x, y, crop, state.stage, state.age);
   });
   return map;
@@ -474,8 +468,8 @@ function floodMap(cubits: number): MapState {
   const map = createMap(FLOOD_W, FLOOD_H);
   each(map, (x, y, i) => {
     if (x < 3) land(map, x, y, Terrain.Water, 0);
-    else if (Math.hypot(x - 10.5, y - 2) < 1.3) land(map, x, y, Terrain.Soil, 20, 60, 20);
-    else land(map, x, y, Terrain.Soil, 9.6 + (x - 3) * 0.7 + wob(x, y, 5) * 0.9, 70, 60);
+    else if (Math.hypot(x - 10.5, y - 2) < 1.3) land(map, x, y, Terrain.Soil, 20, 20);
+    else land(map, x, y, Terrain.Soil, 9.6 + (x - 3) * 0.7 + wob(x, y, 5) * 0.9, 60);
     if (x >= 4 && y >= 5 && map.terrain[i] === Terrain.Soil) {
       plant(map, x, y, x < 9 ? Crop.Grain : Crop.Flax, x % 5 === 0 ? CropStage.Stubble : CropStage.Empty, 0);
     }
@@ -626,7 +620,7 @@ function plain(w: number, h: number, terrain: number | 'both'): MapState {
     const t = terrain === 'both' ? (x < w / 2 ? Terrain.Sand : Terrain.Soil) : terrain;
     if (t === Terrain.Water) land(map, x, y, t, 0);
     else if (t === Terrain.Sand) land(map, x, y, t, 20);
-    else land(map, x, y, t, 13, 70, 45);
+    else land(map, x, y, t, 13, 45);
   });
   return map;
 }

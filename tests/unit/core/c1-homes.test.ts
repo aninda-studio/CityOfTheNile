@@ -982,7 +982,6 @@ function randomTown(plan: typeof townPlan extends fc.Arbitrary<infer T> ? T : ne
   for (let y = 2; y < 24; y++) {
     for (let x = 2; x < 12; x++) {
       const i = y * map.w + x;
-      map.fert[i] = 70;
       if ((x + y) % 3 !== 0) map.crop[i] = x % 4 === 0 ? Crop.Flax : Crop.Grain;
     }
   }

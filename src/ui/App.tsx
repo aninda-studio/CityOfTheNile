@@ -180,6 +180,7 @@ export function App({ parts, selfTest, mapHandle }: AppProps) {
           return true;
         }
       : null,
+    'frame',
   );
 
   // On the menus the music is told so; on the play screen the map tells it what the valley is like.

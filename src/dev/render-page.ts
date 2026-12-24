@@ -26,7 +26,7 @@ import { makeFixture, type Scene, type SceneSeason } from './fixture';
 
 type GhostMode = 'off' | 'building' | 'paint';
 
-const LENSES: readonly Lens[] = ['none', 'flood', 'fertility', 'water', 'reach'];
+const LENSES: readonly Lens[] = ['none', 'flood', 'water', 'reach'];
 const GHOST_MODES: readonly GhostMode[] = ['off', 'building', 'paint'];
 const GHOST_BUILDING: BuildingId = 'granary';
 const FLOOD_LEVELS: readonly number[] = [12, 14, 16, 18, 20];

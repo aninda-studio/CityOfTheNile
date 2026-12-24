@@ -78,7 +78,9 @@ function footprintTileWhy(map: MapState, def: BuildingDef, x: number, y: number)
   const feature = map.feature[i];
   if (map.bld[i] !== 0 || map.plan[i] !== 0 || feature === Feature.Canal || feature === Feature.Dike)
     return 'occupied';
-  return map.water[i] === 1 ? 'underWater' : 'ok';
+  // A wharf, a reed cutter's hut or a brick pit is made to stand in the flood, so it may be ordered on
+  // its bank or its marsh while the flood stands over it; anything else waits for dry ground.
+  return map.water[i] === 1 && !standsInFlood(def) ? 'underWater' : 'ok';
 }
 
 /** Calls `fn` for every tile on the map within `gap` tiles of the footprint, the footprint included. */

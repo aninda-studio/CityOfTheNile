@@ -9,9 +9,7 @@ import {
   classifyLens,
   FLOOD_COVERED,
   FLOOD_DRY,
-  fertilityBand,
   moistureBand,
-  NOT_SOIL,
   REACH_FAR,
   REACH_IN,
   REACH_OUT,
@@ -19,10 +17,14 @@ import {
   reachLimit,
   WATER_NEAR,
 } from '../../../src/render/lens';
+import type { Lens } from '../../../src/render/types';
 
 describe('bands', () => {
-  it('puts fertility and moisture in four rising bands', () => {
-    expect([0, 24, 25, 49, 50, 74, 75, 100].map(fertilityBand)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
+  it('puts moisture in four rising bands', () => {
+    const half = K.sowMoisture / 2;
+    expect([0, half - 1, half, K.sowMoisture - 1, K.sowMoisture, 79, 80, 100].map(moistureBand)).toEqual([
+      1, 1, 2, 2, 3, 3, 4, 4,
+    ]);
     expect(moistureBand(0)).toBe(1);
     expect(moistureBand(K.sowMoisture - 1)).toBe(2);
     expect(moistureBand(K.sowMoisture)).toBe(3);
@@ -71,12 +73,16 @@ describe('classes on the test scene', () => {
     expect(count(FLOOD_DRY)).toBeGreaterThan(0);
   });
 
-  it('fertility: shades soil in every band and sets other ground apart', () => {
-    classifyLens(out, 'fertility', state, ctx, 16, 'market');
-    for (const band of [1, 2, 3, 4, NOT_SOIL]) expect(count(band)).toBeGreaterThan(0);
-    for (let i = 0; i < out.length; i++) {
-      if (map.terrain[i] === Terrain.Soil) expect(out[i]).toBe(fertilityBand(map.fert[i] ?? 0));
+  it('has three lenses and no other: flood, water and reach', () => {
+    // The type checker refuses this table if a lens is added or taken away.
+    const lenses: Record<Exclude<Lens, 'none'>, true> = { flood: true, water: true, reach: true };
+    for (const lens of Object.keys(lenses) as Exclude<Lens, 'none'>[]) {
+      classifyLens(out, lens, state, ctx, 16, 'market');
+      expect(count(0), lens).toBeLessThan(out.length);
     }
+    // With no lens every tile is left alone.
+    classifyLens(out, 'none', state, ctx, 16, 'market');
+    expect(count(0)).toBe(out.length);
   });
 
   it('water: shows moisture everywhere on land and marks where a home could fetch water', () => {

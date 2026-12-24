@@ -10,7 +10,6 @@ export function createMap(w: number, h: number): MapState {
     h,
     terrain: new Uint8Array(n).fill(3),
     elev,
-    fert: new Uint8Array(n),
     wet: new Uint8Array(n),
     water: new Uint8Array(n),
     floodDays: new Uint8Array(n),
@@ -50,7 +49,6 @@ export function forNeighbours4(m: MapState, i: number, fn: (j: number) => void):
 export const MAP_ARRAYS = [
   'terrain',
   'elev',
-  'fert',
   'wet',
   'water',
   'floodDays',

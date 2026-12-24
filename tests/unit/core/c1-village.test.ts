@@ -650,7 +650,6 @@ describe('a tile card', () => {
         terrain: map.terrain[i],
         feature: map.feature[i],
         height: map.elev[i] / 4,
-        fertility: map.fert[i],
         moisture: map.wet[i],
         underWater: map.water[i] === 1,
         floodsAt: heights[i] === 255 ? null : heights[i],
@@ -677,12 +676,11 @@ describe('a tile card', () => {
     expect(keys(20, 3)).toEqual(['line.tileNeverFloods', 'line.tileNoWater']);
     expect(tileView(l.s, l.ctx, 3, 3)?.lines).toEqual([
       { key: 'line.tileNeverFloods', tone: 'good' },
-      { key: 'line.tileSoil', args: { fert: 0, wet: 0 } },
+      { key: 'line.tileSoil', args: { wet: 0, need: K.sowMoisture } },
       { key: 'line.tileWater' },
     ]);
     // A field: too dry, then damp, then sown, then too late in the year.
     map.crop[at(3, 3)] = Crop.Grain;
-    map.fert[at(3, 3)] = 100;
     l.s.day = 130;
     expect(keys(3, 3)?.[1]).toBe('line.fieldTooDry');
     map.wet[at(3, 3)] = 90;

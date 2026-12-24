@@ -15,7 +15,7 @@ export interface Camera {
   zoom: number;
 }
 
-export type Lens = 'none' | 'flood' | 'fertility' | 'water' | 'reach';
+export type Lens = 'none' | 'flood' | 'water' | 'reach';
 
 export type Ghost =
   | { kind: 'building'; b: BuildingId; x: number; y: number; check: PlacementCheck }

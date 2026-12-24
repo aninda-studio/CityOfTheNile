@@ -884,12 +884,13 @@ button:disabled {
   font-weight: 600;
 }
 
-.placing-actions {
+.placing-actions,
+.placing-left {
   display: flex;
   align-items: stretch;
 }
 
-.placing-actions > * + * {
+.placing-left > * + * {
   margin-left: var(--gap);
 }
 
@@ -1054,6 +1055,15 @@ button:disabled {
   display: grid;
 }
 
+.goal-done > .glyph {
+  color: var(--green-deep);
+}
+
+.goal-failed > .glyph {
+  color: var(--red-deep);
+}
+
+.goal-failed .need-name,
 .need-unmet .need-name {
   font-weight: 700;
 }
@@ -1309,6 +1319,35 @@ button:disabled {
 
   .play.has-sheet .dock {
     right: var(--sheet-w);
+  }
+
+  /* The placing bar is one row: cancel and undo at the left, what is in hand, confirm at the right. */
+  .placing-bar {
+    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas: "left hand lines confirm";
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .placing-hand {
+    grid-area: hand;
+  }
+
+  .placing-lines {
+    grid-area: lines;
+  }
+
+  .placing-left {
+    grid-area: left;
+  }
+
+  .placing-actions {
+    display: contents;
+  }
+
+  .placing-actions > .placing-confirm {
+    grid-area: confirm;
+    align-self: stretch;
   }
 
   .screen-actions {

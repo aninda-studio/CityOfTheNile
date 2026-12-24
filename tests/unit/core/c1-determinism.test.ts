@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { dayOfYear, yearOf } from '../../../src/core/calendar';
 import { K } from '../../../src/core/constants';
+import { floodReachAt } from '../../../src/core/flood';
 import { needMet } from '../../../src/core/housing';
 import { serialize } from '../../../src/core/save';
 import { type Game, newGame, stepDay } from '../../../src/core/sim';
@@ -56,21 +57,23 @@ describe('a new game', () => {
     expect(() => newGame(CONTENT, 'nowhere', 'standard')).toThrow(/Unknown mission/);
   });
 
-  it('begins on day 95 with the first flood ebbing and the land wet and silted', () => {
+  it('begins on day 95 with the first flood ebbing and the basin wet, the bank dry', () => {
     const { state: s } = newGame(CONTENT, 'dev', 'standard');
     expect(s.day).toBe(95);
     expect(s.flood.peak).toBeGreaterThanOrEqual(K.floodMin);
     expect(s.flood.level).toBeGreaterThan(K.lowWater);
     expect(s.flood.level).toBeLessThan(s.flood.peak);
-    let silted = 0;
     let soaked = 0;
+    let dry = 0;
     for (let i = 0; i < s.map.terrain.length; i++) {
       if (s.map.terrain[i] !== Terrain.Soil) continue;
-      if (s.map.fert[i] > 70) silted += 1;
       if (s.map.wet[i] >= K.sowMoisture) soaked += 1;
+      else if (s.map.wet[i] === 0) dry += 1;
+      // The moisture came from the water and from nowhere else.
+      expect(s.map.wet[i] > 0).toBe(s.map.floodDays[i] > 0);
     }
-    expect(silted).toBeGreaterThan(200);
     expect(soaked).toBeGreaterThan(200);
+    expect(dry).toBeGreaterThan(200);
     expect(s.fx).toEqual([]);
     expect(s.maat.value).toBe(K.maatStart);
     expect(s.outcome).toBe('playing');
@@ -128,6 +131,64 @@ describe('a new game', () => {
     expect(gentle.stock.grain).toBe(160 * K.diffStartStock[0]);
     expect(hard.stock.grain).toBe(160 * K.diffStartStock[2]);
     expect(hard.stock.gold).toBe(0);
+  });
+
+  it('puts the first homes on the mound and the bank, dry, on twenty valleys and with more people', () => {
+    for (const people of [24, 40, 60]) {
+      const dev = CONTENT.missions.find((m) => m.id === 'dev');
+      if (!dev) throw new Error('the development mission is missing');
+      const content = { ...CONTENT, missions: [{ ...dev, start: { ...dev.start, people } }] };
+      for (let seed = 1; seed <= 20; seed++) {
+        const { state: s, ctx } = newGame(content, 'dev', 'standard', seed);
+        const label = `${people} people, seed ${seed}`;
+        expect(s.homeless, label).toBe(0);
+        expect(s.people, label).toBe(people);
+        // Dry in a flood a spread above the usual one: none of the first homes is in the basin.
+        const usual = floodReachAt(s.map, ctx.mission.flood.mean + ctx.mission.flood.spread);
+        const centre = s.buildings[0];
+        for (const home of s.buildings.slice(1)) {
+          for (const d of [0, 1, s.map.w, s.map.w + 1])
+            expect(usual[home.y * s.map.w + home.x + d], label).toBe(0);
+        }
+        // The town centre is not walled in between its homes and the river: from its yard one can
+        // walk, round buildings and without wading, to ground well away from it.
+        const seen = new Set<number>([(centre.y - 1) * s.map.w + centre.x]);
+        const queue = [...seen];
+        let farthest = 0;
+        for (let k = 0; k < queue.length; k++) {
+          const i = queue[k];
+          const x = i % s.map.w;
+          const y = (i - x) / s.map.w;
+          farthest = Math.max(farthest, Math.abs(x - centre.x) + Math.abs(y - centre.y));
+          for (const j of [i - 1, i + 1, i - s.map.w, i + s.map.w]) {
+            const open = s.map.terrain[j] !== Terrain.Water && s.map.bld[j] === 0;
+            if (j >= 0 && j < s.map.terrain.length && open && !seen.has(j)) {
+              seen.add(j);
+              queue.push(j);
+            }
+          }
+        }
+        expect(farthest, `${label}: a way out of the yard`).toBeGreaterThan(30);
+      }
+    }
+  });
+
+  it('lays a street from the town centre away from the river', () => {
+    const { state: s } = newGame(CONTENT, 'dev', 'standard');
+    const centre = s.buildings[0];
+    const row = (centre.y + 1) * s.map.w;
+    const riverEast = Array.from(s.map.terrain.subarray(row + centre.x, row + s.map.w)).includes(
+      Terrain.Water,
+    );
+    const riverWest = Array.from(s.map.terrain.subarray(row, row + centre.x)).includes(Terrain.Water);
+    // The river is on one side only in this row; the street runs the other way.
+    expect(riverEast).not.toBe(riverWest);
+    const step = riverWest ? 1 : -1;
+    const from = riverWest ? centre.x + centre.w : centre.x - 1;
+    let paved = 0;
+    while (s.map.feature[row + from + paved * step] === Feature.Road) paved++;
+    // The yard's tile and six of street.
+    expect(paved).toBe(7);
   });
 
   it('settles on other valleys too', () => {

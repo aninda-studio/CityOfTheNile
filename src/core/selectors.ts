@@ -673,7 +673,7 @@ function tileLines(s: GameState, tile: number, floodsAt: number | null, water: b
   const lines = [floodLine(s, tile, floodsAt)];
   if (map.crop[tile] !== Crop.None) lines.push(...fieldLines(s, tile));
   else if (terrain === Terrain.Soil)
-    lines.push(say('line.tileSoil', { fert: map.fert[tile], wet: map.wet[tile] }));
+    lines.push(say('line.tileSoil', { wet: map.wet[tile], need: K.sowMoisture }));
   lines.push(...featureLines(s, tile));
   if (terrain !== Terrain.Rock)
     lines.push(water ? say('line.tileWater') : say('line.tileNoWater', undefined, 'warn'));
@@ -696,7 +696,6 @@ export function tileView(s: GameState, ctx: SimContext, x: number, y: number): T
     feature: map.feature[tile],
     plan: map.plan[tile],
     height: map.elev[tile] / QC,
-    fertility: map.fert[tile],
     moisture: map.wet[tile],
     crop: map.crop[tile],
     cropStage: map.cropStage[tile],
