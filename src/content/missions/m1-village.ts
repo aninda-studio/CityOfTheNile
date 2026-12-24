@@ -9,14 +9,61 @@
 // reed huts, and there is nothing to learn. The flood enters the basin through its old channels by
 // itself: nobody digs here yet.
 //
-// Three things the mission shows under a later name, because the core has one name for each thing in
-// every mission: the "granary" (a store pit, itself known only from standard accounts), the "mud
-// bricks" that pay for it (slabs of dried mud, as in the huts of Merimde) and the "fishing wharf" (a
-// fishing place on the bank: no boats). The history card says so under "what the game changed", and
-// docs/design/notes/history-check-missions-1-4.md says what the core would need to name them rightly.
-import type { CardDef, CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+// Three things of the rules had not been invented yet, so the mission shows each under the name and
+// the drawing of what this age had in its place (designer's ruling 5 of 24 December 2026; `readAs`
+// and `drawAs` below): the granary as a store pit (itself known only from standard accounts), the mud
+// bricks that pay for it as dried mud (slabs of it, as in the huts of Merimde) and the fishing wharf
+// as a fishing place on the bank (no boats). The rules are untouched: the pit holds what a granary
+// holds and costs what a granary costs.
+import type { BuildingId, CardDef, CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m1';
+
+/**
+ * The text keys this mission reads otherwise. Each is read as the key `mission.m1.as.<key>`, whose
+ * text is in src/content/text/missions-a.en.ts. A name is three keys (the name, `.d` for what it does,
+ * `.h` for its history note), because the interface asks for each by itself. The rest are the note
+ * on homes (the general one speaks of brick houses) and the lines of advice, the alerts and the hints
+ * that name a granary, mud bricks or a wharf.
+ */
+const READ_OTHERWISE: readonly string[] = [
+  'b.granary',
+  'b.granary.d',
+  'b.granary.h',
+  'b.fishery',
+  'b.fishery.d',
+  'b.fishery.h',
+  'good.mudbrick',
+  'good.mudbrick.h',
+  'b.house.h',
+  'b.townCentre.d',
+  'alert.lowFood',
+  'alert.noStoreRoom',
+  'alert.floodDamage',
+  'line.adviceFoodReach',
+  'line.adviceNoFood',
+  'line.adviceFoodKinds',
+  'line.adviceNoRoom.food',
+  'line.adviceEnoughFood',
+  'line.adviceNoStore',
+  'line.adviceRepair',
+  'line.tileRiver',
+  'log.harvestLost',
+  'panel.stores.noRoom.food',
+  'play.reach.granary',
+  'play.hint.food1',
+  'ui.tip.reserve',
+];
+
+const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
+  READ_OTHERWISE.map((key) => [key, `${TEXT}.as.${key}`]),
+);
+
+/** The drawings of this age (src/art/buildings/early.ts), on the footprints of the buildings they stand for. */
+const DRAW_AS: Readonly<Partial<Record<BuildingId, string>>> = {
+  granary: 'storePit',
+  fishery: 'fishingPlace',
+};
 
 const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({
   key: `card.${id}.o${n}`,
@@ -44,12 +91,12 @@ const step = (name: string, done: TutorialStepDef['done'], point?: string): Tuto
  */
 const TUTORIAL: readonly TutorialStepDef[] = [
   step('look', { k: 'tap' }),
-  step('wharf', { k: 'built', b: 'fishery', n: 1 }, 'cat.food'),
+  step('fishing', { k: 'built', b: 'fishery', n: 1 }, 'cat.food'),
   step('home', { k: 'built', b: 'house', n: 1 }, 'cat.housing'),
   step('reeds', { k: 'built', b: 'reedCutter', n: 1 }, 'cat.materials'),
   step('fields', { k: 'painted', tool: 'grain', n: 12 }, 'tools'),
   step('sowing', { k: 'season', s: 1 }, 'chip.season'),
-  step('granary', { k: 'built', b: 'granary', n: 1 }, 'cat.food'),
+  step('store', { k: 'built', b: 'granary', n: 1 }, 'cat.food'),
   step('harvest', { k: 'stock', good: 'grain', n: 90 }, 'chip.food'),
   step('goals', { k: 'tap' }, 'chip.goals'),
   step('flood', { k: 'season', s: 0 }, 'chip.river'),
@@ -85,8 +132,8 @@ export const M1_VILLAGE: MissionDef = {
   },
   start: {
     people: 20,
-    // The mud is the game's stand-in for a store pit's lining: it pays for granaries and cannot be
-    // made here (see the history card, "what the game changed").
+    // The mud ("dried mud" on screen) is the game's stand-in for the work of lining a store pit: it
+    // pays for the pits and cannot be made here (see the history card, "what the game changed").
     stock: { fish: 45, grain: 50, reeds: 40, wood: 16, mudbrick: 130 },
     known: [],
     deben: 0,
@@ -141,7 +188,18 @@ export const M1_VILLAGE: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
-  // No note on the granary: the general one speaks of tax, rations and brick silos, none of which
-  // this age had. The mission's own card says what stored the grain here.
-  historyCards: ['note.floodNames', 'note.maat', 'b.fishery.h', 'b.huntersCamp.h', 'note.sources.early'],
+  // The notes on the store pit, the fishing place and dried mud are the mission's own, listed by
+  // their own keys: the card is also read from the menu, where no mission is on screen and nothing
+  // is read otherwise. The general notes on granaries, wharves and bricks speak of later ages.
+  historyCards: [
+    'note.floodNames',
+    'note.maat',
+    `${TEXT}.as.b.granary.h`,
+    `${TEXT}.as.b.fishery.h`,
+    `${TEXT}.as.good.mudbrick.h`,
+    'b.huntersCamp.h',
+    'note.sources.early',
+  ],
+  readAs: READ_AS,
+  drawAs: DRAW_AS,
 };

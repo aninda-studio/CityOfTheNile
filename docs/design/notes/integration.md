@@ -157,3 +157,8 @@ takes this up after an interruption begins where the lines end, after running th
   under "Left, and why" above.
 - Notes: this file, and a section "After the first integration package" at the end of `app.md`,
   `ui-play.md`, `ui-panels.md` and `ui-menus.md`.
+- Step 6 (everything together, on the last state of the code, 16:05 UTC): `npx tsc --noEmit` shows
+  no error in any file; `npx biome check` is clean on the 90 files of this package; 925 of 925 unit
+  tests pass in app, input, ui and core; the browser tests pass 92 of 92 twice over with the private
+  configuration. Nothing of this package is left open; what was left on purpose is under "Left, and
+  why".

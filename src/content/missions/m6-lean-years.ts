@@ -13,6 +13,14 @@
 // Dates are the Oxford ones the research uses: kings at Nen-nesu from c. 2160 BC, the house of Waset
 // from c. 2125 BC (after this mission), Mentuhotep II king from c. 2055 BC; the year in which he
 // reunited the country is not known and none is given.
+//
+// What the mission allows was set beside the research (docs/design/notes/history-check-missions-5-8.md).
+// The rock-cut tomb is the governor's own, in his own district: such tombs are attested for this age
+// (document 2, tables 10a and 10b; document 6, section 5). It is not one of the kings' hidden tombs,
+// which are some six centuries later, and the history card says so. What daily life was like in a
+// provincial town of this age the research did not find (document 2, "Not found"): the card says
+// that the town's homes and food follow other places and times, and that the physician's house and
+// the local court are guesses here. No pyramid and no mastaba are offered.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m6';
@@ -255,8 +263,9 @@ export const M6_LEAN_YEARS: MissionDef = {
       ],
     },
     {
-      // Towns of this age fought one another on the river (document 2, section 9). The game shows
-      // no battle: only the choice of how to guard the stores.
+      // Governors of this age fought their neighbours (document 2, section 9). That they kept fleets
+      // on the river rests on a work the researchers did not re-read, so the armed boats are the
+      // game's own. The game shows no battle: only the choice of how to guard the stores.
       id: 'm6.boats',
       chance: 0.25,
       minYear: 5,

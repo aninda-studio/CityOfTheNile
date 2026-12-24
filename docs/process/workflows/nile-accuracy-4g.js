@@ -102,8 +102,8 @@ ALSO
 
 Finish with npx biome check on your files, npx tsc --noEmit (no error in your files) and npx vitest run tests/unit/content tests/unit/core/c3-text.test.ts (or the text-table test under its present name), then the report: how many statements you checked, how many you corrected, and the most serious, by name.`
 
-const M3B = `${RULES}
-YOUR PACKAGE: the accuracy pass, part two of three: missions 5 to 8 and free building (Giza under Khufu c. 2570 BC; Upper Egypt in the lean years c. 2150 BC; the Faiyum under Senusret II c. 1875 BC; Waset under Hatshepsut c. 1470 BC; three open valleys).
+const M3B1 = `${RULES}
+YOUR PACKAGE: the accuracy pass, part two of three, first half: missions 5 and 6 (Giza under Khufu c. 2570 BC; Upper Egypt in the lean years c. 2150 BC). Missions 7 and 8 and free building are being finished by another engineer at this moment and will be checked after you: leave their files alone.
 
 The game promises honest history, and says so on its title page: every statement of fact that a player reads must be supported by the project's own research, say where the evidence is thin, and never present a guess, a tradition or a belief as a fact. Your part of the text was written by engineers working from the research under time pressure; you read it as a critical historian who has the research open beside it.
 
@@ -115,34 +115,14 @@ HOW TO WORK. For each file: list every statement of historical fact in your hist
 
 KEEP A LOG OF PROGRESS. This work has been cut off before by a usage limit, without warning, and it may happen to you. Work through your files one at a time; as soon as one is checked and corrected, add one line under the heading "Progress" at the top of your history-check file: the file, how many statements checked and corrected, what is left. If you find such lines when you start, they are your predecessor's: begin where they end.
 
-OWN: src/content/missions/m5-giza.ts, m6-lean-years.ts, m7-faiyum.ts, m8-waset.ts and free.ts (what each allows and its history; not its numbers, unless a correction of yours needs one changed), src/content/text/missions-b.en.ts and missions-c.en.ts, the entries for these missions in src/content/missions/sources.ts, tests/unit/missions/m5-6.test.ts, m7-8.test.ts and free.test.ts (only where a correction changes what the test should expect; never loosen a test that proves a mission can be won), docs/design/notes/history-check-missions-5-8.md (new). Nothing else: what is wrong elsewhere goes into your report as a request, with the exact key and the corrected sentence.
+OWN: src/content/missions/m5-giza.ts and m6-lean-years.ts (what each allows and its history; not its numbers, unless a correction of yours needs one changed), src/content/text/missions-b.en.ts, the entries for missions 5 and 6 in src/content/missions/sources.ts, tests/unit/missions/m5-6.test.ts (only where a correction changes what the test should expect; never loosen a test that proves a mission can be won), docs/design/notes/history-check-missions-5-8.md (new; the engineer after you adds missions 7 and 8 to it). Nothing else: what is wrong elsewhere goes into your report as a request, with the exact key and the corrected sentence.
 
 ALSO
 1. What each mission allows (buildings, goods, paint tools, discoveries, partners, expeditions, cards, requests): is each thing attested for that place and time in the research? Remove or defer what is not, or have the mission's card say plainly that it is early. After any such change run npx vitest run tests/unit/missions: the steward must still win the mission on standard and gentle; if it no longer can, find another honest way rather than putting the anachronism back.
-2. The known traps of these four: no Sphinx and no later pyramids at Giza, and where Khufu's builders lived is inferred; mission 6 does not say that poor floods ended the Old Kingdom, nor that Egypt was reunited in a given year; in the Faiyum, Senusret II is "credited with" beginning the works, the names are Egyptian, the metal is copper, and the dikes, sluices and land gained are game design and the card says so; at Waset nobody says "pharaoh", there is no shaduf, none of the later temples and colossi, and the obelisk's seven months are "by the inscription on its base".
-3. Free building has no date: its texts must not claim one, and its card says that it mixes the things of many ages.
-5. Two rulings made today (the newest section of designer-rulings.md, "After the historians' first reports"): mission 8's great temple is Amun's temple at Ipet-sut (Karnak), not Hatshepsut's terraced temple, which stood across the river and is not built in the game; nothing calls the great temple hers, the briefing may say that her terraced temple is rising across the river, and the card says under what the game changed that the temple is drawn as the great temples of later reigns came to look and that Ipet-sut in her day was smaller. And the obelisks' last stage keeps its gold: by one translation of the inscription on the base, their upper parts were of electrum (egypt/03, source 41 and its verification log); the texts say "by the inscription on its base" and never that the whole shaft was gilded. Make mission 8's texts, goals' wording and card follow both.
-4. Every mission's sources (MISSION_SOURCES): each is a work the research documents list as opened and read, cited as the research cites it; at least two per mission.
+2. The known traps of these two: no Sphinx and no later pyramids at Giza, and where Khufu's builders lived is inferred; the size of the workforce, the rations and the meat supply are reckonings, not records; mission 6 does not say that poor floods ended the Old Kingdom, nor that Egypt was reunited in a given year; its town is not named, and its governor's rock-cut tomb is of the provinces, not of the kings.
+3. Every mission's sources (MISSION_SOURCES): each is a work the research documents list as opened and read, cited as the research cites it; at least two per mission.
 
 Finish with npx biome check on your files, npx tsc --noEmit (no error in your files) and npx vitest run tests/unit/missions tests/unit/content, then the report: how many statements you checked, how many you corrected, and the most serious, by name.`
-
-const M3D = (requests) => `${RULES}
-YOUR PACKAGE: the accuracy pass, closing step. Three historians have checked the game's text against the research and corrected it, each in their own files: docs/design/notes/history-check-missions-1-4.md, history-check-missions-5-8.md and history-check-things.md hold their tables. You finish what they could not reach, set a guard so that it stays right, and write the summary.
-
-Their requests for files they did not own are given below as data. Apply each that is right (wording only), in src/content/text/panels.en.ts, ui.en.ts, src/ui/ (sentences written inside components and in src/ui/game/text.ts) or wherever it points; say which you did not apply and why.
-
-THE DESIGNER HAS RULED on the questions the historians raised (docs/design/notes/designer-rulings.md, its newest section, "After the historians' first reports"); carry these out in every text, whoever owns the file: "Court of elders" becomes "Local court" everywhere (the building's name, the need, the hints, the panel lines), and its history note keeps the research's words, "a council of local notables"; the note b.obelisks.h says "by the inscription on the base, their upper parts were of electrum, a natural mix of gold and silver; the game uses gold", and nothing says the whole shaft was gilded; the About screen's text says in one sentence that the decisions put to the player are invented situations of kinds the sources describe, and the copper trader of card.copperTrader serves a temple; where a description states a rule of the game that could be read as history (date palms bearing after two years; fish caught most of all during the flood) the history note says it is the game's own rule, unless the research carries it; b.whiteWalls.h and b.granary.h are corrected as the first historian asked (see the requests).
-
-REQUESTS: ${JSON.stringify(requests, null, 1)}
-
-OWN: every text table under src/content/text/ and every sentence in src/ui/ (wording only); tests/unit/content/accuracy.test.ts (new); docs/design/notes/history-check.md (new: the summary).
-
-DO
-1. Apply the requests.
-2. The guard, tests/unit/content/accuracy.test.ts: every campaign mission has the three parts of its history card (known, unsure, changed), its afterword and at least two sources; every date BC before 664 in a text shown to the player carries "c." unless the designer's rulings name an exception; no text shown to the player contains the tell-tale words of the pitfalls (the test lists them: "pharaoh", "deben", "slave" within a sentence that names a pyramid or a great work, "camel", "coin" unless denied, "iron" unless denied, "Sphinx" in mission 5, "Thebes" or "Memphis" used as the name of the time without the Egyptian name beside it, "BCE", "CE", "invented", "the first" or "the oldest" without "known" or "found" or "one of"); the cards of missions 1 and 2 say which words are later than the mission. Where the present text fails the guard, correct the text (or, if the guard asks for something the research does not, the guard: say which).
-3. docs/design/notes/history-check.md: one page. How the check was done; the count of statements checked and corrected in each part; the ten most serious corrections; what rests on standard books cited from memory and has not been re-read; what a specialist should look at first.
-
-Finish with npx biome check on your files, npx tsc --noEmit and npx vitest run tests/unit, then the report.`
 
 // ------------------------------------------------------------------ run
 const EFFORT = 'high'
@@ -158,8 +138,5 @@ const first = await parallel([
   () => run('missions 1 to 4 checked (M3a)', 'Check', M3A),
   () => run('the things of the game checked (M3c)', 'Check', M3C),
 ])
-const second = await run('missions 5 to 8 checked (M3b)', 'Check', M3B)
-phase('Guard')
-const all = [...first, second]
-const last = await run('the guard and the summary (M3d)', 'Guard', M3D(requestsOf(all)))
-return { stage: 2, accuracyDone: all.every(r => r && r.ok) && last.ok, packages: done }
+const second = await run('missions 5 and 6 checked (M3b1)', 'Check', M3B1)
+return { stage: 2, packages: done }

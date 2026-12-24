@@ -340,6 +340,14 @@ export function sendExpeditions(see: Sight, lacks: (good: GoodId) => Wanted): vo
 /** Days of food below which no grain goes into bread and beer. */
 const NO_BAKING_BELOW_DAYS = 50;
 
+/** How full the stores of bulk goods must be before the steward asks what fills them. */
+const BULK_NEARLY_FULL = 0.9;
+/** Wood in store below which a full store is shutting the woodcutter out. */
+const WOOD_SHUT_OUT_BELOW = 8;
+/** The workplaces whose goods crowd wood out of a small store, and how much of each is enough meanwhile. */
+const CROWD_OUT_WOOD: readonly BuildingId[] = ['brickyard', 'reedCutter'];
+const ENOUGH_FOR_NOW = 40;
+
 /** The most of each made good worth keeping; above it the workplace rests, below half it works again. */
 function mostWorthKeeping(see: Sight, building: boolean): [BuildingId, GoodId, number][] {
   const homes = see.count('house');
@@ -359,15 +367,27 @@ function mostWorthKeeping(see: Sight, building: boolean): [BuildingId, GoodId, n
 
 /**
  * Rests workplaces whose goods pile up, so that their hands go where they are needed and the stores
- * keep room, and sets them to work again when the pile has gone down.
+ * keep room, and sets them to work again when the pile has gone down. A workshop also rests while a
+ * great work still needs more of its raw material than the stores hold (`keptForWorks` says how much
+ * the works need): a goldsmith must not turn the temple's gold into collars.
  */
-export function mindWorkplaces(see: Sight, greatWorkUnderWay: boolean): void {
+export function mindWorkplaces(
+  see: Sight,
+  greatWorkUnderWay: boolean,
+  keptForWorks: (good: GoodId) => number = () => 0,
+): void {
   const hungry = see.hud.foodDays < NO_BAKING_BELOW_DAYS;
+  // Bricks and reeds are quick to make and fill a small store to the roof; then the woodcutter has
+  // nowhere to put wood, and without wood no storehouse can be built to make room.
+  const woodShutOut = see.hud.storeUse.bulk >= BULK_NEARLY_FULL && see.stock.wood < WOOD_SHUT_OUT_BELOW;
   for (const [type, good, most] of mostWorthKeeping(see, greatWorkUnderWay)) {
+    const inputs = Object.keys(see.def(type).production?.inputs ?? {}) as GoodId[];
+    const kept = inputs.some((input) => keptForWorks(input) > 0 && see.stock[input] <= keptForWorks(input));
+    const crowding = woodShutOut && CROWD_OUT_WOOD.includes(type) && see.stock[good] > ENOUGH_FOR_NOW;
     for (const b of see.all(type)) {
       if (b.built < 1) continue;
-      const rest = see.stock[good] > most || (type === 'bakery' && hungry);
-      const wake = see.stock[good] < most / 2 && !(type === 'bakery' && hungry);
+      const rest = kept || crowding || see.stock[good] > most || (type === 'bakery' && hungry);
+      const wake = !kept && !crowding && see.stock[good] < most / 2 && !(type === 'bakery' && hungry);
       if (!b.paused && rest) see.send({ t: 'pause', id: b.id, paused: true });
       else if (b.paused && wake) see.send({ t: 'pause', id: b.id, paused: false });
     }

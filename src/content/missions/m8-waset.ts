@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Mission 8: Waset (Thebes) in the reign of Hatshepsut, c. 1470 BC, running to about 1464 BC. A
-// terraced temple under way, a voyage to Punt for incense, and a pair of obelisks of granite raised
+// terraced temple under way, ships to Punt for incense, and a pair of obelisks of granite raised
 // while the temple is still building.
 //
 // History (docs/research/egypt/03, sections 4.2, 5.1 and 6.6; 07, section 4.3): the voyage to Punt
 // (five ships, in year 9 of the reign), the terraced temple Djeser-djeseru and two pairs of obelisks
-// at Ipet-sut are all recorded. The obelisk that still stands belongs to the later pair; the
-// inscription on its base gives seven months for the work in the quarry. Not found or not settled:
+// at Ipet-sut are all recorded. The obelisk that still stands belongs to the later pair, of years 15
+// to 16 of the reign (c. 1465 to 1464 BC); the inscription on its base gives seven months for the
+// work in the quarry, and the journey to Abu in this mission takes as long. Not found or not settled:
 // where Punt lay, the size of the ships, who designed the temple, and what the living town looked
 // like. The game gives no years for the building of the temple (designer's ruling). No shaduf, none
 // of the later temples and colossi, and nobody calls the king anything but the king.
+//
+// The mission begins about year 10 of the reign, so the end of its seventh year is year 16, when the
+// later obelisks stood: that is the mastery goal for speed. The king's own fleet had come home from
+// Punt the year before the mission begins; the voyage the player sends is the game's own, and the
+// history card says so.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m8';
@@ -158,9 +164,12 @@ export const M8_WASET: MissionDef = {
   goals: [
     { k: 'monument', b: 'greatTemple' },
     { k: 'monument', b: 'obelisks' },
-    { k: 'stock', good: 'incense', n: 30 },
+    // Half a cargo from Punt: a voyage that comes home poor still meets it.
+    { k: 'stock', good: 'incense', n: 20 },
     { k: 'maat', n: 65, days: 360 },
   ],
+  // The obelisks by the end of the seventh year, as in the record; a city; and homes of the highest
+  // rank, which first appear here: they want incense or jewellery, a temple and a school.
   mastery: [
     { k: 'before', year: 7, goal: { k: 'monument', b: 'obelisks' } },
     { k: 'rank', n: 3 },
@@ -185,36 +194,41 @@ export const M8_WASET: MissionDef = {
   ],
   expeditions: [
     {
-      // The reliefs of the terraced temple show two obelisks shipped from the south on one barge.
+      // The reliefs of the terraced temple show two obelisks shipped from the south on one barge, and
+      // the inscription on the standing obelisk's base gives seven months for the work in the quarry
+      // (document 3, section 4.2): 210 days. One cargo is the granite of both works (240).
       id: 'm8.abu',
-      days: 100,
+      days: 210,
       workers: 50,
-      rations: 140,
+      rations: 200,
       cost: { wood: 20 },
-      returns: { granite: 130 },
-      risk: 0.2,
+      returns: { granite: 260 },
+      risk: 0.15,
     },
     {
-      // She sent expeditions to Byblos and to Sinai (document 3, section 4.2).
+      // She sent expeditions to Byblos and to Sinai (document 3, section 4.2). One cargo of cedar is
+      // enough for the temple's hall and the raising of the obelisks (80).
       id: 'm8.byblos',
       days: 150,
       workers: 40,
       rations: 110,
       cost: { wood: 20, linen: 8 },
-      returns: { cedar: 50 },
+      returns: { cedar: 90 },
       risk: 0.25,
     },
     {
-      // Five ships; they came home with incense, gold, ebony, ivory and living trees.
+      // Five ships; they came home with incense, gold, ebony, ivory and living trees. How long the
+      // voyage took is not in the research: the half year is the game's own.
       id: 'm8.punt',
       days: 180,
       workers: 50,
       rations: 160,
       cost: { wood: 30, linen: 12 },
-      returns: { incense: 45, gold: 8 },
+      returns: { incense: 40, gold: 8 },
       risk: 0.25,
     },
     {
+      // Gold came from Nubia (document 3, section 5.5).
       id: 'm8.nubia',
       days: 140,
       workers: 40,
@@ -235,12 +249,13 @@ export const M8_WASET: MissionDef = {
   ],
   requests: [
     {
-      // The oldest evidence for the festival of Opet is of this reign (document 3, section 4.2).
+      // The oldest evidence for the festival of Opet is of this reign, and it fell in the second month
+      // of the flood season (document 3, section 5.1): the bread and beer are due on day 45 of year 3.
       id: 'm8.opet',
-      day: dayOf(3, 200),
+      day: dayOf(2, 300),
       good: 'rations',
       n: 160,
-      days: 220,
+      days: 110,
       reward: { maat: 6, goods: { linen: 20 } },
       penalty: { maat: -4 },
     },
@@ -260,15 +275,29 @@ export const M8_WASET: MissionDef = {
       ],
     },
     {
-      // The reliefs show living myrrh trees carried home from Punt (document 3, section 4.2).
+      // The reliefs show living myrrh trees carried home from Punt (document 3, section 4.2). The
+      // king's fleet was home before the mission begins, so the card speaks of her ships, not yours.
       id: 'm8.trees',
       chance: 0.3,
-      minYear: 3,
-      needsBuilding: 'expeditionOffice',
+      minYear: 2,
+      needsBuilding: 'shrine',
       options: [
         option('m8.trees', 1, { cost: { rations: 30 }, maat: 4 }),
         option('m8.trees', 2, { cost: { incense: 6 }, maat: 6 }),
         option('m8.trees', 3, {}),
+      ],
+    },
+    {
+      // The Beautiful Festival of the Valley: families crossed to the tombs of their dead with flowers,
+      // food and drink (document 3, section 5.1).
+      id: 'm8.valley',
+      chance: 0.3,
+      minYear: 2,
+      needsBuilding: 'cemetery',
+      options: [
+        option('m8.valley', 1, { cost: { rations: 40 }, maat: 5 }),
+        option('m8.valley', 2, { maat: 1 }),
+        option('m8.valley', 3, { maat: -2 }),
       ],
     },
   ],

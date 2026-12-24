@@ -98,6 +98,8 @@ const SERVICE_LOOK = 16;
 const SERVICES_FOR_A_HAMLET = 2;
 const PEOPLE_PER_SERVICE = 70;
 const PEOPLE_PER_MARKET = 40;
+/** Markets beyond that number which hungry homes may still call for. */
+const URGENT_MARKETS_MORE = 2;
 /** Fishing wharves at most: the water's edge beside the town centre holds no more with a dock. */
 const WHARVES_AT_MOST = 6;
 /** Wells dug at the edge of the fields for gardens, at most. */
@@ -158,7 +160,7 @@ const ROOM_ENOUGH = 10;
  */
 const GARDEN_SAFE = 16;
 /** Days in which a ripe crop is brought in without loss: the steward sows no more than that allows. */
-const HARVEST_DAYS = 30;
+const HARVEST_DAYS = 50;
 /** About when the grain comes in, as a day of the year. */
 const HARVEST_DAY = 225;
 /** Grain a careful steward counts on from one field in an ordinary year, and in a lean one. */
@@ -811,6 +813,16 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return missing;
   }
 
+  /** Units of a material that the works under way still need, in the stage in hand and in all that follow. */
+  function worksStillNeed(good: GoodId): number {
+    let need = worksMissing(good);
+    for (const b of worksUnderWay()) {
+      const stages = see.ctx.content.monuments[b.type]?.stages ?? [];
+      for (const stage of stages.slice((b.stage ?? 0) + 1)) need += stage.materials[good] ?? 0;
+    }
+    return need;
+  }
+
   /** Materials of the stage after the one in hand that are not yet in store: a far journey is begun early. */
   function worksWillLack(good: GoodId): boolean {
     return worksUnderWay().some((b) => {
@@ -900,7 +912,12 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     // Homes that no granary or market reaches are handed no food at all, whatever the stores hold.
     const unfed = asking('line.adviceFoodReach').filter((home) => !servedBy('market', home));
     const hungry = unfed[Math.floor(unfed.length / 2)];
-    if (hungry && !see.all('market').some((b) => !b.active)) {
+    // Past a few more markets than a town of this size keeps, another is no cure for hunger: it would
+    // only take the hands that the potter and the bakery wait for.
+    const marketsEnough =
+      see.count('market') >=
+      URGENT_MARKETS_MORE + SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / PEOPLE_PER_MARKET);
+    if (hungry && !see.all('market').some((b) => !b.active) && !(see.offers('market') && marketsEnough)) {
       // Where the mission has no market, a granary beside the homes hands them their food.
       const type = see.offers('market') ? 'market' : 'granary';
       list.push({ type, where: () => closeTo(hungry, SERVICE_LOOK), urgent: !see.siteOf(type) });
@@ -1139,7 +1156,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     learn(see);
     setCallUp(see);
     tendGreatWorks();
-    mindWorkplaces(see, worksUnderWay().length > 0);
+    mindWorkplaces(see, worksUnderWay().length > 0, worksStillNeed);
     trade(see);
     sendExpeditions(see, lacksFromAfar);
     groundwork();

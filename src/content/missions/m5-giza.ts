@@ -8,9 +8,17 @@
 // of the pyramid, on where its stone came from and on the boats (the logbook of the inspector Merer,
 // whose crew of about 40 carried white limestone from Tura late in the reign). Not found: where
 // Khufu's own builders lived (the excavated town is best dated to Khafre and Menkaure), how many they
-// were (modern estimates run from about 10,000 to 40,000) and how the upper courses were raised. The
-// date holds only on the Oxford dates the research uses (Khufu c. 2589 to 2566 BC), and the length
-// of the reign is itself uncertain. No Sphinx and no other pyramid stood on the plateau yet.
+// were (modern estimates run from about 10,000 to 40,000), what each was given to eat (the figures
+// are modern reckonings from the later town) and how the upper courses were raised. The date holds
+// only on the Oxford dates the research uses (Khufu c. 2589 to 2566 BC), and the length of the reign
+// is itself uncertain. The pyramids of Khafre and Menkaure were not yet built. The Sphinx is
+// attributed to Khafre or to Khufu: the game takes it to be Khafre's and shows none.
+//
+// What the mission allows was set beside the research (docs/design/notes/history-check-missions-5-8.md).
+// Nothing is out of its time. Three things rest on later evidence or on works the researchers could
+// not check, and the history card says so: the physician's house, the local court and the star
+// calendar (no first date found). Learning plank boats is the game's device for bringing the boat
+// crews late: the research found no first date for plank boats, and the card gives none.
 //
 // New in this mission (designer's rulings): the great pyramid, granite by expedition, and boat crews
 // late in the work. Copper tools are old by now. No time limit: the design asks for a mastery goal
@@ -185,8 +193,9 @@ export const M5_GIZA: MissionDef = {
     {
       // Merer's crew of about 40 carried white limestone from Tura to the pyramid, two or three
       // round trips every ten days (document 7, section 3.2). The boats come late in the work, as
-      // the casing stone did, so they wait for the discovery; the history card says that boats of
-      // planks were in fact older than Khufu.
+      // the casing stone probably did, so they wait for the discovery. That is the game's device and
+      // the history card says so: large ships were not new (the annals of Sneferu record one of 100
+      // cubits; document 2, section 8).
       id: 'm5.tura',
       days: 20,
       workers: 40,
@@ -198,6 +207,7 @@ export const M5_GIZA: MissionDef = {
     },
     {
       // Granite for the king's chamber came by barge from the far south, over 900 km (document 7).
+      // How long such a journey took was not found (document 7, "Not found"): the days are the game's.
       id: 'm5.abu',
       days: 110,
       workers: 50,
@@ -234,7 +244,9 @@ export const M5_GIZA: MissionDef = {
   ],
   cards: [
     {
-      // Officials were buried beside the king's pyramid (document 2, section 8); the asking is the game's.
+      // Builders were buried in mud-brick tombs beside the pyramids (document 7, section 3.5, from an
+      // opened source); that overseers had larger ones there, and officials mastabas round the king's
+      // pyramid, rests on works the researchers did not open. The asking is the game's.
       id: 'm5.tombPlot',
       chance: 0.35,
       minYear: 2,
@@ -246,7 +258,9 @@ export const M5_GIZA: MissionDef = {
       ],
     },
     {
-      // The skeletons of pyramid builders show worn backs and healed injuries (document 7, section 3.5).
+      // The skeletons of pyramid builders show arthritis and worn backs (document 7, section 3.5);
+      // healed fractures set with splints are reported too, from pages the researchers did not open.
+      // The accident and the choice are the game's.
       id: 'm5.hurt',
       chance: 0.35,
       minYear: 2,
@@ -279,6 +293,8 @@ export const M5_GIZA: MissionDef = {
     'disc.ramps.h',
     'note.labour',
     'b.expeditionOffice.h',
+    // The ship buried beside this pyramid, and why the game gives plank boats no first date.
+    'disc.plankBoats.h',
     'note.sources.early',
     'note.sources.monuments',
   ],

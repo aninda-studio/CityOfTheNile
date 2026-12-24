@@ -21,6 +21,7 @@ import {
   drawBuilding,
   drawGround,
   drawGroundCover,
+  drawnAs,
   drawWater,
   treeHeight,
 } from '../art';
@@ -52,6 +53,7 @@ import {
   blitSprite,
   describeBuilding,
   PROGRESS_STEPS,
+  SPRITE_TYPES_MAX,
   SpriteCache,
   spriteKey,
   treeFrame,
@@ -127,6 +129,12 @@ class CanvasRenderer implements Renderer {
 
   private content: Content | null = null;
   private readonly typeIndex = new Map<BuildingId, number>();
+  /**
+   * Numbers for the drawings a mission shows in place of a building's own (a store pit for the
+   * granary), by the drawing's name. They follow the building types' numbers, so that a kept picture
+   * of one mission's drawing is never taken for another's.
+   */
+  private readonly standInIndex = new Map<string, number>();
   private standingItems: Standing[] | null = null;
   /** Most tiles any building's picture rises above its footprint. */
   private tallest = 1;
@@ -271,11 +279,31 @@ class CanvasRenderer implements Renderer {
     this.typeIndex.clear();
     let n = 0;
     for (const id of Object.keys(content.buildings) as BuildingId[]) this.typeIndex.set(id, n++);
+    this.standInIndex.clear();
     this.sprites.reset();
     this.standing.reset();
   }
 
   private readonly typeIndexOf = (type: BuildingId): number => this.typeIndex.get(type) ?? 0;
+
+  /**
+   * The number a building's picture is kept under: its type's, unless the mission on screen draws the
+   * building as something else, which then has a number of its own.
+   */
+  private pictureIndex(type: BuildingId, typeIndex: number): number {
+    const name = drawnAs(type);
+    if (name === type) return typeIndex;
+    const known = this.standInIndex.get(name);
+    if (known !== undefined) return known;
+    if (this.typeIndex.size + this.standInIndex.size >= SPRITE_TYPES_MAX) {
+      // No number is left: begin again with no pictures kept, so that none can be mistaken.
+      this.standInIndex.clear();
+      this.sprites.reset();
+    }
+    const next = this.typeIndex.size + this.standInIndex.size;
+    this.standInIndex.set(name, next);
+    return next;
+  }
 
   /** Brings the sorted list of trees and buildings up to date and notes how tall the tallest is. */
   private useStanding(s: GameState): void {
@@ -403,7 +431,8 @@ class CanvasRenderer implements Renderer {
     view: ViewTransform,
   ): void {
     const px = view.tilePx;
-    const key = describeBuilding(this.desc, b, typeIndex, season, standsInWater(map, b));
+    const picture = this.pictureIndex(b.type, typeIndex);
+    const key = describeBuilding(this.desc, b, picture, season, standsInWater(map, b));
     this.drawSprite(c, key, b.x * px - view.left, b.y * px - view.top, px);
   }
 
@@ -500,7 +529,8 @@ class CanvasRenderer implements Renderer {
     d.season = season;
     d.flooded = false;
     const progress = stages > 0 ? PROGRESS_STEPS : 0;
-    return spriteKey(this.typeIndexOf(type), d.level, d.stage, progress, BUILT_STEPS, 0, false, season, 0);
+    const picture = this.pictureIndex(type, this.typeIndexOf(type));
+    return spriteKey(picture, d.level, d.stage, progress, BUILT_STEPS, 0, false, season, 0);
   }
 
   private drawMark(c: Ctx2D, map: MapState, view: ViewTransform, o: RenderOptions): void {

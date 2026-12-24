@@ -4,6 +4,8 @@
 // player's commands, hands the simulation's effects to whoever listens, saves at each new season
 // (while the mission is still being played) and keeps what is needed to take back the last placement. It knows nothing of the screen: the
 // play screen calls `advance` every frame and reads the state through the views.
+import { showDrawingsOf } from '../art';
+import { showTextOf } from '../content/text';
 import type { AlertKind, Command, Content, Fx, Game, GameState, SimContext, Verdict } from '../core';
 import {
   applyCommand,
@@ -79,6 +81,16 @@ function seriousAlerts(s: GameState): number {
   return bits;
 }
 
+/**
+ * Tells the words and the pictures which mission is on screen, or that none is. A mission set before
+ * a thing existed shows it under another name and drawing (`readAs` and `drawAs` of its definition);
+ * the text tables and the art answer for the mission named here.
+ */
+function showMission(mission: SimContext['mission'] | null): void {
+  showTextOf(mission);
+  showDrawingsOf(mission);
+}
+
 export function createSession(content: Content, deps: SessionDeps): Session {
   let game: Game | null = null;
   let rev = 0;
@@ -120,6 +132,7 @@ export function createSession(content: Content, deps: SessionDeps): Session {
   function begin(next: Game, fromAuto = false): void {
     game = next;
     autoIsOurs = fromAuto;
+    showMission(next.ctx.mission);
     // What happened before play began (the first flood, an earlier sitting) is not news.
     next.state.fx.length = 0;
     owed = 0;
@@ -299,6 +312,7 @@ export function createSession(content: Content, deps: SessionDeps): Session {
     if (!game) return;
     save('auto');
     game = null;
+    showMission(null);
     speed = 0;
     owed = 0;
     undoShot = null;

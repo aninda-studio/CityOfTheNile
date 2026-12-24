@@ -554,6 +554,20 @@ export interface MissionDef {
    * stands alone. A key without text is left out.
    */
   historyCards: readonly string[];
+  /**
+   * Words this mission shows in place of others: a text key on the left is shown with the text of the
+   * key on the right ('b.granary' as 'b.storePit'), in one step and by the exact key, so every form
+   * the interface asks for (name, `.d`, `.h`) is listed by itself. For an age that did not yet have the
+   * thing the rules are named after. It changes nothing but words: the rules never read it.
+   */
+  readAs?: Readonly<Record<string, string>>;
+  /**
+   * Buildings this mission shows with another drawing: the building on the left is drawn, on the map
+   * and as an icon, with the drawing named on the right ('granary' as 'storePit'; the art lists the
+   * names it has). The footprint stays the building's own. It changes nothing but pictures: the rules
+   * never read it.
+   */
+  drawAs?: Readonly<Partial<Record<BuildingId, string>>>;
 }
 
 export interface Content {

@@ -333,3 +333,18 @@ has three values (sound, below 60, below 30), and `site.ts` draws all three.
 - The great temple's hall at the very start of its stage shows three rows of column stubs, which are
   small at tile 32.
 - Icons of the White Walls and the great temple at 32 pixels are busy; they read at 48.
+
+## Mission 1 honest on screen (24 December 2026)
+
+Ruling 5 of the designer's newest section: a mission may show a thing under another name and another
+drawing, without any change to the rules. This section is written as the work goes; "Progress" below
+is its log.
+
+### Progress
+
+- Step 1 done: `MissionDef.readAs` and `drawAs` in `src/core/types.ts` (comments say what they are for). `npx tsc --noEmit` clean.
+- Step 2 done (lookup): `tr` in `src/content/text/index.ts` reads the key through `readAs(key)` first; `showTextOf(mission | null)` sets the mission on screen. Left: mission 1's table and texts, tests.
+- Step 3 done (lookup): `src/art/index.ts` has `showDrawingsOf`, `drawnAs`, `iconDrawnAs`, `otherDrawings`; `drawBuilding`, `buildingHeight` and `drawIcon` honour the mission's `drawAs`. The renderer keeps a stand-in drawing's pictures under a number of its own (`pictureIndex` in `src/render/index.ts`); the interface's icon cache keys by `iconDrawnAs` (one line in `src/ui/icons.tsx`). The session calls both setters in `begin` and `leave`. `tsc` clean. Left: tests.
+- Step 4 first draft: `src/art/buildings/early.ts` (store pit, fishing place). Not yet looked at; no test yet.
+- Step 5 done: mission 1 carries `readAs` (25 keys, each read as `mission.m1.as.<key>`) and `drawAs` (granary as `storePit`, fishery as `fishingPlace`); new texts in `missions-a.en.ts`; card, tutorial (steps renamed `fishing` and `store`) and history notes agree. `npx vitest run tests/unit/missions/m1-4.test.ts tests/unit/content` passes (104). Left: the pictures have not been looked at; tests for readAs, drawAs and the drawings; the screenshot script.
+- Tests written and passing: `tests/unit/content/read-as.test.ts` (23) and `src/art/buildings/early.test.ts` (18). Left: the screenshot script, looking at the pictures (two rounds), the notes, the final checks.

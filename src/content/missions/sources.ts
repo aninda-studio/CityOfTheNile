@@ -23,6 +23,7 @@ const AZIZ_2026 =
   'A. M. Aziz, R. Friedman and T. Attia, "Unveiling hidden prehistoric structure via high-resolution GPR survey at Hierakonpolis, Aswan, Egypt", Scientific Reports 16 (2026)';
 const AERA_LOST_CITY = 'Ancient Egypt Research Associates, "The Lost City of the Pyramid Builders"';
 const AP_2010 = 'Associated Press, "More Evidence Slaves Didn\'t Build Pyramids", CBS News (2010)';
+const SHAW_2003 = 'J. Shaw, "Who Built the Pyramids?", Harvard Magazine (July–August 2003)';
 
 /** A Wikipedia article the researchers read, cited by its title. */
 const wikipedia = (title: string): string => `Wikipedia, "${title}"`;
@@ -55,23 +56,29 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
   ],
   // "Great Pyramid of Giza": size, stone and time. "Construction of the Egyptian pyramids": ramps,
   // gangs and the numbers of builders. "Diary of Merer": the boats from Tura. "Khufu": the dates of
-  // the reign. The Lost City: the workers' town and its date. Associated Press: the builders' tombs.
-  // "List of Egyptian pyramids" and "Pyramid of Menkaure": the pyramids of the afterword.
+  // the reign and the other scheme. The Lost City: the workers' town and its date. Shaw: "they were
+  // not slaves", the duty of labour, and the bakeries of the later town. Associated Press: the
+  // builders' tombs and the estimate of 10,000. "Great Sphinx of Giza": Khafre or Khufu. "Sneferu":
+  // the ship of 100 cubits in his annals. "List of Egyptian pyramids" and "Pyramid of Menkaure": the
+  // pyramids of the afterword.
   m5: [
     wikipedia('Great Pyramid of Giza'),
     wikipedia('Construction of the Egyptian pyramids'),
     wikipedia('Diary of Merer'),
     wikipedia('Khufu'),
     AERA_LOST_CITY,
+    SHAW_2003,
     AP_2010,
     wikipedia('Great Sphinx of Giza'),
+    wikipedia('Sneferu'),
     wikipedia('List of Egyptian pyramids'),
     wikipedia('Pyramid of Menkaure'),
   ],
   // "First Intermediate Period of Egypt": the rival houses and the debate. "Ankhtifi": the famine
-  // text. "Pepi II Neferkare": the long reign, the governors and the temples freed from tax.
-  // "4.2-kiloyear event": the dry phase and the doubts about it. Butzer: low floods and feeble
-  // government. "Mentuhotep II": the reunion and why its year is not known.
+  // text, the governor's tomb and the floods at Abu. "Pepi II Neferkare": the long reign, the
+  // governors and the temples freed from tax. "4.2-kiloyear event": the dry phase and the doubts
+  // about it. Butzer: low floods and feeble government. "Mentuhotep II": the reunion and why its year
+  // is not known. "Valley of the Kings": the royal rock tombs, which are of a later age.
   m6: [
     wikipedia('First Intermediate Period of Egypt'),
     wikipedia('Ankhtifi'),
@@ -79,5 +86,6 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     wikipedia('4.2-kiloyear event'),
     BUTZER_1976,
     wikipedia('Mentuhotep II'),
+    wikipedia('Valley of the Kings'),
   ],
 };

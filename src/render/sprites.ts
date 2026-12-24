@@ -91,9 +91,16 @@ export function damageStep(hp: number): number {
 }
 
 /**
+ * How many different drawings a sprite key can tell apart: the building types, and the drawings a
+ * mission shows in place of a type's own, each have a number below this.
+ */
+export const SPRITE_TYPES_MAX = 64;
+
+/**
  * One number for one look. Every field has a fixed range, so two different looks never share a key:
  * type below 64, level below 8, stage below 16, progress up to 16, built up to 8, damage below 4.
- * `flooded` is the top bit, so every key without it is the number it always was.
+ * `typeIndex` names the drawing: a building type's number, or the number of the drawing a mission
+ * shows in its place. `flooded` is the top bit, so every key without it is the number it always was.
  */
 export function spriteKey(
   typeIndex: number,
@@ -108,7 +115,7 @@ export function spriteKey(
   flooded = false,
 ): number {
   let k = flooded ? 1 : 0;
-  k = k * 64 + typeIndex;
+  k = k * SPRITE_TYPES_MAX + typeIndex;
   k = k * 8 + level;
   k = k * 16 + stage;
   k = k * 32 + progress;

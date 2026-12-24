@@ -5,12 +5,18 @@
 // beside it, with the first school of scribes of the campaign.
 //
 // History (docs/research/egypt/03, sections 2.2, 2.3 and 6.5; 08, A2): the town is well known from
-// its excavation: a walled grid with a few great houses and many small ones, and papers of accounts,
+// its excavation: a walled grid with seven great houses and many small ones, and papers of accounts,
 // census and medicine. The works in the lake country are another matter. Senusret II is the king
 // usually credited with beginning them; no text of his time describes them, the dike at the mouth of
 // the canal is a modern reconstruction and the land gained is unknown. So the canal, the basin and
 // the area asked for are the game's own, and the history card says so. Egyptian names throughout:
 // Ta-she, Mer-wer, Ra-henet, Shedet, Itjtawy. Copper is still the everyday metal.
+//
+// What the mission leaves out, and why (docs/design/notes/missions.md, section 10): the voyage to
+// Punt, which the design keeps for mission 8 and which the research records under other kings of this
+// dynasty, not this one; the homes of the fifth rank, which want incense or gold that nothing here can
+// fetch; the king's pyramid beside the town, which the game has no work for; and every work of the
+// later kings in the lake country.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m7';
@@ -29,9 +35,11 @@ const step = (name: string, done: TutorialStepDef['done'], point?: string): Tuto
   point,
 });
 
+// The ridge between the plain and the basin is two tiles wide: the shortest cut that opens the basin
+// is two tiles of canal, so the step asks for no more.
 const TUTORIAL: readonly TutorialStepDef[] = [
   step('basin', { k: 'tap' }, 'lens'),
-  step('cut', { k: 'painted', tool: 'canal', n: 4 }, 'tools'),
+  step('cut', { k: 'painted', tool: 'canal', n: 2 }, 'tools'),
   step('school', { k: 'built', b: 'school', n: 1 }, 'cat.civic'),
 ];
 
@@ -43,7 +51,10 @@ export const M7_FAIYUM: MissionDef = {
   seed: 1875,
   // A side channel of the river with a narrow plain, and west of it, behind a low ridge of sand, a
   // wide basin that lies lower than the flood but that no water reaches until a canal is cut. The
-  // plain alone cannot bear the harvest the mission asks for.
+  // plain alone cannot bear the harvest the mission asks for: an ordinary flood waters about 480
+  // tiles of it on the town's bank and 240 across the river, and the basin holds about 890 more.
+  // The plain is narrow, so the bank holds one row of homes; the rest stand on sand, by wells, as the
+  // real town stood on the desert's edge.
   map: {
     w: 88,
     h: 104,
@@ -123,7 +134,6 @@ export const M7_FAIYUM: MissionDef = {
       'shrine',
       'temple',
       'cemetery',
-      'mastaba',
     ],
     discoveries: [
       'nilometer',
@@ -141,16 +151,22 @@ export const M7_FAIYUM: MissionDef = {
       'medicine',
       'starCalendar',
     ],
-    maxHouseLevel: 5,
+    // The fifth rank wants incense or jewellery, and nothing in this mission fetches either.
+    maxHouseLevel: 4,
     paint: ['road', 'grain', 'flax', 'dike', 'canal', 'erase'],
   },
   flood: { mean: 15, spread: 1.4 },
+  // 900 fields in one year is more than both banks of the plain bear in an ordinary flood (about
+  // 720), so the basin must be opened; a town, because Hetep-Senusret is being founded; its school;
+  // and granaries that hold food for five months, as the great houses of the real town held grain for
+  // all of it.
   goals: [
     { k: 'fields', n: 900 },
     { k: 'rank', n: 2 },
     { k: 'have', b: 'school', n: 1 },
     { k: 'foodDays', n: 150 },
   ],
+  // The real town had seven great houses: seven homes of the best rank the mission has.
   mastery: [
     { k: 'fields', n: 1300 },
     { k: 'homes', level: 4, n: 7 },
@@ -175,7 +191,8 @@ export const M7_FAIYUM: MissionDef = {
   ],
   expeditions: [
     {
-      // The mines of Sinai were worked under this dynasty (document 8, A5).
+      // The mines of Sinai were worked under this dynasty (document 3, section 2.6; document 8, A5).
+      // That a party went from this town is the game's own.
       id: 'm7.sinai',
       days: 100,
       workers: 25,
@@ -184,25 +201,15 @@ export const M7_FAIYUM: MissionDef = {
       returns: { copper: 40 },
       risk: 0.2,
     },
-    {
-      // Ships for Punt sailed under this dynasty from Saww on the Red Sea, carried there in pieces
-      // (document 8, A5). Incense is the fine good the great houses ask for.
-      id: 'm7.punt',
-      days: 200,
-      workers: 50,
-      rations: 160,
-      cost: { wood: 30, linen: 16 },
-      returns: { incense: 30 },
-      risk: 0.3,
-    },
   ],
   requests: [
     {
+      // Asked after the second harvest, so that it falls inside the mission and not after its end.
       id: 'm7.residence',
-      day: dayOf(4, 240),
+      day: dayOf(2, 260),
       good: 'grain',
-      n: 400,
-      days: 200,
+      n: 300,
+      days: 150,
       reward: { maat: 6, goods: { copper: 16 } },
       penalty: { maat: -4 },
     },
@@ -232,6 +239,20 @@ export const M7_FAIYUM: MissionDef = {
         option('m7.settlers', 3, { maat: -1 }),
       ],
     },
+    {
+      // Lists of the households of the town are among the papers found in it (document 3, section
+      // 2.3); most of those papers are some fifty years later than the mission, so the count here is
+      // the game's own event.
+      id: 'm7.census',
+      chance: 0.3,
+      minYear: 2,
+      needsBuilding: 'school',
+      options: [
+        option('m7.census', 1, { cost: { papyrus: 6 }, knowledge: 12, maat: 2 }),
+        option('m7.census', 2, { cost: { papyrus: 2 }, knowledge: 4 }),
+        option('m7.census', 3, {}),
+      ],
+    },
   ],
   tutorial: TUTORIAL,
   historyCards: [
@@ -240,7 +261,6 @@ export const M7_FAIYUM: MissionDef = {
     'note.land',
     'note.homes',
     'b.physician.h',
-    'good.incense.h',
     'note.sources.later',
     'note.sources.society',
   ],

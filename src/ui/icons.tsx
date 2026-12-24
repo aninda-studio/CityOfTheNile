@@ -5,7 +5,7 @@
 // shapes in the same hand: dark umber lines with round ends, flat fills, nothing borrowed.
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { drawIcon, type IconId } from '../art';
+import { drawIcon, type IconId, iconDrawnAs } from '../art';
 
 // ---------------------------------------------------------------- pictures from the art code
 
@@ -19,7 +19,8 @@ function pixelRatio(): number {
 }
 
 function picture(id: IconId, px: number): HTMLCanvasElement | null {
-  const key = `${id}@${px}`;
+  // Kept under the drawing's name: a mission may show a building with another drawing than its own.
+  const key = `${iconDrawnAs(id)}@${px}`;
   const kept = PICTURES.get(key);
   if (kept) return kept;
   const canvas = document.createElement('canvas');

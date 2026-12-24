@@ -1,22 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Free building: three valleys with no story and no end. Every building and every discovery is
-// offered, there are no main goals (so the game is never "won" and never closed), and the mastery
-// goals are a ladder to climb at one's own pace: a town, a city, and each great work.
+// offered, there are no main goals (so the game is never "won" and never closed), no requests and no
+// time limit, and the mastery goals are a ladder to climb at one's own pace: a town, a city, a royal
+// city, and each great work.
 //
-// The valleys differ in size only. The difficulty chosen at the start sets the river's temper (how
-// far a flood may stray from the ordinary), the first stores and the people's patience, as in the
-// campaign. Stone, metal and rare goods come by expedition, as the designer's ruling on trade asks;
-// river partners deal in everyday goods.
+// The valleys differ in size and in which bank is the wide one. All three have a plain of 25 tiles or
+// more on the settlement's side, which gives the widest crest the land has (six tiles, three rows of
+// buildings: docs/design/notes/core-land.md), and a second bank wide enough for two rows: the banks
+// alone hold more than 1,500 people, so a player who builds for hours does not run out of dry ground
+// in the first one. The largest is 96 by 128 tiles, the size the renderer is measured on.
 //
-// The three share the text root `mission.free`, which is how the menus know free building from the
-// campaign. Each has a title and a line of its own under `mission.<id>` for the size chooser.
+// The difficulty chosen at the start sets the river's temper (how far a flood may stray from the
+// ordinary), the first stores and the people's patience, as in the campaign. Stone, metal and rare
+// goods come by expedition, as the designer's ruling on trade asks; river partners deal in everyday
+// goods. Because every age is open at once, the valley has no date of its own, and its card says so.
+//
+// The menus treat every mission that is not hidden and whose id begins with "free" as a valley for
+// free building, and offer the three as a choice of size. Each has its own text root (`mission.<id>`)
+// with the usual keys and one more, `.size`.
 import type { ExpeditionDef, GoalDef, MapGenParams, MissionDef, PartnerDef } from '../../core/types';
 import { BUILD_ORDER } from '../buildings';
 import { DISCOVERY_ORDER } from '../discoveries';
-
-/** The text root the menus recognise as free building. */
-const FREE_TEXT = 'mission.free';
 
 const PARTNERS: readonly PartnerDef[] = [
   {
@@ -87,7 +92,7 @@ const EXPEDITIONS: readonly ExpeditionDef[] = [
 
 const work = (b: MissionDef['allowed']['buildings'][number]): GoalDef => ({ k: 'monument', b });
 
-/** The ladder, from the nearest rung to the furthest. */
+/** The ladder, from the nearest rung to the furthest: a town, a city, a royal city and every great work. */
 const LADDER: readonly GoalDef[] = [
   { k: 'rank', n: 2 },
   work('mastaba'),
@@ -99,13 +104,15 @@ const LADDER: readonly GoalDef[] = [
   { k: 'rank', n: 3 },
   work('greatTemple'),
   work('pyramid'),
+  { k: 'rank', n: 4 },
 ];
 
 function valley(id: string, order: number, seed: number, map: MapGenParams): MissionDef {
   return {
     id,
     order,
-    text: FREE_TEXT,
+    text: `mission.${id}`,
+    // The middle of the age of the pyramids: a year for the calendar only, since every age is open.
     yearBC: 2500,
     seed,
     map,
@@ -130,43 +137,51 @@ function valley(id: string, order: number, seed: number, map: MapGenParams): Mis
     expeditions: EXPEDITIONS,
     requests: [],
     cards: [],
-    historyCards: ['note.flood', 'note.land', 'note.homes', 'note.labour', 'note.value', 'note.maat'],
+    historyCards: [
+      'note.flood',
+      'note.land',
+      'note.homes',
+      'note.labour',
+      'note.value',
+      'note.maat',
+      'disc.shaduf.h',
+    ],
   };
 }
 
-/** A short reach of the river: one good bank and room for a town. */
+/** The smallest valley: a wide west bank for the town, and an east bank worth a ferry. */
 export const FREE_SMALL: MissionDef = valley('free-small', 101, 20270101, {
-  w: 64,
-  h: 80,
-  riverAt: 0.62,
+  w: 76,
+  h: 96,
+  riverAt: 0.55,
   riverWidth: 5,
-  meander: 0.5,
-  plainWest: 20,
-  plainEast: 8,
-  desertWest: 10,
-  desertEast: 5,
+  meander: 0.45,
+  plainWest: 25,
+  plainEast: 19,
+  desertWest: 8,
+  desertEast: 6,
   marsh: 0.35,
   mounds: 3,
-  trees: 6,
-  limestone: 3,
+  trees: 7,
+  limestone: 4,
   granite: 0,
   shape: 'valley',
 });
 
-/** A valley the size of the later missions: room for a city on one bank. */
+/** A wider and longer valley, with its broad bank on the east: room for a city on one side. */
 export const FREE_MEDIUM: MissionDef = valley('free-medium', 102, 20270102, {
   w: 88,
-  h: 104,
-  riverAt: 0.62,
+  h: 112,
+  riverAt: 0.44,
   riverWidth: 5,
   meander: 0.45,
-  plainWest: 27,
-  plainEast: 12,
-  desertWest: 13,
-  desertEast: 6,
+  plainWest: 20,
+  plainEast: 27,
+  desertWest: 7,
+  desertEast: 9,
   marsh: 0.4,
   mounds: 4,
-  trees: 8,
+  trees: 9,
   limestone: 5,
   granite: 0,
   shape: 'valley',
@@ -174,15 +189,15 @@ export const FREE_MEDIUM: MissionDef = valley('free-medium', 102, 20270102, {
 
 /** The widest valley in the game: two broad banks, for a city on each side of a ferry. */
 export const FREE_LARGE: MissionDef = valley('free-large', 103, 20270103, {
-  w: 116,
-  h: 136,
-  riverAt: 0.55,
+  w: 96,
+  h: 128,
+  riverAt: 0.53,
   riverWidth: 6,
   meander: 0.45,
   plainWest: 30,
-  plainEast: 24,
-  desertWest: 14,
-  desertEast: 9,
+  plainEast: 26,
+  desertWest: 10,
+  desertEast: 8,
   marsh: 0.4,
   mounds: 6,
   trees: 12,

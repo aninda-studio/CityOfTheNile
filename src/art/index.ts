@@ -20,9 +20,15 @@
 // by `icons.ts`; the pictures of goods and paint tools come from `icons-goods.ts`. The ground, its
 // cover, the water, trees, people and boats each have their own module and are re-exported here, so
 // that the renderer has one door into the art.
-import type { BuildingId, GoodId, Season } from '../core/types';
+//
+// A mission may show a building with another drawing (`MissionDef.drawAs`: the store pit of the first
+// villages in place of the granary). `showDrawingsOf` says which mission is on screen; every lookup
+// below then answers with that mission's drawing, and `drawnAs` gives the drawing's name to whoever
+// keeps finished pictures, so that one mission's picture is never shown in another.
+import type { BuildingId, GoodId, MissionDef, Season } from '../core/types';
 import { CIVIC } from './buildings/civic';
 import { CRAFTS } from './buildings/crafts';
+import { EARLY } from './buildings/early';
 import { FOOD } from './buildings/food';
 import { HOMES } from './buildings/homes';
 import { type ArtGroup, type BuildingArt, Pen } from './buildings/kit';
@@ -89,6 +95,41 @@ const ART: ArtGroup = {
 
 const PLAIN: BuildingArt = { draw: plainBox, rise: 0.25 };
 
+/** Drawings that belong to no building of their own: a mission's `drawAs` names them. */
+const OTHER: Readonly<Record<string, BuildingArt>> = { ...EARLY };
+
+/** The drawings the mission on screen shows in place of others, or null when it has none. */
+let drawAsNow: MissionDef['drawAs'] | null = null;
+
+/**
+ * Says whose drawings are shown from now on: the mission that has just been started or loaded, or
+ * null when the game is left. Only the mission's `drawAs` table is kept; the rules are not touched.
+ */
+export function showDrawingsOf(mission: Pick<MissionDef, 'drawAs'> | null): void {
+  drawAsNow = mission?.drawAs ?? null;
+}
+
+/**
+ * The name of the drawing a building has in the mission on screen: its own id, unless the mission
+ * draws it as another. Whoever keeps finished pictures keeps them under this name. A name the art
+ * does not have is passed over, so a slip in a mission shows the usual building and not a blank.
+ */
+export function drawnAs(type: BuildingId): string {
+  const other = drawAsNow?.[type];
+  return other !== undefined && Object.prototype.hasOwnProperty.call(OTHER, other) ? other : type;
+}
+
+/** The names a mission's `drawAs` may use (for tests and the development pictures). */
+export function otherDrawings(): string[] {
+  return Object.keys(OTHER);
+}
+
+/** The drawing the mission on screen shows in place of the building's own, if it has one. */
+function standIn(type: BuildingId): BuildingArt | undefined {
+  const name = drawnAs(type);
+  return name === type ? undefined : OTHER[name];
+}
+
 /** The ordinary building types that have their own drawing (for the development sheet and for tests). */
 export function drawnBuildings(): BuildingId[] {
   return Object.keys(ART) as BuildingId[];
@@ -118,19 +159,28 @@ function drawWork(p: Pen, b: BuildingSprite, art: BuildingArt): void {
 }
 
 export function drawBuilding(c: Ctx2D, b: BuildingSprite, tile: number, timeMs: number): void {
-  const work = WORKS[b.type];
+  const other = standIn(b.type);
+  const work = other ? undefined : WORKS[b.type];
   const pen = new Pen(c, tile, timeMs);
   pen.flooded = b.flooded === true;
   c.save();
   if (work) drawWork(pen, b, work);
-  else dress(pen, b, (ART[b.type] ?? PLAIN).draw);
+  else dress(pen, b, (other ?? ART[b.type] ?? PLAIN).draw);
   c.restore();
 }
 
 /** How many tiles a building's drawing may rise above the north edge of its footprint. */
 export function buildingHeight(type: BuildingId, level: number): number {
-  const rise = (WORKS[type] ?? ART[type] ?? PLAIN).rise;
+  const rise = (standIn(type) ?? WORKS[type] ?? ART[type] ?? PLAIN).rise;
   return typeof rise === 'number' ? rise : rise(level);
+}
+
+/**
+ * The name an icon's picture is kept under by whoever keeps finished pictures: the id itself, or, for
+ * a building the mission on screen draws as something else, that drawing's name.
+ */
+export function iconDrawnAs(id: IconId): string {
+  return isBuildingId(id) ? drawnAs(id) : id;
 }
 
 /** The home rank shown on the build bar: the plain mud-brick house most streets are made of. */
@@ -144,7 +194,8 @@ export function drawIcon(c: Ctx2D, id: IconId, px: number): void {
   if (isBuildingId(id)) {
     const sprite = iconSprite(id, id === 'house' ? ICON_HOME_RANK : 0);
     const rise = buildingHeight(id, sprite.level);
-    const frame = (WORKS[id] ?? ART[id])?.icon ?? { x: 0, y: -rise, w: sprite.w, h: sprite.h + rise };
+    const art = standIn(id) ?? WORKS[id] ?? ART[id];
+    const frame = art?.icon ?? { x: 0, y: -rise, w: sprite.w, h: sprite.h + rise };
     drawBuildingIcon(c, sprite, px, frame, (s, tile) => drawBuilding(c, s, tile, 0));
   } else if (isToolId(id)) {
     drawToolIcon(c, id, px);

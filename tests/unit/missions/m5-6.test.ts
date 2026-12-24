@@ -325,9 +325,19 @@ describe('missions 5 and 6: wording', () => {
     // The dates are those of one scheme, and the card names the other.
     expect(m5('unsure')).toMatch(/c\. 2589 to 2566 BC/);
     expect(m5('unsure')).toMatch(/c\. 2509 to 2483 BC/);
-    // Abu is Elephantine, the island beside modern Aswan; and plank boats are older than Khufu.
+    // The reign's length is unsure too, and the builders' food is a reckoning, not a record.
+    expect(m5('unsure')).toMatch(/length of his reign is unsure/);
+    expect(m5('unsure')).toMatch(/How much food each builder was given is a modern reckoning/);
+    // Abu is Elephantine, the island beside modern Aswan.
     expect(m5('changed')).toMatch(/Abu \(Elephantine\), the island in the river beside modern Aswan/);
-    expect(m5('changed')).toMatch(/Boats built of planks were older than Khufu/);
+    // Learning plank boats is the game's device for bringing the boat crews late. The research found
+    // no first date for plank boats, so the card gives none: it says only what the annals of the king
+    // before Khufu record, a ship of 100 cubits.
+    expect(m5('changed')).toMatch(/learn Plank boats first only so that the boat crews come late/);
+    expect(m5('changed')).toMatch(/annals of Sneferu, the king before Khufu/);
+    expect(m5('changed')).not.toMatch(/planks were older/);
+    // The stone from Tura was probably casing: the research says "probably".
+    expect(m5('changed')).toMatch(/probably for the casing/);
     // Figures the fact-check ruled out are not given: a rate of blocks a day, and the meat.
     for (const part of ['brief', 'known', 'unsure', 'changed', 'after']) {
       expect(m5(part), part).not.toMatch(/blocks a day|cattle|\bmeat\b/);
@@ -351,6 +361,12 @@ describe('missions 5 and 6: wording', () => {
     expect(m6('after')).not.toMatch(/reunited (Egypt |the country )?(in|c\.)/);
     // Egyptian names first.
     expect(m6('known')).toMatch(/Nen-nesu \(later called Herakleopolis\)/);
+    // The tomb is a governor's, in his own district: not one of the kings' hidden tombs.
+    expect(m6('changed')).toMatch(/a governor's own tomb in his district/);
+    expect(m6('changed')).toMatch(/not a king's tomb/);
+    // The town is not named, and what its daily life was like was not found.
+    expect(m6('changed')).toMatch(/The town has no name/);
+    expect(m6('unsure')).toMatch(/daily life .* was not found/);
     for (const part of ['brief', 'known', 'unsure', 'changed', 'after']) {
       expect(m6(part), part).not.toMatch(/Ipuwer/);
     }
