@@ -423,8 +423,6 @@ const REQUEST_ALERT_DAYS = 30;
 const REQUEST_URGENT_DAYS = 10;
 /** A store this full has no useful room left. */
 const STORE_FULL_SHARE = 0.97;
-/** Hands short, as a share of those asked for, before it is worth an alert. */
-const SHORT_OF_HANDS_SHARE = 0.1;
 
 interface Found {
   rank: number;
@@ -522,14 +520,15 @@ function workAlerts(s: GameState, ctx: SimContext, list: AlertList): void {
   }
   // During a stoppage the missing hands are the stoppage itself, not a shortage of people.
   if (s.maat.strike > 0) return;
-  let asked = 0;
+  // A growing town is a few hands short on most days, and an alert that shows on most days is not
+  // read. So this one waits until some workplace has stood idle for want of hands for days on end,
+  // and goes the day that place is staffed again (the labour step keeps the count).
+  if (!s.buildings.some((b) => (b.idleDays ?? 0) >= K.shortOfHandsDays)) return;
   let short = 0;
   for (const cat of ['food', 'services', 'crafts', 'building'] as const) {
-    asked += s.labour.demand[cat];
     short += Math.max(0, s.labour.demand[cat] - s.labour.assigned[cat]);
   }
-  if (short >= 1 && short > asked * SHORT_OF_HANDS_SHARE)
-    list.add(SERIOUS.noWorkers, 'noWorkers', Math.ceil(short));
+  list.add(SERIOUS.noWorkers, 'noWorkers', Math.max(1, Math.ceil(short)));
 }
 
 function buildingAlerts(s: GameState, ctx: SimContext, list: AlertList): void {

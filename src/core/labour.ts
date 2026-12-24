@@ -189,6 +189,17 @@ function isActive(b: Building, def: BuildingDef): boolean {
   return def.jobs <= 0 || b.staff >= def.jobs * WORKING_SHARE;
 }
 
+/**
+ * Counts the days running on which a finished workplace asked for hands, was given fewer than it
+ * asked for, and so stood idle. A place that asked for nobody (switched off, under water, nothing to
+ * work with, no room in store for what it makes) is not short of hands, whatever its staff.
+ */
+function countIdleDays(b: Building, def: BuildingDef, asked: number): void {
+  const wentShort = b.built >= 1 && !def.monument && asked >= 1 && b.staff < asked - 1e-9 && !b.active;
+  if (wentShort) b.idleDays = (b.idleDays ?? 0) + 1;
+  else if (b.idleDays !== undefined) delete b.idleDays;
+}
+
 // ---------------------------------------------------------------- the daily step
 
 export function updateLabour(s: GameState, ctx: SimContext): void {
@@ -218,11 +229,13 @@ export function updateLabour(s: GameState, ctx: SimContext): void {
   for (const b of s.buildings) {
     const def = defs[b.type];
     const category = categoryOf(b, def);
+    const asked = b.staff;
     if (category === 'services') {
       b.staff = Math.min(b.staff, servicesLeft);
       servicesLeft -= b.staff;
     } else b.staff *= share[category];
     b.active = isActive(b, def);
+    countIdleDays(b, def, asked);
   }
 
   lab.workers = workers;

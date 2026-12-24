@@ -19,9 +19,14 @@
 // hers; the history card says that it is drawn as the great temples of later reigns came to look.
 //
 // The mission begins about year 10 of the reign, so the end of its seventh year is year 16, when the
-// later obelisks stood: that is the mastery goal for speed. The king's own fleet had come home from
-// Punt the year before the mission begins; the voyage the player sends is the game's own, and the
-// history card says so.
+// later obelisks stood: that is the mastery goal for speed. The king's own fleet had sailed to Punt
+// the year before the mission begins (year 9; the research does not say when it came home); the
+// voyage the player sends is the game's own, and the history card says so.
+//
+// The obelisks' last stage takes gold. By the one translation of the inscription on the standing
+// obelisk's base that the research found, the upper parts of the pair were of electrum (document 3,
+// source 41 and its verification log; designer's ruling 3 of the historians' reports). The card says
+// "by the inscription on its base" and nothing says that a whole shaft was gilded.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m8';
@@ -39,6 +44,15 @@ const step = (name: string, done: TutorialStepDef['done'], point?: string): Tuto
   done,
   point,
 });
+
+/**
+ * The great temple under its own name: in this mission the interface shows 'b.greatTemple', its
+ * description and its history note with the texts of the mission (designer's ruling 1 of the
+ * historians' reports). The common note describes the terraced temple, which is not built here.
+ */
+const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
+  ['b.greatTemple', 'b.greatTemple.d', 'b.greatTemple.h'].map((key) => [key, `${TEXT}.as.${key}`]),
+);
 
 const TUTORIAL: readonly TutorialStepDef[] = [
   step('temple', { k: 'tap' }, 'cat.works'),
@@ -199,9 +213,10 @@ export const M8_WASET: MissionDef = {
   ],
   expeditions: [
     {
-      // The reliefs of the terraced temple show two obelisks shipped from the south on one barge, and
-      // the inscription on the standing obelisk's base gives seven months for the work in the quarry
-      // (document 3, section 4.2): 210 days. One cargo is the granite of both works (240).
+      // The reliefs of the terraced temple show the shipping of two obelisks from Abu (that they lay
+      // on one barge is unverified: document 7, section 4.3), and the inscription on the standing
+      // obelisk's base gives seven months for the work in the quarry (document 3, section 4.2): 210
+      // days. One cargo is the granite of both works (240).
       id: 'm8.abu',
       days: 210,
       workers: 50,
@@ -222,7 +237,7 @@ export const M8_WASET: MissionDef = {
       risk: 0.25,
     },
     {
-      // Five ships; they came home with incense, gold, ebony, ivory and living trees. How long the
+      // Five ships; they brought back incense, gold, ebony, ivory and living trees. How long the
       // voyage took is not in the research: the half year is the game's own.
       id: 'm8.punt',
       days: 180,
@@ -280,8 +295,9 @@ export const M8_WASET: MissionDef = {
       ],
     },
     {
-      // The reliefs show living myrrh trees carried home from Punt (document 3, section 4.2). The
-      // king's fleet was home before the mission begins, so the card speaks of her ships, not yours.
+      // Live myrrh trees were among the cargo from Punt (document 3, section 4.2). The king's fleet
+      // sailed the year before the mission begins, so the card speaks of her ships, not yours; that
+      // the trees were shown to the people is the card's invention.
       id: 'm8.trees',
       chance: 0.3,
       minYear: 2,
@@ -293,8 +309,10 @@ export const M8_WASET: MissionDef = {
       ],
     },
     {
-      // The Beautiful Festival of the Valley: families crossed to the tombs of their dead with flowers,
-      // food and drink (document 3, section 5.1).
+      // The Beautiful Festival of the Valley, at the new moon of the second month of the harvest
+      // season: families went to the tombs of their dead with flowers, food and drink (document 3,
+      // section 5.1). The research gives no date for that custom; the festival itself is traced back
+      // to the Middle Kingdom.
       id: 'm8.valley',
       chance: 0.3,
       minYear: 2,
@@ -307,9 +325,12 @@ export const M8_WASET: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
+  readAs: READ_AS,
   historyCards: [
     'b.greatTemple.h',
     'b.obelisks.h',
+    // The mission offers a rock-cut tomb: the hidden tombs of this age lay opposite Waset.
+    'b.rockTomb.h',
     'good.incense.h',
     'good.cedar.h',
     'disc.bronze.h',

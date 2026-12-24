@@ -287,3 +287,9 @@ None loosened; each follows a ruling.
 - **`src/ui`**: `GroundCard.tsx` filters out a fertility line that the core no longer sends; the filter can go. The lens menu must offer flood, water and reach only (it compiles, so it may be done already).
 - **Renderer and art, changed by me because the removal forced it** and so for their owners to look over: `src/render/chunks.ts` (one call), `src/art/ground.ts` (two calls), `src/art/ground-tones.ts` (`soilTone`), `src/art/ground-layers.test.ts`, `src/dev/ground-sheet.ts` (the soil sheet is now one row by moisture), `src/dev/render-page.ts` (the list of lenses), besides the files I was given (`src/render/types.ts`, `src/render/lens.ts`, `src/dev/fixture.ts`, `tests/unit/render/lens.test.ts`).
 - **`docs/design/notes/core-play.md` line 46** still says dikes and canals need basin irrigation.
+
+## Progress
+
+The loose ends of the rules, first half (rules package, 24 December 2026). One line for each finished step.
+
+- Step 1, the "no workers" alert: done. `Building.idleDays` is counted by the labour step, the alert waits for `K.shortOfHandsDays` (10) and goes the day the place is staffed; the steward reads the labour panel in its place (`Sight.shortOfHands`). Tests: `c1-labour` (five new), `c2-events` (one changed), `tests/unit/bots` (three new: 87 or 88 of the first 635 days, was about 306). Passing: `npx vitest run tests/unit/core/c1-labour.test.ts tests/unit/core/c2-events.test.ts tests/unit/bots`. Left: the mission tests after step 2.

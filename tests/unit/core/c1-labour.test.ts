@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
 import { K } from '../../../src/core/constants';
+import { updateEvents } from '../../../src/core/events';
 import { fieldHandsAsked, servingOrder, updateLabour, workersToday } from '../../../src/core/labour';
 import { type Building, Crop, Feature, type LabourCategory, Terrain } from '../../../src/core/types';
 import { addBuilding, addHome, flatMap, type Land, land, landMission } from './helpers';
@@ -454,6 +455,88 @@ describe('labour: a stoppage', () => {
     l.s.maat.strike = 0;
     updateLabour(l.s, l.ctx);
     expect(market.staff).toBe(3);
+  });
+});
+
+describe('labour: a workplace that stands idle for want of hands', () => {
+  /** One day of the labour step and of the alerts, as the day step runs them. */
+  function day(l: Land): void {
+    l.s.day += 1;
+    updateLabour(l.s, l.ctx);
+    updateEvents(l.s, l.ctx);
+  }
+  const shortAlert = (l: Land) => l.s.events.alerts.find((a) => a.kind === 'noWorkers');
+
+  it('raises the alert only after ten days running, and drops it the day the place is staffed', () => {
+    // Three workers: the older market is staffed in full and the newer one gets nobody.
+    const l = townWith(3);
+    const older = workplace(l, 'market', 9, 0);
+    const newer = workplace(l, 'market', 12, 0);
+    for (let d = 1; d < K.shortOfHandsDays; d++) {
+      day(l);
+      expect([older.idleDays, newer.idleDays]).toEqual([undefined, d]);
+      expect(shortAlert(l)).toBeUndefined();
+    }
+    day(l);
+    expect(newer.idleDays).toBe(K.shortOfHandsDays);
+    expect(shortAlert(l)).toEqual({ kind: 'noWorkers', tile: -1, n: 3 });
+    day(l);
+    expect(shortAlert(l)).toBeDefined();
+    // More people move in: the market is staffed, and the alert goes at once.
+    addHome(l, 4, 0, 6);
+    day(l);
+    expect([newer.staff, newer.active, newer.idleDays]).toEqual([3, true, undefined]);
+    expect(shortAlert(l)).toBeUndefined();
+  });
+
+  it('starts the count afresh after a single day with hands', () => {
+    const l = townWith(3);
+    workplace(l, 'market', 9, 0);
+    const newer = workplace(l, 'market', 12, 0);
+    for (let d = 0; d < K.shortOfHandsDays - 1; d++) day(l);
+    const guests = addHome(l, 4, 0, 6);
+    day(l);
+    expect(newer.idleDays).toBeUndefined();
+    guests.people = 0;
+    l.s.people -= 6;
+    for (let d = 0; d < K.shortOfHandsDays - 1; d++) day(l);
+    expect(newer.idleDays).toBe(K.shortOfHandsDays - 1);
+    expect(shortAlert(l)).toBeUndefined();
+  });
+
+  it('says nothing of thin crews: a town a few hands short is not worth an alert', () => {
+    // Six hands for three potters that ask for nine: each works on a thinned crew.
+    const l = townWith(6);
+    const shops = [workplace(l, 'potter', 9, 0), workplace(l, 'potter', 12, 0), workplace(l, 'potter', 15, 0)];
+    for (let d = 0; d < K.shortOfHandsDays * 3; d++) day(l);
+    expect(l.s.labour.demand.crafts).toBeGreaterThan(l.s.labour.assigned.crafts);
+    expect(shops.map((b) => b.active)).toEqual([true, true, true]);
+    expect(shops.map((b) => b.idleDays)).toEqual([undefined, undefined, undefined]);
+    expect(shortAlert(l)).toBeUndefined();
+  });
+
+  it('does not count a place that asked for nobody', () => {
+    const l = townWith(3);
+    workplace(l, 'market', 9, 0);
+    const off = workplace(l, 'market', 12, 0, { paused: true });
+    // A wharf with no room in the stores for its fish sends its crew away of its own accord.
+    l.s.capacity = { food: 0, goods: 4000, bulk: 4000 };
+    const wharf = workplace(l, 'fishery', 20, 0);
+    for (let d = 0; d < K.shortOfHandsDays + 2; d++) day(l);
+    expect([off.staff, off.idleDays]).toEqual([0, undefined]);
+    expect([wharf.staff, wharf.idleDays]).toEqual([0, undefined]);
+    expect(shortAlert(l)).toBeUndefined();
+  });
+
+  it('keeps quiet during a stoppage, when the missing hands are the stoppage itself', () => {
+    const l = townWith(3);
+    workplace(l, 'market', 9, 0);
+    workplace(l, 'market', 12, 0);
+    for (let d = 0; d < K.shortOfHandsDays; d++) day(l);
+    expect(shortAlert(l)).toBeDefined();
+    l.s.maat.strike = 4;
+    day(l);
+    expect(shortAlert(l)).toBeUndefined();
   });
 });
 

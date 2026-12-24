@@ -18,10 +18,14 @@ import {
   hudView,
   type KnowledgeView,
   knowledgeView,
+  labourView,
   type SimContext,
   stockView,
 } from '../core';
 import type { Bearings } from './survey';
+
+/** Hands short, as a share of those asked for, before the steward holds back a new workplace. */
+const SHORT_OF_HANDS_SHARE = 0.1;
 
 /** How careful or how greedy a steward is. Every field has a sensible value in `CAREFUL`. */
 export interface StewardOptions {
@@ -208,5 +212,23 @@ export class Sight {
 
   hasAlert(kind: HudView['alerts'][number]['kind']): boolean {
     return this.hud.alerts.some((a) => a.kind === kind);
+  }
+
+  /**
+   * True if the labour panel shows the town more than a tenth short of the hands it asks for (great
+   * works apart). The game's own alert speaks only after a workplace has stood idle for ten days,
+   * which is too late for a steward deciding whether to build one more workplace today.
+   */
+  shortOfHands(): boolean {
+    // In a stoppage the missing hands are the stoppage, not a want of people.
+    if (this.hasAlert('strike')) return false;
+    let asked = 0;
+    let short = 0;
+    for (const row of labourView(this.s, this.ctx).rows) {
+      if (row.cat === 'works') continue;
+      asked += row.demand;
+      short += Math.max(0, row.demand - row.assigned);
+    }
+    return short >= 1 && short > asked * SHORT_OF_HANDS_SHARE;
   }
 }

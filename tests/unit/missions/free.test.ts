@@ -13,6 +13,8 @@ import { CONTENT } from '../../../src/content';
 import { BUILD_ORDER } from '../../../src/content/buildings';
 import { DISCOVERY_ORDER } from '../../../src/content/discoveries';
 import { FREE_LARGE, FREE_MEDIUM, FREE_SMALL, FREE_VALLEYS } from '../../../src/content/missions/free';
+import { MISSION_SOURCES } from '../../../src/content/missions/sources';
+import { SOURCES } from '../../../src/content/sources';
 import { TEXT_EN } from '../../../src/content/text';
 import { TEXT as MISSION_TEXT } from '../../../src/content/text/missions-c.en';
 import {
@@ -219,6 +221,26 @@ describe.each(FREE_VALLEYS.map((mission) => ({ mission })))('$mission.id: what i
     for (const part of ['brief', 'changed', 'after', 'line', 'title']) {
       expect(TEXT_EN[`${root}.${part}`], part).not.toMatch(/deben|pharaoh/i);
     }
+    // No date of its own anywhere: the card says that the game mixes the things of many ages, and
+    // the only years it speaks of are a distance between two missions.
+    expect(TEXT_EN[`${root}.changed`]).toMatch(/the game mixes the things of many ages/);
+    for (const part of ['title', 'place', 'date', 'size', 'line', 'brief', 'changed', 'after']) {
+      expect(TEXT_EN[`${root}.${part}`], part).not.toMatch(/\bBC\b|\d{3}/);
+    }
+    expect(TEXT_EN[`${root}.after`]).not.toMatch(/^Every town on the river lived/);
+  });
+
+  test('lists at least two sources, each a work the research documents list', () => {
+    const cited = MISSION_SOURCES[mission.id];
+    expect(cited.length).toBeGreaterThanOrEqual(2);
+    const works = new Set(SOURCES.flatMap((group) => group.works));
+    const articles = new Set(SOURCES.flatMap((group) => group.wikipedia));
+    for (const line of cited) {
+      const article = /^Wikipedia, "(.+)"$/.exec(line)?.[1];
+      expect(article ? articles.has(article) : works.has(line), line).toBe(true);
+    }
+    expect(new Set(cited).size).toBe(cited.length);
+    expect(TEXT_EN[`${mission.text}.sources`].split('\n')).toEqual([...cited]);
   });
 });
 

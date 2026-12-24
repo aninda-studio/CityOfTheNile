@@ -76,7 +76,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
 
   // ---- food
   granary: b('granary', 'food', 3, 3, DRY, { mudbrick: 30, wood: 4 }, 40, 2, 'services', {
-    storage: { food: 600 },
+    storage: { food: 900 },
     reach: [
       { id: 'store', radius: 12 },
       { id: 'granary', radius: 14 },

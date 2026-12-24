@@ -145,8 +145,15 @@ describe.each(PLANS)('mission $mission.id: what it offers', ({ mission, never, n
     // The school of scribes is known from the Middle Kingdom on, and copper tools are old by now.
     expect(offered).toEqual(expect.arrayContaining(['scribes', 'school']));
     expect(mission.start.known).toContain('copperTools');
-    // Neither mission reads or draws anything under another name (ruling 5 is for mission 1).
-    expect(mission.readAs).toBeUndefined();
+    // Mission 8 shows its great temple under its own name, the temple of Amun (ruling 1 of the
+    // historians' reports). Nothing else is read otherwise, and nothing is drawn otherwise.
+    if (mission.id === 'm8') {
+      expect(Object.keys(mission.readAs ?? {}).sort()).toEqual([
+        'b.greatTemple',
+        'b.greatTemple.d',
+        'b.greatTemple.h',
+      ]);
+    } else expect(mission.readAs).toBeUndefined();
     expect(mission.drawAs).toBeUndefined();
   });
 
@@ -348,12 +355,19 @@ describe.each(PLANS)('mission $mission.id: text', ({ mission }) => {
     for (const request of mission.requests) {
       expect(TEXT_EN[`req.${request.id}.text`]).toContain('{n} measures of {good}');
     }
+    // A text the mission shows in place of another is one of its own, and it exists.
+    for (const [key, other] of Object.entries(mission.readAs ?? {})) {
+      expect(other, key).toBe(`${root}.as.${key}`);
+      expect(has(key), key).toBe(true);
+      expect(has(other), other).toBe(true);
+      expect(TEXT_EN[other].trim().length, other).toBeGreaterThan(0);
+    }
   });
 
   test('gives its date as an estimate and lists its sources', () => {
     expect(TEXT_EN[`${root}.date`]).toBe(`c. ${mission.yearBC} BC`);
     const cited = MISSION_SOURCES[mission.id];
-    expect(cited.length).toBeGreaterThan(0);
+    expect(cited.length).toBeGreaterThanOrEqual(2);
     // Every citation is one the research documents list: a work, or a Wikipedia article they read.
     const works = new Set(SOURCES.flatMap((group) => group.works));
     const articles = new Set(SOURCES.flatMap((group) => group.wikipedia));
@@ -435,8 +449,16 @@ describe('missions 7 and 8: wording', () => {
     expect(m7('changed')).toMatch(/are the game's own/);
     expect(m7('changed')).toMatch(/none for Senusret II/);
     // What could not be checked is said to be so.
-    expect(m7('unsure')).toMatch(/which we could not check/);
     expect(m7('changed')).toMatch(/by accounts we could not check/);
+    expect(m7('changed')).toMatch(/standard histories, which we could not re-read, place such schools/);
+    // Where the accounts of the town differ, both are given, and no single count is stated as known.
+    expect(m7('unsure')).toMatch(/Accounts of the town differ/);
+    expect(m7('unsure')).toMatch(/seven great houses of about 2,700 square metres or ten of about 2,520/);
+    expect(m7('unsure')).toMatch(/estimates run from about 3,000 to 9,000/);
+    expect(m7('known')).not.toMatch(/seven great houses/);
+    // The picture of the measuring rope is five centuries later, and nothing dates it to the sowing.
+    expect(m7('changed')).toMatch(/shown in a tomb of c\. 1400 BC, long after this mission/);
+    expect(MISSION_TEXT['card.m7.ropes.text']).not.toMatch(/sowing/);
   });
 
   test('mission 8 keeps to the rulings on Waset', () => {
@@ -453,7 +475,7 @@ describe('missions 7 and 8: wording', () => {
     expect(m8('known')).toMatch(
       /the inscription on its base says that the work in the quarry took seven months/,
     );
-    expect(m8('unsure')).toMatch(/more than ten years in building/);
+    expect(m8('unsure')).toMatch(/By the one account we found, it was more than ten years in building/);
     for (const [key, text] of textsOf('m8')) expect(text, key).not.toMatch(/1460|years 7|year 7 /);
     // The obelisk left in the quarry is not said to be hers.
     expect(m8('unsure')).toMatch(/often linked with her, but that is not proven/);
@@ -468,8 +490,18 @@ describe('missions 7 and 8: wording', () => {
     expect(m8('changed')).toMatch(/c\. 1471 BC, the year before this mission begins/);
     expect(m8('changed')).toMatch(/are the game's own/);
     // Bronze and the shaduf.
-    expect(m8('changed')).toMatch(/bronze had become the main working metal/);
+    expect(m8('changed')).toMatch(/In the New Kingdom, the age of this mission, bronze became the main/);
     expect(m8('changed')).toMatch(/The shaduf is left out/);
+    // The gold of the obelisks' last stage: electrum on their upper parts, by the inscription on the
+    // base, and never a gilded shaft (ruling 3 of the historians' reports).
+    expect(m8('changed')).toMatch(/by the inscription on its base, in the one translation we found/);
+    expect(m8('changed')).toMatch(/upper parts .* were of electrum, a natural mix of gold and silver/);
+    for (const [key, text] of textsOf('m8')) expect(text, key).not.toMatch(/gild|gilt/i);
+    // What rests on one account, on standard works nobody re-read, or on no source at all.
+    expect(m8('known')).toMatch(/by the standard histories, the widow of Thutmose II/);
+    expect(m8('unsure')).toMatch(/Standard histories, which we could not re-read, say/);
+    expect(m8('known')).not.toMatch(/one barge/);
+    expect(m8('after')).toMatch(/24 days or more/);
     // She is the king.
     expect(m8('brief')).toMatch(/Hatshepsut rules as king/);
     for (const [key, text] of textsOf('m8')) expect(text, key).not.toMatch(/\bqueen\b/i);
@@ -500,6 +532,11 @@ describe('missions 7 and 8: wording', () => {
     expect(MISSION_TEXT['mission.m7.tut.school.text']).toContain(TEXT_EN['cat.civic']);
     expect(MISSION_TEXT['mission.m8.tut.punt.text']).toContain(TEXT_EN['b.expeditionOffice']);
     expect(MISSION_TEXT['mission.m8.tut.temple.text']).toContain(TEXT_EN['cat.works']);
+    // Mission 8 shows the great temple under its own name, and its tutorial uses that name.
+    expect(M8_WASET.readAs?.['b.greatTemple']).toBe('mission.m8.as.b.greatTemple');
+    expect(TEXT_EN['mission.m8.as.b.greatTemple']).toBe('Temple of Amun');
+    expect(MISSION_TEXT['mission.m8.tut.temple.text']).toContain('The Temple of Amun is under');
+    expect(MISSION_TEXT['mission.m8.tut.temple.text']).not.toContain(TEXT_EN['b.greatTemple']);
     expect(MISSION_TEXT['mission.m8.tut.obelisks.text']).toContain(TEXT_EN['b.obelisks']);
   });
 });

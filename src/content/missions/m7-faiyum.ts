@@ -4,9 +4,10 @@
 // won with a canal cut through to a low basin, and the planned town of Hetep-Senusret is founded
 // beside it, with the first school of scribes of the campaign.
 //
-// History (docs/research/egypt/03, sections 2.2, 2.3 and 6.5; 08, A2): the town is well known from
-// its excavation: a walled grid with seven great houses and many small ones, and papers of accounts,
-// census and medicine. The works in the lake country are another matter. Senusret II is the king
+// History (docs/research/egypt/03, sections 2.2, 2.3 and 6.5; 06, section 6.1; 08, A2): the town is
+// well known from its excavation: a walled grid with a few great houses and many small ones (seven
+// great houses or ten, by the account), and papers of accounts, census and medicine, most of them
+// some fifty years later than the mission. The works in the lake country are another matter. Senusret II is the king
 // usually credited with beginning them; no text of his time describes them, the dike at the mouth of
 // the canal is a modern reconstruction and the land gained is unknown. So the canal, the basin and
 // the area asked for are the game's own, and the history card says so. Egyptian names throughout:
@@ -166,7 +167,8 @@ export const M7_FAIYUM: MissionDef = {
     { k: 'have', b: 'school', n: 1 },
     { k: 'foodDays', n: 150 },
   ],
-  // The real town had seven great houses: seven homes of the best rank the mission has.
+  // Seven great houses by one account of the real town, ten by another (document 6, section 6.1):
+  // seven homes of the best rank the mission has.
   mastery: [
     { k: 'fields', n: 1300 },
     { k: 'homes', level: 4, n: 7 },
@@ -191,8 +193,9 @@ export const M7_FAIYUM: MissionDef = {
   ],
   expeditions: [
     {
-      // The mines of Sinai were worked under this dynasty (document 3, section 2.6; document 8, A5).
-      // That a party went from this town is the game's own.
+      // The mines of Sinai were worked under this dynasty by accounts the research could not check
+      // (document 3, section 2.6, "unverified"; document 8, A5, "not re-checked"), and the history
+      // card says so. That a party went from this town is the game's own.
       id: 'm7.sinai',
       days: 100,
       workers: 25,
@@ -216,7 +219,9 @@ export const M7_FAIYUM: MissionDef = {
   ],
   cards: [
     {
-      // The yearly re-survey of fields by rope-stretchers is well attested (document 6).
+      // Scribes measured the fields with knotted ropes every year, since the flood blurred the
+      // boundaries (document 6, section 4). The one picture the research cites is in a tomb of
+      // c. 1400 BC, some five centuries after this mission, and the history card says so.
       id: 'm7.ropes',
       chance: 0.35,
       minYear: 2,

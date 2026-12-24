@@ -569,8 +569,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     // One site of a kind at a time, so that a shortage of builders shows in one place; homes in pairs.
     if (going >= (type === 'house' ? 2 : 1)) return 'one is going up';
     if (want.urgent) return '';
-    // The game warns that a new workplace would stand empty: a sensible player waits for more people.
-    if (see.def(type).jobs > see.hud.freeWorkers && see.hasAlert('noWorkers')) return 'no free workers';
+    // The labour panel shows that a new workplace would stand empty: a sensible player waits for more people.
+    if (see.def(type).jobs > see.hud.freeWorkers && see.shortOfHands()) return 'no free workers';
     const cost = see.def(type).cost;
     const costs = GOOD_IDS.filter((g) => (cost[g] ?? 0) > 0);
     if (!see.canPay(type)) {
@@ -730,7 +730,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
 
   /** Granaries enough to take in the harvest of the fields marked out, beside the fish and the bread. */
   function granariesWanted(): number {
-    const forHarvest = Math.ceil((fieldsOf(see, Crop.Grain) * GRAIN_PER_FIELD * 1.8) / 600);
+    const holds = see.def('granary').storage?.food ?? 1;
+    const forHarvest = Math.ceil((fieldsOf(see, Crop.Grain) * GRAIN_PER_FIELD * 1.8) / holds);
     const full = see.hud.storeUse.food > 0.85 ? see.done('granary') + 1 : 0;
     return Math.min(granariesAtMost(), Math.max(1, forHarvest, full));
   }
@@ -1003,13 +1004,19 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
 
   function homeNeedWants(list: Want[]): void {
     const people = see.hud.people;
-    const more = (type: BuildingId, n: number, where: () => Where[] = amongWorks): void => {
-      if (see.count(type) < n) list.push({ type, where });
+    const more = (type: BuildingId, n: number, where: () => Where[] = amongWorks, urgent = false): void => {
+      if (see.count(type) < n) list.push({ type, where, urgent });
     };
+    // Homes that ask for pots or cloth in a town with no workshop of the kind (the flood took it, or
+    // it was never built) cannot wait for free hands: without it they stay huts, no more people
+    // come, and the hands are never free. The workshop takes its share of the craftsmen there are.
+    const firstOfItsKind = (type: BuildingId, asked: boolean): boolean => asked && see.count(type) === 0;
     const potteryAsked = asking('line.adviceGood.pottery').length > 0;
     more(
       'potter',
       see.done('storehouse') > 0 || people > 40 ? 1 + secondWorkshop('potter', potteryAsked) : 0,
+      amongWorks,
+      firstOfItsKind('potter', potteryAsked),
     );
     serviceFor(list, 'market', asking('line.adviceMarket'));
     serviceFor(list, 'shrine', asking('line.advicePlace:b.shrine'), people >= SHRINE_FROM_PEOPLE ? 1 : 0);
@@ -1019,7 +1026,12 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     }
     const linenAsked = asking('line.adviceGood.linen').length > 0;
     const breadAsked = asking('line.adviceGood.rations').length > 0;
-    more('weaver', see.done('shrine') > 0 || linenAsked ? 1 + secondWorkshop('weaver', linenAsked) : 0);
+    more(
+      'weaver',
+      see.done('shrine') > 0 || linenAsked ? 1 + secondWorkshop('weaver', linenAsked) : 0,
+      amongWorks,
+      firstOfItsKind('weaver', linenAsked),
+    );
     // One bakery keeps about 170 people in bread and beer; the crews of a great work eat as much again.
     const bakeries = Math.min(
       BAKERIES_AT_MOST,

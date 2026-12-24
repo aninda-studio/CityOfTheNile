@@ -296,6 +296,12 @@ export interface Building {
   variant: number;
   /** Finished, switched on, in repair and staffed well enough to serve: set daily by the labour step. */
   active: boolean;
+  /**
+   * Days running that it has stood idle because the town had no hands for it, though it asked for
+   * some; absent or 0 while it is staffed. The "no workers" alert waits for this to reach
+   * `K.shortOfHandsDays`, so that a shortage of a few days does not cry wolf.
+   */
+  idleDays?: number;
   // --- homes
   level?: number; // 1..5
   people?: number;

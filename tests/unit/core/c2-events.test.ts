@@ -442,10 +442,15 @@ describe('alerts', () => {
     const w = town();
     w.s.labour.demand.food = 10;
     w.s.labour.assigned.food = 5;
+    // Hands are short, but no workplace has stood idle for it long enough: nothing is said.
+    const market = add(w, 'market', 20, 20, { idleDays: K.shortOfHandsDays - 1 });
     runTo(w, 1);
+    expect(w.s.events.alerts).toEqual([]);
+    market.idleDays = K.shortOfHandsDays;
+    runTo(w, 2);
     expect(w.s.events.alerts).toEqual([{ kind: 'noWorkers', tile: -1, n: 5 }]);
     w.s.maat.strike = 4;
-    runTo(w, 2);
+    runTo(w, 3);
     expect(w.s.events.alerts).toEqual([{ kind: 'strike', tile: -1, n: 4 }]);
   });
 });

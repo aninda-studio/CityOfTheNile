@@ -28,7 +28,7 @@ const FIVE_DAYS = 362;
 function town(day = PERET): Land {
   const l = land(flatMap(80, 14, 30, Terrain.Sand));
   addBuilding(l, 'storehouse', 0, 0); // goods 300, bulk 600
-  addBuilding(l, 'granary', 0, 4); // food 600
+  addBuilding(l, 'granary', 0, 4); // food 900
   l.s.day = day - 1;
   return l;
 }
@@ -52,15 +52,15 @@ describe('stores: room', () => {
     addBuilding(l, 'granary', 10, 4, { built: 0.9 });
     addBuilding(l, 'townCentre', 20, 0); // food 200, goods 100, bulk 200
     addBuilding(l, 'dock', 30, 0); // bulk 300
-    expect(storeCapacity(l.s, l.ctx)).toEqual({ food: 800, goods: 700, bulk: 1700 });
+    expect(storeCapacity(l.s, l.ctx)).toEqual({ food: 1100, goods: 700, bulk: 1700 });
     produce(l);
-    expect(l.s.capacity).toEqual({ food: 800, goods: 700, bulk: 1700 });
+    expect(l.s.capacity).toEqual({ food: 1100, goods: 700, bulk: 1700 });
   });
 
   it('holds a quarter more food once the better granary is known', () => {
     const l = town();
     l.s.knowledge.known.push('granaryDesign');
-    expect(storeCapacity(l.s, l.ctx)).toEqual({ food: 750, goods: 300, bulk: 600 });
+    expect(storeCapacity(l.s, l.ctx)).toEqual({ food: 1125, goods: 300, bulk: 600 });
   });
 
   it('adds only what fits and says how much that was', () => {
@@ -74,9 +74,9 @@ describe('stores: room', () => {
     expect(addStock(l.s, l.ctx, 'wood', -5)).toBe(0);
     expect(storeUsed(l.s, l.ctx, 'bulk')).toBe(600);
     // Bread and beer are kept in the granaries with the food, and like any made food may fill a quarter.
-    expect(addStock(l.s, l.ctx, 'rations', 700)).toBe(150);
+    expect(addStock(l.s, l.ctx, 'rations', 1000)).toBe(225);
     // Grain takes whatever room is left.
-    expect(addStock(l.s, l.ctx, 'grain', 700)).toBe(450);
+    expect(addStock(l.s, l.ctx, 'grain', 1000)).toBe(675);
     expect(storeRoom(l.s, l.ctx, 'food')).toBe(0);
   });
 
@@ -244,7 +244,7 @@ describe('production: what holds it back', () => {
   it('keeps room for the harvest: no made food may fill more than its share of the food stores', () => {
     const l = town();
     const fishery = beside(l, 'fishery');
-    produce(l); // sets the capacity: food 600
+    produce(l); // sets the capacity: food 900
     const most = l.s.capacity.food * K.madeFoodShareMax;
     expect(madeFoodRoom(l.s, l.ctx, 'fish')).toBeCloseTo(most - l.s.stock.fish, 9);
     l.s.stock.fish = most - 0.25;
@@ -261,29 +261,29 @@ describe('production: what holds it back', () => {
     // The old trap: four made foods at a quarter each filled the granaries, and the harvest rotted.
     expect(K.madeFoodTotalMax).toBe(0.75);
     const l = town();
-    produce(l); // food 600
+    produce(l); // food 900
     const made = ['fish', 'vegetables', 'meat', 'dates', 'rations'] as const;
-    for (const food of made) l.s.stock[food] = 110;
-    // Each is under its own quarter (150), but together they have 450 of the 600 and may have no more.
-    expect(madeFoodInStore(l.s, l.ctx)).toBe(550);
+    for (const food of made) l.s.stock[food] = 165;
+    // Each is under its own quarter (225), but together they have more than 675 of the 900 and may have no more.
+    expect(madeFoodInStore(l.s, l.ctx)).toBe(825);
     for (const food of made) {
       expect(madeFoodRoom(l.s, l.ctx, food)).toBe(0);
       expect(addStock(l.s, l.ctx, food, 20)).toBe(0);
     }
     l.s.stock.rations = 0;
     l.s.stock.dates = 0;
-    l.s.stock.fish = 150;
-    l.s.stock.vegetables = 150;
-    l.s.stock.meat = 120;
-    // Thirty short of three quarters: that is all a fourth food may add, though its own quarter is empty.
-    expect(madeFoodTotalRoom(l.s, l.ctx)).toBe(30);
-    expect(madeFoodRoom(l.s, l.ctx, 'dates')).toBe(30);
+    l.s.stock.fish = 225;
+    l.s.stock.vegetables = 225;
+    l.s.stock.meat = 180;
+    // Forty-five short of three quarters: that is all a fourth food may add, though its own quarter is empty.
+    expect(madeFoodTotalRoom(l.s, l.ctx)).toBe(45);
+    expect(madeFoodRoom(l.s, l.ctx, 'dates')).toBe(45);
     expect(madeFoodRoom(l.s, l.ctx, 'fish')).toBe(0);
-    expect(addStock(l.s, l.ctx, 'dates', 100)).toBe(30);
+    expect(addStock(l.s, l.ctx, 'dates', 100)).toBe(45);
     expect(addStock(l.s, l.ctx, 'rations', 100)).toBe(0);
     // The harvest finds its quarter.
-    expect(storeRoom(l.s, l.ctx, 'food')).toBe(150);
-    expect(addStock(l.s, l.ctx, 'grain', 1000)).toBe(150);
+    expect(storeRoom(l.s, l.ctx, 'food')).toBe(225);
+    expect(addStock(l.s, l.ctx, 'grain', 1000)).toBe(225);
   });
 
   it('four kinds of made food working all year still leave a quarter of the stores for the harvest', () => {
@@ -298,20 +298,20 @@ describe('production: what holds it back', () => {
       addBuilding(l, 'bakery', 4, 4),
     ];
     // The bakery is the fourth made food; a storehouse of grain beside the food stores keeps it going.
-    l.s.stock.fish = 148;
-    l.s.stock.vegetables = 148;
-    l.s.stock.meat = 148;
+    l.s.stock.fish = 222;
+    l.s.stock.vegetables = 222;
+    l.s.stock.meat = 222;
     for (let day = 0; day < 60; day++) {
       l.s.stock.grain = 20;
       produce(l);
-      expect(madeFoodInStore(l.s, l.ctx)).toBeLessThanOrEqual(450 + 1e-6);
-      expect(storeRoom(l.s, l.ctx, 'food')).toBeGreaterThanOrEqual(150 - 20 - 1e-6);
+      expect(madeFoodInStore(l.s, l.ctx)).toBeLessThanOrEqual(675 + 1e-6);
+      expect(storeRoom(l.s, l.ctx, 'food')).toBeGreaterThanOrEqual(225 - 20 - 1e-6);
     }
     expect(places.every((b) => b.eff > 0)).toBe(true);
     // The stores were not simply empty: the made foods stand at their limit.
-    expect(madeFoodInStore(l.s, l.ctx)).toBeGreaterThan(400);
+    expect(madeFoodInStore(l.s, l.ctx)).toBeGreaterThan(600);
     l.s.stock.grain = 0;
-    expect(addStock(l.s, l.ctx, 'grain', 1000)).toBeGreaterThanOrEqual(150 - 1e-6);
+    expect(addStock(l.s, l.ctx, 'grain', 1000)).toBeGreaterThanOrEqual(225 - 1e-6);
   });
 
   it('never holds back grain, nor anything that is not kept in the food stores', () => {

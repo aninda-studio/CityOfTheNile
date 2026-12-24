@@ -393,10 +393,10 @@ describe('a building card', () => {
     const granary = addBuilding(l, 'granary', 14, 6, { hp: 40 });
     const market = addBuilding(l, 'market', 20, 6, { staff: 1, active: false });
     l.s.capacity = storeCapacity(l.s, l.ctx);
-    l.s.stock.grain = 792;
+    l.s.stock.grain = 1089;
     ensureCache(l.s, l.ctx);
     const view = buildingView(l.s, l.ctx, granary.id);
-    expect(view?.storage).toEqual({ food: 600 });
+    expect(view?.storage).toEqual({ food: 900 });
     expect(view?.reach.map((r) => r.id)).toEqual(['store', 'granary']);
     expect(view?.lines).toEqual([
       { key: 'line.staff', args: { staff: 2, jobs: 2 } },

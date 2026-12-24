@@ -163,10 +163,19 @@ describe('readAs and drawAs: the running game', () => {
 // ---------------------------------------------------------------- what the missions carry
 
 describe('readAs and drawAs: the missions', () => {
-  it('only mission 1 reads or draws anything otherwise', () => {
+  // Mission 8 shows its great temple as the temple of Amun at Ipet-sut (designer's ruling 1 of the
+  // historians' reports): three texts, and the drawing stays the great temple's own.
+  const M8_READ_AS: Readonly<Record<string, string>> = {
+    'b.greatTemple': 'mission.m8.as.b.greatTemple',
+    'b.greatTemple.d': 'mission.m8.as.b.greatTemple.d',
+    'b.greatTemple.h': 'mission.m8.as.b.greatTemple.h',
+  };
+
+  it('only mission 1 reads or draws anything otherwise, but for the temple of Amun in mission 8', () => {
     for (const mission of CONTENT.missions) {
       if (mission.id === 'm1') continue;
-      expect(mission.readAs, mission.id).toBeUndefined();
+      if (mission.id === 'm8') expect(mission.readAs, mission.id).toEqual(M8_READ_AS);
+      else expect(mission.readAs, mission.id).toBeUndefined();
       expect(mission.drawAs, mission.id).toBeUndefined();
     }
   });
@@ -175,8 +184,23 @@ describe('readAs and drawAs: the missions', () => {
     for (const mission of CONTENT.missions) {
       if (mission.id === 'm1') continue;
       showTextOf(mission);
-      for (const key of Object.keys(TEXT_EN)) expect(tr(key), `${mission.id}: ${key}`).toBe(TEXT_EN[key]);
+      for (const key of Object.keys(TEXT_EN)) {
+        const usual = mission.id === 'm8' ? (M8_READ_AS[key] ?? key) : key;
+        expect(tr(key), `${mission.id}: ${key}`).toBe(TEXT_EN[usual]);
+      }
     }
+  });
+
+  it('shows the great temple of mission 8 as the temple of Amun, and never as hers', () => {
+    for (const other of Object.values(M8_READ_AS)) {
+      expect(has(other), other).toBe(true);
+      expect(TEXT_EN[other], other).not.toMatch(/(her|Hatshepsut's) (great |terraced )?temple/i);
+    }
+    showTextOf(missionOf('m8'));
+    expect(tr('b.greatTemple')).toBe('Temple of Amun');
+    expect(tr('b.greatTemple.d')).toMatch(/Amun's temple at Ipet-sut/);
+    expect(tr('b.greatTemple.h')).toMatch(/the game draws the temple as it later came to look/);
+    expect(tr('b.obelisks')).toBe(TEXT_EN['b.obelisks']);
   });
 
   it('sends every key to a text of the mission that exists, and uses every such text', () => {

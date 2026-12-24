@@ -86,6 +86,15 @@ describe.each<Difficulty>(['gentle', 'standard', 'hard'])(
       expectSoundGame(run, YEARS);
     });
 
+    test('the "no workers" alert is not noise: it shows on few days of the first two years', () => {
+      // It showed on about half of them (124 to 142 days of year 1, 171 to 210 of year 2) while it
+      // spoke of every thin crew; now it waits for a workplace that has stood idle ten days running.
+      const shown = (run.rows[0].alertDays.noWorkers ?? 0) + (run.rows[1].alertDays.noWorkers ?? 0);
+      const days = 2 * K.daysPerYear - (run.ctx.mission.start.startDay ?? 95);
+      console.log(`"no workers" on ${difficulty}: ${shown} of the first ${days} days`);
+      expect(shown).toBeLessThan(days / 5);
+    });
+
     test('the town grows and its homes improve', () => {
       expect(run.rows[YEARS - 1].people).toBeGreaterThanOrEqual(200);
       expect(yearOf(run, 'a home of rank 2')).toBeLessThanOrEqual(2);
