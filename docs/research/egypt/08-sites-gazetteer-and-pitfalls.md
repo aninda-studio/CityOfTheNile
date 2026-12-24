@@ -1,20 +1,22 @@
 # Gazetteer of sites for a campaign, authentic names, and myths to avoid
 
-> Status: DRAFT IN PROGRESS (outline only; sections are being filled in order).
+Research document for *Civilization of the Nile*. Written 23 December 2026.
 
 ## Summary
 
-_To be written._
+This is the mission designer's reference. **Part A** lists 28 entries (about 40 places) from the Delta to Nubia and the desert routes, each with its Egyptian name, setting, key evidence and the game lesson that follows from it. **Part B** proposes 12 missions and an optional epilogue, from the first farmers (c. 4500 BC) to Amarna (c. 1346 BC), each with a different core challenge and a "what we changed" note. **Part C** gives 85 Egyptian terms, the months, the units, and rules for names and dates. **Part D** lists 16 myths with the evidence against them, plus guidance on respectful representation and art references. The document ends with numbers for design and a one-page cheat sheet.
+
+Sources opened for this document are cited as [1]–[24]. Standard works relied on from memory are cited as [R1]–[R23], and any figure taken from them that matters is marked "not re-checked".
 
 ## Conventions used in this document
 
-- **Dates.** Every date before 664 BC is approximate ("c."). We follow the widely used chronology of the *Oxford History of Ancient Egypt* [R:shaw]; other schemes differ by up to about a century for the pyramid age and by a decade or two for the New Kingdom (see C5).
-- **Names.** Egyptian script wrote consonants only, so spellings such as "Waset" contain conventional modern vowels (see C1). Entries give the *Egyptian name* and its meaning, then the Greek and modern names.
-- **Nome.** A nome (Egyptian *sepat*) is a province. "UE 4" means the fourth nome of Upper Egypt (the valley, upstream and south); "LE 5" the fifth of Lower Egypt (the Delta, north).
-- **Banks.** The Nile flows north, so the west bank is on the left when facing downstream.
-- **"Game (ours)"** marks a design abstraction that is ours, not history. Everything else is meant as history and is cited.
+- **Dates.** Every date before 664 BC is approximate ("c."). We follow the chronology of the *Oxford History of Ancient Egypt* [R1]; other schemes differ by up to about a century for the pyramid age and by a decade or two for the New Kingdom (see C5).
+- **Names.** Entries give the *Egyptian name* in conventional spelling and its meaning where known, then the modern name. The vowels are a modern convention (see C1).
+- **Nome.** A nome (Egyptian *sepat*) is a province. "UE 4" is the fourth nome of Upper Egypt (the valley, south); "LE 5" the fifth of Lower Egypt (the Delta, north).
+- **Terms.** A wadi is a dry desert valley; a cataract is a stretch of rapids; a stela is an inscribed stone slab; a mastaba is a bench-shaped tomb. The Nile flows north, so the west bank is on the left facing downstream.
+- **"Ours"** marks a game abstraction that is our design choice, not history.
 
-| Period | Conventional dates [R:shaw] | Dynasties |
+| Period | Dates [R1] | Dynasties |
 |---|---|---|
 | Neolithic and Predynastic | c. 5300–3000 BC | none |
 | Early Dynastic | c. 3000–2686 BC | 1–2 |
@@ -29,101 +31,413 @@ _To be written._
 
 ## Part A. Gazetteer of sites
 
-Twenty-eight entries, north to south, then the routes beyond the valley. "Lesson" is the mechanic or challenge that follows naturally from the place; it is a design suggestion (ours).
+North to south, then the routes beyond the valley. The last column gives what was distinctive about life there and the lesson (ours): the mechanic or challenge that follows naturally from the place.
 
 ### A1. The Delta and the Memphite region
 
-| # | Site and names | Setting | Periods and key finds | Life there, and the lesson |
+| # | Site and names | Setting | Periods and key evidence | Life there; lesson (ours) |
 |---|---|---|---|---|
-| 1 | **Faiyum north shore** (Kom K, Kom W, Upper K pits) and **Merimde Beni Salama**. No ancient names survive. | Faiyum: shore of a lake fed from the Nile, rising and falling with the flood. Merimde: low desert spur on the south-western Delta edge, above flood reach. | Faiyum Neolithic, c. 5500–4200 BC: Caton-Thompson and Gardner (1920s) found over 160 basket-lined grain pits on a ridge above hearth sites, some still holding emmer and barley; no solid houses. Merimde, c. 5000–4100 BC: successive villages, later with oval sunken huts, granaries, cattle, pigs, much fish, and a small clay human head [@prehist]. | The earliest farmers in Egypt: fishers and herders who also sowed. **Lesson:** sow on retreating water, store on high ground, keep fishing as insurance. |
-| 2 | **Maadi**. No ancient name. | East bank just south of the Delta apex, at the mouth of Wadi Digla, a route east towards Sinai. | c. 3900–3500 BC. Copper ingots, tools and ore from the Sinai–southern Levant region; Levantine pottery and dug-out houses of Levantine type; early domestic donkeys; storage cellars; plain graves [@prehist]. | A village of middlemen between the Levant and Upper Egypt. **Lesson:** wealth by exchange and donkey caravan, with little visible hierarchy. |
-| 3 | **Buto**: *Per-Wadjet*, "House of Wadjet" (cobra goddess); earlier the twin towns *Pe* and *Dep*; Tell el-Fara'in. | North-west Delta: mounds on sand islands amid marsh and lagoon; very high water table. | c. 3800 BC to Roman. German excavations since the 1980s, below groundwater, show local Lower Egyptian pottery replaced by Upper Egyptian (Naqada) styles around 3300–3200 BC; an Early Dynastic administrative complex [@buto]. | Symbolic capital of Lower Egypt, paired with Nekhen. **Lesson:** Delta building land is scarce high ground; travel is by boat; culture can spread without conquest. |
-| 4 | **Sais**: *Sau*; Sa el-Hagar. **Naukratis**: *Per-Meryt*, "House of the Harbour"; Kom Ge'if. | Western Delta (LE 5) on the western Nile branches; Naukratis could be reached by sea-going ships. | Sais: capital of Dyn 26 (664–525 BC); its temple of Neith and royal tombs, described by Herodotus, were quarried away and dug out for fertiliser. Naukratis: Greek trading port from the late 7th century BC, with Greek sanctuaries and a mixed population. Twin stelae of Nectanebo I (380 BC) assign a tenth of the customs dues to Neith of Sais [@naukratis]. | Late Egypt lived on Mediterranean trade and Greek mercenaries. **Lesson:** a chartered foreign quarter that pays a 10% customs duty; mudbrick capitals can vanish entirely. |
-| 5 | **Alexandria**: *Ra-qedet* (Greek Rhakotis). | Limestone ridge between the sea and Lake Mareotis; Pharos island shelters the harbours; fresh water by canal from the Nile. | Founded 331 BC; Ptolemaic capital until 30 BC. Much lies under the modern city or under water; divers have recorded the palace quarter and blocks from the lighthouse (built c. 280 BC) [@alexandria]. | Greek-ruled, multilingual port and seat of the Museum and Library. **Lesson (epilogue):** harbour and export economy, coinage, water by cistern rather than flood. |
-| 6 | **Bubastis**: *Per-Bast*, "House of Bastet"; Tell Basta. | South-east Delta (LE 18) on an eastern Nile branch, at the head of the Wadi Tumilat route to Sinai. | Old Kingdom to Roman; peak under Dyn 22 (c. 945–715 BC). Ka-chapels of Teti and Pepi I; a large Middle Kingdom governors' palace; granite temple of Bastet; cat cemeteries. Herodotus (2.60, 2.138) describes a temple ringed by water and a river festival he puts at 700,000 people [R:herodotus]. | Pilgrimage by boat. **Lesson:** a festival is a periodic surge of visitors needing quays, beer and space. |
-| 7 | **Avaris**: *Hut-waret*; Tell el-Dab'a. **Pi-Ramesses**: *Per-Ramessu*, "House of Ramesses"; Qantir. **Tanis**: *Djanet*; San el-Hagar. | North-east Delta on the Pelusiac branch, the land gate to Sinai and the Levant; Tanis lies further north on another branch. | Avaris: Levantine settlers from late Dyn 12, then capital of the Hyksos (c. 1650–1550 BC), with Near Eastern temples, donkey burials, Minoan-style wall paintings and pits of severed hands. Pi-Ramesses: capital of Ramesses II with chariot stables and bronze and glass workshops. Tanis: Dyn 21–22 capital built with stone moved from Pi-Ramesses once its branch silted up; intact royal tombs found in 1939–40 [@avaris][@piramesses]. | An immigrant quarter becomes a dynasty; a capital dies with its river branch. **Lesson:** silting forces relocation; stone is recycled, not only quarried. |
-| 8 | **Heliopolis**: *Iunu*, "Pillar"; biblical On; Matariya. | LE 13, east bank near the Delta apex. | Predynastic to Roman; chief centre of the sun cult. Almost wholly quarried for medieval Cairo; the granite obelisk of Senusret I (c. 1950 BC, c. 20 m) still stands on site [@heliopolis]. | Priests of Ra, obelisks and the sacred *benben* stone. **Lesson:** a temple and knowledge centre; obelisks ordered from Aswan, over 800 km upriver. |
-| 9 | **Memphis**: *Inebu-hedj*, "White Walls"; later *Men-nefer*, "Enduring and Beautiful" (from Pepi I's pyramid); *Hut-ka-Ptah*, "Mansion of the ka of Ptah", source of Greek *Aigyptos*; Mit Rahina. **Saqqara**: its desert cemetery. | LE 1, west bank where valley meets Delta; Saqqara on the desert escarpment above. | Founded c. 3000 BC; capital of the Old Kingdom and a great city until Roman times. Drill cores show the river has shifted east and the city followed it; the first city lies buried under silt. Saqqara: Dyn 1 mastabas (bench-shaped brick tombs); Djoser's Step Pyramid (c. 2650 BC), the first large stone monument, credited to Imhotep; tomb chapels with farming and craft scenes [@memphis][@saqqara]. | Royal residence, dockyards and workshops of Ptah, patron of craftsmen. **Lesson:** the capital sits where both lands can be taxed; a migrating river; the first stone-building chain. |
-| 10 | **Giza**: *Akhet-Khufu*, "Horizon of Khufu" (the Great Pyramid), with the workers' town **Heit el-Ghurab** and the Red Sea port **Wadi al-Jarf**. | West bank limestone plateau with quarries beside the pyramids and a flood-season harbour at its foot. Wadi al-Jarf: Gulf of Suez coast. | Dyn 4, c. 2589–2503 BC. Heit el-Ghurab: dormitory galleries, bakeries, fish and meat processing, a royal storehouse; workers' tombs nearby [@aera]. Wadi al-Jarf: storage galleries, a jetty and the oldest known inscribed papyri (found 2013), including the logbook of inspector (*sehedj*) Merer, whose crew of about 40 shipped Tura limestone to Giza, two or three round trips every ten days [@merer]. | A state-fed workforce on bread, beer and meat. **Lesson:** a monument is a logistics network of quarry, boats, harbour and bakeries. |
-| 11 | **Meidum** and **Dahshur**: pyramids *Djed-Sneferu*, "Sneferu Endures", and *Kha-Sneferu*, "Sneferu Shines". | West bank desert edge, south of Saqqara; Meidum near the Faiyum entrance. | Sneferu, c. 2613–2589 BC. Meidum: a step pyramid converted to a true pyramid whose outer casing later collapsed. Bent Pyramid: slope reduced from about 54° to 43° part-way up. Red Pyramid: the first successful true pyramid, about 105 m high [@bent]. | Three giant pyramids in one reign. **Lesson:** engineering by trial and error; a build that must be re-planned midway. |
+| 1 | **Faiyum north shore** and **Merimde Beni Salama** (no ancient names) | Shore of a lake fed by the Nile; desert spur on the western Delta edge | Faiyum Neolithic, c. 5600–4400 BC: the earliest farming culture in the Nile valley [3]; basket-lined grain pits on high ground, no solid houses [R6]. Merimde, c. 5000–4200 BC: huts, burials among them, a clay human head [3] | Fishers and herders who also sowed. Sow on retreating water; store on high ground; keep fishing as insurance |
+| 2 | **Maadi** (no ancient name) | East bank south of the Delta apex, by wadis leading towards Sinai | c. 4000–3500 BC: huts partly dug into the ground, copper tools, many vessels from Palestine [3]; copper ore, early donkeys, storage cellars [R6] | Middlemen between the Levant and Upper Egypt. Wealth by exchange and donkey caravan, with little hierarchy |
+| 3 | **Buto**: *Per-Wadjet*, "House of Wadjet" (cobra goddess); earlier *Pe* and *Dep*; Tell el-Fara'in | North-west Delta: mounds on sand islands in marsh; high water table | Fourth millennium BC to Roman. Local pottery gives way to Upper Egyptian (Naqada) styles late in the fourth millennium [R7]; whether by conquest or infiltration is an open question [3] | Symbolic capital of Lower Egypt [R2]. Scarce high ground; boats, not roads; culture spreads without conquest |
+| 4 | **Sais**: *Sau*. **Naukratis**: *Per-Meryt*; Kom Ge'if | Western Delta (LE 5); Naukratis on the Canopic branch, 16 km from Sais [17] | Sais: capital of Dyn 26 (664–525 BC), since quarried away [R2]. Naukratis: Greek trading town from c. 625 BC with a sanctuary shared by nine cities [17]. Nectanebo I (c. 380 BC) gave a tenth of an import tax to the temple of Neith [18] | Late Egypt lived on Mediterranean trade. A chartered foreign quarter paying 10% customs; brick capitals can vanish |
+| 5 | **Alexandria**: *Ra-qedet* (Greek Rhakotis) | Ridge between the sea and Lake Mareotis; Pharos island shelters the harbour; fresh water by canal | Founded 331 BC; Ptolemaic capital to 30 BC [R1]; Library probably founded under Ptolemy II (285–246 BC) [20]. Much lies under the modern city or the sea | Greek-ruled, multilingual port (epilogue). Harbour and export economy; coinage; cisterns, not flood |
+| 6 | **Bubastis**: *Per-Bast*, "House of Bastet"; Tell Basta | South-east Delta (LE 18), near the Wadi Tumilat route to Sinai | Old Kingdom to Roman; royal city of Dyn 22 (c. 945–715 BC); granite temple, cat cemeteries [R2]. Herodotus reports a river festival of 700,000 people [R9] | Pilgrimage by boat. A festival is a periodic surge needing quays, beer and space |
+| 7 | **Avaris**: *Hut-waret* (Tell el-Dab'a). **Pi-Ramesses**: *Per-Ramessu*, "House of Ramesses" (Qantir). **Tanis**: *Djanet* | North-east Delta on the Pelusiac branch, the land gate to the Levant | Avaris: Canaanite settlers from c. 1800 BC by gradual immigration, then capital of the Hyksos (kings of Levantine origin), c. 1650–1550 BC [21]; Near Eastern temples, Minoan-style paintings [R13]. Pi-Ramesses: capital of Ramesses II; its stone was moved to Tanis (Dyn 21–22) when the branch silted up [R1] | An immigrant quarter becomes a dynasty. Silting kills a capital; stone is recycled, not only quarried |
+| 8 | **Heliopolis**: *Iunu*, "Pillar"; Matariya | LE 13, east bank near the Delta apex | Centre of the sun cult from early times; quarried away, but an obelisk of Senusret I (c. 1956–1911 BC), about 20 m high, still stands [R2] | Priests of Ra; the sacred *benben* stone. A knowledge centre; obelisks ordered from Aswan, over 800 km upriver |
+| 9 | **Memphis**: *Inebu-hedj*, "White Walls"; *Men-nefer*, "Enduring and Beautiful"; *Hut-ka-Ptah*, "Mansion of the ka of Ptah" (source of "Egypt"). **Saqqara**: its cemetery | LE 1, west bank where valley meets Delta; Saqqara on the desert edge above | Founded c. 3000 BC; Old Kingdom capital [R1]. The river shifted east and the city followed [R22]. Saqqara: Djoser's Step Pyramid (c. 2650 BC), the first large stone monument, credited to Imhotep; tomb scenes of farming and crafts [R4] | Residence, dockyards, workshops of Ptah. Tax both lands; a migrating river; the first stone-building chain |
+| 10 | **Giza**: *Akhet-Khufu*, "Horizon of Khufu"; builders' town **Heit el-Ghurab**; Red Sea port **Wadi al-Jarf** | West bank limestone plateau with quarries; the town lies 400 m south of the Sphinx [2] | Dyn 4. A town of over 7 ha: galleries, bakeries, kitchens, royal grain silos [2]; workers' tombs nearby [R5]. Wadi al-Jarf (2013): the oldest inscribed papyri, with the logbook of inspector Merer, whose crew of about 40 shipped Tura limestone to Giza, two or three round trips every ten days [1] | State-fed labour on bread and beer. A monument is a network of quarry, boats, harbour and bakeries |
+| 11 | **Meidum** and **Dahshur**: *Djed-Sneferu*, "Sneferu Endures"; *Kha-Sneferu*, "Sneferu Shines" | West bank desert edge south of Saqqara | Sneferu, c. 2613–2589 BC: Meidum's casing collapsed; the Bent Pyramid's slope was cut from about 54° to 43° part-way up; the Red Pyramid is the first true pyramid [R4] | Three giant pyramids in one reign. Trial and error: a build re-planned midway |
 
 ### A2. The Faiyum and Middle Egypt
 
-| # | Site and names | Setting | Periods and key finds | Life there, and the lesson |
+| # | Site and names | Setting | Periods and key evidence | Life there; lesson (ours) |
 |---|---|---|---|---|
-| 12 | **Lahun**: *Hetep-Senusret*, "Senusret is Satisfied" (Petrie's "Kahun"). **Faiyum**: *Ta-she*, "Lake Land"; capital *Shedet* (Medinet el-Faiyum); lake *Mer-wer*, "Great Lake", Greek Moeris. | Where the Bahr Yusuf, a side channel of the Nile, passes a gap in the desert ridge into the Faiyum depression; the town stands on the desert edge. | Dyn 12: founded for Senusret II (c. 1877–1870 BC). Petrie (1889–90) cleared a walled grid town with rows of small houses and about ten mansions with their own granaries; papyri include accounts, letters, wills, census lists, and medical and mathematical texts. Dyn 12 kings regulated the inflow and gained farmland; the Ptolemies reclaimed far more [@lahun]. | A planned state town with stark inequality; cult of the crocodile god Sobek. **Lesson:** reclamation by dyke and canal; housing tiers; granary capacity as power. |
-| 13 | **Itjtawy**: *Amenemhat-Itj-tawy*, "Amenemhat Seizes the Two Lands". | Not located; probably under the floodplain near el-Lisht, west bank between Memphis and the Faiyum. | Founded by Amenemhat I (c. 1985–1956 BC); royal Residence to about 1650 BC. Only its cemeteries are known: the pyramids of Amenemhat I and Senusret I at Lisht [@itjtawy]. | A new capital on neutral ground between north and south. **Lesson:** a founding choice between rival regions. Its plan is unknown, so any layout is our invention and must be labelled so. |
-| 14 | **Herakleopolis**: *Nen-nesu*, "(House of) the Royal Child"; Ihnasya el-Medina. | UE 20, west bank on the Bahr Yusuf near the Faiyum entrance. | Seat of Dyn 9–10 (c. 2160–2025 BC) while Thebes ruled the south. Temple of the ram god Heryshef; cemeteries of the period; the royal city is hardly known [@herakleopolis]. | Texts of the age stress famine, local self-help and just rule. **Lesson:** a divided kingdom; survive low floods on local stores; win neighbours by feeding them. |
-| 15 | **Beni Hasan**, near ancient *Menat-Khufu*. | UE 16 (Oryx nome), east bank; tombs cut in a cliff above a narrow floodplain. | Dyn 11–12. 39 rock tombs of provincial governors with scenes of wrestling, crafts and farming. Khnumhotep II's tomb shows 37 *Aamu* (Levantines) arriving with eye-paint in Year 6 of Senusret II, led by a "ruler of a foreign land" (*heqa khaset*) [@benihasan]. | Hereditary nomarchs (governors) who also served the king. **Lesson:** run a province: taxes to the Residence, levies for expeditions, foreign traders, famine years. |
-| 16 | **Hermopolis**: *Khemenu*, "Eight-town" (eight primeval gods); el-Ashmunein. | UE 15 (Hare nome), west bank between the Nile and the Bahr Yusuf, where the floodplain is at its widest. | Old Kingdom to Roman; city of Thoth, god of writing. Nomarchs' tombs at Deir el-Bersha: Djehutyhotep's shows a colossus of about 58 t on a sledge hauled by 172 men while water is poured before the runners. Alabaster quarries at Hatnub [@djehutyhotep]. | **Lesson:** a heavy-haul puzzle of sledge, wetted track and men per tonne; scribes of Thoth for a knowledge track. |
-| 17 | **Amarna**: *Akhetaten*, "Horizon of the Aten". | East bank desert bay ringed by cliffs, with no farmland on that bank; boundary stelae on both banks define its territory. | Founded in Year 5 of Akhenaten (c. 1346 BC) and abandoned within about 20 years. The best-preserved city plan in Egypt: open-air temples, palaces, a records office that held the Amarna Letters (diplomatic clay tablets), officials' estates amid clusters of small houses, a walled Workmen's Village. The South Tombs Cemetery shows ordinary people buried in matting, with stunted growth, labour injuries and many deaths in youth [@amarna][@amarnaproject]. | A capital conjured in a few years from mudbrick and small one-man stone blocks (*talatat*). **Lesson:** build from nothing under a deadline; wells and ferried food; speed has a human cost. |
+| 12 | **Lahun**: *Ra-henet*, "Mouth of the Canal"; town *Hetep-Senusret*, "Senusret is Satisfied" ("Kahun"). **Faiyum**: *Ta-she*, "Lake Land"; *Shedet*; lake *Mer-wer*, "Great Lake" (Moeris) | Where the Bahr Yusuf, a side channel of the Nile, enters the Faiyum depression; town on the desert edge | Dyn 12, for Senusret II (c. 1877–1870 BC). Walled grid town: seven mansions of about 2,700 m², small houses of 50 m² or less; about 1,000 papyrus fragments (accounts, census lists, medicine) [22]. Dyn 12 kings reclaimed Faiyum land [R1][R3] | A planned state town with stark inequality. Reclamation by dyke and canal; housing tiers |
+| 13 | **Itjtawy**: "(Amenemhat) Seizes the Two Lands" | Not located; near el-Lisht, between Memphis and the Faiyum | Residence founded by Amenemhat I (c. 1985–1956 BC) and used to c. 1650 BC; only its pyramids are known [R1] | A capital between rival regions. Any layout is our invention and must be labelled so |
+| 14 | **Herakleopolis**: *Nen-nesu*, "Royal Child"; Ihnasya | UE 20, on the Bahr Yusuf near the Faiyum entrance | Seat of Dyn 9–10 (c. 2160–2025 BC) while Thebes held the south [R1]; texts of the age stress famine and self-help [R8] | A divided kingdom. Survive low floods on local stores; win neighbours by feeding them |
+| 15 | **Beni Hasan**, by ancient *Menat-Khufu* | UE 16, east bank; cliff tombs above a narrow floodplain | Dyn 11–12: 39 rock tombs of governors and officials, with scenes of work and wrestling. Khnumhotep II receives 37 *Aamu* (Levantines) bringing eye-paint, led by a "ruler of a foreign land" [R14][21] | Hereditary nomarchs (governors). Run a province: taxes, levies, foreign traders, famine years |
+| 16 | **Hermopolis**: *Khemenu*, "Eight-town"; el-Ashmunein | UE 15, broad floodplain west of the river | City of Thoth, god of writing [R2]. At Deir el-Bersha, Djehutyhotep's tomb shows 172 men hauling a colossus of about 58 t on a sledge over wetted ground [R14] (not re-checked) | Quarry expeditions and scribes. Heavy-haul puzzle: sledge, wet track, men per tonne |
+| 17 | **Amarna**: *Akhetaten*, "Horizon of the Aten" | East bank desert bay about 13 km long, with no farmland on that bank [6] | Founded in Year 5 of Akhenaten (1346 BC); faded within a decade of his death in 1332 BC. Built of mudbrick and small standard blocks (*talatat*); over 300 diplomatic tablets [6]. Cemeteries: pit graves in matting; heavy workloads, low stature, spinal injury [7] | A capital from nothing under a deadline. Wells and ferried food; speed has a human cost |
 
 ### A3. Upper Egypt
 
-| # | Site and names | Setting | Periods and key finds | Life there, and the lesson |
+| # | Site and names | Setting | Periods and key evidence | Life there; lesson (ours) |
 |---|---|---|---|---|
-| 18 | **Abydos**: *Abdju*. | UE 8, west bank; a low desert bay under cliffs, several kilometres from the river across a wide floodplain. | Predynastic to Roman. Tomb U-j (c. 3250 BC) held small labels with the earliest Egyptian writing and hundreds of wine jars. Tombs of the Dyn 1 kings are ringed by subsidiary graves of retainers, a practice that ended with that dynasty. Buried boats; a brewery of c. 3000 BC (reported 2021); later the cult centre of Osiris; temple of Seti I with a king list [@abydos]. | Royal ancestors and pilgrimage. **Lesson:** writing begins as stock labels; beer at industrial scale for ritual; memorial chapels along a festival route. |
-| 19 | **Naqada**: *Nubt*, "Gold-town"; Greek Ombos. | UE 5, west bank opposite Coptos and the Wadi Hammamat route to desert gold and the Red Sea. | c. 4000–3000 BC. Petrie (1894–95) dug over 2,000 graves and from their pottery devised "sequence dating", the basis of the Naqada I–III scheme; a walled town; an elite cemetery [@naqada]. | Craft specialists and a widening gap between rich and poor graves. **Lesson:** control of a desert route breeds chiefs; three rival centres (Nubt, Nekhen, Abydos). |
-| 20 | **Nekhen**: Greek Hierakonpolis, "Falcon City"; Kom el-Ahmar. | UE 3, west bank; low desert at the mouth of a large wadi, opposite Nekheb (el-Kab). | Peak c. 3800–3100 BC; the largest Predynastic settlement known. An oval ceremonial court; breweries; pottery kilns; an elite cemetery with buried elephant, baboons and wild cattle; a painted tomb; the temple deposit that held the Narmer Palette (found 1897–99) [@nekhen]. | Beer, bread and spectacle bind followers to a ruler. **Lesson:** population comes by attraction: feasts, a ceremonial centre, prestige animals. |
-| 21 | **Thebes**: *Waset*, "(City of) the Sceptre"; Luxor. **Karnak**: *Ipet-sut*, "Most Select of Places". **Deir el-Medina**: *Set-Maat*, "Place of Truth". **Deir el-Bahari**: Hatshepsut's temple *Djeser-djeseru*, "Holy of Holies". | UE 4. City and temples on the east bank; tombs and royal memorial temples at the west-bank desert edge; festival routes cross the river. | Provincial until Dyn 11; religious capital c. 1550–1069 BC. Karnak grew by addition and demolition for about 2,000 years. Deir el-Bahari: reliefs of the voyage to Punt. Deir el-Medina: walled village of the royal tomb-builders with thousands of ostraca (notes on stone flakes and sherds): attendance lists, ration accounts, lawsuits; the first recorded strike, in Year 29 of Ramesses III, over late rations [@karnak][@deirelmedina][@deirelbahari]. | The temple of Amun as landowner and employer; a village with no well, supplied by water-carriers. **Lesson:** festival calendar; temple economy; payroll in grain on a ten-day week, and a strike when it fails. |
-| 22 | **Gebel el-Silsila**: *Kheny*, "Rowing Place". | Between Edfu and Kom Ombo: sandstone cliffs pinch the river to its narrowest; almost no floodplain. | Quarried mainly from Dyn 18 to Roman times. Quarry faces on both banks with tool marks; a rock chapel of Horemheb; shrines of officials; royal stelae ordering offerings to the flood god Hapy [@silsila]. | Source of the sandstone for the temples of Thebes. **Lesson:** a quarry outpost loading blocks straight onto barges; unlocks wide-span sandstone temples. |
-| 23 | **Elephantine**: *Abu*, "Elephant" or "Ivory". **Aswan**: *Swenet*, "Trade", Greek Syene. | UE 1 (*Ta-Seti*); island and east bank at the foot of the First Cataract, the granite rapids that formed Egypt's traditional southern border; granite quarries. | c. 3300 BC to medieval. A town mound excavated since 1969: a temple of Satet rebuilt on one spot for 3,000 years, an early fort, Nilometers (gauges for the flood), Aramaic papyri of a Judean garrison. Harkhuf's tomb (c. 2280 BC) records journeys to Yam of seven and eight months, returning with 300 donkeys [R:lichtheim]. The Unfinished Obelisk, abandoned when it cracked [@elephantine]. | Frontier garrison, caravan leaders, quarrymen. **Lesson:** gateway trade with expeditions lasting months; first sight of the flood; granite shipping. |
+| 18 | **Abydos**: *Abdju* | UE 8, desert bay 11 km west of the river [4] | Tomb U-j (c. 3250 BC): labels with the earliest Egyptian writing [R20]. Dyn 1 royal tombs ringed by retainers' graves (318 at Djer's), a practice then abandoned [8]. A brewery of Narmer's time; Seti I's king list [4]; later the cult centre of Osiris [R2] | Royal ancestors and pilgrimage. Writing begins as stock labels; beer at scale for ritual |
+| 19 | **Naqada**: *Nubt*, "Gold-town" | UE 5, west bank opposite Coptos and the Wadi Hammamat route to gold and the Red Sea | c. 4000–3000 BC [3]. Petrie's 2,000 graves (1894–95) produced "sequence dating" (ordering graves by pottery style) and the Naqada I–III scheme [R6] | Craft specialists; rich and poor graves diverge. Control of a desert route breeds chiefs |
+| 20 | **Nekhen**: Greek Hierakonpolis, "Falcon City" | UE 3, west bank at a wadi mouth | 5,000–10,000 people around 3400 BC; beer vats; buried elephants, baboons, a leopard and hippos; a painted tomb; the Narmer Palette [5]; an oval ceremonial court [R6] | Beer and spectacle bind followers. Population by attraction: feasts and a ceremonial centre |
+| 21 | **Thebes**: *Waset*, "Sceptre City". Karnak: *Ipet-sut*, "Most Select of Places". Deir el-Medina: *Set-Maat*, "Place of Truth". Deir el-Bahari: *Djeser-djeseru*, "Holy of Holies" | UE 4: city and temples on the east bank; tombs and memorial temples on the west | Religious capital c. 1550–1069 BC; Karnak grew for 2,000 years; Punt reliefs at Deir el-Bahari [R1]. Deir el-Medina: 68 houses of royal tomb-builders; thousands of ostraca (notes on sherds); a strike in Year 29 of Ramesses III; water carried in [9] | The temple as employer. Festival calendar; payroll in grain on a ten-day week; strikes when it fails |
+| 22 | **Gebel el-Silsila**: *Kheny*, "Rowing Place" | Sandstone cliffs pinch the river between Edfu and Kom Ombo | Quarries on both banks, Dyn 18 to Roman; rock chapel of Horemheb; stelae ordering offerings to the flood [R2] | Stone for the temples of Thebes. A quarry outpost loading barges directly; unlocks sandstone temples |
+| 23 | **Elephantine**: *Abu*, "Elephant". **Aswan**: *Swenet*, "Trade" | UE 1 (*Ta-Seti*): island at the First Cataract, the southern border; granite quarries | Town from the late fourth millennium; Nilometers (flood gauges); the Unfinished Obelisk [R2]. Harkhuf (c. 2280 BC) records journeys south of seven and eight months, returning with 300 donkeys [R8] | Frontier and caravan gateway. Months-long expeditions; first sight of the flood; granite shipping |
 
 ### A4. Nubia
 
-| # | Site and names | Setting | Periods and key finds | Life there, and the lesson |
+| # | Site and names | Setting | Periods and key evidence | Life there; lesson (ours) |
 |---|---|---|---|---|
-| 24 | **Buhen** and the Second Cataract forts: Mirgissa = *Iken*; Semna = *Sekhem-Khakaure*, "Khakaure (Senusret III) is Powerful". | West bank and islands along the Second Cataract and the Batn el-Hagar ("Belly of Stone"): rapids, bare rock, almost no farmland. Mostly drowned by Lake Nasser. | Old Kingdom copper-working town at Buhen; fort chain built in Dyn 12 and completed by Senusret III (c. 1870–1831 BC). Buhen had massive brick walls with bastions, loopholes and a dry ditch. Mirgissa had a slipway for hauling boats past rapids. Semna stela, Year 8: Nubians may pass north only to trade at Iken. The Semna Dispatches report patrols following desert tracks [@buhen][@semna]. | Garrisons supplied from Egypt; licensed trade; patrols with Medjay scouts. **Lesson:** a frontier of logistics and surveillance: fort chain, signals, depots, one trading post. |
-| 25 | **Kerma**, capital of *Kash* (Kush); later **Napata** below *Dju-wab*, "Pure Mountain" (Gebel Barkal). | Kerma: east bank above the Third Cataract in a broad fertile basin, cattle country. Napata: below the Fourth Cataract, beside a flat-topped sandstone hill. | Kerma, c. 2500–1500 BC: a walled city, a great mudbrick temple (the Western Deffufa), and royal burial mounds with hundreds of sacrificed retainers and rings of cattle skulls [@kerma]. Napata: Egyptian frontier temple of Amun, then capital of the Kushite kings who ruled Egypt as Dyn 25 (c. 747–656 BC); royal pyramids nearby [@barkal]. | A rival African kingdom, then Kushite kings as champions of Amun. **Lesson:** a peer state with its own architecture and cattle wealth: partner or threat, never scenery. |
+| 24 | **Buhen** and the forts: Mirgissa = *Iken*; Semna = *Sekhem-Khakaure*, "Khakaure is Powerful" | Second Cataract: rapids and bare rock; now under Lake Nasser [10] | Old Kingdom copper-working town. Dyn 12 fort: walls 5 m thick and 10 m high around 13,000 m²; Senusret III's chain of forts within signalling distance [10]. Nubians could trade only at Iken; patrols reported desert tracks [R3] (not re-checked) | Garrisons fed from Egypt. Fort chain, signals, depots, one licensed trading post |
+| 25 | **Kerma**, capital of *Kash* (Kush); **Napata** at Gebel Barkal | Fertile basin above the Third Cataract; Napata at Karima, by a hill 104 m high [23] | Kerma, c. 2500–1500 BC: 10,000 people by 1700 BC, a mudbrick temple (the Deffufa), over 30,000 graves, royal mounds 90 m across with sacrificed retainers [11]. Napata: taken by Thutmose III c. 1450 BC; home of Dyn 25, which ruled Egypt [23] | A peer kingdom with cattle wealth: partner or threat, never scenery |
 
-### A5. Routes beyond the valley: Red Sea, Sinai and the oases
+### A5. Routes beyond the valley
 
-| # | Site and names | Setting | Periods and key finds | Life there, and the lesson |
+| # | Site and names | Setting | Periods and key evidence | Life there; lesson (ours) |
 |---|---|---|---|---|
-| 26 | **Mersa Gawasis**: *Saww*. | Red Sea coast south of Safaga, on a coral terrace above a former lagoon; no water, timber or farmland; about 150 km of desert from Coptos. | Mainly Dyn 12. Shrines built of stone anchors; a stela recording ships built at Coptos; rock-cut galleries with coils of ship's rope, cedar hull timbers, steering-oar blades and cargo boxes labelled as the "wonders of Punt" [@gawasis]. | Ships built on the Nile, carried in pieces across the desert, assembled, sailed, dismantled and stored. **Lesson:** an expedition is a one-shot project with a weight and water budget. |
-| 27 | **Serabit el-Khadim**, in the "Terraces of Turquoise" (*khetiu mefkat*). | Plateau in south-west Sinai, reached by boat across the Gulf of Suez and then by donkey. | Dyn 12 to Dyn 20. Temple of Hathor, "Lady of Turquoise", extended by successive expeditions; many stelae listing expedition staff; mine galleries; the Proto-Sinaitic inscriptions, the earliest alphabetic writing [@serabit]. | Seasonal expeditions of mixed Egyptian and Levantine crews. **Lesson:** a timed mining run with morale and supply; cultural contact yields the alphabet. |
-| 28 | **Dakhla Oasis**: Ayn Asil (Balat). Egyptian *wehat*, "oasis". | Western Desert, far west of the valley; springs, no flood; reached by donkey trail. | Late Old Kingdom. Governors' palace with memorial chapels; an archive of clay tablets incised in hieratic (cursive script), clay standing in for scarce papyrus; governors' mastabas at Qila el-Dabba [@balat]. | A colony beyond the flood under its own "rulers of the oasis". **Lesson:** spring-fed farming; caravan lines sustained by depots laid in advance. |
+| 26 | **Mersa Gawasis**: *Saww* | Red Sea coast 25 km south of Safaga [12]; no water or timber | Dyn 12: remains of sea-going ships, stone anchors, a stela ordering ships for "Bia-Punt"; ships travelled in pieces [12]; rope, timbers and cargo boxes in rock galleries [R12] (not re-checked) | A temporary harbour camp. An expedition is a one-shot project with a weight and water budget |
+| 27 | **Serabit el-Khadim**, in the "Terraces of Turquoise" | Plateau in south-west Sinai | Dyn 12–20: temple of Hathor, "Lady of Turquoise"; expedition stelae; mines; the earliest alphabetic inscriptions [R15] (not re-checked) | Mixed Egyptian and Levantine crews. A seasonal mining run; contact yields the alphabet |
+| 28 | **Dakhla Oasis**: Ayn Asil (Balat); *wehat*, "oasis" | Western Desert; springs, no flood | Late Old Kingdom governors' palace; an archive of clay tablets in hieratic (cursive script); governors' mastabas [R21] (not re-checked) | A colony beyond the flood. Spring-fed farming; caravan depots laid in advance |
 
 ## Part B. A recommended campaign arc
 
-Twelve missions in chronological order, each with a different core challenge, plus an optional epilogue. The situations are history; the objectives and titles are game design (ours).
+Twelve missions in chronological order plus an optional epilogue. Situations are history (sources as in Part A); titles and objectives are ours.
 
-| # | Mission, site, date | Historical situation | Teaches | Objective (not "build N houses") | What we changed for the game |
+| # | Mission, site, date | Situation | Teaches | Objective | What we changed |
 |---|---|---|---|---|---|
-| 1 | **First Fields.** Faiyum north shore, c. 4500 BC | Fishers and herders begin to sow emmer and barley at the lake edge. | The water rhythm: rise, retreat, sow, harvest; keeping seed grain. | Come through three lake cycles, one of them poor, with seed grain left in the pits each time. | Adoption took centuries and people moved with the seasons; we show one settled group over a few years. |
-| 2 | **The Donkey Road.** Maadi, c. 3700 BC | A village handles copper and Levantine goods bound for the south. | Long-distance barter by caravan and boat. | Hold three kinds of foreign goods in store at once, then complete an exchange with an Upper Egyptian boat party. | No market place or currency is attested; the trade screen is an interface convenience and the partners are unnamed. |
-| 3 | **Court of the Falcon.** Nekhen, c. 3500 BC | A town grows around breweries, potteries and a ceremonial court. | Surplus becomes feasting, followers and rank; craft specialists. | Host a great feast: brew and bake to a target, raise the pillared court, and draw two neighbouring villages into allegiance. | The rulers and politics of the time are unknown; our chief is invented and no named conquest is shown. |
-| 4 | **White Walls.** Memphis, c. 3000 BC | Kings of the newly united land found a centre where valley meets Delta. | Dykes against the flood; state storehouses; written labels for stock. | Finish the dyke before the flood and receive sealed, labelled deliveries from both lands in the same year. | The tale that "Menes" diverted the river comes from Herodotus, some 2,500 years later; we present it as legend. |
-| 5 | **Steps to the Sky.** Saqqara, c. 2650 BC | Djoser's builders raise the first monument wholly of cut stone. | The stone chain: quarry, haul, dress, lay; state-fed specialists. | Build in stages (flat tomb, four steps, six steps), each stage re-planning the last. | Imhotep appears as adviser; his fame as sage and healer is centuries later than his own time. |
-| 6 | **Horizon of Khufu.** Giza, c. 2560 BC | The Great Pyramid nears completion; casing stone comes by boat from Tura. | Throughput across quarry, fleet, harbour, bakeries and rotating crews. | Sustain a steady rate of stone deliveries through three flood seasons without rations ever lapsing. | Decades and a workforce of thousands are scaled down heavily; the ramp layout is unknown, so ours is one hypothesis. |
-| 7 | **Years of Hunger.** Nen-nesu (Herakleopolis), c. 2100 BC | Central rule has lapsed; governors boast of feeding their towns. | Storage across bad years; rationing; neighbours as allies or rivals. | Survive a run of low floods with nobody starving, then lend grain to win two neighbouring nomes. | How severe the famines were is debated and the texts are self-praise; we dramatise. |
-| 8 | **Wonders of Punt.** Saww (Mersa Gawasis), reign of Senusret I, c. 1950–1910 BC | A royal expedition sails the Red Sea to the incense land. | An expedition as a one-off project with a weight and water budget. | Build a kit ship at Coptos, carry it and all water across the desert, sail, and return with five named "wonders" before supplies run out. | Punt's exact location is uncertain, so it stays off-map. |
-| 9 | **Opening the Lake Land.** Lahun and the Faiyum, c. 1875 BC | Senusret II's planners turn marsh into farmland and build a walled town. | Reclamation; regulating water by dyke and canal; planned housing. | Keep the lake within a set band for several floods while converting marsh to fields. | The regulating works are inferred from the landscape and later writers; our sluice gates simplify them. |
-| 10 | **The Belly of Stone.** Semna and Buhen, c. 1860 BC | Senusret III completes a chain of forts on the Second Cataract. | A frontier held by supply, signals and patrols rather than battles. | Keep every stretch of river watched for a set time while all trade passes through Iken; depots must never run dry. | Fire or smoke signalling is plausible but inferred; Nubians act as traders and neighbours with their own aims. |
-| 11 | **City of Amun.** Waset (Thebes), reign of Hatshepsut, c. 1470 BC | Karnak grows; obelisks are ordered from Aswan; tomb-builders live in a walled village on the west bank. | The temple economy, a festival calendar and a payroll. | Stage the Opet festival on time for three years, each grander, while the west-bank crew is paid every month. | Centuries of building are compressed; the recorded strike is about 300 years later but can occur here if pay fails. |
-| 12 | **Horizon of the Aten.** Akhetaten (Amarna), c. 1346 BC | Akhenaten orders a new capital on empty desert. | Building from nothing against a royal deadline; speed against welfare. | Have temple, palace and records office ready for the court's arrival; the score weighs workers' health as well as speed. | The causes of ill health in the cemetery are debated; we do not model the religious conflict. |
-| E | **The Harbour of Alexander** (optional). Alexandria, c. 280 BC | Greek kings rule from a new sea port. | Harbour trade, coinage, a mixed population. | Light the Pharos and send the grain fleet out on time. | We show no "burning of the Library" (see D1). |
+| 1 | **First Fields.** Faiyum shore, c. 4500 BC | Fishers and herders begin to sow at the lake edge. | The water rhythm; keeping seed grain. | Come through three lake cycles, one of them poor, with seed grain left each time. | Centuries of mobile life are compressed into one settled group. |
+| 2 | **The Donkey Road.** Maadi, c. 3700 BC | A village passes copper and Levantine goods south. | Barter by caravan and boat. | Hold three kinds of foreign goods at once, then complete an exchange with a southern boat party. | No market or currency is attested; the trade screen is an interface convenience. |
+| 3 | **Court of the Falcon.** Nekhen, c. 3500 BC | A town grows around breweries, potteries and a ceremonial court. | Surplus becomes feasts, followers and rank. | Host a great feast and draw two neighbouring villages into allegiance. | Rulers and politics are unknown; our chief is invented and no conquest is shown. |
+| 4 | **White Walls.** Memphis, c. 3000 BC | Kings of the united land found a centre where valley meets Delta. | Dykes; state stores; written labels. | Finish the dyke before the flood and receive sealed deliveries from both lands in one year. | "Menes diverted the river" is Herodotus's tale, 2,500 years later; we show it as legend. |
+| 5 | **Steps to the Sky.** Saqqara, c. 2650 BC | Djoser's builders raise the first monument of cut stone. | The stone chain: quarry, haul, dress, lay. | Build in stages (flat tomb, four steps, six), each re-planning the last. | Imhotep advises; his fame as a sage is centuries later. |
+| 6 | **Horizon of Khufu.** Giza, c. 2560 BC | Casing stone arrives by boat from Tura. | Throughput across quarry, fleet, harbour and bakeries. | Hold a delivery rate through three flood seasons without rations lapsing. | Decades and thousands of workers are scaled down; the ramp is one hypothesis. |
+| 7 | **Years of Hunger.** Nen-nesu, c. 2100 BC | Central rule has lapsed; governors boast of feeding their towns. | Storage across bad years; rationing. | Survive a run of low floods with nobody starving, then lend grain to win two nomes. | The famines' severity is debated and the texts are self-praise. |
+| 8 | **Wonders of Punt.** Saww, c. 1950–1910 BC | A royal expedition sails the Red Sea. | A one-off project with a weight and water budget. | Carry a kit ship across the desert, sail, and return with five "wonders" before supplies run out. | Punt's location is uncertain, so it stays off-map. |
+| 9 | **Opening the Lake Land.** Lahun, c. 1875 BC | Planners turn Faiyum marsh into farmland. | Reclamation by dyke and canal; planned housing. | Keep the lake within a set band for several floods while converting marsh to fields. | The works are inferred from the landscape and later writers; our sluices simplify. |
+| 10 | **The Belly of Stone.** Semna and Buhen, c. 1860 BC | Senusret III completes the fort chain. | A frontier held by supply, signals and patrols. | Keep every stretch of river watched while all trade passes through Iken; depots must never run dry. | Signalling is inferred; Nubians are traders and neighbours with their own aims. |
+| 11 | **City of Amun.** Waset, c. 1470 BC | Karnak grows under Hatshepsut; obelisks are ordered; tomb-builders live across the river. | Temple economy, festivals, payroll. | Stage the yearly Opet festival on time for three years while the crew is paid every month. | Centuries of building are compressed; the recorded strike is 300 years later. |
+| 12 | **Horizon of the Aten.** Akhetaten, c. 1346 BC | Akhenaten orders a capital on empty desert. | Deadline building; speed against welfare. | Ready temple, palace and records office for the court; workers' health counts in the score. | Causes of ill health are debated; the religious conflict is not modelled. |
+| E | **Harbour of Alexander** (optional). Alexandria, c. 280 BC | Greek kings rule from a new port. | Harbour trade and coinage. | Light the Pharos lighthouse and send out the grain fleet on time. | No "burning of the Library" (see D1). |
 
-Spare missions if needed: Pi-Ramesses to Tanis (a capital moved when its river branch silts up, c. 1070 BC) and Napata (the Kushite point of view, c. 730 BC).
+Spare missions: Pi-Ramesses to Tanis (a capital moved when its river branch silts up, c. 1070 BC) and Napata (the Kushite point of view, c. 730 BC).
 
 ## Part C. Authentic vocabulary
 
 ### C1. A caution about vowels
+
+Egyptian scripts wrote consonants, not vowels. Transliteration is the scholarly spelling of those consonants in Latin letters (for example *nfr*). To make words sayable, Egyptologists insert an "e" and read some weak consonants as "a", "i" or "u", giving "nefer". This is a convention, not the ancient pronunciation, which is mostly lost [R16].
+
+- Variant spellings are equally valid: Senusret, Senwosret and Greek Sesostris are one name. Pick one per name and keep a project name list.
+- Never claim "authentic pronunciation" in marketing or voice-over.
+- A god's name is often written first but read last, so the order of signs in a royal name is not the reading order.
+
 ### C2. Glossary
+
+Eighty-five terms, with transliterations in common Egyptological form [R16]. The use suggested for each group is ours.
+
+**Land, water and seasons** (map, tile and calendar labels)
+
+| Term | Meaning |
+|---|---|
+| Kemet (*kmt*) | "Black Land": the fertile floodplain; Egypt |
+| Deshret (*dšrt*) | "Red Land": the desert |
+| Tawy (*tꜣwy*) | "The Two Lands": valley and Delta together |
+| Shemau (*šmꜥw*) | Upper Egypt |
+| Ta-mehu (*tꜣ-mḥw*) | Lower Egypt |
+| Iteru (*jtrw*) | "The River": the Nile; also a distance unit |
+| Hapy (*ḥꜥpy*) | The inundation, personified as a god; name the flood event after him |
+| Akhet (*ꜣḫt*) | Inundation season |
+| Peret (*prt*) | "Emergence": growing season |
+| Shemu (*šmw*) | Harvest and low-water season |
+| Sepat (*spꜣt*) | Nome, province |
+| Niwt (*njwt*) | Town, city |
+| Wehat (*wḥꜣt*) | Oasis (the origin of our word) |
+| Khaset (*ḫꜣst*) | Hill country; foreign land |
+| Mer (*mr*) | Canal |
+| Meryt (*mryt*) | Riverbank, quay, landing place; use for docks and exchange points |
+
+**Neighbours and trade goods** (off-map regions, partners, resources)
+
+| Term | Meaning |
+|---|---|
+| Ta-Seti (*tꜣ-stj*) | "Land of the Bow": Nubia; also UE 1 |
+| Wawat (*wꜣwꜣt*) | Lower Nubia |
+| Kash (*kꜣš*) | Kush, Upper Nubia |
+| Punt (*pwnt*) | Incense land beyond the Red Sea |
+| Retjenu (*rṯnw*) | Syria-Palestine |
+| Aamu (*ꜥꜣmw*) | Levantine people; use instead of the dated "Asiatics" |
+| Medjay (*mḏꜣy*) | Eastern Desert Nubians, later a police force; scouts and patrols |
+| Nebu (*nbw*) | Gold |
+| Hemt (*ḥmt*) | Copper |
+| Mefkat (*mfkꜣt*) | Turquoise |
+
+**Order, kingship and government** (ranks, advisers, events, meters)
+
+| Term | Meaning |
+|---|---|
+| Ma'at (*mꜣꜥt*) | Order, truth, justice; a goddess. The order or wellbeing measure |
+| Isfet (*jzft*) | Disorder, wrong. The failing state |
+| Nesu (*nswt*) | King |
+| Nesu-bity (*nswt-bjtj*) | "He of the Sedge and the Bee": king of Upper and Lower Egypt |
+| Hem-ef (*ḥm.f*) | "His Majesty": how officials speak of the king |
+| Per-aa (*pr-ꜥꜣ*) | "Great House": the palace; later the king (see D1) |
+| Ankh, wedja, seneb (*ꜥnḫ wḏꜣ snb*) | "Life, prosperity, health!", said after the king's name |
+| Heb-sed (*ḥb-sd*) | Royal jubilee |
+| Khenu (*ẖnw*) | The Residence: court and capital; the off-map source of orders |
+| Tjaty (*ṯꜣtj*) | Vizier, head of the administration; the adviser character |
+| Haty-a (*ḥꜣtj-ꜥ*) | Mayor; player rank in town missions |
+| Hery-tep aa (*ḥrj-tp ꜥꜣ*) | "Great chief" of a nome (nomarch); player rank in province missions |
+| Imy-ra (*jmj-r*) | "Overseer", the commonest title prefix |
+| Sesh (*zẖꜣw*) | Scribe |
+| Heqa (*ḥqꜣ*) | Ruler; *heqa khaset*, "ruler of a foreign land", gives "Hyksos" |
+| Kenbet (*qnbt*) | Local court or council |
+| Baku (*bꜣkw*) | Work dues and produce owed to the state: taxes |
+| Tjenut (*ṯnwt*) | The cattle count, used to number Old Kingdom years |
+
+**People and work** (population and labour screens)
+
+| Term | Meaning |
+|---|---|
+| Remetj (*rmṯ*) | People; the Egyptians' word for themselves |
+| Rekhyt (*rḫyt*) | The common people |
+| Meret (*mrt*) | Dependent estate workers |
+| Hemu (*ḥmww*) | Craftsman |
+| Aper (*ꜥpr*) | Work crew |
+| Za (*zꜣ*) | Phyle: a rotating division of a crew or temple staff; the shift rota |
+| Iset (*jst*) | "The Crew": the royal tomb-builders at Thebes |
+| Mesha (*mšꜥ*) | Expedition force; army |
+| Nebet-per (*nbt-pr*) | "Lady of the house": a married woman's title |
+
+**Buildings and institutions** (building names)
+
+| Term | Meaning |
+|---|---|
+| Per (*pr*) | House, household, estate |
+| Hut-netjer (*ḥwt-nṯr*) | "God's mansion": temple |
+| Hut-ka (*ḥwt-kꜣ*) | Ka-chapel: memorial chapel for a dead person |
+| Per-ankh (*pr-ꜥnḫ*) | "House of Life": temple scriptorium and place of learning |
+| Per-hedj (*pr-ḥḏ*) | "House of Silver": treasury |
+| Shenut (*šnwt*) | Granary |
+| Wedja (*wḏꜣ*) | Storehouse |
+| Per-shena (*pr-šnꜥ*) | Food production house: bakery, brewery, kitchen |
+| Menenu (*mnnw*) | Fortress |
+| Mer (*mr*) | Pyramid (a different word from "canal") |
+| Tekhen (*tḫn*) | Obelisk |
+| Benben (*bnbn*) | Sacred stone of Heliopolis |
+| Serekh (*srḫ*) | Palace-front frame for a king's Horus name; frame for early kings |
+| Shenu (*šnw*) | Cartouche: the oval ring round a royal name, from Dyn 4 |
+
+**Religion** (temple staff, festivals, codex)
+
+| Term | Meaning |
+|---|---|
+| Netjer (*nṯr*) | God |
+| Hem-netjer (*ḥm-nṯr*) | "God's servant": priest |
+| Wab (*wꜥb*) | "Pure one": part-time priest serving by rota |
+| Khery-hebet (*ẖrj-ḥbt*) | Lector priest, reader of the ritual scroll |
+| Ka (*kꜣ*) | Life force, sustained by offerings |
+| Heb (*ḥb*) | Festival |
+| Wia (*wjꜣ*) | Sacred boat carried in procession |
+| Duat (*dwꜣt*) | The netherworld |
+| Shabti (*šꜣbtj*) | Figurine that works for the dead |
+| Sebayt (*sbꜣyt*) | "Teaching": wisdom literature; a name for in-game tips |
+
+**Food and farm** (resources)
+
+| Term | Meaning |
+|---|---|
+| It (*jt*) | Barley |
+| Bedet (*bdt*) | Emmer wheat |
+| Ta (*t*) | Bread |
+| Henqet (*ḥnqt*) | Beer |
+| Irep (*jrp*) | Wine |
+| Mehy (*mḥj*) | Flax |
+| Aa (*ꜥꜣ*) | Donkey |
+| Depet (*dpt*) | Boat |
+
 ### C3. Seasons, months and units
+
+The civil year had three seasons of four 30-day months plus five extra days, kept as the birthdays of Osiris, Horus, Seth, Isis and Nephthys. Each month fell into three ten-day "decades" [13]. Documents usually number the month within its season ("month 3 of Peret, day 19"); the names below come from festivals.
+
+| Season | Month I | Month II | Month III | Month IV |
+|---|---|---|---|---|
+| Akhet | Djehuty (Thoth) | Pa-en-Ipet (Phaophi) | Hut-Hor (Athyr) | Ka-her-ka (Choiak) |
+| Peret | Ta-aabet (Tybi) | Pa-en-Mekher (Mechir) | Pa-en-Amenhotep (Phamenoth) | Pa-en-Renenutet (Pharmouthi) |
+| Shemu | Pa-en-Khonsu (Pachons) | Pa-en-Inet (Payni) | Ipip (Epiphi) | Mesut-Ra (Mesore) |
+
+These are New Kingdom names in conventional spelling, with the Greek forms in brackets [13]. Two cautions. The year had no leap day, so it slipped one day every four years against the seasons and returned to its starting point only after about 1,460 years. And sources place the seasons differently: the ideal year opened with the rising of the star Sirius (about 19 July in the Julian calendar) and the flood, whereas [13] gives Akhet as roughly September to January.
+
+| Unit | Value [14] |
+|---|---|
+| Royal cubit (*meh*) | 7 palms or 28 digits; 52.3–52.5 cm |
+| Khet (*ḫt*) | 100 cubits; 52.5 m |
+| Iteru (*jtrw*) | 20,000 cubits; 10.5 km |
+| Setjat (*sṯꜣt*; Greek aroura) | One khet square; about 2,756 m² (0.28 ha) |
+| Hekat (*ḥqꜣt*) | Grain measure; 4.8 litres |
+| Khar (*ẖꜣr*), "sack" | New Kingdom: 16 hekat, 76.8 litres (a different size earlier) |
+| Deben (*dbn*) | Weight; 91 g in the New Kingdom (13.6 g earlier); 10 kite to a deben |
+
+Values were reckoned in weights of copper or silver and in sacks of grain [R11]; coinage came only in the Late Period [R1].
+
 ### C4. Naming rulers and people, by period
+
+| Period | The king in his own time | Men | Women | Notes |
+|---|---|---|---|---|
+| Early Dynastic | Horus name in a *serekh*: Narmer, Aha, Djer, Den | Hemaka, Merka | Neithhotep, Merneith | Neith is common in women's names. |
+| Old Kingdom | "The Horus X"; cartouche names: Sneferu, Khufu, Unas, Pepi | Hemiunu, Ankhhaf, Rahotep, Merer, Ptahhotep, Ty, Weni, Harkhuf | Hetepheres, Meresankh, Nefret, Khentkaus, Iput, Nebet | Names built on the king's name (Khufu-ankh) or on Ptah, Ra, Khnum. No Amun names. |
+| First Intermediate Period and Middle Kingdom | Throne name plus birth name: Nebhepetre Mentuhotep | Intef, Amenemhat, Senusret, Khnumhotep, Ameny, Djehutyhotep, Heqanakht, Khety, Nakht | Neferu, Sithathor, Senet, Kemsit, Mereret, Hetepet, Senebtisi | "Sa-" and "Sat-" (son, daughter of a god); Montu and Amun at Thebes, Sobek in the Faiyum. |
+| New Kingdom | Throne name in formal texts: Menkheperre (Thutmose III), Usermaatre (Ramesses II) | Ahmose, Amenhotep, Thutmose, Senenmut, Rekhmire, Ramose, Menna, Kha, Huy, Paser, Sennedjem, Amennakht, Hori | Hatshepsut, Tiye, Nefertiti, Nefertari, Meritamun, Merit, Tuya, Henuttawy, Naunakhte | Amun, Mut, Khonsu, Thoth and Ra names; Aten names only under Akhenaten. |
+| Third Intermediate and Late Period | "Pharaoh X" from the tenth century BC [15] | Shoshenq, Osorkon (Libyan); Piye, Taharqa (Kushite); Psamtik, Padiamun, Padiusir, Ankhhor, Hor | Shepenwepet, Amenirdis, Neitiqert, Tadiaset, Karomama | "Pa-di-X", "Ta-di-X" ("given by X"); Neith, Bastet, Isis and Osiris names. |
+| Ptolemaic | Greek kings all named Ptolemy | Padiusir (Greek Petosiris), Hor, Wennefer; Ptolemaios, Apollonios, Zenon | Taimhotep; Arsinoe, Berenike, Kleopatra | People of standing often bore a Greek and an Egyptian name. |
+
+Names are those of well-known individuals of each period [R1][R17]. Rules:
+
+1. **Do not number kings in-world.** "Ramesses II" is a modern label; Egyptians used the throne name or "His Majesty". Numbered names belong in menus and the codex.
+2. **Prefer Egyptian forms to Greek** before 332 BC (Khufu, not Cheops). Give a familiar place name once in brackets: "Waset (Thebes)".
+3. **One name, no surname.** Identify people by title and parent: "the scribe Amennakht, son of Ipuy".
+4. **Match the god in a name to place and period.** Amun names in a pyramid-age village are an error.
+5. **Use common names for invented characters** (Nakht, Hori, Senet, Merit), not famous individuals.
+6. **Early kings need only a Horus name.** The five-part royal titulary grew over time and was complete by the Middle Kingdom [15].
+
 ### C5. Presenting dates
+
+- **How Egyptians dated.** By the reigning king's year, the season, the month number and the day: Akhenaten's founding decree at Amarna is dated Year 5, month 4 of Peret, day 13 [6]. Old Kingdom years were named after the cattle count, which was often but not always held every second year, so conversion is uncertain; [1] places Merer's logbook in Khufu's Years 26–27.
+- **No era.** There was no running count of years. Modern BC dates rest on king lists, astronomy and radiocarbon dating, which broadly supports the conventional scheme [R23]. Sources still differ: the Deir el-Medina strike is "c. 1170 BC" in [9] and about 1156 BC on the chronology used here.
+- **Recommendation (ours).** In the world (interface, letters, dialogue): "Year 12, month 2 of Akhet, day 20". Outside it (mission select, codex): "c. 2560 BC". Always write "c." before 664 BC, never let a character know a BC date, and keep to one chronology.
 
 ## Part D. Myths, errors and clichés to avoid
 
 ### D1. The myths, with the evidence
+
+| Myth | What the evidence shows | In the game |
+|---|---|---|
+| Slaves, or Hebrews, built the pyramids | The builders' town at Giza had bakeries, kitchens and royal grain silos feeding labourers, craftsmen and managers [2]; Merer's logbook shows an organised crew [1]; workers have tombs beside the pyramids [R5]. Labour was a rotating compulsory state duty (corvée) with a skilled permanent core [R4]: neither chattel slavery nor free employment. The Great Pyramid is over a thousand years older than any date proposed for Hebrews in Egypt. | Rations, rotas and overseers. No whips or chains. |
+| Aliens or a lost civilisation | The learning curve is visible: Step Pyramid, the collapse at Meidum, the change of angle at Dahshur, then Giza [R4]. We have the builders' town [2], a logbook [1] and the quarries. The claim denies Egyptians their own achievement. | Show trial, error and repair. |
+| Pyramids were granaries | A medieval European reading of the Joseph story [R4]. Pyramids are nearly solid, with small burial chambers; real granaries were brick silos, as in the Giza town [2]. | Granaries are separate brick buildings. |
+| The "curse of the pharaohs" | No curse was inscribed in Tutankhamun's tomb. Lord Carnarvon died on 5 April 1923 of an infected mosquito bite, and press stories followed. Of 58 people present at the openings, eight died within twelve years; Howard Carter lived until 1939. Genuine tomb threats are very rare [19]. A cohort study found no effect on survival [R19]. | No curse mechanic. Tomb robbery is the real historical problem. |
+| Cleopatra as the typical Egyptian queen, or as close in time to the pyramids | Cleopatra VII (died 30 BC) belonged to the Macedonian Greek dynasty ruling from Alexandria [R1]. The Great Pyramid (c. 2560 BC) was about 2,530 years old at her death; she died about 2,055 years ago. | Greek dress and names only in the epilogue. Earlier ruling women include Merneith, Sobekneferu, Hatshepsut and Tawosret. |
+| Camels and wheeled carts in the Old Kingdom | Pack animals were donkeys: Harkhuf returned with 300 [R8]. Heavy loads went by sledge and boat [R14]. Horse and chariot appear only in the Second Intermediate Period, and crediting the Hyksos is disputed [21]. Camels became common working animals only in the first millennium BC (not re-checked). | Donkeys, sledges and boats. Chariots from mission 11. No camels before the epilogue. |
+| Iron tools cut the pyramid stones | Pyramid-age tools were copper chisels and saws, stone hammers and sand abrasive [R4]. Early iron objects such as Tutankhamun's dagger are of meteoritic iron [R25]; iron tools became common only in the first millennium BC [R1]. | Copper, then bronze, then iron late. |
+| Old Kingdom kings were called "pharaoh" | *Per-aa* meant the palace. Its first certain use for the king himself is in a letter to Akhenaten; as a title before the name it begins with Siamun in the tenth century BC [15]. | Before mission 11, characters say "the king" or "His Majesty". "Pharaoh" is fine in menus. |
+| Brother–sister marriage was universal | A royal practice in some dynasties, routine among the Ptolemies [R1]. For ordinary people it is documented mainly in census returns of Roman Egypt [R18]. In love poetry "sister" means "beloved" [R8]. | Never a general custom. |
+| Human sacrifice throughout Egyptian history | Retainers were buried around the tombs of First Dynasty kings, and the practice was abandoned when that dynasty ended; how they died is debated [8]. Kerma in Nubia is a separate, later case [11]. | Not in any mission after the Early Dynastic period. |
+| Everyone was mummified | At Amarna ordinary people lay in pit graves wrapped in cloth and matting; of 381 graves only 40 had a wooden coffin [7]. Herodotus describes embalming at three prices [R9]. | Simple desert-edge cemeteries for most; elaborate burial is an elite cost. |
+| Egypt never changed in 3,000 years | Royal pyramids belong to about a thousand years of that span [R4]; capitals moved repeatedly (Part A); chariots, bronze, new scripts and foreign dynasties (Hyksos, Libyan, Kushite, Persian, Greek) arrived in turn [21][23]. | Gate buildings, animals, dress and titles by era (cheat sheet). |
+| Napoleon's soldiers shot off the Sphinx's nose | Drawings made in 1737 show the nose already missing; tool marks show it was prised off; a fifteenth-century historian blames an iconoclast in 1378 [16]. Napoleon arrived in 1798. | In ancient scenes the Sphinx has its nose and red paint [16]. |
+| The Library of Alexandria died in one fire | It declined over centuries: scholars expelled in 145 BC, a fire of uncertain extent in 48 BC, the palace quarter destroyed in AD 272, the Serapeum temple in AD 391. The tale of burning at the Arab conquest first appears some 500 years later [20]. | No fire set piece in the epilogue. |
+| Hieroglyphs are picture-writing | The script mixes sound signs (for one, two or three consonants), word signs and unpronounced sense signs [R16]. Everyday writing used hieratic on papyrus and ostraca [9]. | Real words, not random signs, as decoration; handwriting for notes. |
+| Egypt was cut off from the rest of Africa | Egypt is in Africa. Egyptians worked copper at Buhen in Nubia in the Old Kingdom [10]; caravans went south for months [R8]; Kerma was a rival kingdom of at least 10,000 people [11]; Kushite kings ruled Egypt as Dyn 25 [23]; ships sailed to Punt [12]. | Nubia and Punt are partners and rivals with their own aims. |
+
 ### D2. Respectful representation
+
+- **Living heritage.** Modern Egyptians and Sudanese are the heirs and custodians of these places. Credit their scholarship and avoid the "lost, mysterious race" frame.
+- **The dead.** Mummies and skeletons are people: no monsters, jump scares or jokes.
+- **Religion.** Present gods and rites as a coherent system centred on *ma'at*, not as horror. Tombs dominate the evidence because they stood in dry desert while towns lay in the wet floodplain; Egyptians were not "obsessed with death".
+- **Labour.** Show compulsory labour, hardship and inequality honestly (Amarna's cemeteries [7]) without the whip stereotype. Slavery existed, especially of war captives in the New Kingdom [R1]; treat it in the codex, never as a resource to optimise.
+- **Neighbours.** Royal texts call Kush "wretched" and show bound foreigners. That is state rhetoric: quote it as such, never adopt it as the game's voice.
+- **Appearance.** People of the Nile valley varied in appearance from north to south; draw that range, make no claims about "race", and do not treat the red-men, yellow-women convention of Egyptian art as realism.
+- **Women.** Women could own property [9] and take cases to court [R11]; a few ruled. Neither erase nor exaggerate this.
+
 ### D3. Sourcing art references
+
+- **Our art is original.** References inform proportion, costume and tools; nothing is traced or copied.
+- **The Met Open Access.** The Metropolitan Museum of Art releases data on more than 470,000 artworks under Creative Commons Zero (CC0, a waiver of all copyright); artworks covered by the policy carry a CC0 mark on its website. Attribution is requested, not required, and users must not use the museum's trademarks or imply its endorsement [24]. Check the mark object by object.
+- **Other museums.** Licences vary; some forbid commercial use or require share-alike terms that would bind our own licence. Read each licence before use (none was checked for this document).
+- **Old excavation reports.** Line drawings of tomb scenes in nineteenth-century publications such as [R14] are a rich reference for work, boats and tools; confirm public-domain status before reuse.
+- **Never copy** modern reconstruction paintings, other games' art or film designs.
+- **Keep a log** of every reference: object, museum, accession number, link, licence, date consulted.
 
 ## Design implications (numbers we can use)
 
+Middle column: history, with its source. Right column: game abstraction (ours).
+
+| Topic | Historical figure | Game abstraction (ours) |
+|---|---|---|
+| Calendar | 3 seasons of 4 months of 30 days, plus 5 days; 10-day decades; royal craftsmen rested on the last two days of each [13][9] | One turn is one decade: 36 turns and a short festival turn per year. |
+| Flood quality | Pliny (first century AD) on the gauge at Memphis: 12 cubits meant hunger, 13 scarcity, 14 cheer, 15 security, 16 delight [R10] (not re-checked) | Roll the flood between 11 and 18 cubits; yields of 0%, 50%, 80%, 100% and 120% for 12 to 16; at 18 the dykes break. |
+| Work crew | Merer led about 40 men, making two or three round trips from Tura to Giza every ten days [1] | A crew is 40 workers; a stone boat delivers two or three loads per turn. |
+| Pyramid rate | About 2.3 million blocks in a reign of about 23 years [R4] is roughly 270 blocks a day (our arithmetic) | Objectives are rates ("loads per season"), not totals. |
+| Workers' village | 68 houses on 5,600 m², about 70 m² each; eight days on, two off; the well a 30-minute walk away [9] | Walled village template; a water-carrier job; payroll due every month. |
+| Housing tiers | Lahun: mansions of about 2,700 m², medium houses of 100–168 m², small ones of 50 m² or less [22] | Three house tiers with footprints near 1 : 3 : 50. |
+| Fast building | Amarna's blocks measure about 27 × 27 × 54 cm, half a cubit by half by one [6] | A "one-man block": quick to build, weaker, easy to dismantle. |
+| Cost of haste | Amarna: about 6,000 burials estimated in one cemetery and 11,350–12,950 in four, from a city that lasted roughly two decades; 37% of one sample were under 15 [7][6] | A health measure that falls with build speed and counts in the final score. |
+| Heavy haul | 172 men drag a colossus of about 58 t; wetting sand cuts the force needed [R14][R24] (not re-checked) | About three haulers per tonne; water-carriers reduce the number. |
+| Forts | Buhen: walls 5 m thick and 10 m high around 13,000 m²; eight named forts within signalling distance [10] | Each fort must see the next; a broken chain fails the objective. |
+| Settlement scale | Nekhen: 5,000–10,000 people around 3400 BC [5]. Giza builders' town: over 7 ha, with ten royal silos at one building [2]. Kerma: at least 10,000 people by 1700 BC [11] | Population ceilings for missions 3 and 6; Kush is modelled at the player's own scale. |
+| Customs | One tenth of an import tax went to the temple of Neith [18] | Default customs rate of 10%, payable to a temple. |
+| Distance and area | Iteru 10.5 km; khet 52.5 m; setjat, one khet square [14] | Strategic map: one hex is one iteru. City map: one tile is one khet square, so one field tile is one setjat. |
+| Expeditions | Harkhuf: seven and eight months, 300 donkeys [R8]; [12] puts Punt some 1,200 km south of Saww | An expedition is absent for 21–24 turns and returns once. |
+| Ritual beer | Beer vats at Nekhen, c. 3500–3400 BC; a brewery at Abydos in Narmer's time [5][4] | Beer is a state and ritual good from mission 3 onwards. |
+
 ## Mission designer's cheat sheet
+
+**What each era may show**
+
+| Era | Ruler is called | Transport | Tools | Monuments | Never show |
+|---|---|---|---|---|---|
+| Before c. 3000 BC | An invented chief | Boats, donkeys | Stone, some copper | Ceremonial court, brick tombs | Pyramids; writing before c. 3250 BC |
+| Old Kingdom | *Nesu*, "His Majesty" | Boats, donkeys, sledges | Copper, stone | Pyramids, mastabas | Horses, chariots, camels, iron; "pharaoh" in speech |
+| Middle Kingdom | As before | As before | Copper, some bronze | Pyramids, forts, rock tombs | As before |
+| New Kingdom | Also *per-aa* | Plus horse and chariot | Bronze | Sandstone temples, rock-cut royal tombs, obelisks | Camels, coins, new royal pyramids |
+| Ptolemaic | Greek king, shown as pharaoh | Plus camels and sea-going fleets | Iron | Harbour, lighthouse, temples | Old Kingdom dress or titles |
+
+**Ten checks before a mission ships**
+
+1. Site, date and king match Part A and the chronology table.
+2. The objective is a rate, a deadline, a survival or a journey, not a building count.
+3. Every in-world name uses the Egyptian form; no numbered kings in dialogue.
+4. Personal names fit the period and the local god (C4).
+5. In-world dates are regnal; BC dates appear only outside the world, with "c.".
+6. Animals, metals and vehicles pass the era table.
+7. Nothing from D1 appears, even as a joke.
+8. Foreigners have aims of their own; propaganda is quoted, not adopted.
+9. The "what we changed" note is written and shown in the debrief.
+10. Every art reference is logged with its licence.
+
+**Objective patterns that fit the evidence:** keep seed grain through a bad year; hold a delivery rate; meet a festival date; keep a chain unbroken; bring an expedition home; finish before the court arrives; pay the crew on time.
 
 ## Sources
 
+All were read on 23 December 2026 through an automated page reader that returns extracts; of the longest pages only the first 100,000 characters were read. Not reachable in this session (errors 403 or 429, not retried): UCL Digital Egypt, the BMJ, the UNESCO World Heritage Centre, the Met's own policy page and the Wikipedia API.
+
+1. Wikipedia, "Diary of Merer". https://en.wikipedia.org/wiki/Diary_of_Merer
+2. Ancient Egypt Research Associates (AERA), "The Lost City of the Pyramid Builders". https://aeraweb.org/projects/lost-city/
+3. Wikipedia, "Prehistoric Egypt". https://en.wikipedia.org/wiki/Prehistoric_Egypt
+4. Wikipedia, "Abydos, Egypt". https://en.wikipedia.org/wiki/Abydos,_Egypt
+5. Wikipedia, "Nekhen". https://en.wikipedia.org/wiki/Nekhen
+6. Wikipedia, "Amarna". https://en.wikipedia.org/wiki/Amarna
+7. Amarna Project, "South Tombs Cemetery". https://www.amarnaproject.com/pages/recent_projects/excavation/south_tombs_cemetery/
+8. Wikipedia, "Ancient Egyptian retainer sacrifices". https://en.wikipedia.org/wiki/Ancient_Egyptian_retainer_sacrifices
+9. Wikipedia, "Deir el-Medina". https://en.wikipedia.org/wiki/Deir_el-Medina
+10. Wikipedia, "Buhen". https://en.wikipedia.org/wiki/Buhen
+11. Wikipedia, "Kerma". https://en.wikipedia.org/wiki/Kerma
+12. Wikipedia, "Mersa Gawasis". https://en.wikipedia.org/wiki/Mersa_Gawasis
+13. Wikipedia, "Egyptian calendar". https://en.wikipedia.org/wiki/Egyptian_calendar
+14. Wikipedia, "Ancient Egyptian units of measurement". https://en.wikipedia.org/wiki/Ancient_Egyptian_units_of_measurement
+15. Wikipedia, "Pharaoh". https://en.wikipedia.org/wiki/Pharaoh
+16. Wikipedia, "Great Sphinx of Giza". https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza
+17. Wikipedia, "Naucratis". https://en.wikipedia.org/wiki/Naucratis
+18. Wikipedia, "Decree of Nectanebo I". https://en.wikipedia.org/wiki/Decree_of_Nectanebo_I
+19. Wikipedia, "Curse of the pharaohs". https://en.wikipedia.org/wiki/Curse_of_the_pharaohs
+20. Wikipedia, "Library of Alexandria". https://en.wikipedia.org/wiki/Library_of_Alexandria
+21. Wikipedia, "Hyksos". https://en.wikipedia.org/wiki/Hyksos
+22. Wikipedia, "El Lahun". https://en.wikipedia.org/wiki/El_Lahun
+23. Wikipedia, "Jebel Barkal". https://en.wikipedia.org/wiki/Jebel_Barkal
+24. The Metropolitan Museum of Art, "openaccess" repository (README). https://github.com/metmuseum/openaccess
+
 ## Standard references (not re-read for this document)
+
+Cited from memory. Check the page before quoting any figure from them.
+
+- [R1] Shaw, I. (ed.) 2000. *The Oxford History of Ancient Egypt*. Oxford University Press.
+- [R2] Baines, J. and Málek, J. 2000. *Cultural Atlas of Ancient Egypt*, revised edition. Checkmark Books.
+- [R3] Kemp, B. J. 2006. *Ancient Egypt: Anatomy of a Civilization*, 2nd edition. Routledge.
+- [R4] Lehner, M. 1997. *The Complete Pyramids*. Thames & Hudson.
+- [R5] Lehner, M. and Hawass, Z. 2017. *Giza and the Pyramids*. Thames & Hudson.
+- [R6] Midant-Reynes, B. 2000. *The Prehistory of Egypt*. Blackwell.
+- [R7] Wilkinson, T. A. H. 1999. *Early Dynastic Egypt*. Routledge.
+- [R8] Lichtheim, M. 1973–1980. *Ancient Egyptian Literature*, 3 volumes. University of California Press.
+- [R9] Herodotus, *Histories*, Book 2 (fifth century BC).
+- [R10] Pliny the Elder, *Natural History* 5.58 (first century AD).
+- [R11] McDowell, A. G. 1999. *Village Life in Ancient Egypt: Laundry Lists and Love Songs*. Oxford University Press.
+- [R12] Bard, K. A. and Fattovich, R. 2018. *Seafaring Expeditions to Punt in the Middle Kingdom*. Brill.
+- [R13] Bietak, M. 1996. *Avaris: The Capital of the Hyksos*. British Museum Press.
+- [R14] Newberry, P. E. 1893–1895. *Beni Hasan I* and *El Bersheh I*. Egypt Exploration Fund.
+- [R15] Gardiner, A. H., Peet, T. E. and Černý, J. 1952–1955. *The Inscriptions of Sinai*, 2 volumes. Egypt Exploration Society.
+- [R16] Allen, J. P. 2014. *Middle Egyptian: An Introduction to the Language and Culture of Hieroglyphs*, 3rd edition. Cambridge University Press.
+- [R17] Ranke, H. 1935. *Die ägyptischen Personennamen*, volume 1. J. J. Augustin.
+- [R18] Bagnall, R. S. and Frier, B. W. 1994. *The Demography of Roman Egypt*. Cambridge University Press.
+- [R19] Nelson, M. R. 2002. "The mummy's curse: historical cohort study". *BMJ* 325: 1482–1484.
+- [R20] Dreyer, G. 1998. *Umm el-Qaab I: Das prädynastische Königsgrab U-j und seine frühen Schriftzeugnisse*. Philipp von Zabern.
+- [R21] Soukiassian, G., Wuttmann, M. and Pantalacci, L. 2002. *Balat VI: Le palais des gouverneurs de l'époque de Pépy II*. Institut français d'archéologie orientale.
+- [R22] Jeffreys, D. G. 1985. *The Survey of Memphis I*. Egypt Exploration Society.
+- [R23] Bronk Ramsey, C. et al. 2010. "Radiocarbon-based chronology for dynastic Egypt". *Science* 328: 1554–1557.
+- [R24] Fall, A. et al. 2014. "Sliding friction on wet and dry sand". *Physical Review Letters* 112: 175502.
+- [R25] Comelli, D. et al. 2016. "The meteoritic origin of Tutankhamun's iron dagger blade". *Meteoritics & Planetary Science* 51: 1301–1309.

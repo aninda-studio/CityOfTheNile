@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Rounded outlines for areas made of whole tiles: water against land, rock against sand, flood water
+// against dry ground. The map is a grid, but nothing natural on it should show a square corner. A corner
+// of an area is rounded off where the area ends on both sides of it, and filled in where the area wraps
+// around it, which turns every one-tile step in a bank into a smooth S-curve.
+import type { Ctx2D } from './brush';
+
+/** Tells whether tile (x, y) belongs to the area being outlined. */
+export type TileTest = (x: number, y: number) => boolean;
+
+// Sides and corners are numbered clockwise from the north-west corner: side k leaves corner k in the
+// direction SIDE[k]; the tile across side k is at NEIGH[k]; the tile diagonally across corner k is at DIAG[k].
+const SIDE_DX: readonly number[] = [1, 0, -1, 0];
+const SIDE_DY: readonly number[] = [0, 1, 0, -1];
+const NEIGH_DX: readonly number[] = [0, 1, 0, -1];
+const NEIGH_DY: readonly number[] = [-1, 0, 1, 0];
+const DIAG_DX: readonly number[] = [-1, 1, 1, -1];
+const DIAG_DY: readonly number[] = [-1, -1, 1, 1];
+
+function at(list: readonly number[], k: number): number {
+  return list[k & 3] ?? 0;
+}
+
+/** Offset of the tile across side k (0 north, 1 east, 2 south, 3 west). */
+export function neighbourDx(k: number): number {
+  return at(NEIGH_DX, k);
+}
+
+export function neighbourDy(k: number): number {
+  return at(NEIGH_DY, k);
+}
+
+function radius(x0: number, y0: number, x1: number, y1: number): number {
+  return Math.min(x1 - x0, y1 - y0) / 2;
+}
+
+function cornerX(k: number, x0: number, x1: number): number {
+  const q = k & 3;
+  return q === 0 || q === 3 ? x0 : x1;
+}
+
+function cornerY(k: number, y0: number, y1: number): number {
+  return (k & 3) < 2 ? y0 : y1;
+}
+
+/**
+ * Adds the sliver between corner k of a tile and the quarter circle facing it: the piece that fills an
+ * inside corner of an area which wraps around this tile.
+ */
+export function traceCornerPiece(c: Ctx2D, k: number, x0: number, y0: number, x1: number, y1: number): void {
+  const r = radius(x0, y0, x1, y1);
+  const cx = cornerX(k, x0, x1);
+  const cy = cornerY(k, y0, y1);
+  c.moveTo(cx, cy);
+  c.lineTo(cx + at(SIDE_DX, k) * r, cy + at(SIDE_DY, k) * r);
+  c.arcTo(cx, cy, cx - at(SIDE_DX, k + 3) * r, cy - at(SIDE_DY, k + 3) * r, r);
+  c.closePath();
+}
+
+/** Adds the square that lies under corner k of a tile when that corner is rounded off. */
+export function traceCornerPatch(c: Ctx2D, k: number, x0: number, y0: number, x1: number, y1: number): void {
+  const r = radius(x0, y0, x1, y1);
+  const q = k & 3;
+  c.rect(q === 0 || q === 3 ? x0 : x1 - r, q < 2 ? y0 : y1 - r, r, r);
+}
+
+/**
+ * Adds to the current path the part of the area that lies inside the square of tile (tx, ty), whose
+ * pixel corners are (x0, y0) and (x1, y1). For a tile of the area that is its square with the outer
+ * corners rounded; for a tile outside it, the slivers in corners that the area wraps around.
+ */
+export function traceAreaTile(
+  c: Ctx2D,
+  inside: TileTest,
+  tx: number,
+  ty: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): void {
+  const n = inside(tx, ty - 1);
+  const e = inside(tx + 1, ty);
+  const s = inside(tx, ty + 1);
+  const w = inside(tx - 1, ty);
+  if (!inside(tx, ty)) {
+    if (w && n) traceCornerPiece(c, 0, x0, y0, x1, y1);
+    if (n && e) traceCornerPiece(c, 1, x0, y0, x1, y1);
+    if (e && s) traceCornerPiece(c, 2, x0, y0, x1, y1);
+    if (s && w) traceCornerPiece(c, 3, x0, y0, x1, y1);
+    return;
+  }
+  if (n && e && s && w) {
+    c.rect(x0, y0, x1 - x0, y1 - y0);
+    return;
+  }
+  const r = radius(x0, y0, x1, y1);
+  const nw = !n && !w;
+  c.moveTo(x0 + (nw ? r : 0), y0);
+  if (!n && !e) {
+    c.lineTo(x1 - r, y0);
+    c.arcTo(x1, y0, x1, y0 + r, r);
+  } else c.lineTo(x1, y0);
+  if (!e && !s) {
+    c.lineTo(x1, y1 - r);
+    c.arcTo(x1, y1, x1 - r, y1, r);
+  } else c.lineTo(x1, y1);
+  if (!s && !w) {
+    c.lineTo(x0 + r, y1);
+    c.arcTo(x0, y1, x0, y1 - r, r);
+  } else c.lineTo(x0, y1);
+  if (nw) {
+    c.lineTo(x0, y0 + r);
+    c.arcTo(x0, y0, x0 + r, y0, r);
+  }
+  c.closePath();
+}
+
+/**
+ * Adds, as open lines for stroking, the part of the area's boundary that runs through the square of
+ * tile (tx, ty). Calling it for every tile draws the whole rounded boundary once, with no lines
+ * between neighbouring tiles of the area.
+ */
+export function traceAreaEdge(
+  c: Ctx2D,
+  inside: TileTest,
+  tx: number,
+  ty: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): void {
+  const r = radius(x0, y0, x1, y1);
+  if (!inside(tx, ty)) {
+    for (let k = 0; k < 4; k++) {
+      const before = inside(tx + at(NEIGH_DX, k + 3), ty + at(NEIGH_DY, k + 3));
+      if (!before || !inside(tx + at(NEIGH_DX, k), ty + at(NEIGH_DY, k))) continue;
+      const cx = cornerX(k, x0, x1);
+      const cy = cornerY(k, y0, y1);
+      c.moveTo(cx + at(SIDE_DX, k) * r, cy + at(SIDE_DY, k) * r);
+      c.arcTo(cx, cy, cx - at(SIDE_DX, k + 3) * r, cy - at(SIDE_DY, k + 3) * r, r);
+    }
+    return;
+  }
+  for (let k = 0; k < 4; k++) {
+    if (inside(tx + at(NEIGH_DX, k), ty + at(NEIGH_DY, k))) continue;
+    const dx = at(SIDE_DX, k);
+    const dy = at(SIDE_DY, k);
+    // The line is shortened where the boundary turns: outwards round this tile's own corner, or
+    // inwards into the corner of the tile across this side.
+    const startTurns =
+      !inside(tx + at(NEIGH_DX, k + 3), ty + at(NEIGH_DY, k + 3)) ||
+      inside(tx + at(DIAG_DX, k), ty + at(DIAG_DY, k));
+    const endRounds = !inside(tx + at(NEIGH_DX, k + 1), ty + at(NEIGH_DY, k + 1));
+    const endTurns = endRounds || inside(tx + at(DIAG_DX, k + 1), ty + at(DIAG_DY, k + 1));
+    const sx = cornerX(k, x0, x1) + (startTurns ? dx * r : 0);
+    const sy = cornerY(k, y0, y1) + (startTurns ? dy * r : 0);
+    const ex = cornerX(k + 1, x0, x1);
+    const ey = cornerY(k + 1, y0, y1);
+    c.moveTo(sx, sy);
+    c.lineTo(ex - (endTurns ? dx * r : 0), ey - (endTurns ? dy * r : 0));
+    if (endRounds) c.arcTo(ex, ey, ex + at(SIDE_DX, k + 1) * r, ey + at(SIDE_DY, k + 1) * r, r);
+  }
+}

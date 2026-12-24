@@ -1,147 +1,159 @@
 # Economy, labour, crafts, technology and trade
 
-*Egypt research for Civilization of the Nile, document 5 of 8. Compiled on 23 December 2026. STATUS: FIRST DRAFT IN PROGRESS (outline saved; sections are being filled in and checked). Numbers in square brackets refer to the Sources section. "Not found" and "(unverified)" mark gaps rather than guesses. Ancient dates are approximate.*
+*Egypt research for Civilization of the Nile, document 5 of 8. Compiled on 23 December 2026. First draft: checked against the sources listed, not yet independently fact-checked. Numbers in square brackets refer to "Sources", which lists only works opened for this document. Author and year references such as "Janssen 1975" point to "Standard references", relied on from memory and not re-read. "(unverified)" marks a figure that could not be checked; "not found" marks a gap. Ancient dates are approximate.*
 
 ## Summary
 
-<!-- TODO summary -->
+- Egypt had no coins until the Late Period. Value was reckoned in weights of copper and silver (the deben) and volumes of grain (the khar), and paid in goods. Scholars now describe a "mixed" economy: state and temple redistribution alongside real barter markets [1][2].
+- The state taxed harvests, herds and labour. Corvée, a compulsory labour duty, fell on almost everyone below official rank [1][2].
+- The pyramids were built by Egyptians: permanent skilled staff plus rotating conscripts, in named gangs, fed by the state. Egyptologists reject the "slaves built the pyramids" story. Slavery existed, but compulsory labour "was chiefly corvée, rather than slavery" [1][9][10].
+- Two numbers anchor a food balance: a tomb-builder's grain wage of about 5.5 khar (c. 423 litres) a month (Janssen 1975), and an expected yield of about 10 khar per aroura on the best land [1].
+- Local chains were short (grain to bread and beer, flax to linen, mud and straw to brick). Stone, copper, gold and exotic goods came from state expeditions [16][17].
+- The Nile carried almost everything; overland there were only porters and donkeys [1].
+- Section 8 proposes 40 goods (24 core), 18 production chains, a seasonal corvée model and a table of balancing numbers.
 
 ## Terms used
 
-<!-- TODO terms -->
+| Term | Meaning |
+|---|---|
+| Corvée | Compulsory labour owed to the state for part of the year. |
+| Deben | A unit of weight (c. 91 g in the New Kingdom) in which prices were stated. |
+| Khar | The "sack", a grain measure of c. 76.9 litres in the New Kingdom. |
+| Aroura (Egyptian *setjat*) | A field measure of 100 × 100 cubits, about 0.27 hectare. |
+| Phyle | A named service group that took turns on duty within a gang or temple staff. |
+| Shabti | A tomb figurine meant to perform the dead person's labour duty. |
 
 ## 1. How the economy worked
 
-### 1.1 A ration economy with three kinds of estate
+### 1.1 A mixed economy with three kinds of estate
 
-For most of its history Egypt had no coins. Grain and goods were collected as tax or rent, stored in state and temple granaries, and paid out again as rations to officials, craftsmen, soldiers and conscripted labourers. Historians call this **redistribution** [@haring].
+Grain and goods were collected as tax or rent, stored in state and temple granaries, and paid out again as rations: a system historians call redistribution. Older studies, following Karl Polanyi, treated it as the whole economy. Later work stresses private demand and barter, and Katary proposes the label "mixed economy" [2]. Even state craftsmen drew rations large enough to trade the surplus, and made goods for sale in their spare time [1].
 
-| Holder | What it was | Key evidence |
+| Holder | Role | Evidence |
 |---|---|---|
-| Crown | Royal domains run by officials, with a central Treasury and Granary | Old Kingdom estate lists; Wilbour Papyrus [@wilbour] |
-| Temples | Part of the state rather than a separate "church": they owned fields, herds, workshops and ships, and fed their staff and dependants from them | Abusir papyri (c. 2400 BC); Papyrus Harris I (c. 1150 BC) [@harris] |
-| Private | Officials' estates and smallholders' plots, which could be inherited, leased and sold | Hekanakht letters (c. 1950 BC); Wilbour Papyrus, where soldiers, priests, herdsmen and women hold plots, commonly of 3 or 5 arouras [@katary-land] |
+| Crown | Royal domains run by officials; a Treasury under a chancellor who reported to the vizier | Palermo Stone; Wilbour Papyrus [2] |
+| Temples | Major landholders that collected and redistributed grain on the state's behalf | Papyrus Harris I (c. 1150 BC) [2] |
+| Private | Officials' estates, and smallholders who were "virtual owners" of plots, usually of 3 or 5 arouras. Land sales are recorded from the 4th Dynasty, but most peasants probably leased their fields | Tomb of Metjen; Wilbour Papyrus [1][2] |
 
-In theory the king owned all land. In practice tenure was layered: a cultivator, an institution and the crown could each hold rights in the same field [@katary-land]. Scholars disagree about how far the system was purely redistributive. Janssen (1975) treated village barter as marginal to a state ration economy; Kemp (2006) and others argue for strong private demand and profit-seeking alongside it [@haring]. The evidence supports both a ration system and everyday barter, and the game should show both.
+Rights were layered: one plot often involved a cultivator, an institution and the crown [1].
 
 ### 1.2 Reckoning value without coins
 
-Goods were valued in standard weights of metal or volumes of grain, but were usually paid for with other goods [@units].
+Exchange was "money-barter": barter measured against fixed units of grain, copper, silver and linen [1].
 
 | Unit | Size | Use |
 |---|---|---|
-| Deben | c. 91 g (New Kingdom); c. 13.6 g in the Old Kingdom | Weight of copper (or silver, gold); the main unit of account |
-| Kite | 1/10 deben, c. 9.1 g | Silver and gold |
-| Shat, later seniu | A small silver unit; New Kingdom seniu c. 7.6 g (1/12 deben) | Prices in silver; fell out of use in the 20th Dynasty |
-| Hekat | c. 4.8 litres | Grain |
-| Oipe | 4 hekat, c. 19.2 litres | Grain |
-| Khar ("sack") | 16 hekat, c. 76.9 litres (New Kingdom); 10 hekat earlier | Grain; wages and rents |
-| Royal cubit | c. 52.3–52.5 cm = 7 palms = 28 digits | Length |
-| Setjat (Greek "aroura") | 100 × 100 cubits, c. 2,735 m² | Fields |
+| Deben | c. 91 g in the New Kingdom; 13.6 g earlier [5] | Weight of copper; the usual unit of account |
+| Kite | 1/10 deben, c. 9.1 g [3] | Silver and gold |
+| Seniu (also read *shenati* or *shaty*) | 1/12 deben of silver, c. 7.6 g, worth about 5 copper deben [1][3] | Prices in silver |
+| Hin | 1/10 hekat, c. 0.48 litre [1][5] | Liquids |
+| Hekat | c. 4.8 litres [5] | Grain |
+| Oipe | 4 hekat, c. 19.2 litres [5] | Grain |
+| Khar | 4 oipe or 16 hekat, c. 76.9 litres in the New Kingdom; a 20-hekat sack earlier [3][5] | Wages, rents, tax |
+| Royal cubit | c. 52.3–52.5 cm = 7 palms = 28 digits [5] | Length |
+| Setjat (aroura) | 100 × 100 cubits: c. 2,735–2,756 m², depending on the cubit value used [2][5] | Fields |
 
-Coins arrived late. Greek silver circulated as bullion from the 6th to 5th centuries BC; the first coins struck in Egypt date to the 30th Dynasty (4th century BC), and regular coinage began under the Ptolemies after 305 BC [@coin].
+Silver was worth 100 times its weight in copper for much of the New Kingdom and 60 times by the end of the 20th Dynasty; gold was worth twice as much as silver [1][3]. The word "silver" came to mean payment in general. Greek silver coins circulated in the Late Period, coins with Egyptian inscriptions appear in the 30th Dynasty (4th century BC), and only under the Ptolemies did the economy come "to resemble a monetary system" [1].
 
 ### 1.3 Prices and wages at Deir el-Medina
 
-Deir el-Medina, the village of the royal tomb-builders at Thebes (c. 1500–1100 BC), left thousands of ostraca recording prices in copper deben [@dem][@prices].
+Deir el-Medina housed the royal tomb-builders at Thebes from c. 1550 to 1080 BC [6]. Its ostraca (inscribed potsherds and stone flakes) record prices in copper deben [3].
 
-| Item | Typical price (copper deben) |
+| Item | Price |
 |---|---|
-| 1 khar of emmer | 1–2 (higher in the late 20th Dynasty) |
-| 1 khar of barley | 2 (up to 8 or more in crisis years) |
-| Pair of sandals | 1–2 |
-| Goat | 1–3 |
-| Tunic | 5 |
-| Donkey | 25–40 |
-| Plain wooden coffin | 20–40 |
-| Ox | 50–120 |
+| 1 khar of grain | 2 |
+| 1 hin of sesame oil | 1 |
+| Goat | 2–3 |
+| Pig | 5 |
+| Tunic | 5, or 1 seniu |
+| Coffin | 25.5 |
+| Donkey | 7 seniu, about 35 deben |
+| Pair of sandals | 1–2 (Janssen 1975; unverified) |
+| Ox | About 50, varying widely (Janssen 1975; unverified) |
 
-A workman was paid monthly in grain: 4 khar of emmer (for bread) and 1.5 khar of barley (for beer), about 423 litres in all, worth roughly 7–11 deben. A foreman or scribe received 5.5 + 2 khar [@dem]. The state also supplied fish, vegetables, firewood, water and pottery, with occasional issues of oil, meat and clothing. When rations ran late in year 29 of Ramesses III (c. 1156 BC) the crew stopped work, the earliest recorded strike [@strike].
+Grain prices swung each year from low at harvest to high before it, and rose steeply from the reign of Ramesses III; grain loans often carried interest of 100% or more [1].
 
-Payment was balanced barter. One ostracon records a coffin valued at 25.5 deben and paid for with copper, a pig, two goats and two logs (Janssen 1975, as summarised by Kemp 2006).
+The crew was paid monthly in emmer for bread and barley for beer [7]. The standard figures are 4 khar of emmer plus 1.5 khar of barley for a workman, and 5.5 plus 2 khar for a foreman or scribe (Černý 1954; Janssen 1975; not re-read). A workman's 5.5 khar is about 423 litres, worth about 11 deben at 2 deben a khar. The state also sent water, vegetables, fish, firewood and pottery, and at festivals meat, salt, sesame oil and natron [4][7]. This was "up to three times the rate of agricultural labourers" [6]. When rations ran 18 days late in year 29 of Ramesses III (c. 1158 BC), the crew walked out: the earliest recorded strike [7].
+
+Payment was itemised barter. One coffin valued at 25.5 deben was paid for with 13.5 deben of copper, a pig (5), two goats (3 and 2) and two sycamore logs (2) [3].
 
 ### 1.4 Tax and labour duty
 
-| Levy | How it worked | Evidence |
-|---|---|---|
-| Harvest tax | Scribes measured fields with knotted cords and assessed them by quality. The Wilbour Papyrus rates institutional fields at 5, 7.5 or 10 khar per aroura; smallholders paid 1.5 khar per aroura on part of their plot | Wilbour Papyrus, year 4 of Ramesses V (c. 1143 BC) [@wilbour][@katary-tax] |
-| Cattle count | A census of herds, every second year in the Old Kingdom, so regular that years were named after it | Palermo Stone; Diary of Merer [@merer] |
-| Levies in kind | Linen, honey, hides, fish and craft goods owed by estates and towns | [@katary-tax] |
-| Corvée | Compulsory, unpaid but fed labour on dykes, canals, state fields, quarries and building sites. Royal decrees exempted some temple staff; deserters were punished and their families detained | Coptos decrees; Papyrus Brooklyn 35.1446 (c. 1800 BC) [@katary-tax] |
+| Levy | How it worked |
+|---|---|
+| Harvest tax | Fields were assessed at standard yields: 2,700–2,900 litres per hectare on the best flooded land (about 10 khar per aroura), and three-quarters or half of that on poorer land [1]. The Wilbour Papyrus (year 4 of Ramesses V, c. 1145 BC) lists some 2,800 plots: fields run by institutions owed 30% of the harvest, while smallholders paid 1.5 khar per aroura on a small part of their plot. Flood heights were recorded to set the tax due [2] |
+| Cattle count | A census of herds every second year from the 2nd Dynasty, later joined by a count of "gold and fields" [2] |
+| Other dues | Livestock and goods owed to the Treasury; tolls at river strongholds [1][2] |
+| Corvée | Periodic compulsory work in fields, on buildings and canals, and on expeditions, owed by everyone below official rank [1][2]. Royal decrees (Coptos, 6th Dynasty; Nauri, Seti I) exempted favoured temples. Papyrus Brooklyn 35.1446 lists 80 people who fled their duty under Amenemhat III (c. 1800 BC): they were sentenced to indefinite state labour and their families were held until they returned [2] |
 
-Corvée reached into the afterlife. A **shabti** is a tomb figurine inscribed with a spell (Book of the Dead, chapter 6) to answer "Here I am" when the dead person is called up to cultivate fields, irrigate banks or carry sand. Rich burials of the first millennium BC held 401: one worker for each day of the year and 36 overseers [@shabti].
+Whether a conscript could send a substitute: not found in the sources opened.
+
+Corvée reached into the afterlife. Shabtis were made from the 11th Dynasty (c. 2000 BC) onward to act as "a substitute labourer in the fields of Osiris" [8]. Their spell (Coffin Texts 472; Book of the Dead, chapter 6) lists corvée tasks: ploughing, filling channels with water, carrying sand from east to west. Later burials held hundreds, with a whip-carrying overseer for every ten. A surviving receipt is for a set of 401 [8], usually explained as one worker for each day of the year plus 36 overseers (not re-checked).
 
 ### 1.5 Markets, barter and merchants
 
-Tomb scenes from the Old Kingdom (Niankhkhnum and Khnumhotep, Saqqara) to the New Kingdom (Ipuy and Kenamun, Thebes) show riverbank stalls where people swap bread, fish, vegetables, sandals and cloth; many of the sellers are women [@haring]. There was no word for "money", and prices were agreed against the deben or the khar.
+Tomb scenes show marketplaces from the Old Kingdom (Niankhkhnum and Khnumhotep, Saqqara) to the New Kingdom (Theban Tomb 162, with Levantine ships moored beside the stalls). The word for "riverbank" also meant "marketplace". Men and women both kept stalls; women sold household surplus, especially cloth [1].
 
-Merchants (*shuty*) appear in New Kingdom texts as agents of temples and large households, converting surplus cloth or grain into goods the institution needed. Whether many traded on their own account is disputed; independent merchant houses are not securely attested before the Late Period [@haring].
+A *shuty* was a "trader", not necessarily a merchant. He worked for a temple or wealthy household, exchanging its surplus, such as textiles, for oil and metals. Such men are attested only in institutional service, though they "may well" have dealt on their own account too [1].
 
 ## 2. Labour
 
 ### 2.1 Who built the monuments
 
-The pyramids were built by Egyptians working for the state: a permanent core of skilled quarrymen, masons and craftsmen, joined by farmers conscripted in rotation, all housed and fed at royal expense [@harvard][@aera-city].
-
-| Level (Old Kingdom) | Approximate size | Notes |
-|---|---|---|
-| Crew | c. 2,000 | Named after the king |
-| Gang | c. 1,000 (two per crew) | Graffiti names such as "Friends of Khufu" and "Drunkards of Menkaure" |
-| Phyle (a rotating service group) | c. 200 (five per gang) | Named after parts of a ship |
-| Division | c. 10–20 | Marked with single hieroglyphs such as "life" or "endurance" |
-
-The names and ranking are attested; the sizes are Lehner's reconstruction [@harvard].
+The pyramid workforce was Egyptian. Builders' graffiti name gangs such as "Friends of Khufu" and "Drunkards of Menkaure", each split into five phyles, and later papyri show the same five phyles serving in the pyramid temples in rotation [10]. Lehner reconstructs crews of c. 2,000 in two gangs of 1,000, each of five phyles of c. 200, divided into groups of 10–20 (Lehner 1997; not re-read).
 
 | Evidence | What it shows |
 |---|---|
-| Heit el-Ghurab, the "Lost City" south of the Giza plateau (4th Dynasty, c. 2500 BC) | A planned town with long galleries used as barracks, bakeries, fish-processing rooms, storehouses and a royal building with grain silos [@aera-city] |
-| Animal bone from the town (Redding) | About 11 cattle and 37 sheep and goats slaughtered a day, roughly 1,800 kg of meat [@redding] |
-| Workers' cemetery at Giza (found 1990) | Mudbrick tombs beside the pyramids; skeletons of men and women with worn joints and healed fractures, showing heavy work and medical care [@harvard] |
-| Builders' graffiti | Gang names painted on blocks, including the chambers above the King's Chamber |
-| Diary of Merer (Wadi al-Jarf, found 2013) | A team of about 40 ferrying Tura limestone to Giza late in Khufu's reign, paid in rations [@merer] |
+| Heit el-Ghurab, the "Lost City" at Giza (c. 2520–2472 BC) [12] | About 40 long galleries in four blocks, each block 170 m long, read as barracks for perhaps 1,600–2,000 rotating workers; a separate town, perhaps for permanent staff; bakeries, breweries and kitchens [10][12] |
+| Food remains | Bread, beef and fish were staples [12]. Bell-shaped bread pots of up to 12 kg lie in hundreds of thousands of fragments [11]. Cattle bone was enough to feed "several thousand people, even if they ate meat every day" [10]. Redding's much-quoted estimate is about 11 cattle and 37 sheep and goats a day (unverified) |
+| Workers' cemetery (found 1990) | Mudbrick tombs beside the pyramids, stocked with bread and beer; skeletons with building-site injuries [12] |
+| Diary of Merer (found 2013 at Wadi al-Jarf) | The oldest inscribed papyri known. An inspector and about 40 boatmen ferried Tura limestone to Giza in Khufu's 26th or 27th year: two or three round trips every ten days, perhaps 30 blocks of 2–3 tonnes a trip, about 200 blocks a month [13] |
 
-In the New Kingdom the royal tomb crew at Deir el-Medina numbered about 40–60 men (up to 120), split into a "right" and a "left" side under two foremen. They worked eight days in ten, and registers record absences for illness, family events and brewing beer [@dem].
+Herodotus was told of 100,000 men at a time in three-month shifts. Modern estimates run from 10,000 in three-month shifts to 20,000–30,000 year-round workers over 20–27 years [12]. Farmers are thought to have served during the flood [9].
+
+The New Kingdom royal tomb crew numbered between 16 and 120 men at different times. It was split into a "right" and a "left" side, each with a foreman, a deputy and a scribe, and worked eight days followed by two days of rest [4][6].
 
 ### 2.2 "Slaves built the pyramids": rejected
 
-The idea goes back to Herodotus (c. 450 BC), who wrote two thousand years after the event of 100,000 men forced to work in three-month shifts, and to confusion with the biblical story of bondage in Egypt, which is not about pyramids. Egyptologists reject it: the builders were Egyptian, well fed, organised in named gangs and buried beside the king [@harvard]. Two cautions keep this honest. Corvée was compulsory, not voluntary. And the evidence comes from the state-run town, not from the villages whose surplus fed it.
+The story goes back to Herodotus, writing two thousand years after the event, and to confusion with the biblical account of bondage in Egypt, which does not mention pyramids. There is "a consensus among Egyptologists" against it [9]. The builders were well fed, organised in named gangs and buried in their own tombs near the pyramids [12]: "not slaves at all, at least in the modern sense of the word" [10]. Two cautions keep this honest. The work was compulsory: Lehner describes a society in which everyone owed service to someone above [10]. And the evidence comes from the state-run town, not from the villages whose surplus fed it.
 
 ### 2.3 Slavery and dependency that did exist
 
-| Status | Period | What is attested |
+| Form | Period | What is attested |
 |---|---|---|
-| Estate dependants | All periods | Field workers assigned with the land to temples and estates; not free to leave, but not bought and sold [@slavery] |
-| Corvée defaulters | Middle Kingdom | People who fled labour duty could be bound to state labour for life (Papyrus Brooklyn 35.1446) [@slavery] |
-| Foreign household servants | Middle Kingdom | The same papyrus lists one household's servants, many of them "Asiatics" working as weavers and cooks [@slavery] |
-| War captives | Mainly New Kingdom | Brought back from Nubia and the Levant and given to temples, workshops and soldiers; Rekhmire's tomb (c. 1450 BC) shows captives making bricks [@slavery] |
-| Bought slaves | New Kingdom onwards | Private sale and hire records; slaves could be freed, adopted and married into the family (Adoption Papyrus, c. 1100 BC) [@slavery] |
-| Debt bondage and self-sale | Late Period onwards | Contracts in which people sell themselves or their labour [@slavery] |
+| Corvée | All periods | See 1.4. Middle Kingdom conscripts were managed by an institution read as a "labour camp" [1] |
+| Estate dependants (*meret*) | Old Kingdom onward | Workers attached to state farming estates; in the New Kingdom the word covers temple workshop staff, often prisoners of war [1] |
+| War captives | Mainly New Kingdom | Assigned to temples, labour colonies, officials and soldiers; one official of Thutmose III received over 150 [9] |
+| Chattel slaves (people owned as property) | From the late third millennium BC | People were bought, sold, inherited and hired out by the "day of service"; the Egyptian words also mean "servant" [1]. Up to 15 slave women ground grain for the Deir el-Medina crew's families [4]. Slaves could own property and be freed [9] |
+| Debt slavery | Late Period onward | Contracts of self-sale to clear debts [1] |
 
-Slavery existed but was never the main labour force; tenant farmers, estate dependants and conscripts did most of the work [@slavery]. An honest game shows corvée as a real burden, shows New Kingdom captives as a consequence of war rather than a reward, and never shows slaves building pyramids.
+Chattel slavery was common, but its weight in the economy is hard to judge [1]. An honest game shows corvée as a real burden, shows New Kingdom captives as a consequence of war rather than a prize, and never shows slaves building pyramids.
 
 ### 2.4 Women, children and scribes
 
 | Group | Position |
 |---|---|
-| Women | Largely equal to men before the law: they could own, inherit, buy, sell and bequeath property, make contracts and go to court. Naunakhte's will (c. 1145 BC) disinherits children who neglected her [@women]. Typical work: weaving, grinding grain, brewing, market selling and temple music. Few held office |
-| Children | Worked young: herding, gleaning, bird-scaring, carrying. Trades passed from parent to child; boys at Deir el-Medina were enrolled early as "children of the Tomb" [@dem] |
-| Scribes | Perhaps 1% of people could read (an estimate by Baines and Eyre 1983). Boys trained for years copying model texts in hieratic (the cursive script), such as the *Satire of the Trades*, which mocks every other job. Writing was the route to office and to exemption from manual labour |
+| Women | Held property rights in law [6]. In the will of Naunakhte (c. 1145 BC) a Deir el-Medina woman disinherits children who neglected her (Černý 1945; not re-read). Women sold cloth and produce at market, but institutional trade was a male preserve [1]. Typical work: weaving, grinding grain, brewing |
+| Children | Worked young, herding, gleaning and carrying, and learned a parent's trade. At Deir el-Medina there was "intense competition" to get sons into the crew; others became army or temple scribes [4] |
+| Scribes | Perhaps 1% of people could read (Baines and Eyre 1983; an estimate), though Deir el-Medina was unusually literate [6]. Boys trained for years copying model texts such as the *Satire of the Trades*, which mocks every other job. Writing was the route to office and away from manual labour |
 
 ## 3. Food chains
 
+*In sections 3 to 7, statements without a numbered source rest on the standard references (chiefly Nicholson and Shaw 2000) and were not re-checked.*
+
 | Product | Inputs | Tools and facilities | Notes |
 |---|---|---|---|
-| Bread | Emmer (a hulled wheat whose grain must be pounded out of its husk), water, leaven | Mortar, sieve, saddle quern (a flat stone on which grain is rubbed by hand; rotary mills came only in Greco-Roman times), pottery moulds or ovens | Grinding was slow daily work, mostly by women. Giza bakeries baked in heavy bell-shaped moulds [@aera-city] |
-| Beer | Barley and emmer, part of it malted (sprouted, then dried); water | Vats, sieves, jars | Residues show malt mixed with cooked grain, not just crumbled bread (Samuel 1996). Thick, weak and nutritious; drunk daily |
-| Fish | Nile and Delta catch | Nets, traps, hooks, papyrus skiffs | Split, salted and sun-dried for storage; issued as wages at Deir el-Medina [@dem] |
-| Cattle | Pasture (especially the Delta), fodder | Herds, byres, plough yokes | Draught animals first, then milk, hides and festival meat. Sheep, goats and pigs fed ordinary households |
-| Fowl | Geese, ducks, pigeons; wild birds | Clap-nets, poultry yards | Chickens were not common until the first millennium BC |
-| Vegetables and fruit | Onions, garlic, leeks, lettuce, lentils, chickpeas, broad beans; dates, figs, grapes | Small plots watered by hand; the shaduf (a counterweighted pole and bucket) from the New Kingdom | Gardens need watering all year, unlike flood-fed grain fields |
-| Oil | Moringa, castor (lamps), linseed, sesame; olive oil mostly imported from the Levant until later periods | Bag press twisted with poles | Cooking, lighting, skin care, perfume base |
-| Wine | Grapes from the Delta and the oases | Treading vat, sack press, sealed amphorae | An elite drink; jar labels record year, estate and quality |
-| Honey | Bees | Horizontal clay-tube hives, smoke | Earliest scene c. 2400 BC (sun temple of Niuserre). The only sweetener apart from fruit; wax for casting |
+| Bread | Emmer (a hulled wheat whose grain must be pounded out of its husk), water, leaven | Mortar, sieve, saddle quern (a flat stone on which grain is rubbed by hand; rotary mills came only in Greco-Roman times), pottery moulds or ovens | Grinding was slow daily work. Bakery, brewery and granary formed one institution [11] |
+| Beer | Barley and emmer, part of it malted (sprouted, then dried); water | Vats, sieves, jars | Residues show malt mixed with cooked grain (Samuel 1996). Thick, weak, nutritious; a daily ration [11] |
+| Fish | Nile and Delta catch | Nets, traps, hooks, papyrus skiffs | Split and sun-dried; issued to the Deir el-Medina crew [4] |
+| Cattle | Pasture, fodder | Herds, byres, plough yokes | Draught first, then milk, hides and festival meat. Pigs, sheep and goats fed ordinary households |
+| Fowl | Geese, ducks, pigeons; netted wild birds | Clap-nets, poultry yards | Chickens were rare before the first millennium BC |
+| Vegetables and fruit | Onions, garlic, leeks, lettuce, lentils, chickpeas, broad beans; dates, figs, grapes | Plots watered by hand; the shaduf (a counterweighted pole and bucket) from the New Kingdom | Gardens need water all year, unlike flood-fed grain fields |
+| Oil | Moringa, castor (lamps), linseed, sesame; olive oil later | Bag press twisted with poles | Cooking, lighting, skin care. Oil was also imported from the Levant [1] |
+| Wine | Grapes from the Delta and the oases | Treading vat, sack press, sealed jars | An elite drink; jar labels record year, estate and quality |
+| Honey | Bees | Horizontal clay-tube hives, smoke | Earliest scene c. 2400 BC (sun temple of Niuserre). The only sweetener apart from fruit |
 
-**Rations.** Wages were counted in loaves and jugs. Middle Kingdom expedition records give a labourer about 10 loaves and a fraction of a jug of beer a day, rising to 200 loaves for the leader, who fed his own dependants from them (Mueller 1975; Kemp 2006). Quality was controlled by *pefsu*, the number of loaves or jugs made from one hekat of grain.
+**Rations.** Wages were counted in loaves and jugs. One Middle Kingdom expedition record gives a labourer 10 loaves and a third of a jug of beer a day and its leader 200 loaves, from which he fed his own dependants (Mueller 1975; unverified). Quality was fixed by *pefsu*, the number of loaves or jugs made from one hekat of grain.
 
 ## 4. Crafts and materials
 
@@ -149,92 +161,92 @@ Slavery existed but was never the main labour force; tenant farmers, estate depe
 
 | Craft | Inputs | Process and tools | Outputs and notes |
 |---|---|---|---|
-| Linen | Flax, pulled not cut (young for fine thread, ripe for strong thread, old for rope); the seed gives linseed oil | Rippling (combing off seed heads), retting (soaking stems so the woody part rots away), beating, spinning with spindles; weaving on a horizontal ground loom, joined in the New Kingdom by the vertical two-beam loom | Grades ran from coarse cloth to near-transparent "royal linen". Linen stored value and served as payment. Weavers were largely women; wool was minor and cotton came much later [@linen] |
-| Papyrus | Papyrus sedge from Delta marshes | Stems bundled into skiffs; rind twisted into rope and woven into mats and sandals; pith sliced, laid in two crossed layers, beaten and dried | Boats, rope, mats, writing rolls. The oldest inscribed rolls are from Wadi al-Jarf (c. 2560 BC) [@jarf] |
-| Mudbrick | Nile mud, chopped straw (temper, a material mixed in to stop cracking), sand, water | Trodden, shaped in an open wooden mould, sun-dried | House bricks c. 30 × 15 × 8 cm; state buildings used larger ones. Daily output per worker: (unverified) [@brick] |
-| Pottery | Nile silt clay (fires red-brown; everyday wares) or marl clay (limy desert clay; fires pale and hard; storage and transport jars) | Hand-building, then the wheel from the Old Kingdom; updraught kilns fuelled with dung, chaff and scrub | Beer jars, bread moulds, cooking pots, amphorae [@pottery] |
-| Leather | Hides; oil, fat, alum, acacia pods (tannin) | Curing, scraping, cutting | Sandals, straps, bags, shields, chariot harness |
-| Basketry and rope | Halfa grass, palm leaf and fibre, rushes, papyrus | Coiling, twining, plaiting | Baskets, mats, sieves, haulage rope: the cheapest containers |
-| Carpentry | Native acacia, tamarisk and sycomore fig (short, knotty timber); imported cedar, juniper and ebony | Copper then bronze adzes, pull-saws, chisels and bow drills; mortise-and-tenon joints, dowels, lashing; no plane | Furniture, coffins, statues, doors, boats |
-| Shipbuilding | Papyrus bundles; acacia; cedar for large hulls; rope | Hulls built shell-first from thick planks, joined edge to edge and lashed ("sewn") with rope, without nails | Papyrus skiffs; cargo boats; Khufu's cedar ship (c. 43.4 m, c. 2560 BC) [@khufuship]; seagoing "Byblos ships", carried in pieces across the desert [@gawasis] |
-| Faience | Crushed quartz or sand, lime, natron or plant ash, copper colourant | Moulded, then fired; the glaze forms in the kiln | Blue-green beads, amulets, tiles, shabtis. It is not a clay ceramic [@faience] |
-| Egyptian blue | Sand, lime, copper, natron | Heated to c. 850–1,000 °C | Calcium copper silicate, the earliest known synthetic pigment [@blue] |
-| Glass | Quartz, plant ash, colourants (copper, cobalt) | Core-forming and casting; no glass-blowing | From c. 1500 BC; a royal luxury [@glass] |
-| Cosmetics and perfume | Galena (black eye paint), malachite (green), ochre; oils and fats scented with resins, flowers and myrrh | Grinding, pressing, steeping in warm fat; no distillation | Eye paint for all classes; scented unguents for temples and the elite |
-| Jewellery | Gold, electrum (a natural gold–silver alloy), silver; carnelian, turquoise, lapis lazuli, amethyst; faience and glass as substitutes | Bead drilling, casting, cloisonné (stones set in soldered gold cells) | Collars, pectorals, amulets |
+| Linen | Flax, pulled not cut (young for fine thread, old for rope); the seed gives oil | Rippling (combing off seed heads), retting (soaking stems so the woody part rots away), beating, spinning; the horizontal ground loom, joined in the New Kingdom by the vertical loom | Grades from coarse cloth to near-transparent "royal linen". A common means of payment [1] |
+| Papyrus | Papyrus sedge from marshes | Stems bundled into skiffs; rind twisted into rope and woven into mats; pith sliced, laid in two crossed layers, beaten and dried | Boats, rope, mats, sandals, writing rolls |
+| Mudbrick | Nile mud, sand, water, and chopped straw as temper (material mixed in to stop cracking) | Trodden, shaped in an open wooden mould, sun-dried | Roughly 30 × 15 × 8 cm for houses; larger for state works. A small team makes of the order of 1,000–3,000 a day in modern Egyptian practice (unverified) |
+| Pottery | Nile silt clay (fires red-brown; everyday wares) or marl clay (limy desert clay; fires pale and hard; storage jars) | Hand-building, then the wheel; updraught kilns fuelled with dung, chaff and scrub | Beer jars, bread moulds, cooking pots, transport jars |
+| Leather | Hides; oil and fat | Curing, scraping, cutting | Sandals, straps, bags, shields, harness |
+| Basketry and rope | Halfa grass, palm leaf, rushes, papyrus | Coiling, twining, plaiting | Baskets, mats, sieves, haulage rope |
+| Carpentry | Native acacia, tamarisk and sycomore fig (short, knotty timber); imported cedar and ebony | Copper, later bronze, adzes, saws, chisels and bow drills; mortise-and-tenon joints, dowels, lashing; no plane | Furniture, coffins, statues, doors |
+| Shipbuilding | Papyrus bundles; acacia; cedar for large hulls; rope | Hulls built shell-first, planks joined edge to edge and lashed with rope | Papyrus skiffs; cargo boats; Khufu's cedar ship (43.4 m long, rebuilt from 1,224 pieces, c. 2500 BC) [15]; seagoing "Byblos ships" |
+| Faience (a glazed ceramic of crushed quartz, not clay) | Quartz or sand, lime, natron or plant ash, copper colourant | Moulded and fired; the glaze forms in the kiln | Blue-green beads, amulets, tiles, shabtis [8] |
+| Egyptian blue | The same raw materials | Heated to c. 850–1,000 °C | The earliest known synthetic pigment |
+| Glass | Quartz, plant ash, colourants | Core-forming and casting; no glass-blowing | From c. 1500 BC; a royal luxury |
+| Cosmetics and perfume | Galena (black eye paint), malachite (green), ochre; oils and fats scented with resins and flowers | Grinding, pressing, steeping in warm fat; no distillation | Eye paint for all classes; scented unguents for temples and the elite |
+| Jewellery | Gold, electrum (a natural gold and silver alloy), silver; carnelian, turquoise, lapis lazuli, amethyst; faience and glass as substitutes | Bead drilling, casting, cloisonné (stones set in soldered gold cells) | Collars, pectorals, amulets |
 
 ### 4.2 Stone
 
 | Stone | Main quarries | Typical use |
 |---|---|---|
-| Fine white limestone | Tura and Ma'asara, east bank near Memphis | Pyramid casing, fine relief |
+| Fine white limestone | Tura and Ma'asara, near Memphis | Pyramid casing [13], fine relief |
 | Local limestone | Giza, Saqqara, Thebes | Core masonry |
 | Sandstone | Gebel el-Silsila, north of Aswan | New Kingdom temples |
 | Red granite, granodiorite | Aswan | Obelisks, columns, sarcophagi, chamber roofs |
 | Basalt | Widan el-Faras, northern Fayum | Old Kingdom temple pavements |
 | Travertine ("Egyptian alabaster") | Hatnub, Middle Egypt | Vessels, statues, shrines |
-| Greywacke | Wadi Hammamat, Eastern Desert | Statues, palettes, sarcophagi |
+| Greywacke | Wadi Hammamat, Eastern Desert | Palettes, statues, sarcophagi [17] |
 | Quartzite | Gebel el-Ahmar near Heliopolis; Aswan | Colossi, sarcophagi |
 
-Soft stone was cut with copper chisels and wooden mallets, and freed with levers. Granite was bruised away with hand-held dolerite pounders and sawn or drilled with copper tools fed with sand, which did the cutting [@quarry].
+Soft stone was cut with copper chisels and wooden mallets and freed with levers. Granite was bruised away with hand-held dolerite pounders, and sawn or drilled with copper tools fed with sand, which did the cutting.
 
 ### 4.3 Metals and minerals
 
 | Material | Sources | Notes |
 |---|---|---|
-| Copper | Sinai (Wadi Maghara, Serabit el-Khadim region), Eastern Desert; Timna in the New Kingdom; Cyprus by trade | Ore crushed and smelted with charcoal in small furnaces blown by blowpipes and, from the New Kingdom, foot bellows. Arsenical copper (copper alloyed with arsenic, harder than pure copper) was standard until tin bronze spread from the Middle Kingdom onward; tin was imported [@copper] |
-| Gold | Eastern Desert; Wadi Allaqi and Lower Nubia; Upper Nubia (Kush) | Quartz veins crushed, ground and washed. Egypt's great diplomatic asset [@gold] |
-| Silver | Imported | Not mined in quantity in Egypt |
-| Iron | Meteoritic only, until smelted iron became common in the first millennium BC | |
-| Turquoise | Wadi Maghara and Serabit el-Khadim, Sinai | State expeditions from the 3rd to the 20th Dynasty [@sinai] |
-| Malachite, galena | Sinai and Eastern Desert | Eye paints; malachite is also a copper ore |
-| Natron | Wadi Natrun; Elkab | A natural soda used for mummification, cleaning, ritual purity, and as a flux in glass and faience [@natron] |
+| Copper | Eastern Desert and Sinai [1]; Timna in the New Kingdom; Cyprus by trade | Ore smelted with charcoal in small furnaces blown by blowpipes and, from the New Kingdom, foot bellows. Arsenical copper (copper alloyed with arsenic, harder than pure copper) was standard until tin bronze spread from the Middle Kingdom; tin was imported |
+| Gold | Eastern Desert, with mines near Wadi Hammamat [17]; Wadi Allaqi; Nubia [1] | Quartz veins crushed, ground and washed. Used to finance wars and diplomatic gifts [1] |
+| Silver | Imported, largely through the Levant; Egypt has few deposits [1] | Thought to have been rated above gold before the late Middle Kingdom [1] |
+| Iron | Meteoritic only, until iron became common in the first millennium BC [1] | |
+| Turquoise | Wadi Maghara and Serabit el-Khadim, Sinai | State expeditions from the 3rd to the 20th Dynasty |
+| Malachite, galena | Sinai and the Eastern Desert | Eye paints; malachite is also a copper ore |
+| Natron | Wadi Natrun; Elkab | A natural soda for mummification, cleaning and ritual purity, and a flux in glass and faience |
 
 ## 5. Tools and building methods
 
 | Period | Tool kit |
 |---|---|
-| Predynastic and Early Dynastic (to c. 2686 BC) | Flint knives, sickle blades and drills; stone vessels; copper tools becoming common |
-| Old and Middle Kingdoms (c. 2686–1650 BC) | Copper chisels, adzes, saws and tube drills used with sand abrasive; dolerite pounders; wooden mallets, levers, sledges and rope; flint still used for sickles |
-| New Kingdom (c. 1550–1069 BC) | Bronze tools, foot bellows, the shaduf, the vertical loom, glass, and the horse and chariot (from c. 1600 BC, for war and display, not freight) |
-| Late Period onward (after 664 BC) | Iron tools, coinage; under the Ptolemies the animal-driven waterwheel and the true pulley |
+| To c. 2686 BC | Flint knives, sickle blades and drills; stone vessels; copper tools becoming common |
+| Old and Middle Kingdoms (c. 2686–1650 BC) | Copper chisels, adzes, saws and tube drills used with sand; dolerite pounders; mallets, levers, sledges, rope; flint sickles |
+| New Kingdom (c. 1550–1069 BC) | Bronze tools, foot bellows, the shaduf, the vertical loom, glass, and the horse and chariot (for war and display, not freight) |
+| Late Period onward (after 664 BC) | Iron tools, coins; under the Ptolemies the animal-driven waterwheel |
 
-- **Moving loads.** Heavy loads went on wooden sledges over prepared tracks. A scene in the tomb of Djehutihotep at Deir el-Bersha (c. 1850 BC) shows 172 men hauling a colossal statue of about 58 tonnes while a man pours liquid in front of the sledge [@djehuti]. A 2014 physics study found that wetting desert sand by the right amount roughly halves the force needed, and that too much water makes it worse again [@fall].
-- **Ramps and levers.** Ramp remains survive at several quarries and building sites. A steep ramp with post-holes and stairs at Hatnub, reported in 2018, suggests posts used as rope bearings [@hatnub]. How the top of the Great Pyramid was raised is still debated.
-- **Not available.** No pulleys or cranes before the Late Period, no iron tools before the first millennium BC, no wheeled heavy transport, and no camels.
-- **Surveying.** Cubit rods, knotted cords, the plumb bob, the set square and A-frame level, and the *merkhet*, a sighting bar with a plumb line used to observe stars for orientation and night-time timekeeping [@merkhet].
+- **Moving loads.** Heavy loads went on wooden sledges. A scene in the tomb of Djehutihotep at Deir el-Bersha (c. 1900 BC) shows 172 men hauling a statue 6.8 m high, estimated at 58 tonnes, while water is poured in front of the sledge. A 2014 physics study (Fall and others 2014) found that wetting the sand stiffens it and can cut the force needed by as much as half [14].
+- **Ramps and levers.** Ramp remains survive at several quarries and building sites; a steep ramp with post-holes at Hatnub was reported in 2018 (unverified). How the top of the Great Pyramid was raised is still debated.
+- **Not available.** No lifting pulleys or cranes before the Late Period (Arnold 1991; not re-read), no iron tools before the first millennium BC, no wheeled heavy transport, and no camels [1].
+- **Surveying.** Cubit rods, knotted cords, the plumb bob, the set square and A-frame level, and the *merkhet*, a sighting bar with a plumb line used to observe stars for orientation and for telling the time at night.
 
 ## 6. Transport
 
-**The river.** The Nile flows north and the prevailing wind blows south, so boats sailed upstream and drifted or rowed downstream. The hieroglyph for "travel south" is a boat with its sail up; "travel north" shows the sail down. Sailing times: (unverified) [@sailing]. Merer's crew took about two days loaded from Tura to Giza and made two or three round trips every ten days [@merer].
+**The river.** "Most transport of any substantial scale was by ship" [1]. Boats rowed north with the current and sailed south on the wind from the Mediterranean. Memphis to Thebes "could take two weeks or more". Ramesside records mention grain ships loading 40 tonnes or more, and put the cost of river freight at about 10% of the cargo [1]. Merer's crew made two or three Tura–Giza round trips in ten days [13].
 
-**Overland.** The donkey was the only pack animal. Loads and daily distance: (unverified) [@donkey]. Harkhuf, governor of Aswan (c. 2280 BC), returned from Nubia with 300 loaded donkeys [@harkhuf]. Camels were not in regular use before the first millennium BC; horses arrived c. 1600 BC and pulled chariots, not freight.
+**Overland.** There were no paved roads. Land transport depended on porters and "huge numbers of donkeys"; camels did not appear before the Late Period [1]. Donkey load and daily distance: not found in the sources opened; about 50–75 kg and 25–30 km a day is our recollection of Förster 2007 (unverified). Harkhuf, governor of Aswan (c. 2280 BC), returned from Nubia with 300 loaded donkeys (Lichtheim 1973).
 
 | Harbour | Sea | Period | Evidence |
 |---|---|---|---|
-| Wadi al-Jarf | Gulf of Suez | 4th Dynasty (reign of Khufu) | Stone jetty, rock-cut storage galleries, boat timbers, anchors and the Merer papyri; the oldest known harbour of its kind [@jarf] |
-| Ayn Sukhna | Gulf of Suez | Old to New Kingdom | Galleries with dismantled boats; copper-smelting workshops; the short route from Memphis to Sinai [@sukhna] |
-| Mersa Gawasis | Red Sea | Middle Kingdom (c. 2000–1800 BC) | Rock-cut caves with ship timbers, coiled rope, anchors and cargo boxes labelled as goods of Punt [@gawasis] |
+| Wadi al-Jarf | Gulf of Suez | Reign of Khufu | Rock-cut galleries for storing boats, and the Merer papyri [13]; a stone jetty and anchors (Tallet and Marouard 2014) |
+| Ayn Sukhna | Gulf of Suez | Old to New Kingdom | Galleries with dismantled boats; copper smelting; the short route from Memphis to Sinai |
+| Mersa Gawasis | Red Sea | Mainly Middle Kingdom (Bard and Fattovich 2007) | Remains of seagoing ships, inscribed stelae and cedar planks; the port for Punt [16] |
 
-Ships for the Red Sea were built on the Nile, carried in pieces across about 150 km of desert, assembled on the coast and stored between voyages [@gawasis].
+Ships for the Red Sea were built on the Nile, carried in pieces across the desert and assembled on the coast (Bard and Fattovich 2007). The road from Coptos to the Red Sea through Wadi Hammamat is 183 km long [17].
 
-**Canals.** Irrigation relied on natural flood basins improved with local dykes and feeder channels. The state cut canals for transport: a channel through the First Cataract under Senusret III (c. 1870 BC), harbour basins at pyramid sites, and a Nile to Red Sea canal begun by Necho II (c. 600 BC) and finished under Darius I [@canal].
+**Canals.** Irrigation relied on natural flood basins improved by local dykes and channels. The state cut canals for transport: through the First Cataract under Senusret III (c. 1860 BC), harbour basins at pyramid sites [13], and a Nile to Red Sea canal begun by Necho II (c. 600 BC) and finished under Darius I, according to Herodotus.
 
 ## 7. Trade and expeditions
 
 | Partner | Goods to Egypt | Dated evidence |
 |---|---|---|
-| Nubia and Kush | Gold, ebony, ivory, incense, cattle, animal skins, ostrich feathers, people | Harkhuf's journeys to Yam (c. 2280 BC) [@harkhuf]; Middle Kingdom forts at the Second Cataract (c. 1950–1850 BC); New Kingdom rule to the Fourth Cataract under a "King's Son of Kush" (from c. 1500 BC) [@nubia] |
-| Punt (southern Red Sea coast; exact location debated) | Myrrh, live incense trees, ebony, ivory, electrum, baboons, skins | Sahure (c. 2450 BC, Palermo Stone); Mersa Gawasis voyages (c. 2000–1800 BC); Hatshepsut's five ships (year 9, c. 1470 BC), carved at Deir el-Bahri [@punt][@gawasis] |
-| Byblos and Lebanon | Cedar and other conifers, resin, oil | Sneferu's 40 shiploads of timber (c. 2600 BC, Palermo Stone); the Report of Wenamun (c. 1075 BC), in which Egypt pays for timber with gold, silver, linen, hides, rope, lentils and fish [@byblos] |
-| Levant | Wine, olive oil, silver, copper, horses, timber, captives | Imported wine jars in tomb U-j at Abydos (c. 3200 BC); Thutmose III's campaigns (c. 1457–1438 BC); the Amarna letters (c. 1350 BC) [@levant] |
-| Sinai | Turquoise, copper | Royal inscriptions at Wadi Maghara and Serabit el-Khadim [@sinai] |
-| Cyprus (Alashiya) | Copper ingots | Amarna letters; the Uluburun wreck (c. 1300 BC) with about 10 tonnes of copper and 1 tonne of tin [@uluburun] |
-| Aegean (Keftiu, probably Crete) | Metal vessels, textiles, oil | Keftiu envoys in Theban tombs (c. 1470–1420 BC) [@keftiu] |
-| Mesopotamia and beyond | Lapis lazuli, ultimately from Badakhshan in Afghanistan; silver | Lapis in Predynastic graves; the Tod Treasure (c. 1900 BC); Amarna letters from Babylon [@lapis] |
-| Libya and the oases | Wine, dates, natron, cattle, oil | Old Kingdom governors at Dakhla; desert trails supplied by donkey [@oases] |
+| Nubia and Kush | Gold [1], ebony, ivory, incense, cattle, skins, ostrich feathers, people | Harkhuf's journeys (c. 2280 BC); Middle Kingdom forts at the Second Cataract (c. 1950–1850 BC); New Kingdom rule to the Fourth Cataract (from c. 1500 BC) |
+| Punt (probably the Horn of Africa; baboon studies of 2010, 2020 and 2023 point to Eritrea and its neighbours) | Incense and myrrh, ebony, ivory, gold, skins, live animals, eye paint | Sahure (25th century BC); Mentuhotep III (c. 2000 BC); Hatshepsut's five ships under Nehsi (year 9, c. 1470 BC), carved at Deir el-Bahri; contact lasted into the 20th Dynasty [16] |
+| Byblos and Lebanon | Cedar and other conifers, resin | Sneferu's 40 shiploads of timber (c. 2600 BC, Palermo Stone); the Report of Wenamun (c. 1075 BC), in which Egypt pays for timber with gold, silver, linen, hides, rope, lentils and fish (Lichtheim 1976) |
+| Levant | Silver, oil and wine [1]; copper, horses, timber, captives | Thutmose III's campaigns (15th century BC); Amarna letters (c. 1350 BC); Levantine merchants at Nile markets [1] |
+| Sinai | Turquoise, copper | Royal inscriptions at Wadi Maghara and Serabit el-Khadim |
+| Cyprus (Alashiya) | Copper | Amarna letters from Cyprus mention Cypriot merchants [1]; the Uluburun wreck (c. 1300 BC) carried about 10 tonnes of copper and 1 tonne of tin (Pulak 1998) |
+| Aegean (Keftiu, probably Crete) | Metal vessels, textiles, oil | Keftiu envoys in Theban tombs (15th century BC) |
+| Mesopotamia and beyond | Lapis lazuli, ultimately from Badakhshan in Afghanistan | Lapis in Predynastic graves; Amarna letters from Babylon |
+| Libya and the oases | Wine, dates, natron, cattle | Old Kingdom governors at Dakhla; donkey trails into the desert |
 
-**Expeditions versus exchange.** Stone, metal and exotics were mostly fetched by state expeditions run like military operations. One Wadi Hammamat expedition under Senusret I (c. 1920 BC) counted some 17,000 men; one under Ramesses IV (c. 1150 BC) counted 8,368 [@hammamat]. Between courts, goods moved as "gifts" that were bargained for like trade: Egypt sent gold and received lapis lazuli, horses, copper and silver [@levant]. Private exchange is visible at harbour markets, but long-distance trade was a royal affair.
+**Expeditions versus exchange.** Imports were secured mainly by conquest and military control, in the Levant and in gold-rich Nubia [1], and by state expeditions on a military scale. Inscriptions in Wadi Hammamat record 3,000 men heading for the Red Sea under Mentuhotep III, and 19,000 people sent under Senusret I (c. 1920 BC) to fetch stone for 60 sphinxes and 150 statues [17]; other accounts give 17,000–18,660. An expedition of Ramesses IV is put at 8,368 men (unverified). Between courts, gold moved as diplomatic gifts [1]. Foreign traders were also active at river markets, and from the 26th Dynasty Greek trade was concentrated at Naukratis [1].
 
 ## 8. Gameplay hooks
 
@@ -242,10 +254,11 @@ Everything in this section is a design proposal of ours, not history, unless a s
 
 ### 8.1 Principles
 
-1. **Grain is the currency.** Store wealth in granaries and count it in khar; show a deben value on goods only as an exchange ratio. No coins.
+1. **Grain is the currency.** Store wealth in granaries and count it in khar. Show a deben value on goods only as an exchange ratio. No coins.
 2. **The player is the redistributor.** Harvest flows into granaries and out again as rations; rations buy labour.
 3. **Labour follows the flood.** The calendar, not a wage slider, decides how many hands are free.
-4. **Near goods are made; far goods are fetched.** Stone, metal and exotics come from expeditions and gift exchange, not from a market screen.
+4. **Near goods are made; far goods are fetched.** Stone, metal and exotics come from expeditions and gifts, not from a market screen.
+5. **Grain is worth more before the harvest than after it** [1], so a stored reserve should gain value late in the year.
 
 ### 8.2 Goods (40; a core set of 24 in bold)
 
@@ -258,67 +271,115 @@ Everything in this section is a design proposal of ours, not history, unless a s
 
 ### 8.3 Production chains
 
-| # | Chain | Inputs → steps → outputs | Historical basis |
-|---|---|---|---|
-| 1 | Grain | Flooded field → sow → harvest → threshing floor → granary: emmer, barley, straw | Section 1.4 |
-| 2 | Bread | Emmer + pottery + fuel → grinding → bakery → bread | Section 3 |
-| 3 | Beer | Barley + pottery → malting → brewery → beer | Section 3 |
-| 4 | Fish | River + net + papyrus skiff → fish → drying rack → dried fish | Section 3 |
-| 5 | Herding | Pasture → cattle → meat, hides, plough teams | Section 3 |
-| 6 | Garden | Hand-watered plot → vegetables, dates and fruit | Section 3 |
-| 7 | Oil | Oil seeds → press → oil (food, lamps, perfume base) | Section 3 |
-| 8 | Wine | Vineyard (Delta or oasis) + pottery → press → wine | Section 3 |
-| 9 | Linen | Flax → retting pool → spinning → loom → linen → fine linen (skilled weavers) | Section 4.1 |
-| 10 | Papyrus | Marsh → stems → skiffs, rope and mats, or → papyrus rolls | Section 4.1 |
-| 11 | Mudbrick | Mud + straw (by-product of chain 1) → moulding yard → mudbrick | Section 4.1 |
-| 12 | Pottery | Clay + fuel → kiln → pottery (consumed by chains 2, 3, 7 and 8) | Section 4.1 |
-| 13 | Copper and tools | Expedition → ore → smelter + charcoal → copper → smith → tools | Section 4.3 |
-| 14 | Stone | Quarry + tools (which wear out) + sledges, rope and barges → blocks | Sections 4.2 and 5 |
-| 15 | Leather | Hides + oil → tannery → leather, sandals | Section 4.1 |
-| 16 | Boats | Wood or cedar + rope + tools → boatyard → cargo boats and barges | Section 4.1 |
-| 17 | Faience and jewellery | Sand + natron + copper → kiln → faience; gold + gemstones → goldsmith → jewellery | Section 4.1 |
-| 18 | Burial | Natron + linen + incense + wooden coffin → embalmers → burial with shabtis | Sections 1.4 and 4.3 |
+The inputs and steps follow sections 3 to 5; the grouping into buildings is ours.
+
+| # | Chain | Inputs → steps → outputs |
+|---|---|---|
+| 1 | Grain | Flooded field → sow → harvest → threshing floor → granary: emmer, barley, straw |
+| 2 | Bread | Emmer + pottery + fuel → grinding → bakery → bread |
+| 3 | Beer | Barley + pottery → malting → brewery → beer |
+| 4 | Fish | River + net + papyrus skiff → fish → drying rack → dried fish |
+| 5 | Herding | Pasture → cattle → meat, hides, plough teams |
+| 6 | Garden | Hand-watered plot → vegetables, dates and fruit |
+| 7 | Oil | Oil seeds → press → oil (food, lamps, perfume base) |
+| 8 | Wine | Vineyard (Delta or oasis) + pottery → press → wine |
+| 9 | Linen | Flax → retting pool → spinning → loom → linen → fine linen (skilled weavers) |
+| 10 | Papyrus | Marsh → stems → skiffs, rope and mats, or → papyrus rolls |
+| 11 | Mudbrick | Mud + straw (by-product of chain 1) → moulding yard → mudbrick |
+| 12 | Pottery | Clay + fuel → kiln → pottery (consumed by chains 2, 3, 7 and 8) |
+| 13 | Copper and tools | Expedition → ore → smelter + charcoal → copper → smith → tools |
+| 14 | Stone | Quarry + tools (which wear out) + sledges, rope and barges → blocks |
+| 15 | Leather | Hides + oil → leather workshop → leather, sandals |
+| 16 | Boats | Wood or cedar + rope + tools → boatyard → cargo boats and barges |
+| 17 | Faience and jewellery | Sand + natron + copper → kiln → faience; gold + gemstones → goldsmith → jewellery |
+| 18 | Burial | Natron + linen + incense + wooden coffin → embalmers → burial with shabtis |
 
 ### 8.4 Labour model: seasonal corvée
 
-- **Three seasons** of four 30-day months: Akhet (flood), Peret (growing) and Shemu (harvest).
-- **Two kinds of labour.** Specialists (quarrymen, masons, potters, scribes) are few, slow to train, housed in a workers' town and paid full rations all year. Corvée gangs are drawn from farm households, cost no wage, but must be fed bread and beer while they serve.
-- **Flood season is building season.** In Akhet the fields are under water and most farm labour can be called up. In Peret and Shemu every gang called up reduces the sown area or the harvest.
-- **Rotation.** Divide the draft into five phyles and call one at a time by default. Longer drafts are allowed but raise discontent.
-- **Failure states with precedent.** Late rations cause a work stoppage (the strike of c. 1156 BC); over-drafting causes desertion (the Middle Kingdom fugitive lists).
-- **Exemptions as a policy lever.** Exempting a temple's staff, as royal decrees did, pleases the priesthood and shrinks the labour pool.
-- **Named gangs.** Let the player name gangs, with historical examples offered.
-- **No slave mechanics.** Slaves do not build monuments. In New Kingdom scenarios captives may appear as dependants assigned to temple estates, described plainly in the in-game encyclopaedia, with no market for people.
+- **Calendar.** Three seasons of four 30-day months: Akhet (flood), Peret (growing) and Shemu (harvest) [5]. Use the ten-day week: eight days worked, two rested [6].
+- **Two kinds of labour.** Specialists (quarrymen, masons, potters, scribes) are few, slow to train, housed in a workers' town and paid a grain wage all year. Corvée gangs come from farm households, cost no wage, and must be fed bread and beer while they serve.
+- **Flood season is building season.** Farmers are thought to have worked on the pyramids during the flood [9], so in Akhet most farm labour can be called up. In Peret and Shemu every gang called up reduces the sown area or the harvest.
+- **Rotation.** Divide the draft into five phyles and call one at a time by default [10]. Longer drafts are allowed and raise discontent.
+- **Failure states with precedent.** Rations more than about half a month late stop work, as in c. 1158 BC [7]. Over-drafting makes households leave the land, as in the Middle Kingdom fugitive list [2]. Model the flight, not the punishment.
+- **Exemptions as a policy lever.** Exempting a temple's staff, as royal decrees did [2], pleases the priesthood and shrinks the labour pool.
+- **Named gangs.** Let the player name gangs, offering historical examples [10].
+- **No slave mechanics.** Slaves do not build monuments. In New Kingdom scenarios captives may appear as dependants assigned to temple workshops [1], described plainly in the in-game encyclopaedia, with no market for people.
 
 ### 8.5 Numbers for balancing
 
 | Quantity | Historical figure | Suggested use (ours) |
 |---|---|---|
-| Workman's monthly wage | 5.5 khar of grain (c. 423 litres) plus fish, vegetables and fuel [@dem] | One specialist household eats 66 khar a year |
-| Foreman or scribe | 7.5 khar a month [@dem] | Supervisors cost about 1.4 times a workman |
-| Assessed grain yield | 5, 7.5 or 10 khar per aroura by land quality [@wilbour] | Three field grades. By our arithmetic 7–13 arouras (2–3.5 ha) feed one specialist household, before seed and the farmer's own keep |
-| Smallholding | Commonly 3 or 5 arouras (0.8–1.4 ha) [@katary-land] | One farm family per plot |
-| Labourer's daily ration | About 10 loaves and a share of a jug of beer (Mueller 1975) | Upkeep per conscript per day |
-| Rank multiplier | Expedition leader 200 loaves a day (Mueller 1975) | Officials consume 20 times a labourer |
-| Meat for the Giza town | About 11 cattle and 37 sheep and goats a day [@redding] | Meat as a morale bonus for monument crews |
-| Gang structure | 2,000 → 2 × 1,000 → 5 × 200 → divisions of 10–20 [@harvard] | Division of 20 as the smallest unit the player assigns |
-| Stone ferry | A team of about 40; two or three Tura–Giza round trips in ten days [@merer] | Barge shuttle rate |
-| Hauling | 172 men for about 58 tonnes [@djehuti] | Three haulers per tonne on a wetted track; slower without water carriers |
-| Tomb crew | 40–60 men, eight working days in ten [@dem] | Rest days built into the calendar |
-| Expedition size | 3,000 to 17,000 men for quarry expeditions; 5 ships to Punt [@hammamat][@punt] | Expeditions as large, rare, seasonal projects |
-| Relative prices (copper deben) | Emmer 1–2 per khar; sandals 1–2; tunic 5; donkey 25–40; coffin 20–40; ox 50–120 [@prices] | Barter values |
-| Shabti set | 401 figures [@shabti] | A collectable burial upgrade |
+| Workman's monthly grain wage | 5.5 khar, c. 423 litres (Janssen 1975; not re-read); at 0.51–0.71 kg per litre [1], c. 215–300 kg | One specialist household consumes 66 khar a year |
+| Foreman or scribe | 7.5 khar a month (Janssen 1975; not re-read) | Supervisors cost about 1.4 times a workman |
+| Yield of best land | 2,700–2,900 litres per hectare, about 10 khar per aroura; poorer land three-quarters or half [1] | Three field grades: 10, 7.5 and 5 khar per aroura |
+| One cultivator's quota | Almost 16,000 litres a year from 5.5–6 ha [1] | By our arithmetic one cultivator's quota pays the grain wages of about three specialists |
+| Tax | 30% of the harvest on institutional fields; 1.5 khar per aroura on part of a smallholding [2] | A default tax rate near 30% |
+| Smallholding | Usually 3 or 5 arouras, 0.8–1.4 ha [2] | One farm family per plot |
+| Labourer's daily ration | 10 loaves and a third of a jug of beer; leader 200 loaves (Mueller 1975; unverified) | Upkeep per conscript; officials consume 20 times as much |
+| Barracks | About 40 galleries for 1,600–2,000 workers [10] | 40–50 workers per barrack building |
+| Meat for the Giza town | About 11 cattle and 37 sheep and goats a day (Redding; unverified) | Meat as a morale bonus for monument crews |
+| Gang structure | 2,000 → 2 × 1,000 → 5 × 200 → divisions of 10–20 (Lehner 1997; not re-read) | A division of 20 as the smallest unit the player assigns |
+| Stone ferry | 40 boatmen; about 30 blocks of 2–3 tonnes a trip; about 200 blocks a month [13] | Barge shuttle rate: 400–600 tonnes a month per crew |
+| Pyramid tonnage | 5.5 million tonnes of limestone in 20–27 years [12] | By our arithmetic 550–750 tonnes a day, every day |
+| Workforce | 10,000 in three-month shifts, or 20,000–30,000 year-round [12] | Scale monument crews to city size, not to these totals |
+| Hauling | 172 men for a 58-tonne statue [14] | Three haulers per tonne on a wetted track; slower without water carriers |
+| River freight | Ships of 40 tonnes or more; cost about 10% of cargo; Memphis to Thebes two weeks or more [1] | Freight consumes a tenth of what it carries |
+| Tomb crew | 16–120 men; about 68 houses in the village [4][6] | Size of a specialist district |
+| Expedition size | 3,000 to 19,000 people; five ships to Punt [16][17] | Expeditions as large, rare, seasonal projects |
+| Barter values (copper deben) | Grain 2 per khar; goat 2–3; pig 5; tunic 5; coffin 25.5; donkey about 35 [3] | A donkey costs about three months of a workman's grain wage |
+| Metal ratios | Silver to copper 1:100, later 1:60; gold to silver 2:1 [1][3] | Silver and gold as rare, compact stores of value |
+| Grain loans | Interest of 100% or more [1] | Borrowing grain is a costly last resort |
+| Shabti set | 401 figures [8] | A collectable burial upgrade |
 
-**Anachronisms to avoid:** coins, camels, iron tools, pulleys, waterwheels and cotton before the Late Period; horses, glass, bronze as standard and the shaduf before the New Kingdom.
+**Anachronisms to avoid:** coins, camels, iron tools, lifting pulleys and waterwheels before the Late Period; horses, glass, the shaduf and bronze as the standard metal before the New Kingdom; cotton, and chickens as common poultry, in any pharaonic period.
 
 ## Gaps and unverified points
 
-<!-- TODO gaps -->
+- **How sources were read.** [1] and [2] were read as full text. [3] to [17] were read through an automated page reader that returns extracts, so wording outside the quoted phrases should be re-checked. Wikipedia refused bulk requests during this session and one news page blocked access, so fewer pages were checked than planned.
+- **Not re-read:** the Deir el-Medina wage figures and the sandal and ox prices (Černý, Janssen), Redding's meat estimate and Lehner's gang sizes. [10] confirms only the gang names, the five phyles and the barracks estimate.
+- **Not found:** daily brick output, donkey loads and daily distances, and corvée substitutes.
+- **Sections 3 to 7** rest largely on standard references wherever no numbered source is given, and need an independent check.
+- **Dates.** The strike of year 29 is c. 1158 BC in [7] and c. 1170 BC in [6]. Dates for the 4th Dynasty differ between sources by several decades.
+- **Disagreements.** The Senusret I expedition is 19,000 in [17] and 17,000–18,660 elsewhere. The earlier khar is 20 hekat in [5]; a 10-hekat sack is also reported for the Middle Kingdom (not re-checked).
+- **Source quality.** [9] carries a "needs more citations" notice and is used only where [1] or [10] agree or the point is uncontroversial.
 
 ## Sources
 
-<!-- TODO sources -->
+All were read on 23 December 2026.
+
+1. Ben Haring, "Economy", UCLA Encyclopedia of Egyptology, 2009. https://escholarship.org/uc/item/2t01s4qj
+2. Sally L. D. Katary, "Taxation (until the End of the Third Intermediate Period)", UCLA Encyclopedia of Egyptology, 2011. https://escholarship.org/uc/item/9p13z2vp
+3. "Prices of Commodities", World Eras, on Encyclopedia.com. https://www.encyclopedia.com/history/news-wires-white-papers-and-books/prices-commodities
+4. "Skilled Workers at Deir el Medina", World Eras, on Encyclopedia.com. https://www.encyclopedia.com/history/news-wires-white-papers-and-books/skilled-workers-deir-el-medina
+5. Wikipedia, "Ancient Egyptian units of measurement". https://en.wikipedia.org/wiki/Ancient_Egyptian_units_of_measurement
+6. Wikipedia, "Deir el-Medina". https://en.wikipedia.org/wiki/Deir_el-Medina
+7. Wikipedia, "Deir el-Medina strikes". https://en.wikipedia.org/wiki/Deir_el-Medina_strikes
+8. Wikipedia, "Ushabti". https://en.wikipedia.org/wiki/Ushabti
+9. Wikipedia, "Slavery in ancient Egypt". https://en.wikipedia.org/wiki/Slavery_in_ancient_Egypt
+10. Jonathan Shaw, "Who Built the Pyramids?", Harvard Magazine, July–August 2003. https://www.harvardmagazine.com/2003/07/who-built-the-pyramids-html
+11. Ancient Egypt Research Associates, "Feeding Pyramid Workers". https://aeraweb.org/lost-city-project/feeding-pyramid-workers/
+12. Wikipedia, "Giza pyramid complex". https://en.wikipedia.org/wiki/Giza_pyramid_complex
+13. Wikipedia, "Diary of Merer". https://en.wikipedia.org/wiki/Diary_of_Merer
+14. Wikipedia, "Djehutihotep". https://en.wikipedia.org/wiki/Djehutihotep
+15. Wikipedia, "Khufu ship". https://en.wikipedia.org/wiki/Khufu_ship
+16. Wikipedia, "Land of Punt". https://en.wikipedia.org/wiki/Land_of_Punt
+17. Wikipedia, "Wadi Hammamat". https://en.wikipedia.org/wiki/Wadi_Hammamat
 
 ## Standard references (not re-read for this document)
 
-<!-- TODO refs -->
+- D. Arnold, *Building in Egypt: Pharaonic Stone Masonry* (1991).
+- J. Baines and C. Eyre, "Four notes on literacy", *Göttinger Miszellen* 61 (1983).
+- K. Bard and R. Fattovich (eds), *Harbor of the Pharaohs to the Land of Punt* (2007).
+- J. Černý, "The will of Naunakhte and the related documents", *Journal of Egyptian Archaeology* 31 (1945); "Prices and wages in Egypt in the Ramesside period", *Cahiers d'histoire mondiale* 1 (1954).
+- A. Fall and others, "Sliding friction on wet and dry sand", *Physical Review Letters* 112 (2014).
+- F. Förster, "With donkeys, jars and water bags into the Libyan Desert", *British Museum Studies in Ancient Egypt and Sudan* 7 (2007).
+- J. J. Janssen, *Commodity Prices from the Ramessid Period* (1975).
+- M. Lehner, *The Complete Pyramids* (1997).
+- M. Lichtheim, *Ancient Egyptian Literature*, volumes 1 and 2 (1973, 1976).
+- D. Mueller, "Some remarks on wage rates in the Middle Kingdom", *Journal of Near Eastern Studies* 34 (1975).
+- P. T. Nicholson and I. Shaw (eds), *Ancient Egyptian Materials and Technology* (2000).
+- C. Pulak, "The Uluburun shipwreck: an overview", *International Journal of Nautical Archaeology* 27 (1998).
+- R. Redding, animal-bone studies for Ancient Egypt Research Associates; the daily meat estimate was widely reported in 2013 (original publication not located).
+- D. Samuel, "Investigation of ancient Egyptian baking and brewing methods by correlative microscopy", *Science* 273 (1996).
+- I. Shaw (ed.), *The Oxford History of Ancient Egypt* (2000), for period dates.
+- P. Tallet and G. Marouard, "The harbor of Khufu on the Red Sea coast at Wadi al-Jarf, Egypt", *Near Eastern Archaeology* 77 (2014).
