@@ -4,7 +4,7 @@
 import { vary } from '../brush';
 import type { BuildingSprite } from '../index';
 import { PAL } from '../palette';
-import { MAT, type Pen } from './kit';
+import { type ArtGroup, MAT, type Pen } from './kit';
 import {
   awning,
   basket,
@@ -32,7 +32,7 @@ function silo(p: Pen, x: number, base: number, r: number, h: number): void {
 }
 
 /** Granary: a walled court of domed silos, with the ladder used to fill them from the top. */
-export function granary(p: Pen, s: BuildingSprite): void {
+function granary(p: Pen, s: BuildingSprite): void {
   plot(p, 3, 3);
   p.walls(0.14, 0.22, 2.72, 0.1, 0.3, 'mud', false);
   p.block(0.14, 0.22, 0.09, 2.52, 0.28, PAL.mudbrickLight, PAL.mudbrick, false);
@@ -49,7 +49,7 @@ export function granary(p: Pen, s: BuildingSprite): void {
 }
 
 /** Fishing wharf: fish split and hung to dry, a net on its poles, a skiff drawn up on the bank. */
-export function fishery(p: Pen, s: BuildingSprite): void {
+function fishery(p: Pen, s: BuildingSprite): void {
   plot(p, 2, 2);
   awning(p, 0.14, 0.44, 0.74, 0.42, 0.3);
   basket(p, 0.36, 0.86, 0.2, PAL.shallows);
@@ -81,7 +81,7 @@ export function fishery(p: Pen, s: BuildingSprite): void {
 }
 
 /** Garden: square beds between low mud ridges, green in rows, fed by a channel. */
-export function garden(p: Pen, s: BuildingSprite): void {
+function garden(p: Pen, s: BuildingSprite): void {
   plot(p, 2, 2, PAL.siltDry, PAL.silt);
   p.rect(0.1, 0.1, 1.8, 0.11, PAL.riverLight);
   p.rect(0.94, 0.1, 0.12, 1.8, PAL.riverLight);
@@ -103,7 +103,7 @@ export function garden(p: Pen, s: BuildingSprite): void {
 }
 
 /** Cattle pasture: a reed fence, a trough, long-horned cattle in three hides. */
-export function pasture(p: Pen, s: BuildingSprite): void {
+function pasture(p: Pen, s: BuildingSprite): void {
   plot(p, 3, 3, PAL.stubble, PAL.thatchDark);
   for (const [gx, gy] of [
     [0.7, 0.9],
@@ -131,7 +131,7 @@ export function pasture(p: Pen, s: BuildingSprite): void {
 }
 
 /** Date grove: palms in watered basins. `progress` is its maturity: saplings first, fruit at the end. */
-export function dateGrove(p: Pen, s: BuildingSprite): void {
+function dateGrove(p: Pen, s: BuildingSprite): void {
   const grown = Math.min(1, Math.max(0, s.progress));
   p.rect(0.12, 2.78, 2.76, 0.09, PAL.riverLight, PAL.inkSoft);
   const spots: readonly (readonly [number, number])[] = [
@@ -152,7 +152,7 @@ export function dateGrove(p: Pen, s: BuildingSprite): void {
 }
 
 /** Hunters' camp: hide tents, a frame with a skin stretched to dry, bows by the fire. */
-export function huntersCamp(p: Pen, s: BuildingSprite): void {
+function huntersCamp(p: Pen, s: BuildingSprite): void {
   p.blob(1, 1.08, 0.95, 0.85, PAL.road);
   const tent = (x: number, base: number, half: number, h: number, flap: boolean): void => {
     p.blob(x + half * 0.5, base, half * 1.1, 0.07, PAL.shade);
@@ -184,7 +184,7 @@ export function huntersCamp(p: Pen, s: BuildingSprite): void {
 }
 
 /** Bakery and brewery: the oven, conical bread moulds heating in a stack, beer jars in a row. */
-export function bakery(p: Pen, s: BuildingSprite): void {
+function bakery(p: Pen, s: BuildingSprite): void {
   plot(p, 3, 2);
   p.walls(0.14, 0.3, 1.36, 0.74, 0.5, 'mud');
   p.door(0.72, 1.04, 0.2, 0.34, s.active);
@@ -224,3 +224,13 @@ export function bakery(p: Pen, s: BuildingSprite): void {
   }
   if (s.active) person(p, 1.86, 1.32, 0.34, s.variant + 6);
 }
+
+export const FOOD: ArtGroup = {
+  granary: { draw: granary, rise: 0.5 },
+  fishery: { draw: fishery, rise: 0.3 },
+  garden: { draw: garden, rise: 0.1 },
+  pasture: { draw: pasture, rise: 0.1 },
+  dateGrove: { draw: dateGrove, rise: 0.9 },
+  huntersCamp: { draw: huntersCamp, rise: 0.1 },
+  bakery: { draw: bakery, rise: 0.4 },
+};

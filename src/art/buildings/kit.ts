@@ -7,7 +7,9 @@
 // The projection: the ground is seen from straight above; anything that stands up shows its top at its
 // ground position moved up the screen by its height, and its south face below that. Light comes from
 // the upper left, so tops are light, south faces carry a shaded eave and shadows fall to the south-east.
+import type { BuildingId } from '../../core/types';
 import { type Ctx2D, lineW } from '../brush';
+import type { BuildingSprite } from '../index';
 import { PAL } from '../palette';
 
 /** Material colours the shared palette does not carry. */
@@ -38,6 +40,16 @@ export const WALLS: Record<Wall, WallTones> = {
   stone: { top: PAL.limestone, floor: PAL.limestoneShade, face: PAL.limestone, eave: PAL.limestoneShade },
 };
 
+/** How one building type is drawn: its painter and how far the picture rises above the footprint. */
+export interface BuildingArt {
+  draw: (p: Pen, s: BuildingSprite) => void;
+  /** Tiles above the footprint's north edge; homes give it by rank. */
+  rise: number | ((level: number) => number);
+}
+
+/** The buildings one module draws. The art index gathers these groups into its look-up table. */
+export type ArtGroup = Partial<Record<BuildingId, BuildingArt>>;
+
 /** A standing solid: ground rectangle and height, all in tiles. */
 export interface Mass {
   x: number;
@@ -49,6 +61,8 @@ export interface Mass {
 
 export class Pen {
   readonly lw: number;
+  /** Every structural solid drawn so far, in drawing order; the building site raises these as bare walls. */
+  readonly masses: Mass[] = [];
   /** The largest solid drawn so far; the damage look cracks this one. */
   mass: Mass | null = null;
 
@@ -226,17 +240,33 @@ export class Pen {
     );
   }
 
-  /** Remember the biggest solid for the damage look. */
+  /** Remember a structural solid, and the biggest of them for the damage look. */
   private note(x: number, y: number, w: number, d: number, h: number): void {
-    if (!this.mass || w * h > this.mass.w * this.mass.h) this.mass = { x, y, w, d, h };
+    const m = { x, y, w, d, h };
+    this.masses.push(m);
+    if (!this.mass || w * h > this.mass.w * this.mass.h) this.mass = m;
   }
 
-  /** A standing box: its top, moved up the screen by its height, and its south face below. */
-  block(x: number, y: number, w: number, d: number, h: number, top: string, face: string, shadow = true): void {
+  /**
+   * A standing box: its top, moved up the screen by its height, and its south face below. Loose things
+   * that are not part of the structure (cut blocks, benches, crates) pass `structural` false, so that a
+   * building site does not raise them as walls.
+   */
+  block(
+    x: number,
+    y: number,
+    w: number,
+    d: number,
+    h: number,
+    top: string,
+    face: string,
+    shadow = true,
+    structural = true,
+  ): void {
     if (shadow) this.shadow(x, y, w, d, h);
     this.rect(x, y + d - h, w, h, face);
     this.rect(x, y - h, w, d, top);
-    this.note(x, y, w, d, h);
+    if (structural) this.note(x, y, w, d, h);
   }
 
   /** Flat-roofed walls in a building material: parapet rim, roof floor, shaded eave. */

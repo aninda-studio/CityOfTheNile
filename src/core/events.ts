@@ -125,7 +125,7 @@ function missRequest(s: GameState, ctx: SimContext, r: ActiveRequest): void {
 /** Can the goods for this request be handed over now? */
 export function checkRequest(s: GameState, id: string): Verdict {
   const r = s.events.requests.find((x) => x.id === id);
-  if (!r || r.state !== 'open') return no('unknown');
+  if (r?.state !== 'open') return no('unknown');
   return s.stock[r.good] + 1e-9 >= r.n ? yes() : no('noGoods');
 }
 
@@ -218,7 +218,7 @@ export function checkCard(s: GameState, ctx: SimContext, uid: number, option: nu
   const head = s.events.cards[0];
   if (!head || head.uid !== uid) return no('unknown');
   const def = cardDef(ctx, head.id);
-  if (!def || !def.options[option]) return no('unknown');
+  if (!def?.options[option]) return no('unknown');
   return cardOptionPossible(s, def, option) ? yes() : no('noGoods');
 }
 
@@ -273,7 +273,7 @@ function removePeople(s: GameState, n: number): void {
   let left = n - fromStreet;
   for (let i = s.buildings.length - 1; i >= 0 && left > 0; i--) {
     const b = s.buildings[i];
-    if (!b || b.type !== 'house') continue;
+    if (b?.type !== 'house') continue;
     const move = Math.min(left, b.people ?? 0);
     b.people = (b.people ?? 0) - move;
     s.people -= move;
@@ -473,7 +473,12 @@ function workAlerts(s: GameState, ctx: SimContext, list: AlertList): void {
   const unpaid: number | undefined = s.events.flags.unpaidDay;
   if (unpaid !== undefined && s.day - unpaid <= 1) {
     const site = s.buildings.find((b) => ctx.content.buildings[b.type].monument && b.built < 1);
-    list.add(SERIOUS.unpaidRations, 'unpaidRations', Math.floor(s.stock.rations), site ? centreTile(s, site) : -1);
+    list.add(
+      SERIOUS.unpaidRations,
+      'unpaidRations',
+      Math.floor(s.stock.rations),
+      site ? centreTile(s, site) : -1,
+    );
   }
   // During a stoppage the missing hands are the stoppage itself, not a shortage of people.
   if (s.maat.strike > 0) return;
@@ -483,7 +488,8 @@ function workAlerts(s: GameState, ctx: SimContext, list: AlertList): void {
     asked += s.labour.demand[cat];
     short += Math.max(0, s.labour.demand[cat] - s.labour.assigned[cat]);
   }
-  if (short >= 1 && short > asked * SHORT_OF_HANDS_SHARE) list.add(SERIOUS.noWorkers, 'noWorkers', Math.ceil(short));
+  if (short >= 1 && short > asked * SHORT_OF_HANDS_SHARE)
+    list.add(SERIOUS.noWorkers, 'noWorkers', Math.ceil(short));
 }
 
 function buildingAlerts(s: GameState, ctx: SimContext, list: AlertList): void {

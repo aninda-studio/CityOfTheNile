@@ -52,7 +52,9 @@ export function adminCapacityOf(s: GameState, ctx: SimContext): number {
 
 /** Knowledge points gained per day. */
 export function knowledgePerDay(s: GameState, ctx: SimContext): number {
-  return K.knowledgeBase + s.people * K.knowledgePerHead + K.knowledgePerSchool * workingShare(s, ctx, 'school');
+  return (
+    K.knowledgeBase + s.people * K.knowledgePerHead + K.knowledgePerSchool * workingShare(s, ctx, 'school')
+  );
 }
 
 export function updateKnowledge(s: GameState, ctx: SimContext): void {

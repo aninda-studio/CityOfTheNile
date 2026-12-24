@@ -3,8 +3,11 @@
 // The props that tell one building from another: jars and baskets, people and animals, palms, boats,
 // flags, ladders and stacks. All sizes are in tiles; `base` is always the y of the thing's foot.
 import { vary } from '../brush';
+import type { BuildingSprite } from '../index';
 import { PAL } from '../palette';
-import { MAT, type Pen } from './kit';
+import { type Mass, MAT, Pen } from './kit';
+
+type Draw = (p: Pen, s: BuildingSprite) => void;
 
 /** The trodden plot a building stands on; the terrain shows round its chamfered edge. */
 export function plot(p: Pen, w: number, h: number, fill: string = PAL.road, edge: string = PAL.roadEdge): void {
@@ -261,7 +264,7 @@ export function brickStack(
 
 /** A squared stone block: light top, shaded face, so that it reads as a cube even when small. */
 export function stone(p: Pen, x: number, y: number, w: number, d: number, h: number): void {
-  p.block(x, y, w, d, h, PAL.limestone, PAL.limestoneShade, false);
+  p.block(x, y, w, d, h, PAL.limestone, PAL.limestoneShade, false, false);
 }
 
 /** A sheaf of cut reeds standing on end, tied round the middle. */
@@ -388,4 +391,109 @@ export function stakes(p: Pen, x: number, y: number, w: number, h: number): void
   ] as const) {
     p.line(sx, sy + 0.03, sx, sy - 0.1, PAL.woodDark, 1.6);
   }
+}
+
+/** A plain mud-brick box, for a building type that has no drawing of its own yet. */
+export function plainBox(p: Pen, s: BuildingSprite): void {
+  plot(p, s.w, s.h);
+  const depth = Math.max(0.3, s.h - 0.75);
+  p.walls(0.14, 0.2, s.w - 0.28, depth, 0.4, 'mud');
+  p.door(s.w / 2 - 0.1, 0.2 + depth, 0.2, 0.3, s.active);
+}
+
+/**
+ * The solids a finished building is made of, found by drawing it with nothing showing. This lets one
+ * building site serve every type: it raises the real walls, whatever shape they have.
+ */
+function survey(p: Pen, s: BuildingSprite, draw: Draw): Mass[] {
+  const c = p.c;
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, 0, 0);
+  c.clip();
+  const scout = new Pen(c, p.t, 0);
+  draw(scout, { ...s, built: 1, active: false });
+  c.restore();
+  return scout.masses;
+}
+
+/** What the builders have brought: bricks and mud for walls, or poles and reeds for lighter works. */
+function supplies(p: Pen, s: BuildingSprite, brick: boolean): void {
+  const base = s.h - 0.16;
+  const x = s.w - (s.w > 1 ? 0.62 : 0.5);
+  if (brick) {
+    brickStack(p, x, base, s.w > 1 ? 0.34 : 0.26, 0.17);
+    if (s.w > 1) heap(p, 0.34, base, 0.34, 0.1, PAL.siltDry);
+  } else {
+    sheaf(p, x + 0.08, base, 0.3);
+    sheaf(p, x + 0.24, base, 0.26);
+    if (s.w > 1) bundle(p, 0.2, base - 0.1, 0.46, PAL.wood);
+  }
+}
+
+/**
+ * A building site. The plot is pegged out with stakes and cord; then the walls of the finished
+ * building rise as bare brick with pole scaffolding against the largest. Works with no walls (gardens,
+ * pens, camps) stay pegged out until they are half done and then show their finished state.
+ */
+export function site(p: Pen, s: BuildingSprite, draw: Draw): void {
+  const k = Math.min(1, Math.max(0, s.built));
+  const masses = survey(p, s, draw);
+  plot(p, s.w, s.h);
+  if (masses.length === 0) {
+    if (k >= 0.5) draw(p, { ...s, built: 1, active: false });
+  } else if (k >= 0.12) {
+    let big = masses[0];
+    for (const m of masses) {
+      p.walls(m.x, m.y, m.w, m.d, Math.max(0.05, m.h * k), 'mud');
+      if (big && m.w * m.h > big.w * big.h) big = m;
+    }
+    if (big && k >= 0.35 && big.w >= 0.6) {
+      scaffold(p, big.x + 0.05, big.y + big.d + 0.03, big.w - 0.1, big.h * k + 0.1);
+    }
+  }
+  stakes(p, 0.1, 0.12, s.w - 0.2, s.h - 0.22);
+  supplies(p, s, masses.length > 0);
+}
+
+/** A crack running down a wall face from the eave. */
+function crack(p: Pen, x: number, top: number, len: number, seed: number): void {
+  const pts = [x, top];
+  for (let i = 1; i <= 3; i++) pts.push(x + (vary(seed, i, 41) - 0.5) * 0.14, top + (len * i) / 3);
+  p.path(pts, PAL.ink);
+}
+
+/** Damage to a work that has no walls: flood mud lying on the plot and broken stuff. */
+function litter(p: Pen, s: BuildingSprite): void {
+  for (let i = 0; i < 3; i++) {
+    const x = 0.25 + vary(s.variant, i, 43) * (s.w - 0.5);
+    const y = 0.3 + vary(s.variant, i, 47) * (s.h - 0.5);
+    p.faint(0.6, () => p.blob(x, y, 0.2, 0.08, MAT.mud));
+    if (i < 2) p.line(x - 0.14, y - 0.02, x + 0.1, y - 0.1, PAL.woodDark, 1.4);
+  }
+}
+
+/**
+ * The damaged look, drawn over the finished building: the flood's mud line along the foot of the
+ * largest wall, cracks from its eave, a fallen corner and the rubble below it.
+ */
+export function damage(p: Pen, s: BuildingSprite): void {
+  const m = p.mass;
+  if (!m || m.w < 0.4) {
+    litter(p, s);
+    return;
+  }
+  const base = m.y + m.d;
+  const top = base - m.h;
+  const band = Math.min(0.1, m.h * 0.3);
+  p.faint(0.6, () => p.flat(m.x, base - band, m.w, band, MAT.mud));
+  crack(p, m.x + m.w * (0.22 + vary(s.variant, 1, 53) * 0.2), top, m.h * 0.75, s.variant);
+  if (m.w >= 1) crack(p, m.x + m.w * 0.58, top, m.h * 0.5, s.variant + 9);
+  const r = Math.min(0.24, m.w * 0.24);
+  const x = m.x + m.w;
+  p.poly(
+    [x - r, top, x - r * 0.7, top + r * 0.35, x - r * 0.4, top + r * 0.2, x - r * 0.2, top + r * 0.7, x, top + r * 0.5, x, top - r * 0.5, x - r * 0.5, top - r * 0.5],
+    PAL.mudbrickDark,
+  );
+  heap(p, x - r * 0.3, base + 0.07, r * 1.5, 0.08, PAL.mudbrickDark);
 }

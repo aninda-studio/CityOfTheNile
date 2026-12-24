@@ -6,7 +6,7 @@
 import { vary } from '../brush';
 import type { BuildingSprite } from '../index';
 import { PAL } from '../palette';
-import type { Pen } from './kit';
+import type { ArtGroup, Pen } from './kit';
 import { awning, basket, column, fire, jar, jarRow, palm, plot, pool, smoke, tree } from './parts';
 
 type Draw = (p: Pen, s: BuildingSprite) => void;
@@ -179,9 +179,17 @@ function estate(p: Pen, s: BuildingSprite): void {
 const RANKS: readonly Draw[] = [hut, mudHouse, townHouse, courtyardHouse, estate];
 
 /** Rise of each rank above the plot's north edge, in tiles. */
-export const HOUSE_RISE: readonly number[] = [0.05, 0.15, 0.5, 0.35, 0.5];
+const HOUSE_RISE: readonly number[] = [0.05, 0.15, 0.5, 0.35, 0.5];
 
-export function drawHouse(p: Pen, s: BuildingSprite): void {
-  const rank = Math.min(5, Math.max(1, Math.round(s.level) || 1));
-  (RANKS[rank - 1] ?? hut)(p, s);
+/** A level outside 1 to 5 (0 on a ghost, say) is drawn as the nearest rank. */
+function rankOf(level: number): number {
+  return Math.min(5, Math.max(1, Math.round(level) || 1));
 }
+
+function house(p: Pen, s: BuildingSprite): void {
+  (RANKS[rankOf(s.level) - 1] ?? hut)(p, s);
+}
+
+export const HOMES: ArtGroup = {
+  house: { draw: house, rise: (level) => HOUSE_RISE[rankOf(level) - 1] ?? 0.5 },
+};

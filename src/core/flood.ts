@@ -450,9 +450,11 @@ function forecast(s: GameState, doy: number): { lo: number; hi: number } | null 
   const half = Math.max(K.forecastNarrow, wide + (K.forecastNarrow - wide) * t);
   // The same skew all year keeps the range steady while it narrows around the truth.
   const centre = peak + (hash01(s.seed, year, 7919) * 2 - 1) * FORECAST_SKEW * half;
+  // Clamped to the heights the river can reach, but never so far that the truth (which a mission's
+  // script may put outside them) falls out of the range.
   return {
-    lo: Math.max(K.floodMin, Math.floor((centre - half) * 10) / 10),
-    hi: Math.min(K.floodMax, Math.ceil((centre + half) * 10) / 10),
+    lo: Math.min(peak, Math.max(K.floodMin, Math.floor((centre - half) * 10) / 10)),
+    hi: Math.max(peak, Math.min(K.floodMax, Math.ceil((centre + half) * 10) / 10)),
   };
 }
 

@@ -1,6 +1,6 @@
 # Civilization of the Nile: game design
 
-Version 0.3, 23 December 2026. This is the working design. Where it states history, the research documents in `docs/research/` are the authority; anything not yet checked against them is marked "(to check)".
+Version 0.4, 24 December 2026. This is the working design. Where it states history, the research documents in `docs/research/` are the authority. Changes made after the research are listed in `docs/design/notes/designer-rulings.md`.
 
 ## 1. The game in one paragraph
 
@@ -44,11 +44,12 @@ At normal speed a day lasts 0.8 seconds, so a year takes about five minutes. Spe
 
 ### The flood
 
-- Each year the flood reaches a peak height measured in cubits (one royal cubit is about 52 cm). The height is drawn from a spread centred on the ideal of 16 cubits recorded by Pliny the Elder (to check); most years fall between 13 and 18.
+- Each year the flood reaches a peak height measured in cubits (one royal cubit is about 52 cm). Heights follow the long record of the Cairo nilometer: 15 cubits on average, most years between 13 and 17, and good and lean years tend to come in runs. The names of the heights are those the Roman writer Pliny the Elder recorded: 12 cubits meant famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight (research document 1).
 - Every tile of land has a height. Water spreads from the river across any ground lower than the day's river level, so a higher flood reaches further inland. This is a real spreading calculation, not a fixed zone: a dike blocks it, a canal carries it.
 - **Low flood** (13 cubits or less): only the lowest fields are watered; the harvest is small.
-- **Good flood** (about 15 to 17): most of the black land is renewed.
-- **High flood** (18 or more): water reaches the edge of the low desert; mud-brick homes and stores standing too low are damaged.
+- **Ordinary flood** (14 to 15): most of the black land is renewed; the highest fields stay dry unless a canal reaches them.
+- **Full flood** (16): nearly all the black land is renewed.
+- **High flood** (17 or more): water reaches the mounds and the foot of the low desert; mud-brick homes and stores standing too low are damaged.
 - A **nilometer** (a stepped gauge for reading the river) gives a forecast before the flood: at first a wide range, narrowing as the river rises. Better record-keeping narrows it sooner.
 - **Dikes** hold water out of, or inside, an area. **Canals** carry flood water to land the river would not reach on its own. Both take many labour-days to dig and are best built during Akhet.
 
@@ -91,7 +92,7 @@ Better homes hold more people on the same ground, raise ma'at and raise the sett
 - **Call-up for great works.** The player chooses: never, during Akhet only (the default, with no cost to ma'at), or all year (faster, but it lowers ma'at). People working on state projects are paid in rations of bread and beer; if the rations run out, work slows and ma'at falls.
 - The labour panel shows, for today, who is working where and how many are free, in plain words.
 
-This reflects current scholarship: the monuments were built by paid and rotating crews of Egyptians, not by slaves (to check against the research on labour).
+This reflects current scholarship: the pyramids were built by Egyptians, a permanent skilled staff and rotating crews of conscripts in named gangs, fed by the state; Egyptologists reject the story that slaves built them (research document 5, section 2.2). Compulsory seasonal labour was a real burden, and the game shows it as one.
 
 ## 8. Goods and production
 
@@ -123,14 +124,14 @@ Ma'at is a score from 0 to 100 that moves slowly towards a target set by how the
 | Homes in good repair; better homes | Flood-damaged or abandoned homes; homeless people |
 | Finished monuments | |
 
-High ma'at brings newcomers and willing work. Low ma'at slows work, drives people away and, at worst, brings a stoppage: the workers put down their tools until rations and order return. The first recorded strike in history happened in Egypt, at Deir el-Medina in the reign of Ramesses III (to check).
+High ma'at brings newcomers and willing work. Low ma'at slows work, drives people away and, at worst, brings a stoppage: the workers put down their tools until rations and order return. The first strike known from written record happened in Egypt: the tomb workmen of Deir el-Medina stopped work in year 29 of Ramesses III, about 1156 BC, when their rations were late (research document 3).
 
 ## 10. Scribes and knowledge
 
 - **Scribes** keep the records. Each scribes' office, supplied with papyrus, lets the settlement run a certain number of fields and workplaces well. Beyond that, stores leak and work slows a little.
 - A **school of scribes** turns papyrus into knowledge points, spent on **discoveries**. Each mission offers only what its period knew.
 
-Planned discoveries (about 16): basin irrigation (dikes and canals), the nilometer, record-keeping, the potter's wheel, brick moulds, copper tools, the ox-drawn plough, granary design, stone masonry, the sledge and wetted track, building ramps, plank boats, weights and measures, medicine, star calendar, the shaduf (a counterweighted water-lifting pole, New Kingdom), bronze.
+Planned discoveries (about 16): basin irrigation (dikes and canals), the nilometer, record-keeping, the potter's wheel, brick moulds, copper tools, the ox-drawn plough, granary design, stone masonry, the sledge and wetted track, building ramps, plank boats, weights and measures, medicine, star calendar, the shaduf (a counterweighted water-lifting pole, first shown about 1346 to 1334 BC, so offered in free building only), bronze.
 
 ## 11. Great works
 
@@ -158,14 +159,14 @@ Each mission has a briefing (place, date, situation), three to five goals of dif
 
 | # | Place and time | New in this mission | The main goal |
 |---|---|---|---|
-| 1 | A farming village in the northern valley, c. 5000 BC | Homes, fields, the flood, storing grain (guided) | Bring the village through three floods with grain in store |
+| 1 | A farming village in the northern valley, c. 5000 BC | Homes, fishing, fields, the flood, storing grain (guided) | Bring the village through three floods, one of them poor, on what was stored |
 | 2 | Nekhen (Hierakonpolis), c. 3500 BC | Crafts, beer, a shrine, trade by river | Become a town; raise the shrine of the falcon god |
-| 3 | Inebu-hedj, the "White Walls" (Memphis), c. 3000 BC | Scribes, dikes and canals, the nilometer | Protect the new capital from the flood; build the White Walls |
+| 3 | Inebu-hedj, the "White Walls" (Memphis), c. 3100 BC by tradition | Scribes, dikes and canals, the nilometer | Protect the new capital from the flood; build the White Walls |
 | 4 | Saqqara, reign of Djoser, c. 2650 BC | Stone, staged monuments, rations, call-up | Build the step pyramid |
-| 5 | Giza, reign of Khufu, c. 2560 BC | Stone by boat, copper tools, expeditions | Build the great pyramid; mastery goal for speed |
+| 5 | Giza, reign of Khufu, c. 2570 BC | Stone by boat, copper tools, expeditions | Build the great pyramid; mastery goal for speed |
 | 6 | Upper Egypt in the lean years, c. 2150 BC | A run of poor floods, famine relief | Keep the people fed and in balance for ten years |
-| 7 | The lake country (Faiyum), c. 1850 BC | Large-scale reclamation with canals | Bring a set area under crops; found a planned town |
-| 8 | Waset (Thebes), reign of Hatshepsut, c. 1470 BC | Granite, obelisks, the voyage to Punt, a great temple | Raise the temple and its obelisks |
+| 7 | The lake country (Faiyum), reign of Senusret II, c. 1880 BC | Large-scale reclamation with canals | Bring a set area under crops; found the planned town of Hetep-Senusret |
+| 8 | Waset (Thebes), reign of Hatshepsut, c. 1470 BC | Granite, obelisks, the voyage to Punt, a great temple | Raise the terraced temple, then its obelisks |
 
 After the campaign: **free building** on a generated valley with chosen size, flood temper and goals. Later missions under consideration: the Nubian forts, Akhetaten, Pi-Ramesses.
 
