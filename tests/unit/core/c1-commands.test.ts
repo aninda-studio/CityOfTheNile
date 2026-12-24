@@ -140,8 +140,9 @@ describe('placing a building: the refusals', () => {
     }
     expect(checkPlacement(l.s, l.ctx, 'fishery', 2, 4)).toMatchObject({ ok: true, why: 'ok' });
     expect(checkPlacement(l.s, l.ctx, 'reedCutter', 12, 6)).toMatchObject({ ok: true, why: 'ok' });
-    // The order is carried out, and the site is paid for and built while the water still stands.
+    // The order is carried out: the site is marked out while the water still stands over it.
     expect(place(l, 'fishery', 2, 4).ok).toBe(true);
+    expect(l.s.buildings.some((b) => b.type === 'fishery' && b.x === 2 && b.y === 4)).toBe(true);
     // Away from its bank it is refused for its own reason, not for the water.
     expect(place(l, 'fishery', 10, 4).why).toBe('needsWater');
     // A home, a granary or a workshop still waits for the flood to fall.

@@ -90,9 +90,9 @@ export interface FactProps {
 /** A number with its label: the label small above, the number large below. */
 export function Fact({ label, value, tone, unit }: FactProps) {
   return (
-    <div class={`p-fact${tone && tone !== 'plain' ? ` p-${tone}` : ''}`}>
+    <div class="p-fact">
       <dt class="p-fact-label">{label}</dt>
-      <dd class="p-fact-value">
+      <dd class={`p-fact-value${tone && tone !== 'plain' ? ` p-${tone}` : ''}`}>
         {value}
         {unit ? <span class="p-fact-unit"> {unit}</span> : null}
       </dd>

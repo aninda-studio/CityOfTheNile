@@ -718,6 +718,21 @@ export function townPlayer(l: Land): TownPlayer {
       .map((t) => t.tile);
   }
 
+  /** Grain fields with nothing growing on them, nearest the stores first. */
+  function bareGrainTiles(most: number): number[] {
+    const tiles: { tile: number; far: number }[] = [];
+    for (let tile = 0; tile < map.crop.length; tile++) {
+      const stage = map.cropStage[tile];
+      if (map.crop[tile] !== Crop.Grain || (stage !== CropStage.Empty && stage !== CropStage.Stubble))
+        continue;
+      tiles.push({ tile, far: reachOfTile(s, ctx, tile, 'store') });
+    }
+    return tiles
+      .sort((a, b) => a.far - b.far || a.tile - b.tile)
+      .slice(0, most)
+      .map((t) => t.tile);
+  }
+
   function fieldsOf(crop: number): number {
     let n = 0;
     for (const c of map.crop) if (c === crop) n += 1;
@@ -734,7 +749,10 @@ export function townPlayer(l: Land): TownPlayer {
     if (grain.length > 0) send({ t: 'paint', tool: 'grain', tiles: grain });
     const flaxWanted = count('weaver') > 0 ? 36 : 0;
     const moreFlax = flaxWanted - fieldsOf(Crop.Flax);
-    const flax = moreFlax > 0 ? freeFieldTiles(moreFlax, 14) : [];
+    const flax = moreFlax > 0 ? freeFieldTiles(moreFlax, 15) : [];
+    // The basin behind the town is narrow and soon all under grain: then grain fields that stand bare
+    // are turned over to flax, nearest the stores first, so that no growing crop is lost.
+    if (moreFlax > flax.length) flax.push(...bareGrainTiles(moreFlax - flax.length));
     if (flax.length > 0) send({ t: 'paint', tool: 'flax', tiles: flax });
   }
 

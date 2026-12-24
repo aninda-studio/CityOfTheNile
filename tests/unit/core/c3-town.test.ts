@@ -6,12 +6,20 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { tr } from '../../../src/content/text';
-import { K } from '../../../src/core/constants';
+import { K, QC } from '../../../src/core/constants';
+import { riverDistance } from '../../../src/core/mapgen';
 import { rankOf } from '../../../src/core/objectives';
 import { deserialize, serialize } from '../../../src/core/save';
 import { newGame, stepDay } from '../../../src/core/sim';
 import { makeContext } from '../../../src/core/state';
-import { type BuildingId, type Difficulty, Feature, type GameState } from '../../../src/core/types';
+import {
+  type BuildingId,
+  type Difficulty,
+  Feature,
+  type GameState,
+  type MapState,
+  Terrain,
+} from '../../../src/core/types';
 import { type KeyWatch, keyWatch } from './text-keys';
 import {
   brokenInvariant,
@@ -48,6 +56,13 @@ const built = (s: GameState, type: BuildingId): number =>
 
 const featureTiles = (s: GameState, feature: number): number =>
   s.map.feature.filter((f) => f === feature).length;
+
+/** A column in the middle of the river in a row. */
+function riverColumn(map: MapState, y: number): number {
+  const wet: number[] = [];
+  for (let x = 0; x < map.w; x++) if (map.terrain[y * map.w + x] === Terrain.Water) wet.push(x);
+  return wet[wet.length >> 1] ?? 0;
+}
 
 // ---------------------------------------------------------------- the town at standard difficulty
 
@@ -103,6 +118,39 @@ describe('a town on the plain valley at standard difficulty', () => {
     expect(Math.min(...run.rows.map((row) => row.harvest))).toBeGreaterThan(300);
     expect(run.s.stock.fish).toBeGreaterThan(0);
     expect(run.s.stock.vegetables).toBeGreaterThan(0);
+  });
+
+  it('stands where the land asks: homes on the bank or by a well, fields in the basin', () => {
+    const { s } = run;
+    const map = s.map;
+    const far = riverDistance(map);
+    const centre = s.buildings[0];
+    const middle = (b: { x: number; y: number; w: number; h: number }): number =>
+      (b.y + (b.h >> 1)) * map.w + b.x + (b.w >> 1);
+    const homes = s.buildings.filter((b) => b.type === 'house');
+    // The crest of the bank is two tiles wide on this map: a home on it is within two tiles of the river.
+    const onBank = homes.filter((b) => far[b.y * map.w + b.x] <= 2 || far[middle(b)] <= 2);
+    expect(onBank.length).toBeGreaterThanOrEqual(12);
+    // Every home further from the river than a household will walk for water has a well close by.
+    const wells = s.buildings.filter((b) => b.type === 'well' && b.built >= 1);
+    expect(wells.length).toBeGreaterThan(0);
+    const inland = homes.filter((b) => far[middle(b)] > K.waterReach);
+    expect(inland.length).toBeGreaterThan(0);
+    for (const home of inland) {
+      const near = wells.some((w) => Math.abs(w.x - home.x) + Math.abs(w.y - home.y) <= 8);
+      expect(near, `home at ${home.x}, ${home.y}`).toBe(true);
+    }
+    // Every field lies in the basin, below the bank: ground an ordinary flood of 15 cubits covers.
+    let fields = 0;
+    for (let i = 0; i < map.crop.length; i++) {
+      if (map.crop[i] === 0) continue;
+      fields += 1;
+      expect(map.elev[i]).toBeLessThan(15 * QC);
+    }
+    expect(fields).toBeGreaterThan(200);
+    // Nothing was built across the river, where nobody could go without a ferry.
+    const side = Math.sign(centre.x - riverColumn(map, centre.y));
+    for (const b of s.buildings) expect(Math.sign(b.x - riverColumn(map, b.y)), b.type).toBe(side);
   });
 
   it('digs a canal, raises a dike and lays a road', () => {

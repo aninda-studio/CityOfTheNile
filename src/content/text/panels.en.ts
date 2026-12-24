@@ -73,7 +73,7 @@ export const TEXT: Readonly<Record<string, string>> = {
     'Served last today, from the hands other work leaves: the call-up is not in force.',
   'panel.labour.callUp': 'Call-up for the great works',
   'panel.labour.callUp.never': 'Never',
-  'panel.labour.callUp.akhet': 'In the flood season',
+  'panel.labour.callUp.akhet': 'Flood season',
   'panel.labour.callUp.always': 'All year',
   'panel.labour.callUp.never.d':
     'Nobody is called up. The great works get only the hands that other work leaves free, so they cost no other work.',
@@ -142,6 +142,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'panel.maat.events.up': 'Good news of late.',
   'panel.maat.events.down': 'Bad news of late. It passes with the season.',
   'panel.maat.events.none': 'Nothing out of the ordinary.',
+  'panel.maat.about': 'About the word',
   'panel.maat.festival': 'A festival',
   'panel.maat.festival.d':
     "A feast for everyone lifts ma'at by {n}. The gladness fades over the next {days} days.",
@@ -267,6 +268,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   // ---------------------------------------------------------------- the decision card
   'panel.card.waits': 'Time waits for your answer.',
   'panel.card.cannot': 'You cannot pay for this.',
+  'panel.card.cannotCredit': 'You cannot pay for this: your credit with the traders is too small.',
   'panel.card.cannotStores': 'You cannot pay for this: the stores do not hold enough.',
   'panel.card.lastResort': 'Nothing here can be paid in full: this choice takes what there is.',
 

@@ -57,7 +57,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.missions.opens': 'Opens when you have won "{name}".',
   'ui.missions.mastery': 'Mastery goals: {done} of {total}',
   'ui.missions.free': 'Free building',
-  'ui.missions.free.line': 'No goals to win and no time limit: a valley to build in as you please.',
+  'ui.missions.free.line': 'A valley to build in as you please, at your own pace.',
   'ui.missions.none': 'The missions are not in this version of the game yet.',
 
   // ---- briefing
@@ -198,7 +198,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   // ---- end of a mission
   'ui.end.won': 'The mission is won',
   'ui.end.lost': 'The mission is lost',
-  'ui.end.years': 'Years',
+  'ui.end.years': 'Years taken',
   'ui.end.people': 'People',
   'ui.end.maat': "Ma'at",
   'ui.end.goals': 'What you achieved',
@@ -210,7 +210,6 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.end.after': 'What came after',
   'ui.end.tips': 'Next time',
   'ui.end.next': 'Next mission',
-  'ui.end.missions': 'Missions',
   'ui.end.playOn': 'Play on',
   'ui.end.again': 'Try again',
   'ui.end.toTitle': 'To the title',

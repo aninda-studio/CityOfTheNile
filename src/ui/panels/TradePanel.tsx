@@ -111,7 +111,7 @@ function Bought({ services, data, partner, good, price, canOrder }: WareProps) {
   }
   return (
     <li class="p-ware" data-ware={`${partner.id}:${good}:import`}>
-      <div class="p-ware-head">
+      <div class="p-ware-what">
         <GoodLabel good={good} />
         <span class="p-ware-price">{t('panel.trade.costs', { worth: measures(price) })}</span>
       </div>
@@ -146,12 +146,12 @@ function Sold({ services, data, partner, good, price, canOrder }: WareProps) {
   const keep = order?.amount ?? 0;
   return (
     <li class="p-ware" data-ware={`${partner.id}:${good}:export`}>
-      <div class="p-ware-head">
-        <GoodLabel good={good} />
-        <span class="p-ware-price">{t('panel.trade.pays', { worth: measures(price) })}</span>
-      </div>
-      {canOrder ? (
-        <div class="p-ware-sell">
+      <div class="p-ware-row">
+        <div class="p-ware-what">
+          <GoodLabel good={good} />
+          <span class="p-ware-price">{t('panel.trade.pays', { worth: measures(price) })}</span>
+        </div>
+        {canOrder ? (
           <button
             type="button"
             class={order ? 'choice p-pick on' : 'choice p-pick'}
@@ -163,19 +163,19 @@ function Sold({ services, data, partner, good, price, canOrder }: WareProps) {
             {order ? <Glyph id="tick" size={18} /> : null}
             <span>{t(order ? 'panel.trade.sellOn' : 'panel.trade.sell')}</span>
           </button>
-          {order ? (
-            <Stepper
-              label={t('panel.trade.keep')}
-              value={keep}
-              lower={() => set('export', keep - STEP)}
-              raise={() => set('export', keep + STEP)}
-              canLower={keep > 0}
-              canRaise
-              lowerName={t('panel.trade.keepLess', names)}
-              raiseName={t('panel.trade.keepMore', names)}
-            />
-          ) : null}
-        </div>
+        ) : null}
+      </div>
+      {canOrder && order ? (
+        <Stepper
+          label={t('panel.trade.keep')}
+          value={keep}
+          lower={() => set('export', keep - STEP)}
+          raise={() => set('export', keep + STEP)}
+          canLower={keep > 0}
+          canRaise
+          lowerName={t('panel.trade.keepLess', names)}
+          raiseName={t('panel.trade.keepMore', names)}
+        />
       ) : null}
     </li>
   );

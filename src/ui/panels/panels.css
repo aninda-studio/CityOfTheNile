@@ -15,6 +15,13 @@
   border-top: 1px solid var(--rule);
 }
 
+/* The first part of a panel needs no rule: the head of the sheet has one. */
+.sheet-body > .p-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .p-section > .block-title {
   margin-bottom: 6px;
 }
@@ -379,6 +386,7 @@
 }
 
 .p-now {
+  margin-left: 4px;
   padding: 0 5px;
   border: 1px solid var(--ink);
   border-radius: 3px;
@@ -552,26 +560,27 @@
 }
 
 .p-work-numbers {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  column-gap: 14px;
   margin: 2px 0 0;
-  font-size: var(--t-small);
 }
 
 .p-work-numbers > div {
-  display: flex;
-  align-items: baseline;
-  margin-right: 12px;
+  display: grid;
 }
 
 .p-work-numbers dt {
-  margin-right: 4px;
+  font-size: var(--t-caption);
+  line-height: 1.2;
   color: var(--ink-soft);
 }
 
 .p-work-numbers dd {
   margin: 0;
   font-weight: 700;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
 
@@ -705,6 +714,14 @@
   color: var(--ink-soft);
 }
 
+.p-part-dot {
+  width: 8px;
+  height: 8px;
+  margin: 6px 5px 0;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 50%;
+}
+
 .p-part-words {
   display: grid;
 }
@@ -739,31 +756,31 @@
   border-top: 1px solid var(--rule-light);
 }
 
-.p-ware-head {
-  display: flex;
-  flex-wrap: wrap;
+.p-ware-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
+  column-gap: var(--gap);
 }
 
+.p-ware-row > .p-pick {
+  min-width: 96px;
+  margin: 0;
+}
+
+.p-ware-what {
+  display: grid;
+}
+
+/* Under the name, in line with it: the picture is 24 wide and stands 6 from the words. */
 .p-ware-price {
+  padding-left: 30px;
   font-size: var(--t-small);
   color: var(--ink-soft);
 }
 
-.p-ware > .p-stepper,
-.p-ware-sell {
+.p-ware > .p-stepper {
   margin-top: 8px;
-}
-
-.p-ware-sell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.p-ware-sell > .p-pick {
-  margin: 0 12px 0 0;
 }
 
 /* ---------------------------------------------------------------- goals */
@@ -891,6 +908,11 @@
 
 .p-effect > .glyph {
   margin: 2px 6px 0 0;
+}
+
+.p-effect > .p-part-dot {
+  flex: none;
+  margin: 6px 10px 0 4px;
 }
 
 .p-effect-good {

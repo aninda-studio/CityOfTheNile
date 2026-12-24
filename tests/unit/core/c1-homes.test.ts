@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { NEED_ORDER } from '../../../src/content/houses';
+import { HOUSE_LEVELS, NEED_ORDER } from '../../../src/content/houses';
 import { K } from '../../../src/core/constants';
 import { updateConstruction } from '../../../src/core/construction';
 import { foodDays } from '../../../src/core/economy';
@@ -96,6 +96,35 @@ function met(b: Building): NeedId[] {
 }
 
 const perDay = (people: number) => people * K.foodPerPersonDay;
+
+describe('homes: how many people each rank holds', () => {
+  it('holds 5, 7, 9, 12 and 16 people at the five ranks', () => {
+    expect(HOUSE_LEVELS.map((level) => level.capacity)).toEqual([5, 7, 9, 12, 16]);
+    const l = village();
+    const b = home(l, 0);
+    [5, 7, 9, 12, 16].forEach((capacity, k) => {
+      b.level = k + 1;
+      expect(homeCapacity(l.ctx, b)).toBe(capacity);
+    });
+  });
+
+  it('fills an empty home of each rank to its number and no further', () => {
+    for (const [level, capacity] of [
+      [1, 5],
+      [2, 7],
+      [3, 9],
+    ] as const) {
+      const l = village('standard', level);
+      const b = home(l, 0, level);
+      serve(l, 'well', 'market', 'shrine');
+      Object.assign(l.s.stock, { grain: 400, fish: 400, pottery: 80, linen: 80, rations: 80 });
+      l.s.arrivals = 40;
+      homeDays(l, 3);
+      expect(b.level, `rank ${level}`).toBe(level);
+      expect(b.people, `rank ${level}`).toBe(capacity);
+    }
+  });
+});
 
 describe('homes: water and food (rank 1)', () => {
   it('has water with a well within reach, and not without', () => {

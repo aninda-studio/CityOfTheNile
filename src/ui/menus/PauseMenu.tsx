@@ -6,11 +6,12 @@
 import { useState } from 'preact/hooks';
 import { hudView } from '../../core';
 import { feedback, useView } from '../hooks';
-import { Glyph, type GlyphId } from '../icons';
+import { Glyph } from '../icons';
 import { Sheet } from '../sheet';
 import { HistorySheet } from './HistoryCard';
 import type { PauseMenuProps } from './index';
 import { gameDate } from './missions';
+import { Sign, type SignId } from './parts';
 import { SaveList } from './Saves';
 import { t } from './text';
 import './menus.css';
@@ -19,17 +20,17 @@ type View = 'menu' | 'save' | 'load' | 'history' | 'leave';
 
 interface RowProps {
   act: string;
-  glyph: GlyphId;
+  sign: SignId;
   name: string;
   what: string;
   onPress(): void;
 }
 
 /** One line of the menu: a sign, what it does and a word more on it. */
-function Row({ act, glyph, name, what, onPress }: RowProps) {
+function Row({ act, sign, name, what, onPress }: RowProps) {
   return (
     <button type="button" class="row-btn m-row" data-act={act} onClick={onPress}>
-      <Glyph id={glyph} />
+      <Sign id={sign} />
       <span class="row-text">
         <span class="row-name">{name}</span>
         <span class="row-for">{what}</span>
@@ -99,21 +100,21 @@ export function PauseMenu({ services, close, go, leave }: PauseMenuProps) {
         </button>
         <Row
           act="save"
-          glyph="note"
+          sign="save"
           name={t('ui.pause.save')}
           what={t('ui.pause.save.for')}
           onPress={() => show('save')}
         />
         <Row
           act="load"
-          glyph="undo"
+          sign="load"
           name={t('ui.pause.load')}
           what={t('ui.pause.load.for')}
           onPress={() => show('load')}
         />
         <Row
           act="settings"
-          glyph="tools"
+          sign="settings"
           name={t('ui.pause.settings')}
           what={t('ui.pause.settings.for')}
           onPress={() => go('settings')}
@@ -121,7 +122,7 @@ export function PauseMenu({ services, close, go, leave }: PauseMenuProps) {
         {mission ? (
           <Row
             act="history"
-            glyph="feather"
+            sign="history"
             name={t('ui.pause.history')}
             what={t('ui.pause.history.for')}
             onPress={() => show('history')}
@@ -129,7 +130,7 @@ export function PauseMenu({ services, close, go, leave }: PauseMenuProps) {
         ) : null}
         <Row
           act="leave"
-          glyph="back"
+          sign="leave"
           name={t('ui.pause.leave')}
           what={t(storage.available ? 'ui.pause.leave.for' : 'ui.pause.leave.lost')}
           onPress={() => show('leave')}

@@ -174,3 +174,116 @@ through the lean flood. `stepDay` averages 0.54 ms over the run (worst 4.0 ms).
 - **`docs/design/notes/core-integration.md`:** the yearly tables in section 4 and the two "known issues"
   about equal shares and homes falling back are out of date; section 6 above has the new figures.
 - **`src/content/monuments.ts`:** the mastaba's stages, as the designer's later ruling asks.
+
+## 24 December 2026: the last corrections to the rules
+
+After the designer's ruling on the research ("After the synthesis of the research" in `designer-rulings.md`). The land itself is in `core-land.md`, under the same date. Sections 1 to 8 above are as they were; where this section says otherwise, this section holds.
+
+### 1. Placing by the water
+
+A building made for the water (whatever `standsInFlood` says: the fishing wharf and the reed cutter among them) may be placed on its bank or marsh while the flood stands over the spot. Every other building is still refused there with `underWater` (`commands.ts`, `footprintTileWhy`). Tested in `c1-commands`.
+
+### 2. No soil fertility
+
+Removed: the `fert` array of the map (state, `MAP_ARRAYS`, saving and loading), its starting value in map generation, the flood's silt (`K.siltPerDay`), the silt beside a canal, what a crop took (`K.cropFertilityUse`), fallow recovery (`K.fallowRecovery` and the daily pass over bare tiles), `fertility` in `TileView`, the two text lines that named it, the `'fertility'` lens (`Lens` is now `'none' | 'flood' | 'water' | 'reach'`), `fertilityBand`, `NOT_SOIL` and the lens's palette. Nothing named fertility or fert is left in `src/core`, `src/content` or `src/render`.
+
+- **`SAVE_VERSION` is 2.** A save of format 1 is refused with the existing sentence ("This saved game was made by a different version of the game (save format 1; this game reads format 2). It cannot be loaded.").
+- **Yield** is `round(10 * base * max(0.5, min(1, wet / 80)))`: moisture alone. Grain gives 6 a tile and flax 4 in soil of moisture 80 or more (the test farm's 4.2 was fertility 70).
+- **Soaking (a departure from 5.1).** 5.1 says a covered tile has `wet = 100` at once. With that, land the water touched for a day bore a full crop, and the property I was asked to prove ("land covered only briefly bears less") was false. Now a covered tile gains `K.soakPerDay` (5) a day up to 100: sowable after 10 days under water, a full crop after 16. An ordinary flood stands on everything it covers for at least the 17 days the river holds its peak (tested on a generated valley), so the harvest of an ordinary year is unchanged. It bites where water comes late or leaves early: a breach mended, a dike closed, a canal dug in mid-flood. Drying (`K.wetDecay`), canal seepage (80 at once) and the shaduf (70) are as before.
+- **The flood report** counts a field as watered if it is sown or damp enough to sow on the day of the report (it was: any day under water, or damp enough).
+- **Text:** `line.tileSoil` is "Moisture {wet} of 100. A field can be sown at {need} or more."; `line.fieldUnderWater` is "A field of {crop}, under water. The soil is soaking up the water the crop will live on."
+- **Soil tone:** `soilTone(wet)` in `src/art/ground-tones.ts` takes the moisture alone (it took fertility first). I changed it, its two callers and its test because the removal forced it.
+
+The three proofs are in `c1-fields.test.ts`, "the water in the soil is all that counts": a field under a flood of 16 cubits is sown for 6.0 and brings in 6.0 in each of six years running; a field at 12 cubits under floods of 11.5 cannot be sown in any of three years and stays at moisture 0; of four fields under one flood, the one shut off after 4 days cannot be sown, the one shut off after 12 gives about three quarters, and the rim and the low field give the full crop. Two more: the crop does not depend on what grew there before, and bare ground left for 300 days is unchanged in every array of the map.
+
+### 3. Homes
+
+The five ranks hold **5, 7, 9, 12 and 16** people (`src/content/houses.ts`). The first homes of a new game are full, as before: five each, the last taking who is left. The development mission's 24 people now start in five homes with one place free.
+
+### 4. Dikes and canals need no discovery
+
+`basinIrrigation` is gone from `DiscoveryId`, the table and its order, the shaduf's needs (it needs nothing now but its 60 points), the check in `paintToolAllowed`, and the text (`disc.basinIrrigation` and its description). **Sixteen discoveries remain.** The dike and canal tools are refused only when a mission leaves them out. No icon table listed the name.
+
+### 5. Words and water
+
+- **No sentence in the core's text tables contains "deben".** Changed in `core-world.en.ts`, keys unchanged: `goal.exports` ("Sell goods worth {n} measures of grain to traders ({have} so far)"), `goal.before.exports`, `line.card.debenCost` ("Costs {n} measures of grain in trade credit"), `line.card.debenGain`, `log.trade`, `log.tradeSold`, `log.tradeBought`, `log.tradeNone` ("... Check your orders, your trade credit and your store room."). Internal names and numbers are unchanged. I added "in trade credit" to the two card lines: "Costs 70 measures of grain" alone reads as grain taken from the granary, which it is not.
+- **A canal gives a home water only while it carries water.** It did not: a finished canal counted all year. `pathing.ts` now counts the river, flood water and any tile under water, and a canal in flow is under water. A home by a canal away from the river needs a well for the dry months. Tested in `c1-reach` (the reach, the tile's card and the home's own need, in the flood and after it; a canal still being dug gives none).
+- **A home beside flood water has water** while the water stands there, and not after. This was already so; it now has its test.
+- The rule for *placing* a building that must be near water (`isWaterSource` in `commands.ts`) still accepts a canal, flowing or not: I was asked about homes, and left it.
+
+### 6. The whole-game town
+
+It plays on the new land, with the new capacities and no fertility, and all its old thresholds stand unchanged (more than 200 people, rank 2, ten homes at the third rank, three foods, canal, dike, road, school, dock, festival, card, request, mastaba, no refused command). One test was added: the town stands where the land asks.
+
+**Where things stand now** (`town-player.ts`): homes on the crest of the bank north and south of the middle, with a street behind them; wharves at the water's edge in the middle; gardens on the bank's inland slope; stores and workshops on the mound and at the desert's foot behind it; fields in the basin; and, once the bank is full, a second quarter of homes at the desert's foot round wells. Nothing is built across the river.
+
+Every number of the player that changed, and why:
+
+| What | Was | Is | Why |
+|---|---|---|---|
+| Driest ground asked for homes (`SAFE`) | 19 cubits | 18 | The crest stands at 17.5 to 18.25. At 19 only the mound and the desert qualified, and no home stood by the river. |
+| The same for workshops (`FAIRLY_SAFE`) | 18 | 18, now one constant | No change in value. |
+| The same for gardens (`GARDEN_SAFE`) | 17 | 16 | Gardens go on the slope (16.5 and 15.5) and leave the two-tile crest to homes and wharves. |
+| Rows kept for wharves and workshops (`WORKS_ROWS`) | 7 each way | 14 | On a crest two tiles wide a wharf and a home cannot share a row; seven wharves, a dock and three other bank buildings need the rows. |
+| The town's middle (`hub`) | 7 tiles inland of the centre | the centre | The dry ground is the bank now, not the desert's edge. |
+| People a home is reckoned to hold | 6, then 7.5 | 7, then 8 | The new capacities (7 at the second rank, 9 at the third). |
+| Highest flood level of a flax field | 14 | 15 | The basin behind the town is 4 to 5 tiles wide; too few tiles lie lower. Bare grain fields are also turned over to flax when no free tile is left. |
+| When dikes and canals are dug | once basin irrigation was known | from the second year | The discovery is gone; the first year's hands are needed for homes and food. |
+| Where the canal runs | cut through the bank, 3 tiles inland | from a flood channel, along the second tile of the basin | A channel already brings the water through the bank; the high fields at the bank's foot are the ones a lean flood misses. |
+| Where the dike stands | 9 tiles in mid-field | 11 tiles at the foot of the slope behind the southern homes, with two ends turned in to the crest | It keeps a high flood in the basin off the street behind the homes. |
+| Roads | one, along the desert's edge | a street behind the bank homes, and the desert road once homes stand there | The town is a row along the river. |
+| Order of discoveries | basin irrigation first | record-keeping first | The discovery is gone. |
+
+No rule and no test threshold was changed for the town.
+
+The town at standard difficulty (people, workers, fewest days of food in store, ma'at, homes by rank, flood peak, grain harvest, days of hunger):
+
+```
+year  people  workers  food days (least)  maat  homes by rank 1-5   flood  harvest  hunger days
+   1     185       92                104    82         2 25 0 0 0    14.8     1144            0
+   2     310      155                 89    93         3 3 31 0 0    15.1     1578            0
+   3     310      155                 64    91         3 3 31 0 0    14.6     1541            0
+   4     310      155                 79    87         3 3 31 0 0    13.2     1428            0
+   5     310      155                 82    90         3 3 31 0 0    14.9     1478            0
+   6     310      155                 83    90         3 3 31 0 0    13.9     1498            0
+   7     310      155                 78    89         3 3 31 0 0    16.2     1472            0
+   8     310      155                 69    83         3 3 31 0 0    15.8     1475            0
+   9     310      155                 69    87         3 3 31 0 0    15.1     1474            0
+  10     310      155                 70    83         3 3 31 0 0    13.9     1499            0
+  11     310      155                 69    83         3 3 31 0 0    14.0     1489            0
+  12     310      155                 66    95         3 3 31 0 0    15.8     1474            0
+```
+
+It ends with 37 homes (17 on the bank, 20 by wells), 6 wharves, 3 gardens, 227 grain fields and 36 of flax, a canal of 57 tiles, a dike of 13, 117 road tiles, 8 discoveries, rank 2. Gentle ends at 325 people with 35 homes at the third rank. Hard ends at 255: after its lean flood of 12.6 in year 4 the homes move between the second and third rank from year to year (between 0 and 21 at the third), and no year has a day of hunger. `stepDay` averaged about 0.46 ms on this machine (worst about 4 ms).
+
+What the table shows about the land: the town reaches its size in two years, faster than before (118 and 224 people then), because homes on the bank need no well and five to a hut fills quickly. The harvest is smaller (about 1,500, was 2,200 to 2,600): the player has 263 fields, all in the east basin, and no longer sows across the river. The town eats more fish than grain, and its food in store never falls below 64 days.
+
+### 7. Existing tests whose expectations changed
+
+None loosened; each follows a ruling.
+
+- `c1-mapgen`: the band tests rewritten for the new bands (see `core-land.md`).
+- `c1-fields`: yields without fertility (6.0 and 4.0 a tile for 4.2 and 2.8); the tests of fertility taken, renewed by silt and recovered in fallow are replaced by the five tests of moisture named above; the small village has ten people.
+- `c1-flood`: "silt and moisture" is "moisture": soil soaks day by day, a damp field soaks no faster, a generated valley is wet through where an ordinary flood covers it; the canal moistens and silts nothing.
+- `c1-save`: format 1 is refused with the sentence above.
+- `c1-homes`, `c1-village`, `c2-events`, `c1-determinism`: the new capacities; five to a first home; one free place at the start.
+- `c1-commands`, `c1-village`, `c2-views`: dikes and canals are offered from the first day; sixteen discoveries.
+- `c1-reach`: "comes from a finished canal" is now three tests (a canal only while it carries water; not one still being dug; the flood itself).
+- `c2-monuments`: three tests were failing before I began, since the mastaba's facade became mud brick, wood and reeds in `monuments.ts`; they now deliver what the table asks.
+- `c3-text`: no sentence shows "deben"; the core's own tables name no fertility and no basin irrigation.
+- `tests/unit/render/lens.test.ts`, `src/art/ground-layers.test.ts`: the lens and the soil tone without fertility.
+
+### 8. For the designer
+
+- **A second crop in one year.** A field sown by day 95 is cut by day 200 and may be sown again on its stubble if the soil is still at 50: design 5.5 allows stubble to be sown. It gives about 4 of grain against 6 (moisture 53). Before, the fertility a crop took made the second one poor; now only the drying does. History knows one crop a year on basin land. If that is wanted, stubble should not be sowable until the new year: one line in `isSowable`.
+- **The crest of the development map is two tiles wide**, and the town outgrows its bank in the second year. See `core-land.md`, "What a mission author must know".
+- **5.1 should say** that the ground soaks at `K.soakPerDay`, if the soaking stays.
+
+### 9. Requests for files I do not own
+
+- **`src/bots/duties.ts` line 125 and `src/bots/steward.ts` line 635** still name `basinIrrigation` and no longer compile. The steward should dig without asking for the discovery.
+- **`tests/unit/input/placement.test.ts` line 317** pushes `basinIrrigation` into what is known and no longer compiles: delete the line.
+- **`tests/unit/app/session.test.ts`, "takes back a painting"**: see `core-land.md`.
+- **`src/ui`**: `GroundCard.tsx` filters out a fertility line that the core no longer sends; the filter can go. The lens menu must offer flood, water and reach only (it compiles, so it may be done already).
+- **Renderer and art, changed by me because the removal forced it** and so for their owners to look over: `src/render/chunks.ts` (one call), `src/art/ground.ts` (two calls), `src/art/ground-tones.ts` (`soilTone`), `src/art/ground-layers.test.ts`, `src/dev/ground-sheet.ts` (the soil sheet is now one row by moisture), `src/dev/render-page.ts` (the list of lenses), besides the files I was given (`src/render/types.ts`, `src/render/lens.ts`, `src/dev/fixture.ts`, `tests/unit/render/lens.test.ts`).
+- **`docs/design/notes/core-play.md` line 46** still says dikes and canals need basin irrigation.

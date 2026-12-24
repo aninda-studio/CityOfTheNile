@@ -78,8 +78,8 @@ export interface DifficultyPickerProps {
 /** Gentle, standard or hard, with one line on what the chosen one changes. */
 export function DifficultyPicker({ value, onChange }: DifficultyPickerProps) {
   return (
-    <fieldset class="m-diff">
-      <legend class="m-label">{t('ui.diff.title')}</legend>
+    <section class="m-diff" aria-label={t('ui.diff.title')}>
+      <h2 class="m-label">{t('ui.diff.title')}</h2>
       <div class="m-seg">
         {DIFFICULTIES.map((difficulty) => (
           <button
@@ -97,7 +97,7 @@ export function DifficultyPicker({ value, onChange }: DifficultyPickerProps) {
       <p class="m-note" aria-live="polite">
         {difficultyLine(value)}
       </p>
-    </fieldset>
+    </section>
   );
 }
 
@@ -130,6 +130,30 @@ export function GoalList({ goals, verdicts }: GoalListProps) {
         );
       })}
     </ul>
+  );
+}
+
+export type SignId = 'save' | 'load' | 'settings' | 'history' | 'leave';
+
+/** The menus' own signs, on the same 24 by 24 grid and in the same hand as the interface's (icons.tsx). */
+const SIGNS: Record<SignId, string> = {
+  // Into the store, and out of it again.
+  save: 'M12 4 V14 M8 10 L12 14 L16 10 M5 16 V20 H19 V16',
+  load: 'M12 14 V4 M8 8 L12 4 L16 8 M5 16 V20 H19 V16',
+  // Three sliders.
+  settings: 'M4 7 H10 M14 7 H20 M12 5 V9 M4 12 H7 M11 12 H20 M9 10 V14 M4 17 H13 M17 17 H20 M15 15 V19',
+  // A written sheet.
+  history: 'M7 4 H17 V20 H7 Z M10 8 H14 M10 12 H14 M10 16 H13',
+  // Out through a doorway.
+  leave: 'M11 4 H6 V20 H11 M10 12 H19 M15 8 L19 12 L15 16',
+};
+
+/** One of the menus' signs. It takes the colour of the text around it. */
+export function Sign({ id }: { id: SignId }) {
+  return (
+    <svg class="glyph" width={24} height={24} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d={SIGNS[id]} />
+    </svg>
   );
 }
 

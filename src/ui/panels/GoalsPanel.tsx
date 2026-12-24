@@ -87,7 +87,7 @@ function Request({ services, request }: { services: Services; request: RequestVi
           </span>
         )}
       </div>
-      <p class="p-card-text">{t(`req.${request.id}.text`)}</p>
+      <p class="p-card-text">{t(`req.${request.id}.text`, { n: request.n, good: goodName(request.good) })}</p>
       {request.state === 'open' ? (
         <>
           <p class="p-card-text">

@@ -632,7 +632,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     if (farming && see.day % FIELDS_EVERY === 0) {
       fieldFrontier = markFields(see, grainFieldsWanted(), flaxFieldsWanted());
     }
-    if (opt.homesFirst || !see.knows('basinIrrigation')) return;
+    if (opt.homesFirst) return;
     if (see.hud.date.dayOfYear === CANAL_DAY) digCanal(see);
     else if (see.day % FIELDS_EVERY === 3) dikeLowBuildings(see);
   }

@@ -122,7 +122,6 @@ export function holdFestival(see: Sight): void {
 /** The order in which a growing farming town has most use for what can be learnt. */
 const USEFUL_ORDER: readonly DiscoveryId[] = [
   'recordKeeping',
-  'basinIrrigation',
   'nilometer',
   'granaryDesign',
   'brickMoulds',

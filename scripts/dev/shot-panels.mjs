@@ -149,9 +149,11 @@ async function startMission(page) {
 }
 
 /**
- * Lets the steward play for so many years, then adds what it may not have built and what no steward
- * does: a dock and an expedition office, two standing orders, some knowledge, a request. Runs in the
- * page, on the modules the app itself has loaded. Returns a few words on what came of it.
+ * Lets the settlement grow for so many years, then adds what the panels have to show and what no
+ * player script does: a dock and an expedition office, two standing orders, some knowledge, a
+ * request. The steward (src/bots) plays if it can; if it cannot, a plain keeper puts up homes, food
+ * and the usual buildings on the first ground that takes them, which is enough for a picture.
+ * Runs in the page, on the modules the app itself has loaded. Returns a few words on what came of it.
  */
 function growTown(page, years) {
   return page.evaluate(async (yearsToPlay) => {
@@ -159,19 +161,90 @@ function growTown(page, years) {
     const { fastForward } = await import('/src/app/session.ts');
     const s = session.state();
     const notes = [];
+
+    // Tiles in rings round the town centre, nearest first, until `visit` says it has enough.
+    const ring = (visit) => {
+      const c = s.buildings.find((x) => x.type === 'townCentre') ?? s.buildings[0];
+      for (let r = 1; r < 45; r++) {
+        for (let y = c.y - r; y <= c.y + r; y++) {
+          for (let x = c.x - r; x <= c.x + r; x++) {
+            if (Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) !== r) continue;
+            if (x < 0 || y < 0 || x >= s.map.w || y >= s.map.h) continue;
+            if (visit(x, y)) return true;
+          }
+        }
+      }
+      return false;
+    };
+    const build = (b, n = 1) => {
+      let left = n;
+      ring((x, y) => {
+        if (session.command({ t: 'place', b, x, y }).ok) left -= 1;
+        return left <= 0;
+      });
+      if (left > 0) notes.push(`no place for ${b}`);
+    };
+    const ensure = (b) => {
+      if (!s.buildings.some((x) => x.type === b)) build(b);
+    };
+    const sow = (n) => {
+      const tiles = [];
+      ring((x, y) => {
+        const tile = y * s.map.w + x;
+        if (s.map.crop[tile] === 0 && session.check({ t: 'paint', tool: 'grain', tiles: [tile] }).ok)
+          tiles.push(tile);
+        return tiles.length >= n;
+      });
+      if (tiles.length > 0) session.command({ t: 'paint', tool: 'grain', tiles });
+    };
+    const supply = () => {
+      s.stock.mudbrick += 120;
+      s.stock.wood += 60;
+      s.stock.reeds += 120;
+    };
+    const LATER = [
+      'storehouse',
+      'reedCutter',
+      'brickyard',
+      'market',
+      'shrine',
+      'potter',
+      'scribes',
+      'cemetery',
+    ];
+    const keep = (d) => {
+      if (d === 0) {
+        supply();
+        build('house', 6);
+        build('fishery', 2);
+        build('garden', 1);
+        ensure('granary');
+        ensure('well');
+        sow(60);
+      } else if (d % 120 === 0) {
+        supply();
+        build('house', 2);
+        ensure(LATER[(d / 120 - 1) % LATER.length]);
+        if (d % 360 === 0) {
+          build('fishery', 1);
+          sow(30);
+        }
+      }
+    };
+    const answerCards = () => {
+      while (s.events.cards.length > 0) {
+        const uid = s.events.cards[0].uid;
+        if (![0, 1, 2].some((option) => session.command({ t: 'card', uid, option }).ok)) break;
+      }
+    };
+
     let steward = null;
     try {
       steward = (await import('/src/bots/steward.ts')).createSteward();
     } catch (error) {
       notes.push(`no steward: ${error.message}`);
     }
-    const answerCards = () => {
-      while (s.events.cards.length > 0) {
-        const uid = s.events.cards[0].uid;
-        const done = [0, 1, 2].some((option) => session.command({ t: 'card', uid, option }).ok);
-        if (!done) break;
-      }
-    };
+    let kept = -1;
     const days = Math.round(yearsToPlay * 365);
     for (let d = 0; d < days && s.outcome !== 'lost'; d++) {
       if (steward) {
@@ -182,30 +255,21 @@ function growTown(page, years) {
           steward = null;
         }
       }
+      if (!steward) {
+        kept += 1;
+        keep(kept);
+      }
       answerCards();
       fastForward(session, 1);
     }
 
-    // A building the panels need, on the first spot near the town that takes it.
-    const place = (b) => {
-      if (s.buildings.some((x) => x.type === b)) return true;
-      const town = s.buildings.find((x) => x.type === 'townCentre') ?? s.buildings[0];
-      for (let r = 1; r < 40; r++) {
-        for (let y = town.y - r; y <= town.y + r; y++) {
-          for (let x = town.x - r; x <= town.x + r; x++) {
-            if (Math.max(Math.abs(x - town.x), Math.abs(y - town.y)) !== r) continue;
-            if (session.command({ t: 'place', b, x, y }).ok) return true;
-          }
-        }
-      }
-      notes.push(`no place for ${b}`);
-      return false;
-    };
-    s.stock.mudbrick += 200;
-    s.stock.wood += 120;
-    s.stock.reeds += 120;
-    for (const b of ['dock', 'expeditionOffice', 'shrine', 'scribes', 'nilometer']) place(b);
-    for (let d = 0; d < 80; d++) {
+    supply();
+    // Two discoveries are learnt, so that the knowledge panel shows what is known beside what is not.
+    s.knowledge.points = Math.max(s.knowledge.points, 110);
+    session.command({ t: 'research', d: 'nilometer' });
+    session.command({ t: 'research', d: 'recordKeeping' });
+    for (const b of ['dock', 'shrine', 'scribes', 'nilometer']) ensure(b);
+    for (let d = 0; d < 80 && s.outcome !== 'lost'; d++) {
       answerCards();
       fastForward(session, 1);
     }
@@ -213,12 +277,20 @@ function growTown(page, years) {
 
     session.command({ t: 'order', partner: 'abu', good: 'grain', mode: 'export', amount: 200 });
     session.command({ t: 'order', partner: 'delta', good: 'wood', mode: 'import', amount: 30 });
-    s.knowledge.points = Math.max(s.knowledge.points, 70);
+    s.knowledge.points = Math.max(s.knowledge.points, 34);
     s.stock.rations = Math.max(s.stock.rations, 80);
-    s.events.requests.push({ id: 'residenceGrain', good: 'grain', n: 120, dueDay: s.day + 46, state: 'open' });
+    s.events.requests.push({
+      id: 'residenceGrain',
+      good: 'grain',
+      n: 120,
+      dueDay: s.day + 46,
+      state: 'open',
+    });
+    // Any command makes the session tell the screen that the game has changed.
     session.command({ t: 'callUp', mode: s.labour.callUp });
     return {
       notes,
+      outcome: s.outcome,
       year: Math.floor(s.day / 365) + 1,
       people: Math.floor(s.people),
       buildings: s.buildings.length,
@@ -257,6 +329,24 @@ function runToFloodReport(page) {
   });
 }
 
+/**
+ * An expedition office needs the standing of a town, which takes longer than this script plays. So
+ * that the expeditions can be seen with their buttons, the last picture is taken with the shrine
+ * or another spare building renamed an expedition office in the game's state. No day is played after it: the game is thrown
+ * away with the page.
+ */
+function giveOffice() {
+  const { session } = window.__nileApp.services;
+  const s = session.state();
+  if (!s.buildings.some((b) => b.type === 'expeditionOffice')) {
+    const spare = ['shrine', 'cemetery', 'market', 'potter', 'brickyard', 'reedCutter', 'storehouse'];
+    const stand = s.buildings.find((b) => spare.includes(b.type) && b.built >= 1);
+    if (stand) stand.type = 'expeditionOffice';
+  }
+  s.stock.rations = Math.max(s.stock.rations, 70);
+  session.command({ t: 'callUp', mode: s.labour.callUp });
+}
+
 /** Closes whatever sheet is open. */
 async function clear(page) {
   for (let i = 0; i < 3; i++) {
@@ -277,21 +367,22 @@ async function scrollTo(page, selector) {
   await page.evaluate((sel) => {
     const body = document.querySelector('.sheet-body');
     const target = body?.querySelector(sel);
-    if (body && target) body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+    if (body && target)
+      body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
   }, selector);
 }
 
 /**
- * The pictures, in the order they are taken. Each opens a sheet; an entry of `then` takes a second
+ * The pictures, in the order they are taken. Each opens a sheet; an entry of `lower` takes a second
  * picture after scrolling to a part further down, since a panel is longer than a phone.
  */
 const SHOTS = {
-  calendar: { open: (page) => page.locator('[data-point="chip.season"]').tap(), then: '.p-floods' },
-  labour: { open: (page) => page.locator('[data-point="chip.people"]').tap(), then: '[data-call-up]' },
-  stores: { open: (page) => page.locator('[data-point="chip.food"]').tap(), then: '[data-store="goods"]' },
-  maat: { open: (page) => page.locator('[data-point="chip.maat"]').tap(), then: '[data-act="festival"]' },
-  knowledge: { open: (page) => more(page, 'knowledge'), then: '[data-discovery]:nth-child(3)' },
-  trade: { open: (page) => more(page, 'trade'), then: '[data-expedition]' },
+  calendar: { open: (page) => page.locator('[data-point="chip.season"]').tap(), lower: '.p-floods' },
+  labour: { open: (page) => page.locator('[data-point="chip.people"]').tap(), lower: '[data-call-up]' },
+  stores: { open: (page) => page.locator('[data-point="chip.food"]').tap(), lower: '[data-store="goods"]' },
+  maat: { open: (page) => page.locator('[data-point="chip.maat"]').tap(), lower: '[data-act="festival"]' },
+  knowledge: { open: (page) => more(page, 'knowledge'), lower: '[data-discovery]:nth-child(3)' },
+  trade: { open: (page) => more(page, 'trade'), lower: '[data-expedition]' },
   goals: { open: (page) => page.locator('[data-point="chip.goals"]').tap() },
   log: { open: (page) => more(page, 'log') },
   card: {
@@ -300,6 +391,13 @@ const SHOTS = {
     after: (page) => page.locator('[data-option]:not([disabled])').last().tap(),
   },
   flood: { open: runToFloodReport },
+  expeditions: {
+    async open(page) {
+      await page.evaluate(giveOffice);
+      await more(page, 'trade');
+      await scrollTo(page, '[data-expedition]');
+    },
+  },
 };
 
 async function runSize(browser, size, problems) {
@@ -310,6 +408,8 @@ async function runSize(browser, size, problems) {
     isMobile: true,
   });
   const page = await context.newPage();
+  // A control that is not there should fail a picture soon, not hold up the rest.
+  page.setDefaultTimeout(10_000);
   page.on('pageerror', (err) => problems.push(`${size.name}: ${err.message}`));
   page.on('console', (msg) => {
     if (msg.type() === 'error') problems.push(`${size.name}: ${msg.text()}`);
@@ -320,9 +420,17 @@ async function runSize(browser, size, problems) {
   await startMission(page);
   const town = await growTown(page, YEARS);
   console.log(`${size.name}: ${JSON.stringify(town)}`);
+  if (town.outcome === 'lost')
+    throw new Error('The settlement did not last: there is nothing to take pictures of.');
   await settle(page, 600);
 
-  const shoot = (name) => page.screenshot({ path: resolve(OUT, `${size.name}-${name}.png`) });
+  // On the tall screen only the sheet is of interest: the picture is cut to it.
+  const shoot = (name) => {
+    const path = resolve(OUT, `${size.name}-${name}.png`);
+    return size.name === 'long'
+      ? page.locator('.sheet').last().screenshot({ path })
+      : page.screenshot({ path });
+  };
   for (const [name, shot] of Object.entries(SHOTS)) {
     if (ONLY && !ONLY.includes(name)) continue;
     if (!ONLY && size.name === 'landscape' && !LANDSCAPE_SHOTS.includes(name)) continue;
@@ -330,8 +438,8 @@ async function runSize(browser, size, problems) {
       await shot.open(page);
       await settle(page, 500);
       await shoot(name);
-      if (shot.then && size.name !== 'long') {
-        await scrollTo(page, shot.then);
+      if (shot.lower && size.name !== 'long') {
+        await scrollTo(page, shot.lower);
         await settle(page, 250);
         await shoot(`${name}-2`);
       }

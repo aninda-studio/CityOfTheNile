@@ -131,6 +131,7 @@
 }
 
 .m-entry-name {
+  margin: 0;
   font-size: var(--t-body);
   font-weight: 700;
 }
@@ -292,6 +293,7 @@
 
 .m-pair > .btn {
   padding: 4px 8px;
+  font-size: var(--t-small);
 }
 
 /* ---------------------------------------------------------------- difficulty */
@@ -320,6 +322,8 @@
 .m-cards {
   display: grid;
   row-gap: 12px;
+  margin-bottom: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -919,6 +923,7 @@ html.reduced-motion .m-ring {
   }
 
   .m-diff > .m-note {
+    max-width: none;
     min-height: 0;
   }
 
@@ -940,6 +945,11 @@ html.reduced-motion .m-ring {
 
   .sheet[data-sheet="history"] {
     width: min(480px, 60%);
+  }
+
+  /* The question before leaving is short: it sits at the foot of the screen and is no taller than it needs. */
+  .sheet.sheet-compact[data-sheet="pause"] {
+    top: auto;
   }
 
   .sheet[data-sheet="pause"] .row-for {

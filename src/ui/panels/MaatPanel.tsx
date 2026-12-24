@@ -31,7 +31,12 @@ function PartRow({ part }: { part: Part }) {
   const way = wayOf(part.amount);
   return (
     <li class={`p-part p-part-${way}`} data-maat-part={part.id}>
-      <Glyph id={way === 'up' ? 'plus' : way === 'down' ? 'minus' : 'steady'} size={18} />
+      {way === 'none' ? (
+        // Neither a plus nor a minus: a small ring, since a dash would read as "less".
+        <span class="p-part-dot" aria-hidden="true" />
+      ) : (
+        <Glyph id={way === 'up' ? 'plus' : 'minus'} size={18} />
+      )}
       <span class="p-part-words">
         <span class="p-part-name">{t(`maat.${part.id}`)}</span>
         <span class="p-part-why">{t(`panel.maat.${part.id}.${way}`)}</span>
@@ -103,7 +108,9 @@ export function MaatPanel({ services, close }: PanelProps) {
         </ul>
       </Section>
       <Festival services={services} view={view} />
-      <Note>{t('note.maat')}</Note>
+      <Section title={t('panel.maat.about')}>
+        <Note>{t('note.maat')}</Note>
+      </Section>
     </Sheet>
   );
 }
