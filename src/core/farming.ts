@@ -55,11 +55,14 @@ function slowStep(day: number, rate: number): number {
   return Math.floor((day + 1) * rate) - Math.floor(day * rate);
 }
 
-/** True if this field tile can be sown today: bare, out of the water, damp enough and early enough. */
+/**
+ * True if this field tile can be sown today: bare, out of the water, damp enough and early enough.
+ * A field bears one crop a year, as the flooded land of Egypt did: stubble is not sown again, and
+ * becomes bare ground at the new year.
+ */
 export function isSowable(map: MapState, tile: number, doy: number): boolean {
   if (map.crop[tile] === Crop.None || doy > SOW_LAST_DAY) return false;
-  const stage = map.cropStage[tile];
-  if (stage !== Empty && stage !== Stubble) return false;
+  if (map.cropStage[tile] !== Empty) return false;
   return map.water[tile] === 0 && map.wet[tile] >= K.sowMoisture;
 }
 
@@ -76,8 +79,8 @@ export function fieldCounts(s: GameState): FieldCounts {
     const stage = cropStage[i];
     if (stage === Ripe) counts.ripe += 1;
     else if (stage === Sown || stage === Growing) counts.growing += 1;
-    // The same test as `isSowable`, for a tile already known to be a bare field.
-    else if (sowing && water[i] === 0 && wet[i] >= damp) counts.sowable += 1;
+    // The same test as `isSowable`, for a tile already known to be a field.
+    else if (stage === Empty && sowing && water[i] === 0 && wet[i] >= damp) counts.sowable += 1;
   }
   return counts;
 }

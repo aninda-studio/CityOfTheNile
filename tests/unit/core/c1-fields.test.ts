@@ -133,11 +133,14 @@ describe('fields: sowing', () => {
     expect(countStage(late, Sown)).toBe(0);
   });
 
-  it('sows stubble again if the season still allows it', () => {
-    const l = farm(1);
-    setCrop(l, field(l), Stubble, 0, 0);
+  it('bears one crop a year: stubble is not sown again, however early and damp', () => {
+    const l = farm(2);
+    setCrop(l, field(l, 0), Stubble, 0, 0);
+    expect(isSowable(l.s.map, field(l, 0), 10)).toBe(false);
+    expect(isSowable(l.s.map, field(l, 1), 10)).toBe(true);
     farmDay(l, 10);
-    expect(l.s.map.cropStage[field(l)]).toBe(Sown);
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Stubble);
+    expect(l.s.map.cropStage[field(l, 1)]).toBe(Sown);
   });
 
   it('sows only as many tiles as the hands can manage, and carries the rest of the day over', () => {
@@ -452,10 +455,12 @@ describe('fields: the water in the soil is all that counts', () => {
 
   it('gives the same crop whatever grew there before', () => {
     const l = farm(2);
-    // One tile has borne a crop to stubble this year; its neighbour has lain bare.
+    // One tile bore a crop last year (its stubble was cleared at the new year); its neighbour lay bare.
     setCrop(l, field(l, 0), Stubble, 0, 0);
+    newYearFarming(l.s);
     expect(yieldIfSown(l.s.map, field(l, 0))).toBe(yieldIfSown(l.s.map, field(l, 1)));
     farmDay(l, 10);
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Sown);
     expect(l.s.map.cropYield[field(l, 0)]).toBe(l.s.map.cropYield[field(l, 1)]);
   });
 
@@ -497,9 +502,10 @@ describe('fields: the year', () => {
     setCrop(l, field(l, 2), Ripe, 110);
     setCrop(l, field(l, 3), Stubble, 0, 0);
     l.s.map.wet[field(l, 4)] = 0;
-    expect(fieldCounts(l.s)).toEqual({ fields: 10, sowable: 6, growing: 2, ripe: 1 });
-    // (6 * 2 + 1 * 4) / 15 + 2 * 0.02, rounded up.
-    expect(fieldDemand(l.s)).toBe(2);
+    // The stubble tile has borne its crop for the year and the dry tile cannot be sown: five are left.
+    expect(fieldCounts(l.s)).toEqual({ fields: 10, sowable: 5, growing: 2, ripe: 1 });
+    // (5 * 2 + 1 * 4) / 15 + 2 * 0.02, rounded up.
+    expect(fieldDemand(l.s)).toBe(1);
   });
 
   it('sows, grows and harvests a whole crop with the hands of a small village', () => {

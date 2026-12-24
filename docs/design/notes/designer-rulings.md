@@ -114,6 +114,8 @@ The design gave every field a fertility that crops used up and the flood restore
 - **Soil fertility is removed from the game**: from the state, the rules, the views, the lenses and the text. The yield of a field depends on how wet its soil is when it is sown, and on nothing else in the ground.
 - A field can be sown only where the soil is moist enough: where the flood stood, or beside a canal that carried water. This rule already exists and is now the whole rule.
 - The lenses are: flood, water and reach.
+- **One crop a year.** A field that has been harvested is not sown again until the next flood has passed (ruled on 24 December 2026, when the engineer who removed fertility found that an early field could be sown twice). The research speaks of one crop a year on the flooded land.
+- **The ground soaks slowly** (accepted from the same engineer): a covered tile gains moisture day by day and is soaked through after about twenty days, so that ground the flood only brushed bears less.
 
 ### 3. Homes
 
