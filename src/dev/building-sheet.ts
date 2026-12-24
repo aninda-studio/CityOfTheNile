@@ -4,17 +4,22 @@
 // dev-buildings.html and photographed by scripts/dev/shot-buildings.mjs; it is not part of the game.
 //
 // To show more buildings, add their types to GROUPS (one picture per group) and, if they should be
-// judged beside their neighbours, to a scene in SCENES. Nothing else needs to change.
+// judged beside their neighbours, to a scene in SCENES. Nothing else needs to change. The great works
+// have their own pictures: each one rising (`work-<type>`), finished at tile 64, at the far zoom, after
+// a flood, and beside ordinary buildings for scale (SCALE_SCENES).
 import {
   type BuildingSprite,
   buildingHeight,
   drawBuilding,
   drawIcon,
   drawnBuildings,
+  greatWorks,
   type IconId,
+  workStageAt,
 } from '../art';
 import { PAL } from '../art/palette';
 import { BUILD_ORDER, BUILDINGS } from '../content/buildings';
+import { MONUMENTS } from '../content/monuments';
 import { type BuildingId, GOOD_IDS } from '../core/types';
 
 interface Group {
@@ -66,6 +71,10 @@ interface Scene {
   soilEnd: number;
   /** The road: its row and the columns it runs between. */
   road: readonly [row: number, from: number, to: number];
+  /** Shown once only, not enlarged as well: for scenes too wide to fit three times. */
+  plain?: boolean;
+  /** Tiles of open ground kept above the scene for what rises over its north edge (1 if not given). */
+  sky?: number;
   lots: Lot[];
 }
 
@@ -128,6 +137,84 @@ const SCENES: Scene[] = [
       ['guardPost', 13, 8],
     ],
   },
+];
+
+/** The great works beside ordinary buildings, to judge their scale. Every work is shown finished. */
+const SCALE_SCENES: Scene[] = [
+  {
+    id: 'works-scale-desert',
+    title: 'Great works on the desert edge beside ordinary buildings, tile 32',
+    w: 43,
+    h: 15,
+    riverEnd: 0,
+    soilEnd: 0,
+    road: [14, 0, 43],
+    plain: true,
+    lots: [
+      ['pyramid', 1, 2],
+      ['stepPyramid', 14, 6],
+      ['house', 14, 3, 2, 0],
+      ['house', 16, 3, 3, 1],
+      ['house', 18, 3, 5, 2],
+      ['granary', 20, 2],
+      ['sunTemple', 23, 6],
+      ['temple', 30, 1],
+      ['cemetery', 35, 3],
+      ['mastaba', 30, 11],
+      ['shrine', 35, 8],
+      ['house', 38, 8, 1, 3],
+      ['rockTomb', 39, 11],
+      ['well', 34, 12],
+      ['quarry', 39, 3],
+    ],
+  },
+  {
+    id: 'works-scale-town',
+    title: 'Great works in the town beside ordinary buildings, tile 32',
+    w: 36,
+    h: 14,
+    riverEnd: 0,
+    soilEnd: 0,
+    road: [13, 0, 36],
+    plain: true,
+    sky: 2,
+    lots: [
+      ['greatTemple', 1, 3],
+      ['obelisks', 10, 11],
+      ['house', 10, 4, 2, 0],
+      ['house', 12, 4, 4, 1],
+      ['whiteWalls', 15, 7],
+      ['townCentre', 16, 2],
+      ['scribes', 20, 3],
+      ['temple', 23, 8],
+      ['house', 24, 4, 3, 2],
+      ['house', 26, 4, 5, 3],
+      ['market', 28, 8],
+      ['shrine', 28, 11],
+      ['storehouse', 31, 10],
+      ['house', 31, 6, 1, 0],
+      ['guardPost', 34, 9],
+    ],
+  },
+];
+
+/** The points of a great work's progress shown on the sheet. */
+const WORK_STEPS = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1] as const;
+/** The finished works at tile 64, shared between pictures so that none grows too large to read. */
+const WORKS_NEAR: readonly (readonly BuildingId[])[] = [
+  ['pyramid', 'greatTemple'],
+  ['stepPyramid', 'sunTemple', 'whiteWalls'],
+  ['mastaba', 'rockTomb', 'obelisks'],
+];
+
+/** Works shown part-built at tile 64, to judge the detail of their building sites. */
+const MID_NEAR: readonly (readonly [BuildingId, number])[] = [
+  ['mastaba', 0.9],
+  ['rockTomb', 0.6],
+  ['obelisks', 0.3],
+  ['whiteWalls', 0.6],
+  ['sunTemple', 0.75],
+  ['stepPyramid', 0.6],
 ];
 
 /** Pictures the building sites are spread over, so that none grows too tall to read. */
@@ -234,6 +321,11 @@ function strip(
   let px = x + MARGIN;
   for (const s of sprites) {
     for (const tile of tiles) {
+      if (s.type === 'rockTomb') {
+        // a rock tomb is only ever built on rock
+        c.fillStyle = PAL.rock;
+        c.fillRect(px - MARGIN / 2, y, s.w * tile + MARGIN, h);
+      }
       c.save();
       c.translate(px, y + h - MARGIN - s.h * tile);
       drawBuilding(c, s, tile, 0);
@@ -375,7 +467,7 @@ function sceneGround(c: CanvasRenderingContext2D, scene: Scene, tile: number): v
 /** A patch of town at tile 32, once as the phone shows it and once enlarged pixel for pixel. */
 function street(scene: Scene, drawn: ReadonlySet<BuildingId>): void {
   const tile = 32;
-  const top = tile;
+  const top = tile * (scene.sky ?? 1);
   const [small, sc] = canvasOf(scene.w * tile, scene.h * tile + top);
   sc.fillStyle = PAL.sandDark;
   sc.fillRect(0, 0, small.width, top);
@@ -387,6 +479,15 @@ function street(scene: Scene, drawn: ReadonlySet<BuildingId>): void {
       return a[2] + BUILDINGS[a[0]].h - (b[2] + BUILDINGS[b[0]].h);
     });
   lots.forEach(([type, x, y, level, variant], i) => {
+    if (type === 'rockTomb') {
+      sc.fillStyle = PAL.rock;
+      sc.fillRect(
+        (x - 1) * tile,
+        (y - 2) * tile,
+        (BUILDINGS[type].w + 2) * tile,
+        (BUILDINGS[type].h + 2) * tile,
+      );
+    }
     sc.save();
     sc.translate(x * tile, y * tile);
     drawBuilding(
@@ -397,11 +498,91 @@ function street(scene: Scene, drawn: ReadonlySet<BuildingId>): void {
     );
     sc.restore();
   });
+  if (scene.plain) {
+    section(scene.id, scene.title, small);
+    return;
+  }
   const [canvas, c] = canvasOf(small.width * 3 + MARGIN, small.height * 2);
   c.drawImage(small, 0, 0);
   c.imageSmoothingEnabled = false;
   c.drawImage(small, small.width + MARGIN, 0, small.width * 2, small.height * 2);
   section(scene.id, scene.title, canvas);
+}
+
+/** A great work at a chosen point of its progress, in the stage that progress falls in. */
+function workSprite(type: BuildingId, progress: number, over: Partial<BuildingSprite> = {}): BuildingSprite {
+  const last = (MONUMENTS[type]?.stages.length ?? 1) - 1;
+  const stage = progress >= 1 ? last : workStageAt(type, progress);
+  return spriteOf(type, { progress, built: progress, stage, active: progress >= 1, ...over });
+}
+
+/** One great work rising: a card for each point of its progress, named by the stage it is in. */
+function workCards(type: BuildingId): Card[] {
+  return WORK_STEPS.map((progress) => {
+    const sprite = workSprite(type, progress);
+    const key = progress >= 1 ? 'finished' : (MONUMENTS[type]?.stages[sprite.stage]?.key ?? '');
+    return { title: `${Math.round(progress * 100)}% ${key}`, sand: [sprite], soil: [], tiles: [32] };
+  });
+}
+
+/** Every great work rising at tile 32, finished at tile 64, small at the far zoom and after a flood. */
+function works(types: readonly BuildingId[]): void {
+  for (const type of types) flow(`work-${type}`, `Great work: ${type}, rising, tile 32`, workCards(type));
+  WORKS_NEAR.forEach((group, i) => {
+    const cards = group
+      .filter((type) => types.includes(type))
+      .map((type) => ({ title: `${type}, finished`, sand: [workSprite(type, 1)], soil: [], tiles: [64] }));
+    if (cards.length > 0) flow(`works-64-${i + 1}`, `Great works finished, tile 64 (${i + 1})`, cards);
+  });
+  flow(
+    'works-mid-64',
+    'Great works under way, tile 64',
+    MID_NEAR.filter(([type]) => types.includes(type)).map(([type, progress]) => ({
+      title: `${type} at ${Math.round(progress * 100)}%`,
+      sand: [workSprite(type, progress)],
+      soil: [],
+      tiles: [64],
+    })),
+  );
+  flow('works-near', 'Great works at tile 96, the closest zoom', [
+    {
+      title: 'rockTomb, obelisks (finished and rising), mastaba',
+      sand: [
+        workSprite('rockTomb', 1),
+        workSprite('obelisks', 1),
+        workSprite('obelisks', 0.6),
+        workSprite('mastaba', 1),
+      ],
+      soil: [],
+      tiles: [96],
+    },
+  ]);
+  flow(
+    'works-far',
+    'Great works finished and half built, tile 14 and tile 20 (not enlarged)',
+    types.map((type) => ({
+      title: type,
+      sand: [workSprite(type, 1), workSprite(type, 0.5)],
+      soil: [],
+      tiles: [14, 20],
+    })),
+  );
+  flow(
+    'works-looks',
+    'Great works: idle, damaged while building, ruinous',
+    types
+      .filter((type) => BUILDINGS[type].w <= 8)
+      .map((type) => ({
+        title: type,
+        sand: [
+          workSprite(type, 1, { active: false }),
+          workSprite(type, 0.6, { hp: 45 }),
+          workSprite(type, 1, { hp: 15 }),
+        ],
+        soil: [],
+        tiles: [32],
+      })),
+  );
 }
 
 /** The six buildings whose working, idle, damaged and ruinous looks are shown side by side. */
@@ -509,7 +690,8 @@ function bounds(
   s: BuildingSprite,
   tile: number,
 ): { l: number; t: number; r: number; b: number; data: Uint8ClampedArray } {
-  const pad = tile * 2;
+  // room all round for what strays outside; more above for a work that rises high
+  const pad = tile * Math.max(2, Math.ceil(buildingHeight(s.type, s.level)) + 1);
   const [canvas, c] = canvasOf(s.w * tile + pad * 2, s.h * tile + pad * 2);
   c.translate(pad, pad);
   drawBuilding(c, s, tile, 0);
@@ -546,18 +728,33 @@ function statesOf(type: BuildingId): BuildingSprite[] {
   return out;
 }
 
+/** Every look of one great work that the renderer may ask for: each step of progress, idle, flooded. */
+function workStatesOf(type: BuildingId): BuildingSprite[] {
+  const out: BuildingSprite[] = [];
+  for (let step = 0; step <= 16; step++) out.push(workSprite(type, step / 16, { variant: step % 4 }));
+  out.push(workSprite(type, 1, { active: false, variant: 1 }));
+  out.push(workSprite(type, 1, { hp: 15, variant: 2 }));
+  out.push(workSprite(type, 0.5, { hp: 45 }));
+  // a stage that has only just begun, while the progress shown still lags behind it
+  const stages = MONUMENTS[type]?.stages.length ?? 1;
+  for (let stage = 1; stage < stages; stage++) out.push(workSprite(type, 0, { stage }));
+  return out;
+}
+
 /** How far a drawing may overhang its footprint at the sides and the south, in tiles. */
 const OVERHANG = 0.15;
 
 /** Check the drawing contract: stay inside the footprint and the declared rise; same input, same picture. */
-function audit(drawn: readonly BuildingId[]): string[] {
+function audit(drawn: readonly BuildingId[], worksDrawn: readonly BuildingId[]): string[] {
   const problems: string[] = [];
   const rises: string[] = [];
-  for (const type of drawn) {
+  for (const type of [...drawn, ...worksDrawn]) {
+    const work = worksDrawn.includes(type);
     const highest = new Map<number, number>();
-    for (const s of statesOf(type)) {
-      const name = `${type} L${s.level} v${s.variant} built ${s.built} hp ${s.hp} progress ${s.progress}`;
-      for (const tile of [32, 64, 14]) {
+    for (const s of work ? workStatesOf(type) : statesOf(type)) {
+      const name = `${type} L${s.level} v${s.variant} built ${s.built} hp ${s.hp} stage ${s.stage} progress ${s.progress}`;
+      // the largest works are checked at two sizes only, to keep the sheet quick to load
+      for (const tile of work && s.w > 8 ? [32, 14] : [32, 64, 14]) {
         const box = bounds(s, tile);
         const rise = buildingHeight(type, s.level);
         if (-box.t > rise + 1 / tile)
@@ -595,6 +792,9 @@ function main(): void {
     if (cards.length > 0) flow(`group-${group.id}`, group.title, cards);
   }
   for (const scene of SCENES) street(scene, has);
+  const greats = greatWorks();
+  works(greats);
+  for (const scene of SCALE_SCENES) street(scene, new Set([...drawn, ...greats]));
   flow('looks', 'Working, idle, damaged and ruinous', lookCards(has));
   icons();
   const states = [...(has.has('dateGrove') ? [growthCard()] : []), ...stateCards(drawn)];
@@ -613,7 +813,7 @@ function main(): void {
       tiles: [96],
     },
   ]);
-  const problems = audit(drawn);
+  const problems = audit(drawn, greats);
   const out = document.getElementById('problems');
   if (out) out.textContent = problems.join('\n');
   const sections = [...document.querySelectorAll('section')].map((el) => el.id);

@@ -156,7 +156,10 @@ export function drawPeak(s: GameState, ctx: SimContext, year: number): number {
   const scripted = flood.script?.[year - 1];
   if (scripted !== undefined) return scripted;
   const spread = flood.spread * K.diffFloodSpread[DIFF_INDEX[s.difficulty]];
-  const raw = flood.mean + spread * randNormal(s);
+  // Good and lean years come in runs: part of last year's departure from the mean carries over.
+  const r = K.floodPersistence;
+  const last = year <= 1 ? flood.mean : s.flood.peak;
+  const raw = flood.mean + r * (last - flood.mean) + spread * Math.sqrt(1 - r * r) * randNormal(s);
   return Math.round(Math.min(K.floodMax, Math.max(K.floodMin, raw)) * 10) / 10;
 }
 

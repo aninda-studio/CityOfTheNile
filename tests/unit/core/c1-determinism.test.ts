@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Determinism (technical design 3) and the day step (4): the same seed and the same commands give the
+// same game, a new game is laid out the same way every time, and the new year does its work.
+import { describe, expect, it } from 'vitest';
+import { CONTENT } from '../../../src/content';
+import { dayOfYear, yearOf } from '../../../src/core/calendar';
+import { K } from '../../../src/core/constants';
+import { needMet } from '../../../src/core/housing';
+import { serialize } from '../../../src/core/save';
+import { type Game, newGame, stepDay } from '../../../src/core/sim';
+import { CropStage, Feature, type GameState, Terrain } from '../../../src/core/types';
+import { villagePlayer } from './helpers';
+
+/** Plays the scripted village for a number of days and returns the game as saved text. */
+function playVillage(days: number, seed?: number): string {
+  const { state: s, ctx } = newGame(CONTENT, 'dev', 'standard', seed);
+  const play = villagePlayer({ s, ctx });
+  for (let day = 0; day < days; day++) {
+    play();
+    stepDay(s, ctx);
+  }
+  return serialize(s);
+}
+
+function stepUntil(game: Game, test: (s: GameState) => boolean): void {
+  do stepDay(game.state, game.ctx);
+  while (!test(game.state));
+}
+
+describe('the same seed and the same commands', () => {
+  it('give the same serialised state after three years', () => {
+    const first = playVillage(3 * K.daysPerYear);
+    const second = playVillage(3 * K.daysPerYear);
+    expect(second).toBe(first);
+    // The run was a real game, not an empty valley.
+    const s = JSON.parse(first);
+    expect(s.people).toBeGreaterThan(40);
+    expect(s.buildings.length).toBeGreaterThan(15);
+    expect(s.stats.years).toHaveLength(3);
+  });
+
+  it('give a different game with a different seed', () => {
+    expect(playVillage(40, 7)).not.toBe(playVillage(40, 8));
+  });
+});
+
+describe('a new game', () => {
+  it('is the same every time, and takes the seed of the mission unless given one', () => {
+    const a = newGame(CONTENT, 'dev', 'standard');
+    const b = newGame(CONTENT, 'dev', 'standard');
+    expect(serialize(a.state)).toBe(serialize(b.state));
+    const mission = CONTENT.missions.find((m) => m.id === 'dev');
+    expect(a.state.seed).toBe(mission?.seed);
+    expect(newGame(CONTENT, 'dev', 'standard', 99).state.seed).toBe(99);
+    expect(() => newGame(CONTENT, 'nowhere', 'standard')).toThrow(/Unknown mission/);
+  });
+
+  it('begins on day 95 with the first flood ebbing and the land wet and silted', () => {
+    const { state: s } = newGame(CONTENT, 'dev', 'standard');
+    expect(s.day).toBe(95);
+    expect(s.flood.peak).toBeGreaterThanOrEqual(K.floodMin);
+    expect(s.flood.level).toBeGreaterThan(K.lowWater);
+    expect(s.flood.level).toBeLessThan(s.flood.peak);
+    let silted = 0;
+    let soaked = 0;
+    for (let i = 0; i < s.map.terrain.length; i++) {
+      if (s.map.terrain[i] !== Terrain.Soil) continue;
+      if (s.map.fert[i] > 70) silted += 1;
+      if (s.map.wet[i] >= K.sowMoisture) soaked += 1;
+    }
+    expect(silted).toBeGreaterThan(200);
+    expect(soaked).toBeGreaterThan(200);
+    expect(s.fx).toEqual([]);
+    expect(s.maat.value).toBe(K.maatStart);
+    expect(s.outcome).toBe('playing');
+  });
+
+  it('has a finished town centre and finished huts for the first people, four to a hut, joined by road', () => {
+    const { state: s, ctx } = newGame(CONTENT, 'dev', 'standard');
+    const mission = ctx.mission;
+    const centre = s.buildings[0];
+    expect(centre).toMatchObject({ type: 'townCentre', built: 1, hp: 100 });
+    const homes = s.buildings.slice(1);
+    expect(homes).toHaveLength(Math.ceil(mission.start.people / 4));
+    let housed = 0;
+    for (const home of homes) {
+      expect(home).toMatchObject({ type: 'house', built: 1, level: 1, people: 4, hp: 100 });
+      housed += home.people ?? 0;
+      // Close by, on ground the flood is not standing on, with a road at the door.
+      expect(Math.abs(home.x - centre.x)).toBeLessThanOrEqual(12);
+      expect(Math.abs(home.y - centre.y)).toBeLessThanOrEqual(12);
+      let road = false;
+      for (let y = home.y - 1; y <= home.y + 2; y++) {
+        for (let x = home.x - 1; x <= home.x + 2; x++) {
+          const i = y * s.map.w + x;
+          const inside = x >= home.x && x < home.x + 2 && y >= home.y && y < home.y + 2;
+          if (inside) expect([s.map.bld[i], s.map.water[i]]).toEqual([home.id, 0]);
+          else if (s.map.feature[i] === Feature.Road) road = true;
+        }
+      }
+      expect(road).toBe(true);
+    }
+    expect(housed).toBe(mission.start.people);
+    expect(s.people).toBe(mission.start.people);
+    expect(s.homeless).toBe(0);
+    expect(s.nextId).toBe(s.buildings.length + 1);
+    expect(ctx.cache.byId.size).toBe(s.buildings.length);
+    expect(s.capacity.food).toBe(200);
+    expect(s.labour.workers).toBe(Math.floor(mission.start.people * K.workerShare));
+  });
+
+  it('gives every first home water and food from the first day', () => {
+    const { state: s, ctx } = newGame(CONTENT, 'dev', 'standard');
+    stepDay(s, ctx);
+    for (const home of s.buildings.slice(1)) {
+      expect(needMet(home, 'water')).toBe(true);
+      expect(needMet(home, 'food1')).toBe(true);
+    }
+    expect(s.people).toBe(ctx.mission.start.people);
+  });
+
+  it('scales the starting stores with the difficulty', () => {
+    const gentle = newGame(CONTENT, 'dev', 'gentle').state;
+    const standard = newGame(CONTENT, 'dev', 'standard').state;
+    const hard = newGame(CONTENT, 'dev', 'hard').state;
+    expect(standard.stock.grain).toBe(160);
+    expect(gentle.stock.grain).toBe(160 * K.diffStartStock[0]);
+    expect(hard.stock.grain).toBe(160 * K.diffStartStock[2]);
+    expect(hard.stock.gold).toBe(0);
+  });
+
+  it('settles on other valleys too', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const { state: s, ctx } = newGame(CONTENT, 'dev', 'hard', seed);
+      expect(s.people, `seed ${seed}`).toBe(ctx.mission.start.people);
+      stepDay(s, ctx);
+      const dry = s.buildings.filter((b) => b.type === 'house' && !needMet(b, 'water'));
+      expect(dry, `seed ${seed}`).toEqual([]);
+    }
+  });
+});
+
+describe('the day step', () => {
+  it('moves the calendar one day and leaves the effects of the day for the app to clear', () => {
+    const game = newGame(CONTENT, 'dev', 'standard');
+    game.state.fx.push({ k: 'card' });
+    stepDay(game.state, game.ctx);
+    expect(game.state.day).toBe(96);
+    expect(game.state.fx[0]).toEqual({ k: 'card' });
+  });
+
+  it('never lets the list of effects grow beyond 64, keeping the newest', () => {
+    const game = newGame(CONTENT, 'dev', 'standard');
+    for (let k = 0; k < 200; k++) game.state.fx.push({ k: 'harvest', tile: k });
+    stepDay(game.state, game.ctx);
+    expect(game.state.fx).toHaveLength(64);
+    expect(game.state.fx).toContainEqual({ k: 'harvest', tile: 199 });
+    expect(game.state.fx).not.toContainEqual({ k: 'harvest', tile: 0 });
+  });
+
+  it('does the work of the new year: the record, the counts, the flood, the stubble and the trade', () => {
+    const game = newGame(CONTENT, 'dev', 'standard');
+    const s = game.state;
+    stepUntil(game, (x) => dayOfYear(x.day) === K.daysPerYear - 1);
+    const firstPeak = s.flood.peak;
+    s.stats.harvestThisYear = 123;
+    s.stats.fieldsHarvestedThisYear = 45;
+    s.trade.orders.push({ partner: 'abu', good: 'grain', mode: 'import', amount: 50, done: 20 });
+    const field = s.map.terrain.indexOf(Terrain.Soil);
+    s.map.crop[field] = 1;
+    s.map.cropStage[field] = CropStage.Stubble;
+    s.map.floodDays[field] = 40;
+    const people = s.people;
+    const maat = Math.round(s.maat.value);
+    expect(s.flood.nextPeak).toBeGreaterThan(0);
+    const forecast = s.flood.nextPeak;
+
+    stepDay(s, game.ctx);
+    expect(yearOf(s.day)).toBe(2);
+    expect(s.stats.years).toEqual([
+      { year: 1, people, peak: firstPeak, harvest: 123, maat, hungerDays: s.stats.years[0]?.hungerDays },
+    ]);
+    expect(s.stats.harvestThisYear).toBe(0);
+    expect(s.stats.fieldsHarvestedThisYear).toBe(0);
+    expect(s.stats.hungerDaysThisYear).toBeLessThanOrEqual(1);
+    expect(s.flood.peak).toBe(forecast);
+    expect(s.flood.nextPeak).toBe(0);
+    expect(s.flood.history).toEqual([firstPeak]);
+    expect(s.flood.tally.year).toBe(2);
+    expect(s.map.floodDays[field]).toBe(0);
+    expect(s.map.cropStage[field]).toBe(CropStage.Empty);
+    expect(s.trade.orders[0]?.done).toBe(0);
+  });
+
+  it('counts the years without famine, and starts again after a hungry one', () => {
+    const game = newGame(CONTENT, 'dev', 'standard');
+    const s = game.state;
+    // Plenty in store: nobody goes hungry in the first year.
+    s.stock.grain = 5000;
+    s.capacity.food = 6000;
+    stepUntil(game, (x) => dayOfYear(x.day) === 0);
+    expect(s.stats.yearsWithoutFamine).toBe(1);
+    s.stats.hungerDaysThisYear = 3;
+    stepUntil(game, (x) => dayOfYear(x.day) === 0);
+    expect(s.stats.years[1]?.hungerDays).toBeGreaterThanOrEqual(3);
+    expect(s.stats.yearsWithoutFamine).toBe(0);
+  });
+
+  it('draws a flood for every year that follows the long record: about 15 cubits, in runs', () => {
+    const game = newGame(CONTENT, 'dev', 'standard', 4242);
+    const s = game.state;
+    // The granary is topped up each year so that the settlement lives on; only the river is watched.
+    for (let year = 0; year < 60; year++) {
+      s.stock.grain = 5000;
+      stepUntil(game, (x) => dayOfYear(x.day) === 0);
+    }
+    const peaks = [...s.flood.history, s.flood.peak];
+    expect(peaks).toHaveLength(61);
+    const mean = peaks.reduce((sum, p) => sum + p, 0) / peaks.length;
+    expect(Math.abs(mean - game.ctx.mission.flood.mean)).toBeLessThan(1);
+    for (const p of peaks) {
+      expect(p).toBeGreaterThanOrEqual(K.floodMin);
+      expect(p).toBeLessThanOrEqual(K.floodMax);
+    }
+    // Good and lean years come in runs: a year leans the way the year before it did.
+    let together = 0;
+    for (let k = 1; k < peaks.length; k++) together += (peaks[k] - mean) * (peaks[k - 1] - mean);
+    expect(together).toBeGreaterThan(0);
+  });
+});

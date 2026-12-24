@@ -17,7 +17,7 @@ import { updateKnowledge } from './knowledge';
 import { updateLabour } from './labour';
 import { updateMaat } from './maat';
 import { idx, inMap } from './map';
-import { findStartSite, generateMap, START_SITE_SIZE } from './mapgen';
+import { findStartSite, generateMap } from './mapgen';
 import { updateMonuments } from './monuments';
 import { updateObjectives } from './objectives';
 import { ensureCache, inReach, reachOfBuilding } from './pathing';

@@ -5,15 +5,17 @@
 import { CONTENT } from '../../../src/content';
 import { DEV_MISSION } from '../../../src/content/missions/dev';
 import { dayOfYear } from '../../../src/core/calendar';
+import { applyCommand, checkPlacement } from '../../../src/core/commands';
 import { QC } from '../../../src/core/constants';
 import { updateConstruction } from '../../../src/core/construction';
 import { updateProduction } from '../../../src/core/economy';
 import { updateFarming } from '../../../src/core/farming';
-import { newYearFlood, updateFlood } from '../../../src/core/flood';
+import { floodHeights, newYearFlood, updateFlood } from '../../../src/core/flood';
 import { updateHousing } from '../../../src/core/housing';
 import { updateLabour } from '../../../src/core/labour';
 import { createMap } from '../../../src/core/map';
-import { ensureCache } from '../../../src/core/pathing';
+import { ensureCache, reachOfTile } from '../../../src/core/pathing';
+import { buildingView, tileView } from '../../../src/core/selectors';
 import { emptyCache, emptyState, makeBuilding } from '../../../src/core/state';
 import {
   type Building,
@@ -270,4 +272,174 @@ export function bestTime(runs: number, work: () => void): number {
     best = Math.min(best, performance.now() - t0);
   }
   return best;
+}
+
+// ---------------------------------------------------------------- a scripted village (tests of play)
+
+export interface Spot {
+  x: number;
+  y: number;
+}
+
+/** True if the footprint keeps clear of roads and fields, and no building touches it, corners included. */
+function standsClear(map: MapState, x: number, y: number, w: number, h: number): boolean {
+  for (let ty = y - 1; ty <= y + h; ty++) {
+    for (let tx = x - 1; tx <= x + w; tx++) {
+      if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) continue;
+      const i = ty * map.w + tx;
+      const inside = tx >= x && tx < x + w && ty >= y && ty < y + h;
+      if (inside ? map.feature[i] === Feature.Road || map.crop[i] !== Crop.None : map.bld[i] !== 0)
+        return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * The nearest place to `near` where the building may stand, as a careful player would choose it: safe
+ * from the usual flood (unless `anyGround`), not far from a store, with water in reach for a home, and
+ * leaving roads, fields and a path round every building.
+ */
+export function findSpot(
+  l: Land,
+  type: BuildingId,
+  near: Spot,
+  within: number,
+  anyGround = false,
+): Spot | null {
+  const { s, ctx } = l;
+  const def = ctx.content.buildings[type];
+  let best: Spot | null = null;
+  let bestFar = Number.POSITIVE_INFINITY;
+  for (let y = Math.floor(near.y) - within; y <= Math.floor(near.y) + within; y++) {
+    for (let x = Math.floor(near.x) - within; x <= Math.floor(near.x) + within; x++) {
+      const far = Math.abs(x + def.w / 2 - near.x) + Math.abs(y + def.h / 2 - near.y);
+      if (far >= bestFar || !standsClear(s.map, x, y, def.w, def.h)) continue;
+      const check = checkPlacement(s, ctx, type, x, y);
+      if (!check.ok || check.warnings.includes('farFromStore')) continue;
+      if (!anyGround && check.warnings.includes('floodRisk')) continue;
+      if (type === 'house' && !tileView(s, ctx, x, y)?.waterInReach) continue;
+      best = { x, y };
+      bestFar = far;
+    }
+  }
+  return best;
+}
+
+/** Field tiles for a village: black land the river reaches even in a lean year, nearest the stores first. */
+export function fieldsNearStores(l: Land, most: number): number[] {
+  const { s, ctx } = l;
+  const map = s.map;
+  const floods = floodHeights(map);
+  const tiles: { tile: number; far: number }[] = [];
+  for (let tile = 0; tile < map.terrain.length; tile++) {
+    const far = reachOfTile(s, ctx, tile, 'store');
+    const free = map.bld[tile] === 0 && map.feature[tile] === Feature.None && map.crop[tile] === Crop.None;
+    // Ground that floods at 13 cubits or less is watered in all but the worst years.
+    if (map.terrain[tile] === Terrain.Soil && free && floods[tile] <= 13 && far < 65535 && far > 8)
+      tiles.push({ tile, far });
+  }
+  return tiles
+    .sort((a, b) => a.far - b.far || a.tile - b.tile)
+    .slice(0, most)
+    .map((t) => t.tile);
+}
+
+/** One thing the scripted villager means to build, from a day counted from the start of play. */
+interface Intent {
+  from: number;
+  type: BuildingId;
+  count: number;
+}
+
+/** Workplaces the villager switches off while the stores hold plenty of what they make. */
+const KEEP_AT_MOST: readonly [BuildingId, 'reeds' | 'mudbrick' | 'pottery', number][] = [
+  ['reedCutter', 'reeds', 80],
+  ['brickyard', 'mudbrick', 150],
+  ['potter', 'pottery', 40],
+];
+/** The second fishery rests while fish is plentiful, so that the granaries keep room for the harvest. */
+const FISH_PLENTY = 250;
+
+/**
+ * A scripted player for the development mission who founds a farming and fishing village: homes, two
+ * fisheries, a reed cutter, grain on the black land, a granary, a brickyard, a storehouse and a potter.
+ * Call the returned function once a day, before `stepDay`. It uses commands and views, as a player
+ * does: it reads a home's card and digs a well when the card says water is out of reach.
+ */
+export function villagePlayer(l: Land): () => void {
+  const { s, ctx } = l;
+  const town = s.buildings[0];
+  const centre: Spot = { x: town.x + 1.5, y: town.y + 1.5 };
+  const began = s.day;
+  const intents: Intent[] = [
+    { from: 0, type: 'fishery', count: 1 },
+    { from: 0, type: 'brickyard', count: 1 },
+    { from: 0, type: 'reedCutter', count: 1 },
+    { from: 0, type: 'house', count: 2 },
+    { from: 20, type: 'granary', count: 1 },
+    { from: 60, type: 'house', count: 3 },
+    { from: 80, type: 'storehouse', count: 1 },
+    { from: 100, type: 'potter', count: 1 },
+    { from: 150, type: 'fishery', count: 1 },
+    { from: 200, type: 'house', count: 3 },
+    { from: 300, type: 'house', count: 2 },
+  ];
+  let brickyardAt: Spot | null = null;
+  let fieldsPainted = false;
+  let wells = 0;
+
+  function build(type: BuildingId, near: Spot, within: number): boolean {
+    const spot = findSpot(l, type, near, within, type === 'brickyard');
+    if (!spot || !applyCommand(s, ctx, { t: 'place', b: type, x: spot.x, y: spot.y }).ok) return false;
+    if (type === 'brickyard') brickyardAt = spot;
+    return true;
+  }
+
+  /** The flood takes the brick pits by the river every year; they are dug again when it has gone. */
+  function rebuildBrickyard(): void {
+    if (!brickyardAt || s.buildings.some((b) => b.type === 'brickyard')) return;
+    applyCommand(s, ctx, { t: 'place', b: 'brickyard', x: brickyardAt.x, y: brickyardAt.y });
+  }
+
+  function minding(): void {
+    for (const [type, good, most] of KEEP_AT_MOST) {
+      const b = s.buildings.find((x) => x.type === type && x.built >= 1);
+      if (b && !b.paused && s.stock[good] > most) applyCommand(s, ctx, { t: 'pause', id: b.id, paused: true });
+      if (b?.paused && s.stock[good] < most / 2) applyCommand(s, ctx, { t: 'pause', id: b.id, paused: false });
+    }
+    const second = s.buildings.filter((x) => x.type === 'fishery')[1];
+    if (second && !second.paused && s.stock.fish > FISH_PLENTY)
+      applyCommand(s, ctx, { t: 'pause', id: second.id, paused: true });
+    if (second?.paused && s.stock.fish < FISH_PLENTY / 2)
+      applyCommand(s, ctx, { t: 'pause', id: second.id, paused: false });
+  }
+
+  /** Reads the homes' cards every ten days and digs a well by the first home that asks for water. */
+  function wellsWhereAsked(): void {
+    if ((s.day - began) % 10 !== 0 || wells >= 4 || s.buildings.some((b) => b.type === 'well' && b.built < 1))
+      return;
+    for (const b of s.buildings) {
+      if (b.type !== 'house' || buildingView(s, ctx, b.id)?.advice?.key !== 'line.adviceWater') continue;
+      if (build('well', { x: b.x + 1, y: b.y + 1 }, 4)) wells += 1;
+      return;
+    }
+  }
+
+  return () => {
+    const day = s.day - began;
+    if (day === 0)
+      applyCommand(s, ctx, { t: 'priority', order: ['food', 'building', 'services', 'crafts', 'works'] });
+    for (const intent of intents) {
+      if (intent.count > 0 && day >= intent.from && build(intent.type, centre, 12)) intent.count -= 1;
+    }
+    // The fields are marked out once the first buildings have taken their places on the bank.
+    if (!fieldsPainted && intents[2].count === 0) {
+      applyCommand(s, ctx, { t: 'paint', tool: 'grain', tiles: fieldsNearStores(l, 100) });
+      fieldsPainted = true;
+    }
+    rebuildBrickyard();
+    minding();
+    wellsWhereAsked();
+  };
 }

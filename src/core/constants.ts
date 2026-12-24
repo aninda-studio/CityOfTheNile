@@ -21,6 +21,7 @@ export const K = {
   fallEnd: 118, // day it is back at low water
   floodMin: 9,
   floodMax: 21,
+  floodPersistence: 0.4, // how much of last year's departure from the mean carries into this year's peak
   dikeHeight: 5, // a sound dike holds water up to its ground height plus this
   dikeBreachDamage: 34, // condition lost per day while overtopped
   canalBed: 6, // a canal's bed lies this far below the ground it was dug through

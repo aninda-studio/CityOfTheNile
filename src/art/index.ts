@@ -15,8 +15,10 @@
 //    same picture.
 //
 // Buildings are drawn by the group modules in `buildings/`; this file only looks the type up and lets
-// `buildings/site.ts` dress the drawing as a site, as damaged or as idle. Icons are framed by
-// `icons.ts`. The ground, water, trees, people and boats still come from the stand-ins in `fallback.ts`.
+// `buildings/site.ts` dress the drawing as a site, as damaged or as idle. The great works
+// (`buildings/works.ts`) are the exception: they show their own stages as they rise. Icons are framed
+// by `icons.ts`. The ground, water, trees, people and boats still come from the stand-ins in
+// `fallback.ts`.
 import type { BuildingId, GoodId, Season } from '../core/types';
 import { CIVIC } from './buildings/civic';
 import { CRAFTS } from './buildings/crafts';
@@ -26,9 +28,10 @@ import { type ArtGroup, type BuildingArt, Pen } from './buildings/kit';
 import { MATERIALS } from './buildings/materials';
 import { plainBox } from './buildings/parts';
 import { RELIGION } from './buildings/religion';
-import { dress } from './buildings/site';
+import { DAMAGED_BELOW, damage, dress } from './buildings/site';
 import { STORAGE } from './buildings/storage';
 import { WATERWORKS } from './buildings/waterworks';
+import { stageAt, WORKS } from './buildings/works';
 import { drawBuildingIcon, drawGoodIcon, drawToolIcon, iconSprite, isBuildingId, isToolId } from './icons';
 
 export {
@@ -85,21 +88,45 @@ const ART: ArtGroup = {
 
 const PLAIN: BuildingArt = { draw: plainBox, rise: 0.25 };
 
-/** The building types that have their own drawing so far (for the development sheet and for tests). */
+/** The ordinary building types that have their own drawing (for the development sheet and for tests). */
 export function drawnBuildings(): BuildingId[] {
   return Object.keys(ART) as BuildingId[];
 }
 
+/** The great works, which are drawn stage by stage (for the development sheet and for tests). */
+export function greatWorks(): BuildingId[] {
+  return Object.keys(WORKS) as BuildingId[];
+}
+
+/**
+ * The stage a great work is in when its overall progress is `progress` (0 to 1), by the labour-days of
+ * its stages. The game keeps the stage itself; this is for showing a work at a chosen point.
+ */
+export function workStageAt(type: BuildingId, progress: number): number {
+  return stageAt(type, progress);
+}
+
+/**
+ * A great work at the point its stage and progress name. It is never dressed as an ordinary building
+ * site; only the marks of a flood are laid over it when its condition is low.
+ */
+function drawWork(p: Pen, b: BuildingSprite, art: BuildingArt): void {
+  p.working = b.active;
+  art.draw(p, b);
+  if (b.hp < DAMAGED_BELOW) damage(p, b);
+}
+
 export function drawBuilding(c: Ctx2D, b: BuildingSprite, tile: number, timeMs: number): void {
-  const art = ART[b.type] ?? PLAIN;
+  const work = WORKS[b.type];
   c.save();
-  dress(new Pen(c, tile, timeMs), b, art.draw);
+  if (work) drawWork(new Pen(c, tile, timeMs), b, work);
+  else dress(new Pen(c, tile, timeMs), b, (ART[b.type] ?? PLAIN).draw);
   c.restore();
 }
 
 /** How many tiles a building's drawing may rise above the north edge of its footprint. */
 export function buildingHeight(type: BuildingId, level: number): number {
-  const rise = (ART[type] ?? PLAIN).rise;
+  const rise = (WORKS[type] ?? ART[type] ?? PLAIN).rise;
   return typeof rise === 'number' ? rise : rise(level);
 }
 
@@ -114,7 +141,7 @@ export function drawIcon(c: Ctx2D, id: IconId, px: number): void {
   if (isBuildingId(id)) {
     const sprite = iconSprite(id, id === 'house' ? ICON_HOME_RANK : 0);
     const rise = buildingHeight(id, sprite.level);
-    const frame = ART[id]?.icon ?? { x: 0, y: -rise, w: sprite.w, h: sprite.h + rise };
+    const frame = (WORKS[id] ?? ART[id])?.icon ?? { x: 0, y: -rise, w: sprite.w, h: sprite.h + rise };
     drawBuildingIcon(c, sprite, px, frame, (s, tile) => drawBuilding(c, s, tile, 0));
   } else if (isToolId(id)) {
     drawToolIcon(c, id, px);
