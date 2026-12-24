@@ -57,8 +57,8 @@ import {
   ringAround,
   type Spot,
   takeBearings,
-  WORKS_ROWS,
   type Where,
+  WORKS_ROWS,
 } from './survey';
 
 export { CAREFUL, CARELESS, type Deeds, type StewardOptions } from './sight';
@@ -168,7 +168,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   let gardenWells = 0;
   /** Set once the careless steward has been frightened into thinking of food. */
   let foodMinded = false;
-  const lookAgain: Partial<Record<BuildingId, number>> = {};
+  let lookAgain: Partial<Record<BuildingId, number>> = {};
+  let lookedInVain: Partial<Record<BuildingId, number>> = {};
+  let buildingsYesterday = 0;
   const siteSeen = new Map<number, number>();
   /** Materials that a want higher up the list is waiting for today. */
   let saving = new Set<GoodId>();
@@ -355,7 +357,12 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       water: needWater,
       ok: (hx, hy) => !keptForTown(hx, hy) && (hy - centre().y) * side > 0 && onRiverBank(hx, hy) === bank,
     });
-    return [home(first, edge, true), home(-first, edge, true), home(first, hub().x, false), home(-first, hub().x, false)];
+    return [
+      home(first, edge, true),
+      home(-first, edge, true),
+      home(first, hub().x, false),
+      home(-first, hub().x, false),
+    ];
   }
 
   /**
@@ -459,8 +466,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const spot = spotFor(want.type, want.where());
     if (spot) return place(want.type, spot);
     // Each time in vain, the steward waits longer before it walks the town again for the same thing.
-    const inVain = (deeds.noSpot[want.type] ?? 0) + 1;
-    deeds.noSpot[want.type] = inVain;
+    deeds.noSpot[want.type] = (deeds.noSpot[want.type] ?? 0) + 1;
+    const inVain = (lookedInVain[want.type] ?? 0) + 1;
+    lookedInVain[want.type] = inVain;
     lookAgain[want.type] = see.day + Math.min(LOOK_AGAIN_AT_MOST, LOOK_AGAIN_AFTER * inVain);
     return want.otherwise?.() ?? false;
   }
@@ -487,7 +495,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const map = see.s.map;
     const bare = (x: number, y: number): boolean => {
       const i = y * map.w + x;
-      return x >= 0 && y >= 0 && x < map.w && y < map.h && map.terrain[i] === Terrain.Soil && map.bld[i] === 0;
+      return (
+        x >= 0 && y >= 0 && x < map.w && y < map.h && map.terrain[i] === Terrain.Soil && map.bld[i] === 0
+      );
     };
     const gardenFits = (x: number, y: number): boolean =>
       bare(x - see.land.inland, y) && bare(x - 2 * see.land.inland, y) && bare(x - see.land.inland, y + 1);
@@ -649,7 +659,11 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const unfed = asking('line.adviceFoodReach').filter((home) => !servedBy('market', home));
     const hungry = unfed[Math.floor(unfed.length / 2)];
     if (hungry && !see.all('market').some((b) => !b.active)) {
-      list.push({ type: 'market', where: () => closeTo(hungry, SERVICE_LOOK), urgent: !see.siteOf('market') });
+      list.push({
+        type: 'market',
+        where: () => closeTo(hungry, SERVICE_LOOK),
+        urgent: !see.siteOf('market'),
+      });
     }
   }
 
@@ -697,6 +711,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     more('woodcutter', see.done('granary') > 0 ? 1 : 0, byTrees);
     more('storehouse', storehousesWanted(), forStores);
     more('dock', see.done('granary') > 0 && see.hud.people >= DOCK_FROM_PEOPLE ? 1 : 0, onBank);
+    more('nilometer', 1, onBank);
     const gardens = see.done('granary') > 0 ? Math.min(7, 1 + Math.floor(see.hud.people / 40)) : 0;
     more('garden', gardens, forGarden, roomForGardens);
   }
@@ -717,7 +732,10 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const breadAsked = asking('line.adviceGood.rations').length > 0;
     more('weaver', see.done('shrine') > 0 || linenAsked ? 1 : 0);
     // One bakery keeps about 170 people in bread and beer; the crews of a great work eat as much again.
-    const bakeries = Math.min(BAKERIES_AT_MOST, Math.floor(people / 170) + (worksUnderWay().length > 0 ? 1 : 0));
+    const bakeries = Math.min(
+      BAKERIES_AT_MOST,
+      Math.floor(people / 170) + (worksUnderWay().length > 0 ? 1 : 0),
+    );
     more('bakery', see.done('shrine') > 0 || breadAsked ? 1 + bakeries : 0, forStores);
     more('cemetery', see.hud.rank >= 1 ? 1 : 0, onRock);
     serviceFor(list, 'court', asking('line.advicePlace:b.court'), see.done('bakery') > 0 ? 1 : 0);
@@ -735,7 +753,6 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       more(work, ready ? 1 : 0, onRock);
     }
     more('school', 1, forStores);
-    more('nilometer', 1, onBank);
     more('coppersmith', see.done('dock') > 0 ? 1 : 0);
     const stoneAsked = asking('line.adviceMaterials:good.limestone').length > 0 || worksLack('limestone');
     const templeAsked = asking('line.advicePlace:b.temple');
@@ -812,7 +829,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   function dikeBelow(): number {
     const forecast = see.hud.flood.forecast;
     const warned = forecast !== null && forecast.hi - forecast.lo <= FORECAST_TRUSTED_WIDTH;
-    const feared = warned ? Math.floor(forecast.hi) + 2 : 0;
+    // The flood lens speaks in whole cubits, and no flood rises above the highest the river can reach.
+    const feared = warned ? Math.min(K.floodMax + 1, Math.floor(forecast.hi) + 2) : 0;
     if (feared > opt.safeHeight) return feared;
     return see.hud.date.dayOfYear >= DRY_MONTHS_FROM ? opt.safeHeight : 0;
   }
@@ -847,6 +865,12 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     if (began < 0) began = s.day;
     see = new Sight(s, ctx, land, opt, deeds, s.day - began);
     placedToday = false;
+    // Where a building has gone (a flood, a fire, the steward's own hand) there is room again.
+    if (s.buildings.length < buildingsYesterday) {
+      lookAgain = {};
+      lookedInVain = {};
+    }
+    buildingsYesterday = s.buildings.length;
     readCards();
     answerCard(see);
     meetRequests(see);

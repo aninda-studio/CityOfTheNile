@@ -1,0 +1,216 @@
+# Balance notes: the development mission under the steward
+
+Written 24 December 2026. The figures come from whole games played by the steward
+(`src/bots/steward.ts`), a player that follows the rules and sees only what a player sees. To see the
+tables again:
+
+    npx vitest run tests/unit/bots --reporter=verbose
+
+Every game is the development mission (`dev`) from its usual seed, with the steward told to build a
+mastaba. The same game played twice gives the same table, line for line (checked in two separate runs).
+
+## In short
+
+- **No number in `src/core/constants.ts`, `src/content/` or `src/core/mapgen.ts` was changed.** Three
+  changes were tried and taken back; each is listed under "Numbers tried" with its tables.
+- The rules are sound for a first mission: nobody goes hungry under a careful steward on any
+  difficulty, lean floods cut the harvest by a fifth to two fifths without ending the game, and a flood
+  over the bank on hard wrecks 51 buildings and the town recovers.
+- The weak point is the land, not the numbers. The bank of the development valley is too narrow for a
+  town: it is full at 460 to 560 people in year 4 to 6, and nothing changes after that.
+- Careless play is punished too lightly to matter in this mission: its only goal is 300 people, and a
+  steward who builds homes first reaches it sooner than a careful one.
+
+## How the steward plays
+
+Homes and workshops go on the crest of the bank and along a street at the desert's edge; wharves at the
+water in the rows beside the town centre; gardens on the slope behind the wharves; fields in the basin,
+lowest ground first, within reach of a granary; a canal from the nearest flood channel towards the town
+from year 2; dikes round buildings whose ground the flood lens shows under 18 cubits, and higher at once
+when a narrowed forecast says so. It learns the river gauge first, then the rest in a fixed order,
+opens trade when the dock stands, answers every card and holds the yearly festival.
+
+`createSteward(options)` takes: `homesFirst`, `spareFoodDays`, `safeHeight`, `fieldHeight`,
+`sitesAtOnce`, `daysBetweenBuildings`, `callUp`, `festivals`, `peopleAimedAt` and `greatWork`.
+`CAREFUL` and `CARELESS` in `src/bots/sight.ts` are the two ready-made characters. The steward also
+keeps `deeds` (what it did) and `thoughts` (what it wanted on the last day and why each thing waited).
+
+Not played by the steward, so these games say nothing about them: hunters' camp, date grove, shaduf,
+guard post, expedition office and the great works beyond the mastaba. The development mission sends no
+requests, so meeting requests is written but was never exercised.
+
+## The games
+
+### Standard, 15 years
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1      98         0 14 0 0 0                 91       76 (50)   village   14.8      688            0
+       2     295         5 0 30 0 0                126       97 (57)      town   15.1     2315            0
+       3     446        0 1 32 13 0                118       97 (86)      town   14.6     5558            0
+       4     460        0 1 29 16 0                197       97 (93)      town   13.2     4514            0
+       5     460        0 1 29 16 0                185       97 (93)      town   14.9     5613            0
+       6     460        0 1 29 16 0                229      100 (93)      town   13.9     4976            0
+       7     460        0 1 29 16 0                219      100 (93)      town   16.2     5420            0
+       8     460        0 1 29 16 0                233       97 (93)      town   15.8     5269            0
+       9     460        0 1 29 16 0                235       97 (93)      town   15.1     5223            0
+      10     460        0 1 29 16 0                238       97 (93)      town   13.9     4973            0
+      11     460        0 1 29 16 0                229       97 (93)      town   14.0     4972            0
+      12     460        0 1 29 16 0                228      100 (93)      town   15.8     5359            0
+      13     475        3 1 29 16 0                225       96 (92)      town   15.9     5221            0
+      14     511        1 5 31 16 0                194       99 (92)      town   17.9     5311            0
+      15     511        1 5 31 16 0                193       97 (92)      town   14.6     5207            0
+
+Milestones (the game starts on day 96 of year 1): a home of rank 2, year 1 day 116; first granary, day
+158; village, day 182; first harvest, day 202; dock, day 234; first shrine, day 242; mastaba begun, day
+336; first discovery, year 2 day 9; 100 people, year 2 day 119; a home of rank 3, year 2 day 267; town,
+year 2 day 338; school, year 2 day 346; 300 people and mission won, year 3 day 5; mastaba finished, year
+3 day 24; a home of rank 4, year 3 day 356; every discovery, year 5 day 334.
+
+### Gentle and hard, 15 years
+
+| year | gentle: people | least food days | flood | hard: people | least food days | flood | harvest (hard) |
+|---|---|---|---|---|---|---|---|
+| 1 | 98 | 110 | 14.9 | 98 | 74 | 14.7 | 649 |
+| 2 | 284 | 119 | 15.0 | 270 | 114 | 15.1 | 1,792 |
+| 3 | 414 | 113 | 14.7 | 405 | 135 | 14.4 | 5,337 |
+| 4 | 414 | 231 | 13.3 | 405 | 257 | 11.3 | 3,116 |
+| 5 | 528 | 255 | 14.3 | 405 | 223 | 13.0 | 4,350 |
+| 6 | 528 | 186 | 14.1 | 510 | 190 | 13.3 | 4,635 |
+| 8 | 528 | 154 | 14.4 | 510 | 157 | 12.5 | 4,011 |
+| 9 | 528 | 136 | 14.6 | 510 | 129 | 11.8 | 3,582 |
+| 10 | 528 | 135 | 15.0 | 510 | 115 | 14.1 | 5,088 |
+| 13 | 538 | 142 | 15.3 | 510 | 165 | 14.5 | 5,251 |
+| 14 | 538 | 134 | 16.1 | 560 | 53 | 18.1 | 4,967 |
+| 15 | 538 | 138 | 14.9 | 563 | 60 | 14.5 | 4,918 |
+
+No hunger day in any year on either difficulty. Gentle: village year 1 day 190, rank 3 year 2 day 215,
+town and mission won year 3 day 6, mastaba finished year 3 day 28, rank 4 year 5 day 322. Hard: village
+year 1 day 206, rank 3 year 2 day 206, town year 2 day 348, mastaba finished year 3 day 27, mission won
+year 3 day 121, rank 4 year 6 day 67.
+
+### A careless steward, then a careful one (standard)
+
+The careless steward (`CARELESS`: homes first, no spare food, low ground, labour called up all year, no
+festivals) plays year 1; the careful one takes the same town on to year 10.
+
+| year | steward | people | least food days | ma'at (least) | harvest | low-food alert, days | hunger days |
+|---|---|---|---|---|---|---|---|
+| 1 | careless | 187 | 25 | 57 (29) | 77 | 28 | 0 |
+| 2 | careful | 406 | 42 | 96 (55) | 4,224 | 0 | 0 |
+| 3 | careful | 486 | 80 | 96 (86) | 5,377 | 0 | 0 |
+| 5 | careful | 486 | 93 | 96 (83) | 5,462 | 0 | 0 |
+| 10 | careful | 493 | 145 | 96 (92) | 4,736 | 0 | 0 |
+
+The careless town suffers: almost no harvest, a month of low-food warnings, ma'at down to 29, homes that
+lack food. It does not starve, because newcomers stay away while the stores hold under 30 days of food,
+so a town cannot outgrow its food. Under the careful steward it is a town by year 2 day 277 and finishes
+the mastaba on year 2 day 365. Left to itself for two years the careless steward wins the mission on
+year 2 day 241, sooner than the careful one (year 3 day 5): see "Findings" 6.
+
+### Lean floods: 13, then 12 (standard, floods of years 6 and 7 set by hand)
+
+| year | flood | harvest | least food days | ma'at (least) | hunger days |
+|---|---|---|---|---|---|
+| 5 | 14.9 | 5,655 | 187 | 97 (93) | 0 |
+| 6 | 13.0 | 4,382 | 233 | 100 (93) | 0 |
+| 7 | 12.0 | 3,615 | 204 | 100 (93) | 0 |
+| 8 | 14.2 | 5,183 | 156 | 97 (89) | 0 |
+| 9 | 14.5 | 5,295 | 190 | 97 (93) | 0 |
+
+A flood of 13 costs about a fifth of the harvest and one of 12 about a third. Two in a row take 77 days
+off the reserve of a steward who keeps 200 days in store. On hard the natural floods of 11.3, and of
+12.5 followed by 11.8, cut the harvest by 42 %, 25 % and 33 %; the reserve fell to 115 days. The lean
+flood hurts and does not end the game. A player who keeps two months in store, not six, would be on
+short commons in the second year: that is the right size of threat. (Made with the exploration run, whose
+figures differ from the test's tables by a few people.)
+
+## Findings
+
+1. **The first year is neither too hard nor too slow.** From day 96: a home of rank 2 after 20 days, a
+   village after 86 to 110 days, first harvest on day 202, 98 people at the year's end, food never under
+   74 days, ma'at dipping to 50. One wart: the "no workers" alert shows on 124 to 142 of the 269 days of
+   year 1 and on 171 to 210 days of year 2. An alert that shows half the time stops being read.
+2. **Homes climb at a good pace.** Rank 2 in the first month (the soonest the rules allow), rank 3 in
+   year 2, rank 4 in year 3 (standard), 5 (gentle) or 6 (hard). Rank 5 is never reached: it needs a
+   temple, and no plot of 4 by 5 is free on this bank (looked for 29 times in vain on standard).
+3. **Is the bank of the development valley wide enough for a town? No.** The crest is two tiles wide and
+   the desert strip five or six. The steward's town is full at 460 to 560 people in year 4 to 6. In a
+   standard game (exploration run) it looked in vain for a plot 40 times for a home, 48 for a garden, 44 for a pasture,
+   46 for a shrine, 44 for a physician. After that the table does not change for ten years.
+4. **How often is a crest home flooded?** In 15 years: gentle, never (highest flood 16.1); standard,
+   one year in 15 (17.9 in year 14: 2 buildings, 1 of them a home); hard, one year in 15 (18.1 in year
+   14: 51 buildings, 16 of them homes). The hard town went on to 563 people, with the reserve down to
+   53 days.
+5. **Does the warning come in time to dike? Yes for time, no for room.** In an earlier game on hard a
+   flood of 18.8 was forecast on day 330 as 17.1 to 20.5; the steward's ring of 113 dike tiles stood by
+   day 353 (16 builders at most), and the river reached the crest about day 48 of the new year: 80 days
+   of warning for 18 days of work. But a home on a two-tile crest touches the river, a dike cannot be
+   laid on water, and so the homes that flood are the ones no ring can save. On a crest three or four
+   tiles wide the same ring would hold.
+6. **The mission's one goal makes care optional.** `goals: [{ k: 'population', n: 300 }]` is met in
+   year 2 or 3 whatever the style of play, and homes-first meets it first. This is a development
+   mission, so it was left alone; a shipped mission wants a second goal that haste cannot meet (ma'at
+   held for a year, or food in store).
+7. **Goods.** At the end of the standard game: grain 2,900, fish 1,925, vegetables 920, wood 440,
+   mud-brick 235, limestone 78; meat and dates none. Nothing a home needs is short at the end. Bricks
+   are the one brake in year 2 ("no materials" on 48 to 57 days): a fair one. Fish sits at its cap (a
+   quarter of the food stores) with six wharves, so the later wharves stand idle much of the year under
+   "enough fish": the cap works as designed, and three wharves would have done. Food stores are 76 to
+   81 % full and "no room in store" shows 12 to 50 days a year with ten granaries: a granary of 600 is
+   small beside 1,000 fields (the figure is fixed by a core test, see "Asked of others" 4).
+8. **A yearly gap in services.** Each year some homes are without a physician or a court for 19 to 39
+   days, which shows the decline warning but is shorter than their patience, so no home falls back. The
+   physician and court were at work throughout (checked). The cause was not pinned down: most likely
+   the old flood channels under water at the height of the flood, which cut the bank into islands.
+9. **Is a five-minute year full enough?** Commands given per season (Akhet, Peret, Shemu) on standard:
+   year 1: 7, 29, 21; year 2: 7, 45, 40; year 3: 34, 14, 23; years 5 to 12: about 12, 10, 14. While the
+   town grows, every season has something to decide. Once the bank is full, a year holds a festival,
+   some cards, trade orders and dike mending: too thin, and again a matter of room, not of numbers.
+
+## Numbers tried, and taken back
+
+| number | from | to | what play showed | kept? |
+|---|---|---|---|---|
+| `K.arrivalBase`, `K.arrivalPerHead` | 0.5, 0.004 | 0.3, 0.002 | see table below: no slower | no |
+| `K.knowledgeBase` | 0.03 | 0.05 | every discovery known in year 5 either way (day 257 against 334; the trial also changed the steward's first building, so the gain is not cleanly the number's) | no |
+| `plainEast` of the development valley | 9 | 20 | four core tests failed (`c1-village` 2, `c3-town` 2), which fit a scripted town to the present bank | no |
+
+Slower arrivals, standard, years 1 to 8 (before: numbers as they are; after: the trial):
+
+| year | people before | people after | flood before | flood after |
+|---|---|---|---|---|
+| 1 | 98 | 100 | 14.8 | 14.8 |
+| 2 | 295 | 304 | 15.1 | 15.1 |
+| 3 | 446 | 412 | 14.6 | 14.6 |
+| 4 | 460 | 412 | 13.2 | 12.2 |
+| 5 | 460 | 460 | 14.9 | 13.8 |
+| 8 | 460 | 460 | 15.8 | 13.9 |
+
+| milestone | before | after |
+|---|---|---|
+| village | year 1 day 182 | year 1 day 210 |
+| a home of rank 3 | year 2 day 267 | year 2 day 214 |
+| town | year 2 day 337 | year 2 day 358 |
+| mission won | year 3 day 8 | year 2 day 362 |
+| mastaba finished | year 3 day 33 | year 3 day 25 |
+
+Newcomers arrive faster than homes can be built at either setting, so the pace of the town is set by
+bricks and builders, not by the arrival numbers. The numbers stay as they were. (The floods differ after
+year 3 because arrivals and floods draw from the same run of chance.)
+
+After each trial the file was restored and `npx vitest run tests/unit/core` passes: 25 files, 704
+tests.
+
+## Asked of others
+
+1. **A wider bank for the development valley** (land and its tests): a crest of four tiles and an east
+   plain of 14 to 20, with the scripted town of `tests/unit/core/town-player.ts` fitted to it. This
+   answers findings 2, 3, 5 and 9 together.
+2. **`tests/unit/input/placement.test.ts` line 317** names the discovery `basinIrrigation`, which no
+   longer exists: the one error `npx tsc --noEmit` reports.
+3. **The "no workers" alert** (rules): show it only after a workplace has stood short for some days.
+4. **Granary size**: `c1-village` fixes `{ food: 600 }`; 800 to 1,000 would spare a town its tenth
+   granary.
+5. **A second goal** for any shipped mission whose only goal is a head count (finding 6).
+6. **Tell the player** that a building at the water's edge cannot be diked, in the placement hint or
+   the flood lens.

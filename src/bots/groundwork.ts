@@ -2,15 +2,7 @@
 //
 // What the steward paints on the ground: the streets, the fields, canals and dikes. Each is offered to
 // the game through `checkPaint` first, as a player's drag is, and only what would be painted is sent.
-import {
-  type Building,
-  checkPaint,
-  Crop,
-  Feature,
-  floodHeights,
-  type PaintTool,
-  Terrain,
-} from '../core';
+import { type Building, Crop, checkPaint, Feature, floodHeights, type PaintTool, Terrain } from '../core';
 import type { Sight } from './sight';
 import {
   bankAt,
@@ -204,7 +196,11 @@ function basinSecondTile(see: Sight): number {
   const floods = floodHeights(s.map);
   const votes = new Map<number, number>();
   const cy = Math.round(land.centre.y);
-  for (let y = Math.max(0, cy - BANK_MEASURED_ROWS); y <= Math.min(s.map.h - 1, cy + BANK_MEASURED_ROWS); y++) {
+  for (
+    let y = Math.max(0, cy - BANK_MEASURED_ROWS);
+    y <= Math.min(s.map.h - 1, cy + BANK_MEASURED_ROWS);
+    y++
+  ) {
     if (crestWidth(s, land, y, opt.safeHeight) === 0) continue;
     const edge = bankAt(s, land, y);
     for (let step = 1; step <= 12; step++) {
@@ -339,7 +335,8 @@ function harmedByFlood(see: Sight, b: Building): boolean {
  */
 function lowBuildings(see: Sight, below: number): Building[] {
   const { s } = see;
-  const firm = (i: number): boolean => s.map.terrain[i] !== Terrain.Water && s.map.terrain[i] !== Terrain.Marsh;
+  const firm = (i: number): boolean =>
+    s.map.terrain[i] !== Terrain.Water && s.map.terrain[i] !== Terrain.Marsh;
   return s.buildings.filter((b) => {
     if (!harmedByFlood(see, b) || lowestFlood(s, b.x, b.y, b.w, b.h) >= below) return false;
     return ringAround(s, b.x, b.y, b.w, b.h).every(firm);

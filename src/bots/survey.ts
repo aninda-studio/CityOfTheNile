@@ -11,8 +11,8 @@
 // on a street a market, a well or a store reaches twice as far.
 import {
   type BuildingId,
-  checkPlacement,
   Crop,
+  checkPlacement,
   Feature,
   floodHeights,
   type GameState,
@@ -52,8 +52,7 @@ const NEVER_FLOODS = 255;
 const BEHIND_STREET = 2;
 
 const tileAt = (s: GameState, x: number, y: number): number => y * s.map.w + x;
-const onMap = (s: GameState, x: number, y: number): boolean =>
-  x >= 0 && y >= 0 && x < s.map.w && y < s.map.h;
+const onMap = (s: GameState, x: number, y: number): boolean => x >= 0 && y >= 0 && x < s.map.w && y < s.map.h;
 
 /** Finds the town centre and the side of the river it stands on. */
 export function takeBearings(s: GameState): Bearings {
@@ -206,7 +205,12 @@ export function wayToRoad(s: GameState, from: number, avoid: ReadonlySet<number>
     }
     if (far >= reach) continue;
     const x = i % w;
-    const next = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i >= w ? i - w : -1, i < w * (h - 1) ? i + w : -1];
+    const next = [
+      x > 0 ? i - 1 : -1,
+      x < w - 1 ? i + 1 : -1,
+      i >= w ? i - w : -1,
+      i < w * (h - 1) ? i + w : -1,
+    ];
     for (const j of next) {
       if (j < 0 || cameFrom.has(j) || terrain[j] === Terrain.Water || bld[j] !== 0) continue;
       cameFrom.set(j, i);
@@ -277,10 +281,15 @@ function staysDry(s: GameState, x: number, y: number, w: number, h: number, cubi
   return true;
 }
 
-/** True if a road tile shares an edge with the footprint. */
+/** True if a road tile shares an edge with the footprint. The top of a dike is a road as well. */
 function touchesRoad(s: GameState, x: number, y: number, w: number, h: number): boolean {
-  const road = (tx: number, ty: number): boolean =>
-    onMap(s, tx, ty) && s.map.feature[tileAt(s, tx, ty)] === Feature.Road;
+  const road = (tx: number, ty: number): boolean => {
+    if (!onMap(s, tx, ty)) return false;
+    const i = tileAt(s, tx, ty);
+    return (
+      s.map.feature[i] === Feature.Road || s.map.feature[i] === Feature.Dike || s.map.plan[i] === Feature.Dike
+    );
+  };
   for (let tx = x; tx < x + w; tx++) if (road(tx, y - 1) || road(tx, y + h)) return true;
   for (let ty = y; ty < y + h; ty++) if (road(x - 1, ty) || road(x + w, ty)) return true;
   return false;
@@ -377,7 +386,7 @@ function taken(s: GameState, x: number, y: number): boolean {
   if (!onMap(s, x, y)) return true;
   const i = tileAt(s, x, y);
   const terrain = s.map.terrain[i];
-  if (s.map.bld[i] !== 0 || s.map.feature[i] === Feature.Road) return true;
+  if (s.map.bld[i] !== 0 || s.map.feature[i] !== Feature.None || s.map.plan[i] !== Feature.None) return true;
   return terrain !== Terrain.Soil && terrain !== Terrain.Sand;
 }
 

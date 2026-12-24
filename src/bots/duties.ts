@@ -19,7 +19,7 @@ import type { Sight } from './sight';
 
 // ---------------------------------------------------------------- decision cards
 
-/** What a point of ma'at, a person and a point of knowledge are worth to the steward, in deben. */
+/** What a point of ma'at, a person and a point of knowledge are worth to the steward, in measures of grain. */
 const MAAT_WORTH = 12;
 const PERSON_WORTH = 4;
 const KNOWLEDGE_WORTH = 4;
@@ -119,10 +119,13 @@ export function holdFestival(see: Sight): void {
 
 // ---------------------------------------------------------------- discoveries
 
-/** The order in which a growing farming town has most use for what can be learnt. */
+/**
+ * The order in which a growing farming town has most use for what can be learnt. The river gauge comes
+ * first: it is the cheapest, and its forecast is the only warning of a flood that tops the bank.
+ */
 const USEFUL_ORDER: readonly DiscoveryId[] = [
-  'recordKeeping',
   'nilometer',
+  'recordKeeping',
   'granaryDesign',
   'brickMoulds',
   'copperTools',

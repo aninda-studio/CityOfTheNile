@@ -9,6 +9,8 @@ import {
   type BuildingId,
   type Command,
   type Content,
+  checkPaint,
+  checkPlacement,
   type Difficulty,
   type GameState,
   GOOD_IDS,
@@ -127,6 +129,8 @@ function milestonesReached(s: GameState, ctx: SimContext, rank: number): string[
   mark('town', rank >= 2);
   mark('first shrine', built(s, 'shrine'));
   mark('first discovery', s.knowledge.known.length > ctx.mission.start.known.length);
+  mark('eight discoveries', s.knowledge.known.length >= ctx.mission.start.known.length + 8);
+  mark('every discovery', s.knowledge.known.length >= ctx.mission.allowed.discoveries.length);
   mark('dock', built(s, 'dock'));
   mark('school', built(s, 'school'));
   for (const b of s.buildings) {
@@ -176,7 +180,16 @@ export function play(options: PlayOptions): Run {
     })();
   const { s, ctx } = game;
   const steward = createSteward(options.steward);
-  const run: Run = { s, ctx, steward, rows: [], milestones: new Map(), refused: new Map(), broken: '', lostOn: -1 };
+  const run: Run = {
+    s,
+    ctx,
+    steward,
+    rows: [],
+    milestones: new Map(),
+    refused: new Map(),
+    broken: '',
+    lostOn: -1,
+  };
   let leastFoodDays = Number.POSITIVE_INFINITY;
   let leastMaat = 100;
   let decisions: [number, number, number] = [0, 0, 0];
@@ -241,11 +254,38 @@ export function play(options: PlayOptions): Run {
   return run;
 }
 
+/** True if the game would take this building on some tile of the map. */
+function fitsSomewhere(s: GameState, ctx: SimContext, type: BuildingId): boolean {
+  for (let y = 0; y < s.map.h; y++) {
+    for (let x = 0; x < s.map.w; x++) if (checkPlacement(s, ctx, type, x, y).ok) return true;
+  }
+  return false;
+}
+
+/** True if the game would take a field on some tile of the map. */
+function fieldFitsSomewhere(s: GameState, ctx: SimContext): boolean {
+  for (let i = 0; i < s.map.terrain.length; i++) if (checkPaint(s, ctx, 'grain', [i]).count > 0) return true;
+  return false;
+}
+
+/**
+ * Says why nothing more can be done in this game, or '' while a player still has a move: the mission
+ * is not lost, somebody lives in the town, and there is ground left for a home or for a field.
+ */
+export function deadEnd(s: GameState, ctx: SimContext): string {
+  if (s.outcome === 'lost') return 'the mission is lost';
+  if (s.people < 1) return 'nobody lives in the town';
+  if (!fitsSomewhere(s, ctx, 'house') && !fieldFitsSomewhere(s, ctx))
+    return 'no ground is left for a home or a field';
+  return '';
+}
+
 const RANK_NAMES = ['hamlet', 'village', 'town', 'city', 'royal city'];
 
 /** The yearly table as text, for the test output and the balance notes. */
 export function yearTable(rows: YearRow[]): string {
-  const head = 'year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days';
+  const head =
+    'year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days';
   const lines = rows.map((r) =>
     [
       String(r.year).padStart(4),
