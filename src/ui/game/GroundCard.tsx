@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The small card of a piece of open ground: what it is, at what flood it goes under water, how
-// fertile and how moist it is, and what is growing. The sentences come from the core's tile view.
+// moist its soil is, and what is growing. The sentences come from the core's tile view.
 import { Terrain, type TileView } from '../../core';
 import { Sheet } from '../sheet';
 import { ViewLine } from './BuildingCard';
@@ -54,8 +54,7 @@ export function GroundCard({ view, showFlood, close }: GroundCardProps) {
       ))}
       {soil ? (
         <div class="ground-meters">
-          <Meter label={t('play.lens.fertility')} value={view.fertility} />
-          <Meter label={t('play.lens.water')} value={view.moisture} />
+          <Meter label={t('play.ground.moisture')} value={view.moisture} />
         </div>
       ) : null}
     </Sheet>

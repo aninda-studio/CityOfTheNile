@@ -8,7 +8,12 @@ import type { PanelProps } from './index';
 export function HistoryPanel({ services, close }: PanelProps) {
   const mission = services.session.ctx()?.mission;
   return (
-    <Sheet title={t('play.panel.history')} subtitle={t('play.standin.note')} onClose={close} name="panel-history">
+    <Sheet
+      title={t('play.panel.history')}
+      subtitle={t('play.standin.note')}
+      onClose={close}
+      name="panel-history"
+    >
       {mission ? (
         <>
           <p class="line">

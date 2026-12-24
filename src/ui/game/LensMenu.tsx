@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The lens menu: none, flood, fertility, water and reach. The flood lens has a stepper for the height
+// The lens menu: none, flood, water and reach. The flood lens has a stepper for the height
 // of the flood; the reach lens asks which service. One line always says what the marks mean, since
 // the lenses tell wet from dry and near from far by pattern as well as by colour.
-import { REACH_IDS, type ReachId } from '../../core';
+import { type BuildOption, type Content, type GameState, REACH_IDS, type ReachId } from '../../core';
 import type { Lens } from '../../render/types';
 import { Glyph } from '../icons';
 import { Sheet } from '../sheet';
@@ -13,7 +13,7 @@ import { t } from './text';
 export const FLOOD_LENS_MIN = 10;
 export const FLOOD_LENS_MAX = 22;
 
-const LENSES: readonly Lens[] = ['none', 'flood', 'fertility', 'water', 'reach'];
+const LENSES: readonly Lens[] = ['none', 'flood', 'water', 'reach'];
 
 /** Which lens is on, and how the two that have a choice are set. */
 export interface LensChoice {
@@ -23,8 +23,27 @@ export interface LensChoice {
   reach: ReachId;
 }
 
+/**
+ * The services the reach lens can show in this game: those of the buildings the mission offers and
+ * of the buildings that stand, and water, which the river gives everywhere. A mission without
+ * temples or courts does not ask the player about them.
+ */
+export function reachesOffered(s: GameState, content: Content, options: readonly BuildOption[]): ReachId[] {
+  const types = new Set([
+    ...options.filter((o) => o.why !== 'notAllowed').map((o) => o.id),
+    ...s.buildings.map((b) => b.type),
+  ]);
+  const found = new Set<ReachId>(['water']);
+  for (const type of types) {
+    for (const reach of content.buildings[type].reach ?? []) found.add(reach.id);
+  }
+  return REACH_IDS.filter((id) => found.has(id));
+}
+
 export interface LensMenuProps {
   choice: LensChoice;
+  /** The services the reach lens offers, in the order they are shown. */
+  reaches: readonly ReachId[];
   change(choice: LensChoice): void;
   close(): void;
 }
@@ -57,12 +76,12 @@ function FloodStepper({ choice, change }: Pick<LensMenuProps, 'choice' | 'change
   );
 }
 
-function ReachChoice({ choice, change }: Pick<LensMenuProps, 'choice' | 'change'>) {
+function ReachChoice({ choice, reaches, change }: Pick<LensMenuProps, 'choice' | 'reaches' | 'change'>) {
   return (
-    <div class="choice-group" role="group" aria-label={t('play.lens.which')}>
-      <p class="caption">{t('play.lens.which')}</p>
+    <fieldset class="choice-group">
+      <legend class="caption">{t('play.lens.which')}</legend>
       <div class="choices">
-        {REACH_IDS.map((id) => (
+        {reaches.map((id) => (
           <button
             type="button"
             key={id}
@@ -74,11 +93,11 @@ function ReachChoice({ choice, change }: Pick<LensMenuProps, 'choice' | 'change'
           </button>
         ))}
       </div>
-    </div>
+    </fieldset>
   );
 }
 
-export function LensMenu({ choice, change, close }: LensMenuProps) {
+export function LensMenu({ choice, reaches, change, close }: LensMenuProps) {
   return (
     <Sheet title={t('play.lens.title')} onClose={close} compact name="lens">
       <div class="choices">
@@ -96,7 +115,7 @@ export function LensMenu({ choice, change, close }: LensMenuProps) {
         ))}
       </div>
       {choice.lens === 'flood' ? <FloodStepper choice={choice} change={change} /> : null}
-      {choice.lens === 'reach' ? <ReachChoice choice={choice} change={change} /> : null}
+      {choice.lens === 'reach' ? <ReachChoice choice={choice} reaches={reaches} change={change} /> : null}
       <p class="lens-line">{t(`play.lens.${choice.lens}.d`, { n: choice.level })}</p>
     </Sheet>
   );

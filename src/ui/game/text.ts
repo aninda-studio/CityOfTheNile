@@ -13,8 +13,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'play.chip.fiveDays': 'Day {day} of five, year {year}',
   'play.chip.river': 'River, cubits',
   'play.chip.forecast': 'Flood {lo} to {hi}',
-  'play.chip.people': 'People (free)',
-  'play.chip.peopleCount': '{people} ({free})',
+  'play.chip.free': '{n} free',
+  'play.chip.peopleName': 'People: {people}. Free workers: {free}',
   'play.chip.food': 'Days of food',
   'play.chip.foodLow': 'Food is low',
   'play.chip.foodOut': 'Food very low',
@@ -28,21 +28,20 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---------------------------------------------------------------- alerts
   'play.alerts.more': '{n} more: open the log',
-  'play.notice.noStorage': 'This device does not let the game keep saves. Play goes on, but nothing is saved.',
+  'play.notice.noStorage':
+    'This device does not let the game keep saves. Play goes on, but nothing is saved.',
   'play.notice.over.won': 'The mission is won. You may play on.',
   'play.notice.over.lost': 'The mission is lost.',
 
   // ---------------------------------------------------------------- right-hand column
   'play.lens': 'Lens',
-  'play.lens.title': 'Lenses: see what the ground hides',
+  'play.lens.title': 'Lenses',
   'play.lens.none': 'No lens',
   'play.lens.flood': 'Flood',
-  'play.lens.fertility': 'Fertility',
   'play.lens.water': 'Water',
   'play.lens.reach': 'Reach',
   'play.lens.none.d': 'The map as it is.',
   'play.lens.flood.d': 'A flood of {n} cubits would cover the marked ground.',
-  'play.lens.fertility.d': 'Bright ground is rich soil. Hatched ground is poor, and crossed ground poorest.',
   'play.lens.water.d': 'Deeper blue is wetter soil. A white dot marks ground where a home can fetch water.',
   'play.lens.reach.d': 'Pale ground is within reach. Hatched ground is far, and crossed ground out of reach.',
   'play.lens.cubits': '{n} cubits',
@@ -95,7 +94,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'play.tool.erase': 'Clear',
   'play.tool.road.d': 'Workers and goods move faster along a road.',
   'play.tool.grain.d': 'Sown when the flood leaves the soil damp. Grain is bread and beer.',
-  'play.tool.flax.d': 'Flax is woven into linen. It wants damp, rich soil.',
+  'play.tool.flax.d': 'Flax is woven into linen. It wants soil the flood has left damp.',
   'play.tool.dike.d': 'A bank of earth that holds the flood back. It takes days of work.',
   'play.tool.canal.d': 'Carries river water inland to fields and homes. It takes days of work.',
   'play.tool.erase.d': 'Removes fields, roads and plans. It asks before removing a finished dike or canal.',
@@ -131,12 +130,14 @@ export const TEXT: Readonly<Record<string, string>> = {
   'play.place.hintPaint': 'Draw on the ground with one finger. Two fingers move the map.',
   'play.place.hintMove': 'Moving the map. Switch Move off to paint again.',
   'play.place.ok': 'This spot is good.',
+  'play.place.floodsAt': 'Under water in a flood of {n} cubits or more.',
   'play.place.placed': 'Placed: {n}',
   'play.place.tiles': 'Tiles: {n}',
   'play.place.refused': 'Not possible on {n} of the marked tiles.',
   'play.place.work': 'Work: {n} days',
   'play.place.askTitle': 'Remove finished earthworks?',
-  'play.place.askClear': 'This removes {n} finished tiles of dike or canal. The work that went into them is lost.',
+  'play.place.askClear':
+    'This removes {n} finished tiles of dike or canal. The work that went into them is lost.',
   'play.place.askKeep': 'Keep them',
   'play.place.askRemove': 'Remove',
 
@@ -184,7 +185,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'play.ground.field': '{crop} field',
   'play.ground.on': '{feature} on {terrain}',
   'play.ground.height': 'Height: {n} cubits above low water.',
-  'play.ground.showFlood': 'Show floods',
+  'play.ground.moisture': 'Moisture of the soil',
+  'play.ground.showFlood': 'Show this flood on the map',
 
   // ---------------------------------------------------------------- shared small words
   'play.close': 'Close',
@@ -256,7 +258,9 @@ export function t(key: string, args?: Record<string, string | number>): string {
   if (!owns.call(TEXT, key)) return tr(key, args);
   const text = TEXT[key];
   if (!args) return text;
-  return text.replace(PLACEHOLDER, (whole, name: string) => (owns.call(args, name) ? shown(args[name]) : whole));
+  return text.replace(PLACEHOLDER, (whole, name: string) =>
+    owns.call(args, name) ? shown(args[name]) : whole,
+  );
 }
 
 /** True if either table has a text for the key. */

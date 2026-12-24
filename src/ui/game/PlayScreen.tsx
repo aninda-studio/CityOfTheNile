@@ -7,7 +7,15 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { PanelId, ScreenId, Speed } from '../../app/contract';
 import type { Alert, BuildingId, PaintTool } from '../../core';
-import { buildingView, buildOptions, cardView, hudView, paintOptions, tileView, tutorialView } from '../../core';
+import {
+  buildingView,
+  buildOptions,
+  cardView,
+  hudView,
+  paintOptions,
+  tileView,
+  tutorialView,
+} from '../../core';
 import { createPlacement, PLACING_FLOOD_CUBITS } from '../../input/placement';
 import { feedback, type Services, useBack, usePlacement, useView } from '../hooks';
 import { PauseMenu, TutorialCard } from '../menus';
@@ -17,12 +25,12 @@ import { type BarChoice, BottomBar } from './BottomBar';
 import { BuildingCard } from './BuildingCard';
 import { BuildSheet, MoreSheet, ToolSheet } from './BuildSheet';
 import { GroundCard } from './GroundCard';
-import { FLOOD_LENS_MAX, FLOOD_LENS_MIN, type LensChoice, LensMenu } from './LensMenu';
+import { FLOOD_LENS_MAX, FLOOD_LENS_MIN, type LensChoice, LensMenu, reachesOffered } from './LensMenu';
 import { MapCanvas, type MapHandle, type MapLook } from './MapCanvas';
 import { AskClear, PlacingBar } from './PlacingBar';
 import { SideButtons, SpeedControl } from './SideColumn';
-import { t } from './text';
 import { TopStrip } from './TopStrip';
+import { t } from './text';
 
 /** The one thing that is open over the map, if anything. */
 type Open =
@@ -99,7 +107,7 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
       ? { x: open.x, y: open.y }
       : null;
   const cardKey = cardTile ? `${cardTile.x},${cardTile.y}` : '';
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the key stands for the tile.
+  // The key stands for the tile: the effect runs when the card's subject changes, not on every draw.
   useEffect(() => {
     if (cardTile) handle.current?.showTile(cardTile.x, cardTile.y);
   }, [cardKey, handle]);
@@ -132,7 +140,10 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
     const onCard = open?.kind === 'building' || open?.kind === 'ground';
     const other = tile && tile.buildingId > 0 && !(open?.kind === 'building' && open.id === tile.buildingId);
     // A tap on the map closes what is open; from one card it may go straight to another building's.
-    if (open && !(onCard && other)) return close();
+    if (open && !(onCard && other)) {
+      close();
+      return;
+    }
     if (!tile) return;
     show(tile.buildingId > 0 ? { kind: 'building', id: tile.buildingId } : { kind: 'ground', x: tx, y: ty });
   }
@@ -223,7 +234,14 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
           />
         );
       case 'lens':
-        return <LensMenu choice={lens} change={setLens} close={close} />;
+        return (
+          <LensMenu
+            choice={lens}
+            reaches={reachesOffered(s, session.content, options)}
+            change={setLens}
+            close={close}
+          />
+        );
       case 'building':
         return <BuildingCard services={services} view={building} openPanel={openPanel} close={close} />;
       case 'ground': {
@@ -241,7 +259,13 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
       case 'panel': {
         const Panel = PANELS[open.id];
         return (
-          <Panel services={services} close={close} open={openPanel} showOnMap={showTile} showLens={showLens} />
+          <Panel
+            services={services}
+            close={close}
+            open={openPanel}
+            showOnMap={showTile}
+            showLens={showLens}
+          />
         );
       }
       case 'pause':

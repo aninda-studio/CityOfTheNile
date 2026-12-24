@@ -52,15 +52,15 @@ export function ArtIcon({ id, size, class: className }: ArtIconProps) {
     c.clearRect(0, 0, px, px);
     c.drawImage(source, 0, 0);
   }, [id, px]);
+  // The canvas sits in a box that is hidden from screen readers: the words beside it say what it is.
   return (
-    <canvas
-      ref={ref}
+    <span
       class={className ? `art-icon ${className}` : 'art-icon'}
-      width={px}
-      height={px}
       style={{ width: `${size}px`, height: `${size}px` }}
       aria-hidden="true"
-    />
+    >
+      <canvas ref={ref} width={px} height={px} />
+    </span>
   );
 }
 
@@ -123,9 +123,13 @@ const SHAPES: Record<GlyphId, ComponentChildren> = {
       <path d="M5.5 20 C5.5 14.5 8.5 12.5 12 12.5 C15.5 12.5 18.5 14.5 18.5 20 Z" class="fill" />
     </>
   ),
-  river: <path d="M3 8 C6 5 9 11 12 8 S18 5 21 8 M3 13 C6 10 9 16 12 13 S18 10 21 13 M3 18 C6 15 9 21 12 18 S18 15 21 18" />,
+  river: (
+    <path d="M3 8 C6 5 9 11 12 8 S18 5 21 8 M3 13 C6 10 9 16 12 13 S18 10 21 13 M3 18 C6 15 9 21 12 18 S18 15 21 18" />
+  ),
   // The feather of Ma'at.
-  feather: <path d="M12 21 V8 M12 3 C17 5 17.5 12 12 17 C6.5 12 7 5 12 3 Z M12 9 L15 7 M12 12 L15.5 10 M12 9 L9 7 M12 12 L8.5 10" />,
+  feather: (
+    <path d="M12 21 V8 M12 3 C17 5 17.5 12 12 17 C6.5 12 7 5 12 3 Z M12 9 L15 7 M12 12 L15.5 10 M12 9 L9 7 M12 12 L8.5 10" />
+  ),
   // A standard on a pole: something to reach.
   goal: <path d="M7 21 V4 M7 5 H18 L15 9 L18 13 H7" />,
   alert: (
@@ -142,7 +146,9 @@ const SHAPES: Record<GlyphId, ComponentChildren> = {
       <circle cx="12" cy="7.8" r="0.9" class="fill" />
     </>
   ),
-  move: <path d="M12 3 V21 M3 12 H21 M9 6 L12 3 L15 6 M9 18 L12 21 L15 18 M6 9 L3 12 L6 15 M18 9 L21 12 L18 15" />,
+  move: (
+    <path d="M12 3 V21 M3 12 H21 M9 6 L12 3 L15 6 M9 18 L12 21 L15 18 M6 9 L3 12 L6 15 M18 9 L21 12 L18 15" />
+  ),
   more: (
     <>
       <circle cx="5.5" cy="12" r="1.8" class="fill" />

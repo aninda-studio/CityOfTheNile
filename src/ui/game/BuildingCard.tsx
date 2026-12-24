@@ -86,12 +86,14 @@ function Needs({ title, needs }: { title: string; needs: readonly NeedView[] }) 
       <h3 class="block-title">{title}</h3>
       <ul class="needs">
         {needs.map((need) => (
-          <li key={need.id} class={`need ${need.met ? 'met' : 'unmet'}`}>
+          <li key={need.id} class={`need ${need.met ? 'need-met' : 'need-unmet'}`}>
             <Glyph id={need.met ? 'tick' : 'cross'} size={18} />
             <span class="need-text">
               <span class="need-name">
                 {t(`need.${need.id}`)}
-                <span class="visually-hidden">: {t(need.met ? 'play.card.needMet' : 'play.card.needUnmet')}</span>
+                <span class="visually-hidden">
+                  : {t(need.met ? 'play.card.needMet' : 'play.card.needUnmet')}
+                </span>
               </span>
               {need.met ? null : <span class="need-hint">{t(`play.hint.${need.id}`)}</span>}
             </span>
@@ -124,7 +126,9 @@ function Work({ work }: { work: NonNullable<BuildingView['work']> }) {
       {work.materials.length > 0 ? (
         <>
           <span class="caption">{t('play.card.materials')}</span>
-          <CostList cost={work.materials.map((m) => ({ good: m.good, n: m.need, have: Math.floor(m.have) }))} />
+          <CostList
+            cost={work.materials.map((m) => ({ good: m.good, n: m.need, have: Math.floor(m.have) }))}
+          />
         </>
       ) : null}
       <p class="line">
@@ -189,7 +193,7 @@ export function BuildingCard({ services, view, openPanel, close }: BuildingCardP
       </button>
       <button type="button" class="btn danger" data-act="demolish-sure" onClick={demolish}>
         <Glyph id="demolish" />
-        {t('play.card.demolish')}
+        <span>{t('play.card.demolish')}</span>
       </button>
     </>
   ) : (
@@ -197,18 +201,18 @@ export function BuildingCard({ services, view, openPanel, close }: BuildingCardP
       {view.canDemolish ? (
         <button type="button" class="btn danger-quiet" data-act="demolish" onClick={() => setAsking(true)}>
           <Glyph id="demolish" />
-          {t('play.card.demolish')}
+          <span>{t('play.card.demolish')}</span>
         </button>
       ) : null}
       {canPause ? (
         <button type="button" class="btn" data-act="pause" aria-pressed={view.paused} onClick={togglePause}>
           <Glyph id={view.paused ? 'play' : 'pause'} />
-          {t(view.paused ? 'play.card.resume' : 'play.card.pause')}
+          <span>{t(view.paused ? 'play.card.resume' : 'play.card.pause')}</span>
         </button>
       ) : null}
       {link ? (
         <button type="button" class="btn" data-act="link" onClick={() => openPanel(link)}>
-          {t(`play.card.link.${link}`)}
+          <span>{t(`play.card.link.${link}`)}</span>
           <Glyph id="forward" />
         </button>
       ) : null}

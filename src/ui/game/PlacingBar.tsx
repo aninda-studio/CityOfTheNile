@@ -3,8 +3,10 @@
 // The bar that takes the bottom bar's place while a building or a paint tool is in hand. Cancel is
 // on the left and confirm on the right, and they never swap. One line says whether the spot is good
 // and, if not, why; it sits right above the confirm button it explains.
-import type { BuildOption } from '../../core';
+import type { BuildOption, Content, GameState, SimContext } from '../../core';
+import { tileView } from '../../core';
 import type { PlacementController, PlacementView } from '../../input/placement';
+import type { Ghost } from '../../render/types';
 import { feedback, type Services } from '../hooks';
 import { ArtIcon, Glyph, type GlyphId } from '../icons';
 import { Sheet } from '../sheet';
@@ -16,13 +18,53 @@ interface StatusLine {
   tone: 'good' | 'warn' | 'bad' | 'plain';
 }
 
-const TONE_GLYPH: Record<StatusLine['tone'], GlyphId> = { good: 'tick', warn: 'alert', bad: 'cross', plain: 'note' };
+const TONE_GLYPH: Record<StatusLine['tone'], GlyphId> = {
+  good: 'tick',
+  warn: 'alert',
+  bad: 'cross',
+  plain: 'note',
+};
 
 function buildingStatus(view: PlacementView): StatusLine {
   if (view.reason) return { text: t(view.reason), tone: 'bad' };
   if (view.warning) return { text: t(view.warning), tone: 'warn' };
   if (!view.canConfirm) return { text: t('play.place.hintBuilding'), tone: 'plain' };
   return { text: t('play.place.ok'), tone: 'good' };
+}
+
+/**
+ * The lowest flood, in cubits, that would cover any tile the building in hand stands on; null if no
+ * flood reaches it or nothing is in hand. On the river bank nearly every spot has such a height, and
+ * the player should know it before building, not after the first high flood.
+ */
+export function floodUnder(
+  s: GameState,
+  ctx: SimContext,
+  content: Content,
+  ghost: Ghost | null,
+): number | null {
+  if (ghost?.kind !== 'building') return null;
+  const def = content.buildings[ghost.b];
+  let lowest: number | null = null;
+  for (let dy = 0; dy < def.h; dy++) {
+    for (let dx = 0; dx < def.w; dx++) {
+      const at = tileView(s, ctx, ghost.x + dx, ghost.y + dy)?.floodsAt ?? null;
+      if (at !== null && (lowest === null || at < lowest)) lowest = at;
+    }
+  }
+  return lowest;
+}
+
+/** The line that says at what flood the spot goes under water; a warning if an ordinary good flood does it. */
+function floodStatus(services: Services, placement: PlacementController): StatusLine | null {
+  const s = services.session.state();
+  const ctx = services.session.ctx();
+  const ghost = placement.ghost();
+  if (!s || !ctx || ghost?.kind !== 'building') return null;
+  const at = floodUnder(s, ctx, services.session.content, ghost);
+  if (at === null) return null;
+  const risky = ghost.check.warnings.includes('floodRisk');
+  return { text: t('play.place.floodsAt', { n: Math.ceil(at) }), tone: risky ? 'warn' : 'plain' };
 }
 
 function paintStatus(view: PlacementView): StatusLine {
@@ -71,7 +113,11 @@ export interface PlacingBarProps {
 
 export function PlacingBar({ services, placement, view, options, ask }: PlacingBarProps) {
   const painting = view.mode === 'paint';
-  const status = painting ? paintStatus(view) : buildingStatus(view);
+  const flood = painting ? null : floodStatus(services, placement);
+  // The height says more than the general warning that a flood will reach the spot: it takes its place.
+  const repeats = flood?.tone === 'warn' && view.warning === 'warn.floodRisk' && !view.reason;
+  const status = painting ? paintStatus(view) : repeats && flood ? flood : buildingStatus(view);
+  const second = repeats ? null : flood;
 
   function confirm(): void {
     const result = placement.confirm();
@@ -89,10 +135,18 @@ export function PlacingBar({ services, placement, view, options, ask }: PlacingB
       <div class="placing-hand">
         <InHand view={view} options={options} />
       </div>
-      <p class={`placing-status tone-${status.tone}`} role="status">
-        <Glyph id={TONE_GLYPH[status.tone]} size={20} />
-        <span>{status.text}</span>
-      </p>
+      <div class="placing-lines">
+        <p class={`placing-status tone-${status.tone}`} role="status" data-status={status.tone}>
+          <Glyph id={TONE_GLYPH[status.tone]} size={20} />
+          <span>{status.text}</span>
+        </p>
+        {second ? (
+          <p class={`placing-status tone-${second.tone}`} data-flood-at>
+            <Glyph id="river" size={20} />
+            <span>{second.text}</span>
+          </p>
+        ) : null}
+      </div>
       <div class="placing-actions">
         <button type="button" class="stack-btn" data-act="cancel" onClick={() => placement.cancel()}>
           <Glyph id="cross" />
@@ -125,7 +179,7 @@ export function PlacingBar({ services, placement, view, options, ask }: PlacingB
           onClick={confirm}
         >
           <Glyph id="tick" />
-          {t(painting ? 'play.place.confirmPaint' : 'play.place.confirm')}
+          <span>{t(painting ? 'play.place.confirmPaint' : 'play.place.confirm')}</span>
         </button>
       </div>
     </div>

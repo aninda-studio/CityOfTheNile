@@ -134,7 +134,7 @@ export function MapCanvas(props: MapCanvasProps) {
       aim();
     }
 
-    function fit(): void {
+    function fitCanvas(): void {
       const ratio = Math.min(PIXEL_RATIO_MAX, window.devicePixelRatio || 1);
       renderer.resize(width(), height(), ratio);
       settle();
@@ -252,16 +252,16 @@ export function MapCanvas(props: MapCanvasProps) {
     const stopPlacement = placement.subscribe(() => binding.setPaint(placement.paintsWithOneFinger()));
     binding.setPaint(placement.paintsWithOneFinger());
 
+    // The sound of an effect is the app's business (src/ui/App.tsx); its mark on the map is ours.
     const stopFx = session.onFx((fx, s) => {
-      services.audio()?.fx(fx);
       const kind = EFFECT_OF[fx.k];
       const place = kind ? placeOf(fx, s) : null;
       if (kind && place) renderer.addEffect(kind, place.x, place.y);
     });
 
-    const watcher = new ResizeObserver(fit);
+    const watcher = new ResizeObserver(fitCanvas);
     watcher.observe(canvas);
-    fit();
+    fitCanvas();
 
     handle.current = {
       showTile(tx, ty) {
@@ -283,7 +283,8 @@ export function MapCanvas(props: MapCanvasProps) {
     return () => {
       cancelAnimationFrame(frameId);
       handle.current = null;
-      if (seen) remembered = { state: seen, x: renderer.camera.x, y: renderer.camera.y, zoom: renderer.camera.zoom };
+      if (seen)
+        remembered = { state: seen, x: renderer.camera.x, y: renderer.camera.y, zoom: renderer.camera.zoom };
       watcher.disconnect();
       stopFx();
       stopPlacement();

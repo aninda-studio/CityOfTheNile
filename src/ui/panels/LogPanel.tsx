@@ -21,7 +21,7 @@ export function LogPanel({ services, close }: PanelProps) {
   return (
     <Sheet title={t('play.panel.log')} subtitle={t('play.standin.note')} onClose={close} name="panel-log">
       {lines.map((line, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the list is drawn afresh and has no other key.
+        // The list is drawn afresh each time and its lines have no other key.
         <p key={i} class="line">
           {line}
         </p>

@@ -5,7 +5,15 @@
 // that cannot be chosen yet is dimmed and says why.
 import type { PanelId } from '../../app/contract';
 import type { IconId } from '../../art';
-import type { BuildCategory, BuildingId, BuildOption, Content, GoodId, PaintOption, PaintTool } from '../../core';
+import type {
+  BuildCategory,
+  BuildingId,
+  BuildOption,
+  Content,
+  GoodId,
+  PaintOption,
+  PaintTool,
+} from '../../core';
 import { ArtIcon, Glyph } from '../icons';
 import { Sheet } from '../sheet';
 import { offered } from './BottomBar';
@@ -41,7 +49,15 @@ function whyNot(option: BuildOption, content: Content): string {
   return t(`why.${option.why}`);
 }
 
-function BuildTile({ option, content, pick }: { option: BuildOption; content: Content; pick(id: BuildingId): void }) {
+function BuildTile({
+  option,
+  content,
+  pick,
+}: {
+  option: BuildOption;
+  content: Content;
+  pick(id: BuildingId): void;
+}) {
   const dim = !option.available;
   return (
     <button

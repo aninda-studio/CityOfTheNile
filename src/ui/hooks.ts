@@ -49,7 +49,6 @@ export function useView<T>(session: Session, select: (s: GameState, ctx: SimCont
   const s = session.state();
   const ctx = session.ctx();
   // The state is changed in place, so the tick, not the object, says when to look again.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `tick` stands for the state's contents.
   return useMemo(() => (s && ctx ? select(s, ctx) : null), [tick, s, ctx, select]);
 }
 

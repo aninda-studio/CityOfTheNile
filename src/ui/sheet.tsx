@@ -38,10 +38,15 @@ export function Sheet(props: SheetProps) {
     // A locked sheet still uses the press: nothing behind it may be reached.
     return true;
   });
-  const classes = ['sheet', raised ? 'sheet-raised' : '', compact ? 'sheet-compact' : ''].filter(Boolean).join(' ');
+  const classes = ['sheet', raised ? 'sheet-raised' : '', compact ? 'sheet-compact' : '']
+    .filter(Boolean)
+    .join(' ');
   return (
     <>
-      {modal ? <div class="sheet-scrim" onClick={locked ? undefined : onClose} /> : null}
+      {modal ? (
+        // biome-ignore lint/a11y/noStaticElementInteractions: a tap beside the sheet is a short cut for touch; the close button and the back button do the same for everyone else.
+        <div class="sheet-scrim" role="presentation" onClick={locked ? undefined : onClose} />
+      ) : null}
       <section class={classes} role="dialog" aria-label={title} data-sheet={name}>
         <div class="sheet-handle" aria-hidden="true" />
         <header class="sheet-head">

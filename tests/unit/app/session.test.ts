@@ -110,12 +110,12 @@ describe('starting and leaving', () => {
 });
 
 describe('the clock', () => {
-  it.each([1, 3, 8] as const)('steps %i days in 0.8 seconds at that speed', (speed) => {
+  it.each([1, 3, 8] as const)('steps %i days in the length of one day at that speed', (speed) => {
     const { session, s } = started();
     session.setSpeed(speed);
     const day0 = s.day;
-    // Sixteen frames of 50 ms.
-    for (let i = 0; i < 16; i++) session.advance(50);
+    // Sixteen frames that together last one day at normal speed.
+    for (let i = 0; i < 16; i++) session.advance(DAY_MS / 16);
     expect(s.day - day0).toBe(speed);
   });
 
@@ -129,24 +129,24 @@ describe('the clock', () => {
 
   it('says how far today has run', () => {
     const { session } = started();
-    session.advance(200);
+    session.advance(DAY_MS / 4);
     expect(session.dayFraction()).toBeCloseTo(0.25);
-    session.advance(400);
+    session.advance(DAY_MS / 2);
     expect(session.dayFraction()).toBeCloseTo(0.75);
-    session.advance(400);
+    session.advance(DAY_MS / 2);
     expect(session.dayFraction()).toBeCloseTo(0.25);
   });
 
   it('stands still while paused and goes on from where it stopped', () => {
     const { session, s } = started();
-    session.advance(600);
+    session.advance((DAY_MS * 3) / 4);
     session.setSpeed(0);
     const day0 = s.day;
     for (let i = 0; i < 100; i++) session.advance(100);
     expect(s.day).toBe(day0);
     expect(session.dayFraction()).toBeCloseTo(0.75);
     session.setSpeed(1);
-    session.advance(200);
+    session.advance(DAY_MS / 4);
     expect(s.day).toBe(day0 + 1);
   });
 

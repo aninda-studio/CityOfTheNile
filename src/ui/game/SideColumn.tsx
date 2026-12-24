@@ -19,22 +19,25 @@ export interface SpeedControlProps {
 /** Pause, 1, 3 and 8 as one control that shows the present speed. A second tap on the present speed pauses. */
 export function SpeedControl({ speed, canRun, setSpeed }: SpeedControlProps) {
   return (
-    <div class="speed" role="group" data-point="speed" aria-label={t('play.speed')}>
-      {SPEEDS.map((option) => (
-        <button
-          type="button"
-          key={option}
-          class={`speed-btn${option === speed ? ' on' : ''}`}
-          data-speed={option}
-          aria-pressed={option === speed}
-          aria-label={t(`play.speed.${option}`)}
-          disabled={option !== 0 && !canRun}
-          onClick={() => setSpeed(option === speed ? 0 : option)}
-        >
-          {option === 0 ? <Glyph id="pause" /> : t('play.speed.times', { n: option })}
-        </button>
-      ))}
-    </div>
+    // The buttons are laid out by the box inside: an old WebView cannot lay a fieldset out as a grid.
+    <fieldset class="speed-group" aria-label={t('play.speed')}>
+      <div class="speed" data-point="speed">
+        {SPEEDS.map((option) => (
+          <button
+            type="button"
+            key={option}
+            class={`speed-btn${option === speed ? ' on' : ''}`}
+            data-speed={option}
+            aria-pressed={option === speed}
+            aria-label={t(`play.speed.${option}`)}
+            disabled={option !== 0 && !canRun}
+            onClick={() => setSpeed(option === speed ? 0 : option)}
+          >
+            {option === 0 ? <Glyph id="pause" /> : t('play.speed.times', { n: option })}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

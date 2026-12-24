@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The strip along the top of the play screen: the season ring with the date, the river, the people,
-// the food, ma'at and the goals. Each chip is a picture, a number and a short label, and a tap opens
-// the panel behind it (interface design, section 3).
+// The strip along the top of the play screen: the season ring with the date and the goals, and under
+// them the river, the people, the food and ma'at. Each chip is a picture, a number and a short label,
+// and a tap opens the panel behind it (interface design, section 3). The number sits beside the
+// picture and the label under both, so that four chips fit side by side on the narrowest phone.
 import type { ComponentChildren } from 'preact';
 import type { PanelId } from '../../app/contract';
 import type { HudView } from '../../core';
@@ -78,10 +79,8 @@ function Chip({ point, picture, value, label, name, tone, onOpen }: ChipProps) {
       onClick={onOpen}
     >
       <span class="chip-picture">{picture}</span>
-      <span class="chip-text">
-        <span class="chip-value">{value}</span>
-        <span class="chip-label">{label}</span>
-      </span>
+      <span class="chip-value">{value}</span>
+      <span class="chip-label">{label}</span>
     </button>
   );
 }
@@ -93,7 +92,8 @@ function dateLine(hud: HudView): string {
 
 function foodChip(hud: HudView): { value: string; label: string; tone?: 'warn' | 'bad' } {
   const days = hud.foodDays;
-  if (days >= FOOD_PLENTY_DAYS) return { value: t('play.chip.foodPlenty'), label: t('play.chip.foodPlentyLabel') };
+  if (days >= FOOD_PLENTY_DAYS)
+    return { value: t('play.chip.foodPlenty'), label: t('play.chip.foodPlentyLabel') };
   if (days < FOOD_OUT_DAYS) return { value: String(days), label: t('play.chip.foodOut'), tone: 'bad' };
   if (days < FOOD_LOW_DAYS) return { value: String(days), label: t('play.chip.foodLow'), tone: 'warn' };
   return { value: String(days), label: t('play.chip.food') };
@@ -110,68 +110,73 @@ export interface TopStripProps {
 export function TopStrip({ hud, open }: TopStripProps) {
   const month = t(`month.${hud.date.month}`);
   const date = dateLine(hud);
+  const level = hud.flood.level.toFixed(1);
   const forecast = hud.flood.forecast;
   const riverLabel = forecast ? t('play.chip.forecast', forecast) : t('play.chip.river');
-  const people = t('play.chip.peopleCount', { people: Math.floor(hud.people), free: hud.freeWorkers });
+  const people = Math.floor(hud.people);
   const food = foodChip(hud);
   const goals = t('play.chip.goalsCount', { done: hud.goalsDone, total: hud.goalsTotal });
   const trend = String(hud.maatTrend) as keyof typeof MAAT_LABEL;
   return (
     <header class="top-strip">
-      <Chip
-        point="season"
-        picture={<SeasonRing dayOfYear={hud.date.dayOfYear} />}
-        value={month}
-        label={date}
-        name={`${t('play.chip.season')}: ${month}, ${date}`}
-        onOpen={() => open('calendar')}
-      />
-      <Chip
-        point="river"
-        picture={<Glyph id="river" size={22} />}
-        value={hud.flood.level.toFixed(1)}
-        label={riverLabel}
-        name={`${riverLabel}: ${hud.flood.level.toFixed(1)}`}
-        onOpen={() => open('calendar')}
-      />
-      <Chip
-        point="people"
-        picture={<Glyph id="person" size={22} />}
-        value={people}
-        label={t('play.chip.people')}
-        name={`${t('play.chip.people')}: ${people}`}
-        onOpen={() => open('labour')}
-      />
-      <Chip
-        point="food"
-        picture={<ArtIcon id="grain" size={24} />}
-        value={food.value}
-        label={food.label}
-        name={`${food.label}: ${food.value}`}
-        tone={food.tone}
-        onOpen={() => open('stores')}
-      />
-      <Chip
-        point="maat"
-        picture={<Glyph id="feather" size={22} />}
-        value={
-          <>
-            {hud.maat}
-            <Glyph id={MAAT_ARROW[trend]} size={16} class="chip-arrow" />
-          </>
-        }
-        label={t('play.chip.maat')}
-        name={`${t(MAAT_LABEL[trend])}: ${hud.maat}`}
-        onOpen={() => open('maat')}
-      />
-      <Chip
-        point="goals"
-        picture={<Glyph id="goal" size={22} />}
-        value={goals}
-        label={t('play.chip.goals')}
-        name={`${t('play.chip.goals')}: ${goals}`}
-        onOpen={() => open('goals')}
-      />
+      <div class="strip-row strip-main">
+        <Chip
+          point="season"
+          picture={<SeasonRing dayOfYear={hud.date.dayOfYear} />}
+          value={month}
+          label={date}
+          name={`${t('play.chip.season')}: ${month}, ${date}`}
+          onOpen={() => open('calendar')}
+        />
+        <Chip
+          point="goals"
+          picture={<Glyph id="goal" size={20} />}
+          value={goals}
+          label={t('play.chip.goals')}
+          name={`${t('play.chip.goals')}: ${goals}`}
+          onOpen={() => open('goals')}
+        />
+      </div>
+      <div class="strip-row strip-facts">
+        <Chip
+          point="river"
+          picture={<Glyph id="river" size={20} />}
+          value={level}
+          label={riverLabel}
+          name={`${t('play.chip.river')}: ${level}. ${forecast ? riverLabel : ''}`}
+          onOpen={() => open('calendar')}
+        />
+        <Chip
+          point="people"
+          picture={<Glyph id="person" size={20} />}
+          value={people}
+          label={t('play.chip.free', { n: hud.freeWorkers })}
+          name={t('play.chip.peopleName', { people, free: hud.freeWorkers })}
+          onOpen={() => open('labour')}
+        />
+        <Chip
+          point="food"
+          picture={<ArtIcon id="grain" size={22} />}
+          value={food.value}
+          label={food.label}
+          name={`${food.label}: ${food.value}`}
+          tone={food.tone}
+          onOpen={() => open('stores')}
+        />
+        <Chip
+          point="maat"
+          picture={<Glyph id="feather" size={20} />}
+          value={
+            <>
+              {hud.maat}
+              <Glyph id={MAAT_ARROW[trend]} size={16} class="chip-arrow" />
+            </>
+          }
+          label={t('play.chip.maat')}
+          name={`${t(MAAT_LABEL[trend])}: ${hud.maat}`}
+          onOpen={() => open('maat')}
+        />
+      </div>
     </header>
   );
 }

@@ -48,7 +48,12 @@ export interface StandInProps<T> extends PanelProps {
 export function StandInPanel<T>({ services, close, panel, select, children }: StandInProps<T>) {
   const view = useView(services.session, select);
   return (
-    <Sheet title={t(`play.panel.${panel}`)} subtitle={t('play.standin.note')} onClose={close} name={`panel-${panel}`}>
+    <Sheet
+      title={t(`play.panel.${panel}`)}
+      subtitle={t('play.standin.note')}
+      onClose={close}
+      name={`panel-${panel}`}
+    >
       {children}
       <RawView view={view} />
     </Sheet>

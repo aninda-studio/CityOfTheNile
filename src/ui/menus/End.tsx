@@ -30,7 +30,12 @@ export function End({ services, go, start }: ScreenProps) {
           </button>
         ) : null}
         {!won && s ? (
-          <button type="button" class="btn primary" data-act="again" onClick={() => start(s.missionId, s.difficulty)}>
+          <button
+            type="button"
+            class="btn primary"
+            data-act="again"
+            onClick={() => start(s.missionId, s.difficulty)}
+          >
             {t('play.standin.again')}
           </button>
         ) : null}

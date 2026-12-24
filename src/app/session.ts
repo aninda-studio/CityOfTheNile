@@ -20,8 +20,8 @@ import type { Native } from './native';
 import type { ProgressStore } from './progress';
 import type { GameStorage, StorageVerdict } from './storage';
 
-/** Real milliseconds a game day lasts at speed 1. */
-export const DAY_MS = 800;
+/** Real milliseconds a game day lasts at speed 1: a year of about five and a half minutes (the designer's ruling of 24 December 2026). */
+export const DAY_MS = 900;
 /** Most days stepped in one call of `advance`: a frame that took seconds must not be paid back in days. */
 export const MAX_DAYS_PER_ADVANCE = 3;
 /** Least time between two calls of the listeners while the clock runs: about five a second. */

@@ -101,6 +101,17 @@ dl {
   padding: 0;
 }
 
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -129,9 +140,16 @@ dl {
   stroke: none;
 }
 
+/* A picture from the art code: a small canvas in a box of its size. */
 .art-icon {
   display: block;
   flex: none;
+}
+
+.art-icon > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* ---------------------------------------------------------------- things to press */
@@ -151,10 +169,6 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 /* A plain button with words on it. */
 .btn {
   display: inline-flex;
@@ -170,11 +184,8 @@ button:active:not(:disabled) {
   text-align: center;
 }
 
-.btn > .glyph:first-child {
-  margin-right: 6px;
-}
-
-.btn > .glyph:last-child:not(:first-child) {
+/* A sign beside the words. The words are in a span of their own, so that either may come first. */
+.btn > * + * {
   margin-left: 6px;
 }
 
@@ -300,11 +311,6 @@ button:disabled,
 button:disabled {
   background: var(--plaster-shade);
   color: var(--ink-soft);
-}
-
-button:disabled > .glyph,
-button:disabled > .art-icon {
-  opacity: 0.55;
 }
 
 .stepper {
@@ -544,9 +550,11 @@ button:disabled > .art-icon {
   display: grid;
 }
 
-.hud-top > *,
-.dock > *:not(.dock-upper),
+.top-strip,
+.alert,
 .dock-upper > * > *,
+.bottom-bar,
+.placing-bar,
 .speed {
   pointer-events: auto;
 }
@@ -555,84 +563,83 @@ button:disabled > .art-icon {
 
 .top-strip {
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  grid-template-areas:
-    "season season season goals"
-    "river people food maat";
-  gap: var(--gap);
+  row-gap: var(--gap);
   padding: calc(var(--gap) + var(--inset-t)) calc(var(--gap) + var(--inset-r)) var(--gap)
     calc(var(--gap) + var(--inset-l));
   background: var(--plaster);
   border-bottom: 1px solid var(--ink-soft);
 }
 
+/* Upright there are two rows: the date with the goals, then the four numbers of the town. */
+.strip-row {
+  display: grid;
+  column-gap: var(--gap);
+}
+
+.strip-main {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.strip-facts {
+  grid-template-columns: repeat(4, auto);
+}
+
+/* The number beside the picture, the label under both: the label may be wider than the number. */
 .chip {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "picture value"
+    "label label";
   align-items: center;
-  column-gap: 6px;
+  align-content: center;
+  column-gap: 5px;
   min-width: var(--tap);
   min-height: var(--tap);
-  padding: 2px 8px;
+  padding: 2px 6px;
   background: var(--plaster-light);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   text-align: left;
 }
 
+/* The ring is tall enough to stand beside both lines. */
 .chip-season {
-  grid-area: season;
+  grid-template-areas:
+    "picture value"
+    "picture label";
+  column-gap: 8px;
   padding-left: 4px;
 }
 
-.chip-river {
-  grid-area: river;
-}
-
-.chip-people {
-  grid-area: people;
-}
-
-.chip-food {
-  grid-area: food;
-}
-
-.chip-maat {
-  grid-area: maat;
-}
-
-.chip-goals {
-  grid-area: goals;
-}
-
 .chip-picture {
+  grid-area: picture;
   display: flex;
   align-items: center;
 }
 
-.chip-text {
-  display: grid;
-  min-width: 0;
-}
-
+/* A number is never cut short; a label that does not fit ends in three dots. */
 .chip-value {
+  grid-area: value;
   display: flex;
   align-items: center;
-  overflow: hidden;
   font-size: var(--t-number);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.4;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
 
 .chip-season .chip-value {
   display: block;
+  overflow: hidden;
   font-size: var(--t-body);
+  line-height: 1.25;
+  text-overflow: ellipsis;
 }
 
 .chip-label {
+  grid-area: label;
   overflow: hidden;
   font-size: var(--t-caption);
   line-height: 1.25;
@@ -696,7 +703,6 @@ button:disabled > .art-icon {
   justify-items: start;
   row-gap: var(--gap);
   padding: var(--gap) calc(var(--gap) + var(--inset-r)) 0 calc(var(--gap) + var(--inset-l));
-  pointer-events: none !important;
 }
 
 .alert {
@@ -765,9 +771,12 @@ button:disabled > .art-icon {
   border-color: var(--ink-soft);
 }
 
-.speed {
+.speed-group {
   grid-area: speed;
   justify-self: end;
+}
+
+.speed {
   display: grid;
   grid-auto-flow: column;
   gap: var(--gap);
@@ -856,11 +865,18 @@ button:disabled > .art-icon {
 }
 
 /* Room for two lines always, so that the bar does not jump as the spot changes under the building. */
+.placing-lines {
+  min-height: 2.9em;
+  font-size: var(--t-small);
+}
+
 .placing-status {
   display: flex;
   align-items: flex-start;
-  min-height: 2.7em;
-  font-size: var(--t-small);
+}
+
+.placing-status + .placing-status {
+  margin-top: 2px;
 }
 
 .placing-status.tone-bad,
@@ -1026,11 +1042,11 @@ button:disabled > .art-icon {
   margin: 1px 8px 0 0;
 }
 
-.need.met > .glyph {
+.need-met > .glyph {
   color: var(--green-deep);
 }
 
-.need.unmet > .glyph {
+.need-unmet > .glyph {
   color: var(--red-deep);
 }
 
@@ -1038,7 +1054,7 @@ button:disabled > .art-icon {
   display: grid;
 }
 
-.need.unmet .need-name {
+.need-unmet .need-name {
   font-weight: 700;
 }
 
@@ -1198,14 +1214,56 @@ button:disabled > .art-icon {
 
 /* ---------------------------------------------------------------- the phone on its side */
 
+/* Upright, a sheet covers the foot of the screen: the controls there go with it, not half behind it. */
+@media (orientation: portrait) {
+  .play.has-sheet .side-buttons,
+  .play.has-sheet .speed-group {
+    visibility: hidden;
+  }
+
+  /* With large text on a narrow phone the four numbers of the town stand two by two. */
+  @media (max-width: 399px) {
+    html.large-text .strip-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--gap);
+    }
+  }
+}
+
 @media (orientation: landscape) {
   /* The strip is one row, with the goals at its right-hand end. */
   .top-strip {
     grid-template-columns: minmax(0, auto) repeat(4, auto) minmax(0, 1fr);
     grid-template-areas: "season river people food maat goals";
+    column-gap: var(--gap);
+  }
+
+  .strip-row {
+    display: contents;
+  }
+
+  .chip-season {
+    grid-area: season;
+  }
+
+  .chip-river {
+    grid-area: river;
+  }
+
+  .chip-people {
+    grid-area: people;
+  }
+
+  .chip-food {
+    grid-area: food;
+  }
+
+  .chip-maat {
+    grid-area: maat;
   }
 
   .chip-goals {
+    grid-area: goals;
     justify-self: end;
   }
 
@@ -1256,6 +1314,24 @@ button:disabled > .art-icon {
   .screen-actions {
     max-width: 420px;
   }
+}
+
+/* ---------------------------------------------------------------- pressed and switched off */
+
+/* These come after every part's own rules because they hold for all of them. */
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled > .glyph,
+button:disabled > .art-icon {
+  opacity: 0.55;
+}
+
+.btn.primary:disabled {
+  background: var(--plaster-shade);
+  border-color: var(--ink-soft);
+  color: var(--ink-soft);
 }
 
 /* ---------------------------------------------------------------- calm */
