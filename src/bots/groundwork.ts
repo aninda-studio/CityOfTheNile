@@ -346,7 +346,9 @@ export function cutToHollow(see: Sight): boolean {
   const map = s.map;
   const floods = floodHeights(map);
   const stranded = (i: number): boolean =>
-    map.terrain[i] === Terrain.Soil && map.elev[i] <= HOLLOW_LOW * QUARTERS && floods[i] > opt.fieldHeight + 1;
+    map.terrain[i] === Terrain.Soil &&
+    map.elev[i] <= HOLLOW_LOW * QUARTERS &&
+    floods[i] > opt.fieldHeight + 1;
   let hollow = 0;
   for (let i = 0; i < map.terrain.length; i++) if (stranded(i) && map.bld[i] === 0) hollow += 1;
   if (hollow < HOLLOW_SMALLEST) return false;
