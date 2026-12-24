@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The drawings of the first villages (the store pit, the fishing place, the meeting ground and the
-// heap of dried mud), and the way a mission shows them in place of a later thing's own
+// The drawings of the first villages (the store pit, the fishing place, the meeting ground, the reed
+// cutters' bank and the heap of dried mud), and the way a mission shows them in place of a later thing's own
 // (`MissionDef.drawAs`), checked without a browser on a context that only records what it is asked to
 // do, as in buildings.test.ts. What the pictures look like at phone size is seen with
 // scripts/dev/shot-early.mjs.
@@ -78,9 +78,15 @@ const STANDS_FOR: Record<EarlyDrawing, BuildingId> = {
   storePit: 'granary',
   fishingPlace: 'fishery',
   meetingGround: 'townCentre',
+  reedBank: 'reedCutter',
 };
 const NAMES = Object.keys(STANDS_FOR) as EarlyDrawing[];
-const DRAW_AS = { granary: 'storePit', fishery: 'fishingPlace', townCentre: 'meetingGround' } as const;
+const DRAW_AS = {
+  granary: 'storePit',
+  fishery: 'fishingPlace',
+  townCentre: 'meetingGround',
+  reedCutter: 'reedBank',
+} as const;
 
 function spriteOf(type: BuildingId, over: Partial<BuildingSprite> = {}): BuildingSprite {
   const def = BUILDINGS[type];
@@ -218,6 +224,7 @@ describe('drawAs: the lookup', () => {
     expect(drawnAs('granary')).toBe('storePit');
     expect(drawnAs('fishery')).toBe('fishingPlace');
     expect(drawnAs('townCentre')).toBe('meetingGround');
+    expect(drawnAs('reedCutter')).toBe('reedBank');
     expect(iconDrawnAs('mudbrick')).toBe('driedMud');
     expect(iconHomeRank()).toBe(1);
   });
@@ -428,7 +435,7 @@ describe('the drawings of the first villages', () => {
 
   it('fits its icon into the square: scaled to it and clipped', () => {
     showDrawingsOf({ drawAs: DRAW_AS });
-    for (const type of ['granary', 'fishery', 'townCentre'] as const) {
+    for (const type of ['granary', 'fishery', 'townCentre', 'reedCutter'] as const) {
       const px = 48;
       const rec = recorder();
       drawIcon(rec.ctx, type, px);

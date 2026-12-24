@@ -19,7 +19,8 @@ function pixelRatio(): number {
 }
 
 function picture(id: IconId, px: number): HTMLCanvasElement | null {
-  // Kept under the drawing's name: a mission may show a building with another drawing than its own.
+  // Kept under the drawing's name: a mission may show a building or a good with another drawing than
+  // its own, and a home at a lower rank than the usual one.
   const key = `${iconDrawnAs(id)}@${px}`;
   const kept = PICTURES.get(key);
   if (kept) return kept;
@@ -45,7 +46,7 @@ export interface ArtIconProps {
 export function ArtIcon({ id, size, class: className }: ArtIconProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const px = size * pixelRatio();
-  // The drawing is watched as well as the id: another mission may show the same building otherwise.
+  // The drawing is watched as well as the id: another mission may show the same thing otherwise.
   const drawing = iconDrawnAs(id);
   useLayoutEffect(() => {
     const canvas = ref.current;

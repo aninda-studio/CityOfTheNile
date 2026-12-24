@@ -450,12 +450,111 @@ a site of either is pegged ground with bundles of reeds until half done, never r
 
 ## Mission 1 honest on screen, part two (24 December 2026)
 
-Four things on mission 1's screen were still of a later age: the town centre (a plastered brick hall
-with a pennant), the skiffs on the river, the pictures on the Homes button and of "dried mud", and
-two lines that advise a storehouse. This section is written as the work goes; "Progress" below is
-its log.
+Part one gave mission 1 a store pit, a fishing place and dried mud. Four things on its screen were
+still of a later age: the town centre (a plastered brick hall inside white walls, with a pennant),
+the skiffs on the river, the pictures on the Homes button and of "dried mud", and two lines that
+advise a storehouse. Looking at the pictures turned up a fifth: the reed cutter's laden skiff. All
+five are put right in the manner of part one, and no rule is touched. "Progress" below is the log.
+
+### What mission 1 shows now
+
+- **Meeting ground** for the town centre (`meetingGround` in `src/art/buildings/early.ts`, 3 by 3):
+  a yard of trodden earth with a soft edge, a shade of three reed mats on posts with the common
+  store under it (two jars, a basket of grain), a hearth of stones in the open, baskets of fish and
+  grain set down, a log to sit on, and a low screen of reeds along the north and down one side. At
+  work: a small fire and its smoke, and three people. Idle: cold ash in the ring. Site: pegged ground
+  and bundles of reeds, then the finished yard (it has no wall to raise). Damaged: flood mud and
+  wreckage on the yard. In flood: the yard is wet mud with a pale line of water round it. Every other
+  one is turned about. The mission reads `b.townCentre` as "Meeting ground"; its description says
+  what the rules do, and its note owns up that no such place has been found.
+- **Dried mud** as a heap of lumps (`EARLY_GOODS.driedMud`): six uneven clods in the colours of the
+  dry silt, none of them square. A mission names a good's picture under the key `good:<id>`
+  (`goodDrawAsKey` in `src/art/index.ts`), which no building's id can be mistaken for; the pictures
+  of goods are in a table of their own (`otherGoodDrawings()`), so a building's drawing is never taken
+  for a good's. `iconDrawnAs('mudbrick')` is then `driedMud`, and the interface keeps the two apart.
+- **A reed hut on the Homes button and the Homes sheet.** Two changes. The art shows the icon of a
+  home at rank 2, or at the highest rank the mission on screen lets homes reach if that is lower
+  (`showDrawingsOf` now also reads `allowed.maxHouseLevel`; `iconHomeRank()`; the picture is kept
+  under `house:rank1`). And the build bar (`pictureOf` in `src/ui/game/BottomBar.tsx`) shows, for
+  each category, the first building the mission offers in it, where it had a fixed table: mission 1's
+  Materials button showed a brickyard, which it does not offer. What this changes elsewhere: Materials
+  shows the reed cutter in every mission (it comes before the brickyard in their lists); mission 1's
+  Food shows the fishing place, the first food building it offers; mission 2's Town shows the court
+  where it showed a scribes' office the mission does not offer; and Great works shows the first work
+  offered (the mastaba in missions 3 to 5 and the free games, the rock tomb in missions 6 and 8) where
+  it always showed the pyramid, which missions 3, 4, 6 and 8 do not offer. Mission 5 does offer the
+  pyramid and now shows the mastaba: a mission's author can put the building he wants on the button
+  first in the mission's list of that category.
+- **Reed cutters' bank** for the reed cutter (`reedBank`, 2 by 2): the reed cutter's own drawing with
+  the day's cut laid out on the ground where the skiff lay. Not one of the four asked for: it became
+  the picture on the Materials button, and it stands in every village.
+- **An empty river.** `hasBoats(offered)` in `src/render/actors.ts`: river traffic is planned only
+  where the mission offers a dock, a ferry, or a fishing wharf drawn as itself. The renderer learns
+  it from `ctx.mission.allowed.buildings`, which `collect` was already given, and from `drawnAs`,
+  which it already asked for the moored skiff: no new dependency.
+- **Words.** Eleven more keys read otherwise in mission 1: the meeting ground's three, the two panel
+  lines and the two lines of advice that name a storehouse ("use what is in store before gathering
+  more"), `alert.farFromStore` (a store pit does give store reach, so "Dig a store pit near them"),
+  `line.adviceScribes` ("a town this size", "a scribes' office"), `card.rebuild.text` ("the walls of
+  an old house"), `b.pasture.h` (the general note speaks of the plough and of the builders' town at
+  Giza), `ui.tip.maat.order` ("the town", "behind a dike") and `ui.leave.finished` ("this town").
+
+### Words left as they are
+
+- "no boat is known", "No chief, temple or boat is attested", "has no boats": the mission's own
+  notes, saying that the age had none.
+- `card.feastAsked` ("the town's god") waits for a shrine, which mission 1 does not offer: it cannot
+  turn up. The test's helper now skips such cards.
+- `rank.2` ("Town"): the game's word for the settlement's second rank in every mission. A long-lived
+  village of mission 1 may be called one. Left, as the task allows; a designer may wish to rule on it.
+- `cat.civic` and `play.short.civic` ("Town"): the civic category, which has no button in mission 1.
+- `ui.title.tagline` and `ui.about.game.text`: the title and About screens, where no mission is on
+  screen.
+
+### Tests and pictures
+
+- `tests/unit/render/pictures.test.ts` (new): `pictureNumber`, now an exported function of
+  `src/render/index.ts` (it was the private method `pictureIndex`), gives a stand-in drawing a number
+  of its own, the same each time, below 64, and forgets every kept picture before a number is used
+  twice; mission 1's stand-ins have sprite keys that no other mission asks for.
+- `tests/unit/content/read-as.test.ts`: the meeting ground under its name; the wider list of later
+  words; no boat on mission 1's river at the start or after 30 days, skiffs in mission 2, and river
+  traffic in exactly the missions that offer a dock, a ferry or a wharf drawn as one; the Homes
+  button's hut; a building the mission offers on every button of every mission.
+- `src/art/buildings/early.test.ts`: the two new drawings in every state, the heap of dried mud, the
+  home's icon by rank.
+- `scripts/dev/shot-early.mjs` (port 5251) also writes `yard-32.png`, `yard-64-a.png`,
+  `yard-64-b.png`, `reeds-64.png`, `icons.png`, `m1-opening.png` (after 30 days in which nothing is
+  built; the script counts the boats planned and reports any), `m1-build-homes.png`,
+  `m1-village-yard.png`, `m1-card-meeting-ground.png` and `later-build-homes.png`.
+- **Seen and changed** (two rounds): the fire was as large as a pot and read as a red one, so it is
+  two small flames inside the ring; the screens of reeds read as ladders and are now close-set stalks
+  bound to posts; the dried mud was as dark as coal and is now the pale silt of the plain; the reed
+  cutter's skiff.
+
+### Requests for files this work does not own
+
+1. **`src/core/types.ts`, `MissionDef.drawAs`**: its type is `Partial<Record<BuildingId, string>>`.
+   Mission 1's table also carries `'good:mudbrick'`, which TypeScript lets pass (the table is typed
+   in the mission's file) but the comment and the type do not mention. Suggested:
+   `Readonly<Partial<Record<BuildingId | `good:${GoodId}`, string>>>`, and a line in the comment.
+2. **`src/render/index.ts`**: changed by this work, though not on its list, because the task asked
+   for the function that numbers the pictures to be exported. The private method's body moved,
+   unchanged, into the exported `pictureNumber`; the method calls it.
+3. **`src/content/missions/m1-village.ts`, `historyCards`**: the meeting ground's note
+   (`mission.m1.as.b.townCentre.h`) could be listed with the three others. The card's "what the game
+   changed" already says that the meeting ground is the game's own device.
+4. **A ruling, perhaps**: `rank.2` reads "Town" in mission 1 too (see above).
+5. **`src/art/buildings/homes.ts`**: the reed hut's foot is filled with the colour of mud brick
+   (`PAL.mudbrick`): it is daub, and reads as daub, but the colour's name may mislead a reader.
+6. Part one's requests 3 to 6 above (the river, the art, the storehouse lines, the render test) are
+   met by this work.
 
 ### Progress
 
 - Part two, step 1 (art): `src/art/buildings/early.ts` has `meetingGround` (3 by 3, for the town centre) and `EARLY_GOODS.driedMud` (a heap of lumps, for the good's icon); `src/art/index.ts` shows a good's stand-in (`drawAs` key `good:<id>`, `goodDrawAsKey`), and a home's icon at no higher rank than the mission allows (`iconHomeRank`, kept under `house:rank1`). `npx vitest run src/art/buildings/early.test.ts` passes but for "is what mission 1 asks for", which waits for the mission's table. Left: the mission's `drawAs` and words, the river, the build bar, tests, pictures.
 - Part two, step 2: mission 1's `drawAs` now names `townCentre: 'meetingGround'` and `'good:mudbrick': 'driedMud'`, and its `readAs` the meeting ground's three keys and the two store-room lines (texts in `missions-a.en.ts`). The river is empty where a mission has no boats (`hasBoats` in `src/render/actors.ts`). The build bar shows the first building offered in each category (`pictureOf` in `BottomBar.tsx`). `pictureNumber` is exported from `src/render/index.ts` and tested in `tests/unit/render/pictures.test.ts` (9 tests pass, with `src/art/buildings/early.test.ts`, 33 in all). Left: `tests/unit/content/read-as.test.ts`, the grep of mission 1's words, the pictures (two rounds), the steward's run, the notes.
+- Part two, step 3: every text mission 1 can show was searched for storehouse, wharf, boat, brick, granary, plaster, wall and town; nine more keys read otherwise (`b.pasture.h`, `alert.farFromStore`, `line.adviceNoRoom.goods` and `.bulk`, `line.adviceScribes`, `card.rebuild.text`, `ui.tip.maat.order`, `ui.leave.finished`, besides the two panel lines). `tests/unit/content/read-as.test.ts` holds it (33 tests pass): the meeting ground under its name, no boat in mission 1 at the start or after 30 days, skiffs in mission 2, the Homes button's hut, a picture of something offered on every button of every mission. Left: the pictures (script and two rounds of looking), the steward's run, the notes, final checks.
+- Part two, round 1 of looking done (yard-64-a, yard-64-b, icons, m1-opening, m1-build-homes, m1-village-yard). Fixed after it: the fire was as large as a pot and read as one (now two small flames); the screens of reeds read as ladders (now close-set stalks, bound, on posts); the dried mud was as dark as coal (now the pale silt of the plain); and the reed cutter, now the picture on the Materials button, carried a laden skiff: mission 1 draws it as `reedBank`, the same place with the day's cut laid on the ground. The script (`scripts/dev/shot-early.mjs`) runs clean and reports 0 boats on mission 1's river after 30 days. Left: round 2 of looking, the steward's run, the notes, final checks.
+- Part two, round 2 of looking done (yard-64-a, icons, reeds-64, m1-village-yard, m1-card-meeting-ground, m1-stores; then later-build-homes): the village reads as huts, a yard under a shade with its hearth, racks and a reed bank, with nothing of brick and no boat; the card says "Meeting ground" with its note; the stores show the heap beside "Dried mud"; the development mission shows the brick hall, the brick house and the reed cutter's skiff again. Left: the steward's run, this section's notes, final checks.
+- Part two finished: the steward still wins mission 1 (`npx vitest run tests/unit/missions/m1-4.test.ts`, 48 pass); biome is clean on the twelve files touched; `npx tsc --noEmit` shows no error; `npx vitest run tests/unit/content tests/unit/missions/m1-4.test.ts src/art tests/unit/render tests/unit/ui` passes (20 files, 336 tests). Nothing is left of this package; the requests above are for others.

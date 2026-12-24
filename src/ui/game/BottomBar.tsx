@@ -35,13 +35,32 @@ export function categoriesOf(options: readonly BuildOption[]): BuildCategory[] {
   return CATEGORIES.filter((c) => present.has(c));
 }
 
+/** The picture a category is known by wherever the mission offers that building: its most familiar one. */
+const FAMILIAR: Record<BuildCategory, IconId> = {
+  housing: 'house',
+  food: 'granary',
+  water: 'well',
+  materials: 'brickyard',
+  crafts: 'potter',
+  storage: 'storehouse',
+  civic: 'scribes',
+  religion: 'shrine',
+  works: 'pyramid',
+};
+
 /**
- * The picture that stands for a category: the first building this mission offers in it. A mission of
- * an early age has no brickyard and no storehouse, so no fixed picture would be true of every mission;
- * the first thing offered is always something the player can build here. Null if nothing is offered.
+ * The picture that stands for a category. Where the mission offers the category's familiar building
+ * that one is shown, so that a button looks the same from mission to mission. A mission of an early
+ * age has no brickyard and no storehouse: there the first building it does offer in the category is
+ * shown, so that the picture is always of something the player can build here. Null if nothing is
+ * offered.
  */
 export function pictureOf(category: BuildCategory, options: readonly BuildOption[]): IconId | null {
-  return offered(options).find((o) => o.category === category)?.id ?? null;
+  const here = offered(options).filter((o) => o.category === category);
+  const first = here[0];
+  if (!first) return null;
+  const familiar = FAMILIAR[category];
+  return here.some((o) => o.id === familiar) ? familiar : first.id;
 }
 
 export interface BottomBarProps {

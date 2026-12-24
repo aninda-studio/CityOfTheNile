@@ -35,8 +35,9 @@ const TEXT = 'mission.m1';
  * The text keys this mission reads otherwise. Each is read as the key `mission.m1.as.<key>`, whose
  * text is in src/content/text/missions-a.en.ts. A name is three keys (the name, `.d` for what it does,
  * `.h` for its history note), because the interface asks for each by itself. The rest are the note
- * on homes (the general one speaks of brick houses) and the lines of advice, the alerts and the hints
- * that name a granary, mud bricks or a wharf.
+ * on homes (the general one speaks of brick houses), the note on pastures (the general one speaks of
+ * the plough and of Giza) and the lines of advice, the alerts and the hints that name a granary, mud
+ * bricks, a wharf, a storehouse, scribes, walls, a dike or a town.
  */
 const READ_OTHERWISE: readonly string[] = [
   'b.granary',
@@ -48,27 +49,35 @@ const READ_OTHERWISE: readonly string[] = [
   'good.mudbrick',
   'good.mudbrick.h',
   'b.house.h',
+  'b.pasture.h',
   'b.townCentre',
   'b.townCentre.d',
   'b.townCentre.h',
   'alert.lowFood',
   'alert.noStoreRoom',
   'alert.floodDamage',
+  'alert.farFromStore',
   'line.adviceFoodReach',
   'line.adviceNoFood',
   'line.adviceFoodKinds',
   'line.adviceNoRoom.food',
+  'line.adviceNoRoom.goods',
+  'line.adviceNoRoom.bulk',
   'line.adviceEnoughFood',
   'line.adviceNoStore',
   'line.adviceRepair',
+  'line.adviceScribes',
   'line.tileRiver',
   'log.harvestLost',
+  'card.rebuild.text',
   'panel.stores.noRoom.food',
   'panel.stores.noRoom.goods',
   'panel.stores.noRoom.bulk',
   'play.reach.granary',
   'play.hint.food1',
   'ui.tip.reserve',
+  'ui.tip.maat.order',
+  'ui.leave.finished',
 ];
 
 const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
@@ -83,6 +92,8 @@ const DRAW_AS: Readonly<Partial<Record<BuildingId | `good:${GoodId}`, string>>> 
   granary: 'storePit',
   fishery: 'fishingPlace',
   townCentre: 'meetingGround',
+  // The reed cutter's own drawing has a laden skiff; this age had no boats that we know of.
+  reedCutter: 'reedBank',
   'good:mudbrick': 'driedMud',
 };
 
@@ -215,6 +226,7 @@ export const M1_VILLAGE: MissionDef = {
   historyCards: [
     'note.floodNames',
     'note.maat',
+    `${TEXT}.as.b.townCentre.h`,
     `${TEXT}.as.b.granary.h`,
     `${TEXT}.as.b.fishery.h`,
     `${TEXT}.as.good.mudbrick.h`,

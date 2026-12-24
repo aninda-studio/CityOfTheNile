@@ -183,6 +183,118 @@ With the present steward missions 1 to 4 are won on standard in year 4, day 1; y
 - Why the steward's stores are fullest on hard in mission 6 was not traced.
 - The decision cards were read, not each played: the steward answers them by worth, and no game showed a choice that could not be paid for or that ended a game.
 
+## 10. Missions 7 and 8 and free building (24 December 2026)
+
+Files: `src/content/missions/m7-faiyum.ts`, `m8-waset.ts`, `free.ts`, `sources.ts` (entries `m7` and `m8`); text in `src/content/text/missions-c.en.ts`; proof in `tests/unit/missions/m7-8.test.ts` (45 tests) and `free.test.ts` (33 tests). The three mission files began as drafts left by an attempt that was cut off; each was read against the research and the rulings, played, and changed where this section says so. `free.ts` was rewritten.
+
+`src/content/index.ts` now lists the development mission, missions 1 to 8 in order, and the three valleys: twelve entries.
+
+### 10.1 The two missions
+
+| | Place and date | Goals | Mastery goals | Time limit |
+|---|---|---|---|---|
+| m7 | Ta-she, the lake country (the Faiyum), c. 1875 BC | Harvest 900 field tiles in one year; become a town; build a school of scribes; start a flood season with food for 150 days | Harvest 1,300 field tiles in one year; 7 homes of rank 4; meet the Residence's request (300 grain) | None |
+| m8 | Waset (Thebes), c. 1470 BC | Finish the great temple (Amun's, at Ipet-sut); finish the pair of obelisks; 20 incense in store; ma'at 65 for 360 days | Obelisks before the end of year 7; become a city; 4 homes of rank 5 | None |
+
+What the steward did (games of 5 and 6 years for mission 7, of 9 years for mission 8):
+
+| | Standard | Gentle | Hard |
+|---|---|---|---|
+| m7 | Town year 2, day 229; school year 2, day 278; won year 3, day 283; request met | Won year 3, day 270 | Won year 4, day 290 |
+| m8 | Temple finished year 7, day 108; obelisks year 7, day 341; won that day; Opet request met | Obelisks year 6, day 29; won year 6, day 348 | Obelisks year 7, day 13; won year 8, day 3 |
+
+Mission 7 is about 15 minutes of play for the steward at normal speed, which is under the 20 minutes a mission should last. It cannot be won before the second harvest is in and a new year has begun, and a person plans less well than the steward; if it proves short with people, raise the harvest asked from 900 before anything else. Mission 8 is about 38 minutes.
+
+**Mission 7, the map.** Shape `lake`: a river with a narrow plain (10 tiles west, 5 east) and, west of the plain behind a ridge of sand two tiles wide, a hollow of about 890 tiles that lies lower than the flood and stays dry. An ordinary flood (15 cubits) waters about 480 tiles on the town's bank and 240 across the river: 720, short of the 900 asked. Two tiles of canal through the ridge open the hollow. The plain is too narrow for more than one row of homes on the bank; most homes stand on the sand by wells, as the real town stood on the desert's edge.
+
+**Mission 8, the map.** A wide east bank (30 tiles) for the city and the temple, a narrow west bank (12), stone on the city's side, no granite.
+
+### 10.2 The three valleys
+
+| | Size (tiles) | Plain west / east | Plots on the banks: by the table in `core-land.md`, counted | People at the third rank | Steward, standard | Steward, hard, 15 years |
+|---|---|---|---|---|---|---|
+| `free-small`, "Small valley" | 76 by 96 | 25 / 19 | 192, 184 (107 on the settlement's bank) | 1,656 | Town year 2, day 264; 330 people in year 10 | Town year 2, day 296; see below |
+| `free-medium`, "Wide valley" | 88 by 112 | 20 / 27 | 224, 214 (124) | 1,926 | Town year 2, day 273; a city of 705 in year 10 | Town year 2, day 351; a city of 697 in year 15, seven great works finished |
+| `free-large`, "Great valley" | 96 by 128 | 30 / 26 | 307, 308 (141) | 2,772 | Town year 2, day 288; a city of 823 in year 10 | Town year 2, day 279; a city of 898 in year 15 |
+
+"Counted" is every 2 by 2 plot of soil that stays dry until the flood passes 17.5 cubits and on which a home may be placed, on both banks, at the start of the game. The draft's small valley (64 by 80, plains 20 and 8) held about 600 people on its banks; its large one (116 by 136) was larger than the 96 by 128 the renderer is measured on. Each valley has its own seed, so the three are different valleys.
+
+Each valley offers every building and every discovery (the shaduf too, which no mission offers), starts with nothing known, has no main goal, no request, no tutorial and no time limit, and has a ladder of eleven mastery goals: a town, then the mastaba, the rock-cut tomb, the white walls, the obelisks, the sun temple and the step pyramid, a city, the great temple and the pyramid, a royal city. With no main goal the game is never won and so never closed.
+
+**The small valley on hard, year 13.** A flood of 18.3 cubits covered the crest (it goes under between 17.5 and 18.25) and took 33 of 38 homes; 334 people became 35. The game was not lost, but the steward never rebuilt: every remaining hand was tied to a workplace (17 granaries, 10 markets), so the one new home it set out was never built. A person would close workplaces to free hands. The steward does not know how to, and I did not teach it (section 10.5).
+
+### 10.3 Decisions
+
+- **Mission 8's great temple is Amun's temple at Ipet-sut**, as ruling 1 of 24 December asks. The briefing says that her terraced temple is rising across the river; it is not built. The card says the temple is drawn as the great temples of later reigns came to look and that Ipet-sut in her day was smaller. Nothing calls the great temple hers. I did not use `readAs` to rename the building on screen: `tests/unit/content/read-as.test.ts` asserts that only mission 1 reads anything otherwise, and that file is not mine (request 3).
+- **The mission begins about year 10 of the reign**, so the end of its seventh year is year 16, when the later obelisks stood (c. 1464 BC): the mastery goal for speed is that year. The research has the king's fleet home from Punt in year 9 (c. 1471 BC), the year before. The card says under "what the game changed" that the player's voyage is the game's own.
+- **The journey to Abu takes 210 days**, the seven months that the inscription on the obelisk's base gives for the work in the quarry, and one cargo (260 granite) is the granite of both works (240). The reliefs show two obelisks on one barge.
+- **Half a cargo from Punt meets the incense goal** (goal 20, cargo 40): a voyage that comes home poor does not cost the mission. The temple's last stage takes 20 incense as well, so a full game needs one good voyage or two poor ones.
+- **Mission 7 has no great work.** The king's pyramid stood beside the town, but the game's pyramids are those of Saqqara and Giza; the card says the pyramid is not built. The draft offered a mastaba; it is out, since nothing asks for one.
+- **Mission 7 has no voyage to Punt and homes only to the fourth rank.** The design introduces Punt in mission 8, and the research found voyages recorded for other kings of the dynasty and none for Senusret II. Without incense or gold the fifth rank cannot be reached, so it is not offered; the mastery goal asks for seven homes of the fourth rank, after the seven great houses of the real town.
+- **The request in each mission falls inside the game.** Mission 7's grain for the Residence is asked on day 260 of year 2 (the draft asked in year 4, after the steward had won); mission 8's bread and beer for Opet falls due on day 45 of year 3, in the second month of the flood season, where the research puts the festival.
+- **Three cards for each mission**, all invented situations of kinds the sources describe (ruling 6): the yearly measuring of the fields, families for the new land, a count of the households (mission 7); a crack in the stone at the quarry, which names nobody, trees from Punt, the festival of the Valley (mission 8). Every card has a choice that costs nothing.
+- **Free building has no date and says so.** `yearBC` is 2500 for the calendar only; the date shown is "no single age", and the card says that the things offered are more than a thousand years apart in history.
+- **Free building can also be lost through ma'at.** The task says a valley is lost only by losing all its people. The core loses any mission when ma'at stays at 3 or less for 90 days (technical design 5.14), and a mission cannot switch that off. The briefing therefore names both ways honestly (request 2).
+
+### 10.4 Where the research overrode the draft or the design
+
+- The design's table has mission 8 "raise the terraced temple". Ruling 1 of 24 December and the research (her obelisks stood at Ipet-sut; the terraced temple looked nothing like the game's drawing) make the great temple Amun's.
+- The draft of mission 7 sent ships to Punt for incense. Removed (above).
+- The draft's journey to Abu took 100 days. The inscription gives seven months for the work in the quarry alone.
+- "Faiyum", "Moeris", "Lahun" and "Kahun" appear only where the card says they are later names, in the place line and in the titles of sources; the texts use Ta-she, Mer-wer, Ra-henet and Hetep-Senusret.
+- The research gives no population for the real town that it could check, no area of land gained and no text of the time describing the works. The card says each of these, and says that the dike is what historians usually suppose.
+- The shared note `b.greatTemple.h` still describes the terraced temple and calls the game's drawing "another form of the same age" (request 4).
+
+### 10.5 Changed numbers
+
+`src/core/constants.ts` and the shared tables under `src/content/` (buildings, goods, houses, monuments, discoveries): **nothing changed.** The great temple's labour (60,000, cut from 90,000 by the earlier attempt) was played as it stands: the steward's city of about 600 people builds it in five to six years beside the obelisks.
+
+In the mission files, against the drafts:
+
+| Where | Was | Is | Why |
+|---|---|---|---|
+| m7, request for grain | 400 on day 240 of year 4, 200 days | 300 on day 260 of year 2, 150 days | It fell after the win; 300 is what the second harvest can spare |
+| m7, highest rank of homes | 5 | 4 | The fifth rank needs incense or jewellery, which nothing here brings |
+| m7, tutorial step "cut" | 4 tiles of canal | 2 | The ridge is two tiles wide |
+| m7, journey to Punt | 200 days, 30 incense | removed | See 10.3 |
+| m8, incense goal | 30 | 20 | Half a cargo |
+| m8, journey to Punt, incense | 45 | 40 | Twice the goal |
+| m8, journey to Abu | 100 days, 140 bread and beer, 130 granite, risk 0.2 | 210 days, 200, 260 granite, risk 0.15 | Seven months; one cargo for both works; a long journey that fails less often |
+| m8, journey to Byblos, cedar | 50 | 90 | One cargo for the hall (60) and the raising (20) |
+| m8, request for Opet | day 200 of year 3, 220 days | day 300 of year 2, 110 days | Due in the second month of the flood |
+| free valleys, maps | 64 by 80, 88 by 104, 116 by 136 | 76 by 96, 88 by 112, 96 by 128, with the plains in 10.2 | Room for 1,500 people on the banks; the renderer's limit |
+
+### 10.6 The steward (`src/bots`)
+
+Five changes, each because a game showed the need. Missions 1 to 6 are still won (the days are in the test's tables).
+
+1. `steward.ts`, `HARVEST_DAYS` 30 to 50. The steward sowed no more than it could reap in 30 days and stopped at 825 of mission 7's 900 fields. A ripe crop stands 30 days and fields sown over weeks ripen over weeks.
+2. `duties.ts`, `mindWorkplaces` takes what great works still need; `steward.ts`, `worksStillNeed`. A workshop rests while a raw material it uses is wanted by a work under way: in mission 8 the goldsmith made jewellery of the gold the temple's last stage waited for, for about a year.
+3. `steward.ts`, urgent markets are capped at two more than a town of its size keeps. On hard in mission 7 a lost potter left homes hungry for pots, the steward answered with 13 markets, and they took every hand.
+4. `duties.ts`, the brickyard and the reed cutter rest while the stores of bulk goods are nine tenths full and wood is short. In the great valley on hard, bricks filled the one store, the woodcutters had nowhere to put wood, and without wood no storehouse or dock could be built: 165 people for fifteen years.
+5. `steward.ts`, `secondWorkshop`: a second and third potter or weaver once 400 people live in the town, homes go without pots or cloth, and every workshop of the kind is at work. With one of each, the steward's cities of 700 and more fell back to huts in years 9 to 13 (linen first, then pots, then hands).
+
+Not done: the steward cannot close workplaces to free hands for the builders after a disaster (10.2), and it does not rank the journey to Abu above its other journeys: in mission 8 on standard the obelisks waited more than four years for granite and stood on day 341 of year 7, inside the mastery goal by 24 days.
+
+### 10.7 Requests to owners of other files
+
+1. **`tests/unit/missions/m5-6.test.ts`, line 95.** The test "the campaign lists missions 1 to 6 after the development mission, and no unfinished draft" expects the list to end at `m6`. Missions 7 and 8 and the valleys are finished and listed, so it now fails: it is the one failing test of `npx vitest run tests/unit/missions tests/unit/core tests/unit/bots tests/unit/content`. I did not edit the file. The fix is one line: expect `['dev', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'free-small', 'free-medium', 'free-large']`, or compare only the first seven. `m7-8.test.ts` asserts the full list.
+2. **Core (`src/core/objectives.ts`, `MissionDef`).** A flag on a mission that switches off the loss through ma'at would let free building be lost only by losing its people, as the brief for free building asks. Until then the briefing of each valley names both ways.
+3. **`tests/unit/content/read-as.test.ts`.** If mission 8 should show the great temple as "Temple of Amun" on the build bar and in the goal line, the test "only mission 1 reads or draws anything otherwise" must allow mission 8, and `readAs` in `m8-waset.ts` then sends `b.greatTemple`, `b.greatTemple.d` and `b.greatTemple.h` to texts of the mission. Today the goal reads "Finish the great work: Great temple".
+4. **`src/content/text/history.en.ts`, `b.greatTemple.h`.** After ruling 1 it should describe Ipet-sut (Amun's main temple, begun under Senusret I and added to by about thirty kings: `egypt/03`, section 5.1) and say that the game draws it as later reigns built; the terraced temple can keep a sentence.
+5. **`docs/design/notes/history-check-missions-5-8.md`.** Missions 7 and 8 and the valleys are not yet in its tables. The header of `missions-c.en.ts` names the section of the research behind each text.
+6. **Monuments (`src/content/monuments.ts`).** The sun temple's altar still takes 2 gold; ruling 4 of 24 December takes it out. Seen in passing, not changed.
+7. **Interface.** `ui.size.free-small` and its two fellows ("Small", "Medium", "Large") are now overridden by each valley's own `.size`; they can go. A game with no main goal shows an empty list above the mastery goals: not looked at on a screen.
+
+### 10.8 Not checked
+
+- No person has played either mission or a valley. The tutorial texts were checked against the label tables, not on a screen; the two "tap" steps of mission 8 and the one of mission 7 were not seen running.
+- Whether mission 7 is long enough for a person (10.1), and whether mission 8's mastery goal for speed is fair when the first journey to Abu fails.
+- The steward meets the request in both missions and, in mission 7 on standard, has 13 homes of the fourth rank. In mission 8 it reaches no home of the fifth rank: it finds no room near the homes for a temple (4 by 5 tiles) and builds none. In a trial I let it put the temple beside the town centre instead: four homes reached the fifth rank on day 364 of year 6 on standard, so the mastery goal "4 homes of rank 5" can be reached. But those homes then used the incense and jewellery that the two great works wait for, and the mission was not won in nine years on standard. I took the change out again. A person who wants that mastery goal must send more voyages; whether that is a fair stretch was not measured.
+- The decision cards were read, not each played.
+- How the three valleys look in the menu, and how long the largest takes to draw on a phone.
+- The valleys were played for ten years on standard and fifteen on hard. A royal city (1,400 people and prestige 3,500) was not reached by the steward in that time.
+
 ## Progress
 
 Missions 5 and 6 (second attempt, 24 December 2026). One line for each finished step.
@@ -207,3 +319,5 @@ Missions 7 and 8 and free building (24 December 2026). One line for each finishe
 - `free.ts` rewritten: three valleys of 76 by 96, 88 by 112 and 96 by 128 tiles, each with its own text root, a plain of 25 or more on the settlement's side and 19 or more on the other; plots on the banks for 1,656, 1,926 and 2,772 people at the third rank; a ladder of eleven mastery goals. The steward reaches a town in year 2 in each on standard and plays fifteen years on hard without a loss. Left: texts, test.
 - Texts written (`src/content/text/missions-c.en.ts`, joined to the text index by two lines), sources of missions 7 and 8 added to `sources.ts`, and `src/content/index.ts` now lists the development mission, missions 1 to 8 and the three valleys. Mission 8's great temple is Amun's at Ipet-sut, as ruling 1 of 24 December asks. Left: the two test files, the notes (section 10), the final checks. Known: `tests/unit/missions/m5-6.test.ts` line 95 still expects the list to end at mission 6 (not my file; see requests).
 - Test of missions 7 and 8 written (`tests/unit/missions/m7-8.test.ts`, 45 tests, all pass: offers, texts, rulings, valleys, and the steward's games on standard, gentle and hard with their tables). Left: `free.test.ts`, the notes (section 10), the final checks.
+- `tests/unit/missions/free.test.ts` written (33 tests, all pass). Steward, fifth change: a second and third potter or weaver for a city (section 10.6); the wide and the great valley now stay cities through fifteen years on hard. Notes written (section 10). Checks at this point: biome clean on my eleven files, `npx tsc --noEmit` clean, and `npx vitest run tests/unit/missions tests/unit/core tests/unit/bots tests/unit/content` gives 988 passed and 1 failed of 989 in 33 files; the failure is the list of missions expected by `m5-6.test.ts` line 95, not my file (section 10.7, request 1). Left: nothing required; one more look at why the steward builds no temple in mission 8.
+- Final checks, 24 December 2026: `npx biome check` clean on my eleven files; `npx tsc --noEmit` shows no error anywhere; `npx vitest run tests/unit/missions tests/unit/core tests/unit/bots tests/unit/content`: 33 files, 989 tests, 988 pass. The one failure is `m5-6.test.ts` line 95, which still expects the list of missions to end at mission 6 (section 10.7, request 1). A trial that let the steward build a temple in mission 8 was taken out again (section 10.8). **Missions 7 and 8 and free building are complete**; what is left is in sections 10.7 and 10.8.

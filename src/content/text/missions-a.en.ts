@@ -24,7 +24,7 @@ const M1: Record<string, string> = {
   'mission.m1.unsure':
     'For the Faiyum, standard accounts report hearths and camps but no solid houses, and grain kept in pits lined with basketry on higher ground, more than 150 pits in all. We could not check either point.\nOur sources disagree on the date of el-Omari: one gives c. 4600 to 4350 BC, another c. 4000 to 3100 BC.\nNo chief, temple or boat is attested for these villages, and nobody knows how they were led.',
   'mission.m1.changed':
-    "The real villages lay beside a lake and at the edge of the Delta, not on a river bank like this one, and the first farmers may have moved with the seasons; the game shows one settled village. It has no name because none is known.\nThe store pit and the dried mud follow the rules that the grain store and its building material follow in every mission. Slabs of dried mud are known from the sturdier huts of Merimde; that digging a pit uses them up is the game's own device. You begin with a stock of dried mud and cannot make more.\nThe reed huts are a reasoned guess: at el-Omari only post-holes and pits survive, and its huts are thought to have been of posts and matting. The fishing place has no boats, because none are known from these villages; its racks, nets and traps are a guess too.\nThe poor flood of the third year and the two decisions are the game's own. The word ma'at, the season names Akhet, Peret and Shemu, and the names given to flood heights all come from much later Egypt. The game uses them in every mission, so that there is one clear set of words.",
+    "The real villages lay beside a lake and at the edge of the Delta, not on a river bank like this one, and the first farmers may have moved with the seasons; the game shows one settled village. It has no name because none is known.\nThe store pit and the dried mud follow the rules that the grain store and its building material follow in every mission. Slabs of dried mud are known from the sturdier huts of Merimde; that digging a pit uses them up is the game's own device. You begin with a stock of dried mud and cannot make more.\nThe reed huts are a reasoned guess: at el-Omari only post-holes and pits survive, and its huts are thought to have been of posts and matting. The fishing place has no boats, because none are known from these villages; its racks, nets and traps are a guess too. The meeting ground at the heart of the village is the game's own device: no such place has been found.\nThe poor flood of the third year and the two decisions are the game's own. The word ma'at, the season names Akhet, Peret and Shemu, and the names given to flood heights all come from much later Egypt. The game uses them in every mission, so that there is one clear set of words.",
   'mission.m1.after':
     'In the centuries that followed, farming villages became common along the Nile. By c. 3500 BC a few places in the south were outgrowing their neighbours. One of them was Nekhen, where the next mission is set.',
   'mission.m1.sources': sources('m1'),
@@ -108,22 +108,34 @@ const M1: Record<string, string> = {
     'The heart of the village: a small store, and food shared out to the homes within reach.',
   'mission.m1.as.b.townCentre.h':
     "No meeting place has been found in the farming villages of this age: what is reported from them is huts, hearths and pits. The meeting ground is the game's own device, a first store and a place to share out food.",
-  // Advice, alerts and log lines that name the three things.
+  // The general note on pastures speaks of the plough and of the builders' town at Giza.
+  'mission.m1.as.b.pasture.h':
+    'At Merimde, on the western edge of the Delta, people kept cattle, sheep, goats and pigs. Sheep and goats were not native to Egypt: they came from south-west Asia, as wheat and barley did.',
+  // Advice, alerts and log lines that name the three things, or a storehouse, scribes, walls, a dike
+  // or a town, none of which this village has.
   'mission.m1.as.alert.lowFood': 'Only {n} days of food left. Add fishing places or fields.',
   'mission.m1.as.alert.noStoreRoom': 'A store is {n}% full. Dig another store pit.',
   'mission.m1.as.alert.floodDamage': 'Damaged buildings: {n}. Builders repair them faster with dried mud.',
+  'mission.m1.as.alert.farFromStore': 'Workplaces far from any store: {n}. Dig a store pit near them.',
   'mission.m1.as.line.adviceFoodReach': 'No food reaches this home. Dig a store pit within reach.',
   'mission.m1.as.line.adviceNoFood': 'The stores have no food for this home. Add fishing places or fields.',
   'mission.m1.as.line.adviceFoodKinds':
     "Needs {n} kinds of food in store. Add a fishing place, a hunters' camp or fields.",
   'mission.m1.as.line.adviceNoRoom.food': 'The food stores are full. Dig another store pit.',
+  'mission.m1.as.line.adviceNoRoom.goods':
+    'The stores for goods are full. Use what is in store before gathering more.',
+  'mission.m1.as.line.adviceNoRoom.bulk':
+    'The stores for materials are full. Use what is in store before gathering more.',
   'mission.m1.as.line.adviceEnoughFood':
     'The stores hold enough {good} for now; room is kept for the harvest. More store pits hold more.',
   'mission.m1.as.line.adviceNoStore': 'No store can be reached from here. Dig a store pit on this bank.',
   'mission.m1.as.line.adviceRepair': 'Damaged. Builders will repair it; dried mud in store makes it faster.',
+  'mission.m1.as.line.adviceScribes':
+    'There is more here than anyone can keep count of, so work is slower. A smaller village works better.',
   'mission.m1.as.line.tileRiver': 'The river. Fishing places stand on its bank.',
   'mission.m1.as.log.harvestLost':
     'The stores were full: {n} of the harvest was left to rot. Dig a store pit.',
+  'mission.m1.as.card.rebuild.text': 'An old hut has fallen in. The family asks for help to rebuild.',
   'mission.m1.as.panel.stores.noRoom.food': 'No store room for food: dig a store pit.',
   // The usual lines advise a storehouse, which this mission does not offer.
   'mission.m1.as.panel.stores.noRoom.goods':
@@ -136,6 +148,10 @@ const M1: Record<string, string> = {
   'mission.m1.as.play.hint.food1': 'Dig a store pit within reach and keep food in store.',
   'mission.m1.as.ui.tip.reserve':
     'Fill the store pits before you take in more people: a village that eats as fast as it harvests has nothing for a lean year.',
+  'mission.m1.as.ui.tip.maat.order':
+    "Damaged buildings left the village in disrepair, and ma'at fell. Keep buildings above the flood, on the high bank.",
+  'mission.m1.as.ui.leave.finished':
+    'This mission has ended, so it is not kept for "Continue". To come back to this village, save it in a place of your own first.',
 };
 
 const M2: Record<string, string> = {

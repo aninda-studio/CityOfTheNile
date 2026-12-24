@@ -4,13 +4,23 @@
 // 24 December 2026): `readAs` sends a text key to another, `drawAs` a building to another drawing.
 // These tests hold the lookup to its word (the keys it names and nothing else, one step, cleared
 // when the game is left) and mission 1 to its age: no granary, no mud brick and no wharf in any
-// text of the mission that a test can reach.
+// text of the mission that a test can reach, no storehouse, wall or town either, a meeting ground
+// where later missions have a town centre, no boat on its river, and on its buttons only pictures
+// of what it offers.
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../../src/app/contract';
 import { createProgress } from '../../../src/app/progress';
-import { createSession } from '../../../src/app/session';
+import { createSession, fastForward } from '../../../src/app/session';
 import { createMemoryStore, createStorage } from '../../../src/app/storage';
-import { drawnAs, otherDrawings, showDrawingsOf } from '../../../src/art';
+import {
+  drawnAs,
+  goodDrawAsKey,
+  iconDrawnAs,
+  iconHomeRank,
+  otherDrawings,
+  otherGoodDrawings,
+  showDrawingsOf,
+} from '../../../src/art';
 import { CONTENT } from '../../../src/content';
 import { readAs, showTextOf, TEXT_EN, tr } from '../../../src/content/text';
 import {
@@ -22,6 +32,8 @@ import {
   newGame,
   stockView,
 } from '../../../src/core';
+import { Actors } from '../../../src/render/actors';
+import { categoriesOf, pictureOf } from '../../../src/ui/game/BottomBar';
 
 const owns = Object.prototype.hasOwnProperty;
 const has = (key: string): boolean => owns.call(TEXT_EN, key);
@@ -37,6 +49,11 @@ const M1_READ_AS = M1.readAs ?? {};
 
 /** The words mission 1 must not show: its age had none of the three things. */
 const LATER_WORDS = /granar|mud[- ]?brick|\bbricks?\b|wharf|wharves/i;
+
+/** More things of later ages, which mission 1 names only to say that its age had none. */
+const OUT_OF_AGE = /storehouse|wharf|wharves|boat|skiff|brick|granar|plaster|\bwalls?\b|\btown/i;
+/** How its notes say so: "no boat is known", "No chief, temple or boat is attested", "has no boats". */
+const HAD_NONE = /\bno (chief, temple or )?boats?\b/gi;
 
 function session() {
   const storage = createStorage(createMemoryStore());
@@ -190,19 +207,32 @@ describe('readAs and drawAs: the missions', () => {
   });
 
   it('gives a name all three of its forms, so that none shows the later word', () => {
-    for (const root of ['b.granary', 'b.fishery']) {
+    for (const root of ['b.granary', 'b.fishery', 'b.townCentre']) {
       for (const form of ['', '.d', '.h']) expect(M1_READ_AS[`${root}${form}`], root + form).toBeDefined();
     }
     for (const form of ['', '.h']) expect(M1_READ_AS[`good.mudbrick${form}`]).toBeDefined();
   });
 
-  it('draws a building only as a drawing the art has, and only a building the mission offers', () => {
-    const names = otherDrawings();
-    for (const [building, name] of Object.entries(M1.drawAs ?? {})) {
-      expect(names, building).toContain(name);
-      expect(M1.allowed.buildings, building).toContain(building);
+  it('draws a building only as a drawing the art has, and only a building the mission has', () => {
+    // The town centre is offered by no mission: every settlement begins with one.
+    const buildings: string[] = [...M1.allowed.buildings, 'townCentre'];
+    const goods: string[] = goodsOfM1().map(goodDrawAsKey);
+    for (const [key, name] of Object.entries<string | undefined>(M1.drawAs ?? {})) {
+      if (key.startsWith('good:')) {
+        expect(otherGoodDrawings(), key).toContain(name);
+        expect(goods, key).toContain(key);
+      } else {
+        expect(otherDrawings(), key).toContain(name);
+        expect(buildings, key).toContain(key);
+      }
     }
-    expect(M1.drawAs).toEqual({ granary: 'storePit', fishery: 'fishingPlace' });
+    expect(M1.drawAs).toEqual({
+      granary: 'storePit',
+      fishery: 'fishingPlace',
+      townCentre: 'meetingGround',
+      reedCutter: 'reedBank',
+      'good:mudbrick': 'driedMud',
+    });
   });
 
   it('keeps its notes of history short enough for a phone', () => {
@@ -244,6 +274,8 @@ function textsOfM1(): [string, string][] {
   const own = new Set(M1.cards.map((card) => card.id));
   for (const card of [...M1.cards, ...CONTENT.cards.filter((c) => !own.has(c.id))]) {
     if (card.chance === 0) continue;
+    // A card that waits for a building the mission does not offer never turns up in it.
+    if (card.needsBuilding && !M1.allowed.buildings.includes(card.needsBuilding)) continue;
     say(`card.${card.id}.title`);
     say(`card.${card.id}.text`);
     for (const option of card.options) say(option.key);
@@ -274,24 +306,21 @@ describe('mission 1 on screen', () => {
     expect(usual.length).toBeGreaterThan(10);
   });
 
-  it('TEMP lists', () => {
-    showTextOf(M1);
-    const wide = /storehouse|wharf|wharves|boat|skiff|brick|granar|plaster|\bwall|\btown/i;
-    const seen = new Set<string>();
-    const lines: string[] = [];
-    for (const [key, text] of textsOfM1()) {
-      if (!wide.test(text) || seen.has(key)) continue;
-      seen.add(key);
-      lines.push(`@@ ${key} => ${text.slice(0, 2000)}`);
-    }
-    require('node:fs').writeFileSync('/tmp/claude-0/s/069141286365/scratchpad/words.txt', lines.join('\n'));
-  });
-
   it('never says granary, mud brick or wharf', () => {
     showTextOf(M1);
     const texts = textsOfM1();
     expect(texts.length).toBeGreaterThan(100);
     for (const [key, text] of texts) expect(text, key).not.toMatch(LATER_WORDS);
+  });
+
+  it('names nothing else of a later age, except to say that its own age had none', () => {
+    const said = (text: string): string => text.replace(HAD_NONE, '');
+    // The usual texts are full of such words, and the notes of the mission do deny some.
+    expect(textsOfM1().filter(([, text]) => OUT_OF_AGE.test(said(text))).length).toBeGreaterThan(15);
+    showTextOf(M1);
+    const texts = textsOfM1();
+    expect(texts.some(([, text]) => said(text) !== text)).toBe(true);
+    for (const [key, text] of texts) expect(said(text), key).not.toMatch(OUT_OF_AGE);
   });
 
   it('names the three things in the words of its age', () => {
@@ -330,5 +359,134 @@ describe('mission 1 on screen', () => {
     const pit = buildOptions(state, ctx).find((option) => option.id === 'granary');
     expect(pit?.cost.map((c) => [c.good, c.n])).toEqual(Object.entries(CONTENT.buildings.granary.cost));
     expect(ctx.content.buildings.granary).toBe(CONTENT.buildings.granary);
+  });
+});
+
+// ---------------------------------------------------------------- the meeting ground, the river, the buttons
+
+/** The boats on the river of a mission, counted over two minutes of the clock after `days` of play. */
+function boatsOn(missionId: string, days: number): { skiffs: number; all: number } {
+  const s = session();
+  s.start(missionId, 'standard');
+  fastForward(s, days);
+  const state = s.state();
+  const ctx = s.ctx();
+  if (!state || !ctx) throw new Error(`Mission ${missionId} did not start`);
+  const actors = new Actors();
+  const everywhere = { x0: 0, y0: 0, x1: state.map.w, y1: state.map.h };
+  let skiffs = 0;
+  let all = 0;
+  for (let ms = 0; ms < 120_000; ms += 2_000) {
+    const n = actors.collect(state, ctx, everywhere, ms, 1);
+    for (let i = 0; i < n; i++) {
+      if (actors.out[i]?.boat) all++;
+      if (actors.out[i]?.boat === 'skiff') skiffs++;
+    }
+  }
+  s.leave();
+  return { skiffs, all };
+}
+
+describe('mission 1 on screen: the meeting ground, the river and the buttons', () => {
+  it('shows the town centre as a meeting ground, under that name', () => {
+    expect(tr('b.townCentre')).toBe(TEXT_EN['b.townCentre']);
+    const s = session();
+    s.start('m1', 'standard');
+    expect(tr('b.townCentre')).toBe('Meeting ground');
+    expect(tr('b.townCentre.d')).toBe(
+      'The heart of the village: a small store, and food shared out to the homes within reach.',
+    );
+    expect(drawnAs('townCentre')).toBe('meetingGround');
+    expect(iconDrawnAs('townCentre')).toBe('meetingGround');
+    // The settlement does begin with one: the name is of something on the map.
+    expect(s.state()?.buildings.some((b) => b.type === 'townCentre')).toBe(true);
+    s.leave();
+    expect(tr('b.townCentre')).toBe(TEXT_EN['b.townCentre']);
+    expect(drawnAs('townCentre')).toBe('townCentre');
+  });
+
+  it('owns up in its note that no such place has been found', () => {
+    showTextOf(M1);
+    expect(tr('b.townCentre.h')).toMatch(/No meeting place has been found/);
+    expect(tr('b.townCentre.h')).toMatch(/game's own device/);
+    expect(tr('b.townCentre.h')).not.toMatch(/town|wall/i);
+  });
+
+  it('advises no storehouse where the stores are full: the mission offers none', () => {
+    expect(M1.allowed.buildings).not.toContain('storehouse');
+    showTextOf(M1);
+    for (const key of [
+      'panel.stores.noRoom.goods',
+      'panel.stores.noRoom.bulk',
+      'line.adviceNoRoom.goods',
+      'line.adviceNoRoom.bulk',
+    ]) {
+      expect(TEXT_EN[key], key).toMatch(/storehouse/);
+      expect(tr(key), key).not.toMatch(/storehouse|build/i);
+      expect(tr(key), key).toMatch(/use what is in store/i);
+    }
+  });
+
+  it('shows dried mud as a heap of lumps, and the stack of bricks again elsewhere', () => {
+    expect(iconDrawnAs('mudbrick')).toBe('mudbrick');
+    const s = session();
+    s.start('m1', 'standard');
+    expect(iconDrawnAs('mudbrick')).toBe('driedMud');
+    s.start('m2', 'standard');
+    expect(iconDrawnAs('mudbrick')).toBe('mudbrick');
+    s.leave();
+  });
+
+  it('plans no boat on the river of mission 1, at the start or after thirty days', () => {
+    expect(boatsOn('m1', 0)).toEqual({ skiffs: 0, all: 0 });
+    expect(boatsOn('m1', 30)).toEqual({ skiffs: 0, all: 0 });
+  });
+
+  it('plans skiffs on the river of mission 2, whose people have boats', () => {
+    expect(boatsOn('m2', 0).skiffs).toBeGreaterThan(0);
+    expect(boatsOn('m2', 30).skiffs).toBeGreaterThan(0);
+  });
+
+  it('plans river traffic exactly where a mission offers a dock, a ferry or a wharf drawn as one', () => {
+    for (const mission of CONTENT.missions) {
+      const offers = (b: BuildingId): boolean => mission.allowed.buildings.includes(b);
+      const wharf = offers('fishery') && mission.drawAs?.fishery === undefined;
+      const boats = offers('dock') || offers('ferry') || wharf;
+      expect(boatsOn(mission.id, 0).skiffs > 0, mission.id).toBe(boats);
+    }
+  });
+
+  it('shows a reed hut on the Homes button, the home of this mission', () => {
+    const { state, ctx } = newGame(CONTENT, 'm1', 'standard');
+    const options = buildOptions(state, ctx);
+    expect(pictureOf('housing', options)).toBe('house');
+    // The usual picture of a home is the brick house of rank 2.
+    expect(iconHomeRank()).toBe(2);
+    expect(iconDrawnAs('house')).toBe('house');
+    const s = session();
+    s.start('m1', 'standard');
+    expect(M1.allowed.maxHouseLevel).toBe(1);
+    expect(iconHomeRank()).toBe(1);
+    expect(iconDrawnAs('house')).toBe('house:rank1');
+    s.start('m2', 'standard');
+    expect(iconHomeRank()).toBe(2);
+    expect(iconDrawnAs('house')).toBe('house');
+    s.leave();
+  });
+
+  it('shows on every button of the build bar a building the mission offers, in every mission', () => {
+    for (const mission of CONTENT.missions) {
+      const { state, ctx } = newGame(CONTENT, mission.id, 'standard');
+      const options = buildOptions(state, ctx);
+      for (const category of categoriesOf(options)) {
+        const picture = pictureOf(category, options);
+        expect(mission.allowed.buildings, `${mission.id}: ${category}`).toContain(picture);
+        expect(CONTENT.buildings[picture as BuildingId].category).toBe(category);
+      }
+    }
+    // Mission 1: no brickyard stands for Materials, as it did while the picture was fixed.
+    const { state, ctx } = newGame(CONTENT, 'm1', 'standard');
+    expect(pictureOf('materials', buildOptions(state, ctx))).toBe('reedCutter');
+    expect(pictureOf('storage', buildOptions(state, ctx))).toBeNull();
   });
 });

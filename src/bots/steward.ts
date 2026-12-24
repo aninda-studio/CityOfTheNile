@@ -98,6 +98,9 @@ const SERVICE_LOOK = 16;
 const SERVICES_FOR_A_HAMLET = 2;
 const PEOPLE_PER_SERVICE = 70;
 const PEOPLE_PER_MARKET = 40;
+/** People from which homes that go without pots or cloth are worth a second potter or weaver, and the most of each. */
+const CITY_CRAFTS_FROM_PEOPLE = 400;
+const CRAFTS_AT_MOST = 3;
 /** Markets beyond that number which hungry homes may still call for. */
 const URGENT_MARKETS_MORE = 2;
 /** Fishing wharves at most: the water's edge beside the town centre holds no more with a dock. */
@@ -159,7 +162,11 @@ const ROOM_ENOUGH = 10;
  * pass 15.5 cubits to wet. They leave the crest to homes and wharves, and get a dike of their own.
  */
 const GARDEN_SAFE = 16;
-/** Days in which a ripe crop is brought in without loss: the steward sows no more than that allows. */
+/**
+ * Days in which a ripe crop is brought in without loss: the steward sows no more than that allows.
+ * A crop stands ripe for 30 days before it starts to waste, and fields sown over some weeks ripen over as
+ * many, so the reaping runs for about 50 days in all.
+ */
 const HARVEST_DAYS = 50;
 /** About when the grain comes in, as a day of the year. */
 const HARVEST_DAY = 225;
@@ -981,12 +988,29 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     more('garden', gardens, forGarden, roomForGardens);
   }
 
+  /**
+   * One more potter or weaver for a city: wanted when homes go without the good although every
+   * workshop of the kind is at work. One workshop serves a town; a city of several hundred wears
+   * out more pots and cloth than one makes.
+   */
+  function secondWorkshop(type: BuildingId, asked: boolean): number {
+    const have = see.count(type);
+    const allAtWork = have > 0 && see.running(type) >= have;
+    return asked && allAtWork && see.hud.people >= CITY_CRAFTS_FROM_PEOPLE
+      ? Math.min(have, CRAFTS_AT_MOST - 1)
+      : 0;
+  }
+
   function homeNeedWants(list: Want[]): void {
     const people = see.hud.people;
     const more = (type: BuildingId, n: number, where: () => Where[] = amongWorks): void => {
       if (see.count(type) < n) list.push({ type, where });
     };
-    more('potter', see.done('storehouse') > 0 || people > 40 ? 1 : 0);
+    const potteryAsked = asking('line.adviceGood.pottery').length > 0;
+    more(
+      'potter',
+      see.done('storehouse') > 0 || people > 40 ? 1 + secondWorkshop('potter', potteryAsked) : 0,
+    );
     serviceFor(list, 'market', asking('line.adviceMarket'));
     serviceFor(list, 'shrine', asking('line.advicePlace:b.shrine'), people >= SHRINE_FROM_PEOPLE ? 1 : 0);
     const crossingFirst = crossingWants(list);
@@ -995,7 +1019,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     }
     const linenAsked = asking('line.adviceGood.linen').length > 0;
     const breadAsked = asking('line.adviceGood.rations').length > 0;
-    more('weaver', see.done('shrine') > 0 || linenAsked ? 1 : 0);
+    more('weaver', see.done('shrine') > 0 || linenAsked ? 1 + secondWorkshop('weaver', linenAsked) : 0);
     // One bakery keeps about 170 people in bread and beer; the crews of a great work eat as much again.
     const bakeries = Math.min(
       BAKERIES_AT_MOST,

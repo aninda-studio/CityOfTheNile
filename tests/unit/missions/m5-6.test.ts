@@ -91,8 +91,16 @@ function allGoals(mission: MissionDef): GoalDef[] {
 // ---------------------------------------------------------------- what the missions are
 
 describe('missions 5 and 6: registered and in order', () => {
-  test('the campaign lists missions 1 to 6 after the development mission, and no unfinished draft', () => {
-    expect(CONTENT.missions.map((m) => m.id)).toEqual(['dev', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6']);
+  test('the campaign lists missions 5 and 6 in their places, after the development mission and missions 1 to 4', () => {
+    expect(CONTENT.missions.map((m) => m.id).slice(0, 7)).toEqual([
+      'dev',
+      'm1',
+      'm2',
+      'm3',
+      'm4',
+      'm5',
+      'm6',
+    ]);
     expect(PLANS.map((p) => p.mission.order)).toEqual([5, 6]);
     expect(PLANS.map((p) => p.mission.yearBC)).toEqual([2570, 2150]);
   });

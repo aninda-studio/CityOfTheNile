@@ -3,10 +3,10 @@
 // Drawings for the first farming villages, which had no mud brick, no granaries and no boats that we
 // know of. A mission of that age shows them in place of a later thing's own drawing
 // (`MissionDef.drawAs`): the store pit for the granary, the fishing place for the fishing wharf, the
-// meeting ground for the town centre, and a heap of dried mud for the stack of moulded bricks. The
-// three places keep the footprint of the building they stand for (3 by 3, 2 by 2 and 3 by 3 tiles),
-// and nothing in them is a wall: a building site of any of them is pegged ground and bundles of reeds,
-// never rising brick.
+// meeting ground for the town centre, the reed cutters' bank for the reed cutter (whose own drawing
+// has a skiff) and a heap of dried mud for the stack of moulded bricks. The four places keep the
+// footprint of the building they stand for, and nothing in them is a wall: a building site of any of
+// them is pegged ground and bundles of reeds, never rising brick.
 //
 // What they rest on (docs/research/egypt/02, section 3): grain kept in pits lined with basketry on
 // higher ground is reported by standard accounts the research could not check; that these villages
@@ -18,10 +18,22 @@
 import type { BuildingSprite } from '../index';
 import { PAL } from '../palette';
 import { type BuildingArt, MAT, type Pen } from './kit';
-import { basket, fence, fire, jar, mirrored, person, seated, smoke } from './parts';
+import {
+  basket,
+  bundle,
+  fire,
+  jar,
+  mirrored,
+  papyrusClump,
+  person,
+  plot,
+  seated,
+  sheaf,
+  smoke,
+} from './parts';
 
 /** The names a mission's `drawAs` may use for these drawings. */
-export type EarlyDrawing = 'storePit' | 'fishingPlace' | 'meetingGround';
+export type EarlyDrawing = 'storePit' | 'fishingPlace' | 'meetingGround' | 'reedBank';
 
 /** The names a mission's `drawAs` may use for the pictures of goods here. */
 export type EarlyGoodDrawing = 'driedMud';
@@ -278,18 +290,44 @@ function worn(p: Pen, pts: readonly number[]): void {
 }
 
 /**
- * A low screen of reeds seen edge-on, running north to south: its top, the posts that hold it and
- * the little of its face that shows at the south end.
+ * A screen of reeds seen from the front: stalks set close together, bound with two cords to posts
+ * that stand a little above it.
+ */
+function screenFront(p: Pen, x: number, base: number, len: number, h: number): void {
+  p.rect(x, base - h, len, h, PAL.thatch);
+  if (p.fine) {
+    const n = Math.round(len / 0.075);
+    for (let i = 1; i < n; i++) {
+      const sx = x + (len * i) / n;
+      p.line(sx, base - h + 0.02, sx, base - 0.01, PAL.thatchDark);
+    }
+  }
+  if (p.t < 12) return;
+  for (const k of [0.3, 0.72]) p.line(x, base - h * k, x + len, base - h * k, PAL.woodDark, 1.2);
+  const posts = Math.max(2, Math.round(len / 0.55));
+  for (let i = 0; i <= posts; i++) {
+    const px = x + (len * i) / posts;
+    p.line(px, base, px, base - h - 0.06, PAL.woodDark, 1.8);
+  }
+}
+
+/**
+ * The same screen running north to south, seen edge-on: the tops of its stalks in a narrow band, the
+ * posts that hold it, and its end at the south, where a little of its height shows.
  */
 function screenSide(p: Pen, x: number, y: number, len: number, h: number): void {
-  p.blob(x + 0.07, y + len * 0.5, 0.07, len * 0.5, PAL.shadeLight);
-  p.rect(x - 0.04, y - h, 0.08, len + h, PAL.thatch);
-  if (p.t < 12) return;
-  const n = Math.max(2, Math.round(len / 0.34));
-  for (let i = 0; i <= n; i++) {
-    const py = y - h + ((len + h * 0.4) * i) / n;
-    p.line(x - 0.04, py, x + 0.04, py, PAL.woodDark, 1.3);
+  p.blob(x + 0.08, y + len * 0.5, 0.07, len * 0.5, PAL.shadeLight);
+  p.rect(x - 0.045, y - h, 0.09, len, PAL.thatch);
+  p.rect(x - 0.045, y + len - h, 0.09, h, PAL.thatchDark);
+  if (p.fine) {
+    const n = Math.round(len / 0.09);
+    for (let i = 1; i < n; i++) {
+      const sy = y - h + (len * i) / n;
+      p.line(x - 0.035, sy, x + 0.035, sy, PAL.thatchDark);
+    }
   }
+  if (p.t < 12) return;
+  for (const k of [0, 0.5, 1]) p.blob(x, y - h + len * k, 0.05, 0.04, PAL.woodDark);
 }
 
 /**
@@ -359,9 +397,11 @@ function hearth(p: Pen, cx: number, cy: number, r: number): void {
     p.line(cx - r * 0.5, cy + ry * 0.15, cx + r * 0.42, cy - ry * 0.2, PAL.ink, 1.4);
     p.line(cx - r * 0.3, cy - ry * 0.25, cx + r * 0.5, cy + ry * 0.2, PAL.woodDark, 1.4);
   }
-  fire(p, cx, cy + ry * 0.3, r * 1.3);
+  // A small fire: a great one would be taken for a red pot standing in the ring.
+  fire(p, cx - r * 0.18, cy + ry * 0.25, r * 0.62);
+  fire(p, cx + r * 0.16, cy + ry * 0.35, r * 0.8);
   ring(0, 4);
-  smoke(p, cx + r * 0.1, cy - r * 1.5, r * 0.75);
+  smoke(p, cx + r * 0.2, cy - r * 1.1, r * 0.5);
 }
 
 /**
@@ -379,52 +419,64 @@ function meetingGround(p: Pen, s: BuildingSprite): void {
       i % 2 === 0 ? mx(v) : v,
     ),
   );
-  if (!p.flooded) p.faint(0.6, () => p.blob(mx(1.62), 1.9, 0.95, 0.66, PAL.sandLight));
+  if (!p.flooded) p.faint(0.6, () => p.blob(mx(1.62), 2.1, 0.95, 0.6, PAL.sandLight));
   // the screen: along the north side and down the side the shade stands on
-  fence(p, mx(0.3, 2.2), 0.5, 2.2, 0.2);
-  if (p.t >= 12) {
-    for (const k of [0, 0.25, 0.5, 0.75, 1]) {
-      const fx = mx(0.3 + 2.2 * k);
-      p.line(fx, 0.5, fx, 0.24, PAL.woodDark, 1.5);
-    }
-  }
-  screenSide(p, mx(0.24), 0.5, 1.5, 0.2);
+  screenFront(p, mx(0.3, 2.3), 0.62, 2.3, 0.3);
+  screenSide(p, mx(0.26), 0.62, 1.5, 0.3);
   // the shade, and under it the common store: jars and a basket of grain
-  const sx = mx(0.5, 1.5);
-  shade(p, sx, 0.86, 1.5, 0.74, 0.5);
-  jar(p, sx + (flip ? 1.22 : 0.28), 1.58, 0.36);
-  jar(p, sx + (flip ? 0.94 : 0.56), 1.6, 0.3, MAT.terracottaDark);
-  basket(p, sx + (flip ? 0.34 : 1.16), 1.6, 0.3, PAL.grainRipe);
-  if (s.active) seated(p, sx + 0.76, 1.6, 0.28, s.variant + 40, to);
+  const sx = mx(0.52, 1.5);
+  shade(p, sx, 1.0, 1.5, 0.72, 0.5);
+  jar(p, sx + (flip ? 1.22 : 0.28), 1.7, 0.36);
+  jar(p, sx + (flip ? 0.94 : 0.56), 1.72, 0.3, MAT.terracottaDark);
+  basket(p, sx + (flip ? 0.34 : 1.16), 1.72, 0.3, PAL.grainRipe);
+  if (s.active) seated(p, sx + 0.76, 1.72, 0.28, s.variant + 40, to);
   // the hearth in the open, with the day's food set down beside it
-  const hx = mx(2.08);
-  hearth(p, hx, 2.16, 0.3);
-  basket(p, mx(0.62), 2.34, 0.3, PAL.shallows);
-  basket(p, mx(0.98), 2.5, 0.27, PAL.grainRipe);
-  basket(p, mx(0.36), 2.52, 0.24);
-  jar(p, mx(2.62), 1.5, 0.3);
+  const hx = mx(2.1);
+  hearth(p, hx, 2.3, 0.3);
+  basket(p, mx(0.62), 2.42, 0.3, PAL.shallows);
+  basket(p, mx(0.98), 2.6, 0.27, PAL.grainRipe);
+  basket(p, mx(0.36), 2.62, 0.24);
+  jar(p, mx(2.62), 1.62, 0.3);
   if (p.t >= 12) {
     // a log to sit on by the fire
-    p.line(hx - to * 0.62, 2.5, hx - to * 0.2, 2.6, PAL.woodDark, 2.2);
-    p.line(hx - to * 0.62, 2.5, hx - to * 0.2, 2.6, PAL.wood, 1);
+    p.line(hx - to * 0.66, 2.6, hx - to * 0.24, 2.7, PAL.woodDark, 2.2);
+    p.line(hx - to * 0.66, 2.6, hx - to * 0.24, 2.7, PAL.wood, 1);
   }
   if (!s.active) return;
-  seated(p, hx - to * 0.52, 2.3, 0.28, s.variant + 41, to);
-  person(p, mx(1.36), 2.36, 0.36, s.variant + 42, flip ? 1 : -1);
+  seated(p, hx - to * 0.56, 2.42, 0.28, s.variant + 41, to);
+  person(p, mx(1.4), 2.46, 0.36, s.variant + 42, flip ? 1 : -1);
 }
 
 // ---------------------------------------------------------------- dried mud
 
-/** One lump of dried mud: an uneven clod, paler on top where the sun has baked it, and cracked. */
+/**
+ * One lump of dried mud: an uneven clod, broader than it is high, paler on top where the sun has
+ * baked it, and cracked. Its colours are those of the dry silt of the plain, not of brick.
+ */
 function lump(p: Pen, x: number, y: number, w: number, h: number, turn: number): void {
   const at = (kx: number, ky: number): [number, number] => [x + w * kx, y + h * ky];
   p.turned(x + w / 2, y + h / 2, turn, () => {
     p.poly(
-      [...at(0.16, 0), ...at(0.78, 0.06), ...at(1, 0.46), ...at(0.84, 1), ...at(0.12, 0.94), ...at(0, 0.42)],
-      PAL.siltDry,
+      [
+        ...at(0.14, 0.04),
+        ...at(0.5, 0),
+        ...at(0.86, 0.1),
+        ...at(1, 0.5),
+        ...at(0.84, 1),
+        ...at(0.4, 0.94),
+        ...at(0.08, 1),
+        ...at(0, 0.44),
+      ],
+      PAL.siltPale,
     );
-    p.flatPoly([...at(0.2, 0.1), ...at(0.74, 0.14), ...at(0.88, 0.46), ...at(0.12, 0.44)], PAL.siltPale);
-    if (p.t >= 32) p.path([...at(0.42, 0.12), ...at(0.5, 0.34), ...at(0.4, 0.5)], PAL.silt);
+    p.flatPoly(
+      [...at(0.2, 0.14), ...at(0.5, 0.1), ...at(0.8, 0.2), ...at(0.9, 0.5), ...at(0.1, 0.46)],
+      PAL.stubble,
+    );
+    if (p.t >= 32) {
+      p.path([...at(0.44, 0.12), ...at(0.52, 0.32), ...at(0.42, 0.48), ...at(0.5, 0.7)], PAL.siltDry);
+      p.path([...at(0.52, 0.32), ...at(0.7, 0.36)], PAL.siltDry);
+    }
   });
 }
 
@@ -433,13 +485,59 @@ function lump(p: Pen, x: number, y: number, w: number, h: number, turn: number):
  * square and no two alike. It is drawn in a square of one unit, for the pen of an icon.
  */
 function driedMud(p: Pen): void {
-  p.blob(0.52, 0.86, 0.44, 0.08, PAL.shadeLight);
-  lump(p, 0.3, 0.2, 0.36, 0.3, -0.12);
-  lump(p, 0.1, 0.42, 0.38, 0.3, 0.1);
-  lump(p, 0.5, 0.4, 0.4, 0.3, -0.06);
-  lump(p, 0.04, 0.62, 0.34, 0.26, -0.08);
-  lump(p, 0.34, 0.6, 0.34, 0.28, 0.07);
-  lump(p, 0.64, 0.62, 0.32, 0.25, 0.14);
+  p.blob(0.5, 0.88, 0.46, 0.07, PAL.shadeLight);
+  lump(p, 0.27, 0.14, 0.46, 0.3, -0.1);
+  lump(p, 0.05, 0.36, 0.44, 0.3, 0.09);
+  lump(p, 0.5, 0.36, 0.45, 0.29, -0.05);
+  lump(p, 0.02, 0.6, 0.36, 0.28, -0.07);
+  lump(p, 0.33, 0.61, 0.36, 0.28, 0.06);
+  lump(p, 0.62, 0.6, 0.34, 0.28, 0.12);
+}
+
+// ---------------------------------------------------------------- the reed cutters' bank
+
+/**
+ * Reed cutters' bank: what the reed cutter of later ages has, without its skiff. Papyrus growing at
+ * the edge, sheaves stooked to dry, tied bundles, and in place of the laden boat the day's cut laid
+ * out on the ground, carried up from the marsh on the cutters' backs.
+ */
+function reedBank(p: Pen, s: BuildingSprite): void {
+  const flip = s.variant % 2 === 1;
+  const mx = mirrored(flip, 2);
+  plot(p, 2, 2);
+  papyrusClump(p, mx(0.36), 1.02, 0.74, 5, s.variant);
+  for (const [dx, base, h, fill] of [
+    [-0.19, 0.94, 0.6, PAL.papyrus],
+    [0.19, 0.94, 0.62, PAL.reed],
+    [0, 1.0, 0.76, PAL.reed],
+  ] as const) {
+    sheaf(p, mx(1.02) + dx, base, h, fill);
+  }
+  // tied bundles, stacked three deep
+  for (let row = 0; row < 3; row++) {
+    const len = 0.58 - row * 0.1;
+    bundle(p, mx(1.32 + row * 0.05, len), 0.86 - row * 0.09, len, row === 1 ? PAL.papyrus : PAL.reed);
+  }
+  // the day's cut laid out to dry, the newest still green
+  p.blob(1.0, 1.78, 0.8, 0.07, PAL.shadeLight);
+  bundle(p, mx(0.22, 0.86), 1.3, 0.86, PAL.papyrus);
+  bundle(p, mx(0.3, 0.9), 1.44, 0.9, PAL.reed);
+  bundle(p, mx(0.2, 0.8), 1.58, 0.8, PAL.reed);
+  bundle(p, mx(0.34, 0.84), 1.72, 0.84, PAL.thatch);
+  if (p.fine) {
+    // loose stalks dropped on the way up from the water
+    for (const [x, y] of [
+      [1.3, 1.34],
+      [1.42, 1.62],
+      [1.24, 1.84],
+    ] as const) {
+      p.line(mx(x), y, mx(x + 0.26), y + 0.04, PAL.thatchDark);
+    }
+  }
+  if (!s.active) return;
+  // a cutter coming up with a sheaf
+  sheaf(p, mx(1.62), 1.52, 0.4, PAL.papyrus);
+  person(p, mx(1.72), 1.68, 0.34, s.variant + 21, flip ? 1 : -1);
 }
 
 /** The drawings by the names a mission's `drawAs` uses. */
@@ -447,6 +545,7 @@ export const EARLY: Readonly<Record<EarlyDrawing, BuildingArt>> = {
   storePit: { draw: storePit, rise: 0.1 },
   fishingPlace: { draw: fishingPlace, rise: 0.1 },
   meetingGround: { draw: meetingGround, rise: 0.1 },
+  reedBank: { draw: reedBank, rise: 0.1 },
 };
 
 /** The pictures of goods by the names a mission's `drawAs` uses, each drawn in a square of one unit. */

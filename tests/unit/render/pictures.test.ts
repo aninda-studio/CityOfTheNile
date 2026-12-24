@@ -111,7 +111,7 @@ describe('one mission’s kept pictures in another', () => {
     const early = new Map<BuildingId, number>();
     for (const type of TYPES) early.set(type, keyOf(n.shown(type)));
     const stoodFor = TYPES.filter((type) => drawnAs(type) !== type);
-    expect(stoodFor.sort()).toEqual(['fishery', 'granary', 'townCentre']);
+    expect(stoodFor.sort()).toEqual(['fishery', 'granary', 'reedCutter', 'townCentre']);
 
     for (const mission of CONTENT.missions) {
       if (mission.id === 'm1') continue;
