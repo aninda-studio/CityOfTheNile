@@ -101,3 +101,14 @@ The designer's answers are in `designer-rulings.md`, "After the historians' firs
 - Rules (rules package): no gold in the sun temple's altar.
 - Research: the row in `egypt/05` that dated expeditions to Sinai "from the 3rd to the 20th Dynasty" had no source; it is now marked unverified.
 
+## From missions 7 and 8, free building and mission 1's screen (24 December 2026)
+
+- Rules (rules package): free building can be lost when ma'at stays at 3 or less for 90 days, a rule of the core that a mission cannot switch off. The designer's answer: a valley of one's own is not lost through ma'at; give a mission a way to say so.
+- Rules (rules package): mission 8's mastery goal of four homes of the fifth rank is never met by the test player, and in a trial the homes used the incense and jewellery that the great works needed. Show that a player can meet it, or change it.
+- Rules (rules package): in mission 8 the obelisks waited more than four years for granite. Find out why.
+- Rules (rules package): in the small valley on hard a flood of 18.3 cubits destroys 33 of 38 homes and the test player never rebuilds, because every worker left is tied to a workplace. Check that a person can free workers and rebuild; teach the test player to.
+- Texts (the guard and summary package): the note `b.greatTemple.h` should describe Amun's temple at Ipet-sut after ruling 1; mission 8 may show the great temple as "Temple of Amun" through its own names.
+- Interface: `ui.size.free-small`, `-medium` and `-large` are no longer read (each valley has its own `.size` text) and can go. How a game with no main goal looks on screen has not been checked (the play-through package).
+- Interface (done by the designer): a build category shows its familiar picture wherever the mission offers that building, and otherwise the first thing the mission offers; the interface's own text tables follow a mission's names; `MissionDef.drawAs` may name a good (`good:mudbrick`).
+- Mission 1 (left as it is): the rank word "Town" is shown in mission 1 too if the village grows that far.
+
