@@ -541,7 +541,8 @@ export class Actors {
       let seen = 0;
       for (let k = 0; k < 4; k++) {
         const j = k === 0 ? cur - 1 : k === 1 ? cur + 1 : k === 2 ? cur - map.w : cur + map.w;
-        if ((k === 0 && x === 0) || (k === 1 && x === map.w - 1) || j < 0 || j >= map.terrain.length) continue;
+        if ((k === 0 && x === 0) || (k === 1 && x === map.w - 1) || j < 0 || j >= map.terrain.length)
+          continue;
         if (j === prev || map.feature[j] !== Feature.Road || map.bld[j]) continue;
         if (next < 0 || seen <= pick) next = j;
         seen++;

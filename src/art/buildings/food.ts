@@ -17,7 +17,6 @@ import {
   palm,
   person,
   plot,
-  pool,
   skiff,
   smoke,
 } from './parts';
@@ -68,7 +67,9 @@ function fishery(p: Pen, s: BuildingSprite): void {
   // the net
   p.line(0.2, 1.42, 0.2, 0.98, PAL.woodDark, 1.4);
   p.line(0.92, 1.42, 0.92, 0.98, PAL.woodDark, 1.4);
-  p.faint(0.6, () => p.poly([0.2, 1.02, 0.92, 1.02, 0.88, 1.3, 0.56, 1.38, 0.24, 1.3], PAL.linen, PAL.inkSoft));
+  p.faint(0.6, () =>
+    p.poly([0.2, 1.02, 0.92, 1.02, 0.88, 1.3, 0.56, 1.38, 0.24, 1.3], PAL.linen, PAL.inkSoft),
+  );
   if (p.fine) {
     for (const k of [0.38, 0.56, 0.74]) p.line(k, 1.03, k, 1.33, PAL.inkSoft);
     p.line(0.22, 1.17, 0.9, 1.17, PAL.inkSoft);
@@ -95,7 +96,9 @@ function garden(p: Pen, s: BuildingSprite): void {
       const green = greens[(row + col + s.variant) % 3] ?? PAL.leaf;
       for (let k = 0; k < 3; k++) {
         p.flat(bx + 0.08, by + 0.07 + k * 0.13, 0.6, 0.07, green);
-        if (p.fine) for (let j = 0; j < 4; j++) p.flat(bx + 0.19 + j * 0.13, by + 0.07 + k * 0.13, 0.03, 0.07, PAL.silt);
+        if (p.fine)
+          for (let j = 0; j < 4; j++)
+            p.flat(bx + 0.19 + j * 0.13, by + 0.07 + k * 0.13, 0.03, 0.07, PAL.silt);
       }
     }
   }
@@ -226,11 +229,11 @@ function bakery(p: Pen, s: BuildingSprite): void {
 }
 
 export const FOOD: ArtGroup = {
-  granary: { draw: granary, rise: 0.5 },
-  fishery: { draw: fishery, rise: 0.3 },
+  granary: { draw: granary, rise: 0.15 },
+  fishery: { draw: fishery, rise: 0.1 },
   garden: { draw: garden, rise: 0.1 },
   pasture: { draw: pasture, rise: 0.1 },
-  dateGrove: { draw: dateGrove, rise: 0.9 },
+  dateGrove: { draw: dateGrove, rise: 1.05 },
   huntersCamp: { draw: huntersCamp, rise: 0.1 },
-  bakery: { draw: bakery, rise: 0.4 },
+  bakery: { draw: bakery, rise: 0.25 },
 };

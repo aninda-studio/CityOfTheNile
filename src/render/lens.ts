@@ -88,6 +88,18 @@ function classifyFertility(out: Uint8Array, map: MapState): void {
   }
 }
 
+/** Least field value on the tiles round a building: the value the building itself is judged by. */
+function reachAround(map: MapState, field: Uint16Array, x: number, y: number, w: number, h: number): number {
+  let low = UNREACHED;
+  for (let ty = Math.max(0, y - 1); ty <= Math.min(map.h - 1, y + h); ty++) {
+    for (let tx = Math.max(0, x - 1); tx <= Math.min(map.w - 1, x + w); tx++) {
+      const v = field[ty * map.w + tx] ?? UNREACHED;
+      if (v < low) low = v;
+    }
+  }
+  return low;
+}
+
 function classifyWater(out: Uint8Array, s: GameState, ctx: SimContext): void {
   const map = s.map;
   const field = ctx.cache.reach.water;
@@ -100,18 +112,13 @@ function classifyWater(out: Uint8Array, s: GameState, ctx: SimContext): void {
     const near = (field[i] ?? UNREACHED) <= limit ? WATER_NEAR : 0;
     out[i] = moistureBand(map.water[i] ? 100 : (map.wet[i] ?? 0)) | near;
   }
-}
-
-/** Least field value on the tiles round a building: the value the building itself is judged by. */
-function reachAround(map: MapState, field: Uint16Array, x: number, y: number, w: number, h: number): number {
-  let low = UNREACHED;
-  for (let ty = Math.max(0, y - 1); ty <= Math.min(map.h - 1, y + h); ty++) {
-    for (let tx = Math.max(0, x - 1); tx <= Math.min(map.w - 1, x + w); tx++) {
-      const v = field[ty * map.w + tx] ?? UNREACHED;
-      if (v < low) low = v;
+  // The field is blank under a building; a home is served if the ground at its door is.
+  for (const b of s.buildings) {
+    if (reachAround(map, field, b.x, b.y, b.w, b.h) > limit) continue;
+    for (let y = b.y; y < b.y + b.h; y++) {
+      for (let x = b.x; x < b.x + b.w; x++) out[y * map.w + x] |= WATER_NEAR;
     }
   }
-  return low;
 }
 
 function classifyReach(out: Uint8Array, s: GameState, ctx: SimContext, id: ReachId): void {
@@ -169,10 +176,7 @@ const look = (value: number, fill: string | null, hatch: Hatch = 'none', mask = 
 /** Brightness falls from dry to covered, rises with fertility, falls with moisture, falls with distance. */
 const LOOKS: Record<Lens, readonly Look[]> = {
   none: [],
-  flood: [
-    look(FLOOD_COVERED, 'rgba(18,62,140,0.6)', 'waves'),
-    look(FLOOD_DRY, 'rgba(255,240,190,0.38)'),
-  ],
+  flood: [look(FLOOD_COVERED, 'rgba(18,62,140,0.52)', 'waves'), look(FLOOD_DRY, 'rgba(255,246,214,0.5)')],
   fertility: [
     look(1, 'rgba(70,24,16,0.62)', 'cross'),
     look(2, 'rgba(150,92,36,0.52)', 'diag'),
@@ -188,14 +192,14 @@ const LOOKS: Record<Lens, readonly Look[]> = {
     look(WATER_NEAR, null, 'dots', WATER_NEAR),
   ],
   reach: [
-    look(REACH_IN, 'rgba(206,255,196,0.5)'),
+    look(REACH_IN, 'rgba(206,255,196,0.4)'),
     look(REACH_FAR, 'rgba(226,160,48,0.5)', 'diag'),
     look(REACH_OUT, 'rgba(36,26,38,0.62)', 'cross'),
   ],
 };
 
 const HATCH_DARK = 'rgba(24,16,10,0.62)';
-const HATCH_LIGHT = 'rgba(255,255,255,0.72)';
+const HATCH_LIGHT = 'rgba(255,255,255,0.66)';
 
 /** Paints one tile of a hatch; it repeats without a seam in both directions. */
 function paintHatch(k: Ctx2D, hatch: Hatch, px: number): void {
@@ -226,9 +230,10 @@ function paintHatch(k: Ctx2D, hatch: Hatch, px: number): void {
     }
     k.stroke();
   } else if (hatch === 'dots') {
-    const r = Math.max(1.5, px * 0.11);
-    k.arc(px / 2, px / 2, r, 0, Math.PI * 2);
-    k.fillStyle = HATCH_LIGHT;
+    // A small light dot with a dark rim: it shows on pale sand and on dark, wet soil alike.
+    k.lineWidth = Math.max(1, Math.round(px / 28));
+    k.arc(px / 2, px / 2, Math.max(1.5, px * 0.07), 0, Math.PI * 2);
+    k.fillStyle = '#ffffff';
     k.fill();
     k.stroke();
   }
@@ -264,7 +269,9 @@ export class LensLayer {
     c.save();
     // Work in map pixels, so that hatches stay fixed to the ground while the map is dragged.
     c.translate(-view.left, -view.top);
-    for (const item of LOOKS[o.lens]) {
+    const looks = LOOKS[o.lens];
+    for (let k = 0; k < looks.length; k++) {
+      const item = looks[k] as Look;
       if (item.fill) {
         c.fillStyle = item.fill;
         this.fillRuns(c, s.map, tiles, px, item);
@@ -274,7 +281,9 @@ export class LensLayer {
         this.fillRuns(c, s.map, tiles, px, item);
       }
     }
-    if (o.lens === 'flood') this.strokeShore(c, s.map, tiles, px);
+    // A firm line where the answer changes: the flood's edge, the limit of a walk for water.
+    if (o.lens === 'flood') this.strokeEdges(c, s.map, tiles, px, 7);
+    else if (o.lens === 'water') this.strokeEdges(c, s.map, tiles, px, WATER_NEAR);
     c.restore();
   }
 
@@ -330,21 +339,24 @@ export class LensLayer {
     }
   }
 
-  /** A firm double line where covered ground meets dry ground: the reach of the flood. */
-  private strokeShore(c: Ctx2D, map: MapState, tiles: TileRect, px: number): void {
+  /**
+   * A dark line with a light one inside it along every edge where two land tiles differ in the bits of
+   * `mask`. Open river is no one's neighbour: the bank is plain enough already.
+   */
+  private strokeEdges(c: Ctx2D, map: MapState, tiles: TileRect, px: number, mask: number): void {
     const cls = this.classes;
     c.beginPath();
     for (let y = tiles.y0; y < tiles.y1; y++) {
       for (let x = tiles.x0; x < tiles.x1; x++) {
         const here = cls[y * map.w + x] ?? 0;
         if (here === 0) continue;
-        const east = x + 1 < map.w ? (cls[y * map.w + x + 1] ?? 0) : here;
-        const south = y + 1 < map.h ? (cls[(y + 1) * map.w + x] ?? 0) : here;
-        if (east !== 0 && east !== here) {
+        const east = x + 1 < map.w ? (cls[y * map.w + x + 1] ?? 0) : 0;
+        const south = y + 1 < map.h ? (cls[(y + 1) * map.w + x] ?? 0) : 0;
+        if (east !== 0 && (east & mask) !== (here & mask)) {
           c.moveTo((x + 1) * px, y * px);
           c.lineTo((x + 1) * px, (y + 1) * px);
         }
-        if (south !== 0 && south !== here) {
+        if (south !== 0 && (south & mask) !== (here & mask)) {
           c.moveTo(x * px, (y + 1) * px);
           c.lineTo((x + 1) * px, (y + 1) * px);
         }

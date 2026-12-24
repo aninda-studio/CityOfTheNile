@@ -112,7 +112,7 @@ function raiseMound(map: MapState, cx: number, cy: number, r: number): void {
   }
 }
 
-/** Sets a feature on the tiles of a block that pass `keep` and carry one of the given terrains. */
+/** Sets a feature on about `share` of the bare tiles of a block that carry one of the given terrains. */
 function scatter(
   map: MapState,
   x0: number,
@@ -265,7 +265,7 @@ function flood(map: MapState): void {
   }
   seepFromCanals(map);
   // One corner of the northern plain is worn out, to show the poorest band of the fertility lens.
-  for (let y = 0; y <= 4; y++) for (let x = 14; x <= 16; x++) map.fert[y * map.w + x] = 12 + (x + y) * 2;
+  for (let y = 0; y <= 4; y++) for (let x = 14; x <= 16; x++) map.fert[y * map.w + x] = 8 + ((x + y) % 5) * 3;
 }
 
 function seepFromCanals(map: MapState): void {
@@ -490,7 +490,8 @@ function fillReach(s: GameState, ctx: SimContext, id: ReachId): void {
   };
   let widest = id === 'water' ? K.waterReach : 0;
   for (const b of s.buildings) {
-    for (const r of CONTENT.buildings[b.type].reach ?? []) if (r.id === id) widest = Math.max(widest, r.radius);
+    for (const r of CONTENT.buildings[b.type].reach ?? [])
+      if (r.id === id) widest = Math.max(widest, r.radius);
   }
   const landings = new Set<number>();
   for (const b of s.buildings) {
@@ -525,7 +526,14 @@ function settle(s: GameState): void {
   s.day = DAY;
   s.flood.peak = FLOOD_CUBITS;
   s.flood.level = FLOOD_CUBITS;
-  Object.assign(s.stock, { grain: 420, fish: 60, vegetables: 40, rations: 90, mudbrick: 300, limestone: 180 });
+  Object.assign(s.stock, {
+    grain: 420,
+    fish: 60,
+    vegetables: 40,
+    rations: 90,
+    mudbrick: 300,
+    limestone: 180,
+  });
   const workers = Math.floor(people * K.workerShare);
   // Hands are set so that every kind of figure has a reason to be out: the scene is for looking at.
   Object.assign(s.labour, { workers, farmHands: 24, buildHands: 16, worksHands: 80, free: 0 });

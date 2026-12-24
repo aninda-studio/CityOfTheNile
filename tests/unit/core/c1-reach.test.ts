@@ -12,7 +12,14 @@ import {
   reachOfTile,
   UNREACHED,
 } from '../../../src/core/pathing';
-import { type Building, Feature, type MapState, REACH_IDS, type ReachId, Terrain } from '../../../src/core/types';
+import {
+  type Building,
+  Feature,
+  type MapState,
+  REACH_IDS,
+  type ReachId,
+  Terrain,
+} from '../../../src/core/types';
 import {
   addBuilding,
   addHome,
@@ -429,7 +436,7 @@ function stepCosts(map: MapState): number[] {
       continue;
     }
     const dike = map.feature[i] === Feature.Dike;
-    let cost = map.terrain[i] === Terrain.Marsh ? K.costMarsh : K.costGround;
+    let cost: number = map.terrain[i] === Terrain.Marsh ? K.costMarsh : K.costGround;
     if (map.feature[i] === Feature.Road || (dike && map.dikeHp[i] > 0)) cost = K.costRoad;
     if (map.water[i] === 1 && !dike) cost *= K.costFloodedFactor;
     costs.push(cost);
@@ -470,7 +477,8 @@ function slowField(l: Land, id: ReachId): number[] {
       const x = i % map.w;
       const around = [x > 0 ? i - 1 : -1, x < map.w - 1 ? i + 1 : -1, i - map.w, i + map.w];
       const wet = around.some(
-        (j) => j >= 0 && j < dist.length && (map.terrain[j] === Terrain.Water || map.feature[j] === Feature.Canal),
+        (j) =>
+          j >= 0 && j < dist.length && (map.terrain[j] === Terrain.Water || map.feature[j] === Feature.Canal),
       );
       if (wet) dist[i] = Math.min(dist[i], (widest - K.waterReach) * 2);
     }
@@ -499,7 +507,18 @@ function slowField(l: Land, id: ReachId): number[] {
 }
 
 describe('the fields against a slow and obvious reckoning', () => {
-  const kinds = ['sand', 'sand', 'sand', 'road', 'marsh', 'wetSand', 'wetMarsh', 'river', 'dike', 'canal'] as const;
+  const kinds = [
+    'sand',
+    'sand',
+    'sand',
+    'road',
+    'marsh',
+    'wetSand',
+    'wetMarsh',
+    'river',
+    'dike',
+    'canal',
+  ] as const;
   const spot = fc.record({ x: fc.integer({ min: 0, max: 15 }), y: fc.integer({ min: 0, max: 11 }) });
   const world = fc.record({
     tiles: fc.array(fc.constantFrom(...kinds), { minLength: 16 * 12, maxLength: 16 * 12 }),
@@ -516,12 +535,13 @@ describe('the fields against a slow and obvious reckoning', () => {
     const def = l.ctx.content.buildings[type];
     const map = l.s.map;
     if (x + def.w > map.w || y + def.h > map.h) return;
-    for (let ty = y; ty < y + def.h; ty++) for (let tx = x; tx < x + def.w; tx++) if (map.bld[at(map, tx, ty)] !== 0) return;
+    for (let ty = y; ty < y + def.h; ty++)
+      for (let tx = x; tx < x + def.w; tx++) if (map.bld[at(map, tx, ty)] !== 0) return;
     addBuilding(l, type, x, y);
   }
 
-  it('agrees on every tile of every field', () => {
-    fc.assert(
+  it('agrees on every tile of every field', async () => {
+    await fc.assert(
       fc.property(world, ({ tiles, sources, crossings, homes }) => {
         const map = flatMap(16, 12, 30, Terrain.Sand);
         tiles.forEach((kind, i) => {
@@ -555,7 +575,16 @@ describe('speed', () => {
     const map = generateMap(FULL_VALLEY, 2026);
     const l = land(map);
     // A town of some two hundred buildings on the east bank's desert, with every kind of source.
-    const sourceTypes = ['granary', 'storehouse', 'market', 'well', 'shrine', 'court', 'physician', 'school'] as const;
+    const sourceTypes = [
+      'granary',
+      'storehouse',
+      'market',
+      'well',
+      'shrine',
+      'court',
+      'physician',
+      'school',
+    ] as const;
     let placed = 0;
     for (let y = 8; y < map.h - 8 && placed < 200; y += 4) {
       for (let x = 2; x < map.w - 5 && placed < 200; x += 5) {
@@ -575,7 +604,9 @@ describe('speed', () => {
     addBuilding(l, 'temple', 1, 5);
     addBuilding(l, 'cemetery', 6, 1);
     addBuilding(l, 'guardPost', 10, 1);
-    for (let x = 0; x < map.w; x++) for (let y = 10; y < map.h; y += 12) if (map.bld[at(map, x, y)] === 0) map.feature[at(map, x, y)] = Feature.Road;
+    for (let x = 0; x < map.w; x++)
+      for (let y = 10; y < map.h; y += 12)
+        if (map.bld[at(map, x, y)] === 0) map.feature[at(map, x, y)] = Feature.Road;
     setRiver(map, 0, 0, 0, 0);
     expect(placed).toBeGreaterThan(150);
     ensureCache(l.s, l.ctx);

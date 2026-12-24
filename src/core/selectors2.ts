@@ -103,16 +103,35 @@ function goalArgs(s: GameState, ctx: SimContext, def: GoalDef, g: GoalState | un
     case 'noFamine':
       return { n: def.years, have: s.stats.yearsWithoutFamine };
     case 'before':
-      return { ...goalArgs(s, ctx, def.goal, g), year: def.year };
+      return beforeArgs(s, ctx, def, g);
   }
+}
+
+/** A time limit around a goal adds its year; of two limits around one goal the earlier counts. */
+function beforeArgs(
+  s: GameState,
+  ctx: SimContext,
+  def: Extract<GoalDef, { k: 'before' }>,
+  g: GoalState | undefined,
+): Args {
+  const inner = goalArgs(s, ctx, def.goal, g);
+  const year = typeof inner.year === 'number' ? Math.min(inner.year, def.year) : def.year;
+  return { ...inner, year };
 }
 
 /** A goal with a time limit has its own sentence for each kind of goal inside it. */
 function goalKey(def: GoalDef): string {
-  return def.k === 'before' ? `goal.before.${def.goal.k}` : `goal.${def.k}`;
+  if (def.k !== 'before') return `goal.${def.k}`;
+  return def.goal.k === 'before' ? goalKey(def.goal) : `goal.before.${def.goal.k}`;
 }
 
-function goalView(s: GameState, ctx: SimContext, def: GoalDef, g: GoalState | undefined, mastery: boolean): GoalView {
+function goalView(
+  s: GameState,
+  ctx: SimContext,
+  def: GoalDef,
+  g: GoalState | undefined,
+  mastery: boolean,
+): GoalView {
   const done = g?.done ?? false;
   // The view has no field for a goal that can no longer be reached, so the tone carries it.
   const tone = done ? 'good' : g && goalFailed(g) ? 'bad' : 'plain';

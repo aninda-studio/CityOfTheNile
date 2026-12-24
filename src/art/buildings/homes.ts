@@ -123,7 +123,8 @@ function courtyardHouse(p: Pen, s: BuildingSprite): void {
   p.rect(px - 0.03, 0.54, pw + 0.06, 0.28, PAL.white);
   p.flat(px - 0.03, 0.77, pw + 0.06, 0.05, s.variant % 3 === 0 ? PAL.blue : PAL.red);
   p.frame(px - 0.03, 0.54, pw + 0.06, 0.28);
-  for (const cx of [px + 0.06, px + pw / 2, px + pw - 0.06]) column(p, cx, 1.28, 0.46, 0.04, PAL.plaster, PAL.green);
+  for (const cx of [px + 0.06, px + pw / 2, px + pw - 0.06])
+    column(p, cx, 1.28, 0.46, 0.04, PAL.plaster, PAL.green);
   // the court: a shade tree on one side, the household's jars on the other
   tree(p, flip ? 1.58 : 0.42, 1.66, 0.2);
   jarRow(p, flip ? 0.3 : 1.42, 1.62, 2, 0.19);
@@ -140,37 +141,37 @@ function estate(p: Pen, s: BuildingSprite): void {
   p.block(1.86, 0.2, 0.08, 1.7, 0.24, PAL.white, PAL.plaster, false);
   p.walls(0.06, 0.2, 1.88, 0.08, 0.24, 'white', false);
   // the villa, with the high central hall that lights the rooms round it
-  const vx = mx(0.16, 1.2);
-  p.walls(vx, 0.28, 1.2, 0.66, 0.6, 'white');
-  p.walls(vx + 0.27, -0.24, 0.66, 0.4, 0.2, 'white');
-  p.slit(vx + 0.4, -0.01, 0.07, 0.07);
-  p.slit(vx + 0.73, -0.01, 0.07, 0.07);
-  p.slit(vx + 0.1, 0.52, 0.08, 0.1);
-  p.slit(vx + 1.02, 0.52, 0.08, 0.1);
-  const px = vx + 0.24;
-  p.flat(px, 0.72, 0.72, 0.22, PAL.plasterShade);
-  p.door(px + 0.27, 0.94, 0.18, 0.22, s.active, PAL.red);
-  p.rect(px, 0.94, 0.72, 0.2, PAL.plaster, PAL.inkSoft);
-  p.rect(px - 0.03, 0.5, 0.78, 0.22, PAL.white);
-  p.flat(px - 0.03, 0.67, 0.78, 0.05, PAL.blue);
-  p.frame(px - 0.03, 0.5, 0.78, 0.22);
-  column(p, px + 0.06, 1.14, 0.42, 0.04, PAL.plaster, PAL.red);
-  column(p, px + 0.66, 1.14, 0.42, 0.04, PAL.plaster, PAL.red);
-  // the estate's own grain bins
-  const gx = mx(1.5, 0.3);
-  for (const [dx, by] of [
-    [0.02, 0.78],
-    [0.24, 0.92],
+  const vx = mx(0.16, 1.08);
+  p.walls(vx, 0.28, 1.08, 0.64, 0.58, 'white');
+  p.walls(vx + 0.22, -0.24, 0.64, 0.4, 0.2, 'white');
+  p.slit(vx + 0.34, -0.01, 0.07, 0.07);
+  p.slit(vx + 0.67, -0.01, 0.07, 0.07);
+  p.slit(vx + 0.07, 0.52, 0.07, 0.1);
+  p.slit(vx + 0.94, 0.52, 0.07, 0.1);
+  const px = vx + 0.2;
+  p.flat(px, 0.7, 0.68, 0.22, PAL.plasterShade);
+  p.door(px + 0.25, 0.92, 0.18, 0.22, s.active, PAL.red);
+  p.rect(px, 0.92, 0.68, 0.18, PAL.plaster, PAL.inkSoft);
+  p.rect(px - 0.03, 0.48, 0.74, 0.22, PAL.white);
+  p.flat(px - 0.03, 0.65, 0.74, 0.05, PAL.blue);
+  p.frame(px - 0.03, 0.48, 0.74, 0.22);
+  column(p, px + 0.06, 1.1, 0.4, 0.04, PAL.plaster, PAL.red);
+  column(p, px + 0.62, 1.1, 0.4, 0.04, PAL.plaster, PAL.red);
+  // the estate's own grain bins, clear of the house
+  for (const [x, by] of [
+    [1.45, 0.72],
+    [1.68, 0.9],
   ] as const) {
-    p.blob(gx + dx + 0.09, by, 0.13, 0.04, PAL.shade);
-    p.crown(gx + dx, by, 0.12, 0.42, 0.2, PAL.plaster);
-    p.flat(gx + dx - 0.025, by - 0.1, 0.05, 0.07, PAL.ink);
+    const gx = mx(x);
+    p.blob(gx + 0.07, by, 0.12, 0.04, PAL.shade);
+    p.crown(gx, by, 0.11, 0.4, 0.2, PAL.plaster);
+    p.flat(gx - 0.025, by - 0.1, 0.05, 0.07, PAL.ink);
   }
   // the garden: a pool edged with green, and a palm
-  const wx = mx(1.02, 0.66);
-  p.rect(wx - 0.05, 1.27, 0.76, 0.42, PAL.leaf);
-  pool(p, wx, 1.32, 0.66, 0.32);
-  palm(p, mx(0.48), 1.74, 0.56 + vary(s.variant, 5) * 0.1, s.variant);
+  const wx = mx(1.02, 0.68);
+  p.rect(wx - 0.05, 1.27, 0.78, 0.4, PAL.leaf);
+  pool(p, wx, 1.32, 0.68, 0.3);
+  palm(p, mx(0.44), 1.75, 0.5 + vary(s.variant, 5) * 0.06, s.variant);
   p.walls(0.06, 1.82, 0.72, 0.08, 0.24, 'white', false);
   p.walls(1.22, 1.82, 0.72, 0.08, 0.24, 'white', false);
   for (const gxp of [0.76, 1.16]) p.block(gxp, 1.8, 0.08, 0.1, 0.34, PAL.red, PAL.white, false);

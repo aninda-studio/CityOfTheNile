@@ -37,8 +37,8 @@ import {
   screenOfTile,
   type TileRect,
   tileAtPoint,
-  type ViewTransform,
   type Viewport,
+  type ViewTransform,
   viewTransform,
   visibleTiles,
   type ZoomRest,
@@ -47,14 +47,7 @@ import {
 import { GroundCache } from './chunks';
 import { type EffectKind, Effects } from './effects';
 import { LensLayer } from './lens';
-import {
-  crossTile,
-  drawPaintGhost,
-  markRing,
-  outlineGhost,
-  outlineSelected,
-  tintTile,
-} from './overlay';
+import { crossTile, drawPaintGhost, markRing, outlineGhost, outlineSelected, tintTile } from './overlay';
 import {
   BUILT_STEPS,
   blitSprite,
@@ -73,7 +66,7 @@ export type { EffectKind } from './effects';
 export interface RenderStats {
   /** Time the last call to `render` took, in milliseconds. */
   frameMs: number;
-  /** The same, smoothed over about the last thirty frames. */
+  /** The mean of the same over the last sixty frames. */
   meanMs: number;
   /** Ground cells in view still waiting to be painted or repainted. */
   chunksPending: number;
@@ -120,6 +113,9 @@ class CanvasRenderer implements Renderer {
   private readonly rest: ZoomRest = { buildPx: 0, lastPx: 0, changedAt: 0 };
   private frame = 0;
   private dayOfYear = 0;
+  /** Times of the last frames, for the mean in `stats`. */
+  private readonly recent = new Float64Array(60);
+  private recentSum = 0;
 
   private readonly ground: GroundCache;
   private readonly sprites = new SpriteCache();
@@ -253,8 +249,11 @@ class CanvasRenderer implements Renderer {
 
   private keepStats(walkers: number, ms: number): void {
     const st = this.stats;
+    const slot = this.frame % this.recent.length;
+    this.recentSum += ms - (this.recent[slot] ?? 0);
+    this.recent[slot] = ms;
     st.frameMs = ms;
-    st.meanMs = st.meanMs === 0 ? ms : st.meanMs + (ms - st.meanMs) / 30;
+    st.meanMs = this.recentSum / Math.min(this.frame, this.recent.length);
     st.chunksPending = this.ground.pending;
     st.sprites = this.sprites.count;
     st.actors = walkers;
@@ -420,7 +419,13 @@ class CanvasRenderer implements Renderer {
 
   // ------------------------------------------------------------------ marks for the player's hand
 
-  private drawSelection(c: Ctx2D, s: GameState, ctx: SimContext, view: ViewTransform, o: RenderOptions): void {
+  private drawSelection(
+    c: Ctx2D,
+    s: GameState,
+    ctx: SimContext,
+    view: ViewTransform,
+    o: RenderOptions,
+  ): void {
     if (o.selectedId <= 0) return;
     let b = ctx.cache.byId.get(o.selectedId);
     for (let i = 0; !b && i < s.buildings.length; i++) {

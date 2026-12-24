@@ -30,7 +30,8 @@ function count(map: MapState, test: (i: number) => boolean): number {
 /** The tiles of the start site. */
 function siteTiles(map: MapState, site: number): number[] {
   const tiles: number[] = [];
-  for (let dy = 0; dy < START_SITE_SIZE; dy++) for (let dx = 0; dx < START_SITE_SIZE; dx++) tiles.push(site + dy * map.w + dx);
+  for (let dy = 0; dy < START_SITE_SIZE; dy++)
+    for (let dx = 0; dx < START_SITE_SIZE; dx++) tiles.push(site + dy * map.w + dx);
   return tiles;
 }
 
@@ -88,13 +89,16 @@ function checkPlayable(map: MapState, p: MapGenParams, label: string): void {
   const highest = floodReachAt(map, K.floodMax);
 
   // The river runs unbroken from the south edge to the north edge.
-  for (let y = 0; y < map.h; y++) expect(channels(map, y), `${label}: water in row ${y}`).toBeGreaterThanOrEqual(1);
+  for (let y = 0; y < map.h; y++)
+    expect(channels(map, y), `${label}: water in row ${y}`).toBeGreaterThanOrEqual(1);
   expect(riverUnbroken(map), `${label}: river unbroken`).toBe(true);
 
   // Enough black land that floods in an ordinary year.
   const watered = count(map, (i) => map.terrain[i] === Terrain.Soil && ordinary[i] === 1);
-  expect(watered, `${label}: soil flooded at 16 cubits`).toBeGreaterThan(Math.max(150, map.w * map.h * 0.1));
-  if (p.shape !== 'lake') expect(watered / soil, `${label}: share of soil flooded at 16`).toBeGreaterThan(0.55);
+  const asked = (p.plainWest + p.plainEast) * map.h;
+  expect(watered, `${label}: soil flooded at 16 cubits`).toBeGreaterThan(asked * 0.4);
+  if (p.shape !== 'lake')
+    expect(watered / soil, `${label}: share of soil flooded at 16`).toBeGreaterThan(0.55);
   // A low flood waters much less, a high one nearly all of the plain.
   const low = floodReachAt(map, 13);
   const lowWatered = count(map, (i) => map.terrain[i] === Terrain.Soil && low[i] === 1);
@@ -102,7 +106,8 @@ function checkPlayable(map: MapState, p: MapGenParams, label: string): void {
   expect(lowWatered, `${label}: soil flooded at 13 cubits`).toBeGreaterThan(20);
 
   // Enough ground that stays dry in a high year, and a start site that no flood can reach.
-  const buildable = (i: number): boolean => map.terrain[i] === Terrain.Soil || map.terrain[i] === Terrain.Sand;
+  const buildable = (i: number): boolean =>
+    map.terrain[i] === Terrain.Soil || map.terrain[i] === Terrain.Sand;
   const dryInHigh = count(map, (i) => buildable(i) && high[i] === 0);
   expect(dryInHigh, `${label}: dry ground at 19 cubits`).toBeGreaterThan(map.w * map.h * 0.06);
   const site = findStartSite(map);
@@ -132,45 +137,40 @@ function checkPlayable(map: MapState, p: MapGenParams, label: string): void {
     for (let i = 0; i < steps.length; i++) {
       if (map.feature[i] === Feature.Limestone && steps[i] >= 0) nearest = Math.min(nearest, steps[i]);
     }
-    expect(nearest, `${label}: steps to limestone`).toBeLessThan(p.plainWest + p.desertWest + map.h * 0.3);
+    // In the lake country the basin takes the place of the nearest rock, so the walk is longer.
+    const along = map.h * (p.shape === 'lake' ? 0.45 : 0.25);
+    const across = Math.max(p.plainWest + p.desertWest, p.plainEast + p.desertEast);
+    expect(nearest, `${label}: steps to limestone`).toBeLessThan(across + along);
   }
 }
 
-/** The bands of land keep to the heights the design gives them. */
-function checkBands(map: MapState, p: MapGenParams, label: string): void {
+/** The bands of land keep to the heights the design gives them. Returns what is wrong, if anything. */
+function bandFaults(map: MapState, p: MapGenParams): string[] {
+  const faults = new Set<string>();
+  const need = (ok: boolean, what: string): void => {
+    if (!ok) faults.add(what);
+  };
   for (let i = 0; i < map.w * map.h; i++) {
     const h = map.elev[i] / QC;
     const f = map.feature[i];
-    switch (map.terrain[i]) {
-      case Terrain.Water:
-        expect(h).toBe(0);
-        expect(map.water[i]).toBe(1);
-        break;
-      case Terrain.Marsh:
-        expect(h).toBeGreaterThanOrEqual(6);
-        expect(h).toBeLessThanOrEqual(9);
-        break;
-      case Terrain.Soil:
-        expect(h).toBeGreaterThanOrEqual(p.shape === 'lake' ? 9 : 10);
-        expect(h).toBeLessThanOrEqual(21);
-        expect(map.fert[i]).toBe(70);
-        break;
-      case Terrain.Sand:
-        expect(h).toBeGreaterThanOrEqual(18);
-        expect(h).toBeLessThanOrEqual(26);
-        break;
-      default:
-        expect(h).toBeGreaterThanOrEqual(30);
-    }
-    if (map.terrain[i] !== Terrain.Soil) expect(map.fert[i]).toBe(0);
-    if (map.terrain[i] !== Terrain.Water) expect(map.water[i]).toBe(0);
-    if (f === Feature.Trees) expect([Terrain.Soil, Terrain.Sand]).toContain(map.terrain[i]);
-    if (f === Feature.Limestone || f === Feature.Granite) expect(map.terrain[i]).toBe(Terrain.Rock);
-    expect([Feature.None, Feature.Trees, Feature.Limestone, Feature.Granite], label).toContain(f);
+    const t = map.terrain[i];
+    if (t === Terrain.Water) need(h === 0 && map.water[i] === 1, 'river at height 0 and under water');
+    else if (t === Terrain.Marsh) need(h >= 6 && h <= 9, 'marsh at 6 to 9 cubits');
+    else if (t === Terrain.Soil)
+      need(h >= (p.shape === 'lake' ? 9 : 10) && h <= 21, 'soil at 10 to 21 cubits');
+    else if (t === Terrain.Sand) need(h >= 18 && h <= 26, 'sand at 18 to 26 cubits');
+    else need(h >= 30, 'rock at 30 cubits or more');
+    need(map.fert[i] === (t === Terrain.Soil ? 70 : 0), 'fertility 70 on soil and none elsewhere');
+    need(t === Terrain.Water || map.water[i] === 0, 'no standing water on land');
+    need(f !== Feature.Trees || t === Terrain.Soil || t === Terrain.Sand, 'trees on soil or sand');
+    need((f !== Feature.Limestone && f !== Feature.Granite) || t === Terrain.Rock, 'stone on rock');
+    need(
+      f === Feature.None || f === Feature.Trees || f === Feature.Limestone || f === Feature.Granite,
+      'natural features only',
+    );
+    need(map.wet[i] === 0 && map.bld[i] === 0 && map.crop[i] === 0 && map.plan[i] === 0, 'nothing man-made');
   }
-  expect(map.wet.every((v) => v === 0)).toBe(true);
-  expect(map.bld.every((v) => v === 0)).toBe(true);
-  expect(map.crop.every((v) => v === 0)).toBe(true);
+  return [...faults];
 }
 
 describe('generated valleys', () => {
@@ -195,7 +195,7 @@ describe('generated valleys', () => {
     for (const seed of SEEDS) {
       const map = generateMap(FULL_VALLEY, seed);
       checkPlayable(map, FULL_VALLEY, `valley ${seed}`);
-      checkBands(map, FULL_VALLEY, `valley ${seed}`);
+      expect(bandFaults(map, FULL_VALLEY), `valley ${seed}`).toEqual([]);
     }
   });
 
@@ -203,16 +203,16 @@ describe('generated valleys', () => {
     for (const seed of SEEDS) {
       const map = generateMap(DEV_MISSION.map, seed);
       checkPlayable(map, DEV_MISSION.map, `small valley ${seed}`);
-      checkBands(map, DEV_MISSION.map, `small valley ${seed}`);
+      expect(bandFaults(map, DEV_MISSION.map), `small valley ${seed}`).toEqual([]);
     }
   });
 
   it('are playable for 30 seeds in the lake country and in the delta', () => {
     for (const seed of SEEDS) {
       checkPlayable(generateMap(LAKE, seed), LAKE, `lake ${seed}`);
-      checkBands(generateMap(LAKE, seed), LAKE, `lake ${seed}`);
+      expect(bandFaults(generateMap(LAKE, seed), LAKE), `lake ${seed}`).toEqual([]);
       checkPlayable(generateMap(DELTA, seed), DELTA, `delta ${seed}`);
-      checkBands(generateMap(DELTA, seed), DELTA, `delta ${seed}`);
+      expect(bandFaults(generateMap(DELTA, seed), DELTA), `delta ${seed}`).toEqual([]);
     }
   });
 
@@ -235,7 +235,9 @@ describe('generated valleys', () => {
       for (let y = 0; y < map.h; y++) {
         for (let x = 1; x < map.w - 1; x++) {
           const i = at(map, x, y);
-          const bank = map.terrain[i] !== Terrain.Water && (map.terrain[i - 1] === Terrain.Water || map.terrain[i + 1] === Terrain.Water);
+          const bank =
+            map.terrain[i] !== Terrain.Water &&
+            (map.terrain[i - 1] === Terrain.Water || map.terrain[i + 1] === Terrain.Water);
           if (bank && map.terrain[i] === Terrain.Marsh) reedy++;
         }
       }
@@ -258,7 +260,15 @@ describe('generated valleys', () => {
   });
 
   it('leave out what the parameters do not ask for', () => {
-    const bare: MapGenParams = { ...FULL_VALLEY, marsh: 0, mounds: 0, trees: 0, limestone: 0, granite: 0, meander: 0 };
+    const bare: MapGenParams = {
+      ...FULL_VALLEY,
+      marsh: 0,
+      mounds: 0,
+      trees: 0,
+      limestone: 0,
+      granite: 0,
+      meander: 0,
+    };
     const map = generateMap(bare, 5);
     expect(count(map, (i) => map.terrain[i] === Terrain.Marsh)).toBe(0);
     expect(count(map, (i) => map.feature[i] !== Feature.None)).toBe(0);
@@ -281,7 +291,9 @@ describe('generated valleys', () => {
         lo = Math.min(lo, x);
         hi = Math.max(hi, x);
         // Black land on both banks in every row.
-        expect(map.terrain[at(map, x - 1, y)] === Terrain.Soil || map.terrain[at(map, x - 1, y)] === Terrain.Marsh).toBe(true);
+        expect(
+          map.terrain[at(map, x - 1, y)] === Terrain.Soil || map.terrain[at(map, x - 1, y)] === Terrain.Marsh,
+        ).toBe(true);
       }
       return hi - lo;
     };
@@ -362,30 +374,36 @@ describe('the delta', () => {
 });
 
 describe('any sensible parameters', () => {
-  it('give a playable map', () => {
-    const params = fc.record({
-      w: fc.integer({ min: 56, max: 110 }),
-      h: fc.integer({ min: 60, max: 140 }),
-      riverAt: fc.double({ min: 0.4, max: 0.6, noNaN: true }),
-      riverWidth: fc.integer({ min: 3, max: 8 }),
-      meander: fc.double({ min: 0, max: 1, noNaN: true }),
-      plainWest: fc.integer({ min: 8, max: 16 }),
-      plainEast: fc.integer({ min: 8, max: 16 }),
-      desertWest: fc.integer({ min: 4, max: 8 }),
-      desertEast: fc.integer({ min: 4, max: 8 }),
-      marsh: fc.double({ min: 0, max: 1, noNaN: true }),
-      mounds: fc.integer({ min: 0, max: 8 }),
-      trees: fc.integer({ min: 0, max: 10 }),
-      limestone: fc.integer({ min: 1, max: 4 }),
-      granite: fc.integer({ min: 0, max: 3 }),
-      shape: fc.constantFrom('valley', 'lake', 'delta'),
-    });
-    fc.assert(
+  it('give a playable map', async () => {
+    // The map is made wide enough to show some rock beyond the desert on both banks.
+    const params = fc
+      .record({
+        h: fc.integer({ min: 60, max: 140 }),
+        rockWest: fc.integer({ min: 5, max: 16 }),
+        rockEast: fc.integer({ min: 5, max: 16 }),
+        riverWidth: fc.integer({ min: 3, max: 8 }),
+        meander: fc.double({ min: 0, max: 1, noNaN: true }),
+        plainWest: fc.integer({ min: 8, max: 18 }),
+        plainEast: fc.integer({ min: 8, max: 18 }),
+        desertWest: fc.integer({ min: 4, max: 9 }),
+        desertEast: fc.integer({ min: 4, max: 9 }),
+        marsh: fc.double({ min: 0, max: 1, noNaN: true }),
+        mounds: fc.integer({ min: 0, max: 8 }),
+        trees: fc.integer({ min: 0, max: 10 }),
+        limestone: fc.integer({ min: 1, max: 4 }),
+        granite: fc.integer({ min: 0, max: 3 }),
+        shape: fc.constantFrom<'valley' | 'lake' | 'delta'>('valley', 'lake', 'delta'),
+      })
+      .map(({ rockWest, rockEast, ...rest }): MapGenParams => {
+        const west = rockWest + rest.desertWest + rest.plainWest;
+        const w = west + rest.riverWidth + rest.plainEast + rest.desertEast + rockEast;
+        return { ...rest, w, riverAt: (west + rest.riverWidth / 2) / w };
+      });
+    await fc.assert(
       fc.property(params, fc.integer({ min: 0, max: 2 ** 31 - 1 }), (p, seed) => {
-        const map = generateMap(p as MapGenParams, seed);
-        checkPlayable(map, p as MapGenParams, JSON.stringify({ p, seed }));
+        checkPlayable(generateMap(p, seed), p, JSON.stringify({ p, seed }));
       }),
-      { numRuns: 60 },
+      { numRuns: 80 },
     );
   });
 });
@@ -455,7 +473,9 @@ describe('speed', () => {
   it('generates a full-size map in a moment', () => {
     const ms = bestTime(5, () => generateMap(FULL_VALLEY, 1));
     const site = bestTime(5, () => findStartSite(generateMap(FULL_VALLEY, 1)));
-    console.log(`map generation on ${FULL_VALLEY.w} by ${FULL_VALLEY.h}: ${ms.toFixed(2)} ms; with the start site ${site.toFixed(2)} ms`);
+    console.log(
+      `map generation on ${FULL_VALLEY.w} by ${FULL_VALLEY.h}: ${ms.toFixed(2)} ms; with the start site ${site.toFixed(2)} ms`,
+    );
     expect(ms).toBeLessThan(200);
   });
 });

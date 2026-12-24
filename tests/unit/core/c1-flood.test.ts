@@ -3,14 +3,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { dayOfYear } from '../../../src/core/calendar';
 import { K, QC } from '../../../src/core/constants';
-import {
-  drawPeak,
-  floodHeights,
-  floodReachAt,
-  newYearFlood,
-  riverLevel,
-  updateFlood,
-} from '../../../src/core/flood';
+import { drawPeak, floodHeights, floodReachAt, newYearFlood, riverLevel } from '../../../src/core/flood';
 import { generateMap } from '../../../src/core/mapgen';
 import { CropStage, Feature, type MapState, Terrain } from '../../../src/core/types';
 import {
@@ -30,7 +23,6 @@ import {
   setFeature,
   setFields,
   setGround,
-  setRiver,
   startFlood,
   touch,
 } from './helpers';
@@ -39,7 +31,8 @@ const at = (map: MapState, x: number, y: number): number => y * map.w + x;
 
 /** True if every tile of the rectangle is under water (or none is, for `dry`). */
 function allWater(map: MapState, x0: number, y0: number, x1: number, y1: number, want = 1): boolean {
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (map.water[at(map, x, y)] !== want) return false;
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) if (map.water[at(map, x, y)] !== want) return false;
   return true;
 }
 const allDry = (map: MapState, x0: number, y0: number, x1: number, y1: number): boolean =>
@@ -309,22 +302,20 @@ describe('how the water spreads', () => {
     expect(map.waterRev).toBe(risen);
   });
 
-  it('gives the same answer as a plain breadth-first fill on any map', () => {
+  it('gives the same answer as a plain breadth-first fill on any map', async () => {
     const tile = fc.record({
       height: fc.integer({ min: 0, max: 100 }),
       kind: fc.constantFrom('land', 'land', 'land', 'land', 'water', 'dike', 'breach', 'canal'),
     });
-    const world = fc
-      .tuple(fc.integer({ min: 2, max: 9 }), fc.integer({ min: 2, max: 9 }))
-      .chain(([w, h]) =>
-        fc.record({
-          w: fc.constant(w),
-          h: fc.constant(h),
-          tiles: fc.array(tile, { minLength: w * h, maxLength: w * h }),
-          level: fc.integer({ min: 1, max: 90 }),
-        }),
-      );
-    fc.assert(
+    const world = fc.tuple(fc.integer({ min: 2, max: 9 }), fc.integer({ min: 2, max: 9 })).chain(([w, h]) =>
+      fc.record({
+        w: fc.constant(w),
+        h: fc.constant(h),
+        tiles: fc.array(tile, { minLength: w * h, maxLength: w * h }),
+        level: fc.integer({ min: 1, max: 90 }),
+      }),
+    );
+    await fc.assert(
       fc.property(world, ({ w, h, tiles, level }) => {
         const map = flatMap(w, h, 0);
         tiles.forEach((t, i) => {
@@ -876,7 +867,8 @@ describe('speed', () => {
     for (let k = 0; k < 60; k++) {
       addBuilding(l, 'house', 30 + (k % 10) * 3, 20 + Math.floor(k / 10) * 3);
     }
-    for (let i = 0; i < map.w * map.h; i++) if (map.terrain[i] === Terrain.Soil && i % 3 === 0) map.crop[i] = 1;
+    for (let i = 0; i < map.w * map.h; i++)
+      if (map.terrain[i] === Terrain.Soil && i % 3 === 0) map.crop[i] = 1;
     startFlood(l, 17);
     // The first query walks the whole map once; after that a day is a few passes over typed arrays.
     const firstReach = bestTime(1, () => {

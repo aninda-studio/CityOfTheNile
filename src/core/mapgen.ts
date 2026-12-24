@@ -27,6 +27,8 @@ const DRY = 20 * QC;
 const FLOOD_SAFE = K.floodMax * QC;
 /** Width of the ridge between the plain and the lake basin, in tiles. */
 const RIDGE_WIDTH = 2;
+/** Tiles of rock a bank must show, by the mission's widths, to be counted on for stone. */
+const ROCK_ROOM = 5;
 
 interface Dice {
   rng: number;
@@ -54,7 +56,7 @@ interface Layout {
 }
 
 function clamp(v: number, lo: number, hi: number): number {
-  return v < lo ? lo : v > hi ? hi : v;
+  return Math.max(lo, Math.min(hi, v));
 }
 
 /** A height in cubits as the map stores it. */
@@ -150,7 +152,8 @@ function layRiver(lay: Layout): void {
   for (let y = 0; y < p.h; y++) {
     const apart = branchOffset(p, y);
     // Just north of the fork the two branches still overlap and read as one widening river.
-    const width = apart === 0 ? whole : clamp(Math.round(whole - 2 * apart), Math.min(whole, branchWidth(p)), whole);
+    const width =
+      apart === 0 ? whole : clamp(Math.round(whole - 2 * apart), Math.min(whole, branchWidth(p)), whole);
     setSpan(lay.westLo, lay.westHi, y, centre[y] - apart, width, p.w);
     setSpan(lay.eastLo, lay.eastHi, y, centre[y] + apart, width, p.w);
   }
@@ -173,12 +176,20 @@ function layBands(lay: Layout): void {
   for (let y = 0; y < p.h; y++) {
     // A delta fans out: its edges move apart with its branches.
     const apart = branchOffset(p, y);
-    const westEdge = axis - p.riverWidth / 2 - p.plainWest - apart + drift(seed, 21, y, Math.min(3.5, p.plainWest * 0.18));
-    const eastEdge = axis + p.riverWidth / 2 + p.plainEast + apart + drift(seed, 22, y, Math.min(3.5, p.plainEast * 0.18));
+    const westEdge =
+      axis - p.riverWidth / 2 - p.plainWest - apart + drift(seed, 21, y, Math.min(3.5, p.plainWest * 0.18));
+    const eastEdge =
+      axis + p.riverWidth / 2 + p.plainEast + apart + drift(seed, 22, y, Math.min(3.5, p.plainEast * 0.18));
     lay.plainW[y] = Math.max(Math.min(2, p.plainWest), Math.round(lay.westLo[y] - westEdge));
     lay.plainE[y] = Math.max(Math.min(2, p.plainEast), Math.round(eastEdge - lay.eastHi[y] - 1));
-    lay.desertW[y] = Math.max(Math.min(2, p.desertWest), Math.round(p.desertWest + drift(seed, 23, y, Math.min(3, p.desertWest * 0.3))));
-    lay.desertE[y] = Math.max(Math.min(2, p.desertEast), Math.round(p.desertEast + drift(seed, 24, y, Math.min(3, p.desertEast * 0.3))));
+    lay.desertW[y] = Math.max(
+      Math.min(2, p.desertWest),
+      Math.round(p.desertWest + drift(seed, 23, y, Math.min(3, p.desertWest * 0.3))),
+    );
+    lay.desertE[y] = Math.max(
+      Math.min(2, p.desertEast),
+      Math.round(p.desertEast + drift(seed, 24, y, Math.min(3, p.desertEast * 0.3))),
+    );
   }
 }
 
@@ -222,7 +233,8 @@ function paintBank(
 ): void {
   const bump = rough(lay.seed, i % map.w, Math.floor(i / map.w));
   if (dist <= plain) {
-    const reeds = Math.min(marsh, plain - 2);
+    // Reeds never take more than a quarter of a bank: the black land is what the valley is for.
+    const reeds = Math.min(marsh, plain >> 2);
     if (dist <= reeds) {
       setTile(map, i, Terrain.Marsh, clamp(6 + (3 * (dist - 0.5)) / reeds + bump - 0.5, 6, 9));
       return;
@@ -290,7 +302,11 @@ function carveLake(map: MapState, lay: Layout): void {
   const ry = clamp(h * 0.22, 4, 24);
   const cx = plainEdge - rx;
   const basin = new Uint8Array(w * h);
-  for (let y = Math.max(0, Math.floor(mid - ry * 1.3)); y <= Math.min(h - 1, Math.ceil(mid + ry * 1.3)); y++) {
+  for (
+    let y = Math.max(0, Math.floor(mid - ry * 1.3));
+    y <= Math.min(h - 1, Math.ceil(mid + ry * 1.3));
+    y++
+  ) {
     for (let x = 1; x < lay.westLo[y] - lay.plainW[y]; x++) {
       const e = ((x - cx) / rx) ** 2 + ((y - mid) / ry) ** 2;
       if (e >= 0.8 + 0.4 * noise2(lay.seed + 303, x, y, 5)) continue;
@@ -326,9 +342,19 @@ function softenLakeShore(map: MapState, lay: Layout, basin: Uint8Array): void {
 
 // ---------------------------------------------------------------- rises, groves and stone
 
-/** The bank the first settlement stands on: the one with more black land. */
+/**
+ * The bank the first settlement stands on: the one with more black land, unless the map is too narrow
+ * to show any rock on that side and the other bank has some. Stone that can only be had by crossing the
+ * river is no use to a village without a ferry.
+ */
 function startsWest(p: MapGenParams): boolean {
-  return p.plainWest >= p.plainEast;
+  const axis = p.riverAt * p.w;
+  const rockWest = axis - p.riverWidth / 2 - p.plainWest - p.desertWest;
+  const rockEast = p.w - axis - p.riverWidth / 2 - p.plainEast - p.desertEast;
+  const wider = p.plainWest >= p.plainEast;
+  const here = wider ? rockWest : rockEast;
+  const there = wider ? rockEast : rockWest;
+  return p.limestone > 0 && here < ROCK_ROOM && there >= ROCK_ROOM ? !wider : wider;
 }
 
 /**
@@ -340,7 +366,11 @@ function raiseSettlementRise(map: MapState, lay: Layout, dice: Dice): number {
   const { w, h } = map;
   const west = startsWest(lay.p);
   const along = lay.p.shape === 'delta' ? 0.62 : 0.5;
-  const cy = clamp(Math.round(h * along + (rand(dice) - 0.5) * h * 0.08), Math.min(6, h >> 1), Math.max(h - 7, h >> 1));
+  const cy = clamp(
+    Math.round(h * along + (rand(dice) - 0.5) * h * 0.08),
+    Math.min(6, h >> 1),
+    Math.max(h - 7, h >> 1),
+  );
   // Measure from the nearest water in any row the rise touches, so that a bend cannot drown its core.
   let bank = west ? w : -1;
   for (let y = Math.max(0, cy - 5); y <= Math.min(h - 1, cy + 5); y++) {
@@ -467,32 +497,57 @@ function growOutcrop(map: MapState, dice: Dice, start: number, feature: number):
   return false;
 }
 
-/**
- * Places one outcrop on the rock just beyond the desert. It keeps to the wanted bank, and to rows near
- * `nearRow` if one is given, for as long as that is possible, then tries anywhere.
- */
-function placeOutcrop(map: MapState, lay: Layout, dice: Dice, feature: number, wantWest: boolean, nearRow: number): void {
-  const span = Math.round(map.h * 0.15);
-  for (let attempt = 0; attempt < 90; attempt++) {
-    const west = attempt < 60 ? wantWest : !wantWest;
-    const near = nearRow >= 0 && attempt < 30;
-    const y = clamp(near ? nearRow + randInt(dice, span * 2 + 1) - span : randInt(dice, map.h), 1, map.h - 2);
-    const out = (west ? lay.plainW[y] + lay.desertW[y] : lay.plainE[y] + lay.desertE[y]) + 1 + randInt(dice, 3);
-    const x = west ? lay.westLo[y] - out : lay.eastHi[y] + out;
-    if (x < 0 || x >= map.w) continue;
-    const i = y * map.w + x;
-    if (bareRock(map, i) && growOutcrop(map, dice, i, feature)) return;
+/** The tile `out` tiles beyond the desert's edge in row y on one bank, or -1 if that is off the map. */
+function beyondDesert(map: MapState, lay: Layout, west: boolean, y: number, out: number): number {
+  const band = west ? lay.plainW[y] + lay.desertW[y] : lay.plainE[y] + lay.desertE[y];
+  const x = west ? lay.westLo[y] - band - out : lay.eastHi[y] + band + out;
+  return x < 0 || x >= map.w ? -1 : y * map.w + x;
+}
+
+/** Places one outcrop somewhere on the rock just beyond the desert, on the wanted bank if it has room. */
+function placeOutcrop(map: MapState, lay: Layout, dice: Dice, feature: number, wantWest: boolean): void {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const west = attempt < 50 ? wantWest : !wantWest;
+    const y = clamp(randInt(dice, map.h), 1, map.h - 2);
+    const i = beyondDesert(map, lay, west, y, 1 + randInt(dice, 3));
+    if (i >= 0 && bareRock(map, i) && growOutcrop(map, dice, i, feature)) return;
   }
 }
 
-/** Stone: the first limestone is always on the settlement's bank and not far along the valley from it. */
+/**
+ * Places the outcrop that the first settlement will quarry: on its own bank, in the row nearest to the
+ * settlement that has rock to offer. Returns false if that bank has no room for one at all.
+ */
+function placeOutcropNear(
+  map: MapState,
+  lay: Layout,
+  dice: Dice,
+  feature: number,
+  west: boolean,
+  row: number,
+): boolean {
+  const span = Math.round(map.h * 0.1);
+  const aim = clamp(row + randInt(dice, span * 2 + 1) - span, 1, map.h - 2);
+  for (let away = 0; away < map.h; away++) {
+    for (const y of away === 0 ? [aim] : [aim - away, aim + away]) {
+      if (y < 1 || y > map.h - 2) continue;
+      const i = beyondDesert(map, lay, west, y, 1 + randInt(dice, 3));
+      if (i >= 0 && bareRock(map, i) && growOutcrop(map, dice, i, feature)) return true;
+    }
+  }
+  return false;
+}
+
+/** Stone: the first limestone is always on the settlement's bank and as near along the valley as may be. */
 function placeStone(map: MapState, lay: Layout, dice: Dice, startRow: number): void {
   const west = startsWest(lay.p);
   for (let k = 0; k < lay.p.limestone; k++) {
-    placeOutcrop(map, lay, dice, Feature.Limestone, k % 2 === 0 ? west : !west, k === 0 ? startRow : -1);
+    const side = k % 2 === 0 ? west : !west;
+    if (k === 0 && placeOutcropNear(map, lay, dice, Feature.Limestone, side, startRow)) continue;
+    placeOutcrop(map, lay, dice, Feature.Limestone, side);
   }
   for (let k = 0; k < lay.p.granite; k++) {
-    placeOutcrop(map, lay, dice, Feature.Granite, k % 2 === 0 ? !west : west, -1);
+    placeOutcrop(map, lay, dice, Feature.Granite, k % 2 === 0 ? !west : west);
   }
 }
 
@@ -582,46 +637,50 @@ function siteFloor(map: MapState, x: number, y: number): number {
   return floor;
 }
 
+/** Steps to the river from the nearest tile of the site whose north-west tile is (x, y). */
+function siteRiverDistance(map: MapState, dist: Uint16Array, x: number, y: number): number {
+  let least = 65535;
+  for (let dy = 0; dy < START_SITE_SIZE; dy++) {
+    for (let dx = 0; dx < START_SITE_SIZE; dx++) least = Math.min(least, dist[(y + dy) * map.w + x + dx]);
+  }
+  return least;
+}
+
 /**
  * The place for the town centre: the index of the north-west tile of a 3 by 3 site of soil or sand that
  * is dry (20 cubits or more), as near the river as possible and near the middle of the map's length.
- * Ground beyond the highest possible flood is preferred when it is hardly farther away. On a map with
- * no dry site at all the highest site is returned; -1 only if no 3 by 3 site of soil or sand exists.
+ * A site beyond the highest possible flood is taken first if there is one within settling distance of
+ * the river, so that the heart of the town is never under water. On a map with no dry site at all the
+ * highest site is returned; -1 only if no 3 by 3 site of soil or sand exists.
  */
 export function findStartSite(map: MapState): number {
   const dist = riverDistance(map);
-  const half = START_SITE_SIZE >> 1;
-  let best = -1;
-  let bestScore = Number.POSITIVE_INFINITY;
-  let highest = -1;
-  let highestFloor = -1;
+  // Best site of each kind: [never flooded and near the river, dry, any].
+  const best = [-1, -1, -1];
+  const bestScore = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
+  const offer = (kind: number, site: number, score: number): void => {
+    if (score >= bestScore[kind]) return;
+    bestScore[kind] = score;
+    best[kind] = site;
+  };
   for (let y = 0; y + START_SITE_SIZE <= map.h; y++) {
     for (let x = 0; x + START_SITE_SIZE <= map.w; x++) {
       const floor = siteFloor(map, x, y);
-      if (floor > highestFloor) {
-        highestFloor = floor;
-        highest = y * map.w + x;
-      }
-      if (floor < DRY) continue;
-      const centre = (y + half) * map.w + x + half;
-      const offCentre = Math.abs(y + half - (map.h - 1) / 2);
-      const score = dist[centre] + offCentre * 0.2 - (floor >= FLOOD_SAFE ? 2 : 0);
-      if (score < bestScore) {
-        bestScore = score;
-        best = y * map.w + x;
-      }
+      if (floor < 0) continue;
+      const site = y * map.w + x;
+      const toRiver = siteRiverDistance(map, dist, x, y);
+      const offCentre = Math.abs(y + (START_SITE_SIZE >> 1) - (map.h - 1) / 2);
+      const score = toRiver + offCentre * 0.2;
+      if (floor >= FLOOD_SAFE && toRiver <= START_MAX_RIVER_DISTANCE) offer(0, site, score);
+      if (floor >= DRY) offer(1, site, score);
+      offer(2, site, -floor);
     }
   }
-  return best >= 0 ? best : highest;
+  return best[0] >= 0 ? best[0] : best[1] >= 0 ? best[1] : best[2];
 }
 
 /** True if the 3 by 3 site at `tile` (its north-west corner) has a tile within the settling distance of the river. */
 export function startSiteNearRiver(map: MapState, tile: number): boolean {
-  const dist = riverDistance(map);
-  for (let dy = 0; dy < START_SITE_SIZE; dy++) {
-    for (let dx = 0; dx < START_SITE_SIZE; dx++) {
-      if (dist[tile + dy * map.w + dx] <= START_MAX_RIVER_DISTANCE) return true;
-    }
-  }
-  return false;
+  const x = tile % map.w;
+  return siteRiverDistance(map, riverDistance(map), x, (tile - x) / map.w) <= START_MAX_RIVER_DISTANCE;
 }

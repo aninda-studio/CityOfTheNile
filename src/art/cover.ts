@@ -1,0 +1,355 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// What lies on the ground and changes during play: fields and their crops, roads, canals, dikes and the
+// staked-out lines of earthworks still to be built. It is painted over the static ground into the same
+// cached block of tiles, so, like the ground, it takes everything from tile coordinates and reads the
+// neighbouring tiles (also outside the block) to join things up without a seam.
+//
+// Roads, canals and dikes are each stroked as one network with a wide brush (see cover-lines.ts), which
+// is what keeps them from looking like a row of square tiles.
+import { Feature, type MapState } from '../core/types';
+import { type Ctx2D, lineW, vary } from './brush';
+import { drawField } from './cover-fields';
+import {
+  CANAL_BED_DX,
+  CANAL_BED_DY,
+  CANAL_WATER,
+  canalJoins,
+  type JoinTest,
+  joinMask,
+  middleX,
+  middleY,
+  traceJoins,
+  traceStripOutline,
+} from './cover-lines';
+import { clipToRegion } from './ground-shape';
+import { alpha, mix } from './ground-tones';
+import { PAL } from './palette';
+
+const TAU = Math.PI * 2;
+
+/** How far a road may stray from the middle of its tiles, as a fraction of a tile. */
+const ROAD_WOBBLE = 0.2;
+
+const ROAD_WORN = mix(PAL.road, PAL.sandLight, 0.55);
+const ROAD_PEBBLE = alpha(PAL.rockDark, 0.55);
+
+const CANAL_EDGE = alpha(PAL.ink, 0.55);
+const CANAL_SPOIL = mix(PAL.siltDry, PAL.sandDark, 0.4);
+const CANAL_WALL = mix(PAL.silt, PAL.black, 0.55);
+const CANAL_BED = mix(PAL.silt, PAL.siltDry, 0.3);
+const CANAL_DAMP = alpha(PAL.shallows, 0.5);
+
+const DIKE_FACE = mix(PAL.siltDry, PAL.silt, 0.5);
+const DIKE_TOP = mix(PAL.siltDry, PAL.sand, 0.45);
+const DIKE_PATH = mix(PAL.road, PAL.sandLight, 0.3);
+const SCOUR = alpha(PAL.silt, 0.5);
+
+const CORD_SHADE = alpha(PAL.ink, 0.6);
+
+interface View {
+  c: Ctx2D;
+  map: MapState;
+  rx: number;
+  ry: number;
+  rw: number;
+  rh: number;
+  s: number;
+}
+
+type TileFn = (x: number, y: number, i: number, x0: number, y0: number) => void;
+
+/** Visits the region's tiles and one ring around them: what overlaps the region's edge is drawn too. */
+function eachTile(v: View, fn: TileFn): void {
+  const yEnd = Math.min(v.map.h - 1, v.ry + v.rh);
+  const xEnd = Math.min(v.map.w - 1, v.rx + v.rw);
+  for (let y = Math.max(0, v.ry - 1); y <= yEnd; y++) {
+    for (let x = Math.max(0, v.rx - 1); x <= xEnd; x++) {
+      fn(x, y, y * v.map.w + x, (x - v.rx) * v.s, (y - v.ry) * v.s);
+    }
+  }
+}
+
+function inMap(map: MapState, x: number, y: number): boolean {
+  return x >= 0 && y >= 0 && x < map.w && y < map.h;
+}
+
+function featureTest(map: MapState, feature: number): JoinTest {
+  return (x, y) => inMap(map, x, y) && map.feature[y * map.w + x] === feature;
+}
+
+function strokeLine(c: Ctx2D, colour: string, width: number, cap: CanvasLineCap = 'round'): void {
+  c.strokeStyle = colour;
+  c.lineWidth = width;
+  c.lineCap = cap;
+  c.lineJoin = 'round';
+  c.stroke();
+}
+
+function blob(c: Ctx2D, x: number, y: number, rx: number, ry: number): void {
+  c.moveTo(x + rx, y);
+  c.ellipse(x, y, rx, ry, 0, 0, TAU);
+}
+
+// ---------------------------------------------------------------- fields
+
+function drawFields(v: View): void {
+  eachTile(v, (x, y, i, x0, y0) => {
+    if (v.map.crop[i]) drawField(v.c, v.map, x, y, x0, y0, v.s);
+  });
+}
+
+// ---------------------------------------------------------------- roads
+
+/** Begins a path with the centre lines of every tile that has `feature`; returns whether there are any. */
+function traceFeature(v: View, feature: number, joins: JoinTest, wobble: number): boolean {
+  let any = false;
+  v.c.beginPath();
+  eachTile(v, (x, y, i, x0, y0) => {
+    if (v.map.feature[i] !== feature) return;
+    traceJoins(v.c, joinMask(joins, x, y), x, y, x0, y0, v.s, wobble);
+    any = true;
+  });
+  return any;
+}
+
+/** Four road tiles in a square would leave a hole between their centre lines: this fills it. */
+function traceSquares(v: View, isRoad: JoinTest): void {
+  const { c, s } = v;
+  c.beginPath();
+  eachTile(v, (x, y, _i, x0, y0) => {
+    if (!isRoad(x, y) || !isRoad(x + 1, y) || !isRoad(x, y + 1) || !isRoad(x + 1, y + 1)) return;
+    c.moveTo(middleX(x, y, x0, s, ROAD_WOBBLE), middleY(x, y, y0, s, ROAD_WOBBLE));
+    c.lineTo(middleX(x + 1, y, x0 + s, s, ROAD_WOBBLE), middleY(x + 1, y, y0, s, ROAD_WOBBLE));
+    c.lineTo(middleX(x + 1, y + 1, x0 + s, s, ROAD_WOBBLE), middleY(x + 1, y + 1, y0 + s, s, ROAD_WOBBLE));
+    c.lineTo(middleX(x, y + 1, x0, s, ROAD_WOBBLE), middleY(x, y + 1, y0 + s, s, ROAD_WOBBLE));
+    c.closePath();
+  });
+}
+
+function roadPebbles(v: View): void {
+  const { c, s } = v;
+  c.beginPath();
+  eachTile(v, (x, y, i, x0, y0) => {
+    if (v.map.feature[i] !== Feature.Road) return;
+    for (let n = 0; n < 2; n++) {
+      const px = middleX(x, y, x0, s, ROAD_WOBBLE) + (vary(x, y, 210 + n) - 0.5) * s * 0.3;
+      const py = middleY(x, y, y0, s, ROAD_WOBBLE) + (vary(x, y, 212 + n) - 0.5) * s * 0.3;
+      blob(c, px, py, Math.max(0.6, s * 0.028), Math.max(0.5, s * 0.02));
+    }
+  });
+  c.fillStyle = ROAD_PEBBLE;
+  c.fill();
+}
+
+/** Packed pale earth: a darker edge where the track meets the ground, and a paler line worn by feet. */
+function drawRoads(v: View): void {
+  const { c, s } = v;
+  const isRoad = featureTest(v.map, Feature.Road);
+  if (!traceFeature(v, Feature.Road, isRoad, ROAD_WOBBLE)) return;
+  strokeLine(c, PAL.roadEdge, s * 0.5 + lineW(s) * 2);
+  strokeLine(c, PAL.road, s * 0.5);
+  traceSquares(v, isRoad);
+  c.fillStyle = PAL.road;
+  c.fill();
+  traceFeature(v, Feature.Road, isRoad, ROAD_WOBBLE);
+  strokeLine(c, ROAD_WORN, s * 0.16);
+  roadPebbles(v);
+}
+
+// ---------------------------------------------------------------- canals
+
+/**
+ * A dry canal: spoil thrown up along both banks, the cut with its north and west walls in shade (the
+ * light comes from the upper left) and a damp bed. Open water is painted by the water layer.
+ */
+function drawCanals(v: View): void {
+  const { c, s } = v;
+  const joins = canalJoins(v.map);
+  // Square ends: a canal that opens into the river must stop at the bank, not bulge into the water.
+  if (!traceFeature(v, Feature.Canal, joins, 0)) return;
+  strokeLine(c, CANAL_EDGE, s * 0.66 + lineW(s) * 2, 'butt');
+  strokeLine(c, CANAL_SPOIL, s * 0.66, 'butt');
+  strokeLine(c, CANAL_WALL, s * (CANAL_WATER + 0.12), 'butt');
+  c.save();
+  c.translate(s * CANAL_BED_DX, s * CANAL_BED_DY);
+  traceFeature(v, Feature.Canal, joins, 0);
+  strokeLine(c, CANAL_BED, s * (CANAL_WATER + 0.02), 'butt');
+  c.setLineDash([s * 0.16, s * 0.34]);
+  strokeLine(c, CANAL_DAMP, Math.max(1, s / 20), 'round');
+  c.restore();
+}
+
+// ---------------------------------------------------------------- dikes
+
+function isBreached(map: MapState, i: number): boolean {
+  return map.feature[i] === Feature.Dike && map.dikeHp[i] === 0;
+}
+
+/** The bank's centre lines; a breached tile keeps only a stub at each end. */
+function traceDikes(v: View, joins: JoinTest): boolean {
+  let any = false;
+  v.c.beginPath();
+  eachTile(v, (x, y, i, x0, y0) => {
+    if (v.map.feature[i] !== Feature.Dike) return;
+    traceJoins(v.c, joinMask(joins, x, y), x, y, x0, y0, v.s, 0, isBreached(v.map, i) ? 0.24 : 1);
+    any = true;
+  });
+  return any;
+}
+
+/** Earth washed out of a breach, spread across the line of the bank, and the dark scour between. */
+function drawSpill(v: View, mask: number, x: number, y: number, x0: number, y0: number): void {
+  const { c, s } = v;
+  // The water went through at right angles to the bank.
+  const alongX = (mask & 10) !== 0 && (mask & 5) === 0;
+  const mx = x0 + s / 2;
+  const my = y0 + s / 2;
+  c.beginPath();
+  blob(c, mx, my, s * (alongX ? 0.2 : 0.44), s * (alongX ? 0.44 : 0.2));
+  c.fillStyle = SCOUR;
+  c.fill();
+  for (let n = 0; n < 8; n++) {
+    const across = (vary(x, y, 220 + n) - 0.5) * 0.8;
+    const along = (vary(x, y, 230 + n) - 0.5) * 0.36;
+    const r = s * (0.045 + 0.05 * vary(x, y, 240 + n));
+    c.beginPath();
+    blob(c, mx + (alongX ? along : across) * s, my + (alongX ? across : along) * s, r, r * 0.72);
+    c.fillStyle = n % 3 === 0 ? DIKE_TOP : DIKE_FACE;
+    c.fill();
+    if (s >= 24) strokeLine(c, CORD_SHADE, Math.max(0.75, s / 48));
+  }
+}
+
+/**
+ * A raised bank: its shadow to the south-east, the dark south face, the lighter top set a little to the
+ * north of it (which is what makes it stand up) and the path trodden along the crest.
+ */
+function drawDikes(v: View): void {
+  const { c, s, map } = v;
+  const joins = featureTest(map, Feature.Dike);
+  c.save();
+  c.translate(s * 0.07, s * 0.1);
+  const any = traceDikes(v, joins);
+  if (any) strokeLine(c, PAL.shade, s * 0.56);
+  c.restore();
+  if (!any) return;
+  traceDikes(v, joins);
+  strokeLine(c, PAL.ink, s * 0.54 + lineW(s) * 2);
+  strokeLine(c, DIKE_FACE, s * 0.54);
+  c.save();
+  c.translate(-s * 0.015, -s * 0.07);
+  traceDikes(v, joins);
+  strokeLine(c, DIKE_TOP, s * 0.34);
+  strokeLine(c, DIKE_PATH, s * 0.11);
+  c.restore();
+  eachTile(v, (x, y, i, x0, y0) => {
+    if (isBreached(map, i)) drawSpill(v, joinMask(joins, x, y), x, y, x0, y0);
+  });
+}
+
+// ---------------------------------------------------------------- planned earthworks
+
+/** A planned line joins plans of its own kind and the finished work it will extend. */
+function planJoins(map: MapState, kind: number): JoinTest {
+  const built = kind === Feature.Canal ? canalJoins(map) : featureTest(map, Feature.Dike);
+  return (x, y) => inMap(map, x, y) && (map.plan[y * map.w + x] === kind || built(x, y));
+}
+
+function drawStake(c: Ctx2D, x: number, y: number, s: number): void {
+  const w = Math.max(2, Math.round(s * 0.07));
+  const h = Math.max(3, Math.round(s * 0.2));
+  c.fillStyle = PAL.shade;
+  c.beginPath();
+  blob(c, x + w * 0.9, y + w * 0.2, w * 1.3, w * 0.6);
+  c.fill();
+  c.fillStyle = PAL.ink;
+  c.fillRect(Math.round(x - w / 2) - 1, Math.round(y - h) - 1, w + 2, h + 2);
+  c.fillStyle = PAL.wood;
+  c.fillRect(Math.round(x - w / 2), Math.round(y - h), w, h);
+  c.fillStyle = PAL.thatch;
+  c.fillRect(Math.round(x - w / 2), Math.round(y - h), Math.max(1, w >> 1), h);
+}
+
+/** What has been set out between the cords: the first spade cuts of a canal, or basket-loads of earth for a dike. */
+function drawPlanMarks(v: View, kind: number, mask: number, x: number, y: number, x0: number, y0: number): void {
+  const { c, s } = v;
+  if (kind === Feature.Canal) {
+    c.beginPath();
+    traceJoins(c, mask, x, y, x0, y0, s, 0);
+    c.save();
+    c.setLineDash([s * 0.13, s * 0.2]);
+    strokeLine(c, alpha(PAL.black, 0.5), s * 0.13, 'butt');
+    c.restore();
+    return;
+  }
+  const heaps = s >= 20 ? 2 : 1;
+  for (let n = 0; n < heaps; n++) {
+    const px = x0 + s * (heaps === 1 ? 0.5 : 0.36 + n * 0.28) + (vary(x, y, 250 + n) - 0.5) * s * 0.08;
+    const py = y0 + s * 0.52 + (vary(x, y, 252 + n) - 0.5) * s * 0.14;
+    c.beginPath();
+    c.ellipse(px, py, s * 0.1, s * 0.085, 0, Math.PI, 0);
+    c.closePath();
+    c.fillStyle = DIKE_TOP;
+    c.fill();
+    strokeLine(c, PAL.ink, Math.max(0.75, lineW(s) * 0.75));
+  }
+}
+
+/** Stakes and cord: the ground of a dike or canal marked out, plainly not built yet. */
+function drawPlans(v: View): void {
+  const { c, s, map } = v;
+  const hw = s * 0.27;
+  const canalPlan = planJoins(map, Feature.Canal);
+  const dikePlan = planJoins(map, Feature.Dike);
+  const maskOf = (x: number, y: number, kind: number): number =>
+    joinMask(kind === Feature.Canal ? canalPlan : dikePlan, x, y);
+  let any = false;
+  c.beginPath();
+  eachTile(v, (x, y, i, x0, y0) => {
+    const kind = map.plan[i] ?? 0;
+    if (!kind) return;
+    traceStripOutline(c, maskOf(x, y, kind), x0, y0, s, hw);
+    any = true;
+  });
+  if (!any) return;
+  // A pale cord with a dark edge shows on black soil and on sand alike.
+  strokeLine(c, CORD_SHADE, lineW(s) + 2, 'butt');
+  strokeLine(c, PAL.linen, lineW(s), 'butt');
+  eachTile(v, (x, y, i, x0, y0) => {
+    const kind = map.plan[i] ?? 0;
+    if (!kind) return;
+    drawPlanMarks(v, kind, maskOf(x, y, kind), x, y, x0, y0);
+    for (const dy of [-1, 1]) {
+      for (const dx of [-1, 1]) drawStake(c, x0 + s / 2 + dx * hw, y0 + s / 2 + dy * hw, s);
+    }
+  });
+}
+
+/**
+ * Things lying on the ground that change during play: field marks and crops, roads, canals, dikes, plans.
+ *
+ * The day of the year is not used. The renderer keeps this picture until something on these tiles
+ * changes, and neighbouring blocks are repainted on different days, so anything that followed the
+ * calendar would show as a seam between them. The seasons are told by the crops themselves.
+ */
+export function drawGroundCover(
+  c: Ctx2D,
+  map: MapState,
+  rx: number,
+  ry: number,
+  rw: number,
+  rh: number,
+  tile: number,
+  _dayOfYear: number,
+): void {
+  const v: View = { c, map, rx, ry, rw, rh, s: tile };
+  c.save();
+  clipToRegion(c, map, rx, ry, rw, rh, tile);
+  drawFields(v);
+  drawCanals(v);
+  drawRoads(v);
+  drawDikes(v);
+  drawPlans(v);
+  c.restore();
+}

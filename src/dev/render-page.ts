@@ -225,11 +225,11 @@ canvas.addEventListener(
 
 // ---------------------------------------------------------------- the loop
 
-function fit(): void {
+function fitWindow(): void {
   renderer.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
   renderer.clamp(state);
 }
-window.addEventListener('resize', fit);
+window.addEventListener('resize', fitWindow);
 
 let frames = 0;
 let lastTick = performance.now();
@@ -244,9 +244,48 @@ function showReadout(): void {
     `pictures ${st.sprites}  waiting ${st.chunksPending}`;
 }
 
+/** What the screenshot script gets back from a timed run of frames, in milliseconds. */
+interface FrameTimes {
+  mean: number;
+  p95: number;
+  worst: number;
+}
+
+/** A run of frames being timed, or null. */
+let timing: { left: number; finish: boolean; times: number[]; done: (t: FrameTimes) => void } | null = null;
+
+const probe = document.createElement('canvas');
+probe.width = 1;
+probe.height = 1;
+const probeCtx = probe.getContext('2d', { willReadFrequently: true });
+
+/**
+ * Makes the browser finish drawing the frame now, by copying a pixel of it out. Without this only the
+ * time taken to issue the drawing commands is counted; the browser carries them out later.
+ */
+function finishDrawing(): void {
+  if (!probeCtx) return;
+  probeCtx.drawImage(canvas, 0, 0, 1, 1, 0, 0, 1, 1);
+  probeCtx.getImageData(0, 0, 1, 1);
+}
+
+function recordFrame(start: number): void {
+  if (!timing) return;
+  if (timing.finish) finishDrawing();
+  timing.times.push(performance.now() - start);
+  if (--timing.left > 0) return;
+  const sorted = timing.times.sort((a, b) => a - b);
+  const mean = sorted.reduce((sum, v) => sum + v, 0) / sorted.length;
+  const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? 0;
+  timing.done({ mean, p95, worst: sorted[sorted.length - 1] ?? 0 });
+  timing = null;
+}
+
 function tick(now: number): void {
   options.timeMs = now;
+  const start = performance.now();
   renderer.render(state, ctx, options);
+  recordFrame(start);
   tickMs += (now - lastTick - tickMs) / 20;
   lastTick = now;
   if (++frames % 15 === 0) showReadout();
@@ -255,34 +294,32 @@ function tick(now: number): void {
 
 // ---------------------------------------------------------------- hooks for the screenshot script
 
-/** Runs `n` frames back to back and returns the mean and the worst time of a frame in milliseconds. */
-function measure(n: number, flush: boolean): { mean: number; worst: number } {
-  // Copying a pixel out of the canvas makes the browser finish drawing the frame before the clock is
-  // read; without it only the time to issue the drawing commands is counted.
-  const probe = document.createElement('canvas');
-  probe.width = 1;
-  probe.height = 1;
-  const pc = probe.getContext('2d', { willReadFrequently: true });
-  let total = 0;
-  let worst = 0;
-  for (let i = 0; i < n; i++) {
-    options.timeMs += 16.7;
-    const start = performance.now();
-    renderer.render(state, ctx, options);
-    if (flush && pc) {
-      pc.drawImage(canvas, 0, 0, 1, 1, 0, 0, 1, 1);
-      pc.getImageData(0, 0, 1, 1);
-    }
-    const ms = performance.now() - start;
-    total += ms;
-    if (ms > worst) worst = ms;
-  }
-  return { mean: total / n, worst };
+/**
+ * Times the next `n` frames of the page's own loop. With `finish`, each frame's time includes the
+ * browser carrying the drawing out, which is the fairer figure.
+ */
+function measure(n: number, finish: boolean): Promise<FrameTimes> {
+  return new Promise((done) => {
+    timing = { left: n, finish, times: [], done };
+  });
+}
+
+/**
+ * Zooms about the middle of the view and draws exactly one frame, as in the middle of a pinch, and
+ * returns it as a PNG data URL: the frame in which cached ground and pictures are shown stretched.
+ */
+function midZoom(factor: number): string {
+  renderer.zoomAt(window.innerWidth / 2, window.innerHeight / 2, factor);
+  renderer.clamp(state);
+  options.timeMs += 16;
+  renderer.render(state, ctx, options);
+  return canvas.toDataURL('image/png');
 }
 
 const hooks = {
   ready: false,
   state,
+  ctx,
   renderer,
   options,
   /** Shows tile (tx, ty) in the middle of the view at a zoom. */
@@ -315,6 +352,7 @@ const hooks = {
     renderer.addEffect(kind, tx, ty);
   },
   measure,
+  midZoom,
 };
 
 declare global {
@@ -323,7 +361,7 @@ declare global {
   }
 }
 
-fit();
+fitWindow();
 hooks.look(state.map.w / 2, state.map.h / 2, 0.45);
 refreshButtons();
 window.__renderDev = hooks;

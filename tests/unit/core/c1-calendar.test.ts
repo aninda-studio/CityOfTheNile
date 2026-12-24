@@ -48,8 +48,8 @@ describe('calendar', () => {
     expect(dayOfMonth(364)).toBe(5);
   });
 
-  it('agrees with itself on any day', () => {
-    fc.assert(
+  it('agrees with itself on any day', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 365 * 200 }), (day) => {
         const doy = dayOfYear(day);
         expect((yearOf(day) - 1) * K.daysPerYear + doy).toBe(day);
@@ -82,17 +82,21 @@ describe('helpers the calendar gives the river', () => {
     for (let t = 0; t < 1; t += 0.05) expect(smooth(t + 0.05)).toBeGreaterThan(smooth(t));
   });
 
-  it('spreads a slow daily change over whole steps that add up', () => {
-    fc.assert(
-      fc.property(fc.double({ min: 0.01, max: 0.99, noNaN: true }), fc.integer({ min: 0, max: 5000 }), (rate, start) => {
-        let total = 0;
-        for (let day = start; day < start + 1000; day++) {
-          const step = slowStep(day, rate);
-          expect(step === 0 || step === 1).toBe(true);
-          total += step;
-        }
-        expect(Math.abs(total - 1000 * rate)).toBeLessThanOrEqual(1);
-      }),
+  it('spreads a slow daily change over whole steps that add up', async () => {
+    await fc.assert(
+      fc.property(
+        fc.double({ min: 0.01, max: 0.99, noNaN: true }),
+        fc.integer({ min: 0, max: 5000 }),
+        (rate, start) => {
+          let total = 0;
+          for (let day = start; day < start + 1000; day++) {
+            const step = slowStep(day, rate);
+            expect(step === 0 || step === 1).toBe(true);
+            total += step;
+          }
+          expect(Math.abs(total - 1000 * rate)).toBeLessThanOrEqual(1);
+        },
+      ),
     );
   });
 });

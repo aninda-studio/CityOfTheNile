@@ -1,0 +1,345 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { describe, expect, it } from 'vitest';
+import { K } from '../../../src/core/constants';
+import { servingOrder, updateLabour, workersToday } from '../../../src/core/labour';
+import { type Building, Crop, Feature, type LabourCategory, Terrain } from '../../../src/core/types';
+import { addBuilding, addHome, flatMap, type Land, land, landMission } from './helpers';
+
+const PERET = 130;
+const AKHET = 10;
+
+/** Dry sand, well above any flood, with one home holding twice as many people as workers wanted. */
+function townWith(workers: number, day = PERET): Land {
+  const l = land(flatMap(40, 24, 30, Terrain.Sand));
+  l.s.day = day;
+  addHome(l, 0, 0, workers * 2);
+  return l;
+}
+
+/** A finished workplace that has not been given anybody yet. */
+function workplace(l: Land, type: Building['type'], x: number, y: number, over: Partial<Building> = {}) {
+  return addBuilding(l, type, x, y, { staff: 0, active: false, ...over });
+}
+
+function setPriority(l: Land, ...order: LabourCategory[]): void {
+  order.forEach((c, i) => {
+    l.s.labour.priority[c] = i + 1;
+  });
+}
+
+/** Marks damp grain fields on a row of tiles, ready to be sown in Peret. */
+function dampFields(l: Land, tiles: number, y = 20): void {
+  for (let x = 0; x < tiles; x++) {
+    const i = y * l.s.map.w + x;
+    l.s.map.terrain[i] = Terrain.Soil;
+    l.s.map.crop[i] = Crop.Grain;
+    l.s.map.wet[i] = 100;
+  }
+}
+
+describe('labour: the pool of workers', () => {
+  it('is half the people living in homes, rounded down', () => {
+    const l = land(flatMap(20, 12, 30, Terrain.Sand));
+    addHome(l, 0, 0, 7);
+    addHome(l, 4, 0, 4);
+    expect(workersToday(l.s)).toBe(5);
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.workers).toBe(5);
+    expect(l.s.labour.free).toBe(5);
+  });
+
+  it('leaves out the workers away on an expedition', () => {
+    const l = townWith(20);
+    l.s.trade.expeditions.push({ dest: 'sinai', daysLeft: 50, workers: 8, outcome: 1 });
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.workers).toBe(12);
+  });
+
+  it('never goes below nought', () => {
+    const l = townWith(3);
+    l.s.trade.expeditions.push({ dest: 'sinai', daysLeft: 50, workers: 30, outcome: 1 });
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.workers).toBe(0);
+  });
+});
+
+describe('labour: who asks for hands', () => {
+  it('counts the jobs of finished, switched-on workplaces by kind of work', () => {
+    const l = townWith(40);
+    workplace(l, 'fishery', 6, 0); // food, 4
+    workplace(l, 'market', 9, 0); // services, 3
+    workplace(l, 'potter', 12, 0); // crafts, 3
+    workplace(l, 'reedCutter', 15, 0, { paused: true });
+    workplace(l, 'garden', 18, 0, { built: 0.5 }); // a site, paid for: one builder
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand).toEqual({ food: 4, services: 3, crafts: 3, building: 1, works: 0 });
+    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 3, building: 1, works: 0 });
+    expect(l.s.labour.free).toBe(29);
+  });
+
+  it('asks nothing for a workplace whose inputs are not in store', () => {
+    const l = townWith(40);
+    const bakery = workplace(l, 'bakery', 6, 0);
+    const weaver = workplace(l, 'weaver', 10, 0);
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.food).toBe(0);
+    expect(l.s.labour.demand.crafts).toBe(0);
+    expect(bakery.active).toBe(false);
+    l.s.stock.grain = 20;
+    l.s.stock.flax = 3;
+    updateLabour(l.s, l.ctx);
+    expect(bakery.staff).toBe(5);
+    expect(weaver.staff).toBe(4);
+    expect(bakery.active).toBe(true);
+  });
+
+  it('asks nothing for a workplace under water, unless water does it no harm', () => {
+    const l = townWith(40);
+    const garden = workplace(l, 'garden', 6, 0);
+    const fishery = workplace(l, 'fishery', 9, 0);
+    for (const b of [garden, fishery]) l.s.map.water[b.y * l.s.map.w + b.x] = 1;
+    updateLabour(l.s, l.ctx);
+    expect(garden.staff).toBe(0);
+    expect(garden.active).toBe(false);
+    expect(fishery.staff).toBe(4);
+    expect(l.s.labour.demand.food).toBe(4);
+  });
+
+  it('asks for the fields only what sowing, care and harvest need today', () => {
+    const l = townWith(40);
+    dampFields(l, 30);
+    updateLabour(l.s, l.ctx);
+    // 30 tiles to sow at 2 labour-days each, spread over 15 days.
+    expect(l.s.labour.demand.food).toBe(4);
+    expect(l.s.labour.farmHands).toBe(4);
+    l.s.map.cropStage.fill(2, 20 * l.s.map.w, 20 * l.s.map.w + 30); // growing
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.food).toBe(Math.ceil(30 * K.careWork));
+    l.s.map.cropStage.fill(3, 20 * l.s.map.w, 20 * l.s.map.w + 30); // ripe
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.food).toBe(8);
+  });
+
+  it('asks nothing for fields in Akhet, when there is nothing to do', () => {
+    const l = townWith(40, AKHET);
+    dampFields(l, 30);
+    for (let x = 0; x < 30; x++) l.s.map.water[20 * l.s.map.w + x] = 1;
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.food).toBe(0);
+    expect(l.s.labour.farmHands).toBe(0);
+  });
+
+  it('needs fewer sowers once oxen draw the plough', () => {
+    const l = townWith(40);
+    dampFields(l, 30);
+    l.s.knowledge.known.push('oxPlough');
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.food).toBe(4); // no herd yet
+    workplace(l, 'pasture', 6, 0);
+    updateLabour(l.s, l.ctx);
+    // 30 * 2 * 0.6 / 15 = 2.4, so three sowers, and three herders.
+    expect(l.s.labour.farmHands).toBe(3);
+    expect(l.s.labour.demand.food).toBe(6);
+  });
+
+  it('asks for builders by the work left on sites, the tiles planned and the buildings damaged', () => {
+    const l = townWith(100);
+    l.s.stock.mudbrick = 100;
+    l.s.stock.wood = 20;
+    const granary = workplace(l, 'granary', 6, 0, { built: 0, paid: false }); // 40 labour-days
+    const hut = workplace(l, 'house', 10, 0, { built: 0.5, paid: true }); // 2 labour-days left
+    const big = workplace(l, 'temple', 14, 0, { built: 0, paid: true }); // 400 labour-days
+    workplace(l, 'potter', 20, 0, { hp: 60 });
+    for (let x = 0; x < 10; x++) l.s.map.plan[23 * l.s.map.w + x] = Feature.Dike;
+    updateLabour(l.s, l.ctx);
+    expect(granary.staff).toBe(7);
+    expect(hut.staff).toBe(1);
+    expect(big.staff).toBe(K.siteCrewMax);
+    expect(l.s.labour.demand.building).toBe(7 + 1 + 12 + 2 + 5);
+    expect(l.s.labour.buildHands).toBe(27);
+    expect(granary.active).toBe(false);
+  });
+
+  it('never asks for more than sixty diggers', () => {
+    const l = townWith(200);
+    l.s.map.plan.fill(Feature.Canal, 0, 400);
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.building).toBe(60);
+  });
+
+  it('asks nothing for a site that waits for materials or stands in water', () => {
+    const l = townWith(40);
+    const unpaid = workplace(l, 'granary', 6, 0, { built: 0, paid: false });
+    const wet = workplace(l, 'house', 10, 0, { built: 0, paid: true });
+    l.s.map.water[wet.y * l.s.map.w + wet.x] = 1;
+    updateLabour(l.s, l.ctx);
+    expect(unpaid.staff).toBe(0);
+    expect(l.s.labour.demand.building).toBe(0);
+  });
+});
+
+describe('labour: sharing by priority', () => {
+  /** Food 4, services 3, crafts 3, building 7. */
+  function fourKinds(workers: number): Land {
+    const l = townWith(workers);
+    workplace(l, 'fishery', 6, 0);
+    workplace(l, 'market', 9, 0);
+    workplace(l, 'potter', 12, 0);
+    workplace(l, 'granary', 15, 0, { built: 0, paid: true });
+    return l;
+  }
+
+  it('serves the kinds of work in rank order until the pool is empty', () => {
+    const l = fourKinds(8);
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 1, building: 0, works: 0 });
+    expect(l.s.labour.free).toBe(0);
+  });
+
+  it('follows the order the player sets', () => {
+    const l = fourKinds(8);
+    setPriority(l, 'building', 'crafts', 'food', 'services', 'works');
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.assigned).toEqual({ food: 0, services: 0, crafts: 1, building: 7, works: 0 });
+    expect(l.s.labour.buildHands).toBe(7);
+  });
+
+  it('gives every asker in a kind of work the same share of what it asked for', () => {
+    const l = townWith(5);
+    const a = workplace(l, 'fishery', 6, 0); // 4
+    const b = workplace(l, 'fishery', 9, 0); // 4
+    const c = workplace(l, 'garden', 12, 0); // 2
+    updateLabour(l.s, l.ctx);
+    expect([a.staff, b.staff, c.staff]).toEqual([2, 2, 1]);
+    expect(l.s.labour.assigned.food).toBe(5);
+    // Exactly half the jobs filled is enough to keep a place working.
+    expect([a.active, b.active, c.active]).toEqual([true, true, true]);
+  });
+
+  it('shares between fields and food workplaces in the same way', () => {
+    const l = townWith(4);
+    dampFields(l, 30); // 4 hands
+    const fishery = workplace(l, 'fishery', 6, 0); // 4 hands
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.farmHands).toBe(2);
+    expect(fishery.staff).toBe(2);
+  });
+
+  it('marks a workplace with under half its staff as not working', () => {
+    const l = townWith(1);
+    const fishery = workplace(l, 'fishery', 6, 0);
+    updateLabour(l.s, l.ctx);
+    expect(fishery.staff).toBe(1);
+    expect(fishery.active).toBe(false);
+  });
+
+  it('keeps places that need nobody working, but not sites or ruins', () => {
+    const l = townWith(0);
+    const well = workplace(l, 'well', 6, 0);
+    const site = workplace(l, 'well', 8, 0, { built: 0.4 });
+    const off = workplace(l, 'well', 10, 0, { paused: true });
+    const ruin = workplace(l, 'well', 12, 0, { hp: 0 });
+    updateLabour(l.s, l.ctx);
+    expect([well.active, site.active, off.active, ruin.active]).toEqual([true, false, false, false]);
+  });
+});
+
+describe('labour: call-up for great works', () => {
+  /** A mastaba under way (40 hands), a fishery (4) and a market (3), with great works ranked first. */
+  function withWorks(workers: number, day: number): { l: Land; tomb: Building } {
+    const l = townWith(workers, day);
+    workplace(l, 'fishery', 6, 0);
+    workplace(l, 'market', 9, 0);
+    const tomb = workplace(l, 'mastaba', 12, 0, { built: 0 });
+    setPriority(l, 'works', 'food', 'services', 'crafts', 'building');
+    return { l, tomb };
+  }
+
+  it('serves great works at their rank during Akhet by default', () => {
+    const { l, tomb } = withWorks(30, AKHET);
+    updateLabour(l.s, l.ctx);
+    expect(servingOrder(l.s)[0]).toBe('works');
+    expect(l.s.labour.assigned).toEqual({ food: 0, services: 0, crafts: 0, building: 0, works: 30 });
+    expect(l.s.labour.worksHands).toBe(30);
+    expect(tomb.staff).toBe(30);
+  });
+
+  it('gives great works only what is left outside Akhet', () => {
+    const { l } = withWorks(30, PERET);
+    updateLabour(l.s, l.ctx);
+    expect(servingOrder(l.s)).toEqual(['food', 'services', 'crafts', 'building', 'works']);
+    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 0, building: 0, works: 23 });
+    expect(l.s.labour.worksHands).toBe(23);
+  });
+
+  it('serves great works at their rank all year when the call-up is for all year', () => {
+    const { l } = withWorks(30, PERET);
+    l.s.labour.callUp = 'always';
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.assigned.works).toBe(30);
+    expect(l.s.labour.assigned.food).toBe(0);
+  });
+
+  it('never calls anyone up when the call-up is switched off, even in Akhet', () => {
+    const { l } = withWorks(30, AKHET);
+    l.s.labour.callUp = 'never';
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 0, building: 0, works: 23 });
+  });
+
+  it('gives a great work no more than its largest crew, and a finished or halted one nobody', () => {
+    const { l, tomb } = withWorks(100, AKHET);
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.works).toBe(40);
+    expect(tomb.staff).toBe(40);
+    expect(tomb.active).toBe(false);
+    tomb.paused = true;
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.works).toBe(0);
+    tomb.paused = false;
+    tomb.built = 1;
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.demand.works).toBe(0);
+    // A finished great work has no jobs, so it counts as working without anyone.
+    expect(tomb.active).toBe(true);
+  });
+});
+
+describe('labour: a stoppage', () => {
+  it('serves nothing but food', () => {
+    const l = townWith(30, AKHET);
+    const fishery = workplace(l, 'fishery', 6, 0);
+    const market = workplace(l, 'market', 9, 0);
+    const potter = workplace(l, 'potter', 12, 0);
+    workplace(l, 'granary', 15, 0, { built: 0, paid: true });
+    workplace(l, 'mastaba', 20, 0, { built: 0 });
+    l.s.maat.strike = 5;
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.assigned).toEqual({ food: 4, services: 0, crafts: 0, building: 0, works: 0 });
+    expect(l.s.labour.demand.services).toBe(3);
+    expect(l.s.labour.free).toBe(26);
+    expect(l.s.labour.buildHands).toBe(0);
+    expect(l.s.labour.worksHands).toBe(0);
+    expect(fishery.active).toBe(true);
+    expect([market.active, potter.active]).toEqual([false, false]);
+  });
+
+  it('ends with the stoppage', () => {
+    const l = townWith(30);
+    const market = workplace(l, 'market', 9, 0);
+    l.s.maat.strike = 1;
+    updateLabour(l.s, l.ctx);
+    expect(market.staff).toBe(0);
+    l.s.maat.strike = 0;
+    updateLabour(l.s, l.ctx);
+    expect(market.staff).toBe(3);
+  });
+});
+
+describe('labour: a new game', () => {
+  it('starts with call-up in Akhet only and great works served last', () => {
+    const l = land(flatMap(8, 8, 30, Terrain.Sand), landMission());
+    expect(l.s.labour.callUp).toBe('akhet');
+    expect(servingOrder(l.s)).toEqual(['food', 'services', 'crafts', 'building', 'works']);
+  });
+});

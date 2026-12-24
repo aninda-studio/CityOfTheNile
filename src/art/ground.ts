@@ -10,6 +10,7 @@
 import { Feature, type MapState, Terrain } from '../core/types';
 import { type Ctx2D, lineW, vary } from './brush';
 import {
+  clipToRegion,
   neighbourDx,
   neighbourDy,
   type TileTest,
@@ -596,17 +597,6 @@ function drawStanding(c: Ctx2D, v: View): void {
   });
 }
 
-/** Clips to the part of the region that lies on the map, so that nothing spills over either edge. */
-export function clipToRegion(c: Ctx2D, map: MapState, rx: number, ry: number, rw: number, rh: number, tile: number): void {
-  const x0 = Math.max(0, -rx) * tile;
-  const y0 = Math.max(0, -ry) * tile;
-  const x1 = Math.min(rw, map.w - rx) * tile;
-  const y1 = Math.min(rh, map.h - ry) * tile;
-  c.beginPath();
-  c.rect(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
-  c.clip();
-}
-
 /** Static ground: terrain, shores, height shading, stone outcrops. */
 export function drawGround(
   c: Ctx2D,
@@ -620,7 +610,7 @@ export function drawGround(
   const v = makeView(map, rx, ry, rw, rh, tile);
   c.save();
   clipToRegion(c, map, rx, ry, rw, rh, tile);
-  for (let k = G.Deep; k <= G.Rock; k++) {
+  for (let k: number = G.Deep; k <= G.Rock; k++) {
     drawRelief(c, v, k);
     fillClass(c, v, k);
     blendTones(c, v, k);

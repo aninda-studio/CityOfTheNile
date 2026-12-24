@@ -1,0 +1,448 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { describe, expect, it } from 'vitest';
+import { K } from '../../../src/core/constants';
+import {
+  fieldCounts,
+  fieldDemand,
+  isSowable,
+  newYearFarming,
+  SOW_LAST_DAY,
+  updateFarming,
+  yieldIfSown,
+} from '../../../src/core/farming';
+import { productivity } from '../../../src/core/maat';
+import { ensureCache, reachFactor, reachOfTile } from '../../../src/core/pathing';
+import { Crop, CropStage, type MapState, Terrain } from '../../../src/core/types';
+import {
+  addBuilding,
+  addHome,
+  flatMap,
+  type Land,
+  land,
+  riverPlain,
+  scriptedFlood,
+  setFields,
+  startFlood,
+  townDay,
+} from './helpers';
+
+const { Empty, Sown, Growing, Ripe, Stubble } = CropStage;
+const ROW = 6;
+const FIRST = 4;
+/** A day early in Peret, when sowing is under way, and one in Shemu, when it is over. */
+const PERET = 130;
+const SHEMU = 250;
+
+const at = (map: MapState, x: number, y: number): number => y * map.w + x;
+/** The n-th field tile of the farm below. */
+const field = (l: Land, n = 0): number => at(l.s.map, FIRST + n, ROW);
+
+/**
+ * A farm, early in Peret unless told otherwise: dry soil well above any flood, a granary with room, and a row of damp grain
+ * fields of fertility 70 beside it.
+ */
+function farm(tiles = 12, day = PERET, w = 60): Land {
+  const l = land(flatMap(w, 12, 30));
+  addBuilding(l, 'granary', 0, 0);
+  setFields(l.s.map, FIRST, ROW, FIRST + tiles - 1, ROW);
+  l.s.map.wet.fill(100);
+  l.s.map.fert.fill(70);
+  l.s.capacity = { food: 2000, goods: 2000, bulk: 2000 };
+  l.s.day = day;
+  ensureCache(l.s, l.ctx);
+  return l;
+}
+
+/** One day of field work with this many farm hands. */
+function farmDay(l: Land, hands: number): void {
+  l.s.day += 1;
+  l.s.labour.farmHands = hands;
+  updateFarming(l.s, l.ctx);
+}
+
+function farmDays(l: Land, days: number, hands: number): void {
+  for (let k = 0; k < days; k++) farmDay(l, hands);
+}
+
+/** Puts a standing crop on a field tile by hand. */
+function setCrop(l: Land, tile: number, stage: number, age: number, tenths = 42): void {
+  l.s.map.cropStage[tile] = stage;
+  l.s.map.cropAge[tile] = age;
+  l.s.map.cropYield[tile] = tenths;
+}
+
+function countStage(l: Land, stage: number): number {
+  let n = 0;
+  for (let i = 0; i < l.s.map.crop.length; i++)
+    if (l.s.map.crop[i] !== Crop.None && l.s.map.cropStage[i] === stage) n++;
+  return n;
+}
+
+describe('fields: sowing', () => {
+  it('sows a damp, bare field and fixes its yield by fertility', () => {
+    const l = farm(1);
+    farmDay(l, 10);
+    const i = field(l);
+    expect(l.s.map.cropStage[i]).toBe(Sown);
+    expect(l.s.map.cropAge[i]).toBe(0);
+    // 10 * 6 units * fertility 0.7 * full moisture, in tenths of a unit.
+    expect(l.s.map.cropYield[i]).toBe(42);
+    expect(l.s.map.fert[i]).toBe(70 - K.cropFertilityUse);
+  });
+
+  it('gives less on ground that is only just damp enough, and never less than half', () => {
+    const l = farm(2);
+    l.s.map.wet[field(l, 0)] = 64; // 64/80 = 0.8 of the full yield
+    l.s.map.wet[field(l, 1)] = 100;
+    expect(yieldIfSown(l.s.map, field(l, 0))).toBe(34);
+    expect(yieldIfSown(l.s.map, field(l, 1))).toBe(42);
+    l.s.map.wet[field(l, 0)] = 10;
+    expect(yieldIfSown(l.s.map, field(l, 0))).toBe(21);
+  });
+
+  it('sows flax with its own yield', () => {
+    const l = farm(1);
+    l.s.map.crop[field(l)] = Crop.Flax;
+    farmDay(l, 10);
+    expect(l.s.map.cropYield[field(l)]).toBe(28);
+  });
+
+  it('takes fertility from the tile but never below nought', () => {
+    const l = farm(1);
+    l.s.map.fert[field(l)] = 20;
+    farmDay(l, 10);
+    expect(l.s.map.cropStage[field(l)]).toBe(Sown);
+    expect(l.s.map.fert[field(l)]).toBe(0);
+  });
+
+  it('does not sow dry ground, ground under water, or anything after the sowing season', () => {
+    const l = farm(4);
+    l.s.map.wet[field(l, 0)] = K.sowMoisture - 1;
+    l.s.map.water[field(l, 1)] = 1;
+    setCrop(l, field(l, 2), Growing, 40);
+    farmDay(l, 50);
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Empty);
+    expect(l.s.map.cropStage[field(l, 1)]).toBe(Empty);
+    expect(l.s.map.cropStage[field(l, 2)]).toBe(Growing);
+    expect(l.s.map.cropStage[field(l, 3)]).toBe(Sown);
+
+    const late = farm(3);
+    late.s.day = SOW_LAST_DAY;
+    expect(isSowable(late.s.map, field(late), SOW_LAST_DAY)).toBe(true);
+    expect(isSowable(late.s.map, field(late), SOW_LAST_DAY + 1)).toBe(false);
+    farmDay(late, 50); // the day after the last
+    expect(countStage(late, Sown)).toBe(0);
+  });
+
+  it('sows stubble again if the season still allows it', () => {
+    const l = farm(1);
+    setCrop(l, field(l), Stubble, 0, 0);
+    farmDay(l, 10);
+    expect(l.s.map.cropStage[field(l)]).toBe(Sown);
+  });
+
+  it('sows only as many tiles as the hands can manage, and carries the rest of the day over', () => {
+    const l = farm(12);
+    const perDay = 3 * productivity(l.s);
+    for (let day = 1; day <= 6; day++) {
+      farmDay(l, 3);
+      expect(countStage(l, Sown), `day ${day}`).toBe(Math.floor((day * perDay) / K.sowWork));
+    }
+    // Index order: the fields nearest the start of the row are sown first.
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Sown);
+    expect(l.s.map.cropStage[field(l, 11)]).toBe(Empty);
+  });
+
+  it('sows nothing without hands', () => {
+    const l = farm(6);
+    farmDays(l, 10, 0);
+    expect(countStage(l, Sown)).toBe(0);
+  });
+
+  it('sows faster with the ox plough and a herd', () => {
+    const l = farm(12);
+    l.s.knowledge.known.push('oxPlough');
+    addBuilding(l, 'pasture', 20, 0);
+    farmDay(l, 4);
+    // 4 hands do about 4 labour-days; a tile takes 1.2 with oxen and 2 without.
+    expect(countStage(l, Sown)).toBe(3);
+  });
+});
+
+describe('fields: growth', () => {
+  it('shows shoots after ten days and ripens after the growing time', () => {
+    const l = farm(1);
+    farmDay(l, 3); // just enough to sow, with under a day to spare
+    const i = field(l);
+    farmDays(l, 9, 0);
+    expect(l.s.map.cropStage[i]).toBe(Sown);
+    farmDay(l, 0);
+    expect(l.s.map.cropStage[i]).toBe(Growing);
+    expect(l.s.map.cropAge[i]).toBe(10);
+    farmDays(l, K.growDays - 11, 0);
+    expect(l.s.map.cropStage[i]).toBe(Growing);
+    farmDay(l, 0);
+    expect(l.s.map.cropStage[i]).toBe(Ripe);
+    expect(l.s.map.cropYield[i]).toBe(42);
+  });
+
+  it('bumps the crop revision when a stage changes, and only then', () => {
+    const l = farm(1);
+    setCrop(l, field(l), Sown, 5);
+    const before = l.s.map.cropRev;
+    farmDay(l, 0);
+    expect(l.s.map.cropRev).toBe(before);
+    farmDays(l, 4, 0);
+    expect(l.s.map.cropRev).toBe(before + 1);
+  });
+
+  it('lets a ripe crop stand for a while, then wastes about three parts in a hundred a day', () => {
+    const l = farm(1);
+    const i = field(l);
+    setCrop(l, i, Ripe, K.growDays, 60);
+    farmDays(l, K.ripeGrace, 0);
+    expect(l.s.map.cropYield[i]).toBe(60);
+    farmDays(l, 10, 0);
+    const kept = 60 * (1 - K.ripeLoss) ** 10;
+    expect(l.s.map.cropYield[i]).toBeGreaterThan(kept - 3);
+    expect(l.s.map.cropYield[i]).toBeLessThan(kept + 3);
+    expect(l.s.map.cropStage[i]).toBe(Ripe);
+  });
+
+  it('leaves only stubble when a crop has wasted away altogether', () => {
+    const l = farm(1);
+    const i = field(l);
+    setCrop(l, i, Ripe, 200, 2);
+    farmDays(l, 120, 0);
+    expect(l.s.map.cropStage[i]).toBe(Stubble);
+    expect(l.s.stock.grain).toBe(0);
+    expect(l.s.stats.fieldsHarvestedThisYear).toBe(0);
+  });
+});
+
+describe('fields: harvest', () => {
+  it('brings a ripe field into the stores and leaves stubble', () => {
+    const l = farm(1, SHEMU);
+    setCrop(l, field(l), Ripe, K.growDays);
+    farmDay(l, 10);
+    expect(l.s.stock.grain).toBeCloseTo(4.2, 6);
+    expect(l.s.map.cropStage[field(l)]).toBe(Stubble);
+    expect(l.s.stats.harvestThisYear).toBeCloseTo(4.2, 6);
+    expect(l.s.stats.fieldsHarvestedThisYear).toBe(1);
+    expect(l.s.fx).toContainEqual({ k: 'harvest', tile: field(l) });
+  });
+
+  it('brings flax in as flax', () => {
+    const l = farm(1, SHEMU);
+    l.s.map.crop[field(l)] = Crop.Flax;
+    setCrop(l, field(l), Ripe, K.growDays, 28);
+    farmDay(l, 10);
+    expect(l.s.stock.flax).toBeCloseTo(2.8, 6);
+    expect(l.s.stock.grain).toBe(0);
+  });
+
+  it('loses part of the crop on a long carry to the store', () => {
+    const l = farm(1, SHEMU);
+    const far = at(l.s.map, 55, ROW);
+    l.s.map.crop[far] = Crop.Grain;
+    l.s.map.crop[field(l)] = Crop.None;
+    setCrop(l, far, Ripe, K.growDays);
+    const factor = reachFactor(reachOfTile(l.s, l.ctx, far, 'store'));
+    expect(factor).toBeLessThan(0.5);
+    expect(factor).toBeGreaterThanOrEqual(K.storeFarFactor);
+    farmDay(l, 10);
+    expect(l.s.stock.grain).toBeCloseTo(4.2 * factor, 6);
+  });
+
+  it('cuts only as many tiles as the hands can manage', () => {
+    const l = farm(12, SHEMU);
+    for (let n = 0; n < 12; n++) setCrop(l, field(l, n), Ripe, K.growDays);
+    const perDay = 6 * productivity(l.s);
+    for (let day = 1; day <= 5; day++) {
+      farmDay(l, 6);
+      expect(countStage(l, Stubble), `day ${day}`).toBe(Math.floor((day * perDay) / K.harvestWork));
+    }
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Stubble);
+    expect(l.s.map.cropStage[field(l, 11)]).toBe(Ripe);
+  });
+
+  it('harvests before it sows, and keeps a short day for the grain that waits', () => {
+    const l = farm(6);
+    setCrop(l, field(l, 4), Ripe, K.growDays);
+    setCrop(l, field(l, 5), Ripe, K.growDays);
+    farmDay(l, 5); // enough for one ripe tile; the rest is under one tile's work
+    expect(countStage(l, Stubble)).toBe(1);
+    expect(countStage(l, Sown)).toBe(0);
+    farmDay(l, 8); // the second ripe tile, then sowing with what is left
+    expect(countStage(l, Ripe)).toBe(0);
+    expect(countStage(l, Sown)).toBe(2);
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Sown);
+  });
+
+  it('loses what the stores have no room for, and says so once', () => {
+    const l = farm(3, SHEMU);
+    for (let n = 0; n < 3; n++) setCrop(l, field(l, n), Ripe, K.growDays);
+    l.s.capacity.food = 5;
+    farmDay(l, 20);
+    expect(countStage(l, Stubble)).toBe(3);
+    expect(l.s.stock.grain).toBeCloseTo(5, 6);
+    expect(l.s.stats.harvestThisYear).toBeCloseTo(5, 6);
+    const lost = l.s.events.log.filter((e) => e.key === 'log.harvestLost');
+    expect(lost).toHaveLength(1);
+    expect(lost[0].args).toEqual({ n: 8 });
+    setCrop(l, field(l, 0), Ripe, K.growDays);
+    farmDay(l, 20);
+    expect(l.s.events.log.filter((e) => e.key === 'log.harvestLost')).toHaveLength(1);
+  });
+
+  it('sends only a few harvest effects a day', () => {
+    const l = farm(10, SHEMU);
+    for (let n = 0; n < 10; n++) setCrop(l, field(l, n), Ripe, K.growDays);
+    farmDay(l, 100);
+    expect(countStage(l, Stubble)).toBe(10);
+    expect(l.s.fx.filter((f) => f.k === 'harvest')).toHaveLength(3);
+  });
+});
+
+describe('fields: the flood', () => {
+  it('loses a ripe field that the river covers', () => {
+    const l = land(riverPlain(12, 6, 12), scriptedFlood(16));
+    l.s.capacity.food = 500;
+    const i = at(l.s.map, 5, 3);
+    l.s.map.crop[i] = Crop.Grain;
+    l.s.map.cropStage[i] = Ripe;
+    l.s.map.cropAge[i] = 120;
+    l.s.map.cropYield[i] = 42;
+    startFlood(l, 16, 60);
+    expect(l.s.map.water[i]).toBe(1);
+    l.s.labour.farmHands = 20;
+    updateFarming(l.s, l.ctx);
+    expect(l.s.map.cropStage[i]).toBe(Empty);
+    expect(l.s.stock.grain).toBe(0);
+    expect(l.s.stats.fieldsHarvestedThisYear).toBe(0);
+  });
+
+  it('clears a standing crop on a tile that is under water, however the water came', () => {
+    const l = farm(2);
+    setCrop(l, field(l, 0), Ripe, K.growDays);
+    setCrop(l, field(l, 1), Growing, 30);
+    l.s.map.water[field(l, 0)] = 1;
+    l.s.map.water[field(l, 1)] = 1;
+    farmDay(l, 20);
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Empty);
+    expect(l.s.map.cropStage[field(l, 1)]).toBe(Empty);
+    expect(l.s.map.cropYield[field(l, 0)]).toBe(0);
+    expect(l.s.stock.grain).toBe(0);
+  });
+
+  it('renews with silt the fertility a crop took', () => {
+    const l = land(riverPlain(12, 6, 12), scriptedFlood(16));
+    const i = at(l.s.map, 5, 3);
+    l.s.map.crop[i] = Crop.Grain;
+    l.s.map.fert[i] = 70;
+    l.s.map.wet[i] = 100;
+    l.s.day = 130;
+    l.s.labour.farmHands = 10;
+    updateFarming(l.s, l.ctx);
+    expect(l.s.map.fert[i]).toBe(40);
+    startFlood(l, 16, 100);
+    expect(l.s.map.fert[i]).toBe(100);
+  });
+});
+
+describe('fields: fallow ground', () => {
+  it('lets poor, bare, unflooded soil recover slowly, up to a point', () => {
+    const l = farm(1);
+    const poor = at(l.s.map, 10, 9);
+    const fair = at(l.s.map, 11, 9);
+    const sand = at(l.s.map, 12, 9);
+    const wet = at(l.s.map, 13, 9);
+    const planted = at(l.s.map, 14, 9);
+    l.s.map.crop[field(l)] = Crop.None;
+    for (const i of [poor, sand, wet, planted]) l.s.map.fert[i] = 10;
+    l.s.map.fert[fair] = 40;
+    l.s.map.terrain[sand] = Terrain.Sand;
+    l.s.map.water[wet] = 1;
+    l.s.map.crop[planted] = Crop.Grain;
+    setCrop(l, planted, Growing, 20);
+    const days = 100;
+    for (let k = 0; k < days; k++) {
+      // Keep the crop from ripening and wasting: only its being planted matters here.
+      l.s.map.cropAge[planted] = 20;
+      farmDay(l, 0);
+    }
+    expect(l.s.map.fert[poor]).toBe(10 + days * K.fallowRecovery);
+    expect(l.s.map.fert[fair]).toBe(40);
+    expect(l.s.map.fert[sand]).toBe(10);
+    expect(l.s.map.fert[wet]).toBe(10);
+    expect(l.s.map.fert[planted]).toBe(10);
+  });
+
+  it('stops recovering at fertility 40', () => {
+    const l = farm(1);
+    const i = at(l.s.map, 10, 9);
+    l.s.map.fert[i] = 39;
+    farmDays(l, 200, 0);
+    expect(l.s.map.fert[i]).toBe(40);
+  });
+});
+
+describe('fields: the year', () => {
+  it('clears the stubble at the new year', () => {
+    const l = farm(3);
+    setCrop(l, field(l, 0), Stubble, 0, 0);
+    setCrop(l, field(l, 1), Ripe, K.growDays);
+    const rev = l.s.map.cropRev;
+    newYearFarming(l.s);
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Empty);
+    expect(l.s.map.cropStage[field(l, 1)]).toBe(Ripe);
+    expect(l.s.map.cropRev).toBe(rev + 1);
+  });
+
+  it('does the same on the first day of the year without being told', () => {
+    const l = farm(1);
+    setCrop(l, field(l), Stubble, 0, 0);
+    l.s.map.wet.fill(0);
+    l.s.day = 364;
+    farmDay(l, 0);
+    expect(l.s.map.cropStage[field(l)]).toBe(Empty);
+  });
+
+  it('counts the fields by what they need', () => {
+    const l = farm(10);
+    setCrop(l, field(l, 0), Sown, 3);
+    setCrop(l, field(l, 1), Growing, 30);
+    setCrop(l, field(l, 2), Ripe, 110);
+    setCrop(l, field(l, 3), Stubble, 0, 0);
+    l.s.map.wet[field(l, 4)] = 0;
+    expect(fieldCounts(l.s)).toEqual({ fields: 10, sowable: 6, growing: 2, ripe: 1 });
+    // (6 * 2 + 1 * 4) / 15 + 2 * 0.02, rounded up.
+    expect(fieldDemand(l.s)).toBe(2);
+  });
+
+  it('sows, grows and harvests a whole crop with the hands of a small village', () => {
+    const map = riverPlain(40, 14, 30);
+    const l = land(map, scriptedFlood(14));
+    addBuilding(l, 'granary', 2, 0);
+    addHome(l, 6, 0, 4);
+    addHome(l, 9, 0, 4);
+    setFields(map, 4, 4, 13, 5); // twenty tiles, all within easy reach of the granary
+    map.fert.fill(70);
+    l.s.stock.grain = 60;
+    startFlood(l, 14, 119);
+    // The fields stand high and dry; the village waters them by hand for the purpose of this test.
+    for (let day = 120; day < 364; day++) {
+      if (day <= SOW_LAST_DAY) map.wet.fill(100);
+      townDay(l);
+    }
+    expect(l.s.people).toBe(8);
+    expect(l.s.stats.fieldsHarvestedThisYear).toBe(20);
+    expect(l.s.stats.harvestThisYear).toBeCloseTo(20 * 4.2, 4);
+    expect(countStage(l, Stubble)).toBe(20);
+    // What the fields gave, less what eight people ate and what spoiled, is in the granary.
+    expect(l.s.stock.grain).toBeGreaterThan(60 + 84 - 8 * (245 / 30) - 3);
+    townDay(l); // day 364
+    townDay(l); // the new year
+    expect(countStage(l, Stubble)).toBe(0);
+  });
+});

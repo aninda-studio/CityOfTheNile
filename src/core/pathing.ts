@@ -27,10 +27,7 @@ export const UNREACHED = 65535;
 /** The largest cost a field can hold. */
 const FARTHEST = UNREACHED - 1;
 /** The dearest single step: a flooded tile of the slowest ground, or a river crossing. */
-const MAX_STEP = Math.max(
-  Math.max(K.costRoad, K.costGround, K.costMarsh) * K.costFloodedFactor,
-  K.ferryCost,
-);
+const MAX_STEP = Math.max(Math.max(K.costRoad, K.costGround, K.costMarsh) * K.costFloodedFactor, K.ferryCost);
 
 /** Working memory for one cache, allocated once. */
 interface Work {
@@ -268,7 +265,10 @@ function seedOpenWater(map: MapState, work: Work, field: Uint16Array, start: num
     if (work.enter[i] === 0) continue;
     const x = i % w;
     const beside =
-      (x > 0 && gives(i - 1)) || (x < w - 1 && gives(i + 1)) || (i >= w && gives(i - w)) || (i < n - w && gives(i + w));
+      (x > 0 && gives(i - 1)) ||
+      (x < w - 1 && gives(i + 1)) ||
+      (i >= w && gives(i - w)) ||
+      (i < n - w && gives(i + w));
     if (beside) open(work, field, i, start);
   }
 }
@@ -298,10 +298,14 @@ function spread(map: MapState, work: Work, field: Uint16Array, limit: number): v
       if (far <= limit) for (let k = 0; k < work.landingCount; k++) open(work, field, work.landings[k], far);
     }
     const x = i % w;
-    if (x > 0 && enter[i - 1] !== 0 && cost + enter[i - 1] <= limit) open(work, field, i - 1, cost + enter[i - 1]);
-    if (x < w - 1 && enter[i + 1] !== 0 && cost + enter[i + 1] <= limit) open(work, field, i + 1, cost + enter[i + 1]);
-    if (i >= w && enter[i - w] !== 0 && cost + enter[i - w] <= limit) open(work, field, i - w, cost + enter[i - w]);
-    if (i < n - w && enter[i + w] !== 0 && cost + enter[i + w] <= limit) open(work, field, i + w, cost + enter[i + w]);
+    if (x > 0 && enter[i - 1] !== 0 && cost + enter[i - 1] <= limit)
+      open(work, field, i - 1, cost + enter[i - 1]);
+    if (x < w - 1 && enter[i + 1] !== 0 && cost + enter[i + 1] <= limit)
+      open(work, field, i + 1, cost + enter[i + 1]);
+    if (i >= w && enter[i - w] !== 0 && cost + enter[i - w] <= limit)
+      open(work, field, i - w, cost + enter[i - w]);
+    if (i < n - w && enter[i + w] !== 0 && cost + enter[i + w] <= limit)
+      open(work, field, i + w, cost + enter[i + w]);
   }
 }
 

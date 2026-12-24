@@ -45,9 +45,9 @@ export const COMMON_CARDS: readonly CardDef[] = [
     chance: 0.2,
     needsBuilding: 'granary',
     options: [
-      option('granaryPests', 1, { cost: { grain: 25 } }), // clear out the worst bins
-      option('granaryPests', 2, { cost: { grain: 8, reeds: 15 } }), // smoke the bins and line them afresh
-      option('granaryPests', 3, { cost: { grain: 40 }, maat: 2 }), // share out the doubtful grain now
+      option('granaryPests', 1, { cost: { grain: 8, reeds: 15 } }), // smoke the bins and line them afresh
+      option('granaryPests', 2, { cost: { grain: 40 }, maat: 2 }), // share out the doubtful grain now
+      option('granaryPests', 3, { cost: { grain: 25 } }), // throw out the worst bins
     ],
   },
   {

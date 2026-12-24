@@ -109,7 +109,8 @@ export class Effects {
   private alive = 0;
 
   constructor() {
-    for (let i = 0; i < EFFECT_CAP; i++) this.pool.push({ kind: 'sparkle', x: 0, y: 0, born: -1, live: false });
+    for (let i = 0; i < EFFECT_CAP; i++)
+      this.pool.push({ kind: 'sparkle', x: 0, y: 0, born: -1, live: false });
   }
 
   get count(): number {

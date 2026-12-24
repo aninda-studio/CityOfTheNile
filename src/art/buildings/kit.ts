@@ -63,8 +63,16 @@ export class Pen {
   readonly lw: number;
   /** Every structural solid drawn so far, in drawing order; the building site raises these as bare walls. */
   readonly masses: Mass[] = [];
-  /** The largest solid drawn so far; the damage look cracks this one. */
+  /**
+   * The largest solid drawn so far; the damage look cracks this one. A drawing whose largest wall is
+   * hidden (behind a colonnade, say) may point this at the wall that should show the damage instead.
+   */
   mass: Mass | null = null;
+  /**
+   * False while an idle building is drawn: doors stay shut and no fire or smoke is lit, whatever the
+   * drawing asks for. The state looks in `site.ts` set it.
+   */
+  working = true;
 
   constructor(
     readonly c: Ctx2D,
@@ -213,7 +221,15 @@ export class Pen {
    * A shape with a rounded top and a flat base (silos, vault ends, stelae, tents): the base runs from
    * x - half to x + half at `base`, the sides stand `side` high and the crown rises to `base - h`.
    */
-  crown(x: number, base: number, half: number, h: number, side: number, fill: string, ink: string = PAL.ink): void {
+  crown(
+    x: number,
+    base: number,
+    half: number,
+    h: number,
+    side: number,
+    fill: string,
+    ink: string = PAL.ink,
+  ): void {
     const { c, t } = this;
     const shoulder = (base - side) * t;
     // A cubic with both handles at one height peaks three quarters of the way up to them.
@@ -312,8 +328,9 @@ export class Pen {
       const j = Math.max(0.025, w * 0.22);
       this.rect(x - j, base - h - j, w + 2 * j, h + j, jamb);
     }
-    this.rect(x, base - h, w, h, open ? PAL.black : PAL.wood);
-    if (!open && this.fine) this.line(x + w / 2, base - h, x + w / 2, base, PAL.woodDark);
+    const shut = !open || !this.working;
+    this.rect(x, base - h, w, h, shut ? PAL.wood : PAL.black);
+    if (shut && this.fine) this.line(x + w / 2, base - h, x + w / 2, base, PAL.woodDark);
   }
 
   /** A small high window slit. */

@@ -17,7 +17,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = resolve(ROOT, 'test-results/art-buildings');
 const URL = `http://127.0.0.1:${PORT}/dev-buildings.html`;
 
-async function waitForServer(url, tries = 80) {
+async function waitForServer(url, tries = 240) {
   for (let i = 0; i < tries; i++) {
     try {
       const res = await fetch(url);

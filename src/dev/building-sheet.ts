@@ -18,7 +18,11 @@ interface Group {
 
 /** One picture per group: each type at tile 64 and tile 32, working on sand and idle on black soil. */
 const GROUPS: Group[] = [
-  { id: 'food', title: 'Food', types: ['granary', 'bakery', 'pasture', 'dateGrove', 'fishery', 'garden', 'huntersCamp'] },
+  {
+    id: 'food',
+    title: 'Food',
+    types: ['granary', 'bakery', 'pasture', 'dateGrove', 'fishery', 'garden', 'huntersCamp'],
+  },
   {
     id: 'water-materials',
     title: 'Water and materials',
@@ -39,33 +43,41 @@ const STREET_H = 10;
 /** Tiles of river on the street's west side; black soil runs from there to SOIL_END, then sand. */
 const RIVER_END = 2;
 const SOIL_END = 7;
+const ROAD_ROW = 4;
 const STREET: Lot[] = [
   ['fishery', 2, 0],
+  ['shaduf', 4, 1],
+  ['garden', 5, 0],
   ['dock', 2, 3],
   ['ferry', 2, 6],
+  ['pasture', 4, 5],
   ['reedCutter', 2, 8],
-  ['garden', 5, 0],
-  ['shaduf', 4, 2],
-  ['pasture', 5, 5],
   ['brickyard', 4, 8],
   ['house', 8, 0, 1, 0],
   ['house', 10, 0, 2, 1],
   ['house', 12, 0, 3, 2],
   ['well', 7, 3],
-  ['bakery', 8, 3],
-  ['market', 11, 3],
-  ['house', 8, 6, 4, 3],
-  ['potter', 10, 6],
-  ['house', 12, 6, 5, 0],
-  ['granary', 7, 8],
-  ['weaver', 10, 8],
-  ['storehouse', 12, 8],
+  ['bakery', 8, 2],
+  ['market', 12, 2],
+  ['house', 7, 5, 4, 3],
+  ['potter', 9, 5],
+  ['house', 11, 5, 5, 0],
+  ['well', 13, 6],
+  ['granary', 7, 7],
+  ['storehouse', 10, 7],
 ];
 
 const MARGIN = 10;
 const LABEL = 16;
 const TILES = [64, 32] as const;
-const SHEET_WIDTH = 1400;
+const SHEET_WIDTH = 1380;
+/** Types shown at the closest zoom. */
+const NEAR: BuildingId[] = ['house', 'goldsmith', 'potter', 'shaduf'];
+/** Far-zoom tile sizes and how much each is enlarged on the sheet. */
+const FAR_TILES = [
+  [14, 3],
+  [20, 2],
+] as const;
 
 function spriteOf(type: BuildingId, over: Partial<BuildingSprite> = {}): BuildingSprite {
   const def = BUILDINGS[type];
@@ -106,7 +118,15 @@ function section(id: string, title: string, canvas: HTMLCanvasElement): void {
 }
 
 /** Flat ground with a faint tile grid, so that footprints can be read off the picture. */
-function ground(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, soil: boolean, tile: number): void {
+function ground(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  soil: boolean,
+  tile: number,
+): void {
   c.fillStyle = soil ? PAL.silt : PAL.sand;
   c.fillRect(x, y, w, h);
   c.fillStyle = soil ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
@@ -220,8 +240,18 @@ function homeCards(): Card[] {
   for (let level = 1; level <= 5; level++) {
     const of = (active: boolean): BuildingSprite[] =>
       [0, 1, 2].map((variant) => spriteOf('house', { level, variant, active }));
-    cards.push({ title: `house rank ${level}, variants 0 to 2, tile 64`, sand: of(true), soil: [], tiles: [64] });
-    cards.push({ title: 'tile 32: working on sand, idle on soil', sand: of(true), soil: of(false), tiles: [32] });
+    cards.push({
+      title: `house rank ${level}, variants 0 to 2, tile 64`,
+      sand: of(true),
+      soil: [],
+      tiles: [64],
+    });
+    cards.push({
+      title: 'tile 32: working on sand, idle on soil',
+      sand: of(true),
+      soil: of(false),
+      tiles: [32],
+    });
   }
   return cards;
 }
@@ -236,13 +266,19 @@ function stateCards(drawn: readonly BuildingId[]): Card[] {
   for (const type of drawn) {
     if (type === 'house') {
       for (const level of [1, 3, 5]) {
-        cards.push({ title: `house ${level}: 0, 25, 50, 75%, damaged`, sand: states(type, level), soil: [], tiles: [32] });
+        cards.push({
+          title: `house ${level}: 0, 25, 50, 75%, damaged`,
+          sand: states(type, level),
+          soil: [],
+          tiles: [32],
+        });
       }
     } else {
       cards.push({ title: `${type}: 0, 25, 50, 75%, damaged`, sand: states(type, 0), soil: [], tiles: [32] });
     }
   }
-  cards.push({ title: 'tile 64', sand: [...states('house', 3), ...states('bakery', 0)], soil: [], tiles: [64] });
+  cards.push({ title: 'house 3 at tile 64', sand: states('house', 3), soil: [], tiles: [64] });
+  cards.push({ title: 'bakery at tile 64', sand: states('bakery', 0), soil: [], tiles: [64] });
   return cards;
 }
 
@@ -258,7 +294,7 @@ function streetGround(c: CanvasRenderingContext2D, tile: number): void {
   c.fillStyle = PAL.river;
   c.fillRect(0, 0, RIVER_END * tile, STREET_H * tile);
   c.fillStyle = PAL.road;
-  c.fillRect(SOIL_END * tile, 5 * tile + tile * 0.2, (STREET_W - SOIL_END) * tile, tile * 0.6);
+  c.fillRect(SOIL_END * tile, ROAD_ROW * tile + tile * 0.2, (STREET_W - SOIL_END) * tile, tile * 0.6);
 }
 
 /** A patch of town at tile 32, once as the phone shows it and once enlarged pixel for pixel. */
@@ -276,7 +312,12 @@ function street(drawn: ReadonlySet<BuildingId>): void {
   lots.forEach(([type, x, y, level, variant], i) => {
     sc.save();
     sc.translate(x * tile, y * tile);
-    drawBuilding(sc, spriteOf(type, { level: level ?? 0, variant: variant ?? i % 4, active: i % 5 !== 4 }), tile, 0);
+    drawBuilding(
+      sc,
+      spriteOf(type, { level: level ?? 0, variant: variant ?? i % 4, active: i % 5 !== 4 }),
+      tile,
+      0,
+    );
     sc.restore();
   });
   const [canvas, c] = canvasOf(small.width * 3 + MARGIN, small.height * 2);
@@ -286,8 +327,37 @@ function street(drawn: ReadonlySet<BuildingId>): void {
   section('street', 'A street at tile 32, and the same enlarged twice', canvas);
 }
 
+/** Every type at the smallest tile sizes, enlarged pixel for pixel, to check that the far zoom stays crisp. */
+function far(drawn: readonly BuildingId[]): void {
+  const rows = FAR_TILES.map(([tile, scale]) => {
+    const sprites = drawn.map((type) => spriteOf(type, { level: type === 'house' ? 3 : 0 }));
+    const [, probe] = canvasOf(1, 1);
+    const size = strip(probe, 0, 0, sprites, [tile], false, false);
+    const [small, sc] = canvasOf(size.w, size.h);
+    strip(sc, 0, 0, sprites, [tile], false, true);
+    return { small, scale, wrap: Math.floor(SHEET_WIDTH / scale) };
+  });
+  let height = 0;
+  for (const row of rows)
+    height += Math.ceil(row.small.width / row.wrap) * (row.small.height * row.scale + MARGIN);
+  const [canvas, c] = canvasOf(SHEET_WIDTH, height);
+  c.imageSmoothingEnabled = false;
+  let y = 0;
+  for (const { small, scale, wrap } of rows) {
+    for (let x = 0; x < small.width; x += wrap) {
+      const w = Math.min(wrap, small.width - x);
+      c.drawImage(small, x, 0, w, small.height, 0, y, w * scale, small.height * scale);
+      y += small.height * scale + MARGIN;
+    }
+  }
+  section('far', 'Tile 14 enlarged three times, tile 20 enlarged twice', canvas);
+}
+
 /** Painted bounds of one drawing, in tiles from the footprint's top-left corner. */
-function bounds(s: BuildingSprite, tile: number): { l: number; t: number; r: number; b: number; data: Uint8ClampedArray } {
+function bounds(
+  s: BuildingSprite,
+  tile: number,
+): { l: number; t: number; r: number; b: number; data: Uint8ClampedArray } {
   const pad = tile * 2;
   const [canvas, c] = canvasOf(s.w * tile + pad * 2, s.h * tile + pad * 2);
   c.translate(pad, pad);
@@ -332,24 +402,27 @@ function audit(drawn: readonly BuildingId[]): string[] {
   const problems: string[] = [];
   const rises: string[] = [];
   for (const type of drawn) {
-    let highest = 0;
+    const highest = new Map<number, number>();
     for (const s of statesOf(type)) {
       const name = `${type} L${s.level} v${s.variant} built ${s.built} hp ${s.hp} progress ${s.progress}`;
       for (const tile of [32, 64, 14]) {
         const box = bounds(s, tile);
         const rise = buildingHeight(type, s.level);
-        if (-box.t > rise + 1 / tile) problems.push(`${name} @${tile}: rises ${(-box.t).toFixed(2)}, declared ${rise}`);
+        if (-box.t > rise + 1 / tile)
+          problems.push(`${name} @${tile}: rises ${(-box.t).toFixed(2)}, declared ${rise}`);
         if (box.l < -OVERHANG || box.r > s.w + OVERHANG) {
           problems.push(`${name} @${tile}: sides ${box.l.toFixed(2)} to ${box.r.toFixed(2)} of ${s.w}`);
         }
         if (box.b > s.h + OVERHANG) problems.push(`${name} @${tile}: south ${box.b.toFixed(2)} of ${s.h}`);
-        if (s.level <= 1) highest = Math.max(highest, -box.t);
+        highest.set(s.level, Math.max(highest.get(s.level) ?? 0, -box.t));
         if (tile === 32 && bounds(s, tile).data.some((v, i) => v !== box.data[i])) {
           problems.push(`${name}: two drawings differ`);
         }
       }
     }
-    rises.push(`${type} ${highest.toFixed(2)}/${buildingHeight(type, type === 'house' ? 1 : 0)}`);
+    for (const [level, rise] of highest) {
+      rises.push(`${type}${level ? level : ''} ${rise.toFixed(2)}/${buildingHeight(type, level)}`);
+    }
   }
   problems.push(`measured rise / declared: ${rises.join(', ')}`);
   return problems;
@@ -370,7 +443,21 @@ function main(): void {
     if (cards.length > 0) flow(`group-${group.id}`, group.title, cards);
   }
   street(has);
-  flow('states', 'Building sites and damage', [...(has.has('dateGrove') ? [growthCard()] : []), ...stateCards(drawn)]);
+  const states = [...(has.has('dateGrove') ? [growthCard()] : []), ...stateCards(drawn)];
+  const half = Math.ceil(states.length / 2);
+  flow('states-1', 'Building sites and damage (1)', states.slice(0, half));
+  flow('states-2', 'Building sites and damage (2)', states.slice(half));
+  far(drawn);
+  flow('near', 'Tile 96, the closest zoom', [
+    {
+      title: 'house 5, goldsmith, potter, shaduf',
+      sand: NEAR.filter((type) => has.has(type)).map((type) =>
+        spriteOf(type, { level: type === 'house' ? 5 : 0 }),
+      ),
+      soil: [],
+      tiles: [96],
+    },
+  ]);
   const problems = audit(drawn);
   const out = document.getElementById('problems');
   if (out) out.textContent = problems.join('\n');

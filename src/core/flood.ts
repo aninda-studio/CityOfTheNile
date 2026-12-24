@@ -85,7 +85,7 @@ function scratchFor(map: MapState): Scratch {
 }
 
 export function smooth(t: number): number {
-  const c = t < 0 ? 0 : t > 1 ? 1 : t;
+  const c = Math.max(0, Math.min(1, t));
   return c * c * (3 - 2 * c);
 }
 
@@ -126,7 +126,7 @@ function buildSills(map: MapState, st: Scratch): void {
     if (seen[j] === 1) return;
     seen[j] = 1;
     const barrier = barrierOf(map, j);
-    const need = barrier > level ? barrier : level;
+    const need = Math.max(barrier, level);
     sill[j] = need;
     next[j] = head[need];
     head[need] = j;

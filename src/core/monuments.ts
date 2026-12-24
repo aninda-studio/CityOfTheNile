@@ -42,7 +42,7 @@ export function worksDemand(s: GameState, ctx: SimContext): number {
  * Today's hands for each great work under way, in the order of `worksUnderWay`: the hands given to
  * great works, shared in proportion to the largest crew each can use and never more than that crew.
  */
-export function worksHands(s: GameState, ctx: SimContext): number[] {
+export function crewsToday(s: GameState, ctx: SimContext): number[] {
   const crews = worksUnderWay(s, ctx).map((b) => monumentOf(ctx, b)?.maxWorkers ?? 0);
   const wanted = crews.reduce((sum, crew) => sum + crew, 0);
   const hands = Math.max(0, s.labour.worksHands);
@@ -63,7 +63,8 @@ export function stageMissing(b: Building, stage: MonumentStageDef, good: GoodId)
 export function deliveredShare(b: Building, stage: MonumentStageDef): number {
   let share = 1;
   for (const [good, need] of goodsList(stage.materials)) {
-    if (need > 0 && stageMissing(b, stage, good) > EPS) share = Math.min(share, 1 - stageMissing(b, stage, good) / need);
+    if (need > 0 && stageMissing(b, stage, good) > EPS)
+      share = Math.min(share, 1 - stageMissing(b, stage, good) / need);
   }
   return Math.max(0, share);
 }
@@ -176,7 +177,7 @@ function workOn(s: GameState, ctx: SimContext, b: Building, def: MonumentDef, la
 export function updateMonuments(s: GameState, ctx: SimContext): void {
   const works = worksUnderWay(s, ctx);
   if (works.length === 0) return;
-  const hands = worksHands(s, ctx);
+  const hands = crewsToday(s, ctx);
   const crew = hands.reduce((sum, n) => sum + n, 0);
   const paid = payRations(s, crew);
   // Each worker's day, in labour-days: the settlement's mood, the pay and the tools all count.

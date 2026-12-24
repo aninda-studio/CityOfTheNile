@@ -4,6 +4,10 @@
 // against dry ground. The map is a grid, but nothing natural on it should show a square corner. A corner
 // of an area is rounded off where the area ends on both sides of it, and filled in where the area wraps
 // around it, which turns every one-tile step in a bank into a smooth S-curve.
+//
+// The tracing functions take anything a path can be built on: a drawing context, or a Path2D that is
+// kept and filled again on later frames (the water layer does that).
+import type { MapState } from '../core/types';
 import type { Ctx2D } from './brush';
 
 /** Tells whether tile (x, y) belongs to the area being outlined. */
@@ -48,7 +52,7 @@ function cornerY(k: number, y0: number, y1: number): number {
  * Adds the sliver between corner k of a tile and the quarter circle facing it: the piece that fills an
  * inside corner of an area which wraps around this tile.
  */
-export function traceCornerPiece(c: Ctx2D, k: number, x0: number, y0: number, x1: number, y1: number): void {
+export function traceCornerPiece(c: CanvasPath, k: number, x0: number, y0: number, x1: number, y1: number): void {
   const r = radius(x0, y0, x1, y1);
   const cx = cornerX(k, x0, x1);
   const cy = cornerY(k, y0, y1);
@@ -59,7 +63,7 @@ export function traceCornerPiece(c: Ctx2D, k: number, x0: number, y0: number, x1
 }
 
 /** Adds the square that lies under corner k of a tile when that corner is rounded off. */
-export function traceCornerPatch(c: Ctx2D, k: number, x0: number, y0: number, x1: number, y1: number): void {
+export function traceCornerPatch(c: CanvasPath, k: number, x0: number, y0: number, x1: number, y1: number): void {
   const r = radius(x0, y0, x1, y1);
   const q = k & 3;
   c.rect(q === 0 || q === 3 ? x0 : x1 - r, q < 2 ? y0 : y1 - r, r, r);
@@ -71,7 +75,7 @@ export function traceCornerPatch(c: Ctx2D, k: number, x0: number, y0: number, x1
  * corners rounded; for a tile outside it, the slivers in corners that the area wraps around.
  */
 export function traceAreaTile(
-  c: Ctx2D,
+  c: CanvasPath,
   inside: TileTest,
   tx: number,
   ty: number,
@@ -123,7 +127,7 @@ export function traceAreaTile(
  * between neighbouring tiles of the area.
  */
 export function traceAreaEdge(
-  c: Ctx2D,
+  c: CanvasPath,
   inside: TileTest,
   tx: number,
   ty: number,
@@ -163,4 +167,23 @@ export function traceAreaEdge(
     c.lineTo(ex - (endTurns ? dx * r : 0), ey - (endTurns ? dy * r : 0));
     if (endRounds) c.arcTo(ex, ey, ex + at(SIDE_DX, k + 1) * r, ey + at(SIDE_DY, k + 1) * r, r);
   }
+}
+
+/** Clips to the part of the region that lies on the map, so that nothing spills over either edge. */
+export function clipToRegion(
+  c: Ctx2D,
+  map: MapState,
+  rx: number,
+  ry: number,
+  rw: number,
+  rh: number,
+  tile: number,
+): void {
+  const x0 = Math.max(0, -rx) * tile;
+  const y0 = Math.max(0, -ry) * tile;
+  const x1 = Math.min(rw, map.w - rx) * tile;
+  const y1 = Math.min(rh, map.h - ry) * tile;
+  c.beginPath();
+  c.rect(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
+  c.clip();
 }

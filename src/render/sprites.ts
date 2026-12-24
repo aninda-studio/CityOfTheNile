@@ -88,7 +88,12 @@ export function spriteKey(
  * Fills `out` with the look of a building as it will be drawn, already quantised, and returns its key.
  * Great works carry their overall progress in `built`.
  */
-export function describeBuilding(out: BuildingSprite, b: Building, typeIndex: number, season: Season): number {
+export function describeBuilding(
+  out: BuildingSprite,
+  b: Building,
+  typeIndex: number,
+  season: Season,
+): number {
   const monument = b.stage !== undefined;
   const built = builtStep(b.built);
   const progress = monument ? progressStep(b.built) : 0;
@@ -226,7 +231,14 @@ export class SpriteCache {
    * A cleared surface of the given size registered under `key`, with its context saved and moved to the
    * footprint's corner. The caller paints and then restores the context.
    */
-  private prepare(key: number, old: Sprite | undefined, w: number, h: number, ox: number, oy: number): Sprite {
+  private prepare(
+    key: number,
+    old: Sprite | undefined,
+    w: number,
+    h: number,
+    ox: number,
+    oy: number,
+  ): Sprite {
     let sp = old;
     if (sp && (sp.w !== w || sp.h !== h)) {
       this.drop(key, sp);

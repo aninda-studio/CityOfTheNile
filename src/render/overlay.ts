@@ -89,7 +89,15 @@ function setDash(dash: number): number[] {
 }
 
 /** The outline of a building's footprint while it is being placed: solid if allowed, broken if not. */
-export function outlineGhost(c: Ctx2D, x: number, y: number, w: number, h: number, px: number, ok: boolean): void {
+export function outlineGhost(
+  c: Ctx2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  px: number,
+  ok: boolean,
+): void {
   outlineRect(c, x, y, w, h, px, LIGHT, ok ? 0 : Math.max(4, px * 0.3), 0);
 }
 

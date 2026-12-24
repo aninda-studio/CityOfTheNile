@@ -6,8 +6,14 @@ import { CONTENT } from '../../../src/content';
 import { DEV_MISSION } from '../../../src/content/missions/dev';
 import { dayOfYear } from '../../../src/core/calendar';
 import { QC } from '../../../src/core/constants';
+import { updateConstruction } from '../../../src/core/construction';
+import { updateProduction } from '../../../src/core/economy';
+import { updateFarming } from '../../../src/core/farming';
 import { newYearFlood, updateFlood } from '../../../src/core/flood';
+import { updateHousing } from '../../../src/core/housing';
+import { updateLabour } from '../../../src/core/labour';
 import { createMap } from '../../../src/core/map';
+import { ensureCache } from '../../../src/core/pathing';
 import { emptyCache, emptyState, makeBuilding } from '../../../src/core/state';
 import {
   type Building,
@@ -114,7 +120,14 @@ export function setRiver(map: MapState, x0: number, y0: number, x1: number, y1: 
 }
 
 /** Puts a finished feature (road, canal, sound dike, trees, stone) on a rectangle of tiles. */
-export function setFeature(map: MapState, x0: number, y0: number, x1: number, y1: number, feature: number): void {
+export function setFeature(
+  map: MapState,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  feature: number,
+): void {
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const i = y * map.w + x;
@@ -180,7 +193,8 @@ export function addBuilding(
   s.nextId += 1;
   // `over` may shrink the footprint, which lets a test put any kind of source on a narrow strip of map.
   Object.assign(b, { built: 1, paid: true, staff: ctx.content.buildings[type].jobs, active: true }, over);
-  if (x < 0 || y < 0 || x + b.w > s.map.w || y + b.h > s.map.h) throw new Error(`${type} is off the test map`);
+  if (x < 0 || y < 0 || x + b.w > s.map.w || y + b.h > s.map.h)
+    throw new Error(`${type} is off the test map`);
   for (let ty = y; ty < y + b.h; ty++) {
     for (let tx = x; tx < x + b.w; tx++) s.map.bld[ty * s.map.w + tx] = b.id;
   }
@@ -220,10 +234,30 @@ export function startFlood(l: Land, peak: number, doy = 0): void {
   if (doy > 0) floodUntil(l, doy);
 }
 
+/**
+ * The land and town part of one day step, in the order of the technical design: calendar and flood,
+ * reach, labour, fields, stores and production, building, homes. Ma'at, knowledge and the rest stand still.
+ */
+export function townDay(l: Land): void {
+  floodDay(l);
+  ensureCache(l.s, l.ctx);
+  updateLabour(l.s, l.ctx);
+  updateFarming(l.s, l.ctx);
+  updateProduction(l.s, l.ctx);
+  updateConstruction(l.s, l.ctx);
+  updateHousing(l.s, l.ctx);
+}
+
+/** Runs `townDay` a number of times. */
+export function townDays(l: Land, days: number): void {
+  for (let k = 0; k < days; k++) townDay(l);
+}
+
 /** Number of land tiles under water. */
 export function coveredLand(map: MapState): number {
   let count = 0;
-  for (let i = 0; i < map.water.length; i++) if (map.water[i] === 1 && map.terrain[i] !== Terrain.Water) count++;
+  for (let i = 0; i < map.water.length; i++)
+    if (map.water[i] === 1 && map.terrain[i] !== Terrain.Water) count++;
   return count;
 }
 
