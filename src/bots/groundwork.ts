@@ -10,12 +10,14 @@ import {
   bankStreetAt,
   crestWidth,
   desertStreetAt,
+  fromWater,
   inWorksRows,
   lineTiles,
   lowestFlood,
   ringAround,
   type Spot,
-  wayToRoad,
+  stretchesOf,
+  wayBetween,
 } from './survey';
 
 /** Sends a drag of the tool over the tiles the game would accept. Returns how many were painted. */
@@ -29,18 +31,62 @@ function paint(see: Sight, tool: PaintTool, tiles: number[]): number {
 
 // ---------------------------------------------------------------- the streets
 
-/** Steps the link from a street to the roads round the town centre may take. */
-const LINK_REACH = 30;
+/** Steps the first link from a street to the roads of the town centre may take: across the widest plain. */
+const LINK_REACH = 48;
+/** Steps a way round whatever stands in a street's line may take before that stretch is left by itself. */
+const ROUND_REACH = 16;
+/** Tiles at the water's edge that a link keeps off if it can: they are for wharves. */
+const KEPT_FOR_WHARVES = 2;
 
-/** A street's tiles for the whole length of the valley, with a link to the roads the town began with. */
-function streetWithLink(see: Sight, at: (y: number) => number | null): number[] {
+/** True for ground that is not kept for wharves at the water's edge. */
+function offTheEdge(see: Sight, i: number): boolean {
   const { s, land } = see;
-  const line = lineTiles(s, 0, s.map.h - 1, at);
-  const x = at(land.centre.y);
-  if (x === null || line.length === 0) return line;
-  // No tile of the street, old or new, is a place for the link to end.
-  const link = wayToRoad(s, land.centre.y * s.map.w + x, new Set(line), LINK_REACH);
-  return [...line, ...link].filter((i) => s.map.feature[i] !== Feature.Road);
+  return fromWater(s, land, i % s.map.w, Math.floor(i / s.map.w)) >= KEPT_FOR_WHARVES;
+}
+
+/**
+ * The roads that hang together with the town centre's yard. Those at the water's edge do not count:
+ * the first wharf is built over them, and what they joined is left in two.
+ */
+function townRoads(see: Sight): Set<number> {
+  const { s, land } = see;
+  const roads: number[] = [];
+  for (let i = 0; i < s.map.feature.length; i++) {
+    if (s.map.feature[i] === Feature.Road && offTheEdge(see, i)) roads.push(i);
+  }
+  const x = Math.round(land.centre.x);
+  const y = Math.round(land.centre.y);
+  const nearCentre = (i: number): number =>
+    Math.abs((i % s.map.w) - x) + Math.abs(Math.floor(i / s.map.w) - y);
+  roads.sort((a, b) => nearCentre(a) - nearCentre(b));
+  return stretchesOf(s, roads)[0] ?? new Set();
+}
+
+/**
+ * A street's tiles for the whole length of the valley, with every stretch of it joined to the town
+ * centre. The first homes fill the mound beside the centre and stand in the street's line; a street
+ * left in pieces there cuts a whole quarter off, for in the flood its people would have to wade to the
+ * physician, and through flooded reeds, at twelve steps a tile, they do not go.
+ */
+function joinedStreet(see: Sight, at: (y: number) => number | null): number[] {
+  const { s, land } = see;
+  const { w } = s.map;
+  const rowsAway = (stretch: ReadonlySet<number>): number =>
+    Math.min(...[...stretch].map((i) => Math.abs(Math.floor(i / w) - land.centre.y)));
+  const offEdge = (i: number): boolean => offTheEdge(see, i);
+  const town = townRoads(see);
+  const street: number[] = [];
+  let reach = LINK_REACH;
+  const stretches = stretchesOf(s, lineTiles(s, 0, s.map.h - 1, at));
+  for (const stretch of stretches.sort((a, b) => rowsAway(a) - rowsAway(b))) {
+    const way =
+      wayBetween(s, stretch, town, reach, offEdge) ?? wayBetween(s, stretch, town, reach, () => true);
+    street.push(...stretch, ...(way ?? []));
+    if (!way) continue;
+    for (const i of [...stretch, ...way]) town.add(i);
+    reach = ROUND_REACH;
+  }
+  return street.filter((i) => s.map.feature[i] !== Feature.Road);
 }
 
 /**
@@ -50,9 +96,9 @@ function streetWithLink(see: Sight, at: (y: number) => number | null): number[] 
  */
 export function layStreets(see: Sight): void {
   const { s, land, opt } = see;
-  const bank = streetWithLink(see, (y) => bankStreetAt(s, land, y, inWorksRows(land, y)));
+  const bank = joinedStreet(see, (y) => bankStreetAt(s, land, y, inWorksRows(land, y)));
   see.deeds.roadTiles += paint(see, 'road', bank);
-  const desert = streetWithLink(see, (y) => desertStreetAt(s, land, y, opt.safeHeight));
+  const desert = joinedStreet(see, (y) => desertStreetAt(s, land, y, opt.safeHeight));
   see.deeds.roadTiles += paint(see, 'road', desert);
 }
 

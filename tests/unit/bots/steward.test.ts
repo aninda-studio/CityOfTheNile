@@ -16,7 +16,7 @@ import {
 } from '../../../src/bots/bench';
 import { CARELESS } from '../../../src/bots/sight';
 import { CONTENT } from '../../../src/content';
-import { K } from '../../../src/core';
+import { type Building, Feature, floodHeights, type GameState, K, Terrain } from '../../../src/core';
 
 const YEARS = 15;
 /** Whole games take seconds each, far longer than a unit test. */
@@ -172,6 +172,90 @@ describe('a careless steward: homes first, food late', () => {
     expect(mended.milestones.has('mastaba finished')).toBe(true);
     expect(mended.s.outcome).toBe('won');
   });
+});
+
+/** The tiles that share an edge with a building. */
+function doorsOf(s: GameState, b: Building): number[] {
+  const doors: number[] = [];
+  for (let x = b.x; x < b.x + b.w; x++) doors.push((b.y - 1) * s.map.w + x, (b.y + b.h) * s.map.w + x);
+  for (let y = b.y; y < b.y + b.h; y++) {
+    if (b.x > 0) doors.push(y * s.map.w + b.x - 1);
+    if (b.x + b.w < s.map.w) doors.push(y * s.map.w + b.x + b.w);
+  }
+  return doors.filter((i) => i >= 0 && i < s.map.terrain.length);
+}
+
+/** A good flood, in cubits: the basin and every channel are under it, the crest of the bank is not. */
+const GOOD_FLOOD = 16;
+
+/**
+ * Every tile that can be reached from the town centre in a good flood without wading: over ground the
+ * flood leaves dry, along a road, or on top of a dike (a street that runs into the ring round a
+ * building becomes one). A canal, one tile wide, is stepped across.
+ */
+function dryShodFromCentre(s: GameState): Set<number> {
+  const { w, terrain, feature, bld } = s.map;
+  const floods = floodHeights(s.map);
+  const centre = s.buildings.find((b) => b.type === 'townCentre');
+  const firm = (i: number): boolean =>
+    terrain[i] !== Terrain.Water &&
+    bld[i] === 0 &&
+    (floods[i] > GOOD_FLOOD ||
+      feature[i] === Feature.Road ||
+      feature[i] === Feature.Dike ||
+      feature[i] === Feature.Canal);
+  const seen = new Set<number>(centre ? doorsOf(s, centre).filter(firm) : []);
+  const queue = [...seen];
+  for (let head = 0; head < queue.length; head++) {
+    const i = queue[head];
+    const x = i % w;
+    for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+      if (j < 0 || j >= terrain.length || seen.has(j) || !firm(j)) continue;
+      seen.add(j);
+      queue.push(j);
+    }
+  }
+  return seen;
+}
+
+describe('a town laid out for the flood', () => {
+  const homesOf = (s: GameState): Building[] => s.buildings.filter((b) => b.type === 'house');
+
+  // Reeds under water cost twelve steps a tile and a road under water three: a quarter beyond a flood
+  // channel without a road would lose its physician and its court for weeks of every year.
+  test.each([
+    ['dev', 4],
+    ['m3', 3],
+    ['m8', 2],
+  ] as const)(
+    '%s: in a good flood every home on the town’s bank reaches the centre dry-shod, over the channels by road',
+    (mission, years) => {
+      const { s } = game('standard', years, { mission, steward: {} });
+      const ways = dryShodFromCentre(s);
+      expect([...ways].filter((i) => s.map.terrain[i] === Terrain.Marsh).length).toBeGreaterThan(0);
+      const cutOff = homesOf(s).filter((b) => !doorsOf(s, b).some((i) => ways.has(i)));
+      expect(cutOff.map((b) => `${b.x}, ${b.y}`)).toEqual([]);
+    },
+    LONG,
+  );
+
+  test.each(['m3', 'm4', 'm5', 'free-medium'])(
+    '%s: on a wide bank no home that a flood could reach stands at the water, where no dike can ring it',
+    (mission) => {
+      const { s } = game('standard', 3, { mission, steward: {} });
+      const floods = floodHeights(s.map);
+      /** The mound stands above every flood the steward builds a dike against. */
+      const DIKED_BELOW = 19.5;
+      const atTheWater = homesOf(s).filter((b) => {
+        const corners = [0, 1, s.map.w, s.map.w + 1].map((d) => floods[b.y * s.map.w + b.x + d]);
+        if (Math.min(...corners) >= DIKED_BELOW) return false;
+        return doorsOf(s, b).some((i) => s.map.terrain[i] === Terrain.Water);
+      });
+      expect(homesOf(s).length).toBeGreaterThan(10);
+      expect(atTheWater.map((b) => `${b.x}, ${b.y}`)).toEqual([]);
+    },
+    LONG,
+  );
 });
 
 describe('the steward itself', () => {

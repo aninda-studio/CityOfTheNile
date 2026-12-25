@@ -3,7 +3,8 @@
 import { test } from 'vitest';
 import { play, yearTable } from '../../../src/bots/bench';
 import { CONTENT } from '../../../src/content';
-import type { Content } from '../../../src/core';
+import { CARELESS } from '../../../src/bots/sight';
+import type { Content, GameState, SimContext } from '../../../src/core';
 
 const games = (process.env.GAMES ?? '').split(',').filter(Boolean);
 const granary = Number(process.env.GRANARY ?? 0);
@@ -25,7 +26,16 @@ test.each(games)(
     let wonOn = -1;
     let tracked = '';
     const trackLog: string[] = [];
+    let from: { s: GameState; ctx: SimContext } | undefined;
+    if (process.env.CARELESS) {
+      const first = play({
+        content, mission, difficulty: difficulty as 'hard', years: 1,
+        steward: { ...CARELESS, greatWork: null },
+      });
+      from = { s: first.s, ctx: first.ctx };
+    }
     const run = play({
+      from,
       content,
       mission,
       difficulty: difficulty as 'hard',
@@ -33,6 +43,13 @@ test.each(games)(
       steward: mission === 'dev' ? { greatWork: 'mastaba' } : {},
       eachDay: (s) => {
         if (wonOn < 0 && s.outcome === 'won') wonOn = s.day;
+        if (process.env.FOOD && s.day > Number(process.env.FOOD) && s.day % 15 === 0) {
+          const f = (g: string) => Math.round((s.stock as Record<string, number>)[g]);
+          const n = (t: string) => { const a = s.buildings.filter((b) => b.type === t); return `${a.filter((b) => b.active).length}/${a.length}`; };
+          let fields = 0, wet = 0; const stage = [0, 0, 0, 0, 0, 0];
+          for (let i = 0; i < s.map.crop.length; i++) if (s.map.crop[i] === 1) { fields++; stage[s.map.cropStage[i]]++; if (s.map.wet[i] >= 50) wet++; }
+          trackLog.push(`y${Math.floor(s.day / 365) + 1} d${s.day % 365}: people ${s.people} grain ${f('grain')} fish ${f('fish')} veg ${f('vegetables')} meat ${f('meat')} rations ${f('rations')} cap ${s.capacity.food} fields ${fields} wet ${wet} stages ${stage.join('/')} fishery ${n('fishery')} bakery ${n('bakery')} granary ${n('granary')} works paused ${s.buildings.filter((b) => b.built < 1 && b.paused).length} lab ${JSON.stringify(s.labour.demand)} got ${JSON.stringify(s.labour.assigned)} maat ${Math.round(s.maat.value)} harv ${Math.round(s.stats.harvestThisYear)}`);
+        }
         if (process.env.TRACK) {
           const now =
             process.env.TRACK.split('+')
@@ -75,7 +92,7 @@ test.each(games)(
       const h = s.buildings.find((b) => b.type === 'house');
       console.log('WHY a home ' + JSON.stringify(h));
     }
-    if (process.env.TRACK)
+    if (process.env.TRACK || process.env.FOOD)
       console.log('TRACK\n' + trackLog.slice(0, Number(process.env.TRACKN ?? 60)).join('\n'));
     const d = (n: number) => (n < 0 ? 'never' : `year ${Math.floor(n / 365) + 1} day ${n % 365}`);
     console.log(

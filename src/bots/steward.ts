@@ -200,6 +200,8 @@ interface Want {
   where: () => Where[];
   /** Placed even when the stores cannot pay yet and other sites are in hand: the site holds its turn. */
   urgent?: boolean;
+  /** Placed even when no hands are free for it, but in every other way in its turn. */
+  thoughFewHands?: boolean;
   /** What to do when no spot was found. Returns true if it placed something else instead. */
   otherwise?: () => boolean;
 }
@@ -574,7 +576,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     if (going >= (type === 'house' ? 2 : 1)) return 'one is going up';
     if (want.urgent) return '';
     // The labour panel shows that a new workplace would stand empty: a sensible player waits for more people.
-    if (see.def(type).jobs > see.hud.freeWorkers && see.shortOfHands()) return 'no free workers';
+    const unstaffed = see.def(type).jobs > see.hud.freeWorkers && see.shortOfHands();
+    if (unstaffed && !want.thoughFewHands) return 'no free workers';
     const cost = see.def(type).cost;
     const costs = GOOD_IDS.filter((g) => (cost[g] ?? 0) > 0);
     if (!see.canPay(type)) {
@@ -1008,12 +1011,19 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
 
   function homeNeedWants(list: Want[]): void {
     const people = see.hud.people;
-    const more = (type: BuildingId, n: number, where: () => Where[] = amongWorks, urgent = false): void => {
-      if (see.count(type) < n) list.push({ type, where, urgent });
+    const more = (
+      type: BuildingId,
+      n: number,
+      where: () => Where[] = amongWorks,
+      thoughFewHands = false,
+    ): void => {
+      if (see.count(type) < n) list.push({ type, where, thoughFewHands });
     };
     // Homes that ask for pots or cloth in a town with no workshop of the kind (the flood took it, or
     // it was never built) cannot wait for free hands: without it they stay huts, no more people
-    // come, and the hands are never free. The workshop takes its share of the craftsmen there are.
+    // come, and the hands are never free. The workshop takes its share of the craftsmen there are. (It
+    // still waits its turn for a site: a hamlet that set out a weaver before its brickyard had
+    // neither, for want of bricks, for a year.)
     const firstOfItsKind = (type: BuildingId, asked: boolean): boolean => asked && see.count(type) === 0;
     const potteryAsked = asking('line.adviceGood.pottery').length > 0;
     more(

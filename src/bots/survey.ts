@@ -222,40 +222,64 @@ export function lineTiles(s: GameState, y0: number, y1: number, at: (y: number) 
   return tiles;
 }
 
-/**
- * The shortest way over open ground from a tile to the nearest road that is not part of `avoid`,
- * as a list of tiles to pave (both ends left out). Empty if there is none within `reach` steps.
- */
-export function wayToRoad(s: GameState, from: number, avoid: ReadonlySet<number>, reach: number): number[] {
-  const { w, h, terrain, bld, feature } = s.map;
-  const cameFrom = new Map<number, number>([[from, -1]]);
-  const queue = [from];
-  const steps = new Map<number, number>([[from, 0]]);
-  for (let head = 0; head < queue.length; head++) {
-    const i = queue[head];
-    const far = steps.get(i) ?? 0;
-    if (i !== from && feature[i] === Feature.Road && !avoid.has(i)) {
-      const path: number[] = [];
-      for (let at = cameFrom.get(i) ?? -1; at !== -1 && at !== from; at = cameFrom.get(at) ?? -1)
-        path.push(at);
-      return path;
-    }
-    if (far >= reach) continue;
-    const x = i % w;
-    const next = [
-      x > 0 ? i - 1 : -1,
-      x < w - 1 ? i + 1 : -1,
-      i >= w ? i - w : -1,
-      i < w * (h - 1) ? i + w : -1,
-    ];
-    for (const j of next) {
-      if (j < 0 || cameFrom.has(j) || terrain[j] === Terrain.Water || bld[j] !== 0) continue;
-      cameFrom.set(j, i);
-      steps.set(j, far + 1);
-      queue.push(j);
-    }
+/** The tiles that share an edge with a tile and lie on the map. */
+function besideTile(s: GameState, i: number): number[] {
+  const { w, h } = s.map;
+  const x = i % w;
+  return [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w].filter((j) => j >= 0 && j < w * h);
+}
+
+/** A street's tiles sorted into the stretches that hang together, in the order the street has them. */
+export function stretchesOf(s: GameState, line: readonly number[]): Set<number>[] {
+  const left = new Set(line);
+  const stretches: Set<number>[] = [];
+  for (const start of line) {
+    if (!left.delete(start)) continue;
+    const stretch = new Set([start]);
+    // A set can grow while it is walked: tiles added on the way are visited in their turn.
+    for (const i of stretch) for (const j of besideTile(s, i)) if (left.delete(j)) stretch.add(j);
+    stretches.push(stretch);
   }
-  return [];
+  return stretches;
+}
+
+/**
+ * The shortest way over open ground from one stretch of street to another, as the tiles to pave
+ * between them: none if the two touch already, and null if no way of `reach` tiles leads across. Only
+ * tiles that pass `open` are crossed.
+ */
+export function wayBetween(
+  s: GameState,
+  from: ReadonlySet<number>,
+  to: ReadonlySet<number>,
+  reach: number,
+  open: (i: number) => boolean,
+): number[] | null {
+  const { terrain, bld } = s.map;
+  const cameFrom = new Map<number, number>();
+  for (const i of from) {
+    if (to.has(i)) return [];
+    cameFrom.set(i, -1);
+  }
+  let frontier = [...from];
+  for (let steps = 0; steps <= reach && frontier.length > 0; steps++) {
+    const next: number[] = [];
+    for (const i of frontier) {
+      for (const j of besideTile(s, i)) {
+        if (cameFrom.has(j)) continue;
+        if (to.has(j)) {
+          const way: number[] = [];
+          for (let at = i; !from.has(at); at = cameFrom.get(at) ?? -1) way.push(at);
+          return way;
+        }
+        if (terrain[j] === Terrain.Water || bld[j] !== 0 || !open(j)) continue;
+        cameFrom.set(j, i);
+        next.push(j);
+      }
+    }
+    frontier = next;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- finding a place for a building
