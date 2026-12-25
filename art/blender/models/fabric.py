@@ -120,7 +120,7 @@ def mound(bumps, m, rough=0.012, salt=0, cell=0.022):
     c = rng(f'mound{salt}')
     waves = [(k * math.cos(t), k * math.sin(t), c.uniform(0, 9)) for k, t in ((9, 0.3), (13, 2.2), (21, 1.2), (29, 2.8), (37, 0.8))]
     # single baskets emptied on the big heap: small cones, so that no two parts of its skin are alike
-    tips = [(bx + rx * c.normal(0, 0.42), by + ry * c.normal(0, 0.42), c.uniform(0.07, 0.13), h * c.uniform(0.06, 0.16))
+    tips = [(bx + rx * c.gauss(0, 0.42), by + ry * c.gauss(0, 0.42), c.uniform(0.07, 0.13), h * c.uniform(0.06, 0.16))
             for bx, by, rx, ry, h in bumps for _ in range(int(rx * ry * 90))]
 
     def high(x, y):

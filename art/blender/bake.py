@@ -3,6 +3,7 @@
 
     python bake.py look  MODEL [MODEL ...]   quick pictures of every state on one sheet, to look at
     python bake.py bake  MODEL [MODEL ...]   finished pictures and their list, for the game
+    python bake.py check MODEL [MODEL ...]   builds every look in every state without pictures: does all of it stand?
     python bake.py list                      the models there are, and their looks
 
 `all` stands for every model; `homes:*` for every model of models/homes.py. A name may carry a look, that
@@ -309,7 +310,9 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
     doors, laid over the idle picture), <look>-hurt.webp, <look>-site0..3.webp; and small sheets with the
     shadows on the ground and the strips that stand under flood water: <look>-low.webp for the idle and
     the busy look, <look>-low2.webp for the others; and <look>-front.webp, which tells what stands before what.
-    People and beasts are not painted: the list says where they stand."""
+    People and beasts are not painted: the list says where they stand. A look that fails does not hold up
+    the others; the names of those that failed are given back."""
+    failed = []
     pictures, listing = (os.path.join(OUT, 'b'), os.path.join(OUT, 'pictures.json')) if 'NILE_OUT' in os.environ else (PICTURES, LISTING)
     os.makedirs(pictures, exist_ok=True)
 

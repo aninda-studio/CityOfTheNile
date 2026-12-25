@@ -12,11 +12,11 @@ What swims, hops, crawls and hums on the map: which kinds, where, when, how fast
 The sources stand in the cards.
 
 1. **Show signs, not fish.** From July to early November the water is brown: draw rings, boils, backs, fins, leaps. From November to May show dark backs in quiet shallows.
-2. **Fish follow the flood.** Mid-August: little fish in every hollow that fills. October to December: pools shrink, fish strand, and children, men and birds gather. January to June: fish only in river, lake, canal and deep ponds.
+2. **Fish follow the flood.** Mid-August: little fish in every hollow that fills. October to December: pools shrink, fish strand, and children, men and birds gather. January to June: fish only in river, lake, canal and deep ponds. At full flood in August the long net rests; hooks, traps and bare hands do the work.
 3. **Two leapers.** Mullet: 1 m high, 3–4 m far, several times in a line, on calm water. Silverfish: finger-long, hundreds at once, close to the bank, end of July to mid-September, in the south (m2, m6, m8).
 4. **A catfish can cross land:** one tile a minute, mostly by night, when pools fill or fail.
 5. **Frogs keep hours.** Heard February to November; loudest at night and until 9 or 10 h, again from 15.30 h. All start together and all stop together. Silent in December and January.
-6. **Still water is alive, the current is not:** tadpoles, pond skaters, gnats and dragonflies belong to pond, channel, marsh and basin.
+6. **Still water is alive, the current is not:** tadpoles, pond skaters, gnats and dragonflies belong to pond, channel, marsh and basin. Over the river bank only harmless midges and mayflies dance.
 7. **Flies have two seasons:** April to May (worst) and August. Busiest at 8–9 h in summer, 10–12 h in spring and autumn, 12–14 h in winter. None at night.
 8. **Beasts fight biting flies with legs and tail,** most in May and June, at 8–11 h and again at 18–19 h: stamp, kick, swing the tail, stand in water.
 9. **Gnats dance at dusk** for about twenty minutes, in still air, near standing water; worst late August to early December.
@@ -26,7 +26,7 @@ The sources stand in the cards.
 13. **Hornets** are an autumn trouble, August to November, at hives and date heaps. None from December to mid-April.
 14. **Locusts are rare:** about one bad year in thirteen. They come between January and June, on an east wind, by day, pink or yellow. A smaller swarm may come down from the south in October. People scare them off, or gather them by night and in the early morning.
 15. **The dung beetle goes backwards,** head down, at 0.05 m/s, in the cool hours, on the desert edge and dry pasture.
-16. **Scorpions lie under things** by day: stone, brick, mat. March to October. People meet them at night and in the early morning.
+16. **Scorpions lie under things** by day: stone, brick, mat. March to October. People are stung most in the early morning and the first half of the night, but often by day too.
 17. **Ants everywhere, all year, by day.** Harvesters fetch grain and chaff from the threshing floor. In houses food is hung up or stood in water.
 18. **Night sound:** crickets from late spring, frogs near water. No cicadas in the valley, no fireflies.
 19. **True size.** From thirty metres only swarms, rings, flashes and sounds are to be seen. Draw one insect only when the camera is within about five metres.
@@ -71,12 +71,14 @@ All are wild but the bee. "Common" for m1 to m3 rests on the same river and clim
 ### Fish in general
 
 - **What shows from above.** In flood nothing is seen through the brown water (nature-in-numbers.md). So show signs, not fish: rings, a boil, a back, a fin, a leap. From November to May, in quiet shallows, show dark backs [guess].
-- **Moves.** A fish of 0.30 m idles at 0.15–0.3 m/s [guess]. Tilapia can hold 5.6 body lengths a second in water of 30 °C and 4.2 at 20 °C; at 15 °C they would not swim [37 p. 474]. A dash is about ten times the speed a fish can keep up, and lasts seconds [38]. For a 0.30 m tilapia: chase 1.5 m/s in August, 1.2 m/s in November, sluggish in January [37, inferred]; startled dash 3 m/s for one second [guess].
+- **Moves.** A fish of 0.30 m idles at 0.15–0.3 m/s [guess]. Tilapia can hold 5.6 body lengths a second in water of 30 °C and 4.2 at 20 °C; at 15 °C they would not swim steadily, but could still dash [37]. A dash is about ten times the speed a fish can keep up, and lasts seconds [38]. For a 0.30 m tilapia: chase 1.5 m/s in August, 1.2 m/s in November, sluggish in January [37, inferred]; startled dash 3 m/s for one second [guess].
 - **The first flood water.** Fish crowd up to every opening to meet the rush [1 pp. xxxiii, xxxvii]. Hollows by the river, only just filled, are "suddenly full of little fishes" [13 2.93]. At a sluice they jump clean out of the water, like salmon, and fall back [1 p. xxxix].
 - **The flood ends.** Fish have swum into every canal and over all the flooded land. When it dries most of the young perish; now they are "taken in immense numbers, with very little trouble, even by children" [12 p. 152].
 - **What the last pools hold:** puffers, tilapia, catfish, small carps and silverfish, all small; catfish most of all where there is much mud and little water [1 p. xxvii].
 - **At sunrise** "the fishes in the river leap up before thy face", says the hymn to the sun of Amarna, about 120 years after m8 [24 p. 290].
 - **A full net, SEEN.** About 25 big fish of ten kinds, all mixed [21 pl. 43; 23 pl. CXXIII]. Colours: silver and grey; tilapia yellowish or pale blue with red fins [10, SEEN] [11, SEEN]; yellow-bellied puffers with black stripes [1 p. 545]; dark brown catfish. Not one bright kind only.
+- **Which gear, in which months** (how it is worked: work-steps.md). **Long net** hauled to the bank: rests at full flood in August, works again from early September (Aswan, 1900) [1 p. xliv]. **Hook line:** best while the flood runs; laid at sunset, lifted at sunrise [1 p. xxvi]. **Basket traps** in a barrier across a side stream: when new water comes and fish push up to meet it [1 p. xxxvii]. **Hand, stick, spear** in the shallows: August and September, for big tilapia and catfish come to spawn [3]. **Hands, baskets, small nets** in the shrinking pools: October to December [1 p. xxvii] [2]. Long nets bring big fish; hand nets and traps bring finger-long ones by the dozen [21 pl. 43, SEEN].
+- **Which gear, in which age** (homes-food.md, work-steps.md): hand, stick, spear, harpoon and a small net from m1; hooks from just before the first kings; the long net with its gang drawn from the 4th Dynasty (m5) on; basket traps drawn m4 to m6; a rod only in m7. Never a round net thrown from the shoulder.
 - **Which fish, by age.** m1, Faiyum camp Kom K, 12,257 bones: tilapia 33%, walking catfish 30%, *Synodontis* 17%, perch 15%, carp family 3% [3, table 2]. m2, Nekhen: very big perch [2]. m3, Nekhen: a stone basket heaped with some thirty small fish, all heads one way [97 pl. XX no. 7, SEEN]. After m8, Amarna, c. 1350 BC, 2,007 and 352 bones: *Synodontis* 31–33%, tilapia 11–15%, mullet 7–14%, elephantfish 7–14%, tigerfish and kin 9–14%, *Clarias* 5–15%, perch under 1% [2]. The common catch is a hand to a forearm long, not a monster.
 
 ### tilapia
@@ -171,7 +173,7 @@ All are wild but the bee. "Common" for m1 to m3 rests on the same river and clim
 | One slow ring | a fish rising, or a frog going in [guess] |
 | A line of rings, two to four | a mullet landing again and again [1 p. 428]; half-grown frogs skipping over the water [5 pp. 844–847] |
 | Short jerks with tiny dimples, no ring | pond skaters: all over Egypt, all the year [64 p. 102] |
-| Black dots circling at 0.1–0.5 m/s [96] | whirligig beetles, common on the water the flood leaves, seen January and February from Cairo to Luxor [63 p. 103] |
+| Black dots circling at 0.1–0.5 m/s [96] | whirligig beetles, common on the water the flood leaves round Cairo and in the Faiyum, seen in January and February [63 p. 103] |
 | A gulp and a swirl | a catfish taking air [34] |
 | A tail tip tapping, tap, tap | a dragonfly laying [50] |
 | A boil and a spray of small silver fish | a perch or a tigerfish hunting [1 p. 126] |
@@ -246,7 +248,7 @@ All are wild but the bee. "Common" for m1 to m3 rests on the same river and clim
 ### wasp — the hornet, and the paper wasp
 
 - **Hornet, looks:** 2.5–3 cm [guess], red-brown with a yellow band and face.
-- **Its year:** most August to November, worst 22 September to 19 October; none from the end of November to 18 April [42 pp. 80–82], though another observer says all the year. Its day: from sunrise; the last home about sunset [42 pp. 82–83].
+- **Its year:** most August to November, worst 22 September to 19 October; none from the end of November to 18 April [42 pp. 80–82], though a museum list has them all the year [65]. Its day: from sunrise; the last home about sunset [42 pp. 82–83].
 - **Where:** nest in a hole of a mud wall or canal bank, 0.3–2.7 m up; two of nineteen had a porch of grey paper streaked brown, black and red [42 pp. 83–85]. Feeds at hives, meat, and heaps of dates.
 - **With people:** men are paid to kill them at the hives; over 590 dead lay in one hive, and half of all hives in the open may be lost [58 pp. 31–32]. Against a sting: the fat of a bird, rubbed on [88 p. 179].
 - **Small scenes:** hornets round the ripe dates drive a man down the palm; he wraps his head in two shirts and climbs again [42]. 25 hornets at once on the doorstep of a hive; hardly a bee gets past until dusk [42 p. 82].
@@ -299,10 +301,10 @@ All are wild but the bee. "Common" for m1 to m3 rests on the same river and clim
 
 - **Kinds:** house-fly, bred in the dung of donkey, sheep and goat, most in villages [54 p. 101]; eye-fly, out of doors, at markets, fields and slaughter places, on eyes, mouths and wounds [55 pp. 88, 103]; biting stable fly, on beasts.
 - **Its year:** two peaks, April to May (the higher) and August; fewest in January and July [55 pp. 101–103].
-- **Its day:** most at about 30 °C: 8–9 h in summer, 10–12 h in spring and autumn, 12–14 h in winter; fewer towards sunset; none by night [55 pp. 101–103].
+- **Its day:** most at about 30 °C: 8–9 h in summer, 10–12 h in spring and autumn, 12–14 h in winter; fewer towards sunset [55 pp. 101–103]; none by night [guess].
 - **How far:** marked flies were 2 km away within two hours [55 p. 108]. Bold: comes back within a second or two of being waved off [guess].
 - **On beasts:** donkey first, then camel, horse, buffalo, cow, sheep, goat. The biter goes for the legs, in the heat for the belly; beasts kick, run, and stand in water. It bites in two rushes in summer, about 8–11 h and 18–19 h, almost never from noon to 17 h; once in winter, about 14 h; not below 12–14 °C [57 pp. 292–300] [56 pp. 254–256]. Most in May and June [56 p. 268]. So cattle stamp, swing the tail and shake the head three to ten times a minute at those hours, and stand still at noon [guess].
-- **On people:** by day in spring, summer and autumn "extremely annoying" [87 p. 21]; half a dozen round a small child's eyes, left alone [87 pp. 71–72]. A host fans himself and his guest at the meal [12 pp. 47, 154, 243]. Whisks were made of palm leaf [87, ch. on industry]. Bread and meat are covered [guess].
+- **On people:** by day in spring, summer and autumn "extremely annoying" [87 p. 21]; half a dozen round a small child's eyes, left alone [87 pp. 71–72]. The house-fly is "nowhere bolder than here" [12 p. 154]; a man sitting at home drives it off with a flat fan of plaited straw [12 p. 47]. Whisks were made of palm leaf [87, ch. on industry]. Bread and meat are covered [guess].
 - **Small scenes:** blue, green and yellow glazed flies hang on a necklace of about m8 [32, SEEN]. A hymn praises him who made "that whereon the gnats live, the worms, and the flies likewise" [24 pp. 286–287].
 
 ### gnat — the biting gnat, or mosquito
@@ -313,14 +315,14 @@ All are wild but the bee. "Common" for m1 to m3 rests on the same river and clim
 - **Where:** breeds in every standing water, pond, channel, basin, jar; not in the running Nile or the main canals [53].
 - **Midges that do not bite,** 3 mm, gather on the Nile bank itself: 965 of one kind were caught at Maadi near Cairo in July and October [100 p. 302].
 - **With people:** in the marsh country men sleep on raised places where the wind is, or under the net they fish with by day [13 2.95]; in the 1830s on roofs, under nets [87 pp. 21, 167]. Drinking water is strained through a sleeve against their young [12 p. 154].
-- **Old words:** "The gnat is there in the twilight, and the zewet-gnat at noon" [24 p. 204]. The reed-cutter: "The gnats slay him" [24 p. 69].
+- **Old words:** "The gnat is there in the twilight, and the zewet-gnat at noon" [24 p. 204]. Of a man who sails to the Delta for his trade (the reed cutter, day-and-year.md): "The gnats slay him" [24 p. 69].
 
 ### ant
 
 - **Kinds:** a brown house and garden ant, abundant everywhere all the year; a long-legged black runner, common even in clover [45 p. 145]; the silver ant of the desert edge at Giza; black harvesters [65 pp. 102–103], 0.5–1.5 cm [71].
 - **Moves:** silver ant 0.86 m/s, the fastest known [80], at noon, when all else hides; harvesters 0.02–0.05 m/s [guess].
 - **Roads:** harvesters go out in a line from one hole, or singly [95]; draw a road a hand wide and 5–20 m long to a field edge or threshing floor, April to June, and a ring of chaff round the hole [guess].
-- **Its year:** winged ones March to July, harvesters' October to December [65]; deep underground from 17 December, says the almanac [12 p. 133].
+- **Its year:** winged ones March to July, harvesters' October to December [65]; deep underground from 17 December, says the almanac [12 p. 131].
 - **With people:** in every house; food is hung up or stood in a ring of water [12 p. 153]. Nests undermine the desert road, so that a camel's foot sinks in [12 pp. 241–243].
 
 ### termite
@@ -333,9 +335,9 @@ All are wild but the bee. "Common" for m1 to m3 rests on the same river and clim
 
 ### scorpion
 
-- **Looks:** yellow one 6–7.5 cm with a dark last tail joint, the commonest from Cairo south; reddish-fawn one 8–10 cm, in rubbish and stones near northern towns; dark brown one 7–8 cm, in burrows by the fields [47 pp. 57–82].
+- **Looks:** yellow one 6–7.5 cm with a dark last tail joint, the commonest from Cairo south; reddish-fawn one 8–10 cm, in rubbish and stones near northern towns; dark brown one 7.5–8.6 cm, in burrows by the fields [47 pp. 57–82].
 - **Moves:** walks briskly, tail trailing low; curls it over the back when it stops or strikes [47]. About 0.1 m/s [guess].
-- **Its day and year:** out at night, stings most in the early morning and the first half of the night; June has 21.5% of a year's stings, December 1.5% (Arabia) [84]. Esna: 110 stings from March to October 2017, many scorpions taken from bedding [83]. The young ride on the mother; 23 were born on 29 July [48 p. 31].
+- **Its day and year:** out at night. In Arabia people are stung most in the early morning and the first half of the night, yet 53 stings in 100 fall by day; June has 21.5% of a year's stings, December 1.5% [84]. Esna: 110 stings from March to October 2017, many scorpions taken from bedding [83]. The young ride on the mother; 23 were born on 29 July [48 p. 31].
 - **Where:** under stones, bricks, mats, in ruins and rubble; desert edge, cemetery, town edge, rubbish slope [47].
 - **With people:** legs and arms are stung [84]; a workman missed work for it (day-and-year.md). A lizard is burnt on the fire to drive scorpions out [88 p. 180].
 - **Small scenes:** stone scorpions with curled tails, and a vase with a row of them, Nekhen, m3 [97 pl. XVIII–XX, SEEN]. A gold ring with a scorpion, mother of a high official of m8 [31, SEEN].
@@ -388,6 +390,7 @@ Numbers without a source in the cards are [guess]. For swimmers "walk" is idling
 | fly | 1–8 everywhere | 0.007 | 0–2 | – | 2 | 3–20 a meal, 5–50 a beast | all; peaks Apr–May, Aug | summer 7–10; spring, autumn 10–12; winter 12–14 | town, rubbish slope, market, pasture | 0.3 | settles, lifts, settles again |
 | biting fly | 1–8 common | 0.007 | 0–1 | – | 2 | 3–15 a beast | Mar–Nov; most May–Jun | 8–11, 18–19; winter 14 | pasture, town, dike | 0.3 | at legs and belly; beasts stamp |
 | gnat | 1–8 everywhere; most 1, 7 | 0.005 | 1–3 | – | 0.2–2 | 20–2,000 a cloud | Mar–Dec; most late Aug–early Dec | 18–22 | pond, marsh, basin, channel | – | cloud dances twenty minutes at dusk |
+| midge, mayfly (harmless) | 1–8 common | 0.003; mayfly 0.015 | 1–3 | – | 0.5 | 50–5,000 a cloud | mayfly May, midge Jul–Oct | 18–20 | river edge, canal | – | cloud over the bank at dusk, never bites |
 | ant, harvester ant | 1–8 everywhere | 0.005–0.015 | – | 0.03 | – | 10–500 on a road | all; few in Dec–Jan | 8–18 | town, grove, threshing floor, desert edge | – | one line, carries grain and chaff home |
 | silver ant | 1–8 common | 0.006 | – | 0.3 | 0.86 | 1–20 | Mar–Oct | 11–14 | desert edge | 1 | dashes over hot sand at noon |
 | mantis | 1–8 some | 0.06 | – | 0.02 | 1 | 1 | Apr–Nov | 9–17 | garden, field | 0.5 | waits still, strikes a fly |
@@ -530,11 +533,11 @@ Numbers without a source in the cards are [guess]. For swimmers "walk" is idling
 
 ## Check
 
-Second reader: a fresh Claude helper who did not write this sheet, 25 December 2026, 15:28 to 15:45 UTC.
+Second reader: a fresh Claude helper who did not write this sheet, 25 December 2026, 15:28 to 15:57 UTC.
 
 | kind | opened again (source, page or plate) | what was found | what changed |
 |---|---|---|---|
-| tilapia | [1 pp. xxxviii, 525, 527–528]; [3]; [14]; [15]; [35 p. 71]; [39]; [10] [11] [33] SEEN | Colours, winter sun, m1 bones, nest size, spawning heat right. The flight into the mouth is in [39], not [14] | Pit depth, guarding the pit, source |
+| tilapia | [1 pp. xxxviii, 525–528]; [3]; [14]; [15]; [35 p. 71]; [37]; [38]; [39]; [10] [11] [33] SEEN | Colours, winter sun, m1 bones, nest size, spawning heat, speeds right. The flight into the mouth is in [39], not [14] | Pit depth, guarding the pit, dash in cold water |
 | catfish | [1 pp. xxvii, 278–290]; [2]; [3]; [14]; [34]; [36 pp. 25, 27]; [23 pls LXXXV, CXVII, CXXIII] SEEN | Air, night, spawning run, walk of 0.08 m/s, angler with club right. Page wrong; "a hand deep" not in the source | Page, depth, biggest size |
 | synodontis | [1 pp. xxxviii, 304–308, 382]; [2 table 12.1]; [3]; [14]; [23 pl. CXXIII] SEEN | Bones, waste, creaking, wounds right. The common kind does not swim belly up: two rare kin do | Looks, year, card, table 4, section 5 |
 | perch | [1 pp. xxxv, xxxviii, 126, 454–457]; [2]; [3]; [14] | Size, winter catch, bones right. "Not in ponds" wrong: it grew to 1.11 m in garden lakes | Colours, places, table 4, section 5 |
@@ -544,21 +547,29 @@ Second reader: a fresh Claude helper who did not write this sheet, 25 December 2
 | puffer | [1 pp. xxvii, xxxiii, 545–547]; [3]; [14]; [21] SEEN | Colours, flood season, ball, bite right | Floats up as a ball |
 | eel | [1 pp. 402–406]; [14]; [21 pl. 11] [23 pl. CXXIII] SEEN | Size, December run right. It does go up as far as the Second Cataract | "Absent" is now "rare" |
 | tigerfish | [1 pp. xxiv, 101–104]; [2]; [3]; [14] | Shoals, leap over the net, bones right. Biting lines not found in a source | Colours; bite marked as a guess |
-| fry | [1 pp. xxvii, xxxiii, xxxvii–xlii]; [12 pp. 151–152]; [13 2.93]; [24 p. 290] | Sluice leaps, pool catch, night raid, hymn right. "Rhy" in the pools is silverfish, not small catfish | Pool list, two words |
-| frog, tadpole | [5 pp. 844–847]; [6]; [7 pp. 345–349]; [94]; [97 pl. XVIII] [30] [21 pls 11, 13] SEEN | Size, colours, months and hours of calling, leap, birth sign right. m1 bones may be strays | Evidence, place of Mereruka's two, section 5 |
+| fry | [1 pp. xxvii, xxxiii, xxxvii–xlii]; [12 pp. 151–152]; [13 2.93]; [24 p. 290]; [63 p. 103]; [64 p. 102]; [96] | Sluice leaps, pool catch, night raid, pond skaters right. "Rhy" in the pools is silverfish, not small catfish | Pool list; whirligigs' places |
+| frog, tadpole | [5 pp. 844–847]; [6]; [7 pp. 345–349]; [12 pp. 127–128, 151]; [89]; [94]; [97 pl. XVIII] [30] [21 pls 11, 13] SEEN | Size, colours, months and hours of calling, leap, birth sign, 100,000 right. m1 bones may be strays | Evidence, place of Mereruka's two, section 5 |
 | toad | [5 pp. 840–843]; [7 pp. 353–356]; [3]; [42 p. 89] | Size, colour, months, hornets right. New: a glazed toad from Kahun, m7 | Kind, colours, voice, evidence |
 | snail, mussel | [3 table 2]; [76]; [77] | 5 in 100 against 60 in 100, mummies right. m1's snails may be strays | Marks |
-| dragonfly | not checked | | |
-| butterfly | not checked | | |
-| bee | not checked | | |
-| wasp | not checked | | |
-| locust | not checked | | |
-| grasshopper, cricket | not checked | | |
-| scarab, beetle | not checked | | |
-| grain weevil | not checked | | |
-| fly, gnat | not checked | | |
-| ant | not checked | | |
-| scorpion | not checked | | |
-| louse, flea | not checked | | |
-| termite | not checked | | |
-| firefly | not checked | | |
+| dragonfly | [12 pp. 154, 241–242]; [22 p. 28]; [40 p. 32]; [50]; [51]; [78]; [90]; [91 p. 46]; [92 p. 98]; [93 table 1]; [11] [29] SEEN | Size, speeds, sitting times, swarms right. [51] gives no months; two dated lists do [98] [99] | Months, page, road scene; mayflies added |
+| butterfly, moth | [8]; [12 pp. 153, 241]; [43 pp. 229–230]; [44]; [66]; [79]; [86]; [9] [10] [11] [23 pl. LXXXII] SEEN | Kinds, stream of 1926, speeds right. White and yellow ones fly most on days of 30–40 °C | "None at noon" deleted; months |
+| bee | [12 pp. 131–133, 153]; [25 p. 3; fig. 1 SEEN]; [26]; [45 pp. 137–146]; [58]; [81] | Looks, hours, swarm, yield right. Oldest proof of hives c. 2450 BC, after m5; seconds were timed on citrus | "Kept" removed from m4 and m5; hives, section 5 |
+| wasp | [42 pp. 80–91]; [58 pp. 31–32]; [59 pp. 54–58]; [65]; [88 p. 179] | Months, hours, nest heights, bird fat right. Porch on two of nineteen nests; paper wasps sleep in winter | Winter, porch, palm scene |
+| locust | [16]; [17]; [40 pp. 29–40]; [41 p. 58]; [69 p. 10]; [24 p. 193]; [27] [28] SEEN | Weight, speed, hours, years, east wind right. One swarm came in October; "stiff with cold" in no source | Height, autumn, night, seal |
+| grasshopper, cricket | [12 p. 242]; [24 pp. 2, 262]; [46 pp. 156–159]; [60 p. 421]; mantis [61 pp. 31–32]; [68 p. 184]; [70]; [21] SEEN | Colours, months, sunning, flooding out right. The singing stones are in the desert | Cricket's place |
+| scarab, beetle | [18]; [19]; [20]; [49 pp. 112–113]; [67]; [85] | Ball, backward walk, theft, months right. 18 is minutes, not metres | Distance, hours in cool months |
+| grain weevil | [73]; [74] | All right | Nothing |
+| fly, gnat | [12 pp. 47, 154]; [13 2.95]; [24 pp. 69, 204, 286]; [53 p. 318]; [54]; [55 pp. 101–108]; [56 p. 268]; [57]; [82]; [87]; [32] SEEN | Months, hours, waters, nets, stamping beasts right. Necklace flies are glazed, not gold; the guest who is fanned is in no source | Necklace, fan, river midges [100] |
+| ant | [12 pp. 131, 153, 241]; [45 p. 145]; [65 p. 103]; [71]; [80]; [95] | Kinds, speed, roads, winged months right | One page number |
+| scorpion | [47]; [48 p. 31]; [83]; [84]; [88 p. 180]; [31] [97] SEEN | Sizes, gait, months, 23 young right. In Arabia 53 stings in 100 fall by day | Size of the dark one; day stings |
+| louse, flea | [13 2.37]; [72]; [75]; [87 pp. 21, 167]; [88 p. 179] | Fleas, nits, combs, shaving, seasons, natron water right | Nothing |
+| termite | [12 p. 154] | Right | Nothing |
+| firefly | [52 p. 126]; cicada: [62 pp. 141–143] | Right | Nothing |
+
+- **Count.** All 28 kinds; all 100 sources opened again at the pages named; about 250 claims, some 60 corrected, ten of them only a page or a source number.
+- **New for the pictures.** The spiny catfish swims the right way up. Silverfish on the whole river, great leaping shoals only in the south. Big perch in river, canal, lake and garden lake, never in a drying pool. Puffers float up as balls. White and yellow butterflies in the summer heat. Harmless midges and mayflies over the river bank. No paper wasps in winter.
+- **New for the ages.** No hive in m1 to m4, at most one in m5, few from m6 on. Eels are absent nowhere: a few in m3, rare elsewhere.
+- **Gear.** Two lines on nets, hooks, traps and hands by month and by age were added under "Fish in general". The months were checked in the sources; the ages are taken from homes-food.md and work-steps.md and were not checked again.
+- **Sources that disagree.** Hornets: none from December to mid-April [42]; all the year in a museum list [65]. Spawning: April or May for most Nile fish [2], with the flood [3] [14] [34]. The sheet follows the first on hornets and the flood on fish.
+- **Still weak.** Shy distances, group sizes and most lengths of insects are guesses. The frog's leap was measured on another kind. Frog, toad and snail remains of m1 may be strays. Hours of scorpion stings come from Arabia.
+- **Not to build yet.** Hives before m6 (m5 only as a guess); fireflies, termite mounds, cicadas; lice and fleas stay words.

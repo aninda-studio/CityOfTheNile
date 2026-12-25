@@ -391,5 +391,5 @@ def nilometer():
                 if side != 's':
                     grass(0.50, 1.80, 0.07, 0.07, 60, 'leafdry')
         with working():
-            sy, z = steps[7 if north else 4]
+            sy, z = steps[min(7 if north else 4, len(steps) - 1)]
             person((x0 + x1) / 2, sy + tread / 2, 'count', 'n' if north else 'e', wear='long', hair='wig', holds='staff', z=z)
