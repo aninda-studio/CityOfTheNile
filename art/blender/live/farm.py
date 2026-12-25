@@ -1,0 +1,153 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Beasts of the farm: ox, cow and calf of the old long-horned breed, and the donkey.
+
+Cattle: tall, lean, straight-backed, without a hump, horns like a lyre, a long tail with a tuft (docs/research/visual/people-animals.md,
+"cattle": the cattle of Qenamun, the stable of Meketre). Shoulder height 1.25 to 1.4 m. The donkey: grey, white muzzle and belly, a
+black stripe over the shoulders, very long upright ears, slim legs, 1.1 to 1.25 m at the shoulder (there, "donkey").
+"""
+import numpy as np
+
+from .four import Four
+from .gaits import ease, wave
+from .kit import body
+
+CATTLE = dict(poll=(0.80, 1.045), nose=(1.005, 0.735), chin=(0.83, 0.93), nape=(0.63, 0.93), neck=(0.45, 0.79))
+
+OX = Four('ox', 1.36, joints=CATTLE, ways=dict(walk=1.0, trot=1.5, run=2.25))
+OX.module = __name__
+OX.acts('stand alert walk trot run graze drink lie chew sleep shake scratch call plough down up swim')
+
+
+def cattle(b, f, horns, udder=0.0, stout=1.0, **flesh):
+    """`horns`: [(x, y, z), …] from the poll, root to tip, or None."""
+    h = f.h
+    f.flesh(b, **(dict(chest=0.232 * stout, belly=0.222 * stout, rump=0.172 * stout, narrow=0.66, neck=(0.165, 0.098), thin=0.50, skull=0.092, muzzle=0.060, thigh=0.128 * stout,
+                       bone=0.027, foot=0.038, hooves=3) | flesh))
+    # the loose skin under the throat and between the forelegs
+    b.cone('chest', f.at((0.50, 0.56)), f.at((0.62, 0.70)), 0.050 * h, 0.040 * h, flat=0.42, soft=0.02)
+    b.cone('neck', f.at((0.62, 0.70)), f.at((0.76, 0.86)), 0.040 * h, 0.028 * h, flat=0.42, soft=0.02)
+    # a broad brow between the horns
+    b.cone('head', f.on_head(0.015, -0.045, 0.012), f.on_head(0.015, 0.045, 0.012), 0.048 * h, 0.048 * h, fine=2)
+    if udder:
+        b.cone('root', f.at((-0.27, 0.55), y=0.0), f.at((-0.18, 0.54), y=0.0), 0.075 * udder * h, 0.055 * udder * h, soft=0.02)
+    nose = f.at('nose')
+    b.paint(3, lambda p: np.linalg.norm(p - nose, axis=1) < 0.075 * h)
+    f.ears(b, [(-0.005, 0.060, -0.015), (-0.020, 0.115, -0.018), (-0.030, 0.175, -0.035), (-0.030, 0.215, -0.055)], [0.020, 0.040, 0.034, 0.0])
+    f.rope(b, (0.026, 0.013), tuft=(0.22, 0.034))
+    if horns:
+        n = len(horns)
+        b.tube('head', [f.at('poll', x=x, y=y, z=z) for x, y, z in horns], [0.036 * h * (1 - 0.75 * (k / (n - 1)) ** 1.3) for k in range(n)], part=2, sides=5, both=True)
+
+
+# out, then up and forward, in at the tips again: the lyre of the paintings
+LYRE = [(0.0, 0.045, 0.03), (0.0, 0.135, 0.07), (0.02, 0.215, 0.16), (0.045, 0.235, 0.27), (0.045, 0.205, 0.37), (0.02, 0.185, 0.45)]
+SHORT = [(0.0, 0.045, 0.03), (0.01, 0.12, 0.055), (0.045, 0.165, 0.11), (0.075, 0.150, 0.17)]
+
+
+@body(OX.rig, 'ox')
+def ox(b):
+    cattle(b, OX, LYRE)
+
+
+@body(OX.rig, 'cow')
+def cow(b):
+    cattle(b, OX, [(x, y * 0.96, z * 0.86) for x, y, z in LYRE], udder=1.0, chest=0.222, rump=0.170, neck=(0.142, 0.088), belly=0.228, sag=0.012, skull=0.086)
+
+
+# A calf: the legs nearly as long as its mother's for the body, the body short and slight, the head large.
+CALF = Four('calf', 0.86, joints=dict(
+    hip=(-0.34, 0.81), stifle=(-0.23, 0.595), hock=(-0.43, 0.41), heel=(-0.395, 0.09), toeB=(-0.35, 0.0),
+    shoulder=(0.43, 0.70), elbow=(0.335, 0.575), wrist=(0.355, 0.325), ankle=(0.345, 0.09), toeF=(0.392, 0.0),
+    croup=(-0.35, 0.975), waist=(-0.03, 0.85), neck=(0.37, 0.82), nape=(0.54, 0.95), poll=(0.70, 1.08), chin=(0.73, 0.96), nose=(0.90, 0.80),
+    tail=[(-0.50, 0.92), (-0.535, 0.74), (-0.535, 0.56), (-0.53, 0.40)]),
+    wide=dict(hip=0.09, hind=0.09, shoulder=0.09, fore=0.08), ways=dict(walk=1.12, trot=1.9, run=2.7, lift=0.13, lie=0.52, graze=(0.60, 44), drink=(0.62, 56), tail=12.0, ear=1.3, walking=2.0))
+CALF.module = __name__
+CALF.acts('stand alert walk trot run graze drink lie sleep shake call')
+
+
+@body(CALF.rig, 'calf', near=560, far=160)
+def calf(b):
+    cattle(b, CALF, None, chest=0.185, belly=0.178, rump=0.150, neck=(0.120, 0.085), skull=0.098, muzzle=0.062, thigh=0.105, arm=0.075, bone=0.030, foot=0.042)
+
+
+# All head and ears: a short straight neck held up, a long heavy head, ears a third of the head and more, a thin tail with a tuft, small upright hooves.
+ASS = Four('donkey', 1.14, joints=dict(
+    hip=(-0.37, 0.81), stifle=(-0.245, 0.585), hock=(-0.475, 0.425), heel=(-0.435, 0.095), toeB=(-0.40, 0.0),
+    shoulder=(0.47, 0.685), elbow=(0.365, 0.565), wrist=(0.385, 0.325), ankle=(0.375, 0.09), toeF=(0.415, 0.0),
+    croup=(-0.37, 0.975), waist=(-0.03, 0.84), neck=(0.42, 0.84), nape=(0.575, 1.03), poll=(0.70, 1.215), chin=(0.72, 1.07), nose=(0.985, 0.90),
+    tail=[(-0.545, 0.89), (-0.585, 0.70), (-0.585, 0.50), (-0.575, 0.34)]),
+    wide=dict(hip=0.09, hind=0.078, shoulder=0.085, fore=0.070, ear=0.045),
+    ways=dict(walk=1.19, trot=1.75, run=2.5, lift=0.075, high=0.15, nod=3.5, sway=1.6, bounce=0.03, up=9.0, walking=9.0, lie=0.47, graze=(0.60, 34), drink=(0.62, 44), tail=7.0,
+              call=-34.0, gape=19.0))
+ASS.module = __name__
+ASS.acts('stand alert walk trot run graze drink lie down up')
+
+
+@body(ASS.rig, 'donkey')
+def donkey(b):
+    f, h = ASS, ASS.h
+    f.flesh(b, chest=0.215, belly=0.222, rump=0.170, narrow=0.68, sag=0.012, back=0.012, neck=(0.150, 0.092), thin=0.50, skull=0.098, muzzle=0.060, thigh=0.115, arm=0.080, bone=0.0265,
+            foot=0.036, hooves=2, jaw=0.042, wither=0.05)
+    nose, belly = f.at('nose'), 0.60 * h
+    b.paint(1, lambda p: np.linalg.norm(p - nose, axis=1) < 0.125 * h)
+    b.paint(1, lambda p: (p[:, 2] < belly) & (p[:, 2] > 0.50 * h) & (np.abs(p[:, 0]) < 0.30 * h) & (np.abs(p[:, 1]) < 0.12 * h))
+    f.ears(b, [(-0.010, 0.040, 0.050), (-0.030, 0.062, 0.140), (-0.040, 0.076, 0.235), (-0.025, 0.080, 0.330)], [0.022, 0.044, 0.036, 0.0], thick=0.4)
+    f.rope(b, (0.026, 0.014), tuft=(0.24, 0.028))
+    # the mane: short, stiff, upright; and the stripe down over the shoulder
+    crest = [(0.36, 1.005), (0.47, 1.10), (0.575, 1.215), (0.665, 1.305)]
+    b.sheet([('neck', 'chest', 0.5), 'neck', 'nape', 'head'], [[f.at(c, z=-0.035), f.at(c, z=0.028)] for c in crest], part=3, wind=0.15)
+    b.paint(3, lambda p: (np.abs(p[:, 0] - (0.345 + 0.05 * (1 - p[:, 2] / h)) * h) < 0.017 * h) & (p[:, 2] > 0.74 * h))
+
+
+@ASS.rig.act('sleep', moments=6, ms=6000)
+def doze(p, t):
+    """An ass dozes on its feet: head as low as the back, ears fallen aside, one hind foot resting on its tip."""
+    f = ASS
+    p.move(z=-0.008 * f.h, y=0.010 * f.h).turn('root', over=2.6, down=0.4 * wave(t)).turn('chest', over=-2.2, down=-0.6 * wave(t))
+    f.plant(p, {'footL': (0.04, 0.005)}, {'footL': 24})
+    f.carry(p, 27 + 1.2 * wave(t, 0.1), 7 + wave(t, 0.15))
+    for s, q in (('R', 1), ('L', -1)):
+        p.turn('ear' + s, over=q * 40, down=-18)
+
+
+@ASS.rig.act('shake', moments=10, ms=1100)
+def shake(p, t):
+    ASS.do_shake(p, t)
+
+
+@ASS.rig.act('scratch', moments=8, ms=1700)
+def scratch(p, t):
+    """Rubs its nose on the inside of a foreleg that is put forward."""
+    f = ASS
+    f.bow(p, 6)
+    f.plant(p, {'hoofR': (0.17, 0), 'footL': (-0.06, 0), 'hoofL': (-0.03, 0)})
+    rub = wave(t, 0, 2)
+    f.muzzle(p, 0.52, 0.30 + 0.035 * rub, 62, y=0.055, right=8)
+    f.idle(p, t, 0.7)
+
+
+@ASS.rig.act('call', moments=12, ms=3200)
+def bray(p, t):
+    """The bray: head out, ears laid back, in and out like a saw, the whole trunk pumping with it."""
+    f = ASS
+    voice = ease(t, 0.02, 0.18) * (1 - ease(t, 0.80, 0.98))
+    saw = wave(t, 0.1, 4) * voice
+    p.turn('root', down=0.8 * saw).turn('chest', down=-2.2 * voice - 1.8 * saw)
+    f.plant(p, {'hoofL': (0.05, 0), 'footL': (-0.06, 0)})
+    f.carry(p, 10 * voice + 3.0 * saw, f.ways['call'] * voice + 3 * saw)
+    p.set('jaw', down=f.ways['gape'] * voice * (0.75 + 0.25 * wave(t, 0.1, 4)))
+    for s, q in (('R', 1), ('L', -1)):
+        p.turn('ear' + s, down=-52 * voice, over=q * 8 * voice)
+    for k, bone in enumerate(f.tail):
+        p.turn(bone, down=(16 if k == 0 else 2) * voice)
+
+
+COATS = {
+    'donkey': [dict(name='grey', colours=['#8d877e', '#d9d3c6', '#3a332c', '#2a2521'], pied=0)],
+    'calf': [dict(name='red', colours=['#8a5636', '#d8cdb9', '#cfc0a0', '#2b2420'], pied=0)],
+    'cow': [dict(name='red-and-white', colours=['#d8cdb9', '#7a4a30', '#cfc0a0', '#2b2420'], pied=0.4)],
+    'ox': [
+        dict(name='red', colours=['#7a4a30', '#d8cdb9', '#cfc0a0', '#2b2420'], pied=0),
+        dict(name='red-and-white', colours=['#7a4a30', '#d8cdb9', '#cfc0a0', '#2b2420'], pied=0.4),
+    ],
+}

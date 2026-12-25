@@ -14,9 +14,9 @@ custom('sandfill', base='#c9ae7e', shade='#ab8f61', light='#dac396', bump=0.8)
 custom('gravel', base='#b59c74', shade='#937a54', light='#cdb793', bump=1.0, grain=22)
 custom('chips', base='#d5c8aa', shade='#b3a27c', light='#eae1cb', bump=1.0, grain=30)
 custom('rawbrick', base='#94795a', shade='#765d42', light='#ab8f6d', bricks=(0.068, 0.024, 0.0036, 0.62), bump=0.8)
-custom('cliff', base='#c2ad87', shade='#a08a63', light='#d8c8a8', bump=1.0, grain=10)
-custom('cliffpale', base='#d3c5a6', shade='#b7a581', light='#e4dac3', bump=0.9, grain=10)
-custom('cliffdark', base='#a08763', shade='#7f6849', light='#b89f79', bump=1.0, grain=12)
+custom('cliff', base='#c4b18d', shade='#a48f6a', light='#d9caab', bump=1.0, grain=10)
+custom('cliffpale', base='#d0c09e', shade='#b3a07b', light='#e2d6bc', bump=0.9, grain=10)
+custom('cliffdark', base='#b09a75', shade='#8f7955', light='#c6b18c', bump=1.0, grain=12)
 custom('scree', base='#bfa980', shade='#98825c', light='#d6c5a1', bump=1.0, grain=26)
 custom('cutface', base='#dccfb2', shade='#c2b18c', light='#ebe2cd', kind='stone', bump=0.55, grain=18)
 custom('cutband', base='#cbb78f', shade='#ae976d', light='#dccba9', kind='stone', bump=0.55, grain=18)
@@ -389,6 +389,181 @@ def mastaba():
             person(1.94, 2.8, 'hands', 'n', holds='tray')
 
 
+# ---------------------------------------------------------------- the later mastaba, of stone
+
+Q = dict(x=0.50, y=0.40, w=3.0, d=1.46, h=0.56, lean=0.05)
+SHAFTS = ((1.28, 0.78, 0.26), (2.42, 0.92, 0.20))       # mouths in the northern half, and how wide
+
+
+def _course_wall(x, y, w, d, h, m, c, along='x', size=0.17, tall=0.095, uneven=0.012):
+    """A wall of squared blocks laid in level courses, seen block by block; its top course is broken off in steps."""
+    rows = max(1, round(h / tall))
+    length = w if along == 'x' else d
+    for r in range(rows):
+        t = -c.uniform(0, size * 0.7)
+        end = length if r < rows - 1 else length * c.uniform(0.55, 0.95)
+        while t < end - 0.02:
+            s = size * c.uniform(0.75, 1.3)
+            a, b = max(0.0, t), min(length, t + s)
+            if b - a > 0.02:
+                push = c.uniform(-uneven, uneven)
+                if along == 'x':
+                    box(x + a + 0.002, y + push, b - a - 0.004, d, tall - 0.003, m, z=r * tall, bevel=0.007)
+                else:
+                    box(x + push, y + a + 0.002, w, b - a - 0.004, tall - 0.003, m, z=r * tall, bevel=0.007)
+            t += s
+
+
+def _false_door(x, y, w, h):
+    """A door of stone for the dead in a south face: jambs stepping back to a narrow slot, a slab over it, a lintel."""
+    box(x - w / 2, y - 0.02, w, 0.036, h, 'limeplain', bevel=0.005)
+    box(x - w * 0.30, y - 0.01, w * 0.60, 0.029, h * 0.60, 'limestone', z=0.01, bevel=0.002)
+    box(x - w * 0.085, y - 0.01, w * 0.17, 0.034, h * 0.56, 'dark', z=0.01, bevel=0)
+    rod((x - w * 0.10, y + 0.022, h * 0.54), (x + w * 0.10, y + 0.022, h * 0.54), 0.015, 'limeplain', n=10)
+    box(x - w * 0.22, y + 0.012, w * 0.44, 0.012, h * 0.20, 'limestone', z=h * 0.67, bevel=0.002)
+    box(x - w * 0.60, y - 0.015, w * 1.2, 0.046, h * 0.075, 'limeplain', z=h * 0.93, bevel=0.005)
+
+
+def _shaft_pit(k):
+    """The square shaft through sand and rock, dug from the top with ropes and baskets."""
+    x, y, a = SHAFTS[0]
+    a = a + 0.14
+    dug = _grow(k, 0, 1)
+    if dug > 0:
+        _hole(x - a / 2, y - a / 2, a, a, 0.10 + 0.55 * dug, 'scree', ragged=0.008, slope=0.03)
+
+
+@model('mastabaStone', 4, 3, steps=(0.0, 0.5, 1.0, 1.5, 2.0, 2.35, 2.7, 3.0, 3.4, 4.0), site=False, hurt=False, margin=(0.4, 0.6, 0.9, 0.4), uneven=0.3)
+def mastaba_stone():
+    """The same tomb as it was built beside the first pyramids: a plain block of pale stone, two doors for the dead."""
+    k = stage_at()
+    c = rng('stone')
+    x, y, w, d, h, lean = (Q[q] for q in ('x', 'y', 'w', 'd', 'h', 'lean'))
+    front = y + d
+    if k <= 0:
+        stakes(x, y, w, d, 0.6, 0.09)
+        rope_coil(0.72, 2.30, 0.05)
+        basket(1.0, 2.36)
+        basket(1.11, 2.42)
+        sx, sy, a = SHAFTS[0]
+        with stage.paving():
+            for b in ((sx - 0.2, sy - 0.2, 0.4, 0.016), (sx - 0.2, sy + 0.19, 0.4, 0.016), (sx - 0.2, sy - 0.2, 0.016, 0.4), (sx + 0.19, sy - 0.2, 0.016, 0.4)):
+                box(*b, 0.005, 'red', bevel=0)
+    elif k <= 2:
+        _shaft_pit(k)
+        dug, sx, sy = _grow(k, 0, 1), SHAFTS[0][0], SHAFTS[0][1]
+        _spoil(2.15, 0.92, 0.36 + 0.2 * dug, 0.10 + 0.18 * dug, 'chips', 2, 0.8, 16)
+        _spoil(0.62, 1.42, 0.22 + 0.12 * dug, 0.06 + 0.10 * dug, 'gravel', 3, 0.9)
+        for q in (-0.26, 0.26):     # a beam across two stone kerbs, over which the baskets are drawn up by hand
+            box(sx + q - 0.05, sy - 0.12, 0.10, 0.24, 0.10, 'limerough', bevel=0.012)
+        rod((sx - 0.34, sy, 0.115), (sx + 0.34, sy, 0.118), 0.022, 'trunk')
+        rod((sx + 0.03, sy + 0.02, 0.13), (sx + 0.035, sy + 0.03, -0.3), 0.006, 'rope', n=5)
+        tube([(sx + 0.03, sy + 0.02, 0.135), (sx + 0.06, sy + 0.25, 0.03), (sx + 0.16, sy + 0.42, 0.012), (sx + 0.06, sy + 0.52, 0.012)], 0.006, 'rope', n=5)
+        basket(sx - 0.1, sy + 0.42, full='clay')
+        basket(sx + 0.32, sy + 0.40)
+        if k > 1:                   # lining for the room below, and the great box of stone waiting on its sledge
+            many = 2 if k < 2 else 1
+            for i in range(3 * many + 2):
+                cut_stone(0.60 + (i % 4) * 0.25 + c.uniform(-.02, .02), 2.26 + (i // 4) * 0.18, 0.2, 0.13, 0.10, 'limerough' if i % 3 else 'limeplain', turn=c.uniform(-6, 6))
+            if k < 2:
+                sledge(2.36, 2.06, 0.62, 0.26, (0.44, 0.22, 0.17, 'limeplain'), face=-1)
+                rope_coil(1.90, 2.1, 0.05)
+            else:
+                sledge(2.36, 2.06, 0.62, 0.26, None, face=-1)
+    else:
+        up = _grow(k, 2, 2.9)
+        full = h * (0.25 + 0.75 * up) if k < 3 else h
+        i0 = 0.09                   # the core stands this far inside the casing
+        cx, cy, cw, cd = x + i0, y + i0, w - 2 * i0, d - 2 * i0
+        if k < 4:
+            tall = max(0.1, full - 0.04)
+            t = 0.12
+            _course_wall(cx, cy + cd - t, cw, t, tall, 'corestone', c)
+            _course_wall(cx, cy, cw, t, tall, 'corestone', c)
+            _course_wall(cx, cy + t, t, cd - 2 * t, tall, 'corestone', c, 'y')
+            _course_wall(cx + cw - t, cy + t, t, cd - 2 * t, tall, 'corestone', c, 'y')
+            fill = tall - (0.10 if k < 3 else 0.02)
+
+            def tipped(X, Y):       # chips and rough stones tipped in between the walls
+                z = fill + 0.035 * _wave(X, Y, 0.35, 61) + 0.012 * _wave(X, Y, 0.06, 62)
+                for sx, sy, a in SHAFTS:
+                    z = np.where(np.maximum(np.abs(X - sx), np.abs(Y - sy)) < a / 2, fill * 0.35, z)
+                return z
+            terrain(cx + 0.04, cy + 0.04, cw - 0.08, cd - 0.08, tipped, ('chips', 'gravel'), lambda X, Y, Z: _wave(X, Y, 0.4, 63) > 0.25, cell=0.025)
+            for i in range(26):
+                px, py = c.uniform(cx + 0.2, cx + cw - 0.2), c.uniform(cy + 0.2, cy + cd - 0.2)
+                if any(max(abs(px - sx), abs(py - sy)) < a / 2 + 0.06 for sx, sy, a in SHAFTS):
+                    continue
+                r = c.uniform(0.02, 0.05)
+                ball(px, py, fill + 0.01, r, c.choice(('limerough', 'corestone')), rz=r * 0.7, n=8, rough=0.2, seed=i)
+            for sx, sy, a in SHAFTS:        # the shafts go on up through the fill between walls of their own
+                for q in ((sx - a / 2 - 0.05, sy - a / 2 - 0.05, a + 0.1, 0.05), (sx - a / 2 - 0.05, sy + a / 2, a + 0.1, 0.05), (sx - a / 2 - 0.05, sy - a / 2, 0.05, a), (sx + a / 2, sy - a / 2, 0.05, a)):
+                    box(*q, tall + 0.02, 'limerough', bevel=0.008)
+        if 3 < k < 4:               # the fine skin goes on course by course from the west corner
+            far = 0.60
+            for r in range(5):
+                s = lean * r / 5
+                end = w * far - r * 0.16
+                box(x + s, front - i0 - 0.02, end - s, i0 + 0.02 - s, h / 5 - 0.002, 'limestone', z=r * h / 5, bevel=0.005)
+                box(x + s, y + 0.1, i0 + 0.02 - s, d - 0.2, h / 5 - 0.002, 'limestone', z=r * h / 5, bevel=0.005)
+            for i in range(5):
+                cut_stone(2.40 + (i % 3) * 0.29 + c.uniform(-.02, .02), 2.24 + (i // 3) * 0.2, 0.23, 0.14, 0.11, 'limeplain', turn=c.uniform(-7, 7))
+            sledge(1.52, 2.42, 0.5, 0.22, (0.26, 0.17, 0.12, 'limeplain'), face=-1)
+            _scaffold(1.75, 2.35, front + 0.10, 0.42, (0.62,))
+        if 2 < k < 3.2:
+            ladder(1.0, front + 0.02, full + 0.02, lean=0.10)
+            for i in range(9):
+                cut_stone(2.0 + (i % 5) * 0.24 + c.uniform(-.02, .02), 2.14 + (i // 5) * 0.2, 0.19, 0.13, 0.10, 'corestone', turn=c.uniform(-9, 9))
+            _spoil(3.70, 1.5, 0.22, 0.13 * (1.4 - up), 'chips', 7, 1.2)
+        if k >= 4:
+            block(x, y, w, d, h, 'limestone', lean=lean, bevel=0.008)
+            with core():            # the top is paved with slabs of every shape round the mouths of the shafts
+                yy = y + lean + 0.03
+                while yy < y + d - lean - 0.10:
+                    row = min(c.uniform(0.17, 0.28), y + d - lean - 0.03 - yy)
+                    xx = x + lean + 0.03
+                    while xx < x + w - lean - 0.06:
+                        s = min(c.uniform(0.18, 0.42), x + w - lean - 0.03 - xx)
+                        if not any(abs(xx + s / 2 - sx) < a / 2 + s / 2 - 0.02 and abs(yy + row / 2 - sy) < a / 2 + row / 2 - 0.02 for sx, sy, a in SHAFTS):
+                            box(xx + 0.004, yy + 0.004, s - 0.008, row - 0.008, 0.012 + c.uniform(0, 0.008), c.choice(('limerough', 'limerough', 'corestone', 'limeplain')), z=h, turn=c.uniform(-1.5, 1.5), bevel=0.006)
+                        xx += s
+                    yy += row
+                for sx, sy, a in SHAFTS:
+                    for q in ((sx - a / 2 - 0.05, sy - a / 2 - 0.05, a + 0.1, 0.05), (sx - a / 2 - 0.05, sy + a / 2, a + 0.1, 0.05), (sx - a / 2 - 0.05, sy - a / 2, 0.05, a), (sx + a / 2, sy - a / 2, 0.05, a)):
+                        box(*q, 0.045, 'limeplain', z=h, bevel=0.006)
+                    box(sx - a / 2, sy - a / 2, a, a, 0.008, 'gravel' if a < 0.25 else 'dark', z=h + (0.02 if a < 0.25 else 0), bevel=0)
+            _false_door(1.12, front - 0.006, 0.24, 0.36)
+            # the small chapel of whitewashed brick before the greater door
+            walls(2.36, front - 0.02, 0.84, 0.44, 0.40, 'plaster', door=(0.16, 0.22, 0.33), windows=((0.56, 0.27),), beams=0)
+            court(1.98, front + 0.05, 0.42, 0.40, 0.13, 'plaster', thick=0.055, sides='w')
+            with item():
+                box(1.04, front + 0.07, 0.17, 0.11, 0.05, 'limeplain', bevel=0.006)
+                loaf(1.09, front + 0.12, 0.05)
+                loaf(1.15, front + 0.13, 0.05, 0.024)
+                jars([(1.34, front + 0.10), (1.41, front + 0.15)], 'potpale', 0.8)
+                for i in range(4):
+                    jar(3.30 + 0.05 * (i % 2), front + 0.08 + i * 0.06, c.uniform(0.6, 0.85), 'potpale')
+    with working():
+        if k <= 0:
+            person(0.86, 2.18, 'hammer', 'n', wear='loin', holds='mallet')
+            person(3.2, 2.5, 'watch', 'w', wear='long')
+        elif k <= 2:
+            person(SHAFTS[0][0] + 0.02, 1.36, 'pull', 's', wear='loin')
+            person(1.90, 1.52, 'shoulder', 'e', holds='basket', wear='loin', phase=0.3)
+            person(0.52, 2.12, 'hammer', 'e', wear='loin', holds='mallet')
+        elif k < 3.2:
+            person(1.72, 2.30, 'hammer', 'e', wear='loin', holds='mallet')
+            person(3.40, 2.36, 'shoulder', 'n', holds='basket', wear='loin', phase=0.3)
+            person(2.2, 1.0, 'lay', 'w', wear='loin', z=max(0.12, full - 0.13)) if k > 2.5 else None
+        elif k < 4:
+            person(1.16, 2.42, 'pull', 'w', wear='loin')
+            person(2.10, front + 0.26, 'polish', 'n', wear='loin')
+            person(3.34, 2.52, 'hammer', 'w', wear='loin', holds='mallet')
+        else:
+            person(1.12, 2.24, 'offer', 'n', holds='tray')
+            person(2.62, 2.50, 'hands', 'n', holds='jar', phase=0.2)
+
+
 # ---------------------------------------------------------------- the tomb in the hillside
 
 FACE = 1.16                 # where the dressed front stands
@@ -403,13 +578,19 @@ def _hill(X, Y):
     y = Y + 0.10 * big + 0.05 * mid
     z = np.interp(y, [0.03, 0.10, 0.30, 0.62, 1.0, 1.22, 1.5, 1.78, 2.15, 2.6, 2.95],
                   [0.0, 0.62, 1.32, 1.62, 1.55, 1.36, 0.86, 0.56, 0.33, 0.13, 0.0])
-    side = np.minimum(X * 0.92, 3 - X) + 0.07 * mid + 0.05 * big
-    s = np.clip((side - 0.05) / 0.62, 0, 1)
-    z = z * (1 - (1 - s) ** 2.1) * (1.05 - 0.07 * X)
+    # the flanks fall away unevenly, and the apron runs out in a round foot, not along the edge of the plot
+    side = np.minimum(X * 0.92, (3 - X) * 1.04) + 0.09 * mid + 0.13 * big
+    s = np.clip((side - 0.05) / (0.66 + 0.16 * big), 0, 1)
+    z = z * (1 - (1 - s) ** 1.8) * (1.05 - 0.07 * X)
+    round_ = np.hypot((X - 1.5) / 1.52, np.maximum(0, Y - 1.35) / 1.62) + 0.05 * big + 0.03 * mid
+    z = z * np.clip((1.0 - round_ ** 3) * 1.8, 0, 1) ** 0.8
     gully = np.clip(_wave(X, Y * 0.25, 0.27, 24), -1, 0.2) * 0.13 * np.clip((Y - 0.9) * 2, 0, 1) * np.clip((2.6 - Y) * 1.5, 0, 1)
     z = z + gully * np.clip(z * 3, 0, 1)
-    beds = 0.026 * np.sin(2 * math.pi * (z + 0.05 * big) / 0.17) + 0.010 * np.sin(2 * math.pi * (z + 0.03 * mid) / 0.063)
-    z = z + beds * np.clip((z - 0.3) * 4, 0, 1) + (0.024 * mid + 0.017 * fine) * np.clip(z * 8, 0, 1)
+    beds = 0.030 * np.sin(2 * math.pi * (z + 0.05 * big) / 0.21) * (0.4 + 0.9 * np.abs(big)) + 0.008 * np.sin(2 * math.pi * (z + 0.03 * mid) / 0.063)
+    # upright joints break the ledges into blocks
+    joint = np.abs(((X + Y * 0.35 + 0.10 * mid + 0.06 * fine) / 0.23) % 1 - 0.5)
+    beds = beds - 0.045 * np.clip(1 - joint / 0.07, 0, 1) * np.clip((z - 0.45) * 3, 0, 1) * np.clip(big + 0.6, 0, 1)
+    z = z + beds * np.clip((z - 0.3) * 4, 0, 1) + (0.034 * mid + 0.022 * fine) * np.clip(z * 8, 0, 1)
     rim = np.minimum(np.minimum(X, 3 - X), np.minimum(Y, 3 - Y))
     return np.where(rim < 0.02 + 0.02 * (fine + 1), -0.01, z - 0.012)
 
@@ -457,7 +638,8 @@ def _slope(k):
     def which(X, Y, Z):
         n = _wave(X, Y, 0.3, 41)
         bed = np.floor((Z + 0.03 * n + 0.02 * _wave(X, Y, 0.09, 42)) / 0.085).astype(int) % 7
-        tone = np.choose(bed, [0, 1, 0, 0, 2, 1, 0])
+        tone = np.choose(bed, [0, 1, 0, 0, 2, 0, 0])
+        tone = np.where(_wave(X, Y, 0.17, 43) > 0.12, 0, tone)      # the beds show where the face is fresh
         tone = np.where((Y > 1.72 + 0.12 * n) | (Z < 0.3), 3, tone)
         tone = np.where((Z > 1.3) & (n > -0.1), 3, tone)
         if tip > 0:

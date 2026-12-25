@@ -17,7 +17,15 @@ OWN = {
     'potbuff': dict(base='#c4a581', shade='#a98a66', light='#d6bc9a', bump=0.2, rough=0.8),
     'ash': dict(base='#8b8379', shade='#6d655c', light='#a59d92', bump=0.8),
     'clayheap': dict(base='#665748', shade='#564839', light='#786754', bump=0.6, rough=0.7),
-    'straw': dict(base='#c4a868', shade='#a28748', light='#d9c28a', bump=0.6, fibre='x'),
+    'straw': dict(base='#c3ac7c', shade='#a48c5d', light='#d6c39a', bump=0.6, fibre='x'),
+    'stalkgreen': dict(base='#77854e', shade='#5c6a39', light='#919d66', bump=0.2, fibre='y'),
+    'stalkdry': dict(base='#a39c68', shade='#857d4c', light='#bab484', bump=0.3, fibre='y'),
+    'mouldtop': dict(base='#3a302a', shade='#2b231e', light='#4b3f37', bump=0.3),
+    'stalkroot': dict(base='#8a6246', shade='#6c4a34', light='#a57d5c', bump=0.3),
+    'pith': dict(base='#e6dfc6', shade='#cfc6a6', light='#f2eddb', bump=0.15),
+    'papyrusfresh': dict(base='#e4d9b4', shade='#d2c596', light='#efe7ca', bump=0.15, fibre='y'),
+    'firedclay': dict(base='#a4785b', shade='#825a42', light='#bd9374', bump=0.4),
+    'jarwater': dict(base='#3f5552', shade='#2f413f', light='#5b716c', bump=0.1, rough=0.15),
     'flax': dict(base='#c9b070', shade='#a8904f', light='#dcc790', bump=0.6),
 }
 
@@ -66,10 +74,11 @@ def over(profile):
     return [(r, top - h) for r, h in reversed(outer)]
 
 
-def rows(x, y, nx, ny, dx, dy, salt, gaps=0.05, size=(0.9, 1.1), stray=0.1):
+def rows(x, y, nx, ny, dx, dy, salt, gaps=0.05, size=(0.88, 1.12), stray=0.15):
     """Places in uneven rows, a few of them empty."""
     c = rng(f'rows{salt}')
-    return [(x + i * dx + c.gauss(0, stray * dx), y + j * dy + c.gauss(0, stray * dy) + i * 0.004, 0.0, c.uniform(*size)) for j in range(ny) for i in range(nx) if c.random() > gaps]
+    bow, lean = [c.uniform(-0.3, 0.3) * dy for _ in range(ny)], [c.gauss(0, 0.25) * dx for _ in range(ny)]
+    return [(x + i * dx + lean[j] + c.gauss(0, stray * dx), y + j * dy + bow[j] * math.sin(3 * i / nx) + c.gauss(0, stray * dy * 0.7), 0.0, c.uniform(*size)) for j in range(ny) for i in range(nx) if c.random() > gaps]
 
 
 def chips(x, y, r, h, n, size, m, z=0.0, flat=0.35, long=1.6, squash=0.8, salt=0):
@@ -272,8 +281,8 @@ def kiln_bank(x, y, w, d, h):
 
 def sunk_jar(x, y, r=0.05):
     """A big water jar sunk in the ground to its rim."""
-    lathe(x, y, [(r * 1.0, 0), (r * 1.08, 0.012), (r * 0.98, 0.02), (r * 0.8, 0.014), (r * 0.72, 0.004)], own('potred'), n=22)
-    lathe(x, y, [(r * 0.76, 0), (r * 0.75, 0.002)], 'water', 0.006, n=20)
+    lathe(x, y, [(r * 1.0, 0), (r * 1.08, 0.012), (r * 0.98, 0.02), (r * 0.8, 0.014), (r * 0.72, 0.004)], own('potwet'), n=22)
+    lathe(x, y, [(r * 0.76, 0), (r * 0.75, 0.002)], own('jarwater'), 0.006, n=20)
 
 
 def ring_of_stones(x, y, a, b, n, size=0.045):
@@ -299,9 +308,9 @@ def potter():
             chips(1.3, 0.28, 0.14, 0.06, 110, 0.04, 'potred', flat=0.2)
             grass_bundles(0.34, 0.92, 3, 84, 0.26)
             heap(0.3, 1.42, 0.12, 0.12, own('clayheap'), rough=0.05, seed=3)
-            wheel(0.72, 1.46)
-            turned([(0.72, 1.46, 0.051, 0.62)], ROUNDJAR, 'potwet')
-            turned(rows(0.46, 1.68, 5, 1, 0.078, 0.08, 1), ROUNDJAR, 'potwet')
+            wheel(0.72, 1.44)
+            turned([(0.72, 1.44, 0.051, 0.62)], ROUNDJAR, 'potwet')
+            turned(rows(0.44, 1.63, 5, 1, 0.078, 0.08, 1), ROUNDJAR, 'potwet')
             sunk_jar(0.90, 1.52)
             turned(rows(1.36, 0.46, 6, 4, 0.083, 0.082, 2), BEERJAR, 'potdry')
             turned(rows(1.34, 0.83, 6, 3, 0.086, 0.086, 3), BEERJAR, 'potwet')
@@ -310,7 +319,7 @@ def potter():
             turned(rows(1.42, 1.5, 6, 2, 0.068, 0.07, 5, gaps=0), over(BEERJAR), 'potred')
             turned([(1.47 + 0.068 * i, 1.54, 0.09, 0.95) for i in range(4)] + [(1.33, 1.66, 0.03, 1.0, 90, 70)], over(BEERJAR), 'potred')
         with working():
-            person(0.60, 1.46, 'turn', 'e', wear='loin')
+            person(0.60, 1.44, 'turn', 'e', wear='loin')
             person(0.5, 1.13, 'squat', 'n', wear='loin')
             person(1.14, 1.36, 'yoke', 'w', wear='loin')
     else:
@@ -326,20 +335,20 @@ def potter():
             ring_of_stones(0.44, 1.32, 0.32, 0.17, 17)
             sunk_jar(0.86, 1.36, 0.055)
             heap(0.72, 0.98, 0.15, 0.05, own('clayheap'), rough=0.10, seed=5)
-            wheel(1.02, 1.56)
-            turned([(1.02, 1.56, 0.051, 0.8)], DISH, 'potwet')
-            turned(rows(1.18, 1.68, 6, 1, 0.095, 0.08, 1), DISH, 'potwet')
+            wheel(1.06, 1.50)
+            turned([(1.06, 1.50, 0.051, 0.8)], DISH, 'potwet')
+            turned(rows(0.72, 1.64, 5, 1, 0.105, 0.08, 1), DISH, 'potwet')
             turned(rows(0.22, 0.2, 8, 3, 0.088, 0.095, 2), MOULD, 'potdry')
             turned(rows(0.2, 0.5, 7, 3, 0.088, 0.092, 3), MOULD, 'potwet')
             turned(rows(0.96, 0.24, 2, 4, 0.12, 0.12, 6, size=(1.2, 1.45)), ROUNDJAR, 'potbuff')
-            grass_bundles(1.62, 1.02, 5, 82, 0.3)
+            grass_bundles(1.76, 1.06, 3, 86, 0.3)
             chips(1.66, 0.26, 0.15, 0.07, 120, 0.042, 'potred', flat=0.2)
             # fired bread moulds, one in another, lying in rows
             for j in range(3):
                 turned([(1.42 + 0.036 * i, 1.50 + j * 0.062, 0.048, 0.8, 90, 4 * j - 5) for i in range(9 - j)], MOULD, 'potred')
         with working():
             person(0.72, 0.99, 'tread', 'w', wear='loin', phase=0.2)
-            person(0.90, 1.56, 'turn', 'e', wear='loin')
+            person(0.94, 1.50, 'turn', 'e', wear='loin')
             person(1.36, 1.19, 'squat', 'n', wear='loin')
 
 
@@ -492,7 +501,7 @@ def weaver():
         walls(0.76, 0.14, 0.5, 0.42, 0.4, 'mud', parapet=0.05, beams=0)
         low_wall(1.24, 0.14, 0.64, 0.07, 0.24, 'mud')
         with fragile():
-            pole_shade(0.96, 0.66, 0.56, 0.34, 0.36, slope=0.02)
+            pole_shade(0.96, 0.62, 0.56, 0.32, 0.36, slope=0.02)
         with item():
             strip((0.3, 0.26), (0.32, 1.16), 0.15, z=0.545)
             folded(0.5, 0.96, 3, z=0.54)
@@ -522,3 +531,333 @@ def mat_on_roof(x, y, w, d, z, m='reedx'):
     reeds([((x + c.uniform(0, 0.012), y + d * i / n, z + 0.004), (x + w - c.uniform(0, 0.012), y + d * i / n + c.gauss(0, 0.002), z + 0.004 + (0.014 if i > n - 4 else 0))) for i in range(n)], m, thick=0.0062, seed=f'mat{x}{y}')
     for t in (0.12, 0.5, 0.88):
         rod((x + w * t, y, z + 0.012), (x + w * t, y + d, z + 0.014), 0.0035, 'rope', n=4)
+
+
+# ---------------------------------------------------------------- papyrus maker
+
+def papyrus_stalks(x, y, long, wide, n, layers=3, salt=0, turn=0.0, splay=0.05, dry=0.25, tied=()):
+    """Cut papyrus lying in a heap, feet to the south: green, brown at the root, thick as a wrist below and thin above."""
+    c = rng(f'stalks{x}{y}{salt}')
+    green, old, root = [], [], []
+    s, k = math.sin(math.radians(turn)), math.cos(math.radians(turn))
+    for i in range(n):
+        layer = c.randrange(layers)
+        u = c.uniform(-0.5, 0.5) * wide * (1 - 0.22 * layer)
+        z = 0.004 + layer * 0.021 + c.uniform(0, 0.006)
+        a, b = c.uniform(-0.05, 0.07) * long, long * c.uniform(0.84, 1.04)
+        t = c.gauss(0, splay)
+        p = lambda q, off: (x + (u + t * q + off) * k + q * s, y - q * k + (u + t * q) * s)  # noqa: E731
+        foot, neck, tip = p(a, 0), p(a + 0.10, 0), p(b, 0)
+        (old if c.random() < dry else green).append(((*neck, z), (*tip, z * 0.9)))
+        root.append(((*foot, z), (*neck, z)))
+    reeds(green, own('stalkgreen'), thick=0.0082, seed=f'green{x}{salt}')
+    reeds(old, own('stalkdry'), thick=0.0078, seed=f'old{x}{salt}')
+    reeds(root, own('stalkroot'), thick=0.0092, seed=f'root{x}{salt}')
+    for q in tied:
+        cx, cy, half = x + q * long * s, y - q * long * k, wide * 0.56
+        tube([(cx - half * k, cy - half * s, 0.004), (cx - half * 0.7 * k, cy - half * 0.7 * s, layers * 0.024), (cx, cy, layers * 0.024 + 0.012), (cx + half * 0.7 * k, cy + half * 0.7 * s, layers * 0.024), (cx + half * k, cy + half * s, 0.004)], 0.0055, 'rope', n=5)
+
+
+def brush(places, dx=0.0, dy=-1.0, size=0.10):
+    """Mops of fine rays, lying where they were cut off."""
+    c = rng(f'mop{places[0]}')
+    rays = []
+    for x, y, z in places:
+        for _ in range(26):
+            a = math.atan2(dy, dx) + c.gauss(0, 0.62)
+            r = size * c.uniform(0.6, 1.1)
+            rays.append(((x, y, z + 0.004), (x + r * math.cos(a), y + r * math.sin(a), max(0.003, z + c.gauss(0.0, 0.016)))))
+    reeds(rays, 'papyrushead', thick=0.0021, seed=f'mop{places[0]}')
+
+
+def peelings(x, y, r, h, n=150):
+    """Long curled strips of green rind, thrown aside for rope and sandals."""
+    c = rng(f'peel{x}{y}')
+    for part, tone in ((0, own('stalkgreen')), (1, own('stalkdry'))):
+        lines = []
+        for _ in range(n // (1 + part)):
+            q, a, t = r * math.sqrt(c.random()), c.uniform(0, math.tau), c.uniform(0, math.pi)
+            cx, cy, z = x + q * math.cos(a), y + q * math.sin(a) * 0.75, h * (1 - (q / r) ** 1.6) * c.uniform(0.5, 1) + 0.003
+            k = c.uniform(0.05, 0.11)
+            lines.append(((cx - k * math.cos(t), cy - k * math.sin(t), max(0.003, z - 0.02)), (cx + k * math.cos(t), cy + k * math.sin(t), max(0.003, z - 0.01))))
+        reeds(lines, tone, thick=0.0062, seed=f'peel{x}{part}')
+
+
+def sheets_drying(x, y, nx, ny, step=0.079, size=0.064, z=0.012, gaps=0.08, salt=0):
+    """Fresh sheets of papyrus lying flat in the sun, pale straw with faint bands where the strips lie."""
+    c = rng(f'sheets{salt}')
+    for m, share in (('papyrus', 0.0), (own('papyrusfresh'), 0.62)):
+        v, f = [], []
+        d = rng(f'sheets{salt}')
+        for j in range(ny):
+            for i in range(nx):
+                there, tone = d.random() > gaps, d.random()
+                w, l, t = size * d.uniform(0.86, 1.08), size * d.uniform(0.92, 1.16), d.gauss(0, 0.05)
+                cx, cy = x + i * step + d.gauss(0, 0.004), y + j * step * 1.12 + d.gauss(0, 0.004)
+                if not there or (tone > 0.62) != (share > 0):
+                    continue
+                k = len(v)
+                for sz in (0, 1):
+                    for sx, sy in ((-1, -1), (0, -1), (1, -1), (1, 1), (0, 1), (-1, 1)):
+                        px, py = sx * w / 2, sy * l / 2
+                        v.append((cx + px * math.cos(t) - py * math.sin(t), cy + px * math.sin(t) + py * math.cos(t), z + sz * 0.003 + abs(sx) * d.uniform(0, 0.006)))
+                f += [tuple(k + a for a in q) for q in ((0, 1, 4, 5), (1, 2, 3, 4), (6, 7, 10, 11), (7, 8, 9, 10), (0, 1, 7, 6), (1, 2, 8, 7), (2, 3, 9, 8), (3, 4, 10, 9), (4, 5, 11, 10), (5, 0, 6, 11))]
+        mesh(v, f, m, name='sheets')
+    return c
+
+
+def slab_with_strips(x, y, w=0.13, d=0.10, h=0.035):
+    """A flat stone with strips of pith laid side by side, a second layer half laid across them."""
+    box(x, y, w, d, h, 'limerough', bevel=0.01)
+    c = rng(f'slab{x}')
+    n = 7
+    reeds([((x + 0.02 + (w - 0.04) * i / n, y + 0.012, h + 0.001), (x + 0.02 + (w - 0.04) * i / n + c.gauss(0, 0.001), y + d - 0.010, h + 0.001)) for i in range(n + 1)], own('pith'), thick=0.0062, seed=f'lay{x}')
+    reeds([((x + 0.014, y + 0.018 + i * 0.012, h + 0.004), (x + w - 0.014, y + 0.018 + i * 0.012, h + 0.004)) for i in range(4)], 'papyrus', thick=0.0055, seed=f'across{x}')
+
+
+def roll(x, y, z=0.0, turn=0.0, long=0.05, r=0.0095):
+    a = math.radians(turn)
+    rod((x - math.cos(a) * long / 2, y - math.sin(a) * long / 2, z + r), (x + math.cos(a) * long / 2, y + math.sin(a) * long / 2, z + r), r, 'papyrus', n=10)
+    rod((x - 0.003 * math.cos(a), y - 0.003 * math.sin(a), z + r), (x + 0.003 * math.cos(a), y + 0.003 * math.sin(a), z + r), r * 1.1, 'rope', n=10)
+
+
+@model('papyrusMaker', 2, 2)
+def papyrus_maker():
+    # a low wall keeps the north wind off the sheets; the rest of the place lies open to the marsh
+    low_wall(0.12, 0.14, 1.0, 0.075, 0.26, 'mud')
+    low_wall(0.12, 0.2, 0.075, 0.86, 0.22, 'mud')
+    with fragile():
+        pole_shade(0.32, 0.32, 0.62, 0.36, 0.38, m=own('stalkdry'))
+        papyrus_clump(1.80, 0.3, 30, 0.74, 0.13, seed=1)
+        papyrus_clump(1.52, 0.2, 18, 0.62, 0.10, seed=2)
+    stain(1.42, 1.0, 0.4, 0.34, 'silt', 0.5)
+    with item():
+        papyrus_stalks(1.60, 1.14, 0.84, 0.28, 80, splay=0.06)
+        papyrus_stalks(1.42, 1.10, 0.80, 0.16, 34, salt=2, layers=2, turn=-7, splay=0.05)
+        papyrus_stalks(1.72, 1.18, 0.82, 0.16, 30, salt=3, layers=4, turn=9, splay=0.03, dry=0.5)
+        brush([(1.44 + 0.055 * i, 0.255 + 0.02 * (i % 3), 0.01 + 0.012 * (i % 2)) for i in range(8)])
+        peelings(1.06, 1.18, 0.15, 0.08)
+        chips(0.86, 0.98, 0.075, 0.035, 44, 0.02, 'pith', flat=0.8, long=3.0)
+        slab_with_strips(0.46, 0.84)
+        slab_with_strips(0.24, 0.80, 0.11, 0.12)
+        ball(0.63, 0.90, 0.016, 0.016, 'basalt', n=9)
+        mat_on_roof(0.16, 1.26, 0.72, 0.25, 0.0, 'reedx')
+        mat_on_roof(0.20, 1.55, 0.80, 0.27, 0.0, 'reedx')
+        sheets_drying(0.205, 1.31, 9, 3, salt=1)
+        sheets_drying(0.25, 1.60, 9, 3, salt=2, gaps=0.2)
+        for i, (a, b, z, t) in enumerate(((0.42, 0.50, 0, 5), (0.43, 0.523, 0, -4), (0.42, 0.546, 0, 3), (0.425, 0.512, 0.017, 0), (0.42, 0.535, 0.017, 6), (0.56, 0.53, 0, 60))):
+            roll(a, b, z, t)
+        scroll_jar(0.72, 0.52, 0.8)
+        rope_coil(1.10, 1.46, 0.055, 4)
+        rope_coil(1.20, 1.55, 0.045, 3)
+        # a stack of finished sheets under a flat stone
+        folded(0.76, 0.80, 5, 0.075, 0.07, m='papyrus')
+        box(0.775, 0.815, 0.05, 0.045, 0.022, 'limerough', z=0.088, turn=12, bevel=0.007)
+        papyrus_stalks(1.36, 1.74, 0.52, 0.085, 34, salt=4, layers=4, turn=82, splay=0.02, tied=(0.24, 0.76))
+    with working():
+        person(1.24, 1.20, 'split', 'w', wear='loin')
+        person(0.53, 1.06, 'polish', 'n', wear='loin')
+        person(1.72, 1.44, 'shoulder', 'n', wear='loin', holds='reeds')
+
+
+# ---------------------------------------------------------------- coppersmith
+
+def balance(x, y, h=0.38, arm=0.13, left=None, right=None, face=0.0):
+    """A standing balance as tall as a man: a post, a beam, two pans on cords."""
+    c, s = math.cos(math.radians(face)), math.sin(math.radians(face))
+    lathe(x, y, [(0.05, 0), (0.045, 0.018), (0.016, 0.03)], 'wood', n=14)
+    rod((x, y, 0), (x, y, h), 0.011, 'woodup')
+    rod((x, y, h - 0.03), (x + 0.03 * -s, y + 0.03 * c, h - 0.012), 0.006, 'wood')
+    rod((x - arm * c, y - arm * s, h - 0.012), (x + arm * c, y + arm * s, h - 0.024), 0.0085, 'wood')
+    for k, load in ((-1, left), (1, right)):
+        px, py, top = x + arm * c * k, y + arm * s * k, h - 0.018 - 0.006 * k
+        low = 0.13 - 0.012 * k
+        for a in range(3):
+            t = a * math.tau / 3 + 0.4
+            rod((px, py, top), (px + 0.036 * math.cos(t), py + 0.036 * math.sin(t), low + 0.006), 0.0022, 'rope', n=4)
+        lathe(px, py, [(0.006, 0), (0.030, 0.004), (0.040, 0.012), (0.034, 0.011)], 'copper', low, n=18)
+        if load:
+            load(px, py, low + 0.006)
+
+
+EWER = [(0.018, 0), (0.030, 0.012), (0.034, 0.034), (0.024, 0.052), (0.014, 0.062), (0.020, 0.074), (0.014, 0.073), (0.011, 0.06)]
+BASIN = [(0.026, 0), (0.044, 0.018), (0.058, 0.044), (0.053, 0.044), (0.038, 0.017)]
+
+
+def blade(x, y, long=0.075, wide=0.026, turn=0.0, z=0.012, m='copper'):
+    a = math.radians(turn)
+    p = [(-long / 2, -wide * 0.3), (long * 0.3, -wide * 0.5), (long / 2, -wide * 0.62), (long / 2 + 0.004, 0), (long / 2, wide * 0.62), (long * 0.3, wide * 0.5), (-long / 2, wide * 0.3)]
+    v = [(x + u * math.cos(a) - w * math.sin(a), y + u * math.sin(a) + w * math.cos(a), z + t) for t in (0, 0.004) for u, w in p]
+    n = len(p)
+    mesh(v, [tuple(range(n)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], m, name='blade')
+
+
+def smiths_fire(x, y, r=0.10):
+    """One low fire on the ground: a red-burnt ring, charcoal, a crucible in the glow; the reed pipes that blow it, tipped with clay."""
+    lathe(x, y, [(r * 1.28, 0), (r * 1.18, 0.02), (r * 0.98, 0.028), (r * 0.86, 0.012), (r * 0.8, 0.002)], own('firedclay'), n=26)
+    chips(x, y, r * 0.86, 0.02, 80, 0.026, 'charcoal', flat=0.8, long=1.2, squash=1.0)
+    embers(x, y, 0.018, r * 0.72, 20, 0.022)
+    lathe(x, y, [(0.012, 0), (0.024, 0.012), (0.029, 0.028), (0.024, 0.028), (0.016, 0.012)], own('firedclay'), 0.03, n=14)
+
+
+def pipe(p, q):
+    """A reed blowpipe with its clay tip at q."""
+    rod(p, q, 0.0058, 'reedx', n=6)
+    d = [q[k] - p[k] for k in range(3)]
+    n = math.sqrt(sum(e * e for e in d))
+    a = tuple(q[k] - d[k] / n * 0.03 for k in range(3))
+    rod(a, q, 0.006, own('firedclay'), r2=0.0115, n=8)
+
+
+@model('coppersmith', 2, 2)
+def coppersmith():
+    court(0.1, 0.12, 1.8, 1.76, 0.24, 'mud', gate=(1.16, 0.36))
+    walls(0.12, 0.14, 0.84, 0.56, 0.48, 'mud', door=(0.52, 0.17, 0.33), windows=((0.16, 0.33),), beams=4)
+    stain(1.12, 1.06, 0.62, 0.5, 'charcoal', 0.78)
+    stain(1.58, 0.52, 0.34, 0.32, 'charcoal', 0.9)
+    with item():
+        # charcoal, heaped where it was tipped out, and a basket of it by the fire
+        heap(1.55, 0.44, 0.23, 0.17, 'charcoal', rough=0.10, seed=4)
+        chips(1.55, 0.45, 0.27, 0.165, 420, 0.023, 'charcoal', flat=0.8, long=1.5)
+        basket(1.40, 0.82, 0.062, 0.06, 'charcoal')
+        logs(1.0, 0.26, 0.24, 0.022, 3, 'barkpale')
+        smiths_fire(1.12, 1.06)
+        # the store's roof: spare moulds drying, a mat, a basket
+        mat_on_roof(0.24, 0.26, 0.4, 0.27, 0.48)
+        turned([(0.74 + 0.05 * (i % 3), 0.34 + 0.055 * (i // 3), 0.48, 0.55) for i in range(8)], DISH, 'clay')
+        # a flat stone where the metal is beaten into sheet
+        ball(0.44, 1.04, 0.0, 0.085, 'basalt', ry=0.07, rz=0.05, n=16, rough=0.05, seed=3)
+        lathe(0.44, 1.04, [(0.055, 0), (0.058, 0.003), (0.056, 0.0045)], 'copper', 0.049, n=13, smooth=False)
+        ball(0.36, 1.13, 0.018, 0.019, 'granite', n=9)
+        ball(0.55, 0.95, 0.017, 0.018, 'basalt', n=9)
+        # moulds of thick pottery, each with a chisel or an axe cut in its top
+        for i, (a, b) in enumerate(((0.94, 1.36), (1.05, 1.40), (0.97, 1.46))):
+            box(a, b, 0.085, 0.05, 0.026, own('firedclay'), turn=(6, -8, 3)[i], bevel=0.008)
+            blade(a + 0.042, b + 0.025, 0.055, 0.017, (6, -8, 3)[i], 0.0235, 'copper' if i == 1 else own('mouldtop'))
+        # finished: basins, ewers, blades in a row on a mat
+        mat_on_roof(0.22, 1.36, 0.62, 0.27, 0.0, 'reedx')
+        turned([(0.30, 1.43, 0.008, 1.05), (0.43, 1.425, 0.008, 0.9), (0.54, 1.435, 0.008, 0.72), (0.30, 1.56, 0.044, 0.8, 78, 80)], BASIN, 'copper', 18)
+        turned([(0.645, 1.43, 0.008, 1.1), (0.725, 1.435, 0.008, 0.95), (0.79, 1.43, 0.008, 0.8)], EWER, 'copper', 16)
+        for i in range(7):
+            blade(0.43 + i * 0.053, 1.555 + 0.004 * (i % 2), 0.085 - 0.006 * (i % 3), 0.026, 90 + (i * 37) % 11 - 5, 0.012)
+        jar(1.72, 0.92, 1.0, 'pot')
+        balance(1.62, 1.28, left=lambda x, y, z: chips(x, y, 0.022, 0.014, 9, 0.016, 'copper', z=z, flat=0.6), right=lambda x, y, z: ball(x, y, z + 0.012, 0.015, 'granite', n=9))
+        for i, s in enumerate((0.022, 0.018, 0.014)):
+            ball(1.74 + i * 0.03, 1.44 + 0.012 * i, s * 0.7, s, 'granite', rz=s * 0.8, n=9)
+        for a, b in (((1.33, 1.30, 0.006), (1.24, 1.44, 0.006)), ((1.37, 1.32, 0.006), (1.31, 1.47, 0.006))):
+            pipe(b, a)
+    with working():
+        person(0.92, 1.10, 'blow', 'e', wear='kilt')
+        person(1.33, 1.13, 'blow', 200, wear='kilt')
+        person(0.28, 1.03, 'hammer', 'e', wear='loin')
+        person(0.61, 1.06, 'hammer', 'w', wear='loin')
+    smoke(1.12, 1.06, 0.06, 0.6)
+
+
+# ---------------------------------------------------------------- goldsmith
+
+def gold_rings(x, y, n, z=0.0, r=0.017):
+    """Gold as it was stored and weighed: plain rings, thick as a finger, in piles."""
+    c = rng(f'rings{x}{y}')
+    for i in range(n):
+        a, b = x + c.uniform(-0.004, 0.004), y + c.uniform(-0.004, 0.004)
+        tube([(a + r * math.cos(t * math.tau / 12), b + r * math.sin(t * math.tau / 12), z + 0.004 + i * 0.0075) for t in range(13)], 0.0042, 'gold', n=6)
+
+
+def broad_collar(x, y, r=0.046, z=0.0, turn=0.0):
+    """A broad collar lying flat: half-moons of blue-green, dark blue, red and gold beads."""
+    a0 = math.radians(turn)
+    bands = (('gold', 0.52, 0.58), ('turquoise', 0.58, 0.68), ('red', 0.68, 0.75), ('blue', 0.75, 0.86), ('turquoise', 0.86, 0.94), ('gold', 0.94, 1.04))
+    for m, r0, r1 in bands:
+        v, f, n = [], [], 22
+        for i in range(n + 1):
+            t = a0 + math.radians(-25 + 230 * i / n)
+            for q in (r0, r1):
+                v.append((x + r * q * math.cos(t), y + r * q * math.sin(t), z + 0.003))
+        f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)]
+        mesh(v, f, m, name='collar')
+
+
+def low_table(x, y, w=0.2, d=0.11, h=0.075):
+    for a in (0.014, w - 0.014):
+        for b in (0.014, d - 0.014):
+            rod((x + a, y + b, 0), (x + a, y + b, h), 0.008, 'woodup')
+    box(x, y, w, d, 0.013, 'woodpale', z=h, bevel=0.004)
+
+
+def black_box(x, y, w=0.12, d=0.075, h=0.06, z=0.0):
+    """A small box, black with red and white borders."""
+    box(x, y, w, d, h, 'black', z=z, bevel=0.003)
+    box(x - 0.004, y - 0.004, w + 0.008, d + 0.008, 0.012, 'red', z=z + h, bevel=0.002)
+    box(x + 0.012, y + 0.012, w - 0.024, d - 0.024, 0.003, 'black', z=z + h + 0.0115, bevel=0)
+    for q in (0.006, h - 0.013):
+        box(x + 0.003, y + d - 0.002, w - 0.006, 0.0035, 0.007, 'white', z=z + q, bevel=0)
+
+
+def three_legs(x, y, h=0.075):
+    """A low three-legged stool."""
+    for t in (0.5, 2.6, 4.7):
+        rod((x + 0.036 * math.cos(t), y + 0.036 * math.sin(t), 0), (x + 0.02 * math.cos(t), y + 0.02 * math.sin(t), h), 0.0065, 'woodup')
+    lathe(x, y, [(0.036, 0), (0.042, 0.006), (0.04, 0.013), (0.02, 0.010)], 'wood', h - 0.004, n=16)
+
+
+@model('goldsmith', 2, 2, uneven=0.6)
+def goldsmith():
+    # one strong-room, one yard, one door: whoever comes in or goes out is seen
+    wall = 'plasterwarm'
+    block(1.16, 1.76, 0.12, 0.12, 0.47, wall)
+    block(1.44, 1.76, 0.12, 0.12, 0.47, wall)
+    block(1.16, 1.76, 0.40, 0.12, 0.09, wall, z=0.40)
+    doorway(1.28, 1.88, 0.16, 0.38)
+    walls(0.12, 0.14, 1.76, 0.54, 0.54, wall, thick=0.10, door=(0.26, 0.15, 0.34), windows=((0.9, 0.42), (1.36, 0.42)), shut=True)
+    low_wall(0.12, 0.64, 0.09, 1.24, 0.34, wall)
+    low_wall(1.79, 0.64, 0.09, 1.24, 0.34, wall)
+    low_wall(0.12, 1.79, 1.05, 0.09, 0.32, wall)
+    low_wall(1.55, 1.79, 0.33, 0.09, 0.34, wall)
+    stain(1.06, 1.24, 0.17, 0.14, 'charcoal', 0.7)
+    with fragile():
+        for x, h in ((0.62, 0.36), (1.16, 0.35), (1.70, 0.36)):
+            rod((x, 1.04, 0), (x, 1.04, h + 0.03), 0.013, 'woodup')
+        rod((0.56, 1.04, 0.355), (1.76, 1.04, 0.355), 0.010, 'wood')
+        for a, b in ((0.58, 1.17), (1.15, 1.74)):
+            sheet([(a, 0.69, 0.47), (b, 0.69, 0.47), (b - 0.01, 1.07, 0.367), (a + 0.01, 1.075, 0.364)], 'linen', 0.005, 14, 0.035, 0.004, 2)
+    with item():
+        # the roof of the strong-room: a mat and reeds, nothing that invites a climb
+        mat_on_roof(0.5, 0.29, 0.62, 0.26, 0.54)
+        rod((1.36, 0.33, 0.566), (1.68, 0.36, 0.566), 0.027, 'reedx', n=12)
+        # stringing a collar on a yellow sheet
+        low_table(0.30, 1.15, 0.24, 0.14)
+        box(0.312, 1.162, 0.216, 0.116, 0.003, 'yellow', z=0.088, bevel=0)
+        broad_collar(0.42, 1.205, 0.05, 0.0915)
+        three_legs(0.43, 1.06)
+        for i, m in enumerate(('turquoise', 'red', 'blue')):
+            bowl(0.29 + 0.044 * i, 1.335, 0.019, 'potpale', full=m)
+        # beating a plate on a black block
+        lathe(0.80, 1.28, [(0.066, 0), (0.07, 0.01), (0.062, 0.062), (0.05, 0.066)], 'black', n=9, smooth=False)
+        lathe(0.80, 1.28, [(0.050, 0), (0.052, 0.003), (0.050, 0.0045)], 'gold', 0.065, n=13, smooth=False)
+        ball(0.90, 1.34, 0.017, 0.018, 'basalt', n=9)
+        # the bowl of fire, tongs and pipe
+        lathe(1.07, 1.24, [(0.026, 0), (0.022, 0.03), (0.046, 0.066), (0.052, 0.072), (0.042, 0.068), (0.03, 0.05)], own('firedclay'), n=18)
+        chips(1.07, 1.24, 0.04, 0.008, 26, 0.017, 'charcoal', z=0.058, flat=0.8, squash=1.0)
+        embers(1.07, 1.24, 0.062, 0.026, 8, 0.008)
+        rod((1.13, 1.33, 0.006), (1.27, 1.30, 0.006), 0.0045, 'copper', n=5)
+        pipe((1.13, 1.38, 0.007), (1.31, 1.36, 0.007))
+        three_legs(1.20, 1.17)
+        # weighing: rings in one pan, a weight in the other
+        balance(1.56, 1.22, h=0.39, left=lambda x, y, z: gold_rings(x, y, 6, z), right=lambda x, y, z: ball(x, y, z + 0.016, 0.02, 'copper', ry=0.015, rz=0.016, n=10))
+        gold_rings(1.70, 1.38, 9)
+        gold_rings(1.655, 1.41, 5)
+        gold_rings(1.735, 1.425, 3)
+        # finished work, set out for the count
+        low_table(0.28, 1.42, 0.52, 0.15, 0.07)
+        broad_collar(0.36, 1.495, 0.052, 0.0865)
+        broad_collar(0.49, 1.50, 0.046, 0.0865)
+        turned([(0.60, 1.48, 0.083, 0.95), (0.67, 1.51, 0.083, 0.75)], EWER, 'gold', 16)
+        turned([(0.745, 1.48, 0.083, 0.55)], BASIN, 'gold', 18)
+        black_box(0.86, 1.43)
+        black_box(1.0, 1.46, 0.10, 0.07, 0.05)
+    with working():
+        person(0.43, 1.07, 'stool', 's', wear='kilt')
+        person(0.69, 1.30, 'hammer', 'e', wear='kilt')
+        person(1.20, 1.18, 'stool', 160, wear='kilt')
+    smoke(1.07, 1.24, 0.09, 0.3)

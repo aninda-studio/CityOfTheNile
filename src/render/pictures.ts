@@ -283,16 +283,19 @@ export function isBusy(b: Building, worksHands: number): boolean {
 
 const NOT_IDLE: readonly PictureState[] = ['work', 'hurt', 'site0', 'site1', 'site2', 'site3'];
 
-/** The files without which a building cannot be shown as it stands: its picture, what is laid over it, its shadow. */
+/**
+ * The files without which a building cannot be shown as it stands: its picture, what is laid over it, its
+ * shadow, and what tells the people who walk there whether they are behind it.
+ */
 export function filesNow(files: LookFiles, state: PictureState): string[] {
   const out = [files.body[state], state === 'idle' ? files.body.work : undefined];
-  out.push((state === 'idle' ? files.low : files.low2) ?? undefined);
+  out.push((state === 'idle' ? files.low : files.low2) ?? undefined, files.front ?? undefined);
   return out.filter((address) => address !== undefined);
 }
 
 /** Every file of a look. */
 export function filesAll(files: LookFiles): string[] {
-  const out = [files.body.idle, files.low ?? undefined];
+  const out = [files.body.idle, files.low ?? undefined, files.front ?? undefined];
   for (const state of NOT_IDLE) out.push(files.body[state]);
   out.push(files.low2 ?? undefined);
   return out.filter((address) => address !== undefined);

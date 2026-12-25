@@ -89,14 +89,10 @@ def _skin(down_to):
     k = _inset(z0)
     x0, y0, x1, y1 = PX + k, PY + k, PX + SIDE - k, PY + SIDE - k
     h = TALL - z0
-    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (CX, CY, TALL)]
-    eps = 0.02
-    v = [(x0 + eps, y0 + eps, z0), (x1 - eps, y0 + eps, z0), (x1 - eps, y1 - eps, z0), (x0 + eps, y1 - eps, z0), (CX, CY, TALL - eps * 1.2)]
-    mesh(v, [(0, 1, 2, 3), (0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], 'joint', name='under')
     st = Stones(TURA, 'skin')
     rows = [hh for z, hh in _giza_courses() if z >= z0 - 0.03]
     lean = SIDE / 2 - k
-    ringed(st, x0, y0, x1, y1, z0, h, lean - 0.004, rows, 'swe', length=0.17, gap=0.0012, rough=0.0016, deep=0.022)
+    smooth_body(TURA, x0, y0, x1, y1, z0, h, lean - 0.004, rows, length=0.22, wave=0.0015, salt='giza')
     if z0 > 0.05:       # below the finished part the casing is still going on: a broken edge
         q = 0.2
         zz = z0 - q
@@ -144,11 +140,7 @@ def _small_pyramid(x, y, s, h, built, white, salt, mean=0.055):
     if white > 0:
         z0 = h * (1 - white)
         k = z0 * slope
-        v = [(x + k + .012, y + k + .012, z0), (x + s - k - .012, y + k + .012, z0), (x + s - k - .012, y + s - k - .012, z0), (x + k + .012, y + s - k - .012, z0), (x + s / 2, y + s / 2, h - 0.012)]
-        mesh(v, [(0, 1, 2, 3), (0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], 'joint', name='under')
-        st = Stones(TURA, f'skin{salt}')
-        ringed(st, x + k, y + k, x + s - k, y + s - k, z0, h - z0, s / 2 - k - 0.003, courses(h - z0, mean * 1.1, f'w{salt}', 0.25), 'swe', length=0.13, gap=0.0012, rough=0.0016, deep=0.014)
-        st.lay()
+        smooth_body(TURA, x + k, y + k, x + s - k, y + s - k, z0, h - z0, s / 2 - k - 0.003, courses(h - z0, mean * 1.1, f'w{salt}', 0.25), length=0.16, wave=0.001, salt=salt)
     stage.mass(x, y, s, s, h * built, True)
 
 
@@ -178,13 +170,12 @@ def _platform(paved):
     with stage.paving():
         terrain(0.12, 0.1, 9.98, 9.95, lambda x, y: 0.012 + 0.002 * swell(x, y, 0.3, 8), lambda x, y: (np.where(swell(x, y, 0.5, 9) > 0.1, 1, 0), ('bedrock', 'pave2')), 0.2)
         if paved > 0:
-            st = Stones(PAVE + ('tura2',), 'pavement')
-            o = 0.34
-            floor(st, PX - o, PY + SIDE - 0.05, PX + SIDE + o, PY + SIDE + o, 0.012, 0.012, 0.17, 0.002, 0.002, part=1)
+            o, light = 0.34, ('pave1', 'tura2')
+            slabs(light, PX - o, PY + SIDE - 0.05, PX + SIDE + o, PY + SIDE + o, 0.012, 0.15)
             if paved >= 1:
-                floor(st, PX - o, PY, PX + 0.05, PY + SIDE - 0.05, 0.012, 0.012, 0.17, 0.002, 0.002)
-                floor(st, PX + SIDE - 0.05, PY, PX + SIDE + o, PY + SIDE - 0.05, 0.012, 0.012, 0.17, 0.002, 0.002)
-            st.lay()
+                slabs(light, PX - o, PY, PX + 0.05, PY + SIDE - 0.05, 0.012, 0.15)
+                slabs(light, PX + SIDE - 0.05, PY, PX + SIDE + o, PY + SIDE - 0.05, 0.012, 0.15)
+                slabs(light, PX - o, PY - o, PX + SIDE + o, PY, 0.012, 0.15)
 
 
 def _stone_wall(x, y, w, d, h=0.17, salt=0):
@@ -211,12 +202,12 @@ def _upper_temple(k, roofed):
     t = 0.13
     with stage.paving():
         box(TX, TY, TW, TD, 0.014, 'pave1', bevel=0)
-        cx0, cy0, cx1, cy1 = TX + 0.5, TY + 0.3, TX + TW - 0.2, TY + TD - 0.3
+        cx0, cy0, cx1, cy1 = TX + 0.38, TY + 0.13, TX + TW - 0.13, TY + TD - 0.13
         bs = Stones(('basalt',), 'basalt')
         floor(bs, cx0, cy0, cx1, cy1, 0.014, 0.01, 0.12, 0.002, 0.0025)
         bs.lay()
     walls_at = [(TX, TY, TW, t), (TX, TY + TD - t, TW, t), (TX, TY + t, t, TD - 2 * t), (TX + TW - t, TY + t, t, TD / 2 - t - 0.17), (TX + TW - t, TY + TD / 2 + 0.17, t, TD / 2 - t - 0.17),
-                (TX + 0.36, TY + t, 0.1, TD - 2 * t)]
+                (TX + 0.28, TY + t, 0.1, TD - 2 * t)]
     rows = courses(TH, 0.085, 'temple', 0.25)
     n, z = [], 0
     for r in rows:
@@ -233,48 +224,44 @@ def _upper_temple(k, roofed):
         floor(st, x + 0.004, y + 0.004, x + w - 0.004, y + d - 0.004, h - 0.01, 0.014, 0.13, 0.002, 0.002)
         stage.mass(x, y, w, d, h, True)
     st.lay()
-    if k > 0.6:     # the pillars, square and thick, a double row on the side of the pyramid
+    if k > 0.6:     # the pillars, square and thick, all round the court, a second row on the side of the pyramid
         rs = Stones(ROSE, 'pillars')
-        r = 0.052
-        spots = []
-        for i in range(6):
-            x = cx0 + 0.06 + (cx1 - cx0 - 0.12) * i / 5
-            spots += [(x, cy0 + 0.05), (x, cy1 - 0.05)]
-        for j in range(1, 8):
-            y = cy0 + 0.05 + (cy1 - cy0 - 0.1) * j / 8
-            spots += [(cx0 + 0.06, y), (cx1 - 0.06, y)]
-        for j in range(5):
-            spots.append((TX + 0.52 - 0.02, cy0 + 0.2 + 0.26 * j))
+        g = 0.09        # the walk behind them
+        spots = [(cx0 + g + (cx1 - cx0 - 2 * g) * i / 5, y) for i in range(6) for y in (cy0 + g, cy1 - g)]
+        spots += [(x, cy0 + g + (cy1 - cy0 - 2 * g) * j / 9) for j in range(1, 9) for x in (cx0 + g, cx1 - g)]
+        spots += [(TX + 0.21, cy0 + 0.2 + 0.2 * j) for j in range(6)]
         for x, y in spots:
-            rs.block(x, y, 0.02, r * 1.7, r * 1.7, TH - 0.09, 0, 0.002)
+            rs.block(x, y, 0.02, 0.066, 0.066, TH - 0.09, 0, 0.002)
         rs.lay()
-    if roofed:      # the roof over the walk behind the pillars, open to the sky over the court
-        rf = Stones(PAVE + ('tura2',), 'roof')
-        z = TH - 0.035
-        for a in ((TX + 0.02, TY + 0.02, cx0 + 0.13, TY + TD - 0.02), (cx0 + 0.13, TY + 0.02, TX + TW - 0.02, cy0 + 0.11), (cx0 + 0.13, cy1 - 0.11, TX + TW - 0.02, TY + TD - 0.02), (cx1 - 0.12, cy0 + 0.11, TX + TW - 0.02, cy1 - 0.11)):
-            floor(rf, *a, z, 0.045, 0.2, 0.002, 0.002)
-        rf.lay()
+        if roofed:      # the roof over the walk behind the pillars; the court itself is open to the sky
+            z, r = TH - 0.05, g + 0.035
+            for a in ((TX + 0.02, TY + 0.02, cx0 + r, TY + TD - 0.02), (cx0 + r, TY + 0.02, TX + TW - 0.02, cy0 + r), (cx0 + r, cy1 - r, TX + TW - 0.02, TY + TD - 0.02), (cx1 - r, cy0 + r, TX + TW - 0.02, cy1 - r)):
+                slabs(('pave1', 'tura2'), *a, z, 0.17, 0.04, 'tura2')
+            with core():        # slits that let light into the rooms behind
+                for j in range(5):
+                    box(TX + 0.2, TY + 0.3 + 0.34 * j, 0.05, 0.1, 0.004, 'dark', z=TH - 0.008, bevel=0)
 
 
 def _causeway(k):
     """The covered way that comes up from the river temple, with the slit in its roof: a short piece of its 825 m."""
-    x0, y0 = TX + TW - 0.02, TY + TD / 2
-    x1 = 11.98
+    x0, y0, x1 = TX + TW - 0.01, TY + TD / 2, 11.98
     if k <= 0:
         return
-    long, wide = (x1 - x0) * k, 0.36
-    dy = -0.1
-    st = Stones(TURA + PAVE, 'causeway')
-    h = 0.34 if k >= 1 else 0.12
-    for q in (-1, 1):
-        a, b = (x0, y0 + q * wide / 2), (x0 + long, y0 + q * wide / 2 + dy * k)
-        t = 0.05
-        p = [(a[0], a[1] + t, 0), (b[0], b[1] + t, 0), (b[0], b[1] + t, h), (a[0], a[1] + t, h)]
-        solid(a[0], min(a[1], b[1]) - t * 0.4, b[0], max(a[1], b[1]) + t * 0.4, 0, h - 0.01, 0, 'joint')
-        face(st, *p, [1, 0.9, 1.1], length=0.12, gap=0.002, rough=0.002, deep=0.05)
+    tone = Stones(('tura2', 'pave1'), 'causeway')
+    for q, y in ((-1, y0 - 0.16), (1, y0 + 0.16)):
+        h = 0.36 if k >= 1 else 0.13
+        long = x1 - x0 if k >= 1 else (x1 - x0) * min(1, 0.3 + k)
+        n = max(1, round(long / 0.1))
+        for i in range(n):
+            for j in range(3 if k >= 1 else 1):
+                tone.block(x1 - long * (i + 0.5) / n, y, h / (3 if k >= 1 else 1) * j, long / n - 0.002, 0.06, h / (3 if k >= 1 else 1) - 0.002, 0, 0.002)
+        stage.mass(x1 - long, y - 0.03, long, 0.06, h, True)
         if k >= 1:
-            st.block((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - q * 0.05, h - 0.01, long, wide / 2 - 0.01, 0.03, 0, 0.002, 'pave1')
-    st.lay()
+            for i in range(3):
+                tone.block(x0 + (x1 - x0) * (i + 0.5) / 3, y - q * 0.055, h, (x1 - x0) / 3 - 0.002, 0.17, 0.035, 0, 0.002)
+    tone.lay()
+    if k >= 1:
+        box(x0, y0 - 0.15, x1 - x0, 0.3, 0.2, 'dark', bevel=0)
 
 
 def _ramp_line(z_top):

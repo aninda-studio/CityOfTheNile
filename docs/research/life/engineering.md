@@ -102,7 +102,124 @@ Marks after every point: [n] attested in source n; [n, inferred] drawn from a so
   stood on mounds, faced with stone against waves [10, p. 305]; a dry course 15 cm above the soil [8].
 - Buildings need upkeep every year [3].
 
-## 2. Roofs and openings (to come)
+## 2. Roofs and openings
+
+### 2.1 Flat roofs: how far they reach
+
+| Roof | Clear width | Beams | On the beams | Source |
+|---|---|---|---|---|
+| Royal tombs, Dynasty 1 | up to 5.8 m | squared timber, about 28x18 cm | boards, then palm-leaf mats | [1, p. 17-18] |
+| Tomb at Saqqara, Dynasty 1 | 3.15 m | timbers 30 cm apart, middle to middle | heavy planks laid across | [21, p. 77] |
+| Small graves there | 1.1-1.6 m | 9-12 cm thick | planks 5-10 cm, then a mat | [20, p. 134] |
+| Houses, Kahun, Dynasty 12 (m7) | longest beam 2.4-2.7 m | one log found: 30x30 cm, 2.44 m long | poles across, bundles of straw or reeds lashed on, mud above and below | [17, p. 6, 8] [16, p. 23] |
+| Houses, Amarna (after m8) | 1.75 and 3.35 m without a column; 4 m with one | not found | poles 2-3 cm thick, side by side, tied with rope; mud, or one layer of brick; about 15 cm in all | [4, p. 147-154] |
+| Workmen's houses, Amarna | the wide room has a post | poles and sticks crosswise | twigs or mats, then 10-25 cm of mud | [18, p. 115] |
+
+- **Rule for the game:** no room is wider than 3 m (0.65 tile) without a post, a column or a cross wall. Long and narrow
+  is right, wide and open is wrong [4] [16] [17, inferred].
+- Village timber is the palm: whole trunks side by side, or split trunks with the flat side down, a stout one and
+  a thin one in turn [1, p. 17-20]. Palm ribs and mud make fences and light roofs [1, p. 9-10].
+- Beams longer than 3 m are the king's and the great houses' [1, p. 17-18, inferred].
+- Slope: draw house roofs level. No fall was ever measured. A farm handbook asks 1 in 10 for mud roofs, and only
+  in dry countries [25, table 5.10].
+- Spouts: none known on houses [4] [16] [17]. Stone temples of Dynasty 20 have them, some shaped as the front
+  half of a lion [18, p. 242, 358]. Leave them off every house.
+- Parapet: the clay model houses of m6 and m7 have a low wall round the roof [19, p. 15-17]. Its height: 0.4 to 0.9 m [guess].
+- Light: the roof of the middle room may stand "a metre or less" higher than the others, with small windows
+  under it (Amarna) [4, p. 147].
+
+**How many people a roof bears** (persons for each square metre; 15 cm of mud on top, which weighs 275 kg on each
+square metre) [inferred: worked out from the strength of palm wood [22] and acacia [23] and the weight of dry mud
+brick [24]; working stress one fifth and one sixth of the breaking stress]
+
+| Beams | Width 2.0 m | 2.5 m | 3.0 m | 3.5 m |
+|---|---|---|---|---|
+| Whole palm trunk 20 cm, every 50 cm | crowd | crowd | crowd | 7 |
+| Split palm trunk 20 cm, every 30 cm | crowd | 4 | 2 | falls sooner or later |
+| Acacia pole 10 cm, every 30 cm | crowd | crowd | 4 | 2 |
+| Acacia pole 10 cm, every 50 cm | 7 | 3 | 1 | falls |
+
+- "Crowd" = more than people can stand. So a household may sit, sleep, cook and dry fruit on any roof up to
+  3 m wide. A grain silo or a stack of brick may not stand on it, except over a wall.
+
+### 2.2 Brick vaults
+
+| Time | What | Clear width | Source |
+|---|---|---|---|
+| End of Dynasty 1 (after m3) | first leaning vaults, over small graves | 0.90 m, 0.43 m high, 1.44 m long | [21, p. 98, 102] |
+| Dynasty 3 (m4) | true arch in a tomb, pebbles between the outer ends of the bricks | small | [1, p. 71-72] |
+| Dynasty 6 (m6) | long vaulted passages in tombs | not given | [1, p. 72] |
+| Dynasty 12 (m7) | now and then a whole room; cellars | cellar 1.02 m | [17, p. 8] [16, p. 24] |
+| Dynasty 19 (after m8) | rows of temple stores, four rings of brick | 3.7 m, some 4.9 m; 4.6 m high | [1, p. 72] |
+
+- No vault in m1 to m3. In m4 to m6 only in tombs. In m7 and m8 also over a cellar, a store or one narrow room.
+- **Built without a wooden frame** (watched in Upper Egypt, 1941) [8]:
+  1. two side walls, and one end wall that is higher;
+  2. the curve is drawn on the end wall in mud, by eye: taller than a half circle;
+  3. thin bricks (25x15x5 cm, extra straw, two finger grooves) are pressed on edge against that wall, from both sides up;
+  4. each ring leans back on the one before; at the foot the vault is six bricks long when at the top it is one;
+  5. the ends of the bricks touch dry, with chips of stone or pot in the gaps outside.
+- Crew: two masons on a plank and one boy who throws the bricks up. A room 3 m wide took a day and a half [8].
+- Bricks for each metre of length: 152 (1.5 m wide), 204 (2 m), 272 (2.5 m), 340 (3 m) [8]. Safe width in a
+  house 2.5 m, the most 3 m [8].
+- Every doorway that still stood at Kahun had a half-round arch of two rings of brick on edge, with limestone chips as
+  wedges [17, p. 8].
+
+### 2.3 Doors
+
+| Door | Width | Height | Source |
+|---|---|---|---|
+| Gates in a tomb, Dynasty 1 | 0.95-1.05 m | 1.90-2.15 m | [21, p. 101] |
+| Kahun house, arched (m7) | 1.07 m | not kept | [16, p. 23] |
+| Amarna, stone doorways of a rich house | 0.70 m | 1.88 m | [18, p. 108] |
+
+- **Draw every brick house from m3 on with a door 0.7 to 1.05 m wide and 1.9 to 2.1 m high** (0.15-0.23 x
+  0.41-0.46 tile) [18] [21, inferred].
+- Sill: stone or wood, most often brick, a step up from the lane [18, p. 115].
+- Leaf: planks on a pivot, never on hinges. The foot turns in a hole in the sill or in a stone socket; pieces of
+  old sandal were put under it to take up the wear [16, p. 24].
+- Lock: a sliding bolt, drawn from outside with a string through a hole; a heavy bar inside at night
+  [16, pl. IX.21] [18, p. 115].
+- Great houses: a half-round stone lintel and a door-keeper's room beside the entrance (m7) [17, p. 6].
+- Doors of houses that face each other across a lane are never opposite (Amarna, workmen's village) [18, p. 111-115].
+- Poor houses and all of m1 and m2: a mat, rolled up under the lintel by day (`docs/research/visual/homes-food.md`).
+
+### 2.4 Windows
+
+- Few, small and high, close under the roof [4, p. 148] [18, p. 115]. In the clay houses of m6 and m7: at the side in 22,
+  at the back in 19, beside the door in only 5 [19, p. 19].
+- Size: 30 x 30 cm lights a large room in Egypt [26, p. 21]. Upper rooms may have larger ones [19, p. 19].
+- Closed with upright bars or crossed bars [19, p. 19]; at Amarna also with grilles of stone or mud: four in the middle
+  room of one house [4, p. 147, 156]. No glass, no shutters seen from the lane [guess].
+
+### 2.5 Wind catchers
+
+- What it is: a hood on the roof, open to the north wind, with a sloping top; it sends the air down into the room.
+- From when: the clay model houses of Dynasties 9 to 12, usually two side by side [19, p. 15-17]. So m6 and later. Nothing
+  earlier was found.
+- In m8: a pair on the roof of a rich man's country house, turned to the front and probably to the north [18, p. 22-25].
+- Never on a hut or a workman's house [guess].
+
+### 2.6 Stairs and ladders
+
+- Brick stair (Amarna): rise 20 cm, going 30 cm; the lower steps solid, the upper ones on poles let into the
+  side walls, a cupboard underneath [18, p. 115].
+- Kahun: two flights with a turn, 64 to 71 cm wide, five or six steps in each [16, p. 23]. Together 2.0 to 2.4 m,
+  one storey [16, inferred]. One flight of 11 steps is 3.3 m long (0.7 tile).
+- Where: inside, in houses of four or five rooms (m7) [17, p. 8]. Outside, up one side wall of the court, in the clay
+  models: twice as often on the left as on the right when you face the house [19, p. 19]; one Amarna house had it on
+  the north side [4, p. 148]. Many small houses have none.
+- Ladders: two men stand on two ladders at the tops of tall silos (tomb painting under Thutmose III, m8) [18, p. 128].
+  Rungs 25 to 30 cm apart [guess: a man's step].
+
+### 2.7 Posts and columns in houses
+
+- Kahun (m7): mostly wood, eight-sided, about 25 cm thick, on a flat round stone 51 to 61 cm wide that sinks 7.5 cm
+  narrower to its top; 1.57 or 2.1 m from middle to middle (3 or 4 cubits) [16, p. 23-24] [17, p. 6].
+- Round the stone water basin of a great house stood twelve columns [17, p. 7].
+- Poor house: a palm trunk 2.1 m high, coated with mud, its top cut to hold the beam, on a block of stone (Amarna)
+  [18, p. 115].
+
 ## 3. Stone building (to come)
 
 ## 4. Water works
@@ -182,6 +299,32 @@ Marks after every point: [n] attested in source n; [n, inferred] drawn from a so
     Ancient Egypt Research Associates 2014. Opened 25 December 2026. Excavation team's report.
 15. K. W. Butzer, *Early Hydraulic Civilization in Egypt*, University of Chicago Press 1976.
     Opened 25 December 2026. Scholarly book (free PDF of the university).
+16. W. M. Flinders Petrie, *Kahun, Gurob, and Hawara*, Kegan Paul, London 1890.
+    https://archive.org/details/cu31924028675399. Opened 25 December 2026. Excavation report.
+17. W. M. Flinders Petrie, *Illahun, Kahun and Gurob*, D. Nutt, London 1891.
+    https://archive.org/details/cu31924086199514. Opened 25 December 2026. Excavation report.
+18. A. Badawy, *A History of Egyptian Architecture: The Empire*, University of California Press 1968.
+    https://archive.org/details/Badawy1968. Opened 25 December 2026. Scholarly book.
+19. W. M. Flinders Petrie, *Gizeh and Rifeh*, British School of Archaeology in Egypt, London 1907.
+    https://archive.org/details/gizeh-and-rifeh. Opened 25 December 2026. Excavation report (clay model houses).
+20. W. B. Emery, *Great Tombs of the First Dynasty* II, Egypt Exploration Society, London 1954.
+    https://archive.org/details/EXCMEM46. Opened 25 December 2026. Excavation report.
+21. W. B. Emery, *Great Tombs of the First Dynasty* III, Egypt Exploration Society, London 1958.
+    https://archive.org/details/EXCMEM47. Opened 25 December 2026. Excavation report.
+22. S. Amirou, A. Zerizer, A. Pizzi, "Investigation of Chemical, Physical and Mechanical Properties of Algerian Date
+    Palm Wood", *Materials Testing* 2014, doi 10.3139/120.110548. Only the abstract could be opened (25 December
+    2026, in the French open archive HAL). Peer-reviewed: palm trunk breaks in bending at 35 N/mm2.
+23. J. Alam and others, "Effect of waterlogged condition on wood properties of *Acacia nilotica*", *Bangladesh
+    Journal of Scientific and Industrial Research* 50(2), 2015, p. 71-76.
+    https://banglajol.info/index.php/BJSIR/article/view/24347. Opened 25 December 2026. Peer-reviewed: 117-127 N/mm2.
+24. J. Trzcinski and others, "Preliminary report on engineering properties ... of ancient mud bricks from Tell
+    el-Retaba", *Studia Quaternaria* 33, 2016, p. 47-56.
+    https://www.czasopisma.pan.pl/Content/103416/PDF/s_047_056_opt.pdf. Opened 25 December 2026. Peer-reviewed:
+    ancient bricks weigh 1.68-1.75 t a cubic metre.
+25. FAO, *Farm structures in tropical climates*, 1986, chapter 5, table 5.10.
+    https://www.fao.org/4/s1250e/S1250E0l.htm. Opened 25 December 2026. Engineers' handbook.
+26. W. M. Flinders Petrie, *Tell el Amarna*, Methuen, London 1894.
+    https://archive.org/details/tellelamarna00petr. Opened 25 December 2026. Excavation report.
 
 ## Not found
 

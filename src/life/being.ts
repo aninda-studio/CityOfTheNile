@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Somebody: a person, a beast or a boat with a place, a heading, an act, a temper and needs of its own. What
+// it does next its company says (company.ts); how it moves is the business of walk.ts and flight.ts.
+import type { Building } from '../core/types';
+import type { Clock } from './clock';
+import type { Company } from './company';
+import { type Ids, NO_ACT } from './ids';
+import type { Kind } from './kinds';
+import { Needs } from './needs';
+import type { Door } from './places';
+import { Dice, lean, scatter, seedOf } from './scatter';
+import type { Row, Step } from './steps';
+import type { ActRef, BodyRef } from './types';
+import { Route } from './ways';
+
+/** What stays the same in somebody all their life: 0 to 1 each, 0.5 for the ordinary. */
+export interface Temper {
+  /** How near it lets others come, who goes first. */
+  bold: number;
+  /** How long it lies, how soon it is up. */
+  lively: number;
+}
+
+/** A row of steps under way, and the step at which it was interrupted. */
+export interface Going {
+  row: Row;
+  step: Step | null;
+}
+
+/** The parts of a `go`: out by the door one is behind, along the way, in by the door of the goal. */
+export const Leg = { Sill: 0, Out: 1, Way: 2, Door: 3, In: 4 } as const;
+
+export class Being {
+  x = 0;
+  y = 0;
+  z = 0;
+  heading = 0;
+  pitch = 0;
+  roll = 0;
+  speed = 0;
+  sunk = 0;
+
+  readonly dice: Dice;
+  readonly temper: Temper;
+  readonly needs: Needs;
+  /** Its size against the model, and its own pace on level ground, tiles a second. */
+  size: number;
+  pace: number;
+  /** Which name it has in its company: `cow`, `herdsman`, `mother`; and the how-manieth of these it is. */
+  readonly role: string;
+  readonly n: number;
+  /** Its own hour of the day, or that of its company. */
+  clock: Clock;
+
+  // --- what is seen of it
+  body: BodyRef | null = null;
+  act: ActRef = NO_ACT;
+  actName = 'stand';
+  phase = 0;
+  from: ActRef = NO_ACT;
+  fromPhase = 0;
+  mix = 0;
+  load: BodyRef | null = null;
+  tool: BodyRef | null = null;
+  colours: [number, number, number, number] = [0x8a6a4c, 0x1c1712, 0xe4dcc8, 0xc8bfa8];
+  pied = 0;
+  /** Indoors, or not on the map: nobody sees it and it takes no room. */
+  hidden = false;
+  /** On the wing. */
+  air = false;
+
+  // --- what it is about
+  readonly rows: Going[] = [];
+  step: Step | null = null;
+  /** Seconds since the step began, and the hour of its clock at which it ends (days counted in), if it has one. */
+  stepTime = 0;
+  stepHour = 0;
+  /** Whether the last step went as wanted. */
+  arrived = true;
+  leg: number = Leg.Way;
+  readonly route = new Route();
+  /** The door it is behind, and that of the building it is going into. */
+  door: Door | null = null;
+  doorOf: Building | null = null;
+  enter: Door | null = null;
+  /** What it walks with when it bears something: `head`, `shoulder`, `pole2`. */
+  bearing = '';
+  /** Where it will stand or stands: nobody else chooses this spot. */
+  claimX = -9;
+  claimY = -9;
+  /** Goes a little beside the middle of every way, always to the same side, so that a street is not one file. */
+  laneX = 0;
+  laneY = 0;
+  /** How frightened: 0 not, 1 has lifted its head, 2 goes, 3 flees. */
+  alarm = 0;
+  calmIn = 0;
+  /** It is leaving for good; and it has left. */
+  leaving = false;
+  gone = false;
+
+  // --- kept for the engine
+  /** Whether it was in sight when it last lived on, and the time it is owed since. */
+  seen = false;
+  owed = 0;
+  /** Steps that are done at once because the town is just being opened: nobody has seen anything yet. */
+  skips = 0;
+  spins = 0;
+  aside = 0;
+  stuck = 0;
+  squeeze = 0;
+  turning = 0;
+  trodden = -1;
+  since = 0;
+  flightTime = 0;
+  coming = false;
+  readonly rank: number;
+
+  constructor(
+    /** For a tap and for the card: above 0, never the same twice. */
+    readonly who: number,
+    readonly kind: Kind,
+    readonly company: Company,
+    readonly seed: number,
+    role: string,
+    n: number,
+  ) {
+    this.role = role;
+    this.n = n;
+    this.dice = new Dice(seed);
+    this.temper = { bold: scatter(seed, 1), lively: scatter(seed, 2) };
+    this.needs = new Needs(seed);
+    const [small, large] = kind.size;
+    this.size = small + (large - small) * Math.max(0, Math.min(1, 0.5 + lean(seed, 3) * 0.22));
+    this.pace = kind.pace * (1 + lean(seed, 4) * 0.12);
+    this.rank = scatter(seed, 5);
+    this.clock = company.clock;
+  }
+
+  /** The hour of its day, 0 to 24. */
+  get hour(): number {
+    return this.clock.hour;
+  }
+
+  get length(): number {
+    return this.kind.length * this.size;
+  }
+
+  get breadth(): number {
+    return this.kind.breadth * this.size;
+  }
+
+  /** A number that says how much room it is given: half its length and half its breadth, taken together. */
+  get room(): number {
+    return (this.kind.length + this.kind.breadth) * 0.25 * this.size;
+  }
+
+  distanceTo(x: number, y: number): number {
+    return Math.hypot(x - this.x, y - this.y);
+  }
+
+  /**
+   * Takes something up: a load, and the act it walks with while it bears it (`head`, `shoulder`, `hands`,
+   * `yoke`). Loads that nobody has made yet are not seen, but the walk is that of a bearer.
+   */
+  carry(thing: string, walk: string): void {
+    this.load = this.company.town.ids.thingFor(thing, this.body);
+    this.bearing = walk;
+  }
+
+  /** Puts down what it bears. */
+  putDown(): void {
+    this.load = null;
+    this.bearing = '';
+  }
+
+  /** Takes a tool in hand, or puts it away with an empty name. */
+  hold(tool: string): void {
+    this.tool = tool ? this.company.town.ids.thingFor(tool, this.body) : null;
+  }
+
+  /** Begins an act; the one before is still seen for a third of a second. */
+  doAct(name: string, ids: Ids): void {
+    if (name === this.actName) return;
+    this.actName = name;
+    const body = this.bodyFor(name, ids);
+    const act = ids.actOf(body, name);
+    if (body !== this.body) {
+      // Another body has other bones: there is nothing to go over from.
+      this.body = body;
+      this.from = act;
+      this.mix = 0;
+    } else if (act !== this.act) {
+      this.from = this.act;
+      this.fromPhase = this.phase;
+      this.mix = 1;
+    } else return;
+    // Two ways of walking go on in step with each other; everything else begins at its beginning.
+    if (!(act.stride > 0 && this.from.stride > 0)) this.phase = act.once ? 0 : scatter(this.seed, 6, act.at);
+    this.act = act;
+  }
+
+  /** The body that is seen while it does an act: the same one as long as it can do it. */
+  private bodyFor(act: string, ids: Ids): BodyRef | null {
+    if (this.body?.acts[act]) return this.body;
+    const early = this.company.town.age <= 2 && this.kind.set === 'people';
+    for (const name of this.kind.bodies) {
+      if (early && ids.has(`early-${name}`)) return ids.bodyOf(`early-${name}`, act);
+      if (ids.has(name)) return ids.bodyOf(name, act);
+    }
+    return null;
+  }
+}
+
+/** The seed of somebody, from that of the company and its place in it. */
+export function seedOfMember(company: number, role: number, n: number): number {
+  return seedOf(company, role, n + 1);
+}

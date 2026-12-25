@@ -3,6 +3,7 @@
 // The buildings of the scene: each is shown by its photograph (what stands, what is laid over it while
 // people work there, its shadow, its smoke, the strip under flood water), or by the old drawing while
 // there is no photograph or it is still on its way. Which photograph is decided in src/render/pictures.ts.
+import type { Texture } from 'pixi.js';
 import { type BuildingSprite, buildingHeight } from '../../art';
 import { seasonOf } from '../../core/calendar';
 import { standsInFlood } from '../../core/map';
@@ -20,6 +21,7 @@ import {
   type SmokePoint,
   stateOf,
 } from '../pictures';
+import type { StandingDepth } from '../live';
 import { damageStep, describeBuilding } from '../sprites';
 import { blankSprite } from './flat';
 import type { SpritePool } from './pool';
@@ -70,6 +72,8 @@ export interface BuildingParts {
   standing: SpritePool;
   shadows: Shadows;
   smoke: Smoke;
+  /** Where what stands is noted for the living who walk behind it, or null when there are none. */
+  depth: StandingDepth | null;
 }
 
 export class BuildingLayer {
@@ -180,10 +184,11 @@ export class BuildingLayer {
     const busy = state === 'idle' && isBusy(b, f.s.labour.worksHands);
     const work = busy && files.body.work ? photos.want(files.body.work) : null;
     const cells = state === 'idle' ? look.low : look.low2;
+    const front = this.p.depth && files.front ? photos.want(files.front) : null;
     const share = cells?.[STRIP[state]] && low ? wetness(flood, f.now, f.o.reducedMotion) : 0;
     // Nobody grinds grain in a flooded yard, and no fire burns there; at the water's edge work goes on.
     const goesOn = share === 0 || standsInFlood(f.ctx.content.buildings[b.type]);
-    const own: Shown = { body, work, low, cells, state, share, goesOn };
+    const own: Shown = { body, work, low, front, cells, state, share, goesOn };
     this.putShadow(files, own, x, y, f.view.tilePx);
     this.putBody(f, b, files, own, x, y);
     if (busy) this.putSmoke(b, look.smoke, goesOn ? 1 : 1 - share, x, y, f.view.tilePx);
@@ -224,18 +229,48 @@ export class BuildingLayer {
     if (share > 0 && cell && low) {
       const wet = this.wetPicture(files, own, cell);
       standing.put(wet.texture, cx + wet.x * k, cy + wet.y * k, k);
+      if (share >= 0.5) this.hide(f, b, files, own, wet.texture, cx, cy, wet.x, wet.y);
     }
     if (share < 1) {
       if (share > 0) this.fading = true;
       standing.put(own.body.texture, cx + box[0] * k, cy + box[1] * k, k).alpha = 1 - share;
+      if (share < 0.5) this.hide(f, b, files, own, own.body.texture, cx, cy, box[0], box[1]);
       const over = files.look.b.work;
-      if (work && over) standing.put(work.texture, cx + over[0] * k, cy + over[1] * k, k).alpha = 1 - share;
+      if (work && over) {
+        standing.put(work.texture, cx + over[0] * k, cy + over[1] * k, k).alpha = 1 - share;
+        if (share < 0.5) this.hide(f, b, files, own, work.texture, cx, cy, over[0], over[1]);
+      }
     }
     const mud = b.stage !== undefined && share === 0 ? (MUD[damageStep(b.hp)] ?? 0) : 0;
     if (mud > 0 && cell && low) {
       const s = f.view.tilePx / files.drawing.small;
       standing.put(low.cell(STRIP[state], cell), cx + cell[2] * s, cy + cell[3] * s, s).alpha = mud;
     }
+  }
+
+  /**
+   * Notes a picture that has just been put down for the living who may stand behind it. (cx, cy) is the
+   * footprint's corner on the screen, (px, py) where the picture begins from there, in its own pixels.
+   */
+  private hide(
+    f: Frame,
+    b: Building,
+    { drawing, look }: LookFiles,
+    { front, state }: Shown,
+    picture: Texture,
+    cx: number,
+    cy: number,
+    px: number,
+    py: number,
+  ): void {
+    const k = f.view.tilePx / drawing.ppt;
+    const cell = look.front?.[state];
+    const s = f.view.tilePx / drawing.small;
+    const sheet =
+      front && cell
+        ? { texture: front.cell(`front-${state}`, cell), x: cx + cell[2] * s, y: cy + cell[3] * s, scale: s }
+        : null;
+    this.p.depth?.building(picture, cx + px * k, cy + py * k, k, { top: cy, north: b.y, h: b.h }, sheet);
   }
 
   private wetPicture(files: LookFiles, own: Shown, cell: Cell) {
@@ -284,7 +319,9 @@ export class BuildingLayer {
     const key = describeBuilding(this.desc, b, this.p.town.pictureIndex(b.type), this.season, flood.wet);
     const d = this.p.standIns.building(this.desc, key);
     const k = px / d.px;
-    this.p.standing.put(d.texture, Math.round(x - d.ox * k), Math.round(y - d.oy * k), k);
+    const [left, top] = [Math.round(x - d.ox * k), Math.round(y - d.oy * k)];
+    this.p.standing.put(d.texture, left, top, k);
+    this.p.depth?.building(d.texture, left, top, k, { top: y, north: b.y, h: b.h }, null);
     this.drawn++;
   }
 }
@@ -294,6 +331,8 @@ interface Shown {
   body: Photo;
   work: Photo | null;
   low: Photo | null;
+  /** The sheet that says how far south each point of the picture stands. */
+  front: Photo | null;
   cells: Readonly<Record<string, Cell>> | undefined;
   state: PictureState;
   /** How far flood water has climbed: 0 dry, 1 wet. */

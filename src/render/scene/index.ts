@@ -5,8 +5,11 @@
 //
 //   1. land and water (src/render/land/)
 //   2. all shadows on the ground, as one layer (shadows.ts)
-//   3. everything that stands: buildings, trees, people and boats, back of the map first (buildings.ts)
-//   4. smoke (smoke.ts)
+//   3. everything that stands: buildings and trees, back of the map first (buildings.ts)
+//   4. the living: people, beasts and boats (living.ts, src/render/live/), hidden by what stands before them
+//   5. smoke (smoke.ts)
+//
+// Until the bodies of the living are there, the old flat figures walk among what stands.
 //
 // It is painted only when something in it has changed, and about thirty times a second while something
 // moves (pace.ts). This file is loaded on its own, PixiJS with it, and only by a browser that knows WebGL 2;
@@ -14,8 +17,10 @@
 import 'pixi.js/unsafe-eval';
 import { Container, WebGLRenderer } from 'pixi.js';
 import type { Building, GameState, MissionDef } from '../../core/types';
+import type { Life } from '../../life/types';
 import type { Actor } from '../actors';
 import type { TileRect, Viewport } from '../camera';
+import type { LiveFigures } from '../live';
 import { loadPicture, PICTURES, PictureStore, pictureSet } from '../pictures';
 import { stepOf, treeFrame } from '../sprites';
 import type { Standing } from '../standing';
@@ -23,6 +28,7 @@ import { BuildingLayer } from './buildings';
 import { tallestOf } from './flat';
 import { FlatLand, type Land } from './flat-land';
 import { SHADOW_RIGHT } from './light';
+import { Living } from './living';
 import { Fingerprint } from './marks';
 import { ChipQueue, Pace } from './pace';
 import { SpritePool } from './pool';
@@ -37,6 +43,9 @@ import { WetPictures } from './wet';
 const SURROUND = 0x241b14;
 /** Bytes of photographs kept on the chip before those shown longest ago are dropped. */
 const PHOTO_BUDGET = 112 * 1024 * 1024;
+
+/** The foot of a tree's trunk: in the middle of its tile, a little above the south edge. */
+const TREE_FOOT = 0.88;
 
 /** The land's own package, once it is there; the old painting of the land stands in for it till then. */
 const LANDS = import.meta.glob<{ createLand?(renderer: WebGLRenderer): Land }>('../land/index.ts', {
@@ -62,12 +71,15 @@ export interface SceneFigures {
   /** Trees and buildings in the last picture, and pictures painted since the scene was opened. */
   standing: number;
   painted: number;
+  /** The living layer's own figures, or null where there is none. */
+  living: LiveFigures | null;
 }
 
 /** Opens a scene below a canvas, or answers null where the page cannot have one. `lost` is called when the chip takes it away. */
 export async function openScene(
   above: HTMLCanvasElement,
   town: Town,
+  life: Life,
   lost: () => void,
 ): Promise<Scene | null> {
   const canvas = document.createElement('canvas');
@@ -101,7 +113,7 @@ export async function openScene(
       // The stores here count their own memory.
       gcActive: false,
     });
-    return new Scene(above, canvas, renderer, town, lost);
+    return new Scene(above, canvas, renderer, town, life, lost);
   } catch (error) {
     console.warn('The map is drawn without the graphics chip.', error);
     return null;
@@ -118,6 +130,7 @@ export class Scene implements Visitor {
     drawn: 0,
     standing: 0,
     painted: 0,
+    living: null,
   };
 
   private readonly root = new Container();
@@ -130,6 +143,7 @@ export class Scene implements Visitor {
   private readonly standIns: StandIns;
   private readonly wet: WetPictures;
   private readonly buildings: BuildingLayer;
+  private readonly living: Living;
 
   private readonly looked = new Fingerprint();
   private readonly area: TileRect = { x0: 0, y0: 0, x1: 0, y1: 0 };
@@ -141,6 +155,8 @@ export class Scene implements Visitor {
   /** Raised when a picture has arrived. */
   private arrived = 0;
   private trees = 0;
+  /** Old flat figures and boats in the last picture. */
+  private walkers = 0;
   private closed = false;
 
   constructor(
@@ -148,6 +164,7 @@ export class Scene implements Visitor {
     private readonly canvas: HTMLCanvasElement,
     private readonly renderer: WebGLRenderer,
     private readonly town: Town,
+    life: Life,
     private readonly lost: () => void,
   ) {
     const chip = {
@@ -157,8 +174,9 @@ export class Scene implements Visitor {
     this.photos = new PictureStore<ImageBitmap, Photo>({
       load: loadPicture,
       make: (picture, address) => {
-        // The sheets of shadows are shown at about their own size and must not run into each other.
-        const texture = pictureTexture(picture, !address.includes('-low'));
+        // The sheets of shadows are shown at about their own size and must not run into each other; those that
+        // say what stands in front hold numbers, which must not be mixed at all.
+        const texture = pictureTexture(picture, !address.includes('-low'), address.includes('-front'));
         chip.upload(texture.source);
         return new Photo(texture);
       },
@@ -168,7 +186,8 @@ export class Scene implements Visitor {
         this.arrived++;
       },
     });
-    this.pace = new Pace(new ChipQueue(renderer.gl as WebGL2RenderingContext));
+    this.living = new Living(renderer, life);
+    this.pace = new Pace(new ChipQueue(renderer.gl as WebGL2RenderingContext), (ms) => this.living.took(ms));
     this.standIns = new StandIns(chip);
     this.wet = new WetPictures(renderer);
     this.land = openLand(renderer);
@@ -182,8 +201,11 @@ export class Scene implements Visitor {
       standing: this.standing,
       shadows: this.shadows,
       smoke: this.smoke,
+      depth: this.living.standing,
     });
-    this.root.addChild(this.land.node, this.shadows.node, this.standing.node, this.haze.node);
+    this.root.addChild(this.land.node, this.shadows.node, this.standing.node);
+    if (this.living.node) this.root.addChild(this.living.node);
+    this.root.addChild(this.haze.node);
     canvas.addEventListener('webglcontextlost', this.onLost);
     above.before(canvas);
   }
@@ -205,6 +227,7 @@ export class Scene implements Visitor {
     if (vp.pxW === 0 || vp.pxH === 0) return;
     this.renderer.resize(vp.pxW, vp.pxH, 1);
     this.shadows.resize(vp.pxW, vp.pxH);
+    this.living.resize(vp.pxW, vp.pxH);
     this.looked.forget();
   }
 
@@ -216,7 +239,7 @@ export class Scene implements Visitor {
     const set = pictureSet(PICTURES, s, mission);
     const first = this.photos.order(set.first);
     void this.photos.order(set.later);
-    await Promise.all([first, this.land.prepare()]);
+    await Promise.all([first, this.land.prepare(), this.living.prepare()]);
   }
 
   /** Paints the scene if anything in it has changed or moves. Returns whether it did. */
@@ -238,9 +261,9 @@ export class Scene implements Visitor {
       dayFraction: f.o.dayFraction,
       reducedMotion: f.o.reducedMotion,
     });
-    const { figures, photos, land } = this;
-    figures.waiting = photos.pending + (land.settled ? 0 : 1);
-    if (!changed && !landMoved && !this.moves(f)) return false;
+    const stirred = this.living.update(f);
+    this.figures.waiting = this.waiting;
+    if (!changed && !landMoved && !stirred && !this.moves(f)) return false;
     this.paintNow(f);
     this.pace.painted(f.now);
     return true;
@@ -250,8 +273,14 @@ export class Scene implements Visitor {
   reset(): void {
     this.buildings.reset();
     this.standIns.reset();
+    this.living.reset();
     this.items = null;
     this.looked.forget();
+  }
+
+  /** Whether there are living bodies that can be tapped. */
+  get peopled(): boolean {
+    return this.living.shown;
   }
 
   destroy(): void {
@@ -261,6 +290,7 @@ export class Scene implements Visitor {
     this.photos.reset();
     this.standIns.reset();
     this.wet.destroy();
+    this.living.destroy();
     this.smoke.destroy();
     this.land.destroy();
     this.shadows.destroy();
@@ -284,7 +314,11 @@ export class Scene implements Visitor {
     const x = item.x * view.tilePx - view.left;
     const y = item.y * view.tilePx - view.top;
     // The foot of the trunk stands in the middle of the tile, a little above its south edge.
-    if (this.putDrawing(d, x, y, 0.5, 0.88)) this.trees++;
+    if (!this.putDrawing(d, x, y, 0.5, TREE_FOOT)) return;
+    this.trees++;
+    const k = view.tilePx / d.px;
+    const [left, top] = [Math.round(x - d.ox * k), Math.round(y - d.oy * k)];
+    this.living.standing?.upright(d.texture, left, top, k, item.y + TREE_FOOT);
   }
 
   building(b: Building): void {
@@ -293,7 +327,8 @@ export class Scene implements Visitor {
 
   actor(a: Actor): void {
     const { f } = this;
-    if (!f) return;
+    if (!f || this.living.replaces(a.person ? 'people' : 'boats')) return;
+    this.walkers++;
     const x = Math.round(a.x * f.view.tilePx) - f.view.left;
     const y = Math.round(a.y * f.view.tilePx) - f.view.top;
     if (a.person)
@@ -329,6 +364,7 @@ export class Scene implements Visitor {
   private paintNow(f: Frame): void {
     this.f = f;
     this.trees = 0;
+    this.walkers = 0;
     this.town.gather(f);
     this.measure();
     this.photos.beginFrame();
@@ -337,6 +373,7 @@ export class Scene implements Visitor {
     this.shadows.pool.begin();
     this.standing.begin();
     this.smoke.begin();
+    this.living.begin();
     this.buildings.begin(f);
     const standing = this.town.visit(this.widened(f.tiles), this.tallest, this);
     this.buildings.end();
@@ -345,6 +382,8 @@ export class Scene implements Visitor {
     this.standing.end();
     this.shadows.pool.end();
     this.shadows.render();
+    // The living look at their feet whether they stand in the shade, so the shadows come first.
+    this.living.draw(f, this.shadows);
     this.renderer.render({ container: this.root });
     this.photos.endFrame();
     this.wet.endFrame();
@@ -352,12 +391,18 @@ export class Scene implements Visitor {
     this.keepFigures(standing);
   }
 
+  /** What is still on its way or being painted, the land counted as one. */
+  private get waiting(): number {
+    return this.photos.pending + (this.land.settled ? 0 : 1) + this.living.waiting;
+  }
+
   private keepFigures(standing: number): void {
     const { figures: to, photos } = this;
     const { pictures, bytes } = photos.size;
     to.photos = pictures;
     to.bytes = bytes;
-    to.waiting = photos.pending + (this.land.settled ? 0 : 1);
+    to.waiting = this.waiting;
+    to.living = this.living.figures;
     to.drawings = this.standIns.count;
     to.photographed = this.buildings.photographed;
     to.drawn = this.buildings.drawn;
@@ -398,6 +443,8 @@ export class Scene implements Visitor {
       vp.pxW,
       vp.pxH,
       o.reducedMotion,
+      o.markedBeing ?? 0,
+      o.crowd ?? 'all',
       this.arrived,
       conditionOf(s.buildings),
     );
@@ -407,7 +454,7 @@ export class Scene implements Visitor {
   private moves(f: Frame): boolean {
     if (this.buildings.fading || this.standIns.behind) return true;
     if (f.o.reducedMotion) return false;
-    return this.trees > 0 || this.town.walkers > 0 || this.smoke.plumes > 0;
+    return this.trees > 0 || this.walkers > 0 || this.smoke.plumes > 0;
   }
 
   private readonly onLost = (event: Event): void => {

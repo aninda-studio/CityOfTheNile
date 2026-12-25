@@ -384,17 +384,159 @@ Table: *comparison* and [guess].
 
 ## 6. The river's year
 
-- *Comparison*, farmers' calendar (Cairo): Nile lowest 4 June; the water turns 11 June; "night of the Drop" 17 June; crowd at the nilometer 3 July; heralds from 4 July; rises strongly 10 July; basins opened 6 August (Upper Egypt); feast of the high Nile 23 August; top 26 September to 15 October; falls from 20 October. [9]
-- *Comparison*, Upper Egypt 1870s: at high water the daily question of everybody is how much the river rose today. Villages are islands; people go by boat, raft or winding earth causeway. Cattle are driven from the low ground; mice, lizards and insects flee to dry earth; pigeons fly to the desert; water birds come in crowds. After the height is safe: feasts and weddings. [10]
+Heights by day for Upper Egypt and Memphis, colours, how basins fill and empty: nature-in-numbers.md 4.2 to 4.4. Work in the fields: work-steps.md 2. Here: what the river makes people do.
+
+### 6.1 The year in steps
+
+"Day" is the game's day (0 = 25 June). Memphis runs about four weeks behind Thebes at the crest.
+
+| Day, date | The river | What people do |
+|---|---|---|
+| −21 to 0, 4–25 June | Lowest; pools, sand banks, boats touch ground; water green about now and smells; wells low; the ground is cracked | **Clear canals, raise dykes**, carry in the last straw and grain, bake bricks dry, mend boats. *Comparison*: drink stored or boiled water for two weeks [9] |
+| 0–25, 25 June–20 July | Creeps up, turns red-brown | Watchers at the marks every morning; crowds there about 3 July; the height is cried through the streets, by a man with a boy (*comparison* [9; 15, pp. 494–500]); reed huts, fences and melons are taken off the low banks |
+| 25–55, 20 July–20 August | Leaps up, 20–26 cm a day; fills the low ground from behind | **Everyone at the dykes**, day and night; cuts to the basins opened 6–12 August (*comparison* [9]); green stuff pulled up from the last low plots as the water comes ("sad to see", *comparison* [14, p. 306]); cattle driven up |
+| 55–100, 20 August–3 October (Memphis to 15 October) | High and wide; villages are islands | Boats everywhere; feasts, weddings, games, visits; fishing and fowling over the fields; dates picked; stone and grain fleets; king's works |
+| 100–150, October–November | Falls 7–10 cm a day; land comes up from the high side | **Seed follows the water's edge**, day by day; houses, banks and paths repaired; fish scooped from the last pools; gnats, coughs, sore eyes |
+| 150–240, December–February | Back in its bed, clearing | Green fields; weeding; cattle on grass; canals cleaned |
+| 240–340, March–May | Low, clear | Flax, barley, wheat harvest, threshing; heavy boats tied up |
+
+Table: heights from nature-in-numbers.md 4.2; people from [9; 10, pp. 125–134; 24; 25], *comparison* where marked.
+
+### 6.2 Watching the water
+
+- **Marks:** at least from the First Dynasty (m3) every year's entry in the royal annals ends with a height in cubits, palms and fingers, for example "4 cubits, 1 palm": 1.7–3.3 m in the First Dynasty, 1.3–2.7 m in the Second to Fifth. It is usually taken as that year's flood; the translator himself was not sure. [12, §§ 83, 93–152] So m3–m6: someone reads a scale and writes it down.
+- **m7:** in the reign of Amenemhat III, the king of the Faiyum works, the top of each flood is cut into the rock at Semna in Nubia, with the year and the officer's name. [12, §§ 751–752]
+- **Later:** officials at the Memphis gauge send letters to the towns, telling how many cubits and fingers the river has risen and when it begins to fall; "the entire nation… is relieved of its anxiety", and all know from the height how large the harvest will be (c. 60 BC). [25, p. 125]
+- *Comparison*: "How much has the Nile risen to-day?" is everybody's daily question. [10, p. 127]
+- **Show:** at the marks every dawn from day 0 to 110: one reader, one scribe, 3–10 onlookers, 20–50 on the days of the strongest rise; a runner goes to the town centre. [25, inferred; the numbers a guess]
+
+### 6.3 Joy and fear
+
+- "They tremble, that behold the Nile in full flood. The fields laugh and the river-banks are overflowed… the visage of men is bright" (Pyramid Texts, m4–m6). [11, p. 10]
+- "When he riseth, the land is in exultation and everybody is in joy. All jaws begin to laugh and every tooth is revealed." Harps, singing to hand-claps; "thy young folk and thy children shout for joy"; deputations go to greet him; oxen are slaughtered, birds fattened, desert game hunted for him; the child asks for lotus flowers (hymn for a flood feast at Thebes, between m7 and m8). [11, pp. 146–149]
+- "If he be sluggish… all men are impoverished… If he be niggardly the whole land is in terror and great and small lament." [11, p. 146]
+- **When the crest is past,** the people, "relieved of their labours during the entire time of the inundation, turn to recreation, feasting all the while" (c. 60 BC). [25, p. 125] *Comparison*: if the height is just right, masquerades, weddings, more rest; the pleasantest season, with a cool north wind. [10, p. 128]
+- Song at a banquet (m8): "The canals are full of water anew, and the earth is flooded over with his love." [11, p. 253]
+
+### 6.4 Moving to high ground
+
+- **Beasts first.** Cattle are driven from the low land to the villages and stay there, fed on **fodder stored up in advance**. [25, p. 125; 10, p. 127] So: before day 45 stacks of straw and dried clover stand by every byre; from day 50 to 100 herds stand on mounds, dykes and the desert edge.
+- Wild beasts of the low land are cut off and drown; a few reach high ground. [25, p. 125] *Comparison*: mice run to the higher ground, lizards, insects and worms crowd on the last dry spots; pigeons fly out to the desert; water birds come in crowds. [10, p. 127]
+- Stores: grain lies on roofs and in the town's granaries, never on the plain. From roof granaries nothing need be moved. [16, p. 28; for m8 16, p. 279; the rest inferred]
+- Who carries (days 30–50): men with poles and sacks, women with jars and mats on the head, children driving geese and goats; donkeys two or three trips a morning. [guess]
+
+### 6.5 Guarding dykes
+
+- *Comparison*: townsmen, officials and peasants are "constantly on their legs", inspecting the dams; at a break all are forced to work. **At some point a dyke bursts almost every year.** [10, p. 127] Watch huts, distances, gangs: engineering.md.
+- Dangers: wind waves on the north and west face, animals' burrows, sinking of new earth, people who cut the bank by night to water or to save their own land. [guess; waves: nature-in-numbers.md 4.4]
+- At a break: shouting and beating on pots; men stand in the gap; mats, reeds, straw, brushwood, earth in baskets, chain of people; if it cannot be closed, all run with beasts to the next mound. [guess]
+- The good king "is like a dyke, that keepeth back the river in its water-floods" (m7). [11, p. 136] And the poor "weary ones die upon the dyke" (m7). [11, p. 88]
+
+### 6.6 Living on islands
+
+- The towns rise from the water "like the islands in the Aegean Sea", and people sail straight **over the fields**, not along the channels: past the pyramids when they go to Memphis (c. 450 BC). [24, II.97] The same picture c. 60 BC. [25, p. 125]
+- *Comparison*: people go by boat, raft or on winding earth causeways [10, p. 125]; villages lie "like palm-encircled islands in a vast inland sea". [16, p. 26] Field work stops only then. [16, p. 170]
+- **On foot:** wading to the knee or hip (0.5–0.9 m), kilt rolled up or taken off, bundle on the head, stick in hand; children ride on shoulders. Beasts swim behind a boat, held by the horns or a rope. Speeds in water: nature-in-numbers.md 1.7. [guess]
+- **Fishing over the fields:** hand nets, traps, small skiffs between the tree tops; *comparison*: small fish in great abundance on 4 October, fish again on 2 November. [9] Fish left in hollows are dried in the sun. [24, II.92]
+- Lotus grows over the flooded plain; people cut it with sickles, dry it, and bake loaves from the seeds; the root is eaten too (c. 450 BC). [24, II.92; 26, p. 353]
+- Merchants and officials travel now: boats run fastest, up with a strong north wind, down with the current; towns at the desert edge become ports. *Comparison.* [10, p. 128]
+
+### 6.7 Following the falling water
+
+- "The land hath come forth and it is now good for ploughing… we will plough with a will in the early morn" (tale, after m8). [11, p. 151]
+- "The shepherd is in the water among the fish, he speaketh with the shad": song of the men who drive rams over the sodden ground to tread in the seed (two tombs, m5–m6). [11, p. 131] c. 60 BC still so: seed scattered, herds turned in to trample it, harvest after **four or five months**. [25, p. 123] c. 450 BC with pigs. [24, II.14]
+- SEEN, tomb of Nakht (soon after m8): a long pool left by the flood, brown mud round it, trees, one man felling, others hoeing and sowing on the wet ground, one drinks from a skin hung in a tree. [32]
+- **On the map:** each day the water's edge draws back 5–30 m on flat ground; a line of sowers and beasts follows it, 1–3 days behind, on mud that carries a man (foot sinks 5–10 cm). [guess]
+- Boundary marks gone: measurers with ropes walk the fields before the sowers. (work-steps.md 2)
+
+### 6.8 After the flood: mud, gnats, sickness
+
+- **Repairs, October to December:** wall foot plastered with new mud and chaff, fallen garden walls rebuilt, quay steps dug free of silt, wells cleaned, paths on the dykes levelled. Fresh mud everywhere makes this the best month for bricks. [guess]
+- **Gnats:** *comparison*: from 24–28 August, most about 21 October, gone 7–11 December. [9; 10, p. 132] "The gnat is there in the twilight, and the zewet-gnat at noon, and it sucketh at every vein" (after m8). [11, p. 204] In the Delta gnats "slay" the traveller (m7). [11, p. 69]
+- **What people did against them** (c. 450 BC): above the marshes they sleep **high up, on towers**, where the wind keeps gnats away; in the marshes every man hangs his fishing net round his bed. [24, II.95]
+- *Comparison*, sickness: eye disease from 22 July, worst after the flood, with dysentery in autumn; many beasts lean and sick in October and November; season of colds in December. [9; 15, p. 19]
+- For the physician: most patients September to December; eyes, bowels, fever, coughs. [9, 15, inferred]
+
+### 6.9 A low flood, a high flood
+
+| | Low (1.5 m and more under the usual top) | High (0.5–1 m over it) |
+|---|---|---|
+| Signs | River stops rising before day 45; the far basins stay dry; brown field edge | Water at the doorsteps, waves over dyke tops, wells brim full |
+| First weeks | People stand at the marks in silence; offerings; prices rise | All hands on dykes, boats loaded with beasts and jars, mud walls sink (they fall after 0.5 m of standing water, engineering.md) |
+| Next months | Only low land sown; **all field strips ploughed, even far ones** (m7 [12, § 523]); cattle sold or killed; people walk to towns that have grain | Late sowing, late harvest; houses rebuilt; many gnats; but rich mud |
+| Next year | Rations cut, begging, theft, graves; then arrears of tax, or a lord who forgives them | The best harvests: "then came great Niles, possessors of grain and all things" (m7) [12, § 523] |
+
+- **Rations in a poor year** (letter of a farmer, c. 1950 BC, m7): a man with his family 0.8 sack of barley a month, a grown man or woman alone 0.5–0.8, youths 0.4, a small child 0.2. [30] If a sack is 48 litres: 25, 16–25, 12 and 6 kg. [30, inferred]
+- "The river of Egypt is empty, men cross over the water on foot" (m7). [11, p. 113] In m6 a nomarch boasts of new canals, and of grain when the land was in need. [12, §§ 407–408] Hunger in the street: people-and-places.md 5.11.
+- **A flood through a temple** (Luxor, c. 870–790 BC, later than m8): "This land was in his power like the sea, there was no dyke of the people to withstand its fury… all the temples of Thebes were like marshes." The priests carry the god's boat out and pray. [13, §§ 742–744] Water stood 62 cm deep on the temple floor. [13, § 742]
+- *Comparison*: in a high year houses under water, cattle and people drowned; harm was great in 1863, 1869 and 1874: three years in twelve. [10, p. 127]
 
 ## 7. Plants through the year
 
-*Comparison*, farmers' calendar (dates for Lower Egypt; the south is 10–14 days earlier). [9; 10]
+What each plant looks like: visual/land-plants.md. Here: when it changes, and how it moves.
 
-- Leaves turn yellow 5 October, begin to fall 9 October, all down 27 December; sap rises 26 January to 1 February; leaves open 21 February; trees in leaf 21 March.
-- Flax sown 18–23 October, comes up 13 November, pulled 19–25 March. Barley sown from 30 September (south) and 19 October, cut from 22 April. Wheat sown from 6 November, cut from 2–10 April (south) and 2 May (north).
-- The face of the earth turns green 16 January.
-- Dates: flowers 6 April; first ripe July; plenty 20 September. Figs and grapes begin 28 June.
+### 7.1 Month by month
+
+U = Upper Egypt (m2, m6, m8), L = Memphis and the Faiyum (m1, m3, m4, m5, m7); U runs 10–14 days, for grain up to four weeks, ahead of L. [9; 10, p. 131]
+
+| Month (game day) | Fields | Trees | Water plants, grass |
+|---|---|---|---|
+| **July** (6–36) | Bare cracked earth, stubble, low plots by the bank still green | Sycamore figs; first dates, few; acacia in yellow flower; tamarisk green | Grass dead straw; reeds green at the water |
+| **August** (37–67) | Brown water over the low land | Persea ripe (July–August); figs at their fullest; dates colour yellow and red | Papyrus fresh green; white and blue lotus open over the flooded land |
+| **September** (68–97) | Water | **Main date harvest**; big tamarisk in white-pink flower; acacia flowers end | Lotus everywhere; its seed heads cut late in the month |
+| **October** (98–128) | Water leaves (U first): black mud, first sowing of barley and flax | Dates end; some leaves turn yellow from 5 October (vine, fig, willow, sidder) | A green film of weeds and grass on wet mud 1–2 weeks after the water |
+| **November** (129–158) | Sowing of wheat and flax goes on in L; green points after 7–10 days | Leaf fall of those few trees; the palms stay green | Best pasture begins |
+| **December** (159–189) | U: green, 10–20 cm; L: thin green lines | Bare fig and vine; small tamarisk begins to flower | Reeds and papyrus yellow at the tips; reeds cut |
+| **January** (190–220) | **All green**; flax knee-high | "Sap rises" at the end of the month | Desert valleys green after rain (L; m1–m3 most) |
+| **February** (221–248) | U: flax in **blue flower** (about three weeks); beans in white flower | Buds open; sidder fruit ripe | Pasture at its best |
+| **March** (249–279) | U: barley turns yellow, first cut; flax pulled (green with yellow-brown heads); L: flax in flower, then pulled | All trees in leaf; **date palms flower**; willow leafs out | Desert green ends |
+| **April** (280–309) | U: harvest of wheat; L: golden yellow, barley cut from 22 April | Dates pollinated; first sycamore figs from about 20 April | Grass dries from the edges of the fields inward |
+| **May** (310–340) | L: wheat harvest; threshing floors, stubble; U: bare, dust | Second and best crop of figs late in the month | Dead straw, thistles; goats on stubble |
+| **June** (341–364) | Bare, cracked; beds by the river only | Third crop of figs; grapes colour; acacia begins to flower | River pools shrink; new reed shoots |
+
+Table: grain, flax, leaves, grapes [9; 10, pp. 131–133], *comparison*; flax flower about three weeks (visual/land-plants.md); figs [18]; palms [23]; persea, lotus [26; 24, II.92]; tamarisk [34]; acacia [35], months of the Sudan; the heights and grass a guess.
+
+### 7.2 Trees, one by one
+
+- **Date palm.** Flowers March–April, now and then from February to June. A man climbs each female palm and ties one or two sprigs of male flowers into every bunch; done in the middle of the day, 10–15 h, and never in damp. If left to the wind the crop fails (Cairo, 1800). [23, pp. 104–108] (m4–m8; m1–m3 [guess]) Fruit green till July, then yellow or red, then brown and soft. Some ripe in July, most from August, main work in September and October. [23, pp. 127, 223; 9; 10, p. 131] Palms stand in the flood for up to two months and take no harm. [23, p. 36] So: pickers climb out of boats.
+- **Sycamore fig.** Evergreen. Figs sit in clusters on leafless shoots straight from trunk and thick branches. Three main crops, about 1 April, first week of May, first half of June (when they appear), then smaller ones without a break to November and through winter. [18] Boys and women climb and **cut each fig**; four days later it is ripe. [18; 19; 26, p. 293] So ripe fruit from about 20 April. [18, inferred] Early crops cut at dawn, later ones in the late afternoon because of the heat; each crop takes 2–3 days. [18] Trees are fullest in August and September. [20] "Throughout almost the whole year… the poor have a ready source to turn to." [25, p. 115]
+- **Persea.** Evergreen, fruit at every season, last year's and this year's side by side; ripe **while the summer north winds blow** (July–August); size of a pear, almond-shaped, grass-green, sweet. [26, p. 297] From m4 on.
+- **Acacia.** Evergreen or nearly so. Flowers, small golden balls with a sweet smell, June to September; pods March to May (months from the Sudan). [35] People make garlands of them; cut to the ground it shoots again; a great wood of it stood in the Theban region. [26, pp. 299–301]
+- **Tamarisk.** The large kind flowers August to November, the small one November to April and sometimes June to August; brushes of white or pink. [34] Twigs turn white with salt in dry months. [34]
+- **Sidder** ripens in February. *Comparison.* [9, p. 72]
+- **Sebesten plum** (garden tree) flowers in October, ripens at midwinter. [26, p. 301]
+- **Willow, vine, common fig, pomegranate** drop their leaves between October and the end of December and leaf out from 21 February to 21 March. *Comparison* for "the trees". [9; which trees: guess]
+
+### 7.3 Water plants
+
+- **Lotus** comes "when the river has become full and the plains have been flooded" (c. 450 BC). [24, II.92] So: none in the dry months but in ponds and garden pools; pads on the basins about two weeks after the water; flowers from mid-August to October. [inferred; the weeks a guess]
+- **Its day:** it opens at sunrise and closes at sunset (c. 300 BC). [26, p. 353] True for the **blue** kind (opens in the morning, visual/land-plants.md); of the white kind today's botanists say it opens in the evening and stays open into the morning [guess, source not opened]. In the game: all closed at night; blue open 8–16 h; white open until about 10 h and again at dusk.
+- When the water leaves, pads lie flat on the mud, brown within a week. [guess]
+- **Papyrus** stands in about two cubits (1 m) of water or less, stems up to ten cubits (5 m) [26, p. 349]; green all year, with more dead yellow stems in winter; the stand is at its thickest in the flood. [guess] Reeds are cut 12 October. *Comparison.* [9]
+
+### 7.4 Grass, weeds, pasture
+
+- Fields left unsown after the flood turn to rich pasture; sheep lamb twice a year on it (c. 60 BC). [25, p. 123] Herds leave the dykes for it in November; sheep to pasture 21 November (*comparison* [9]).
+- In the standing corn grow tall blue-green weeds at the foot of the stalks: SEEN, Menna's field (soon after m8). [33]
+- From April to the flood there is no green on the plain but along canals, wells and the river's edge; the beasts live on straw, stubble, reeds and tree twigs. [10, p. 134, inferred]
+
+### 7.5 How plants move
+
+Signs of each wind, and swings a second: nature-in-numbers.md 7.2.
+
+| | Under 1.5 m/s (dawn, night) | 3–5 m/s (day) | 8 m/s and more |
+|---|---|---|---|
+| Date palm | Still, leaves hang; **the least breath shakes dust from the fronds** [10, p. 139] | Fronds stream south, rattle dry; trunk moves a hand's breadth, once in 2–4 s | Crown bent into a flag to the lee, dead leaves fly, trunk swings 0.5–1 m |
+| Sycamore fig, persea | Still | Outer leaves flutter and flash paler; branches quiet | Whole boughs heave slowly; green figs drop |
+| Acacia, tamarisk | Fine tips tremble | Whole crown shimmers; tamarisk bows like hair | Tamarisk lies over; petals and pods in the air |
+| Reeds, papyrus | Heads nod singly | The stand bows together, 1–2 a second; dry rustle | Lies half over; heads whip; stems break at the edge |
+| Barley, wheat | Still, heavy with dew | Waves run through it north to south, 1–2 a second | Watered corn is laid flat; ripe corn loses its seed [17] |
+| Flax | Still; flowers open in the morning, petals fall by noon [guess] | Ripples | Laid in patches |
+| Lotus | Pads flat | Edges lift, pads slide a little | Pads flip, flowers close or go under |
+
+Table: guess, except where marked; [nature-in-numbers.md 7.2, inferred].
+
+- **Noon in dry heat:** leaves of many plants hang or fold; they recover by evening. *Comparison.* [17] After dust: every crown grey-yellow until the wind shakes it clean or a shower washes it.
 
 ## 8. Table for programmers
 
@@ -413,7 +555,32 @@ All opened 25 December 2026.
 7. M. Balme and R. Greeley, "Dust devils on Earth and Mars", *Reviews of Geophysics* 44, RG3003, 2006, https://www.eoas.ubc.ca/~mjelline/453website/eosc453/E_prints/newfer06/2005RG000188.pdf — journal review, using W. D. Flower's counts of 1936 made mostly in Egypt.
 8. C. Kyba, A. Mohar and T. Posch, "How bright is moonlight?", *Astronomy & Geophysics* 58, 2017, 1.31–1.32, https://doi.org/10.1093/astrogeo/atx025 (copy: https://gfzpublic.gfz-potsdam.de/pubman/item/item_2022891_5/component/file_2029888/2022891.pdf) — journal paper.
 9. R. L. N. Michell, *An Egyptian Calendar for the Koptic Year 1617 (1900–1901 A.D.)*, London, Luzac, 1900, calendar pp. 11–23 (pages looked at), notes pp. 69–100, https://archive.org/details/egyptiancalendar00michiala — translation of the yearly farmers' almanac, with notes from al-Makrizi (c. 1400).
-10. C. B. Klunzinger, *Upper Egypt: its People and its Products*, London, Blackie, 1878, pp. 8–9, 18–19, 44–48, 108–116, 125–140, https://archive.org/details/upperegyptitspeo00klunrich — book by a physician who lived in Upper Egypt in the 1860s and 1870s.
+10. C. B. Klunzinger, *Upper Egypt: its People and its Products*, London, Blackie, 1878, pp. 4, 8–9, 18–19, 44–48, 108–139, 149, 159, 193, 222–223, 230–237, https://archive.org/details/upperegyptitspeo00klunrich — book by a physician who lived in Upper Egypt in the 1860s and 1870s.
+11. A. Erman, *The Literature of the Ancient Egyptians*, transl. A. M. Blackman, London, Methuen, 1927, https://archive.org/details/in.ernet.dli.2015.532519 — scholarly translation of ancient texts. Dates of the texts: Pyramid Texts (written down m4–m6), Sinuhe, Peasant, Khety, Dispute, Neferti, Ipuwer, hymns to Senusret III (m7), hymn to the Nile (between m7 and m8), Two Brothers, love songs and school letters (100–300 years after m8).
+12. J. H. Breasted, *Ancient Records of Egypt*, vol. I, Chicago, 1906, §§ 40, 83, 93–152, 407–408, 430–431, 450–451, 459, 522–523, 733–738, 751–752, https://archive.org/details/ancientrecordsof01brea — scholarly translation of inscriptions.
+13. The same, vol. IV, §§ 584, 742–744, https://archive.org/details/cu31924082479258 — scholarly translation of inscriptions.
+14. Lady Duff Gordon, *Letters from Egypt*, London, 1902, pp. 119–120, 131, 144–188, 267, 284, 298, 306, 310–311, 362, 371, https://archive.org/details/ladyduffgordons00duffgoog — letters of a woman who lived among the people of Luxor, 1863–1869.
+15. E. W. Lane, *An Account of the Manners and Customs of the Modern Egyptians*, London, 1895 ed., pp. 18–21, 37–40, 155, 163–167, 232, 342, 494–504, https://archive.org/details/accountofmanners00edwa — first-hand description of Cairo, 1825–1835.
+16. W. S. Blackman, *The Fellahin of Upper Egypt*, London, Harrap, 1927, pp. 26–28, 157, 170–174, 222, 279, https://archive.org/details/fellahinofuppere0000wini — anthropologist's field study, 1920–1926.
+17. G. P. Foaden and F. Fletcher (eds), *Text-book of Egyptian Agriculture*, vol. I, Cairo, 1908, pp. 13–20, https://archive.org/details/textbookofegypti00foadrich — handbook of the school of agriculture.
+18. T. W. Brown and F. G. Walsingham, "The Sycamore Fig in Egypt", *Journal of Heredity* 8 (1), 1917, pp. 3–12, https://archive.org/details/sim_journal-of-heredity_1917-01_8_1 — journal paper by the government's gardeners.
+19. J. Galil, "An Ancient Technique for Ripening Sycomore Fruit in East-Mediterranean Countries", *Economic Botany* 22, 1968, pp. 178–190, https://www.hort.purdue.edu/newcrop/Hort_306/reading/Reading%2010-2.pdf — journal paper.
+20. R. C. Steiner, *Stockmen from Tekoa, Sycomores from Sheba*, CBQ Monograph 36, 2003, p. 14, https://repository.yu.edu/server/api/core/bitstreams/948e71d4-7f2e-49e1-8b06-24da5dd080f7/content — scholarly monograph.
+21. The Global Egyptian Museum, glossary, "Wool", https://www.globalegyptianmuseum.org/glossary.aspx?id=402, and "Seated statue of Seni-ankh", https://www.globalegyptianmuseum.org/detail.aspx?id=5198 — joint site of museums.
+22. J. H. Breasted, *Ancient Records of Egypt*, vol. II, Chicago, 1906, § 353, https://archive.org/details/ancientrecordsof02brea — scholarly translation of inscriptions.
+23. P. B. Popenoe, *Date Growing in the Old World and the New*, Altadena, 1913, pp. 36, 106–108, 127, 223, https://archive.org/details/dategrowinginold00pope — grower's handbook from journeys in the date countries.
+24. Herodotus, *History*, book II, chapters 13–14, 92–97 (c. 450 BC), transl. G. C. Macaulay, https://www.gutenberg.org/ebooks/2707 — ancient traveller's report.
+25. Diodorus of Sicily, *Library of History*, book I, chapters 34 and 36 (c. 60 BC), transl. C. H. Oldfather, Loeb Classical Library, 1933, pp. 115–125, https://archive.org/details/diodorus-of-sicily-in-twelve-volumes.-vol.-1-loeb-279 — ancient traveller's report.
+26. Theophrastus, *Enquiry into Plants*, book IV, chapters 2 and 8 (c. 300 BC), transl. A. Hort, Loeb Classical Library, 1916, pp. 291–301, 347–355, https://archive.org/details/enquiryintoplant01theouoft — the oldest botany.
+27. K. W. Butzer, "When the Desert was in Flood… Environmental History of the Giza Plateau", *AERAGRAM* 5/1, Ancient Egypt Research Associates, autumn 2001, pp. 3–5 (pages looked at), https://aeraweb.org/wp-content/uploads/2022/08/aeragram5_1.pdf — excavation newsletter, article by the project's earth scientist.
+28. Ancient Egypt Research Associates, *2007–2008 Annual Report*, pp. 12–13, https://aeraweb.org/wp-content/uploads/2022/12/AERA_2008.pdf — excavation report, Giza.
+29. G. Vogelsang-Eastwood, "Slow Fashion, Part I: Everyday Ancient Egyptian Clothing", *Rawi: Egypt's Heritage Review* 11, https://rawi-publishing.com/articles/slow_fashion?lang=en — article by the author of the standard work on Egyptian dress.
+30. M. Karlsson, "The composition and hierarchies of the household of Heqanakht", https://www.diva-portal.org/smash/get/diva2:815360/FULLTEXT01.pdf — university paper on the letters of a farmer of about 1950 BC, after J. P. Allen's edition of 2002.
+31. Metropolitan Museum of Art, 26.3.353c, relief of an acacia tree shading water jars, Thebes, c. 2051–2030 BC, picture https://images.metmuseum.org/CRDImages/eg/original/LC-26_3_353c_EGDP029169.jpg — museum picture.
+32. The same, 15.5.19b, copy of the east wall in the tomb of Nakht, Thebes, c. 1410–1370 BC, picture https://images.metmuseum.org/CRDImages/eg/original/DP-44690-001.jpg — museum picture.
+33. The same, 30.4.44, copy of harvest scenes in the tomb of Menna, Thebes, c. 1396–1347 BC, picture https://images.metmuseum.org/CRDImages/eg/original/DT207673.jpg — museum picture.
+34. C. Arbuckle MacLeod, "Tamarisk", *UCLA Encyclopedia of Egyptology*, 2026, https://journalpub.escholarship.org/nelc_uee/article/3917/galley/50421/download/ — peer-reviewed encyclopedia.
+35. World Agroforestry Centre, Agroforestree Database 4.0, *Acacia nilotica subsp. nilotica*, https://apps.worldagroforestry.org/treedb2/AFTPDFS/Acacia_nilotica_subsp_nilotica.PDF — plant sheet of a research institute.
 
 ## Not found
 

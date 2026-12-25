@@ -19,6 +19,15 @@ custom('coil', base='#b3945a', shade='#8d7142', light='#ceb47e', bump=0.8)      
 custom('lidclay', base='#cebc98', shade='#b5a27d', light='#dccfb1', bump=0.5, speckle=0.15)  # clay, shell and small pebbles
 custom('lidold', base='#bda983', shade='#a38e69', light='#cebc98', bump=0.6, speckle=0.2)
 custom('chaff', base='#c9ad79', shade='#b3955f', light='#dac495', bump=0.9, grain=26)
+custom('ash', base='#77706a', shade='#4b4541', light='#a29b92', bump=0.9, grain=11)
+custom('ashfloor', base='#575049', shade='#302b28', light='#99918a', bump=1.0, grain=17)
+custom('sootstone', base='#a3937b', shade='#77685a', light='#bdae94', kind='stone', bump=0.8)
+custom('ashblack', base='#3b3532', shade='#282321', light='#565049', bump=0.9, grain=12)
+custom('sootwall', base='#8b7a64', shade='#5b4e41', light='#a8977d', kind='earth', bump=0.9, grain=9)     # rough stone and mud, blackened
+custom('sootreed', base='#7f7058', shade='#51463a', light='#a08f70', bump=0.8, fibre='y')
+custom('breadpot', base='#a5674a', shade='#7d4a35', light='#bd8160', bump=0.6, grain=20)
+custom('breadburnt', base='#6b4535', shade='#432c24', light='#8d6049', bump=0.6, grain=16)
+custom('crumb', base='#c2935a', shade='#9a6c3a', light='#d9b17c', bump=0.5)
 custom('crust', base='#d3c6a8', shade='#bba988', light='#e2d9c2', bump=0.9)
 custom('roughpot', base='#8f5f45', shade='#6c4433', light='#a87a5d', bump=0.4)
 custom('reedgrey', base='#a8966f', shade='#857351', light='#c0b08a', bump=0.8, fibre='z')     # mats that have stood a summer
@@ -68,7 +77,7 @@ def spill(x, y, r, m, h=0.012, squash=0.8, dish=0.0, seed=0):
         edge = 0.80 + 0.13 * np.sin(2 * a + p[0]) + 0.09 * np.sin(3 * a + p[1]) + 0.05 * np.sin(7 * a + p[2])
         k = np.clip((edge - q) / 0.30, -0.2, 1)
         return h * np.sqrt(np.maximum(k, 0)) * (1 - dish * np.clip(1 - q / 0.75, 0, 1)) - 0.004 * (k <= 0) + 0.0015 * np.sin(gx * 90 + p[3]) * np.sin(gy * 77)
-    terrain(x - r * 1.15, y - r * 1.15 * squash, r * 2.3, r * 2.3 * squash, height, m, cell=max(0.008, r / 16), name='spill')
+    terrain(x - r * 1.15, y - r * 1.15 * squash, r * 2.3, r * 2.3 * squash, height, m, cell=max(0.007, r / 28), name='spill')
 
 
 def straw(x, y, w, d, n=60, size=0.05, m='thatch', z=0.004):
@@ -358,7 +367,8 @@ def granary():
     x, y = heap_at
     with item():
         spill(x, y, 0.36, 'chaff', 0.006, squash=0.75)
-        grain_heap(x, y, 0.23, 0.17, 'emmer')
+        spill(x, y, 0.30, 'emmer', 0.03, squash=0.85, seed=2)
+        grain_heap(x, y, 0.23, 0.20, 'emmer')
         measure(x + 0.30, y + 0.05)
         measure(x + 0.24, y - 0.20, tipped=True)
         basket(x - 0.30, y + 0.06, 0.055, 0.05, full='emmer', m='basket')
@@ -380,3 +390,757 @@ def granary():
         folk(ladder_at[0] + 0.22, ladder_at[1] + 0.12, 'shoulder', 'n', holds='sack', wear='loin')
         folk(*scribe, 'write', 'e' if v == 0 else 'e', holds='board', wear='long', hair='wig')
         donkey(*donkey_at, face=('w', 's')[v], load='basket')
+
+
+# ---------------------------------------------------------------- bakery
+
+def bread_pot(x, y, z=0.0, size=1.0, down=False, m='breadpot', full=None):
+    """A heavy clay bread pot, a thick-walled bell 35 cm wide. down: standing on its rim, as they were heated and as lids."""
+    r, h = 0.039 * size, 0.080 * size
+    if down:
+        lathe(x, y, [(r * 0.98, 0), (r, h * 0.12), (r * 0.80, h * 0.5), (r * 0.60, h * 0.86), (r * 0.44, h), (0.003, h * 1.01)], m, z, n=16)
+        return
+    lathe(x, y, [(r * 0.45, 0), (r * 0.62, h * 0.15), (r * 0.82, h * 0.55), (r, h), (r * 0.74, h), (r * 0.6, h * 0.6)], m, z, n=16)
+    if full:
+        lathe(x, y, [(r * 0.72, 0), (r * 0.4, 0.006), (0.003, 0.008)], full, z + h * 0.82, n=12)
+
+
+def rough_wall(x, y, w, d, h, m='sootwall'):
+    """A low wall of field stones and mud, its top worn by use as a work-top."""
+    low_wall(x, y, w, d, h, m)
+    c, long = rng(f'stones{x:.2f}{y:.2f}'), max(w, d)
+    for i in range(round(long / 0.075)):
+        t = (i + c.uniform(0.1, 0.9)) / round(long / 0.075)
+        px, py = (x + w * t, y + d * c.uniform(0.3, 0.7)) if w > d else (x + w * c.uniform(0.3, 0.7), y + d * t)
+        r = c.uniform(0.018, 0.034)
+        ball(px, py, h - 0.004, r, c.choice(('sootstone', 'sootwall', 'sootwall')), rz=r * 0.45, rough=0.2, seed=i, n=8)
+        if w > d:                                   # stones showing in its south face
+            ball(px + 0.02, y + d - 0.004, h * c.uniform(0.2, 0.8), r, c.choice(('sootstone', 'sootwall', 'sootwall')), ry=r * 0.5, rz=r * 0.7, rough=0.2, seed=i + 50, n=8)
+
+
+def ash_floor(x, y, w, d, deep):
+    """Ash left where it fell until it filled the room, trodden into hollows."""
+    c = rng(f'ash{x:.2f}{y:.2f}')
+    p = [c.uniform(0, 6) for _ in range(4)]
+
+    def height(gx, gy):
+        return deep * (0.9 + 0.16 * np.sin(gx * 11 + p[0]) * np.cos(gy * 9 + p[1]) + 0.10 * np.sin(gx * 27 + p[2]) * np.sin(gy * 31 + p[3]))
+
+    with paving():
+        terrain(x, y, w, d, height, 'ashfloor', cell=0.02, name='ashes')
+
+
+def vat(x, y, r=0.085, h=0.09, z=0.0, full='dough', m='breadburnt'):
+    """A big clay vat; sunk to half its height, so that its rim stands a hand above the ash."""
+    lathe(x, y, [(r * 0.80, 0), (r * 0.94, h * 0.4), (r, h), (r * 0.86, h), (r * 0.80, h * 0.7)], m, z, n=22)
+    lathe(x, y, [(r * 0.84, 0), (r * 0.5, 0.004), (0.003, 0.006)], full, z + h * 0.72, n=20)
+
+
+def bake_room(x, y, w, d, side=1, pots=14, seed=0):
+    """One bakery as they were dug up at Giza: a raised hearth with pots heating in one corner, three vats sunk in the
+    opposite one, and along a wall two rows of hollows in the ash with pot upon pot."""
+    c = rng(f'room{x:.2f}{seed}')
+    ash_floor(x, y, w, d, 0.045)
+    at = lambda u: x + (u if side > 0 else w - u)       # noqa: E731    from the hearth's side
+    with core():
+        hx, hy = at(0.14), y + 0.14
+        box(hx - 0.13, hy - 0.12, 0.26, 0.24, 0.085, 'ashblack', bevel=0.02)
+        for k, (px, py) in enumerate(((-0.06, -0.05), (0.03, -0.06), (-0.05, 0.035), (0.04, 0.03), (0.085, -0.02))):
+            bread_pot(hx + px, hy + py, 0.09, 0.98, True, c.choice(('breadburnt', 'breadpot', 'breadburnt')))
+        for px, py in ((-0.012, -0.012), (0.028, 0.004)):
+            bread_pot(hx + px, hy + py, 0.165, 0.95, True, 'breadpot')
+        for px, py in ((0.10, 0.13), (0.22, 0.17), (0.20, 0.06)):
+            vat(at(w - px), y + d - py, 0.062, 0.10, 0.0, c.choice(('dough', 'dough', 'mudwet')))
+    with item():
+        for i in range(pots // 2):                      # the egg box
+            for j in (0, 1):
+                px, py = at(w - 0.052 - 0.088 * j + c.uniform(-.004, .004)), y + 0.055 + 0.086 * i
+                if py > y + d - 0.28:
+                    continue
+                lid_on = c.random() < 0.72
+                bread_pot(px, py, 0.012, 0.95, m='breadpot', full='dough')
+                if lid_on:
+                    bread_pot(px, py, 0.082, 0.98, True, c.choice(('breadpot', 'breadburnt', 'breadpot', 'breadpotred')))
+        for i in range(5):                              # brushwood by the hearth
+            a = at(0.06 + 0.012 * i)
+            rod((a, y + 0.32 + 0.01 * i, 0.055 + 0.006 * i), (a + 0.02 * side, y + 0.50 + 0.012 * i, 0.06), 0.006, 'bark', r2=0.004)
+    with working():
+        ball(at(0.14), y + 0.265, 0.055, 0.03, 'red', rx=0.07, rz=0.012, n=10)
+    smoke(at(0.14), y + 0.14, 0.22, 0.8)
+
+
+def loaves(x, y, w, d, seed=0):
+    """Bread cooling on a mat: tall cones from the pots, flat rounds and ovals."""
+    c = rng(f'loaves{x:.2f}{seed}')
+    mat_on_ground(x, y, w, d, 'reed')
+    nx, ny = round(w / 0.082), round(d / 0.082)
+    for j in range(ny):
+        for i in range(nx):
+            px, py = x + w * (i + 0.5) / nx + c.uniform(-.02, .02), y + d * (j + 0.5) / ny + c.uniform(-.018, .018)
+            if c.random() < 0.18:
+                continue
+            if i < nx * 0.55:
+                lathe(px, py, [(0.030, 0), (0.030, 0.012), (0.019, 0.05), (0.010, 0.068), (0.002, 0.07)], c.choice(('bread', 'crumb')), 0.007, n=14)
+            elif j % 2:
+                ball(px, py, 0.016, 0.034, c.choice(('bread', 'crumb')), rz=0.012, n=14)
+            else:
+                ball(px, py, 0.018, 0.034, 'bread', rx=0.040, ry=0.022, rz=0.016, n=14)
+
+
+def beer_jars(points, m='potpale'):
+    c = rng(f'beer{points[0]}')
+    for x, y in points:
+        tall_jar(x, y, c.uniform(0.88, 1.08), m, lid='mudblack')
+
+
+def saddle_stone(x, y, z=0.0):
+    """A sloping grinding stone in its low mud setting, the miller kneels at its east end; meal falls into a pan at the west."""
+    box(x - 0.085, y - 0.045, 0.17, 0.09, 0.03, 'mudplain', z=z, bevel=0.012)
+    box(x - 0.075, y - 0.032, 0.15, 0.064, 0.02, 'granite', z=z + 0.028, tilt=-9, bevel=0.01)
+    ball(x + 0.005, y, z + 0.06, 0.013, 'basalt', ry=0.036, n=10)
+    bowl(x - 0.115, y, 0.034, 'potpale', z, full='white')
+
+
+custom('beer', base='#a5834f', shade='#8a6a3c', light='#c0a06c', bump=0.3)
+custom('dough', base='#cfb994', shade='#b39b74', light='#e2d1b2', bump=0.3)
+custom('breadpotred', base='#b06a48', shade='#8b4e36', light='#c68763', bump=0.6, grain=20)
+custom('mudblack', base='#3a302a', shade='#29211d', light='#50443b', bump=0.5)
+
+
+@model('bakery', 3, 2, variants=2, site='own')
+def bakery():
+    v = variant()
+    if v == 0:      # three narrow rooms against one back wall, the store built on at the end
+        x0, y0, rooms, d = 0.12, 0.16, (0.60, 0.56, 0.60), 0.98
+        store = (2.13, 0.16, 0.75, 0.80, 0.50)
+    else:           # the store in front at the west, two rooms behind and a wide one for the beer
+        x0, y0, rooms, d = 1.02, 0.14, (0.55, 0.55, 0.55), 0.92
+        store = (0.12, 0.30, 0.82, 0.86, 0.54)
+    thick, low = 0.07, 0.17
+    sx, sy, sw, sd, sh = store
+    walls(sx, sy, sw, sd, sh, 'mud', door=(0.30, 0.18, 0.33) if v == 0 else (0.42, 0.18, 0.33), windows=((0.10, 0.36),), beams=4)
+    whole = sum(rooms) + thick * (len(rooms) + (v == 1))
+    rough_wall(x0, y0, whole, thick, low + 0.05)
+    x = x0
+    rough_wall(x, y0 + thick * 0.8, thick, d - thick * 0.8, low)
+    for i, w in enumerate(rooms):
+        x += thick
+        depth = d - (0.0, 0.10, 0.05)[i]
+        gap = (0.12, 0.26, 0.20)[i]
+        brew = (v == 1 and i == 2)
+        if brew:
+            ash_floor(x, y0 + thick * 0.8, w, depth - thick, 0.02)
+            with core():
+                for px, py, r, full in ((0.13, 0.14, 0.095, 'beer'), (0.34, 0.13, 0.085, 'dough'), (0.15, 0.37, 0.08, 'beer')):
+                    vat(x + px, y0 + thick + py, r, 0.19, 0, full, 'pot')
+        else:
+            bake_room(x, y0 + thick * 0.8, w, depth - thick * 0.8, (1, -1, 1)[i] * (1 if v == 0 else -1), seed=i)
+        rough_wall(x, y0 + depth - thick * 0.4, gap, thick, low - 0.02)             # the front, with the way in
+        rough_wall(x + gap + 0.22, y0 + depth - thick * 0.4, w - gap - 0.22, thick, low - 0.02)
+        x += w
+        if i < len(rooms) - 1 or v == 1:
+            rough_wall(x, y0 + thick * 0.8, thick, depth - thick * 0.4, low - 0.01 * i)
+    with fragile():                                 # one room has a light roof on posts, black with smoke
+        rx = x0 + thick + rooms[0] + thick if v == 0 else x0 + 3 * thick + rooms[0] + rooms[1]
+        rw = rooms[1] if v == 0 else rooms[2]
+        pole_shade(rx + 0.02, y0 + 0.05, rw - 0.04, 0.40 if v == 0 else 0.34, 0.50, m='sootreed', slope=0.05, post=0.019)
+    if building() is not None:
+        with only('site'):
+            step = building()
+            bricks(2.35, 1.70, 4, 2, 3 - step // 2)
+            scattered(0.5, 1.72, 40 - 9 * step, 0.16, 0.055, 'rock', h=0.06, flat=0.9)
+            spill(1.0, 1.75, 0.13, 'clay', 0.05)
+            folk(1.4, 1.62, 'lay' if step else 'hoe', 'n', wear='loin')
+            if step in (1, 2):
+                folk(2.2, 1.74, 'shoulder', 'w', holds='bricks', wear='loin')
+        return
+    with core():                                    # the store's roof: fuel, and a mat with dates or malt drying
+        if v == 0:
+            for i in range(9):
+                rod((sx + 0.12 + 0.012 * (i % 5), sy + 0.12 + 0.035 * i, sh + 0.02 + 0.012 * (i % 3)), (sx + 0.42 + 0.02 * (i % 3), sy + 0.10 + 0.037 * i, sh + 0.03 + 0.01 * (i % 2)), 0.012, 'bark', r2=0.008)
+            box(sx + 0.50, sy + 0.14, 0.17, 0.30, 0.008, 'reed', z=sh, bevel=0.002)
+        else:
+            box(sx + 0.12, sy + 0.14, 0.36, 0.42, 0.008, 'reed', z=sh, bevel=0.002)
+            box(sx + 0.15, sy + 0.17, 0.30, 0.36, 0.012, 'emmer', z=sh + 0.004, bevel=0.006)
+    with item():
+        if v == 0:
+            hx, hy = 0.50, 1.62                     # ash and broken bread pots, thrown out at the door by the basketful
+            loaves(1.02, 1.42, 0.42, 0.34)
+            beer_jars([(2.80, 1.06), (2.69, 1.08), (2.80, 1.17), (2.70, 1.20), (2.61, 1.13)])
+            bx, by, qx, qy = 2.60, 1.66, 1.90, 1.52
+        else:
+            hx, hy = 2.52, 1.62
+            loaves(1.02, 1.36, 0.42, 0.34)
+            beer_jars([(0.20, 1.28), (0.30, 1.27), (0.22, 1.38), (0.32, 1.38), (0.21, 1.48)])
+            bx, by, qx, qy = 2.02, 1.52, 0.72, 1.62
+        spill(hx, hy, 0.44, 'ash', 0.03, squash=0.62, seed=1)
+        spill(hx - 0.02, hy - 0.03, 0.30, 'ashblack', 0.05, squash=0.6, seed=2)
+        spill(hx, hy - 0.04, 0.27, 'ash', 0.085, squash=0.6, seed=3)
+        scattered(hx, hy, 190, 0.33, 0.034, 'breadpotred', h=0.085, name='sherds', squash=0.62)
+        scattered(hx + 0.02, hy, 90, 0.36, 0.034, 'breadburnt', h=0.085, name='sherds2', squash=0.62)
+        for dx, dy in ((0.36, -0.10), (0.41, -0.02)):
+            bread_pot(hx + dx, hy + dy, 0, 1.0, True)
+        vat(bx, by, 0.085, 0.19, 0, 'beer', 'pot')  # waist-high, a man leans into it with both arms
+        lathe(bx + 0.19, by - 0.05, [(0.03, 0), (0.055, 0.05), (0.052, 0.055), (0.04, 0.03)], 'basket', n=18)
+        for k in (0, 1):
+            saddle_stone(qx, qy + 0.20 * k)
+        mortar(qx + (0.42 if v == 0 else -0.40), qy + 0.05, 0.05, 0.09)
+        reed_bundle(2.30 if v == 0 else 1.55, 1.86, 0.34, 0.028, 'bark', turn=4)
+    with working():
+        for k in (0, 1):
+            folk(qx + 0.13, qy + 0.20 * k, 'grind', 'w', woman=True, hair='cloth')
+        folk(bx, by + 0.14, 'knead', 'n', wear='loin')
+        folk(x0 + thick + 0.24, y0 + 0.52, 'bake', 'n', wear='loin')
+        folk(qx + (0.42 if v == 0 else -0.40) - 0.13, qy + 0.08, 'pound', 'e', wear='loin')
+
+
+# ---------------------------------------------------------------- fishery and fishing place
+
+custom('twine', base='#8d7350', shade='#6d5639', light='#a88e69', bump=0.4)
+custom('fishdry', base='#b98d5e', shade='#97693f', light='#d2ab7c', bump=0.5, rough=0.6)              # split fish, orange-brown inside
+custom('fishskin', base='#8f948f', shade='#6d736f', light='#b5b9b1', bump=0.15, rough=0.4)
+custom('catfish', base='#5c5e5b', shade='#434543', light='#7d7f79', bump=0.1, rough=0.35)
+custom('tilapia', base='#a8a496', shade='#88867c', light='#c9b8ae', bump=0.1, rough=0.35)
+custom('bonebits', base='#d6cbb4', shade='#b5a88d', light='#e8dfcd', bump=0.3)
+
+
+def draped_net(x, y, w, h, posts=6, hang=0.235, floats=True, slope=0.0):
+    """The long net hung in deep loops over a pole across a row of posts, floats along its upper rope."""
+    c = rng(f'rail{x:.2f}{y:.2f}')
+    step = w / (posts - 1)
+    top = lambda px: h + 0.008 * math.sin(px * 5)       # noqa: E731
+    for i in range(posts):
+        px = x + step * i + (c.uniform(-.02, .02) if 0 < i < posts - 1 else 0)
+        rod((px, y, 0), (px + c.uniform(-.012, .012), y, h + c.uniform(0.02, 0.055)), 0.0125, 'woodup', r2=0.010)
+    for a, b in ((0, 0.58), (0.42, 1)):
+        rod((x + w * a - 0.04 * (a == 0), y, top(x + w * a)), (x + w * b + 0.04 * (b == 1), y, top(x + w * b)), 0.011, 'wood')
+    if not stage.wanted():
+        return
+    # each loop between two posts hangs in front of the pole: threads down it and threads along it
+    n, m = round(w / 0.0085), 23
+    u = np.linspace(0, 1, n)
+    v = np.linspace(0, 1, m)
+    ripple = 0.5 + 0.5 * np.cos(u * math.tau * (posts - 1))      # 1 at a post, 0 at the lowest point of a loop
+    k = np.array([c.uniform(0.75, 1.15) for _ in range(posts)])
+    deep = hang * (0.50 + 0.50 * np.sqrt(np.maximum(0, 1 - ripple))) * np.interp(u * (posts - 1), np.arange(posts), k)
+    X = x + w * u[:, None] + 0.006 * np.sin(v[None] * 5 + u[:, None] * 40)
+    Y = y + 0.014 + (0.012 * np.sin(u * 47) + 0.030)[:, None] * v[None] ** 0.8
+    Z = h + 0.012 - deep[:, None] * v[None]
+    p = np.stack([X, Y, Z], axis=-1)
+    plants.stems(p[:, :-1].reshape(-1, 3), p[:, 1:].reshape(-1, 3), 0.0017, 'twine', taper=1.0, name='net')
+    plants.stems(p[:-1].reshape(-1, 3), p[1:].reshape(-1, 3), 0.0017, 'twine', taper=1.0, name='net')
+    b = p + (0, -0.03, 0)                                         # its other side, behind the pole
+    plants.stems(b[:, :12].reshape(-1, 3), b[:, 1:13].reshape(-1, 3), 0.0017, 'twine', taper=1.0, name='net')
+    tube([tuple(q) for q in p[::3, -1]], 0.0045, 'rope', n=5)
+    if floats:                                                    # wooden wedges, narrow end down
+        f = p[5::11, -1]
+        plants.blades(f + (0, 0.008, 0.012), f + (0, 0.010, -0.030), np.tile([1.0, 0, 0], (len(f), 1)), 0.026, 'woodpale', fold=0.35, name='floats')
+
+
+def split_fish(points, z=0.012, size=1.0, hang=False):
+    """Fish slit down the back and opened flat like a book, the head and backbone left in. points: (x, y, turn)."""
+    c = rng(f'fish{points[0]}{hang}')
+    for x, y, turn in points:
+        k = size * c.uniform(0.8, 1.2)
+        a = math.radians(turn + c.uniform(-9, 9))
+        ring = [(0.062, 0), (0.05, 0.014), (0.036, 0.020), (0.022, 0.036), (-0.005, 0.040), (-0.034, 0.024), (-0.052, 0.008), (-0.074, 0.022), (-0.068, 0)]
+        ring += [(u, -w) for u, w in ring[-2:0:-1]]
+
+        def at(u, w, up):
+            u, w = u * k, w * k
+            if hang:
+                return (x + w, y + abs(w) * 0.35 + up, z - (0.062 * k - u))
+            return (x + u * math.cos(a) - w * math.sin(a), y + u * math.sin(a) + w * math.cos(a), z + up + abs(w) * 0.12)
+        n = len(ring)
+        mesh([at(u, w, 0.006) for u, w in ring] + [at(u, w, 0) for u, w in ring], [tuple(range(n)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], 'fishdry', name='fish')
+        rod(at(0.040, 0, 0.008), at(-0.05, 0, 0.007), 0.0035 * k, 'bonebits', r2=0.002, n=5)
+        p = at(0.048, 0, 0.007)
+        ball(*p, 0.013 * k, 'fishskin', rx=0.012 * k, ry=0.012 * k, rz=0.009 * k, n=8)
+
+
+def fish(x, y, turn=0.0, size=1.0, kind='tilapia', z=0.0):
+    """A whole fish lying on its side: 'tilapia' (deep round body, about 30 cm), 'catfish' (long, flat head, whiskers)."""
+    a = math.radians(turn)
+    at = lambda u, w, up: (x + (u * math.cos(a) - w * math.sin(a)) * size, y + (u * math.sin(a) + w * math.cos(a)) * size, z + up * size)     # noqa: E731
+    if kind == 'tilapia':
+        skin([(at(0.012, 0, 0.012), at(-0.012, 0, 0.012), 0.022 * size, 0.018 * size, ((0, 0, 1), 0.5)), (at(-0.012, 0, 0.012), at(-0.036, 0, 0.012), 0.014 * size, 0.005 * size, ((0, 0, 1), 0.6))], 'tilapia', cell=0.0034, soft=0.006, name='fish')
+        mesh([at(-0.034, 0, 0.012), at(-0.050, 0.013, 0.012), at(-0.050, -0.013, 0.012)], [(0, 1, 2)], 'fishskin')
+        mesh([at(0.012, -0.018, 0.013), at(-0.022, -0.012, 0.013), at(-0.022, -0.026, 0.013)], [(0, 1, 2)], 'fishskin')
+        return
+    skin([(at(0.062, 0, 0.012), at(0.036, 0, 0.014), 0.015 * size, 0.018 * size, ((0, 0, 1), 0.7)), (at(0.036, 0, 0.015), at(-0.02, 0.004, 0.014), 0.017 * size, 0.014 * size), (at(-0.02, 0.004, 0.014), at(-0.075, -0.004, 0.010), 0.013 * size, 0.005 * size)],
+         'catfish', cell=0.0036, soft=0.006, name='fish')
+    mesh([at(-0.068, 0, 0.010), at(-0.094, 0.012, 0.010), at(-0.094, -0.012, 0.010)], [(0, 1, 2)], 'catfish')
+    for q in (-1, 1):
+        for far in (0.030, 0.045):
+            tube([at(0.074, q * 0.006, 0.012), at(0.082, q * far * 0.6, 0.010), at(0.070, q * far, 0.004)], 0.0014 * size, 'catfish', n=4)
+
+
+def trap(x, y, turn=0.0, long=0.33, wide=0.11):
+    """A basket trap like a long bottle, of rushes bound round with cord, lying on the ground."""
+    a = math.radians(turn)
+    prof = [(0.0, 0.42), (0.14, 0.50), (0.40, 0.48), (0.66, 0.30), (0.84, 0.13), (0.93, 0.12), (1.0, 0.17)]
+    at = lambda t, w, up: (x + (t - 0.5) * long * math.cos(a) - w * math.sin(a), y + (t - 0.5) * long * math.sin(a) + w * math.cos(a), up)     # noqa: E731
+    stems = []
+    for i in range(26):
+        q = i * math.tau / 26
+        line = [at(t, r * wide * math.cos(q), wide * 0.5 + r * wide * math.sin(q)) for t, r in prof]
+        stems += list(zip(line, line[1:]))
+    if stage.wanted():
+        plants.stems(np.array([s[0] for s in stems]), np.array([s[1] for s in stems]), 0.0036, 'reedgrey', taper=1.0, name='trap')
+    for t, r in ((0.0, .43), (0.10, .49), (0.20, .505), (0.30, .50), (0.41, .485), (0.52, .41), (0.63, .33), (0.75, .22), (0.88, .13)):
+        tube([at(t, r * wide * math.cos(k * math.tau / 14), wide * 0.5 + r * wide * math.sin(k * math.tau / 14)) for k in range(15)], 0.0038, 'rope', n=5)
+    if stage.wanted():
+        rod(at(0.012, 0, wide * 0.5), at(0.016, 0, wide * 0.5), wide * 0.36, 'dark', n=14)
+
+
+def reed_hut(x, y, w, d, h):
+    """A marsh man's cabin: upright bundles of reeds side by side, bound with cord, open to the south, its roof of loose reeds
+    falling to the back."""
+    c = rng('hut')
+
+    def bundles(x0, y0, x1, y1, tall):
+        n = max(2, round(math.hypot(x1 - x0, y1 - y0) / 0.040))
+        for i in range(n + 1):
+            t = i / n
+            px, py = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            z = tall(t) * c.uniform(0.97, 1.05)
+            r = 0.022 * c.uniform(0.9, 1.15)
+            rod((px, py, 0), (px + c.gauss(0, 0.004), py + c.gauss(0, 0.003), z), r * 1.1, c.choice(('reedgrey', 'thatch', 'reedgrey')), r2=r * 0.86, n=9)
+        for q in (0.22, 0.55, 0.86):
+            za, zb = tall(0) * q, tall(1) * q
+            for s in (-1, 1):
+                ox_, oy = (0, 0.023 * s) if abs(x1 - x0) > abs(y1 - y0) else (0.023 * s, 0)
+                rod((x0 + ox_, y0 + oy, za), (x1 + ox_, y1 + oy, zb), 0.0055, 'rope', n=6)
+    back = h * 0.80
+    bundles(x, y, x + w, y, lambda t: back)
+    bundles(x, y + 0.04, x, y + d, lambda t: back + (h - back) * t)
+    bundles(x + w, y + 0.04, x + w, y + d, lambda t: back + (h - back) * t)
+    bundles(x, y + d, x + w * 0.20, y + d, lambda t: h)             # the corners return a little at the front
+    bundles(x + w * 0.80, y + d, x + w, y + d, lambda t: h)
+    mat_on_ground(x + 0.06, y + 0.10, w - 0.12, d - 0.06, 'reed')
+    with fragile():
+        rod((x - 0.04, y + d, h + 0.01), (x + w + 0.04, y + d, h + 0.01), 0.014, 'wood')
+        reed_roof(x - 0.045, y - 0.05, w + 0.09, d + 0.12, back + 0.025, 'reedgrey', slope=back - h - 0.012, ragged=0.05)
+        reed_roof(x - 0.02, y - 0.03, w * 0.62, d * 0.72, back + 0.042, 'reed', slope=(back - h) * 0.72, ragged=0.05)   # last year's leak, laid over
+    with core():
+        box(x + 0.02, y + 0.02, w - 0.04, 0.012, back * 0.96, 'dark', bevel=0)
+    with item():                                    # floats and lines hung up at the front
+        for i in range(5):
+            px = x + w * (0.12 + 0.05 * i)
+            rod((px, y + d + 0.004, h), (px, y + d + 0.006, h - 0.10 - 0.02 * (i % 2)), 0.0025, 'rope', n=4)
+            lathe(px, y + d + 0.008, [(0.002, 0), (0.012, 0.030), (0.010, 0.034)], 'woodpale', h - 0.15 - 0.02 * (i % 2), n=6)
+
+
+def splitting_board(x, y):
+    """A sloping board propped on a peg, a fish on it, and the scraps beside it."""
+    rod((x + 0.07, y, 0), (x + 0.07, y, 0.07), 0.010, 'woodup')
+    box(x - 0.09, y - 0.045, 0.19, 0.09, 0.014, 'woodpale', z=0.030, tilt=-20, bevel=0.004)
+    split_fish([(x, y, 0)], 0.052, 0.95)
+    scattered(x - 0.03, y + 0.09, 26, 0.09, 0.018, 'bonebits', name='scraps')
+
+
+@model('fishery', 2, 2, variants=2, uneven=0.7, site='own')
+def fishery():
+    v, step = variant(), building()
+    if v == 0:
+        hut, rail, raft, board, basket_at = (0.20, 0.17, 0.50, 0.44, 0.44), (0.86, 0.30, 0.98), (1.28, 1.62, 1.04, -7), (0.44, 1.12), (0.92, 1.18)
+        rows, coil, brazier = [(1.12 + 0.105 * i, 0.72 + 0.115 * j, 78) for j in range(3) for i in range(7)], (0.20, 1.52), (0.22, 0.86)
+        mat = (1.05, 0.63, 0.80, 0.37)
+    else:
+        hut, rail, raft, board, basket_at = (1.30, 0.15, 0.48, 0.42, 0.43), (0.12, 0.62, 1.02), (0.66, 1.70, 1.00, 5), (1.36, 1.14), (1.72, 1.28)
+        rows, coil, brazier = [(0.20 + 0.112 * i, 1.02 + 0.115 * j, 94) for j in range(3) for i in range(7)], (1.76, 1.62), (1.80, 0.86)
+        mat = (0.12, 0.93, 0.84, 0.37)
+    stage.mass(hut[0], hut[1], 0.05, 0.05, hut[4], True)
+    if step is not None and step > 0 or step is None:
+        reed_hut(*hut)
+    if step is not None:
+        with only('site'):
+            for i in range(4 - min(step, 3)):
+                reed_bundle(1.0, 1.30 + 0.075 * i, 0.46, 0.032, ('reed', 'reedgreen')[i % 2], turn=3 * i - 4)
+            for i in range(5):
+                rod((0.75 + 0.02 * i, 1.70 + 0.024 * i, 0.014), (1.40 + 0.03 * i, 1.74 + 0.018 * i, 0.014), 0.012, 'wood')
+            if step == 3:
+                for i in range(6):
+                    px = rail[0] + rail[2] * i / 5
+                    rod((px, rail[1], 0), (px, rail[1], 0.30), 0.012, 'woodup')
+            if step in (1, 2):
+                folk(hut[0] + hut[2] / 2, hut[1] + hut[3] + 0.16, 'bundle', 'n', wear='loin')
+                folk(1.55, 1.36, 'shoulder', 'w', holds='reeds', wear='loin')
+        return
+    with fragile():
+        draped_net(rail[0], rail[1], rail[2], 0.30)
+    with item():
+        mat_on_ground(*mat, 'reed')
+        c = rng('gaps')
+        split_fish([(p[0] + c.uniform(-.012, .012), p[1] + c.uniform(-.012, .012), p[2] + c.uniform(-14, 14)) for p in rows if c.random() < 0.84])
+        for i, (dx, dy, m) in enumerate(((0, 0, 'reedx'),)):        # one raft drawn up on the bank, its pole beside it
+            papyrus_boat(raft[0], raft[1], raft[2], 0.20, m=m, turn=raft[3])
+        a = math.radians(raft[3])
+        px, py = raft[0] - 0.02, raft[1] - 0.20
+        rod((px - 0.42 * math.cos(a), py - 0.42 * math.sin(a), 0.012), (px + 0.36 * math.cos(a), py + 0.36 * math.sin(a), 0.014), 0.009, 'woodpale')
+        for q in (-1, 1):                                       # its foot is forked
+            rod((px + 0.35 * math.cos(a), py + 0.35 * math.sin(a), 0.014), (px + 0.41 * math.cos(a), py + 0.41 * math.sin(a) + q * 0.022, 0.014), 0.006, 'woodpale')
+        splitting_board(*board)
+        bx, by = basket_at                                      # the morning's catch: a few big fish, not a heap of small ones
+        basket(bx, by, 0.075, 0.07)
+        fish(bx - 0.01, by - 0.01, 30, 1.0, 'tilapia', 0.066)
+        fish(bx + 0.015, by + 0.012, -50, 0.9, 'tilapia', 0.078)
+        fish(bx + 0.16, by + 0.04, 20, 1.5, 'catfish')
+        fish(bx + 0.12, by + 0.11, -12, 1.15, 'tilapia')
+        rope_coil(*coil, 0.062)
+        rope_coil(coil[0] + 0.02, coil[1] + 0.16, 0.045, 2)
+        x, y = brazier                                          # a small clay brazier
+        lathe(x, y, [(0.035, 0), (0.030, 0.03), (0.050, 0.062), (0.042, 0.062), (0.03, 0.045)], 'pot', n=16)
+        lathe(x, y, [(0.040, 0), (0.003, 0.010)], 'charcoal', 0.048, n=12)
+    smoke(brazier[0], brazier[1], 0.09, 0.4)
+    with working():
+        folk(board[0] - 0.17, board[1] + 0.01, 'split', 'e', wear='loin')
+        folk(rail[0] + rail[2] * 0.62, rail[1] + 0.18, 'pluck', 'n', wear='loin')          # mends the hanging net
+        folk(mat[0] + mat[2] * (0.5 if v == 0 else 0.6), mat[1] + mat[3] + 0.10, 'tend' if v == 0 else 'squat', 'n', wear='loin')
+        folk(basket_at[0] - 0.02, basket_at[1] + 0.17 if v == 0 else basket_at[1] + 0.16, 'scoop', 'n', wear='kilt')
+
+
+def hurdle(x, y, w, h, turn=0.0, flat=False, seed=0):
+    """A length of barrier: stakes with brushwood woven between them, standing or lying."""
+    c, a = rng(f'hurdle{x:.2f}{y:.2f}{seed}'), math.radians(turn)
+
+    def at(u, up, out=0.0):
+        if flat:
+            return (x + u * math.cos(a) - up * math.sin(a), y + u * math.sin(a) + up * math.cos(a), 0.018 + out)
+        return (x + u * math.cos(a) - out * math.sin(a), y + u * math.sin(a) + out * math.cos(a), up)
+    n = max(3, round(w / 0.085))
+    for i in range(n + 1):
+        rod(at(w * i / n, -0.01 if flat else 0), at(w * i / n + c.uniform(-.01, .01), h * c.uniform(1.05, 1.3)), 0.0085, 'bark', r2=0.006)
+    for j in range(round(h / 0.0125)):
+        z = 0.012 + j * 0.0125
+        if z > h * 0.97:
+            break
+        m = 26
+        tube([at(-0.02 + (w + 0.04) * i / m, z + c.uniform(-.004, .004), 0.013 * math.cos(i / m * (w + 0.04) / w * n * math.pi) * (-1) ** j) for i in range(m + 1)], 0.0052 * c.uniform(0.7, 1.2), c.choice(('bark', 'wood', 'bark')), n=5)
+
+
+def fire_place(x, y, r=0.13, lit=True, seed=0, smoky=0.6):
+    """A hearth of the river camps: a shallow patch of charcoal under a layer of fire-cracked stones the size of a fist."""
+    c = rng(f'fireplace{x:.2f}{y:.2f}{seed}')
+    with paving():
+        spill(x, y, r * 1.5, 'ash', 0.006, squash=0.85, seed=seed)
+        spill(x, y, r * 1.12, 'ashblack', 0.014, squash=0.85, seed=seed + 1)
+    with item():
+        for i in range(34):
+            a, q = i * 2.4, r * 0.95 * math.sqrt((i + 0.5) / 34)
+            s = c.uniform(0.012, 0.021)
+            ball(x + q * math.cos(a) + c.uniform(-.008, .008), y + q * math.sin(a) * 0.85, 0.014 + s * 0.4, s, c.choice(('burntstone', 'burntstone', 'rock', 'ashblack')), ry=s * 0.85, rz=s * 0.7, rough=0.22, seed=i, n=8)
+        for i in range(4):
+            a = c.uniform(0, math.pi)
+            rod((x - r * 0.7 * math.cos(a), y - r * 0.6 * math.sin(a), 0.036), (x + r * 0.6 * math.cos(a), y + r * 0.6 * math.sin(a), 0.044), 0.008, 'charcoal' if i % 2 else 'bark', r2=0.006)
+    if lit:
+        with working():
+            for i in range(4):
+                a = i * 1.7
+                ball(x + 0.028 * math.cos(a), y + 0.02 * math.sin(a), 0.036, 0.013, 'red', n=8, rough=0.2)
+        smoke(x, y, 0.06, smoky)
+
+
+custom('burntstone', base='#8b7462', shade='#5f4d42', light='#a8917d', kind='stone', bump=0.7)
+
+
+def harpoon(p, q):
+    """A wooden shaft with a small barbed head of bone and its line."""
+    rod(p, q, 0.0065, 'woodpale')
+    d = [q[k] - p[k] for k in range(3)]
+    n = math.sqrt(sum(k * k for k in d))
+    e = [q[k] + d[k] / n * 0.045 for k in range(3)]
+    rod(q, e, 0.0062, 'bonebits', r2=0.001, n=6)
+    b = [q[k] + d[k] / n * 0.018 for k in range(3)]
+    rod(b, (b[0] - d[0] / n * 0.014 + 0.008, b[1] - d[1] / n * 0.014 + 0.004, b[2]), 0.003, 'bonebits', r2=0.001, n=5)
+
+
+def pole_rack(x, y, w, d, h, fish_n=7, seed=0):
+    """A drying rack of poles: two rails on forked posts, split fish hung over the rods between them."""
+    c = rng(f'rack{x:.2f}{y:.2f}')
+    for px in (x, x + w):
+        for py in (y, y + d):
+            rod((px, py, 0), (px + c.uniform(-.012, .012), py, h), 0.012, 'woodup', r2=0.010)
+            for q in (-1, 1):
+                rod((px, py, h - 0.008), (px, py + q * 0.022, h + 0.026), 0.007, 'woodup', r2=0.005)
+    for py in (y, y + d):
+        rod((x - 0.05, py, h + 0.008), (x + w + 0.05, py + c.uniform(-.01, .01), h + 0.012), 0.010, 'wood')
+    n = max(4, round(w / 0.115))
+    for i in range(n):
+        px = x + w * (i + 0.5) / n
+        rod((px, y - 0.03, h + 0.022), (px + c.uniform(-.015, .015), y + d + 0.03, h + 0.022), 0.0065, 'bark')
+    split_fish([(x + w * (i + 0.5) / fish_n, y + d * c.uniform(0.3, 0.75), 90) for i in range(fish_n)], h + 0.032, 1.05)
+    split_fish([(x + w * (i + 0.8) / (fish_n - 1), y + d + 0.016, 90) for i in range(fish_n - 2)], h - 0.004, 1.1, hang=True)
+
+
+@model('fishingPlace', 2, 2, variants=2, uneven=0.7, site='own')
+def fishing_place():
+    v, step = variant(), building()
+    if v == 0:
+        shade, rack, hearths, traps = ((0.16, 0.44), (0.22, 0.16), (0.78, 0.14)), (1.08, 0.28, 0.62, 0.26, 0.30), ((0.50, 0.86), (1.12, 1.02)), ((1.60, 1.20, 24), (1.66, 1.38, -8))
+        weir, raft, waste, hole, jars_at = (0.98, 1.62, 0.74, 0.17, -5), (0.40, 1.66, 0.62, 12), (0.24, 1.22), (1.76, 0.86), (0.34, 0.34)
+    else:
+        shade, rack, hearths, traps = ((1.28, 0.14), (1.80, 0.16), (1.86, 0.48)), (0.20, 0.52, 0.66, 0.24, 0.31), ((1.40, 0.82), (0.78, 1.24)), ((0.34, 1.22, -30), (0.30, 1.40, 6))
+        weir, raft, waste, hole, jars_at = (0.24, 1.76, 0.80, 0.16, 3), (1.50, 1.62, 0.66, -9), (1.78, 1.10), (0.24, 0.24), (1.60, 0.32)
+    if step is not None:
+        with only('site'):
+            for i in range(1 + step):
+                px, py = shade[i % 3]
+                rod((px, py, 0), (px, py, 0.40), 0.013, 'woodup')
+            if step > 1:
+                screen(shade, 0.36)
+                hurdle(weir[0], weir[1], weir[2] * (0.5 if step == 2 else 1), weir[3], weir[4], flat=True)
+            if step == 3:
+                fire_place(*hearths[0], lit=False)
+                for px in (rack[0], rack[0] + rack[2]):
+                    rod((px, rack[1], 0), (px, rack[1], rack[4]), 0.012, 'woodup')
+            for i in range(4 - step):
+                reed_bundle(1.1, 1.0 + 0.07 * i, 0.44, 0.03, ('reed', 'reedgreen')[i % 2], turn=5 * i)
+            for i in range(6 - step):
+                rod((0.5 + 0.02 * i, 1.30 + 0.02 * i, 0.012), (0.98 + 0.03 * i, 1.26 + 0.025 * i, 0.012), 0.010, 'bark')
+            if step in (1, 2):
+                folk(1.0, 0.78, 'bundle', 's', wear='loin', who='early-man')
+        return
+    with fragile():
+        screen(shade, 0.38)
+        xs = [p[0] for p in shade]                              # a scrap of matting for a roof
+        x0, x1 = min(xs), max(xs)
+        reed_roof(x0 + 0.02, 0.13, (x1 - x0) * 0.86, 0.27, 0.385, 'reed', slope=0.03, ragged=0.05)
+        for px in (x0 + 0.03, x1 - 0.08):
+            rod((px, 0.41, 0), (px, 0.41, 0.375), 0.012, 'woodup')
+        pole_rack(*rack)
+    with only('wreck'):                                         # what the flood left of it
+        hurdle(rack[0], rack[1] + 0.2, 0.5, 0.15, 20, flat=True)
+        for i in range(5):
+            rod((shade[0][0] + 0.06 * i, 0.32 + 0.05 * i, 0.012), (shade[0][0] + 0.38 + 0.05 * i, 0.22 + 0.07 * i, 0.02), 0.011, 'wood')
+    for i, (x, y) in enumerate(hearths):
+        fire_place(x, y, (0.13, 0.115)[i], seed=i)
+    pit(hole[0], hole[1], 0.10, 0.12, lined=False)              # a storage pit
+    with item():
+        hurdle(*weir[:4], turn=weir[4], flat=True)              # panels of the barrier, ready to be set in the side channel
+        hurdle(weir[0] + 0.12, weir[1] - 0.07, weir[2] * 0.62, weir[3] * 0.8, weir[4] + 9, flat=True, seed=1)
+        for x, y, turn in traps:
+            trap(x, y, turn)
+        papyrus_boat(raft[0], raft[1], raft[2], 0.17, m='reedgreen', turn=raft[3])       # a bundle of reeds for one man
+        x, y = waste                                            # bones and shells where the fish are cleaned
+        spill(x, y, 0.21, 'ash', 0.008, seed=4)
+        scattered(x, y, 150, 0.18, 0.020, 'bonebits', name='bones', h=0.012)
+        for i in range(5):
+            a = i * 2.2
+            ball(x + 0.11 * math.cos(a), y + 0.08 * math.sin(a), 0.010, 0.02, 'white' if i % 2 else 'bonebits', rx=0.024, ry=0.013, rz=0.007, n=10)
+        jx, jy = jars_at
+        jar(jx, jy, 1.45, 'roughpot')
+        jar(jx + 0.15, jy + 0.03, 1.15, 'roughpot')
+        fx, fy = hearths[1][0] + (0.10 if v == 0 else 0.12), hearths[1][1] + 0.26
+        fish(fx, fy, 14, 1.9, 'catfish')
+        fish(fx + 0.10, fy + 0.10, -8, 1.45, 'catfish')
+        fish(fx - 0.09, fy + 0.10, 35, 1.1, 'tilapia')
+        rx, ry = rack[0] + rack[2] + 0.06, rack[1] + rack[3]     # harpoons leaning on the rack
+        harpoon((rx + 0.09, ry + 0.10, 0.0), (rx, ry, 0.38))
+        harpoon((rx + 0.14, ry + 0.06, 0.0), (rx + 0.01, ry - 0.02, 0.36))
+    with working():
+        folk(waste[0] + (0.22 if v == 0 else -0.22), waste[1], 'split', 'w' if v == 0 else 'e', wear='loin', who='early-man')
+        folk(rack[0] + rack[2] * 0.4, rack[1] + rack[3] + 0.15, 'pluck', 'n', woman=True, who='early-woman')
+        folk(hearths[0][0] + 0.21, hearths[0][1] + 0.06, 'tend', 'w', wear='loin', who='early-man')
+        folk(traps[0][0] + (-0.22 if v == 0 else 0.24), traps[0][1] + 0.08, 'bundle', 'e' if v == 0 else 'w', wear='loin', who='early-man')
+
+
+# ---------------------------------------------------------------- vegetable garden
+
+custom('bedwet', base='#46372b', shade='#33271e', light='#5b4a3b', bump=0.6, rough=0.5)
+custom('beddry', base='#7a634b', shade='#614d39', light='#937b60', bump=0.8)
+custom('rimmud', base='#a58e6f', shade='#8a7457', light='#baa587', bump=0.6)
+custom('lettuce', base='#8ea053', shade='#6d8038', light='#b5c27c', bump=0.1, grain=40, through=0.35, rough=0.6)
+custom('onion', base='#6f8a5e', shade='#546d46', light='#93ab80', bump=0.1, grain=40, through=0.2, rough=0.5)
+custom('coriander', base='#6b8440', shade='#516a2d', light='#8ea45e', bump=0.1, grain=40, through=0.35)
+custom('vine', base='#5f7a45', shade='#486032', light='#809a62', bump=0.1, grain=40, through=0.3)
+custom('melon', base='#8d9a55', shade='#6c7b3b', light='#b0ba7c', bump=0.1, rough=0.5)
+
+STEP = 0.092            # one square of the waffle, 42 cm
+
+
+def leaves(place, n, out, up, wide, m, base=0.004, seed='x', droop=0.0, fold=0.3):
+    """A tuft of leaves at each of the places (k, 3): `out`, `up` how far their tips reach sideways and upwards."""
+    if not len(place) or not stage.wanted():
+        return
+    c = chance(f'leaves{seed}{len(place)}')
+    p = np.repeat(np.asarray(place, float), n, axis=0)
+    k = len(p)
+    size = np.repeat(c.uniform(0.75, 1.2, len(place)), n)
+    a = c.uniform(0, math.tau, k)
+    ahead = np.stack([np.cos(a), np.sin(a), 0 * a], axis=1)
+    o, u = out * size * c.uniform(0.35, 1.1, k), up * size * c.uniform(0.6, 1.1, k)
+    foot = p + ahead * base
+    tip = foot + ahead * o[:, None] + np.stack([0 * u, 0 * u, u - droop * o], axis=1)
+    side = np.stack([-np.sin(a), np.cos(a), 0 * a], axis=1)
+    plants.blades(foot, tip, side, wide * size, m, fold=fold, name='tuft')
+
+
+def waffle(x, y, nx, ny, crops, wet, seed=0):
+    """A grid of small squares parted by low rims of mud, each square holding one plant or a tuft. crops: function (i, j) ->
+    kind or None; wet: function (i, j) -> 0 dry, 1 damp, 2 water still standing."""
+    c = chance(f'waffle{x:.2f}{y:.2f}')
+    w, d, h = nx * STEP, ny * STEP, 0.026
+    box(x - 0.012, y - 0.012, w + 0.024, d + 0.024, 0.008, 'beddry', bevel=0)
+    # the lines between the squares wander a little, as they were drawn by hand
+    gx = x + STEP * np.arange(nx + 1)[:, None] + c.normal(0, 0.0045, (nx + 1, ny + 1))
+    gy = y + STEP * np.arange(ny + 1)[None] + c.normal(0, 0.0045, (nx + 1, ny + 1))
+    for i in range(nx + 1):
+        tube([(gx[i, j], gy[i, j], 0.012 + c.uniform(-.002, .003)) for j in range(ny + 1)], 0.0125 if i in (0, nx) else 0.0095, 'rimmud', n=7)
+    for j in range(ny + 1):
+        tube([(gx[i, j], gy[i, j], 0.012 + c.uniform(-.002, .003)) for i in range(nx + 1)], 0.0125 if j in (0, ny) else 0.0095, 'rimmud', n=7)
+    soils, plots = {0: [], 1: [], 2: []}, {}
+    for i in range(nx):
+        for j in range(ny):
+            soils[wet(i, j)].append((gx[i, j], gy[i, j], gx[i + 1, j + 1], gy[i + 1, j + 1]))
+            kind = crops(i, j)
+            if kind:
+                plots.setdefault(kind, []).append((x + STEP * (i + 0.5) + c.normal(0, 0.006), y + STEP * (j + 0.5) + c.normal(0, 0.006), 0.012))
+    for k, m, z in ((1, 'bedwet', 0.011), (2, 'pudding', 0.0145)):
+        for a, b, e, f in soils[k]:
+            box(a, b, e - a, f - b, 0.003, m, z=z - 0.003, bevel=0)
+    with fragile():
+        for kind, place in plots.items():
+            crop(kind, np.array(place), f'{kind}{seed}{x:.2f}')
+    return h
+
+
+def crop(kind, p, seed):
+    c = chance('crop' + seed)
+    if kind == 'lettuce':                           # the tall pointed lettuce of the offering tables
+        leaves(p, 11, 0.034, 0.055, 0.021, 'lettuce', seed=seed)
+        leaves(p, 6, 0.012, 0.105, 0.017, 'lettuce', seed=seed + 'i')
+    elif kind == 'young':
+        leaves(p, 7, 0.022, 0.024, 0.013, 'lettuce', seed=seed)
+    elif kind == 'onion':
+        q = np.concatenate([p + (dx, dy, 0) for dx, dy in ((-0.018, -0.014), (0.017, -0.012), (0.0, 0.018))])
+        leaves(q, 5, 0.024, 0.085, 0.0068, 'onion', base=0.002, seed=seed, fold=0.6)
+    elif kind == 'coriander':
+        n = 46
+        q = np.repeat(p, n, axis=0) + c.normal(0, 1, (len(p) * n, 3)) * (0.018, 0.018, 0) + np.stack([np.zeros(len(p) * n)] * 2 + [c.uniform(0.012, 0.055, len(p) * n)], axis=1)
+        leaves(q, 1, 0.014, 0.008, 0.012, 'coriander', base=0.001, seed=seed)
+    elif kind == 'bean':
+        leaves(p, 16, 0.036, 0.085, 0.022, 'vine', seed=seed, droop=0.3)
+        leaves(p, 9, 0.026, 0.120, 0.018, 'coriander', seed=seed + 'b')
+    elif kind == 'melon':                           # vines running over the rims from square to square, long fruit among the leaves
+        foots = []
+        for x, y, z in p:
+            a = c.uniform(0, math.tau)
+            line = [(x, y, z)]
+            for i in range(6):
+                a += c.normal(0, 0.5)
+                line.append((line[-1][0] + 0.026 * math.cos(a), line[-1][1] + 0.026 * math.sin(a), 0.026 + c.uniform(0, 0.01)))
+            foots += line
+            tube(line, 0.0026, 'vine', n=4)
+        foots = np.array(foots)
+        leaves(foots, 3, 0.026, 0.020, 0.034, 'vine', seed=seed)
+        for x, y, z in p[::3]:
+            a = c.uniform(0, math.pi)
+            ox_, oy = 0.028 * math.cos(a), 0.028 * math.sin(a)
+            skin([((x - ox_, y - oy, 0.032), (x + ox_, y + oy, 0.032), 0.012, 0.015)], 'melon', cell=0.005, name='fruit')
+
+
+custom('pudding', base='#5d4c3b', shade='#483a2d', light='#77654f', bump=0.08, rough=0.12)        # brown water in a square just filled
+
+
+def bunches(x, y, n, turn=0.0, m='lettuce', seed=0):
+    """Tied bunches with long pointed leaves, laid side by side."""
+    c, a = rng(f'bunch{x:.2f}{y:.2f}'), math.radians(turn)
+    if not stage.wanted():
+        return
+    foot, tip = [], []
+    for i in range(n):
+        ox_, oy = x - math.sin(a) * 0.036 * i, y + math.cos(a) * 0.036 * i
+        for k in range(12):
+            b = a + c.gauss(0, 0.10)
+            foot.append((ox_ + c.gauss(0, 0.004), oy + c.gauss(0, 0.004), 0.012))
+            tip.append((ox_ + 0.105 * math.cos(b), oy + 0.105 * math.sin(b), 0.014 + c.uniform(0, 0.022)))
+        rod((ox_ + 0.022 * math.cos(a), oy + 0.022 * math.sin(a), 0.012), (ox_ + 0.030 * math.cos(a), oy + 0.030 * math.sin(a), 0.013), 0.011, 'rope', n=7)
+    foot, tip = np.array(foot), np.array(tip)
+    along = tip - foot
+    side = np.stack([-along[:, 1], along[:, 0], 0 * along[:, 0]], axis=1)
+    plants.blades(foot, tip, side / np.linalg.norm(side, axis=1, keepdims=True), 0.018, m, name='bunch')
+    plants.blades(foot - along * 0.18, foot + along * 0.04, side / np.linalg.norm(side, axis=1, keepdims=True), 0.007, 'linen', name='roots')
+
+
+def garden_wall(x, y, w, d, gate, h=0.105, thick=0.045):
+    """A low wall one brick thick round the plot, one end of it slumped and patched with field stones."""
+    court(x, y, w, d, h, 'mud', gate=gate, thick=thick)
+    c = rng('patch')
+    for i in range(7):
+        ball(x + w - thick / 2 + c.uniform(-.008, .008), y + d * 0.62 + 0.045 * i, h * 0.75 + c.uniform(-.02, .015), c.uniform(0.022, 0.032), 'rock', rz=0.022, rough=0.18, seed=i, n=9)
+
+
+@model('garden', 2, 2, variants=2, uneven=0.8, site='own')
+def garden():
+    v, step = variant(), building()
+    c = rng('crops')
+    garden_wall(0.07, 0.07, 1.86, 1.86, (0.82, 0.22) if v == 0 else (1.42, 0.22))
+    if v == 0:                                      # three grids of five by fourteen, paths between them
+        grids = ((0.17, 0.42, 5, 14), (0.74, 0.36, 5, 14), (1.31, 0.42, 5, 13))
+        kinds = (('lettuce', 'lettuce', 'young'), ('onion', 'coriander', 'onion'), ('melon', 'melon', 'bean'))
+    else:                                           # two wide grids and a small one, laid the other way
+        grids = ((0.17, 0.17, 13, 5), (0.17, 0.74, 14, 5), (0.62, 1.30, 7, 4))
+        kinds = (('onion', 'lettuce', 'onion'), ('melon', 'lettuce', 'young'), ('coriander', 'bean', 'coriander'))
+    for g, (x, y, nx, ny) in enumerate(grids):
+        if step is not None and (step == 0 or g > step - 1):
+            continue
+        k = kinds[g]
+        long = max(nx, ny)
+        cut = (c.randrange(4, 6), c.randrange(9, 11))
+        bare = {(c.randrange(nx), c.randrange(ny)) for _ in range(5 + 3 * g)}
+        front = (6, 9, 3)[g]                        # how far the man with the pots has come
+
+        def crops(i, j, k=k, cut=cut, bare=bare):
+            t = max(i, j) if False else (j if ny >= nx else i)
+            if (i, j) in bare:
+                return None
+            return k[0] if t < cut[0] else k[1] if t < cut[1] else k[2]
+
+        def wet(i, j, front=front, long=long):
+            t = j if ny >= nx else i
+            return 2 if t == front - 1 and (i + j) % 3 else 1 if t < front else 0
+        waffle(x, y, nx, ny, crops, wet, g)
+    if step is not None:
+        with only('site'):
+            if step:
+                spill(1.55, 1.62, 0.20, 'silt', 0.07)       # river soil carried up from the plain
+                spill(0.45, 1.60, 0.14, 'silt', 0.05, seed=2)
+                basket(1.30, 1.66, 0.055, 0.05, full='silt')
+            bricks(1.10, 1.62, 3, 2, 3 - min(step, 2))
+            if step in (1, 2):
+                folk(1.38, 1.46, 'hoe', 'n', holds='hoe', wear='loin')
+                folk(0.80, 1.70, 'head', 'w', holds='basket', wear='loin')
+        return
+    if v == 0:
+        steps, tree_at, palm_at, row, water = (0.64, 1.735), (1.77, 0.20), (0.22, 0.24), [(0.46 + 0.17 * i, 0.215) for i in range(7)], (0.40, 1.80)
+    else:
+        steps, tree_at, palm_at, row, water = (0.50, 1.55), (0.26, 1.62), (1.74, 0.24), [(1.42 + 0.02 * (i % 2), 1.32 + 0.15 * i) for i in range(2)] + [(1.60, 0.30 + 0.15 * i) for i in range(2)], (1.36, 1.74)
+    for i in range(2):                              # two steps of brick, from which the inner squares are reached
+        box(steps[0], steps[1] + 0.05 * i, 0.13, 0.055, 0.07 - 0.035 * i, 'mudplain', bevel=0.008)
+    with fragile():
+        tree(tree_at[0], tree_at[1], 0.62, 0.24, 'tamarisk' if v == 0 else 'sycamore', leaves=0.8)
+        palm(palm_at[0], palm_at[1], 0.42, 0.34, fronds=22, fruit=False, lean=0.05, skirt=0.0, r=0.030)
+        for i in range(5):                          # shoots round its foot
+            a = i * 1.26
+            grass(palm_at[0] + 0.05 * math.cos(a), palm_at[1] + 0.04 * math.sin(a), 0.09, 0.13, 9, 'palm', seed=i)
+        for i, (x, y) in enumerate(row):
+            bush(x, y, 0.062 * c.uniform(0.8, 1.2), ('leaf', 'leafdark')[i % 2], h=0.13 * c.uniform(0.8, 1.2), seed=i)
+        for x, y in ((0.10, 1.96), (1.95, 1.30), (0.04, 0.9), (1.96, 0.5)):
+            grass(x if 0.05 < x < 1.95 else (0.06 if x < 1 else 1.95), y, 0.05, 0.05, 24, 'reedgreen')
+    with item():
+        x, y = water
+        jars([(x, y), (x + 0.10, y + 0.02)], 'pot', 1.0)
+        bx, by = (1.40, 1.78) if v == 0 else (1.78, 1.50)
+        basket(bx, by, 0.062, 0.05, full='lettuce')
+        bunches(bx + 0.13, by - 0.05, 4, 8, 'lettuce') if v == 0 else bunches(bx - 0.05, by - 0.20, 3, 75, 'lettuce')
+        bunches(bx - 0.26, by - 0.03, 2, 12, 'onion') if v == 0 else None
+        rod((steps[0] + 0.20, 1.80, 0.010), (steps[0] + 0.34, 1.85, 0.012), 0.008, 'wood')         # a wooden hoe left lying
+        rod((steps[0] + 0.34, 1.85, 0.012), (steps[0] + 0.33, 1.79, 0.012), 0.010, 'woodpale', r2=0.005)
+    with working():
+        if v == 0:
+            folk(1.255, 1.02, 'pour', 'e', holds='jar', wear='loin')
+            folk(0.69, 1.62, 'yoke', 'n', holds='jar', wear='loin')
+        else:
+            folk(0.86, 0.685, 'pour', 's', holds='jar', wear='loin')
+            folk(1.60, 1.50, 'yoke', 'n', holds='jar', wear='loin')

@@ -12,6 +12,8 @@
 // They are always on the given canvas, which is clear above the scene.
 import type { Ctx2D } from '../art';
 import type { Content, GameState, MissionDef, SimContext } from '../core/types';
+import { createLife } from '../life';
+import type { BeingCard, Life } from '../life/types';
 import {
   centreCameraOn,
   clampCamera,
@@ -70,6 +72,10 @@ const REOPEN_TRIES = 5;
 /** A scene that has lasted this long has proved itself: the next loss is counted as the first. */
 const PROVEN_MS = 60_000;
 
+/** A tap finds somebody this near to the finger, in CSS pixels, though never farther off than so many tiles. */
+const TAP_PX = 20;
+const TAP_TILES = 0.9;
+
 /** Whether this browser knows WebGL 2 at all, and can decode pictures. Whether the page gets it shows when the scene is opened. */
 function knowsScene(): boolean {
   return typeof WebGL2RenderingContext !== 'undefined' && typeof createImageBitmap === 'function';
@@ -88,6 +94,8 @@ class PageRenderer implements Renderer {
   };
 
   private readonly c: Ctx2D;
+  /** Lives on while scenes come and go: a town whose picture was lost for a moment is still the same town. */
+  private readonly life: Life;
   private readonly town = new Town(() => this.forgetDrawings());
   private readonly flat = new FlatPainting(this.town);
   private readonly marks = new Marks(this.town);
@@ -110,7 +118,11 @@ class PageRenderer implements Renderer {
   private openedAt = 0;
   private closed = false;
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    life: Life,
+  ) {
+    this.life = life;
     const c = canvas.getContext('2d');
     if (!c) throw new Error('This device cannot give a 2D drawing surface.');
     this.c = c;
@@ -132,6 +144,18 @@ class PageRenderer implements Renderer {
 
   screenOf(tx: number, ty: number): { x: number; y: number } {
     return screenOfTile(this.camera, this.vp, tx, ty);
+  }
+
+  beingAt(sx: number, sy: number): number {
+    const { vp } = this;
+    if (!this.scene?.peopled) return 0;
+    const { left, top, tilePx } = viewTransform(this.camera, vp, this.view);
+    const reach = Math.min(TAP_TILES, (TAP_PX * vp.dpr) / tilePx);
+    return this.life.at((sx * vp.dpr + left) / tilePx, (sy * vp.dpr + top) / tilePx, reach);
+  }
+
+  describeBeing(who: number): BeingCard | null {
+    return who !== 0 && this.scene?.peopled ? this.life.describe(who) : null;
   }
 
   panBy(dxCss: number, dyCss: number): void {
@@ -158,6 +182,7 @@ class PageRenderer implements Renderer {
     this.flat.reset();
     this.town.reset();
     this.marks.reset();
+    this.life.reset();
     this.scene?.reset();
   }
 
@@ -243,7 +268,7 @@ class PageRenderer implements Renderer {
   private async openNow(): Promise<void> {
     const { openScene } = await import('./scene');
     if (this.closed) return;
-    const scene = await openScene(this.canvas, this.town, () => this.onLost());
+    const scene = await openScene(this.canvas, this.town, this.life, () => this.onLost());
     if (!scene) return;
     if (this.closed) {
       scene.destroy();
@@ -307,7 +332,10 @@ export function whenPictured(renderer: MapRenderer, s: GameState, content: Conte
   return Promise.race([here, enough]).then(() => clearTimeout(bell));
 }
 
-/** Makes the renderer for a canvas. Call `resize` before the first `render`. */
-export function createRenderer(canvas: HTMLCanvasElement): Renderer {
-  return new PageRenderer(canvas);
+/**
+ * Makes the renderer for a canvas. Call `resize` before the first `render`. `life` is the life of the town;
+ * a development page or a test may bring its own.
+ */
+export function createRenderer(canvas: HTMLCanvasElement, life: Life = createLife()): Renderer {
+  return new PageRenderer(canvas, life);
 }

@@ -4,9 +4,10 @@ judges, teachers, healers, guards and expedition men did their work."""
 from nile import *
 
 custom('ash', base='#8f877c', shade='#6d665d', light='#b0a89b', bump=0.6)
-custom('ore', base='#5f8a72', shade='#47705a', light='#86a88d', bump=0.8)      # malachite in grey rock
+custom('ore', base='#8a9c86', shade='#5f8671', light='#b3b3a0', bump=0.9)      # malachite in grey rock
 custom('slag', base='#3a3430', shade='#26211e', light='#544b44', bump=0.9)
 custom('bone', base='#d9cdb4', shade='#b9a988', light='#e8dfcc', bump=0.1)
+custom('potbrown', base='#8f5f45', shade='#6f4733', light='#a8775a', bump=0.3)
 custom('meat', base='#8a3a30', shade='#6d2a23', light='#a4574a', bump=0.1, rough=0.45)
 custom('honey', base='#b9812e', shade='#94631f', light='#d3a04c', bump=0.02, rough=0.3)
 custom('blacktop', base='#5a3a2c', shade='#2b1f1a', light='#8c5038', bump=0.1, rough=0.5)
@@ -111,6 +112,15 @@ def kit_of_clerk(x, y, c, face=1):
         box(x - 0.08 * face, y + 0.03, 0.05, 0.085, 0.008, 'white', z=0.008, turn=c.uniform(-25, 25), bevel=0.002)
 
 
+def hatch(x, y, z, w=0.17, d=0.22):
+    """Where the inner stair comes up through the roof: a dark opening with a low rim of mud on three sides."""
+    with core():
+        box(x, y, w, d, 0.006, 'dark', z=z + 0.001, bevel=0)
+        for a in ((x - 0.035, y - 0.035, w + 0.07, 0.04), (x - 0.035, y - 0.035, 0.04, d + 0.04), (x + w - 0.005, y - 0.035, 0.04, d + 0.04)):
+            box(*a, 0.05, 'mudplain', z=z, bevel=0.01)
+        box(x + 0.01, y + d - 0.05, w - 0.02, 0.045, 0.008, 'mudroof', z=z + 0.002, bevel=0.002)
+
+
 def tree_pit(x, y, r=0.13, m='mudplain'):
     """A round pit edged with brick, black soil in it."""
     with paving():
@@ -139,46 +149,42 @@ def town_centre():
     low_wall(0.1, 2.775, 1.2, 0.085, 0.36, 'mudplain')
     low_wall(1.76, 2.775, 1.14, 0.085, 0.36, 'mudplain')
     # the house: two wings and the higher hall between them, lit from the top of its walls
-    walls(0.26, 0.22, 0.86, 0.98, 0.5, W)
-    walls(1.92, 0.22, 0.84, 0.98, 0.54, W)
-    walls(1.06, 0.26, 0.92, 0.94, 0.78, W, parapet=0.06, windows=((0.2, 0.68), (0.42, 0.68), (0.64, 0.68)))
-    porch(0.36, 1.2, 2.3, 0.36, 0.44, 4, 0.034, W, 'red', ('turquoise', 'white', 'yellow'), spouts=3, inset=0.14)
-    with core():
-        box(2.36, 0.5, 0.2, 0.17, 0.012, 'dark', z=0.545, bevel=0)              # the hatch where the inner stair comes up
-        low = 0.545
-        for k in range(3):
-            box(2.36, 0.5 + 0.055 * k, 0.2, 0.05, 0.02 - 0.0 * k, 'mudplain', z=low - 0.012 * k, bevel=0.004)
-    fuel(0.42, 0.44, 0.505, 14)
-    roll_mat(0.5, 0.92, 0.505, 0.34, 8)
+    walls(0.26, 0.24, 0.78, 0.92, 0.47, W)
+    walls(1.96, 0.2, 0.8, 0.96, 0.56, W)
+    walls(0.98, 0.26, 1.04, 0.9, 0.80, W, parapet=0.06, windows=((0.2, 0.70), (0.44, 0.70), (0.70, 0.70)))
+    hatch(2.4, 0.42, 0.56)
+    porch(0.32, 1.16, 2.36, 0.36, 0.47, 4, 0.045, W, 'red', ('turquoise', 'white', 'yellow'), spouts=3, inset=0.16)
+    fuel(0.4, 0.46, 0.475, 14)
+    roll_mat(0.48, 0.92, 0.475, 0.34, 8)
     with item():
-        jar(2.12, 0.42, 1.0, 'pot', z=0.545)
-        jar(2.22, 0.46, 0.8, 'pot', z=0.545)
-        box(1.24, 0.5, 0.42, 0.26, 0.008, 'reed', z=0.785, turn=6, bevel=0.002)
+        jar(2.12, 0.84, 1.0, 'pot', z=0.565)
+        jar(2.22, 0.9, 0.8, 'potpale', z=0.565)
+        box(1.2, 0.5, 0.42, 0.26, 0.008, 'reed', z=0.805, turn=6, bevel=0.002)
     # the bins at the west side, where the grain is counted
     for x, y, r, h in ((0.41, 1.86, 0.165, 0.46), (0.40, 2.22, 0.175, 0.5), (0.39, 2.56, 0.14, 0.38)):
         silo(x, y, r, h, 'plasterwarm')
     # the doorkeeper's room faces the gate
-    walls(2.2, 2.3, 0.56, 0.44, 0.38, 'mudplain', parapet=0.06, door=(0.1, 0.17, 0.32), beams=3)
+    walls(2.24, 2.36, 0.56, 0.42, 0.36, 'mudplain', parapet=0.06)
     # sycamore figs, planted young; one pit waits for its tree
-    for i, (x, y) in enumerate(((1.12, 1.9), (1.98, 1.88), (2.56, 1.9), (1.12, 2.42))):
+    for i, (x, y) in enumerate(((1.14, 2.22), (1.94, 2.12), (2.52, 2.14), (1.1, 2.6))):
         tree_pit(x, y)
         with fragile():
             if i < 3:
-                tree(x, y, 0.58 + 0.1 * c.random(), 0.25, 'sycamore', seed=i + 2)
+                tree(x, y, (0.55, 0.62, 0.42)[i], (0.22, 0.25, 0.16)[i], 'sycamore', seed=i + 2)
             else:
                 tree(x, y, 0.24, 0.07, 'sycamore', seed=9, leaves=0.3)
-    mat(0.8, 1.98, 0.17, 0.5, 4)
+    mat(0.74, 1.9, 0.17, 0.5, 4)
     with item():
-        grain_heap(0.72, 2.52, 0.11, 0.075)
-        basket(0.86, 2.6, full='grain')
-        roll_box(0.92, 2.16, 80)
+        grain_heap(0.72, 2.38, 0.11, 0.075)
+        basket(0.86, 2.48, full='grain')
+        roll_box(0.9, 2.0, 80)
         sack(1.0, 2.66)
         sack(0.93, 2.7, 0.9)
-        jars([(2.68, 1.62), (2.58, 1.64), (2.7, 1.7)])
+        jars([(2.7, 1.72), (2.6, 1.7), (2.72, 1.82)], 'potpale', 1.1)
     with working():
-        folk(1.52, 1.68, 'lean', 's', wear='long', hair='wig', holds='staff', who='noble')
-        folk(0.8, 1.88, 'write', 'e', wear='long', hair='wig')
-        folk(0.8, 2.12, 'write', 'e')
+        folk(1.52, 1.64, 'lean', 's', wear='long', hair='wig', holds='staff', who='noble')
+        folk(0.74, 1.8, 'write', 'e', wear='long', hair='wig')
+        folk(0.74, 2.04, 'write', 'e')
         folk(1.52, 2.28, 'head', 'n', holds='grain', phase=0.2)
         folk(1.94, 2.68, 'stand', 'w', holds='staff')
 
@@ -209,10 +215,10 @@ def town_centre_early():
         box(2.855, y, 0.08, 0.2, 0.62, W, bevel=0.01)
     # the brick floor before the gate, and the slabs of a later repair
     with paving():
-        box(0.75, F + 0.0, 1.5, 0.36, 0.022, 'mudplain', bevel=0.008)
+        prism([(0.8, F - 0.02), (2.22, F - 0.02), (2.27, F + 0.2), (2.2, F + 0.34), (1.7, F + 0.37), (1.2, F + 0.35), (0.84, F + 0.36), (0.76, F + 0.16)], 0.018, 'mudroof', bevel=0.006)
         c = rng()
         for i in range(8):
-            box(1.2 + 0.15 * (i % 4) + c.uniform(-.01, .01), F + 0.04 + 0.13 * (i // 4), 0.14, 0.12, 0.03, 'sandstone', turn=c.uniform(-5, 5), bevel=0.005)
+            box(1.2 + 0.15 * (i % 4) + c.uniform(-.01, .01), F + 0.04 + 0.13 * (i // 4), c.uniform(0.11, 0.145), c.uniform(0.09, 0.125), 0.026, 'limerough' if i % 3 else 'sandstone', turn=c.uniform(-7, 7), bevel=0.005)
     with fragile():
         rod((0.98, F + 0.06, 0), (0.98, F + 0.06, 1.75), 0.024, 'woodup', r2=0.015)
     # inside: a low niched platform on the line of the gate
@@ -316,7 +322,7 @@ def meeting_ground():
     # mats round it, where people sit; nobody's place is higher than another's
     for i, (a, q) in enumerate(((20, 0.56), (78, 0.55), (128, 0.6), (190, 0.6), (238, 0.55), (300, 0.62))):
         t = math.radians(a)
-        mat(fx + q * math.cos(t), fy + q * 0.92 * math.sin(t), c.uniform(0.24, 0.34), c.uniform(0.18, 0.22), a + 90 + c.uniform(-15, 15), 'reed' if i % 3 else 'reedgreen')
+        mat(fx + q * math.cos(t), fy + q * 0.92 * math.sin(t), c.uniform(0.24, 0.34), c.uniform(0.18, 0.22), a + 90 + c.uniform(-15, 15), 'reed' if i % 3 else 'thatch')
     # a shade: thin poles, mats laid over
     with fragile():
         for x, y, h in ((2.0, 0.72, 0.42), (2.62, 0.66, 0.45), (2.04, 1.2, 0.36), (2.68, 1.18, 0.38), (2.34, 0.7, 0.43)):
@@ -337,12 +343,12 @@ def meeting_ground():
         lathe(0.56, 0.86, [(0.112, 0), (0.108, 0.04), (0.085, 0.12), (0.055, 0.195), (0.045, 0.197)], 'mudplain', n=22)
         box(0.495, 0.8, 0.13, 0.12, 0.018, 'rock', z=0.195, turn=14, bevel=0.006)
     with item():
-        for x, y, s, m in ((0.84, 0.72, 1.0, 'pot'), (0.95, 0.78, 0.8, 'clay'), (0.42, 1.14, 0.95, 'pot')):
+        for x, y, s, m in ((0.84, 0.72, 1.0, 'potbrown'), (0.95, 0.78, 0.8, 'clay'), (0.42, 1.14, 0.95, 'potbrown')):
             lathe(x, y, [(0.03 * s, 0), (0.056 * s, 0.035 * s), (0.06 * s, 0.075 * s), (0.045 * s, 0.11 * s), (0.036 * s, 0.108 * s)], m, n=16)
-        lathe(1.12, 0.74, [(0.02, 0), (0.05, 0.03), (0.058, 0.05), (0.05, 0.048)], 'pot', n=16)
+        lathe(1.12, 0.74, [(0.02, 0), (0.05, 0.03), (0.058, 0.05), (0.05, 0.048)], 'potbrown', n=16)
         quern(0.62, 2.18)
         reed_bundle(0.42, 1.62, 0.42, 0.035, 'reed', 74)
-        reed_bundle(0.5, 1.66, 0.38, 0.03, 'reedgreen', 82)
+        reed_bundle(0.5, 1.66, 0.38, 0.03, 'thatch', 82)
     heap_of(0.86, 2.42, 0.14, 14, 'bone', 0.011, seed=2, h=0.01)
     with working():
         folk(fx - 0.02, fy - 0.56, 'talk', 's', wear='loin', who='early-elder')
@@ -368,10 +374,7 @@ def scribes():
         walls(0.1, 0.12, 1.32, 0.66, 0.58, 'mud', windows=())
         walls(1.4, 0.12, 0.5, 0.86, 0.46, 'mudplain', door=(0.14, 0.18, 0.35), beams=3)
         porch(0.16, 0.76, 1.24, 0.3, 0.44, 3, 0.026, 'mudplain')
-        with core():
-            box(0.5, 0.3, 0.17, 0.2, 0.006, 'dark', z=0.582, bevel=0)
-            for x, y, w, d in ((0.47, 0.27, 0.23, 0.04), (0.47, 0.27, 0.04, 0.25), (0.66, 0.27, 0.04, 0.25)):
-                box(x, y, w, d, 0.05, 'mudplain', z=0.58, bevel=0.008)
+        hatch(0.52, 0.32, 0.58)
         rows = [(0.42 + 0.26 * i, 1.3) for i in range(4)]
         mat(0.82, 1.29, 1.08, 0.2, -1.5)
         door, heapat, seal = (1.63, 1.16), (1.72, 1.32), (1.52, 1.2)
@@ -444,11 +447,11 @@ def school():
         seats = [(1.2, 1.12), (1.5, 1.06), (1.82, 1.12), (1.12, 1.42), (1.46, 1.4), (1.8, 1.46), (1.32, 1.7), (1.66, 1.72)]
         tx, ty, tr = 0.6, 1.3, 0.46
         teacher, face = (2.24, 1.34), 'w'
-        dump, water, blank = (2.62, 0.5), (2.6, 0.98), (2.14, 1.62)
+        dump, water, blank = (2.55, 1.02), (2.6, 0.5), (2.14, 1.62)
     with fragile():
         tree(tx, ty, 0.98, tr, 'persea' if v else 'sycamore', seed=4)
     mat(seats[0][0] + 0.17, seats[0][1] - 0.01, 0.62, 0.2, 3)
-    mat(seats[3][0] + 0.18, seats[3][1] + 0.01, 0.6, 0.19, -4, 'reedgreen')
+    mat(seats[3][0] + 0.18, seats[3][1] + 0.01, 0.6, 0.19, -4, 'thatch')
     for i, (x, y) in enumerate(seats):
         with item():                    # what each is writing on
             if i % 3 == 0:
@@ -480,25 +483,37 @@ def law_court():
     """No court house: a gateway in a mud-brick wall. The council sits under its porch, the parties stand before it."""
     c = rng()
     v = variant()
-    x0 = 0.42 if v == 0 else 0.7                # the gate is not in the middle
-    w = 1.12 if v == 0 else 0.9
+    x0 = 0.42 if v == 0 else 0.16               # the gate is not in the middle
+    w = 1.16 if v == 0 else 0.98
     n = 4 if v == 0 else 2
-    # the gate tower with the way through it, the wall running on to both sides
-    walls(x0, 0.14, w, 0.5, 0.78, 'mudplain', parapet=0.07, door=(w / 2 - 0.15, 0.3, 0.5), beams=0, shut=False)
-    low_wall(0.08, 0.3, x0 - 0.06, 0.16, 0.5, 'mud')
-    low_wall(x0 + w - 0.02, 0.3, 1.94 - x0 - w, 0.16, 0.5, 'mud')
+    # two thick jambs with the way through between them, open to the sky; the wall runs on to both sides
+    gap = 0.34
+    j = (w - gap) / 2
+    stage.door(x0 + w / 2, 1.0)
+    for x, h in ((x0, 0.74), (x0 + w - j, 0.71 if v == 0 else 0.76)):
+        block(x, 0.12, j, 0.54, h, 'mudplain', lean=0.02, bevel=0.018)
+        with core():
+            box(x + 0.055, 0.175, j - 0.11, 0.42, 0.008, 'mudroof', z=h, bevel=0)
+            for q in ((x + 0.02, 0.14, j - 0.04, 0.05), (x + 0.02, 0.59, j - 0.04, 0.05), (x + 0.02, 0.14, 0.05, 0.5), (x + j - 0.07, 0.14, 0.05, 0.5)):
+                box(*q, 0.05, 'mudplain', z=h - 0.004, bevel=0.012)
+    with core():                                # the lintel: three logs, and the leaf of the gate thrown back against the jamb
+        for k in range(3):
+            rod((x0 + j - 0.07, 0.56 + 0.045 * k, 0.6), (x0 + j + gap + 0.07, 0.565 + 0.045 * k, 0.61), 0.026, 'trunk', n=9)
+        box(x0 + j + gap - 0.03, 0.2, 0.022, 0.3, 0.52, 'woodup', bevel=0.004)
+    block(0.04, 0.3, x0 - 0.02, 0.17, 0.46, 'mud')
+    block(x0 + w - 0.02, 0.28, 1.98 - x0 - w, 0.17, 0.5, 'mud')
     if v:
-        walls(0.08, 0.42, 0.5, 0.62, 0.42, 'mud', parapet=0.06)
-        patched(0.2, 1.04, 0.22, 0.16)
+        walls(1.28, 0.42, 0.62, 0.6, 0.42, 'mud', parapet=0.06, door=(0.12, 0.17, 0.33))
+        hatch(1.5, 0.6, 0.42)
     else:
         low_wall(1.8, 0.44, 0.12, 0.62, 0.34, 'mud')
-    porch(x0 - 0.04, 0.63, w + 0.08, 0.34, 0.46, n, 0.028, 'mudplain')
-    roll_mat(x0 + 0.24, 0.38, 0.79, 0.36, 5)
+        patched(0.1, 0.47, 0.2, 0.2)
+    porch(x0 - 0.04, 0.655, w + 0.08, 0.32, 0.44, n, 0.028, 'mudplain')
     # three stools for the judges, in front of them a mat with the rolls of the case
     mid = x0 + w / 2
     judges = [(mid - 0.27, 1.02), (mid, 1.0), (mid + 0.26, 1.03)]
     mat(mid, 1.0, 0.82, 0.2, 1)
-    mat(mid + 0.02, 1.27, 0.34, 0.16, -4, 'reedgreen')
+    mat(mid + 0.02, 1.27, 0.34, 0.16, -4, 'thatch')
     with item():
         for x, y in judges:
             for dx in (-0.034, 0.034):
@@ -507,15 +522,15 @@ def law_court():
         for i, (dx, t) in enumerate(((-0.1, 0.03), (-0.02, -0.02), (0.05, 0.03), (0.09, -0.01))):
             rod((mid + dx, 1.22 + t, 0.018), (mid + dx + 0.012 * (i - 1), 1.31 + t, 0.018), 0.0085, 'papyrus', n=8)
     # the clerk's place at one side; the waiting sit along the wall
-    cx, cy = (mid - 0.56, 1.24) if v == 0 else (mid + 0.52, 1.2)
+    cx, cy = (mid - 0.56, 1.24) if v == 0 else (mid + 0.56, 1.28)
     mat(cx, cy, 0.22, 0.2, 10)
     kit_of_clerk(cx, cy + 0.02, c)
     roll_box(cx + (-0.02), cy - 0.15, 14)
-    wx = 1.62 if v == 0 else 1.74
-    mat(wx, 0.72 if v == 0 else 0.74, 0.18, 0.34, 4)
+    wx = 1.66 if v == 0 else 1.74
+    mat(wx, 0.80 if v == 0 else 1.2, 0.18, 0.34, 4)
     with item():
-        jar(wx + (0.1 if v == 0 else -0.02), 1.12 if v == 0 else 1.0, 1.3, 'potpale')
-        bowl(wx, 1.2 if v == 0 else 1.1, 0.028)
+        jar(wx + (0.1 if v == 0 else 0.04), 1.14 if v == 0 else 1.46, 1.3, 'potpale')
+        bowl(wx, 1.2 if v == 0 else 1.5, 0.028)
     with working():
         folk(cx, cy, 'write', 'e' if v == 0 else 'w')
         folk(mid + (0.56 if v == 0 else -0.5), 1.38, 'watch', 'w' if v == 0 else 'e', holds='staff', who='guard')
@@ -579,6 +594,8 @@ def physician():
             with fragile():
                 pole_shade(1.34, 0.42, 0.44, 0.4, 0.38, slope=0.05)
             sickbed(0.98, 1.12, c)
+            with item():
+                jars([(1.44, 0.6), (1.55, 0.56), (1.68, 0.62)], 'potpale', 1.15)
             remedies(1.45, 1.13, c, 4)
             hx, hy, mx, my, fx, fy = 1.7, 1.52, 1.44, 1.52, 0.76, 1.66
             nurse, patient, foot = (1.13, 1.02), (0.98, 1.12), (0.52, 1.68)
@@ -604,7 +621,7 @@ def physician():
             rod((hx - 0.13, hy + 0.05, 0.05), (hx, hy, 0.02), 0.006, 'woodpale', r2=0.005)
             mortar(mx, my, 0.042, 0.065)
             jars([(hx + 0.02, hy - 0.16), (hx - 0.08, hy - 0.17)], 'pot', 0.85)
-        mat((fx + foot[0]) / 2, foot[1], 0.4, 0.16, 2, 'reedgreen')
+        mat((fx + foot[0]) / 2, foot[1], 0.4, 0.16, 2, 'thatch')
         with working():
             folk(*nurse, 'tend', 160, wear='long', hair='none')
             folk(patient[0], patient[1] - 0.01, 'sit', 's')
@@ -632,14 +649,21 @@ def jar_stand(x, y, h=0.12):
 @model('guardPost', 1, 1, variants=2)
 def guard_post():
     """A blockhouse with a ledge of rounded battlements inside a ring of rope; the second look is the hut on a pillar of brick."""
-    import math
+    c = rng()
+
+    def merlon(px, py, along, c):               # a slab of mud with a round head
+        wide, high = 0.029 * c.uniform(0.9, 1.08), 0.074 * c.uniform(0.85, 1.05)
+        pts = [(-wide, 0), (wide, 0), (wide, high * 0.55), (wide * 0.72, high * 0.88), (0, high), (-wide * 0.72, high * 0.88), (-wide, high * 0.55)]
+        v = [((px + a, py + o, h + 0.045 + b) if along == 'x' else (px + o, py + a, h + 0.045 + b)) for o in (-0.017, 0.017) for a, b in pts]
+        k = len(pts)
+        mesh(v, [tuple(range(k)), tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], 'mudplain', 0.006, name='merlon')
     if variant() == 0:
         x, y, w, h = 0.2, 0.12, 0.6, 1.06
         block(x, y, w, w, h, 'mud', lean=0.055, bevel=0.02)
         doorway(x + 0.2, y + w - 0.004, 0.16, 0.36)
         tx, tw = x + 0.012, w - 0.024
         ty = y + 0.012
-        block(tx, ty, tw, tw, 0.06, 'mudplain', z=h - 0.005, lean=-0.012)
+        block(tx, ty, tw, tw, 0.06, 'mudplain', z=h - 0.005, lean=-0.008)
         with core():
             box(tx + 0.05, ty + 0.05, tw - 0.1, tw - 0.1, 0.01, 'mudroof', z=h + 0.055, bevel=0)
             box(tx + 0.3, ty + 0.16, 0.14, 0.13, 0.008, 'dark', z=h + 0.064, bevel=0)
@@ -647,9 +671,11 @@ def guard_post():
         for i in range(n + 1):
             p = tx + 0.012 + (tw - 0.024) * i / n
             q = ty + 0.012 + (tw - 0.024) * i / n
-            spots = [(p, ty + 0.008), (p, ty + tw - 0.008)] + ([(tx + 0.008, q), (tx + tw - 0.008, q)] if 0 < i < n else [])
-            for bx, by in spots:
-                lathe(bx, by, [(0.034, 0), (0.034, 0.045), (0.024, 0.072), (0.006, 0.084)], 'mudplain', h + 0.045, n=10)
+            merlon(p, ty + 0.014, 'x', c)
+            merlon(p, ty + tw - 0.014, 'x', c)
+            if 0 < i < n:
+                merlon(tx + 0.014, q, 'y', c)
+                merlon(tx + tw - 0.014, q, 'y', c)
         ring = [(0.07, 0.4), (0.07, 0.72), (0.1, 0.93), (0.32, 0.95), None, (0.68, 0.95), (0.91, 0.92), (0.94, 0.7), (0.94, 0.4)]
         with item():
             shield_of_hide(0.76, 0.79)
@@ -762,39 +788,39 @@ def expedition_office():
     stage.door(1.62, 1.86)
     # the block along the back, thicker at its foot, in two parts of different height
     for x, w, h, m in ((0.1, 1.62, H, 'mud'), (1.7, 1.18, H - 0.09, 'mudplain')):
-        block(x, 0.1, w, 0.8, h, m, lean=0.075)
+        block(x, 0.1, w, 0.68, h, m, lean=0.075)
         k = 0.075
-        for a in ((x + k, 0.1 + k, w - 2 * k, 0.05), (x + k, 0.85 - k, w - 2 * k, 0.05), (x + k, 0.1 + k, 0.05, 0.8 - 2 * k), (x + w - k - 0.05, 0.1 + k, 0.05, 0.8 - 2 * k)):
+        for a in ((x + k, 0.1 + k, w - 2 * k, 0.05), (x + k, 0.73 - k, w - 2 * k, 0.05), (x + k, 0.1 + k, 0.05, 0.68 - 2 * k), (x + w - k - 0.05, 0.1 + k, 0.05, 0.68 - 2 * k)):
             box(*a, 0.07, m, z=h - 0.012, bevel=0.01)
         with core():
-            box(x + k + 0.03, 0.1 + k + 0.03, w - 2 * k - 0.06, 0.8 - 2 * k - 0.06, 0.012, 'mudroof', z=h, bevel=0)
-    doorway(1.0, 0.895, 0.19, 0.38, 'wood')
+            box(x + k + 0.03, 0.1 + k + 0.03, w - 2 * k - 0.06, 0.68 - 2 * k - 0.06, 0.012, 'mudroof', z=h, bevel=0)
+    doorway(1.0, 0.775, 0.19, 0.38, 'wood')
     for x in (0.2, 0.42, 0.68, 1.36, 1.56):
-        rod((x, 0.8, H - 0.05), (x, 0.875, H - 0.05), 0.014, 'wood')
+        rod((x, 0.68, H - 0.05), (x, 0.755, H - 0.05), 0.014, 'wood')
     fuel(0.4, 0.4, H + 0.012, 16)
     roll_mat(1.1, 0.36, H + 0.012, 0.38, 5)
     with item():
         for x, y in ((2.1, 0.34), (2.22, 0.38), (2.12, 0.46)):
             jar(x, y, 0.95, z=H - 0.078)
     # the court, with a wide gap for laden beasts
-    low_wall(0.1, 0.84, 0.1, 1.04, 0.3, 'mud')
-    low_wall(2.78, 0.84, 0.1, 1.04, 0.3, 'mud')
+    low_wall(0.1, 0.72, 0.1, 1.16, 0.3, 'mud')
+    low_wall(2.78, 0.72, 0.1, 1.16, 0.3, 'mud')
     low_wall(0.1, 1.78, 1.12, 0.1, 0.3, 'mud')
     low_wall(2.02, 1.78, 0.86, 0.1, 0.3, 'mud')
     # rows of water jars leaning against the walls
     with item():
         for i in range(9):
-            egg_jar(1.84 + 0.104 * i + c.uniform(-.008, .008), 0.985, c.uniform(0.92, 1.08), m='potpale' if c.random() < 0.75 else 'pot')
+            egg_jar(1.84 + 0.104 * i + c.uniform(-.008, .008), 0.865, c.uniform(0.92, 1.08), m='potpale' if c.random() < 0.75 else 'pot')
         for i in range(6):
-            egg_jar(1.9 + 0.107 * i + c.uniform(-.01, .01), 1.11, c.uniform(0.9, 1.05), m='potpale' if c.random() < 0.7 else 'pot')
-        lathe(2.62, 1.2, [(0.03, 0), (0.052, 0.05), (0.055, 0.1), (0.03, 0.15)], 'potpale', n=14)
+            egg_jar(1.9 + 0.107 * i + c.uniform(-.01, .01), 0.99, c.uniform(0.9, 1.05), m='potpale' if c.random() < 0.7 else 'pot')
+        lathe(2.64, 1.06, [(0.03, 0), (0.052, 0.05), (0.055, 0.1), (0.03, 0.15)], 'potpale', n=14)
     # ore, slag, melting pots
     with item():
-        heap(0.36, 1.12, 0.13, 0.075, 'ore', rough=0.16, seed=4)
-        heap(0.36, 1.34, 0.075, 0.035, 'slag', rough=0.2, seed=5)
-        for x, y in ((0.5, 1.3), (0.55, 1.23), (0.48, 1.4)):
+        heap(0.38, 1.0, 0.13, 0.075, 'ore', rough=0.16, seed=4)
+        heap(0.36, 1.24, 0.075, 0.035, 'slag', rough=0.2, seed=5)
+        for x, y in ((0.5, 1.22), (0.56, 1.15), (0.48, 1.31)):
             bowl(x, y, 0.024, 'clay')
-    heap_of(0.42, 1.14, 0.2, 18, ('ore', 'rock', 'ore'), 0.022, 1, 0.01)
+    heap_of(0.44, 1.02, 0.2, 18, ('ore', 'rock', 'ore'), 0.022, 1, 0.01)
     # the kitchen corner: hearth, bread moulds, beer jars, a small bin
     silo(0.36, 1.6, 0.11, 0.26, 'mudplain')
     hearth(0.72, 1.56, 0.065)
@@ -803,14 +829,14 @@ def expedition_office():
             lathe(0.58 + 0.052 * (i % 5), 1.7 - 0.05 * (i // 5), [(0.012, 0), (0.024, 0.03), (0.021, 0.03), (0.01, 0.012)], 'pot', n=10)
         for x, y in ((0.9, 1.66), (0.96, 1.6), (0.98, 1.69)):
             lathe(x, y, [(0.01, 0), (0.03, 0.04), (0.034, 0.09), (0.024, 0.125), (0.027, 0.135)], 'pot', n=12)
-        for x, y in ((0.84, 1.02), (0.93, 1.05)):
+        for x, y in ((0.8, 0.9), (0.89, 0.93)):
             lathe(x, y, [(0.018, 0), (0.042, 0.045), (0.046, 0.08), (0.05, 0.09), (0.04, 0.088)], 'blacktop', n=14)
-    heap_of(1.28, 1.02, 0.09, 22, ('clay', 'muddark'), 0.011, 2)
+    heap_of(1.27, 0.93, 0.09, 22, ('clay', 'muddark'), 0.011, 2)
     # what goes on the donkeys' backs, set out in pairs
-    panniers(1.42, 1.34, 10)
-    panniers(1.7, 1.24, -14)
+    panniers(1.5, 1.2, 10)
+    panniers(1.72, 1.02, -14)
     with item():
-        rope_coil(1.32, 1.56, 0.06, 4)
+        rope_coil(1.24, 1.5, 0.06, 4)
         rope_coil(2.62, 1.42, 0.055, 3)
         for i in range(3):
             sack(2.5 + 0.09 * i, 1.6 + 0.03 * (i % 2), 0.85, 'hide', turn=20 * i)
@@ -823,8 +849,8 @@ def expedition_office():
             q = 0.07 * (1 - i / 14)
             ball(1.94 + q * (1 if i % 2 else -1) * c.random(), 1.9 + q * 0.4 * (1 if i % 3 else -1), 0.02 + 0.013 * i, 0.035 * c.uniform(0.8, 1.2), 'rock', rz=0.024, n=8, rough=0.15, seed=i)
     with working():
-        folk(1.24, 1.2, 'count', 'e', wear='long', hair='wig')
-        folk(2.06, 1.44, 'lift', 'e', wear='loin')
+        folk(1.26, 1.14, 'count', 'e', wear='long', hair='wig')
+        folk(2.08, 1.34, 'lift', 'e', wear='loin')
         donkey(2.2, 1.56, 1, load='basket')
-        donkey(2.44, 1.36, -1, load='basket')
-        donkey(1.62, 1.6, -1)
+        donkey(2.46, 1.3, -1, load='basket')
+        donkey(1.6, 1.52, -1)

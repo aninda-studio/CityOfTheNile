@@ -294,6 +294,12 @@ export interface Building {
   paused: boolean;
   /** Small fixed number for visual variety. */
   variant: number;
+  /**
+   * The day (`GameState.day`) on which it was finished. Absent for what stood there when the mission began and
+   * in games saved before this was kept: older than anyone needs to know. Only the look of the town asks
+   * for it (yards and rubbish grow round what has stood for a while); no rule does.
+   */
+  since?: number;
   /** Finished, switched on, in repair and staffed well enough to serve: set daily by the labour step. */
   active: boolean;
   /**

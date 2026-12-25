@@ -2,14 +2,17 @@
 //
 // All shadows on the ground as one layer. The shadow pictures are drawn at their full strength into a
 // picture of half the screen's size; that is then laid over the land once, at about half strength and in
-// one warm dark brown. So two shadows that overlap are no darker than one, as in the sun.
+// one warm dark brown. So two shadows that overlap are no darker than one, as in the sun. The shadows of the
+// living come in a picture of their own (src/render/live/) and are laid down together with these, the darker
+// of the two at each point: kept apart, so that a body can look at its feet whether it walks in the shade
+// of a wall or a tree and never takes its own shadow for one.
 import {
   Container,
   Geometry,
   Mesh,
   RenderTexture,
   Shader,
-  type Texture,
+  Texture,
   type TextureShader,
   type WebGLRenderer,
 } from 'pixi.js';
@@ -35,10 +38,14 @@ const FRAGMENT = `#version 300 es
 precision mediump float;
 in vec2 vAt;
 uniform sampler2D uShadows;
+uniform sampler2D uLiving;
 uniform vec4 uShade;
+uniform vec2 uHave;
 out vec4 colour;
 void main() {
-  float strength = texture(uShadows, vAt).a * uShade.a;
+  float fixed_ = texture(uShadows, vAt).a * uHave.x;
+  float living = texture(uLiving, vAt).a * uHave.y;
+  float strength = max(fixed_, living) * uShade.a;
   colour = vec4(uShade.rgb * strength, strength);
 }`;
 
@@ -55,6 +62,8 @@ export class Shadows {
   readonly node = new Container();
 
   private readonly target: RenderTexture;
+  /** Which of the two pictures there are in this frame: 1 or 0 each. */
+  private readonly have = new Float32Array(2);
   private readonly mesh: Mesh<Geometry, Shader>;
 
   constructor(private readonly renderer: WebGLRenderer) {
@@ -65,8 +74,11 @@ export class Shadows {
       resources: {
         uShadows: this.target.source,
         uShadowsSampler: this.target.source.style,
+        uLiving: Texture.EMPTY.source,
+        uLivingSampler: Texture.EMPTY.source.style,
         shade: {
           uShade: { value: new Float32Array([...SHADOW_COLOUR, SHADOW_STRENGTH]), type: 'vec4<f32>' },
+          uHave: { value: this.have, type: 'vec2<f32>' },
         },
       },
     });
@@ -86,10 +98,27 @@ export class Shadows {
     this.mesh.scale.set(w / SHARE, h / SHARE);
   }
 
+  /** The shadows of all that stands, for whoever wants to know what lies in the shade; null when there are none. */
+  get standing(): { texture: Texture; share: number } | null {
+    return this.pool.count > 0 ? { texture: this.target, share: SHARE } : null;
+  }
+
+  /** Lays the shadows of the living down with the others in this frame. */
+  withLiving(texture: Texture | null): void {
+    this.have[0] = this.pool.count > 0 ? 1 : 0;
+    this.have[1] = texture ? 1 : 0;
+    const source = (texture ?? Texture.EMPTY).source;
+    const { resources } = this.mesh.shader as Shader;
+    if (resources.uLiving !== source) {
+      resources.uLiving = source;
+      resources.uLivingSampler = source.style;
+    }
+    this.node.visible = this.have[0] + this.have[1] > 0;
+  }
+
   /** Draws the shadows that are in the pool; call before the scene itself is drawn. */
   render(): void {
-    this.node.visible = this.pool.count > 0;
-    if (!this.node.visible) return;
+    if (this.pool.count === 0) return;
     this.renderer.render({
       container: this.pool.node,
       target: this.target,

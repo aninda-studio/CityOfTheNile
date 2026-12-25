@@ -1,0 +1,31 @@
+{
+  "v": 2,
+  "sets": {
+    "beasts": {
+      "file": "art/live/beasts.bin",
+      "mark": "5649173e",
+      "reach": 2,
+      "points": [0, 168],
+      "indices": [2688, 252],
+      "poses": [3200, 196],
+      "colours": [],
+      "rigs": {
+        "ox": {
+          "bones": ["root", "chest", "head", "foreR", "foreL", "hindR", "hindL"],
+          "acts": {
+            "stand": [0, 2, 0.0, 3000, 0],
+            "walk": [28, 12, 0.25, 0, 0]
+          }
+        }
+      },
+      "models": {
+        "ox": {
+          "rig": "ox",
+          "kind": "body",
+          "near": [0, 168, 0, 252],
+          "box": [0.53, 0.12, 0.33]
+        }
+      }
+    }
+  }
+}

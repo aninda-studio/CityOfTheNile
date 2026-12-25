@@ -124,6 +124,52 @@ def face(st, a, b, c, d, rows, length=0.14, gap=0.003, rough=0.004, deep=0.03, u
             st.lump([tuple(p - n * deep) for p in quad] + [tuple(p + n * (out + chance.uniform(-rough, rough) * 0.35)) for p in quad])
 
 
+def smooth_face(tones, a, b, c, d, rows, length=0.2, wave=0.003, salt=0, shares=None):
+    """A dressed face with joints too fine to see: only the tone changes from block to block, and the surface is
+    nearly but not quite even. Corners as in `face`."""
+    a, b, c, d = (np.asarray(p, float) for p in (a, b, c, d))
+    n = np.cross(d - a, b - a if np.linalg.norm(b - a) > 1e-6 else c - d)
+    n /= np.linalg.norm(n)
+    chance, total, z, lots = rng(f'smooth{salt}{a[0]:.2f}{a[1]:.2f}{b[0]:.2f}'), sum(rows), 0.0, {}
+    out = lambda t: n * wave * math.sin(t * 37.0 + a[0] * 5)  # noqa: E731
+    for h in rows:
+        t0, t1 = z / total, min(1.0, (z + h) / total)
+        z += h
+        l0, r0, l1, r1 = a + (d - a) * t0 + out(t0), b + (c - b) * t0 + out(t0), a + (d - a) * t1 + out(t1), b + (c - b) * t1 + out(t1)
+        wide = max(np.linalg.norm(r0 - l0), 1e-4)
+        u, mostly = 0.0, chance.choice(tones)       # stones of one course often come from one bed of the quarry
+        while u < 1:
+            v = u + length * chance.uniform(0.6, 1.5) / wide
+            v = 1.0 if v > 1 - 0.4 * length / wide else v
+            tone = chance.choices(tones, shares)[0] if shares else mostly if chance.random() < 0.45 else chance.choice(tones)
+            lots.setdefault(tone, []).append([l0 + (r0 - l0) * u, l0 + (r0 - l0) * v, l1 + (r1 - l1) * v, l1 + (r1 - l1) * u])
+            u = v
+    for tone, lot in lots.items():
+        p = np.asarray(lot, float).reshape(-1, 3)
+        flesh.cloud(p, np.arange(len(p)).reshape(-1, 4), tone, name='dressed')
+
+
+def smooth_body(tones, x0, y0, x1, y1, z0, h, lean, rows, sides='swe', top=None, **how):
+    """A leaning body with dressed faces; `top`: tone of its upper side."""
+    lo = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]
+    k = lean
+    hi = [(x0 + k, y0 + k, z0 + h), (x1 - k, y0 + k, z0 + h), (x1 - k, y1 - k, z0 + h), (x0 + k, y1 - k, z0 + h)]
+    for side, (p, q) in {'s': (3, 2), 'e': (2, 1), 'n': (1, 0), 'w': (0, 3)}.items():
+        if side in sides:
+            smooth_face(tones, lo[p], lo[q], hi[q], hi[p], rows, **how)
+    if 'n' not in sides:
+        mesh([lo[1], lo[0], hi[0], hi[1]], [(0, 1, 2, 3)], tones[0], name='back')
+    if top:
+        mesh(hi, [(0, 1, 2, 3)], top, name='top')
+
+
+def slabs(tones, x0, y0, x1, y1, z, size=0.16, h=0.012, side='pave1', salt=0):
+    """Close-laid paving or a stone roof: joints without gaps, seen only by the tone of the slabs."""
+    box(x0, y0, x1 - x0, y1 - y0, h, side, z=z, bevel=0)
+    zz = z + h + 0.0012
+    smooth_face(tones, (x0, y1, zz), (x1, y1, zz), (x1, y0, zz), (x0, y0, zz), courses(y1 - y0, size * 0.8, f'slabs{x0:.2f}{y0:.2f}{salt}', 0.3), length=size * 1.2, wave=0.0006, salt=f'{salt}s')
+
+
 def ringed(st, x0, y0, x1, y1, z0, h, lean, rows, sides='swe', **how):
     """The faces of a four-sided body that leans in by `lean` at its top, laid in courses."""
     lo = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]

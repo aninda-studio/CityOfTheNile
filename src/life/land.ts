@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The ground as the living see it: of every tile, what it is to walk, graze or lie on, how deep the water
+// stands there now and in some days, and how far it is from buildings. Worked out from the map when that
+// has changed. ways.ts makes its costs of it, places.ts finds places in it.
+import { dayOfYear } from '../core/calendar';
+import { K, QC } from '../core/constants';
+import { floodSills, riverLevel } from '../core/flood';
+import { Crop, CropStage, Feature, type GameState, type MapState, Terrain } from '../core/types';
+
+/** What a tile is to the living. */
+export const G = {
+  /** Outside the map, and what cannot be stood on. */
+  Closed: 0,
+  /** Water that has to be swum, and water to wade in: river, canal or flood. */
+  Deep: 1,
+  Shallow: 2,
+  Marsh: 3,
+  /** Black land without a crop: green after the flood, bare and cracked when it has dried out. */
+  Grass: 4,
+  Bare: 5,
+  /** Fields by their stage. */
+  Sown: 6,
+  Growing: 7,
+  Ripe: 8,
+  Stubble: 9,
+  Sand: 10,
+  Rock: 11,
+  Road: 12,
+  Dike: 13,
+  /** A canal without water. */
+  Canal: 14,
+  Trees: 15,
+} as const;
+export type GroundId = (typeof G)[keyof typeof G];
+
+/** A cubit in tiles. */
+const CUBIT = 0.523 / 4.6;
+/** Water up to here can be waded by a grown person: 0.9 m, the waist. */
+export const WADE = 0.2;
+/** Days ahead at which the living look when they choose where to go: about twenty seconds. */
+const AHEAD = 24;
+/** Soil with less moisture than this is bare. */
+const GREEN = 18;
+/** Depth of the river at low water by the tiles from its bank. */
+const RIVER_DEPTH = [0, 0.1, 0.32, 0.5] as const;
+const FAR = 60;
+/** Seconds between two looks at water and crops, which change day by day; what is built is seen at once. */
+const LOOK_EVERY = 0.45;
+
+export class Land {
+  w = 0;
+  h = 0;
+  map: MapState | null = null;
+  /** What each tile is (`G`). */
+  ground = new Uint8Array(0);
+  /** Water above the ground in tiles, now and `AHEAD` days on. */
+  depth = new Float32Array(0);
+  soon = new Float32Array(0);
+  /** 1 where the ground stays dry through this year's flood, a dike's crown included. */
+  safe = new Uint8Array(0);
+  /** Tiles to the nearest building, at most 60: how quiet it is. */
+  quiet = new Uint8Array(0);
+  /** Tiles from the nearest river tile, at most 60; and for river tiles 0. */
+  shore = new Uint8Array(0);
+  /** Rises when any of this has changed. */
+  rev = 0;
+
+  private seen = { rev: -1, water: -1, crop: -1, day: -1 };
+  private since = 0;
+
+  /** Looks at the state again if it has changed. Returns whether the tiles were worked out anew. */
+  look(s: GameState, seconds: number): boolean {
+    const { map } = s;
+    this.since += seconds;
+    const { seen } = this;
+    const other = this.map !== map;
+    const built = other || seen.rev !== map.rev;
+    const days = Math.abs(s.day - seen.day);
+    const changed = seen.water !== map.waterRev || seen.crop !== map.cropRev || days >= 12;
+    if (!built && !(changed && this.since >= LOOK_EVERY)) return false;
+    if (other) this.allot(map);
+    if (built) this.measure(map);
+    this.sort(s, map);
+    this.seen = { rev: map.rev, water: map.waterRev, crop: map.cropRev, day: s.day };
+    this.since = 0;
+    this.rev++;
+    return true;
+  }
+
+  forget(): void {
+    this.map = null;
+  }
+
+  private allot(map: MapState): void {
+    const n = map.w * map.h;
+    this.map = map;
+    this.w = map.w;
+    this.h = map.h;
+    this.ground = new Uint8Array(n);
+    this.depth = new Float32Array(n);
+    this.soon = new Float32Array(n);
+    this.safe = new Uint8Array(n);
+    this.quiet = new Uint8Array(n);
+    this.shore = new Uint8Array(n);
+  }
+
+  /** Distances, which change only when something is built or dug. */
+  private measure(map: MapState): void {
+    spread(this.quiet, map, (i) => map.bld[i] !== 0);
+    // Inside the river the same measure, taken from the banks, gives the depth.
+    spread(this.shore, map, (i) => map.terrain[i] === Terrain.Water);
+    const fromBank = new Uint8Array(map.w * map.h);
+    spread(fromBank, map, (i) => map.terrain[i] !== Terrain.Water);
+    for (let i = 0; i < fromBank.length; i++) {
+      if (map.terrain[i] === Terrain.Water) this.riverbed(i, fromBank[i]);
+    }
+  }
+
+  private bed = new Float32Array(0);
+  private riverbed(i: number, fromBank: number): void {
+    if (this.bed.length !== this.ground.length) this.bed = new Float32Array(this.ground.length);
+    this.bed[i] = RIVER_DEPTH[Math.min(3, fromBank)] ?? 0.5;
+  }
+
+  /** What each tile is, and its water. */
+  private sort(s: GameState, map: MapState): void {
+    const { ground, depth, soon, safe } = this;
+    const sills = floodSills(map);
+    const level = s.flood.level;
+    const doy = dayOfYear(s.day);
+    const next = Math.max(level, riverLevel(s.flood.peak, Math.min(364, doy + AHEAD)));
+    const later = Math.max(next, riverLevel(s.flood.peak, Math.min(364, doy + AHEAD / 2)));
+    const peak = doy < K.fallEnd ? Math.max(level, s.flood.peak) : level;
+    const swell = Math.max(0, level - K.lowWater) * CUBIT;
+    for (let i = 0; i < ground.length; i++) {
+      const terrain = map.terrain[i];
+      const sill = sills[i];
+      const floor = map.feature[i] === Feature.Canal ? map.elev[i] - K.canalBed * QC : map.elev[i];
+      if (terrain === Terrain.Water) {
+        depth[i] = this.bed[i] + swell;
+        soon[i] = this.bed[i] + Math.max(0, later - K.lowWater) * CUBIT;
+      } else {
+        depth[i] = map.water[i] === 1 ? Math.max(0.01, (level * QC - floor) / QC) * CUBIT : 0;
+        soon[i] = Math.max(depth[i], sill < later * QC ? Math.max(0, (later * QC - floor) / QC) * CUBIT : 0);
+      }
+      ground[i] = this.kindOfTile(map, i, depth[i]);
+      safe[i] = terrain !== Terrain.Water && (sill >= peak * QC || ground[i] === G.Dike) ? 1 : 0;
+    }
+  }
+
+  private kindOfTile(map: MapState, i: number, deep: number): GroundId {
+    const feature = map.feature[i];
+    if (map.bld[i] !== 0) return G.Closed;
+    if (feature === Feature.Dike && map.dikeHp[i] > 0) return G.Dike;
+    if (deep > WADE) return G.Deep;
+    if (deep > 0) return G.Shallow;
+    if (feature === Feature.Road) return G.Road;
+    if (feature === Feature.Canal) return G.Canal;
+    if (feature === Feature.Trees) return G.Trees;
+    if (map.crop[i] !== Crop.None) {
+      const stage = map.cropStage[i];
+      if (stage === CropStage.Sown) return G.Sown;
+      if (stage === CropStage.Growing) return G.Growing;
+      if (stage === CropStage.Ripe) return G.Ripe;
+      if (stage === CropStage.Stubble) return G.Stubble;
+    }
+    if (map.terrain[i] === Terrain.Marsh) return G.Marsh;
+    if (map.terrain[i] === Terrain.Rock) return G.Rock;
+    if (map.terrain[i] === Terrain.Sand) return G.Sand;
+    return map.wet[i] >= GREEN ? G.Grass : G.Bare;
+  }
+
+  tile(x: number, y: number): number {
+    const tx = Math.floor(x);
+    const ty = Math.floor(y);
+    return tx < 0 || ty < 0 || tx >= this.w || ty >= this.h ? -1 : ty * this.w + tx;
+  }
+
+  groundAt(x: number, y: number): GroundId {
+    const i = this.tile(x, y);
+    return i < 0 ? G.Closed : (this.ground[i] as GroundId);
+  }
+
+  /** Depth of the water at a point, smooth from tile to tile, 0 on dry ground. */
+  depthAt(x: number, y: number): number {
+    const here = this.tile(x, y);
+    if (here < 0) return 0;
+    const fx = Math.max(0, Math.min(this.w - 1.001, x - 0.5));
+    const fy = Math.max(0, Math.min(this.h - 1.001, y - 0.5));
+    const i = Math.floor(fy) * this.w + Math.floor(fx);
+    const { depth, w } = this;
+    // Most of the land is dry most of the year.
+    const a = depth[i];
+    const b = depth[i + 1];
+    const c = depth[i + w];
+    const d = depth[i + w + 1];
+    if (a + b + c + d === 0) return 0;
+    const u = fx - Math.floor(fx);
+    const v = fy - Math.floor(fy);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  }
+}
+
+/** Writes into `out` for each tile the steps to the nearest one that is a source (diagonals count 1.5). */
+function spread(out: Uint8Array, map: MapState, source: (i: number) => boolean): void {
+  const { w, h } = map;
+  const half = new Uint8Array(w * h);
+  for (let i = 0; i < half.length; i++) half[i] = source(i) ? 0 : FAR * 2;
+  const better = (i: number, j: number, step: number): void => {
+    const v = half[j] + step;
+    if (v < half[i]) half[i] = v;
+  };
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (x > 0) better(i, i - 1, 2);
+      if (y === 0) continue;
+      better(i, i - w, 2);
+      if (x > 0) better(i, i - w - 1, 3);
+      if (x < w - 1) better(i, i - w + 1, 3);
+    }
+  }
+  for (let y = h - 1; y >= 0; y--) {
+    for (let x = w - 1; x >= 0; x--) {
+      const i = y * w + x;
+      if (x < w - 1) better(i, i + 1, 2);
+      if (y === h - 1) continue;
+      better(i, i + w, 2);
+      if (x < w - 1) better(i, i + w + 1, 3);
+      if (x > 0) better(i, i + w - 1, 3);
+    }
+  }
+  for (let i = 0; i < out.length; i++) out[i] = half[i] >> 1;
+}

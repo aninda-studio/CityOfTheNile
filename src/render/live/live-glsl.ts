@@ -1,0 +1,458 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The shaders of the living layer: what stands (its depth alone), the traces on the ground, and the bodies,
+// once laid on the ground as shadows and once as they are. All of them draw into pictures whose first row is
+// the top of the screen, so a step down on the screen is a step up for the chip.
+//
+// The light is that of the photographs (art/blender/nile/stage.py): the same sun, the same sky, and the same
+// way from light to colour, so that a cloth and a wall of one colour look alike side by side. The three numbers
+// that are not in that file (what the ground and a dull skin throw back) were fitted to balls of seven colours
+// rendered in Blender on the kit's stage: the two differ by at most 6 of 255 in the sun and 15 in the shade.
+import { LIFT, SHADOW_RIGHT, SHADOW_UP } from '../scene/light';
+import { SLACK, WALL } from './depth';
+import { POSE_WIDTH } from './files';
+
+const f = (v: number): string => v.toFixed(4);
+
+/** Sine and cosine of the sun's height; it stands in the west-south-west, 33 degrees off the west (stage.py). */
+const SUN_HEIGHT = (46 * Math.PI) / 180;
+const SUN_AZIMUTH = (33 * Math.PI) / 180;
+const LEVEL = Math.cos(SUN_HEIGHT);
+/** Towards the sun: east, south, up. */
+export const SUN: readonly [number, number, number] = [
+  -LEVEL * Math.cos(SUN_AZIMUTH),
+  LEVEL * Math.sin(SUN_AZIMUTH),
+  Math.sin(SUN_HEIGHT),
+];
+/** The lamp's strength over pi, times its colour; and the sky's strength times its colour (stage.py). */
+const LAMP = 3.9 / Math.PI;
+const SUNLIGHT = [LAMP, LAMP * 0.915, LAMP * 0.78];
+const SKY = [0.31 * 0.7, 0.31 * 0.82, 0.31];
+/** What trodden earth in the sun throws back from below. */
+const GROUND = [0.5, 0.35, 0.19];
+/** What any dull surface throws back of all light, whatever its colour. */
+const SHEEN = 0.008;
+
+const vec = (v: readonly number[]): string => `vec${v.length}(${v.map(f).join(', ')})`;
+
+const HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+`;
+
+/** How the map lies on the screen and in the depth; shared by all vertex shaders. */
+const VIEW = `
+uniform vec4 uView;    // left and top of the screen in device pixels of the map, pixels to the tile, 0
+uniform vec4 uScreen;  // two over the size of the screen; the northernmost place that has a depth, one over their number
+const float LIFT = ${f(LIFT)};
+
+// A point of the screen in device pixels, and how far south what is seen there stands.
+vec4 onScreen(vec2 at, float south) {
+  float depth = clamp((south - uScreen.z) * uScreen.w, 0., 1.);
+  return vec4(at * uScreen.xy - 1., 1. - 2. * depth, 1.);
+}
+vec2 seen(vec3 p) { return vec2(p.x, p.y - LIFT * p.z) * uView.z - uView.xy; }
+`;
+
+// ---------------------------------------------------------------- what stands
+
+export const DEPTH_VERTEX = `${HEAD}
+layout(location = 0) in vec2 aCorner;
+layout(location = 1) in vec4 iBox;     // left, top, width, height on the screen
+layout(location = 2) in vec4 iSheet;   // the same on the sheet
+layout(location = 3) in vec4 iStands;  // top of the footprint on the screen, on the map; its depth; the kind of surface
+layout(location = 4) in vec4 iFront;   // the front sheet at the picture's corner, and its steps for a pixel
+layout(location = 5) in vec4 iPart;    // the part of the front sheet that may be read
+${VIEW}
+out vec2 vSheet;
+out vec2 vFront;
+out float vDown;
+flat out vec4 vStands;
+flat out vec4 vPart;
+void main() {
+  vec2 at = iBox.xy + aCorner * iBox.zw;
+  vSheet = mix(iSheet.xy, iSheet.zw, aCorner);
+  vFront = iFront.xy + aCorner * iBox.zw * iFront.zw;
+  vDown = (at.y - iStands.x) / uView.z;
+  vStands = iStands;
+  vPart = iPart;
+  gl_Position = onScreen(at, 0.);
+}`;
+
+export const DEPTH_FRAGMENT = `${HEAD}
+in vec2 vSheet;
+in vec2 vFront;
+in float vDown;
+flat in vec4 vStands;
+flat in vec4 vPart;
+uniform vec4 uScreen;
+uniform sampler2D uPicture;
+uniform sampler2D uFront;
+uniform float uLeast;   // what covers less than this of a point is not there
+out vec4 colour;
+
+// The sheet's own value at a point, and where it has none the largest beside it: its edge is coarser than the picture's.
+float onSheet(vec2 at) {
+  vec2 point = 1. / vec2(textureSize(uFront, 0));
+  if (any(lessThan(at, vPart.xy - point)) || any(greaterThan(at, vPart.zw + point))) return 0.;
+  vec2 lo = vPart.xy + point * .5;
+  vec2 hi = vPart.zw - point * .5;
+  float v = texture(uFront, clamp(at, lo, hi)).r;
+  if (v > 0.) return v;
+  for (int k = 0; k < 8; k++) {
+    vec2 off = vec2(k < 3 ? -1 : k < 5 ? 0 : 1, k == 0 || k == 3 || k == 5 ? -1 : k == 1 || k == 6 ? 0 : 1);
+    v = max(v, texture(uFront, clamp(at + off * point, lo, hi)).r);
+  }
+  return v;
+}
+
+void main() {
+  float cover = texture(uPicture, vSheet).a;
+  // The edge is as sharp as the screen allows; with samples the chip keeps a part of each point.
+  cover = clamp((cover - .5) / max(fwidth(cover), .001) + .5, 0., 1.);
+  if (cover < uLeast) discard;
+  float h = vStands.z;
+  float south = min(h, vDown + ${f(LIFT * WALL)});
+  float slack = ${f(SLACK)};
+  if (vStands.w == 1.) {
+    float v = onSheet(vFront);
+    if (v > 0.) {
+      south = v * (h + 2.) - 1.;
+      slack = max(slack, (h + 2.) / 255.);
+    }
+  } else if (vStands.w == 2.) {
+    south = 0.;
+  }
+  gl_FragDepth = 1. - clamp((vStands.y + south - slack - uScreen.z) * uScreen.w, 0., 1.);
+  colour = vec4(0., 0., 0., cover);
+}`;
+
+// ---------------------------------------------------------------- traces and marks on the ground
+
+export const TRACE_VERTEX = `${HEAD}
+layout(location = 0) in vec2 aCorner;
+layout(location = 1) in vec4 iAt;    // place, height, half the side of the square in tiles
+layout(location = 2) in vec4 iHow;   // kind, heading, age, strength
+${VIEW}
+out vec2 vAt;
+out vec2 vWorld;
+flat out vec4 vHow;
+flat out float vSize;
+void main() {
+  vec2 off = (aCorner * 2. - 1.) * iAt.w;
+  float c = cos(iHow.y);
+  float s = sin(iHow.y);
+  vAt = vec2(off.x * c + off.y * s, off.y * c - off.x * s);
+  vWorld = off;
+  vHow = iHow;
+  vSize = iAt.w;
+  vec2 at = iAt.xy + off;
+  gl_Position = onScreen(seen(vec3(at, iAt.z)), at.y + .02);
+}`;
+
+/** The kinds of marks, as numbers for the chip. */
+export const TRACE = { ring: 0, wake: 1, splash: 2, dust: 3, print: 4, mark: 5 } as const;
+
+export const TRACE_FRAGMENT = `${HEAD}
+in vec2 vAt;      // tiles from the middle, x along the heading
+in vec2 vWorld;   // the same, x east and y south
+flat in vec4 vHow;
+flat in float vSize;
+uniform sampler2D uCloud;
+out vec4 colour;
+
+const vec3 SKYLIT = vec3(.86, .88, .84);   // the sky on the far side of a ripple
+const vec3 DEEP = vec3(.20, .16, .10);     // the brown water on the near side
+const vec3 EARTH = vec3(.80, .69, .52);
+
+float hill(float d, float w) { return exp(-(d * d) / (w * w)); }
+vec4 over(vec4 above, vec4 below) { return above + below * (1. - above.a); }
+vec4 paint(vec3 c, float a) { a = clamp(a, 0., 1.); return vec4(c * a, a); }
+
+// A ripple: its slope towards the sun shines, the other is dark.
+vec4 ripple(float height, float sunward, float strength) {
+  float lit = height * (.55 + .45 * sunward);
+  float dark = height * (.55 - .45 * sunward);
+  return over(paint(SKYLIT, lit * strength), paint(DEEP, dark * strength * .8));
+}
+
+void main() {
+  int kind = int(vHow.x + .5);
+  float age = vHow.z;
+  float strength = vHow.w;
+  // The square is a little larger than the mark at its largest.
+  float reach = vSize / 1.25;
+  float r = length(vWorld) / reach;
+  float point = length(fwidth(vWorld)) / reach;
+  vec2 out_ = vWorld / max(length(vWorld), .0001);
+  float sunward = dot(out_, normalize(vec2(${f(SUN[0])}, ${f(SUN[1])})));
+  float fade = (1. - age) * (1. - age);
+  if (kind == ${TRACE.ring}) {
+    float w = max(.05 + .05 * age, point);
+    float at = .12 + .88 * age;
+    float h = hill(r - at, w) + .55 * hill(r - at * .62, w * .9);
+    colour = ripple(h, sunward, strength * fade * .55);
+  } else if (kind == ${TRACE.wake}) {
+    // Behind a hull the arms run out at 19.5 degrees; each trace is the short piece of both that was made here.
+    vec2 p = vAt / reach;
+    float side = abs(p.y);
+    float along = p.x * .943 + (side - age) * .334;
+    float across = (side - age) * .943 - p.x * .334;
+    float h = hill(across, max(.09 + .06 * age, point)) * hill(along, .42);
+    float churned = hill(p.y, .16 + .3 * age) * hill(p.x, .5) * (1. - smoothstep(0., .45, age));
+    float grain = texture(uCloud, vWorld * .9 + strength).a;
+    colour = over(paint(SKYLIT, churned * grain * strength * .7), ripple(h, sunward * sign(p.y + .001), strength * fade * .55));
+  } else if (kind == ${TRACE.splash}) {
+    float grain = texture(uCloud, out_ * .13 + vHow.y).a;
+    float at = age * (.55 + .9 * grain);
+    float drops = hill(r - at, .11) * smoothstep(.45, .62, grain);
+    float foam = hill(r, .3 + .5 * age) * (1. - smoothstep(0., .5, age));
+    colour = over(paint(vec3(.93, .94, .92), (drops + foam * .7) * strength * fade),
+                  ripple(hill(r - age, .08), sunward, strength * fade * .5));
+  } else if (kind == ${TRACE.dust}) {
+    float grain = texture(uCloud, vWorld * .55 + vHow.y).r * 1.1 + texture(uCloud, vWorld * 1.7 - vHow.y).a * .5;
+    float wide = .35 + .65 * sqrt(age);
+    float body = smoothstep(1., .1, r / wide) * smoothstep(.35, 1.15, grain + .35);
+    colour = paint(EARTH * (.92 + .1 * grain), body * strength * (1. - age) * .5);
+  } else if (kind == ${TRACE.print}) {
+    vec2 p = vAt / reach;
+    colour = paint(vec3(.16, .11, .07), hill(length(p * vec2(1., 1.9)), .55) * strength * (1. - age) * .4);
+  } else {
+    // Whom the player has tapped: a thread of light on the ground, broken like a ring drawn in dust with a stick.
+    float w = max(.05, point * 1.2);
+    float at = .8;
+    float worn = .72 + .5 * texture(uCloud, out_ * .21).r;
+    float line = hill(r - at, w) * worn;
+    colour = over(paint(vec3(1., .95, .80), line * strength), paint(vec3(.12, .08, .05), hill(r - at, w * 2.4) * strength * .42));
+  }
+  if (colour.a < .004) discard;
+}`;
+
+// ---------------------------------------------------------------- the bodies
+
+const FIGURE = `
+layout(location = 0) in vec4 aPlace;    // shares of uReach; how far the wind moves it
+layout(location = 1) in vec4 aNormal;   // and the shade in the folds
+layout(location = 2) in uvec4 aBones;   // first, second, weight of the first, part
+layout(location = 3) in vec4 iAt;       // place of the feet, size
+layout(location = 4) in vec4 iTurn;     // heading, pitch, roll; whether it is in the water
+layout(location = 5) in vec4 iNow;      // two rows of the poses, the way between them; how much of the act before is left
+layout(location = 6) in vec4 iWas;      // the same for the act before; its own number from 0 to 1
+layout(location = 7) in uvec4 iColours; // four colours; with them pied, length, how near the ground, nothing
+uniform sampler2D uPoses;
+uniform float uReach;
+uniform vec4 uWind;                     // where to, how strong, the clock in seconds
+${VIEW}
+
+vec4 texel(int i) { return texelFetch(uPoses, ivec2(i & ${POSE_WIDTH - 1}, i / ${POSE_WIDTH}), 0); }
+
+// One bone's shift and turning at a moment between two rows. Turnings q and -q are the same: the nearer is taken.
+void between(vec3 moment, int bone, out vec3 shift, out vec4 turning) {
+  int a = int(moment.x) + bone * 2;
+  int b = int(moment.y) + bone * 2;
+  shift = mix(texel(a).xyz, texel(b).xyz, moment.z);
+  vec4 qa = texel(a + 1);
+  vec4 qb = texel(b + 1);
+  turning = mix(qa, dot(qa, qb) < 0. ? -qb : qb, moment.z);
+}
+void pose(int bone, out vec3 shift, out vec4 turning) {
+  between(iNow.xyz, bone, shift, turning);
+  if (iNow.w > .001) {
+    vec3 s;
+    vec4 q;
+    between(iWas.xyz, bone, s, q);
+    float left = iNow.w * iNow.w * (3. - 2. * iNow.w);
+    shift = mix(shift, s, left);
+    turning = mix(normalize(turning), dot(turning, q) < 0. ? -normalize(q) : normalize(q), left);
+  }
+  turning = normalize(turning);
+}
+vec3 turn(vec4 q, vec3 p) { return p + 2. * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
+
+// Nose up, right side down, then the heading. x is ahead, y to the right, z up.
+vec3 stand(vec3 p) {
+  float c = cos(iTurn.z);
+  float s = sin(iTurn.z);
+  p = vec3(p.x, p.y * c + p.z * s, p.z * c - p.y * s);
+  c = cos(iTurn.y);
+  s = sin(iTurn.y);
+  p = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
+  c = cos(iTurn.x);
+  s = sin(iTurn.x);
+  return vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
+}
+
+// The point of this vertex on the map, and its normal.
+void place(out vec3 at, out vec3 normal) {
+  vec3 rest = aPlace.xyz * uReach;
+  vec3 shift;
+  vec4 turning;
+  pose(int(aBones.x), shift, turning);
+  at = turn(turning, rest) + shift;
+  normal = turn(turning, aNormal.xyz);
+  float first = float(aBones.z) / 255.;
+  if (first < .998) {
+    pose(int(aBones.y), shift, turning);
+    at = mix(turn(turning, rest) + shift, at, first);
+    normal = mix(turn(turning, aNormal.xyz), normal, first);
+  }
+  at = stand(at * iAt.w) + iAt.xyz;
+  normal = stand(normal);
+  float loose = max(aPlace.w, 0.);
+  if (loose > 0.) {
+    // One gust goes over the whole map with the wind; on its way it shakes each hem in its own time.
+    float t = uWind.w;
+    float gust = .7 + .3 * sin(t * 1.7 - dot(at.xy, uWind.xy) * .9);
+    float shake = sin(t * 9. + iWas.w * 50. + dot(rest, vec3(31., 23., 41.))) * .28;
+    float along = uWind.z * loose * iAt.w * .035 * (gust + shake);
+    at.xy += uWind.xy * along;
+    at.z += abs(along) * .22;
+  }
+}
+`;
+
+export const SHADOW_VERTEX = `${HEAD}${FIGURE}
+void main() {
+  vec3 at;
+  vec3 normal;
+  place(at, normal);
+  // Below the water there is nothing to throw a shadow: it falls on the surface.
+  float z = max(at.z, 0.);
+  gl_Position = onScreen((at.xy + z * vec2(${f(SHADOW_RIGHT)}, ${f(-SHADOW_UP)})) * uView.z - uView.xy, 0.);
+}`;
+
+export const SHADOW_FRAGMENT = `${HEAD}
+out vec4 colour;
+void main() { colour = vec4(1.); }`;
+
+export const BODY_VERTEX = `${HEAD}${FIGURE}
+uniform sampler2D uPalette;
+uniform sampler2D uShade;    // the shadows of all that stands
+uniform vec3 uShadeAt;       // its size for a pixel of the screen; 0 if there are none
+uniform float uCoats;        // 1 where the first colour is a coat of hair or feathers
+out vec3 vNormal;
+out vec3 vRest;
+out vec3 vColour;
+out vec3 vMore;              // shade in the folds, height above the water, how much is under the sun
+flat out vec3 vSecond;
+flat out vec4 vCoat;         // pied threshold, its number, size of the patches, whether it is in the water
+out vec2 vPart;              // whether it is the coat; how much it is a belly
+
+vec3 toLight(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
+vec3 colourOf(uint c) { return toLight(vec3(c & 255u, (c >> 8) & 255u, (c >> 16) & 255u) / 255.); }
+float byteOf(uint c) { return float(c >> 24) / 255.; }
+
+// How much of the sun is taken from a point of the ground, softly: a body is not cut in two by the edge of a shadow.
+float shadeAt(vec2 ground) {
+  if (uShadeAt.z == 0.) return 0.;
+  vec2 at = ((ground - vec2(${f(SHADOW_RIGHT)}, ${f(-SHADOW_UP)}) * .05) * uView.z - uView.xy) * uShadeAt.xy;
+  vec2 r = uShadeAt.xy * uView.z * .045;
+  float sum = textureLod(uShade, at, 0.).a * 2.;
+  sum += textureLod(uShade, at + r, 0.).a + textureLod(uShade, at - r, 0.).a;
+  sum += textureLod(uShade, at + vec2(r.x, -r.y), 0.).a + textureLod(uShade, at + vec2(-r.x, r.y), 0.).a;
+  return sum / 6.;
+}
+
+void main() {
+  vec3 at;
+  place(at, vNormal);
+  vRest = aPlace.xyz * uReach;
+  uint part = aBones.w;
+  vColour = part < 4u ? colourOf(iColours[part]) : toLight(texelFetch(uPalette, ivec2(int(part), 0), 0).rgb);
+  vSecond = colourOf(iColours.y);
+  vPart = vec2(part == 0u ? uCoats : 0., smoothstep(.2, -.85, aNormal.z));
+  // The noise of the coat lies about a half with a spread of 0.17: the threshold leaves the share that is asked for.
+  float pied = byteOf(iColours.x);
+  float threshold = pied <= 0. ? 9. : .5 - .17 * (pow(pied, .135) - pow(1. - min(pied, .999), .135)) / .1975;
+  vCoat = vec4(threshold, iWas.w, .28 / (byteOf(iColours.y) * 2.), iTurn.w);
+  vMore = vec3(max(aNormal.w, 0.), at.z, 1. - shadeAt(at.xy) * byteOf(iColours.z));
+  gl_Position = onScreen(seen(at), at.y);
+}`;
+
+export const BODY_FRAGMENT = `${HEAD}
+in vec3 vNormal;
+in vec3 vRest;
+in vec3 vColour;
+in vec3 vMore;
+flat in vec3 vSecond;
+flat in vec4 vCoat;
+in vec2 vPart;
+uniform sampler2D uCloud;
+uniform bool uOutside;
+uniform float uCoats;
+out vec4 colour;
+
+const vec3 SUN = ${vec(SUN)};
+const vec3 SUNLIGHT = ${vec(SUNLIGHT)};
+const vec3 SKY = ${vec(SKY)};
+const vec3 GROUND = ${vec(GROUND)};
+const vec3 EYE = normalize(vec3(0., LIFT_, 1.));
+const vec3 WATER = vec3(.115, .082, .046);
+
+// From light to colour as Blender does it for the photographs ("Khronos PBR Neutral"), then for the screen.
+vec3 toSeen(vec3 c) {
+  float least = min(c.r, min(c.g, c.b));
+  c -= least < .08 ? least - 6.25 * least * least : .04;
+  float peak = max(c.r, max(c.g, c.b));
+  const float start = .76;
+  if (peak > start) {
+    const float d = 1. - start;
+    float now = 1. - d * d / (peak + d - start);
+    c *= now / peak;
+    c = mix(c, vec3(now), 1. - 1. / (.15 * (peak - now) + 1.));
+  }
+  c = max(c, 0.);
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
+}
+
+// Patches with ragged edges, laid over the resting body: both flanks differ, and no two beasts are alike.
+float patched(vec3 p) {
+  if (vCoat.x > 5.) return 0.;
+  p *= vCoat.z;
+  float own = vCoat.y;
+  vec2 a = vec2(p.x + p.y * .7, p.z + p.y * 1.3);
+  vec2 b = vec2(p.x * .8 - p.z * .6, p.y * 1.7 + p.z * .5);
+  float n = texture(uCloud, a * .9 + own * vec2(7.31, 3.97)).r;
+  n = (n - .5) * .8 + (texture(uCloud, b * .9 - own * vec2(2.73, 9.41)).a - .5) * .6 + .5;
+  float soft = max(fwidth(n), .012);
+  return smoothstep(vCoat.x - soft, vCoat.x + soft, n);
+}
+
+void main() {
+  vec3 n = normalize(vNormal);
+  if (gl_FrontFacing != uOutside) n = -n;
+  float open = clamp(vMore.x, 0., 1.);
+  float high = vMore.y;
+  float sunny = vMore.z;
+
+  vec3 base = vColour;
+  if (vPart.x > .5) {
+    base = mix(base, vSecond, patched(vRest));
+    base = mix(base, base * 1.3 + .035, vPart.y * .6);
+  }
+  // Hair lies unevenly, cloth creases, skin is not paint.
+  vec2 fine = vec2(vRest.x + vRest.y * .6, vRest.z + vRest.y * .8);
+  float grain = texture(uCloud, fine * 2.1 + vCoat.y).a + texture(uCloud, fine * 6.3 - vCoat.y).r - 1.;
+  base *= 1. + grain * mix(.16, .42, uCoats * vPart.x);
+  float wet = vCoat.w > .5 ? smoothstep(.035, .0, high) : 0.;
+  base *= 1. - .38 * wet;
+
+  float up = .5 + .5 * n.z;
+  vec3 around = mix(GROUND * mix(.35, 1., sunny), SKY, up) * open;
+  float facing = dot(n, SUN);
+  vec3 light = SUNLIGHT * max(facing, 0.) * sunny * mix(.45, 1., open);
+  vec3 seen = (base + ${f(SHEEN)}) * (light + around);
+  // A little of the sun is thrown back at the eye by hair, oiled skin and wet hide.
+  float gloss = pow(max(dot(n, normalize(SUN + EYE)), 0.), 22.) * sunny * open;
+  seen += SUNLIGHT * gloss * (.018 + .12 * wet);
+
+  float alpha = 1.;
+  if (vCoat.w > .5 && high < 0.) {
+    // The river is brown: a hand's breadth down nothing is seen any more.
+    alpha = .72 * exp(high / .028);
+    if (alpha < .02) discard;
+    seen = mix(WATER, seen, exp(high / .02));
+  }
+  colour = vec4(toSeen(seen) * alpha, alpha);
+}`.replace('LIFT_', f(LIFT));

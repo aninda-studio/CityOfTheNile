@@ -10,6 +10,9 @@ import type {
   ReachId,
   SimContext,
 } from '../core/types';
+import type { BeingCard, Crowd } from '../life/types';
+
+export type { BeingCard, Crowd } from '../life/types';
 
 /** World units are pixels at zoom 1. A tile is TILE by TILE world pixels; tile (x, y) starts at (x * TILE, y * TILE). */
 export const TILE = 32;
@@ -45,6 +48,15 @@ export interface RenderOptions {
   /** How far the present day has run, 0..1, for smooth movement between steps. */
   dayFraction: number;
   reducedMotion: boolean;
+  /**
+   * How fast the living go about their day beside real time: 0 while the game is paused, 1 at normal speed
+   * (also when it is left out), more at the higher ones.
+   */
+  pace?: number;
+  /** Somebody of the living to mark on the ground (`MapRenderer.beingAt`), or 0. */
+  markedBeing?: number;
+  /** The most people and beasts the player wants to see; there are fewer where the device cannot draw so many. */
+  crowd?: Crowd;
 }
 
 export interface MapRenderer {
@@ -63,6 +75,13 @@ export interface MapRenderer {
   tileAt(sx: number, sy: number): { x: number; y: number };
   /** Centre of a tile in CSS pixels relative to the canvas. */
   screenOf(tx: number, ty: number): { x: number; y: number };
+  /**
+   * The person, beast or boat seen at or near a point given in CSS pixels relative to the canvas; 0 for
+   * nobody, and always 0 where the map is drawn without living bodies.
+   */
+  beingAt(sx: number, sy: number): number;
+  /** Who that is and what they are doing now, for a card; null when they are gone. */
+  describeBeing(who: number): BeingCard | null;
   panBy(dxCss: number, dyCss: number): void;
   /** Zoom by `factor` keeping the point (sx, sy) fixed on screen. */
   zoomAt(sx: number, sy: number, factor: number): void;

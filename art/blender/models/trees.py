@@ -31,11 +31,16 @@ custom('padred', base='#77694a', shade='#5f5036', light='#8c7f5c', bump=0.05, gr
 custom('petal', base='#f0ece0', shade='#dcd6c4', light='#fbf9f2', bump=0.02, through=0.2)
 custom('petalblue', base='#8794bd', shade='#6c7aa6', light='#a9b4d3', bump=0.02, through=0.2)
 custom('pinkbrush', base='#d3b3a6', shade='#bb978a', light='#e6cfc4', bump=0.05, through=0.3)
+custom('fruit', base='#b9793f', shade='#9a5a2f', light='#cf9a5a', bump=0.05)
 custom('flint', base='#5b4a3b', shade='#42352a', light='#77634f', bump=0.3, rough=0.6)
 custom('quartz', base='#ddd3bf', shade='#c3b69c', light='#eee7d8', bump=0.3)
 
 # The sidder's crown is thick and tangled, no flat umbrella, so it gets a kind of its own beside the kit's.
 plants.KINDS['sidder'] = dict(leaf=('sidder', 'acacia'), size=(0.020, 0.013), count=900, clumps=34, flat=0.80, fork=0.26, bark='barkgrey', thick=0.046, dome=0.92, ball=0.31)
+# The sycamore fig: wide, dense and lumpy; its dark green dulled by dust.
+custom('figleaf', base='#6e7550', shade='#555b3b', light='#8c9370', bump=0.1, grain=40, through=0.12, rough=0.6)
+custom('figshade', base='#555c3c', shade='#40462b', light='#6f7654', bump=0.1, grain=40, through=0.10, rough=0.6)
+plants.KINDS['figtree'] = dict(leaf=('figleaf', 'figshade'), size=(0.036, 0.028), count=820, clumps=36, flat=0.70, fork=0.20, bark='barkpale', thick=0.074, dome=0.80, ball=0.255)
 
 
 # ---------------------------------------------------------------- palms
@@ -46,7 +51,16 @@ def _crown(x, y, h, lean, seed):
     return np.array([x + lean * math.cos(a), y + lean * math.sin(a), h])
 
 
-def _hanging(top, n, length, seed, low=(-74, -38)):
+def _towards(x, y, deg):
+    """A seed with which the kit's palm leans about that way (0 east, 90 south, 180 west)."""
+    for seed in range(1, 400):
+        a = math.degrees(_chance(f'palm{x:.2f}{y:.2f}{seed}').uniform(0, math.tau))
+        if abs((a - deg + 180) % 360 - 180) < 9:
+            return seed
+    return 0
+
+
+def _hanging(top, n, length, seed, low=(-66, -22)):
     """Dead fronds that nobody has cut: they stand off under the green ones, straw-coloured and curled."""
     c = _chance(f'hanging{seed}')
     foot, tip, side, wide, a0, b0 = [], [], [], [], [], []
@@ -78,10 +92,10 @@ def _bunches(top, n, seed):
     foot, tip, ends = [], [], []
     for i in range(n):
         t = i * GOLDEN + c.uniform(-0.3, 0.3)
-        reach, drop = c.uniform(0.17, 0.24), c.uniform(0.02, 0.09)
+        reach, drop = c.uniform(0.20, 0.30), c.uniform(0.03, 0.12)
         neck = top + (reach * math.cos(t), reach * math.sin(t), -drop)
         for _ in range(30):
-            q = neck + (0, 0, -c.uniform(0.05, 0.17)) + c.normal(0, 0.020, 3)
+            q = neck + (0, 0, -c.uniform(0.04, 0.19)) + c.normal(0, 0.024, 3)
             foot += [top + (0.03 * math.cos(t), 0.03 * math.sin(t), 0), neck]
             tip += [neck, q]
             ends += [q + c.normal(0, 0.007, 3) + (0, 0, 0.014 * k) for k in range(5)]
@@ -100,7 +114,9 @@ def _shoots(x, y, n, seed, r=0.34):
         palm(x + q * math.cos(t), y + q * 0.7 * math.sin(t), 0.045, r * c.uniform(0.7, 1.1), fronds=13, fruit=False, lean=0.01, skirt=0, r=0.022, seed=seed + i)
 
 
-def _palm(x, y, h, spread=0.78, fronds=44, lean=0.15, seed=0, dry=6, dates=0, r=0.036, skirt=0.4):
+def _palm(x, y, h, spread=0.78, fronds=44, lean=0.15, way=0, dry=6, dates=0, r=0.036, skirt=0.4):
+    """A date palm that leans `way` degrees round from the east, with `dry` dead fronds and `dates` bunches."""
+    seed = _towards(x, y, way)
     palm(x, y, h, spread, fronds=fronds, fruit=False, lean=lean, seed=seed, skirt=skirt, r=r)
     top = _crown(x, y, h, lean, seed)
     _hanging(top, dry, spread * 0.95, seed)
@@ -112,57 +128,58 @@ def _palm(x, y, h, spread=0.78, fronds=44, lean=0.15, seed=0, dry=6, dates=0, r=
 def tree_palm():
     v = variant()
     if v == 0:                      # grown, bearing
-        _palm(X, Y, 1.65, 0.80, 48, lean=0.16, dates=8, dry=4)
+        _palm(X, Y, 1.70, 0.80, 40, lean=0.20, way=20, dates=9, dry=5)
     elif v == 1:                    # two trunks from one root
-        _palm(X - 0.05, Y - 0.01, 1.95, 0.76, 42, lean=0.26, seed=4, dry=7)
-        _palm(X + 0.07, Y + 0.02, 1.15, 0.70, 38, lean=0.30, seed=9, dry=5)
+        _palm(X - 0.05, Y - 0.01, 2.00, 0.74, 38, lean=0.40, way=195, dry=8)
+        _palm(X + 0.07, Y + 0.02, 1.20, 0.68, 34, lean=0.46, way=15, dry=6)
     elif v == 2:                    # nobody tends it: a skirt of dead fronds, a thicket at the foot
-        _palm(X, Y - 0.03, 1.30, 0.80, 40, lean=0.10, seed=2, dry=26, skirt=2.0)
-        _shoots(X, Y, 4, 3)
+        _palm(X, Y - 0.03, 1.45, 0.78, 34, lean=0.12, way=150, dry=44, skirt=2.0)
+        _shoots(X + 0.02, Y - 0.01, 3, 3, 0.26)
     else:                           # old and tall, pruned every year
-        _palm(X, Y, 2.30, 0.70, 36, lean=0.36, seed=3, dry=3, skirt=0, r=0.033)
+        _palm(X, Y, 2.35, 0.68, 34, lean=0.44, way=340, dry=2, skirt=0, r=0.033)
 
 
-@model('tree-palmgroup', 2, 2, variants=2, margin=(1.3, 3.0, 3.2, 0.7), **TREE)
+@model('tree-palmgroup', 2, 2, variants=2, margin=(1.4, 3.0, 3.2, 0.7), **TREE)
 def tree_palmgroup():
     if variant() == 0:              # one root on the left, a gap, two more on the right
-        _palm(0.62, 1.05, 1.95, 0.76, 42, lean=0.30, seed=11, dry=6)
-        _palm(0.72, 1.12, 1.35, 0.74, 40, lean=0.32, seed=15, dry=9, dates=7)
-        _palm(0.55, 1.16, 2.35, 0.70, 36, lean=0.42, seed=12, dry=4, r=0.034)
-        _shoots(0.62, 1.16, 3, 5)
-        _palm(1.48, 1.72, 1.55, 0.78, 44, lean=0.18, seed=13, dry=8, dates=8)
-        _palm(1.58, 1.76, 0.72, 0.66, 34, lean=0.22, seed=17, dry=3)
+        _palm(0.55, 1.10, 2.40, 0.70, 34, lean=0.46, way=200, dry=4, r=0.034)
+        _palm(0.66, 1.05, 1.95, 0.74, 38, lean=0.38, way=300, dry=6)
+        _palm(0.72, 1.16, 1.30, 0.72, 36, lean=0.42, way=40, dry=12, dates=8)
+        _shoots(0.62, 1.18, 3, 5, 0.26)
+        _palm(1.52, 1.70, 1.55, 0.76, 38, lean=0.24, way=350, dry=8, dates=9)
+        _palm(1.60, 1.77, 0.70, 0.62, 30, lean=0.24, way=60, dry=3)
     else:
-        _palm(1.30, 0.62, 2.15, 0.72, 38, lean=0.25, seed=21, dry=5)
-        _palm(1.42, 0.68, 1.60, 0.76, 42, lean=0.34, seed=26, dry=12, skirt=1.2)
-        _palm(0.42, 1.38, 1.75, 0.76, 42, lean=0.28, seed=23, dry=6, dates=8)
-        _palm(1.22, 1.74, 1.05, 0.74, 40, lean=0.16, seed=24, dry=14, skirt=1.5)
-        _shoots(1.22, 1.78, 4, 8, 0.38)
-        _shoots(0.40, 1.42, 2, 9, 0.28)
+        _palm(1.36, 0.60, 2.20, 0.72, 36, lean=0.30, way=30, dry=5)
+        _palm(1.26, 0.68, 1.55, 0.74, 36, lean=0.40, way=170, dry=26, skirt=1.2)
+        _palm(0.40, 1.40, 1.80, 0.76, 38, lean=0.32, way=230, dry=6, dates=9)
+        _palm(1.24, 1.74, 1.05, 0.72, 34, lean=0.18, way=20, dry=34, skirt=1.5)
+        _shoots(1.24, 1.80, 3, 8, 0.28)
 
 
-def _fan(place, seed, n=17, size=0.15):
-    """One small crown of a doum: stiff fans on thorny stalks, dead ones hanging below."""
+def _fan(place, seed, n=20, size=0.17):
+    """One small crown of a doum: stiff ragged fans on thorny stalks, dead ones hanging below."""
     c = _chance(f'fan{seed}')
     green, dry, a0, b0 = [], [], [], []
-    for i in range(n + 7):
+    for i in range(n + 6):
         dead = i >= n
         age = min(1.0, i / n)
-        t = i * GOLDEN + c.uniform(-0.2, 0.2)
-        rise = math.radians(c.uniform(-80, -55) if dead else 80 - 105 * age ** 0.8 + c.uniform(-8, 8))
+        t = i * GOLDEN + c.uniform(-0.3, 0.3)
+        rise = math.radians(c.uniform(-82, -58) if dead else 86 - 104 * age ** 0.9 + c.uniform(-10, 10))
         out, across = np.array([math.cos(t), math.sin(t), 0]), np.array([-math.sin(t), math.cos(t), 0])
         d = out * math.cos(rise) + np.array([0, 0, math.sin(rise)])
-        hub = place + d * size * c.uniform(0.75, 1.05)
+        hub = place + d * size * (0.25 + 0.65 * age) * c.uniform(0.8, 1.2)
         a0.append(place)
         b0.append(hub)
+        roll = c.uniform(-0.7, 0.7)             # no fan hangs quite level
+        across = _unit(across * math.cos(roll) + np.cross(d, across) * math.sin(roll))
         up = _unit(np.cross(d, across))
-        turn = np.radians(np.linspace(-105, 105, 21))
-        long = size * c.uniform(0.95, 1.2) * (0.62 + 0.38 * np.cos(turn * 0.8))
-        ray = d * np.cos(turn)[:, None] + across * np.sin(turn)[:, None] + up * (0.30 * np.abs(np.sin(turn)))[:, None] - np.array([0, 0, 0.16])
+        turn = np.radians(np.linspace(-82, 82, 15) + c.normal(0, 3, 15))
+        long = size * (0.72 + 0.4 * age) * c.uniform(0.78, 1.08, 15) * (0.70 + 0.30 * np.cos(turn))
+        ray = d * np.cos(turn)[:, None] + across * np.sin(turn)[:, None] + up * (0.45 * np.abs(np.sin(turn)))[:, None] - np.array([0, 0, 0.12 + 0.35 * age])
         tip = hub + _unit(ray) * long[:, None]
-        (dry if dead else green).append((np.tile(hub, (21, 1)), tip, _unit(np.cross(ray, up))))
+        (dry if dead else green).append((np.tile(hub, (15, 1)), tip, _unit(np.cross(ray, up))))
     for group, m in ((green, 'doum'), (dry, 'leafdry')):
-        blades(*(np.concatenate([g[k] for g in group]) for k in range(3)), 0.017, m, fold=0.35)
+        blades(*(np.concatenate([g[k] for g in group]) for k in range(3)), 0.021, m, fold=0.4)
     stems(np.array(a0), np.array(b0), 0.0045, 'palmrib')
 
 
@@ -170,7 +187,7 @@ def _fan(place, seed, n=17, size=0.15):
 def tree_dom():
     v = variant()
     c = _chance('dom')
-    h, first, levels, wide = ((2.15, 0.62, 3, 0.55), (1.5, 0.38, 2, 0.48), (2.7, 0.95, 3, 0.62))[v]
+    h, first, levels, wide = ((2.10, 0.55, 3, 0.70), (1.45, 0.42, 2, 0.62), (2.65, 0.90, 3, 0.62))[v]
     bones, ends = [], []
 
     def grow(p, d, length, r, left):
@@ -180,10 +197,10 @@ def tree_dom():
         if not left:
             ends.append(q)
             return
-        t = c.uniform(0, math.pi)
+        t = (0.25, 1.35, 0.0, 0.4)[levels - left] + c.uniform(-0.35, 0.35)      # forks across each other, the first one broad to the eye
         for s in (-1, 1):
             part = _unit(d * 1.0 + s * wide * np.array([math.cos(t), math.sin(t), 0]) + (0, 0, 0.30))
-            grow(q, part, (h - first) / levels * c.uniform(0.72, 1.12), r * 0.80, left - 1 if c.random() > 0.12 else 0)
+            grow(q, part, (h - first) / levels * c.uniform(0.72, 1.12), r * 0.80, left - 1 if c.random() > 0.10 else 0)
     foot = np.array([X, Y, 0.0])
     grow(foot - (0, 0, 0.02), _unit(np.array([c.uniform(-0.1, 0.1), c.uniform(-0.1, 0.1), 1.0])), first, 0.040, levels)
     skin(bones, 'bark', cell=0.010, soft=0.012, name='trunk')
@@ -200,7 +217,22 @@ def tree_dom():
 @model('tree-sycamore', 1, 1, variants=3, margin=(1.4, 2.5, 3.4, 1.0), **TREE)
 def tree_sycamore():
     v = variant()
-    tree(X, Y, (2.15, 1.75, 2.55)[v], (1.02, 0.86, 1.18)[v], 'sycamore', seed=v, sway=(0, 0.12, -0.08)[v], leaves=(0.8, 0.75, 0.8)[v])
+    c = _chance('figtree')
+    h, r = ((2.15, 1.02), (1.75, 0.86), (2.55, 1.20))[v]
+    tree(X, Y, h, r, 'figtree', seed=v, sway=(0, 0.12, -0.08)[v], leaves=0.78)
+    thick = 0.074 * h / 1.1
+    roots = []
+    for i in range(6):              # the trunk spreads where it enters the ground
+        a = i * math.tau / 6 + c.uniform(-0.3, 0.3)
+        d = np.array([math.cos(a), math.sin(a), 0])
+        long = thick * c.uniform(1.7, 2.3)
+        roots += [(np.array([X, Y, 0.13]) + d * thick * 0.7, np.array([X, Y, 0.04]) + d * long * 0.75, thick * 0.42, thick * 0.26), (np.array([X, Y, 0.04]) + d * long * 0.75, np.array([X, Y, -0.02]) + d * long * 1.15, thick * 0.26, thick * 0.08)]
+    roots.append((np.array([X, Y, -0.02]), np.array([X, Y, 0.2]), thick * 1.35, thick * 1.0))
+    skin(roots, 'barkpale', cell=0.012, soft=0.045, name='trunk')
+    for _ in range(46):             # figs sit in clusters on the bare wood
+        a, z = c.uniform(0, math.tau), c.uniform(0.18, 0.42)
+        q = thick * c.uniform(0.95, 1.12)
+        ball(X + q * math.cos(a), Y + q * math.sin(a), z, 0.0085, 'fruit', n=7)
 
 
 @model('tree-acacia', 1, 1, variants=4, margin=(1.4, 2.6, 3.2, 0.9), **TREE)
@@ -284,7 +316,7 @@ def tree_dead():
     c = _chance('dead')
     if v == 2:
         palm(X, Y, 1.55, 0.6, fronds=0, fruit=False, lean=0.20, skirt=0, seed=6)
-        _hanging(_crown(X, Y, 1.55, 0.20, 6), 7, 0.55, 6, low=(-88, -62))
+        _hanging(_crown(X, Y, 1.55, 0.20, 6), 9, 0.55, 6, low=(-88, -50))
         return
     bones = []
 
