@@ -193,7 +193,7 @@ class Bird:
     def do_probe(self, p, t):
         """Bill in the mud, thrust in twice and drawn half out, feeling to and fro."""
         k = 0.88 + 0.12 * wave(t, 0.25, 2)
-        self.feeding(p, k, self.j['hip'][0] + 0.45 + 0.02 * wave(t, 0.1), 24, deep=0.035 * (0.5 + 0.5 * wave(t, 0.25, 2)), y=0.05 * math.sin(math.tau * t))
+        self.feeding(p, k, self.j['hip'][0] + 0.49 + 0.02 * wave(t, 0.1), 34, deep=0.035 * (0.5 + 0.5 * wave(t, 0.25, 2)), y=0.05 * math.sin(math.tau * t))
 
     def do_preen(self, p, t):
         """The head laid back over the right shoulder, drawing the bill through the feathers of the wing."""
@@ -233,7 +233,7 @@ class Bird:
         """Dips the bill, then lifts the head and lets the water run down."""
         down = ease(t, 0.02, 0.27) * (1 - ease(t, 0.36, 0.62))
         up = ease(t, 0.58, 0.72) * (1 - ease(t, 0.86, 1.0))
-        self.feeding(p, down, self.j['hip'][0] + 0.42, 26 * down - 34 * up)
+        self.feeding(p, down, self.j['hip'][0] + 0.47, 38 * down - 26 * up)
 
 
 # ---------------------------------------------------------------- in the air

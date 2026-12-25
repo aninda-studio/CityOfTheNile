@@ -16,6 +16,11 @@ custom('templeworn', base='#d6bf9b', shade='#b9a07a', light='#e3d1b2', kind='sto
 custom('fresh', base='#a88a5f', shade='#8a6d47', light='#c0a47a', bump=1.0, grain=22)
 
 
+def _own():
+    """On a site of its own a model says what stands; the kit would cut it off at a height."""
+    return stage.only('site') if state().startswith('site') else stage.only('solid')
+
+
 def _step():
     """Which of the four pictures of the building site is being taken, or 9 for the finished thing."""
     return int(state()[4]) if state().startswith('site') else 9
@@ -73,7 +78,7 @@ def shrine_early():
     """Posts, reeds and mats: a hut behind a low fence, two poles with pennants before it."""
     v = variant()
     c = rng()
-    with mirrored(v == 1):
+    with mirrored(v == 1), _own():
         gate = (0.72, 1.12)
         stage.door((gate[0] + gate[1]) / 2, 1.76)
         # the fenced yard, bent where it follows the ground
@@ -338,9 +343,14 @@ def temple():
     p, top = 0.13, 0.92
     x, y, w, d = 1.02, 0.56, 1.96, 2.56
     slab(x - 0.12, y - 0.10, w + 0.24, d + 0.20, S, h=p, joints=0.55)
-    block(x, y, w, 1.16, top, S, z=p, bevel=0.01)
-    stage.now.feet.pop() if stage.now.feet else None        # it stands on its plinth, not in mud
+    b, q = 1.16, 0.13               # the rear house: six rooms behind stone walls
+    for a in ((x, y, 0.72, q), (x + 0.72, y, w - 0.72, q), (x, y + b - q, 0.80, q), (x + w - 0.80, y + b - q, 0.80, q), (x, y + q, q, b - 2 * q), (x + w - q, y + q, q, b - 2 * q),
+              (x + 0.62, y + q, 0.09, b - 2 * q), (x + w - 0.71, y + q, 0.09, b - 2 * q), (x + q, y + 0.56, 0.42, 0.09), (x + w - 0.13 - 0.42, y + 0.56, 0.42, 0.09), (x + 0.71, y + 0.62, w - 1.42, 0.09)):
+        block(*a, top, S, z=p, bevel=0.01)
+        if stage.now.feet:
+            stage.now.feet.pop()    # it stands on its plinth, not in mud
     with core():
+        box(x + 0.05, y + 0.05, w - 0.1, b - 0.1, 0.13, S, z=p + top - 0.13, bevel=0)
         box(x + 0.50, 1.70, w - 1.0, 0.76, top - 0.02, S, z=p, bevel=0.01)          # the room of the god's boat
         relief(x + 0.52, 2.46, 0.30, p + 0.12, 0.50, 'offering', 'e')
         relief(x + w - 0.82, 2.46, 0.30, p + 0.12, 0.50, 'offering', 'w')
@@ -439,7 +449,7 @@ def _open_grave(x, y, rx, ry, deep=0.2):
         v += [(x + (a - x) * 0.92, y + (b - y) * 0.92, -deep * 0.8) for a, b in ring] + [(x + (a - x) * 0.7, y + (b - y) * 0.7, -deep) for a, b in ring]
         f = [(r * n + k, r * n + (k + 1) % n, (r + 1) * n + (k + 1) % n, (r + 1) * n + k) for r in range(3) for k in range(n)] + [tuple(range(3 * n, 4 * n))]
         mesh(v, f, 'fresh', smooth=False, name='pit')
-    with item():                    # curled up on its side, wrapped in a mat
+    with working():                 # the dead curled up on its side, wrapped in a mat, on the day of the burial
         z = -deep + 0.045
         ball(x - rx * 0.12, y - ry * 0.05, z, 0.07, 'reedx', rx=rx * 0.42, ry=ry * 0.44, rz=0.055, n=14, rough=0.03)
         ball(x - rx * 0.44, y - ry * 0.16, z, 0.04, 'reedx', rx=0.05, ry=0.045, rz=0.045, n=10)
@@ -450,7 +460,7 @@ def _open_grave(x, y, rx, ry, deep=0.2):
         bowl(x + rx * 0.36, y - ry * 0.52, 0.03, 'potpale', z=-deep)
 
 
-@model('cemeteryEarly', 3, 3, uneven=0.3, site='own')
+@model('cemeteryEarly', 3, 3, uneven=0.3, site='own', hurt=False)      # on the desert no flood comes to it
 def cemetery_early():
     """Pit graves under low heaps of desert gravel; one rich grave under a light roof of posts and mats."""
     c = rng()
@@ -459,16 +469,17 @@ def cemetery_early():
              (0.84, 1.42, .24, .17, -25), (0.40, 2.12, .26, .18, 8), (0.98, 1.96, .20, .15, 40), (1.42, 1.52, .22, .16, -5), (0.72, 2.62, .23, .16, -15),
              (2.52, 1.62, .24, .17, 30), (2.74, 1.18, .17, .13, 75), (2.62, 2.14, .22, .16, -20), (1.40, 2.10, .16, .12, 10), (2.28, 2.66, .20, .15, 5), (2.72, 2.62, .15, .12, 50)]
     n = _step()                     # a graveyard is not built: it fills, grave after grave
-    for i, (x, y, rx, ry, a) in enumerate(spots[:(0, 4, 9, 14)[n]] if n < 9 else spots):
-        _mound(x, y, rx * 1.08, ry * 1.08, 0.055 + 0.035 * c.random() + 0.10 * (rx - 0.15), i, 'graveclay' if i % 3 else 'gravesand', a)
-    # the rich grave: a big pit, long filled, with posts round it and what is left of its roof
-    x, y, w, d = 1.50, 0.42, 1.14, 0.66
-    if n >= 2:
-        stage.mass(x, y, w, d, 0.42, True)
-        _mound(x + w / 2, y + d / 2, w * 0.46, d * 0.44, 0.09, 50, 'graveclay')
-        posts = [(x + w * i / 4, yy) for yy in (y, y + d) for i in range(5)] + [(x, y + d / 2), (x + w, y + d / 2)]
-        for px, py in posts:
-            rod((px, py, 0), (px + c.uniform(-.015, .015), py + c.uniform(-.015, .015), 0.40 + c.uniform(-0.02, 0.05)), 0.02, 'woodup', r2=0.015)
+    with _own():
+        for i, (x, y, rx, ry, a) in enumerate(spots[:(0, 4, 9, 14)[n]] if n < 9 else spots):
+            _mound(x, y, rx * 1.08, ry * 1.08, 0.055 + 0.035 * c.random() + 0.10 * (rx - 0.15), i, 'graveclay' if i % 3 else 'gravesand', a)
+        # the rich grave: a big pit, long filled, with posts round it and what is left of its roof
+        x, y, w, d = 1.50, 0.42, 1.14, 0.66
+        if n >= 2:
+            stage.mass(x, y, w, d, 0.42, True)
+            _mound(x + w / 2, y + d / 2, w * 0.46, d * 0.44, 0.09, 50, 'graveclay')
+            posts = [(x + w * i / 4, yy) for yy in (y, y + d) for i in range(5)] + [(x, y + d / 2), (x + w, y + d / 2)]
+            for px, py in posts:
+                rod((px, py, 0), (px + c.uniform(-.015, .015), py + c.uniform(-.015, .015), 0.40 + c.uniform(-0.02, 0.05)), 0.02, 'woodup', r2=0.015)
     with core():
         for yy in (y, y + d):
             rod((x - 0.06, yy, 0.40), (x + w + 0.06, yy, 0.40), 0.015, 'wood')
@@ -492,7 +503,8 @@ def cemetery_early():
             if n == 0:
                 stakes(0.15, 0.15, 2.7, 2.7, 0.9, 0.09)
     _open_grave(1.86, 2.28, 0.27, 0.20)
-    heap(2.20, 2.38, 0.17, 0.10, 'fresh', rough=0.12, seed=4, squash=0.8)
+    with _own():
+        heap(2.20, 2.38, 0.17, 0.10, 'fresh', rough=0.05, seed=4, squash=0.8)
     with item():
         basket(2.10, 2.60)
         rod((1.62, 2.58, 0.012), (1.92, 2.66, 0.012), 0.011, 'woodup')
@@ -545,7 +557,7 @@ def _tree_pit(x, y, seed):
         tree(x, y, 0.55, 0.26, 'acacia', seed=seed)
 
 
-@model('cemetery', 3, 3, variants=2, uneven=0.8)
+@model('cemetery', 3, 3, variants=2, uneven=0.8, hurt=False)
 def cemetery():
     """Low benches of whitewashed brick, small domes, a vaulted chapel, solid little tombs packed in between."""
     c = rng()
@@ -602,7 +614,7 @@ def cemetery():
             grave = (1.96, 2.46)
         gx, gy = grave
         _open_grave(gx, gy, 0.25, 0.17, 0.22)
-        heap(gx + 0.36, gy + 0.06, 0.17, 0.10, 'fresh', rough=0.12, seed=4, squash=0.9)
+        heap(gx + 0.36, gy + 0.06, 0.17, 0.10, 'fresh', rough=0.05, seed=4, squash=0.9)
         with item():
             for i in range(26):     # chips of pale stone and sherds underfoot
                 x, y = c.uniform(0.15, 2.85), c.uniform(1.0, 2.85)

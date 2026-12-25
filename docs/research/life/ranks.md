@@ -72,7 +72,7 @@ All figures are **reckoned** from 1.1; they are good to about a third up or down
 | Aged 50 and over (among the grown) | 16 | 65 | 65 | 65 | 65 | the same, with its warning for m1-m3 |
 | Widows | 10 | 25 | 30 | 25 | 25 | [guess, reckoned from the ages] |
 | People who walk with a staff from age or a bad joint | 5 | 15 | 15 | 15 | 15 | [guess, from who-they-were.md 1.5] |
-| Blind or nearly | 2 | 4 | 4 | 4 | 4 | [guess]; blind singers attested m6-m8 [37] [39] |
+| Blind or nearly | 2 | 4 | 4 | 4 | 4 | [guess]; blind musicians drawn: Meir, a century before m7 [38]; feasts of m8 (day-and-year.md 6.5) |
 | Dwarf | 0-1 | 0-1 | 0-1 | 0-1 | 0-1 | only in the house of the ruler or of a very great man [7] [15] |
 | House servants who live with their masters | 0-5 | 20 | 15 | 35 | 35 | [guess, from who-they-were.md 1.3] |
 | Bondsmen, captives and their children | 0 | 5 | 5 | 20 | 20 | [guess]; who-they-were.md 6 |
@@ -103,7 +103,7 @@ All figures are **reckoned** from 1.1; they are good to about a third up or down
 #### The queen and the king's children, m4-m8
 
 - **Known from:** the carrying chair of Queen Hetep-heres, mother of Khufu (m4-m5) [30]; an encyclopedia article on queens [21]; prince Wadjmose on his tutor's lap, Nekheb (exactly m8) [9].
-- **From the air:** *queen:* long white dress; a cap in the shape of a vulture: king's mothers from m5, wives from m6; two tall feathers on it in m8 [21]; walks behind the king, never beside him, shaking a rattle (sistrum); from m8 with a fly-whisk [21]. *Prince or princess:* naked, a charm at the neck, one thick lock on the right side of the head [9]. Bodies: `lady`, `boy`, `girl`.
+- **From the air:** *queen:* long white dress; a cap in the shape of a vulture: king's mothers from m5, wives from m6; two tall feathers on it in m8 [21]; at the rites she follows the king and shakes a rattle (sistrum); from m8 with a fly-whisk [21]. *Prince or princess:* naked, a charm at the neck, one thick lock on the right side of the head [9]. Bodies: `lady`, `boy`, `girl`.
 - **Her chair (m4-m5):** seat with foot-rest 99 cm long and 53 cm wide, back 52 cm above the poles, poles about 2.07 m; wood cased in gold, pole ends like palm heads [30]. So she sits low with her feet before her; with poles so short, four bearers, two before and two behind [30, inferred].
 - **With her:** in m8 nurses, tutors and a woman with a fan; the child sits on the tutor's lap while he receives gifts [9]. Nurses and tutors are people of rank; Paheri's own nurses sit among his kinswomen at the feast [9].
 - **Day:** only on the days of the king's visit, one step behind him: 1 leaves the ship after him; 2 follows to the temple, rattle in hand; 3 sits under an awning; 4 goes back on board [guess].
@@ -573,20 +573,92 @@ Metres are a [guess]; who sits and in what order is from the source.
 Blows were given, above all to herdsmen and for missing dues (who-they-were.md 6.3); at Paheri's weighing the man who fell short gets the stick (m8) [9]; caught men walk with wooden cuffs on their wrists (after m8) [46] SEEN; guards press a man's neck down so that he bows before the judge (m8) [14]. A good man boasts of the opposite: "never did I beat any man so that he fell" (after m5) [29].
 On the map: two guards lead a man by the arms to the **court**; he stands before it, back bent, a guard's hand on his neck; the message tells the rest. Nothing more.
 
-### 3.8 Acts to add to "Contract 2"
+### 3.8 Acts: what three in the list should look like, and what to add to "Contract 2"
 
 | Act | Kind | What the body does | Used by |
 |---|---|---|---|
+| `bow` (in the list) | in place, once | sign **B**: bends to a right angle at most, palms towards the ground, holds about 3 s, rises | farmers, village head, petitioners |
+| `pray` (in the list) | in place | sign **P** with both arms, standing | shrine, temple gate, feast, foreigners who land |
+| `greet` (in the list) | in place, once | equals: stops, turns to the other, one open hand at the height of the hip [guess: no greeting between equals is drawn or written] | everybody of the same step |
 | `respect` | in place | sign **R**: right hand on left shoulder, left arm hanging; breathes, shifts weight; a second form with the staff in the hanging hand | officers, head workmen, sons, scribes |
 | `chest` | in place, once | sign **C**, held 2 s, head a little down | the young before the old; thanks |
-| `low` | in place, once | sign **B**: bends to a right angle, palms towards the ground, holds 3 s, rises (today's `bow` is a nod: keep it for step 2) | farmers, village head, petitioners |
 | `kiss` | in place, once | sign **G** in its three parts, about 6 s | everybody before the king; foreign chiefs, m8 |
-| `praise` | in place | sign **P** with both arms; stands | feasts, temple gate, landing foreigners |
 | `hush` | in place | squats, hand on the mouth | petitioners |
-| `chair` | moves | pole on the shoulder, steps together with the others, one arm on the pole | chair-bearers, bearers of the god's boat |
+| `chair` | moves | pole on the shoulder, in step with the others, one arm along the pole | chair-bearers, bearers of the god's boat |
 | `escort` | moves, two men with a third between | each holds an arm of the middle man | guards |
-| `blind` | moves | one hand on the shoulder of a child who walks in front, slow | the blind, the very old |
-| `harp`, `sing` | in place | sits on one heel with the bow-harp on the shoulder; sits with a hand cupped at the ear, the other arm stretched out | the blind harper and the singer |
+| `led` | moves | slow, one hand on the shoulder of a child who walks in front | the blind, the very old |
+| `harp`, `sing` | in place | sits on one heel, the bow-harp on the shoulder, plucks; sits with a hand cupped at the ear, the other arm stretched out | the blind harper and the singer |
+
+## 4. Women of each rank
+
+Women were not shut in: they own, inherit, buy and sell, go to law and travel (who-they-were.md 2.2, 1.4: a wife keeps a third of the goods at a divorce). Their work by period and their titles: who-they-were.md 2.1-2.2.
+
+| Rank | What is hers | Her work | Where she goes, with whom |
+|---|---|---|---|
+| **King's wife, daughter**, m4-m8 | own palace or apartments [21] | follows the king at the rites, shakes the rattle, sings to the god [21] | only with the king or in her chair (2.1) |
+| **Great lady**: wife or mother of governor, mayor, vizier, m4-m8 | Lady Tepi had her own scribe, letter carrier and property manager (just after m5) [17]; a mayor's wife seals doors and jars with her own seal (m7) [49] | orders the house, the stores, the weaving women; priestess of Hathor (m4-m6); her dealings stand in texts and are seldom drawn [49] | m6: in a carrying chair, women with fan and linen behind her [15]. m7: sits alone at her own table, her daughters stand behind her, one hand on the breast [28, pl. XXXV] SEEN. m8: beside her husband under the arbour and at the feast [9]. Never without at least one maid [guess] |
+| **Wife of scribe, steward, priest**, m4-m8 | "lady of the house" (m7 on); women who seal as housekeeper or as domestic administrator (m7) [49] | house, loom, one or two maids; m8 singer in the temple [49]; helps her husband in his office, not by title [49] | market, river, neighbours, temple gate; with a maid or a daughter |
+| **Craftsman's wife**, m2-m8 | a tomb with her name. Nesy-Sokar, wife of the artisan Petety, stands **as tall as he** and has her own curse on the door; two women have tombs of their own; nearly 60 women of that cemetery are priestesses of Hathor or Neith (m5) [22] | bread, beer, spinning, cloth to sell; one second wife at Giza is a midwife [22] | alone, by day, everywhere in the town; sells at the river bank, in m8 from a booth [54] |
+| **Farmer's wife**, m1-m8 | her share of the goods; land too: one small holding in nine was held by a woman, in some places one in three or four (after m8) [18] | grinds, bakes, carries water, brings the food to the field, harvests, winnows, gleans | field, river, well, market: alone or with children, load on her head |
+| **Weaver in a workshop**, m4-m7 women only | her pay in bread, beer and cloth; poor couples were buried as equals, perhaps because she earned [49] | spins and weaves in a row with mothers, daughters, sisters; small children on the floor beside them (who-they-were.md 2.2) | from home to the shed and back, in a group |
+| **Servant woman**, m3-m8 | bed and food; free or bound: not to be told from outside | jars, linen, trays, children | alone on errands; behind her mistress; walks in the file of bearers with trays on the head, one with two jars on a yoke (exactly m7) [28, pl. XXXV] SEEN |
+| **Midwife, nurse, hairdresser, mourner, singer**, m2-m8 | paid in bread, cloth, a measure of barley | goes to other people's houses | at any hour, also at night, two together, a man carries the birth-stool (people-and-places.md 5.5) |
+| **Widow**, all ages | 2.14 | 2.14 | alone; pleads for herself |
+| **Bondswoman**, m7-m8 | little; she can be sold, freed, adopted (who-they-were.md 6.2) | weaving, grinding, the house | with the other servants |
+
+- **How far alone?** No text gives a distance. A king boasts, 300 years after m8, that a woman can go where she wants and nobody molests her on the road [26, § 410]: so on the open road it was not taken for granted. **In the game** [guess]: by day women walk alone anywhere among homes, fields, river, market, shrine. To the next town they go by boat or with kin and donkeys. In the desert only to the **cemetery**, with the family. After dark only from door to door.
+- **What the pictures do not give them:** the long staff of authority [49], the scribe's palette, the axe, the sledge rope, the steering oar. They were called up for state work all the same (who-they-were.md 2.2).
+- **Married pair walking:** he in front, she one step behind or beside him; seated: side by side (3.3). A common couple is drawn at one height more often than a noble one [22].
+
+## 5. Which building brings whom, and who lives in the home
+
+### 5.1 The home, by its rank in the game
+
+The game's homes hold 5, 7, 9, 12 and 16 people. Fill them so (ages and sources: who-they-were.md 1.3; the lists are [guess] built on it):
+
+| Home rank | People | Who they are | Whose home it is |
+|---|---|---|---|
+| 1 | 5 | man, wife, 2 children, his widowed mother (m1: 3 children, no mother) | m1 everybody; later hired hand, tenant, porter, newcomer |
+| 2 | 7 | man, wife, 3 children, a sister or mother, a grown son or younger brother | farmer, herdsman, fisher, brick-maker, soldier, gardener |
+| 3 | 9 | man, wife, 3 children, a parent, a married son with his wife, 1 maid or apprentice | craftsman with a workshop, scribe, plain priest, baker with hands; m2 the ruler's followers |
+| 4 | 12 | man, wife, 4 children, a parent, a brother, 3 servants (2 women, 1 man), a door-keeper or scribe | steward, chief scribe, physician, lector priest, officer, overseer; m2-m3 the head of the town lives in the best rank there is (3) |
+| 4 in m7, 5 in m8 | 12, 16 | man, wife, 4 children, a parent, nurse, steward, 3 to 5 maids, 2 menservants, door-keeper | mayor, high priest, king's officer |
+
+- **A real great house is larger:** 25 people to several hundred, most of them in small houses of their own round about [1] [2] [28]. So let the weavers, gardener, herdsmen, washerman and field hands of a home of rank 5 live in the homes of rank 1 and 2 nearest to it, and walk to its side door at first light.
+- **m7:** the game stops at rank 4; its homes of rank 4 there stand for the ten great houses of Lahun, with up to seventy rooms [3] [4].
+- **Moving up:** when a home rises in rank the same people stay; a maid or an apprentice comes in, the clothes get whiter, the man gets a staff [guess].
+
+### 5.2 The building, and who its workers are
+
+"Workers" is the number of jobs in the game. m = man, w = woman. Where nothing else is said the split is a [guess] from the cards and who-they-were.md 2.
+
+| Building | Workers | Who they are, by age | Who else it brings |
+|---|---|---|---|
+| `townCentre` | 0 | m1 nobody of rank; the oldest sits by the fire. m2 the ruler with 4 followers and a steward. m3-m5 the village head, a steward of the crown's store, 1 crown scribe. m6 the **district governor**, steward, scribe, 4 to 10 soldiers. m7-m8 the **mayor**, steward, scribe, 3 attendants, m8 a groom with chariot | petitioners at dawn, the old men under the tree |
+| `scribes` | 3 | 1 chief scribe, 2 scribes | a boy with palette and water; people who want a letter |
+| `school` | 4 | 1 teacher, 1 old scribe, 2 helpers (a man who makes boards and ink, a door-keeper) | 4 to 6 boys |
+| `court` | 2 | 1 scribe, 1 bailiff with a stick | three or more elders of the town, only when a case is heard |
+| `physician` | 2 | the physician, 1 helper (a son) | a lector priest; the sick |
+| `guardPost` | 2 | m4-m7 2 Egyptian guards, or 1 with 1 Nubian archer; m8 2 Medjay in Egyptian kilts | an officer who comes to count; a woman or boy with bread and water |
+| `expeditionOffice` | 2 | 1 officer, 1 scribe | when an expedition leaves: king's envoy, soldiers, hunters as guides, donkeys |
+| `shrine` | 1 | a neighbour who serves by turns, man or woman | one or two who pray |
+| `temple` | 8 | m4-m7: 1 lector priest, 1 temple scribe, 4 plain priests of this month, 1 door-keeper, 1 baker or butcher. m8: 1 high priest or his deputy, 1 lector, 1 scribe, 5 plain priests | chantresses on feast days; at the month's change the next gang walks in |
+| `cemetery` | 1 | a servant of the ka, or a guard | mourners, families on feasts of the dead |
+| `granary`, `storehouse` | 2 | 1 scribe or sealer, 1 measurer or porter | porters, donkeys, people with jars |
+| `market` | 3 | m4-m6 2 men, 1 woman with baskets on the ground; m8 2 men, 1 woman in booths | a keeper with a stick; m8 the trader's agent, a foreign ship |
+| `dock` | 4 | 1 overseer of the quay, 3 porters | ships' crews, a scribe with a list |
+| `ferry` | 1 | the ferryman, often old | passengers |
+| `bakery` | 5 | 1 overseer who bakes, 1 brewer, 2 women who grind and knead, 1 boy | the women's small children; men who fetch bread |
+| `weaver` | 4 | m2-m7 **4 women**, one of them the head; m8 2 women, 2 men | girls who spin, a door-keeper |
+| `potter`, `papyrusMaker`, `goldsmith` | 3 | 1 master, 1 hand, 1 apprentice | goldsmith: a scribe with a scale; in a great man's shop a dwarf |
+| `coppersmith` | 4 | 1 master, 2 at the fire, 1 apprentice | a scribe who weighs the metal out and back |
+| `brickyard` | 5 | 1 overseer, 4 men; m8 at a temple town some of them captives | boys who turn bricks |
+| `quarry` | 12 | 1 head workman, 10 men, 1 boy who sharpens and carries water | an overseer of works with his boy |
+| `fishery`, `reedCutter`, `woodcutter` | 4, 3, 3 | men, one older who gives the word, one youth | women who split fish or carry bundles |
+| `garden`, `dateGrove`, `shaduf` | 2, 2, 1 | men, or a man and a woman; a boy climbs | children who scare birds |
+| `pasture`, `huntersCamp` | 3, 3 | 1 leader, 2 with sticks; m7 one may be a man of the eastern desert. Hunters with 2 to 4 dogs | boys with goats |
+| `well`, `nilometer` | 0, 1 | nobody owns the well. The gauge: a scribe or priest who reads it | women and girls with jars, all day |
+| great works | by the rules | of every 11 men 1 head workman; 1 scribe a hundred; 1 water-carrier for every 20; 1 overseer of works for the whole [22, inferred; the scribe and water-carriers are a guess] | the king at founding and finishing; a physician once a day; women with bread |
 
 ## Sources
 
@@ -611,9 +683,9 @@ All opened 25 December 2026 and read at the places named. PRB = peer-reviewed ar
 17. J. C. Moreno García, "Village", *UCLA Encyclopedia of Egyptology*, 2011, https://journalpub.escholarship.org/nelc_uee/article/4009/galley/2585/download. PRB.
 18. S. L. D. Katary, "Land-Tenure in the New Kingdom: The Role of Women Smallholders and the Military", *Proceedings of the British Academy* 96, 1999, pp. 61-82, https://www.thebritishacademy.ac.uk/documents/3873/96p061.pdf. PRB (Wilbour Papyrus, c. 1142 BC, after m8).
 19. S. Katary, "Land Tenure (to the End of the Ptolemaic Period)", *UCLA Encyclopedia of Egyptology*, 2012, https://journalpub.escholarship.org/nelc_uee/article/4042/galley/2608/download. PRB.
-20. C. Obsomer, article on the expeditions of the Middle Kingdom, *Acta Orientalia Belgica* 32, 2019, https://pure.unamur.be/ws/files/49789863/AOB_32_article_OBSOMER_premie_re_e_preuve_RELU_CO.pdf. PRB.
+20. C. Obsomer, "Les ports de la mer Rouge et l'expédition de Sésostris Ier vers Pount", in C. Cannuyer (ed.), *La mer, les ports, les marins dans les civilisations orientales*, Acta Orientalia Belgica 32, 2019, pp. 31-58, https://pure.unamur.be/ws/files/49789863/AOB_32_article_OBSOMER_premie_re_e_preuve_RELU_CO.pdf. PRB.
 21. S. Roth, "Queen", *UCLA Encyclopedia of Egyptology*, 2009, https://journalpub.escholarship.org/nelc_uee/article/3961/galley/2537/download. PRB.
-22. Z. Hawass, *The Pyramid Builders* (check), Nahdet Misr, Cairo, 2008, https://www.gizapyramids.org/static/pdf%20library/hawass_pyramid_builders.pdf. By the excavator.
+22. Z. Hawass, *The Builders of the Pyramids*, Nahdet Misr, Cairo, 2008, https://www.gizapyramids.org/static/pdf%20library/hawass_pyramid_builders.pdf. By the excavator.
 23. A. Stevenson, "Predynastic Burials", *UCLA Encyclopedia of Egyptology*, 2009, https://journalpub.escholarship.org/nelc_uee/article/3977/galley/2553/download. PRB.
 24. J. H. Breasted, *Ancient Records of Egypt* I, Chicago, 1906, https://archive.org/details/ancient-records-of-egypt-vol-1-breasted. TEXT.
 25. J. H. Breasted, *Ancient Records of Egypt* II, Chicago, 1906, https://archive.org/details/ancientrecordsof02brea. TEXT.
@@ -644,6 +716,9 @@ All opened 25 December 2026 and read at the places named. PRB = peer-reviewed ar
 50. N. Lazaridis, "Education and Apprenticeship", *UCLA Encyclopedia of Egyptology*, 2010, https://journalpub.escholarship.org/nelc_uee/article/3998/galley/2574/download. PRB.
 51. J. E. Quibell, *Excavations at Saqqara (1911-12): The Tomb of Hesy*, Cairo, 1913, pls XXIX-XXXI, https://archive.org/details/cu31924028671299. TOMB (reign of Djoser, exactly m4).
 52. N. de G. Davies and A. H. Gardiner, *The Tomb of Amenemhet (No. 82)*, Egypt Exploration Fund, London, 1915, pp. 7-8 and 34-37, https://archive.org/details/TheTombOfAmenemhtNo82AlanH.GardinerNinaDeGarrisDaviesLondonEgyptExplorationFund1915. TOMB (year 28 of Thutmose III, exactly m8).
+53. Museo Egizio, Turin, "Stela with Nubian bowmen", inv. Suppl. 1270, Gebelein (?), 2118-1980 BC, https://collezioni.museoegizio.it/en-GB/material/S_1270. WEB (exactly m6; description read, picture not shown).
+54. B. Haring, "Economy", *UCLA Encyclopedia of Egyptology*, 2009, https://journalpub.escholarship.org/nelc_uee/article/3952/galley/2528/download. PRB (fig. 2, a river-bank market with ships from the Levant, Theban Tomb 162, seen).
+55. P. K. Foreman and others, "Birth prevalence of achondroplasia: A systematic literature review and meta-analysis", *American Journal of Medical Genetics* A 182, 2020, pp. 2297-2316, https://doi.org/10.1002/ajmg.a.61787. PRB (only the summary in PubMed read: 4.6 births in 100,000).
 
 ## Not found
 

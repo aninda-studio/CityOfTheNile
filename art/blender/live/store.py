@@ -281,6 +281,8 @@ def check(rigs):
                 area = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
                 if (area < 1e-9).any():
                     remarks.append(f'{who}: {int((area < 1e-9).sum())} triangles without any breadth')
+                if m['kind'] == 'body' and np.einsum('ij,ij->', p[:, 0], np.cross(p[:, 1], p[:, 2])) <= 0:
+                    faults.append(f'{who}: inside out')
                 if len(mesh.tris) > 260 and level == 'far':
                     remarks.append(f'{who}: {len(mesh.tris)} triangles are many for a far body')
         for key, a in have['acts'].items():

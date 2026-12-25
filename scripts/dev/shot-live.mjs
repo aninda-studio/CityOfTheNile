@@ -10,6 +10,8 @@
 //   node scripts/dev/shot-live.mjs --body cow --coats        a different coat for each
 //   node scripts/dev/shot-live.mjs --body ox --herd          forty among the buildings of the test valley
 //   (with --herd: --count 40 --at 22,37 --zoom 1.5 --season flood --room 5 --seconds 2 --marked 3 --traces)
+//   node scripts/dev/shot-live.mjs --lives --body ox --seconds 20 --zoom 3    the true living town, the first
+//                                                            ox in the middle, after twenty seconds
 //   node scripts/dev/shot-live.mjs --traces --wade 0.01      rings, wakes, splashes, dust and prints, by age
 //
 // Also: --face 25 (degrees, 0 east, 90 south), --moment 0.3 (added to every phase), --wade 0.1 (tiles of
@@ -112,10 +114,17 @@ async function herd(page, body) {
     marked: number('--marked', 0),
     traces: has('--traces'),
     wind: number('--wind', 0.5),
+    lives: has('--lives'),
   });
   const seconds = number('--seconds', 1);
-  const stats = await page.evaluate((s) => window.__liveDev.go(s), seconds);
-  const file = resolve(OUT, `${option('--name', `herd-${body}`)}.png`);
+  let stats = await page.evaluate((s) => window.__liveDev.go(s), seconds);
+  if (has('--lives')) {
+    console.log(JSON.stringify(await page.evaluate((b) => window.__liveDev.town().find(b), body)));
+    stats = await page.evaluate(() => window.__liveDev.go(1));
+    await page.evaluate((b) => window.__liveDev.town().find(b), body);
+    stats = await page.evaluate(() => window.__liveDev.go(0.1));
+  }
+  const file = resolve(OUT, `${option('--name', `${has('--lives') ? 'lives' : 'herd'}-${body}`)}.png`);
   await page.screenshot({ path: file });
   console.log(file, JSON.stringify(found), JSON.stringify(stats));
 }
@@ -125,7 +134,7 @@ async function main() {
   const server = await serve();
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
-    const page = await openPage(browser, has('--herd') ? 2 : 1);
+    const page = await openPage(browser, has('--herd') || has('--lives') ? 2 : 1);
     if (has('--list')) {
       for (const b of await page.evaluate(() => window.__liveDev.list()))
         console.log(
@@ -135,7 +144,7 @@ async function main() {
     }
     const all = list('--body');
     const bodies = all.length ? all : ['ox'];
-    if (has('--herd')) await herd(page, bodies[0]);
+    if (has('--herd') || has('--lives')) await herd(page, bodies[0]);
     else for (const body of bodies) await sheet(page, body);
   } finally {
     await browser.close();

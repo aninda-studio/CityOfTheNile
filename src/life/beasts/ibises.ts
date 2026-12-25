@@ -23,6 +23,7 @@ class Ibises extends Company {
   place: Spot | null = null;
   moves = 0;
   private roosting = false;
+  private movedAt = -9;
 
   override muster(): void {
     this.keep('ibis', 'ibis', 2 + Math.floor(5 * ((this.seed % 1000) / 1000)));
@@ -33,7 +34,7 @@ class Ibises extends Company {
     if (!this.place || night !== this.roosting) {
       this.roosting = night;
       this.moveOn();
-    } else if (!night && this.wetFeet()) {
+    } else if (!night && this.town.seconds > this.movedAt + 2 && this.wetFeet()) {
       this.moveOn();
       for (const m of this.members) this.town.thinkAgain(m);
     }
@@ -62,6 +63,7 @@ class Ibises extends Company {
       if (!spot) continue;
       this.place = spot;
       this.moves++;
+      this.movedAt = town.seconds;
       return;
     }
   }

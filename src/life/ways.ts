@@ -29,6 +29,8 @@ const COSTS: Readonly<Record<WayOf, readonly number[]>> = {
 };
 /** What water that is on its way costs besides: nobody sets out over ground that will be deep when they get there. */
 const RISING = 90;
+/** Ground up to this cost is good to stand on. */
+const STANDING = 80;
 /** Water from this depth on is too deep to set out through, in tiles. */
 const TOO_DEEP = 0.17;
 
@@ -375,6 +377,8 @@ export class Ways {
     const cy = Math.max(0, Math.min(h - 1, Math.floor(y)));
     const fits = (i: number): boolean => t.cost[i] !== 0 && (region === 0 || t.region[i] === region);
     if (fits(cy * w + cx)) return cy * w + cx;
+    // Whoever only gets as near as they can stops on dry ground.
+    const dry = (i: number): boolean => fits(i) && (region === 0 || t.cost[i] <= STANDING);
     for (let r = 1; r <= 60; r++) {
       let best = -1;
       let least = Number.POSITIVE_INFINITY;
@@ -383,7 +387,7 @@ export class Ways {
         for (let tx = cx - r; tx <= cx + r; tx += edge ? 1 : 2 * r) {
           if (tx < 0 || tx >= w) continue;
           const i = ty * w + tx;
-          if (!fits(i)) continue;
+          if (!dry(i)) continue;
           const d = (tx + 0.5 - x) ** 2 + (ty + 0.5 - y) ** 2;
           if (d < least) {
             least = d;

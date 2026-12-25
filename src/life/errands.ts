@@ -94,8 +94,9 @@ class Household extends Company {
     const b = this.town.building(job);
     if (!b) return;
     const { outX, outY } = this.town.places.door(b);
-    // The river is coming, or stands at the door of the place: there is no work there now.
-    if (!this.town.dry(outX, outY)) {
+    // The river is coming or stands at the door of the place, or lies between: no work there now, or no way
+    // without a boat.
+    if (!this.town.dry(outX, outY) || !this.town.reaches(me, outX, outY)) {
       yield* this.aboutTheHouse(me, home);
       return;
     }

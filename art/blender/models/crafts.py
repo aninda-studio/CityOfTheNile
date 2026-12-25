@@ -226,8 +226,16 @@ def tower_kiln(x, y, r, h, flare=0.0, firing=True, deep=0.11):
     """A round kiln of brick, open at the top, its fire hole at the foot of a sunken stoking place with steps (crafts-goods.md, potter)."""
     burnt = scorched('kilnburnt', 'mudplain', '#a8714f', 0.2, 0.42)
     lip = r * (0.86 + flare)
-    hollow(x, y + r + 0.13, 0.15, 0.24, deep, ('ash', 'charcoal'), steps=2)
-    lathe(x, y, [(r, -deep), (r * 1.01, 0), (r * 0.99, h * 0.3), (lip * 1.02, h * 0.85), (lip, h), (lip * 0.76, h * 1.005), (lip * 0.74, h * 0.72)], burnt, n=30)
+    new = state().startswith('site')        # not yet fired: no ash, no scorching
+    hollow(x, y + r + 0.13, 0.15, 0.24, deep, ('mudfoot', 'muddark') if new else ('ash', 'charcoal'), steps=2)
+    if new:         # laid brick by brick as a ring, so that the kit's cut leaves it open
+        n = 20
+        for i in range(n):
+            t0, t1 = math.tau * i / n, math.tau * (i + 1.04) / n
+            v = [(x + q * math.cos(t), y + q * math.sin(t), z) for q0, q1, z in ((r, r * 0.74, -deep), (r, r * 0.74, h * 0.3), (lip, lip * 0.74, h)) for q, t in ((q0, t0), (q0, t1), (q1, t1), (q1, t0))]
+            mesh(v, [(0, 1, 2, 3), (8, 9, 10, 11)] + [(k + a, k + (a + 1) % 4, k + 4 + (a + 1) % 4, k + 4 + a) for k in (0, 4) for a in range(4)], 'mudplain', name='ring')
+    else:
+        lathe(x, y, [(r, -deep), (r * 1.01, 0), (r * 0.99, h * 0.3), (lip * 1.02, h * 0.85), (lip, h), (lip * 0.76, h * 1.005), (lip * 0.74, h * 0.72)], burnt, n=30)
     stage.mass(x - r, y - r, 2 * r, 2 * r, h, round=True)
     # a brick frame round the fire hole, sooty above
     box(x - 0.075, y + r * 0.9, 0.15, 0.05, 0.14 + deep * 0.4, 'mudplain', z=-deep, bevel=0.014)
@@ -242,7 +250,7 @@ def tower_kiln(x, y, r, h, flare=0.0, firing=True, deep=0.11):
     if firing:
         with working():
             chips(x, y, inner * 1.02, 0.03, 90, 0.032, 'potred', z=h * 0.93, flat=0.2, squash=1.0)
-            embers(x, y + r + 0.075, -deep + 0.006, 0.034, 14)
+            embers(x, y + r + 0.066, -deep + 0.006, 0.03, 34)
         smoke(x, y, h + 0.02, 1.6)
 
 

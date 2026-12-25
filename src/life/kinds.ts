@@ -94,6 +94,7 @@ function person(told: Told): Kind {
     walker: 'person',
     pace: mps(1.35),
     gaits: [
+      { act: 'stroll', speed: mps(0.85) },
       { act: 'walk', speed: mps(2.1) },
       { act: 'run', speed: mps(4.5) },
     ],

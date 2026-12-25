@@ -15,6 +15,8 @@ const WOMENS_WORK: ReadonlySet<BuildingId> = new Set(['bakery', 'weaver', 'marke
 const MENS_WORK: ReadonlySet<BuildingId> = new Set(['quarry', 'woodcutter', 'huntersCamp', 'coppersmith', 'scribes', 'temple']);
 /** Tiles that somebody is taken to live farther off when the work is not usual for them. */
 const UNUSUAL = 40;
+/** Tiles by which a place that one cannot walk to seems farther. */
+const OVER_THE_RIVER = 200;
 /** Seconds between two rounds of giving out the work. */
 const EVERY = 6;
 
@@ -77,7 +79,7 @@ export class Hands {
       this.crews.set(job, crew);
       const b = this.town.building(job);
       while (crew.length < n && free.length > 0) {
-        const k = nearestOf(free, b);
+        const k = nearestOf(this.town, free, b);
         const me = free.splice(k, 1)[0];
         crew.push(me);
         this.jobs.set(me.who, job);
@@ -90,12 +92,14 @@ function canWork(me: Being): boolean {
   return !me.leaving && (me.role === 'man' || me.role === 'woman');
 }
 
-function nearestOf(free: readonly Being[], b: Building | undefined): number {
+function nearestOf(town: Town, free: readonly Being[], b: Building | undefined): number {
   if (!b) {
     // The fields take men before women, whoever comes first.
     const man = free.findIndex((m) => m.role === 'man');
     return Math.max(0, man);
   }
+  const there = town.places.door(b);
+  const land = town.ways.near('person', there.outX, there.outY);
   let best = 0;
   let least = Number.POSITIVE_INFINITY;
   for (let k = 0; k < free.length; k++) {
@@ -103,7 +107,11 @@ function nearestOf(free: readonly Being[], b: Building | undefined): number {
     const home = me.company.building;
     if (!home) continue;
     const unusual = me.role === 'man' ? WOMENS_WORK.has(b.type) : MENS_WORK.has(b.type);
-    const d = Math.abs(home.x - b.x) + Math.abs(home.y - b.y) + (unusual ? UNUSUAL : 0);
+    let d = Math.abs(home.x - b.x) + Math.abs(home.y - b.y) + (unusual ? UNUSUAL : 0);
+    if (d >= least) continue;
+    // Whoever lives on the other side of the river comes last.
+    const { outX, outY } = town.places.door(home);
+    if (!town.ways.sameLand(land, outX, outY)) d += OVER_THE_RIVER;
     if (d >= least) continue;
     least = d;
     best = k;

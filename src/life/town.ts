@@ -9,6 +9,7 @@ import { dayOfYear, seasonOf } from '../core/calendar';
 import { Being, Leg } from './being';
 import type { Company, CompanyKind } from './company';
 import { CrowdGrid } from './crowd';
+import type { Piece } from './fabric';
 import { flyOn, takeOff } from './flight';
 import type { Ids } from './ids';
 import type { Kind } from './kinds';
@@ -44,7 +45,10 @@ const MARGIN = 1.5;
 /** Water that is on its way and deeper than this drives everybody off who only stands there, in tiles. */
 const WET_SOON = 0.1;
 /** Acts done lying: a beast lies down before them and gets up after them. */
-const LYING: ReadonlySet<string> = new Set(['lie', 'chew', 'sleep']);
+const LYING: ReadonlySet<string> = new Set(['lie', 'chew', 'sleep', 'down']);
+
+/** The town's fabric for a state; asked whenever something has been built or pulled down. */
+export type FabricOf = (state: GameState, ctx: SimContext) => readonly Piece[];
 
 export class Town implements Ground {
   /** Seconds of the town's own time since it was opened. */
@@ -92,6 +96,8 @@ export class Town implements Ground {
   constructor(
     readonly ids: Ids,
     private readonly sorts: readonly CompanyKind[],
+    /** What stands on the free ground of the town (fabric.ts), if somebody wants it known. */
+    private readonly fabric: FabricOf | null = null,
   ) {}
 
   // ---------------------------------------------------------------- what companies ask of the town
@@ -133,6 +139,13 @@ export class Town implements Ground {
   dry(x: number, y: number): boolean {
     const i = this.land.tile(x, y);
     return i >= 0 && this.land.soon[i] < 0.02;
+  }
+
+  /** Whether somebody can walk to a point at all: not over the river, not into a walled-up yard. */
+  reaches(me: Being, x: number, y: number): boolean {
+    const { door } = me;
+    const by = me.kind.walker;
+    return this.ways.sameLand(this.ways.near(by, door ? door.outX : me.x, door ? door.outY : me.y), x, y);
   }
 
   /** Whether the flood is up or on its way: herds go up, fields are left. */
@@ -330,8 +343,8 @@ export class Town implements Ground {
     this.weigh(state, seconds, first);
     this.land.look(state, first ? 1 : seconds);
     const built = first || this.mapRev !== state.map.rev || this.byId.size !== state.buildings.length;
-    this.ways.refresh(built);
     if (built) this.takeStock(state);
+    else this.ways.refresh(false);
     this.sinceFound += seconds;
     // What the player has built is answered at once. The wavering of the days is followed at leisure: every
     // few seconds one sort of company after another, and then all companies, a few at each look.
@@ -391,7 +404,20 @@ export class Town implements Ground {
       if (list) list.push(b);
       else this.byType.set(b.type, [b]);
     }
+    if (this.fabric) this.ways.close(this.standing(this.fabric(state, this.ctx), state));
+    this.ways.refresh(true);
     this.places.look(state, this.mission);
+  }
+
+  /** The tiles on which a piece of the town's fabric stands that nobody walks through. */
+  private standing(pieces: readonly Piece[], state: GameState): Uint8Array {
+    const { w, h } = state.map;
+    const closed = new Uint8Array(w * h);
+    for (const p of pieces) {
+      if (!p.closed) continue;
+      for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) closed[y * w + x] = 1;
+    }
+    return closed;
   }
 
   private readonly wanted = new Set<number>();
@@ -752,10 +778,11 @@ export class Town implements Ground {
     return this.atTheEnd(me, step);
   }
 
-  /** Through rising water one goes home, up, or off the map, but does not set out for anything else. */
+  /** Before rising water one goes home, up, off the map, or down to drink, but does not set out for anything else. */
   private braves(me: Being, step: Go): boolean {
     const { walker, flight } = me.kind;
     if (flight || walker === 'boat' || walker === 'swimmer' || step.by === 'ford') return true;
+    if (step.why === 'water' && this.land.depth[this.land.tile(step.x, step.y)] === 0) return true;
     return step.why === 'high' || step.why === 'away' || (step.into !== null && step.into.id === me.company.site);
   }
 
@@ -857,12 +884,11 @@ export class Town implements Ground {
     return step.until?.() ?? false;
   }
 
-  /** Does an act on the spot. What is done lying begins with lying down, if its body can. */
+  /** Does an act on the spot. What is done lying begins with lying down, if its body has an act for that. */
   private doIt(me: Being, act: string, dt: number): void {
-    if (LYING.has(act) && act !== me.actName && me.body?.acts.lie?.once && !LYING.has(me.actName)) {
-      me.doAct('lie', this.ids);
-    }
-    if (me.actName !== act && !(me.actName === 'lie' && me.act.once && me.phase < 1)) me.doAct(act, this.ids);
+    if (LYING.has(act) && !LYING.has(me.actName) && me.body?.acts.down) me.doAct('down', this.ids);
+    // Whoever is just lying down does so to the end.
+    if (me.actName !== act && !(me.actName === 'down' && me.phase < 1)) me.doAct(act, this.ids);
     onTheSpot(me, dt);
   }
 
@@ -873,15 +899,14 @@ export class Town implements Ground {
 
   /** Gets up, if it lies. True when it stands on its feet. */
   private onItsFeet(me: Being, dt: number, seen: boolean): boolean {
-    if (!LYING.has(me.actName) || me.hidden) return true;
-    if (!seen || !me.body?.acts.lie?.once) return true;
-    if (me.actName !== 'lie') {
-      me.doAct('lie', this.ids);
-      me.phase = 1;
+    const rises = me.actName === 'up';
+    if (me.hidden || !seen || (!rises && !LYING.has(me.actName)) || !me.body?.acts.up) return true;
+    if (!rises) {
+      me.doAct('up', this.ids);
+      return false;
     }
-    me.phase -= (dt * 1000) / Math.max(400, me.act.ms || 900);
-    if (me.phase > 0) return false;
-    me.phase = 0;
+    onTheSpot(me, dt);
+    if (me.phase < 1) return false;
     me.doAct('stand', this.ids);
     return true;
   }

@@ -89,7 +89,7 @@ def donkey(b):
     b.layers[0]['cell'] = 0.004
     f.flesh(b, chest=0.215, belly=0.222, rump=0.170, narrow=0.68, sag=0.012, back=0.012, neck=(0.150, 0.092), thin=0.50, skull=0.098, muzzle=0.060, thigh=0.115, arm=0.080, bone=0.0265,
             foot=0.036, hooves=2, jaw=0.042, wither=0.05)
-    nose, belly = f.at('nose'), 0.572 * h
+    nose, belly = f.at('nose'), 0.528 * h
     b.paint(1, lambda p: np.linalg.norm(p - nose, axis=1) < 0.125 * h)
     b.paint(1, lambda p: (p[:, 2] > 0.44 * h) & (p[:, 2] < belly - 0.9 / h * (p[:, 0] + 0.02 * h) ** 2))
     f.ears(b, [(-0.010, 0.040, 0.050), (-0.030, 0.062, 0.140), (-0.040, 0.076, 0.235), (-0.025, 0.080, 0.330)], [0.022, 0.044, 0.036, 0.0], thick=0.4)

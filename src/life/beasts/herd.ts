@@ -33,8 +33,10 @@ type Beast = (typeof BEASTS)[number];
 type Stage = 'pen' | 'graze' | 'water' | 'rest' | 'high';
 
 /** Tiles from the pasture in which it looks for grass; and how far apart it grazes. */
-const RANGE = 20;
+const RANGE = 15;
 const SCATTER = 2.6;
+/** What a beast goes on with while it makes up its mind to follow. */
+const CALM: ReadonlySet<string> = new Set(['chew', 'lie', 'graze', 'feed']);
 
 export class Herd extends Company {
   stage: Stage = 'pen';
@@ -199,7 +201,7 @@ export class Herd extends Company {
       return;
     }
     // The bold go first, right behind the man; the slow are called twice.
-    yield waitFor(() => !same(), 1 + (1 - me.temper.bold) * 7, me.actName || 'stand', 'gate');
+    yield waitFor(() => !same(), 1 + (1 - me.temper.bold) * 7, CALM.has(me.actName) ? me.actName : 'stand', 'gate');
     if (!same()) return;
     if (stage === 'water') yield* this.toTheWater(me, place, same);
     else if (stage === 'rest') yield* this.inTheShade(me, place, same);

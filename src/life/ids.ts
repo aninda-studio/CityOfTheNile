@@ -30,7 +30,7 @@ export interface Coat {
   readonly missions: readonly number[];
 }
 
-/** The coats by body: `{ "cow": [{ "name", "colours": ["#…", …], "pied", "share", "missions" }, …], … }`. */
+/** The coats by body. */
 export type CoatList = Readonly<Record<string, readonly Coat[]>>;
 
 function colourOf(value: unknown): number {
@@ -39,20 +39,23 @@ function colourOf(value: unknown): number {
   return Number.isFinite(n) ? n : 0x8a7a66;
 }
 
-/** Reads a list of coats as the workshop writes it. What is missing in an entry is taken as plain. */
+/**
+ * Reads a list of coats as the workshop writes it (art/blender/live/store.py): `{ "v": 1, "kinds": { "cow":
+ * [{ "name", "colours": ["#…", …], "pied", "common", "missions" }, …] } }`. What is missing is taken as plain.
+ */
 export function readCoats(raw: unknown): CoatList {
   const out: Record<string, Coat[]> = {};
   if (typeof raw !== 'object' || raw === null) return out;
-  for (const [body, list] of Object.entries(raw)) {
+  for (const [body, list] of Object.entries((raw as { kinds?: object }).kinds ?? raw)) {
     if (!Array.isArray(list)) continue;
-    out[body] = list.map((entry: Partial<Record<keyof Coat, unknown>>): Coat => {
+    out[body] = list.map((entry: Partial<Record<keyof Coat | 'common', unknown>>): Coat => {
       const c = Array.isArray(entry.colours) ? entry.colours : [];
       const first = colourOf(c[0]);
       return {
         name: String(entry.name ?? ''),
         colours: [first, colourOf(c[1] ?? first), colourOf(c[2] ?? first), colourOf(c[3] ?? first)],
         pied: Number(entry.pied ?? 0),
-        share: Number(entry.share ?? 1),
+        share: Number(entry.common ?? entry.share ?? 1),
         missions: Array.isArray(entry.missions) ? entry.missions.map(Number) : [],
       };
     });
@@ -64,6 +67,28 @@ export const shippedCoats = (): CoatList => readCoats(LISTS['../art/live-coats.j
 
 /** What is done by somebody who has no body yet: it is never drawn, but time and ways go on. */
 export const NO_ACT: ActRef = { name: 'stand', at: 0, moments: 1, stride: 0, ms: 0, once: false };
+
+/** What is seen instead of an act that has not been made for a body yet; at the end of every row comes `stand`. */
+const INSTEAD: Readonly<Record<string, string>> = {
+  chew: 'lie',
+  sleep: 'lie',
+  lie: 'squat',
+  squat: 'sit',
+  play: 'squat',
+  spin: 'sit',
+  grind: 'sit',
+  sieve: 'sit',
+  browse: 'graze',
+  feed: 'graze',
+  peck: 'graze',
+  probe: 'peck',
+  scoop: 'drink',
+  wade: 'walk',
+  stroll: 'walk',
+  hands: 'head',
+  shoulder: 'head',
+  head: 'walk',
+};
 
 const actRef = (name: string, [at, moments, stride, ms, once]: ActEntry): ActRef => ({
   name,
@@ -126,10 +151,11 @@ export class Ids {
     return this.family.get(name)?.some((body) => body.acts[act] !== undefined) ?? false;
   }
 
-  /** The act of a body; `stand` when it has not been made, and whatever there is when even that is missing. */
+  /** The act of a body; the next best when it has not been made, and whatever there is when nothing fits. */
   actOf(body: BodyRef | null, act: string): ActRef {
     if (!body) return NO_ACT;
-    return body.acts[act] ?? body.acts.stand ?? Object.values(body.acts)[0] ?? NO_ACT;
+    for (let name: string | undefined = act; name; name = INSTEAD[name]) if (body.acts[name]) return body.acts[name];
+    return body.acts.stand ?? Object.values(body.acts)[0] ?? NO_ACT;
   }
 
   /** A load or tool for a bearer with this skeleton: `basket`, or the `basket-…` made for a child. */

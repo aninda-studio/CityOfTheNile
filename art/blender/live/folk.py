@@ -139,7 +139,7 @@ class Folk:
         way /= np.linalg.norm(way)
         b.paint(part, lambda p: ((p - m - np.array([0.040, 0, 0.076 - down]) * h) @ way < 0) & (p[:, 2] > m[2] + (0.022 - down) * h))
 
-    def wrap(self, b, hem=0.312, top=0.592, room=0.007, wide=0.066, flare=1.0, part=2, knot=True, soft=0.038):
+    def wrap(self, b, hem=0.312, top=0.592, room=0.009, wide=0.069, flare=1.0, part=2, knot=True, soft=0.038):
         """The linen wrap round the hips. `hem`, `top`: heights; `room`: how far it stands off the skin; `wide`: half thickness round the
         thigh at the hem."""
         h, at, q = self.h, self.at, self.p

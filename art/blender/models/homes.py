@@ -90,7 +90,8 @@ def _shell(pieces, h, thick, m, foot=0.03, flare=0.008, horns=0.02, z=0.0, inner
     for run in pieces:
         v, f = [], []
         for px, py, nx, ny, near in run:
-            top = h + horns * near + 0.007 * math.sin(px * 7 + p1) + 0.006 * math.sin(py * 9 + p2) - 0.004 - (sum(q * math.exp(-((px - a) ** 2 + (py - b) ** 2) / e ** 2) for a, b, q, e in dips) if horns else 0)
+            worn = sum(q * math.exp(-((px - a) ** 2 + (py - b) ** 2) / e ** 2) for a, b, q, e in dips) if horns else 0
+            top = h + horns * near + 0.007 * math.sin(px * 7 + p1) + 0.006 * math.sin(py * 9 + p2) - 0.004 - worn
             for off, up in prof:
                 qx, qy = px + nx * off, py + ny * off
                 if off <= -thick and inner:
@@ -576,7 +577,8 @@ def hut(x, y, w, d, h, door=None, oval=False, bald=0.24, roof=0.6, over=0.05, sl
         if door:
             side, at, wide, high = door
             far = 0.036
-            a = {'s': (x + at - 0.03, y + d - far, wide + 0.06, 0.01), 'n': (x + at - 0.03, y + far, wide + 0.06, 0.01), 'e': (x + w - far, y + at - 0.03, 0.01, wide + 0.06), 'w': (x + far, y + at - 0.03, 0.01, wide + 0.06)}[side]
+            a = {'s': (x + at - 0.03, y + d - far, wide + 0.06, 0.01), 'n': (x + at - 0.03, y + far, wide + 0.06, 0.01),
+                 'e': (x + w - far, y + at - 0.03, 0.01, wide + 0.06), 'w': (x + far, y + at - 0.03, 0.01, wide + 0.06)}[side]
             box(*a, high + 0.03, 'dark', bevel=0)
     with fragile():
         if oval:
@@ -652,7 +654,7 @@ def huts(v):
     hut_site()
     if v == 0:
         # Tell el-Samara: a rectangle with a side room, a fenced porch before the door, long straight fences
-        way(0.86, 1.62)
+        way(0.86, 1.88)
         hut(0.34, 0.42, 0.86, 0.6, 0.29, door=('s', 0.46, 0.16, 0.225), salt=1)
         hut(1.2, 0.5, 0.36, 0.42, 0.25, bald=0.4, roof=0.35, salt=2)
         mats([(0.12, 0.3), (1.72, 0.3)], 0.24)
@@ -671,7 +673,7 @@ def huts(v):
             person(0.42, 1.5, 'grind', 'n', woman=True)
     elif v == 1:
         # Merimde: an oval hut and a small round one for stores, no two alike
-        way(0.62, 1.2)
+        way(0.88, 1.88)
         hut(0.56, 0.36, 0.88, 0.68, 0.3, door=('w', 0.3, 0.15, 0.22), oval=True, bald=0.3, roof=0.55, salt=3)
         hut(1.46, 0.98, 0.4, 0.36, 0.235, oval=True, bald=0.12, roof=1.0, over=0.035, salt=4, m='mudplain')
         mats([(0.2, 0.22), (1.86, 0.22), (1.86, 0.84)], 0.23)
@@ -688,7 +690,7 @@ def huts(v):
             person(0.96, 1.28, 'grind', 'e', woman=True)
     elif v == 2:
         # the burnt house of Hierakonpolis: four metres by three and a half, posts of a porch before the door; a pen
-        way(1.32, 1.66)
+        way(1.34, 1.88)
         hut(0.92, 0.36, 0.88, 0.76, 0.32, door=('s', 0.3, 0.17, 0.24), bald=0.2, roof=0.72, slope=0.035, salt=5)
         shed(1.02, 1.2, 0.62, 0.3, 0.27, 0.03, 'matold', posts=(3, 2))
         mats([(0.14, 0.5), (0.8, 0.5)], 0.26)
@@ -705,7 +707,7 @@ def huts(v):
             person(1.12, 1.7, 'squat', 'w', woman=True)
     else:
         # a long low hut end-on to the street, its door to a yard behind a mat fence
-        way(0.18, 1.3)
+        way(0.1, 1.36)
         hut(1.12, 0.3, 0.6, 1.02, 0.28, door=('w', 0.58, 0.16, 0.225), bald=0.28, roof=0.42, salt=6)
         shed(0.4, 0.42, 0.5, 0.34, 0.26, 0.04, 'reed', posts=(3, 2))
         mats([(0.16, 0.3), (1.04, 0.3)], 0.24)
@@ -1003,7 +1005,7 @@ def court_house(v):
         bars(0.68, 0.64, 0.55)
         bars(1.16, 0.64, 0.55)
         room(1.32, 0.18, 0.44, 1.02, 0.5, W, **NEAT)
-        inner_wall(0.6, 0.64, 0.72, 0.5, gaps=((0.83, 1.11),))
+        inner_wall(0.6, 0.64, 0.72, 0.36, gaps=((0.83, 1.11),))
         porch(0.98, 1.16, 0.4, 0.3, 0.44, 2)
         court_tree(0.98, 0.92, 0.9, 0.26)
         yardwall(1.0, 1.64, 1.9, 1.64, 0.25, 0.065, W)
@@ -1032,7 +1034,7 @@ def court_house(v):
         mat(1.06, 0.38, 0.4, 0.26, 0.715, 3)
         room(1.38, 0.16, 0.54, 0.5, 0.5, W, windows=(('s', 0.24, 0.4),), **NEAT)
         room(0.08, 0.7, 0.62, 1.16, 0.5, W, windows=(('s', 0.18, 0.4), ('s', 0.38, 0.4)), **NEAT)
-        inner_wall(0.72, 0.68, 0.72, 0.5, gaps=((0.98, 1.24),))
+        inner_wall(0.72, 0.68, 0.72, 0.36, gaps=((0.98, 1.24),))
         inner_wall(1.4, 0.665, 0.46, 0.36)
         porch(0.68, 1.46, 1.2, 0.38, 0.42, 4)
         yardwall(0.66, 1.84, 1.9, 1.84, 0.5, 0.075, W)
@@ -1056,7 +1058,7 @@ def court_house(v):
         yardwall(0.13, 0.17, 0.86, 0.17, 0.44, 0.075, W)
         yardwall(0.11, 1.65, 0.11, 1.86, 0.36, 0.07, W)
         yardwall(0.13, 1.86, 0.96, 1.86, 0.3, 0.07, W)
-        inner_wall(0.16, 0.21, 0.64, 0.4)
+        inner_wall(0.16, 0.21, 0.64, 0.33)
         porch(0.14, 0.92, 0.72, 0.32, 0.42, 3)
         yardwall(0.13, 1.24, 0.84, 1.24, 0.42, 0.07, W)
         court_tree(0.48, 0.62, 0.86, 0.28, seed=5)
@@ -1087,7 +1089,7 @@ def court_house(v):
         bars(0.52, 0.62, 0.57)
         bars(1.1, 0.62, 0.57)
         room(0.1, 0.56, 0.42, 0.92, 0.5, W, **NEAT)
-        inner_wall(0.52, 0.62, 0.82, 0.5, gaps=((0.7, 0.98),))
+        inner_wall(0.52, 0.62, 0.82, 0.36, gaps=((0.7, 0.98),))
         yardwall(1.32, 0.6, 1.32, 1.46, 0.46, 0.075, W)
         porch(0.5, 1.16, 0.82, 0.3, 0.42, 3)
         court_tree(0.96, 0.92, 0.92, 0.29, seed=9)
@@ -1131,7 +1133,7 @@ def gate(x, y, wide=0.24, high=0.44, side='s'):
             box(px + (0.034 if px < x else 0), y - 0.05, 0.016, 0.112, high, 'oxblood', bevel=0.003)
         box(x - 0.05, y - 0.055, wide + 0.1, 0.11, 0.05, 'oxblood', z=high, bevel=0.005)
         cornice(x - 0.05, y + 0.055, wide + 0.1, high + 0.05, 0.11, 'chalk', h=0.055, out=0.03)
-        box(x - 0.06, y - 0.065, wide + 0.12, 0.13, 0.05, 'chalk', z=high + 0.05, bevel=0.004)
+        box(x - 0.075, y - 0.08, wide + 0.15, 0.16, 0.012, 'chalk', z=high + 0.098, bevel=0.004)
         box(x - 0.02, y - 0.06, wide + 0.04, 0.15, 0.016, 'limeplain', bevel=0.006)
     else:
         for py in (y - 0.05, y + wide):
@@ -1139,7 +1141,7 @@ def gate(x, y, wide=0.24, high=0.44, side='s'):
             box(x - 0.05, py + (0.034 if py < y else 0), 0.112, 0.016, high, 'oxblood', bevel=0.003)
         box(x - 0.055, y - 0.05, 0.11, wide + 0.1, 0.05, 'oxblood', z=high, bevel=0.005)
         cornice(x - 0.055, y + wide + 0.05, 0.11, high + 0.05, wide + 0.1, 'chalk', h=0.055, out=0.03)
-        box(x - 0.065, y - 0.06, 0.13, wide + 0.12, 0.05, 'chalk', z=high + 0.05, bevel=0.004)
+        box(x - 0.08, y - 0.075, 0.16, wide + 0.15, 0.012, 'chalk', z=high + 0.098, bevel=0.004)
         box(x - 0.08, y - 0.02, 0.16, wide + 0.04, 0.016, 'limeplain', bevel=0.006)
 
 
@@ -1147,7 +1149,8 @@ def hood(x, y, w=0.2, d=0.24, h=0.17, z=0.0):
     """A wind hood on a roof: a wedge whose high open side catches the north wind."""
     a, t = z + h, 0.018
     for px in (x, x + w - t):
-        mesh([(px, y, z), (px + t, y, z), (px + t, y + d, z), (px, y + d, z), (px, y - 0.01, a + 0.026), (px + t, y - 0.01, a + 0.026), (px + t, y + d + 0.012, z + 0.058), (px, y + d + 0.012, z + 0.058)],
+        mesh([(px, y, z), (px + t, y, z), (px + t, y + d, z), (px, y + d, z),
+              (px, y - 0.01, a + 0.026), (px + t, y - 0.01, a + 0.026), (px + t, y + d + 0.012, z + 0.058), (px, y + d + 0.012, z + 0.058)],
              [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'whitewash', 0.005)
     q = [(x + 0.004, y - 0.02, a + 0.004), (x + w - 0.004, y - 0.02, a + 0.004), (x + w - 0.004, y + d + 0.02, z + 0.03), (x + 0.004, y + d + 0.02, z + 0.03)]
     mesh([(a_, b, c - 0.022) for a_, b, c in q] + q, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'chalk', 0.004)
@@ -1256,7 +1259,7 @@ def trellis(x, y, w, d, h=0.36):
 def well(x, y, r=0.085):
     """A well mouth with a coping of mud and stone."""
     lathe(x, y, [(r * 1.4, 0), (r * 1.35, 0.05), (r * 1.2, 0.07), (r * 0.95, 0.068), (r * 0.9, 0.03)], 'limerough', n=22)
-    lathe(x, y, [(r * 0.93, 0), (r * 0.9, 0.002)], 'dark', z=0.028, n=20)
+    lathe(x, y, [(r * 0.93, 0), (r * 0.9, 0.002)], 'dark', z=0.0335, n=20)
     with item():
         jar(x + r * 1.9, y + 0.02, 1.0, 'potpale')
 
@@ -1291,7 +1294,7 @@ def villa(v):
         mat(1.06, 0.6, 0.2, 0.32, 0.545, 4)
         with working():
             person(1.4, 1.72, 'stool', 'e', who='elder')
-            person(0.88, 1.17, 'stool', 's', wear='long', hair='wig', who='noble')
+            person(0.85, 1.0, 'stool', 's', wear='long', hair='wig', who='noble')
             person(1.08, 1.56, 'yoke', 'w', wear='loin')
             person(0.7, 1.58, 'carry', 'n', holds='tray', woman=True)
             donkey(1.74, 0.94, -1)
@@ -1357,7 +1360,7 @@ def villa(v):
         mat(0.62, 0.62, 0.18, 0.28, 0.545, 5)
         with working():
             person(0.24, 1.34, 'stool', 'w', who='elder')
-            person(0.88, 1.17, 'stool', 's', wear='long', hair='wig', who='noble')
+            person(0.87, 1.0, 'stool', 's', wear='long', hair='wig', who='noble')
             person(1.46, 1.4, 'yoke', 'w', wear='loin')
             person(0.42, 1.52, 'carry', 'e', holds='jar', woman=True)
             ox(1.72, 0.84, -1, coat='red', long_horns=False)

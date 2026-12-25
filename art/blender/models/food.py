@@ -68,16 +68,20 @@ def scattered(x, y, n, spread, size, m, z=0.0, h=0.0, name='bits', squash=0.8, f
 
 def spill(x, y, r, m, h=0.012, squash=0.8, dish=0.0, seed=0):
     """A thin uneven patch lying on the ground: ash, spilt mortar, dung. `dish`: how far its middle sinks."""
+    if not stage.wanted():
+        return
     c = rng(f'spill{x:.2f}{y:.2f}{seed}')
     p = [c.uniform(0, math.tau) for _ in range(4)]
-
-    def height(gx, gy):
-        dx, dy = (gx - x) / r, (gy - y) / (r * squash)
-        a, q = np.arctan2(dy, dx), np.hypot(dx, dy)
-        edge = 0.80 + 0.13 * np.sin(2 * a + p[0]) + 0.09 * np.sin(3 * a + p[1]) + 0.05 * np.sin(7 * a + p[2])
-        k = np.clip((edge - q) / 0.30, -0.2, 1)
-        return h * np.sqrt(np.maximum(k, 0)) * (1 - dish * np.clip(1 - q / 0.75, 0, 1)) - 0.004 * (k <= 0) + 0.0015 * np.sin(gx * 90 + p[3]) * np.sin(gy * 77)
-    terrain(x - r * 1.15, y - r * 1.15 * squash, r * 2.3, r * 2.3 * squash, height, m, cell=max(0.007, r / 28), name='spill')
+    n, rings = 72, 13
+    a = np.arange(n) * math.tau / n
+    edge = r * (0.86 + 0.13 * np.sin(2 * a + p[0]) + 0.09 * np.sin(3 * a + p[1]) + 0.05 * np.sin(7 * a + p[2]) + 0.025 * np.sin(17 * a + p[3]))
+    q = np.linspace(1, 0.02, rings)[:, None]
+    px, py = x + q * edge * np.cos(a), y + q * edge * np.sin(a) * squash
+    pz = h * np.sqrt(np.clip((1 - q) / 0.42, 0, 1)) * (1 - dish * np.clip(1 - q / 0.75, 0, 1)) * (1 + 0.14 * np.sin(px * 90 + p[3]) * np.sin(py * 77)) + 0.0012 * (q < 1)
+    k = (np.arange(rings - 1)[:, None] * n + np.arange(n)[None]).ravel()
+    j = (np.arange(rings - 1)[:, None] * n + (np.arange(n)[None] + 1) % n).ravel()
+    cloud(np.stack([px, py, pz], axis=-1).reshape(-1, 3), np.stack([k, k + n, j + n, j], axis=1), m, smooth=True, name='spill')
+    cloud(np.stack([px[-1], py[-1], pz[-1]], axis=-1), np.arange(n)[None, ::-1].copy(), m, name='spill')
 
 
 def straw(x, y, w, d, n=60, size=0.05, m='thatch', z=0.004):
@@ -1433,21 +1437,21 @@ def palm_at(x, y, h, way, lean, n=0, **how):
     return x + lean * math.cos(want), y + lean * math.sin(want), h
 
 
-def fruit_bunches(x, y, z, seed=0, n=9):
+def fruit_bunches(x, y, z, seed=0, n=10):
     """Heavy bunches of dates on arching yellow stalks, hanging out under the crown: some half ripe, some brown."""
     if not stage.wanted():
         return
     c = chance(f'fruit{x:.2f}{y:.2f}{seed}')
     for i in range(n):
         a = i * 2.4 + c.uniform(-0.2, 0.2)
-        out, drop = c.uniform(0.20, 0.30), c.uniform(0.02, 0.12)
+        out, drop = c.uniform(0.24, 0.34), c.uniform(-0.03, 0.07)
         top = np.array([x + 0.03 * math.cos(a), y + 0.03 * math.sin(a), z + 0.01])
         end = np.array([x + out * math.cos(a), y + out * math.sin(a), z - drop])
-        tube([tuple(top), tuple((top + end) / 2 + (0.02 * math.cos(a), 0.02 * math.sin(a), 0.075)), tuple(end)], 0.0045, 'datestalk', n=5)
+        tube([tuple(top), tuple((top + end) / 2 + (0.02 * math.cos(a), 0.02 * math.sin(a), 0.085)), tuple(end)], 0.0045, 'datestalk', n=5)
         m = 70
         d = c.normal(0, 1, (m, 3))
         d /= np.linalg.norm(d, axis=1, keepdims=True)
-        p = end + d * (0.032, 0.032, 0.062) * c.uniform(0.55, 1.0, (m, 1)) - (0, 0, 0.045)
+        p = end + d * (0.037, 0.037, 0.066) * c.uniform(0.55, 1.0, (m, 1)) - (0, 0, 0.045)
         ripe = c.choice(('dates', 'datesgold', 'datesgold', 'datesred'))
         for side in ((1.0, 0, 0), (0, 1.0, 0)):
             plants.blades(p + (0, 0, 0.007), p - (0, 0, 0.008), np.tile(side, (m, 1)), 0.0115, ripe, fold=0.6, name='dates')

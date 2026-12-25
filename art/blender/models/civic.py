@@ -121,6 +121,22 @@ def hatch(x, y, z, w=0.17, d=0.22):
         box(x + 0.01, y + d - 0.05, w - 0.02, 0.045, 0.008, 'mudroof', z=z + 0.002, bevel=0.002)
 
 
+def fire_pit(fx, fy, c):
+    """A shallow pit nearly a metre wide with ash and burnt bones in it; no ring of stones."""
+    import math
+    with paving():
+        for r, z, m in ((0.21, 0.003, 'muddark'), (0.165, 0.006, 'charcoal'), (0.11, 0.009, 'town-ash')):
+            prism([(fx + r * c.uniform(0.84, 1.14) * math.cos(t * math.tau / 15), fy + r * 0.92 * c.uniform(0.84, 1.14) * math.sin(t * math.tau / 15)) for t in range(15)], z, m, bevel=0)
+    heap_of(fx + 0.04, fy, 0.18, 12, ('town-bone', 'town-bone', 'charcoal'), 0.013, h=0.012)
+    with item():
+        for a in (0.3, 1.3, 2.5):
+            rod((fx - 0.09 * math.cos(a), fy - 0.09 * math.sin(a), 0.014), (fx + 0.1 * math.cos(a), fy + 0.1 * math.sin(a), 0.028), 0.012, 'charcoal')
+        jar(fx + 0.16, fy + 0.13, 0.9, 'potblack')
+    with working():
+        ball(fx, fy, 0.024, 0.035, 'red', rz=0.02, n=8, rough=0.3)
+    smoke(fx, fy, 0.06, 0.7)
+
+
 def flat_reeds(feet, way, length, seed=0):
     """A fence that has gone over: its reeds lying side by side, pointing `way` degrees (0 east, 90 south)."""
     import math
@@ -282,9 +298,8 @@ def town_centre_posts():
     for x, y in logs_:
         h = c.uniform(0.32, 0.42)
         if state() == 'hurt' and (x > 2.3 and y > 1.2 or c.random() < 0.12):        # washed out of its hole
-            a = c.uniform(-0.5, 0.9)
-            x, y = min(x, 2.45), min(y, 2.4)
-            rod((x, y, 0.024), (x - h * math.cos(a), y + h * math.sin(a), 0.024 + c.uniform(0, 0.03)), 0.021, 'barkpale', n=7)
+            a = math.atan2(cy - y, cx - x) + c.uniform(-0.6, 0.6)          # they fall inwards
+            rod((x, y, 0.024), (x + h * math.cos(a), y + h * math.sin(a), 0.024 + c.uniform(0, 0.03)), 0.021, 'barkpale', n=7)
             continue
         rod((x, y, 0), (x + c.uniform(-.008, .008), y + c.uniform(-.008, .008), h), c.uniform(0.018, 0.026), 'barkpale' if c.random() < 0.7 else 'woodup', n=7)
     # the four posts of the gate, with smaller ones behind
@@ -295,9 +310,7 @@ def town_centre_posts():
             cylinder(x, y, r * 0.7, 0.006, 'woodpale', z=h - 0.004)
     for x in (1.02, 1.36, 1.68, 2.02):
         rod((x, 2.28, 0), (x, 2.28, 0.72), 0.03, 'trunk', n=9)
-    with item():
-        hearth(1.5, 1.36, 0.1, pot=False)
-    heap_of(1.5, 1.36, 0.16, 10, 'town-bone', 0.016)
+    fire_pit(1.5, 1.42, c)
     with item():
         for x, y in ((2.32, 1.0), (2.42, 1.12), (2.26, 1.16), (2.46, 0.98)):
             lathe(x, y, [(0.02, 0), (0.05, 0.05), (0.055, 0.11), (0.035, 0.15), (0.042, 0.165), (0.03, 0.16)], 'town-blacktop', n=16)
@@ -329,21 +342,11 @@ def meeting_ground():
         fence([(0.24, 0.62), (0.2, 1.2)], 0.3, step=0.2, post=0.013)
     # the fireplace: a shallow pit nearly a metre wide, black, grey in the middle, with burnt bones
     fx, fy = 1.42, 1.62
-    with paving():
-        for r, z, m in ((0.21, 0.003, 'muddark'), (0.165, 0.006, 'charcoal'), (0.11, 0.009, 'town-ash')):
-            prism([(fx + r * c.uniform(0.84, 1.14) * math.cos(t * math.tau / 15), fy + r * 0.92 * c.uniform(0.84, 1.14) * math.sin(t * math.tau / 15)) for t in range(15)], z, m, bevel=0)
-    heap_of(fx + 0.04, fy, 0.18, 12, ('town-bone', 'town-bone', 'charcoal'), 0.013, h=0.012)
-    with item():
-        for a in (0.3, 1.3, 2.5):
-            rod((fx - 0.09 * math.cos(a), fy - 0.09 * math.sin(a), 0.014), (fx + 0.1 * math.cos(a), fy + 0.1 * math.sin(a), 0.028), 0.012, 'charcoal')
-        jar(fx + 0.16, fy + 0.13, 0.9, 'potblack')
-    with working():
-        ball(fx, fy, 0.024, 0.035, 'red', rz=0.02, n=8, rough=0.3)
-    smoke(fx, fy, 0.06, 0.7)
+    fire_pit(fx, fy, c)
     # mats round it, where people sit; nobody's place is higher than another's
-    for i, (a, q) in enumerate(((20, 0.56), (78, 0.55), (128, 0.6), (190, 0.6), (238, 0.55), (300, 0.62))):
+    for i, (a, q) in enumerate(((18, 0.57), (72, 0.52), (90, 0.70), (128, 0.6), (190, 0.6))):
         t = math.radians(a)
-        mat(fx + q * math.cos(t), fy + q * 0.92 * math.sin(t), c.uniform(0.24, 0.34), c.uniform(0.18, 0.22), a + 90 + c.uniform(-15, 15), 'reed' if i % 3 else 'thatch')
+        mat(fx + q * math.cos(t), fy + q * 0.92 * math.sin(t), (0.24, 0.3, 0.22, 0.4, 0.3)[i], (0.2, 0.18, 0.17, 0.22, 0.2)[i], a + 90 + c.uniform(-15, 15), 'reed' if i % 3 else 'thatch')
     # a shade: thin poles, mats laid over
     with fragile():
         for x, y, h in ((2.0, 0.72, 0.42), (2.62, 0.66, 0.45), (2.04, 1.2, 0.36), (2.68, 1.18, 0.38), (2.34, 0.7, 0.43)):
@@ -368,6 +371,7 @@ def meeting_ground():
             lathe(x, y, [(0.03 * s, 0), (0.056 * s, 0.035 * s), (0.06 * s, 0.075 * s), (0.045 * s, 0.11 * s), (0.036 * s, 0.108 * s)], m, n=16)
         lathe(1.12, 0.74, [(0.02, 0), (0.05, 0.03), (0.058, 0.05), (0.05, 0.048)], 'town-potbrown', n=16)
         quern(0.62, 2.18)
+        rod((1.34, 0.66, 0.026), (1.68, 0.6, 0.026), 0.026, 'reedx', n=9)          # a mat rolled up
         reed_bundle(0.42, 1.62, 0.42, 0.035, 'reed', 74)
         reed_bundle(0.5, 1.66, 0.38, 0.03, 'thatch', 82)
     heap_of(0.86, 2.42, 0.14, 14, 'town-bone', 0.011, seed=2, h=0.01)

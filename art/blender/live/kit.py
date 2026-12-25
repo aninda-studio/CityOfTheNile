@@ -435,8 +435,7 @@ class Body:
         tris = np.concatenate(tris)
         j = {k: np.concatenate([p[k] for p in pieces]) for k in ('place', 'normal', 'weights', 'wind', 'part')}
         place, w = j['place'], j['weights']
-        p = place[tris]
-        tris = tris[np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) > 1e-9]
+        tris = mended(place, tris)
         wind = j['wind']
         for how in self.breeze:
             wind = np.maximum(wind, how(place))
@@ -447,6 +446,30 @@ class Body:
         reach = 0.45 * float((place.max(0) - place.min(0)).max())
         shade = mesh.folds(place, j['normal'], place[tris], reach)
         return Mesh(place, wind, j['normal'], shade, order, share, j['part'], tris, self.colours)
+
+
+def mended(place, tris):
+    """Triangles without any breadth (three points in one line) are turned over into their neighbour across the long side. Just
+    leaving them out would open a slit there as soon as the skin bends."""
+    tris = [list(map(int, t)) for t in tris]
+    area = lambda t: np.linalg.norm(np.cross(place[t[1]] - place[t[0]], place[t[2]] - place[t[0]]))
+    spot = lambda i: tuple(np.round(place[i], 6))
+    for n in [k for k, t in enumerate(tris) if area(t) < 1e-9]:
+        t = tris[n]
+        if len({spot(i) for i in t}) < 3:
+            tris[n] = None
+            continue
+        k = max(range(3), key=lambda q: np.linalg.norm(place[t[q]] - place[t[q - 1]]))
+        a, b, m = t[k - 1], t[k], t[(k + 1) % 3]                # the long side runs from a to b, m lies on it
+        for o, u in enumerate(tris):
+            if u is None or o == n or area(u) < 1e-9:
+                continue
+            q = next((q for q in range(3) if spot(u[q - 1]) == spot(b) and spot(u[q]) == spot(a)), None)
+            if q is not None:
+                c = u[(q + 1) % 3]
+                tris[n], tris[o] = [m, u[q], c], [u[q - 1], m, c]
+                break
+    return np.array([t for t in tris if t is not None], dtype=np.int64)
 
 
 def build(group, name):

@@ -236,7 +236,7 @@ def _upper_temple(k, roofed):
     with stage.paving():
         box(TX, TY, TW, TD, 0.014, 'pave1', bevel=0)
         cx0, cy0, cx1, cy1 = TX + 0.38, TY + 0.13, TX + TW - 0.13, TY + TD - 0.13
-        slabs(('basalt', 'basalt2'), cx0, cy0, cx1, cy1, 0.014, 0.13, 0.008, 'basalt')
+        slabs(('basalt1', 'basalt2'), cx0, cy0, cx1, cy1, 0.014, 0.13, 0.008, 'basalt')
     walls_at = [(TX, TY, TW, t), (TX, TY + TD - t, TW, t), (TX, TY + t, t, TD - 2 * t), (TX + TW - t, TY + t, t, TD / 2 - t - 0.17), (TX + TW - t, TY + TD / 2 + 0.17, t, TD / 2 - t - 0.17),
                 (TX + 0.28, TY + t, 0.1, TD - 2 * t)]
     rows = courses(TH, 0.085, 'temple', 0.25)
@@ -476,9 +476,9 @@ def _giza_yard(at, high, bare, legs, done):
             tall_jar(9.38, 11.05)
         haul(3.55, 11.82, heading=180, men=0 if at >= 2 else 6, water=at < 2, behind=at < 2)
         haul(6.4, 10.9, heading=182, men=5, tone='core1')
-    if at < 2 and not done:
+    if at < 2.1 and not done:
         with working():
-            for x, y, act, f in ((10.6, 5.2, 'lever', 's'), (10.9, 4.6, 'lever', 'n'), (11.3, 4.4, 'chisel', 'w'), (4.8, 10.8, 'chisel', 's'), (5.0, 11.7, 'polish', 'n')):
+            for x, y, act, f in ((10.6, 5.2, 'lever', 's'), (10.9, 4.6, 'lever', 'n'), (11.3, 4.4, 'chisel', 'w'), (4.8, 10.8, 'chisel', 's'), (5.0, 11.7, 'polish', 'n'), (2.2, 8.9, 'lever', 'w'), (7.9, 9.0, 'lay', 'e'), (1.2, 2.4, 'lay', 'n'), (8.9, 2.2, 'lever', 'n')):
                 person(x, y, act, f, wear='loin')
             person(9.2, 10.4, 'write', 'n', wear='long')
         return

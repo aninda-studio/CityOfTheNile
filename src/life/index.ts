@@ -8,7 +8,7 @@ import type { Being } from './being';
 import { COMPANIES } from './companies';
 import type { CompanyKind } from './company';
 import { Ids, NO_ACT } from './ids';
-import { Town } from './town';
+import { type FabricOf, Town } from './town';
 import type { BeingCard, BodyRef, Crowd, Figure, Life, LifeView, Trace, Weather, Words } from './types';
 
 export type { BeingCard, Crowd, Figure, Life, LifeView, Trace, Weather, Words } from './types';
@@ -28,6 +28,8 @@ const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, a
 export interface LifeParts {
   ids?: Ids;
   companies?: readonly CompanyKind[];
+  /** The town's fabric (fabric.ts), so that nobody walks through what the scene draws there. The same pieces, please. */
+  fabric?: FabricOf;
 }
 
 /** The living town, with the engine behind it open to look at: for the diary, for tests and for the scene's clock. */
@@ -40,7 +42,7 @@ export class TownLife implements Life {
   private readonly ranks = new Int32Array(RANKS);
 
   constructor(parts: LifeParts = {}) {
-    this.town = new Town(parts.ids ?? new Ids(), parts.companies ?? COMPANIES);
+    this.town = new Town(parts.ids ?? new Ids(), parts.companies ?? COMPANIES, parts.fabric ?? null);
   }
 
   get traces(): readonly Trace[] {

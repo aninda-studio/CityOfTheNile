@@ -134,7 +134,7 @@ def _net(f, lo, cell):
             ring.append(number[c[:, 0], c[:, 1], c[:, 2]])
         quad = np.stack(ring, axis=1)
         flip = neg[at[:, 0], at[:, 1], at[:, 2]] == (axis == 1)
-        quad[~flip] = quad[~flip][:, ::-1]
+        quad[flip] = quad[flip][:, ::-1]
         faces.append(quad)
     return points, np.concatenate(faces)
 

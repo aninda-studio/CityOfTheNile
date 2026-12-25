@@ -624,4 +624,4 @@ All opened on 25 December 2026.
 - How long a **papyrus skiff** lasts, and what it can carry: no counted source.
 - How much people's **walk slows in heat**: not well measured. [1]
 - An ancient **day-by-day river gauge**: only one height a year was written down; the curve in section 4 is of the 19th century.
-- Articles on transport, travel and boats in the *UCLA Encyclopedia of Egyptology*: the site refused the machine.
+- Three things that would help were **not opened**: the articles on transport, travel and boats in the *UCLA Encyclopedia of Egyptology*, a World Bank paper on haulage by hand and donkey (Technical Paper 525), and a museum paper on the donkey caravans of the western desert. The machine's own permission check stopped the download; it was not tried another way.

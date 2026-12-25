@@ -192,7 +192,7 @@ class Four:
     # ------------------------------------------------------------ acts
 
     ALL = dict(stand=(10, 6400), alert=(5, 2600), walk=(12, 0), trot=(10, 0), run=(12, 0), graze=(10, 4200), drink=(8, 3000), lie=(5, 4200), chew=(8, 1900),
-               sleep=(4, 5200), shake=(16, 1200), scratch=(8, 1500), call=(10, 2800), plough=(12, 0), down=(8, 2600), up=(8, 2400), swim=(8, 0), browse=(8, 3600))
+               sleep=(4, 5200), shake=(16, 1200), scratch=(8, 1500), call=(10, 2800), plough=(12, 0), down=(14, 2600), up=(14, 2400), swim=(8, 0), browse=(8, 3600))
     ONCE = ('down', 'up')
 
     def acts(self, names):

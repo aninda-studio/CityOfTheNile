@@ -67,9 +67,11 @@ export class Diary {
     if (ended) {
       if (step.do === 'stay') return;
       const took = town.seconds - this.from.at;
+      const straight = Math.hypot(me.x - this.from.x, me.y - this.from.y);
+      const round = me.route.length > straight * 1.5 + 1 ? ` by a way of ${me.route.length.toFixed(0)}` : '';
       const line = this.lines[this.lines.length - 1];
       if (line === undefined) return;
-      this.lines[this.lines.length - 1] = `${line}; ${me.arrived ? 'there' : 'NOT there'} after ${took.toFixed(0)} s, ${placeName(this.life, me)}`;
+      this.lines[this.lines.length - 1] = `${line}; ${me.arrived ? 'there' : 'NOT there'} after ${took.toFixed(0)} s${round}, ${placeName(this.life, me)}`;
       return;
     }
     this.from = { x: me.x, y: me.y, at: town.seconds };

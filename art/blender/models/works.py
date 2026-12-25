@@ -28,7 +28,7 @@ TONES = {
     'ramptop': dict(base='#cbb78f', shade='#b39c72', light='#dac9a6', bump=0.9),
     'track': dict(base='#a68f6b', shade='#8d7654', light='#b9a27d', bump=0.5),
     'bedrock': dict(base='#d0bf9c', shade='#b6a27c', light='#dfd1b4', bump=0.6),
-    'rockrough': dict(base='#b9a177', shade='#977e55', light='#cdb78f', bump=1.0),
+    'rockrough': dict(base='#c0a980', shade='#a18961', light='#d2bd97', bump=1.0),
     'saq1': dict(base='#b3a286', shade='#94836a', light='#c5b59a', kind='stone', bump=0.8),
     'saq2': dict(base='#a69579', shade='#88775d', light='#b9a98d', kind='stone', bump=0.8),
     'saq3': dict(base='#bdad90', shade='#a08f73', light='#cebfa4', kind='stone', bump=0.8),
@@ -36,7 +36,8 @@ TONES = {
     'gleam': dict(base='#ece5d6', shade='#d8ccb6', light='#f6f2e8', kind='plaster', bump=0.25),
     'gleamworn': dict(base='#dccfb7', shade='#b99c77', light='#ece3d2', kind='plaster', bump=0.4),
     'mudcoat': dict(base='#a48c6c', shade='#8a7255', light='#b69f7f', kind='earth', bump=0.45),
-    'basalt2': dict(base='#5a5753', shade='#45423f', light='#6e6a66', bump=0.2, rough=0.55),
+    'basalt1': dict(base='#3f3d3b', shade='#302e2d', light='#4e4b48', bump=0.12, rough=0.5),
+    'basalt2': dict(base='#484643', shade='#383634', light='#595652', bump=0.12, rough=0.5),
     'rose1': dict(base='#b58377', shade='#91635a', light='#cba096', kind='stone', bump=0.3, speckle=0.6),
     'rose2': dict(base='#a8786d', shade='#855951', light='#bf948a', kind='stone', bump=0.3, speckle=0.6),
     'polished': dict(base='#bb8f84', shade='#966a61', light='#d6b3a8', bump=0.06, speckle=1.1, grain=30.0, rough=0.45),
@@ -427,7 +428,7 @@ def bank(path, w, m='rampside', top='ramptop', batter=0.16, foot=0.0, step=0.11,
         scree(out, 'chips', f'b{salt}{path[0]}', 0.008, 0.024)
 
 
-def terrain(x0, y0, x1, y1, height, tone, step=0.09, ragged=0.16):
+def terrain(x0, y0, x1, y1, height, tone, step=0.09, ragged=0.12):
     """Ground cut or left rough: `height(x, y)` arrays of heights, `tone(x, y)` arrays of tone numbers and the names."""
     nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
     xs, ys = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
@@ -435,15 +436,17 @@ def terrain(x0, y0, x1, y1, height, tone, step=0.09, ragged=0.16):
     z = height(gx, gy)
     z[0, :] = z[-1, :] = 0.003
     z[:, 0] = z[:, -1] = 0.003
+    if ragged:          # cut rock ends where the men stopped, not along a ruler
+        near = np.clip(1 - np.minimum(np.minimum(gx - x0, x1 - gx), np.minimum(gy - y0, y1 - gy)) / (3 * ragged), 0, 1) ** 2
+        gx = gx + ragged * near * (0.7 * swell(gx, gy, 0.9, 31) + 0.5 * swell(gx, gy, 0.27, 33))
+        gy = gy + ragged * near * (0.7 * swell(gx, gy, 0.9, 32) + 0.5 * swell(gx, gy, 0.27, 34))
+        gx, gy = np.clip(gx, x0 - 0.1, x1 + 0.1), np.clip(gy, y0 - 0.09, y1 + 0.1)
     p = np.stack([gx, gy, z], -1).reshape(-1, 3)
     i, j = np.meshgrid(np.arange(nx), np.arange(ny))
     a = (j * (nx + 1) + i).ravel()
     f = np.stack([a, a + 1, a + nx + 2, a + nx + 1], 1)
     mx, my = (xs[:-1] + xs[1:])[i] / 2, (ys[:-1] + ys[1:])[j] / 2
     kind, names = tone(mx, my)
-    if ragged:          # cut rock ends where the men stopped, not along a ruler
-        off = np.minimum(np.minimum(mx - x0, x1 - mx), np.minimum(my - y0, y1 - my))
-        kind = np.where(off < ragged * (0.5 + 0.5 * swell(mx, my, 0.5, 31) + 0.35 * swell(mx, my, 0.17, 32)), -1, kind)
     for k, name in enumerate(names):
         part = f[kind.ravel() == k]
         if len(part):

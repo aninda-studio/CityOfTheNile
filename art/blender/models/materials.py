@@ -277,7 +277,7 @@ GAP = 0.0065                                   # as wide as the side of the wood
 
 
 def mudbricks():
-    return (custom('brickwet', base='#54443a', shade='#43352b', light='#66544a', bump=0.35, rough=0.45),
+    return (custom('brickwet', base='#5d4a3a', shade='#4a3a2c', light='#705c4a', bump=0.35, rough=0.45),
             custom('brickdamp', base='#7a654d', shade='#66533e', light='#8d7760', bump=0.45),
             custom('brickdry', base='#a68e6c', shade='#8f7857', light='#bba481', bump=0.5))
 
@@ -314,6 +314,15 @@ def drying_wall(x, y, length, high, tone, turn=0.0, salt=0):
             s = (i + 0.5 * (k % 2)) * 0.036 + c.uniform(-.003, .003)
             out.append((x + s * math.cos(a), y + s * math.sin(a) + c.uniform(-.004, .004), k * (WIDE + 0.001), THICK, LONG, WIDE, turn + (14 if k % 2 else -14) + c.uniform(-4, 4)))
     many(out, tone)
+
+
+def clods(x, y, r, h, n, m='drymud', size=0.018, salt=0):
+    """Broken lumps on a heap and round its foot."""
+    c = rng(f'clods{salt}{x:.2f}')
+    for i in range(n):
+        a, q = c.uniform(0, math.tau), r * c.random() ** 0.55
+        s = size * c.uniform(0.5, 1.35)
+        ball(x + q * math.cos(a), y + q * math.sin(a), max(s * 0.4, h * (1 - (q / (r * 0.87)) ** 1.6) + s * 0.1), s, m, rx=s * c.uniform(0.8, 1.4), rz=s * 0.75, n=7, rough=0.25, seed=i)
 
 
 def frame_(x, y, turn=0.0):
@@ -376,6 +385,7 @@ def brickyard():
             litter([(x, y, 0.11 * max(0, 1 - math.hypot(x - hx, y - hy) / 0.19) + 0.006) for x, y in strewn(hx, hy, 0.25, 0.20, 500, 2, 1.1)], 'reed', 0.055, 0.0045, 2, flat=0.5)
             ex, ey = (0.62, 1.78) if v == 0 else (0.66, 0.28)
             heap(ex, ey, 0.20, 0.13, custom('drymud', base='#8c755a', shade='#745f46', light='#a38c6e', bump=0.9), seed=8, rough=0.10)
+            clods(ex, ey, 0.23, 0.13, 60)
             hoe(ex + 0.02, ey - 0.14, 200 if v == 0 else 20, z=0.03)
             for jx, jy, s in ((0.86, 0.36, 1.25), (0.95, 0.45, 1.15), (0.87, 0.52, 1.2)) if v == 0 else ((0.92, 1.50, 1.25), (0.98, 1.60, 1.1), (0.90, 1.68, 1.2)):
                 jar(jx, jy, s)
@@ -388,7 +398,7 @@ def brickyard():
                 field_of(2.42, 1.80, 11, 1, dry, edge=True, turn=2, salt=6)
                 for k, (x, y, w, h, m) in enumerate(((1.16, 0.17, 0.74, 5, dry), (1.18, 0.33, 0.70, 4, dry), (1.17, 0.50, 0.46, 3, damp), (2.12, 0.18, 0.72, 5, dry), (2.13, 0.36, 0.74, 5, dry), (2.15, 0.53, 0.40, 2, dry))):
                     drying_wall(x, y, w, h, m, turn=c.uniform(-1.5, 1.5), salt=k)
-                mx, my = 1.66, 1.86
+                mx, my = 1.43, 1.84
             else:
                 field_of(1.14, 0.20, 14, 13, wet, turn=-1.5, cut=6, salt=1)
                 field_of(1.16, 1.36, 27, 7, damp, turn=0.8, salt=2)
@@ -396,9 +406,9 @@ def brickyard():
                 field_of(2.40, 0.17, 14, 9, dry, edge=True, turn=-1.0, salt=3)
                 for k, (x, y, w, h, m) in enumerate(((2.40, 1.12, 0.50, 5, dry), (2.38, 1.30, 0.52, 5, dry), (2.42, 1.49, 0.50, 4, dry), (2.40, 1.67, 0.50, 5, dry), (2.41, 1.84, 0.28, 3, damp))):
                     drying_wall(x, y, w, h, m, turn=c.uniform(-1.5, 1.5), salt=k)
-                mx, my = 1.60, 1.20
+                mx, my = 1.53, 1.09
             frame_(mx, my, 12)
-            heap(mx - 0.16, my + 0.01, 0.075, 0.045, wet, seed=3, rough=0.15)
+            heap(mx + 0.13, my + 0.04, 0.075, 0.045, wet, seed=3, rough=0.15)
             litter(strewn(1.55, 1.1, 0.75, 0.95, 500, 6), 'reed', 0.04, 0.004, 6)
             basket(px + 0.44, py + 0.24, 0.062, 0.045, full='mudwet')
             basket(px + 0.40, py + 0.36, 0.060, 0.045)
@@ -409,8 +419,8 @@ def brickyard():
         with working():
             person(px + 0.02, py - 0.02, 'tread', 'e', wear='loin', z=-0.01)
             person(wx + wa * 0.55, wy + (0.08 if v == 0 else -0.10), 'scoop', 'w', wear='loin', holds='jar', z=-0.03)
-            person(mx + 0.02, my - 0.02, 'mould', 'n' if v == 0 else 'w', wear='loin')
-            person(px + 0.60, py + 0.14, 'shoulder', 'e', wear='loin', holds='basket', phase=0.3)
+            person(mx + 0.07, my + 0.02, 'mould', 'w', wear='loin')
+            person(*((0.99, 0.90) if v == 0 else (1.00, 1.20)), 'shoulder', 'e', wear='loin', holds='basket', phase=0.3)
             person(sx, sy + 0.02, 'stool', 'w', holds='staff', z=0.0)
 
 
@@ -438,6 +448,34 @@ def timber(points, r, m='bark', stubs=0, salt=0, peeled=False):
         e = q + d * (r * 0.8 + c.uniform(0.02, 0.05))
         rod(tuple(s), tuple(e), r * 0.36, 'woodpale' if peeled else m, r2=r * 0.30)
         rod(tuple(e), tuple(e + d * 0.003), r * 0.27, 'woodpale')
+
+
+def woodpile(x, south, n, long, m='bark', salt=0):
+    """Short crooked logs in a heap, their cut ends towards us; none is longer than a man."""
+    c = rng(f'pile{salt}')
+    across = x
+    first = []
+    for i in range(n):
+        r = c.uniform(0.032, 0.052)
+        across += r
+        first.append((across, r))
+        end = south - c.uniform(0, 0.07)
+        far = end - long * c.uniform(0.72, 1.0)
+        timber([(across, end, r + 0.004), (across + c.uniform(-.022, .022), (end + far) / 2, r + 0.008), (across + c.uniform(-.014, .014), far, r + 0.004)], r, m if c.random() < 0.7 else 'bark', stubs=c.choice((0, 1)), salt=salt * 50 + i)
+        across += r + 0.004
+    row, high = first, 0.0
+    for k in (1, 2):
+        up = []
+        for (a, ra), (b, rb) in zip(row, row[1:]):
+            if c.random() < (0.12 if k == 1 else 0.45):
+                continue
+            r = c.uniform(0.028, 0.044)
+            z = high + (ra + rb) + r * 0.62
+            end = south - c.uniform(0.0, 0.09)
+            far = end - long * c.uniform(0.7, 0.95)
+            timber([((a + b) / 2, end, z), ((a + b) / 2 + c.uniform(-.02, .02), (end + far) / 2, z + 0.006), ((a + b) / 2 + c.uniform(-.03, .03), far, z)], r, m if c.random() < 0.5 else 'bark', stubs=c.choice((0, 0, 1)), salt=salt * 50 + 20 * k + len(up))
+            up.append(((a + b) / 2, r))
+        row, high = up, high + 0.062
 
 
 def stump(x, y, r=0.06, h=0.09, m='bark', salt=0, palm_=False):
@@ -529,22 +567,18 @@ def woodcutter():
         with fragile():
             tree(0.36, 0.46, 1.25, 0.44, 'acacia', seed=3, leaves=0.8)
         with item():
-            lathe(0.375, 0.485, [(0.050, 0), (0.036, 0.030), (0.036, 0.040), (0.050, 0.070)], 'woodpale', 0.155, n=14)      # the notch, at breast height
+            ball(0.375, 0.500, 0.185, 0.03, 'woodpale', rx=0.034, ry=0.012, rz=0.034, n=12)      # the notch, at breast height
             stump(1.62, 0.92, 0.062, 0.09, salt=1)
             timber([(1.46, 0.98, 0.075), (1.22, 1.05, 0.085), (1.00, 1.03, 0.070), (0.80, 1.12, 0.080)], 0.058, stubs=4, salt=1)
             crown(0.62, 1.20, 0.085, 0.30, salt=1)
-            for i, (y, x0, long) in enumerate(((1.56, 1.26, 0.42), (1.665, 1.22, 0.47), (1.77, 1.28, 0.40), (1.875, 1.25, 0.38))):
-                timber([(x0, y, 0.046), (x0 + long * 0.45, y + 0.022 * (-1) ** i, 0.052), (x0 + long, y + 0.008, 0.044)], 0.044 - 0.004 * (i % 2), stubs=1, salt=i + 5)
-            for i, (y, x0, long) in enumerate(((1.62, 1.30, 0.36), (1.72, 1.24, 0.40), (1.82, 1.30, 0.33))):
-                timber([(x0, y, 0.120), (x0 + long * 0.5, y - 0.016 * (-1) ** i, 0.128), (x0 + long, y, 0.118)], 0.038, stubs=1, salt=i + 11)
-            timber([(1.30, 1.68, 0.188), (1.48, 1.70, 0.196), (1.62, 1.67, 0.186)], 0.034, salt=17)
-            brush(1.36, 0.40, 0.86, 0.44, 0.25, salt=2)
+            woodpile(1.14, 1.88, 6, 0.44, salt=1)
+            brush(1.36, 0.42, 0.80, 0.42, 0.32, salt=2, count=800)
             # a log dressed with the adze, on two billets
             for x in (0.30, 0.62):
                 rod((x, 1.62, 0.028), (x + 0.02, 1.80, 0.028), 0.027, 'bark', n=10)
             timber([(0.20, 1.71, 0.085), (0.46, 1.70, 0.090), (0.74, 1.72, 0.084)], 0.040, salt=21, peeled=True)
             for x, y, a, b, n, k in ((0.47, 0.56, 0.24, 0.18, 150, 1), (1.56, 0.98, 0.24, 0.17, 230, 2), (0.48, 1.76, 0.34, 0.15, 330, 3), (1.0, 1.10, 0.35, 0.12, 90, 4)):
-                litter(strewn(x, y, a, b, n, k), chips, 0.026, 0.013, k, flat=0.35)
+                litter(strewn(x, y, a, b, n * 2, k), chips, 0.034, 0.019, k, flat=0.4)
             axe(1.62, 0.89, 160, z=0.10)
         with working():
             person(0.52, 0.54, 'hammer', 'w', wear='loin', holds='axe')
@@ -555,7 +589,7 @@ def woodcutter():
         with fragile():
             palm(1.62, 0.52, 1.30, 0.62, 34, lean=0.16, seed=5, skirt=0.3)
         with item():
-            lathe(1.628, 0.535, [(0.040, 0), (0.028, 0.025), (0.028, 0.034), (0.040, 0.060)], 'woodpale', 0.16, n=14)
+            ball(1.628, 0.553, 0.185, 0.03, 'woodpale', rx=0.030, ry=0.011, rz=0.030, n=12)
             stump(0.30, 0.66, 0.046, 0.10, salt=1, palm_=True)
             stump(0.96, 0.34, 0.044, 0.07, salt=2, palm_=True)
             # the felled palm: its trunk with the stumps of old fronds, its crown cut off beside it
@@ -568,13 +602,10 @@ def woodcutter():
             foot = np.stack([x, y, np.full(n, 0.050)], axis=1) + out * 0.036
             blades(foot, foot + out * 0.018 + (0.024, 0.008, 0), _unit(np.cross(out, (1.0, 0.3, 0))), 0.024, 'trunk', fold=0.3, name='stumps')
             fronds(0.36, 1.26, 13, 0.50, salt=3)
-            for i, (y, x0, long) in enumerate(((1.58, 1.24, 0.44), (1.69, 1.20, 0.50), (1.80, 1.27, 0.42))):
-                timber([(x0, y, 0.047), (x0 + long * 0.5, y + 0.010 * (-1) ** i, 0.048), (x0 + long, y, 0.045)], 0.045, m='trunk', salt=i + 5)
-            for i, (y, x0, long) in enumerate(((1.635, 1.27, 0.40), (1.745, 1.24, 0.42))):
-                timber([(x0, y, 0.124), (x0 + long * 0.5, y - 0.02 * (-1) ** i, 0.130), (x0 + long, y, 0.120)], 0.040, stubs=2, salt=i + 11)
-            brush(0.56, 1.68, 0.86, 0.42, 0.24, salt=2)
+            woodpile(1.28, 1.88, 5, 0.46, m='trunk', salt=2)
+            brush(0.56, 1.68, 0.80, 0.40, 0.30, salt=2, count=800)
             for x, y, a, b, n, k in ((1.52, 0.62, 0.22, 0.16, 150, 1), (0.36, 0.72, 0.22, 0.15, 170, 2), (0.96, 0.40, 0.18, 0.12, 90, 3), (1.45, 1.45, 0.34, 0.10, 170, 4)):
-                litter(strewn(x, y, a, b, n, k), chips, 0.026, 0.013, k, flat=0.35)
+                litter(strewn(x, y, a, b, n * 2, k), chips, 0.034, 0.019, k, flat=0.4)
             axe(1.02, 1.14, -20)
             coil(1.02, 1.36, 0.04)
         with working():
@@ -613,3 +644,424 @@ def fronds(x, y, n, length, salt=0):
                 side.append(np.stack([-np.sin(g), np.cos(g), 0 * g], axis=1))
         blades(np.concatenate(foot), np.maximum(np.concatenate(tip), (-9, -9, 0.004)), np.concatenate(side), 0.0095, m, name='fronds')
         stems(np.concatenate(a_), np.concatenate(b_), 0.006, 'palmrib' if m == 'palm' else m, taper=0.95, name='ribs')
+
+
+# ---------------------------------------------------------------- the quarries
+
+def strokes(x, face, w, z0, z1, salt=0, band=0.085, step=0.016, m='toolmark', slant=0.045):
+    """Long rows of slanting parallel chisel strokes, band above band, on a wall that looks south."""
+    if not wanted_():
+        return
+    c = np.random.default_rng(rng(f'strokes{x:.2f}{face:.2f}{salt}').getrandbits(32))
+    custom('toolmark', base='#c0ac86', shade='#a8946d', light='#cfbc98', bump=0.2)
+    v, f = [], []
+    z = z0
+    k = 0
+    while z < z1 - 0.02:
+        top = min(z1, z + band * c.uniform(0.85, 1.15))
+        way = slant * (1 if k % 2 else -1)
+        n = int(w / step)
+        for i in range(n):
+            if c.random() < 0.10:
+                continue
+            px = x + 0.006 + (w - 0.012) * (i + c.uniform(-0.2, 0.2)) / n
+            q = min(x + w - 0.004, max(x + 0.004, px + way * c.uniform(0.8, 1.2)))
+            a, b = z + 0.004 + c.uniform(0, 0.012), top - 0.004 - c.uniform(0, 0.012)
+            t = 0.0022 * c.uniform(0.7, 1.5)
+            j = len(v)
+            v += [(px - t, face + 0.0016, a), (px + t, face + 0.0016, a), (q + t, face + 0.0016, b), (q - t, face + 0.0016, b)]
+            f.append((j, j + 1, j + 2, j + 3))
+        z, k = top, k + 1
+    if f:
+        with core():
+            cloud(np.array(v), np.array(f), m, name='paint')
+
+
+def rubble_slope(x, y, rx, ry, h, m, n=70, salt=0, big=0.045):
+    """A tip of waste: dust below, broken stone of every size on it and round it."""
+    c = rng(f'tip{salt}')
+    heap(x, y, rx, h, m, seed=salt + 3, squash=ry / rx, rough=0.13)
+    out = []
+    for i in range(n):
+        a, q = c.uniform(0, math.tau), c.random() ** 0.6 * 1.08
+        s = big * (0.25 + 0.9 * c.random() ** 2.2)
+        z = max(0.0, h * (1 - q ** 1.7) - s * 0.25)
+        out.append((x + rx * q * math.cos(a), y + ry * q * math.sin(a), z, s * c.uniform(1.0, 1.8), s, s * 0.75, c.uniform(0, 180), c.uniform(-28, 28)))
+    many(out, m, 'stones')
+
+
+def lever(x0, y0, z0, x1, y1, z1, r=0.014):
+    tube([(x0, y0, z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 + 0.008), (x1, y1, z1)], [r * 1.25, r, r * 0.8], 'wood', n=8)
+
+
+def stone_sledge(x, y, load, turn=0.0, z=0.0):
+    """Two heavy runners turned up in front, joined by cross-bars; the block lies on it under ropes. It goes south."""
+    a = math.radians(turn)
+
+    def at(u, v, w):
+        return (x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a), z + w)
+    for q in (-0.070, 0.070):
+        tube([at(q, -0.19, 0.020), at(q, 0.08, 0.020), at(q * 0.96, 0.16, 0.030), at(q * 0.9, 0.215, 0.066)], [0.019, 0.019, 0.018, 0.013], 'wood', n=8)
+    for v in (-0.15, -0.02, 0.11):
+        rod(at(-0.095, v, 0.042), at(0.095, v, 0.042), 0.011, 'wood', n=7)
+    if load:
+        w, d, h, m = load
+        cx, cy, _ = at(0, -0.035, 0)
+        box(cx - w / 2, cy - d / 2, w, d, h, m, z=z + 0.052, turn=turn, bevel=0.014)
+        for v in (-0.10, 0.03):
+            tube([at(-w / 2 - 0.004, v, 0.05), at(-w / 2 - 0.004, v, 0.052 + h), at(0, v, 0.057 + h), at(w / 2 + 0.004, v, 0.052 + h), at(w / 2 + 0.004, v, 0.05)], 0.0052, 'rope', n=5)
+    tube([at(-0.02, 0.20, 0.050), at(-0.05, 0.36, 0.020), at(-0.03, 0.52, 0.006), at(-0.07, 0.66, 0.006)], 0.0052, 'rope', n=5)
+    tube([at(0.02, 0.20, 0.050), at(0.05, 0.34, 0.020), at(0.03, 0.50, 0.006), at(0.06, 0.62, 0.006)], 0.0052, 'rope', n=5)
+
+
+def limestone():
+    fresh = custom('limefresh', base='#e9dfc9', shade='#d6c9ac', light='#f4ecdb', bump=0.35, kind='')
+    face = custom('limeface', base='#ddcfb0', shade='#c6b48f', light='#ebdfc6', kind='stone', bump=0.45)
+    old = custom('limeold', base='#b39d79', shade='#94805f', light='#c9b48f', kind='stone', bump=1.0)
+    dust = custom('limedust', base='#e0d3b8', shade='#cdbd9b', light='#ede3cd', bump=0.6)
+    c = rng('lime')
+    share = dug()
+
+    # the natural hill at the back, browner than the cut
+    def hill(x, y):
+        edge = np.minimum(np.minimum(x - 0.03, 2.97 - x), y - 0.03) + 0.07 * swell(x, y, 0.35) + 0.03 * swell(x, y, 0.1, 1) - 0.05
+        front = 0.62 + 0.07 * swell(x, y, 0.5, 2) + 0.6 * ramp(np.abs(x - 1.35), 1.15, 1.5)
+        top = 0.93 + 0.10 * swell(x, y, 0.6, 3) + 0.03 * swell(x, y, 0.12, 4)
+        beds = np.round(top * ramp(edge, 0.0, 0.30) / 0.115) * 0.115 * 0.6 + top * ramp(edge, 0.0, 0.30) * 0.4     # it weathers in beds
+        return beds * (1 - ramp(y, front, front + 0.06)) - 0.02
+    with paving():
+        terrain(0.01, 0.01, 2.98, 1.35, hill, old, cell=0.022)
+    # the cut: bays of different depth, step below step
+    bays = ((0.30, 0.52, 0.46, 0.92, 0.36), (0.76, 0.40, 0.60, 0.92, 0.36), (1.36, 0.50, 0.50, 0.90, 0.40), (1.86, 0.36, 0.52, 0.94, 0.36), (2.38, 0.55, 0.34, 0.74, 0.30))
+    for i, (x, y, w, h, _) in enumerate(bays):
+        block(x, y, w + 0.004, 0.30, h + 0.03 * math.sin(i * 5), face, bevel=0.008)
+        strokes(x, y + 0.30, w, 0.02, h - 0.03, salt=i)
+    for i, (x, w, y0, y1, h) in enumerate(((0.34, 0.42, 0.80, 1.06, 0.60), (0.76, 0.34, 0.68, 1.00, 0.56), (1.10, 0.27, 0.68, 0.92, 0.32), (1.38, 0.48, 0.78, 1.02, 0.58), (1.86, 0.30, 0.64, 0.98, 0.34), (2.16, 0.40, 0.64, 0.92, 0.50))):
+        block(x, y0 - 0.02, w, y1 - y0 + 0.02, h, face, bevel=0.009)
+        strokes(x, y1, w, 0.02, h - 0.01, salt=20 + i)
+        with core():
+            box(x + 0.012, y0 + 0.004, w - 0.024, y1 - y0 - 0.014, 0.004, fresh, z=h - 0.001, bevel=0)
+    # the lowest step: a long bench with a trench behind the next row
+    for i, (x, w, y1, h) in enumerate(((0.40, 0.36, 1.26, 0.26), (0.79, 0.33, 1.22, 0.24), (1.50, 0.38, 1.22, 0.27))):
+        block(x, y1 - 0.18, w, 0.18, h, fresh, bevel=0.009)
+        strokes(x, y1, w, 0.02, h, salt=40 + i, m='toolmark')
+    # red lines of the overseer on the rock
+    with core():
+        for x, z, w, y in ((0.80, 0.74, 0.40, 0.703), (1.42, 0.66, 0.30, 0.803), (0.40, 0.47, 0.30, 1.063)):
+            box(x, y - 0.001, w, 0.0036, 0.008, 'red', z=z, bevel=0)
+        for x in (0.80, 1.00, 1.20):
+            box(x, 0.702, 0.008, 0.0036, 0.07, 'red', z=0.70, bevel=0)
+
+    # the floor: low square blocks still joined to the rock, narrow trenches between them
+    gx, gy = [0.22, 0.60, 0.99, 1.36, 1.72], [1.46, 1.80, 2.13, 2.46]
+    trench, deep = 0.115, 0.17 * share
+
+    def floor(x, y):
+        nx, ny = x + 0.006 * swell(x, y, 0.2, 5), y + 0.006 * swell(x, y, 0.2, 6)
+        off = np.minimum(np.min([np.abs(nx - g) for g in gx], axis=0), np.min([np.abs(ny - g) for g in gy], axis=0))
+        inside = (nx > gx[0] - trench / 2) & (nx < gx[-1] + trench / 2) & (ny > gy[0] - trench / 2) & (ny < gy[-1] + trench / 2)
+        z = 0.012 + 0.004 * swell(x, y, 0.07, 7)
+        cut = np.where(inside, 1 - ramp(off, trench / 2 - 0.012, trench / 2 + 0.004), 0)
+        z = z - (deep + 0.02 * swell(x, y, 0.15, 8)) * cut
+        # two blocks already gone: their beds lie deeper, with a torn ridge where they were broken loose
+        for (i, j) in ((3, 2), (2, 2), (3, 1)):
+            bed_ = (nx > gx[i] - 0.03) & (nx < gx[i + 1] + 0.03) & (ny > gy[j] - 0.03) & (ny < gy[j + 1] + 0.03)
+            z = np.where(bed_, -deep * 0.92 + 0.020 * np.abs(swell(x, y, 0.05, 9)) * share, z)
+        rim_ = np.minimum(np.minimum(x - 0.12, 2.02 - x), np.minimum(y - 1.10, 2.66 - y)) + 0.045 * swell(x, y, 0.16, 10) + 0.02 * swell(x, y, 0.05, 11)
+        return np.where(inside, z, z - 0.05 * ramp(-rim_, -0.05, 0.05))
+
+    def tone(x, y, z):
+        return np.where(z < -0.02, 1, np.where(swell(x, y, 0.09, 12) + 0.5 * swell(x, y, 0.03, 13) > 0.25, 2, 0))
+    if share > 0:
+        with paving():
+            terrain(0.05, 1.08, 2.02, 1.66, floor, [face, fresh, dust], tone, cell=0.0145, pit=True)
+        dig_low(floor, lambda x, y: (x > 0.15) & (x < 1.79) & (y > 1.39) & (y < 2.53), 0.0, 1.0, 2.2, 2.8, 0.0125)
+    with item():
+        # one block levered up, others squared and waiting; none like the next
+        box(1.40, 1.86, 0.25, 0.19, 0.125, fresh, z=-0.10, turn=9, tilt=-9, bevel=0.012)
+        lever(1.61, 2.16, -0.06, 1.90, 2.30, 0.16)
+        lever(1.52, 2.12, -0.05, 1.70, 2.42, 0.17)
+        cut_stone(2.10, 1.30, 0.21, 0.14, 0.11, fresh, turn=4)
+        cut_stone(2.36, 1.20, 0.24, 0.13, 0.115, fresh, turn=-7)
+        cut_stone(2.38, 1.215, 0.20, 0.12, 0.10, 'limeplain', turn=-4, z=0.116)
+        cut_stone(2.62, 1.36, 0.19, 0.15, 0.10, 'limeplain', turn=18)
+        # the sledge way: cleared and wetted, running out to the south
+        litter(strewn(1.2, 1.9, 1.1, 0.95, 700, 5), fresh, 0.028, 0.020, 5, flat=0.5)
+        coil(2.62, 1.74, 0.05)
+        jar(2.72, 1.92, 1.1)
+        jar(2.80, 1.98, 0.95)
+        # wedge-shaped mallets like clubs, and a chisel
+        for x, y, t in ((0.36, 1.66, 20), (1.17, 1.98, 130)):
+            a = math.radians(t)
+            rod((x, y, 0.026), (x + 0.045 * math.cos(a), y + 0.045 * math.sin(a), 0.028), 0.016, 'woodpale', r2=0.019, n=9)
+            rod((x, y, 0.026), (x - 0.045 * math.cos(a), y - 0.045 * math.sin(a), 0.024), 0.007, 'woodpale', n=7)
+            rod((x + 0.03, y - 0.05, 0.022), (x + 0.075, y - 0.04, 0.022), 0.0035, 'copper', n=6)
+    with paving():
+        track(((2.32, 1.62), (2.33, 2.0), (2.36, 2.4), (2.34, 2.96)), 0.13, custom('wettrack', base='#9d8a69', shade='#867455', light='#b19d7b', bump=0.5, rough=0.5))
+    with item():
+        stone_sledge(2.33, 1.98, (0.12, 0.23, 0.11, fresh), turn=-2)
+    # the tips of waste along both sides
+    with item():
+        rubble_slope(0.36, 2.76, 0.30, 0.15, 0.13, dust, 90, 1)
+        rubble_slope(0.92, 2.80, 0.34, 0.14, 0.10, dust, 90, 2)
+        rubble_slope(2.76, 0.92, 0.17, 0.20, 0.12, dust, 60, 3)
+        rubble_slope(1.24, 1.10, 0.16, 0.10, 0.10, dust, 50, 4)
+    # a small shelter of dry stones under a mat
+    dry_hut(2.60, 2.38, 0.30, 0.34, 0.20)
+    with working():
+        for x, y, f, act in ((0.60, 1.62, 'e', 'chisel'), (0.79, 1.80, 's', 'chisel'), (0.99, 2.30, 'w', 'chisel'), (0.42, 2.13, 'n', 'chisel'), (1.36, 1.62, 'w', 'chisel')):
+            person(x, y, act, f, wear='loin', z=-deep)
+        person(0.95, 1.36, 'chisel', 'n', wear='loin')
+        person(1.92, 2.32, 'lever', 'n', wear='loin')
+        person(1.76, 2.46, 'lever', 'n', wear='loin', phase=0.5)
+        person(2.28, 2.52, 'pull', 's', wear='loin')
+        person(2.40, 2.58, 'pull', 's', wear='loin', phase=0.5)
+        person(2.20, 2.24, 'pour', 'e', wear='loin', holds='jar')
+        person(2.16, 1.62, 'count', 'w', wear='long', hair='wig', holds='staff')
+
+
+def track(pts, wide, m):
+    """A cleared way with a ragged edge, a finger above the ground."""
+    def height(x, y):
+        off = apart(x, y, pts) + 0.030 * swell(x, y, 0.13, 30) + 0.018 * swell(x, y, 0.045, 31)
+        return 0.006 - 0.02 * ramp(off, wide * 0.75, wide * 1.35) + 0.003 * swell(x, y, 0.03, 32) - 0.004 * (1 - ramp(np.abs(off - wide * 0.52), 0.012, 0.03))
+    xs, ys = zip(*pts)
+    x0, x1, y0, y1 = max(0.01, min(xs) - wide * 1.6), min(2.99, max(xs) + wide * 1.6), max(0.01, min(ys) - wide * 1.3), min(2.99, max(ys) + wide * 1.3)
+    terrain(x0, y0, x1 - x0, y1 - y0, height, m, cell=0.013)
+
+
+def dry_hut(x, y, w, d, h, m=None, roof=True):
+    """Walls of unhewn stones laid without mortar, open to the south, a mat over poles for a roof."""
+    c = rng(f'hut{x}')
+    m = m or custom('fieldstone', base='#b9a47f', shade='#97835f', light='#cfbc97', bump=0.9)
+    out = []
+    for (x0, y0, x1, y1) in ((x, y, x + w, y), (x, y, x, y + d), (x + w, y, x + w, y + d)):
+        long = math.hypot(x1 - x0, y1 - y0)
+        z = 0.0
+        while z < h:
+            t, hh = 0.0, c.uniform(0.028, 0.040)
+            while t < long:
+                n = c.uniform(0.04, 0.085)
+                if z + hh < h * (1.0 - 0.35 * (t / long) * (x0 != x1 or 1)) or c.random() < 0.4:
+                    out.append((x0 + (x1 - x0) * (t + n / 2) / long + c.uniform(-.006, .006), y0 + (y1 - y0) * (t + n / 2) / long + c.uniform(-.006, .006), z, n * 0.98, c.uniform(0.05, 0.07), hh * 1.05,
+                                (0 if y0 == y1 else 90) + c.uniform(-9, 9), c.uniform(-6, 6)))
+                t += n
+            z += hh
+    many(out, m, 'stones')
+    with fragile():
+        if roof:
+            for i in range(4):
+                px = x + w * (i + 0.5) / 4
+                rod((px, y - 0.05, h + 0.015), (px + 0.01, y + d * 0.80, h + 0.03), 0.009, 'woodup', n=6)
+            reed_roof(x - 0.03, y - 0.05, w + 0.06, d * 0.82, h + 0.035)
+    with item():
+        jar(x + w * 0.32, y + d * 0.86, 0.9)
+
+
+def granite_():
+    fresh = custom('granitefresh', base='#b98578', shade='#8f6156', light='#d3a99b', kind='', bump=0.35, speckle=0.9, grain=26)
+    worked = custom('graniteworked', base='#a58a80', shade='#87706a', light='#bda69b', bump=0.5, speckle=0.6, grain=26)       # bruised by the pounding, grey-pink
+    old = custom('graniteold', base='#6a5648', shade='#4e3f36', light='#836d5b', bump=0.8, speckle=0.4, grain=20)
+    dust = custom('granitedust', base='#bfa793', shade='#aa927e', light='#d0bba8', bump=0.5)
+    soot = custom('soot', base='#3b302a', shade='#2a211d', light='#4d403a', bump=0.6)
+    share = dug()
+    c = rng('granite')
+    # a low whale-back of rock; in it a long block with a trench beaten out all round
+    bx, by, bl, bw, turn = 1.28, 1.22, 0.86, 0.165, math.radians(-7)
+    way = 0.15          # width of the trench: 70 cm
+    deep = 0.27 * share
+
+    def local(x, y):
+        dx, dy = x - bx, y - by
+        return dx * math.cos(turn) + dy * math.sin(turn), -dx * math.sin(turn) + dy * math.cos(turn)
+
+    def hump(x, y):
+        q = np.hypot((x - 1.30) / 1.27, (y - 1.20) / 0.86) * (1 + 0.10 * swell(x, y, 0.5) + 0.04 * swell(x, y, 0.16, 1))
+        return 0.36 * (1 - ramp(q, 0.15, 1.02)) ** 0.8 + 0.018 * swell(x, y, 0.4, 2) - 0.03 * ramp(q, 0.92, 1.1), q
+
+    def rock(x, y):
+        z, q = hump(x, y)
+        u, v = local(x, y)
+        level_ = 0.285 + 0.008 * u          # the crown was levelled first
+        near = 1 - ramp(np.maximum(np.abs(u) - bl - way, np.abs(v) - bw - way), 0.0, 0.09)
+        z = z * (1 - near) + np.minimum(z, level_ + 0.012 * swell(x, y, 0.09, 3)) * near
+        # rounded corners everywhere: distance from the block's edge
+        du, dv = np.maximum(np.abs(u) - bl + 0.05, 0), np.maximum(np.abs(v) - bw + 0.05, 0)
+        off = np.hypot(du, dv) - 0.05
+        along = np.where(np.abs(v) > bw, u, v)
+        scoop = np.abs(np.sin(along / 0.13 * math.pi))        # each man sinks his own hollow; between them low saddles stay
+        inner = ramp(off, -0.012, 0.038) * (1 - ramp(off, way - 0.045, way + 0.018))
+        uneven_ = 0.72 + 0.28 * ramp(u, -1.0, 0.4) - 0.5 * ramp(u, 0.35, 0.95) * (v > 0)      # not all parts are equally far
+        return z - deep * inner * uneven_ * (0.80 + 0.20 * scoop)
+
+    def tone(x, y, z):
+        h, q = hump(x, y)
+        u, v = local(x, y)
+        off = np.maximum(np.abs(u) - bl, np.abs(v) - bw)
+        t = np.where((off > -0.02) & (off < way + 0.02), 1, 0)
+        t = np.where(off <= -0.02, 0, t)
+        grown = off > way + 0.10 + 0.09 * swell(x, y, 0.12, 5) + 0.05 * swell(x, y, 0.04, 6)
+        t = np.where(grown, 2, t)
+        fire = np.hypot(x - 2.12, (y - 1.58) * 1.2) + 0.05 * swell(x, y, 0.09, 7)
+        t = np.where(fire < 0.17, 4, t)
+        fresh_ = np.hypot((x - 0.42) / 0.26, (y - 1.62) / 0.17) + 0.25 * swell(x, y, 0.10, 8)       # where a slab came away last week
+        t = np.where((fresh_ < 1) & (t == 2), 0, t)
+        t = np.where((z < 0.030 + 0.03 * swell(x, y, 0.05, 9)) & (off > way + 0.1), 3, t)
+        return t
+    with paving():
+        terrain(0.02, 0.22, 2.60, 2.02, rock, [fresh, worked, old, dust, soot], tone, cell=0.0145)
+    # boulders lying where they weathered out of the hill
+    lumps = ((0.36, 0.34, 0.25, 0.21, 0.24), (0.78, 0.22, 0.19, 0.15, 0.17), (1.06, 0.36, 0.12, 0.10, 0.10), (2.52, 0.46, 0.33, 0.27, 0.34), (2.06, 0.26, 0.21, 0.17, 0.19), (2.74, 0.94, 0.17, 0.17, 0.17),
+             (0.20, 0.80, 0.12, 0.11, 0.11), (1.62, 0.20, 0.13, 0.10, 0.11), (0.17, 2.44, 0.13, 0.11, 0.10), (2.40, 0.86, 0.10, 0.09, 0.08))
+    for i, (x, y, rx, ry, rz) in enumerate(lumps):
+        boulder(x, y, rx, ry, rz, old, i)
+    # one was split: its two halves show the red heart of the stone
+    boulder(0.60, 2.36, 0.24, 0.17, 0.19, old, 31, cut=((0.62, 2.40, 0), (0.25, 1.0, 0.18)), heart=fresh)
+    with item():
+        # balls of dolerite by the dozen, whole and broken
+        ballstone = custom('dolerite', base='#454a49', shade='#343938', light='#5c6261', bump=0.35, speckle=0.3)
+        spots = [(bx - 0.75 + 1.5 * c.random(), by + c.choice((-1, 1)) * (bw + way + c.uniform(0.03, 0.16))) for _ in range(26)]
+        spots += [(1.02 + c.gauss(0, 0.10), 2.16 + c.gauss(0, 0.06)) for _ in range(20)]
+        for i, (x, y) in enumerate(spots):
+            r = c.uniform(0.017, 0.031)
+            z = max(0.0, float(rock(np.array([x]), np.array([y]))[0]))
+            if c.random() < 0.25:
+                box(x - r, y - r, 2 * r, 1.5 * r, 1.1 * r, ballstone, z=z, turn=c.uniform(0, 180), tilt=c.uniform(-20, 20), bevel=r * 0.4)
+            else:
+                ball(x, y, z + r * 0.85, r, ballstone, rx=r * c.uniform(0.95, 1.15), n=12, rough=0.05, seed=i)
+        # the shares measured off in red on the edge of the trench
+        ca, sa = math.cos(turn), math.sin(turn)
+        for i in range(12):
+            u = -0.72 + 0.132 * i
+            for v0, v1 in ((bw - 0.055, bw - 0.012),):
+                p, q = (bx + u * ca - v0 * sa, by + u * sa + v0 * ca), (bx + u * ca - v1 * sa, by + u * sa + v1 * ca)
+                zz = float(rock(np.array([p[0]]), np.array([p[1]]))[0])
+                rod((*p, zz + 0.004), (*q, zz + 0.002), 0.0042, 'red', n=5)
+        rod((bx - 0.80 * ca - (bw - 0.075) * -sa * -1, by - 0.80 * sa + (bw - 0.075) * ca, 0.285), (bx + 0.80 * ca - (bw - 0.075) * sa, by + 0.80 * sa + (bw - 0.075) * ca, 0.297), 0.0036, 'red', n=5)
+        # wood ready for the next fire, levers, rope
+        brush(2.52, 1.66, 0.34, 0.20, 0.11, salt=3, count=200)
+        lever(0.76, 2.52, 0.02, 0.98, 2.34, 0.16)
+        lever(1.30, 2.36, 0.012, 1.74, 2.44, 0.012)
+        lever(1.34, 2.42, 0.012, 1.72, 2.38, 0.030)
+        coil(1.20, 2.46, 0.05)
+        jar(2.72, 1.36, 1.1)
+        jar(2.80, 1.44, 0.95)
+        litter(strewn(1.3, 1.9, 1.1, 0.75, 260, 5), fresh, 0.016, 0.012, 5, flat=0.5)
+        for i in range(16):
+            a, q = c.uniform(0, math.tau), 0.10 * c.random() ** 0.5
+            p = (2.13 + q * math.cos(a), 1.62 + q * math.sin(a) * 0.7)
+            zz = max(0, float(rock(np.array([p[0]]), np.array([p[1]]))[0]))
+            t = c.uniform(0, math.pi)
+            rod((p[0] - 0.04 * math.cos(t), p[1] - 0.04 * math.sin(t), zz + 0.01), (p[0] + 0.04 * math.cos(t), p[1] + 0.04 * math.sin(t), zz + 0.025), 0.007, 'charcoal' if i % 3 else 'bark', n=6)
+        with working():
+            hearth_fire(2.13, 1.61, max(0, float(rock(np.array([2.13]), np.array([1.61]))[0])))
+    smoke(2.13, 1.60, 0.12, 1.1)
+    # the slipway: a bank of rough stones down to the river side, with the wetted track on it
+    slipway(1.62, 2.52, 1.36, 0.36)
+    with item():
+        stone_sledge_east(1.98, 2.56, (0.30, 0.14, 0.13, fresh), z=0.095)
+    with working():
+        ca, sa = math.cos(turn), math.sin(turn)
+        for i, u in enumerate((-0.59, -0.33, -0.07, 0.19)):
+            v = bw + way / 2
+            x, y = bx + u * ca - v * sa, by + u * sa + v * ca
+            person(x, y, 'pound', 'e' if i % 2 else 'w', wear='loin', z=float(rock(np.array([x]), np.array([y]))[0]))
+        for i, u in enumerate((-0.46, 0.06)):
+            v = -bw - way / 2
+            x, y = bx + u * ca - v * sa, by + u * sa + v * ca
+            person(x, y, 'pound', 'w', wear='loin', z=float(rock(np.array([x]), np.array([y]))[0]))
+        person(1.00, 2.44, 'lever', 'w', wear='loin')
+        person(2.32, 1.76, 'blow', 'w', wear='loin')
+        person(2.42, 2.50, 'pull', 'e', wear='loin', z=0.075)
+        person(2.56, 2.62, 'pull', 'e', wear='loin', z=0.065, phase=0.5)
+        person(1.72, 2.50, 'lever', 'e', wear='loin', z=0.09)
+        person(1.42, 2.16, 'count', 'n', wear='long', hair='wig', holds='staff')
+
+
+def hearth_fire(x, y, z):
+    from nile import materials
+    from nile.props import _fire
+    _fire()
+    for dx, dy, r in ((0, 0, 0.026), (0.035, 0.012, 0.018), (-0.03, 0.014, 0.016)):
+        ball(x + dx, y + dy, z + 0.028, r, materials._made['fire'], rz=r * 1.5, n=8, rough=0.3, seed=int(r * 1000))
+
+
+def boulder(x, y, rx, ry, rz, m, salt=0, cut=None, heart=None):
+    """A woolsack of granite: a block whose corners the weather has rounded off."""
+    c = rng(f'boulder{salt}')
+    bones = []
+    for i in range(5):
+        a = c.uniform(0, math.tau)
+        d = np.array([math.cos(a) * rx * 0.36, math.sin(a) * ry * 0.36, 0])
+        r = min(rx, ry, rz * 1.2) * c.uniform(0.62, 0.82)
+        bones.append(((x + d[0], y + d[1], max(0.0, rz * 0.35)), (x - d[0] * 0.9, y - d[1] * 0.9, rz * c.uniform(0.35, 0.62) + 0.01), r, r * c.uniform(0.75, 1.0)))
+    cell = max(0.013, max(rx, ry) / 13)
+    cuts = [((x, y, -0.02), (0, 0, -1))]
+    if cut:
+        cuts.append(cut)
+    skin(bones, m, cell=cell, soft=0.05, cuts=cuts, name='boulder')
+    if cut:         # the fresh face laid on the cut, and the other half fallen forward
+        (px, py, _), (nx, ny, nz) = cut
+        n = math.hypot(nx, ny)
+        nx, ny = nx / n, ny / n
+        pts = []
+        for i in range(18):
+            a = math.tau * i / 18
+            q = 0.80 + 0.06 * math.sin(3 * a + 1)
+            u, w = rx * q * math.cos(a), max(0.004, rz * 0.56 + rz * 0.62 * q * math.sin(a))
+            pts.append((px - ny * u + nx * (0.004 - w * nz), py + nx * u + ny * (0.004 - w * nz), w))
+        mesh(pts, [tuple(range(18))], heart, name='heart')
+        box(px - rx * 0.62, py + 0.06, rx * 1.15, 0.12, 0.075, heart, z=0.0, turn=9, bevel=0.022)
+    note_mass(x - rx * 0.8, y - ry * 0.8, rx * 1.6, ry * 1.6, 0.11, stone=True)
+
+
+def slipway(x, y, w, d):
+    """An embankment of rough stones, sloping down to the east, its top beaten smooth."""
+    dust = custom('granitedust', base='#bfa793', shade='#aa927e', light='#d0bba8', bump=0.5)
+
+    def top(px):
+        return 0.10 - 0.065 * (px - x) / w
+
+    def height(px, py):
+        side = np.minimum(py - y + 0.035, y + d - 0.02 - py) + 0.018 * swell(px, py, 0.08, 40)
+        end = px - x + 0.03 * swell(px, py, 0.1, 41)
+        return top(px) * ramp(np.minimum(side, end), 0.0, 0.05) + 0.004 * swell(px, py, 0.03, 42) - 0.004
+    with paving():
+        terrain(x - 0.03, y - 0.05, min(w, 2.985 - x), d + 0.07, height, [dust, custom('wettrack', base='#9d8a69', shade='#867455', light='#b19d7b', bump=0.5, rough=0.5)],
+                lambda px, py, pz: (np.abs(py - y - d / 2 + 0.01) + 0.02 * swell(px, py, 0.06, 43) < 0.10).astype(int), cell=0.014)
+        c = rng('slip')
+        out = []
+        for side in (y - 0.012, y + d - 0.022):
+            for k in range(3):
+                px = x
+                while px < x + w - 0.10:
+                    n = c.uniform(0.045, 0.10)
+                    h = c.uniform(0.026, 0.040)
+                    if h * k < top(px) - 0.004:
+                        out.append((px + n / 2, side + (0.010 * (2 - k) if side > y else -0.010 * (2 - k)) + c.uniform(-.006, .006), h * k * 0.92, n, 0.055, h, c.uniform(-10, 10), c.uniform(-8, 8)))
+                    px += n * 1.02
+        many(out, custom('roughgranite', base='#8b6f62', shade='#6b5349', light='#a58a7c', bump=0.8, speckle=0.5), 'stones')
+
+
+def stone_sledge_east(x, y, load, z=0.0):
+    """The sledge of `stone_sledge`, going east."""
+    def at(u, v, w):
+        return (x + v, y - u, z + w - 0.048 * v)
+    for q in (-0.070, 0.070):
+        tube([at(q, -0.21, 0.020), at(q, 0.08, 0.020), at(q * 0.96, 0.18, 0.030), at(q * 0.9, 0.235, 0.066)], [0.019, 0.019, 0.018, 0.013], 'wood', n=8)
+    for v in (-0.16, -0.02, 0.12):
+        rod(at(-0.095, v, 0.042), at(0.095, v, 0.042), 0.011, 'wood', n=7)
+    w, d, h, m = load
+    box(x - w / 2 - 0.03, y - d / 2, w, d, h, m, z=z + 0.054, bevel=0.030)
+    for v in (-0.12, 0.05):
+        tube([at(-d / 2 - 0.004, v, 0.05), at(-d / 2 - 0.004, v, 0.052 + h), at(0, v, 0.060 + h), at(d / 2 + 0.004, v, 0.052 + h), at(d / 2 + 0.004, v, 0.05)], 0.0052, 'rope', n=5)
+    for q in (-0.03, 0.03):
+        tube([at(q, 0.22, 0.050), at(q * 2.4, 0.38, 0.022), at(q * 1.6, 0.56, 0.010), at(q * 3.0, 0.70, 0.010)], 0.0052, 'rope', n=5)
+
+
+@model('quarry', 3, 3, variants=2, uneven=0.2)
+def quarry():
+    if variant() == 0:
+        limestone()
+    else:
+        granite_()

@@ -253,7 +253,7 @@ def terrain(x, y, w, d, height, tones, which=None, cell=0.02, pit=False, name='t
     if not pit:
         faces = faces[points[faces, 2].max(axis=1) > 0]
         points[:, 2] = np.maximum(points[:, 2], 0)
-    tones = [tones] if isinstance(tones, str) else list(tones)
+    tones = list(tones) if isinstance(tones, (list, tuple)) else [tones]
     from .flesh import cloud
     if stage.now.flip is not None:
         faces = faces[:, ::-1]

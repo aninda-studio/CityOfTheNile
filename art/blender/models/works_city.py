@@ -128,16 +128,20 @@ def _rooms(k):
                 for a in ((x, y, w, 0.07), (x, y + 0.06, 0.07, d - 0.12), (x + w - 0.07, y + 0.06, 0.07, d - 0.12), (x, y + d - 0.07, w * 0.55, 0.07)):
                     low_wall(*a, max(0.05, h * q))
         if whole:
-            low_wall(3.36, 4.3, 0.95, 0.06, 0.2)
-            low_wall(3.36, 4.18, 0.06, 0.16, 0.2)
-            for x, y, r, h in ((3.56, 4.44, 0.13, 0.3), (3.86, 4.47, 0.12, 0.27), (4.12, 4.42, 0.1, 0.24)):
+            # a small court of grain bins on the west side, its wall mended with newer brick
+            for x, y, w, d, m in ((2.28, 2.74, 1.1, 0.07, 'mud'), (2.28, 2.8, 0.07, 1.06, 'mud'), (2.28, 3.86, 0.5, 0.07, 'mudplain'), (3.06, 3.86, 0.3, 0.07, 'mud')):
+                low_wall(x, y, w, d, 0.21, m)
+            for x, y, r, h in ((2.56, 3.02, 0.15, 0.36), (2.9, 3.0, 0.14, 0.33), (3.19, 3.06, 0.11, 0.26), (2.52, 3.38, 0.12, 0.28)):
                 silo(x, y, r, h, 'mudcoat')
+            walls(2.3, 4.0, 0.6, 0.5, 0.36, 'mud', door=(0.34, 0.16, 0.29), beams=3)
+            low_wall(3.36, 4.3, 0.95, 0.06, 0.2)
             with fragile():
                 pole_shade(4.3, 3.98, 0.34, 0.24, 0.27)
             with item():
                 jars([(4.42, 4.02), (4.52, 4.08), (4.44, 4.12)])
                 quern(4.5, 4.36, 12)
-                basket(4.0, 4.05, full='grain')
+                basket(3.0, 3.5, full='grain')
+                basket(3.12, 3.56)
                 loom(3.44, 2.2, 0.32, 0.22)
     h = 0.32 * min(1.0, k / 0.7)
     x0, y0, x1, y1 = 4.02, 1.1, 5.02, 2.0
@@ -210,17 +214,18 @@ def _wall_people(at):
         line += [(WX0 + THICK + 0.05 + abs(chance.gauss(0, 0.05)), chance.uniform(0.8, 3.4)) for _ in range(110)]
         pots(line, salt=1)           # rough beer jars lie by the hundred along the foot of such walls
         with item():
-            bale(2.2, 3.4)
-            bale(2.36, 3.46, turn=20)
-            sack(2.1, 3.62)
+            bale(1.5, 3.0)
+            bale(1.66, 3.06, turn=20)
+            sack(1.4, 3.22)
+            sack(1.52, 3.26)
         with working():
             person(4.12, 5.86, 'watch', 's', holds='staff')
             person(4.95, 5.88, 'watch', 's')
-            person(2.45, 3.62, 'write', 'w', wear='long')
-            person(2.05, 3.44, 'count', 'e')
+            person(1.8, 3.3, 'write', 'w', wear='long')
+            person(1.35, 3.1, 'count', 'e')
             person(4.36, 4.36, 'grind', 'e', woman=True)
             person(1.9, 2.1, 'head', 'w', holds='jar', woman=True, phase=0.3)
-            person(2.6, 4.6, 'walk', 'e', phase=0.7)
+            person(2.9, 4.05, 'head', 'n', phase=0.7, holds='basket')
         return
     with working():
         if at < 1:

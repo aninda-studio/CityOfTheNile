@@ -9,13 +9,13 @@ import { Ids } from './ids';
 /** Acts that move, with the ground covered by one cycle in tiles; and acts on the spot, with their length in ms. */
 type Moves = Readonly<Record<string, number>>;
 
-const PERSON_MOVES: Moves = { walk: 0.28, run: 0.55, head: 0.24, shoulder: 0.25, hands: 0.25, lead: 0.26, drive: 0.27, wade: 0.22, swim: 0.3 };
+const PERSON_MOVES: Moves = { stroll: 0.22, walk: 0.28, run: 0.55, head: 0.24, shoulder: 0.25, hands: 0.25, lead: 0.26, drive: 0.27, wade: 0.22, swim: 0.3 };
 const PERSON_STAYS = ['stand', 'talk', 'squat', 'sit', 'sleep', 'drink', 'eat', 'scoop', 'hoe', 'reap', 'sow', 'lift', 'lean', 'spin', 'grind', 'play', 'watch', 'alert', 'cut'];
 const CATTLE_MOVES: Moves = { walk: 0.36, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
-const BEAST_STAYS = ['stand', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];
+const BEAST_STAYS = ['stand', 'lie', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];
 const SMALL_MOVES: Moves = { walk: 0.2, trot: 0.34, run: 0.7 };
 
-const ONCE = new Set(['lie', 'land']);
+const ONCE = new Set(['down', 'up', 'land']);
 
 function rig(moves: Moves, stays: readonly string[], once: readonly string[] = []): RigEntry {
   const acts: Record<string, ActEntry> = {};
@@ -46,8 +46,8 @@ const grown = (tall: number): ModelEntry => model('adult', [0.09, 0.13, tall]);
 
 export function standInList(): LiveList {
   const adult = rig(PERSON_MOVES, PERSON_STAYS);
-  const cattle = rig(CATTLE_MOVES, BEAST_STAYS, ['lie']);
-  const small = rig(SMALL_MOVES, BEAST_STAYS, ['lie']);
+  const cattle = rig(CATTLE_MOVES, BEAST_STAYS, ['down', 'up']);
+  const small = rig(SMALL_MOVES, BEAST_STAYS, ['down', 'up']);
   const people = {
     man: grown(0.36),
     worker: grown(0.36),

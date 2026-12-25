@@ -62,7 +62,9 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
   me.roll += (Math.atan((me.speed * me.turning) / EARTH) * 0.9 - me.roll) * ease;
   me.pitch += (Math.atan2(me.z - before, Math.max(0.001, me.speed * dt)) * 0.7 - me.pitch) * ease;
   me.doAct(wingAct(me, wing, rise, far, g), g.ids);
-  onTheSpot(me, dt);
+  // Beats that are measured by the way go with it, as steps do.
+  if (me.act.stride > 0) me.phase = (me.phase + (me.speed * dt) / (me.act.stride * me.size)) % 1;
+  else onTheSpot(me, dt);
   if (!me.coming || far > Math.max(0.1, me.speed * dt * 1.2)) return false;
   touchDown(me, to);
   return true;

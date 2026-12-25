@@ -118,14 +118,19 @@ def mound(bumps, m, rough=0.012, salt=0, cell=0.022):
     """A heap made of many loads tipped side by side: bumps [(x, y, radius east, radius south, height), ...].
     Gives back the function of its height, for things that lie on it."""
     c = rng(f'mound{salt}')
-    s0 = c.uniform(0, 9)
+    waves = [(k * math.cos(t), k * math.sin(t), c.uniform(0, 9)) for k, t in ((9, 0.3), (13, 2.2), (21, 1.2), (29, 2.8), (37, 0.8))]
+    # single baskets emptied on the big heap: small cones, so that no two parts of its skin are alike
+    tips = [(bx + rx * c.normal(0, 0.42), by + ry * c.normal(0, 0.42), c.uniform(0.07, 0.13), h * c.uniform(0.06, 0.16))
+            for bx, by, rx, ry, h in bumps for _ in range(int(rx * ry * 90))]
 
     def high(x, y):
-        z = 0.0
+        z, w = 0.0, 0.05 * sum(math.sin(a * x + b * y + s0) for a, b, s0 in waves)
         for bx, by, rx, ry, h in bumps:
-            q = 1 - ((x - bx) / rx) ** 2 - ((y - by) / ry) ** 2 + 0.16 * math.sin(x * 31 + s0) * math.sin(y * 27 + s0 * 2)
+            q = 1 - ((x - bx) / rx) ** 2 - ((y - by) / ry) ** 2 + w
             if q > 0:
                 z = max(z, h * q ** 1.25) + 0.25 * min(z, h * q ** 1.25)
+        if z > 0.012:
+            z += max([0] + [th * (1 - math.hypot(x - tx, y - ty) / tr) for tx, ty, tr, th in tips])
         return z
     x0, x1 = min(b[0] - b[2] * 1.15 for b in bumps), max(b[0] + b[2] * 1.15 for b in bumps)
     y0, y1 = min(b[1] - b[3] * 1.15 for b in bumps), max(b[1] + b[3] * 1.15 for b in bumps)
@@ -1101,15 +1106,15 @@ def fab_bricks():
             strew(0.24, 0.32, 0.22, 0.18, 130, 'fab-soilwet', 0.014)
             stalks(0.26, 0.32, 0.22, 0.18, 70, on=m)
             wet, half, dry = [], [], []
-            rows = (7, 5, 8)[v]
+            rows = (7, 5, 3)[v]
             for j in range(rows):
-                y = 0.50 + j * 0.050 + (0.05 if v == 1 else 0) - (0.06 if v == 2 else 0)
+                y = 0.50 + j * 0.050 + (0.05 if v == 1 else 0) + (0.18 if v == 2 else 0)
                 n = 8 if j < rows - 1 else 4 + 2 * v
                 for i in range(n):
                     if c.random() < 0.03:
                         continue
                     x = 0.12 + i * 0.074 + 0.006 * j + c.uniform(-0.003, 0.003)
-                    (dry if j < 2 else half if j < 4 else wet).append((x, y + c.uniform(-0.002, 0.002), 0.0, c.uniform(-3, 3), False))
+                    (dry if j < 2 or v == 2 else half if j < 4 else wet).append((x, y + c.uniform(-0.002, 0.002), 0.0, c.uniform(-3, 3), False))
             bricklay(wet, 'fab-soilwet', salt=1)
             bricklay(half, 'fab-mudyoung', salt=2)
             bricklay(dry, 'mudplain', salt=3)
@@ -1118,15 +1123,22 @@ def fab_bricks():
                 for i in range(9 - (k == 3) * 4):
                     for d in (0, 1):
                         stack.append((0.62 + i * 0.033 + c.uniform(-0.002, 0.002), 0.22 + d * 0.068, k * 0.032, 90 + c.uniform(-3, 3), True))
+                        if v == 2:      # the batch is dry and nearly all of it stands in stacks
+                            stack.append((0.16 + i * 0.033 + c.uniform(-0.002, 0.002), 0.50 + d * 0.068, min(k, 2) * 0.032, 90 + c.uniform(-3, 3), True))
+                            stack.append((0.62 + i * 0.033 + c.uniform(-0.002, 0.002), 0.55 + d * 0.068, k * 0.032, 90 + c.uniform(-3, 3), True))
             bricklay(stack, 'mudplain', salt=4)
             bricklay([(0.88, 0.40, 0, 24, False), (0.80, 0.42, 0, 110, False), (0.86, 0.46, 0, 60, True)], 'mudplain', salt=5)
             jar(0.42, 0.20, 1.1)
-            for q in (0, 0.036):            # the mould, a box of four boards with a handle
+            for q in (0, 0.036) if v != 2 else ():            # the mould, a box of four boards with a handle
                 box(0.735, 0.60 + q, 0.075, 0.006, 0.02, 'wood', bevel=0)
-            for q in (0, 0.069):
+            for q in (0, 0.069) if v != 2 else ():
                 box(0.735 + q, 0.60, 0.006, 0.042, 0.02, 'wood', bevel=0)
-            rod((0.80, 0.605, 0.014), (0.86, 0.60, 0.014), 0.006, 'wood')
+            if v != 2:
+                rod((0.80, 0.605, 0.014), (0.86, 0.60, 0.014), 0.006, 'wood')
         with working():
+            if v == 2:
+                act(0.50, 0.80, 'scoop', 'w', 'kneel', wear='loin')
+                return
             act(0.78, 0.76, 'mould', 'w', 'bend', wear='loin')
             act(0.44, 0.36, 'hoe', 'w', holds='hoe', wear='loin')
 

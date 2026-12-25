@@ -78,7 +78,7 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 | Farm quarter | Buto, just before m3: small farm-like units for living and working, with hearths, ovens, round bins, a brewing pit, and a drying frame of 5 x 4 m: ten low walls 40 cm high with mats laid over [26] |
 | Dead | On the desert edge, 360 m and more from the town (Nekhen) [1] |
 
-- **White Walls itself.** It lay on the west bank, the river close under the desert cliff, near the great tombs of Saqqara [50]. The name is usually explained by a whitened palace wall; it may also mean the white limestone cliff behind the town [50]. The palace gate of Nekhen shows how such a wall may have looked: niches, buttresses, white plaster [1]. The size is a guess; the nearest measured thing of the age is Elephantine's fortress, 11 x 11 tiles.
+- **White Walls itself.** It lay on the west bank, the river close under the desert cliff, near the great tombs of Saqqara [50]; the wide fields lay across the river (section m4, "For the map"). The name is usually explained by a whitened palace wall; it may also mean the white limestone cliff behind the town [50]. The palace gate of Nekhen shows how such a wall may have looked: niches, buttresses, white plaster [1]. The size is a guess; the nearest measured thing of the age is Elephantine's fortress, 11 x 11 tiles.
 
 ### m4. Saqqara, c. 2650 BC
 
@@ -100,13 +100,13 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 | King's enclosure | Nekhen, "the Fort", c. 2690 BC: 67 x 57 m (15 x 12 tiles), walls 5 m thick and about 10 m high, niches, white plaster, a low wall round it [53]; on the low desert, about 700 m from the town [1, measured] |
 | Dead | Nekhen: tombs on the low desert, beginning about 500 m from the walled town [1, measured] |
 
-- **For the map.** The strip between river and cliff was narrow [50]: from the town one looked straight up to the tombs on the edge of the desert.
+- **For the map.** The strip between river and cliff was narrow [50]: from the town one looked straight up to the tombs on the edge of the desert. It held the river's bank, but "little or no room" for low fields; the wide fields, where the flood stood deepest, lay across the river on the east [19].
 
 ### m5. Giza under Khufu, c. 2570 BC
 
 **What we have.** Khufu's own town is only known from drill cores and sewer trenches. The plan comes from Heit el-Ghurab, the "Lost City of the Pyramids", of his sons' and grandsons' time (Khafre and Menkaure), and from the priests' town of Queen Khentkawes, a little later. [2][17][18]
 
-**Khufu's own town:** two thick layers of brick buildings begin 50 m south of his valley temple and run on for 1.8 km, a ribbon between the desert edge on the west and a river channel on the east. [19] So town, desert and water lie close together here.
+**Khufu's own town:** two thick layers of brick buildings begin 50 m south of his valley temple and run on for 1.8 km, a ribbon between the desert edge on the west and a river channel on the east. [19] So town, desert and water lie close together here, and most of the fields lie east of the river (section m4, "For the map").
 
 **Heit el-Ghurab.** Plan SEEN and measured on its 50 m scale: [2], Fig. 1.
 
@@ -324,26 +324,70 @@ For Contract 5, "the town's fabric" (`docs/design/notes/living-town.md`). "Yes" 
 
 **How full?** Of the ground inside a planned village three quarters lie under roofs [39, inferred], in the small rows of Lahun nearly four fifths [6, inferred]. In a grown quarter with yards (Dendera) about a fifth to a quarter is house, the rest yard, shed and lane [31, inferred: ten homes of 65 m² on 3,000 m²]. So "half the free tiles next to homes" is too few for an old quarter: there **every** tile between two homes belongs to somebody, except the lane.
 
+## 5. Table for programmers
+
+Metres, with tiles in brackets. "-" = not known: take the row above it. The finds behind each number are in section 2.
+
+**A. Ways and homes**
+
+| | Main way | Lanes and gaps | Ground under roofs | Homes a hectare | Usual home | Great house |
+|---|---|---|---|---|---|---|
+| m1 | winding, width not known [46] | gaps of 1-4 m [guess] | under 10 % [guess] | - | hut 1.5-3.2 m across [46]; hut, hearth and pits on 6 x 5 m (1.3 x 1.1) [48, measured] | none |
+| m2 | none [1] | 0.5-5 m [1, measured] | about 11 % [1, inferred] | 70-90 small buildings [1, inferred] | 4 x 3.5 m (0.9 x 0.8) in a fenced yard larger than itself [1] | - |
+| m3 | none to be made out [1] | 1-1.2 m (a quarter) [1][49] | 60-70 % [1, inferred: three or four homes to a court] | - | 5 x 6 m (1.1 x 1.3), court of 5.5 x 10 m shared by several [1] | palace, at least 60 x 45 m (13 x 10) [1] |
+| m4 | 2 m (0.4) [3] | 1.3-2 m (0.3-0.4) [2][49] | - | - | an official's: 12 x 9 m (2.6 x 2) and more [49] | 40 x 40 m (9 x 9) [51] |
+| m5 | 5.2-5.6 m (1.1-1.2) [2] | 0.6-2.2 m (0.1-0.5) [2][17] | 85 % in the barracks quarter [2, inferred] | - | 100-190 m² (2.2 x 2.2 to 3.4 x 2.6) [18] | 25 x 16 m (5.4 x 3.5) [19] to 40 x 40 m (9 x 9) [51] |
+| m6 | 2 m (0.4) [3] | about 2 m [3]; none in the poor quarter [31] | 20-25 % [31, inferred] | 33 [31, inferred] | 13 x 5 m (2.8 x 1.1) and a yard [31] | governor's palace, 225 x 95 m (49 x 21) [34] |
+| m7, state town | 8 m (1.7) and 4.3 m (0.9) [6] | 3.5-4.3 m (0.8-0.9) [6]; elsewhere 2.6 m (0.6) [6][12] | 78 % in the rows [6, inferred] | 125 [6, inferred] | 7.9 x 7.9 m (1.7 x 1.7) [6]; or 85 m² with its yard strip (2 x 2) [12] | 42 x 60 m (9 x 13) [6] |
+| m7, grown town | 3 m (0.7) [3] | 1.1-2.1 m (0.2-0.5) [54] | - | - | 91-118 m² (2.1 x 2.1 to 2.4 x 2.4) [54] | - |
+| m8 | 3-5 m (0.7-1.1) in an old town [3]; 20-40 m (4-9) at Amarna, later [39] | 1.5-2.3 m (0.3-0.5) [39] | 76 % in the workers' village [39, inferred] | 121-151 in the villages [37][39, inferred] | 5 x 10 m (1.1 x 2.2) [39]; priests 58-176 m² [4] | villa in its own walled ground; palace 160 x 310 m (35 x 67) [39][43] |
+
+**B. The rest, by distance from the homes**
+
+| | Town wall | Grain | Workshops, bakery | Temple or shrine | Dead | Fields |
+|---|---|---|---|---|---|---|
+| m1 | none, reed fences [46] | at the hut; or a common group up to 800 m (174) off [46][47] | at the hut; flint work at the edge [46] | none known | 0, between the huts [46] | at the foot of the rise [48] |
+| m2 | none [1] | by the brewery [1] | kiln 4-5 m (1) from a door; breweries and bakery on the northern edge [1] | open court 40 x 12 m (9 x 3), inside the town [1] | 0-150 m (0-33); leaders 2 km (435) [1] | at the town's edge [1] |
+| m3 | 1.2-3.8 m thick (0.3-0.8) [1] | in courts and rooms [1] | in courts; breweries along one side [1] | 2.5 x 3 m (0.5 x 0.7), among the homes [1] | from 360 m (78) [1] | all round at Nekhen [1]; across the river at White Walls [19][50] |
+| m4 | 4-5.5 m thick (0.9-1.2), a second of 2.5 m [1][49] | in a great house's court; against the bakery [51][52] | in an old house among the others [49] | in a corner of the walled town [1] | from 500 m (109) [1] | mostly across the river [19] |
+| m5 | field stone, 2 m thick, 3-4 m high; Wall of the Crow 10 m thick and high [2] | one locked yard in the royal office [2] | walled yard 40 x 75 m (9 x 16) between barracks and homes [2]; cattle pen 40 m (9) beyond the last house [20] | king's valley temple 50 m (11) from the town [19] | from 450 m (98) at Dahshur [55] | mostly across the river [19] |
+| m6 | 3 m, then 6 m thick (0.7-1.3), 5 m high and more [29] | in every yard; the town's reserve in one walled yard, later [29][31] | in the yards [31] | - | 0-110 m (0-24) [29][30] | round the rise [29, inferred] |
+| m7 | 2.7 m thick (0.6), 6 m high (1.3) [9] | bins in the homes, store rooms in the great houses [7][8] | near the temple, at the edge of the flood [11] | beside the town [6][7]; or 300 m (65) off [10] | on the hills behind [9]; the king 800 m (174) behind his temple [10] | at the town's lower edge [11] |
+| m8 | none; temples and palaces have their own [3][4] | silos in rich yards; the state's store blocks between town and river [39] | among the homes; the great bakery beside the temple [4][39] | behind its own wall, 191 x 111 m (42 x 24) to 800 x 300 m (174 x 65) [39] | 40-200 m (9-43) [43]; right beside a village [37]; 3 km (650) [40] | at the town's front [43] |
+
+**For all missions**
+
+- **Trees a hectare:** nobody gives a number. Use 0-2 in close quarters [guess]; rows of trees only at temples, palaces and great houses [39].
+- **People a hectare:** 150-300 in the wide Nekhen of m2 [1, inferred]; 230-950 at Lahun, by who reckons [6][9, inferred]; 360-750 in workers' villages, at 3-5 people a home [37][39, inferred].
+- **True distances to the graves do not fit** on maps 60-88 tiles wide. In m3-m5 put the first grave at the far side of the free desert, with nothing between; in m1, m2 and m6 let the graves touch the homes. [inferred]
+- **Bins:** 1-2 m across (up to half a tile), one to three a home [8][54]. **Silos** of the state: 2-2.5 m [2][51], much later 5.5-6.5 m (1.2-1.4 tiles) [29].
+- **Gates** of towns: 2.2-3 m wide (half a tile) [2][14].
+
 ## 6. The game against the evidence
 
-Most serious first. The game as it stood on 25 December 2026: `src/core/mapgen.ts`, `src/content/buildings.ts`, `src/content/missions/`, and Contract 5 in `docs/design/notes/living-town.md`.
+Most serious first. The game as it stood on 25 December 2026: `src/core/mapgen.ts`, `src/content/buildings.ts`, `src/content/missions/`, `src/life/fabric.ts` and Contract 5 in `docs/design/notes/living-town.md`.
 
 | No. | The game now | The evidence | What would be right |
 |---|---|---|---|
-| 1 | **Every way is a full tile wide, 4.6 m, and every home stands free** on its own 2 x 2 tiles | Houses share walls. Lanes 0.6-2.6 m, the main street of a provincial town 2-3 m. In m2 and m3 no real street can be made out. Tile-wide streets belong to state towns: Giza 5.2 m, Lahun 3.5-4.3 m [1][2][3][6][31] | Draw homes that touch as one block with one party wall and no gap. Draw a one-tile way between homes as a lane of 1.5-2 m, the rest filled with yard walls, jars, steps. Keep the full-width road for the main ways of m5 and m7 and for processions in m8 |
-| 2 | **One rule for the place of every first town:** on the river bank, its middle 4 tiles (18 m) from the water, never farther than 6 (28 m) | Right for m3, m6, m8: mound, rock or island in the plain. Wrong for m2 (low desert at the edge of the fields), m5 (desert edge, a river channel at its foot) and m7 (a hollow in the desert at the edge of the valley) [1][6][7][19] | A choice in the map settings, "bank" or "desert edge". For m2, m5, m7 put the founding ground where sand meets fields, with a channel or basin beside it in m2 and m5 |
-| 3 | **The great have the same plot as the poor:** 2 x 2 tiles, 85 m², for all five ranks | Small and middling homes fit (44-100 m²). The great do not: 189 and 400 m² at Giza (3.4 x 2.6 and 5.4 x 3.5 tiles), 28 x 32 m at Wah-sut (6 x 7 tiles), 42 x 60 m at Lahun (9 x 13 tiles) [6][10][18][19] | Rank 4 on 3 x 3 tiles, rank 5 on 4 x 4 at least. If the plot must stay, let two or four plots side by side join into one great house with a court |
-| 4 | **m5: the building gangs live in family homes** | They slept in rows in long halls, 40-50 to a hall of 175 m², four sets of halls between straight streets; bread came from a walled yard of bakeries near by [2] | A barracks of 5 x 2 tiles for each 40-50 men, set side by side; family homes only for the settled people |
-| 5 | **No town wall can be built in m6 and m7** | Edfu 3 m, then 6 m thick; Elkab two walls of 2.4 and 2.7 m; Elephantine a ring until the end of the Old Kingdom; Lahun 2.7 m thick and 6 m high [3][9][29][33] | A wall drawn tile by tile: 1 tile thick, 6 m high (1.3 tiles), a gate one tile wide. None in m1, m2 and m8 |
-| 6 | **White Walls: 6 x 6 tiles, 28 m square**, no larger than a big house | Elephantine's fortress of the same age about 50 x 45 m (11 x 10 tiles), and that is a small one; the walled town of Nekhen, Old Kingdom, about 290 x 210 m (63 x 46 tiles) [1, measured]; later the workers' village at Amarna 69 x 69 m (15 x 15 tiles) [39] | At least 11 x 11 tiles, better 15 x 15, or a ring wall round the player's own houses |
-| 7 | **The bank is 4-8 tiles wide (18-37 m)**, room for one to three rows of homes | Natural banks of the Nile between Luxor and Naqada: 250-500 m (54-109 tiles) [35] | Widen it as far as the map allows; a town strings out along it as a ribbon |
-| 8 | **Pigs are missing from the pens** of Contract 5 (goats, sheep, geese) | Pigs are the best attested of all town beasts: hoofprints and feeder at Dendera, 3rd Dynasty; sties outside the wall of the Amarna village [31][39] | Pig pens in m2-m8, first of all with the poor |
-| 9 | **Grain bins only from rank 3** (Contract 5) | The poorest yards at Edfu had them, and so did many of the smallest homes at Lahun [8][31] | Bins for all ranks in m4-m8; store pits and big sunk jars in m1 and m2 |
-| 10 | **Rubbish "away from the river side"** (Contract 5) | At Karnak it was tipped down the river bank and into the marsh; at Elephantine north and south of the town; at Lahun outside the north wall; at Giza before the west gate [2][5][7][35] | Tip it at the nearest edge, the river bank included, and in every ruin and dead lane |
-| 11 | **Ovens "never upwind of a door"** (Contract 5) | Not a rule anyone kept: oven room in the north-west corner of a house at Elephantine; breweries on the north edge of Nekhen; bakeries beside temples and homes [1][5] | Drop the rule for homes. Put only the great bakeries and cattle yards at the edge |
-| 12 | **The great works are far smaller than life:** Step Pyramid 8 x 8 tiles, Great Pyramid 12 x 12 | The Great Pyramid's base is 230 m = 50 tiles; true sizes in `docs/research/egypt/07-monuments-and-construction.md` | A choice of scale, not an error, as long as the player is told |
+| 1 | **Every way is a full tile wide, 4.6 m, and every home stands by itself** on 2 x 2 tiles, with a slit of about 0.8 m to its neighbour | Houses share walls. Lanes 0.6-2.6 m, the main street of a provincial town 2-3 m. In m2 and m3 no real street can be made out. Tile-wide streets belong to state towns: Giza 5.2 m, Lahun 3.5-4.3 m [1][2][3][6][31] | Draw homes that touch as one block with one party wall and no slit. Draw a one-tile way between homes as a lane of 1.5-2 m, the rest filled with yard walls, jars, steps. Keep the full-width road for the main ways of m5 and m7 and for processions in m8 |
+| 2 | **One rule for the place of every first town:** on the river bank, its middle 4 tiles (18 m) from the water, never farther than 6 (28 m). In m2 and m7 only the later homes may go on the sand | Right for m3, m6, m8: a rise, rock or island in the plain. For m1 one of two kinds of place. Wrong for m2 (low desert at the edge of the fields), m5 (desert edge, a river channel at its foot) and m7 (a hollow in the desert at the edge of the valley) [1][6][7][19][48] | A choice in the map settings, "bank" or "desert edge". For m2, m5, m7 put the founding ground where sand meets fields, with a channel or basin beside it in m2 and m5 |
+| 3 | **m3, m4, m5: the broad plain lies on the town's own, western bank** (26, 27 and 28 tiles, against 8-10 across the river) | The river ran close under the western desert then, "with little or no room" there for low fields; the greater part of the plain, with the deepest flood, lay "far to the east of the river" [19][50] | Turn the widths round: on the west the bank and a few tiles of fields, on the east the wide basin, reached by ferry. If that spoils the play, say in the history note that the map is turned about |
+| 4 | **The great have the same plot as the poor:** 2 x 2 tiles, 85 m², for all five ranks. In m7 seven such plots stand for the great houses | Small and middling homes fit (44-120 m²). The great do not: 189 and 400 m² at Giza (3.4 x 2.6 and 5.4 x 3.5 tiles), 28 x 32 m at Wah-sut (6 x 7), 40 x 40 m at Dahshur (9 x 9), 42 x 60 m at Lahun (9 x 13) [6][10][18][19][51] | Rank 4 on 3 x 3 tiles, rank 5 on 4 x 4 at least; the great houses of m7 larger still. If the plot must stay, let two or four plots side by side join into one great house with a court |
+| 5 | **m5: the building gangs live in family homes** | They slept in rows in long halls, 40-50 to a hall of 175 m², four sets of halls between straight streets; bread came from a walled yard of bakeries near by [2] | A barracks of 5 x 2 tiles for each 40-50 men, set side by side; family homes only for the settled people |
+| 6 | **No town wall can be built in m4, m5, m6 and m7** | m4: Nekhen 5.5 m thick, Elephantine about 4 m. m5: field stone, 2 m. m6: Edfu 3 m, then 6 m; Elkab two walls of 2.4 and 2.7 m. m7: Lahun 2.7 m thick and 6 m high [1][2][9][29][33][49] | A wall drawn tile by tile: 1 tile thick, 6 m high (1.3 tiles), a gate one tile wide. None in m1, m2 and m8 |
+| 7 | **White Walls: 6 x 6 tiles, 28 m square**, smaller than one great house of Dahshur | Elephantine's fortress of the same age 51 x 51 m (11 x 11 tiles), and that is a small one [49]; the walled town of Nekhen, a little later, about 290 x 210 m (63 x 46 tiles) [1, measured] | At least 11 x 11 tiles, better 15 x 15, or a ring wall round the player's own houses |
+| 8 | **The bank is 4-8 tiles wide (18-37 m)**, room for one to three rows of homes | Natural banks of the Nile between Luxor and Naqada: 250-500 m (54-109 tiles) [35] | Widen it as far as the map allows; a town strings out along it as a ribbon |
+| 9 | **An old quarter stays half empty:** at most 55 in 100 free tiles beside a home are ever filled, and no passage may be closed at one end (`FULL`, `leavesWays` in `fabric.ts`) | From m3 on every tile but the lane belongs to a yard, a shed, a heap or a ruin (section 4); blind ends are normal [2][31][39] | About 90 in 100 from m3 on, 30-50 in m1 and m2 [guess]. Let a passage be closed at one end where no door loses its way out |
+| 10 | **Grain bins only from rank 3**; so none in m1, whose homes stop at rank 1 | m1: pits and sunk jars beside each hut. Later: the poorest yards at Edfu had bins, and so did many of the smallest homes at Lahun [8][31][46][48] | Bins for every rank in every mission, in m1 and m2 in the early form that is already modelled |
+| 11 | **Pigs only in the pens of m1 and m2;** in the later pens goats, sheep and geese | Pigs lead in m1 [46][48]. Later: hoofprints and a feeder at Dendera, pork in the great houses of Dahshur, sties outside the Amarna village [31][39][51]. For m2, in the south, they are said to be scarce [46] | Pigs in the pens of m3-m8 too, first of all with the poor; a row of sties outside the wall of a state village |
+| 12 | **Rubbish never within 5 tiles of water** | At Karnak it was tipped down the river bank and into the marsh; at Elephantine north and south of the town; at Lahun outside the north wall; at Giza before the west gate [2][5][7][35] | Tip it at the nearest edge, the river bank included, and in every ruin and dead lane |
+| 13 | **A burial ground of 3 x 3 tiles (190 m²)** serves the whole town for ever, within 40 tiles | At 18 m² a grave it holds ten, and 100 people bury about four a year [guess]. Real ones cover 3.5-31 ha and begin 360-500 m off (78-109 tiles) in m3-m5 [1][55] | Let graves spread by themselves over the free desert round it, year by year; in m3-m5 as far from the homes as the map allows |
+| 14 | **m1 has "no boats that we know of"** | A clay model of a boat, pointed at both ends, lay in the rubbish of Merimde: "definite evidence" [46] | Small reed boats at the fishing place and the reed bed of m1, and a new line in the history note |
+| 15 | **Ovens "never upwind of a door"** (Contract 5) | Not a rule anyone kept: oven room in the north-west corner of a house at Elephantine; breweries on the north edge of Nekhen; bakeries beside temples and homes [1][5] | Drop the rule for homes. Put only the great bakeries and cattle yards at the edge |
+| 16 | **A persea beside one home in seven from rank 3, a sycomore fig at four wells in ten** | No tree has been found in a lane or common yard; tree pits only at temples, palaces and great houses [39] | Persea at rank 5 and at temples; the fig at the well is a [guess], so keep it rare |
+| 17 | **Everything great is far smaller than life:** Step Pyramid 8 x 8 tiles, Great Pyramid 12 x 12, a plain of 10-30 tiles | True: 24 x 26 and 50 x 50 tiles (`docs/research/egypt/07-monuments-and-construction.md`); the plain at Nekhen about 4 km = 870 tiles [1] | A choice of scale, not an error, as long as the player is told |
 
-**What is right and should stay:** no burial ground in m1; homes that need no road to their door; a rise in the plain for m3, m6 and m8; no town wall in m8; burial on the desert within a short walk; the granary's 3 x 3 tiles (four silos of the Edfu size fit); 2 x 2 tiles for small homes; wells for those who live on sand.
+**What is right and should stay:** m1 with reed huts, dried mud, store pits and no burial ground; the common store pit (right for the Faiyum; at Merimde each home had its own besides [46]); homes that need no road to their door; a rise at the water for m3, m6 and m8; homes on the sand in m2 and m7; no town wall in m1, m2 and m8; burial on the desert; the granary's 3 x 3 tiles (four silos of the Edfu size fit [29]); 2 x 2 tiles for small homes; the desert edge behind the fields as the place of tombs. **Wells** on the sand are certain only at Amarna [39]; for m2 and m7 none was found, so there the well is a [guess]: water may as well be carried from the channel.
 
 ## Sources
 
@@ -367,7 +411,7 @@ All opened 25 December 2026.
 16. K. Spence, "Settlement Structure and Social Interaction at El-Amarna", in *Cities and Urbanism in Ancient Egypt*, 2010, pp. 289-298. https://austriaca.at/0xc1aa5572%200x00238951.pdf Scholarly volume.
 17. M. Lehner, M. Kamel and A. Tavares, *Giza Plateau Mapping Project Season 2005 Preliminary Report*, Giza Occasional Papers 2, AERA, 2009, p. 11. https://aeraweb.org/wp-content/uploads/2022/08/AERA_GOP2.pdf Excavation report.
 18. M. Lehner (ed.), *Giza Plateau Mapping Project Season 2009 Preliminary Report*, Giza Occasional Papers 5, AERA, 2011, pp. 36-37, 216. https://aeraweb.org/wp-content/uploads/2022/08/AERA_GOP5.pdf Excavation report.
-19. M. Lehner, M. Kamel and A. Tavares, *Giza Plateau Mapping Project Seasons 2006-2007 Preliminary Report*, Giza Occasional Papers 3, AERA, 2009, pp. 89, 105. https://aeraweb.org/wp-content/uploads/2022/08/AERA_GOP3.pdf Excavation report.
+19. M. Lehner, M. Kamel and A. Tavares, *Giza Plateau Mapping Project Seasons 2006-2007 Preliminary Report*, Giza Occasional Papers 3, AERA, 2009, pp. 89, 104-105, 139. https://aeraweb.org/wp-content/uploads/2022/08/AERA_GOP3.pdf Excavation report.
 20. R. Redding, "The OK Corral: Standing Wall Island Mystery, Solved", *AERAGRAM* 12-1, 2011, pp. 2-5. https://aeraweb.org/wp-content/uploads/2022/08/aeragram12_1.pdf Excavators' bulletin.
 21. *AERAGRAM* 16-1, AERA, 2015. https://aeraweb.org/wp-content/uploads/2022/08/aeragram16_1.pdf Excavators' bulletin.
 22. C. Malleson, "An Ancient Egyptian Insect Repellent", *AERAGRAM* 14-2, 2013, pp. 6-7. https://aeraweb.org/wp-content/uploads/2022/08/aeragram14_2.pdf Excavators' bulletin.

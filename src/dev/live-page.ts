@@ -400,6 +400,8 @@ export interface HerdWish {
   /** Marks of every kind in a row before the herd. */
   traces?: boolean;
   wind?: number;
+  /** The true living town instead of a herd; the picture is then centred on the first `body` that is met. */
+  lives?: boolean;
 }
 
 class Town {
@@ -417,28 +419,26 @@ class Town {
   };
 
   readonly renderer: Renderer;
-  readonly herd: Herd;
+  readonly life: Life;
 
   /** The map, and with it the engine of the lives, is loaded only here: the sheets need neither. */
   static async open(canvas: HTMLCanvasElement, wish: HerdWish): Promise<Town> {
-    const { createRenderer } = await import('../render');
-    return new Town(canvas, wish, createRenderer);
+    const [{ createRenderer }, { createLife }] = await Promise.all([import('../render'), import('../life')]);
+    return new Town(canvas, wish, createRenderer, wish.lives ? createLife() : null);
   }
 
   private constructor(
     private readonly canvas: HTMLCanvasElement,
     wish: HerdWish,
     makeRenderer: (canvas: HTMLCanvasElement, life: Life) => Renderer,
+    lives: Life | null,
   ) {
     const what = ids.all.find((b) => b.name === wish.body) ?? ids.all[0];
     if (!what) throw new Error('The list of living bodies is empty.');
     const at = wish.at ?? [22, 37];
     this.scene = makeFixture({ season: wish.season ?? 'test', land: 'town' });
-    this.herd = new Herd(what, wish.count ?? 40, at, wish.room ?? 5, wish.acts ?? []);
-    if (wish.sunk) for (const f of this.herd.figures) f.sunk = wish.sunk;
-    if (wish.wind !== undefined) this.herd.weather = calm(wish.wind);
-    if (wish.traces) this.leave(at);
-    this.renderer = makeRenderer(canvas, this.herd);
+    this.life = lives ?? herdOf(what, at, wish);
+    this.renderer = makeRenderer(canvas, this.life);
     this.renderer.camera.zoom = wish.zoom ?? 1;
     this.fit();
     this.renderer.centreOn(at[0], at[1]);
@@ -469,21 +469,40 @@ class Town {
     this.renderer.resize(this.canvas.clientWidth, this.canvas.clientHeight, window.devicePixelRatio || 1);
   }
 
-  private leave([x, y]: readonly [number, number]): void {
-    KINDS.forEach((kind, row) => {
-      for (let k = 0; k < 6; k++) {
-        this.herd.traces.push({
-          kind,
-          x: x - 2 + k * 0.7,
-          y: y - 1.6 + row * 0.7,
-          size: kind === 'print' ? 0.05 : 0.3,
-          heading: 0,
-          age: k / 6,
-          strength: 1,
-        });
-      }
-    });
+  /** Brings the first of a kind into the middle, and says how many of each kind there are. */
+  find(name: string): Record<string, number> {
+    const { life, renderer } = this;
+    const seen: Record<string, number> = {};
+    const all = life.figures.slice(0, life.count);
+    for (const f of all) seen[f.body.name] = (seen[f.body.name] ?? 0) + 1;
+    const first = all.find((f) => f.body.name === name);
+    if (first) renderer.centreOn(first.x, first.y);
+    return seen;
   }
+}
+
+function herdOf(what: BodyRef, at: readonly [number, number], wish: HerdWish): Herd {
+  const herd = new Herd(what, wish.count ?? 40, at, wish.room ?? 5, wish.acts ?? []);
+  if (wish.sunk) for (const f of herd.figures) f.sunk = wish.sunk;
+  if (wish.wind !== undefined) herd.weather = calm(wish.wind);
+  if (wish.traces) leaveTraces(herd, at);
+  return herd;
+}
+
+function leaveTraces(herd: Herd, [x, y]: readonly [number, number]): void {
+  KINDS.forEach((kind, row) => {
+    for (let k = 0; k < 6; k++) {
+      herd.traces.push({
+        kind,
+        x: x - 2 + k * 0.7,
+        y: y - 1.6 + row * 0.7,
+        size: kind === 'print' ? 0.05 : 0.3,
+        heading: 0,
+        age: k / 6,
+        strength: 1,
+      });
+    }
+  });
 }
 
 // ---------------------------------------------------------------- the page
@@ -585,6 +604,7 @@ async function herdByHand(name: string): Promise<void> {
     zoom: Number(query.get('zoom') ?? 1),
     season: (query.get('season') as SceneSeason) ?? 'test',
     marked: Number(query.get('marked') ?? 0),
+    lives: query.has('lives'),
   });
   const canvas = byId<HTMLCanvasElement>('town');
   canvas.addEventListener('pointermove', (e) => {

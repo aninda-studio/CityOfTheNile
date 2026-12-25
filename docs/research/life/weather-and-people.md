@@ -174,6 +174,7 @@ Shade on the ground beside a house wall 3 m high, in metres. [own sum from the s
 
 - **So people move with the shade:** west side of the house until about 11, a roof, booth, tree or sail from 11 to 13, the east side from 13 h to evening. [own sum; the moving is a guess]
 - A sitting person needs 0.8 m of shade, a lying one 1 m along the wall. [guess]
+- **On the map** the light always stands as in the afternoon, west-south-west and 46° high (docs/design/notes/living-town.md). Seat people where the picture shows shade: east and north-east of walls and trees, a wall of 3 m giving 2.4 m of it to the east. The table is for scenes at another hour. [own sum]
 - **A date palm is a poor sunshade:** its shadow is hardly as broad as a man, and after a quarter of an hour the sun is on you again. [10, p. 139] A sycamore fig shades 15–20 m on every side of the trunk [18]: that is where men, cattle and stalls gather.
 - **A booth shades best:** four or more green poles with lotus- or papyrus-shaped tops, a flat roof, sides open to the air. The owner sits in it while others work in the sun, with jars and baskets beside him. SEEN, tombs of Nakht and Menna (soon after m8). [32; 33]
 - **Boats:** the crew follows the shadow of the sail round the deck, or stretches rugs and the spare sail as a tent. *Comparison.* [10, p. 108]
@@ -322,6 +323,7 @@ Table: [1, inferred]; "fields" = airport less 1.5 °C (section 1).
 
 ### 4.4 Boats
 
+- **Sails from m3 on.** In m2 boats are paddled both ways; in m1 none is known (visual/town-boats.md).
 - **Up (south): sail.** Down (north): mast and sail down, oars and stream. A boat that goes south without wind must be towed. Speeds and rule: nature-in-numbers.md 6.
 - When the wind comes up (10–11 h at Thebes, 8 h at Memphis) the moored boats hoist sail one after another; when it dies (17 h in winter, 19 h in summer; Memphis 21 h) they come to the bank and tie up. [1, inferred]
 - Squalls: one man always holds the sheet, ready to let the sail fly. *Comparison.* [15, p. 342]
@@ -336,7 +338,7 @@ What it is, when, hour by hour: 1.5 and 1.6. What people do:
 |---|---|---|---|
 | **Dawn**: dull grey sky, dead calm | Look at the sky; field hands still go out; old people heavy-headed | Uneasy, noses to the south [guess] | Stay tied up [guess] |
 | **8–10 h**: haze, wind from the south | Winnowing stops, heaps covered with mats and branches; shop awnings and mats taken in; water jars covered [guess] | Herds driven to the lee of trees, walls, dyke [guess] | Those under way run for the bank; sail down, second rope out [guess] |
-| **11–17 h**: sun a dull disc, sight 1–6 km | **Indoors in the dark**, lying on mats; whoever must be out wraps head and mouth, walks bent, back to the wind when he stops; travellers camp | Stand tail to the wind, heads low, close together; donkeys lie down [guess] | A storm of this kind sank a boat and killed men (June 1866) [14] |
+| **11–17 h**: sun a dull disc, sight 1–6 km | **Indoors in the dark**, lying on mats; whoever must be out wraps head and mouth, walks bent, back to the wind when he stops; travellers camp | Stand tail to the wind, heads low, close together; donkeys lie down [guess] | A storm of this kind sank a boat and killed men (June 1866) [14, p. 284] |
 | **18–20 h**: wind swings west, then north | "The north wind sprang up… and revived us": doors open, all come out | Led to water | – |
 | **Next morning**: clear, cool | Sweep steps, shake mats, skim jars, dig out canal mouths and paths, tie down roofs | – | Go on |
 
@@ -348,7 +350,6 @@ People, *comparison*: [14, pp. 144–145, 151, 170–173; 10, pp. 222–223]; th
 - A good lord is "a mountain that keepeth back the storm-blast, when the sky is in riot" (m7). [11, p. 136] People shelter behind walls and hills, not in the open.
 - In July and August a burning wind may also come at Thebes, by day [10, p. 134] or at night with dust until about midnight. [14, p. 187] *Comparison.*
 - Dust whirls (1.7): children run after or away from them; the talk is of a spirit in the whirl (*comparison*: people of Cairo called out charms at it). [15, p. 232]
-
 
 ## 5. Rain, mist and dew
 
@@ -434,7 +435,7 @@ Table: heights from nature-in-numbers.md 4.2; people from [9; 10, pp. 125–134;
 
 ### 6.4 Moving to high ground
 
-- **Beasts first.** Cattle are driven from the low land to the villages and stay there, fed on **fodder stored up in advance**. [25, p. 125; 10, p. 127] So: before day 45 stacks of straw and dried clover stand by every byre; from day 50 to 100 herds stand on mounds, dykes and the desert edge.
+- **Beasts first.** Cattle are driven from the low land to the villages and stay there, fed on **fodder stored up in advance**. [25, p. 125; 10, p. 127] So: before day 45 stacks of straw and dried green fodder stand by every byre; from day 50 to 100 herds stand on mounds, dykes and the desert edge.
 - Wild beasts of the low land are cut off and drown; a few reach high ground. [25, p. 125] *Comparison*: mice run to the higher ground, lizards, insects and worms crowd on the last dry spots; pigeons fly out to the desert; water birds come in crowds. [10, p. 127]
 - Stores: grain lies on roofs and in the town's granaries, never on the plain. From roof granaries nothing need be moved. [16, p. 28; for m8 16, p. 279; the rest inferred]
 - Who carries (days 30–50): men with poles and sacks, women with jars and mats on the head, children driving geese and goats; donkeys two or three trips a morning. [guess]
@@ -557,9 +558,12 @@ Table: guess, except where marked; [nature-in-numbers.md 7.2, inferred].
 ### 8.1 How to use it
 
 - **Weather rows** (1–7) change pace, place, clothes and posture. Test them from the top; the first that is on decides. **River and season rows** (8–12) run beside them and change the task.
+- **The cells are written for m4–m8.** Leave out what an age did not have. m1–m2: no plough, no scribe, no fan-bearer or sunshade, no loaded donkey; at the river mark an old man with a notched stake instead of reader and scribe [guess]. m1 besides: no market, no stalls. m3 has scribes, fans on poles, ploughs and donkeys. (visual/people-animals.md, visual/town-boats.md, ranks.md, nature-in-numbers.md 2.4)
+- **Sails only in m3–m8** (section 4.4): for m2 read "paddled" where the table says "sail" or "oars", for m1 leave the boats out.
 - **Hot noon and north breeze usually come together:** a north wind of 3 m/s or more blows on 94 % of the hot noons at Memphis and 69 % at Thebes. [1, inferred] So the fields lie empty while the boats sail.
 - Switches use: air °C, damp %, wind m/s and where it blows **from**, hour, game day, gauge G (0 = lowest, 1 = highest water of a usual year, nature-in-numbers.md 4.2).
 - "North" = m1, m3, m4, m5, m7. "South" = m2, m6, m8.
+- **How strong the wind is in the South:** take the station at Luxor (section 1.2: 3–4 m/s at 14–17 h, almost nothing at dawn), not the 4.9 m/s of nature-in-numbers.md 7.1, which comes from a weather model for open ground and is too strong for the valley. [1, inferred]
 - **People do not change all at once:** each ends the step in hand (this jar, this sheaf), then goes; spread the start over 5–15 minutes. One in ten does something else: the watchman, the late one, the child who runs out. [guess]
 - Where a cell in 8.4 and 8.5 rests on a source, the section in the last column of 8.4 names it. Every share, distance and minute that sections 2–7 do not give is a [guess].
 
@@ -617,7 +621,7 @@ Table: rows 1–7 [1, inferred], 3 also [3; 4]; 8–10 nature-in-numbers.md 4.2;
 | **3 Mist** | Go out when the far end of the plot shows, about 8 h; wrapped; call to each other | Work indoors as usual | Water carriers walk in file on the dyke | – | 5.4 |
 | **4 Hot noon** | Stop. Drink, walk to shade no more than 10 tiles off, eat, lie down; most asleep within 20 minutes. Kilt loose, head on arm or bundle | Baker, smith, potter let the fire sink; weaver goes on in a closed room; market empty until about 15 h | At the shady side of the yard; children in the water; old people asleep on a mat | House, porch, garden booth; fan-bearers; out of doors only under a sunshade | 2.2, 2.3 |
 | **5 Cold dawn** | Start 1–2 hours after sunrise; every second or third with a cloth over the shoulders, feet bare; stamp, blow on hands | Beside the fire, the best place; people linger at the baker's door | Old people and small children sit in the sunny corner till about 10 h | Cloak; pan of embers in the room | 3.2–3.5 |
-| **6 North breeze** | Winnow (April–May); burn stubble or rubbish only now, sparks to the south | Shop front open to the north | Sit and spin at the bank, in the mouth of a lane | Roof, porch, boat trip | 4.1–4.3 |
+| **6 North breeze** | Winnow (April–May); fewer pauses in heavy work | Shop front open to the north | Sit and spin at the bank, in the mouth of a lane | Roof, porch, boat trip | 4.1–4.3 |
 | **7 Still air** | Winnowers squat by the heap and wait; more pauses in heavy work | Smoke hangs in the lane; fires fanned by hand | At dusk, September–November: slap at gnats, smoky fire, nets over the beds | Fans at noon and at dusk | 4.3, 6.8 |
 | **8 First rise** | At the marks at dawn; last baskets out of the canals; huts, fences and melons off the low bank | Boatwrights: caulk, new ropes | Drink from stored jars while the water is green; children wade and shout the height | Reader and scribe at the marks; messenger to the town centre | 6.1, 6.2 |
 | **9 High water** | Watch the dykes in turns, day and night; the rest fish, fowl, build for the king; no field work | Rope, mats, pots, boats sell best; market comes by boat | Visits by skiff, feasts, date picking | Inspect dykes by boat; feasts; stone fleets sent out | 6.3–6.6 |
@@ -646,7 +650,7 @@ Table: rows 1–7 [1, inferred], 3 also [3; 4]; 8–10 nature-in-numbers.md 4.2;
 
 All opened 25 December 2026.
 
-1. National Oceanic and Atmospheric Administration (NOAA), National Centers for Environmental Information, *Global Hourly – Integrated Surface Database*, reports of stations 62366 Cairo Airport, 62405 Luxor Airport and 62414 Aswan Airport, 1981–2010, https://noaa-global-hourly-pds.s3.amazonaws.com/ (documentation: https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database). About 260,000 reports downloaded and averaged for this sheet. — weather service data.
+1. National Oceanic and Atmospheric Administration (NOAA), National Centers for Environmental Information, *Global Hourly – Integrated Surface Database*, reports of stations 62366 Cairo Airport, 62405 Luxor Airport and 62414 Aswan Airport, 1981–2010, https://noaa-global-hourly-pds.s3.amazonaws.com/ (documentation: https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database). About 260,000 reports downloaded and averaged for this sheet; all reports of Cairo and Luxor also counted day by day for 8.3. — weather service data.
 2. Japan Meteorological Agency, station normals 1981–2010, Aswan (62414), https://www.data.jma.go.jp/cpd/monitor/nrmlist/NrmMonth.php?stn=62414 — weather service data.
 3. H. E. Leigh Canney, *The Winter Meteorology of Egypt and its Influence on Disease*, London, Baillière, Tindall and Cox, 1897, pp. 13–14, 36–37, https://archive.org/details/wintermeteorolog00cann — book by a physician with five winters of his own readings at Luxor and Cairo.
 4. Egyptian Meteorological Authority, *1st Report on the Climatology of Nile Delta, Egypt*, January 2017, pp. 10–16 and tables pp. 26–29, https://mel.cgiar.org/reporting/download/hash/Yk09YJJ9 — weather service report.
@@ -666,7 +670,7 @@ All opened 25 December 2026.
 18. T. W. Brown and F. G. Walsingham, "The Sycamore Fig in Egypt", *Journal of Heredity* 8 (1), 1917, pp. 3–12, https://archive.org/details/sim_journal-of-heredity_1917-01_8_1 — journal paper by the government's gardeners.
 19. J. Galil, "An Ancient Technique for Ripening Sycomore Fruit in East-Mediterranean Countries", *Economic Botany* 22, 1968, pp. 178–190, https://www.hort.purdue.edu/newcrop/Hort_306/reading/Reading%2010-2.pdf — journal paper.
 20. R. C. Steiner, *Stockmen from Tekoa, Sycomores from Sheba*, CBQ Monograph 36, 2003, p. 14, https://repository.yu.edu/server/api/core/bitstreams/948e71d4-7f2e-49e1-8b06-24da5dd080f7/content — scholarly monograph.
-21. The Global Egyptian Museum, glossary, "Wool", https://www.globalegyptianmuseum.org/glossary.aspx?id=402, and "Seated statue of Seni-ankh", https://www.globalegyptianmuseum.org/detail.aspx?id=5198 — joint site of museums.
+21. The Global Egyptian Museum, glossary, "Wool", https://www.globalegyptianmuseum.org/glossary.aspx?id=402, and "Lotus", https://www.globalegyptianmuseum.org/glossary.aspx?id=225; "Seated statue of Seni-ankh", https://www.globalegyptianmuseum.org/detail.aspx?id=5198 — joint site of museums.
 22. J. H. Breasted, *Ancient Records of Egypt*, vol. II, Chicago, 1906, § 353, https://archive.org/details/ancientrecordsof02brea — scholarly translation of inscriptions.
 23. P. B. Popenoe, *Date Growing in the Old World and the New*, Altadena, 1913, pp. 36, 106–108, 127, 223, https://archive.org/details/dategrowinginold00pope — grower's handbook from journeys in the date countries.
 24. Herodotus, *History*, book II, chapters 13–14, 92–97 (c. 450 BC), transl. G. C. Macaulay, https://www.gutenberg.org/ebooks/2707 — ancient traveller's report.
