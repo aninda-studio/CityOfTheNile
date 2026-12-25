@@ -1,0 +1,490 @@
+[
+  {
+    "animal": "Avocet",
+    "by": "Mike Kerry",
+    "year": 2006,
+    "land": "France",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/269438048"
+  },
+  {
+    "animal": "Black kite",
+    "by": "i_c_riddell",
+    "year": 2026,
+    "land": "South Africa",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/337426436"
+  },
+  {
+    "animal": "Black kite",
+    "by": "i_c_riddell",
+    "year": 2026,
+    "land": "South Africa",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/337426436"
+  },
+  {
+    "animal": "Brown-necked raven",
+    "by": "Jono",
+    "year": 2025,
+    "land": "Egypt",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/272152393"
+  },
+  {
+    "animal": "Cat",
+    "by": "Miyrumiyru",
+    "year": 2026,
+    "land": "South Korea",
+    "licence": "CC0 1.0",
+    "page": "inaturalist.org/observations/342887103"
+  },
+  {
+    "animal": "Cattle",
+    "by": "Anne Parsons",
+    "year": 2021,
+    "land": "United States",
+    "licence": "CC0 1.0",
+    "page": "inaturalist.org/observations/68281846"
+  },
+  {
+    "animal": "Cattle",
+    "by": "Ashwin A",
+    "year": 2026,
+    "land": "India",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/364182468"
+  },
+  {
+    "animal": "Common crane",
+    "by": "Andrejus Gaidamavičius",
+    "year": 2026,
+    "land": "Lithuania",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/347245636"
+  },
+  {
+    "animal": "Coot",
+    "by": "Christoph Moning",
+    "year": 2021,
+    "land": "Germany",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/69154892"
+  },
+  {
+    "animal": "Coot",
+    "by": "Steve Lawson",
+    "year": 2021,
+    "land": "England",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/83104822"
+  },
+  {
+    "animal": "Crested lark",
+    "by": "Gianluca Congi",
+    "year": 2022,
+    "land": "Italy",
+    "licence": "CC BY-SA 4.0",
+    "page": "inaturalist.org/observations/117592465"
+  },
+  {
+    "animal": "Crested lark",
+    "by": "Daniel Linzbauer",
+    "year": 2023,
+    "land": "Italy",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/148836418"
+  },
+  {
+    "animal": "Dog",
+    "by": "Ramnarayan K",
+    "year": 2021,
+    "land": "India",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/92663106"
+  },
+  {
+    "animal": "Dog",
+    "by": "Roman A. Lagazyuk (Роман А. Лагазюк)",
+    "year": 2023,
+    "land": "Russia",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/190266289"
+  },
+  {
+    "animal": "Dog",
+    "by": "Jennifer Rycenga",
+    "year": 2020,
+    "land": "United States",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/60978187"
+  },
+  {
+    "animal": "Dog",
+    "by": "Tony Wills",
+    "year": 2019,
+    "land": "New Zealand",
+    "licence": "CC BY-SA 4.0",
+    "page": "inaturalist.org/observations/47788404"
+  },
+  {
+    "animal": "Donkey",
+    "by": "E. A.",
+    "year": 2025,
+    "land": "Austria",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/316066051"
+  },
+  {
+    "animal": "Egyptian goose",
+    "by": "Marco Zaccaria Di Fraia",
+    "year": 2026,
+    "land": "England",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/340012257"
+  },
+  {
+    "animal": "Egyptian toad",
+    "by": "Alex Rebelo",
+    "year": 2025,
+    "land": "Ivory Coast",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/323664118"
+  },
+  {
+    "animal": "European bee-eater",
+    "by": "melinach",
+    "year": 2023,
+    "land": "France",
+    "licence": "CC BY-SA 4.0",
+    "page": "inaturalist.org/observations/178726715"
+  },
+  {
+    "animal": "European bee-eater",
+    "by": "Daniel Ellehammer Larsen",
+    "year": 2026,
+    "land": "Austria",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/360803327"
+  },
+  {
+    "animal": "Field cricket",
+    "by": "Genghis Attenborough",
+    "year": 2003,
+    "land": "England",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/71325017"
+  },
+  {
+    "animal": "Goat",
+    "by": "Sandy Wolkenberg",
+    "year": 2023,
+    "land": "United States",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/162042912"
+  },
+  {
+    "animal": "Greater flamingo",
+    "by": "Mateusz Bronikowski",
+    "year": 2025,
+    "land": "Italy",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/325698139"
+  },
+  {
+    "animal": "Greater flamingo",
+    "by": "Christoph Moning",
+    "year": 2025,
+    "land": "Spain",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/278338397"
+  },
+  {
+    "animal": "Grey heron",
+    "by": "Gianni Del Bufalo bygdb",
+    "year": 2025,
+    "land": "Italy",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/261360145"
+  },
+  {
+    "animal": "Greylag goose",
+    "by": "Christoph Moning",
+    "year": 2021,
+    "land": "Germany",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/69460666"
+  },
+  {
+    "animal": "Greylag goose",
+    "by": "Christoph Moning",
+    "year": 2021,
+    "land": "Germany",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/77764670"
+  },
+  {
+    "animal": "Hippopotamus",
+    "by": "Tuoichen",
+    "year": 2018,
+    "land": "Kenya",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/47189274"
+  },
+  {
+    "animal": "Hooded crow",
+    "by": "Peter Eriksen",
+    "year": 2023,
+    "land": "Denmark",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/192441875"
+  },
+  {
+    "animal": "Hooded crow",
+    "by": "Gianni Del Bufalo bygdb",
+    "year": 2026,
+    "land": "Italy",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/406108506"
+  },
+  {
+    "animal": "Hoopoe",
+    "by": "i_c_riddell",
+    "year": 2026,
+    "land": "Zimbabwe",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/406566774"
+  },
+  {
+    "animal": "Hoopoe",
+    "by": "Francesco Cecere",
+    "year": 2020,
+    "land": "Senegal",
+    "licence": "CC0 1.0",
+    "page": "inaturalist.org/observations/38070809"
+  },
+  {
+    "animal": "House sparrow",
+    "by": "Sam Eh",
+    "year": 2025,
+    "land": "Canada",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/294598634"
+  },
+  {
+    "animal": "House sparrow",
+    "by": "Karim Haddad",
+    "year": 2024,
+    "land": "Algeria",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/218604014"
+  },
+  {
+    "animal": "Jackal",
+    "by": "katunchik",
+    "year": 2022,
+    "land": "Bulgaria",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/142538041"
+  },
+  {
+    "animal": "Kestrel",
+    "by": "Martin Tlustos",
+    "year": 2025,
+    "land": "Tanzania",
+    "licence": "CC0 1.0",
+    "page": "inaturalist.org/observations/318390888"
+  },
+  {
+    "animal": "Laughing dove",
+    "by": "Liva Erkul",
+    "year": 2026,
+    "land": "Turkey",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/391072214"
+  },
+  {
+    "animal": "Mascarene frog",
+    "by": "Alex Rebelo",
+    "year": 2021,
+    "land": "Liberia",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/259166366"
+  },
+  {
+    "animal": "Moorhen",
+    "by": "Charlie Farrell",
+    "year": 2022,
+    "land": "England",
+    "licence": "CC0 1.0",
+    "page": "inaturalist.org/observations/113396641"
+  },
+  {
+    "animal": "Northern lapwing",
+    "by": "Adam Fraser",
+    "year": 2021,
+    "land": "Scotland",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/80011451"
+  },
+  {
+    "animal": "Olive baboon",
+    "by": "Valentin Moser",
+    "year": 2026,
+    "land": "Ghana",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/337826872"
+  },
+  {
+    "animal": "Pallid swift",
+    "by": "Gianni Del Bufalo bygdb",
+    "year": 2024,
+    "land": "Italy",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/223101429"
+  },
+  {
+    "animal": "Pied kingfisher",
+    "by": "galpinmd",
+    "year": 2026,
+    "land": "South Africa",
+    "licence": "CC0 1.0",
+    "page": "inaturalist.org/observations/359457361"
+  },
+  {
+    "animal": "Pied kingfisher",
+    "by": "Manoj Karingamadathil",
+    "year": 2021,
+    "land": "India",
+    "licence": "CC BY-SA 4.0",
+    "page": "inaturalist.org/observations/96361515"
+  },
+  {
+    "animal": "Pig",
+    "by": "Yves Bas",
+    "year": 2026,
+    "land": "France",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/421194802"
+  },
+  {
+    "animal": "Pig",
+    "by": "Anne Parsons",
+    "year": 2022,
+    "land": "United States",
+    "licence": "CC0 1.0",
+    "page": "inaturalist.org/observations/118517713"
+  },
+  {
+    "animal": "Pig",
+    "by": "Bryce",
+    "year": 2024,
+    "land": "(place not given)",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/237173051"
+  },
+  {
+    "animal": "Quail",
+    "by": "Christoph Moning",
+    "year": 2022,
+    "land": "Germany",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/125906453"
+  },
+  {
+    "animal": "Quail",
+    "by": "u101125",
+    "year": 2025,
+    "land": "Romania",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/305199504"
+  },
+  {
+    "animal": "Sheep",
+    "by": "krickard0505",
+    "year": 2026,
+    "land": "Wales",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/388901197"
+  },
+  {
+    "animal": "Sheep",
+    "by": "Redes campesinas La yunta",
+    "year": 2025,
+    "land": "Mexico",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/307407591"
+  },
+  {
+    "animal": "Spotted sandgrouse",
+    "by": "avocat",
+    "year": 2026,
+    "land": "Morocco",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/341199624"
+  },
+  {
+    "animal": "Spur-winged lapwing",
+    "by": "i_c_riddell",
+    "year": 2026,
+    "land": "Zimbabwe",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/400652968"
+  },
+  {
+    "animal": "Spur-winged lapwing",
+    "by": "Miriam Sokhet",
+    "year": 2025,
+    "land": "Israel",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/269491231"
+  },
+  {
+    "animal": "Swallow",
+    "by": "Kieran Roy Powell",
+    "year": 2025,
+    "land": "Wales",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/306704982"
+  },
+  {
+    "animal": "Teal",
+    "by": "Christoph Moning",
+    "year": 2021,
+    "land": "Germany",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/69460667"
+  },
+  {
+    "animal": "Turtle dove",
+    "by": "Thorsten Hackbarth",
+    "year": 2019,
+    "land": "Germany",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/102999776"
+  },
+  {
+    "animal": "Turtle dove",
+    "by": "Cristobal Jimenez",
+    "year": 2021,
+    "land": "Spain",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/77586068"
+  },
+  {
+    "animal": "White wagtail",
+    "by": "Christoph Moning",
+    "year": 2021,
+    "land": "Germany",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/106031250"
+  },
+  {
+    "animal": "White wagtail",
+    "by": "E. A.",
+    "year": 2023,
+    "land": "Austria",
+    "licence": "CC BY 4.0",
+    "page": "inaturalist.org/observations/152840402"
+  }
+]

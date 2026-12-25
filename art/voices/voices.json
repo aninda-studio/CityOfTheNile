@@ -1,0 +1,1132 @@
+{
+  "voices": {
+    "donkey": {
+      "name": "Donkey",
+      "band": [
+        230,
+        3300
+      ],
+      "pieces": [
+        "1645819@0.03-3.15"
+      ]
+    },
+    "cow": {
+      "name": "Cattle",
+      "band": [
+        110,
+        3400
+      ],
+      "clean": 5,
+      "pieces": [
+        "159343@31.1-32.3",
+        "159343@41.0-42.2",
+        "1971643@8.0-10.2"
+      ]
+    },
+    "sheep": {
+      "name": "Sheep",
+      "band": [
+        230,
+        5600
+      ],
+      "clean": 8,
+      "pieces": [
+        "2107929@2.8-4.3",
+        "1608873@25.55-26.8",
+        "2107929@0.2-1.5"
+      ]
+    },
+    "goat": {
+      "name": "Goat",
+      "band": [
+        400,
+        5600
+      ],
+      "pieces": [
+        "700267@12.75-13.65",
+        "700267@13.8-14.8",
+        "700267@16.2-17.1"
+      ]
+    },
+    "dog": {
+      "name": "Dog",
+      "band": [
+        240,
+        5600
+      ],
+      "pieces": [
+        "297588@19.35-20.8",
+        "842561@7.9-9.75",
+        "138940@9.1-10.3",
+        "297588@12.6-13.2",
+        "98776@2.45-3.3"
+      ]
+    },
+    "jackal": {
+      "name": "Jackal",
+      "band": [
+        500,
+        4300
+      ],
+      "pieces": [
+        "565561@4.3-9.9",
+        "565561@0.1-3.6"
+      ]
+    },
+    "pig": {
+      "name": "Pig",
+      "band": [
+        180,
+        5600
+      ],
+      "pieces": [
+        "2267211@2.75-3.9",
+        "449664@13.5-14.75",
+        "1181844@6.75-8.2"
+      ]
+    },
+    "hippo": {
+      "name": "Hippopotamus",
+      "band": [
+        70,
+        1250
+      ],
+      "pieces": [
+        "96727@1.0-2.62",
+        "96727@2.86-4.6"
+      ]
+    },
+    "cat": {
+      "name": "Cat",
+      "band": [
+        500,
+        6200
+      ],
+      "clean": 6,
+      "pieces": [
+        "1805247@2.35-4.0",
+        "1805247@5.0-6.6",
+        "1805247@10.7-12.0"
+      ]
+    },
+    "baboon": {
+      "name": "Olive baboon",
+      "band": [
+        300,
+        3800
+      ],
+      "pieces": [
+        "1761453@0.1-0.85",
+        "1761453@6.95-7.8"
+      ]
+    },
+    "hoopoe": {
+      "name": "Hoopoe",
+      "band": [
+        420,
+        720
+      ],
+      "pieces": [
+        "2188271@4.8-5.8",
+        "58971@9.5-10.6",
+        "2188271@19.5-20.5"
+      ]
+    },
+    "turtledove": {
+      "name": "Turtle dove",
+      "band": [
+        380,
+        760
+      ],
+      "pieces": [
+        "337266@0.0-1.95",
+        "212314@5.2-7.3"
+      ]
+    },
+    "laughingdove": {
+      "name": "Laughing dove",
+      "band": [
+        360,
+        900
+      ],
+      "pieces": [
+        "2118216@10.2-12.0",
+        "2118216@7.6-9.6"
+      ]
+    },
+    "kite": {
+      "name": "Black kite",
+      "band": [
+        1900,
+        4600
+      ],
+      "pieces": [
+        "1759391@21.0-23.6",
+        "1759390@18.8-21.2"
+      ]
+    },
+    "falcon": {
+      "name": "Kestrel",
+      "band": [
+        1600,
+        8600
+      ],
+      "pieces": [
+        "1656274@18.8-20.9",
+        "1656274@15.0-16.9"
+      ]
+    },
+    "crane": {
+      "name": "Common crane",
+      "band": [
+        420,
+        5200
+      ],
+      "pieces": [
+        "1839463@1.75-3.1",
+        "1839463@3.1-5.4",
+        "1839463@6.85-8.5"
+      ]
+    },
+    "goose": {
+      "name": "Greylag goose",
+      "band": [
+        520,
+        4800
+      ],
+      "pieces": [
+        "163770@2.5-4.75",
+        "213622@4.6-7.0",
+        "213622@10.0-12.2"
+      ]
+    },
+    "nilegoose": {
+      "name": "Egyptian goose",
+      "band": [
+        600,
+        5200
+      ],
+      "pieces": [
+        "1776926@3.8-5.3",
+        "1776926@8.7-12.2"
+      ]
+    },
+    "heron": {
+      "name": "Grey heron",
+      "band": [
+        700,
+        6000
+      ],
+      "pieces": [
+        "1304980@14.45-15.95",
+        "1304980@32.75-33.4",
+        "1304980@30.8-31.4"
+      ]
+    },
+    "quail": {
+      "name": "Quail",
+      "band": [
+        1450,
+        4400
+      ],
+      "pieces": [
+        "497403@4.1-5.0",
+        "1599532@1.9-2.8"
+      ]
+    },
+    "lark": {
+      "name": "Crested lark",
+      "band": [
+        2200,
+        6600
+      ],
+      "pieces": [
+        "442817@0.4-3.2",
+        "598147@2.3-4.6"
+      ]
+    },
+    "beeeater": {
+      "name": "European bee-eater",
+      "band": [
+        1450,
+        2700
+      ],
+      "pieces": [
+        "793881@0.6-1.95",
+        "1945757@40.7-42.7"
+      ]
+    },
+    "swallow": {
+      "name": "Swallow",
+      "band": [
+        2100,
+        8600
+      ],
+      "pieces": [
+        "1606281@9.0-11.0",
+        "1606281@11.1-13.95"
+      ]
+    },
+    "sparrow": {
+      "name": "House sparrow",
+      "band": [
+        2300,
+        8200
+      ],
+      "pieces": [
+        "1551526@9.8-11.4",
+        "1551526@1.2-2.9",
+        "1062998@5.0-6.6"
+      ]
+    },
+    "wagtail": {
+      "name": "White wagtail",
+      "band": [
+        2700,
+        8800
+      ],
+      "pieces": [
+        "352899@1.6-2.2",
+        "352899@3.55-4.15",
+        "627712@0.7-1.55"
+      ]
+    },
+    "swift": {
+      "name": "Pallid swift",
+      "band": [
+        3200,
+        8200
+      ],
+      "pieces": [
+        "1096504@7.5-9.4"
+      ]
+    },
+    "crow": {
+      "name": "Hooded crow",
+      "band": [
+        600,
+        4300
+      ],
+      "pieces": [
+        "852911@1.4-3.3",
+        "2185955@1.1-2.8"
+      ]
+    },
+    "raven": {
+      "name": "Brown-necked raven",
+      "band": [
+        650,
+        4000
+      ],
+      "pieces": [
+        "1388781@5.8-7.5",
+        "1388781@3.3-5.0"
+      ]
+    },
+    "lapwing": {
+      "name": "Spur-winged lapwing",
+      "band": [
+        1300,
+        7800
+      ],
+      "pieces": [
+        "2160542@15.0-17.4",
+        "1368018@1.7-2.7"
+      ]
+    },
+    "northlapwing": {
+      "name": "Northern lapwing",
+      "band": [
+        1000,
+        6600
+      ],
+      "pieces": [
+        "231022@3.36-4.45",
+        "231022@5.2-6.0"
+      ]
+    },
+    "kingfisher": {
+      "name": "Pied kingfisher",
+      "band": [
+        3200,
+        9000
+      ],
+      "pieces": [
+        "1934961@0.4-2.3",
+        "310120@2.9-4.95"
+      ]
+    },
+    "sandgrouse": {
+      "name": "Spotted sandgrouse",
+      "band": [
+        650,
+        2300
+      ],
+      "pieces": [
+        "1794139@5.5-7.6"
+      ]
+    },
+    "flamingo": {
+      "name": "Greater flamingo",
+      "band": [
+        620,
+        4600
+      ],
+      "pieces": [
+        "1690066@3.4-5.1",
+        "1439477@23.95-24.95"
+      ]
+    },
+    "moorhen": {
+      "name": "Moorhen",
+      "band": [
+        700,
+        6800
+      ],
+      "pieces": [
+        "408964@59.5-60.6"
+      ]
+    },
+    "coot": {
+      "name": "Coot",
+      "band": [
+        600,
+        6500
+      ],
+      "pieces": [
+        "162597@9.0-10.0",
+        "254057@0.2-0.9"
+      ]
+    },
+    "avocet": {
+      "name": "Avocet",
+      "band": [
+        1300,
+        5200
+      ],
+      "pieces": [
+        "1367475@10.3-11.8"
+      ]
+    },
+    "teal": {
+      "name": "Teal",
+      "band": [
+        2000,
+        3400
+      ],
+      "pieces": [
+        "163772@18.5-19.0",
+        "163772@20.4-21.0"
+      ]
+    },
+    "frog": {
+      "name": "Mascarene frog",
+      "band": [
+        850,
+        3550
+      ],
+      "clean": 8,
+      "pieces": [
+        "1290572@7.8-8.9",
+        "1290572@12.9-14.2",
+        "1290572@4.2-4.8",
+        "1290572@5.7-6.3",
+        "1290572@11.7-12.3"
+      ]
+    },
+    "toad": {
+      "name": "Egyptian toad",
+      "band": [
+        430,
+        2500
+      ],
+      "pieces": [
+        "1680584@0.0-3.4"
+      ]
+    },
+    "cricket": {
+      "name": "Field cricket",
+      "band": [
+        4000,
+        6200
+      ],
+      "pieces": [
+        "172855@17.35-19.4",
+        "172855@14.1-15.3"
+      ]
+    }
+  },
+  "recordings": {
+    "1776926": {
+      "species": "Alopochen aegyptiaca",
+      "identified": "agreed by others",
+      "by": "Marco Zaccaria Di Fraia",
+      "day": "2026-02-24",
+      "place": "England",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/340012257",
+      "file": "https://static.inaturalist.org/sounds/1776926.m4a",
+      "sha256": "06d51804829379d42d80bcb14ecc53cdde4c906e25f5ce41237a9ff43c52c8a9"
+    },
+    "163772": {
+      "species": "Anas crecca crecca",
+      "identified": "agreed by others",
+      "by": "Christoph Moning",
+      "day": "2021-02-04",
+      "place": "Germany",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/69460667",
+      "file": "https://static.inaturalist.org/sounds/163772.mp3",
+      "sha256": "05cb85ab9bc3010450159305457042b6f6ab7e694a5588fd39f1fd4ccbc36d62"
+    },
+    "163770": {
+      "species": "Anser anser",
+      "identified": "agreed by others",
+      "by": "Christoph Moning",
+      "day": "2021-02-04",
+      "place": "Germany",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/69460666",
+      "file": "https://static.inaturalist.org/sounds/163770.mp3",
+      "sha256": "5e1ac9922a9fd4293a2c3f78d2c36da1d2fcec2ea12a8e07e93eb45b0e1895e6"
+    },
+    "213622": {
+      "species": "Anser anser",
+      "identified": "agreed by others",
+      "by": "Christoph Moning",
+      "day": "2021-04-23",
+      "place": "Germany",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/77764670",
+      "file": "https://static.inaturalist.org/sounds/213622.mp3",
+      "sha256": "03da3533052ed63d6081c47ca79495e438c8317fc44c98035f31c1953703d45e"
+    },
+    "1096504": {
+      "species": "Apus pallidus",
+      "identified": "agreed by others",
+      "by": "Gianni Del Bufalo bygdb",
+      "day": "2024-06-11",
+      "place": "Italy",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/223101429",
+      "file": "https://static.inaturalist.org/sounds/1096504.mp3",
+      "sha256": "04f202e46fe652bbdde253c7aa3a7c7651242cea71a43bf0a2ec7184cf2d209b"
+    },
+    "1304980": {
+      "species": "Ardea cinerea",
+      "identified": "agreed by others",
+      "by": "Gianni Del Bufalo bygdb",
+      "day": "2025-02-11",
+      "place": "Italy",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/261360145",
+      "file": "https://static.inaturalist.org/sounds/1304980.wav",
+      "sha256": "0c3b893cd442c45c928cd39b39d8865b433cd52999bf466a4d6efb39c0f054a3"
+    },
+    "159343": {
+      "species": "Bos taurus",
+      "identified": "a kept animal, by the recordist",
+      "by": "Anne Parsons",
+      "day": "2021-01-17",
+      "place": "United States",
+      "licence": "CC0 1.0",
+      "page": "https://www.inaturalist.org/observations/68281846",
+      "file": "https://static.inaturalist.org/sounds/159343.wav",
+      "sha256": "7dd4ad5928d28e6698b4218f6d1a0371dce4e6db3367467f014f692b8a37fed1"
+    },
+    "1971643": {
+      "species": "Bos taurus",
+      "identified": "agreed by others",
+      "by": "Ashwin A",
+      "day": "2026-05-23",
+      "place": "India",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/364182468",
+      "file": "https://static.inaturalist.org/sounds/1971643.wav",
+      "sha256": "7e497e5921533f4ee34c55bf8e77c59ae0903e963302f645ad51a1666cf0c5c0"
+    },
+    "565561": {
+      "species": "Canis aureus",
+      "identified": "agreed by others",
+      "by": "katunchik",
+      "day": "2022-11-21",
+      "place": "Bulgaria",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/142538041",
+      "file": "https://static.inaturalist.org/sounds/565561.mp3",
+      "sha256": "3f13e5f1f94399ee3b8f1f7396e8d87fff811a3011a12234df2e4d6e5c484add"
+    },
+    "297588": {
+      "species": "Canis familiaris",
+      "identified": "a kept animal, by the recordist",
+      "by": "Ramnarayan K",
+      "day": "2021-08-22",
+      "place": "India",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/92663106",
+      "file": "https://static.inaturalist.org/sounds/297588.wav",
+      "sha256": "c21a38fdd98ff43bf1c99bed663f516c1392fb2432bfb413f3b005e8e118d05c"
+    },
+    "842561": {
+      "species": "Canis familiaris",
+      "identified": "a kept animal, by the recordist",
+      "by": "Roman A. Lagazyuk (Роман А. Лагазюк)",
+      "day": "2023-11-04",
+      "place": "Russia",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/190266289",
+      "file": "https://static.inaturalist.org/sounds/842561.m4a",
+      "sha256": "4831059398ca29793492f238b289ec9317a3e9c0521671f1ae176d68b3d626f8"
+    },
+    "138940": {
+      "species": "Canis familiaris",
+      "identified": "a kept animal, by the recordist",
+      "by": "Jennifer Rycenga",
+      "day": "2020-09-27",
+      "place": "United States",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/60978187",
+      "file": "https://static.inaturalist.org/sounds/138940.m4a",
+      "sha256": "e2783d138fd280e5f16a7b6c101cbc4f4566d1598dc959624a209577acbcc091"
+    },
+    "98776": {
+      "species": "Canis familiaris",
+      "identified": "a kept animal, by the recordist",
+      "by": "Tony Wills",
+      "day": "2019-09-06",
+      "place": "New Zealand",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://www.inaturalist.org/observations/47788404",
+      "file": "https://static.inaturalist.org/sounds/98776.wav",
+      "sha256": "77fcffba60ae01a2ae6ce5f8c43f52068f8943a40403291e9a1c9a6efee44955"
+    },
+    "700267": {
+      "species": "Capra hircus",
+      "identified": "a kept animal, by the recordist",
+      "by": "Sandy Wolkenberg",
+      "day": "2023-05-16",
+      "place": "United States",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/162042912",
+      "file": "https://static.inaturalist.org/sounds/700267.m4a",
+      "sha256": "d5a49d7c5383751f8729c1ce9e7b1a9490d1b936346c1edf2d9f505b2c50d9a0"
+    },
+    "1934961": {
+      "species": "Ceryle rudis",
+      "identified": "agreed by others",
+      "by": "galpinmd",
+      "day": "2026-04-18",
+      "place": "South Africa",
+      "licence": "CC0 1.0",
+      "page": "https://www.inaturalist.org/observations/359457361",
+      "file": "https://static.inaturalist.org/sounds/1934961.wav",
+      "sha256": "a254c9e48b2f851d10843b7b87d5da392727de5326abfbe184016c20b63cf6b1"
+    },
+    "310120": {
+      "species": "Ceryle rudis",
+      "identified": "agreed by others",
+      "by": "Manoj Karingamadathil",
+      "day": "2021-09-26",
+      "place": "India",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://www.inaturalist.org/observations/96361515",
+      "file": "https://static.inaturalist.org/sounds/310120.wav",
+      "sha256": "82e9ad3c9f470794ac38d979f7d908ffbd7a828d87f8a6f0585907dc1b6e0827"
+    },
+    "852911": {
+      "species": "Corvus cornix",
+      "identified": "agreed by others",
+      "by": "Peter Eriksen",
+      "day": "2023-11-12",
+      "place": "Denmark",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/192441875",
+      "file": "https://static.inaturalist.org/sounds/852911.mp3",
+      "sha256": "98234f4d0150f0905f4772dfdd23181e141de52f163e020bbf0fedf65c12a3eb"
+    },
+    "2185955": {
+      "species": "Corvus cornix",
+      "identified": "agreed by others",
+      "by": "Gianni Del Bufalo bygdb",
+      "day": "2026-10-03",
+      "place": "Italy",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/406108506",
+      "file": "https://static.inaturalist.org/sounds/2185955.wav",
+      "sha256": "587b1b674485fc6a7148c911bc57fb0df9423e49859685cd875eac5ac1ee9115"
+    },
+    "1388781": {
+      "species": "Corvus ruficollis",
+      "identified": "agreed by others",
+      "by": "Jono",
+      "day": "2025-04-22",
+      "place": "Egypt",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/272152393",
+      "file": "https://static.inaturalist.org/sounds/1388781.wav",
+      "sha256": "611d8964389507689cafbf5b899dbe01eea43f022d834189b99cd3ac8c8858b6"
+    },
+    "497403": {
+      "species": "Coturnix coturnix",
+      "identified": "agreed by others",
+      "by": "Christoph Moning",
+      "day": "2022-05-22",
+      "place": "Germany",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/125906453",
+      "file": "https://static.inaturalist.org/sounds/497403.mp3",
+      "sha256": "45b8e5fd7b2b5272bcf6bc19c0ac45e194c6e6f88adc7a99d7cfdc87da5957a2"
+    },
+    "1599532": {
+      "species": "Coturnix coturnix",
+      "identified": "agreed by others",
+      "by": "u101125",
+      "day": "2025-08-10",
+      "place": "Romania",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/305199504",
+      "file": "https://static.inaturalist.org/sounds/1599532.mp3",
+      "sha256": "19c109a9e0867c4a9f55d30ad2968e5311fdec60001e86eead922bf6756c2208"
+    },
+    "1645819": {
+      "species": "Equus asinus",
+      "identified": "a kept animal, by the recordist",
+      "by": "E. A.",
+      "day": "2025-09-23",
+      "place": "Austria",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/316066051",
+      "file": "https://static.inaturalist.org/sounds/1645819.m4a",
+      "sha256": "b0c7b2b768c8796fb1d90d046d78fcf45b713aeef237e95741007f30934de78e"
+    },
+    "1656274": {
+      "species": "Falco tinnunculus",
+      "identified": "agreed by others",
+      "by": "Martin Tlustos",
+      "day": "2025-10-03",
+      "place": "Tanzania",
+      "licence": "CC0 1.0",
+      "page": "https://www.inaturalist.org/observations/318390888",
+      "file": "https://static.inaturalist.org/sounds/1656274.mp3",
+      "sha256": "a75f121d022b00b436e3344da570dc2a4941e799ad01fc1fecb27e5cea185354"
+    },
+    "1805247": {
+      "species": "Felis catus",
+      "identified": "agreed by others",
+      "by": "Miyrumiyru",
+      "day": "2026-01-04",
+      "place": "South Korea",
+      "licence": "CC0 1.0",
+      "page": "https://www.inaturalist.org/observations/342887103",
+      "file": "https://static.inaturalist.org/sounds/1805247.mp3",
+      "sha256": "0839e00ee87ce7774027eadb5d05775a4fec7b0da798fc6cabc8ed65179d220b"
+    },
+    "162597": {
+      "species": "Fulica atra",
+      "identified": "agreed by others",
+      "by": "Christoph Moning",
+      "day": "2021-02-02",
+      "place": "Germany",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/69154892",
+      "file": "https://static.inaturalist.org/sounds/162597.mp3",
+      "sha256": "09e08f14756396e59e295287d35f00d88f536d744decafb55f21fc31c26e2d80"
+    },
+    "254057": {
+      "species": "Fulica atra",
+      "identified": "agreed by others",
+      "by": "Steve Lawson",
+      "day": "2021-06-15",
+      "place": "England",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/83104822",
+      "file": "https://static.inaturalist.org/sounds/254057.wav",
+      "sha256": "14e9b91752e1ae0094526153fea1cad6089c842f3177c0fb39378e8484fc60c4"
+    },
+    "442817": {
+      "species": "Galerida cristata",
+      "identified": "agreed by others",
+      "by": "Gianluca Congi",
+      "day": "2022-05-12",
+      "place": "Italy",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://www.inaturalist.org/observations/117592465",
+      "file": "https://static.inaturalist.org/sounds/442817.m4a",
+      "sha256": "dd82bc0553d0d6e43fd470fb942dc9f30c774df6c00a69da5f2dac55d699ab7e"
+    },
+    "598147": {
+      "species": "Galerida cristata",
+      "identified": "agreed by others",
+      "by": "Daniel Linzbauer",
+      "day": "2023-02-15",
+      "place": "Italy",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/148836418",
+      "file": "https://static.inaturalist.org/sounds/598147.wav",
+      "sha256": "c720c28cd013b834824da4fb3e898b6d3364eb24148b5b6f3743795198a0195d"
+    },
+    "408964": {
+      "species": "Gallinula chloropus",
+      "identified": "agreed by others",
+      "by": "Charlie Farrell",
+      "day": "2022-04-27",
+      "place": "England",
+      "licence": "CC0 1.0",
+      "page": "https://www.inaturalist.org/observations/113396641",
+      "file": "https://static.inaturalist.org/sounds/408964.mp3",
+      "sha256": "3c2a6f93d42023429d936bb93b841b898ef98093455e4cd2ea9719ba06561d8b"
+    },
+    "1839463": {
+      "species": "Grus grus",
+      "identified": "agreed by others",
+      "by": "Andrejus Gaidamavičius",
+      "day": "2026-03-17",
+      "place": "Lithuania",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/347245636",
+      "file": "https://static.inaturalist.org/sounds/1839463.mp3",
+      "sha256": "3403773224e4ef167edead38f81def8ab93bd6bd2b8946d7ec62c0e5f64604bc"
+    },
+    "172855": {
+      "species": "Gryllus bimaculatus",
+      "identified": "agreed by others",
+      "by": "Genghis Attenborough",
+      "day": "2003-07-30",
+      "place": "England",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/71325017",
+      "file": "https://static.inaturalist.org/sounds/172855.mp3",
+      "sha256": "8fb5cbc3d11876862480b2e7fd874f480964b0ea29fd4fe774a6c12d948f0cd4"
+    },
+    "96727": {
+      "species": "Hippopotamus amphibius",
+      "identified": "agreed by others",
+      "by": "Tuoichen",
+      "day": "2018-06-01",
+      "place": "Kenya",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/47189274",
+      "file": "https://static.inaturalist.org/sounds/96727.mp3",
+      "sha256": "7d4786d1df79a3526fd7acbe0998887646946c5b9e757b90ef7a12dbf0a3f072"
+    },
+    "1606281": {
+      "species": "Hirundo rustica",
+      "identified": "agreed by others",
+      "by": "Kieran Roy Powell",
+      "day": "2025-08-15",
+      "place": "Wales",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/306704982",
+      "file": "https://static.inaturalist.org/sounds/1606281.wav",
+      "sha256": "5dd044967d1d5c743ad5f92222bac0818f54645f4d403031b1a6d73c94a48e1d"
+    },
+    "793881": {
+      "species": "Merops apiaster",
+      "identified": "agreed by others",
+      "by": "melinach",
+      "day": "2023-08-16",
+      "place": "France",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://www.inaturalist.org/observations/178726715",
+      "file": "https://static.inaturalist.org/sounds/793881.m4a",
+      "sha256": "7020919f6ec82599b91da1d6f541f1ba312beda846d357319674b0784806ab04"
+    },
+    "1945757": {
+      "species": "Merops apiaster",
+      "identified": "agreed by others",
+      "by": "Daniel Ellehammer Larsen",
+      "day": "2026-05-12",
+      "place": "Austria",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/360803327",
+      "file": "https://static.inaturalist.org/sounds/1945757.m4a",
+      "sha256": "58ce79aa06370b6956b88d14493a46b2c253f1bda1f5f52ed2814cbf5436045d"
+    },
+    "1759391": {
+      "species": "Milvus migrans parasitus",
+      "identified": "agreed by others",
+      "by": "i_c_riddell",
+      "day": "2026-02-03",
+      "place": "South Africa",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/337426436",
+      "file": "https://static.inaturalist.org/sounds/1759391.m4a",
+      "sha256": "10bd42620c32d1bb5426d8b5d7529296cd2e062a5ccab0542833c95f45cad410"
+    },
+    "1759390": {
+      "species": "Milvus migrans parasitus",
+      "identified": "agreed by others",
+      "by": "i_c_riddell",
+      "day": "2026-02-03",
+      "place": "South Africa",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/337426436",
+      "file": "https://static.inaturalist.org/sounds/1759390.m4a",
+      "sha256": "a06177695e3d2435b58b301814a989caaa5fb40128fd0b28f55a40d21103e2d2"
+    },
+    "352899": {
+      "species": "Motacilla alba",
+      "identified": "agreed by others",
+      "by": "Christoph Moning",
+      "day": "2021-04-16",
+      "place": "Germany",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/106031250",
+      "file": "https://static.inaturalist.org/sounds/352899.mp3",
+      "sha256": "648958774c23b31752ed0f21cc89d7d03f68c7873e47d0cddcea1232711d9152"
+    },
+    "627712": {
+      "species": "Motacilla alba",
+      "identified": "agreed by others",
+      "by": "E. A.",
+      "day": "2023-03-30",
+      "place": "Austria",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/152840402",
+      "file": "https://static.inaturalist.org/sounds/627712.m4a",
+      "sha256": "56a1230599057373bd163e30b643165d276d7c45e907a65085b9bc93c8620c22"
+    },
+    "2107929": {
+      "species": "Ovis aries",
+      "identified": "a kept animal, by the recordist",
+      "by": "krickard0505",
+      "day": "2026-07-08",
+      "place": "Wales",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/388901197",
+      "file": "https://static.inaturalist.org/sounds/2107929.wav",
+      "sha256": "66f6267fefeaf4c3a0844e8758a8e286912a8aa38227363ac7d2cd703a41110a"
+    },
+    "1608873": {
+      "species": "Ovis aries",
+      "identified": "a kept animal, by the recordist",
+      "by": "Redes campesinas La yunta",
+      "day": "2025-08-18",
+      "place": "Mexico",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/307407591",
+      "file": "https://static.inaturalist.org/sounds/1608873.m4a",
+      "sha256": "e7ef9c4639e275650ee4bcdd2db9108972fe03122a3609af19e4a086989e175d"
+    },
+    "1761453": {
+      "species": "Papio anubis",
+      "identified": "by the recordist",
+      "by": "Valentin Moser",
+      "day": "2026-02-02",
+      "place": "Ghana",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/337826872",
+      "file": "https://static.inaturalist.org/sounds/1761453.m4a",
+      "sha256": "26917e7bfd64acb505cb0b5335876f72c3a79bc1520431ba81d6a8b2ac2d00bc"
+    },
+    "1551526": {
+      "species": "Passer domesticus",
+      "identified": "agreed by others",
+      "by": "Sam Eh",
+      "day": "2025-07-01",
+      "place": "Canada",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/294598634",
+      "file": "https://static.inaturalist.org/sounds/1551526.wav",
+      "sha256": "26c207ab54028f222c29ca1b7de584a1c5c819ca8153dfcd8f8a619a39113020"
+    },
+    "1062998": {
+      "species": "Passer domesticus",
+      "identified": "agreed by others",
+      "by": "Karim Haddad",
+      "day": "2024-05-27",
+      "place": "Algeria",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/218604014",
+      "file": "https://static.inaturalist.org/sounds/1062998.wav",
+      "sha256": "c8642007ef2b7db2e41d563b2395a47f42d2fa3a70558f420a8d8e756a5410c4"
+    },
+    "1690066": {
+      "species": "Phoenicopterus roseus",
+      "identified": "agreed by others",
+      "by": "Mateusz Bronikowski",
+      "day": "2025-11-09",
+      "place": "Italy",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/325698139",
+      "file": "https://static.inaturalist.org/sounds/1690066.wav",
+      "sha256": "58ab36b9fcf76a58bd047b468f79913bab27d92705a43c33bd4853039d4b27ed"
+    },
+    "1439477": {
+      "species": "Phoenicopterus roseus",
+      "identified": "agreed by others",
+      "by": "Christoph Moning",
+      "day": "2025-02-24",
+      "place": "Spain",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/278338397",
+      "file": "https://static.inaturalist.org/sounds/1439477.mp3",
+      "sha256": "5b32eb532ccd710ba880f6f454641136a8d714f571f867b1d969d106c7c8b0ae"
+    },
+    "1794139": {
+      "species": "Pterocles senegallus",
+      "identified": "agreed by others",
+      "by": "avocat",
+      "day": "2026-02-13",
+      "place": "Morocco",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/341199624",
+      "file": "https://static.inaturalist.org/sounds/1794139.wav",
+      "sha256": "a5c60895cd9fc6763f6060fe3284a84500015e2098679ba39a4b809906b04646"
+    },
+    "1290572": {
+      "species": "Ptychadena mascareniensis",
+      "identified": "by the recordist",
+      "by": "Alex Rebelo",
+      "day": "2021-04-20",
+      "place": "Liberia",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/259166366",
+      "file": "https://static.inaturalist.org/sounds/1290572.wav",
+      "sha256": "064d6cba222bb0c3481af85f41067066afc2b0f53a84f333f42bed5630d0f64c"
+    },
+    "1367475": {
+      "species": "Recurvirostra avosetta",
+      "identified": "agreed by others",
+      "by": "Mike Kerry",
+      "day": "2006-06-19",
+      "place": "France",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/269438048",
+      "file": "https://static.inaturalist.org/sounds/1367475.mp3",
+      "sha256": "c4357b5a412ac7d75930f913e2844b095ddfbe425836bfc57413c61a6495ac59"
+    },
+    "1680584": {
+      "species": "Sclerophrys regularis",
+      "identified": "by the recordist",
+      "by": "Alex Rebelo",
+      "day": "2025-05-03",
+      "place": "Ivory Coast",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/323664118",
+      "file": "https://static.inaturalist.org/sounds/1680584.wav",
+      "sha256": "92e8e61fcdf9ee1a8103e5179a431f611158e1874259486daef5b3f57f0ba129"
+    },
+    "2118216": {
+      "species": "Spilopelia senegalensis",
+      "identified": "agreed by others",
+      "by": "Liva Erkul",
+      "day": "2026-08-11",
+      "place": "Turkey",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/391072214",
+      "file": "https://static.inaturalist.org/sounds/2118216.m4a",
+      "sha256": "0faa13948de24a54dd47f70a31f9fdedb6dac4dc21e1bdc95c8dbd291cad3588"
+    },
+    "337266": {
+      "species": "Streptopelia turtur",
+      "identified": "agreed by others",
+      "by": "Thorsten Hackbarth",
+      "day": "2019-06-18",
+      "place": "Germany",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/102999776",
+      "file": "https://static.inaturalist.org/sounds/337266.mp3",
+      "sha256": "fe5910e27be98ecf694b1d29374d2c356a55fcbd9082d9a087e0c6382ff8a214"
+    },
+    "212314": {
+      "species": "Streptopelia turtur",
+      "identified": "agreed by others",
+      "by": "Cristobal Jimenez",
+      "day": "2021-05-06",
+      "place": "Spain",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/77586068",
+      "file": "https://static.inaturalist.org/sounds/212314.wav",
+      "sha256": "f898c77886960e441adade4e90175bd9ef2d855e43f2ab726e980b4ce05ef8a8"
+    },
+    "2267211": {
+      "species": "Sus scrofa",
+      "identified": "agreed by others",
+      "by": "Yves Bas",
+      "day": "2026-11-10",
+      "place": "France",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/421194802",
+      "file": "https://static.inaturalist.org/sounds/2267211.wav",
+      "sha256": "259e9aa94d38fcf6f4c67d854c52f85a1ad571365c9a70d667a71fa8ab9e5dc5"
+    },
+    "449664": {
+      "species": "Sus scrofa",
+      "identified": "agreed by others",
+      "by": "Anne Parsons",
+      "day": "2022-05-23",
+      "place": "United States",
+      "licence": "CC0 1.0",
+      "page": "https://www.inaturalist.org/observations/118517713",
+      "file": "https://static.inaturalist.org/sounds/449664.wav",
+      "sha256": "6fcfcc5b0850b4f963e1a3d29d1c8a83a89c0d9ce0864dbfc99e165c0f055d80"
+    },
+    "1181844": {
+      "species": "Sus scrofa domesticus",
+      "identified": "a kept animal, by the recordist",
+      "by": "Bryce",
+      "day": "2024-08-21",
+      "place": "(place not given)",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/237173051",
+      "file": "https://static.inaturalist.org/sounds/1181844.wav",
+      "sha256": "8d3346f16705418ec39a959f354803cf0f790d3a856283dd66d5ab6c840c1243"
+    },
+    "58971": {
+      "species": "Upupa epops",
+      "identified": "agreed by others",
+      "by": "Francesco Cecere",
+      "day": "2020-01-23",
+      "place": "Senegal",
+      "licence": "CC0 1.0",
+      "page": "https://www.inaturalist.org/observations/38070809",
+      "file": "https://static.inaturalist.org/sounds/58971.mp3",
+      "sha256": "e269ed6afad7838947ce7bc199bababd7cca379437cb884b3922b8e3c49ae789"
+    },
+    "2188271": {
+      "species": "Upupa epops africana",
+      "identified": "agreed by others",
+      "by": "i_c_riddell",
+      "day": "2026-10-07",
+      "place": "Zimbabwe",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/406566774",
+      "file": "https://static.inaturalist.org/sounds/2188271.m4a",
+      "sha256": "5a21db16249eca47fc5a7ca13fe02afb1737aceb15c9a6d2cf02a4de395ccfa2"
+    },
+    "2160542": {
+      "species": "Vanellus spinosus",
+      "identified": "agreed by others",
+      "by": "i_c_riddell",
+      "day": "2026-09-14",
+      "place": "Zimbabwe",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/400652968",
+      "file": "https://static.inaturalist.org/sounds/2160542.m4a",
+      "sha256": "9473570a8625143bccf5ec30b79f613ecddacf877c53c923e38b8cb066566461"
+    },
+    "1368018": {
+      "species": "Vanellus spinosus",
+      "identified": "agreed by others",
+      "by": "Miriam Sokhet",
+      "day": "2025-04-07",
+      "place": "Israel",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/269491231",
+      "file": "https://static.inaturalist.org/sounds/1368018.mp3",
+      "sha256": "f371b360862695f2ae997ae2bd175ccfe6a232c5bb7a27f4f24c27fbbb6545e6"
+    },
+    "231022": {
+      "species": "Vanellus vanellus",
+      "identified": "agreed by others",
+      "by": "Adam Fraser",
+      "day": "2021-05-23",
+      "place": "Scotland",
+      "licence": "CC BY 4.0",
+      "page": "https://www.inaturalist.org/observations/80011451",
+      "file": "https://static.inaturalist.org/sounds/231022.m4a",
+      "sha256": "86c62824721086ab837c36c2d63a93358a1d303323f4c328664ec23638f1ada9"
+    }
+  }
+}
