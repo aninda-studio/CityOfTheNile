@@ -22,6 +22,8 @@ const LEAST_PX = 1.6;
 const RISE = 0.78;
 /** Classes of rank by which a crowd that is too large is thinned out, always the same people first. */
 const RANKS = 64;
+/** Beasts and birds are never more than this share of them, so that no flock crowds out the town: 220 of 600. */
+const BEASTS = 0.367;
 
 const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, acts: {}, box: [0, 0, 0] };
 
@@ -39,7 +41,8 @@ export class TownLife implements Life {
   crowd: Crowd = 'all';
   readonly town: Town;
   private readonly shown: Being[] = [];
-  private readonly ranks = new Int32Array(RANKS);
+  private readonly people = new Int32Array(RANKS);
+  private readonly beasts = new Int32Array(RANKS);
 
   constructor(parts: LifeParts = {}) {
     this.town = new Town(parts.ids ?? new Ids(), parts.companies ?? COMPANIES, parts.fabric ?? null);
@@ -81,28 +84,25 @@ export class TownLife implements Life {
   }
 
   private gather(view: LifeView): void {
-    const { shown, ranks, town } = this;
+    const { shown, people, beasts, town } = this;
     let n = 0;
-    ranks.fill(0);
+    people.fill(0);
+    beasts.fill(0);
     for (const me of town.beings) {
       if (me.hidden || !me.body || !town.inSight(me.x, me.y, me.z)) continue;
       if (me.length * view.tile < LEAST_PX) continue;
       // Nothing is seen of whoever has gone under the brown water.
       if (me.sunk > me.body.box[2] * me.scale) continue;
       shown[n++] = me;
-      ranks[Math.floor(me.rank * RANKS)]++;
+      (me.body.set === 'beasts' ? beasts : people)[rankOf(me)]++;
     }
     const most = MOST[this.crowd];
-    let last = RANKS;
-    if (n > most) {
-      let sum = 0;
-      last = 0;
-      while (last < RANKS && sum + ranks[last] <= most) sum += ranks[last++];
-    }
+    const [lastBeast, kept] = thinned(beasts, Math.round(most * BEASTS));
+    const [last] = thinned(people, most - kept);
     let count = 0;
     for (let k = 0; k < n; k++) {
       const me = shown[k];
-      if (me.rank * RANKS < last) this.write(count++, me);
+      if (rankOf(me) < (me.body?.set === 'beasts' ? lastBeast : last)) this.write(count++, me);
     }
     this.count = count;
   }
@@ -214,4 +214,18 @@ function newFigure(): Figure {
 
 export function createLife(parts: LifeParts = {}): TownLife {
   return new TownLife(parts);
+}
+
+/** The class of somebody; whoever rides on another's back is seen when that one is. */
+function rankOf(me: Being): number {
+  const { step } = me;
+  return Math.floor((step?.do === 'ride' ? step.whom : me).rank * RANKS);
+}
+
+/** The first class that is left out when there may be only so many, and how many are left. */
+function thinned(ranks: Int32Array, most: number): readonly [last: number, kept: number] {
+  let kept = 0;
+  let last = 0;
+  while (last < RANKS && kept + ranks[last] <= most) kept += ranks[last++];
+  return [last, kept];
 }

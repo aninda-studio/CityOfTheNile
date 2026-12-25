@@ -39,7 +39,7 @@ interface AirHabit {
   readonly sits: readonly What[];
 }
 
-const TOWN: readonly Ground[] = ['@market', '@dock', '@granary', 'rubbish', '@house'];
+const TOWN: readonly Ground[] = ['@market', '@dock', '@granary', 'heap', 'rubbish', '@house'];
 
 const HABITS: readonly AirHabit[] = [
   {
@@ -54,7 +54,7 @@ const HABITS: readonly AirHabit[] = [
     high: 4.6,
     wide: 3.2,
     stays: [25, 60],
-    sits: ['tree', 'rubbish'],
+    sits: ['tree', 'heap', 'rubbish'],
   },
   {
     kind: 'vulture',

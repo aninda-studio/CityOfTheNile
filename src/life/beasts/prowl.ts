@@ -45,7 +45,7 @@ const PROWLS: readonly Prowls[] = [
     group: [1, 2],
     each: 200,
     most: 1,
-    grounds: ['@cemetery', 'rubbish', '@mastaba', 'desertEdge'],
+    grounds: ['@cemetery', 'heap', 'rubbish', '@mastaba', 'desertEdge'],
     den: ['cliff', 'desert', 'desertEdge'],
     quiet: 1,
     out: [
@@ -59,7 +59,7 @@ const PROWLS: readonly Prowls[] = [
     group: [1, 1],
     each: 220,
     most: 1,
-    grounds: ['@garden', 'tree', 'stubble', 'rubbish', 'desertEdge'],
+    grounds: ['@garden', 'tree', 'stubble', 'heap', 'rubbish', 'desertEdge'],
     den: ['cliff', 'desertEdge', 'high'],
     quiet: 1,
     out: [
@@ -74,7 +74,7 @@ const PROWLS: readonly Prowls[] = [
     group: [1, 1],
     each: 300,
     most: 1,
-    grounds: ['rubbish', '@cemetery', 'desertEdge'],
+    grounds: ['heap', 'rubbish', '@cemetery', 'desertEdge'],
     den: ['cliff', 'desert'],
     quiet: 2,
     out: [
