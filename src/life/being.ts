@@ -5,7 +5,7 @@
 import type { Building } from '../core/types';
 import type { Clock } from './clock';
 import type { Company } from './company';
-import { type Ids, NO_ACT } from './ids';
+import { CALLING, type Ids, NO_ACT } from './ids';
 import type { Kind } from './kinds';
 import { Needs } from './needs';
 import type { Door } from './places';
@@ -75,6 +75,8 @@ export class Being {
   pied = 0;
   /** Which coat it wears, with the name of its body before it: `dove laughing`, `falcon kestrel`. */
   coat = '';
+  /** The step in which its voice was heard last: one call for each. */
+  calledIn: Step | null = null;
   /** Indoors, or not on the map: nobody sees it and it takes no room. */
   hidden = false;
   /** On the wing. */
@@ -242,8 +244,10 @@ export class Being {
       this.fromPhase = this.phase;
       this.mix = 1;
     } else return;
-    // Two ways of walking go on in step with each other; everything else begins at its beginning.
-    if (!(act.stride > 0 && this.from.stride > 0)) this.phase = act.once ? 0 : scatter(this.seed, 6, act.at);
+    // Two ways of walking go on in step with each other; what is done once and what is heard begin at their
+    // beginning, and everything else anywhere, or a whole herd would chew as one.
+    if (!(act.stride > 0 && this.from.stride > 0))
+      this.phase = act.once || CALLING.has(name) ? 0 : scatter(this.seed, 6, act.at);
     this.act = act;
   }
 

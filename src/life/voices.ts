@@ -21,6 +21,7 @@ import calls from '../audio/calls.json';
 import { type Hours, within } from './beasts/common';
 import { from, inSeason, type Season } from './beasts/presence';
 import type { Being } from './being';
+import { CALLING } from './ids';
 import { G } from './land';
 import { Alarm } from './needs';
 import { Dice, scatter, seedOf } from './scatter';
@@ -106,7 +107,7 @@ export const VOICES: Readonly<Record<string, Voice>> = {
   flamingo: { of: 'flamingo', loud: 88, stands: 420, flies: 40, fled: 9, joins: 0.6 },
   avocet: { of: 'avocet', loud: 84, stands: 120, flies: 12, fled: 4, joins: 0.4 },
   crane: { of: 'crane', loud: 103, stands: 420, flies: 34, hours: ON_PASSAGE, joins: 0.7, pause: 5 },
-  teal: { of: 'teal', loud: 80, stands: 110, flies: 50, joins: 0.4 },
+  teal: { of: 'teal', loud: 80, stands: 260, flies: 70, joins: 0.35, pause: 4 },
   coot: { of: 'coot', loud: 86, stands: 170, joins: 0.2, pause: 6 },
   moorhen: { of: 'moorhen', loud: 88, stands: 45, pause: 8 },
   wildgoose: { of: 'goose', loud: 98, stands: 260, flies: 22, hours: ON_PASSAGE, joins: 0.7 },
@@ -182,13 +183,15 @@ const HUM = 34;
 const LOOK = 0.25;
 /** However many are in view, one comes to call of its own accord no sooner than after so many seconds, on average. */
 const LEAST = 2;
-/** The quiet after such a voice, in seconds. */
-const QUIET = [2.5, 8] as const;
+/** The quiet after such a voice, in seconds: at least, and at most so many more; mostly short, now and then long. */
+const QUIET = { least: 1.5, more: 14, mostly: 2.2 } as const;
 /** A kind that has just been heard is not soon heard again: after so many seconds it calls as often as ever. */
 const FORGOTTEN = 60;
 /** Voices that go with a movement: no more than so many in so many seconds. */
 const MOST = 3;
 const WITHIN = 4;
+/** The head goes up and the mouth opens in so many seconds; then the voice comes. */
+const OPENS = 0.25;
 /** From this warmth on birds sit silent through the middle of the day. */
 const HOT = 0.35;
 const NOON: readonly Hours[] = [[11.5, 15]];
@@ -215,6 +218,8 @@ interface Due {
   from: Being | Spot;
   nth: number;
   pitch: number;
+  /** Only if it still makes the movement then. */
+  moving?: boolean;
 }
 
 export class Voices {
@@ -270,14 +275,17 @@ export class Voices {
   private withTheMovement(me: Being, ear: Ear): void {
     const voice = voiceOf(me);
     if (!voice || heardFrom(voice, me, ear) < HUM || !this.mayBegin(voice)) return;
-    const long = this.utter(voice, me, ear);
-    if (long > 0 && voice.again) this.busy.set(me, this.now + long + this.dice.between(0.08, 0.45));
+    const nth = this.pick(voice);
+    const pitch = pitchOf(me, voice);
+    this.due.push({ at: this.now + OPENS, voice, from: me, nth, pitch, moving: true });
+    if (voice.again)
+      this.busy.set(me, this.now + OPENS + lengthOf(voice, nth) / pitch + this.dice.between(0.08, 0.45));
   }
 
   /** A dog that still barks when its first bark is over barks again. */
   private goOn(ear: Ear): void {
     for (const [me, until] of this.busy) {
-      const barks = me.actName === 'call' && !me.hidden && !me.gone;
+      const barks = CALLING.has(me.actName) && !me.hidden && !me.gone;
       if (barks && this.now < until) continue;
       this.busy.delete(me);
       const voice = voiceOf(me);
@@ -325,7 +333,7 @@ export class Voices {
     const voice = voiceOf(one) as Voice;
     let long = this.utter(voice, one, ear);
     long = Math.max(long, this.fallIn(town, one, voice, long));
-    this.birdsFrom = now + long + dice.between(QUIET[0], QUIET[1]);
+    this.birdsFrom = now + long + QUIET.least + QUIET.more * dice.roll() ** QUIET.mostly;
   }
 
   /** 0 for a voice that has only just been heard, 1 for one that has not been heard for long. */
@@ -422,7 +430,9 @@ export class Voices {
     const later: Due[] = [];
     for (const one of this.due) {
       if (one.at > now) later.push(one);
-      else if (now - one.at < 0.5) this.utter(one.voice, one.from, ear, one);
+      else if (now - one.at > 0.5) continue;
+      else if (!one.moving || CALLING.has((one.from as Being).actName))
+        this.utter(one.voice, one.from, ear, one);
     }
     this.due = later;
   }

@@ -168,7 +168,7 @@ export class Pod extends Company {
       else if (this.hides || roll > 0.72) {
         yield stay('under', dice.between(10, 28), this.hides ? 'hide' : 'under');
         // It bellows when the head comes up, most often the bull, and most of all where many share little water.
-        if (!this.hides && same() && dice.chance((me.role === 'bull' ? 0.35 : 0.06) * (crowded ? 1.6 : 1))) {
+        if (!this.hides && same() && dice.chance((me.role === 'bull' ? 0.5 : 0.1) * (crowded ? 1.7 : 1))) {
           this.bellow = { by: me, at: town.seconds };
           yield stay('call', 2.8, 'call');
         }

@@ -68,6 +68,9 @@ export const shippedCoats = (): CoatList => readCoats(LISTS['../art/live-coats.j
 /** What is done by somebody who has no body yet: it is never drawn, but time and ways go on. */
 export const NO_ACT: ActRef = { name: 'stand', at: 0, moments: 1, stride: 0, ms: 0, once: false };
 
+/** Acts with which a voice goes: each begins with the mouth still shut, and is heard when it opens (voices.ts). */
+export const CALLING: ReadonlySet<string> = new Set(['call', 'howl']);
+
 /** What is seen instead of an act that has not been made for a body yet; at the end of every row comes `stand`. */
 const INSTEAD: Readonly<Record<string, string>> = {
   chew: 'lie',

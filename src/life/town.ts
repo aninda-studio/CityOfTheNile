@@ -13,7 +13,7 @@ import type { Company, CompanyKind } from './company';
 import { CrowdGrid } from './crowd';
 import type { Piece } from './fabric';
 import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
-import type { Ids } from './ids';
+import { CALLING, type Ids } from './ids';
 import type { Kind } from './kinds';
 import { Land } from './land';
 import { Alarm, alarmAt, heatAt } from './needs';
@@ -676,10 +676,12 @@ export class Town implements Ground {
     this.next(me);
   }
 
-  /** Somebody begins to call: whoever is in view is heard (voices.ts), and a howl is heard by the dogs. */
-  private calls(me: Being, act: string): void {
+  /** Once for every step, when it has lifted its head and begins: whoever is in view is heard (voices.ts), and a howl is heard by the dogs. */
+  private calls(me: Being, step: Stay): void {
+    if (me.calledIn === step || me.actName !== step.act) return;
+    me.calledIn = step;
     if (me.seen) this.callers.push(me);
-    if (act === 'howl') Object.assign(this.howl, { at: this.seconds, x: me.x, y: me.y });
+    if (step.act === 'howl') Object.assign(this.howl, { at: this.seconds, x: me.x, y: me.y });
   }
 
   /** The water closes over somebody who goes under, and opens again. */
@@ -734,7 +736,6 @@ export class Town implements Ground {
         me.heading = step.face ?? me.face ?? me.dice.between(-Math.PI, Math.PI);
         this.lieDownAtOnce(me, step.act);
       } else if (me.seen && step.act === 'under') this.ringRound(me);
-      else if (step.act === 'call' || step.act === 'howl') this.calls(me, step.act);
       return true;
     }
     me.face = null;
@@ -1058,6 +1059,7 @@ export class Town implements Ground {
       me.speed = 0;
       if (!me.hidden) this.lieDownAtOnce(me, step.act);
     }
+    if (CALLING.has(step.act)) this.calls(me, step);
     if (me.stepTime >= step.seconds) return true;
     if (me.stepHour > 0 && me.clock.day * 24 + me.clock.hour >= me.stepHour) return true;
     return step.until?.() ?? false;
