@@ -16,13 +16,14 @@ import type { Building } from '../core/types';
 import type { Being } from './being';
 import type { Door, Spot } from './places';
 import type { WayOf } from './ways';
+import type { Why } from './whys';
 
 /** A life, or a part of one. */
 export type Row = Generator<Step, void, boolean>;
 
 interface Told {
   /** One word for what it is about: `water`, `home`, `graze`. The diary and the card are made of it. */
-  why: string;
+  why: Why;
 }
 
 export interface Go extends Told {
@@ -147,10 +148,15 @@ export interface Point {
   readonly face?: number;
 }
 
+export interface StayWish {
+  face?: number;
+  until?: () => boolean;
+}
+
 export type GoWish = Partial<Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits' | 'gait'>>;
 
 /** Goes to a point or place. With `into` the place lies in a building, with `gate` in a pen: it goes in by the door. */
-export function go(to: Point, why: string, wish: GoWish = {}): Go {
+export function go(to: Point, why: Why, wish: GoWish = {}): Go {
   return {
     do: 'go',
     why,
@@ -170,28 +176,30 @@ export function go(to: Point, why: string, wish: GoWish = {}): Go {
 }
 
 /** Goes into a building and out of sight. Whatever step comes next begins at its door. */
-export function goInto(building: Building, why: string, pace = 1): Go {
+export function goInto(building: Building, why: Why, pace = 1): Go {
   const middle = { x: building.x + building.w / 2, y: building.y + building.h / 2 };
   return { ...go(middle, why, { into: building, pace }), hide: true };
 }
 
-/** Does something on the spot for so many seconds of the town's time. An hour of its day is about ten. */
-export function stay(
-  act: string,
-  seconds: number,
-  why = act,
-  more: { face?: number; until?: () => boolean } = {},
-): Stay {
+/**
+ * Does something on the spot for so many seconds of the town's time. An hour of its day is about ten. The act tells
+ * what it is about where it is itself one of the words for that (whys.ts); where not, that has to be said.
+ */
+export function stay(act: Why, seconds: number, why?: Why, more?: StayWish): Stay;
+export function stay(act: string, seconds: number, why: Why, more?: StayWish): Stay;
+export function stay(act: string, seconds: number, why = act as Why, more: StayWish = {}): Stay {
   return { do: 'stay', why, act, seconds, hour: -1, until: more.until ?? null, face: more.face ?? null };
 }
 
 /** Does something on the spot until its clock shows an hour: `stayTill('sleep', 5.5)`. */
-export function stayTill(act: string, hour: number, why = act): Stay {
+export function stayTill(act: Why, hour: number, why?: Why): Stay;
+export function stayTill(act: string, hour: number, why: Why): Stay;
+export function stayTill(act: string, hour: number, why = act as Why): Stay {
   return { do: 'stay', why, act, seconds: Number.POSITIVE_INFINITY, hour, until: null, face: null };
 }
 
 /** Waits until something is so, but no longer than so many seconds. */
-export function waitFor(until: () => boolean, most: number, act = 'stand', why = 'wait'): Stay {
+export function waitFor(until: () => boolean, most: number, act = 'stand', why: Why = 'wait'): Stay {
   return { do: 'stay', why, act, seconds: most, hour: -1, until, face: null };
 }
 
@@ -202,7 +210,7 @@ export function waitFor(until: () => boolean, most: number, act = 'stand', why =
 export function follow(
   whom: Being,
   seconds: number,
-  why = 'follow',
+  why: Why = 'follow',
   more: { behind?: number; side?: number; until?: () => boolean; towards?: Point; most?: number } = {},
 ): Follow {
   const { behind = 0.4, side = 0, until = null, towards = null, most = Number.POSITIVE_INFINITY } = more;
@@ -212,7 +220,7 @@ export function follow(
 /** Takes wing, and settles at a place, coming down against the wind. */
 export function fly(
   to: Point,
-  why: string,
+  why: Why,
   how: { high?: number; plunge?: boolean; through?: boolean } = {},
 ): Fly {
   const { high = 0, plunge = false, through = false } = how;
@@ -226,7 +234,7 @@ export function fly(
 export function soar(
   over: Point,
   seconds: number,
-  why = 'soar',
+  why: Why = 'soar',
   how: { radius?: number; way?: AirWay; over?: Being; until?: () => boolean } = {},
 ): Soar {
   const { radius = 3, way = 'round', until = null } = how;
@@ -242,7 +250,7 @@ export function ride(
   whom: Being,
   act: string,
   seconds: number,
-  why: string,
+  why: Why,
   seat: { ahead?: number; side?: number; height: () => number; turn?: number; until?: () => boolean },
 ): Ride {
   const { ahead = 0, side = 0, height, turn = 0, until = null } = seat;
@@ -250,7 +258,7 @@ export function ride(
 }
 
 /** Springs to a point: `high` tiles above it, or above where it is now if that is higher, is the top of its way. */
-export function leap(to: Point, high: number, why: string, act = 'leap'): Leap {
+export function leap(to: Point, high: number, why: Why, act = 'leap'): Leap {
   return { do: 'leap', why, x: to.x, y: to.y, z: to.z ?? 0, high, act, from: { x: 0, y: 0, z: 0, sunk: 0 } };
 }
 

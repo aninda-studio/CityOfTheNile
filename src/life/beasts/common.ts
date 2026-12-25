@@ -8,6 +8,7 @@ import type { Dice } from '../scatter';
 import { follow, go, type Row, type Step, waitFor } from '../steps';
 import type { Town } from '../town';
 import type { WayOf } from '../ways';
+import type { Why } from '../whys';
 
 /** From one hour of the day to another; it may go over midnight. */
 export type Hours = readonly [from: number, to: number];
@@ -16,7 +17,7 @@ export const within = (clock: Clock, times: readonly Hours[]): boolean =>
   times.some(([from, to]) => clock.between(from, to));
 
 /** Something that a kind does while it stands about: how often beside the others, and for how many seconds. */
-export type Doing = readonly [act: string, often: number, least: number, most: number];
+export type Doing = readonly [act: Why, often: number, least: number, most: number];
 
 /** One of several things to do, each as often as the list says. */
 export function oneOf(dice: Dice, list: readonly Doing[]): Doing {
@@ -60,7 +61,7 @@ export const towards = (me: Being, to: { x: number; y: number }): number =>
 export const setsOut = (m: Being): boolean => m.step !== null && m.step.do !== 'stay';
 
 interface Legs {
-  why: string;
+  why: Why;
   pace: number;
   /** Tiles of one leg; every one is a little longer or shorter. */
   leg: number;
@@ -102,7 +103,7 @@ export interface Before {
  */
 export function* inFile(
   me: Being,
-  why: string,
+  why: Why,
   there: () => boolean,
   before: () => Before | null,
   loose = 1,

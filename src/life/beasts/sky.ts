@@ -16,6 +16,7 @@ import { scatter } from '../scatter';
 import { fly, type Row, soar, stay } from '../steps';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
+import type { Why } from '../whys';
 import { atTheWall, type Ground, groundNear, tilesOf } from './grounds';
 import { from, inSeason, type Season, shareOf, visits } from './presence';
 
@@ -270,7 +271,7 @@ class Fliers extends Company {
   }
 
   /** Sits down on a bough, a rock or the ground, near the others but not on them. */
-  private *settles(me: Being, reach: number, why: string): Row {
+  private *settles(me: Being, reach: number, why: Why): Row {
     const { place, town, habit } = this;
     if (!place) return;
     for (let k = 0; k < 6; k++) {

@@ -74,7 +74,7 @@ class Laden extends Company {
   override *live(me: Being): Row {
     const cow = me.role === 'egret' ? this.member('cow', me.n) : null;
     yield cow
-      ? ride(cow, 'stand', 60, 'ride', { ahead: 0, side: 0, height: () => 0.28 })
+      ? ride(cow, 'stand', 60, 'back', { ahead: 0, side: 0, height: () => 0.28 })
       : stay('stand', 60, 'graze');
   }
 }

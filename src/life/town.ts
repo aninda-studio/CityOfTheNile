@@ -694,7 +694,7 @@ export class Town implements Ground {
     }
     // Rows without a step in them: whoever wrote them is told by the diary's checks.
     me.spins++;
-    return this.begin(me, stay('stand', 1, 'idle'));
+    return this.begin(me, stay('stand', 1));
   }
 
   private begin(me: Being, told: Step): boolean {

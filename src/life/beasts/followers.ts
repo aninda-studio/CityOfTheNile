@@ -13,6 +13,7 @@ import type { CompanyKind } from '../company';
 import { Alarm } from '../needs';
 import { fly, go, type Row, ride, stay } from '../steps';
 import type { Town } from '../town';
+import type { Why } from '../whys';
 import { towards } from './common';
 import { Flock, type Habit } from './flock';
 import { Herd } from './herd';
@@ -219,7 +220,7 @@ export class Egrets extends Flock {
   }
 
   /** Whether nobody else does the same thing at the same beast. */
-  private alone(me: Being, why: string, host: Being): boolean {
+  private alone(me: Being, why: Why, host: Being): boolean {
     return !this.members.some(
       (m) => m !== me && m.step?.why === why && (m.bearer === host || this.by.get(m.who)?.beast === host),
     );

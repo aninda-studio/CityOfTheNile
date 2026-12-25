@@ -30,7 +30,7 @@ function one(steps: (me: Being) => Step[], kind = 'ibis', from = { x: 30, y: 20 
     }
     override *live(me: Being): Row {
       if (told) {
-        yield stay('stand', 5, 'after');
+        yield stay('stand', 5, 'rest');
         return;
       }
       told = true;
@@ -76,12 +76,12 @@ function one(steps: (me: Being) => Step[], kind = 'ibis', from = { x: 30, y: 20 
 
 describe('a bird that settles', () => {
   it('flies to the spot, comes down on it and stands there', () => {
-    const l = one(() => [fly({ x: 38, y: 24 }, 'there')]);
+    const l = one(() => [fly({ x: 38, y: 24 }, 'sit')]);
     let highest = 0;
     l.pass(12, () => {
       highest = Math.max(highest, l.me.z);
     });
-    expect(l.done[0]).toBe('there');
+    expect(l.done[0]).toBe('sit');
     expect(highest).toBeGreaterThan(1);
     expect(l.me.air).toBe(false);
     expect(l.me.z).toBe(0);
@@ -90,16 +90,16 @@ describe('a bird that settles', () => {
   });
 
   it('wears its spread body on the wing and never on the ground', () => {
-    const l = one(() => [fly({ x: 38, y: 24 }, 'there')]);
+    const l = one(() => [fly({ x: 38, y: 24 }, 'sit')]);
     l.pass(12, () => {
       expect(l.me.body?.name).toBe(l.me.air ? 'ibis-wing' : 'ibis');
     });
   });
 
   it('comes to the same place when nobody looks', () => {
-    const l = one(() => [fly({ x: 38, y: 24, z: 0.7 }, 'tree')]);
+    const l = one(() => [fly({ x: 38, y: 24, z: 0.7 }, 'roost')]);
     l.pass(12, undefined, false);
-    expect(l.done[0]).toBe('tree');
+    expect(l.done[0]).toBe('roost');
     expect(l.me.air).toBe(false);
     expect(l.me.z).toBe(0.7);
     expect(l.me.distanceTo(38, 24)).toBeLessThan(0.02);
@@ -147,7 +147,7 @@ describe('a bird that keeps to the air', () => {
   });
 
   it('stays over somebody who walks on', () => {
-    const l = one((me) => [soar({ x: 32, y: 24, z: 3 }, 60, 'over', { radius: 2, over: me })]);
+    const l = one((me) => [soar({ x: 32, y: 24, z: 3 }, 60, 'soar', { radius: 2, over: me })]);
     // Its own company: it circles over the place where it is, whatever happens.
     l.pass(5);
     expect(l.me.air).toBe(true);
@@ -178,7 +178,7 @@ describe('a bird that keeps to the air', () => {
   it('hangs on one spot, head to the wind, and then falls straight onto the water', () => {
     const l = one(() => [
       soar({ x: 32, y: 24, z: 1.8 }, 8, 'hang', { way: 'hang' }),
-      fly({ x: 32, y: 24 }, 'fall', { plunge: true }),
+      fly({ x: 32, y: 24 }, 'plunge', { plunge: true }),
     ]);
     while (l.me.step?.why !== 'hang') l.pass(0.1);
     l.pass(6);
@@ -189,29 +189,29 @@ describe('a bird that keeps to the air', () => {
     const { heading } = l.life.weather;
     expect(Math.cos(l.me.heading - heading)).toBeLessThan(-0.9);
     let took = 0;
-    while (!l.done.includes('fall') && took < 6) {
+    while (!l.done.includes('plunge') && took < 6) {
       l.pass(1 / 30);
       took += 1 / 30;
     }
-    expect(l.done).toContain('fall');
+    expect(l.done).toContain('plunge');
     expect(l.me.z).toBe(0);
     expect(l.me.air).toBe(false);
   });
 
   it('flies on through a point without settling there', () => {
     const l = one(() => [
-      fly({ x: 34, y: 20, z: 2 }, 'through', { through: true }),
-      fly({ x: 38, y: 20 }, 'down'),
+      fly({ x: 34, y: 20, z: 2 }, 'fly', { through: true }),
+      fly({ x: 38, y: 20 }, 'peck'),
     ]);
     let was = false;
     l.pass(12, () => {
-      if (l.done.includes('through') && !was) {
+      if (l.done.includes('fly') && !was) {
         was = true;
         expect(l.me.air).toBe(true);
         expect(l.me.z).toBeGreaterThan(0.5);
       }
     });
-    expect(l.done.slice(0, 2)).toEqual(['through', 'down']);
+    expect(l.done.slice(0, 2)).toEqual(['fly', 'peck']);
     expect(l.me.air).toBe(false);
   });
 
@@ -232,13 +232,13 @@ describe('a bird that keeps to the air', () => {
 
 describe('somebody who walks', () => {
   it('goes to the place, turns the way that was asked and stays as long as was asked', () => {
-    const l = one(() => [go({ x: 33, y: 22, face: 1 }, 'there'), stay('stand', 4, 'wait')], 'man');
+    const l = one(() => [go({ x: 33, y: 22, face: 1 }, 'sit'), stay('stand', 4, 'wait')], 'man');
     let at = 0;
     let time = 0;
     let waited = 0;
     l.pass(40, () => {
       time += 1 / 30;
-      if (at === 0 && l.done.includes('there')) at = time;
+      if (at === 0 && l.done.includes('sit')) at = time;
       if (waited === 0 && l.done.includes('wait')) waited = time;
     });
     expect(at).toBeGreaterThan(8);

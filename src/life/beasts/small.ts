@@ -15,6 +15,7 @@ import { Alarm } from '../needs';
 import type { What } from '../places';
 import { go, type Row, stay } from '../steps';
 import type { Town } from '../town';
+import type { Why } from '../whys';
 import { type Hours, towards, within } from './common';
 import { atTheWall, type Ground, groundNear } from './grounds';
 import { from, inSeason, type Season, shareOf } from './presence';
@@ -229,7 +230,7 @@ export class Small extends Company {
   }
 
   /** Into the nearer of its holes: in dashes with a look round between them, or as fast as it can. */
-  private *home(me: Being, why: string): Row {
+  private *home(me: Being, why: Why): Row {
     const hole = this.holeOf(me);
     if (!hole) return;
     const { other } = hole;

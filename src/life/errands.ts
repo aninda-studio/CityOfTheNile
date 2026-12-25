@@ -12,6 +12,7 @@ import { FIELDS, handsOf } from './hands';
 import type { Spot, What, WorkPlace } from './places';
 import { scatter } from './scatter';
 import { go, goInto, type Row, stay, stayTill } from './steps';
+import type { Why } from './whys';
 
 /** What is done at a place whose picture names no places for people yet: seen from outside, or not at all. */
 const IN_THE_OPEN: Readonly<Partial<Record<BuildingId, string>>> = {
@@ -24,7 +25,7 @@ const IN_THE_OPEN: Readonly<Partial<Record<BuildingId, string>>> = {
 };
 
 /** What there is to do in the fields, in the order in which it cannot wait. */
-const FIELD_WORK: readonly (readonly [What, string])[] = [
+const FIELD_WORK: readonly (readonly [What, Why])[] = [
   ['ripe', 'reap'],
   ['sown', 'sow'],
   ['growing', 'hoe'],
@@ -173,7 +174,7 @@ class Household extends Company {
     }
   }
 
-  private fieldNear(me: Being): [Spot, string] | null {
+  private fieldNear(me: Being): [Spot, Why] | null {
     const reach = me.hidden ? 34 : 9;
     for (const [what, act] of FIELD_WORK) {
       const spot = this.near(me, what, reach, { roam: 0.3, room: 0.3 });
@@ -182,7 +183,7 @@ class Household extends Company {
     return me.hidden ? null : this.fieldNearHome(me);
   }
 
-  private fieldNearHome(me: Being): [Spot, string] | null {
+  private fieldNearHome(me: Being): [Spot, Why] | null {
     for (const [what, act] of FIELD_WORK) {
       const spot = this.near(me, what, 34, { roam: 0.3, room: 0.3 });
       if (spot) return [spot, act];
