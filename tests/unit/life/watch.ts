@@ -293,7 +293,7 @@ export class Checks {
     let slid = 0;
     if (me.act.stride > 0 && was.act === me.act.name) {
       const step = (((me.phase - was.phase) % 1) + 1) % 1;
-      slid = moved - step * me.act.stride * me.size;
+      slid = moved - step * me.act.stride * me.scale;
     } else if (me.act.stride === 0) slid = moved;
     // Stepping apart and a turn on the spot are allowed their few centimetres.
     was.slid = Math.max(0, was.slid + slid - 0.02 * dt);

@@ -87,7 +87,7 @@ def low(b, f, **flesh):
                        jaw=0.040, wither=0.05, brow=0.95, hooks=0.0) | flesh))
 
 
-@body(LOW.rig, 'rat', near=260, far=80)
+@body(LOW.rig, 'rat', near=260, far=0)
 def rat(b):
     """The speckled rat of the fields; the mouse borrows its body."""
     f, h = LOW, LOW.h
@@ -97,7 +97,7 @@ def rat(b):
     b.tube(['tail1', ('tail2', 'tail1', 0.5), ('tail3', 'tail2', 0.5), 'tail3'], pts, [k * h for k in (0.055, 0.040, 0.030, 0.0)], part=3, sides=3)
 
 
-@body(LOW.rig, 'hedgehog', near=300, far=90)
+@body(LOW.rig, 'hedgehog', near=300, far=0)
 def hedgehog(b):
     """A ball of spines on short legs, a pale pointed face, big ears. The tail of the skeleton stays empty."""
     f, h = LOW, LOW.h

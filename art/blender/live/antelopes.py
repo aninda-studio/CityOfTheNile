@@ -16,7 +16,7 @@ SLIM = Four('antelope', 0.57, joints=dict(
     croup=(-0.47, 0.990), waist=(-0.05, 0.86), neck=(0.43, 0.86), nape=(0.60, 1.14), poll=(0.70, 1.40), chin=(0.74, 1.29), nose=(1.02, 1.215),
     tail=[(-0.63, 0.945), (-0.675, 0.80), (-0.68, 0.66), (-0.675, 0.52)]),
     wide=dict(hip=0.095, hind=0.09, shoulder=0.09, fore=0.075, ear=0.055),
-    ways=dict(walk=1.25, trot=2.1, run=4.2, gallop=gaits.ROTARY, lift=0.12, high=0.26, nod=4.0, sway=1.5, bounce=0.085, wrist=66, up=10.0, walking=9.0, lie=0.50, lean=5.0,
+    ways=dict(walk=1.25, trot=2.1, run=4.2, roll=0.65, gallop=gaits.ROTARY, lift=0.12, high=0.26, nod=4.0, sway=1.5, bounce=0.085, wrist=66, up=10.0, walking=9.0, lie=0.50, lean=5.0,
               graze=34, drink=44, crane=0.975, tail=9.0, ear=1.1, call=-14.0, gape=12.0))
 SLIM.module = __name__
 SLIM.acts('stand alert walk trot run graze browse drink lie chew sleep shake scratch call down up swim')

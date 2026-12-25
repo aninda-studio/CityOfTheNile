@@ -14,7 +14,7 @@ from .kit import body
 HAWK = Bird('hawk', 0.40, joints=dict(
     root=(-0.040, 0.430), hip=(0.030, 0.330), ankle=(-0.030, 0.130), toes=(0.0, 0.030), claw=(0.100, 0.0),
     neck=(0.090, 0.640), mid=(0.125, 0.725), nape=(0.115, 0.815), head=(0.145, 0.905), beak=(0.205, 0.905), tip=(0.270, 0.850), tail=(-0.200, 0.240), rump=(-0.42, 0.07), wing=(0.060, 0.620)),
-    wide=0.075, ways=dict(walk=0.50, run=0.85, hop=0.75, lift=0.13, bob=0.10, waddle=8.0, folds=45.0, dip=62.0))
+    wide=0.075, ways=dict(walk=0.46, run=0.62, hop=0.70, lift=0.10, bob=0.10, waddle=8.0, folds=45.0, dip=62.0))
 
 
 class Raptor(Bird):
@@ -49,8 +49,8 @@ def hawk_sleep(p, t):
 def hawk_tear(p, t):
     """Bends to its feet, grips, tears upward with the whole back, looks round."""
     f = HAWK
-    pull = bump(t, 0.26, 0.10) + bump(t, 0.46, 0.10)
-    up = ease(t, 0.60, 0.72) * (1 - ease(t, 0.92, 1.0))
+    pull = bump(t, 0.14, 0.11) + bump(t, 0.36, 0.11)
+    up = ease(t, 0.52, 0.72) * (1 - ease(t, 0.78, 1.0))
     k = 1 - 0.75 * up - 0.10 * pull
     f.bowed(p, k, 0.19 - 0.05 * pull + 0.05 * up, 0.015 + 0.09 * pull + 0.60 * up, 58 - 20 * pull - 46 * up, right=34 * math.sin(math.tau * (t - 0.66) * 1.5) * up)
 

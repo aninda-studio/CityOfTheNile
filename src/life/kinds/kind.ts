@@ -64,11 +64,13 @@ export interface Kind {
   readonly grip: number;
   /** How far it leans into a turn: 1 as a runner does, 0 not at all. */
   readonly leans: number;
-  /** Length and breadth of the room it takes, in tiles. */
+  /** Length and breadth of the room that a middling one of its kind takes, in tiles. */
   readonly length: number;
   readonly breadth: number;
-  /** Smallest and largest of its kind against the model. */
+  /** Smallest and largest of its kind against the model, which may be that of a larger or smaller cousin. */
   readonly size: readonly [number, number];
+  /** The size of its body in the air against that on the ground: the two may be borrowed from different cousins. */
+  readonly aloft: number;
   /** Depth of water it walks through, in tiles; its speed when it swims beyond that; and how much of its height is then under water. */
   readonly wades: number;
   readonly swims: number;
@@ -98,6 +100,7 @@ export function beast(told: Told): Kind {
     length: 0.3,
     breadth: 0.1,
     size: [0.92, 1.06],
+    aloft: 1,
     wades: 0.12,
     swims: 0,
     draws: 0.74,

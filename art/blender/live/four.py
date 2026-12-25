@@ -332,7 +332,7 @@ class Four:
         p.move(z=(-0.022 + w['bounce'] * wave(t, leap)) * self.h)
         pitch = 4.8 * wave(t, fore + 0.02)                      # nose down while the forelegs bear
         p.turn('root', down=pitch - 3.0 * swing).turn('chest', down=3.6 * swing - 0.35 * pitch)
-        self.stride(p, t, g, w['run'], w['high'], w['wrist'] * 1.55, scapula=0.26, roll=0.5)
+        self.stride(p, t, g, w['run'], w['high'], w['wrist'] * 1.55, scapula=0.26, roll=w.get('roll', 0.5))
         self.carry(p, w['head'] + 13 + 5 * wave(t, fore + 0.05), 1 + 5 * wave(t, fore + 0.1))
         for s, q in (('R', 1), ('L', -1)):
             p.turn('ear' + s, right=q * 30, down=6 * swing)

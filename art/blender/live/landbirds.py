@@ -14,7 +14,7 @@ from .kit import body
 DOVE = Bird('dove', 0.16, joints=dict(
     root=(-0.05, 0.500), hip=(0.020, 0.420), ankle=(-0.060, 0.170), toes=(0.0, 0.030), claw=(0.170, 0.0),
     neck=(0.260, 0.620), mid=(0.330, 0.720), nape=(0.330, 0.835), head=(0.375, 0.915), beak=(0.465, 0.905), tip=(0.580, 0.865), tail=(-0.450, 0.420), rump=(-0.95, 0.30), wing=(0.18, 0.600)),
-    wide=0.105, ways=dict(walk=1.0, run=1.7, hop=1.3, lift=0.14, bob=1.0, waddle=4.0, folds=50.0, dip=30.0))
+    wide=0.105, ways=dict(walk=0.90, run=1.30, hop=1.2, lift=0.11, bob=1.0, waddle=4.0, folds=50.0, dip=30.0))
 DOVE.module = __name__
 DOVE.acts('stand alert walk run hop peck preen sleep call drink')
 DOVE.rig.acts['probe'] = DOVE.rig.acts['peck']

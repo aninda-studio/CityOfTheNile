@@ -198,12 +198,14 @@ class Paw(Four):
         land = bump(t, 0.72, 0.16)
         p.move(x=-0.03 * crouch * h, z=(0.52 * air - 0.14 * crouch - 0.07 * land) * h)
         p.turn('root', down=pitch * 0.75 + 7 * land).turn('chest', down=pitch * 0.25 + 9 * land)
-        if air > 0.04:
-            for s in 'RL':
-                p.turn('arm' + s, down=-46 * air).turn('fore' + s, down=26 * air).turn('shin' + s, down=24 * air * (1 - k)).turn('hoof' + s, down=18 * air)
-                p.turn('thigh' + s, down=26 * air * (1.2 - k)).turn('shank' + s, down=-8 * air).turn('cannon' + s, down=16 * air).turn('foot' + s, down=30 * air)
+        if air:
+            # the paws are drawn up under the body as far as shoulder and hip have risen, and come down where they stood
+            for foot, joint, tuck, ahead in (('hoof', 'arm', 0.10, 0.12), ('foot', 'thigh', 0.06, -0.10)):
+                for s in 'RL':
+                    up = (p.world(joint + s)[1] - self.rig[joint + s]) / h
+                    self.foot(p, foot + s, x=0.03 + (up[0] + ahead) * air, z=max(0.010, up[2] + tuck * air), tip=24 * air)
         else:
-            self.plant(p, {'footR': (0.02, 0), 'footL': (-0.03, 0), 'hoofR': (0.03, 0), 'hoofL': (0.03, 0)})
+            self.plant(p, {foot + s: (0.03, 0) for foot in ('hoof', 'foot') for s in 'RL'})
         self.carry(p, 10 * crouch + 30 * land + 12 * air, 8 * crouch + 44 * land + 26 * air * max(0, k if air else 0))
         for i, bone in enumerate(self.tail):
             p.turn(bone, down=(26 * air if i == 0 else 4 * air))

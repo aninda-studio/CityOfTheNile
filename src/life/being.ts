@@ -47,8 +47,10 @@ export class Being {
   readonly dice: Dice;
   readonly temper: Temper;
   readonly needs: Needs;
-  /** Its size against the model, and its own pace on level ground, tiles a second. */
+  /** Its size against the model of the ground, and its own pace on level ground, tiles a second. */
   size: number;
+  /** Its size against the body it has at this moment, which for a bird on the wing is another one. */
+  scale: number;
   pace: number;
   /** Which name it has in its company: `cow`, `herdsman`, `mother`; and the how-manieth of these it is. */
   readonly role: string;
@@ -130,6 +132,8 @@ export class Being {
   aimZ = 0;
   aimIn = 0;
   readonly rank: number;
+  /** Its size against a middling one of its kind. */
+  private readonly grown: number;
 
   constructor(
     /** For a tap and for the card: above 0, never the same twice. */
@@ -147,6 +151,8 @@ export class Being {
     this.needs = new Needs(seed);
     const [small, large] = kind.size;
     this.size = small + (large - small) * Math.max(0, Math.min(1, 0.5 + lean(seed, 3) * 0.22));
+    this.scale = this.size;
+    this.grown = (2 * this.size) / (small + large);
     this.pace = kind.pace * (1 + lean(seed, 4) * 0.12);
     this.rank = scatter(seed, 5);
     this.clock = company.clock;
@@ -158,16 +164,16 @@ export class Being {
   }
 
   get length(): number {
-    return this.kind.length * this.size;
+    return this.kind.length * this.grown;
   }
 
   get breadth(): number {
-    return this.kind.breadth * this.size;
+    return this.kind.breadth * this.grown;
   }
 
   /** A number that says how much room it is given: half its length and half its breadth, taken together. */
   get room(): number {
-    return (this.kind.length + this.kind.breadth) * 0.25 * this.size;
+    return (this.kind.length + this.kind.breadth) * 0.25 * this.grown;
   }
 
   distanceTo(x: number, y: number): number {
@@ -203,6 +209,7 @@ export class Being {
     if (body !== this.body) {
       // Another body has other bones: there is nothing to go over from.
       this.body = body;
+      this.scale = body?.name.endsWith(WING) ? this.size * this.kind.aloft : this.size;
       this.from = act;
       this.mix = 0;
     } else if (act !== this.act) {

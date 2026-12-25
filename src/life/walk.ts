@@ -176,7 +176,7 @@ function gait(me: Being, covered: number, dt: number, ids: Ids): void {
   }
   me.doAct(movingAct(me), ids);
   const { stride, ms } = me.act;
-  if (stride > 0) me.phase = (me.phase + Math.max(covered, shuffled) / (stride * me.size)) % 1;
+  if (stride > 0) me.phase = (me.phase + Math.max(covered, shuffled) / (stride * me.scale)) % 1;
   else if (ms > 0) me.phase = (me.phase + (dt * 1000) / ms) % 1;
 }
 
@@ -220,7 +220,7 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
     me.mix = Math.max(0, me.mix - dt / BLEND);
     const { ms, stride } = me.from;
     // The step that is being left goes on with the ground still covered.
-    if (stride > 0) me.fromPhase = (me.fromPhase + (me.speed * dt) / (stride * me.size)) % 1;
+    if (stride > 0) me.fromPhase = (me.fromPhase + (me.speed * dt) / (stride * me.scale)) % 1;
     else if (ms > 0 && !me.from.once) me.fromPhase = (me.fromPhase + (dt * 1000) / ms) % 1;
   }
   const { kind } = me;
@@ -241,7 +241,7 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
 export function sinking(me: Being, land: Land): number {
   if (me.door || me.z > 0) return 0;
   const depth = land.depthAt(me.x, me.y);
-  const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.size;
+  const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.scale;
   // Gone under the water, or down into its hole.
   if (me.actName === 'under') return height * 1.1;
   if (depth <= me.kind.wades) return depth;
@@ -346,6 +346,6 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
       me.claimY = me.y;
     }
     // A step to the side is a step too.
-    if (me.act.stride > 0) me.phase = (me.phase + far / (me.act.stride * me.size)) % 1;
+    if (me.act.stride > 0) me.phase = (me.phase + far / (me.act.stride * me.scale)) % 1;
   }
 }

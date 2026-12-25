@@ -151,7 +151,7 @@ class Crawl(Four):
         swing = w['sway']
         p.move(z=-0.03 * self.h, y=0.02 * self.h * math.sin(math.tau * t))
         p.turn('root', right=swing * wave(t, 0.0), over=2 * math.sin(math.tau * t)).turn('chest', right=-swing * 1.9 * wave(t, 0.0), over=-3 * math.sin(math.tau * t))
-        self.stride(p, t, gaits.even(gaits.WALK, self.ALL['walk'][0]), w['walk'] * share, w['lift'], 0, scapula=0.0)
+        self.stride(p, t, gaits.even(gaits.WALK, self.ALL['walk'][0]), w['walk'] * share, w['lift'], 0, scapula=0.0, roll=w.get('roll', 0.5))
         p.turn('neck', right=swing * 0.55 * wave(t, 0.05)).turn('nape', right=swing * 0.45 * wave(t, 0.08))
         self.wag(p, t + 0.42, swing * 1.9)
 
@@ -161,7 +161,7 @@ class Crawl(Four):
         swing = w['sway'] * 1.25
         p.move(z=0.04 * self.h)
         p.turn('root', right=swing * wave(t, 0.0)).turn('chest', right=-swing * 1.9 * wave(t, 0.0))
-        self.stride(p, t, gaits.even(gaits.TROT, self.ALL['run'][0]), w['run'], w['high'], 0, scapula=0.0, roll=0.4)
+        self.stride(p, t, gaits.even(gaits.TROT, self.ALL['run'][0]), w['run'], w['high'], 0, scapula=0.0, roll=w.get('roll', 0.5))
         p.turn('neck', right=swing * 0.5 * wave(t, 0.05)).turn('nape', right=swing * 0.4 * wave(t, 0.08))
         self.wag(p, t + 0.42, swing * 2.0)
 
@@ -216,7 +216,7 @@ class Crawl(Four):
         self.wag(p, t, 3.5, late=0.16)
 
 
-Crawl.ALL = Four.ALL | dict(float=(6, 4600), graze=(8, 2600), lie=(4, 4600))
+Crawl.ALL = Four.ALL | dict(walk=(16, 0), run=(14, 0), float=(6, 4600), graze=(8, 2600), lie=(4, 4600))
 
 CROC = Crawl('crawler', 0.45, joints=dict(
     hip=(-1.25, 0.50), stifle=(-1.00, 0.43), hock=(-1.26, 0.23), heel=(-1.30, 0.075), toeB=(-1.10, 0.0),
@@ -224,7 +224,7 @@ CROC = Crawl('crawler', 0.45, joints=dict(
     croup=(-1.20, 0.76), waist=(-0.08, 0.52), neck=(1.25, 0.50), nape=(1.52, 0.50), poll=(1.78, 0.50), chin=(1.84, 0.40), nose=(2.98, 0.34),
     tail=[(-1.62, 0.50), (-2.35, 0.40), (-3.00, 0.28), (-3.55, 0.17)]),
     wide=dict(hip=0.20, hind=0.50, shoulder=0.21, fore=0.49, ear=0.10),
-    ways=dict(walk=1.20, run=1.75, lift=0.16, high=0.20, sway=8.0, tip=24, lie=0.215))
+    ways=dict(walk=1.20, run=1.75, lift=0.16, high=0.20, sway=8.0, tip=12, lie=0.215))
 CROC.module = __name__
 CROC.acts('stand alert walk run graze lie swim float')
 
@@ -305,7 +305,7 @@ def monitor(b):
     b.paint(2, lambda p: (p[:, 2] < 0.36 * h) & (p[:, 0] < 1.9 * h) & (p[:, 0] > -1.3 * h) & (np.abs(p[:, 1]) < 0.2 * h))
 
 
-@body(CROC.rig, 'lizard', near=300, far=100)
+@body(CROC.rig, 'lizard', near=300, far=0)
 def lizard(b):
     """Agama and skink of walls and stones."""
     f, h = CROC, CROC.h

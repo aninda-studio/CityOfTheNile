@@ -15,11 +15,11 @@ from .waders import HERON_UP
 
 
 class Fowl(Bird):
-    MOMENTS = Bird.MOMENTS | dict(dabble=(10, 2600), doze=(4, 4400), graze=(10, 1500))
+    MOMENTS = Bird.MOMENTS | dict(dabble=(12, 3000), doze=(4, 4400), graze=(10, 1500))
 
     def do_doze(self, p, t):
-        """Afloat, the bill laid back under the feathers of the shoulder."""
-        self.do_float(p, t)
+        """Afloat, the bill laid back under the feathers of the shoulder; the feet hardly stir."""
+        self.do_float(p, t, paddle=0.12)
         self.laid_back(p, t)
 
     def laid_back(self, p, t):
@@ -43,7 +43,7 @@ class Fowl(Bird):
 
     def do_dabble(self, p, t):
         """Tips over in the water: head and neck below, the tail to the sky, the feet hold the balance."""
-        over = ease(t, 0.06, 0.24) * (1 - ease(t, 0.76, 0.94))
+        over = ease(t, 0.02, 0.36) * (1 - ease(t, 0.62, 0.98))
         self.do_float(p, t)
         p.turn('root', down=74 * over).move(z=0.02 * over * self.h, x=0.05 * over * self.h)
         p.turn('neck', down=26 * over).turn('mid', down=20 * over).turn('nape', down=10 * over).turn('head', down=-10 * over)
@@ -52,7 +52,7 @@ class Fowl(Bird):
 DUCK = Fowl('duck', 0.35, joints=dict(
     root=(-0.05, 0.440), hip=(0.030, 0.360), ankle=(-0.030, 0.150), toes=(0.0, 0.028), claw=(0.150, 0.0),
     neck=(0.340, 0.520), mid=(0.445, 0.620), nape=(0.415, 0.790), head=(0.455, 0.915), beak=(0.540, 0.905), tip=(0.735, 0.850), tail=(-0.520, 0.470), rump=(-0.80, 0.50), wing=(0.20, 0.560)),
-    wide=0.115, ways=dict(walk=0.85, run=1.5, lift=0.12, bob=0.25, waddle=6.5, folds=50.0, dip=20.0, squat=0.20))
+    wide=0.115, ways=dict(walk=0.75, run=1.05, lift=0.10, bob=0.25, waddle=6.5, folds=50.0, dip=20.0, squat=0.20))
 DUCK.module = __name__
 DUCK.acts('stand alert walk run peck graze preen sleep float dabble doze drink')
 DUCK.rig.acts['probe'] = DUCK.rig.acts['peck']
@@ -95,6 +95,7 @@ def goose_(b, f=DUCK):
 
 
 body(DUCK.rig, 'goose', near=360, far=110)(goose_)
+body(DUCK.rig, 'gosling', near=360, far=110)(goose_)          # a third of the size, in yellow down
 
 
 @body(DUCK.rig, 'nilegoose', near=380, far=120)
@@ -120,7 +121,7 @@ def pelican(b):
 SHAG = Bird('shag', 0.65, joints=dict(
     root=(-0.06, 0.330), hip=(0.000, 0.240), ankle=(-0.040, 0.110), toes=(0.0, 0.020), claw=(0.090, 0.0),
     neck=(0.080, 0.560), mid=(0.140, 0.660), nape=(0.105, 0.800), head=(0.130, 0.920), beak=(0.175, 0.925), tip=(0.275, 0.905), tail=(-0.180, 0.160), rump=(-0.30, 0.06), wing=(0.035, 0.540)),
-    wide=0.065, ways=dict(walk=0.40, run=0.7, lift=0.10, bob=0.1, waddle=8.0, folds=40.0, dip=26.0))
+    wide=0.065, ways=dict(walk=0.34, run=0.46, lift=0.07, bob=0.1, waddle=8.0, folds=40.0, dip=26.0))
 SHAG.module = __name__
 SHAG.acts('alert walk run preen peck')
 
@@ -248,6 +249,7 @@ COATS = {
     # head, neck and body, wings, bill and legs, brow and under the tail
     'goose': [dict(name='white-fronted', colours=['#85755f', '#6b5c4b', '#c07a35', '#d6cebc'], pied=0, common=0.55, missions=ALWAYS),
               dict(name='greylag', colours=['#8f8472', '#75695a', '#c08d78', '#cfc7b6'], pied=0, common=0.45, missions=ALWAYS)],
+    'gosling': one('down', '#b8a560', '#8d7f4d', '#6a6254', '#c9ba80'),
     'nilegoose': one('buff', '#b09672', '#3b3a31', '#b9776c', '#e2dbca'),
     # body, flight feathers, bill, pouch
     'pelican': [dict(name='white', colours=['#e8ded0', '#2a2828', '#a99667', '#d0a03c'], pied=0, common=0.75, missions=ALWAYS),

@@ -29,7 +29,7 @@ def points(rig):
 
 
 class Bird:
-    MOMENTS = dict(stand=(8, 5600), alert=(5, 2400), walk=(12, 0), run=(10, 0), hop=(8, 0), peck=(14, 1300), probe=(10, 1700), preen=(8, 1900), sleep=(4, 4200), float=(6, 3600), call=(8, 1800), drink=(16, 3200))
+    MOMENTS = dict(stand=(8, 5600), alert=(5, 2400), walk=(12, 0), run=(10, 0), hop=(8, 0), peck=(14, 1300), probe=(10, 1700), preen=(8, 1900), sleep=(4, 4200), float=(8, 3600), call=(8, 1800), drink=(16, 3200))
 
     def __init__(self, name, height, joints=None, wide=0.055, ways=None, group='beasts'):
         self.h, self.name, self.wide = height * METRE, name, wide
@@ -198,7 +198,7 @@ class Bird:
 
     def do_peck(self, p, t):
         """Picks from the ground: down in a flash, up, a look."""
-        down = ease(t, 0.14, 0.42) * (1 - ease(t, 0.54, 0.86))
+        down = ease(t, 0.06, 0.42) * (1 - ease(t, 0.52, 0.94))
         self.feeding(p, down, self.j['hip'][0] + 0.42, 8 + 46 * down)
 
     def feeding(self, p, down, far, steep, deep=0.0, y=0.0):
@@ -239,12 +239,12 @@ class Bird:
         p.turn('neck', down=-10, right=20)
         self.head(p, j['wing'][0] + 0.02, j['root'][1] + 0.17, 14, y=0.035, right=170, pole=(1, -0.3, 0.6))
 
-    def do_float(self, p, t):
-        """On the water, which lies at the height of the feet's rest less `sunk`: rocks a little, the legs paddle below."""
+    def do_float(self, p, t, paddle=1.0):
+        """On the water: rocks a little, the legs paddle below."""
         p.turn('root', down=1.5 * wave(t), over=1.5 * math.sin(math.tau * t))
         for s, late in (('R', 0), ('L', 0.5)):
             a = math.tau * (t - late)
-            self.foot(p, s, 0.10 * math.cos(a) - 0.05, 0, 0.12 + 0.04 * math.sin(a), 30 + 25 * math.sin(a))
+            self.foot(p, s, 0.075 * paddle * math.cos(a) - 0.05, 0, 0.12 + 0.03 * paddle * math.sin(a), 30 + 20 * paddle * math.sin(a))
         x, z = self.rest()
         self.head(p, x - 0.02, z - 0.02, 2, right=10 * math.sin(math.tau * t))
 

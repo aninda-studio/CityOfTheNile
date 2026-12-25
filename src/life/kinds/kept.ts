@@ -181,13 +181,22 @@ export const KEPT: readonly Kind[] = [
     wades: 0.03,
     shy: [0.9, 0.42, 0.25],
   }),
-  dog({ name: 'dog' }),
+  dog({ name: 'dog', size: [0.9, 1.08] }),
+  // The small short-legged dog that lives beside the others from about 1900 BC on.
+  dog({
+    name: 'cur',
+    bodies: ['cur', 'dog'],
+    length: m(0.45),
+    breadth: 0.038,
+    size: [0.64, 0.74],
+    wades: 0.05,
+  }),
   dog({
     name: 'hound',
     bodies: ['hound', 'dog'],
     gaits: gaits(1.15, 2.6, 15),
     length: m(0.85),
-    size: [0.95, 1.05],
+    size: [0.98, 1.2],
     wades: 0.1,
   }),
   dog({
@@ -218,14 +227,15 @@ export const KEPT: readonly Kind[] = [
     scares: 0.45,
     shy: [1.4, 0.65, 0.35],
   }),
-  fowl({ name: 'goose', shy: [0.9, 0.45, 0.2] }),
+  fowl({ name: 'goose', size: [1.2, 1.36], shy: [0.9, 0.45, 0.2] }),
   fowl({
     name: 'gosling',
+    bodies: ['gosling', 'goose'],
     pace: mps(0.6),
     turn: 5,
     length: m(0.16),
     breadth: 0.018,
-    size: [0.8, 1.2],
+    size: [0.28, 0.42],
     wades: 0.01,
   }),
   fowl({ name: 'yardduck', bodies: ['duck'], pace: mps(0.3), length: m(0.55), breadth: 0.045 }),
@@ -238,6 +248,7 @@ export const KEPT: readonly Kind[] = [
     breadth: 0.06,
     wades: 0.07,
     shy: [0.6, 0.22, 0],
+    size: [1, 1.12],
   }),
   // Kept desert beasts are led, or stand at a manger: they are used to people.
   beast({
@@ -248,6 +259,7 @@ export const KEPT: readonly Kind[] = [
     length: m(1.7),
     breadth: 0.1,
     shy: [0.7, 0.22, 0],
+    size: [2, 2.2],
   }),
   beast({
     name: 'pen-ibex',
@@ -257,6 +269,7 @@ export const KEPT: readonly Kind[] = [
     length: m(1.25),
     breadth: 0.08,
     shy: [0.7, 0.22, 0],
+    size: [1.08, 1.3],
   }),
   beast({
     name: 'pen-gazelle',
@@ -277,6 +290,7 @@ export const KEPT: readonly Kind[] = [
     length: m(0.5),
     breadth: 0.035,
     shy: [0.8, 0.22, 0],
+    size: [0.45, 0.67],
   }),
   beast({
     name: 'baboon',
@@ -299,6 +313,7 @@ export const KEPT: readonly Kind[] = [
     breadth: 0.12,
     wades: 0.16,
     shy: [1, 0.35, 0],
+    size: [1.08, 1.18],
   }),
   // The caged turtle doves are let out only as birds of the loft.
   beast({

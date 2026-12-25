@@ -4,6 +4,8 @@
 // table. How near they let a man come is given there for the shy birds of present-day Europe; before the dams, where
 // nobody shot them, "many let a man come within a few steps", so two thirds of it are taken here, and
 // never more than a small map can hold. How much of a flight is a glide, and how sharply they turn: [guess].
+// Cousins share a skeleton (art/blender/live/{birds,waders,waterfowl,landbirds,hunters}.py), so their sizes are
+// given against the bird it was made for: standing height on the ground, length and breadth of the wings in the air.
 import { beast, type Kind, mps, wings } from './kind';
 
 const m = (metres: number): number => metres / 4.6;
@@ -33,7 +35,9 @@ interface Bird {
   /** It hops, or runs in short dashes, instead of walking. */
   gait?: string;
   bodies?: readonly string[];
+  /** Smallest and largest against the model on the ground, and the model in the air against that. */
   size?: readonly [number, number];
+  aloft?: number;
 }
 
 function bird(name: string, told: Bird): Kind {
@@ -57,6 +61,7 @@ function bird(name: string, told: Bird): Kind {
     length: m(long * 0.8),
     breadth: m(long * 0.22),
     size: told.size ?? [0.94, 1.06],
+    aloft: told.aloft ?? 1,
     wades: m(wades),
     swims: mps(swims),
     draws: 0.26,
@@ -99,7 +104,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 30,
     wades: 0.14,
     bodies: ['glossyibis', 'ibis'],
-    size: [0.74, 0.84],
+    size: [0.71, 0.79],
+    aloft: 1.05,
   }),
   bird('hermitibis', {
     long: 0.75,
@@ -111,6 +117,8 @@ export const BIRDS: readonly Kind[] = [
     bar: 3,
     shy: 30,
     wades: 0.1,
+    size: [0.87, 0.97],
+    aloft: 1.15,
   }),
   bird('egret', {
     long: 0.52,
@@ -123,6 +131,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 7,
     wades: 0.14,
     high: 1.8,
+    size: [0.66, 0.74],
+    aloft: 0.77,
   }),
   bird('heron', {
     long: 0.97,
@@ -145,6 +155,8 @@ export const BIRDS: readonly Kind[] = [
     glide: 0.08,
     shy: 15,
     wades: 0.14,
+    size: [0.42, 0.47],
+    aloft: 1.31,
   }),
   bird('stork', {
     long: 1.12,
@@ -175,7 +187,8 @@ export const BIRDS: readonly Kind[] = [
     wades: 0.34,
     climb: 1.4,
     high: 5,
-    bodies: ['blackstork', 'stork'],
+    bodies: ['blackstork'],
+    size: [0.86, 0.95],
   }),
   bird('saddlebill', {
     long: 1.45,
@@ -190,6 +203,8 @@ export const BIRDS: readonly Kind[] = [
     wades: 0.45,
     climb: 1.4,
     high: 4,
+    size: [1.3, 1.46],
+    aloft: 0.98,
   }),
   bird('spoonbill', {
     long: 0.91,
@@ -202,6 +217,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 80,
     wades: 0.25,
     high: 3,
+    size: [0.66, 0.73],
+    aloft: 1.09,
   }),
   bird('flamingo', {
     long: 1.14,
@@ -213,6 +230,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 200,
     wades: 0.6,
     high: 4,
+    size: [1.14, 1.27],
+    aloft: 0.765,
   }),
   bird('avocet', {
     long: 0.43,
@@ -224,6 +243,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 80,
     wades: 0.12,
     agile: 1.6,
+    size: [0.305, 0.34],
+    aloft: 1.22,
   }),
   bird('crane', {
     long: 1.17,
@@ -238,6 +259,8 @@ export const BIRDS: readonly Kind[] = [
     wades: 0.34,
     climb: 2,
     high: 5,
+    size: [1, 1.13],
+    aloft: 1.03,
   }),
 
   // --- on the water
@@ -280,6 +303,8 @@ export const BIRDS: readonly Kind[] = [
     swims: 0.35,
     high: 1.2,
     climb: 2,
+    size: [0.76, 0.84],
+    aloft: 0.94,
   }),
   bird('moorhen', {
     long: 0.36,
@@ -293,7 +318,8 @@ export const BIRDS: readonly Kind[] = [
     high: 0.6,
     climb: 2,
     bodies: ['moorhen', 'coot'],
-    size: [0.8, 0.9],
+    size: [0.68, 0.75],
+    aloft: 0.84,
   }),
   bird('pelican', {
     long: 1.52,
@@ -309,6 +335,8 @@ export const BIRDS: readonly Kind[] = [
     swims: 0.5,
     climb: 1.4,
     high: 3,
+    size: [2.55, 2.88],
+    aloft: 0.6,
   }),
   bird('cormorant', {
     long: 0.91,
@@ -322,6 +350,7 @@ export const BIRDS: readonly Kind[] = [
     swims: 0.6,
     climb: 2,
     high: 0.9,
+    aloft: 1.55,
   }),
   bird('wildgoose', {
     long: 0.71,
@@ -336,7 +365,8 @@ export const BIRDS: readonly Kind[] = [
     climb: 3,
     high: 6,
     bodies: ['wildgoose', 'goose'],
-    size: [0.88, 0.98],
+    size: [1.2, 1.36],
+    aloft: 1.02,
   }),
   bird('nilegoose', {
     long: 0.66,
@@ -349,6 +379,8 @@ export const BIRDS: readonly Kind[] = [
     swims: 0.45,
     climb: 3,
     high: 3,
+    size: [1.25, 1.39],
+    aloft: 0.91,
   }),
 
   // --- small ones on open ground
@@ -364,6 +396,8 @@ export const BIRDS: readonly Kind[] = [
     wades: 0.06,
     gait: 'run',
     climb: 4,
+    size: [1.38, 1.52],
+    aloft: 0.83,
   }),
   bird('northlapwing', {
     long: 0.31,
@@ -377,6 +411,8 @@ export const BIRDS: readonly Kind[] = [
     gait: 'run',
     climb: 4,
     bodies: ['northlapwing', 'lapwing'],
+    size: [1.38, 1.52],
+    aloft: 0.83,
   }),
   bird('plover', {
     long: 0.22,
@@ -391,6 +427,8 @@ export const BIRDS: readonly Kind[] = [
     gait: 'run',
     climb: 4,
     high: 0.7,
+    size: [0.93, 1.03],
+    aloft: 0.83,
   }),
   bird('wagtail', {
     long: 0.18,
@@ -405,6 +443,7 @@ export const BIRDS: readonly Kind[] = [
     gait: 'run',
     climb: 5,
     high: 1.2,
+    size: [0.62, 0.68],
   }),
   bird('lark', {
     long: 0.17,
@@ -419,6 +458,7 @@ export const BIRDS: readonly Kind[] = [
     gait: 'run',
     climb: 4,
     high: 1.4,
+    size: [0.71, 0.79],
   }),
   bird('quail', {
     long: 0.19,
@@ -432,6 +472,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 3,
     climb: 5,
     high: 0.35,
+    size: [0.87, 0.97],
+    aloft: 0.87,
   }),
   bird('sandgrouse', {
     long: 0.3,
@@ -444,6 +486,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 40,
     climb: 5,
     high: 3,
+    size: [1.02, 1.13],
+    aloft: 1.02,
   }),
 
   // --- about people
@@ -459,6 +503,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 20,
     climb: 3,
     high: 1.4,
+    size: [1.09, 1.21],
+    aloft: 0.91,
   }),
   bird('dove', {
     long: 0.27,
@@ -485,6 +531,8 @@ export const BIRDS: readonly Kind[] = [
     gait: 'hop',
     climb: 5,
     high: 1.1,
+    size: [0.67, 0.75],
+    aloft: 0.9,
   }),
   bird('crow', {
     long: 0.46,
@@ -498,6 +546,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 13,
     climb: 3,
     high: 2.4,
+    size: [1.83, 2.01],
+    aloft: 0.4,
   }),
   bird('raven', {
     long: 0.57,
@@ -512,7 +562,8 @@ export const BIRDS: readonly Kind[] = [
     climb: 3,
     high: 4,
     bodies: ['raven', 'crow'],
-    size: [1.18, 1.3],
+    size: [2.28, 2.52],
+    aloft: 0.396,
   }),
 
   // --- those that keep to the air
@@ -543,6 +594,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 30,
     climb: 1.6,
     high: 5,
+    size: [1.24, 1.36],
+    aloft: 0.883,
   }),
   bird('griffon', {
     long: 0.98,
@@ -557,6 +610,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 60,
     climb: 1.4,
     high: 8,
+    size: [1.85, 2.05],
+    aloft: 0.835,
   }),
   bird('falcon', {
     long: 0.34,
@@ -569,6 +624,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 25,
     climb: 3,
     high: 3.2,
+    size: [0.68, 0.8],
+    aloft: 0.81,
   }),
   bird('swallow', {
     long: 0.18,
@@ -581,6 +638,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 8,
     climb: 5,
     high: 1.2,
+    size: [0.59, 0.65],
+    aloft: 1.61,
   }),
   bird('swift', {
     long: 0.165,
@@ -593,6 +652,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 4,
     climb: 5,
     high: 6,
+    size: [0.57, 0.63],
+    aloft: 1.55,
   }),
   bird('beeeater', {
     long: 0.28,
@@ -605,6 +666,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 10,
     climb: 4,
     high: 1.6,
+    size: [0.87, 0.97],
+    aloft: 1.69,
   }),
   bird('kingfisher', {
     long: 0.29,
@@ -616,6 +679,8 @@ export const BIRDS: readonly Kind[] = [
     shy: 10,
     climb: 4,
     high: 1.1,
+    size: [1.13, 1.27],
+    aloft: 0.875,
   }),
   bird('owl', {
     long: 0.34,
@@ -628,5 +693,7 @@ export const BIRDS: readonly Kind[] = [
     shy: 12,
     climb: 3,
     high: 1.8,
+    size: [0.7, 0.78],
+    aloft: 0.81,
   }),
 ];
