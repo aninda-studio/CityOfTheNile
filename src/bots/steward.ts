@@ -728,13 +728,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   function crewsEat(): number {
     let asked = 0;
     for (const b of worksUnderWay()) asked += see.ctx.content.monuments[b.type]?.maxWorkers ?? 0;
-    const V = process.env.V ?? 'a';
-    let crew = Math.min(asked, see.hud.workers * CREW_SHARE);
-    if (V === 'b') {
-      const d = see.s.labour.demand;
-      crew = Math.min(asked, Math.max(0, see.hud.workers - d.services - d.crafts - (d.food - see.s.labour.farmHands)));
-    }
-    if (V === 'c') crew = Math.min(asked, Math.max(0, see.hud.workers - 60) * CREW_SHARE);
+    const crew = Math.min(asked, see.hud.workers * CREW_SHARE);
     const bakery = see.def('bakery').production;
     const grainPerRation = (bakery?.inputs?.grain ?? 1) / (bakery?.outputs.rations ?? 1);
     return crew * K.rationsPerWorksDay * K.seasonDays * grainPerRation;

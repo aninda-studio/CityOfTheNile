@@ -130,13 +130,7 @@ function checkPlayable(map: MapState, p: MapGenParams, label: string): void {
   // Enough black land that floods in an ordinary year.
   const watered = count(map, (i) => map.terrain[i] === Terrain.Soil && ordinary[i] === 1);
   const asked = (p.plainWest + p.plainEast) * map.h;
-  // Reeds that the valley was asked to have stand at the desert's foot, where black land would
-  // otherwise be flooded. On the narrowest plain (eight tiles, three of them bank) one tile of reeds
-  // is a fifth of the basin, and with the flood channels and the narrowing of the plain along its
-  // length that left 38% of the plain watered in two valleys of 73,000: so the bound falls from two
-  // fifths with no marsh to a third with as much as can be asked for.
-  const leastWatered = 0.4 - 0.07 * Math.min(1, Math.max(0, p.marsh));
-  expect(watered, `${label}: soil flooded at 16 cubits`).toBeGreaterThan(asked * leastWatered);
+  expect(watered, `${label}: soil flooded at 16 cubits`).toBeGreaterThan(asked * 0.4);
   // On the narrowest plains the bank, which an ordinary flood leaves dry, is half the width.
   if (p.shape !== 'lake')
     expect(watered / soil, `${label}: share of soil flooded at 16`).toBeGreaterThan(0.45);
@@ -854,10 +848,9 @@ describe('any sensible parameters', () => {
 
 describe('valleys that the property once failed', () => {
   // Found by running the property above over 73,000 valleys (two failures): the narrowest plain the
-  // property allows, with as much marsh as can be asked for. Both have water, a river that runs
-  // unbroken and several hundred tiles to sow; what failed was the bound on watered land, which did
-  // not allow for the reeds asked for. The generator was left as it is: keeping reeds off narrow
-  // basins would have changed the land of eight missions.
+  // property allows, with reeds asked for along the whole of it. One tile of reeds is a fifth of so
+  // narrow a basin, and only 38% of the plain was left to the flood. The generator now stops short of
+  // the whole length on a narrow plain (`marshShare`); no shipped valley asks for as much.
   const found: [MapGenParams, number][] = [
     [
       {
@@ -901,7 +894,7 @@ describe('valleys that the property once failed', () => {
     ],
   ];
 
-  it.each(found)('are playable by the rule as it now stands (%#)', (p, seed) => {
+  it.each(found)('are playable now (%#)', (p, seed) => {
     checkPlayable(generateMap(p, seed), p, JSON.stringify({ p, seed }));
   });
 });

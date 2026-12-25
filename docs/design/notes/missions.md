@@ -295,6 +295,23 @@ Not done: the steward cannot close workplaces to free hands for the builders aft
 - How the three valleys look in the menu, and how long the largest takes to draw on a phone.
 - The valleys were played for ten years on standard and fifteen on hard. A royal city (1,400 people and prestige 3,500) was not reached by the steward in that time.
 
+## 11. After the loose ends of the rules (25 December 2026)
+
+The steward's present results, in place of the days given above. "Won" is year and day. Missions 1, 2 and 7 and the others on gentle and standard are from the test suite; missions 3, 4, 5, 6 and 8 on hard from the same steward in a separate game.
+
+| Mission | Gentle | Standard | Hard |
+|---|---|---|---|
+| 1 | 4, 1 | 4, 1 | 4, 1 |
+| 2 | 3, 73 | 4, 117 | 4, 118 |
+| 3 | 4, 106 | 5, 56 | 5, 25 |
+| 4 | 4, 311 | 6, 22 | 6, 283 |
+| 5 | 6, 349 | 7, 75 | 8, 282 |
+| 6 | 11, 1 | 11, 1 | 11, 1 |
+| 7 | 3, 247 | 4, 251 | 4, 256 |
+| 8 | 8, 14 | 8, 84 | 8, 14 |
+
+No mission's numbers were retuned: goals, stores, floods and maps are as they were. Three missions have tutorial steps of the new kind `placed` (m3 walls, m4 site, m8 temple and obelisks), and the three free valleys carry `maatNeverLoses`. The steward's own changes are in `balance.md`, same date.
+
 ## Progress
 
 Missions 5 and 6 (second attempt, 24 December 2026). One line for each finished step.

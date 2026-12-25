@@ -164,3 +164,9 @@ I drew generated valleys with the game's own renderer (development mission, the 
 - **`src/dev/fixture.ts`** is mine only where a removal forced a change: its land is still the old shape (rising from the river to the desert). Whoever owns the pictures should rebuild it on `generateLand`.
 - **`scripts/dev/shot-render.mjs`**: draw a generated map as well as the fixture; take the port from an argument (5179 is written in); remove the `lens-fertility` shot (the lens is gone).
 - **`tests/unit/app/session.test.ts`, "takes back a painting"** (line 602): it expects the tile to carry nothing after the undo. The spot it finds now lies in a grove on the bank, so the undo rightly puts the trees back. Compare with the feature the tile had before the road was painted.
+
+## 25 December 2026: a rare unplayable valley, homes off the water, water for placing
+
+- **The rare failure of "give a playable map".** Found by running the property over 73,000 valleys: two failed, both with plains of eight or nine tiles and reeds asked for along the whole length. A tile of reeds is a fifth of so narrow a basin, and only 38% of the plain was left to the flood (the test asks for 40%). The generator now lays reeds along at most six tenths of a valley whose plains average under ten tiles (`marshShare`). The two valleys are kept as fixed tests. No shipped mission asks for more than half, so none of their maps changed.
+- **Homes one tile back.** `newGame` marks down a spot at the river's edge, or beside the reeds of a channel, by `AT_WATERS_EDGE`, so that a ring of dike has room. Where the bank is too narrow for that, homes still stand at the water.
+- **Water for placing.** A canal is not water for a building made for the river; see `core-rules.md`, same date, 5.

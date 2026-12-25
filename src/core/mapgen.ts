@@ -295,6 +295,20 @@ function layBands(lay: Layout): void {
   }
 }
 
+/** Plains narrower than this on average are narrow: a tile of reeds there is a fifth of the basin. */
+const NARROW_PLAIN = 10;
+/** The most of a narrow valley's length that may carry reeds, whatever the valley asks for. */
+const MARSH_ON_NARROW_PLAIN = 0.6;
+
+/**
+ * The share of the valley's length that gets reeds. A narrow valley asked to be all reeds would keep
+ * too little black land under the flood to feed a town, so there the share stops short of the whole.
+ */
+function marshShare(p: MapGenParams): number {
+  const narrow = (p.plainWest + p.plainEast) / 2 < NARROW_PLAIN;
+  return clamp(p.marsh, 0, narrow ? MARSH_ON_NARROW_PLAIN : 1);
+}
+
 /**
  * Decides where reeds grow: at the desert's foot on each side, and in the middle of a delta's island.
  * Each has its own slow noise along the valley; marsh stands where the noise is lowest, and the cut-off
@@ -306,7 +320,7 @@ function layMarsh(lay: Layout): void {
   const all: number[] = [];
   for (let y = 0; y < p.h; y++) all.push(value(0, y), value(1, y));
   all.sort((a, b) => a - b);
-  const share = clamp(p.marsh, 0, 1);
+  const share = marshShare(p);
   const cut = share <= 0 ? -1 : share >= 1 ? 2 : all[Math.floor(share * all.length)];
   const lanes = [lay.westSide.marsh, lay.eastSide.marsh, lay.islandMarsh[0], lay.islandMarsh[1]];
   lanes.forEach((rows, lane) => {

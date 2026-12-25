@@ -26,7 +26,7 @@ The designer keeps this list. Each line is a change that fell between two packag
 
 - `src/bots/duties.ts`, `src/bots/steward.ts` and `tests/unit/input/placement.test.ts` still named the removed discovery `basinIrrigation` when the land was finished (the test player's engineer may have dealt with the first two).
 - `tests/unit/app/session.test.ts`, "takes back a painting": the spot probably lies in a grove on the bank now, and undo rightly restores the trees. Compare with the feature the tile had before the painting.
-- A building that must stand by water still accepts a dry canal as water (`isWaterSource` in `src/core/commands.ts`). Designer's ruling: a canal is not water for placing. A fishery, a dock and a ferry need the river; reed cutters and papyrus makers need marsh; the nilometer needs the river.
+- A building that must stand by water still accepts a dry canal as water (`isWaterSource` in `src/core/commands.ts`). Designer's ruling: a canal is not water for placing. A fishery, a dock and a ferry need the river; reed cutters and papyrus makers need marsh; the nilometer needs the river. (done, rules package)
 - `docs/design/notes/core-play.md`, line 46, still says dikes and canals need basin irrigation.
 - The fixture of the renderer's development page (`src/dev/fixture.ts`) and `scripts/dev/shot-render.mjs` are being brought up to date by the ground artist (see `art-ground.md`).
 
@@ -50,8 +50,8 @@ The designer keeps this list. Each line is a change that fell between two packag
 
 ## From the test player and the balance (24 December 2026)
 
-- **The "no workers" alert is noise:** it shows on about half the days of the first two years. Raise it only when a workplace has stood short of hands for ten days running, and clear it as soon as it is staffed (designer's ruling).
-- **Granaries:** a town of 500 needs ten. Raise the granary's store room from 600 to 900 (designer's ruling) and adjust the core tests that assume 600 (`c1-village`, `c1-production`); then run the mission tests again.
+- **The "no workers" alert is noise:** it shows on about half the days of the first two years. Raise it only when a workplace has stood short of hands for ten days running, and clear it as soon as it is staffed (designer's ruling). (done, rules package)
+- **Granaries:** a town of 500 needs ten. Raise the granary's store room from 600 to 900 (designer's ruling) and adjust the core tests that assume 600 (`c1-village`, `c1-production`); then run the mission tests again. (done, rules package)
 - **Homes that lose a physician or a court for some weeks each year.** The cause was not confirmed; the suspicion is that flood channels under water cut the bank into islands (a flooded marsh tile costs twelve steps, a flooded road three). Confirm it with a test. If so: the first street that `newGame` lays, the test player and the first mission's guide lay a road across the channel beside the town; the reach lens's hint says that people cross a flooded road slowly and flooded reeds hardly at all.
 - **A building at the water's edge cannot be ringed by a dike.** The placing bar says so when the spot can flood and touches the river ("No room for a dike on the river side"). (done, first integration package)
 - The development valley's bank is two tiles wide and full at about 500 people. It is a test fixture and stays as it is; every shipped valley gives the settlement's side a plain of 20 tiles or more (a crest of four), so that homes can stand one tile back from the water and a dike has room.
@@ -63,7 +63,7 @@ The designer keeps this list. Each line is a change that fell between two packag
 - `scripts/dev/shot-ground.mjs` still starts its server on a fixed port (5181): take the port from an argument, as `shot-render.mjs` now does.
 - The fixture tests in `tests/unit/render` pin exact tile positions; the fixture is now made by the map generator with seed 91, so a change to the generator can move those spots.
 - Under the flood lens the bank reads only as "not reached". Consider a legend line: "pale: stays dry at this height". (done, first integration package)
-- A map test (`c1-mapgen`, "give a playable map") failed once in forty runs of 150 random valleys and could not be made to fail again. If it fails for you, keep the valley's parameters and seed from the message: it is a real, rare fault in the generator.
+- A map test (`c1-mapgen`, "give a playable map") failed once in forty runs of 150 random valleys and could not be made to fail again. If it fails for you, keep the valley's parameters and seed from the message: it is a real, rare fault in the generator. (done, rules package)
 
 ## Missions, tests and the development mission (designer, 24 December 2026)
 
@@ -77,9 +77,9 @@ The designer keeps this list. Each line is a change that fell between two packag
 
 - Interface: the history card shows a mission's sources as paragraphs (`mission.<id>.sources`); `MISSION_SOURCES[id]` in `src/content/missions/sources.ts` holds them as a list, if a proper list reads better. (done, first integration package)
 - Interface: while a building is being placed, say at how many cubits its ground floods ("This ground floods at 16 cubits"), so that a player can keep off the water's edge. (done, first integration package)
-- Rules: a tutorial step that is complete when a building site is placed (today a step can wait only for a finished building, so the steps for the White Walls and the Step Pyramid are "read and continue").
+- Rules: a tutorial step that is complete when a building site is placed (today a step can wait only for a finished building, so the steps for the White Walls and the Step Pyramid are "read and continue"). (done, rules package)
 - Tests: the tutorial texts name the bottom bar's labels (Homes, Food, Water, Materials, Crafts, Stores, Town, Gods, Works, Tools, More). Add a test that every label a tutorial text names in that way exists in the interface's table, so that a renamed label cannot strand a tutorial. (done, first integration package)
-- Rules, for the package that follows the missions: in mission 3's high flood the test player still loses about 22 buildings, mostly homes at the water's edge. The first homes that `newGame` lays and the test player's homes should stand at least one tile back from the river wherever the bank is wide enough, leaving room for a dike.
+- Rules, for the package that follows the missions: in mission 3's high flood the test player still loses about 22 buildings, mostly homes at the water's edge. The first homes that `newGame` lays and the test player's homes should stand at least one tile back from the river wherever the bank is wide enough, leaving room for a dike. (done, rules package)
 
 ## From the interface package and missions 5 and 6 (24 December 2026)
 
@@ -103,7 +103,7 @@ The designer's answers are in `designer-rulings.md`, "After the historians' firs
 
 ## From missions 7 and 8, free building and mission 1's screen (24 December 2026)
 
-- Rules (rules package): free building can be lost when ma'at stays at 3 or less for 90 days, a rule of the core that a mission cannot switch off. The designer's answer: a valley of one's own is not lost through ma'at; give a mission a way to say so.
+- Rules (rules package): free building can be lost when ma'at stays at 3 or less for 90 days, a rule of the core that a mission cannot switch off. The designer's answer: a valley of one's own is not lost through ma'at; give a mission a way to say so. (done, rules package)
 - Rules (rules package): mission 8's mastery goal of four homes of the fifth rank is never met by the test player, and in a trial the homes used the incense and jewellery that the great works needed. Show that a player can meet it, or change it.
 - Rules (rules package): in mission 8 the obelisks waited more than four years for granite. Find out why.
 - Rules (rules package): in the small valley on hard a flood of 18.3 cubits destroys 33 of 38 homes and the test player never rebuilds, because every worker left is tied to a workplace. Check that a person can free workers and rebuild; teach the test player to.

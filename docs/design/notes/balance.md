@@ -201,6 +201,21 @@ year 3 because arrivals and floods draw from the same run of chance.)
 After each trial the file was restored and `npx vitest run tests/unit/core` passes: 25 files, 704
 tests.
 
+## 25 December 2026: granaries of 900, a quieter alert, a steward that reckons better
+
+Settled of the findings and requests in this file: the "no workers" alert (asked 3) now shows on 0, 30 and 46 of the first 635 days on gentle, standard and hard (it was about half of them); a granary holds 900 (asked 4); the yearly gap in services (finding 8) has two causes, given in `core-rules.md`, same date, 3. The tables of games above were played before these changes.
+
+What the steward learnt, each from a game it lost or stalled in:
+
+- **Streets in one piece.** Every stretch of street is joined to the town centre, across channels too.
+- **The harvest first.** While more ripe crop stands than a week's reaping, food goes to the head of the order of work. Without it mission 8 on gentle reaped 5,300 of 8,700 and starved in year 6.
+- **An honest reckoning of the harvest.** What has been reaped counts with what still stands. It used to believe at the end of each harvest that it could feed nobody, and opened new land: 27 granaries in a town of 270 in mission 2, and no hands left to bake.
+- **Bread for the crews** of a great work is taken off what the town can feed.
+- **A great work only with twenty hands to spare**, beyond the staff of the workplaces.
+- **A first potter or weaver** may be set out though no hands are free, but in its turn.
+
+A steward plays with levers every player has. These faults were its own; no rule or number was changed to hide them.
+
 ## Asked of others
 
 1. **A wider bank for the development valley** (land and its tests): a crest of four tiles and an east
