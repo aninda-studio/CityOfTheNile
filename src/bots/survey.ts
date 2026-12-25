@@ -223,7 +223,7 @@ export function lineTiles(s: GameState, y0: number, y1: number, at: (y: number) 
 }
 
 /** The tiles that share an edge with a tile and lie on the map. */
-function besideTile(s: GameState, i: number): number[] {
+export function besideTile(s: GameState, i: number): number[] {
   const { w, h } = s.map;
   const x = i % w;
   return [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w].filter((j) => j >= 0 && j < w * h);

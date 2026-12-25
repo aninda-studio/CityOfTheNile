@@ -1,0 +1,306 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The stage: light, camera, the states a building is shown in, and the taking of pictures.
+
+A model is a function that builds one thing. It is run once for every state (idle, working, building
+site, damaged), and the kit leaves out what does not belong to that state, so a model describes the
+finished, busy building once and gets the other pictures for nothing:
+
+    @model('potter', 2, 2, variants=2)
+    def potter():
+        walls(0.2, 0.3, 0.9, 0.8, 0.5, 'mud', door=(0.5, 0.18, 0.3))
+        with fragile():                 # torn away when the building is damaged
+            awning(...)
+        with working():                 # only while people work here
+            person(...)
+"""
+import contextlib
+import math
+import os
+import random
+import time
+
+import bpy
+from mathutils import Vector
+
+RT2 = math.sqrt(2)
+
+# Light: the sun stands in the west-south-west, so it runs to the right and a little up the screen.
+# Tops are bright, south faces are lit from the side and show their relief, shadows fall to the right.
+SUN_AZIMUTH = 33
+SUN_HEIGHT = 46
+SUN = 3.25
+SKY = 0.52
+
+MODELS = {}
+
+
+class Now:
+    """What is being built at this moment."""
+    model = None
+    state = 'work'      # idle, work, site0..site3, hurt
+    variant = 0
+    facing = 'e'        # side on which the water lies, for buildings on a bank
+    level = 0
+    at = 1.0            # growth or progress, 0 to 1, or stages for a great work
+    tag = ['solid']
+    objects = {}
+    masses = []
+    smokes = []
+
+
+now = Now()
+
+
+def model(name, w, h, ppt=128, variants=1, facings=(), levels=(), steps=(), site=True, hurt=True, margin=(0.35, 1.2, 1.5, 0.35), z=0.0):
+    """Registers a model. `w`, `h`: footprint in tiles. `ppt`: picture pixels a tile. `variants`: looks
+    kept for variety. `facings`: sides the water may lie on. `levels`: ranks of a home. `steps`: points
+    of growth or of a great work's progress to take pictures at. `margin`: room round the footprint for
+    the picture (west, north, east, south); pictures are trimmed, so give plenty."""
+    def keep(fn):
+        MODELS[name] = dict(name=name, fn=fn, w=w, h=h, ppt=ppt, variants=variants, facings=tuple(facings),
+                            levels=tuple(levels), steps=tuple(steps), site=site, hurt=hurt, margin=margin)
+        return fn
+    return keep
+
+
+# ---------------------------------------------------------------- what a model may ask
+
+def state():
+    return now.state
+
+
+def variant():
+    """Which of the looks is being made, from 0."""
+    return now.variant
+
+
+def facing():
+    """The side the water lies on: 'w', 'e', 's' or 'n'."""
+    return now.facing
+
+
+def level():
+    """The rank of the home, 1 to 5."""
+    return now.level
+
+
+def growth():
+    """How far it has grown, 0 to 1 (date grove)."""
+    return now.at
+
+
+def stage_at():
+    """How far a great work has come: stages finished plus the share of the present one (2.5: half-way
+    through the third)."""
+    return now.at
+
+
+def rng(salt=0):
+    """Fixed chance: the same numbers every time for this model, variant and salt."""
+    return scatter(f"{now.model and now.model['name']}/{now.variant}/{now.level}/{salt}")
+
+
+def scatter(seed):
+    return random.Random(str(seed))
+
+
+def smoke(x, y, z, size=1.0):
+    """A place where smoke rises while the building works. The game draws the smoke, so that it moves."""
+    if now.state == 'work':
+        now.smokes.append((round(x, 3), round(y, 3), round(z, 3), round(size, 2)))
+
+
+def tide():
+    """Height of the flood mud on walls: only on a damaged building."""
+    return 0.2 if now.state == 'hurt' else 0.0
+
+
+# ---------------------------------------------------------------- what belongs to which state
+
+SHOWN = {
+    'solid': ('idle', 'work', 'site', 'hurt'),   # walls, floors, stairs: rise with the building site
+    'core': ('idle', 'work', 'hurt'),            # roofs, inside of walls: not on a site
+    'paving': ('idle', 'work', 'site', 'hurt'),  # floors and basins that lie on the ground: whole from the first
+    'item': ('idle', 'work', 'hurt'),            # jars, tools, stores
+    'fragile': ('idle', 'work'),                 # awnings, poles, plants: gone when damaged
+    'work': ('work',),                           # people, fires, open doors
+    'site': ('site',),                           # scaffolding, heaps of brick
+    'wreck': ('hurt',),                          # rubble
+}
+
+
+@contextlib.contextmanager
+def _tagged(tag):
+    now.tag.append(tag)
+    try:
+        yield
+    finally:
+        now.tag.pop()
+
+
+def core():
+    """Roofs, floors above the ground, the solid inside of walls. Left out on a building site."""
+    return _tagged('core')
+
+
+def paving():
+    """Floors, basins, beds: lie on the ground and are there from the first day of the site."""
+    return _tagged('paving')
+
+
+def item():
+    """Loose things: jars, tools, stores. Left out on a building site."""
+    return _tagged('item')
+
+
+def fragile():
+    """Awnings, mats, poles, plants. Left out on a building site and when the building is damaged."""
+    return _tagged('fragile')
+
+
+def working():
+    """People, beasts at work, fires, goods in hand. Shown only while the building works."""
+    return _tagged('work')
+
+
+def only(tag):
+    return _tagged(tag)
+
+
+def wanted():
+    s = 'site' if now.state.startswith('site') else now.state
+    return s in SHOWN[now.tag[-1]]
+
+
+def register(o):
+    now.objects.setdefault(now.tag[-1], []).append(o)
+
+
+def mass(x, y, w, d, h, stone=False):
+    """Notes a standing solid, for scaffolding and for the damaged look."""
+    if now.tag[-1] in ('solid', 'core'):
+        now.masses.append((x, y, w, d, h, stone))
+
+
+# ---------------------------------------------------------------- scene
+
+def fresh():
+    from . import materials
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    materials.forget()
+    now.objects, now.masses, now.smokes, now.tag = {}, [], [], ['solid']
+    s = bpy.context.scene
+    r, c = s.render, s.cycles
+    r.engine = 'CYCLES'
+    c.device = 'CPU'
+    c.use_denoising = True
+    c.denoiser = 'OPENIMAGEDENOISE'
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 6, 3, 2
+    c.transparent_max_bounces = 16
+    c.seed = 11
+    r.film_transparent = True
+    r.use_persistent_data = False
+    r.image_settings.file_format = 'PNG'
+    r.image_settings.color_mode = 'RGBA'
+    r.image_settings.color_depth = '8'
+    s.view_settings.view_transform = 'Standard'
+    r.pixel_aspect_x, r.pixel_aspect_y = RT2, 1
+    threads = int(os.environ.get('NILE_THREADS', '0'))
+    if threads:
+        r.threads_mode, r.threads = 'FIXED', threads
+    _light(s)
+
+
+def _light(s):
+    w = bpy.data.worlds.new('sky')
+    s.world = w
+    w.use_nodes = True
+    nodes = w.node_tree.nodes
+    bg = next((n for n in nodes if n.type == 'BACKGROUND'), None)
+    if bg is None:
+        bg = nodes.new('ShaderNodeBackground')
+        out = nodes.new('ShaderNodeOutputWorld')
+        w.node_tree.links.new(bg.outputs[0], out.inputs[0])
+    bg.inputs[0].default_value = (0.70, 0.82, 1.0, 1)
+    bg.inputs[1].default_value = SKY
+    lamp = bpy.data.lights.new('sun', 'SUN')
+    lamp.energy, lamp.color, lamp.angle = SUN, (1.0, 0.905, 0.74), math.radians(3.5)
+    o = bpy.data.objects.new('sun', lamp)
+    bpy.context.collection.objects.link(o)
+    a, e = math.radians(SUN_AZIMUTH), math.radians(SUN_HEIGHT)
+    run = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), -math.sin(e)))
+    o.rotation_euler = run.to_track_quat('-Z', 'Y').to_euler()
+
+
+def frame(x0, y0, x1, y1, ppt):
+    """Points the camera so that the picture shows x0..x1 by y0..y1 (tiles; y down the screen)."""
+    s = bpy.context.scene
+    cam = bpy.data.cameras.new('cam')
+    cam.type, cam.sensor_fit, cam.ortho_scale, cam.clip_end = 'ORTHO', 'HORIZONTAL', x1 - x0, 400
+    o = bpy.data.objects.new('cam', cam)
+    bpy.context.collection.objects.link(o)
+    look = Vector((0, math.sin(math.pi / 4), -math.cos(math.pi / 4)))
+    o.location = Vector(((x0 + x1) / 2, -(y0 + y1) / 2, 0)) - look * 120
+    o.rotation_euler = (math.pi / 4, 0, 0)
+    s.camera = o
+    s.render.resolution_x, s.render.resolution_y = round((x1 - x0) * ppt), round((y1 - y0) * ppt)
+    s.render.resolution_percentage = 100
+
+
+def ground(tone='earth'):
+    """The ground: throws light back up on walls, catches shadows, and is never seen itself."""
+    from .materials import M
+    me = bpy.data.meshes.new('ground')
+    me.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)])
+    me.materials.append(M(tone))
+    o = bpy.data.objects.new('ground', me)
+    bpy.context.collection.objects.link(o)
+    return o
+
+
+def shoot(path, samples):
+    s = bpy.context.scene
+    s.cycles.samples = samples
+    s.render.filepath = path
+    t = time.time()
+    bpy.ops.render.render(write_still=True)
+    return time.time() - t
+
+
+def everything():
+    return [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name != 'ground']
+
+
+def join_all():
+    """One object for the whole model: quicker to render than hundreds."""
+    parts = everything()
+    if len(parts) < 2:
+        return
+    dep = bpy.context.evaluated_depsgraph_get()
+    import bmesh
+    mats, slot, verts = [], {}, []
+    bm = bmesh.new()
+    for o in parts:
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dep))
+        start = len(bm.faces)
+        me.transform(o.matrix_world)
+        bm.from_mesh(me)
+        bm.faces.ensure_lookup_table()
+        table = []
+        for m in (o.data.materials if len(o.data.materials) else [None]):
+            if m not in slot:
+                slot[m] = len(mats)
+                mats.append(m)
+            table.append(slot[m])
+        for f in bm.faces[start:]:
+            f.material_index = table[min(f.material_index, len(table) - 1)]
+        bpy.data.meshes.remove(me)
+    whole = bpy.data.meshes.new('whole')
+    bm.to_mesh(whole)
+    bm.free()
+    for m in mats:
+        whole.materials.append(m)
+    for o in parts:
+        bpy.data.objects.remove(o, do_unlink=True)
+    o = bpy.data.objects.new('whole', whole)
+    bpy.context.collection.objects.link(o)

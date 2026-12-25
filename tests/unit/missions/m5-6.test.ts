@@ -573,3 +573,25 @@ describe('mission 6: how the steward came through the lean years', () => {
     LONG,
   );
 });
+
+describe('mission 6: difficulty', () => {
+  test(
+    'hard is no easier than standard, and standard no easier than gentle: the stores run lower',
+    () => {
+      // The floods of the story are the same on every difficulty; what differs is the first stores and
+      // how soon homes fall back. An earlier steward settled fewer people on hard and never came under
+      // 109 days of food there, while on standard it came down to 29.
+      const least = (['gentle', 'standard', 'hard'] as const).map((difficulty) => {
+        const run = game(
+          M6_LEAN_YEARS,
+          difficulty,
+          difficulty === 'hard' ? PLANS[1].hardYears : PLANS[1].years,
+        );
+        return Math.min(...run.rows.map((row) => row.leastFoodDays));
+      });
+      expect(least[1]).toBeLessThanOrEqual(least[0]);
+      expect(least[2]).toBeLessThanOrEqual(least[1]);
+    },
+    LONG,
+  );
+});

@@ -45,7 +45,15 @@ import {
   trade,
   worksAskedFor,
 } from './duties';
-import { cutToHollow, digCanal, dikeLowBuildings, fieldsOf, layStreets, markFields } from './groundwork';
+import {
+  cutToHollow,
+  digCanal,
+  dikeLowBuildings,
+  fieldsOf,
+  layStreets,
+  markFields,
+  paveWaysOut,
+} from './groundwork';
 import { Journeys, type Wanted } from './journeys';
 import { Recovery } from './recovery';
 import { CAREFUL, type Deeds, noDeeds, Sight, type StewardOptions } from './sight';
@@ -161,6 +169,8 @@ const LOOK_AGAIN_IN_RUINS = 3;
 const READ_CARDS_EVERY = 5;
 /** Days between looks at the fields. */
 const FIELDS_EVERY = 10;
+/** Days between looks at whether every home has a way out in a good flood. */
+const WAYS_EVERY = 30;
 /** People beyond its homes that a town can feed at which it opens no more land. */
 const ROOM_TO_GROW = 60;
 /**
@@ -1297,6 +1307,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     if (farming && see.day % FIELDS_EVERY === 0) {
       fieldFrontier = markFields(see, grainFieldsWanted(), flaxFieldsWanted(), nearLandShut);
     }
+    if (see.day % WAYS_EVERY === WAYS_EVERY - 1) paveWaysOut(see);
     // A careless steward moves no earth.
     if (!opt.homesFirst) earthworks();
     if (!opt.homesFirst && !hollowCut && see.day < HOLLOW_LOOKED_FOR_UNTIL && see.day % HOLLOW_EVERY === 7) {

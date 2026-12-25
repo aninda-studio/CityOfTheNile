@@ -86,7 +86,8 @@ export class Recovery {
     this.lookedOn = see.day;
     // A place that rests for another reason, as a potter does with a full store, asks for nobody.
     const places = workplaces(see).filter((b) => !b.paused || this.shut.has(b.id));
-    const withTheIdle = staffOf(see, places) + see.hud.freeWorkers;
+    const { freeWorkers } = see.hud;
+    const withTheIdle = freeWorkers > 0 ? staffOf(see, places) + freeWorkers : 0;
     let hands = Math.max(1, Math.floor(see.hud.workers * STAFFED_SHARE), withTheIdle);
     for (const b of inOrderOfNeed(see, places)) {
       const jobs = see.def(b.type).jobs;

@@ -16,6 +16,8 @@ import { SOURCES } from '../../../src/content/sources';
 import { TEXT_EN } from '../../../src/content/text';
 import { TEXT as MISSION_TEXT } from '../../../src/content/text/missions-c.en';
 import {
+  applyCommand,
+  type Building,
   type BuildingId,
   checkPlacement,
   type DiscoveryId,
@@ -769,6 +771,64 @@ describe('mission 8: how the steward built at Waset', () => {
       expect(run.steward.deeds.expeditions).toBeGreaterThanOrEqual(4);
       // The temple was sent its bread and beer for Opet.
       expect(run.s.events.requests.map((r) => r.state)).toEqual(['met']);
+    },
+    LONG,
+  );
+});
+
+/**
+ * The two things a player adds to the steward's town in the scripted game below: a small temple beside
+ * as many good homes as it can stand near, and a school beside the same homes. The steward puts each
+ * where it first finds room, never by the same homes, and so its homes of the fourth rank wait for ever.
+ */
+function templeAndSchool(from: number): (s: GameState, ctx: SimContext) => void {
+  const near = (home: Building, x: number, y: number, steps: number): boolean =>
+    Math.abs(home.x + 1 - x) + Math.abs(home.y + 1 - y) <= steps;
+  /** Places the building by the most of `homes`, on ground that most floods spare. Returns those near it. */
+  const placeBy = (s: GameState, ctx: SimContext, b: BuildingId, homes: Building[], steps: number) => {
+    const { w, h } = CONTENT.buildings[b];
+    const floods = floodHeights(s.map);
+    let best = { x: -1, y: -1, served: [] as Building[] };
+    for (let y = 0; y < s.map.h - h; y++) {
+      for (let x = 0; x < s.map.w - w; x++) {
+        if (floods[y * s.map.w + x] < 16 || !checkPlacement(s, ctx, b, x, y).ok) continue;
+        const served = homes.filter((home) => near(home, x + w / 2, y + h / 2, steps));
+        if (served.length > best.served.length) best = { x, y, served };
+      }
+    }
+    expect(applyCommand(s, ctx, { t: 'place', b, x: best.x, y: best.y })).toMatchObject({ ok: true });
+    return best.served;
+  };
+  let served: Building[] = [];
+  return (s, ctx) => {
+    const good = s.buildings.filter((b) => b.type === 'house' && (b.level ?? 1) >= 3);
+    if (s.day === from) served = placeBy(s, ctx, 'temple', good, 14);
+    if (s.day === from + 1) placeBy(s, ctx, 'school', served, 12);
+  };
+}
+
+describe('mission 8: homes of the fifth rank', () => {
+  test.each([
+    ['standard', 1250],
+    ['hard', 1000],
+  ] as const)(
+    'a scripted game on %s: with a temple and a school beside the same homes from day %i, the goal is met and the mission won',
+    (difficulty, from) => {
+      const which = M8_WASET.mastery.findIndex((g) => g.k === 'homes');
+      expect(M8_WASET.mastery[which]).toEqual({ k: 'homes', level: 5, n: 4 });
+      const run = play({
+        content: CONTENT,
+        mission: M8_WASET.id,
+        difficulty,
+        years: 10,
+        eachDay: templeAndSchool(from),
+      });
+      expect(run.broken).toBe('');
+      expect(run.lostOn).toBe(-1);
+      expect(wonInYear(run)).toBeLessThanOrEqual(10);
+      expect(goalViews(run.s, run.ctx).filter((g) => g.mastery)[which].done).toBe(true);
+      // The best homes did not eat the works' share: both stand, and there is incense to spare.
+      expect(run.s.stock.incense).toBeGreaterThan(0);
     },
     LONG,
   );

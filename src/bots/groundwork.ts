@@ -8,6 +8,7 @@ import {
   bankAt,
   bankOf,
   bankStreetAt,
+  besideTile,
   crestWidth,
   desertStreetAt,
   fromWater,
@@ -100,6 +101,45 @@ export function layStreets(see: Sight): void {
   see.deeds.roadTiles += paint(see, 'road', bank);
   const desert = joinedStreet(see, (y) => desertStreetAt(s, land, y, opt.safeHeight));
   see.deeds.roadTiles += paint(see, 'road', desert);
+}
+
+/** A good flood, in cubits: the basin and every channel are under it, the crest of the bank is not. */
+const GOOD_FLOOD = 16;
+/** Tiles that a home's own way to the town may take across low ground. */
+const OWN_WAY_REACH = 12;
+
+/**
+ * Paves a way out for homes that later buildings have shut in between themselves and a flood channel.
+ * In the dry months their people walk out through the reeds, but in a good flood that way is deep
+ * water, and the homes lose the physician and the court for weeks. A road over the channel keeps it open.
+ */
+export function paveWaysOut(see: Sight): void {
+  const { s } = see;
+  const { w, terrain, feature, bld, crop } = s.map;
+  const floods = floodHeights(s.map);
+  const firm = (i: number): boolean =>
+    terrain[i] !== Terrain.Water &&
+    bld[i] === 0 &&
+    (floods[i] > GOOD_FLOOD || feature[i] === Feature.Road || feature[i] === Feature.Dike);
+  const centre = see.all('townCentre')[0];
+  if (!centre) return;
+  const town = new Set(ringAround(s, centre.x, centre.y, centre.w, centre.h).filter(firm));
+  // A set can grow while it is walked: tiles added on the way are visited in their turn.
+  for (const i of town) for (const j of besideTile(s, i)) if (firm(j)) town.add(j);
+  const crossable = (i: number): boolean =>
+    crop[i] === Crop.None && (feature[i] === Feature.None || firm(i)) && !see.isTaken(i);
+  for (const home of see.all('house')) {
+    if (ringAround(s, home.x, home.y, home.w, home.h).some((i) => town.has(i))) continue;
+    const inside = new Set([home.y * w + home.x, home.y * w + home.x + home.w - 1]);
+    const way = wayBetween(s, inside, town, OWN_WAY_REACH, crossable);
+    if (way)
+      see.deeds.roadTiles += paint(
+        see,
+        'road',
+        way.filter((i) => !firm(i)),
+      );
+    for (const i of way ?? []) town.add(i);
+  }
 }
 
 // ---------------------------------------------------------------- fields

@@ -528,6 +528,57 @@ describe('homes: improving', () => {
   });
 });
 
+describe('homes: the king’s journeys', () => {
+  /** A home of the second rank with all that the third asks for, and its bricks; it wants 2 wood. */
+  function readyHome(l: Land): Building {
+    const b = home(l, 4, 2);
+    serve(l, 'well', 'market', 'shrine');
+    Object.assign(l.s.stock, { grain: 100, fish: 100, pottery: 20, linen: 20, rations: 20, mudbrick: 14 });
+    homeDays(l, K.upgradeDays - 1);
+    expect(b.level).toBe(2);
+    return b;
+  }
+
+  /** A village whose mission sends boats to Abu for 20 wood. */
+  function withJourney(): Land {
+    const l = village();
+    const abu = { id: 'abu', days: 210, workers: 50, rations: 200, cost: { wood: 20 }, returns: {}, risk: 0 };
+    return { ...l, ctx: { ...l.ctx, mission: { ...l.ctx.mission, expeditions: [abu] } } };
+  }
+
+  it('leaves the wood for a journey in the stores while the office stands, and says so', () => {
+    const l = withJourney();
+    addBuilding(l, 'expeditionOffice', 40, 4);
+    const b = readyHome(l);
+    l.s.stock.wood = 21;
+    homeDays(l, 5);
+    expect(b.level).toBe(2);
+    expect(l.s.stock.wood).toBe(21);
+    // The card asks for what is truly wanting: one more, beside the twenty for the boats.
+    expect(buildingView(l.s, l.ctx, b.id)?.advice).toMatchObject({
+      key: 'line.adviceMaterials',
+      args: { good: 'good.wood', n: 1 },
+    });
+    l.s.stock.wood = 22;
+    homeDay(l);
+    expect(b.level).toBe(3);
+    expect(l.s.stock.wood).toBe(20);
+  });
+
+  it('takes the wood once the boats are away, or where no office stands', () => {
+    const away = withJourney();
+    addBuilding(away, 'expeditionOffice', 40, 4);
+    away.s.trade.expeditions.push({ dest: 'abu', daysLeft: 100, workers: 50, outcome: 1 });
+    for (const l of [away, withJourney()]) {
+      const b = readyHome(l);
+      l.s.stock.wood = 2;
+      homeDays(l, 5);
+      expect(b.level).toBe(3);
+      expect(l.s.stock.wood).toBe(0);
+    }
+  });
+});
+
 describe('homes: building sites come before improvements', () => {
   /** A hut that has waited its twenty days and needs only its ten mud bricks. */
   function waitingHut(l: Land): Building {

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The modelling kit for the pictures of Civilization of the Nile.
+
+Everything is given in the game's own ground coordinates: x runs east, y runs SOUTH (down the
+screen), z runs up, one unit is one ground tile, and (0, 0) is the north-west corner of the
+building's footprint. See art/README.md.
+"""
+from .materials import M, colour, custom
+from .parts import *
+from .people import *
+from .props import *
+from .shapes import *
+from .stage import (core, facing, fragile, growth, item, level, model, only, paving, rng, smoke, stage_at, state, variant, working)
