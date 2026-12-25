@@ -18,6 +18,7 @@ import type { Door, Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
 import type { BeingCard } from '../types';
+import { Route } from '../ways';
 import { type Before, inFile, nextBite, setsOut } from './common';
 import { from, inSeason, type Season } from './presence';
 
@@ -71,6 +72,11 @@ const NEAR = 4;
 /** One man five metres behind the last is enough; and he goes at 1.6 metres a second to keep up. */
 const BEHIND = 1.1;
 const BRISK = mps(1.6);
+/**
+ * Cattle and sheep feed almost on the spot: a step or two on from bite to bite, in tiles, and across to another
+ * patch only now and then. Together that is the 0.1 metres a second of the sheet.
+ */
+const CREEP = { least: 0.06, most: 0.3, pace: 0.35, across: 0.025 };
 /** Herdsmen with a dog: [guess]. */
 const WITH_A_DOG = 0.55;
 /** What a beast goes on with while it makes up its mind to follow. */
@@ -93,6 +99,11 @@ export class Herd extends Company {
   place: Spot | null = null;
   /** The herdsman has opened the gate and stands beside it. */
   private open = false;
+  /**
+   * The way to that place, from the gate or from the last of them. All take the same, also where another round
+   * the village is as short; and who is before whom is told by it, for the grass may lie right behind the pen.
+   */
+  private readonly way = new Route();
 
   /** Whether this pasture keeps cattle; else sheep and goats. */
   get ofCattle(): boolean {
@@ -162,6 +173,18 @@ export class Herd extends Company {
     const place = stage === 'pen' ? this.gate() : this.findPlace(stage, from);
     // No water, shade or grass in reach: it stays where it is.
     if (!place) return;
+    const { outX, outY } = this.gate();
+    let start = { x: outX, y: outY };
+    if (this.inPen() === 0) {
+      for (const m of this.members)
+        if (
+          GROWN.includes(m.role as Grown) &&
+          m.distanceTo(place.x, place.y) > Math.hypot(start.x - place.x, start.y - place.y)
+        )
+          start = m;
+    }
+    const goal = stage === 'pen' ? { x: outX, y: outY } : place;
+    town.ways.ask(this.way, 'herd', start.x, start.y, goal.x, goal.y);
     this.stage = stage;
     this.place = place;
     this.open = false;
@@ -223,7 +246,10 @@ export class Herd extends Company {
       yield* this.homeAgain(me);
       return;
     }
-    if (me.door) yield go(this.besideTheGate(place), 'gate', { near: 0.15 });
+    if (me.door) {
+      yield waitFor(() => !same() || this.way.state !== 'asked', 3, 'stand', 'gate');
+      yield go(this.besideTheGate(this.further(GATHERS) ?? place), 'gate', { near: 0.15 });
+    }
     this.open = same();
     yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
     yield* this.drive(me, same);
@@ -249,7 +275,7 @@ export class Herd extends Company {
   }
 
   /** Out of the way of whoever comes through: rather on the side away from where they are going, so that he is behind the last at once. */
-  private besideTheGate(to: Spot): { x: number; y: number; face: number } {
+  private besideTheGate(to: { x: number; y: number }): { x: number; y: number; face: number } {
     const { outX, outY, face } = this.gate();
     const right = (to.y - outY) * Math.cos(face) - (to.x - outX) * Math.sin(face) > 0;
     for (const side of right ? [-Math.PI / 2, Math.PI / 2] : [Math.PI / 2, -Math.PI / 2]) {
@@ -273,7 +299,7 @@ export class Herd extends Company {
         behind: me.role === 'boy' ? BEHIND * 0.8 : BEHIND,
         side: me.role === 'boy' ? 0.5 : 0,
         until: done,
-        towards: this.place ?? undefined,
+        towards: this.further(this.along(last) + 2) ?? undefined,
         // A herdsman walks; he runs only after one that gets away from him.
         most: BRISK,
       });
@@ -444,7 +470,11 @@ export class Herd extends Company {
     const { stage } = this;
     const mother = this.motherOf(me);
     const near = stage === 'pen' ? 1.2 : SCATTER;
-    const there = (): boolean => !same() || me.distanceTo(place.x, place.y) < near;
+    const there = (): boolean =>
+      !same() ||
+      me.distanceTo(place.x, place.y) < near ||
+      // Its mother is in the pen: it looks for the gate, not for her behind the wall.
+      (stage === 'pen' && !!mother?.door);
     if (mother) {
       yield waitFor(() => !same() || setsOut(mother), 40, calm(me), 'gate');
       const side = me.seed % 2 === 0 ? 0.2 : -0.2;
@@ -478,13 +508,13 @@ export class Herd extends Company {
       const behind = wide + r * Math.cos(me.n * 2.4);
       const side = r * Math.sin(me.n * 2.4);
       yield* this.inOrder(me, place, there, () => {
-        const first = this.order(place, 'sheep')[0];
+        const first = this.order('sheep')[0];
         return first && first !== me ? { whom: first, behind, side } : null;
       });
     } else {
       // Two and two: the second beside the first, each other behind the one two places before it.
       yield* this.inOrder(me, place, there, () => {
-        const file = this.order(place);
+        const file = this.order();
         const k = file.indexOf(me);
         const [first] = file;
         if (k <= 0 || !first) return null;
@@ -497,10 +527,12 @@ export class Herd extends Company {
   }
 
   /** The grown ones that are out of the pen, the foremost first. */
-  private order(place: Spot, role?: string): Being[] {
+  private order(role?: string): Being[] {
     return this.members
       .filter((m) => !m.leaving && !m.door && (role ? m.role === role : GROWN.includes(m.role as Grown)))
-      .sort((a, b) => a.distanceTo(place.x, place.y) - b.distanceTo(place.x, place.y));
+      .map((m) => ({ m, far: this.along(m) }))
+      .sort((a, b) => b.far - a.far || a.m.who - b.m.who)
+      .map(({ m }) => m);
   }
 
   /** Keeps its place in the file, and goes to its own place when that is near. */
@@ -510,15 +542,56 @@ export class Herd extends Company {
     if (!there()) yield go(this.spotAt(me, place), stage, { near: 0.4 });
   }
 
+  /** The point so many tiles along the way of the herd. */
+  private further(far: number): { x: number; y: number } | null {
+    const { way } = this;
+    if (way.state !== 'ready') return null;
+    let { x0: x, y0: y } = way;
+    let left = far;
+    for (let k = 0; k < way.n; k++) {
+      const tx = way.xs[k] ?? x;
+      const ty = way.ys[k] ?? y;
+      const long = Math.hypot(tx - x, ty - y);
+      if (long >= left && long > 0)
+        return { x: x + ((tx - x) * left) / long, y: y + ((ty - y) * left) / long };
+      left -= long;
+      x = tx;
+      y = ty;
+    }
+    return { x, y };
+  }
+
+  /** How far along the way of the herd somebody is, in tiles. */
+  private along(m: Being): number {
+    const { way, place } = this;
+    if (way.state !== 'ready') return place ? -m.distanceTo(place.x, place.y) : 0;
+    let { x0: x, y0: y } = way;
+    let behind = 0;
+    let least = Number.POSITIVE_INFINITY;
+    let best = 0;
+    for (let k = 0; k < way.n; k++) {
+      const dx = (way.xs[k] ?? x) - x;
+      const dy = (way.ys[k] ?? y) - y;
+      const long = Math.hypot(dx, dy);
+      const part = long > 0 ? Math.min(1, Math.max(0, ((m.x - x) * dx + (m.y - y) * dy) / long ** 2)) : 0;
+      const off = m.distanceTo(x + dx * part, y + dy * part);
+      if (off < least) {
+        least = off;
+        best = behind + long * part;
+      }
+      behind += long;
+      x += dx;
+      y += dy;
+    }
+    return best;
+  }
+
   /** Whoever is out goes a little way on and stands about until the last has come through the gate. */
   private *gathersOutside(me: Being, place: Spot, same: () => boolean): Row {
     const inside = (): boolean =>
       this.members.some((m) => m.door !== null && !m.hidden && GROWN.includes(m.role as Grown));
     if (!same() || !inside()) return;
-    const gate = this.gate();
-    const way = Math.atan2(place.y - gate.outY, place.x - gate.outX);
-    const x = gate.outX + Math.cos(way) * GATHERS;
-    const y = gate.outY + Math.sin(way) * GATHERS;
+    const { x, y } = this.further(GATHERS) ?? place;
     const spot = this.town.spotAround(me, x, y, GATHERS * 0.75, 0.04);
     if (spot) yield go(spot, this.stage, { near: 0.15 });
     yield waitFor(() => !same() || !inside(), 40, me.dice.chance(0.4) ? 'graze' : 'stand', 'gate');
@@ -596,9 +669,14 @@ export class Herd extends Company {
       // Goats move on all the time, cattle and sheep creep.
       yield stay(act, goat ? dice.between(2, 6) : dice.between(5, 14), act, { until });
       if (!same()) return;
-      const far = me.distanceTo(place.x, place.y) > radius + 0.6 || dice.chance(goat ? 0.3 : 0.12);
-      const next = far ? town.spotAround(me, place.x, place.y, radius) : nextBite(me, town);
-      if (next) yield go(next, act, { pace: far ? 0.8 : 0.45, near: 0.1 });
+      const far = me.distanceTo(place.x, place.y) > radius + 0.6 || dice.chance(goat ? 0.3 : CREEP.across);
+      if (far) {
+        const patch = town.spotAround(me, place.x, place.y, radius);
+        if (patch) yield go(patch, act, { pace: 0.8, near: 0.1 });
+        continue;
+      }
+      const next = goat ? nextBite(me, town) : nextBite(me, town, CREEP.least, CREEP.most);
+      if (next) yield go(next, act, { pace: goat ? 0.45 : CREEP.pace, near: goat ? 0.1 : 0.03 });
     }
   }
 
@@ -728,24 +806,27 @@ export class Herd extends Company {
     return this.count((m) => this.isBeast(m) && m.door !== null);
   }
 
+  /** The last of them on the way. */
   private hindmost(): Being | undefined {
-    const { place } = this;
-    if (!place) return undefined;
-    let last: Being | undefined;
-    let far = 0;
-    for (const m of this.members) {
-      if (!this.isBeast(m) || m.leaving || m.door !== null) continue;
-      const d = m.distanceTo(place.x, place.y);
-      if (d <= far) continue;
-      far = d;
-      last = m;
-    }
-    return last;
+    return this.farthest((m) => -this.along(m));
   }
 
   private stray(place: Spot): Being | undefined {
-    const last = this.hindmost();
+    const last = this.farthest((m) => m.distanceTo(place.x, place.y));
     return last && last.distanceTo(place.x, place.y) > SCATTER + 1.5 ? last : undefined;
+  }
+
+  private farthest(far: (m: Being) => number): Being | undefined {
+    let last: Being | undefined;
+    let most = Number.NEGATIVE_INFINITY;
+    for (const m of this.members) {
+      if (!this.isBeast(m) || m.leaving || m.door !== null) continue;
+      const d = far(m);
+      if (d <= most) continue;
+      most = d;
+      last = m;
+    }
+    return last;
   }
 
   override card(me: Being): Partial<BeingCard> {

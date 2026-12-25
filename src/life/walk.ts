@@ -29,9 +29,13 @@ const WADES_FROM = 0.035;
 const STILL = 0.012;
 /** Strokes a second of one that swims on the spot. */
 const TREADS_A_SECOND = 0.8;
-/** Seconds of standing before somebody who cannot get on goes round, or squeezes past; and how one goes round. */
+/** Seconds of standing before somebody who cannot get on goes round, or squeezes past. */
 const PATIENCE = 2.2;
-const ROUND = { seconds: 1.5, angle: 1.25, tries: 2 };
+/**
+ * How one goes round: a turn of so much, a step or two to that side while it turns, and then on for half its own
+ * length and `room` tiles more, however long that takes it, but no longer than `seconds`.
+ */
+const ROUND = { seconds: 7, angle: 1.25, room: 0.22, tries: 2, aside: 0.08, steps: 1.3 };
 /** Seconds between two looks at who is in the way. */
 const LOOK_AHEAD = 0.05;
 
@@ -90,7 +94,7 @@ export function walkTowards(
   let towards = left > 1e-4 ? Math.atan2(dy, dx) : me.heading;
   let speed = want;
   if (me.detour > 0 && !free) {
-    me.detour -= dt;
+    me.detour -= dt / ROUND.seconds + (me.speed * dt) / (me.length * 0.5 + ROUND.room);
     towards += me.roundBy * ROUND.angle;
   } else if (last)
     speed = Math.min(
@@ -385,7 +389,13 @@ function noteStuck(me: Being, want: number, dt: number, g: Ground): void {
       continue;
     me.rounds++;
     me.roundBy = way;
-    me.detour = ROUND.seconds;
+    me.detour = 1;
+    // Long beasts that stand head to head would not come free by turning alone.
+    const aside = me.heading + (way * Math.PI) / 2;
+    const speed = Math.min(ROUND.aside, me.length * 0.2);
+    me.sideX = Math.cos(aside) * speed;
+    me.sideY = Math.sin(aside) * speed;
+    me.sidles = ROUND.steps;
     return;
   }
   me.rounds = 0;
@@ -431,7 +441,7 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
   }
   // Whoever has begun to make room goes on until there is enough.
   if (worst <= (me.sidles > 0 ? 0 : lies ? TROD : TOUCHES)) {
-    me.sidles = 0;
+    if (me.detour <= 0) me.sidles = 0;
     return;
   }
   const far = Math.max(1e-6, Math.hypot(sx, sy));

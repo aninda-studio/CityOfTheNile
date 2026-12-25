@@ -171,16 +171,20 @@ describe('the day of a herd', () => {
   it('grazes almost on the spot', () => {
     const w = herdOf('m5', true, JANUARY);
     w.at(8, 150);
-    const me = w.of('cow')[0] as Being;
+    const them = w.herds
+      .filter((h) => h.settled)
+      .flatMap((h) => h.members.filter((m) => ['cow', 'ox', 'sheep'].includes(m.role)));
+    expect(them.length).toBeGreaterThan(60);
     let way = 0;
-    let { x, y } = me;
-    w.pass(60, () => {
-      way += Math.hypot(me.x - x, me.y - y);
-      ({ x, y } = me);
+    let last = them.map(({ x, y }) => ({ x, y }));
+    w.pass(120, () => {
+      for (const [k, m] of them.entries()) way += m.distanceTo(last[k]?.x ?? m.x, last[k]?.y ?? m.y);
+      last = them.map(({ x, y }) => ({ x, y }));
     });
-    // 0.1 m/s by the sheet: a tile and a third in a minute.
-    expect(way).toBeGreaterThan(0.3);
-    expect(way).toBeLessThan(4.5);
+    // 0.1 m/s by the sheet: a tile and a third in a minute, on the average of them all.
+    const each = way / them.length / 2;
+    expect(each).toBeGreaterThan(0.8);
+    expect(each).toBeLessThan(1.9);
   });
 
   it('lies chewing at noon in the hot months, most of it', () => {
@@ -197,6 +201,34 @@ describe('the day of a herd', () => {
     w.at(17.5, 90);
     expect(w.of('cow', 'ox', 'calf', 'donkey').every((m) => m.door !== null || m.hidden)).toBe(true);
     expect((w.of('herdsman')[0] as Being).hidden).toBe(true);
+  });
+
+  it('leaves none outside at night, in no herd of the town', () => {
+    const w = herdOf('m5', true, MARCH);
+    const out = (h: Herd): string[] =>
+      h.members.filter((m) => m.role !== 'dog' && !m.leaving && !m.door && !m.hidden).map((m) => m.role);
+    w.at(10, 60);
+    expect(w.herds.filter((h) => out(h).length > 4).length).toBeGreaterThan(6);
+    w.at(17.5, 200);
+    expect(w.herds.map(out)).toEqual(w.herds.map(() => []));
+  });
+
+  it('comes to its place with all its beasts, also where the ways round the village are equally long', () => {
+    const w = herdOf('m5', true, SEPTEMBER);
+    w.at(4, 2);
+    w.at(8, 170);
+    let late = 0;
+    let all = 0;
+    for (const { place, members, stage } of w.herds) {
+      expect(stage).toBe('high');
+      for (const m of members) {
+        if (m.role === 'dog' || m.leaving || !place) continue;
+        all++;
+        if (m.door || m.distanceTo(place.x, place.y) > 5) late++;
+      }
+    }
+    expect(all).toBeGreaterThan(80);
+    expect(late).toBe(0);
   });
 
   it('stands on high ground while the river is up', () => {

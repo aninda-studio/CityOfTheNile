@@ -35,14 +35,19 @@ export const isDog = (m: Being): boolean => DOGS.has(m.kind.name);
 const GOOD = 60;
 
 /** The next mouthful lies a little before it, rarely behind. */
-export function nextBite(me: Being, town: Town): { x: number; y: number } | null {
+export function nextBite(
+  me: Being,
+  town: Town,
+  least = me.length * 0.5 + 0.05,
+  most = me.length * 0.5 + 0.35,
+): { x: number; y: number } | null {
   for (let k = 0; k < 4; k++) {
     const a = me.heading + (me.dice.roll() - 0.5) * (1.2 + k);
-    const r = me.length * 0.5 + me.dice.between(0.05, 0.35);
+    const r = me.dice.between(least, most);
     const x = me.x + Math.cos(a) * r;
     const y = me.y + Math.sin(a) * r;
     const cost = town.ways.cost(me.kind.walker, x, y);
-    if (cost > 0 && cost < GOOD && !town.taken(x, y, me.room)) return { x, y };
+    if (cost > 0 && cost < GOOD && !town.taken(x, y, me.room, me)) return { x, y };
   }
   return null;
 }

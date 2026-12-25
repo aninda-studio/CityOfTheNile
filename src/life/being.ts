@@ -122,7 +122,7 @@ export class Being {
   heed = Number.POSITIVE_INFINITY;
   lookIn = 0;
   stuck = 0;
-  /** Seconds for which it goes round whoever stands in its way, to which side, and how often it has tried that on this walk. */
+  /** How much of its way round whoever stands before it is left, of 1; to which side; and how often it has tried that on this walk. */
   detour = 0;
   rounds = 0;
   roundBy = 1;

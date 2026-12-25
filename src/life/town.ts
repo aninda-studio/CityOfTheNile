@@ -199,9 +199,9 @@ export class Town implements Ground {
   }
 
   /** Whether somebody stands or is about to stand within `room` of a point. */
-  taken(x: number, y: number, room: number): boolean {
+  taken(x: number, y: number, room: number, but?: Being): boolean {
     for (const b of this.beings) {
-      if (b.gone || b.holed || (b.hidden && b.claimX < 0)) continue;
+      if (b === but || b.gone || b.holed || (b.hidden && b.claimX < 0)) continue;
       const d = room + b.room;
       const cx = b.claimX - x;
       const cy = b.claimY - y;
