@@ -6,6 +6,7 @@
 //   node scripts/dev/shot-town.mjs --town m8 --at 60,40    another saved town (tests/unit/life/towns/), another place
 //   node scripts/dev/shot-town.mjs --zoom 2 --seconds 30   nearer, and after the town has lived for so long
 //   node scripts/dev/shot-town.mjs --find beasts           the place where most beasts are (or people, boats)
+//   node scripts/dev/shot-town.mjs --find ibis,goat,cow    one picture after another, each where most of that body are
 //   node scripts/dev/shot-town.mjs --day 300               play on to this day of the year first
 //   node scripts/dev/shot-town.mjs --size phone            phone, tall, wide (a phone held sideways) or desk
 //   node scripts/dev/shot-town.mjs --only map              the map without the bars round it
@@ -99,19 +100,25 @@ try {
       null,
       { timeout: 170_000 },
     );
-    const told = await page.evaluate(look, {
-      at: option('--at', null)?.split(',').map(Number) ?? null,
-      zoom: Number(option('--zoom', 1)),
-      day: Number(option('--day', -1)),
-      find: option('--find', null),
-      seconds: Number(option('--seconds', 6)),
-    });
     if (option('--only', '') === 'map') {
       await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden }' });
     }
-    const file = resolve(OUT, `${option('--name', TOWN)}-${size}.png`);
-    await page.screenshot({ path: file });
-    console.log(file, JSON.stringify(told));
+    const finds = option('--find', '').split(',');
+    for (const [i, find] of finds.entries()) {
+      const told = await page.evaluate(look, {
+        at: option('--at', null)?.split(',').map(Number) ?? null,
+        zoom: Number(option('--zoom', 1)),
+        day: i ? -1 : Number(option('--day', -1)),
+        find,
+        seconds: i ? 1 : Number(option('--seconds', 6)),
+      });
+      const file = resolve(OUT, `${option('--name', TOWN)}${finds.length > 1 ? `-${find}` : ''}-${size}.png`);
+      if (find && !told.found) console.log(`nobody of the kind ${find} is there`);
+      else {
+        await page.screenshot({ path: file });
+        console.log(file, JSON.stringify(told));
+      }
+    }
     await context.close();
   }
   await browser.close();
@@ -149,6 +156,7 @@ async function look({ at, zoom, day, find, seconds }) {
   await until(() => performance.now() - lived > seconds * 1000, seconds * 1000 + 100);
   const living = renderer.scene?.living ?? renderer.living;
   let there = at;
+  let found = 0;
   if (find && living?.life) {
     // Where most of them are, looking at the whole map once.
     const { map } = session.state();
@@ -159,9 +167,10 @@ async function look({ at, zoom, day, find, seconds }) {
       { x0: 0, y0: 0, x1: map.w, y1: map.h, tile: 32 },
       0,
     );
-    const all = life.figures.slice(0, life.count).filter((f) => f.body.set === find);
+    const all = life.figures.slice(0, life.count).filter((f) => [f.body.set, f.body.name].includes(find));
     const near = (a) => all.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 5).length;
     const best = all.map((a) => [near(a), a.x, a.y]).sort((a, b) => b[0] - a[0])[0];
+    found = all.length;
     if (best) there = [best[1], best[2]];
   }
   if (camera) {
@@ -171,5 +180,5 @@ async function look({ at, zoom, day, find, seconds }) {
   await until(() => false, 1500);
   await until(() => renderer.stats.chunksPending === 0, 60_000);
   const { stats } = renderer;
-  return { day: session.state().day, there, ms: Math.round(stats.meanMs), scene: stats.scene?.living };
+  return { day: session.state().day, there, found, ms: Math.round(stats.meanMs), scene: stats.scene?.living };
 }
