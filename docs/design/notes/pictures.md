@@ -97,25 +97,25 @@ Which drawing, which look:
 - The **quarry** has two variants: 0 limestone, 1 granite, chosen by the rock it stands on.
 - Everything else takes `building.variant % variants`.
 
-## Small figures, trees, plants, boats: `src/art/atlases.json`
+## What moves, and what grows
 
-Written by `art/blender/figures.py`. One entry for each sheet in `public/art/`:
+**Changed on 25 December 2026. There are no sheets of small figures any more, and no `atlases.json`.**
 
-```
-"people": { "file":"people.webp", "ppt":128, "v":"…", "cells": { "farmer-0-e-0":[sx,sy,w,h,ax,ay], … } }
-```
-
-`ax, ay`: the point of the cell that stands on the ground (between the feet; the middle of a trunk's foot; a
-boat's middle at the waterline), in the cell's pixels.
-
-- `people`: `<kind>-<look>-<side>-<frame>`: kinds `farmer porter builder fisher scribe priest hauler`; looks 0
-  to 7 (4 to 7 are women where the old drawings have women, see `WOMAN_LOOK`); sides `e w n s`; frames 0 to 5
-  of one full step.
-- `trees`: `<name>-<n>` for the trees of the map (acacia, sycamore, tamarisk, palm) and `<name>-<n>-shade`.
-  Trees sway by a slight shear of the picture about the foot, not by frames.
-- `boats`: `skiff-<side>-<frame>`, `barge-<side>-<frame>`; the barge sails going south (upstream, before the
-  north wind) and rows going north.
-- `plants`: tufts of reed, papyrus, grass, flowers and stones that stand on the land, by name and number.
+- **People, beasts, boats and the loads they carry are living bodies in three dimensions**, drawn by a layer of their own: Contracts 2, 3 and 4 of
+  `living-town.md`. The bodies are being made (`src/art/live.json`), their layer is being built in `src/render/live/`, their lives in
+  `src/life/`; one package will build all three into the scene when they are ready. Until then the scene goes on showing the old small drawings of people and
+  boats; nobody spends work on them.
+- **To package R2:** point 1 of your brief is replaced by this section. What remains of it for you: trees and plants as below; the drawing surface opened with
+  `depth: true`; a place in the order of the scene for the living layer (after what stands, before smoke) and for its shadows (in the shadow layer), both empty
+  for now; and one function for the wind, `wind(x, y, seconds)`, that moves trees, reeds, smoke and pennants together, gusts travelling from north to
+  south, which the living town's weather will take over.
+- **Trees and plants are pictures like those of buildings**, in `src/art/pictures.json`, made from `art/blender/models/trees.py`: names `tree-<kind>` and
+  `plant-<kind>` (`tree-palm`, `tree-palmgroup`, `tree-sycamore`, `tree-acacia`, `tree-thorn`, `tree-tamarisk`, `tree-willow`, `tree-persea`, `tree-dom`, `tree-dead`; `plant-papyrus`, `plant-reed`,
+  `plant-lotus`, `plant-grass`, `plant-scrub`, `plant-stones`), footprint 1x1 (the palm group 2x2), several variants, no building sites, no damage, each with its shadow. The
+  scene picks the variant by a fixed scatter of the tile, moves the foot a little off the middle of the tile, mirrors none (the light has a side), and sways them by a slight shear about the foot, taller ones slower,
+  each a little out of step with its neighbour but in the same gust; still with reduced motion. The old drawings stand in until the pictures exist.
+- **Standing plants** along marsh and banks, on fallow land and at the desert's edge by a fixed rule from the tile (ground, distance to water, crop state), few enough to stay fast, none at far zoom.
+- **The town's fabric** (`fab-<kind>`, Contract 5 of `living-town.md`) is drawn like buildings, in the same order from back to front.
 
 ## The engine: PixiJS
 

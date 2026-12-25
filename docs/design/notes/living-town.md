@@ -105,35 +105,56 @@ In `src/art/pictures.json`, in a look:
   (`h` the depth of the footprint); 0 where there is nothing. A figure whose feet are at `y` is hidden wherever
   the building's value there is more than 0.03 tile larger.
 
-## Contract 2: the figures' sheets (`src/art/atlases.json`)
+## Contract 2: living bodies (`src/art/live.json`, `public/art/live/*.bin`)
 
-Sheets `people`, `beasts`, `boats`, `things`, at 128 pixels a tile, each cell `[sx, sy, w, h, ax, ay]` as in `pictures.md`.
-A cell's name: `<who>-<act>-<side>-<frame>`; the list of what exists stands beside the cells:
+Decided on 25 December, in place of sheets of small pictures: **whatever moves is a true body in three dimensions**, posed and
+lit by the graphics chip while the game runs; whatever stands still is a picture from Blender. Reasons: sheets for sixty acts would
+fill a telephone's memory; pictures turn in jerks and blur when one looks closely; a body can have its own height, skin, hair, dress
+and step, darkens when it walks into the shade, throws its own true shadow, and wades to the knee.
+
+The kit makes the bodies (`art/blender/figures.py`) and writes four files, `people`, `beasts`, `boats`, `things`, each with its part in the list:
 
 ```
-"acts": { "walk": { "sides": 8, "frames": 8, "stride": 0.31, "who": ["man","worker", …] },
-          "hoe":  { "sides": 4, "frames": 6, "ms": 1500, "who": ["worker"] }, … }
+{ "v": 1, "sets": { "people": {
+  "file": "art/live/people.bin",
+  "reach": 1,                          positions are signed 16-bit shares of this many tiles
+  "bones": ["hips", "back", "chest", "head", "armL", "foreL", "handL", "armR", "foreR", "handR", "thighL", "shinL", "footL", "thighR", "shinR", "footR"],
+  "parts": ["skin", "hair", "cloth", "trim", "eye", …],          what a point belongs to; its colour comes from the figure
+  "vertices": [byte, count], "indices": [byte, count], "poses": [byte, rows],
+  "models": { "man": { "v": [first, count], "near": [first, count], "far": [first, count], "kind": "body" },
+              "jar-head": { …, "kind": "load" }, "hoe": { …, "kind": "tool" }, … },
+  "acts":   { "walk": { "row": 0, "frames": 16, "stride": 0.31 }, "hoe": { "row": 16, "frames": 16, "ms": 1500 }, … }
+}, "beasts": …, "boats": …, "things": … } }
 ```
 
-- Sides: 8 are `e se s sw w nw n ne`, 4 are `e s w n`: the way the figure faces.
-- `stride`: ground covered by one whole cycle of the picture, in tiles, for acts that move. `ms`: length of one
-  cycle for acts that stay in place.
-- Who (each in two tones of skin, `a` and `b`: `man-a`): `man` (kilt), `worker` (loin cloth), `elder`, `official` (long
-  kilt, wig), `priest` (shaven), `guard`, `woman` (dress), `lady` (fine dress, wig, collar), `crone`, `boy`, `girl`, `child`
-  (under six, naked as in the pictures). In missions 1 and 2 `man`, `worker`, `woman`, `boy`, `girl`, `child` wear what the sheet
-  `people-animals.md` gives for the time before the kings (`early-man-a` …).
-- Acts that move: `walk`, `head` (load on the head), `yoke`, `shoulder` (sack or beam), `hands` (something held before
-  the body), `lead` (a rope to a beast behind), `drive` (stick, beast in front), `child` (a small child on the hip), `plough`, `sow`, `pull`,
-  `run` (children), `wade`.
-- Acts in place: `stand`, `talk`, `greet`, `squat`, `sit`, `eat`, `sleep`, `pray`, `offer`, `mourn`, `dance`, `clap`, `flute`, `play`, `hoe`, `reap`, `pluck`, `bundle`,
-  `winnow`, `sieve`, `scoop`, `tread`, `mould`, `grind`, `knead`, `bake`, `stir`, `pour`, `spin`, `weave`, `turn` (potter), `blow` (pipe at the fire), `hammer`, `saw`, `chisel`,
-  `write`, `count`, `teach`, `tend` (physician), `watch` (guard), `cast` (net), `haul` (net), `spear`, `split` (fish), `cut` (reeds), `row`, `pole`, `steer`, `sail`, `lay` (bricks), `lift`.
-  An act the sheets show to be wrong is dropped; one they add is added here.
-- The kit's `person()` takes the same words as `pose`, with `phase` from 0 to 1 for the point in the cycle.
-- Shadows need no cells: the scene lays the same cell on the ground, sheared by the sun's rule (0.81 tile right
-  and 0.53 up for each tile of height), dark and soft.
-- `things`: loads and tools that lie about and change with the work: heaps, sheaves, jars, blocks, sledges (with
-  the block's size), rafts of reed.
+- **A point** is 16 bytes, little end first: x, y, z and a spare as signed 16-bit shares of `reach`; the normal as three signed bytes and the
+  shade that lies in the folds (0 dark to 127 open) as a fourth; then four bytes: first bone, second bone, weight of the first (0 to 255), part.
+  Triangles are three unsigned 16-bit numbers counted from the model's first point, seen from outside in one sense of turning.
+- **Resting body:** x is the way it faces, y its right-hand side, z up, feet at (0, 0, 0); in tiles, a grown man 0.36 tall. In the world x runs
+  east, y south; a heading `a` turns a point to `(x cos a - y sin a, x sin a + y cos a)`.
+- **A pose row** is one moment of one act: for each bone two texels of four 16-bit floats: a shift (x, y, z, 0) and a turning (qx, qy, qz, qw), so that a
+  point goes from the resting body to `turn(q, p) + shift`, with `turn(q, p) = p + 2 q x (q x p + qw p)`. Neighbouring rows keep the sign of
+  their turnings, so that a straight blend between them is right. After the last frame comes the first again.
+- **What is carried or worked with** is a model of kind `load` or `tool` in the same set: its points hang on a bone of the bearer in the resting body, so it is
+  drawn with the bearer's own place, act and moment.
+- `near` has at most 700 triangles for a person or beast, 2,500 for a boat; `far` about 180. All four files together: at most 1.5 MB.
+- Colours of `parts` that belong to a person (skin, hair, cloth, trim) are given by the figure; the others stand in the list as `"colours"`.
+
+Acts, the same words that `person()` in the kit takes as `pose`, with `phase` from 0 to 1 for the point in the cycle. `stride`: ground covered by one whole cycle,
+in tiles, for acts that move. `ms`: length of one cycle for acts that stay in place.
+
+- That move: `walk`, `stroll` (old or idle), `head` (load on the head), `yoke`, `shoulder` (sack or beam), `hands` (something held before the body), `lead` (a rope to a beast behind),
+  `drive` (stick, beast in front), `child` (a small child on the hip), `pole2` (one of two men with a pole), `plough`, `sow`, `pull`, `run`, `wade`, `climb`.
+- In place: `stand`, `lean` (on a staff), `talk`, `greet`, `bow`, `squat`, `sit`, `stool`, `eat`, `drink`, `sleep`, `pray`, `offer`, `mourn`, `dance`, `clap`, `flute`, `play`, `hoe`, `reap`, `pluck`, `glean`, `bundle`,
+  `winnow`, `sieve`, `scoop`, `tread`, `fork`, `mould`, `grind`, `pound`, `knead`, `bake`, `stir`, `pour`, `spin`, `weave`, `turn` (potter), `blow` (pipe at the fire), `bellows`, `hammer`, `saw`, `chisel`,
+  `write`, `count`, `teach`, `tend` (physician), `watch` (guard), `cast` (net), `haul` (net), `spear`, `split` (fish), `cut` (reeds), `row`, `pole`, `steer`, `lay` (bricks), `lift`, `lever`, `polish`,
+  `wrap` (a cloak held close in the cold), `cover` (face from dust), `shade` (hand over the eyes), `fan`.
+- An act the sheets show to be wrong is dropped; one they add is added here.
+
+Bodies: `man` (short wrap), `worker` (breech-cloth), `strips` (belt with hanging strips: boatmen, net-haulers), `elder`, `official` (long skirt), `noble` (wide stiff kilt, wig, collar), `priest` (shaven), `guard`, `stout`, `woman` (dress to the calf),
+`workwoman` (short wrap, head cloth), `lady` (fine dress, wig, collar), `crone`, `boy`, `girl`, `child` (under six), `cloaked` (cold mornings, the old); for missions 1 and 2 `early-man`, `early-woman`, `early-elder`, `early-boy`, `early-girl`; for mission 8 `net` (leather
+net over the wrap). What each wears by period: `people-animals.md`; who they are: `ranks.md`. Beasts: `ox`, `cow`, `calf`, `donkey`, `goat`, `kid`, `sheep`, `pig`, `dog`, `cat`, `goose`, `duck`, `crane`, `ibis`, `egret`, `kite`, `hippo`, `crocodile`, `gazelle`. Boats: by `town-boats.md`,
+with sail, oars and steering oars as bones of their own.
 
 ## Contract 3: the module `src/life/`
 
@@ -144,8 +165,15 @@ export interface LifeView { x0: number; y0: number; x1: number; y1: number; tile
 export interface Figure {
   /** Feet (or the boat's middle at the waterline), in tiles; z is height above the ground. */
   x: number; y: number; z: number;
-  sheet: 'people' | 'beasts' | 'boats' | 'things';
-  who: string; act: string;
+  set: 'people' | 'beasts' | 'boats' | 'things';
+  /** Numbers of the model and the act in `live.json` (`ids.ts` turns names into numbers once). */
+  model: number; act: number;
+  /** What it bears and works with: numbers of models, or -1. */
+  load: number; tool: number;
+  /** The act before, its point in the cycle, and how much of it is still seen: 1 at the change, 0 a third of a second later. */
+  from: number; fromPhase: number; mix: number;
+  /** Its own size (1 is the model's), and its colours as 0xRRGGBB: skin, hair, cloth, trim. */
+  size: number; skin: number; hair: number; cloth: number; trim: number;
   /** The way it faces, radians, 0 east, turning towards the south. */
   heading: number;
   /** 0..1, the point in the act's cycle. */
@@ -193,9 +221,15 @@ numbers, none from `Math.random`.
 
 ## Contract 4: the scene
 
-- Drawing order inside the layer that stands: buildings, works and trees from back to front, each writing how far
-  south its surfaces stand (from `front`; trees and things without it: the foot of the trunk); then the figures,
-  each hidden where something stands before it. The graphics chip's depth buffer does this.
+- Order: land; shadows; the pictures of what stands, back to front; then **their depth**, without colour; then the living bodies, tested against it;
+  then smoke, dust and mist; then marks and overlays. The depth of a thing is how far south its surface stands: of two surfaces that meet in one point of the
+  screen, the one farther south is the nearer one. For buildings and works it comes from `front`; for a tree it is the foot of the trunk, wherever the picture is not clear.
+- A living body is drawn at `(x, y - 0.78 z)` tiles, the same rule as the pictures. Many of one model in one call (instances), the pose rows as a texture.
+- Its light is the pictures' light: sun from the west-south-west, 46 degrees high, warm; blue sky from above; the fold shade of its points; and the shadow
+  layer of the scene read at its feet, so that it darkens when it walks into the shade of a wall or a tree.
+- Its shadow is the same body laid on the ground by the sun's rule (0.81 tile right and 0.53 up for each tile of height), drawn into the shadow layer.
+- In water it is cut off at `sunk` with a ring of light on the surface; a boat has its waterline at z = 0, heels and pitches a little, and leaves a wake.
+- Up to 600 at a time, with the numbers of decision 9; the far models below 40 pixels a tile.
 - The weather is seen: haze and a paler distance in heat, streaming dust and a yellow light in the hot wind, low mist over water and wet
   fields on winter mornings, dark spots and rings on water in a shower, cloud shadows drifting over the valley, palms, reeds, crops, sails,
   smoke and cloth all moving with the one wind.
@@ -203,6 +237,38 @@ numbers, none from `Math.random`.
   mission; pieces are models in `art/blender/models/fabric.py`, listed in `pictures.json` under names that begin with `fab-`.
 - Overlays, marks and the selection stay above, as in `pictures.md`.
 - Where the old painting is the fallback (no WebGL 2) the old figures of `src/render/actors.ts` stay.
+
+## Contract 5: the town's fabric
+
+What fills the free ground between the player's buildings. It is scenery that grows by itself: it costs nothing, gives nothing, is not saved, never blocks a building
+site, and is worked out anew from the state (`src/life/fabric.ts`, a pure function of the map, the buildings with their age, the mission and a fixed scatter of the tiles).
+
+- **Pieces** are models in `art/blender/models/fabric.py`, in `pictures.json` like buildings, without building sites and damage: `site=False, hurt=False`. Names
+  `fab-<kind>`; an earlier form for missions 1 and 2 is `fab-<kind>Early`. Footprints in whole tiles; what stands keeps 0.05 from the edge unless it is meant to join a neighbour.
+
+| Kind | Footprint | What | Where it grows |
+|---|---|---|---|
+| `yard` | 2x1, 1x1 | low mud wall round trodden ground, open towards the home; a water jar on its stand, a quern, a mat | before or behind a home |
+| `oven` | 1x1 | a round bread oven, ash, brushwood, a reed screen against the wind | near homes, never upwind of a door (the wind is from the north) |
+| `pen` | 2x1, 1x1 | goats, sheep or geese behind mud wall or thorn | at the edge of the quarter, near homes |
+| `bins` | 1x1 | two or three small household grain bins | in the lee of homes of rank 3 and more |
+| `shade` | 1x1 | a reed shade on poles, mats, a jar | along ways and squares |
+| `wall` | 2x1, 1x2, 1x1 | a stretch of low or half-fallen wall that joins two buildings or closes a gap | between buildings that stand one or two tiles apart |
+| `fence` | 2x1, 1x2 | reeds or thorn | round gardens, near fields |
+| `ash` | 1x1, 2x2 | rubbish: ash, sherds, straw, bones, a dog's favourite place | on the edge of the town, down the slope, away from the river side and the doors |
+| `wood` | 1x1 | brushwood, dung cakes, palm ribs stacked to dry | beside homes and bakeries |
+| `bricks` | 1x1 | a few rows of bricks and the pit they came from | near anything under construction or lately built |
+| `plot` | 1x1, 2x1 | a small kitchen bed with its water channel | near water, behind homes |
+| `loom` | 1x1 | a ground loom pegged out in the open | near homes and the weaver |
+| `ruin` | 2x2, 2x1 | a home given up long ago, rain-worn, with a path across it | where homes were taken away, and in old towns |
+| `post` | 1x1 | tethering stones, a trough, trodden dung | near stores, docks, markets, pastures |
+| `heap` | 1x1 | clay, sherds and wasters, chips of stone, slag | near the workshop that makes them |
+
+- **Growth.** A piece appears when the buildings it belongs to have stood long enough (weeks for a jar stand, years for a rubbish slope), gets older looks with the years,
+  and goes when they go. About half the free tiles next to homes are filled in an old quarter; ways that people take (footfall) stay free, and so do the front of every door, roads and
+  squares, one tile along the river, and everything the player has marked. Trees that the fabric plants (a persea in a yard, a sycamore fig at a square) are pictures of trees like the others.
+- **Nobody walks through it**: `ways.ts` treats what stands as closed. While the player places something, all fabric fades to a third, and what would stand under the new building disappears.
+- Places for people in it (`folk`) are used by the living town like those of buildings.
 
 ## Progress
 

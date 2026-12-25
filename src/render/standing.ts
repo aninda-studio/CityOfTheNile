@@ -6,7 +6,7 @@
 //
 // Trees and buildings move only when the map changes, so their order is worked out once per change
 // and walked every frame. Walking figures and boats are sorted separately each frame (there are few)
-// and slipped into this order as it is drawn; see `drawStanding` in index.ts.
+// and slipped into this order as it is handed out; see `Town.visit` in scene/town.ts.
 import type { Building, BuildingId, MapState } from '../core/types';
 import { Feature } from '../core/types';
 

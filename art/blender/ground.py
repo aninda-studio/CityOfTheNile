@@ -16,7 +16,8 @@ would show.
 Next to its colours every picture has a height map, which the game uses to let one kind of ground give
 way to another along pebbles, tufts and cracks, and to let water stand in the furrows first.
 
-NILE_THREADS=2 keeps Blender from taking the whole processor. NILE_OUT names the folder for trials
+NILE_THREADS=2 keeps Blender from taking the whole processor, and NILE_LIMIT=40 stops a picture after so
+many seconds with the light paths it has by then. NILE_OUT names the folder for trials
 (default: art/blender/out, which is not kept in the repository).
 """
 import json
@@ -48,8 +49,9 @@ ROOM = 1.0               # ground modelled beyond each edge of the picture, for 
 GROUNDS = {}
 
 
-def ground(name, samples=40, smooth=0.6, top=0.1, contrast=1.0, tone=None):
-    """Registers a ground. `samples`: light paths a pixel (the picture is rendered at twice its size).
+def ground(name, samples=16, smooth=0.6, top=0.1, contrast=1.0, tone=None):
+    """Registers a ground. `samples`: light paths a pixel; the picture is rendered at twice its
+    size and halved, so each finished pixel gets four times as many.
     `smooth`: how much of the large differences of tone is taken out, 0 to 1. `top`: the height in tiles
     that the height map shows as white. `contrast`: pulls tones apart or together at the end. `tone`: the
     mean colour the finished picture is brought to, so that all grounds agree with each other whatever
@@ -401,6 +403,8 @@ def _shoot(samples, height_top=None):
         stage.frame(-rim, -rim, SPAN + rim, SPAN + rim, PPT * 2)
         now['cam'] = True
     s.cycles.samples = samples
+    # On a busy computer the picture is taken with fewer light paths rather than not at all.
+    s.cycles.time_limit = float(os.environ.get('NILE_LIMIT', '0'))
     s.cycles.use_denoising = False
     s.render.film_transparent = False
     s.render.image_settings.color_mode = 'RGB'
@@ -473,7 +477,7 @@ def make(name, quick=False):
     t = time.time()
     g['fn']()
     built = time.time() - t
-    colour = _halve(_linear(_shoot(max(6, g['samples'] // 4) if quick else g['samples'])))
+    colour = _halve(_linear(_shoot(6 if quick else g['samples'])))
     height = _halve(_shoot(4, g['top']))[..., 0]
     colour = _level(colour, g['smooth'])
     if g['contrast'] != 1:
@@ -724,7 +728,7 @@ def dry():
             sink=0.002, colours=stone_tones('#8a745d', '#7a6450', '#9a846b'))
 
 
-@ground('mud', samples=32, top=0.03, smooth=0.8, tone='#5a4838')
+@ground('mud', samples=14, top=0.03, smooth=0.8, tone='#5a4838')
 def mud():
     """Silt the river has just left: smooth and dark, with little runnels, faint ripples and the first hair cracks."""
     lump = noise(61, 1.1, 2.1)
@@ -742,7 +746,7 @@ def mud():
     bed(height, colour, rough=0.46 - 0.12 * step(0.4, -1.0, lump), shine=0.5, fine=150)
 
 
-@ground('grass', samples=24, top=0.09, smooth=0.55, tone='#645c3c')
+@ground('grass', samples=10, top=0.09, smooth=0.55, tone='#645c3c')
 def grass():
     """Weeds and grass on moist black land between the fields."""
     lump = noise(81, 0.9, 1.7)
@@ -761,7 +765,7 @@ def grass():
     scatter(straw, spots(92, 210), 93, size=(0.5, 1.1), tall=0.1, colours=tinted(0.12, 0.05))
 
 
-@ground('trodden', samples=28, top=0.03, smooth=0.5, tone='#b39a78')
+@ground('trodden', samples=14, top=0.03, smooth=0.85, tone='#b39a78')
 def trodden():
     """Earth beaten hard by feet and hooves: dust, footprints, chaff, crumbs of mud, small stones."""
     lump = noise(101, 0.7, 1.7)
@@ -782,9 +786,9 @@ def trodden():
         prints[j % FINE, i % FINE] = np.where(np.abs(s) > np.abs(old), s, old)
     _, edge, mark = cells(107, 60, 0.9, bend=0.03)
     crust = (1 - step(0, 0.006, edge)) * step(0.0, 1.1, noise(108, 0.9, 1.6))
-    dust = step(-0.4, 1.0, noise(109, 0.45, 1.3))
+    dust = step(-0.6, 1.4, noise(109, 0.22, 1.0))
     height = lump * 0.0036 + fine * 0.0011 - prints * 0.0062 - crust * 0.003
-    colour = tones(lump * 0.16 + fine * 0.17 - np.maximum(prints, 0) * 0.22 + dust * 0.22 + (mark - 0.5) * 0.10,
+    colour = tones(lump * 0.10 + fine * 0.18 - np.maximum(prints, 0) * 0.26 + dust * 0.16 + (mark - 0.5) * 0.10,
                    (-0.5, '#8f7758'), (0.1, '#ab9170'), (0.65, '#cbb48f'))
     colour = mix(colour, rgb('#75604a'), crust * 0.6)
     ash = step(1.0, 1.9, noise(110, 0.5, 1.4))
@@ -833,7 +837,7 @@ def tilth(deep=0.0125, clods=1.0, wet=0.0):
     return height, colour
 
 
-@ground('sown', samples=28, top=0.04, tone='#665240')
+@ground('sown', samples=14, top=0.04, tone='#665240')
 def sown():
     """A field ploughed and just sown: fresh dark furrows, seed lying in them."""
     height, colour = tilth(0.015, 1.0)
@@ -902,7 +906,7 @@ def crop(meshes, pts, seed, size, tall, light=0.10, warm=0.05):
     scatter(meshes, keep, seed, size=size, tall=tall, colours=tinted(light, warm), turn=lambda x, y: wind(d, x, y))
 
 
-@ground('grain1', samples=26, top=0.12, tone='#67603f')
+@ground('grain1', samples=11, top=0.12, tone='#67603f')
 def grain1():
     """Grain as sprouts: green lines on dark earth."""
     height, colour = tilth(0.006, 0.45)
@@ -910,7 +914,7 @@ def grain1():
     crop(cereal(141, 10, 5, 0.036, 0.016, 2, '#5f7f33', '#93ad55', lean=0.3, wide=0.005), rows(142, FURROWS, 0.030, (0.4, 0.10)), 143, (0.7, 1.25), 0.05)
 
 
-@ground('grain2', samples=20, top=0.18, tone='#606436')
+@ground('grain2', samples=9, top=0.18, tone='#606436')
 def grain2():
     """Grain knee-high: the rows close, earth shows between them."""
     height, colour = tilth(0.004, 0.3)
@@ -918,7 +922,7 @@ def grain2():
     crop(cereal(151, 10, 7, 0.098, 0.024, 3, '#4a6a2b', '#86a04b', lean=0.2, wide=0.0055), rows(152, FURROWS, 0.034, (0.4, 0.13)), 153, (0.8, 1.2), 0.13)
 
 
-@ground('grain3', samples=10, top=0.26, tone='#67713c')
+@ground('grain3', samples=8, top=0.26, tone='#67713c')
 def grain3():
     """Grain full grown and green, coming into ear."""
     height, colour = tilth(0.003, 0.2)
@@ -927,7 +931,7 @@ def grain3():
     crop(cereal(161, 12, 7, 0.200, 0.030, 3, '#4b6a34', '#7b9250', ear, droop=0.12, awn='#b5bd85'), rows(162, FURROWS, 0.036, (0.45, 0.20)), 163, (0.86, 1.12), 0.26)
 
 
-@ground('grain4', samples=9, top=0.26, tone='#b7975a')
+@ground('grain4', samples=7, top=0.26, contrast=0.85, tone='#b39a66')
 def grain4():
     """Ripe emmer and barley: gold, the ears bent over."""
     height, colour = tilth(0.003, 0.2)
@@ -936,7 +940,7 @@ def grain4():
     crop(cereal(171, 12, 7, 0.195, 0.030, 2, '#a5823f', '#c9a75f', ear, droop=0.42, lean=0.16, awn='#e0c78d', wide=0.0042), rows(172, FURROWS, 0.036, (0.45, 0.20)), 173, (0.85, 1.12), 0.26, 0.11, 0.05)
 
 
-@ground('stubble', samples=26, top=0.12, tone='#b19a6e')
+@ground('stubble', samples=11, top=0.12, tone='#b19a6e')
 def stubble():
     """After the harvest: cut straw standing in its rows, some of it lying."""
     height, colour = tilth(0.004, 0.35)
@@ -989,7 +993,7 @@ def flax(seed, looks, stalks, high, spread, low, tip, flowers=0.0, pods=0.0):
     return out
 
 
-@ground('flax1', samples=26, top=0.12, tone='#645c40')
+@ground('flax1', samples=11, top=0.12, tone='#645c40')
 def flax1():
     """Flax a hand high: fine blue-green shoots, thickly sown."""
     height, colour = tilth(0.004, 0.35)
@@ -997,7 +1001,7 @@ def flax1():
     crop(flax(191, 10, 9, 0.052, 0.024, '#52703f', '#86a066'), rows(192, FURROWS, 0.034, (0.45, 0.17)), 193, (0.75, 1.2), 0.07)
 
 
-@ground('flax2', samples=12, top=0.24, tone='#5f6a52')
+@ground('flax2', samples=9, top=0.24, tone='#5f6a52')
 def flax2():
     """Flax in flower: fine green stems under a haze of blue."""
     height, colour = tilth(0.003, 0.2)
@@ -1005,7 +1009,7 @@ def flax2():
     crop(flax(201, 12, 11, 0.170, 0.030, '#4f6d3e', '#7f9a60', flowers=0.42), rows(202, FURROWS, 0.036, (0.45, 0.24)), 203, (0.85, 1.12), 0.2)
 
 
-@ground('flax3', samples=9, top=0.24, tone='#83764a')
+@ground('flax3', samples=7, top=0.24, tone='#83764a')
 def flax3():
     """Flax ready to be pulled: yellowing stems, round seed heads, a last few flowers."""
     height, colour = tilth(0.003, 0.2)
@@ -1015,7 +1019,7 @@ def flax3():
 
 # ---------------------------------------------------------------- the marsh
 
-@ground('reeds', samples=9, top=0.62, smooth=0.5, tone='#575d38')
+@ground('reeds', samples=8, top=0.62, smooth=0.5, tone='#575d38')
 def reeds():
     """Reed marsh: tall reeds and rushes standing in black mud and still water."""
     lump = noise(221, 1.1, 1.8)
@@ -1051,7 +1055,7 @@ def reeds():
 
 # ---------------------------------------------------------------- rock
 
-@ground('rock', samples=28, top=0.09, tone='#cbb28a')
+@ground('rock', samples=16, top=0.09, tone='#cbb28a')
 def rock():
     """The high desert: weathered limestone, joints filled with sand, broken slabs and flint lying about."""
     swell = noise(241, 1.4, 1.9)
@@ -1076,27 +1080,59 @@ def rock():
             colours=stone_tones('#c3ad88', '#ab9370', '#d4c19f', '#8c7355'))
 
 
-@ground('limestone', samples=28, top=0.16, smooth=0.35, tone='#ded0b2')
-def limestone():
-    """Good building stone laid bare: pale beds stepping down, cut by straight joints."""
+def beds(seed, rows_, longest, waver):
+    """Straight joints in two directions, as bedded stone breaks: distance to the nearest joint, and a mark
+    for each block. Rows run east and west and wander a little; blocks in a row have different lengths."""
     x, y = grid()
-    swell = noise(261, 1.6, 2.0)
-    fine = noise(262, 0.18, 1.0, 0.008)
-    _, joint, mark = cells(263, 9, 0.7, bend=0.03, stretch=1.7)
-    _, crack, small = cells(264, 26, 0.9, bend=0.03, stretch=1.5)
-    level = np.floor(mark * 4) / 4
-    open_ = 1 - step(0.004, 0.022, joint)
-    thin = (1 - step(0.0, 0.007, crack)) * step(-0.2, 0.9, noise(265, 0.9, 1.6))
-    height = level * 0.10 + (small - 0.5) * 0.007 + swell * 0.004 + fine * 0.0013 - open_ * 0.022 - thin * 0.005
-    colour = tones((mark - 0.5) * 0.22 + (small - 0.5) * 0.22 + fine * 0.13 + swell * 0.07,
-                   (-0.5, '#cbbd9e'), (0.0, '#dfd3b9'), (0.5, '#efe7d4'))
-    colour = mix(colour, rgb('#b49c76'), open_ * 0.75 + thin * 0.5)
+    y = y + noise(seed, 1.7, 2.2) * waver
+    x = x + noise(seed + 1, 1.7, 2.2) * waver
+    row = np.floor(y / SPAN * rows_).astype(int) % rows_
+    v = (y / SPAN * rows_) % 1
+    across = np.minimum(v, 1 - v) * SPAN / rows_
+    d = dice(seed + 2)
+    near = np.full(x.shape, 9.0)
+    mark = np.zeros(x.shape)
+    for r in range(rows_):
+        n = max(3, int(SPAN / longest + d.integers(0, 4)))
+        cuts = np.sort((np.arange(n) + d.uniform(-0.36, 0.36, n)) * SPAN / n + d.uniform(0, SPAN)) % SPAN
+        cuts = np.sort(cuts)
+        here = row == r
+        px = x[here] % SPAN
+        k = np.searchsorted(cuts, px) % n
+        right = (cuts[k] - px) % SPAN
+        left = (px - cuts[k - 1]) % SPAN
+        near[here] = np.minimum(left, right)
+        mark[here] = d.random(n)[k]
+    return np.minimum(across, near), mark
+
+
+@ground('limestone', samples=16, top=0.16, smooth=0.35, tone='#e2d2ab')
+def limestone():
+    """Good building stone laid bare: pale beds stepping down, cut by straight joints, rubble in the corners."""
+    swell = noise(261, 1.3, 1.9)
+    fine = noise(262, 0.16, 1.0, 0.008)
+    edge, mark = beds(270, 7, 0.95, 0.06)
+    thin, small = beds(274, 19, 0.36, 0.03)
+    _, crack, _ = cells(264, 30, 0.9, bend=0.04)
+    level = np.floor(((mark * 7.31) % 1) * 4) / 4
+    joint = 1 - step(0.004, 0.022, edge + fine * 0.004)
+    seam_ = (1 - step(0.0, 0.010, thin + fine * 0.003)) * step(-0.5, 0.7, noise(265, 0.9, 1.6))
+    hair = (1 - step(0.0, 0.005, crack)) * step(0.2, 1.4, noise(266, 0.7, 1.6))
+    # Worn edges: every bed is a little rounded where it breaks off.
+    worn = np.exp(-edge / 0.03)
+    height = (level * 0.115 + (small - 0.5) * 0.010 + swell * 0.005 + fine * 0.0018 - worn * 0.012
+              - joint * 0.016 - seam_ * 0.007 - hair * 0.004)
+    colour = tones((mark - 0.5) * 0.30 + (small - 0.5) * 0.26 + fine * 0.15 + swell * 0.10,
+                   (-0.5, '#c3b08a'), (0.0, '#dccba6'), (0.5, '#f0e4c8'))
+    colour = mix(colour, rgb('#a58a62'), np.clip(joint * 0.7 + seam_ * 0.45 + hair * 0.4, 0, 1))
     bed(height, colour, rough=0.9, fine=190)
-    scatter(stones(266, 8, flat=0.6), spots(267, 420, 0.03), 268, size=(0.02, 0.10), tall=0.09, side=0.1, sink=0.006,
-            colours=stone_tones('#e6dbc3', '#d5c7a8', '#c7b691'))
+    rubble = spots(267, 760, 0.03)
+    low = pick(level, rubble[:, 0], rubble[:, 1]) < 0.3
+    scatter(stones(268, 8, flat=0.6), rubble[low | (dice(269).random(len(rubble)) < 0.25)], 271, size=(0.02, 0.09), tall=0.09,
+            side=0.1, sink=0.006, colours=stone_tones('#e6d9b8', '#d3c298', '#bfa981'))
 
 
-@ground('granite', samples=28, top=0.22, smooth=0.35, tone='#a97f69')
+@ground('granite', samples=16, top=0.22, smooth=0.35, tone='#a97f69')
 def granite():
     """Red granite of the south: round grey-pink boulders and split slabs, sand between them."""
     swell = noise(281, 1.2, 1.8)

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Adds the service worker of the web version to a finished build (run by `npm run build`): the list of
-// the build's files, each with the SHA-256 of its contents, in front of scripts/service-worker/sw.js.
-// Any change to any file changes the list, which is how a browser notices that there is a new version.
+// the build's files, each with a mark of its contents, in front of scripts/service-worker/sw.js. Any
+// change to any file changes the list, which is how a browser notices that there is a new version.
 //
 //   node scripts/make-service-worker.mjs [folder]      the folder of the build; dist unless told otherwise
 import { createHash } from 'node:crypto';
@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const build = resolve(process.argv[2] ?? join(root, 'dist'));
 const PICTURE_KINDS = ['.webp', '.png', '.avif', '.jpg'];
+/** Half of a SHA-256 tells any two files apart, and the browser fetches this list at every start. */
+const MARK_LENGTH = 32;
 
 /** Kept at once: without these the game does not start. */
 const core = {};
@@ -31,7 +33,8 @@ for (const path of files) {
   const isPicture = path.startsWith('art/') && PICTURE_KINDS.includes(extname(path));
   const mark = createHash('sha256')
     .update(readFileSync(join(build, path)))
-    .digest('hex');
+    .digest('hex')
+    .slice(0, MARK_LENGTH);
   (isPicture ? pictures : core)[path] = mark;
 }
 const worker = readFileSync(join(root, 'scripts/service-worker/sw.js'), 'utf8');

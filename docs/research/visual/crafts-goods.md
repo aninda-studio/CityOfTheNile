@@ -7,27 +7,29 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 ### potter — Potter's yard
 
 **Show**
-- An open yard, not a house: clay heap, workers, one or two kilns, rows of pots drying on the ground. No roof is drawn over potters in any scene seen [3, inferred].
+- An open yard, not a house: clay heap, two to five workers, one or two kilns, rows of pots drying on the ground [3][40]. No roof is drawn over potters in any scene seen [3, inferred]; in the one yard dug with care it stayed unclear what was roofed [40].
+- On the ground: a shallow clay pit about 2.5 x 1 m edged with rough stones, a big water jar sunk to its rim, trodden patches of grey clay, splashes of red paint (yard of c. 1350 BC) [40].
 - Early yard (m2 to m4): no wheel. One or two people squat and build pots by hand from coils, or turn them slowly on a small low stand [2][6].
 - Early firing: a shallow pit or a low heap on the ground, pots in layers with the fuel, covered over with mud and broken pots; grey ash and red sherds all round [1][4]. At Hierakonpolis such places lay off by themselves at the desert edge, beside boulders [4].
-- Late yard (m5 onwards): the potter squats on one heel at a very low wheel: a flat round disc, shin to knee high, on a short stem with a small foot. One hand turns the disc, the other shapes the pot [3][7].
-- Late kiln: a round mud-brick tower, open at the top, never domed; fire hole at the foot, pots stacked mouth down inside above a floor with holes [1]. In one tomb it stands as tall as a man, with a step to climb; in another it is chest high, wider at the top than in the middle, with a pointed fire hole and pots showing over the rim [3].
-- Size for the model: 1.3 to 2 m high (0.28 to 0.43 tile), about 1 to 1.3 m across [3, inferred].
-- Kiln colour: grey-brown mud brick, burnt red round the fire hole and rim, soot streaks above [1][1, inferred].
-- While it burns the open top is covered with a loose layer of broken pots [1]; thin pale smoke [guess].
+- Late yard (m5 onwards): the potter squats on one heel at a very low wheel: a flat disc about 60 cm across, its top only halfway up his calf, turning on a stone half buried in the ground [42][3]. Painted ones have a red or white top and a grey or black foot [42]. One hand turns the disc, the other shapes the pot [3][7].
+- Late kiln: a round mud-brick tower, open at the top, never domed; fire hole at the foot, pots stacked mouth down inside above a floor with holes [1]. Some narrow towards the top, some widen like a flower pot [43][3].
+- Size for the model: 1.3 m across, 1.7 to 2 m high (0.28 x 0.4 tile). Dug kilns are mostly 1 to 1.5 m across, the largest about 2 m [43]; pictures of m7 show them about as tall as a man [43][3].
+- The kiln is sunk in the ground or set against a slope: a few low steps lead down to a fire hole about 60 cm wide, with thick grey ash and charcoal in front [43][39].
+- Outside: bricks plastered with mud and straw [41]. Colour grey-brown, burnt pinkish to light red near the rim, soot-black to dark purple inside the fire hole [41][43].
+- While it burns the open top is covered with a loose layer of broken pots, and dark smoke rises [1][41].
 - One man sits on the ground at the fire hole and shields his face with his hand; another stands and loads or unloads the top [3].
 - Two men tread the wet clay barefoot, one bent double kneads; finished clay stands in a round-topped heap [3].
 - A man carries pots away in two net baskets on a shoulder pole [3].
 - Pots drying: dark grey-brown when wet, paler when dry; fired pots brick-red to brown (Nile mud) or cream to buff (desert marl clay) [2][2, inferred].
-- Fuel by the kiln: a heap of dry brush, straw and dung cakes [guess: the source on kilns names dry plant matter only, 1].
+- Fuel by the kiln: bundles of dry grass [43] and sorted piles of palm-leaf ribs [41, a modern trial].
 
-**When** Early form for m2, m3, m4: no wheel, no tower kiln, a low smoking heap. Late form for m5 to m8: low wheel, tower kiln. Wheels are first shown in the tomb of Ty, 5th Dynasty (c. 2450 BC) [2][6]; tiny wheel-made pots may take it back to King Sneferu, 4th Dynasty (c. 2600 BC) [5]. A tower kiln in m2 to m4 is not proven: one manual speaks of "highly sophisticated kilns" from c. 3500 BC but describes none [6].
+**When** Early form for m2, m3, m4: no wheel, no tower kiln, a low smoking heap. Late form for m5 to m8: low wheel, tower kiln. Wheels are first shown in the tomb of Ty, 5th Dynasty (c. 2450 BC) [2][6][42]; tiny wheel-made pots may take it back to King Sneferu, 4th Dynasty (c. 2600 BC) [5]. Brick kilns with a holed floor are known from the Old Kingdom (Buhen, Dahshur, Dakhla) [39][43]. A tower kiln in m2 to m4 is not proven: one manual speaks of "highly sophisticated kilns" from c. 3500 BC but describes none [6].
 
-**Never** A dome on the kiln (that means glass or metal) [1]; a kick-wheel with the potter on a bench (Late Period at the earliest) [2]; glazed pots [1]; pots drying on shelves in a shop.
+**Never** A dome on the kiln (that means glass or metal) [1]; a kick-wheel with the potter on a bench: no sign of one even in the 18th Dynasty [42][2]; glazed pots [1]; a tall chimney; pots drying on shelves in a shop.
 
-**Look at** Beni Hasan I, plate XI (tomb 2) and plate XXIX, second row left (tomb 3) [3]. Statuette of a potter at his wheel, 5th or 6th Dynasty [7]. Colour plates of pots by period at the end of each AERA manual [6].
+**Look at** Beni Hasan I, plate XI (tomb 2) and plate XXIX, second row left (tomb 3) [3]. Statuette of a potter at his wheel, 5th or 6th Dynasty [7]. Drawing and photographs of the round kiln at Uronarti [43]. Colour plates of pots by period at the end of each AERA manual [6].
 
-**The game says** Beer jars, bread moulds, cooking and storage pots, Nile mud firing red-brown: confirmed [2][6]. "Baked in kilns fuelled with dung, chaff and scrub": kilns are wrong for the first missions, and the list of fuels was not found. Better: "The first pots were built by hand and fired in heaps or pits. The wheel is first pictured in the pyramid age, and so is the tall brick kiln." [1][2][6]
+**The game says** Beer jars, bread moulds, cooking and storage pots, Nile mud firing red-brown: confirmed [2][6]. "Baked in kilns fuelled with dung, chaff and scrub": kilns are wrong for the first missions; the one kiln with a measured fuel burnt mainly grass [43], dung was not found in any source read. The discovery of the wheel is offered in m2 and known in m3, some 500 to 1,000 years before the first sign of one [2][5][42]. Better: "The first pots were built by hand and fired in heaps or pits. The potter's wheel is first pictured in the pyramid age; by then pots were baked in round brick kilns, burning grass and brush." [1][42][43]
 
 ### weaver — Weaver's yard
 
@@ -37,21 +39,21 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 - Loom for the model: 1 to 1.2 m wide (0.25 tile), 2 to 3 m long (0.5 tile) [M 552472, inferred: sheets of linen are about 1 to 2 m wide].
 - Painters draw the loom standing up; that is only their way of showing it from above [8]. Model it flat on the ground.
 - A woman stands and spins: a drop spindle (a stick 18 to 38 cm long with a round weight) hangs from her raised hand, the threads rise from a pot on the ground [3][9][M 548575].
-- Another kneels beside a yellow heap of flax fibre and rolls it into a loose strand on her thigh or a stone [M 548575].
+- Another kneels beside a yellow heap of flax fibre and rolls strips of it end to end into a loose strand on her thigh or a stone [M 548575][48].
 - An older woman or man stands and watches [3][M 548575].
-- White or cream linen hung or folded in long flat pieces with a fringe [M 552472][M 545322]; new linen is white to pale straw, old linen has gone golden brown [M 552472].
+- White or cream linen hung or folded in long flat pieces with a fringe [M 552472][M 545322]; most cloth was left its natural colour, white through light brown to golden brown; pale blue and dull brick-red are rare (Amarna, c. 1350 BC) [44].
 - Wood of the loom red-brown; dresses white [M 548575].
 - Balls of thread 5 to 8 cm across and palm baskets on the ground [9].
 - A mat or light awning on posts may shade the loom [guess].
 - m8 only, optional: men begin to weave at a tall upright loom, a frame standing on two stones; its first picture is c. 1425 BC, a little after Hatshepsut [8].
 
-**When** One form (ground loom, women) for m2 to m8.
+**When** One form (ground loom, women) for m2 to m8. Linen itself is older than m1: a scrap comes from a grain pit of the Fayum farmers [47].
 
 **Never** An upright loom before m8; a spinning wheel; coloured or patterned cloth as the usual product; a shuttle thrown through (the thread is pushed through on a stick) [8]; wool as the main fibre.
 
 **Look at** Weavers, tomb of Khnumhotep [M 548575]; Beni Hasan I, plate XXIX, fourth row [3]; drawings of looms in Ling Roth [8].
 
-**The game says** Linen from flax: confirmed [8][9]. Women selling cloth, linen as payment and "first known signs of weaving": not checked here yet.
+**The game says** Linen from flax, mostly undyed: confirmed [8][44]. First signs of weaving at the earliest farming sites: confirmed, linen of c. 5000 BC from the Fayum [47][48]. Women selling cloth, linen as payment: not checked here yet.
 
 ### papyrusMaker — Papyrus maker
 
@@ -75,7 +77,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 
 **Look at** Men splitting papyrus [M 544592], Men gathering papyrus [M 544591], both tomb of Puyemre, time of Hatshepsut and Thutmose III.
 
-**The game says** The way of making is confirmed [10]. The logbook as the oldest written papyri: not checked here yet.
+**The game says** The way of making is confirmed [10]. The logbook of a boat crew working for Khufu's pyramid as the oldest written papyri: confirmed by the excavators [46].
 
 ### coppersmith — Coppersmith
 
@@ -123,7 +125,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 
 **Look at** Craftsmen, tomb of Nebamun and Ipuky [M 548568]; Davies 1925, plates of the same tomb [15].
 
-**The game says** Collars, amulets, carnelian, turquoise: collar of gold, carnelian and glass from this very time [M 547636, catalogue only]. The mines: not checked here yet.
+**The game says** Collars, amulets, carnelian, turquoise: collar of gold, carnelian and glass from this very time [M 547636, catalogue only]. Mines in the Eastern Desert and in Nubia: confirmed; the mines of Nubia opened on a great scale only with its conquest in the New Kingdom [51].
 
 ### reedCutter — Reed cutter (called reedBank in m1)
 
@@ -146,7 +148,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 
 **Look at** Men gathering papyrus [M 544591]; Davies, Akhethetep, plates XIII and XIV: the papyrus wall, carriers, skiff making [11].
 
-**The game says** Matting huts, mats as shrouds at Amarna, and the blue tiles of the Step Pyramid: not checked here yet.
+**The game says** Mats as shrouds at Amarna: confirmed; bodies were wrapped in cloth and then in a mat of palm ribs, tamarisk or reed [49]. Matting huts and the blue tiles of the Step Pyramid: not checked here yet.
 
 ### brickyard — Brickyard
 
@@ -184,7 +186,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 - Sawing: a plank or log stands upright, tied to a post with rope, and one man pulls a long curved saw down through it [3][M 544639].
 - A log lies on the ground, trimmed with an adze; pale chips all round [15][M 544639].
 - Tamarisk: usually a crooked shrub or small tree 2 to 12 m high, thin twisted trunks, dark furrowed bark, tiny grey-green leaves, pink-white flower brushes [20].
-- Acacia: thorny, flat or round open crown, reddish-brown heartwood [guess: source still to be opened].
+- Nile acacia: a thorny tree up to 14 m high, bark dark grey to black and furrowed, fine feathery leaves, small bright yellow balls of flower, flat pods pinched between the seeds like a string of beads [52]. At the town of Kahun it was very common and its wood much used [9].
 - Logs are short and crooked, under 2 m; long straight timber came from abroad [20, inferred][21].
 - Branches and brush stacked for fuel and charcoal [20].
 - Boat-builders set short planks edge to edge like bricks and drive them with club-shaped mallets [3].
@@ -195,7 +197,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 
 **Look at** Beni Hasan I, plate XXIX, second row (felling palms, boat-building) and first row (carpenters) [3]; Carpenters, tomb of Rekhmire [M 544639]; adze [M 568257].
 
-**The game says** Forty shiploads: confirmed, Palermo Stone, reign of Sneferu [21]. Tamarisk: confirmed as native and used [20].
+**The game says** Forty shiploads: confirmed, Palermo Stone, reign of Sneferu [21]. Tamarisk: confirmed as native and used [20]; acacia: confirmed for m7 [9].
 
 ### quarry (limestone) — Limestone quarry
 
@@ -247,23 +249,24 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 ### well — Well
 
 **Show**
-- A hole, not a built round tower: a wide round pit with a stair winding down its side to a small landing, and there a narrow shaft to the water [28][26].
-- A desert cistern of the same kind, c. 1600 to 1450 BC: upper pit about 7 m across and 4.5 m deep, lower shaft 1.5 m square [28]. For one tile: pit 3 to 4 m across [28, inferred].
-- Sides of the pit bare earth, brown to grey, or lined with mud brick in the upper part [guess for brick]; the one palace well was lined with stone [27].
-- Palace well at Amarna: only 4.6 m deep, low wall round it with a rounded stone coping [27].
-- At the rim: big jars, ropes of palm fibre, a yoke with two jars [31][9].
-- Women and men carry water in jars on the head or in rope nets; ring of rushes under the jar [9].
-- Beside the well a "jar place": large jars standing upright in a low heap of stones and mud, in the shade [26].
-- Trodden, damp, dark ground on the way up.
-- No winding gear of any kind: the bucket is pulled up by hand on a rope [31].
+- A water-hole, not a tower: a shallow open hollow in the flat valley mud, brown water at the bottom, no walls and no stairs of stone. "Shallow water-holes on the flood plain", needing no more than a jar on a rope, are what the excavators of Amarna suppose for every age before the middle of the New Kingdom [38].
+- Size for one tile: about 3 m across, 1 to 1.5 m down to the water [guess].
+- One side worn into a slope of trodden wet mud where people go down [guess].
+- A jar let down by hand on a rope of palm fibre, or simply dipped [38][9].
+- A man with a yoke over his shoulders and two round jars [3]; others with a jar in a rope net or on a ring of rushes [9].
+- A donkey with two tall jars, one on each side; such jars are 50 to 60 cm high and hold some 19 litres (Amarna, c. 1350 BC) [37].
+- Beside it a "jar place": two to four big round-bellied jars standing in rough rings of stones and mud, in the shade [50][26].
+- Dark damp ground, spilt water, a low bank of dug-out mud on one side [38, inferred].
+- No winding gear of any kind: water is pulled up or carried up by hand [31][38].
+- Free play only, if a grander well is wanted (Amarna, c. 1350 BC): a hollow 15 m across with a crescent of spoil beside it; in it a pit about 8.5 x 8 m with sloping earth sides; a ramp and steps down one side with a low mud-brick edge; a ledge 5.5 m down and a narrower round hole to the water at 8.8 m; ground pale brown, Munsell 10YR 6/3 [38]. A desert cistern of c. 1600 to 1450 BC has the same two stages, 7 m across above, 1.5 m square below [28].
 
-**When** One form for m2 to m8. All measured examples found so far are of the New Kingdom; for m2 to m7 the form is a guess.
+**When** One form for m2 to m8: the water-hole. No well has been found at any Old or Middle Kingdom settlement on the desert edge, not even at Kahun (m7) [38]; towns were served by water-carriers [37]. The two-stage well with stairs comes after m8.
 
-**Never** A round stone or brick well-head with a frame, wheel or crank; a shaduf before m8 has passed [31]; an animal-drawn wheel (Persian or Ptolemaic) [31].
+**Never** The round brick well-head the game draws now: one single Amarna well had a bricked head, a square one, and it is a century after m8 [38]. No frame, wheel or crank [31]; no shaduf before m8 has passed [31]; no animal-drawn wheel (Persian or Ptolemaic) [31].
 
-**Look at** Plan and photographs of the Tundaba cistern [28]; Amarna Project, Main City page [26].
+**Look at** Plan and photograph of the well by building Q48.4 [38] (for free play); plan of the Tundaba cistern [28]; the water-carrier in Beni Hasan I, plate XXIX, garden row [3].
 
-**The game says** Wells at Amarna in officials' yards and open spaces: confirmed [26]. The half hour's walk at Thebes: not checked here yet.
+**The game says** Wells at Amarna in officials' yards and open spaces: confirmed [26][38]. "Its main well was half an hour's walk away": not supported; for Deir el-Medina it is not known where the carriers drew the water, and the great well near the village was dug only under Ramesses III, 1187 to 1157 BC [37]. Better: "In most towns water was carried, by people and donkeys, from the river, a canal or a shallow water-hole in the fields. Deep wells with stairs are known from the city of Akhetaten (Amarna), in the yards of large houses and in open spaces." [37][38]
 
 ### nilometer — Nilometer
 
@@ -311,14 +314,16 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 ## Goods (small still-life icons)
 
 ### grain
-- Two kinds: emmer wheat and six-row barley [34]. No bread wheat before Greek times [34].
+- Two kinds: emmer wheat and six-row barley [34]. No bread wheat before Greek times [34]; a little loose-husked wheat is reported from two of the first farming villages [45].
 - Icon: a heap of golden-brown grain still in its husk, a few bearded ears beside it, in a round basket [34, inferred].
 
 ### fish
-- Still to be sourced: kinds and look.
+- By far the commonest at the first farming sites are tilapia (deep flat body, about 30 cm) and clariid catfish (long, smooth, whiskered, about 60 cm); also Synodontis catfish and Nile perch [45].
+- Icon: two tilapia and one long catfish; split open and laid flat when dried [guess].
 
 ### vegetables
 - Bundle of onions or leeks: white bulbs, long pale green-white stems, as heaped on an offering table of c. 1944 BC [M 544320].
+- Found in the town of Kahun (m7): peas, beans, cucumber leaves and stems, small radishes [9].
 
 ### meat
 - Joint of beef dark red with white fat, a rack of ribs in red and white, a calf's head [M 544320].
@@ -382,7 +387,9 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 - Long, straight, squared or round logs, pinkish to red-brown, much longer than the local wood [21, inferred].
 
 ### incense
-- Still to be sourced.
+- A heap or a round basket of small rounded lumps ("tears" of resin); in the relief of Hatshepsut's voyage the heap is taller than the men who bend over it and scoop it into measures [53].
+- Living trees came too, each in a basket with banded sides [53].
+- Colour: still to be sourced.
 
 ### gold
 - A pile of plain yellow rings, as weighed on the balance [M 548568][15].
@@ -403,12 +410,12 @@ All opened on 25 December 2026.
 10. Leach, B., "Papyrus Manufacture", UCLA Encyclopedia of Egyptology, 2009. https://journalpub.escholarship.org/nelc_uee/article/3979/galley/2555/download (scholarly encyclopedia)
 11. Davies, N. de G., The Mastaba of Ptahhetep and Akhethetep at Saqqareh, Part II, Egypt Exploration Fund, 1901; pp. 15-16, plates XIII-XIV. https://archive.org/details/mastabaofptahhet09davi (tomb publication, plates seen)
 12. Veldmeijer, A. J., "Cordage Production", UCLA Encyclopedia of Egyptology, 2009. https://journalpub.escholarship.org/nelc_uee/article/3963/galley/2539/download/ (scholarly encyclopedia)
-13. Davey, C. J. and Hayes, "Out of the Fiery Crucible: Egyptian Old Kingdom metallurgy", Buried History 59, Australian Institute of Archaeology, 2023, pp. 11-28. https://doi.org/10.62614/wmj1b145 (journal paper)
-14. "Decoding Ancient Egyptian Metalworking: A Textual Analysis of Old Kingdom Iconography", Enki & Ptah 1, University of Milan, 2025. https://riviste.unimi.it/index.php/enkiandptah/article/view/23499 (journal paper)
+13. Davey, C. J. and Hayes, P. C., "Out of the Fiery Crucible: Egyptian Old Kingdom metallurgy", Buried History 59, Australian Institute of Archaeology, 2023, pp. 11-28. https://doi.org/10.62614/wmj1b145 (journal paper)
+14. Mansour, A., "Decoding Ancient Egyptian Metalworking: A Textual Analysis of Old Kingdom Iconography", Enki & Ptah 1, University of Milan, 2025. https://riviste.unimi.it/index.php/enkiandptah/article/view/23499 (journal paper)
 15. Davies, N. de G., The Tomb of Two Sculptors at Thebes, Metropolitan Museum of Art, 1925, pp. 57-63. https://archive.org/details/gri_33125009906278 (tomb publication)
 16. Petrie, W. M. F., Tools and Weapons, 1917. https://archive.org/details/toolsweaponsillu00petr (museum catalogue)
 17. Emery, V. L., "Mud-Brick", UCLA Encyclopedia of Egyptology, 2011. https://journalpub.escholarship.org/nelc_uee/article/4007/galley/2583/download (scholarly encyclopedia)
-18. Dickinson, doctoral thesis, UCL, appendices. https://discovery.ucl.ac.uk/id/eprint/1448710/ (thesis)
+18. Dickinson, T., A Landscape and Materials-based Approach to Royal Mortuary Architecture in Early Third Millennium BC Egypt, doctoral thesis, UCL, 2014, appendices. https://discovery.ucl.ac.uk/id/eprint/1448710/ (thesis)
 19. Hikade, T., "Stone Tool Production", UCLA Encyclopedia of Egyptology, 2010. https://journalpub.escholarship.org/nelc_uee/article/3988/galley/2564/download/ (scholarly encyclopedia)
 20. Arbuckle MacLeod, C., "Tamarisk", UCLA Encyclopedia of Egyptology, 2026. https://journalpub.escholarship.org/nelc_uee/article/3917/galley/50421/download/ (scholarly encyclopedia)
 21. Vinson, S., "Seafaring", UCLA Encyclopedia of Egyptology, 2009. https://journalpub.escholarship.org/nelc_uee/article/3953/galley/2529/download/ (scholarly encyclopedia)
@@ -420,16 +427,32 @@ All opened on 25 December 2026.
 27. Petrie, W. M. F., Tell el Amarna, 1894. https://archive.org/details/tellelamarna00petr (excavation report)
 28. Darnell, J. C. and D., Tundaba cistern, Yale Egyptology. https://egyptology.yale.edu/node/64 (survey team)
 29. Borchardt, L., Nilmesser und Nilstandsmarken, Prussian Academy, Berlin, 1906, pp. 13-14, plate III. https://ancientegyptfoundation.org/downloads/nilometers/nilmesser_und_nilstandsmarken_ludwig_borchardt_1906.pdf (scholarly study, plate seen)
-30. Neale, doctoral thesis, University of Oxford, 2024, pp. 119-137. https://ora.ox.ac.uk/objects/uuid:0ff2c1dd-59c5-4bb3-80d8-ad6c8496ad66 (thesis)
+30. Neale, H., 'The kings who were after the children of Sehotepibre': the early Thirteenth Dynasty and Amenemhat III, doctoral thesis, University of Oxford, 2024, pp. 119-137. https://ora.ox.ac.uk/objects/uuid:0ff2c1dd-59c5-4bb3-80d8-ad6c8496ad66 (thesis)
 31. Butzer, K. W., Early Hydraulic Civilization in Egypt, Oriental Institute (ISAC), Chicago, 1976, pp. 44-47, fig. 8. https://isac.uchicago.edu/publications/early-hydraulic-civilization-egypt-study-cultural-ecology (academic book)
 32. Davies, N. de G., The Rock Tombs of El Amarna I, Egypt Exploration Fund, 1903, pp. 41-42. https://archive.org/details/DaviesTheRockTombsOfElAmarnaPartI.Merira.1903 (tomb publication)
 33. Nicholson, P. T., "Faience Technology", UCLA Encyclopedia of Egyptology, 2009. https://journalpub.escholarship.org/nelc_uee/article/3970/galley/2546/download/ (scholarly encyclopedia)
 34. Malleson, C., "Cereals", UCLA Encyclopedia of Egyptology, 2026. https://doi.org/10.5070/G9.3915 (scholarly encyclopedia)
 35. AERA, "Feeding Pyramid Workers". https://aeraweb.org/feeding-pyramid-workers/ (excavation team)
 36. Metropolitan Museum of Art, New York, collection records `[M number]`: https://www.metmuseum.org/art/collection/search/<number> (museum records and photographs)
+37. Driaux, D., "Water supply of ancient Egyptian settlements: the role of the state", Water History 8, 2016. https://doi.org/10.1007/s12685-015-0150-x, read at https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4811298/fullTextXML (journal paper)
+38. Kemp, B. J. (ed.), Amarna Reports V, Egypt Exploration Society, 1989, chapter 1, "A large well beside Building Q48.4", pp. 1-14. https://www.amarnaproject.com/resources/amarna-reports/ (excavation report, plan and photograph seen)
+39. Nicholson, P. T., "The pottery kilns in Building Q48.4", Amarna Reports V, 1989, chapter 3, pp. 64-81. Same address (excavation report)
+40. Rose, P. J., "The evidence for pottery making at Q48.4", Amarna Reports V, 1989, chapter 4, pp. 82-101. Same address (excavation report)
+41. Nicholson, P. T., "Construction and firing of an experimental updraught kiln", Amarna Reports VI, 1995, chapter 8. Same address (excavation report, modern trial)
+42. Powell, C., "The nature and use of ancient Egyptian potter's wheels", Amarna Reports VI, 1995, chapter 10. Same address (excavation report)
+43. Knoblauch, C., "Pottery Production at the Middle Kingdom Fortress at Uronarti, Sudan", Bulletin de liaison de la ceramique egyptienne 34, IFAO, 2026, pp. 237-271. https://journals.openedition.org/bce/626 (excavation report in a journal)
+44. Eastwood, G. M., "Preliminary report on the textiles", Amarna Reports II, Egypt Exploration Society, 1985, chapter 10. Same address as 38 (excavation report)
+45. Linseele, V., Van Neer, W. and others, "New Archaeozoological Data from the Fayum 'Neolithic'", PLOS ONE 9(10), e108517, 2014. https://doi.org/10.1371/journal.pone.0108517 (journal paper)
+46. IFAO, "Ouadi el-Jarf". https://www.ifao.eg/recherche/archeologie/ouadi-el-jarf/ (excavating institute)
+47. Petrie Museum, UCL, record UC2943, linen from a Fayum grain pit. https://collections.ucl.ac.uk/Details/petrie/4684 (museum record)
+48. Gleba, M. and Harris, S., "The first plant bast fibre technology: identifying splicing in archaeological textiles", Archaeological and Anthropological Sciences, 2018. https://doi.org/10.1007/s12520-018-0677-8 (journal paper)
+49. Amarna Project, South Tombs Cemetery. https://www.amarnaproject.com/our-work/excavation-and-survey/south-tombs-cemetery/ (excavation team)
+50. Hulin, L. (site supervisor), "Commodity delivery area (zir-area)", Amarna Reports I, Egypt Exploration Society, 1984, chapter 5. Same address as 38 (excavation report)
+51. Klemm, D., Klemm, R. and Murr, A., "Gold of the Pharaohs: 6000 years of gold mining in Egypt and Nubia", Journal of African Earth Sciences 33, 2001, pp. 643-659. https://doi.org/10.1016/S0899-5362(01)00094-X (journal paper)
+52. Australian National Botanic Gardens and CSIRO, fact sheet Vachellia nilotica (Acacia nilotica). https://www.anbg.gov.au/jmiller/factsheets/Vachellia/nilotica.htm (botanic garden)
+53. Naville, E., The Temple of Deir el Bahari, Part III, Egypt Exploration Fund, 1898, plates LXXVIII-LXXXI. https://archive.org/details/the-temple-of-deir-el-bahari-pt.-3 (temple publication, plates seen)
 
 ## Not found
 
-- Measured size of a potter's kiln; still searching.
-- A well older than the New Kingdom with a published form; still searching.
+- A well or water-hole older than the New Kingdom with a published plan: the excavators of Amarna say none has been found on the desert edge [38].
 - What a flood gauge looked like before c. 1880 BC.

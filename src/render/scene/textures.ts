@@ -24,7 +24,12 @@ const settings = (small: boolean): Settings => ({
 
 /** A decoded picture as a texture. `small`: with smaller copies, for pictures that are shown reduced. */
 export function pictureTexture(picture: ImageBitmap, small: boolean): Texture {
-  const source = new ImageSource({ resource: picture, ...settings(small) });
+  // `loadPicture` has the colours thinned by the alpha already; the chip must not do it a second time.
+  const source = new ImageSource({
+    resource: picture,
+    alphaMode: 'premultiplied-alpha',
+    ...settings(small),
+  });
   // Pixi would unload a texture that has not been drawn for a minute, and could not load it again: the
   // decoded picture is closed as soon as the chip has it.
   source.autoGarbageCollect = false;

@@ -1,0 +1,394 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Tests for the parts of the land layer that work without a graphics chip: what is packed for the
+// shaders, what has to be painted again, and how the water's level moves.
+import { describe, expect, it } from 'vitest';
+import { CONTENT } from '../../content';
+import { K, QC } from '../../core/constants';
+import { floodSills, riverLevel, updateFlood } from '../../core/flood';
+import { newGame } from '../../core/sim';
+import { Crop, CropStage, Feature, type MapState, Terrain } from '../../core/types';
+import { bankBetween, Cells, Field, FLAX, fieldState, growthOf } from './cells';
+import { CLOUD_SIZE, makeCloud } from './cloud';
+import { FORM_SCALE, formOf } from './form';
+import { FILE_HEIGHT, GROUNDS, groundConstants, joinHeight, LAYERS, PICTURE, plainLayer } from './grounds';
+import { BLOCK, Line, LINE_REACH, LINE_SCALE, Lines } from './lines';
+import { chance, noise, spread, toHalf } from './numbers';
+import { chooseQuality, middle } from './pace';
+import { type Rect, Ring } from './ring';
+import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
+
+/** A plain valley: a river down the middle columns, soil beside it, sand at the edges. */
+function valley(w = 20, h = 12): MapState {
+  const { state } = newGame(CONTENT, 'm1', 'standard');
+  const n = w * h;
+  const map: MapState = {
+    ...state.map,
+    w,
+    h,
+    terrain: new Uint8Array(n).fill(Terrain.Soil),
+    elev: new Uint8Array(n).fill(12 * QC),
+    wet: new Uint8Array(n).fill(40),
+    water: new Uint8Array(n),
+    floodDays: new Uint16Array(n),
+    feature: new Uint8Array(n),
+    plan: new Uint8Array(n),
+    planWork: new Uint16Array(n),
+    dikeHp: new Uint8Array(n),
+    crop: new Uint8Array(n),
+    cropStage: new Uint8Array(n),
+    cropAge: new Uint8Array(n),
+    cropYield: new Uint8Array(n),
+    bld: new Uint16Array(n),
+    rev: 1,
+  } as unknown as MapState;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (x >= 8 && x < 11) {
+        map.terrain[i] = Terrain.Water;
+        map.elev[i] = 0;
+      } else if (x < 3) {
+        map.terrain[i] = Terrain.Sand;
+        map.elev[i] = 20 * QC;
+      }
+    }
+  }
+  return map;
+}
+
+const at = (map: MapState, x: number, y: number): number => y * map.w + x;
+
+describe('numbers', () => {
+  it('gives the same chance for the same place, between 0 and 1', () => {
+    expect(chance(3, 4, 5)).toBe(chance(3, 4, 5));
+    expect(chance(3, 4, 5)).not.toBe(chance(4, 3, 5));
+    let sum = 0;
+    for (let i = 0; i < 2000; i++) {
+      const v = chance(i, i * 7, 1);
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThan(1);
+      sum += v;
+    }
+    expect(sum / 2000).toBeCloseTo(0.5, 1);
+  });
+
+  it('makes noise that joins up where it is asked to repeat', () => {
+    for (const y of [0.3, 2.7, 5.1]) expect(noise(0.2, y, 9, 3, 0.5, 8)).toBeCloseTo(noise(8.2, y, 9, 3, 0.5, 8), 9);
+  });
+
+  it('spreads equal tiles into an even field, and a step into a slope', () => {
+    const even = spread(new Float32Array(12).fill(3), 4, 3, 4);
+    expect(Math.max(...even)).toBeCloseTo(3, 5);
+    expect(Math.min(...even)).toBeCloseTo(3, 5);
+    const step = spread([0, 0, 0, 1, 1, 1], 6, 1, 4);
+    for (let i = 1; i < 24; i++) expect(step[i] as number).toBeGreaterThanOrEqual((step[i - 1] as number) - 1e-6);
+    expect(step[11] as number).toBeLessThan(0.5);
+    expect(step[12] as number).toBeGreaterThan(0.5);
+  });
+
+  it('writes half-precision numbers as the chip reads them', () => {
+    expect(toHalf(0)).toBe(0);
+    expect(toHalf(1)).toBe(0x3c00);
+    expect(toHalf(-2)).toBe(0xc000);
+    expect(toHalf(0.5)).toBe(0x3800);
+    expect(toHalf(65504)).toBe(0x7bff);
+    expect(toHalf(1e9)).toBe(0x7bff);
+  });
+});
+
+describe('the form of the land', () => {
+  const map = valley();
+  const form = formOf(map);
+  const sample = (x: number, y: number): number =>
+    Math.floor(y * FORM_SCALE) * form.w + Math.floor(x * FORM_SCALE);
+
+  it('knows sand from soil, and how far out in the river a point lies', () => {
+    expect(form.w).toBe(map.w * FORM_SCALE);
+    expect(form.kinds[sample(1, 6) * 4 + 2] as number).toBeGreaterThan(230);
+    expect(form.kinds[sample(6, 6) * 4 + 2] as number).toBeLessThan(25);
+    const sign = (x: number): boolean => ((form.relief[sample(x, 6) * 4 + 3] as number) & 0x8000) === 0;
+    expect(sign(9.5)).toBe(true);
+    expect(sign(5.5)).toBe(false);
+    expect(sign(13.5)).toBe(false);
+  });
+
+  it('puts the shore where the tiles of the river begin', () => {
+    // Distances are half-precision numbers; near zero their size grows with the number itself.
+    const size = (x: number): number => (form.relief[sample(x, 6) * 4 + 3] as number) & 0x7fff;
+    expect(size(8.05)).toBeLessThan(size(7.3));
+    expect(size(8.05)).toBeLessThan(size(8.9));
+  });
+});
+
+describe('what is packed for each tile', () => {
+  it('tells dry from ready ground, and grain from flax', () => {
+    const map = valley();
+    const i = at(map, 5, 5);
+    expect(fieldState(map, i)).toBe(Field.None);
+    map.crop[i] = Crop.Grain;
+    map.wet[i] = K.sowMoisture - 1;
+    expect(fieldState(map, i)).toBe(Field.Dry);
+    map.wet[i] = K.sowMoisture;
+    expect(fieldState(map, i)).toBe(Field.Ready);
+    map.crop[i] = Crop.Flax;
+    map.cropStage[i] = CropStage.Growing;
+    expect(fieldState(map, i)).toBe(Field.Growing + FLAX);
+    map.cropAge[i] = K.growDays;
+    expect(growthOf(map, i)).toBe(255);
+    map.cropAge[i] = 0;
+    expect(growthOf(map, i)).toBe(0);
+  });
+
+  it('runs a bank round a field, and always between plots of different kinds', () => {
+    const map = valley();
+    for (const [x, y] of [[5, 5], [6, 5], [5, 6]] as const) map.crop[at(map, x, y)] = Crop.Grain;
+    map.cropStage[at(map, 6, 5)] = CropStage.Ripe;
+    const states = Uint8Array.from(map.crop, (_, i) => fieldState(map, i));
+    expect(bankBetween(states, map.w, at(map, 5, 5), false)).toBe(true);
+    expect(bankBetween(states, map.w, at(map, 4, 5), false)).toBe(true);
+    expect(bankBetween(states, map.w, at(map, 1, 1), true)).toBe(false);
+  });
+
+  it('names only the tiles that have changed', () => {
+    const map = valley();
+    const cells = new Cells(map.w, map.h);
+    cells.pack(map);
+    cells.pack(map);
+    expect(cells.changed.x1).toBe(cells.changed.x0);
+    expect(cells.soilChanged).toBe(false);
+    map.crop[at(map, 13, 4)] = Crop.Grain;
+    cells.pack(map);
+    expect(cells.changed.x0).toBeLessThanOrEqual(13);
+    expect(cells.changed.x1).toBeGreaterThanOrEqual(14);
+    expect(cells.changed.x1 - cells.changed.x0).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('roads, dikes and canals', () => {
+  const map = valley();
+  for (let y = 0; y < map.h; y++) map.feature[at(map, 5, y)] = Feature.Road;
+  map.feature[at(map, 14, 5)] = Feature.Dike;
+  map.dikeHp[at(map, 14, 5)] = 100;
+  const lines = new Lines(map);
+  const drawAll = (): number => {
+    let count = 0;
+    for (let b = lines.nextStale(0, 0); b >= 0; b = lines.nextStale(0, 0)) {
+      lines.draw(map, b);
+      count++;
+    }
+    return count;
+  };
+  const distance = (x: number, y: number, kind: number): number => {
+    const i = Math.floor(y * LINE_SCALE) * lines.w + Math.floor(x * LINE_SCALE);
+    return ((lines.data[i * 4 + kind] as number) / 255) * LINE_REACH;
+  };
+
+  it('gives small distances on the line and none far from it', () => {
+    lines.notice(map, []);
+    drawAll();
+    expect(distance(5.5, 6, Line.Road)).toBeLessThan(0.2);
+    expect(distance(6.1, 6, Line.Road)).toBeGreaterThan(0.35);
+    expect(distance(8.5, 6, Line.Road)).toBeCloseTo(LINE_REACH, 5);
+    expect(distance(14.5, 5.5, Line.Dike)).toBeLessThan(0.15);
+  });
+
+  it('draws again only the blocks near a change', () => {
+    lines.notice(map, []);
+    expect(drawAll()).toBe(0);
+    map.feature[at(map, 19, 10)] = Feature.Canal;
+    lines.notice(map, []);
+    expect(drawAll()).toBe(1);
+    expect(distance(19.5, 10.5, Line.Canal)).toBeLessThan(0.15);
+  });
+
+  it('lays trodden ground under a building', () => {
+    const house = { x: 12, y: 8, w: 2, h: 2, type: 'house' } as never;
+    lines.notice(map, [house]);
+    drawAll();
+    expect(distance(13, 9, Line.Yard)).toBe(0);
+    expect(distance(15.5, 9, Line.Yard)).toBeCloseTo(LINE_REACH, 5);
+  });
+
+  it('counts its blocks', () => {
+    expect(lines.columns).toBe(Math.ceil(map.w / BLOCK));
+    expect(lines.rows).toBe(1);
+  });
+});
+
+describe('the river through the day', () => {
+  const { state, ctx } = newGame(CONTENT, 'm1', 'standard');
+  const day = (doy: number): void => {
+    state.day = doy;
+    updateFlood(state, ctx);
+  };
+
+  it('rises evenly from one day to the next and never runs back', () => {
+    const gauge = new RiverGauge();
+    day(30);
+    gauge.follow(state, 1, 0, true);
+    expect(gauge.level).toBeCloseTo(state.flood.level, 6);
+    let before = gauge.level;
+    let ms = 0;
+    for (let d = 31; d < 40; d++) {
+      day(d);
+      for (let f = 0.1; f <= 1.001; f += 0.1) {
+        ms += 33;
+        gauge.follow(state, f, ms, false);
+        expect(gauge.level).toBeGreaterThanOrEqual(before - 1e-9);
+        before = gauge.level;
+      }
+      expect(gauge.level).toBeCloseTo(state.flood.level, 6);
+    }
+  });
+
+  it('comes to rest at the day it shows when the game is stopped', () => {
+    const gauge = new RiverGauge();
+    day(30);
+    gauge.follow(state, 1, 0, true);
+    day(31);
+    gauge.follow(state, 0.4, 33, false);
+    expect(gauge.level).toBeLessThan(state.flood.level);
+    for (let ms = 66; ms < 4000; ms += 33) gauge.follow(state, 0.4, ms, false);
+    expect(gauge.level).toBe(state.flood.level);
+    expect(gauge.follow(state, 0.4, 5000, false)).toBe(false);
+  });
+
+  it('jumps with a jump in time', () => {
+    const gauge = new RiverGauge();
+    day(20);
+    gauge.follow(state, 1, 0, true);
+    day(60);
+    gauge.follow(state, 0, 33, false);
+    expect(gauge.level).toBeCloseTo(riverLevel(state.flood.peak, 60), 6);
+  });
+
+  it('is brown in the flood, clear in winter and spring, green before the next flood', () => {
+    expect(siltOf(60)).toBe(1);
+    expect(siltOf(200)).toBe(0);
+    expect(siltOf(0)).toBe(0);
+    expect(algaeOf(200)).toBe(0);
+    expect(algaeOf(360)).toBeGreaterThan(0.9);
+    expect(algaeOf(60)).toBe(0);
+  });
+});
+
+describe('the floor under the water', () => {
+  it('takes over the sills, and moves to new ones in about a second', () => {
+    const { state } = newGame(CONTENT, 'm1', 'standard');
+    const { map } = state;
+    const floor = new Floor(map);
+    expect(floor.follow(map, 16, false)).toBe(true);
+    expect(floor.follow(map, 16, false)).toBe(false);
+    const sills = floodSills(map);
+    const i = map.terrain.findIndex((t, k) => t === Terrain.Soil && map.feature[k] === 0 && (sills[k] as number) < 80);
+    expect(floor.data[i * 4]).toBe(toHalf((sills[i] as number) / QC));
+    expect(floor.data[i * 4 + 1]).toBe(0x3c00);
+    map.elev[i] = (map.elev[i] as number) + 8;
+    map.rev++;
+    let frames = 0;
+    while (floor.follow(map, 33, false)) frames++;
+    expect(frames).toBeGreaterThan(5);
+    expect(frames).toBeLessThan(90);
+    expect(floor.data[i * 4]).toBe(toHalf((floodSills(map)[i] as number) / QC));
+  });
+});
+
+describe('the ring of painted land', () => {
+  const total = (rects: readonly Rect[]): number =>
+    rects.reduce((sum, r) => sum + (r.x1 - r.x0) * (r.y1 - r.y0), 0);
+  const window = (x: number, y: number): Rect => ({ x0: x, y0: y, x1: x + 100, y1: y + 60 });
+
+  it('paints everything once, then only what comes into view', () => {
+    const ring = new Ring();
+    ring.resize(100, 60);
+    const out: Rect[] = [];
+    expect(total(ring.need(window(0, 0), 0, out))).toBe(6000);
+    expect(ring.need(window(0, 0), 0, out)).toHaveLength(0);
+    expect(total(ring.need(window(10, -5), 0, out))).toBe(100 * 5 + 10 * 55);
+    expect(total(ring.need(window(500, 500), 0, out))).toBe(6000);
+  });
+
+  it('renews what is out of date in portions', () => {
+    const ring = new Ring();
+    ring.resize(100, 60);
+    const out: Rect[] = [];
+    ring.need(window(0, 0), 0, out);
+    ring.mark(window(0, 0), 4);
+    let painted = 0;
+    let frames = 0;
+    while (ring.pending) {
+      painted += total(ring.need(window(0, 0), 1500, out));
+      frames++;
+    }
+    expect(painted).toBe(6000);
+    expect(frames).toBe(4);
+    ring.mark({ x0: 20, y0: 20, x1: 30, y1: 30 }, 1);
+    ring.mark({ x0: 900, y0: 20, x1: 930, y1: 30 }, 1);
+    expect(total(ring.need(window(0, 0), 1500, out))).toBe(100);
+  });
+
+  it('cuts blocks at the edges of the picture', () => {
+    const ring = new Ring();
+    ring.resize(100, 60);
+    let covered = 0;
+    let pieces = 0;
+    ring.split({ x0: -30, y0: 50, x1: 40, y1: 80 }, (px, py, x, y, w, h) => {
+      expect(px + w).toBeLessThanOrEqual(100);
+      expect(py + h).toBeLessThanOrEqual(60);
+      expect((((x % 100) + 100) % 100)).toBe(px);
+      expect((((y % 60) + 60) % 60)).toBe(py);
+      covered += w * h;
+      pieces++;
+    });
+    expect(covered).toBe(70 * 30);
+    expect(pieces).toBe(4);
+  });
+});
+
+describe('the pictures of the ground', () => {
+  it('gives every ground a number in the shader and a plain tone until its picture is there', () => {
+    const text = groundConstants();
+    for (const [i, g] of GROUNDS.entries()) expect(text).toContain(`const int ${g.name.toUpperCase()} = ${i};`);
+    const plain = new Uint8Array(16);
+    plainLayer(0, plain);
+    expect([...plain.slice(0, 3)]).toEqual([0xd3, 0xb9, 0x8f]);
+    plainLayer(LAYERS - 1, plain);
+    expect(plain[0]).toBe(128);
+  });
+
+  it('joins colour and height', () => {
+    const file = new Uint8ClampedArray(PICTURE * FILE_HEIGHT * 4);
+    file.fill(200, 0, PICTURE * PICTURE * 4);
+    file.fill(60, PICTURE * PICTURE * 4);
+    const out = new Uint8Array(PICTURE * PICTURE * 4);
+    joinHeight(file, out);
+    expect([...out.slice(0, 4)]).toEqual([200, 200, 200, 60]);
+    expect([...out.slice(-4)]).toEqual([200, 200, 200, 60]);
+  });
+
+  it('makes a cloud of middling tone that joins at its edges', () => {
+    const cloud = makeCloud();
+    let sum = 0;
+    let jump = 0;
+    let within = 0;
+    for (let y = 0; y < CLOUD_SIZE; y++) {
+      const row = y * CLOUD_SIZE;
+      for (let x = 0; x < CLOUD_SIZE; x++) sum += cloud[(row + x) * 4] as number;
+      jump += Math.abs((cloud[row * 4] as number) - (cloud[(row + CLOUD_SIZE - 1) * 4] as number));
+      within += Math.abs((cloud[(row + 100) * 4] as number) - (cloud[(row + 101) * 4] as number));
+    }
+    expect(sum / CLOUD_SIZE ** 2).toBeCloseTo(127.5, -1);
+    expect(jump).toBeLessThan(within * 1.6);
+  });
+});
+
+describe('the pace', () => {
+  it('paints as finely as the chip can', () => {
+    expect(chooseQuality(10, 3)).toBe(1);
+    expect(chooseQuality(50, 3)).toBe(0.75);
+    expect(chooseQuality(20, 18)).toBe(0.75);
+    expect(chooseQuality(400, 100)).toBe(0.5);
+    expect(middle([3, 90, 4])).toBe(4);
+  });
+});

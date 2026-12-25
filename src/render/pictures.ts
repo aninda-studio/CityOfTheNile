@@ -566,5 +566,6 @@ export class PictureStore<D extends Decoded, T> {
 export async function loadPicture(address: string): Promise<ImageBitmap> {
   const answer = await fetch(`${import.meta.env.BASE_URL}art/b/${address}`);
   if (!answer.ok) throw new NoPicture(address);
-  return createImageBitmap(await answer.blob());
+  // Said outright, because browsers differ in what they do unasked: colours already thinned by the alpha.
+  return createImageBitmap(await answer.blob(), { premultiplyAlpha: 'premultiply' });
 }

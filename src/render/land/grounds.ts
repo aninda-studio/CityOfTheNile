@@ -23,14 +23,14 @@ export const GROUNDS: readonly Ground[] = [
   { name: 'grain1', tone: 0x67603f, top: 0.12 },
   { name: 'grain2', tone: 0x606436, top: 0.18 },
   { name: 'grain3', tone: 0x67713c, top: 0.26 },
-  { name: 'grain4', tone: 0xb7975a, top: 0.26 },
+  { name: 'grain4', tone: 0xb39a66, top: 0.26 },
   { name: 'stubble', tone: 0xb19a6e, top: 0.12 },
   { name: 'flax1', tone: 0x645c40, top: 0.12 },
   { name: 'flax2', tone: 0x5f6a52, top: 0.24 },
   { name: 'flax3', tone: 0x83764a, top: 0.24 },
   { name: 'reeds', tone: 0x575d38, top: 0.62 },
   { name: 'rock', tone: 0xcbb28a, top: 0.09 },
-  { name: 'limestone', tone: 0xded0b2, top: 0.16 },
+  { name: 'limestone', tone: 0xe2d2ab, top: 0.16 },
   { name: 'granite', tone: 0xa97f69, top: 0.22 },
 ];
 

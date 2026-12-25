@@ -20,7 +20,7 @@ const vec3 SUN = vec3(${f(SUN_X * LEVEL)}, ${f(SUN_Y * LEVEL)}, ${f(SUN_RISE * L
 const vec2 SUNWARD = vec2(${f(SUN_X)}, ${f(SUN_Y)});
 const float SUN_RISE = ${f(SUN_RISE)};
 // The share of the light on open level ground that comes from the sky: what is left in a shadow.
-const vec3 SKYLIGHT = vec3(.27, .315, .39);
+const vec3 SKYLIGHT = vec3(.29, .315, .355);
 
 float unit(float lo, float hi, float v) { return clamp((v - lo) / (hi - lo), 0., 1.); }
 

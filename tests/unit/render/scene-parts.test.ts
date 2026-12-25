@@ -12,6 +12,7 @@ import type { Building, BuildingId } from '../../../src/core/types';
 import { conditionOf } from '../../../src/render/scene';
 import { DRAWING_FALL, SHADOW_RIGHT, SHADOW_UP } from '../../../src/render/scene/light';
 import { Fingerprint, ghostBuilding } from '../../../src/render/scene/marks';
+import { Pace } from '../../../src/render/scene/pace';
 import { SpritePool } from '../../../src/render/scene/pool';
 import { slant } from '../../../src/render/scene/shadows';
 import { type Puff, puffAt } from '../../../src/render/scene/smoke';
@@ -201,6 +202,54 @@ describe('the shadow of an old drawing', () => {
 
   it('stays at the foot for what lies on the ground', () => {
     expect(Math.hypot(lie(0).right, lie(0).down)).toBe(0);
+  });
+});
+
+describe('the pace of a map at rest', () => {
+  /** Plays a device that takes `takes` milliseconds for a picture, for `span` milliseconds at sixty frames a second. */
+  function play(takes: number, span = 4000): { painted: number; busy: number } {
+    let time = 0;
+    let markedAt = 0;
+    const pace = new Pace({
+      mark: () => {
+        markedAt = time;
+      },
+      reached: () => time - markedAt >= takes,
+    });
+    let painted = 0;
+    for (; time < span; time += 1000 / 60) {
+      if (!pace.due(time)) continue;
+      pace.asked(time);
+      pace.painted(time);
+      painted++;
+    }
+    return { painted: painted / (span / 1000), busy: (painted * takes) / span };
+  }
+
+  it('is about thirty pictures a second where a chip draws them', () => {
+    expect(play(8).painted).toBeGreaterThanOrEqual(28);
+    expect(play(8).painted).toBeLessThanOrEqual(32);
+    expect(play(30).painted).toBeGreaterThanOrEqual(28);
+  });
+
+  it('leaves a slow device half of its time, and still moves', () => {
+    for (const takes of [60, 100, 140]) {
+      const { painted, busy } = play(takes);
+      expect(busy).toBeLessThanOrEqual(0.55);
+      expect(painted).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('does not wait for ever for a chip that does not answer', () => {
+    expect(play(Number.POSITIVE_INFINITY, 10_000).painted).toBeGreaterThan(0.3);
+  });
+
+  it('does not ask again at every frame when nothing has moved', () => {
+    const pace = new Pace({ mark: () => {}, reached: () => true });
+    expect(pace.due(1000)).toBe(true);
+    pace.asked(1000);
+    expect(pace.due(1016)).toBe(false);
+    expect(pace.due(1034)).toBe(true);
   });
 });
 

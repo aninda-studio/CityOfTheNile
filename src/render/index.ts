@@ -70,18 +70,9 @@ const REOPEN_TRIES = 5;
 /** A scene that has lasted this long has proved itself: the next loss is counted as the first. */
 const PROVEN_MS = 60_000;
 
-let chipKnown: boolean | null = null;
-
-/** Whether this page can have WebGL 2 and decode pictures away from the page's own thread. Tried once. */
-function hasChip(): boolean {
-  if (chipKnown !== null) return chipKnown;
-  chipKnown = false;
-  if (typeof WebGL2RenderingContext === 'undefined' || typeof createImageBitmap !== 'function') return false;
-  const trial = document.createElement('canvas').getContext('webgl2');
-  chipKnown = trial !== null;
-  // A page may only have a few of these at once: give this one back.
-  trial?.getExtension('WEBGL_lose_context')?.loseContext();
-  return chipKnown;
+/** Whether this browser knows WebGL 2 at all, and can decode pictures. Whether the page gets it shows when the scene is opened. */
+function knowsScene(): boolean {
+  return typeof WebGL2RenderingContext !== 'undefined' && typeof createImageBitmap === 'function';
 }
 
 class PageRenderer implements Renderer {
@@ -238,7 +229,7 @@ class PageRenderer implements Renderer {
 
   /** Opens the scene, if the page can have one. After a loss its pictures are fetched before it is shown again. */
   private open(): void {
-    if (!this.canvas.parentNode || !hasChip()) return;
+    if (!this.canvas.parentNode || !knowsScene()) return;
     const opening = this.openNow().catch((error: unknown) => {
       // The old painting goes on.
       console.warn('The map stays with the old painting.', error);

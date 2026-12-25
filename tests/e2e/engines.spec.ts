@@ -25,7 +25,7 @@ interface Hooks {
         check(cmd: unknown): { ok: boolean };
       };
     };
-    map(): { screenOf(x: number, y: number): { x: number; y: number } };
+    map(): { screenOf(x: number, y: number): { x: number; y: number }; showTile(x: number, y: number): void };
   };
 }
 
@@ -42,9 +42,12 @@ const homes = (page: Page): Promise<number> =>
 const day = (page: Page): Promise<number> =>
   page.evaluate(() => (window as unknown as Hooks).__nileApp.services.session.state().day);
 
-/** Where on the screen a home fits, with nothing but the map for a finger's width around it. */
-const freeSpot = (page: Page): Promise<{ x: number; y: number } | null> =>
-  page.evaluate(() => {
+/**
+ * A place near the middle of the screen where a home fits and nothing lies over the map. A small
+ * screen on its side shows little of the valley: then the map is moved, as a player would drag it.
+ */
+const freeSpot = (page: Page): Promise<{ x: number; y: number }> =>
+  page.evaluate(async () => {
     const { services, map } = (window as unknown as Hooks).__nileApp;
     const { w, h } = services.session.state().map;
     const canvas = document.querySelector('.map-canvas');
@@ -52,13 +55,20 @@ const freeSpot = (page: Page): Promise<{ x: number; y: number } | null> =>
       [-24, 0, 24].every((dx) =>
         [-24, 0, 24].every((dy) => document.elementFromPoint(x + dx, y + dy) === canvas),
       );
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const at = map().screenOf(x, y);
-        if (isMap(at.x, at.y) && services.session.check({ t: 'place', b: 'house', x, y }).ok) return at;
-      }
+    const fromMiddle = (tile: { x: number; y: number }) => {
+      const at = map().screenOf(tile.x, tile.y);
+      return Math.hypot(at.x - window.innerWidth / 2, at.y - window.innerHeight / 2);
+    };
+    const fits = Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w) }))
+      .filter((tile) => services.session.check({ t: 'place', b: 'house', ...tile }).ok)
+      .sort((one, other) => fromMiddle(one) - fromMiddle(other));
+    for (const tile of fits) {
+      const inView = fits.map(({ x, y }) => map().screenOf(x, y)).find((at) => isMap(at.x, at.y));
+      if (inView) return inView;
+      map().showTile(tile.x, tile.y);
+      await new Promise((done) => setTimeout(done, 400));
     }
-    return null;
+    throw new Error('no home fits anywhere');
   });
 
 test('the first mission starts, takes a home, is saved, and goes on after the page is loaded again', async ({
@@ -80,7 +90,6 @@ test('the first mission starts, takes a home, is saved, and goes on after the pa
   const placing = page.locator('[data-bar="placing"]');
   await expect(placing).toBeVisible();
   const spot = await freeSpot(page);
-  if (!spot) throw new Error('no home fits anywhere on the screen');
   if (test.info().project.use.hasTouch) await page.touchscreen.tap(spot.x, spot.y);
   else await page.mouse.click(spot.x, spot.y);
   await press(placing.locator('[data-act="confirm"]'));

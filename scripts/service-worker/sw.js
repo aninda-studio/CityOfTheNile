@@ -5,7 +5,7 @@
 //
 // scripts/make-service-worker.mjs puts one line in front of this file and writes it into the build:
 //   const FILES = { core, pictures };
-// Both hold the files of this one build, each with its mark: the SHA-256 of its contents.
+// Both hold the files of this one build, each with its mark: the first half of its SHA-256.
 //
 //   - The page, the scripts, the styles and the lists (core) are fetched when a version is set up. If
 //     one of them does not arrive, the version is not set up and the one before it stays in use.
@@ -35,7 +35,7 @@ function pathOf(address) {
 async function fetchFile(path, address, options) {
   const response = await fetch(address, options);
   const contents = await response.arrayBuffer();
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', contents));
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', contents), 0, 16);
   const mark = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
   if (mark !== MARKS.get(path)) throw new Error(`${path} on the website is not of this version`);
   return new Response(contents, { headers: { 'content-type': response.headers.get('content-type') ?? '' } });

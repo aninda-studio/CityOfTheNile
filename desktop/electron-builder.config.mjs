@@ -41,6 +41,14 @@ export default {
   asar: true,
   npmRebuild: false,
   electronLanguages: ['en', 'en-GB', 'en-US', 'en_GB'],
+  // The Electron that is fetched must be, bit for bit, the one that the locked npm package names. (Looked
+  // up only when something is packed, so that tests can read these settings without Electron.)
+  electronDownload: {
+    get checksums() {
+      const list = new URL('node_modules/electron/checksums.json', import.meta.url);
+      return JSON.parse(readFileSync(list, 'utf8'));
+    },
+  },
   // No updater is built in: the game never goes online.
   publish: null,
   // Doors through which another program could run its own code as if it were the game, all shut.
@@ -77,7 +85,8 @@ export default {
   mac: {
     icon: 'icon-mac.png',
     category: 'public.app-category.simulation-games',
-    target: [{ target: 'dmg', arch: ['arm64', 'x64'] }],
+    // For the processor of the machine it is made on, or as asked for: --arm64 (Apple's) or --x64 (Intel).
+    target: ['dmg'],
     artifactName: 'civilization-of-the-nile-${version}-macos-${arch}.${ext}',
     // Apple's own processors start signed programs only. Without a certificate the program is signed
     // "ad hoc", which says nothing about who made it; the player then allows it once by hand.

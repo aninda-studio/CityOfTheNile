@@ -51,14 +51,15 @@ vec4 wide(int kind, vec2 p, float k) {
 }
 
 // Lays a kind of ground over what is there. At the border the higher of the two shows: tufts and stones
-// of one stand in the hollows of the other.
-void over(vec4 t, int kind, float share, vec3 tint) {
+// of one stand in the hollows of the other. \`soft\` is half the width of the change, of a share of 1.
+void lay(vec4 t, int kind, float share, vec3 tint, float soft) {
   float play = (t.a - rel) * .9 * (1. - abs(2. * share - 1.));
-  float a = smoothstep(.38, .62, share + play);
+  float a = smoothstep(.5 - soft, .5 + soft, share + play);
   col = mix(col, toLight(t.rgb) * tint, a);
   rel = mix(rel, t.a, a);
   hgt = mix(hgt, (t.a * 1.3333 - .3333) * TOP[kind], a);
 }
+void over(vec4 t, int kind, float share, vec3 tint) { lay(t, kind, share, tint, .12); }
 `;
 
 /** Dikes and canals: their cross-section, and what of them is seen from the camera's height. */
@@ -209,8 +210,8 @@ void layPlan(int plan, vec2 p, vec4 small, float moist) {
   col = mix(col, vec3(.72, .60, .40), line * .85);
   vec2 k = abs(s - .5) - .27;
   float stake = 1. - smoothstep(.026, .044, length(k));
-  float cast = 1. - smoothstep(.02, .045, length(vec2(k.x - clamp(k.x, 0., .09), k.y + clamp(k.x, 0., .09) * .65)));
-  col *= 1. - .4 * cast;
+  float thrown = 1. - smoothstep(.02, .045, length(vec2(k.x - clamp(k.x, 0., .09), k.y + clamp(k.x, 0., .09) * .65)));
+  col *= 1. - .4 * thrown;
   col = mix(col, vec3(.30, .20, .12), stake);
 }
 `;
@@ -234,7 +235,7 @@ void main() {
 
   float moist = clamp(soil.r + (mid.r - .5) * .22 + (small.r - .5) * .12, 0., 1.);
   float marsh = smoothstep(.36, .62, kinds.r + (small.a - .5) * .30);
-  float crest = smoothstep(.30, .80, kinds.g + (small.r - .5) * .35);
+  float crest = smoothstep(.30, .78, kinds.g + (small.r - .5) * .35 + (mid.a - .5) * .75);
   // Where the water ends, the desert begins as if cut with a knife.
   float desert = kinds.b + kinds.a;
   float sand = smoothstep(.45, .55, desert + (small.r - .5) * .16);
@@ -246,34 +247,40 @@ void main() {
     float parched = 1. - smoothstep(.30, .56, moist);
     float silty = smoothstep(.74, .90, moist);
     if (parched > .02) {
-      vec4 t = wide(DRY, p, mid.a);
-      col = toLight(t.rgb);
+      // Dusty crust, and stretches where the drying silt has split into plates.
+      float split = smoothstep(-.13, .13, (mid.a - .5) + (big.r - .5) * .9 + (small.r - .5) * .35 + .03);
+      vec4 t = split > .98 ? vec4(0.) : wide(ROCK, p, small.a);
+      col = toLight(t.rgb) * vec3(.45, .435, .455);
       rel = t.a;
-      hgt = (t.a * 1.3333 - .3333) * TOP[DRY];
+      hgt = (t.a * 1.3333 - .3333) * TOP[ROCK];
+      if (split > .02) lay(wide(DRY, p, small.r), DRY, split, vec3(1.), .25);
     }
     if (parched < .98) over(wide(MUD, p, mid.a), MUD, parched > .02 ? 1. - parched : 1., mix(vec3(1.28, 1.24, 1.18), vec3(.92), silty));
     // The bank of the river is paler and sandier than the basin behind it.
-    if (crest > .02) over(wide(ROCK, p, small.a), ROCK, crest, vec3(.60, .565, .53) * mix(1.1, .72, moist));
+    if (crest > .02) over(wide(ROCK, p, small.a), ROCK, crest, vec3(.50, .455, .405) * mix(1.12, .74, moist));
     // Weeds and grass: everywhere a few, most where the ground has kept its water, none on fresh silt.
     float green = smoothstep(.20, .52, moist) * (1. - smoothstep(.84, .97, moist));
-    float weeds = clamp(.16 + green * .62 + (mid.a - .5) * 1.1 + (small.r - .5) * .7 + soil.a * .5 - crest * .12, 0., 1.);
+    float weeds = clamp(.18 + green * .60 + (mid.a - .5) * 1.15 + (small.r - .5) * .9 + soil.a * .5 + crest * .06, 0., 1.);
     weeds *= 1. - marsh;
     if (weeds > .3) {
       vec3 tint = mix(vec3(1.36, 1.14, .92), vec3(.92, 1.12, .80), green);
       over(wide(GRASS, p, small.a), GRASS, weeds, tint);
     }
     if (marsh > .02) {
-      float open_ = smoothstep(.56, .70, mid.a + (small.r - .5) * .5);
-      over(wide(REEDS, p, small.r), REEDS, marsh * (1. - open_ * .75), vec3(1.));
-      // Still water between the reeds, dark, with the sky in it.
-      float pool = smoothstep(.52, .60, marsh * open_ + (.3 - rel) * .3);
-      col = mix(col, mix(vec3(.035, .040, .034), vec3(.20, .26, .31), .35 + (small.a - .5) * .6), pool * .9);
+      float open_ = smoothstep(.54, .74, mid.a + (small.r - .5) * .5);
+      over(wide(REEDS, p, small.r), REEDS, marsh * (1. - open_ * .8), vec3(1.04, 1., .94));
+      // Still water between the reeds: dark, with a little of the sky in it, and soft wet mud round it.
+      float hollow = marsh * open_ + (.3 - rel) * .45 + (small.g - .5) * .25;
+      col *= 1. - .45 * smoothstep(.34, .52, hollow);
+      float pool = smoothstep(.50, .66, hollow);
+      col = mix(col, mix(vec3(.022, .026, .019), vec3(.150, .172, .170), clamp(.22 + (mid.r - .5) * 1.2, 0., 1.)), pool * .92);
     }
     // Large stretches differ in tone: old soil and new, a field's worth of weeds, last year's works.
-    col *= 1. + (big.r - .5) * .9 + (big.a - .5) * vec3(.34, .22, .06) + (mid.r - .5) * .30;
+    col *= 1. + (big.r - .5) * .72 + (big.a - .5) * vec3(.34, .22, .06) + (mid.r - .5) * .30;
     // Wet silt shines with the light of the sky.
-    float film = silty * (1. - weeds) * smoothstep(.30, .16, rel - (mid.r - .5) * .25);
-    col = mix(col, vec3(.30, .36, .43), film * .34);
+    float low = (big.r - .5) * 1.3 + (mid.r - .5) * 1.1 + (small.a - .5) * .35 - (rel - .25) * .8;
+    float film = silty * (1. - weeds) * smoothstep(.10, .42, low);
+    col = mix(col, vec3(.27, .31, .35), film * .42) * (1. - .16 * silty * smoothstep(-.12, .10, low) * (1. - film));
   }
 
   // ---- the desert
@@ -281,14 +288,17 @@ void main() {
     float drift = stone.a + (small.r - .5) * .20 + (big.a - .5) * .5;
     vec4 t;
     int kind = SAND;
-    float loose_ = smoothstep(.44, .56, drift);
+    float loose_ = smoothstep(.34, .66, drift);
     vec4 s = vec4(0.);
     if (loose_ < 1.) { t = wide(GRAVEL, p, mid.a); kind = GRAVEL; over(t, GRAVEL, sand, vec3(1.)); }
-    if (loose_ > 0.) { s = wide(SAND, p, small.a); over(s, SAND, sand * loose_, vec3(1.02, 1., .97)); }
+    if (loose_ > 0.) { s = wide(SAND, p, small.a); lay(s, SAND, sand * loose_, vec3(1.02, 1., .97), .40); }
+    // Broken stone lies in cones at the foot of the cliffs.
+    float steep = length(form.gb);
+    float scree = smoothstep(.10, .55, steep + (small.r - .5) * .5) * (1. - rock);
+    if (scree > .02) lay(look(GRAVEL, p * 1.31), GRAVEL, scree * .8, vec3(1.16, 1.12, 1.04), .4);
     if (rock > .005) {
       over(wide(ROCK, p, mid.r), ROCK, rock, vec3(1.04, 1.02, .99));
       // Beds of the old sea floor, one above the other: ledges and little cliffs where the land climbs.
-      float steep = length(form.gb);
       float beds = (form.r + (mid.a - .5) * 3.5 + (small.r - .5) * 1.4) * .42;
       float part = fract(beds);
       float cliff = smoothstep(.16, .42, steep + (mid.r - .5) * .2) * rock;
@@ -304,7 +314,7 @@ void main() {
 
   // ---- stone that can be quarried
   float lime = smoothstep(.34, .52, stone.r + (small.a - .5) * .25);
-  if (lime > .005) over(look(LIMESTONE, p), LIMESTONE, lime, vec3(1.));
+  if (lime > .005) over(look(LIMESTONE, p), LIMESTONE, lime, vec3(1., .97, .92));
   float granite = smoothstep(.34, .52, stone.g + (small.a - .5) * .25);
   if (granite > .005) over(look(GRANITE, p), GRANITE, granite, vec3(1.));
 
@@ -359,12 +369,12 @@ void main() {
   float n = (small.r - .5) * 1.6 + (mid.a - .5) * .8;
   vec3 worksLight = vec3(1.);
   float path = 1. - smoothstep(.10, .40, d.x + n * .11);
-  float yard = 1. - smoothstep(-.02, .36, d.y + n * .16);
+  float yard = 1. - smoothstep(.0, .46, d.y + n * .26 + (mid.r - .5) * .35);
   float worn = clamp(path + yard * (1. - path * .3), 0., 1.);
   if (worn > .06) {
-    vec3 tint = mix(vec3(.86, .84, .80), vec3(.80, .74, .66), sand) * mix(1.04, .80, moist * (1. - sand));
+    vec3 tint = mix(vec3(.86, .84, .80), vec3(.90, .85, .77), sand) * mix(1.04, .80, moist * (1. - sand));
     // The middle, where most feet go, is beaten to pale dust.
-    tint *= 1. + .20 * (1. - smoothstep(.0, .12, d.x + n * .05)) + .05 * yard;
+    tint *= 1. + .24 * (1. - smoothstep(.02, .15, d.x + n * .05)) - .16 * smoothstep(.17, .28, d.x + n * .08) * (1. - smoothstep(.30, .46, d.x)) * (1. - yard * .6);
     over(wide(TRODDEN, p, mid.r), TRODDEN, worn, tint);
   }
   if (d.z < .74 || d.w < .66) {
@@ -399,10 +409,10 @@ void main() {
     if (face > .01) {
       over(look(MUD, p * vec2(1.3)), MUD, face, mudTint * (.86 + .26 * smoothstep(.0, .35, steps) * (1. - smoothstep(.75, 1., steps))));
       // Farther out the river lays down pale sand.
-      float bar = smoothstep(.45, 1.3, shore + (mid.r - .5) * 1.6);
-      if (bar > .01) over(look(SAND, p), SAND, bar, vec3(.74, .74, .70));
+      float bar = smoothstep(.35, 1.9, shore + (mid.r - .5) * 2.2);
+      if (bar > .01) lay(look(SAND, p), SAND, bar, vec3(.62, .61, .57), .5);
       float steep = face * (1. - smoothstep(.26, .46, edge));
-      slope = mix(slope * (1. - face), up * 1.05, steep);
+      slope = mix(slope * (1. - face), up * .86, steep);
       hgt = mix(hgt, 0., face);
     }
     // A lit lip where the bank breaks off.

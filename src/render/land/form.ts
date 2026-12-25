@@ -21,6 +21,9 @@ const BANK_TOP = 17.4;
 /** The river's floor, for the slope of its banks only: deep enough for the banks to catch the light. */
 const RIVER_FLOOR = 11;
 
+/** The high desert stands on a cliff: what a rock tile rises above this many cubits it rises at once. */
+const CLIFF_FOOT = 22;
+
 /** Towards the sun, across the ground (x east, y south), and how steeply it stands: see pictures.md. */
 export const SUN_X = -0.837;
 export const SUN_Y = 0.547;
@@ -60,8 +63,18 @@ function unevenness(x: number, y: number, sand: number, rock: number): number {
     const wave = noise(x / 7 + drift * 0.6, y / 2.7 + drift * 0.9, 29, 2);
     h += sand * ((1 - Math.abs(wave) * 2) * 1.5 + drift * 0.8);
   }
-  if (rock > 0.02) h += rock * noise(x / 4.2, y / 4.2, 37, 4, 0.55) * 5.5;
+  if (rock > 0.02) h += rock * noise(x / 4.2, y / 4.2, 37, 4, 0.55) * 4.5;
   return h;
+}
+
+/**
+ * Where the plateau has its edge: 1 on it, 0 below, with buttresses and gullies cut into the line. `share`
+ * is the smooth share of rock tiles; chance only matters where that is neither 0 nor 1.
+ */
+function plateau(x: number, y: number, share: number): number {
+  if (share < 0.03 || share > 0.97) return share < 0.5 ? 0 : 1;
+  const crag = noise(x / 3.7, y / 3.7, 47, 2) * 0.5 + noise(x / 1.15, y / 1.15, 53, 2, 0.6) * 0.42;
+  return step(0.38, 0.62, share + crag * 4 * share * (1 - share));
 }
 
 /** Distance (tiles) from every sample to the nearest one of the other kind: positive inside the water. */
@@ -147,7 +160,7 @@ function soften(a: Float32Array, W: number, H: number): Float32Array {
  */
 function shade(height: Float32Array, W: number, H: number): Float32Array {
   const out = new Float32Array(W * H);
-  const steps = 9;
+  const steps = 11;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
@@ -182,7 +195,10 @@ export function formOf(map: MapState): Form {
   const rock = field((i) => (map.terrain[i] === Terrain.Rock ? 1 : 0));
   const lime = field((i) => (map.feature[i] === Feature.Limestone ? 1 : 0));
   const granite = field((i) => (map.feature[i] === Feature.Granite ? 1 : 0));
-  const height = field((i) => (isWater(i) ? RIVER_FLOOR : (map.elev[i] as number) / QC));
+  const above = (i: number): number =>
+    map.terrain[i] === Terrain.Rock ? Math.max(0, (map.elev[i] as number) / QC - CLIFF_FOOT) : 0;
+  const height = field((i) => (isWater(i) ? RIVER_FLOOR : (map.elev[i] as number) / QC - above(i)));
+  const cliff = field(above);
 
   const n = W * H;
   const kinds = new Uint8Array(n * 4);
@@ -193,16 +209,21 @@ export function formOf(map: MapState): Form {
       // Under the river the land beside it goes on, so that the shore belongs to what it is the shore of.
       const land = Math.max(1 - (river[i] as number), 1e-3);
       const o = i * 4;
+      const tx = (x + 0.5) / s;
+      const ty = (y + 0.5) / s;
+      const stones = (rock[i] as number) / land;
+      const high = plateau(tx, ty, stones);
+      const dunes = clamp((sand[i] as number) / land + stones - high, 0, 1);
       kinds[o] = byte((marsh[i] as number) / land);
       kinds[o + 1] = byte((bank[i] as number) / land);
-      kinds[o + 2] = byte((sand[i] as number) / land);
-      kinds[o + 3] = byte((rock[i] as number) / land);
-      height[i] =
-        (height[i] as number) +
-        unevenness((x + 0.5) / s, (y + 0.5) / s, (sand[i] as number) / land, (rock[i] as number) / land);
+      kinds[o + 2] = byte(dunes);
+      kinds[o + 3] = byte(high);
+      // The tiles' own heights are spread smoothly; the step up to the plateau is not.
+      const step_ = stones > 0.03 ? ((cliff[i] as number) / land / Math.max(stones, 0.12)) * high : 0;
+      height[i] = (height[i] as number) + step_ + unevenness(tx, ty, dunes, high);
       stone[o] = byte(lime[i] as number);
       stone[o + 1] = byte(granite[i] as number);
-      stone[o + 3] = byte(0.5 + 0.5 * noise((x + 0.5) / s / 6.5, (y + 0.5) / s / 4.4, 43, 4, 0.6));
+      stone[o + 3] = byte(0.5 + 0.5 * noise(tx / 6.5, ty / 4.4, 43, 4, 0.6));
     }
   }
   const shadow = shade(height, W, H);

@@ -7,10 +7,11 @@
 // two pixels to the point.
 //
 //   node scripts/dev/shot-pictures.mjs                        every picture, then the frame times
-//   node scripts/dev/shot-pictures.mjs --only flood,hurt      some states only (peace, flood, hurt), no times
+//   node scripts/dev/shot-pictures.mjs --only flood,hurt      some states only (peace, flood, hurt)
 //   node scripts/dev/shot-pictures.mjs --zoom 1               one zoom only
 //   node scripts/dev/shot-pictures.mjs --look 9,45,2.4        another place: tile x, tile y, zoom
 //   node scripts/dev/shot-pictures.mjs --size landscape       the telephone on its side
+//   node scripts/dev/shot-pictures.mjs --shots                pictures only
 //   node scripts/dev/shot-pictures.mjs --times                frame times only
 //   node scripts/dev/shot-pictures.mjs --still                with reduced motion
 //   node scripts/dev/shot-pictures.mjs --old                  the old painting, as where there is no WebGL 2
@@ -66,10 +67,9 @@ function readArguments(argv) {
     else if (name === '--still') opts.still = true;
     else if (name === '--old') opts.old = true;
     else if (name === '--times') opts.shots = false;
-    else if (name === '--only') {
-      opts.states = next(i++).split(',');
-      opts.times = false;
-    } else if (name === '--look') {
+    else if (name === '--shots') opts.times = false;
+    else if (name === '--only') opts.states = next(i++).split(',');
+    else if (name === '--look') {
       const [x, y, zoom] = next(i++).split(',').map(Number);
       opts.at = [x, y];
       opts.zooms = [zoom];
@@ -217,11 +217,11 @@ function arrangeTown({ hp, flooded }) {
 }
 
 /**
- * Milliseconds for a frame, each one carried out to its last pixel by reading one pixel back. The scene
- * is painted anew in each frame: once with the camera at rest (water, people and smoke move on), once
- * with the map being pushed along.
+ * Milliseconds for a painted frame, carried out to its last pixel by reading one pixel back, and the part
+ * of them that is the page's own work: what is left for the page to do where a graphics chip does the
+ * rest. Once with the camera at rest (water, people and smoke move on), once with the map being pushed.
  */
-function timeFrames(n) {
+async function timeFrames(n) {
   const { renderer, state, ctx, options } = window.__renderDev;
   const probe = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
   const pixel = new Uint8Array(4);
@@ -236,23 +236,29 @@ function timeFrames(n) {
       }
     }
   };
-  const run = (before) => {
+  const run = async (before) => {
     const times = [];
+    const own = [];
     for (let i = 0; i < n; i++) {
+      // At rest the scene is painted about thirty times a second: only frames it paints are timed.
+      await new Promise((done) => setTimeout(done, 34));
       before(i);
       options.timeMs += 40;
       const start = performance.now();
       renderer.render(state, ctx, options);
+      own.push(performance.now() - start);
       finish();
       times.push(performance.now() - start);
     }
-    times.sort((a, b) => a - b);
-    const at = (share) => Math.round((times[Math.floor((times.length - 1) * share)] ?? 0) * 10) / 10;
-    return { median: at(0.5), p95: at(0.95) };
+    const at = (list, share) => {
+      list.sort((a, b) => a - b);
+      return Math.round((list[Math.floor((list.length - 1) * share)] ?? 0) * 10) / 10;
+    };
+    return { median: at(times, 0.5), p95: at(times, 0.95), own: at(own, 0.5) };
   };
-  run(() => {});
-  const still = run(() => {});
-  const moving = run((i) => renderer.panBy(i % 40 < 20 ? 6 : -6, i % 40 < 20 ? 4 : -4));
+  await run(() => {});
+  const still = await run(() => {});
+  const moving = await run((i) => renderer.panBy(i % 40 < 20 ? 6 : -6, i % 40 < 20 ? 4 : -4));
   return { still, moving };
 }
 
@@ -327,11 +333,10 @@ async function main() {
   }
   if (opts.times) {
     await writeFile(resolve(opts.out, 'frame-times.json'), `${JSON.stringify(times, null, 2)}\n`);
-    console.log('Milliseconds a frame, drawn in software without a graphics chip:');
+    console.log('Milliseconds for one painted frame, drawn in software without a graphics chip:');
+    const say = (t) => `${t.median} (95%: ${t.p95}; the page's own work: ${t.own})`;
     for (const [name, t] of Object.entries(times)) {
-      console.log(
-        `  ${name.padEnd(12)} at rest ${t.still.median} (95%: ${t.still.p95}), moving ${t.moving.median} (95%: ${t.moving.p95})`,
-      );
+      console.log(`  ${name.padEnd(12)} at rest ${say(t.still)}, moving ${say(t.moving)}`);
     }
   }
   if (opts.shots) console.log(`Pictures are in ${opts.out}`);

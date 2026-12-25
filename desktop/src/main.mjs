@@ -20,7 +20,8 @@ const PAGES = app.isPackaged ? join(app.getAppPath(), 'web') : join(app.getAppPa
 const SELF_TEST = app.commandLine.hasSwitch('selftest');
 /** Read before the sandbox is asked for: from then on Electron no longer tells. */
 const STARTED_UNSAFELY = app.commandLine.hasSwitch('no-sandbox');
-const SELF_TEST_LIMIT_MS = 120_000;
+/** Generous: a build machine without a graphics processor draws slowly. */
+const SELF_TEST_LIMIT_MS = 240_000;
 /** A link opens in the browser only if a finger, a button or a key was pressed this short a time ago. */
 const PRESS_COUNTS_MS = 2000;
 const RESTARTS_MAX = 3;

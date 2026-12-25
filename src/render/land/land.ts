@@ -1,0 +1,636 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The land and the water of the map, painted by the graphics chip (docs/design/notes/pictures.md, "The
+// land"). Two shaders do the work. The first paints the dry land (land-glsl.ts) into a picture that is
+// kept: when the map moves only the strips that come into view are painted, and when the player builds,
+// only the tiles that changed. The second (water-glsl.ts) shows that picture and lays the water over it;
+// it runs whenever the water has moved on, about thirty times a second.
+import 'pixi.js/mesh';
+import {
+  Buffer,
+  BufferUsage,
+  Container,
+  Geometry,
+  Mesh,
+  RenderTexture,
+  Shader,
+  Sprite,
+  type TextureSource,
+  UniformGroup,
+  type WebGLRenderer,
+} from 'pixi.js';
+import { dayOfYear } from '../../core/calendar';
+import type { GameState, MapState, SimContext } from '../../core/types';
+import { Terrain } from '../../core/types';
+import { Cells } from './cells';
+import { byteTexture, halfTexture, uploadBlock } from './chip';
+import { CLOUD_SIZE, makeCloud } from './cloud';
+import { type Form, formOf } from './form';
+import { GroundStore } from './ground-store';
+import { PICTURE, SPAN } from './grounds';
+import { LAND_FRAGMENT, LAND_VERTEX } from './land-glsl';
+import { BLOCK, LINE_SCALE, Lines } from './lines';
+import { chooseQuality, middle, type Quality } from './pace';
+import { type Rect, Ring } from './ring';
+import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
+import { WATER_FRAGMENT, WATER_VERTEX } from './water-glsl';
+
+/** Where the map lies on the screen, in device pixels. */
+export interface LandView {
+  left: number;
+  top: number;
+  tile: number;
+  width: number;
+  height: number;
+}
+
+export interface LandInput {
+  state: GameState;
+  ctx: SimContext;
+  view: LandView;
+  timeMs: number;
+  dayFraction: number;
+  reducedMotion: boolean;
+}
+
+export interface Land {
+  /** Put at the bottom of the scene, in device pixels of the screen. */
+  readonly node: Container;
+  /** True when the scene has to be painted again. */
+  update(input: LandInput): boolean;
+  destroy(): void;
+}
+
+export interface LandOptions {
+  /** Paints at this share of full resolution instead of finding out what the device can do. */
+  quality?: Quality;
+}
+
+/** Shown beyond the edges of the map (the same as in src/render/index.ts), 0 to 1. */
+const BEYOND = [0x24 / 255, 0x1b / 255, 0x14 / 255] as const;
+/** The water moves on after this many milliseconds. */
+const WATER_MS = 30;
+/** Most blocks painted at once; a window has four strips, each cut in four at worst, and stale bands. */
+const QUADS = 40;
+/** Painted pixels beyond each side of the window, so that small moves need no painting at all. */
+const RIM = 24;
+/** A new day is painted into the picture in this many bands, one with each frame. */
+const BANDS = 8;
+/** What is built or changes on one tile is seen this far beyond it, in tiles. */
+const BLEED = 1.5;
+
+/** The choice of quality is kept while the program runs. */
+let chosen: Quality | null = null;
+
+/** Everything on the chip that belongs to one map. */
+interface MapTextures {
+  form: Form;
+  kinds: TextureSource;
+  stone: TextureSource;
+  relief: TextureSource;
+  tiles: ReturnType<typeof byteTexture>;
+  soil: ReturnType<typeof byteTexture>;
+  lines: ReturnType<typeof byteTexture>;
+  floor: ReturnType<typeof halfTexture>;
+}
+
+export class PaintedLand implements Land {
+  readonly node = new Container();
+  /** For the read-out and the measurements of the development page. */
+  readonly figures = { painted: 0, blocks: 0, quality: 1 as number };
+
+  private readonly grounds: GroundStore;
+  private readonly cloud: TextureSource;
+  private readonly ring = new Ring();
+  private readonly gauge = new RiverGauge();
+  private readonly window: Rect = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  private readonly rects: Rect[] = [];
+
+  private map: MapState | null = null;
+  private terrain: Uint8Array | null = null;
+  private cells: Cells | null = null;
+  private lines: Lines | null = null;
+  private floor: Floor | null = null;
+  private textures: MapTextures | null = null;
+  private seen = { rev: -1, cropRev: -1, day: -1 };
+
+  private quality: Quality = 1;
+  private readonly fixed: Quality | undefined;
+  private tile = 0;
+  private picture: RenderTexture | null = null;
+  /** On a slow device the water is painted small too, and shown enlarged. */
+  private small: RenderTexture | null = null;
+  private smallSprite: Sprite | null = null;
+
+  private readonly corners = new Float32Array(QUADS * 4 * 4);
+  private readonly cornerBuffer: Buffer;
+  private readonly landUniforms = new UniformGroup({
+    uMap: { value: new Float32Array(2), type: 'vec2<f32>' },
+    uLod: { value: 0, type: 'f32' },
+  });
+  private readonly waterUniforms = new UniformGroup({
+    uScreen: { value: new Float32Array(2), type: 'vec2<f32>' },
+    uMap: { value: new Float32Array(2), type: 'vec2<f32>' },
+    uCorner: { value: new Float32Array(2), type: 'vec2<f32>' },
+    uRing: { value: new Float32Array(2), type: 'vec2<f32>' },
+    uBeyond: { value: new Float32Array(BEYOND), type: 'vec3<f32>' },
+    uTile: { value: 32, type: 'f32' },
+    uLevel: { value: 0, type: 'f32' },
+    uSilt: { value: 0, type: 'f32' },
+    uAlgae: { value: 0, type: 'f32' },
+    uTime: { value: 0, type: 'f32' },
+    uLod: { value: 0, type: 'f32' },
+  });
+  private readonly painter: Mesh<Geometry, Shader>;
+  private readonly water: Mesh<Geometry, Shader>;
+  /** What is painted into a picture hangs in a stage of its own: Pixi forgets the blend mode of a bare mesh. */
+  private readonly landStage = new Container();
+  private readonly waterStage = new Container();
+
+  private waterAt = Number.NEGATIVE_INFINITY;
+  private waterClock = 0;
+  private lastMs = 0;
+  private wetInView = true;
+  private lookedAt = '';
+  private readonly restored = { contextChange: (): void => this.refill() };
+
+  constructor(
+    private readonly renderer: WebGLRenderer,
+    options: LandOptions = {},
+  ) {
+    this.fixed = options.quality;
+    this.quality = options.quality ?? chosen ?? 1;
+    this.grounds = new GroundStore(renderer);
+    this.cloud = byteTexture(makeCloud(), CLOUD_SIZE, CLOUD_SIZE, true);
+    this.cloud.addressMode = 'repeat';
+    this.cloud.autoGenerateMipmaps = true;
+    this.cloudCopies();
+    this.cornerBuffer = new Buffer({
+      data: this.corners,
+      usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
+      label: 'land blocks',
+    });
+    this.painter = this.makePainter();
+    this.water = this.makeWater();
+    this.landStage.addChild(this.painter);
+    this.node.addChild(this.water);
+    renderer.runners.contextChange.add(this.restored);
+  }
+
+  update(input: LandInput): boolean {
+    const { state, view, timeMs, reducedMotion } = input;
+    const { map } = state;
+    if (view.width === 0 || view.height === 0) return false;
+    const dt = Math.min(100, Math.max(0, timeMs - this.lastMs));
+    this.lastMs = timeMs;
+    const fresh = this.adopt(map);
+    let changed = fresh;
+    if (this.grounds.take(performance.now())) {
+      this.repaintAll(1);
+      changed = true;
+    }
+    this.fit(view);
+    this.readMap(state, fresh);
+    if (this.keepLines(view)) changed = true;
+    if (this.paint(view)) changed = true;
+
+    const still = reducedMotion || fresh;
+    const floor = this.floor as Floor;
+    if (floor.follow(map, dt, still)) {
+      this.textures?.floor.update();
+      changed = true;
+    }
+    const levelMoved = this.gauge.follow(state, input.dayFraction, timeMs, still);
+    this.lookForWater(map, view);
+    if (!reducedMotion && this.wetInView) this.waterClock += dt;
+    const flows = !reducedMotion && this.wetInView && timeMs - this.waterAt >= WATER_MS;
+    if (this.setWater(state, view) || (levelMoved && this.wetInView)) changed = true;
+    if (!changed && !flows) return false;
+    this.waterAt = timeMs;
+    this.paintSmall(view);
+    return true;
+  }
+
+  /** True when nothing is left to be read, drawn or painted: for tests and pictures. */
+  get settled(): boolean {
+    return this.grounds.settled && !this.ring.pending && (this.lines?.nextStale(0, 0) ?? -1) < 0;
+  }
+
+  destroy(): void {
+    this.renderer.runners.contextChange.remove(this.restored);
+    this.dropMap();
+    this.grounds.destroy();
+    this.cloud.destroy();
+    this.picture?.destroy(true);
+    this.small?.destroy(true);
+    this.landStage.destroy({ children: true });
+    this.waterStage.destroy({ children: true });
+    this.node.destroy({ children: true });
+    this.picture = this.small = null;
+  }
+
+  // ------------------------------------------------------------------ the map
+
+  /** Takes in another map. True if it was a new one. */
+  private adopt(map: MapState): boolean {
+    if (map.terrain === this.terrain) {
+      this.map = map;
+      return false;
+    }
+    this.dropMap();
+    this.map = map;
+    this.terrain = map.terrain;
+    const form = formOf(map);
+    this.cells = new Cells(map.w, map.h);
+    this.lines = new Lines(map);
+    this.floor = new Floor(map);
+    this.textures = {
+      form,
+      kinds: byteTexture(form.kinds, form.w, form.h, true),
+      stone: byteTexture(form.stone, form.w, form.h, true),
+      relief: halfTexture(form.relief, form.w, form.h),
+      tiles: byteTexture(this.cells.tiles, map.w, map.h, false),
+      soil: byteTexture(this.cells.soil, map.w, map.h, true),
+      lines: byteTexture(this.lines.data, this.lines.w, this.lines.h, true),
+      floor: halfTexture(this.floor.data, map.w, map.h),
+    };
+    this.seen = { rev: -1, cropRev: -1, day: -1 };
+    this.lookedAt = '';
+    const { resources: land } = this.painter.shader as Shader;
+    const { resources: water } = this.water.shader as Shader;
+    land.uKinds = this.textures.kinds;
+    land.uStone = this.textures.stone;
+    land.uRelief = this.textures.relief;
+    land.uTiles = this.textures.tiles;
+    land.uSoil = this.textures.soil;
+    land.uLines = this.textures.lines;
+    water.uRelief = this.textures.relief;
+    water.uFloor = this.textures.floor;
+    for (const { uniforms } of [this.landUniforms, this.waterUniforms]) {
+      (uniforms.uMap as Float32Array).set([map.w, map.h]);
+    }
+    this.ring.forget();
+    return true;
+  }
+
+  private dropMap(): void {
+    const t = this.textures;
+    if (!t) return;
+    // Shaders may not hold on to textures that are gone.
+    const { resources: land } = this.painter.shader as Shader;
+    const { resources: water } = this.water.shader as Shader;
+    for (const name of ['uKinds', 'uStone', 'uRelief', 'uTiles', 'uSoil', 'uLines']) land[name] = this.cloud;
+    water.uRelief = water.uFloor = this.cloud;
+    for (const source of [t.kinds, t.stone, t.relief, t.tiles, t.soil, t.lines, t.floor]) source.destroy();
+    this.textures = null;
+    this.terrain = null;
+  }
+
+  /** Packs what has changed on the map since the last frame, and marks where the land looks different. */
+  private readMap(s: GameState, fresh: boolean): void {
+    const { map } = s;
+    const { seen, cells, textures, lines } = this;
+    if (!cells || !textures || !lines) return;
+    const built = map.rev !== seen.rev;
+    const grown = map.cropRev !== seen.cropRev;
+    const newDay = s.day !== seen.day;
+    if (!built && !grown && !newDay) return;
+    seen.rev = map.rev;
+    seen.cropRev = map.cropRev;
+    seen.day = s.day;
+    if (built) lines.notice(map, s.buildings);
+    cells.pack(map);
+    const { changed } = cells;
+    if (changed.x1 > changed.x0) textures.tiles.update();
+    if (cells.soilChanged) textures.soil.update();
+    if (fresh) return;
+    if (newDay && (cells.soilChanged || changed.x1 > changed.x0)) this.repaintAll(BANDS);
+    else if (changed.x1 > changed.x0) this.repaintTiles(changed.x0, changed.y0, changed.x1, changed.y1);
+  }
+
+  /** Draws lines that are out of date: all in view at once for a new map, else a block with each frame. */
+  private keepLines(view: LandView): boolean {
+    const { lines, map, textures } = this;
+    if (!lines || !map || !textures) return false;
+    const x = (view.left + view.width / 2) / view.tile;
+    const y = (view.top + view.height / 2) / view.tile;
+    const first = this.ring.isEmpty;
+    let drawn = false;
+    for (let k = first ? 64 : 1; k > 0; k--) {
+      const block = lines.nextStale(x, y);
+      if (block < 0) break;
+      lines.draw(map, block);
+      const c = block % lines.columns;
+      const r = (block - c) / lines.columns;
+      const side = BLOCK * LINE_SCALE;
+      const w = Math.min(side, lines.w - c * side);
+      const h = Math.min(side, lines.h - r * side);
+      if (first) textures.lines.update();
+      else uploadBlock(this.renderer, textures.lines, c * side, r * side, w, h);
+      this.repaintTiles(c * BLOCK, r * BLOCK, (c + 1) * BLOCK, (r + 1) * BLOCK);
+      drawn = true;
+    }
+    return drawn;
+  }
+
+  // ------------------------------------------------------------------ the picture of the land
+
+  private get scale(): number {
+    return this.tile * this.quality;
+  }
+
+  private repaintAll(bands: number): void {
+    const { window } = this;
+    this.ring.mark(window, bands);
+  }
+
+  private repaintTiles(x0: number, y0: number, x1: number, y1: number): void {
+    const s = this.scale;
+    this.ring.mark(
+      {
+        x0: Math.floor((x0 - BLEED) * s),
+        y0: Math.floor((y0 - BLEED) * s),
+        x1: Math.ceil((x1 + BLEED) * s),
+        y1: Math.ceil((y1 + BLEED) * s),
+      },
+      1,
+    );
+  }
+
+  /** Brings the kept picture to the screen's size and zoom. */
+  private fit(view: LandView): void {
+    const q = this.quality;
+    const width = Math.ceil(view.width * q) + RIM * 2 + 2;
+    const height = Math.ceil(view.height * q) + RIM * 2 + 2;
+    if (!this.picture || this.ring.width !== width || this.ring.height !== height) {
+      this.picture?.destroy(true);
+      this.picture = RenderTexture.create({
+        width,
+        height,
+        resolution: 1,
+        antialias: false,
+        scaleMode: 'linear',
+        addressMode: 'repeat',
+      });
+      this.picture.source.autoGarbageCollect = false;
+      this.ring.resize(width, height);
+      (this.water.shader as Shader).resources.uLand = this.picture.source;
+    }
+    if (this.tile !== view.tile) {
+      this.tile = view.tile;
+      this.ring.forget();
+    }
+  }
+
+  /** Paints what is missing in the kept picture. True if anything was. */
+  private paint(view: LandView): boolean {
+    const { ring, window, rects, picture, quality: q } = this;
+    if (!picture) return false;
+    const x0 = Math.floor(view.left * q);
+    const y0 = Math.floor(view.top * q);
+    const wide = Math.ceil(view.width * q) + 2;
+    const high = Math.ceil(view.height * q) + 2;
+    // The window moves in steps of the rim, so that most frames of a slow drag paint nothing.
+    if (ring.isEmpty || x0 < window.x0 || x0 + wide > window.x1 || y0 < window.y0 || y0 + high > window.y1) {
+      window.x0 = x0 - RIM;
+      window.y0 = y0 - RIM;
+      window.x1 = window.x0 + ring.width;
+      window.y1 = window.y0 + ring.height;
+    }
+    ring.need(window, (ring.width * ring.height) / BANDS + 1, rects);
+    if (rects.length === 0) return false;
+    this.paintRects(rects);
+    return true;
+  }
+
+  private paintRects(rects: readonly Rect[]): void {
+    const { corners, ring, picture } = this;
+    if (!picture) return;
+    const s = this.scale;
+    let k = 0;
+    const put = (px: number, py: number, x: number, y: number, w: number, h: number): void => {
+      if (k === QUADS) this.flush(k);
+      if (k === QUADS) k = 0;
+      const o = k * 16;
+      for (let c = 0; c < 4; c++) {
+        const dx = c === 1 || c === 2 ? w : 0;
+        const dy = c >= 2 ? h : 0;
+        corners[o + c * 4] = px + dx;
+        corners[o + c * 4 + 1] = py + dy;
+        corners[o + c * 4 + 2] = (x + dx) / s;
+        corners[o + c * 4 + 3] = (y + dy) / s;
+      }
+      k++;
+      this.figures.painted += w * h;
+      this.figures.blocks++;
+    };
+    for (const r of rects) ring.split(r, put);
+    this.flush(k);
+  }
+
+  /** Paints the first `count` blocks that have been laid out. */
+  private flush(count: number): void {
+    if (count === 0 || !this.picture) return;
+    // Blocks that are not used shrink to a point.
+    this.corners.fill(0, count * 16);
+    this.cornerBuffer.update();
+    this.landUniforms.uniforms.uLod = this.lod(this.scale);
+    this.renderer.render({ container: this.landStage, target: this.picture, clear: false });
+  }
+
+  /** Which of the smaller copies of the ground pictures suits so many painted pixels a tile. */
+  private lod(perTile: number): number {
+    return Math.max(0, Math.log2(PICTURE / SPAN / perTile) - 0.35);
+  }
+
+  // ------------------------------------------------------------------ the water
+
+  /** Sets what the water's shader has to know. True if the view has changed. */
+  private setWater(s: GameState, view: LandView): boolean {
+    const u = this.waterUniforms.uniforms;
+    const corner = u.uCorner as Float32Array;
+    const screen = u.uScreen as Float32Array;
+    const moved =
+      corner[0] !== view.left ||
+      corner[1] !== view.top ||
+      u.uTile !== view.tile ||
+      screen[0] !== view.width ||
+      screen[1] !== view.height;
+    corner[0] = view.left;
+    corner[1] = view.top;
+    screen[0] = view.width;
+    screen[1] = view.height;
+    const ringSize = u.uRing as Float32Array;
+    ringSize[0] = this.ring.width / this.quality;
+    ringSize[1] = this.ring.height / this.quality;
+    const doy = dayOfYear(s.day);
+    u.uTile = view.tile;
+    u.uLevel = this.gauge.level;
+    u.uSilt = siltOf(doy);
+    u.uAlgae = algaeOf(doy);
+    // Starts again after some hours, long before the numbers get too coarse.
+    u.uTime = (this.waterClock / 1000) % 4000;
+    u.uLod = this.lod(view.tile);
+    if (this.quality === 1) this.water.scale.set(view.width, view.height);
+    return moved;
+  }
+
+  /** Whether any water is in sight: if not, nothing here moves. */
+  private lookForWater(map: MapState, view: LandView): void {
+    const key = `${view.left} ${view.top} ${view.tile} ${view.width} ${view.height} ${map.waterRev} ${map.rev}`;
+    if (key === this.lookedAt) return;
+    this.lookedAt = key;
+    this.wetInView = false;
+    const x0 = Math.max(0, Math.floor(view.left / view.tile) - 1);
+    const y0 = Math.max(0, Math.floor(view.top / view.tile) - 1);
+    const x1 = Math.min(map.w, Math.ceil((view.left + view.width) / view.tile) + 1);
+    const y1 = Math.min(map.h, Math.ceil((view.top + view.height) / view.tile) + 1);
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const i = y * map.w + x;
+        if (map.water[i] || map.terrain[i] === Terrain.Water) {
+          this.wetInView = true;
+          return;
+        }
+      }
+    }
+  }
+
+  /** On a slow device: paints land and water together into a small picture, which is shown enlarged. */
+  private paintSmall(view: LandView): void {
+    const q = this.quality;
+    if (q === 1) {
+      if (this.smallSprite) {
+        this.smallSprite.visible = false;
+        this.node.addChild(this.water);
+      }
+      return;
+    }
+    const width = Math.ceil(view.width * q);
+    const height = Math.ceil(view.height * q);
+    if (!this.small || this.small.width !== width || this.small.height !== height) {
+      this.small?.destroy(true);
+      this.small = RenderTexture.create({ width, height, resolution: 1, antialias: false, scaleMode: 'linear' });
+      this.small.source.autoGarbageCollect = false;
+      if (!this.smallSprite) this.smallSprite = this.node.addChild(new Sprite(this.small));
+      this.smallSprite.texture = this.small;
+    }
+    if (this.smallSprite) {
+      this.smallSprite.visible = true;
+      this.smallSprite.scale.set(1 / q);
+    }
+    this.waterStage.addChild(this.water);
+    this.water.scale.set(view.width * q, view.height * q);
+    this.renderer.render({ container: this.waterStage, target: this.small, clear: false });
+  }
+
+  // ------------------------------------------------------------------ the chip
+
+  /** The chip has been given back empty: all that was not made from an array is filled again. */
+  private refill(): void {
+    this.grounds.refill();
+    this.cloudCopies();
+    this.ring.forget();
+    this.lookedAt = '';
+  }
+
+  private cloudCopies(): void {
+    this.renderer.texture.bindSource(this.cloud, 0);
+    this.cloud.updateMipmaps();
+  }
+
+  private makePainter(): Mesh<Geometry, Shader> {
+    const index = new Uint16Array(QUADS * 6);
+    for (let k = 0; k < QUADS; k++) index.set([0, 1, 2, 0, 2, 3].map((c) => k * 4 + c), k * 6);
+    const geometry = new Geometry({
+      attributes: {
+        aPosition: { buffer: this.cornerBuffer, format: 'float32x2', stride: 16, offset: 0 },
+        aWorld: { buffer: this.cornerBuffer, format: 'float32x2', stride: 16, offset: 8 },
+      },
+      indexBuffer: index,
+    });
+    const shader = Shader.from({
+      gl: { vertex: LAND_VERTEX, fragment: LAND_FRAGMENT, name: 'land' },
+      resources: {
+        landUniforms: this.landUniforms,
+        uGround: this.grounds.stack.source,
+        uCloud: this.cloud,
+        uKinds: this.cloud,
+        uStone: this.cloud,
+        uRelief: this.cloud,
+        uSoil: this.cloud,
+        uTiles: this.cloud,
+        uLines: this.cloud,
+      },
+    });
+    const mesh = new Mesh({ geometry, shader });
+    // The fourth channel is a height and not a transparency: nothing may be mixed with what was there.
+    mesh.blendMode = 'none';
+    return mesh as unknown as Mesh<Geometry, Shader>;
+  }
+
+  private makeWater(): Mesh<Geometry, Shader> {
+    const geometry = new Geometry({
+      attributes: { aPosition: { buffer: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), format: 'float32x2' } },
+      indexBuffer: new Uint16Array([0, 1, 2, 0, 2, 3]),
+    });
+    const shader = Shader.from({
+      gl: { vertex: WATER_VERTEX, fragment: WATER_FRAGMENT, name: 'water' },
+      resources: {
+        waterUniforms: this.waterUniforms,
+        uLand: this.cloud,
+        uGround: this.grounds.stack.source,
+        uCloud: this.cloud,
+        uRelief: this.cloud,
+        uFloor: this.cloud,
+      },
+    });
+    const mesh = new Mesh({ geometry, shader });
+    mesh.blendMode = 'none';
+    return mesh as unknown as Mesh<Geometry, Shader>;
+  }
+
+  /**
+   * Times both shaders and settles the quality for as long as the program runs. Called by the owner once
+   * the pictures are there; `readPixels` makes the chip finish its work, so the time is the true one.
+   */
+  measure(view: LandView): { land: number; water: number } {
+    const { gl } = this.renderer;
+    const pixel = new Uint8Array(4);
+    const wait = (): void => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    const time = (work: () => void): number => {
+      const taken: number[] = [];
+      for (let k = 0; k < 3; k++) {
+        const from = performance.now();
+        work();
+        wait();
+        taken.push(performance.now() - from);
+      }
+      return middle(taken);
+    };
+    const land = time(() => {
+      this.ring.forget();
+      this.paint(view);
+    });
+    const probe = RenderTexture.create({ width: view.width, height: view.height, resolution: 1 });
+    const { parent } = this.water;
+    const scale = [this.water.scale.x, this.water.scale.y] as const;
+    this.waterStage.addChild(this.water);
+    this.water.scale.set(view.width, view.height);
+    const water = time(() =>
+      this.renderer.render({ container: this.waterStage, target: probe, clear: false }),
+    );
+    this.water.scale.set(scale[0], scale[1]);
+    parent?.addChild(this.water);
+    probe.destroy(true);
+    const full = 1 / (this.quality * this.quality);
+    if (!this.fixed) {
+      chosen = chooseQuality(land * full, water);
+      if (chosen !== this.quality) {
+        this.quality = chosen;
+        this.figures.quality = chosen;
+      }
+    }
+    return { land, water };
+  }
+}

@@ -186,7 +186,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.install.apple':
     'On an iPhone or iPad, open the Share menu of the browser and choose Add to Home Screen. If you see Open as Web App, leave it switched on. Then tap Add.',
   'ui.install.apple.why':
-    'The game then has an icon of its own and fills the screen. It also keeps its saved games. In the browser, Apple clears away those of a website that you have not used for seven days.',
+    'The game then has an icon of its own and fills the screen. It also keeps its saved games. In the browser, Apple clears away those of a website that you have not touched during seven days of browsing.',
   'ui.install.apple.saves':
     'A game that you began in the browser does not come along by itself. Save it to a file first, and open that file in the installed game.',
 

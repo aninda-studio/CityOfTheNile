@@ -81,6 +81,9 @@ async function startWorker(): Promise<void> {
     // change costs the player nothing; if another page plays the old version, the worker declines.
     serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
     registration.waiting.postMessage({ ask: 'change' });
+  } else if (serviceWorker.controller) {
+    // Browsers take their time to look for a newer version, often longer than a short visit lasts.
+    registration.update().catch(() => undefined);
   }
   const { active } = await serviceWorker.ready;
   const { connection } = navigator as { connection?: { saveData?: boolean } };

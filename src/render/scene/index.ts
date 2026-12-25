@@ -9,8 +9,8 @@
 //   4. smoke (smoke.ts)
 //
 // It is painted only when something in it has changed, and about thirty times a second while something
-// moves. This file is loaded on its own, and only where the page can use WebGL 2: elsewhere the old
-// painting (flat.ts) does the whole work and PixiJS is never fetched.
+// moves (pace.ts). This file is loaded on its own, PixiJS with it, and only by a browser that knows WebGL 2;
+// where it cannot be had, the old painting (flat.ts) goes on doing the whole work.
 import 'pixi.js/unsafe-eval';
 import { Container, WebGLRenderer } from 'pixi.js';
 import type { Building, GameState, MissionDef } from '../../core/types';
@@ -24,6 +24,7 @@ import { tallestOf } from './flat';
 import { FlatLand, type Land } from './flat-land';
 import { SHADOW_RIGHT } from './light';
 import { Fingerprint } from './marks';
+import { ChipQueue, Pace } from './pace';
 import { SpritePool } from './pool';
 import { Shadows } from './shadows';
 import { Smoke } from './smoke';
@@ -34,8 +35,6 @@ import { WetPictures } from './wet';
 
 /** Shown beyond the edges of the map. */
 const SURROUND = 0x241b14;
-/** While something moves, a new picture is painted after this many milliseconds: about thirty a second. */
-const PACE_MS = 30;
 /** Bytes of photographs kept on the chip before those shown longest ago are dropped. */
 const PHOTO_BUDGET = 112 * 1024 * 1024;
 
@@ -138,8 +137,7 @@ export class Scene implements Visitor {
   /** Most tiles anything on the map rises above its footprint. */
   private tallest = 1;
   private f: Frame | null = null;
-  /** When it was last asked whether anything moves. */
-  private askedAt = Number.NEGATIVE_INFINITY;
+  private readonly pace: Pace;
   /** Raised when a picture has arrived. */
   private arrived = 0;
   private trees = 0;
@@ -170,6 +168,7 @@ export class Scene implements Visitor {
         this.arrived++;
       },
     });
+    this.pace = new Pace(new ChipQueue(renderer.gl as WebGL2RenderingContext));
     this.standIns = new StandIns(chip);
     this.wet = new WetPictures(renderer);
     this.land = openLand(renderer);
@@ -223,9 +222,8 @@ export class Scene implements Visitor {
   /** Paints the scene if anything in it has changed or moves. Returns whether it did. */
   paint(f: Frame): boolean {
     const changed = this.hasChanged(f);
-    const due = f.now - this.askedAt >= PACE_MS;
-    if (!changed && !due) return false;
-    this.askedAt = f.now;
+    if (!changed && !this.pace.due(f.now)) return false;
+    this.pace.asked(f.now);
     const landMoved = this.land.update({
       state: f.s,
       ctx: f.ctx,
@@ -242,6 +240,7 @@ export class Scene implements Visitor {
     });
     if (!changed && !landMoved && !this.moves(f)) return false;
     this.paintNow(f);
+    this.pace.painted(f.now);
     return true;
   }
 

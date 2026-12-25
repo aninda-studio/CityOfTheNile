@@ -81,7 +81,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500 BC, m3 c. 3100 BC, m4 c. 2650 BC, m5 c. 2570
 
 ### 1.7 Meals
 
-- Bread and beer at every meal; "three loaves and two jars of beer" are the plain man's fill [2].
+- Bread and beer are the meal: a man should be content when bread fills him and he has two jars of beer to drink [2].
 - The labourer eats with his fingers and washes them once [2].
 - A man coming home sits down, has water poured on his hands, and is handed a bowl of beer [1, pp. 150–153].
 - Pyramid builders ate bread, beer, lentils and other pulses, beef, mutton, goat and small bony fish; their overseers had the best beef, pork and big Nile perch. Bowls and food waste lay thick in one long pillared hall, perhaps where they ate together [9].
@@ -174,12 +174,88 @@ Missions: m1 c. 4500 BC, m2 c. 3500 BC, m3 c. 3100 BC, m4 c. 2650 BC, m5 c. 2570
 
 ## 6. Play, music, dance
 
-- SEEN, tomb of Senet, early 12th Dynasty (m7): three women in long white dresses hold out their hands and clap or sing; four dancers in short kilts, close-cropped or with a thin pigtail, step in pairs with one leg stretched forward and arms out, two facing two [29].
-- SEEN, 18th Dynasty banquets: guests in rows, men on stools and women on chairs or on a mat; young maids stand and pour a drink into a shallow bowl or set right an earring; three girls play harp, lute and double pipe, the lute-player dancing; a blind harper sits on the ground [30].
-- Soldiers march in step to a drummer with the drum on his back [31].
-- Harvesters sing by turns, one side answering the other [3, pl. III].
-- Fishers sing hauling the net; the shepherd sings treading in the seed; chair-bearers sing that the chair is better full than empty [1, pp. 131–132].
-- Temple singers served in four groups, 30 days on and 90 off (after m8) [11].
+### 6.1 Children's games
+
+| Who | Where | When in the day or year | How long | Posture and tool | How many together | Missions |
+|---|---|---|---|---|---|---|
+| Boys | Open ground by the houses, edge of the fields | Any free time; no picture gives an hour | Minutes a round [guess] | See the list | 2 to 9 | m4–m8 [29]; m1–m3 [guess] |
+| Girls | The same, apart from the boys | The same | The same | See the list | 2 to 6 | m4–m8 [29, 30] |
+
+Boys and girls play in separate groups in the pictures [29, inferred]. SEEN in the tomb of Mereruka, early 6th Dynasty (between m5 and m6) [29, pls 162–165]:
+
+- **Leaping over.** Two boys sit on the ground facing each other, legs and arms stretched out, one heel on the other's toes; three others run up and jump over them. The same game was photographed among Jordan valley boys in the 1930s [31].
+- **Tug of war without a rope.** Two teams of three. The front boys lock hands, foot against foot; the others hold the one before them by the waist and lean back.
+- **Carrying.** Three boys stand with arms on each other's shoulders and carry a fourth on top.
+- **The prisoner.** Six or seven boys walk in file with wands that end in a hand; one is tied like a captive.
+- **Catch the leg.** One boy kneels and snatches at the legs of those who strike and kick at him from all sides.
+- **Roundabout, girls.** Two stand in the middle, back to back, and hold by the hands two who lean right out on their heels; the whole wheel turns.
+- **Mirror dance, girls.** Hair in one long plait with a ball at the end; mirrors and hand-shaped clappers held up.
+
+SEEN at Beni Hasan, just before m7 [30, pls IV, VIIIA]:
+
+- **Ball, young women.** Two catch and throw while sitting sideways on the backs of two others who bend forward. One juggles three balls; one jumps with knees drawn up; pairs swing round by the hands; one bends backward till her hands touch the ground. The balls are the size of a fist.
+- **Boys leading birds** and small boys carrying bags beside their fathers also stand in the harvest pictures: a child follows grown people at work as often as it plays [21, 29, inferred].
+
+### 6.2 Board games
+
+| Who | Where | When | How long | Posture and tool | How many together | Missions |
+|---|---|---|---|---|---|---|
+| Two men, or man and wife | In the shade of a porch, on a mat or stool | Rest hours, feasts [guess] | – | Sitting face to face over a small table or box | 2, a few looking on [guess] | by game, below |
+
+- **Mehen**, the coiled snake board, six lions and sets of balls: Predynastic to early Old Kingdom only, so m2 to m5 [32].
+- **Senet**, 30 squares, throw-sticks: 1st Dynasty to the Late Period, so m3 to m8 [32].
+- **Hounds and jackals**, pegs in a board: Middle Kingdom, so m7 [32].
+- SEEN at Beni Hasan: two pairs of men on the ground, a low table with tall pieces between each pair, one lifting a piece [30, pl. VII].
+
+### 6.3 Wrestling, stick fighting, boxing
+
+| Who | Where | When | How long | Posture and tool | How many together | Missions |
+|---|---|---|---|---|---|---|
+| Young men, naked but for a belt | Level sand | Training, feasts | Short bouts [guess] | Lean in with heads low, grip wrists, neck, waist, thigh; lift and throw | Pairs | m6–m8 [30] |
+| Men with sticks or fists | Before the raised pillar at a royal feast | Khoiak, a king's jubilee | – | Upright, stick raised in one hand | Three pairs of boxers and two or more pairs with sticks | after m8 [33] |
+
+- SEEN: six long rows of wrestling pairs, one man red and one dark so that limbs can be told apart, showing one hold after another from the first grip to the pin on the ground [30, pl. V]. The same wall shows men with staves and shields attacking a fort: wrestling was a soldier's exercise [30, inferred].
+- In the tomb of Kheruef (c. 1360 BC) the stick fighters are named "men of Pe" and "men of Dep", and the crowd calls "Hit!" [33, p. 64]. It is a sacred show, not a brawl.
+- A Greek saw a club fight at a temple gate at sunset nine centuries later [34, 2.63]. Late.
+
+### 6.4 Music and song at work
+
+| Who | Where | When | How long | Posture and tool | How many together | Missions |
+|---|---|---|---|---|---|---|
+| Flute-player and singer, men | Behind the row of reapers | Harvest | While they cut | Stands; flute as long as his arm and more, held slanting down | 1 flute, 1 singer, 5 to 12 reapers | m4–m8 [29, 35] |
+| Reapers, fishers, chair-bearers, shepherds | At the work | The working day | The song sets the pace | One side calls, the other answers | The whole gang | m4–m8 [3, 1] |
+
+- SEEN: a man with a long flute behind a row of bent reapers; one reaper stands upright with the sickle under his arm, one hand at his mouth, the other arm out [29, pls 168–170].
+- Harvesters sing by turns [3, pl. III]. Fishers sing hauling the net; the shepherd sings treading in the seed; chair-bearers sing that the chair is better full than empty [1, pp. 131–132].
+
+**Which instrument, when** [35, pp. 3–9]:
+
+| Instrument | From | Who |
+|---|---|---|
+| Clappers, clapping hands | Before history (m1) | Everyone |
+| Long flute | End of prehistory (m3); common in m4–m6 | Men only in the Old Kingdom |
+| Harp | 4th Dynasty (m5) | Men and women |
+| Double clarinet | 5th Dynasty (m6) | Men |
+| Barrel drum struck with the hands | Middle Kingdom (m7) | Men, in the New Kingdom often Nubians |
+| Lyre | Middle Kingdom (m7), brought by foreigners | Mixed |
+| Lute, double oboe, round hand drum | New Kingdom (m8) | Women mostly |
+| Trumpet | New Kingdom (m8) | Soldiers |
+
+- Soldiers march in step to a drummer with the drum on his back [36].
+
+### 6.5 Dance
+
+| Who | Where | When | How long | Posture and tool | How many together | Missions |
+|---|---|---|---|---|---|---|
+| A row of women, or a row of men, never mixed | Before a tomb door, a temple gate, a landing place | Funeral, feast, harvest | – | See below; others clap the beat | 4 to 8 dancers, 2 to 4 clappers | m2–m8 [37] |
+
+- **m2–m3:** arms raised and curved inwards over the head [37].
+- **m4–m6:** a row in short kilts, both arms over the head, the heel of the moving leg lifted [37].
+- **m7:** SEEN, tomb of Senet: three women in long white dresses hold out their hands and clap; four dancers in short kilts, close-cropped or with a thin plait, step two facing two, one leg stretched forward [38].
+- **m8:** girls bend backward till the hands touch the ground, in the Opet procession; Nubians and Libyans dance along the bank beside the god's boat [37, 39].
+- Leaps belong to the feasts of Hathor [37].
+- SEEN, 18th Dynasty banquets: guests in rows, men on stools and women on chairs or on a mat; young maids stand and pour a drink into a shallow bowl or set right an earring; three girls play harp, lute and double pipe, the lute-player dancing; a blind harper sits on the ground [40].
+- Temple singers served in four groups, 30 days on and 90 off (after m8) [11, p. 26].
 
 ## Sources
 
@@ -213,9 +289,18 @@ All opened 25 December 2026.
 26. "Boats with Mourners and Provisions, Tomb of Neferhotep" (TT 49), c. 1318–1314 BC, painted copy, Metropolitan Museum of Art 31.6.6, https://www.metmuseum.org/art/collection/search/557785. Museum record and picture, looked at.
 27. "Nakhtamun's Funeral Procession" (TT 341), c. 1290–1224 BC, painted copy, Metropolitan Museum of Art 33.8.20, https://www.metmuseum.org/art/collection/search/557829. Museum record and picture, looked at.
 28. "Procession from the Temple of Amun", tomb of Panehsy (TT 16), c. 1290–1224 BC, painted copy, Metropolitan Museum of Art 30.4.6, https://www.metmuseum.org/art/collection/search/557815. Museum record and picture, looked at.
-29. "Priestesses and Dancers", tomb of Intefiker and Senet (TT 60), c. 1961–1917 BC, painted copy, Metropolitan Museum of Art 30.4.160, https://www.metmuseum.org/art/collection/search/544545. Museum record and picture, looked at.
-30. "Guests at a Banquet", tomb of Nebamun and Ipuky (TT 181), c. 1386–1330 BC, painted copy, Metropolitan Museum of Art 30.4.105, https://www.metmuseum.org/art/collection/search/557771, with "Banquet Scene with Musicians, Tomb of Nakht" (TT 52), 15.5.19d, https://www.metmuseum.org/art/collection/search/548576, and "Women at a Banquet", tomb of Rekhmire (TT 100), 30.4.78, https://www.metmuseum.org/art/collection/search/557623. Museum records and pictures, looked at.
-31. "Military Musicians Showing Nubian and Egyptian Styles", tomb of Tjeneny (TT 74), c. 1396–1386 BC, painted copy, Metropolitan Museum of Art 31.6.3, https://www.metmuseum.org/art/collection/search/557733. Museum record and picture, looked at.
+29. The Sakkarah Expedition (Prentice Duell), The Mastaba of Mereruka II, Oriental Institute Publications 39, University of Chicago Press, 1938, pls 162–170, https://isac-assets.s3.amazonaws.com/isac-publications/oip39.pdf. Tomb publication, early 6th Dynasty; plates looked at.
+30. Percy E. Newberry, Beni Hasan II, Egypt Exploration Fund, London, 1894, pp. 46–60 and pls IV, V, VII, VIIIA, XIII, XV (tombs 15 and 17, c. 2050–2000 BC), https://archive.org/details/beni-hasan-v.-2. Tomb publication; plates looked at.
+31. The Sakkarah Expedition (Prentice Duell), The Mastaba of Mereruka I, Oriental Institute Publications 31, University of Chicago Press, 1938, introduction and pls 91–95, https://isac-assets.s3.amazonaws.com/isac-publications/oip31.pdf. Tomb publication, early 6th Dynasty (c. 2330 BC, between m5 and m6); plates looked at.
+32. "Games in ancient Egypt" and "A game board", Digital Egypt for Universities, University College London, 2001, https://www.ucl.ac.uk/museums-static/digitalegypt/furniture/games.html and https://www.ucl.ac.uk/museums-static/digitalegypt/naqada/gameboard.html. University teaching site.
+33. The Epigraphic Survey, The Tomb of Kheruef: Theban Tomb 192, Oriental Institute Publications 102, University of Chicago, 1980, pp. 60–66 and pls 47, 59–63, https://isac-assets.s3.amazonaws.com/isac-publications/oip102.pdf. Tomb publication (c. 1360 BC, after m8).
+34. Herodotus, The Histories, book II, chapters 35–37, 47–48, 59–63, 77–80, 95, translated by A. D. Godley, Loeb Classical Library, Harvard University Press, 1920, Perseus text on https://cts.perseids.org/read/greekLit/tlg0016/tlg001/perseus-eng2/2.35.1-2.37.5 (and the pages for the other chapters). Ancient text; a Greek visitor of the 5th century BC, a thousand years after m8, so late evidence.
+35. Sibylle Emerit, "Music and Musicians", UCLA Encyclopedia of Egyptology, University of California, 2013, https://escholarship.org/uc/item/6x587846 (pp. 3–9; project copy). Peer-reviewed encyclopedia article.
+36. "Military Musicians Showing Nubian and Egyptian Styles", tomb of Tjeneny (TT 74), c. 1396–1386 BC, painted copy, Metropolitan Museum of Art 31.6.3, https://www.metmuseum.org/art/collection/search/557733. Museum record and picture, looked at.
+37. Erika Meyer-Dietrich, "Dance", UCLA Encyclopedia of Egyptology, University of California, 2009, https://escholarship.org/uc/item/5142h0db (pp. 1–8; project copy). Peer-reviewed encyclopedia article.
+38. "Priestesses and Dancers", tomb of Intefiker and Senet (TT 60), c. 1961–1917 BC, painted copy, Metropolitan Museum of Art 30.4.160, https://www.metmuseum.org/art/collection/search/544545. Museum record and picture, looked at.
+39. John Coleman Darnell, "Opet Festival", UCLA Encyclopedia of Egyptology, University of California, 2010, https://escholarship.org/uc/item/4739r3fr (pp. 1–10; project copy). Peer-reviewed encyclopedia article.
+40. "Guests at a Banquet", tomb of Nebamun and Ipuky (TT 181), c. 1386–1330 BC, painted copy, Metropolitan Museum of Art 30.4.105, https://www.metmuseum.org/art/collection/search/557771, with "Banquet Scene with Musicians, Tomb of Nakht" (TT 52), 15.5.19d, https://www.metmuseum.org/art/collection/search/548576, and "Women at a Banquet", tomb of Rekhmire (TT 100), 30.4.78, https://www.metmuseum.org/art/collection/search/557623. Museum records and pictures, looked at.
 
 ## Not found
 
