@@ -304,6 +304,10 @@ def beeeater_up(b):
     b.tube('tail', [f.at((-0.42, 0.004)), f.at((-0.60, 0.004))], [0.011 * f.h, 0.0], part=1, sides=3)
 
 
+# The yellow wagtail comes through in flocks in spring and autumn; the white one winters here, each by itself.
+body(DOVE.rig, 'yellowwagtail', near=230, far=0)(wagtail)
+body(DOVE_UP.rig, 'yellowwagtail-wing', near=210, far=0)(wagtail_up)
+
 ALWAYS = [1, 2, 3, 4, 5, 6, 7, 8]
 
 
@@ -319,7 +323,8 @@ COATS = {
              coat('rock', '#8b9097', '#a2a6aa', '#8f4f49', '#53605f', common=0.15)],
     'sparrow': [coat('cock', '#b5a78f', '#7d5a3c', '#4a4038', '#2b2521', common=0.45, pied=0.2), coat('hen', '#ab9c84', '#86704f', '#75654f', '#ab9c84', common=0.55, pied=0.2)],
     'lark': [coat('crested', '#c2ab86', '#8a7150', '#8b7455', '#6b573d', pied=0.25)],
-    'wagtail': [coat('white', '#e6e2d8', '#878c90', '#262423', '#232325', common=0.75), coat('yellow', '#cfb23a', '#7f8250', '#2b2825', '#8a8450', common=0.25)],
+    'wagtail': [coat('white', '#e6e2d8', '#878c90', '#262423', '#232325')],
+    'yellowwagtail': [coat('yellow', '#cfb23a', '#7f8250', '#2b2825', '#8a8450')],
     'plover': [coat('Egyptian', '#d7bd92', '#8f989d', '#7d8790', '#211f20', common=0.7), coat('ringed', '#e4dccb', '#9c8867', '#b37a3c', '#2d2723', common=0.3)],
     'quail': [coat('brown', '#a98c62', '#7a5f40', '#8a7456', '#d8c49a', pied=0.25)],
     'sandgrouse': [coat('sand', '#c5a877', '#b39663', '#6f6456', '#4f3a2a', pied=0.12)],

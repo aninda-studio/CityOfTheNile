@@ -74,6 +74,8 @@ export class Being {
   hidden = false;
   /** On the wing. */
   air = false;
+  /** Whose back or deck it is on. */
+  bearer: Being | null = null;
 
   // --- what it is about
   readonly rows: Going[] = [];

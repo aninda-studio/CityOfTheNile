@@ -31,6 +31,9 @@ const PATIENCE = 2.2;
 /** Seconds between two looks at who is in the way. */
 const LOOK_AHEAD = 0.05;
 
+/** Whoever has less than this share of another's room is no obstacle for them: a bird at the feet of a cow sees to itself. */
+const TINY = 0.25;
+
 const NEAR: Being[] = [];
 
 export function turnBetween(from: number, to: number): number {
@@ -266,7 +269,7 @@ function lookAhead(me: Being, towards: number, want: number, left: number, g: Gr
   let heed = Number.POSITIVE_INFINITY;
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
-    if (other === me) continue;
+    if (other === me || other.room < me.room * TINY) continue;
     const dx = other.x - me.x;
     const dy = other.y - me.y;
     const ahead = dx * hx + dy * hy;
@@ -314,22 +317,24 @@ function noteStuck(me: Being, want: number, dt: number): void {
 
 /**
  * Two who have come to stand in one another step apart, slowly. Only the one with the higher number moves, or
- * the one who is on the way, so that they do not dance.
+ * the one who is on the way, so that they do not dance. The tiny get out from under the feet of the large, and quickly.
  */
 export function stepApart(me: Being, dt: number, g: Ground): void {
-  if (me.door || me.squeeze > 0) return;
+  if (me.door || me.bearer || me.squeeze > 0) return;
   const n = g.crowd.around(me.x, me.y, 0.55, NEAR, 16);
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
-    if (other === me || other.door) continue;
-    if (other.speed === 0 ? me.speed === 0 && other.who > me.who : other.speed > 0 && me.speed === 0)
-      continue;
+    if (other === me || other.door || other.room < me.room * TINY) continue;
+    const tiny = me.room < other.room * TINY;
+    const itsTurn =
+      other.speed === 0 ? me.speed === 0 && other.who > me.who : other.speed > 0 && me.speed === 0;
+    if (itsTurn && !tiny) continue;
     const gap = gapBetween(me, other);
     if (gap >= 0) continue;
     const dx = me.x - other.x;
     const dy = me.y - other.y;
     const d = Math.hypot(dx, dy);
-    const far = Math.min(-gap, 0.09 * dt);
+    const far = Math.min(-gap, (tiny ? 0.3 : 0.09) * dt);
     const ux = d > 0.001 ? dx / d : Math.cos(me.who);
     const uy = d > 0.001 ? dy / d : Math.sin(me.who);
     const by = me.kind.walker;

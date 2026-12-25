@@ -100,7 +100,25 @@ export interface Soar extends Told {
   until: (() => boolean) | null;
 }
 
-export type Step = Go | Stay | Follow | Fly | Soar;
+/** On somebody's back or deck, borne along: a bird on a cow, a rower in his boat. */
+export interface Ride extends Told {
+  do: 'ride';
+  whom: Being;
+  act: string;
+  /**
+   * Its seat, seen from the middle of whoever bears it: tiles before that and to the right of it, and the
+   * height of the back or deck, all for a bearer as large as its model.
+   */
+  ahead: number;
+  side: number;
+  height: () => number;
+  /** The way it faces, against that of its bearer. */
+  turn: number;
+  seconds: number;
+  until: (() => boolean) | null;
+}
+
+export type Step = Go | Stay | Follow | Fly | Soar | Ride;
 
 interface Point {
   readonly x: number;
@@ -191,6 +209,21 @@ export function soar(
   const { radius = 3, way = 'round', until = null } = how;
   const { x, y, z = 3 } = over;
   return { do: 'soar', why, x, y, z, radius, way, over: how.over ?? null, seconds, until };
+}
+
+/**
+ * Sits or stands on somebody for so many seconds and is borne along. It has to be there already, or nearly:
+ * it takes its seat with a step. `height`: tiles above the ground, which may change while the bearer lies down.
+ */
+export function ride(
+  whom: Being,
+  act: string,
+  seconds: number,
+  why: string,
+  seat: { ahead?: number; side?: number; height: () => number; turn?: number; until?: () => boolean },
+): Ride {
+  const { ahead = 0, side = 0, height, turn = 0, until = null } = seat;
+  return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until };
 }
 
 export type { Spot };

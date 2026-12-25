@@ -25,6 +25,7 @@ import {
   type Go,
   go,
   goInto,
+  type Ride,
   type Row,
   type Soar,
   type Stay,
@@ -41,6 +42,7 @@ import {
   sinking,
   standStill,
   stepApart,
+  turnBetween,
   walkTowards,
   wantedSpeed,
 } from './walk';
@@ -573,6 +575,7 @@ export class Town implements Ground {
     else if (step.do === 'stay') done = this.stayOn(me, step, dt, seen);
     else if (step.do === 'follow') done = this.followOn(me, step, dt, seen);
     else if (step.do === 'fly') done = this.flyOnwards(me, step, dt, seen);
+    else if (step.do === 'ride') done = this.rideOn(me, step, dt, seen);
     else done = this.soarOnwards(me, step, dt, seen);
     if (me.squeeze > 0) me.squeeze -= dt;
     if (seen && !me.hidden) {
@@ -631,6 +634,7 @@ export class Town implements Ground {
     me.step = step;
     me.stepTime = 0;
     me.arrived = true;
+    if (step.do !== 'ride') me.bearer = null;
     this.diary?.(me, step, false);
     if (step.do === 'stay') {
       me.stepHour = step.hour < 0 ? 0 : me.clock.day * 24 + step.hour + (step.hour <= me.clock.hour ? 24 : 0);
@@ -822,6 +826,8 @@ export class Town implements Ground {
     const tx = (route.xs[route.at] ?? me.x) + me.laneX * lane;
     const ty = (route.ys[route.at] ?? me.y) + me.laneY * lane;
     if (!seen) return this.alongUnseen(me, step, want * dt);
+    // Down from the deck or the back it was on.
+    if (me.z > 0) me.z = Math.max(0, me.z - dt * 0.6);
     const left = walkTowards(me, tx, ty, want, last && !enters, dt, this, false);
     if (!last) {
       if (left < 0.28 + me.speed * 0.35 + me.length * 0.25 || (left < 1.4 && this.cutsTheBend(me)))
@@ -901,6 +907,7 @@ export class Town implements Ground {
       route.at++;
     }
     me.speed = 0;
+    me.z = 0;
     return this.atTheEnd(me, step);
   }
 
@@ -1036,6 +1043,42 @@ export class Town implements Ground {
       if (this.to(me, route.xs[route.at], route.ys[route.at], want, false, dt, seen, false) < 0.35)
         route.at++;
     } else if (seen) this.idle(me, dt);
+    return false;
+  }
+
+  // ---------------------------------------------------------------- on somebody's back
+
+  /** Finds its footing on whoever bears it, and is borne along. */
+  private rideOn(me: Being, step: Ride, dt: number, seen: boolean): boolean {
+    const { whom } = step;
+    if (whom.gone || whom.hidden) {
+      me.arrived = false;
+      return true;
+    }
+    if (me.stepTime >= step.seconds || step.until?.()) return true;
+    me.bearer = whom;
+    me.door = null;
+    me.doorOf = null;
+    me.hidden = false;
+    const c = Math.cos(whom.heading);
+    const s = Math.sin(whom.heading);
+    const { scale } = whom;
+    const dx = whom.x + (c * step.ahead - s * step.side) * scale - me.x;
+    const dy = whom.y + (s * step.ahead + c * step.side) * scale - me.y;
+    const dz = whom.z - whom.sunk + step.height() * scale - me.z;
+    // Whoever is not quite there yet gets there with a step or a hop, no quicker than that.
+    const far = Math.hypot(dx, dy, dz);
+    const most = seen && me.skips === 0 ? (whom.speed + 1) * dt : far;
+    const k = far > most ? most / far : 1;
+    me.skips = 0;
+    me.x += dx * k;
+    me.y += dy * k;
+    me.z += dz * k;
+    me.speed = 0;
+    me.turning = 0;
+    me.heading += turnBetween(me.heading, whom.heading + step.turn) * (seen ? 1 - Math.exp(-dt * 6) : 1);
+    if (seen) this.doIt(me, step.act, dt);
+    else this.lieDownAtOnce(me, step.act);
     return false;
   }
 
@@ -1244,6 +1287,7 @@ export class Town implements Ground {
 /** Whether somebody is on the way: then their clock goes slowly. */
 function goes(me: Being): boolean {
   const { step } = me;
+  if (step?.do === 'ride') return goes(step.whom);
   if (step === null || step.do === 'stay' || step.do === 'soar' || me.hidden) return false;
   return me.speed > 0.01 || me.air || step.do === 'go';
 }

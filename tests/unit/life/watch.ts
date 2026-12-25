@@ -64,6 +64,7 @@ function sentence(life: TownLife, me: Being, step: Step): string {
     return `${step.act}${about}, ${placeName(life, me)}`;
   }
   if (step.do === 'follow') return `goes after the ${step.whom.role} (${step.why})`;
+  if (step.do === 'ride') return `${step.act} on the ${step.whom.role} (${step.why})`;
   if (step.do === 'soar') {
     const how = { round: 'circles', dart: 'darts about', hang: 'hangs in the air' }[step.way];
     return `${how} ${step.z.toFixed(1)} tiles high (${step.why}), over ${placeName(life, me).slice(3)}`;
@@ -257,7 +258,8 @@ export class Checks {
     if (turned > Math.PI) turned = Math.PI * 2 - turned;
     if (!me.air && was.seen && !was.hidden && turned > kind.turn * 1.25 * dt + 0.02)
       this.tell('spinning', me, `${turned.toFixed(2)} at once`);
-    if (me.air || !me.seen) return;
+    // Whoever is borne along goes as its bearer goes, and where that one may go.
+    if (me.air || me.bearer || !me.seen) return;
 
     this.feet(me, was, moved, dt);
     const ground = town.land.groundAt(me.x, me.y);

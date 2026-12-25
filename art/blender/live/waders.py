@@ -66,6 +66,10 @@ def egret(b):
     f.legs(b, thick=0.0120, thigh=0.050)
 
 
+# The little egret has the heron's shape at little more than half its size, all white with a black bill.
+body(HERON.rig, 'littleegret', near=380, far=120)(heron)
+
+
 # ---------------------------------------------------------------- storks and their like
 
 STORK = Bird('stork', 1.08, joints=dict(
@@ -190,6 +194,9 @@ def heron_up(b):
     b.tube('head', [f.at('head', x=0.030, z=0.020), f.at('head', x=-0.030, z=0.024), f.at('head', x=-0.100, z=0.004)], [0.008 * f.h, 0.014 * f.h, 0.0], part=3, sides=3, far=False)
 
 
+body(HERON_UP.rig, 'littleegret-wing', near=320, far=190)(heron_up)
+
+
 @body(HERON_UP.rig, 'nightheron-wing', near=300, far=190)
 def nightheron_up(b):
     f = HERON_UP
@@ -288,6 +295,7 @@ COATS = {
     # white, buff in the warm months (here on every third bird), legs, bill
     'egret': [dict(name='white', colours=['#e9e5da', '#e3dcca', '#3a3530', '#c79a35'], pied=0, common=0.62, missions=ALWAYS),
               dict(name='buff', colours=['#e9e5da', '#cfa468', '#6b5136', '#cf9232'], pied=0, common=0.38, missions=ALWAYS)],
+    'littleegret': one('white', '#e9e5da', '#ebe7dd', '#2a2623', '#e6e2d7'),
     # body, flight feathers, bill and legs, belly
     'stork': one('white', '#e4dfd3', '#211e1f', '#a8432c', '#e4dfd3'),
     'blackstork': one('black', '#25262a', '#1b1c20', '#9d3b2a', '#dcd6c9'),

@@ -8,6 +8,7 @@
 // What a kind does there: manners.ts. Which kind, where, how many and when: habits.ts.
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
+import { TRUNK } from '../land';
 import { Alarm } from '../needs';
 import type { Spot, What } from '../places';
 import { scatter } from '../scatter';
@@ -65,7 +66,7 @@ export class Flock extends Company {
   moves = 0;
   roosting = false;
   resting = false;
-  private movedAt = 0;
+  protected movedAt = 0;
   private driftedAt = 0;
   private bored = 60;
 
@@ -174,17 +175,23 @@ export class Flock extends Company {
     for (const ground of list) {
       const spot = groundNear(town, ground, x, y, dice, wish);
       if (!spot) continue;
-      this.place = spot;
-      this.moves++;
-      this.movedAt = town.seconds;
-      this.driftedAt = town.seconds + dice.between(4, 9);
-      this.drift = dice.roll() * Math.PI * 2;
-      this.bored = dice.between(habit.stays[0], habit.stays[1]);
-      for (const m of this.members) if (!m.air) town.thinkAgain(m);
+      this.flyTo(spot);
       return true;
     }
     this.movedAt = town.seconds;
     return false;
+  }
+
+  /** All of them go up, one after another, and over to a place. */
+  protected flyTo(place: Spot): void {
+    const { habit, town, dice } = this;
+    this.place = place;
+    this.moves++;
+    this.movedAt = town.seconds;
+    this.driftedAt = town.seconds + dice.between(4, 9);
+    this.drift = dice.roll() * Math.PI * 2;
+    this.bored = dice.between(habit.stays[0], habit.stays[1]);
+    for (const m of this.members) if (!m.air) town.thinkAgain(m);
   }
 
   // ---------------------------------------------------------------- one of them
@@ -198,7 +205,9 @@ export class Flock extends Company {
       return;
     }
     const same = (): boolean => this.moves === moves;
-    if (me.air || me.z > 0 || me.distanceTo(place.x, place.y) > habit.spread + 2) {
+    // The tree may be the very one under which it has been feeding: then it flies up.
+    const up = this.inTrees ? me.z === 0 : me.z > 0;
+    if (me.air || up || me.distanceTo(place.x, place.y) > habit.spread + 2) {
       // They do not go up at one stroke, but one after another within a second.
       if (!me.air) yield waitFor(() => false, me.dice.between(0, 0.9), 'alert', 'alert');
       const spot = this.spotFor(me, place);
@@ -208,13 +217,32 @@ export class Flock extends Company {
       while (same()) yield stay('sleep', me.dice.between(10, 25), 'roost', { until: () => !same() });
       return;
     }
-    yield* MANNERS[habit.manner](me, this, same);
+    yield* this.feed(me, same);
   }
 
-  /** In the crown of a tree, or on whatever ground it is. */
+  /** What it does on its ground, until the flock flies on. */
+  protected feed(me: Being, same: () => boolean): Row {
+    return MANNERS[this.habit.manner](me, this, same);
+  }
+
+  /** Whether they are asleep, or about to be, in the crown of a tree. */
+  private get inTrees(): boolean {
+    const { place, town, roosting, habit } = this;
+    if (!place || !roosting || !habit.roost) return false;
+    return town.places.fits('tree', town.land.tile(place.x, place.y));
+  }
+
+  /** In the crown of a tree, round its trunk, or on whatever ground it is. */
   private perch(me: Being, spot: { x: number; y: number }): { x: number; y: number; z: number } {
-    const tree = this.town.places.fits('tree', this.town.land.tile(spot.x, spot.y));
-    return { ...spot, z: tree ? me.dice.between(0.5, 0.85) : 0 };
+    const at = this.place;
+    if (!at || !this.inTrees) return { ...spot, z: 0 };
+    const a = me.dice.roll() * Math.PI * 2;
+    const r = 0.3 * Math.sqrt(me.dice.roll());
+    return {
+      x: Math.floor(at.x) + TRUNK.x + Math.cos(a) * r,
+      y: Math.floor(at.y) + TRUNK.y + Math.sin(a) * r * 0.6,
+      z: me.dice.between(0.5, 0.85),
+    };
   }
 
   /** Whether one of them can stand there, or swim there. */
@@ -260,7 +288,7 @@ export class Flock extends Company {
   }
 
   /** One goes up, and all go up. */
-  override startled(me: Being, _by: Being, alarm: number): 'again' | 'calm' | null {
+  override startled(me: Being, _by: Being, alarm: number): Row | 'again' | 'calm' | null {
     if (this.roosting && me.z > 0.3) return 'calm';
     // They are about to go up, or going up, already.
     if (this.town.seconds < this.movedAt + 3) return 'calm';

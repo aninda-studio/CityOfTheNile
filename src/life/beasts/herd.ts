@@ -89,6 +89,20 @@ export class Herd extends Company {
     return scatter(this.seed, 41) < STOCK[this.town.age - 1].cattle;
   }
 
+  /** Whether it is out and has come to where it was going, more than half of it: then the birds come to it. */
+  get settled(): boolean {
+    const { place, stage } = this;
+    if (stage === 'pen' || !place) return false;
+    let there = 0;
+    let grown = 0;
+    for (const m of this.members) {
+      if (m.leaving || !GROWN.includes(m.role as Grown)) continue;
+      grown++;
+      if (m.distanceTo(place.x, place.y) < SCATTER + 1) there++;
+    }
+    return grown > 0 && there * 2 > grown;
+  }
+
   override muster(): void {
     const b = this.building;
     if (!b || b.built < 1) return;
