@@ -4,7 +4,16 @@
 // can be used at once, then the pictures themselves, one by one, as they have been read and decoded.
 import type { WebGLRenderer } from 'pixi.js';
 import { PictureStack } from './chip';
-import { FILE_HEIGHT, GROUNDS, joinHeight, joinSlopes, LAYERS, PICTURE, plainLayer, RIPPLES } from './grounds';
+import {
+  FILE_HEIGHT,
+  GROUNDS,
+  joinHeight,
+  joinSlopes,
+  LAYERS,
+  PICTURE,
+  plainLayer,
+  RIPPLES,
+} from './grounds';
 
 /** While pictures are still coming in, the land is painted again at most this often (milliseconds). */
 const FINISH_MS = 260;

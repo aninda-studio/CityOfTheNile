@@ -510,7 +510,13 @@ export class PaintedLand implements Land {
     const height = Math.ceil(view.height * q);
     if (!this.small || this.small.width !== width || this.small.height !== height) {
       this.small?.destroy(true);
-      this.small = RenderTexture.create({ width, height, resolution: 1, antialias: false, scaleMode: 'linear' });
+      this.small = RenderTexture.create({
+        width,
+        height,
+        resolution: 1,
+        antialias: false,
+        scaleMode: 'linear',
+      });
       this.small.source.autoGarbageCollect = false;
       if (!this.smallSprite) this.smallSprite = this.node.addChild(new Sprite(this.small));
       this.smallSprite.texture = this.small;
@@ -541,7 +547,11 @@ export class PaintedLand implements Land {
 
   private makePainter(): Mesh<Geometry, Shader> {
     const index = new Uint16Array(QUADS * 6);
-    for (let k = 0; k < QUADS; k++) index.set([0, 1, 2, 0, 2, 3].map((c) => k * 4 + c), k * 6);
+    for (let k = 0; k < QUADS; k++)
+      index.set(
+        [0, 1, 2, 0, 2, 3].map((c) => k * 4 + c),
+        k * 6,
+      );
     const geometry = new Geometry({
       attributes: {
         aPosition: { buffer: this.cornerBuffer, format: 'float32x2', stride: 16, offset: 0 },

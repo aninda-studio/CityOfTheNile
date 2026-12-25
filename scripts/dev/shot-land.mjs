@@ -135,7 +135,13 @@ async function main() {
     } else if (single >= 0) {
       const [x, y, zoom] = args[single + 2].split(',').map(Number);
       const extra = JSON.parse(option('--do', '{}'));
-      await take(page, { name: option('--name', 'look'), scene: JSON.parse(args[single + 1]), at: [x, y], zoom, ...extra });
+      await take(page, {
+        name: option('--name', 'look'),
+        scene: JSON.parse(args[single + 1]),
+        at: [x, y],
+        zoom,
+        ...extra,
+      });
       console.log(JSON.stringify(await page.evaluate(() => window.__landDev.figures())));
     } else {
       const only = option('--only', '');
