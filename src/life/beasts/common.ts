@@ -6,12 +6,16 @@ import type { Being } from '../being';
 import type { Clock } from '../clock';
 import { follow, go, type Row, type Step, waitFor } from '../steps';
 import type { Town } from '../town';
+import type { WayOf } from '../ways';
 
 /** From one hour of the day to another; it may go over midnight. */
 export type Hours = readonly [from: number, to: number];
 
 export const within = (clock: Clock, times: readonly Hours[]): boolean =>
   times.some(([from, to]) => clock.between(from, to));
+
+const DOGS: ReadonlySet<string> = new Set(['dog', 'cur', 'hound']);
+export const isDog = (m: Being): boolean => DOGS.has(m.kind.name);
 
 /** Ground up to this cost can be stood on without wading or trampling a crop. */
 const GOOD = 60;
@@ -45,16 +49,19 @@ interface Legs {
   stop(): Step;
   /** As long as this is so it goes on. */
   goes(): boolean;
+  /** Whose ways it takes, when not those of its own kind. */
+  by?: WayOf;
 }
 
 /** From one place to another as one goes that has time: a leg, a stop to look or to sniff, another leg. */
 export function* inLegs(me: Being, town: Town, goal: { x: number; y: number }, how: Legs): Row {
+  const by = how.by ?? me.kind.walker;
   while (how.goes() && me.distanceTo(goal.x, goal.y) > 0.4) {
     const part = Math.min(1, (how.leg * me.dice.between(0.6, 1.4)) / me.distanceTo(goal.x, goal.y));
     const x = me.x + (goal.x - me.x) * part;
     const y = me.y + (goal.y - me.y) * part;
-    const leg = town.ways.open(me.kind.walker, x, y) && part < 1 ? { x, y } : goal;
-    yield go(leg, how.why, { near: 0.2, pace: how.pace });
+    const leg = town.ways.open(by, x, y) && part < 1 ? { x, y } : goal;
+    yield go(leg, how.why, { near: 0.2, pace: how.pace, by });
     if (!me.arrived) return;
     yield how.stop();
   }

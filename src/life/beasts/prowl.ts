@@ -14,7 +14,7 @@ import type { Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, type Row, stay } from '../steps';
 import type { Town } from '../town';
-import { type Hours, inLegs, nextBite, towards, within } from './common';
+import { type Hours, inLegs, isDog, nextBite, towards, within } from './common';
 import { type Ground, groundNear, tilesOf } from './grounds';
 import { shareOf, visits } from './presence';
 
@@ -128,6 +128,9 @@ const PROWLS: readonly Prowls[] = [
 
 /** Tiles of one leg, after which it stops and looks round. */
 const LEG = 3.2;
+/** So long one that a dog has seen off keeps to its hole, in seconds, and so far from that dog it looks for one. */
+const WARY = 110;
+const FAR_FROM_DOGS = 11;
 const FULL_SPEED = 40;
 
 export class Prowler extends Company {
@@ -147,8 +150,12 @@ export class Prowler extends Company {
   }
 
   get out(): boolean {
-    return within(this.clock, this.habit.out);
+    return this.town.seconds >= this.waryTill && within(this.clock, this.habit.out);
   }
+
+  /** Where a dog was that has seen them off, and until when they have had enough of it. */
+  private dog = { x: -99, y: -99 };
+  private waryTill = 0;
 
   override arrive(me: Being): void {
     const { town, dice } = this;
@@ -182,15 +189,21 @@ export class Prowler extends Company {
   private den: Spot | null = null;
   private denOf(me: Being): Spot | null {
     const { town, den, habit } = this;
-    if (den && town.dry(den.x, den.y) && town.ways.open(me.kind.walker, den.x, den.y)) return den;
+    const good = (at: Spot): boolean => Math.hypot(at.x - this.dog.x, at.y - this.dog.y) > FAR_FROM_DOGS;
+    if (den && good(den) && town.dry(den.x, den.y) && town.ways.open(me.kind.walker, den.x, den.y))
+      return den;
     this.den = null;
     for (const what of habit.den) {
-      this.den = town.places.near(what, me.x, me.y, this.dice, {
-        reach: 50,
-        by: me.kind.walker,
-        quiet: Math.max(2, habit.quiet),
-        roam: 0.25,
-      });
+      for (let k = 0; k < 4 && !this.den; k++) {
+        const at = town.places.near(what, me.x, me.y, this.dice, {
+          reach: 50,
+          by: me.kind.walker,
+          quiet: Math.max(2, habit.quiet),
+          roam: 0.25 + k * 0.2,
+        });
+        if (!at) break;
+        if (good(at)) this.den = at;
+      }
       if (this.den) break;
     }
     return this.den;
@@ -310,6 +323,10 @@ export class Prowler extends Company {
       // It presses itself flat, and does not stir until it is nearly trodden on.
       if (alarm < Alarm.Flee) return me.actName === 'crouch' ? 'calm' : flat(me);
       return this.bolt(me, by);
+    }
+    if (isDog(by) && alarm >= Alarm.Go) {
+      this.dog = { x: by.x, y: by.y };
+      this.waryTill = this.town.seconds + WARY;
     }
     if (alarm < Alarm.Go) return me.dice.chance(0.5) ? null : 'calm';
     return this.slip(me, by, alarm);

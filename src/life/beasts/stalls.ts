@@ -10,6 +10,7 @@
 import type { Building, BuildingId } from '../../core/types';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
+import { gapBetween } from '../crowd';
 import type { Piece } from '../fabric';
 import { G } from '../land';
 import { Alarm } from '../needs';
@@ -143,9 +144,13 @@ export abstract class AtHome extends Company {
 
   override muster(): void {
     this.filled = [];
-    for (const [k, stand] of this.stands().entries()) {
+    const stands = this.stands();
+    // Where the picture has three geese there is room for two goats: the last places first.
+    for (let k = stands.length - 1; k >= 0; k--) {
+      const stand = stands[k];
       const kind = this.kindFor(k, stand.who);
-      if (kind) this.filled.push({ kind: AT_HOME[kind] ?? kind, stand });
+      if (!kind || (stand.who === 'goose' && kind !== 'goose' && this.close(stand))) continue;
+      this.filled.push({ kind: AT_HOME[kind] ?? kind, stand });
     }
     for (const kept of KINDS) {
       const kind = AT_HOME[kept] ?? kept;
@@ -161,6 +166,10 @@ export abstract class AtHome extends Company {
   /** Tiles that one may be from its place. */
   protected readonly strays: number = 0.3;
 
+  private close(at: Spot): boolean {
+    return this.filled.some((f) => Math.hypot(f.stand.x - at.x, f.stand.y - at.y) < 0.2);
+  }
+
   /** Which beast stands at the k-th place: always the same as long as the place is there. */
   private kindFor(k: number, who: string): KeptKind | null {
     const { town, seed } = this;
@@ -169,9 +178,9 @@ export abstract class AtHome extends Company {
     );
     const sum = may.reduce((all, [, n]) => all + n, 0);
     const full = Math.min(this.full, sum);
-    let draw = scatter(seed, 60, k);
-    if (draw >= full) return null;
-    draw *= sum / full;
+    if (scatter(seed, 60, k) >= full) return null;
+    // Goats and sheep share a pen; pigs and geese have theirs to themselves.
+    let draw = scatter(seed, 61, who === 'pig' || who === 'goose' ? 0 : k) * sum;
     for (const [kind, n] of may) {
       draw -= n;
       if (draw < 0) return kind;
@@ -236,7 +245,8 @@ export function* atEase(me: Being, face: number): Row {
   const night = !clock.between(5, 20);
   const drowsy = night || (clock.between(11.5, 14.5) && dice.chance(0.5));
   if (drowsy && me.role !== 'donkey') {
-    const act = night && dice.chance(0.6) ? 'sleep' : me.role === 'pig' ? 'lie' : 'chew';
+    const chews = me.role !== 'pig' && me.role !== 'goose';
+    const act = !chews || (night && dice.chance(0.6)) ? 'sleep' : 'chew';
     yield stay(act, dice.between(16, 36), 'rest', { face: me.heading });
     return;
   }
@@ -333,13 +343,17 @@ export const PENS: Readonly<Record<string, readonly Enclosure[]>> = {
 /** The room inside a pen: half its length and half its breadth, about its middle. */
 const ROOM = { wide: { x: 1, y: 0.53, rx: 0.52, ry: 0.15 }, small: { x: 0.5, y: 0.55, rx: 0.15, ry: 0.11 } };
 
-/** Tiles from the middle of a pen at which one drinks from its trough. */
+/** The least clear space that beasts in a pen keep, in tiles: they stand close, and touch now and then. */
+const CLEAR = -0.015;
+
 const YOUNG: Readonly<Record<string, string>> = { goat: 'kid', sheep: 'lamb' };
 const SPRING: Season = from(1, 10, 5, 31);
 
 /** The beasts of a piece of the town's fabric. */
 abstract class Enclosed extends AtHome {
   private known: Piece | undefined;
+  /** The house that it belongs to. */
+  private home = 0;
 
   /** The piece itself; the fabric is grown anew whenever the town changes, and mostly it is the same again. */
   protected get piece(): Piece | undefined {
@@ -355,6 +369,7 @@ abstract class Enclosed extends AtHome {
   override muster(): void {
     const { piece, town } = this;
     if (!piece) return;
+    this.home = piece.of;
     const owner = town.building(piece.of);
     this.great = isGreat(town, owner);
     this.pigs = !owner || fromTemples(town, owner) > PIGS_FROM_TEMPLES;
@@ -384,8 +399,7 @@ abstract class Enclosed extends AtHome {
 
   /** Into the house to which the pen or post belonged, or away. */
   override *depart(me: Being): Row {
-    const { piece, town } = this;
-    const home: Building | undefined = piece && town.building(piece.of);
+    const home: Building | undefined = this.town.building(this.home);
     if (home) yield goInto(home, 'home');
     else yield* super.depart(me);
   }
@@ -435,28 +449,70 @@ class Penned extends Enclosed {
     const { dice } = me;
     const awake = me.clock.between(5, 20);
     const small = me.role === 'kid' || me.role === 'lamb';
-    if (awake && dice.chance(small ? 0.6 : 0.3)) {
-      const trough = !small && dice.chance(0.25) ? this.trough() : null;
+    // One at a time: there is no room in a pen for two that change places.
+    const quiet = !this.members.some((m) => m !== me && m.step?.do === 'go');
+    if (awake && quiet && dice.chance(small ? 0.6 : 0.3)) {
+      const trough = !small && dice.chance(0.25) ? this.trough(me) : null;
       const to = trough ?? this.corner(me);
       if (to) {
-        yield go(to, 'pen', { ...this.way(), near: 0.04, pace: small && dice.chance(0.6) ? 2.4 : 0.6 });
-        if (trough) yield stay('drink', dice.between(3, 6), 'drink', { face: -Math.PI / 2 });
+        yield go(to, 'pen', { ...this.way(), near: 0.03, pace: small && dice.chance(0.6) ? 2.4 : 0.6 });
+        if (trough) yield stay('drink', dice.between(3, 6), 'drink', { face: trough.face });
       }
     }
-    yield* atEase(me, me.heading + dice.between(-0.8, 0.8));
+    const turned = me.heading + dice.between(-0.8, 0.8);
+    yield* atEase(me, this.clear(me, me.x, me.y, turned) ? turned : me.heading);
   }
 
-  private trough(): { x: number; y: number } | null {
-    const { piece, town } = this;
+  /** They stand as the picture has them, turned a little where one is too big for that. */
+  override arrive(me: Being): void {
+    super.arrive(me);
+    const { x, y, heading } = me;
+    const turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6].map((turn) => heading + turn);
+    const best = Math.max(...turns.map((turn) => Math.min(CLEAR, this.gap(me, x, y, turn))));
+    me.heading = turns.find((turn) => this.gap(me, x, y, turn) >= best) ?? heading;
+  }
+
+  /** The clear space that one would have, standing there with its head that way. */
+  private gap(me: Being, x: number, y: number, heading: number): number {
+    const there = { x, y, heading, length: me.length, breadth: me.breadth };
+    let least = 9;
+    for (const m of this.members) if (m !== me && !m.gone) least = Math.min(least, gapBetween(there, m));
+    return least;
+  }
+
+  private clear(me: Being, x: number, y: number, heading: number): boolean {
+    return this.gap(me, x, y, heading) >= CLEAR;
+  }
+
+  /** Whether one can walk straight to a point without treading on anybody. */
+  private free(me: Being, x: number, y: number): boolean {
+    const way = Math.atan2(y - me.y, x - me.x);
+    const steps = Math.ceil(Math.hypot(x - me.x, y - me.y) / 0.05);
+    for (let k = 0; k <= steps; k++) {
+      if (!this.clear(me, me.x + ((x - me.x) * k) / steps, me.y + ((y - me.y) * k) / steps, way))
+        return false;
+    }
+    return true;
+  }
+
+  /** Before the water, with the head over it. */
+  private trough(me: Being): Spot | null {
+    const { piece } = this;
     const at = piece && this.enclosure(piece).trough;
     if (!piece || !at) return null;
-    const to = { x: piece.x + at[0], y: piece.y + at[1] + 0.17 };
-    return town.taken(to.x, to.y, 0.1) ? null : to;
+    const [x, y] = [piece.x + at[0], piece.y + at[1]];
+    for (const lean of [0, 0.5, -0.5]) {
+      const face = -Math.PI / 2 + lean;
+      const far = me.length * 0.5 + 0.03;
+      const to = { x: x - Math.cos(face) * far, y: y - Math.sin(face) * far, face };
+      if (this.free(me, to.x, to.y) && this.clear(me, to.x, to.y, face)) return to;
+    }
+    return null;
   }
 
   /** A free corner of the pen to which nobody is in the way. */
   private corner(me: Being): { x: number; y: number } | null {
-    const { piece, town } = this;
+    const { piece } = this;
     if (!piece) return null;
     const room = piece.w > 1 ? ROOM.wide : ROOM.small;
     for (let k = 0; k < 8; k++) {
@@ -464,20 +520,10 @@ class Penned extends Enclosed {
       const r = Math.sqrt(me.dice.roll());
       const x = piece.x + room.x + Math.cos(a) * r * room.rx;
       const y = piece.y + room.y + Math.sin(a) * r * room.ry;
-      if (!town.taken(x, y, me.room * 0.85) && !this.members.some((m) => m !== me && between(m, me, x, y)))
-        return { x, y };
+      if (me.distanceTo(x, y) > 0.12 && this.free(me, x, y)) return { x, y };
     }
     return null;
   }
-}
-
-/** Whether somebody stands on the straight way from another to a point. */
-function between(m: Being, me: Being, x: number, y: number): boolean {
-  const dx = x - me.x;
-  const dy = y - me.y;
-  const long = dx * dx + dy * dy;
-  const t = long > 0 ? Math.max(0, Math.min(1, ((m.x - me.x) * dx + (m.y - me.y) * dy) / long)) : 0;
-  return Math.hypot(me.x + dx * t - m.x, me.y + dy * t - m.y) < m.room * 0.8 + me.breadth * 0.5;
 }
 
 const pieces = (town: Town, name: string): readonly number[] =>
@@ -499,4 +545,5 @@ export const AT_HOME_SORTS: readonly CompanyKind[] = [
 ];
 
 /** Whether the ground before a gate can be stood on; for tests. */
-export const opens = (town: Town, door: Door): boolean => town.land.groundAt(door.outX, door.outY) !== G.Closed;
+export const opens = (town: Town, door: Door): boolean =>
+  town.land.groundAt(door.outX, door.outY) !== G.Closed;

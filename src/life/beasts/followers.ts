@@ -236,6 +236,8 @@ export class Egrets extends Flock {
     const at = { x: host.x + c * ahead - s * side * 0.12, y: host.y + s * ahead + c * side * 0.12 };
     if (!this.stands(at.x, at.y)) return;
     yield go(at, 'flies', { near: 0.03, pace: 0.9 });
+    // Another beast lies in the way.
+    if (!me.arrived) return;
     const face = Math.atan2(host.y + s * host.length * 0.4 - at.y, host.x + c * host.length * 0.4 - at.x);
     for (let k = 0; k < 4 && !until(); k++) {
       yield stay('peck', dice.between(0.6, 1), 'flies', { face, until });

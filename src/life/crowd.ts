@@ -51,8 +51,11 @@ export class CrowdGrid {
   }
 }
 
+/** A body lying somewhere on the map: where its middle is, which way it points, and how long and broad it is. */
+export type Lying = Pick<Being, 'x' | 'y' | 'heading' | 'length' | 'breadth'>;
+
 /** Distance from a point to the line down the middle of a body. */
-function fromSpine(px: number, py: number, b: Being, half: number): number {
+function fromSpine(px: number, py: number, b: Lying, half: number): number {
   const c = Math.cos(b.heading);
   const s = Math.sin(b.heading);
   const dx = px - b.x;
@@ -64,7 +67,7 @@ function fromSpine(px: number, py: number, b: Being, half: number): number {
 }
 
 /** Clear space between two bodies in tiles; below 0 they stand in one another. */
-export function gapBetween(a: Being, b: Being): number {
+export function gapBetween(a: Lying, b: Lying): number {
   const ha = Math.max(0, (a.length - a.breadth) / 2);
   const hb = Math.max(0, (b.length - b.breadth) / 2);
   let least = fromSpine(a.x, a.y, b, hb);

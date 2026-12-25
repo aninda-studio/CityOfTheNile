@@ -799,8 +799,7 @@ export class Town implements Ground {
     const { enter } = me;
     const { route } = me;
     const inside = me.leg === Leg.In || me.leg === Leg.Door;
-    const ok =
-      inside || this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
+    const ok = inside || this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
     this.ways.drop(route);
     if (!ok) return this.givesUp(me);
     if (me.kind.set !== 'boats' && !inside) this.wearIn(me, route.x0, route.y0, route.x1, route.y1);

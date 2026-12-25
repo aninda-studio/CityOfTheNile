@@ -2,6 +2,7 @@
 //
 // Who lives in the town: every sort of company, in the order in which they are founded.
 import { bandsOf } from './beasts/band';
+import { DOGS } from './beasts/dogs';
 import { flocksOf } from './beasts/flock';
 import { FOLLOWERS } from './beasts/followers';
 import { HABITS } from './beasts/habits';
@@ -10,12 +11,15 @@ import { PROWLERS } from './beasts/prowl';
 import { RIVER } from './beasts/river';
 import { ROAMS } from './beasts/roams';
 import { SKY } from './beasts/sky';
+import { AT_HOME_SORTS } from './beasts/stalls';
 import type { CompanyKind } from './company';
 import { HOUSEHOLDS } from './errands';
 
 export const COMPANIES: readonly CompanyKind[] = [
   HERDS,
   HOUSEHOLDS,
+  ...AT_HOME_SORTS,
+  DOGS,
   ...FOLLOWERS,
   ...RIVER,
   ...ROAMS.map(bandsOf),

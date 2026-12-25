@@ -452,10 +452,7 @@ export class Places {
 function placesOf(b: Building, files: LookFiles | null): WorkPlace[] {
   if (!files) return [];
   const { look } = files;
-  return onTheMap(
-    b.built >= 1 ? (look.folk ?? []) : (look.folkSite?.[stateOf(b, look)] ?? []),
-    b,
-  );
+  return onTheMap(b.built >= 1 ? (look.folk ?? []) : (look.folkSite?.[stateOf(b, look)] ?? []), b);
 }
 
 /** Places of a picture whose footprint has its corner at a tile. */

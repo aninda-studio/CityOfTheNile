@@ -71,6 +71,8 @@ const NEAR = 4;
 /** One man five metres behind the last is enough; and he goes at 1.6 metres a second to keep up. */
 const BEHIND = 1.1;
 const BRISK = mps(1.6);
+/** Herdsmen with a dog: [guess]. */
+const WITH_A_DOG = 0.55;
 /** What a beast goes on with while it makes up its mind to follow. */
 const CALM: ReadonlySet<string> = new Set(['chew', 'lie', 'graze', 'browse', 'feed']);
 const calm = (me: Being): string => (CALM.has(me.actName) ? me.actName : 'stand');
@@ -120,6 +122,9 @@ export class Herd extends Company {
       const n = (head[of] ?? 0) * kept * now;
       this.keep(kind, kind, Math.floor(n + scatter(this.seed, 42, k)));
     }
+    // Every other herdsman has a dog; from about 1900 BC on some are of the small short-legged kind.
+    const small = town.age >= 7 && scatter(this.seed, 44) < 0.4;
+    this.keep('dog', small ? 'cur' : 'dog', men > 0 && scatter(this.seed, 43) < WITH_A_DOG ? 1 : 0);
   }
 
   // ---------------------------------------------------------------- what the herd as a whole is about
@@ -198,6 +203,7 @@ export class Herd extends Company {
   override *live(me: Being): Row {
     if (me.role === 'herdsman') yield* this.herd(me);
     else if (me.role === 'boy') yield* this.mind(me);
+    else if (me.role === 'dog') yield* this.hisDog(me);
     else yield* this.beast(me);
   }
 
@@ -301,6 +307,47 @@ export class Herd extends Company {
       yield goInto(b, 'home');
     }
     yield waitFor(() => !same(), 60, 'sleep', 'sleep');
+  }
+
+  /**
+   * The herdsman's dog drives nobody. It is where he is: at his heel on the way, at his feet when he squats,
+   * asleep when he sleeps; and at night it lies before the gate.
+   */
+  private *hisDog(me: Being): Row {
+    const { town } = this;
+    const { dice } = me;
+    const man = this.member('herdsman');
+    const away = (): boolean => !man || man.hidden || man.leaving;
+    if (!man || away()) {
+      const { outX, outY, face } = this.gate();
+      const at = { x: outX - Math.sin(face) * 0.5, y: outY + Math.cos(face) * 0.5 };
+      const spot = town.ways.open('person', at.x, at.y) ? at : { x: outX, y: outY };
+      if (me.hidden || me.distanceTo(spot.x, spot.y) > 0.3)
+        yield go(spot, 'gate', { near: 0.1, by: 'person' });
+      const sleeps = !this.clock.between(5.5, 20);
+      yield stay(sleeps ? 'sleep' : 'lie', dice.between(15, 40), sleeps ? 'sleep' : 'gate', {
+        until: () => !away(),
+      });
+      return;
+    }
+    const stays = (): boolean => man.step?.do === 'stay';
+    if (!stays() || me.hidden) {
+      yield follow(man, dice.between(6, 14), 'heel', {
+        behind: dice.between(0.24, 0.36),
+        side: me.seed % 2 === 0 ? 0.2 : -0.2,
+        until: () => away() || stays(),
+      });
+      if (me.hidden) yield stay('stand', 1, 'gate');
+      return;
+    }
+    // Not under his feet: beside him, or where he looks.
+    const a = man.heading + (me.seed % 2 === 0 ? 1 : -1) * dice.between(0.6, 1.5);
+    const at = { x: man.x + Math.cos(a) * 0.36, y: man.y + Math.sin(a) * 0.36 };
+    if (me.distanceTo(man.x, man.y) > 0.55 && town.ways.open('person', at.x, at.y))
+      yield go(at, 'heel', { near: 0.08, by: 'person' });
+    const act = dice.pick(['lie', 'lie', 'sleep', 'sit', 'sit', 'scratch', 'sniff']);
+    const long = act === 'scratch' || act === 'sniff' ? dice.between(1.5, 3) : dice.between(6, 18);
+    yield stay(act, long, 'heel', { until: () => away() || !stays() });
   }
 
   /** A place at the rim of the herd to watch it from. */
@@ -589,7 +636,7 @@ export class Herd extends Company {
   }
 
   private isBeast(m: Being): boolean {
-    return m.role !== 'herdsman' && m.role !== 'boy';
+    return m.role !== 'herdsman' && m.role !== 'boy' && m.role !== 'dog';
   }
 
   private onTheWay(): number {

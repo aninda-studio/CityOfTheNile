@@ -156,9 +156,10 @@ describe('cattle egrets', () => {
     let flies = 0;
     w.pass(150, () => {
       for (const me of w.egrets) {
-        if (me.step?.why !== 'flies' || me.actName !== 'peck') continue;
+        // On its way there it may still be bringing its head up from the last stab.
+        if (me.step?.do !== 'stay' || me.step.why !== 'flies' || me.actName !== 'peck') continue;
         flies++;
-        expect(w.off(me)).toBeLessThan(0.45);
+        expect(w.off(me)).toBeLessThan(0.36);
       }
     });
     expect(flies).toBeGreaterThan(20);
