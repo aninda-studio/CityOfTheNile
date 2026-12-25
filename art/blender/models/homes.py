@@ -252,7 +252,7 @@ def entrance(x, y, wide, high, side='s', kind='mat', sill='mudplain'):
         a, b = at(-0.045, -0.025, 0), at(wide + 0.045, 0.024, 0)
         box(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), 0.038, 'oxblood', z=high, bevel=0.006)
         a, b = at(-0.03, -0.03, 0), at(wide + 0.03, 0.065, 0)
-        box(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), 0.02, 'limeplain', bevel=0.008)
+        box(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), 0.02, 'sill', bevel=0.008)
         if shut:
             n = 4
             for i in range(n):
@@ -986,13 +986,13 @@ NEAT = dict(foot=0.018, horns=0.01, flare=0.002, r=0.045, thick=0.066, rim=0.06,
 
 
 def side_gate(x, y, wide=0.21, high=0.4):
-    """A street door in a west or east wall: piers of mud, a dark red frame, a white sill. (x, y): the wall's middle, the north jamb."""
+    """A street door in a west or east wall: piers of mud, a dark red frame, a stone sill. (x, y): the wall's middle, the north jamb."""
     way(x, y + wide / 2)
     for py, red in ((y - 0.06, y - 0.014), (y + wide, y + wide)):
         box(x - 0.045, py, 0.09, 0.06, high + 0.05, 'marl', bevel=0.014)
         box(x - 0.03, red, 0.06, 0.016, high, 'oxblood', bevel=0.003)
     box(x - 0.026, y - 0.02, 0.052, wide + 0.04, 0.034, 'oxblood', z=high, bevel=0.006)
-    box(x - 0.09, y - 0.005, 0.18, wide + 0.01, 0.016, 'limeplain', bevel=0.006)
+    box(x - 0.09, y - 0.005, 0.18, wide + 0.01, 0.016, 'sill', bevel=0.006)
 
 
 def court_house(v):

@@ -313,12 +313,12 @@ def bin_(x, y, r, h, hatch=True, open_=False):
 
 
 def gateway(x, y, w, h, thick=0.08):
-    """A narrow door in a yard wall: posts and lintel painted dark red, a white sill. The wall's middle line is at y."""
+    """A narrow door in a yard wall: posts and lintel painted dark red, a sill of worn limestone. The wall's middle line is at y."""
     for px in (x - 0.035, x + w - 0.005):
         box(px, y - thick / 2 - 0.012, 0.04, thick + 0.024, h, 'red', bevel=0.005)
     box(x - 0.06, y - thick / 2 - 0.014, w + 0.12, thick + 0.028, 0.045, 'red', z=h, bevel=0.006)
     with paving():
-        box(x - 0.03, y - thick / 2 - 0.03, w + 0.06, thick + 0.06, 0.014, 'white', bevel=0.004)
+        box(x - 0.03, y - thick / 2 - 0.03, w + 0.06, thick + 0.06, 0.014, 'sill', bevel=0.004)
 
 
 def measure(x, y, z=0.0, tipped=False):

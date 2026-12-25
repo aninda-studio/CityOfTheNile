@@ -433,7 +433,7 @@ def terrain(x0, y0, x1, y1, height, tone, step=0.09, ragged=0.12):
     nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
     xs, ys = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
     gx, gy = np.meshgrid(xs, ys)
-    z = height(gx, gy)
+    z = np.maximum(height(gx, gy), 0.004)       # what sinks under the ground would be black: no light comes there
     z[0, :] = z[-1, :] = 0.003
     z[:, 0] = z[:, -1] = 0.003
     if ragged:          # cut rock ends where the men stopped, not along a ruler

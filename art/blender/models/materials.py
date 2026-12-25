@@ -774,7 +774,7 @@ def limestone():
         return np.where(z < -0.02, 1, np.where(swell(x, y, 0.09, 12) + 0.5 * swell(x, y, 0.03, 13) > 0.25, 2, 0))
     if share > 0:
         with paving():
-            terrain(0.05, 1.08, 2.02, 1.66, floor, [face, fresh, dust], tone, cell=0.0145, pit=True)
+            terrain(0.05, 1.08, 2.02, 1.66, floor, [face, fresh, dust], tone, cell=0.0145, pit=True, soft=True)
         dig_low(floor, lambda x, y: (x > 0.15) & (x < 1.79) & (y > 1.39) & (y < 2.53), 0.0, 1.0, 2.2, 2.8, 0.0125)
     with item():
         # one block levered up, others squared and waiting; none like the next
@@ -892,7 +892,8 @@ def granite_():
         scoop = np.abs(np.sin(along / 0.13 * math.pi))        # each man sinks his own hollow; between them low saddles stay
         inner = ramp(off, -0.012, 0.038) * (1 - ramp(off, way - 0.045, way + 0.018))
         uneven_ = 0.72 + 0.28 * ramp(u, -1.0, 0.4) - 0.5 * ramp(u, 0.35, 0.95) * (v > 0)      # not all parts are equally far
-        return z - deep * inner * uneven_ * (0.80 + 0.20 * scoop)
+        cut = z - deep * inner * uneven_ * (0.80 + 0.20 * scoop)
+        return np.where(q < 0.99, np.maximum(cut, 0.008 + 0.004 * swell(x, y, 0.06, 4)), cut)       # where the hill is low the trench ends on the plain, on bruised rock
 
     def tone(x, y, z):
         h, q = hump(x, y)
@@ -909,7 +910,7 @@ def granite_():
         t = np.where((z < 0.030 + 0.03 * swell(x, y, 0.05, 9)) & (off > way + 0.1), 3, t)
         return t
     with paving():
-        terrain(0.02, 0.22, 2.60, 2.02, rock, [fresh, worked, old, dust, soot], tone, cell=0.0145)
+        terrain(0.02, 0.22, 2.60, 2.02, rock, [fresh, worked, old, dust, soot], tone, cell=0.0145, soft=True)
     # boulders lying where they weathered out of the hill
     lumps = ((0.36, 0.34, 0.25, 0.21, 0.24), (0.78, 0.22, 0.19, 0.15, 0.17), (1.06, 0.36, 0.12, 0.10, 0.10), (2.52, 0.46, 0.33, 0.27, 0.34), (2.06, 0.26, 0.21, 0.17, 0.19), (2.74, 0.94, 0.17, 0.17, 0.17),
              (0.20, 0.80, 0.12, 0.11, 0.11), (1.62, 0.20, 0.13, 0.10, 0.11), (0.17, 2.44, 0.13, 0.11, 0.10), (2.40, 0.86, 0.10, 0.09, 0.08))

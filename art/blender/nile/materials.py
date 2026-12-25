@@ -108,7 +108,8 @@ TABLE = {
     'bark': dict(base='#5f4d3d', shade='#45372b', light='#7b6754', bump=1.0, fibre='z'),
     'barkpale': dict(base='#94835f', shade='#756548', light='#ad9d7b', bump=0.8, fibre='z'),
     'dates': dict(base='#9a5327', shade='#7a3c17', light='#ba703f', bump=0.3),
-    'water': dict(base='#4d7f86', shade='#35656f', light='#74a09f', bump=0.25, rough=0.12, grain=6),
+    'water': dict(base='#46584f', shade='#33423c', light='#627365', bump=0.25, rough=0.12, grain=6),     # river water standing in a vessel: green-brown, the sky lies on it
+    'sill': dict(base='#bfb091', shade='#9c8b69', light='#d3c7aa', bump=0.6, grain=20, speckle=0.3),      # a threshold of limestone, worn and full of dust
 }
 
 _made = {}
@@ -135,6 +136,35 @@ def M(name):
         return _made[name]
     _made[name] = _build(name, **TABLE[name])
     return _made[name]
+
+
+def faded(m):
+    """The same material where the mesh's own number `share` is high, and nothing where it is low; the line between
+    wanders and is broken, as where one ground runs out over another."""
+    name = m.name + '~faded'
+    if name in _made:
+        return _made[name]
+    c = _made[name] = m.copy()
+    c.name = name
+    nodes, link = c.node_tree.nodes, c.node_tree.links.new
+    out = next(n for n in nodes if n.type == 'OUTPUT_MATERIAL')
+    seen = out.inputs[0].links[0].from_socket
+    share, where, grain = nodes.new('ShaderNodeAttribute'), nodes.new('ShaderNodeNewGeometry'), nodes.new('ShaderNodeTexNoise')
+    share.attribute_name = 'share'
+    grain.inputs['Scale'].default_value, grain.inputs['Detail'].default_value = 34, 6
+    link(where.outputs['Position'], grain.inputs['Vector'])
+    line, cut = nodes.new('ShaderNodeMath'), nodes.new('ShaderNodeMapRange')
+    line.operation, line.inputs[1].default_value = 'MULTIPLY_ADD', 0.9
+    link(grain.outputs['Fac'], line.inputs[0])
+    link(share.outputs['Fac'], line.inputs[2])
+    cut.inputs['From Min'].default_value, cut.inputs['From Max'].default_value = 0.86, 1.04
+    link(line.outputs[0], cut.inputs[0])
+    clear, both = nodes.new('ShaderNodeBsdfTransparent'), nodes.new('ShaderNodeMixShader')
+    link(cut.outputs[0], both.inputs[0])
+    link(clear.outputs[0], both.inputs[1])
+    link(seen, both.inputs[2])
+    link(both.outputs[0], out.inputs[0])
+    return c
 
 
 def _build(name, base, shade, light, grain=14.0, bump=0.3, bricks=None, fibre=None, rough=0.88, metal=0.0, speckle=0.0, kind='', through=0.0, spots=None):
