@@ -237,8 +237,10 @@ class Fliers extends Company {
         roam: 0.3,
       });
       if (!spot) continue;
-      const tree = town.land.groundAt(spot.x, spot.y) === G.Trees;
-      yield fly({ ...spot, z: tree ? me.dice.between(0.55, 0.95) : 0 }, why);
+      const ground = town.land.groundAt(spot.x, spot.y);
+      // On a bough, on a bending stem of the reeds, or on the ground.
+      const z = ground === G.Trees ? me.dice.between(0.55, 0.95) : ground === G.Marsh ? 0.32 : 0;
+      yield fly({ ...spot, z }, why);
       return;
     }
     // Nothing to sit on far and wide: it stays in the air.

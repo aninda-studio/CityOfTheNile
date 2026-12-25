@@ -14,6 +14,7 @@ import { Alarm } from '../needs';
 import type { Door, Spot } from '../places';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
 import type { BeingCard } from '../types';
+import { nextBite } from './common';
 
 /** How many of each kind a well kept pasture has in the age of each mission. */
 const HERD: readonly Readonly<Partial<Record<Beast, number>>>[] = [
@@ -226,13 +227,14 @@ export class Herd extends Company {
       else yield stay('stand', 5, 'stand');
       return;
     }
-    // The bold go first, right behind the man; the slow are called twice.
-    yield waitFor(
-      () => !same(),
-      1 + (1 - me.temper.bold) * 7,
-      CALM.has(me.actName) ? me.actName : 'stand',
-      'gate',
-    );
+    // The bold go first, right behind the man; the slow are called twice. When the town is opened all are there.
+    if (me.skips === 0)
+      yield waitFor(
+        () => !same(),
+        1 + (1 - me.temper.bold) * 7,
+        CALM.has(me.actName) ? me.actName : 'stand',
+        'gate',
+      );
     if (!same()) return;
     if (stage === 'water') yield* this.toTheWater(me, place, same);
     else if (stage === 'rest') yield* this.inTheShade(me, place, same);
@@ -264,22 +266,9 @@ export class Herd extends Company {
       else yield stay(act, me.dice.between(5, 14), act, { until: () => !same() });
       if (!same()) return;
       const far = me.distanceTo(place.x, place.y) > radius + 0.6 || me.dice.chance(0.15);
-      const next = far ? town.spotAround(me, place.x, place.y, radius) : this.nextBite(me);
+      const next = far ? town.spotAround(me, place.x, place.y, radius) : nextBite(me, town);
       if (next) yield go(next, act, { pace: far ? 0.8 : 0.45, near: 0.1 });
     }
-  }
-
-  /** The next mouthful lies a little before it, rarely behind. */
-  private nextBite(me: Being): { x: number; y: number } | null {
-    for (let k = 0; k < 4; k++) {
-      const a = me.heading + (me.dice.roll() - 0.5) * (1.2 + k);
-      const r = me.length * 0.5 + me.dice.between(0.05, 0.35);
-      const x = me.x + Math.cos(a) * r;
-      const y = me.y + Math.sin(a) * r;
-      const cost = this.town.ways.cost('herd', x, y);
-      if (cost > 0 && cost < 60 && !this.town.taken(x, y, me.room)) return { x, y };
-    }
-    return null;
   }
 
   /** They stand side by side at the edge, as many as find room; the others wait until one has done. */

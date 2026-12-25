@@ -86,6 +86,7 @@ export const WILD: readonly Kind[] = [
     wades: 0.03,
     swims: mps(0.5),
     draws: 0.82,
+    scares: 0.5,
     shy: shy(26),
   }),
   beast({
@@ -177,6 +178,18 @@ export const WILD: readonly Kind[] = [
     shy: shy(45),
   }),
   game({
+    name: 'barbarysheep',
+    bodies: ['barbarysheep', 'ibex'],
+    pace: mps(0.9),
+    gaits: gaits(1.4, 3.5, 13),
+    turn: 4,
+    length: m(1.5),
+    breadth: 0.09,
+    size: [1.1, 1.2],
+    wades: 0.1,
+    shy: shy(45),
+  }),
+  game({
     name: 'ostrich',
     pace: mps(1.4),
     gaits: gaits(1.9, 5, 18),
@@ -199,7 +212,8 @@ export const WILD: readonly Kind[] = [
     breadth: 0.17,
     size: [1.1, 1.24],
     wades: 0.22,
-    shy: shy(55),
+    // It has seen the man long ago, turns to face him, and gives way only at some twenty metres.
+    shy: [12, 8, m(21)],
   }),
   game({
     name: 'wildass',
@@ -224,6 +238,7 @@ export const WILD: readonly Kind[] = [
     breadth: 0.06,
     size: [0.92, 1.06],
     wades: 0.08,
+    scares: 0.6,
     shy: shy(24),
   }),
   game({
@@ -235,6 +250,7 @@ export const WILD: readonly Kind[] = [
     breadth: 0.045,
     size: [0.92, 1.06],
     wades: 0.05,
+    scares: 0.5,
     shy: shy(16),
   }),
   game({
@@ -245,6 +261,7 @@ export const WILD: readonly Kind[] = [
     length: m(1.05),
     breadth: 0.08,
     wades: 0.1,
+    scares: 0.7,
     shy: shy(40),
   }),
   game({
@@ -258,7 +275,8 @@ export const WILD: readonly Kind[] = [
     length: m(0.42),
     breadth: 0.03,
     wades: 0.03,
-    shy: [2.4, 1.7, 1.7],
+    // It lies flat until one is eight metres off, and then it bolts.
+    shy: [4, 2.4, 1.7],
   }),
   game({
     name: 'mongoose',
@@ -283,6 +301,7 @@ export const WILD: readonly Kind[] = [
     breadth: 0.05,
     size: [1.2, 1.36],
     wades: 0.05,
+    scares: 0.5,
     shy: shy(12),
   }),
   game({
@@ -296,6 +315,22 @@ export const WILD: readonly Kind[] = [
     breadth: 0.12,
     size: [1.15, 1.45],
     wades: 0.13,
+    scares: 0.3,
+    shy: shy(30),
+  }),
+  game({
+    // The young of the half-wild pig, striped along the back.
+    name: 'striped',
+    bodies: ['striped', 'piglet', 'pig'],
+    walker: 'dog',
+    pace: mps(1.0),
+    gaits: gaits(1.1, 2.4, 6),
+    ease: 0.25,
+    turn: 5,
+    length: m(0.5),
+    breadth: 0.04,
+    size: [0.4, 0.5],
+    wades: 0.04,
     shy: shy(30),
   }),
   game({

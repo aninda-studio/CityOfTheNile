@@ -262,6 +262,8 @@ export class Flock extends Company {
   /** One goes up, and all go up. */
   override startled(me: Being, _by: Being, alarm: number): 'again' | 'calm' | null {
     if (this.roosting && me.z > 0.3) return 'calm';
+    // They are about to go up, or going up, already.
+    if (this.town.seconds < this.movedAt + 3) return 'calm';
     if (alarm < Alarm.Go) return null;
     const { habit, moves } = this;
     const went = habit.fright === 'round' ? this.moveOn(4, 16) || this.moveOn(4) : this.moveOn(9);

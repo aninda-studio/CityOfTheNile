@@ -58,7 +58,8 @@ export type What =
   | 'road'
   /** Open ground where nobody is in the way. */
   | 'open'
-  /** Where the sand begins; the foot of the rocks; a corner where the town throws its rubbish; a tree to perch in. */
+  /** The sand; where it begins; the foot of the rocks; a corner where the town throws its rubbish; a tree to perch in. */
+  | 'desert'
   | 'desertEdge'
   | 'cliff'
   | 'rubbish'
@@ -312,6 +313,8 @@ export class Places {
         return g === G.Road;
       case 'open':
         return dry && (g === G.Grass || g === G.Bare || g === G.Sand || g === G.Stubble || g === G.Road);
+      case 'desert':
+        return g === G.Sand && dry;
       case 'desertEdge':
         return g === G.Sand && this.beside(i, G.Grass, G.Bare, G.Stubble);
       case 'cliff':

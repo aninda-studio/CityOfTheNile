@@ -25,6 +25,8 @@ function person(told: Told): Kind {
     wades: 0.2,
     // Whoever grew up at the river swims; boys who swim are in the tombs.
     swims: mps(0.5),
+    // All distances at which beasts are shy are those from a man.
+    scares: 1,
     ...told,
   });
 }
@@ -73,5 +75,7 @@ export const BOATS: readonly Kind[] = [
     length: 1,
     breadth: 0.22,
     size: [0.95, 1.05],
+    // A quiet boat may come nearer than somebody on foot.
+    scares: 0.7,
   }),
 ];

@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The wild beasts of the river, the reeds and the sand: that they are where the sheets of evidence put them, at
+// the hours that these give, and that each kind takes fright in its own way.
+import { describe, expect, it } from 'vitest';
+import { bandsOf } from '../../../src/life/beasts/band';
+import { flocksOf } from '../../../src/life/beasts/flock';
+import { HABITS } from '../../../src/life/beasts/habits';
+import { PROWLERS } from '../../../src/life/beasts/prowl';
+import { RIVER } from '../../../src/life/beasts/river';
+import { ROAMS } from '../../../src/life/beasts/roams';
+import type { Being } from '../../../src/life/being';
+import type { CompanyKind } from '../../../src/life/company';
+import { G } from '../../../src/life/land';
+import { Alarm } from '../../../src/life/needs';
+import { watch } from './one-company';
+
+const river = (name: string): CompanyKind => RIVER.find((k) => k.name === `river-${name}`) as CompanyKind;
+const band = (kind: string): CompanyKind =>
+  bandsOf(ROAMS.find((r) => r.kind === kind) as (typeof ROAMS)[number]);
+const prowler = (kind: string): CompanyKind =>
+  PROWLERS.find((k) => k.name === `prowl-${kind}`) as CompanyKind;
+const JANUARY = 200;
+
+describe('a pod of hippos', () => {
+  it('lies in the water by day, close together and in nobody', () => {
+    const w = watch(river('hippo'), 'm1', JANUARY);
+    w.at(12, 40);
+    expect(w.beasts.length).toBeGreaterThanOrEqual(3);
+    for (const me of w.beasts) {
+      expect(w.life.town.land.depthAt(me.x, me.y)).toBeGreaterThan(0.05);
+      for (const other of w.beasts)
+        if (other.role !== 'calf' && me.role !== 'calf')
+          expect(me.distanceTo(other.x, other.y)).toBeLessThan(6);
+    }
+  });
+
+  it('sinks as one when a man comes, is not seen, and comes up again', () => {
+    const w = watch(river('hippo'), 'm1', JANUARY);
+    w.at(12, 20);
+    for (const me of w.beasts) w.life.town.frighten(me, w.man, Alarm.Flee);
+    w.pass(3.5);
+    expect(w.beasts.every((me) => me.actName === 'under')).toBe(true);
+    // Only the man is still to be seen.
+    expect(w.life.count).toBe(1);
+    w.pass(26);
+    expect(w.beasts.some((me) => me.actName !== 'under')).toBe(true);
+  });
+
+  it('grazes on land at dusk', () => {
+    const w = watch(river('hippo'), 'm1', JANUARY);
+    w.at(12, 5);
+    w.at(18.5);
+    let ashore = 0;
+    w.pass(60, () => {
+      const n = w.beasts.filter((me) => me.actName === 'graze' && me.sunk < 0.02).length;
+      ashore = Math.max(ashore, n);
+    });
+    expect(ashore).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('a crocodile', () => {
+  it('lies on a quiet bank in the noon sun of January, and is in the water at night', () => {
+    const w = watch(river('crocodile'), 'm1', JANUARY);
+    w.at(11, 60);
+    const { land } = w.life.town;
+    const basks = w.beasts.filter((me) => me.step?.why === 'sun' && me.step.do === 'stay');
+    expect(basks.length).toBeGreaterThanOrEqual(1);
+    for (const me of basks) expect(land.quiet[land.tile(me.x, me.y)]).toBeGreaterThanOrEqual(4);
+    w.at(21, 60);
+    for (const me of w.beasts) expect(land.depthAt(me.x, me.y)).toBeGreaterThan(0);
+  });
+
+  it('is in the river within a few seconds when somebody comes', () => {
+    const w = watch(river('crocodile'), 'm1', JANUARY);
+    w.at(11, 60);
+    const me = w.beasts.find((m) => m.step?.why === 'sun' && m.step.do === 'stay') as Being;
+    w.life.town.frighten(me, w.man, Alarm.Flee);
+    w.pass(6);
+    expect(me.actName).toBe('under');
+    expect(w.life.town.land.depthAt(me.x, me.y)).toBeGreaterThan(0);
+  });
+});
+
+describe('a band of the desert', () => {
+  it('keeps to ground of its own, away from the houses', () => {
+    const w = watch(band('gazelle'), 'm1', JANUARY);
+    w.at(9, 60);
+    const { land } = w.life.town;
+    expect(w.beasts.length).toBeGreaterThanOrEqual(3);
+    for (const me of w.beasts) expect(land.quiet[land.tile(me.x, me.y)]).toBeGreaterThanOrEqual(3);
+  });
+
+  it('has one with its head up while the others eat', () => {
+    const w = watch(band('gazelle'), 'm1', JANUARY);
+    w.at(9, 40);
+    let watched = 0;
+    let looks = 0;
+    w.pass(80, () => {
+      if (!w.beasts.some((me) => me.actName === 'browse')) return;
+      looks++;
+      if (w.beasts.some((me) => me.actName === 'alert')) watched++;
+    });
+    expect(looks).toBeGreaterThan(600);
+    expect(watched / looks).toBeGreaterThan(0.8);
+  });
+
+  it('is gone, all of it, when one has seen a man too near', () => {
+    const w = watch(band('gazelle'), 'm1', JANUARY);
+    w.at(9, 40);
+    const first = w.beasts[0] as Being;
+    w.man.x = first.x + 1;
+    w.man.y = first.y;
+    const before = w.beasts.map((me) => ({ me, d: me.distanceTo(w.man.x, w.man.y) }));
+    w.life.town.frighten(first, w.man, Alarm.Go);
+    w.pass(9);
+    for (const { me, d } of before)
+      if (!me.gone) expect(me.distanceTo(w.man.x, w.man.y)).toBeGreaterThan(d + 3);
+  });
+
+  it('wild cattle stand and stare before they go', () => {
+    const w = watch(band('aurochs'), 'm1', JANUARY);
+    w.at(8, 40);
+    const me = w.beasts[0] as Being;
+    const { x, y } = me;
+    w.man.x = x + 7;
+    w.man.y = y;
+    w.life.town.frighten(me, w.man, Alarm.Go);
+    w.pass(4);
+    expect(me.step?.why).toBe('face');
+    expect(Math.abs(me.heading)).toBeLessThan(0.25);
+    expect(me.distanceTo(x, y)).toBeLessThan(0.3);
+  });
+});
+
+describe('those that go about alone', () => {
+  it('the jackal is in its hole at noon, and out at dusk', () => {
+    const w = watch(prowler('jackal'), 'm5', JANUARY);
+    w.at(12, 60);
+    expect(w.life.count).toBe(1);
+    w.at(17, 40);
+    expect(w.beasts.some((me) => me.actName !== 'under' && !me.hidden)).toBe(true);
+  });
+
+  it('the hare lies flat while a man goes by, and bolts when he nearly treads on it', () => {
+    const w = watch(prowler('hare'), 'm5', JANUARY);
+    w.at(12, 60);
+    const me = w.beasts[0] as Being;
+    const { x, y } = me;
+    w.life.town.frighten(me, w.man, Alarm.Go);
+    w.pass(3);
+    expect(me.distanceTo(x, y)).toBeLessThan(0.05);
+    me.alarm = Alarm.None;
+    w.man.x = x + 0.5;
+    w.man.y = y;
+    w.life.town.frighten(me, w.man, Alarm.Flee);
+    let fastest = 0;
+    w.pass(6, () => {
+      fastest = Math.max(fastest, me.speed);
+    });
+    expect(me.distanceTo(x, y)).toBeGreaterThan(3);
+    // Faster than any man.
+    expect(fastest).toBeGreaterThan(1.5);
+  });
+});
+
+describe('a flock', () => {
+  const ibises = flocksOf(HABITS.find((h) => h.kind === 'ibis') as (typeof HABITS)[number]);
+
+  it('goes up as one and comes down elsewhere', () => {
+    const w = watch(ibises, 'm1', JANUARY);
+    w.at(10, 40);
+    expect(w.beasts.every((me) => !me.air)).toBe(true);
+    const middle = { x: w.beasts[0]?.x ?? 0, y: w.beasts[0]?.y ?? 0 };
+    w.man.x = middle.x + 1;
+    w.man.y = middle.y;
+    w.life.town.frighten(w.beasts[0] as Being, w.man, Alarm.Flee);
+    let most = 0;
+    w.pass(3, () => {
+      most = Math.max(most, w.beasts.filter((me) => me.air).length);
+    });
+    expect(most).toBe(w.beasts.length);
+    w.pass(40);
+    for (const me of w.beasts) expect(me.distanceTo(middle.x, middle.y)).toBeGreaterThan(3);
+  });
+});
+
+describe('where they stand', () => {
+  it('no hartebeest grazes on sown or growing corn', () => {
+    const w = watch(band('hartebeest'), 'm5', JANUARY);
+    w.at(8, 30);
+    const { land } = w.life.town;
+    let bad = 0;
+    w.pass(40, () => {
+      for (const me of w.beasts) {
+        const g = land.groundAt(me.x, me.y);
+        if (me.step?.do === 'stay' && (g === G.Sown || g === G.Growing || g === G.Road)) bad++;
+      }
+    });
+    expect(bad).toBe(0);
+  });
+});

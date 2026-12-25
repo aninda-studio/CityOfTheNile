@@ -937,7 +937,7 @@ export class Town implements Ground {
   private stayOn(me: Being, step: Stay, dt: number, seen: boolean): boolean {
     if (seen) {
       standStill(me, step.face ?? me.face, dt, this);
-      if (me.speed === 0 && Math.abs(me.turning) < 0.5) this.doIt(me, step.act, dt);
+      if ((me.speed === 0 && Math.abs(me.turning) < 0.5) || step.act === 'under') this.doIt(me, step.act, dt);
     } else {
       me.speed = 0;
       if (!me.hidden) this.lieDownAtOnce(me, step.act);

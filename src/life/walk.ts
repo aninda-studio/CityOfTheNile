@@ -49,7 +49,9 @@ export function wantedSpeed(me: Being, pace: number, heat: number): number {
   if (heat > 0.6) v *= 1 - 0.25 * (heat - 0.6);
   if (me.sunk > 0 && kind.set !== 'boats') {
     // The first 35 centimetres of water take nearly half of the speed, more depth takes little more.
-    if (me.sunk > kind.wades) v = Math.min(v, kind.swims || kind.pace * 0.35);
+    // Whoever flees swims harder too, but no more than three times as fast.
+    if (me.sunk > kind.wades)
+      v = Math.min(v, (kind.swims || kind.pace * 0.35) * Math.max(1, Math.min(pace, 3)));
     else v = Math.min(v, me.pace * 1.5) * (1 - 0.45 * Math.min(1, me.sunk / 0.076));
   }
   return Math.min(v, top);
@@ -182,6 +184,8 @@ function movingAct(me: Being): string {
   const { kind, body } = me;
   const has = (name: string): boolean => !body || body.acts[name] !== undefined;
   if (kind.set === 'boats') return has('row') ? 'row' : 'stand';
+  // It goes under while it still glides on.
+  if (me.step?.do === 'stay' && me.step.act === 'under') return 'under';
   if (me.sunk > kind.wades) {
     if (has('swim')) return 'swim';
     // Birds paddle as they float.
@@ -238,7 +242,8 @@ export function sinking(me: Being, land: Land): number {
   if (me.door || me.z > 0) return 0;
   const depth = land.depthAt(me.x, me.y);
   const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.size;
-  if (me.actName === 'under') return depth > 0 ? height * 1.1 : 0;
+  // Gone under the water, or down into its hole.
+  if (me.actName === 'under') return height * 1.1;
   if (depth <= me.kind.wades) return depth;
   return Math.min(depth, height * me.kind.draws);
 }

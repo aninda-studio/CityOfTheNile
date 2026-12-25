@@ -269,6 +269,8 @@ export class Checks {
       me.actName !== 'swim' &&
       kind.walker !== 'boat' &&
       kind.walker !== 'swimmer' &&
+      // A bird on a bough or on a reed sits above the water.
+      me.z < 0.2 &&
       town.land.depthAt(me.x, me.y) > kind.wades + (kind.flight ? 0.12 : 0.06);
     was.deep = deep ? was.deep + dt : 0;
     if (deep && was.deep >= 1 && was.deep - dt < 1)
@@ -285,7 +287,8 @@ export class Checks {
   /** The step has to advance by the ground covered. */
   private feet(me: Being, was: Watched, moved: number, dt: number): void {
     // Whoever swims has no ground under the feet.
-    const afloat = me.kind.walker === 'swimmer' && me.sunk > me.kind.wades;
+    const { depthAt } = this.life.town.land;
+    const afloat = me.kind.walker === 'swimmer' && depthAt.call(this.life.town.land, me.x, me.y) > 0.015;
     if (was.hidden || !was.seen || dt <= 0 || me.kind.set === 'boats' || afloat) return;
     let slid = 0;
     if (me.act.stride > 0 && was.act === me.act.name) {

@@ -9,7 +9,7 @@ import { seedOfMember } from './being';
 import { Clock } from './clock';
 import { kindOf } from './kinds';
 import type { Spot, What, Wish } from './places';
-import { scatter, seedOf, seedOfWord } from './scatter';
+import { Dice, scatter, seedOf, seedOfWord } from './scatter';
 import { go, type Row } from './steps';
 import type { Town } from './town';
 import type { BeingCard } from './types';
@@ -33,6 +33,8 @@ const PATIENCE = 25;
 export abstract class Company {
   readonly members: Being[] = [];
   readonly seed: number;
+  /** The dice for what they all do together; each of them has its own besides. */
+  protected readonly dice: Dice;
   /** The hour of its day. Members have the same clock unless `ownHours` gives them their own. */
   readonly clock: Clock;
   /** True: every member has its own hour and its own way through the day, as people of one home have. */
@@ -48,6 +50,7 @@ export abstract class Company {
     readonly sort: CompanyKind,
   ) {
     this.seed = seedOf(seedOfWord(sort.name), site, town.seed);
+    this.dice = new Dice(seedOf(this.seed, 99));
     this.clock = Clock.of(this.seed);
   }
 

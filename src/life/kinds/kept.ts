@@ -62,6 +62,8 @@ const dog = (told: Told): Kind =>
     size: [0.85, 1.12],
     wades: 0.07,
     swims: mps(0.8),
+    // What a dog, a cat or a jackal does to the shy, against a man: [guess].
+    scares: 0.8,
     ...told,
   });
 
@@ -197,6 +199,7 @@ export const KEPT: readonly Kind[] = [
     breadth: 0.03,
     size: [0.4, 0.5],
     wades: 0.02,
+    scares: 0.2,
   }),
   beast({
     name: 'cat',
@@ -212,6 +215,7 @@ export const KEPT: readonly Kind[] = [
     breadth: 0.035,
     size: [0.92, 1.08],
     wades: 0.02,
+    scares: 0.45,
     shy: [1.4, 0.65, 0.35],
   }),
   fowl({ name: 'goose', shy: [0.9, 0.45, 0.2] }),
