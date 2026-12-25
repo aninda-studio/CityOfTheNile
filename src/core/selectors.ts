@@ -30,6 +30,7 @@ import {
   homeCapacity,
   isHome,
   maxHomeLevel,
+  neededToImprove,
   needMet,
   sitesComeFirst,
 } from './housing';
@@ -352,7 +353,7 @@ function homeMood(s: GameState, ctx: SimContext, b: Building): Line[] {
 /** Why a home that is ready to improve has not done so: sites are served first, or the stores are short. */
 function improvementWaits(s: GameState, ctx: SimContext, next: HouseLevelDef): Line | null {
   if (sitesComeFirst(goodsSitesWaitFor(s, ctx), next)) return say('line.adviceSitesFirst', undefined, 'warn');
-  return waitingFor(s, next.upgradeCost);
+  return waitingFor(s, neededToImprove(s, ctx, next));
 }
 
 function homeCard(s: GameState, ctx: SimContext, b: Building): Card {

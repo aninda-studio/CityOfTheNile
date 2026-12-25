@@ -8,10 +8,12 @@
 import type { Building, BuildingId } from '../core';
 import type { Sight } from './sight';
 
-/** The town is recovering while it has lost this share of the most people it ever held. */
+/** The town is in ruins once it has lost this share of its homes, and until it has won back its people but for this share. */
 const LOST_SHARE = 0.3;
-/** People a town must once have held before the steward speaks of a loss at all. */
-const WAS_A_TOWN = 60;
+/** Homes a town must once have had before the steward speaks of a loss at all. */
+const WAS_A_TOWN = 8;
+/** Days of food below which the hands belong in the fields and on the wharves, whatever lies in ruins. */
+const FED_DAYS = 20;
 /** The share of the workers whom the open workplaces may ask for, or more if some stand idle: the rest build and farm. */
 const STAFFED_SHARE = 0.6;
 /** Days between looks at which workplaces to keep open: a crew sent home every day does nothing. */
@@ -45,15 +47,27 @@ export class Recovery {
   /** Workplaces closed for want of hands. Nothing else opens them. */
   private readonly shut = new Set<number>();
   private mostPeople = 0;
+  private mostHomes = 0;
+  private begun = false;
   private lookedOn = -LOOK_EVERY;
 
-  /** True while the town has lost a good part of its people and has not made it good. */
+  /**
+   * True from the day a good part of the town's homes is gone until its people are back or there are
+   * hands for every workplace. People who leave for want of food do not count: their homes stand, and
+   * what that town needs is food and not more homes.
+   */
   underWay(see: Sight): boolean {
     this.mostPeople = Math.max(this.mostPeople, see.hud.people);
-    const lost = see.hud.people <= this.mostPeople * (1 - LOST_SHARE);
-    if (this.mostPeople < WAS_A_TOWN || !lost) return false;
-    // People without a roof work while they wait, so a town can have hands enough and still be in ruins.
-    return see.s.homeless > 0 || this.shut.size > 0 || staffOf(see, workplaces(see)) > see.hud.workers;
+    const homes = see.done('house');
+    this.mostHomes = Math.max(this.mostHomes, homes);
+    const homesLost = this.mostHomes >= WAS_A_TOWN && homes <= this.mostHomes * (1 - LOST_SHARE);
+    if (homesLost && see.hud.foodDays >= FED_DAYS) this.begun = true;
+    const back = see.hud.people > this.mostPeople * (1 - LOST_SHARE);
+    const matched = !homesLost && this.shut.size === 0 && staffOf(see, workplaces(see)) <= see.hud.workers;
+    if (see.hud.foodDays < FED_DAYS || (see.s.homeless === 0 && (back || matched))) this.begun = false;
+    // A town that stays smaller measures its next loss by what it is now.
+    if (!this.begun && !homesLost) this.mostHomes = homes;
+    return this.begun;
   }
 
   /** True for a workplace that stays closed until there are hands for it. */

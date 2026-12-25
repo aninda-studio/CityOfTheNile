@@ -11,6 +11,7 @@ import { foodDays, hasGoods, takeGoods, takeStock, totalFood } from './economy';
 import { logEvent } from './events';
 import { declinePatience, NEED_BIT, needMet, needsMask } from './needs';
 import { inReach, reachOfBuilding } from './pathing';
+import { goodsKeptForJourneys } from './trade';
 import {
   type Building,
   FOOD_IDS,
@@ -21,6 +22,8 @@ import {
   type ReachId,
   type SimContext,
 } from './types';
+
+type Goods = Partial<Record<GoodId, number>>;
 
 /** Amounts smaller than this are rounding noise, not goods. */
 const EPS = 1e-9;
@@ -178,10 +181,21 @@ export function sitesComeFirst(reserved: ReadonlySet<GoodId>, next: HouseLevelDe
   return false;
 }
 
-function improve(s: GameState, b: Building, next: HouseLevelDef, reserved: ReadonlySet<GoodId>): void {
+/** What must be in store before a home takes the cost of its next rank: that, and what it leaves for journeys. */
+export function neededToImprove(s: GameState, ctx: SimContext, next: HouseLevelDef): Goods {
+  const kept = goodsKeptForJourneys(s, ctx);
+  const needed: Goods = {};
+  for (const g in next.upgradeCost) {
+    const good = g as GoodId;
+    needed[good] = (next.upgradeCost[good] ?? 0) + (kept[good] ?? 0);
+  }
+  return needed;
+}
+
+function improve(s: GameState, ctx: SimContext, b: Building, next: HouseLevelDef, today: Today): void {
   // The wait is over but the materials may not be there yet: the home stays ready until they are.
   b.needDays = K.upgradeDays;
-  if (sitesComeFirst(reserved, next) || !hasGoods(s, next.upgradeCost)) return;
+  if (sitesComeFirst(today.reserved, next) || !hasGoods(s, neededToImprove(s, ctx, next))) return;
   takeGoods(s, next.upgradeCost);
   b.level = next.level;
   b.needDays = 0;
@@ -241,7 +255,7 @@ function judge(s: GameState, ctx: SimContext, b: Building, met: number, today: T
     return;
   }
   b.needDays = Math.max(days, 0) + 1;
-  if (b.needDays >= K.upgradeDays) improve(s, b, next, today.reserved);
+  if (b.needDays >= K.upgradeDays) improve(s, ctx, b, next, today);
 }
 
 function homeDay(s: GameState, ctx: SimContext, b: Building, today: Today): void {

@@ -222,6 +222,23 @@ export function hasOffice(s: GameState): boolean {
   return s.buildings.some((b) => b.type === 'expeditionOffice' && b.built >= 1);
 }
 
+/**
+ * What homes leave in the stores for the king's journeys while his office stands: the cost of the
+ * dearest one that could be sent and is not away. Without this every home that improved took the wood
+ * as it was cut, and the twenty that the boats to Abu cost did not gather for a year; the player had
+ * no way to say that they should wait.
+ */
+export function goodsKeptForJourneys(s: GameState, ctx: SimContext): Partial<Record<GoodId, number>> {
+  const kept: Partial<Record<GoodId, number>> = {};
+  if (!hasOffice(s)) return kept;
+  for (const def of ctx.mission.expeditions) {
+    if (expeditionAway(s, def.id)) continue;
+    if (def.needsDiscovery !== undefined && !knows(s, def.needsDiscovery)) continue;
+    for (const [good, n] of goodsList(def.cost)) kept[good] = Math.max(kept[good] ?? 0, n);
+  }
+  return kept;
+}
+
 /** The expedition to a place that is away now, if any. */
 export function expeditionAway(s: GameState, dest: string): ExpeditionRun | undefined {
   return s.trade.expeditions.find((e) => e.dest === dest);
