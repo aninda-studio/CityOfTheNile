@@ -50,7 +50,7 @@ function openLand(renderer: WebGLRenderer): Land {
 
 /** Figures for the read-out and for tests. */
 export interface SceneFigures {
-  /** Photographs on the chip, their bytes, and those asked for and not here yet. */
+  /** Photographs on the chip, their bytes, and those asked for and not here yet, the land counted as one. */
   photos: number;
   bytes: number;
   waiting: number;
@@ -209,14 +209,14 @@ export class Scene implements Visitor {
   }
 
   /**
-   * Fetches the photographs of all that stands on the map, and then of all that the mission lets the
-   * player build. The promise is kept when what stands there now can be shown.
+   * Fetches the photographs of all that stands on the map and of the ground, and then of all that the
+   * mission lets the player build. The promise is kept when what stands there now can be shown.
    */
   async prepare(s: GameState, mission: MissionDef | null): Promise<void> {
     const set = pictureSet(PICTURES, s, mission);
     const first = this.photos.order(set.first);
     void this.photos.order(set.later);
-    await first;
+    await Promise.all([first, this.land.prepare()]);
   }
 
   /** Paints the scene if anything in it has changed or moves. Returns whether it did. */
@@ -238,6 +238,8 @@ export class Scene implements Visitor {
       dayFraction: f.o.dayFraction,
       reducedMotion: f.o.reducedMotion,
     });
+    const { figures, photos, land } = this;
+    figures.waiting = photos.pending + (land.settled ? 0 : 1);
     if (!changed && !landMoved && !this.moves(f)) return false;
     this.paintNow(f);
     this.pace.painted(f.now);
@@ -355,7 +357,7 @@ export class Scene implements Visitor {
     const { pictures, bytes } = photos.size;
     to.photos = pictures;
     to.bytes = bytes;
-    to.waiting = photos.pending;
+    to.waiting = photos.pending + (this.land.settled ? 0 : 1);
     to.drawings = this.standIns.count;
     to.photographed = this.buildings.photographed;
     to.drawn = this.buildings.drawn;

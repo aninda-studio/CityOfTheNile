@@ -58,6 +58,10 @@ export interface Land {
   readonly node: Container;
   /** True when the scene has to be painted again. */
   update(input: LandInput): boolean;
+  /** Kept when the land can be shown as it is meant to look, or as well as it ever will. Never breaks. */
+  prepare(): Promise<void>;
+  /** False while something is still being read or drawn, so that the next picture will look different. */
+  readonly settled: boolean;
   destroy(): void;
 }
 
@@ -211,7 +215,11 @@ export class PaintedLand implements Land {
     return true;
   }
 
-  /** True when nothing is left to be read, drawn or painted: for tests and pictures. */
+  prepare(): Promise<void> {
+    return this.grounds.read;
+  }
+
+  /** True when nothing is left to be read, drawn or painted. */
   get settled(): boolean {
     return this.grounds.settled && !this.ring.pending && (this.lines?.nextStale(0, 0) ?? -1) < 0;
   }
@@ -510,7 +518,13 @@ export class PaintedLand implements Land {
     const height = Math.ceil(view.height * q);
     if (!this.small || this.small.width !== width || this.small.height !== height) {
       this.small?.destroy(true);
-      this.small = RenderTexture.create({ width, height, resolution: 1, antialias: false, scaleMode: 'linear' });
+      this.small = RenderTexture.create({
+        width,
+        height,
+        resolution: 1,
+        antialias: false,
+        scaleMode: 'linear',
+      });
       this.small.source.autoGarbageCollect = false;
       if (!this.smallSprite) this.smallSprite = this.node.addChild(new Sprite(this.small));
       this.smallSprite.texture = this.small;
@@ -541,7 +555,11 @@ export class PaintedLand implements Land {
 
   private makePainter(): Mesh<Geometry, Shader> {
     const index = new Uint16Array(QUADS * 6);
-    for (let k = 0; k < QUADS; k++) index.set([0, 1, 2, 0, 2, 3].map((c) => k * 4 + c), k * 6);
+    for (let k = 0; k < QUADS; k++)
+      index.set(
+        [0, 1, 2, 0, 2, 3].map((c) => k * 4 + c),
+        k * 6,
+      );
     const geometry = new Geometry({
       attributes: {
         aPosition: { buffer: this.cornerBuffer, format: 'float32x2', stride: 16, offset: 0 },

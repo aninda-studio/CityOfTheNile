@@ -143,6 +143,44 @@ Worked out from the sun's path for about 2500 BC; the difference from today is u
 - **Moon:** a full moon gives 0.05–0.3 lux, brightest in winter when it stands high; starlight alone about 0.001 lux, a hundred times less. [8] The full moon rises at sunset, each night after about 50 minutes later; round the new moon there are some ten dark nights. [guess]
 - So people can walk, drive cattle and sail by the light of the moon for about ten nights in thirty, from two or three days before full to a week after (in the later half of the night). [guess]
 
+## 2. Heat
+
+- *Comparison*, Upper Egypt 1870s: the house terrace is open to the north; in summer people take the noon sleep there in its shade with the north wind, and sleep there at night. [10]
+- *Comparison*: on cargo boats people follow the shadow of the sail, or make a tent of rugs and the spare sail. [10]
+- *Comparison*, farmers' calendar: great heat from 26 May; thinnest clothing from 7 May; baths in the cold river agreeable from 12 June; extreme heat 27 July; end of the great heat 17 October. [9]
+
+## 3. Cold mornings and winter
+
+- *Comparison*, farmers' calendar: 10 October warmer clothing; 28 October no more sleeping in the open; 5 November the cold at the end of the night does harm; 21 December the breath shows as vapour; 26 December intense cold begins; 15 January season of frost; 2 February end of the great cold. [9]
+- *Comparison*, Upper Egypt 1870s: in winter a man wraps only head and neck, his legs stay bare; a mantle of wool is drawn over the head; in the morning people warm their stiff limbs in a sunny, sheltered corner of the terrace; in the evening they sit round an open pan of embers in a ground-floor room. [10]
+
+## 4. Wind
+
+- *Comparison*, farmers' calendar: 24 March the north winds begin to blow; 31 May they blow regularly; 13 July steady north-west winds; 27 August winds change; in December the north wind grows weaker and the south wind more frequent; 12 January strong gales; 23 February gusts; 17 March dusty winds and whirls. [9]
+- *Comparison*: the hot wind is "a fog of small dust"; it scorches blossoms; people grow weary only after three to five days of it. [9]
+
+## 5. Rain, mist and dew
+
+- *Comparison*, farmers' calendar: dew begins 16 September; mist and fog from 25 October; the season for rain begins 18 November and ends 8 April. [9]
+
+## 6. The river's year
+
+- *Comparison*, farmers' calendar (Cairo): Nile lowest 4 June; the water turns 11 June; "night of the Drop" 17 June; crowd at the nilometer 3 July; heralds from 4 July; rises strongly 10 July; basins opened 6 August (Upper Egypt); feast of the high Nile 23 August; top 26 September to 15 October; falls from 20 October. [9]
+- *Comparison*, Upper Egypt 1870s: at high water the daily question of everybody is how much the river rose today. Villages are islands; people go by boat, raft or winding earth causeway. Cattle are driven from the low ground; mice, lizards and insects flee to dry earth; pigeons fly to the desert; water birds come in crowds. After the height is safe: feasts and weddings. [10]
+
+## 7. Plants through the year
+
+*Comparison*, farmers' calendar (dates for Lower Egypt; the south is 10–14 days earlier). [9; 10]
+
+- Leaves turn yellow 5 October, begin to fall 9 October, all down 27 December; sap rises 26 January to 1 February; leaves open 21 February; trees in leaf 21 March.
+- Flax sown 18–23 October, comes up 13 November, pulled 19–25 March. Barley sown from 30 September (south) and 19 October, cut from 22 April. Wheat sown from 6 November, cut from 2–10 April (south) and 2 May (north).
+- The face of the earth turns green 16 January.
+- Dates: flowers 6 April; first ripe July; plenty 20 September. Figs and grapes begin 28 June.
+
+## 8. Table for programmers
+
+(being written)
+
 ## Sources
 
 All opened 25 December 2026.
@@ -155,7 +193,9 @@ All opened 25 December 2026.
 6. F. W. Oliver, "Dust-storms in Egypt and their relation to the war period, as noted in Maryut, 1939–45", *Geographical Journal* 106, 1945, pp. 26–49, https://www.qattara.it/files/foto/download/it/534_dust-storms.pdf — journal paper by a scientist living at the desert edge.
 7. M. Balme and R. Greeley, "Dust devils on Earth and Mars", *Reviews of Geophysics* 44, RG3003, 2006, https://www.eoas.ubc.ca/~mjelline/453website/eosc453/E_prints/newfer06/2005RG000188.pdf — journal review, using W. D. Flower's counts of 1936 made mostly in Egypt.
 8. C. Kyba, A. Mohar and T. Posch, "How bright is moonlight?", *Astronomy & Geophysics* 58, 2017, 1.31–1.32, https://doi.org/10.1093/astrogeo/atx025 (copy: https://gfzpublic.gfz-potsdam.de/pubman/item/item_2022891_5/component/file_2029888/2022891.pdf) — journal paper.
+9. R. L. N. Michell, *An Egyptian Calendar for the Koptic Year 1617 (1900–1901 A.D.)*, London, Luzac, 1900, calendar pp. 11–23 (pages looked at), notes pp. 69–100, https://archive.org/details/egyptiancalendar00michiala — translation of the yearly farmers' almanac, with notes from al-Makrizi (c. 1400).
+10. C. B. Klunzinger, *Upper Egypt: its People and its Products*, London, Blackie, 1878, pp. 8–9, 18–19, 44–48, 108–116, 125–140, https://archive.org/details/upperegyptitspeo00klunrich — book by a physician who lived in Upper Egypt in the 1860s and 1870s.
 
 ## Not found
 
-- *Draft: the list follows.*
+- (being written)
