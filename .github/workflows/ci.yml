@@ -27,6 +27,9 @@ name: CI
 
 on:
   push:
+    # The branches of the project's own threads are checked by their pull requests, joined with the
+    # shared version as they would be after a merge. Checking them twice at once only made both wait.
+    branches-ignore: ['claude/**']
   pull_request:
   workflow_dispatch:
 
@@ -242,6 +245,10 @@ jobs:
       - name: Make the packages for macOS
         if: runner.os == 'macOS'
         env:
+          # Without a certificate the program is signed "ad hoc", which Apple's processors insist on and
+          # which needs no secret. The packing tool leaves out even that in the check of a pull request,
+          # unless it is told that nothing secret is at stake; nothing is, wherever SIGN_DESKTOP is false.
+          CSC_FOR_PULL_REQUEST: ${{ env.SIGN_DESKTOP != 'true' }}
           CSC_LINK: ${{ env.SIGN_DESKTOP == 'true' && secrets.NILE_MAC_CERTIFICATE_BASE64 || '' }}
           CSC_KEY_PASSWORD: ${{ env.SIGN_DESKTOP == 'true' && secrets.NILE_MAC_CERTIFICATE_PASSWORD || '' }}
           APPLE_API_KEY_ID: ${{ env.SIGN_DESKTOP == 'true' && secrets.NILE_APPLE_API_KEY_ID || '' }}
