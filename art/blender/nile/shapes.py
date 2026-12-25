@@ -232,3 +232,35 @@ def sheet(points, m, thick=0.004, grid=8, sag=0.0, ripple=0.0, waves=5):
         q = rim[(i + 1) % len(rim)]
         f.append((k, q, q + n * n, k + n * n))
     return mesh(v, f, m, smooth=True, name='sheet')
+
+
+def terrain(x, y, w, d, height, tones, which=None, cell=0.02, pit=False, name='terrain'):
+    """Shaped ground over a rectangle: `height(X, Y)` gives the height of every point (arrays in, array out).
+
+    tones   one material, or several with `which(X, Y, Z)`: the number of the tone at each point
+    pit     it goes below the ground: call `dig` with the outline of the hole, a little inside the line at which
+            this surface sinks under z = 0 again. Without it, whatever lies at 0 or below is left out.
+    """
+    if not stage.wanted():
+        return None
+    import numpy as np
+    nx, ny = max(2, round(w / cell)) + 1, max(2, round(d / cell)) + 1
+    gx, gy = np.meshgrid(np.linspace(x, x + w, nx), np.linspace(y, y + d, ny))
+    gz = np.asarray(height(gx, gy), float) * np.ones_like(gx)
+    k = (np.arange(ny - 1)[:, None] * nx + np.arange(nx - 1)[None]).ravel()
+    faces = np.stack([k, k + nx, k + nx + 1, k + 1], axis=1)
+    points = np.stack([gx, gy, gz], axis=-1).reshape(-1, 3)
+    if not pit:
+        faces = faces[points[faces, 2].max(axis=1) > 0]
+        points[:, 2] = np.maximum(points[:, 2], 0)
+    tones = [tones] if isinstance(tones, str) else list(tones)
+    from .flesh import cloud
+    if stage.now.flip is not None:
+        faces = faces[:, ::-1]
+    o = cloud(points, faces, tones[0], smooth=True, name=name)
+    if which is not None:
+        for t in tones[1:]:
+            o.data.materials.append(_material(t))
+        mid = points[faces].mean(axis=1)
+        o.data.polygons.foreach_set('material_index', np.clip(np.asarray(which(*mid.T)), 0, len(tones) - 1).astype(np.int32))
+    return o

@@ -1,0 +1,362 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Great works: what their models share. Stones laid by hand in unequal courses, ramps of rubble or brick,
+sledges, stocks of blocks. The models are in works_city.py, works_pyramids.py and works_temples.py."""
+import contextlib
+import math
+
+import numpy as np
+
+from nile import *
+from nile import flesh, materials, stage
+from nile.weather import field
+
+# Stone and earth of the great works, beside the kit's own. Several tones of one stone, dealt out block by block.
+TONES = {
+    'core1': dict(base='#c3ac83', shade='#a68c62', light='#d3bf99', kind='stone', bump=0.8),
+    'core2': dict(base='#b79f77', shade='#99805a', light='#c9b38c', kind='stone', bump=0.8),
+    'core3': dict(base='#cdb993', shade='#b39b71', light='#dccba8', kind='stone', bump=0.8),
+    'tura1': dict(base='#f0e8d8', shade='#e2d7c1', light='#f8f3e8', kind='stone', bump=0.14, rough=0.7),
+    'tura2': dict(base='#ece3d1', shade='#dccfb7', light='#f5efe2', kind='stone', bump=0.14, rough=0.7),
+    'tura3': dict(base='#f4eee1', shade='#e8dfcd', light='#faf6ee', kind='stone', bump=0.12, rough=0.7),
+    'joint': dict(base='#b9aa8d', shade='#9f8f72', light='#c9bb9f', bump=0.3),
+    'pave1': dict(base='#dccfb4', shade='#c5b592', light='#e8dec8', bump=0.3),
+    'pave2': dict(base='#d2c3a5', shade='#baa884', light='#e0d4bb', bump=0.3),
+    'chips': dict(base='#dccfb2', shade='#c0ae8b', light='#ece3cf', bump=0.9),
+    'rampside': dict(base='#bfa980', shade='#9c855d', light='#d2be98', kind='stone', bricks=(0.12, 0.055, 0.012, 0.5), bump=1.0),
+    'ramptop': dict(base='#cbb78f', shade='#b39c72', light='#dac9a6', bump=0.9),
+    'track': dict(base='#a68f6b', shade='#8d7654', light='#b9a27d', bump=0.5),
+    'bedrock': dict(base='#d0bf9c', shade='#b6a27c', light='#dfd1b4', bump=0.6),
+    'rockrough': dict(base='#b9a177', shade='#977e55', light='#cdb78f', bump=1.0),
+    'rose1': dict(base='#a8716a', shade='#84534d', light='#bf8f86', kind='stone', bump=0.3, speckle=0.6),
+    'rose2': dict(base='#9b6660', shade='#774a45', light='#b2817a', kind='stone', bump=0.3, speckle=0.6),
+}
+CORE, TURA, PAVE, ROSE = ('core1', 'core2', 'core3'), ('tura1', 'tura2', 'tura3'), ('pave1', 'pave2'), ('rose1', 'rose2')
+BRICK = ('mud', 'mudplain')
+for _name, _how in TONES.items():
+    materials.TABLE.setdefault(_name, _how)
+
+
+def share(stage_no, a=0.0, b=1.0):
+    """How far the great work has come between the points a and b of one of its stages, 0 to 1."""
+    return min(1.0, max(0.0, (stage_at() - stage_no - a) / (b - a)))
+
+
+def between(stage_no, a=0.0, b=1.0):
+    return 0 < share(stage_no, a, b) < 1
+
+
+def courses(total, mean, salt, spread=0.35, thin=1.0):
+    """Heights of courses that make up `total`: no two alike; `thin` below 1 makes them lower towards the top."""
+    chance = rng(f'courses{salt}')
+    out, z = [], 0.0
+    while z < total - 1e-6:
+        h = mean * (1 + (thin - 1) * z / total) * chance.uniform(1 - spread, 1 + spread)
+        if total - z - h < mean * 0.4:
+            h = total - z
+        out.append(h)
+        z += h
+    return out
+
+
+class Stones:
+    """Gathers many stones and makes one object of each tone."""
+
+    def __init__(self, tones, salt='stones', shares=None):
+        self.tones, self.lots, self.chance = tones, {}, rng(f'{salt}{tones}')
+        self.shares = shares
+
+    def lump(self, pts, tone=None):
+        """Eight corners: four of the hidden side, then four of the seen one, in the same order."""
+        tone = tone or (self.chance.choices(self.tones, self.shares)[0] if self.shares else self.chance.choice(self.tones))
+        self.lots.setdefault(tone, []).append(pts)
+
+    def block(self, x, y, z, w, d, h, turn=0.0, rough=0.0, tone=None):
+        """A stone lying on z, its middle at (x, y), turned by `turn` degrees, corners off by `rough`."""
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        r = lambda: self.chance.uniform(-rough, rough)  # noqa: E731
+        pts = []
+        for zz in (z, z + h):
+            for u, v in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)):
+                a, b = u + r(), v + r()
+                pts.append((x + a * c - b * s, y + a * s + b * c, zz + (r() * 0.7 if zz > z else 0)))
+        self.lump(pts, tone)
+
+    def lay(self):
+        sides = np.array([(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        for tone, lot in self.lots.items():
+            p = np.asarray(lot, float).reshape(-1, 3)
+            f = (sides[None] + (np.arange(len(lot)) * 8)[:, None, None]).reshape(-1, 4)
+            flesh.cloud(p, f, tone, name='stones')
+        self.lots = {}
+
+
+def face(st, a, b, c, d, rows, length=0.14, gap=0.003, rough=0.004, deep=0.03, upto=None, ragged=0.0, wear=0.0):
+    """Lays courses of blocks on a flat or leaning wall. Corners seen from outside: a foot left, b foot right,
+    c top right, d top left. `rows`: heights of the courses (shares of the whole). `upto`: share of the
+    height that stands; `ragged` breaks its upper edge; `wear`: share of blocks that sit a little back."""
+    a, b, c, d = (np.asarray(p, float) for p in (a, b, c, d))
+    n = np.cross(d - a, (b - a) if np.linalg.norm(b - a) > 1e-6 else (c - d))
+    n /= np.linalg.norm(n)
+    chance, total, z = st.chance, sum(rows), 0.0
+    tall = np.linalg.norm(d - a)
+    for h in rows:
+        t0, t1 = z / total, (z + h) / total
+        z += h
+        l0, r0, l1, r1 = a + (d - a) * t0, b + (c - b) * t0, a + (d - a) * t1, b + (c - b) * t1
+        wide = np.linalg.norm(r0 - l0)
+        if wide < 0.03:
+            continue
+        cuts = [0.0]
+        while cuts[-1] < 1:
+            q = cuts[-1] + length * chance.uniform(0.6, 1.45) * min(1.6, max(0.7, h / (total / len(rows)))) / wide
+            cuts.append(1.0 if q > 1 - 0.45 * length / wide else q)
+        g, v = gap / wide, gap / max(1e-6, h) * total / tall if tall else 0
+        for u0, u1 in zip(cuts, cuts[1:]):
+            if upto is not None and t1 > upto + (chance.uniform(-ragged, ragged) if ragged else 0):
+                continue
+            if u1 - u0 < 2.2 * g:
+                continue
+            out = chance.uniform(-rough, rough) - (deep * 0.3 if wear and chance.random() < wear else 0)
+            quad = []
+            for u, w in ((u0 + g, v), (u1 - g, v), (u1 - g, 1 - v), (u0 + g, 1 - v)):
+                lo, hi = l0 + (r0 - l0) * u, l1 + (r1 - l1) * u
+                quad.append(lo + (hi - lo) * w)
+            st.lump([tuple(p - n * deep) for p in quad] + [tuple(p + n * (out + chance.uniform(-rough, rough) * 0.35)) for p in quad])
+
+
+def ringed(st, x0, y0, x1, y1, z0, h, lean, rows, sides='swe', **how):
+    """The faces of a four-sided body that leans in by `lean` at its top, laid in courses."""
+    lo = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]
+    k = lean
+    hi = [(x0 + k, y0 + k, z0 + h), (x1 - k, y0 + k, z0 + h), (x1 - k, y1 - k, z0 + h), (x0 + k, y1 - k, z0 + h)]
+    for side, (p, q) in {'s': (3, 2), 'e': (2, 1), 'n': (1, 0), 'w': (0, 3)}.items():
+        if side in sides:
+            face(st, lo[p], lo[q], hi[q], hi[p], rows, **how)
+
+
+def solid(x0, y0, x1, y1, z, h, lean, m, stone=True):
+    """The body behind the stones, a plain leaning block."""
+    box(x0, y0, x1 - x0, y1 - y0, h, m, z=z, lean=lean, bevel=0)
+    stage.mass(x0, y0, x1 - x0, y1 - y0, z + h, stone)
+
+
+def floor(st, x0, y0, x1, y1, z, h=0.02, size=0.2, rough=0.004, gap=0.004, hole=None, tone=None, part=1.0, turned=False):
+    """Paving or the top of a course: rows of unequal slabs, joints broken. `part`: share laid, from the north.
+    `hole` (x0, y0, x1, y1) is left open."""
+    chance = st.chance
+    y = y0
+    while y < y1 - 1e-6:
+        d = size * chance.uniform(0.7, 1.2)
+        d = y1 - y if y1 - y - d < size * 0.45 else d
+        if y + d > y0 + (y1 - y0) * part + 1e-6 and part < 1:
+            break
+        x = x0
+        while x < x1 - 1e-6:
+            w = size * chance.uniform(0.7, 1.7)
+            w = x1 - x if x1 - x - w < size * 0.5 else w
+            if not (hole and x + w > hole[0] and x < hole[2] and y + d > hole[1] and y < hole[3]):
+                st.block(x + w / 2, y + d / 2, z, w - gap * 2, d - gap * 2, h + chance.uniform(-rough, rough), rough=min(rough, gap), tone=tone)
+            x += w
+        y += d
+
+
+def scree(points, m='chips', salt=0, low=0.008, high=0.03):
+    """Loose chips and small stones at [(x, y, z), ...]."""
+    st = Stones((m,), f'scree{salt}{len(points)}')
+    for x, y, z in points:
+        s = low + (high - low) * st.chance.random() ** 2.2
+        st.block(x, y, z - s * 0.2, s * st.chance.uniform(0.8, 1.9), s * st.chance.uniform(0.7, 1.2), s * st.chance.uniform(0.5, 1.0), st.chance.uniform(0, 180), s * 0.2)
+    st.lay()
+
+
+def spill(x, y, r, n, m='chips', salt=0, squash=0.7, z=0.0, **how):
+    """Chips spread round a point, thicker in the middle."""
+    chance = rng(f'spill{x:.2f}{y:.2f}{salt}')
+    pts = []
+    for _ in range(n):
+        a, q = chance.uniform(0, math.tau), abs(chance.gauss(0, r * 0.5))
+        pts.append((x + q * math.cos(a), y + q * math.sin(a) * squash, z))
+    scree(pts, m, f'{salt}{x:.2f}{y:.2f}', **how)
+
+
+def stock(x, y, n=6, size=(0.19, 0.13, 0.1), tones=CORE, salt=0, rows=3, two=True, z=0.0):
+    """Blocks waiting to be laid: rows not quite straight, sizes not quite alike, a few on top of others."""
+    st = Stones(tones, f'stock{x:.2f}{y:.2f}{salt}')
+    c, spots = st.chance, []
+    for i in range(n):
+        w, d, h = (s * c.uniform(0.8, 1.2) for s in size)
+        px, py = x + (i % rows) * size[0] * 1.22 + c.uniform(-.015, .015), y + (i // rows) * size[1] * 1.45 + c.uniform(-.012, .012)
+        st.block(px, py, z, w, d, h, c.gauss(0, 5), 0.005)
+        spots.append((px, py, h))
+    if two:
+        for px, py, h in spots[:: 3][: max(1, n // 4)]:
+            st.block(px + 0.02, py + 0.01, z + h + 0.004, size[0] * 0.85, size[1] * 0.9, size[2] * 0.8, c.gauss(0, 9), 0.005)
+    st.lay()
+
+
+def _along(path, step):
+    """Points at even distances along a bent line [(x, y, z), ...], corners kept."""
+    out = [np.asarray(path[0], float)]
+    for p, q in zip(path, path[1:]):
+        p, q = np.asarray(p, float), np.asarray(q, float)
+        n = max(1, round(np.linalg.norm(q - p) / step))
+        out += [p + (q - p) * i / n for i in range(1, n + 1)]
+    return out
+
+
+def bank(path, w, m='rampside', top='ramptop', batter=0.16, foot=0.0, step=0.11, track=None, kerb=0.0, chips=0, salt=0, both=True):
+    """A ramp: a bank along the middle line `path` [(x, y, height), ...], w wide at its top, its sides sloping out
+    to `foot` (a height, or a function of x and y). `kerb`: rough stones along its edges, that high. `track`:
+    material of the worn middle on which the sledges run."""
+    pts = _along(path, step)
+    chance = rng(f'bank{path[0]}{salt}')
+    ground = foot if callable(foot) else (lambda x, y: foot)
+    left, right, side_v, top_v, mid_v, edge = [], [], [], [], [], []
+    for i, p in enumerate(pts):
+        t = pts[min(len(pts) - 1, i + 1)] - pts[max(0, i - 1)]
+        long = math.hypot(t[0], t[1]) or 1
+        nx, ny = -t[1] / long, t[0] / long
+        row = []
+        for q in (1, -1):
+            r = w / 2 * (1 + chance.uniform(-0.05, 0.05))
+            tx, ty = p[0] + nx * r * q, p[1] + ny * r * q
+            g = min(p[2], ground(tx, ty))
+            out = batter * (p[2] - g) * chance.uniform(0.85, 1.2)
+            row.append(((tx, ty, p[2] + chance.uniform(-.006, .006)), (tx + nx * out * q, ty + ny * out * q, g)))
+            if kerb and i % 1 == 0:
+                edge.append((tx - nx * 0.025 * q, ty - ny * 0.025 * q, p[2], math.degrees(math.atan2(t[1], t[0]))))
+        (a, b), (c, d) = row
+        side_v += [b, a, c, d]
+        top_v += [a, tuple((np.array(a) * 0.62 + np.array(c) * 0.38) + (0, 0, 0.004)), tuple((np.array(a) * 0.38 + np.array(c) * 0.62) + (0, 0, 0.004)), c]
+        mid_v += [tuple(np.array(a) * (1 - k) + np.array(c) * k + (0, 0, 0.0065)) for k in (0.36 + chance.uniform(-.02, .02), 0.64 + chance.uniform(-.02, .02))]
+    n = len(pts)
+    f = []
+    for i in range(n - 1):
+        k = i * 4
+        f += [(k, k + 1, k + 5, k + 4), (k + 2, k + 3, k + 7, k + 6)]
+    f += [(0, 1, 2, 3), tuple(4 * (n - 1) + j for j in range(4))]
+    mesh(side_v, f, m, name='bank')
+    mesh(top_v, [(i * 4 + j, i * 4 + j + 1, i * 4 + j + 5, i * 4 + j + 4) for i in range(n - 1) for j in range(3)], top, name='banktop')
+    if track:
+        mesh(mid_v, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(n - 1)], track, name='track')
+    if kerb:
+        st = Stones(CORE, f'kerb{salt}{path[0]}')
+        for x, y, z, turn in edge:
+            if st.chance.random() < 0.86:
+                st.block(x, y, z - 0.02, 0.11 * st.chance.uniform(0.6, 1.1), 0.045 * st.chance.uniform(0.8, 1.3), 0.02 + kerb * st.chance.uniform(0.5, 1.2), turn + st.chance.gauss(0, 7), 0.006)
+        st.lay()
+    if chips:
+        out = []
+        for _ in range(chips):
+            p = pts[chance.randrange(n)]
+            a, r = chance.uniform(0, math.tau), chance.uniform(0.2, 0.5) * w
+            out.append((p[0] + r * math.cos(a), p[1] + r * math.sin(a), p[2]))
+        scree(out, 'chips', f'b{salt}{path[0]}', 0.008, 0.024)
+
+
+def terrain(x0, y0, x1, y1, height, tone, step=0.09):
+    """Ground cut or left rough: `height(x, y)` arrays of heights, `tone(x, y)` arrays of tone numbers and the names."""
+    nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
+    xs, ys = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
+    gx, gy = np.meshgrid(xs, ys)
+    z = height(gx, gy)
+    z[0, :] = z[-1, :] = 0
+    z[:, 0] = z[:, -1] = 0
+    p = np.stack([gx, gy, z], -1).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(nx), np.arange(ny))
+    a = (j * (nx + 1) + i).ravel()
+    f = np.stack([a, a + 1, a + nx + 2, a + nx + 1], 1)
+    kind, names = tone((xs[:-1] + xs[1:])[i] / 2, (ys[:-1] + ys[1:])[j] / 2)
+    for k, name in enumerate(names):
+        part = f[kind.ravel() == k]
+        if len(part):
+            used, back = np.unique(part, return_inverse=True)
+            flesh.cloud(p[used], back.reshape(part.shape), name, name='ground_cut')
+
+
+def swell(x, y, wave, salt):
+    """Soft chance over the ground, -1 to 1, as arrays."""
+    p = np.stack([x.ravel(), y.ravel(), np.zeros(x.size)], 1)
+    return field(p, wave, salt).reshape(x.shape)
+
+
+@contextlib.contextmanager
+def nothing():
+    yield
+
+
+def haul(x, y, z=0.0, heading=0.0, slope=0.0, men=5, load=(0.2, 0.14, 0.11), tone='core3', water=True, behind=True, wear='loin', gap=0.16, pushers=0):
+    """A block on a sledge at (x, y) and the file of men who draw it uphill along `heading` (degrees, 0 east, 90
+    south), the leader with the rope over his shoulder; a man pours water before the runners."""
+    a = math.radians(heading)
+    c, s = math.cos(a), math.sin(a)
+    at = lambda u, v, w=0.0: (x + u * c - v * s, y + u * s + v * c, z + u * slope + w)  # noqa: E731
+    w, d, h = load
+    r = w * 0.66
+    for q in (-1, 1):
+        tube([at(-r, q * d * 0.52, 0.016), at(r * 0.8, q * d * 0.52, 0.016), at(r * 1.35, q * d * 0.52, 0.05)], 0.014, 'wood', n=5)
+    for t in (-0.7, 0.6):
+        rod(at(r * t, -d * 0.6, 0.034), at(r * t, d * 0.6, 0.034), 0.011, 'wood')
+    st = Stones((tone,), f'haul{x:.2f}{y:.2f}')
+    pts = [at(u * w / 2, v * d / 2, zz) for zz in (0.042, 0.042 + h) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    st.lump(pts)
+    st.lay()
+    for t in (-0.24, 0.26):
+        tube([at(w * t, -d * 0.52, 0.03), at(w * t, -d * 0.52, 0.045 + h), at(w * t, d * 0.52, 0.045 + h), at(w * t, d * 0.52, 0.03)], 0.006, 'rope', n=4)
+    with working():
+        first = r * 1.35 + 0.24
+        for i in range(men):
+            px, py, pz = at(first + gap * i, 0.032 if i % 2 else -0.032)
+            person(px, py, 'pull', heading, wear=wear, phase=(i * 0.37) % 1, z=pz)
+        tube([at(r * 1.2, 0, 0.05), at(first, 0, 0.17), at(first + gap * (men - 0.6), 0, 0.225)], 0.0055, 'rope', n=5)
+        if water:
+            px, py, pz = at(r * 1.35 + 0.1, -d * 0.5 - 0.13)
+            person(px, py, 'pour', heading + 90, z=pz, holds='jar', wear=wear)
+        if behind:
+            px, py, pz = at(-r - 0.13, 0.02)
+            person(px, py, 'lever', heading, z=pz, wear=wear)
+
+
+def pegs(x0, y0, x1, y1, step=0.6, h=0.1, z=0.0):
+    """Pegs and a cord round a rectangle; the cord hangs a little and one peg leans."""
+    chance = rng(f'pegs{x0:.2f}{y0:.2f}')
+    pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    line = []
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        n = max(1, round(math.hypot(bx - ax, by - ay) / step))
+        for i in range(n):
+            px, py = ax + (bx - ax) * i / n, ay + (by - ay) * i / n
+            q = (px + chance.uniform(-.02, .02), py + chance.uniform(-.01, .01), z + h * chance.uniform(0.85, 1.15))
+            rod((px, py, z), q, 0.012, 'woodup')
+            line.append((q[0], q[1], q[2] - 0.02))
+    line.append(line[0])
+    full = []
+    for p, q in zip(line, line[1:]):
+        full += [p, tuple((p[k] + q[k]) / 2 - (0.018 if k == 2 else 0) for k in range(3))]
+    tube(full + [line[-1]], 0.0055, 'linen', n=4)
+
+
+def tools(x, y, salt=0):
+    """What masons leave lying: a maul, a set square of wood, a coil of rope, a jar of water."""
+    chance = rng(f'tools{x:.2f}{y:.2f}{salt}')
+    rope_coil(x, y, 0.05, 2)
+    jar(x + 0.13, y - 0.03, 0.9)
+    a = chance.uniform(0, 3)
+    rod((x + 0.02, y + 0.1, 0.012), (x + 0.02 + 0.16 * math.cos(a), y + 0.1 + 0.05 * math.sin(a), 0.012), 0.009, 'wood')
+    rod((x + 0.1, y + 0.09, 0.02), (x + 0.15, y + 0.11, 0.02), 0.022, 'woodpale')
+
+
+def poles(x0, x1, y, h, lifts=2, salt=0, z=0.0, deep=0.1):
+    """A scaffold of thin poles tied with cord before a south wall at y."""
+    chance = rng(f'poles{x0:.2f}{y:.2f}{salt}')
+    n = max(2, round((x1 - x0) / 0.42) + 1)
+    for i in range(n):
+        px = x0 + (x1 - x0) * i / (n - 1)
+        rod((px, y + deep, z), (px + chance.uniform(-.02, .02), y + deep, z + h * chance.uniform(1.04, 1.16)), 0.012, 'woodup')
+    for k in range(1, lifts + 1):
+        zz = z + h * k / lifts - 0.03
+        rod((x0 - 0.06, y + deep + 0.012, zz + chance.uniform(-.01, .01)), (x1 + 0.06, y + deep + 0.012, zz + chance.uniform(-.01, .01)), 0.01, 'wood')
+        for i in range(n):
+            px = x0 + (x1 - x0) * i / (n - 1)
+            rod((px + 0.012, y + 0.0, zz + 0.012), (px + 0.012, y + deep + 0.05, zz + 0.012), 0.009, 'wood')
+        box(x0 + 0.02, y + 0.012, x1 - x0 - 0.04, deep * 0.72, 0.01, 'woodpale', z=zz + 0.02, bevel=0)

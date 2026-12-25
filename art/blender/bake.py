@@ -99,8 +99,9 @@ def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood', 'front'
     tmp = tempfile.mkdtemp(prefix='nile')
     things = stage.everything()
     if 'body' in only:
-        ground.visible_camera = False
+        ground.visible_camera = ground.is_holdout = bool(stage.now.pits)     # the ground hides what lies under it, and is not seen
         stage.shoot(os.path.join(tmp, 'body.png'), samples)
+        ground.is_holdout = False
         out['body'] = Image.open(os.path.join(tmp, 'body.png')).convert('RGBA')
     if 'shadow' in only:
         ground.visible_camera, ground.is_shadow_catcher = True, True

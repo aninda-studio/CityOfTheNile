@@ -145,23 +145,242 @@ Worked out from the sun's path for about 2500 BC; the difference from today is u
 
 ## 2. Heat
 
-- *Comparison*, Upper Egypt 1870s: the house terrace is open to the north; in summer people take the noon sleep there in its shade with the north wind, and sleep there at night. [10]
-- *Comparison*: on cargo boats people follow the shadow of the sail, or make a tent of rugs and the spare sail. [10]
-- *Comparison*, farmers' calendar: great heat from 26 May; thinnest clothing from 7 May; baths in the cold river agreeable from 12 June; extreme heat 27 July; end of the great heat 17 October. [9]
+The noon rest itself (who, where, posture) is in day-and-year.md 1.2; how far heat slows work and walking is in nature-in-numbers.md 1.9. Here: what else changes, and when to switch it on.
+
+### 2.1 When
+
+| | Memphis (m1, m3, m4, m5, m7) | Thebes, Nekhen (m2, m6, m8) |
+|---|---|---|
+| **Warm noon**, 30 °C and more | late April to mid-October, 11–17 h | late March to end of October, 10–18 h |
+| **Hot noon**, 35 °C and more | about every second day June to August, 12–16 h | mid-April to mid-October, 11–18 h |
+| **Warm night**, never under 22 °C | mid-June to mid-September | mid-May to end of September |
+
+Table: [1, inferred].
+
+- *Comparison*, the farmers' almanac: thinnest clothes from 7 May; hot season from 26 May; cold baths pleasant from 12 June; great heat 23 June to 27 July; evenings good for sitting out from 9 September; end of the great heat 17 October. [9]
+
+### 2.2 Where the shade lies
+
+Shade on the ground beside a house wall 3 m high, in metres. [own sum from the sun's path, latitude of Memphis; Thebes differs by less than 1 m in summer]
+
+| Season | Wall runs | 8 h | 10 h | 12 h | 14 h | 16 h |
+|---|---|---|---|---|---|---|
+| Midsummer (May–July) | north–south | 4.0 **west** side | 1.5 west | none | 1.5 **east** side | 4.0 east |
+| | east–west | 0.6 south | 0.1 | 0.3 north | 0.1 | 0.6 south |
+| March, September | north–south | 6.0 west | 2.0 west | none | 2.0 east | 6.0 east |
+| | east–west | 1.7 north, all day | | | | |
+| Midwinter | north–south | 12 west | 2.8 west | none | 2.8 east | 12 east |
+| | east–west | 9.0 north | 4.6 | 4.1 | 4.6 | 9.0 |
+
+- **So people move with the shade:** west side of the house until about 11, a roof, booth, tree or sail from 11 to 13, the east side from 13 h to evening. [own sum; the moving is a guess]
+- A sitting person needs 0.8 m of shade, a lying one 1 m along the wall. [guess]
+- **A date palm is a poor sunshade:** its shadow is hardly as broad as a man, and after a quarter of an hour the sun is on you again. [10, p. 139] A sycamore fig shades 15–20 m on every side of the trunk [18]: that is where men, cattle and stalls gather.
+- **Boats:** the crew follows the shadow of the sail round the deck, or stretches rugs and the spare sail as a tent. *Comparison.* [10, p. 108]
+
+### 2.3 Who does what at a hot noon
+
+| Who | What | From, to | Missions, mark |
+|---|---|---|---|
+| Field hands, dyke gangs, builders | Stop, eat, sleep in the shade | about 11–14 h | m1–m8, see day-and-year.md 1.2 |
+| Gardener | Waters **leeks at dawn, vines at evening**; nothing at noon | twice a day | m7 [11, p. 69]; m4–m8 [inferred] |
+| Weaver | Squats in a close room, "breatheth no air"; gives the doorkeeper bread to be let out into the daylight; on days without weaving picks lotus in the pond | all day | m7 [11, p. 70] |
+| Smith, potter, baker | Beside the fire in any season; the smith's fingers are "like crocodile hide" and he smells of fish-roe | morning best [guess] | m7 [11, p. 68] |
+| Schoolboys | "Midday is announced"; out of school, "shouting joyously in the streets" | noon | m7 [11, p. 71] |
+| Sailors | Lie on deck asleep; river like "liquid tin", no breath of wind; the cook jumps into the water between tasks | noon, 43 °C, May | *Comparison*, near Esna [14, pp. 165–166] |
+| Townspeople | Sleep in house, stall or any shady spot; streets and market deserted until well into the afternoon | 12–15 h | *Comparison* [10, p. 159] |
+| People of rank | House, porch or garden shade; servants with fans; a **sunshade** carried over them out of doors | noon and on the road | m4–m8; texts after m8 [11, p. 210; 13, § 584] |
+| Girls, boys, men | Swim and splash by the bank | hot hours | *Comparison* [14, p. 131] |
+
+- **Shade is what everybody wants.** "Every man's wish is satisfied with a bed in the shade, behind a closed door." [11, p. 107] To be without shade is to be poor. [11, p. 102] The king is praised as "a cool lodge that letteth a man sleep unto daylight" and as "the shade of the season of Overflowing for cooling in summer" (m7). [11, p. 136]
+
+### 2.4 Work moves to the cool hours
+
+- **Harvest** (Upper Egypt, first half of April): seven to eight hours' reaping by day, home at sunset to eat and sleep a little, then seven more hours in the night. *Comparison.* [14, p. 151–152] Ancient pictures show reaping by day only (see work-steps.md); night reaping in the game is a [guess], and only near full moon.
+- **Order of a hot day** (m1–m8): out before sunrise; heavy work until about 10–11 h; rest; light work in the shade from 14 h (mending, plaiting, sorting); heavy work again from about 16 h to dark. [inferred from 1, 10, 14]
+- **An expedition in the hot season is unusual enough to boast about.** Harurre led men to Sinai in the "evil summer-season": "the highlands are hot in summer, and the mountains brand the skin"; yet he lost none (m7). [12, §§ 733–738]
+
+### 2.5 Clothes and heads
+
+- **Off, not on.** For work in the field after the flood, "none that goeth clad is clad": those who wear clothes take them off (hymn, m7–m8). [11, p. 147] Boys work naked, men in a kilt or loincloth.
+- *Comparison*: the ploughman of the 1870s bareheaded but for a skull-cap, naked but for a loincloth. [10, pp. 129–130] Others kept a wide brown wool shirt on even in summer. [10, p. 18] Do not use that shirt: cloth in ancient Egypt is linen. [21]
+- Head cloths, white cloths over the hair for dusty work, sandals and sunshades by period: see visual/people-animals.md and ranks.md. A cloth over head and neck may be worn wet. [guess]
+
+### 2.6 Water: drinking and cooling
+
+- **How much:** on a desert march c. 2000 BC each man got two jars of water and twenty loaves a day, carried a leather bottle on a pole, and the way had wells dug along it (twelve and more). [12, §§ 430–431] At work in the heat a man drinks at least every hour. [guess]
+- **Jars that sweat.** Water in an unglazed jar seeps through and dries off the wall. At a noon of 40 °C in dry Theban air it can cool to about 22 °C, at Memphis (34 °C) to about 21 °C, never below. [1, inferred, own sum of the wet-bulb heat] So: the jar stands **in the shade, in the wind**, on a ring or stand; its lower half is dark with damp; a wet patch and a little green lie under it. [inferred; the green is a guess]
+- *Comparison*: jars made in February cool best. [9, p. 72] In winter people change to jars that do not sweat, because the water gets too cold. [15, pp. 163–164]
+- **The well, shaduf or landing with a tree is the noon meeting place:** people, cattle and birds gather in its shade. *Comparison.* [10, p. 137]
+
+### 2.7 Sleeping
+
+- *Comparison*: from spring to autumn people leave the dark rooms and sleep on terrace, roof, in the yard or outside; they go back inside about 26–28 October. [10, pp. 44–48; 9; 15, pp. 37–38] On river boats men sleep on the open deck in a cloak. [10, p. 116]
+- For ancient Egypt sleeping on the roof is not proven (day-and-year.md 1.18). Show mats in the yard, under a booth, at the door, on the dyke, on deck. [guess]
+
+### 2.8 Beasts and birds
+
+- At a hot noon birds are hidden and silent. *Comparison.* [10, p. 149] Cattle, sheep, goats and donkeys stand or lie in the shade nose to tail, chew, and are watered before and after. [guess] Numbers: animals-kept.md, birds.md.
+- Hot dry wind and heat exhaust beasts as they do plants. *Comparison.* [17]
+
+### 2.9 When heat makes people ill
+
+- **Signs** (a doctor in Upper Egypt): faintness, headache, racing pulse, sleepiness, great weakness; sometimes instant death. *Comparison.* [10, pp. 222–223]
+- **Thirst in the desert:** "I fell down for thirst, I was parched, my throat burned, and I said: This is the taste of death." Herdsmen give him water and boiled milk (Sinuhe, m7). [11, p. 17]
+- **On the dyke:** a poem speaks of "the weary ones which die upon the dyke without a survivor", taken by the flood "and likewise the heat of the sun" (m7). [11, p. 88]
+- **At harvest** the hard work, the heat and eating green corn bring a season of sickness, mid-April. *Comparison.* [14, pp. 157–158]
+- **In the game:** a worker with no water for two hours at 38 °C and more slows to half, squats, then sits with the head down; two others lead him to shade and pour water over his head. Recovers in an hour or two. [guess]
 
 ## 3. Cold mornings and winter
 
-- *Comparison*, farmers' calendar: 10 October warmer clothing; 28 October no more sleeping in the open; 5 November the cold at the end of the night does harm; 21 December the breath shows as vapour; 26 December intense cold begins; 15 January season of frost; 2 February end of the great cold. [9]
-- *Comparison*, Upper Egypt 1870s: in winter a man wraps only head and neck, his legs stay bare; a mantle of wool is drawn over the head; in the morning people warm their stiff limbs in a sunny, sheltered corner of the terrace; in the evening they sit round an open pan of embers in a ground-floor room. [10]
+### 3.1 When
+
+| | Memphis | Thebes, Nekhen |
+|---|---|---|
+| **Cold dawn**, 10 °C or less at sunrise | mid-December to end of February, most mornings | end of November to end of February, most mornings |
+| **Sharp dawn**, 5 °C or less | one or two mornings a winter | about one January morning in five [guess]; 2 °C one night in twenty |
+| Warm enough to throw off the wrap | from about 9–10 h | from about 9 h (18 °C at 11 h in January) |
+
+Table: [1, inferred], except where marked.
+
+- The day itself is mild: 19–24 °C at 14 h. Winter is a matter of **nights and the first two hours of light**. [1, inferred]
+- *Comparison*, the farmers' almanac (Cairo) and a doctor's calendar (Upper Egypt): warmer clothes from 10 October; indoors again 26–28 October; the cold at the end of the night does harm from 5 November; woollen clothes 26 November; hot food 9 December; season of colds and coughs from 12 December; **one sees the breath from 21 December**; hard cold from 26 December, frost and ice possible about 15 January; great cold over 2–13 February; "old folks' cold", a last week of it, 10–16 March. [9; 10, pp. 131–133]
+- **Breath shows** as a small cloud at the mouth of people and beasts while the air is at about 10 °C or less and damp: dawn to about 8–9 h, late December to early February; most over the wet fields and the river. [9; the limit is a guess]
+
+### 3.2 Wraps: which cloth, which colour
+
+| Who, when | What | Mark |
+|---|---|---|
+| King and great men, m3 | Thick cloak from chin to shin, one edge crossing the body, plain or with a zigzag border | ivory figures, see visual/people-animals.md |
+| A dead person wrapped for the grave, m3 | **Wool blanket** (First Dynasty) | [21] |
+| Ordinary people, m1–m8 | A second length of **plain linen**, undyed cream to white, round shoulders and chest; fringe on one edge | [guess] |
+| Workmen and herdsmen, m1–m8 | A reed mat over the back, or a sheepskin or goatskin | [guess] |
+| Town houses after m8 | Balls of spun wool lie among the finds (Amarna) | [21] |
+| 5th century BC, a traveller's report | White woollen cloaks over fringed linen | [21] |
+| Upper Egypt, 1870s | Mantle or wrapper of black, white or striped **wool**, drawn over the head; only head and neck are wrapped, **the legs stay bare**; by day the same cloth is cushion, sunshade and sack | *Comparison* [10, pp. 18–19] |
+
+- So: at dawn from December to February every second or third grown person wears a cloth over the shoulders, elbows tucked in, hands under it; feet and shins bare; small children share the mother's cloth. Off by 9–10 h, then tied round the hips or laid on the donkey. [10, inferred; the share is a guess]
+
+### 3.3 Sitting in the sun
+
+- The king is "like a corner warm and dry in time of winter" (m7). [11, p. 136] That is the picture to draw: **a corner of two walls open to south and east**, out of the wind.
+- In winter the sun lies all day on the **south** side of an east–west wall (its shade falls north, 4–9 m). [own sum, table 2.2] There sit old people, children, dogs and those with light hand work, from half an hour after sunrise to about 10 h. [10, inferred]
+- *Comparison*: in the morning people warm "limbs stiffened with the morning frost" in a sunny, sheltered corner of the terrace. [10, p. 48]
+- After a storm the sky "warmeth all that are cold" (m7). [11, p. 126]
+
+### 3.4 Fire
+
+- **Evening:** a pan of embers in a closed ground-floor room, people round it, then sleep under a coverlet on a mat by the wall. *Comparison.* [10, pp. 44–45, 130] In Cairo a pan of charcoal. *Comparison.* [15, p. 155] Farm families slept on the flat top of the oven, lit from below. *Comparison.* [15, p. 40]
+- For m1–m8: people sleep round the hearth or in the oven's warm corner, door shut with a mat; a low red glow in the doorway after dark; smoke thickest at dawn and dusk. [10, 15, inferred]
+- Outdoors: watchmen on the dyke, herdsmen and boat crews keep a small fire of reeds, straw or dung cakes. Crews go ashore in the evening and cook with dry reeds. *Comparison.* [10, p. 116]
+
+### 3.5 The day starts later and shorter
+
+- Sunrise 6:44–6:54 in midwinter against 4:57–5:07 at midsummer: ten to ten and a half hours of light against fourteen. [table 1.8] So the noon rest shrinks to a meal, under an hour. [day-and-year.md 1.1]
+- **First hour slow:** people come out wrapped, stamp, blow on their hands, wait for the dew to dry; reaping of flax, wading and brick mixing start when the sun is well up, about 8–9 h. [guess]
+- Work does not stop for winter: a priest must work in the canal "whether it be winter or summer, whether the sky be windy or rainy" (after m8). [11, p. 197]
+- **What winter work is:** late sowing to about mid-December, then weeding, canals and dykes, building, quarrying, pasture. *Comparison*: sowing ends in December. [9, p. 74 f.; see day-and-year.md 3]
+
+### 3.6 Beasts
+
+- Cattle spend the night in the stall with the man who minds them (tale, after m8). [11, p. 151] In winter lambs are born (13 December and 10 February, *comparison*). [9; 10, p. 132]
+- Flies are gone from 5 December, mosquitoes from 7–11 December, snakes and lizards lie hidden from 23 November to about 22 February. *Comparison.* [9; 10, p. 132]
 
 ## 4. Wind
 
-- *Comparison*, farmers' calendar: 24 March the north winds begin to blow; 31 May they blow regularly; 13 July steady north-west winds; 27 August winds change; in December the north wind grows weaker and the south wind more frequent; 12 January strong gales; 23 February gusts; 17 March dusty winds and whirls. [9]
-- *Comparison*: the hot wind is "a fog of small dust"; it scorches blossoms; people grow weary only after three to five days of it. [9]
+### 4.1 The north wind, loved
+
+- What a man asks for after death, beside bread and beer: "to breathe the sweet north wind" (statue of Senenmut, m8). [22, § 353]
+- A girl's song: "Pleasant is the channel… at the cooling of the north wind, the beautiful place where I walk about." (after m8) [11, p. 249]
+- "As when one sitteth under the sail on a windy day", "as when one sitteth on the shore of drunkenness" (a feast on the river bank): pictures of ease (m7). [11, p. 91]
+- When the world goes wrong, "the south wind will drive away the north wind" (m7). [11, p. 113]
+- **Where people go for it:** river bank, mouth of a lane open to the north, roof edge, stern of a boat; from about 10 h, and again in the two hours before sunset. [1, 10, inferred]
+- *Comparison*, farmers' almanac: north winds return 24 March, blow regularly from 31 May, steady from the north-west from 13 July, change about 27 August; "good to take the air in the evenings" from 9 September; weak in December, when the south wind is more frequent. [9]
+
+### 4.2 Doors, openings, smoke
+
+- **Wind hoods on the roof**, open to the north, lead the breeze into the room below. *Comparison*: a sloping board shed on the roof, Cairo and Upper Egypt. [15, p. 38; 10, pp. 8–9] Ancient houses carried them too, often two (m8). [16, p. 279] For m1–m7 there is no picture of one: use small high slits. [guess]
+- In summer the door stands open by night and is hung with a mat by day; in winter and in dust it is shut and the openings are stopped with rag or straw. [guess]
+- Ovens and kilns stand where the **south** side is free: smoke lies almost flat to the south from about 10 h, straight up at dawn. Length and height: nature-in-numbers.md 7.3. [1, inferred]
+- **Fire:** a house or stack that burns throws sparks south; the houses south of it are in danger first; people pull down mats and roofs there, and carry water in jars from the river. Most fires with the dust winds of March to May. [guess]
+
+### 4.3 Winnowing waits for the breeze
+
+- Threshed grain lies in heaps until there is wind. *Comparison*: tossed with a wooden fork, later sieved; palm branches laid over the clean heap so that nothing blows away; the heap stays on the floor overnight. [16, pp. 172–173]
+- **Hours fit for it** (north wind of 3 m/s or more, table 1.2): Thebes 4.6–4.9 hours a day from April to June, about 10–16 h; Memphis 8–10 hours, from late morning into the evening. [1, inferred] On one Theban day in ten, none. [1]
+- Under 2 m/s the tossers stop, squat by the heap and drink; over 8 m/s they stop too and cover the grain with mats. [guess]
+- **They stand side by side across the wind**, toss 1–2 m high; the grain drops at their feet; the chaff flies **south**, 1–5 m, a pale yellow veil, and lies there as a long low bank. [guess; the wind 1]
+- Months: April–May (*comparison*: threshing and winnowing in Bashans, 9 May–7 June, "north winds chiefly"). [9, p. 78] Missions m1–m8.
+
+### 4.4 Boats
+
+- **Up (south): sail.** Down (north): mast and sail down, oars and stream. A boat that goes south without wind must be towed. Speeds and rule: nature-in-numbers.md 6.
+- When the wind comes up (10–11 h at Thebes, 8 h at Memphis) the moored boats hoist sail one after another; when it dies (17 h in winter, 19 h in summer; Memphis 21 h) they come to the bank and tie up. [1, inferred]
+- Squalls: one man always holds the sheet, ready to let the sail fly. *Comparison.* [15, p. 343]
+- Calms: in winter and early summer boats lie at the bank for days, even weeks, waiting for wind. *Comparison.* [10, pp. 113–114]
+- High-water nights with a moon: the boats go on, drifting north with songs. *Comparison.* [10, p. 113]
+
+### 4.5 The hot dust wind
+
+What it is, when, hour by hour: 1.5 and 1.6. What people do:
+
+| Stage | People | Beasts | Boats |
+|---|---|---|---|
+| **Dawn**: dull grey sky, dead calm | Look at the sky; field hands still go out; old people heavy-headed | Uneasy, noses to the south [guess] | Stay tied up [guess] |
+| **8–10 h**: haze, wind from the south | Winnowing stops, heaps covered with mats and branches; shop awnings and mats taken in; water jars covered [guess] | Herds driven to the lee of trees, walls, dyke [guess] | Those under way run for the bank; sail down, second rope out [guess] |
+| **11–17 h**: sun a dull disc, sight 1–6 km | **Indoors in the dark**, lying on mats; whoever must be out wraps head and mouth, walks bent, back to the wind when he stops; travellers camp | Stand tail to the wind, heads low, close together; donkeys lie down [guess] | A storm of this kind sank a boat and killed men (June 1866) [14] |
+| **18–20 h**: wind swings west, then north | "The north wind sprang up… and revived us": doors open, all come out | Led to water | – |
+| **Next morning**: clear, cool | Sweep steps, shake mats, skim jars, dig out canal mouths and paths, tie down roofs | – | Go on |
+
+People, *comparison*: [14, pp. 144–145, 151, 170–173; 10, pp. 222–223]; the rest of that column is a guess where the sources are silent.
+
+- A hot wind makes people listless rather than ill: "weary only after three to five days". [9, p. 97] "No one ever died of the wind alone, except the rats"; without water men die sooner. *Comparison.* [14, p. 267]
+- Everything is gritty, eyes sore; eye disease grows in July. *Comparison.* [14, p. 151; 9]
+- **An Egyptian picture of it** (m7): "The sun is veiled and will not shine… none will live when the storm veileth it… None will know that it is midday, and his shadow will not be distinguished… he is in the sky like the moon." [11, pp. 113–114] So: grey-yellow light, **no shadows**, the sun a pale disc one can look at.
+- A good lord is "a mountain that keepeth back the storm-blast, when the sky is in riot" (m7). [11, p. 136] People shelter behind walls and hills, not in the open.
+- In July and August hot storms may also come at night at Thebes, with dust, until about midnight. *Comparison.* [14, p. 187]
+- Dust whirls (1.7): children run after or away from them; the talk is of a spirit in the whirl (*comparison*: people of Cairo called out charms at it). [15, p. 232]
+
 
 ## 5. Rain, mist and dew
 
-- *Comparison*, farmers' calendar: dew begins 16 September; mist and fog from 25 October; the season for rain begins 18 November and ends 8 April. [9]
+### 5.1 Rain: how rare
+
+- Showers a year in the game: north 5–8 in m1–m3, 3–4 in m4–m5, 2–3 in m7; south 1–3 in m2, one in some years in m6 and m8. (From table 1.4 and nature-in-numbers.md 7.7; the numbers are chosen.) [inferred]
+- Months: north December to March; south October, January, May. [1, inferred]
+- **People stare at it.** At Thebes in May 1864 a gentle rain of one whole day "wet all the desert": "rain in summer-time was quite a terror", the anger of God. *Comparison.* [14, p. 173] A February storm there: a whole day's rain with a gale from the south and drifting sand. *Comparison.* [14, pp. 119–120]
+- For the Egyptians rain in the desert is "his dew that falleth from heaven", a Nile in the sky (hymn). [11, p. 146]
+- **Cloudburst in the desert** (c. 1990 BC, day 23 of the second month of flood): a quarry gang at Hammamat sees rain; "the highland was made a lake"; afterwards a well ten cubits square is found full to the brim; it is told as a wonder of the god. [12, §§ 450–451]
+
+### 5.2 What rain does to a mud town
+
+- *Comparison*, a town of unburnt brick on the Red Sea, about one such storm a winter: flat roofs give way "like sugar"; water makes a hole through the ceiling; in a short time room, terrace and yard are a pond; the streets are pools and streams that eat the foot of the walls; **some houses fall at once, some a few days later**. [10, p. 231] A heavy rain of some length would turn an Upper Egyptian town "into a ruinous heap". [10, p. 7]
+- How much water a mud wall and a standing flood bear: engineering.md 1.6.
+- Stores: open heaps on the threshing floor, brick rows laid out to dry, salt, bread and reed mats suffer first. Bricks not yet dry melt at the edges and must be made again. [guess]
+
+| Rain | Who does what | How long |
+|---|---|---|
+| First drops, wind, dark sky | Everyone looks up; women snatch bread, flax and clothes from roof and yard; men drag mats and hides over grain and bricks | 5 minutes |
+| Shower | People stand in doorways, under booths and trees; children run in it; potters and brickmakers curse; cattle turn their tails to it | 10–60 minutes |
+| Cloudburst, once in some years | All hands: earth dams at the doorstep, a drain scratched along the lane, jars under the holes in the roof | 1–3 hours |
+| Afterwards | All go to look at the water in the desert valley, bathe, carry the sweet water home in jars and skins | same day [10, pp. 230–231] |
+| Next days | Roof and wall foot plastered again with mud and chaff; fallen corners rebuilt; tools dried in the sun | 2–10 days |
+
+Table: *comparison* and [guess].
+
+- Washed-out paths, black wet ground for one day, dust-free air, plants shining. Feet leave deep prints; clay sticks to them. [guess]
+- **The desert turns green:** herbs and bushes sprout in every hollow a few weeks after winter rain, from January; best from February to April, burnt up by summer; herds go there. *Comparison.* [10, p. 241] Strongest in m1–m3.
+
+### 5.3 Dew
+
+- Begins 16 September, grows until December. *Comparison.* [9] Dew matters more to the farmer than rain. [17]
+- **Who uses it:** reapers cut over-ripe corn and pulses in the wet dawn, because dry ears spill; threshers wait 1–2 hours after sunrise until straw is dry and brittle. *Comparison.* [17]
+- **What one sees:** dark foot trails across silver-green fields, wet hems and shins, drops on spider threads, dust laid; drum skins and mats slack and damp by the night fire. [10, p. 267; the rest a guess]
+
+### 5.4 Mist
+
+- *Comparison*: mists begin 25 October; "vapours rise from the soil" 18 December. [9; 10, p. 132] When and how thick: 1.3.
+- Mist lies in the low basins; the town on the bank, palm crowns and dykes stand out of it. In the fields one sees 50–200 m (10–40 tiles). [1.3, inferred]
+- Boats wait at the bank or move at half speed, men at the bow calling and sounding with a pole. Herds go out late, bells there are none; herdsmen call. Work in the fields starts when one can see the far end of the plot, about 8 h. [guess]
 
 ## 6. The river's year
 

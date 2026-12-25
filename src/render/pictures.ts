@@ -34,10 +34,31 @@ export type Cell = readonly [sx: number, sy: number, x: number, y: number, w: nu
 /** Where smoke rises while the place is busy: tiles from the footprint's corner, `z` upwards; and how thick it is. */
 export type SmokePoint = readonly [x: number, y: number, z: number, size: number];
 
+/**
+ * Where somebody stands or works: tiles from the footprint's corner (`z` up), the way they face in degrees
+ * (0 east, 90 south), the act, who it is, and what is held ("" for nothing).
+ */
+export type FolkPlace = readonly [
+  x: number,
+  y: number,
+  z: number,
+  face: number,
+  act: string,
+  who: string,
+  thing: string,
+];
+
 export interface Look {
   b: Readonly<Partial<Record<PictureState, Box>>>;
   low?: Readonly<Record<string, Cell>>;
   low2?: Readonly<Record<string, Cell>>;
+  /** How far south each point of the picture stands (docs/design/notes/living-town.md, Contract 1), by state. */
+  front?: Readonly<Partial<Record<PictureState, Cell>>>;
+  /** Places for people and beasts while the place is busy, and on its building site. */
+  folk?: readonly FolkPlace[];
+  folkSite?: Readonly<Partial<Record<PictureState, readonly FolkPlace[]>>>;
+  /** Middles of the sills, the main door first: tiles from the footprint's corner. */
+  doors?: readonly (readonly [x: number, y: number])[];
   smoke: readonly SmokePoint[];
   /** Changes when the pictures change. */
   v: string;
@@ -91,6 +112,8 @@ export interface LookFiles {
   /** The sheet with the shadows and flood strips of the idle and the busy look, and that of the others. */
   readonly low: string | null;
   readonly low2: string | null;
+  /** The sheet that says what stands in front of what. */
+  readonly front: string | null;
 }
 
 function filesOf(name: string, tag: string, drawing: Drawing, look: Look): LookFiles {
@@ -106,6 +129,7 @@ function filesOf(name: string, tag: string, drawing: Drawing, look: Look): LookF
     body,
     low: look.low ? address('-low') : null,
     low2: look.low2 ? address('-low2') : null,
+    front: look.front ? address('-front') : null,
   };
 }
 

@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// What the living town (src/life/) tells the rest of the program: who is in sight, how each of them
+// stands and moves at this moment, what the weather is, and who somebody is when the player taps them.
+// This file is the contract between the lives and the scene that draws them (docs/design/notes/
+// living-town.md, Contracts 3 and 4). Nothing here draws, and nothing here changes the state of the game.
+import type { SetName } from '../art/live-types';
+import type { GameState, SimContext } from '../core/types';
+
+export type { SetName } from '../art/live-types';
+
+/** The part of the map in sight, in tiles, and the size of a tile on the screen in device pixels. */
+export interface LifeView {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  tile: number;
+}
+
+/** One act of a body, looked up by its name once (ids.ts). See `ActEntry` in src/art/live-types.ts. */
+export interface ActRef {
+  readonly name: string;
+  readonly at: number;
+  readonly moments: number;
+  readonly stride: number;
+  readonly ms: number;
+  readonly once: boolean;
+}
+
+/** One body, load or tool, looked up by its name once (ids.ts). */
+export interface BodyRef {
+  readonly set: SetName;
+  readonly name: string;
+  /** Its running number among all bodies of all sets, for sorting. */
+  readonly slot: number;
+  readonly rig: string;
+  readonly bones: number;
+  readonly acts: Readonly<Record<string, ActRef>>;
+  /** Length, breadth and height in tiles, at size 1. */
+  readonly box: readonly [number, number, number];
+}
+
+/**
+ * Somebody in sight: all that the scene needs in order to draw them. The scene draws a figure whose feet
+ * stand at (x, y) and are `z` above the ground (a bird on the wing, a man on a roof).
+ */
+export interface Figure {
+  body: BodyRef;
+  /** What it bears and what it works with. */
+  load: BodyRef | null;
+  tool: BodyRef | null;
+  x: number;
+  y: number;
+  z: number;
+  /** The way it faces, radians: 0 east, turning towards the south. */
+  heading: number;
+  /** Nose up, and right side down, radians: a boat on the waves, a bird in a turn. */
+  pitch: number;
+  roll: number;
+  /** Its own size: 1 is the model's. */
+  size: number;
+  /** What it does now, and the point in that act's cycle, 0 to 1. */
+  act: ActRef;
+  phase: number;
+  /** What it did before, and how much of that is still seen: 1 at the change, 0 a third of a second later. */
+  from: ActRef;
+  fromPhase: number;
+  mix: number;
+  /**
+   * Its four colours, 0xrrggbb. People: skin, hair, cloth, trim. Beasts: coat, second colour, horn or beak,
+   * and one that each body uses in its own way.
+   */
+  colours: [number, number, number, number];
+  /** How much of the coat is patched with the second colour (0 to 1), and which patches these are. */
+  pied: number;
+  seed: number;
+  /** How deep it stands or lies in water, in tiles: what is below the surface is dimly seen, or not at all. */
+  sunk: number;
+  /** For a tap and for the card. 0 when it is nobody in particular. */
+  who: number;
+}
+
+/** Marks that the living leave for a moment on water and ground. */
+export type TraceKind = 'ring' | 'wake' | 'splash' | 'dust' | 'print';
+
+export interface Trace {
+  kind: TraceKind;
+  x: number;
+  y: number;
+  /** Radius in tiles when it is at its largest. */
+  size: number;
+  heading: number;
+  /** 0 when it has just come, 1 when it is gone. */
+  age: number;
+  strength: number;
+}
+
+/** The weather, the same for everything that moves. */
+export interface Weather {
+  /** Wind: 0 still, 1 a fresh breeze, 1.6 a gale, gusts included; and the direction it blows towards, radians. */
+  wind: number;
+  heading: number;
+  /** Felt warmth: -1 a cold winter morning, 0 mild, 1 the hottest day. */
+  heat: number;
+  /** 0 to 1 each. */
+  dust: number;
+  mist: number;
+  rain: number;
+  cloud: number;
+}
+
+/** A piece of text for the player: a key of the text tables and what goes into its gaps. */
+export interface Words {
+  key: string;
+  args?: Readonly<Record<string, string | number>>;
+}
+
+/** Who somebody is, for the card that opens when the player taps them. */
+export interface BeingCard {
+  who: number;
+  set: SetName;
+  /** What it is, as the notes know it: `ox`, `ibis`; for people their trade. */
+  kind: string;
+  /** "A long-horned cow", "Nofret, weaver". */
+  title: Words;
+  /** Age, whose it is, whom it lives with: one short sentence each. */
+  lines: readonly Words[];
+  /** What it is doing now, and why. */
+  doing: Words;
+  /** What is known of such a one from the time, with the sources it rests on (ids in src/content/sources.ts). */
+  note: Words | null;
+  sources: readonly string[];
+}
+
+/** How many figures there may be: what the player chose, or what this device can draw. */
+export type Crowd = 'all' | 'fewer' | 'few' | 'none';
+
+export interface Life {
+  /**
+   * Lets everybody live on. `seconds` is the town's own time that has passed: real time, faster at higher
+   * speeds, 0 while the game is paused. Then `figures` and `traces` hold who and what is in sight.
+   */
+  update(state: GameState, ctx: SimContext, view: LifeView, seconds: number): void;
+  /** Who is in sight now, in no particular order. The list and its items are used again next time: do not keep them. */
+  readonly figures: readonly Figure[];
+  readonly count: number;
+  readonly traces: readonly Trace[];
+  readonly traceCount: number;
+  readonly weather: Weather;
+  crowd: Crowd;
+  /** The one nearest to a point of the picture (a height is seen 0.78 of its measure further up), within `reach` tiles; 0 for nobody. */
+  at(x: number, y: number, reach: number): number;
+  /** Where somebody is now, for a mark that goes with them; null when they are gone. */
+  where(who: number): { x: number; y: number; z: number } | null;
+  describe(who: number): BeingCard | null;
+  /** How much each quarter of a tile is trodden, 0 to 255, four by four to a tile; `rev` rises when it has changed enough to be painted anew. */
+  readonly footfall: { cells: Uint8Array; rev: number };
+  /** Forgets everybody: another game is shown. */
+  reset(): void;
+}

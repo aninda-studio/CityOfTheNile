@@ -112,33 +112,39 @@ lit by the graphics chip while the game runs; whatever stands still is a picture
 fill a telephone's memory; pictures turn in jerks and blur when one looks closely; a body can have its own height, skin, hair, dress
 and step, darkens when it walks into the shade, throws its own true shadow, and wades to the knee.
 
-The kit makes the bodies (`art/blender/figures.py`) and writes four files, `people`, `beasts`, `boats`, `things`, each with its part in the list:
+The kit makes the bodies (`art/blender/figures.py`) and writes four files, `people`, `beasts`, `boats`, `things`, each with its part in the list `src/art/live.json`. The exact
+shape of the list is `src/art/live-types.ts`, which is the contract; in short (changed on 25 December: every skeleton has its own acts, for an ox does not walk like a goose):
 
 ```
-{ "v": 1, "sets": { "people": {
-  "file": "art/live/people.bin",
-  "reach": 1,                          positions are signed 16-bit shares of this many tiles
-  "bones": ["hips", "back", "chest", "head", "armL", "foreL", "handL", "armR", "foreR", "handR", "thighL", "shinL", "footL", "thighR", "shinR", "footR"],
-  "parts": ["skin", "hair", "cloth", "trim", "eye", …],          what a point belongs to; its colour comes from the figure
-  "vertices": [byte, count], "indices": [byte, count], "poses": [byte, rows],
-  "models": { "man": { "v": [first, count], "near": [first, count], "far": [first, count], "kind": "body" },
-              "jar-head": { …, "kind": "load" }, "hoe": { …, "kind": "tool" }, … },
-  "acts":   { "walk": { "row": 0, "frames": 16, "stride": 0.31 }, "hoe": { "row": 16, "frames": 16, "ms": 1500 }, … }
-}, "beasts": …, "boats": …, "things": … } }
+{ "v": 2, "sets": { "beasts": {
+  "file": "art/live/beasts.bin", "mark": "1a2b3c4d",
+  "reach": 2,                          places of points are signed 16-bit shares of this many tiles
+  "points": [byte, count], "indices": [byte, count], "poses": [byte, texels],
+  "colours": ["#2b2019", …],           for the parts from the fourth on; parts 0 to 3 take the figure's own four colours
+  "rigs":   { "ox": { "bones": ["root", "chest", …], "acts": { "walk": [at, 12, 0.55, 0, 0], "graze": [at, 6, 0, 2400, 0], … } }, … },
+  "models": { "ox": { "rig": "ox", "kind": "body", "near": [first point, points, first index, indices], "far": […], "box": [length, breadth, height] }, … }
+}, "people": …, "boats": …, "things": … } }
 ```
 
-- **A point** is 16 bytes, little end first: x, y, z and a spare as signed 16-bit shares of `reach`; the normal as three signed bytes and the
+An act is `[first texel, moments, ground covered by one cycle in tiles, or 0, milliseconds of a cycle, or 0, 1 if done once and then held]`. Bodies of the same build share a skeleton (`man`, `worker`, `official` … on `adult`);
+a load or tool names the skeleton of its bearer, so a child's basket is a model of its own.
+
+- **A point** is 16 bytes, little end first: x, y, z as signed 16-bit shares of `reach` and, as a fourth, how far the wind moves it (0 nothing, 32767 a loose hem, a mane, the edge of a sail); the normal as three signed bytes and the
   shade that lies in the folds (0 dark to 127 open) as a fourth; then four bytes: first bone, second bone, weight of the first (0 to 255), part.
   Triangles are three unsigned 16-bit numbers counted from the model's first point, seen from outside in one sense of turning.
 - **Resting body:** x is the way it faces, y its right-hand side, z up, feet at (0, 0, 0); in tiles, a grown man 0.36 tall. In the world x runs
   east, y south; a heading `a` turns a point to `(x cos a - y sin a, x sin a + y cos a)`.
-- **A pose row** is one moment of one act: for each bone two texels of four 16-bit floats: a shift (x, y, z, 0) and a turning (qx, qy, qz, qw), so that a
+- **A moment** of an act is a row of texels: for each bone two texels of four 16-bit floats: a shift (x, y, z, 0) and a turning (qx, qy, qz, qw), so that a
   point goes from the resting body to `turn(q, p) + shift`, with `turn(q, p) = p + 2 q x (q x p + qw p)`. Neighbouring rows keep the sign of
   their turnings, so that a straight blend between them is right. After the last frame comes the first again.
 - **What is carried or worked with** is a model of kind `load` or `tool` in the same set: its points hang on a bone of the bearer in the resting body, so it is
   drawn with the bearer's own place, act and moment.
-- `near` has at most 700 triangles for a person or beast, 2,500 for a boat; `far` about 180. All four files together: at most 1.5 MB.
-- Colours of `parts` that belong to a person (skin, hair, cloth, trim) are given by the figure; the others stand in the list as `"colours"`.
+- `near` has at most 700 triangles for a person or beast, 2,500 for a boat; `far` about 180. Small birds and creatures need far fewer: what cannot be seen is not modelled. All four files together: at most 3 MB.
+- **Parts** 0 to 3 take the figure's own four colours (people: skin, hair, cloth, trim; beasts: coat, second colour, horn or beak, and one that each body uses in its own way); from 4 on they stand in the list as `"colours"`.
+  Coats that differ from beast to beast (pied cattle, goats, dogs) are part 0 throughout: the graphics chip lays patches of the second colour over it, by the figure's `pied` and `seed`. Marks that every one of a kind has (the ibis's black head, the plover's bib) are parts.
+
+- **More than one body for one kind.** A folded wing cannot be bent out of a spread one, so a bird has two bodies: `ibis` for the ground (`stand`, `walk`, `feed`, `preen`, `sleep`, `float` …) and `ibis-wing` for the air (`fly`, `glide`, `rise`,
+  `land`, and for some `soar`, `hover`, `dive`). `ids.ts` picks the body that has the act that is asked for. In the same way a beast that lies curled up may have `dog-curled`.
 
 Acts, the same words that `person()` in the kit takes as `pose`, with `phase` from 0 to 1 for the point in the cycle. `stride`: ground covered by one whole cycle,
 in tiles, for acts that move. `ms`: length of one cycle for acts that stay in place.
@@ -150,6 +156,8 @@ in tiles, for acts that move. `ms`: length of one cycle for acts that stay in pl
   `write`, `count`, `teach`, `tend` (physician), `watch` (guard), `cast` (net), `haul` (net), `spear`, `split` (fish), `cut` (reeds), `row`, `pole`, `steer`, `lay` (bricks), `lift`, `lever`, `polish`,
   `wrap` (a cloak held close in the cold), `cover` (face from dust), `shade` (hand over the eyes), `fan`.
 - An act the sheets show to be wrong is dropped; one they add is added here.
+- Beasts, by kind, as far as the kind does it. That move: `walk`, `trot`, `run`, `swim`, `wade`, `stalk`, `hop`, `crawl`, `plough`, `tread`, `pull`. In place: `stand`, `alert` (head up), `graze`, `browse`, `drink`, `feed`, `chew` (lying, cud), `lie`, `sleep`, `sit`, `scratch`, `shake`,
+  `sniff`, `dig`, `call` (bray, bleat, bark, boom), `wallow`, `bask`, `gape`, `yawn`, `groom`, `play`, `suckle`; birds besides: `preen`, `peck`, `probe`, `float`, `dabble`, `display`, `perch`. A kind has at least `stand`.
 
 Bodies: `man` (short wrap), `worker` (breech-cloth), `strips` (belt with hanging strips: boatmen, net-haulers), `elder`, `official` (long skirt), `noble` (wide stiff kilt, wig, collar), `priest` (shaven), `guard`, `stout`, `woman` (dress to the calf),
 `workwoman` (short wrap, head cloth), `lady` (fine dress, wig, collar), `crone`, `boy`, `girl`, `child` (under six), `cloaked` (cold mornings, the old); for missions 1 and 2 `early-man`, `early-woman`, `early-elder`, `early-boy`, `early-girl`; for mission 8 `net` (leather
@@ -160,59 +168,14 @@ with sail, oars and steering oars as bones of their own.
 
 Pure TypeScript without any drawing; it reads the state and the clock and keeps its own memory.
 
-```ts
-export interface LifeView { x0: number; y0: number; x1: number; y1: number; tile: number } // tiles in sight; pixels a tile
-export interface Figure {
-  /** Feet (or the boat's middle at the waterline), in tiles; z is height above the ground. */
-  x: number; y: number; z: number;
-  set: 'people' | 'beasts' | 'boats' | 'things';
-  /** Numbers of the model and the act in `live.json` (`ids.ts` turns names into numbers once). */
-  model: number; act: number;
-  /** What it bears and works with: numbers of models, or -1. */
-  load: number; tool: number;
-  /** The act before, its point in the cycle, and how much of it is still seen: 1 at the change, 0 a third of a second later. */
-  from: number; fromPhase: number; mix: number;
-  /** Its own size (1 is the model's), and its colours as 0xRRGGBB: skin, hair, cloth, trim. */
-  size: number; skin: number; hair: number; cloth: number; trim: number;
-  /** The way it faces, radians, 0 east, turning towards the south. */
-  heading: number;
-  /** 0..1, the point in the act's cycle. */
-  phase: number;
-  /** How deep it stands in water, in tiles; the scene hides that much of its foot. */
-  sunk: number;
-  /** For a tap and for the card: 0 when it is nobody in particular. */
-  person: number;
-}
-export interface Life {
-  /** `seconds` of the town's own time: real seconds times the game's speed; 0 while paused. */
-  update(state: GameState, ctx: SimContext, view: LifeView, seconds: number): void;
-  /** Who is in sight now. The list and its items are used again next time: do not keep them. */
-  readonly figures: readonly Figure[]; readonly count: number;
-  /** The person nearest to a point, within `reach` tiles. */
-  personAt(x: number, y: number, reach: number): number;
-  /** Who that is: name, age, household, trade, what they are doing and why, in text keys. */
-  describe(person: number, state: GameState, ctx: SimContext): PersonCard | null;
-  /** The weather now, the same for everything that moves. */
-  readonly weather: Weather;
-  /** How much each quarter of a tile is trodden, 0..255, four by four to a tile; `rev` rises when it has changed enough to be painted anew. */
-  readonly footfall: { cells: Uint8Array; rev: number };
-  reset(): void;
-}
-export interface Weather {
-  /** Wind: 0 still, 1 a fresh breeze, 1.6 a gale; direction in radians it blows towards. Gusts are in it. */
-  wind: number; heading: number;
-  /** Felt warmth: -1 a cold winter morning, 0 mild, 1 the hottest day. */
-  heat: number;
-  /** 0..1 each. */
-  dust: number; mist: number; rain: number; cloud: number;
-}
-```
+The interfaces `Life`, `LifeView`, `Figure`, `Trace`, `Weather`, `BeingCard` stand in `src/life/types.ts`, which is the contract. A figure names its body and acts by reference (`BodyRef`, `ActRef`), looked up once by name in
+`ids.ts`; an act or body that has not been made yet falls back (the act to `stand`; the body to nobody), so that lives can be written before every body is finished.
 
 Parts: `folk.ts` (households: who lives where, ages, names, trades, from the state and a fixed scatter of the home's
 number, so that nothing needs saving), `plan.ts` (a day's plan by trade, age, season, mission), `trades/` (the steps of
 each work), `places.ts` (doors, places, banks, wells, fields, shade), `ways.ts` (the way from place to place over the
 tiles: roads first, doors, no crops trodden, no water but fords and ferries; straightened), `walk.ts` (steering: pace,
-turning, giving way), `boats.ts`, `beasts.ts` (and birds), `weather.ts`,
+turning, giving way), `boats.ts`, `beasts/` (animals: `animals.md`), `weather.ts`,
 `errands.ts` (what each home needs fetched, from the rules' own reach), `happenings.ts` (feasts, burials, visits, newcomers, alarms and small scenes),
 `footfall.ts`, `index.ts`.
 

@@ -1,0 +1,489 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Trees and wild plants that stand on the land by themselves: one foot in one tile, crowns as wide as in life.
+
+What each looks like: docs/research/visual/land-plants.md, the section "The plants"."""
+import math
+
+import numpy as np
+
+from nile import *
+from nile import plants
+from nile.flesh import skin
+from nile.plants import GOLDEN, _chance, _unit, blades, stems
+
+X, Y = 0.5, 0.88                 # the foot: the middle of the tile, a little above its south edge
+TREE = dict(site=False, hurt=False, uneven=0)
+
+custom('barkgrey', base='#91887a', shade='#6c6459', light='#afa798', bump=1.0, fibre='z')      # sidder: light grey, much cracked
+custom('deadwood', base='#a2947f', shade='#7b6d5a', light='#c0b39f', bump=0.9, fibre='z')      # barkless wood gone silver
+custom('sidder', base='#6c7a42', shade='#505d2f', light='#8d9a60', bump=0.1, grain=40, through=0.25, rough=0.5)
+custom('twigpale', base='#b5ab93', shade='#948a73', light='#cfc7b3', bump=0.3)
+custom('doum', base='#87906a', shade='#69724e', light='#a7ae88', bump=0.05, grain=40, through=0.2, rough=0.55)
+custom('doumnut', base='#6d3f22', shade='#512c16', light='#8d5a36', bump=0.05, rough=0.3)
+custom('halfa', base='#a5a783', shade='#868866', light='#c2c3a1', bump=0.05, grain=40, through=0.2)
+custom('halfadry', base='#d6c59b', shade='#b8a47a', light='#e8dcba', bump=0.05, grain=40, through=0.15)
+custom('dustleaf', base='#a3a687', shade='#83866a', light='#bfc1a4', bump=0.05, grain=40, through=0.15)
+custom('dustleafdry', base='#b5a988', shade='#94896b', light='#cdc3a5', bump=0.05, grain=40, through=0.15)
+custom('reedleaf', base='#86905e', shade='#687246', light='#a4ac7c', bump=0.1, grain=40, through=0.25)
+custom('mace', base='#6a4327', shade='#4f2f1a', light='#865a38', bump=0.4)
+custom('pad', base='#66753c', shade='#4e5b2c', light='#83914f', bump=0.05, grain=10, rough=0.35)
+custom('padred', base='#77694a', shade='#5f5036', light='#8c7f5c', bump=0.05, grain=10, rough=0.35)
+custom('petal', base='#f0ece0', shade='#dcd6c4', light='#fbf9f2', bump=0.02, through=0.2)
+custom('petalblue', base='#8794bd', shade='#6c7aa6', light='#a9b4d3', bump=0.02, through=0.2)
+custom('pinkbrush', base='#d3b3a6', shade='#bb978a', light='#e6cfc4', bump=0.05, through=0.3)
+custom('flint', base='#5b4a3b', shade='#42352a', light='#77634f', bump=0.3, rough=0.6)
+custom('quartz', base='#ddd3bf', shade='#c3b69c', light='#eee7d8', bump=0.3)
+
+# The sidder's crown is thick and tangled, no flat umbrella, so it gets a kind of its own beside the kit's.
+plants.KINDS['sidder'] = dict(leaf=('sidder', 'acacia'), size=(0.020, 0.013), count=900, clumps=34, flat=0.80, fork=0.26, bark='barkgrey', thick=0.046, dome=0.92, ball=0.31)
+
+
+# ---------------------------------------------------------------- palms
+
+def _crown(x, y, h, lean, seed):
+    """Top of the trunk that the kit's palm(x, y, h, lean=, seed=) grows."""
+    a = _chance(f'palm{x:.2f}{y:.2f}{seed}').uniform(0, math.tau)
+    return np.array([x + lean * math.cos(a), y + lean * math.sin(a), h])
+
+
+def _hanging(top, n, length, seed, low=(-74, -38)):
+    """Dead fronds that nobody has cut: they stand off under the green ones, straw-coloured and curled."""
+    c = _chance(f'hanging{seed}')
+    foot, tip, side, wide, a0, b0 = [], [], [], [], [], []
+    for _ in range(n):
+        t, rise, long = c.uniform(0, math.tau), math.radians(c.uniform(*low)), length * c.uniform(0.7, 1.0)
+        out, across = np.array([math.cos(t), math.sin(t), 0]), np.array([-math.sin(t), math.cos(t), 0])
+        q = np.linspace(0, 1, 9)
+        slope = rise - 0.75 * q
+        spine = top - (0, 0, 0.02) + np.cumsum(np.cos(slope))[:, None] * long / 9 * out + np.cumsum(np.sin(slope))[:, None] * long / 9 * np.array([0, 0, 1])
+        spine[:, 2] = np.maximum(spine[:, 2], 0.02)
+        a0.append(spine[:-1])
+        b0.append(spine[1:])
+        w = np.linspace(0.2, 0.98, 30)
+        base = np.stack([np.interp(w, q, spine[:, k]) for k in range(3)], axis=1)
+        ahead = _unit(np.stack([np.interp(w, q, np.gradient(spine[:, k])) for k in range(3)], axis=1))
+        for s in (-1, 1):
+            d = _unit(ahead * 1.0 + s * across * 0.55 + c.normal(0, 0.12, (30, 3)) - (0, 0, 0.35))
+            foot.append(base)
+            tip.append(base + d * (0.11 * np.sin(np.pi * (0.12 + w * 0.8)))[:, None])
+            side.append(_unit(np.cross(d, (0.2, 0.3, 1.0))))
+            wide.append(np.full(30, 0.0095))
+    blades(np.concatenate(foot), np.concatenate(tip), np.concatenate(side), np.concatenate(wide), 'leafdry')
+    stems(np.concatenate(a0), np.concatenate(b0), 0.005, 'leafdry', taper=0.9)
+
+
+def _bunches(top, n, seed):
+    """Heavy bunches of dates on bent yellow stalks, pushing out between the fronds."""
+    c = _chance(f'bunches{seed}')
+    foot, tip, ends = [], [], []
+    for i in range(n):
+        t = i * GOLDEN + c.uniform(-0.3, 0.3)
+        reach, drop = c.uniform(0.17, 0.24), c.uniform(0.02, 0.09)
+        neck = top + (reach * math.cos(t), reach * math.sin(t), -drop)
+        for _ in range(30):
+            q = neck + (0, 0, -c.uniform(0.05, 0.17)) + c.normal(0, 0.020, 3)
+            foot += [top + (0.03 * math.cos(t), 0.03 * math.sin(t), 0), neck]
+            tip += [neck, q]
+            ends += [q + c.normal(0, 0.007, 3) + (0, 0, 0.014 * k) for k in range(5)]
+    stems(np.array(foot), np.array(tip), 0.0018, 'yellow')
+    ends = np.array(ends)
+    for side in ((1.0, 0, 0), (0, 1.0, 0)):
+        blades(ends, ends + (0, 0, -0.013), np.tile(side, (len(ends), 1)), 0.011, 'dates', fold=0.6)
+
+
+def _shoots(x, y, n, seed, r=0.34):
+    """Young side shoots round the foot of a palm: fountains of stiff short fronds."""
+    c = _chance(f'shoots{seed}')
+    for i in range(n):
+        t = i * GOLDEN + seed
+        q = c.uniform(0.09, 0.15)
+        palm(x + q * math.cos(t), y + q * 0.7 * math.sin(t), 0.045, r * c.uniform(0.7, 1.1), fronds=13, fruit=False, lean=0.01, skirt=0, r=0.022, seed=seed + i)
+
+
+def _palm(x, y, h, spread=0.78, fronds=44, lean=0.15, seed=0, dry=6, dates=0, r=0.036, skirt=0.4):
+    palm(x, y, h, spread, fronds=fronds, fruit=False, lean=lean, seed=seed, skirt=skirt, r=r)
+    top = _crown(x, y, h, lean, seed)
+    _hanging(top, dry, spread * 0.95, seed)
+    if dates:
+        _bunches(top, dates, seed)
+
+
+@model('tree-palm', 1, 1, variants=4, margin=(1.4, 2.8, 3.2, 0.7), **TREE)
+def tree_palm():
+    v = variant()
+    if v == 0:                      # grown, bearing
+        _palm(X, Y, 1.65, 0.80, 48, lean=0.16, dates=8, dry=4)
+    elif v == 1:                    # two trunks from one root
+        _palm(X - 0.05, Y - 0.01, 1.95, 0.76, 42, lean=0.26, seed=4, dry=7)
+        _palm(X + 0.07, Y + 0.02, 1.15, 0.70, 38, lean=0.30, seed=9, dry=5)
+    elif v == 2:                    # nobody tends it: a skirt of dead fronds, a thicket at the foot
+        _palm(X, Y - 0.03, 1.30, 0.80, 40, lean=0.10, seed=2, dry=26, skirt=2.0)
+        _shoots(X, Y, 4, 3)
+    else:                           # old and tall, pruned every year
+        _palm(X, Y, 2.30, 0.70, 36, lean=0.36, seed=3, dry=3, skirt=0, r=0.033)
+
+
+@model('tree-palmgroup', 2, 2, variants=2, margin=(1.3, 3.0, 3.2, 0.7), **TREE)
+def tree_palmgroup():
+    if variant() == 0:              # one root on the left, a gap, two more on the right
+        _palm(0.62, 1.05, 1.95, 0.76, 42, lean=0.30, seed=11, dry=6)
+        _palm(0.72, 1.12, 1.35, 0.74, 40, lean=0.32, seed=15, dry=9, dates=7)
+        _palm(0.55, 1.16, 2.35, 0.70, 36, lean=0.42, seed=12, dry=4, r=0.034)
+        _shoots(0.62, 1.16, 3, 5)
+        _palm(1.48, 1.72, 1.55, 0.78, 44, lean=0.18, seed=13, dry=8, dates=8)
+        _palm(1.58, 1.76, 0.72, 0.66, 34, lean=0.22, seed=17, dry=3)
+    else:
+        _palm(1.30, 0.62, 2.15, 0.72, 38, lean=0.25, seed=21, dry=5)
+        _palm(1.42, 0.68, 1.60, 0.76, 42, lean=0.34, seed=26, dry=12, skirt=1.2)
+        _palm(0.42, 1.38, 1.75, 0.76, 42, lean=0.28, seed=23, dry=6, dates=8)
+        _palm(1.22, 1.74, 1.05, 0.74, 40, lean=0.16, seed=24, dry=14, skirt=1.5)
+        _shoots(1.22, 1.78, 4, 8, 0.38)
+        _shoots(0.40, 1.42, 2, 9, 0.28)
+
+
+def _fan(place, seed, n=17, size=0.15):
+    """One small crown of a doum: stiff fans on thorny stalks, dead ones hanging below."""
+    c = _chance(f'fan{seed}')
+    green, dry, a0, b0 = [], [], [], []
+    for i in range(n + 7):
+        dead = i >= n
+        age = min(1.0, i / n)
+        t = i * GOLDEN + c.uniform(-0.2, 0.2)
+        rise = math.radians(c.uniform(-80, -55) if dead else 80 - 105 * age ** 0.8 + c.uniform(-8, 8))
+        out, across = np.array([math.cos(t), math.sin(t), 0]), np.array([-math.sin(t), math.cos(t), 0])
+        d = out * math.cos(rise) + np.array([0, 0, math.sin(rise)])
+        hub = place + d * size * c.uniform(0.75, 1.05)
+        a0.append(place)
+        b0.append(hub)
+        up = _unit(np.cross(d, across))
+        turn = np.radians(np.linspace(-105, 105, 21))
+        long = size * c.uniform(0.95, 1.2) * (0.62 + 0.38 * np.cos(turn * 0.8))
+        ray = d * np.cos(turn)[:, None] + across * np.sin(turn)[:, None] + up * (0.30 * np.abs(np.sin(turn)))[:, None] - np.array([0, 0, 0.16])
+        tip = hub + _unit(ray) * long[:, None]
+        (dry if dead else green).append((np.tile(hub, (21, 1)), tip, _unit(np.cross(ray, up))))
+    for group, m in ((green, 'doum'), (dry, 'leafdry')):
+        blades(*(np.concatenate([g[k] for g in group]) for k in range(3)), 0.017, m, fold=0.35)
+    stems(np.array(a0), np.array(b0), 0.0045, 'palmrib')
+
+
+@model('tree-dom', 1, 1, variants=3, margin=(1.4, 3.0, 3.2, 0.7), **TREE)
+def tree_dom():
+    v = variant()
+    c = _chance('dom')
+    h, first, levels, wide = ((2.15, 0.62, 3, 0.55), (1.5, 0.38, 2, 0.48), (2.7, 0.95, 3, 0.62))[v]
+    bones, ends = [], []
+
+    def grow(p, d, length, r, left):
+        """A stretch of trunk, then a fork into two, again and again."""
+        mid, q = p + d * length * 0.5 + c.normal(0, 0.012, 3), p + d * length
+        bones.extend([(p, mid, r, r * 0.95), (mid, q, r * 0.95, r * 1.02)])
+        if not left:
+            ends.append(q)
+            return
+        t = c.uniform(0, math.pi)
+        for s in (-1, 1):
+            part = _unit(d * 1.0 + s * wide * np.array([math.cos(t), math.sin(t), 0]) + (0, 0, 0.30))
+            grow(q, part, (h - first) / levels * c.uniform(0.72, 1.12), r * 0.80, left - 1 if c.random() > 0.12 else 0)
+    foot = np.array([X, Y, 0.0])
+    grow(foot - (0, 0, 0.02), _unit(np.array([c.uniform(-0.1, 0.1), c.uniform(-0.1, 0.1), 1.0])), first, 0.040, levels)
+    skin(bones, 'bark', cell=0.010, soft=0.012, name='trunk')
+    for i, p in enumerate(ends):
+        _fan(p, i + v * 40)
+        if i % 3 == 0:
+            for _ in range(9):
+                a, q = c.uniform(0, math.tau), c.uniform(0.04, 0.085)
+                ball(p[0] + q * math.cos(a), p[1] + q * math.sin(a), p[2] - c.uniform(0.02, 0.10), 0.013, 'doumnut', n=8)
+
+
+# ---------------------------------------------------------------- broad-leaved trees
+
+@model('tree-sycamore', 1, 1, variants=3, margin=(1.4, 2.5, 3.4, 1.0), **TREE)
+def tree_sycamore():
+    v = variant()
+    tree(X, Y, (2.15, 1.75, 2.55)[v], (1.02, 0.86, 1.18)[v], 'sycamore', seed=v, sway=(0, 0.12, -0.08)[v], leaves=(0.8, 0.75, 0.8)[v])
+
+
+@model('tree-acacia', 1, 1, variants=4, margin=(1.4, 2.6, 3.2, 0.9), **TREE)
+def tree_acacia():
+    v = variant()
+    if v == 0:
+        tree(X, Y, 1.55, 0.74, 'acacia', seed=1, sway=0.10, leaves=0.62)
+    elif v == 1:                    # forked at the ground, the stems leaning apart
+        tree(X - 0.04, Y, 1.40, 0.56, 'acacia', seed=2, sway=-0.38, leaves=0.7)
+        tree(X + 0.04, Y + 0.01, 1.75, 0.60, 'acacia', seed=3, sway=0.34, leaves=0.62)
+    elif v == 2:                    # a shrub, browsed by goats
+        tree(X - 0.05, Y, 0.72, 0.42, 'acacia', seed=4, sway=-0.12, leaves=0.8)
+        tree(X + 0.10, Y - 0.05, 0.58, 0.34, 'acacia', seed=5, sway=0.14, leaves=0.8)
+    else:                           # on wet ground: tall, in flower
+        tree(X, Y, 2.35, 0.95, 'acacia', seed=6, sway=-0.12, leaves=0.55)
+
+
+@model('tree-thorn', 1, 1, variants=3, margin=(1.2, 2.2, 2.6, 0.9), **TREE)
+def tree_thorn():
+    """Sidder, Christ's thorn: thick tangled crown, light grey bark, whitish twigs that hang."""
+    v = variant()
+    c = _chance('sidder')
+    parts = (((X, Y, 1.10, 0.60, 0.08),), ((X - 0.12, Y - 0.02, 0.85, 0.44, -0.10), (X + 0.16, Y + 0.02, 0.62, 0.40, 0.10)), ((X, Y, 1.65, 0.78, -0.10),))[v]
+    for i, (x, y, h, r, sway) in enumerate(parts):
+        tree(x, y, h, r, 'sidder', seed=v * 5 + i, sway=sway, leaves=0.85)
+        n = int(130 * r / 0.6)
+        a = c.uniform(0, math.tau, n)
+        q = r * c.uniform(0.80, 1.06, n)
+        foot = np.stack([x + sway + q * np.cos(a), y + q * np.sin(a), h * c.uniform(0.42, 0.66, n)], axis=1)
+        out = np.stack([np.cos(a), np.sin(a), np.full(n, -1.5)], axis=1)
+        tip = foot + _unit(out) * c.uniform(0.08, 0.16, n)[:, None]
+        stems(foot, tip, 0.0022, 'twigpale', bow=np.stack([np.cos(a), np.sin(a), 0 * a], axis=1) * 0.02)
+        k = np.repeat(np.arange(n), 5)
+        p = foot[k] + (tip - foot)[k] * c.random(n * 5)[:, None]
+        d = _unit(c.normal(0, 1, (n * 5, 3)))
+        blades(p, p + d * 0.018, _unit(np.cross(d, (0.1, 0.2, 1.0))), 0.011, 'sidder')
+
+
+@model('tree-tamarisk', 1, 1, variants=3, margin=(1.1, 1.9, 2.4, 0.9), **TREE)
+def tree_tamarisk():
+    v = variant()
+    c = _chance('tamarisk')
+    if v == 0:                      # a bush of many stems
+        tree(X, Y, 0.72, 0.46, 'tamarisk', seed=1)
+    elif v == 1:                    # on the hillock of sand that it has caught
+        heap(X, Y - 0.04, 0.46, 0.13, 'sand', rough=0.10, seed=5, squash=0.72, n=30)
+        heap(X + 0.26, Y - 0.10, 0.28, 0.08, 'sand', rough=0.10, seed=6, squash=0.6, n=24)
+        tree(X - 0.04, Y - 0.06, 0.62, 0.42, 'tamarisk', seed=2)
+        tree(X + 0.24, Y - 0.10, 0.40, 0.24, 'tamarisk', seed=3)
+    else:                           # a small tree in flower
+        tree(X - 0.03, Y, 1.35, 0.52, 'tamarisk', seed=4, sway=0.10)
+        tree(X + 0.03, Y, 0.90, 0.40, 'tamarisk', seed=5, sway=-0.16)
+        n = 420
+        a, u = c.uniform(0, math.tau, n), c.uniform(0.0, 1.0, n)
+        r = 0.46 * np.sqrt(1 - 0.75 * u ** 2)
+        p = np.stack([X + 0.07 + r * np.cos(a), Y + r * np.sin(a), 0.72 + 0.56 * u], axis=1) + c.normal(0, 0.04, (n, 3))
+        d = _unit(np.stack([np.cos(a), np.sin(a), np.full(n, 0.7)], axis=1) + c.normal(0, 0.4, (n, 3)))
+        blades(p, p + d * 0.05, _unit(np.cross(d, c.normal(0, 1, (n, 3)))), 0.012, 'pinkbrush')
+
+
+@model('tree-willow', 1, 1, variants=3, margin=(1.2, 2.2, 2.8, 0.9), **TREE)
+def tree_willow():
+    v = variant()
+    if v == 2:                      # several stems from an old stool
+        tree(X - 0.07, Y, 1.05, 0.46, 'willow', seed=7, sway=-0.24, leaves=0.7)
+        tree(X + 0.06, Y - 0.02, 1.30, 0.50, 'willow', seed=8, sway=0.26, leaves=0.65)
+    else:
+        tree(X, Y, (1.45, 1.05)[v], (0.66, 0.50)[v], 'willow', seed=v, sway=(0.30, -0.26)[v], leaves=0.66)
+
+
+@model('tree-persea', 1, 1, variants=3, margin=(1.2, 2.5, 3.0, 0.9), **TREE)
+def tree_persea():
+    v = variant()
+    tree(X, Y, (1.65, 1.25, 2.05)[v], (0.62, 0.54, 0.74)[v], 'persea', seed=v + 2, sway=(0.03, -0.05, 0.06)[v])
+
+
+@model('tree-dead', 1, 1, variants=3, margin=(1.0, 2.2, 2.6, 0.9), **TREE)
+def tree_dead():
+    """Two bare acacias and the trunk of a palm whose heart has died."""
+    v = variant()
+    c = _chance('dead')
+    if v == 2:
+        palm(X, Y, 1.55, 0.6, fronds=0, fruit=False, lean=0.20, skirt=0, seed=6)
+        _hanging(_crown(X, Y, 1.55, 0.20, 6), 7, 0.55, 6, low=(-88, -62))
+        return
+    bones = []
+
+    def limb(p, d, length, r, left):
+        q = p + d * length
+        mid = (p + q) / 2 + c.normal(0, 0.055 * length, 3)
+        bones.extend([(p, mid, r, r * 0.84), (mid, q, r * 0.84, r * 0.66)])
+        if left and r > 0.004:
+            for k in range(2 if left < 3 else 3):
+                t = k * GOLDEN + c.uniform(0, math.tau)
+                part = _unit(d * c.uniform(0.7, 1.1) + 0.75 * np.array([math.cos(t), math.sin(t), c.uniform(-0.1, 0.5)]))
+                limb(q if k else mid + (q - mid) * 0.7, part, length * c.uniform(0.62, 0.86), r * (0.62 if k else 0.5), left - 1)
+    foot = np.array([X, Y, -0.02])
+    if v == 0:
+        limb(foot, _unit(np.array([0.10, 0.02, 1.0])), 0.46, 0.046, 4)
+    else:                           # forked at the ground; one stem has come down
+        limb(foot, _unit(np.array([-0.42, -0.1, 1.0])), 0.42, 0.036, 3)
+        limb(foot, _unit(np.array([0.30, 0.0, 1.0])), 0.20, 0.036, 0)
+        bones.extend([((X + 0.09, Y + 0.02, 0.05), (X + 0.44, Y - 0.10, 0.03), 0.032, 0.022), ((X + 0.44, Y - 0.10, 0.03), (X + 0.78, Y - 0.10, 0.05), 0.022, 0.010),
+                      ((X + 0.40, Y - 0.09, 0.03), (X + 0.62, Y - 0.30, 0.10), 0.015, 0.006), ((X + 0.52, Y - 0.10, 0.04), (X + 0.70, Y + 0.05, 0.13), 0.012, 0.005)])
+    skin([(np.array(a), np.array(b), r1, r2) for a, b, r1, r2 in bones], 'deadwood', cell=0.0075, soft=0.008, name='trunk')
+
+
+# ---------------------------------------------------------------- waterside plants
+
+@model('plant-papyrus', 1, 1, variants=3, margin=(0.5, 1.2, 1.4, 0.5), **TREE)
+def plant_papyrus():
+    v = variant()
+    c = _chance('stand')
+    spots = (((0.30, 0.62, 46, 0.86, 0.26), (0.64, 0.58, 54, 1.02, 0.28), (0.52, 0.80, 40, 0.78, 0.30)),
+             ((0.34, 0.68, 60, 0.94, 0.30), (0.72, 0.76, 26, 0.66, 0.20)),
+             ((0.24, 0.80, 26, 0.70, 0.20), (0.58, 0.54, 60, 1.05, 0.30), (0.74, 0.78, 38, 0.86, 0.24)))[v]
+    for i, (x, y, n, h, r) in enumerate(spots):
+        papyrus_clump(x, y, n, h, r, seed=i)
+        k = n // 3                  # closed brown buds lower down, and dead stems, some of them snapped
+        a, q = c.uniform(0, math.tau, k), r * np.sqrt(c.random(k))
+        foot = np.stack([x + q * np.cos(a) * 0.85, y + q * np.sin(a) * 0.6, 0 * a], axis=1)
+        top = foot + np.stack([c.normal(0, 0.05, k), c.normal(0, 0.05, k), h * c.uniform(0.4, 0.85, k)], axis=1)
+        half = k * 2 // 3
+        stems(foot[:half], top[:half], 0.0048, 'papyrusgreen')
+        for turn in (0.0, 1.5):
+            blades(top[:half] - (0, 0, 0.01), top[:half] + (0, 0, 0.075), np.tile([math.cos(turn), math.sin(turn), 0], (half, 1)), 0.020, 'plume', fold=0.1)
+        stems(foot[half:], top[half:], 0.0046, 'thatch')
+        lean = _unit(c.normal(0, 1, (k - half, 3)) * (1, 1, 0.2) - (0, 0, 0.5))
+        stems(top[half:], top[half:] + lean * 0.22, 0.004, 'thatch')
+
+
+def _reeds(spots, m, lean=(0.05, 0.10), leaf=(0.10, 0.17), wide=0.009, plume=0.5, seed=0):
+    """Reeds in close stands (x, y, rx, ry, number, height), all combed one way by the north wind."""
+    c = _chance(f'reeds{seed}')
+    for x, y, rx, ry, n, h in spots:
+        a, q = c.uniform(0, math.tau, n), np.sqrt(c.random(n))
+        foot = np.stack([x + rx * q * np.cos(a), y + ry * q * np.sin(a), 0 * a], axis=1)
+        tall = h * c.uniform(0.66, 1.08, n) * (1 - 0.25 * q ** 3)
+        top = foot + np.stack([c.normal(lean[0], 0.03, n) * tall, c.normal(lean[1], 0.03, n) * tall, tall], axis=1)
+        stems(foot, top, 0.0036, m)
+        per = 8
+        t = np.tile(np.linspace(0.18, 0.97, per), n)[:, None]
+        base = np.repeat(foot, per, axis=0)
+        p = base + (np.repeat(top, per, axis=0) - base) * t
+        a = c.uniform(0, math.tau, n * per)
+        d = _unit(np.stack([np.cos(a) + lean[0] * 4, np.sin(a) + lean[1] * 4, np.full(n * per, 0.65)], axis=1))
+        blades(p, p + d * c.uniform(*leaf, n * per)[:, None], _unit(np.cross(d, (0.0, 0.1, 1.0))), wide, m)
+        k = c.random(n) < plume
+        for _ in range(4):
+            blades(top[k] - (0, 0, 0.015), top[k] + c.normal(0, 0.012, top[k].shape) + (0.012, 0.028, 0.065), _unit(c.normal(0, 1, top[k].shape)), 0.014, 'plume')
+
+
+def _mace(x, y, rx, ry, n, h, seed=0):
+    """Reed mace: narrow upright leaves from the ground, brown heads like sausages on straight stalks."""
+    c = _chance(f'mace{seed}')
+    k = n * 7
+    a, q = c.uniform(0, math.tau, k), np.sqrt(c.random(k))
+    foot = np.stack([x + rx * q * np.cos(a), y + ry * q * np.sin(a), 0 * a], axis=1)
+    top = foot + np.stack([c.normal(0.02, 0.05, k), c.normal(0.05, 0.05, k), h * c.uniform(0.7, 1.05, k)], axis=1)
+    t = c.uniform(0, math.tau, k)
+    blades(foot, top, np.stack([np.cos(t), np.sin(t), 0 * t], axis=1), 0.0105, 'reedleaf', fold=0.1)
+    a, q = c.uniform(0, math.tau, n), np.sqrt(c.random(n))
+    foot = np.stack([x + rx * q * np.cos(a), y + ry * q * np.sin(a), 0 * a], axis=1)
+    top = foot + np.stack([c.normal(0.01, 0.03, n), c.normal(0.03, 0.03, n), h * c.uniform(0.85, 1.05, n)], axis=1)
+    stems(foot, top, 0.0030, 'reedleaf')
+    d = _unit(top - foot)
+    stems(top - d * 0.02, top + d * 0.045, 0.0085, 'mace', taper=0.9)
+    stems(top + d * 0.045, top + d * 0.085, 0.0025, 'plume')
+
+
+@model('plant-reed', 1, 1, variants=3, margin=(0.5, 1.1, 1.2, 0.5), **TREE)
+def plant_reed():
+    v = variant()
+    if v == 0:
+        _reeds([(0.38, 0.62, 0.30, 0.16, 150, 0.78), (0.70, 0.76, 0.24, 0.13, 100, 0.62)], 'reedleaf')
+    elif v == 1:
+        _mace(0.58, 0.60, 0.30, 0.14, 46, 0.72)
+        _reeds([(0.26, 0.78, 0.20, 0.11, 70, 0.52)], 'reedleaf', seed=1)
+    else:                           # the edge of a bed, half of it dead and straw-yellow
+        _reeds([(0.62, 0.60, 0.30, 0.15, 90, 0.68)], 'reedleaf', seed=2)
+        _reeds([(0.42, 0.72, 0.32, 0.14, 100, 0.56)], 'halfadry', lean=(0.14, 0.22), seed=3)
+
+
+@model('plant-lotus', 1, 1, variants=3, margin=(0.3, 0.4, 0.4, 0.3), **TREE)
+def plant_lotus():
+    """Pads flat on the water, a broken skin; few flowers. White lotus in the first look, blue in the second, both in the third."""
+    v = variant()
+    c = _chance('lotus')
+    plants_ = (((0.30, 0.52), (0.52, 0.70), (0.66, 0.44), (0.24, 0.82)), ((0.62, 0.60), (0.80, 0.78), (0.42, 0.78)), ((0.36, 0.42), (0.62, 0.80), (0.20, 0.62), (0.76, 0.52), (0.44, 0.66)))[v]
+    pads = []
+    for i, (x, y) in enumerate(plants_):
+        for _ in range(c.integers(13, 24)):
+            a, q = c.uniform(0, math.tau), 0.15 * math.sqrt(c.random())
+            r = c.uniform(0.016, 0.036)
+            px, py = x + q * math.cos(a), y + q * math.sin(a)
+            if any(math.hypot(px - ox, py - oy) < (r + o) * 0.86 for ox, oy, o in pads):
+                continue
+            pads.append((px, py, r))
+            t0 = c.uniform(0, math.tau)
+            rim = [(px, py, 0.006)] + [(px + r * math.cos(t0 + 0.16 + 5.96 * k / 13), py + r * math.sin(t0 + 0.16 + 5.96 * k / 13), 0.004 + 0.005 * c.random() ** 3) for k in range(14)]
+            mesh(rim, [(0, k, k + 1) for k in range(1, 14)], 'padred' if c.random() < 0.18 else 'pad', name='pad')
+        for _ in range(c.integers(1, 4)):
+            a = c.uniform(0, math.tau)
+            blue = v == 1 or (v == 2 and i % 2)
+            fx, fy, fz = x + 0.10 * math.cos(a), y + 0.10 * math.sin(a), c.uniform(0.02, 0.045) if blue else 0.012
+            stems([(fx, fy, 0)], [(fx, fy, fz)], 0.003, 'pad')
+            for ring, (n, rise, long) in enumerate(((8, 0.45, 0.036), (7, 1.0, 0.030))):
+                t = np.arange(n) * math.tau / n + ring * 0.4
+                rise += 0.35 if blue else 0
+                d = np.stack([np.cos(t) * math.cos(rise), np.sin(t) * math.cos(rise), np.full(n, math.sin(rise))], axis=1)
+                foot = np.tile([fx, fy, fz], (n, 1))
+                blades(foot, foot + d * long, np.stack([-np.sin(t), np.cos(t), 0 * t], axis=1), 0.011 if blue else 0.015, 'petalblue' if blue else 'petal', fold=0.2)
+            ball(fx, fy, fz + 0.010, 0.006, 'yellow', n=8)
+
+
+# ---------------------------------------------------------------- dry ground
+
+def _tuft(x, y, r, h, n, seed=0, dry=0.5):
+    """A tussock of halfa: stiff sharp leaves, the old ones straw, bent over by the wind from the north."""
+    c = _chance(f'tuft{x:.2f}{y:.2f}{seed}')
+    a, q = c.uniform(0, math.tau, n), np.sqrt(c.random(n))
+    foot = np.stack([x + r * 0.42 * q * np.cos(a), y + r * 0.32 * q * np.sin(a), 0 * a], axis=1)
+    out = (0.25 + 0.75 * q) * r * c.uniform(0.6, 1.25, n)
+    mid = foot + np.stack([out * 0.42 * np.cos(a), out * 0.42 * np.sin(a), h * c.uniform(0.45, 0.75, n)], axis=1)
+    tip = foot + np.stack([out * np.cos(a) + 0.02, out * np.sin(a) * 0.9 + 0.035, h * c.uniform(0.35, 1.05, n) * (1.05 - 0.45 * q)], axis=1)
+    side = np.stack([-np.sin(a), np.cos(a), 0 * a], axis=1)
+    old = c.random(n) < dry
+    for m, k in (('halfadry', old), ('halfa', ~old)):
+        blades(foot[k], mid[k] + (mid - foot)[k] * 0.25, side[k], 0.0052, m)
+        blades(mid[k], tip[k], side[k], 0.0042, m)
+
+
+@model('plant-grass', 1, 1, variants=4, margin=(0.3, 0.5, 0.6, 0.3), **TREE)
+def plant_grass():
+    v = variant()
+    sets = (((0.32, 0.70, 0.13, 0.17, 0.35), (0.52, 0.80, 0.11, 0.13, 0.5), (0.68, 0.62, 0.09, 0.11, 0.5), (0.42, 0.56, 0.06, 0.08, 0.7)),
+            ((0.58, 0.74, 0.16, 0.20, 0.55), (0.30, 0.84, 0.07, 0.09, 0.7)),
+            ((0.22, 0.60, 0.08, 0.10, 0.8), (0.38, 0.78, 0.10, 0.12, 0.85), (0.56, 0.66, 0.12, 0.15, 0.75), (0.78, 0.82, 0.08, 0.09, 0.9), (0.70, 0.52, 0.06, 0.07, 0.9)),
+            ((0.36, 0.82, 0.12, 0.15, 0.25), (0.62, 0.86, 0.09, 0.12, 0.3), (0.48, 0.66, 0.10, 0.14, 0.4)))[v]
+    c = _chance('blades')
+    for i, (x, y, r, h, dry) in enumerate(sets):
+        _tuft(x, y, r, h, int(1500 * r), i, dry)
+    for _ in range(9):              # seedlings and creeping shoots between the tussocks
+        _tuft(c.uniform(0.12, 0.88), c.uniform(0.48, 0.93), 0.028, 0.035, 14, 7, 0.6)
+
+
+@model('plant-scrub', 1, 1, variants=3, margin=(0.3, 0.6, 0.8, 0.3), **TREE)
+def plant_scrub():
+    """Low bushes of the desert's edge: more twig than leaf, grey with dust, one of them dead."""
+    v = variant()
+    c = _chance('scrub')
+    sets = (((0.42, 0.74, 0.19, 0.22, 1.0), (0.72, 0.84, 0.10, 0.11, 0.5)), ((0.30, 0.80, 0.13, 0.15, 0.8), (0.60, 0.68, 0.15, 0.17, 0.15), (0.80, 0.88, 0.07, 0.08, 1.0)), ((0.54, 0.76, 0.22, 0.17, 0.7), (0.24, 0.66, 0.08, 0.09, 0.9)))[v]
+    for x, y, r, h, leafy in sets:
+        n = int(420 * r)
+        a, u = c.uniform(0, math.tau, n), c.uniform(0.15, 1.0, n)
+        foot = np.tile([x, y, 0.0], (n, 1)) + c.normal(0, r * 0.08, (n, 3)) * (1, 1, 0)
+        top = foot + np.stack([r * np.sqrt(1 - u * u * 0.85) * np.cos(a), r * np.sqrt(1 - u * u * 0.85) * np.sin(a), h * u], axis=1) * c.uniform(0.75, 1.05, n)[:, None]
+        stems(foot, top, 0.0036, 'deadwood', bow=c.normal(0, 0.012, (n, 3)))
+        k = np.repeat(np.arange(n), 5)
+        p = foot[k] + (top - foot)[k] * c.uniform(0.5, 0.95, n * 5)[:, None]
+        q = p + _unit(c.normal(0, 0.8, (n * 5, 3)) + (0, 0, 0.6)) * c.uniform(0.03, 0.055, n * 5)[:, None]
+        stems(p, q, 0.0018, 'deadwood')
+        if leafy > 0.2:
+            j = np.repeat(np.arange(n * 5), int(16 * leafy))
+            f = p[j] + (q - p)[j] * c.uniform(0.2, 1.1, len(j))[:, None] + c.normal(0, 0.006, (len(j), 3))
+            d = _unit(c.normal(0, 1, (len(j), 3)) + (0, 0, 0.5))
+            tone = c.random(len(j)) < 0.6
+            for m, w in (('dustleaf', tone), ('dustleafdry', ~tone)):
+                blades(f[w], f[w] + d[w] * 0.015, _unit(np.cross(d, c.normal(0, 1, (len(j), 3))))[w], 0.0065, m)
+    _tuft(0.14 + 0.2 * v, 0.90, 0.05, 0.06, 40, 3, 0.95)
+
+
+@model('plant-stones', 1, 1, variants=3, margin=(0.2, 0.3, 0.4, 0.2), **TREE)
+def plant_stones():
+    """Gravel of the low desert: flints with a brown to black skin, white quartz pebbles, lumps of the hill's rock."""
+    v = variant()
+    c = rng('stones')
+    big = ((0.42, 0.66, 0.085), (0.58, 0.74, 0.055), (0.30, 0.80, 0.04)), ((0.66, 0.62, 0.06), (0.24, 0.72, 0.045)), ((0.34, 0.80, 0.07), (0.46, 0.72, 0.10), (0.62, 0.84, 0.05), (0.72, 0.66, 0.035))
+    for i, (x, y, r) in enumerate(big[v]):
+        ball(x, y, r * 0.30, r, 'rock' if i % 3 else 'limerough', rx=r * c.uniform(0.9, 1.35), ry=r * c.uniform(0.7, 0.95), rz=r * c.uniform(0.55, 0.75), n=12, rough=0.20, seed=i + v)
+    for i in range(70):
+        a, q = c.uniform(0, math.tau), 0.42 * c.random() ** 0.7
+        x, y = 0.5 + q * math.cos(a), 0.70 + q * 0.62 * math.sin(a)
+        r = c.choice((0.006, 0.008, 0.008, 0.011, 0.015, 0.021))
+        m = c.choice(('flint', 'flint', 'rock', 'rock', 'rock', 'limerough', 'quartz'))
+        ball(x, y, r * 0.4, r, m, rx=r * c.uniform(0.9, 1.4), ry=r, rz=r * 0.7, n=7, rough=0.22, seed=i)
