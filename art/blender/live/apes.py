@@ -98,7 +98,7 @@ def graze(p, t):
     f, h = APE, APE.h
     p.move(z=-0.05 * h).turn('root', down=5).turn('chest', down=7)
     f.plant(p, {'footR': (0.06, 0.01), 'footL': (-0.05, -0.01), 'hoofL': (0.04, 0)})
-    k = ease(t, 0.12, 0.40) * (1 - ease(t, 0.62, 0.90))
+    k = 0.05 + 0.95 * ease(t, 0.12, 0.40) * (1 - ease(t, 0.62, 0.90))
     f.carry(p, 20, 26 - 6 * k, right=6 + 5 * math.sin(math.tau * t))
     lips = p.at('head', f.at('nose', x=-0.02, z=-0.055))
     ground = f.at('toeF', y=f.w['fore'] * 0.4, x=0.18, z=0.060)

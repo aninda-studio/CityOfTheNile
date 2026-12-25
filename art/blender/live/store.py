@@ -180,6 +180,7 @@ def _write(have):
             if 'stand' not in acts and any(m['rig'] == name for m in s['models'].values()):
                 raise ValueError(f'{group}: the skeleton {name} has no act "stand"')
             rigs[name] = {'bones': bones, 'acts': acts}
+        lies = {}
         for name in sorted(s['models']):
             m = s['models'][name]
             if m['rig'] not in rigs:
@@ -191,10 +192,13 @@ def _write(have):
                     continue
                 p, i = _points(mesh, reach, colours), np.asarray(mesh.tris, '<u2').ravel()
                 _check(f'{group} {name} {level}', p, i, len(rigs[m['rig']]['bones']))
-                entry[level] = [np_, len(p), ni, len(i)]
-                points.append(p.tobytes())
-                indices.append(i.tobytes())
-                np_, ni = np_ + len(p), ni + len(i)
+                raw = p.tobytes(), i.tobytes()
+                if raw not in lies:                             # nor does a body under a second name, which only wears other colours
+                    lies[raw] = [np_, len(p), ni, len(i)]
+                    points.append(raw[0])
+                    indices.append(raw[1])
+                    np_, ni = np_ + len(p), ni + len(i)
+                entry[level] = lies[raw]
             entry['box'] = [_short(v) for v in m['box']]
             models[name] = entry
         raw = b''.join(points)

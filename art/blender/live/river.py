@@ -25,7 +25,7 @@ HIPPO.acts('stand alert walk trot call')
 HIPPO.rig.acts['run'] = HIPPO.rig.acts['trot']                         # it trots at every speed
 
 
-@body(HIPPO.rig, 'hippo', near=760, far=200)
+@body(HIPPO.rig, 'hippo', near=700, far=200)
 def hippo(b):
     f, h = HIPPO, HIPPO.h
     b.layers[0].update(cell=0.0068, soft=0.03)
@@ -224,7 +224,7 @@ CROC = Crawl('crawler', 0.45, joints=dict(
     croup=(-1.20, 0.76), waist=(-0.08, 0.52), neck=(1.25, 0.50), nape=(1.52, 0.50), poll=(1.78, 0.50), chin=(1.84, 0.40), nose=(2.98, 0.34),
     tail=[(-1.62, 0.50), (-2.35, 0.40), (-3.00, 0.28), (-3.55, 0.17)]),
     wide=dict(hip=0.20, hind=0.50, shoulder=0.21, fore=0.49, ear=0.10),
-    ways=dict(walk=1.35, run=2.0, lift=0.16, high=0.20, sway=8.0, tip=24, lie=0.215))
+    ways=dict(walk=1.20, run=1.75, lift=0.16, high=0.20, sway=8.0, tip=24, lie=0.215))
 CROC.module = __name__
 CROC.acts('stand alert walk run graze lie swim float')
 
@@ -266,7 +266,7 @@ def crawler(b, f, trunk, wide, neck, tail, legs, thin=0.55, part=0):
             b.cone(bones[3], at(joints[3], y=y, z=-0.02), at((toe[0], 0.018), y=y + q * 1.5), 0.045 * legs * h, 0.022 * h, part=part, fine=2)
 
 
-@body(CROC.rig, 'crocodile', near=820, far=210)
+@body(CROC.rig, 'crocodile', near=700, far=210)
 def crocodile(b):
     f, h = CROC, CROC.h
     b.layers[0].update(cell=0.0040, soft=0.016)

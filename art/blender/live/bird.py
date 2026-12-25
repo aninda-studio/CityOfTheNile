@@ -50,6 +50,32 @@ class Bird:
 
     # ------------------------------------------------------------ flesh
 
+    def fine(self, b, cell=0.020, soft=0.034):
+        """How fine the skin is worked and how softly its parts melt, as shares of the height."""
+        b.layers[0].update(cell=cell * self.h, soft=soft * self.h)
+
+    def trunk(self, b, line, flat=0.86, part=0, tail=1):
+        """The egg of the body: [((x, z), half thickness), …] from the breast to the end of the tail; the last `tail` pieces go with the tail."""
+        n = len(line) - 1
+        for k, ((p, r), (q, e)) in enumerate(zip(line, line[1:])):
+            b.cone('tail' if k >= n - tail else 'root', self.at(p), self.at(q), r * self.h, e * self.h, flat=flat, part=part)
+
+    def throat(self, b, r, part=0, upper=None, out=0.05):
+        """The neck; `r`: half thickness at the breast, at the bend, behind the head and at the head; `upper`: another part above the bend."""
+        x, z = self.j['neck']
+        upper = part if upper is None else upper
+        b.cone('neck', self.at((x - out, z - 0.015)), self.at('mid', x=-0.012, z=-0.010), r[0] * self.h, r[1] * self.h, part=part)
+        b.cone('mid', self.at('mid', x=-0.008), self.at('nape'), r[1] * 0.96 * self.h, r[2] * self.h, part=upper, fine=1.6)
+        b.cone('nape', self.at('nape'), self.at('head'), r[2] * self.h, r[3] * self.h, part=upper, fine=1.6)
+
+    def skull(self, b, r, part=0, flat=0.9, back=0.012):
+        b.cone('head', self.at('head', x=-back), self.at('beak', x=-r * 0.4), r * self.h, r * 0.70 * self.h, part=part, fine=2, flat=flat)
+
+    def folded(self, b, line, parts=(0, 0), flat=0.44):
+        """The folded wing over the side: [((x, z), half thickness, distance from the middle), …] from shoulder to tip; `parts`: before and behind."""
+        for k, ((p, r, y), (q, e, v)) in enumerate(zip(line, line[1:])):
+            b.cone('wingR', self.at(p, y), self.at(q, v), r * self.h, e * self.h, flat=flat, part=parts[min(k, len(parts) - 1)], soft=0.012 * self.h)
+
     def legs(self, b, thick=0.013, thigh=0.05, part=2, feather=0, toes=3, web=False):
         """Thin legs of few sides, feathered above; three long toes and a short one, or a web."""
         h, w = self.h, self.wide
@@ -263,6 +289,40 @@ class Wing:
 
     module = None
     at = Bird.at
+    fine = Bird.fine
+
+    def trunk(self, b, line, flat=0.95, part=0):
+        """The body in the air: [((x, z), half thickness), …] from the breast to the root of the tail."""
+        for (p, r), (q, e) in zip(line, line[1:]):
+            b.cone('root', self.at(p), self.at(q), r * self.h, e * self.h, flat=flat, part=part)
+
+    def ahead(self, b, r, skull, part=0, upper=None):
+        """Neck and head stretched ahead; `r`: half thickness at the breast, at the nape and behind the head."""
+        x, z = self.j['neck']
+        upper = part if upper is None else upper
+        b.cone('neck', self.at((x - 0.05, z - 0.004)), self.at('nape', x=-0.015), r[0] * self.h, r[1] * self.h, part=part)
+        b.cone('nape', self.at('nape', x=-0.012), self.at('head'), r[1] * self.h, r[2] * self.h, part=upper, fine=1.6)
+        b.cone('head', self.at('head'), self.at('head', x=skull * 1.25), skull * self.h, skull * 0.7 * self.h, part=upper, fine=2)
+
+    def beak(self, b, line, r, part=2, sides=4):
+        """The bill: [(x, z), …] away from the joint of the head."""
+        n = len(line)
+        b.tube('head', [self.at('head', x=x, z=z) for x, z in line], [r * self.h * (1 - 0.45 * k / max(1, n - 2)) for k in range(n - 1)] + [0.0], part=part, sides=sides)
+
+    def fan(self, b, root, end, wide, part=0, fork=0.0, edge=None, band=0.03, narrow=0.36):
+        """The spread tail from `root` to `end` (x), `wide`: half its breadth there; `fork`: how much shorter it is in the middle (below 0: longer).
+        `edge`: a part for a band `band` wide at its end."""
+        ys = (1.0, 0.5, 0.0, -0.5, -1.0)
+        far = lambda y: end + fork * (1 - abs(y)) ** 1.3
+        rows = [[self.at((root, 0.012), y * wide * narrow) for y in ys], [self.at((far(y) + (band if edge is not None else 0.0), 0.005), y * wide * 0.97) for y in ys]]
+        b.sheet(['root', 'tail'], rows, part=part, wind=[0, 0.15])
+        if edge is not None:
+            b.sheet(['tail', 'tail'], [rows[1], [self.at((far(y), 0.004), y * wide) for y in ys]], part=edge, wind=[0.15, 0.2])
+
+    def feet(self, b, end, r=0.009, part=2, y=0.020, z=-0.028):
+        """Legs laid together under the tail, as far back as `end`."""
+        x, down = self.j['legs']
+        b.tube('legs', [self.at((x, down - 0.008), y), self.at(((x + end) / 2, z), y * 0.7), self.at((end, z + 0.006), y * 0.7)], [r * self.h, r * 0.9 * self.h, 0.0], part=part, sides=3, both=True)
 
     def wing(self, b, part=0, edge=None, width=0.05, fingers=4, camber=0.022):
         """A spread wing as a bent sheet, arched from front to back, thick in front. `edge`: a part for a dark hind edge `width` wide; `fingers`: how many of
@@ -274,7 +334,7 @@ class Wing:
                     (wy + (half - wy) * 0.68, wx - 0.010 - self.sweep * 0.5, c * 0.58, 'handR')]
         rows, bones, dark = [], [], []
         for y, x, long, bone in stations:
-            cut = long - (width if edge is not None else 0)
+            cut = max(long * 0.35, long - width) if edge is not None else long
             z = lambda u: 0.03 + camber * math.sin(math.pi * min(1, u / long) ** 0.7)
             rows.append([np.array([x - u, y, z(u)]) * h for u in (0.0, cut * 0.38, cut)])
             dark.append([np.array([x - u, y, z(u)]) * h for u in (cut, long)])

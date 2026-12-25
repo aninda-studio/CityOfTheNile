@@ -126,7 +126,7 @@ def wildass(b):
     b.paint(3, lambda p: ((np.abs(p[:, 0] - (0.345 + 0.05 * (1 - p[:, 2] / h)) * h) < 0.020 * h) & (p[:, 2] > 0.70 * h)) | ((np.abs(p[:, 1]) < 0.016 * h) & (p[:, 2] > 0.93 * h) & (p[:, 0] < 0.40 * h)))
 
 
-@body(ASS.rig, 'horse', near=760, far=200)
+@body(ASS.rig, 'horse', near=700, far=200)
 def horse(b):
     """A slim pony: high neck, small head, short ears, full tail, the mane tied in a row of tufts."""
     f, h = ASS, ASS.h

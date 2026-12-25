@@ -174,7 +174,7 @@ class Paw(Four):
         self.plant(p, {'footR': (0.05, 0.03), 'footL': (-0.02, -0.03)})
         for s, late in (('R', 0.0), ('L', 0.25)):
             a = math.tau * (2 * t - late * 2)
-            self.foot(p, 'hoof' + s, 0.10 + 0.13 * math.cos(a), 0, max(0.0, 0.075 * math.sin(a)) - 0.0, 30 - 26 * math.cos(a), bend=16 + 16 * math.sin(a))
+            self.foot(p, 'hoof' + s, 0.10 + 0.13 * math.cos(a), 0, max(0.006, 0.075 * math.sin(a)), 30 - 26 * math.cos(a), bend=16 + 16 * math.sin(a))
         self.carry(p, 44 + 2.5 * wave(t, 0, 2), 34 + 3 * wave(t, 0.1, 2), right=4 * math.sin(math.tau * t))
         for k, bone in enumerate(self.tail):
             p.turn(bone, over=8 * math.sin(math.tau * (t - 0.1 * k)))
@@ -189,23 +189,21 @@ class Paw(Four):
         p.level('head', down=5)
 
     def do_pounce(self, p, t):
-        """The leap on a mouse: gathered, up in a high bow, and down with both fore paws and the nose together."""
+        """The leap on a mouse in the grass: gathered, up in a high bow, and down on the spot with both fore paws and the nose together."""
         h = self.h
         crouch = bump(t, 0.10, 0.16)
         k = (t - 0.16) / 0.50
         air = math.sin(math.pi * k) if 0 < k < 1 else 0.0
-        along = ease(t, 0.16, 0.66) - ease(t, 0.76, 1.0)
         pitch = -34 * air * (1 - k) * 1.6 + 46 * air * k * 1.4 if air else 0.0
         land = bump(t, 0.72, 0.16)
-        p.move(x=(0.42 * along - 0.03 * crouch) * h, z=(0.52 * air - 0.14 * crouch - 0.07 * land) * h)
+        p.move(x=-0.03 * crouch * h, z=(0.52 * air - 0.14 * crouch - 0.07 * land) * h)
         p.turn('root', down=pitch * 0.75 + 7 * land).turn('chest', down=pitch * 0.25 + 9 * land)
         if air > 0.04:
             for s in 'RL':
                 p.turn('arm' + s, down=-46 * air).turn('fore' + s, down=26 * air).turn('shin' + s, down=24 * air * (1 - k)).turn('hoof' + s, down=18 * air)
                 p.turn('thigh' + s, down=26 * air * (1.2 - k)).turn('shank' + s, down=-8 * air).turn('cannon' + s, down=16 * air).turn('foot' + s, down=30 * air)
         else:
-            x = 0.42 * along
-            self.plant(p, {'footR': (x + 0.02, 0), 'footL': (x - 0.03, 0), 'hoofR': (x + 0.05 * land, 0), 'hoofL': (x + 0.05 * land, 0)})
+            self.plant(p, {'footR': (0.02, 0), 'footL': (-0.03, 0), 'hoofR': (0.03, 0), 'hoofL': (0.03, 0)})
         self.carry(p, 10 * crouch + 30 * land + 12 * air, 8 * crouch + 44 * land + 26 * air * max(0, k if air else 0))
         for i, bone in enumerate(self.tail):
             p.turn(bone, down=(26 * air if i == 0 else 4 * air))

@@ -14,7 +14,7 @@ CAT = Paw('cat', 0.28, joints=dict(
     croup=(-0.54, 0.955), waist=(-0.06, 0.85), neck=(0.50, 0.85), nape=(0.63, 0.98), poll=(0.75, 1.09), chin=(0.82, 1.00), nose=(1.02, 1.00),
     tail=[(-0.70, 0.89), (-0.92, 0.72), (-1.14, 0.60), (-1.36, 0.56)]),
     wide=dict(hip=0.12, hind=0.115, shoulder=0.115, fore=0.095, ear=0.08),
-    ways=dict(walk=1.45, trot=2.1, run=3.6, lift=0.09, wrist=46, nod=1.4, sway=3.0, up=8.0, walking=10.0, graze=44, drink=42, lie=0.50, side=0.62, haunch=0.24, tail=9.0, ear=0.6,
+    ways=dict(walk=1.45, trot=2.1, run=3.3, lift=0.09, wrist=46, nod=1.4, sway=3.0, up=8.0, walking=10.0, graze=44, drink=42, lie=0.50, side=0.62, haunch=0.24, tail=9.0, ear=0.6,
               call=-10.0, gape=18.0, trail=0))
 CAT.module = __name__
 CAT.acts('stand alert walk trot run graze drink lie sleep curl sit shake scratch call dig crouch pounce creep listen down up swim')
@@ -68,7 +68,7 @@ LOW = Paw('mongoose', 0.21, joints=dict(
     croup=(-0.80, 0.93), waist=(-0.08, 0.80), neck=(0.72, 0.76), nape=(0.94, 0.82), poll=(1.12, 0.86), chin=(1.18, 0.76), nose=(1.50, 0.70),
     tail=[(-1.02, 0.80), (-1.46, 0.62), (-1.94, 0.46), (-2.40, 0.36)]),
     wide=dict(hip=0.14, hind=0.15, shoulder=0.13, fore=0.13, ear=0.08),
-    ways=dict(walk=1.7, trot=2.6, run=4.4, lift=0.10, wrist=44, nod=2.0, sway=3.4, up=16.0, walking=6.0, graze=22, drink=24, crane=0.95, lie=0.42, side=0.56, haunch=0.24, tail=8.0,
+    ways=dict(walk=1.6, trot=2.4, run=3.7, lift=0.10, wrist=44, nod=2.0, sway=3.4, up=16.0, walking=6.0, graze=22, drink=24, crane=0.95, lie=0.42, side=0.56, haunch=0.24, tail=8.0,
               ear=0.3, trail=0))
 LOW.module = __name__
 LOW.acts('stand alert walk trot run graze drink lie dig swim')
