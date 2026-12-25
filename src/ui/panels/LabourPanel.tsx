@@ -181,6 +181,7 @@ function CallUpChoice({ services, labour }: { services: Services; labour: Labour
       <p class="p-text" data-call-up-cost>
         {t(`panel.labour.callUp.${labour.callUp}.d`, { n: Math.abs(labour.callUpCost.maatAllYear) })}
       </p>
+      {labour.callUp === 'never' ? null : <Note>{t('panel.labour.excused')}</Note>}
       <Rations labour={labour} />
     </Section>
   );

@@ -1,0 +1,26 @@
+{
+  "name": "civilization-of-the-nile",
+  "version": "0.0.0-dev",
+  "description": "Civilization of the Nile: a free city-building game about ancient Egypt.",
+  "homepage": "https://github.com/aninda-studio/CityOfTheNile",
+  "author": "The Civilization of the Nile contributors",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "main": "src/main.mjs",
+  "desktopName": "civilization-of-the-nile.desktop",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "selftest": "electron . --selftest",
+    "check": "tsc -p tsconfig.json",
+    "package": "electron-builder --config electron-builder.config.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "typescript": "7.1.2"
+  }
+}

@@ -29,10 +29,10 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 
 import bpy  # noqa: E402
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter  # noqa: E402
+from PIL import Image, ImageChops, ImageDraw, ImageFilter  # noqa: E402
 
 from listing import LISTING, PICTURES, note  # noqa: E402
-from nile import stage, states  # noqa: E402
+from nile import stage, states, weather  # noqa: E402
 
 OUT = os.environ.get('NILE_OUT', os.path.join(HERE, 'out'))
 SMALL = 40               # shadows and flood lines are soft, so their pictures are small: pixels a tile
@@ -72,7 +72,11 @@ def build(m, look, state):
         states.site(m['w'], m['h'], int(state[4]))
     elif state == 'hurt':
         states.hurt(m['w'], m['h'])
+    if not state.startswith('site'):
+        weather.skirts()
     stage.join_all()
+    for o in stage.everything():
+        weather.bend(o, m['uneven'])
 
 
 def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood')):
@@ -203,16 +207,9 @@ def look_at(names, samples=int(os.environ.get('NILE_SAMPLES', '12')), ppt=None):
 
 
 def finish(im):
-    """The last touch on a finished picture: a little more colour and bite, and a darker edge, so that a
-    mud wall stands off the mud it stands on."""
+    """The last touch on a finished picture: a trace of sharpness, as a good lens has."""
     alpha = im.getchannel('A')
-    rgb = im.convert('RGB')
-    rgb = ImageEnhance.Color(rgb).enhance(1.10)
-    rgb = ImageEnhance.Contrast(rgb).enhance(1.04)
-    rgb = rgb.filter(ImageFilter.UnsharpMask(1.2, 45, 2))
-    rim = ImageChops.subtract(alpha, alpha.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.8)))
-    rgb = Image.composite(Image.new('RGB', im.size, (52, 34, 24)), rgb, rim.point(lambda v: round(v * 0.30)))
-    out = rgb.convert('RGBA')
+    out = im.convert('RGB').filter(ImageFilter.UnsharpMask(0.9, 35, 2)).convert('RGBA')
     out.putalpha(alpha)
     return out
 

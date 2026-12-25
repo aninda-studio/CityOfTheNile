@@ -22,6 +22,7 @@
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
+    "pixi.js": "8.24.0",
     "preact": "11.3.0"
   },
   "devDependencies": {

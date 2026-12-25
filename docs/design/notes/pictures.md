@@ -20,11 +20,15 @@ designer's decisions and the contracts between the parts of the work.
    light. No outlines, no glow, no toy shapes, no candy colours. The sun stands in the west-south-west, 46
    degrees high (an afternoon of spring or autumn in Egypt), so a thing one tile high throws a shadow 0.81
    tile to the right and 0.53 tile up the screen. Land, figures, trees and boats follow this light.
-2. **Angle unchanged**: ground from straight above, heights moved up the screen by the same measure. So no
-   rule, footprint or touch target changes.
+2. **Angle.** The ground is seen from straight above, so every tile stays square and no rule, footprint or
+   touch target changes. Heights go up the screen by **0.78** of their measure: a thing one tile high rises
+   0.78 tile (`LIFT` in `art/blender/nile/stage.py`). That is a camera looking down at 52 degrees. The old
+   drawings used the full measure, which makes round things look stretched in a true picture; three angles
+   were tried side by side on 25 December 2026. Smoke, river banks and anything else that has a height use
+   the same 0.78.
 3. **Order of drawing**: land and water; then all shadows on the ground, as one layer, so that shadows that
-   overlap do not add up; then everything that stands, from the back of the map to the front; then smoke,
-   lenses, marks and effects as before.
+   overlap do not add up; then everything that stands, from the back of the map to the front; then smoke;
+   lenses, marks and effects as before, on top.
 4. **Buildings have no floor of their own.** The land paints trodden earth under every footprint and joins
    it to the roads, with soft uneven edges.
 5. **The flood is the heart of the game and must look it.** Water creeps over the land from day to day
@@ -83,7 +87,8 @@ One look:
 - A look without `work`, `hurt` or `site…` has none: show `idle`. Building sites exist for the first rank
   and the first step only. Great works have neither `hurt` nor `site…`: their steps are their sites; show
   damage by laying mud colour through the flood strip.
-- `smoke`: where smoke rises while the place is busy, in tiles from the footprint's corner, `z` upwards.
+- `smoke`: where smoke rises while the place is busy, in tiles from the footprint's corner, `z` upwards (on the
+  screen: `0.78 z` above the point).
 
 Which drawing, which look:
 
@@ -112,11 +117,56 @@ boat's middle at the waterline), in the cell's pixels.
   north wind) and rows going north.
 - `plants`: tufts of reed, papyrus, grass, flowers and stones that stand on the land, by name and number.
 
+## The engine: PixiJS
+
+The owner asked for a proper game engine. Unity needs a person's sign-in on the build machines, and both
+Unity and Godot would mean writing the rules, the screens and their tests again. **PixiJS** (MIT licence, no
+account) is made for pictures like ours, runs inside the page the game already is, and draws with the
+graphics chip. It is used for the map and for nothing else.
+
+- Version pinned exactly (`pixi.js` 8.24.0). Tried on 25 December 2026 under the game's own security rule:
+  works with `import 'pixi.js/unsafe-eval'` (which does **without** making code from text; the rule in
+  `index.html` is never loosened), about 105 KB when compressed.
+- `WebGLRenderer` only (WebGL 2; our shaders are GLSL ES 3.00). No ticker, no `Application`, no `Assets`, no
+  workers, no text, no events: the game has its own loop, loader and touch handling. `manageImports: false`,
+  and only the extensions that are used are imported.
+- **Two canvases.** `createRenderer(canvas)` keeps its signature. It puts a canvas of its own (`map-scene`,
+  hidden from screen readers) just below the one it is given. The scene canvas shows everything that has a
+  place in the world. The given 2D canvas stays on top, clear where nothing is drawn, for lenses, the
+  selection, the ghost, marks and effects.
+- **The scene**, back to front: `land` (its own package, below), `shadows` (all shadows drawn opaque into one
+  picture at half size, then laid down once at about half strength, so that overlaps do not add up),
+  `standing` (buildings, trees, plants, people, boats: one container sorted by the line on which each thing
+  stands), `smoke`.
+- **Pictures are drawn from their full size** with mipmaps (smaller copies made by the chip), so zooming is
+  smooth and nothing is painted again when the zoom changes. Pictures of one kind share texture sheets where
+  that saves drawing calls.
+- **Painted on demand**: only when the view, the map or something that moves has changed; moving water and
+  leaves at about 30 pictures a second; nothing while the game is in the background.
+- **Fallback.** No WebGL 2, or the chip lost and not given back: the old 2D painting takes over, whole. Until
+  the engine and the first pictures are ready, the old painting is shown too, so that there is never an
+  empty map.
+
+The land's side of the contract (`src/render/land/index.ts`):
+
+```ts
+export interface LandView { left: number; top: number; tile: number; width: number; height: number } // device pixels
+export interface LandInput {
+  state: GameState; ctx: SimContext; view: LandView;
+  timeMs: number; dayFraction: number; reducedMotion: boolean;
+}
+export interface Land {
+  readonly node: Container;              // put at the bottom of the scene, in device pixels of the screen
+  update(input: LandInput): boolean;     // true when the scene has to be painted again
+  destroy(): void;
+}
+export function createLand(renderer: WebGLRenderer): Land;
+```
+
 ## The land: `src/render/land/`
 
-WebGL 2, drawn into a canvas of its own that is then copied to the map's canvas, so that all the rest stays
-as it is and the picture can be made at a lower resolution on a slow device. If WebGL 2 is missing, fails or
-is lost, the old painting of ground, cover and water is used.
+A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00), painted into a
+`RenderTexture` first where the device is too slow for full resolution (0.75, then 0.5).
 
 - **What the map gives** goes into small data textures, rebuilt only when `map.rev`, `map.cropRev`,
   `map.waterRev` or the day changes: soft weights of marsh, black land, sand and rock; height; moisture;

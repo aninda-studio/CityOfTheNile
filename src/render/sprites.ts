@@ -127,7 +127,7 @@ export function spriteKey(
 }
 
 /** How far a date grove has grown, as the `progress` the art reads; every other ordinary building has none. */
-function growth(b: Building): number {
+export function growth(b: Building): number {
   return b.type === 'dateGrove' ? Math.min(1, (b.timer ?? 0) / GROVE_DAYS) : 0;
 }
 

@@ -61,7 +61,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'panel.labour.free': 'Free hands',
   'panel.labour.today': 'Work today, first served first',
   'panel.labour.rule':
-    'Every kind of work first gets half of what it asks. The order decides who gets the rest.',
+    'Every kind of work first gets half of what it asks, the great works after the others. The order decides who gets the rest.',
   'panel.labour.wanted': 'Wanted',
   'panel.labour.given': 'Given',
   'panel.labour.short': 'Short',
@@ -81,6 +81,7 @@ export const TEXT: Readonly<Record<string, string>> = {
     'While the fields lie under water, the great works take their place in the order above. The rest of the year they come last.',
   'panel.labour.callUp.always.d':
     "The great works take their place in the order all year, and other work may go short. People resent the duty: ma'at is {n} lower for as long as it lasts.",
+  'panel.labour.excused': 'Priests, physicians, judges, guards, teachers and scribes are never called up.',
   'panel.labour.rations':
     "The crews are paid in bread and beer: one ration a day for every {n} workers. If the rations run out, the work slows and ma'at falls.",
   'panel.labour.rationsToday': 'Today {hands} are at the great works and eat {n} rations.',

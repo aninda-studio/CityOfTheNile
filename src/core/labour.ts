@@ -3,6 +3,8 @@
 // Labour (technical design 5.4): one pool of workers, shared out every day between five kinds of work
 // in the order the player has set. Inside a kind of work everyone who asked gets the same share of
 // what they asked for, so that a shortage thins every workplace instead of emptying the last ones.
+// Services are the exception: they are staffed whole or not at all, and some of their people
+// (priests, physicians, judges, teachers, scribes) are excused from being called up.
 import { seasonOf } from './calendar';
 import { K } from './constants';
 import { earthCrew, needsRepair, REPAIR_CREW, siteCrew } from './construction';
@@ -126,6 +128,11 @@ function categoryOf(b: Building, def: BuildingDef): LabourCategory {
   return b.built < 1 ? 'building' : def.labour;
 }
 
+/** True for a finished service whose people are never called up. */
+function isExcused(b: Building, def: BuildingDef): boolean {
+  return def.excused === true && categoryOf(b, def) === 'services';
+}
+
 /** Hands a building asks of the pool today: a crew for a great work or a site, staff for a workplace. */
 function handsAsked(s: GameState, ctx: SimContext, b: Building, def: BuildingDef, room: Room): number {
   if (def.monument) {
@@ -171,23 +178,29 @@ const WORKING_SHARE = 0.5;
  * second gives what is left until each has all it asked for. So a town short of hands runs on half
  * crews everywhere before the first kind of work takes them all: with markets staffed and wharves
  * empty, or wharves staffed and markets empty, the people starve either way.
- * Great works that are not called up wait for the second round. In a stoppage only food is served.
+ *
+ * Two things are not halves. The `excused` part of what the services ask (their priests, physicians
+ * and the like, who are never called up) is served whole in the services' first turn. And half the
+ * crew of a great work can be more than the whole town has to give, so in the first round the works
+ * come after every other kind, wherever the player ranks them; if they are not called up they wait
+ * for the second round. In a stoppage only food is served.
  */
-function shareOut(s: GameState, workers: number, demand: PerCategory): PerCategory {
+function shareOut(s: GameState, workers: number, demand: PerCategory, excused: number): PerCategory {
   const given = noHands();
   const strike = s.maat.strike > 0;
-  const calledUp = worksCalledUp(s);
-  const order = servingOrder(s);
   let left = workers;
-  for (const part of [WORKING_SHARE, 1]) {
-    for (const category of order) {
-      if (strike && category !== 'food') continue;
-      if (part < 1 && category === 'works' && !calledUp) continue;
-      const more = Math.max(0, Math.min(demand[category] * part - given[category], left));
-      given[category] += more;
-      left -= more;
-    }
-  }
+  const serve = (category: LabourCategory, part: number) => {
+    if (strike && category !== 'food') return;
+    const whole = category === 'services' ? excused : 0;
+    const wanted = whole + (demand[category] - whole) * part;
+    const more = Math.max(0, Math.min(wanted - given[category], left));
+    given[category] += more;
+    left -= more;
+  };
+  const order = servingOrder(s);
+  for (const category of order) if (category !== 'works') serve(category, WORKING_SHARE);
+  if (worksCalledUp(s)) serve('works', WORKING_SHARE);
+  for (const category of order) serve(category, 1);
   return given;
 }
 
@@ -216,31 +229,38 @@ export function updateLabour(s: GameState, ctx: SimContext): void {
   const workers = workersToday(s);
   const fields = fieldHandsAsked(s, workers);
   const demand = noHands();
+  let excused = 0;
   const room = roomToday(s, ctx);
   // First pass: `staff` holds what each building asks for; the second pass turns it into what it gets.
   for (const b of s.buildings) {
     const def = defs[b.type];
     b.staff = handsAsked(s, ctx, b, def, room);
     demand[categoryOf(b, def)] += b.staff;
+    if (isExcused(b, def)) excused += b.staff;
   }
   demand.food += fields;
   demand.building += menderAndDiggerDemand(s, ctx);
   // The great works' own count is the one their crews are later shared out by.
   demand.works = worksDemand(s, ctx);
 
-  const given = shareOut(s, workers, demand);
+  const given = shareOut(s, workers, demand, excused);
   const share = noHands();
   for (const c of LABOUR_CATEGORIES) share[c] = demand[c] > 0 ? given[c] / demand[c] : 0;
   // A market or a granary with a third of its staff serves nobody, so when hands are short the
-  // services are not thinned like the rest: the oldest are staffed in full and the newest go without.
-  let servicesLeft = given.services;
+  // services are not thinned like the rest: the excused are staffed first, then the others, in each
+  // case the oldest in full while the newest go without.
+  let excusedLeft = Math.min(excused, given.services);
+  let othersLeft = given.services - excusedLeft;
   for (const b of s.buildings) {
     const def = defs[b.type];
     const category = categoryOf(b, def);
     const asked = b.staff;
-    if (category === 'services') {
-      b.staff = Math.min(b.staff, servicesLeft);
-      servicesLeft -= b.staff;
+    if (isExcused(b, def)) {
+      b.staff = Math.min(b.staff, excusedLeft);
+      excusedLeft -= b.staff;
+    } else if (category === 'services') {
+      b.staff = Math.min(b.staff, othersLeft);
+      othersLeft -= b.staff;
     } else b.staff *= share[category];
     b.active = isActive(b, def);
     countIdleDays(b, def, asked);

@@ -1,19 +1,38 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""People, after the painted wooden figures of Egyptian tomb models: plain rounded limbs, white linen,
-black hair, skin in warm browns. A grown figure is 0.36 tile tall."""
+"""People: real bodies in true proportion, dressed as their time and work asks. A grown man is 0.36 tile
+tall (1.65 m). Bones are placed by the pose, their lengths never change, and one skin is drawn over them."""
 import math
 
 from . import stage
+from .flesh import skin as flesh
 from .shapes import ball, box, lathe, mesh, rod, tube
 
 __all__ = ['person', 'HEIGHT', 'gang']
 
 HEIGHT = 0.36
 
+# Lengths as shares of a person's height.
+THIGH, SHIN, UPPER, FORE, SPINE = 0.247, 0.246, 0.188, 0.158, 0.30
+
 
 def _turn(v, a):
     c, s = math.cos(a), math.sin(a)
     return (v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2])
+
+
+def _bent(a, c, l1, l2, way):
+    """The joint between two bones of fixed length that run from a to c, bent towards `way`; and the end
+    that is really reached (nearer than c if c is too far)."""
+    d = [c[k] - a[k] for k in range(3)]
+    n = math.sqrt(sum(v * v for v in d)) or 1e-6
+    u = [v / n for v in d]
+    far = min(n, (l1 + l2) * 0.998)
+    along = (l1 * l1 - l2 * l2 + far * far) / (2 * far)
+    out = math.sqrt(max(0.0, l1 * l1 - along * along))
+    dot = sum(way[k] * u[k] for k in range(3))
+    side = [way[k] - dot * u[k] for k in range(3)]
+    m = math.sqrt(sum(v * v for v in side)) or 1e-6
+    return tuple(a[k] + u[k] * along + side[k] / m * out for k in range(3)), tuple(a[k] + u[k] * far for k in range(3))
 
 
 class Figure:
@@ -26,12 +45,11 @@ class Figure:
         q = _turn((p[0] * self.s, p[1] * self.s, p[2] * self.s), self.a)
         return (self.x + q[0], self.y + q[1], self.z + q[2])
 
-    def limb(self, p, q, r1, r2, m):
-        rod(self.at(p), self.at(q), r1 * self.s, m, r2=r2 * self.s, n=9)
-        a = self.at(q)
-        ball(*a, r2 * self.s * 1.02, m, n=8)
-        b = self.at(p)
-        ball(*b, r1 * self.s * 1.02, m, n=8)
+    def bone(self, p, q, r1, r2=None):
+        return (self.at(p), self.at(q), r1 * self.s, (r1 if r2 is None else r2) * self.s)
+
+    def cover(self, bones, m, soft=0.03, cuts=(), cell=0.0105):
+        flesh(bones, m, cell=cell * self.s, soft=soft * self.s, cuts=[(self.at(p), _turn(w, self.a)) for p, w in cuts])
 
     def egg(self, p, rx, ry, rz, m, n=14):
         """An egg whose long axes follow the figure: rx along the way it faces."""
@@ -50,20 +68,63 @@ class Figure:
                 f.append((a, b, b + n, a + n))
         mesh(v, f, m, smooth=True, name='body')
 
-    def tapered(self, rings, m, n=14):
-        """A sleeve through rings [(middle point, half depth, half width), ...] (torso, kilt, dress)."""
-        v, f = [], []
-        for p, rx, ry in rings:
-            for k in range(n):
-                u = math.tau * k / n
-                v.append(self.at((p[0] + rx * math.cos(u), p[1] + ry * math.sin(u), p[2])))
-        for i in range(len(rings) - 1):
-            for k in range(n):
-                a, b = i * n + k, i * n + (k + 1) % n
-                f.append((a, b, b + n, a + n))
-        f.append(tuple(range(n)))
-        f.append(tuple(range((len(rings) - 1) * n, len(rings) * n)))
-        mesh(v, f, m, smooth=True, name='cloth')
+
+def _pose(pose, phase, holds):
+    """Where the hips are (forward, up), how far the back leans (degrees), and where feet and hands go."""
+    t = phase * math.tau
+    hips, lean = (0.0, 0.527), 3
+    feet, knees = [(0.015, 0.052, 0), (-0.01, -0.052, 0)], None
+    hands = [(0.035, 0.15, 0.475), (0.035, -0.15, 0.475)]
+    if pose in ('walk', 'carry', 'yoke'):
+        step = math.sin(t) * (0.165 if pose == 'walk' else 0.14)
+        feet = [(step, 0.045, max(0, math.cos(t)) * 0.06), (-step, -0.045, max(0, -math.cos(t)) * 0.06)]
+        hips, lean = (0.01, 0.522 - abs(step) * 0.10), 5
+        hands = [(-step * 0.95 + 0.04, 0.15, 0.49), (step * 0.95 + 0.04, -0.15, 0.49)]
+        if pose == 'carry':
+            lean = 1
+            hands[0] = (0.03, 0.115, 1.03)
+        elif pose == 'yoke':
+            hands[0] = (0.19, 0.085, 0.83)
+    elif pose in ('reach', 'tray'):
+        hands = [(0.29, 0.085, 0.62), (0.29, -0.085, 0.62)]
+    elif pose == 'up':
+        hands = [(0.10, 0.12, 1.10), (0.10, -0.12, 1.10)]
+    elif pose == 'bend':
+        hips, lean = (-0.11, 0.455), 80
+        feet = [(0.045, 0.075, 0), (-0.045, -0.075, 0)]
+        hands = [(0.27, 0.06, 0.13), (0.24, -0.06, 0.15)]
+    elif pose == 'kneel':
+        hips, lean = (-0.10, 0.155), 24
+        knees = [(0.115, 0.07, 0.038), (0.115, -0.07, 0.038)]
+        feet = [(-0.125, 0.065, 0.0), (-0.125, -0.065, 0.0)]
+        hands = [(0.24, 0.07, 0.13), (0.24, -0.07, 0.13)]
+    elif pose in ('sit', 'write'):
+        hips, lean = (0.0, 0.078), 9
+        knees = [(0.145, 0.185, 0.075), (0.145, -0.185, 0.075)]
+        feet = [(0.13, -0.04, 0.0), (0.10, 0.04, 0.0)]
+        hands = [(0.185, 0.075, 0.165), (0.185, -0.05, 0.175)] if pose == 'write' else [(0.15, 0.155, 0.135), (0.15, -0.155, 0.135)]
+    elif pose == 'stool':
+        hips, lean = (0.0, 0.255), 14
+        knees = [(0.24, 0.065, 0.275), (0.24, -0.065, 0.275)]
+        feet = [(0.24, 0.065, 0), (0.24, -0.065, 0)]
+        hands = [(0.23, 0.075, 0.35), (0.23, -0.075, 0.35)]
+    elif pose == 'pull':
+        hips, lean = (-0.03, 0.485), 34
+        feet = [(-0.25 + math.sin(t) * 0.05, 0.055, 0), (0.09 - math.sin(t) * 0.05, -0.055, 0)]
+        hands = [(0.16, 0.06, 0.60), (0.20, -0.04, 0.63)]
+    elif pose == 'row':
+        swing = math.sin(t)
+        hips, lean = (0.0, 0.175), 16 + 17 * swing
+        knees = [(0.215, 0.07, 0.235), (0.215, -0.07, 0.235)]
+        feet = [(0.34, 0.07, 0.02), (0.34, -0.07, 0.02)]
+        hands = [(0.29 + 0.11 * swing, 0.06, 0.37), (0.29 + 0.11 * swing, -0.06, 0.37)]
+    elif pose == 'strike':
+        hips, lean = (0.0, 0.515), 10
+        feet = [(0.11, 0.06, 0), (-0.09, -0.06, 0)]
+        hands = [(0.13, 0.13, 1.03), (0.25, -0.07, 0.55)]
+    if holds in ('hoe', 'staff') and pose in ('stand', 'walk'):
+        hands[0] = (0.17, 0.13, 0.60)
+    return hips, lean, feet, knees, hands
 
 
 def person(x, y, pose='stand', face='e', skin=None, woman=False, wear=None, hair=None, holds=None, size=1.0, z=0.0, phase=0.0, sash=None, cloth='linen'):
@@ -71,10 +132,10 @@ def person(x, y, pose='stand', face='e', skin=None, woman=False, wear=None, hair
 
     pose   stand, walk (use phase 0..1), reach (arms forward), up (arms raised), bend (stooping to the ground),
            kneel, sit (on the ground, legs folded), stool (sitting at knee height), carry (load on the head),
-           yoke (a pole across the shoulders with a load at each end), pull (leaning on a rope), row, write (sitting with
+           yoke (a pole across the shoulder with a load at each end), pull (leaning on a rope), row, write (sitting with
            a board on the lap), strike (an arm raised with a tool)
     face   'e', 'w', 's', 'n' or an angle in degrees (0 east, 90 south)
-    wear   'kilt' (men, by default), 'long' (long kilt of an official), 'dress' (women, by default), 'loin', 'priest' (long robe, shaven)
+    wear   'kilt' (men, by default), 'long' (long kilt of an official), 'dress' (women, by default), 'loin', 'priest' (long robe, shaven), 'none' (small children)
     hair   'short', 'wig', 'long' (women, by default), 'none', 'cloth' (head cloth)
     holds  'basket', 'jar', 'hoe', 'sickle', 'staff', 'adze', 'scroll', 'bricks', 'tray', 'net', 'reeds', 'sack', 'grain'
     """
@@ -85,148 +146,103 @@ def person(x, y, pose='stand', face='e', skin=None, woman=False, wear=None, hair
     wear = wear or ('dress' if woman else 'kilt')
     hair = hair or ('long' if woman else ('none' if wear == 'priest' else 'short'))
     angle = math.radians({'e': 0, 's': 90, 'w': 180, 'n': 270}.get(face, face if isinstance(face, (int, float)) else 0))
-    b = Figure(x, y, z, angle, size * (0.95 if woman else 1.0))
+    b = Figure(x, y, z, angle, size * (0.94 if woman else 1.0))
 
-    # ------------------------------------------------ the pose: hip height, lean, hands and feet
-    hip, lean = 0.47, 0.0
-    stride = 0.0
-    feet = [(0.02, 0.055, 0), (0.02, -0.055, 0)]
-    knees = None
-    hands = [(0.05, 0.155, 0.42), (0.05, -0.155, 0.42)]
-    if pose == 'walk':
-        t = phase * math.tau
-        stride = math.sin(t) * 0.17
-        lift = [max(0, math.cos(t)) * 0.07, max(0, -math.cos(t)) * 0.07]
-        feet = [(stride, 0.05, lift[0]), (-stride, -0.05, lift[1])]
-        hands = [(-stride * 0.9 + 0.03, 0.15, 0.43), (stride * 0.9 + 0.03, -0.15, 0.43)]
-        lean = 0.04
-    elif pose in ('reach', 'tray'):
-        hands = [(0.24, 0.09, 0.56), (0.24, -0.09, 0.56)]
-    elif pose == 'up':
-        hands = [(0.09, 0.15, 1.02), (0.09, -0.15, 1.02)]
-    elif pose == 'bend':
-        hip, lean = 0.45, 0.42
-        feet = [(0.05, 0.07, 0), (-0.05, -0.07, 0)]
-        hands = [(0.42, 0.07, 0.12), (0.40, -0.07, 0.16)]
-    elif pose == 'kneel':
-        hip = 0.2
-        knees = [(0.15, 0.07, 0.035), (0.15, -0.07, 0.035)]
-        feet = [(-0.10, 0.07, 0.03), (-0.10, -0.07, 0.03)]
-        lean = 0.16
-        hands = [(0.28, 0.08, 0.13), (0.28, -0.08, 0.13)]
-    elif pose in ('sit', 'write'):
-        hip = 0.09
-        knees = [(0.15, 0.17, 0.06), (0.15, -0.17, 0.06)]
-        feet = [(0.19, -0.02, 0.03), (0.16, 0.03, 0.03)]
-        hands = [(0.19, 0.08, 0.17), (0.19, -0.06, 0.17)] if pose == 'write' else [(0.16, 0.16, 0.11), (0.16, -0.16, 0.11)]
-    elif pose == 'stool':
-        hip = 0.25
-        knees = [(0.19, 0.07, 0.25), (0.19, -0.07, 0.25)]
-        feet = [(0.19, 0.07, 0), (0.19, -0.07, 0)]
-        hands = [(0.2, 0.08, 0.31), (0.2, -0.08, 0.31)]
-    elif pose == 'carry':
-        t = phase * math.tau
-        stride = math.sin(t) * 0.15
-        feet = [(stride, 0.05, max(0, math.cos(t)) * 0.06), (-stride, -0.05, max(0, -math.cos(t)) * 0.06)]
-        hands = [(0.04, 0.12, 1.0), (stride * 0.6 + 0.02, -0.15, 0.43)]
-    elif pose == 'yoke':
-        t = phase * math.tau
-        stride = math.sin(t) * 0.15
-        feet = [(stride, 0.05, max(0, math.cos(t)) * 0.06), (-stride, -0.05, max(0, -math.cos(t)) * 0.06)]
-        hands = [(0.13, 0.05, 0.80), (-0.13, 0.05, 0.80)]
-    elif pose == 'pull':
-        lean = 0.30
-        t = phase * math.tau
-        feet = [(-0.22 + math.sin(t) * 0.05, 0.06, 0), (0.06 - math.sin(t) * 0.05, -0.06, 0)]
-        hands = [(-0.02, 0.07, 0.60), (0.05, -0.02, 0.63)]
-    elif pose == 'row':
-        hip = 0.16
-        swing = math.sin(phase * math.tau)
-        lean = 0.1 + 0.18 * swing
-        knees = [(0.17, 0.07, 0.17), (0.17, -0.07, 0.17)]
-        feet = [(0.26, 0.07, 0.02), (0.26, -0.07, 0.02)]
-        hands = [(0.24 + 0.12 * swing, 0.07, 0.36), (0.24 + 0.12 * swing, -0.07, 0.36)]
-    elif pose == 'strike':
-        feet = [(0.08, 0.06, 0), (-0.08, -0.06, 0)]
-        lean = 0.10
-        hands = [(0.20, 0.12, 0.92), (0.22, -0.08, 0.50)]
-    if holds in ('hoe', 'staff') and pose in ('stand', 'walk'):
-        hands[0] = (0.12, 0.13, 0.55)
+    (hx, hz), lean, feet, knees, hands = _pose(pose, phase, holds)
+    # The back is a gentle curve: hips, waist, foot of the neck.
+    a1, a2, a3 = math.radians(lean * 0.72), math.radians(lean * 1.18), math.radians(lean * 0.75)
+    waist = (hx + 0.125 * math.sin(a1), 0, hz + 0.125 * math.cos(a1))
+    neck = (waist[0] + 0.178 * math.sin(a2), 0, waist[2] + 0.178 * math.cos(a2))
+    chest = tuple(waist[k] + (neck[k] - waist[k]) * 0.62 for k in range(3))
+    head = (neck[0] + 0.098 * math.sin(a3) + 0.014 * math.cos(a3), 0, neck[2] + 0.098 * math.cos(a3))
+    wide, hip_w = (0.092, 0.050) if woman else (0.104, 0.044)
 
-    chest = (lean * 0.62, 0, hip + 0.24)
-    neck = (lean, 0, hip + (0.335 if lean < 0.35 else 0.23))
-    head = (lean * 1.18 + 0.012, 0, neck[2] + 0.115)
-    if lean >= 0.35:
-        chest = (lean * 0.55, 0, hip + 0.10)
-        head = (neck[0] + 0.09, 0, neck[2] + 0.055)
-
+    body, low, high = [], [], []
     # ------------------------------------------------ legs
-    waist = (0, 0, hip)
+    legs = []
     for i, foot in enumerate(feet):
         q = 1 if i == 0 else -1
-        h = (0, q * 0.05, hip)
-        ankle = (foot[0], foot[1], foot[2] + 0.035)
-        k = knees[i] if knees else ((h[0] + ankle[0]) / 2 + 0.035, (h[1] + ankle[1]) / 2, (h[2] + ankle[2]) / 2)
-        b.limb(h, k, 0.052, 0.04, tone)
-        b.limb(k, ankle, 0.04, 0.026, tone)
-        b.egg((foot[0] + 0.03, foot[1], foot[2] + 0.018), 0.058, 0.028, 0.02, tone, 8)
+        h = (hx, q * (hip_w + 0.004), hz)
+        ankle = (foot[0], foot[1], foot[2] + 0.036)
+        if knees:
+            k = knees[i]
+        else:
+            k, ankle = _bent(h, ankle, THIGH, SHIN, (1, q * 0.12, 0.15))
+        calf = tuple(k[j] + (ankle[j] - k[j]) * 0.32 for j in range(3))
+        calf = (calf[0] - 0.008, calf[1], calf[2])
+        body += [b.bone(h, k, 0.054, 0.035), b.bone(k, calf, 0.034, 0.035), b.bone(calf, ankle, 0.035, 0.020)]
+        toe = (ankle[0] + 0.082, ankle[1] + q * 0.012, foot[2] + 0.013) if not (pose == 'kneel') else (ankle[0] - 0.05, ankle[1], 0.014)
+        body.append(b.bone((ankle[0] - 0.018, ankle[1], foot[2] + 0.021), toe, 0.021, 0.013))
+        legs.append((h, k, ankle))
 
-    # ------------------------------------------------ body and dress
-    top = tone
-    b.tapered([(waist, 0.062, 0.082), ((chest[0] * 0.5, 0, (hip + chest[2]) / 2), 0.056, 0.074), (chest, 0.07, 0.108), ((neck[0] * 0.98, 0, neck[2] - 0.03), 0.052, 0.098), ((neck[0], 0, neck[2]), 0.03, 0.045)], top)
-    low = min(f[2] for f in feet)
-    if wear == 'dress':
-        if pose in ('kneel', 'sit', 'write', 'row', 'stool'):
-            b.tapered([((0.04, 0, max(0.02, hip - 0.16)), 0.17, 0.15), (waist, 0.085, 0.1), (chest, 0.075, 0.108), ((neck[0] * 0.95, 0, neck[2] - 0.07), 0.066, 0.098)], cloth)
-        else:
-            b.tapered([((stride * 0.06, 0, 0.09), 0.095 + abs(stride) * 0.55, 0.088), ((0, 0, hip - 0.16), 0.08 + abs(stride) * 0.25, 0.092), (waist, 0.078, 0.095), (chest, 0.075, 0.11), ((neck[0] * 0.95, 0, neck[2] - 0.07), 0.066, 0.1)], cloth)
-    elif wear in ('long', 'priest'):
-        if pose in ('kneel', 'sit', 'write', 'stool', 'row'):
-            b.tapered([((0.06, 0, max(0.015, hip - 0.17)), 0.19, 0.18), ((0.01, 0, hip + 0.03), 0.082, 0.1)], cloth)
-        else:
-            b.tapered([((stride * 0.05, 0, 0.12), 0.1 + abs(stride) * 0.6, 0.1), ((0.005, 0, hip + 0.03), 0.074, 0.093)], cloth)
-        if wear == 'priest':
-            b.tapered([((0.0, 0, hip + 0.02), 0.07, 0.092), (chest, 0.078, 0.115), ((neck[0] * 0.96, 0, neck[2] - 0.035), 0.06, 0.105)], cloth)
-    elif wear == 'kilt':
-        if pose in ('kneel', 'sit', 'write', 'stool', 'row'):
-            b.tapered([((0.055, 0, max(0.015, hip - 0.12)), 0.15, 0.15), ((0.005, 0, hip + 0.03), 0.08, 0.098)], cloth)
-        else:
-            b.tapered([((0.012 + lean * 0.05, 0, hip - 0.2), 0.105 + abs(stride) * 0.4, 0.108), ((0.004, 0, hip + 0.03), 0.074, 0.092)], cloth)
-    elif wear == 'loin':
-        b.tapered([((0.006, 0, hip - 0.075), 0.082, 0.096), ((0.004, 0, hip + 0.02), 0.072, 0.09)], cloth)
-    if sash:
-        b.tapered([((0.003, 0, hip + 0.012), 0.08, 0.1), ((0.003, 0, hip + 0.045), 0.08, 0.098)], sash)
+    # ------------------------------------------------ trunk, neck, head
+    for q in (1, -1):
+        low.append(b.bone((hx, q * hip_w, hz + 0.012), (waist[0], q * 0.030, waist[2]), 0.060 if woman else 0.056, 0.047 if woman else 0.050))
+        high.append(b.bone((waist[0], q * 0.030, waist[2]), (chest[0], q * 0.044, chest[2]), 0.047 if woman else 0.050, 0.056 if woman else 0.060))
+        high.append(b.bone((chest[0], q * 0.044, chest[2]), (neck[0], q * 0.05, neck[2] - 0.022), 0.056 if woman else 0.060, 0.036))
+        if woman:
+            high.append(b.bone((chest[0] + 0.036, q * 0.036, chest[2] - 0.004), (chest[0] + 0.044, q * 0.037, chest[2] - 0.012), 0.029))
+    body += low + high
+    body.append(b.bone((neck[0], 0, neck[2] - 0.01), (head[0] - 0.012, 0, head[2] - 0.03), 0.036, 0.031))
+    body.append(b.bone((head[0] - 0.014, 0, head[2] + 0.021), (head[0] + 0.010, 0, head[2] + 0.021), 0.047))
+    body.append(b.bone((head[0] + 0.006, 0, head[2] - 0.012), (head[0] + 0.024, 0, head[2] - 0.038), 0.040, 0.027))
 
     # ------------------------------------------------ arms
     for i, hand in enumerate(hands):
         q = 1 if i == 0 else -1
-        s = (neck[0] * 0.94, q * 0.104, neck[2] - 0.045)
-        mid = ((s[0] + hand[0]) / 2, (s[1] + hand[1]) / 2, (s[2] + hand[2]) / 2)
-        reach = math.dist(s, hand)
-        slack = max(0.0, 0.40 - reach) * 0.75
-        elbow = (mid[0] - slack * 0.55, mid[1] + q * slack * 0.65, mid[2] - slack * 0.35)
-        b.limb(s, elbow, 0.031, 0.026, tone)
-        b.limb(elbow, hand, 0.026, 0.02, tone)
-        b.egg(hand, 0.027, 0.022, 0.025, tone, 8)
+        s = (neck[0] - 0.004, q * wide, neck[2] - 0.028)
+        elbow, wrist = _bent(s, hand, UPPER, FORE, (-0.55, q * 0.55, -0.62))
+        hands[i] = wrist
+        d = [wrist[k] - elbow[k] for k in range(3)]
+        n = math.sqrt(sum(v * v for v in d))
+        tip = tuple(wrist[k] + d[k] / n * 0.052 for k in range(3))
+        body += [b.bone((neck[0], q * 0.045, neck[2] - 0.012), s, 0.032, 0.036), b.bone(s, elbow, 0.035, 0.024), b.bone(elbow, wrist, 0.026, 0.017), b.bone(wrist, tip, 0.018, 0.012)]
+    b.cover(body, tone, soft=0.018)
 
-    # ------------------------------------------------ head
-    b.limb((neck[0], 0, neck[2] - 0.02), (head[0] - 0.01, 0, head[2] - 0.05), 0.032, 0.03, tone)
-    b.egg(head, 0.077, 0.066, 0.086, tone)
-    b.egg((head[0] + 0.074, 0, head[2] - 0.012), 0.016, 0.011, 0.016, tone, 6)
+    # ------------------------------------------------ clothes: a looser skin over hips and legs, cut at the hem
+    def skirt(share, room, hem=None):
+        parts = [(p, q, r1 + 0.010 * b.s, r2 + 0.010 * b.s) for p, q, r1, r2 in low]
+        for h, k, ankle in legs:
+            if share <= 1:
+                end = tuple(h[j] + (k[j] - h[j]) * share for j in range(3))
+                parts.append(b.bone(h, end, 0.062, room))
+            else:
+                end = tuple(k[j] + (ankle[j] - k[j]) * (share - 1) for j in range(3))
+                parts += [b.bone(h, k, 0.062, room * 0.92), b.bone(k, end, room * 0.92, room)]
+        top = (waist[0], 0, waist[2] - 0.055)
+        cuts = [(top, (math.sin(a1), 0, math.cos(a1)))]
+        if hem is not None:
+            cuts.append(((0, 0, hem), (0, 0, -1)))
+        return parts, cuts
+
+    upright = pose not in ('kneel', 'sit', 'write', 'stool', 'row')
+    if wear in ('kilt', 'loin', 'long', 'priest', 'dress'):
+        share, room, hem = {'loin': (0.35, 0.066, None), 'kilt': (0.92, 0.064, 0.315), 'long': (1.75, 0.062, 0.12), 'priest': (1.75, 0.064, 0.10), 'dress': (1.75, 0.058, 0.10)}[wear]
+        parts, cuts = skirt(share, room, hem if upright and pose != 'bend' else None)
+        if wear in ('dress', 'priest'):
+            parts += [(p, q, r1 + 0.009 * b.s, r2 + 0.009 * b.s) for p, q, r1, r2 in high]
+            drop = 0.055 if wear == 'dress' else 0.022
+            cuts = cuts[1:] + [((neck[0] - drop * math.sin(a2), 0, neck[2] - drop * math.cos(a2)), (math.sin(a2), 0, math.cos(a2)))]
+        b.cover(parts, cloth, soft=0.07, cuts=cuts)
+    if sash:
+        parts = [(p, q, r1 + 0.016 * b.s, r2 + 0.016 * b.s) for p, q, r1, r2 in low]
+        up = (math.sin(a1), 0, math.cos(a1))
+        b.cover(parts, sash, soft=0.05, cuts=[((waist[0] - 0.05 * up[0], 0, waist[2] - 0.05 * up[2]), up), ((waist[0] - 0.09 * up[0], 0, waist[2] - 0.09 * up[2]), (-up[0], 0, -up[2]))])
+
+    # ------------------------------------------------ hair
+    back, crown = head[0] - 0.014, head[2] + 0.021
     if hair == 'short':
-        b.egg((head[0] - 0.014, 0, head[2] + 0.018), 0.079, 0.072, 0.081, 'hair')
-    elif hair == 'wig':
-        b.egg((head[0] - 0.016, 0, head[2] + 0.012), 0.086, 0.084, 0.09, 'hair')
-        for q in (-1, 1):
-            b.egg((head[0] - 0.012, q * 0.062, head[2] - 0.045), 0.045, 0.026, 0.06, 'hair', 8)
-    elif hair == 'long':
-        b.egg((head[0] - 0.016, 0, head[2] + 0.014), 0.084, 0.079, 0.086, 'hair')
-        for q in (-1, 1):
-            b.egg((head[0] + 0.0, q * 0.06, head[2] - 0.075), 0.036, 0.027, 0.1, 'hair', 8)
-        b.egg((head[0] - 0.052, 0, head[2] - 0.075), 0.04, 0.066, 0.115, 'hair', 10)
+        b.cover([b.bone((back - 0.006, 0, crown + 0.008), (back + 0.018, 0, crown + 0.010), 0.050)], 'hair', soft=0.01, cuts=[((head[0] + 0.034, 0, head[2] + 0.02), (0.75, 0, -0.66))])
+    elif hair in ('wig', 'long'):
+        length = 0.10 if hair == 'wig' else 0.165
+        parts = [b.bone((back - 0.004, 0, crown + 0.006), (back + 0.020, 0, crown + 0.008), 0.055)]
+        for q in (1, -1):
+            parts.append(b.bone((back + 0.004, q * 0.036, crown - 0.01), (back - 0.004, q * (0.050 if hair == 'wig' else 0.046), crown - length), 0.027, 0.024))
+        parts.append(b.bone((back - 0.022, 0, crown - 0.01), (back - 0.034, 0, crown - length), 0.036, 0.034))
+        b.cover(parts, 'hair', soft=0.02, cuts=[((head[0] + 0.052, 0, head[2] + 0.02), (0.92, 0, -0.38))])
     elif hair == 'cloth':
-        b.egg((head[0] - 0.012, 0, head[2] + 0.02), 0.085, 0.076, 0.08, 'linen')
-        b.egg((head[0] - 0.065, 0, head[2] - 0.045), 0.03, 0.06, 0.07, 'linen', 8)
+        b.cover([b.bone((back - 0.006, 0, crown + 0.008), (back + 0.018, 0, crown + 0.010), 0.053), b.bone((back - 0.03, 0, crown - 0.02), (back - 0.04, 0, crown - 0.075), 0.038, 0.026)], 'linen', soft=0.02,
+                cuts=[((head[0] + 0.036, 0, head[2] + 0.018), (0.75, 0, -0.66))])
 
     _hold(b, holds, pose, hands, head, neck, cloth)
     return b
@@ -237,12 +253,12 @@ def _hold(b, what, pose, hands, head, neck, cloth):
         return
     s = b.s
     left, right = hands[0], hands[1]
-    crown = (head[0], 0, head[2] + 0.085)
+    crown = (head[0] - 0.004, 0, head[2] + 0.078)
     if pose == 'yoke':
-        a, c = b.at((0.36, 0.03, 0.80)), b.at((-0.36, 0.03, 0.80))
+        a, c = b.at((0.36, 0.085, 0.865)), b.at((-0.36, 0.085, 0.865))
         rod(a, c, 0.018 * s, 'wood')
         for t in (0.33, -0.33):
-            p, q = b.at((t, 0.03, 0.80)), b.at((t, 0.03, 0.50))
+            p, q = b.at((t, 0.085, 0.865)), b.at((t, 0.085, 0.56))
             rod(p, q, 0.006 * s, 'rope', n=4)
             if what in (None, 'jar'):
                 lathe(q[0], q[1], [(0.03 * s, 0), (0.085 * s, 0.06 * s), (0.09 * s, 0.12 * s), (0.045 * s, 0.2 * s), (0.06 * s, 0.23 * s)], 'pot', q[2] - 0.2 * s, n=12)
@@ -272,7 +288,7 @@ def _hold(b, what, pose, hands, head, neck, cloth):
                 lathe(p[0] + 0.1 * s * math.cos(a), p[1] + 0.1 * s * math.sin(a), [(0.045 * s, 0), (0.035 * s, 0.05 * s), (0.005 * s, 0.09 * s)], 'bread', p[2] + 0.005 * s, n=8)
         return
     if pose == 'pull':
-        rod(b.at((0.10, 0.02, 0.62)), b.at((-0.75, 0.02, 0.36)), 0.014 * s, 'rope', n=5)
+        rod(b.at((0.24, 0.03, 0.62)), b.at((-0.75, 0.05, 0.42)), 0.011 * s, 'rope', n=5)
         return
     if pose == 'row':
         mid = ((left[0] + right[0]) / 2, 0.02, left[2])

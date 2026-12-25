@@ -295,6 +295,16 @@ describe('labour: sharing by priority', () => {
     expect(markets.map((b) => b.active)).toEqual([true, false]);
   });
 
+  it('does not let the excused starve a hamlet: half the food work comes first if it is ranked first', () => {
+    const l = townWith(6);
+    setPriority(l, 'food', 'services', 'crafts', 'building', 'works');
+    const wharves = [0, 1].map((i) => workplace(l, 'fishery', 6 + i * 3, 0)); // 8 hands
+    for (const i of [0, 1, 2, 3]) workplace(l, 'physician', 6 + i * 3, 8); // 8 hands, all excused
+    updateLabour(l.s, l.ctx);
+    expect(l.s.labour.assigned).toMatchObject({ food: 4, services: 2 });
+    expect(wharves.map((b) => b.active)).toEqual([true, true]);
+  });
+
   it('gives every asker in a kind of work the same share of what it asked for', () => {
     const l = townWith(5);
     const a = workplace(l, 'fishery', 6, 0); // 4
@@ -393,6 +403,31 @@ describe('labour: call-up for great works', () => {
     l.s.labour.callUp = 'never';
     updateLabour(l.s, l.ctx);
     expect(l.s.labour.assigned).toEqual({ food: 4, services: 3, crafts: 0, building: 0, works: 23 });
+  });
+
+  it('never takes the people who are excused: physicians, judges, priests, guards, teachers, scribes', () => {
+    // Called up and ranked first of all, the tomb asks for more hands than the town has.
+    const { l } = withWorks(24, AKHET);
+    const excused = (['physician', 'court', 'shrine', 'guardPost'] as const).map((type, i) =>
+      workplace(l, type, 6 + i * 3, 6),
+    ); // 2, 2, 1 and 2 hands
+    updateLabour(l.s, l.ctx);
+    expect(excused.map((b) => b.staff)).toEqual([2, 2, 1, 2]);
+    expect(excused.every((b) => b.active)).toBe(true);
+    // Then half crews for the wharf (2) and the market (1.5); the tomb has all the rest.
+    expect(l.s.labour.assigned).toMatchObject({ services: 8.5, food: 2, works: 13.5 });
+  });
+
+  it('leaves the excused their places in a town whose services ask for more than half its hands', () => {
+    const { l } = withWorks(30, AKHET);
+    setPriority(l, 'services', 'food', 'crafts', 'building', 'works');
+    const markets = [0, 1, 2, 3].map((i) => workplace(l, 'market', 6 + i * 3, 6)); // 12 hands
+    const physicians = [0, 1, 2].map((i) => workplace(l, 'physician', 6 + i * 3, 9)); // 6 hands
+    updateLabour(l.s, l.ctx);
+    // The newest places of all, yet the first to be staffed; the older markets keep half of theirs.
+    expect(physicians.map((b) => b.staff)).toEqual([2, 2, 2]);
+    expect(l.s.labour.assigned.services).toBe(6 + 7.5);
+    expect(markets.filter((b) => b.active).length).toBeGreaterThan(0);
   });
 
   it('gives a great work no more than its largest crew, and a finished or halted one nobody', () => {

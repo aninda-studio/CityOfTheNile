@@ -309,7 +309,7 @@ def silo(x, y, r, h, m='plasterwarm', hatch=True, cap='mudplain'):
     """A tall round grain bin with a rounded top; filled from above, emptied by a hatch at the foot."""
     lathe(x, y, [(r * 0.98, 0), (r, h * 0.05), (r * 1.0, h * 0.42), (r * 0.93, h * 0.62), (r * 0.74, h * 0.8), (r * 0.46, h * 0.93), (r * 0.2, h * 0.985), (r * 0.17, h)], m, n=28)
     lathe(x, y, [(r * 0.2, 0), (r * 0.24, 0.012), (r * 0.2, 0.03), (0.004, 0.034)], cap, h - 0.012, n=16)
-    stage.mass(x - r, y - r, 2 * r, 2 * r, h)
+    stage.mass(x - r, y - r, 2 * r, 2 * r, h, round=True)
     if hatch:
         box(x - r * 0.24, y + r * 0.94, r * 0.48, 0.03, r * 0.5, 'wood', z=0.03, bevel=0.005)
 

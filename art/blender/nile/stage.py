@@ -22,14 +22,14 @@ import time
 import bpy
 from mathutils import Vector
 
-RT2 = math.sqrt(2)
+LIFT = 0.78              # how far one tile of height goes up the screen (docs/design/notes/pictures.md)
 
 # Light: the sun stands in the west-south-west, so it runs to the right and a little up the screen.
 # Tops are bright, south faces are lit from the side and show their relief, shadows fall to the right.
 SUN_AZIMUTH = 33
 SUN_HEIGHT = 46
-SUN = 3.05
-SKY = 0.50
+SUN = 3.9               # sun and sky as on a clear day: about three parts of direct light to one of sky
+SKY = 0.31
 
 MODELS = {}
 
@@ -52,14 +52,15 @@ class Now:
 now = Now()
 
 
-def model(name, w, h, ppt=128, variants=1, facings=(), levels=(), steps=(), site=True, hurt=True, margin=(0.35, 1.2, 1.5, 0.35), z=0.0):
+def model(name, w, h, ppt=128, variants=1, facings=(), levels=(), steps=(), site=True, hurt=True, margin=(0.35, 1.2, 1.5, 0.35), z=0.0, uneven=1.0):
     """Registers a model. `w`, `h`: footprint in tiles. `ppt`: picture pixels a tile. `variants`: looks
     kept for variety. `facings`: sides the water may lie on. `levels`: ranks of a home. `steps`: points
     of growth or of a great work's progress to take pictures at. `margin`: room round the footprint for
-    the picture (west, north, east, south); pictures are trimmed, so give plenty."""
+    the picture (west, north, east, south); pictures are trimmed, so give plenty. `uneven`: how far its lines
+    stray, 1 for mud brick, about 0.25 for good masonry."""
     def keep(fn):
         MODELS[name] = dict(name=name, fn=fn, w=w, h=h, ppt=ppt, variants=variants, facings=tuple(facings),
-                            levels=tuple(levels), steps=tuple(steps), site=site, hurt=hurt, margin=margin)
+                            levels=tuple(levels), steps=tuple(steps), site=site, hurt=hurt, margin=margin, uneven=uneven)
         return fn
     return keep
 
@@ -178,11 +179,12 @@ def register(o):
     now.objects.setdefault(now.tag[-1], []).append(o)
 
 
-def mass(x, y, w, d, h, stone=False):
-    """Notes a standing solid, for scaffolding and for the damaged look."""
+def mass(x, y, w, d, h, stone=False, round=False):
+    """Notes a standing solid, for scaffolding, for the damaged look and for the washed-down mud at its foot."""
     if now.tag[-1] in ('solid', 'core'):
         x = x if now.flip is None else now.flip - x - w
         now.masses.append((x, y, w, d, h, stone))
+        now.feet.append((x, y, w, d, h, stone, round))
 
 
 @contextlib.contextmanager
@@ -204,7 +206,7 @@ def fresh():
     from . import materials
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials.forget()
-    now.objects, now.masses, now.smokes, now.tag, now.flip = {}, [], [], ['solid'], None
+    now.objects, now.masses, now.feet, now.smokes, now.tag, now.flip = {}, [], [], [], ['solid'], None
     s = bpy.context.scene
     r, c = s.render, s.cycles
     r.engine = 'CYCLES'
@@ -219,8 +221,7 @@ def fresh():
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_mode = 'RGBA'
     r.image_settings.color_depth = '8'
-    s.view_settings.view_transform = 'Standard'
-    r.pixel_aspect_x, r.pixel_aspect_y = RT2, 1
+    s.view_settings.view_transform = os.environ.get('NILE_VIEW', 'Khronos PBR Neutral')
     threads = int(os.environ.get('NILE_THREADS', '0'))
     if threads:
         r.threads_mode, r.threads = 'FIXED', threads
@@ -240,7 +241,7 @@ def _light(s):
     bg.inputs[0].default_value = (0.70, 0.82, 1.0, 1)
     bg.inputs[1].default_value = SKY
     lamp = bpy.data.lights.new('sun', 'SUN')
-    lamp.energy, lamp.color, lamp.angle = SUN, (1.0, 0.905, 0.74), math.radians(3.5)
+    lamp.energy, lamp.color, lamp.angle = SUN, (1.0, 0.915, 0.78), math.radians(1.1)
     o = bpy.data.objects.new('sun', lamp)
     bpy.context.collection.objects.link(o)
     a, e = math.radians(SUN_AZIMUTH), math.radians(SUN_HEIGHT)
@@ -249,16 +250,21 @@ def _light(s):
 
 
 def frame(x0, y0, x1, y1, ppt):
-    """Points the camera so that the picture shows x0..x1 by y0..y1 (tiles; y down the screen)."""
+    """Points the camera so that the picture shows x0..x1 by y0..y1 (tiles; y down the screen).
+
+    The camera looks down at an angle that moves a thing one tile high LIFT tiles up the screen; the
+    picture is then stretched upright so that the ground is true to the game's square tiles."""
     s = bpy.context.scene
+    down = math.atan2(1, LIFT)      # how steeply it looks: 45 degrees for LIFT 1, 90 for a plan
     cam = bpy.data.cameras.new('cam')
     cam.type, cam.sensor_fit, cam.ortho_scale, cam.clip_end = 'ORTHO', 'HORIZONTAL', x1 - x0, 400
     o = bpy.data.objects.new('cam', cam)
     bpy.context.collection.objects.link(o)
-    look = Vector((0, math.sin(math.pi / 4), -math.cos(math.pi / 4)))
+    look = Vector((0, math.cos(down), -math.sin(down)))
     o.location = Vector(((x0 + x1) / 2, -(y0 + y1) / 2, 0)) - look * 120
-    o.rotation_euler = (math.pi / 4, 0, 0)
+    o.rotation_euler = (math.pi / 2 - down, 0, 0)
     s.camera = o
+    s.render.pixel_aspect_x, s.render.pixel_aspect_y = 1 / math.sin(down), 1
     s.render.resolution_x, s.render.resolution_y = round((x1 - x0) * ppt), round((y1 - y0) * ppt)
     s.render.resolution_percentage = 100
 

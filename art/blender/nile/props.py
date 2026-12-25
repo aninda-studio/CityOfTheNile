@@ -66,7 +66,7 @@ def oven(x, y, r=0.11, h=0.2, m='mudplain', lit=True):
     """A tall clay bread oven, open at the top, with a stoking hole in front."""
     lathe(x, y, [(r, 0), (r * 1.02, h * 0.3), (r * 0.86, h * 0.75), (r * 0.62, h), (r * 0.5, h), (r * 0.56, h * 0.8)], m, n=22)
     box(x - r * 0.3, y + r * 0.92, r * 0.6, 0.02, r * 0.55, 'dark', z=0.006, bevel=0)
-    stage.mass(x - r, y - r, 2 * r, 2 * r, h)
+    stage.mass(x - r, y - r, 2 * r, 2 * r, h, round=True)
     if lit:
         with stage.working():
             ball(x, y + r * 0.96, r * 0.24, r * 0.2, 'fire' if _fire() else 'red', ry=0.02, n=8)
@@ -78,7 +78,7 @@ def kiln(x, y, r=0.17, h=0.36, m='mud', lit=True):
     lathe(x, y, [(r, 0), (r * 1.0, h * 0.35), (r * 0.9, h * 0.8), (r * 0.82, h), (r * 0.66, h), (r * 0.66, h * 0.86)], m, n=26)
     lathe(x, y, [(r * 0.66, 0), (r * 0.64, 0.01)], 'charcoal', h * 0.86, n=20)
     box(x - r * 0.32, y + r * 0.9, r * 0.64, 0.035, r * 0.62, 'dark', z=0.004, bevel=0)
-    stage.mass(x - r, y - r, 2 * r, 2 * r, h)
+    stage.mass(x - r, y - r, 2 * r, 2 * r, h, round=True)
     if lit:
         with stage.working():
             ball(x, y + r * 0.96, r * 0.26, r * 0.24, 'fire' if _fire() else 'red', ry=0.03, n=8)

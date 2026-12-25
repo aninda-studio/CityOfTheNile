@@ -36,6 +36,7 @@ interface Extra {
   usesTools?: boolean;
   adminLoad?: number;
   prestige?: number;
+  excused?: boolean;
 }
 
 function b(
@@ -233,12 +234,14 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     prestige: 10,
   }),
   scribes: b('scribes', 'civic', 2, 2, DRY, { mudbrick: 20, papyrus: 2 }, 25, 3, 'services', {
+    excused: true,
     production: make({}, 10, { papyrus: 1 }),
     needsDiscovery: 'recordKeeping',
     adminLoad: 0,
     prestige: 6,
   }),
   school: b('school', 'civic', 3, 2, DRY, { mudbrick: 30, wood: 4, papyrus: 4 }, 40, 4, 'services', {
+    excused: true,
     production: make({}, 6, { papyrus: 1 }),
     reach: [{ id: 'school', radius: 16 }],
     needsDiscovery: 'recordKeeping',
@@ -246,11 +249,13 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     prestige: 12,
   }),
   court: b('court', 'civic', 2, 2, DRY, { mudbrick: 20, wood: 2 }, 25, 2, 'services', {
+    excused: true,
     reach: [{ id: 'court', radius: 16 }],
     needsRank: 1,
     prestige: 8,
   }),
   physician: b('physician', 'civic', 2, 2, DRY, { mudbrick: 16, pottery: 2 }, 20, 2, 'services', {
+    excused: true,
     reach: [{ id: 'physician', radius: 14 }],
     needsDiscovery: 'medicine',
     prestige: 6,
@@ -266,6 +271,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     2,
     'services',
     {
+      excused: true,
       reach: [{ id: 'guard', radius: 14 }],
     },
   ),
@@ -284,10 +290,12 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
 
   // ---- religion and burial
   shrine: b('shrine', 'religion', 2, 2, DRY, { mudbrick: 16 }, 20, 1, 'services', {
+    excused: true,
     reach: [{ id: 'shrine', radius: 14 }],
     prestige: 5,
   }),
   temple: b('temple', 'religion', 4, 5, DRY, { mudbrick: 80, limestone: 60, wood: 10 }, 400, 8, 'services', {
+    excused: true,
     production: make({}, 10, { rations: 2 }),
     reach: [
       { id: 'temple', radius: 24 },

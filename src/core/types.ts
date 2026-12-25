@@ -366,6 +366,8 @@ export interface BuildingDef {
   buildWork: number;
   jobs: number;
   labour: LabourCategory;
+  /** Its people are excused from being called up: a great work never takes them (services only). */
+  excused?: boolean;
   production?: ProductionDef;
   storage?: Partial<Record<StoreClass, number>>;
   /** The building is a source for these reach fields, out to `radius` ground tiles of walking. */
