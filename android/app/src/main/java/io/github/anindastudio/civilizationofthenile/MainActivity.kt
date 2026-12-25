@@ -11,7 +11,6 @@ package io.github.anindastudio.civilizationofthenile
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Build
@@ -37,7 +36,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -268,10 +266,9 @@ class MainActivity : ComponentActivity() {
             }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                val url = request.url
-                if (url.host == APP_HOST) return false
-                openExternal(url.toString())
-                return true
+                // True means "do not open it": the game has no links out, so any other address
+                // is refused here and never handed to a browser.
+                return request.url.host != APP_HOST
             }
 
             override fun onPageFinished(view: WebView, url: String) {
@@ -323,16 +320,6 @@ class MainActivity : ComponentActivity() {
             view.evaluateJavascript(script, null)
         } else {
             mainHandler.post { webView?.evaluateJavascript(script, null) }
-        }
-    }
-
-    private fun openExternal(url: String) {
-        val uri = url.toUri()
-        if (uri.scheme != "https") return
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.no_browser, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -402,11 +389,6 @@ class MainActivity : ComponentActivity() {
                     callGame("onImportResult", "null")
                 }
             }
-        }
-
-        @JavascriptInterface
-        fun openExternal(url: String) {
-            mainHandler.post { this@MainActivity.openExternal(url) }
         }
 
         /** Leaves the game the way the Home button does; nothing is lost. */

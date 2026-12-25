@@ -12,7 +12,8 @@ import { drawBoat } from './boats';
 import type { Ctx2D } from './brush';
 import { drawGoodIcon, drawToolIcon, type ToolIconId } from './icons-goods';
 import type { BoatKind, PersonKind } from './index';
-import { drawPerson, PERSON_HEIGHT } from './people';
+import { PAL } from './palette';
+import { drawPerson, PERSON_HEIGHT, WOMAN_LOOK } from './people';
 import { arm, type Build, body, joint, poise } from './people-body';
 import { line, oval, paint, tick } from './people-sketch';
 import { drawTree, treeHeight } from './trees';
@@ -133,7 +134,7 @@ describe('people', () => {
       for (const tile of TILES) {
         for (const facing of [-1, 1] as const) {
           for (const phase of [0, 0.25, 0.5, 0.75, 0.999]) {
-            for (const look of [0, 1]) {
+            for (const look of [0, 1, WOMAN_LOOK, WOMAN_LOOK + 1]) {
               expectSound(record((c) => drawPerson(c, kind, facing, phase, tile, look)));
             }
           }
@@ -181,9 +182,10 @@ describe('people', () => {
     expect(at('farmer')).toEqual(at('farmer', 0));
     for (const kind of KINDS) expect(at(kind, 1)).not.toEqual(at(kind, 0));
     expect(colours(at('builder', 0))).not.toEqual(colours(at('builder', 1)));
-    // Four skin tones: a look four steps on is the same figure again.
-    expect(at('porter', 4)).toEqual(at('porter', 0));
-    expect(at('porter', 5)).toEqual(at('porter', 1));
+    // Four skin tones, each as a man and as a woman: a look eight steps on is the same figure again.
+    expect(at('builder', 4)).toEqual(at('builder', 0));
+    expect(at('porter', 8)).toEqual(at('porter', 0));
+    expect(at('porter', 13)).toEqual(at('porter', 5));
     expect(count(at('porter', 1), 'ellipse')).toBeGreaterThan(count(at('porter', 0), 'ellipse'));
   });
 
@@ -193,6 +195,34 @@ describe('people', () => {
       expect(used).toContain('#f6f1e2');
       expect(used.includes('#1f1712')).toBe(kind !== 'priest');
     }
+  });
+
+  it('has women among farmers and porters, in a long dress, and only men in the gangs', () => {
+    const at = (kind: PersonKind, look: number): string[] =>
+      record((c) => drawPerson(c, kind, 1, 0.25, 64, look));
+    for (const kind of ['farmer', 'porter'] as const) {
+      for (let look = 0; look < WOMAN_LOOK; look++) {
+        const man = at(kind, look);
+        const woman = at(kind, look + WOMAN_LOOK);
+        expect(woman).not.toEqual(man);
+        // The same four skin tones for both, and white linen and black hair on both.
+        const skin = PAL.skin.filter((tone) => colours(man).includes(tone));
+        for (const colour of [...skin, PAL.kilt, PAL.hair]) expect(colours(woman)).toContain(colour);
+      }
+    }
+    for (const kind of ['builder', 'hauler'] as const) {
+      expect(at(kind, WOMAN_LOOK)).toEqual(at(kind, 0));
+    }
+    // The dress covers the chest and has a strap; the long hair is one more stroke.
+    const build: Build = { lean: 0, stride: 0.1, trail: 0, hem: 0.1, robe: false, hair: true };
+    const drawn = (b: Build): string[] =>
+      record((c) => {
+        poise(b, 0);
+        body(b, 0, '#a8683c');
+        paint(c, 0.02);
+      });
+    const linen = (log: string[]): number => colours(log).filter((colour) => colour === PAL.kilt).length;
+    expect(linen(drawn({ ...build, dress: true }))).toBe(linen(drawn(build)) + 2);
   });
 
   it('leaves out fine detail on small tiles', () => {

@@ -2,11 +2,12 @@
 //
 // The end of a mission. Won: what was achieved, how long it took, the mastery goals, what came after
 // in history, and the way on. Lost: why in one sentence, two tips drawn from what went wrong, and
-// another try.
+// another try. Either way the mission's history card, with what the game changed, is one tap away.
 import { useState } from 'preact/hooks';
 import type { GameState, GoalView, HudView, SimContext } from '../../core';
 import { goalViews, hudView, maatView } from '../../core';
 import { useView } from '../hooks';
+import { HistorySheet } from './HistoryCard';
 import type { ScreenProps } from './index';
 import { nextMission, placeAndDate } from './missions';
 import { GoalList, Page, Paragraphs } from './parts';
@@ -75,6 +76,7 @@ function Figure({ name, value }: { name: string; value: number }) {
 export function End({ services, go, back, choose, start }: ScreenProps) {
   const { session } = services;
   const [problem, setProblem] = useState<string | null>(null);
+  const [history, setHistory] = useState(false);
   const hud = useView(session, hudView);
   const goals = useView(session, goalViews) ?? [];
   const s = session.state();
@@ -143,6 +145,7 @@ export function End({ services, go, back, choose, start }: ScreenProps) {
       title={t(won ? 'ui.end.won' : 'ui.end.lost')}
       back={back}
       footer={footer}
+      overlay={history ? <HistorySheet mission={mission} onClose={() => setHistory(false)} /> : null}
     >
       <div class="m-end" data-outcome={hud.outcome}>
         <p class="m-kicker">{placeAndDate(mission)}</p>
@@ -197,6 +200,11 @@ export function End({ services, go, back, choose, start }: ScreenProps) {
             </section>
           </>
         )}
+        <section class="m-section">
+          <button type="button" class="btn m-wide" data-act="history" onClick={() => setHistory(true)}>
+            {t('ui.briefing.history')}
+          </button>
+        </section>
       </div>
     </Page>
   );

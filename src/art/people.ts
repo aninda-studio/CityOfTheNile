@@ -2,7 +2,8 @@
 //
 // The small figures that walk the map: farmer, porter, builder, fisher, scribe, priest and hauler.
 // They are drawn as Egyptian painters drew people: in profile, brown-skinned, black-haired, in white
-// linen. A figure is about a third of a tile tall, so each kind is told apart by its outline and by what it
+// linen: men in a kilt, women in a long dress with the hair to the shoulder. Farmers and porters are
+// men or women; the gangs at the great works are men, as the research has them. A figure is about a third of a tile tall, so each kind is told apart by its outline and by what it
 // carries rather than by detail: a hoe swung up and down, a basket on the head, bricks on the shoulder,
 // a net hung from a pole, a long kilt and a papyrus roll, a shaven head and a robe, a body leaning on a
 // rope.
@@ -25,6 +26,14 @@ export const PERSON_HEIGHT = 0.36;
 const FINE_TILE = 28;
 
 const KILT = { stride: 0.15, trail: 0, hem: 0.3, robe: false, hair: true } as const;
+
+/** A woman's build: a narrow dress to the ankles, so a shorter step. */
+const DRESS = { stride: 0.1, trail: 0, hem: 0.1, robe: false, hair: true, dress: true } as const;
+const GLEANER: Build = { ...DRESS, lean: 0.62 };
+const BEARER: Build = { ...DRESS, lean: 0.03 };
+
+/** Looks from this one on are women, for the kinds that have them (farmers and porters). */
+export const WOMAN_LOOK = 4;
 
 const BUILDS: Record<PersonKind, Build> = {
   farmer: { ...KILT, lean: 0.34 },
@@ -71,7 +80,31 @@ function sheaf(): void {
   quad(sx - 0.1, sy - 0.26, sx - 0.01, sy - 0.2, sx - 0.2, sy + 0.22, sx - 0.38, sy + 0.08, PAL.grainRipe);
 }
 
-const farmer: Draw = (c, step, look, skin, edge) => {
+/**
+ * A woman in the fields, bent over with a basket on her arm: at harvest she gleans the fallen ears, at
+ * sowing she puts in the seed. (A New Kingdom tomb picture, that of Sennedjem at Thebes, shows a man
+ * and his wife sowing and reaping together.)
+ */
+const gleaner: Draw = (c, step, _look, skin, edge, fine) => {
+  poise(GLEANER, step, 0, step === 0 ? 0.2 : 0);
+  body(GLEANER, step, skin);
+  paint(c, edge);
+  const { sx, sy } = joint;
+  // The basket hangs from the crook of the near arm, with the ears she has gathered in it.
+  oval(sx - 0.1, sy - 0.27, 0.12, 0.06, PAL.grainRipe);
+  quad(sx - 0.24, sy - 0.27, sx + 0.04, sy - 0.27, sx, sy - 0.42, sx - 0.2, sy - 0.42, PAL.thatch);
+  if (fine) tick(sx - 0.21, sy - 0.34, sx + 0.01, sy - 0.34, 0.022, PAL.thatchDark);
+  arm(sx - 0.06, sy - 0.25, skin);
+  // The other hand goes down to the ground on one step and brings the ears up on the next.
+  const hx = sx + (step === 0 ? 0.13 : 0.14);
+  const hy = step === 0 ? 0.13 : sy - 0.2;
+  line(hx - 0.02, hy, hx + 0.09, hy + (step === 0 ? -0.07 : 0.08), 0.045, PAL.grainRipe);
+  arm(hx, hy, skin);
+  paint(c, edge);
+};
+
+const farmer: Draw = (c, step, look, skin, edge, fine) => {
+  if (look % (2 * WOMAN_LOOK) >= WOMAN_LOOK) return gleaner(c, step, look, skin, edge, fine);
   const reaping = look % 2 === 1;
   poise(BUILDS.farmer, step, 0, !reaping && step === 1 ? 0.22 : 0);
   if (!reaping) {
@@ -118,7 +151,38 @@ function yoke(step: Step): void {
   bend(sx - 0.44, sy + 0.01, sx, sy + 0.11, sx + 0.44, sy + 0.01, 0.045, PAL.wood);
 }
 
+/** A round water jar on the head, on a ring of twisted cloth, one hand up to steady it. */
+function waterJar(fine: boolean): void {
+  const { hx, top } = joint;
+  oval(hx, top + 0.13, 0.14, 0.13, WARE.clay);
+  quad(
+    hx - 0.055,
+    top + 0.24,
+    hx + 0.055,
+    top + 0.24,
+    hx + 0.075,
+    top + 0.3,
+    hx - 0.075,
+    top + 0.3,
+    WARE.clay,
+  );
+  if (fine) dab(hx, top + 0.29, 0.05, 0.016, PAL.ink);
+}
+
+/** A woman with her load on her head: a basket, or a jar of water. */
+const bearer: Draw = (c, step, look, skin, edge, fine) => {
+  poise(BEARER, step);
+  body(BEARER, step, skin);
+  arm(joint.sx + (step === 0 ? -0.1 : 0.02), joint.sy - 0.3, skin);
+  arm(joint.hx + 0.14, joint.top + 0.05, skin);
+  paint(c, edge);
+  if (look % 2 === 1) waterJar(fine);
+  else basket(fine);
+  paint(c, edge);
+};
+
 const porter: Draw = (c, step, look, skin, edge, fine) => {
+  if (look % (2 * WOMAN_LOOK) >= WOMAN_LOOK) return bearer(c, step, look, skin, edge, fine);
   poise(BUILDS.porter, step);
   body(BUILDS.porter, step, skin);
   arm(joint.sx + (step === 0 ? -0.12 : 0.02), joint.sy - 0.3, skin);
@@ -261,7 +325,9 @@ const KINDS: Record<PersonKind, Draw> = { farmer, porter, builder, fisher, scrib
  *
  * `look` gives variety between figures of one kind without changing what they are: it turns through
  * the skin tones, and an odd look gives the farmer a sickle instead of a hoe and the porter a yoke
- * with two jars instead of a basket. It must stay the same for one figure from frame to frame.
+ * with two jars instead of a basket. Of each eight looks the last four (`WOMAN_LOOK` on) are women
+ * among farmers and porters: a gleaner, and a bearer with a basket or a water jar on her head. The
+ * other kinds have no women's figures and only change their skin tone. It must stay the same for one figure from frame to frame.
  */
 export function drawPerson(
   c: Ctx2D,

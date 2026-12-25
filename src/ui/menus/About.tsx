@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// "About and sources": what the game is, that it is free and keeps to the device, the licences, how
-// it was made, the credit for the music, the general history notes and the works the history rests
+// "About and sources": what the game is, that it is free and keeps to the device, the licences,
+// the work of others in it, how it was made, the credit for the music, the general history notes and the works the history rests
 // on, grouped by subject.
 // The notes and the sources are read from the content, so what is written there appears here.
 import type { ComponentChildren } from 'preact';
@@ -53,6 +53,15 @@ export function About({ back }: ScreenProps) {
         <p class="m-text">{t('ui.about.licences.code')}</p>
         <p class="m-text">{t('ui.about.licences.art')}</p>
         <p class="m-text">{t('ui.about.licences.you')}</p>
+      </section>
+      <section class="m-section" data-part="open-source">
+        <h2 class="m-label">{t('ui.about.others')}</h2>
+        <p class="m-text">{t('ui.about.others.text')}</p>
+        <ul class="m-works">
+          <li>{t('ui.about.others.preact')}</li>
+          <li>{t('ui.about.others.androidx')}</li>
+          <li>{t('ui.about.others.gradle')}</li>
+        </ul>
       </section>
       <section class="m-section">
         <h2 class="m-label">{t('ui.about.made')}</h2>

@@ -9,7 +9,7 @@
 // Each frame every source in view is asked where its figure is at this moment. A figure's position
 // depends only on its source and the time, so nothing is remembered from frame to frame and panning
 // away and back finds everyone where they should be.
-import { type BoatKind, drawnAs, type PersonKind } from '../art';
+import { type BoatKind, drawnAs, type PersonKind, WOMAN_LOOK } from '../art';
 import {
   type Building,
   type BuildingDef,
@@ -54,8 +54,8 @@ export interface Actor {
   /** Walk or bob cycle, 0..1. */
   phase: number;
   /**
-   * People only: which of the LOOKS looks this figure has (skin tone, and hoe or sickle, basket or
-   * yoke). It belongs to the figure's source, so it stays the same from frame to frame.
+   * People only: which of the LOOKS looks this figure has (skin tone, hoe or sickle, basket or
+   * yoke, and for farmers and porters a man from 0 and a woman from WOMAN_LOOK). It belongs to the figure's source, so it stays the same from frame to frame.
    */
   look?: number;
 }
@@ -80,6 +80,8 @@ interface Source {
   speed: number;
   /** 0..1: where in its cycle this figure starts. */
   seed: number;
+  /** People only: which of the LOOKS looks the figure has. */
+  look: number;
   /** 0..1: figures with a higher rank are the first to go when the map is shown small. */
   rank: number;
 }
@@ -167,6 +169,20 @@ function walkable(map: MapState, i: number): boolean {
   return map.terrain[i] !== Terrain.Water && !map.bld[i];
 }
 
+/**
+ * Whose work it is to carry for a building, where the research says (docs/research/egypt/06): women
+ * baked, brewed and wove, ran the market and carried water. The quarry, the timber and the hunt go far
+ * from home, as the expeditions do, and keep men. Of the other carriers two in three are women, which
+ * with the scribes and priests, all men, makes about half of the people walking through a town women.
+ */
+const WOMENS_WORK: ReadonlySet<BuildingId> = new Set(['bakery', 'weaver', 'market', 'well']);
+const MENS_WORK: ReadonlySet<BuildingId> = new Set(['quarry', 'woodcutter', 'huntersCamp']);
+
+/** The same look (skin tone and load) as a woman or as a man. */
+function lookAs(woman: boolean, look: number): number {
+  return (look % WOMAN_LOOK) + (woman ? WOMAN_LOOK : 0);
+}
+
 function personFor(def: BuildingDef): PersonKind {
   if (def.category === 'religion') return 'priest';
   if (def.category === 'civic') return 'scribe';
@@ -231,7 +247,7 @@ export class Actors {
       if (a.x < tiles.x0 - 1 || a.x > tiles.x1 + 1 || a.y < tiles.y0 - 1 || a.y > tiles.y1 + 2) continue;
       a.person = src.person;
       a.boat = src.boat;
-      a.look = Math.floor(src.seed * LOOKS) % LOOKS;
+      a.look = src.look;
       n++;
     }
     this.count = n;
@@ -383,6 +399,7 @@ export class Actors {
         d: 0,
         speed: WALK_SPEED,
         seed: 0,
+        look: 0,
         rank: 0,
       };
       this.sources.push(src);
@@ -393,6 +410,7 @@ export class Actors {
     src.boat = boat;
     src.speed = WALK_SPEED;
     src.seed = hash01(id);
+    src.look = Math.floor(src.seed * LOOKS) % LOOKS;
     src.rank = hash01(id * 31 + 17);
     return src;
   }
@@ -523,6 +541,12 @@ export class Actors {
     src.a = start;
     src.b = n;
     if (person === 'hauler') src.speed = HAUL_SPEED;
+    if (person === 'porter') {
+      const woman = WOMENS_WORK.has(b.type) || (!MENS_WORK.has(b.type) && b.id % 3 !== 0);
+      src.look = lookAs(woman, src.look);
+      // An odd look carries water: the jar on the head, not the basket.
+      if (b.type === 'well') src.look |= 1;
+    }
     this.boundPath(src, map);
   }
 

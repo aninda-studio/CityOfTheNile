@@ -20,7 +20,6 @@ function fakeBridge(insets = '{"top":24,"right":0,"bottom":16,"left":0}') {
     keepScreenOn: (on) => void calls.push(`awake ${on}`),
     exportFile: (name, text) => void calls.push(`export ${name} ${text}`),
     importFile: () => void calls.push('import'),
-    openExternal: (url) => void calls.push(`open ${url}`),
     exit: () => void calls.push('exit'),
   };
   return { bridge, calls };
@@ -216,9 +215,8 @@ describe('calls to the phone', () => {
     expect(native.appVersion()).toBe('0.1.0');
     native.haptic('confirm');
     native.keepScreenOn(true);
-    native.openExternal('https://example.org/sources');
     native.exit();
-    expect(calls).toEqual(['haptic confirm', 'awake true', 'open https://example.org/sources', 'exit']);
+    expect(calls).toEqual(['haptic confirm', 'awake true', 'exit']);
   });
 
   it('are silent when vibration is switched off', () => {
@@ -231,12 +229,10 @@ describe('calls to the phone', () => {
     expect(calls).toEqual(['haptic tap']);
   });
 
-  it('open only https addresses', () => {
-    const { native, calls } = inApp();
-    native.openExternal('http://example.org');
-    native.openExternal('javascript:alert(1)');
-    native.openExternal('file:///etc/passwd');
-    expect(calls).toEqual([]);
+  it('include no way to open a web address: the game has no links out', () => {
+    for (const native of [inApp().native, inBrowser().native]) {
+      expect(Object.keys(native).filter((name) => /open|url|link/i.test(name))).toEqual([]);
+    }
   });
 
   it('are all safe when the bridge is absent', async () => {
@@ -247,7 +243,6 @@ describe('calls to the phone', () => {
     expect(() => {
       native.haptic('heavy');
       native.keepScreenOn(true);
-      native.openExternal('https://example.org');
       native.exit();
     }).not.toThrow();
     expect(await native.exportFile('a.json', '{}')).toBe(false);
@@ -270,7 +265,6 @@ describe('calls to the phone', () => {
       keepScreenOn: boom,
       exportFile: boom,
       importFile: boom,
-      openExternal: boom,
       exit: boom,
     };
     const native = createNative({ host: { NileNative: bridge }, style: null, web: {} });
@@ -279,7 +273,6 @@ describe('calls to the phone', () => {
     expect(() => {
       native.haptic('tap');
       native.keepScreenOn(false);
-      native.openExternal('https://example.org');
       native.exit();
     }).not.toThrow();
     expect(await native.exportFile('a.json', '{}')).toBe(false);
@@ -294,14 +287,12 @@ describe('calls to the phone', () => {
         return true;
       },
       pickFile: async () => 'picked text',
-      open: (url: string) => void done.push(`open ${url}`),
       vibrate: (ms: number) => void done.push(`buzz ${ms > 0}`),
     });
     expect(await native.exportFile('save.json', '{"a":1}')).toBe(true);
     expect(await native.importFile()).toBe('picked text');
-    native.openExternal('https://example.org');
     native.haptic('tap');
-    expect(done).toEqual(['download save.json {"a":1}', 'open https://example.org', 'buzz true']);
+    expect(done).toEqual(['download save.json {"a":1}', 'buzz true']);
   });
 });
 

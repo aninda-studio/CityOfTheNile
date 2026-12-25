@@ -39,7 +39,7 @@ runSelfTest(session, () => drawOneFrame());
 | `storage.ts` | `createStorage(store?, native?): GameStorage`, `createMemoryStore()`, `deviceStore()`, `saveInfo`, `SAVE_SLOTS`, types `SaveProblem`, `StorageVerdict`, `LoadResult`, `SlotStatus` | `list()`, `slots()`, `info`, `save`, `load`, `remove`, `exportSave`, `importSave`, `exportText`, `importText`, `readJson`, `writeJson` |
 | `settings.ts` | `createSettings(storage, apply?): SettingsStore` (`get`, `set(patch)`, `reset`, `subscribe`), `applySettings`, `cleanSettings`, `LARGE_TEXT_CLASS`, `REDUCED_MOTION_CLASS` | |
 | `progress.ts` | `createProgress(storage): ProgressStore` (`get`, `recordWin`, `recordGame`, `reset`, `subscribe`), `missionOpen(content, progress, id)`, `bestWin`, `winOf` | |
-| `native.ts` | `getNative()`, `createNative(env?)`, types `Native`, `NativeBridge`, `NileHooks`, `Insets`, `HapticKind` | `pushBack`, `onPause`, `onResume`, `onInsets`, `haptic`, `keepScreenOn`, `openExternal`, `exit`, `exportFile`, `importFile` |
+| `native.ts` | `getNative()`, `createNative(env?)`, types `Native`, `NativeBridge`, `NileHooks`, `Insets`, `HapticKind` | `pushBack`, `onPause`, `onResume`, `onInsets`, `haptic`, `keepScreenOn`, `exit`, `exportFile`, `importFile` |
 | `gestures.ts` | `createRecogniser(options?)`, `attachGestures(element, handlers, options?)`, `dispatchGestures` | Positions are CSS pixels relative to the element, as `MapRenderer.tileAt` and `zoomAt` take them |
 | `placement.ts` | `createPlacement(session): PlacementController`, `lineOfTiles`, `PLACING_FLOOD_CUBITS` | `view()`, `ghost()`, `pickBuilding`, `pickPaint`, `aim`, `strokeStart/To/End/Cancel`, `setMoveMode`, `confirm`, `cancel`, `undo` |
 | `selftest.ts` | `runSelfTest(session, renderFrame): Promise<SelfTestReport>` | Writes the one `NILE_SELFTEST` line |
@@ -127,7 +127,7 @@ runSelfTest(session, () => drawOneFrame());
   should use `var(--inset-top, env(safe-area-inset-top))`.
 - `haptic(kind)` is silent while the vibration setting is off (the settings store switches it). In
   a browser it uses `navigator.vibrate` where there is one.
-- `openExternal` opens only `https://` addresses, as the Android side does.
+- There is no call that opens a web address: the game has no links out, and the Android side refuses any address that is not its own (removed on 25 December 2026 after the review of the shell).
 - Export and import: one request of each kind at a time; a new request gives up the one before
   (false, or null). An imported file arrives as base64 and is read as UTF-8.
 

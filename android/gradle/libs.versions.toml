@@ -1,3 +1,7 @@
+# After changing a version here, bring the list of checksums up to date, in the android folder:
+#   ./gradlew --write-verification-metadata sha256 :app:lintDebug :app:assembleDebug :app:assembleRelease
+# and read what changed in gradle/verification-metadata.xml before keeping it. The command adds only
+# this computer's aapt2; add the other systems' (linux, osx, windows) by hand.
 [versions]
 agp = "9.5.3"
 androidx-activity = "1.13.1"

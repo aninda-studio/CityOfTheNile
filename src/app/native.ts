@@ -25,7 +25,6 @@ export interface NativeBridge {
   keepScreenOn(on: boolean): void;
   exportFile(suggestedName: string, text: string): void;
   importFile(): void;
-  openExternal(url: string): void;
   exit(): void;
 }
 
@@ -51,7 +50,6 @@ export interface NativeHost {
 export interface WebFallbacks {
   download(name: string, text: string): boolean;
   pickFile(): Promise<string | null>;
-  open(url: string): void;
   vibrate(ms: number): void;
   /** Calls back when the page is hidden (true) or shown again (false); returns a function that stops it. */
   watchVisibility(listener: (hidden: boolean) => void): () => void;
@@ -75,8 +73,6 @@ export interface Native {
   haptic(kind: HapticKind): void;
   setHaptics(on: boolean): void;
   keepScreenOn(on: boolean): void;
-  /** Opens a web page outside the game. Only https addresses are opened. */
-  openExternal(url: string): void;
   /** Leaves the game as the Home button does. Does nothing in a browser. */
   exit(): void;
   /** Resolves true once the file is written (in a browser: once the download has been started). */
@@ -196,9 +192,6 @@ function browserFallbacks(): Partial<WebFallbacks> {
   return {
     download: downloadText,
     pickFile: pickTextFile,
-    open: (url) => {
-      window.open(url, '_blank', 'noopener');
-    },
     vibrate: (ms) => {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
     },
@@ -338,11 +331,6 @@ export function createNative(overrides: Partial<NativeEnv> = {}): Native {
       haptics = on;
     },
     keepScreenOn: (on) => ask((b) => b.keepScreenOn(on), undefined),
-    openExternal: (url) => {
-      if (!url.startsWith('https://')) return;
-      if (bridge) ask((b) => b.openExternal(url), undefined);
-      else env.web.open?.(url);
-    },
     exit: () => ask((b) => b.exit(), undefined),
     exportFile,
     importFile,

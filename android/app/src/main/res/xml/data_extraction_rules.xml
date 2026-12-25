@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Saved games live in the WebView's storage inside the app's data directory.
-     Let the system include them in device-to-device transfer and cloud backup. -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Android 12 and later. Nothing is ever copied to a cloud account. A transfer from an old
+     phone to a new one, made between the two devices, carries the saved games and settings
+     (the game's Local Storage) and nothing else.
+
+     Do not delete the cloud-backup section: Android treats a missing section, or one without
+     rules, as "back up everything". Every kind of folder has to be excluded by name. -->
 <data-extraction-rules>
     <cloud-backup>
-        <include domain="root" path="app_webview/" />
-        <exclude domain="root" path="app_webview/Default/GPUCache/" />
-        <exclude domain="root" path="app_webview/Default/Code Cache/" />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+        <exclude domain="device_root" path="." />
+        <exclude domain="device_file" path="." />
+        <exclude domain="device_database" path="." />
+        <exclude domain="device_sharedpref" path="." />
     </cloud-backup>
     <device-transfer>
-        <include domain="root" path="app_webview/" />
-        <exclude domain="root" path="app_webview/Default/GPUCache/" />
-        <exclude domain="root" path="app_webview/Default/Code Cache/" />
+        <include domain="root" path="app_webview/Default/Local Storage/" />
     </device-transfer>
 </data-extraction-rules>

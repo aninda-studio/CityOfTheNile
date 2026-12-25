@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The body every small figure shares: legs in one of two steps, a linen kilt or robe, a bare chest, a
-// head in profile with black hair or a shaven crown. It is written into the sketch buffer
+// The body every small figure shares: legs in one of two steps, a linen kilt over a bare chest, a robe
+// or a woman's long strap dress, a head in profile with black hair, long or short, or a shaven crown.
+// It is written into the sketch buffer
 // (`people-sketch.ts`) in units of the figure's own height, with the feet on the ground at y = 0, y
 // pointing up and x pointing the way the figure walks. The walkers in `people.ts` and the crews in
 // `boats.ts` add their loads and arms round it.
 import { PAL } from './palette';
-import { bend, line, oval, quad } from './people-sketch';
+import { bend, line, oval, quad, tick } from './people-sketch';
 
 /** How a kind of figure is built and dressed. Lengths are in figure heights. */
 export interface Build {
@@ -22,6 +23,8 @@ export interface Build {
   robe: boolean;
   /** Black hair; false for a shaven head. */
   hair: boolean;
+  /** A woman: the garment is a long dress held up by a strap, and the hair falls to the shoulder. */
+  dress?: boolean;
 }
 
 /** Where the last body's joints are, for hanging arms and loads on. */
@@ -98,6 +101,13 @@ export function body(b: Build, step: 0 | 1, skin: string): void {
   line(waistX, waistY, chestX, chestY, CHEST, skin);
   garment(b, step, x, waistX, waistY);
   if (b.robe) line(waistX, waistY + 0.02, chestX - dx * 0.07, chestY - dy * 0.07, CHEST, PAL.kilt);
+  if (b.dress) {
+    // The dress begins under the arms and hangs from a strap; the shoulders and arms are bare.
+    line(waistX, waistY + 0.02, chestX - dx * 0.055, chestY - dy * 0.055, CHEST, PAL.kilt);
+    tick(chestX, chestY, joint.sx - 0.01, joint.sy, 0.05, PAL.kilt);
+    // The long hair falls behind the neck to the shoulder.
+    line(joint.hx - 0.06, joint.hy, joint.sx - 0.075, joint.sy - 0.05, 0.11, PAL.hair);
+  }
   oval(joint.hx, joint.hy, HEAD, HEAD, skin);
   // Hair sits on the crown and the back of the head and leaves the face clear.
   if (b.hair) oval(joint.hx - 0.045, joint.hy + 0.04, HEAD * 0.78, HEAD * 0.8, PAL.hair);

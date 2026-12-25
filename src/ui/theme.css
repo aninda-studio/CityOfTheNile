@@ -449,13 +449,13 @@ button:disabled {
   border-bottom: 1px solid var(--rule);
 }
 
-/* Headings: small capitals, widely spaced. */
+/* Headings: bold, in ordinary letters. No small capitals: the type is the device's own, and some
+   system fonts have only a few of them, which leaves a word half in one form, half in the other. */
 .sheet-title,
 .block-title,
 .screen-name {
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-weight: 700;
 }
 
 .sheet-title {

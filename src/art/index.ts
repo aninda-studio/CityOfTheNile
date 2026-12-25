@@ -48,7 +48,7 @@ import { drawGoodIcon, drawToolIcon } from './icons-goods';
 export { drawBoat } from './boats';
 export { drawGroundCover } from './cover';
 export { drawGround } from './ground';
-export { drawPerson } from './people';
+export { drawPerson, WOMAN_LOOK } from './people';
 export { drawTree, treeHeight } from './trees';
 export { drawWater } from './water';
 

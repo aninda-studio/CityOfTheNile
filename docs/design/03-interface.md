@@ -132,7 +132,7 @@ Each is a sheet with a title and a close button.
 
 - Panels and bars are the colour of pale plaster with dark-umber text and thin umber rules; the active or chosen thing is marked in Egyptian blue; warnings in ochre; trouble in red ochre. All colours come from the art palette, exposed as CSS variables.
 - Corners are slightly rounded (6 dp). Sheets have a short handle and a soft shadow. No gradients, no glass, no glow.
-- Type: the system sans-serif for text and numbers; headings in small capitals with wide spacing. No fonts are bundled.
+- Type: the system sans-serif for text and numbers; headings in bold, in ordinary letters. No fonts are bundled. (Small capitals were dropped on 25 December 2026: some system fonts hold only a few of them, and a word came out half in one form, half in the other.)
 - Pictures of goods, buildings and tools are drawn by the art code (`drawIcon`) into small canvases and cached. Interface signs (pause, close, arrows, the menu) are simple shapes drawn in the same hand.
 
 ## 5. Files and owners

@@ -3,5 +3,4 @@
     <string name="app_name">Civilization of the Nile</string>
     <string name="export_failed">Could not write the file.</string>
     <string name="import_failed">Could not read the file.</string>
-    <string name="no_browser">No app can open this link.</string>
 </resources>

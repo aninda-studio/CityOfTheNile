@@ -134,6 +134,36 @@ async function endMission(page: Page, won: boolean): Promise<void> {
   await expect(screen(page, 'end')).toBeVisible();
 }
 
+test('the title sets the whole name in one size and one style', async ({ page }) => {
+  await page.setViewportSize(SMALL);
+  await openTitle(page);
+  const lines = screen(page, 'title').locator('h1 .m-name-line');
+  await expect(lines).toHaveText(['Civilization', 'of the Nile']);
+  const looks = await lines.evaluateAll((parts) =>
+    parts.map((part) => {
+      const style = getComputedStyle(part);
+      return [
+        style.fontSize,
+        style.fontWeight,
+        style.fontVariant,
+        style.letterSpacing,
+        style.textTransform,
+        style.color,
+      ].join(' ');
+    }),
+  );
+  expect(new Set(looks).size, looks.join(' | ')).toBe(1);
+  // Two balanced lines: neither is much wider than the other.
+  const widths = await lines.evaluateAll((parts) =>
+    parts.map((part) => {
+      const range = document.createRange();
+      range.selectNodeContents(part);
+      return range.getBoundingClientRect().width;
+    }),
+  );
+  expect(Math.min(...widths) / Math.max(...widths)).toBeGreaterThan(0.8);
+});
+
 test('from the title through the missions and the briefing into play, and back out', async ({ page }) => {
   await openTitle(page);
   const title = screen(page, 'title');
@@ -566,6 +596,12 @@ test('about and sources: the project, the licences, the notes on the history and
   await expect(about).toContainText('Civilization of the Nile is an independent');
   await expect(about).toContainText('GPL-3.0-or-later');
   await expect(about).toContainText('CC BY-SA 4.0');
+  // The work of others in the app is named, with its licence.
+  const others = about.locator('[data-part="open-source"]');
+  await expect(others).toContainText('Preact');
+  await expect(others).toContainText('MIT licence');
+  await expect(others).toContainText('AndroidX');
+  await expect(others).toContainText('Apache licence 2.0');
   // The notes and the groups of sources are folded; a tap opens one.
   const notes = about.locator('[data-part="history"] details');
   expect(await notes.count()).toBeGreaterThan(3);
@@ -578,6 +614,17 @@ test('about and sources: the project, the licences, the notes on the history and
   expect(await back(page)).toBe(true);
   await expect(screen(page, 'title')).toBeVisible();
 });
+
+/** The history card opens from the end screen, and closing it leads back there. */
+async function readHistoryFromEnd(page: Page, end: Locator): Promise<void> {
+  const history = sheet(page, 'history');
+  await end.locator('[data-act="history"]').tap();
+  await expect(history.locator('[data-history]')).toBeVisible();
+  await expect(history.locator('[data-part="sources"]')).toBeAttached();
+  expect(await back(page)).toBe(true);
+  await expect(history).toHaveCount(0);
+  await expect(end).toBeVisible();
+}
 
 test('a mission that is won ends on the end screen, and the win is kept', async ({ page }) => {
   await openTitle(page);
@@ -597,6 +644,8 @@ test('a mission that is won ends on the end screen, and the win is kept', async 
   await expect(end.locator('.m-figure-value').first()).toHaveText(/^\d+$/);
   await expect(end.locator('[data-part="tips"]')).toHaveCount(0);
   await expect(end.locator('[data-act="again"]')).toHaveCount(0);
+
+  await readHistoryFromEnd(page, end);
 
   // The town can be played on after the win.
   await end.locator('[data-act="play-on"]').tap();
@@ -640,6 +689,7 @@ test('a mission that is lost says why, gives two tips and offers another try', a
   expect(await tips.nth(0).getAttribute('data-tip')).not.toBe(await tips.nth(1).getAttribute('data-tip'));
   await expect(end.locator('[data-act="next"]')).toHaveCount(0);
   await expect(end.locator('[data-act="play-on"]')).toHaveCount(0);
+  await readHistoryFromEnd(page, end);
 
   // Try again: the same mission from its first day.
   await end.locator('[data-act="again"]').tap();

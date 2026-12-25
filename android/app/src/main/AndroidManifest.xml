@@ -14,6 +14,8 @@
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- allowBackup stays on only so that Android can move saved games from an old phone to a
+         new one. The two rules files keep everything out of cloud backups. -->
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -27,6 +29,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Nile"
         tools:targetApi="37">
+
+        <!-- The system WebView may send usage and crash reports to its maker unless the app says no. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
 
         <activity
             android:name=".MainActivity"
@@ -42,13 +49,4 @@
             </intent-filter>
         </activity>
     </application>
-
-    <!-- Lets "Sources" and "Learn more" links open in the user's browser on Android 11+. -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="https" />
-        </intent>
-    </queries>
 </manifest>

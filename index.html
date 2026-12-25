@@ -2,6 +2,15 @@
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
+    <!--
+      A second line of defence: the page runs only its own scripts and can reach no other host.
+      Same-host connections stay allowed for the live reload of the development server only; the
+      game itself makes none.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"

@@ -3,11 +3,17 @@
 #   web       type-check, lint, unit and simulation tests, production build,
 #             browser tests on emulated phones (Playwright + Chromium)
 #   android   packages the web build into the Android app (debug and release APKs),
-#             runs Android Lint and checks the package requests no permissions
+#             runs Android Lint and checks the package (no permissions, not debuggable)
 #   emulator  boots an open-source Android (AOSP) emulator, installs the APK,
 #             runs the game's built-in self-test and keeps screenshots
 #   preview   publishes the newest build of the default branch as a pre-release
-#   pages     publishes the playable web build to GitHub Pages (if Pages is enabled)
+#   release   publishes a numbered release when CHANGELOG.md has a section for the version in
+#             package.json and that version has not been published before
+#   pages     publishes the playable web build to GitHub Pages (if Pages is enabled;
+#             pages-check finds out)
+#
+# Actions by anyone other than GitHub itself are pinned to a commit id, because a version tag
+# can be moved to other code; the comment beside each id names the version it stands for.
 #
 # Every tool used here is free and open-source software.
 name: CI
@@ -81,9 +87,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Release signing is optional: it is used only when the repository owner has added
-      # these secrets. Without them the release APK is signed with a throw-away debug key.
-      HAS_SIGNING_KEY: ${{ secrets.NILE_KEYSTORE_BASE64 != '' }}
+      # Release signing is optional: it is used only for the default branch, and only when the
+      # repository owner has added these secrets. Every other build is signed with a throw-away
+      # debug key and its steps never see the release key.
+      SIGN_RELEASE: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && secrets.NILE_KEYSTORE_BASE64 != '' }}
+    outputs:
+      signed_with: ${{ steps.check.outputs.signed_with }}
     steps:
       - uses: actions/checkout@v7
 
@@ -98,7 +107,7 @@ jobs:
           name: web-bundle
           path: android/app/src/main/assets/www
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Work out the version
         run: |
@@ -108,7 +117,7 @@ jobs:
           echo "Version $VERSION (build $GITHUB_RUN_NUMBER)"
 
       - name: Prepare release signing
-        if: env.HAS_SIGNING_KEY == 'true'
+        if: env.SIGN_RELEASE == 'true'
         env:
           NILE_KEYSTORE_BASE64: ${{ secrets.NILE_KEYSTORE_BASE64 }}
         run: |
@@ -118,12 +127,15 @@ jobs:
       - name: Lint and assemble the APKs
         working-directory: android
         env:
-          NILE_KEYSTORE_PASSWORD: ${{ secrets.NILE_KEYSTORE_PASSWORD }}
-          NILE_KEY_ALIAS: ${{ secrets.NILE_KEY_ALIAS }}
-          NILE_KEY_PASSWORD: ${{ secrets.NILE_KEY_PASSWORD }}
+          NILE_KEYSTORE_PASSWORD: ${{ env.SIGN_RELEASE == 'true' && secrets.NILE_KEYSTORE_PASSWORD || '' }}
+          NILE_KEY_ALIAS: ${{ env.SIGN_RELEASE == 'true' && secrets.NILE_KEY_ALIAS || '' }}
+          NILE_KEY_PASSWORD: ${{ env.SIGN_RELEASE == 'true' && secrets.NILE_KEY_PASSWORD || '' }}
         run: ./gradlew --no-daemon :app:lintDebug :app:assembleDebug :app:assembleRelease
 
-      - name: Check the package (no permissions, expected Android versions)
+      - name: Check the package (no permissions, expected Android versions, not debuggable, signer)
+        id: check
+        env:
+          EXPECT_RELEASE_KEY: ${{ env.SIGN_RELEASE }}
         run: bash scripts/ci/check-apk.sh android/app/build/outputs/apk/release/app-release.apk
 
       - name: Collect the APKs
@@ -169,7 +181,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Run the game on an Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: default
@@ -225,6 +237,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EMULATOR_RESULT: ${{ needs.emulator.result }}
+          SIGNED_WITH: ${{ needs.android.outputs.signed_with }}
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           {
@@ -235,22 +248,102 @@ jobs:
             echo
             echo "Checks on this build: web tests passed; Android build passed; emulator test: ${EMULATOR_RESULT}."
             echo
-            echo "This build is signed with a temporary key. To install a newer build over it you may need to uninstall the old one first (export your saved games from the game's settings beforehand)."
+            if [ "$SIGNED_WITH" = "release" ]; then
+              echo "The \`.apk\` is signed with the project's release key, so a newer build signed with the same key installs over it and keeps your saved games. If an older build on your phone was signed with a temporary key, uninstall that one first (export your saved games from the game's settings beforehand)."
+            else
+              echo "This build is signed with a temporary key. To install a newer build over it you may need to uninstall the old one first (export your saved games from the game's settings beforehand)."
+            fi
           } > notes.md
           gh release delete preview --yes --cleanup-tag 2>/dev/null || true
           sleep 3
           gh release create preview out/* --prerelease --target "$GITHUB_SHA" \
             --title "Latest development build" --notes-file notes.md
 
-  pages:
-    name: Publish the web build to GitHub Pages
+  release:
+    name: Publish a numbered release
+    # Unlike the preview this waits for the emulator test: a numbered release is published only
+    # if every check before it has passed.
+    needs: [web, android, emulator]
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # To publish a version: give package.json its number and CHANGELOG.md a section headed
+      # "## <number>", in one commit. Every other push finds nothing to publish here.
+      - name: See whether this version is waiting to be published
+        id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/release-notes.sh notes.md
+
+      - name: Fetch what this run built
+        if: steps.ask.outputs.publish == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Publish it
+        if: steps.ask.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED_WITH: ${{ needs.android.outputs.signed_with }}
+          VERSION: ${{ steps.ask.outputs.version }}
+        run: |
+          mkdir -p out
+          cp "artifacts/android-apk/civilization-of-the-nile-${VERSION}.apk" out/
+          (cd artifacts/web-bundle && zip -q -r "../../out/civilization-of-the-nile-${VERSION}-web.zip" .)
+          (cd out && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          if [ "$SIGNED_WITH" != "release" ]; then
+            {
+              echo
+              echo "This package is signed with a temporary key. To install a later version over it you may have to uninstall it first; save your games to a file beforehand (pause menu, then \"Save to a file\")."
+            } >> notes.md
+          fi
+          gh release create "v${VERSION}" out/* --target "$GITHUB_SHA" \
+            --title "Civilization of the Nile ${VERSION}" --notes-file notes.md --latest
+
+  pages-check:
+    name: See whether GitHub Pages is switched on
     needs: web
     if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      enabled: ${{ steps.ask.outputs.enabled }}
+    steps:
+      # Pages has to be switched on once by the repository owner (Settings > Pages > Source:
+      # GitHub Actions). Until then GitHub answers 404 and the job below is skipped. Any other
+      # refusal is a real fault and fails this job.
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if source="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2> error.txt)"; then
+            if [ "$source" = "workflow" ]; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::notice::GitHub Pages is on, but its source is not GitHub Actions: web build not published."
+            fi
+          elif grep -q "HTTP 404" error.txt; then
+            echo "::notice::GitHub Pages is not switched on for this repository: web build not published."
+          else
+            cat error.txt
+            echo "::error::Could not find out whether GitHub Pages is switched on."
+            exit 1
+          fi
+
+  pages:
+    name: Publish the web build to GitHub Pages
+    needs: [web, pages-check]
+    if: needs.pages-check.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Pages has to be switched on once by the repository owner (Settings > Pages > Source:
-    # GitHub Actions). Until then this job fails harmlessly and nothing else is affected.
-    continue-on-error: true
     permissions:
       pages: write
       id-token: write
@@ -263,11 +356,11 @@ jobs:
           name: web-bundle
           path: site
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

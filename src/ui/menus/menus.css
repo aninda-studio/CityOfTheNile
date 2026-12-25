@@ -33,19 +33,18 @@
 }
 
 .m-heading {
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-weight: 700;
   font-size: 1.375rem;
   line-height: 1.15;
 }
 
-/* A short line over a heading: which mission, where and when. */
+/* A short line over a heading: which mission, where and when. Not in capitals: "c. 4500 BC" must
+   keep its small "c". */
 .m-kicker {
   font-size: var(--t-caption);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ink-soft);
 }
 
@@ -111,14 +110,13 @@
   color: var(--ink-soft);
 }
 
-/* The heading of a part of a page: small capitals over a thin rule. */
+/* The heading of a part of a page: bold, over a thin rule. */
 .m-label {
   padding-bottom: 4px;
   border-bottom: 1px solid var(--rule);
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.01em;
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -350,8 +348,7 @@
 }
 
 .m-card-name {
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
   font-size: 1.1875rem;
   font-weight: 700;
   line-height: 1.2;
@@ -492,8 +489,7 @@
 }
 
 .m-slot-name {
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
   font-weight: 700;
 }
 

@@ -357,8 +357,7 @@
 .p-ring-word {
   fill: var(--ink-soft);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  font-variant: small-caps;
+  letter-spacing: 0.02em;
 }
 
 .p-ring-number {

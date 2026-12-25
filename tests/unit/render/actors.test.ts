@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
+import { WOMAN_LOOK } from '../../../src/art';
 import { createMap } from '../../../src/core/map';
 import { Terrain } from '../../../src/core/types';
 import { makeFixture } from '../../../src/dev/fixture';
@@ -104,6 +105,26 @@ describe('figures on the test scene', () => {
     for (const kind of ['porter', 'farmer', 'builder', 'hauler']) expect(people).toContain(kind);
     expect(boats).toContain('skiff');
     expect(boats).toContain('barge');
+  });
+
+  it('shows women and men: about half of those who walk the town and work the fields', () => {
+    let women = 0;
+    let men = 0;
+    const kinds = new Set<string>();
+    const actors = new Actors();
+    const n = actors.collect(state, ctx, all, 0, 1);
+    for (let i = 0; i < n; i++) {
+      const a = actors.out[i] as Actor;
+      // The gangs at the building sites and the great works are men, by the designer's ruling.
+      if (!a.person || a.person === 'builder' || a.person === 'hauler') continue;
+      if ((a.person === 'porter' || a.person === 'farmer') && (a.look ?? 0) >= WOMAN_LOOK) {
+        women++;
+        kinds.add(a.person);
+      } else men++;
+    }
+    expect([...kinds].sort()).toEqual(['farmer', 'porter']);
+    expect(women / (women + men)).toBeGreaterThan(0.35);
+    expect(women / (women + men)).toBeLessThan(0.65);
   });
 
   it('keeps boats on the water and people off the open river', () => {

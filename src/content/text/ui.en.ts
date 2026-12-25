@@ -190,13 +190,21 @@ export const TEXT: Readonly<Record<string, string>> = {
     'Civilization of the Nile is an independent, free project with no connection with any other game or publisher, whatever the likeness of a name.',
   'ui.about.free': 'Free and private',
   'ui.about.free.text':
-    'The game is free. It has no adverts and nothing to buy. It needs no internet and sends nothing from your device: saved games and settings stay on it.',
+    'The game is free. It has no adverts and nothing to buy. It needs no internet and sends nothing from your device. Saved games and settings stay on it unless you move them yourself: to a file, or to a new phone with the transfer that Android offers.',
   'ui.about.licences': 'Licences',
   'ui.about.licences.code':
     'The program is free software under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later).',
   'ui.about.licences.art':
     'The pictures and the writing are under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).',
   'ui.about.licences.you': 'You may use, copy, change and share all of it under those terms.',
+  'ui.about.others': 'Open-source licences',
+  'ui.about.others.text': 'The game is built with the help of free software made by others:',
+  'ui.about.others.preact':
+    'Preact, which draws the menus and panels. Copyright (c) 2015-present Jason Miller. MIT licence.',
+  'ui.about.others.androidx':
+    'AndroidX, in the Android app. Copyright The Android Open Source Project. Apache licence 2.0.',
+  'ui.about.others.gradle':
+    'The Gradle wrapper, which helps to build the Android app and is kept with its source code. Apache licence 2.0.',
   'ui.about.made': 'How it was made',
   'ui.about.made.text':
     'Every picture is drawn by code and every sound is composed by code: the game holds no image, font or sound files. It was written with the help of AI, under human direction.',
