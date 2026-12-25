@@ -15,13 +15,13 @@ from .kit import body
 HIPPO = Four('hippo', 1.50, joints=dict(
     hip=(-0.74, 0.70), stifle=(-0.58, 0.47), hock=(-0.76, 0.24), heel=(-0.75, 0.085), toeB=(-0.67, 0.0),
     shoulder=(0.56, 0.60), elbow=(0.45, 0.40), wrist=(0.475, 0.215), ankle=(0.475, 0.085), toeF=(0.555, 0.0),
-    croup=(-0.72, 0.95), waist=(-0.08, 0.70), neck=(0.60, 0.66), nape=(0.76, 0.68), poll=(0.90, 0.80), chin=(0.93, 0.56), nose=(1.40, 0.56),
+    croup=(-0.72, 0.95), waist=(-0.08, 0.70), neck=(0.60, 0.67), nape=(0.76, 0.70), poll=(0.92, 0.725), chin=(0.95, 0.56), nose=(1.40, 0.58),
     tail=[(-0.98, 0.80), (-1.02, 0.68), (-1.03, 0.56)]),
     wide=dict(hip=0.19, hind=0.20, shoulder=0.19, fore=0.20, ear=0.12),
     ways=dict(walk=0.86, trot=1.35, run=1.55, lift=0.06, high=0.09, nod=1.6, sway=2.6, bob=0.008, bounce=0.02, wrist=36, tip=30, up=5.0, walking=5.0, graze=44, drink=48,
               crane=0.93, lie=0.185, lean=5.0, tail=12.0, ear=1.6, call=-14.0, gape=30.0))
 HIPPO.module = __name__
-HIPPO.acts('stand alert walk trot graze drink lie sleep call')
+HIPPO.acts('stand alert walk trot call')
 HIPPO.rig.acts['run'] = HIPPO.rig.acts['trot']                         # it trots at every speed
 
 
@@ -31,19 +31,70 @@ def hippo(b):
     b.layers[0].update(cell=0.0068, soft=0.03)
     f.flesh(b, chest=0.330, belly=0.372, rump=0.300, narrow=0.96, sag=0.02, back=-0.015, neck=(0.285, 0.205), thin=0.90, skull=0.165, muzzle=0.135, thigh=0.215, arm=0.150, bone=0.082,
             foot=0.096, hooves=2, jaw=0.0, wither=0.10, brow=1.0, hooks=0.0)
+    b.cone('head', f.at((0.93, 0.775)), f.at((1.10, 0.72)), 0.150 * h, 0.125 * h, flat=1.05)
     # the great muzzle, wider than the brow, and the heavy lower jaw
     b.pair('head', f.at((1.24, 0.63), y=0.095), f.at((1.36, 0.605), y=0.115), 0.108 * h, 0.102 * h, fine=1.6, soft=0.012)
-    b.cone('jaw', f.at((0.96, 0.55)), f.at((1.30, 0.475)), 0.120 * h, 0.105 * h, flat=1.5, fine=1.5, soft=0.012)
     # bumps of eyes and nostrils, that stay above the water
     b.pair('head', f.at((1.045, 0.875), y=0.110), f.at((1.070, 0.880), y=0.110), 0.046 * h, 0.040 * h, fine=1.8, soft=0.006)
     b.pair('head', f.at((1.37, 0.715), y=0.085), f.at((1.39, 0.710), y=0.085), 0.040 * h, 0.036 * h, fine=1.8, soft=0.006)
-    f.ears(b, [(-0.010, 0.120, 0.070), (-0.025, 0.160, 0.130), (-0.015, 0.185, 0.175), (0.000, 0.195, 0.205)], [0.034, 0.052, 0.040, 0.0], part=1, thick=0.7)
+    f.ears(b, [(-0.030, 0.120, 0.145), (-0.045, 0.160, 0.205), (-0.035, 0.185, 0.250), (-0.020, 0.195, 0.280)], [0.034, 0.052, 0.040, 0.0], part=1, thick=0.7)
     f.rope(b, (0.040, 0.020), tuft=(0.12, 0.030), tuft_part=2)
-    # inside the mouth: tongue and tusks, seen when it yawns
-    b.sheet('jaw', [[f.at((x, z), y=y) for y in (-w, 0, w)] for x, z, w in ((1.36, 0.535, 0.10), (1.18, 0.560, 0.12), (1.00, 0.580, 0.09))], part=1, far=False)
-    for x, y, long in ((1.33, 0.115, 0.13), (1.36, 0.040, 0.10)):
-        b.tube('jaw', [f.at((x, 0.52), y=y), f.at((x + 0.015, 0.52 + long), y=y * 1.12)], [0.024 * h, 0.0], part=3, sides=4, both=True, far=False)
     b.paint(1, lambda p: (p[:, 2] < 0.27 * h) & (p[:, 0] < 0.42 * h) & (p[:, 0] > -0.45 * h) & (np.abs(p[:, 1]) < 0.17 * h))
+    b.paint(1, lambda p: (p[:, 2] < 0.530 * h) & (p[:, 0] > 1.02 * h) & (np.abs(p[:, 1]) < 0.13 * h))          # the roof of the mouth
+    # the lower jaw is a skin of its own, so that the mouth is open when it yawns
+    b.layer(cell=0.0068, soft=0.012)
+    b.cone('jaw', f.at((0.98, 0.53)), f.at((1.30, 0.480)), 0.105 * h, 0.092 * h, flat=1.80)
+    b.paint(1, lambda p: p[:, 2] > 0.545 * h)
+    for x, y, long in ((1.31, 0.125, 0.13), (1.36, 0.040, 0.10)):
+        b.tube('jaw', [f.at((x, 0.52), y=y), f.at((x + 0.015, 0.52 + long), y=y * 1.10)], [0.024 * h, 0.0], part=3, sides=4, both=True, far=False)
+
+
+def mouth(p, t, low, steep, side=0.0):
+    """The broad lips on the grass; the thick neck stays nearly level."""
+    f = HIPPO
+    f.bow(p, 8)
+    f.muzzle(p, None, low, steep, right=9 * side, y=0.06 * side)
+
+
+@HIPPO.rig.act('graze', moments=8, ms=3600)
+def graze(p, t):
+    """Mown with the lips, in short swings from side to side."""
+    side = math.sin(math.tau * t)
+    mouth(p, t, 0.125 + 0.015 * wave(t, 0, 3), 42 - 2 * wave(t, 0, 3), side)
+    HIPPO.plant(p, {'hoofL': (0.08, 0.0), 'hoofR': (-0.05, 0.0), 'footR': (0.05, 0), 'footL': (-0.06, 0)})
+    HIPPO.idle(p, t, 0.8)
+
+
+@HIPPO.rig.act('drink', moments=6, ms=3000)
+def drink(p, t):
+    mouth(p, t, 0.110 + 0.008 * wave(t, 0, 2), 42)
+    HIPPO.plant(p, {'hoofL': (0.05, 0.0), 'footL': (-0.05, 0)})
+    HIPPO.idle(p, t, 0.8)
+
+
+def on_the_belly(p, t):
+    """Flat on the belly like a sack, the short legs folded under its sides."""
+    f, h = HIPPO, HIPPO.h
+    breath = wave(t)
+    p.move(z=(-f.ways['lie'] + 0.006 * breath) * h).turn('root', over=-3).turn('chest', over=2.4, down=0.6 - 0.6 * breath)
+    f.plant(p, {'footR': (0.18, 0.07), 'footL': (0.10, -0.07), 'hoofR': (0.10, 0.05), 'hoofL': (0.03, -0.05)})
+    for k, bone in enumerate(f.tail):
+        p.turn(bone, down=14, over=6)
+
+
+@HIPPO.rig.act('lie', moments=5, ms=5000)
+def lie(p, t):
+    on_the_belly(p, t)
+    HIPPO.carry(p, 2 + 1.0 * wave(t, 0.1), 0, right=8 * math.sin(math.tau * t))
+    HIPPO.flick(p, t)
+
+
+@HIPPO.rig.act('sleep', moments=4, ms=5600)
+def sleep(p, t):
+    """The chin on the sand."""
+    on_the_belly(p, t)
+    HIPPO.muzzle(p, None, 0.165, 13, right=5)
+    p.turn('earR', right=-26 * bump(t, 0.5, 0.15))
 
 
 @HIPPO.rig.act('float', moments=8, ms=4800)
@@ -68,7 +119,7 @@ def yawn(p, t):
     p.move(z=0.05 * h * wide).turn('chest', down=-6 * wide)
     p.turn('neck', down=-8 - 10 * wide).turn('nape', down=-6 - 12 * wide)
     p.level('head', down=-14 - 34 * wide, right=4 * math.sin(math.tau * t))
-    p.set('jaw', down=72 * wide)
+    p.set('jaw', down=66 * wide)
 
 
 # ---------------------------------------------------------------- those that sprawl
@@ -182,8 +233,8 @@ CROC.acts('stand alert walk run graze lie swim float')
 def gape(p, t):
     """In the sun with the mouth open."""
     CROC.flat_out(p, t)
-    p.turn('neck', down=-5).turn('nape', down=-4).turn('head', down=-9)
-    p.set('jaw', down=25 + 0.8 * wave(t))
+    p.turn('neck', down=-6).turn('nape', down=-5).turn('head', down=-14)
+    p.set('jaw', down=30 + 0.8 * wave(t))
 
 
 def crawler(b, f, trunk, wide, neck, tail, legs, thin=0.55, part=0):
@@ -224,7 +275,6 @@ def crocodile(b):
     b.cone('head', f.at((1.78, 0.50)), f.at((2.14, 0.475)), 0.155 * h, 0.118 * h, flat=1.42)
     b.cone('head', f.at((2.14, 0.465)), f.at((2.86, 0.385)), 0.108 * h, 0.066 * h, flat=1.45, fine=1.3)
     b.cone('head', f.at((2.84, 0.390)), f.at((2.93, 0.385)), 0.074 * h, 0.066 * h, flat=1.35, fine=1.5)
-    b.cone('jaw', f.at((1.84, 0.375)), f.at((2.86, 0.305)), 0.080 * h, 0.044 * h, flat=1.75, fine=1.3)
     b.pair('head', f.at((2.02, 0.605), y=0.095), f.at((2.08, 0.600), y=0.095), 0.044 * h, 0.036 * h, fine=1.8)
     # rows of horny plates along back and tail
     ridge = [(1.05, 0.715), (0.35, 0.795), (-0.35, 0.795), (-1.05, 0.715), (-1.62, 0.665), (-2.35, 0.525), (-3.00, 0.365), (-3.60, 0.215)]
@@ -236,6 +286,10 @@ def crocodile(b):
     b.paint(2, lambda p: (p[:, 2] < 0.335 * h) & (p[:, 0] < 1.7 * h) & (p[:, 0] > -1.4 * h) & (np.abs(p[:, 1]) < 0.36 * h))
     b.paint(1, lambda p: (p[:, 2] > 0.47 * h - 0.10 * np.maximum(0, -p[:, 0] / h - 1.5) * h) & (p[:, 0] < 1.0 * h) & (np.sin(p[:, 0] / h * 9.5 + 0.8 * np.sin(p[:, 1] / h * 9)) > 0.70))
     b.sheet('head', [[f.at((x, z), y=y), f.at((x, z - 0.035), y=y)] for x, z, y in ((2.80, 0.355, 0.092), (2.45, 0.385, 0.120), (2.10, 0.395, 0.155))], part=3, both=True, far=False)
+    b.paint(2, lambda p: (p[:, 0] > 1.95 * h) & (p[:, 2] < (0.372 - 0.045 * (p[:, 0] / h - 2.1)) * h))                      # pale palate
+    b.layer(cell=0.0040, soft=0.010)
+    b.cone('jaw', f.at((1.86, 0.375)), f.at((2.88, 0.302)), 0.074 * h, 0.040 * h, flat=1.72)
+    b.paint(2, lambda p: p[:, 2] > (0.392 - 0.062 * (p[:, 0] / h - 1.86)) * h)
 
 
 @body(CROC.rig, 'monitor', near=620, far=170)
@@ -272,8 +326,8 @@ def turtle(b):
     b.cone('head', f.at((2.05, 0.44)), f.at((2.26, 0.42)), 0.050 * h, 0.030 * h, fine=2)
     for bones, joints, y, y0 in ((('thighR', 'shankR', 'cannonR', 'footR'), ('hip', 'stifle', 'hock', 'heel', 'toeB'), f.w['hind'], f.w['hip']),
                                  (('armR', 'foreR', 'shinR', 'hoofR'), ('shoulder', 'elbow', 'wrist', 'ankle', 'toeF'), f.w['fore'], f.w['shoulder'])):
-        b.cone(bones[0], f.at(joints[0], y=y0), f.at(joints[1], y=y), 0.13 * h, 0.11 * h)
-        b.cone(bones[1], f.at(joints[1], y=y), f.at(joints[2], y=y), 0.11 * h, 0.10 * h)
+        b.cone(bones[0], f.at(joints[0], y=y0, x=0.16 if bones[0] == 'thighR' else -0.10, z=-0.22), f.at(joints[1], y=y, z=-0.15), 0.09 * h, 0.09 * h)
+        b.cone(bones[1], f.at(joints[1], y=y, z=-0.15), f.at(joints[2], y=y), 0.09 * h, 0.10 * h)
         b.cone(bones[2], f.at(joints[2], y=y), f.at(joints[3], y=y), 0.10 * h, 0.085 * h)
         toe = f.j[joints[4]]
         b.cone(bones[3], f.at(joints[3], y=y), f.at((toe[0] + 0.06, 0.03), y=y + 0.05), 0.085 * h, 0.11 * h, flat=((0, 0, 1), 0.45))

@@ -73,8 +73,6 @@ def goat(b):
     # the beard
     a = f.at('chin', x=0.075, z=-0.045)
     b.tube('jaw', [a, a + np.array([0.008, 0, -0.060]) * h, a + np.array([-0.020, 0, -0.135]) * h], [0.020 * h, 0.021 * h, 0.0], part=1, sides=4, wind=[0.1, 0.3, 0.7])
-    # a dark line along the back
-    b.paint(1, lambda p: (p[:, 2] > 0.952 * h) & (np.abs(p[:, 1]) < 0.034 * h) & (p[:, 0] < 0.42 * h))
 
 
 @body(SMALL.rig, 'sheep', near=620, far=170)

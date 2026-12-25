@@ -77,7 +77,7 @@ class Four:
         for s, q in (('R', 1), ('L', -1)):
             soles['foot' + s] = [side(j['toeB'], q * w['hind'])]
             soles['hoof' + s] = [side(j['toeF'], q * w['fore'])]
-        self.rig = Rig(group, name, bones, soles=soles, poles={'arm': (-1, 0, 0), 'thigh': (1, 0, 0)})
+        self.rig = Rig(group, name, bones, soles=soles, poles={'arm': (-1, 0, 0), 'thigh': (1, 0, 0), 'neck': (0, 0, 1)})
         self.rig.height = self.h
         self.name = name
 
@@ -92,7 +92,7 @@ class Four:
               thigh=0.125, arm=0.085, bone=0.026, foot=0.034, brow=0.75, wither=0.055, part=0, hooves=None, jaw=0.034, hooks=1.0):
         """The skin of the trunk, legs, neck and head. Thicknesses are halves, as shares of the height: `narrow`: how much narrower the trunk is than
         deep; `sag`: how far the belly hangs; `back`: how far the back is hollow; `neck`: at the shoulder and behind the head; `thin`: the
-        neck's breadth to its depth; `bone`: the cannon bones; `hooks`: how far the hip bones stand out."""
+        neck's breadth to its depth; `bone`: the cannon bones; `hooks`: how far the hip bones stand out; `jaw`: 0 for a beast whose lower jaw is built apart."""
         j, w, h, at = self.j, self.w, self.h, self.at
         b.layers[-1]['cuts'].append(((0, 0, 0), (0, 0, -1)))          # level soles
         top = j['croup'][1]
@@ -120,7 +120,8 @@ class Four:
         side = np.array([-(nose - poll)[1], (nose - poll)[0]]) / np.linalg.norm(nose - poll)
         under = -side if side[1] > 0 else side
         chin = np.array(j['chin'])
-        b.cone('jaw', at(chin + (nose - chin) * 0.05 + under * 0.012), at(nose - (nose - poll) * 0.16 + under * 0.030), jaw * 1.25 * h, jaw * 0.72 * h, flat=0.95, part=part, fine=2.2)
+        if jaw:
+            b.cone('jaw', at(chin + (nose - chin) * 0.05 + under * 0.012), at(nose - (nose - poll) * 0.16 + under * 0.030), jaw * 1.25 * h, jaw * 0.72 * h, flat=0.95, part=part, fine=2.2)
         # hind legs
         y, yh = w['hind'], w['hip']
         wide = 0.10 * h                                                 # muscle flows into the trunk without a seam
