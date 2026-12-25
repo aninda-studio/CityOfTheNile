@@ -22,6 +22,11 @@ echo "::endgroup::"
 
 # Skip Android's one-off "Viewing full screen" hint so screenshots show the game.
 adb shell settings put secure immersive_mode_confirmations confirmed || true
+# On a slow machine Android's own home program may not answer in time while the system starts. The message
+# about it ("Quickstep isn't responding") would then lie over the game. So no such messages, and one that is
+# there already goes with the program it speaks of. The game's own faults are looked for in the log below.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell am force-stop com.android.launcher3 || true
 
 adb install -r "$APK" || { echo "::error::APK install failed"; exit 1; }
 adb logcat -c || true
@@ -42,6 +47,10 @@ adb logcat -d -s NileJS:V Nile:V > "$OUT/game-log.txt" || true
 adb shell dumpsys gfxinfo "$PKG" > "$OUT/gfxinfo.txt" 2>/dev/null || true
 
 status=0
+if grep -q "ANR in $PLAYERS_PKG" "$OUT/logcat.txt"; then
+  echo "::error::The app did not answer in time (ANR in logcat)"
+  status=1
+fi
 if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then
   echo "::error::The app crashed (FATAL EXCEPTION in logcat)"
   grep -A 20 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -60
@@ -76,7 +85,7 @@ if [ -n "$PLAYERS_APK" ]; then
   fi
   adb exec-out screencap -p > "$OUT/players-app.png" || true
   adb logcat -d > "$OUT/players-app-logcat.txt" || true
-  if [ -z "$started" ] || grep -q "FATAL EXCEPTION" "$OUT/players-app-logcat.txt"; then
+  if [ -z "$started" ] || grep -qE "FATAL EXCEPTION|ANR in $PLAYERS_PKG" "$OUT/players-app-logcat.txt"; then
     echo "::error::The app for players did not reach its title screen"
     tail -40 "$OUT/players-app-logcat.txt"
     status=1
