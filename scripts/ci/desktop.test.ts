@@ -85,6 +85,15 @@ describe('the files of the desktop program', () => {
   });
 });
 
+/** The part of the builder's settings that names the packages. */
+interface Settings {
+  win: { target: { target: string; arch: string }[] };
+  nsis: { artifactName: string };
+  portable: { artifactName: string };
+  mac: { target: string[]; artifactName: string };
+  linux: { target: { target: string; arch: string }[]; artifactName: string };
+}
+
 describe('the desktop packages', () => {
   it('are made with every door shut through which another program could run code in the game', async () => {
     const address = pathToFileURL(join(ROOT, 'desktop/electron-builder.config.mjs')).href;
@@ -102,6 +111,37 @@ describe('the desktop packages', () => {
       publish: null,
       extraMetadata: { version: (JSON.parse(read('package.json')) as { version: string }).version },
     });
+  });
+
+  it('all go into the release, and its notes say which is for whom', async () => {
+    const address = pathToFileURL(join(ROOT, 'desktop/electron-builder.config.mjs')).href;
+    const { default: config } = (await import(address)) as { default: Settings };
+    const { win, nsis, portable, mac, linux } = config;
+    expect(win.target.map(({ target, arch }) => `${target} ${arch}`)).toEqual(['nsis x64', 'portable x64']);
+    expect(mac.target).toEqual(['dmg']);
+    expect(linux.target.map(({ target, arch }) => `${target} ${arch}`)).toEqual(['AppImage x64', 'deb x64']);
+    const names = [
+      nsis.artifactName.replace('${ext}', 'exe'),
+      portable.artifactName.replace('${ext}', 'exe'),
+      ...['arm64', 'x64'].map((arch) => mac.artifactName.replace('${arch}', arch).replace('${ext}', 'dmg')),
+      ...linux.target.map(({ target }) => linux.artifactName.replace('${ext}', target)),
+    ];
+    const release = /for end in ([\s\S]+?); do/.exec(read('.github/workflows/ci.yml'))?.[1] ?? '';
+    expect(release.split(/[\s\\]+/).map((end) => `civilization-of-the-nile-\${version}-${end}`)).toEqual(
+      names,
+    );
+    const notes = read('scripts/ci/which-file.md');
+    for (const name of names) expect(notes).toContain(`\`-${name.split('${version}-')[1]}\``);
+  });
+
+  it('are signed only in builds of the default branch, and are made without any certificate', () => {
+    const ci = read('.github/workflows/ci.yml');
+    expect(ci).toContain(
+      "SIGN_DESKTOP: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}",
+    );
+    const lines = ci.split('\n').filter((line) => /secrets\.NILE_(MAC|APPLE|WINDOWS)_/.test(line));
+    expect(lines).toHaveLength(7);
+    for (const line of lines) expect(line).toMatch(/env\.SIGN_DESKTOP == 'true' && secrets\.\w+ \|\| ''/);
   });
 
   it('keep the page in its sandbox', () => {

@@ -393,9 +393,9 @@ Modern measurements. The wind pattern and heat are taken as the same in antiquit
 | Luxor (25.7° N) | 6/23 | 12/30 | 21/39 | 25/41 | 22/39 | 12/29 |
 | Aswan (24.1° N) | 9/23 | 15/29 | 23/39 | 26/41 | 25/40 | 16/29 |
 
-- Table: [60]. In the early 1900s the monthly means were 1–2 °C lower at Cairo in summer (July 28.6). [39, inferred]
+- Table: [60]. Cairo 1869–1903: January mean 12.3 °C, July 28.6 [39]: winters were then about 2 °C colder, summers the same. [39, 60, inferred]
 - Temperature at any hour = low + share × (high − low). Share: 0 at 5–6 h, 0.3 at 7–8, 0.6 at 9, 0.8 at 10, **1.0 from 13 to 14**, 0.9 at 16, 0.6 at 18, 0.4 at 20, 0.2 at midnight. [28, inferred]
-- So in Shemu at Luxor it passes 35 °C at about 9.30 and stays above it until about 18. [60, 28, inferred]
+- So in Shemu at Luxor it passes 35 °C at about 9 and stays above it until about 18. [60, 28, inferred]
 
 ### 7.6 Sun
 

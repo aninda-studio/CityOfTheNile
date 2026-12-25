@@ -54,7 +54,7 @@ describe('release-notes.sh', () => {
     expect(answer).toMatchObject({ status: 0, output: 'publish=true\nversion=1.2.0\n' });
     expect(answer.notes.startsWith('- A new valley.')).toBe(true);
     expect(answer.notes).toContain('- A dike keeps its shape.');
-    expect(answer.notes).toContain('To install on an Android phone');
+    expect(answer.notes).toContain('**Which file to take**');
     expect(answer.notes).not.toContain('Older things');
   });
 
@@ -81,8 +81,8 @@ describe('the release job', () => {
   const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
   const job = /\n {2}release:\n([\s\S]*?)\n {2}[a-z-]+:\n/.exec(ci)?.[1] ?? '';
 
-  it('waits for every check, the emulator test among them, and runs on the default branch alone', () => {
-    expect(job).toContain('needs: [web, android, emulator]');
+  it('waits for every check on every system, and runs on the default branch alone', () => {
+    expect(job).toContain('needs: [web, engines, desktop, android, emulator]');
     expect(job).toContain('github.ref_name == github.event.repository.default_branch');
     expect(job).not.toContain('always()');
   });

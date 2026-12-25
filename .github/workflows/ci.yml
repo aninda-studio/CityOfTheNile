@@ -180,7 +180,8 @@ jobs:
           path: dist
 
       - name: Install dependencies
-        run: npm --prefix desktop ci
+        working-directory: desktop
+        run: npm ci
 
       - name: Prepare Apple's key for checked programs
         if: env.SIGN_DESKTOP == 'true' && runner.os == 'macOS'
@@ -199,18 +200,21 @@ jobs:
           CSC_KEY_PASSWORD: ${{ env.SIGN_DESKTOP == 'true' && secrets.NILE_MAC_CERTIFICATE_PASSWORD || '' }}
           APPLE_API_KEY_ID: ${{ env.SIGN_DESKTOP == 'true' && secrets.NILE_APPLE_API_KEY_ID || '' }}
           APPLE_API_ISSUER: ${{ env.SIGN_DESKTOP == 'true' && secrets.NILE_APPLE_API_ISSUER || '' }}
-        run: npm --prefix desktop run package
+        working-directory: desktop
+        run: npm run package
 
       - name: Make the packages for Windows
         if: runner.os == 'Windows'
         env:
           WIN_CSC_LINK: ${{ env.SIGN_DESKTOP == 'true' && secrets.NILE_WINDOWS_CERTIFICATE_BASE64 || '' }}
           WIN_CSC_KEY_PASSWORD: ${{ env.SIGN_DESKTOP == 'true' && secrets.NILE_WINDOWS_CERTIFICATE_PASSWORD || '' }}
-        run: npm --prefix desktop run package
+        working-directory: desktop
+        run: npm run package
 
       - name: Make the packages for Linux
         if: runner.os == 'Linux'
-        run: npm --prefix desktop run package
+        working-directory: desktop
+        run: npm run package
 
       # The browser driver of the main project drives the program, too. Once is enough for this.
       - name: Type-check the program and fetch its driver
@@ -300,7 +304,7 @@ jobs:
           mkdir -p apk
           cp android/app/build/outputs/apk/release/app-release.apk "apk/civilization-of-the-nile-${NILE_VERSION_NAME}.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "apk/civilization-of-the-nile-${NILE_VERSION_NAME}-debug.apk"
-          (cd apk && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          (cd apk && sha256sum -- *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Keep the APKs
         uses: actions/upload-artifact@v7
@@ -406,13 +410,7 @@ jobs:
           {
             echo "Automatic build of the latest development version (${VERSION}, commit ${GITHUB_SHA::7})."
             echo
-            echo "- **Android:** download the \`.apk\` file (not the \`-debug\` one) and open it on your phone."
-            echo "- **Windows:** the \`-windows-x64-setup.exe\` file; or the \`-portable.exe\`, which starts without being installed."
-            echo "- **Mac:** the \`-macos-arm64.dmg\` file for Apple processors (M1 and later), \`-macos-x64.dmg\` for Intel."
-            echo "- **Linux:** the \`.deb\` file for Ubuntu, Debian and Linux Mint, the \`.AppImage\` for others."
-            echo "- **Web:** unzip \`civilization-of-the-nile-web.zip\` and open \`index.html\` through any local web server."
-            echo
-            echo "What each system asks at the first start: https://github.com/${GITHUB_REPOSITORY}#get-the-game"
+            cat scripts/ci/which-file.md
             echo
             echo "Checks on this build: web tests passed; Android build passed; Android emulator test: ${EMULATOR_RESULT}; test in the engines of Safari, Firefox and Chrome: ${ENGINES_RESULT}; Windows, Mac and Linux programs: ${DESKTOP_RESULT}."
             echo
@@ -463,11 +461,10 @@ jobs:
         run: |
           mkdir -p out
           cp "artifacts/android-apk/civilization-of-the-nile-${VERSION}.apk" out/
-          for package in \
-            windows-x64/windows-x64-setup.exe windows-x64/windows-x64-portable.exe \
-            macos-arm64/macos-arm64.dmg macos-x64/macos-x64.dmg \
-            linux-x64/linux-x64.AppImage linux-x64/linux-x64.deb; do
-            cp "artifacts/desktop-${package%/*}/civilization-of-the-nile-${VERSION}-${package#*/}" out/
+          # A package that is missing stops the release here.
+          for end in windows-x64-setup.exe windows-x64-portable.exe macos-arm64.dmg macos-x64.dmg \
+            linux-x64.AppImage linux-x64.deb; do
+            cp artifacts/desktop-*/"civilization-of-the-nile-${VERSION}-$end" out/
           done
           (cd artifacts/web-bundle && zip -q -r "../../out/civilization-of-the-nile-${VERSION}-web.zip" .)
           (cd out && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)

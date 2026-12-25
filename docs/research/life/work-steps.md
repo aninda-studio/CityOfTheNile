@@ -184,8 +184,8 @@ In season: huge flocks of ducks, waders and storks come down in autumn on to the
 |---|---|---|---|
 | 1 | Pour out the day's grain, measure it | Man with a tub, scribe beside | early morning |
 | 2 | Pound the husks off | 1 man at a deep mortar, or 2 facing each other striking in turn; standing, long pestle in both hands lifted **right above the head** and dropped. SEEN c. 2050 and c. 1980 BC [13; 33] | A few strokes for a small handful of emmer [34]; one stroke a second [guess] |
-| 3 | Sieve | Woman sitting or squatting, round sieve in both hands. SEEN [13] | – |
-| 4 | Grind | Woman. Old Kingdom: kneeling on the ground behind a low sloping stone; from c. 2050 BC also standing bent at a stone set in a knee-high block. SEEN [23; 13; 33]. Both hands on the rubbing stone, the whole upper body swings forward and back; flour falls into a pan or on a mat | 2 hours for 1.2 kg of emmer, 3 for 2 kg; perhaps 7–8 hours for a household's day [32]; one push each 1–1.5 seconds [guess] |
+| 3 | Sieve | Woman sitting or squatting, round coiled sieve held out in both hands and shaken. SEEN [13] | – |
+| 4 | Grind | Woman. Old Kingdom: kneeling on the ground behind a low sloping stone; from c. 2050 BC also standing bent from the hips at a stone set on a thigh-high mud base, two or three women side by side. SEEN [23; 13; 33]. Both hands on the rubbing stone, the whole upper body swings forward and back; flour falls into a pan or on a mat | 2 hours for 1.2 kg of emmer, 3 for 2 kg; perhaps 7–8 hours for a household's day [32]; one push each 1–1.5 seconds [guess] |
 | 5 | Knead | Small lots: man sitting on one heel, dough on a sloping board. Large lots: treading in a vat sunk in the floor [35, inferred there] | 5–10 minutes, then an hour's rest (trial) [34] |
 | 6a | m4–m6 moulds: stack | Big bell-shaped clay pots, up to 12 kg empty, piled upside down over an open fire; one woman squats at the fire, one hand shielding her face, a baby at the breast in one picture [35; 23] | 20–30 minutes [guess] |
 | 6b | Fill and cover | Pots set upright in two rows of hollows in the floor like an egg box, batter poured in, a second hot pot put on as a lid, hot ash heaped round [35] | about an hour [guess] |
@@ -198,7 +198,7 @@ In season: huge flocks of ducks, waders and storks come down in autumn on to the
 ### Beer, in order
 
 1. **m2:** six to sixteen thick clay vats, each about 65 litres, set in two rows in a mud platform; a fire between them keeps the mash warm for hours; a second day to ferment. Six vats made about 390 litres a time. A round grain store 1.5 m wide stands beside. Hierakonpolis, c. 3600–3400 BC [36]. So m2 already has beer on an industrial scale: 1–2 stokers, 2–4 people stirring with paddles, water-carriers [guess].
-2. **m4–m8:** crumbled half-baked bread or cooked mash and water in a tub or on a sieve; a woman or man bends over a big jar and rubs it through with both hands [27; 23]. Four women do this side by side c. 2050 BC, SEEN [13].
+2. **m4–m8:** crumbled half-baked bread or cooked mash and water in a tub or on a sieve; a woman or man bends over a big jar and rubs it through with both hands [27; 23]. A woman stands bent with both arms in a waist-high jar c. 2050 BC, SEEN [13].
 3. **Tread:** a man stands to the knee in a vat and treads the mash [27]; a man stirs a vat with a long stick held in both hands, SEEN [33].
 4. **Fill:** a man bends over a row of round jars and pours from a spouted pot; mud stoppers are pressed on by hand; the jars lean against a wall. SEEN [33].
 5. **Drink** within a few days [guess].
@@ -223,15 +223,15 @@ One yard, 4–10 people, all men in the pictures; the whole order is painted in 
 
 ## 8. Weaver and washerman
 
-**Who.** Old Kingdom: women only; they bring cloth to the owner's house and are paid in jewellery, oil and food. Middle Kingdom: nearly only women. New Kingdom: men too, above all at the new upright loom [23; 31]. Washing is men's work in all periods [23].
+**Who.** Old Kingdom: women only; they bring cloth to the owner's house and are paid in jewellery, oil and food. Middle Kingdom: nearly only women in the pictures; but a school text of that time pities a man in the weaving-house, crouched with his knees against his stomach, who gives the doorkeeper food to be let out into the daylight [39]. New Kingdom: men too, above all at the new upright loom [23; 31]. Washing is men's work in all periods [23].
 
 | # | Step | Who, posture, hands | Time (modern trials) |
 |---|---|---|---|
 | 1 | Beat the dried stalks | Man or woman kneeling, stick or mallet raised to head height, flax on a stone or block | [guess] |
-| 2 | Strip ribbons of fibre, join them end to end | Woman sitting, one knee up; ends rolled between finger and thumb, then with the flat hand **on the bare thigh**, away from her; thread laid in a loose coil or ball [39] | Fibre is spliced, not drawn from a distaff: no distaff in the picture [39] |
-| 3 | Twist two threads together | Woman standing (often on a low block), thread running up from a wet bowl at her feet, over the raised arm or a fork, to a spindle; she rolls the spindle on the thigh and lets it drop spinning to the ground, then winds up [39, inferred; 40], SEEN | about 24–32 m of flax thread an hour with a light spindle (drawn flax, not spliced) [41] |
+| 2 | Strip ribbons of fibre, join them end to end | Woman sitting, one knee up; ends rolled between finger and thumb, then with the flat hand **on the bare thigh**, away from her; thread laid in a loose coil or ball [40] | Fibre is spliced, not drawn from a distaff: no distaff in the picture [40] |
+| 3 | Twist two threads together | Woman standing (often on a low block), thread running up from a wet bowl at her feet, over the raised arm or a fork, to a spindle; she rolls the spindle on the thigh and lets it drop spinning to the ground, then winds up [40, inferred; 41], SEEN | about 24–33 m of flax thread an hour with a light spindle (combed flax drawn out, not spliced) [42] |
 | 4 | Warp | Two women walk thread to and fro between pegs in the ground or on a wall [31] | half a day [guess] |
-| 5 | Weave on the **ground loom** | Two women squat, one each side of the web, a third sits near winding thread, a woman or fat man stands over them. One lifts the rod, the other passes the thread through by hand on a stick, both pull the wooden beater towards them and press down. They creep forward along the web. m7, SEEN [40]; [31] | [guess] one thread every 6–10 seconds; a hand's breadth to half an ell of cloth an hour |
+| 5 | Weave on the **ground loom** | Two women squat, one each side of the web, a third sits near winding thread, a woman or fat man stands over them. One lifts the rod, the other passes the thread through by hand on a stick, both pull the wooden beater towards them and press down. They creep forward along the web. m7, SEEN [41]; [31] | [guess] one thread every 6–10 seconds; a hand's breadth to half an ell of cloth an hour |
 | 6 | m8 only: **upright loom** | One or two men on a low bench, backs to the room, knees apart, beating the thread **down or up** with a heavy bar; first picture c. 1425 BC [31] | faster [guess] |
 | 7 | Wash and bleach | 2–4 men at the water: beat the wet cloth on a stone with clubs, rinse standing in the water, two twist it dry round a post, leaning back, two stretch and fold it, lay it in the sun. m7, SEEN [1] | half a day [guess] |
 | 8 | Deliver | Women or men with folded cloth or a chest on the head; scribe writes the number of pieces [23] | monthly count of cloth in m7 [23] |
@@ -240,15 +240,15 @@ What stands about: baskets of thread balls, bowls, two pots, a mat, cloth in the
 
 ## 9. Papyrus maker (writing sheets, m3 on)
 
-1. **Cut to length.** The lower, thick part of the fresh stem, cut to about 30–40 cm [guess for the length] [42].
+1. **Cut to length.** The lower, thick part of the fresh stem, cut to about 30–40 cm [guess for the length] [43].
 2. **Peel.** A man sits on a low block, the stalk held out under one foot or between the toes, and strips the green rind downwards with one long pull. m8, SEEN [10].
-3. **Slice** the white pith lengthwise into thin strips [42].
-4. **Lay** strips side by side on a flat stone or board, a second layer across them [42].
-5. **Beat or press** the two layers together; the sap is enough to hold them [42, inferred for the sap]. A man kneeling, round stone or mallet in the right hand, light quick strokes, two a second [guess].
+3. **Slice** the white pith lengthwise into thin strips [43].
+4. **Lay** strips side by side on a flat stone or board, a second layer across them [43].
+5. **Beat or press** the two layers together; the sap is enough to hold them [43, inferred for the sap]. A man kneeling, round stone or mallet in the right hand, light quick strokes, two a second [guess].
 6. **Dry** under weight or in the sun, a day or more [guess].
-7. **Smooth** with a stone; **paste** about twenty sheets edge to edge with starch, roll up [42; the number is a guess].
+7. **Smooth** with a stone; **paste** about twenty sheets edge to edge with starch, roll up [43; the number is a guess].
 
-One man: 10–20 sheets a day [guess]. Oldest roll known: a blank one in a tomb of the 1st Dynasty [42]; so none in m1 and m2. No picture of steps 3–7 is known to have been opened here.
+One man: 10–20 sheets a day [guess]. Oldest roll known: a blank one in a tomb of the 1st Dynasty [43]; so none in m1 and m2. No picture of steps 3–7 is known to have been opened here.
 
 ## 10. Brickyard
 
@@ -258,18 +258,18 @@ Always beside water: canal bank or pond. The row in the tomb of Rekhmire (m8) sh
 |---|---|---|
 | 1 | Fetch water | Two men: one stands thigh-deep in the pool, one bends from the bank to dip; tall jar carried away on one shoulder |
 | 2 | Break up the earth | Man bent from the hips with a short hoe; another down on one knee with the hoe |
-| 3 | Mix and tread | Mud, water and about one part chopped straw to five of earth, trodden or kneaded by hand; left to sour one or two nights, wetted and mixed again [43] |
+| 3 | Mix and tread | Mud, water and about one part chopped straw to five of earth, trodden or kneaded by hand; left to sour one or two nights, wetted and mixed again [44] |
 | 4 | Carry | A man bends, both hands round a round pot or basket of mud, a second lifts it to his shoulder |
 | 5 | Mould | Man bent double or squatting: wet the wooden frame, set it on straw, throw in a lump, press and smooth it off with the hand, lift the frame straight up by its handle, set it down close beside the last brick. A pot of water stands beside him |
-| 6 | Turn | On the third day the bricks are set on edge [44] |
-| 7 | Stack | After about six days they are piled, with gaps for the air; ready in eight or nine days in all [43; 44] |
-| 8 | Carry to the wall | In m8 the bricks go to a building ramp [43]; by yoke with a slab at each end [guess], or on the shoulder |
-| – | Overseer | Sits on a pile of bricks with a stick |
+| 6 | Turn | On the third day the bricks are set on edge [45] |
+| 7 | Stack | After about six days they are piled, with gaps for the air; ready in eight or nine days in all [44; 45] |
+| 8 | Carry to the wall | Men bring the dried bricks to the bricklayers at the wall [46]; by a yoke with a slab at each end [guess], or on the shoulder |
+| – | Overseer | Sits on a brick with a stick in his hand; another calls "The stick is in my hand, be not idle!" [46] |
 
-**How many.** Modern Egypt, by hand: a team of four (two moulders, one mixer, one carrier) makes **3,000 bricks of 23 × 11 × 7 cm a day**, 32 to a row; three more men turn and stack for four teams. 1 m³ of earth, 0.3 m³ of sand and 20 kg of straw give 660 bricks [44]. That is about 5 m³ of finished brick a day a team; for the bigger ancient house brick (28 × 14 × 9 cm) reckon **1,500 bricks a team or 700 a moulder a day** [44, inferred]; for state bricks of 40 × 20 × 12 cm about 500 a team.
-One brick every 15–20 seconds a moulder [44, inferred].
+**How many.** Modern Egypt, by hand: a team of four (two moulders, one mixer, one carrier) makes **3,000 bricks of 23 × 11 × 7 cm a day**, 32 to a row; three more men turn and stack for four teams. 1 m³ of earth, 0.3 m³ of sand and 20 kg of straw give 660 bricks [45]. That is about 5 m³ of finished brick a day a team; for the bigger ancient house brick (28 × 14 × 9 cm) reckon **1,500 bricks a team or 700 a moulder a day** [45, inferred]; for state bricks of 40 × 20 × 12 cm about 500 a team.
+One brick every 15–20 seconds a moulder [45, inferred].
 
-In villages women carry the earth and the mixed mud, men mix, both mould (modern) [43]. Bricks are made best in the dry season, not in the flood [43, inferred]. The Rekhmire crew are mostly foreigners, prisoners of war [43, inferred].
+In villages women carry the earth and the mixed mud, men mix, both mould (modern) [44]. Bricks are made best in the dry season, not in the flood [44, inferred]. The crew in the picture are, by its own writing, captives brought home by Thutmose III for the works of the temple of Amun; they make bricks for a storehouse at Karnak, and the builders get bread and beer (m8) [46]. For other times and for village bricks nothing says that captives did it.
 
 ## 11. Coppersmith and goldsmith
 
@@ -278,16 +278,16 @@ One shed or yard, an overseer, a scribe and a man with a balance; metal is **wei
 | # | Step | Who, posture, hands |
 |---|---|---|
 | 1 | Weigh | Upright balance as high as a man; one man kneels and steadies the pans with a hand, one stands, a scribe squats and writes. SEEN m4–m8 [2; 1; 4] |
-| 2 | Light and blow (m4–m7) | **Four to six men squat in a ring round a small fire**, each blowing down a reed pipe tipped with clay, cheeks full; in the 6th Dynasty two crucibles stand back to back with three men each side. SEEN [2; 1; 45; 9] |
-| 2b | Light and blow (m8) | **Foot bellows:** a man stands with one foot on each of two leather bags, treads left-right, and pulls up the emptied bag with a cord in each hand; four men on two pairs work one fire; a basket of charcoal is tipped on. SEEN [46] |
-| 3 | Pour | m4–m7: one man bends and tips the crucible, hands guarded with stones or pads, on to a flat stone or into a mould [45; 2]. m8: two men lift it between two bent green rods and pour down a row of clay funnels into a big mould. SEEN [46] |
+| 2 | Light and blow (m4–m7) | **Four to six men squat in a ring round a small fire**, each blowing down a reed pipe tipped with clay, cheeks full; in the 6th Dynasty two crucibles stand back to back with three men each side. SEEN [2; 1; 47; 9] |
+| 2b | Light and blow (m8) | **Foot bellows:** a man stands with one foot on each of two leather bags, treads left-right, and pulls up the emptied bag with a cord in each hand; four men on two pairs work one fire; a basket of charcoal is tipped on. SEEN [48] |
+| 3 | Pour | m4–m7: one man bends and tips the crucible, hands guarded with stones or pads, on to a flat stone or into a mould [47; 2]. m8: two men lift it between two bent green rods and pour down a row of clay funnels into a big mould. SEEN [48] |
 | 4 | Beat into sheet | Two or three men sit on their heels round a low stone anvil and strike with a **round stone in the bare hand, no handle**, one hand up while the other falls. SEEN [2; 9] |
-| 5 | Heat again | Every so often the sheet goes back to the fire: man on a low stool with a blow-pipe in the mouth and tongs in one hand (m8). SEEN [46] |
+| 5 | Heat again | Every so often the sheet goes back to the fire: man on a low stool with a blow-pipe in the mouth and tongs in one hand (m8). SEEN [48] |
 | 6 | Finish | Rub with sand or stone; fit rivets, spouts; set the vessels on a shelf. SEEN [2] |
 | 7 | Goldsmith | Gold is beaten as above; bead collars are strung by men (often **dwarfs**) sitting on the ground opposite each other at a low table (6th Dynasty). SEEN [2] |
-| 8 | Bead-drilling (m8) | Man on a stool, bow in one hand, turning up to three drills at once in the other [47] |
+| 8 | Bead-drilling (m8) | Man on a stool, drawing a bow to and fro with light, patient strokes; the points turn in a grinding paste, the finished strings go into a box [49] |
 
-- Fire is a hand's breadth of glowing charcoal in a clay ring, not a tall furnace; little smoke, bright glare [45, inferred].
+- Fire is a hand's breadth of glowing charcoal in a clay ring, not a tall furnace; little smoke, bright glare [47, inferred].
 - A melt of a kilo or two takes about half an hour of blowing [guess]. Food and beer are brought to the men at the fire [9].
 - m1: no metal-working shown. m2: small copper things, hammered; smelting is done at the mines, not in town [guess].
 
@@ -295,7 +295,7 @@ One shed or yard, an overseer, a scribe and a man with a balance; metal is **wei
 
 **Felling.** Two men strike a tree from opposite sides, axe in both hands, body turning from the hips, one stroke every 2 seconds each [guess]; goats eat the leaves meanwhile. m7, SEEN [1]. Branches are lopped, the trunk is dragged by a rope or slung from a pole **between four men, two before and two behind** [9]. Trees in the valley are acacia, sycamore fig, tamarisk and palm: short trunks; long planks are foreign cedar, brought by ship.
 
-**Carpenter's order** (m7 and m8, SEEN [1; 48]):
+**Carpenter's order** (m7 and m8, SEEN [1; 50]):
 1. **Rip the plank:** the wood is lashed **upright to a post**; one man stands, both hands on a pull-saw as long as his arm, and draws it down and towards him. No saw-pit, no two-man saw.
 2. **Adze:** sitting on a stool or block, the plank held upright by the other hand or the foot; short strokes towards himself, one a second [guess]. The adze does the work of a plane.
 3. **Drill:** two men at a bed frame: one presses the cap of the drill down, the other draws the bow to and fro. One man alone also does it.
@@ -303,64 +303,64 @@ One shed or yard, an overseer, a scribe and a man with a balance; metal is **wei
 5. **Smooth** with a stone, both hands, kneeling; then glue, paint or gold leaf.
 6. Shavings, blocks, half-made chairs, beds, chests and coffins stand round.
 
-**Shipwright** (m4–m7, SEEN [2; 1]): 10–20 men on, in and under one hull propped on short posts. Pairs with axes rough out planks; men sit on the edge of the hull or on hanging ropes with raised **mallet and chisel**; two men lower a plank on to its pegs; one checks the line with a cord and a plumb weight; the master stands with a stick. Weeni had a barge about 31 m long built in 17 days, 6th Dynasty (m6) [49].
+**Shipwright** (m4–m7, SEEN [2; 1]): 10–20 men on, in and under one hull propped on short posts. Pairs with axes rough out planks; men sit on the edge of the hull or on hanging ropes with raised **mallet and chisel**; two men lower a plank on to its pegs; one checks the line with a cord and a plumb weight; the master stands with a stick. Weeni had a barge about 31 m long built in 17 days, 6th Dynasty (m6) [51].
 
 ## 13. Quarry
 
 ### Limestone (m4, m5; Tura, Giza)
 
 1. **Mark** the block with red lines and cord [guess].
-2. **Cut trenches** round it, about 50–60 cm wide. One man squats in the trench from top to bottom of the block, copper chisel in the left hand, acacia-wood mallet in the right, facing the end wall; strokes slant downwards. He changes with another every so often: the posture hurts [50].
-3. A helper **pours water** on the cut (it soaks into this stone in under 3 minutes and makes the work about six times faster), sweeps out the chips and carries them off in baskets [50].
-4. The dull chisel is hammered sharp again, cold, on a pebble [50].
-5. **Break loose:** a slot is cut in along the bottom; then beams used as levers in sockets [51], or a beam jammed across the trench and struck until the block cracks away (5 minutes in the trial) [50].
-6. **Lever it on to a sledge** with 2–4 beams of 10–15 cm thickness; ropes of papyrus or grass at least 3 cm thick [50].
-7. Behind: masons kneel at the freed block, one holds a small rod upright on the face, the other stretches a cord between two rods to find high spots, a third chisels them off. m8, SEEN [52].
+2. **Cut trenches** round it, about 50–60 cm wide. One man squats in the trench from top to bottom of the block, copper chisel in the left hand, acacia-wood mallet in the right, facing the end wall; strokes slant downwards. He changes with another every so often: the posture hurts [52].
+3. A helper **pours water** on the cut (it soaks into this stone in under 3 minutes and makes the work about six times faster), sweeps out the chips and carries them off in baskets [52].
+4. The dull chisel is hammered sharp again, cold, on a pebble [52].
+5. **Break loose:** a slot is cut in along the bottom; then beams used as levers in sockets [53], or a beam jammed across the trench and struck until the block cracks away (5 minutes in the trial) [52].
+6. **Lever it on to a sledge** with 2–4 beams of 10–15 cm thickness; ropes of papyrus or grass at least 3 cm thick [52].
+7. Behind: masons kneel at the freed block, one holds a small rod upright on the face, the other stretches a cord between two rods to find high spots, a third chisels them off. m8, SEEN [54].
 
-**Rate.** With copper chisels, five men (four cutting, one clearing): **one block of 1 m³ (about 2.5 t) in five days of six hours**, i.e. 0.05 block a man a day; in a worked quarry with trenches shared, 0.07 [50]. Lehner's estimate for Giza is higher: about 1,200 men for 322 blocks a day, 0.26 a man [50]. Big trenches "the size of hotel corridors" are cut first, then blocks of 1–2 t are cut from the benches; the face goes down in giant steps [51].
+**Rate.** With copper chisels, five men (four cutting, one clearing): **one block of 1 m³ (about 2.5 t) in five days of six hours**, i.e. 0.05 block a man a day; in a worked quarry with trenches shared, 0.07 [52]. Lehner's estimate for Giza is higher: about 1,200 men for 322 blocks a day, 0.26 a man [52]. Big trenches "the size of hotel corridors" are cut first, then blocks of 1–2 t are cut from the benches; the face goes down in giant steps [53].
 
 ### Granite and other hard stone (m4–m8; Aswan)
 
-1. No chisels. **Pounding:** a man squats or kneels, lifts a ball of dolerite of about 5.5 kg with both hands to chest height and lets it fall, straight down; the stone turns to **powder**, not flakes; he sweeps it aside every few minutes [53; 54]. A stroke every 1.5–2 seconds [guess].
-2. By hand Engelbach wore away **5 mm an hour** over a patch about 30 × 38 cm [54]. He thought two or three men together also used a stone-shod rammer [54]; no such tool was found.
-3. In the trench round the great unfinished obelisk each party had two feet of length (about 60 cm); some **130 men side by side** at the bottom. He reckoned seven months of twelve-hour days [54; 53]. Hatshepsut's two obelisks took **seven months** "in the mountain", by her own inscription (m8) [53].
-4. Before that, fire was set on the rock and quenched to rot the top layer [55].
-5. Earth ramp and road down to the river; sledges; no wheels [55].
+1. No chisels. **Pounding:** a man squats or kneels, lifts a ball of dolerite of about 5.5 kg with both hands to chest height and lets it fall, straight down; the stone turns to **powder**, not flakes; he sweeps it aside every few minutes [55; 56]. A stroke every 1.5–2 seconds [guess].
+2. By hand Engelbach wore away **5 mm an hour** over a patch about 30 × 38 cm [56]. Balls split by the force of the blows made him think that two or three men together also worked a rammer with such a ball at its foot; how it was fixed he could not say [56; 55].
+3. In the trench round the great unfinished obelisk each party had two feet of length (about 60 cm); some **130 men side by side** at the bottom. He reckoned seven months of twelve-hour days [56; 55]. Hatshepsut's two obelisks took **seven months** "in the mountain", by her own inscription (m8) [55].
+4. Before the pounding, fire was often set on the rock to weaken the top layer; charcoal, burnt flakes and fired mud-bricks lie in the quarries. Old Kingdom on [57; 58].
+5. Earth ramp and road down to the river; sledges; no wheels [57].
 
-**How many?** Inscriptions name thousands, but the huts, wells and rubbish at quarries point to **no more than about 200 people** at a time [56]. A quarry camp has dry-stone huts, a shallow well, a look-out and a shrine or a heap of offerings [56; 57].
+**How many?** Inscriptions name thousands, but the huts, wells and rubbish at quarries point to **no more than about 200 people** at a time [58]. A quarry camp has dry-stone huts, a shallow well, a look-out and a shrine or a heap of offerings [58; 59].
 
-**Statue works** (m8, SEEN [58]): light poles lashed with cord make three storeys of staging round the figure; 4–6 men sit, stand or kneel on them rubbing the stone with a round pebble and sand in both hands, one paints signs with a rush brush.
+**Statue works** (m8, SEEN [60]): light poles lashed with cord make three storeys of staging round the figure; 4–6 men sit, stand or kneel on them rubbing the stone with a round pebble and sand in both hands, one paints signs with a rush brush.
 **Stone vases:** man squats or sits, turns a weighted boring shaft between his hands inside the vessel held by the feet or bedded in the ground. m3–m6, SEEN [2].
 
 ## 14. Hauling a sledge
 
-**The order of the train**, front to back [59; 60]:
+**The order of the train**, front to back [61; 62]:
 1. A man with an incense burner, or priest, walks before a statue (not before building stone).
 2. **Leader** of each rope: rope over one shoulder or behind the neck; looks back at the start; steps out of line to shout.
-3. **Haulers in pairs**, one each side of one rope, both hands on it at hip height, body leaning forward from the ankles in modern sense but drawn nearly upright; they walk in step. SEEN [2].
-4. **Water-pourer**, stands on the front of the sledge or just before the runners and tips a jar in front of them; with light loads a hauler does it. Often shown while the sledge stands still, before starting. He is the technical head of the crew [59].
+3. **Haulers in pairs**, one each side of one rope, both hands on it at hip height, bodies drawn nearly upright, all stepping with the same foot. SEEN [2]. For heavy loads let them lean forward [guess].
+4. **Water-pourer**, stands on the front of the sledge or just before the runners and tips a jar in front of them; with light loads a hauler does it. Often shown while the sledge stands still, before starting. He is the technical head of the crew [61].
 5. **Sledge** with load, lashed, pads under the cords at the corners.
-6. For a colossus: a **man on the statue's knees claps the time**, "beating the measure for the troop" [60]. For ordinary blocks: leader's shout or a song [guess].
-7. An inspector walks behind watching the balance, or stands on the back of the runners [59].
-8. Beside: men with yokes, two jars each, keep the pourer supplied; three men at a time carry the heavy **timbers of the track** on the shoulder from behind to in front [60] (others read this beam as a lever [17]).
+6. For a colossus: a **man on the statue's knees claps the time**, "beating the measure for the troop" [62]. For ordinary blocks: leader's shout or a song [guess].
+7. An inspector walks behind watching the balance, or stands on the back of the runners [61].
+8. Beside: men with yokes, two jars each, keep the pourer supplied; three men at a time carry the heavy **timbers of the track** on the shoulder from behind to in front [62] (others read this beam as a lever [17]).
 
-**How many men.** About **one man for each 340 kg** on level, wetted ground (range 336–348 in five scenes of m4–m7) [59]:
+**How many men.** About **one man for each 340 kg** on level, wetted ground (range 336–348 in five scenes of m4–m7) [61]:
 
 | Load | Haulers | Extra people |
 |---|---|---|
 | 0.3–1 t (chests, jars) | 2–3 | leader pours himself |
 | 2.5 t (pyramid block) | 8 | + 1 pourer (needed from here up) |
 | 5.4 t (statue 3.7 m) | 16 | + pourer, inspector |
-| 10 t | 30 | + 2 water-carriers |
+| 10 t | 30 [61, inferred] | + 2 water-carriers |
 | 58 t (statue 6.8 m) | 172 on four ropes, 43 to a rope | + pourer, clapper, 3–6 water-carriers, 6 track-layers |
 
-In trials far fewer sufficed: six men drew 5 t on level wet silt [59]; twelve men in two files drew blocks of about 2 t up a slope of wetted clay and timber with ease, ropes 4 cm thick (Giza 1995) [17]. Use the high number for all-day work and the low one as the least that can move it at all.
+In trials far fewer sufficed: six men drew 5 t on level wet silt [61]; twelve men in two files drew blocks of about 2 t up a slope of wetted clay and timber with ease, ropes 4 cm thick (Giza 1995) [17]. Use the high number for all-day work and the low one as the least that can move it at all.
 
-**Ground.** Water on sand lowers the pull by almost half, but too much water raises it again; dry sand piles up before the runners [61]. So wet only the strip before the runners; a sledge on dry sand needs about twice the men, a sledge on wet clay or wetted timbers fewer.
+**Ground.** Water on sand lowers the pull by almost half, but too much water raises it again; dry sand piles up before the runners [63]. So wet only the strip before the runners; a sledge on dry sand needs about twice the men, a sledge on wet clay or wetted timbers fewer.
 **Speed** about 0.5 m/s (Edwards reckons with 0.6 m/s) [17], half of a walk; start slow: shout, lean, a jerk, then even steps; stop to rest every few minutes and pour before each start [guess].
-**Uphill:** at Hatnub (reign of Khufu) a steep ramp has a stair on each side and post-holes beside it; ropes were probably led round the posts [57].
-**Oxen:** pairs of cattle draw funeral sledges [4]; one scene each of the 18th Dynasty with six oxen and a stone block is not opened here. For the pyramids men are what is attested.
-**Road:** before a big load recruits and stonecutters clear and level the way [60].
+**Uphill:** at Hatnub (reign of Khufu) a steep ramp has a stair on each side and post-holes beside it; ropes were probably led round the posts [59].
+**Oxen:** a pair of cattle together with four men draws a funeral sledge (m8) [4]; one early New Kingdom picture shows oxen drawing a quarried block on a sledge [64]. For the pyramids only men are attested.
+**Road:** before the big statue came, recruits and stonecutters levelled the way, about 30 km from the quarry; a crowd ran alongside with palm branches [62].
 
 ## Sources
 
@@ -404,29 +404,32 @@ All opened 25 December 2026 (read from the original scan, PDF or page).
 36. Hierakonpolis Expedition, "HK24 – Breweries by the Cultivation", https://www.hierakonpolis-online.org/index.php/explore-the-predynastic-settlement/hk24-breweries-by-the-cultivation. Excavation team's own page (m2).
 37. Paul T. Nicholson, "Pottery Production", *UCLA Encyclopedia of Egyptology*, University of California, 2009, https://journalpub.escholarship.org/nelc_uee/article/3969/galley/2545/download/. Peer-reviewed encyclopedia article.
 38. Paul T. Nicholson, "Kilns and Firing Structures", *UCLA Encyclopedia of Egyptology*, University of California, 2010, https://journalpub.escholarship.org/nelc_uee/article/4002/galley/2578/download. Peer-reviewed encyclopedia article.
-39. Marie Wallenberg and Chiara Spinazzi-Lucchesi, "An Angle on Splicing – Experimental Insights into the Production of Linen Thread in Ancient Egypt", *EXARC Journal* 2026/3, https://exarc.net/ark:/88735/10860. Reviewed experimental paper.
-40. Metropolitan Museum of Art, weavers, museum copy from the tomb of Khnumhotep at Beni Hasan (object 548575), https://www.metmuseum.org/art/collection/search/548575. Museum facsimile, c. 1897–1878 BC (m7); SEEN.
-41. Linda Mårtensson, Eva Andersson, Marie-Louise Nosch and Anne Batzer, *Technical Report, Experimental Archaeology, Part 2:1 flax*, Centre for Textile Research, University of Copenhagen, 2006, pp. 8–17, https://ctr.hum.ku.dk/research-programmes-and-projects/previous-programmes-and-projects/tools/technical_report_2-1_experimental_archaeology.pdf. Measured spinning trials; modern comparison.
-42. Bridget Leach, "Papyrus Manufacture", *UCLA Encyclopedia of Egyptology*, University of California, 2009, https://journalpub.escholarship.org/nelc_uee/article/3979/galley/2555/download. Peer-reviewed encyclopedia article.
-43. Virginia L. Emery, "Mud-Brick", *UCLA Encyclopedia of Egyptology*, University of California, 2011, https://journalpub.escholarship.org/nelc_uee/article/4007/galley/2583/download/. Peer-reviewed encyclopedia article.
-44. Hassan Fathy, *Architecture for the Poor*, University of Chicago Press, 1973, chapters on brick-making and Appendix (cost of 1,000 bricks), https://archive.org/details/ArchitectureForThePoor-English-HasanFathy. Architect's building accounts from Gourna, 1945–1953; modern comparison.
-45. Christopher J. Davey and Ian C. Hayes, "Out of the Fiery Crucible", *Buried History* 59, Australian Institute of Archaeology, 2023, pp. 11–28, https://doi.org/10.62614/wmj1b145. Peer-reviewed article on Old Kingdom metal-working scenes, with trials.
-46. Metropolitan Museum of Art, metalworkers, museum copies from the tomb of Rekhmire (objects 544645, 544646 and 544647), https://www.metmuseum.org/art/collection/search/544645. Museum facsimiles, c. 1479–1425 BC (m8); SEEN.
-47. Norman de Garis Davies, *The Tomb of Two Sculptors at Thebes*, Metropolitan Museum of Art, New York, 1925, pp. 59–64, https://archive.org/details/gri_33125009906278. Tomb publication; c. 1390–1349 BC, a little after m8.
-48. Metropolitan Museum of Art, carpenters, museum copy from the tomb of Rekhmire (object 544639), https://www.metmuseum.org/art/collection/search/544639. Museum facsimile, c. 1479–1425 BC (m8); SEEN.
-49. James Henry Breasted, *Ancient Records of Egypt* I, University of Chicago Press, 1906, §§ 319–324 (inscription of Uni), https://archive.org/details/ancientrecordsof01brea. Translation of an ancient text, 6th Dynasty.
-50. Franck Burgos and Emmanuel Laroze, "L'extraction des blocs en calcaire à l'Ancien Empire. Une expérimentation au ouadi el-Jarf", *Journal of Ancient Egyptian Architecture* 4, 2020, pp. 73–95, https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA4/JAEA4_Burgos_Laroze.pdf. Peer-reviewed trial with copper chisels at a 4th Dynasty quarry (m5).
-51. Ancient Egypt Research Associates, "The Great Pyramid Quarry", https://aeraweb.org/great-pyramid-quarry/. Excavation team's own page (m5).
-52. Metropolitan Museum of Art, masons dressing blocks, museum copy from the tomb of Rekhmire (object 544653), https://www.metmuseum.org/art/collection/search/544653. Museum facsimile, c. 1479–1425 BC (m8); SEEN.
-53. Reginald Engelbach, *The Problem of the Obelisks*, Fisher Unwin, London, 1923, pp. 41–60 and 103–105, https://archive.org/details/problemofobelisk00enge. The excavator's fuller account.
-54. Reginald Engelbach, *The Aswan Obelisk, with some Remarks on the Ancient Engineering*, Service des Antiquités, Cairo, 1922, pp. 11–16, https://archive.org/details/aswnobeliskwiths00egyp. Excavation report with trials; New Kingdom quarry.
-55. James A. Harrell and Per Storemyr, "Ancient Egyptian quarries – an illustrated overview", in N. Abu-Jaber and others (eds), *QuarryScapes*, Geological Survey of Norway Special Publication 12, 2009, pp. 7–50, https://www.ngu.no/upload/Publikasjoner/Special%20publication/SP12_s7-50.pdf. Geological survey, peer-reviewed.
-56. Elizabeth Bloxam, "Quarrying and Mining (Stone)", *UCLA Encyclopedia of Egyptology*, University of California, 2010, https://journalpub.escholarship.org/nelc_uee/article/4005/galley/2581/download. Peer-reviewed encyclopedia article.
-57. University of Liverpool, "Ancient quarry ramp system may have helped workers build Egypt's Great Pyramids", 2 November 2018, https://news.liverpool.ac.uk/2018/11/02/ancient-quarry-ramp-system-may-have-helped-workers-build-egypts-great-pyramids/. Statement of the excavating university (Hatnub, reign of Khufu).
-58. Metropolitan Museum of Art, sculptors at work on staging, museum copy from the tomb of Rekhmire (object 544655), https://www.metmuseum.org/art/collection/search/544655. Museum facsimile, c. 1479–1425 BC (m8); SEEN.
-59. Simon Delvaux, "L'enseignement de la documentation iconographique de l'Ancien et du Moyen Empire quant à l'utilisation du traîneau", *Journal of Ancient Egyptian Architecture* 3, 2018, pp. 45–63, https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA3/JAEA3-2018.pdf. Peer-reviewed study of the sledge scenes.
-60. Franck Monnier, "La scène de traction du colosse de Djéhoutyhotep. Description, traduction et reconstitution", *Journal of Ancient Egyptian Architecture* 4, 2020, pp. 55–72, https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA4/JAEA4_Monnier2.pdf. Peer-reviewed; 12th Dynasty, about m7.
-61. A. Fall and others, "Sliding friction on wet and dry sand", *Physical Review Letters* 112, 175502, 2014, https://doi.org/10.1103/PhysRevLett.112.175502. Peer-reviewed physics.
+39. "Teaching of Khety, or 'Satire of Trades'", translation, *Digital Egypt for Universities*, University College London, 2003, https://www.ucl.ac.uk/museums-static/digitalegypt/literature/satiretransl.html. Ancient text, composed in the Middle Kingdom (m7), kept in New Kingdom copies; written to praise scribes, so it paints every other trade black.
+40. Marie Wallenberg and Chiara Spinazzi-Lucchesi, "An Angle on Splicing – Experimental Insights into the Production of Linen Thread in Ancient Egypt", *EXARC Journal* 2026/3, https://exarc.net/ark:/88735/10860. Reviewed experimental paper.
+41. Metropolitan Museum of Art, weavers, museum copy from the tomb of Khnumhotep at Beni Hasan (object 548575), https://www.metmuseum.org/art/collection/search/548575. Museum facsimile, c. 1897–1878 BC (m7); SEEN.
+42. Linda Mårtensson, Eva Andersson, Marie-Louise Nosch and Anne Batzer, *Technical Report, Experimental Archaeology, Part 2:1 flax*, Centre for Textile Research, University of Copenhagen, 2006, pp. 8–17, https://ctr.hum.ku.dk/research-programmes-and-projects/previous-programmes-and-projects/tools/technical_report_2-1_experimental_archaeology.pdf. Measured spinning trials; modern comparison.
+43. Bridget Leach, "Papyrus Manufacture", *UCLA Encyclopedia of Egyptology*, University of California, 2009, https://journalpub.escholarship.org/nelc_uee/article/3979/galley/2555/download. Peer-reviewed encyclopedia article.
+44. Virginia L. Emery, "Mud-Brick", *UCLA Encyclopedia of Egyptology*, University of California, 2011, https://journalpub.escholarship.org/nelc_uee/article/4007/galley/2583/download/. Peer-reviewed encyclopedia article.
+45. Hassan Fathy, *Architecture for the Poor*, University of Chicago Press, 1973, chapters on brick-making and Appendix (cost of 1,000 bricks), https://archive.org/details/ArchitectureForThePoor-English-HasanFathy. Architect's building accounts from Gourna, 1945–1953; modern comparison.
+46. Percy E. Newberry, *The Life of Rekhmara, Vezîr of Upper Egypt under Thothmes III and Amenhetep II*, Constable, London, 1900, pp. 37–38 and plates, https://archive.org/details/TheLifeOfRekhmara. Tomb publication; c. 1479–1425 BC (m8).
+47. Christopher J. Davey and Ian C. Hayes, "Out of the Fiery Crucible", *Buried History* 59, Australian Institute of Archaeology, 2023, pp. 11–28, https://doi.org/10.62614/wmj1b145. Peer-reviewed article on Old Kingdom metal-working scenes, with trials.
+48. Metropolitan Museum of Art, metalworkers, museum copies from the tomb of Rekhmire (objects 544645, 544646 and 544647), https://www.metmuseum.org/art/collection/search/544645. Museum facsimiles, c. 1479–1425 BC (m8); SEEN.
+49. Norman de Garis Davies, *The Tomb of Two Sculptors at Thebes*, Metropolitan Museum of Art, New York, 1925, pp. 59–64, https://archive.org/details/gri_33125009906278. Tomb publication; c. 1390–1349 BC, a little after m8.
+50. Metropolitan Museum of Art, carpenters, museum copy from the tomb of Rekhmire (object 544639), https://www.metmuseum.org/art/collection/search/544639. Museum facsimile, c. 1479–1425 BC (m8); SEEN.
+51. James Henry Breasted, *Ancient Records of Egypt* I, University of Chicago Press, 1906, §§ 319–324 (inscription of Uni), https://archive.org/details/ancientrecordsof01brea. Translation of an ancient text, 6th Dynasty.
+52. Franck Burgos and Emmanuel Laroze, "L'extraction des blocs en calcaire à l'Ancien Empire. Une expérimentation au ouadi el-Jarf", *Journal of Ancient Egyptian Architecture* 4, 2020, pp. 73–95, https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA4/JAEA4_Burgos_Laroze.pdf. Peer-reviewed trial with copper chisels at a 4th Dynasty quarry (m5).
+53. Ancient Egypt Research Associates, "The Great Pyramid Quarry", https://aeraweb.org/great-pyramid-quarry/. Excavation team's own page (m5).
+54. Metropolitan Museum of Art, masons dressing blocks, museum copy from the tomb of Rekhmire (object 544653), https://www.metmuseum.org/art/collection/search/544653. Museum facsimile, c. 1479–1425 BC (m8); SEEN.
+55. Reginald Engelbach, *The Problem of the Obelisks*, Fisher Unwin, London, 1923, pp. 41–60 and 103–105, https://archive.org/details/problemofobelisk00enge. The excavator's fuller account.
+56. Reginald Engelbach, *The Aswan Obelisk, with some Remarks on the Ancient Engineering*, Service des Antiquités, Cairo, 1922, pp. 11–16, https://archive.org/details/aswnobeliskwiths00egyp. Excavation report with trials; New Kingdom quarry.
+57. James A. Harrell and Per Storemyr, "Ancient Egyptian quarries – an illustrated overview", in N. Abu-Jaber and others (eds), *QuarryScapes*, Geological Survey of Norway Special Publication 12, 2009, pp. 7–50, https://www.ngu.no/upload/Publikasjoner/Special%20publication/SP12_s7-50.pdf. Geological survey, peer-reviewed.
+58. Elizabeth Bloxam, "Quarrying and Mining (Stone)", *UCLA Encyclopedia of Egyptology*, University of California, 2010, https://journalpub.escholarship.org/nelc_uee/article/4005/galley/2581/download. Peer-reviewed encyclopedia article.
+59. University of Liverpool, "Ancient quarry ramp system may have helped workers build Egypt's Great Pyramids", 2 November 2018, https://news.liverpool.ac.uk/2018/11/02/ancient-quarry-ramp-system-may-have-helped-workers-build-egypts-great-pyramids/. Statement of the excavating university (Hatnub, reign of Khufu).
+60. Metropolitan Museum of Art, sculptors at work on staging, museum copy from the tomb of Rekhmire (object 544655), https://www.metmuseum.org/art/collection/search/544655. Museum facsimile, c. 1479–1425 BC (m8); SEEN.
+61. Simon Delvaux, "L'enseignement de la documentation iconographique de l'Ancien et du Moyen Empire quant à l'utilisation du traîneau", *Journal of Ancient Egyptian Architecture* 3, 2018, pp. 45–63, https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA3/JAEA3-2018.pdf. Peer-reviewed study of the sledge scenes.
+62. Franck Monnier, "La scène de traction du colosse de Djéhoutyhotep. Description, traduction et reconstitution", *Journal of Ancient Egyptian Architecture* 4, 2020, pp. 55–72, https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA4/JAEA4_Monnier2.pdf. Peer-reviewed; 12th Dynasty, about m7.
+63. A. Fall and others, "Sliding friction on wet and dry sand", *Physical Review Letters* 112, 175502, 2014, https://doi.org/10.1103/PhysRevLett.112.175502. Peer-reviewed physics.
+64. Steve Vinson, "Transportation", *UCLA Encyclopedia of Egyptology*, University of California, 2013, http://digital2.library.ucla.edu/viewItem.do?ark=21198/zz002hczw6. Peer-reviewed encyclopedia article.
 
 ## Not found
 

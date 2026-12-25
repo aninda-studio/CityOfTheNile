@@ -10,15 +10,15 @@ Missions: m1 about 4500 BC, m2 about 3500 BC, m3 about 3100 BC, m4 about 2650 BC
 
 - One small dwelling on the 2x2 tiles (9 m square): the hut itself about 2 x 1.5 m to 4 x 3.5 m, that is half a tile to one tile; the rest of the plot is open ground with a fence, a hearth and pits [1] [2].
 - Two honest shapes. In the Delta at about 4500–4000 BC most dwellings seem to have been rectangular, with side rooms [1]; at Merimde small round or oval huts came first [3] [4]. For m1 use the rectangle or the oval, not a village of one stamp.
-- Walls: a row of posts, twigs and reeds 1–1.5 cm thick woven or tied between them, coated with clay. The outer face is only roughly smoothed, with leaves of the reed still showing [1].
+- Walls: a row of posts, twigs 1–1.5 cm thick woven or tied between them, the whole coated with clay whose outer face is only roughly smoothed; reeds were used too, with their leaves on [1]. Where the coat has dropped off, leafy stems and twigs show [1, inferred].
 - Posts stand in small holes lined with 3–5 cm of clay, sherds and pebbles; corner posts carry the roof [1]. Wood: thin, crooked acacia or tamarisk, bark on [5, inferred].
-- Height: the one house measured well (about 3600 BC) stood about 1.45 m above ground over a floor sunk 0.5 m [2]. So the eaves are at chest or eye height of the people outside, never two metres and more.
+- Height: the one house measured well (about 3600 BC) was about 1.45 m high by its charred posts, over a floor dug 0.5 m into the ground [2]; the page does not say whether that is counted from the floor or from the ground. Either way the eaves are between waist and eye height of the people outside, never two metres and more.
 - Roof: reed mats and reeds on light poles, flat or barely sloping, with a thin mud coat in patches [guess]; no roof of this age survives [1, inferred].
 - Colour: straw and reed yellow gone grey (about 10YR 7/3 to 6/2), mud daub grey-brown (10YR 5/2 to 5/3), black smoke at the door [guess for the Munsell values].
-- Door: one low opening on the side away from the wind, with a mat; a porch or screen of posts on that side [2].
-- Hearth out of doors, a shallow ash pit about 1 m across with burnt bone in it, grey-white ash and red-burnt earth round it [1]; no hearth ring of large stones is needed.
-- Fences of reeds or mats on posts in straight lines more than 4 m long, screening the yard [1].
-- Round pits in the pale sand beside the hut, 0.8–1.2 m wide, some with a pot sunk next to them; pottery is straw-tempered, burnished, dark brown to red [1].
+- Door: one low opening, on the side away from the wind, where a row of post-holes points to a porch or a small fenced space [2, inferred]; a mat to close it [guess].
+- Hearth: a shallow pit nearly 1 m across, black with ash and charcoal, with burnt bones and a few red-burnt lumps in it (photograph 15e) [1]; out of doors [1, inferred]. No ring of large stones is needed.
+- Fences in long straight lines, more than 4 m, set in narrow trenches (so the excavators explain them) [1]; posts with reeds or mats between them [1, inferred].
+- Round pits in the pale sand beside the hut, 0.8–1.2 m wide, now and then with the foot of a jar or a bowl sunk in the ground beside them; pottery is straw-tempered, burnished, dark brown to red [1].
 - People squat or kneel at the hearth and the grinding stone; nobody stands at a table [6, inferred].
 - From m2 on the same hut goes on as the poorest home, with a mat fence, mud on the mats and sheep, goats or a cow in the pen [5].
 
@@ -26,7 +26,7 @@ Missions: m1 about 4500 BC, m2 about 3500 BC, m3 about 3100 BC, m4 about 2650 BC
 
 **Never** Square mud-brick corners in m1, a tent of hides, a conical thatched roof with wide eaves (no evidence at all), a doorway tall enough to walk through upright, palm-log beams, a chimney.
 
-**Look at** Tell el-Samara, plan and reconstruction drawing of the posts, woven twigs and daub [1], figs 7, 10, 13 and 14 (pp. 325–332); the burnt house, plan and photographs [2].
+**Look at** Tell el-Samara, plan and reconstruction drawing of the posts, woven twigs and daub [1], figs 7, 10 and 13 to 15 (pp. 325–333); the burnt house, plan and photographs [2].
 
 **The game says** (m1) "No home of these villages still stands. At el-Omari only post-holes and pits were found … at Merimde the later huts were sturdier, of slabs of mud. The reed hut shown here is a reasoned guess." Confirmed for el-Omari [7] and Merimde [3] [4], but no longer only a guess: at Tell el-Samara in the Delta, walls of reeds, twigs and clay of this very age were dug up in 2016–2019 [1]. Better: "At Tell el-Samara in the Delta the first farmers, more than 6,000 years ago, built with posts, reeds and twigs coated in clay. Only the feet of the walls are left, so the height and the roof shown here are a reasoned guess."
 
@@ -41,7 +41,7 @@ Missions: m1 about 4500 BC, m2 about 3500 BC, m3 about 3100 BC, m4 about 2650 BC
 - Walls: whether reeds and mud (the excavators [8]) or mud brick (the museum [9]) is disputed, and from above the two look the same: one thick coat of mud, lumpy, rounded at every edge. Show bricks only where the coat has fallen off.
 - Bricks where they show: about 24 x 11 x 6 cm, dark grey, no straw in them, for m3 [1]; hand-shaped and uneven for m2 [2]; 28 x 14 x 9 cm by m7 [10]. Walls one brick length thick, 24–32 cm [1] [11].
 - Height 2 to 2.7 m outside, one storey [11, inferred].
-- Roof flat and soft at the edge: close poles 2–3 cm thick over a few beams, reeds or mats tied on, then mud, about 15 cm in all; the ends of beams and reeds may stick out by a hand's breadth [11] [12].
+- Roof flat and soft at the edge: close poles 2–3 cm thick over a few beams, reeds or mats tied on, then mud, about 15 cm in all; the ends of beams and reeds may stick out by a hand's breadth [11] [12]. For m2 and m3 the sources differ: the museum sees on the clay model the rest of a slightly curved roof of palm fronds and other plants [9]; its finders saw no roof and think of boughs, twigs and beaten mud [8]. A flat roof with a soft bulge in the middle agrees with both [guess].
 - Colour: the brown-grey of the ground it stands on (about 10YR 5/2 to 6/3), with glints of chopped straw [guess for the Munsell values]. No whitewash: in a small house at Amarna, dug with great care, large patches of the mud plaster were left and none of it had ever been white [13].
 - Wear: plaster stripped in patches from the south side, a groove scoured along the foot of the north side, soot over the door [11].
 - In the yard: a fence of posts and mats; a hearth on a low mud platform; a storage pot sunk to its rim [2]; a bread oven made of a big jar without a bottom, half a metre wide, packed round with mud and thick with ash [13].
@@ -62,25 +62,25 @@ Missions: m1 about 4500 BC, m2 about 3500 BC, m3 about 3100 BC, m4 about 2650 BC
 
 - One storey, no stair, no white. A house of the el-Amra shape (see rank 2) at its full size, 7.6 x 5.5 m, plus a second, lower shed of posts and mats, round a yard closed with a straight fence of posts and reed mats, thinly coated with mud [8] [5].
 - For m3 the rooms may be brick: long rooms of about 3.25 x 6.5 m set round an open court, walls 25–60 cm thick, dark grey bricks [1].
-- The house floor may lie half a metre below the ground, so the walls outside look only chest-high to head-high [2].
+- The house floor may lie half a metre below the ground, so the walls look only waist-high to eye-high from outside [2, inferred].
 - In the yard: a stone-lined hearth, mud-lined storage pits, dung cakes stacked as fuel, a cow, sheep or goats kept inside the fence [5]; a small round brick bin about 1.5 m wide [18, inferred].
 
 **Show: late form (m4 to m8)**
 
 - The house fills the plot: real houses of this rank covered 75 to 110 m², one tile and a half to two and a half square: 11.2 x 9.1 m at Giza (m5) [17]; at Kahun (m7) four or five rooms and a stair [14].
-- Plan: a core of two or three rooms with yards beside and before it; a single street door; the front room often open to the sky or shaded only with mats on poles [17] [19].
-- Outer walls half a metre thick at Giza, one brick length (about 32 cm) at Amarna; street walls lean back slightly, about five degrees [17] [11] [19].
-- Stepped outline: a one-storey house with a smaller upper room over the back part only. This is attested from the beginning of Dynasty 3, just before m4: at Elephantine an upper floor of 20 m² was added over the back of a house of 152 m² [17]. A stair of brick against a wall leads up: two flights about 65–70 cm wide, five or six steps each [10].
+- Plan: a core of two or three rooms with yards beside and before it; a single street door; the front room perhaps open to the sky [16], or shaded with a light roof of mats and reeds on thin poles, without mud, such as was found over a yard and some lanes of the workmen's village at Amarna [19]; core and yards as at Giza [17].
+- Outer walls half a metre thick at Giza [17], one brick length (about 32 cm) at Amarna [11]. Nothing is dead straight: walls there were built with little care for level or upright, and one house front leaned back by about five degrees, it seems on purpose [16].
+- Stepped outline: a one-storey house with a smaller upper room over the back part only. This is attested from the beginning of Dynasty 3, just before m4: at Elephantine an upper floor of 20 m² was added over the back of a house of 152 m² [17]. A stair of brick against a wall leads up: two flights about 65–70 cm wide, five or six steps each, at Kahun (m7) [10]. There Petrie saw stairs to the roof but no sign of upper rooms, so a house with a stair and a plain flat roof is just as true.
 - Heights: ground floor about 2–2.7 m, whole house about 4 m where it has an upper room [11].
 - Plaster: mud, or a thin yellowish clay called marl on the better rooms and court walls, renewed so often that edges are thick and round [17]. Colour cream-buff (about 2.5Y 8/2 to 7/3) beside grey-brown mud [guess for the Munsell values].
-- Windows few and small, high up, with upright bars of mud, wood or stone [20] [12]. Door of upright planks with battens across the back, or a mat; a frame may be painted red [21, inferred].
+- Windows few and small, high up, with upright bars of mud, wood or stone [20] [12]. Door of upright planks with battens across the back, or a mat; a frame may be painted red [21, inferred]. At Kahun every doorway still standing had a low arch of brick, and here and there a narrow room had a brick barrel vault instead of the usual beams and thatch [10]: one such rounded roof among the flat ones is right for m7.
 - In the yard: one round grain bin plastered inside and out, 1.2 m wide at Giza [17], 1.7–1.9 m wide and cone-shaped at Kahun, often two together [10]; jars sunk to the rim; an ash-blackened corner with an oven; a stone trough for goats or pigs [19] [15].
 - On the roof: a low wall about knee-high round it, bundles of fuel and straw, a sleeping mat, jars [20] [14, inferred].
 - Houses of this rank stood wall to wall in rows on lanes hardly a metre wide [17]; so two of them side by side should look like one block, not like villas.
 
 **When** Early form for m2 and m3; late form for m4 to m8 and free play. What differs: no upper storey, no stair, no pale plaster, mat fences instead of yard walls.
 
-**Never** A whitewashed two-storey town house before m4; a roof terrace with a railing; wind hoods on the roof (known on models from about m6 on, on better houses [20]); arches over windows; doors in bright blue.
+**Never** A whitewashed two-storey town house before m4; a roof terrace with a railing; wind hoods on the roof (known on models from about m6 on, on better houses [20]); doors in bright blue.
 
 **Look at** Eastern Town House, plan and three-dimensional drawing [17], fig. 3.12; long blocks of houses at Kahun, plate XIV [14]; clay house models, plates XIV–XXII [20]; *Amarna Reports* VI, fig. 4.9, lower drawing [11].
 

@@ -81,7 +81,7 @@ Pictures and patterns named here are for looking at, not for copying: some are u
 - Painted mats, also later in the dynasty: tomb 3503 red, green, black and yellow above a red and black band, the paint starting 0.75 m above the ground [13b]; tomb 3505 red, white, black, blue-green and yellow, with a plain yellow band at the foot and a red one above it, the back (west) side simpler [13d]. The patterns copy coloured reed mats, down to the cords that stretch them [16].
 - A low bench round the foot, at 3504 with some 300 life-size bulls' heads in clay with REAL horns [13c; 14]; at 3505 the bench is 0.30 m high and 0.55 m wide [13d].
 - One or two lower brick walls round the whole, about 1.5 m high at 3357 [13a]; the ground between coated with white gypsum at 3505 [13d], coloured red and blue at 3503 [13b].
-- Beside it: a boat grave, 19 m long at 3357, with a row of small model buildings and grain bins [14]; at 3504 rows of 62 small graves of attendants, not above 0.4 m high [13c].
+- Beside it: a boat grave, 19 m long at 3357, with a group of small model buildings and grain bins [14]; at 3504 rows of 62 small graves of attendants, not above 0.4 m high [13c].
 - The top: none survives [13d; 15]. Flat or slightly curved, plastered [guess].
 - m4, m5: a plain block without coloured niches. Under Khufu rows of stone tombs stood in straight streets east and west of the pyramid: cores of limestone in low steps, most never cased [28b].
 - m4, m5: on the east side a small mud-brick chapel with whitewashed walls, sheltering a painted stone slab with the dead man at table; other tombs have two false doors in the east face, the southern one larger [28b].
@@ -120,8 +120,8 @@ Pictures and patterns named here are for looking at, not for copying: some are u
 - Six steps, oblong and not square: base 121 x 109 m, height 60 m [13e]. So the height is half the longer side.
 - The face of every step leans inward; it is not upright. The stones lie in thin level courses, more like big bricks than like the blocks of Giza [34, seen]; about 0.25 m each, by an estimate from photographs [13e]. The average block weighs about 300 kg [29].
 - Colour: smooth casing of fine white Tura limestone over a core of rough local stone in clay mortar [28a]. Bare parts are grey-brown, clearly darker and rougher than the pale smooth stone of the walls beside it [34, seen].
-- Round it a wall of 544 x 277 m, 10.5 m high, long side north to south, in fine white limestone with ribs and niches, and fourteen false gates with closed doors in stone. The only way in is near the south end of the EAST side: an opening 1 m wide [28a].
-- Inside the wall: an entrance passage of 40 ribbed columns 6.6 m high with traces of red paint, each joined to the side wall by a short wall [28a; 34, seen]; a great south court with two curved markers and an altar with a ramp; the festival court with its rows of narrow dummy chapels, some with arched roofs and thin columns; a wall topped with stone cobras [28a].
+- Round it a wall of 544 x 277 m, 10.5 m high, long side north to south, in fine white limestone laid in courses of 26 to 40 cm, with ribs and niches, and fourteen false gates with closed doors in stone. The only way in is near the south end of the EAST side: an opening 1 m wide [28a].
+- Inside the wall: a long, narrow, roofed entrance hall with small windows high in its walls and 40 ribbed columns 6.6 m high, painted red, each joined to the side wall (from the air only its flat roof shows) [28a]; a great south court with two curved markers and an altar with a ramp; the festival court with its rows of narrow dummy chapels, some with arched roofs and thin columns; a wall topped with stone cobras [28a].
 - The temple stands against the NORTH side [28a].
 - A dry trench up to 50 m wide runs round the whole precinct [29].
 - At game size: base 6 x 5.4 tiles, 3 tiles high, each step about half a tile. The true wall would be 27 x 14 tiles, so show only a stretch of it with the ribbed face, 0.5 tile high [13e; 28a, inferred].
@@ -129,7 +129,7 @@ Pictures and patterns named here are for looking at, not for copying: some are u
 
 **How it was built** (1) a shaft 7 m square and 28 m deep, with a granite chamber at the bottom; (2) a square stone bench, 63 m a side and 8 m high, faced with white limestone, a little lower than the enclosure wall; (3) twice widened; (4) built over with four steps; (5) enlarged to six [28a].
 **When** one form.
-**Never** smooth pyramid sides, a gilded cap, a causeway to the river, columns that stand free.
+**Never** smooth pyramid sides; upright step faces; a gilded cap; a causeway to the river; columns that stand free.
 **Look at** Lauer's plan and photographs [28a]; photographs of 1934 and later [34]; the model record of the precinct [13e].
 **The game says** (`b.stepPyramid.h`) "no text of his time says who designed it": true in the strict sense, but the base of a statue of Djoser found there names Imhotep [28a]. Better: "The base of a statue of Djoser found at the site names the official Imhotep, whom later Egyptians honoured as its builder."
 
@@ -197,7 +197,7 @@ Pictures and patterns named here are for looking at, not for copying: some are u
 - The door: one wooden leaf on a pivot, opening inwards. Its stone frame, at Beni Hasan, painted pink splashed with black, dark red and green to imitate rose granite, the signs picked out in green [44].
 - A causeway: at Aswan a straight walled road ran from the terrace down to the river (that of Sarenput I, about 1910 BC, is 133 m long) [47]; at Beni Hasan a path edged with dark brown boulders [44].
 - m8 (Thebes): the high officials' tombs stand in rows in the pale limestone hillside across the river [55b]. In front of each a long narrow court cut into the slope. The largest known, that of Djehuty, is 34 m long, about twice the usual, and 6.3 to 7.6 m wide, with side walls of mud brick 3 m high [55a].
-- m8, its front: about 5 m high, the upper 2 m or more a built wall on top of the rock; a carved limestone door frame; one tall inscribed panel shaped like a round-topped stone on each side of the door; big signs in yellow ochre at the top [55a].
+- m8, its front: about 5 m high, the upper 2 m or more a built wall on top of the rock; a carved limestone door frame; one big inscribed panel in the shape of a gravestone (stela) on each side of the door; big signs in yellow ochre at the top [55a].
 - m8, rows of baked clay cones, round red-brown ends outward, set in the wall above the door, about three rows [5i, seen; 56l, seen; 5h; 55c]. A cone is 30 cm long, its face 8 cm across [56c].
 - A painting of such a front, a century after m8: tall, narrow and white, rounded at the top; three rows of red-brown discs; a small round-topped niche; a white door frame with a cornice; a yellow wooden door [56l, seen].
 - About 1950 to 1880 BC only (free play): a porch of two octagonal or sixteen-sided columns cut from the rock, a rock ledge above like a cornice with carved beam ends, a court with a low wall not above 0.9 m, its entrance 2 m wide [44].
@@ -206,8 +206,8 @@ Pictures and patterns named here are for looking at, not for copying: some are u
 - People: masons above, on the ledge; later, at a burial, shaven priests who pour water before the upright coffin at the door, and kneeling women [56l, seen].
 
 **How it was cut** from the top down, following the bands of the rock, from the middle to both sides; trenches either as wide as a hand or 0.60 m wide so that a man could kneel in them; flat slabs split off and left leaning against the wall; many courts stayed unfinished, with stepped edges [46].
-**When** one form: a plain door in a dressed rock front behind a rock-cut court is right for m6 and m8. If extras are cheap, add for m8 the two round-topped panels beside the door, the rows of clay cones above it and brick side walls to the court.
-**Never** a building of blocks standing in the plain; giant statues beside the door; in m6 clay cones, round-topped panels or columns; a small pyramid on top in m6 (in m8 a very few had one, as Useramun's [55a; 31]).
+**When** one form: a plain door in a dressed rock front behind a rock-cut court is right for m6 and m8. If extras are cheap, add for m8 the two stela-shaped panels beside the door, the rows of clay cones above it and brick side walls to the court.
+**Never** a building of blocks standing in the plain; giant statues beside the door; in m6 clay cones, stela-shaped panels or columns; a small pyramid on top in m6 (in m8 a very few had one, as Useramun's [55a; 31]).
 **Look at** the photographs of the fronts at Aswan [46]; Newberry's plates of Beni Hasan [44]; the drawing of a front with cones [5i]; Metropolitan Museum [545140](https://www.metmuseum.org/art/collection/search/545140) and [554964](https://www.metmuseum.org/art/collection/search/554964).
 **The game says** (`b.rockTomb.h`) governors were buried in decorated tombs cut in the cliffs of their own districts: confirmed [46; 45]. Hidden kings' tombs in a valley opposite Thebes and a village of the men who made them: confirmed [31]. Court papers on tomb robbery: confirmed [33].
 
@@ -221,7 +221,7 @@ Pictures and patterns named here are for looking at, not for copying: some are u
 - A second, smaller gateway: 36.4 m wide, 19 m high, 7.7 m deep, limestone with red granite at the foot [18c].
 - The new sanctuary: small sandstone rooms, and among them the boat shrine of red quartzite on a dark grey stone platform, 15 x 6.5 m and 7.2 m high [18h; 18p].
 - At the back the old temple of Senusret I, white limestone, 38 x 38 m and only 6 m high (its size is disputed) [18i].
-- To the south, standing apart on its own road, a sandstone gateway 47.7 m wide, 21 m high, 9.3 m deep, begun by Hatshepsut [18d].
+- To the south, standing apart on its own road, a sandstone gateway of Hatshepsut's (today "8th"), 47.7 m wide, 21 m high, 9.3 m deep [18d].
 - Gateway shape: two towers with sloping faces, a round moulding up every corner, a hollow cornice on top, a lower door between them. Width to height between 1.9 and 2.7 to 1 [18b; 18c; 18d]. In a later painting the door is golden yellow and about half as high as the towers [56h, seen].
 - Flag poles: FOUR to a gateway, two on each tower, in upright channels cut into the front; single tall trunks, tapering, on stone feet, held by wooden clamps, rising above the towers, with coloured cloth at the top and tips of electrum, a pale gold [32; 18b; 18n]. Pennants long and pointed, red and white [56h, seen].
 - Stone and colour: walls and roofs of white or golden stone, set off by red granite, dark granite and quartzite at doors, shrines and obelisks. Carved scenes painted red, yellow, blue, green and black; elsewhere paint only as an accent, most stone bare [18o].
@@ -231,13 +231,13 @@ Pictures and patterns named here are for looking at, not for copying: some are u
 
 **How it was built** sanctuary first, then outward: small brick temple (Intef II), limestone temple with two brick walls (Senusret I), stone wall and gateways (Thutmose I), court (Thutmose II), hall, obelisks and red shrine (Hatshepsut) [17].
 1. A trench filled with clean sand, the first blocks laid on it [18n].
-2. Walls rise in courses of unequal height with uneven joints. Mud-brick ramps against BOTH faces of a gateway grow with it, about one metre at a time [18n]. In a painting of the time such a ramp is a sloping bank of grey brick with orange-brown patches and rows of slanting reed layers, the pale blocks standing in it [56d, seen].
+2. Walls rise in courses of unequal height with uneven joints. Mud-brick ramps against BOTH faces of a gateway grow with it, about one metre at a time (traces at a much later gateway at Karnak) [18n]. In a painting of the time such a ramp is a sloping bank of grey brick with orange-brown patches and rows of slanting reed layers, the pale blocks standing in it [56d, seen].
 3. Masons in short white kilts push blocks with long poles as levers; two men stretch a cord across a block between short rods while a third cuts with a chisel [56e, seen].
-4. The outer faces are dressed and smoothed only at the end, as the ramps go [18n].
+4. The outer faces are dressed with chisels and pounders and smoothed with grinding stones only when the whole wall stands [18n].
 5. Statues: a scaffold of thin poles tied with cord, men who rub a pink granite figure with round stones, a painter with brush and palette [56f, seen].
 
 **When** one form (m8 and free play).
-**Never** (all later than m8): the Great Hypostyle Hall with its 134 columns; the 1st, 2nd, 3rd, 9th and 10th gateways; eight poles on one gateway; the high wavy outer wall [17; 18k; 18n]. Also later, by Thutmose III alone: the 6th and 7th gateways, his festival hall at the back, the sacred lake, a third pair of obelisks in the court [18p; 18j; 18a]. Rows of sphinxes: at Karnak the southern ones begin with Tutankhamun and the ram-headed western ones were set up there about 1000 BC [18m; 18l]; in m8 the only great avenue of sphinxes was at Hatshepsut's temple across the river [31; 55f].
+**Never** (all later than m8): the Great Hypostyle Hall with its 134 columns; the 1st, 2nd, 3rd, 9th and 10th gateways; eight poles on one gateway; the high wavy outer wall [17; 18k; 18n]. Also later, by Thutmose III alone: the 6th and 7th gateways, his festival hall at the back, the sacred lake, a third pair of obelisks in the court [18p; 18j; 18a]. Rows of sphinxes: at Karnak the southern ones begin with Tutankhamun and the ram-headed western ones were set up there about 1000 BC [18m; 18l]; the great avenue of sphinxes of m8's own time, more than a hundred in painted sandstone, stood at Hatshepsut's temple across the river [31; 55f].
 **Look at** the reconstructions of Digital Karnak for the reign of Hatshepsut [18a; 18b; 18d]; Metropolitan Museum [544650](https://www.metmuseum.org/art/collection/search/544650), [544651](https://www.metmuseum.org/art/collection/search/544651), [544655](https://www.metmuseum.org/art/collection/search/544655), [557815](https://www.metmuseum.org/art/collection/search/557815) (the last is two centuries later: take the shape, not the number of poles).
 **The game says** (`b.greatTemple.h`, `mission.m8.as.b.greatTemple.h`) the temple "was begun under Senusret I": wrong in the light of present work. Better: "The oldest certain temple of Amun there was a small mud-brick building of King Intef II; Senusret I replaced it with one of white limestone" [17]. The great hall of columns is of the thirteenth century BC: right [17]; so it must not be in the picture for m8.
 
@@ -251,7 +251,7 @@ Pictures and patterns named here are for looking at, not for copying: some are u
 - So show the point and the upper part in pale gold, the lower part bare red granite [55d, inferred]. Where the gold ended is not known; the upper half, where the small scenes are, is a fair choice [guess].
 - Down the middle of each face one single column of signs; small scenes of the queen and the god on both sides of it on the upper half only [18f; 35]. The signs may be filled with blue-green, between two thin lines [56g, seen in a painting].
 - Each stands on a square granite base with a narrow groove along one edge, used in setting it up [35].
-- The pair that survives stood inside the temple, between two gateways, in a hall that was open to the sky only in the middle [18f; 18e]. Her other pair stood in the east, outside the temple wall [18g; 18p]. Standing free in the open, as in the game, suits that eastern pair.
+- The pair that survives stood inside the temple, between two gateways, in a hall that was open to the sky only in the middle [18f; 18e]. Her other pair, probably the first, stood in the east, perhaps on either side of an eastern entrance; it was larger, was said to be covered in gold, and only pieces are left [18g; 18n]. Standing free in the open, as in the game, suits that eastern pair [18g, inferred].
 - At game size: at full scale 6.4 tiles high on a foot of half a tile. If that is too tall, shrink both; never make the shaft thicker [35, inferred].
 
 **How they were made**

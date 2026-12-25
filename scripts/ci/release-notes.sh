@@ -40,6 +40,6 @@ fi
 {
   echo "$section" | sed -e '/./,$!d'
   echo
-  echo "**To install on an Android phone** (Android 8.0 or later): download the \`.apk\` file below and open it. Android will ask you to allow installing from outside a shop."
+  cat "$(dirname "${BASH_SOURCE[0]}")/which-file.md"
 } > "$NOTES"
 answer true "Version $VERSION is waiting to be published."
