@@ -734,6 +734,12 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---------------------------------------------------------------- one thing that is known of its kind
 
+  'life.where.yard': 'House and yard',
+  'life.where.pasture': 'Pasture',
+  'life.where.lanes': 'Lanes, roofs and fields',
+  'life.where.river': 'River and reeds',
+  'life.where.desert': 'Desert and its edge',
+
   'life.source': 'Source: {works}.',
   'life.note.ibis':
     "The marshes are thought to have been full of them. From the ages shown here one bone has come to light, a burnt one, at Tell el-Dab'a in the Delta.",

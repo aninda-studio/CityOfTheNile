@@ -8,6 +8,7 @@ import type { PanelId } from '../../app/contract';
 import type { CardView, FloodReport as FloodReportData } from '../../core';
 import type { LensChoice } from '../game/LensMenu';
 import type { Services } from '../hooks';
+import { BeastsPanel } from './BeastsPanel';
 import { CalendarPanel } from './CalendarPanel';
 import { DecisionCard } from './DecisionCard';
 import { FloodReport } from './FloodReport';
@@ -57,6 +58,7 @@ export const PANELS: Record<PanelId, FunctionComponent<PanelProps>> = {
   trade: TradePanel,
   goals: GoalsPanel,
   log: LogPanel,
+  beasts: BeastsPanel,
   history: HistoryPanel,
 };
 

@@ -170,8 +170,14 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
   /** A tap on a person or a beast: their card, also straight from another card; a second tap closes it. */
   function onBeingTap(who: number): void {
     const again = open?.kind === 'being' && open.who === who;
-    if (open && (!onCard || again)) close();
-    else if (describeBeing(who)) show({ kind: 'being', who });
+    if (open && (!onCard || again)) {
+      close();
+      return;
+    }
+    const seen = describeBeing(who);
+    if (!seen) return;
+    if (seen.set === 'beasts') services.met.meet(seen.kind);
+    show({ kind: 'being', who });
   }
 
   function showTile(tile: number): void {

@@ -8,6 +8,8 @@
 //   node scripts/dev/shot-town.mjs --find beasts           the place where most beasts are (or people, boats)
 //   node scripts/dev/shot-town.mjs --find ibis,goat,cow    one picture after another, each where most of that body are
 //   node scripts/dev/shot-town.mjs --find cow --tap        the same, and tap on the one in the middle: its card is open
+//   node scripts/dev/shot-town.mjs --panel stores          a panel from the bar's last menu, open over the map
+//   (--panel beasts --met cow,ibis --line ibis             with these kinds met before, and the line of one opened)
 //   node scripts/dev/shot-town.mjs --day 300               play on to this day of the year first
 //   node scripts/dev/shot-town.mjs --size phone            phone, tall, wide (a phone held sideways) or desk
 //   node scripts/dev/shot-town.mjs --only map              the map without the bars round it
@@ -89,7 +91,13 @@ try {
     const page = await context.newPage();
     page.on('pageerror', (e) => console.log('page error:', String(e)));
     page.on('console', (m) => m.type() === 'error' && console.log('error:', m.text()));
-    await page.addInitScript((text) => localStorage.setItem('nile.save.slot1', text), record);
+    await page.addInitScript(
+      ([game, kinds]) => {
+        localStorage.setItem('nile.save.slot1', game);
+        if (kinds) localStorage.setItem('nile.beasts', JSON.stringify({ kinds: kinds.split(',') }));
+      },
+      [record, option('--met', '')],
+    );
     await page.goto(url);
     await page.waitForFunction(() => window.__nileApp !== undefined);
     await page.evaluate(() => {
@@ -124,6 +132,13 @@ try {
             () => document.querySelector('[data-sheet]')?.innerText ?? 'no card',
           );
         }
+        if (has('--panel')) {
+          await page.evaluate(standStill);
+          await page.click('[data-point="more"]');
+          await page.click(`[data-panel="${option('--panel')}"]`);
+          if (has('--line')) await page.click(`[data-beast="${option('--line')}"] button`);
+          await page.waitForTimeout(500);
+        }
         await page.screenshot({ path: file });
         console.log(file, JSON.stringify(told));
       }
@@ -133,6 +148,16 @@ try {
   await browser.close();
 } finally {
   if (server.pid) process.kill(-server.pid, 'SIGTERM');
+}
+
+/** Runs in the page: the time stands, and no decision is left that would cover a panel. */
+function standStill() {
+  const { session } = window.__nileApp.services;
+  session.setSpeed(0);
+  const { cards } = session.state().events;
+  for (const card of [...cards])
+    for (let option = 0; option < 4; option++)
+      if (session.command({ t: 'card', uid: card.uid, option }).ok) break;
 }
 
 /** Runs in the page: where on the screen the one of a kind of body stands that is nearest to the middle of it. */

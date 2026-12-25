@@ -54,7 +54,7 @@ export interface Progress {
 export type ScreenId = 'title' | 'missions' | 'briefing' | 'play' | 'end' | 'settings' | 'about';
 
 export type PanelId =
-  'calendar' | 'labour' | 'stores' | 'maat' | 'knowledge' | 'trade' | 'goals' | 'log' | 'history';
+  'calendar' | 'labour' | 'stores' | 'maat' | 'knowledge' | 'trade' | 'goals' | 'log' | 'beasts' | 'history';
 
 /**
  * The running game. It owns the state, steps the days, applies commands and saves.

@@ -4,6 +4,7 @@
 // what is told of somebody's ways is so. The words themselves are looked at in tests/unit/content/life.test.ts.
 import { describe, expect, it } from 'vitest';
 import { HERDS, Herd } from '../../../src/life/beasts/herd';
+import { linesOf } from '../../../src/life/beasts/valley';
 import type { Being } from '../../../src/life/being';
 import { COMPANIES } from '../../../src/life/companies';
 import { beingInWords, doingKey, noteOn } from '../../../src/ui/game/being-words';
@@ -44,14 +45,17 @@ describe('the card of a living being', () => {
   ] as const)('has words for everybody in %s, at every hour', (name, day) => {
     const w = inTown(name, COMPANIES, { day });
     const wrong = wordless(w);
-    const kinds = new Set<string>();
+    const beasts = new Set<string>();
     for (const hour of [2, 5.5, 8, 12, 17, 19]) {
       w.at(hour, 4);
       for (const line of wordless(w)) wrong.add(line);
-      for (const me of w.town.beings) kinds.add(me.kind.name);
+      for (const me of w.town.beings) if (me.kind.set === 'beasts') beasts.add(me.kind.name);
     }
     expect([...wrong]).toEqual([]);
-    expect(kinds.size).toBeGreaterThan(25);
+    expect(beasts.size).toBeGreaterThan(25);
+    // Each of them has its line on the page "Beasts and birds" of this age.
+    const page = linesOf(w.town.age, () => true).flatMap(({ lines }) => lines.map(({ kind }) => kind));
+    expect([...beasts].filter((kind) => !page.includes(kind))).toEqual([]);
   });
 
   it('says who is always among the first through the gate, and so it is every morning', () => {

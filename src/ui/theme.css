@@ -1136,8 +1136,8 @@ html.reduced-motion .map-veil {
   line-height: 1.3;
 }
 
-/* One thing that is known of its kind, and the work that says so. */
-.being-known {
+/* One thing that is known of a kind of beast, and the work that says so. */
+.known {
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid var(--rule-light);
@@ -1146,7 +1146,7 @@ html.reduced-motion .map-veil {
   color: var(--ink-soft);
 }
 
-.being-known > .caption {
+.known > .caption {
   margin-top: 4px;
 }
 

@@ -51,7 +51,7 @@ export function BeingCard({ describe, close }: BeingCardProps) {
         <p class="being-doing">{doing.words}</p>
         {lines ? <p class="line">{lines}</p> : null}
         {known ? (
-          <div class="being-known">
+          <div class="known">
             <p>{known.note}</p>
             <p class="caption">{known.source}</p>
           </div>

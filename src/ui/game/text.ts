@@ -109,12 +109,14 @@ export const TEXT: Readonly<Record<string, string>> = {
   'play.panel.trade': 'Trade',
   'play.panel.goals': 'Goals',
   'play.panel.log': 'Log',
+  'play.panel.beasts': 'Beasts and birds',
   'play.panel.history': 'History',
   'play.panel.labour.d': 'Who works where, and which work comes first.',
   'play.panel.stores.d': 'Food, goods and materials in store.',
   'play.panel.knowledge.d': 'What your people have learnt and can learn.',
   'play.panel.trade.d': 'Partners at the dock, orders and expeditions.',
   'play.panel.log.d': 'What has happened, newest first.',
+  'play.panel.beasts.d': 'The kinds you have tapped on, and what is known of them.',
   'play.panel.calendar.d': 'The year, the river today and the floods so far.',
   'play.panel.maat.d': 'Order and contentment, and what moves them.',
   'play.panel.goals.d': 'What this mission asks of you.',
@@ -193,6 +195,8 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---------------------------------------------------------------- a person or a beast (the rest is in src/content/text/life.en.ts)
   'play.being.gone': 'Out of sight.',
+  'play.beasts.how':
+    'A line for each kind that is met here within a year. Tap on one of them, and its name is written in. A rarer kind gets its line when it comes.',
 
   // ---------------------------------------------------------------- shared small words
   'play.close': 'Close',
