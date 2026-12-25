@@ -16,7 +16,7 @@ import { Land } from './land';
 import { Alarm, alarmAt, heatAt } from './needs';
 import { Places } from './places';
 import { scatter } from './scatter';
-import { type Fly, type Follow, type Go, go, type Row, type Stay, type Step, stay } from './steps';
+import { type Fly, type Follow, type Go, go, goInto, type Row, type Stay, type Step, stay } from './steps';
 import { Footfall, Traces } from './traces';
 import type { LifeView, Weather } from './types';
 import { type Ground, onTheSpot, settle, sinking, standStill, stepApart, walkTowards, wantedSpeed } from './walk';
@@ -134,7 +134,7 @@ export class Town implements Ground {
 
   /** Whether the flood is up or on its way: herds go up, fields are left. */
   get flood(): boolean {
-    return this.day >= 12 && this.day < 118;
+    return this.day >= 5 && this.day < 118;
   }
 
   /** Whether somebody stands or is about to stand within `room` of a point. */
@@ -719,9 +719,14 @@ export class Town implements Ground {
       if (seen) this.idle(me, dt);
       return false;
     }
-    if (route.rev !== this.land.rev && !this.ways.holds(route)) {
+    if (route.rev !== this.land.rev && !this.ways.holds(route, me.x, me.y)) {
       this.askWay(me, step);
       return false;
+    }
+    if (route.wet && route.at === 0 && !this.braves(me, step)) {
+      me.arrived = false;
+      me.claimX = -9;
+      return true;
     }
     const last = route.at >= route.n - 1;
     const enters = me.enter !== null && route.whole;
@@ -731,11 +736,26 @@ export class Town implements Ground {
     if (!seen) return this.alongUnseen(me, step, want * dt);
     const left = walkTowards(me, tx, ty, want, last && !enters, dt, this, false);
     if (!last) {
-      if (left < 0.28 + me.speed * 0.35 + me.length * 0.25) route.at++;
+      if (left < 0.28 + me.speed * 0.35 + me.length * 0.25 || (left < 1.4 && this.cutsTheBend(me))) route.at++;
       return false;
     }
     if (left > (enters ? 0.3 : Math.max(step.near, 0.05 + me.speed * dt))) return this.tooLong(me, left);
     return this.atTheEnd(me, step);
+  }
+
+  /** Through rising water one goes home, up, or off the map, but does not set out for anything else. */
+  private braves(me: Being, step: Go): boolean {
+    const { walker, flight } = me.kind;
+    if (flight || walker === 'boat' || walker === 'swimmer' || step.by === 'ford') return true;
+    return step.why === 'high' || step.why === 'away' || (step.into !== null && step.into.id === me.company.site);
+  }
+
+  /** In a crowd nobody insists on the very bend: whoever is held up and has the next stretch free before them takes it. */
+  private cutsTheBend(me: Being): boolean {
+    if (me.stuck < 0.15 && Math.abs(me.aside) < 0.25) return false;
+    const { route } = me;
+    const k = route.at + 1;
+    return this.ways.line(route.by, me.x, me.y, route.xs[k], route.ys[k], Number.POSITIVE_INFINITY);
   }
 
   /** Somebody who cannot get to the very spot, because another stands there after all, is content with being near. */
@@ -968,8 +988,12 @@ export class Town implements Ground {
     // Whoever stands at the water's edge in the dry months only drinks.
     if (!this.flood && this.land.depth[i] < 0.02) return false;
     const up = this.places.near('high', me.x, me.y, me.dice, { reach: 24, by: me.kind.walker, room: me.room, roam: 0.15 });
-    if (!up) return false;
-    this.interrupt(me, goUp(up));
+    const home = me.company.building;
+    if (!up && !home) return false;
+    // Whatever it was about there is over.
+    this.thinkAgain(me);
+    // Without high ground in reach there is the roof of the house.
+    me.rows.push({ row: up ? goUp(up) : goHome(home as Building), step: null });
     return true;
   }
 
@@ -1058,6 +1082,10 @@ function* lookUp(me: Being): Row {
 function* stepAside(to: { x: number; y: number }, flees: boolean): Row {
   yield go(to, 'aside', { pace: flees ? 4 : 1.2, near: 0.15 });
   yield stay('alert', flees ? 3 : 1.5, 'alert');
+}
+
+function* goHome(home: Building): Row {
+  yield goInto(home, 'home', 1.2);
 }
 
 function* goUp(to: { x: number; y: number }): Row {

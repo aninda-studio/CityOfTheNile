@@ -4,7 +4,7 @@
 Pith of the stem is cut into strips. A layer of strips lies side by side, their edges just over one another; a second layer lies across it; the two are
 pressed until they hold. In the pith run bundles of fibre, long, parallel, a little woody, and darker than what is between them. On the
 side that is written on they run with the writing. So here: first where the strips lie, then how thick the sheet is at each point and how much
-fibre is in it, then what light does: more is swallowed where there is more fibre, and the ridges that the press has left catch it from the upper left.
+fibre is in it, then what light does: more is swallowed where there is more fibre, and the ridges that the press has left catch it from the side.
 
 Everything wraps round at the borders, so a piece repeats without a seam.
 """
@@ -13,14 +13,12 @@ import sys
 import numpy as np
 from scipy import ndimage as nd
 
-from common import SUN, chance, contrast, linear, luminance, noise, save, screen, shrink, smooth
+from common import SUN, chance, linear, noise, save, shrink, smooth, thrown
 
 # Fresh pith, seen as light sent back. New papyrus is pale; brown is what four thousand years do to it.
 PITH = linear([235, 217, 182])
 # What fibre swallows of red, green and blue.
 FIBRE = np.array([0.34, 0.52, 0.80])
-INK = [38, 30, 25]
-RED = [140, 42, 22]
 FINE = 2  # points worked for each point of the picture
 
 
@@ -200,18 +198,17 @@ def edged(name, light, sides='tblr', wear=1.0, fade=True):
     dust = 0.16 * np.exp(-np.maximum(far, 0) / (3.2 * FINE)) + 0.075 * np.exp(-np.maximum(far, 0) / (12 * FINE)) * np.clip(uneven, 0, 2)
     gy, gx = np.gradient(nd.gaussian_filter(np.clip(far, -4 * FINE, 4 * FINE), 0.7 * FINE))
     n = np.hypot(gx, gy) + 1e-6
-    away = (gx * SUN[0] + gy * SUN[1]) / n  # below 0 at the upper left, where the light comes from
+    away = (gx * SUN[0] + gy * SUN[1]) / n  # below 0 on the side of the sun
     rim = np.exp(-(((far - 0.7 * FINE) / (0.9 * FINE)) ** 2))
     big = big * np.exp(-dust[..., None] * FIBRE * 2.2) * (1 + rim * np.where(away < 0, -0.05 * away, -0.30 * away))[..., None]
     straw = linear([206, 180, 132])
     body = np.maximum(cover, hair)
     big = np.where((hair > cover)[..., None], straw * (0.9 + 0.1 * hair[..., None]), big)
 
-    # The shadow: close and dark where the sheet touches the ground, and thrown a little to the lower right.
-    s = FINE
-    touch = nd.shift(nd.gaussian_filter(body, 0.9 * s, mode='nearest'), (1.2 * s, 1.0 * s), order=1, mode='nearest')
-    cast = nd.shift(nd.gaussian_filter(body, 2.4 * s, mode='nearest'), (3.4 * s, 2.7 * s), order=1, mode='nearest')
-    shade = np.clip(1 - (1 - 0.42 * touch) * (1 - 0.40 * cast), 0, 1)
+    # The shadow: all round where the sheet keeps the sky from the ground, and thrown by the sun.
+    touch = thrown(body, 1.3, 0.8, FINE)
+    cast = thrown(body, 1.9, 4.2, FINE)
+    shade = np.clip(1 - (1 - 0.38 * touch) * (1 - 0.46 * cast), 0, 1)
     earth = linear([30, 20, 12])
     # Under the paper there is no shadow to see.
     shade = shade * (1 - smooth(0, 1.5 * FINE, far))
@@ -250,42 +247,48 @@ def join(name, h, w=72):
     return shrink(lin * alpha[..., None], FINE) / np.maximum(A, 1e-6)[..., None], A
 
 
-def report(light, what):
-    lum = light @ np.array([0.2126, 0.7152, 0.0722])
-    lo, hi = lum.min(), lum.max()
-    ink, red = luminance(INK), luminance(RED)
-    print(f'{what}: luminance darkest {lo:.3f}, middle {np.median(lum):.3f}, palest {hi:.3f}; '
-          f'ink {contrast(lo, ink):.2f} to {contrast(hi, ink):.2f}, red {contrast(lo, red):.2f} to {contrast(hi, red):.2f}')
-
-
-def make(only=None):
-    S = 640
-    quiet, _ = papyrus('paper', S, S, quiet=1.0, spots=0.8)
+def sheet():
+    """The quiet piece that lies under words. It repeats both ways."""
+    quiet, _ = papyrus('paper', 640, 640, quiet=1.0, spots=0.8)
     save('paper', quiet, quality=93)
-    report(quiet, 'paper')
-    if only == 'paper':
-        return
 
-    lively, _ = papyrus('paper of the frame', S, S, quiet=0.45, spots=2.0)
-    frame, a = edged('frame', lively)
-    save('sheet-frame', frame, a, quality=84, alpha_quality=80)
-    # The same kind of edge as four single strips, for sheets that show only some of their sides. Along its length each repeats without a seam.
+
+def frame():
+    """The four cut sides and the four corners of a sheet, in one picture of nine parts whose middle is empty."""
+    lively, _ = papyrus('paper of the frame', 640, 640, quiet=0.45, spots=2.0)
+    lin, a = edged('frame', lively)
+    save('sheet-frame', lin, a, quality=84, alpha_quality=80)
+
+
+def edges():
+    """The same kind of edge as four single strips, for sheets that show only some of their sides. Along its length each repeats."""
+    long = 640
     for side, name in dict(t='top', b='bottom', l='left', r='right').items():
-        long = 640
         shape = (BAND, long) if side in 'tb' else (long, BAND)
         body, _ = papyrus('edge ' + name, max(shape[0], 128), max(shape[1], 128), quiet=0.45, spots=2.0)
         lin, a = edged('edge ' + name, body[: shape[0], : shape[1]], sides=side)
         save('edge-' + name, lin, a, quality=84, alpha_quality=80)
 
-    j, a = join('join', S)
-    save('join', j, a, quality=60, alpha_quality=70)
 
-    # The strip at the top of the screen: one length of papyrus, its lower edge cut, its shadow on the land.
-    strip, _ = papyrus('strip', 232, 1024, quiet=0.8, spots=0.9, depth=0.02)
-    lin, a = edged('strip', strip, sides='b', wear=1.15, fade=False)
+def pasted():
+    lin, a = join('join', 640)
+    save('join', lin, a, quality=70, alpha_quality=70)
+
+
+def strip():
+    """The strip at the top of the screen: one length of papyrus, its lower edge cut, its shadow on the land. It repeats sideways."""
+    light, _ = papyrus('strip', 232, 1024, quiet=0.8, spots=0.9, depth=0.02)
+    lin, a = edged('strip', light, sides='b', wear=1.15, fade=False)
     save('strip', lin, a, quality=92, alpha_quality=80)
-    report(strip, 'strip')
+
+
+PARTS = dict(sheet=sheet, frame=frame, edges=edges, join=pasted, strip=strip)
+
+
+def make(*names):
+    for name in names or PARTS:
+        PARTS[name]()
 
 
 if __name__ == '__main__':
-    make(*sys.argv[1:2])
+    make(*sys.argv[1:])

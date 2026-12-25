@@ -87,10 +87,8 @@ export class Herd extends Company {
     this.place = place;
     this.turn++;
     for (const m of this.members) {
-      if (m.leaving || m.step?.do === 'go') continue;
-      // The beasts notice one after another that the herdsman has gone.
-      if (m.role !== 'herdsman') continue;
-      town.thinkAgain(m);
+      // The beasts notice one after another that the herdsman has gone. Before the water all turn at once.
+      if (m.role === 'herdsman' || (m.step?.do === 'go' && !town.dry(m.step.x, m.step.y))) town.thinkAgain(m);
     }
   }
 

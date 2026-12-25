@@ -38,8 +38,11 @@ export type GroundId = (typeof G)[keyof typeof G];
 const CUBIT = 0.523 / 4.6;
 /** Water up to here can be waded by a grown person: 0.9 m, the waist. */
 export const WADE = 0.2;
-/** Days ahead at which the living look when they choose where to go: about twenty seconds. */
-const AHEAD = 24;
+/**
+ * Days ahead at which the living look when they choose where to go: about forty seconds, in which one can
+ * be home from anywhere. The river has risen every summer of their lives, so they do not wait to see it.
+ */
+const AHEAD = 45;
 /** Soil with less moisture than this is bare. */
 const GREEN = 18;
 /** Depth of the river at low water by the tiles from its bank. */
@@ -131,8 +134,7 @@ export class Land {
     const sills = floodSills(map);
     const level = s.flood.level;
     const doy = dayOfYear(s.day);
-    const next = Math.max(level, riverLevel(s.flood.peak, Math.min(364, doy + AHEAD)));
-    const later = Math.max(next, riverLevel(s.flood.peak, Math.min(364, doy + AHEAD / 2)));
+    const later = Math.max(level, highestAhead(s, doy));
     const peak = doy < K.fallEnd ? Math.max(level, s.flood.peak) : level;
     const swell = Math.max(0, level - K.lowWater) * CUBIT;
     for (let i = 0; i < ground.length; i++) {
@@ -201,6 +203,17 @@ export class Land {
     const v = fy - Math.floor(fy);
     return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
   }
+}
+
+/** The highest that the river will stand within the next days, those of the new year included. */
+function highestAhead(s: GameState, doy: number): number {
+  const { peak, nextPeak } = s.flood;
+  let most: number = K.lowWater;
+  for (let k = 1; k <= 3; k++) {
+    const day = doy + (AHEAD * k) / 3;
+    most = Math.max(most, day < K.daysPerYear ? riverLevel(peak, day) : riverLevel(nextPeak || peak, day - K.daysPerYear));
+  }
+  return most;
 }
 
 /** Writes into `out` for each tile the steps to the nearest one that is a source (diagonals count 1.5). */

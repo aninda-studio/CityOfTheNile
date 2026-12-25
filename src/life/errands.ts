@@ -73,7 +73,7 @@ class Household extends Company {
   // ---------------------------------------------------------------- the parts of a day
 
   private *night(me: Being, home: Building): Row {
-    if (me.doorOf?.id !== home.id || !me.hidden) yield goInto(home, 'home');
+    yield* this.inside(me, home);
     yield stayTill('sleep', 4.9 + 1.3 * (1 - me.temper.lively), 'sleep');
   }
 
@@ -93,6 +93,12 @@ class Household extends Company {
     }
     const b = this.town.building(job);
     if (!b) return;
+    const { outX, outY } = this.town.places.door(b);
+    // The river is coming, or stands at the door of the place: there is no work there now.
+    if (!this.town.dry(outX, outY)) {
+      yield* this.aboutTheHouse(me, home);
+      return;
+    }
     const k = handsOf(this.town).placeOf(me);
     const place = this.townPlace(b, k);
     let there: boolean;
@@ -192,7 +198,7 @@ class Household extends Company {
       while (me.hour < until) yield stay(me.dice.chance(0.6) ? 'squat' : 'sleep', me.dice.between(6, 14), 'shade');
       return;
     }
-    if (near) yield goInto(home, 'home');
+    if (near) yield* this.inside(me, home);
     yield stay('eat', 6, 'eat');
     if (me.hour < until) yield stayTill('squat', until, 'rest');
   }
@@ -234,13 +240,13 @@ class Household extends Company {
 
   private *aboutTheHouse(me: Being, home: Building): Row {
     if (me.hour > 10.5 && me.hour < 13.5 && this.town.weather.heat > 0) {
-      yield goInto(home, 'home');
+      yield* this.inside(me, home);
       yield stayTill('sleep', 13.6, 'rest');
       return;
     }
     if (me.dice.chance(0.45)) {
-      yield goInto(home, 'home');
-      yield stay('grind', me.dice.between(15, 35), 'house');
+      yield* this.inside(me, home);
+      yield stay(me.hidden ? 'grind' : 'sit', me.dice.between(15, 35), 'house');
       return;
     }
     yield* this.beforeTheDoor(me, home, me.role === 'old' ? ['sit', 'squat', 'talk'] : ['spin', 'sit', 'sieve']);
@@ -251,7 +257,7 @@ class Household extends Company {
     const door = town.places.door(home);
     const spot = town.spotAround(me, door.outX, door.outY, me.role === 'child' ? 1 : 3.5);
     if (!spot) {
-      yield goInto(home, 'home');
+      yield* this.inside(me, home);
       yield stay('sit', 15, 'house');
       return;
     }
@@ -265,7 +271,7 @@ class Household extends Company {
       yield* this.beforeTheDoor(me, home, ['sit', 'talk', 'squat']);
       return;
     }
-    yield goInto(home, 'home');
+    yield* this.inside(me, home);
     yield stay('eat', me.dice.between(6, 12), 'eat');
     if (me.hour < 20 && me.hour > 15) yield stayTill('sit', 20.1, 'rest');
   }
@@ -277,7 +283,7 @@ class Household extends Company {
     const shade = hot ? town.places.near('shade', door.outX, door.outY, me.dice, { reach: 3, by: 'person', room: 0.12 }) : null;
     const spot = shade ?? town.spotAround(me, door.outX, door.outY, 0.8, 0.05);
     if (!spot) {
-      yield goInto(home, 'home');
+      yield* this.inside(me, home);
       yield stay('sit', me.dice.between(10, 20), 'house');
       return;
     }
@@ -285,11 +291,19 @@ class Household extends Company {
     yield stay(me.dice.pick(acts), me.dice.between(15, 40), 'doorstep', { face: door.face + Math.PI });
   }
 
-  /** The water, or a wall, stands between them and where they wanted to go. */
+  /** The water, or a wall, stands between them and where they wanted to go: they do not try again for a while. */
   private *cutOff(me: Being, home: Building): Row {
-    yield stay('stand', me.dice.between(3, 6), 'cutOff');
-    yield goInto(home, 'home');
-    yield stay('sit', me.dice.between(15, 30), 'house');
+    if (!me.hidden) yield stay('stand', me.dice.between(3, 6), 'cutOff');
+    yield* this.inside(me, home);
+    yield stay('sit', me.dice.between(60, 100), 'house');
+  }
+
+  /** Goes indoors. Who cannot get home camps where there is room, until the way is free again. */
+  private *inside(me: Being, home: Building): Row {
+    if (me.hidden && me.doorOf?.id === home.id) return;
+    if (yield goInto(home, 'home')) return;
+    const spot = this.town.spotAround(me, me.x, me.y, 1.5, 0.12);
+    if (spot) yield go(spot, 'camp', { near: 0.1 });
   }
 }
 

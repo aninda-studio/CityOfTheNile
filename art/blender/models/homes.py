@@ -29,6 +29,7 @@ def _own():
     custom('potcoarse', base='#87523a', shade='#5f392a', light='#a3694c', bump=0.3, rough=0.6)
     custom('chalk', base='#ddcfb1', shade='#c6b594', light='#e9dec7', kind='plaster', bump=0.25)
     custom('whitewash', base='#e9e1d0', shade='#d3c8b1', light='#f3ede0', kind='plaster', bump=0.22)
+    custom('pond', base='#54705c', shade='#3c5648', light='#6b8871', bump=0.04, rough=0.12)
     custom('redfaint', base='#cdb9a2', shade='#bca68e', light='#d8c7b3', bump=0.05)
     custom('reedgrey', base='#ba9f7a', shade='#927757', light='#d0b897', bump=0.7, fibre='y')
     custom('oxblood', base='#7e3f2c', shade='#653122', light='#955440', kind='paint', bump=0.15)
@@ -1133,10 +1134,10 @@ def hood(x, y, w=0.2, d=0.24, h=0.17, z=0.0):
     """A wind hood on a roof: a wedge whose high open side catches the north wind."""
     a, t = z + h, 0.018
     for px in (x, x + w - t):
-        mesh([(px, y, z), (px + t, y, z), (px + t, y + d, z), (px, y + d, z), (px, y, a), (px + t, y, a), (px + t, y + d, z + 0.035), (px, y + d, z + 0.035)],
+        mesh([(px, y, z), (px + t, y, z), (px + t, y + d, z), (px, y + d, z), (px, y - 0.01, a + 0.026), (px + t, y - 0.01, a + 0.026), (px + t, y + d + 0.012, z + 0.058), (px, y + d + 0.012, z + 0.058)],
              [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'whitewash', 0.005)
-    q = [(x - 0.012, y - 0.02, a + 0.004), (x + w + 0.012, y - 0.02, a + 0.004), (x + w + 0.012, y + d + 0.02, z + 0.03), (x - 0.012, y + d + 0.02, z + 0.03)]
-    mesh([(a_, b, c - 0.022) for a_, b, c in q] + q, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'whitewash', 0.006)
+    q = [(x + 0.004, y - 0.02, a + 0.004), (x + w - 0.004, y - 0.02, a + 0.004), (x + w - 0.004, y + d + 0.02, z + 0.03), (x + 0.004, y + d + 0.02, z + 0.03)]
+    mesh([(a_, b, c - 0.022) for a_, b, c in q] + q, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'chalk', 0.004)
 
 
 def courses(x, y, w, h, z=0.0, gaps=()):
@@ -1262,7 +1263,7 @@ def villa(v):
         hood(0.22, 0.2, 0.16, 0.18, 0.13, 0.885)
         hood(0.62, 0.22, 0.14, 0.16, 0.115, 0.885)
         garden_porch(0.52, 0.89, 0.66, 0.22)
-        pool(0.42, 1.24, 0.56, 0.26, 'limeplain')
+        pool(0.42, 1.24, 0.56, 0.26, 'limeplain', 'pond')
         clipped([(0.24, 1.2), (0.24, 1.44)], 0.3, 0.08, seed=1)
         clipped([(0.72, 1.7), (0.95, 1.7), (1.17, 1.69)], 0.3, 0.08, seed=5)
         fig(0.36, 1.7, 0.48, 0.17, 2)
@@ -1297,7 +1298,7 @@ def villa(v):
         for i, (x, r) in enumerate(((0.24, 0.105), (0.47, 0.115), (0.71, 0.1))):
             bin_(x, 0.29, r, 0.33 - 0.02 * (i % 2), 'plasterwarm')
         yardwall(0.12, 0.5, 0.62, 0.5, 0.2, 0.05, 'marl')
-        pool(0.34, 0.78, 0.26, 0.52, 'limeplain')
+        pool(0.34, 0.78, 0.26, 0.52, 'limeplain', 'pond')
         palm_small(0.2, 0.78, 0.84, 0.33, 1)
         palm_small(0.76, 1.44, 0.72, 0.3, 4)
         clipped([(0.2, 1.08), (0.2, 1.34)], 0.3, 0.08, seed=3)
@@ -1326,10 +1327,10 @@ def villa(v):
         hood(1.23, 0.24, 0.16, 0.18, 0.13, 0.885)
         hood(0.64, 0.19, 0.14, 0.16, 0.115, 0.885)
         garden_porch(0.56, 0.9, 0.62, 0.2, n=4)
-        pool(0.78, 1.42, 0.62, 0.2, 'limeplain')
-        pool(0.98, 1.2, 0.22, 0.2, 'limeplain')
+        pool(0.78, 1.42, 0.62, 0.2, 'limeplain', 'pond')
+        pool(0.98, 1.2, 0.22, 0.2, 'limeplain', 'pond')
         with stage.paving():
-            box(0.98, 1.36, 0.22, 0.09, 0.013, 'water', z=0.024, bevel=0)
+            box(0.98, 1.36, 0.22, 0.09, 0.013, 'pond', z=0.024, bevel=0)
         for i, (x, r) in enumerate(((0.21, 0.1), (0.4, 0.085))):
             bin_(x, 0.3, r, 0.33, 'plasterwarm')
         well(0.28, 0.98, 0.08)
@@ -1365,7 +1366,7 @@ def villa(v):
             bin_(x, 0.3, r, 0.32 + 0.02 * (i % 2), 'plasterwarm')
         yardwall(1.12, 0.52, 1.66, 0.52, 0.2, 0.05, 'marl')
         yardwall(1.14, 1.42, 1.14, 1.86, 0.24, 0.055, 'marl')
-        pool(1.36, 0.92, 0.3, 0.42, 'limeplain')
+        pool(1.36, 0.92, 0.3, 0.42, 'limeplain', 'pond')
         fig(1.36, 1.66, 0.5, 0.19, 3)
         palm_small(1.76, 0.8, 0.82, 0.32, 5)
         clipped([(1.8, 1.08), (1.8, 1.32), (1.8, 1.56)], 0.32, 0.085, seed=4)

@@ -276,11 +276,11 @@ class Four:
         for k, bone in enumerate(self.tail):
             p.turn(bone, over=2.0 * (k + 1) * math.sin(math.tau * t))
 
-    def stride(self, p, t, gait, stride, lift, wrist, scapula=0.16, reach=None):
+    def stride(self, p, t, gait, stride, lift, wrist, scapula=0.18, reach=None, roll=0.26):
         """All four feet of a gait at the moment t; the trunk must stand where it belongs before."""
         reach = reach or {}
         for foot, key, stay in (('footL', 'hindL', 'hind'), ('footR', 'hindR', 'hind'), ('hoofL', 'foreL', 'fore'), ('hoofR', 'foreR', 'fore')):
-            x, z, tip, air = step(t, gait[key], gait[stay], stride, lift)
+            x, z, tip, air = step(t, gait[key], gait[stay], stride, lift, roll=roll)
             hind = foot.startswith('foot')
             x += reach.get('hind' if hind else 'fore', 0.0)
             bend = 0.0
@@ -295,10 +295,10 @@ class Four:
         w = self.ways
         lower = w['walking'] if lower is None else lower
         beat = wave(t, 0.06, 2)                                 # the hips are highest over the standing leg
-        p.move(z=(-0.006 - w['bob'] * (0.6 - 0.4 * beat)) * self.h, y=0.010 * self.h * math.sin(math.tau * (t - 0.05)))
+        p.move(z=(-0.012 - w['bob'] * (0.6 - 0.4 * beat)) * self.h, y=0.010 * self.h * math.sin(math.tau * (t - 0.05)))
         p.turn('root', right=w['sway'] * 0.9 * wave(t, 0.0), over=w['sway'] * math.sin(math.tau * (t - 0.03)))
         p.turn('chest', right=-w['sway'] * 1.7 * wave(t, 0.02), over=-w['sway'] * 1.6 * math.sin(math.tau * (t - 0.12)), down=-0.5 * beat)
-        self.stride(p, t, gaits.WALK, w['walk'] * share, w['lift'], w['wrist'])
+        self.stride(p, t, gaits.even(gaits.WALK, self.ALL['walk'][0]), w['walk'] * share, w['lift'], w['wrist'])
         nod = wave(t, 0.10, 2)
         self.carry(p, w['head'] + lower + w['nod'] * nod, 0.35 * lower + w['nod'] * 0.9 * wave(t, 0.16, 2), right=1.5 * w['sway'] * wave(t, 0.05))
         for s in 'RL':
@@ -313,9 +313,9 @@ class Four:
     def do_trot(self, p, t):
         w = self.ways
         rise = wave(t, 0.49, 2)                                 # highest when no foot is on the ground
-        p.move(z=(0.004 + w['bounce'] * rise * 0.6) * self.h)
+        p.move(z=(-0.014 + w['bounce'] * rise * 0.6) * self.h)
         p.turn('root', over=0.5 * w['sway'] * math.sin(math.tau * t), down=0.8 * rise).turn('chest', right=-0.8 * w['sway'] * wave(t, 0.0), down=-1.6 * rise)
-        self.stride(p, t, gaits.TROT, w['trot'], w['lift'] * 1.35, w['wrist'] * 1.1)
+        self.stride(p, t, gaits.even(gaits.TROT, self.ALL['trot'][0]), w['trot'], w['lift'] * 1.35, w['wrist'] * 1.1, scapula=0.24, roll=0.5)
         self.carry(p, w['head'] - 4 + 2.0 * wave(t, 0.1, 2), 2.5 * wave(t, 0.2, 2) - 4)
         for s in 'RL':
             p.turn('ear' + s, down=6 * wave(t, 0.1, 2))
@@ -324,14 +324,14 @@ class Four:
 
     def do_run(self, p, t):
         """The gallop: hind feet, forefeet, then a leap with all four gathered under the body."""
-        w, g = self.ways, self.ways['gallop']
+        w, g = self.ways, gaits.even(self.ways['gallop'], self.ALL['run'][0])
         leap = ((g['foreL'] if g['foreL'] > g['foreR'] else g['foreR']) + g['fore'] + 1) / 2
         fore = (g['foreL'] + g['foreR'] + g['fore']) / 2
         swing = wave(t, leap)                                   # 1: gathered in the leap
-        p.move(z=(0.004 + w['bounce'] * wave(t, leap)) * self.h)
+        p.move(z=(-0.022 + w['bounce'] * wave(t, leap)) * self.h)
         pitch = 4.8 * wave(t, fore + 0.02)                      # nose down while the forelegs bear
         p.turn('root', down=pitch - 3.0 * swing).turn('chest', down=3.6 * swing - 0.35 * pitch)
-        self.stride(p, t, g, w['run'], w['high'], w['wrist'] * 1.55, scapula=0.20)
+        self.stride(p, t, g, w['run'], w['high'], w['wrist'] * 1.55, scapula=0.26, roll=0.5)
         self.carry(p, w['head'] + 13 + 5 * wave(t, fore + 0.05), 1 + 5 * wave(t, fore + 0.1))
         for s, q in (('R', 1), ('L', -1)):
             p.turn('ear' + s, right=q * 30, down=6 * swing)
@@ -454,10 +454,15 @@ class Four:
             for bone in bones:
                 n = self.rig.number[bone]
                 p.local[n] = part_way(a.local[n], c.local[n], k)
-        if fore < 1 and hind < 0.5:                             # hind feet stay where they stand while only the fore part sinks
-            for s, x in (('R', 0.03), ('L', -0.05)):
-                if hind < 0.02:
-                    self.foot(p, 'foot' + s, x)
+        for s, x in (('R', 0.03), ('L', -0.05)):
+            if hind < 0.02:                                     # hind feet stay where they stand while only the fore part sinks
+                self.foot(p, 'foot' + s, x)
+            else:                                               # and on the way no hoof goes into the ground
+                sole = self.rig.soles['foot' + s][0]
+                for _ in range(12):
+                    if p.at('foot' + s, sole)[2] > 0.004 * h:
+                        break
+                    p.turn('thigh' + s, down=-4)
         self.carry(p, 14 * math.sin(math.pi * t) - 4 * hind, 8 * math.sin(math.pi * t), right=-14 * hind)
 
     # ---- shaking, licking, calling

@@ -15,6 +15,8 @@ const GROUND_EACH = 70;
 const FLOCKS = 4;
 /** How far from houses they settle, in tiles. */
 const QUIET = 4;
+/** Depth in which they still stand and probe, in tiles: over the feet, half way to the knee. */
+const STANDS = 0.04;
 
 class Ibises extends Company {
   /** The middle of the ground they are on, and how often they have moved on. */
@@ -37,7 +39,7 @@ class Ibises extends Company {
   /** The water has grown too deep to stand in. */
   private wetFeet(): boolean {
     const { land } = this.town;
-    return this.members.some((m) => !m.air && m.z === 0 && land.depthAt(m.x, m.y) > 0.07);
+    return this.members.some((m) => !m.air && m.z === 0 && land.depthAt(m.x, m.y) > STANDS);
   }
 
   /** Chooses other ground; each of them flies there when it is next asked what it does. */
@@ -49,9 +51,11 @@ class Ibises extends Company {
     const x = this.place?.x ?? dice.between(0.15, 0.85) * w;
     const y = this.place?.y ?? dice.between(0.15, 0.85) * h;
     const least = this.place ? 7 : 0;
-    const kinds: readonly What[] = this.roosting ? ['tree', 'marsh'] : ['marsh', 'shallows', 'bank', 'grass'];
+    // In the great water they go to its edge, to what stands out of it, and to the trees.
+    const kinds: readonly What[] = this.roosting ? ['tree', 'marsh', 'high'] : ['marsh', 'shallows', 'bank', 'grass', 'high'];
     for (const what of kinds) {
-      const spot = town.places.near(what, x, y, dice, { reach: 45, roam: 0.35, quiet: this.roosting ? 2 : QUIET, least });
+      const quiet = this.roosting ? 2 : QUIET;
+      const spot = town.places.near(what, x, y, dice, { reach: 45, roam: 0.35, quiet, least, soon: STANDS });
       if (!spot) continue;
       this.place = spot;
       this.moves++;

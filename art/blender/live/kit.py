@@ -177,7 +177,7 @@ class Body:
                 if other['over'] is not None:
                     hidden = cover.field(points) < -other['over']
                     tris = tris[~hidden[tris].all(1)]
-            points, tris = mesh.tidied(points, tris)
+            points, tris = mesh.tidied(points, mesh.whole(points, tris))
             near = np.stack([c.away(points) for c in skin.cones], 1)
             first = near.argmin(1)
             weights = self._weights(near, skin.cones, points)

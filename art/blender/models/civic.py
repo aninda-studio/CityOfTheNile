@@ -3,14 +3,14 @@
 judges, teachers, healers, guards and expedition men did their work."""
 from nile import *
 
-custom('ash', base='#8f877c', shade='#6d665d', light='#b0a89b', bump=0.6)
-custom('ore', base='#8a9c86', shade='#5f8671', light='#b3b3a0', bump=0.9)      # malachite in grey rock
-custom('slag', base='#3a3430', shade='#26211e', light='#544b44', bump=0.9)
-custom('bone', base='#d9cdb4', shade='#b9a988', light='#e8dfcc', bump=0.1)
-custom('potbrown', base='#8f5f45', shade='#6f4733', light='#a8775a', bump=0.3)
-custom('meat', base='#8a3a30', shade='#6d2a23', light='#a4574a', bump=0.1, rough=0.45)
-custom('honey', base='#b9812e', shade='#94631f', light='#d3a04c', bump=0.02, rough=0.3)
-custom('blacktop', base='#5a3a2c', shade='#2b1f1a', light='#8c5038', bump=0.1, rough=0.5)
+custom('town-ash', base='#8f877c', shade='#6d665d', light='#b0a89b', bump=0.6)
+custom('town-ore', base='#a09c80', shade='#6d8b75', light='#c4b899', bump=0.9)      # malachite in grey rock
+custom('town-slag', base='#3a3430', shade='#26211e', light='#544b44', bump=0.9)
+custom('town-bone', base='#d9cdb4', shade='#b9a988', light='#e8dfcc', bump=0.1)
+custom('town-potbrown', base='#8f5f45', shade='#6f4733', light='#a8775a', bump=0.3)
+custom('town-meat', base='#8a3a30', shade='#6d2a23', light='#a4574a', bump=0.1, rough=0.45)
+custom('town-honey', base='#b9812e', shade='#94631f', light='#d3a04c', bump=0.02, rough=0.3)
+custom('town-blacktop', base='#5a3a2c', shade='#2b1f1a', light='#8c5038', bump=0.1, rough=0.5)
 
 # Acts of the living town that the painted figures of the kit do not know yet, and what stands in for them.
 PAINTED = {'talk': 'stand', 'lean': 'stand', 'teach': 'stand', 'watch': 'stand', 'squat': 'sit', 'tend': 'kneel', 'stir': 'kneel', 'pound': 'kneel',
@@ -295,10 +295,10 @@ def town_centre_posts():
     for x in (1.02, 1.36, 1.68, 2.02):
         rod((x, 2.28, 0), (x, 2.28, 0.72), 0.03, 'trunk', n=9)
     hearth(1.5, 1.36, 0.1, pot=False)
-    heap_of(1.5, 1.36, 0.16, 10, 'bone', 0.016)
+    heap_of(1.5, 1.36, 0.16, 10, 'town-bone', 0.016)
     with item():
         for x, y in ((2.32, 1.0), (2.42, 1.12), (2.26, 1.16), (2.46, 0.98)):
-            lathe(x, y, [(0.02, 0), (0.05, 0.05), (0.055, 0.11), (0.035, 0.15), (0.042, 0.165), (0.03, 0.16)], 'blacktop', n=16)
+            lathe(x, y, [(0.02, 0), (0.05, 0.05), (0.055, 0.11), (0.035, 0.15), (0.042, 0.165), (0.03, 0.16)], 'town-blacktop', n=16)
         lathe(0.62, 1.1, [(0.11, 0), (0.1, 0.09), (0.055, 0.19), (0.045, 0.19)], 'mudplain', n=18)
         lathe(0.86, 0.98, [(0.095, 0), (0.09, 0.08), (0.05, 0.17), (0.04, 0.17)], 'mudplain', n=18)
         basket(0.66, 1.34, full='grain')
@@ -328,9 +328,9 @@ def meeting_ground():
     # the fireplace: a shallow pit nearly a metre wide, black, grey in the middle, with burnt bones
     fx, fy = 1.42, 1.62
     with paving():
-        for r, z, m in ((0.21, 0.003, 'muddark'), (0.165, 0.006, 'charcoal'), (0.11, 0.009, 'ash')):
+        for r, z, m in ((0.21, 0.003, 'muddark'), (0.165, 0.006, 'charcoal'), (0.11, 0.009, 'town-ash')):
             prism([(fx + r * c.uniform(0.84, 1.14) * math.cos(t * math.tau / 15), fy + r * 0.92 * c.uniform(0.84, 1.14) * math.sin(t * math.tau / 15)) for t in range(15)], z, m, bevel=0)
-    heap_of(fx + 0.04, fy, 0.18, 12, ('bone', 'bone', 'charcoal'), 0.013, h=0.012)
+    heap_of(fx + 0.04, fy, 0.18, 12, ('town-bone', 'town-bone', 'charcoal'), 0.013, h=0.012)
     with item():
         for a in (0.3, 1.3, 2.5):
             rod((fx - 0.09 * math.cos(a), fy - 0.09 * math.sin(a), 0.014), (fx + 0.1 * math.cos(a), fy + 0.1 * math.sin(a), 0.028), 0.012, 'charcoal')
@@ -362,13 +362,13 @@ def meeting_ground():
         lathe(0.56, 0.86, [(0.112, 0), (0.108, 0.04), (0.085, 0.12), (0.055, 0.195), (0.045, 0.197)], 'mudplain', n=22)
         box(0.495, 0.8, 0.13, 0.12, 0.018, 'rock', z=0.195, turn=14, bevel=0.006)
     with item():
-        for x, y, s, m in ((0.84, 0.72, 1.0, 'potbrown'), (0.95, 0.78, 0.8, 'clay'), (0.42, 1.14, 0.95, 'potbrown')):
+        for x, y, s, m in ((0.84, 0.72, 1.0, 'town-potbrown'), (0.95, 0.78, 0.8, 'clay'), (0.42, 1.14, 0.95, 'town-potbrown')):
             lathe(x, y, [(0.03 * s, 0), (0.056 * s, 0.035 * s), (0.06 * s, 0.075 * s), (0.045 * s, 0.11 * s), (0.036 * s, 0.108 * s)], m, n=16)
-        lathe(1.12, 0.74, [(0.02, 0), (0.05, 0.03), (0.058, 0.05), (0.05, 0.048)], 'potbrown', n=16)
+        lathe(1.12, 0.74, [(0.02, 0), (0.05, 0.03), (0.058, 0.05), (0.05, 0.048)], 'town-potbrown', n=16)
         quern(0.62, 2.18)
         reed_bundle(0.42, 1.62, 0.42, 0.035, 'reed', 74)
         reed_bundle(0.5, 1.66, 0.38, 0.03, 'thatch', 82)
-    heap_of(0.86, 2.42, 0.14, 14, 'bone', 0.011, seed=2, h=0.01)
+    heap_of(0.86, 2.42, 0.14, 14, 'town-bone', 0.011, seed=2, h=0.01)
     with working():
         folk(fx - 0.02, fy - 0.56, 'talk', 's', wear='loin', who='early-elder')
         folk(fx + 0.55, fy + 0.18, 'squat', 'w', wear='loin', who='early-man')
@@ -580,10 +580,10 @@ def remedies(x, y, c, turn=0.0):
             rod((x + dx, y + dy, 0.02), (x + dx + 0.028, y + dy + 0.006, 0.02), 0.0125, 'white', n=10)
         for i in range(3):              # three splints wrapped in linen
             rod((x + 0.03, y - 0.1 + 0.022 * i, 0.016), (x + 0.2, y - 0.105 + 0.022 * i, 0.016), 0.0072, 'linen', n=6)
-        bowl(x - 0.18, y + 0.06, 0.032, 'potpale', 0.006, 'honey')
+        bowl(x - 0.18, y + 0.06, 0.032, 'potpale', 0.006, 'town-honey')
         bowl(x - 0.1, y + 0.075, 0.028, 'pot', 0.006, 'white')
         lathe(x - 0.02, y + 0.07, [(0.034, 0), (0.038, 0.01), (0.03, 0.012)], 'pot', 0.008, n=16)
-        ball(x - 0.02, y + 0.07, 0.026, 0.022, 'meat', ry=0.016, rz=0.01, n=10, rough=0.12)
+        ball(x - 0.02, y + 0.07, 0.026, 0.022, 'town-meat', ry=0.016, rz=0.01, n=10, rough=0.12)
         tall = ((0.07, 0.06, 0.55, 'potpale'), (0.115, 0.075, 0.5, 'potblack'), (0.155, 0.055, 0.6, 'limeplain'))
         for dx, dy, s, m in tall:
             jar(x + dx, y + dy, s, m, 0.006, 'linen')
@@ -835,11 +835,11 @@ def expedition_office():
         lathe(2.64, 1.06, [(0.03, 0), (0.052, 0.05), (0.055, 0.1), (0.03, 0.15)], 'potpale', n=14)
     # ore, slag, melting pots
     with item():
-        heap(0.38, 1.0, 0.13, 0.075, 'ore', rough=0.16, seed=4)
-        heap(0.36, 1.24, 0.075, 0.035, 'slag', rough=0.2, seed=5)
+        heap(0.38, 1.0, 0.13, 0.075, 'town-ore', rough=0.16, seed=4)
+        heap(0.36, 1.24, 0.075, 0.035, 'town-slag', rough=0.2, seed=5)
         for x, y in ((0.5, 1.22), (0.56, 1.15), (0.48, 1.31)):
             bowl(x, y, 0.024, 'clay')
-    heap_of(0.44, 1.02, 0.2, 18, ('ore', 'rock', 'ore'), 0.022, 1, 0.01)
+    heap_of(0.44, 1.02, 0.2, 18, ('town-ore', 'rock', 'town-ore'), 0.022, 1, 0.01)
     # the kitchen corner: hearth, bread moulds, beer jars, a small bin
     silo(0.36, 1.6, 0.11, 0.26, 'mudplain')
     hearth(0.72, 1.56, 0.065)
@@ -849,7 +849,7 @@ def expedition_office():
         for x, y in ((0.9, 1.66), (0.96, 1.6), (0.98, 1.69)):
             lathe(x, y, [(0.01, 0), (0.03, 0.04), (0.034, 0.09), (0.024, 0.125), (0.027, 0.135)], 'pot', n=12)
         for x, y in ((0.8, 0.9), (0.89, 0.93)):
-            lathe(x, y, [(0.018, 0), (0.042, 0.045), (0.046, 0.08), (0.05, 0.09), (0.04, 0.088)], 'blacktop', n=14)
+            lathe(x, y, [(0.018, 0), (0.042, 0.045), (0.046, 0.08), (0.05, 0.09), (0.04, 0.088)], 'town-blacktop', n=14)
     heap_of(1.27, 0.93, 0.09, 22, ('clay', 'muddark'), 0.011, 2)
     # what goes on the donkeys' backs, set out in pairs
     panniers(1.5, 1.2, 10)

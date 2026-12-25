@@ -62,8 +62,8 @@ def grown(fn):
                 me = o.data
                 p = np.empty(len(me.vertices) * 3, dtype=np.float32)
                 me.vertices.foreach_get('co', p)
-                if len(p) and p[2::3].min() < 0:
-                    p[2::3] = np.maximum(p[2::3], 0)
+                if len(p) and p[2::3].min() < 0.0008:
+                    p[2::3] = np.maximum(p[2::3], 0.0008)
                     me.vertices.foreach_set('co', p)
                     me.update()
     return rooted

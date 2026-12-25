@@ -9,7 +9,7 @@ import { Ids } from './ids';
 /** Acts that move, with the ground covered by one cycle in tiles; and acts on the spot, with their length in ms. */
 type Moves = Readonly<Record<string, number>>;
 
-const PERSON_MOVES: Moves = { walk: 0.28, run: 0.55, head: 0.24, shoulder: 0.25, hands: 0.25, lead: 0.26, drive: 0.27, wade: 0.22 };
+const PERSON_MOVES: Moves = { walk: 0.28, run: 0.55, head: 0.24, shoulder: 0.25, hands: 0.25, lead: 0.26, drive: 0.27, wade: 0.22, swim: 0.3 };
 const PERSON_STAYS = ['stand', 'talk', 'squat', 'sit', 'sleep', 'drink', 'eat', 'scoop', 'hoe', 'reap', 'sow', 'lift', 'lean', 'spin', 'grind', 'play', 'watch', 'alert', 'cut'];
 const CATTLE_MOVES: Moves = { walk: 0.36, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
 const BEAST_STAYS = ['stand', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];

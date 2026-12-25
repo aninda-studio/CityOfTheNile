@@ -69,6 +69,16 @@ def vaults():
         for p in patches:
             t = np.where(bare(gx, gy, *p), 2, t)
         return t
+    stage.mass(0.12, NORTH, 2.76, FRONT - NORTH, SPRING + 0.36)
+    if state() == 'site3':      # the vaults are laid last, ring upon ring from the north wall
+        with only('site'):
+            for (x, w, rise), y1 in zip(ROOMS, (1.52, 0.78)):
+                def laid(gx, gy, room=(x, w, rise), y1=y1):
+                    lean = y1 - 0.16 * (_hump(gx, room) - SPRING) / room[2]
+                    return np.where((gx > room[0] - 0.045) & (gx < room[0] + room[1] + 0.045) & (gy < lean), _hump(gx, room) - 0.012 - 0.007 * (np.sin(gy * 2 * math.pi / 0.032) > 0.5), -1)
+                terrain(x - 0.05, NORTH + 0.02, w + 0.1, y1, laid, own('vaultbare'), cell=0.013)
+                arch = [x - 0.03 + (w + 0.06) * i / 24 for i in range(25)]
+                tube([(px, y1 - 0.16 * (float(_hump(np.array(px), (x, w, rise))) - SPRING) / rise, float(_hump(np.array(px), (x, w, rise))) - 0.032) for px in arch], 0.021, own('vaultbare'), n=6)
     with core():
         terrain(0.124, NORTH - 0.012, 2.752, FRONT - NORTH - 0.03, height, [own('vaultold'), own('vaultnew'), own('vaultbare')], which=which, cell=0.013, name='vaults')
         for x, w, rise in ROOMS:

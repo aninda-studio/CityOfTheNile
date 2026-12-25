@@ -11,11 +11,13 @@ its shadow. The face has a true height at every point (worn rim, hollows, pits, 
 
 Nine parts: LEFT, RIGHT, TOP and BOTTOM points stay as they are, the middle stretches.
 """
+import sys
+
 import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 
-from common import SUN, chance, contrast, linear, luminance, noise, over, save, shrink, smooth
+from common import SUN, chance, contrast, linear, luminance, noise, over, save, shrink, smooth, thrown
 from pen import curve
 
 FINE = 4
@@ -27,12 +29,12 @@ LEFT = RIGHT = 60
 TOP, BOTTOM = 66, 48
 THICK = dict(bone=7, ebony=8, pale=4)
 
-# Corners (clockwise from upper left) moved by so much, how round each is, how far each side bows out, and where the hole is.
+# Corners (clockwise from upper left) moved by so much, how round each is, which of them is cut off straight, how far each side bows out, and where the hole is.
 SHAPES = {
-    'a': dict(move=[(1, 2), (-2, 0), (0, -1), (2, 1)], round=[13, 7, 10, 20], bow=[1.2, 0.6, -1.0, 0.8], hole=(25, 23)),
-    'b': dict(move=[(3, 0), (0, 3), (-4, 0), (0, -2)], round=[8, 12, 22, 6], bow=[-0.8, 1.0, 1.3, -0.6], hole=(-24, 25)),
-    'c': dict(move=[(0, 3), (-3, 1), (0, 1), (3, 0)], round=[18, 6, 8, 11], bow=[1.6, -0.5, 0.7, 1.0], hole=(27, 26)),
-    'd': dict(move=[(2, 1), (-1, 2), (-2, -2), (1, 0)], round=[6, 16, 7, 9], bow=[0.7, 0.9, -0.7, -0.9], hole=(-27, 24)),
+    'a': dict(move=[(1, 3), (-3, 0), (0, -1), (3, 1)], round=[13, 7, 10, 21], bow=[1.4, 0.6, -1.2, 0.8], hole=(25, 23)),
+    'b': dict(move=[(4, 0), (0, 4), (-5, 0), (0, -3)], round=[7, 12, 25, 6], bow=[-0.8, 1.0, 1.5, -0.6], hole=(-24, 26)),
+    'c': dict(move=[(0, 4), (-5, 1), (0, 1), (2, 0)], round=[19, 6, 7, 19], bow=[1.8, -0.5, 0.7, 0.4], hole=(27, 27), cut=3),
+    'd': dict(move=[(3, 0), (-1, 3), (-3, -3), (0, 0)], round=[6, 17, 15, 8], bow=[0.7, 0.9, -0.7, -1.1], hole=(-27, 25), cut=2),
 }
 
 
@@ -48,7 +50,8 @@ def slab(shape, w, h, H, W, rng):
         u, v = (a - b) / np.linalg.norm(a - b), (c - b) / np.linalg.norm(c - b)
         t = np.linspace(0, 1, 24)[:, None]
         p, q = b + u * r, b + v * r
-        bend = (1 - t) ** 2 * p + 2 * t * (1 - t) * (b * 0.86 + (p + q) * 0.07) + t**2 * q
+        point = (p + q) / 2 + (b - (p + q) / 2) * (0.24 if shape.get('cut') == i else 0.86)
+        bend = (1 - t) ** 2 * p + 2 * t * (1 - t) * point + t**2 * q
         line.append(bend)
         # The side to the next corner bows a little and is not smooth.
         d = corner[(i + 1) % 4]
@@ -56,7 +59,7 @@ def slab(shape, w, h, H, W, rng):
         e = d - (d - b) / np.linalg.norm(d - b) * r2
         n = np.array([v[1], -v[0]])
         s = np.linspace(0, 1, 160)[1:-1]
-        rough = 0.35 * noise(rng, 1, s.size, 0, 9, ('reflect', 'reflect'))[0] * np.sin(np.pi * s)
+        rough = 0.35 * noise(rng, 1, s.size, 0, 9)[0] * np.sin(np.pi * s)
         line.append(q + (e - q) * s[:, None] + n * (shape['bow'][i] * np.sin(np.pi * s) + rough)[:, None])
     poly = np.vstack(line) * FINE
     # Inside or outside: by even and odd crossings, row by row.
@@ -70,26 +73,25 @@ def slab(shape, w, h, H, W, rng):
 def bone(rng, H, W, pale):
     """Colour that is sent back, and height of the grain."""
     f = FINE
-    r = ('reflect', 'reflect')
     # Bone that has been scraped and rubbed is nearly smooth. Its canals show as short fine dashes along the slab, close together on the side
     # where the marrow was and few on the other; where one is cut open there is a pit.
     grain = noise(rng, H, W, 0.7 * f, 26 * f)
-    side = np.linspace(-1, 1, H)[:, None] * rng.choice([-1, 1]) + 0.5 * noise(rng, H, W, 12 * f, 30 * f, r)
+    side = np.linspace(-1, 1, H)[:, None] * rng.choice([-1, 1]) + 0.5 * noise(rng, H, W, 12 * f, 30 * f)
     canal = np.clip(noise(rng, H, W, 0.24 * f, 1.5 * f) - 2.05 + 0.42 * side, 0, 1.2)
-    pit = np.clip(noise(rng, H, W, 0.34 * f, 0.42 * f) - 2.75 + 0.45 * noise(rng, H, W, 6 * f, 9 * f, r), 0, 1.2)
+    pit = np.clip(noise(rng, H, W, 0.34 * f, 0.42 * f) - 2.75 + 0.45 * noise(rng, H, W, 6 * f, 9 * f), 0, 1.2)
     # Brown has come in from the edges and stands in clouds, as in the old plaques.
-    cloud = 0.7 * noise(rng, H, W, 7 * f, 13 * f, r) + 0.45 * noise(rng, H, W, 2.6 * f, 4 * f, r)
+    cloud = 0.7 * noise(rng, H, W, 7 * f, 13 * f) + 0.45 * noise(rng, H, W, 2.6 * f, 4 * f)
     # One or two fine cracks along the bone.
     crack = np.zeros((H, W))
     x = np.arange(W)
     for _ in range(rng.integers(1, 3)):
-        at = rng.uniform(0.38, 0.86) * H + 1.1 * f * noise(rng, 1, W, 0, 26 * f, r)[0] + 0.25 * f * noise(rng, 1, W, 0, 2 * f, r)[0]
+        at = rng.uniform(0.38, 0.86) * H + 1.1 * f * noise(rng, 1, W, 0, 26 * f)[0] + 0.25 * f * noise(rng, 1, W, 0, 2 * f)[0]
         mid, long = rng.uniform(0.1, 0.9) * W, rng.uniform(0.10, 0.22) * W
         crack += np.exp(-(((np.arange(H)[:, None] - at) / (0.26 * f)) ** 2)) * np.exp(-(((x - mid) / long) ** 4))
-    base = linear([222, 214, 195] if pale else [211, 199, 171])
-    k = np.array([0.55, 0.86, 1.42])
+    base = linear([224, 214, 195] if pale else [216, 200, 172])
+    k = np.array([0.50, 0.93, 1.50])
     much = 0.35 if pale else 1.0
-    dirt = much * (0.13 + 0.011 * grain + 0.085 * np.tanh(cloud) + 0.45 * canal + 0.60 * pit + 0.55 * crack)
+    dirt = much * (0.13 + 0.011 * grain + 0.105 * np.tanh(cloud) + 0.45 * canal + 0.60 * pit + 0.55 * crack)
     return base * np.exp(-np.maximum(dirt, 0)[..., None] * k), 0.02 * f * grain - much * f * (0.40 * canal + 0.8 * pit + 0.5 * crack)
 
 
@@ -127,7 +129,7 @@ def cord(way, radius, H, W, rng, fray=True):
     ridge = np.sin(np.pi * turn)
     r = 1 + 0.10 * (ridge - 0.6)
     cover = smooth(1.0, 0.72, np.abs(u) / r)
-    # A cylinder with ridges, lit from the upper left.
+    # A cylinder with ridges, lit by the sun of the map.
     nx = np.where(np.abs(u) < 1, u, np.sign(u))
     across = np.stack([-g[..., 1], g[..., 0]], -1)
     slope = np.cos(np.pi * turn) * 0.75
@@ -135,16 +137,11 @@ def cord(way, radius, H, W, rng, fray=True):
     z = np.sqrt(np.clip(1 - nx**2, 0.05, 1))
     lit = n[..., 0] * SUN[0] + n[..., 1] * SUN[1]
     lit = np.clip((0.70 * lit + 0.72 * z) / np.sqrt(1 + slope**2 * 0.6), 0, 2)
-    hair = 1 + 0.10 * noise(rng, *X.shape, 0.4 * FINE, 0.4 * FINE, ('reflect', 'reflect'))
+    hair = 1 + 0.10 * noise(rng, *X.shape, 0.4 * FINE, 0.4 * FINE)
     colour = linear([206, 186, 148]) * ((0.25 + 0.95 * lit) * (0.42 + 0.58 * ridge**0.7) * hair)[..., None]
     light, a = np.zeros((H, W, 3)), np.zeros((H, W))
     light[box], a[box] = np.clip(colour, 0, 1), cover
     return light, a
-
-
-def thrown(a, far, soft, dark):
-    """The shadow of a thing with cover a, thrown to the lower right."""
-    return dark * nd.shift(nd.gaussian_filter(a, soft * FINE, mode='constant'), (far * 0.95 * FINE, far * 0.75 * FINE), order=1, mode='constant')
 
 
 def label(kind, letter, size):
@@ -158,10 +155,10 @@ def label(kind, letter, size):
     stuff, low = (ebony if kind == 'ebony' else bone)(rng, H, W, pale)
 
     # The upper face: the rim worn round, more in some places than in others; a very shallow hollow; the grain.
-    worn = FINE * np.clip(3.4 + 1.3 * noise(rng, H, W, 14 * FINE, 14 * FINE, ('reflect', 'reflect')), 1.6, 7)
+    worn = FINE * np.clip(3.4 + 1.3 * noise(rng, H, W, 14 * FINE, 14 * FINE), 1.6, 7)
     t = np.clip(far / worn, 0, 1)
     top = 2.6 * FINE * np.sqrt(np.clip(1 - (1 - t) ** 2, 0, 1)) * (0.6 if pale else 1)
-    top += 0.55 * FINE * noise(rng, H, W, 15 * FINE, 30 * FINE, ('reflect', 'reflect'))
+    top += 0.55 * FINE * noise(rng, H, W, 15 * FINE, 30 * FINE)
     top += low
     face = smooth(-0.5 * FINE, 0.5 * FINE, far)
 
@@ -199,8 +196,8 @@ def label(kind, letter, size):
         half /= np.linalg.norm(half)
         face_light = face_light + (0.050 * np.clip(n @ half, 0, 1) ** 60 + 0.10 * np.clip(n @ half, 0, 1) ** 18 * rim)[..., None] * np.array([1, 0.93, 0.82])
     else:
-        grime = np.clip(0.8 + 0.6 * noise(rng, H, W, 10 * FINE, 10 * FINE, ('reflect', 'reflect')), 0, 2) * np.exp(-np.clip(far, 0, None) / (5 * FINE))
-        face_light = face_light * np.exp(-(0.05 if pale else 0.17) * grime[..., None] * np.array([0.6, 0.9, 1.4]))
+        grime = np.clip(0.8 + 0.6 * noise(rng, H, W, 10 * FINE, 10 * FINE), 0, 2) * np.exp(-np.clip(far, 0, None) / (5 * FINE))
+        face_light = face_light * np.exp(-(0.05 if pale else 0.22) * grime[..., None] * np.array([0.6, 0.9, 1.4]))
         half = l + np.array([0, 0, 1.0])
         half /= np.linalg.norm(half)
         face_light = face_light + (0.03 * np.clip(n @ half, 0, 1) ** 40)[..., None]
@@ -210,7 +207,7 @@ def label(kind, letter, size):
     for k in range(1, thick * FINE + 1):
         body = np.maximum(body, np.roll(face, k, 0))
     under = np.roll(far, thick * FINE, 0)
-    band = 0.50 + 0.05 * noise(rng, H, W, 1.0 * FINE, 9 * FINE, ('reflect', 'reflect'))
+    band = 0.56 + 0.05 * noise(rng, H, W, 1.0 * FINE, 9 * FINE)
     bottom = np.exp(-np.clip(under, 0, None) / (1.6 * FINE))
     side = stuff * (np.clip(band, 0.25, 0.8) * (1 - 0.45 * bottom))[..., None] * np.array([1.0, 0.94, 0.84])
     if kind == 'ebony':
@@ -219,16 +216,16 @@ def label(kind, letter, size):
 
     if not pale:
         # In the hole: its far wall in shade, its near wall catching some light, dark below.
-        wall = np.clip((yy - hy) / (6 * FINE) * 0.9 + (xx - hx) / (6 * FINE) * 0.5, 0, 1)
+        wall = np.clip(-(SUN[0] * (xx - hx) + SUN[1] * (yy - hy)) / (6 * FINE), 0, 1)
         pit = stuff * (0.05 + 0.30 * wall)[..., None]
         solid = solid * (1 - inhole)[..., None] + pit * inhole[..., None]
 
     # Shadows on the ground: one close under the slab, one thrown.
     a = body
     if pale:
-        ground = 1 - (1 - thrown(a, 1.4, 1.0, 0.30)) * (1 - thrown(a, 2.6, 2.2, 0.16))
+        ground = 1 - (1 - 0.26 * thrown(a, 1.5, 0.8, FINE)) * (1 - 0.20 * thrown(a, 1.9, 2.6, FINE))
     else:
-        ground = 1 - (1 - thrown(a, 1.8, 1.0, 0.45)) * (1 - thrown(a, 4.6, 2.6, 0.38))
+        ground = 1 - (1 - 0.42 * thrown(a, 1.8, 1.0, FINE)) * (1 - 0.48 * thrown(a, 2.0, 5.4, FINE))
     earth = np.broadcast_to(linear([26, 17, 10]), (H, W, 3))
     light, cover = earth, ground
 
@@ -247,7 +244,7 @@ def label(kind, letter, size):
     light, cover = over(solid, body, light, cover)
     if not pale:
         # The string darkens the slab where it lies on it, and goes down into the hole.
-        fall = thrown(af, 1.7, 0.8, 0.62) * body
+        fall = 0.62 * thrown(af, 0.8, 1.9, FINE) * body
         light = light * (1 - fall)[..., None]
         sink = 1 - 0.75 * smooth(hy - 2.5 * FINE, hy + 2.5 * FINE, yy)
         light, cover = over(tail, at, light, cover)
@@ -277,18 +274,22 @@ def string():
     save('string', shrink(lin * cover[..., None], FINE) / np.maximum(A, 1e-6)[..., None], A, quality=80)
 
 
-def make():
+def make(*kinds):
     lums = {}
     for kind, letters in dict(bone='abcd', ebony='abcd', pale='abc').items():
+        if kinds and kind not in kinds:
+            continue
         for letter in letters:
             for size in WIDTHS:
                 lums.setdefault(kind, []).append(label(kind, letter, size).ravel())
     string()
     ink, light = luminance([35, 27, 23]), luminance([240, 229, 202])
     for kind, words in (('bone', ink), ('pale', ink), ('ebony', light)):
+        if kind not in lums:
+            continue
         v = np.concatenate(lums[kind])
         print(f'label {kind}: luminance {v.min():.3f} to {v.max():.3f}, middle {np.median(v):.3f}; words {min(contrast(v.min(), words), contrast(v.max(), words)):.2f} at the worst point, {contrast(np.median(v), words):.2f} at the middle')
 
 
 if __name__ == '__main__':
-    make()
+    make(*sys.argv[1:])

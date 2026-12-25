@@ -77,6 +77,8 @@ export interface Wish {
   roam?: number;
   /** At least so far from the point asked about. */
   least?: number;
+  /** Only where the water will not be deeper in the next days than one can stand in, tiles. */
+  soon?: number;
 }
 
 const TURN = Math.PI / 2;
@@ -232,7 +234,7 @@ export class Places {
    */
   near(what: What, x: number, y: number, dice: Dice, wish: Wish): Spot | null {
     const { land } = this;
-    const { reach, by, room = 0, quiet = 0, roam = 0.4, least = 0 } = wish;
+    const { reach, by, room = 0, quiet = 0, roam = 0.4, least = 0, soon = 99 } = wish;
     const home = by ? this.ways.near(by, x, y) : null;
     const cx = Math.floor(x);
     const cy = Math.floor(y);
@@ -246,7 +248,7 @@ export class Places {
         for (let tx = cx - r; tx <= cx + r; tx += edge || r === 0 ? 1 : 2 * r) {
           if (tx < 0 || tx >= land.w) continue;
           const i = ty * land.w + tx;
-          if (land.quiet[i] < quiet || !this.fits(what, i)) continue;
+          if (land.quiet[i] < quiet || land.soon[i] > soon || !this.fits(what, i)) continue;
           const far = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
           if (far > reach || far < least) continue;
           const value = far * (1 - roam) + roam * reach * dice.roll();

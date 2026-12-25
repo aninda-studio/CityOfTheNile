@@ -307,6 +307,8 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
     } else if (g.ways.open(by, me.x - uy * far, me.y + ux * far)) {
       me.x -= uy * far;
       me.y += ux * far;
-    }
+    } else continue;
+    // A step to the side is a step too.
+    if (me.act.stride > 0) me.phase = (me.phase + far / (me.act.stride * me.size)) % 1;
   }
 }

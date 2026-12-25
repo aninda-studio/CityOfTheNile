@@ -45,15 +45,19 @@ def _hole(x, y, w, d, deep, m='gravel', ragged=0.02, slope=0.05, ramp=None):
         if ramp:
             along = (x + w - X if ramp[0] == 'e' else X - x) / ramp[1]
             z = np.where(inside > 0, np.maximum(z, -deep * np.clip(along, 0, 1) - 0.004), z)
-        return np.where(inside < 0, 0.006 + _wave(X, Y, 0.07, 5) * 0.004, z + _wave(X, Y, 0.09, 4) * 0.012 * (inside > 0.03))
+        lip = np.where(inside > -0.045 - 0.05 * np.abs(_wave(X, Y, 0.13, 6)), 0.007 + _wave(X, Y, 0.07, 5) * 0.004, -0.02)      # trodden edge, ragged
+        return np.where(inside < 0, lip, z + _wave(X, Y, 0.09, 4) * 0.012 * (inside > 0.03))
     with stage.paving():
-        dig([(x + 0.006, y + 0.006), (x + w - 0.006, y + 0.006), (x + w - 0.006, y + d - 0.006), (x + 0.006, y + d - 0.006)])
+        dig([(x - 0.016, y - 0.016), (x + w + 0.016, y - 0.016), (x + w + 0.016, y + d + 0.016), (x - 0.016, y + d + 0.016)])
         terrain(x - pad, y - pad, w + 2 * pad, d + 2 * pad, height, m, cell=0.018, pit=True)
 
 
 def _spoil(x, y, r, h, m='gravel', seed=1, squash=0.7, lumps=9):
     """Upcast beside a pit, with the bigger lumps that rolled to its foot."""
-    heap(x, y, r, h, m, rough=0.13, seed=seed, squash=squash, n=26)
+    def cone(X, Y):
+        t = np.hypot(X - x, (Y - y) / squash) / r + 0.16 * _wave(X, Y, 0.24, 70 + seed) + 0.05 * _wave(X, Y, 0.07, 71 + seed)
+        return h * np.clip(1.02 - t, -0.2, 1) * np.clip(1.5 - 0.5 * t, 0, 2) * 0.9 + 0.012 * _wave(X, Y, 0.06, 72 + seed) * (t < 0.95)
+    terrain(x - r * 1.25, y - r * squash * 1.25, r * 2.5, r * squash * 2.5, cone, m, cell=0.02)
     c = rng(f'spoil{seed}')
     for i in range(lumps):
         a = c.uniform(0, math.tau)
@@ -219,7 +223,7 @@ def _stores(k):
             rw, rd = (w - t) / nx - t * 0.4, (d - t) / ny - t * 0.4
             box(rx, ry, rw, rd, max(0.01, h * 0.86 * share), 'sandfill' if (i + j) % 3 else 'gravel', bevel=0.0)
             if 0.2 < share < 0.95:
-                heap(rx + rw / 2, ry + rd / 2, min(rw, rd) * 0.48, 0.06, 'sandfill', z=h * 0.86 * share, seed=i * 7 + j)
+                heap(rx + rw * 0.5, ry + rd * 0.45, min(rw, rd) * 0.62, 0.035, 'sandfill', z=h * 0.86 * share - 0.004, seed=i * 7 + j, rough=0.02)
 
 
 def _palace(k):
@@ -583,13 +587,17 @@ def _hill(X, Y):
     s = np.clip((side - 0.05) / (0.66 + 0.16 * big), 0, 1)
     z = z * (1 - (1 - s) ** 1.8) * (1.05 - 0.07 * X)
     round_ = np.hypot((X - 1.5) / 1.52, np.maximum(0, Y - 1.35) / 1.62) + 0.05 * big + 0.03 * mid
-    z = z * np.clip((1.0 - round_ ** 3) * 1.8, 0, 1) ** 0.8
+    z = z * np.clip((1.0 - round_ ** 3) * 1.6, 0, 1) ** 1.25
     gully = np.clip(_wave(X, Y * 0.25, 0.27, 24), -1, 0.2) * 0.13 * np.clip((Y - 0.9) * 2, 0, 1) * np.clip((2.6 - Y) * 1.5, 0, 1)
     z = z + gully * np.clip(z * 3, 0, 1)
     beds = 0.030 * np.sin(2 * math.pi * (z + 0.05 * big) / 0.21) * (0.4 + 0.9 * np.abs(big)) + 0.008 * np.sin(2 * math.pi * (z + 0.03 * mid) / 0.063)
     # upright joints break the ledges into blocks
     joint = np.abs(((X + Y * 0.35 + 0.10 * mid + 0.06 * fine) / 0.23) % 1 - 0.5)
     beds = beds - 0.045 * np.clip(1 - joint / 0.07, 0, 1) * np.clip((z - 0.45) * 3, 0, 1) * np.clip(big + 0.6, 0, 1)
+    # every block between two joints has slipped or weathered by its own amount
+    col, row = np.floor((X + Y * 0.35 + 0.10 * mid) / 0.23 + 0.5), np.floor((z + 0.05 * big) / 0.19 + 0.4 * fine)
+    slip = np.sin(col * 12.9898 + row * 78.233) * 43758.5453
+    beds = beds + 0.10 * (slip - np.floor(slip) - 0.55) * np.clip((z - 0.5) * 3, 0, 1)
     z = z + beds * np.clip((z - 0.3) * 4, 0, 1) + (0.034 * mid + 0.022 * fine) * np.clip(z * 8, 0, 1)
     rim = np.minimum(np.minimum(X, 3 - X), np.minimum(Y, 3 - Y))
     return np.where(rim < 0.02 + 0.02 * (fine + 1), -0.01, z - 0.012)
@@ -614,6 +622,9 @@ def _slope(k):
         level = np.full(np.shape(X), low)
         if 0 < cut < 1:             # it is taken down in steps, and the sides hang behind the middle
             level = level + 0.10 * (np.abs(X - mid) > half * 0.62) + 0.09 * ((X > mid) & (Y < FACE + 0.22))
+            for t in (west + 0.17, mid + 0.04, east - 0.19):     # trenches round the next blocks
+                level = level - 0.075 * ((np.abs(X - t) < 0.020) & (Y > FACE + 0.05) & (Y < FACE + 0.40))
+            level = level - 0.075 * ((np.abs(Y - FACE - 0.40) < 0.020) & (X > west + 0.16) & (X < east - 0.18))
         if 1 <= k < 2:              # a corner still to be taken away
             level = level + 0.17 * ((X > east - 0.30) & (Y > 1.62)) * (1 if k < 1.5 else 0.5)
         return inside, level
@@ -647,7 +658,7 @@ def _slope(k):
             tone = np.where(chips, 4, tone)
         if cut > 0:
             inside, level = cutting(X, Y)
-            tone = np.where(inside & (Z < level + 0.05), 5, tone)
+            tone = np.where(inside & (Z < level + 0.05) & (_hill(X, Y) > level + 0.03), 5, tone)
         if cut >= 1:
             tone = np.where((np.abs(X - 1.46 - 0.05 * np.sin(Y * 4)) < 0.18) & (Y > 1.95), 6, tone)
         return tone
@@ -705,9 +716,9 @@ def rock_tomb():
     at = lambda x, y: float(height(np.array([x]), np.array([y]))[0])  # noqa: E731
 
     # stones that lie about on the slope, thickest below the cliff
-    for i in range(60):
+    for i in range(110):
         x, y = c.uniform(0.2, 2.8), c.choice((c.uniform(1.75, 2.75), c.uniform(0.3, 1.0), c.uniform(1.9, 2.8)))
-        r = c.choice((0.02, 0.028, 0.035, 0.05, 0.075)) * c.uniform(0.8, 1.2)
+        r = c.choice((0.016, 0.02, 0.024, 0.03, 0.04, 0.055, 0.08)) * c.uniform(0.8, 1.2)
         if cut >= 1 and abs(x - 1.46) < 0.24 or west - 0.08 < x < east + 0.08 and FACE - 0.1 < y < 2.1:
             continue
         z = at(x, y)
@@ -729,10 +740,8 @@ def rock_tomb():
         rope_coil(1.62, 2.88, 0.045)
     else:
         _dressed(height, west, east, low, min(1.0, paint * 1.7))
-    if 0 < cut < 1:                 # trenches as wide as a man round the next block
-        for x in (west + 0.16, 1.5, east - 0.2):
-            box(x, FACE + 0.10, 0.026, 0.30, 0.004, 'dark', z=low + (0.105 if abs(x - 1.49) > 0.3 else 0.012), bevel=0)
-        ladder(west + 0.08, FACE + 0.62, max(0.1, 1.5 - low), lean=0.5, z=low - 0.02) if cut > 0.5 else None
+    if 0.5 < cut < 1:
+        ladder(west + 0.08, FACE + 0.62, max(0.1, 1.5 - low), lean=0.5, z=low - 0.02)
     door_w, door_h = 0.32, 0.50
     x0 = 1.46 - door_w / 2
     if 0 < bored < 1:               # the way in is opened under its lintel first and then taken down

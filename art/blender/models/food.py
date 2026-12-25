@@ -1395,16 +1395,16 @@ def pasture():
 # ---------------------------------------------------------------- date grove
 
 GROVES = (
-    # clumps from one root each: (x, y), then its trunks (dx, dy, height of the grown trunk, bears fruit)
-    (((0.62, 0.72), ((0, 0, 1.75, 1), (0.13, 0.08, 1.35, 1), (-0.10, 0.12, 1.05, 0))),
-     ((2.10, 0.62), ((0, 0, 1.60, 0), (0.12, 0.10, 1.90, 1), (-0.13, 0.05, 1.20, 1), (0.02, 0.17, 0.80, 1))),
-     ((1.30, 1.42), ((0, 0, 1.45, 1), (0.14, 0.04, 1.00, 1))),
-     ((2.48, 1.80), ((0, 0, 1.40, 1), (-0.10, 0.12, 0.72, 0))),
-     ((0.46, 2.00), ((0, 0, 1.15, 1),))),
-    (((1.52, 0.56), ((0, 0, 1.85, 1), (0.14, 0.06, 1.45, 1), (-0.12, 0.09, 1.60, 0), (0.05, 0.18, 0.85, 1))),
-     ((0.56, 1.10), ((0, 0, 1.50, 1), (0.12, 0.10, 1.10, 1), (-0.08, 0.13, 0.75, 0))),
-     ((2.52, 0.98), ((0, 0, 1.25, 1),)),
-     ((1.92, 1.86), ((0, 0, 1.55, 1), (0.13, 0.06, 1.15, 0), (-0.05, 0.15, 0.62, 1)))),
+    # clumps, each from one root: (x, y), then its trunks (dx, dy, height of the grown trunk, way it leans, how far, bears fruit)
+    (((0.58, 0.74), ((0, 0, 1.80, 200, .16, 1), (0.12, 0.05, 1.42, 350, .30, 0), (-0.06, 0.12, 1.00, 130, .34, 1))),
+     ((2.16, 0.66), ((0, 0, 1.95, 300, .14, 1), (0.13, 0.09, 1.50, 20, .34, 1), (-0.12, 0.06, 1.66, 185, .36, 0), (0.02, 0.16, 0.74, 95, .22, 0))),
+     ((1.34, 1.46), ((0, 0, 1.52, 240, .22, 1),)),
+     ((2.44, 1.92), ((0, 0, 1.34, 20, .20, 1), (-0.10, 0.10, 0.66, 170, .24, 0))),
+     ((0.44, 2.10), ((0, 0, 1.24, 215, .12, 1),))),
+    (((1.46, 0.60), ((0, 0, 1.92, 260, .12, 1), (0.13, 0.05, 1.50, 5, .36, 1), (-0.12, 0.08, 1.66, 190, .36, 0), (0.04, 0.17, 0.80, 80, .20, 1))),
+     ((0.50, 1.36), ((0, 0, 1.50, 215, .18, 1), (0.12, 0.08, 1.02, 40, .30, 1))),
+     ((2.50, 1.12), ((0, 0, 1.62, 330, .18, 1), (-0.09, 0.11, 0.92, 160, .26, 0))),
+     ((1.86, 2.04), ((0, 0, 1.62, 20, .16, 1), (-0.07, 0.12, 0.58, 150, .20, 0)))),
 )
 GROWN = {0.0: 0, 0.25: 1, 0.5: 2, 0.75: 3, 1.0: 4}
 
@@ -1425,6 +1425,39 @@ def frond(x, y, turn, long=0.55, m='leafdry', z=0.006):
     rod((x, y, z + 0.004), tuple(base[-1]), 0.006, m, r2=0.002, n=5)
 
 
+def palm_at(x, y, h, way, lean, n=0, **how):
+    """A palm that leans the way it is told (the kit's leans as chance will have it): finds the seed that does. Returns its top."""
+    want = math.radians(way)
+    seed = min(range(400 * n, 400 * n + 60), key=lambda k: abs(math.remainder(plants._chance(f'palm{x:.2f}{y:.2f}{k}').uniform(0, math.tau) - want, math.tau)))
+    palm(x, y, h, lean=lean, seed=seed, **how)
+    return x + lean * math.cos(want), y + lean * math.sin(want), h
+
+
+def fruit_bunches(x, y, z, seed=0, n=9):
+    """Heavy bunches of dates on arching yellow stalks, hanging out under the crown: some half ripe, some brown."""
+    if not stage.wanted():
+        return
+    c = chance(f'fruit{x:.2f}{y:.2f}{seed}')
+    for i in range(n):
+        a = i * 2.4 + c.uniform(-0.2, 0.2)
+        out, drop = c.uniform(0.20, 0.30), c.uniform(0.02, 0.12)
+        top = np.array([x + 0.03 * math.cos(a), y + 0.03 * math.sin(a), z + 0.01])
+        end = np.array([x + out * math.cos(a), y + out * math.sin(a), z - drop])
+        tube([tuple(top), tuple((top + end) / 2 + (0.02 * math.cos(a), 0.02 * math.sin(a), 0.075)), tuple(end)], 0.0045, 'datestalk', n=5)
+        m = 70
+        d = c.normal(0, 1, (m, 3))
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        p = end + d * (0.032, 0.032, 0.062) * c.uniform(0.55, 1.0, (m, 1)) - (0, 0, 0.045)
+        ripe = c.choice(('dates', 'datesgold', 'datesgold', 'datesred'))
+        for side in ((1.0, 0, 0), (0, 1.0, 0)):
+            plants.blades(p + (0, 0, 0.007), p - (0, 0, 0.008), np.tile(side, (m, 1)), 0.0115, ripe, fold=0.6, name='dates')
+
+
+custom('datestalk', base='#c79a3e', shade='#a87c2b', light='#dcb765', bump=0.1)
+custom('datesgold', base='#c48a38', shade='#a56d27', light='#dba858', bump=0.2)
+custom('datesred', base='#a84e24', shade='#873a18', light='#c26c3d', bump=0.2)
+
+
 @model('dateGrove', 3, 3, variants=2, steps=(0, 0.25, 0.5, 0.75, 1), uneven=0.5, site='own', margin=(0.8, 2.5, 1.9, 0.6))
 def date_grove():
     v, age = variant(), min(GROWN.items(), key=lambda kv: abs(kv[0] - growth()))[1]
@@ -1433,7 +1466,7 @@ def date_grove():
         with only('site'):
             k = 0
             for (x, y), trunks in clumps:
-                for dx, dy, h, _ in trunks[:2]:
+                for dx, dy, *_ in trunks[:2]:
                     px, py = x + dx * 3.2, y + dy * 3.0
                     if step == 0:
                         continue
@@ -1456,7 +1489,7 @@ def date_grove():
     with only('item' if age == 0 else 'solid'):
         n = 0
         for (x, y), trunks in clumps:
-            for i, (dx, dy, h, fruit) in enumerate(trunks):
+            for i, (dx, dy, h, way, lean, fruit) in enumerate(trunks):
                 n += 1
                 if age == 0:                        # single side shoots, set wide; what will be clumps grows from them later
                     if i < 2:
@@ -1470,9 +1503,11 @@ def date_grove():
                 if age == 1 and i > 1:
                     continue
                 spread = (0, 0.40, 0.56, 0.66, 0.70)[age] * c.uniform(0.92, 1.08) * (0.86 if h < 0.9 else 1)
-                away = math.atan2(dy, dx) if i else c.uniform(0, 6.28)
-                palm(x + dx * (1.6 if age == 1 else 1), y + dy * (1.6 if age == 1 else 1), max(0.07, h * grown), spread, fronds=(0, 20, 32, 40, 44)[age], fruit=bool(fruit) and age == 4,
-                     lean=0.10 + 0.05 * i + 0.02 * math.cos(away), seed=n, skirt=(0, 0, 0.3, 0.8, c.choice((0.3, 0.9, 1.3)))[age], r=0.034 * (0.9 if h < 1 else 1))
+                bears = bool(fruit) and age == 4
+                top = palm_at(x + dx * (1.6 if age == 1 else 1), y + dy * (1.6 if age == 1 else 1), max(0.07, h * grown), way, lean * (0, 0.15, 0.35, 0.7, 1)[age], n, spread=spread, fronds=(0, 18, 28, 34, 36)[age], fruit=False,
+                              skirt=0.12 if bears else (0, 0, 0.3, 0.8, 1.3)[age], r=0.034 * (0.9 if h < 1 else 1))
+                if bears:                           # the dead fronds are cut away under the crowns that bear
+                    fruit_bunches(*top, seed=n)
             if age >= 2:                            # young shoots round the foot, like a fountain of stiff leaves
                 for i in range(2 if age < 4 else 3):
                     a = c.uniform(0, 6.28)
@@ -1495,7 +1530,7 @@ def date_grove():
             frond(0.95, 1.95, 140, 0.55)
             frond(2.05, 1.40, 35, 0.5)
         if age <= 2:
-            jars([(1.55, 2.60), (1.67, 2.64)], 'pot', 1.05)
+            jars([(1.42, 2.66), (1.54, 2.70)], 'pot', 1.05)
         if age == 4:
             drying_floor(*((0.92, 2.52) if v == 0 else (1.42, 2.56)))
     with only('wreck'):                             # one thrown down by the water
@@ -1506,16 +1541,17 @@ def date_grove():
                 frond(1.75 + h, 2.40, -60 + 15 * i, 0.5, z=0.03)
     with working():
         if age <= 2:                                # the young ones are watered by hand
-            x, y = clumps[2][0]
-            folk(x - 0.24, y + 0.16, 'pour', 'e', holds='jar', wear='loin')
-            folk(1.86, 2.50, 'yoke', 'w', holds='jar', wear='loin')
+            folk(*((0.86, 2.42) if v == 0 else (2.28, 2.44)), 'pour', 'w', holds='jar', wear='loin')
+            folk(*((1.76, 2.30) if v == 0 else (1.10, 2.36)), 'yoke', 'w', holds='jar', wear='loin')
         elif age == 3:
-            folk(1.30 if v == 0 else 1.18, 2.50, 'bundle', 'e' if v == 0 else 'w', wear='loin')
-            folk(2.10, 2.42, 'shoulder', 's', holds='reeds', wear='loin')
+            folk(1.24 if v == 0 else 0.92, 2.56, 'bundle', 'e' if v == 0 else 'w', wear='loin')
+            folk(2.10 if v == 0 else 1.30, 2.62, 'shoulder', 's', holds='reeds', wear='loin')
         else:
-            x, y = (clumps[2][0] if v == 0 else clumps[3][0])
-            folk(x + 0.02, y + 0.09, 'climb', 'n', wear='loin', z=0.95)
-            folk(1.62 if v == 0 else 0.86, 2.36, 'head', 's' if v == 0 else 'w', holds='basket', woman=True)
+            (x, y), (_, _, h, way, lean, _) = clumps[2 if v == 0 else 3][0], clumps[2 if v == 0 else 3][1][0]
+            z = 0.50                                # up on the trunk, a rope round it and his back
+            off = lean * (0.35 * z / h + 0.65 * (z / h) ** 2)
+            folk(x + off * math.cos(math.radians(way)), y + off * math.sin(math.radians(way)) + 0.065, 'climb', 'n', wear='loin', z=z)
+            folk(1.70 if v == 0 else 0.72, 2.50, 'head', 's' if v == 0 else 'w', holds='basket', woman=True)
 
 
 def drying_floor(x, y):

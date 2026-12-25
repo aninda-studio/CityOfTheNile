@@ -127,12 +127,16 @@ export class Checks {
   /** Seconds that all together were watched. */
   watched = 0;
 
-  constructor(private readonly life: TownLife) {}
+  constructor(
+    private readonly life: TownLife,
+    /** How many examples of each oddity are told. */
+    private readonly most = 6,
+  ) {}
 
   private tell(what: Absurdity, me: Being, more = ''): void {
     const n = (this.found.get(what) ?? 0) + 1;
     this.found.set(what, n);
-    if (n > 6) return;
+    if (n > this.most) return;
     const { town } = this.life;
     const step = me.step ? `${me.step.do} ${me.step.why}` : 'nothing';
     this.examples.push(
@@ -204,7 +208,7 @@ export class Checks {
     const wall = ground === G.Closed && !me.door;
     was.wall = wall ? was.wall + dt : 0;
     if (wall && was.wall >= 0.3 && was.wall - dt < 0.3) this.tell('in a wall', me);
-    const deep = !me.door && kind.swims === 0 && kind.walker !== 'boat' && town.land.depthAt(me.x, me.y) > kind.wades + 0.06;
+    const deep = !me.door && me.actName !== "swim" && kind.walker !== 'boat' && town.land.depthAt(me.x, me.y) > kind.wades + (kind.flight ? 0.12 : 0.06);
     was.deep = deep ? was.deep + dt : 0;
     if (deep && was.deep >= 1 && was.deep - dt < 1) this.tell('in deep water', me, `${town.land.depthAt(me.x, me.y).toFixed(2)} deep`);
     this.company(me, was, dt);
@@ -277,7 +281,7 @@ export function watch(where: TownName | TestTown, wish: WatchWish, life: TownLif
   const { state, ctx } = town;
   const dt = wish.dt ?? 1 / 30;
   const view = wholeMap(state);
-  const checks = new Checks(life);
+  const checks = new Checks(life, Number(process.env.MOST ?? 6));
   life.update(state, ctx, view, 0);
   const diaries = (wish.whose?.(life) ?? []).map((who) => new Diary(life, who));
   life.town.diary = (me, step, ended) => {

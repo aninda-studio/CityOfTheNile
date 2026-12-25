@@ -332,10 +332,10 @@ def _carving(x, y, z, gold, part=1.0):
 def _pedestal(x):
     """A square block of granite on a bed of sandstone slabs, a narrow groove along one edge of its top."""
     with stage.paving():
-        slabs(('sandpale1', 'sandpale2', 'pave2'), x - 0.42, OY - 0.4, x + 0.42, OY + 0.42, 0, 0.2, 0.02, 'sandpale2', salt=f'bed{x}')
+        slabs(('sandpale1', 'sandpale2'), x - 0.42, OY - 0.4, x + 0.42, OY + 0.42, 0, 0.2, 0.02, 'sandpale2', salt=f'bed{x}')
     w = 0.52
     box(x - w / 2, OY - w / 2, w, w, BASE - 0.02, 'polished', z=0.02, bevel=0.008)
-    box(x - 0.19, OY + 0.175, 0.38, 0.02, 0.002, 'dark', z=BASE, bevel=0)
+    box(x - 0.16, OY + 0.19, 0.32, 0.009, 0.002, 'dark', z=BASE, bevel=0)
     stage.mass(x - w / 2, OY - w / 2, w, w, BASE, True)
 
 
@@ -365,7 +365,7 @@ def obelisks():
         if at > 0:
             _pedestal(a)
             with stage.paving():
-                slabs(('sandpale1', 'sandpale2', 'pave2'), b - 0.42, OY - 0.4, b + 0.42, OY + 0.05, 0, 0.2, 0.02, 'sandpale2')
+                slabs(('sandpale1', 'sandpale2'), b - 0.42, OY - 0.4, b + 0.42, OY + 0.05, 0, 0.2, 0.02, 'sandpale2')
             stock(1.75, 1.62, 5, (0.22, 0.16, 0.07), ('sandpale1', 'sandpale2'), 1)
         with item():
             tools(3.2, 1.7)
@@ -410,15 +410,20 @@ def obelisks():
             _shaft((a + 0.02, OY, BASE + 0.13), (math.cos(ang), 0, math.sin(ang)), (0, 1, 0), tone='pounded')
             for q in (-1, 1):       # ropes from its head back over the ramp
                 p = np.array((a + 0.02, OY, BASE + 0.13)) + np.array((math.cos(ang), 0, math.sin(ang))) * OH * 0.82
-                tube([tuple(p), (3.4, OY + q * 0.34, 1.0), (3.75, OY + q * 0.5, 0.05)], 0.0085, 'rope', n=5)
+                r = np.array((3.72, OY + q * 0.52 + 0.1, 0.22))
+                tube([tuple(p + (r - p) * t - np.array((0, 0, 0.35 * t * (1 - t)))) for t in (0, 0.25, 0.5, 0.75, 1)], 0.0085, 'rope', n=5)
         else:
             for dx in (0.0, 0.3):
                 rod((2.0 + dx, OY - 0.3, 0.9 - 0.4 * dx), (2.0 + dx, OY + 0.32, 0.9 - 0.4 * dx), 0.032, 'trunk')
     if at in (2.7, 3.0):            # the bank of bricks and earth is taken away again
         x = a if at == 2.7 else b
-        for i, (dx, dy, r, h) in enumerate(((0.55, 0.05, 0.42, 0.2), (0.95, 0.12, 0.34, 0.14), (0.62, 0.42, 0.24, 0.1)) if at == 2.7 else ((-0.62, 0.1, 0.4, 0.2), (0.6, 0.15, 0.3, 0.12), (-0.55, 0.5, 0.24, 0.09))):
-            heap(x + dx, OY + dy, r, h, 'mudfoot', rough=0.2, seed=i + 3)
-        rubble(x + (0.6 if at == 2.7 else -0.6), OY + 0.3, 0.42, 'mud', 26, 0.07)
+        side = 1 if at == 2.7 else -1
+        bank([(x + side * 1.5, OY + 0.02, 0.02), (x + side * 0.62, OY + 0.02, 0.2), (x + side * 0.42, OY + 0.02, 0.2)], 0.6, 'mud', 'mudfoot', batter=0.3, salt=f'left{at}')
+        st = Stones(('mud', 'mudplain', 'mudfoot'), f'cleared{at}')
+        for _ in range(150):
+            r, t = abs(chance.gauss(0, 0.3)), chance.uniform(0, math.tau)
+            st.block(x + side * 0.72 + r * 1.5 * math.cos(t), OY + 0.2 + r * 0.8 * math.sin(t), 0.02 if r > 0.3 else 0.19, 0.075, 0.04, 0.025, chance.uniform(0, 180), 0.004)
+        st.lay()
     if at in (3.35, 3.7):           # poles tied with cord about the shafts, for those who polish, carve and lay the metal on
         for i, x in enumerate(OX):
             if at == 3.35 and i == 1 or at == 3.7 and i == 0:

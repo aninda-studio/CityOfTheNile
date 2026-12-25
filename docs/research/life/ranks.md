@@ -219,11 +219,11 @@ All figures are **reckoned** from 1.1; they are good to about a third up or down
 
 #### Plain priest (*wab*, "the pure one"), m3-m8
 
-- **Known from:** the town register: 41 houses of 179 [5]; smallholders' lists: 12 plots in 100 [18]; Hepzefi's contracts, where each priest brings a white loaf and walks behind the statue with a light on New Year's night [24, §§ 555-556].
+- **Known from:** the town register: 41 houses of 179 [5]; smallholders' lists: 12 plots in 100 [18]; Hepzefi's contracts with the lay priests of his town, who each give a white loaf for his statue (m7) [24, §§ 555-556].
 - **From the air:** on duty shaven, white kilt, barefoot; off duty a farmer or craftsman with cropped hair. Body: `priest` on duty; `man` off duty.
 - **Company:** in files of two, four or eight under the pole of the god's boat; else one of a gang that serves one month in turn (day-and-year.md 1.12).
 - **Day on duty:** day-and-year.md 1.12. **Day off duty:** his own field, bench or boat; a few men a town have no other trade [guess].
-- **At night, m7:** hour-priests watch the stars; a file with lamps on New Year's night [24, §§ 555-556, inferred].
+- **At night, m7:** on the evening before New Year's Day, and again on the night of the Wag-feast 17 days later, they walk in file with lights behind the priest of the dead, from the **temple** to the lower steps of the great man's tomb in the **cemetery** [24, §§ 562-564, 573-577].
 
 #### Priestess and chantress (*hemet-netjer*; from m8 *shemayt*, "singer of Amun"), m4-m8
 
@@ -238,7 +238,7 @@ All figures are **reckoned** from 1.1; they are good to about a third up or down
 
 - **Known from:** people-animals.md, "scribeWork"; his hours: day-and-year.md 1.11. One house in fourteen in a town of offices (m8) [5]; not more than one person in a hundred can read [31].
 - **Ranks among them:** scribe of the granary, of the temple, of the altar, of the army, of the cattle [24, § 550] [5]; the village scribe may read poorly and is still the first man of the lane [32].
-- **From the air:** the cleanest white kilt in the crowd, a roll or palette under the arm; **always beside something that is being counted**. m7: long skirt to the shin and hair to the shoulder; four sit in a row on the ground to judge or count [28, pl. XXX] SEEN. Body: `official`; young ones `man`.
+- **From the air:** the cleanest white kilt in the crowd, a roll or palette under the arm; **always beside something that is being counted**. **m4:** the great scribe Hesy (exactly m4) goes barefoot in a short kilt, hair to the shoulder or in short curls, with staff and sceptre, and carries his own writing kit, palette, pen-case and bag on a cord, over the shoulder [51, pls XXIX-XXXI] SEEN. **m7:** long skirt to the shin and hair to the shoulder; four sit in a row on the ground to judge or count [28, pl. XXX] SEEN. Body: `official`; young ones `man`.
 - **Company:** a boy with box and water; two scribes count the same heap and compare [inferred from 28].
 - **Who comes to him:** people who cannot write ask him or a friend for a letter [31]: they squat before him, speak, and he writes.
 - **Orders:** measurers, donkey drivers, porters. **Obeys:** steward, overseer or mayor; he stands when they come. "There is no calling that is without a director except the scribe" [39, pp. 67-72] is the boast of a school text.
@@ -256,6 +256,93 @@ All figures are **reckoned** from 1.1; they are good to about a third up or down
 - **From the air:** like a scribe, with a small chest or a bag on a strap and no staff; behind him the person who fetched him, walking fast. Mark: the chest; everybody makes way. Body: `official`.
 - **He goes to the sick.** 1 is fetched from his door, by a child or a servant. 2 kneels beside the mat in the front room or in the shade; a lector priest or a neighbour woman beside him. 3 mixes and grinds at home in the afternoon. 4 walks round the great work once a day: cuts, crushed fingers, broken arms, splints [who-they-were.md 1.5, inferred]. 5 is paid in bread, a jar, cloth.
 - **How many:** one, and only in a town with a court or a great work; for all others there is a neighbour with a remedy.
+
+### 2.6 The great house: steward and servants
+
+The great house is shown best by the officers of Khnumhotep II (exactly m7), each named in his tomb: steward, overseers of the farmyard, the inner chamber, the warehouse, the hall, the fishermen, the bakehouse, the huntsmen, the washermen, the accounts and the treasures; packer, food-provider, baker, maid house-messenger, nurse, gardener, captain of the host [28]. In the game a home of rank 4 has the steward, two to four servants and a door-keeper; rank 5 all of them.
+
+#### Household steward (*imy-ra per*), m4-m8
+
+- **Known from:** Amenemhet, steward of the vizier User (exactly m8) [52]; Beni Hasan [28].
+- **What he does:** keeps count of his lord's serfs, fields, corn and metal, and watches his building work [52, p. 8]. The post runs in families: he took it over from his wife's father [52, p. 8].
+- **From the air:** like his master, one step poorer: long skirt, short staff, a roll; m7: hair to the shoulder, one hand on the opposite shoulder when his lord looks at him [28] SEEN. Body: `official`.
+- **Day:** 1 gives the servants their work and the grain for the day at the back door. 2 to the **granary**: the seal, the measure, the scribe. 3 to the fields or the weavers. 4 reports to the lord, standing. 5 pays out bread and beer at the **bakery** or storeroom. 6 locks up.
+- **Orders:** all servants, tenants, hired hands. **Obeys:** lord **and** lady of the house. **How many:** one in each home of rank 4-5.
+
+#### House servant, man (*hery-per*, *wedpu*) and woman (*webat*, *hemet*), m3-m8
+
+- **Known from:** Paheri's feast (exactly m8): servants with bowl and jar go from guest to guest, urge them to drink and joke with them [9]; the attendants round the carrying chairs (m4-m6) [15].
+- **From the air:** plain short wrap or plain tube dress; hair cropped or tied up in a cloth; **always carrying**: bowl, ewer and basin, linen chest, sack, tray on the head. Mark: the load, and that they come out of a side door. Bodies: `man`, `workwoman`, `girl`.
+- **Company:** one behind the other; the woman servant with the mistress, one pace behind.
+- **Day:** 1 up first: water, fire. 2 grinds; sweeps the court. 3 to the **river** with jars; to the neighbour with a dish. 4 serves at noon; fans. 5 washes cloths, runs messages. 6 pours, holds the lamp; eats what is left; sleeps by the door.
+- **Free or not?** From outside one cannot tell. Free servants, dependants and, in m7-m8, bondswomen did the same work in the same dress (who-they-were.md 6).
+
+#### Nurse (*menat*) and tutor, m4-m8
+
+- **Known from:** three nurses of Paheri, named, seated among his kinswomen at his feast (exactly m8) [9]; a nurse among Khnumhotep's household (exactly m7) [28].
+- **From the air:** a well-dressed woman with somebody else's child on her hip or in a sling; body `lady` in rank 5, `woman` in rank 4. The tutor is a man of rank with the child on his lap [9].
+- **Day:** 1 feeds and washes the child. 2 sits with it in the shaded court. 3 walks it to the gate and back at evening, a girl with a fan or a jar behind. 4 sleeps beside it.
+- **Standing:** high: she is called "his nurse" by name in the tomb of a grown man and is his guest [9].
+
+#### Door-keeper (*iry-aa*), m4-m8
+
+- **Known from:** the weaver who bribes him with bread to be let out into the light (m7) [39, pp. 67-72]; a door-keeper with a withered leg, leaning on his staff, on his own stela (after m8) [44]. So it is a post for an old or lame man.
+- **From the air:** sits on a block or a mat at the same door all day, a stick across his knees. Body: `elder`.
+- **Day:** 1 draws the bolt. 2 asks the errand, goes in to announce, comes back. 3 sends the pedlar round to the side. 4 sleeps at noon across the threshold. 5 bolts and seals.
+- **How many:** one at each home of rank 5, temple, weaving shed and great store.
+
+#### Fan-bearer, sunshade-bearer, sandal-bearer, m3-m8
+
+- **Known from:** two fan-bearers behind and a sandal-bearer with sandals and water-jar beside the first king (m3) [45] SEEN; 69 carrying-chair scenes (m4-m6) [15]; Paheri's men with stool, sandals and bag (m8) [9]; the shore procession (m8) [27] SEEN.
+- **What they hold:** m3: a leaf-shaped fan on a pole taller than a man. m4-m6: a square cloth on crossed struts on a long pole, held before or behind, in 11 tombs, nearly all of the end of the time (m6); fans in 4 tombs, always at the rear, sometimes by women [15]. m8: round leaf-shaped fans on long poles, only behind king and god [27].
+- **Company:** one pace behind the master and to the sunny side; the sandal-bearer (in 8 tombs [15]) walks among the rear men with the staff, a sack and a chest; **no one carries food in these scenes** [15].
+- **Bodies:** `man`, `boy`; fan of m8 `priest` or `man`.
+
+#### Chair-bearer, m4-m6 (m3 and m7 only for a king or a god's image)
+
+- **The chair:** two long poles on the shoulders of the men before and behind; the oldest picture has 12 bearers, the usual number is about 20, from 4 to 36; the only text that gives a number says ten [15, pp. 199-200]. For a mayor in the game: **four to eight** [guess]; for a king: twelve or more.
+- **From the air:** narrow loincloth or short kilt, all in step, no staff; an overseer beside them with a stick [15]. They sing: "It is better full than empty" (who-they-were.md 4.2). Body: `strips` or `worker`.
+- **Also:** in three tombs the chair hangs between two donkeys [15]. In 12 scenes a dwarf walks beside, eight times leading a dog or a monkey [15].
+- **In m7-m8 officials walk, sit on a stool that is carried behind them, or (m8) drive a chariot** [9].
+
+### 2.7 Boats
+
+#### Ship's captain (*nefu*, *imy-ra depet*), m2-m8
+
+- **Known from:** the ships of Punt (m8) [25, §§ 252-266]; the tale of the shipwrecked sailor (m7): 120 men in one sea-going ship [39]; Paheri's grandfather, chief of sailors (just before m8) [9].
+- **From the air:** stands at the bow with a long pole or at the stern by the steering oar; short kilt, short staff. Mark: the one who stands still on a moving boat. Body: `official` for a state ship, `strips` for a river boat.
+- **Day:** 1 sounds the depth at the bow. 2 calls the stroke. 3 at the **dock** leaps ashore, has the mallet struck and the post driven in, thanks the god. 4 goes with the scribe through the cargo. 5 burns a little incense on deck. 6 sleeps on board.
+- **Orders:** crew and porters. **Obeys:** owner, overseer or king's envoy.
+
+#### Crew, m2-m8
+
+- **Known from:** as above; "Look to your feet, ye people! The load is very heavy!" (m8) [25, § 264].
+- **From the air:** belt with hanging strips or a narrow loincloth, wet and shiny; m8 also the leather net. Always several, doing one thing together. Bodies: `strips`, `worker`, m8 `net`.
+- **How many:** ferry 1-2; fishing boat 2-4; cargo boat 4-10; state ship 20-40; sea-going ship up to 120 (tale) [39]. Other numbers: town-boats.md or [guess].
+- **Day:** 1 bail, wash the deck. 2 row or pole; sail up-river with the north wind. 3 carry sacks and jars down the plank. 4 swim, wash, sit in the shade of the sail. 5 home with a bundle, or a fire on the bank. Homecoming: "every one embraceth his fellow" [39, p. 30].
+
+### 2.8 Workshops
+
+#### Master craftsman and his hands, m2-m8
+
+- **Known from:** the tombs of the workers at Giza (m5): 43 decorated tombs of artisans on the upper slope, about 60 head workmen's and 600 workers' tombs on the lower [22]; the feast that Amenemhet gives the men who made his tomb: his son who directed the work, the outline-draughtsman Ahmose, the sculptor, with white bands round their heads (exactly m8) [52, pp. 36-37]; Rekhmire's workshops (just after m8) [11].
+- **The ladder of a shop:** overseer (a scribe or steward who comes and goes) - master - 2 to 6 hands - 1 or 2 boys, mostly his own sons. A boy is "under the arm of" his master and calls him "father" or "lord" [50].
+- **From the air:** the master sits on a low stool or stands and points; the hands squat in a row, all facing one way; the boy fetches water, charcoal, clay. The master's kilt is clean. Bodies: master `elder` or `official`; hands `man`, `worker`; boy `boy`.
+- **Standing:** a good one has a tomb with his name, wife and children (m5) [22] and is thanked at a feast (m8) [52]. Khety's mockery of the trades [39, pp. 67-72] is a scribe's joke, not a census.
+- **Obeys:** in m4-m5 the overseer of works; in m8 the temple's or the vizier's overseer; metal is weighed out and back [11].
+
+| Craft | Who (m = men, w = women) | Hands in one shop | Mark from the air | Best body |
+|---|---|---|---|---|
+| Potter | m; in m1 every house, probably w [guess] | 1 master, 2 hands, 1 boy | clay-grey to the elbow, kiln smoke | `worker` |
+| Weaver, spinner | **w only in m4-m7**; m and w from m8 [who-they-were.md 2.1, 2.2] | 1 head woman, 3-8 | women in a row on the ground at a loom pegged flat; from m8 men at an upright loom | `workwoman`, `woman` |
+| Coppersmith | m | 1 master, 3-6 | two to six men round one fire, with blow-pipes (m4-m7), foot bellows (m8) | `worker` |
+| Goldsmith | m; dwarfs too in m4-m6 pictures [15] | 1 master, 2 | low table, a scale, a scribe standing by | `man` |
+| Carpenter, boat-builder | m | 1 master, 2-5 | pull-saw, plank lashed to a post, adze | `man` |
+| Sandal-maker, leather-worker | m; "beggeth ever" (m7 joke) [39] | 1, 1 boy | three-legged stool, sandals hung on the wall | `man` |
+| Papyrus-maker | m [guess] | 1 master, 2 | wet strips laid out, beating | `man` |
+| Sculptor, outline-painter | m; attested by name [52] | 1 master, 1-2 | a grid of red lines, one man on a scaffold | `man`, `official` |
+| Baker, brewer | baking for pay m and w; brewing m, w straining [who-they-were.md 2.1] | 1 overseer, 4 | flour-white, tray on the head, smoke | `worker`, `workwoman` |
+| Quarryman, stone-worker | m | gangs of 10 under 1 head man [22, inferred] | white dust, hammering in time | `worker` |
 
 ## Sources
 
@@ -311,6 +398,8 @@ All opened 25 December 2026 and read at the places named. PRB = peer-reviewed ar
 48. E. Naville, *The Temple of Deir el Bahari: Introductory Memoir*, Egypt Exploration Fund, London, 1894, pp. 22-25, https://archive.org/details/deirelbahari0000edou. TOMB (temple; exactly m8; its judgements on foreign peoples are of its time and are not repeated).
 49. D. Sweeney, "Sex and Gender", *UCLA Encyclopedia of Egyptology*, 2011, https://journalpub.escholarship.org/nelc_uee/article/4013/galley/2590/download. PRB.
 50. N. Lazaridis, "Education and Apprenticeship", *UCLA Encyclopedia of Egyptology*, 2010, https://journalpub.escholarship.org/nelc_uee/article/3998/galley/2574/download. PRB.
+51. J. E. Quibell, *Excavations at Saqqara (1911-12): The Tomb of Hesy*, Cairo, 1913, pls XXIX-XXXI, https://archive.org/details/cu31924028671299. TOMB (reign of Djoser, exactly m4).
+52. N. de G. Davies and A. H. Gardiner, *The Tomb of Amenemhet (No. 82)*, Egypt Exploration Fund, London, 1915, pp. 7-8 and 34-37, https://archive.org/details/TheTombOfAmenemhtNo82AlanH.GardinerNinaDeGarrisDaviesLondonEgyptExplorationFund1915. TOMB (year 28 of Thutmose III, exactly m8).
 
 ## Not found
 

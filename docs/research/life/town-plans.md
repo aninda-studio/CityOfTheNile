@@ -9,6 +9,33 @@ For the makers of the map, the starting towns, the building rules and the hints.
 
 ## 2. Mission by mission
 
+### m1. A village by the river in northern Egypt, c. 4500 BC
+
+**What we have.** Merimde Beni Salama at the south-western edge of the Delta (c. 4750-4250 BC [44]; its last, densest layer is the age of m1). Beside it Tell el-Samara, on a sand hill in the Delta plain (c. 4500-4000 BC); El-Omari, near Helwan (c. 4600-4400 BC [45]); and the camps on the Faiyum lake. No good plan of Merimde could be opened; the plan of Tell el-Samara is SEEN: [48], fig. 8, measured.
+
+| What | Evidence |
+|---|---|
+| Place | Two kinds. **Edge of the desert:** Merimde on a low sandy rise, 3 m above today's fields, beside a river arm [46]; El-Omari on a gravel terrace at the mouth of a dry valley [46]. **Hill in the plain:** Samara on the upper slope of a sand hill, out of the flood but as near the flooded fields as could be [48] |
+| Size | Merimde: 18 ha [46]; newer estimates 25 to 50-60 ha, but the place moved about and not all of it was lived in at one time [48]. The often-printed 16,000 people [46] need every spot full at once: do not use |
+| Closeness | Early: "sparsely scattered dwelling-groups, or little farmsteads". Late: a "large closed village", so close that the houses kept the blown sand out [46] |
+| Ways | Late Merimde: "ragged rows" of houses on both sides of what seem to be "winding streets" [46]; no width is given |
+| Wall | None [46] |
+| Homes, light | Oval huts of posts with wickerwork or reeds and mud, some with a post in the middle, one with a partition [46]. Most homes of the late village too were of this light kind [48] |
+| Homes, mud | Oval, 1.5-3.2 m across, sunk 45 cm into the ground, wall of mud rings or clods with straw more than 90 cm high, roof of mats or reeds, a leg bone of a hippopotamus as a step inside the wall [46]. Few, and not typical [48] |
+| Shelters | Horseshoe-shaped, **open to the south-east, back to the strong west wind** [46] |
+| El-Omari | More than a hundred round hollows of huts, many cut into one another; hearth in the middle; walls lined with matting and clay [46] |
+| In and by the hut | Hearth with pairs of clay cones as pot rests, a water jar sunk in the floor, a mud-lined mortar. Light shelters by the house serve as kitchen and workshop [46] |
+| Fences | Bundles of reeds tied to cross-bundles, for small beasts and for grain (Merimde, El-Omari) [46]; at Samara a fence trench more than 4 m long, running north-south [48] |
+| Grain | Merimde: baskets coated with clay in pits, or big jars 90 cm high sunk to the mouth, **each beside its own home** [46]. Samara: straight-sided pits 0.8-1 m across, mostly 50-70 cm deep; 13 of them, and some 40 shallow rubbish pits, on 650 m² of dug ground, not all of one time [48]. Faiyum: **pits in groups on higher ground, shared by all**, one group about 800 m from the camp [46][47] |
+| One household | Samara: hut pit 2 x 1.5 m, 40 cm deep, posts in the corners; store pits in a row beside it; all on about 6 x 5 m (1.3 x 1.1 tiles) [48, measured] |
+| Work | At the hut. A flint-knappers' place on the outskirts of El-Omari. Round matted hollows up to 4 m across, perhaps threshing floors, among the huts [46] |
+| Beasts | Pigs "particularly numerous", cattle, sheep, dogs [46]; pigs and fish lead at Samara [48]; sheep and goats lead in the Faiyum [48] |
+| Dead | Between and beside the huts, in shallow oval pits, singly or a few together; no burial ground [46]. Small children also in rubbish pits [44] |
+| Boats | A clay model of a boat, pointed at both ends, lay in the village rubbish: "definite evidence" that they had boats [46] |
+
+- **The Faiyum camps** (c. 4650-4350 BC) lay on the north shore, in the lee of low rocks near an inlet: 200-300 hearths, no post holes, no sure trace of a house. [46][47]
+- **Building this village.** [inferred] One 2 x 2 plot = one household: one small hut, one shelter open to the south-east, a hearth, two or three pits, a sunk jar, a reed fence. Leave free ground of one plot or more between households at first; let the gaps close with the years.
+
 ### m2. Nekhen (Hierakonpolis), c. 3500 BC
 
 Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at the turn from a wide, loose town to a small, dense one.
@@ -212,7 +239,7 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 ### How a town grows by itself
 
 1. **It starts on what stays dry:** a rise, the river bank, an island, the edge of the desert. [1][35][36]
-2. **First loose, then dense.** Nekhen shrank from 32-37 ha of scattered homes to 5-7 ha of close ones within a century or two; the ground of the burnt house was built over with shared walls a hundred years later. [1]
+2. **First loose, then dense.** Merimde went from scattered "little farmsteads" to a "large closed village" [46]. Nekhen shrank from 32-37 ha of scattered homes to 5-7 ha of close ones from c. 3500/3400 BC on; the ground of the burnt house was built over with shared walls a hundred years later. [1]
 3. **Then it spreads** over whatever lay outside: gardens and light huts (Dendera), old graves (Edfu, Elephantine, Avaris), its own rubbish (Edfu). [3][13][29][30][31] There is no master plan: homes, yards and ovens come "in an arbitrary manner". [13]
 4. **Homes are cut up and joined.** A house usually passed to one son; others were divided [28]. The great houses of Lahun ended as tenements, with new doors knocked through the walls [7].
 5. **Homes creep into the street.** At Dendera yards and sheds push out into it [31]; at Giza broad streets were narrowed to 2 m [2]; at Elephantine the house corners at busy crossings had to be built round [3].
@@ -236,33 +263,33 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 
 - **The wall comes first,** a square or a long rectangle, with one gate or two. Inside, straight streets and rows of like homes, back to back. (Lahun, Wah-sut, Ezbet Rushdi, F/I, Qasr es-Sagha, both workers' villages: sections m7 and m8.)
 - **Everything is a round number of cubits:** lanes 5 (2.6 m), streets 10 (5.2 m), small homes 15 x 15, great houses 80 x 115, a town square of the plan 100 x 100. [2][4][6]
-- **Rank is the size of the plot,** in fixed steps: 1 to 4 at Wah-sut, about 1 to 40 at Lahun [6][10]. The great stand on the higher ground or along the north side, where the breeze comes in [6][11]. But the smallest homes may stand right beside them [6].
-- **Streets are blind at one end** and open on one main way, so that one man at a gate sees everybody. [2][6]
+- **Rank is the size of the plot,** in fixed steps: at Lahun the great house has about 40 times the ground of the usual home [6][7, inferred]; at Wah-sut there are small homes, homes four times as large, and one mayor's house five times as large again [10][11]. The great stand on the higher ground or along the north side, where the breeze comes in [6][11]. But the smallest homes may stand right beside them [6].
+- **Streets are blind at one end** and open on one main way, so that one man at a gate sees everybody. [2][6, inferred]
 - **No square and no market place** is planned anywhere; the open ground is in the courts. [16, for Amarna; inferred for the others from their plans]
 - **Within a generation or two life bends the grid:** rooms divided, doors moved, bins and ovens in the lanes, waste in dead passages. [2][7][10]
 - **Who gets a grid:** pyramid builders, priests of a king's tomb, settlers, soldiers, tomb cutters. Common farming villages never; they are "almost invisible" to the archaeologist, and these state towns must not be taken for them. [38]
 
 ## 4. What stood between the houses
 
-For Contract 5, "the town's fabric" (`docs/design/notes/living-town.md`). "Yes" = dug up; "likely" = only pictures, or other places and times, or inferred.
+For Contract 5, "the town's fabric" (`docs/design/notes/living-town.md`). "Yes" = dug up; "likely" = known only from pictures, other places or other times, or inferred.
 
 | Kind | Attested? | Where and when | What the find says to the modeller |
 |---|---|---|---|
-| `yard` | Yes, m2-m8 | Reed-fenced yards at Nekhen, c. 3600 BC [1]; Edfu, c. 2300-2100 BC [31]; Dendera [31]; Ezbet Rushdi, strips 5 m wide behind the homes [12] | Edfu: mud wall one brick (15 cm) thick, yards built against one another. Most work of the house was done here |
+| `yard` | Yes, m2-m8 | Reed-fenced yards at Nekhen, c. 3650 BC [1]; Edfu, c. 2300-2100 BC [31]; Dendera [31]; Ezbet Rushdi, strips 5 m wide behind the homes [12] | Edfu: mud wall one brick (15 cm) thick, yards built against one another. Most work of the house was done here |
 | `oven` | Yes, m3-m8 | Buto [26]; Edfu yards [31]; Elephantine, a room of its own in the north-west corner of the court [5]; Amarna village, in front or back rooms and even in chapels [39] | In a corner, against a wall, often inside the house or its court; ash all round. Open fires 1.5 m across in shared kitchens [5]. Hearths, not ovens, in m1 and m2 |
-| `pen` | Yes, m4-m8 | Pig pen at Dendera, 3rd Dynasty: light brick walls, hoofprints in the mud, a feeder [32]; goats led through the court into a back room at Elephantine, c. 1800 BC [5]; about 40 x 50 m of sties outside the east wall of the Amarna village [39]; cattle yard 35 x 31 m at Giza [20] | **Add pigs.** Amarna sty: a court, one corner shut off by a low curved wall, a narrow door with a stick across it, a stone trough. Rounded corners in the cattle yard |
-| `bins` | Yes, m2-m8, all ranks | Edfu's poorest yards [31]; many small homes at Lahun, often two in a room [8]; Khentkawes town [22]; Amarna [39] | Round, 1-2 m wide, walls of brick on edge, domed; on a bed of ash against weevils. Poorest kind: a big jar turned upside down with a hole in its foot [31] |
-| `shade` | Likely | Baking court at Elephantine, a third of it roofed on wooden posts 3.2 m high [5]; reed shelter on a roof in the excavators' drawing of Amarna [39] | Against a wall or on a roof. Free-standing in the street: [guess] |
+| `pen` | Yes, m1-m8 | Small enclosures of reed bundles at Merimde, m1 [46]; pig pen at Dendera, 2nd or 3rd Dynasty: light brick walls, hoofprints in the mud floor, a feeder [31][32]; goats led through the court into a back room at Elephantine, c. 1800 BC [5]; about 40 x 50 m of sties outside the east wall of the Amarna village [39]; cattle yard 35 x 31 m at Giza [20] | **Add pigs.** Amarna sty: a court, one corner shut off by a low curved wall, a narrow door with a stick across it, a stone trough. Rounded corners in the cattle yard |
+| `bins` | Yes, m1-m8, all ranks | m1: basket-lined pits and big jars sunk to the mouth, beside each hut [46][48]; m2: a round bin 1.5 m across beside a brewery at Nekhen [1]; m3: bins 1.5-3 m across in courts and even in a passage [1]; Edfu's poorest yards [31]; many small homes at Lahun, often two in a room [8]; Khentkawes town [22]; Amarna [39] | From m3 on: round, 1-2 m wide, **cone-shaped**, wall of one brick on edge (13-15 cm), mud plaster inside and out [8]; on a bed of ash against weevils [22]. Poorest kind: a big jar turned upside down with a hole in its foot [31] |
+| `shade` | Yes in m1, likely later | Horseshoe-shaped shelters, open to the south-east, beside the huts of Merimde [46]; baking court at Elephantine, a third of it roofed on wooden posts 3.2 m high [5]; reed shelter on a roof in the excavators' drawing of Amarna [39] | Against a wall or on a roof. Free-standing in the street: [guess] |
 | `wall` | Yes, m3-m8 | Everywhere: party walls, yard walls, dead passages at Giza [2], half-razed walls under new ones [29] | Straight or slightly curved, one or two bricks thick |
-| `fence` | Yes, m1-m3 | Reed fences round yards and round the ceremonial court at Nekhen [1]; a yard fenced with posts at Elephantine, c. 3000 BC [1] | Posts with reeds and mud daub |
+| `fence` | Yes, m1-m3 | Reed bundles tied to cross-bundles at Merimde and El-Omari [46]; fence trenches 15-30 cm wide, straight for 4-7 m, at Samara [48]; reed fences round yards and round the ceremonial court at Nekhen [1]; a yard fenced with posts at Elephantine, c. 3000 BC [1] | Posts with reeds and mud daub |
 | `ash` | Yes, all ages | Heaps outside the north wall and in empty rooms at Lahun [7]; before the west gate at Giza [2]; down the river bank at Karnak [35]; 1 m deep across a street at Elephantine [5]; in old clay pits at the Amarna village [39] | Grey, soft, layered: ash, sherds, straw, bones, dung. **The river side is not spared.** Any ruin or dead lane fills with it |
-| `wood` | Yes as fuel, m5-m8 | Dendera: twigs of acacia, tamarisk and sycomore fig first, sheep and goat dung second [31] | Bundles of thin twigs, dung cakes. No split logs |
+| `wood` | Yes as fuel, m5-m8 | Dendera: twigs of acacia, tamarisk and sycomore fig first, sheep and goat dung second [31] | Bundles of thin twigs, dung cakes. Few logs [guess] |
 | `bricks` | Yes, m3-m8 | Brick-making ground with footprints at Dahshur, c. 2600 BC [27]; clay pits south and east of the Amarna village [39] | Pits stay open and fill with rubbish |
 | `plot` | Yes, m6-m8 | Garden between two enclosure walls at Avaris [13]; ground of gardens and light huts beside Dendera [31]; small plots outside the Amarna village [39]; walled garden at Dahshur's temple, c. 2600 BC [27] | Small squares with low mud rims, near water or watered from jars |
-| `loom` | Likely | Weaving was done at home at Amarna and Lahun [8][39]; no loom found standing between houses | Indoors, on a roof or in the walled yard, not in the lane [guess] |
+| `loom` | Likely | Lahun: balls of waste thread "in various houses", the beam of a mat loom with 28 thread holes, beating sticks [8]; a piece of linen in the Faiyum camps of m1 [46]; no loom was found standing between houses | Pegged to the ground, in the walled yard or indoors, not in the lane [guess] |
 | `ruin` | Yes, m2-m8 | Elephantine [3][15], Edfu [30], Lahun's emptied rooms [7] | Half-height walls, roof gone, filled with rubbish; used by the neighbours |
 | `post` | Not found | Stone troughs only in the pig pens at Amarna [39] | Keep it plain [guess] |
-| `heap` | Yes, m2-m8 | Kilns with their waste 5 m from a home at Nekhen [1]; bakery ash and pots at Giza [2][15] | At the workshop's own door, not carried off |
+| `heap` | Yes, m2-m8 | Kiln 4-5 m from the potter's door, ash and charcoal tipped 2 m from the brewery vats, at Nekhen [1]; bakery ash and pots at Giza [2][15] | At the workshop's own door, not carried off |
 
 **Also seen, not in the contract yet:** big jars of water standing in rings of stones, in the open [39]; blind alleys [2][39]; steps and ramps up to a door [42]; a drain of hollowed stones down the middle of a street (m5, m7) [2][7]; a covered stair down to the river (forts of m7) [14].
 
@@ -338,5 +365,10 @@ All opened 25 December 2026.
 41. D. O'Connor, "The University Museum Excavations at the Palace-City of Malkata", *Expedition* 21/2, 1979. https://www.penn.museum/sites/expedition/the-university-museum-excavations-at-the-palace-city-of-malkata/ The excavator.
 42. Joint Expedition to Malqata, season reports 2008-2015. https://imalqata.wordpress.com/moa-reports/ The excavators.
 43. Ancient Egyptian Heritage and Archaeology Fund, Deir el-Ballas: history page, https://www.aehaf.org/deir-el-ballas-history , and season reports 2017 (map, fig. 1), 2023 and 2025, https://www.aehaf.org/reports-1 The excavators.
+44. University College London, Digital Egypt for Universities, "Merimde Beni-salame". https://www.ucl.ac.uk/museums-static/digitalegypt/neolithic/merimde.html Museum teaching site.
+45. Same site, "El Omari". https://www.ucl.ac.uk/museums-static/digitalegypt/neolithic/omari.html
+46. W. C. Hayes, *Most Ancient Egypt*, University of Chicago Press, 1965, pp. 93-97 (Faiyum), 103-113 (Merimde), 117-119 (El-Omari), 123-124 (Maadi). https://isac-assets.s3.amazonaws.com/isac-publications/most_ancient.pdf Academic book; old, but the fullest description in English.
+47. V. Linseele and others, "New Archaeozoological Data from the Fayum 'Neolithic' with a Critical Assessment of the Evidence for Early Stock Keeping in Egypt", *PLOS ONE* 9(10), 2014, e108517. https://doi.org/10.1371/journal.pone.0108517 Peer-reviewed.
+48. F. Guyot and others, "Investigating the Nile Delta's First Settlements: Excavations at Tell el-Samara 2016-2019", *Bulletin de l'Institut français d'archéologie orientale* 122, 2022, pp. 309-400. https://www.ifao.egnet.net/bifao/122/11/ Peer-reviewed; the excavators.
 
 ## Not found

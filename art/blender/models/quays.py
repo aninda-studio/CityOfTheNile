@@ -112,7 +112,7 @@ def shore_mud(s, worn):
     link(bump.outputs[0], skin.inputs['Normal'])
     ragged = calc('ADD', calc('MULTIPLY', broad, 0.5), calc('ADD', calc('MULTIPLY', fine, 0.35), calc('MULTIPLY', grit, 0.16)))
     side = calc('MINIMUM', u, calc('SUBTRACT', s.L, u))
-    seen = calc('MULTIPLY', span(calc('ADD', side, calc('MULTIPLY', ragged, 0.5)), 0.05, 0.16), span(calc('ADD', v, calc('MULTIPLY', ragged, 0.6)), s.slope[1] + 0.06, s.slope[2], 1.0, 0.0))
+    seen = calc('MULTIPLY', span(calc('ADD', side, calc('MULTIPLY', ragged, 0.85)), 0.06, 0.2), span(calc('ADD', v, calc('MULTIPLY', ragged, 0.6)), s.slope[1] + 0.06, s.slope[2], 1.0, 0.0))
     seen = calc('MULTIPLY', seen, span(calc('ADD', v, calc('MULTIPLY', ragged, 0.16)), 0.0, 0.035))
     clear, both, out = new('ShaderNodeBsdfTransparent'), new('ShaderNodeMixShader'), new('ShaderNodeOutputMaterial')
     link(seen, both.inputs[0])
@@ -151,7 +151,8 @@ def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
     a = math.radians(s.inland)
     k = h * math.tan(math.radians(lean))
     tx, ty = x + k * math.cos(a), y + k * math.sin(a)
-    with item():
+    ready = state() == 'site3' or (state() == 'site2' and u < s.L * 0.6)      # the last thing done on a new landing place
+    with stage.only('site') if ready else item():
         rod((x, y, z - 0.02), (tx, ty, z + h), r, 'trunk', r2=r * 0.92, n=10)
         lathe(tx, ty, [(r * 0.92, 0), (r * 1.18, 0.012), (r * 1.0, 0.02)], 'woodpale', z + h - 0.006, n=12)
         for i in range(3):
@@ -163,7 +164,7 @@ def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
             tube([tuple(p[k] + (e[k] - p[k]) * t - (0.10 * t * (1 - t) if k == 2 else 0) for k in range(3)) for t in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1)], 0.0075, 'rope', n=5)
 
 
-def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='boatwood', thwarts=5, deck=(-0.55, 0.1), rail='boatred', worn=False):
+def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='town-boatwood', thwarts=5, deck=(-0.55, 0.1), rail='town-boatred', worn=False):
     """A working river boat, broad and flat, lying on the bank: short thick planks joined edge to edge, ends hanging over.
     `angle`: the way its bow points; `base`, `tip`: height of the ground under stern and bow. Gives the place of a point in it."""
     a = math.radians(angle)
@@ -224,8 +225,8 @@ def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='boatwood', t
     return lambda t, q, z=0.0: at(t, q * half(t), sheer(t) + z)
 
 
-custom('boatred', base='#8d4c36', shade='#6f3a29', light='#a56a50', kind='paint', bump=0.15)
-custom('boatwood', base='#a98455', shade='#866440', light='#c09c6c', bump=0.35, grain=18)
+custom('town-boatred', base='#8d4c36', shade='#6f3a29', light='#a56a50', kind='paint', bump=0.15)
+custom('town-boatwood', base='#a98455', shade='#866440', light='#c09c6c', bump=0.35, grain=18)
 
 
 def plank(s, u0, v0, u1, v1, wide=0.075, up0=0.0, up1=0.0, m='woodpale'):
@@ -308,6 +309,7 @@ def dock():
         pole_on_ground(s, bu + 0.30, 1.02, bu + 0.36, 0.2, blade=True)
         pole_on_ground(s, bu + 0.345, 1.0, bu + 0.42, 0.24, blade=True)
     goods(s, c, deep)
+    poles(s, 0.5, 0.95)
     washed_up(s, ((1.15, 1.25, 70), (1.62, 1.05, 60), (0.9, 1.5, 40)) if deep else ((1.5, 1.05, 70), (2.2, 0.95, 60), (1.2, 1.2, 40)))
     with working():
         if deep:
@@ -339,6 +341,15 @@ def coil(s, u, v, r):
     for i in range(4):
         q = r * (1 - 0.13 * i)
         tube([(x + q * math.cos(t * math.tau / 14), y + q * math.sin(t * math.tau / 14), s.rise(v) + 0.012 + i * 0.012) for t in range(15)], 0.0095, 'rope', n=6)
+
+
+def poles(s, u, v, n=5):
+    """On a building site: the timber that was brought for the stakes and the plank."""
+    if state() in ('site1', 'site2'):
+        with stage.only('site'):
+            for i in range(n if state() == 'site1' else n - 3):
+                a, b = s.at(u + 0.062 * i, v), s.at(u + 0.03 + 0.06 * i, v + 0.42)
+                rod((*a, s.rise(v) + 0.03), (*b, s.rise(v + 0.42) + 0.03), 0.026, 'trunk', n=9)
 
 
 def goods(s, c, deep):
@@ -393,6 +404,7 @@ def ferry():
         pole_on_ground(s, *((0.47, 0.98, 0.50, 0.12) if deep else (1.42, 0.2, 1.86, 0.62)), 0.009)
         pole_on_ground(s, *((0.52, 0.9, 0.545, 0.2) if deep else (1.40, 0.28, 1.78, 0.70)), 0.009, blade=True)
     stake(s, *((0.56, 1.05) if deep else (1.0, 0.72)), 0.19, 0.027, rope=in_boat(0.8, 0.1, 0.0))
+    poles(s, 0.2, 0.42 if not deep else 1.1, 4)
     # the shade
     su, sv = (0.52, 1.52) if deep else (1.58, 0.72)
     a, b = s.at(su - 0.24, sv - 0.17), s.at(su + 0.24, sv + 0.17)

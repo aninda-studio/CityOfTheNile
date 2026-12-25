@@ -5,8 +5,8 @@ import math
 import numpy as np
 
 from nile import *
+from nile.earth import apart, dig_low, grains, ramp, ribbon, rim, soils, swell
 from nile.stage import mass as note_mass
-from nile.weather import field
 
 # How deep the digging has got at each of the four pictures of a building site.
 DUG = {'site0': 0.0, 'site1': 0.35, 'site2': 0.7, 'site3': 1.0}
@@ -14,71 +14,6 @@ DUG = {'site0': 0.0, 'site1': 0.35, 'site2': 0.7, 'site3': 1.0}
 
 def dug():
     return DUG.get(state(), 1.0)
-
-
-def swell(x, y, wave, salt=0):
-    """Smooth chance over the ground, about -1 to 1."""
-    p = np.stack([np.ravel(x), np.ravel(y), np.zeros(np.size(x))], axis=1).astype(float)
-    return field(p, wave, salt + 7 * variant()).reshape(np.shape(x))
-
-
-def ramp(v, a, b):
-    """0 below a, 1 above b, smooth between."""
-    t = np.clip((v - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def rim(height, cx, cy, reach, n=72):
-    """The line round (cx, cy) just inside which `height` last stands above the ground: what to dig."""
-    r = np.linspace(reach, 0.02, 90)
-    out = []
-    for i in range(n):
-        a = math.tau * i / n
-        z = height(cx + r * math.cos(a), cy + r * math.sin(a))
-        up = np.flatnonzero((z > 0.003) & (np.append(z[1:], 1) > 0.003))
-        q = r[up[0] + 1] if len(up) else r[int(np.argmax(z))]
-        out.append((min(0.985, max(0.015, cx + q * math.cos(a))), min(0.985, max(0.015, cy + q * math.sin(a)))))
-    return out
-
-
-def dig_low(height, where, x0=0.0, y0=0.0, x1=1.0, y1=1.0, cell=0.02):
-    """Opens the ground wherever `height` sinks under it, inside the area for which `where(x, y)` is true."""
-    nx, ny = round((x1 - x0) / cell), round((y1 - y0) / cell)
-    gx, gy = np.meshgrid(np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1))
-    low = (height(gx, gy) < 0.0025) & where(gx, gy)
-    low = low[:-1, :-1] | low[1:, :-1] | low[:-1, 1:] | low[1:, 1:]
-    for j in range(ny):
-        i = 0
-        while i < nx:
-            k = i
-            while k < nx and low[j, k]:
-                k += 1
-            if k > i:
-                a, b, c, d = x0 + i * cell, y0 + j * cell, x0 + k * cell, y0 + (j + 1) * cell
-                dig([(a, b), (c, b), (c, d), (a, d)])
-            i = max(k, i + 1)
-
-
-def apart(x, y, pts):
-    """How far each point lies from the line through pts."""
-    out = np.full(np.shape(x), 9.0)
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-        dx, dy = bx - ax, by - ay
-        t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
-        out = np.minimum(out, np.hypot(x - ax - t * dx, y - ay - t * dy))
-    return out
-
-
-def ribbon(pts, wide, z, m):
-    """A flat strip along a line: water in a runnel."""
-    v = []
-    for i, (x, y) in enumerate(pts):
-        ax, ay = pts[max(0, i - 1)]
-        bx, by = pts[min(len(pts) - 1, i + 1)]
-        n = math.hypot(bx - ax, by - ay)
-        ox, oy = -(by - ay) / n * wide / 2, (bx - ax) / n * wide / 2
-        v += [(x + ox, y + oy, z), (x - ox, y - oy, z)]
-    mesh(v, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(pts) - 1)], m, name='ribbon')
 
 
 def pond():
@@ -91,25 +26,6 @@ def water(x, y, w, d, z):
 
 
 # ---------------------------------------------------------------- the water-hole
-
-def soils(low='#4a3c31', high='#bda27d', n=9, name='bank'):
-    """Tones of mud from the water's edge up to the dry ground, close enough to each other to run together."""
-    def hexa(v):
-        return '#' + ''.join(f'{max(0, min(255, round(c))):02x}' for c in v)
-    a, b = ([int(t[i:i + 2], 16) for i in (1, 3, 5)] for t in (low, high))
-    out = []
-    for i in range(n):
-        t = (i / (n - 1)) ** 0.85
-        mid = [p + (q - p) * t for p, q in zip(a, b)]
-        custom(f'{name}{i}', base=hexa(mid), shade=hexa([c * 0.84 for c in mid]), light=hexa([c * 1.13 for c in mid]), bump=0.55, rough=0.45 + 0.45 * min(1, t * 2.2))
-        out.append(f'{name}{i}')
-    return out
-
-
-def grains(x, y):
-    """A number between -1 and 1 for each face, without any order: it breaks up the line between two tones."""
-    v = np.sin(np.asarray(x) * 12989.8 + np.asarray(y) * 78233.1) * 43758.5
-    return (v - np.floor(v)) * 2 - 1
 
 
 def hole(cx, cy, rx, ry, deep, way, long=0.5, spoil=None, salt=0, level_=0.70, down=None, within=(0.01, 0.01, 0.99, 0.99)):
@@ -429,7 +345,9 @@ def nilometer():
     steps = [((1.66 - tread * (i + 1)) if north else (0.34 + tread * i), -0.046 * i) for i in range(10)]
     c = rng('steps')
     with mirrored(side == 'w'):
-        with paving():
+        if dug() == 0:
+            steps = steps[:1]           # pegs and cord first
+        with only('paving' if dug() > 0 else 'work'):
             lo, hi = (0.01, 1.22) if north else (0.90, 1.99)
             terrain(0.012, lo, 0.976, hi - lo, height, soils(), tone, cell=0.0125, pit=True)
             if dug() > 0.5:
@@ -455,7 +373,7 @@ def nilometer():
             marked(x1 + 0.005, 0.47, 0.97, 0.10)
             stones(x1 + 0.005, 0.30, 0.09, 0.30, 0.05, stone, 0.16)
             stage_mass = (x1 + 0.005, 0.60, 0.47, 0.37, 0.10)
-        note_mass(*stage_mass)
+        note_mass(*stage_mass, stone=True)
         with item():        # the measuring rod, a mat to sit on
             if north:
                 rod((0.74, 1.24, 0.004), (0.77, 1.58, 0.010), 0.0075, 'woodpale', n=6)

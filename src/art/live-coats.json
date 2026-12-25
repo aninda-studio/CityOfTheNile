@@ -22,6 +22,36 @@
         "pied": 0
       }
     ],
+    "man": [
+      {
+        "name": "light brown",
+        "colours": ["#a8744c", "#2a201a", "#ddd3be", "#cbbfa4"],
+        "pied": 0,
+        "common": 0.2,
+        "missions": [3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "brown",
+        "colours": ["#8a5a38", "#231b16", "#ddd3be", "#cbbfa4"],
+        "pied": 0,
+        "common": 0.4,
+        "missions": [3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dark brown",
+        "colours": ["#6b432b", "#1d1713", "#ddd3be", "#cbbfa4"],
+        "pied": 0,
+        "common": 0.28,
+        "missions": [3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black",
+        "colours": ["#4c3125", "#171210", "#ddd3be", "#cbbfa4"],
+        "pied": 0,
+        "common": 0.12,
+        "missions": [3, 4, 5, 6, 7, 8]
+      }
+    ],
     "ox": [
       {
         "name": "red",

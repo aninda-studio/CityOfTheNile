@@ -35,12 +35,12 @@ TONES = {
     'gleamworn': dict(base='#dccfb7', shade='#b99c77', light='#ece3d2', kind='plaster', bump=0.4),
     'mudcoat': dict(base='#a48c6c', shade='#8a7255', light='#b69f7f', kind='earth', bump=0.45),
     'basalt2': dict(base='#5a5753', shade='#45423f', light='#6e6a66', bump=0.2, rough=0.55),
-    'rose1': dict(base='#a8716a', shade='#84534d', light='#bf8f86', kind='stone', bump=0.3, speckle=0.6),
-    'rose2': dict(base='#9b6660', shade='#774a45', light='#b2817a', kind='stone', bump=0.3, speckle=0.6),
-    'polished': dict(base='#ad736b', shade='#844f4a', light='#c8978d', bump=0.06, speckle=0.8, grain=26.0, rough=0.42),
-    'pounded': dict(base='#ab7e76', shade='#8c615a', light='#c09a92', bump=0.8, speckle=0.6, rough=0.9),
-    'electrum': dict(base='#e0c987', shade='#c9ad66', light='#f0e0b0', bump=0.05, rough=0.36, metal=0.8),
-    'electrumdark': dict(base='#b99a55', shade='#a08142', light='#cbb074', bump=0.05, rough=0.45, metal=0.6),
+    'rose1': dict(base='#b58377', shade='#91635a', light='#cba096', kind='stone', bump=0.3, speckle=0.6),
+    'rose2': dict(base='#a8786d', shade='#855951', light='#bf948a', kind='stone', bump=0.3, speckle=0.6),
+    'polished': dict(base='#bb8f84', shade='#966a61', light='#d6b3a8', bump=0.06, speckle=1.1, grain=30.0, rough=0.45),
+    'pounded': dict(base='#b8958b', shade='#97736a', light='#cdb0a6', bump=0.8, speckle=0.6, rough=0.9),
+    'electrum': dict(base='#ecd9a2', shade='#dbc383', light='#f7ebc6', bump=0.05, rough=0.4, metal=0.45),
+    'electrumdark': dict(base='#c4a868', shade='#ad9052', light='#d4bc84', bump=0.05, rough=0.45, metal=0.6),
     'quartzite': dict(base='#a4523d', shade='#87402f', light='#ba6b54', kind='stone', bump=0.3),
     'sandpale1': dict(base='#d2b185', shade='#ba966a', light='#e0c49c', kind='stone', bump=0.3),
     'sandpale2': dict(base='#cba87a', shade='#b28d60', light='#dabb91', kind='stone', bump=0.3),
@@ -51,6 +51,14 @@ CORE, TURA, PAVE, ROSE = ('core1', 'core2', 'core3'), ('tura1', 'tura2', 'tura3'
 BRICK = ('mud', 'mudplain')
 for _name, _how in TONES.items():
     materials.TABLE.setdefault(_name, _how)
+
+
+def sharp(points, faces, m, name='stones'):
+    """An object from arrays with flat faces and hard edges (`flesh.cloud` leaves its faces rounded in the light)."""
+    o = flesh.cloud(points, faces, m, name=name)
+    if o is not None:
+        o.data.polygons.foreach_set('use_smooth', np.zeros(len(o.data.polygons), bool))
+    return o
 
 
 def share(stage_no, a=0.0, b=1.0):
@@ -103,7 +111,7 @@ class Stones:
         for tone, lot in self.lots.items():
             p = np.asarray(lot, float).reshape(-1, 3)
             f = (sides[None] + (np.arange(len(lot)) * 8)[:, None, None]).reshape(-1, 4)
-            flesh.cloud(p, f, tone, name='stones')
+            sharp(p, f, tone)
         self.lots = {}
 
 
@@ -163,7 +171,7 @@ def smooth_face(tones, a, b, c, d, rows, length=0.2, wave=0.003, salt=0, shares=
             u = v
     for tone, lot in lots.items():
         p = np.asarray(lot, float).reshape(-1, 3)
-        flesh.cloud(p, np.arange(len(p)).reshape(-1, 4), tone, name='dressed')
+        sharp(p, np.arange(len(p)).reshape(-1, 4), tone, 'dressed')
 
 
 def smooth_body(tones, x0, y0, x1, y1, z0, h, lean, rows, sides='swe', top=None, **how):
@@ -241,11 +249,12 @@ class Ribbed:
         b = self.batter
         low = [(u0, v0 + inner * z0), (u1, v0 + inner * z0), (u1, v1 - b * z0), (u0, v1 - b * z0)]
         high = [(u0, v0 + inner * z1), (u1, v0 + inner * z1), (u1, v1 - b * z1), (u0, v1 - b * z1)]
-        st.lump([(*self.at(u, v), z0) for u, v in low] + [(*self.at(u, v), z1 + self.chance.uniform(-.004, .004)) for u, v in high], tone)
+        st.lump([(*self.at(u, v), z0) for u, v in low] + [(*self.at(u, v), z1) for u, v in high], tone)
 
     def raise_(self, st, height, coat, top, deep=3, skip=None):
         """height(k) and coat(k) for the bay at k (0 to 1 along the wall). `deep`: every so many bays a deeper niche.
         `skip` (from, to) along the wall is left open, a gateway."""
+        tops = []
         for i in range(self.n):
             k = (i + 0.5) / self.n
             h = height(k)
@@ -263,7 +272,16 @@ class Ribbed:
                 self.lump(st, a, a + wide, t - 0.01, self.t, foot - 0.002, h, tone)
                 if deep and i % deep != 1:              # a step inside the niche, except in the deep ones
                     self.lump(st, a - p * 0.12, a + wide + p * 0.12, t - 0.01, t + d * 0.45, foot - 0.002, h, tone)
-            self.lump(st, u + 0.002, u + p - 0.002, 0.012, self.t - 0.012 + self.batter * 0.01, h - 0.004, h + 0.012 * self.chance.uniform(0.4, 1.3), top, inner=0.02)
+            tops.append((u, h))
+        # the top of the wall runs on without a break as long as its height is the same
+        while tops:
+            u0, h = tops[0]
+            n = 1
+            while n < len(tops) and tops[n][1] == h and abs(tops[n][0] - tops[n - 1][0] - self.p) < 1e-6:
+                n += 1
+            zz = h + self.chance.uniform(0.007, 0.012)
+            self.lump(st, u0, u0 + n * self.p, 0.01, self.t - 0.01, h - 0.012, zz, top, inner=0.02)
+            tops = tops[n:]
 
 
 def scree(points, m='chips', salt=0, low=0.008, high=0.03):
@@ -413,7 +431,7 @@ def terrain(x0, y0, x1, y1, height, tone, step=0.09):
         part = f[kind.ravel() == k]
         if len(part):
             used, back = np.unique(part, return_inverse=True)
-            flesh.cloud(p[used], back.reshape(part.shape), name, name='ground_cut')
+            sharp(p[used], back.reshape(part.shape), name, 'ground_cut')
 
 
 def swell(x, y, wave, salt):

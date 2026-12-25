@@ -153,7 +153,7 @@ brick [24]; working stress one fifth and one sixth of the breaking stress]
 | Dynasty 19 (after m8) | rows of temple stores, four rings of brick | 3.7 m, some 4.9 m; 4.6 m high | [1, p. 72] |
 
 - No vault in m1 to m3. In m4 to m6 only in tombs. In m7 and m8 also over a cellar, a store or one narrow room.
-- **Built without a wooden frame** (watched in Upper Egypt, 1941) [8]:
+- **Built without a wooden frame** (masons from Aswan, watched at work in 1941) [8]:
   1. two side walls, and one end wall that is higher;
   2. the curve is drawn on the end wall in mud, by eye: taller than a half circle;
   3. thin bricks (25x15x5 cm, extra straw, two finger grooves) are pressed on edge against that wall, from both sides up;
@@ -492,6 +492,81 @@ lies as a pale fan below the door (`religion-works.md`).
   kilometre in one flood [11, inferred].
 - To close a breach 8 m wide took about 100 men [8].
 
+### 4.3 Canals and cuts in the bank
+
+- King Scorpion opens a channel with a hoe while two men deepen it, about 3100 BC (m3) [15, p. 20-21]. Pepi I had a canal cut
+  to lay land under water (before m6) [15, p. 45]. Stone barges could reach Giza only by a canal across the plain (m5)
+  [15, p. 45-46]. The mouth of the Faiyum arm was perhaps cleared under Amenemhat I (before m7) [15, p. 36-37].
+- What was done everywhere: clearing the natural side channels, short ditches through low places of the bank, earth dams
+  across the streams that empty a basin [15, p. 20, 47].
+- **A canal runs only in the flood.** Its bed lies 3 to 4 m below the fields, half-way between low water and the ground; it is dry
+  in winter and spring [9, p. 37-38]. Deeper ones silt up at once [15, p. 46-47]. Draw it as a dry ditch with grass from about
+  day 180 to day 40.
+- The mouth is shut with an earth bank. Men cut it on day 46 to 48 (10 to 12 August) [9, p. 37-38]; the farthest and lowest
+  basin fills first; in a common flood all are full after forty days, about day 88 [9, p. 45]. Then the mouth is closed again
+  with stone or earth.
+- A plug of earth, not a gate: gates of masonry are not dated; those at the mouth of the Faiyum are Ptolemaic [15, p. 47].
+
+| Canal | Bed | Depth | Carries in a day | Source |
+|---|---|---|---|---|
+| Ditch that spreads mud in a basin | 1 m (2 m at the top) | 0.5 m | 7,000 m3 | [9, p. 136] [inferred] |
+| **One tile wide at the top**, sides 1 to 1 | 2 m | 1.3 m | 72,000 m3 = 5 ha (2,300 tiles) under 1.5 m of water | [inferred] |
+| **Two tiles wide** | 5.2 m | 2 m | 354,000 m3 = 24 ha (11,000 tiles) | [inferred] |
+| Feeder canals of 1889 | 4-18 m | 3-4 m | 1 to 4 million m3 | [9, table XIX] |
+
+(Inferred = worked out with the engineers' formula for earth canals (Manning, n 0.03) and a fall of 1 in 20,000, a little less
+than that of the valley.)
+
+- Digging: 3.5 m3 of firm earth a man and day with a steel tool [13, table 10]; with a wooden hoe count half [guess]. **A canal
+  tile is 20 m3 = 6 man-days, 12 with a wooden hoe.** A dike tile, 4 m wide on top and 2 m high: 74 m3 = 21, or 42.
+- A basket holds 0.02 m3, about 30 kg, and is carried 4 to 50 m [13, table 3]. So one canal tile is 1,000 baskets: show a
+  line of carriers, never one digger alone.
+- The earth lies in a bank beside the ditch, with 5 m of clear ground between pit and bank in good work [9, p. 83].
+
+### 4.4 Water-holes and wells
+
+| Mission | What | Size | Source |
+|---|---|---|---|
+| m1-m8 | the river, a canal or a shallow water-hole in the flood plain; water is carried home in jars | hole 3 m across, 1-1.5 m deep [guess] | [44, p. 13-14] |
+| m2-m7 | no well had been found in any town on the desert edge by 1989, not even at Kahun; forts had a covered stair down to the river | | [44, p. 13] |
+| after m8 (Amarna, c. 1350 BC) | **the two-stage well**: a square pit with a ramp or stair down the side, a ledge, then a narrow round shaft | pit 8.5 x 8 m, 5.5 m deep; water 8.8 m down; ramp 3 m wide at the top, brick kerb at its edge; outer hollow 15 m across with a crescent of spoil beside it | [44, p. 1-5] |
+| the same, larger | brick stair; shaft with a brick kerb | pit 19 x 25 m, shaft 3 m | [44, p. 11] |
+| the same, in private yards | spiral stair to 1.7-5 m, then a shaft | shaft 1.15-3 m | [44, p. 12-13] |
+| Ramesside, Deir el-Medina | square pit narrowing in three stages from 27 to 8 m | 37.75 m deep, stair along the sides | [44, p. 12] |
+
+- How it works: people walk down the stair with jars, let a jar down on a rope only for the last 2 to 3 m, and walk up again
+  [44, p. 11, 14]. No frame, no wheel, no windlass.
+- The sides of the shaft are held only by a coat of packed earth and sherds; it slumps when the water rises and falls and is
+  patched when the well is cleaned [44, p. 4].
+- One round shaft straight to the surface with a **square** bricked head is known once at Amarna [44, p. 12].
+- The water in a well follows the river, by several metres [44, p. 13]: highest about day 100 to 140, lowest in June
+  (`nature-in-numbers.md`).
+
+### 4.5 The shaduf (after m8)
+
+- First pictures: Amarna, about 1346 to 1334 BC [15, p. 46] [44, p. 13]. In m1 to m8 water is carried on a yoke.
+- One lifts not much more than the height of a man [44, p. 13]. For more than 2.5 m two stand one above the other, for more
+  than 4.5 m three, each pouring into the basin of the next [11, p. 766].
+- Two men taking turns lift 100 m3 in twelve hours to 2 m, 66 m3 to 3 m [9, p. 244]. That keeps 1.6 ha (760 tiles) of summer
+  crop alive, or 1 ha (470 tiles) [9, p. 244].
+- For gardens and palms, never for grain fields [15, p. 46-47].
+
+### 4.6 The nilometer
+
+| Mission | What is known | Source |
+|---|---|---|
+| m3-m6 | the height of each flood was written in the king's yearly records; no gauge has been found | [46, p. 135-136] |
+| m7 | a line and "mouth of the Flood", with the year and the king's name, cut in a **worked stone of a harbour wall**: year 6 of Senusret II, at the fort of Aniba | [46, p. 127-128] |
+| after m7 | the same cut into the rock and the lowest stones under the forts of Semna and Kumma, year after year, at the height the water had reached; 27 of them, from Amenemhat III on | [46, p. 118-121] |
+| late | cubits of 0.52 to 0.535 m in seven palms, cut roughly into quay walls | [45, p. 5-8] |
+| Roman | the famous **roofed stair** at Elephantine: two runs and a short passage to the river, walled in, slit windows, niches for lamps, scales on the left wall. Of an older stair only a trace along five courses of stone is left, without its scale | [45, p. 13-14] |
+
+- So the honest nilometer of m1 to m8 is **an open stair down the bank between two walls, with lines cut in the side wall**; no
+  roof, no pillars, no round well with a column in the middle (that is Islamic Cairo) [45, 46, inferred].
+- The river moves 7 to 8 m between low water and flood (`nature-in-numbers.md`). With steps of 20 cm that is 35 to 40 steps and
+  10 to 12 m of stair, more than the two tiles of the building. So let the stair turn once, as at Elephantine [inferred].
+- What a player should see: steps vanish one by one from day 0 to about day 85, and come out again, wet and muddy, to day 180.
+
 ## 5. Roads and transport ways (to come)
 ## 6. Boats as works of engineering (to come)
 ## 7. Fire works (to come)
@@ -556,7 +631,7 @@ lies as a pale fan below the door (`religion-works.md`).
     el-Retaba", *Studia Quaternaria* 33, 2016, p. 47-56.
     https://www.czasopisma.pan.pl/Content/103416/PDF/s_047_056_opt.pdf. Opened 25 December 2026. Peer-reviewed:
     ancient bricks weigh 1.68-1.75 t a cubic metre.
-25. FAO, *Farm structures in tropical climates*, 1986, chapter 5, table 5.10.
+25. L. P. Bengtsson and J. H. Whitaker (ed.), *Farm structures in tropical climates*, FAO/SIDA, Rome 1988, chapter 5, table 5.10.
     https://www.fao.org/4/s1250e/S1250E0l.htm. Opened 25 December 2026. Engineers' handbook.
 26. W. M. Flinders Petrie, *Tell el Amarna*, Methuen, London 1894.
     https://archive.org/details/tellelamarna00petr. Opened 25 December 2026. Excavation report.
@@ -603,6 +678,14 @@ lies as a pale fan below the door (`religion-works.md`).
     Peer-reviewed; used only for the weight of a block. Its idea of a water lift is not proved: do not show it.
 43. A. Lucas, *Ancient Egyptian Materials and Industries*, 3rd edition, E. Arnold, London 1948.
     https://archive.org/details/in.ernet.dli.2015.69404. Opened 25 December 2026. Chemist's handbook.
+44. B. J. Kemp (ed.), *Amarna Reports V*, Egypt Exploration Society, London 1989, chapter 1, "A large well beside building Q48.4",
+    p. 1-14. https://www.amarnaproject.com/wp-content/uploads/Chapter-1–A-Large-Well-beside-Building-Q48-4.pdf.
+    Opened 25 December 2026. Excavation report.
+45. L. Borchardt, *Nilmesser und Nilstandsmarken*, Royal Academy of Sciences, Berlin 1906.
+    https://ancientegyptfoundation.org/downloads/nilometers/nilmesser_und_nilstandsmarken_ludwig_borchardt_1906.pdf.
+    Opened 25 December 2026 (p. 1-28 read). The architect's survey of all known Nile gauges.
+46. H. Neale, *The Early Thirteenth Dynasty and Amenemhat III*, doctoral thesis, University of Oxford 2024.
+    https://ora.ox.ac.uk/objects/uuid:0ff2c1dd-59c5-4bb3-80d8-ad6c8496ad66. Opened 25 December 2026. Examined thesis.
 
 ## Not found
 

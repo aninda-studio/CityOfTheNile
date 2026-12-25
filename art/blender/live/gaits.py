@@ -15,9 +15,15 @@ WALK = dict(hindL=0.0, foreL=0.23, hindR=0.5, foreR=0.73, hind=0.64, fore=0.67)
 AMBLE = dict(hindL=0.0, foreL=0.10, hindR=0.5, foreR=0.60, hind=0.62, fore=0.62)      # both of a side almost together: camels, long-legged dogs
 TROT = dict(hindL=0.0, foreR=0.0, hindR=0.5, foreL=0.5, hind=0.42, fore=0.44)
 CANTER = dict(hindR=0.0, hindL=0.26, foreR=0.28, foreL=0.52, hind=0.36, fore=0.36)      # three beats and a leap
-GALLOP = dict(hindR=0.0, hindL=0.11, foreR=0.36, foreL=0.49, hind=0.29, fore=0.29)      # four beats, crossed: horses, asses, cattle
+GALLOP = dict(hindR=0.0, hindL=0.11, foreR=0.36, foreL=0.49, hind=0.31, fore=0.31)      # four beats, crossed: horses, asses, cattle
 ROTARY = dict(hindR=0.0, hindL=0.10, foreL=0.40, foreR=0.51, hind=0.24, fore=0.25)      # four beats in a ring: dogs, cats, gazelles
 BOUND = dict(hindR=0.0, hindL=0.03, foreR=0.45, foreL=0.49, hind=0.28, fore=0.26)       # both hind feet together: hares, mongooses at speed
+
+
+def even(gait, moments):
+    """The gait with every fall and rise of a foot on one of the moments that are drawn, so that no foot slips between two of them."""
+    snap = lambda v: round(v * moments) / moments
+    return {k: snap(v) if k not in ('hind', 'fore') else max(2 / moments, snap(v)) for k, v in gait.items()}
 
 
 def wave(t, late=0.0, beats=1):

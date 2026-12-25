@@ -56,7 +56,7 @@ class Pose:
         self.rig = rig
         self.local = [np.eye(3) for _ in rig.bones]
         self.shift = [np.zeros(3) for _ in rig.bones]
-        self.short = 0.0                          # how far a foot or hand could not reach its place
+        self.short, self.limb = 0.0, ''           # how far a foot or hand could not reach its place, and whose it is
 
     def turn(self, bone, down=0.0, right=0.0, over=0.0):
         """Turns a bone, on top of what was told before."""
@@ -112,7 +112,8 @@ class Pose:
         d = np.asarray(goal, float) - start
         n = np.linalg.norm(d)
         far = min(max(n, abs(l1 - l2) * 1.001 + 1e-6), (l1 + l2) * 0.9995)
-        self.short = max(self.short, abs(n - far))
+        if abs(n - far) > self.short:
+            self.short, self.limb = abs(n - far), upper
         along = (l1 * l1 - l2 * l2 + far * far) / (2 * far)
         out = math.sqrt(max(0.0, l1 * l1 - along * along))
         f = frame(d, pole)
@@ -149,6 +150,10 @@ class Pose:
                 else:
                     low = d
             bend = -(low + high) / 2
+        elif bend:                                        # a leg that must reach far cannot be folded far
+            n = np.linalg.norm(goal - self.world(upper)[1]) - np.linalg.norm(v1) * 0.998
+            while abs(bend) > 0.5 and np.linalg.norm(v2 + turning(down=bend) @ v3) < n:
+                bend *= 0.93
         m = turning(down=bend)
         self._two(upper, middle, v1, v2 + m @ v3, goal, pole)
         self.local[self.rig.number[lower]] = m
@@ -176,12 +181,12 @@ def _onto(v, hinge, w, axis):
 def moments(rig, name):
     """All moments of an act, (moments, bones, 2, 4) in half floats, and what the check found."""
     a = rig.acts[name]
-    n, rows, short = a['moments'], [], 0.0
+    n, rows, short = a['moments'], [], (0.0, '')
     for k in range(n):
         p = Pose(rig)
         a['fn'](p, k / max(1, n - 1) if a['once'] else k / n)
         rows.append(p.moves())
-        short = max(short, p.short)
+        short = max(short, (p.short, f'{p.limb} at moment {k}'))
     rows = np.array(rows)
     if not np.isfinite(rows).all():
         raise ValueError(f'{rig.name}:{name}: a pose is not a number')
@@ -216,30 +221,25 @@ def apply(moves, bones, p):
 
 
 def slide(rig, act, rows, steps=4):
-    """How far (tiles) a foot that stands on the ground slips, at worst, in one stay on it, while the body moves on by its stride;
-    looked at between the moments too."""
+    """How far (tiles) a foot that stands on the ground slips, at worst, in one stay on it, while the body moves on by its stride,
+    and which; looked at between the moments too. A foot stands from a moment where its sole is on the ground to the last such one."""
     if not rig.soles or act['once']:
-        return 0.0
-    n = len(rows) * steps
-    worst = 0.0
+        return 0.0, ''
+    n = len(rows)
+    worst = 0.0, ''
     for bone, soles in rig.soles.items():
         k = np.full(len(soles), rig.number[bone])
-        track = np.array([apply(blend(rows, i / n), k, soles) + (act['stride'] * i / n, 0, 0) for i in range(n)])
+        track = np.array([apply(blend(rows, i / steps / n), k, soles) + (act['stride'] * i / steps / n, 0, 0) for i in range(n * steps + 1)])
+        down = track[::steps, :, 2] < 0.0035 * rig.height           # at the moments themselves
         for s in range(len(soles)):
-            down = track[:, s, 2] < track[:, :, 2].min() + 0.0035 * rig.height
-            down &= track[:, s, 2] < 0.012 * rig.height
-            if down.all():
-                gone = track[:, s, :2] - (np.arange(n) / n * act['stride'])[:, None] * (1, 0)
-                gone = gone if act['stride'] else track[:, s, :2]
-                worst = max(worst, float(np.linalg.norm(gone.max(0) - gone.min(0))))
-                continue
-            start = next(i for i in range(n) if not down[i])
+            start = next((i for i in range(n) if not down[i, s]), 0)
             stay = []
             for i in range(start, start + n + 1):
-                if down[i % n]:
-                    stay.append(track[i % n, s, :2] + (act['stride'] * (i // n), 0))
+                j = i % n
+                if down[j, s] and down[(j + 1) % n, s] and i < start + n:
+                    stay += [track[j * steps + m, s, :2] + (act['stride'] * (i // n), 0) for m in range(steps + 1)]
                 elif stay:
                     stay = np.array(stay)
-                    worst = max(worst, float(np.linalg.norm(stay.max(0) - stay.min(0))))
+                    worst = max(worst, (float(np.linalg.norm(stay.max(0) - stay.min(0))), f'{bone} until {j / n:.2f}'))
                     stay = []
     return worst

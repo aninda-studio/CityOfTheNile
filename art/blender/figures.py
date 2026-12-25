@@ -76,10 +76,10 @@ def make_one(job):
         r = kit.RIGS[group, rig]
         data, found = pose.moments(r, act)
         say = ''
-        if found['slide'] > 0.01 * r.height:
-            say += f'  a planted foot SLIPS {found["slide"] / r.height * 100:.1f} hundredths of the height'
-        if found['short'] > 0.012 * r.height:
-            say += f'  a foot or hand is {found["short"] / r.height * 100:.1f} hundredths SHORT of its place'
+        if found['slide'][0] > 0.01 * r.height:
+            say += f'  a planted foot SLIPS {found["slide"][0] / r.height * 100:.1f} hundredths of the height ({found["slide"][1]})'
+        if found['short'][0] > 0.012 * r.height:
+            say += f'  a foot or hand is {found["short"][0] / r.height * 100:.1f} hundredths SHORT of its place ({found["short"][1]})'
     else:
         data = kit.build(group, name)
         n, f = data['near'], data['far']

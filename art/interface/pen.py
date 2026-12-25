@@ -17,10 +17,9 @@ BLACK, BLACK_THIN = linear([35, 27, 23]), linear([66, 46, 32])
 RED, RED_THIN = linear([140, 42, 22]), linear([158, 62, 36])
 
 
-def tooth(rng, h, w, wrap=True):
+def tooth(rng, h, w):
     """The ridges of the papyrus under the pen, 0 to 1: a dry pen leaves ink on the high ones only."""
-    m = ('wrap', 'wrap') if wrap else ('reflect', 'reflect')
-    g = 0.8 * noise(rng, h, w, 0.32 * FINE, 5.0 * FINE, m) + 0.55 * noise(rng, h, w, 6 * FINE, 0.32 * FINE, m) + 0.5 * noise(rng, h, w, 0.3 * FINE, 0.3 * FINE, m)
+    g = 0.8 * noise(rng, h, w, 0.32 * FINE, 5.0 * FINE) + 0.55 * noise(rng, h, w, 6 * FINE, 0.32 * FINE) + 0.5 * noise(rng, h, w, 0.3 * FINE, 0.3 * FINE)
     g /= g.std()
     return 0.5 + 0.5 * np.tanh(0.75 * g)
 
@@ -114,9 +113,9 @@ def stroke(name, size, colour, strokes, wobble=0.05, seed=None):
     rng = chance(seed or name)
     H, W = h * FINE, w * FINE
     yy, xx = np.mgrid[0:H, 0:W] + 0.5
-    grain = tooth(rng, H, W, False)
+    grain = tooth(rng, H, W)
     lin, alpha = np.zeros((H, W, 3)), np.zeros((H, W))
-    rough = noise(rng, H, W, 1.1 * FINE, 1.1 * FINE, ('reflect', 'reflect'))
+    rough = noise(rng, H, W, 1.1 * FINE, 1.1 * FINE)
     for points in strokes:
         c = curve(points)
         dist, near = cKDTree(c[:, :2] * FINE).query(np.stack([xx.ravel(), yy.ravel()], 1), workers=1)

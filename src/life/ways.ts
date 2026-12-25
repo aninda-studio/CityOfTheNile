@@ -29,6 +29,8 @@ const COSTS: Readonly<Record<WayOf, readonly number[]>> = {
 };
 /** What water that is on its way costs besides: nobody sets out over ground that will be deep when they get there. */
 const RISING = 90;
+/** Water from this depth on is too deep to set out through, in tiles. */
+const TOO_DEEP = 0.17;
 
 /** Clear space that a straight stretch keeps from anything closed, in tiles; see `Being.lane`. */
 export const CLEARANCE = 0.3;
@@ -44,6 +46,8 @@ export class Route {
   state: 'none' | 'asked' | 'ready' = 'none';
   /** Whether it leads to the goal, or only as near as one can get. */
   whole = false;
+  /** Whether it leads over ground that is under deep water now or will be soon. */
+  wet = false;
   /** The state of the land for which it was found. */
   rev = 0;
   n = 0;
@@ -65,6 +69,7 @@ export class Route {
     this.at = 0;
     this.length = 0;
     this.whole = false;
+    this.wet = false;
   }
 
   add(x: number, y: number): void {
@@ -183,12 +188,26 @@ export class Ways {
     this.waiting.push(route);
   }
 
-  /** Whether the rest of a way is still open; asked when the land has changed since it was found. */
-  holds(route: Route): boolean {
+  /**
+   * Whether the rest of a way is still good for somebody at a point; asked when the land has changed since it
+   * was found. A way that has come to lie before the rising water is not.
+   */
+  holds(route: Route, fromX: number, fromY: number): boolean {
     const { cost } = this.table(route.by);
+    const { land } = this;
+    let x = fromX;
+    let y = fromY;
     for (let k = route.at; k < route.n; k++) {
-      const i = this.land.tile(route.xs[k], route.ys[k]);
-      if (i < 0 || cost[i] === 0) return false;
+      const tx = route.xs[k];
+      const ty = route.ys[k];
+      const parts = Math.max(1, Math.ceil(Math.hypot(tx - x, ty - y)));
+      for (let j = k === route.at ? 1 : 0; j <= parts; j++) {
+        const i = land.tile(x + ((tx - x) * j) / parts, y + ((ty - y) * j) / parts);
+        if (i < 0 || cost[i] === 0) return false;
+        if (!route.wet && land.soon[i] > TOO_DEEP && land.ground[i] !== G.Dike) return false;
+      }
+      x = tx;
+      y = ty;
     }
     route.rev = this.land.rev;
     return true;
@@ -250,7 +269,7 @@ export class Ways {
       const g = ground[i];
       let c = list[g];
       if (closed && closed[i] === 1) c = 0;
-      if (c !== 0 && walks && g !== G.Dike && soon[i] > 0.17) c += RISING;
+      if (c !== 0 && walks && g !== G.Dike && soon[i] > TOO_DEEP) c += RISING;
       if (c !== 0 && wild) c += Math.max(0, 40 - 12 * quiet[i]);
       cost[i] = c > 255 ? 255 : c;
     }
@@ -488,6 +507,8 @@ export class Ways {
       route.add(x, y);
     }
     route.add(whole ? route.x1 : midX(0), whole ? route.y1 : midY(0));
+    const { soon, ground } = this.land;
+    for (let j = 0; j < n - 1 && !route.wet; j++) route.wet = soon[trail[j]] > TOO_DEEP && ground[trail[j]] !== G.Dike;
     route.length += Math.hypot(route.xs[0] - route.x0, route.ys[0] - route.y0);
     this.finish(route, whole);
   }

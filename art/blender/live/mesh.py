@@ -147,6 +147,18 @@ def tidied(points, tris):
     return points[used], number[tris]
 
 
+def whole(points, tris, least=80):
+    """Without crumbs: pieces of fewer than `least` triangles that are left where most of a skin was taken away."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    if not len(tris):
+        return tris
+    ends = np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]]])
+    _, which = connected_components(coo_matrix((np.ones(len(ends)), ends.T), shape=(len(points),) * 2), directed=False)
+    size = np.bincount(which[tris[:, 0]], minlength=which.max() + 1)
+    return tris[size[which[tris[:, 0]]] >= least]
+
+
 # ---------------------------------------------------------------- fewer triangles
 
 def _plane(n, d, w):
@@ -278,11 +290,11 @@ def reduce(points, tris, part, wants, worth, hold, middle, thick):
             old = (e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0])
             new = (e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0])
             so, sn = sum(s * s for s in old) ** 0.5, sum(s * s for s in new) ** 0.5
-            if sn < 1e-14 or sum(s * t for s, t in zip(old, new)) < (0.35, 0.1, -0.2)[ease] * so * sn:
+            if sn < 1e-14 or sum(s * t for s, t in zip(old, new)) < (0.35, 0.1, -0.5)[ease] * so * sn:
                 return True
             h = (place[0] - y[0], place[1] - y[1], place[2] - y[2])
             longest = max(sum(s * s for s in w) for w in (e, g, h))
-            if sn < (0.06, 0.03, 0.01)[ease] * longest and sn < so * 0.8:
+            if sn < (0.06, 0.03, 0.002)[ease] * longest and sn < so * 0.8:
                 return True
         return False
 

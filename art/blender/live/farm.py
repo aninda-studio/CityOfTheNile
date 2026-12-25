@@ -60,7 +60,7 @@ CALF = Four('calf', 0.86, joints=dict(
     shoulder=(0.43, 0.70), elbow=(0.335, 0.575), wrist=(0.355, 0.325), ankle=(0.345, 0.09), toeF=(0.392, 0.0),
     croup=(-0.35, 0.975), waist=(-0.03, 0.85), neck=(0.37, 0.82), nape=(0.54, 0.95), poll=(0.70, 1.08), chin=(0.73, 0.96), nose=(0.90, 0.80),
     tail=[(-0.50, 0.92), (-0.535, 0.74), (-0.535, 0.56), (-0.53, 0.40)]),
-    wide=dict(hip=0.09, hind=0.09, shoulder=0.09, fore=0.08), ways=dict(walk=1.12, trot=1.9, run=2.7, lift=0.13, lie=0.52, graze=42, drink=52, tail=12.0, ear=1.3, walking=2.0))
+    wide=dict(hip=0.09, hind=0.09, shoulder=0.09, fore=0.08), ways=dict(walk=1.12, trot=1.75, run=2.4, lift=0.13, lie=0.52, graze=42, drink=52, tail=12.0, ear=1.3, walking=2.0))
 CALF.module = __name__
 CALF.acts('stand alert walk trot run graze drink lie sleep shake call')
 
@@ -77,7 +77,7 @@ ASS = Four('donkey', 1.14, joints=dict(
     croup=(-0.37, 0.975), waist=(-0.03, 0.84), neck=(0.42, 0.84), nape=(0.575, 1.03), poll=(0.70, 1.215), chin=(0.72, 1.07), nose=(0.985, 0.90),
     tail=[(-0.545, 0.89), (-0.585, 0.70), (-0.585, 0.50), (-0.575, 0.34)]),
     wide=dict(hip=0.09, hind=0.078, shoulder=0.085, fore=0.070, ear=0.045),
-    ways=dict(walk=1.19, trot=1.75, run=2.5, lift=0.075, high=0.15, nod=3.5, sway=1.6, bounce=0.03, up=9.0, walking=9.0, lie=0.47, graze=33, drink=42, prick=0.65, tail=7.0,
+    ways=dict(walk=1.16, trot=1.68, run=2.35, lift=0.075, high=0.15, nod=3.5, sway=1.6, bounce=0.03, up=9.0, walking=9.0, lie=0.47, graze=33, drink=42, prick=0.65, tail=7.0,
               call=-34.0, gape=19.0))
 ASS.module = __name__
 ASS.acts('stand alert walk trot run graze drink lie down up')
