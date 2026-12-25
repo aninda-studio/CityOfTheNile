@@ -4,7 +4,7 @@
 // ordered for later, survives a missing file, and never keeps more than its budget of memory allows,
 // except for what is on the screen. The chip and the network are played by the tests.
 import { describe, expect, it } from 'vitest';
-import { type Decoded, NoPicture, PictureStore } from '../../../src/render/pictures';
+import { type Decoded, NoPicture, PictureStore, RISES_MS } from '../../../src/render/pictures';
 
 /** One picture of 30 by 10 pixels takes 1600 bytes with its smaller copies. */
 const BYTES = 1600;
@@ -127,6 +127,39 @@ describe('ordering pictures beforehand', () => {
     });
     await t.settle();
     expect(done).toBe(true);
+  });
+});
+
+describe('a picture that comes late', () => {
+  it('rises from the moment it comes, and only if the map had asked for it before', async () => {
+    const t = makeStore();
+    void t.store.order(['ahead', 'late']);
+    expect(t.store.want('late')).toBeNull();
+    t.wait(1000);
+    await t.give('ahead');
+    await t.give('late');
+    expect(t.store.want('ahead')).not.toBeNull();
+    expect([t.store.risen('ahead'), t.store.risen('late')]).toEqual([1, 0]);
+    t.wait(RISES_MS / 2);
+    expect(t.store.risen('late')).toBe(0.5);
+    t.wait(RISES_MS);
+    expect(t.store.risen('late')).toBe(1);
+  });
+
+  it('is on its way from the moment it is asked for until it is there or has failed once', async () => {
+    const t = makeStore();
+    expect(t.store.comes('a')).toBe(false);
+    t.store.want('a');
+    expect(t.store.comes('a')).toBe(true);
+    await t.fail('a', new TypeError('broken off'));
+    expect(t.store.comes('a')).toBe(false);
+    // While it is tried again something has to stand in for it: nobody knows whether it will ever come.
+    t.wait(1e6);
+    t.store.want('a');
+    expect(t.asked).toEqual(['a', 'a']);
+    expect(t.store.comes('a')).toBe(false);
+    await t.give('a');
+    expect(t.store.comes('a')).toBe(false);
   });
 });
 

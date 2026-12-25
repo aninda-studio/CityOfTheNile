@@ -77,7 +77,7 @@ An animal is heard when it is in view and does what makes its kind call (`animal
 
 - **Real recordings, not imitations.** The first version made its birds from sine tones. A call built that
   way is at best like a bird; a recorded one is the bird, and whoever knows it hears that. 40 voices,
-  88 calls, 0.67 MB, cut from 61 recordings under free licences.
+  91 calls, 0.67 MB, cut from 61 recordings under free licences.
 - **Three ways to be heard.** With a movement (a donkey lifts its head and brays: the voice comes a quarter
   of a second later, when the mouth is open); of its own accord (birds, whose beaks are too small to be
   seen, at the hours and in the months of their kind, now and then with an answer from the flock); out of
@@ -170,7 +170,7 @@ Seen from close by, work lifts the harvest background from -42.8 to -41.5.
 Length is the time until the sound, with its echo, has fallen below a three-hundredth of full
 scale for good.
 
-| Calls of the animals (88) | Lowest | Highest |
+| Calls of the animals (91) | Lowest | Highest |
 | --- | --- | --- |
 | Loudest 0.1 s of a call that arrives with 60 dB | -29.0 (kite) | -19.8 (cow) |
 | The same from as far as it can be heard, above the background of that octave | 3 dB (flamingo in the flood) | 27 dB (hippopotamus) |

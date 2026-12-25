@@ -339,7 +339,7 @@ export class Scene implements Visitor {
     else if (!this.growth.put(grown) && grown.kind === 'tree') this.oldTree(f, item);
   }
 
-  /** An old drawing for a tree whose photograph is on its way. */
+  /** An old drawing for a tree whose photograph cannot be had. */
   private oldTree(f: Frame, item: Standing): void {
     const { view, o } = f;
     const d = this.standIns.tree(item.variant, treeFrame(o.timeMs, item.sway, o.reducedMotion));
@@ -516,7 +516,7 @@ export class Scene implements Visitor {
 
   /** Whether something in the last picture moves: people, boats, leaves, smoke, or water climbing a wall. */
   private moves(f: Frame): boolean {
-    if (this.buildings.fading || this.standIns.behind) return true;
+    if (this.buildings.fading || this.growth.rising > 0 || this.standIns.behind) return true;
     if (f.o.reducedMotion) return false;
     return this.trees > 0 || this.growth.swaying > 0 || this.walkers > 0 || this.smoke.plumes > 0;
   }

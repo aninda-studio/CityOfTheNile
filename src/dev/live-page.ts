@@ -461,7 +461,7 @@ class Town {
 
   /** Paints until every picture has arrived. */
   async settle(): Promise<void> {
-    await this.renderer.prepare(this.scene.state, this.scene.ctx.content);
+    await this.renderer.prepare(this.scene.state, this.scene.ctx);
     for (let k = 0; k < 3000; k++) {
       this.frame(16, 0);
       if (k > 5 && this.renderer.stats.scene && this.renderer.stats.chunksPending === 0) break;

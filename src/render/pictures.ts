@@ -387,6 +387,8 @@ const AT_ONCE = 6;
 /** A fetch that failed for another reason than a missing file is tried again after so long, and at most so often. */
 const RETRY_MS = 4000;
 const TRIES_MAX = 4;
+/** A picture that comes after the map has been shown grows visible in this time. */
+export const RISES_MS = 350;
 /** Once this share of the budget is full, nothing more is fetched that nobody has asked to see yet. */
 const LATER_SHARE = 0.75;
 /** A picture with its smaller copies (mipmaps) takes a third more room than the picture alone. */
@@ -400,6 +402,9 @@ interface Entry<T> {
   used: number;
   tries: number;
   failedAt: number;
+  /** Whether the map asked for it before it was here, and when it came: then it rises slowly, see `risen`. */
+  missed: boolean;
+  cameAt: number;
   /** Who waits for it to arrive or to fail. */
   waiting: (() => void)[];
 }
@@ -437,12 +442,15 @@ export class PictureStore<D extends Decoded, T> {
   want(address: string): T | null {
     const e = this.entries.get(address);
     if (!e) {
-      this.add(address).used = this.frame;
+      const added = this.add(address);
+      added.used = this.frame;
+      added.missed = true;
       this.urgent.push(address);
       this.fetchMore();
       return null;
     }
     e.used = this.frame;
+    if (e.kept === null) e.missed = true;
     if (e.state === 'waiting') this.hurry(address);
     else if (e.state === 'failed') this.tryAgain(address, e);
     return e.kept;
@@ -454,6 +462,25 @@ export class PictureStore<D extends Decoded, T> {
     if (!e?.kept) return null;
     e.used = this.frame;
     return e.kept;
+  }
+
+  /**
+   * Whether a picture is on its way and nothing has gone wrong so far. Its place on the map is left empty for so
+   * long; one that failed to come is stood in for by the old drawing.
+   */
+  comes(address: string): boolean {
+    const e = this.entries.get(address);
+    if (!e) return false;
+    return (e.state === 'waiting' && e.tries === 0) || (e.state === 'loading' && e.tries === 1);
+  }
+
+  /** How far a picture that was missed on the map has risen since it came, 0 to 1. One that was here in time is there at once. */
+  risen(address: string): number {
+    const e = this.entries.get(address);
+    if (!e?.missed || e.kept === null) return 1;
+    const share = Math.max(0, (this.now() - e.cameAt) / RISES_MS);
+    if (share >= 1) e.missed = false;
+    return Math.min(1, share);
   }
 
   /** Orders pictures for later. The promise is kept when each of them is here or has failed; it never breaks. */
@@ -509,6 +536,8 @@ export class PictureStore<D extends Decoded, T> {
       used: -1,
       tries: 0,
       failedAt: 0,
+      missed: false,
+      cameAt: 0,
       waiting: [],
     };
     this.entries.set(address, e);
@@ -595,6 +624,7 @@ export class PictureStore<D extends Decoded, T> {
     e.kept = this.parts.make(picture, address);
     e.bytes = bytes;
     e.state = 'ready';
+    e.cameAt = this.now();
     // One that was only ordered counts as used now, or the next frame would drop it again.
     if (e.used < 0) e.used = this.frame;
     this.bytes += bytes;

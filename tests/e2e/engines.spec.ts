@@ -111,14 +111,19 @@ test('the first mission starts, takes a home, is saved, and goes on after the pa
 });
 
 const TYPES: Record<string, string> = {
+  '.bin': 'application/octet-stream',
   '.css': 'text/css',
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.json': 'application/json',
+  '.md': 'text/markdown',
+  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.txt': 'text/plain',
   '.webmanifest': 'application/manifest+json',
   '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
 };
 
 /** The game on a website of the test's own, in a folder below the host's address as on GitHub Pages. */

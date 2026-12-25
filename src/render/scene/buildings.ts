@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The buildings of the scene: each is shown by its photograph (what stands, what is laid over it while
-// people work there, its shadow, its smoke, the strip under flood water), or by the old drawing while
-// there is no photograph or it is still on its way. Which photograph is decided in src/render/pictures.ts.
+// people work there, its shadow, its smoke, the strip under flood water). While that is on its way, what stood
+// there before stays; if nothing did, the place is empty until the photograph rises on it. Only where there is
+// none, or it failed to come, does the old drawing stand in. Which photograph is decided in src/render/pictures.ts.
 // The yards, ovens and low walls between them (src/render/scenery.ts) are shown in the same way.
 import type { Texture } from 'pixi.js';
 import { type BuildingSprite, buildingHeight } from '../../art';
@@ -73,8 +74,16 @@ interface Known {
   built: number;
   files: LookFiles | null;
   flood: Flood | undefined;
+  /** The photograph it was last shown by, once that had risen. */
+  last: Pictured | null;
   /** The frame it was last drawn in. */
   seen: number;
+}
+
+/** One photograph of a building: of which look, and in which state. */
+interface Pictured {
+  files: LookFiles;
+  state: PictureState;
 }
 
 export interface BuildingParts {
@@ -90,7 +99,7 @@ export interface BuildingParts {
 }
 
 export class BuildingLayer {
-  /** True when a building is shown between dry and wet. */
+  /** True when a building is shown between dry and wet, or is just rising on its place. */
   fading = false;
   /** Buildings shown by their photographs, and by old drawings, in this frame. */
   photographed = 0;
@@ -123,11 +132,28 @@ export class BuildingLayer {
     const known = this.remember(f, b);
     const wet = noteFlood(known.flood, standsInWater(f.s.map, b), f.now);
     known.flood = wet;
-    if (known.files && this.putPhoto(f, b, known.files, wet, x, y)) return;
+    const { files } = known;
+    if (files) {
+      const wanted = stateOf(b, files.look);
+      if (!this.inView(f, files, wanted, x, y)) return;
+      const shown = this.pictureOf(files, wanted);
+      const risen = shown ? this.risen(f, shown) : 0;
+      // What stood there stays until the new photograph has risen over it.
+      const last = risen < 1 ? this.stillThere(known.last) : null;
+      if (last) this.putPhoto(f, b, last, wet, x, y, 1);
+      if (shown) this.putPhoto(f, b, shown, wet, x, y, risen);
+      if (shown && risen === 1) known.last = shown;
+      if (shown || last) {
+        this.photographed++;
+        return;
+      }
+      for (const address of filesNow(files, wanted)) this.p.photos.want(address);
+      if (this.p.photos.comes(files.body[wanted] ?? '')) return;
+    }
     this.putDrawing(f, b, wet, x, y);
   }
 
-  /** Puts a piece of the town's fabric down like a building. Nothing stands in for it while its photograph is on its way. */
+  /** Puts a piece of the town's fabric down like a building. No old drawing ever stands in for it. */
   putYard(g: Scenery, strength: number): void {
     const { f } = this;
     if (!f) return;
@@ -141,12 +167,13 @@ export class BuildingLayer {
     const y = g.y * f.view.tilePx - f.view.top;
     yard.flood = noteFlood(yard.flood, standsInWater(f.s.map, as), f.now);
     as.active = !yard.flood.wet && scatter(as.id, Math.floor(f.s.day / TURN + g.own)) < IN_USE;
-    const { photographed } = this;
-    this.strength = strength;
-    this.putPhoto(f, as, g.files, yard.flood, x, y);
-    this.strength = 1;
-    // Only buildings are counted.
-    this.photographed = photographed;
+    if (!this.inView(f, g.files, 'idle', x, y)) return;
+    const shown = this.pictureOf(g.files, 'idle');
+    if (!shown) {
+      for (const address of filesNow(g.files, 'idle')) this.p.photos.want(address);
+      return;
+    }
+    this.putPhoto(f, as, shown, yard.flood, x, y, strength * this.risen(f, shown));
   }
 
   /** Forgets buildings that are gone, now and then. */
@@ -177,6 +204,7 @@ export class BuildingLayer {
         built: -1,
         files: null,
         flood: undefined,
+        last: null,
         seen: 0,
       };
       this.known.set(b.id, k);
@@ -201,25 +229,44 @@ export class BuildingLayer {
 
   // ------------------------------------------------------------------ by photograph
 
-  /** Shows a building by its photograph. False when that is not here yet, and the old drawing has to stand in. */
-  private putPhoto(f: Frame, b: Building, files: LookFiles, flood: Flood, x: number, y: number): boolean {
+  /** Which photograph of a look can be shown: the wanted one, or while that is on its way the same building whole. */
+  private pictureOf(files: LookFiles, wanted: PictureState): Pictured | null {
+    const { photos } = this.p;
+    if (photos.want(files.body[wanted] ?? '')) return { files, state: wanted };
+    if (wanted !== 'idle' && photos.have(files.body.idle ?? '')) return { files, state: 'idle' };
+    return null;
+  }
+
+  /** What was shown before, if its picture has not been let go. */
+  private stillThere(last: Pictured | null): Pictured | null {
+    return last && this.p.photos.have(last.files.body[last.state] ?? '') ? last : null;
+  }
+
+  /** How far a photograph that the map had to wait for has risen, 0 to 1. */
+  private risen(f: Frame, { files, state }: Pictured): number {
+    if (f.o.reducedMotion) return 1;
+    const share = this.p.photos.risen(files.body[state] ?? '');
+    if (share < 1) this.fading = true;
+    return share;
+  }
+
+  /** Shows a building by a photograph that is here, more or less strongly. */
+  private putPhoto(
+    f: Frame,
+    b: Building,
+    { files, state }: Pictured,
+    flood: Flood,
+    x: number,
+    y: number,
+    strength: number,
+  ): void {
     const { photos } = this.p;
     const { look } = files;
-    const wanted = stateOf(b, look);
-    if (!this.inView(f, files, wanted, x, y)) return true;
-    let state = wanted;
-    let body = photos.want(files.body[wanted] ?? '');
-    if (!body && wanted !== 'idle') {
-      // Better the same building whole for a moment than a drawing.
-      state = 'idle';
-      body = photos.have(files.body.idle ?? '');
-    }
+    const body = photos.want(files.body[state] ?? '');
+    if (!body) return;
     const sheet = state === 'idle' ? files.low : files.low2;
     const low = sheet ? photos.want(sheet) : null;
-    if (!body) {
-      for (const address of filesNow(files, wanted)) photos.want(address);
-      return false;
-    }
+    this.strength = strength;
     const busy = state === 'idle' && isBusy(b, f.s.labour.worksHands);
     const work = busy && files.body.work ? photos.want(files.body.work) : null;
     const cells = state === 'idle' ? look.low : look.low2;
@@ -231,8 +278,6 @@ export class BuildingLayer {
     this.putShadow(files, own, x, y, f.view.tilePx);
     this.putBody(f, b, files, own, x, y);
     if (busy) this.putSmoke(b, look.smoke, (goesOn ? 1 : 1 - share) * this.strength, x, y, f.view.tilePx);
-    this.photographed++;
-    return true;
   }
 
   private putSmoke(

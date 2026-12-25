@@ -1,15 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Contract between the map renderer (src/render, src/art) and the app (src/app, src/ui, src/input).
-import type {
-  BuildingId,
-  Content,
-  GameState,
-  PaintTool,
-  PlacementCheck,
-  ReachId,
-  SimContext,
-} from '../core/types';
+import type { BuildingId, GameState, PaintTool, PlacementCheck, ReachId, SimContext } from '../core/types';
 import type { BeingCard, Call, Crowd } from '../life/types';
 
 export type { BeingCard, Call, Crowd } from '../life/types';
@@ -68,9 +60,9 @@ export interface MapRenderer {
    * Fetches the pictures of all that stands on a map, and then those of all that the player may build
    * there. The promise is kept when the map can be shown as it should look; it never breaks, and it is
    * kept at once where the map is drawn without pictures. Do not wait for it longer than a few seconds:
-   * the map can be shown without, old drawings then stand in.
+   * the map can be shown without, and what comes late rises on its place.
    */
-  prepare(s: GameState, content: Content): Promise<void>;
+  prepare(s: GameState, ctx: SimContext): Promise<void>;
   /** Tile under a point given in CSS pixels relative to the canvas; may lie off the map. */
   tileAt(sx: number, sy: number): { x: number; y: number };
   /** Centre of a tile in CSS pixels relative to the canvas. */

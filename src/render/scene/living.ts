@@ -45,8 +45,6 @@ export class Living {
   private readonly clock = new LifeClock();
   private readonly view = { x0: 0, y0: 0, x1: 0, y1: 0, tile: 0 };
   private readonly place = { x: 0, y: 0, w: 0, h: 0, tile: 0 };
-  /** Sets of which somebody has been seen: from then on the old figures of that kind are not drawn any more. */
-  private readonly met = new Set<SetName>();
   private arrived = -1;
   private stirred = false;
   private readonly mark: Marked = { x: 0, y: 0, z: 0, size: 0 };
@@ -88,9 +86,9 @@ export class Living {
     return this.files.pending + (making ? 1 : 0);
   }
 
-  /** Whether living bodies have taken the place of the old figures of this kind. */
+  /** Whether living bodies take the place of the old figures of this kind, now or as soon as their file is here. */
   replaces(set: SetName): boolean {
-    return this.met.has(set);
+    return this.layer !== null && this.chip !== 'refuses' && this.files.brings(set);
   }
 
   /** Whether somebody moves by themselves, so that the scene has to be painted again and again. */
@@ -138,7 +136,6 @@ export class Living {
     if (life.crowd !== crowd) life.crowd = crowd;
     layer.samples = this.measure.quality.samples;
     life.update(f.s, f.ctx, view, seconds);
-    this.meet();
     const news = this.files.arrived !== this.arrived;
     this.arrived = this.files.arrived;
     this.stirred = news || (o.reducedMotion && seconds > 0);
@@ -177,10 +174,9 @@ export class Living {
     if (this.shown && this.life.count > 0) this.measure.note(ms);
   }
 
-  /** Another game is shown: nobody has been met there yet. */
+  /** Another game is shown. */
   reset(): void {
     this.clock.reset();
-    this.met.clear();
   }
 
   destroy(): void {
@@ -195,15 +191,6 @@ export class Living {
   }
 
   // ------------------------------------------------------------------ helpers
-
-  private meet(): void {
-    const { life, met, layer } = this;
-    if (met.size === this.files.arrived) return;
-    for (let i = 0; i < life.count; i++) {
-      const { set } = (life.figures[i] as Figure).body;
-      if (this.files.get(set) && layer) met.add(set);
-    }
-  }
 
   private markOf(who: number): Marked | null {
     const { life, mark } = this;

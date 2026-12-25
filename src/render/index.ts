@@ -11,8 +11,7 @@
 // Over either lie the marks for the player (scene/marks.ts): lenses, the selection, the ghost, effects.
 // They are always on the given canvas, which is clear above the scene.
 import type { Ctx2D } from '../art';
-import { makeContext } from '../core/state';
-import type { Content, GameState, SimContext } from '../core/types';
+import type { GameState, SimContext } from '../core/types';
 import { createLife } from '../life';
 import type { BeingCard, Call, Ear, Life } from '../life/types';
 import {
@@ -239,9 +238,9 @@ class PageRenderer implements Renderer {
     this.keepStats(performance.now() - started);
   }
 
-  async prepare(s: GameState, content: Content): Promise<void> {
+  async prepare(s: GameState, ctx: SimContext): Promise<void> {
     await this.opening;
-    await this.scene?.prepare(s, makeContext(content, s));
+    await this.scene?.prepare(s, ctx);
   }
 
   private renderFlat(f: Frame): void {
@@ -345,16 +344,23 @@ class PageRenderer implements Renderer {
   }
 }
 
-/** The longest a map is held back until its pictures are there. */
+/** The longest a map is held back until its pictures are there; what is missing then rises on its place when it comes. */
 const PATIENCE_MS = 3000;
 
 /** Kept when a map's pictures are there or when it has waited for them long enough. Never breaks. */
-export function whenPictured(renderer: MapRenderer, s: GameState, content: Content): Promise<void> {
+export function whenPictured(
+  renderer: MapRenderer,
+  s: GameState,
+  ctx: SimContext,
+  patience = PATIENCE_MS,
+): Promise<void> {
   let bell: ReturnType<typeof setTimeout>;
   const enough = new Promise<void>((done) => {
-    bell = setTimeout(done, PATIENCE_MS);
+    bell = setTimeout(done, patience);
   });
-  const here = renderer.prepare(s, content).catch(() => undefined);
+  const here = renderer.prepare(s, ctx).catch((error: unknown) => {
+    console.warn('The pictures of this map were not waited for.', error);
+  });
   return Promise.race([here, enough]).then(() => clearTimeout(bell));
 }
 

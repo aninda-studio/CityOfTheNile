@@ -70,6 +70,8 @@ function photo(name: string): Photo {
 
 function stage() {
   const here = new Map<string, Photo>();
+  const lost = new Set<string>();
+  const late = { risen: 1 };
   const asked: string[] = [];
   const parts = {
     photos: {
@@ -77,6 +79,8 @@ function stage() {
         asked.push(address);
         return here.get(address) ?? null;
       },
+      comes: (address: string) => !here.has(address) && !lost.has(address),
+      risen: () => late.risen,
     },
     wet: {
       get: (key: string) => {
@@ -92,7 +96,10 @@ function stage() {
   const arrive = (...names: string[]): void => {
     for (const name of names) here.set(`${name}.webp?v=1`, photo(name));
   };
-  return { parts, asked, arrive, layer: new GrowthLayer(parts as unknown as GrowthParts) };
+  const lose = (name: string): void => {
+    lost.add(`${name}.webp?v=1`);
+  };
+  return { parts, asked, arrive, lose, late, layer: new GrowthLayer(parts as unknown as GrowthParts) };
 }
 
 function frame(more: { zoom?: number; timeMs?: number; still?: boolean; left?: number } = {}): Frame {
@@ -130,14 +137,28 @@ beforeEach(() => {
 });
 
 describe('a tree', () => {
-  it('is not there until its photograph is, so that the old drawing can stand in', () => {
+  it('is not there until its photograph is; only when that cannot be had may the old drawing stand in', () => {
     const t = stage();
-    expect(show(t, thing('tree-palm')).there).toBe(false);
+    const waiting = show(t, thing('tree-palm'));
+    expect([waiting.there, waiting.sprite]).toEqual([true, undefined]);
     expect(t.asked).toEqual(['tree-palm.webp?v=1', 'tree-palm-low.webp?v=1']);
+    t.lose('tree-palm');
+    expect(show(t, thing('tree-palm')).there).toBe(false);
     t.arrive('tree-palm', 'tree-palm-low');
     const { there, sprite, shade } = show(t, thing('tree-palm'));
     expect(there).toBe(true);
     expect([labelOf(sprite), labelOf(shade)]).toEqual(['tree-palm', 'tree-palm-low#shade-idle']);
+  });
+
+  it('rises when its photograph comes late, and is simply there with reduced motion', () => {
+    const t = stage();
+    t.arrive('tree-palm', 'tree-palm-low');
+    t.late.risen = 0.3;
+    const { sprite, shade } = show(t, thing('tree-palm'));
+    expect([sprite?.alpha, shade?.alpha]).toEqual([0.3, 0.3]);
+    expect(t.layer.rising).toBe(1);
+    expect(show(t, thing('tree-palm'), frame({ still: true })).sprite?.alpha).toBe(1);
+    expect(t.layer.rising).toBe(0);
   });
 
   it('stands and bends about its foot, and its shadow about the same point', () => {

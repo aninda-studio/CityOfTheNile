@@ -14,7 +14,13 @@ import type { Shadows } from '../../../src/render/scene/shadows';
 import type { Frame } from '../../../src/render/scene/town';
 
 const NOBODY: LiveList = { v: 2, sets: {} };
-const BEASTS = { v: 2, sets: { beasts: { file: 'x.bin', mark: '1' } } } as unknown as LiveList;
+const BEASTS = {
+  v: 2,
+  sets: {
+    beasts: { file: 'x.bin', mark: '1', models: { ibis: {} } },
+    boats: { file: 'y.bin', mark: '1', models: {} },
+  },
+} as unknown as LiveList;
 
 function setUp(list: LiveList) {
   const laid: unknown[] = [];
@@ -62,6 +68,22 @@ describe('a scene without living bodies', () => {
     expect(living.update(frame)).toBe(false);
     expect([living.shown, living.replaces('beasts'), living.waiting]).toEqual([false, false, 0]);
     expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
+describe('the files of the living bodies', () => {
+  it('say which kinds of old figures are not needed: from the start, until a file turns out to be missing', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const files = new LiveFiles(BEASTS, async () => null);
+    // Beasts are on their way; the list has no boats and does not speak of people.
+    expect([files.brings('beasts'), files.brings('boats'), files.brings('people')]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    await files.prepare();
+    expect(files.brings('beasts')).toBe(false);
     warn.mockRestore();
   });
 });

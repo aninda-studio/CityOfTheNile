@@ -77,8 +77,9 @@ export interface GrowthParts {
 }
 
 export class GrowthLayer {
-  /** Things in this frame that sway, so that the scene has to be painted again. */
+  /** Things in this frame that sway, or whose photograph has just come and rises, so that the scene has to be painted again. */
   swaying = 0;
+  rising = 0;
   private f: Frame | null = null;
   private weather: Weather | null = null;
   private seconds = 0;
@@ -91,6 +92,7 @@ export class GrowthLayer {
     this.f = f;
     this.weather = weather;
     this.swaying = 0;
+    this.rising = 0;
     this.seconds = f.o.timeMs / 1000;
     const zoom = f.view.tilePx / (TILE * f.vp.dpr);
     this.plants = Math.min(1, Math.max(0, (zoom - PLANTS_FROM) / (PLANTS_WHOLE - PLANTS_FROM)));
@@ -106,7 +108,10 @@ export class GrowthLayer {
     return map.water[i] === 1 && !WATERSIDE.has(g.name);
   }
 
-  /** Puts a tree or plant down in front of all that was put down before it. False when its photograph is not here yet. */
+  /**
+   * Puts a tree or plant down in front of all that was put down before it. While its photograph is on its way the
+   * place stays empty; false when there is none to be had.
+   */
   put(g: Scenery): boolean {
     const { f, p } = this;
     if (!f || this.hides(g, f)) return true;
@@ -122,11 +127,14 @@ export class GrowthLayer {
     const inX = g.w * FOOT_X * ppt;
     const inY = (g.h - 1 + FOOT_Y) * ppt;
     if (!this.inView(f, files, footX, footY, inX, inY, k, g.size)) return true;
-    const body = p.photos.want(files.body.idle ?? '');
+    const address = files.body.idle ?? '';
+    const body = p.photos.want(address);
     const low = files.low ? p.photos.want(files.low) : null;
-    if (!body) return false;
+    if (!body) return p.photos.comes(address);
     const lean = this.lean(g, f);
-    const strength = g.kind === 'plant' ? this.plants : 1;
+    const risen = f.o.reducedMotion ? 1 : p.photos.risen(address);
+    if (risen < 1) this.rising++;
+    const strength = (g.kind === 'plant' ? this.plants : 1) * risen;
     this.putShadow(files, low, footX, footY, px, g.size, -lean * (LIFT / SHADOW_UP), strength);
     const { texture, left, top } = this.picture(g, files, body, low, box);
     const sprite = p.standing.put(texture, footX, footY, k);

@@ -342,8 +342,12 @@ test('the title shows a valley that drifts, and stands still when motion is redu
     }, shot.toString('base64'));
   };
 
+  /** The valley lies under a veil until its pictures are there; on a slow machine that takes some seconds. */
+  const unveiled = () =>
+    expect(page.locator('[data-screen="title"] .map-veil')).toHaveClass(/is-lifted/, { timeout: 20_000 });
+
   await openTitle(page);
-  await page.waitForTimeout(1500);
+  await unveiled();
   const first = await picture();
   expect(first, 'the canvases of the valley').not.toBeNull();
   expect(first?.width).toBeGreaterThan(300);
@@ -351,15 +355,22 @@ test('the title shows a valley that drifts, and stands still when motion is redu
   expect(first?.colours).toBeGreaterThan(12);
   await expect.poll(async () => (await picture())?.sum, { timeout: 10_000 }).not.toBe(first?.sum);
 
-  // With reduced motion the same valley is drawn once and left alone.
+  // With reduced motion the same valley is drawn until all its pictures are there, and then left alone.
   await screen(page, 'title').locator('[data-act="settings"]').tap();
   await screen(page, 'settings').locator('[data-setting="reducedMotion"]').tap();
   await screen(page, 'settings').locator('[data-act="back"]').tap();
   await expect(screen(page, 'title')).toBeVisible();
-  await page.waitForTimeout(2000);
-  const still = await picture();
+  await unveiled();
+  let still = await picture();
+  const rests = async () => {
+    const before = still;
+    await page.waitForTimeout(1000);
+    still = await picture();
+    return still?.sum === before?.sum;
+  };
+  await expect.poll(rests, { timeout: 30_000 }).toBe(true);
   expect(still?.colours).toBeGreaterThan(12);
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(4000);
   expect((await picture())?.sum).toBe(still?.sum);
 });
 
@@ -644,7 +655,7 @@ test('about and sources: the project, the licences, the notes on the history and
   const lines = await makers.locator('li').allInnerTexts();
   expect(lines.length).toBeGreaterThan(40);
   for (const line of lines)
-    expect(line).toMatch(/CC (BY|BY-SA|0) ?[\d.]+\. inaturalist\.org\/observations\/\d+$/);
+    expect(line).toMatch(/\. (CC0|CC BY|CC BY-SA) \d\.\d\. inaturalist\.org\/observations\/\d+$/);
   expect(await read('licences/CC-BY-4.0.txt')).toContain('Attribution 4.0 International');
   // The notes and the groups of sources are folded; a tap opens one.
   const notes = about.locator('[data-part="history"] details');

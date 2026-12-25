@@ -238,7 +238,7 @@ export function MapCanvas(props: MapCanvasProps) {
     function awaitPictures(s: GameState, ctx: SimContext): void {
       waiting = true;
       veil?.classList.remove('is-lifted');
-      void whenPictured(renderer, s, ctx.content).then(() => {
+      void whenPictured(renderer, s, ctx).then(() => {
         if (seen === s) waiting = false;
       });
     }

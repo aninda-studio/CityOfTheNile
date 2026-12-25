@@ -7,6 +7,7 @@
 //
 // GitHub's machines have no graphics chip, and the map drawn without one can take a second for each
 // picture. So a test here never waits a fixed time for something to be over: it waits for the thing.
+import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
 /** The mission the tests play: a fixture made for them, which no menu shows. */
@@ -64,6 +65,23 @@ export async function openPlay(
 export async function startDev(page: Page, difficulty: Difficulty = 'standard'): Promise<void> {
   await openApp(page);
   await startById(page, TEST_MISSION, difficulty);
+}
+
+/**
+ * Opens one of the saved towns of tests/unit/life/towns (computer players built them) as a player goes on with the last
+ * game, the guide already read, and waits until the map is shown.
+ */
+export async function openTown(page: Page, name: 'm1' | 'm5' | 'm8'): Promise<void> {
+  const s = JSON.parse(readFileSync(`tests/unit/life/towns/${name}.json`, 'utf8'));
+  s.tutorial = -1;
+  const { missionId, difficulty, day } = s;
+  const info = { slot: 'auto', missionId, difficulty, day, people: Math.floor(s.people), savedAt: 1 };
+  const record = JSON.stringify({ app: 'nile', format: 1, info, game: JSON.stringify(s) });
+  await page.addInitScript((game) => localStorage.setItem('nile.save.auto', game), record);
+  await openApp(page);
+  await page.locator('[data-act="continue"]').tap();
+  await expect(page.locator('[data-screen="play"]')).toBeVisible();
+  await expect(page.locator('.map-veil')).toHaveClass(/is-lifted/, { timeout: 60_000 });
 }
 
 /** Waits until every sheet that slides in and everything that fades has come to rest. */

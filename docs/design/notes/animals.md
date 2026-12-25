@@ -100,7 +100,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 
 **How one gets to know them**
 
-28. **A tap finds beasts a little beside the finger**: within twenty points on the screen or half a tile, whichever is more. A building or a field under the finger wins
+28. **A tap finds beasts a little beside the finger**: within twenty points on the screen, and never more than half a tile. A building or a field under the finger wins
     unless the animal is nearer to it than a few points. The card tells only what the engine really does with this one: if it says "shy", this animal lifts its
     head sooner.
 29. **The page has a line for each kind of the mission's valley** and is blank until the player has tapped one. No count of what is missing, no reward.

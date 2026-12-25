@@ -143,6 +143,7 @@ export class LiveFiles {
   /** Files that are still on their way. */
   pending = 0;
   private readonly here = new Map<SetName, SetFile>();
+  private readonly lost = new Set<SetName>();
   private whole: Promise<void> | null = null;
 
   constructor(
@@ -153,6 +154,12 @@ export class LiveFiles {
 
   get(set: SetName): SetFile | null {
     return this.here.get(set) ?? null;
+  }
+
+  /** Whether there are bodies of a set, here or on their way: not when the list has none or the file cannot be had. */
+  brings(set: SetName): boolean {
+    const entry = this.list.sets[set];
+    return !!entry && Object.keys(entry.models).length > 0 && !this.lost.has(set);
   }
 
   /** Fetches all files, once. Kept when each is here or has been given up; never breaks. */
@@ -171,6 +178,7 @@ export class LiveFiles {
       this.here.set(set, readFile(entry, bytes));
       this.arrived++;
     } catch (error) {
+      this.lost.add(set);
       console.warn(`There are no living ${set} on this map.`, error);
     }
     this.pending--;
