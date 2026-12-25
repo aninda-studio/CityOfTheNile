@@ -67,6 +67,9 @@ const WET_SOON = 0.1;
 /** Acts done lying: a beast lies down before them and gets up after them. */
 const LYING: ReadonlySet<string> = new Set(['lie', 'chew', 'sleep', 'down']);
 
+/** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
+const outside = (me: Being): number => 0.12 + me.length * 0.5;
+
 /** The town's fabric for a state. It is asked at every look, and answers with the same list as long as nothing has changed. */
 export type FabricOf = (state: GameState, ctx: SimContext) => readonly Piece[];
 
@@ -708,7 +711,8 @@ export class Town implements Ground {
       }
       case Leg.Out: {
         const door = me.door;
-        if (door && this.to(me, door.outX, door.outY, want, false, dt, seen, true) >= 0.12) return false;
+        if (door && this.to(me, door.outX, door.outY, want, false, dt, seen, true) >= outside(me))
+          return false;
         me.door = null;
         me.doorOf = null;
         me.z = 0;
@@ -1002,7 +1006,16 @@ export class Town implements Ground {
     }
     if (me.door) {
       if (me.hidden && !this.stepOut(me, seen)) return false;
-      if (this.to(me, me.door.outX, me.door.outY, me.pace, false, dt, seen, true) < 0.12) me.door = null;
+      const { x, y } = me.door;
+      // Out of the door after the one it follows, not before it, to stand in the way there and look round.
+      if (whom.doorOf && whom.doorOf === me.doorOf && whom.distanceTo(x, y) >= me.distanceTo(x, y) - 0.1) {
+        if (seen) this.idle(me, dt);
+        return false;
+      }
+      if (this.to(me, me.door.outX, me.door.outY, me.pace, false, dt, seen, true) < outside(me)) {
+        me.door = null;
+        me.doorOf = null;
+      }
       return false;
     }
     // In step with the one before, quicker the farther it has fallen behind.

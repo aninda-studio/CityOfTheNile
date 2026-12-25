@@ -1,43 +1,77 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The herd of a pasture. At sunrise the herdsman opens the gate and goes before, the beasts come after him as
-// they please; they graze scattered, go to the water at noon, lie in the shade and chew, graze again and are
-// home before dark, in one long string with the boy behind the last. While the river is up they stand on
-// high ground and are fed from bundles.
+// The herd of a pasture: one of cattle, or one of sheep and goats. It leaves at first light and is home
+// before sunset. Cattle walk two and two behind the boldest, each calf at its mother's flank; sheep go as one
+// close lump without a leader; goats go as they like and stop to browse; the herdsman comes behind the last
+// with his stick, for one man will do. They graze scattered and almost on the spot, go to the water before
+// noon, lie and chew through the heat, and graze again. While the river is up they stand on high ground and
+// are fed from bundles.
 //
-// Kinds and numbers: docs/research/visual/people-animals.md 4 (sheep much commoner than goats in the first
-// villages; long-horned cattle; donkeys in numbers from the third mission on). The course of the day:
-// docs/research/life/day-and-year.md 1.4 and weather-and-people.md 2.8.
+// Kinds, numbers, hours, months, and who walks where: docs/research/life/animals-kept.md, parts 1, 3 and 4.
+// How many of each a pasture has is a guess that keeps to the words of its part 2.
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
+import { TRUNK } from '../land';
 import { Alarm } from '../needs';
-import type { Door, Spot } from '../places';
+import type { Door, Spot, What } from '../places';
+import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
 import type { BeingCard } from '../types';
 import { nextBite } from './common';
+import { from, inSeason, type Season } from './presence';
 
-/** How many of each kind a well kept pasture has in the age of each mission. */
-const HERD: readonly Readonly<Partial<Record<Beast, number>>>[] = [
-  { cow: 3, calf: 1, sheep: 6, goat: 2 },
-  { cow: 4, calf: 1, sheep: 4, goat: 2 },
-  { cow: 4, ox: 1, calf: 1, sheep: 2, goat: 3, donkey: 1 },
-  { cow: 5, ox: 1, calf: 1, goat: 2, sheep: 1, donkey: 1 },
-  { cow: 5, ox: 1, calf: 2, goat: 2, sheep: 1, donkey: 1 },
-  { cow: 3, ox: 1, calf: 1, goat: 3, donkey: 1 },
-  { cow: 5, ox: 1, calf: 1, goat: 2, sheep: 2, donkey: 1 },
-  { cow: 5, ox: 2, calf: 2, sheep: 2, goat: 1, donkey: 1 },
+type Grown = 'cow' | 'ox' | 'donkey' | 'sheep' | 'goat';
+type Head = Readonly<Partial<Record<Grown, number>>>;
+
+/** What the pastures of an age keep. */
+interface Stock {
+  /** The share of them that keeps cattle; the others keep sheep and goats. */
+  readonly cattle: number;
+  readonly herd: Head;
+  readonly flock: Head;
+}
+
+/** One for each of the eight ages. In the first villages sheep lead and there is hardly a goat; after them goats are the commoner. */
+export const STOCK: readonly Stock[] = [
+  { cattle: 0.35, herd: { cow: 4, ox: 1 }, flock: { sheep: 13, goat: 1 } },
+  { cattle: 0.55, herd: { cow: 6, ox: 2 }, flock: { goat: 8, sheep: 4 } },
+  { cattle: 0.5, herd: { cow: 6, ox: 2, donkey: 1 }, flock: { sheep: 8, goat: 6 } },
+  { cattle: 0.5, herd: { cow: 6, ox: 3, donkey: 1 }, flock: { sheep: 8, goat: 6 } },
+  { cattle: 0.5, herd: { cow: 6, ox: 3, donkey: 1 }, flock: { sheep: 8, goat: 6 } },
+  { cattle: 0.35, herd: { cow: 4, ox: 1, donkey: 1 }, flock: { goat: 9, sheep: 4 } },
+  { cattle: 0.5, herd: { cow: 6, ox: 2, donkey: 1 }, flock: { goat: 8, sheep: 5 } },
+  { cattle: 0.5, herd: { cow: 6, ox: 2, donkey: 1 }, flock: { goat: 8, sheep: 5 } },
 ];
-const BEASTS = ['cow', 'ox', 'calf', 'donkey', 'sheep', 'goat'] as const;
-type Beast = (typeof BEASTS)[number];
+const GROWN: readonly Grown[] = ['cow', 'ox', 'donkey', 'sheep', 'goat'];
+
+/** The young: whose they are, how many to one that is grown, and when. Calves come mostly in winter and spring. */
+interface Young {
+  readonly kind: string;
+  readonly of: Grown;
+  readonly share: number;
+  readonly year?: Season;
+  readonly otherwise?: number;
+}
+const YOUNG: readonly Young[] = [
+  { kind: 'calf', of: 'cow', share: 0.5, year: from(11, 15, 5, 31), otherwise: 0.2 },
+  { kind: 'foal', of: 'donkey', share: 0.4 },
+  { kind: 'lamb', of: 'sheep', share: 0.55, year: from(1, 15, 5, 31) },
+  { kind: 'kid', of: 'goat', share: 0.55, year: from(1, 5, 5, 31) },
+];
+const MOTHER: Readonly<Record<string, Grown>> = { calf: 'cow', foal: 'donkey', lamb: 'sheep', kid: 'goat' };
 
 /** What the herd is about, the same for all of it. */
 type Stage = 'pen' | 'graze' | 'water' | 'rest' | 'high';
 
-/** Tiles from the pasture in which it looks for grass; and how far apart it grazes. */
+/** Tiles from the pasture in which it looks for grass; how far apart it grazes; and what is so near that no file is formed. */
 const RANGE = 15;
 const SCATTER = 2.6;
+const NEAR = 4;
+/** One man five metres behind the last is enough. */
+const BEHIND = 1.1;
 /** What a beast goes on with while it makes up its mind to follow. */
-const CALM: ReadonlySet<string> = new Set(['chew', 'lie', 'graze', 'feed']);
+const CALM: ReadonlySet<string> = new Set(['chew', 'lie', 'graze', 'browse', 'feed']);
+const calm = (me: Being): string => (CALM.has(me.actName) ? me.actName : 'stand');
 
 export class Herd extends Company {
   stage: Stage = 'pen';
@@ -46,16 +80,28 @@ export class Herd extends Company {
   /** The middle of the place where it is or is going. */
   place: Spot | null = null;
 
+  /** Whether this pasture keeps cattle; else sheep and goats. */
+  get ofCattle(): boolean {
+    return scatter(this.seed, 41) < STOCK[this.town.age - 1].cattle;
+  }
+
   override muster(): void {
     const b = this.building;
     if (!b || b.built < 1) return;
+    const { town } = this;
     const men = Math.min(2, Math.round(b.staff));
     // Without people it is let run down; it is not gone from one day to the next.
     const kept = b.paused ? 0.4 : men === 0 ? 0.6 : 1;
-    const herd = HERD[this.town.age - 1];
+    const stock = STOCK[town.age - 1];
+    const head = this.ofCattle ? stock.herd : stock.flock;
     this.keep('herdsman', 'herdsman', men > 0 ? 1 : 0);
     this.keep('boy', 'boy', men > 1 ? 1 : 0);
-    for (const kind of BEASTS) this.keep(kind, kind, Math.ceil((herd[kind] ?? 0) * kept));
+    for (const kind of GROWN) this.keep(kind, kind, Math.ceil((head[kind] ?? 0) * kept));
+    for (const [k, { kind, of, share, year, otherwise = 0 }] of YOUNG.entries()) {
+      const now = !year || inSeason(town.day, [year]) ? share : otherwise;
+      const n = (head[of] ?? 0) * kept * now;
+      this.keep(kind, kind, Math.floor(n + scatter(this.seed, 42, k)));
+    }
   }
 
   // ---------------------------------------------------------------- what the herd as a whole is about
@@ -70,14 +116,12 @@ export class Herd extends Company {
 
   private stageNow(): Stage {
     const { town, clock } = this;
-    if (town.flood && !this.member('herdsman')) return 'pen';
-    if (!clock.between(5.6, 17.4)) return 'pen';
-    if (!this.member('herdsman')) return 'pen';
+    if (!clock.between(5.6, 17.4) || !this.member('herdsman')) return 'pen';
     if (town.flood) return 'high';
-    // In the great heat it is at the water by ten and rests until three; in winter it hardly rests at all.
+    // In the great heat it is at the water by half past ten and rests until three; in winter it rests an hour.
     const hot = Math.max(0, town.weather.heat);
-    if (clock.between(11.4 - hot, 12.6 - hot * 0.6)) return 'water';
-    if (clock.between(12.6 - hot * 0.6, 13.4 + hot * 1.6)) return 'rest';
+    if (clock.between(11.5 - hot, 12.6 - hot)) return 'water';
+    if (clock.between(12.6 - hot, 13.6 + hot * 1.4)) return 'rest';
     return 'graze';
   }
 
@@ -91,15 +135,13 @@ export class Herd extends Company {
     this.place = place;
     this.turn++;
     for (const m of this.members) {
-      // The beasts notice one after another that the herdsman has gone. Before the water all turn at once.
-      if (m.role === 'herdsman' || (m.step?.do === 'go' && !town.dry(m.step.x, m.step.y))) town.thinkAgain(m);
+      // Whoever is under way turns round at once; those who stand or lie notice it one after another.
+      if (!this.isBeast(m) || (m.step?.do !== 'stay' && m.step?.why !== 'mother')) town.thinkAgain(m);
     }
   }
 
   private findPlace(stage: Stage, from: Spot | Door): Spot | null {
-    const { town } = this;
-    const dice = (this.member('herdsman') ?? this.members[0])?.dice;
-    if (!dice) return null;
+    const { town, dice } = this;
     const home = this.gate();
     const by = 'herd' as const;
     if (stage === 'water')
@@ -107,18 +149,19 @@ export class Herd extends Company {
     if (stage === 'rest')
       return town.places.near('shade', from.x, from.y, dice, { reach: 12, by, roam: 0.15 }) ?? this.place;
     if (stage === 'high') {
-      const up = town.places.near('high', home.x, home.y, dice, {
-        reach: RANGE,
-        by,
-        roam: 0.2,
-        quiet: 2,
-        least: 2,
-      });
-      return up ?? town.places.near('high', home.x, home.y, dice, { reach: RANGE, by, roam: 0.2 });
+      const wish = { reach: RANGE, by, roam: 0.2 };
+      return (
+        town.places.near('high', home.x, home.y, dice, { ...wish, quiet: 2, least: 2 }) ??
+        town.places.near('high', home.x, home.y, dice, wish)
+      );
     }
-    // Every day another pasture ground, not right at the houses.
+    // Every day another ground, not right at the houses: shorn fields when there are any, goats rather the
+    // bushes where the sand begins.
     const wish = { reach: RANGE, by, roam: 0.75, quiet: 3, least: 3 };
+    const goats = !this.ofCattle && this.member('goat', 3) !== undefined;
+    const first: What | null = dice.chance(0.5) ? 'stubble' : goats && dice.chance(0.6) ? 'desertEdge' : null;
     return (
+      (first ? town.places.near(first, home.x, home.y, dice, wish) : null) ??
       town.places.near('grazing', home.x, home.y, dice, wish) ??
       town.places.near('open', home.x, home.y, dice, { ...wish, reach: 10, quiet: 1 })
     );
@@ -139,20 +182,26 @@ export class Herd extends Company {
     else yield* this.beast(me);
   }
 
-  /** The herdsman goes before, waits until they are there, and has his eye on them. */
+  /** The herdsman stands by the gate until the last is out, walks behind it, and has his eye on them. */
   private *herd(me: Being): Row {
     const { place, stage, turn } = this;
     const same = (): boolean => this.turn === turn;
     if (stage === 'pen' || !place) {
-      yield* this.atHome(me);
+      yield* this.homeAgain(me);
       return;
     }
-    if (me.hidden) yield waitFor(() => false, 1.5, 'stand', 'gate');
+    if (me.door) yield go(this.besideTheGate(), 'gate', { near: 0.15 });
+    yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
+    yield* this.drive(me, same);
+    if (!same()) return;
     yield go(this.besideHerd(me, place), stage, { near: 0.3 });
     if (stage === 'water') yield stay('drink', 3, 'drink');
     while (same()) {
+      const stray = stage === 'graze' && !this.member('boy') ? this.stray(place) : undefined;
+      if (stray) yield follow(stray, 5, 'drive', { behind: 0.7 });
+      // He leans on his staff, or squats with his head on his knees.
       yield stay(
-        me.dice.chance(0.5) ? 'lean' : 'squat',
+        me.dice.chance(0.4) ? 'lean' : 'squat',
         me.dice.between(8, 20),
         stage === 'rest' ? 'shade' : 'mind',
         {
@@ -161,45 +210,73 @@ export class Herd extends Company {
       );
       if (!same() || stage === 'rest') continue;
       // Now and then he goes round to another side.
-      if (me.dice.chance(0.4)) yield go(this.besideHerd(me, place), 'mind', { near: 0.3, pace: 0.7 });
+      if (me.dice.chance(0.35)) yield go(this.besideHerd(me, place), 'mind', { near: 0.3, pace: 0.7 });
     }
   }
 
-  /** The boy comes last, and fetches those who have strayed. */
+  /** Out of the way of whoever comes through. */
+  private besideTheGate(): { x: number; y: number; face: number } {
+    const { outX, outY, face } = this.gate();
+    for (const side of [Math.PI / 2, -Math.PI / 2]) {
+      const x = outX + Math.cos(face + side) * 0.85;
+      const y = outY + Math.sin(face + side) * 0.85;
+      if (this.town.ways.open('person', x, y) && !this.town.taken(x, y, 0.1))
+        return { x, y, face: face - side };
+    }
+    return { x: outX - Math.cos(face) * 0.8, y: outY - Math.sin(face) * 0.8, face };
+  }
+
+  /** Behind the last of them, until all are where they are going. */
+  private *drive(me: Being, same: () => boolean): Row {
+    const done = (): boolean => !same() || this.onTheWay() === 0;
+    // They do not all start at the first call.
+    yield waitFor(() => !same() || this.onTheWay() > 0, 6, 'stand', 'drive');
+    for (let k = 0; k < 20 && !done(); k++) {
+      const last = this.hindmost();
+      if (!last) return;
+      yield follow(last, 6, 'drive', {
+        behind: me.role === 'boy' ? BEHIND * 0.8 : BEHIND,
+        side: me.role === 'boy' ? 0.5 : 0,
+        until: done,
+      });
+    }
+  }
+
+  /** The boy goes along, fetches those who have strayed, and plays. */
   private *mind(me: Being): Row {
     const { place, stage, turn } = this;
+    const same = (): boolean => this.turn === turn;
     if (stage === 'pen' || !place) {
-      yield* this.atHome(me);
+      yield* this.homeAgain(me);
       return;
     }
-    // He goes when the last beast is out of the gate.
-    yield waitFor(
-      () => this.turn !== turn || this.onTheWay() === 0 || this.inPen() === 0,
-      25,
-      'stand',
-      'gate',
-    );
-    const last = this.hindmost();
-    if (last) yield follow(last, 30, 'drive', { behind: 0.7, until: () => this.onTheWay() === 0 });
+    yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
+    yield* this.drive(me, same);
+    if (!same()) return;
     yield go(this.besideHerd(me, place), stage, { near: 0.3 });
-    while (this.turn === turn) {
+    while (same()) {
       const stray = this.stray(place);
       if (stray && stage === 'graze') yield follow(stray, 5, 'drive', { behind: 0.7 });
       else
         yield stay(me.dice.pick(['sit', 'play', 'squat']), me.dice.between(6, 16), 'mind', {
-          until: () => this.turn !== turn,
+          until: () => !same(),
         });
     }
   }
 
-  private *atHome(me: Being): Row {
+  /** The last one in shuts the gate, and sleeps where the beasts sleep. */
+  private *homeAgain(me: Being): Row {
     const b = this.building;
     if (!b) return;
-    // The last one in shuts the gate.
-    if (!me.hidden) yield waitFor(() => this.onTheWay() === 0, 40, 'lean', 'gate');
-    yield goInto(b, 'home');
     const { turn } = this;
-    yield waitFor(() => this.turn !== turn, 60, 'sleep', 'sleep');
+    const same = (): boolean => this.turn === turn;
+    if (!me.hidden) {
+      yield* this.drive(me, same);
+      yield waitFor(() => !same() || this.onTheWay() === 0, 40, 'lean', 'gate');
+      if (!same()) return;
+      yield goInto(b, 'home');
+    }
+    yield waitFor(() => !same(), 60, 'sleep', 'sleep');
   }
 
   /** A place at the rim of the herd to watch it from. */
@@ -216,35 +293,149 @@ export class Herd extends Company {
     return town.spotAround(me, place.x, place.y, SCATTER) ?? place;
   }
 
-  // ---------------------------------------------------------------- the beasts
+  // ---------------------------------------------------------------- the beasts on the way
 
   private *beast(me: Being): Row {
     const { place, stage, turn } = this;
-    const b = this.building;
     const same = (): boolean => this.turn === turn;
-    if (stage === 'pen' || !place) {
-      if (b) yield* this.inThePen(me, same);
+    const b = this.building;
+    if (!place || (stage === 'pen' && (!b || me.door !== null))) {
+      if (b) yield* this.inThePen(me, b, same);
       else yield stay('stand', 5, 'stand');
       return;
     }
-    // The bold go first, right behind the man; the slow are called twice. When the town is opened all are there.
-    if (me.skips === 0)
-      yield waitFor(
-        () => !same(),
-        1 + (1 - me.temper.bold) * 7,
-        CALM.has(me.actName) ? me.actName : 'stand',
-        'gate',
-      );
-    if (!same()) return;
-    if (stage === 'water') yield* this.toTheWater(me, place, same);
+    // When the town is opened all are there already.
+    if (me.skips === 0 && (me.door !== null || me.distanceTo(place.x, place.y) > NEAR)) {
+      yield* this.onTheRoad(me, place, same);
+      if (!same()) return;
+    }
+    if (stage === 'pen') {
+      if (b) yield* this.inThePen(me, b, same);
+    } else if (MOTHER[me.role]) yield* this.byItsMother(me, place, same);
+    else if (stage === 'water') yield* this.toTheWater(me, place, same);
     else if (stage === 'rest') yield* this.inTheShade(me, place, same);
     else yield* this.onTheGrass(me, place, same);
   }
 
-  private *inThePen(me: Being, same: () => boolean): Row {
-    const b = this.building;
-    if (!b) return;
-    const spot = this.town.places.within(b, this.members.indexOf(me));
+  /** From one place to another, each kind in its own manner. */
+  private *onTheRoad(me: Being, place: Spot, same: () => boolean): Row {
+    const { stage } = this;
+    const mother = this.motherOf(me);
+    const near = stage === 'pen' ? 1.2 : SCATTER;
+    const there = (): boolean => !same() || me.distanceTo(place.x, place.y) < near;
+    if (mother) {
+      yield waitFor(() => !same() || setsOut(mother), 40, calm(me), 'gate');
+      const side = me.seed % 2 === 0 ? 0.2 : -0.2;
+      yield* this.inFile(me, place, there, () => ({ whom: mother, behind: 0.06, side }));
+      return;
+    }
+    if (me.door) {
+      // Whoever lies nearest to the gate is out first; idle donkeys come behind the cattle.
+      const gate = this.gate();
+      const wait = me.distanceTo(gate.x, gate.y) * 1.5 + (1 - me.temper.bold);
+      yield waitFor(() => !same(), me.role === 'donkey' ? wait + 9 : wait, calm(me), 'gate');
+      if (!same()) return;
+      yield go({ x: gate.outX, y: gate.outY }, stage, { near: 0.45 });
+      if (!same()) return;
+    } else if (calm(me) !== 'stand') yield waitFor(() => !same(), (1 - me.temper.bold) * 3, calm(me), 'gate');
+    if (me.role === 'goat') yield* this.browsingAlong(me, place, same);
+    else if (me.role === 'sheep') {
+      // One lump: it starts, turns and stops as one body.
+      const r = 0.19 * Math.sqrt(me.n + 1);
+      const wide = 0.19 * Math.sqrt(this.count((m) => m.role === 'sheep'));
+      const behind = wide + r * Math.cos(me.n * 2.4);
+      const side = r * Math.sin(me.n * 2.4);
+      yield* this.inFile(me, place, there, () => {
+        const first = this.order(place, 'sheep')[0];
+        return first && first !== me ? { whom: first, behind, side } : null;
+      });
+    } else {
+      // Two and two: the second beside the first, each other behind the one two places before it.
+      yield* this.inFile(me, place, there, () => {
+        const file = this.order(place);
+        const k = file.indexOf(me);
+        const [first] = file;
+        if (k <= 0 || !first) return null;
+        const right =
+          (me.x - first.x) * -Math.sin(first.heading) + (me.y - first.y) * Math.cos(first.heading) > 0;
+        if (k === 1) return { whom: first, behind: 0.1, side: right ? 0.3 : -0.3 };
+        return { whom: file[k - 2] as Being, behind: 0.62, side: 0 };
+      });
+    }
+  }
+
+  /** The grown ones that are out of the pen, the foremost first. */
+  private order(place: Spot, role?: string): Being[] {
+    return this.members
+      .filter((m) => !m.leaving && !m.door && (role ? m.role === role : GROWN.includes(m.role as Grown)))
+      .sort((a, b) => a.distanceTo(place.x, place.y) - b.distanceTo(place.x, place.y));
+  }
+
+  /**
+   * Keeps its place in the file until it is nearly there. Who goes before it is asked anew every few steps, so
+   * that nobody waits for one that has been left behind. The first of all finds the way.
+   */
+  private *inFile(
+    me: Being,
+    place: Spot,
+    there: () => boolean,
+    before: () => { whom: Being; behind: number; side: number } | null,
+  ): Row {
+    const { stage } = this;
+    for (let k = 0; k < 60 && !there(); k++) {
+      const next = before();
+      if (!next) break;
+      const { whom } = next;
+      if (whom.leaving || whom.gone) break;
+      if (!setsOut(whom)) {
+        // The one before it has stopped, and so does it. When that lasts it goes on by itself.
+        yield waitFor(() => there() || setsOut(whom), 4, 'stand', 'gate');
+        if (!setsOut(whom)) break;
+        continue;
+      }
+      // Never as in step: a little nearer, a little farther.
+      yield follow(whom, me.dice.between(1.5, 4), stage, {
+        behind: next.behind + me.dice.between(-0.06, 0.1),
+        side: next.side + me.dice.between(-0.05, 0.05),
+        until: () => there() || !setsOut(whom),
+      });
+    }
+    if (!there()) yield go(this.spotAt(me, place), stage, { near: 0.4 });
+  }
+
+  /** Goats are no soldiers: they spread out and stop at every bush. */
+  private *browsingAlong(me: Being, place: Spot, same: () => boolean): Row {
+    const { town, stage } = this;
+    const to = this.spotAt(me, place);
+    const { x, y } = me;
+    const stops = Math.min(3, Math.floor(Math.hypot(to.x - x, to.y - y) / 5));
+    for (let k = 1; k <= stops && same(); k++) {
+      const t = (k + me.dice.between(-0.25, 0.25)) / (stops + 1);
+      const at = town.spotAround(me, x + (to.x - x) * t, y + (to.y - y) * t, 1.4);
+      if (!at) break;
+      yield go(at, stage, { near: 0.4 });
+      if (same()) yield stay('browse', me.dice.between(1, 3.5), 'browse', { until: () => !same() });
+    }
+    if (same()) yield go(to, stage, { near: 0.3 });
+  }
+
+  private spotAt(me: Being, place: Spot): { x: number; y: number } {
+    if (this.stage === 'pen') {
+      const gate = this.gate();
+      return { x: gate.outX, y: gate.outY };
+    }
+    return this.town.spotAround(me, place.x, place.y, SCATTER * 0.7) ?? place;
+  }
+
+  private motherOf(me: Being): Being | undefined {
+    const kind = MOTHER[me.role];
+    return kind ? (this.member(kind, me.n) ?? this.member(kind)) : undefined;
+  }
+
+  // ---------------------------------------------------------------- the beasts at the place
+
+  private *inThePen(me: Being, b: NonNullable<Herd['building']>, same: () => boolean): Row {
+    const spot = this.bedOf(me, b);
     if (me.doorOf?.id !== b.id || me.hidden) yield go(spot, 'pen', { into: b });
     while (same()) {
       const act = me.dice.chance(0.65) ? 'chew' : me.dice.chance(0.5) ? 'sleep' : 'stand';
@@ -252,23 +443,90 @@ export class Herd extends Company {
     }
   }
 
+  /** Everybody has a place in the pen; the young lie beside their mothers. */
+  private bedOf(me: Being, b: NonNullable<Herd['building']>): Spot {
+    const { places } = this.town;
+    const mother = this.motherOf(me);
+    if (!mother) return places.within(b, this.members.indexOf(me));
+    const at = places.within(b, this.members.indexOf(mother));
+    const side = at.x > b.x + b.w / 2 ? -1 : 1;
+    return { x: at.x + side * 0.12, y: at.y + 0.17, face: at.face };
+  }
+
   /** A few mouthfuls, a step or two, and now and then across to another patch. */
   private *onTheGrass(me: Being, place: Spot, same: () => boolean): Row {
     const { town } = this;
-    const act = this.stage === 'high' ? 'feed' : 'graze';
-    const radius = this.stage === 'high' ? 1.5 : SCATTER;
-    const first = town.spotAround(me, place.x, place.y, radius);
-    if (first) yield go(first, this.stage, { near: 0.2 });
+    const { dice } = me;
+    const until = (): boolean => !same();
+    const high = this.stage === 'high';
+    const goat = me.role === 'goat';
+    const act = high ? 'feed' : goat ? 'browse' : 'graze';
+    const radius = high ? 1.5 : SCATTER;
+    if (me.claimX < 0 || me.step === null || me.distanceTo(place.x, place.y) > radius) {
+      const first = town.spotAround(me, place.x, place.y, radius);
+      if (first) yield go(first, this.stage, { near: 0.2 });
+    }
     while (same()) {
-      const full = me.needs.hunger < 0.1;
-      if (full && me.dice.chance(0.3))
-        yield stay('chew', me.dice.between(10, 25), 'chew', { until: () => !same() });
-      else yield stay(act, me.dice.between(5, 14), act, { until: () => !same() });
+      if (me.needs.hunger < 0.1 && dice.chance(0.3))
+        yield stay('chew', dice.between(10, 25), 'chew', { until });
+      else if (goat && !high && dice.chance(0.3)) yield* this.upATree(me, same);
+      // Goats move on all the time, cattle and sheep creep.
+      yield stay(act, goat ? dice.between(2, 6) : dice.between(5, 14), act, { until });
       if (!same()) return;
-      const far = me.distanceTo(place.x, place.y) > radius + 0.6 || me.dice.chance(0.15);
+      const far = me.distanceTo(place.x, place.y) > radius + 0.6 || dice.chance(goat ? 0.3 : 0.12);
       const next = far ? town.spotAround(me, place.x, place.y, radius) : nextBite(me, town);
       if (next) yield go(next, act, { pace: far ? 0.8 : 0.45, near: 0.1 });
     }
+  }
+
+  /** Up on its hind legs in a bush or at a tree. */
+  private *upATree(me: Being, same: () => boolean): Row {
+    const { town } = this;
+    const tile = this.near(me, 'tree', 3, { room: 0, roam: 0.3 });
+    if (!tile) return;
+    const x = Math.floor(tile.x) + TRUNK.x;
+    const y = Math.floor(tile.y) + TRUNK.y;
+    const a = me.dice.roll() * Math.PI * 2;
+    const at = { x: x + Math.cos(a) * 0.22, y: y + Math.sin(a) * 0.22 };
+    if (!town.ways.open('herd', at.x, at.y) || town.taken(at.x, at.y, 0.12)) return;
+    yield go(at, 'browse', { near: 0.05 });
+    yield stay('reach', me.dice.between(4, 9), 'browse', { face: a + Math.PI, until: () => !same() });
+  }
+
+  /** The young one sucks, lies in the grass, and skips about its mother. */
+  private *byItsMother(me: Being, place: Spot, same: () => boolean): Row {
+    const { dice } = me;
+    const { stage } = this;
+    const mother = this.motherOf(me);
+    if (!mother) {
+      yield* this.inTheShade(me, place, same);
+      return;
+    }
+    const until = (): boolean => !same();
+    const parted = (): boolean => !same() || me.distanceTo(mother.x, mother.y) > 1.5;
+    while (same() && !mother.leaving) {
+      if (parted()) yield follow(mother, 8, 'mother', { behind: 0.1, side: 0.2, until: () => !parted() });
+      if (!same()) return;
+      const roll = dice.roll();
+      if (stage === 'rest' || roll < 0.4) yield stay('chew', dice.between(6, 16), 'lie', { until: parted });
+      else if (roll < 0.6) yield* this.skipping(me, mother, same);
+      else if (roll < 0.8) yield stay('graze', dice.between(3, 7), 'graze', { until: parted });
+      else yield follow(mother, dice.between(4, 8), 'mother', { behind: 0.06, side: 0.16, until });
+    }
+  }
+
+  /** Three or four bounds round its mother, for nothing. */
+  private *skipping(me: Being, mother: Being, same: () => boolean): Row {
+    const turns = me.dice.chance(0.5) ? 1.3 : -1.3;
+    let a = Math.atan2(me.y - mother.y, me.x - mother.x);
+    for (let k = 0; k < 4 && same(); k++) {
+      a += turns * me.dice.between(0.7, 1.2);
+      const r = me.dice.between(0.5, 0.95);
+      const at = { x: mother.x + Math.cos(a) * r, y: mother.y + Math.sin(a) * r };
+      if (!this.town.ways.open(me.kind.walker, at.x, at.y) || this.town.taken(at.x, at.y, 0.08)) continue;
+      yield go(at, 'play', { pace: 3.5, near: 0.15 });
+    }
+    yield stay('stand', me.dice.between(1, 3), 'stand', { until: () => !same() });
   }
 
   /** They stand side by side at the edge, as many as find room; the others wait until one has done. */
@@ -302,8 +560,8 @@ export class Herd extends Company {
     const spot = shade ?? town.spotAround(me, place.x, place.y, 1.8);
     if (spot) yield go(spot, shade ? 'shade' : 'rest', { near: 0.15 });
     while (same()) {
-      const lies = me.dice.chance(0.4 + 0.4 * (1 - me.temper.lively));
-      yield stay(lies ? 'chew' : 'stand', me.dice.between(10, 30), shade ? 'shade' : 'rest', {
+      const lies = me.dice.chance(0.55 + 0.35 * (1 - me.temper.lively));
+      yield stay(lies ? 'chew' : 'stand', lies ? me.dice.between(16, 40) : 8, shade ? 'shade' : 'rest', {
         until: () => !same(),
       });
     }
@@ -313,12 +571,20 @@ export class Herd extends Company {
 
   /**
    * They know the people of the town: driven or in the pen they mind nobody, and at grass they look up when
-   * somebody comes close. Only the calf runs, and then only a little way, to its mother.
+   * somebody comes close. Only the young run, and then only a little way, to their mothers.
    */
-  override startled(me: Being, _by: Being, alarm: number): Row | 'calm' {
-    if (me.step?.do !== 'stay' || alarm < Alarm.Flee || this.stage === 'pen') return 'calm';
-    const cow = me.role === 'calf' ? this.member('cow') : undefined;
-    return cow ? toMother(cow) : lifted(me);
+  override startled(me: Being, by: Being, alarm: number): Row | 'calm' {
+    if (by.company === this || me.step?.do !== 'stay' || alarm < Alarm.Flee || this.stage === 'pen')
+      return 'calm';
+    const mother = this.motherOf(me);
+    return mother ? toMother(mother) : lifted(me);
+  }
+
+  /** When its time is over it is not seen to go off alone: it stays in the pen. */
+  override *depart(me: Being): Row {
+    const b = this.building;
+    if (b) yield goInto(b, 'home');
+    else yield* super.depart(me);
   }
 
   private isBeast(m: Being): boolean {
@@ -326,9 +592,10 @@ export class Herd extends Company {
   }
 
   private onTheWay(): number {
-    const { turn } = this;
-    const why = this.stage === 'pen' ? 'pen' : this.stage;
-    return turn === 0 ? 0 : this.count((m) => this.isBeast(m) && m.step?.do === 'go' && m.step.why === why);
+    const { stage } = this;
+    return this.turn === 0
+      ? 0
+      : this.count((m) => this.isBeast(m) && m.step?.do !== 'stay' && m.step?.why === stage);
   }
 
   private inPen(): number {
@@ -341,7 +608,7 @@ export class Herd extends Company {
     let last: Being | undefined;
     let far = 0;
     for (const m of this.members) {
-      if (!this.isBeast(m) || m.leaving) continue;
+      if (!this.isBeast(m) || m.leaving || m.door !== null) continue;
       const d = m.distanceTo(place.x, place.y);
       if (d <= far) continue;
       far = d;
@@ -361,12 +628,15 @@ export class Herd extends Company {
   }
 }
 
+/** On its feet and under way: whoever goes behind it can set out. */
+const setsOut = (m: Being): boolean => m.step !== null && m.step.do !== 'stay';
+
 function* lifted(me: Being): Row {
   yield stay('alert', me.dice.between(1.5, 3), 'alert');
 }
 
-function* toMother(cow: Being): Row {
-  yield follow(cow, 4, 'mother', { behind: 0, side: 0.25 });
+function* toMother(mother: Being): Row {
+  yield follow(mother, 4, 'mother', { behind: 0, side: 0.25 });
 }
 
 export const HERDS: CompanyKind = {

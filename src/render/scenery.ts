@@ -19,6 +19,7 @@ import {
 } from '../core/types';
 import { ageOf, climateOf } from '../life/ages';
 import { growFabric, type Piece } from '../life/fabric';
+import { TRUNK } from '../life/land';
 import { scatter } from '../life/scatter';
 import {
   type LookFiles,
@@ -31,8 +32,8 @@ import {
 } from './pictures';
 
 /** Where the foot of a tree or plant stands in its photograph: in the middle of the tile, a little above its south edge. */
-export const FOOT_X = 0.5;
-export const FOOT_Y = 0.88;
+export const FOOT_X = TRUNK.x;
+export const FOOT_Y = TRUNK.y;
 
 export interface Scenery {
   /** Trees and plants grow and sway; a piece was made by people. */

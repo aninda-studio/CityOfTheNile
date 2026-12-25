@@ -8,6 +8,9 @@ import { K, QC } from '../core/constants';
 import { floodSills, riverLevel } from '../core/flood';
 import { Crop, CropStage, Feature, type GameState, type MapState, Terrain } from '../core/types';
 
+/** Where a tree stands in its tile. */
+export const TRUNK = { x: 0.5, y: 0.88 } as const;
+
 /** What a tile is to the living. */
 export const G = {
   /** Outside the map, and what cannot be stood on. */

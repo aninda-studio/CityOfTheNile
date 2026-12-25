@@ -79,6 +79,8 @@ const INSTEAD: Readonly<Record<string, string>> = {
   grind: 'sit',
   sieve: 'sit',
   browse: 'graze',
+  // A goat up on its hind legs at a bush.
+  reach: 'browse',
   // Dogs, cats and their wild cousins, and what lies in the sun by the river.
   crouch: 'lie',
   gape: 'lie',
