@@ -113,10 +113,14 @@ export class LiveLayer {
   private w = 0;
   private h = 0;
 
-  /** Throws where the chip cannot do it. */
+  /**
+   * Throws where the chip cannot do it. `letGo` is called before the present pictures are destroyed: whoever
+   * shows `shadows` must not hold on to it.
+   */
   constructor(
     private readonly renderer: WebGLRenderer,
     readonly files: LiveFiles,
+    private readonly letGo: () => void = () => {},
   ) {
     const gl = renderer.gl as Gl;
     this.gl = gl;
@@ -244,6 +248,7 @@ export class LiveLayer {
 
   private dropPictures(): void {
     if (!this.canvas) return;
+    this.letGo();
     this.canvas.destroy();
     this.shadowCanvas?.destroy();
     this.canvas = this.shadowCanvas = null;

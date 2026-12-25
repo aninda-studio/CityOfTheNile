@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The living town in the scene, where the chip or the files say no: the old figures stay, nobody can be
+// tapped, and nothing breaks. (That bodies are drawn is seen in the browser tests and in the stable.)
+import type { WebGLRenderer } from 'pixi.js';
+import { describe, expect, it, vi } from 'vitest';
+import type { LiveList } from '../../../src/art/live-types';
+import type { Life } from '../../../src/life/types';
+import { LiveFiles } from '../../../src/render/live/files';
+import { Measure } from '../../../src/render/live/quality';
+import { Living } from '../../../src/render/scene/living';
+import type { Shadows } from '../../../src/render/scene/shadows';
+import type { Frame } from '../../../src/render/scene/town';
+
+const NOBODY: LiveList = { v: 2, sets: {} };
+const BEASTS = { v: 2, sets: { beasts: { file: 'x.bin', mark: '1' } } } as unknown as LiveList;
+
+function setUp(list: LiveList) {
+  const laid: unknown[] = [];
+  const shadows = { withLiving: (t: unknown) => laid.push(t), standing: null } as unknown as Shadows;
+  const life = {
+    update: vi.fn(),
+    figures: [],
+    count: 0,
+    traceCount: 0,
+    weather: { wind: 0 },
+  } as unknown as Life;
+  const files = new LiveFiles(list, async () => null);
+  // A chip that has no room for anything: every shader fails.
+  const gl = new Proxy({}, { get: () => () => null });
+  const living = new Living({ gl } as unknown as WebGLRenderer, shadows, life, files, new Measure());
+  return { living, life, laid };
+}
+
+const frame = { o: { reducedMotion: false, pace: 1 }, now: 0 } as unknown as Frame;
+
+describe('a scene without living bodies', () => {
+  it('keeps the old figures when there is no list', async () => {
+    const { living, life, laid } = setUp(NOBODY);
+    await living.prepare();
+    expect([living.node, living.standing, living.figures]).toEqual([null, null, null]);
+    expect(living.update(frame)).toBe(false);
+    living.begin();
+    living.draw(frame);
+    living.took(500);
+    expect(laid).toEqual([null]);
+    expect(life.update).not.toHaveBeenCalled();
+    expect([living.shown, living.replaces('people'), living.moves(frame), living.waiting]).toEqual([
+      false,
+      false,
+      false,
+      0,
+    ]);
+    living.destroy();
+  });
+
+  it('keeps them too when the chip refuses the shaders, or the file never comes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { living } = setUp(BEASTS);
+    await living.prepare();
+    expect(living.update(frame)).toBe(false);
+    expect([living.shown, living.replaces('beasts'), living.waiting]).toEqual([false, false, 0]);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});

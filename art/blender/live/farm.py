@@ -44,12 +44,12 @@ LYRE = [(0.0, 0.045, 0.03), (0.0, 0.135, 0.07), (0.02, 0.215, 0.16), (0.045, 0.2
 SHORT = [(0.0, 0.045, 0.03), (0.01, 0.12, 0.055), (0.045, 0.165, 0.11), (0.075, 0.150, 0.17)]
 
 
-@body(OX.rig, 'ox')
+@body(OX.rig, 'ox', far=210)
 def ox(b):
     cattle(b, OX, LYRE)
 
 
-@body(OX.rig, 'cow')
+@body(OX.rig, 'cow', far=210)
 def cow(b):
     cattle(b, OX, [(x, y * 0.96, z * 0.86) for x, y, z in LYRE], udder=1.0, chest=0.222, rump=0.170, neck=(0.142, 0.088), belly=0.228, sag=0.012, skull=0.086)
 
@@ -60,7 +60,7 @@ CALF = Four('calf', 0.86, joints=dict(
     shoulder=(0.43, 0.70), elbow=(0.335, 0.575), wrist=(0.355, 0.325), ankle=(0.345, 0.09), toeF=(0.392, 0.0),
     croup=(-0.35, 0.975), waist=(-0.03, 0.85), neck=(0.37, 0.82), nape=(0.54, 0.95), poll=(0.70, 1.08), chin=(0.73, 0.96), nose=(0.90, 0.80),
     tail=[(-0.50, 0.92), (-0.535, 0.74), (-0.535, 0.56), (-0.53, 0.40)]),
-    wide=dict(hip=0.09, hind=0.09, shoulder=0.09, fore=0.08), ways=dict(walk=1.12, trot=1.9, run=2.7, lift=0.13, lie=0.52, graze=(0.60, 44), drink=(0.62, 56), tail=12.0, ear=1.3, walking=2.0))
+    wide=dict(hip=0.09, hind=0.09, shoulder=0.09, fore=0.08), ways=dict(walk=1.12, trot=1.9, run=2.7, lift=0.13, lie=0.52, graze=42, drink=52, tail=12.0, ear=1.3, walking=2.0))
 CALF.module = __name__
 CALF.acts('stand alert walk trot run graze drink lie sleep shake call')
 
@@ -77,7 +77,7 @@ ASS = Four('donkey', 1.14, joints=dict(
     croup=(-0.37, 0.975), waist=(-0.03, 0.84), neck=(0.42, 0.84), nape=(0.575, 1.03), poll=(0.70, 1.215), chin=(0.72, 1.07), nose=(0.985, 0.90),
     tail=[(-0.545, 0.89), (-0.585, 0.70), (-0.585, 0.50), (-0.575, 0.34)]),
     wide=dict(hip=0.09, hind=0.078, shoulder=0.085, fore=0.070, ear=0.045),
-    ways=dict(walk=1.19, trot=1.75, run=2.5, lift=0.075, high=0.15, nod=3.5, sway=1.6, bounce=0.03, up=9.0, walking=9.0, lie=0.47, graze=(0.60, 34), drink=(0.62, 44), tail=7.0,
+    ways=dict(walk=1.19, trot=1.75, run=2.5, lift=0.075, high=0.15, nod=3.5, sway=1.6, bounce=0.03, up=9.0, walking=9.0, lie=0.47, graze=33, drink=42, prick=0.65, tail=7.0,
               call=-34.0, gape=19.0))
 ASS.module = __name__
 ASS.acts('stand alert walk trot run graze drink lie down up')
@@ -86,20 +86,21 @@ ASS.acts('stand alert walk trot run graze drink lie down up')
 @body(ASS.rig, 'donkey')
 def donkey(b):
     f, h = ASS, ASS.h
+    b.layers[0]['cell'] = 0.004
     f.flesh(b, chest=0.215, belly=0.222, rump=0.170, narrow=0.68, sag=0.012, back=0.012, neck=(0.150, 0.092), thin=0.50, skull=0.098, muzzle=0.060, thigh=0.115, arm=0.080, bone=0.0265,
             foot=0.036, hooves=2, jaw=0.042, wither=0.05)
-    nose, belly = f.at('nose'), 0.60 * h
+    nose, belly = f.at('nose'), 0.572 * h
     b.paint(1, lambda p: np.linalg.norm(p - nose, axis=1) < 0.125 * h)
-    b.paint(1, lambda p: (p[:, 2] < belly) & (p[:, 2] > 0.50 * h) & (np.abs(p[:, 0]) < 0.30 * h) & (np.abs(p[:, 1]) < 0.12 * h))
+    b.paint(1, lambda p: (p[:, 2] > 0.44 * h) & (p[:, 2] < belly - 0.9 / h * (p[:, 0] + 0.02 * h) ** 2))
     f.ears(b, [(-0.010, 0.040, 0.050), (-0.030, 0.062, 0.140), (-0.040, 0.076, 0.235), (-0.025, 0.080, 0.330)], [0.022, 0.044, 0.036, 0.0], thick=0.4)
     f.rope(b, (0.026, 0.014), tuft=(0.24, 0.028))
     # the mane: short, stiff, upright; and the stripe down over the shoulder
-    crest = [(0.36, 1.005), (0.47, 1.10), (0.575, 1.215), (0.665, 1.305)]
-    b.sheet([('neck', 'chest', 0.5), 'neck', 'nape', 'head'], [[f.at(c, z=-0.035), f.at(c, z=0.028)] for c in crest], part=3, wind=0.15)
-    b.paint(3, lambda p: (np.abs(p[:, 0] - (0.345 + 0.05 * (1 - p[:, 2] / h)) * h) < 0.017 * h) & (p[:, 2] > 0.74 * h))
+    crest = [(0.37, 1.00), (0.47, 1.09), (0.565, 1.185), (0.635, 1.255)]
+    b.sheet([('neck', 'chest', 0.5), 'neck', ('nape', 'neck', 0.5), 'nape'], [[f.at(c, z=-0.035), f.at(c, z=0.028)] for c in crest], part=3, wind=0.15)
+    b.paint(3, lambda p: (np.abs(p[:, 0] - (0.345 + 0.05 * (1 - p[:, 2] / h)) * h) < 0.022 * h) & (p[:, 2] > 0.72 * h))
 
 
-@ASS.rig.act('sleep', moments=6, ms=6000)
+@ASS.rig.act('sleep', moments=4, ms=6000)
 def doze(p, t):
     """An ass dozes on its feet: head as low as the back, ears fallen aside, one hind foot resting on its tip."""
     f = ASS

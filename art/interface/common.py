@@ -73,10 +73,10 @@ def save(name, lin, alpha=None, quality=82, alpha_quality=90):
     rgb = np.rint(screen(lin)).astype(np.uint8)
     path = OUT / f'{name}.webp'
     if alpha is None:
-        Image.fromarray(rgb).save(path, 'WEBP', quality=quality, method=6)
+        Image.fromarray(rgb).save(path, 'WEBP', quality=quality, method=6, use_sharp_yuv=True)
     else:
         a = np.rint(np.clip(alpha, 0, 1) * 255).astype(np.uint8)
         near = nd.distance_transform_edt(a < 3, return_distances=False, return_indices=True)
         rgb = rgb[near[0], near[1]]
-        Image.fromarray(np.dstack([rgb, a])).save(path, 'WEBP', quality=quality, alpha_quality=alpha_quality, method=6)
+        Image.fromarray(np.dstack([rgb, a])).save(path, 'WEBP', quality=quality, alpha_quality=alpha_quality, method=6, use_sharp_yuv=True)
     return path

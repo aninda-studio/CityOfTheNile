@@ -16,10 +16,10 @@ export type WayOf = Walker | 'ford';
 /**
  * What a tile of each ground costs, 0 for closed, in the order of `G`: closed, deep, shallow, marsh, grass,
  * bare, sown, growing, ripe, stubble, sand, rock, road, dike, dry canal, trees.
- * A road is 10. A herd is kept off the crops; the wild keep off whatever men have made.
+ * A road is 10. People wade only where the dry way round is long. A herd is kept off the crops; the wild keep off whatever men have made.
  */
 const COSTS: Readonly<Record<WayOf, readonly number[]>> = {
-  person: [0, 0, 38, 30, 16, 15, 32, 30, 70, 17, 18, 30, 10, 11, 60, 22],
+  person: [0, 0, 95, 30, 16, 15, 32, 30, 70, 17, 18, 30, 10, 11, 60, 22],
   herd: [0, 0, 24, 18, 12, 12, 110, 170, 220, 12, 14, 34, 11, 14, 40, 18],
   ford: [0, 45, 20, 18, 12, 12, 110, 170, 220, 12, 14, 34, 11, 14, 40, 18],
   dog: [0, 90, 30, 24, 13, 12, 14, 18, 30, 12, 13, 16, 11, 11, 20, 13],
@@ -44,6 +44,8 @@ export class Route {
   state: 'none' | 'asked' | 'ready' = 'none';
   /** Whether it leads to the goal, or only as near as one can get. */
   whole = false;
+  /** The state of the land for which it was found. */
+  rev = 0;
   n = 0;
   at = 0;
   xs = new Float32Array(16);
@@ -181,6 +183,17 @@ export class Ways {
     this.waiting.push(route);
   }
 
+  /** Whether the rest of a way is still open; asked when the land has changed since it was found. */
+  holds(route: Route): boolean {
+    const { cost } = this.table(route.by);
+    for (let k = route.at; k < route.n; k++) {
+      const i = this.land.tile(route.xs[k], route.ys[k]);
+      if (i < 0 || cost[i] === 0) return false;
+    }
+    route.rev = this.land.rev;
+    return true;
+  }
+
   /** Nobody waits for this way any more. */
   drop(route: Route): void {
     if (this.now === route) this.now = null;
@@ -287,6 +300,7 @@ export class Ways {
   private finish(route: Route, whole: boolean): void {
     route.state = 'ready';
     route.whole = whole;
+    route.rev = this.land.rev;
     route.at = 0;
     this.tally.found++;
     if (!whole) this.tally.short++;

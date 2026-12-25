@@ -61,25 +61,23 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
   const ease = 1 - Math.exp(-dt * 5);
   me.roll += (Math.atan((me.speed * me.turning) / EARTH) * 0.9 - me.roll) * ease;
   me.pitch += (Math.atan2(me.z - before, Math.max(0.001, me.speed * dt)) * 0.7 - me.pitch) * ease;
-  me.doAct(wingAct(me, wing, rise, far), g.ids);
+  me.doAct(wingAct(me, wing, rise, far, g), g.ids);
   onTheSpot(me, dt);
   if (!me.coming || far > Math.max(0.1, me.speed * dt * 1.2)) return false;
-  land(me, to);
+  touchDown(me, to);
   return true;
 }
 
-function wingAct(me: Being, wing: Flight, rise: number, far: number): string {
-  const has = (name: string): boolean => !me.body || me.kind.bodies.length > 0;
-  if (me.coming) return far < 0.7 && has('land') ? 'land' : 'glide';
-  if (rise > wing.climb * 0.6 && me.flightTime < 1.4) return 'rise';
+/** The act of the wings. What a kind's body cannot do is done with the plain beat. */
+function wingAct(me: Being, wing: Flight, rise: number, far: number, g: Ground): string {
+  if (me.coming) return far < 0.7 && me.can('land', g.ids) ? 'land' : me.can('glide', g.ids) ? 'glide' : 'fly';
+  if (rise > wing.climb * 0.6 && me.flightTime < 1.4 && me.can('rise', g.ids)) return 'rise';
   // Some beats, a glide, some beats: a bar of three seconds, its own for every bird.
   const bar = (me.flightTime / 3 + me.temper.lively) % 1;
-  return rise < wing.climb * 0.3 && bar > 1 - wing.glide ? 'glide' : 'fly';
+  return rise < wing.climb * 0.3 && bar > 1 - wing.glide && me.can('glide', g.ids) ? 'glide' : 'fly';
 }
 
-function land(me: Being, to: Fly): void {
-  me.x = to.x;
-  me.y = to.y;
+function touchDown(me: Being, to: Fly): void {
   me.z = to.z;
   me.air = false;
   me.speed = 0;

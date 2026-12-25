@@ -258,7 +258,7 @@ def reduce(points, tris, part, wants, worth, hold, middle, thick):
 
     for a, b in edges:
         push(a, b)
-    left = len(tris)
+    left, ease = len(tris), 0
     out = []
 
     def now():
@@ -278,17 +278,25 @@ def reduce(points, tris, part, wants, worth, hold, middle, thick):
             old = (e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0])
             new = (e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0])
             so, sn = sum(s * s for s in old) ** 0.5, sum(s * s for s in new) ** 0.5
-            if sn < 1e-14 or sum(s * t for s, t in zip(old, new)) < 0.35 * so * sn:
+            if sn < 1e-14 or sum(s * t for s, t in zip(old, new)) < (0.35, 0.1, -0.2)[ease] * so * sn:
                 return True
             h = (place[0] - y[0], place[1] - y[1], place[2] - y[2])
             longest = max(sum(s * s for s in w) for w in (e, g, h))
-            if sn < 0.06 * longest and sn < so * 0.8:
+            if sn < (0.06, 0.03, 0.01)[ease] * longest and sn < so * 0.8:
                 return True
         return False
 
-    while len(out) < len(wants) and heap:
+    # `ease`: the tests are less strict when nothing else can go
+    while len(out) < len(wants):
         if left <= wants[len(out)]:
             out.append(now())
+            continue
+        if not heap:
+            if ease == 2:
+                break
+            ease += 1
+            for a, b in sorted({(min(e), max(e)) for k in {k for ks in around for k in ks} for e in zip(tris[k], tris[k][1:] + tris[k][:1])}):
+                push(a, b)
             continue
         cost, a, b, when, place = heapq.heappop(heap)
         if not (alive[a] and alive[b]) or when != stamp[a] + stamp[b]:
@@ -300,9 +308,9 @@ def reduce(points, tris, part, wants, worth, hold, middle, thick):
         near_b = {v for k in around[b] for v in tris[k]} - {b}
         if len(near_a & near_b) != len(shared) or len(near_a | near_b) < 5:
             continue                                    # would pinch the skin
-        if border[a] and border[b] and len(shared) == 2 and len({part[k] for k in shared}) == 1 and a not in open_edge:
+        if border[a] and border[b] and len(shared) == 2 and len({part[k] for k in shared}) == 1 and a not in open_edge and not ease:
             continue                                    # would join two borders across a part
-        if border[a] and border[b] and parts_at[a] != parts_at[b] and max(len(parts_at[a]), len(parts_at[b])) > 2:
+        if ease < 2 and border[a] and border[b] and parts_at[a] != parts_at[b] and max(len(parts_at[a]), len(parts_at[b])) > 2:
             continue
         if seam[a] and seam[b] and len(shared) != 1 and middle:
             continue

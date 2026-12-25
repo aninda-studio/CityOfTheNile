@@ -21,7 +21,7 @@ def _own():
     custom('mudbrown', base='#a18260', shade='#83684a', light='#b89b78', kind='earth', bricks=(0.068, 0.0195, 0.0026, 0.42), bump=0.65)
     custom('daub', base='#9c886a', shade='#7e6b50', light='#b3a081', kind='earth', bump=0.9)
     custom('marl', base='#cfbd99', shade='#b8a37c', light='#ddcfb0', kind='plaster', bump=0.3)
-    custom('matold', base='#a4967a', shade='#86785d', light='#bcae90', bump=0.7, fibre='y')
+    custom('matold', base='#aa957b', shade='#8a755d', light='#c2ae93', bump=0.7, fibre='y')
     custom('twig', base='#7d6a50', shade='#5d4d39', light='#988467', bump=0.6)
     custom('straw', base='#c6b384', shade='#a5905f', light='#dbcca3', bump=1.0)
     custom('dung', base='#6d583f', shade='#53422e', light='#857056', bump=1.0)
@@ -29,8 +29,8 @@ def _own():
     custom('potcoarse', base='#87523a', shade='#5f392a', light='#a3694c', bump=0.3, rough=0.6)
     custom('chalk', base='#ddcfb1', shade='#c6b594', light='#e9dec7', kind='plaster', bump=0.25)
     custom('whitewash', base='#e9e1d0', shade='#d3c8b1', light='#f3ede0', kind='plaster', bump=0.22)
-    custom('redfaint', base='#c39a83', shade='#ad846e', light='#d2ae99', bump=0.05)
-    custom('reedgrey', base='#b3a07a', shade='#8d7c5c', light='#cabb98', bump=0.7, fibre='y')
+    custom('redfaint', base='#cdb9a2', shade='#bca68e', light='#d8c7b3', bump=0.05)
+    custom('reedgrey', base='#ba9f7a', shade='#927757', light='#d0b897', bump=0.7, fibre='y')
     custom('oxblood', base='#7e3f2c', shade='#653122', light='#955440', kind='paint', bump=0.15)
 
 
@@ -71,7 +71,7 @@ def _oval(cx, cy, rx, ry):
     return out
 
 
-def _shell(pieces, h, thick, m, foot=0.03, flare=0.008, horns=0.02, z=0.0, inner=None, holes=()):
+def _shell(pieces, h, thick, m, foot=0.03, flare=0.008, horns=0.02, z=0.0, inner=None, holes=(), crisp=False):
     """A mud wall round a room, broad at the foot, a little wider again at its rounded top, higher at the corners."""
     c = rng(f'shell{pieces[0][0][0]:.2f}{pieces[0][0][1]:.2f}{h:.2f}{z:.2f}')
     p1, p2 = c.uniform(0, 6), c.uniform(0, 6)
@@ -82,6 +82,9 @@ def _shell(pieces, h, thick, m, foot=0.03, flare=0.008, horns=0.02, z=0.0, inner
     dips.append((c.choice((west, east)), c.uniform(low, high), c.uniform(0.008, 0.02), c.uniform(0.05, 0.11)))
     prof = [(foot, 0), (foot * 0.6, 0.1), (foot * 0.25, 0.35), (0, 0.72), (flare * 0.6, 0.92), (flare, -0.022), (flare * 0.4 - 0.004, -0.006),
             (-thick * 0.5, 0.0), (-thick + 0.006, -0.006), (-thick, -0.022), (-thick, 0.5), (-thick, 0)]
+    if crisp:       # built by masons to a line, plastered smooth, the top flat
+        prof = [(foot, 0), (foot * 0.7, 0.1), (foot * 0.4, 0.35), (0, 0.72), (0, 0.92), (0, -0.009), (-0.004, -0.002),
+                (-thick * 0.5, 0.0), (-thick + 0.004, -0.002), (-thick, -0.009), (-thick, 0.5), (-thick, 0)]
     made = []
     for run in pieces:
         v, f = [], []
@@ -165,7 +168,7 @@ def _poles(x, y, w, d, z, side='s', n=None, out=0.045, r=0.0085, m='twig'):
 
 
 def room(x, y, w, d, h, m='mud', rim=0.045, thick=0.07, r=0.075, foot=0.03, flare=0.008, horns=0.02, z=0.0, door=None, windows=(), roof='mudroof',
-         poles='s', bulge=0.014, logs=True, mass=True):
+         poles='s', bulge=0.014, logs=True, mass=True, crisp=False):
     """One flat-roofed room of mud. h: height of its roof; rim: how far the wall stands above it.
 
     door     (side, from the north or west corner, width, height, kind): kind 'mat', 'plank', 'open'
@@ -182,7 +185,7 @@ def room(x, y, w, d, h, m='mud', rim=0.045, thick=0.07, r=0.075, foot=0.03, flar
         hole(door[0], door[1], door[2], 0.012, door[3])
     for side, at, low in windows:
         hole(side, at, 0.07, low, low + 0.052)
-    _shell(_corners(x, y, w, d, r), h + rim, thick, m, foot, flare, horns, z, (x + thick, y + thick, x + w - thick, y + d - thick), holes)
+    _shell(_corners(x, y, w, d, r), h + rim, thick, m, foot, flare, horns, z, (x + thick, y + thick, x + w - thick, y + d - thick), holes, crisp)
     if mass:
         stage.mass(x, y, w, d, z + h + rim)
     with core():
@@ -247,7 +250,7 @@ def entrance(x, y, wide, high, side='s', kind='mat', sill='mudplain'):
         a, b = at(-0.045, -0.025, 0), at(wide + 0.045, 0.024, 0)
         box(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), 0.038, 'oxblood', z=high, bevel=0.006)
         a, b = at(-0.03, -0.03, 0), at(wide + 0.03, 0.065, 0)
-        box(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), 0.02, sill, bevel=0.008)
+        box(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), 0.02, 'limeplain', bevel=0.008)
         if shut:
             n = 4
             for i in range(n):
@@ -255,7 +258,7 @@ def entrance(x, y, wide, high, side='s', kind='mat', sill='mudplain'):
                 box(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1]), high, 'woodpale' if kind == 'fine' else 'woodup', bevel=0.002)
 
 
-def yardwall(x0, y0, x1, y1, h=0.26, thick=0.06, m='mud', posts=False, wave=0.0, mass=True):
+def yardwall(x0, y0, x1, y1, h=0.26, thick=0.06, m='mud', posts=False, wave=0.0, band=False):
     """A yard wall from point to point with a rounded, sagging top. With `posts` it is a fence of posts and mats
     under a thin coat of mud: the tips of the posts and a few bare patches show."""
     c = rng(f'yard{x0:.2f}{y0:.2f}{x1:.2f}{y1:.2f}')
@@ -264,6 +267,8 @@ def yardwall(x0, y0, x1, y1, h=0.26, thick=0.06, m='mud', posts=False, wave=0.0,
     n = max(2, round(length / (0.035 if wave else 0.08)))
     k = thick / 2
     prof = [(-k - 0.022, 0), (-k - 0.006, 0.25), (-k + 0.004, 0.8), (-k * 0.7, 0.96), (0, 1), (k * 0.7, 0.96), (k - 0.004, 0.8), (k + 0.006, 0.25), (k + 0.022, 0)]
+    if band:        # only a painted foot, standing a hair proud of a wall made before
+        prof = [(-k - 0.026, 0), (-k - 0.013, 0.9), (0, 1), (k + 0.013, 0.9), (k + 0.026, 0)]
     a, b = c.uniform(0, 6), c.uniform(0, 6)
     v = []
     for i in range(n + 1):
@@ -279,7 +284,7 @@ def yardwall(x0, y0, x1, y1, h=0.26, thick=0.06, m='mud', posts=False, wave=0.0,
     if o:
         o.data.polygons[len(f) - 1].use_smooth = o.data.polygons[len(f) - 2].use_smooth = False
     lo, hi = (min(x0, x1), min(y0, y1)), (max(x0, x1), max(y0, y1))
-    if mass:
+    if not band:
         stage.mass(lo[0] - k * abs(uy), lo[1] - k * abs(ux), hi[0] - lo[0] + thick * abs(uy), hi[1] - lo[1] + thick * abs(ux), h)
     if posts:
         count = max(2, round(length / 0.17))
@@ -532,7 +537,9 @@ def hut(x, y, w, d, h, door=None, oval=False, bald=0.24, roof=0.6, over=0.05, sl
     stems(foot, top, 0.005, 'thatch', taper=0.8, name='woven')
     for i in range(max(5, round(cum[-1] / 0.36))):      # the posts themselves
         px, py, nx, ny = along(cum[-1] * (i + c.uniform(-0.12, 0.12)) / max(5, round(cum[-1] / 0.36)))
-        if not shut_out(px, py, 0.02):
+        if shut_out(px, py, 0.02) or state() == 'site0':
+            continue
+        with stage.only('site' if state().startswith('site') else 'solid'):      # they stand first, at their full height
             rod((px + nx * 0.01, py + ny * 0.01, 0), (px + nx * 0.004, py + ny * 0.004, h + c.uniform(0.0, 0.03)), 0.0155, 'twig', n=8)
     # the clay
     with fragile():
@@ -597,27 +604,54 @@ def _round_roof(cx, cy, rx, ry, z, rise, m):
         tube([(cx + rx * k * u, cy + ry * t, z + 0.026 + rise * (1 - (k * u) ** 2)) for u in (-1, -0.7, -0.35, 0, 0.35, 0.7, 1)], 0.0045, 'rope', n=5)
 
 
+def hut_site():
+    """What lies about where a hut is being built: posts, bundles of reeds, clay trodden with straw. No bricks."""
+    stage.now.model = dict(stage.now.model, site='own')
+    if not state().startswith('site'):
+        return
+    step = int(state()[4])
+    with stage.only('site'):
+        if step < 3:
+            for i in range(5 - step):
+                tube([(1.5, 1.74 + i * 0.034, 0.014), (1.66, 1.745 + i * 0.034, 0.018), (1.88, 1.735 + i * 0.036, 0.014)], [0.015, 0.0135, 0.011], 'twig', n=7)
+            heap(1.3, 1.82, 0.1, 0.06, 'clay', seed=3)
+        for i in range(4 - step):
+            reed_bundle(0.34 + 0.05 * (i % 2), 1.72 + i * 0.075, 0.44, 0.033, 'reedgrey', turn=4 - 5 * i)
+        if step in (1, 2):
+            person(1.1, 1.84, 'carry', 'n', holds='reeds', wear='loin')
+        if step == 2:
+            person(1.36, 1.68, 'bend', 's', wear='loin')
+
+
+def mats(points, h=0.24):
+    """A straight fence of posts and reeds: put up last."""
+    with item():
+        fence(points, h=h)
+
+
 def way(x, y):
     """The gap in a fence by which people come and go: the first one made is the main door."""
     stage.door(x, y)
 
 
 def huts(v):
+    hut_site()
     if v == 0:
         # Tell el-Samara: a rectangle with a side room, a fenced porch before the door, long straight fences
         way(0.86, 1.62)
         hut(0.34, 0.42, 0.86, 0.6, 0.29, door=('s', 0.46, 0.16, 0.225), salt=1)
         hut(1.2, 0.5, 0.36, 0.42, 0.25, bald=0.4, roof=0.35, salt=2)
-        fence([(0.12, 0.3), (1.72, 0.3)], h=0.24)
-        fence([(0.13, 0.36), (0.13, 1.6)], h=0.24)
-        fence([(0.56, 1.2), (0.56, 1.56)], h=0.2)
+        mats([(0.12, 0.3), (1.72, 0.3)], 0.24)
+        mats([(0.13, 0.36), (0.13, 1.6)], 0.24)
+        mats([(0.56, 1.2), (0.56, 1.56)], 0.2)
         firepit(1.16, 1.34, 0.095, 'potcoarse')
         pit(1.6, 1.24, 0.11, True)
         pit(1.72, 1.56, 0.095)
         with item():
-            jars([(0.3, 1.2), (0.4, 1.26)], 'potcoarse', 1.0)
+            jars([(0.26, 1.18), (0.36, 1.21)], 'potcoarse', 1.0)
             bowl(1.34, 1.42, 0.035, 'potblack')
-        mat(0.34, 1.52, 0.24, 0.3, 0, 4, 'matold')
+        mat(0.4, 1.54, 0.24, 0.26, 0, 4, 'matold')
+        quern(0.42, 1.36, 80)
         with working():
             person(0.98, 1.42, 'squat', 'e', woman=True)
             person(0.42, 1.5, 'grind', 'n', woman=True)
@@ -626,7 +660,7 @@ def huts(v):
         way(0.62, 1.2)
         hut(0.56, 0.36, 0.88, 0.68, 0.3, door=('w', 0.3, 0.15, 0.22), oval=True, bald=0.3, roof=0.55, salt=3)
         hut(1.46, 0.98, 0.4, 0.36, 0.235, oval=True, bald=0.12, roof=1.0, over=0.035, salt=4, m='mudplain')
-        fence([(0.2, 0.22), (1.86, 0.22), (1.86, 0.84)], h=0.23)
+        mats([(0.2, 0.22), (1.86, 0.22), (1.86, 0.84)], 0.23)
         firepit(0.76, 1.44, 0.1)
         pit(1.24, 1.66, 0.12)
         with item():
@@ -643,8 +677,8 @@ def huts(v):
         way(1.32, 1.66)
         hut(0.92, 0.36, 0.88, 0.76, 0.32, door=('s', 0.3, 0.17, 0.24), bald=0.2, roof=0.72, slope=0.035, salt=5)
         shed(1.02, 1.2, 0.62, 0.3, 0.27, 0.03, 'matold', posts=(3, 2))
-        fence([(0.14, 0.5), (0.8, 0.5)], h=0.26)
-        fence([(0.14, 0.5), (0.14, 1.42), (0.62, 1.42)], h=0.26)
+        mats([(0.14, 0.5), (0.8, 0.5)], 0.26)
+        mats([(0.14, 0.5), (0.14, 1.42), (0.62, 1.42)], 0.26)
         with item():
             straw(0.32, 0.72, 0.1)
             jars([(1.84, 1.32), (1.78, 1.42)], 'potcoarse', 1.05)
@@ -660,9 +694,9 @@ def huts(v):
         way(0.18, 1.3)
         hut(1.12, 0.3, 0.6, 1.02, 0.28, door=('w', 0.58, 0.16, 0.225), bald=0.28, roof=0.42, salt=6)
         shed(0.4, 0.42, 0.5, 0.34, 0.26, 0.04, 'reed', posts=(3, 2))
-        fence([(0.16, 0.3), (1.04, 0.3)], h=0.24)
-        fence([(0.16, 0.34), (0.16, 1.12)], h=0.24)
-        fence([(0.2, 1.62), (1.3, 1.62)], h=0.17)
+        mats([(0.16, 0.3), (1.04, 0.3)], 0.24)
+        mats([(0.16, 0.34), (0.16, 1.12)], 0.24)
+        mats([(0.2, 1.62), (1.3, 1.62)], 0.17)
         firepit(0.66, 1.2, 0.09, 'potcoarse')
         pit(1.56, 1.62, 0.11, True)
         with item():
@@ -684,7 +718,7 @@ def small_house(v):
         mat(0.6, 0.62, 0.3, 0.46, 0.52, 8)
         faggot(0.95, 0.46, 0.34, 0.038, 0.51, 78)
         faggot(1.02, 0.52, 0.3, 0.034, 0.51, 84)
-        fence([(1.3, 0.34), (1.86, 0.34), (1.86, 1.2)], h=0.27)
+        mats([(1.3, 0.34), (1.86, 0.34), (1.86, 1.2)], 0.27)
         with item():
             jars([(0.36, 1.68), (0.27, 1.72)], 'pot', 1.1)
             jar(1.5, 0.46, 1.0, 'potcoarse')
@@ -719,8 +753,8 @@ def small_house(v):
         faggot(1.56, 0.54, 0.34, 0.038, 0.48, -4)
         mat(1.2, 0.66, 0.24, 0.36, 0.49, 5, 'matold')
         yardwall(0.14, 0.26, 0.92, 0.26, 0.28, 0.04, 'daub', posts=True)
-        fence([(0.13, 0.32), (0.13, 1.78), (0.44, 1.78)], h=0.26)
-        fence([(0.84, 1.78), (1.86, 1.78), (1.86, 1.08)], h=0.26)
+        mats([(0.13, 0.32), (0.13, 1.78), (0.44, 1.78)], 0.26)
+        mats([(0.84, 1.78), (1.86, 1.78), (1.86, 1.08)], 0.26)
         shed(1.3, 1.2, 0.46, 0.38, 0.28, 0.03, 'matold', posts=(2, 2))
         firepit(0.52, 1.02, 0.085, 'potblack')
         sunk_jar(0.86, 1.18)
@@ -739,7 +773,7 @@ def small_house(v):
             straw(0.66, 0.42, 0.15, z=0.51)
             roof_jars(0.53, [(1.24, 0.34), (1.18, 0.42), (1.26, 0.46)], 'pot')
         mat(1.0, 0.96, 0.28, 0.44, 0.535, -7)
-        fence([(1.48, 0.5), (1.86, 0.5), (1.86, 1.72), (1.44, 1.72)], h=0.25)
+        mats([(1.48, 0.5), (1.86, 0.5), (1.86, 1.72), (1.44, 1.72)], 0.25)
         quern(0.62, 1.66, 5)
         faggot(1.12, 1.6, 0.34, 0.04, 0, 6)
         faggot(1.06, 1.68, 0.3, 0.036, 0, -8)
@@ -749,7 +783,7 @@ def small_house(v):
             jar(0.4, 1.56, 1.1, 'potpale')
         with working():
             person(0.46, 1.7, 'grind', 'e', woman=True)
-            goat(1.66, 0.78, -1)
+            pig(1.66, 0.78, -1)
 
 
 # ---------------------------------------------------------------- rank 3: rooms of one storey and a shed round a closed yard
@@ -814,6 +848,7 @@ def yard_house(v):
             straw(1.62, 0.58, 0.14, z=0.42)
             jars([(0.9, 1.36), (0.88, 1.47)], 'potcoarse', 1.1)
         sunk_jar(1.46, 1.44)
+        quern(1.06, 1.29, 86)
         with working():
             person(1.12, 1.66, 'squat', 'e', woman=True)
             person(1.06, 1.16, 'grind', 's', woman=True)
@@ -866,6 +901,7 @@ def yard_house(v):
             jars([(1.74, 1.18), (1.66, 1.24), (1.78, 1.27)], 'potcoarse', 1.05)
         dung(0.9, 1.7)
         sunk_jar(1.12, 1.66)
+        quern(0.58, 1.55, 4)
         with working():
             person(1.26, 1.58, 'squat', -30, woman=True)
             person(0.44, 1.54, 'grind', 'e', woman=True)
@@ -930,7 +966,17 @@ def big_jars(points, m='potpale'):
             jar(x, y, 1.25, m, z=0.028)
 
 
-NEAT = dict(foot=0.018, horns=0.01, flare=0.004, r=0.075, thick=0.075, rim=0.06, poles='', logs=False, bulge=0.008)
+NEAT = dict(foot=0.018, horns=0.01, flare=0.002, r=0.045, thick=0.066, rim=0.06, poles='', logs=False, bulge=0.008)
+
+
+def side_gate(x, y, wide=0.21, high=0.4):
+    """A street door in a west or east wall: piers of mud, a dark red frame, a white sill. (x, y): the wall's middle, the north jamb."""
+    way(x, y + wide / 2)
+    for py, red in ((y - 0.06, y - 0.014), (y + wide, y + wide)):
+        box(x - 0.045, py, 0.09, 0.06, high + 0.05, 'marl', bevel=0.014)
+        box(x - 0.03, red, 0.06, 0.016, high, 'oxblood', bevel=0.003)
+    box(x - 0.026, y - 0.02, 0.052, wide + 0.04, 0.034, 'oxblood', z=high, bevel=0.006)
+    box(x - 0.09, y - 0.005, 0.18, wide + 0.01, 0.016, 'limeplain', bevel=0.006)
 
 
 def court_house(v):
@@ -945,43 +991,40 @@ def court_house(v):
         room(1.32, 0.18, 0.44, 1.02, 0.5, W, **NEAT)
         inner_wall(0.6, 0.64, 0.72, 0.5, gaps=((0.83, 1.11),))
         porch(0.98, 1.16, 0.4, 0.3, 0.44, 2)
-        court_tree(1.0, 0.92, 0.92, 0.3)
-        yardwall(1.38, 1.62, 1.92, 1.62, 0.34, 0.07, W)
-        yardwall(1.02, 1.62, 1.4, 1.62, 0.4, 0.07, W)
+        court_tree(0.98, 0.92, 0.9, 0.26)
+        yardwall(1.0, 1.64, 1.92, 1.64, 0.25, 0.065, W)
+        yardwall(1.9, 1.3, 1.9, 1.64, 0.27, 0.065, W)
         stair(1.77, 0.52, 0.15, 0.76, 0.5, 'mudplain', steps=9)
-        bin_(1.52, 1.4, 0.12, 0.3, 'plasterwarm', feet=True)
-        bin_(1.78, 1.44, 0.1, 0.27, 'plasterwarm', feet=True)
+        bin_(1.17, 1.49, 0.105, 0.28, 'plasterwarm', feet=True)
+        bin_(1.44, 1.42, 0.115, 0.3, 'plasterwarm', feet=True)
         mat(0.33, 0.52, 0.24, 0.44, 0.535, 3)
         faggot(1.54, 0.44, 0.34, 0.042, 0.51, 85)
         with item():
             roof_jars(0.502, [(1.46, 0.94), (1.56, 0.98), (1.48, 1.05)], 'potpale')
             straw(0.34, 0.94, 0.11, z=0.525)
-        big_jars([(0.2, 1.76), (0.33, 1.78)])
         with working():
             person(0.96, 1.76, 'stool', 'w', who='elder')
-            person(1.24, 1.84, 'grind', 'e', woman=True)
+            person(1.78, 1.42, 'grind', 'w', woman=True)
             person(0.52, 1.84, 'carry', 'e', holds='jar', woman=True)
-        quern(1.4, 1.84)
+        quern(1.64, 1.42)
     elif v == 1:
         # the court lies open to the lane on the east, all rooms west and north of it
         yardwall(1.88, 0.62, 1.88, 1.0, 0.4, 0.075, W)
-        way(1.9, 1.12)
-        yardwall(1.88, 1.24, 1.88, 1.86, 0.4, 0.075, W)
-        for y in (1.0, 1.225):
-            box(1.83, y, 0.1, 0.03, 0.42, 'oxblood', bevel=0.004)
-        box(1.825, 0.985, 0.11, 0.285, 0.036, 'oxblood', z=0.41, bevel=0.005)
-        box(1.8, 1.01, 0.17, 0.23, 0.016, 'limeplain', bevel=0.006)
+        side_gate(1.88, 1.04)
+        yardwall(1.88, 1.3, 1.88, 1.86, 0.4, 0.075, W)
         room(0.08, 0.14, 0.7, 0.62, 0.52, W, **NEAT)
         room(0.72, 0.12, 0.72, 0.56, 0.7, W, door=('s', 0.3, 0.18, 0.4, 'plank'), windows=(('s', 0.12, 0.57), ('s', 0.54, 0.57)), **NEAT)
         bars(0.84, 0.68, 0.57)
         bars(1.26, 0.68, 0.57)
+        mat(1.06, 0.38, 0.4, 0.26, 0.715, 3)
         room(1.38, 0.16, 0.54, 0.5, 0.5, W, windows=(('s', 0.24, 0.4),), **NEAT)
         room(0.08, 0.7, 0.62, 1.16, 0.5, W, windows=(('s', 0.18, 0.4), ('s', 0.38, 0.4)), **NEAT)
         inner_wall(0.72, 0.68, 0.72, 0.5, gaps=((0.98, 1.24),))
         inner_wall(1.4, 0.665, 0.46, 0.36)
-        porch(0.68, 1.46, 1.2, 0.34, 0.42, 4)
-        yardwall(0.66, 1.84, 1.88, 1.84, 0.4, 0.075, W)
-        court_tree(1.3, 1.1, 0.9, 0.33, seed=3)
+        porch(0.68, 1.46, 1.2, 0.38, 0.42, 4)
+        yardwall(0.66, 1.84, 1.9, 1.84, 0.5, 0.075, W)
+        court_tree(1.3, 1.08, 0.86, 0.3, seed=3)
+        big_jars([(1.5, 0.77), (1.63, 0.79)])
         stair(0.72, 0.86, 0.15, 0.6, 0.5, 'mudplain', steps=8)
         mat(0.4, 1.0, 0.3, 0.46, 0.525, -3)
         mat(0.36, 0.46, 0.22, 0.36, 0.535, 5, 'matold')
@@ -995,19 +1038,15 @@ def court_house(v):
         quern(1.16, 1.3)
     elif v == 2:
         # the court in the north-west corner, a kitchen yard before it, the stair up the street front
-        way(0.1, 1.5)
-        yardwall(0.11, 0.18, 0.11, 1.38, 0.42, 0.075, W)
+        side_gate(0.11, 1.4)
+        yardwall(0.11, 0.18, 0.11, 1.36, 0.42, 0.075, W)
         yardwall(0.13, 0.17, 0.86, 0.17, 0.44, 0.075, W)
-        yardwall(0.11, 1.62, 0.11, 1.86, 0.36, 0.07, W)
-        for y in (1.38, 1.595):
-            box(0.06, y, 0.1, 0.03, 0.4, 'oxblood', bevel=0.004)
-        box(0.055, 1.365, 0.11, 0.275, 0.036, 'oxblood', z=0.39, bevel=0.005)
-        box(0.05, 1.39, 0.17, 0.22, 0.016, 'limeplain', bevel=0.006)
+        yardwall(0.11, 1.65, 0.11, 1.86, 0.36, 0.07, W)
         yardwall(0.13, 1.86, 0.96, 1.86, 0.3, 0.07, W)
         inner_wall(0.16, 0.21, 0.64, 0.4)
         porch(0.14, 0.92, 0.72, 0.32, 0.42, 3)
         yardwall(0.13, 1.24, 0.84, 1.24, 0.42, 0.07, W)
-        court_tree(0.48, 0.62, 0.9, 0.31, seed=5)
+        court_tree(0.48, 0.62, 0.86, 0.28, seed=5)
         room(0.82, 0.12, 1.1, 0.6, 0.52, W, windows=(), **NEAT)
         room(0.82, 0.62, 0.74, 0.64, 0.7, W, windows=(('s', 0.2, 0.57), ('s', 0.46, 0.57)), **NEAT)
         bars(1.02, 1.26, 0.57)
@@ -1038,23 +1077,26 @@ def court_house(v):
         inner_wall(0.52, 0.62, 0.82, 0.5, gaps=((0.7, 0.98),))
         yardwall(1.32, 0.6, 1.32, 1.46, 0.46, 0.075, W)
         porch(0.5, 1.16, 0.82, 0.3, 0.42, 3)
-        court_tree(0.96, 0.92, 0.94, 0.33, seed=9)
+        court_tree(0.96, 0.92, 0.92, 0.29, seed=9)
         stair(1.375, 0.62, 0.15, 0.84, 0.5, 'mudplain', steps=9)
         yardwall(1.36, 0.2, 1.88, 0.2, 0.34, 0.07, W)
         yardwall(1.9, 0.2, 1.9, 1.86, 0.32, 0.07, W)
+        yardwall(1.34, 1.85, 1.9, 1.85, 0.23, 0.065, W)
         bin_(1.72, 0.44, 0.12, 0.31, 'plasterwarm', feet=True)
         bin_(1.72, 0.74, 0.11, 0.29, 'plasterwarm', feet=True)
         bread_oven(1.74, 1.1, 0.08)
+        big_jars([(1.58, 0.4), (1.57, 0.52)])
         with item():
-            box(1.56, 1.66, 0.2, 0.1, 0.05, 'limeplain', bevel=0.012)
+            box(1.7, 1.5, 0.12, 0.18, 0.05, 'limeplain', bevel=0.012)
         mat(0.3, 0.9, 0.24, 0.4, 0.525, 4)
         faggot(0.46, 1.64, 0.4, 0.042, 0.51, 5)
+        mat(0.42, 0.34, 0.3, 0.3, 0.715, -4, 'matold')
         with item():
             roof_jars(0.502, [(1.02, 1.62), (1.12, 1.58), (1.2, 1.66)], 'potpale')
         with working():
             person(1.62, 1.32, 'bake', -60, woman=True)
-            person(1.64, 1.52, 'grind', 'w', woman=True)
-            person(1.6, 1.88, 'carry', 'w', holds='jar', woman=True)
+            person(1.56, 1.6, 'carry', 'n', holds='jar', woman=True)
+            person(0.42, 1.94, 'stool', 'w', who='elder')
 
 
 # ---------------------------------------------------------------- rank 5: house, garden, bins and yard inside one wall
@@ -1063,7 +1105,7 @@ def wavy(x0, y0, x1, y1, h=0.42):
     """The garden wall: pale, with a red-brown band at its foot and a wavy top."""
     yardwall(x0, y0, x1, y1, h, 0.075, 'chalk', wave=0.05)
     with core():
-        yardwall(x0, y0, x1, y1, 0.085, 0.083, 'oxblood', mass=False)
+        yardwall(x0, y0, x1, y1, 0.088, 0.075, 'oxblood', band=True)
 
 
 def gate(x, y, wide=0.24, high=0.44, side='s'):
@@ -1075,6 +1117,7 @@ def gate(x, y, wide=0.24, high=0.44, side='s'):
             box(px + (0.034 if px < x else 0), y - 0.05, 0.016, 0.112, high, 'oxblood', bevel=0.003)
         box(x - 0.05, y - 0.055, wide + 0.1, 0.11, 0.05, 'oxblood', z=high, bevel=0.005)
         cornice(x - 0.05, y + 0.055, wide + 0.1, high + 0.05, 0.11, 'chalk', h=0.055, out=0.03)
+        box(x - 0.06, y - 0.065, wide + 0.12, 0.13, 0.05, 'chalk', z=high + 0.05, bevel=0.004)
         box(x - 0.02, y - 0.06, wide + 0.04, 0.15, 0.016, 'limeplain', bevel=0.006)
     else:
         for py in (y - 0.05, y + wide):
@@ -1082,6 +1125,7 @@ def gate(x, y, wide=0.24, high=0.44, side='s'):
             box(x - 0.05, py + (0.034 if py < y else 0), 0.112, 0.016, high, 'oxblood', bevel=0.003)
         box(x - 0.055, y - 0.05, 0.11, wide + 0.1, 0.05, 'oxblood', z=high, bevel=0.005)
         cornice(x - 0.055, y + wide + 0.05, 0.11, high + 0.05, wide + 0.1, 'chalk', h=0.055, out=0.03)
+        box(x - 0.065, y - 0.06, 0.13, wide + 0.12, 0.05, 'chalk', z=high + 0.05, bevel=0.004)
         box(x - 0.08, y - 0.02, 0.16, wide + 0.04, 0.016, 'limeplain', bevel=0.006)
 
 
@@ -1111,10 +1155,10 @@ def courses(x, y, w, h, z=0.0, gaps=()):
     zz = z + 0.11
     while zz < z + h - 0.03:
         for i in range(round(w / 0.03)):
-            bar(x + 0.03 * i, min(x + w, x + 0.03 * i + 0.031), zz, zz + 0.0035)
+            bar(x + 0.03 * i, min(x + w, x + 0.03 * i + 0.031), zz, zz + 0.0028)
         px = x + 0.04 + (k % 2) * 0.066
         while px < x + w - 0.02:
-            bar(px, px + 0.0035, zz, min(z + h, zz + step))
+            bar(px, px + 0.0026, zz, min(z + h, zz + step))
             px += 0.132
         zz += step
         k += 1
@@ -1131,7 +1175,7 @@ def lattice(x, y, z, frame='yellow'):
             rod((x + 0.007 + i * 0.014, y - 0.006, z), (x + 0.007 + i * 0.014, y - 0.006, z + 0.052), 0.0042, m, n=5)
 
 
-FINE = dict(foot=0.008, horns=0.004, flare=0.003, r=0.08, thick=0.08, rim=0.055, poles='', logs=False, bulge=0.006)
+FINE = dict(foot=0.008, horns=0.0, flare=0.0, r=0.022, thick=0.05, rim=0.045, poles='', logs=False, bulge=0.005, crisp=True)
 
 
 def wing(x, y, w, d, h, z=0.0, windows=(), door=None, lines=True, roof='chalk', m='whitewash'):
@@ -1213,16 +1257,16 @@ def villa(v):
         wavy(0.1, 1.88, 1.42, 1.88, 0.38)
         wavy(1.76, 1.88, 1.9, 1.88, 0.38)
         wing(0.14, 0.16, 1.08, 0.72, 0.52, windows=((0.12, 0.4), (0.9, 0.4)), door=('s', 0.2, 0.18, 0.4, 'fine'))
-        wing(0.42, 0.38, 0.56, 0.36, 0.22, z=0.5, windows=((0.1, 0.13), (0.245, 0.13), (0.39, 0.13)), lines=False)
-        wing(0.14, 0.16, 0.8, 0.3, 0.46, z=0.5, windows=((0.08, 0.3), (0.6, 0.3)))
-        hood(0.24, 0.2, 0.2, 0.2, 0.16, 0.97)
-        hood(0.6, 0.22, 0.17, 0.18, 0.14, 0.97)
+        wing(0.42, 0.38, 0.56, 0.36, 0.17, z=0.5, windows=((0.1, 0.085), (0.245, 0.085), (0.39, 0.085)), lines=False)
+        wing(0.14, 0.16, 0.8, 0.3, 0.38, z=0.5, windows=((0.08, 0.25), (0.6, 0.25)))
+        hood(0.22, 0.2, 0.16, 0.18, 0.13, 0.885)
+        hood(0.62, 0.22, 0.14, 0.16, 0.115, 0.885)
         garden_porch(0.52, 0.89, 0.66, 0.22)
         pool(0.42, 1.24, 0.56, 0.26, 'limeplain')
-        clipped([(0.24, 1.18), (0.24, 1.38), (0.24, 1.58)], seed=1)
-        clipped([(1.16, 1.26), (1.16, 1.46), (1.16, 1.66)], seed=5)
-        fig(0.48, 1.68, 0.5, 0.17, 2)
-        palm_small(0.84, 1.66, 0.8, 0.32, 3)
+        clipped([(0.24, 1.2), (0.24, 1.44)], 0.3, 0.08, seed=1)
+        clipped([(0.72, 1.7), (0.95, 1.7), (1.17, 1.69)], 0.3, 0.08, seed=5)
+        fig(0.36, 1.7, 0.48, 0.17, 2)
+        palm_small(1.16, 1.24, 0.84, 0.3, 3)
         yardwall(1.3, 0.92, 1.3, 1.84, 0.22, 0.055, 'marl')
         for i, (x, r) in enumerate(((1.4, 0.115), (1.63, 0.12), (1.82, 0.075))):
             bin_(x, 0.3 + 0.02 * i, r, 0.34 - 0.03 * i, 'plasterwarm')
@@ -1246,18 +1290,18 @@ def villa(v):
         wavy(1.92, 1.71, 1.92, 1.88)
         wavy(0.1, 1.88, 1.9, 1.88, 0.38)
         wing(0.92, 0.3, 0.94, 0.88, 0.52, windows=((0.1, 0.4), (0.24, 0.4)), door=('s', 0.66, 0.18, 0.4, 'fine'))
-        wing(1.12, 0.56, 0.52, 0.42, 0.2, z=0.5, windows=((0.08, 0.12), (0.22, 0.12), (0.36, 0.12)), lines=False)
-        wing(1.3, 0.3, 0.56, 0.48, 0.44, z=0.5, windows=((0.12, 0.29), (0.36, 0.29)))
-        wing(0.92, 0.3, 0.42, 0.3, 0.44, z=0.5, windows=((0.16, 0.29),))
-        hood(1.44, 0.4, 0.22, 0.24, 0.17, 0.95)
+        wing(1.12, 0.56, 0.52, 0.42, 0.17, z=0.5, windows=((0.08, 0.085), (0.22, 0.085), (0.36, 0.085)), lines=False)
+        wing(1.3, 0.3, 0.56, 0.48, 0.37, z=0.5, windows=((0.12, 0.25), (0.36, 0.25)))
+        wing(0.92, 0.3, 0.42, 0.3, 0.37, z=0.5, windows=((0.16, 0.25),))
+        hood(1.46, 0.4, 0.18, 0.2, 0.14, 0.875)
         for i, (x, r) in enumerate(((0.24, 0.105), (0.47, 0.115), (0.71, 0.1))):
             bin_(x, 0.29, r, 0.33 - 0.02 * (i % 2), 'plasterwarm')
         yardwall(0.12, 0.5, 0.62, 0.5, 0.2, 0.05, 'marl')
         pool(0.34, 0.78, 0.26, 0.52, 'limeplain')
         palm_small(0.2, 0.78, 0.84, 0.33, 1)
         palm_small(0.76, 1.44, 0.72, 0.3, 4)
-        clipped([(0.2, 1.06), (0.2, 1.24), (0.2, 1.42)], seed=3)
-        clipped([(0.76, 0.76), (0.76, 0.96), (0.76, 1.16)], seed=9)
+        clipped([(0.2, 1.08), (0.2, 1.34)], 0.3, 0.08, seed=3)
+        clipped([(0.76, 0.74), (0.76, 0.96), (0.76, 1.18)], 0.3, 0.08, seed=9)
         trellis(0.3, 1.46, 0.34, 0.24)
         well(1.12, 1.5, 0.08)
         bread_oven(1.32, 1.74, 0.07)
@@ -1276,11 +1320,11 @@ def villa(v):
         wavy(1.92, 0.12, 1.92, 1.88)
         wavy(0.1, 1.88, 1.9, 1.88, 0.38)
         wing(0.5, 0.15, 1.02, 0.74, 0.52, windows=((0.1, 0.4), (0.26, 0.4)), door=('s', 0.76, 0.18, 0.4, 'fine'))
-        wing(0.74, 0.4, 0.5, 0.36, 0.22, z=0.5, windows=((0.07, 0.13), (0.215, 0.13), (0.36, 0.13)), lines=False)
-        wing(1.12, 0.15, 0.4, 0.58, 0.46, z=0.5, windows=((0.16, 0.3),))
-        wing(0.5, 0.15, 0.66, 0.28, 0.46, z=0.5, windows=((0.1, 0.3), (0.3, 0.3)))
-        hood(1.2, 0.24, 0.2, 0.22, 0.16, 0.97)
-        hood(0.62, 0.19, 0.17, 0.18, 0.14, 0.97)
+        wing(0.74, 0.4, 0.5, 0.36, 0.17, z=0.5, windows=((0.07, 0.085), (0.215, 0.085), (0.36, 0.085)), lines=False)
+        wing(1.12, 0.15, 0.4, 0.58, 0.38, z=0.5, windows=((0.16, 0.25),))
+        wing(0.5, 0.15, 0.66, 0.28, 0.38, z=0.5, windows=((0.1, 0.25), (0.3, 0.25)))
+        hood(1.23, 0.24, 0.16, 0.18, 0.13, 0.885)
+        hood(0.64, 0.19, 0.14, 0.16, 0.115, 0.885)
         garden_porch(0.56, 0.9, 0.62, 0.2, n=4)
         pool(0.78, 1.42, 0.62, 0.2, 'limeplain')
         pool(0.98, 1.2, 0.22, 0.2, 'limeplain')
@@ -1291,8 +1335,8 @@ def villa(v):
         well(0.28, 0.98, 0.08)
         yardwall(1.6, 0.96, 1.88, 0.96, 0.24, 0.055, 'marl')
         shed(1.63, 0.34, 0.22, 0.4, 0.36, 0.03, 'matold', posts=(2, 2))
-        palm_small(1.66, 1.18, 0.86, 0.34, 2)
-        palm_small(0.56, 1.7, 0.7, 0.3, 6)
+        palm_small(1.74, 1.2, 0.86, 0.32, 2)
+        palm_small(0.4, 1.74, 0.7, 0.28, 6)
         fig(1.62, 1.6, 0.56, 0.2, 4)
         clipped([(0.86, 1.72), (1.06, 1.72), (1.26, 1.72)], 0.32, 0.085, seed=2)
         trellis(0.5, 1.2, 0.3, 0.2, 0.33)
@@ -1311,21 +1355,21 @@ def villa(v):
         wavy(1.92, 0.12, 1.92, 1.88)
         wavy(0.1, 1.9, 0.25, 1.9, 0.4)
         wavy(0.6, 1.9, 1.9, 1.9, 0.38)
-        room(0.12, 0.14, 0.94, 0.36, 0.42, 'marl', roof='mudroof', **{**FINE, 'thick': 0.07, 'r': 0.07})
+        room(0.12, 0.14, 0.94, 0.36, 0.42, 'marl', roof='mudroof', **NEAT)
         wing(0.14, 0.62, 0.94, 0.78, 0.52, windows=((0.42, 0.4), (0.58, 0.4), (0.74, 0.4)), door=('s', 0.12, 0.18, 0.4, 'fine'))
-        wing(0.36, 0.82, 0.5, 0.4, 0.21, z=0.5, windows=((0.07, 0.12), (0.215, 0.12), (0.36, 0.12)), lines=False)
-        wing(0.14, 0.62, 0.36, 0.52, 0.45, z=0.5, windows=((0.14, 0.29),))
-        wing(0.46, 0.62, 0.62, 0.28, 0.45, z=0.5, windows=((0.12, 0.29), (0.38, 0.29)))
-        hood(0.22, 0.72, 0.19, 0.22, 0.16, 0.96)
+        wing(0.36, 0.82, 0.5, 0.4, 0.17, z=0.5, windows=((0.07, 0.085), (0.215, 0.085), (0.36, 0.085)), lines=False)
+        wing(0.14, 0.62, 0.36, 0.52, 0.37, z=0.5, windows=((0.14, 0.25),))
+        wing(0.46, 0.62, 0.62, 0.28, 0.37, z=0.5, windows=((0.12, 0.25), (0.38, 0.25)))
+        hood(0.23, 0.74, 0.16, 0.18, 0.13, 0.875)
         for i, (x, r) in enumerate(((1.24, 0.1), (1.46, 0.11), (1.69, 0.105))):
             bin_(x, 0.3, r, 0.32 + 0.02 * (i % 2), 'plasterwarm')
         yardwall(1.12, 0.52, 1.66, 0.52, 0.2, 0.05, 'marl')
         yardwall(1.14, 1.42, 1.14, 1.86, 0.24, 0.055, 'marl')
         pool(1.36, 0.92, 0.3, 0.42, 'limeplain')
-        fig(1.32, 1.52, 0.62, 0.22, 3)
+        fig(1.36, 1.66, 0.5, 0.19, 3)
         palm_small(1.76, 0.8, 0.82, 0.32, 5)
-        clipped([(1.8, 1.06), (1.8, 1.24), (1.8, 1.42), (1.8, 1.6)], seed=4)
-        clipped([(1.22, 0.84), (1.22, 1.04), (1.22, 1.24)], 0.32, 0.075, seed=8)
+        clipped([(1.8, 1.08), (1.8, 1.32), (1.8, 1.56)], 0.32, 0.085, seed=4)
+        clipped([(1.22, 0.82), (1.22, 1.06), (1.22, 1.3)], 0.32, 0.075, seed=8)
         well(0.92, 1.66, 0.08)
         mat(0.96, 1.16, 0.16, 0.3, 0.545, -4)
         with working():

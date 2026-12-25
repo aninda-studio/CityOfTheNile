@@ -9,7 +9,8 @@
 //   node scripts/dev/shot-live.mjs --body ox --turns         the first moment from six sides
 //   node scripts/dev/shot-live.mjs --body cow --coats        a different coat for each
 //   node scripts/dev/shot-live.mjs --body ox --herd          forty among the buildings of the test valley
-//          --count 40 --at 22,37 --zoom 1.5 --season flood --room 5 --seconds 2 --marked 3 --traces
+//   (with --herd: --count 40 --at 22,37 --zoom 1.5 --season flood --room 5 --seconds 2 --marked 3 --traces)
+//   node scripts/dev/shot-live.mjs --traces --wade 0.01      rings, wakes, splashes, dust and prints, by age
 //
 // Also: --face 25 (degrees, 0 east, 90 south), --moment 0.3 (added to every phase), --wade 0.1 (tiles of
 // water), --shade (every second one in the shade), --wind 1.2, --coat 7, --name FILE, --out DIR (default
@@ -36,8 +37,10 @@ const list = (name) => option(name, '').split(',').filter(Boolean);
 
 const PORT = number('--port', 5263);
 const OUT = resolve(ROOT, option('--out', 'test-results/live'));
-const VIEW = option('--size-of', 'phone') === 'wide' ? { width: 800, height: 450 } : { width: 412, height: 600 };
-const url = (more) => `http://localhost:${PORT}/dev-live.html?still=1&live=${option('--quality', '4')}${more}`;
+const VIEW =
+  option('--size-of', 'phone') === 'wide' ? { width: 800, height: 450 } : { width: 412, height: 600 };
+const url = (more) =>
+  `http://localhost:${PORT}/dev-live.html?still=1&live=${option('--quality', '4')}${more}`;
 
 /** The server keeps its own store of prepared libraries, and does not follow changes: others are saving files. */
 async function serve() {
@@ -81,9 +84,13 @@ async function sheet(page, body) {
     wind: number('--wind', 0.5),
     coat: number('--coat', 1),
     coats: has('--coats'),
+    traces: has('--traces'),
   };
   const size = await page.evaluate((w) => window.__liveDev.sheet(w), wish);
-  await page.setViewportSize({ width: Math.ceil(size.width), height: Math.ceil(Math.min(size.height, 8000)) });
+  await page.setViewportSize({
+    width: Math.ceil(size.width),
+    height: Math.ceil(Math.min(size.height, 8000)),
+  });
   await page.evaluate((w) => window.__liveDev.sheet(w), wish);
   const file = resolve(OUT, `${option('--name', body)}.png`);
   await page.locator('#yard').screenshot({ path: file });
@@ -121,7 +128,9 @@ async function main() {
     const page = await openPage(browser, has('--herd') ? 2 : 1);
     if (has('--list')) {
       for (const b of await page.evaluate(() => window.__liveDev.list()))
-        console.log(`${b.set}/${b.name} (${b.kind}, ${b.triangles} triangles, ${b.box.join(' × ')}): ${b.acts.join(' ')}`);
+        console.log(
+          `${b.set}/${b.name} (${b.kind}, ${b.triangles} triangles, ${b.box.join(' × ')}): ${b.acts.join(' ')}`,
+        );
       return;
     }
     const all = list('--body');

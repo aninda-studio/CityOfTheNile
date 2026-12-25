@@ -17,31 +17,33 @@ How the beasts and birds of the household, the herd and the yard look, move, spe
 
 ## 3. Cards
 
-### Working notes, to be turned into cards
+### ox, cow, calf
 
-**Cattle, seen in tombs**
-- m7: a long-haired herdsman walks last and drives; five or six cattle in file, the calves at the mother's flank, one calf trailing just before the man's feet. [4 pl. XII] SEEN
-- m7: about eight cows and bulls close together with four small calves walking under the mothers; two beasts at the rear rear up on the one in front; one herdsman with raised stick, one with a stick over his shoulder and a water pot hanging from it; a cow turns her head back to her calf; beside them men knead and cook round loaves of dough "for the cattle". [4 pl. VII] SEEN
-- m7: two bulls lock horns, one man at each tail or with a raised stick parts them. [3 pl. XXX; 4 pl. VII, XII] SEEN
-- m7: ford: herdsman in the shallows behind with a coiled rope in his lifted hand, five or six cattle with only heads and horns above the water, a boat in front with one man standing and two squatting, a crocodile beneath. [3 pl. XXIX] SEEN
-- m7: an ox lies with folded legs, a man squats before it, one hand in a deep bowl, the other at its mouth; a second ox waits behind. [3 pl. XXX] SEEN
-- m8: about fourteen cattle of all coats with six calves that skip with tails up; one man holds several on cords and lifts a stick; two beasts lie thrown with legs tied and are branded on the right shoulder with a square iron; a man kneels at the fire bowl and heats the irons; a scribe writes. [5g] SEEN
-- m6: ford at Saqqara: see source 2 pl. 20-21. SEEN
+- **Looks.** See the looks sheet 4.1 (coats, horns; shoulder 1.25 to 1.4 m [guess], horn tips up to 2 m apart). Of 124 cattle counted in tomb pictures 92 are oxen, 24 cows, 8 bulls; the oxen that work are leaner than the ones being fattened. [7] Broad striped or green collars on beasts brought to be shown; one fat ox wears a shell on its neck. [6 pl. XXI] SEEN **Drawn wrong:** bells, nose rings, humps, every beast long-horned.
+- **Its day.** Out at dawn after the herdsman's breakfast, he walking *behind* them; home every evening, he laden with herbs, milk and wood, the first cow going into the stall first; he sleeps in the stall with them. [14, pp. 150–153, Ramesside tale]
+- **Its year.** November to June on the flats and stubble; July to October on the high ground or the desert edge, fed what was cut and stored: straw, chaff, reeds, sedges, pondweed. [10; 11; 12, inferred] Sown clover is not proved for any mission. [11] Modern, for the amount: 5.4 to 5.9 kg of beans and 10 kg of chopped straw a day for a working bullock from June to December. [13]
+- **Together.** Shown in blocks of three to seven abreast, led by cords, one man in front holding the ropes and one behind. [3 pl. XXX; 6 pl. XXI] SEEN Free herds are drawn in file, calves at the mothers' flank, the last calf just before the herdsman's feet. [4 pl. XII] SEEN
+- **With people.** Only men. Tomb figures of herds (thousands) are the count of a great estate or a boast; a village herd is a few dozen [guess].
+- **Small scenes.** Ford: men in a papyrus boat in front, one holding a swimming calf on a cord, its tongue out; the first cow stretches her neck to it; eight heads abreast; a crocodile below; a second boat behind. [2 pl. 20–21; 6 pl. XXI] SEEN · a herdsman wades with a calf on his back, the cows follow [6 II p. 13] · calf held back by a cord while the mother is milked, a cow licking the calf that sucks [6 II pl. XVII] SEEN · tethered calves straining at their ropes toward the mothers [6 pl. XXI] SEEN · man kneels in front of a lying ox and puts dough into its mouth by hand [2 pl. 153; 3 pl. XXX; 6 pl. XXI] SEEN · bulls lock horns, a man at each tail, others with sticks [3 pl. XXX; 4 pl. VII, XII] SEEN · branding: two beasts thrown with their legs tied, a square iron on the right shoulder, irons in a fire bowl, a scribe [5g] SEEN
 
-**Donkeys**
-- m7: a donkey lies on its back and rolls, legs in the air, head stretched out, in the middle of the drove; behind it a jack mounts a jenny. [3 pl. XXX] SEEN
-- m7: six donkeys abreast, four foals running between the legs. [4 pl. VII] SEEN
-- m7: a man with two water pots on a yoke walks behind the donkeys at the desert edge; a foal lies on the ground. [4 pl. XII] SEEN
+### donkey, foal
 
-**Goats**
-- m7: at the desert edge a goatherd, stick over the shoulder with a small bag on it, a leafy branch in his hand; six to eight goats among thorny bushes, two on their hind legs against a bush, kids; a bird on the tree. [4 pl. XII] SEEN
-- m7: a goat lies and is fed from a bowl by hand. [3 pl. XXX] SEEN
+- **Together.** Six or seven abreast, foals between the legs. [4 pl. VII; 3 pl. XIII] SEEN
+- **Small scenes.** A donkey on its back, legs in the air, in the middle of the drove [3 pl. XXX] SEEN · a loaded ass snatches wheat on the floor [6 II p. 11–17; 2 pl. 169] SEEN · a stubborn ass pulled by the ear and pushed from behind [6 II] · a path one cloth wide between water and barley, the ass snatches a wisp and is seized [14, pp. 117–118] · man with two water pots on a yoke behind the drove, a foal lying down [4 pl. XII] SEEN · two children in a pack on an ass [3 pl. XXX] SEEN
 
-**Monkeys, cat**
-- m7: "Three monkeys are on the tree from which fruit is being plucked." [3, note to pl. XXIX]
-- m7: a cat sits face to face with a rat as long as itself; a green monkey walks with its young on its back; a baboon sits, another walks with tail up; a man stands behind with a stick. [4 pl. VI] SEEN
+### sheep, lamb, goat, kid
 
-**Birds**: evidence in source 1 (yards with pool, fattening pens, cranes herded loose with clipped wings, white geese in 5th Dynasty yards, dove cages, Middle Kingdom pigeon tower model).
+- **Where.** Sheep and goats grazed along the channels or were fed cut reeds and sedges. [11]
+- **Small scenes.** Goats on hind legs at the bushes of the desert edge, a goatherd with a leafy branch and a bag on his stick [4 pl. XII] SEEN · seven goats treading out grain, the nearest snatching an ear [2 pl. 169] SEEN · a man carrying a kid in his arms in front of the goats [3 pl. XXX] SEEN
+
+### pig, piglet
+
+- **With people.** Nearly half the bones in ordinary northern villages (Merimde 41%, Kom el-Hisn 51%), 7% at Hierakonpolis, 1 to 3% at Giza. [9]
+- **Small scenes.** Pigs driven over the wet field to tread in the seed: two 18th Dynasty tombs [9]; Herodotus says the same of his time.
+
+### hound, dog, puppy; cat, kitten; goose, gosling, duck, tamecrane, dove; oryx, ibex, gazelle, hyena; monkey, baboon; horse; bees
+
+(evidence in the working folder; cards being written)
 
 ## 4. Table for programmers
 
@@ -60,6 +62,15 @@ How the beasts and birds of the household, the herd and the yard look, move, spe
 3. P. E. Newberry, *Beni Hasan* I, Archaeological Survey of Egypt, London, 1893, https://archive.org/details/beni-hasan-v.-1. Tomb publication, plates.
 4. P. E. Newberry, *Beni Hasan* II, Archaeological Survey of Egypt, London, 1894, https://archive.org/details/beni-hasan-v.-2. Tomb publication, plates.
 5. The Metropolitan Museum of Art, New York, collection pages. Museum collection pages.
+6. N. de G. Davies, *The Mastaba of Ptahhetep and Akhethetep at Saqqareh* I-II, Archaeological Survey of Egypt, London, 1900-1901, https://archive.org/details/mastabaptahhete01davigoog and https://archive.org/details/mastabaofptahhet09davi. Tomb publication, plates.
+7. N. Leary, article on cattle in tomb pictures, *Arts* 10(1), 13, 2021, https://www.mdpi.com/2076-0752/10/1/13. Peer-reviewed paper.
+8. V. Linseele and others, *PLoS ONE* 9(10), e108517, 2014, https://escholarship.org/uc/item/76t2b2zs. Bone report, peer-reviewed.
+9. L. Bertini, PhD thesis, Durham University, 2011, https://etheses.durham.ac.uk/id/eprint/1388/. Doctoral thesis, bones.
+10. R. Cappers, *Palaeohistoria* 47/48, https://ugp.rug.nl/Palaeohistoria/article/download/25146/22600/29292. Plant remains, peer-reviewed.
+11. C. Malleson, "Chaff, Dung, and Wood", *Aegypten und Levante* 30, 2020, 179-202, https://www.jstor.org/stable/10.2307/27045085. Plant remains, peer-reviewed.
+12. C. Malleson, "Cereals", *UCLA Encyclopedia of Egyptology*, 2026, https://escholarship.org/uc/item/9430w91s. Scholarly encyclopedia.
+13. G. P. Foaden, *Notes on Egyptian Agriculture*, USDA Bulletin 62, 1904, https://archive.org/details/notesonegyptiana62foad. Farm handbook, modern.
+14. A. Erman, *The Literature of the Ancient Egyptians*, trans. A. M. Blackman, London, 1927, https://archive.org/details/literatureofanci0000adol_j0d7. Ancient texts, translated.
 
 ## Not found
 

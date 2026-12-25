@@ -66,7 +66,7 @@ export class Land {
   /** Rises when any of this has changed. */
   rev = 0;
 
-  private seen = { rev: -1, water: -1, crop: -1, day: -1 };
+  private seen = { rev: -1, water: -1, crop: -1, day: -1, level: -1 };
   private since = 0;
 
   /** Looks at the state again if it has changed. Returns whether the tiles were worked out anew. */
@@ -77,12 +77,14 @@ export class Land {
     const other = this.map !== map;
     const built = other || seen.rev !== map.rev;
     const days = Math.abs(s.day - seen.day);
-    const changed = seen.water !== map.waterRev || seen.crop !== map.cropRev || days >= 12;
+    // The river itself rises before any land goes under.
+    const rises = Math.abs(s.flood.level - seen.level) > 0.3;
+    const changed = rises || seen.water !== map.waterRev || seen.crop !== map.cropRev || days >= 12;
     if (!built && !(changed && this.since >= LOOK_EVERY)) return false;
     if (other) this.allot(map);
     if (built) this.measure(map);
     this.sort(s, map);
-    this.seen = { rev: map.rev, water: map.waterRev, crop: map.cropRev, day: s.day };
+    this.seen = { rev: map.rev, water: map.waterRev, crop: map.cropRev, day: s.day, level: s.flood.level };
     this.since = 0;
     this.rev++;
     return true;
@@ -185,17 +187,16 @@ export class Land {
   /** Depth of the water at a point, smooth from tile to tile, 0 on dry ground. */
   depthAt(x: number, y: number): number {
     const here = this.tile(x, y);
-    if (here < 0) return 0;
+    // Dry ground is dry up to its edge: the picture has a bank there.
+    if (here < 0 || this.depth[here] === 0) return 0;
     const fx = Math.max(0, Math.min(this.w - 1.001, x - 0.5));
     const fy = Math.max(0, Math.min(this.h - 1.001, y - 0.5));
     const i = Math.floor(fy) * this.w + Math.floor(fx);
     const { depth, w } = this;
-    // Most of the land is dry most of the year.
     const a = depth[i];
     const b = depth[i + 1];
     const c = depth[i + w];
     const d = depth[i + w + 1];
-    if (a + b + c + d === 0) return 0;
     const u = fx - Math.floor(fx);
     const v = fy - Math.floor(fy);
     return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;

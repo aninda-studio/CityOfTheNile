@@ -133,7 +133,6 @@ function step(me: Being, dt: number, g: Ground, free: boolean): void {
   me.y += my;
   const covered = Math.hypot(mx, my);
   gait(me, covered, dt, g.ids);
-  me.owed = 0;
 }
 
 /** A herd on its way through a ford goes where a herd does not walk otherwise. */
@@ -300,9 +299,14 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
     const far = Math.min(-gap, 0.09 * dt);
     const ux = d > 0.001 ? dx / d : Math.cos(me.who);
     const uy = d > 0.001 ? dy / d : Math.sin(me.who);
-    if (g.ways.open(me.kind.walker, me.x + ux * far, me.y + uy * far)) {
+    const by = me.kind.walker;
+    // Straight away from the other, or along the wall that stands in the way.
+    if (g.ways.open(by, me.x + ux * far, me.y + uy * far)) {
       me.x += ux * far;
       me.y += uy * far;
+    } else if (g.ways.open(by, me.x - uy * far, me.y + ux * far)) {
+      me.x -= uy * far;
+      me.y += ux * far;
     }
   }
 }

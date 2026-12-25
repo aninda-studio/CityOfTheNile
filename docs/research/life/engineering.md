@@ -220,7 +220,242 @@ brick [24]; working stress one fifth and one sixth of the breaking stress]
 - Poor house: a palm trunk 2.1 m high, coated with mud, its top cut to hold the beam, on a block of stone (Amarna)
   [18, p. 115].
 
-## 3. Stone building (to come)
+## 3. Stone building
+
+### 3.1 How big the blocks are and how they lie
+
+| Building | Course height | Block | How laid | Source |
+|---|---|---|---|---|
+| Step Pyramid and its wall (m4) | 0.26-0.40 m | small, laid like bricks, about 0.3 t | layers lean inward; clay mortar inside | [29, p. 13-14] [30, p. 40-41] [35, p. 119] [42] |
+| Meidum (just before m5) | 0.41-0.60 m | 0.81 x 1.47 m on average | headers and stretchers in turn; faces fine, inside rough | [28, p. 5-6] |
+| Khufu, inside (m5) | 0.8-0.9 m on average [inferred]; thick courses start new series higher up | 1.27 x 1.27 x 0.71 m, 2.5 t | level beds | [27, p. 210-213] |
+| Khufu, white skin, lowest course | 1.49 m | about 16 t | level beds, joints 0.5 mm, cemented | [27, p. 43-44] |
+| Khufu, 56 granite beams above the chamber | 1.85 m | 8.1 x 1.32 x 1.85 m, 54 t each | on edge, side by side | [27, p. 212] |
+| Senwosret I, skin (near m7) | 0.66-1.60 m | 2.1-3.5 m deep; 12,000 blocks of about 1 m3 | tied with wooden dovetails | [5, p. 65] [6, p. 98] |
+| Karnak (m8) | unequal in one wall | slabs up to 9 m long | slanting joints, wooden dovetails | [38, p. 8-10] |
+
+- **In a picture:** one course is 0.06 to 0.09 tile high in m4, 0.1 at Meidum, 0.17 to 0.33 in m5. Neither brick courses on
+  Khufu's pyramid nor giant blocks on Djoser's.
+- Which stone: limestone in m4 to m6, granite only for chambers, doors and pillars. Thebes: limestone in the Middle
+  Kingdom and early Dynasty 18, sandstone from Thutmose III on [38, p. 8] [40, p. 14]. So m8 shows both. Sandstone is
+  brown-yellow and carries longer beams [40, p. 14].
+
+### 3.2 Ground, foundation, levelling
+
+- Khufu: more than 70,000 m2 of rock was worked down with stone hammers, mallets and copper chisels. Channels cut it into
+  patches, one gang to a patch; layers were prised off with levers as thick as railway sleepers [33, p. 11-13].
+- Under the pyramid the rock is left standing up to 7.6 m; only its rim is cut level, for a white pavement 43 to 69 cm
+  thick [27, p. 45, 211]. **Draw a low hump of rock inside a level rim, not a flat floor.**
+- The pavement stands 39 to 47 cm out from the foot of the skin; the mean side is 230.36 m [32].
+- A row of holes with wooden posts runs along each side, 3 m out. A cord on the posts gives the line; a piece of it is taken off
+  while a block is dragged in [33, p. 14].
+- Meidum: level to 6 mm over 600 m. Blocks were tried with a plate smeared red, which marks the high spots [28, p. 6].
+- A mastaba there: outside each corner stands an L-shaped, whitewashed brick wall with a red level line for every cubit,
+  upright red lines for the plan and sloping black lines for the faces [28, p. 12-13]. **Good to show:** four small white
+  corner walls before a tomb rises.
+- Lisht (near m7): two or three layers of stone in a trench [5, p. 65]; the court levelled with a grid of low brick walls
+  6 to 7 m apart and a cord between them [6, p. 98].
+- Karnak (m8): a trench, clean dry sand up to 0.5 m deep, then the first course [38, p. 6].
+
+### 3.3 Dressing, corners, skin
+
+- A course is fitted together on the ground first; lines on the stones show the place of the next [27, p. 211-212] [38, p. 7].
+- Before laying, only the bed and one short side are dressed. The front keeps a rough coat and small bosses for the levers
+  [1, p. 37-39] [38, p. 7].
+- The front is smoothed when the wall is complete, from the top down, while the ramp or the earth is taken away [1, p. 41-42]
+  [38, p. 7]; for pyramids this is an engineer's argument [35, p. 121-126].
+- **So a rising wall in the game is rough and yellowish; a finished one is smooth and white.**
+- To face a stone true: a smooth strip along each edge, then a cord on two wooden pegs of equal length and a third peg
+  as a test. The three pegs, 12.6 cm long, were found at Kahun [16, p. 27].
+- Waste: at Khufu's pyramid the chips came to more than half its own bulk, tipped over the cliffs on the north and south
+  in slopes of 40 degrees reaching 90 m out [27, p. 213]. Every stone site needs a bank of pale chips.
+- Dressing places lie beside the road: chips, granite dust, round pounding stones [6, p. 95].
+
+### 3.4 How much faces lean
+
+| Face | Degrees from the ground | Back for each metre up | Source |
+|---|---|---|---|
+| Niched brick tombs, Dynasty 1 (m3) | upright; a plain one of the end of the dynasty 83 | 0; 12 cm | [20, p. 8] [21, p. 100] |
+| Brick mastabas up to Khufu | 85 or more under the plaster | 0-9 cm | [41, p. 6] |
+| Brick mastabas at Meidum | 73.5-82 | 14-30 cm | [28, p. 12-15] |
+| Stone mastabas under Khufu (m5) | 73-76, in small steps 26-39 cm high and 10-11 cm deep | 25-30 cm | [41, app. A] |
+| Steps of a step pyramid, measured at Meidum | 73 deg 20' to 75 | 27-30 cm | [28, p. 6] |
+| Steps of Djoser's (m4) | not found; use 74 | 29 cm | [28, inferred] |
+| Meidum, last skin | 51 deg 52' | 79 cm | [28, p. 6] |
+| **Khufu (m5)** | **51 deg 52'** (+-2') | 79 cm (11 along for 14 up) | [27, p. 43] |
+| Senwosret I (Dynasty 12) | 49 deg 24' | 86 cm (6 along for 7 up) | [5, p. 64] |
+| Hawara (Dynasty 12, after m7) | 48 deg 45' | 88 cm | [16] |
+| Base of Niuserre's sun temple | 76 | 25 cm | `religion-works.md` |
+| Stone enclosure walls | 82-84 | 10-14 cm | [27, p. 101] [28, p. 9] [5, p. 58-59] |
+| Pylons (m8) | 82-85 in paintings; the real ones lean more | 9-14 cm and more | [18, p. 170-173] |
+
+- The inner face of a wall is upright; only the outer one leans [1, p. 8].
+
+### 3.5 Sizes of the great works, true and in the game
+
+| Work | True base | True height | Base in the game | Reduction |
+|---|---|---|---|---|
+| Great niched tomb 3504, Saqqara | 49.4 x 20 m | about 6 m | 4 x 3 tiles = 18 x 14 m | 1 : 2.7 |
+| Djoser | 121 x 109 m | 60 m | 8 x 8 tiles = 37 m | 1 : 3.3 |
+| Khufu | 230.36 m | 146.7 m | 12 x 12 tiles = 55 m | 1 : 4.2 |
+
+[20, p. 8] [21, p. 3] [31] [32] [27, p. 43]. A reduction is no error as long as the angle stays true: a pyramid on 55 m
+must be 35 m high (7.6 tiles); a step pyramid of 37 x 33 m must be 18 m high (4 tiles) [inferred].
+
+### 3.6 Ramps
+
+| Great work | What is attested | Slope and size | Source |
+|---|---|---|---|
+| Step pyramids (m4) | Djoser: none known. A small one at Sinki had straight ramps square to it | not given | [35, p. 118] |
+| The shaft before the pyramid is built (m4, m7) | an open cutting from the north down to the shaft, for waste and heavy blocks | near m7: 5.3 m wide, 18 degrees, later eased to 5, beams in the floor | [5, p. 66-68] |
+| Meidum | a causeway of stone on brick, straight up to it | 1 in 10; 171 m long, 15.8 m up, 5.1 m wide | [1, p. 36-37] |
+| Khufu (m5) | the kind of ramp is unknown; its rubble lies in dumps: chips, gypsum, desert clay, no Nile mud | | [35, p. 118] |
+| Alabaster quarry of Khufu's reign | a slide between two flights of stairs, with rows of post holes | 1 in 5 and steeper | [34] |
+| Lisht, Dynasty 12 (near m7) | straight ramps square to it: two brick walls 1.4 m thick, 3.5 m apart, broken brick and mud between | 6-8 degrees (1 in 7 to 1 in 10); 37-60 m long | [6, p. 92-94] |
+| Sun temple | slanting brick ramps, left under the paving | not given | `religion-works.md` |
+| Karnak, a pylon after m8 | brick ramps on **both** faces, raised about a metre at a time | not given | [38, p. 14] |
+| Rekhmire's painting (m8) | a sloping brick bank against columns; brick fills the gaps between them | drawn 1 in 2 | [35, p. 119] |
+| A schoolbook sum (after m8) | 383 m long, 29 m wide, 31.5 m high at the end | 1 in 12 | [1, p. 42-43] |
+
+- **For the game:** a hauling ramp rises 1 in 10 (at most 1 in 5, with stairs and posts beside it) and is 3.5 to 5 m wide
+  (0.75 to 1.1 tile). In m4 and m5 it is a bank of pale chips and clay between rough stone walls; brick walls only in m7 and m8.
+- At 1 in 10 a height of 35 m needs 350 m of ramp. So show its first part only, or ramps that lean on the building [inferred].
+- Damp earth in a heap stands at 42 to 45 degrees [1, p. 42-43].
+- Halls were filled with earth as they rose; the columns were dressed as the earth was dug out, from the top down
+  [1, p. 41-42]. A half-built hall is a box full of earth with the column tops just showing.
+
+### 3.7 Sledge roads and how many pull
+
+- Road at Lisht (near m7): 11 m wide, a crust of limestone chips and gypsum over old boat timbers about 1.8 m long, laid across
+  every 30 to 40 cm and wholly covered. Beside it a slideway 5 m wide [6, p. 92-93].
+- The track is wetted, or covered with wet mud or lime, just ahead of the runners [6, p. 92] [38, p. 12] [39, p. 58-59].
+  On sand a little water nearly halves the pull; too much spoils it [37].
+
+| What was pulled | Men | Tonnes to a man | Source |
+|---|---|---|---|
+| block of 1 t on wet stone, trial | 3 | 0.33 | [36, p. 343] |
+| block of 2 t up a wet slope of clay and timber, trial at Giza | 12 | 0.17 | [36, p. 344] |
+| statue of about 60 t, painting of Dynasty 12 | 172 | 0.35 | [39, p. 58-59] |
+
+- **Rule for the game:** three men to a tonne on the level, six to a tonne up a ramp [36, inferred]. So an average block of
+  Khufu's (2.5 t): 8 men on the level, 15 on the ramp. A rope 8 cm thick holds over 4 t [36, p. 343-346].
+- Oxen: two bulls draw a statue already in Dynasty 5 [35, p. 118]. No wheels, no rollers in the pictures [guess], no true
+  pulleys: grooved "bearing stones" on a post only turned the rope [33, p. 16].
+
+### 3.8 Columns, beams and how far stone reaches
+
+Heights and gaps in thicknesses of the column (height of the shaft; gap from face to face) [1, p. 54-60]
+
+| Where | Shaft | Gap |
+|---|---|---|
+| Djoser (m4): ribbed or reed-like, 6.6 m high, **all joined to a side wall** [29, p. 14-15] | 6.5 | 1.7 |
+| Square pillars, limestone (m4-m8) | 4.55 (3.9-5.6) | 2.1 (1.5-2.8) |
+| Square pillars, granite, Giza (m5) | 4.4 | 2.1-2.5 |
+| Eight- or sixteen-sided, rock tombs at Beni Hasan (m7) | 4.8-6.0 | 1.8-2.9 |
+| The same, Deir el-Bahari and Karnak (m8) | 5.5-5.6 | 1.9 |
+| Square pillars, sandstone (m8 and later) | 3.7 (2.6-4.1) | 1.5 (0.8-2.1) |
+
+- A pillar temple near m7: pillars 1.125 m square, 4.2 m high, gaps 1.575 m; granite beams 2.47 m free, 0.78 m high [5, p. 43-47].
+- Longest stone beams: 4.12 m free at Luxor, 4.21 m in the great hall of Karnak (both after m8) [1, p. 66]; lintels of gates
+  6.7 to 7.25 m [38, p. 10]. The common roof between two beams is 2.6 m (5 cubits) [1, p. 67-68].
+- **Rule for the game:** no stone roof slab reaches further than 2.6 m, no beam further than 4.2 m. A wider space has a wooden
+  roof: Hatshepsut's hall at Karnak had wooden columns and a wooden roof [38, p. 10].
+- Beams run from column middle to column middle, two side by side on thick columns [1, p. 51, 66].
+- Columns are stacks of drums or half drums, centred with a plumb line and rounded in place [38, p. 9].
+- Chambers in a pyramid: ceilings stepped in by 13 to 20 cm a course (just before m5); pointed roofs of leaning slabs, 30 to
+  33 degrees, from m5 on [1, p. 68-72]. Khufu's own room, 10.47 x 5.24 m, has a flat roof of nine granite beams [27, p. 81].
+
+### 3.9 What stands after each stage
+
+The stages are the game's (`monuments.ts`). "Shows" is what the model should have when the stage is **finished**.
+
+**mastaba** (m3 form; numbers of tomb 3504 [20, p. 6-12] and of others there [21, p. 7-8, 76])
+
+| Stage | Shows |
+|---|---|
+| pit | a pit with a stepped edge, 22.6 x 10.2 m and 3.1 m deep in the real tomb (here 8 x 4 m), gravel heaped at the side |
+| chamber | brick rooms in the pit, a timber roof of beams and planks, sand over it |
+| superstructure | outer walls 2.9 m thick (here 1 m), cross walls making many small stores; reed mats between every sixth course; the stores filled with sand or rubble |
+| facade | tall niches on all four sides (11 large on a long side, 4 on a short one), white lime wash, red in the middle panels; a low bench at the foot; a white wall 1.45-1.60 m high round it all |
+
+In m5 a tomb of this kind is stone: small steps of drab limestone filled with gravel, a brick chapel at the south end of the east side [41, p. 6].
+
+**whiteWalls** (imagined; brick wall rules of 1.3 and 1.4)
+
+| Stage | Shows |
+|---|---|
+| footings | trenches with sand and the first courses, wider than the wall |
+| walls | grey-brown brick, reed mats every few courses, small brick ramps against the inner face |
+| gate | niched towers, a wooden beam over the opening, a door on a pivot |
+| whitewash | mud plaster, then white from the top down |
+
+**stepPyramid** [29, p. 14-15] [30, p. 40-41]
+
+| Stage | Shows |
+|---|---|
+| levelling | the enclosure marked out, a cutting from the north |
+| shaft | a square pit 7 m wide, 28 m deep, blocks lowered down the cutting |
+| firstMastaba | a **white, finished** square bench, 63 m a side and 8 m high (here 19 x 2.5 m), then a second coat 3 m thick, then longer to the east |
+| fourSteps | the bench swallowed: four steps, longer from east to west, each faced white |
+| sixSteps | a wider base and two more steps; 60 m (here 18 m) |
+| casing | the outer face smoothed and white; the enclosure wall, 10.5 m high (here 3 m), with its one narrow gate |
+
+**pyramid** [27] [32] [33] [35]
+
+| Stage | Shows |
+|---|---|
+| levelling | a level rim cut in the rock with a hump left in the middle, posts and a cord along the sides, corner of white pavement |
+| causeway | a stone road from the quay, about 5 m wide (that of the next pyramid at Giza [27, p. 128]), sledges on it; a ramp of pale rubble from the quarry in the south |
+| lowerCourses | a flat-topped block, one quarter of the full height = **over half of the stone** [inferred: 58 per cent] |
+| chamber | the platform at 43 m of 147 m (here 10 of 35 m) with the red granite room standing open on it, beams ready to be drawn over |
+| upperCourses | the point, yellowish and stepped |
+| casing | white and smooth from the top down; ramp and rubble gone from below last |
+
+**sunTemple** (`religion-works.md`)
+
+| Stage | Shows |
+|---|---|
+| platform | first in whitewashed brick; slanting brick ramps |
+| court | paving over the ramps, store rooms, basins, a wall |
+| obelisk | a base with sides of 76 degrees and a **thick, short obelisk built of blocks** |
+| altar | one low altar of white alabaster, in the open court east of the obelisk |
+
+**greatTemple** [38] [1, p. 41-42]
+
+| Stage | Shows |
+|---|---|
+| foundations | trenches with clean sand, a brick wall round the place |
+| sanctuary | the small dark rooms at the back, roofed; the front still empty |
+| hall | columns buried in earth up to their heads, then the roof slabs, then the earth dug out from the top down |
+| pylon | two towers rising between brick ramps on both faces; the gate between them |
+| decoration | ramps gone, white plaster, painted reliefs, tall poles with flags in the front |
+
+**rockTomb**: cut from the top down, never from the floor up: first a trench along the ceiling, then steps downward; the waste
+lies as a pale fan below the door (`religion-works.md`).
+
+**obelisks** [38, p. 12-13] [39, p. 30, 58-73]
+
+| Stage | Shows |
+|---|---|
+| bases | a square **granite** block with a groove along one edge |
+| hauling | the shaft lying on a sledge over 30 m long, on a track of wet mud |
+| raising | leaning over a brick ramp, its foot in the groove (how it was done is unknown) |
+| gilding | upright, the point shining |
+
+### 3.10 Tools by age
+
+| Mission | Stone and earth | Wood | Not yet |
+|---|---|---|---|
+| m1 | flint, stone axes, digging sticks, baskets | flint and ground stone axes [guess] | metal |
+| m2 | the same; small copper chisels are rare [43, p. 228-229] | flint | saws, large metal blades |
+| m3 | hoes, brick moulds; limestone only as slabs and lintels | copper adzes, chisels, saws 25-40 cm long; one great tomb held 121 knives, 7 saws, 79 chisels, 102 adzes, 75 hoes [43, p. 229, 510] | dressed stone walls |
+| m4 | first flint-tipped drills to rough out the blocks, soon copper chisels everywhere [30, p. 66-67]; stone pounders, levers [guess] | copper axe, adze, pull-saw [43, p. 510] | saws and tube drills for hard stone on a building site [guess] |
+| m5, m6 | stone hammers, wooden mallets, copper chisels, levers, sledges [33, p. 11]; copper saws of 2.4 m and more and tube drills fed with sand, for granite and basalt [27, p. 174-177] | as m4 | bronze, pulleys, wheels |
+| m7 | the same; dolerite balls [6, p. 95]; three testing pegs, stone plummet, plasterer's floats [16, p. 26-27] | bronze begins beside copper; club-shaped mallet; flint knives still common [16, p. 26] | |
+| m8 | bronze and copper chisels; dolerite balls 13-30 cm, 5.5 kg [38, p. 4-5, 9] | bronze; mallet with a head and a handle [16, p. 26]; flint is dying out | iron, pulleys |
+
+- A saw is pulled, not pushed: the timber stands upright, tied to a post, and is cut from the top down with both hands
+  [43, p. 510]. No plane, no lathe [43, p. 510].
 
 ## 4. Water works
 
@@ -325,6 +560,49 @@ brick [24]; working stress one fifth and one sixth of the breaking stress]
     https://www.fao.org/4/s1250e/S1250E0l.htm. Opened 25 December 2026. Engineers' handbook.
 26. W. M. Flinders Petrie, *Tell el Amarna*, Methuen, London 1894.
     https://archive.org/details/tellelamarna00petr. Opened 25 December 2026. Excavation report.
+27. W. M. Flinders Petrie, *The Pyramids and Temples of Gizeh*, Field and Tuer, London 1883.
+    https://archive.org/details/cu31924012038927. Opened 25 December 2026. Survey and excavation report.
+28. W. M. Flinders Petrie, *Medum*, D. Nutt, London 1892. https://archive.org/details/cu31924028670465.
+    Opened 25 December 2026. Excavation report.
+29. J.-P. Lauer, "The Step Pyramid Precinct of King Djoser", in *Egyptian Art in the Age of the Pyramids*, Metropolitan
+    Museum of Art, New York 1999, p. 13-19.
+    https://resources.metmuseum.org/resources/metpublications/pdf/Egyptian_Art_in_the_Age_of_the_Pyramids.pdf.
+    Opened 25 December 2026. Museum catalogue, by the excavating architect.
+30. J.-P. Lauer, *La pyramide a degres* III, Service des Antiquites, Cairo 1939. https://archive.org/details/Lauer_1939.
+    Opened 25 December 2026. Excavation report.
+31. E. A. Sullivan, "Pyramid Complex of Djoser", model record of *Constructing the Sacred*, Stanford University Press 2020.
+    https://purl.stanford.edu/qf815hr1731. Opened 25 December 2026. Scholarly digital edition.
+32. G. Dash, "The Great Pyramid's Footprint: Results from Our 2015 Survey", *AERAGRAM* 16/2, Ancient Egypt Research
+    Associates 2015. https://www.aeraweb.org/wp-content/uploads/2009/09/AERAgram_16-2.pdf. Opened 25 December 2026. Survey.
+33. M. Lehner, "Acres of Bedrock", *AERAGRAM* 22/1-2, 2021, p. 10-18.
+    https://aeraweb.org/wp-content/uploads/2023/08/aeragram22_1-2.pdf. Opened 25 December 2026. Excavation team's report.
+34. University of Liverpool, "Ancient quarry ramp system may have helped workers build Egypt's Great Pyramids", 2 November 2018,
+    with statements of the excavators R. Enmarch and Y. Gourdon.
+    https://news.liverpool.ac.uk/2018/11/02/ancient-quarry-ramp-system-may-have-helped-workers-build-egypts-great-pyramids/.
+    Opened 25 December 2026. Excavation team, university statement.
+35. F. Mueller-Roemer, "A New Consideration of the Construction Methods of the Ancient Egyptian Pyramids", *Journal of the
+    American Research Center in Egypt* 44, 2008, p. 113-140.
+    https://people.smu.edu/mboulanger/files/2023/08/Muller_Romer_2008.pdf. Opened 25 December 2026. Peer-reviewed article
+    by an engineer; only his list of finds is used here, not his theory of winches.
+36. J. F. Edwards, "Building the Great Pyramid: Probable Construction Methods Employed at Giza", *Technology and Culture*
+    44, 2003, p. 340-354. https://people.smu.edu/mboulanger/files/2023/08/Edwards_2003.pdf. Opened 25 December 2026.
+    Peer-reviewed article by an engineer; used for his trials.
+37. A. Fall and others, "Sliding Friction on Wet and Dry Sand", *Physical Review Letters* 112, 2014, 175502.
+    https://pure.uva.nl/ws/files/2365399/160672_Sliding_Friction_on_Wet_and_Dry_Sand.pdf. Opened 25 December 2026. Peer-reviewed.
+38. E. Sullivan, "Construction Methods and Building Materials", *Digital Karnak*, University of California, Los Angeles 2008.
+    https://digitalkarnak.ucsc.edu/wp-content/uploads/2020/11/Construction.pdf. Opened 25 December 2026. University guide.
+39. R. Engelbach, *The Problem of the Obelisks*, T. Fisher Unwin, London 1923. https://archive.org/details/bwb_W9-CRT-654.
+    Opened 25 December 2026. By the engineer who cleared the unfinished obelisk.
+40. J. A. Harrell, "Varieties and sources of sandstone used in Ancient Egyptian temples", *Journal of Ancient Egyptian
+    Architecture* 1, 2016, p. 11-37.
+    https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1_Harrell.pdf. Opened 25 December 2026. Peer-reviewed.
+41. G. A. Reisner, *A History of the Giza Necropolis* I, Harvard University Press 1942.
+    https://archive.org/details/a-history-of-the-giza-necropolis-vol-1. Opened 25 December 2026. Excavation report.
+42. X. Landreau and others, "On the possible use of hydraulic force to assist with building the step pyramid of Saqqara",
+    *PLOS ONE* 2024. https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0306690. Opened 25 December 2026.
+    Peer-reviewed; used only for the weight of a block. Its idea of a water lift is not proved: do not show it.
+43. A. Lucas, *Ancient Egyptian Materials and Industries*, 3rd edition, E. Arnold, London 1948.
+    https://archive.org/details/in.ernet.dli.2015.69404. Opened 25 December 2026. Chemist's handbook.
 
 ## Not found
 

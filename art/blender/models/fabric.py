@@ -15,21 +15,21 @@ from nile.plants import _chance, _unit, blades, stems
 
 FABRIC = dict(site=False, hurt=False, margin=(0.4, 0.9, 1.0, 0.4))
 
-custom('ash', base='#aba295', shade='#8b8276', light='#c4bcb0', bump=0.6, rough=0.95)
-custom('soot', base='#4a4038', shade='#352d27', light='#625649', bump=0.6, rough=0.95)
-custom('dung', base='#7d6646', shade='#624e34', light='#977f5c', bump=0.9)
-custom('straw', base='#d3bd88', shade='#b59d68', light='#e6d5a8', bump=0.3)
-custom('bone', base='#e3d9c2', shade='#c9bda2', light='#f1eadb', bump=0.1)
-custom('mudmelt', base='#ab9371', shade='#917a5a', light='#c0aa8a', kind='earth', bump=0.8)       # brick washed back to mud
-custom('mudyoung', base='#8a725a', shade='#725c46', light='#a0876c', bump=0.5)                    # bricks half dry
-custom('soilwet', base='#54443a', shade='#3f332b', light='#6b594b', bump=0.8, rough=0.7)
-custom('twig', base='#86735c', shade='#695843', light='#a39079', bump=0.6)
-custom('twiggrey', base='#a59a86', shade='#857a67', light='#bfb5a2', bump=0.5)
-custom('lettuce', base='#9aa95e', shade='#7a8a43', light='#b9c680', bump=0.1, through=0.3)
-custom('onion', base='#7f9a63', shade='#62794a', light='#9fb685', bump=0.1, through=0.3)
-custom('driedates', base='#5e3a26', shade='#432819', light='#7b5138', bump=0.4)
-custom('slag', base='#3c3632', shade='#2a2522', light='#565049', bump=0.8, rough=0.45)
-custom('hairmat', base='#a08d63', shade='#84734c', light='#b8a57c', bump=0.8, fibre='x')          # an old mat gone grey
+custom('fab-ash', base='#b0a28e', shade='#92846f', light='#c6baa7', bump=0.6, rough=0.95)
+custom('fab-soot', base='#4a4038', shade='#352d27', light='#625649', bump=0.6, rough=0.95)
+custom('fab-dung', base='#7d6646', shade='#624e34', light='#977f5c', bump=0.9)
+custom('fab-straw', base='#d3bd88', shade='#b59d68', light='#e6d5a8', bump=0.3)
+custom('fab-bone', base='#e3d9c2', shade='#c9bda2', light='#f1eadb', bump=0.1)
+custom('fab-mudmelt', base='#ab9371', shade='#917a5a', light='#c0aa8a', kind='earth', bump=0.8)       # brick washed back to mud
+custom('fab-mudyoung', base='#8a725a', shade='#725c46', light='#a0876c', bump=0.5)                    # bricks half dry
+custom('fab-soilwet', base='#54443a', shade='#3f332b', light='#6b594b', bump=0.8, rough=0.7)
+custom('fab-twig', base='#86735c', shade='#695843', light='#a39079', bump=0.6)
+custom('fab-twiggrey', base='#a59a86', shade='#857a67', light='#bfb5a2', bump=0.5)
+custom('fab-lettuce', base='#9aa95e', shade='#7a8a43', light='#b9c680', bump=0.1, through=0.3)
+custom('fab-onion', base='#7f9a63', shade='#62794a', light='#9fb685', bump=0.1, through=0.3)
+custom('fab-driedates', base='#5e3a26', shade='#432819', light='#7b5138', bump=0.4)
+custom('fab-slag', base='#3c3632', shade='#2a2522', light='#565049', bump=0.8, rough=0.45)
+custom('fab-hairmat', base='#a08d63', shade='#84734c', light='#b8a57c', bump=0.8, fibre='x')          # an old mat gone grey
 
 
 # ---------------------------------------------------------------- helpers
@@ -101,7 +101,7 @@ def strew(x, y, rx, ry, n, m, size=0.012, on=None, thick=0.4, salt=0):
     cloud(points, np.concatenate([k + (j, (j + 1) % 5, 5) for j in range(5)]), m, name='bits')
 
 
-def stalks(x, y, rx, ry, n, m='straw', long=0.05, on=None, salt=0):
+def stalks(x, y, rx, ry, n, m='fab-straw', long=0.05, on=None, salt=0):
     """Loose stalks of straw lying every way."""
     if not stage.wanted():
         return
@@ -136,7 +136,7 @@ def mound(bumps, m, rough=0.012, salt=0, cell=0.022):
             x, y = x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny
             z = high(x, y)
             top.append(z)
-            v.append((x + c.uniform(-0.3, 0.3) * cell, y + c.uniform(-0.3, 0.3) * cell, z + c.uniform(-rough, rough) * min(1, z / 0.05) - 0.0015))
+            v.append((x + c.uniform(-0.3, 0.3) * cell, y + c.uniform(-0.3, 0.3) * cell, max(0.0012, z + c.uniform(-rough, rough) * min(1, z / 0.05))))
     for j in range(ny):
         for i in range(nx):
             a = j * (nx + 1) + i
@@ -212,7 +212,7 @@ def mat(x, y, w, d, turn=0, m='reedx', spread=None, z=0.0):
         strew(x, y, w * 0.40, d * 0.38, int(9000 * w * d), spread, 0.011, on=lambda i, j: z + 0.009)
 
 
-def brush(x, y, long=0.30, wide=0.16, h=0.10, n=90, turn=10, m='twig', salt=0):
+def brush(x, y, long=0.30, wide=0.16, h=0.10, n=90, turn=10, m='fab-twig', salt=0):
     """Cut brushwood thrown in a heap, all more or less one way."""
     if not stage.wanted():
         return
@@ -250,16 +250,16 @@ def thorns(points, h=0.17, wide=0.09, per=190, salt=0):
         over = (tip - p0) @ along       # keeps the ends within the stretch
         tip += along * (np.clip(over, 0.02, long - 0.02) - over)[:, None]
         tip[:, 2] = np.minimum(tip[:, 2], h * c.uniform(0.75, 1.15, n))
-        stems(foot, tip, c.uniform(0.004, 0.007, n), 'twig', taper=0.4, bow=c.normal(0, 0.014, (n, 3)))
+        stems(foot, tip, c.uniform(0.004, 0.007, n), 'fab-twig', taper=0.4, bow=c.normal(0, 0.014, (n, 3)))
         k = np.repeat(np.arange(n), 13)
         f = foot[k] + (tip - foot)[k] * c.uniform(0.2, 1.0, len(k))[:, None]
         d = _unit(way[k] * 0.6 + c.normal(0, 0.8, (len(k), 3)))
         g = f + d * c.uniform(0.03, 0.09, len(k))[:, None]
         g[:, 2] = np.clip(g[:, 2], 0.004, h * 1.25)
-        stems(f, g, 0.0022, 'twiggrey', taper=0.3)
+        stems(f, g, 0.0022, 'fab-twiggrey', taper=0.3)
         j = np.repeat(np.arange(len(k)), 4)     # the thorns themselves, seen only as a bloom of fine pale points
         f = f[j] + (g - f)[j] * c.random(len(j))[:, None]
-        stems(f, f + _unit(c.normal(0, 1, (len(j), 3))) * 0.013, 0.0011, 'twiggrey')
+        stems(f, f + _unit(c.normal(0, 1, (len(j), 3))) * 0.013, 0.0011, 'fab-twiggrey')
 
 
 def matfence(points, h=0.22, coat=0.0, salt=0, gap=None):
@@ -279,12 +279,12 @@ def matfence(points, h=0.22, coat=0.0, salt=0, gap=None):
                 continue
             ha, hb = h * c.uniform(0.80, 1.0), h * c.uniform(0.80, 1.0)
             muddy = c.random() < coat
-            sheet([(ax, ay + 0.008, ha), (bx, by + 0.008, hb), (bx, by + 0.014, 0.004), (ax, ay + 0.014, 0.004)], 'mudplain' if muddy else c.choice(('thatch', 'hairmat', 'thatch')), 0.014 if muddy else 0.008, 6, 0, 0.005, 1.5)
+            sheet([(ax, ay + 0.008, ha), (bx, by + 0.008, hb), (bx, by + 0.014, 0.004), (ax, ay + 0.014, 0.004)], 'mudplain' if muddy else c.choice(('thatch', 'fab-hairmat', 'thatch')), 0.014 if muddy else 0.008, 6, 0, 0.005, 1.5)
             for z in (0.35, 0.8):
                 rod((ax, ay + 0.018, ha * z), (bx, by + 0.018, hb * z), 0.0035, 'rope', n=5)
 
 
-def tuft(x, y, r=0.05, h=0.07, n=60, m='straw', salt=0):
+def tuft(x, y, r=0.05, h=0.07, n=60, m='fab-straw', salt=0):
     c = _chance(f'tuft{x:.2f}{y:.2f}{salt}')
     a, q = c.uniform(0, math.tau, n), np.sqrt(c.random(n))
     foot = np.stack([x + r * 0.35 * q * np.cos(a), y + r * 0.35 * q * np.sin(a), 0 * a], axis=1)
@@ -301,7 +301,7 @@ def cakes(x, y, n, r=0.030, wide=0.20, deep=0.14, salt=0):
         if len(placed) < n and all(math.hypot(px - a, py - b) > r * 2.1 for a, b in placed):
             placed.append((px, py))
             q = r * c.uniform(0.8, 1.12)
-            lathe(px, py, [(q * 0.9, 0), (q, 0.006), (q * 0.8, 0.013), (q * 0.4, 0.010), (0.003, 0.009)], 'dung', n=12, squash=c.uniform(0.85, 1.0), turn=c.uniform(0, 90))
+            lathe(px, py, [(q * 0.9, 0), (q, 0.006), (q * 0.8, 0.013), (q * 0.4, 0.010), (0.003, 0.009)], 'fab-dung', n=12, squash=c.uniform(0.85, 1.0), turn=c.uniform(0, 90))
 
 
 def cake_stack(x, y, r=0.10, rows=5, salt=0):
@@ -312,8 +312,8 @@ def cake_stack(x, y, r=0.10, rows=5, salt=0):
         n = max(3, round(math.tau * rr / 0.050))
         for i in range(n):
             a = math.tau * (i + 0.5 * (k % 2)) / n + c.uniform(-0.08, 0.08)
-            ball(x + rr * math.cos(a), y + rr * math.sin(a) * 0.92, 0.014 + k * 0.024, 0.03, 'dung', rx=0.030, ry=0.028, rz=0.0135, n=10, rough=0.12, seed=i + k * 20)
-    ball(x, y, rows * 0.022 * 0.6, 0.05, 'dung', rx=r * 0.8, ry=r * 0.75, rz=rows * 0.014, n=12, rough=0.1)
+            ball(x + rr * math.cos(a), y + rr * math.sin(a) * 0.92, 0.014 + k * 0.024, 0.03, 'fab-dung', rx=0.030, ry=0.028, rz=0.0135, n=10, rough=0.12, seed=i + k * 20)
+    ball(x, y, rows * 0.022 * 0.6, 0.05, 'fab-dung', rx=r * 0.8, ry=r * 0.75, rz=rows * 0.014, n=12, rough=0.1)
 
 
 def ribs(x, y, n=26, long=0.55, turn=0, h=0.06, wide=0.07, m='reedx', salt=0):
@@ -409,7 +409,7 @@ def fab_yard():
             sunk_jar(1.05, 0.74, lid='clay')
             basket(0.80, 0.66, 0.045, 0.05, full='grain')
             lying_jar(1.72, 0.76, 0.9, turn=200)
-            strew(0.95, 0.45, 0.6, 0.32, 260, 'straw', 0.007)
+            strew(0.95, 0.45, 0.6, 0.32, 260, 'fab-straw', 0.007)
         with working():
             act(0.58, 0.26, 'grind', 's', 'kneel', woman=True)
             act(1.24, 0.36, 'spin', 's', woman=True, who='woman')
@@ -426,9 +426,9 @@ def fab_yard():
             jar_stand(0.18, 0.12, 1)
             sunk_jar(0.98, 0.20)
             sunk_jar(1.12, 0.26, 0.042, 'potpale', lid='clay')
-            mat(1.60, 0.62, 0.30, 0.18, -4, 'hairmat')
+            mat(1.60, 0.62, 0.30, 0.18, -4, 'fab-hairmat')
             cakes(0.40, 0.72, 9, deep=0.09)
-            strew(0.80, 0.55, 0.5, 0.28, 180, 'straw', 0.007)
+            strew(0.80, 0.55, 0.5, 0.28, 180, 'fab-straw', 0.007)
         with working():
             act(0.62, 0.20, 'grind', 's', 'kneel', woman=True)
             act(1.14, 0.60, 'sit', 'w', 'sit', woman=True, hair='cloth', who='crone')
@@ -439,12 +439,12 @@ def fab_yard():
         with item():
             jar_stand(1.40, 0.18, 3)
             quern_bed(0.40, 0.48)
-            mat(1.18, 0.60, 0.32, 0.24, 12, spread='driedates')
+            mat(1.18, 0.60, 0.32, 0.24, 12, spread='fab-driedates')
             hearth(1.66, 0.70, 0.06)
-            strew(1.66, 0.72, 0.16, 0.12, 180, 'ash', 0.010)
+            strew(1.66, 0.72, 0.16, 0.12, 180, 'fab-ash', 0.010)
             brush(0.72, 0.22, 0.30, 0.07, 0.07, 46, 4)
             basket(0.62, 0.62, 0.05, 0.05)
-            strew(0.9, 0.62, 0.7, 0.28, 220, 'straw', 0.007)
+            strew(0.9, 0.62, 0.7, 0.28, 220, 'fab-straw', 0.007)
         with working():
             act(0.40, 0.32, 'grind', 's', 'kneel', woman=True)
             act(1.50, 0.80, 'stir', 'e', 'kneel', woman=True)
@@ -482,7 +482,7 @@ def fab_yard_small():
             jar_stand(0.55, 0.16, 2)
             quern_bed(0.30, 0.44)
             sunk_jar(0.76, 0.52, 0.045, 'potpale')
-            strew(0.5, 0.65, 0.33, 0.24, 150, 'straw', 0.007)
+            strew(0.5, 0.65, 0.33, 0.24, 150, 'fab-straw', 0.007)
         with working():
             act(0.30, 0.28, 'grind', 's', 'kneel', woman=True)
 
@@ -491,9 +491,9 @@ def _hearth_pit(x, y, r=0.10):
     """A shallow hearth pit, black, with burnt lumps and bones in it: no ring of stones."""
     lathe(x, y, [(r * 1.25, 0), (r * 1.05, 0.010), (r * 0.95, 0.008), (r * 0.75, 0.004)], 'mudplain', n=20)
     lathe(x, y, [(r * 0.96, 0), (r * 0.6, 0.004), (0.003, 0.003)], 'charcoal', 0.006, n=20)
-    strew(x, y, r * 1.5, r * 1.2, 300, 'ash', 0.009)
-    strew(x, y, r * 0.8, r * 0.7, 60, 'soot', 0.012, on=lambda i, j: 0.008)
-    strew(x, y, r * 1.3, r, 9, 'bone', 0.008, on=lambda i, j: 0.008)
+    strew(x, y, r * 1.5, r * 1.2, 300, 'fab-ash', 0.009)
+    strew(x, y, r * 0.8, r * 0.7, 60, 'fab-soot', 0.012, on=lambda i, j: 0.008)
+    strew(x, y, r * 1.3, r, 9, 'fab-bone', 0.008, on=lambda i, j: 0.008)
     strew(x, y, r * 1.2, r, 12, 'red', 0.009, on=lambda i, j: 0.006)
 
 
@@ -508,10 +508,10 @@ def fab_yard_early():
         with item():
             _hearth_pit(1.55, 0.42 if v else 0.38)
             jar(1.72, 0.52, 0.9, 'potblack')
-            sunk_jar(0.30, 0.26, 0.055, 'pot', lid='hairmat')
+            sunk_jar(0.30, 0.26, 0.055, 'pot', lid='fab-hairmat')
             sunk_jar(0.48, 0.20, 0.045, 'potblack')
             quern(0.66, 0.60, 90)
-            mat(1.02, 0.34, 0.30, 0.22, -7, 'hairmat', spread='grain' if v == 0 else None)
+            mat(1.02, 0.34, 0.30, 0.22, -7, 'fab-hairmat', spread='grain' if v == 0 else None)
             basket(0.80, 0.72, 0.045, 0.05, full='grain')
             brush(0.36, 0.76, 0.32, 0.07, 0.06, 40, 3)
         with working():
@@ -531,7 +531,7 @@ def fab_yard_small_early():
         stage.door(0.72, 0.90)
         with item():
             _hearth_pit(0.62, 0.34, 0.085)
-            sunk_jar(0.26, 0.22, 0.050, lid='hairmat')
+            sunk_jar(0.26, 0.22, 0.050, lid='fab-hairmat')
             quern(0.34, 0.66, 90)
             jar(0.78, 0.24, 0.8, 'potblack')
         with working():
@@ -544,12 +544,12 @@ def _packed_oven(x, y, r=0.105, h=0.17, broken=False):
     """An oven made of a big jar without its bottom, half a metre wide, packed round with mud; soot about the mouth."""
     c = rng(f'oven{x}{y}')
     if broken:
-        mound([(x, y, r * 1.35, r * 1.1, h * 0.42)], 'mudmelt', 0.010, salt=x)
+        mound([(x, y, r * 1.35, r * 1.1, h * 0.42)], 'fab-mudmelt', 0.010, salt=x)
         lathe(x, y, [(r * 0.62, 0), (r * 0.60, h * 0.5), (r * 0.52, h * 0.52), (r * 0.50, h * 0.2)], 'red', n=18)
-        lathe(x, y, [(r * 0.52, 0), (0.002, 0.003)], 'ash', h * 0.36, n=14)
+        lathe(x, y, [(r * 0.52, 0), (0.002, 0.003)], 'fab-ash', h * 0.36, n=14)
         return
     lathe(x, y, [(r * 1.22, 0), (r * 1.08, h * 0.22), (r * 0.98, h * 0.55), (r * 0.80, h * 0.92), (r * 0.68, h), (r * 0.60, h * 0.98)], 'mudplain', n=22, squash=c.uniform(0.92, 1.0), turn=c.uniform(0, 30))
-    lathe(x, y, [(r * 0.86, 0), (r * 0.74, h * 0.10), (r * 0.62, h * 0.11), (r * 0.56, h * 0.06)], 'soot', h * 0.92, n=20)
+    lathe(x, y, [(r * 0.86, 0), (r * 0.74, h * 0.10), (r * 0.62, h * 0.11), (r * 0.56, h * 0.06)], 'fab-soot', h * 0.92, n=20)
     lathe(x, y, [(r * 0.58, 0), (0.002, 0.002)], 'dark', h * 0.90, n=18)
     with working():
         ball(x, y, h * 0.86, r * 0.34, 'charcoal', rz=0.022, n=8, rough=0.3)
@@ -560,12 +560,12 @@ def _packed_oven(x, y, r=0.105, h=0.17, broken=False):
 def fab_oven():
     v = variant()
     if v == 0:      # behind a screen of reeds against the north wind
-        fence([(0.08, 0.20), (0.44, 0.12), (0.80, 0.16)], 0.27)
+        matfence([(0.08, 0.20), (0.44, 0.12), (0.80, 0.16)], 0.27)
         _packed_oven(0.42, 0.42)
         with item():
-            m = mound([(0.36, 0.64, 0.20, 0.13, 0.030), (0.54, 0.70, 0.13, 0.09, 0.022)], 'ash', 0.005)
-            strew(0.40, 0.62, 0.30, 0.22, 420, 'ash', 0.010)
-            strew(0.40, 0.60, 0.22, 0.16, 90, 'soot', 0.009, on=m)
+            m = mound([(0.36, 0.64, 0.20, 0.13, 0.030), (0.54, 0.70, 0.13, 0.09, 0.022)], 'fab-ash', 0.005)
+            strew(0.40, 0.62, 0.30, 0.22, 420, 'fab-ash', 0.010)
+            strew(0.40, 0.60, 0.22, 0.16, 90, 'fab-soot', 0.009, on=m)
             brush(0.72, 0.34, 0.26, 0.09, 0.08, 60, 82)
             cakes(0.84, 0.66, 5, wide=0.07, deep=0.10)
             bowl(0.18, 0.44, 0.045, 'pot', full='bread')
@@ -579,9 +579,9 @@ def fab_oven():
         _packed_oven(0.28, 0.32, 0.10, 0.16)
         _packed_oven(0.68, 0.30, 0.10, 0.15, broken=True)
         with item():
-            m = mound([(0.34, 0.60, 0.22, 0.12, 0.034), (0.62, 0.52, 0.16, 0.12, 0.028)], 'ash', 0.005)
-            strew(0.46, 0.60, 0.38, 0.24, 460, 'ash', 0.010)
-            strew(0.40, 0.58, 0.26, 0.16, 110, 'soot', 0.009, on=m)
+            m = mound([(0.34, 0.60, 0.22, 0.12, 0.034), (0.62, 0.52, 0.16, 0.12, 0.028)], 'fab-ash', 0.005)
+            strew(0.46, 0.60, 0.38, 0.24, 460, 'fab-ash', 0.010)
+            strew(0.40, 0.58, 0.26, 0.16, 110, 'fab-soot', 0.009, on=m)
             sherds(0.74, 0.60, 0.16, 0.14, 22)
             cake_stack(0.80, 0.80, 0.075, 4)
             ribs(0.34, 0.88, 14, 0.42, 3, 0.03, 0.045)
@@ -603,7 +603,7 @@ def fab_oven_early():
         brush(0.78 if v == 0 else 0.20, 0.60, 0.30, 0.09, 0.08, 60, 70)
         bowl(x + 0.16, 0.64, 0.038, 'potblack')
         sherds(0.5, 0.80, 0.3, 0.10, 12, m='potblack')
-        strew(x, 0.66, 0.28, 0.16, 260, 'ash', 0.010)
+        strew(x, 0.66, 0.28, 0.16, 260, 'fab-ash', 0.010)
     with working():
         act(x - 0.21 if v == 0 else x + 0.20, 0.50, 'stir', 'e' if v == 0 else 'w', 'kneel', woman=True, wear='kilt', who='early-woman')
     smoke(x, 0.46, 0.12, 0.8)
@@ -613,7 +613,7 @@ def fab_oven_early():
 
 def _trodden(x, y, rx, ry):
     """Dung and chaff that beasts have trodden in."""
-    strew(x, y, rx, ry, int(3800 * rx * ry), 'dung', 0.010, thick=0.2)
+    strew(x, y, rx, ry, int(3800 * rx * ry), 'fab-dung', 0.010, thick=0.2)
     strew(x, y, rx, ry, int(1300 * rx * ry), 'muddark', 0.013, thick=0.15, salt=1)
     stalks(x, y, rx * 0.9, ry * 0.9, int(900 * rx * ry))
 
@@ -688,7 +688,7 @@ def fab_pen_small():
         with item():
             lathe(0.62, 0.42, [(0.105, 0), (0.095, 0.016), (0.080, 0.012)], 'mudwet', n=20)
             lathe(0.62, 0.42, [(0.082, 0), (0.002, 0.001)], 'water', 0.010, n=20)
-            strew(0.50, 0.54, 0.30, 0.26, 130, 'bone', 0.006)
+            strew(0.50, 0.54, 0.30, 0.26, 130, 'fab-bone', 0.006)
             stalks(0.34, 0.58, 0.14, 0.12, 90)
             basket(0.27, 0.40, 0.045, 0.045)
         with working():
@@ -799,9 +799,9 @@ def fab_bins():
         c = [(0.70 + 0.155 * math.cos(t), 0.46 + 0.150 * math.sin(t)) for t in np.linspace(0, math.tau, 21)]
         mudwall(c, [(0, 0.12), (0.2, 0.05), (0.42, 0.10), (0.7, 0.24), (0.86, 0.20), (1, 0.12)], 0.05)
         with item():
-            m = mound([(0.70, 0.48, 0.12, 0.11, 0.045)], 'mudmelt', 0.010)
+            m = mound([(0.70, 0.48, 0.12, 0.11, 0.045)], 'fab-mudmelt', 0.010)
             sherds(0.72, 0.50, 0.10, 0.09, 10, on=m)
-            strew(0.62, 0.70, 0.22, 0.10, 34, 'mudmelt', 0.022, thick=0.7)
+            strew(0.62, 0.70, 0.22, 0.10, 34, 'fab-mudmelt', 0.022, thick=0.7)
             tuft(0.86, 0.60, 0.05, 0.06, 40)
             jar(0.22, 0.68, 0.95)
         with working():
@@ -845,7 +845,7 @@ def fab_shade():
         with fragile():
             pole_shade(0.18, 0.20, 0.62, 0.44, 0.44)
         with item():
-            mat(0.46, 0.52, 0.46, 0.30, 3, 'hairmat')
+            mat(0.46, 0.52, 0.46, 0.30, 3, 'fab-hairmat')
             jar(0.22, 0.66, 1.15, 'potpale')
             bowl(0.31, 0.72, 0.024)
             box(0.58, 0.34, 0.20, 0.09, 0.07, 'mudplain', bevel=0.02)
@@ -859,8 +859,8 @@ def fab_shade():
             rod((0.90, 0.80, 0), (0.79, 0.70, 0.35), 0.011, 'woodup')
             for y, a, b in ((0.22, 0.43, 0.41), (0.68, 0.38, 0.35)):
                 rod((0.10, y, a), (0.88, y - 0.02, b), 0.012, 'wood')
-            sheet([(0.10, 0.15, 0.445), (0.52, 0.14, 0.440), (0.52, 0.76, 0.375), (0.12, 0.76, 0.395)], 'hairmat', 0.014, 9, 0.03)
-            ribs(0.70, 0.46, 34, 0.68, 88, 0.02, 0.18, 'thatch') if False else reed_roof(0.50, 0.13, 0.40, 0.62, 0.425, 'thatch', slope=0.065)
+            sheet([(0.10, 0.15, 0.445), (0.52, 0.14, 0.440), (0.52, 0.76, 0.375), (0.12, 0.76, 0.395)], 'fab-hairmat', 0.014, 9, 0.03)
+            reed_roof(0.50, 0.13, 0.40, 0.62, 0.425, 'thatch', slope=0.065)
         with item():
             jar_stand(0.24, 0.30, 2)
             mat(0.58, 0.60, 0.34, 0.24, -5)
@@ -875,7 +875,7 @@ def fab_shade():
             rod((0.08, 0.62, 0.35), (0.92, 0.62, 0.345), 0.011, 'wood')
             reed_roof(0.08, 0.16, 0.84, 0.50, 0.29, 'reed', slope=-0.075)
         with item():
-            mat(0.34, 0.66, 0.34, 0.20, 4, 'hairmat')
+            mat(0.34, 0.66, 0.34, 0.20, 4, 'fab-hairmat')
             jar(0.78, 0.70, 1.1)
             jar(0.68, 0.74, 0.8, 'potpale')
         with working():
@@ -899,7 +899,7 @@ def _wall(points, v, salt=0):
             t = 0.53 if v == 1 else 0.42
             x, y = at(t, 0.07)
             r = 0.20 if v == 1 else 0.30
-            mound([(x, y, r if flat else 0.13, 0.13 if flat else r, 0.055), (*at(t + 0.16 / long, 0.12), 0.11, 0.10, 0.035)], 'mudmelt', 0.010, salt=salt)
+            mound([(x, y, r if flat else 0.13, 0.13 if flat else r, 0.055), (*at(t + 0.16 / long, 0.12), 0.11, 0.10, 0.035)], 'fab-mudmelt', 0.010, salt=salt)
             spots = []
             for _ in range(9 if v == 1 else 5):
                 px, py = at(t + c.uniform(-0.28, 0.28) / long, c.uniform(0.06, 0.20))
@@ -956,7 +956,7 @@ def fab_wall_early():
     matfence([(0.0, 0.48), (1.0, 0.51), (2.0, 0.50)], 0.28, coat=0.7 if v == 0 else 0.35, gap=None if v == 0 else (2,))
     with item():
         if v == 1:
-            sheet([(0.52, 0.56, 0.05), (0.74, 0.54, 0.03), (0.77, 0.74, 0.008), (0.50, 0.76, 0.010)], 'hairmat', 0.007, 7, 0.0, 0.004, 2)
+            sheet([(0.52, 0.56, 0.05), (0.74, 0.54, 0.03), (0.77, 0.74, 0.008), (0.50, 0.76, 0.010)], 'fab-hairmat', 0.007, 7, 0.0, 0.004, 2)
             strew(0.62, 0.62, 0.2, 0.12, 40, 'mudplain', 0.018)
         tuft(1.60, 0.60, 0.05, 0.06, 40)
 
@@ -967,7 +967,7 @@ def fab_wall_down_early():
     matfence([(0.48, 0.0), (0.51, 1.0), (0.50, 2.0)], 0.28, coat=0.6, gap=None if v == 0 else (1,))
     with item():
         if v == 1:
-            sheet([(0.54, 0.26, 0.05), (0.74, 0.28, 0.012), (0.75, 0.48, 0.008), (0.54, 0.50, 0.03)], 'hairmat', 0.007, 7, 0.0, 0.004, 2)
+            sheet([(0.54, 0.26, 0.05), (0.74, 0.28, 0.012), (0.75, 0.48, 0.008), (0.54, 0.50, 0.03)], 'fab-hairmat', 0.007, 7, 0.0, 0.004, 2)
         tuft(0.62, 1.50, 0.05, 0.06, 40)
 
 
@@ -1003,14 +1003,14 @@ def fab_fence_down():
 
 def _midden(bumps, spread, n, salt=0):
     """Years of ash and sweepings tipped from baskets: grey, with sherds, straw, bones and burnt lumps in it."""
-    m = mound(bumps, 'ash', 0.007, salt=salt)
+    m = mound(bumps, 'fab-ash', 0.007, salt=salt)
     for x, y, rx, ry in spread:
-        strew(x, y, rx, ry, n, 'ash', 0.011, on=m)
-        strew(x, y, rx * 0.8, ry * 0.8, n // 4, 'soot', 0.010, on=m)
-        strew(x, y, rx * 0.95, ry * 0.95, n // 4, 'mudmelt', 0.016, on=m)
+        strew(x, y, rx, ry, n, 'fab-ash', 0.011, on=m)
+        strew(x, y, rx * 0.8, ry * 0.8, n // 4, 'fab-soot', 0.010, on=m)
+        strew(x, y, rx * 0.95, ry * 0.95, n // 4, 'fab-mudmelt', 0.016, on=m)
         sherds(x, y, rx, ry, n // 7, on=m, salt=salt)
         stalks(x, y, rx * 0.8, ry * 0.8, n // 4, on=m)
-        strew(x, y, rx * 0.85, ry * 0.85, max(4, n // 40), 'bone', 0.010, on=m)
+        strew(x, y, rx * 0.85, ry * 0.85, max(4, n // 40), 'fab-bone', 0.010, on=m)
     return m
 
 
@@ -1028,11 +1028,11 @@ def fab_ash():
             lying_jar(0.90, 1.08, 1.0, 'potpale', turn=110, z=m(0.90, 1.08))
             tuft(0.34, 1.10, 0.06, 0.08, 60)
         else:           # old, sunk and grown over; a fresh grey load on one side
-            m = mound([(0.86, 0.90, 0.72, 0.60, 0.13), (1.36, 1.30, 0.40, 0.34, 0.08)], 'mudmelt', 0.010, salt=2)
+            m = mound([(0.86, 0.90, 0.72, 0.60, 0.13), (1.36, 1.30, 0.40, 0.34, 0.08)], 'fab-mudmelt', 0.010, salt=2)
             for x, y, rx, ry in ((0.86, 0.95, 0.75, 0.62), (1.35, 1.30, 0.44, 0.38)):
                 sherds(x, y, rx, ry, 70, on=m)
-                strew(x, y, rx, ry, 200, 'ash', 0.012, on=m)
-                strew(x, y, rx, ry, 9, 'bone', 0.010, on=m)
+                strew(x, y, rx, ry, 200, 'fab-ash', 0.012, on=m)
+                strew(x, y, rx, ry, 9, 'fab-bone', 0.010, on=m)
             for x, y in ((0.62, 1.38), (1.18, 0.70), (0.34, 0.92), (1.52, 1.52)):
                 tuft(x, y, 0.07, 0.09, 70)
             _midden([(1.40, 0.62, 0.22, 0.18, 0.07), (1.62, 0.78, 0.14, 0.12, 0.05)], [(1.46, 0.68, 0.30, 0.24)], 260, salt=5)
@@ -1072,7 +1072,7 @@ def fab_wood():
             brush(0.36, 0.34, 0.50, 0.17, 0.17, 150, 6)
             cake_stack(0.76, 0.64, 0.105, 6)
             cakes(0.36, 0.76, 11, wide=0.24, deep=0.11)
-            strew(0.5, 0.6, 0.34, 0.26, 120, 'straw', 0.007)
+            strew(0.5, 0.6, 0.34, 0.26, 120, 'fab-straw', 0.007)
         elif v == 1:
             ribs(0.44, 0.30, 60, 0.62, 3, 0.11, 0.10)
             ribs(0.52, 0.52, 22, 0.55, -8, 0.05, 0.06, 'thatch', salt=2)
@@ -1097,8 +1097,8 @@ def fab_bricks():
     with mirrored(v == 1):
         with item():
             m = mound([(0.23, 0.30, 0.17, 0.15, 0.03)], 'mudwet', 0.008)        # what is trodden and ready
-            lathe(0.24, 0.29, [(0.10, 0), (0.002, 0.001)], 'soilwet', 0.030, n=18, squash=0.8)
-            strew(0.24, 0.32, 0.22, 0.18, 130, 'soilwet', 0.014)
+            lathe(0.24, 0.29, [(0.10, 0), (0.002, 0.001)], 'fab-soilwet', 0.030, n=18, squash=0.8)
+            strew(0.24, 0.32, 0.22, 0.18, 130, 'fab-soilwet', 0.014)
             stalks(0.26, 0.32, 0.22, 0.18, 70, on=m)
             wet, half, dry = [], [], []
             rows = (7, 5, 8)[v]
@@ -1110,8 +1110,8 @@ def fab_bricks():
                         continue
                     x = 0.12 + i * 0.074 + 0.006 * j + c.uniform(-0.003, 0.003)
                     (dry if j < 2 else half if j < 4 else wet).append((x, y + c.uniform(-0.002, 0.002), 0.0, c.uniform(-3, 3), False))
-            bricklay(wet, 'soilwet', salt=1)
-            bricklay(half, 'mudyoung', salt=2)
+            bricklay(wet, 'fab-soilwet', salt=1)
+            bricklay(half, 'fab-mudyoung', salt=2)
             bricklay(dry, 'mudplain', salt=3)
             stack = []
             for k in range(4 if v != 1 else 5):
@@ -1137,14 +1137,14 @@ def _waffle(x, y, nx, ny, step=0.088, rim=0.020, salt=0, late=0.25):
     """A bed of small squares parted by low rims of mud, one plant or a tuft in each, some empty."""
     c = _chance(f'waffle{x:.2f}{y:.2f}{salt}')
     w, d, h = nx * step + rim, ny * step + rim, 0.034
-    box(x, y, w, d, h * 0.62, 'soilwet', bevel=0)
+    box(x, y, w, d, h * 0.62, 'fab-soilwet', bevel=0)
     for i in range(nx + 1):
         box(x + i * step, y, rim, d, h + c.uniform(-0.004, 0.004), 'mudplain', bevel=0.007)
     for j in range(ny + 1):
         box(x, y + j * step, w, rim, h + c.uniform(-0.004, 0.004), 'mudplain', bevel=0.007)
-    sets = {'lettuce': [], 'onion': [], 'leaf': []}
+    sets = {'fab-lettuce': [], 'fab-onion': [], 'leaf': []}
     for j in range(ny):
-        kind = ('lettuce', 'onion', 'leaf')[int(c.integers(0, 3)) if j % 2 == 0 else 0]
+        kind = ('fab-lettuce', 'fab-onion', 'leaf')[int(c.integers(0, 3)) if j % 2 == 0 else 0]
         for i in range(nx):
             if c.random() < late:
                 continue
@@ -1154,15 +1154,15 @@ def _waffle(x, y, nx, ny, step=0.088, rim=0.020, salt=0, late=0.25):
             foot, tip, side, wide = [], [], [], []
             for px, py in spots:
                 grown = c.uniform(0.55, 1.1)
-                n = {'lettuce': 13, 'onion': 11, 'leaf': 22}[kind]
+                n = {'fab-lettuce': 13, 'fab-onion': 11, 'leaf': 22}[kind]
                 a = c.uniform(0, math.tau, n)
-                reach, high = {'lettuce': (0.018, 0.075), 'onion': (0.016, 0.062), 'leaf': (0.034, 0.030)}[kind]
+                reach, high = {'fab-lettuce': (0.018, 0.075), 'fab-onion': (0.016, 0.062), 'leaf': (0.034, 0.030)}[kind]
                 q = np.linspace(0.2, 1.0, n) * reach * grown
                 f = np.tile([px, py, h * 0.6], (n, 1)) + c.normal(0, 0.004, (n, 3)) * (1, 1, 0)
                 foot.append(f)
                 tip.append(f + np.stack([q * np.cos(a), q * np.sin(a), high * grown * c.uniform(0.7, 1.05, n)], axis=1))
                 side.append(np.stack([-np.sin(a), np.cos(a), 0 * a], axis=1))
-                wide.append(np.full(n, {'lettuce': 0.018, 'onion': 0.0045, 'leaf': 0.015}[kind]))
+                wide.append(np.full(n, {'fab-lettuce': 0.018, 'fab-onion': 0.0045, 'leaf': 0.015}[kind]))
             if foot:
                 blades(np.concatenate(foot), np.concatenate(tip), np.concatenate(side), np.concatenate(wide), kind)
 
@@ -1201,9 +1201,9 @@ def fab_plot():
         with item():
             jar(1.62, 0.36 if v == 0 else 0.80, 0.95)
             jar(1.72, 0.42 if v == 0 else 0.86, 0.85, 'potpale')
-            basket(1.66, 0.72 if v == 0 else 0.62, 0.05, 0.05, full='lettuce')
+            basket(1.66, 0.72 if v == 0 else 0.62, 0.05, 0.05, full='fab-lettuce')
         with fragile():
-            tuft(1.86, 0.84, 0.06, 0.08, 60, 'onion')
+            tuft(1.86, 0.84, 0.06, 0.08, 60, 'fab-onion')
         with working():
             act(1.04, 0.70 if v == 0 else 0.86, 'pour', 'w' if v == 0 else 'n', 'bend', holds='jar', wear='loin')
             act(1.60, 0.56 if v == 0 else 0.48, 'pluck', 'w', 'kneel', wear='loin')
@@ -1226,12 +1226,12 @@ def fab_plot_small():
 def _patch(x, y, rx, ry, salt=0):
     """Ground scratched with a hoe: uneven, no grid, a few plants."""
     c = _chance(f'patch{salt}')
-    m = mound([(x - rx * 0.16, y - ry * 0.2, rx * 0.84, ry * 0.76, 0.018), (x + rx * 0.3, y + ry * 0.3, rx * 0.70, ry * 0.64, 0.016)], 'soilwet', 0.010, salt=salt)
+    m = mound([(x - rx * 0.16, y - ry * 0.2, rx * 0.84, ry * 0.76, 0.018), (x + rx * 0.3, y + ry * 0.3, rx * 0.70, ry * 0.64, 0.016)], 'fab-soilwet', 0.010, salt=salt)
     strew(x, y, rx, ry, int(2500 * rx * ry), 'muddark', 0.018, on=m, thick=0.6)
     with stage.fragile():
         for _ in range(int(240 * rx * ry)):
             a, q = c.uniform(0, math.tau), math.sqrt(c.random())
-            tuft(x + rx * 0.8 * q * math.cos(a), y + ry * 0.75 * q * math.sin(a), 0.028, 0.050, 12, 'onion' if c.random() < 0.5 else 'lettuce', salt=1)
+            tuft(x + rx * 0.8 * q * math.cos(a), y + ry * 0.75 * q * math.sin(a), 0.028, 0.050, 12, 'fab-onion' if c.random() < 0.5 else 'fab-lettuce', salt=1)
 
 
 @model('fab-plotEarly', 2, 1, variants=2, **FABRIC)
@@ -1290,8 +1290,8 @@ def fab_loom():
         rod(at(long * done + 0.02, w * 0.3, 0.050), at(long * done + 0.05, w + 0.06, 0.050), 0.006, 'wood')
         basket(0.80, 0.16, 0.05, 0.05, full='linen') if v == 0 else basket(0.16, 0.24, 0.05, 0.05, full='linen')
         jar(0.92 if v == 0 else 0.86, 0.24 if v == 0 else 0.20, 0.85, 'potpale')
-        stalks(0.84, 0.78, 0.09, 0.06, 60, 'straw', 0.08)
-        mat(0.42, 0.78, 0.26, 0.14, 2, 'hairmat') if v == 0 else mat(0.80, 0.42, 0.14, 0.28, 3, 'hairmat')
+        stalks(0.84, 0.78, 0.09, 0.06, 60, 'fab-straw', 0.08)
+        mat(0.42, 0.78, 0.26, 0.14, 2, 'fab-hairmat') if v == 0 else mat(0.80, 0.42, 0.14, 0.28, 3, 'fab-hairmat')
     with working():
         if v == 0:
             act(0.42, 0.74, 'weave', 'n', 'kneel', woman=True)
@@ -1309,20 +1309,20 @@ def fab_ruin():
     v = variant()
     if v == 0:      # two rooms; people cut through by the old door
         with item():
-            m = mound([(0.42, 0.42, 0.34, 0.26, 0.07), (1.30, 0.40, 0.40, 0.24, 0.06), (0.34, 1.10, 0.24, 0.34, 0.055), (1.60, 1.10, 0.22, 0.40, 0.06), (1.36, 1.60, 0.36, 0.18, 0.045)], 'mudmelt', 0.010)
+            m = mound([(0.42, 0.42, 0.34, 0.26, 0.07), (1.30, 0.40, 0.40, 0.24, 0.06), (0.34, 1.10, 0.24, 0.34, 0.055), (1.60, 1.10, 0.22, 0.40, 0.06), (1.36, 1.60, 0.36, 0.18, 0.045)], 'fab-mudmelt', 0.010)
         mudwall([(1.22, 0.28), (0.26, 0.26), (0.25, 1.60), (0.62, 1.62)], [(0, 0.10), (0.1, 0.24), (0.26, 0.34), (0.42, 0.22), (0.62, 0.12), (0.8, 0.17), (1, 0.05)], 0.08, rough=1.6)
         mudwall([(1.02, 1.63), (1.70, 1.60), (1.72, 0.30), (1.44, 0.28)], [(0, 0.06), (0.2, 0.14), (0.42, 0.08), (0.66, 0.20), (0.88, 0.30), (1, 0.08)], 0.08, salt=1, rough=1.6)
         mudwall([(0.98, 0.32), (1.00, 0.86)], [(0, 0.20), (0.5, 0.12), (1, 0.04)], 0.07, salt=2, rough=1.6)
         with item():
-            sunk_jar(0.44, 1.38, 0.05, full='mudmelt')
+            sunk_jar(0.44, 1.38, 0.05, full='fab-mudmelt')
             sherds(1.40, 0.90, 0.24, 0.22, 26, on=m)
-            strew(0.60, 0.60, 0.26, 0.22, 26, 'mudmelt', 0.026, on=m, thick=0.7)
+            strew(0.60, 0.60, 0.26, 0.22, 26, 'fab-mudmelt', 0.026, on=m, thick=0.7)
             tuft(0.40, 0.62, 0.07, 0.09, 60)
             tuft(1.56, 1.42, 0.08, 0.10, 70)
             tuft(1.52, 0.46, 0.05, 0.07, 40)
     elif v == 1:    # older: hardly more than a plan drawn in low banks; ash has been tipped into one corner
         with item():
-            m = mound([(0.30, 0.90, 0.20, 0.66, 0.06), (0.95, 0.30, 0.70, 0.18, 0.07), (1.70, 0.80, 0.18, 0.54, 0.055), (0.96, 1.06, 0.42, 0.14, 0.045)], 'mudmelt', 0.010)
+            m = mound([(0.30, 0.90, 0.20, 0.66, 0.06), (0.95, 0.30, 0.70, 0.18, 0.07), (1.70, 0.80, 0.18, 0.54, 0.055), (0.96, 1.06, 0.42, 0.14, 0.045)], 'fab-mudmelt', 0.010)
         mudwall([(0.28, 1.66), (0.30, 0.30), (0.92, 0.28)], [(0, 0.03), (0.2, 0.09), (0.45, 0.07), (0.68, 0.15), (0.85, 0.11), (1, 0.05)], 0.09, rough=2)
         mudwall([(1.30, 0.29), (1.70, 0.32), (1.70, 1.30)], [(0, 0.04), (0.3, 0.13), (0.6, 0.08), (1, 0.03)], 0.09, salt=1, rough=2)
         mudwall([(0.60, 1.07), (1.32, 1.05)], [(0, 0.03), (0.5, 0.09), (1, 0.03)], 0.08, salt=2, rough=2)
@@ -1336,11 +1336,11 @@ def fab_ruin():
         mudwall([(0.27, 1.24), (0.26, 1.68), (0.78, 1.70)], [(0, 0.06), (0.4, 0.16), (0.7, 0.11), (1, 0.04)], 0.08, salt=1, rough=1.5)
         mudwall([(1.12, 1.70), (1.72, 1.68), (1.70, 0.62)], [(0, 0.07), (0.3, 0.13), (0.6, 0.18), (0.85, 0.09), (1, 0.03)], 0.08, salt=2, rough=1.5)
         with item():
-            m = mound([(0.46, 0.46, 0.30, 0.26, 0.09), (0.40, 1.52, 0.22, 0.20, 0.05), (1.52, 1.50, 0.24, 0.22, 0.05), (1.10, 0.42, 0.26, 0.16, 0.05)], 'mudmelt', 0.012)
+            m = mound([(0.46, 0.46, 0.30, 0.26, 0.09), (0.40, 1.52, 0.22, 0.20, 0.05), (1.52, 1.50, 0.24, 0.22, 0.05), (1.10, 0.42, 0.26, 0.16, 0.05)], 'fab-mudmelt', 0.012)
             c = rng('fallen')
             bricklay([(0.50 + c.gauss(0, 0.14), 0.62 + c.gauss(0, 0.10), 0.0, c.uniform(0, 180), c.random() < 0.3) for _ in range(20)], 'mudplain')
             rod((0.60, 0.80, 0.03), (1.16, 0.62, 0.02), 0.016, 'wood')
-            strew(0.9, 1.0, 0.36, 0.26, 90, 'straw', 0.010)
+            strew(0.9, 1.0, 0.36, 0.26, 90, 'fab-straw', 0.010)
             lying_jar(1.30, 1.20, 0.9, turn=70)
             tuft(1.56, 0.96, 0.05, 0.07, 45)
 
@@ -1350,16 +1350,16 @@ def fab_ruin_small():
     v = variant()
     with mirrored(v == 1):
         with item():
-            m = mound([(0.42, 0.40, 0.34, 0.24, 0.07), (1.56, 0.44, 0.24, 0.30, 0.055), (0.84, 0.28, 0.30, 0.14, 0.05)], 'mudmelt', 0.010)
+            m = mound([(0.42, 0.40, 0.34, 0.24, 0.07), (1.56, 0.44, 0.24, 0.30, 0.055), (0.84, 0.28, 0.30, 0.14, 0.05)], 'fab-mudmelt', 0.010)
         mudwall([(1.04, 0.18), (0.20, 0.20), (0.22, 0.80), (0.60, 0.82)], [(0, 0.05), (0.2, 0.16), (0.42, 0.32), (0.58, 0.20), (0.8, 0.11), (1, 0.04)] if v == 0 else [(0, 0.03), (0.3, 0.10), (0.5, 0.15), (0.7, 0.08), (1, 0.03)], 0.08, rough=1.7)
         mudwall([(1.38, 0.20), (1.74, 0.19), (1.75, 0.82), (1.40, 0.83)], [(0, 0.06), (0.25, 0.20), (0.5, 0.13), (0.75, 0.16), (1, 0.04)], 0.08, salt=1, rough=1.7)
         with item():
             sherds(1.52, 0.56, 0.18, 0.18, 18, on=m)
-            strew(0.60, 0.56, 0.22, 0.18, 22, 'mudmelt', 0.026, on=m, thick=0.7)
+            strew(0.60, 0.56, 0.22, 0.18, 22, 'fab-mudmelt', 0.026, on=m, thick=0.7)
             tuft(0.40, 0.66, 0.07, 0.09, 60)
             tuft(1.62, 0.34, 0.05, 0.07, 45)
             if v == 1:
-                sunk_jar(0.52, 0.42, 0.05, full='mudmelt')
+                sunk_jar(0.52, 0.42, 0.05, full='fab-mudmelt')
 
 
 @model('fab-ruinEarly', 2, 2, variants=2, **FABRIC)
@@ -1375,10 +1375,10 @@ def fab_ruin_early():
             h = c.choice((0.03, 0.05, 0.09, 0.16, 0.26)) if v == 0 else c.choice((0.02, 0.03, 0.05, 0.07))
             rod((x, y, 0), (x + c.uniform(-0.03, 0.03), y + c.uniform(-0.02, 0.02), h), 0.013, 'woodup')
         with item():
-            m = mound([(0.52, 0.54, 0.26, 0.20, 0.05), (1.20, 0.50, 0.26, 0.18, 0.045), (0.44, 1.14, 0.18, 0.16, 0.03)], 'mudmelt', 0.010)
+            m = mound([(0.52, 0.54, 0.26, 0.20, 0.05), (1.20, 0.50, 0.26, 0.18, 0.045), (0.44, 1.14, 0.18, 0.16, 0.03)], 'fab-mudmelt', 0.010)
             strew(0.80, 0.84, 0.56, 0.42, 60, 'mudplain', 0.024, on=m, thick=0.6)
-            stalks(0.84, 0.70, 0.50, 0.34, 330, 'hairmat', 0.16, on=m)
-            brush(1.10, 1.02, 0.44, 0.10, 0.04, 30, -14, 'twiggrey')
+            stalks(0.84, 0.70, 0.50, 0.34, 330, 'fab-hairmat', 0.16, on=m)
+            brush(1.10, 1.02, 0.44, 0.10, 0.04, 30, -14, 'fab-twiggrey')
             _hearth_pit(0.70, 1.02, 0.09)
             sherds(1.40, 1.40, 0.24, 0.18, 18, m='potblack')
             tuft(1.52, 0.80, 0.07, 0.09, 60)
@@ -1395,9 +1395,9 @@ def fab_ruin_small_early():
                 continue
             rod((x, y, 0), (x + c.uniform(-0.03, 0.03), y, c.choice((0.03, 0.05, 0.08, 0.14, 0.22))), 0.013, 'woodup')
         with item():
-            m = mound([(0.52, 0.32, 0.24, 0.15, 0.045), (1.16, 0.34, 0.22, 0.15, 0.04)], 'mudmelt', 0.010)
+            m = mound([(0.52, 0.32, 0.24, 0.15, 0.045), (1.16, 0.34, 0.22, 0.15, 0.04)], 'fab-mudmelt', 0.010)
             strew(0.80, 0.50, 0.52, 0.30, 46, 'mudplain', 0.024, on=m, thick=0.6)
-            stalks(0.82, 0.44, 0.46, 0.24, 230, 'hairmat', 0.15, on=m)
+            stalks(0.82, 0.44, 0.46, 0.24, 230, 'fab-hairmat', 0.15, on=m)
             _hearth_pit(0.96, 0.62, 0.08)
             tuft(1.64, 0.62, 0.07, 0.09, 60)
 
@@ -1418,12 +1418,12 @@ def fab_post():
             peg(0.26, 0.44, (0.44, 0.60))
             peg(0.76, 0.48, (0.62, 0.66))
             box(0.36, 0.20, 0.30, 0.12, 0.045, 'reedx', bevel=0.012)       # a feed tray bound of reeds
-            box(0.375, 0.215, 0.27, 0.09, 0.006, 'straw', z=0.044, bevel=0)
+            box(0.375, 0.215, 0.27, 0.09, 0.006, 'fab-straw', z=0.044, bevel=0)
             stalks(0.51, 0.27, 0.16, 0.05, 90, on=lambda i, j: 0.05)
         else:       # one great stone, and a mud manger long since mended
             tethering_stone(0.28, 0.62, 0.066)
             mudwall([(0.20, 0.20), (0.80, 0.18)], 0.085, 0.13, rough=0.6)
-            box(0.24, 0.165, 0.52, 0.055, 0.012, 'straw', z=0.078, bevel=0.004)
+            box(0.24, 0.165, 0.52, 0.055, 0.012, 'fab-straw', z=0.078, bevel=0.004)
             stalks(0.5, 0.19, 0.25, 0.03, 60, on=lambda i, j: 0.09)
             tuft(0.86, 0.80, 0.05, 0.06, 40)
     with working():
@@ -1452,7 +1452,7 @@ def fab_heap():
             m = mound([(0.46, 0.46, 0.32, 0.26, 0.11), (0.66, 0.62, 0.18, 0.16, 0.06)], 'pot', 0.016)
             sherds(0.50, 0.50, 0.36, 0.30, 420, on=m, size=0.022)
             strew(0.52, 0.54, 0.41, 0.35, 130, 'potblack', 0.017, on=m)
-            strew(0.50, 0.54, 0.38, 0.32, 150, 'ash', 0.012, on=m)
+            strew(0.50, 0.54, 0.38, 0.32, 150, 'fab-ash', 0.012, on=m)
             for x, y, s, t in ((0.40, 0.42, 1.0, 30), (0.58, 0.54, 0.85, 140), (0.30, 0.66, 0.9, 80), (0.66, 0.36, 0.8, 200)):
                 lying_jar(x, y, s, 'pot' if t % 20 else 'potblack', turn=t, z=m(x, y) - 0.012)
         elif v == 2:
@@ -1461,9 +1461,9 @@ def fab_heap():
             strew(0.52, 0.52, 0.42, 0.36, 200, 'limerough', 0.014, on=m, salt=2)
             cut_stone(0.16, 0.70, 0.15, 0.11, 0.08, 'limerough', turn=14)
         else:
-            m = mound([(0.42, 0.46, 0.26, 0.22, 0.08), (0.66, 0.60, 0.18, 0.15, 0.05)], 'soot', 0.012)
-            strew(0.48, 0.52, 0.34, 0.28, 330, 'slag', 0.020, on=m, thick=0.7)
-            strew(0.52, 0.54, 0.40, 0.34, 260, 'ash', 0.012, on=m)
+            m = mound([(0.42, 0.46, 0.26, 0.22, 0.08), (0.66, 0.60, 0.18, 0.15, 0.05)], 'fab-soot', 0.012)
+            strew(0.48, 0.52, 0.34, 0.28, 330, 'fab-slag', 0.020, on=m, thick=0.7)
+            strew(0.52, 0.54, 0.40, 0.34, 260, 'fab-ash', 0.012, on=m)
             strew(0.48, 0.52, 0.30, 0.24, 60, 'red', 0.016, on=m)
             strew(0.46, 0.50, 0.28, 0.22, 26, 'turquoise', 0.009, on=m)
             brush(0.76, 0.32, 0.26, 0.06, 0.06, 34, 60)

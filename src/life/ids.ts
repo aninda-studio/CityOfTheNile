@@ -121,6 +121,11 @@ export class Ids {
     return this.named.get(name) ?? list[0] ?? null;
   }
 
+  /** Whether some body of that name can do an act. */
+  able(name: string, act: string): boolean {
+    return this.family.get(name)?.some((body) => body.acts[act] !== undefined) ?? false;
+  }
+
   /** The act of a body; `stand` when it has not been made, and whatever there is when even that is missing. */
   actOf(body: BodyRef | null, act: string): ActRef {
     if (!body) return NO_ACT;

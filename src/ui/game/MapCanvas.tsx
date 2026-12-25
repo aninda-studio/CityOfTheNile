@@ -58,6 +58,8 @@ export interface MapCanvasProps {
 const PIXEL_RATIO_MAX = 3;
 /** A frame longer than this (a stalled tab) is counted as this long. */
 const FRAME_MS_MAX = 250;
+/** How fast people and beasts move at each speed of the game: faster than life, though never so fast as the days run. */
+const LIFE_PACE: readonly number[] = [0, 1, 1.8, 3];
 /** How long the map takes to glide to a tapped spot. */
 const GLIDE_MS = 180;
 /** How often the sound is told what the scene is. */
@@ -275,6 +277,7 @@ export function MapCanvas(props: MapCanvasProps) {
         timeMs,
         dayFraction: session.dayFraction(),
         reducedMotion: settings.get().reducedMotion,
+        pace: LIFE_PACE[session.speed()] ?? 1,
       });
     }
 

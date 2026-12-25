@@ -8,6 +8,7 @@ import { type BuildingSprite, buildingHeight } from '../../art';
 import { seasonOf } from '../../core/calendar';
 import { standsInFlood } from '../../core/map';
 import type { Building, Season } from '../../core/types';
+import type { StandingDepth } from '../live';
 import {
   type Cell,
   filesNow,
@@ -21,7 +22,6 @@ import {
   type SmokePoint,
   stateOf,
 } from '../pictures';
-import type { StandingDepth } from '../live';
 import { damageStep, describeBuilding } from '../sprites';
 import { blankSprite } from './flat';
 import type { SpritePool } from './pool';

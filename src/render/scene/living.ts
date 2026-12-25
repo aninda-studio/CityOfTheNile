@@ -5,8 +5,8 @@
 // chip cannot draw bodies, or their files cannot be had, nothing here is done and the old flat figures stay.
 import type { Container, WebGLRenderer } from 'pixi.js';
 import type { SetName } from '../../art/live-types';
-import type { Crowd, Figure, Life } from '../../life/types';
-import { LiveFiles, type LiveFigures, LiveLayer, type StandingDepth } from '../live';
+import type { Crowd, Figure, Life, Weather } from '../../life/types';
+import { type LiveFigures, LiveFiles, LiveLayer, type StandingDepth } from '../live';
 import { LifeClock } from '../live/clock';
 import { LIVE_LIST } from '../live/list';
 import { MEASURE, type Measure, type Samples, smaller } from '../live/quality';
@@ -23,10 +23,10 @@ const AROUND = { west: 2, north: 1, east: 1, south: 4 } as const;
 const MARK_ROOM = 0.1;
 
 /** Opens the layer, or answers null where this chip cannot draw it. */
-function openLayer(renderer: WebGLRenderer, files: LiveFiles): LiveLayer | null {
+function openLayer(renderer: WebGLRenderer, files: LiveFiles, shadows: Shadows): LiveLayer | null {
   if (Object.keys(files.list.sets).length === 0) return null;
   try {
-    return new LiveLayer(renderer, files);
+    return new LiveLayer(renderer, files, () => shadows.withLiving(null));
   } catch (error) {
     console.warn('People and beasts are drawn as flat figures.', error);
     return null;
@@ -46,11 +46,12 @@ export class Living {
 
   constructor(
     renderer: WebGLRenderer,
+    private readonly shadows: Shadows,
     private readonly life: Life,
     private readonly files: LiveFiles = FILES,
     private readonly measure: Measure = MEASURE,
   ) {
-    this.layer = openLayer(renderer, files);
+    this.layer = openLayer(renderer, files, shadows);
     askedFor(measure);
     void files.prepare();
   }
@@ -67,6 +68,11 @@ export class Living {
 
   get figures(): LiveFigures | null {
     return this.layer?.figures ?? null;
+  }
+
+  /** The one weather of the town, whether or not anybody is drawn. */
+  get weather(): Weather {
+    return this.life.weather;
   }
 
   /** Files that are still on their way. */
@@ -126,8 +132,8 @@ export class Living {
   }
 
   /** Draws the living and their shadows. The shadows of what stands must have been drawn. */
-  draw(f: Frame, shadows: Shadows): void {
-    const { layer, life } = this;
+  draw(f: Frame): void {
+    const { layer, life, shadows } = this;
     if (!layer || !this.shown) {
       shadows.withLiving(null);
       return;

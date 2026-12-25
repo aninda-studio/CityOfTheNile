@@ -17,6 +17,7 @@ class Shore:
         m, self.side = stage.now.model, facing()
         self.W, self.H = m['w'], m['h']
         self.L, self.D = (self.W, self.H) if self.side in 'ns' else (self.H, self.W)
+        self.slope = (0.13, 0.95, 1.62) if self.D > 1.5 else (0.075, 0.5, 0.9)      # height, crest, end of the bank
         # which way inland is, in degrees (0 east, 90 south)
         self.inland = {'w': 0, 'e': 180, 'n': 90, 's': 270}[self.side]
         self.along = {'w': 90, 'e': 90, 'n': 0, 's': 0}[self.side]
@@ -31,11 +32,11 @@ class Shore:
 
     def rise(self, v):
         """Height of the bank: it climbs from the water's edge and runs out into the level ground."""
-        top = 0.115
-        run = min(1.0, max(0.0, v / 0.95))
-        up = top * run * run * (3 - 2 * run)
-        back = min(1.0, max(0.0, (self.D - 0.12 - v) / 0.55))
-        return up * back * back * (3 - 2 * back)
+        top, crest, end = self.slope
+        if v < crest:
+            return top * max(0.0, v / crest) ** 1.15
+        run = max(0.0, 1 - (v - crest) / (end - crest))
+        return top * run * run * (3 - 2 * run)
 
     def folk(self, u, v, act, way=0, **how):
         """Somebody on the bank, facing `way` degrees off the way inland."""
@@ -44,52 +45,103 @@ class Shore:
         person(x, y, act, self.turn(way), z=self.rise(v), **how)
 
 
-def bank(s, worn=(), cut=None):
-    """The slope: trodden earth above, damp clay below it, black mud at the water's edge, in uneven tongues.
+def shore_mud(s, worn):
+    """Bank mud: black and shining at the water's edge, drying upwards, and running out unevenly into the ground the
+    game paints, so that no edge of a sheet is ever seen."""
+    import bpy
+    m = bpy.data.materials.new('shoremud')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    new, link = nt.nodes.new, nt.links.new
+
+    def calc(op, *values):
+        n = new('ShaderNodeMath')
+        n.operation = op
+        for k, v in enumerate(values):
+            if isinstance(v, (int, float)):
+                n.inputs[k].default_value = v
+            else:
+                link(v, n.inputs[k])
+        return n.outputs[0]
+
+    def span(v, a, b, low=0.0, high=1.0):
+        n = new('ShaderNodeMapRange')
+        n.interpolation_type = 'SMOOTHSTEP'
+        for k, x in zip(('From Min', 'From Max', 'To Min', 'To Max'), (a, b, low, high)):
+            n.inputs[k].default_value = x
+        link(v, n.inputs[0])
+        return n.outputs[0]
+    place = new('ShaderNodeNewGeometry').outputs['Position']
+    axes = new('ShaderNodeSeparateXYZ')
+    link(place, axes.inputs[0])
+    x, y = axes.outputs[0], calc('MULTIPLY', axes.outputs[1], -1)
+    v = {'w': x, 'e': calc('SUBTRACT', s.W, x), 'n': y, 's': calc('SUBTRACT', s.H, y)}[s.side]
+    u = x if s.side in 'ns' else y
+
+    def noise(scale, detail, rough=0.6):
+        n = new('ShaderNodeTexNoise')
+        for k, w in zip(('Scale', 'Detail', 'Roughness'), (scale, detail, rough)):
+            n.inputs[k].default_value = w
+        link(place, n.inputs['Vector'])
+        return calc('SUBTRACT', n.outputs['Fac'], 0.5)
+    broad, fine, grit = noise(2.6, 5), noise(9.0, 6, 0.7), noise(46, 6, 0.7)
+    low = calc('ADD', v, calc('ADD', calc('MULTIPLY', broad, 0.42), calc('MULTIPLY', fine, 0.16)))
+    for w, wide in worn:                                # feet carry the wet up the slope
+        off = calc('DIVIDE', calc('SUBTRACT', u, w), wide)
+        low = calc('SUBTRACT', low, calc('MULTIPLY', calc('EXPONENT', calc('MULTIPLY', calc('MULTIPLY', off, off), -1)), 0.17))
+    ramp = new('ShaderNodeValToRGB')
+    el = ramp.color_ramp.elements
+    tones = ((0.0, '#4d3f34'), (0.10, '#5a4839'), (0.20, '#78614b'), (0.36, '#987d5e'), (0.62, '#b0936d'), (1.0, '#b89b74'))
+    el[0].position, el[0].color = tones[0][0], materials._linear(tones[0][1])
+    el[1].position, el[1].color = tones[-1][0], materials._linear(tones[-1][1])
+    for at_, tone in tones[1:-1]:
+        el.new(at_).color = materials._linear(tone)
+    link(low, ramp.inputs[0])
+    shade = new('ShaderNodeVectorMath')
+    shade.operation = 'SCALE'
+    link(ramp.outputs[0], shade.inputs[0])
+    link(calc('ADD', 1.0, calc('ADD', calc('MULTIPLY', grit, 0.34), calc('MULTIPLY', fine, 0.3))), shade.inputs['Scale'])
+    skin = new('ShaderNodeBsdfPrincipled')
+    link(shade.outputs[0], skin.inputs['Base Color'])
+    link(span(low, 0.04, 0.24, 0.34, 0.92), skin.inputs['Roughness'])
+    skin.inputs['Specular IOR Level'].default_value = 0.3
+    bump = new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value, bump.inputs['Distance'].default_value = 0.55, 0.016
+    link(calc('ADD', fine, calc('MULTIPLY', grit, 0.5)), bump.inputs['Height'])
+    link(bump.outputs[0], skin.inputs['Normal'])
+    ragged = calc('ADD', calc('MULTIPLY', broad, 0.5), calc('ADD', calc('MULTIPLY', fine, 0.35), calc('MULTIPLY', grit, 0.16)))
+    side = calc('MINIMUM', u, calc('SUBTRACT', s.L, u))
+    seen = calc('MULTIPLY', span(calc('ADD', side, calc('MULTIPLY', ragged, 0.5)), 0.05, 0.16), span(calc('ADD', v, calc('MULTIPLY', ragged, 0.6)), s.slope[1] + 0.06, s.slope[2], 1.0, 0.0))
+    seen = calc('MULTIPLY', seen, span(calc('ADD', v, calc('MULTIPLY', ragged, 0.16)), 0.0, 0.035))
+    clear, both, out = new('ShaderNodeBsdfTransparent'), new('ShaderNodeMixShader'), new('ShaderNodeOutputMaterial')
+    link(seen, both.inputs[0])
+    link(clear.outputs[0], both.inputs[1])
+    link(skin.outputs[0], both.inputs[2])
+    link(both.outputs[0], out.inputs[0])
+    return m
+
+
+def bank(s, worn=()):
+    """The slope: trodden earth above, damp clay below it, black mud at the water's edge.
     `worn`: [(u, width), ...] ways worn smooth by feet, where the damp is carried up."""
+    if not stage.wanted():
+        return
     c = stage.rng('bank')
-    step = 0.026
-    nu, nv = round(s.L / step), round(s.D / step)
-    f = [(c.uniform(0, 6.3), c.uniform(1.4, 9.0), c.uniform(0.3, 1.0)) for _ in range(9)]
-
-    def wave(u, k=0):
-        return sum(a * math.sin(q * u + p + k) for p, q, a in f) / 5.0
-    tones = {'mudwet': [], 'silt': [], 'clay': [], 'earth': []}
-    pts = {}
-
-    def corner(i, j):
-        if (i, j) not in pts:
-            u, v = i * step, j * step
-            z = s.rise(v) * min(1.0, 0.3 + 4 * min(u, s.L - u) / s.L)
+    deep = min(s.D - 0.06, s.slope[2] + 0.2)
+    nu, nv = round(s.L / 0.05), round(deep / 0.05)
+    verts = []
+    for j in range(nv + 1):
+        for i in range(nu + 1):
+            u, v = s.L * i / nu, deep * j / nv
+            z = s.rise(v)
             for w, wide in worn:
-                z -= 0.018 * math.exp(-((u - w) / wide) ** 2) * (1 if v < 1.1 else 0.4)
-            z += c.uniform(-0.0028, 0.0028)
-            pts[i, j] = (*s.at(u, v), max(0.001, z + 0.003))
-        return pts[i, j]
-    for i in range(nu):
-        for j in range(nv):
-            u, v = (i + 0.5) * step, (j + 0.5) * step
-            edge = min(u, s.L - u)
-            if edge < 0.05 + 0.035 * (1 + wave(v * 2.3, i > nu / 2)) or v > s.D - 0.16 + 0.07 * wave(u * 1.7, 2):
-                continue                                   # its rim is uneven and runs out into the ground
-            low = v + 0.045 * wave(u * 1.6) + c.gauss(0, 0.022)
-            for w, wide in worn:
-                low -= 0.16 * math.exp(-((u - w) / wide) ** 2)
-            tone = 'mudwet' if low < 0.13 else 'silt' if low < 0.2 + 0.03 * wave(u * 3) else 'clay' if low < 0.42 else 'earth'
-            tones[tone].append((corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)))
+                z -= 0.02 * math.exp(-((u - w) / wide) ** 2) * min(1, v * 3)
+            z = z * min(1.0, 0.25 + 3 * min(u, s.L - u)) + c.uniform(-0.003, 0.003)
+            verts.append((*s.at(u, v), max(0.002, z)))
+    k = nu + 1
     with paving():
-        for m, quads in tones.items():
-            index, verts, faces = {}, [], []
-            for q in quads:
-                face = []
-                for p in q:
-                    if p not in index:
-                        index[p] = len(verts)
-                        verts.append(p)
-                    face.append(index[p])
-                faces.append(tuple(face))
-            if faces:
-                mesh(verts, faces, m, smooth=True, name='paint-bank')
+        mesh(verts, [(j * k + i, j * k + i + 1, (j + 1) * k + i + 1, (j + 1) * k + i) for j in range(nv) for i in range(nu)], shore_mud(s, worn), smooth=True, name='bank')
 
 
 def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
@@ -99,9 +151,9 @@ def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
     a = math.radians(s.inland)
     k = h * math.tan(math.radians(lean))
     tx, ty = x + k * math.cos(a), y + k * math.sin(a)
-    rod((x, y, z - 0.02), (tx, ty, z + h), r, 'trunk', r2=r * 0.92, n=10)
-    lathe(tx, ty, [(r * 0.92, 0), (r * 1.18, 0.012), (r * 1.0, 0.02)], 'woodpale', z + h - 0.006, n=12)
     with item():
+        rod((x, y, z - 0.02), (tx, ty, z + h), r, 'trunk', r2=r * 0.92, n=10)
+        lathe(tx, ty, [(r * 0.92, 0), (r * 1.18, 0.012), (r * 1.0, 0.02)], 'woodpale', z + h - 0.006, n=12)
         for i in range(3):
             q = 0.3 + 0.09 * i
             cx, cy, cz = x + (tx - x) * q, y + (ty - y) * q, z + h * q
@@ -111,14 +163,14 @@ def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
             tube([tuple(p[k] + (e[k] - p[k]) * t - (0.10 * t * (1 - t) if k == 2 else 0) for k in range(3)) for t in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1)], 0.0075, 'rope', n=5)
 
 
-def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='boatwood', thwarts=5, deck=(-0.55, 0.1), rail='red', worn=False):
+def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='boatwood', thwarts=5, deck=(-0.55, 0.1), rail='boatred', worn=False):
     """A working river boat, broad and flat, lying on the bank: short thick planks joined edge to edge, ends hanging over.
     `angle`: the way its bow points; `base`, `tip`: height of the ground under stern and bow. Gives the place of a point in it."""
     a = math.radians(angle)
     rows, ring = 25, 11
 
     def half(t):
-        return wide / 2 * max(0.10, 1 - abs(t) ** 2.7) * (1 - 0.10 * t)
+        return wide / 2 * (1 - 0.66 * abs(t) ** 2.8) * (1 - 0.08 * t)
 
     def sheer(t):
         return h + length * 0.105 * abs(t) ** 2.6
@@ -172,6 +224,7 @@ def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='boatwood', t
     return lambda t, q, z=0.0: at(t, q * half(t), sheer(t) + z)
 
 
+custom('boatred', base='#8d4c36', shade='#6f3a29', light='#a56a50', kind='paint', bump=0.15)
 custom('boatwood', base='#a98455', shade='#866440', light='#c09c6c', bump=0.35, grain=18)
 
 
@@ -190,11 +243,36 @@ def pole_on_ground(s, u0, v0, u1, v1, r=0.011, up=0.0, blade=False, m='wood'):
     a, b = s.at(u0, v0), s.at(u1, v1)
     p, q = (*a, s.rise(v0) + r + up), (*b, s.rise(v1) + r + up)
     rod(p, q, r, m, n=7)
-    if blade:
-        k = 0.26 / math.hypot(q[0] - p[0], q[1] - p[1])
-        for t in (0.0, 0.25, 0.5, 0.75):
-            f = 1 - k * t
-            rod(tuple(p[i] + (q[i] - p[i]) * (f - k * 0.27) for i in range(3)), tuple(p[i] + (q[i] - p[i]) * f for i in range(3)), r * (2.4 if t else 1.7), m, n=7)
+    if blade:                                           # a long leaf-shaped blade, flat on the ground
+        d = [(q[i] - p[i]) / math.dist(p, q) for i in range(3)]
+        side = (-d[1], d[0])
+        out = []
+        for along, w in ((0.0, 0.010), (0.07, 0.030), (0.17, 0.034), (0.235, 0.020), (0.25, 0.006)):
+            for e in (-1, 1):
+                out.append((q[0] - d[0] * (0.25 - along) + side[0] * w * e, q[1] - d[1] * (0.25 - along) + side[1] * w * e, q[2] - d[2] * (0.25 - along) + r * 0.6))
+        n = len(out)
+        solid = out + [(x, y, zz - 0.009) for x, y, zz in out]
+        faces = [(i, i + 1, i + 3, i + 2) for i in range(0, n - 2, 2)] + [(n + i, n + i + 2, n + i + 3, n + i + 1) for i in range(0, n - 2, 2)]
+        faces += [(i, i + 2, n + i + 2, n + i) for i in range(n - 2)] + [(0, 1, n + 1, n), (n - 2, n - 1, 2 * n - 1, 2 * n - 2)]
+        mesh(solid, faces, m, name='blade')
+
+
+def washed_up(s, spots):
+    """What a high flood leaves on a bank: drifts of broken reed and brushwood in a line, a loose log."""
+    c = stage.rng('drift')
+    with stage.only('wreck'):
+        for u, v, n in spots:
+            stems = []
+            for _ in range(n):
+                a, b = s.at(u + c.gauss(0, 0.13), v + c.gauss(0, 0.035)), c.uniform(-0.5, 0.5)
+                a = (min(s.W - 0.12, max(0.12, a[0])), min(s.H - 0.12, max(0.12, a[1])))
+                k, t = c.uniform(0.04, 0.13), math.radians(s.along) + b
+                q = s.rise(v) + c.uniform(0.004, 0.03)
+                stems.append(((a[0] - k * math.cos(t) * 0.7, a[1] - k * math.sin(t) * 0.7, q), (a[0] + k * math.cos(t) * 0.7, a[1] + k * math.sin(t) * 0.7, q + c.uniform(-.004, .01))))
+            reeds(stems, 'thatch', 0.006, f'drift{u}')
+        u, v, _ = spots[0]
+        a, b = s.at(u - 0.2, v + 0.08), s.at(u + 0.22, v - 0.03)
+        rod((*a, s.rise(v) + 0.03), (*b, s.rise(v) + 0.03), 0.028, 'trunk', r2=0.022, n=9)
 
 
 @model('dock', 3, 2, facings=('w', 'e', 'n', 's'), uneven=0.5)
@@ -205,13 +283,14 @@ def dock():
     bank(s, worn=((1.52, 0.2),) if deep else ((1.62, 0.24), (2.45, 0.2)))
     z = s.rise
     # a boat hauled up at one end, its bow on the dry
-    bu, bv, blen = (0.42, 0.86, 1.5) if deep else (0.5, 0.80, 1.42)
+    bu, bv, blen = (0.42, 0.86, 1.5) if deep else (0.5, 0.74, 1.36)
     x, y = s.at(bu, bv)
     with item():
         in_boat = hull(x, y, s.turn(-5), blen, 0.46, base=z(0.12), tip=z(1.5) - 0.02)
         for t, w in ((-0.2, 0.5), (0.24, 0.2)):         # wedges that keep it upright
-            px, py = s.at(bu + 0.23, bv + t)
-            ball(px, py, z(bv + t) + 0.02, 0.035, 'rock', rz=0.028, n=8, rough=0.15, seed=int(w * 10))
+            for q in (-1, 1):
+                a, b = s.at(bu + 0.17 * q, bv + t), s.at(bu + 0.29 * q, bv + t + 0.05 * w)
+                rod((*a, z(bv + t) + 0.05), (*b, z(bv + t) + 0.01), 0.013, 'bark', n=7)
         rope_in(in_boat)
     # mooring stakes; the first holds the boat, the others wait for those that come
     stake(s, bu + 0.38, 0.98 if deep else 0.92, 0.2, rope=in_boat(0.86, 0.2, 0.0))
@@ -224,11 +303,12 @@ def dock():
             coil(s, u, v, r)
         # one long plank, ready to be pushed out to a deck
         pu = 1.52 if deep else 1.66
-        plank(s, pu + 0.05, 1.12, pu - 0.02, 0.05, 0.085)
+        plank(s, pu + 0.05, 1.02, pu - 0.02, 0.03, 0.085, up0=0.012, up1=0.022)
         # oars, poles and a mast off the boat
         pole_on_ground(s, bu + 0.30, 1.02, bu + 0.36, 0.2, blade=True)
         pole_on_ground(s, bu + 0.345, 1.0, bu + 0.42, 0.24, blade=True)
     goods(s, c, deep)
+    washed_up(s, ((1.15, 1.25, 70), (1.62, 1.05, 60), (0.9, 1.5, 40)) if deep else ((1.5, 1.05, 70), (2.2, 0.95, 60), (1.2, 1.2, 40)))
     with working():
         if deep:
             s.folk(1.62, 1.86, 'write', 200, wear='long', hair='wig', who='official')
@@ -265,7 +345,7 @@ def goods(s, c, deep):
     """What has been landed and waits to be carried off: heaps, sacks, jars, timber."""
     at, z = s.at, s.rise
     with item():
-        big = ((0.44, 2.36, 0.27, 0.2), (0.98, 2.46, 0.2, 0.15)) if deep else ((2.56, 1.4, 0.27, 0.2), (2.1, 1.62, 0.2, 0.15))
+        big = ((0.42, 2.4, 0.25, 0.19), (0.93, 2.5, 0.16, 0.11)) if deep else ((2.58, 1.42, 0.25, 0.19), (2.15, 1.66, 0.16, 0.11))
         for u, v, r, h in big:                          # round-topped heaps of grain on mats
             x, y = at(u, v)
             box(x - r * 1.1, y - r * 0.98, r * 2.2, r * 1.96, 0.008, 'reed', z=z(v), turn=c.uniform(-8, 8), bevel=0.002)
@@ -285,10 +365,10 @@ def goods(s, c, deep):
                 a, b = at(0.24 + 0.07 * i, 1.72 + 0.03 * (i % 2)), at(0.27 + 0.066 * i, 2.02)
                 rod((*a, z(1.8) + 0.03), (*b, z(1.9) + 0.03), 0.028, 'trunk', n=9)
         else:
-            for i in range(6):
-                k = i if i < 4 else i - 3.5
-                a, b = at(0.2, 1.62 + 0.064 * k), at(0.74 + 0.05 * (i % 3), 1.66 + 0.062 * k)
-                rod((*a, 0.03 + (0.05 if i > 3 else 0)), (*b, 0.03 + (0.05 if i > 3 else 0)), 0.029, 'trunk', n=9)
+            for i in range(5):
+                k, up = (i, 0) if i < 3 else (i - 2.5, 0.05)
+                a, b = at(0.14, 1.74 + 0.064 * k), at(0.62 + 0.05 * (i % 3), 1.77 + 0.062 * k)
+                rod((*a, 0.03 + up), (*b, 0.03 + up), 0.029 - 0.003 * (i % 2), 'trunk', n=9)
         # the clerk's place: a mat, his box and pot
         u, v = (1.62, 1.86) if deep else (1.44, 1.62)
         x, y = at(u, v)
@@ -332,6 +412,7 @@ def ferry():
         coil(s, *((0.72, 1.12) if deep else (1.2, 0.8)), 0.055)
         px, py = s.at(*((0.86, 1.72) if deep else (1.86, 0.44)))
         basket(px, py, 0.055, 0.07, 'dates', z(1.72 if deep else 0.44))
+    washed_up(s, ((0.62, 0.8, 40), (0.5, 1.3, 40)) if deep else ((1.2, 0.5, 40), (1.6, 0.72, 40)))
     with working():
         s.folk(*((0.68, 0.34) if deep else (1.12, 0.24)), 'pole', 180, wear='loin', who='strips')
         s.folk(su + 0.02, sv + (0.24 if s.side in 'nw' else -0.24), 'squat', 180)

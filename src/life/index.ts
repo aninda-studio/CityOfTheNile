@@ -1,26 +1,213 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The living town: people, beasts and boats with homes, days and habits, worked out from the state of the
-// game and never changing it. See docs/design/notes/living-town.md and docs/design/notes/animals.md.
-import type { Life } from './types';
+// game and never changing it. See docs/design/notes/living-town.md, animals.md and, for those who write
+// companies, life-engine.md. This file makes the figures of the engine (town.ts) into what the scene draws.
+import type { GameState, SimContext } from '../core/types';
+import type { Being } from './being';
+import { COMPANIES } from './companies';
+import type { CompanyKind } from './company';
+import { Ids, NO_ACT } from './ids';
+import { Town } from './town';
+import type { BeingCard, BodyRef, Crowd, Figure, Life, LifeView, Trace, Weather, Words } from './types';
 
 export type { BeingCard, Crowd, Figure, Life, LifeView, Trace, Weather, Words } from './types';
+export { gust, wind } from './weather';
 
-/** A town in which nobody lives yet: the engine takes its place. */
-export function createLife(): Life {
-  const footfall = { cells: new Uint8Array(0), rev: 0 };
+/** Most figures at a time by what the player chose or the device can draw (living-town.md, decision 9). */
+const MOST: Readonly<Record<Crowd, number>> = { all: 600, fewer: 350, few: 150, none: 0 };
+/** Whoever is smaller than this on the screen is left out, in device pixels. */
+const LEAST_PX = 1.6;
+/** Pictures count heights upwards by this share. */
+const RISE = 0.78;
+/** Classes of rank by which a crowd that is too large is thinned out, always the same people first. */
+const RANKS = 64;
+
+const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, acts: {}, box: [0, 0, 0] };
+
+export interface LifeParts {
+  ids?: Ids;
+  companies?: readonly CompanyKind[];
+}
+
+/** The living town, with the engine behind it open to look at: for the diary, for tests and for the scene's clock. */
+export class TownLife implements Life {
+  readonly figures: Figure[] = [];
+  count = 0;
+  crowd: Crowd = 'all';
+  readonly town: Town;
+  private readonly shown: Being[] = [];
+  private readonly ranks = new Int32Array(RANKS);
+
+  constructor(parts: LifeParts = {}) {
+    this.town = new Town(parts.ids ?? new Ids(), parts.companies ?? COMPANIES);
+  }
+
+  get traces(): readonly Trace[] {
+    return this.town.traces.list;
+  }
+
+  get traceCount(): number {
+    return this.crowd === 'none' ? 0 : this.town.traces.count;
+  }
+
+  get weather(): Weather {
+    return this.town.weather;
+  }
+
+  get footfall(): { cells: Uint8Array; rev: number } {
+    return this.town.footfall;
+  }
+
+  /** The town's own time in seconds: the moment for which `wind(x, y, seconds)` is to be asked. */
+  get seconds(): number {
+    return this.town.seconds;
+  }
+
+  update(state: GameState, ctx: SimContext, view: LifeView, seconds: number): void {
+    const { town } = this;
+    if (this.crowd === 'none') {
+      // Nobody lives, but the weather goes on for the plants and the smoke.
+      if (town.beings.length > 0) town.reset();
+      town.weatherOnly(state, ctx, view, seconds);
+      this.count = 0;
+      return;
+    }
+    town.update(state, ctx, view, seconds);
+    town.wearWays();
+    this.gather(view);
+  }
+
+  private gather(view: LifeView): void {
+    const { shown, ranks, town } = this;
+    let n = 0;
+    ranks.fill(0);
+    for (const me of town.beings) {
+      if (me.hidden || !me.body || !town.inSight(me.x, me.y)) continue;
+      if (me.length * view.tile < LEAST_PX) continue;
+      shown[n++] = me;
+      ranks[Math.floor(me.rank * RANKS)]++;
+    }
+    const most = MOST[this.crowd];
+    let last = RANKS;
+    if (n > most) {
+      let sum = 0;
+      last = 0;
+      while (last < RANKS && sum + ranks[last] <= most) sum += ranks[last++];
+    }
+    let count = 0;
+    for (let k = 0; k < n; k++) {
+      const me = shown[k];
+      if (me.rank * RANKS < last) this.write(count++, me);
+    }
+    this.count = count;
+  }
+
+  private write(k: number, me: Being): void {
+    const f = this.figures[k] ?? newFigure();
+    this.figures[k] = f;
+    f.body = me.body ?? NOBODY;
+    f.load = me.load;
+    f.tool = me.tool;
+    f.x = me.x;
+    f.y = me.y;
+    f.z = me.z;
+    f.heading = me.heading;
+    f.pitch = me.pitch;
+    f.roll = me.roll;
+    f.size = me.size;
+    f.act = me.act;
+    f.phase = me.phase;
+    f.from = me.from;
+    f.fromPhase = me.fromPhase;
+    f.mix = me.mix;
+    f.colours = me.colours;
+    f.pied = me.pied;
+    f.seed = me.seed;
+    f.sunk = me.sunk;
+    f.who = me.who;
+  }
+
+  at(x: number, y: number, reach: number): number {
+    let nearest = reach;
+    let who = 0;
+    for (let k = 0; k < this.count; k++) {
+      const f = this.figures[k];
+      // One taps the middle of a body, or anywhere from its feet to its head.
+      const foot = f.y - RISE * f.z;
+      const head = foot - RISE * f.body.box[2] * f.size;
+      const dy = y > foot ? y - foot : y < head ? head - y : 0;
+      const half = f.body.box[0] * f.size * 0.5 * Math.abs(Math.cos(f.heading));
+      const dx = Math.max(0, Math.abs(x - f.x) - half);
+      const d = Math.hypot(dx, dy) + 0.05 * Math.hypot(x - f.x, y - (foot + head) / 2);
+      if (d >= nearest) continue;
+      nearest = d;
+      who = f.who;
+    }
+    return who;
+  }
+
+  where(who: number): { x: number; y: number; z: number } | null {
+    const me = this.town.being(who);
+    return me && !me.hidden && !me.gone ? { x: me.x, y: me.y, z: me.z } : null;
+  }
+
+  describe(who: number): BeingCard | null {
+    const me = this.town.being(who);
+    if (!me) return null;
+    const { kind } = me;
+    return {
+      who,
+      set: kind.set,
+      kind: kind.name,
+      title: { key: `life.kind.${kind.name}` },
+      lines: [],
+      doing: { key: doingKey(me) },
+      note: null,
+      sources: [],
+      ...me.company.card(me),
+    };
+  }
+
+  reset(): void {
+    this.town.reset();
+    this.count = 0;
+  }
+}
+
+/** What somebody is doing, as a key of the texts: the word that its company gave the step. */
+export function doingKey(me: Being): string {
+  return `life.doing.${me.step?.why ?? 'stand'}`;
+}
+
+/** For a card's lines: a text and what goes into its gaps. */
+export const words = (key: string, args?: Words['args']): Words => (args ? { key, args } : { key });
+
+function newFigure(): Figure {
   return {
-    figures: [],
-    count: 0,
-    traces: [],
-    traceCount: 0,
-    weather: { wind: 0.5, heading: Math.PI / 2, heat: 0, dust: 0, mist: 0, rain: 0, cloud: 0 },
-    crowd: 'all',
-    footfall,
-    update: () => {},
-    at: () => 0,
-    where: () => null,
-    describe: () => null,
-    reset: () => {},
+    body: NOBODY,
+    load: null,
+    tool: null,
+    x: 0,
+    y: 0,
+    z: 0,
+    heading: 0,
+    pitch: 0,
+    roll: 0,
+    size: 1,
+    act: NO_ACT,
+    phase: 0,
+    from: NO_ACT,
+    fromPhase: 0,
+    mix: 0,
+    colours: [0, 0, 0, 0],
+    pied: 0,
+    seed: 0,
+    sunk: 0,
+    who: 0,
   };
+}
+
+export function createLife(parts: LifeParts = {}): TownLife {
+  return new TownLife(parts);
 }

@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "kinds": {
+    "calf": [
+      {
+        "name": "red",
+        "colours": ["#8a5636", "#d8cdb9", "#cfc0a0", "#2b2420"],
+        "pied": 0
+      }
+    ],
+    "cow": [
+      {
+        "name": "red-and-white",
+        "colours": ["#d8cdb9", "#7a4a30", "#cfc0a0", "#2b2420"],
+        "pied": 0.4
+      }
+    ],
+    "donkey": [
+      {
+        "name": "grey",
+        "colours": ["#8d877e", "#d9d3c6", "#3a332c", "#2a2521"],
+        "pied": 0
+      }
+    ],
+    "ox": [
+      {
+        "name": "red",
+        "colours": ["#7a4a30", "#d8cdb9", "#cfc0a0", "#2b2420"],
+        "pied": 0
+      },
+      {
+        "name": "red-and-white",
+        "colours": ["#7a4a30", "#d8cdb9", "#cfc0a0", "#2b2420"],
+        "pied": 0.4
+      }
+    ]
+  }
+}

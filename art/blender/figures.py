@@ -11,7 +11,7 @@
 
 WHAT is a module (farm), a set (beasts), a skeleton (adult: with its acts and all bodies on it), an act (adult:reap) or
 a body (ox: with nothing else). `--jobs 3` builds side by side. `look` takes `--coat NAME`, `--far`, `--with jar-head,hoe`,
-`--ppt 240`, `--moments 8`.
+`--ppt 240`, `--moments 8`, `--from 0,90` (the ways it faces, degrees).
 """
 import glob
 import importlib
@@ -156,10 +156,11 @@ def main(args):
     elif what == 'look':
         coat, far = option(args, '--coat'), option(args, '--far', False, True)
         carried, ppt, moments = option(args, '--with', ''), int(option(args, '--ppt', 160)), int(option(args, '--moments', 6))
+        sides = [float(v) for v in option(args, '--from', '35,145,215,325').split(',')]
         name = args[0]
         rows = COATS.get(name) or [dict(name='plain', colours=['#8a6a4c', '#2f2822', '#c9b48c', '#d8d0c2'], pied=0)]
         row = next((r for r in rows if r['name'] == coat), rows[0])
-        path, low = look.sheet(name, row['colours'], row.get('pied', 0), acts=args[1:] or None, level='far' if far else 'near', ppt=ppt, moments=moments, carried=[c for c in carried.split(',') if c])
+        path, low = look.sheet(name, row['colours'], row.get('pied', 0), acts=args[1:] or None, level='far' if far else 'near', ppt=ppt, moments=moments, headings=sides, carried=[c for c in carried.split(',') if c])
         print(path, f'  deepest point {low[0] * 460:.1f} cm in {low[1]} at {low[2]} ({low[3]})')
     else:
         raise SystemExit(__doc__)

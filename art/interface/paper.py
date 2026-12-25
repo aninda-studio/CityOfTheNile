@@ -8,13 +8,15 @@ fibre is in it, then what light does: more is swallowed where there is more fibr
 
 Everything wraps round at the borders, so a piece repeats without a seam.
 """
+import sys
+
 import numpy as np
 from scipy import ndimage as nd
 
 from common import SUN, chance, contrast, linear, luminance, noise, save, screen, shrink, smooth
 
 # Fresh pith, seen as light sent back. New papyrus is pale; brown is what four thousand years do to it.
-PITH = linear([240, 222, 188])
+PITH = linear([235, 217, 182])
 # What fibre swallows of red, green and blue.
 FIBRE = np.array([0.34, 0.52, 0.80])
 INK = [38, 30, 25]
@@ -22,12 +24,12 @@ RED = [140, 42, 22]
 FINE = 2  # points worked for each point of the picture
 
 
-def layer(rng, h, w, strip=(46, 84), bundle=3.3):
+def layer(rng, h, w, strip=(46, 84), bundle=2.7):
     """One layer of strips running across the picture: (fibre, height, how far into the overlap of two strips)."""
     H, W = h * FINE, w * FINE
     y = np.arange(H)[:, None]
     # The strips are never quite straight: a slow bend all share, and a little of their own.
-    bend = 2.2 * FINE * noise(rng, H, W, 60 * FINE, 110 * FINE) + 0.35 * FINE * noise(rng, H, W, 3 * FINE, 70 * FINE)
+    bend = 2.2 * FINE * noise(rng, H, W, 60 * FINE, 110 * FINE) + 0.22 * FINE * noise(rng, H, W, 5 * FINE, 80 * FINE)
     v = np.mod(y + bend, H)
 
     # Edges of the strips.
@@ -41,17 +43,23 @@ def layer(rng, h, w, strip=(46, 84), bundle=3.3):
     prof = np.zeros(H)
     p = 0.0
     while p < H:
-        p += rng.gamma(5, bundle * FINE / 5)
-        size = rng.lognormal(-0.75, 0.62)
-        half = FINE * rng.uniform(0.32, 0.62) * (1 + 0.35 * min(size, 2))
+        p += rng.gamma(7, bundle * FINE / 7)
+        size = rng.lognormal(-0.70, 0.55)
+        half = FINE * rng.uniform(0.34, 0.55) * (1 + 0.30 * min(size, 2))
         d = np.abs((line - p + H / 2) % H - H / 2)
         prof += size * np.exp(-((d / half) ** 2))
+    # Now and then a bundle is woody and dark, a clear thin line.
+    for _ in range(rng.poisson(h / 42)):
+        d = np.abs((line - rng.uniform(0, H) + H / 2) % H - H / 2)
+        prof += rng.uniform(1.2, 2.6) * np.exp(-((d / (0.36 * FINE)) ** 2))
     tone = np.zeros(H)
     lap = np.zeros(H)
     for i, e in enumerate(edges):
         f = edges[(i + 1) % len(edges)] + (H if i + 1 == len(edges) else 0)
         inside = np.mod(line - e, H) < f - e
+        # Strips from the middle of the stem are paler and smoother than those from near its rind.
         tone[inside] = rng.normal(0, 1)
+        prof[inside] *= np.clip(1 + 0.24 * tone[inside][0] + rng.normal(0, 0.12), 0.55, 1.6)
         wide = FINE * rng.uniform(2.0, 5.5)
         d = np.mod(line - e, H)
         lap = np.maximum(lap, np.where(d < wide, rng.uniform(0.35, 1.0), 0))
@@ -60,8 +68,8 @@ def layer(rng, h, w, strip=(46, 84), bundle=3.3):
         return nd.map_coordinates(profile, [v.ravel()], order=1, mode='grid-wrap').reshape(H, W)
 
     # A bundle comes and goes along its length: it dives into the pith and rises again.
-    length = 0.72 + 0.36 * noise(rng, H, W, 0.8 * FINE, 55 * FINE) + 0.16 * noise(rng, H, W, 0.6 * FINE, 9 * FINE)
-    fibre = at(prof) * np.clip(length, 0.06, 1.9)
+    length = 0.92 + 0.24 * noise(rng, H, W, 0.9 * FINE, 85 * FINE) + 0.15 * noise(rng, H, W, 0.6 * FINE, 10 * FINE)
+    fibre = at(prof) * np.clip(length, 0.15, 1.8)
     fine = noise(rng, H, W, 0.42 * FINE, 14 * FINE)
     return fibre, at(tone), at(nd.gaussian_filter1d(lap, 0.5 * FINE, mode='wrap')), fine
 
@@ -87,28 +95,32 @@ def papyrus(name, h, w, quiet=1.0, spots=1.0, depth=0.0):
     a, b, c, d = layer(rng, w, h)
     low, tone2, lap2, fine2 = a.T, b.T, c.T, d.T
     # The layer behind is seen through the one in front, and softly.
-    low = nd.gaussian_filter(low, 0.55 * FINE, mode='wrap')
+    low = nd.gaussian_filter(low, 0.42 * FINE, mode='wrap')
     lap2 = nd.gaussian_filter(lap2, 0.6 * FINE, mode='wrap')
     stain = noise(rng, h * FINE, w * FINE, 38 * FINE, 60 * FINE)
     marks = flecks(rng, h, w, int(spots * h * w / 9000))
     gain = 1.0 / (0.35 + 0.65 * quiet)
 
     amount = (
-        0.200 * top + 0.105 * low + 0.075 * lap1 + 0.065 * lap2
-        + 0.017 * tone1 + 0.013 * tone2 + 0.040 * fine1 + 0.020 * fine2
-        + 0.30 * marks
+        0.185 * top + 0.125 * low + 0.085 * lap1 + 0.085 * lap2
+        + 0.026 * tone1 + 0.013 * tone2 + 0.030 * fine1 + 0.018 * fine2
+        + 0.55 * marks
     )
     slow = nd.gaussian_filter(amount, 34 * FINE, mode='wrap')
     # What is broad and dark in one place would be seen again at every repeat: most of it is taken out.
-    amount = amount - (0.85 * quiet) * (slow - slow.mean()) + 0.022 * (1 - quiet) * stain
+    amount = amount - (0.70 * quiet) * (slow - slow.mean()) + 0.022 * (1 - quiet) * stain
     amount = depth + amount.mean() + gain * (amount - amount.mean())
+
+    # No mark is so dark that a red word over it could not be read: beyond a point more fibre adds less and less.
+    knee, room = amount.mean() + 0.16 * gain, 0.24
+    amount = np.where(amount > knee, knee + room * np.tanh((amount - knee) / room), amount)
 
     height = 0.55 * top + 0.42 * low + 0.9 * lap1 + 0.7 * lap2 + 0.12 * fine1
     height = nd.gaussian_filter(height, 0.4 * FINE, mode='wrap')
     gy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) / 2 * FINE
     gx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / 2 * FINE
     # The slope that faces the light: its height falls towards the light.
-    lit = 1 + 0.055 * gain * np.tanh(-(gx * -SUN[0] + gy * -SUN[1]) * -0.9)
+    lit = 1 + 0.080 * gain * np.tanh(-(gx * -SUN[0] + gy * -SUN[1]) * -0.9)
     light = PITH * np.exp(-np.maximum(amount, 0)[..., None] * FIBRE * 1.0) * lit[..., None]
     return shrink(light, FINE), shrink(height, FINE)
 
@@ -144,7 +156,7 @@ def signed(h, w, rng, wear, sides='tblr', ends=True):
     return far
 
 
-def hairs(rng, h, w, sides, each=0.05):
+def hairs(rng, h, w, sides, each=0.075):
     """Fibres that stick out of a cut by a hair: along the upper layer at the left and right, along the lower one above and below."""
     H, W = h * FINE, w * FINE
     a = np.zeros((H, W))
@@ -191,7 +203,7 @@ def edged(name, light, sides='tblr', wear=1.0, fade=True):
     away = (gx * SUN[0] + gy * SUN[1]) / n  # below 0 at the upper left, where the light comes from
     rim = np.exp(-(((far - 0.7 * FINE) / (0.9 * FINE)) ** 2))
     big = big * np.exp(-dust[..., None] * FIBRE * 2.2) * (1 + rim * np.where(away < 0, -0.05 * away, -0.30 * away))[..., None]
-    straw = linear([196, 170, 120])
+    straw = linear([206, 180, 132])
     body = np.maximum(cover, hair)
     big = np.where((hair > cover)[..., None], straw * (0.9 + 0.1 * hair[..., None]), big)
 
@@ -246,22 +258,24 @@ def report(light, what):
           f'ink {contrast(lo, ink):.2f} to {contrast(hi, ink):.2f}, red {contrast(lo, red):.2f} to {contrast(hi, red):.2f}')
 
 
-def make():
+def make(only=None):
     S = 640
     quiet, _ = papyrus('paper', S, S, quiet=1.0, spots=0.8)
-    save('paper', quiet, quality=86)
+    save('paper', quiet, quality=93)
     report(quiet, 'paper')
+    if only == 'paper':
+        return
 
     lively, _ = papyrus('paper of the frame', S, S, quiet=0.45, spots=2.0)
     frame, a = edged('frame', lively)
-    save('sheet-frame', frame, a, quality=74, alpha_quality=80)
+    save('sheet-frame', frame, a, quality=84, alpha_quality=80)
     # The same kind of edge as four single strips, for sheets that show only some of their sides. Along its length each repeats without a seam.
     for side, name in dict(t='top', b='bottom', l='left', r='right').items():
         long = 640
         shape = (BAND, long) if side in 'tb' else (long, BAND)
         body, _ = papyrus('edge ' + name, max(shape[0], 128), max(shape[1], 128), quiet=0.45, spots=2.0)
         lin, a = edged('edge ' + name, body[: shape[0], : shape[1]], sides=side)
-        save('edge-' + name, lin, a, quality=74, alpha_quality=80)
+        save('edge-' + name, lin, a, quality=84, alpha_quality=80)
 
     j, a = join('join', S)
     save('join', j, a, quality=60, alpha_quality=70)
@@ -269,9 +283,9 @@ def make():
     # The strip at the top of the screen: one length of papyrus, its lower edge cut, its shadow on the land.
     strip, _ = papyrus('strip', 232, 1024, quiet=0.8, spots=0.9, depth=0.02)
     lin, a = edged('strip', strip, sides='b', wear=1.15, fade=False)
-    save('strip', lin, a, quality=70, alpha_quality=80)
+    save('strip', lin, a, quality=92, alpha_quality=80)
     report(strip, 'strip')
 
 
 if __name__ == '__main__':
-    make()
+    make(*sys.argv[1:2])

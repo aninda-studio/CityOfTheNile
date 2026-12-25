@@ -46,16 +46,16 @@ def _core(top, low=0.0):
         for side, long in (('s', x1 - x0), ('e', y1 - y0), ('w', y1 - y0)):
             u = chance.uniform(-0.05, 0)
             while u < long - 0.02:
-                w = min(chance.uniform(0.09, 0.19), long - u + 0.02)
+                w = min(chance.uniform(0.1, 0.23), long - u + 0.02)
                 if chance.random() > 0.012:         # here and there a block has gone
                     out, d = chance.gauss(0, 0.007), deep * chance.uniform(0.9, 1.1)
                     m, hh = u + w / 2, h * chance.uniform(0.9, 1.03)
                     if side == 's':
-                        st.block(x0 + m, y1 - d / 2 + out, z, w - 0.007, d, hh, chance.gauss(0, 1.5), 0.006)
+                        st.block(x0 + m, y1 - d / 2 + out, z, w - 0.003, d, hh, chance.gauss(0, 1.0), 0.0035)
                     elif side == 'e':
-                        st.block(x1 - d / 2 + out, y0 + m, z, d, w - 0.007, hh, chance.gauss(0, 1.5), 0.006)
+                        st.block(x1 - d / 2 + out, y0 + m, z, d, w - 0.003, hh, chance.gauss(0, 1.0), 0.0035)
                     else:
-                        st.block(x0 + d / 2 - out, y0 + m, z, d, w - 0.007, hh, chance.gauss(0, 1.5), 0.006)
+                        st.block(x0 + d / 2 - out, y0 + m, z, d, w - 0.003, hh, chance.gauss(0, 1.0), 0.0035)
                 u += w
     st.lay()
     if reach > 0:
@@ -70,10 +70,13 @@ def _working_top(z, part=0.45, hole=None):
     x0, y0, x1, y1 = PX + k, PY + k, PX + SIDE - k, PY + SIDE - k
     if x1 - x0 < 0.35:
         return
+    slabs(CORE + ('ramptop',), x0, y0, x1, y1, z - 0.02, 0.15, 0.022, 'core2')
     st = Stones(CORE, f'top{z:.2f}')
-    floor(st, x0, y0, x1, y1, z - 0.02, 0.022, 0.15, 0.006, 0.005, hole)
-    if x1 - x0 > 1.2:
-        floor(st, x0 + 0.03, y0 + 0.03, x1 - 0.03, y0 + (y1 - y0) * part, z, 0.062, 0.14, 0.008, 0.005, hole)
+    if x1 - x0 > 1.2:       # the next course, begun from the north; its front runs on by fits and starts
+        n = 7
+        for i in range(n):
+            a, b = x0 + 0.03 + (x1 - x0 - 0.06) * i / n, x0 + 0.03 + (x1 - x0 - 0.06) * (i + 1) / n
+            floor(st, a, y0 + 0.03, b, y0 + (y1 - y0) * part * st.chance.uniform(0.75, 1.15), z, 0.06, 0.15, 0.005, 0.0025, hole)
     st.lay()
     chance = rng(f'waiting{z:.2f}')
     if x1 - x0 > 1.6:
@@ -149,6 +152,7 @@ def _levelling(done):
     x0, y0, x1, y1, cell = 0.12, 0.1, 9.98, 9.95, 0.82
 
     def flat(x, y):
+        x, y = x + 0.05 * swell(x, y, 0.5, 11) + 0.09 * np.sin(np.floor((y - y0) / cell) * 2.4), y + 0.05 * swell(x, y, 0.5, 12)
         i, j = np.floor((x - x0) / cell).astype(int), np.floor((y - y0) / cell).astype(int)
         first = (i + j) % 2 == 0
         order = (j + 0.35 * ((i * 7 + j * 3) % 5)) / 12.5       # they work from the north, not all equally fast
@@ -178,6 +182,35 @@ def _platform(paved):
                 slabs(light, PX - o, PY - o, PX + SIDE + o, PY, 0.012, 0.15)
 
 
+def _set_out(k):
+    """The square of the pyramid marked on the rock: a cord on stakes outside its foot, and the first course begun
+    from the corners. Rows of small holes for older stakes stay in the rock."""
+    pegs(PX - 0.13, PY - 0.13, PX + SIDE + 0.13, PY + SIDE + 0.13, 0.42, 0.09)
+    chance = rng('holes')
+    st = Stones(('clay',), 'holes')
+    for i in range(20):
+        u = 0.42 * i + 0.3
+        for x, y in ((PX + u, PY + SIDE + 0.27), (PX - 0.3, PY + u), (PX + SIDE + 0.27, PY + u)):
+            st.block(x + chance.gauss(0, 0.012), y + chance.gauss(0, 0.012), 0.012, 0.03, 0.026, 0.004)
+    st.lay()
+    scree([(chance.uniform(0.2, 9.9), chance.uniform(0.2, 9.9), 0.012) for _ in range(500)], salt='floor')
+    st, h = Stones(CORE, 'first'), _giza_courses()[0][1]
+    reach = SIDE * (0.06 + 0.44 * k)
+    for (cx, dx), (cy, dy) in ((a, b) for a in ((PX, 1), (PX + SIDE, -1)) for b in ((PY, 1), (PY + SIDE, -1))):
+        for row in range(1 + round(3 * k)):
+            for way in 'xy':
+                u = 0.05 + 0.13 * row
+                while u < reach * chance.uniform(0.8, 1.05) - row * 0.3:
+                    w = chance.uniform(0.12, 0.24)
+                    a, b = u + w / 2, 0.12 + 0.135 * row
+                    if way == 'x':
+                        st.block(cx + dx * a, cy + dy * b, 0.012, w - 0.004, 0.128, h * chance.uniform(0.94, 1.04), chance.gauss(0, 1), 0.003)
+                    else:
+                        st.block(cx + dx * b, cy + dy * (a + 0.13), 0.012, 0.128, w - 0.004, h * chance.uniform(0.94, 1.04), chance.gauss(0, 1), 0.003)
+                    u += w
+    st.lay()
+
+
 def _stone_wall(x, y, w, d, h=0.17, salt=0):
     """A wall of small stones about the precinct."""
     box(x + 0.01, y + 0.01, w - 0.02, d - 0.02, h - 0.012, 'joint', bevel=0)
@@ -203,9 +236,7 @@ def _upper_temple(k, roofed):
     with stage.paving():
         box(TX, TY, TW, TD, 0.014, 'pave1', bevel=0)
         cx0, cy0, cx1, cy1 = TX + 0.38, TY + 0.13, TX + TW - 0.13, TY + TD - 0.13
-        bs = Stones(('basalt',), 'basalt')
-        floor(bs, cx0, cy0, cx1, cy1, 0.014, 0.01, 0.12, 0.002, 0.0025)
-        bs.lay()
+        slabs(('basalt', 'basalt2'), cx0, cy0, cx1, cy1, 0.014, 0.13, 0.008, 'basalt')
     walls_at = [(TX, TY, TW, t), (TX, TY + TD - t, TW, t), (TX, TY + t, t, TD - 2 * t), (TX + TW - t, TY + t, t, TD / 2 - t - 0.17), (TX + TW - t, TY + TD / 2 + 0.17, t, TD / 2 - t - 0.17),
                 (TX + 0.28, TY + t, 0.1, TD - 2 * t)]
     rows = courses(TH, 0.085, 'temple', 0.25)
@@ -267,7 +298,7 @@ def _causeway(k):
 def _ramp_line(z_top):
     """The middle line of the ramp up to the height z_top, in legs along the south face. Nobody knows what the true
     ramp was like: one plain bank of rubble, as steep as the slide that is left in Khufu's alabaster quarry."""
-    w = 0.42
+    w = 0.48
     foot_y = PY + SIDE
 
     def at(x, z, wide=w):
@@ -295,12 +326,12 @@ def _ramp(z_top, busy=True):
     def ground(x, y):       # the bank stands on the ground before the pyramid, or on the face itself
         return max(0.0, min(TALL, (foot_y - 0.05 - y) / SLOPE))
 
-    out, w = [], 0.42
+    out, w = [], 0.48
     for i, (p, q) in enumerate(zip(path, path[1:])):
         run = [p, q]
         if i > 0:       # the turning place at the end of the leg before
             d = -1 if q[0] < p[0] else 1
-            run = [(p[0] - d * 0.24, p[1], p[2]), p, q]
+            run = [(p[0] - d * 0.27, p[1], p[2]), p, q]
         bank(run, w, batter=0.1, foot=ground if i else 0.0, track='track', kerb=0.05, chips=60, salt=i)
         out.append((p, q))
     # posts along the edges, round which the ropes ran
@@ -346,9 +377,11 @@ def pyramid():
     bare = TALL * (1 - white)
     if level < 1:
         _levelling(level)
-        pegs(0.2, 0.16, 11.6, 9.95, 0.8)
+        pegs(0.2, 0.16, 9.92, 9.9, 0.8)
     else:
         _platform(0 if at < 5.6 else 0.5 if not done else 1)
+        if at < 2.3:
+            _set_out(share(1))
     # the great body
     if high > 0:
         if high >= TALL - 1e-6:
@@ -482,3 +515,353 @@ def _giza_yard(at, high, bare, legs, done):
             person(5.0, 11.2, 'walk', 'e', wear='long', phase=0.3)
             person(4.6, 11.35, 'walk', 'e', phase=0.7, holds='jar')
             person(9.95, 11.3, 'watch', 's', wear='kilt', holds='staff')
+
+
+# ---------------------------------------------------------------- the step pyramid
+# One tile is about 20 m: the base 6 by 5.4 tiles (121 by 109 m), six steps, 3 tiles (60 m) in all.
+
+ZX, ZY, ZW, ZD = 0.3, 1.02, 6.0, 5.4
+LIFTS = (0.53, 0.51, 0.50, 0.50, 0.49, 0.47)
+SET, LEAN = 0.38, 0.17
+ZCX, ZCY = ZX + ZW / 2, ZY + ZD / 2
+
+
+def _tier(j, body=None):
+    """Ground rectangle and lower edge of a step; `body` (w, d) for the smaller monument inside."""
+    w, d = body or (ZW, ZD)
+    z = sum(LIFTS[:j])
+    return ZCX - w / 2 + SET * j, ZCY - d / 2 + SET * j, ZCX + w / 2 - SET * j, ZCY + d / 2 - SET * j, z
+
+
+def _step(j, part=1.0, white=False, body=None):
+    """One step: thin level courses of small grey-brown stones, faces that lean in; or its white casing."""
+    if part <= 0:
+        return
+    x0, y0, x1, y1, z = _tier(j, body)
+    h = LIFTS[j] * part
+    lean = LEAN * part
+    base = z - 0.01 if j else 0
+    if white:
+        smooth_body(TURA, x0, y0, x1, y1, base, h, lean, courses(LIFTS[j], 0.036, f'cased{j}', 0.25), length=0.13, wave=0.0015, salt=f'step{j}')
+        slabs(('pave1', 'tura2', 'tura1'), x0 + lean, y0 + lean, x1 - lean, y1 - lean, base + h - 0.012, 0.13, 0.012, 'tura2', salt=j)
+        stage.mass(x0, y0, x1 - x0, y1 - y0, z + h, True)
+        return
+    solid(x0 + 0.012, y0 + 0.012, x1 - 0.012, y1 - 0.012, base, h - 0.006, lean, 'saq2')
+    st = Stones(SAQQARA, f'step{j}{body}')
+    rows = courses(LIFTS[j], 0.047, f'lift{j}', 0.3)
+    n, zz = [], 0
+    for r in rows:
+        if zz + r > h + 0.012:
+            break
+        n.append(r)
+        zz += r
+    k = lean * zz / h if h else 0
+    if n:
+        ringed(st, x0, y0, x1, y1, base, zz, k, n, 'swe', length=0.085, gap=0.002, rough=0.005, deep=0.02)
+        floor(st, x0 + k, y0 + k, x1 - k, y1 - k, base + zz - 0.012, 0.014, 0.12, 0.005, 0.004)
+    st.lay()
+
+
+def _shaft(k):
+    """The burial shaft, seven metres square, sinking under its beams; what comes up is heaped beside it."""
+    s = 0.44
+    x, y = ZCX - s / 2, ZCY - s / 2
+    with stage.paving():
+        box(x - 0.1, y - 0.1, s + 0.2, s + 0.2, 0.03, 'pave2', bevel=0.004)
+        st = Stones(('saq3', 'pave1'), 'rim')
+        for a in ((x - 0.1, y - 0.1, x + s + 0.1, y), (x - 0.1, y + s, x + s + 0.1, y + s + 0.1), (x - 0.1, y, x, y + s), (x + s, y, x + s + 0.1, y + s)):
+            floor(st, *a, 0.02, 0.035, 0.12, 0.006, 0.003)
+        st.lay()
+        # what is seen of its north side goes down into the dark
+        shades = ('bedrock', 'rockrough', 'clay', 'dark')
+        depth = 0.12 + 0.3 * k
+        cut = [0, depth * 0.35, depth * 0.65, depth * 0.85, s]
+        for m, a, b in zip(shades, cut, cut[1:]):
+            box(x, y + a, s, max(0.004, b - a), 0.004, m, z=0.031, bevel=0)
+    for i, dy in enumerate((0.1, 0.27)):
+        rod((x - 0.16, y + dy, 0.075), (x + s + 0.18, y + dy + 0.01 * i, 0.075), 0.024, 'trunk')
+    tube([(x + 0.2, y + 0.1, 0.1), (x + 0.2, y + 0.16, 0.05), (x + 0.21, y + 0.2, 0.034)], 0.006, 'rope', n=4)
+    tube([(x + 0.2, y + 0.1, 0.1), (x + 0.23, y - 0.3, 0.05), (x + 0.3, y - 0.7, 0.02)], 0.006, 'rope', n=4)
+
+
+def _bench(k):
+    """The first monument: a square stone bench 63 m a side, cased in white; then widened twice, a little lower."""
+    s, h = 3.15, 0.4
+    x, y = ZCX - s / 2, ZCY - s / 2
+    if k < 1:
+        solid(x + 0.012, y + 0.012, x + s - 0.012, y + s - 0.012, 0, h * k - 0.006, 0.06 * k, 'saq2')
+        st = Stones(SAQQARA, 'bench')
+        ringed(st, x, y, x + s, y + s, 0, h * k, 0.06 * k, courses(h * k, 0.045, 'bench', 0.3), 'swe', length=0.09, gap=0.002, rough=0.005, deep=0.02)
+        floor(st, x + 0.05, y + 0.05, x + s - 0.05, y + s - 0.05, h * k - 0.012, 0.014, 0.12, 0.006, 0.004, (ZCX - 0.24, ZCY - 0.24, ZCX + 0.24, ZCY + 0.24))
+        floor(st, x + 0.08, y + 0.08, x + s - 0.08, y + 1.1, h * k, 0.045, 0.11, 0.006, 0.004)
+        st.lay()
+        return
+    o = 0.2
+    for q, hh, tones in ((o, h - 0.045, 'a'), (0, h, 'b')):
+        a = (x - q, y - q, x + s + q + (0.42 if q else 0), y + s + q)
+        smooth_body(TURA, *a, 0, hh, 0.06, courses(hh, 0.04, f'bench{q}', 0.25), length=0.13, wave=0.0015, salt=f'bench{q}')
+        slabs(('pave1', 'pave2', 'tura2'), a[0] + 0.06, a[1] + 0.06, a[2] - 0.06, a[3] - 0.06, hh - 0.012, 0.13, 0.012, 'tura2', salt=q)
+    stage.mass(x - o, y - o, s + 2 * o + 0.42, s + 2 * o, h, True)
+
+
+def _step_ramps(top, body=None):
+    """Banks of rubble from step to step up the south side, as far as the builders have come. [guess, kept plain]"""
+    legs = []
+    for j in range(6):
+        z0, z1 = sum(LIFTS[:j]), sum(LIFTS[:j + 1])
+        if z0 > top - 0.12:
+            break
+        x0, y0, x1, y1, _ = _tier(j, body)
+        w = 0.36 if j == 0 else 0.22
+        y = y1 + w / 2 - 0.02 if j == 0 else y1 + 0.095
+        run = 2.1 if j == 0 else min(1.75, (x1 - x0) * 0.7)
+        mid = ZCX + (0.5 if j % 2 == 0 else -0.35)
+        a, b = (mid - run / 2, mid + run / 2) if j % 2 == 0 else (mid + run / 2, mid - run / 2)
+        t = min(1.0, (top - z0) / (z1 - z0))
+        p, q = (a, y, z0 + 0.012), (a + (b - a) * t, y - 0.1 * t, z0 + (z1 - z0) * t - 0.01)
+        bank([p, q], w, 'rampside', batter=0.06, foot=z0 - 0.004, track='track' if j == 0 else None, kerb=0.03, chips=25, salt=f'z{j}')
+        legs.append((p, q))
+    return legs
+
+
+def _precinct(k):
+    """A stretch of the great wall, ribbed like the brick walls of the first kings but in fine white stone, with
+    the one true way in near the south end of its east side; behind it hall, court and chapels."""
+    if k <= 0:
+        return
+    h = 0.52
+    st = Stones(('turawall',), 'precinct')
+
+    def rise(u0, u1):           # it goes up in stretches, from the corner outwards
+        def height(q):
+            u = u0 + (u1 - u0) * q
+            s = min(1.0, max(0.0, k * 1.35 - 0.35 * u))
+            return h if s >= 1 else round(h * s / 0.13) * 0.13
+        return height
+
+    south = Ribbed(0.42, 7.64, 7.46, 's', 0.27, 0.155, 0.05, 0.05, 1)
+    east = Ribbed(7.61, 1.3, 6.4, 'e', 0.27, 0.155, 0.05, 0.05, 2)
+    coat = lambda q: 'turawall'  # noqa: E731
+    gate = (5.42, 5.72)
+    south.raise_(st, rise(1, 0), coat, 'pave1', 3)
+    east.raise_(st, rise(1, 0), coat, 'pave1', 3, skip=gate)
+    ends = [(south, -0.3, 0.02, h), (east, -0.3, 0.02, h), (east, gate[0] - 0.34, gate[0], h + 0.02), (east, gate[1], gate[1] + 0.34, h + 0.02)]
+    if k >= 1:          # bastions: at the ends, beside the gate, and the false gates at uneven distances
+        for wall, u0, u1, hh in ends:
+            wall.lump(st, u0, u1, -0.02, 0.33, 0, hh, 'turawall')
+            wall.lump(st, u0 + 0.01, u1 - 0.01, 0, 0.3, hh - 0.004, hh + 0.012, 'pave1')
+            for t in (0.16, 0.5, 0.84):
+                c = u0 + (u1 - u0) * t
+                wall.lump(st, c - 0.035, c + 0.035, 0.3, 0.355, 0, hh, 'turawall')
+        for u in (0.86, 2.62, 5.3):
+            south.lump(st, u, u + 0.46, 0, 0.3, 0, h + 0.004, 'turawall')
+            for c in (u + 0.05, u + 0.41):
+                south.lump(st, c - 0.05, c + 0.05, 0.28, 0.345, 0, h, 'turawall')
+            for c in (u + 0.165, u + 0.295):        # the two leaves of a door that is carved shut
+                south.lump(st, c - 0.058, c + 0.058, 0.28, 0.315, 0, h - 0.1, 'tura3')
+        stage.door(7.93, 6.88)
+        box(7.6, 6.74, 0.3, 0.26, 0.014, 'pave1', bevel=0)
+    st.lay()
+    stage.mass(0.4, 7.62, 7.5, 0.3, h, True)
+    if k < 0.75:
+        return
+    # the long entrance hall, forty ribbed columns under its flat roof, small windows high in its walls
+    x0, x1, y0, y1, hh = 4.45, 7.6, 6.72, 7.06, 0.4
+    smooth_body(TURA, x0, y0, x1, y1, 0, hh, 0.006, courses(hh, 0.04, 'hall', 0.2), length=0.13, wave=0.001, salt='hall')
+    slabs(('pave1', 'tura2'), x0 - 0.01, y0 - 0.01, x1, y1 + 0.012, hh, 0.13, 0.03, 'tura2', salt='hall')
+    stage.mass(x0, y0, x1 - x0, y1 - y0, hh, True)
+    for i in range(20):
+        box(x0 + 0.11 + 0.15 * i, y1 - 0.012, 0.03, 0.02, 0.05, 'dark', z=hh - 0.085, bevel=0)
+    smooth_body(TURA, x0 - 0.42, y0 - 0.05, x0, y1 + 0.05, 0, hh + 0.03, 0.006, courses(hh, 0.04, 'hall2', 0.2), length=0.13, wave=0.001, salt='hall2')
+    slabs(('pave1', 'tura2'), x0 - 0.43, y0 - 0.06, x0 + 0.01, y1 + 0.06, hh + 0.03, 0.13, 0.03, 'tura2', salt='hall2')
+    box(x0 - 0.27, y1 + 0.045, 0.15, 0.012, 0.3, 'dark', bevel=0)
+    # the festival court: two rows of narrow dummy chapels, some with arched roofs, solid rubble behind their fronts
+    chance = rng('chapels')
+    for col, (cx, w) in enumerate(((6.47, 0.3), (7.22, 0.3))):
+        y = 2.0
+        for i in range(13 if col == 0 else 12):
+            d = 0.27 * chance.uniform(0.93, 1.07)
+            hc = 0.36 + 0.05 * ((i + col) % 3 == 0)
+            arched = (i * 5 + col * 2) % 3 != 0
+            _chapel(cx, y, w, d - 0.02, hc, arched, 1 if col == 0 else -1)
+            y += d + 0.012
+    if k < 1:
+        return
+    # the great south court: two curved markers, the altar with its ramp, the wall of the cobras
+    for x in (1.35, 3.3):
+        for dx in (-0.075, 0.075):
+            lathe(x + dx, 7.02, [(0.07, 0), (0.07, 0.12), (0.06, 0.125)], 'tura1', n=14, squash=0.8)
+    box(2.2, 6.5, 0.3, 0.24, 0.1, 'tura2', bevel=0.004)
+    mesh([(2.27, 6.74, 0), (2.43, 6.74, 0), (2.43, 6.74, 0.1), (2.27, 6.74, 0.1), (2.27, 7.0, 0), (2.43, 7.0, 0)], [(0, 1, 5, 4), (3, 2, 5, 4), (0, 3, 4), (1, 2, 5), (0, 1, 2, 3)], 'tura2', name='altar_ramp')
+    smooth_body(TURA, 0.14, 6.84, 0.98, 7.16, 0, 0.4, 0.006, courses(0.4, 0.04, 'cobra', 0.2), length=0.13, wave=0.001, salt='cobra')
+    slabs(('pave1', 'tura2'), 0.14, 6.84, 0.98, 7.16, 0.4, 0.13, 0.012, 'tura2', salt='cobra')
+    for i in range(12):         # a row of cobras, heads raised, along its top
+        x = 0.18 + 0.068 * i
+        lathe(x, 7.13, [(0.018, 0), (0.026, 0.03), (0.027, 0.055), (0.012, 0.075), (0.014, 0.09), (0.004, 0.097)], 'tura3', 0.41, n=8, squash=0.6)
+    _north_temple()
+
+
+def _chapel(x, y, w, d, h, arched, way):
+    """A dummy chapel: a narrow house of stone, its roof arched from front to back or curved like a mat."""
+    n, out = 7, []
+    for i in range(n + 1):
+        t = i / n
+        up = (h + 0.075 * math.sin(math.pi * (0.08 + 0.84 * t))) if arched else h + 0.05 * (1 - (t if way > 0 else 1 - t)) ** 0.7
+        out.append((t, up))
+    v, k = [], n + 1
+    if arched:      # the arch springs from the side walls, so the ridge runs into the building
+        for xx in (x, x + w):
+            v += [(xx, y + d * t, 0) for t, _ in out] + [(xx, y + d * t, z) for t, z in out]
+    else:
+        for yy in (y, y + d):
+            v += [(x + w * t, yy, 0) for t, _ in out] + [(x + w * t, yy, z) for t, z in out]
+    f = []
+    for i in range(n):
+        f += [(i, i + 1, k + i + 1, k + i), (2 * k + i, 2 * k + i + 1, 3 * k + i + 1, 3 * k + i), (k + i, k + i + 1, 3 * k + i + 1, 3 * k + i)]
+    f += [(0, k, 3 * k, 2 * k), (n, k + n, 3 * k + n, 2 * k + n)]
+    mesh(v, f, 'tura1' if arched else 'tura2', name='chapel')
+    front = x + w if way > 0 else x
+    for t in (0.18, 0.5, 0.82):         # thin columns, half sunk in the front
+        rod((front, y + d * t, 0), (front, y + d * t, h * 0.94), 0.012, 'tura3', n=6)
+
+
+def _north_temple():
+    """The king's temple against the north side: thick white walls, two small open courts, flat stone roofs."""
+    x0, y0, x1, y1, h = 2.1, 0.1, 4.75, 0.98, 0.34
+    parts = [(x0, y0, x1, y0 + 0.1), (x0, y0 + 0.1, x0 + 0.62, y1), (x0 + 1.02, y0 + 0.1, x0 + 1.5, y1), (x0 + 1.9, y0 + 0.1, x1, y1), (x0 + 0.6, y1 - 0.3, x0 + 1.92, y1)]
+    with stage.paving():
+        slabs(('pave1', 'pave2'), x0 + 0.5, y0 + 0.08, x0 + 2.0, y1 - 0.1, 0.0, 0.12, salt='nt')
+    for i, a in enumerate(parts):
+        smooth_body(TURA, *a, 0, h, 0.004, courses(h, 0.04, f'nt{i}', 0.2), length=0.13, wave=0.001, salt=f'nt{i}')
+        slabs(('pave1', 'tura2', 'pave1'), *a, h, 0.12, 0.014, 'tura2', salt=f'nt{i}')
+    stage.mass(x0, y0, x1 - x0, y1 - y0, h, True)
+    for cx in (x0 + 0.62, x0 + 1.5):        # ribbed columns joined to the wall of each court
+        for i in range(3):
+            rod((cx + 0.08 + 0.12 * i, y0 + 0.115, 0), (cx + 0.08 + 0.12 * i, y0 + 0.115, h - 0.03), 0.018, 'tura3', n=8)
+
+
+SAQQARA_STEPS = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.35, 4.7, 5.0, 5.3, 5.6, 5.85, 6.0)
+
+
+@model('stepPyramid', 8, 8, ppt=64, steps=SAQQARA_STEPS, site=False, hurt=False, uneven=0.3, margin=(0.35, 0.6, 1.4, 0.35))
+def stepPyramid():
+    at = stage_at()
+    if at < 1:
+        k = share(0)
+
+        def flat(x, y):
+            return y < 0.7 + 6.2 * k + 0.4 * swell(x, y, 1.1, 21)
+
+        with stage.paving():
+            terrain(0.2, 0.8, 6.5, 6.7, lambda x, y: np.where(flat(x, y), 0.01 + 0.002 * swell(x, y, 0.3, 8), 0.045 + 0.045 * swell(x, y, 0.7, 5) + 0.03 * swell(x, y, 0.2, 6)),
+                    lambda x, y: (np.where(flat(x, y), np.where(swell(x, y, 0.5, 9) > 0.1, 1, 0), 2), ('bedrock', 'pave2', 'rockrough')), 0.08)
+        pegs(0.14, 0.74, 6.56, 6.76, 0.7)
+    else:
+        with stage.paving():
+            terrain(0.2, 0.92, 6.5, 6.6, lambda x, y: 0.01 + 0.002 * swell(x, y, 0.3, 8), lambda x, y: (np.where(swell(x, y, 0.5, 9) > 0.1, 1, 0), ('bedrock', 'pave2')), 0.2)
+    legs, top = [], 0.0
+    inner = (4.5, 4.0)
+    white = share(5, 0, 0.87)
+    if 1 <= at < 2 or at == 2:
+        _shaft(share(1))
+    elif 2 < at < 3:
+        _bench(share(2))
+        _shaft_top(share(2) * 0.4)
+        top = 0.0
+    elif at >= 3 and at < 4:
+        if at == 3:
+            _bench(1)
+        k = share(3) * 4
+        for j in range(4):
+            _step(j, min(1, k - j), body=inner)
+        top = sum(LIFTS[:4]) * share(3)
+        legs = _step_ramps(top, inner) if k > 0 else []
+    elif at >= 4:
+        k = share(4) * 6
+        if k < 4.6:
+            for j in range(4):
+                _step(j, body=inner)
+        for j in range(6):
+            cased = white * 6 >= 6 - j - 0.001
+            _step(j, min(1, k - j), white=cased)
+        bare = 6 - int(white * 6 + 0.001)
+        top = sum(LIFTS[:4]) if k <= 0.01 else sum(LIFTS) * share(4) if white <= 0 else sum(LIFTS[:bare])
+        if at == 4:
+            legs = _step_ramps(top, inner)
+        elif bare > 0:
+            legs = _step_ramps(min(top, sum(LIFTS[:5])))
+    _precinct(share(5, 0.12, 0.95) if at < 6 else 1)
+    _saqqara_yard(at, legs, top)
+
+
+def _shaft_top(z):
+    """The mouth of the shaft in the top of the bench, with the great plug of granite not yet let down."""
+    s = 0.36
+    for m, a, b in (('saq3', 0, 0.08), ('clay', 0.08, 0.16), ('dark', 0.16, s)):
+        box(ZCX - s / 2, ZCY - s / 2 + a, s, b - a, 0.004, m, z=z + 0.004, bevel=0)
+
+
+def _saqqara_yard(at, legs, top):
+    if at >= 6:
+        with working():
+            person(2.35, 7.12, 'offer', 'n', wear='priest', holds='tray')
+            person(2.75, 7.3, 'walk', 'w', wear='priest', phase=0.3)
+            person(7.0, 5.9, 'walk', 'n', wear='priest', phase=0.7)
+            person(6.95, 6.5, 'stroll', 'n', wear='long', phase=0.2)
+            person(7.95, 7.35, 'watch', 'e', holds='staff')
+            person(2.95, 0.55, 'offer', 'e', wear='priest')
+        return
+    spill(7.2, 6.9, 0.7, 260)
+    if at < 5.2:
+        spill(7.1, 2.4, 0.6, 180)
+        heap(7.15, 1.5, 0.5, 0.18, 'chips', rough=0.16, seed=2)
+    if at < 1:
+        heap(7.2, 6.0, 0.5, 0.15, 'chips', rough=0.16, seed=5)
+        with item():
+            tools(6.9, 4.3)
+        with working():
+            y = 1.3 + 4.6 * at
+            for x, dy, act, f in ((1.0, 0.0, 'hammer', 'e'), (1.5, 0.3, 'hammer', 'w'), (3.0, 0.15, 'hammer', 's'), (3.6, 0.5, 'chisel', 'w'), (5.2, 0.1, 'hammer', 'e'), (5.7, 0.4, 'hammer', 's')):
+                person(x, y + dy, act, f, wear='loin')
+            person(6.85, 3.3, 'yoke', 's', wear='loin', phase=0.2)
+            person(6.95, 5.2, 'yoke', 'n', wear='loin', phase=0.6)
+            person(4.4, 7.2, 'write', 'n', wear='long')
+        return
+    with item():
+        tools(6.9, 7.45, 1)
+        tall_jar(6.6, 7.4)
+        tall_jar(6.68, 7.46)
+    if at < 5.5:
+        stock(0.6, 6.95, 14, (0.12, 0.09, 0.07), SAQQARA, 1, rows=7)
+        stock(1.9, 7.2, 9, (0.12, 0.09, 0.07), SAQQARA, 2, rows=5)
+    if at < 4.9:
+        stock(7.0, 3.6, 12, (0.12, 0.09, 0.07), SAQQARA, 3, rows=4)
+    if at >= 4.6 and at < 5.86:
+        stock(4.6, 7.25, 8, (0.15, 0.1, 0.07), TURA, 4, rows=4)
+    if at < 2.6:
+        with working():
+            z = 0.4 * share(2) if at > 2 else 0
+            for x, y, act, f in ((ZCX - 0.55, ZCY + 0.1, 'pull', 'w'), (ZCX - 0.75, ZCY + 0.2, 'pull', 'w'), (ZCX + 0.62, ZCY, 'lift', 'w'), (ZCX + 0.15, ZCY + 0.62, 'watch', 'n')):
+                person(x, y, act, f, wear='loin', z=z)
+            person(5.6, 2.6, 'yoke', 'e', wear='loin', phase=0.2)
+            person(6.3, 2.3, 'yoke', 'e', wear='loin', phase=0.7)
+    if at < 2:
+        heap(6.1, 2.0, 0.55, 0.12 + 0.12 * share(1), 'chips', rough=0.16, seed=3)
+        spill(5.7, 2.3, 0.7, 260)
+    haul(5.5, 7.1, heading=180, men=4, load=(0.14, 0.11, 0.08), tone='saq3' if at < 5 else 'tura2', gap=0.17)
+    for i, (p, q) in enumerate(legs[:3]):
+        t = 0.2 + 0.2 * i
+        x, y, z = (p[k] + (q[k] - p[k]) * t for k in range(3))
+        head = 0 if q[0] > p[0] else 180
+        with working():
+            for n in range(3 if i == 0 else 2):
+                d = 0.3 * n * (1 if head == 0 else -1)
+                person(x + d, y, 'shoulder' if (n + i) % 2 else 'yoke', head, wear='loin', z=z + d * (q[2] - p[2]) / (q[0] - p[0]), phase=(0.3 * n + 0.2 * i) % 1, holds='sack' if (n + i) % 2 else None)
+    if 3 < at < 5 and top > 0:
+        with working():
+            for x, y, act, f in ((ZCX - 0.2, ZCY + 0.1, 'lay', 'n'), (ZCX + 0.25, ZCY - 0.1, 'lay', 'e'), (ZCX, ZCY + 0.3, 'lever', 'n')):
+                person(x, y, act, f, wear='loin', z=top + 0.01)
+    if 5 <= at:
+        with working():
+            for x, y, act, f in ((4.9, 7.05 if at < 5.7 else 7.42, 'polish', 's'), (4.4, 7.4, 'chisel', 'e'), (7.0, 6.45, 'write', 'w')):
+                person(x, y, act, f, wear='long' if act == 'write' else 'loin')

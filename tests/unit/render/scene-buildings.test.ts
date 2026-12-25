@@ -22,6 +22,12 @@ vi.mock('../../../src/render/pictures', async (original) => {
   const list = {
     granary: { ...drawing, w: 3, h: 3, looks: { '': look(all) } },
     fishery: { ...drawing, w: 2, h: 2, looks: { '': look(all) } },
+    bakery: {
+      ...drawing,
+      w: 2,
+      h: 2,
+      looks: { '': { ...look(all), front: { idle: [4, 6, -3, -20, 94, 103] } } },
+    },
     pyramid: { ...drawing, w: 9, h: 9, steps: [0, 4], looks: { s00: look(['idle']), s01: look(['idle']) } },
   };
   return { ...real, PICTURES: list };
@@ -32,6 +38,7 @@ import { createMap } from '../../../src/core/map';
 import { makeBuilding } from '../../../src/core/state';
 import type { Building, BuildingId, GameState, SimContext } from '../../../src/core/types';
 import { makeViewport } from '../../../src/render/camera';
+import { QUAD, StandingDepth, Surface } from '../../../src/render/live/depth';
 import { BuildingLayer, type BuildingParts } from '../../../src/render/scene/buildings';
 import { SpritePool } from '../../../src/render/scene/pool';
 import type { Photo } from '../../../src/render/scene/textures';
@@ -95,6 +102,7 @@ function stage() {
       add: (_x: number, _y: number, _px: number, _at: unknown, _own: number, strength: number) =>
         smoke.push({ strength }),
     },
+    depth: new StandingDepth(),
   };
   return {
     parts,
@@ -156,6 +164,7 @@ function show(t: ReturnType<typeof stage>, b: Building, f = frame(b)) {
   t.drawings.length = 0;
   standing.begin();
   shadows.pool.begin();
+  t.parts.depth.begin();
   t.layer.begin(f);
   t.layer.put(b);
   t.layer.end();
@@ -275,6 +284,49 @@ describe('a great work', () => {
     const mud = show(t, { ...work, hp: 45 }).standing;
     expect(mud).toEqual(['pyramid-s00', 'pyramid-s00-low#flood-idle 0.50']);
     expect(show(t, { ...work, hp: 10 }).standing).toEqual(['pyramid-s00', 'pyramid-s00-low#flood-idle 0.80']);
+  });
+});
+
+describe('what the living are told of a building', () => {
+  /** The pictures noted in the last frame: which, by which front sheet, and the kind of surface. */
+  const noted = (t: ReturnType<typeof stage>) => {
+    const { batches, used } = t.parts.depth;
+    return batches.slice(0, used).map((b) => [b.picture.label, b.front?.label ?? null, b.numbers[11]]);
+  };
+
+  it('is its picture with the front sheet, once that is there; till then only where its footprint ends', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low');
+    const b = finished('bakery');
+    show(t, b);
+    expect(t.asked).toContain('bakery-front.webp?v=1');
+    expect(noted(t)).toEqual([['bakery', null, Surface.building]]);
+    expect([...(t.parts.depth.batches[0]?.numbers.slice(8, 11) ?? [])]).toEqual([b.y * TILE, b.y, b.h]);
+    t.arrive('bakery-front');
+    show(t, b);
+    expect(noted(t)).toEqual([['bakery', 'bakery-front#front-idle', Surface.sheet]]);
+  });
+
+  it('lies exactly where the picture lies on the screen', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low');
+    show(t, finished('granary'), frame(finished('granary'), 0, { left: 13 }));
+    const [sprite] = t.parts.standing.node.children;
+    const [x, y] = t.parts.depth.batches[0]?.numbers ?? [];
+    expect([x, y]).toEqual([Math.fround(sprite?.x ?? 0), Math.fround(sprite?.y ?? 0)]);
+  });
+
+  it('is noted for old drawings and for work laid over it too, and nothing is noted out of view', () => {
+    const t = stage();
+    show(t, finished('temple'));
+    expect(noted(t)).toEqual([['old temple', null, Surface.building]]);
+    t.arrive('granary', 'granary-low', 'granary-work');
+    const busy = finished('granary', { active: true, id: 2 });
+    show(t, busy);
+    expect(noted(t).map(([picture]) => picture)).toEqual(['granary', 'granary-work']);
+    show(t, busy, frame(busy, 0, { left: 4000 }));
+    expect(t.parts.depth.quads).toBe(0);
+    expect(QUAD % 4).toBe(0);
   });
 });
 

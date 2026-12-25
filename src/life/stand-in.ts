@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// A list of bodies without shapes: names, sizes and the length of a step of every body that the sample
+// companies ask for. The tests and the diary live by it, so that neither waits for the workshop. It is
+// never loaded by the game.
+import type { ActEntry, LiveList, ModelEntry, RigEntry, SetEntry } from '../art/live-types';
+import { Ids } from './ids';
+
+/** Acts that move, with the ground covered by one cycle in tiles; and acts on the spot, with their length in ms. */
+type Moves = Readonly<Record<string, number>>;
+
+const PERSON_MOVES: Moves = { walk: 0.28, run: 0.55, head: 0.24, shoulder: 0.25, hands: 0.25, lead: 0.26, drive: 0.27, wade: 0.22 };
+const PERSON_STAYS = ['stand', 'talk', 'squat', 'sit', 'sleep', 'drink', 'eat', 'scoop', 'hoe', 'reap', 'sow', 'lift', 'lean', 'spin', 'grind', 'play', 'watch', 'alert', 'cut'];
+const CATTLE_MOVES: Moves = { walk: 0.36, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
+const BEAST_STAYS = ['stand', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];
+const SMALL_MOVES: Moves = { walk: 0.2, trot: 0.34, run: 0.7 };
+
+const ONCE = new Set(['lie', 'land']);
+
+function rig(moves: Moves, stays: readonly string[], once: readonly string[] = []): RigEntry {
+  const acts: Record<string, ActEntry> = {};
+  let at = 0;
+  for (const [name, stride] of Object.entries(moves)) {
+    acts[name] = [at, 12, stride, 0, 0];
+    at += 24;
+  }
+  for (const name of [...stays, ...once]) {
+    acts[name] = [at, 6, 0, ONCE.has(name) ? 1100 : 2400, once.includes(name) ? 1 : 0];
+    at += 12;
+  }
+  return { bones: ['root'], acts };
+}
+
+const model = (rigName: string, box: readonly [number, number, number]): ModelEntry => ({
+  rig: rigName,
+  kind: 'body',
+  near: [0, 1, 0, 3],
+  box,
+});
+
+function set(rigs: Record<string, RigEntry>, models: Record<string, ModelEntry>): SetEntry {
+  return { file: '', mark: '', reach: 2, points: [0, 1], indices: [0, 3], poses: [0, 1], colours: [], rigs, models };
+}
+
+const grown = (tall: number): ModelEntry => model('adult', [0.09, 0.13, tall]);
+
+export function standInList(): LiveList {
+  const adult = rig(PERSON_MOVES, PERSON_STAYS);
+  const cattle = rig(CATTLE_MOVES, BEAST_STAYS, ['lie']);
+  const small = rig(SMALL_MOVES, BEAST_STAYS, ['lie']);
+  const people = {
+    man: grown(0.36),
+    worker: grown(0.36),
+    woman: grown(0.34),
+    workwoman: grown(0.34),
+    elder: grown(0.34),
+    crone: grown(0.32),
+    boy: model('child', [0.08, 0.1, 0.27]),
+    girl: model('child', [0.08, 0.1, 0.27]),
+    child: model('child', [0.07, 0.09, 0.2]),
+  };
+  const beasts = {
+    ox: model('cattle', [0.53, 0.14, 0.33]),
+    cow: model('cattle', [0.5, 0.13, 0.31]),
+    calf: model('small', [0.3, 0.09, 0.2]),
+    donkey: model('small', [0.38, 0.1, 0.28]),
+    sheep: model('small', [0.24, 0.08, 0.16]),
+    goat: model('small', [0.22, 0.07, 0.17]),
+    dog: model('small', [0.2, 0.06, 0.13]),
+    ibis: model('ibis', [0.14, 0.05, 0.13]),
+    'ibis-wing': model('ibis-wing', [0.14, 0.26, 0.06]),
+  };
+  return {
+    v: 2,
+    sets: {
+      people: set({ adult, child: rig({ ...PERSON_MOVES, walk: 0.22 }, PERSON_STAYS) }, people),
+      beasts: set(
+        {
+          cattle,
+          small,
+          ibis: rig({ walk: 0.08 }, ['stand', 'alert', 'probe', 'preen', 'sleep']),
+          'ibis-wing': rig({}, ['fly', 'glide', 'rise'], ['land']),
+        },
+        beasts,
+      ),
+      boats: set({ skiff: rig({}, ['stand', 'row']) }, { skiff: model('skiff', [1, 0.22, 0.2]) }),
+      things: set({}, {}),
+    },
+  };
+}
+
+export const standIns = (): Ids => new Ids(standInList(), {});

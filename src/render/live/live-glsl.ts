@@ -7,7 +7,7 @@
 // The light is that of the photographs (art/blender/nile/stage.py): the same sun, the same sky, and the same
 // way from light to colour, so that a cloth and a wall of one colour look alike side by side. The three numbers
 // that are not in that file (what the ground and a dull skin throw back) were fitted to balls of seven colours
-// rendered in Blender on the kit's stage: the two differ by at most 6 of 255 in the sun and 15 in the shade.
+// rendered in Blender on the kit's stage: the two differ by at most 5 of 255 in the sun and 16 in the shade.
 import { LIFT, SHADOW_RIGHT, SHADOW_UP } from '../scene/light';
 import { SLACK, WALL } from './depth';
 import { POSE_WIDTH } from './files';
@@ -194,22 +194,30 @@ void main() {
     float h = hill(r - at, w) + .55 * hill(r - at * .62, w * .9);
     colour = ripple(h, sunward, strength * fade * .55);
   } else if (kind == ${TRACE.wake}) {
-    // Behind a hull the arms run out at 19.5 degrees; each trace is the short piece of both that was made here.
+    // The arms run out and back from the bow at 19.5 degrees; each trace is the short piece of both that was made here.
     vec2 p = vAt / reach;
     float side = abs(p.y);
-    float along = p.x * .943 + (side - age) * .334;
-    float across = (side - age) * .943 - p.x * .334;
+    float along = (side - age) * .334 - p.x * .943;
+    float across = (side - age) * .943 + p.x * .334;
     float h = hill(across, max(.09 + .06 * age, point)) * hill(along, .42);
     float churned = hill(p.y, .16 + .3 * age) * hill(p.x, .5) * (1. - smoothstep(0., .45, age));
     float grain = texture(uCloud, vWorld * .9 + strength).a;
-    colour = over(paint(SKYLIT, churned * grain * strength * .7), ripple(h, sunward * sign(p.y + .001), strength * fade * .55));
+    colour = over(paint(SKYLIT, churned * grain * strength * .7), ripple(h, sunward * p.y / (side + .06), strength * fade * .55));
   } else if (kind == ${TRACE.splash}) {
-    float grain = texture(uCloud, out_ * .13 + vHow.y).a;
-    float at = age * (.55 + .9 * grain);
-    float drops = hill(r - at, .11) * smoothstep(.45, .62, grain);
-    float foam = hill(r, .3 + .5 * age) * (1. - smoothstep(0., .5, age));
-    colour = over(paint(vec3(.93, .94, .92), (drops + foam * .7) * strength * fade),
-                  ripple(hill(r - age, .08), sunward, strength * fade * .5));
+    // Drops thrown out and up, each falling back at its own time, over a ring that runs outwards.
+    float drops = 0.;
+    for (int k = 0; k < 9; k++) {
+      float own = fract(sin(float(k) * 12.9 + vHow.y * 7.7) * 437.5);
+      float a = float(k) * .698 + own * .9;
+      float far = age * (.35 + .75 * own);
+      float high = (.5 + .8 * own) * age * (1. - age) * 2.2;
+      vec2 at = vec2(cos(a), sin(a)) * far - vec2(0., high * .55);
+      drops += hill(length(vWorld / reach - at), max(.018 + .035 * own, point * .8)) * (1. - smoothstep(.55 + .4 * own, .6 + .4 * own, age));
+    }
+    float grain = texture(uCloud, vWorld * 1.3 + vHow.y).a;
+    float foam = hill(r, .22 + .45 * age) * (1. - smoothstep(.1, .6, age)) * smoothstep(.3, .7, grain);
+    colour = over(paint(vec3(.93, .94, .92), (drops * .6 + foam * .6) * strength),
+                  ripple(hill(r - .15 - .8 * age, .09), sunward, strength * fade * .6));
   } else if (kind == ${TRACE.dust}) {
     float grain = texture(uCloud, vWorld * .55 + vHow.y).r * 1.1 + texture(uCloud, vWorld * 1.7 - vHow.y).a * .5;
     float wide = .35 + .65 * sqrt(age);
@@ -421,7 +429,8 @@ float patched(vec3 p) {
 
 void main() {
   vec3 n = normalize(vNormal);
-  if (gl_FrontFacing != uOutside) n = -n;
+  // A cloth, an ear or a sail seen from behind. The normal is asked too: a stray triangle must not turn dark.
+  if (gl_FrontFacing != uOutside && dot(n, EYE) < 0.) n = -n;
   float open = clamp(vMore.x, 0., 1.);
   float high = vMore.y;
   float sunny = vMore.z;
@@ -439,7 +448,8 @@ void main() {
   base *= 1. - .38 * wet;
 
   float up = .5 + .5 * n.z;
-  vec3 around = mix(GROUND * mix(.35, 1., sunny), SKY, up) * open;
+  // In the shade of a wall the earth beside it still lies in the sun and lights the body from all sides.
+  vec3 around = mix(GROUND * mix(.6, 1., sunny), SKY * mix(1.4, 1., sunny), up) * open;
   float facing = dot(n, SUN);
   vec3 light = SUNLIGHT * max(facing, 0.) * sunny * mix(.45, 1., open);
   vec3 seen = (base + ${f(SHEEN)}) * (light + around);

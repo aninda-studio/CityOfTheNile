@@ -873,6 +873,24 @@ def pole_rack(x, y, w, d, h, fish_n=7, seed=0):
     split_fish([(x + w * (i + 0.8) / (fish_n - 1), y + d + 0.016, 90) for i in range(fish_n - 2)], h - 0.004, 1.1, hang=True)
 
 
+def reed_float(x, y, long, turn):
+    """A bundle of reeds for one man: three sheaves bound side by side, blunt at one end, tapering at the other. No boat."""
+    a = math.radians(turn)
+    at = lambda u, w, z: (x + u * math.cos(a) - w * math.sin(a), y + u * math.sin(a) + w * math.cos(a), z)     # noqa: E731
+    for w, m in ((-0.048, 'reedraft'), (0.048, 'reedraft'), (0.0, 'reedgrey')):
+        us = np.linspace(-0.5, 0.5, 9)
+        tube([at(u * long, w * (1 - 0.7 * max(0, u * 2) ** 2), 0.030 + 0.03 * max(0, u * 2) ** 3 + (0.012 if w == 0 else 0)) for u in us], [0.031 * (1 - 0.72 * max(0, u * 2) ** 2) for u in us], m, n=9)
+    c = rng('float')
+    ends = [(at(-0.5 * long, w * 0.055, 0.03 + 0.012 * c.uniform(-1, 1)), at(-0.5 * long - c.uniform(0.02, 0.07), w * 0.065, 0.028 + 0.016 * c.uniform(-1, 1))) for w in np.linspace(-1.2, 1.2, 34)]
+    reeds(ends, 'reedgrey', 0.004, seed='ends')
+    for u in (-0.38, -0.16, 0.06, 0.25, 0.40):
+        k = 1 - 0.7 * max(0, u * 2) ** 2
+        tube([at(u * long, w * k, z) for w, z in ((-0.080, 0.01), (-0.070, 0.050), (-0.03, 0.068), (0.03, 0.068), (0.070, 0.050), (0.080, 0.01))], 0.0055, 'rope', n=5)
+
+
+custom('reedraft', base='#a39a63', shade='#807846', light='#bcb482', bump=0.8, fibre='x')
+
+
 @model('fishingPlace', 2, 2, variants=2, uneven=0.7, site='own')
 def fishing_place():
     v, step = variant(), building()
@@ -880,7 +898,7 @@ def fishing_place():
         shade, rack, hearths, traps = ((0.16, 0.44), (0.22, 0.16), (0.78, 0.14)), (1.08, 0.28, 0.62, 0.26, 0.30), ((0.50, 0.86), (1.12, 1.02)), ((1.60, 1.20, 24), (1.66, 1.38, -8))
         weir, raft, waste, hole, jars_at = (0.98, 1.62, 0.74, 0.17, -5), (0.40, 1.66, 0.62, 12), (0.24, 1.22), (1.76, 0.86), (0.34, 0.34)
     else:
-        shade, rack, hearths, traps = ((1.28, 0.14), (1.80, 0.16), (1.86, 0.48)), (0.20, 0.52, 0.66, 0.24, 0.31), ((1.40, 0.82), (0.78, 1.24)), ((0.34, 1.22, -30), (0.30, 1.40, 6))
+        shade, rack, hearths, traps = ((1.28, 0.14), (1.80, 0.16), (1.86, 0.48)), (0.20, 0.52, 0.66, 0.24, 0.31), ((1.40, 0.82), (0.88, 1.20)), ((0.34, 1.22, -30), (0.30, 1.40, 6))
         weir, raft, waste, hole, jars_at = (0.24, 1.76, 0.80, 0.16, 3), (1.50, 1.62, 0.66, -9), (1.78, 1.10), (0.24, 0.24), (1.60, 0.32)
     if step is not None:
         with only('site'):
@@ -921,7 +939,7 @@ def fishing_place():
         hurdle(weir[0] + 0.12, weir[1] - 0.07, weir[2] * 0.62, weir[3] * 0.8, weir[4] + 9, flat=True, seed=1)
         for x, y, turn in traps:
             trap(x, y, turn)
-        papyrus_boat(raft[0], raft[1], raft[2], 0.17, m='reedgreen', turn=raft[3])       # a bundle of reeds for one man
+        reed_float(*raft)
         x, y = waste                                            # bones and shells where the fish are cleaned
         spill(x, y, 0.21, 'ash', 0.008, seed=4)
         scattered(x, y, 150, 0.18, 0.020, 'bonebits', name='bones', h=0.012)
@@ -950,7 +968,7 @@ def fishing_place():
 custom('bedwet', base='#46372b', shade='#33271e', light='#5b4a3b', bump=0.6, rough=0.5)
 custom('beddry', base='#7a634b', shade='#614d39', light='#937b60', bump=0.8)
 custom('rimmud', base='#a58e6f', shade='#8a7457', light='#baa587', bump=0.6)
-custom('lettuce', base='#8ea053', shade='#6d8038', light='#b5c27c', bump=0.1, grain=40, through=0.35, rough=0.6)
+custom('lettuce', base='#a9ba68', shade='#879c4a', light='#cdd795', bump=0.1, grain=40, through=0.35, rough=0.6)
 custom('onion', base='#6f8a5e', shade='#546d46', light='#93ab80', bump=0.1, grain=40, through=0.2, rough=0.5)
 custom('coriander', base='#6b8440', shade='#516a2d', light='#8ea45e', bump=0.1, grain=40, through=0.35)
 custom('vine', base='#5f7a45', shade='#486032', light='#809a62', bump=0.1, grain=40, through=0.3)
@@ -1113,7 +1131,7 @@ def garden():
                 folk(0.80, 1.70, 'head', 'w', holds='basket', wear='loin')
         return
     if v == 0:
-        steps, tree_at, palm_at, row, water = (0.64, 1.735), (1.77, 0.20), (0.22, 0.24), [(0.46 + 0.17 * i, 0.215) for i in range(7)], (0.40, 1.80)
+        steps, tree_at, palm_at, row, water = (0.64, 1.735), (1.77, 0.20), (0.22, 0.24), [(0.46, 0.215), (0.60, 0.20), (0.77, 0.22), (1.10, 0.20), (1.24, 0.225), (1.41, 0.20)], (0.40, 1.80)
     else:
         steps, tree_at, palm_at, row, water = (0.50, 1.55), (0.26, 1.62), (1.74, 0.24), [(1.42 + 0.02 * (i % 2), 1.32 + 0.15 * i) for i in range(2)] + [(1.60, 0.30 + 0.15 * i) for i in range(2)], (1.36, 1.74)
     for i in range(2):                              # two steps of brick, from which the inner squares are reached
@@ -1125,7 +1143,7 @@ def garden():
             a = i * 1.26
             grass(palm_at[0] + 0.05 * math.cos(a), palm_at[1] + 0.04 * math.sin(a), 0.09, 0.13, 9, 'palm', seed=i)
         for i, (x, y) in enumerate(row):
-            bush(x, y, 0.062 * c.uniform(0.8, 1.2), ('leaf', 'leafdark')[i % 2], h=0.13 * c.uniform(0.8, 1.2), seed=i)
+            bush(x, y, 0.062 * c.uniform(0.7, 1.3), ('leaf', 'leafdark')[i % 2], h=0.13 * c.uniform(0.7, 1.35), seed=i)
         for x, y in ((0.10, 1.96), (1.95, 1.30), (0.04, 0.9), (1.96, 0.5)):
             grass(x if 0.05 < x < 1.95 else (0.06 if x < 1 else 1.95), y, 0.05, 0.05, 24, 'reedgreen')
     with item():
@@ -1144,3 +1162,567 @@ def garden():
         else:
             folk(0.86, 0.685, 'pour', 's', holds='jar', wear='loin')
             folk(1.60, 1.50, 'yoke', 'n', holds='jar', wear='loin')
+
+
+# ---------------------------------------------------------------- pasture
+
+custom('fencemud', base='#a08b6e', shade='#816c52', light='#b7a284', kind='earth', bump=0.8)
+custom('dung', base='#6b5640', shade='#503f2e', light='#86705a', bump=0.9)
+custom('trodden', base='#9d835e', shade='#846b4a', light='#b39970', bump=1.0, grain=26)
+custom('bowlwater', base='#6f7466', shade='#5a5f54', light='#8d9182', bump=0.05, rough=0.1)
+custom('fodder', base='#a09a5c', shade='#7f7a43', light='#c0b985', bump=0.9, grain=30)
+
+
+def oval(cx, cy, a, b, start, end, n, power=2.6, wob=0):
+    """Ground points along a rounded oval from one angle to another (degrees, 0 east, 90 south)."""
+    c = rng(f'oval{cx:.2f}{cy:.2f}{wob}')
+    p = [c.uniform(0, 6) for _ in range(2)]
+    out = []
+    for i in range(n + 1):
+        t = math.radians(start + (end - start) * i / n)
+        k = 1 + 0.018 * math.sin(3 * t + p[0]) + 0.012 * math.sin(5 * t + p[1])
+        u, w = math.cos(t), math.sin(t)
+        out.append((cx + a * k * math.copysign(abs(u) ** (2 / power), u), cy + b * k * math.copysign(abs(w) ** (2 / power), w)))
+    return out
+
+
+def mat_fence(points, h=0.27, share=1.0, bare=False, coat=1):
+    """The fence of Hierakonpolis: crooked acacia posts, reed mats tied to them with twine, mud smeared on the outer side.
+    coat: which side of the way along the points is the outer one (1 right hand, -1 left, 0 no mud)."""
+    c = rng(f'matfence{points[0]}')
+    pts = np.array(points, float)
+    along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+    whole = along[-1] * share
+    at = lambda s: (np.interp(s, along, pts[:, 0]), np.interp(s, along, pts[:, 1]))      # noqa: E731
+    s = 0.0
+    while s <= whole + 1e-6:                        # posts, unevenly set, some of them forked, some leaning
+        x, y = at(s)
+        tall = h * c.uniform(1.02, 1.34)
+        mid = (x + c.uniform(-.010, .010), y + c.uniform(-.008, .008), tall * 0.5)
+        tube([(x, y, 0), mid, (x + c.uniform(-.018, .018), y + c.uniform(-.012, .012), tall)], [0.0145, 0.0125, 0.010], 'bark', n=7)
+        if c.random() < 0.18:
+            rod(mid, (mid[0] + c.uniform(-.05, .05), mid[1], tall * 1.0), 0.007, 'bark', r2=0.004)
+        s += c.uniform(0.125, 0.185)
+    if bare or not stage.wanted():
+        return
+    n = round(whole / 0.0088)
+    k = chance(f'mats{points[0]}')
+    t = np.sort(k.uniform(0, whole, n))
+    x, y = at(t)
+    sag = 0.90 + 0.07 * np.sin(t * 4.1 + 1) + 0.05 * np.sin(t * 9.7)
+    foot = np.stack([x, y, 0 * x], axis=1)
+    top = foot + np.stack([k.normal(0, 0.007, n), k.normal(0, 0.006, n), h * sag * k.uniform(0.90, 1.08, n)], axis=1)
+    old = k.random(n) < 0.4
+    plants.stems(foot[old], top[old], 0.0060, 'thatch', taper=0.7, name='mat')
+    plants.stems(foot[~old], top[~old], 0.0060, 'reedgrey', taper=0.7, name='mat')
+    for z in (0.22, 0.52, 0.82):
+        line = [(*at(q), h * z * (0.95 + 0.05 * math.sin(q * 4.1 + 1)) + c.uniform(-.003, .003)) for q in np.arange(0, whole, 0.07)]
+        for q in (-1, 1):
+            tube([(a, b + 0.008 * q, e) for a, b, e in line], 0.0042, 'rope', n=5)
+    if coat:                                        # the coat of mud: gone along the top and in patches
+        step = 0.028
+        m = round(whole / step)
+        t = np.linspace(0, whole, m + 1)
+        x, y = at(t)
+        dx, dy = np.gradient(x), np.gradient(y)
+        long = np.hypot(dx, dy)
+        nx, ny = -dy / long * coat, dx / long * coat
+        reach = h * (0.62 + 0.12 * np.sin(t * 5.3) + 0.08 * np.sin(t * 13 + 2) + 0.05 * k.normal(0, 1, m + 1))
+        rows = np.linspace(0, 1, 6)
+        thick = np.array([0.026, 0.017, 0.014, 0.013, 0.010, 0.003])
+        X = x[:, None] + nx[:, None] * thick[None]
+        Y = y[:, None] + ny[:, None] * thick[None]
+        Z = reach[:, None] * rows[None]
+        j = (np.arange(m)[:, None] * 6 + np.arange(5)[None]).ravel()
+        cloud(np.stack([X, Y, Z], axis=-1).reshape(-1, 3), np.stack([j, j + 6, j + 7, j + 1], axis=1), 'fencemud', smooth=True, name='coat')
+
+
+def feed_tray(x, y, turn=0.0, long=0.34, full=True):
+    """A low oblong feed-tray bound of reeds, fodder in it."""
+    a = math.radians(turn)
+    at = lambda u, w, z: (x + u * math.cos(a) - w * math.sin(a), y + u * math.sin(a) + w * math.cos(a), z)      # noqa: E731
+    for w in (-0.055, 0.055):
+        for z in (0.014, 0.036):
+            rod(at(-long / 2, w, z), at(long / 2, w, z), 0.013, 'reedx', n=7)
+    for u in (-long / 2, long / 2):
+        for z in (0.014, 0.036):
+            rod(at(u, -0.055, z), at(u, 0.055, z), 0.013, 'reed', n=7)
+    for u in (-0.3, 0.0, 0.3):
+        for w in (-0.055, 0.055):
+            rod(at(u * long - 0.006, w, 0.026), at(u * long + 0.006, w, 0.026), 0.026, 'rope', n=8)
+    if full and stage.wanted():
+        c = chance(f'tray{x:.2f}')
+        n = 260
+        p = np.array([at(u, w, z) for u, w, z in zip(c.uniform(-long * 0.46, long * 0.46, n), c.uniform(-0.045, 0.045, n), c.uniform(0.02, 0.058, n))])
+        d = c.normal(0, 1, (n, 3)) * (1, 1, 0.25)
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        plants.blades(p - d * 0.02, p + d * 0.02, np.cross(d, (0, 0, 1)), 0.007, 'fodder', name='fodder')
+
+
+def fodder_heap(x, y, r, h, m='fodder', seed=0):
+    """Cut grass and straw thrown down in a heap."""
+    if not stage.wanted():
+        return
+    ball(x, y, 0, r * 0.86, m, ry=r * 0.7, rz=h * 0.86, rough=0.12, seed=seed)
+    c = chance(f'fodder{x:.2f}{y:.2f}')
+    n = int(2600 * (r / 0.2) ** 2)
+    a, u = c.uniform(0, math.tau, n), c.uniform(0.02, 1, n)
+    s = np.sqrt(1 - u * u)
+    p = np.stack([x + r * 0.9 * s * np.cos(a), y + r * 0.74 * s * np.sin(a), h * 0.9 * u], axis=1)
+    d = c.normal(0, 1, (n, 3)) * (1, 1, 0.35)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    k = c.random(n) < 0.45
+    side = np.cross(d, (0.1, 0.1, 1.0))
+    plants.blades((p - d * 0.024)[k], (p + d * 0.024)[k], side[k], 0.006, m, name='fodder')
+    plants.blades((p - d * 0.024)[~k], (p + d * 0.024)[~k], side[~k], 0.006, 'thatch', name='fodder')
+
+
+def peg(x, y, dx, dy):
+    """A tethering peg and its rope, lying where the beast has pulled it."""
+    rod((x, y, 0), (x + 0.012, y, 0.05), 0.010, 'woodup')
+    pts = [(x + dx * t + 0.03 * math.sin(t * 7), y + dy * t + 0.02 * math.sin(t * 9 + 1), 0.006) for t in np.linspace(0, 1, 10)]
+    tube(pts, 0.0042, 'rope', n=5)
+
+
+@model('pasture', 3, 3, variants=2, site='own')
+def pasture():
+    v, step = variant(), building()
+    if v == 0:      # one long oval, its way in at the south, the posts doubled back into a short lane
+        runs = [oval(1.44, 1.24, 1.20, 0.94, 109, 109 + 318, 44)]
+        lane = [((1.05, 2.12), (1.00, 2.30), (1.02, 2.52)), ((1.37, 2.15), (1.36, 2.32), (1.33, 2.52))]
+        gate = (1.19, 2.40)
+        runs[0] = [lane[0][0]] + runs[0][1:-1] + [lane[1][0]]
+        shade, trays, heap_at, bowl_at = (1.52, 0.50, 0.66, 0.34), ((0.62, 0.86, 80), (1.00, 0.62, 6)), (2.20, 0.98), (1.60, 1.86)
+        extra, trees = [], []
+    else:           # two pens side by side, as on the mace-head of Narmer: cattle in the large one, sheep and goats in the small one
+        runs = [oval(1.02, 1.30, 0.86, 1.02, 66, 66 + 322, 40), oval(2.30, 1.66, 0.50, 0.64, 134, 134 + 316, 24)]
+        lane = [((1.36, 2.24), (1.42, 2.42), (1.40, 2.62)), ((1.66, 2.06), (1.70, 2.30), (1.68, 2.58))]
+        gate = (1.54, 2.50)
+        runs[0] = [lane[0][0]] + runs[0][1:-1] + [(1.74, 1.80), lane[1][0]]
+        shade, trays, heap_at, bowl_at = (0.62, 0.46, 0.72, 0.36), ((0.40, 1.24, 84), (1.56, 1.02, 100)), (1.40, 0.62), (0.98, 2.02)
+        extra, trees = [(1.98, 2.36, 0.2)], [(2.52, 0.62)]
+    share, bare = {None: (1, False), 0: (0, True), 1: (0.45, True), 2: (1, True), 3: (0.72, False)}[step]
+    stage.door(*gate)
+    with only('site') if step is not None else only('solid'):
+        if step != 0:
+            for r in runs:
+                if step == 3:
+                    mat_fence(r, share=1, bare=True)
+                mat_fence(r, share=share, bare=bare, coat=0 if step == 3 else -1)
+        if step in (None, 3):
+            for i, p in enumerate(lane):
+                mat_fence(list(p), h=0.25, bare=step == 3, coat=(1, -1)[i])
+        if step is not None:
+            for i in range(5 - step):               # mats still rolled, posts still lying
+                reed_bundle(2.36, 2.56 + 0.07 * (i % 3) , 0.42, 0.036, 'reedx', turn=5 * i - 6, z=0.05 * (i // 3))
+            for i in range(9 - 3 * min(step, 2)):
+                rod((0.30 + 0.018 * i, 2.52 + 0.03 * i, 0.013), (0.78 + 0.02 * i, 2.54 + 0.032 * (i % 5), 0.013), 0.013, 'bark', r2=0.010)
+            if step > 1:
+                spill(1.96, 2.72, 0.14, 'clay', 0.06)
+                jar(2.14, 2.70, 1.1, 'roughpot')
+            if step in (1, 2):
+                folk(1.80, 2.52, 'hoe' if step == 1 else 'bundle', 'n', holds='hoe' if step == 1 else None, wear='loin')
+                folk(1.00, 2.72, 'shoulder', 'n', holds='reeds', wear='loin')
+            return
+    x, y, w, d = shade                              # a light shade of reeds in the lee of the fence, for the heat of the day
+    with fragile():
+        pole_shade(x, y, w, d, 0.36, m='reed', slope=0.05, post=0.015, middle=True)
+    with only('wreck'):
+        for i in range(6):
+            rod((x + 0.10 * i, y + 0.05 * (i % 3), 0.014), (x + 0.10 * i + 0.40, y + 0.12 + 0.07 * (i % 2), 0.03), 0.012, 'wood')
+        scattered(x + 0.3, y + 0.2, 120, 0.30, 0.10, 'reedgrey', name='torn', h=0.02, flat=0.1)
+    c = rng('litter')
+    with paving():
+        for i in range(10 if v == 0 else 9):        # trodden dung and spilt fodder
+            a, q = i * 2.4, math.sqrt((i + 0.5) / 10)
+            cx, cy, ra, rb = (1.44, 1.24, 0.90, 0.66) if v == 0 else (1.02, 1.30, 0.60, 0.74)
+            spill(cx + ra * q * math.cos(a), cy + rb * q * math.sin(a), c.uniform(0.07, 0.19), c.choice(('trodden', 'trodden', 'chaff')), 0.005, seed=i)
+        straw(trays[1][0] - 0.25, trays[1][1] - 0.05, 0.5, 0.3, 70)
+        straw(trays[0][0] - 0.12, trays[0][1] - 0.22, 0.32, 0.5, 70)
+        if v == 1:
+            for i in range(4):
+                spill(2.30 + 0.24 * math.cos(i * 2.4), 1.68 + 0.30 * math.sin(i * 2.4), 0.10, 'trodden', 0.005, seed=i)
+    with item():
+        for t in trays:
+            feed_tray(*t)
+        fodder_heap(*heap_at, 0.17, 0.09)
+        fodder_heap(heap_at[0] - 0.14, heap_at[1] + 0.07, 0.11, 0.05, seed=3)
+        for i in range(22):                         # dry dung pats
+            cx, cy, ra, rb = (1.44, 1.24, 0.96, 0.72) if v == 0 else (1.02, 1.30, 0.64, 0.80)
+            a, q = c.uniform(0, 6.28), math.sqrt(c.random())
+            r = c.uniform(0.014, 0.026)
+            lathe(cx + ra * q * math.cos(a), cy + rb * q * math.sin(a), [(r, 0), (r * 0.8, 0.010), (0.002, 0.012)], 'dung', 0.004, n=10)
+        bowl(*bowl_at, 0.085, 'potpale', full=None)
+        lathe(*bowl_at, [(0.074, 0), (0.003, 0.001)], 'bowlwater', 0.043, n=22)
+        jar(bowl_at[0] + 0.14, bowl_at[1] - 0.02, 1.1, 'pot')
+        gx, gy = gate
+        for i in range(2):                          # the two poles that close the gap, drawn aside for the day
+            rod((gx + 0.30 + 0.05 * i, gy + 0.16, 0.014), (gx + 0.78 + 0.03 * i, gy + 0.22 + 0.05 * i, 0.016), 0.014, 'wood')
+        for t in trees:
+            tree(*t, 1.15, 0.52, 'acacia', leaves=0.75)
+        if v == 0:
+            peg(0.98, 1.42, 0.20, 0.10)
+            peg(2.10, 1.50, -0.16, -0.10)
+        else:
+            peg(0.76, 1.42, 0.18, 0.08)
+            peg(1.20, 1.58, -0.16, 0.12)
+    for ex, ey, er in extra:
+        with item():
+            fodder_heap(ex, ey, 0.13, 0.10, 'thatch', seed=5)
+    with working():
+        if v == 0:
+            ox(1.80, 1.10, 'w', coat='redpied', act='lie')
+            folk(1.42, 1.12, 'squat', 'e', holds='reeds', wear='loin')              # feeds the ox by hand
+            ox(0.86, 1.10, 200, coat='pied', act='stand')
+            ox(1.34, 1.52, 20, coat='dun', act='stand', long_horns=False)
+            sheep(2.26, 1.42, 'w', coat='wool')
+            sheep(2.06, 1.70, 200, coat='black', act='graze')
+            goat(0.88, 1.66, 330, coat='goatpied')
+            folk(1.52, 2.46, 'lean', 'w', holds='staff', wear='loin')
+            folk(1.18, 2.30, 'head', 'n', holds='reeds', wear='loin')
+        else:
+            ox(0.84, 1.06, 'e', coat='pied', act='lie')
+            folk(1.24, 1.08, 'squat', 'w', holds='reeds', wear='loin')
+            ox(0.74, 1.44, 185, coat='red')
+            ox(1.14, 1.68, 10, coat='redpied', long_horns=False)
+            sheep(2.18, 1.50, 'e', coat='wool', act='graze')
+            sheep(2.40, 1.78, 200, coat='black')
+            goat(2.26, 2.02, 340, coat='goat')
+            folk(1.88, 2.58, 'lean', 'w', holds='staff', wear='loin')
+            folk(1.52, 2.36, 'head', 'n', holds='reeds', wear='loin')
+
+
+# ---------------------------------------------------------------- date grove
+
+GROVES = (
+    # clumps from one root each: (x, y), then its trunks (dx, dy, height of the grown trunk, bears fruit)
+    (((0.62, 0.72), ((0, 0, 1.75, 1), (0.13, 0.08, 1.35, 1), (-0.10, 0.12, 1.05, 0))),
+     ((2.10, 0.62), ((0, 0, 1.60, 0), (0.12, 0.10, 1.90, 1), (-0.13, 0.05, 1.20, 1), (0.02, 0.17, 0.80, 1))),
+     ((1.30, 1.42), ((0, 0, 1.45, 1), (0.14, 0.04, 1.00, 1))),
+     ((2.48, 1.80), ((0, 0, 1.40, 1), (-0.10, 0.12, 0.72, 0))),
+     ((0.46, 2.00), ((0, 0, 1.15, 1),))),
+    (((1.52, 0.56), ((0, 0, 1.85, 1), (0.14, 0.06, 1.45, 1), (-0.12, 0.09, 1.60, 0), (0.05, 0.18, 0.85, 1))),
+     ((0.56, 1.10), ((0, 0, 1.50, 1), (0.12, 0.10, 1.10, 1), (-0.08, 0.13, 0.75, 0))),
+     ((2.52, 0.98), ((0, 0, 1.25, 1),)),
+     ((1.92, 1.86), ((0, 0, 1.55, 1), (0.13, 0.06, 1.15, 0), (-0.05, 0.15, 0.62, 1)))),
+)
+GROWN = {0.0: 0, 0.25: 1, 0.5: 2, 0.75: 3, 1.0: 4}
+
+
+def frond(x, y, turn, long=0.55, m='leafdry', z=0.006):
+    """A cut palm frond lying on the ground."""
+    if not stage.wanted():
+        return
+    a = math.radians(turn)
+    c = chance(f'frond{x:.2f}{y:.2f}')
+    ahead, beside = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0])
+    t = np.linspace(0.15, 0.98, 34)
+    base = np.array([x, y, z]) + ahead * (t * long)[:, None] + beside * (0.05 * long * np.sin(t * 2.6))[:, None] + (0, 0, 0.012) * np.sin(t * 3)[:, None]
+    for q in (-1, 1):
+        size = 0.19 * long * np.sin(np.pi * np.clip(0.2 + t * 0.78, 0, 1)) ** 0.7 * c.uniform(0.8, 1.15, 34)
+        end = base + (ahead * 0.75 + beside * 0.66 * q) * size[:, None] + (0, 0, 0.004)
+        plants.blades(base, end, np.tile(np.cross(ahead * 0.75 + beside * 0.66 * q, (0, 0, 1.0)), (34, 1)), 0.0095, m, name='frond')
+    rod((x, y, z + 0.004), tuple(base[-1]), 0.006, m, r2=0.002, n=5)
+
+
+@model('dateGrove', 3, 3, variants=2, steps=(0, 0.25, 0.5, 0.75, 1), uneven=0.5, site='own', margin=(0.8, 2.5, 1.9, 0.6))
+def date_grove():
+    v, age = variant(), min(GROWN.items(), key=lambda kv: abs(kv[0] - growth()))[1]
+    clumps, step, c = GROVES[v], building(), rng(f'grove{age}')
+    if step is not None:                            # holes dug, side shoots cut from old palms brought and set
+        with only('site'):
+            k = 0
+            for (x, y), trunks in clumps:
+                for dx, dy, h, _ in trunks[:2]:
+                    px, py = x + dx * 3.2, y + dy * 3.0
+                    if step == 0:
+                        continue
+                    if k < (0, 4, 7, 9)[step]:
+                        if k < (0, 0, 4, 8)[step]:
+                            spill(px, py, 0.13, 'silt', 0.012, seed=k)
+                            palm(px, py, 0.05, 0.25, fronds=9, fruit=False, lean=0.02, skirt=0, seed=k, r=0.026)
+                        else:
+                            pit(px, py, 0.075, 0.09, lined=False)
+                            spill(px + 0.13, py + 0.04, 0.10, 'clay', 0.045, seed=k)
+                    k += 1
+            for i in range(4 - step):               # the shoots, their leaves tied up for the journey
+                reed_bundle(1.62 + 0.03 * i, 2.52 + 0.075 * i, 0.34, 0.026, 'palm', turn=8 * i - 10)
+            basket(2.12, 2.62, 0.06, 0.06, full='silt')
+            jar(2.28, 2.60, 1.1, 'pot')
+            if step in (1, 2):
+                folk(1.30, 2.30, 'hoe', 'n', holds='hoe', wear='loin')
+                folk(2.05, 2.30, 'yoke', 'w', holds='jar', wear='loin')
+        return
+    with only('item' if age == 0 else 'solid'):
+        n = 0
+        for (x, y), trunks in clumps:
+            for i, (dx, dy, h, fruit) in enumerate(trunks):
+                n += 1
+                if age == 0:                        # single side shoots, set wide; what will be clumps grows from them later
+                    if i < 2:
+                        px, py = x + dx * 3.2, y + dy * 3.0
+                        with paving():
+                            spill(px, py, 0.14 * c.uniform(0.8, 1.2), 'silt', 0.010, seed=n)
+                        palm(px, py, 0.05, 0.27 * c.uniform(0.85, 1.15), fronds=10, fruit=False, lean=0.02, skirt=0, seed=n, r=0.026)
+                    continue
+                late = i / 6.0                      # the younger trunks of a clump come up after the first
+                grown = (0, 0.08, 0.34, 0.66, 1.0)[age] * (1 - late * (1 - age / 4))
+                if age == 1 and i > 1:
+                    continue
+                spread = (0, 0.40, 0.56, 0.66, 0.70)[age] * c.uniform(0.92, 1.08) * (0.86 if h < 0.9 else 1)
+                away = math.atan2(dy, dx) if i else c.uniform(0, 6.28)
+                palm(x + dx * (1.6 if age == 1 else 1), y + dy * (1.6 if age == 1 else 1), max(0.07, h * grown), spread, fronds=(0, 20, 32, 40, 44)[age], fruit=bool(fruit) and age == 4,
+                     lean=0.10 + 0.05 * i + 0.02 * math.cos(away), seed=n, skirt=(0, 0, 0.3, 0.8, c.choice((0.3, 0.9, 1.3)))[age], r=0.034 * (0.9 if h < 1 else 1))
+            if age >= 2:                            # young shoots round the foot, like a fountain of stiff leaves
+                for i in range(2 if age < 4 else 3):
+                    a = c.uniform(0, 6.28)
+                    palm(x + 0.17 * math.cos(a), y + 0.13 * math.sin(a) + 0.05, 0.04, 0.24 * c.uniform(0.8, 1.2), fronds=11, fruit=False, lean=0.02, skirt=0, seed=40 + i, r=0.020)
+    if age == 0:
+        with fragile():
+            for i in range(3):
+                grass((0.9, 1.75, 2.6)[i], (1.3, 0.35, 1.3)[i], 0.06, 0.06, 26, 'reedgreen', seed=i)
+    with item():                                    # a bank with tufts and low growth, no lawn
+        for i in range(13 if age else 7):
+            x, y = c.uniform(0.15, 2.85), c.uniform(0.25, 2.8)
+            grass(x, y, c.uniform(0.04, 0.085), c.uniform(0.04, 0.09), 26, c.choice(('leafdry', 'reedgreen', 'reedgreen')), seed=i)
+        if age >= 2:
+            for i in range(3):
+                bush(c.uniform(0.2, 2.8), c.uniform(0.3, 2.2), c.uniform(0.05, 0.08), 'tamarisk', seed=i, h=0.10)
+        if age >= 3:                                # dead fronds cut for fences and mats
+            fx, fy = (1.55, 2.58) if v == 0 else (0.52, 2.44)
+            for i in range(9):
+                frond(fx + c.uniform(-.06, .06), fy + c.uniform(-.07, .07), c.uniform(-22, 18), c.uniform(0.45, 0.6), z=0.006 + 0.009 * i)
+            frond(0.95, 1.95, 140, 0.55)
+            frond(2.05, 1.40, 35, 0.5)
+        if age <= 2:
+            jars([(1.55, 2.60), (1.67, 2.64)], 'pot', 1.05)
+        if age == 4:
+            drying_floor(*((0.92, 2.52) if v == 0 else (1.42, 2.56)))
+    with only('wreck'):                             # one thrown down by the water
+        if age >= 2:
+            h = (0, 0, 0.5, 0.9, 1.3)[age]
+            tube([(1.75, 2.35, 0.04), (1.75 + h * 0.5, 2.42, 0.045), (1.75 + h, 2.40, 0.05)], 0.036, 'trunk', n=9)
+            for i in range(9):
+                frond(1.75 + h, 2.40, -60 + 15 * i, 0.5, z=0.03)
+    with working():
+        if age <= 2:                                # the young ones are watered by hand
+            x, y = clumps[2][0]
+            folk(x - 0.24, y + 0.16, 'pour', 'e', holds='jar', wear='loin')
+            folk(1.86, 2.50, 'yoke', 'w', holds='jar', wear='loin')
+        elif age == 3:
+            folk(1.30 if v == 0 else 1.18, 2.50, 'bundle', 'e' if v == 0 else 'w', wear='loin')
+            folk(2.10, 2.42, 'shoulder', 's', holds='reeds', wear='loin')
+        else:
+            x, y = (clumps[2][0] if v == 0 else clumps[3][0])
+            folk(x + 0.02, y + 0.09, 'climb', 'n', wear='loin', z=0.95)
+            folk(1.62 if v == 0 else 0.86, 2.36, 'head', 's' if v == 0 else 'w', holds='basket', woman=True)
+
+
+def drying_floor(x, y):
+    """Dates drying on clean ground ringed with stones, a mat with whole bunches, and a big plaited basket."""
+    c = chance(f'dates{x:.2f}')
+    r = 0.20
+    for i in range(17):
+        a = i * math.tau / 17
+        s = c.uniform(0.016, 0.028)
+        ball(x + r * math.cos(a), y + r * 0.82 * math.sin(a), s * 0.4, s, 'rock', rz=s * 0.7, rough=0.2, seed=i, n=8)
+    n = 420
+    a, q = c.uniform(0, math.tau, n), r * 0.86 * np.sqrt(c.random(n))
+    p = np.stack([x + q * np.cos(a), y + q * 0.82 * np.sin(a), np.full(n, 0.008)], axis=1)
+    b = c.uniform(0, math.pi, n)
+    d = np.stack([np.cos(b), np.sin(b), 0 * b], axis=1) * 0.0075
+    for m, k in (('dates', a < 3.4), ('datesdark', a >= 3.4)):
+        plants.blades((p - d)[k], (p + d)[k], np.stack([-np.sin(b), np.cos(b), 0 * b], axis=1)[k], 0.0085, m, fold=0.5, name='dates')
+    mat_on_ground(x + 0.27, y - 0.12, 0.30, 0.22, 'reed')
+    for i in range(4):                              # whole bunches, cut with their yellow stalks
+        bx, by = x + 0.32 + 0.065 * i, y - 0.03 + 0.03 * (i % 2)
+        rod((bx, by - 0.07, 0.014), (bx, by - 0.01, 0.018), 0.004, 'yellow', r2=0.007)
+        m = 90
+        t = c.random(m)
+        w = c.uniform(0, math.tau, m)
+        e = np.stack([bx + (0.008 + 0.020 * t) * np.cos(w), by - 0.01 + 0.09 * t, 0.018 + 0.012 * np.abs(np.sin(w))], axis=1)
+        plants.blades(e, e + (0, 0.013, 0), np.tile([1.0, 0, 0], (m, 1)), 0.009, 'dates', fold=0.6, name='bunch')
+    basket(x + 0.68, y - 0.06, 0.085, 0.09, full='dates')
+
+
+custom('datesdark', base='#5b3322', shade='#412316', light='#7a4a33', bump=0.3)
+
+
+# ---------------------------------------------------------------- hunters' camp
+
+custom('gazelle', base='#b98f62', shade='#9c7449', light='#cfa97c', bump=0.12, grain=28)
+custom('rawhide', base='#c3a084', shade='#a37f65', light='#d9bda3', bump=0.35)
+custom('duck', base='#857868', shade='#5f554a', light='#a99d8b', bump=0.15, grain=40)
+custom('coot', base='#3b3836', shade='#292725', light='#504c49', bump=0.1)
+custom('flint', base='#8e7f6c', shade='#6a5d4e', light='#b3a590', bump=0.2, rough=0.5)
+
+
+def carcass(x, y, turn=0.0, size=0.15):
+    """A gazelle lying dead on its side, legs stretched out, ringed horns."""
+    a = math.radians(turn)
+
+    def at(u, w, z):
+        return (x + (u * math.cos(a) - w * math.sin(a)) * size, y + (u * math.sin(a) + w * math.cos(a)) * size, z * size)
+    k = size
+    body = [(at(0.32, 0, 0.15), at(0.0, 0.02, 0.17), 0.15 * k, 0.16 * k), (at(0.0, 0.02, 0.17), at(-0.32, 0, 0.16), 0.16 * k, 0.14 * k),
+            (at(0.38, -0.06, 0.14), at(0.62, -0.16, 0.10), 0.085 * k, 0.055 * k), (at(0.62, -0.16, 0.10), at(0.82, -0.06, 0.07), 0.062 * k, 0.034 * k)]
+    for u, bend in ((0.32, 0.10), (0.24, 0.02), (-0.30, -0.10), (-0.38, -0.02)):
+        body += [(at(u, 0.10, 0.12), at(u + bend, 0.40, 0.07), 0.055 * k, 0.028 * k), (at(u + bend, 0.40, 0.07), at(u + bend * 0.4, 0.70, 0.03), 0.026 * k, 0.018 * k)]
+    skin(body, 'gazelle', cell=0.0034, soft=0.007, name='gazelle')
+    skin([(at(0.26, 0.09, 0.15), at(-0.26, 0.10, 0.15), 0.105 * k, 0.10 * k)], 'linen', cell=0.0036, soft=0.004, name='belly')
+    for q in (0, 1):
+        tube([at(0.60, -0.20, 0.13 - 0.06 * q), at(0.54, -0.36, 0.13 - 0.05 * q), at(0.60, -0.52, 0.10 - 0.04 * q)], 0.015 * k, 'basalt', n=6, ends=0.4)
+    tube([at(-0.46, 0, 0.14), at(-0.58, 0.05, 0.05)], 0.018 * k, 'coot', n=5)
+
+
+def dead_bird(x, y, z=0.012, turn=0.0, m='duck', hang=False, size=0.075):
+    """A duck or a coot, lying, or hung by the feet."""
+    a = math.radians(turn)
+
+    def at(u, w, up):
+        if hang:
+            return (x + w * size, y + up * size * 0.6, z - u * size)
+        return (x + (u * math.cos(a) - w * math.sin(a)) * size, y + (u * math.sin(a) + w * math.cos(a)) * size, z + up * size)
+    skin([(at(0.1, 0, 0.1), at(0.55, 0, 0.12), 0.09 * size, 0.18 * size), (at(0.55, 0, 0.12), at(0.72, 0, 0.12), 0.18 * size, 0.09 * size), (at(0.72, 0, 0.10), at(1.10, 0.10, 0.04), 0.055 * size, 0.045 * size),
+          (at(1.10, 0.10, 0.04), at(1.18, 0.12, 0.04), 0.062 * size, 0.055 * size), (at(0.25, 0.16, 0.08), at(0.62, 0.20, 0.06), 0.05 * size, 0.07 * size)], m, cell=0.0034, soft=0.005, name='bird')
+    rod(at(1.20, 0.12, 0.03), at(1.34, 0.14, 0.0), 0.03 * size, 'beak', r2=0.018 * size, n=6)
+    for q in (-1, 1):
+        rod(at(0.12, q * 0.05, 0.1), at(-0.16, q * 0.03, 0.08), 0.016 * size, 'beak', n=5)
+
+
+def pegged_hide(x, y, turn=0.0, size=0.30):
+    """A skin stretched flat on the ground with pegs, hair side down."""
+    ring = [(0.50, 0.05), (0.42, 0.10), (0.36, 0.30), (0.27, 0.32), (0.22, 0.19), (0.0, 0.17), (-0.20, 0.20), (-0.30, 0.34), (-0.40, 0.31), (-0.38, 0.12), (-0.52, 0.03)]
+    ring += [(u, -w * 0.94) for u, w in ring[::-1]]
+    a = math.radians(turn)
+    at = lambda u, w, z: (x + (u * math.cos(a) - w * math.sin(a)) * size, y + (u * math.sin(a) + w * math.cos(a)) * size, z)        # noqa: E731
+    n = len(ring)
+    mesh([at(u, w, 0.009) for u, w in ring] + [at(u * 1.02, w * 1.02, 0.003) for u, w in ring], [tuple(range(n)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], 'rawhide', name='hide')
+    for u, w in ring[::2] + [ring[3], ring[-4]]:
+        rod(at(u * 1.05, w * 1.05, 0), at(u * 1.09, w * 1.09, 0.032), 0.005, 'woodup', n=6)
+
+
+def bow(x, y, z=0.0, h=0.22, away=0.06):
+    """A bow of two curves that meet at the grip, leaning against something to its north."""
+    pts = []
+    for i in range(13):
+        t = i / 12
+        u = abs(t - 0.5) * 2
+        pts.append((x + 0.034 * math.sin(math.pi * min(1, u * 1.0)) * 0.9, y - away * t, z + h * t))
+    tube(pts, 0.0052, 'wood', n=6)
+    rod(pts[0], pts[-1], 0.0016, 'linen', n=4)
+
+
+def spear(p, q):
+    """A spear nearly as long as a man, with a leaf-shaped head of flint."""
+    rod(p, q, 0.0060, 'woodpale')
+    p, q = np.array(p, float), np.array(q, float)
+    d = (q - p) / np.linalg.norm(q - p)
+    if stage.wanted():
+        plants.blades([q - d * 0.006], [q + d * 0.052], [np.cross(d, (0, 1, 0.2))], 0.022, 'flint', fold=0.25, name='head')
+    rod(tuple(q - d * 0.016), tuple(q + d * 0.004), 0.0085, 'rope', n=7)
+
+
+def arrows(x, y, turn=0.0, n=7, seed=0):
+    """A handful of reed arrows with small flint heads, laid down."""
+    c, a = rng(f'arrows{x:.2f}{seed}'), math.radians(turn)
+    tips = []
+    for i in range(n):
+        b = a + c.gauss(0, 0.05)
+        px, py = x + c.uniform(-.008, .008), y + 0.011 * (i - n / 2)
+        rod((px, py, 0.008), (px + 0.155 * math.cos(b), py + 0.155 * math.sin(b), 0.010), 0.0028, 'reedgrey', n=5)
+        tips.append((px + 0.155 * math.cos(b), py + 0.155 * math.sin(b), 0.010, b))
+    if stage.wanted():
+        t = np.array(tips)
+        d = np.stack([np.cos(t[:, 3]), np.sin(t[:, 3]), 0 * t[:, 0]], axis=1)
+        plants.blades(t[:, :3], t[:, :3] + d * 0.018, np.stack([-d[:, 1], d[:, 0], 0 * t[:, 0]], axis=1), 0.012, 'flint', name='heads')
+
+
+def throwstick(x, y, turn=0.0):
+    a = math.radians(turn)
+    pts = [(x + (u * math.cos(a) - w * math.sin(a)), y + (u * math.sin(a) + w * math.cos(a)), 0.009) for u, w in ((-0.07, 0.0), (-0.02, 0.014), (0.03, 0.012), (0.075, -0.014))]
+    tube(pts, 0.0075, 'wood', n=6)
+
+
+@model('huntersCamp', 2, 2, variants=2, uneven=0.7, site='own')
+def hunters_camp():
+    v, step = variant(), building()
+    if v == 0:      # a wind-break in a shallow curve along the north, two fires before it
+        wall = [(0.24, 0.52), (0.36, 0.28), (0.64, 0.17), (0.94, 0.17), (1.18, 0.30)]
+        fires, hide, gaz, knap, tools = ((0.72, 0.72), (1.36, 0.98)), (1.55, 1.50, -20), (0.44, 1.38, 158), (0.46, 0.84), (1.24, 0.42)
+        roof, birds = (0.36, 0.20, 0.52, 0.26), (1.42, 0.40)
+    else:           # an angle of mats at the east, three smaller fires
+        wall = [(1.00, 0.18), (1.34, 0.16), (1.70, 0.20), (1.80, 0.46), (1.82, 0.78)]
+        fires, hide, gaz, knap, tools = ((1.28, 0.66), (0.66, 0.92), (1.30, 1.40)), (0.52, 1.52, 25), (1.02, 1.80, 205), (1.62, 1.08), (0.92, 0.36)
+        roof, birds = (1.30, 0.20, 0.46, 0.32), (0.26, 0.46)
+    if step is not None:
+        with only('site'):
+            for px, py in wall[:(0, 3, 5, 5)[step]]:
+                rod((px, py - 0.012, 0), (px + 0.005, py - 0.012, 0.42), 0.012, 'woodup')
+            if step == 3:
+                screen(wall[:4], 0.38)
+                fire_place(*fires[0], 0.12, lit=False)
+            for i in range(4 - step):
+                reed_bundle(1.40, 1.50 + 0.075 * i, 0.42, 0.034, 'reedx', turn=6 * i - 6)
+            for i in range(6 - step):
+                rod((0.40 + 0.03 * i, 1.50 + 0.028 * i, 0.012), (0.86 + 0.02 * i, 1.46 + 0.03 * i, 0.012), 0.011, 'bark')
+            if step in (1, 2):
+                folk(0.95, 0.72, 'bundle', 'n', wear='loin')
+        return
+    with fragile():
+        screen(wall, 0.39, m='reedgrey')
+        x, y, w, d = roof                           # an extra mat thrown over two poles, for the noon
+        for px in (x + 0.03, x + w - 0.03):
+            rod((px, y + d, 0), (px, y + d, 0.38), 0.012, 'woodup')
+        rod((x - 0.03, y + d, 0.385), (x + w + 0.03, y + d, 0.39), 0.010, 'wood')
+        reed_roof(x, y - 0.05, w, d + 0.09, 0.395, 'reed', ragged=0.045)
+    with only('wreck'):
+        for i, (px, py) in enumerate(wall):
+            rod((px, py, 0), (px + 0.03, py + 0.02, 0.10 + 0.05 * (i % 3)), 0.012, 'woodup')
+        scattered(0.8, 0.4, 160, 0.42, 0.11, 'reedgrey', name='torn', h=0.02, flat=0.1)
+        for i in range(4):
+            rod((0.5 + 0.14 * i, 0.44 + 0.05 * i, 0.014), (0.92 + 0.12 * i, 0.36 + 0.09 * i, 0.02), 0.011, 'wood')
+    for i, (x, y) in enumerate(fires):
+        fire_place(x, y, (0.135, 0.125, 0.11)[i], lit=i != 1, seed=i, smoky=0.5)
+    with item():
+        pegged_hide(*hide)
+        carcass(*gaz)
+        x, y, w, d = roof                           # a bed of cut grass in its lee
+        straw(x + 0.04, y + 0.06, w - 0.08, d - 0.02, 130, 0.09, 'leafdry')
+        x, y = birds                                # two posts and a string with ducks and a coot on it
+        for px in (x, x + 0.34):
+            rod((px, y, 0), (px, y, 0.32), 0.010, 'woodup')
+        tube([(x + 0.34 * t, y, 0.31 - 0.05 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 8)], 0.003, 'rope', n=5)
+        for i, m in enumerate(('duck', 'duck', 'coot', 'duck')):
+            t = 0.16 + 0.21 * i
+            dead_bird(x + 0.34 * t, y + 0.006, 0.295 - 0.05 * math.sin(math.pi * t), m=m, hang=True, size=0.085)
+        x, y = tools                                # weapons leaning on the end of the screen, the rest on the ground
+        px, py = (wall[-1] if v == 0 else wall[0])
+        spear((px + 0.03, py + 0.14, 0), (px, py + 0.01, 0.34))
+        spear((px + 0.09, py + 0.13, 0), (px + 0.02, py, 0.35))
+        harpoon((px - 0.06, py + 0.14, 0), (px - 0.02, py + 0.01, 0.34))
+        qx, qy = (wall[2] if v == 0 else wall[3])
+        bow(qx + (0.42 if v == 0 else -0.05), qy + 0.09)
+        rope_coil(x + 0.12, y + 0.20, 0.05, 2)
+        x, y = knap
+        scattered(x, y + 0.10, 60, 0.07, 0.014, 'flint', name='chips')
+        for i in range(3):
+            ball(x - 0.10 + 0.035 * i, y + 0.11 + 0.02 * (i % 2), 0.014, 0.018, 'flint', rough=0.25, seed=i, n=8)
+        arrows(x + 0.10, y + 0.17, 12)
+        hx, hy = hide[:2]
+        throwstick(hx - 0.34, hy + 0.06, 24)
+        throwstick(hx - 0.30, hy + 0.17, 8)
+        rod((hx - 0.36, hy + 0.24, 0.012), (hx - 0.24, hy + 0.27, 0.012), 0.007, 'wood')     # a club with a stone head
+        ball(hx - 0.37, hy + 0.238, 0.018, 0.020, 'limeplain', rz=0.017, n=10)
+        gx, gy = gaz[:2]
+        ball(gx + 0.26, gy + 0.10, 0.018, 0.026, 'goatskin', rx=0.045, ry=0.024, rz=0.022, n=10)       # a water-skin
+        jar(fires[0][0] + 0.22, fires[0][1] - 0.10, 0.9, 'roughpot')
+    with working():
+        folk(*knap, 'chisel', 's', wear='loin')
+        folk(hx + 0.02, hy - 0.20 if v == 0 else hy - 0.20, 'scoop', 's', wear='loin')
+        folk(1.02 if v == 0 else 0.98, 1.26 if v == 0 else 1.14, 'shoulder', 'n', holds='', wear='loin')
+        dog(1.00 if v == 0 else 1.40, 1.02 if v == 0 else 1.00, 200, coat='white', act='stand')
+        dog(0.86 if v == 0 else 0.90, 1.52 if v == 0 else 1.42, 160, coat='hound', act='lie')
+
+
+custom('goatskin', base='#4f3f33', shade='#392d25', light='#6a5647', bump=0.2)

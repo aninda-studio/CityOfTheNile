@@ -51,7 +51,16 @@ export class TraceRows {
     }
     // The mark breathes a little, so that it is found again in a crowd.
     if (marked)
-      this.put(marked.x, marked.y, marked.z, marked.size, TRACE.mark, 0, 0, 0.8 + 0.14 * Math.sin(beat * 2.6));
+      this.put(
+        marked.x,
+        marked.y,
+        marked.z,
+        marked.size,
+        TRACE.mark,
+        0,
+        0,
+        0.8 + 0.14 * Math.sin(beat * 2.6),
+      );
   }
 
   private put(

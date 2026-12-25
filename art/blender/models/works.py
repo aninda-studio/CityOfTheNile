@@ -22,14 +22,31 @@ TONES = {
     'pave1': dict(base='#dccfb4', shade='#c5b592', light='#e8dec8', bump=0.3),
     'pave2': dict(base='#d2c3a5', shade='#baa884', light='#e0d4bb', bump=0.3),
     'chips': dict(base='#dccfb2', shade='#c0ae8b', light='#ece3cf', bump=0.9),
-    'rampside': dict(base='#bfa980', shade='#9c855d', light='#d2be98', kind='stone', bricks=(0.12, 0.055, 0.012, 0.5), bump=1.0),
+    'rampside': dict(base='#bfa980', shade='#98825b', light='#d6c39e', kind='stone', bricks=(0.15, 0.05, 0.012, 0.28), grain=30.0, bump=1.0),
     'ramptop': dict(base='#cbb78f', shade='#b39c72', light='#dac9a6', bump=0.9),
     'track': dict(base='#a68f6b', shade='#8d7654', light='#b9a27d', bump=0.5),
     'bedrock': dict(base='#d0bf9c', shade='#b6a27c', light='#dfd1b4', bump=0.6),
     'rockrough': dict(base='#b9a177', shade='#977e55', light='#cdb78f', bump=1.0),
+    'saq1': dict(base='#b3a286', shade='#94836a', light='#c5b59a', kind='stone', bump=0.8),
+    'saq2': dict(base='#a69579', shade='#88775d', light='#b9a98d', kind='stone', bump=0.8),
+    'saq3': dict(base='#bdad90', shade='#a08f73', light='#cebfa4', kind='stone', bump=0.8),
+    'turawall': dict(base='#ece4d3', shade='#d9ccb4', light='#f5f0e4', kind='stone', bricks=(0.075, 0.034, 0.0022, 0.2), bump=0.15, rough=0.75),
+    'gleam': dict(base='#ece5d6', shade='#d8ccb6', light='#f6f2e8', kind='plaster', bump=0.25),
+    'gleamworn': dict(base='#dccfb7', shade='#b99c77', light='#ece3d2', kind='plaster', bump=0.4),
+    'mudcoat': dict(base='#a48c6c', shade='#8a7255', light='#b69f7f', kind='earth', bump=0.45),
+    'basalt2': dict(base='#5a5753', shade='#45423f', light='#6e6a66', bump=0.2, rough=0.55),
     'rose1': dict(base='#a8716a', shade='#84534d', light='#bf8f86', kind='stone', bump=0.3, speckle=0.6),
     'rose2': dict(base='#9b6660', shade='#774a45', light='#b2817a', kind='stone', bump=0.3, speckle=0.6),
+    'polished': dict(base='#ad736b', shade='#844f4a', light='#c8978d', bump=0.06, speckle=0.8, grain=26.0, rough=0.42),
+    'pounded': dict(base='#ab7e76', shade='#8c615a', light='#c09a92', bump=0.8, speckle=0.6, rough=0.9),
+    'electrum': dict(base='#e0c987', shade='#c9ad66', light='#f0e0b0', bump=0.05, rough=0.36, metal=0.8),
+    'electrumdark': dict(base='#b99a55', shade='#a08142', light='#cbb074', bump=0.05, rough=0.45, metal=0.6),
+    'quartzite': dict(base='#a4523d', shade='#87402f', light='#ba6b54', kind='stone', bump=0.3),
+    'sandpale1': dict(base='#d2b185', shade='#ba966a', light='#e0c49c', kind='stone', bump=0.3),
+    'sandpale2': dict(base='#cba87a', shade='#b28d60', light='#dabb91', kind='stone', bump=0.3),
+    'alabaster': dict(base='#efe3c8', shade='#dcc9a4', light='#f8f1df', bump=0.05, rough=0.4),
 }
+SAQQARA = ('saq1', 'saq2', 'saq3')
 CORE, TURA, PAVE, ROSE = ('core1', 'core2', 'core3'), ('tura1', 'tura2', 'tura3'), ('pave1', 'pave2'), ('rose1', 'rose2')
 BRICK = ('mud', 'mudplain')
 for _name, _how in TONES.items():
@@ -206,6 +223,49 @@ def floor(st, x0, y0, x1, y1, z, h=0.02, size=0.2, rough=0.004, gap=0.004, hole=
         y += d
 
 
+class Ribbed:
+    """A wall whose outer face is folded into tall ribs and niches, built bay by bay, so that every bay can have a
+    height and a coat of its own. (x, y) is where its inner line begins; it runs `long` tiles towards the east
+    (out 's' or 'n') or the south (out 'e' or 'w'); `out` is the side of the ribs."""
+
+    def __init__(self, x, y, long, out, thick, bay=0.2, depth=0.05, batter=0.06, salt=0):
+        self.x, self.y, self.out, self.t, self.depth, self.batter = x, y, out, thick, depth, batter
+        self.n = max(1, round(long / bay))
+        self.p, self.long = long / self.n, long
+        self.chance = rng(f'ribbed{x:.2f}{y:.2f}{out}{salt}')
+
+    def at(self, u, v):
+        return {'s': (self.x + u, self.y + v), 'n': (self.x + u, self.y - v), 'e': (self.x + v, self.y + u), 'w': (self.x - v, self.y + u)}[self.out]
+
+    def lump(self, st, u0, u1, v0, v1, z0, z1, tone, inner=0.0):
+        b = self.batter
+        low = [(u0, v0 + inner * z0), (u1, v0 + inner * z0), (u1, v1 - b * z0), (u0, v1 - b * z0)]
+        high = [(u0, v0 + inner * z1), (u1, v0 + inner * z1), (u1, v1 - b * z1), (u0, v1 - b * z1)]
+        st.lump([(*self.at(u, v), z0) for u, v in low] + [(*self.at(u, v), z1 + self.chance.uniform(-.004, .004)) for u, v in high], tone)
+
+    def raise_(self, st, height, coat, top, deep=3, skip=None):
+        """height(k) and coat(k) for the bay at k (0 to 1 along the wall). `deep`: every so many bays a deeper niche.
+        `skip` (from, to) along the wall is left open, a gateway."""
+        for i in range(self.n):
+            k = (i + 0.5) / self.n
+            h = height(k)
+            u, p = i * self.p, self.p
+            if h <= 0 or (skip and u + p > skip[0] and u < skip[1]):
+                continue
+            tone, d = coat(k), self.depth
+            t = self.t - d
+            self.lump(st, u, u + p, 0, t, 0, h, tone, inner=0.02)
+            foot = min(h, 0.06)
+            self.lump(st, u, u + p, t - 0.01, t + d * 0.96, 0, foot, tone)     # the ribs stand on a low plinth
+            if h > 0.1:
+                wide = p * 0.5 * self.chance.uniform(0.93, 1.07)
+                a = u + (p - wide) / 2
+                self.lump(st, a, a + wide, t - 0.01, self.t, foot - 0.002, h, tone)
+                if deep and i % deep != 1:              # a step inside the niche, except in the deep ones
+                    self.lump(st, a - p * 0.12, a + wide + p * 0.12, t - 0.01, t + d * 0.45, foot - 0.002, h, tone)
+            self.lump(st, u + 0.002, u + p - 0.002, 0.012, self.t - 0.012 + self.batter * 0.01, h - 0.004, h + 0.012 * self.chance.uniform(0.4, 1.3), top, inner=0.02)
+
+
 def scree(points, m='chips', salt=0, low=0.008, high=0.03):
     """Loose chips and small stones at [(x, y, z), ...]."""
     st = Stones((m,), f'scree{salt}{len(points)}')
@@ -237,6 +297,42 @@ def stock(x, y, n=6, size=(0.19, 0.13, 0.1), tones=CORE, salt=0, rows=3, two=Tru
     if two:
         for px, py, h in spots[:: 3][: max(1, n // 4)]:
             st.block(px + 0.02, py + 0.01, z + h + 0.004, size[0] * 0.85, size[1] * 0.9, size[2] * 0.8, c.gauss(0, 9), 0.005)
+    st.lay()
+
+
+def pots(points, tones=('pot', 'potpale'), size=0.075, salt=0):
+    """Rough jars by the hundred, each its own size, some fallen over: points [(x, y), ...]."""
+    prof, n = ((0.10, 0), (0.24, 0.3), (0.27, 0.62), (0.19, 0.86), (0.15, 0.95), (0.2, 1.0)), 8
+    chance, lots = rng(f'pots{salt}'), {}
+    ring = [(math.cos(math.tau * k / n), math.sin(math.tau * k / n)) for k in range(n)]
+    for x, y in points:
+        s, lying = size * chance.uniform(0.75, 1.25), chance.random() < 0.3
+        a = chance.uniform(0, math.tau)
+        ca, sa = math.cos(a), math.sin(a)
+        v = []
+        for r, h in prof:
+            for c, q in ring:
+                u, w, t = r * c * s, r * q * s, h * s
+                if lying:
+                    u, t = t, 0.2 * s + u * 0.8
+                v.append((x + u * ca - w * sa, y + u * sa + w * ca, max(0.001, t)))
+        lots.setdefault(chance.choice(tones), []).append(v)
+    m = len(prof)
+    f = np.array([(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(m - 1) for k in range(n)])
+    for tone, lot in lots.items():
+        p = np.asarray(lot, float).reshape(-1, 3)
+        flesh.cloud(p, (f[None] + (np.arange(len(lot)) * m * n)[:, None, None]).reshape(-1, 4), tone, True, name='pots')
+
+
+def drying(x, y, nx, ny, step=(0.082, 0.05), size=(0.066, 0.034, 0.018), tones=('mudplain', 'mud', 'mudfoot'), salt=0):
+    """Bricks fresh from the mould, drying in rows on the ground, a few already taken away."""
+    st = Stones(tones, f'drying{x:.2f}{y:.2f}{salt}')
+    c = st.chance
+    for j in range(ny):
+        gone = c.random() * 0.25
+        for i in range(nx):
+            if c.random() > gone:
+                st.block(x + step[0] * i + c.gauss(0, 0.003), y + step[1] * j + c.gauss(0, 0.003), 0, *size, c.gauss(0, 3), 0.002, 'mudwet' if j >= ny - 2 else None)
     st.lay()
 
 
@@ -306,8 +402,8 @@ def terrain(x0, y0, x1, y1, height, tone, step=0.09):
     xs, ys = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
     gx, gy = np.meshgrid(xs, ys)
     z = height(gx, gy)
-    z[0, :] = z[-1, :] = 0
-    z[:, 0] = z[:, -1] = 0
+    z[0, :] = z[-1, :] = 0.003
+    z[:, 0] = z[:, -1] = 0.003
     p = np.stack([gx, gy, z], -1).reshape(-1, 3)
     i, j = np.meshgrid(np.arange(nx), np.arange(ny))
     a = (j * (nx + 1) + i).ravel()

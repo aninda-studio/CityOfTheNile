@@ -82,32 +82,180 @@ All figures are **reckoned** from 1.1; they are good to about a third up or down
 
 ## 2. Cards
 
-### Mayor (*haty-a*), m7-m8
+**How to use a card.** *Body* = the body name of "Contract 2" (living-town.md). *Mark* = the one thing that tells the figure at 20 to 60 pixels. Hours are left out where day-and-year.md has them. A step without a source number is a [guess] that joins two known facts.
+**Two rules for all cards.** Tomb pictures never show the owner beside his betters or his equals, and they show too few clothes and sandals [16]. The tallest figure in a picture is the most important man, not the tallest man: in the game all grown people are of one height.
 
-- **Known from:** Paheri, mayor of Nekheb and Iunyt, scribe of the grain accounts, chief of the priests of Nekhbet, exactly m8 [9]. Most mayors were also chief of the priests of their town [9].
-- **From the air:** loincloth under a thin long tunic, broad collar, armlets, staff in the left hand, folded cloth in the right [9].
-- **With him:** three attendants with bags, napkins, sandals and stool; a groom holds the chariot and pair at the edge of the field, reins and the master's bow in one hand, whip in the other [9].
-- **Day:** 1 walks the fields while ploughs, sowers and reapers work; the ploughmen warn each other that he "is standing and looking on" and hurry. 2 sits on a stool in the pasture and himself writes down the cattle driven past in four rows. 3 sits with staff and baton while gold rings are weighed; the four who bring them stand; one who fell short gets the stick. 4 goes to the quay, where sacks are carried up the plank. 5 leans on his staff to watch the bird net and the fishermen. 6 sits with his wife under a rush-roofed arbour while three men bring grapes, pomegranates and lotus [9].
+### 2.1 The top: seen rarely
+
+#### The king (*nesu*), m3-m8. In m2 the ruler of the town
+
+- **Known from:** the maceheads and palette of the first kings, Nekhen (m3) [45] SEEN; an official's story of a king's visit to a building site, c. 2450 BC [24, §§ 242-248]; the landing of a king at his own city, Heracleopolis (m6) [24, § 401]; the feast procession at Deir el-Bahari (exactly m8) [27] SEEN.
+- **How often:** m2: he lives in the town and may be met on foot [7, inferred]. m3-m8: never lives there. Once at the founding and once at the finishing of the great work, else at most once in several years [guess].
+- **How he comes:**
+  - m3: **on foot**, white cone crown, bull's tail at the belt, a hoe in both hands, to open a canal; before him a man with a basket for the earth and men with standards on poles, behind him two men with leaf-shaped fans on poles taller than he is [45] SEEN. Or seated under a canopy on a stand of nine steps, two fan-bearers below, long-haired high official, sandal-bearer and three guards with long staves behind [45].
+  - m4-m6: by ship, then **in a chair carried on poles**: his throne is set on a carrying frame [35].
+  - m7: by ship, then on foot in the procession; "all the people were following him" [24, §§ 498-506].
+  - m8: on the state ship, and "in his chariot" abroad [25, § 7]. In the shore procession his lion-legged throne is carried **empty** by bearers in four ranks, with two or three leaf-shaped fans on long poles behind it [27] SEEN.
+- **Mark:** the tall crown, the tail, fans behind, an empty ring of about 3 m round him that only fan-bearers and the sandal-bearer enter [guess on the 3 m]. Body: `noble`, with a crown of its own.
+- **Day of a visit:** 1 The herald and his men come first, make the lodging ready and bring people to their places by rank [25, §§ 763-771]. 2 Ships land at the **dock**; soldiers and standard-bearers step off first [27, inferred]. 3 The head of the town and his officials fall on their bellies at the landing place; common people stand far back, "women mingled with men, old men and children", and shout for joy [24, § 401]. 4 He is led to the **great work**; the overseer explains; the royal children and courtiers look at it and praise it [24, §§ 242-248]. 5 He offers at the **temple**. 6 He gives gold, bread and beer to the overseer before all the officials [29]. 7 He goes back on board; the town eats and drinks.
+- **Orders:** all. **Obeys:** no one; he bows only to a god.
+
+#### The queen and the king's children, m4-m8
+
+- **Known from:** the carrying chair of Queen Hetep-heres, mother of Khufu (m4-m5) [30]; an encyclopedia article on queens [21]; prince Wadjmose on his tutor's lap, Nekheb (exactly m8) [9].
+- **From the air:** *queen:* long white dress; a cap in the shape of a vulture: king's mothers from m5, wives from m6; two tall feathers on it in m8 [21]; walks behind the king, never beside him, shaking a rattle (sistrum); from m8 with a fly-whisk [21]. *Prince or princess:* naked, a charm at the neck, one thick lock on the right side of the head [9]. Bodies: `lady`, `boy`, `girl`.
+- **Her chair (m4-m5):** seat with foot-rest 99 cm long and 53 cm wide, back 52 cm above the poles, poles about 2.07 m; wood cased in gold, pole ends like palm heads [30]. So she sits low with her feet before her; with poles so short, four bearers, two before and two behind [30, inferred].
+- **With her:** in m8 nurses, tutors and a woman with a fan; the child sits on the tutor's lap while he receives gifts [9]. Nurses and tutors are people of rank; Paheri's own nurses sit among his kinswomen at the feast [9].
+- **Day:** only on the days of the king's visit, one step behind him: 1 leaves the ship after him; 2 follows to the temple, rattle in hand; 3 sits under an awning; 4 goes back on board [guess].
+- **Obey:** the king. **Live** in their own palace or apartments, never in the town [21].
+
+#### Vizier (*tjaty*), m4-m8
+
+- **Known from:** the tombs and "Duties" of the viziers Useramun and Rekhmire (m8 and just after) [10] [11]; an inscription of a vizier at the head of a quarry army, c. 1990 BC [24, §§ 442-453].
+- **From the air:** a long robe held by a cord round the neck [12]; Mark: the only man in a robe from the armpits to the ankles, with a crowd about him. Body: `official` with a high skirt.
+- **With him:** up to forty attendants in the workshops; twenty scribes and twenty elders in the hall [11].
+- **Day (m8):** 1 early in the morning walks out with only a few servants and scribes to hear the poor [11]. 2 greets the king, while the treasurer waits at the north pillar of the gate; both say all is well, and the palace gates are opened [10]. 3 sits in his hall on a stool with a mat under his feet and a staff at his arm; the overseer of the interior on his right, the manager of access on his left, scribes in line [10]. 4 hears people one after another; a lower never before a higher; the disorderly are seized by his messengers [10]. 5 receives the dues, sees the workshops, goes to the building site [11].
+- **Missions:** m8: he lives in Waset, so he may be seen any morning. m4-m7: he comes to the great work, by ship, a few times a year [guess]. In m7 "the great come bowing down" to him "and the whole land, prone upon the belly" [24, § 445].
+- **Orders:** mayors, overseers of works, courts, army and navy. **Obeys:** the king.
+
+#### Treasurer and king's envoy, m4-m8
+
+- **Known from:** the envoy to Punt at Deir el-Bahari (exactly m8) [25, §§ 246-262]; Ikhernofret, chief treasurer, sent up-river by Senusret III to restore a temple (m7) [24, §§ 661-670]; treasurers at the head of quarry parties [24, §§ 442-453].
+- **From the air:** long skirt or stiff kilt, short wig, tall staff, seal on a cord. He walks **alone in front**, an officer and a short column of soldiers behind him [25, § 254]. Body: `official`.
+- **Day:** 1 comes by ship with a written order of the king. 2 goes with the town's head to the **expedition office** or the **temple**, where the order is read out. 3 abroad: has a tent put up on the shore, sets out bread, beer, wine, meat and fruit for the foreign chiefs, and beads, axes and daggers to barter [25, §§ 254-260]. 4 stands before his tent while the goods are brought and listed [25, §§ 259-262]. 5 at home: sees metal weighed out to the workshop and weighed back [11].
+- **Orders:** ship's captains, soldiers, scribes, craftsmen of the errand. **Obeys:** king and vizier. **How many:** one, while the errand lasts.
+
+### 2.2 Heads of a town or district
+
+#### Village head (*heqa niwt*, "ruler of the place"), m3-m6; the chief of a hamlet in m2
+
+- **Known from:** the Gebelein papyri (just after m5) [17]; tomb pictures of village heads led in to give account [1, inferred].
+- **From the air:** a better-off farmer: clean short wrap, a staff as high as his shoulder, grey hair; no chair, no fan, no sandals. Mark: the staff, and that people stop to talk to him. Body: `elder`, in m2 `early-elder`.
+- **With him:** one grown son or a boy; in m4-m5 now and then a scribe of the crown [17, inferred].
+- **Day:** 1 at first light stands at the lane end while the called-up men gather. 2 walks along the field **dikes**. 3 meets the crown's scribe at the **granary** or the quay: he answers for the dues and the men of the village [17]. 4 sits with two or three elders in the shade by the **town centre** and settles a quarrel. 5 goes home on foot.
+- **Orders:** farmers, called-up men. **Obeys:** the crown's scribe, the overseer of works, later the governor. Before them he comes bowing; if the dues are short he may be held by the neck (people-and-places.md 3.6).
+- **How many:** one. He is a rich peasant: a yoke of oxen, a plough and donkeys of his own [17].
+
+#### District governor (*nomarch*, "great chief of the district"), m6
+
+- **Known from:** the tombs of Siut: Tefibi, Kheti I and Kheti II [24, §§ 393-413]; Ankhtifi at Moalla [41] [42].
+- **From the air:** stiff wide kilt, short wig, collar, long staff; soldiers before and behind him. Mark: the only man in the town with a guard of spearmen and archers. Body: `noble`.
+- **With him:** 4-10 soldiers, a scribe, the steward, a servant with sandals, a son [guess on the numbers]. Ankhtifi raised his army from his own town and kept his father as adviser [41].
+- **Day:** 1 comes out to the crowd at the door of the **town centre** and hears widows first: he has an "open face to the widow" [24, § 395]. 2 goes to the **granary**: grain is measured out to each house; "I allowed the citizen to carry away for himself grain; and his wife, the widow and her son" [24, § 408]. 3 has a **canal** cleared and stands on its bank [24, § 407]. 4 looks over his soldiers and boats at the **dock** [24, § 410]. 5 offers at the **temple**: he is also chief of its priests [24, § 395]. 6 At night his patrol walks the road: "he who slept on the road gave me praise … the fear of my soldier was his protection" [24, § 395].
+- **Orders:** everybody in the district. **Obeys:** the king in name; in fact himself [41, inferred].
+- **Truth of the boasts:** such tomb texts flatter their owner; the need behind them was real, its size is disputed [42].
+
+#### Mayor (*haty-a*), m7-m8
+
+- **Known from:** Paheri, mayor of Nekheb and Iunyt, scribe of the grain accounts, chief of the priests of Nekhbet, exactly m8 [9]; the governor Khnumhotep II, exactly m7 [28] SEEN. Most mayors were also chief of the priests of their town [9].
+- **From the air, m8:** loincloth under a thin long tunic, broad collar, armlets, staff in the left hand, folded cloth in the right [9]. **m7:** hair to the shoulder, stiff pointed kilt over a thin skirt to the calf, sandals, a staff as tall as himself held out in front, a folded cloth in the other hand; three dogs at his feet [28, pls XXX-XXXI] SEEN. Body: `noble` (m7), `official` (m8).
+- **With him, m8:** three attendants with bags, napkins, sandals and stool; a groom holds the chariot and pair at the edge of the field, reins and the master's bow in one hand, whip in the other [9]. **m7:** one man close behind with a stick on his shoulder; two rows of about eight household officers each stand facing him, one hand on the opposite shoulder, the other arm hanging [28] SEEN.
+- **Day (m8):** 1 walks the fields while ploughs, sowers and reapers work; the ploughmen warn each other that he "is standing and looking on" and hurry. 2 sits on a stool in the pasture and himself writes down the cattle driven past in four rows. 3 sits with staff and baton while gold rings are weighed; the four who bring them stand; one who fell short gets the stick. 4 goes to the quay, where sacks are carried up the plank. 5 leans on his staff to watch the bird net and the fishermen. 6 sits with his wife under a rush-roofed arbour while three men bring grapes, pomegranates and lotus [9].
+- **m7 also:** receives strangers from the desert, led in by a royal scribe with a written board and the overseer of huntsmen [28] SEEN; "there was no widow whom I oppressed, no peasant whom I repulsed … I did not exalt the great above the small" [24, § 523].
 - **Orders:** scribes, overseers, field hands, herdsmen, porters. **Obeys:** the vizier; in m8 he answers for ploughing and harvest [10].
 
-### Vizier (*tjaty*), m4-m8
+#### Overseer of works (*imy-ra kat*), m3-m8
 
-- **Day (m8):** 1 early in the morning walks out with only a few servants and scribes to hear the poor [11]. 2 greets the king, while the treasurer waits at the north pillar of the gate; both say all is well, and the palace gates are opened [10]. 3 sits in his hall on a stool with a mat under his feet and a staff at his arm; the overseer of the interior on his right, the manager of access on his left, scribes in line [10]. 4 hears people one after another; a lower never before a higher; the disorderly are seized by his messengers [10]. 5 receives the dues, sees the workshops, goes to the building site [11].
-- **From the air:** a long robe held by a cord round the neck [12].
-- **With him:** up to forty attendants in the workshops; twenty scribes and twenty elders in the hall [11].
+- **Known from:** Nekhebu, who rose from common builder to king's architect (between m5 and m6) [29]; Ineni, who built for Thutmose I (just before m8) [25, §§ 99-106].
+- **How one becomes it:** common builder, inspector, overseer of builders, head of a guild, king's builder and architect. As a youth he carried his brother's scribe's palette, then his measuring rod, then walked beside him [29].
+- **From the air:** long skirt or stiff kilt, staff, a papyrus roll or cord in the hand; a boy behind him with palette and measuring rod [29]. Mark: he stands still while the whole site moves. Body: `official`.
+- **Day:** 1 stands at the ramp or gang road when the gangs come on. 2 walks round the **great work** with one scribe and one boy; measures with rod and cord. 3 speaks with the head workmen of each gang. 4 goes to the **quarry** landing or **dock** to see blocks arrive. 5 at the Residence reports what is done; the king praises him before the officials and gives gold, bread and beer [29]. 6 at a royal tomb (m8) he inspects "alone, no one seeing, no one hearing" [25, § 106].
+- **How he treats men:** "never did I beat any man so that he fell"; gave clothing, bread and beer to the naked and hungry [29, shortened].
+- **Orders:** head workmen, scribes of the work, boat captains of the stone. **Obeys:** the vizier. **How many:** one for each great work.
 
-### Captive of war, m8
+### 2.3 Arms and keys
 
-- "Captives brought by his Majesty" dig clay, carry water, mould and carry bricks for the temple of Amun; the overseer sits on a brick with a stick: "The stick is in my hand, be not idle!" [11].
-- They were lodged in a state prison; some worked in fields, some became house servants; wives and children of chiefs were kept near the temple [11].
+#### Army officer (*imy-ra mesha* and lower), m3-m8
 
-## 3. How the ranks met
+- **Known from:** Weni (between m5 and m6) [24, §§ 311-313]; the officer behind the king's envoy at Punt (exactly m8) [47, pl. LXIX] SEEN; Ahmose son of Abana, chief of sailors (just before m8) [25, § 7].
+- **From the air:** a soldier with a longer kilt and a baton; he walks a pace in front of the file. At Punt he carries bow and axe but no shield, while his men have shields [47] SEEN. Body: `official` (m4-m7), `guard` (m8).
+- **With him:** eight soldiers in one file (m8) [47] [48]; a groom when he has a chariot (m8 only).
+- **Day:** 1 counts his men before the **guard post** at first light. 2 sends the patrol out, two by two. 3 walks to the **dock** and asks who has landed. 4 reports to the mayor or governor, standing, and does not sit [14, inferred]. 5 drills or wrestles with the men before noon (day-and-year.md 6.3). 6 sees the gate closed at dusk.
+- **On the march:** each count, high priest or caravan leader leads the men of his own town; nobody may take bread, sandals or a goat from anyone on the road [24, § 312].
+- **Orders:** soldiers, called-up men. **Obeys:** governor or mayor; in m8 the vizier [10].
 
-- **Kissing the ground** was the normal sign of deep respect to the king and to anyone far above one [13]. Form: on the knees, bent as low as possible; then, still kneeling, hands raised [13] (m8).
-- **Forehead to the ground with one arm bent** before a noble, c. 2000 BC [13].
-- **Barefoot** before a better: "the great ones entered before me barefoot" [13] (c. 2000 BC).
-- **The vizier's messengers do not bow** to an official; they speak standing [10].
+#### Soldier, m2-m8
 
+- **Known from:** Deir el-Bahari (exactly m8) [27, pls CXXV-CXXVI] [47, pl. LXIX] SEEN; dress and arms by age in people-animals.md, "guards".
+- **From the air:** short wrap with a long hanging end; **m8** a shield from shoulder to hip, round above, a spear upright over it, an axe in the other hand [47] SEEN. m6-m7 cowhide shield, crossed white bands. m3 a man-high staff and nothing else [45]. Body: `guard`.
+- **Company:** never alone on duty: twos on patrol, files of five to eight [46] [47]. Off duty he is one of the neighbours: he has a plot of land, wife and children [18].
+- **Day:** 1 roll at the **guard post**. 2 two men to the gate, two on the road along the desert edge, the rest rest in the shade. 3 bread, beer and water are brought by women and boys from the village, on foot and by donkey; a scribe checks them [46] SEEN. 4 change of watch at noon. 5 mends his gear, plays draughts. 6 one stands on the roof or at the door all night.
+- **At a feast (m8):** runs in ranks with axe and green branch, shouting "Let us rejoice" [27] SEEN. When the king has passed he sits down and eats.
+- **Obeys:** the officer. **Is feared** by common people and must not be: a good governor boasts that his soldiers rob nobody [24, §§ 312, 395].
+
+#### Nubian archer (m4-m7) and Medjay (m7-m8)
+
+- **Two different things.** *m4-m7:* men from Nubia who serve with the bow: in Weni's army (after m5) come Nubians of Irthet, Medja, Yam, Wawat and Kau [24, § 311]. *Just before m8 on:* **Medjay** becomes the name of a kind of policeman. Under Thutmose III there is a police captain at Koptos [25, § 774]; about 1100 BC seven Medjay and two chiefs live in the quarter west of Thebes, nine houses of 179 [5].
+- **Known from:** the C-Group cemetery at Nekhen itself (m7) [33]; the Pan-Grave cemetery there (just before m8) [34]; Mahu, chief of police at Amarna (c. 1340 BC, 130 years after m8) [46] SEEN.
+- **From the air, m7:** leather loincloth and a beaded sash, sandals; the women in leather skirts of coloured panels; tattoos, beads [33]. **Just before m8:** tall men, 171-180 cm, bows; red-dyed leather with tassels, fringed kilt, armlets of shell plaques [34]. **Police at Amarna:** dressed as Egyptians in short kilts, some with a pointed flap, bare-headed, a baton over the shoulder [46] SEEN. Mark: the bow; a red or fringed kilt. Body: `guard`, browner.
+- **They are neighbours, not captives:** the Nubians of Nekhen lived there for several generations, more women than men in the graves; no sign of slaves or prisoners [33].
+- **Day of the police (after m8, the only full picture)** [46] SEEN: 1 at dawn the chief comes out of his house, leans on his staff by a fire-basin, and hears the report. 2 six men come running with batons; he drives off by chariot. 3 caught men are led in with wooden cuffs on their wrists to the vizier, who stands with his officials before a gate. 4 on other days he collects stores and weapons for the watch-houses. 5 villagers bring the day's food to the watch-house, three floors: food below, a sentry with shield and spear in the middle, arms on top. 6 at a royal visit fifteen men run before and behind the chariot; each sentry bows as it passes.
+- **Obeys:** mayor of the west bank or vizier [25, § 927] [46].
+
+#### Gate guard, watchman and estate policeman (*sa-per*), m2-m8
+
+- **Known from:** Inkaf and Tjenti, policemen at Giza (m5) (who-they-were.md 2.1; people-and-places.md 5.9); three men with staves behind the first kings (m3) [45].
+- **From the air:** plain short wrap, a stick as high as his shoulder, sits on his heels or on a block beside the gate; in m4-m6 he may lead a baboon or a dog. Mark: he is at the same spot all day. Body: `elder` or `guard`.
+- **Day:** 1 opens the store or the gate; the opening is reported [10]. 2 asks each stranger his name and errand. 3 dozes at noon. 4 leads a thief by the arm to the **court** (told, not shown at length). 5 closes and seals the door; the closing is reported [10].
+- **Obeys:** steward or mayor. **How many:** one at each great gate, store and temple.
+
+### 2.4 The temple
+
+#### High priest (*hem-netjer tepy*, "first servant of the god"), m4-m8
+
+- **Known from:** Hepzefi of Siut and his ten temple officers (m7) [24, §§ 535-593]; the feast at Deir el-Bahari (m8) [27] SEEN; Paheri (m8) [9].
+- **Who he is:** in m6 the district governor himself [24, § 395]; in m7-m8 in a country town mostly the mayor [9] [24, § 549]. A full-time high priest is right only for the great temple of Amun in m8.
+- **From the air:** shaven head; long white kilt to the shin, a wide sash; walks behind the god's boat and in front of all other priests. Mark: shaven **and** staffed **and** followed. Body: `priest`; as mayor he wears his mayor's dress outside the temple.
+- **His officers, one of each (m7):** announcer, master of secret things, keeper of the wardrobe, overseer of the storehouse, keeper of the wide hall, overseer of the house of the ka, scribe of the temple, scribe of the altar, lector priest. He takes four parts of the income, each of them two [24, §§ 550-551]. "I am a priest's son, like each one of you" [24, § 552].
+- **Day:** 1 washes in the temple lake or from jars. 2 opens the shrine at dawn. 3 hears the scribe of the temple on bread, beer and cattle that came in. 4 sees the offering laid; the bread goes back to the priests as pay. 5 on a feast day walks with the god to the **dock** and back. 6 evening rite; seals the door.
+- **Obeys:** the king and, in m8, the vizier.
+
+#### Lector priest (*khery-heb*, "he who holds the book"), m4-m8
+
+- **Known from:** the reading priest in the feast procession (exactly m8) [27, pls CXXV-CXXVI] SEEN; Weshptah's story, where the king has a case of writings fetched for the sick man (after m5) [24, §§ 242-248].
+- **From the air:** a white sash slanting over the bare chest, an open roll held in both hands; walks in front of the bier or beside the altar (people-animals.md, "priestWork"). Body: `priest`; the only one who reads aloud standing.
+- **Day:** 1 reads the rite at the **temple**. 2 is sent for: a sick child, a birth, a stinging; he reads a spell while the physician works [24, § 246, inferred]. 3 leads a burial to the **cemetery**. 4 stretches the cord when a temple is founded (m7) [24, §§ 498-506].
+- **How many:** one, m4-m7; two or three in m8. **Company:** alone, or a boy with his box of rolls.
+
+#### Plain priest (*wab*, "the pure one"), m3-m8
+
+- **Known from:** the town register: 41 houses of 179 [5]; smallholders' lists: 12 plots in 100 [18]; Hepzefi's contracts, where each priest brings a white loaf and walks behind the statue with a light on New Year's night [24, §§ 555-556].
+- **From the air:** on duty shaven, white kilt, barefoot; off duty a farmer or craftsman with cropped hair. Body: `priest` on duty; `man` off duty.
+- **Company:** in files of two, four or eight under the pole of the god's boat; else one of a gang that serves one month in turn (day-and-year.md 1.12).
+- **Day on duty:** day-and-year.md 1.12. **Day off duty:** his own field, bench or boat; a few men a town have no other trade [guess].
+- **At night, m7:** hour-priests watch the stars; a file with lamps on New Year's night [24, §§ 555-556, inferred].
+
+#### Priestess and chantress (*hemet-netjer*; from m8 *shemayt*, "singer of Amun"), m4-m8
+
+- **Known from:** who-they-were.md 2.1; the singers of the New Kingdom, nearly all of them women [49]; queens as chantresses who soothe the god with rattle and song [21].
+- **From the air:** m4-m7: white sheath, long hair, bead collar. m8: long pleated dress, wig, rattle (sistrum) in one hand, a bead collar with a long weight in the other. Mark: the raised rattle, the step in time. Body: `lady`.
+- **Company:** four to twelve women in a double file behind the priests [guess on the number]; at home she is the wife of a scribe, priest or craftsman.
+- **Day:** 1 own house: gives out grain and flax, sees the loom. 2 on feast days to the **temple** gate by mid-morning. 3 sings and shakes the rattle while the god is carried out. 4 walks beside the boat to the **dock**. 5 eats with the others in the court; home by dusk.
+
+### 2.5 Pen and healing
+
+#### Scribe (*sesh*), m3-m8
+
+- **Known from:** people-animals.md, "scribeWork"; his hours: day-and-year.md 1.11. One house in fourteen in a town of offices (m8) [5]; not more than one person in a hundred can read [31].
+- **Ranks among them:** scribe of the granary, of the temple, of the altar, of the army, of the cattle [24, § 550] [5]; the village scribe may read poorly and is still the first man of the lane [32].
+- **From the air:** the cleanest white kilt in the crowd, a roll or palette under the arm; **always beside something that is being counted**. m7: long skirt to the shin and hair to the shoulder; four sit in a row on the ground to judge or count [28, pl. XXX] SEEN. Body: `official`; young ones `man`.
+- **Company:** a boy with box and water; two scribes count the same heap and compare [inferred from 28].
+- **Who comes to him:** people who cannot write ask him or a friend for a letter [31]: they squat before him, speak, and he writes.
+- **Orders:** measurers, donkey drivers, porters. **Obeys:** steward, overseer or mayor; he stands when they come. "There is no calling that is without a director except the scribe" [39, pp. 67-72] is the boast of a school text.
+
+#### Pupil, m4-m8
+
+- **Known from:** an encyclopedia article on schooling [50]; the school text of Khety (m7) [39, pp. 67-72].
+- **From the air:** a boy of 5 to 14, naked or in a short wrap, side lock, a white board or potsherd in his lap. Three to six of them sit before one man in the shade, out of doors [50]. Body: `boy`.
+- **Day:** 1 walks to the **school** or to the scribes' house with a bag. 2 chants the lines aloud. 3 copies them on sherds. 4 mother or servant brings bread and beer at noon; then the boys run off shouting (people-and-places.md 3.6). 5 later follows his father or master with palette and rod: that is the second half of his schooling, "under the arm of" one man [50] [29].
+- **How many:** in 500 people 1 before m7, 4 or 5 in m7-m8 [guess].
+
+#### Physician (*sunu*), m4-m8
+
+- **Known from:** Nenekhsekhmet, chief physician, who asks the king for a tomb door (after m5) [24, §§ 238-240]; the chief physicians called with the lector priests to Weshptah [24, §§ 242-248]; one house in 179 in the register [5].
+- **From the air:** like a scribe, with a small chest or a bag on a strap and no staff; behind him the person who fetched him, walking fast. Mark: the chest; everybody makes way. Body: `official`.
+- **He goes to the sick.** 1 is fetched from his door, by a child or a servant. 2 kneels beside the mat in the front room or in the shade; a lector priest or a neighbour woman beside him. 3 mixes and grinds at home in the afternoon. 4 walks round the great work once a day: cuts, crushed fingers, broken arms, splints [who-they-were.md 1.5, inferred]. 5 is paid in bread, a jar, cloth.
+- **How many:** one, and only in a town with a court or a great work; for all others there is a neighbour with a remedy.
 
 ## Sources
 
@@ -157,6 +305,12 @@ All opened 25 December 2026 and read at the places named. PRB = peer-reviewed ar
 42. L. Coulon, "Famine", *UCLA Encyclopedia of Egyptology*, 2008, https://journalpub.escholarship.org/nelc_uee/article/3947/galley/2523/download. PRB.
 43. E. Meyer-Dietrich, "Dance", *UCLA Encyclopedia of Egyptology*, 2009, https://journalpub.escholarship.org/nelc_uee/article/3971/galley/2547/download. PRB.
 44. C. Riggs, "Body", *UCLA Encyclopedia of Egyptology*, 2010, https://journalpub.escholarship.org/nelc_uee/article/4001/galley/2577/download. PRB.
+45. J. E. Quibell, with notes by W. M. F. Petrie, *Hierakonpolis* I, Egyptian Research Account, London, 1900, pp. 8-10, pls XXVI-XXIX, https://archive.org/details/hierakonpolis-part-i. Dig report (m3; pls XXVIC and XXIX seen, the drawing XXVIB is missing in this copy, its description read).
+46. N. de G. Davies, *The Rock Tombs of El Amarna* IV: *Tombs of Penthu, Mahu and Others*, Egypt Exploration Fund, London, 1906, pp. 12-18, pls XVII-XXVI, https://archive.org/details/rocktombsofelama16davi. TOMB (c. 1340 BC, after m8).
+47. E. Naville, *The Temple of Deir el Bahari* III, Egypt Exploration Fund, London, 1898, plates LXIX-LXXIX (Punt), https://archive.org/details/the-temple-of-deir-el-bahari-pt.-3. TOMB (temple; exactly m8).
+48. E. Naville, *The Temple of Deir el Bahari: Introductory Memoir*, Egypt Exploration Fund, London, 1894, pp. 22-25, https://archive.org/details/deirelbahari0000edou. TOMB (temple; exactly m8; its judgements on foreign peoples are of its time and are not repeated).
+49. D. Sweeney, "Sex and Gender", *UCLA Encyclopedia of Egyptology*, 2011, https://journalpub.escholarship.org/nelc_uee/article/4013/galley/2590/download. PRB.
+50. N. Lazaridis, "Education and Apprenticeship", *UCLA Encyclopedia of Egyptology*, 2010, https://journalpub.escholarship.org/nelc_uee/article/3998/galley/2574/download. PRB.
 
 ## Not found
 

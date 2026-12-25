@@ -84,6 +84,8 @@ export class Being {
   door: Door | null = null;
   doorOf: Building | null = null;
   enter: Door | null = null;
+  /** The way it faces while it stays, if the place asks for one. */
+  face: number | null = null;
   /** What it walks with when it bears something: `head`, `shoulder`, `pole2`. */
   bearing = '';
   /** Where it will stand or stands: nobody else chooses this spot. */
@@ -111,7 +113,9 @@ export class Being {
   squeeze = 0;
   turning = 0;
   trodden = -1;
+  /** Ground covered since it last left a mark, and the seconds since its needs and fears were last looked at. */
   since = 0;
+  sinceLook = 0;
   flightTime = 0;
   coming = false;
   readonly rank: number;
@@ -198,6 +202,13 @@ export class Being {
     // Two ways of walking go on in step with each other; everything else begins at its beginning.
     if (!(act.stride > 0 && this.from.stride > 0)) this.phase = act.once ? 0 : scatter(this.seed, 6, act.at);
     this.act = act;
+  }
+
+  /** Whether its body can do an act. Those who have no body yet can do everything. */
+  can(act: string, ids: Ids): boolean {
+    if (!this.body || this.body.acts[act]) return true;
+    for (const name of this.kind.bodies) if (ids.able(name, act)) return true;
+    return false;
   }
 
   /** The body that is seen while it does an act: the same one as long as it can do it. */

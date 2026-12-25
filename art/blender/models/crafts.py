@@ -13,13 +13,14 @@ from nile.shapes import ball, box, cylinder, heap, lathe, mesh, rod, sheet, terr
 OWN = {
     'potwet': dict(base='#6b5a4b', shade='#554638', light='#806d5b', bump=0.2, rough=0.6),
     'potdry': dict(base='#a18f79', shade='#8a7862', light='#b5a48d', bump=0.2),
-    'potred': dict(base='#a4694d', shade='#844f38', light='#bb8265', bump=0.2, rough=0.8),
+    'potred': dict(base='#9c664b', shade='#7d4c37', light='#b48062', bump=0.2, rough=0.8),
     'potbuff': dict(base='#c4a581', shade='#a98a66', light='#d6bc9a', bump=0.2, rough=0.8),
     'ash': dict(base='#8b8379', shade='#6d655c', light='#a59d92', bump=0.8),
     'clayheap': dict(base='#665748', shade='#564839', light='#786754', bump=0.6, rough=0.7),
     'straw': dict(base='#c3ac7c', shade='#a48c5d', light='#d6c39a', bump=0.6, fibre='x'),
     'stalkgreen': dict(base='#77854e', shade='#5c6a39', light='#919d66', bump=0.2, fibre='y'),
     'stalkdry': dict(base='#a39c68', shade='#857d4c', light='#bab484', bump=0.3, fibre='y'),
+    'linenold': dict(base='#d9cdb2', shade='#c2b392', light='#e7ddc7', bump=0.15),
     'mouldtop': dict(base='#3a302a', shade='#2b231e', light='#4b3f37', bump=0.3),
     'stalkroot': dict(base='#8a6246', shade='#6c4a34', light='#a57d5c', bump=0.3),
     'pith': dict(base='#e6dfc6', shade='#cfc6a6', light='#f2eddb', bump=0.15),
@@ -31,7 +32,8 @@ OWN = {
 
 
 def own(name):
-    return materials.custom(name, **OWN[name]) if name in OWN else name
+    """A tone of this file (kept under a name of its own: all model files share one table), or the kit's."""
+    return materials.custom('crafts.' + name, **OWN[name]) and 'crafts.' + name if name in OWN else name
 
 
 # ---------------------------------------------------------------- helpers
@@ -320,7 +322,7 @@ def potter():
             turned([(1.47 + 0.068 * i, 1.54, 0.09, 0.95) for i in range(4)] + [(1.33, 1.66, 0.03, 1.0, 90, 70)], over(BEERJAR), 'potred')
         with working():
             person(0.60, 1.44, 'turn', 'e', wear='loin')
-            person(0.5, 1.13, 'squat', 'n', wear='loin')
+            person(0.60, 1.15, 'squat', 250, wear='loin')
             person(1.14, 1.36, 'yoke', 'w', wear='loin')
     else:
         court(0.12, 0.12, 1.76, 1.76, 0.19, 'mud', gate=(0.3, 0.38), sides='es')
@@ -349,7 +351,7 @@ def potter():
         with working():
             person(0.72, 0.99, 'tread', 'w', wear='loin', phase=0.2)
             person(0.94, 1.50, 'turn', 'e', wear='loin')
-            person(1.36, 1.19, 'squat', 'n', wear='loin')
+            person(1.27, 1.21, 'squat', 295, wear='loin')
 
 
 # ---------------------------------------------------------------- weaver
@@ -818,9 +820,16 @@ def goldsmith():
     with fragile():
         for x, h in ((0.62, 0.36), (1.16, 0.35), (1.70, 0.36)):
             rod((x, 1.04, 0), (x, 1.04, h + 0.03), 0.013, 'woodup')
-        rod((0.56, 1.04, 0.355), (1.76, 1.04, 0.355), 0.010, 'wood')
-        for a, b in ((0.58, 1.17), (1.15, 1.74)):
-            sheet([(a, 0.69, 0.47), (b, 0.69, 0.47), (b - 0.01, 1.07, 0.367), (a + 0.01, 1.075, 0.364)], 'linen', 0.005, 14, 0.035, 0.004, 2)
+        rod((0.56, 1.04, 0.345), (1.76, 1.04, 0.345), 0.010, 'wood')
+        # an awning of plain linen: narrow lengths as they came from the loom, none quite like the next, laced to the pole
+        c, x = rng('awning'), 0.57
+        for i in range(5):
+            w = (0.235, 0.21, 0.25, 0.225, 0.24)[i]
+            low = 1.075 + c.uniform(-0.012, 0.03)
+            sheet([(x, 0.69, 0.468), (x + w, 0.69, 0.468), (x + w - 0.002, low, 0.366), (x + 0.004, low + c.uniform(-0.008, 0.008), 0.366)], own('linenold') if i in (1, 4) else 'linen', 0.004, 12, 0.012, 0.0025, 1.5)
+            for t in (0.15, 0.85):
+                rod((x + w * t, 1.02, 0.382), (x + w * t, 1.055, 0.338), 0.004, 'rope', n=4)
+            x += w - 0.004
     with item():
         # the roof of the strong-room: a mat and reeds, nothing that invites a climb
         mat_on_roof(0.5, 0.29, 0.62, 0.26, 0.54)

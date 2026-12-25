@@ -305,8 +305,8 @@ class Body:
         sides = d['sides']
         if level == 'far':
             sides = 3
-            if n > 4:                                       # every second ring will do
-                keep = sorted({0, n - 1, *range(0, n, 2)})
+            if n > 3:                                       # every second ring will do
+                keep = sorted({0, n - 1, *range(2, n, 2)})
                 line, bones, r, wind, n = line[keep], [bones[k] for k in keep], [r[k] for k in keep], [wind[k] for k in keep], len(keep)
         way = np.gradient(line, axis=0)
         way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-12)

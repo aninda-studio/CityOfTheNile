@@ -28,8 +28,8 @@ def tooth(rng, h, w, wrap=True):
 def ink(cover, load, colour, rng, streak, grain):
     """Cover and light of the ink. cover: 0 to 1 by shape. load: how wet the pen was here, 1 full, 0 dry."""
     wet = smooth(0.0, 1.0, load)
-    bite = smooth(-0.16, 0.16, (load * 1.25 + 0.20) - (0.62 * grain + 0.38 * streak))
-    a = cover * bite * (0.62 + 0.36 * wet)
+    bite = smooth(-0.16, 0.16, (load * 1.05 + 0.20) - (0.62 * grain + 0.38 * streak))
+    a = cover * bite * (0.60 + 0.37 * wet) * (1 - 0.16 * (grain - 0.5) * (1.4 - wet))
     full, thin = (BLACK, BLACK_THIN) if colour == 'black' else (RED, RED_THIN)
     t = (1 - wet)[..., None] * 0.8
     return full * (1 - t) + thin * t, a
@@ -72,12 +72,12 @@ def ruled(name, colour, half, dips, upright=False):
         back = np.mod(at - s, mid)
         swell = np.maximum(swell, 0.35 * np.exp(-((back / (1.6 * FINE)) ** 2)))
         load = np.maximum(load, np.exp(-((back / (1.4 * FINE)) ** 2)))
-    load = np.clip(0.10 + 0.90 * load, 0, 1)[m] + 0.055 * along(30)
+    load = np.clip(0.27 + 0.73 * load, 0, 1)[m] + 0.045 * along(30)
     thick = half * FINE * (0.80 + swell[m] + 0.10 * along(24) + 0.07 * along(5)) * (0.86 + 0.14 * load)
     middle = h / 2 + FINE * (0.62 * along(75) + 0.16 * along(12))
     y = np.arange(h)[:, None]
     across = np.abs(y + 0.5 - middle)
-    edge = 0.10 * FINE * noise(rng, h, mid, 1.2 * FINE, 1.6 * FINE)[:, m]
+    edge = (0.17 * FINE * noise(rng, h, mid, 1.0 * FINE, 1.3 * FINE) + 0.22 * FINE * (tooth(rng, h, mid) - 0.5))[:, m]
     # Blunt ends: round, and at the beginning a little thicker.
     start = np.clip((x - 5 * FINE) / (thick + 1e-3), -1, 1)
     stop = np.clip((w - 7 * FINE - x) / (thick * 1.6 + 1e-3), -1, 1)
@@ -128,7 +128,8 @@ def stroke(name, size, colour, strokes, wobble=0.05, seed=None):
         lane = np.sign(side) * dist / FINE
         lanes = noise(rng, 1, 200, 0, 1.2)[0]
         streak = 0.5 + 0.5 * np.tanh(np.interp(lane * 9 + 100, np.arange(200), lanes) + 0.4 * np.interp(way[near], np.arange(0, 4000, 10), noise(rng, 1, 400, 0, 2)[0]))
-        far = thick * (1 + wobble * rough) - dist
+        # Along the rim the ink runs a hair further on some fibres than on others.
+        far = thick * (1 + wobble * rough) - dist + 0.55 * FINE * (0.5 - grain)
         cover = smooth(-0.45 * FINE, 0.45 * FINE, far)
         # Ink stands thicker at the rim of a wet stroke.
         l, a = ink(cover, np.clip(c[near, 3], 0, 1), colour, rng, streak, grain)
@@ -149,11 +150,11 @@ TICKS = {
 
 def make():
     # name: half thickness, where the pen was dipped
-    level = {1: (1.55, [0.0, 0.31, 0.72]), 2: (1.45, [0.12, 0.55]), 3: (1.75, [0.02, 0.24, 0.49, 0.83]), 4: (0.85, [0.05, 0.38, 0.66])}
+    level = {1: (1.55, [0.0, 0.31, 0.72]), 2: (1.45, [0.0, 0.47]), 3: (1.75, [0.0, 0.21, 0.49, 0.83]), 4: (0.85, [0.0, 0.38, 0.66])}
     for k, (half, dips) in level.items():
         for colour in ('black', 'red'):
             ruled(f'line-h{k}-{colour}', colour, half, dips)
-            ruled(f'line-v{k}-{colour}', colour, half, [round((d * 0.87 + 0.06) % 1, 3) for d in dips], upright=True)
+            ruled(f'line-v{k}-{colour}', colour, half, [round(d * 0.87, 3) for d in dips], upright=True)
     for colour in ('black', 'red'):
         for k, way in TICKS.items():
             stroke(f'tick-{k}-{colour}', (40, 40), colour, way, seed=f'tick {k}')

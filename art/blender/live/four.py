@@ -40,7 +40,8 @@ WAYS = dict(
     wrist=62, tip=48,                                                       # how far the fore foot folds back in the air; how far a hoof tips over
     head=0.0, up=14.0, tail=9.0, ear=1.0,                                 # carriage of the head at rest, how far the neck rises on alert, sway of the tail, flick of the ear
     walking=6.0,                                                            # how much lower the neck is carried at a walk than at rest
-    graze=(0.64, 40), drink=(0.66, 52),                                     # where the muzzle goes (x), and how steep the head is held
+    graze=36, drink=46, crane=0.965,                                        # how much steeper the head is held at grass and water; how far the neck is stretched for it
+    prick=0.0,                                                              # upright ears stay up when the face goes down (0 to 1)
     lie=0.455, lean=7.0,                                                    # how far the body sinks to lie, and how far it rolls on to one hip
     call=-24.0, gape=16.0,                                                 # head up for a call, jaw open
 )
@@ -99,15 +100,16 @@ class Four:
         front, high = j['shoulder'][0] - 0.10, 0.985
         # trunk: chest, barrel, loins, rump
         loin = (high + top) / 2 - back                                  # height of the back in its middle
-        b.cone('chest', at((front, high - chest - 0.03)), at((front - 0.22, high - belly - 0.035 - sag * 0.6)), chest * h, belly * h, flat=narrow, part=part)
-        b.cone('chest', at((front - 0.22, high - belly - 0.035 - sag * 0.6)), at((cx, loin - 0.02 - belly - sag)), belly * h, belly * h, flat=narrow * 1.06, part=part)
-        b.cone('root', at((cx, loin - 0.02 - belly - sag)), at((j['hip'][0] + 0.09, top - rump - 0.02)), belly * h, rump * 1.04 * h, flat=narrow * 1.08, part=part)
-        b.cone('root', at((j['hip'][0] + 0.09, top - rump - 0.02)), at((j['hip'][0] - 0.055, top - rump - 0.015)), rump * 1.04 * h, rump * 0.86 * h, flat=0.82, part=part)
+        b.cone('chest', at((front, high - chest - 0.03)), at((front - 0.22, high - belly - 0.022 - sag * 0.6)), chest * h, belly * h, flat=narrow, part=part)
+        b.cone('chest', at((front - 0.22, high - belly - 0.022 - sag * 0.6)), at((cx, loin - 0.02 - belly - sag)), belly * h, belly * h, flat=narrow * 1.06, part=part)
+        b.cone('root', at((cx, loin - 0.02 - belly - sag)), at((j['hip'][0] + 0.09, top - rump - 0.045)), belly * h, rump * 1.04 * h, flat=narrow * 1.08, part=part)
+        b.cone('root', at((j['hip'][0] + 0.09, top - rump - 0.045)), at((j['hip'][0] - 0.055, top - rump - 0.045)), rump * 1.04 * h, rump * 0.86 * h, flat=0.82, part=part)
         # the ridge of the back: withers, loins, hips
-        b.cone('chest', at((front + 0.02, high - wither)), at((front - 0.16, (high * 2 + loin) / 3 - wither)), wither * h, wither * h, flat=0.8, part=part)
-        b.cone('chest', at((front - 0.16, (high * 2 + loin) / 3 - wither)), at((cx, loin - 0.05)), wither * h, 0.05 * h, part=part)
-        b.cone('root', at((cx, loin - 0.05)), at((j['croup'][0], top - 0.052)), 0.05 * h, 0.052 * h, part=part)
-        b.pair('root', at((j['hip'][0] + 0.115, top - 0.055), y=0.10 * rump / 0.165), at((j['hip'][0] - 0.13, top - 0.115), y=0.055), 0.042 * h, 0.040 * h, part=part)
+        broad = 0.075
+        b.cone('chest', at((front + 0.02, high - wither)), at((front - 0.16, (high * 2 + loin) / 3 - broad)), wither * h, broad * h, part=part, soft=0.08 * h)
+        b.cone('chest', at((front - 0.16, (high * 2 + loin) / 3 - broad)), at((cx, loin - broad)), broad * h, broad * h, part=part, soft=0.08 * h)
+        b.cone('root', at((cx, loin - broad)), at((j['croup'][0], top - broad - 0.034)), broad * h, broad * h, part=part, soft=0.08 * h)
+        b.pair('root', at((j['hip'][0] + 0.115, top - 0.092), y=0.098 * rump / 0.165), at((j['hip'][0] - 0.13, top - 0.125), y=0.055), 0.042 * h, 0.040 * h, part=part)
         # neck and head
         b.cone('neck', at('neck', x=-0.03, z=-0.035), at('nape'), neck[0] * h, (neck[0] * 0.38 + neck[1] * 0.62) * h, flat=thin, part=part)
         b.cone('nape', at('nape'), at('poll', x=-0.02, z=-0.02), (neck[0] * 0.38 + neck[1] * 0.62) * h, neck[1] * h, flat=thin * 1.18, part=part, fine=1.5)
@@ -189,8 +191,8 @@ class Four:
 
     # ------------------------------------------------------------ acts
 
-    ALL = dict(stand=(10, 6400), alert=(6, 2600), walk=(12, 0), trot=(10, 0), run=(12, 0), graze=(10, 4200), drink=(8, 3000), lie=(6, 4200), chew=(8, 1900),
-               sleep=(6, 5200), shake=(10, 1100), scratch=(8, 1500), call=(10, 2800), plough=(12, 0), down=(8, 2600), up=(8, 2400), swim=(8, 0), browse=(8, 3600))
+    ALL = dict(stand=(10, 6400), alert=(5, 2600), walk=(12, 0), trot=(10, 0), run=(12, 0), graze=(10, 4200), drink=(8, 3000), lie=(5, 4200), chew=(8, 1900),
+               sleep=(4, 5200), shake=(10, 1100), scratch=(8, 1500), call=(10, 2800), plough=(12, 0), down=(8, 2600), up=(8, 2400), swim=(8, 0), browse=(8, 3600))
     ONCE = ('down', 'up')
 
     def acts(self, names):
@@ -232,11 +234,19 @@ class Four:
         p.level('head', down=head, right=right, over=over)
 
     def muzzle(self, p, x, z, steep, right=0.0, y=0.0, over=0.0):
-        """Brings the muzzle to a place (shares of the height), the head held `steep` degrees steeper than at rest."""
+        """Brings the muzzle to a place (shares of the height), the head held `steep` degrees steeper than at rest. Without `x` it goes as far out as
+        the neck is stretched with ease."""
         m = turning(steep, right, over)
-        goal = np.array([x, y, z]) * self.h - m @ (self.at('nose') - self.rig['head'])
+        face = m @ (self.at('nose') - self.rig['head'])
+        goal = np.array([x or 0.0, y, z]) * self.h - face
+        if x is None:
+            base = p.world('neck')[1]
+            long = np.linalg.norm(self.rig['nape'] - self.rig['neck']) + np.linalg.norm(self.rig['head'] - self.rig['nape'])
+            goal[0] = base[0] + math.sqrt(max(0.0, (self.ways['crane'] * long) ** 2 - (goal[2] - base[2]) ** 2 - (goal[1] - base[1]) ** 2))
         p.reach('neck', 'nape', self.rig['head'], goal, (0.35, 0, 1))
         p.point('head', m)
+        for s in 'RL':
+            p.turn('ear' + s, down=-self.ways['prick'] * steep)               # the ears stay up when the face goes down
 
     def idle(self, p, t, much=1.0):
         """What is never still: ears and tail, each in its own time."""
@@ -336,23 +346,23 @@ class Four:
 
     def do_graze(self, p, t):
         """One forefoot ahead; the mouth goes to and fro over the grass and tears it off with short jerks."""
-        x, steep = self.ways['graze']
+        steep = self.ways['graze']
         side = math.sin(math.tau * t)
         self.bow(p)
         p.turn('root', over=0.7 * side)
         self.plant(p, self.GRAZING, {'footL': 6})
         tear = bump(t, 0.12, 0.10) + bump(t, 0.45, 0.10) + bump(t, 0.78, 0.10)
-        self.muzzle(p, x - 0.022 * tear, 0.012 + 0.020 * tear, steep - 3 * tear, right=11 * side, y=0.085 * side)
+        self.muzzle(p, None, 0.012 + 0.020 * tear, steep - 3 * tear, right=11 * side, y=0.085 * side)
         p.set('jaw', down=9 * (0.5 - 0.5 * wave(t, 0.12, 3)))
         self.idle(p, t, 0.9)
 
     def do_drink(self, p, t):
         """Lips on the water, which lies a little below the feet; the ears go with every swallow."""
-        x, steep = self.ways['drink']
+        steep = self.ways['drink']
         self.bow(p, 7)
         self.plant(p, {'hoofL': (0.08, 0.015), 'hoofR': (0.02, -0.015), 'footL': (-0.05, 0)})
         gulp = wave(t, 0.0, 3)
-        self.muzzle(p, x, -0.012 + 0.004 * gulp, steep + 1.2 * gulp)
+        self.muzzle(p, None, -0.012 + 0.004 * gulp, steep + 1.2 * gulp)
         for s, q in (('R', 1), ('L', -1)):
             p.turn('ear' + s, right=q * 12, down=7 * wave(t, 0.1, 3))
         for k, bone in enumerate(self.tail):
@@ -373,7 +383,7 @@ class Four:
         """Folds the legs under a body that has sunk by the share k; k = 1 lies."""
         w = self.ways
         p.move(z=-w['lie'] * self.h * k)
-        p.turn('root', over=w['lean'] * k).turn('chest', over=-w['lean'] * 0.55 * k)
+        p.turn('root', over=-w['lean'] * k).turn('chest', over=w['lean'] * 0.55 * k)
 
     def lying(self, p, t):
         w, h = self.ways, self.h
@@ -382,19 +392,19 @@ class Four:
         p.turn('chest', down=-0.7 * breath).move(z=0.003 * h * breath)
         for s, q in (('R', 1), ('L', -1)):
             # wrists on the ground before the chest, cannon bones folded back beside it
-            wrist = np.array([self.j['shoulder'][0] + (0.13 if s == 'R' else 0.05), q * (self.w['fore'] + 0.035), 0.035]) * h
+            wrist = np.array([self.j['shoulder'][0] + (0.13 if s == 'R' else 0.05), q * (self.w['fore'] + 0.035), 0.045]) * h
             p.reach('arm' + s, 'fore' + s, self.rig['shin' + s], wrist, (-1, 0.35 * q, 0.2))
             p.level('shin' + s, down=(84 if s == 'R' else 88), right=-q * 8)
             p.level('hoof' + s, down=(108 if s == 'R' else 100), right=-q * 8)
-        # both hind legs lie to the right: the upper one drawn up beside the belly, the lower one under it with its hoof just showing
-        for s, hock, foot, pole in (('R', (-0.40, 0.235, 0.05), (-0.02, 0.235), (1, 0.45, 0.9)), ('L', (-0.36, 0.03, 0.05), (0.02, 0.13), (1, -0.15, 0.25))):
+        # it lies on its left hip, both hind legs to the right: the upper one drawn up beside the belly, the lower one under it
+        for s, hock, foot, pole in (('R', (-0.45, 0.205, 0.05), (-0.10, 0.235), (1, 0.12, 0.35)), ('L', (-0.50, -0.045, 0.045), (-0.17, 0.05), (1, 0.0, -0.6))):
             p.reach('thigh' + s, 'shank' + s, self.rig['cannon' + s], np.array(hock) * h, pole)
             way = np.array([*foot, 0.03]) * h - p.world('cannon' + s)[1]
             turn = math.degrees(math.atan2(way[1], way[0]))
             p.level('cannon' + s, down=-86, right=turn)
             p.level('foot' + s, down=-72, right=turn)
         for k, bone in enumerate(self.tail):
-            p.turn(bone, down=[2, 26, 34, 10][k], over=[10, 14, 8, 6][k])        # the tail lies along the thigh on the ground
+            p.turn(bone, down=[14, 37, 36, 4][k], over=[10, 14, 8, 6][k])        # the tail lies along the thigh on the ground
 
     def do_lie(self, p, t):
         self.lying(p, t)
@@ -438,7 +448,7 @@ class Four:
         long = self.j['shoulder'][0] - self.j['hip'][0]
         tilt = math.degrees(math.atan2((fore - hind) * w['lie'], long))
         p.move(z=-w['lie'] * h * hind)
-        p.turn('root', down=tilt * 0.6, over=w['lean'] * hind).turn('chest', down=tilt * 0.4, over=-w['lean'] * 0.55 * hind)
+        p.turn('root', down=tilt * 0.6, over=-w['lean'] * hind).turn('chest', down=tilt * 0.4, over=w['lean'] * 0.55 * hind)
         for bones, k in ((('armR', 'foreR', 'shinR', 'hoofR', 'armL', 'foreL', 'shinL', 'hoofL'), fore),
                          (('thighR', 'shankR', 'cannonR', 'footR', 'thighL', 'shankL', 'cannonL', 'footL', *self.tail), hind)):
             for bone in bones:

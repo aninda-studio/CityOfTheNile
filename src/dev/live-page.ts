@@ -11,9 +11,9 @@
 // script (scripts/dev/shot-live.mjs) the page offers `window.__liveDev`; `still=1` leaves all to it.
 import 'pixi.js/unsafe-eval';
 import { Container, Sprite, Texture, WebGLRenderer } from 'pixi.js';
-import { Ids } from '../life/ids';
+import { Ids, readCoats } from '../life/ids';
 import type { ActRef, BodyRef, Figure, Life, LifeView, Trace, TraceKind, Weather } from '../life/types';
-import { createRenderer, type Renderer } from '../render';
+import type { Renderer } from '../render';
 import { LIVE_LIST, LiveFiles, LiveLayer } from '../render/live';
 import { scatter } from '../render/live/pack';
 import { Shadows } from '../render/scene/shadows';
@@ -22,7 +22,14 @@ import { makeFixture, type SceneSeason } from './fixture';
 
 const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const query = new URLSearchParams(location.search);
-const ids = new Ids(LIVE_LIST);
+
+/** The coats as the workshop writes them: straight by body, or by body under `kinds`. */
+const COATS = import.meta.glob<Record<string, unknown>>('../art/live-coats.json', {
+  eager: true,
+  import: 'default',
+});
+const coats = COATS['../art/live-coats.json'];
+const ids = new Ids(LIVE_LIST, readCoats(coats?.kinds ?? coats));
 
 // ---------------------------------------------------------------- somebody to look at
 
@@ -102,8 +109,11 @@ export interface SheetWish {
   /** Another coat for each. */
   coats?: boolean;
   timeMs?: number;
+  /** Marks of every kind instead of a body: rows of rings, wakes, splashes, dust, prints. */
+  traces?: boolean;
 }
 
+const KINDS: readonly TraceKind[] = ['ring', 'wake', 'splash', 'dust', 'print'];
 const EARTH = 0xb39a75;
 const WATER = 0x7d6547;
 const NAME_W = 92;
@@ -122,7 +132,7 @@ class Pen {
 
   constructor(renderer: WebGLRenderer, files: LiveFiles) {
     this.shadows = new Shadows(renderer);
-    this.layer = new LiveLayer(renderer, files);
+    this.layer = new LiveLayer(renderer, files, () => this.shadows.withLiving(null));
     this.node.addChild(this.ground, this.shadows.node, this.layer.node);
   }
 
@@ -218,6 +228,7 @@ class Stable {
         if (wish.shade && k % 2 === 1)
           this.large.shades.push({ x: k * cellW, y: row * cellH, w: cellW, h: cellH });
       }
+      if (wish.traces) return;
       const ratio = size / small;
       for (const k of [0, 1]) {
         const f = this.somebody(body, act, wish, 0, 0);
@@ -227,15 +238,36 @@ class Stable {
         this.small.figures.push(f);
       }
     });
+    if (wish.traces) this.traces(cellW, cellH, acts.length, moments);
     const { wind = 0.5, timeMs = 0 } = wish;
     this.large.draw(size, wade > 0 || body.set === 'boats', wind, timeMs);
     this.small.draw(small, wade > 0 || body.set === 'boats', wind, timeMs);
     this.renderer.render({ container: this.root });
     this.name(
-      acts.map((act) => `${act.name}\n${act.moments} × ${act.stride ? `${act.stride} tile` : `${act.ms} ms`}`),
+      acts.map(
+        (act) => `${act.name}\n${act.moments} × ${act.stride ? `${act.stride} tile` : `${act.ms} ms`}`,
+      ),
       cellH * size,
     );
     return { width: NAME_W + wide + narrow, height: tall };
+  }
+
+  /** One kind in each row, from its first moment to its last, on the figures' own ground. */
+  private traces(cellW: number, cellH: number, rows: number, moments: number): void {
+    this.large.figures.length = 0;
+    KINDS.slice(0, rows).forEach((kind, row) => {
+      for (let k = 0; k < moments; k++) {
+        this.large.traces.push({
+          kind,
+          x: (k + 0.5) * cellW,
+          y: (row + 0.6) * cellH,
+          size: kind === 'print' ? 0.05 : 0.3,
+          heading: 0,
+          age: k / moments,
+          strength: 1,
+        });
+      }
+    });
   }
 
   cost() {
@@ -371,7 +403,6 @@ export interface HerdWish {
 }
 
 class Town {
-  readonly renderer: Renderer;
   private readonly scene;
   private readonly options: RenderOptions = {
     lens: 'none',
@@ -385,11 +416,19 @@ class Town {
     reducedMotion: false,
   };
 
+  readonly renderer: Renderer;
   readonly herd: Herd;
 
-  constructor(
+  /** The map, and with it the engine of the lives, is loaded only here: the sheets need neither. */
+  static async open(canvas: HTMLCanvasElement, wish: HerdWish): Promise<Town> {
+    const { createRenderer } = await import('../render');
+    return new Town(canvas, wish, createRenderer);
+  }
+
+  private constructor(
     private readonly canvas: HTMLCanvasElement,
     wish: HerdWish,
+    makeRenderer: (canvas: HTMLCanvasElement, life: Life) => Renderer,
   ) {
     const what = ids.all.find((b) => b.name === wish.body) ?? ids.all[0];
     if (!what) throw new Error('The list of living bodies is empty.');
@@ -399,7 +438,7 @@ class Town {
     if (wish.sunk) for (const f of this.herd.figures) f.sunk = wish.sunk;
     if (wish.wind !== undefined) this.herd.weather = calm(wish.wind);
     if (wish.traces) this.leave(at);
-    this.renderer = createRenderer(canvas, this.herd);
+    this.renderer = makeRenderer(canvas, this.herd);
     this.renderer.camera.zoom = wish.zoom ?? 1;
     this.fit();
     this.renderer.centreOn(at[0], at[1]);
@@ -431,8 +470,7 @@ class Town {
   }
 
   private leave([x, y]: readonly [number, number]): void {
-    const kinds: TraceKind[] = ['ring', 'wake', 'splash', 'dust', 'print'];
-    kinds.forEach((kind, row) => {
+    KINDS.forEach((kind, row) => {
       for (let k = 0; k < 6; k++) {
         this.herd.traces.push({
           kind,
@@ -472,7 +510,7 @@ const hooks = {
   cost: () => stable?.cost(),
   async herd(wish: HerdWish) {
     document.body.classList.add('herd');
-    town = new Town(byId<HTMLCanvasElement>('town'), wish);
+    town = await Town.open(byId<HTMLCanvasElement>('town'), wish);
     await town.settle();
     return town.renderer.stats.scene?.living ?? null;
   },

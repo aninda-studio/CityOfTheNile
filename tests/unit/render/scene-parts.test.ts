@@ -29,18 +29,24 @@ const finished = (type: BuildingId, more: Partial<Building> = {}): Building => (
 });
 
 describe('a puff of smoke', () => {
-  const at = (age: number, size = 1, own = 0.5): Puff =>
-    puffAt({ east: 0, up: 0, radius: 0, alpha: 0 }, age, size, own);
+  const at = (age: number, size = 1, own = 0.5, wind = 0.5): Puff =>
+    puffAt({ off: 0, up: 0, radius: 0, alpha: 0 }, age, size, own, wind);
   const ages = Array.from({ length: 21 }, (_, i) => i / 20);
 
-  it('rises, spreads and drifts to the east as it grows old', () => {
+  it('rises, spreads and goes with the wind as it grows old', () => {
     for (let i = 1; i < ages.length; i++) {
       const [before, after] = [at(ages[i - 1] as number), at(ages[i] as number)];
       expect(after.up).toBeGreaterThan(before.up);
       expect(after.radius).toBeGreaterThan(before.radius);
     }
-    expect(at(1).east).toBeGreaterThan(at(0.5).east);
-    expect(at(0.5).east).toBeGreaterThan(at(0).east);
+    expect(at(1).off).toBeGreaterThan(at(0.5).off);
+    expect(at(0.5).off).toBeGreaterThan(at(0).off);
+  });
+
+  it('stands up in a calm and lies down in a fresh wind', () => {
+    expect(at(1, 1, 0.5, 0).off).toBeCloseTo(0, 1);
+    expect(at(1, 1, 0.5, 0).up).toBeGreaterThan(at(1, 1, 0.5, 1).up);
+    expect(at(1, 1, 0.5, 1).off).toBeGreaterThan(at(1, 1, 0.5, 0.5).off);
   });
 
   it('comes out of nothing and thins to nothing, so that none is seen to jump', () => {

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Smoke over ovens, hearths and kilns: pale wood smoke that rises, spreads, thins and is carried east, and
-// its faint shadow on the ground. Each plume is a handful of soft puffs whose place follows from the clock
+// Smoke over ovens, hearths and kilns: pale wood smoke that rises, spreads, thins and goes with the wind that
+// moves everything else, and its faint shadow on the ground. Each plume is a handful of soft puffs whose place follows from the clock
 // alone, so that nothing has to be remembered from frame to frame. With reduced motion the clock stands,
 // and a still wisp is left.
 import type { Texture } from 'pixi.js';
+import type { Weather } from '../../life/types';
 import type { SmokePoint } from '../pictures';
 import { contextOf, makeSurface, releaseSurface } from '../surface';
 import { LIFT, SHADOW_RIGHT, SHADOW_UP } from './light';
@@ -26,19 +27,26 @@ const SHADOW_SHARE = 0.55;
 const SHADOW_SPREAD = 1.4;
 const SHADOW_WHOLE_AT = 0.3;
 
-/** Where a puff is, in tiles from its fire on the map (`up` is its height), how wide, and how dense. */
+/** Where a puff is, in tiles from its fire on the map (`off` with the wind, `up` its height), how wide, and how dense. */
 export interface Puff {
-  east: number;
+  off: number;
   up: number;
   radius: number;
   alpha: number;
 }
 
-/** A puff at `age` 0 (just risen) to 1 (gone). `size` is how thick the smoke is; `own` sets one puff apart from another. */
-export function puffAt(out: Puff, age: number, size: number, own: number): Puff {
+/** The wind at which smoke leans as it does on an ordinary day. */
+const USUAL_WIND = 0.5;
+
+/**
+ * A puff at `age` 0 (just risen) to 1 (gone). `size` is how thick the smoke is; `own` sets one puff apart from
+ * another; `wind` as in `Weather`: in a calm the smoke stands up, in a fresh wind it lies down and is torn thin.
+ */
+export function puffAt(out: Puff, age: number, size: number, own: number, wind = USUAL_WIND): Puff {
+  const blows = Math.min(2.4, wind / USUAL_WIND);
   // It leaves the fire quickly, slows as it cools, and the wind takes hold of it higher up.
-  out.up = size * 2.3 * (1 - (1 - age) ** 1.7);
-  out.east = size * (0.1 * age + 1.25 * age * age) + Math.sin(age * 7 + own * 6.3) * 0.06 * age;
+  out.up = (size * 2.3 * (1 - (1 - age) ** 1.7)) / (0.7 + 0.3 * blows);
+  out.off = size * blows * (0.1 * age + 1.25 * age * age) + Math.sin(age * 7 + own * 6.3) * 0.06 * age;
   out.radius = size * (0.07 + 0.4 * age ** 0.85) * (0.85 + 0.3 * own);
   const born = Math.min(1, age / 0.05);
   out.alpha = 0.85 * born * (1 - age) ** 1.35;
@@ -100,7 +108,10 @@ interface Fire {
 export class Smoke {
   private readonly fires: Fire[] = [];
   private count = 0;
-  private readonly puff: Puff = { east: 0, up: 0, radius: 0, alpha: 0 };
+  private wind = USUAL_WIND;
+  /** Where the wind blows to: east and south. */
+  private readonly towards = { x: 0, y: 1 };
+  private readonly puff: Puff = { off: 0, up: 0, radius: 0, alpha: 0 };
   private readonly textures: Texture[] = [];
 
   constructor(
@@ -142,7 +153,10 @@ export class Smoke {
   }
 
   /** Puts down every puff of this frame, and its shadow. */
-  fill(f: Frame): void {
+  fill(f: Frame, weather: Weather): void {
+    this.wind = weather.wind;
+    this.towards.x = Math.cos(weather.heading);
+    this.towards.y = Math.sin(weather.heading);
     const each = f.view.tilePx < FAR_PX ? PUFFS_FAR : PUFFS;
     const clock = f.o.reducedMotion ? 0 : f.o.timeMs / LIFE_MS;
     const plumes = Math.min(this.count, Math.floor(PUFFS_MAX / each));
@@ -164,20 +178,21 @@ export class Smoke {
   private put(tilePx: number, fire: Fire, turn: number, k: number, each: number): void {
     const own = scatter(k + fire.own * 97);
     const age = turn - Math.floor(turn);
-    const p = puffAt(this.puff, age, fire.size, own);
+    const p = puffAt(this.puff, age, fire.size, own, this.wind);
     const texture = this.textures[Math.floor(own * KINDS)] as Texture;
     const scale = (p.radius * 2 * tilePx) / PUFF_PX;
     const height = fire.z + p.up;
-    const x = fire.x + p.east * tilePx;
+    const x = fire.x + p.off * this.towards.x * tilePx;
+    const y = fire.y + p.off * this.towards.y * tilePx;
     // Fewer puffs have to be denser to make the same smoke.
     const alpha = p.alpha * fire.strength * (each === PUFFS ? 1 : 1.3);
-    const puff = this.pool.put(texture, x, fire.y - height * LIFT * tilePx, scale);
+    const puff = this.pool.put(texture, x, y - height * LIFT * tilePx, scale);
     puff.pivot.set(PUFF_PX / 2, PUFF_PX / 2);
     puff.alpha = Math.min(1, alpha);
     const shadow = this.shadows.put(
       texture,
       x + height * SHADOW_RIGHT * tilePx,
-      fire.y - height * SHADOW_UP * tilePx,
+      y - height * SHADOW_UP * tilePx,
       scale * SHADOW_SPREAD,
     );
     shadow.pivot.set(PUFF_PX / 2, PUFF_PX / 2);

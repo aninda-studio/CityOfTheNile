@@ -121,6 +121,17 @@ def hatch(x, y, z, w=0.17, d=0.22):
         box(x + 0.01, y + d - 0.05, w - 0.02, 0.045, 0.008, 'mudroof', z=z + 0.002, bevel=0.002)
 
 
+def flat_reeds(feet, way, length, seed=0):
+    """A fence that has gone over: its reeds lying side by side, pointing `way` degrees (0 east, 90 south)."""
+    import math
+    c = rng(f'flat{feet[0]}{seed}')
+    out = []
+    for x, y in feet:
+        a, k = math.radians(way + c.gauss(0, 7)), length * c.uniform(0.7, 1.1)
+        out.append(((x, y, 0.01), (x + k * math.cos(a), y + k * math.sin(a), 0.012 + c.uniform(0, 0.02))))
+    reeds(out, 'thatch', 0.006, f'flat{feet[0]}')
+
+
 def tree_pit(x, y, r=0.13, m='mudplain'):
     """A round pit edged with brick, black soil in it."""
     with paving():
@@ -249,7 +260,7 @@ def town_centre_early():
         folk(1.98, 2.74, 'stand', 's', holds='staff', who='guard')
 
 
-@model('townCentrePosts', 3, 3, variants=1)
+@model('townCentrePosts', 3, 3, variants=1, site=False)
 def town_centre_posts():
     """Mission 2: one end of an oval court with a floor of beaten mud, a fence of logs and four enormous posts, as at Nekhen."""
     import math
@@ -269,8 +280,12 @@ def town_centre_posts():
         logs_.append((x, y))
     for x, y in logs_:
         h = c.uniform(0.32, 0.42)
+        if state() == 'hurt' and (x > 2.3 and y > 1.2 or c.random() < 0.12):        # washed out of its hole
+            a = c.uniform(-0.5, 0.9)
+            x, y = min(x, 2.45), min(y, 2.4)
+            rod((x, y, 0.024), (x - h * math.cos(a), y + h * math.sin(a), 0.024 + c.uniform(0, 0.03)), 0.021, 'barkpale', n=7)
+            continue
         rod((x, y, 0), (x + c.uniform(-.008, .008), y + c.uniform(-.008, .008), h), c.uniform(0.018, 0.026), 'barkpale' if c.random() < 0.7 else 'woodup', n=7)
-    stage.mass(0.24, 0.42, 2.5, 0.05, 0.38)
     # the four posts of the gate, with smaller ones behind
     for x, y, h, r in ((0.98, 2.5, 1.5, 0.075), (1.3, 2.62, 1.62, 0.085), (1.74, 2.62, 1.56, 0.085), (2.06, 2.5, 1.46, 0.075)):
         cylinder(x, y, r * 1.5, 0.03, 'clay')
@@ -298,14 +313,18 @@ def town_centre_posts():
 
 # ---------------------------------------------------------------- the first village
 
-@model('meetingGround', 3, 3, variants=1)
+@model('meetingGround', 3, 3, variants=1, site=False)
 def meeting_ground():
     """Mission 1: no building; mats round a pit of ash behind a windbreak of stakes and reeds, store pits, one mud bin."""
     import math
     c = rng()
-    fence([(0.3, 0.52), (1.05, 0.40), (1.96, 0.36)], 0.36, step=0.19, post=0.014)
-    fence([(0.24, 0.62), (0.2, 1.2)], 0.3, step=0.2, post=0.013)
-    stage.mass(0.3, 0.4, 1.6, 0.05, 0.36)
+    if state() == 'hurt':                       # the water has laid half of it flat
+        fence([(0.3, 0.52), (1.05, 0.40)], 0.36, step=0.19, post=0.014)
+        flat_reeds([(1.1 + 0.0125 * i, 0.42 - 0.02 * (i / 60)) for i in range(62)], 80, 0.36)
+        flat_reeds([(0.22, 0.7 + 0.0125 * i) for i in range(34)], 20, 0.28)
+    else:
+        fence([(0.3, 0.52), (1.05, 0.40), (1.96, 0.36)], 0.36, step=0.19, post=0.014)
+        fence([(0.24, 0.62), (0.2, 1.2)], 0.3, step=0.2, post=0.013)
     # the fireplace: a shallow pit nearly a metre wide, black, grey in the middle, with burnt bones
     fx, fy = 1.42, 1.62
     with paving():

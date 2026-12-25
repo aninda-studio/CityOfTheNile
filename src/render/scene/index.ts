@@ -186,12 +186,12 @@ export class Scene implements Visitor {
         this.arrived++;
       },
     });
-    this.living = new Living(renderer, life);
     this.pace = new Pace(new ChipQueue(renderer.gl as WebGL2RenderingContext), (ms) => this.living.took(ms));
     this.standIns = new StandIns(chip);
     this.wet = new WetPictures(renderer);
     this.land = openLand(renderer);
     this.shadows = new Shadows(renderer);
+    this.living = new Living(renderer, this.shadows, life);
     this.smoke = new Smoke(this.haze, this.shadows.pool, chip);
     this.buildings = new BuildingLayer({
       photos: this.photos,
@@ -290,9 +290,9 @@ export class Scene implements Visitor {
     this.photos.reset();
     this.standIns.reset();
     this.wet.destroy();
-    this.living.destroy();
     this.smoke.destroy();
     this.land.destroy();
+    this.living.destroy();
     this.shadows.destroy();
     this.standing.destroy();
     this.haze.destroy();
@@ -378,12 +378,12 @@ export class Scene implements Visitor {
     const standing = this.town.visit(this.widened(f.tiles), this.tallest, this);
     this.buildings.end();
     // Smoke casts a shadow too, so it has to be put down before that layer is drawn.
-    this.smoke.fill(f);
+    this.smoke.fill(f, this.living.weather);
     this.standing.end();
     this.shadows.pool.end();
     this.shadows.render();
     // The living look at their feet whether they stand in the shade, so the shadows come first.
-    this.living.draw(f, this.shadows);
+    this.living.draw(f);
     this.renderer.render({ container: this.root });
     this.photos.endFrame();
     this.wet.endFrame();

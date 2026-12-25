@@ -6,8 +6,17 @@ from nile import *
 from nile import stage
 
 custom('graveclay', base='#c3a67a', shade='#a5885d', light='#d5bc95', bump=0.9, grain=18)
+custom('gravesand', base='#cbb080', shade='#ad905f', light='#dcc59c', bump=1.0, grain=20)
 custom('pinkplaster', base='#dcc7ae', shade='#c2a68a', light='#e9dac6', kind='plaster', bump=0.3)
+custom('templestone', base='#cdb088', shade='#ae8f66', light='#ddc6a2', kind='stone', bricks=(0.28, 0.12, 0.005, 0.30), bump=0.4)
+custom('templeworn', base='#d6bf9b', shade='#b9a07a', light='#e3d1b2', kind='stone', bump=0.5)
 custom('fresh', base='#a88a5f', shade='#8a6d47', light='#c0a47a', bump=1.0, grain=22)
+
+
+def _step():
+    """Which of the four pictures of the building site is being taken, or 9 for the finished thing."""
+    return int(state()[4]) if state().startswith('site') else 9
+
 
 # ---------------------------------------------------------------- reed huts
 
@@ -56,7 +65,7 @@ def _emblem(x, y, h):
         sheet([(x + q, y, h - 0.06), (x + q + 0.022, y + 0.004, h - 0.06), (x + q + 0.075, y + 0.01, h - 0.27), (x + q + 0.06, y + 0.006, h - 0.28)], 'linen', 0.004, 5, ripple=0.004)
 
 
-@model('shrineEarly', 2, 2, variants=2, uneven=0.5)
+@model('shrineEarly', 2, 2, variants=2, uneven=0.5, site='own')
 def shrine_early():
     """Posts, reeds and mats: a hut behind a low fence, two poles with pennants before it."""
     v = variant()
@@ -69,61 +78,91 @@ def shrine_early():
             line = [(gate[0], 1.74), (0.34, 1.72), (0.16, 1.52), (0.15, 0.5), (0.3, 0.2), (1.05, 0.13), (1.72, 0.2), (1.85, 0.6), (1.84, 1.5), (1.66, 1.72), (gate[1], 1.76)]
         else:
             line = [(gate[0], 1.76), (0.2, 1.76), (0.17, 1.0), (0.19, 0.24), (1.0, 0.18), (1.84, 0.22), (1.82, 1.05), (1.84, 1.70), (gate[1], 1.76)]
-        fence(line, 0.2, 'reedx')
+        n = _step()                 # no brick here: poles first, then the reeds between them, the mats last
+        if n >= 3:
+            fence(line, 0.2, 'reedx')
+        elif n == 2:
+            fence(line[:6], 0.2, 'reedx')
+        if 1 <= n <= 2:
+            for px, py in line if n == 1 else line[6:]:
+                rod((px, py, 0), (px + c.uniform(-.02, .02), py, 0.23), 0.012, 'woodup')
+        if n < 9:
+            with stage.only('site'):
+                for i in range(4 if n < 3 else 2):
+                    reed_bundle(1.40 + c.uniform(-.03, .03), 1.28 + i * 0.075, 0.44, 0.036, 'reed', c.uniform(-7, 7))
+                for i in range(5 - n):
+                    rod((0.36, 1.18 + i * 0.05, 0.02), (0.98, 1.16 + i * 0.055, 0.02), 0.017, 'trunk')
+                rope_coil(0.72, 1.44, 0.045)
+                if n == 0:
+                    stakes(0.2, 0.2, 1.6, 1.5, 0.8, 0.09)
+                else:
+                    person(1.18, 1.56, 'bundle', 'e', wear='loin')
+                    if n < 3:
+                        person(0.50, 1.40, 'hoe', 'n', wear='loin', holds='hoe')
         # the hut
-        x, y, w, d = (0.62, 0.36, 0.84, 0.62) if v == 0 else (0.82, 0.38, 0.72, 0.62)
-        h = 0.44
+        x, y, w, d = (0.36, 0.44, 0.98, 0.52) if v == 0 else (0.82, 0.38, 0.72, 0.62)
+        h = 0.40 if v == 0 else 0.44
         stage.mass(x, y, w, d, 0.62, True)
-        for px, py in ((x, y), (x + w, y), (x, y + d), (x + w, y + d)):
-            rod((px, py, 0), (px, py, h + (0.02 if v == 0 else 0.36)), 0.022, 'woodup', r2=0.017)
-        _reed_wall((x, y), (x, y + d), h, c)
-        _reed_wall((x + w, y), (x + w, y + d), h, c)
-        _reed_wall((x, y), (x + w, y), h, c)
-        dx, dw = x + w * 0.5 - 0.13, 0.26
-        _reed_wall((x, y + d), (dx, y + d), h, c)
-        _reed_wall((dx + dw, y + d), (x + w, y + d), h, c)
-        for px in (dx, dx + dw):
-            rod((px, y + d, 0), (px, y + d, h + 0.02), 0.014, 'woodup')
+        if n >= 1:
+            for px, py in ((x, y), (x + w, y), (x, y + d), (x + w, y + d)):
+                rod((px, py, 0), (px, py, h + (0.02 if v == 0 else 0.36)), 0.022, 'woodup', r2=0.017)
+        dx, dw = x + w * 0.5 - 0.13, 0.26       # the first hut is entered from its east end, the second from the south
+        if n >= 2:
+            _reed_wall((x, y), (x, y + d), h, c)
+            _reed_wall((x, y), (x + w, y), h, c)
+            for a, b in (((dx, y + d), (dx + dw, y + d)) if v else ((x + w, y + 0.13), (x + w, y + d - 0.13))):
+                rod((a, b, 0), (a, b, h + 0.02), 0.014, 'woodup')
+        if n >= 3:
+            if v:
+                _reed_wall((x + w, y), (x + w, y + d), h, c)
+                _reed_wall((x, y + d), (dx, y + d), h, c)
+                _reed_wall((dx + dw, y + d), (x + w, y + d), h, c)
+            else:
+                _reed_wall((x, y + d), (x + w, y + d), h, c, 4)
+
+        def hump(s, t):             # the southern outline: a hump over the front that falls away to the back
+            u = 1 - s               # 0 at the front
+            rise = 0.33 * math.sin(math.pi * min(1.0, 0.16 + 0.84 * u ** 0.62)) ** 0.9 if u > 0.0 else 0.10
+            side = 1 - 0.16 * abs(2 * t - 1) ** 2.4
+            return x - 0.05 + (w + 0.13) * s, y - 0.045 + (d + 0.09) * t, h + 0.015 + max(rise, 0.012) * side - 0.02 * abs(2 * t - 1) ** 2
+
+        def round_(s, t):           # the northern one: a round vault between tall corner posts
+            a = math.pi * s
+            return x + w / 2 - (w / 2 - 0.01) * math.cos(a), y - 0.02 + (d + 0.05) * t, h + 0.27 * math.sin(a) ** 0.8
+        at = round_ if v else hump
+        if n >= 3:
+            _ribs(at, (0.12, 0.3, 0.5, 0.7, 0.88) if v else [i / 10 for i in range(11)], (0.12, 0.42, 0.72, 0.96), c)
         with core():
-            box(dx + 0.01, y + d - 0.012, dw - 0.02, 0.012, h, 'dark', bevel=0)
             rod((x - 0.04, y + d + 0.01, h), (x + w + 0.04, y + d + 0.01, h), 0.016, 'wood')
-            if v == 0:              # the southern outline: a hump over the front that falls away to the back
-                def at(s, t):
-                    side = 1 - abs(2 * s - 1) ** 3
-                    yy = y - 0.05 + (d + 0.13) * t
-                    z = h + 0.02 + 0.30 * math.sin(math.pi * min(1, 0.06 + t * 0.70) ** 1.5) * (0.62 + 0.38 * side) - (0.10 * max(0, t - 0.86) / 0.14)
-                    return x - 0.05 + (w + 0.1) * s, yy, z
-            else:                   # the northern one: a round vault between tall corner posts
-                def at(s, t):
-                    a = math.pi * s
-                    return x + w / 2 - (w / 2 - 0.01) * math.cos(a), y - 0.02 + (d + 0.05) * t, h + 0.27 * math.sin(a) ** 0.8
-            _shell(at, 'reed', nu=20)
-            _ribs(at, [i / 9 for i in range(10)] if v == 0 else (0.12, 0.3, 0.5, 0.7, 0.88), (0.12, 0.42, 0.72, 0.96), c)
-            if v == 1:              # its front is closed with a mat under the vault
-                n = 14
-                pts = [at(i / n, 0.97) for i in range(n + 1)]
-                mesh([(a, y + d + 0.004, b) for a, _, b in pts] + [(a, y + d - 0.012, b) for a, _, b in pts], [tuple(range(n + 1)), tuple(range(n + 1, 2 * n + 2))], 'reedx', name='gable')
+            _shell(at, 'reed', nu=22)
+            m = 22                  # the round of the roof is closed with matting down to the wall
+            pts = [at(i / m, 0.93) for i in range(m + 1)] + ([] if v else [(x + w + 0.03, 0, h), (x - 0.03, 0, h)])
+            mesh([(a, y + d + 0.004, b) for a, _, b in pts] + [(a, y + d - 0.012, b) for a, _, b in pts], [tuple(range(len(pts))), tuple(range(len(pts), 2 * len(pts)))], 'reedx', name='gable')
+            if v == 1:
+                box(dx + 0.01, y + d - 0.012, dw - 0.02, 0.012, h, 'dark', bevel=0)
                 for z in (0.09, 0.17):
                     half = (w / 2 - 0.03) * math.sqrt(max(0.05, 1 - (z / 0.27) ** 2))
                     rod((x + w / 2 - half, y + d + 0.014, h + z), (x + w / 2 + half, y + d + 0.014, h + z), 0.008, 'wood')
         with fragile():             # the mat of the door, rolled up over it
-            rod((dx - 0.02, y + d + 0.035, h - 0.045), (dx + dw + 0.02, y + d + 0.035, h - 0.05), 0.026, 'reedx', n=10)
+            if v:
+                rod((dx - 0.02, y + d + 0.035, h - 0.045), (dx + dw + 0.02, y + d + 0.035, h - 0.05), 0.026, 'reedx', n=10)
             for px in (gate[0] - 0.03, gate[1] + 0.03):
                 mast(px, 1.80, 0.98 + c.uniform(-0.05, 0.05), 'linen', r=0.015, length=0.17, tip=None)
-        _emblem(x + w * 0.5 + (0.03 if v == 0 else -0.05), 1.34, 0.74)
+        with core():
+            _emblem(1.50 if v == 0 else 1.12, 1.06 if v == 0 else 1.36, 0.74)
         with item():                # what people bring: food in pots, a few small figures on a mat
             mat_on_ground(x + 0.03, y + d + 0.10, 0.24, 0.15, 'reedx')
             for i, m in enumerate(('turquoise', 'linen', 'pot')):
                 lathe(x + 0.08 + i * 0.06, y + d + 0.17 + c.uniform(-.02, .02), [(0.013, 0), (0.010, 0.02), (0.012, 0.034), (0.006, 0.04), (0.009, 0.05), (0.003, 0.058)], m, 0.007, n=8)
             jars([(x + w - 0.08, y + d + 0.13), (x + w + 0.02, y + d + 0.17), (x + w - 0.02, y + d + 0.24)], 'pot', 0.8)
             bowl(x + w - 0.2, y + d + 0.2, 0.045, 'potblack', full='grain')
-            jar(0.42 if v == 0 else 0.4, 0.62, 1.25, 'pot')
-            jar(0.36, 0.76, 1.0, 'potpale')
+            jar(1.68 if v == 0 else 0.4, 0.44, 1.25, 'pot')
+            jar(1.70 if v == 0 else 0.36, 0.58, 1.0, 'potpale')
             for i in range(9):      # bones of the last feast by the fence
                 px, py, a = c.uniform(1.5, 1.72), c.uniform(1.5, 1.66), c.uniform(0, 3.1)
                 rod((px, py, 0.006), (px + 0.045 * math.cos(a), py + 0.03 * math.sin(a), 0.008), 0.006, 'horn', n=5)
         with working():
-            person(x + w * 0.5 - 0.2, 1.4, 'pour', 'e', holds='jar', wear='loin')
+            person(1.28 if v == 0 else 0.92, 1.12 if v == 0 else 1.4, 'pour', 'e', holds='jar', wear='loin')
             person(0.93, 1.88, 'hands', 'n', holds='basket', woman=True)
 
 
@@ -228,16 +267,17 @@ def temple_early():
     walls(0.22, 0.42, 0.66, 0.92, 0.46, 'mud', beams=4)
     walls(0.22, 1.36, 0.60, 0.78, 0.40, 'mud', door=(0.20, 0.20, 0.33), beams=4)
     # grain bins along the east wall, filled from a brick stair
-    for x, y, r, h, m in ((3.42, 0.62, 0.25, 0.68, 'plasterwarm'), (3.45, 1.18, 0.25, 0.72, 'plasterwarm'), (3.40, 1.74, 0.24, 0.66, 'mudplain'), (3.48, 2.22, 0.19, 0.5, 'plasterwarm')):
+    for x, y, r, h, m in ((3.41, 0.62, 0.27, 0.50, 'plasterwarm'), (3.44, 1.22, 0.27, 0.54, 'plasterwarm'), (3.40, 1.80, 0.25, 0.47, 'mudplain'), (3.49, 2.28, 0.19, 0.36, 'plasterwarm')):
         silo(x, y, r, h, m)
     # the house of those on duty
     walls(0.24, 3.52, 0.86, 0.66, 0.44, 'mud', door=(0.52, 0.20, 0.32), windows=((0.18, 0.31),), beams=5)
     stair(1.10, 3.56, 0.17, 0.60, 0.46)
     # the bakery: two ovens under a shade
-    oven(3.50, 3.24, 0.12, 0.2)
-    oven(3.22, 3.12, 0.10, 0.17, lit=False)
+    oven(3.52, 3.08, 0.12, 0.2)
+    oven(3.24, 2.98, 0.10, 0.17, lit=False)
+    low_wall(3.12, 2.76, 0.64, 0.07, 0.26)
     with fragile():
-        pole_shade(2.94, 3.42, 0.66, 0.42, 0.40, slope=0.03)
+        pole_shade(3.02, 3.58, 0.60, 0.42, 0.40, slope=0.03)
         sheet([(0.32, 3.62, 0.462), (0.70, 3.60, 0.462), (0.72, 4.0, 0.462), (0.34, 4.02, 0.462)], 'reedx', 0.007)
         for i in range(30):
             ball(0.38 + c.uniform(0, 0.28), 3.67 + c.uniform(0, 0.28), 0.478, 0.012, 'dates', n=6)
@@ -252,14 +292,14 @@ def temple_early():
         tall_jar(2.86, 1.82)
         tall_jar(2.78, 1.80, 0.92)
         tall_jar(2.88, 1.93, 0.96)
-        table(3.02, 3.52, 0.34, 0.16)
+        table(2.60, 3.86, 0.34, 0.16)
         for i in range(4):
-            loaf(3.07 + i * 0.075, 3.60, 0.118)
+            loaf(2.65 + i * 0.075, 3.94, 0.118)
         basket(3.12, 1.62, full='grain')
         basket(3.16, 2.02)
         sack(3.14, 2.46)
         sack(3.24, 2.54)
-        quern(2.62, 3.72)
+        quern(2.60, 3.62)
         jars([(0.40, 2.36), (0.50, 2.30), (0.36, 2.48)])
         reed_bundle(0.55, 2.86, 0.42, 0.045, 'reed', 84)
         reed_bundle(0.66, 2.86, 0.42, 0.04, 'reed', 92)
@@ -271,7 +311,7 @@ def temple_early():
         person(1.92, 4.10, 'head', 'n', holds='jar', phase=0.5)
         person(3.10, 1.36, 'scoop', 'e', holds='basket', wear='loin')
         person(3.06, 1.86, 'write', 'e', wear='long')
-        person(3.32, 3.66, 'knead', 'w', woman=True)
+        person(3.26, 3.36, 'bake', 'e', woman=True)
         person(2.40, 4.04, 'hands', 's', holds='tray', wear='priest', phase=0.7)
 
 
@@ -281,7 +321,7 @@ BARS = ('blue', 'red', 'blue', 'green', 'blue', 'red')
 @model('temple', 4, 5, margin=(0.35, 1.4, 1.5, 0.35), uneven=0.45)
 def temple():
     """A small stone temple of Hatshepsut's time inside a whitewashed brick wall, after the Small Temple at Medinet Habu."""
-    S = 'sandstone'
+    S = 'templestone'
     c = rng()
     # the wall of brick, white outside and brown on its top
     t, h = 0.24, 0.46
@@ -293,45 +333,45 @@ def temple():
     doorway(1.87, 4.60, 0.25, 0.50, 'limeplain')
     # the stone house on its plinth
     p, top = 0.13, 0.92
-    x, y, w, d = 1.02, 0.56, 1.96, 3.02
+    x, y, w, d = 1.02, 0.56, 1.96, 2.56
     slab(x - 0.12, y - 0.10, w + 0.24, d + 0.20, S, h=p, joints=0.55)
-    block(x, y, w, 1.52, top, S, z=p, bevel=0.01)
+    block(x, y, w, 1.16, top, S, z=p, bevel=0.01)
     stage.now.feet.pop() if stage.now.feet else None        # it stands on its plinth, not in mud
     with core():
-        box(x + 0.50, 2.06, w - 1.0, 0.86, top - 0.02, S, z=p, bevel=0.01)          # the room of the god's boat
-        relief(x + 0.52, 2.92, 0.30, p + 0.12, 0.50, 'offering', 'e')
-        relief(x + w - 0.82, 2.92, 0.30, p + 0.12, 0.50, 'offering', 'w')
-        box(2.0 - 0.13, 2.91, 0.26, 0.02, 0.56, 'dark', z=p, bevel=0)
+        box(x + 0.50, 1.70, w - 1.0, 0.76, top - 0.02, S, z=p, bevel=0.01)          # the room of the god's boat
+        relief(x + 0.52, 2.46, 0.30, p + 0.12, 0.50, 'offering', 'e')
+        relief(x + w - 0.82, 2.46, 0.30, p + 0.12, 0.50, 'offering', 'w')
+        box(2.0 - 0.13, 2.45, 0.26, 0.02, 0.56, 'dark', z=p, bevel=0)
     a = 0.095                       # half a pillar: they are square, 0.875 m wide
     for px in (x + a, x + 0.58, x + w - 0.58, x + w - a):
         column(px, y + d - a, top - 0.06, a, 'plain', S, z=p)
     for j in range(3):
         for px in (x + a, x + w - a):
-            column(px, 2.24 + j * 0.42, top - 0.06, a, 'plain', S, z=p)
+            column(px, 1.86 + j * 0.40, top - 0.06, a, 'plain', S, z=p)
     for q in (x + 2 * a, x + w - 0.58 + a):     # low walls with rounded tops between them
         box(q, y + d - a - 0.04, 0.58 - 3 * a, 0.075, 0.34, S, z=p, bevel=0.03)
     for j in range(4):
         for px in (x + a, x + w - a):
-            box(px - 0.035, 2.08 + j * 0.42 - 0.10, 0.07, 0.24, 0.34, S, z=p, bevel=0.03)
+            box(px - 0.035, 1.72 + j * 0.40 - 0.10, 0.07, 0.24, 0.34, S, z=p, bevel=0.03)
     with core():
-        box(x, 2.04, w, d - 1.48, 0.12, S, z=p + top - 0.12, bevel=0.008)
-        cornice(x, y + d, w, p + top, d, S, h=0.115, out=0.07, stripes=BARS)
-        n = 9
+        box(x, 1.70, w, d - 1.14, 0.12, S, z=p + top - 0.12, bevel=0.008)
+        cornice(x, y + d, w, p + top, d, S, h=0.17, out=0.055, stripes=BARS)
+        n = 8
         for i in range(n):          # the long roof slabs, some of them mended with mortar
             yy = y + 0.06 + (d - 0.12) * i / n
             for k in range(3 if i % 2 else 2):
                 m = 3 if i % 2 else 2
-                box(x + 0.06 + (w - 0.12) * k / m + 0.004, yy + 0.004, (w - 0.12) / m - 0.008, (d - 0.12) / n - 0.008, 0.02 + c.uniform(0, 0.006), S if (i + k) % 5 else 'limeplain', z=p + top, bevel=0.005)
-        for px, py in ((1.44, 0.86), (2.52, 0.86), (1.44, 1.42), (2.52, 1.42)):     # light holes over the dark rooms
+                box(x + 0.06 + (w - 0.12) * k / m + 0.004, yy + 0.004, (w - 0.12) / m - 0.008, (d - 0.12) / n - 0.008, 0.02 + c.uniform(0, 0.006), S if (i * 2 + k) % 7 else 'templeworn', z=p + top, bevel=0.005)
+        for px, py in ((1.44, 0.82), (2.52, 0.82), (1.44, 1.28), (2.52, 1.28)):     # light holes over the dark rooms
             box(px, py, 0.05, 0.12, 0.004, 'dark', z=p + top + 0.026, bevel=0)
     for i in range(6):              # the low ramp on the axis
         box(2.0 - 0.17, y + d + 0.09 + i * 0.062, 0.34, 0.064, p * (1 - (i + 0.5) / 6), S, bevel=0.004)
     # stores and bins between the stone and the brick
     walls(0.40, 0.44, 0.50, 0.72, 0.42, 'mud', beams=3)
     walls(0.40, 1.20, 0.50, 0.62, 0.40, 'mud', door=(0.15, 0.19, 0.31), beams=3)
-    silo(0.60, 2.14, 0.20, 0.54)
-    silo(0.58, 2.62, 0.21, 0.58)
-    silo(0.60, 3.08, 0.19, 0.50, 'mudplain')
+    silo(0.61, 2.14, 0.23, 0.44)
+    silo(0.60, 2.66, 0.23, 0.47)
+    silo(0.58, 3.14, 0.20, 0.39, 'mudplain')
     walls(3.14, 0.44, 0.46, 1.10, 0.42, 'mud', beams=3)
     with fragile():
         pole_shade(3.20, 1.78, 0.34, 0.66, 0.38)
@@ -343,18 +383,20 @@ def temple():
         tall_jar(3.46, 1.94, 1.0)
         for i in range(4):
             basket(3.22 + (i % 2) * 0.14, 2.70 + (i // 2) * 0.14, full=('bread', 'grain', 'bread', None)[i])
-        table(3.16, 3.24, 0.34, 0.16)
-        for i in range(4):
-            loaf(3.21 + i * 0.075, 3.32, 0.118)
+        table(2.86, 3.46, 0.40, 0.18)
+        for i in range(5):
+            loaf(2.91 + i * 0.075, 3.54 + 0.03 * (i % 2), 0.118)
+        for i in range(3):
+            tall_jar(1.10 + i * 0.09, 3.36 + 0.02 * (i % 2), 0.9)
         jars([(0.44, 3.46), (0.54, 3.42), (0.46, 3.58)])
         sack(0.84, 2.36)
         sack(0.86, 2.50)
     with working():
-        person(2.0, 3.92, 'offer', 'n', holds='tray', wear='priest')
-        person(1.62, 3.96, 'pour', 'e', holds='jar', wear='priest')
-        person(2.40, 4.10, 'hands', 'w', holds='basket', phase=0.4)
+        person(1.88, 3.74, 'hands', 'n', holds='tray', wear='priest', phase=0.3)
+        person(1.46, 3.62, 'pour', 'n', holds='jar', wear='priest')
+        person(2.62, 3.78, 'head', 'w', holds='basket', phase=0.4)
         person(0.88, 2.88, 'scoop', 'w', holds='basket', wear='loin')
-        person(0.86, 3.24, 'write', 'n', wear='long')
+        person(0.98, 3.44, 'write', 'w', wear='long')
         person(3.32, 3.52, 'lift', 'n', holds='basket')
         person(2.06, 4.80, 'shoulder', 'n', holds='sack', phase=0.2)
         person(1.72, 4.80, 'hands', 's', holds='tray', wear='priest', phase=0.6)
@@ -375,7 +417,7 @@ def _mound(x, y, rx, ry, h, seed, m='graveclay', turn=0.0):
             a = math.tau * k / n
             q = 1 + (wob[k] + wob[k - 1]) / 2
             px, py = rx * (1 - t) * q * math.cos(a), ry * (1 - t) * q * math.sin(a)
-            v.append((x + px * math.cos(a0) - py * math.sin(a0), y + px * math.sin(a0) + py * math.cos(a0), h * math.sin(math.pi / 2 * t ** 0.8) * (1 + c.uniform(-.05, .05)) if i else 0.0))
+            v.append((x + px * math.cos(a0) - py * math.sin(a0), y + px * math.sin(a0) + py * math.cos(a0), h * math.sin(math.pi / 2 * t) ** 1.35 * (1 + c.uniform(-.10, .10)) if i else 0.0))
     v.append((x, y, h))
     f = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(rings - 1) for k in range(n)]
     f += [((rings - 1) * n + k, (rings - 1) * n + (k + 1) % n, len(v) - 1) for k in range(n)]
@@ -407,7 +449,7 @@ def _open_grave(x, y, rx, ry, deep=0.2):
         bowl(x + rx * 0.36, y - ry * 0.52, 0.03, 'potpale', z=-deep)
 
 
-@model('cemeteryEarly', 3, 3, uneven=0.3)
+@model('cemeteryEarly', 3, 3, uneven=0.3, site='own')
 def cemetery_early():
     """Pit graves under low heaps of desert gravel; one rich grave under a light roof of posts and mats."""
     c = rng()
@@ -415,15 +457,17 @@ def cemetery_early():
     spots = [(0.36, 0.42, .25, .17, 20), (0.92, 0.32, .21, .15, -10), (0.42, 0.96, .23, .19, 60), (0.98, 0.84, .27, .18, 12), (0.30, 1.52, .20, .15, 80),
              (0.84, 1.42, .24, .17, -25), (0.40, 2.12, .26, .18, 8), (0.98, 1.96, .20, .15, 40), (1.42, 1.52, .22, .16, -5), (0.72, 2.62, .23, .16, -15),
              (2.52, 1.62, .24, .17, 30), (2.74, 1.18, .17, .13, 75), (2.62, 2.14, .22, .16, -20), (1.40, 2.10, .16, .12, 10), (2.28, 2.66, .20, .15, 5), (2.72, 2.62, .15, .12, 50)]
-    for i, (x, y, rx, ry, a) in enumerate(spots):
-        _mound(x, y, rx, ry, 0.055 + 0.045 * c.random() + 0.10 * (rx - 0.15), i, 'graveclay' if i % 3 else 'sand', a)
+    n = _step()                     # a graveyard is not built: it fills, grave after grave
+    for i, (x, y, rx, ry, a) in enumerate(spots[:(0, 4, 9, 14)[n]] if n < 9 else spots):
+        _mound(x, y, rx * 1.08, ry * 1.08, 0.055 + 0.035 * c.random() + 0.10 * (rx - 0.15), i, 'graveclay' if i % 3 else 'gravesand', a)
     # the rich grave: a big pit, long filled, with posts round it and what is left of its roof
     x, y, w, d = 1.50, 0.42, 1.14, 0.66
-    stage.mass(x, y, w, d, 0.42, True)
-    _mound(x + w / 2, y + d / 2, w * 0.46, d * 0.44, 0.09, 50, 'graveclay')
-    posts = [(x + w * i / 4, yy) for yy in (y, y + d) for i in range(5)] + [(x, y + d / 2), (x + w, y + d / 2)]
-    for px, py in posts:
-        rod((px, py, 0), (px + c.uniform(-.015, .015), py + c.uniform(-.015, .015), 0.40 + c.uniform(-0.02, 0.05)), 0.02, 'woodup', r2=0.015)
+    if n >= 2:
+        stage.mass(x, y, w, d, 0.42, True)
+        _mound(x + w / 2, y + d / 2, w * 0.46, d * 0.44, 0.09, 50, 'graveclay')
+        posts = [(x + w * i / 4, yy) for yy in (y, y + d) for i in range(5)] + [(x, y + d / 2), (x + w, y + d / 2)]
+        for px, py in posts:
+            rod((px, py, 0), (px + c.uniform(-.015, .015), py + c.uniform(-.015, .015), 0.40 + c.uniform(-0.02, 0.05)), 0.02, 'woodup', r2=0.015)
     with core():
         for yy in (y, y + d):
             rod((x - 0.06, yy, 0.40), (x + w + 0.06, yy, 0.40), 0.015, 'wood')
@@ -441,6 +485,11 @@ def cemetery_early():
             jar(px, py, c.uniform(0.6, 0.85), c.choice(('pot', 'pot', 'potpale')))
         bowl(0.70, 1.22, 0.04, 'pot')
         ball(1.08, 2.22, 0.03, 0.032, 'pot', rx=0.05, n=9)       # a pot fallen over
+    if n < 9:
+        with stage.only('site'):
+            person(2.10, 2.12, 'hoe', 'w', holds='hoe', wear='loin')
+            if n == 0:
+                stakes(0.15, 0.15, 2.7, 2.7, 0.9, 0.09)
     _open_grave(1.86, 2.28, 0.27, 0.20)
     heap(2.20, 2.38, 0.17, 0.10, 'fresh', rough=0.12, seed=4, squash=0.8)
     with item():
@@ -488,10 +537,11 @@ def _slab_stone(x, y, w, h, m='limerough', turn=0.0):
 
 def _tree_pit(x, y, seed):
     """A pit filled with river mud, a brick kerb round it, a small tree."""
-    lathe(x, y, [(0.085, 0), (0.09, 0.03), (0.066, 0.034), (0.064, 0.012), (0.003, 0.014)], 'mudplain', n=16)
-    lathe(x, y, [(0.062, 0), (0.003, 0.006)], 'silt', 0.012, n=14)
+    for a in ((-0.13, -0.13, 0.26, 0.04), (-0.13, 0.09, 0.26, 0.04), (-0.13, -0.13, 0.04, 0.26), (0.09, -0.13, 0.04, 0.26)):
+        box(x + a[0], y + a[1], a[2], a[3], 0.03, 'mudplain', bevel=0.008)
+    box(x - 0.1, y - 0.1, 0.2, 0.2, 0.012, 'silt', bevel=0)
     with fragile():
-        tree(x, y, 0.62, 0.24, 'tamarisk', seed=seed)
+        tree(x, y, 0.55, 0.26, 'acacia', seed=seed)
 
 
 @model('cemetery', 3, 3, variants=2, uneven=0.8)
@@ -509,16 +559,18 @@ def cemetery():
             _tomb(0.20, 0.30, 0.74, 0.40, 0.20, 'plaster', True, 5)
             _tomb(1.06, 0.26, 0.46, 0.30, 0.15, 'pinkplaster')
             _tomb(0.24, 1.12, 0.62, 0.36, 0.17, 'plaster', False, 3)
-            _tomb(1.02, 0.92, 0.44, 0.27, 0.13, 'mud')
+            _tomb(1.00, 1.00, 0.44, 0.25, 0.13, 'mud')
             _tomb(0.18, 1.90, 0.52, 0.32, 0.14, 'pinkplaster', True)
-            _tomb(0.86, 1.72, 0.40, 0.26, 0.12, 'plaster')
+            _tomb(0.76, 1.74, 0.40, 0.26, 0.12, 'plaster')
+            _tomb(1.20, 1.72, 0.26, 0.19, 0.09, 'mud', slit=False)
+            _tomb(0.94, 0.70, 0.24, 0.18, 0.09, 'mud', slit=False)
             _tomb(2.46, 0.72, 0.36, 0.25, 0.11, 'mud', slit=False)
             _tomb(2.48, 1.10, 0.34, 0.24, 0.10, 'plaster', slit=False)
-            _dome(1.14, 1.44, 0.13, 0.22)
-            _dome(1.42, 1.56, 0.11, 0.17, 'plasterwarm')
-            _dome(0.98, 2.28, 0.15, 0.27, 'mudplain', True)
-            _dome(0.36, 2.60, 0.13, 0.20, 'plasterwarm')
-            _dome(2.62, 0.38, 0.14, 0.24, 'mudplain')
+            _dome(1.12, 1.40, 0.14, 0.19)
+            _dome(1.38, 1.44, 0.12, 0.15, 'plasterwarm')
+            _dome(0.98, 2.26, 0.16, 0.24, 'mudplain', True)
+            _dome(0.36, 2.56, 0.15, 0.18, 'plasterwarm')
+            _dome(2.60, 0.40, 0.17, 0.22, 'mudplain')
             for i, (x, y, a) in enumerate(((1.36, 2.30, 10), (0.70, 2.66, -20), (2.70, 2.10, 70))):
                 _mound(x, y, 0.19, 0.13, 0.06, i, 'graveclay', a)
             _slab_stone(1.44, 0.66, 0.10, 0.15, turn=4)
@@ -528,17 +580,19 @@ def cemetery():
             _tomb(0.22, 0.34, 1.06, 0.56, 0.26, 'plaster', True, 8)
             vault(1.48, 0.44, 0.42, 0.56, 0.36, side=0.17, m='mudplain', front='plaster', door=(0.15, 0.25))
             vault(1.96, 0.50, 0.36, 0.48, 0.29, side=0.14, m='mudplain', front='mudplain', door=(0.12, 0.2))
-            _dome(2.62, 0.46, 0.17, 0.30, 'mudplain', True)
-            _dome(2.66, 0.92, 0.13, 0.21, 'plasterwarm')
-            _dome(2.40, 0.88, 0.10, 0.15)
-            _tomb(0.24, 1.42, 0.54, 0.34, 0.15, 'mud', False, 2)
-            _tomb(0.92, 1.36, 0.46, 0.30, 0.14, 'plaster', True)
+            _dome(2.62, 0.46, 0.19, 0.27, 'mudplain', True)
+            _dome(2.66, 0.94, 0.15, 0.19, 'plasterwarm')
+            _dome(2.40, 0.90, 0.11, 0.13)
+            _tomb(0.24, 1.36, 0.54, 0.34, 0.15, 'mud', False, 2)
+            _tomb(0.82, 1.14, 0.24, 0.17, 0.08, 'mud', slit=False)
+            _tomb(1.42, 1.54, 0.26, 0.18, 0.09, 'plaster', slit=False)
+            _tomb(0.86, 1.42, 0.46, 0.30, 0.14, 'plaster', True)
             _tomb(1.56, 1.28, 0.40, 0.26, 0.12, 'pinkplaster')
             _tomb(2.10, 1.24, 0.52, 0.32, 0.15, 'plaster')
-            _dome(0.34, 2.10, 0.12, 0.19)
-            _dome(0.60, 2.22, 0.15, 0.25, 'plasterwarm')
+            _dome(0.32, 2.06, 0.14, 0.17)
+            _dome(0.60, 2.18, 0.17, 0.22, 'plasterwarm')
             _tomb(0.92, 1.98, 0.38, 0.25, 0.11, 'plaster', slit=False)
-            _dome(1.60, 1.88, 0.13, 0.20, 'mudplain', True)
+            _dome(1.52, 1.90, 0.15, 0.20, 'mudplain', True)
             _tomb(2.28, 1.86, 0.46, 0.28, 0.13, 'mud')
             for i, (x, y, a) in enumerate(((0.40, 2.62, 10), (0.98, 2.56, -20), (2.66, 2.48, 60), (1.98, 1.80, 0))):
                 _mound(x, y, 0.19, 0.13, 0.06, i, 'graveclay', a)

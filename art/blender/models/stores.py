@@ -13,6 +13,7 @@ OWN = {
     'vaultnew': dict(base='#a78d69', shade='#8f7653', light='#b79d79', kind='earth', bump=0.35),
     'vaultbare': dict(base='#94795a', shade='#775f44', light='#ab9070', bump=0.9),
     'doorred': dict(base='#8f4a34', shade='#743a28', light='#a6604a', kind='paint', bump=0.3),
+    'sackcloth': dict(base='#cdb688', shade='#b09867', light='#dfcca4', bump=0.35),
     'onion': dict(base='#d9c9b4', shade='#b48f86', light='#efe6d8', bump=0.1),
     'greens': dict(base='#5f7a3a', shade='#465f2b', light='#829a55', bump=0.3),
     'cane': dict(base='#cfb173', shade='#ad8d4e', light='#e0c891', bump=0.5),
@@ -23,7 +24,8 @@ OWN = {
 
 
 def own(name):
-    return materials.custom(name, **OWN[name]) if name in OWN else name
+    """A tone of this file (kept under a name of its own: all model files share one table), or the kit's."""
+    return materials.custom('stores.' + name, **OWN[name]) and 'stores.' + name if name in OWN else name
 
 
 # ---------------------------------------------------------------- storehouse
@@ -125,6 +127,22 @@ def store_jars(points, m='potpale', salt=0):
             lathe(x, y, [(0.034 * s, 0), (0.036 * s, 0.012), (0.022 * s, 0.026), (0.003, 0.030)], 'clay', 0.156 * s, n=14)
 
 
+def full_sack(x, y, z=0.0, turn=0.0, size=1.0):
+    """A full sack lying down, its neck tied."""
+    a = math.radians(turn)
+    v, f, n, rows = [], [], 14, 9
+    c = rng(f'sack{x}{y}')
+    for i in range(rows):
+        t = i / (rows - 1)
+        r = size * 0.043 * (0.55 + 0.45 * math.sin(math.pi * min(1, t * 0.95 + 0.1))) if t < 0.86 else size * (0.013 if t < 0.95 else 0.024)
+        for k in range(n):
+            q = math.tau * k / n
+            u, w, up = (t - 0.5) * 0.2 * size, r * 1.22 * math.cos(q) * c.uniform(0.96, 1.04), r * 0.82 * math.sin(q)
+            v.append((x + u * math.cos(a) - w * math.sin(a), y + u * math.sin(a) + w * math.cos(a), z + 0.035 * size + up))
+    f = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(rows - 1) for k in range(n)]
+    mesh(v, f + [tuple(range(n)), tuple(range((rows - 1) * n, rows * n))], own('sackcloth'), smooth=True, name='sack')
+
+
 def rolled_mats(x, y, n, length=0.3, m='reedx'):
     c = rng(f'rolls{x}')
     for i in range(n):
@@ -172,9 +190,8 @@ def storehouse():
         store_jars([(2.74 - 0.004 * i, 2.16 + 0.13 * i) for i in range(4)], 'pot', salt=2)
         store_jars([(2.61, 2.24), (2.60, 2.38)], 'potpale', salt=3)
         # sacks set down on their way to the middle door
-        for x, y, s in ((1.86, 2.13, 1.15), (1.96, 2.10, 1.05), (1.92, 2.21, 1.2), (2.03, 2.19, 1.0)):
-            sack(x, y, s, 'linen')
-        sack(1.91, 2.15, 1.05, 'linen', z=0.10)
+        for k, (x, y, z, t) in enumerate(((1.84, 2.12, 0, 78), (1.94, 2.13, 0, 96), (2.04, 2.11, 0, 84), (1.89, 2.13, 0.066, 90), (2.02, 2.30, 0, 20))):
+            full_sack(x, y, z, t, 1.0 - 0.06 * (k % 3))
         chest(1.02, 2.10, 0.19, 0.11, 0.095, 'wood', 'red')
         chest(1.04, 2.24, 0.16, 0.10, 0.08, 'woodpale', 'white')
         rolled_mats(2.12, 2.56, 5)

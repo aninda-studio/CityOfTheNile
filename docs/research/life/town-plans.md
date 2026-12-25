@@ -11,22 +11,47 @@ For the makers of the map, the starting towns, the building rules and the hints.
 
 ### m2. Nekhen (Hierakonpolis), c. 3500 BC
 
-- **Size.** The early town, c. 3800-3500 BC, was loose: 32-37 ha with open spaces, reckoned at 5,000-10,000 people. From c. 3500/3400 BC it drew together into a dense town of 5-7 ha at the edge of the fields. [1]
-- **Place.** On the low desert, along the edge of the floodplain, for about 300 m. The fertile valley there is about 4 km wide. [1]
-- **Wall.** None round the town. [1]
-- **Homes (HK29).** Half-sunk rectangles of posts, wattle and daub, with reed fences round larger yards. The burnt house: 4 x 3.5 m, floor 45-80 cm deep, hearth in one corner, a big storage jar sunk in the opposite one. A hundred years later the same ground was more tightly built, with shared walls. [1]
-- **Kiln beside the home.** A pottery kiln, 6.1 x 5 m, stood only about 5 m north-east of the burnt house. [1]
-- **Breweries, bakery and potters** stood together at the town's northern edge: for the smoke, the rubbish and the room to grow, and to share fuel. [1]
-- **Ceremonial court (HK29A).** An oval court, c. 40 x 12 m, mud floor, a thin brick wall and a fence, four post holes 1.5 m across for giant posts, rubbish pits on its east side. [1]
+Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at the turn from a wide, loose town to a small, dense one.
 
-### m3. White Walls, c. 3100 BC (from Nekhen, Elephantine, Buto)
+| What | Evidence |
+|---|---|
+| Place | The low desert at the edge of the floodplain, where a dry valley (wadi) comes out; a channel of the Nile ran close to the desert edge; the plain is about 4 km wide [1] |
+| Size | c. 3800-3500 BC: 32-37 ha, loose, about 1.3 km along the desert edge and up to 0.8 km deep [1, measured]. From c. 3500/3400 BC: 5-7 ha, 300 m along the edge (65 tiles) [1] |
+| People | 5,000-10,000 in the wide town [1] = 150-300 a hectare [inferred] |
+| Wall | None round the town [1] |
+| Streets | None. Homes, fences and hollows lie at all angles; gaps from 0.5 to 5 m [1, measured] |
+| Homes | Half-sunk rectangles, 4 x 3.5 m, floor 45-80 cm deep, posts, wattle and daub; hearth in one corner, big jar sunk in the opposite one. This one burnt down c. 3650 BC [1] |
+| Yards | Reed fences set in a narrow trench, straight runs of 12 m and more, closing yards larger than the house [1] |
+| Closeness | On 570 m² of dug ground: four or five small buildings, one kiln, five or six hollows 3-5 m across [1, measured]. A hundred years later the same ground was tightly built with shared walls [1] |
+| Kiln | 6.1 x 5 m, eight pot stands, only 4-5 m from the potter's door [1] |
+| Breweries | Rows of vats about 1 m across, 16 and more on 8 x 8 m; one round grain bin 1.5 m across beside them; ash and charcoal tipped 2 m away [1, measured]. With the bakery (HK25D) and the potters at the town's **northern** edge: for the smoke, the rubbish, room to grow and shared fuel [1] |
+| Second work place | 2 km up the wadi, beside the cemetery of the leaders: kilns and breweries for the dead [1] |
+| Court for ceremonies (HK29A) | Oval, about 40 x 12 m, mud floor, thin brick wall, wooden fence; four posts of 1.5 m wide holes on one long side; a small house right beside it. In use c. 3400-3100 BC, inside the town [1] |
+| Dead | Ordinary graves touch the southern edge of the town (0-100 m); the painted tomb about 150 m east of it; the leaders 2 km up the wadi [1, measured] |
 
-- **Nekhen.** By now a compact mound in the floodplain, 360 m (78 tiles) from the desert edge. [1]
-- **No streets can be made out** inside the towns of this age. Houses are grown together: small rooms round larger yards, small round silos, hearths, household waste. [1]
-- **Palace compound at Nekhen:** gate opening 2.8 m; walls 0.88-1.9 m thick, reckoned 3.6 m high, mud plaster painted white. [1]
-- **Walls get thicker.** Naqada South Town: c. 2 m thick, seen round 34 x 50 m. Nekhen: 3 m. Tell es-Sakan: 1.5, then 3.55, then 3.8 m. [1]
-- **Elephantine:** first a square fortress with a thick wall; walls round the town itself from the end of the 1st to the middle of the 2nd Dynasty. [1]
-- **Buto:** c. 10 ha on a dune ridge beside a river branch. [1]
+- **Nubt (Naqada South Town)**, a little later: a wall about 2 m thick, seen round 34 x 50 m, with thin-walled rooms inside and more outside. [1] SEEN
+
+### m3. White Walls, c. 3100 BC
+
+**What we have.** The first town of White Walls has not been found. Nekhen, Elephantine, Buto and Tell el-Farkha stand for it. Plans SEEN: [1], figs 4.5-4.8, 4.11, 4.15, 4.25-4.32; measured.
+
+| What | Evidence |
+|---|---|
+| Place | Always a rise that stays dry: Nekhen on an old sand fan in the floodplain, 360 m (78 tiles) from the desert, a river branch near by; Buto on a sand ridge beside a branch, about 10 ha, a strip along its western side; Elephantine on granite [1] |
+| Feel | Dense, "labyrinth-like": rooms built against one another, no room for a real street, single houses hard to tell apart [1] |
+| Lanes | Where they can be seen (inside the fortress of Elephantine) 1-1.2 m wide, bent, branching [1, measured] |
+| Homes | Two or three rooms, about 5 x 6 m; several share a court of about 5.5 x 10 m [1, measured on Elephantine]. Buto's first brick house, c. 3200 BC: four rooms, the largest 2.8 x 7.6 m. Tell el-Farkha: rooms 3.5 x 10 m round an open court [1] |
+| Walls of homes | One brick thick; a yard fenced with posts [1] |
+| Grain | Round bins 1.5-3 m across in courts and rooms, the largest seen 4.5 m; some stand in the middle of a passage [1, measured] |
+| Fortress | Elephantine: about 50 x 45 m (11 x 10 tiles); wall 1.2-2.2 m thick with a strip of small cells 1 m wide behind it; towers, some of them round; a gate on the south side; homes inside and outside alike [1, measured]. Walls then ran round the town too, from the end of the 1st to the middle of the 2nd Dynasty [1] |
+| Other walls | Tell es-Sakan (Egyptian outpost near Gaza): 1.5 m, then 3.55 m, then 3.8 m thick, with a brick slope 5 m wide at its foot [1] |
+| Palace | Nekhen: gate with niched towers, opening 2.8 m; walls 0.9-1.9 m thick, reckoned 3.6 m high, white plaster; behind it an endless run of small rooms and courts over at least 60 x 45 m [1, measured]. Buto: at least 58 x 45 m, way in 4.8 m wide between two walls, store rooms along one side [1] |
+| Shrine | Tiny and among the homes: Elephantine, 2.5 x 3 m in a niche between three boulders, a forecourt of 5 x 6 m, right outside the fortress wall [1, measured]; Tell Ibrahim Awad 8.8 x 3.5 m [1]. No temple of this age has its own great wall [1] |
+| Work | Kilns, hearths and bins in the courts; faience made across the way from the palace wall at Nekhen; breweries along the western side of Tell el-Farkha [1] |
+| Farm quarter | Buto, just before m3: small farm-like units for living and working, with hearths, ovens, round bins, a brewing pit, and a drying frame of 5 x 4 m: ten low walls 40 cm high with mats laid over [26] |
+| Dead | On the desert edge, 360 m and more from the town (Nekhen) [1] |
+
+- **White Walls itself.** The name suggests a whitened wall. The palace gate of Nekhen shows how it may have looked: niches, buttresses, white plaster. [1] The size is a guess; the nearest measured thing of the age is Elephantine's fortress, 11 x 10 tiles.
 
 ### m5. Giza under Khufu, c. 2570 BC
 
@@ -126,6 +151,146 @@ For the makers of the map, the starting towns, the building rules and the hints.
 - **Temple and tomb.** At Wah-sut the king's temple stands about 300 m west of the town on the same desert edge, his tomb about 800 m behind it under the cliff. [10] SEEN
 - **Forts in Nubia.** Gates only 2.2-3 m wide; Buhen: two gates in the river wall 42 m apart, a main street behind each, a quay before each, a covered stair down to the water. [14]
 
+### m8. Waset (Thebes), c. 1470 BC
+
+**What we have.** The streets of Waset itself in this age are "still very poorly known" [4]. The picture is put together from four places:
+
+| Place | When | Stands for |
+|---|---|---|
+| Karnak, east and south of the temple [4][35] | c. 2000-1550 BC | the old town which the temple swallowed |
+| Deir el-Ballas, on the desert edge north of Thebes [43] | c. 1600-1500 BC | a king's town, just before m8 |
+| Deir el-Medina, first village [37] | from c. 1500 BC | the tomb cutters on the west bank |
+| Amarna [16][39][40] | c. 1350-1332 BC, **later than m8** | the best town plan there is |
+
+**Waset itself**
+
+- **Place.** Karnak began on an island in the river. Bakery, brewery, stores and homes stood on its high eastern ridge; the temple stood on the lower western part, and high floods came in. Rubbish went down the bank and into a marshy hollow. The river then moved west and left new ground. [35]
+- **Old plan.** The town of c. 2000 BC was laid out in squares of 100 cubits (51-53 m, 11 tiles), on another line than the temple. Offices to the north; thin-walled homes and crafts to the south, inside a wall. [4]
+- **Mixed.** Until about 1550 BC homes stood among bakeries, breweries, potters, a slaughter yard, bead makers and stone-tool makers. [4]
+- **The temple clears them.** The 18th Dynasty kings gave the temple a new enclosure wall and moved everything round it. Homes were hardly suffered near the holy place any more. [4]
+- **Priests' homes** beside the temple (later): 58-176 m² each, side by side, stairs to the roof, white or plain mud plaster. [4]
+- **No town wall.** New Kingdom towns were open; Elephantine pulled its wall down in the first half of the 18th Dynasty. [3] Temples and palaces had walls, towns did not.
+
+**Deir el-Ballas.** Map SEEN [43], measured on its metre grid.
+
+- A strip about 1.8 km long (390 tiles) on the edge of the low desert. The palace stands in the middle, its wall 160 x 310 m (35 x 67 tiles), the front end down in the fields.
+- Homes in loose clusters north, west and south of the palace, the nearest 70-150 m behind it, up on the gravel. From huts of two rooms to large villas; one had a round silo beside it, one building was part of a bakery. [43]
+- Offices in a grid: blocks of about 50 x 50 m with long store buildings of 20 x 70 m beside them. [43]
+- A workers' village of joined houses apart from the rest, under a hill. A look-out platform, 40 x 150 m with a broad stair, on a hill at the south end. [43]
+- Graves on the gravel rises 40-200 m from the homes. [43, measured]
+
+**Deir el-Medina, first village.** Plans SEEN [37], Figs 4-6. A walled long rectangle in a dry valley, narrowing to the south; one gate in the north end; one straight lane down the middle, under 2 m wide; about a dozen homes along it, much of the ground still empty. Graves on both slopes right beside it. Full village, c. 1200 BC: about 68 homes on 5,600 m² = 121 a hectare [37, inferred]; 3-5 people a home "if not more"; the place of the water jars outside the north-east end. [37]
+
+**Amarna, main town (later).** Plans, air photograph and drawing SEEN [39].
+
+| What | Evidence |
+|---|---|
+| Size | About 3,000 houses, a third of them dug [39]; up to 50,000 people [40]; Main City 2.7 km long (590 tiles) [39] |
+| Main ways | Three, north-south, roughly along the river, neither straight nor parallel: paths that "spontaneously developed" [39]. Royal Road 35 m wide (8 tiles) [39, measured]; the others 20-40 m between house fronts [39, measured on a sketch plan] |
+| Lanes | Narrow, crooked, many blind; what is left between the houses, not planned [39] |
+| Who lives by whom | Rich and poor mixed: small homes cluster round a great walled estate [39]. About 100 m² of ground floor parts workers from officials [40] |
+| Fronts | Most homes face north or north-west; about two thirds had some upper storey; nothing like a public square was planned [16] |
+| Nearness | Homes near the river closely packed; the northern suburb wide, large houses in walled plots, broad streets north-south and lanes east-west [39] SEEN |
+| Water | Many wells: inside the compounds of officials, and in open places among the small homes [39] |
+| Grain | Great store blocks between town and river front; silos in the yards of the rich, one with eleven [39] |
+| Temple | Own walls, 800 x 300 m and 191 x 111 m (174 x 65 and 42 x 24 tiles); the bakery in three long rows of rooms beside the great temple [39] |
+| Trees | Rows of tree pits at temples and at the King's House [39]; none counted for the streets |
+| Dead | Under the cliffs, almost 3 km from the Main City [40] |
+| Between the homes | Drawing of one quarter by the excavators: homes touch; walled yards; jars standing in yards; a reed shelter on a roof; cloth over a parapet; low curved walls [39] SEEN |
+
+**Amarna, workers' village (later).** Plan SEEN and measured [39].
+
+- Brick wall 69 x 69 m (15 x 15 tiles), one narrow gate. Inside: 72 like homes and a larger one for the overseer in a corner, six rows, five straight lanes 1.5-2.3 m wide (a third to half a tile).
+- A home is 5 x 10 m = 50 m² (1.1 x 2.2 tiles). 151 homes a hectare; about three quarters of the ground lies under houses. [39, inferred]
+- **Outside the wall:** pig pens of stone and brick right against the east side, on about 50 x 40 m; small garden plots; chapels up the slope and graves on the hill behind; rubbish and ash in the old clay pits to the south and east.
+- **No well:** water was carried from the town and stood in jars in rings of stones 55-80 m south of the wall.
+
+**Malqata (c. 1360 BC, later).** Site map SEEN [42]. Palaces, a temple, villas and villages in one strip on the low desert along the edge of the fields. The harbour basin, 2.4 km long, was dug into the plain, its earth heaped in rows along it; the flood filled it and it served about half the year [41]. Workers' village: at least 20 homes, paths, stairs, ramps, store jars sunk in floors and yards, hardly an oven: the palace fed these people. [42]
+
+## 3. What grew and what was planned
+
+### How a town grows by itself
+
+1. **It starts on what stays dry:** a rise, the river bank, an island, the edge of the desert. [1][35][36]
+2. **First loose, then dense.** Nekhen shrank from 32-37 ha of scattered homes to 5-7 ha of close ones within a century or two; the ground of the burnt house was built over with shared walls a hundred years later. [1]
+3. **Then it spreads** over whatever lay outside: gardens and light huts (Dendera), old graves (Edfu, Elephantine, Avaris), its own rubbish (Edfu). [3][13][29][30][31] There is no master plan: homes, yards and ovens come "in an arbitrary manner". [13]
+4. **Homes are cut up and joined.** A house usually passed to one son; others were divided [28]. The great houses of Lahun ended as tenements, with new doors knocked through the walls [7].
+5. **Homes creep into the street.** At Dendera yards and sheds push out into it [31]; at Giza broad streets were narrowed to 2 m [2]; at Elephantine the house corners at busy crossings had to be built round [3].
+6. **Empty plots are put to use:** neighbours cook, store, keep beasts and tip waste there until somebody builds again. [15]
+7. **A main street outlives everything.** At Elephantine it kept its line for almost 2,000 years and only grew wider: 2 m in the Old Kingdom, 3 m in the Middle Kingdom, 5 m under the Ramesses kings. [3]
+8. **Walls do not last.** Homes lean on both faces of them (Nekhen [1]); a new wall runs over the old graves (Edfu [29]); then the wall is pulled down (Elephantine [3]).
+
+### How fast the ground rises
+
+| Where | Rise | A century |
+|---|---|---|
+| A plot and its lane at Elephantine | 3.5 m of ash and waste in about 150 years [5] | 2.3 m |
+| A dump across a street there | 1 m deep [5] | - |
+| Floor of a bakery at Ayn Asil | 0.7 m of ash while it was in use [15] | - |
+| Buto as a whole | 1-2 m of layers before 3100 BC, about 5 m soon after [1] | - |
+| Edfu as a whole | still 10-15 m above the temple's threshold after some 3,000 years [29] | 0.3-0.5 m [inferred] |
+
+**For the game.** In the ten to thirty years of a mission the town as a whole rises by a hand's breadth at most: not to be seen. A rubbish slope or an ash-filled lane rises about 2 cm a year: half a metre in twenty years, and that can be seen. [5, inferred] Door sills of old homes lie a step below the lane, those of new homes a step above it. [28, inferred: known from a Roman town]
+
+### Towns made by the state
+
+- **The wall comes first,** a square or a long rectangle, with one gate or two. Inside, straight streets and rows of like homes, back to back. (Lahun, Wah-sut, Ezbet Rushdi, F/I, Qasr es-Sagha, both workers' villages: sections m7 and m8.)
+- **Everything is a round number of cubits:** lanes 5 (2.6 m), streets 10 (5.2 m), small homes 15 x 15, great houses 80 x 115, a town square of the plan 100 x 100. [2][4][6]
+- **Rank is the size of the plot,** in fixed steps: 1 to 4 at Wah-sut, about 1 to 40 at Lahun [6][10]. The great stand on the higher ground or along the north side, where the breeze comes in [6][11]. But the smallest homes may stand right beside them [6].
+- **Streets are blind at one end** and open on one main way, so that one man at a gate sees everybody. [2][6]
+- **No square and no market place** is planned anywhere; the open ground is in the courts. [16, for Amarna; inferred for the others from their plans]
+- **Within a generation or two life bends the grid:** rooms divided, doors moved, bins and ovens in the lanes, waste in dead passages. [2][7][10]
+- **Who gets a grid:** pyramid builders, priests of a king's tomb, settlers, soldiers, tomb cutters. Common farming villages never; they are "almost invisible" to the archaeologist, and these state towns must not be taken for them. [38]
+
+## 4. What stood between the houses
+
+For Contract 5, "the town's fabric" (`docs/design/notes/living-town.md`). "Yes" = dug up; "likely" = only pictures, or other places and times, or inferred.
+
+| Kind | Attested? | Where and when | What the find says to the modeller |
+|---|---|---|---|
+| `yard` | Yes, m2-m8 | Reed-fenced yards at Nekhen, c. 3600 BC [1]; Edfu, c. 2300-2100 BC [31]; Dendera [31]; Ezbet Rushdi, strips 5 m wide behind the homes [12] | Edfu: mud wall one brick (15 cm) thick, yards built against one another. Most work of the house was done here |
+| `oven` | Yes, m3-m8 | Buto [26]; Edfu yards [31]; Elephantine, a room of its own in the north-west corner of the court [5]; Amarna village, in front or back rooms and even in chapels [39] | In a corner, against a wall, often inside the house or its court; ash all round. Open fires 1.5 m across in shared kitchens [5]. Hearths, not ovens, in m1 and m2 |
+| `pen` | Yes, m4-m8 | Pig pen at Dendera, 3rd Dynasty: light brick walls, hoofprints in the mud, a feeder [32]; goats led through the court into a back room at Elephantine, c. 1800 BC [5]; about 40 x 50 m of sties outside the east wall of the Amarna village [39]; cattle yard 35 x 31 m at Giza [20] | **Add pigs.** Amarna sty: a court, one corner shut off by a low curved wall, a narrow door with a stick across it, a stone trough. Rounded corners in the cattle yard |
+| `bins` | Yes, m2-m8, all ranks | Edfu's poorest yards [31]; many small homes at Lahun, often two in a room [8]; Khentkawes town [22]; Amarna [39] | Round, 1-2 m wide, walls of brick on edge, domed; on a bed of ash against weevils. Poorest kind: a big jar turned upside down with a hole in its foot [31] |
+| `shade` | Likely | Baking court at Elephantine, a third of it roofed on wooden posts 3.2 m high [5]; reed shelter on a roof in the excavators' drawing of Amarna [39] | Against a wall or on a roof. Free-standing in the street: [guess] |
+| `wall` | Yes, m3-m8 | Everywhere: party walls, yard walls, dead passages at Giza [2], half-razed walls under new ones [29] | Straight or slightly curved, one or two bricks thick |
+| `fence` | Yes, m1-m3 | Reed fences round yards and round the ceremonial court at Nekhen [1]; a yard fenced with posts at Elephantine, c. 3000 BC [1] | Posts with reeds and mud daub |
+| `ash` | Yes, all ages | Heaps outside the north wall and in empty rooms at Lahun [7]; before the west gate at Giza [2]; down the river bank at Karnak [35]; 1 m deep across a street at Elephantine [5]; in old clay pits at the Amarna village [39] | Grey, soft, layered: ash, sherds, straw, bones, dung. **The river side is not spared.** Any ruin or dead lane fills with it |
+| `wood` | Yes as fuel, m5-m8 | Dendera: twigs of acacia, tamarisk and sycomore fig first, sheep and goat dung second [31] | Bundles of thin twigs, dung cakes. No split logs |
+| `bricks` | Yes, m3-m8 | Brick-making ground with footprints at Dahshur, c. 2600 BC [27]; clay pits south and east of the Amarna village [39] | Pits stay open and fill with rubbish |
+| `plot` | Yes, m6-m8 | Garden between two enclosure walls at Avaris [13]; ground of gardens and light huts beside Dendera [31]; small plots outside the Amarna village [39]; walled garden at Dahshur's temple, c. 2600 BC [27] | Small squares with low mud rims, near water or watered from jars |
+| `loom` | Likely | Weaving was done at home at Amarna and Lahun [8][39]; no loom found standing between houses | Indoors, on a roof or in the walled yard, not in the lane [guess] |
+| `ruin` | Yes, m2-m8 | Elephantine [3][15], Edfu [30], Lahun's emptied rooms [7] | Half-height walls, roof gone, filled with rubbish; used by the neighbours |
+| `post` | Not found | Stone troughs only in the pig pens at Amarna [39] | Keep it plain [guess] |
+| `heap` | Yes, m2-m8 | Kilns with their waste 5 m from a home at Nekhen [1]; bakery ash and pots at Giza [2][15] | At the workshop's own door, not carried off |
+
+**Also seen, not in the contract yet:** big jars of water standing in rings of stones, in the open [39]; blind alleys [2][39]; steps and ramps up to a door [42]; a drain of hollowed stones down the middle of a street (m5, m7) [2][7]; a covered stair down to the river (forts of m7) [14].
+
+**Trees between homes.** No excavator gives a number for a lane or yard. Tree pits in rows are known only at temples, palaces and great houses. [39] In the poor quarters show hardly any [guess].
+
+**How full?** Of the ground inside a planned village three quarters lie under roofs [39, inferred], in the small rows of Lahun nearly four fifths [6, inferred]. In a grown quarter with yards (Dendera) about a fifth to a quarter is house, the rest yard, shed and lane [31, inferred: ten homes of 65 m² on 3,000 m²]. So "half the free tiles next to homes" is too few for an old quarter: there **every** tile between two homes belongs to somebody, except the lane.
+
+## 6. The game against the evidence
+
+Most serious first. The game as it stood on 25 December 2026: `src/core/mapgen.ts`, `src/content/buildings.ts`, `src/content/missions/`, and Contract 5 in `docs/design/notes/living-town.md`.
+
+| No. | The game now | The evidence | What would be right |
+|---|---|---|---|
+| 1 | **Every way is a full tile wide, 4.6 m, and every home stands free** on its own 2 x 2 tiles | Houses share walls. Lanes 0.6-2.6 m, the main street of a provincial town 2-3 m. In m2 and m3 no real street can be made out. Tile-wide streets belong to state towns: Giza 5.2 m, Lahun 3.5-4.3 m [1][2][3][6][31] | Draw homes that touch as one block with one party wall and no gap. Draw a one-tile way between homes as a lane of 1.5-2 m, the rest filled with yard walls, jars, steps. Keep the full-width road for the main ways of m5 and m7 and for processions in m8 |
+| 2 | **One rule for the place of every first town:** on the river bank, its middle 4 tiles (18 m) from the water, never farther than 6 (28 m) | Right for m3, m6, m8: mound, rock or island in the plain. Wrong for m2 (low desert at the edge of the fields), m5 (desert edge, a river channel at its foot) and m7 (a hollow in the desert at the edge of the valley) [1][6][7][19] | A choice in the map settings, "bank" or "desert edge". For m2, m5, m7 put the founding ground where sand meets fields, with a channel or basin beside it in m2 and m5 |
+| 3 | **The great have the same plot as the poor:** 2 x 2 tiles, 85 m², for all five ranks | Small and middling homes fit (44-100 m²). The great do not: 189 and 400 m² at Giza (3.4 x 2.6 and 5.4 x 3.5 tiles), 28 x 32 m at Wah-sut (6 x 7 tiles), 42 x 60 m at Lahun (9 x 13 tiles) [6][10][18][19] | Rank 4 on 3 x 3 tiles, rank 5 on 4 x 4 at least. If the plot must stay, let two or four plots side by side join into one great house with a court |
+| 4 | **m5: the building gangs live in family homes** | They slept in rows in long halls, 40-50 to a hall of 175 m², four sets of halls between straight streets; bread came from a walled yard of bakeries near by [2] | A barracks of 5 x 2 tiles for each 40-50 men, set side by side; family homes only for the settled people |
+| 5 | **No town wall can be built in m6 and m7** | Edfu 3 m, then 6 m thick; Elkab two walls of 2.4 and 2.7 m; Elephantine a ring until the end of the Old Kingdom; Lahun 2.7 m thick and 6 m high [3][9][29][33] | A wall drawn tile by tile: 1 tile thick, 6 m high (1.3 tiles), a gate one tile wide. None in m1, m2 and m8 |
+| 6 | **White Walls: 6 x 6 tiles, 28 m square**, no larger than a big house | Elephantine's fortress of the same age about 50 x 45 m (11 x 10 tiles), and that is a small one; the walled town of Nekhen, Old Kingdom, about 290 x 210 m (63 x 46 tiles) [1, measured]; later the workers' village at Amarna 69 x 69 m (15 x 15 tiles) [39] | At least 11 x 11 tiles, better 15 x 15, or a ring wall round the player's own houses |
+| 7 | **The bank is 4-8 tiles wide (18-37 m)**, room for one to three rows of homes | Natural banks of the Nile between Luxor and Naqada: 250-500 m (54-109 tiles) [35] | Widen it as far as the map allows; a town strings out along it as a ribbon |
+| 8 | **Pigs are missing from the pens** of Contract 5 (goats, sheep, geese) | Pigs are the best attested of all town beasts: hoofprints and feeder at Dendera, 3rd Dynasty; sties outside the wall of the Amarna village [31][39] | Pig pens in m2-m8, first of all with the poor |
+| 9 | **Grain bins only from rank 3** (Contract 5) | The poorest yards at Edfu had them, and so did many of the smallest homes at Lahun [8][31] | Bins for all ranks in m4-m8; store pits and big sunk jars in m1 and m2 |
+| 10 | **Rubbish "away from the river side"** (Contract 5) | At Karnak it was tipped down the river bank and into the marsh; at Elephantine north and south of the town; at Lahun outside the north wall; at Giza before the west gate [2][5][7][35] | Tip it at the nearest edge, the river bank included, and in every ruin and dead lane |
+| 11 | **Ovens "never upwind of a door"** (Contract 5) | Not a rule anyone kept: oven room in the north-west corner of a house at Elephantine; breweries on the north edge of Nekhen; bakeries beside temples and homes [1][5] | Drop the rule for homes. Put only the great bakeries and cattle yards at the edge |
+| 12 | **The great works are far smaller than life:** Step Pyramid 8 x 8 tiles, Great Pyramid 12 x 12 | The Great Pyramid's base is 230 m = 50 tiles; true sizes in `docs/research/egypt/07-monuments-and-construction.md` | A choice of scale, not an error, as long as the player is told |
+
+**What is right and should stay:** no burial ground in m1; homes that need no road to their door; a rise in the plain for m3, m6 and m8; no town wall in m8; burial on the desert within a short walk; the granary's 3 x 3 tiles (four silos of the Edfu size fit); 2 x 2 tiles for small homes; wells for those who live on sand.
+
 ## Sources
 
 All opened 25 December 2026.
@@ -164,5 +329,14 @@ All opened 25 December 2026.
 32. G. Marouard, "Dendara", *Oriental Institute 2015-2016 Annual Report*, Chicago, pp. 35-48. https://isac-assets.s3.amazonaws.com/isac-publications/Annual-Report-2015-2016.pdf The excavator.
 33. S. Hendrickx, D. Huyge and C. Newton, "The Walls of Elkab", in *Cities and Urbanism in Ancient Egypt*, 2010, pp. 145-169. https://austriaca.at/0xc1aa5572%200x0023894c.pdf The excavators.
 34. Institut français d'archéologie orientale, "Balat (Ayn Asil)", site sheet, 2013. https://www.ifao.egnet.net/uploads/docs/sites/IFAO-balat_2013.pdf The excavators.
+35. A. Graham, "Islands in the Nile: A Geoarchaeological Approach to Settlement Location in the Egyptian Nile Valley and the Case of Karnak", in *Cities and Urbanism in Ancient Egypt*, 2010, pp. 125-143. https://austriaca.at/0xc1aa5572%200x0023894b.pdf Scholarly volume.
+36. K. W. Butzer, *Early Hydraulic Civilization in Egypt*, University of Chicago Press, 1976. https://isac-assets.s3.amazonaws.com/isac-publications/early_hydraulic.pdf Academic book.
+37. J. Toivari-Viitala, "Deir el-Medina (Development)", *UCLA Encyclopedia of Egyptology*, 2011. https://journalpub.escholarship.org/nelc_uee/article/4022/galley/2599/download Peer-reviewed.
+38. J. C. Moreno García, "Village", *UCLA Encyclopedia of Egyptology*, 2011. https://journalpub.escholarship.org/nelc_uee/article/4009/galley/2585/download Peer-reviewed.
+39. Amarna Project, pages "Main City", "North Suburb", "Central City", "Workmen's Village", "Stone Village" and "Housing Survey", with plans. https://www.amarnaproject.com/amarna-the-place/main-city/ and https://www.amarnaproject.com/our-work/excavation-and-survey/housing-survey/ The excavators.
+40. A. Stevens, "Death and the City: The Cemeteries of Amarna in Their Urban Context", *Cambridge Archaeological Journal* 28/1, 2018, pp. 103-126. https://www.cambridge.org/core/product/DBD79DE7272127369D22A805525D3D08/core-reader Peer-reviewed; the excavator.
+41. D. O'Connor, "The University Museum Excavations at the Palace-City of Malkata", *Expedition* 21/2, 1979. https://www.penn.museum/sites/expedition/the-university-museum-excavations-at-the-palace-city-of-malkata/ The excavator.
+42. Joint Expedition to Malqata, season reports 2008-2015. https://imalqata.wordpress.com/moa-reports/ The excavators.
+43. Ancient Egyptian Heritage and Archaeology Fund, Deir el-Ballas: history page, https://www.aehaf.org/deir-el-ballas-history , and season reports 2017 (map, fig. 1), 2023 and 2025, https://www.aehaf.org/reports-1 The excavators.
 
 ## Not found
