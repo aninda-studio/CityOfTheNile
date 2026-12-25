@@ -58,9 +58,14 @@ export function About({ back }: ScreenProps) {
         <h2 class="m-label">{t('ui.about.others')}</h2>
         <p class="m-text">{t('ui.about.others.text')}</p>
         <ul class="m-works">
+          <li>{t('ui.about.others.pixi')}</li>
+          <li>{t('ui.about.others.pixi.parts')}</li>
           <li>{t('ui.about.others.preact')}</li>
           <li>{t('ui.about.others.letters')}</li>
           <li>{t('ui.about.others.androidx')}</li>
+          <li>{t('ui.about.others.kotlin')}</li>
+          <li>{t('ui.about.others.electron')}</li>
+          <li>{t('ui.about.others.windows')}</li>
           <li>{t('ui.about.others.gradle')}</li>
         </ul>
       </section>

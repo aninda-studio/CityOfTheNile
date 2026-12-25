@@ -9,4 +9,4 @@
 | Ubuntu, Debian or Linux Mint                                 | `-linux-x64.deb`                                                                    |
 | Another Linux                                                | `-linux-x64.AppImage`                                                               |
 
-Each system asks you once whether you trust a program from outside its shop. What it says, what to answer, and how to carry a saved game from one device to another: [Get the game](https://github.com/aninda-studio/CityOfTheNile#get-the-game).
+Most systems ask whether you trust a program from outside their shop. What it says, what to answer, and how to carry a saved game from one device to another: [Get the game](https://github.com/aninda-studio/CityOfTheNile#get-the-game).

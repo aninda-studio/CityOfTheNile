@@ -3,8 +3,7 @@
 // The desktop program for Windows, macOS and Linux: one window that shows the game's own built page
 // and can do nothing else. It is the same page that the browser and the Android app show, so there is
 // no bridge between it and the computer: the page keeps its saved games as it does on the web, and
-// writes and reads files through the system's own dialogs. How each point of Electron's security
-// checklist is met is written in docs/design/notes/platforms.md.
+// writes and reads files through the system's own dialogs. Each guard below says what it is for.
 //
 //   --selftest        play the built-in test, print its one line and end: 0 passed, 1 failed, 2 no answer
 //   --picture=<file>  with --selftest: keep a picture of the window (for the build machines)

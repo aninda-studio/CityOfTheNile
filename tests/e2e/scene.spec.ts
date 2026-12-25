@@ -6,7 +6,7 @@
 // chip is taken away from the page half way (Android does that to save memory), and when the pictures do
 // not come.
 import { expect, type Page, test } from '@playwright/test';
-import { startDev } from './helpers';
+import { openApp, openPlay, startDev, TEST_MISSION } from './helpers';
 
 interface Hooks {
   services: {
@@ -165,12 +165,31 @@ test('there is a map while the graphics chip is taken away, and it comes back', 
   expect(await colours(page)).toBeGreaterThan(MANY);
 });
 
+test('a graphics chip that takes every order and shows nothing is not trusted with the map', async ({
+  page,
+}) => {
+  // As on the Android emulator, when it could not make a canvas of the screen's size.
+  await page.addInitScript(() => {
+    const chip = WebGL2RenderingContext.prototype;
+    for (const order of ['clear', 'drawArrays', 'drawElements', 'readPixels'] as const)
+      chip[order] = () => {};
+  });
+  const noticed = page.waitForEvent('console', (line) => line.text().includes('graphics chip shows nothing'));
+  await startDev(page);
+  await noticed;
+  await expect(veil(page)).toHaveClass(/is-lifted/);
+  await expect(page.locator('.map-scene')).toHaveCount(0);
+  await expect.poll(() => covered(page)).toBe(1);
+  expect(await colours(page)).toBeGreaterThan(MANY);
+});
+
 test('a map whose pictures never come is shown after a few seconds, and no time is lost', async ({
   page,
 }) => {
   // The part of the game that draws with the chip, and all photographs, stay on their way for ever.
   await page.route(/\/(assets\/scene-|art\/b\/)/, () => {});
-  await startDev(page);
+  await openApp(page);
+  await openPlay(page, TEST_MISSION);
   const clock = () =>
     page.evaluate(() => {
       const { session } = (window as unknown as HooksWindow).__nileApp.services;
