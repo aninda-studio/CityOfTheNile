@@ -634,6 +634,18 @@ test('about and sources: the project, the licences, the notes on the history and
   }
   expect(await read('licences/MIT.txt')).toContain('MIT License');
   expect(await read('licences/Apache-2.0.txt')).toContain('Apache License');
+  // Whoever recorded one of the voices is named, with the licence and the place where the recording lies.
+  const voices = about.locator('[data-part="voices"]');
+  await expect(voices).toContainText('iNaturalist');
+  const makers = voices.locator('details');
+  await expect(makers.locator('li').first()).toBeHidden();
+  await makers.locator('summary').tap();
+  await expect(makers.locator('li').first()).toBeVisible();
+  const lines = await makers.locator('li').allInnerTexts();
+  expect(lines.length).toBeGreaterThan(40);
+  for (const line of lines)
+    expect(line).toMatch(/CC (BY|BY-SA|0) ?[\d.]+\. inaturalist\.org\/observations\/\d+$/);
+  expect(await read('licences/CC-BY-4.0.txt')).toContain('Attribution 4.0 International');
   // The notes and the groups of sources are folded; a tap opens one.
   const notes = about.locator('[data-part="history"] details');
   expect(await notes.count()).toBeGreaterThan(3);

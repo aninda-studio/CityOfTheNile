@@ -28,7 +28,7 @@ GitHub runs all of them for every pull request, builds every package and starts 
 - **`src/art/pictures.json` is written by the picture maker** and fails the style check until `npm run format` has run.
 - **Electron does not start as root**, so the desktop tests fail in a root shell. GitHub runs them properly.
 - **electron-builder signs nothing in a pull request** unless `CSC_FOR_PULL_REQUEST` is set, not even "ad hoc", and a Mac refuses an unsigned program. The workflow sets it.
-- **A new library, typeface or other work by someone else** has to be named in `THIRD-PARTY-NOTICES.md` and on the About screen. Two tests ask for libraries; for anything else nothing will remind you. For Android, `android/gradle/verification-metadata.xml` needs its checksum as well (how: `libs.versions.toml`).
+- **A new library, typeface or other work by someone else** has to be named in `THIRD-PARTY-NOTICES.md` and on the About screen. Tests ask for libraries and for the makers of recordings; for anything else nothing will remind you. For Android, `android/gradle/verification-metadata.xml` needs its checksum as well (how: `libs.versions.toml`).
 
 ## Rules
 
