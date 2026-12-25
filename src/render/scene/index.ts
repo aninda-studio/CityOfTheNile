@@ -35,6 +35,8 @@ import { WetPictures } from './wet';
 
 /** Shown beyond the edges of the map. */
 const SURROUND = 0x241b14;
+/** One point of the canvas, read back. */
+const POINT = new Uint8Array(4);
 /** Bytes of photographs kept on the chip before those shown longest ago are dropped. */
 const PHOTO_BUDGET = 112 * 1024 * 1024;
 
@@ -79,8 +81,9 @@ export async function openScene(
     alpha: false,
     antialias: false,
     depth: false,
-    // Not needed for anything drawn here, but Pixi complains in the console without it.
-    stencil: true,
+    // Nothing drawn here needs one, though Pixi says in the console that it would like it. The Android
+    // emulator cannot make one of the screen's size, and then shows no map at all.
+    stencil: false,
     premultipliedAlpha: true,
     preserveDrawingBuffer: false,
   });
@@ -142,6 +145,8 @@ export class Scene implements Visitor {
   private arrived = 0;
   private trees = 0;
   private closed = false;
+  /** Whether a picture of the canvas's present size has been seen to arrive on it; or not to. */
+  private arrives: boolean | null = null;
 
   constructor(
     above: HTMLCanvasElement,
@@ -188,9 +193,9 @@ export class Scene implements Visitor {
     above.before(canvas);
   }
 
-  /** True once the chip has taken the context away: the scene is of no more use and has to be destroyed. */
+  /** True once the chip has taken the context away, or shows nothing: the scene is of no more use and has to be destroyed. */
   get dead(): boolean {
-    return this.closed || this.renderer.gl.isContextLost();
+    return this.closed || this.arrives === false || this.renderer.gl.isContextLost();
   }
 
   resize(vp: Viewport): void {
@@ -206,6 +211,7 @@ export class Scene implements Visitor {
     this.renderer.resize(vp.pxW, vp.pxH, 1);
     this.shadows.resize(vp.pxW, vp.pxH);
     this.looked.forget();
+    this.arrives = null;
   }
 
   /**
@@ -344,10 +350,24 @@ export class Scene implements Visitor {
     this.shadows.pool.end();
     this.shadows.render();
     this.renderer.render({ container: this.root });
+    this.arrives ??= this.hasArrived();
     this.photos.endFrame();
     this.wet.endFrame();
     this.standIns.endFrame();
     this.keepFigures(standing);
+  }
+
+  /**
+   * Whether the canvas has taken the picture. A chip may accept every order and show nothing, when it could
+   * not make a canvas of this size. The canvas has no see-through parts, so any point that was painted is
+   * opaque; one that could not be read stays empty.
+   */
+  private hasArrived(): boolean {
+    const { gl } = this.renderer;
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, POINT.fill(0));
+    if (POINT[3] === 255 || gl.isContextLost()) return true;
+    console.warn('The graphics chip shows nothing on a canvas of this size.');
+    return false;
   }
 
   private keepFigures(standing: number): void {

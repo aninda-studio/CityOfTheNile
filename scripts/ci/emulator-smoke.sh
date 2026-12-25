@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the debug APK on the running emulator, starts the game in self-test mode and
-# checks the verdict the game prints to the Android log. Screenshots and the log are
-# written to ./emulator-artifacts for upload.
+# checks the verdict the game prints to the Android log, and that the screen shows the map.
+# Screenshots and the log are written to ./emulator-artifacts for upload.
 set -uo pipefail
 
 APK="${1:-android/app/build/outputs/apk/debug/app-debug.apk}"
@@ -44,6 +44,8 @@ if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then
   grep -A 20 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -60
   status=1
 fi
+# The game may be in good order behind an empty map.
+node scripts/ci/map-seen.mjs "$OUT/final.png" || status=1
 if [ -z "$verdict" ]; then
   echo "::error::The game printed no self-test verdict within 3 minutes"
   tail -40 "$OUT/game-log.txt"

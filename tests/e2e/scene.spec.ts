@@ -165,6 +165,22 @@ test('there is a map while the graphics chip is taken away, and it comes back', 
   expect(await colours(page)).toBeGreaterThan(MANY);
 });
 
+test('a graphics chip that takes every order and shows nothing is not trusted with the map', async ({
+  page,
+}) => {
+  // As on the Android emulator, when it could not make a canvas of the screen's size.
+  await page.addInitScript(() => {
+    const chip = WebGL2RenderingContext.prototype;
+    for (const order of ['clear', 'drawArrays', 'drawElements', 'readPixels'] as const)
+      chip[order] = () => {};
+  });
+  await startDev(page);
+  await expect(veil(page)).toHaveClass(/is-lifted/);
+  await expect(page.locator('.map-scene')).toHaveCount(0);
+  expect(await covered(page)).toBe(1);
+  expect(await colours(page)).toBeGreaterThan(MANY);
+});
+
 test('a map whose pictures never come is shown after a few seconds, and no time is lost', async ({
   page,
 }) => {
