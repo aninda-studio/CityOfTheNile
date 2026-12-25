@@ -24,6 +24,7 @@ GitHub runs all of them for every pull request, builds every package and starts 
 - **Pushes to `claude/...` are checked through their pull request only.** Without a pull request nothing runs.
 - **A passed self-test says nothing about the screen.** It once passed on the Android emulator in front of an empty map. `scripts/ci/map-seen.mjs` now looks at the kept pictures; look at them yourself, too (`emulator-results`, `desktop-results-*`).
 - **GitHub's machines have no graphics chip**, and most cloud machines have none either. The map is then drawn by the processor and one picture can take a second. Tests wait for the thing itself (`openPlay`, `atRest` and `playOn` in `tests/e2e/helpers.ts`), never for a fixed time.
+- **A tap right after a flick never reaches the page.** Chromium drops it for about a tenth of a second, which only a test's finger on a fast machine is quick enough to notice. `drag` in `tests/e2e/play.spec.ts` therefore rests before it lifts.
 - **`src/art/pictures.json` is written by the picture maker** and fails the style check until `npm run format` has run.
 - **Electron does not start as root**, so the desktop tests fail in a root shell. GitHub runs them properly.
 - **electron-builder signs nothing in a pull request** unless `CSC_FOR_PULL_REQUEST` is set, not even "ad hoc", and a Mac refuses an unsigned program. The workflow sets it.

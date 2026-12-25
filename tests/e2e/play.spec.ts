@@ -178,6 +178,9 @@ async function drag(page: Page, points: Point[]): Promise<void> {
     await touch('touchMove', p);
     await page.waitForTimeout(30);
   }
+  // The finger rests before it leaves, as a hand that draws or places does. Lifted at full speed it is a
+  // flick, and Chromium drops a tap that comes within a tenth of a second of one: the page never hears of it.
+  await page.waitForTimeout(120);
   await touch('touchEnd');
   await cdp.detach();
 }
