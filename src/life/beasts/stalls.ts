@@ -17,7 +17,9 @@ import { Alarm } from '../needs';
 import type { Door, Spot } from '../places';
 import { scatter } from '../scatter';
 import { type GoWish, go, goInto, type Row, stay } from '../steps';
+import { ageOfOne, counted, placeOf, temperOf } from '../telling';
 import type { Town } from '../town';
+import type { BeingCard } from '../types';
 import { type Doing, oneOf } from './common';
 import { fromTemples, isGreat, type KeptKind, likelihood } from './keeps';
 import { from, inSeason, type Season } from './presence';
@@ -124,8 +126,8 @@ const HABITS_OF: Readonly<Record<string, readonly Doing[]>> = {
 
 /** Lying it does not turn round. */
 const LIES: ReadonlySet<string> = new Set(['chew', 'lie', 'sleep']);
-/** Every how-manieth passer-by is worth lifting the head for. */
-const LOOKS_UP = 0.3;
+/** For how many of those who go by it lifts its head: the shy one for nearly all, the calm one for hardly any. */
+const looksUp = (me: Being): number => 0.04 + 0.8 * (1 - me.temper.bold) ** 1.5;
 
 /** What the beasts of a house, of a post and of a pen have in common. */
 export abstract class AtHome extends Company {
@@ -226,8 +228,29 @@ export abstract class AtHome extends Company {
 
   /** They know everybody who goes by, and lift their heads for some. */
   override startled(me: Being, by: Being, alarm: number): Row | 'calm' {
-    if (alarm < Alarm.Look || LIES.has(me.actName) || !me.dice.chance(LOOKS_UP)) return 'calm';
+    if (alarm < Alarm.Look || LIES.has(me.actName) || !me.dice.chance(looksUp(me))) return 'calm';
     return lookAt(me, by);
+  }
+
+  /** Whose they are. */
+  protected abstract get owner(): Building | undefined;
+  /** How they are kept there: `life.line.<kept>`. */
+  protected abstract readonly kept: string;
+
+  override card(me: Being): Partial<BeingCard> {
+    const { owner } = this;
+    const lines = owner
+      ? [
+          counted(
+            this.kept,
+            this.count(() => true),
+            placeOf(owner),
+          ),
+        ]
+      : [];
+    return {
+      lines: [...lines, ...ageOfOne(me), ...temperOf(me, { bold: 'bold.home', shy: 'shy.home' })],
+    };
   }
 }
 
@@ -253,12 +276,20 @@ export function* atEase(me: Being, face: number): Row {
   }
   const [act, , least, most] = oneOf(dice, habits);
   const turned = LIES.has(act) ? me.heading : face + dice.between(-0.3, 0.3);
-  yield stay(act, dice.between(least, most), act === 'stand' ? 'doze' : act, { face: turned });
+  // Here there is no grass: it is given its fodder.
+  const why = act === 'stand' ? 'doze' : act === 'graze' ? 'eat' : act;
+  yield stay(act, dice.between(least, most), why, { face: turned });
 }
 
 // ---------------------------------------------------------------- in the yards of buildings
 
 class Stall extends AtHome {
+  protected override readonly kept = 'stall';
+
+  protected override get owner(): Building | undefined {
+    return this.building;
+  }
+
   protected override get full(): number {
     const type = this.building?.type;
     return (type && FULL[type]) ?? 0.6;
@@ -362,6 +393,10 @@ abstract class Enclosed extends AtHome {
   protected abstract readonly name: string;
   protected abstract enclosure(p: Piece): Enclosure;
 
+  protected override get owner(): Building | undefined {
+    return this.town.building(this.home);
+  }
+
   override muster(): void {
     const { piece, town } = this;
     if (!piece) return;
@@ -395,8 +430,8 @@ abstract class Enclosed extends AtHome {
 
   /** Into the house to which the pen or post belonged, or away. */
   override *depart(me: Being): Row {
-    const home: Building | undefined = this.town.building(this.home);
-    if (home) yield goInto(home, 'home');
+    const { owner } = this;
+    if (owner) yield goInto(owner, 'home');
     else yield* super.depart(me);
   }
 }
@@ -406,6 +441,7 @@ const inside = (p: Piece, x: number, y: number): boolean =>
 
 class AtPost extends Enclosed {
   protected override readonly name = 'fab-post';
+  protected override readonly kept = 'post';
   protected override readonly full = POSTS_FULL;
 
   protected override enclosure(): Enclosure {
@@ -415,6 +451,7 @@ class AtPost extends Enclosed {
 
 class Penned extends Enclosed {
   protected override readonly name = 'fab-pen';
+  protected override readonly kept = 'pen';
   protected override readonly full = PENS_FULL;
   protected override readonly strays: number = 1.2;
 
@@ -451,7 +488,8 @@ class Penned extends Enclosed {
       const trough = !small && dice.chance(0.25) ? this.trough(me) : null;
       const to = trough ?? this.corner(me);
       if (to) {
-        yield go(to, 'pen', { ...this.way(), near: 0.03, pace: small && dice.chance(0.6) ? 2.4 : 0.6 });
+        const skips = small && dice.chance(0.6);
+        yield go(to, skips ? 'play' : 'stroll', { ...this.way(), near: 0.03, pace: skips ? 2.4 : 0.6 });
         if (trough) yield stay('drink', dice.between(3, 6), 'drink', { face: trough.face });
       }
     }

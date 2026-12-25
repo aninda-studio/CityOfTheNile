@@ -14,7 +14,9 @@ import { kindOf } from '../kinds';
 import { Alarm } from '../needs';
 import type { What } from '../places';
 import { go, type Row, stay } from '../steps';
+import { line, OF_THE_WILD, temperAmong } from '../telling';
 import type { Town } from '../town';
+import type { BeingCard } from '../types';
 import type { Why } from '../whys';
 import { type Hours, towards, within } from './common';
 import { atTheWall, type Ground, groundNear } from './grounds';
@@ -370,6 +372,11 @@ export class Small extends Company {
   private *vanishes(me: Being): Row {
     yield* this.home(me, 'flee');
     yield stay('under', me.dice.between(9, 26), 'den');
+  }
+
+  /** Each has a hole of its own, and none knows of the others. */
+  override card(me: Being): Partial<BeingCard> {
+    return { lines: [line('small'), ...temperAmong(me, [me], OF_THE_WILD)] };
   }
 }
 

@@ -12,7 +12,9 @@ import type { Being } from '../being';
 import type { CompanyKind } from '../company';
 import { Alarm } from '../needs';
 import { fly, go, type Row, ride, stay } from '../steps';
+import { counted, OF_A_FLOCK, temperAmong } from '../telling';
 import type { Town } from '../town';
+import type { BeingCard } from '../types';
 import type { Why } from '../whys';
 import { towards } from './common';
 import { Flock, type Habit } from './flock';
@@ -319,6 +321,12 @@ export class Egrets extends Flock {
 
   private *flitTo(me: Being, beast: Being): Row {
     yield fly(this.beside(me, beast), 'follow', { high: LOW });
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    if (!this.herd) return super.card(me);
+    const n = this.count(() => true);
+    return { lines: [counted('egrets', n), ...temperAmong(me, this.members, OF_A_FLOCK)] };
   }
 }
 

@@ -15,7 +15,9 @@ import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay } from '../steps';
+import { ageOfOne, counted, line, placeOf, type Traits, temperOf } from '../telling';
 import type { Town } from '../town';
+import type { BeingCard, Words } from '../types';
 import { type Hours, inLegs, towards, within } from './common';
 import { atTheWall, type Ground, groundNear } from './grounds';
 import { chosen, homes, isGreat, likelihood } from './keeps';
@@ -89,13 +91,16 @@ export class Dogs extends Company {
 
   override *live(me: Being): Row {
     const { dice } = me;
+    // Some are out and about all day, others sleep through most of it.
+    const lazy = 1 - me.temper.lively;
     if (me.role === 'puppy') yield* this.puppy(me);
     else if (!this.awake) {
       yield* this.toBed(me);
       yield stay('sleep', dice.between(25, 50), 'sleep', { until: () => this.awake });
     } else if (this.member('puppy') && dice.chance(0.6)) yield* this.nurses(me);
-    else if (me.role === 'hound' && dice.chance(0.65)) yield* this.byTheDoor(me);
-    else if (within(this.clock, HEAT) && dice.chance(0.55)) yield* this.inTheShade(me);
+    else if (me.role === 'hound' && dice.chance(0.2 + 0.75 * lazy)) yield* this.byTheDoor(me);
+    else if (within(this.clock, HEAT) && dice.chance(0.1 + 0.8 * lazy)) yield* this.inTheShade(me);
+    else if (dice.chance(0.7 * lazy - 0.2)) yield* this.naps(me);
     else yield* this.aboutTown(me);
   }
 
@@ -136,6 +141,14 @@ export class Dogs extends Company {
     yield stay(dice.pick(['lie', 'lie', 'sit', 'sleep']), dice.between(12, 32), 'home');
     if (dice.chance(0.3)) yield stay('scratch', dice.between(2, 3.5), 'scratch');
     if (dice.chance(0.4)) yield stay('sit', dice.between(4, 10), 'watch');
+  }
+
+  private *naps(me: Being): Row {
+    const { dice } = me;
+    yield* this.toBed(me);
+    yield stay(dice.chance(0.6) ? 'sleep' : 'lie', dice.between(14, 36), 'rest', {
+      until: () => !this.awake,
+    });
   }
 
   /** Flat on its side, or with its head up where it sees who goes by; between two naps it scratches. */
@@ -185,8 +198,10 @@ export class Dogs extends Company {
     const wish = dice.roll();
     if (wish < 0.24 && (yield* this.atHeel(me))) return;
     if (wish < (evening ? 0.46 : 0.32) && (yield* this.meets(me))) return;
-    if (wish < 0.62 && (yield* this.begs(me))) return;
-    if (wish < 0.7) {
+    // The bold ones are there whenever somebody sits down to eat.
+    const begs = 0.5 + 0.24 * me.temper.bold;
+    if (wish < begs && (yield* this.begs(me))) return;
+    if (wish < begs + 0.08) {
       yield* this.toBed(me);
       yield stay('sit', dice.between(5, 14), 'watch');
       return;
@@ -458,6 +473,27 @@ export class Dogs extends Company {
       if (spot) yield go(spot, 'play', { pace: dice.between(1, 3.5), near: 0.04 });
     }
     yield stay(dice.pick(['sit', 'sniff', 'scratch', 'crouch', 'shake']), dice.between(0.8, 3), 'play');
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    const b = this.building;
+    const litter = this.count((m) => m.role === 'puppy');
+    if (me.role === 'puppy') return { lines: [counted('puppy', litter)] };
+    const lines: Words[] = [];
+    if (b && me.role === 'hound')
+      lines.push(
+        counted(
+          'hound',
+          this.count((m) => m.role === 'hound'),
+          placeOf(b),
+        ),
+      );
+    else if (b) lines.push(line('dog', placeOf(b)));
+    if (litter > 0) lines.push(counted('bitch', litter));
+    const traits: Traits = { bold: 'bold.dog', lazy: 'lazy.dog' };
+    const outdoors: Traits = me.role === 'hound' ? traits : { ...traits, lively: 'lively.dog' };
+    // With puppies to nurse she keeps no habits of her own.
+    return { lines: [...lines, ...ageOfOne(me), ...(litter > 0 ? [] : temperOf(me, outdoors))] };
   }
 }
 

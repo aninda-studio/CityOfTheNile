@@ -13,6 +13,7 @@ import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, type Row, stay, waitFor } from '../steps';
+import { counted, kindred, OF_THE_WILD, temperAmong } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import { type Hours, nextBite, towards, within } from './common';
@@ -234,8 +235,15 @@ export class Pod extends Company {
     yield stay('under', me.dice.between(6, 14), 'hide');
   }
 
-  override card(_me: Being): Partial<BeingCard> {
-    return { lines: [{ key: 'life.line.pod', args: { n: this.count(() => true) } }] };
+  override card(me: Being): Partial<BeingCard> {
+    const lines = [
+      counted(
+        'pool',
+        this.count(() => true),
+      ),
+    ];
+    if (me.role !== 'calf') lines.push(...temperAmong(me, this.members, OF_THE_WILD));
+    return { lines };
   }
 }
 
@@ -323,7 +331,16 @@ export class Crocodiles extends Company {
     if (water) yield go(water, 'flee', { pace: 4, near: 0.3 });
     yield stay('under', me.dice.between(10, 22), 'hide');
   }
+
+  override card(me: Being): Partial<BeingCard> {
+    return inTheseWaters(me, this.members);
+  }
 }
+
+/** How many of its kind there are in the river here, and whether this one lets people come near. */
+const inTheseWaters = (me: Being, all: readonly Being[]): Partial<BeingCard> => ({
+  lines: [counted('waters', kindred(me)), ...temperAmong(me, all, OF_THE_WILD)],
+});
 
 /** The water that is quickest reached, shallow or deep. */
 function nearestWater(me: Being, town: Town): Spot | null {
@@ -379,6 +396,10 @@ export class Turtle extends Company {
     if (water) yield go(water, 'flee', { pace: 3, near: 0.2 });
     yield stay('under', me.dice.between(12, 24), 'hide');
   }
+
+  override card(me: Being): Partial<BeingCard> {
+    return inTheseWaters(me, this.members);
+  }
 }
 
 // ---------------------------------------------------------------- the monitor
@@ -428,6 +449,10 @@ export class Monitor extends Company {
     const to = this.town.awayFrom(me, by, 4);
     if (to) yield go(to, 'flee', { pace: FULL_SPEED, near: 0.3 });
     yield stay('alert', 3, 'alert', { face: towards(me, by) });
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    return inTheseWaters(me, this.members);
   }
 }
 

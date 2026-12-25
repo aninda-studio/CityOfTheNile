@@ -17,7 +17,8 @@ import { Alarm } from '../needs';
 import type { Door, Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
-import type { BeingCard } from '../types';
+import { ageOfOne, counted, line, temperAmong } from '../telling';
+import type { BeingCard, Words } from '../types';
 import { Route } from '../ways';
 import { type Before, inFile, nextBite, setsOut } from './common';
 import { from, inSeason, type Season } from './presence';
@@ -414,11 +415,15 @@ export class Herd extends Company {
     );
   }
 
-  /** The gate is wide enough for one: whoever lies nearest to it goes first, and the next when it has a length of its own before it. */
+  /** Who goes before whom: whoever lies nearest to the gate, a little sooner if it is bold, and the donkeys last. */
+  private eager(m: Being, through: number): number {
+    return through + 0.4 * m.temper.bold - (m.role === 'donkey' ? 3 : 0) + m.who * 1e-6;
+  }
+
+  /** The gate is wide enough for one: the next goes when it has a length of its own before it. */
   private mayGoOut(me: Being): boolean {
     const mine = this.through(me);
-    const rank = (m: Being): number =>
-      this.through(m) + 0.4 * m.temper.bold - (m.role === 'donkey' ? 3 : 0) + m.who * 1e-6;
+    const rank = (m: Being): number => this.eager(m, this.through(m));
     const first = this.members.every(
       (m) =>
         m === me ||
@@ -762,12 +767,16 @@ export class Herd extends Company {
     const clear = near && town.ways.line('herd', place.x, place.y, near.x, near.y, Number.POSITIVE_INFINITY);
     const shade = clear ? near : null;
     const spot = shade ?? town.spotAround(me, place.x, place.y, 1.8);
-    if (spot) yield go(spot, shade ? 'shade' : 'rest', { near: 0.15 });
+    const why = shade ? 'shade' : 'rest';
+    if (spot) yield go(spot, why, { near: 0.15 });
+    // The lazy lie down as soon as they are there, the lively stand about for a while yet, and get up sooner.
+    const { lively } = me.temper;
+    const until = (): boolean => !same();
+    yield stay('stand', 1 + 9 * lively, why, { until });
     while (same()) {
-      const lies = me.dice.chance(0.55 + 0.35 * (1 - me.temper.lively));
-      yield stay(lies ? 'chew' : 'stand', lies ? me.dice.between(16, 40) : 8, shade ? 'shade' : 'rest', {
-        until: () => !same(),
-      });
+      const lies = me.dice.chance(0.55 + 0.35 * (1 - lively));
+      const long = lies ? me.dice.between(16, 40) * (1.3 - 0.6 * lively) : 8;
+      yield stay(lies ? 'chew' : 'stand', long, why, { until });
     }
   }
 
@@ -830,8 +839,30 @@ export class Herd extends Company {
   }
 
   override card(me: Being): Partial<BeingCard> {
-    if (!this.isBeast(me)) return { sources: [] };
-    return { lines: [{ key: 'life.line.herd', args: { n: this.count((m) => this.isBeast(m)) } }] };
+    const n = this.count((m) => this.isBeast(m));
+    if (me.role === 'herdsman') return { lines: [counted('herd.man', n)] };
+    if (me.role === 'boy') return { lines: [line('herd.boy')] };
+    if (me.role === 'dog') return { lines: [line('herd.dog'), ...ageOfOne(me)] };
+    return { lines: [counted('herd', n), ...ageOfOne(me), ...this.particular(me)] };
+  }
+
+  /** Who is first and who is last through the gate, who lies down at once and who hardly at all: the grown ones. */
+  private particular(me: Being): Words[] {
+    const b = this.building;
+    const grown = this.members.filter((m) => !m.leaving && GROWN.includes(m.role as Grown));
+    if (!b || !grown.includes(me) || grown.length < 3) return [];
+    // They get up from the same places every morning, so the order is always the same.
+    const { x, y } = this.gate();
+    const rank = (m: Being): number => {
+      const bed = this.bedOf(m, b);
+      return this.eager(m, -Math.hypot(bed.x - x, bed.y - y));
+    };
+    if (this.member('herdsman')) {
+      const ranks = grown.map(rank);
+      if (rank(me) === Math.max(...ranks)) return [{ key: 'life.temper.gate.first' }];
+      if (rank(me) === Math.min(...ranks)) return [{ key: 'life.temper.gate.last' }];
+    }
+    return temperAmong(me, grown, { lively: 'lively.herd', lazy: 'lazy.herd' });
   }
 }
 

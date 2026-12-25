@@ -16,7 +16,9 @@ import { Alarm } from '../needs';
 import type { Door, Spot } from '../places';
 import { Dice, scatter, seedOf } from '../scatter';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
+import { ageOfOne, counted, placeOf, temperAmong } from '../telling';
 import type { Town } from '../town';
+import type { BeingCard } from '../types';
 import {
   type Before,
   type Doing,
@@ -87,6 +89,8 @@ const TRIES = 5;
 const GATHERS = 45;
 /** The first of the file looks round when the next is so many tiles behind, and waits for it so many seconds. */
 const LAGS = 0.7;
+/** How often, between two mouthfuls, the boldest of the cranes goes for another. */
+const QUARRELS = 0.14;
 const WAITS = 9;
 
 /** The governor's house of the ages of the estates has geese or cranes for show, and often both. */
@@ -558,7 +562,7 @@ export class YardFlock extends Company {
     const until = (): boolean => !same();
     const spread = stage === 'call' ? 0.55 : habit.spread;
     while (same()) {
-      if (habit.name === 'cranes' && dice.chance(0.07)) yield* this.quarrels(me);
+      if (habit.name === 'cranes' && dice.chance(QUARRELS * me.temper.bold)) yield* this.quarrels(me);
       const [act, , least, most] = oneOf(dice, habit.feeds);
       yield stay(act, dice.between(least, most), act, { until });
       if (!same()) return;
@@ -685,6 +689,27 @@ export class YardFlock extends Company {
     const b = this.building;
     if (b) yield goInto(b, 'home');
     else yield* super.depart(me);
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    const b = this.building;
+    if (!b) return {};
+    const { kind } = this.habit;
+    const grown = this.members.filter((m) => m.role === 'grown');
+    const n = this.count((m) => m.role === 'grown');
+    if (me.role === 'keeper') return { lines: [counted(`keeper.${kind}`, n, placeOf(b))] };
+    if (me.role === 'young')
+      return {
+        lines: [
+          counted(
+            'young',
+            this.count((m) => m.role === 'young'),
+          ),
+        ],
+      };
+    const lines = [counted('yard', n, placeOf(b)), ...ageOfOne(me)];
+    if (kind === 'tamecrane') lines.push(...temperAmong(me, grown, { bold: 'bold.crane' }));
+    return { lines };
   }
 }
 

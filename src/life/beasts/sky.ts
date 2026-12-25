@@ -14,6 +14,7 @@ import { G } from '../land';
 import type { Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { fly, type Row, soar, stay } from '../steps';
+import { counted, temperAmong, together } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import type { Why } from '../whys';
@@ -470,9 +471,15 @@ class Fliers extends Company {
     });
   }
 
-  override card(): Partial<BeingCard> {
+  override card(me: Being): Partial<BeingCard> {
+    const { manner, hides } = this.habit;
     const n = this.count(() => true);
-    return n > 1 ? { lines: [{ key: 'life.line.flock', args: { n } }] } : {};
+    if (n > 1 && hides) return { lines: [counted('bats', n)] };
+    if (n > 1 && manner === 'circle') return { lines: [counted('sail', n)] };
+    const lines = [together('flock', n)];
+    // Only of those that dart about can one see it.
+    if (manner === 'dart') lines.push(...temperAmong(me, this.members, { lively: 'lively.wing' }));
+    return { lines };
   }
 }
 
@@ -654,7 +661,7 @@ class Passage extends Company {
   }
 
   override card(): Partial<BeingCard> {
-    return { lines: [{ key: 'life.line.flock', args: { n: this.members.length } }] };
+    return { lines: [counted('passage', this.members.length)] };
   }
 }
 

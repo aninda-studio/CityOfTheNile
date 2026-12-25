@@ -13,6 +13,7 @@ import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, type Row, stay, waitFor } from '../steps';
+import { OF_A_BAND, temperAmong, together } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import { type Hours, nextBite, towards, within } from './common';
@@ -328,9 +329,16 @@ export class Band extends Company {
     return 'again';
   }
 
-  override card(_me: Being): Partial<BeingCard> {
-    const n = this.count(() => true);
-    return n > 1 ? { lines: [{ key: 'life.line.band', args: { n } }] } : {};
+  override card(me: Being): Partial<BeingCard> {
+    const grown = this.members.filter((m) => m.role === 'grown');
+    const lines = [
+      together(
+        'band',
+        this.count(() => true),
+      ),
+    ];
+    if (me.role === 'grown') lines.push(...temperAmong(me, grown, OF_A_BAND));
+    return { lines };
   }
 }
 

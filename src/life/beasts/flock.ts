@@ -13,6 +13,7 @@ import { Alarm } from '../needs';
 import type { Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { fly, type Row, soar, stay, waitFor } from '../steps';
+import { OF_A_FLOCK, temperAmong, together } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import { atHomeOnWater } from '../walk';
@@ -228,8 +229,11 @@ export class Flock extends Company {
     // The tree may be the very one under which it has been feeding: then it flies up.
     const up = this.inTrees ? me.z === 0 : me.z > 0;
     if (me.air || up || me.distanceTo(place.x, place.y) > habit.spread + 2) {
-      // They do not go up at one stroke, but one after another within a second.
-      if (!me.air) yield waitFor(() => false, me.dice.between(0, 0.9), 'alert', 'alert');
+      // They do not go up at one stroke, but one after another within a second, the quick ones first.
+      if (!me.air) {
+        const late = 0.75 * (1 - me.temper.lively) + me.dice.between(0, 0.15);
+        yield waitFor(() => false, late, 'alert', 'alert');
+      }
       const spot = this.spotFor(me, place);
       yield fly(this.roosting && habit.roost ? this.perch(me, spot) : spot, this.roosting ? 'roost' : 'fly');
     }
@@ -359,9 +363,9 @@ export class Flock extends Company {
     });
   }
 
-  override card(_me: Being): Partial<BeingCard> {
+  override card(me: Being): Partial<BeingCard> {
     const n = this.count(() => true);
-    return n > 1 ? { lines: [{ key: 'life.line.flock', args: { n } }] } : {};
+    return { lines: [together('flock', n), ...temperAmong(me, this.members, OF_A_FLOCK)] };
   }
 }
 

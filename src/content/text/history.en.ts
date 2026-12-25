@@ -26,7 +26,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.pasture.h':
     "Cattle drew the plough, threshed the grain and gave milk and meat. In the builders' town at Giza the excavators found bones of cattle, sheep and goats, enough by their own reckoning to feed several thousand people. Herds grazed the plain for eight or nine months of the year and moved to the river banks or the desert's edge when the flood came.",
   'b.dateGrove.h':
-    "Date palms grew on the river banks, the highest ground of the plain, among the villages and gardens. Before about 2000 BC the finds speak of single palms and small clumps, not of groves, so a grove in an earlier town is the game's own idea. So is the rule that a palm bears in the harvest season, and only two years after planting.",
+    "Date palms grew on the river banks, the highest ground of the plain, among the villages and gardens. Before c. 2000 BC the finds speak of single palms and small clumps, not of groves, so a grove in an earlier town is the game's own idea. So is the rule that a palm bears in the harvest season, and only two years after planting.",
   'b.huntersCamp.h':
     'Farming did not replace the older way of life: crops and herds were added to fishing, fowling, hunting and gathering. Ducks and geese came to the marshes in great flocks on their yearly journeys, and even the hippopotamus was eaten.',
   'b.bakery.h':
@@ -70,7 +70,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.dock.h':
     "The river carried almost everything. Boats went north with the current and sailed south on the wind, and the Egyptian word for 'riverbank' also meant 'marketplace'. A boat crew's logbook from the reign of Khufu tells of a harbour at Giza where stone for his pyramid was landed.",
   'b.ferry.h':
-    "The river in the valley is about 800 to 1,000 metres wide. It was a barrier and at the same time Egypt's great road. There were no paved roads in the valley; the oldest one known led from a desert quarry to a lake shore. On land everything went on people's backs, on donkeys or on sledges. The ferry landing itself is the game's own device.",
+    "In the valley the river is about 800 to 1,000 metres wide: a barrier, and at the same time Egypt's great road. No road there was paved, and on land everything went on people's backs, on donkeys or on sledges. The ferry landing itself is the game's own device.",
 
   // ---- buildings: civic
   'b.townCentre.h':
@@ -150,7 +150,7 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---- goods
   'good.grain.h':
-    "The grains of Egypt were emmer, a kind of wheat, for bread, and barley for beer. Seed was sown on the wet soil in October and November, and the harvest came five to six months later, first in the south, with no further watering. So this summer's flood decided next year's food. In the game the grain ripens faster than that.",
+    "The grains of Egypt were emmer, a kind of wheat, for bread, and barley for beer. It was sown on the wet soil in October and November and reaped five to six months later, first in the south, with no further watering, so one summer's flood decided the next year's food. In the game the grain ripens faster than that.",
   'good.fish.h':
     "Fish were plentiful in every season: Nile perch, catfish, mullet and others. Split and dried in the sun, they kept, and were given out as part of workmen's pay.",
   'good.vegetables.h':
@@ -158,7 +158,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'good.meat.h':
     "Cattle, sheep, goats and pigs were all kept from the earliest farming times, and pigs and poultry were household animals of the river banks. The game's meat stands for all of these, and for wild game and fowl.",
   'good.dates.h':
-    'Dates were a staple food. The palms grew on the high river banks, among the villages and gardens: singly at first, and in groves from about 2000 BC on.',
+    'Dates were a staple food. The palms grew on the high river banks, among the villages and gardens: singly at first, and in groves from c. 2000 BC on.',
   'good.rations.h':
     "Wages were paid in food: the king's tomb-builders drew wheat for bread and barley for beer each month. In year 29 of Ramesses III, in the twelfth century BC, they stopped work, saying that 18 days of the month had passed without their rations. It is the earliest stoppage of work by a whole crew that is recorded.",
   'good.reeds.h':
@@ -224,4 +224,5 @@ export const TEXT: Readonly<Record<string, string>> = {
   'note.sources.society': 'Society, belief and daily life',
   'note.sources.monuments': 'Great works and how they were built',
   'note.sources.places': 'Places, names and common mistakes',
+  'note.sources.animals': 'Beasts and birds',
 };

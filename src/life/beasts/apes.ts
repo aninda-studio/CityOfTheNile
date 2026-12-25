@@ -15,6 +15,8 @@ import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
+import { line, placeOf } from '../telling';
+import type { BeingCard } from '../types';
 import { type Doing, type Hours, isDog, oneOf, towards, within } from './common';
 import { atTheWall, groundNear } from './grounds';
 import { chosen, homes, isGreat, kept } from './keeps';
@@ -116,6 +118,11 @@ export class Monkeys extends Company {
     if (b) yield goInto(b, 'home');
     else yield* super.depart(me);
   }
+
+  override card(): Partial<BeingCard> {
+    const b = this.building;
+    return { lines: b ? [line('monkey', placeOf(b))] : [] };
+  }
 }
 
 const NEAR: Being[] = new Array(24);
@@ -210,7 +217,7 @@ export class Baboons extends Company {
       return;
     }
     this.set(false);
-    yield go(spot, 'stroll', { pace: 0.75, near: 0.15, waits: () => this.lag(me) });
+    yield go(spot, 'baboons', { pace: 0.75, near: 0.15, waits: () => this.lag(me) });
     this.set(true);
     yield stay(dice.pick(['stand', 'lean', 'talk']), dice.between(7, 16), 'baboons');
   }
@@ -267,6 +274,10 @@ export class Baboons extends Company {
     const { house } = this;
     if (house) yield goInto(house, 'home');
     else yield* super.depart(me);
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    return { lines: [line(me.role === 'keeper' ? 'baboons.man' : 'baboons')] };
   }
 }
 

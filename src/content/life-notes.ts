@@ -343,8 +343,10 @@ export const LIFE_NOTES: Readonly<Record<string, readonly Reference[]>> = {
   housebat: [['mammalia', 'p. 149']],
 };
 
+const owns = Object.prototype.hasOwnProperty;
+
 /** The small print under a note: each work in short with its page; empty for a kind without a note. */
 export function referencesOf(kind: string): string {
-  const list = Object.hasOwn(LIFE_NOTES, kind) ? LIFE_NOTES[kind] : [];
+  const list = owns.call(LIFE_NOTES, kind) ? LIFE_NOTES[kind] : [];
   return list.map(([work, where]) => LIFE_WORKS[work].short + (where && `, ${where}`)).join('; ');
 }

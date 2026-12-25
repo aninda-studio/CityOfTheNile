@@ -12,7 +12,9 @@ import { Company, type CompanyKind } from '../company';
 import { G } from '../land';
 import { scatter } from '../scatter';
 import { leap, type Row, stay } from '../steps';
+import { line } from '../telling';
 import type { Town } from '../town';
+import type { BeingCard } from '../types';
 import { type Hours, within } from './common';
 import { from, inSeason, type Season, shareOf, visits } from './presence';
 
@@ -262,6 +264,10 @@ export class Shoal extends Company {
       yield stay('under', dice.between(0.35, 0.9), 'leap');
       a += dice.between(-0.16, 0.16);
     }
+  }
+
+  override card(): Partial<BeingCard> {
+    return { lines: [line('shoal')] };
   }
 }
 

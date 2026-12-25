@@ -12,6 +12,8 @@ import { FIELDS, handsOf } from './hands';
 import type { Spot, What, WorkPlace } from './places';
 import { scatter } from './scatter';
 import { go, goInto, type Row, stay, stayTill } from './steps';
+import { line, placeOf } from './telling';
+import type { BeingCard } from './types';
 import type { Why } from './whys';
 
 /** What is done at a place whose picture names no places for people yet: seen from outside, or not at all. */
@@ -319,6 +321,16 @@ class Household extends Company {
     if (yield goInto(home, 'home')) return;
     const spot = this.town.spotAround(me, me.x, me.y, 1.5, 0.12);
     if (spot) yield go(spot, 'camp', { near: 0.1 });
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    const home = this.building;
+    const lines = home ? [line('home', placeOf(home))] : [];
+    const job = me.role === 'man' || me.role === 'woman' ? handsOf(this.town).jobOf(me) : undefined;
+    if (job === FIELDS) lines.push(line('work.fields'));
+    const at = job === undefined || job === FIELDS ? undefined : this.town.building(job);
+    if (at) lines.push(line('work', placeOf(at)));
+    return { lines };
   }
 }
 

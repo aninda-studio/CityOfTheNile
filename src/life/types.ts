@@ -6,6 +6,7 @@
 // living-town.md, Contracts 3 and 4). Nothing here draws, and nothing here changes the state of the game.
 import type { SetName } from '../art/live-types';
 import type { GameState, SimContext } from '../core/types';
+import type { Why } from './whys';
 
 export type { SetName } from '../art/live-types';
 
@@ -120,17 +121,18 @@ export interface Words {
 export interface BeingCard {
   who: number;
   set: SetName;
-  /** What it is, as the notes know it: `ox`, `ibis`; for people their trade. */
+  /** What it is: `ox`, `ibis`. By this word the interface finds what is known of such a one, and from which works. */
   kind: string;
-  /** "A long-horned cow", "Nofret, weaver". */
+  /** "Cow", "Night heron". */
   title: Words;
-  /** Age, whose it is, whom it lives with: one short sentence each. */
+  /** Whose it is, with whom it lives, its age, what is particular about it: one short sentence each (telling.ts). */
   lines: readonly Words[];
-  /** What it is doing now, and why. */
-  doing: Words;
-  /** What is known of such a one from the time, with the sources it rests on (ids in src/content/sources.ts). */
-  note: Words | null;
-  sources: readonly string[];
+  /**
+   * What it is about, from the closed list of whys.ts, and at what one sees it: the name of an act, or `going` while
+   * it is on its way to somewhere else. The interface puts the two into a sentence (src/ui/game/being-words.ts).
+   */
+  why: Why;
+  act: string;
 }
 
 /** How many figures there may be: what the player chose, or what this device can draw. */

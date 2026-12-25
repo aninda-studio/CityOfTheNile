@@ -14,7 +14,9 @@ import { Alarm } from '../needs';
 import type { Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, type Row, stay } from '../steps';
+import { line, OF_THE_WILD, temperAmong } from '../telling';
 import type { Town } from '../town';
+import type { BeingCard } from '../types';
 import { type Hours, inLegs, isDog, nextBite, towards, within } from './common';
 import { type Ground, groundNear, tilesOf } from './grounds';
 import { from, inSeason, type Season, shareOf, visits } from './presence';
@@ -408,6 +410,13 @@ export class Prowler extends Company {
     }
     if (alarm < Alarm.Go) return me.dice.chance(0.5) ? null : 'calm';
     return this.slip(me, by, alarm);
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    const { way } = this.habit;
+    const alone = way === 'lies' || way === 'snuffles' ? 'lives' : 'hunts';
+    const with_ = this.count(() => true) > 1 ? 'pair' : alone;
+    return { lines: [line(with_), ...temperAmong(me, this.members, OF_THE_WILD)] };
   }
 
   /** In great leaps, now left, now right; and after a few hundred metres it lies still again. */

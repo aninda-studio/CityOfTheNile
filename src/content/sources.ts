@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The works the game's history rests on, for the "About and sources" screen. Every entry is taken
-// from the "Sources" list of a research document in docs/research/egypt: the works that document
-// records as opened and read. Nothing is added from memory, so the standard books the researchers
-// recalled but did not re-read are absent, as are pages seen only as search extracts.
+// from the "Sources" list of a research document in docs/research/egypt or docs/research/life: the
+// works that document records as opened and read. Nothing is added from memory, so the standard books
+// the researchers recalled but did not re-read are absent, as are pages seen only as search extracts.
 //
 // Also left out: works on times after the New Kingdom (the game does not go there), and those on
 // museum practice and on art licences, which shaped how the game is made but not its history.
@@ -11,6 +11,8 @@
 //
 // Headings and the framing sentences are text for players and live in the text table
 // (src/content/text/history.en.ts); authors and titles are names and are not translated.
+
+import { LIFE_WORKS } from './life-notes';
 
 /** One subject's sources. */
 export interface SourceGroup {
@@ -27,6 +29,11 @@ export const SOURCES_INTRO_KEY = 'note.sources.intro';
 
 /** Text key of the sentence that lists a group's Wikipedia articles; its {titles} is the joined list. */
 export const SOURCES_WIKIPEDIA_KEY = 'note.sources.wikipedia';
+
+/** What the notes on beasts and birds rest on; the paper on the Faiyum stands under the early villages. */
+const BEASTS_AND_BIRDS: readonly string[] = Object.entries(LIFE_WORKS)
+  .filter(([id]) => id !== 'faiyum')
+  .map(([, work]) => work.full);
 
 export const SOURCES: readonly SourceGroup[] = [
   {
@@ -224,5 +231,11 @@ export const SOURCES: readonly SourceGroup[] = [
     title: 'note.sources.places',
     works: ['Amarna Project, "South Tombs Cemetery"'],
     wikipedia: ['Abydos, Egypt', 'Kerma', 'Pharaoh', 'Senusret II', 'Arsenical bronze'],
+  },
+  {
+    // docs/research/life/birds.md, animals-wild.md, animals-kept.md, small-life.md
+    title: 'note.sources.animals',
+    works: BEASTS_AND_BIRDS,
+    wikipedia: [],
   },
 ];

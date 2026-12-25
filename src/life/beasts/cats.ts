@@ -13,7 +13,9 @@ import { Company, type CompanyKind } from '../company';
 import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { go, goInto, type Row, stay } from '../steps';
+import { ageOfOne, line, placeOf, temperOf } from '../telling';
 import type { Town } from '../town';
+import type { BeingCard } from '../types';
 import { type Hours, inLegs, isDog, towards, within } from './common';
 import { atTheWall, type Ground, groundNear } from './grounds';
 import { chosen, homes, kept } from './keeps';
@@ -47,8 +49,10 @@ export class Cats extends Company {
   override *live(me: Being): Row {
     const b = this.building;
     if (!b) return;
+    // One cat is out every night, another hardly leaves its doorstep.
+    const lazy = 1 - me.temper.lively;
     if (!this.up) yield* this.dozes(me, b);
-    else if (me.dice.chance(0.2)) yield* this.sits(me, b);
+    else if (me.dice.chance(0.05 + 0.85 * lazy * lazy)) yield* this.sits(me, b);
     else yield* this.hunts(me, b);
   }
 
@@ -186,6 +190,14 @@ export class Cats extends Company {
     const b = this.building;
     if (b) yield goInto(b, 'home');
     else yield* super.depart(me);
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    const b = this.building;
+    const lines = b ? [line('cat', placeOf(b))] : [];
+    return {
+      lines: [...lines, ...ageOfOne(me), ...temperOf(me, { lively: 'lively.cat', lazy: 'lazy.cat' })],
+    };
   }
 }
 
