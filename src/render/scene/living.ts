@@ -6,6 +6,7 @@
 import type { Container, WebGLRenderer } from 'pixi.js';
 import type { SetName } from '../../art/live-types';
 import type { Crowd, Figure, Life, Weather } from '../../life/types';
+import { asked } from '../asked';
 import { type LiveFigures, LiveFiles, LiveLayer, type StandingDepth } from '../live';
 import { LifeClock } from '../live/clock';
 import { LIVE_LIST } from '../live/list';
@@ -225,11 +226,10 @@ export class Living {
 /** The pace of the town: life's own if the app says nothing. */
 const paceOf = ({ o }: Frame): number => Math.max(0, o.pace ?? 1);
 
-/** While developing, the page's address may hold one quality: `?live=4` or `?live=0,few`. */
+/** The page's address may hold one quality: `?live=4` or `?live=0,few`. */
 function askedFor(measure: Measure): void {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return;
-  const asked = new URLSearchParams(window.location.search).get('live');
-  if (asked === null) return;
-  const [samples, crowd] = asked.split(',');
+  const wish = asked('live');
+  if (wish === null) return;
+  const [samples, crowd] = wish.split(',');
   measure.fixed = { samples: Number(samples) as Samples, crowd: (crowd as Crowd) ?? 'all' };
 }

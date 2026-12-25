@@ -3,6 +3,7 @@
 // The land's side of the contract with the scene (docs/design/notes/pictures.md, "The land"). The scene
 // asks for the land here and knows nothing of what lies behind it.
 import type { WebGLRenderer } from 'pixi.js';
+import { asked } from '../asked';
 import { type Land, type LandInput, type LandOptions, PaintedLand } from './land';
 import { QUALITIES } from './pace';
 
@@ -18,7 +19,7 @@ class MeasuredLand implements Land {
   private measured = false;
 
   constructor(renderer: WebGLRenderer) {
-    this.land = new PaintedLand(renderer, asked());
+    this.land = new PaintedLand(renderer, wished());
     this.node = this.land.node;
   }
 
@@ -45,10 +46,9 @@ class MeasuredLand implements Land {
   }
 }
 
-/** While developing, the page's address may say how finely the land is painted: `?quality=1`. */
-function asked(): LandOptions {
-  if (!import.meta.env.DEV) return {};
-  const wanted = Number(new URLSearchParams(window.location.search).get('quality'));
+/** The page's address may say how finely the land is painted: `?quality=1`. */
+function wished(): LandOptions {
+  const wanted = Number(asked('quality'));
   const quality = QUALITIES.find((q) => q === wanted);
   return quality ? { quality } : {};
 }
