@@ -28,6 +28,7 @@ import {
   type Soar,
   type Stay,
   type Step,
+  soar,
   stay,
 } from './steps';
 import { Footfall, Traces } from './traces';
@@ -377,7 +378,9 @@ export class Town implements Ground {
     else if (this.toFound > 0) this.found(this.sorts[--this.toFound]);
     if (built || this.sinceFound >= FOUNDS_EVERY) {
       this.sinceFound = 0;
-      this.toFound = built ? 0 : this.sorts.length;
+      // Whoever has not had their turn yet comes first.
+      if (built) this.toFound = 0;
+      else if (this.toFound === 0) this.toFound = this.sorts.length;
       if (built || this.toMuster === 0) this.toMuster = first ? 0 : this.companies.length;
     }
     const most = built && !first ? this.toMuster : MUSTERS;
@@ -586,9 +589,15 @@ export class Town implements Ground {
 
   private end(me: Being, step: Step): void {
     this.diary?.(me, step, true);
+    if (me.seen && step.do === 'stay' && step.act === 'under') this.ringRound(me);
     if (me.route.state !== 'none') this.ways.drop(me.route);
     me.step = null;
     this.next(me);
+  }
+
+  /** The water closes over somebody who goes under, and opens again. */
+  private ringRound(me: Being): void {
+    if (this.land.depthAt(me.x, me.y) > 0) this.traces.add('ring', me.x, me.y, me.length, me.heading, 0.8);
   }
 
   /** Begins the next step. False when there is none because they are gone. */
@@ -616,7 +625,8 @@ export class Town implements Ground {
     return this.begin(me, stay('stand', 1, 'idle'));
   }
 
-  private begin(me: Being, step: Step): boolean {
+  private begin(me: Being, told: Step): boolean {
+    const step = told.do === 'stay' && me.air && me.skips === 0 ? aloft(me, told) : told;
     me.step = step;
     me.stepTime = 0;
     me.arrived = true;
@@ -630,7 +640,7 @@ export class Town implements Ground {
         if (Number.isFinite(step.seconds)) me.stepTime = step.seconds * me.dice.roll() * 0.9;
         me.heading = step.face ?? me.face ?? me.dice.between(-Math.PI, Math.PI);
         this.lieDownAtOnce(me, step.act);
-      }
+      } else if (me.seen && step.act === 'under') this.ringRound(me);
       return true;
     }
     me.face = null;
@@ -1153,9 +1163,10 @@ export class Town implements Ground {
     let by: Being | null = null;
     for (let k = 0; k < n; k++) {
       const other = this.near[k];
-      if (other.company === me.company || (other.kind.set !== 'people' && other.kind.walker !== 'dog'))
-        continue;
-      const alarm = alarmAt(shy, other.distanceTo(me.x, me.y), me.temper.bold, {
+      const { scares } = other.kind;
+      // Whoever is as small as itself, or hangs high in the air, frightens nobody.
+      if (scares <= 0 || other.company === me.company || other.kind === me.kind || other.z > 2) continue;
+      const alarm = alarmAt(shy, other.distanceTo(me.x, me.y) / scares, me.temper.bold, {
         speed: other.speed,
         busy: other.step?.do === 'stay',
       });
@@ -1221,6 +1232,13 @@ function goes(me: Being): boolean {
   const { step } = me;
   if (step === null || step.do === 'stay' || step.do === 'soar' || me.hidden) return false;
   return me.speed > 0.01 || me.air || step.do === 'go';
+}
+
+/** Whoever is still on the wing does nothing on the spot: it goes round over the place until that time is over. */
+function aloft(me: Being, step: Stay): Soar {
+  const { why, until, seconds } = step;
+  const over = { x: me.x, y: me.y, z: Math.max(1.2, me.z) };
+  return soar(over, Math.min(seconds, 12), why, { radius: 1.6, until: until ?? undefined });
 }
 
 function* lookUp(me: Being): Row {

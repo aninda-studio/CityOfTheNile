@@ -17,6 +17,8 @@ const APPROACH = 2.4;
 const LAST = 0.16;
 /** Share of the cruising speed with which it touches down. */
 const TOUCH = 0.22;
+/** Seconds of its approach after which it takes the straight way down. */
+const PATIENCE = 2.2;
 /** What the wind adds to the way over the ground of one who flies with it, as a share of its speed. */
 const DRIFT = 0.12;
 
@@ -41,19 +43,27 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
   const wx = Math.cos(weather.heading);
   const wy = Math.sin(weather.heading);
   const far = Math.hypot(to.x - me.x, to.y - me.y);
-  if (me.coming && far < LAST) return setDown(me, to, far, dt, g);
+  // Whoever has missed the spot by a little does not go round it for ever: it flutters over and lets itself down.
+  if (me.coming) me.aimIn += dt;
+  if (me.coming && far < LAST + Math.max(0, me.aimIn - PATIENCE) * 0.2) return setDown(me, to, far, dt, g);
   // One that circles its place for too long gives up the fine approach.
   const late = me.flightTime > 14 + (far / wing.speed) * 2;
   const ax = to.x + wx * APPROACH;
   const ay = to.y + wy * APPROACH;
-  if (!me.coming && (late || Math.hypot(ax - me.x, ay - me.y) < 1.1 || far < 1.2)) me.coming = true;
+  if (!me.coming && (late || Math.hypot(ax - me.x, ay - me.y) < 1.1 || far < 1.2)) {
+    me.coming = true;
+    me.aimIn = 0;
+  }
   const tx = me.coming ? to.x : ax;
   const ty = me.coming ? to.y : ay;
   const height = Math.min(to.high || wing.height, to.z + 0.9 + Math.hypot(ax - me.x, ay - me.y) * 0.3);
+  // It spreads its tail and brakes: fast fliers more, so that all come in at about the same speed.
   const slow = me.coming ? Math.max(TOUCH, Math.min(0.75, 0.16 + far * 0.24)) : 1;
-  const want = wing.speed * slow * (me.coming ? 1 : windOver(me, weather));
+  const want = me.coming
+    ? Math.min(wing.speed * slow, 0.45 + far * 0.75)
+    : wing.speed * windOver(me, weather);
   const most = me.coming
-    ? Math.max(2.2, EARTH / Math.max(0.1, me.speed))
+    ? Math.max(2.4, EARTH / Math.max(0.1, me.speed))
     : (EARTH * (late ? 3 : wing.agile)) / Math.max(0.4, me.speed);
   const rise = onTheWing(
     me,
@@ -70,7 +80,7 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
 
 /** The last hand's breadth: it lets itself down onto the very spot, be it a bough, a post or the edge of a roof. */
 function setDown(me: Being, to: Fly, far: number, dt: number, g: Ground): boolean {
-  me.speed += (0.18 - me.speed) * (1 - Math.exp(-dt * 6));
+  me.speed += (0.18 + far * 0.5 - me.speed) * (1 - Math.exp(-dt * 6));
   const goes = me.speed * dt;
   if (far <= goes || far < 0.004) {
     me.x = to.x;
@@ -78,10 +88,11 @@ function setDown(me: Being, to: Fly, far: number, dt: number, g: Ground): boolea
     touchDown(me, to, g);
     return true;
   }
+  const ease = 1 - Math.exp(-dt * 6);
+  if (far > 0.06) me.heading += turnBetween(me.heading, Math.atan2(to.y - me.y, to.x - me.x)) * ease;
   me.x += ((to.x - me.x) / far) * goes;
   me.y += ((to.y - me.y) / far) * goes;
   me.z += (to.z - me.z) * Math.min(1, (goes / far) * 1.6);
-  const ease = 1 - Math.exp(-dt * 6);
   me.turning = 0;
   me.roll -= me.roll * ease;
   me.pitch += (0.5 - me.pitch) * ease;

@@ -16,7 +16,7 @@ Which wild animals a person in a farming town by the river could see in each age
 5. **The ford is the scene to build.** Cattle cross behind a boat, the crocodile lies below, the men point at the water with one finger, and one man who sits still says the spell [25, pp. 227–228]. Mostly nothing happens. One attack in several years is enough [guess].
 6. **The river moves everything.** Low water, April to June: gazelles come to the bank [5, p. 7] [1, p. 505], ibex drink below the cliffs [1, p. 520], hippos crowd together, sand islands lie bare. Flood, July to October: mice, lizards and field rats run to dikes and houses [46, p. 127] [36].
 7. **No snakes or scorpions in winter.** Show them from March to October [2, p. 316] [46, pp. 45, 131].
-8. **The night shift comes in order:** bats and jackals at sunset, foxes and hedgehogs in the dark, the hyena last; all gone before sunrise [3, pp. 200, 215] [31]. Leave tracks for the morning.
+8. **The night shift comes in order:** bats and jackals at sunset, foxes and hedgehogs in the dark, the hyena last and gone again before sunrise [3, pp. 200, 215] [31]. A fox, now and then a jackal, is also about by day [1, pp. 370, 378]. Leave tracks for the morning.
 9. **Cemetery and rubbish slope belong to jackal, fox and hyena.** Jackals howl at night and before daybreak, and the village dogs answer [46, p. 147].
 10. **The desert empties.** m1 to m3: gazelle, ostrich, wild ass, ibex at the edge. m4 and m5: fewer. m6 to m8: gazelle, seldom a hartebeest [15, p. 27]; hare, jackal and fox as ever.
 11. **Ordinary people hunted little.** 1.2% of the bones in a common quarter of m2 come from hunted beasts, about 16% at the ceremonial centre of the great [5, p. 7]. Their game was gazelle and hare [39, p. 5].
@@ -28,7 +28,7 @@ Which wild animals a person in a farming town by the river could see in each age
     - m8: the same, on foot. From the chariot only kings, and great men a generation after m8 [14, pp. 53, 71].
 13. **Hunters' camp (m1 to m3; build it from homes-food.md).** 4 to 8 men [guess], two or three dogs. The wheel trap is a ring of palm fibre only about 15 cm wide with spines pointing inwards, tied to a stake or a big stone [9, p. 13]. The catch: hare or gazelle, by the river a turtle; in m2 now and then a beast led home on a rope.
 14. **The menagerie (m2),** by the cemetery of the great: two young elephants, three young hippos, 16 baboons, two crocodiles, two half-grown wild cattle, two wild asses, a hartebeest, a young ostrich, a leopard, a swamp cat, six wild cats, up to three Barbary sheep [38, pp. 17–18]. They came over many years [guess], so show one to three at a time, tied by the leg or behind posts. Rope and stick left broken and healed bones [11] [12].
-15. **m8: the south comes by ship.** Baboons loose on the ropes, a leopard, a pair of cheetahs, a giraffe on cords, led from the dock to the temple: a rare procession [44] [43, 544613, 544614].
+15. **m8: the south comes by ship.** Baboons loose on the ropes, a leopard, a pair of cheetahs, a giraffe on cords [44] [43, 544613, 544614], led from the dock to the temple or the palace [inferred]: a rare procession.
 16. **Mice in the granary, speckled rats in the field, never the black rat.** Against them: holes stuffed with stones (m7) [34, p. 8], cat's fat and burnt dung (about 1500 BC) [35]; house cats only from m7.
 17. **Give each its own way of moving.** Skink: dash, dead stop. Gazelle: stiff-legged bounds. Jerboa: zigzag, then frozen. Hare: flat, then off. Mongoose: low creep. Hippo: trot. Crocodile: high walk, then a slide.
 18. **Most shy distances are guesses.** Measured on living beasts, a person walking up: hunted coyotes (for the jackal) flee at about 30 m on open ground, 20 m in cover [49]; European bison (for the wild cattle) at 77 m, and charge only when he is nearer than about 21 m [51]; a small skink at 1.5–1.9 m [50]; ibex used to people look up at 34 m and flee at 9 m [48]. For the rest keep the order in section 4 rather than the figures.
@@ -60,24 +60,24 @@ How often a person who lives in the town would meet it: **every** = every day, *
 | aurochs | some | 2 kept | some | rare | rare | – | rare | – | Delta to Roman times, extremely rare in the south [39, p. 9] |
 | wildass | some | some | some | rare | rare | rare | rare | rare | graves of m2 [38, p. 17], snare [39, p. 31], painting [43, 557717] |
 | giraffe | – | on rock pictures | – | – | – | – | – | 1 led by | [8] [43, 544613] |
-| elephant | – | 1–2 kept | – | – | – | – | – | – | two graves [5, pp. 9–13] [6] |
+| elephant | – | 1–2 kept | – | – | – | – | – | – | two graves, both males [5, pp. 9–13] [6] [38, p. 17]; wild ones before m4 disputed (card) |
 | lion | rare | rare | rare | rare | rare | rare | rare | rare | heard, not seen; last pictured about 1100 BC [4] |
 | leopard | rare | rare; 1 kept | rare | rare | rare | rare | rare | 1–2 kept | [7] [43, 544614]; wild in Egypt until about 1900 [4] |
-| cheetah | – | – | – | – | – | – | – | 2 kept | [44, pl. LXXX]; earliest picture 22nd–21st century BC [4] |
+| cheetah | – | – | – | – | – | – | – | 2 kept | [44, pl. LXXX]; earliest picture 22nd–21st century BC [4]; wild ones far out in the western desert until the 1970s [1, p. 459] |
 | baboon | – | 16 kept | – | see animals-kept.md | same | same | same | kept | [39, p. 7] [44] |
-| deer | – | – | rare | – | – | – | – | hunting pen | [43, 544577, 557633] |
+| deer | – | – | rare | – | – | – | – | hunting pen | palette of about m3 [14, p. 39]; king's fenced hunt, c. 2480 BC [14, p. 53]; [43, 544577, 557633] |
 | jackal, fox | common | common | common | common | common | common | common | common | whole valley [1, pp. 361–379] |
-| hyena | some | some | some | some; kept | some; kept | some; kept | some | some | bones at m2's ceremonial centre [39, p. 6]; force-fed m6 [27, pl. 153]; hunts m8 [43, 544557] |
+| hyena | some | some | some | some | some; kept | some; kept | some | some | bones at m2's ceremonial centre [39, p. 6]; force-fed m6 [27, pl. 153]; hunts m8 [43, 544557] |
 | wilddog | rare | rare | rare | – | – | – | – | – | palettes just before m3 [14, p. 40] |
 | hare | common | common | common | common | common | common | common | common | with gazelle the usual game [39, p. 5] |
-| hedgehog | common | some | common | common | common | some | common | some | two kinds, north and south [1, pp. 61, 69] |
+| hedgehog | common | some | common | common | common | some | common | some | valley from the Delta to Middle Egypt [1, p. 62]; in the south only a desert kind [1, p. 69] |
 | porcupine, otter | – | – | – | rare | rare | rare | – | – | tomb carvings only [1, pp. 1, 358] |
-| mongoose | common | some | common | common | common | some | common | some | Delta to Asyut [1, p. 421]; a tomb at Hierakonpolis shows dogs chasing them [39, p. 31] |
+| mongoose | common | some | common | common | common | some | common | some | Delta to Asyut [1, p. 421]; a tomb at Hierakonpolis perhaps shows dogs chasing them [39, p. 31] |
 | genet | – | – | – | – | – | – | rare | rare | [14, pp. 51, 85] |
 | junglecat | common | common; 1 kept | common | common | common | common | common | common | reeds of the whole valley [1, p. 435] |
 | wildcat | some | some; 6 kept | some | some | some | some | some | some | [1, p. 441] [38, p. 17] |
 | boar | some | – | some | some | some | – | some | – | north only [1, pp. 475–477] |
-| jerboa | common | common | common | common | common | common | common | common | gravel at night [1, p. 348] |
+| jerboa | some | some | some | some | some | some | some | some | barren gravel, strictly at night, "never abundant" [1, pp. 348, 351] |
 | rat (field) | common | common | common | common | common | common | common | common | [1, p. 262] |
 | mouse | every | every | every | every | every | every | every | every | houses and stores [1, p. 283] |
 | bat | every | every | every | every | every | every | every | every | at dusk [3, pp. 86, 126] |
@@ -98,7 +98,7 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Its year:** in the river all year. At low water (March to June) the pools are crowded: more fights, more barking and yawning [20; 18, inferred].
 - **Where:** river, marsh, channel; at night bank, pasture, field; never the dock. Its paths are trampled clean and used again every night, with a dung heap beside them that the bulls top up [20].
 - **Together:** usually 10–15 (2–50) lying close; a bull holds 50–100 m of river, 11–22 tiles [20].
-- **With people:** main game at Merimde (m1), probably to save the fields as much as for meat [13]. It tore fishing nets and ate the crop, and was harpooned for it [1, p. 477]. "The hippopotamus hath devoured the rest", says a school text of two centuries after m8 about the farmer's corn [30, p. 193]. Its hide made whips [30, p. 191]. When boats or people come close the whole group sinks; minutes later only flat heads come up [20].
+- **With people:** main game at Merimde (m1), probably to save the fields as much as for meat [13]. It tore fishing nets and ate the crop, and was harpooned for it [1, p. 478]. "The hippopotamus hath devoured the rest", says a school text of two centuries after m8 about the farmer's corn [30, p. 193]. Its hide made whips [30, p. 191]. When boats or people come close the whole group sinks; minutes later only flat heads come up [20].
 - **Small scenes:** SEEN, m6 (tomb of Mereruka): a hippo bites a crocodile across the middle; the crocodile's snout is at the heels of the small hippo that walks ahead [26, pl. 19]. SEEN: three hippos at bay, mouths wide open, ropes running from the barbs in their muzzles to coils in the hands of men on papyrus rafts [26, pls 11–12]. Men dug a trench across the night track, covered it with light wood, earth and grass, and two fell in (Damietta, 20 July 1600) [3, p. 357]. Geese, egrets, wagtails and turtles sit on its back; it pushes a basking crocodile into the water [20].
 - **Voice:** "harsh and heavy … like the creaking or groaning of a large wooden door", when the head comes up and when it goes under [3, pp. 357–358]. One bull bellows, the others answer in chorus, heard over 1.6 km; a sharp blast of breath is the alarm; on land it is nearly silent [20].
 
@@ -217,7 +217,7 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Moves:** charge up to 15 m/s [32, inferred from bison and buffalo].
 - **Where:** marsh and grass of the Delta, until Roman times; in the south extremely rare by m2 [39, p. 9].
 - **With people:** m2: two half-grown ones were kept at Hierakonpolis, one with the rope still on its neck [7].
-- **Small scenes:** SEEN, close to m2: a man throws a lasso over a long-horned bull [39, pp. 22–23]. SEEN, c. 2350 BC: a bull drops dung in fright before a lion [28]. c. 1390 BC: news comes of wild cattle on the high land; the king sails all night, soldiers and children keep watch over the herd, a wall goes up round it, 170 are counted and 56 fall on the first day [40, §§ 863–864].
+- **Small scenes:** SEEN, close to m2: a man throws a lasso over a long-horned bull, perhaps a wild one [39, p. 22]. SEEN, c. 2350 BC: a bull drops dung in fright before a lion [28]. c. 1390 BC: news comes of wild cattle on the high land; the king sails all night, soldiers and children keep watch over the herd, a wall goes up round it, 170 are counted and 56 fall on the first day [40, §§ 863–864].
 
 ### wildass — African wild ass
 - **Looks:** shoulder 1.15–1.25 m (0.26 tile), larger than the pack donkey; pale grey with a reddish sheen, dark cross on the shoulders, short mane, white muzzle, eye ring and belly [1, pp. 469–471].
@@ -243,7 +243,7 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Its year:** mates December and January in warm lands [31]; four pups seen in March [1, p. 379].
 - **Where:** date groves, gardens, fields, cemetery, ruins, quarry; dens under rocks, walls, stables and houses, always within reach of water [1, p. 378]. One, or a pair.
 - **With people:** often bolts from its den when a man walks up; eats green figs, dates, mice, birds, insects, stolen bread [1, p. 378]; comes to the vineyard when the grapes are ripe [46, p. 147].
-- **Small scenes:** SEEN, c. 2350 BC: a fox pair mating in the middle of the hunt [28]. A fox sniffs at a gazelle fawn that is just being born (hunting scenes, Old and Middle Kingdom); at Meidum a dog holds a fox by the tail [14, pp. 19, 72–74, 84–87].
+- **Small scenes:** SEEN, c. 2350 BC: a fox pair mating in the middle of the hunt [28]. The fox scene painted most often: it sniffs at a young animal just being born, an oryx calf (Beni Hasan, m7) [14, p. 85] or an ass foal (Thebes, m8) [14, p. 19]. At Meidum (between m4 and m5) a hound holds a fox by the tail [14, p. 74].
 
 ### hyena — Striped hyena
 - **Looks:** body 1.0 m (0.22 tile), shoulder 0.65–0.8 m (0.14–0.17 tile), rump lower [31]; 18–30 kg weighed in Egypt [1, p. 423] [3, p. 200]; grey to straw, black stripes, black muzzle, a crest of 25 cm hair from neck to tail that it raises when afraid [1, p. 424] [31].
@@ -255,7 +255,7 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Voice:** usually silent, at times "a kind of laughing cry" [3, p. 201].
 
 ### wilddog — African hunting dog
-- Body 0.75–1.1 m (0.16–0.24 tile) [31]; long legs, large round ears, blotched coat [guess]. Packs of 7–15 hunt morning, evening and by bright moon, chasing for kilometres at up to 15 m/s [31]. Open country beyond the desert edge; m1 to m3 only, and rare. Slate palettes made just before m3 show them [14, p. 40]; the last pictures belong to the 11th or 12th Dynasty [4].
+- Body 0.75–1.1 m (0.16–0.24 tile); long legs, large round ears, coat blotched brown, red, black, yellow and white, no two alike, tail tip white [31]. Packs of 7–15 hunt morning, evening and by bright moon, chasing for kilometres at up to 15 m/s [31]. Open country beyond the desert edge; m1 to m3 only, and rare. Slate palettes made just before m3 show them [14, p. 40]; the last pictures belong to the 11th or 12th Dynasty [4].
 
 ### hare — Cape hare
 - **Looks:** body 0.40 m (0.09 tile), ears 11–12 cm, sandy grey to reddish, tail black above and white below [1, pp. 84–93].
@@ -267,11 +267,11 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Small scenes:** SEEN, m6: a gazelle fawn, a hare and hedgehogs hide among hillocks and bushes while the hounds run past [26, pls 24–25]. SEEN, c. 1420 BC: a hare flat in its hollow, ears laid along its back [43, 557717].
 
 ### hedgehog — Long-eared hedgehog
-- **Looks:** 0.18 m (0.04 tile), 0.4–0.5 kg, big whitish ears, pale face, white belly, spines tipped white [1, pp. 59–61]. In the south another kind, spines tipped dark, forehead white [1, p. 69].
+- **Looks:** 0.18 m (0.04 tile), 0.4–0.5 kg, big whitish ears, pale face, white belly, spines tipped white [1, pp. 59–61]. In the desert of the south-east another kind, spines tipped dark, face partly white [1, p. 69].
 - **Its day:** out at night only, trots fast [31]; sleeps in wall cracks, brick heaps, graveyards, shallow burrows [1, pp. 61–62].
 - **Its year:** young in May and August, up to five [1, p. 62].
 - **Where:** gardens, groves, fields, town, cemetery: "everywhere associated with human activities", from the Delta to Middle Egypt [1, p. 61].
-- **With people:** two are carried home in a basket (Beni Hasan, 12th Dynasty) [3, p. 165]. It eats beetles, scorpions, lizards and snakes [31].
+- **With people:** carried home in baskets, in tombs of m6 and m7 [14, p. 20] [3, p. 165]. It eats beetles, scorpions, lizards and snakes [31].
 - **Small scenes:** SEEN, c. 2350 BC: one comes out of its hillock with a cricket or grasshopper in its mouth [28]. It walks calmly on while all the game flees round it [14, p. 20].
 - **Voice:** very noisy when two fight; growls when alarmed [1, p. 62].
 
@@ -285,11 +285,11 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Its year:** litters of 2–4 in any season [1, p. 422].
 - **Where:** fields, canal banks, marsh, near water; proved from the Delta to Asyut [1, p. 421].
 - **Together:** alone or a pair; young follow the mother in a string, nose to tail [31].
-- **With people:** in modern Egypt often tamed to keep rats and snakes out of the house [3, p. 193]; for these ages not known.
-- **Small scenes:** SEEN, m6: it climbs a bending papyrus stem towards a nest of chicks, a man pulls it back by the tail, two kingfishers dive at it [26, pl. 19]. It breaks an egg by throwing it backwards between its hind legs against a stone; it dodges a snake's stroke and seizes it behind the head [31]. It eats crocodile eggs when it comes across them [3, p. 192]. Between m7 and m8 a painter shows a baboon and dogs chasing mongooses [39, p. 31].
+- **With people:** in modern Egypt often tamed to keep rats and snakes out of the house [3, p. 193]; for these ages only a passing remark that it was kept or half tamed [15, p. 7], no picture and no bone.
+- **Small scenes:** SEEN, m6: it climbs a bending papyrus stem towards a nest of chicks, a man pulls it back by the tail, two kingfishers dive at it [26, pl. 19]. It breaks an egg by throwing it backwards between its hind legs against a stone; it dodges a snake's stroke and seizes it behind the head [31]. It eats crocodile eggs when it comes across them [3, p. 192]. Between m7 and m8 a painter shows dogs, and it seems a baboon, chasing long-nosed beasts that are perhaps mongooses [39, p. 31].
 
 ### genet — Common genet
-- Body 0.45 m (0.10 tile), tail as long, ringed; rows of dark spots [1, pp. 414–415]; a night hunter that climbs well [31]. Known today only from the far south-east [1, p. 415]; tomb pictures of the 12th and 18th Dynasty show a beast taken for one [14, pp. 51, 85]. Rare, m7 and m8, marsh at dusk.
+- Body 0.45 m (0.10 tile), tail 0.38 m, ringed; rows of dark spots [1, pp. 411–415]; a night hunter that climbs well [31]. Known today only from the far south-east [1, p. 415]; tomb pictures of the 12th and 18th Dynasty show a beast taken for one among the small game of the desert hunt, once hiding in a bush [14, pp. 51, 85]. Rare, m7 and m8, bushes at the desert edge.
 
 ### otter — Otter
 - As carved: long body, thick tapering tail, small round ears, short legs. SEEN, m6: at the foot of the papyrus an otter lies on its belly, holds a big fish upright in both forepaws and bites it behind the head; a spear passes close by and a crocodile lies below [27, pls 128–129]. Carvings of the 5th and 6th Dynasty are the only evidence [1, p. 1]; neither handbook lists it as a living beast of Egypt. Marsh, m4 to m6, rare.
@@ -313,7 +313,7 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Moves:** hops on its hind legs; flees in a wild zigzag, then stops dead and stays motionless [1, pp. 349–350]; 6–9 m/s [32, inferred from kangaroo rats].
 - **Its day:** strictly night; by day in a slanting burrow, in summer plugged with sand [1, pp. 348–350].
 - **Where:** desert edge, cemetery, wadi; bare sand and gravel. Alone, never more than three or four in one place [1, pp. 348, 351].
-- **Small scenes:** SEEN, c. 2350 BC, in the hunt with hedgehogs and mongoose [28].
+- **Small scenes:** SEEN, c. 2350 BC: while the hunt goes by, one slips into its hillock [28].
 
 ### rat — Nile rat (field rat)
 - **Looks:** body 0.18 m (0.04 tile), tail 0.14 m, 140 g; coat speckled black and yellow, orange round eyes and ears, whitish belly [1, p. 255].
@@ -321,7 +321,7 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Its day:** daytime, even in the hottest hours, and night [1, p. 262].
 - **Its year:** breeds June to November, 5–6 young [1, p. 263]. The flood drives it from the river bank into fields and villages [36].
 - **Where:** field, dike, canal bank, garden, heaps of straw; in modern Egypt "never known to enter houses" [1, p. 262].
-- **With people:** m7: at Kahun nearly every room had its corners tunnelled by rats, and the holes were stuffed with stones and rubbish [34, p. 8]. Which rat it was is not known; the black rat of houses and ships is certain in Egypt only under the Ptolemies [36], so draw the speckled one. Peasants ate field mice [1, p. 263].
+- **With people:** m7: at Kahun nearly every room had its corners tunnelled by rats, and the holes were stuffed with stones and rubbish [34, p. 8]. Which rat it was is not known; the black rat of houses and ships is certain in Egypt only under the Ptolemies (one doubtful find in the Delta, 1700–1600 BC) [36], so draw the speckled one. Peasants ate field mice [1, p. 263].
 - **Small scenes:** SEEN, c. 2050–2000 BC: a cat and a big long-tailed rat sit face to face, each with its name over it [33, pl. VI].
 
 ### mouse — House mouse (and spiny mouse)
@@ -335,8 +335,8 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Looks:** fruit bat with a fox's face, wings 0.6 m across (0.13 tile) [31]; house bat (Kuhl's pipistrelle), wings 0.235 m (0.05 tile), russet-brown [3, p. 126].
 - **Moves:** the fruit bat flies 10–15 m/s, high and dead straight, to the same tree night after night [37]; small bats flutter and twist [guess].
 - **Its day:** hangs in tombs, temples, wall cracks and date palms [3, pp. 86, 126]; leaves close to sunset, back before sunrise [31]. On clear moonlit nights fruit bats fly about date palms and wild figs, a few to a tree [3, pp. 86–87].
-- **Its year:** two young in May (house bat) [3, p. 126].
-- **Small scenes:** SEEN, c. 2050–2000 BC: a large and a small bat with spread wings, each with its name, among the birds [33, pl. IV]. A torch in a tomb: they pour out into the sunshine, fly about dazed and go back in [3, p. 149].
+- **Its year:** two young in May (house bat) [3, p. 126]. In the warm tombs bats are fully awake in winter too, from December to March [3, p. 149].
+- **Small scenes:** SEEN, c. 2050–2000 BC: a large and a small bat with spread wings, each with its name, among the birds [33, pl. IV]. Disturbed in a tomb by day, they pour out into the sunshine, fly about a little and find their way back; a few stay outside, dazed [3, p. 149].
 - **Voice:** thin squeaks; the fruit bat clicks its tongue [31].
 
 ### lion — Lion
@@ -356,12 +356,12 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Small scenes:** SEEN, m8 (temple of Deir el-Bahari): two tall slim cats in broad collars walk in step on their leads among the gifts of the south, a heavy panther above them [44, pl. LXXX]; by their build the pair are cheetahs [44, inferred]. Show them only at the dock, the temple road and the palace, m8.
 
 ### giraffe — Giraffe
-- Bull 5.7 m high (1.24 tiles), 3.3 m at the shoulder; cow up to 1 m less; runs 9–17 m/s [31]. Wild at none of the eight places: drawn on rocks and pots by m2 [8]; the last wild ones in pictures belong to the 1st Dynasty [4].
+- Bull 5.7 m high (1.24 tiles), 3.3 m at the shoulder; cow up to 1 m less; runs 9–17 m/s [31]. Show no wild one near the eight towns (why: elephant card): drawn on rocks and pots by m2 [8]; the last wild ones in pictures belong to the 1st Dynasty [4].
 - **Small scenes:** SEEN, m8: two Nubians lead one by cords tied low on its forelegs, one man in front, one behind, while a small green monkey climbs up its neck [43, 544613].
 
 ### elephant — Elephant
-- **Where:** m2 only, kept. North of Aswan elephants were gone by about 2900–2600 BC [15, pp. 26–27].
-- **Looks:** two young bulls at Hierakonpolis, 10–11 years old, 2.50 m at the shoulder (0.54 tile) [5, pp. 9–13].
+- **Where:** m2 only, kept. North of Aswan elephants were gone by about 2900–2600 BC [15, pp. 26–27]. Before that the books disagree: one thinks elephant, giraffe and rhinoceros still common in parts of the valley before m3 [15, p. 86], and one small camp of m1 in the Faiyum is said to have yielded elephant bones [13]; yet the excavators of Hierakonpolis say that elephants did not live in the Egyptian Nile valley at m2 and had to be brought from the south [38, p. 17] [39, p. 6]. So draw no wild one near a town.
+- **Looks:** two young bulls at Hierakonpolis, 10–11 years old, 2.50 m at the shoulder (0.54 tile) [5, pp. 9–13]; big ears, two tusks [31].
 - **Moves:** walk 1.7 m/s, at most 7 m/s [31]. **Voice:** low rumble; trumpets when roused [31].
 - **With people:** brought alive from today's Sudan [39, p. 6]; 50 kg of fodder a day; four stout posts, 2 by 5 m apart, may have held it [5, pp. 9–13]. Last meal: emmer chaff, acacia twigs and river plants [6, pp. 10–12].
 
@@ -371,11 +371,11 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Small scenes:** SEEN, m8: on the ships from Punt baboons walk loose along the thick rope above the rowers' heads and on the sacks [44, pls LXXIV–LXXV]; one with red face and rump is led by a red cord round its hips [43, 544614]. SEEN, c. 2050–2000 BC: a monkey with its young on its back, and a man with a stick [33, pl. VI].
 
 ### deer — Fallow deer
-- Rare at all times [14, p. 16]. SEEN, m8: a head with branching antlers and a white-spotted body hit by an arrow, in two tomb hunts [43, 557633, 544577]. Only inside the hunting pen of the great.
+- Rare at all times, and thought to be gone from the wild by about m8 [14, p. 16]. Yellow-brown with light spots, white belly; only the buck has antlers, and sheds them every year [14, p. 16]. SEEN, m8: a head with branching antlers and a white-spotted body hit by an arrow, in two tomb hunts [43, 557633, 544577]. Only inside the hunting pen of the great.
 
 ### scorpion — Scorpions
-- Round Luxor a yellow one, 9–9.5 cm, and a black one, over 10 cm [42]: show them only close up. Out at night; by day under stones, in walls and bedding [46, p. 242] [42]. They vanish in winter and are back in the rooms with the first warm days [46, p. 45].
-- **With people:** one hospital near Luxor treated 110 stings from March to October 2017, a third of them children, more women than men, for most happen inside houses; 6 died [42].
+- Full card, with its hours: small-life.md. Round Luxor a yellow one, 9–9.5 cm, and a black one, over 10 cm [42]; the survey used there gives 6–7.5 and up to 10 cm. Show them only close up. Out at night; by day under stones, in walls and bedding [46, p. 242] [42]. They vanish in winter and are back in the rooms with the first warm days [46, p. 45].
+- **With people:** one hospital near Luxor treated 110 stings from March to October 2017, a third of them children; most happen inside houses; 6 died [42]. Whether more women or more men are stung stays open: the paper gives both.
 
 ## 4. Table for programmers
 
@@ -407,25 +407,25 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 | lion | 1–8 rare | 1.8–2.3 | 1.1–1.2 | *1.2* | 16 | *1–3* | all | 19–5 | desert edge, wadi, marsh | *100* | roars unseen; leaves tracks |
 | leopard | 1–7 rare (2, 8 kept) | 0.95–1.0 | *0.6* | *1.2* | 17 | 1 | all | night | cliff, wadi; led: dock, palace | *100* | walks on a cord, head low |
 | cheetah | (8 kept) | 1.1–1.5 | 0.67–0.94 | *1.3* | 22–31 | 2 | any | day | dock, temple road, palace | led | two in step, collar and lead |
-| baboon | (2, 8 kept) | 0.60–0.76 | *0.55* | *0.8* | *6* | 1–7 | all | day | enclosure; ship, dock, temple yard | *2* | walks the ship's rope, sits, scratches |
+| baboon | (2, 8 kept) | 0.60–0.76 | *0.55* | 1.0 (animals-kept.md) | *8* | 1–7 | all | day | enclosure; ship, dock, temple yard | *2* | walks the ship's rope, sits, scratches |
 | jackal | 1–8 common | 0.87 | *0.45* | *1.0*, trot *2.5* | 15 | 1–3 | all; pups Mar–May | 17–6 | cemetery, desert edge, rubbish slope, field edge | 30 in the open, 20 in cover (coyote [49]) | trots, stops, looks back; howls |
 | fox | 1–8 common | 0.55 | *0.35* | *0.9*, trot *2* | 13 | 1–2 | all; pups Mar | 16–8, at times noon | grove, garden, field, ruins, rubbish slope | *30* | listens, leaps on mice, steals fruit |
 | hyena | 1–8 some | 1.0 | 0.65–0.8 | 0.6–1.1, trot 2.2 | 14 | 1–2 | all | 20–5 | desert edge, cemetery, rubbish slope, quarry | *50* | slinks in for bones, gone before dawn |
 | wilddog | 1–3 rare | 0.75–1.1 | *0.7* | *1.2* | 15–19 | 7–15 | all | 6–8, 17–19, moonlight | far desert edge | *150* | the pack runs a gazelle down |
 | hare | 1–8 common | 0.40 | *0.2* | *0.5* | 18 | 1 | all; young Mar | 18–6 | desert edge, wadi, field edge | *8* | lies flat, bolts, stops after some 420 m [52] |
 | hedgehog | 1 3–5 7 common, 2 6 8 some | 0.18 | *0.1* | *0.3* | *1* | 1 | *Mar–Nov* | 19–4 | grove, garden, town, cemetery, field | *1*, rolls up | trots, stops, crunches beetles |
-| porcupine | 4–6 rare | 0.6–0.9 | *0.25* | *0.5* | 0.9 | 1–2 | all | night | desert edge, garden | *10* | digs roots, rattles its quills |
+| porcupine | 4–6 rare | 0.6–0.9 | *0.25* | *0.5* | *2* | 1–2 | all | night | desert edge, garden | *10* | digs roots, rattles its quills |
 | mongoose | 1 3–5 7 common, 2 6 8 some | 0.56 | *0.2* | *0.7* | *7* | 1–2, or mother and 2–4 | all | 7–11, 15–19 | canal bank, dike, marsh, field | *15* | creeps low, breaks eggs, swims |
-| genet | 7–8 rare | 0.45 | *0.2* | *0.7* | *8* | 1 | all | night | marsh, grove | *15* | climbs after birds |
+| genet | 7–8 rare | 0.45 | *0.2* | *0.7* | *8* | 1 | all | night | bushes at the desert edge, *grove* | *15* | hides in a bush, *climbs after birds* |
 | otter | 4–6 rare | *0.7* | *0.3* | *0.7* | *2* swimming | 1 | all | *dawn, dusk* | marsh, channel | *25* | holds a fish upright and eats |
 | junglecat | 1–8 common | 0.67 | 0.35 | *0.8* | *12* | 1 | all; kittens Jan–Apr | 17–8 | marsh, high crops, channel | *10* | stalks ducks, dives for fish |
 | wildcat | 1–8 some | 0.45 | *0.3* | *0.8* | *12* | 1 | all | 19–5 | wadi, cemetery, granary | *15* | hunts mice |
 | boar | 1 3–5 7 some | 1.5–2.4 | to 0.9 | *1.0* | *10* | 2–8 | all | *5–8, 17–20* | marsh, channel | *40* | roots in mud and reeds |
-| jerboa | 1–8 common | 0.11 | *0.1* | *1* | 6–9 | 1–3 | all | 19–5 | desert edge, cemetery, wadi | *3* | hops, zigzags, stops dead |
+| jerboa | 1–8 some | 0.11 | *0.1* | *1* | 6–9 | 1–3 | all | 19–5 | desert edge, cemetery, wadi | *3* | hops, zigzags, stops dead |
 | rat | 1–8 common | 0.18 | *0.05* | *0.5* | 2.7 | 1–5 | all; most Sep–Dec | all day, best dawn and dusk | field, dike, canal bank, straw heap | *5* | runs its paths, dives into a hole |
 | mouse | 1–8 every | 0.08 | – | *0.3* | 3.6 | 1–6 | all; most after harvest | 19–5 | granary, house, threshing floor, field | *2* | runs along the wall, stops, gnaws |
-| bat | 1–8 every | wings 0.24; fruit bat 0.6 | – | – | *3–6*; fruit bat 10–15 | 2–8 | all, *few Dec–Feb* | 18–20, 4–6 | town, pond, grove, cemetery | – | flutters after moths; to the date palms |
-| scorpion | 1–8 common | 0.09–0.10 | – | *0.1* | *0.4* | 1 | Mar–Oct | *20–4* | stone heap, wall, straw, desert edge | *0.5* | sits, tail up; hides from light |
+| bat | 1–8 every | wings 0.24; fruit bat 0.6 | – | – | *3–6*; fruit bat 10–15 | 2–8 | all, winter too | 18–20, 4–6 | town, pond, grove, cemetery | – | flutters after moths; to the date palms |
+| scorpion | 1–8 common | 0.06–0.10 | – | *0.1* | *0.3* | 1 | Mar–Oct, most Jun (small-life.md) | 20–7 (small-life.md) | stone heap, wall, straw, desert edge | *0.5* | sits, tail up; hides from light |
 
 ## 5. What must not be shown
 
@@ -433,8 +433,8 @@ Speeds, distances and numbers that are only guessed stand in section 4 (in itali
 - **Crocodile:** bright green; running after people over land (it tires at once [21]); with jewels (temple beasts of a later age [guess]).
 - **Cobra:** spitting, or with spectacles on the hood [2, p. 315]. Any snake or scorpion from December to February.
 - **Jackal:** sleek and black like the god; a big pack by day.
-- **Mongoose:** upright like a meerkat, or as a pet: no source opened shows a tame one in these ages.
-- **Elephant, giraffe, rhinoceros:** wild on any of the eight maps (section 2). Zebra and wildebeest never.
+- **Mongoose:** upright like a meerkat, or as a house pet: one passing remark [15, p. 7], no picture, no bone.
+- **Elephant, giraffe, rhinoceros:** wild near a town on any map. From m4 on they are gone; for m1 to m3 the books disagree (elephant card). Zebra and wildebeest never.
 - **Large antelopes in herds near the town** after m5 [15, pp. 26–27].
 - **Black rats,** and plague with them: not proved before the Ptolemies [36].
 - **House cats before m7;** spotted leopards with solid dots; cheetahs with rings.
@@ -486,7 +486,7 @@ All opened 25 December 2026.
 35. Papyrus Ebers, nos 840–849, English by Andrea Sinclair after the German of Lutz Popko, *Science in Ancient Egypt*, Saxon Academy of Sciences and Humanities, Leipzig. https://sae.saw-leipzig.de/en/documents/papyrus-ebers . Ancient text, translated.
 36. Eva Panagiotakopulu, "Pharaonic Egypt and the origins of plague", *Journal of Biogeography* 31, 2004, pp. 269–275. https://jeremy-brown-vpk4.squarespace.com/s/Pharaonic-Egypt-and-the-origins-of-plague.pdf . Peer-reviewed paper.
 37. Asaf Tsoar and others, "Large-scale navigational map in a mammal", *PNAS* 108 (37), 2011, E718–E724. https://pmc.ncbi.nlm.nih.gov/articles/PMC3174628/ . Peer-reviewed tracking study.
-38. Wim Van Neer and Bea De Cupere, "Skilled in camouflage: Barbary sheep in the elite cemetery", *Nekhen News* 30, Friends of Nekhen, 2018, p. 17. https://hierakonpolis-online.org/files/hk_nn/nn-30-2018.pdf . Excavation bone report.
+38. Wim Van Neer and Bea De Cupere, "Skilled in camouflage: Barbary sheep in the elite cemetery", *Nekhen News* 30, Friends of Nekhen, 2018, pp. 17–18. https://hierakonpolis-online.org/files/hk_nn/nn-30-2018.pdf . Excavation bone report.
 39. *Nekhen News* 33, Friends of Nekhen, 2021: Wim Van Neer and Bea De Cupere, "Animals for food, prestige and ritual", pp. 5–9; the Painted Tomb, pp. 22–23; Renée Friedman and Vivian Davies, "Animals in the Dynastic tombs at Hierakonpolis", pp. 30–31. https://hierakonpolis-online.org/files/hk_nn/nn-33-2021.pdf . Excavation bone report.
 40. James Henry Breasted, *Ancient Records of Egypt*, vol. II, *The Eighteenth Dynasty*, University of Chicago Press, Chicago, 1906. https://archive.org/details/ancientrecordsof02brea . Translated ancient texts.
 41. Howard Carter, report TAA i.3.28.4 on the ostrich-feather fan (object 242), Griffith Institute, University of Oxford. https://tutankhamun.griffith.ox.ac.uk/scientific-notes/taa-i328-objects-found-between-sarcophagus-and-shrines/taa-i3284 . Excavator's handwritten notes.
@@ -508,17 +508,17 @@ All opened 25 December 2026.
 - How often crocodiles took people or cattle in ancient Egypt; the figures given are from South Africa, Kariba and 19th-century Egypt.
 - A citable body size for the Egyptian wild cattle; the young lions said to lie by King Aha's tomb (only popular pages).
 - Which rat lived at Kahun; any bone of otter or porcupine from these ages; any tame mongoose.
-- Flight speed of the small bats; the hours of scorpions at night.
+- Flight speed of the small bats.
 - Not reached: two studies of the crocodile in Egypt (Kendall 2011, Salem 2013); the supplement of Yeakel 2014.
 - The cage of monkeys in Rekhmire's tomb: the plate is too damaged to see, so only the text is cited.
 
 ## Check
 
-Second reader: a fresh Claude helper who did not write this sheet, 25 December 2026, 15:03 to 15:23 UTC.
+Second reader: a fresh Claude helper who did not write this sheet, 25 December 2026, 15:03 to 15:37 UTC.
 
 | kind | opened again (source, page or plate) | what was found | what changed |
 |---|---|---|---|
-| hippo, hippocalf | [16] [17] [18] [19] [20] [32], [3, pp. 356–358], [13], [6, pp. 11–12], [39, pp. 6–7], [30, pp. 191, 193]; looked at [26, pls 12, 19], [43, 544583]. Not opened: [1, p. 477] | Day, food, trot, voice, trench and pictures right. Too wide: "up to 2 km" (mean 0.5). Calves lay in different graves; the calf's breathing and the pl. 19 crocodile were misread | Rule 3, calf card, small scene |
+| hippo, hippocalf | [16] [17] [18] [19] [20] [32], [1, p. 478], [3, pp. 356–358], [13], [6, pp. 11–12], [39, pp. 6–7], [30, pp. 191, 193]; looked at [26, pls 12, 19], [43, 544583] | Day, food, trot, voice, trench and pictures right. Too wide: "up to 2 km" (mean 0.5). Calves lay in different graves; the calf's breathing and the pl. 19 crocodile were misread | Rule 3, calf card, small scene |
 | crocodile | [2, pp. 7, 11–20], [21] [22] [23] [24], [46, p. 150], [30, pp. 45–47], [25, pp. 227–228]; looked at [26, pls 20–21] | Clock, nests, attack figures and basking right. Greatest length, the spell's words and who speaks it were wrong; "hunted ones slip away" is not in the source | Size, shyness, rule 5, ford scene |
 | turtle | [2, pp. 32–34], [13, table 3], [21], [5, p. 7] | Looks and eggs right. The 5–40% of bones hold only for four surface camps; the two dug villages have 0.1–0.2% | Card and table 2 |
 | monitor | [2, pp. 141–142], [31] | All right: size, colours, wet places only, commoner in the south, nest robbing | nothing |
@@ -533,29 +533,37 @@ Second reader: a fresh Claude helper who did not write this sheet, 25 December 2
 | addax | [1, pp. 482–484], [31], [14, pp. 15–16], [15, p. 91]; looked at [27, pl. 153] | Size, horns, slowness right; books differ on the summer coat; it stands among the kept beasts of m6 | Colour, one source |
 | ibex | [1, pp. 515–520], [31] [47], [38, p. 17]; looked at [39, pp. 22–23] | Looks, hours, rut, whistle right. Hardly any bone at m2, for it lives east of the river; the two wall scenes are apart | "some" to "rare" in m2, scene, herd size |
 | barbarysheep | [1, pp. 521–525], [31], [13], [38, pp. 17–18], [15, p. 27] | Looks right, never snared at water right. The excavators now count it among the kept beasts of m2 | "kept" in m2, rule 14, card |
-| ostrich | not checked |  |  |
-| aurochs | not checked |  |  |
-| wildass | not checked |  |  |
-| giraffe | not checked |  |  |
-| elephant | not checked |  |  |
-| lion | not checked |  |  |
-| leopard | not checked |  |  |
-| cheetah | not checked |  |  |
-| baboon | not checked |  |  |
-| deer | not checked |  |  |
-| jackal, fox | not checked |  |  |
-| hyena | not checked |  |  |
-| wilddog | not checked |  |  |
-| hare | not checked |  |  |
-| hedgehog | not checked |  |  |
-| porcupine, otter | not checked |  |  |
-| mongoose | not checked |  |  |
-| genet | not checked |  |  |
-| junglecat | not checked |  |  |
-| wildcat | not checked |  |  |
-| boar | not checked |  |  |
-| jerboa | not checked |  |  |
-| rat | not checked |  |  |
-| mouse | not checked |  |  |
-| bat | not checked |  |  |
-| scorpion | not checked |  |  |
+| ostrich | [14, pp. 20–21], [31], [10], [38, p. 17], [45, p. 35], [41]; looked at [43, 557717] | All right: size, colours, eggs, speed, lying flat, incised eggshells, the young bird of m2, the king's hunt; pictures mostly before m4 and from m8 on | nothing |
+| aurochs | [14, p. 15], [39, pp. 8–9, 22], [40, §§ 863–864], [4]; looked at [28] | Dark coat, lyre horns, Delta until Roman times, the king's hunt (170 counted, 56 on the first day) right. The lassoed bull is only "perhaps" wild; shyness measured on bison | One word; shy distance |
+| wildass | [1, pp. 469–473], [38, p. 17], [31] [32]; looked at [39, p. 31], [43, 557717] | All right: size, colours, white eye ring, shyness, herds of 2–10, rest in the heat, wild until about 1100 BC, the snare with the boulder | nothing |
+| giraffe | [8], [4], [31], [15, pp. 26, 86]; looked at [43, 544613] | Size, speed, the led giraffe and the climbing monkey right. Whether wild ones still lived in the valley before m4 is disputed | Section 5 |
+| elephant | [5, pp. 9–13], [6, pp. 10–12], [38, p. 17], [39, p. 6], [13], [15, pp. 26, 86], [31] | Two young bulls, 2.50 m, fodder, posts, last meal right. "Never wild" was too strong: older book and one m1 camp speak for wild ones, the excavators against | Card, section 5 |
+| lion | [4], [15, p. 27], [40, § 813], [30, p. 289], [31]; looked at [26, pls 24–25], [39, pp. 30–31], [43, 590883] | All right: size, two kinds and their last dates, bull held by the muzzle, two leopards on a lion, the prince's hunt with two followers | nothing |
+| leopard | [1, pp. 451–455], [4], [40, § 272], [38, p. 17], [31]; looked at [43, 544614]. Not opened: [11] beyond its abstract | All right: rosettes, sizes, large male of m2, led on a red cord, "southern panther alive" | nothing |
+| cheetah | [1, pp. 457–459], [31], [4]; looked at [44, pl. LXXX] | Solid spots, eye line, speed, pair in collars right. It did live wild, far out in the western desert, until the 1970s | Evidence in table 2 |
+| baboon | [39, pp. 7–9], [38, p. 17], [31], [45, p. 35]; looked at [44, pls LXXIV–LXXV], [43, 544614], [33, pl. VI] | All right: 16 kept, broken forearms, sizes, on the ship's rope above the rowers, red cord round the hips, monkey with young | Speeds as in animals-kept.md |
+| deer | [14, pp. 16, 39, 53]; looked at [43, 557633, 544577] | Both pictures right. Few pictures at all times; thought extinct in the wild by the New Kingdom; also in the king's fenced hunt | Card and evidence |
+| jackal, fox | [1, pp. 361–379], [3, p. 215], [46, p. 147], [13], [31] [32], [14, pp. 19, 73–75, 85]; looked at [28] | Looks, hours, dens, food, voice, ravens right. The young beast the fox sniffs at is an oryx calf or an ass foal | Fox scene; jackal's shy distance (coyote) |
+| hyena | [1, pp. 423–431], [3, p. 200], [31], [14, p. 18], [46, p. 147], [39, p. 6]; looked at [27, pl. 153], [43, 544557, 544574] | All right: strictly at night, lair 8–16 km out, 18–30 kg, no proven attack on people. Force-feeding: Old Kingdom tombs only; animals-kept.md has no kept one in m4 | "kept" out of m4 |
+| wilddog | [14, p. 40], [4], [31] | Palettes, last pictures (11th–12th Dynasty), packs, hours, speed right. Coat and ears are in the source, not a guess | Card |
+| hare | [1, pp. 85–90], [31], [32], [14, p. 20], [46, p. 148]; looked at [26, pl. 25], [43, 557717] | All right: size, tail, speed, leap, clover nets, carried by the ears or in baskets | How far it runs, measured on European hares |
+| hedgehog | [1, pp. 59–69], [3, pp. 164–165], [31], [14, p. 20]; looked at [28], [26, pl. 25] | Looks, night life, gardens, the grasshopper right. In the valley known only as far as Middle Egypt; the southern kind is a desert beast of the south-east | Evidence, card, baskets from m6 |
+| porcupine, otter | [1, pp. 1, 358], [31], [32]; looked at [27, pl. 128] | Looks and scenes right. Both are known only from 5th and 6th Dynasty carvings, no bones. The porcupine's speed was that of the American kind | Its speed is now marked as a guess |
+| mongoose | [1, pp. 416–422], [3, pp. 192–193], [31], [15, p. 7]; looked at [26, pl. 19], [28], [39, p. 31] | Size, creeping gait, daytime, swimming, egg trick right. The beasts hunted at Hierakonpolis are only "perhaps" mongooses; one book says in passing that it was half tamed | "Perhaps" twice, section 5 |
+| genet | [1, pp. 411–415], [31], [14, pp. 51, 85] | Size, spots, night hunter right. A beast "taken for" a genet stands among the small game of a desert hunt in m7 and in m8, not in the marsh | Place, tail length |
+| junglecat | [1, pp. 435–440], [31], [38, p. 17], [39, p. 7]; looked at [29, pl. V] | All right: size, ear tufts, ringed tail, reeds up to Aswan, no fear of people, dives for fish, one kept in m2 | nothing |
+| wildcat | [1, pp. 440–443], [38, p. 17] | All right: size, faint stripes, night, dry valley margins, six kept in m2 | nothing |
+| boar | [1, pp. 475–477], [13], [46, p. 148], [31], [4] | All right: north only, in reed beds until about 1900; the bone experts take it for farm pigs gone wild | nothing |
+| jerboa | [1, pp. 339–351], [32], [14, p. 77]; looked at [28] | Size, zigzag, sudden stop, burrow right. It lives on barren gravel and is "never abundant", so not a weekly sight in town | "common" to "some" in tables 2 and 4; scene |
+| rat | [1, pp. 255–263], [36], [34, p. 8], [32]; looked at [33, pl. VI] | All right: speckled coat, active by day, never in houses, flood, stuffed holes at Kahun. One doubtful black rat of 1700–1600 BC in the Delta | One clause |
+| mouse | [1, pp. 274–303], [30, pp. 193, 285–287], [35, nos 847, 849], [46, p. 127], [32] | All right: size, night, breeds all year, spiny mouse in tombs and houses, cat's fat, the flood | nothing |
+| bat | [3, pp. 86–87, 126, 146–149], [31], [37]; looked at [33, pl. IV] | Sizes, date palms, straight flight right. In warm tombs bats are fully awake from December to March; the "torch" scene was put together from two sentences | Winter, scene, table 4 |
+| scorpion | [42], [46, pp. 45, 242] | Sizes, two colours, March to October, 110 stings, 6 deaths right. The study contradicts itself on women and men; small-life.md has better sources for sizes and hours | Size, hours, that clause |
+
+- **Section 1:** every claim with a source number was opened again; rules 3, 5, 8, 10, 14, 15 and 18 were corrected.
+- **What the game must show differently:** hippos graze on average 0.5 km from the river. At the ford one seated man speaks for all. One hound, not three, hangs on the oryx. The fox sniffs at an oryx calf or an ass foal, not at a gazelle fawn. Bats fly in winter too.
+- **How often:** Barbary sheep were kept in m2; ibex in m2 and the dice snake everywhere are rare; the jerboa is an occasional sight, not a weekly one; kept hyenas only in m5 and m6.
+- **Shy distances:** only those of ibex, skink, jackal (coyote), wild cattle (European bison) and the hare's run are measured. All other figures in that column are guesses.
+- **Not opened:** [11] beyond its abstract; the study of Thomson's gazelle beyond its summary.
+- **Disputed:** wild elephant, giraffe and rhinoceros in m1 to m3 (elephant card); the summer coat of the addax; whether scorpions sting more women or men.
+- **Still weak:** the grades in table 2 are judgement, not counts. Genet, otter and porcupine rest on a few tomb pictures each, no bones. Nearly all walking speeds are guesses.

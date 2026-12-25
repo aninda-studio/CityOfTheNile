@@ -182,7 +182,11 @@ function movingAct(me: Being): string {
   const { kind, body } = me;
   const has = (name: string): boolean => !body || body.acts[name] !== undefined;
   if (kind.set === 'boats') return has('row') ? 'row' : 'stand';
-  if (me.sunk > kind.wades && has('swim')) return 'swim';
+  if (me.sunk > kind.wades) {
+    if (has('swim')) return 'swim';
+    // Birds paddle as they float.
+    if (has('float')) return 'float';
+  }
   if (me.sunk > WADES_FROM && has('wade')) return 'wade';
   if (me.bearing && has(me.bearing)) return me.bearing;
   for (const { act, speed } of kind.gaits) {
@@ -233,8 +237,9 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
 export function sinking(me: Being, land: Land): number {
   if (me.door || me.z > 0) return 0;
   const depth = land.depthAt(me.x, me.y);
-  if (depth <= me.kind.wades) return depth;
   const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.size;
+  if (me.actName === 'under') return depth > 0 ? height * 1.1 : 0;
+  if (depth <= me.kind.wades) return depth;
   return Math.min(depth, height * me.kind.draws);
 }
 

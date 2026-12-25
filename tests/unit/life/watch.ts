@@ -43,6 +43,8 @@ const ABOUT: Readonly<Record<string, string>> = {
   shade: 'into the shade',
   graze: 'to the grazing',
   high: 'to high ground',
+  roost: 'to roost',
+  fly: 'to other ground',
   pen: 'into the pen',
   aside: 'aside',
   doorstep: 'before the door',
@@ -247,7 +249,9 @@ export class Checks {
     const { kind } = me;
     const moved = Math.hypot(me.x - was.x, me.y - was.y);
     const top = kind.flight?.speed ?? kind.gaits[kind.gaits.length - 1]?.speed ?? 1;
-    if (was.seen && me.seen && !was.hidden && moved > top * 1.5 * dt + 0.03)
+    // Under the water a diver swims unseen, and comes up elsewhere.
+    const dived = me.actName === 'under' || was.act === 'under';
+    if (was.seen && me.seen && !was.hidden && !dived && moved > top * 1.5 * dt + 0.03)
       this.tell('jumping', me, `${moved.toFixed(2)} tiles at once`);
     let turned = Math.abs(me.heading - was.heading) % (Math.PI * 2);
     if (turned > Math.PI) turned = Math.PI * 2 - turned;
@@ -264,6 +268,7 @@ export class Checks {
       !me.door &&
       me.actName !== 'swim' &&
       kind.walker !== 'boat' &&
+      kind.walker !== 'swimmer' &&
       town.land.depthAt(me.x, me.y) > kind.wades + (kind.flight ? 0.12 : 0.06);
     was.deep = deep ? was.deep + dt : 0;
     if (deep && was.deep >= 1 && was.deep - dt < 1)
@@ -279,7 +284,9 @@ export class Checks {
 
   /** The step has to advance by the ground covered. */
   private feet(me: Being, was: Watched, moved: number, dt: number): void {
-    if (was.hidden || !was.seen || dt <= 0 || me.kind.set === 'boats') return;
+    // Whoever swims has no ground under the feet.
+    const afloat = me.kind.walker === 'swimmer' && me.sunk > me.kind.wades;
+    if (was.hidden || !was.seen || dt <= 0 || me.kind.set === 'boats' || afloat) return;
     let slid = 0;
     if (me.act.stride > 0 && was.act === me.act.name) {
       const step = (((me.phase - was.phase) % 1) + 1) % 1;

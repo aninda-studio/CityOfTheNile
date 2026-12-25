@@ -75,6 +75,8 @@ export interface Kind {
   readonly draws: number;
   /** Distances from a person at which it lifts its head, goes away, flees. 0: it does not mind. */
   readonly shy: readonly [look: number, go: number, flee: number];
+  /** How much it frightens those who are shy: 1 as a man does, 0.5 only at half the distance, 0 nobody. */
+  readonly scares: number;
   readonly flight: Flight | null;
 }
 
@@ -100,6 +102,7 @@ export function beast(told: Told): Kind {
     swims: 0,
     draws: 0.74,
     shy: [0, 0, 0],
+    scares: 0,
     flight: null,
     ...told,
   };

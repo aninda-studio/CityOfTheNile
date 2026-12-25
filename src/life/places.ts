@@ -71,8 +71,9 @@ export interface Wish {
   by?: WayOf;
   /** Clear space round the spot, tiles: nobody else may be there or on the way there. */
   room?: number;
-  /** At least so far from buildings. */
+  /** At least so far from buildings, and at most so far. */
   quiet?: number;
+  close?: number;
   /** 0: always the nearest. 1: any of those in reach, with those near by a little likelier. Default 0.4. */
   roam?: number;
   /** At least so far from the point asked about. */
@@ -241,7 +242,7 @@ export class Places {
    */
   near(what: What, x: number, y: number, dice: Dice, wish: Wish): Spot | null {
     const { land } = this;
-    const { reach, by, room = 0, quiet = 0, roam = 0.4, least = 0, soon = 99 } = wish;
+    const { reach, by, room = 0, quiet = 0, close = 99, roam = 0.4, least = 0, soon = 99 } = wish;
     const home = by ? this.ways.near(by, x, y) : null;
     const cx = Math.floor(x);
     const cy = Math.floor(y);
@@ -255,7 +256,8 @@ export class Places {
         for (let tx = cx - r; tx <= cx + r; tx += edge || r === 0 ? 1 : 2 * r) {
           if (tx < 0 || tx >= land.w) continue;
           const i = ty * land.w + tx;
-          if (land.quiet[i] < quiet || land.soon[i] > soon || !this.fits(what, i)) continue;
+          if (land.quiet[i] < quiet || land.quiet[i] > close || land.soon[i] > soon) continue;
+          if (!this.fits(what, i)) continue;
           const far = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
           if (far > reach || far < least) continue;
           const value = far * (1 - roam) + roam * reach * dice.roll();

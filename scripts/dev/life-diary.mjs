@@ -6,12 +6,13 @@
 //   node scripts/dev/life-diary.mjs                          a herdsman, a cow, an ibis and a family of the town of m5
 //   node scripts/dev/life-diary.mjs --town m8                another town: m1, m5, m8 (saved games), or a scene of
 //                                                            the renderer's test map: test, growing, harvest, dry, flood
-//   node scripts/dev/life-diary.mjs --of herds               the first company of a sort (herds, ibises, households ...)
+//   node scripts/dev/life-diary.mjs --of herds               the first company of a sort (herds, ibis, households ...)
 //   node scripts/dev/life-diary.mjs --of herds/12 --role cow only those of a role; the number is that of the site
 //   node scripts/dev/life-diary.mjs --seconds 600            how long (default 400; a shown day has about 180 and more)
 //   node scripts/dev/life-diary.mjs --day 20                 start on this day of the year (the town lives up to it)
 //   node scripts/dev/life-diary.mjs --still                  the calendar stands still: always the same day of the year
 //   node scripts/dev/life-diary.mjs --check                  no diaries, only the search for absurdities
+//   node scripts/dev/life-diary.mjs --who                    how many of each kind are there, on the average and at most
 //   node scripts/dev/life-diary.mjs --time                   how long a look at the map takes in time of this thread; with
 //                                                            --pastures 9 there are so many more herds
 //
@@ -44,6 +45,7 @@ else {
       day: Number(option('--day', -1)),
       still: has('--still'),
       check: has('--check'),
+      who: has('--who'),
     }),
   );
 }

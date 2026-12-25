@@ -87,6 +87,8 @@ export class TownLife implements Life {
     for (const me of town.beings) {
       if (me.hidden || !me.body || !town.inSight(me.x, me.y, me.z)) continue;
       if (me.length * view.tile < LEAST_PX) continue;
+      // Nothing is seen of whoever has gone under the brown water.
+      if (me.sunk > me.body.box[2] * me.size) continue;
       shown[n++] = me;
       ranks[Math.floor(me.rank * RANKS)]++;
     }

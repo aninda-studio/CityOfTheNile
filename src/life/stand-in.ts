@@ -5,6 +5,10 @@
 // never loaded by the game.
 import type { ActEntry, LiveList, ModelEntry, RigEntry, SetEntry } from '../art/live-types';
 import { Ids } from './ids';
+import type { Kind } from './kinds';
+import { BIRDS } from './kinds/birds';
+import { KEPT } from './kinds/kept';
+import { WILD } from './kinds/wild';
 
 /** Acts that move, with the ground covered by one cycle in tiles; and acts on the spot, with their length in ms. */
 type Moves = Readonly<Record<string, number>>;
@@ -44,7 +48,23 @@ const PERSON_STAYS = [
 ];
 const CATTLE_MOVES: Moves = { walk: 0.36, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
 const BEAST_STAYS = ['stand', 'lie', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];
-const SMALL_MOVES: Moves = { walk: 0.2, trot: 0.34, run: 0.7 };
+const SMALL_MOVES: Moves = { walk: 0.2, trot: 0.34, run: 0.7, swim: 0.2 };
+const WILD_STAYS = ['sit', 'sniff', 'float', 'yawn', 'under', 'call', 'root', 'browse'];
+const BIRD_STAYS = [
+  'stand',
+  'alert',
+  'probe',
+  'sweep',
+  'peck',
+  'preen',
+  'sleep',
+  'float',
+  'dabble',
+  'doze',
+  'under',
+  'drink',
+  'call',
+];
 
 const ONCE = new Set(['down', 'up', 'land']);
 
@@ -85,10 +105,23 @@ function set(rigs: Record<string, RigEntry>, models: Record<string, ModelEntry>)
 
 const grown = (tall: number): ModelEntry => model('adult', [0.09, 0.13, tall]);
 
+/** A body for every kind that has none of its own here, as long and as broad as its kind is told to be. */
+function forKinds(have: Record<string, ModelEntry>, kinds: readonly Kind[]): Record<string, ModelEntry> {
+  const all = { ...have };
+  for (const kind of kinds) {
+    const name = kind.bodies[0] ?? kind.name;
+    const { length, breadth } = kind;
+    if (kind.flight) {
+      all[name] ??= model('bird', [length, breadth, length * 0.9]);
+      all[`${name}-wing`] ??= model('bird-wing', [length, length * 2.2, breadth]);
+    } else all[name] ??= model('small', [length, breadth, length * 0.6]);
+  }
+  return all;
+}
+
 export function standInList(): LiveList {
   const adult = rig(PERSON_MOVES, PERSON_STAYS);
   const cattle = rig(CATTLE_MOVES, BEAST_STAYS, ['down', 'up']);
-  const small = rig(SMALL_MOVES, BEAST_STAYS, ['down', 'up']);
   const people = {
     man: grown(0.36),
     worker: grown(0.36),
@@ -108,8 +141,6 @@ export function standInList(): LiveList {
     sheep: model('small', [0.24, 0.08, 0.16]),
     goat: model('small', [0.22, 0.07, 0.17]),
     dog: model('small', [0.2, 0.06, 0.13]),
-    ibis: model('ibis', [0.14, 0.05, 0.13]),
-    'ibis-wing': model('ibis-wing', [0.14, 0.26, 0.06]),
   };
   return {
     v: 2,
@@ -118,11 +149,11 @@ export function standInList(): LiveList {
       beasts: set(
         {
           cattle,
-          small,
-          ibis: rig({ walk: 0.08 }, ['stand', 'alert', 'probe', 'preen', 'sleep']),
-          'ibis-wing': rig({}, ['fly', 'glide', 'rise'], ['land']),
+          small: rig(SMALL_MOVES, [...BEAST_STAYS, ...WILD_STAYS], ['down', 'up']),
+          bird: rig({ walk: 0.08, run: 0.14, hop: 0.05 }, BIRD_STAYS),
+          'bird-wing': rig({}, ['fly', 'glide', 'soar', 'hover', 'dive'], ['rise', 'land']),
         },
-        beasts,
+        forKinds(beasts, [...BIRDS, ...KEPT, ...WILD]),
       ),
       boats: set({ skiff: rig({}, ['stand', 'row']) }, { skiff: model('skiff', [1, 0.22, 0.2]) }),
       things: set({}, {}),

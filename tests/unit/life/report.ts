@@ -17,6 +17,44 @@ export interface ReportWish {
   day: number;
   still: boolean;
   check: boolean;
+  /** Lists who lives there: of each kind how many at once, on the average and at most. */
+  who?: boolean;
+}
+
+/** Counts every kind each few seconds while the town lives, without looking for anything else. */
+function census(wish: ReportWish): string {
+  const town = openTown(wish.town);
+  if (wish.day >= 0) runTo(town, wish.day);
+  const life = lifeOf();
+  const view = wholeMap(town.state);
+  life.update(town.state, town.ctx, view, 0);
+  const most = new Map<string, number>();
+  const sum = new Map<string, number>();
+  let looks = 0;
+  let days = 0;
+  let largest = 0;
+  for (let k = 0; k < wish.seconds * 10; k++) {
+    days += 0.1 / 0.9;
+    if (!wish.still && days >= 1) {
+      days -= 1;
+      stepDay(town.state, town.ctx);
+      town.state.fx.length = 0;
+    }
+    life.update(town.state, town.ctx, view, 0.1);
+    if (k % 50 !== 0) continue;
+    looks++;
+    const now = new Map<string, number>();
+    for (const b of life.town.beings) now.set(b.kind.name, (now.get(b.kind.name) ?? 0) + 1);
+    largest = Math.max(largest, life.town.beings.length);
+    for (const [name, n] of now) {
+      most.set(name, Math.max(most.get(name) ?? 0, n));
+      sum.set(name, (sum.get(name) ?? 0) + n);
+    }
+  }
+  const lines = [...most]
+    .sort((a, b) => (sum.get(b[0]) ?? 0) - (sum.get(a[0]) ?? 0))
+    .map(([name, n]) => `${name} ${((sum.get(name) ?? 0) / looks).toFixed(1)} (${n})`);
+  return `${wish.town} from day ${wish.day}, ${wish.seconds} s, at most ${largest} at once: ${lines.join(', ')}`;
 }
 
 function chosen(life: TownLife, wish: ReportWish): number[] {
@@ -46,6 +84,7 @@ export function runTo(town: TestTown, day: number): void {
 }
 
 export function report(wish: ReportWish): string {
+  if (wish.who) return census(wish);
   const town = openTown(wish.town);
   if (wish.day >= 0) runTo(town, wish.day);
   const start = dayOfYear(town.state.day);
