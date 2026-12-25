@@ -3,11 +3,13 @@
 // The buildings of the scene: each is shown by its photograph (what stands, what is laid over it while
 // people work there, its shadow, its smoke, the strip under flood water), or by the old drawing while
 // there is no photograph or it is still on its way. Which photograph is decided in src/render/pictures.ts.
+// The yards, ovens and low walls between them (src/render/scenery.ts) are shown in the same way.
 import type { Texture } from 'pixi.js';
 import { type BuildingSprite, buildingHeight } from '../../art';
 import { seasonOf } from '../../core/calendar';
 import { standsInFlood } from '../../core/map';
 import type { Building, Season } from '../../core/types';
+import { scatter } from '../../life/scatter';
 import type { StandingDepth } from '../live';
 import {
   type Cell,
@@ -22,6 +24,7 @@ import {
   type SmokePoint,
   stateOf,
 } from '../pictures';
+import type { Scenery } from '../scenery';
 import { damageStep, describeBuilding } from '../sprites';
 import { blankSprite } from './flat';
 import type { SpritePool } from './pool';
@@ -50,6 +53,16 @@ const MUD: readonly number[] = [0, 0.5, 0.8];
 
 /** Tiles of smoke above a building that may still be in view when the building itself is not. */
 const SMOKE_REACH = 3;
+
+/** Days for which a yard is in use or lies idle, and the share of them in which somebody bakes or weaves there. */
+const TURN = 45;
+const IN_USE = 0.45;
+
+/** A piece of the town's fabric as the building it is drawn like, and the water it stands in. */
+interface Yard {
+  as: Building;
+  flood: Flood | undefined;
+}
 
 /** What is remembered of a building from frame to frame: its look, while nothing that decides it has changed. */
 interface Known {
@@ -84,6 +97,9 @@ export class BuildingLayer {
   drawn = 0;
 
   private readonly known = new Map<number, Known>();
+  private yards = new WeakMap<Scenery, Yard>();
+  /** How strongly the thing in hand is shown: 1, less for yards while the player places something. */
+  private strength = 1;
   private readonly desc: BuildingSprite = blankSprite();
   private season: Season = 0;
   private f: Frame | null = null;
@@ -111,6 +127,28 @@ export class BuildingLayer {
     this.putDrawing(f, b, wet, x, y);
   }
 
+  /** Puts a piece of the town's fabric down like a building. Nothing stands in for it while its photograph is on its way. */
+  putYard(g: Scenery, strength: number): void {
+    const { f } = this;
+    if (!f) return;
+    let yard = this.yards.get(g);
+    if (!yard) {
+      yard = { as: yardAsBuilding(g), flood: undefined };
+      this.yards.set(g, yard);
+    }
+    const { as } = yard;
+    const x = g.x * f.view.tilePx - f.view.left;
+    const y = g.y * f.view.tilePx - f.view.top;
+    yard.flood = noteFlood(yard.flood, standsInWater(f.s.map, as), f.now);
+    as.active = !yard.flood.wet && scatter(as.id, Math.floor(f.s.day / TURN + g.own)) < IN_USE;
+    const { photographed } = this;
+    this.strength = strength;
+    this.putPhoto(f, as, g.files, yard.flood, x, y);
+    this.strength = 1;
+    // Only buildings are counted.
+    this.photographed = photographed;
+  }
+
   /** Forgets buildings that are gone, now and then. */
   end(): void {
     const { f } = this;
@@ -122,6 +160,7 @@ export class BuildingLayer {
   /** Forgets every building: another game is shown. */
   reset(): void {
     this.known.clear();
+    this.yards = new WeakMap();
   }
 
   // ------------------------------------------------------------------ the look
@@ -191,7 +230,7 @@ export class BuildingLayer {
     const own: Shown = { body, work, low, front, cells, state, share, goesOn };
     this.putShadow(files, own, x, y, f.view.tilePx);
     this.putBody(f, b, files, own, x, y);
-    if (busy) this.putSmoke(b, look.smoke, goesOn ? 1 : 1 - share, x, y, f.view.tilePx);
+    if (busy) this.putSmoke(b, look.smoke, (goesOn ? 1 : 1 - share) * this.strength, x, y, f.view.tilePx);
     this.photographed++;
     return true;
   }
@@ -213,11 +252,13 @@ export class BuildingLayer {
     const cell = own.cells?.[name];
     if (!cell || !own.low) return;
     const k = tilePx / files.drawing.small;
-    this.p.shadows.pool.put(own.low.cell(name, cell), x + cell[2] * k, y + cell[3] * k, k);
+    this.p.shadows.pool.put(own.low.cell(name, cell), x + cell[2] * k, y + cell[3] * k, k).alpha =
+      this.strength;
   }
 
   private putBody(f: Frame, b: Building, files: LookFiles, own: Shown, x: number, y: number): void {
     const { standing } = this.p;
+    const { strength } = this;
     const { state, work, cells, low, share } = own;
     const box = files.look.b[state];
     if (!box) return;
@@ -228,16 +269,16 @@ export class BuildingLayer {
     const cell = cells?.[STRIP[state]];
     if (share > 0 && cell && low) {
       const wet = this.wetPicture(files, own, cell);
-      standing.put(wet.texture, cx + wet.x * k, cy + wet.y * k, k);
+      standing.put(wet.texture, cx + wet.x * k, cy + wet.y * k, k).alpha = strength;
       if (share >= 0.5) this.hide(f, b, files, own, wet.texture, cx, cy, wet.x, wet.y);
     }
     if (share < 1) {
       if (share > 0) this.fading = true;
-      standing.put(own.body.texture, cx + box[0] * k, cy + box[1] * k, k).alpha = 1 - share;
+      standing.put(own.body.texture, cx + box[0] * k, cy + box[1] * k, k).alpha = (1 - share) * strength;
       if (share < 0.5) this.hide(f, b, files, own, own.body.texture, cx, cy, box[0], box[1]);
       const over = files.look.b.work;
       if (work && over) {
-        standing.put(work.texture, cx + over[0] * k, cy + over[1] * k, k).alpha = 1 - share;
+        standing.put(work.texture, cx + over[0] * k, cy + over[1] * k, k).alpha = (1 - share) * strength;
         if (share < 0.5) this.hide(f, b, files, own, work.texture, cx, cy, over[0], over[1]);
       }
     }
@@ -263,6 +304,7 @@ export class BuildingLayer {
     px: number,
     py: number,
   ): void {
+    if (this.strength < 1) return;
     const k = f.view.tilePx / drawing.ppt;
     const cell = look.front?.[state];
     const s = f.view.tilePx / drawing.small;
@@ -324,6 +366,27 @@ export class BuildingLayer {
     this.p.depth?.building(d.texture, left, top, k, { top: y, north: b.y, h: b.h }, null);
     this.drawn++;
   }
+}
+
+/** A yard, an oven or a wall in the shape in which this layer knows things: whole, dry and paid for. */
+function yardAsBuilding(g: Scenery): Building {
+  return {
+    id: 1 + Math.floor(g.own * 0x3fffffff),
+    type: 'house',
+    x: g.x,
+    y: g.y,
+    w: g.w,
+    h: g.h,
+    built: 1,
+    paid: true,
+    hp: 100,
+    staff: 0,
+    eff: 0,
+    buf: 0,
+    paused: false,
+    variant: 0,
+    active: false,
+  };
 }
 
 /** The photographs a building is shown by in this frame. */

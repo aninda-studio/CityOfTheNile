@@ -5,7 +5,7 @@
 //
 //   1. land and water (src/render/land/)
 //   2. all shadows on the ground, as one layer (shadows.ts)
-//   3. everything that stands: buildings and trees, back of the map first (buildings.ts)
+//   3. everything that stands: buildings and yards (buildings.ts), trees and plants (growth.ts), back of the map first
 //   4. the living: people, beasts and boats (living.ts, src/render/live/), hidden by what stands before them
 //   5. smoke (smoke.ts)
 //
@@ -16,17 +16,20 @@
 // where it cannot be had, the old painting (flat.ts) goes on doing the whole work.
 import 'pixi.js/unsafe-eval';
 import { Container, WebGLRenderer } from 'pixi.js';
-import type { Building, GameState, MissionDef } from '../../core/types';
+import type { Building, GameState, SimContext } from '../../core/types';
 import type { Life } from '../../life/types';
 import type { Actor } from '../actors';
 import type { TileRect, Viewport } from '../camera';
 import type { LiveFigures } from '../live';
 import { loadPicture, PICTURES, PictureStore, pictureSet } from '../pictures';
+import { FOOT_Y, type Scenery, SceneryList } from '../scenery';
 import { stepOf, treeFrame } from '../sprites';
 import type { Standing } from '../standing';
+import type { Ghost } from '../types';
 import { BuildingLayer } from './buildings';
 import { tallestOf } from './flat';
 import { FlatLand, type Land } from './flat-land';
+import { GrowthLayer } from './growth';
 import { SHADOW_RIGHT } from './light';
 import { Living } from './living';
 import { Fingerprint } from './marks';
@@ -44,8 +47,8 @@ const SURROUND = 0x241b14;
 /** Bytes of photographs kept on the chip before those shown longest ago are dropped. */
 const PHOTO_BUDGET = 112 * 1024 * 1024;
 
-/** The foot of a tree's trunk: in the middle of its tile, a little above the south edge. */
-const TREE_FOOT = 0.88;
+/** How strongly yards and low walls are shown while the player looks for a place to build. */
+const YARDS_ASIDE = 0.34;
 
 /** The land's own package, once it is there; the old painting of the land stands in for it till then. */
 const LANDS = import.meta.glob<{ createLand?(renderer: WebGLRenderer): Land }>('../land/index.ts', {
@@ -143,7 +146,9 @@ export class Scene implements Visitor {
   private readonly standIns: StandIns;
   private readonly wet: WetPictures;
   private readonly buildings: BuildingLayer;
+  private readonly growth: GrowthLayer;
   private readonly living: Living;
+  private readonly scenery = new SceneryList();
 
   private readonly looked = new Fingerprint();
   private readonly area: TileRect = { x0: 0, y0: 0, x1: 0, y1: 0 };
@@ -205,6 +210,13 @@ export class Scene implements Visitor {
       smoke: this.smoke,
       depth: this.living.standing,
     });
+    this.growth = new GrowthLayer({
+      photos: this.photos,
+      wet: this.wet,
+      standing: this.standing,
+      shadows: this.shadows,
+      depth: this.living.standing,
+    });
     this.root.addChild(this.land.node, this.shadows.node, this.standing.node);
     if (this.living.node) this.root.addChild(this.living.node);
     this.root.addChild(this.haze.node);
@@ -237,8 +249,8 @@ export class Scene implements Visitor {
    * Fetches the photographs of all that stands on the map and of the ground, and then of all that the
    * mission lets the player build. The promise is kept when what stands there now can be shown.
    */
-  async prepare(s: GameState, mission: MissionDef | null): Promise<void> {
-    const set = pictureSet(PICTURES, s, mission);
+  async prepare(s: GameState, ctx: SimContext): Promise<void> {
+    const set = pictureSet(PICTURES, s, ctx.mission, this.scenery.of(s, ctx));
     const first = this.photos.order(set.first);
     void this.photos.order(set.later);
     await Promise.all([first, this.land.prepare(), this.living.prepare()]);
@@ -278,6 +290,7 @@ export class Scene implements Visitor {
   /** Forgets what was on the map, before another game is shown. The photographs are kept. */
   reset(): void {
     this.buildings.reset();
+    this.scenery.reset();
     this.standIns.reset();
     this.living.reset();
     this.items = null;
@@ -314,17 +327,40 @@ export class Scene implements Visitor {
 
   tree(item: Standing): void {
     const { f } = this;
-    if (!f) return;
+    const { grown } = item;
+    if (!f || !grown) return;
+    if (grown.kind === 'piece') this.yard(grown);
+    else if (!this.growth.put(grown) && grown.kind === 'tree') this.oldTree(f, item);
+  }
+
+  /** An old drawing for a tree whose photograph is on its way. */
+  private oldTree(f: Frame, item: Standing): void {
     const { view, o } = f;
     const d = this.standIns.tree(item.variant, treeFrame(o.timeMs, item.sway, o.reducedMotion));
     const x = item.x * view.tilePx - view.left;
     const y = item.y * view.tilePx - view.top;
     // The foot of the trunk stands in the middle of the tile, a little above its south edge.
-    if (!this.putDrawing(d, x, y, 0.5, TREE_FOOT)) return;
+    if (!this.putDrawing(d, x, y, 0.5, FOOT_Y)) return;
     this.trees++;
     const k = view.tilePx / d.px;
     const [left, top] = [Math.round(x - d.ox * k), Math.round(y - d.oy * k)];
-    this.living.standing?.upright(d.texture, left, top, k, item.y + TREE_FOOT);
+    this.living.standing?.upright(d.texture, left, top, k, item.y + FOOT_Y);
+  }
+
+  /** A yard, an oven or a low wall. It steps back while the player places something, and is gone where that would stand. */
+  private yard(g: Scenery): void {
+    const { f } = this;
+    const ghost = f?.o.ghost;
+    if (!f || !ghost) {
+      this.buildings.putYard(g, 1);
+      return;
+    }
+    if (ghost.kind === 'building') {
+      const { w, h } = f.ctx.content.buildings[ghost.b];
+      const over = g.x < ghost.x + w && g.x + g.w > ghost.x && g.y < ghost.y + h && g.y + g.h > ghost.y;
+      if (over) return;
+    }
+    this.buildings.putYard(g, YARDS_ASIDE);
   }
 
   building(b: Building): void {
@@ -371,7 +407,7 @@ export class Scene implements Visitor {
     this.f = f;
     this.trees = 0;
     this.walkers = 0;
-    this.town.gather(f);
+    this.town.gather(f, this.scenery.of(f.s, f.ctx));
     this.measure();
     this.photos.beginFrame();
     this.wet.beginFrame();
@@ -381,6 +417,7 @@ export class Scene implements Visitor {
     this.smoke.begin();
     this.living.begin();
     this.buildings.begin(f);
+    this.growth.begin(f, this.living.weather);
     const standing = this.town.visit(this.widened(f.tiles), this.tallest, this);
     this.buildings.end();
     // Smoke casts a shadow too, so it has to be put down before that layer is drawn.
@@ -451,6 +488,7 @@ export class Scene implements Visitor {
       o.reducedMotion,
       o.markedBeing ?? 0,
       o.crowd ?? 'all',
+      ...ghostPlace(o.ghost),
       this.arrived,
       conditionOf(s.buildings),
     );
@@ -460,13 +498,19 @@ export class Scene implements Visitor {
   private moves(f: Frame): boolean {
     if (this.buildings.fading || this.standIns.behind) return true;
     if (f.o.reducedMotion) return false;
-    return this.trees > 0 || this.walkers > 0 || this.smoke.plumes > 0;
+    return this.trees > 0 || this.growth.swaying > 0 || this.walkers > 0 || this.smoke.plumes > 0;
   }
 
   private readonly onLost = (event: Event): void => {
     event.preventDefault();
     this.lost();
   };
+}
+
+/** What of the thing in hand changes the scene below it: whether there is one, and where a building would stand. */
+function ghostPlace(ghost: Ghost | null): readonly [string, number, number] {
+  if (!ghost) return ['', 0, 0];
+  return ghost.kind === 'building' ? [ghost.b, ghost.x, ghost.y] : [ghost.tool, 0, 0];
 }
 
 /** One number for the state all buildings are in: it changes when any of them is shown differently. */

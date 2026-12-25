@@ -91,9 +91,8 @@ export class Route {
 }
 
 interface Table {
-  /** `Land.rev` and number of closed pieces it was made for. */
+  /** The `Land.rev` it was made for. */
   rev: number;
-  extra: number;
   cost: Uint8Array;
   /** Tiles that can be walked between carry the same number. */
   region: Uint16Array;
@@ -102,9 +101,6 @@ interface Table {
 export class Ways {
   /** Ways asked for and found since the start, and tiles looked at: for measuring. */
   readonly tally = { asked: 0, found: 0, short: 0, tiles: 0 };
-  /** Tiles that are closed for a reason the map does not hold, such as the fabric of the town. */
-  private closed: Uint8Array | null = null;
-  private closedRev = 0;
   private readonly tables = new Map<WayOf, Table>();
   private readonly waiting: Route[] = [];
   private now: Route | null = null;
@@ -128,17 +124,10 @@ export class Ways {
 
   constructor(private readonly land: Land) {}
 
-  /** Closes tiles besides those of the map (1 for closed), or none. Call it again whenever they change. */
-  close(tiles: Uint8Array | null): void {
-    this.closed = tiles;
-    this.closedRev++;
-  }
-
   forget(): void {
     this.tables.clear();
     this.waiting.length = 0;
     this.now = null;
-    this.closed = null;
   }
 
   get pending(): number {
@@ -258,7 +247,7 @@ export class Ways {
     const t = this.tables.get(by);
     const n = land.w * land.h;
     if (t && t.cost.length === n) return t;
-    const fresh: Table = { rev: -1, extra: -1, cost: new Uint8Array(n), region: new Uint16Array(n) };
+    const fresh: Table = { rev: -1, cost: new Uint8Array(n), region: new Uint16Array(n) };
     this.tables.set(by, fresh);
     this.renew(fresh, by);
     return fresh;
@@ -268,13 +257,12 @@ export class Ways {
     this.price(t.cost, by);
     this.divide(t);
     t.rev = this.land.rev;
-    t.extra = this.closedRev;
   }
 
   /** Brings the tables up to the present state of the land: one at each look, or all when something was built. */
   refresh(all: boolean): void {
     for (const [by, t] of this.tables) {
-      if (t.rev === this.land.rev && t.extra === this.closedRev) continue;
+      if (t.rev === this.land.rev) continue;
       this.renew(t, by);
       if (!all) return;
     }
@@ -285,11 +273,9 @@ export class Ways {
     const list = COSTS[by];
     const walks = by !== 'boat' && by !== 'swimmer' && by !== 'ford' && by !== 'dog';
     const wild = by === 'wild';
-    const { closed } = this;
     for (let i = 0; i < cost.length; i++) {
       const g = ground[i];
       let c = list[g];
-      if (closed && closed[i] === 1) c = 0;
       if (c !== 0 && walks && g !== G.Dike && soon[i] > TOO_DEEP) c += RISING;
       if (c !== 0 && wild) c += Math.max(0, 40 - 12 * quiet[i]);
       cost[i] = Math.min(c, 255);

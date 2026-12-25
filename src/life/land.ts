@@ -86,7 +86,9 @@ export class Land {
   /** Rises when any of this has changed. */
   rev = 0;
 
-  private seen = { rev: -1, water: -1, crop: -1, day: -1, level: -1 };
+  /** Tiles that something stands on which the map does not know: the yards and walls of the town's fabric. */
+  private shut: Uint8Array | null = null;
+  private seen = { rev: -1, water: -1, crop: -1, day: -1, level: -1, shut: this.shut };
   private since = 0;
   private fresh: Tiles = tilesOf(0);
   /** The tile up to which the fresh ones are done, or -1 when nothing is to be done. */
@@ -94,6 +96,11 @@ export class Land {
   private level = 0;
   private later = 0;
   private peak = 0;
+
+  /** Shuts tiles besides those of the map (1 for shut), or none. Give a new list whenever they change; the next look sees it. */
+  close(tiles: Uint8Array | null): void {
+    this.shut = tiles;
+  }
 
   /**
    * Looks at the state again if it has changed: at once if something was built, a part of the map at each look
@@ -105,19 +112,20 @@ export class Land {
     const { seen } = this;
     const other = this.map !== map;
     const built = other || seen.rev !== map.rev;
+    const atOnce = built || seen.shut !== this.shut;
     const days = Math.abs(s.day - seen.day);
     // The river itself rises before any land goes under.
     const rises = Math.abs(s.flood.level - seen.level) > 0.3;
     const changed = rises || seen.water !== map.waterRev || seen.crop !== map.cropRev || days >= 12;
-    if (this.done < 0 || built) {
-      if (!built && !(changed && this.since >= LOOK_EVERY)) return false;
+    if (this.done < 0 || atOnce) {
+      if (!atOnce && !(changed && this.since >= LOOK_EVERY)) return false;
       if (other) this.allot(map);
       if (built) this.measure(map);
       this.done = 0;
       this.weigh(s);
     }
     const n = this.ground.length;
-    const to = built ? n : Math.min(n, this.done + Math.ceil(n / PARTS));
+    const to = atOnce ? n : Math.min(n, this.done + Math.ceil(n / PARTS));
     this.sort(map, this.done, to);
     this.done = to;
     if (to < n) return false;
@@ -125,7 +133,14 @@ export class Land {
     const { ground, depth, soon, safe } = this;
     Object.assign(this, this.fresh);
     this.fresh = { ground, depth, soon, safe };
-    this.seen = { rev: map.rev, water: map.waterRev, crop: map.cropRev, day: s.day, level: s.flood.level };
+    this.seen = {
+      rev: map.rev,
+      water: map.waterRev,
+      crop: map.cropRev,
+      day: s.day,
+      level: s.flood.level,
+      shut: this.shut,
+    };
     this.since = 0;
     this.rev++;
     return true;
@@ -134,6 +149,7 @@ export class Land {
   forget(): void {
     this.map = null;
     this.done = -1;
+    this.shut = null;
   }
 
   private allot(map: MapState): void {
@@ -197,7 +213,7 @@ export class Land {
 
   private kindOfTile(map: MapState, i: number, deep: number): GroundId {
     const feature = map.feature[i];
-    if (map.bld[i] !== 0) return G.Closed;
+    if (map.bld[i] !== 0 || this.shut?.[i] === 1) return G.Closed;
     if (feature === Feature.Dike && map.dikeHp[i] > 0) return G.Dike;
     if (deep > WADE) return G.Deep;
     if (deep > 0) return G.Shallow;

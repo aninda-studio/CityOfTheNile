@@ -309,10 +309,23 @@ export interface PictureSet {
   later: string[];
 }
 
-/** The pictures of what stands on the map, and of what the player may build there. */
-export function pictureSet(list: PictureList, s: GameState, mission: MissionDef | null): PictureSet {
+/**
+ * The pictures of what stands on the map, the `scenery` between the buildings included, and of what the player
+ * may build there.
+ */
+export function pictureSet(
+  list: PictureList,
+  s: GameState,
+  mission: MissionDef | null,
+  scenery: readonly { kind: string; files: LookFiles }[] = [],
+): PictureSet {
   const first = new Set<string>();
   const later = new Set<string>();
+  for (const { kind, files } of scenery) {
+    // Yards are drawn like buildings; of a tree or a plant only the picture and its shadow are needed.
+    if (kind === 'piece') for (const address of filesNow(files, 'idle')) first.add(address);
+    else for (const address of [files.body.idle, files.low]) if (address) first.add(address);
+  }
   for (const b of s.buildings) {
     const files = lookOf(list, pictureName(list, b.type, mission), b, s.map);
     if (!files) continue;

@@ -39,11 +39,13 @@ import { makeBuilding } from '../../../src/core/state';
 import type { Building, BuildingId, GameState, SimContext } from '../../../src/core/types';
 import { makeViewport } from '../../../src/render/camera';
 import { QUAD, StandingDepth, Surface } from '../../../src/render/live/depth';
+import { type LookFiles, lookFiles, PICTURES } from '../../../src/render/pictures';
 import { BuildingLayer, type BuildingParts } from '../../../src/render/scene/buildings';
 import { SpritePool } from '../../../src/render/scene/pool';
 import type { Photo } from '../../../src/render/scene/textures';
 import type { Frame } from '../../../src/render/scene/town';
 import { RISE_MS } from '../../../src/render/scene/wet';
+import type { Scenery } from '../../../src/render/scenery';
 import { TILE } from '../../../src/render/types';
 
 const W = 24;
@@ -284,6 +286,75 @@ describe('a great work', () => {
     const mud = show(t, { ...work, hp: 45 }).standing;
     expect(mud).toEqual(['pyramid-s00', 'pyramid-s00-low#flood-idle 0.50']);
     expect(show(t, { ...work, hp: 10 }).standing).toEqual(['pyramid-s00', 'pyramid-s00-low#flood-idle 0.80']);
+  });
+});
+
+describe('a yard between the buildings', () => {
+  const yard = (): Scenery => ({
+    kind: 'piece',
+    name: 'bakery',
+    files: lookFiles(PICTURES, 'bakery', '') as LookFiles,
+    x: 6,
+    y: 6,
+    w: 2,
+    h: 2,
+    dx: 0,
+    dy: 0,
+    size: 1,
+    rise: 0.5,
+    own: 0.3,
+  });
+
+  /** Puts one yard into the scene, as one frame does. */
+  function put(t: ReturnType<typeof stage>, g: Scenery, strength = 1, now = 0, day = 0) {
+    const { standing, shadows } = t.parts;
+    const f = frame(finished('granary'), now);
+    (f.s as { day: number }).day = day;
+    t.smoke.length = 0;
+    standing.begin();
+    shadows.pool.begin();
+    t.parts.depth.begin();
+    t.layer.begin(f);
+    t.layer.putYard(g, strength);
+    t.layer.end();
+    standing.end();
+    shadows.pool.end();
+    return { standing: t.lying(standing), shadows: t.lying(shadows.pool) };
+  }
+
+  it('is drawn like a building once its photograph is there, and not counted as one', () => {
+    const t = stage();
+    const g = yard();
+    expect(put(t, g).standing).toEqual([]);
+    t.arrive('bakery', 'bakery-low');
+    expect(put(t, g).standing).toEqual(['bakery']);
+    expect(put(t, g).shadows).toEqual(['bakery-low#shade-idle']);
+    expect([t.layer.photographed, t.layer.drawn]).toEqual([0, 0]);
+    expect(t.parts.depth.quads).toBe(1);
+  });
+
+  it('is in use on some days and idle on others, and never in the flood', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low', 'bakery-work');
+    const g = yard();
+    const days = Array.from({ length: 40 }, (_, k) => put(t, g, 1, 0, k * 45).standing.length);
+    expect(days.filter((n) => n === 2).length).toBeGreaterThan(8);
+    expect(days.filter((n) => n === 1).length).toBeGreaterThan(8);
+    for (let y = 6; y < 8; y++) for (let x = 6; x < 8; x++) map.water[y * W + x] = 1;
+    put(t, g, 1, 1000);
+    for (let k = 0; k < 40; k++) {
+      expect(put(t, g, 1, 9000, k * 45).standing).toEqual(['wet bakery.webp?v=1']);
+      expect(t.smoke).toEqual([]);
+    }
+  });
+
+  it('steps back while the player places something: faint, with a faint shadow, and hiding nobody', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low');
+    const { standing, shadows } = put(t, yard(), 0.25);
+    expect(standing).toEqual(['bakery 0.25']);
+    expect(shadows).toEqual(['bakery-low#shade-idle 0.25']);
+    expect(t.parts.depth.quads).toBe(0);
   });
 });
 

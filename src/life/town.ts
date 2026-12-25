@@ -7,6 +7,7 @@
 
 import { dayOfYear, seasonOf } from '../core/calendar';
 import type { Building, BuildingId, GameState, MissionDef, SimContext } from '../core/types';
+import { ageOf, climateOf } from './ages';
 import { Being, Leg } from './being';
 import type { Company, CompanyKind } from './company';
 import { CrowdGrid } from './crowd';
@@ -46,11 +47,6 @@ import {
 import { CLEARANCE, Route, Ways } from './ways';
 import { type Climate, easeWeather, gust, mildWeather, weatherOf } from './weather';
 
-/** The years of the eight missions, which are the ages that bodies, herds and customs go by. */
-const AGES = [4500, 3500, 3100, 2650, 2570, 2150, 1875, 1470] as const;
-/** Missions whose place has the climate of Upper Egypt. */
-const SOUTHERN: ReadonlySet<number> = new Set([2, 6, 8]);
-
 /** The longest step in which somebody in sight moves, and the step in which much time is made up at once. */
 const FINE = 0.1;
 const COARSE = 0.25;
@@ -71,7 +67,7 @@ const WET_SOON = 0.1;
 /** Acts done lying: a beast lies down before them and gets up after them. */
 const LYING: ReadonlySet<string> = new Set(['lie', 'chew', 'sleep', 'down']);
 
-/** The town's fabric for a state; asked whenever something has been built or pulled down. */
+/** The town's fabric for a state. It is asked at every look, and answers with the same list as long as nothing has changed. */
 export type FabricOf = (state: GameState, ctx: SimContext) => readonly Piece[];
 
 export class Town implements Ground {
@@ -349,6 +345,7 @@ export class Town implements Ground {
     this.byWho.clear();
     this.ways.forget();
     this.land.forget();
+    this.pieces = null;
     this.traces.clear();
     this.mapRev = -1;
     this.sinceFound = 0;
@@ -367,9 +364,10 @@ export class Town implements Ground {
     const first = this.mapRev === -1;
     if (first) this.open(state);
     this.weigh(state, seconds, first);
+    const other = this.shutFabric(state);
     this.land.look(state, first ? 1 : seconds);
     const built = first || this.mapRev !== state.map.rev || this.byId.size !== state.buildings.length;
-    if (built) this.takeStock(state);
+    if (built || other) this.takeStock(state);
     else this.ways.refresh(false);
     this.sinceFound += seconds;
     // What the player has built is answered at once. The wavering of the days is followed at leisure: every
@@ -413,13 +411,8 @@ export class Town implements Ground {
     this.seed = state.seed;
     if (this.agedFor === this.mission) return;
     this.agedFor = this.mission;
-    const year = this.mission.yearBC;
-    let nearest = 0;
-    AGES.forEach((y, k) => {
-      if (Math.abs(y - year) < Math.abs(AGES[nearest] - year)) nearest = k;
-    });
-    this.age = nearest + 1;
-    this.climate = SOUTHERN.has(this.age) ? 'south' : 'north';
+    this.age = ageOf(this.mission.yearBC);
+    this.climate = climateOf(this.age);
   }
 
   private takeStock(state: GameState): void {
@@ -432,20 +425,25 @@ export class Town implements Ground {
       if (list) list.push(b);
       else this.byType.set(b.type, [b]);
     }
-    if (this.fabric) this.ways.close(this.standing(this.fabric(state, this.ctx), state));
     this.ways.refresh(true);
     this.places.look(state, this.mission);
   }
 
-  /** The tiles on which a piece of the town's fabric stands that nobody walks through. */
-  private standing(pieces: readonly Piece[], state: GameState): Uint8Array {
+  private pieces: readonly Piece[] | null = null;
+
+  /** Shuts the tiles on which a piece of the town's fabric stands that nobody walks through. True when they are others than before. */
+  private shutFabric(state: GameState): boolean {
+    const pieces = this.fabric?.(state, this.ctx) ?? null;
+    if (pieces === this.pieces) return false;
+    this.pieces = pieces;
     const { w, h } = state.map;
-    const closed = new Uint8Array(w * h);
-    for (const p of pieces) {
+    const shut = new Uint8Array(w * h);
+    for (const p of pieces ?? []) {
       if (!p.closed) continue;
-      for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) closed[y * w + x] = 1;
+      for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) shut[y * w + x] = 1;
     }
-    return closed;
+    this.land.close(shut);
+    return true;
   }
 
   private readonly wanted = new Set<number>();

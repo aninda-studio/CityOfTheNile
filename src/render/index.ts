@@ -11,7 +11,8 @@
 // Over either lie the marks for the player (scene/marks.ts): lenses, the selection, the ghost, effects.
 // They are always on the given canvas, which is clear above the scene.
 import type { Ctx2D } from '../art';
-import type { Content, GameState, MissionDef, SimContext } from '../core/types';
+import { makeContext } from '../core/state';
+import type { Content, GameState, SimContext } from '../core/types';
 import { createLife } from '../life';
 import type { BeingCard, Life } from '../life/types';
 import {
@@ -32,6 +33,7 @@ import type { Scene, SceneFigures } from './scene';
 import { FlatPainting } from './scene/flat';
 import { Marks } from './scene/marks';
 import { type Frame, Town } from './scene/town';
+import { fabricOf } from './scenery';
 import { type Camera, type MapRenderer, type RenderOptions, TILE } from './types';
 
 export type { EffectKind } from './effects';
@@ -216,7 +218,7 @@ class PageRenderer implements Renderer {
 
   async prepare(s: GameState, content: Content): Promise<void> {
     await this.opening;
-    await this.scene?.prepare(s, missionOf(s, content));
+    await this.scene?.prepare(s, makeContext(content, s));
   }
 
   private renderFlat(f: Frame): void {
@@ -276,7 +278,7 @@ class PageRenderer implements Renderer {
     }
     scene.resize(this.vp);
     const { frame } = this;
-    if (this.losses > 0 && frame) await scene.prepare(frame.s, frame.ctx.mission);
+    if (this.losses > 0 && frame) await scene.prepare(frame.s, frame.ctx);
     if (this.closed || scene.dead) {
       scene.destroy();
       return;
@@ -315,10 +317,6 @@ class PageRenderer implements Renderer {
   }
 }
 
-function missionOf(s: GameState, content: Content): MissionDef | null {
-  return content.missions.find((m) => m.id === s.missionId) ?? null;
-}
-
 /** The longest a map is held back until its pictures are there. */
 const PATIENCE_MS = 3000;
 
@@ -336,6 +334,9 @@ export function whenPictured(renderer: MapRenderer, s: GameState, content: Conte
  * Makes the renderer for a canvas. Call `resize` before the first `render`. `life` is the life of the town;
  * a development page or a test may bring its own.
  */
-export function createRenderer(canvas: HTMLCanvasElement, life: Life = createLife()): Renderer {
+export function createRenderer(
+  canvas: HTMLCanvasElement,
+  life: Life = createLife({ fabric: fabricOf }),
+): Renderer {
   return new PageRenderer(canvas, life);
 }
