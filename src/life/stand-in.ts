@@ -48,7 +48,7 @@ const PERSON_STAYS = [
 ];
 const CATTLE_MOVES: Moves = { walk: 0.36, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
 const BEAST_STAYS = ['stand', 'lie', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];
-const SMALL_MOVES: Moves = { walk: 0.2, trot: 0.34, run: 0.7, swim: 0.2 };
+const SMALL_MOVES: Moves = { walk: 0.2, creep: 0.16, trot: 0.34, run: 0.7, swim: 0.2 };
 const WILD_STAYS = ['sit', 'sniff', 'float', 'yawn', 'under', 'call', 'root', 'browse'];
 const BIRD_STAYS = [
   'stand',

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Who lives in the town: every sort of company, in the order in which they are founded.
+import { BABOONS, MONKEYS } from './beasts/apes';
 import { bandsOf } from './beasts/band';
+import { CATS } from './beasts/cats';
 import { DOGS } from './beasts/dogs';
 import { flocksOf } from './beasts/flock';
 import { FOLLOWERS } from './beasts/followers';
@@ -22,6 +24,9 @@ export const COMPANIES: readonly CompanyKind[] = [
   ...AT_HOME_SORTS,
   DOGS,
   ...YARD_FLOCKS,
+  CATS,
+  MONKEYS,
+  BABOONS,
   ...FOLLOWERS,
   ...RIVER,
   ...ROAMS.map(bandsOf),

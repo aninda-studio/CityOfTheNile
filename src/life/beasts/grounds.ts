@@ -2,10 +2,12 @@
 //
 // Where wild things find what they need: ground of a sort, or the open ground round a sort of building. And
 // how much of it there is, for a flock wants a piece of the valley to itself.
-import type { BuildingId } from '../../core/types';
+import type { Building, BuildingId } from '../../core/types';
+import { G } from '../land';
 import type { Spot, What, Wish } from '../places';
-import type { Dice } from '../scatter';
+import { type Dice, scatter } from '../scatter';
 import type { Town } from '../town';
+import type { WayOf } from '../ways';
 
 /** Ground of a sort, or `@granary`: the open ground round such a building. */
 export type Ground = What | `@${BuildingId}`;
@@ -49,6 +51,31 @@ export function groundNear(
     best = spot;
   }
   return best;
+}
+
+/**
+ * Dry, open places at the foot of the wall to both sides of a door, the best one first and back to the wall:
+ * there lie the dog and the cat of the house.
+ */
+export function atTheWall(town: Town, b: Building, by: WayOf): Spot[] {
+  const door = town.places.door(b);
+  const [ox, oy] = [Math.cos(door.face), Math.sin(door.face)];
+  const first = scatter(b.id, 52, town.seed) < 0.5 ? 1 : -1;
+  const out: Spot[] = [];
+  for (const far of [0.5, 0.8, 1.1]) {
+    for (const side of [first, -first]) {
+      const x = door.outX - oy * side * far;
+      const y = door.outY + ox * side * far;
+      if (!town.ways.open(by, x, y) || !town.dry(x, y)) continue;
+      // As far back as there is ground.
+      let back = 0;
+      while (back < 0.6 && town.land.groundAt(x + ox * (back + 0.12), y + oy * (back + 0.12)) !== G.Closed)
+        back += 0.04;
+      if (back >= 0.6) back = 0;
+      out.push({ x: x + ox * back, y: y + oy * back, face: door.face + (Math.PI / 2) * side });
+    }
+  }
+  return out;
 }
 
 interface Counted {

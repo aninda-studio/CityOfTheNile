@@ -65,6 +65,8 @@ interface Legs {
   goes(): boolean;
   /** Whose ways it takes, when not those of its own kind. */
   by?: WayOf;
+  /** How it goes, when not as its speed has it: `creep`. */
+  gait?: string;
 }
 
 /** From one place to another as one goes that has time: a leg, a stop to look or to sniff, another leg. */
@@ -75,7 +77,7 @@ export function* inLegs(me: Being, town: Town, goal: { x: number; y: number }, h
     const x = me.x + (goal.x - me.x) * part;
     const y = me.y + (goal.y - me.y) * part;
     const leg = town.ways.open(by, x, y) && part < 1 ? { x, y } : goal;
-    yield go(leg, how.why, { near: 0.2, pace: how.pace, by });
+    yield go(leg, how.why, { near: 0.2, pace: how.pace, by, gait: how.gait });
     if (!me.arrived) return;
     yield how.stop();
   }

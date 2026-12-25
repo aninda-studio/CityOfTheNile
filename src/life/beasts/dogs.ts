@@ -11,14 +11,13 @@
 import type { Building, BuildingId } from '../../core/types';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
-import { G } from '../land';
 import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay } from '../steps';
 import type { Town } from '../town';
 import { type Hours, inLegs, towards, within } from './common';
-import { type Ground, groundNear } from './grounds';
+import { atTheWall, type Ground, groundNear } from './grounds';
 import { chosen, homes, isGreat, likelihood } from './keeps';
 import { from, inSeason, type Season } from './presence';
 
@@ -117,29 +116,10 @@ export class Dogs extends Company {
     return this.places(b)[me.n] ?? this.bed;
   }
 
-  /** Dry, open places along the wall to both sides of the door, the best one first. */
-  private places(b: Building): Spot[] {
-    const { town, seed } = this;
-    const drawn = town.places.works(b).filter((p) => p.who === 'dog');
-    if (drawn.length > 0) return [...drawn];
-    const door = town.places.door(b);
-    const [ox, oy] = [Math.cos(door.face), Math.sin(door.face)];
-    const first = scatter(seed, 52) < 0.5 ? 1 : -1;
-    const out: Spot[] = [];
-    for (const far of [0.5, 0.8, 1.1]) {
-      for (const side of [first, -first]) {
-        const x = door.outX - oy * side * far;
-        const y = door.outY + ox * side * far;
-        if (!town.ways.open('dog', x, y) || !town.dry(x, y)) continue;
-        // Back to the wall, as far as there is ground.
-        let back = 0;
-        while (back < 0.6 && town.land.groundAt(x + ox * (back + 0.12), y + oy * (back + 0.12)) !== G.Closed)
-          back += 0.04;
-        if (back >= 0.6) back = 0;
-        out.push({ x: x + ox * back, y: y + oy * back, face: door.face + (Math.PI / 2) * side });
-      }
-    }
-    return out;
+  /** Places along the wall to both sides of the door, the best one first. */
+  private places(b: Building): readonly Spot[] {
+    const drawn = this.town.places.works(b).filter((p) => p.who === 'dog');
+    return drawn.length > 0 ? drawn : atTheWall(this.town, b, DRY);
   }
 
   private *toBed(me: Being): Row {

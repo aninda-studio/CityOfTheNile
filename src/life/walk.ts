@@ -196,6 +196,7 @@ function movingAct(me: Being): string {
   }
   if (me.sunk > WADES_FROM && has('wade')) return 'wade';
   if (me.bearing && has(me.bearing)) return me.bearing;
+  if (me.step?.do === 'go' && me.step.gait && has(me.step.gait)) return me.step.gait;
   for (const { act, speed } of kind.gaits) {
     // It keeps the gait it has until the speed is clearly that of another.
     const limit = me.actName === act ? speed * 1.08 : speed * 0.94;

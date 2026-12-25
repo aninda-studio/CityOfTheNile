@@ -233,6 +233,7 @@ export class Prowler extends Company {
     yield* inLegs(me, town, goal, {
       why: creeps ? 'creep' : 'prowl',
       pace: creeps ? 0.45 : 1,
+      ...(creeps ? { gait: 'creep' } : {}),
       leg: LEG,
       goes: () => this.out,
       stop: () => {
