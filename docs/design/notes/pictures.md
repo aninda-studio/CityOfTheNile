@@ -1,0 +1,124 @@
+# The new pictures: decisions and contracts
+
+25 December 2026. The project's owner asked for better graphics, made with Blender. Until now everything on
+the map was drawn by code as flat shapes with dark outlines. From now on, what stands on the map is modelled
+in Blender and photographed (see `art/README.md`), and the land and the water are painted by the graphics
+chip. This note holds the designer's decisions and the contracts between the parts of the work.
+
+## Decisions
+
+1. **One look**: painted models under real sunlight. No outlines. The sun stands in the west-south-west,
+   so shadows fall to the right and a little up the screen (screen direction about (0.84, -0.54); a thing
+   one tile high throws a shadow about 0.8 tile long). Land, figures, trees and boats follow this light.
+2. **Angle unchanged**: ground from straight above, heights moved up the screen by the same measure. So no
+   rule, footprint or touch target changes.
+3. **Order of drawing**: land and water; then all shadows on the ground, as one layer, so that shadows that
+   overlap do not add up; then everything that stands, from the back of the map to the front; then smoke,
+   lenses, marks and effects as before.
+4. **Buildings have no floor of their own.** The land paints trodden earth under every footprint and joins
+   it to the roads, with soft uneven edges.
+5. **The flood is the heart of the game and must look it.** Water creeps over the land from day to day
+   instead of jumping from tile to tile, goes round what stands dry, darkens the ground it leaves, and
+   turns brown with silt in the season of the flood. Buildings and people in it stand in it.
+6. **Fallback.** Where a telephone cannot give the graphics chip to a page (WebGL 2), the land is painted
+   by the old code. Where a picture is missing or not loaded yet, the old drawing stands in. Once every
+   picture exists, the old drawings of buildings are removed (a later package decides which).
+7. **Budget.** Pictures at most 20 MB in all, the Android package at most 25 MB (before: 3 MB), the script
+   bundle as before under 1.5 MB. A mission loads only what it can show. The game must stay offline and ask
+   for no permission. This changes section 9 of the technical design.
+8. **Still honest.** What the pictures show follows the research notes; guesses are owned up to in the
+   notes as before.
+
+## The list of pictures: `src/art/pictures.json`
+
+Written by `art/blender/bake.py`, never by hand. One entry for each drawing (a building's id, or the name
+of a stand-in such as `storePit`):
+
+```
+"dock": { "w":3, "h":2, "ppt":128, "small":40, "variants":1, "levels":[], "facings":["w","e","n","s"], "steps":[],
+          "looks": { "w": {...}, "e": {...} } }
+```
+
+- `ppt`: picture pixels for one tile. `small`: the same for shadows and flood strips.
+- The name of a look is made of the parts the drawing has, in this order: `l<rank>`, `v<variant>` (only if
+  `variants` > 1), the side the water lies on (`w`, `e`, `n`, `s`), `s<index of the step, two digits>`.
+  Examples: `l3v1`, `v0`, `e`, `s07`, and the empty name for a drawing with a single look.
+- `levels`: ranks of a home. `steps`: for the date grove, growth from 0 to 1; for a great work, stages
+  finished plus the share of the present one (`riseOf(...).at` in `src/art/buildings/works-kit.ts`). Show
+  the last step that is not above the present value.
+
+One look:
+
+```
+{ "b": { "idle":[x,y,w,h], "work":[…], "hurt":[…], "site0":[…] … "site3":[…] },
+  "low":  { "shade-idle":[sx,sy,x,y,w,h], "shade-work":[…], "flood-idle":[…] },
+  "low2": { "shade-hurt":[…], "flood-hurt":[…], "shade-site0":[…], "flood-site0":[…] … },
+  "smoke": [[x,y,z,size], …],
+  "v": "8 letters that change when the pictures change" }
+```
+
+- Files lie in `public/art/b/`. With `F` = drawing name, then `-` and the look's name if it has one:
+  `F.webp` (idle), `F-work.webp`, `F-hurt.webp`, `F-site0.webp` … `F-site3.webp`, `F-low.webp`, `F-low2.webp`.
+  Ask for them with `?v=<v>` so that a new picture is never taken for an old one.
+- `b`: where the picture's top left corner lies, in picture pixels from the footprint's north-west corner
+  (negative above and to the left), and its size. The picture holds nothing else.
+- **work** is laid over **idle**: it holds only what changes when the place is busy. The others stand alone.
+- `low`, `low2`: one sheet of small pictures each: `sx, sy` is the place on the sheet, then as above but at
+  `small` pixels a tile. `shade-…` is the shadow on the ground (dark brown, transparent where light).
+  `flood-…` marks the strip of the picture that stands under flood water: rub it out of the picture
+  (`destination-out`) when the footprint is flooded.
+- A look without `work`, `hurt` or `site…` has none: show `idle`. Building sites exist for the first rank
+  and the first step only. Great works have neither `hurt` nor `site…`: their steps are their sites; show
+  damage by laying mud colour through the flood strip.
+- `smoke`: where smoke rises while the place is busy, in tiles from the footprint's corner, `z` upwards.
+
+Which drawing, which look:
+
+- The **side of the water** (`facings`) is the side of the footprint with the most river or canal tiles
+  against it, west before east before south before north when equal.
+- The **quarry** has two variants: 0 limestone, 1 granite, chosen by the rock it stands on.
+- Everything else takes `building.variant % variants`.
+
+## Small figures, trees, plants, boats: `src/art/atlases.json`
+
+Written by `art/blender/figures.py`. One entry for each sheet in `public/art/`:
+
+```
+"people": { "file":"people.webp", "ppt":128, "v":"…", "cells": { "farmer-0-e-0":[sx,sy,w,h,ax,ay], … } }
+```
+
+`ax, ay`: the point of the cell that stands on the ground (between the feet; the middle of a trunk's foot; a
+boat's middle at the waterline), in the cell's pixels.
+
+- `people`: `<kind>-<look>-<side>-<frame>`: kinds `farmer porter builder fisher scribe priest hauler`; looks 0
+  to 7 (4 to 7 are women where the old drawings have women, see `WOMAN_LOOK`); sides `e w n s`; frames 0 to 5
+  of one full step.
+- `trees`: `<name>-<n>` for the trees of the map (acacia, sycamore, tamarisk, palm) and `<name>-<n>-shade`.
+  Trees sway by a slight shear of the picture about the foot, not by frames.
+- `boats`: `skiff-<side>-<frame>`, `barge-<side>-<frame>`; the barge sails going south (upstream, before the
+  north wind) and rows going north.
+- `plants`: tufts of reed, papyrus, grass, flowers and stones that stand on the land, by name and number.
+
+## The land: `src/render/land/`
+
+WebGL 2, drawn into a canvas of its own that is then copied to the map's canvas, so that all the rest stays
+as it is and the picture can be made at a lower resolution on a slow device. If WebGL 2 is missing, fails or
+is lost, the old painting of ground, cover and water is used.
+
+- **What the map gives** goes into small data textures, rebuilt only when `map.rev`, `map.cropRev`,
+  `map.waterRev` or the day changes: soft weights of marsh, black land, sand and rock; height; moisture;
+  water today and water the day before, so that the shader can move from one to the other in about a second.
+- **Roads, canals, dikes, yards under buildings and field plots** are drawn with the 2D canvas as smooth
+  curved strokes and areas into mask textures at about 8 pixels a tile, then given ragged edges and relief
+  by the shader.
+- **Materials** are seamless textures of 4 by 4 tiles made in Blender (`art/blender/ground.py` into
+  `public/art/land/`): sand, gravel, cracked black earth, wet silt, meadow, trodden earth, ploughed soil, the
+  growth of grain and of flax, stubble, reed marsh, limestone, granite, and water ripples.
+- **Relief**: one height field (land, dikes up, canals down, the edge of the high desert as a cliff, and the
+  fine relief of the textures) gives light and shade and short cast shadows from the same sun.
+- **Water**: colour by depth, moving ripples, glints, a wet dark edge on the shore, thin foam; brown with silt
+  in the flood season. Reduced motion holds it still.
+- **What the old painting told the player must still be told**, at least as clearly: rich and poor soil, wet
+  and dry, mounds, the stages of a field, empty fields that are damp enough to sow and those too dry, dry and
+  full canals, whole and broken dikes, plans of works, deposits of limestone and granite. See the tables in
+  `art-ground.md`.

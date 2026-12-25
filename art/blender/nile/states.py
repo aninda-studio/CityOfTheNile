@@ -26,10 +26,9 @@ def _solids(tags=('solid', 'core')):
     return out
 
 
-def _cut(o, point, normal, keep_below=True):
+def _cut(o, point, normal, keep_below=True, me=None):
     """Cuts an object with a plane, closes the cut and keeps the side the normal points away from."""
-    dep = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(dep))
+    me = me or bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bm = bmesh.new()
     bm.from_mesh(me)
     geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
@@ -56,12 +55,16 @@ def site(w, h, step):
     masses = list(stage.now.masses)
     top = max((m[4] for m in masses), default=0.0)
     stone = any(m[5] for m in masses)
-    for i, o in enumerate(_solids(('solid',))):
-        if share <= 0:
+    solids = _solids(('solid',))
+    if share <= 0:
+        for o in solids:
             bpy.data.objects.remove(o, do_unlink=True)
-            continue
-        level = top * share + chance.uniform(-0.03, 0.03)
-        _cut(o, Vector((0, 0, max(0.03, level))), Vector((chance.uniform(-0.05, 0.05), chance.uniform(-0.05, 0.05), 1)).normalized())
+    else:
+        dep = bpy.context.evaluated_depsgraph_get()
+        shapes = [bpy.data.meshes.new_from_object(o.evaluated_get(dep)) for o in solids]
+        for o, me in zip(solids, shapes):
+            level = top * share + chance.uniform(-0.03, 0.03)
+            _cut(o, Vector((0, 0, max(0.03, level))), Vector((chance.uniform(-0.05, 0.05), chance.uniform(-0.05, 0.05), 1)).normalized(), me=me)
     with stage.only('site'):
         if step == 0:
             stakes(0.12, 0.12, w - 0.24, h - 0.24)
@@ -106,9 +109,8 @@ def hurt(w, h):
         side = 1 if (chance.random() < 0.5) == (k % 2 == 0) else -1
         r = min(mw * 0.34, mh * 0.8) * (1.0 if k == 0 else 0.7)
         cx = x + mw if side > 0 else x
-        near = [o for o in _solids() if _touches(o, x, y, mw, md)]
-        for bx, bz, br in ((cx, mh * 1.02, r), (cx - side * r * 0.85, mh * 1.06, r * 0.62), (cx - side * r * 1.5, mh * 1.05, r * 0.34)):
-            _bite(near, (bx, y + md, bz), br, chance.randrange(9999))
+        _bite([((bx, y + md, bz), br, chance.randrange(9999)) for bx, bz, br in
+               ((cx, mh * 1.02, r), (cx - side * r * 0.85, mh * 1.06, r * 0.62), (cx - side * r * 1.5, mh * 1.05, r * 0.34))])
         m = 'limerough' if stone else 'mudplain'
         with stage.only('wreck'):
             rubble(cx - side * r * 0.6, y + md + 0.09, 0.2 if k == 0 else 0.13, m, n=18 if k == 0 else 9, seed=k)
@@ -123,40 +125,46 @@ def hurt(w, h):
                     px, pz = nx, nz
 
 
-def _touches(o, x, y, w, d):
-    lo, hi = _bounds(o)
-    return hi.x > x - 0.03 and lo.x < x + w + 0.03 and -lo.y > y - 0.03 and -hi.y < y + d + 0.05
-
-
-def _bite(objects, at, r, seed):
-    """Takes a rough lump out of the objects, as masonry breaks."""
-    chance = stage.scatter(seed)
-    me = bpy.data.meshes.new('lump')
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
-    for v in bm.verts:
-        n = v.co.normalized()
-        wave = math.sin(n.x * 5 + seed) * math.cos(n.z * 6 + seed * 0.7) * 0.12 + math.sin(n.y * 9 + n.x * 7 + seed) * 0.06
-        v.co *= 1 + wave + chance.uniform(-0.07, 0.07)
-        v.co.y *= 1.5
-    bm.to_mesh(me)
-    bm.free()
-    lump = bpy.data.objects.new('lump', me)
-    lump.location = (at[0], -at[1], at[2])
-    bpy.context.collection.objects.link(lump)
-    bpy.context.view_layer.update()
-    for o in objects:
-        try:
-            cut = o.modifiers.new('bite', 'BOOLEAN')
-        except ReferenceError:
+def _bite(lumps):
+    """Takes rough lumps, [(place, radius, seed), ...], out of the building, as masonry breaks."""
+    made = []
+    for at, r, seed in lumps:
+        chance = stage.scatter(seed)
+        me = bpy.data.meshes.new('lump')
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
+        for v in bm.verts:
+            n = v.co.normalized()
+            wave = math.sin(n.x * 5 + seed) * math.cos(n.z * 6 + seed * 0.7) * 0.12 + math.sin(n.y * 9 + n.x * 7 + seed) * 0.06
+            v.co *= 1 + wave + chance.uniform(-0.07, 0.07)
+            v.co.y *= 1.5
+        bm.to_mesh(me)
+        bm.free()
+        lump = bpy.data.objects.new('lump', me)
+        lump.location = (at[0], -at[1], at[2])
+        bpy.context.collection.objects.link(lump)
+        made.append((lump, Vector((at[0], -at[1], at[2])), r))
+    bitten = []
+    for o in _solids():
+        lo, hi = _bounds(o)
+        close = [(lump, p, r) for lump, p, r in made if all(lo[k] < p[k] + r * (1.9 if k == 1 else 1.25) and hi[k] > p[k] - r * (1.9 if k == 1 else 1.25) for k in range(3))]
+        if not close:
             continue
-        cut.operation, cut.object, cut.solver = 'DIFFERENCE', lump, 'EXACT'
-        dep = bpy.context.evaluated_depsgraph_get()
-        done = bpy.data.meshes.new_from_object(o.evaluated_get(dep))
-        for m in list(o.modifiers):
-            o.modifiers.remove(m)
-        o.data = done
-    bpy.data.objects.remove(lump, do_unlink=True)
+        if o.name.startswith(('paint', 'rod')):     # thin things come away whole
+            middle = (lo + hi) / 2
+            if any(Vector(((middle.x - p.x), (middle.y - p.y) / 1.5, middle.z - p.z)).length < r * 1.04 for _, p, r in close):
+                bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        for lump, _, _ in close:
+            cut = o.modifiers.new('bite', 'BOOLEAN')
+            cut.operation, cut.object, cut.solver = 'DIFFERENCE', lump, 'EXACT'
+        bitten.append(o)
+    dep = bpy.context.evaluated_depsgraph_get()
+    for o, me in [(o, bpy.data.meshes.new_from_object(o.evaluated_get(dep))) for o in bitten]:
+        o.modifiers.clear()
+        o.data = me
+    for lump, _, _ in made:
+        bpy.data.objects.remove(lump, do_unlink=True)
 
 
 def _bounds(o):

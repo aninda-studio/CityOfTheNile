@@ -53,9 +53,9 @@ def temple():
             mast(x, 4.07, 1.85, c, length=0.34)
         palm(0.42, 4.68, 0.72, 0.34)
         palm(3.58, 4.68, 0.8, 0.34, seed=2)
-    for x in (0.98, 1.36, 2.64, 3.02):      # rams' or lions' bodies are too small to tell: plain couched beasts
-        sphinx(x, 4.62, 0.26)
     with item():
+        for x in (0.98, 1.36, 2.64, 3.02):
+            sphinx(x, 4.62, 0.26)
         altar(2.0, 2.9)
         for x in (1.45, 2.55):
             jars([(x, 2.62), (x + 0.09, 2.66)], 'potpale')

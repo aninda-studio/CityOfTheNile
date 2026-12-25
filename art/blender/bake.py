@@ -10,7 +10,8 @@ is a rank, variant, side and step as `list` shows them: `house/l3v1`, `dock/w`, 
 `--share 3/16` only the third of sixteen equal shares of the work is done.
 
 `look` writes to the folder named by the environment variable NILE_OUT (default: art/blender/out, which
-is not kept in the repository); NILE_STATES=work,hurt limits it to some states. `bake` writes the
+is not kept in the repository); NILE_STATES=work,hurt limits it to some states, NILE_PPT=160 enlarges
+it, NILE_SAMPLES=40 cleans it. NILE_THREADS=2 keeps it from taking the whole processor. `bake` writes the
 pictures to public/art/b and their list to src/art/pictures.json, or to NILE_OUT when that is set.
 """
 import fnmatch
@@ -97,7 +98,7 @@ def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood')):
             o.visible_camera = False
         size = s.render.resolution_x, s.render.resolution_y
         s.render.resolution_x, s.render.resolution_y = round((x1 - x0) * SMALL), round((y1 - y0) * SMALL)
-        stage.shoot(os.path.join(tmp, 'shadow.png'), max(24, samples // 2))
+        stage.shoot(os.path.join(tmp, "shadow.png"), max(min(24, samples), samples // 2))
         shade = Image.open(os.path.join(tmp, 'shadow.png')).convert('RGBA').getchannel('A')
         out['shadow'] = shade.point([0 if v < 10 else round((v - 10) * 255 / 245) for v in range(256)])
         s.render.resolution_x, s.render.resolution_y = size
@@ -159,13 +160,14 @@ def compose(shot, soil='earth', flooded=False):
     return bg
 
 
-def look_at(names, samples=24, ppt=96):
+def look_at(names, samples=int(os.environ.get('NILE_SAMPLES', '12')), ppt=None):
     """A sheet for each model: every state of its first look, then the other looks at work; below, all of
     them at the sizes they have on a phone."""
     os.makedirs(OUT, exist_ok=True)
     for m, wanted in pick(names):
         t = time.time()
         shots, tags = [], []
+        ppt = int(os.environ.get('NILE_PPT', '0')) or (96 if m['w'] * m['h'] < 25 else 56)
         all_looks = [(n, l) for n, l in looks(m) if wanted is None or n in wanted]
         for i, (name, look) in enumerate(all_looks):
             kinds = ['work']
@@ -183,18 +185,18 @@ def look_at(names, samples=24, ppt=96):
         w, h = shots[0].size
         cols = min(len(shots), max(2, 1900 // (w + 8)))
         rows = -(-len(shots) // cols)
-        small = 2 if m['w'] <= 4 else 4
-        sheet = Image.new('RGB', (cols * (w + 8), rows * (h + 22) + h // small + 30), (60, 50, 44))
+        small = 2 if ppt > 60 else 1.2
+        sheet = Image.new('RGB', (cols * (w + 8), rows * (h + 22) + round(h / small) + 30), (60, 50, 44))
         pen = ImageDraw.Draw(sheet)
         for i, (im, tag) in enumerate(zip(shots, tags)):
             x, y = (i % cols) * (w + 8), (i // cols) * (h + 22)
             sheet.paste(im.convert('RGB'), (x, y + 16))
             pen.text((x + 4, y + 2), tag, fill=(240, 230, 210))
         x = 0
-        for im in shots[:max(1, cols * small)]:
-            s = im.resize((w // small, h // small), Image.LANCZOS)
+        for im in shots[:max(1, int(cols * small))]:
+            s = im.resize((round(w / small), round(h / small)), Image.LANCZOS)
             sheet.paste(s.convert('RGB'), (x, rows * (h + 22) + 20))
-            x += w // small + 4
+            x += round(w / small) + 4
         path = os.path.join(OUT, 'look-' + m['name'] + '.png')
         sheet.save(path)
         print(f"{path}  {len(shots)} pictures  {time.time() - t:.0f} s", flush=True)

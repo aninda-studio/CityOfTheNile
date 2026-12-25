@@ -5,8 +5,8 @@ Every function takes the wall's west end `x`, its face `y`, a width, and heights
 is how far the wall leans back for each tile of height (a gateway tower: lean / height).
 
 The figures follow the manner of Egyptian wall painting (head and legs from the side, shoulders from the
-front, men red-brown and women yellow). The signs are only marks that suggest writing at this size; they
-say nothing, and no king is named.
+front, men red-brown and women yellow). The only writing is three signs that Egyptian walls repeat as a
+border: life, stability and dominion. No king is named and no text is made up.
 """
 import math
 
@@ -20,6 +20,8 @@ EPS = 0.006
 
 def _flat(x, y, pts, m, back, layer=0):
     """A flat patch of paint: points are (along the wall, height above the ground)."""
+    if stage.now.state.startswith('site'):      # a wall is painted when it is finished
+        return
     off = EPS + layer * 0.0016
     v = [(x + u, y - back * z + off, z) for u, z in pts]
     n = len(v)
@@ -122,36 +124,40 @@ def _figure(x, y, cx, z, h, face, back, woman=False, king=False, gift='tray', se
         put([(0.355, 0.0), (0.375, 0.0), (0.375, 1.0 + s), (0.355, 1.0 + s)], 'yellow', 3)
 
 
-def signs(x, y, w, z, h, back=0.0, size=0.045, colours=('blue', 'red', 'green', 'black'), rules=True, salt=0):
-    """Columns of small painted signs, filling w by h, with thin lines between the columns."""
-    chance = stage.rng(f'signs{x:.2f}{z:.2f}{salt}')
-    cols = max(1, round(w / (size * 1.45)))
+def signs(x, y, w, z, h, back=0.0, size=0.045, colours=('blue', 'green', 'red'), rules=True, salt=0):
+    """Columns of painted signs, filling w by h, with thin lines between the columns. They are three real
+    signs over and over, as on the borders of Egyptian walls: life, stability and dominion."""
+    cols = max(1, round(w / (size * 1.25)))
     step = w / cols
-    rows = max(1, int(h / (size * 1.2)))
+    rows = max(1, int(h / (size * 1.32)))
+
+    def bar(cx, cz, x0, z0, x1, z1, m, layer=0):
+        s = size * 0.5
+        _flat(x, y, [(cx + x0 * s, cz + z0 * s), (cx + x1 * s, cz + z0 * s), (cx + x1 * s, cz + z1 * s), (cx + x0 * s, cz + z1 * s)], m, back, layer)
+
     for i in range(cols):
         if rules:
-            panel(x + step * i - 0.0025, y, 0.005, z, h, 'black', back)
+            panel(x + step * i - 0.002, y, 0.004, z, h, 'black', back)
         for j in range(rows):
-            cx, cz, s = step * (i + 0.5), z + h - (j + 0.5) * h / rows, size * 0.42
-            m = chance.choice(colours)
-            k = chance.randrange(7)
-            if k == 0:      # a reed leaf
-                _flat(x, y, [(cx - s * .35, cz - s), (cx - s * .1, cz - s), (cx + s * .5, cz + s * .5), (cx - s * .1, cz + s)], m, back)
-            elif k == 1:    # water
-                _flat(x, y, [(cx - s, cz - s * .25), (cx - s * .5, cz + s * .1), (cx, cz - s * .25), (cx + s * .5, cz + s * .1), (cx + s, cz - s * .25), (cx + s, cz + s * .1), (cx + s * .5, cz + s * .45), (cx, cz + s * .1), (cx - s * .5, cz + s * .45), (cx - s, cz + s * .1)], m, back)
-            elif k == 2:    # a disc
-                _flat(x, y, _oval(cx, cz, s * .75, s * .75, 10), m, back)
-            elif k == 3:    # a bird
-                _flat(x, y, [(cx - s, cz - s * .5), (cx - s * .1, cz - s * .5), (cx - s * .1, cz - s), (cx + s * .2, cz - s), (cx + s * .2, cz - s * .3), (cx + s * .5, cz + s * .4), (cx + s, cz + s * .6), (cx + s * .5, cz + s), (cx + s * .1, cz + s * .8), (cx - s * .2, cz + s * .1)], m, back)
-            elif k == 4:    # a loaf
-                _flat(x, y, _oval(cx, cz - s * .4, s * .8, s * 1.0, 8, 0, math.pi) + [(cx - s * .8, cz - s * .4)], m, back)
-            elif k == 5:    # a bar with a foot
-                _flat(x, y, [(cx - s * .9, cz + s * .2), (cx + s * .9, cz + s * .2), (cx + s * .9, cz + s * .6), (cx + s * .2, cz + s * .6), (cx + s * .2, cz + s), (cx - s * .9, cz + s)], m, back)
-            else:           # two strokes
-                for q in (-.45, .25):
-                    _flat(x, y, [(cx + s * q, cz - s * .8), (cx + s * (q + .3), cz - s * .8), (cx + s * (q + .3), cz + s * .8), (cx + s * q, cz + s * .8)], m, back)
+            cx, cz, s = step * (i + 0.5), z + h - (j + 0.5) * h / rows, size * 0.5
+            k = (i + j + salt) % 3
+            m = colours[k % len(colours)]
+            if k == 0:      # life: a loop on a cross
+                _flat(x, y, _oval(cx, cz + s * 0.52, s * 0.36, s * 0.46, 12), m, back)
+                _flat(x, y, _oval(cx, cz + s * 0.52, s * 0.15, s * 0.24, 8), 'limeplain', back, 1)
+                bar(cx, cz, -0.11, -1.0, 0.11, 0.12, m)
+                bar(cx, cz, -0.55, -0.10, 0.55, 0.12, m)
+            elif k == 1:    # stability: a pillar with four bars
+                bar(cx, cz, -0.13, -0.85, 0.13, 0.95, m)
+                bar(cx, cz, -0.42, -1.0, 0.42, -0.8, m)
+                for q in range(4):
+                    bar(cx, cz, -0.46, 0.16 + q * 0.22, 0.46, 0.29 + q * 0.22, m)
+            else:           # dominion: a staff with a beast's head and a forked foot
+                bar(cx, cz, -0.08, -0.8, 0.08, 0.78, m)
+                _flat(x, y, [(cx - s * 0.10, cz + s * 0.66), (cx + s * 0.52, cz + s * 0.40), (cx + s * 0.55, cz + s * 0.56), (cx + s * 0.12, cz + s * 1.0), (cx - s * 0.18, cz + s * 0.98)], m, back)
+                _flat(x, y, [(cx - s * 0.30, cz - s * 1.0), (cx - s * 0.16, cz - s * 1.0), (cx, cz - s * 0.82), (cx + s * 0.16, cz - s * 1.0), (cx + s * 0.30, cz - s * 1.0), (cx + s * 0.08, cz - s * 0.68), (cx - s * 0.08, cz - s * 0.68)], m, back)
     if rules:
-        panel(x + w - 0.0025, y, 0.005, z, h, 'black', back)
+        panel(x + w - 0.002, y, 0.004, z, h, 'black', back)
 
 
 def relief(x, y, w, z, h, scene='offering', towards='e', back=0.0):
@@ -159,7 +165,7 @@ def relief(x, y, w, z, h, scene='offering', towards='e', back=0.0):
 
     scene  'offering'  the king brings gifts to a seated god; signs above and between them
            'bearers'   rows of men and women carrying gifts
-           'signs'     nothing but columns of signs
+           'signs'     nothing but columns of the three signs
            'garden'    a row of papyrus and lotus
     """
     f = 1 if towards == 'e' else -1
