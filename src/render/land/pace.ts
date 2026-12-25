@@ -30,8 +30,8 @@ export function chooseQuality(land: number, water: number): Quality {
  */
 export function hopeless(patch: number, share: number): boolean {
   const coarsest = QUALITIES[QUALITIES.length - 1] ?? 1;
-  // Twice the limit: a patch is timed roughly, and a device on the edge is measured properly.
-  return (patch / share) * coarsest * coarsest > 2 * LAND_LIMIT;
+  // A patch is timed roughly, but the next finer quality asks for less than half of this time.
+  return (patch / share) * coarsest * coarsest > LAND_LIMIT;
 }
 
 /** The middle one of a few measurements: one hiccup does not count. */

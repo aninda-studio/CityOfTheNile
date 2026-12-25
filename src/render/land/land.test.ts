@@ -406,8 +406,8 @@ describe('the pace', () => {
     const share = 1 / 32;
     // A good telephone: 20 ms for a screen. One on the edge: its full screen is still timed properly.
     expect(hopeless(20 * share, share)).toBe(false);
-    expect(hopeless(200 * share, share)).toBe(false);
-    expect(chooseQuality(200, 3)).toBe(0.5);
+    expect(hopeless(120 * share, share)).toBe(false);
+    expect(chooseQuality(120, 3)).toBe(0.5);
     // Without a graphics chip: the better part of a second.
     expect(hopeless(600 * share, share)).toBe(true);
   });
