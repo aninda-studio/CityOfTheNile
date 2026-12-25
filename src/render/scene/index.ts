@@ -1,0 +1,426 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The scene: the map drawn by the graphics chip, with PixiJS, on a canvas of its own that lies just below
+// the one the interface knows. Layers, back to front (docs/design/notes/pictures.md):
+//
+//   1. land and water (src/render/land/)
+//   2. all shadows on the ground, as one layer (shadows.ts)
+//   3. everything that stands: buildings, trees, people and boats, back of the map first (buildings.ts)
+//   4. smoke (smoke.ts)
+//
+// It is painted only when something in it has changed, and about thirty times a second while something
+// moves. This file is loaded on its own, and only where the page can use WebGL 2: elsewhere the old
+// painting (flat.ts) does the whole work and PixiJS is never fetched.
+import 'pixi.js/unsafe-eval';
+import { Container, WebGLRenderer } from 'pixi.js';
+import type { Building, GameState, MissionDef } from '../../core/types';
+import type { Actor } from '../actors';
+import type { TileRect, Viewport } from '../camera';
+import { loadPicture, PICTURES, PictureStore, pictureSet } from '../pictures';
+import { stepOf, treeFrame } from '../sprites';
+import type { Standing } from '../standing';
+import { BuildingLayer } from './buildings';
+import { tallestOf } from './flat';
+import { FlatLand, type Land } from './flat-land';
+import { SHADOW_RIGHT } from './light';
+import { Fingerprint } from './marks';
+import { SpritePool } from './pool';
+import { Shadows } from './shadows';
+import { Smoke } from './smoke';
+import { type Drawn, StandIns } from './stand-ins';
+import { Photo, pictureTexture } from './textures';
+import type { Frame, Town, Visitor } from './town';
+import { WetPictures } from './wet';
+
+/** Shown beyond the edges of the map. */
+const SURROUND = 0x241b14;
+/** While something moves, a new picture is painted after this many milliseconds: about thirty a second. */
+const PACE_MS = 30;
+/** Bytes of photographs kept on the chip before those shown longest ago are dropped. */
+const PHOTO_BUDGET = 112 * 1024 * 1024;
+
+/** The land's own package, once it is there; the old painting of the land stands in for it till then. */
+const LANDS = import.meta.glob<{ createLand?(renderer: WebGLRenderer): Land }>('../land/index.ts', {
+  eager: true,
+});
+
+function openLand(renderer: WebGLRenderer): Land {
+  const make = LANDS['../land/index.ts']?.createLand;
+  return make ? make(renderer) : new FlatLand();
+}
+
+/** Figures for the read-out and for tests. */
+export interface SceneFigures {
+  /** Photographs on the chip, their bytes, and those asked for and not here yet. */
+  photos: number;
+  bytes: number;
+  waiting: number;
+  /** Old drawings on the chip. */
+  drawings: number;
+  /** Buildings shown by a photograph, and by an old drawing, in the last picture. */
+  photographed: number;
+  drawn: number;
+  /** Trees and buildings in the last picture, and pictures painted since the scene was opened. */
+  standing: number;
+  painted: number;
+}
+
+/** Opens a scene below a canvas, or answers null where the page cannot have one. `lost` is called when the chip takes it away. */
+export async function openScene(
+  above: HTMLCanvasElement,
+  town: Town,
+  lost: () => void,
+): Promise<Scene | null> {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'map-scene';
+  // The map is described in words elsewhere; this is only its picture.
+  canvas.setAttribute('aria-hidden', 'true');
+  // Asked for here and not by Pixi, which would make do with WebGL 1.
+  const context = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    // Not needed for anything drawn here, but Pixi complains in the console without it.
+    stencil: true,
+    premultipliedAlpha: true,
+    preserveDrawingBuffer: false,
+  });
+  if (!context) return null;
+  const renderer = new WebGLRenderer();
+  try {
+    await renderer.init({
+      canvas,
+      context,
+      width: 1,
+      height: 1,
+      resolution: 1,
+      antialias: false,
+      backgroundColor: SURROUND,
+      backgroundAlpha: 1,
+      // Only what is named in this folder's imports is used; nothing is fetched behind our back.
+      manageImports: false,
+      // The stores here count their own memory.
+      gcActive: false,
+    });
+    return new Scene(above, canvas, renderer, town, lost);
+  } catch (error) {
+    console.warn('The map is drawn without the graphics chip.', error);
+    return null;
+  }
+}
+
+export class Scene implements Visitor {
+  readonly figures: SceneFigures = {
+    photos: 0,
+    bytes: 0,
+    waiting: 0,
+    drawings: 0,
+    photographed: 0,
+    drawn: 0,
+    standing: 0,
+    painted: 0,
+  };
+
+  private readonly root = new Container();
+  private readonly standing = new SpritePool();
+  private readonly haze = new SpritePool();
+  private readonly land: Land;
+  private readonly shadows: Shadows;
+  private readonly smoke: Smoke;
+  private readonly photos: PictureStore<ImageBitmap, Photo>;
+  private readonly standIns: StandIns;
+  private readonly wet: WetPictures;
+  private readonly buildings: BuildingLayer;
+
+  private readonly looked = new Fingerprint();
+  private readonly area: TileRect = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  private items: Standing[] | null = null;
+  /** Most tiles anything on the map rises above its footprint. */
+  private tallest = 1;
+  private f: Frame | null = null;
+  /** When it was last asked whether anything moves. */
+  private askedAt = Number.NEGATIVE_INFINITY;
+  /** Raised when a picture has arrived. */
+  private arrived = 0;
+  private trees = 0;
+  private closed = false;
+
+  constructor(
+    above: HTMLCanvasElement,
+    private readonly canvas: HTMLCanvasElement,
+    private readonly renderer: WebGLRenderer,
+    private readonly town: Town,
+    private readonly lost: () => void,
+  ) {
+    const chip = {
+      upload: (source: Parameters<typeof renderer.texture.initSource>[0]) =>
+        renderer.texture.initSource(source),
+    };
+    this.photos = new PictureStore<ImageBitmap, Photo>({
+      load: loadPicture,
+      make: (picture, address) => {
+        // The sheets of shadows are shown at about their own size and must not run into each other.
+        const texture = pictureTexture(picture, !address.includes('-low'));
+        chip.upload(texture.source);
+        return new Photo(texture);
+      },
+      free: (photo) => photo.destroy(),
+      budget: PHOTO_BUDGET,
+      arrived: () => {
+        this.arrived++;
+      },
+    });
+    this.standIns = new StandIns(chip);
+    this.wet = new WetPictures(renderer);
+    this.land = openLand(renderer);
+    this.shadows = new Shadows(renderer);
+    this.smoke = new Smoke(this.haze, this.shadows.pool, chip);
+    this.buildings = new BuildingLayer({
+      photos: this.photos,
+      standIns: this.standIns,
+      wet: this.wet,
+      town,
+      standing: this.standing,
+      shadows: this.shadows,
+      smoke: this.smoke,
+    });
+    this.root.addChild(this.land.node, this.shadows.node, this.standing.node, this.haze.node);
+    canvas.addEventListener('webglcontextlost', this.onLost);
+    above.before(canvas);
+  }
+
+  /** True once the chip has taken the context away: the scene is of no more use and has to be destroyed. */
+  get dead(): boolean {
+    return this.closed || this.renderer.gl.isContextLost();
+  }
+
+  resize(vp: Viewport): void {
+    // Set here too, so that the scene lies right on pages that do not have the app's style sheet.
+    const { style } = this.canvas;
+    style.position = 'absolute';
+    style.left = '0';
+    style.top = '0';
+    style.pointerEvents = 'none';
+    style.width = `${vp.cssW}px`;
+    style.height = `${vp.cssH}px`;
+    if (vp.pxW === 0 || vp.pxH === 0) return;
+    this.renderer.resize(vp.pxW, vp.pxH, 1);
+    this.shadows.resize(vp.pxW, vp.pxH);
+    this.looked.forget();
+  }
+
+  /**
+   * Fetches the photographs of all that stands on the map, and then of all that the mission lets the
+   * player build. The promise is kept when what stands there now can be shown.
+   */
+  async prepare(s: GameState, mission: MissionDef | null): Promise<void> {
+    const set = pictureSet(PICTURES, s, mission);
+    const first = this.photos.order(set.first);
+    void this.photos.order(set.later);
+    await first;
+  }
+
+  /** Paints the scene if anything in it has changed or moves. Returns whether it did. */
+  paint(f: Frame): boolean {
+    const changed = this.hasChanged(f);
+    const due = f.now - this.askedAt >= PACE_MS;
+    if (!changed && !due) return false;
+    this.askedAt = f.now;
+    const landMoved = this.land.update({
+      state: f.s,
+      ctx: f.ctx,
+      view: {
+        left: f.view.left,
+        top: f.view.top,
+        tile: f.view.tilePx,
+        width: f.vp.pxW,
+        height: f.vp.pxH,
+      },
+      timeMs: f.o.timeMs,
+      dayFraction: f.o.dayFraction,
+      reducedMotion: f.o.reducedMotion,
+    });
+    if (!changed && !landMoved && !this.moves(f)) return false;
+    this.paintNow(f);
+    return true;
+  }
+
+  /** Forgets what was on the map, before another game is shown. The photographs are kept. */
+  reset(): void {
+    this.buildings.reset();
+    this.standIns.reset();
+    this.items = null;
+    this.looked.forget();
+  }
+
+  destroy(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.canvas.removeEventListener('webglcontextlost', this.onLost);
+    this.photos.reset();
+    this.standIns.reset();
+    this.wet.destroy();
+    this.smoke.destroy();
+    this.land.destroy();
+    this.shadows.destroy();
+    this.standing.destroy();
+    this.haze.destroy();
+    this.root.destroy({ children: true });
+    this.renderer.destroy();
+    this.canvas.remove();
+    // Give the screen-sized backing store back at once.
+    this.canvas.width = 0;
+    this.canvas.height = 0;
+  }
+
+  // ------------------------------------------------------------------ back to front
+
+  tree(item: Standing): void {
+    const { f } = this;
+    if (!f) return;
+    const { view, o } = f;
+    const d = this.standIns.tree(item.variant, treeFrame(o.timeMs, item.sway, o.reducedMotion));
+    const x = item.x * view.tilePx - view.left;
+    const y = item.y * view.tilePx - view.top;
+    // The foot of the trunk stands in the middle of the tile, a little above its south edge.
+    if (this.putDrawing(d, x, y, 0.5, 0.88)) this.trees++;
+  }
+
+  building(b: Building): void {
+    this.buildings.put(b);
+  }
+
+  actor(a: Actor): void {
+    const { f } = this;
+    if (!f) return;
+    const x = Math.round(a.x * f.view.tilePx) - f.view.left;
+    const y = Math.round(a.y * f.view.tilePx) - f.view.top;
+    if (a.person)
+      this.putDrawing(this.standIns.person(a.person, a.facing, stepOf(a.phase), a.look ?? 0), x, y, 0, 0);
+    else if (a.boat) this.putDrawing(this.standIns.boat(a.boat, a.facing, a.phase), x, y, 0, 0);
+  }
+
+  // ------------------------------------------------------------------ helpers
+
+  /**
+   * Puts an old drawing down with its origin at (x, y), and its shadow, which falls from the point where it
+   * stands: `footX`, `footY` tiles from the origin. False if it is off the screen.
+   */
+  private putDrawing(d: Drawn, x: number, y: number, footX: number, footY: number): boolean {
+    const { f } = this;
+    if (!f) return false;
+    const px = f.view.tilePx;
+    // Room for the drawing and for the shadow beside it.
+    if (x < -3 * px || x > f.vp.pxW + 2 * px || y < -2 * px || y > f.vp.pxH + 3 * px) return false;
+    const k = px / d.px;
+    this.shadows.ofDrawing(
+      d.texture,
+      x + footX * px,
+      y + footY * px,
+      k,
+      d.ox + footX * d.px,
+      d.oy + footY * d.px,
+    );
+    this.standing.put(d.texture, Math.round(x - d.ox * k), Math.round(y - d.oy * k), k);
+    return true;
+  }
+
+  private paintNow(f: Frame): void {
+    this.f = f;
+    this.trees = 0;
+    this.town.gather(f);
+    this.measure();
+    this.photos.beginFrame();
+    this.wet.beginFrame();
+    this.standIns.beginFrame(f.view.tilePx);
+    this.shadows.pool.begin();
+    this.standing.begin();
+    this.smoke.begin();
+    this.buildings.begin(f);
+    const standing = this.town.visit(this.widened(f.tiles), this.tallest, this);
+    this.buildings.end();
+    // Smoke casts a shadow too, so it has to be put down before that layer is drawn.
+    this.smoke.fill(f);
+    this.standing.end();
+    this.shadows.pool.end();
+    this.shadows.render();
+    this.renderer.render({ container: this.root });
+    this.photos.endFrame();
+    this.wet.endFrame();
+    this.standIns.endFrame();
+    this.keepFigures(standing);
+  }
+
+  private keepFigures(standing: number): void {
+    const { figures: to, photos } = this;
+    const { pictures, bytes } = photos.size;
+    to.photos = pictures;
+    to.bytes = bytes;
+    to.waiting = photos.pending;
+    to.drawings = this.standIns.count;
+    to.photographed = this.buildings.photographed;
+    to.drawn = this.buildings.drawn;
+    to.standing = standing;
+    to.painted++;
+  }
+
+  /** The tiles in view and those beside them whose things may cast a shadow into view. */
+  private widened(tiles: TileRect): TileRect {
+    const { area } = this;
+    const reach = Math.ceil(this.tallest * SHADOW_RIGHT) + 1;
+    area.x0 = tiles.x0 - reach;
+    area.x1 = tiles.x1 + 1;
+    area.y0 = tiles.y0;
+    area.y1 = tiles.y1 + 1;
+    return area;
+  }
+
+  private measure(): void {
+    const { items } = this.town.standing;
+    if (this.items === items) return;
+    this.items = items;
+    this.tallest = tallestOf(items);
+  }
+
+  /** Whether the scene looks different now even if nothing in it moved. */
+  private hasChanged(f: Frame): boolean {
+    const { s, view, vp, o } = f;
+    return this.looked.changed(
+      s,
+      s.day,
+      s.map.rev,
+      s.map.cropRev,
+      s.map.waterRev,
+      view.tilePx,
+      view.left,
+      view.top,
+      vp.pxW,
+      vp.pxH,
+      o.reducedMotion,
+      this.arrived,
+      conditionOf(s.buildings),
+    );
+  }
+
+  /** Whether something in the last picture moves: people, boats, leaves, smoke, or water climbing a wall. */
+  private moves(f: Frame): boolean {
+    if (this.buildings.fading || this.standIns.behind) return true;
+    if (f.o.reducedMotion) return false;
+    return this.trees > 0 || this.town.walkers > 0 || this.smoke.plumes > 0;
+  }
+
+  private readonly onLost = (event: Event): void => {
+    event.preventDefault();
+    this.lost();
+  };
+}
+
+/** One number for the state all buildings are in: it changes when any of them is shown differently. */
+export function conditionOf(buildings: readonly Building[]): number {
+  let n = buildings.length;
+  for (const b of buildings) {
+    const now = (b.active ? 1 : 0) + (b.paused ? 2 : 0) + (b.level ?? 0) * 4 + (b.stage ?? 0) * 32;
+    n = Math.imul(n ^ now ^ (Math.round(b.hp) << 10) ^ (Math.round(b.built * 1000) << 17), 0x01000193) + b.id;
+  }
+  return n | 0;
+}

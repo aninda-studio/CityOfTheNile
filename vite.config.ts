@@ -1,11 +1,13 @@
 import { defineConfig } from 'vitest/config';
 
-// The bundle is loaded from three kinds of place: inside the Android app
-// (https://appassets.androidplatform.net/assets/www/), from a GitHub Pages sub-path,
-// and from a local preview server. Relative asset paths work in all three.
+// The bundle is loaded from four kinds of place: inside the Android app
+// (https://appassets.androidplatform.net/assets/www/), inside the desktop programs (nile://game/),
+// from a GitHub Pages sub-path, and from a local preview server. Relative asset paths work in all.
 export default defineConfig({
   base: './',
   build: {
+    // The licences of the libraries in the bundle travel with it, wherever it goes.
+    license: { fileName: 'licences-of-libraries.md' },
     target: ['es2020', 'chrome80'],
     outDir: 'dist',
     assetsInlineLimit: 0,

@@ -45,8 +45,12 @@ class Now:
     tag = ['solid']
     flip = None         # width about which everything is mirrored, or None
     objects = {}
-    masses = []
+    masses = []         # standing solids: (x, y, w, d, h, stone)
+    feet = []           # the same with a mark for round ones, for the mud at the foot of walls
     smokes = []
+    folk = []           # places where people and beasts are: (x, y, z, face, act, who, thing)
+    doors = []          # middles of sills: (x, y)
+    painted = True      # paint people and beasts into the picture (a modeller's look), or only note their places
 
 
 now = Now()
@@ -187,6 +191,23 @@ def mass(x, y, w, d, h, stone=False, round=False):
         now.feet.append((x, y, w, d, h, stone, round))
 
 
+def place(x, y, z, face, act, who, thing=''):
+    """Notes where somebody stands or works, for the game to put a living figure there (contract 1 of
+    docs/design/notes/living-town.md). `face` in degrees, 0 east, 90 south. True if nothing is to be painted."""
+    if now.tag[-1] not in ('work', 'site'):
+        return False                        # a statue, or a figure that is part of the building
+    if now.flip is not None:
+        x, face = now.flip - x, 180 - face
+    now.folk.append((round(x, 2), round(y, 2), round(z, 2), round(face) % 360, act, who, thing or ''))
+    return not now.painted
+
+
+def door(x, y, z=0.0):
+    """Notes the middle of a sill at which people go in and out. The first one noted is the main door."""
+    if now.tag[-1] in ('solid', 'core') and z < 0.06:
+        now.doors.append((round(x if now.flip is None else now.flip - x, 2), round(y, 2)))
+
+
 @contextlib.contextmanager
 def mirrored(yes=True):
     """Everything built inside is laid out the other way round, west for east, about the middle of the
@@ -206,7 +227,7 @@ def fresh():
     from . import materials
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials.forget()
-    now.objects, now.masses, now.feet, now.smokes, now.tag, now.flip = {}, [], [], [], ['solid'], None
+    now.objects, now.masses, now.feet, now.smokes, now.folk, now.doors, now.tag, now.flip = {}, [], [], [], [], [], ['solid'], None
     s = bpy.context.scene
     r, c = s.render, s.cycles
     r.engine = 'CYCLES'

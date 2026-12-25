@@ -63,7 +63,7 @@ def bend(o, strength):
     salt = sum(ord(c) for c in m.get('name', '')) * 7 + stage.now.variant * 31 + stage.now.level * 101
     move = np.zeros_like(p)
     for axis in range(3):
-        move[:, axis] = 0.0135 * field(p, 0.62, salt + axis) + 0.0050 * field(p, 0.17, salt + axis + 10)
+        move[:, axis] = 0.0165 * field(p, 0.55, salt + axis) + 0.0075 * field(p, 0.15, salt + axis + 10)
     height = np.clip(p[:, 2] / 0.16, 0, 1)
     move[:, 2] *= height * 0.9                      # the foot stays on the ground
     move[:, :2] *= (0.55 + 0.45 * height)[:, None]

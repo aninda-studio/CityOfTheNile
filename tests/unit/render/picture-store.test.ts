@@ -194,6 +194,26 @@ describe('the memory', () => {
     expect(t.freed.sort()).toEqual(['a', 'b']);
   });
 
+  it('is not filled up with what was only ordered for later', async () => {
+    const t = makeStore(4 * BYTES);
+    const order = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+    let done = false;
+    void t.store.order(order).then(() => {
+      done = true;
+    });
+    // Six are fetched at once; when three of them fill three quarters of the room, the others are let go.
+    for (const address of order.slice(0, 6)) await t.give(address);
+    expect(t.asked).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
+    for (const address of ['g', 'h']) await t.give(address);
+    await t.settle();
+    expect(t.asked).not.toContain('i');
+    expect(t.store.pending).toBe(0);
+    expect(done).toBe(true);
+    // What the map itself asks for is still fetched.
+    expect(t.store.want('i')).toBeNull();
+    expect(t.asked).toContain('i');
+  });
+
   it('is given back whole by a reset, and a picture still on its way is not kept', async () => {
     const t = makeStore();
     t.store.want('a');

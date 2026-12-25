@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Where the water stands and how it moves. The rules work in days: once a day the river has a new level,
+// and every tile below it is under water. The picture must not jump from tile to tile, so this module
+// gives the shader two things: the level at this very moment, which rises and falls smoothly through the
+// day, and for each tile the level at which water reaches it (its sill), which the shader reads as a
+// smooth floor. Where the floor lies below the level there is water, and the shore creeps by itself.
+//
+// When a dike breaks or a canal is opened, sills change at once; the floor then sinks to its new shape in
+// about a second, so that the water is seen to run in.
+import { dayOfYear } from '../../core/calendar';
+import { K, QC } from '../../core/constants';
+import { floodSills, riverLevel } from '../../core/flood';
+import { Feature, type GameState, type MapState, Terrain } from '../../core/types';
+import { clamp, step, toHalf } from './numbers';
+
+/** Sills above this (cubits) are never reached; they are shown as this height. */
+const SILL_TOP = K.floodMax + 3;
+
+/** When the game stands still, the level reaches the day's own in about this many milliseconds. */
+const SETTLE_MS = 700;
+/** A day that has not moved on for so long (milliseconds) is taken for a pause. */
+const PAUSE_MS = 220;
+/** The time in which a changed floor covers two thirds of the way to its new height. */
+const SINK_MS = 380;
+
+/** The river's level at the end of the day before `doy`. */
+function levelBefore(peak: number, doy: number): number {
+  return doy <= 0 ? K.lowWater : riverLevel(peak, doy - 1);
+}
+
+/** How brown the water is with silt, 0 to 1, by the day of the year. See the notes for the sources. */
+export function siltOf(doy: number): number {
+  return step(K.riseStart + 4, K.riseStart + 30, doy) * (1 - step(K.fallStart + 6, K.fallEnd + 26, doy));
+}
+
+/** Follows the river's level through the day. */
+export class RiverGauge {
+  /** The level shown now, in cubits. */
+  level: number = K.lowWater;
+  private day = Number.NaN;
+  private fraction = 0;
+  private movedAt = 0;
+  private lastMs = 0;
+
+  /** Brings the level up to date; true if what is shown has changed. */
+  follow(s: GameState, dayFraction: number, timeMs: number, atOnce: boolean): boolean {
+    const doy = dayOfYear(s.day);
+    const today = s.flood.level;
+    const sameDay = s.day === this.day;
+    const jumped = !sameDay && s.day !== this.day + 1;
+    const dt = clamp(timeMs - this.lastMs, 0, 100);
+    this.lastMs = timeMs;
+    if (!sameDay || Math.abs(dayFraction - this.fraction) > 1e-4) this.movedAt = timeMs;
+    this.day = s.day;
+    this.fraction = dayFraction;
+    const before = this.level;
+    if (atOnce || jumped) {
+      this.level = today;
+      return this.level !== before;
+    }
+    const from = levelBefore(s.flood.peak, doy);
+    if (timeMs - this.movedAt > PAUSE_MS) {
+      // The game stands still: let the picture catch up with the day it shows.
+      const left = today - this.level;
+      this.level = Math.abs(left) < 0.004 ? today : this.level + left * (1 - Math.exp(-dt / (SETTLE_MS / 3)));
+      return this.level !== before;
+    }
+    const now = from + (today - from) * clamp(dayFraction, 0, 1);
+    // Never back against the river's own movement, as after a pause in the middle of a day.
+    if (today > from) this.level = clamp(Math.max(now, Math.min(before, today)), from, today);
+    else if (today < from) this.level = clamp(Math.min(now, Math.max(before, today)), today, from);
+    else this.level = today;
+    return this.level !== before;
+  }
+}
+
+/** The smooth floor over which the water spreads: four half-precision numbers a tile. */
+export class Floor {
+  /** Sill times share, share (for open ground); the same for canals. In cubits. */
+  readonly data: Uint16Array;
+  private readonly shown: Float32Array;
+  private readonly wanted: Float32Array;
+  private readonly kind: Uint8Array;
+  private rev = Number.NaN;
+  private moving = false;
+
+  constructor(map: MapState) {
+    const n = map.w * map.h;
+    this.data = new Uint16Array(n * 4);
+    this.shown = new Float32Array(n);
+    this.wanted = new Float32Array(n);
+    this.kind = new Uint8Array(n).fill(255);
+  }
+
+  /** Follows the map; true if the floor has changed and must be handed to the chip again. */
+  follow(map: MapState, dtMs: number, atOnce: boolean): boolean {
+    const fresh = Number.isNaN(this.rev);
+    let changed = false;
+    if (map.rev !== this.rev) {
+      this.rev = map.rev;
+      changed = this.read(map, fresh || atOnce);
+    }
+    if (!this.moving) return changed;
+    const share = atOnce ? 1 : 1 - Math.exp(-Math.min(dtMs, 100) / SINK_MS);
+    this.moving = false;
+    for (let i = 0; i < this.shown.length; i++) {
+      const left = (this.wanted[i] as number) - (this.shown[i] as number);
+      if (left === 0) continue;
+      const near = Math.abs(left) < 0.05 || share >= 1;
+      this.shown[i] = near ? (this.wanted[i] as number) : (this.shown[i] as number) + left * share;
+      if (!near) this.moving = true;
+      this.write(i);
+    }
+    return true;
+  }
+
+  /** Reads the sills of the map as it is now. Returns whether any tile changed. */
+  private read(map: MapState, atOnce: boolean): boolean {
+    const sills = floodSills(map);
+    let changed = false;
+    for (let i = 0; i < sills.length; i++) {
+      const water = map.terrain[i] === Terrain.Water;
+      const feature = map.feature[i];
+      // Dikes and canals are drawn by their own lines; the floor runs on beneath them from both sides.
+      const kind = water ? 2 : feature === Feature.Dike ? 3 : feature === Feature.Canal ? 1 : 0;
+      const sill = Math.min(SILL_TOP, (sills[i] as number) / QC);
+      const before = this.kind[i];
+      if (kind === before && sill === this.wanted[i]) continue;
+      changed = true;
+      this.kind[i] = kind;
+      this.wanted[i] = sill;
+      if (atOnce || kind !== before) this.shown[i] = sill;
+      else this.moving = true;
+      this.write(i);
+    }
+    return changed;
+  }
+
+  private write(i: number): void {
+    const kind = this.kind[i];
+    const v = toHalf(this.shown[i] as number);
+    const one = 0x3c00;
+    const o = i * 4;
+    this.data[o] = kind === 0 ? v : 0;
+    this.data[o + 1] = kind === 0 ? one : 0;
+    this.data[o + 2] = kind === 1 ? v : 0;
+    this.data[o + 3] = kind === 1 ? one : 0;
+  }
+}

@@ -110,9 +110,17 @@ def _net(f, lo, cell, m, smooth, name):
         flip = neg[at[:, 0], at[:, 1], at[:, 2]] == (axis == 1)
         quad[flip] = quad[flip][:, ::-1]
         faces.append(quad)
+    return cloud(points, np.concatenate(faces), m, smooth, name)
+
+
+def cloud(points, faces, m, smooth=False, name='mesh'):
+    """An object from arrays of points in tiles (x east, y south, z up) and of faces, all of one size."""
+    if not stage.wanted():
+        return None
+    points = np.asarray(points, float) * (1, -1, 1)
     if stage.now.flip is not None:
         points[:, 0] = stage.now.flip - points[:, 0]
-    return raw(points * (1, -1, 1), np.concatenate(faces), m, smooth, name)
+    return raw(points, faces, m, smooth, name)
 
 
 def raw(points, faces, m, smooth=False, name='mesh'):

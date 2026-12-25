@@ -6,8 +6,8 @@ from . import stage
 from .shapes import ball, box, cylinder, heap, lathe, mesh, rod, sheet, tube
 
 __all__ = ['jar', 'jars', 'tall_jar', 'bowl', 'basket', 'sack', 'grain_heap', 'oven', 'kiln', 'hearth', 'quern', 'mortar', 'bench', 'table',
-           'loaf', 'bale', 'reed_bundle', 'logs', 'fish_rack', 'net', 'scroll_jar', 'palm', 'tree', 'bush', 'papyrus_clump', 'papyrus_boat',
-           'plank_boat', 'ox', 'donkey', 'goat', 'goose', 'cat', 'shield', 'stela', 'altar', 'sledge', 'crate', 'chest', 'obelisk', 'sphinx', 'rope_coil',
+           'loaf', 'bale', 'reed_bundle', 'logs', 'fish_rack', 'net', 'scroll_jar', 'papyrus_boat',
+           'plank_boat', 'shield', 'stela', 'altar', 'sledge', 'crate', 'chest', 'obelisk', 'sphinx', 'rope_coil',
            'mat_on_ground', 'cloth', 'loom']
 
 
@@ -215,131 +215,6 @@ def scroll_jar(x, y, size=1.0, m='potpale'):
         rod((x + dx * 0.4 * size, y + dy * 0.4 * size, 0.09 * size), (x + dx * 1.9 * size, y + dy * size, (0.21 + 0.012 * i) * size), 0.0115 * size, 'papyrus')
 
 
-# ---------------------------------------------------------------- growing things
-
-def palm(x, y, h=1.0, spread=0.42, fronds=15, fruit=True, lean=0.05, seed=0, dead=False, sway=0.0, r=0.036):
-    """A date palm: ringed trunk, a crown of arching fronds, clusters of dates. `sway` bends the crown east."""
-    if not stage.wanted():
-        return
-    chance = stage.rng(f'palm{x:.2f}{y:.2f}{seed}')
-    a = chance.uniform(0, math.tau)
-    bend = [(x + lean * math.cos(a) * (t / 6) ** 2 + sway * (t / 6) ** 2 * 0.5, y + lean * math.sin(a) * (t / 6) ** 2, h * t / 6) for t in range(7)]
-    trunk = []
-    for i in range(18):
-        t = i / 17 * 6
-        k = min(5, int(t))
-        f = t - k
-        p, q = bend[k], bend[k + 1]
-        trunk.append((p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f))
-    tube(trunk, [r * (1.45 if i == 0 else 1.1 - 0.25 * i / 17) * (1.12 if i % 2 else 0.94) for i in range(18)], 'trunk', n=10)
-    tx, ty, tz = trunk[-1]
-    ball(tx, ty, tz, r * 1.3, 'trunk', rz=r * 1.6, n=10, rough=0.2)
-    leaf = 'leafdry' if dead else 'palm'
-    verts, faces, dark_v, dark_f = [], [], [], []
-    for i in range(fronds):
-        turn = math.tau * i / fronds * 2.4 + chance.uniform(-0.2, 0.2)
-        ring = i / fronds
-        up = 0.95 - 1.25 * ring + chance.uniform(-0.1, 0.1)       # young fronds stand up, old ones hang
-        length = spread * chance.uniform(0.88, 1.1)
-        spine = []
-        for j in range(9):
-            t = j / 8
-            out = length * (t - 0.12 * t * t)
-            rise = up * length * t - length * (0.62 + 0.25 * ring) * t * t
-            spine.append((tx + out * math.cos(turn) + sway * t * 0.4, ty + out * math.sin(turn), tz + 0.02 + rise))
-        v, f = (verts, faces) if i % 3 else (dark_v, dark_f)
-        px, py = -math.sin(turn), math.cos(turn)
-        for j in range(8):
-            for side in (-1, 1):
-                for half in (0, 0.5):
-                    t = (j + half) / 8
-                    A, B = spine[j], spine[j + 1]
-                    base = [A[k] + (B[k] - A[k]) * half for k in range(3)]
-                    size = length * 0.36 * math.sin(math.pi * min(1, 0.16 + t * 0.86)) * chance.uniform(0.85, 1.1)
-                    fx, fy = math.cos(turn), math.sin(turn)
-                    end = (base[0] + side * px * size * 0.8 + fx * size * 0.62, base[1] + side * py * size * 0.8 + fy * size * 0.62, base[2] - size * 0.42)
-                    wide = 0.011 + 0.006 * (1 - t)
-                    n = len(v)
-                    v += [(base[0] - fx * wide, base[1] - fy * wide, base[2]), (base[0] + fx * wide, base[1] + fy * wide, base[2] + 0.002), end]
-                    f.append((n, n + 1, n + 2))
-        tube(spine, 0.006, 'palm' if not dead else 'leafdry', n=4, ends=0.3)
-    mesh(verts, faces, leaf, name='fronds')
-    if dark_v:
-        mesh(dark_v, dark_f, 'leaf' if not dead else 'leafdry', name='fronds')
-    if fruit and not dead:
-        for i in range(4):
-            t = math.tau * i / 4 + 0.6
-            cx, cy = tx + 0.07 * math.cos(t), ty + 0.07 * math.sin(t)
-            for k in range(6):
-                ball(cx + chance.uniform(-.018, .018), cy + chance.uniform(-.018, .018), tz - 0.05 - 0.014 * k, 0.017, 'dates', n=7)
-
-
-def tree(x, y, h=0.8, r=0.4, kind='sycamore', seed=0, sway=0.0, leaves=1.0):
-    """A broad shade tree. kind: 'sycamore' (dense dome), 'acacia' (flat, thin crown), 'tamarisk' (feathery, grey-green)."""
-    if not stage.wanted():
-        return
-    chance = stage.rng(f'tree{x:.2f}{y:.2f}{seed}')
-    look = {'sycamore': ('leaf', 'leafdark', 0.74, 0.62), 'acacia': ('leaf', 'leafdry', 0.36, 0.72), 'tamarisk': ('reedgreen', 'leafdark', 0.95, 0.5)}[kind]
-    leaf, second, flat, fork = look
-    thick = 0.05 * h / 0.8
-    tube([(x, y, 0), (x + 0.015, y, h * fork * 0.5), (x + sway * 0.2, y, h * fork)], [thick * 1.5, thick, thick * 0.8], 'trunk', n=9)
-    centres = []
-    boughs = 7 if kind != 'tamarisk' else 9
-    for i in range(boughs):
-        a = math.tau * i / boughs + chance.uniform(-0.3, 0.3)
-        q = r * (0.56 if i else 0.0) * chance.uniform(0.8, 1.1)
-        cz = h * (fork + 0.16) + chance.uniform(-0.03, 0.05) * h + (0.10 * h if i == 0 else 0)
-        c = (x + q * math.cos(a) + sway, y + q * math.sin(a) * 0.9, cz)
-        centres.append(c)
-        tube([(x + sway * 0.2, y, h * fork * 0.9), ((x + c[0]) / 2, (y + c[1]) / 2, h * (fork + 0.02)), c], [thick * 0.6, thick * 0.4, thick * 0.2], 'trunk', n=6)
-    for tone, share in ((leaf, 0.7), (second, 0.3)):
-        verts, faces = [], []
-        total = int(950 * leaves * share * (r / 0.4) ** 2)
-        for _ in range(total):
-            c = centres[chance.randrange(len(centres))]
-            br = r * 0.54
-            u, a = chance.uniform(-0.55, 1), chance.uniform(0, math.tau)
-            s = math.sqrt(1 - u * u)
-            shell = chance.uniform(0.78, 1.04)
-            px, py, pz = c[0] + br * s * math.cos(a) * shell, c[1] + br * s * math.sin(a) * shell, c[2] + br * u * flat * shell
-            size = chance.uniform(0.022, 0.036) * (0.7 if kind != 'sycamore' else 1)
-            t, l = chance.uniform(0, math.tau), chance.uniform(-0.5, 0.5)
-            ax, ay, az = math.cos(t) * size, math.sin(t) * size, l * size
-            bx, by, bz = -math.sin(t) * size * 0.62, math.cos(t) * size * 0.62, chance.uniform(-0.3, 0.3) * size
-            n = len(verts)
-            verts += [(px - ax, py - ay, pz - az), (px + bx, py + by, pz + bz), (px + ax, py + ay, pz + az), (px - bx, py - by, pz - bz)]
-            faces.append((n, n + 1, n + 2, n + 3))
-        mesh(verts, faces, tone, name='leaves')
-    for c in centres:   # a dark heart, so that the crown is not seen through
-        ball(c[0], c[1], c[2], r * 0.42, 'leafdark', rz=r * 0.42 * flat, n=10, rough=0.12)
-
-
-def bush(x, y, r=0.1, m='leaf', seed=0):
-    ball(x, y, r * 0.7, r, m, rz=r * 0.85, n=12, rough=0.2, seed=seed)
-
-
-def papyrus_clump(x, y, n=9, h=0.42, spread=0.12, seed=0, m='reedgreen', heads=True):
-    """Papyrus standing in water or wet ground."""
-    if not stage.wanted():
-        return
-    chance = stage.rng(f'papyrus{x:.2f}{y:.2f}{seed}')
-    for i in range(n):
-        a, q = chance.uniform(0, math.tau), spread * math.sqrt(chance.random())
-        bx, by = x + q * math.cos(a) * 0.5, y + q * math.sin(a) * 0.35
-        hh = h * chance.uniform(0.7, 1.05)
-        tx, ty = x + q * math.cos(a) * 1.5, y + q * math.sin(a) * 0.9
-        tube([(bx, by, 0), ((bx + tx) / 2, (by + ty) / 2, hh * 0.55), (tx, ty, hh)], 0.0065, m, n=5, ends=0.6)
-        if heads:
-            v, f = [], []
-            for k in range(11):
-                t = math.tau * k / 11
-                ex, ey = tx + 0.05 * math.cos(t), ty + 0.05 * math.sin(t)
-                j = len(v)
-                v += [(tx - 0.004 * math.sin(t), ty + 0.004 * math.cos(t), hh), (tx + 0.004 * math.sin(t), ty - 0.004 * math.cos(t), hh), (ex, ey, hh + 0.022)]
-                f.append((j, j + 1, j + 2))
-            mesh(v, f, 'palm', name='head')
-
-
 # ---------------------------------------------------------------- boats
 
 def papyrus_boat(x, y, length=0.8, wide=0.16, z=0.0, m='reedx', turn=0.0):
@@ -404,73 +279,6 @@ def plank_boat(x, y, length=1.6, wide=0.42, h=0.17, z=0.0, m='wood', deck=True, 
         cx, cy, cz = place(-length * 0.05, 0, h * 0.8)
         box(cx - 0.17, cy - wide * 0.27, 0.34, wide * 0.54, 0.17, 'reed', z=cz, bevel=0.02)
         box(cx - 0.19, cy - wide * 0.31, 0.38, wide * 0.62, 0.02, 'reedx', z=cz + 0.17, bevel=0.008)
-
-
-# ---------------------------------------------------------------- beasts
-
-def _beast(x, y, face, size, coat, belly, legs, head, tail=True, step=0.0, neck=0.5, z=0.0):
-    s, f = size, face
-    ball(x, y, z + s * 0.62, s * 0.2, coat, rx=s * 0.42, ry=s * 0.19, rz=s * 0.21, n=14)
-    ball(x + f * s * 0.26, y, z + s * 0.68, s * 0.18, coat, rx=s * 0.22, ry=s * 0.175, rz=s * 0.2, n=12)
-    for i, (lx, ly) in enumerate(((0.3, 0.1), (0.27, -0.1), (-0.3, 0.1), (-0.27, -0.1))):
-        sw = step * (1 if i in (0, 3) else -1) * 0.12
-        rod((x + f * s * lx, y + s * ly, z + s * 0.52), (x + f * s * (lx + sw), y + s * ly, z), s * 0.062, legs, r2=s * 0.036)
-    hx, hz = x + f * s * 0.62, z + s * (0.7 + neck * 0.34)
-    rod((x + f * s * 0.34, y, z + s * 0.72), (hx, y, hz), s * 0.12, coat, r2=s * 0.085)
-    ball(hx + f * s * 0.07, y, hz - s * 0.01, s * 0.09, head, rx=s * 0.15, ry=s * 0.075, rz=s * 0.085, n=12)
-    if tail:
-        tube([(x - f * s * 0.42, y, z + s * 0.72), (x - f * s * 0.48, y, z + s * 0.5), (x - f * s * 0.46, y + 0.004, z + s * 0.26)], s * 0.018, coat, n=5)
-    return hx, hz
-
-
-def ox(x, y, face=1, size=0.34, coat='hide', patches=None, step=0.0, z=0.0, long_horns=True):
-    """An ox or cow looking east (face 1) or west (-1)."""
-    hx, hz = _beast(x, y, face, size, coat, coat, coat, coat, step=step, neck=0.42, z=z)
-    s = size
-    for q in (-1, 1):
-        rise = 0.26 if long_horns else 0.14
-        tube([(hx, y + q * s * 0.05, hz + s * 0.06), (hx + face * s * 0.02, y + q * s * 0.14, hz + s * rise * 0.6), (hx + face * s * 0.05, y + q * s * 0.1, hz + s * rise)], s * 0.024, 'white', n=6, ends=0.3)
-        ball(hx - face * s * 0.02, y + q * s * 0.1, hz + s * 0.02, s * 0.03, coat, ry=s * 0.05, n=7)
-    if patches:
-        ball(x - face * s * 0.08, y + s * 0.075, z + s * 0.66, s * 0.13, patches, rx=s * 0.17, ry=s * 0.13, rz=s * 0.13, n=10)
-
-
-def donkey(x, y, face=1, size=0.27, load=None, step=0.0, z=0.0):
-    hx, hz = _beast(x, y, face, size, custom_coat('ass', '#9a8b7c', '#7f7163', '#b3a597'), None, 'hide', 'ass', step=step, neck=0.62, z=z)
-    s = size
-    for q in (-1, 1):
-        rod((hx - face * s * 0.03, y + q * s * 0.04, hz + s * 0.05), (hx - face * s * 0.08, y + q * s * 0.07, hz + s * 0.25), s * 0.03, 'ass', r2=s * 0.012)
-    if load:
-        for q in (-1, 1):
-            ball(x, y + q * s * 0.24, z + s * 0.62, s * 0.15, load, rx=s * 0.2, ry=s * 0.12, rz=s * 0.18, n=12)
-
-
-def goat(x, y, face=1, size=0.2, coat='hide', z=0.0):
-    hx, hz = _beast(x, y, face, size, coat, coat, coat, coat, tail=False, neck=0.5, z=z)
-    for q in (-1, 1):
-        tube([(hx, y + q * size * 0.04, hz + size * 0.06), (hx - face * size * 0.08, y + q * size * 0.08, hz + size * 0.2), (hx - face * size * 0.18, y + q * size * 0.1, hz + size * 0.22)], size * 0.02, 'potblack', n=5, ends=0.4)
-
-
-def custom_coat(name, base, shade, light):
-    from .materials import custom
-    custom(name, base=base, shade=shade, light=light, bump=0.12)
-    return name
-
-
-def goose(x, y, face=1, size=0.1, z=0.0):
-    ball(x, y, z + size * 0.55, size * 0.3, 'white', rx=size * 0.45, ry=size * 0.26, rz=size * 0.28, n=10)
-    tube([(x + face * size * 0.35, y, z + size * 0.62), (x + face * size * 0.5, y, z + size * 0.95), (x + face * size * 0.55, y, z + size * 1.2)], size * 0.07, 'white', n=6)
-    ball(x + face * size * 0.6, y, z + size * 1.24, size * 0.09, 'white', rx=size * 0.12, n=8)
-    rod((x + face * size * 0.68, y, z + size * 1.22), (x + face * size * 0.86, y, z + size * 1.17), size * 0.035, 'yellow', r2=0.001)
-    for q in (-1, 1):
-        rod((x, y + q * size * 0.1, z), (x, y + q * size * 0.1, z + size * 0.4), size * 0.03, 'yellow')
-
-
-def cat(x, y, face=1, size=0.09, coat='sand', z=0.0):
-    ball(x, y, z + size * 0.4, size * 0.3, coat, rx=size * 0.34, ry=size * 0.26, rz=size * 0.42, n=10)
-    ball(x + face * size * 0.16, y, z + size * 0.92, size * 0.2, coat, n=10)
-    for q in (-1, 1):
-        rod((x + face * size * 0.14, y + q * size * 0.11, z + size * 1.02), (x + face * size * 0.14, y + q * size * 0.13, z + size * 1.24), size * 0.07, coat, r2=0.001)
 
 
 # ---------------------------------------------------------------- made things

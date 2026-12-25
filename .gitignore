@@ -1,6 +1,7 @@
 # Node / web build
 node_modules/
 dist/
+desktop/out/
 coverage/
 *.tsbuildinfo
 test-results/

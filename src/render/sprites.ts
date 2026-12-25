@@ -7,10 +7,15 @@
 //
 // A picture is made at one tile size. When the zoom moves on, the old picture is shown stretched until
 // its turn comes to be repainted, a few per frame, so a pinch never stalls on a screen full of houses.
+//
+// The same drawings stand in the new scene (src/render/scene/) wherever there is no photograph yet; what
+// each needs of room and how it is painted is therefore described on its own, as a `StandIn`.
 import {
+  type BoatKind,
   type BuildingSprite,
   buildingHeight,
   type Ctx2D,
+  drawBoat,
   drawBuilding,
   drawPerson,
   drawTree,
@@ -45,6 +50,10 @@ const SPILL = 0.3;
 const PERSON_SIDE = 0.62;
 const PERSON_ABOVE = 0.7;
 const PERSON_BELOW = 0.06;
+/** The same for a boat, from the middle of its waterline: the barge is the longer, its helmsman the taller. */
+const BOAT_SIDE = 1.1;
+const BOAT_ABOVE = 0.8;
+const BOAT_BELOW = 0.25;
 const PERSON_KINDS: readonly PersonKind[] = [
   'farmer',
   'porter',
@@ -173,20 +182,106 @@ export function treeFrame(timeMs: number, offset: number, reducedMotion: boolean
   return m < TREE_FRAMES ? m : period - m;
 }
 
-export interface Sprite {
+// ---------------------------------------------------------------- the drawings, as things to be painted
+
+/** One old drawing: the room it takes round its origin, in tiles, and how it is painted there. */
+export interface StandIn {
+  left: number;
+  above: number;
+  right: number;
+  below: number;
+  paint(c: Ctx2D, tilePx: number): void;
+}
+
+/** A building; the origin is its footprint's north-west corner. `desc` is read when it is painted. */
+export function buildingStandIn(desc: BuildingSprite): StandIn {
+  return {
+    left: SPILL,
+    above: SPILL + buildingHeight(desc.type, desc.level),
+    right: desc.w + SPILL,
+    below: desc.h + SPILL,
+    paint: (c, px) => drawBuilding(c, desc, px, 0),
+  };
+}
+
+/** A grove tree on its tile: `variant` below VARIANTS, `frame` below TREE_FRAMES. */
+export function treeStandIn(variant: number, frame: number): StandIn {
+  return {
+    left: SPILL,
+    above: SPILL + treeHeight(),
+    right: 1 + SPILL,
+    below: 1 + SPILL,
+    paint: (c, px) => drawTree(c, px, variant, frame * TREE_FRAME_MS),
+  };
+}
+
+/** A walking figure at one of its two steps; the origin lies between its feet. */
+export function personStandIn(kind: PersonKind, facing: -1 | 1, step: number, look: number): StandIn {
+  return {
+    left: PERSON_SIDE,
+    above: PERSON_ABOVE,
+    right: PERSON_SIDE,
+    below: PERSON_BELOW,
+    paint: (c, px) => drawPerson(c, kind, facing, step * 0.5, px, look),
+  };
+}
+
+/** A boat at a moment of its rocking (0 to 1); the origin is the middle of its waterline. */
+export function boatStandIn(kind: BoatKind, facing: -1 | 1, phase: number): StandIn {
+  return {
+    left: BOAT_SIDE,
+    above: BOAT_ABOVE,
+    right: BOAT_SIDE,
+    below: BOAT_BELOW,
+    paint: (c, px) => drawBoat(c, kind, facing, phase, px),
+  };
+}
+
+/** Which of its two steps a figure shows. */
+export function stepOf(phase: number): number {
+  return phase - Math.floor(phase) < 0.5 ? 0 : 1;
+}
+
+/** One number for each picture of a figure, from 0 up. */
+export function personIndex(kind: PersonKind, facing: -1 | 1, step: number, look: number): number {
+  return ((PERSON_KINDS.indexOf(kind) * LOOKS + look) * 2 + step) * 2 + (facing < 0 ? 0 : 1);
+}
+
+/** The size of a stand-in's picture at a tile size, and where its origin lies in it, in whole pixels. */
+export interface PictureRoom {
+  w: number;
+  h: number;
+  ox: number;
+  oy: number;
+}
+
+export function roomFor(d: StandIn, tilePx: number): PictureRoom {
+  const ox = Math.ceil(d.left * tilePx);
+  const oy = Math.ceil(d.above * tilePx);
+  return { w: ox + Math.ceil(d.right * tilePx), h: oy + Math.ceil(d.below * tilePx), ox, oy };
+}
+
+/** Paints a stand-in on a cleared surface of the size `roomFor` gives. */
+export function paintStandIn(c: Ctx2D, d: StandIn, room: PictureRoom, tilePx: number): void {
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, room.w, room.h);
+  c.save();
+  c.translate(room.ox, room.oy);
+  d.paint(c, tilePx);
+  c.restore();
+}
+
+// ---------------------------------------------------------------- the cache of the old painting
+
+export interface Sprite extends PictureRoom {
   surface: Surface;
   ctx: Ctx2D;
   /** Tile size the picture was painted at, in device pixels. */
   tilePx: number;
-  /** Where the footprint's north-west corner lies inside the picture. */
-  ox: number;
-  oy: number;
-  w: number;
-  h: number;
   lastUsed: number;
 }
 
-/** Copies a sprite so that its footprint's north-west corner lands on (x, y), at tile size `px`. */
+/** Copies a sprite so that its origin lands on (x, y), at tile size `px`. */
 export function blitSprite(c: Ctx2D, sp: Sprite, x: number, y: number, px: number): void {
   if (sp.tilePx === px) {
     c.drawImage(sp.surface, x - sp.ox, y - sp.oy);
@@ -221,46 +316,14 @@ export class SpriteCache {
    * in which case the caller draws the building directly.
    */
   building(desc: BuildingSprite, key: number): Sprite | null {
-    const t = this.buildPx;
-    const sp = this.sprites.get(key);
-    if (sp && sp.tilePx === t) {
-      sp.lastUsed = this.frame;
-      return sp;
-    }
-    const pad = Math.ceil(t * SPILL);
-    const rise = Math.ceil(buildingHeight(desc.type, desc.level) * t);
-    const w = desc.w * t + pad * 2;
-    const h = desc.h * t + rise + pad * 2;
-    if (w * h > SPRITE_PIXELS_MAX) {
-      if (sp) this.drop(key, sp);
-      return null;
-    }
-    if (sp && this.painted >= REPAINT_PER_FRAME) {
-      sp.lastUsed = this.frame;
-      return sp;
-    }
-    const fresh = this.prepare(key, sp, w, h, pad, pad + rise);
-    drawBuilding(fresh.ctx, desc, t, 0);
-    fresh.ctx.restore();
-    return fresh;
+    return this.kept(key) ?? this.paint(key, buildingStandIn(desc));
   }
 
   /** The picture of a grove tree: `variant` below VARIANTS, `frame` below TREE_FRAMES. */
   tree(variant: number, frame: number): Sprite {
-    const t = this.buildPx;
     // Tree keys are negative so that they can never meet a building's.
     const key = -(1 + variant * TREE_FRAMES + frame);
-    const sp = this.sprites.get(key);
-    if (sp && (sp.tilePx === t || this.painted >= REPAINT_PER_FRAME)) {
-      sp.lastUsed = this.frame;
-      return sp;
-    }
-    const pad = Math.ceil(t * SPILL);
-    const rise = Math.ceil(treeHeight() * t);
-    const fresh = this.prepare(key, sp, t + pad * 2, t + rise + pad * 2, pad, pad + rise);
-    drawTree(fresh.ctx, t, variant, frame * TREE_FRAME_MS);
-    fresh.ctx.restore();
-    return fresh;
+    return this.kept(key) ?? (this.paint(key, treeStandIn(variant, frame)) as Sprite);
   }
 
   /**
@@ -268,21 +331,9 @@ export class SpriteCache {
    * else, so a street full of people costs one small copy each instead of some thirty strokes.
    */
   person(kind: PersonKind, facing: -1 | 1, phase: number, look: number): Sprite {
-    const t = this.buildPx;
-    const step = phase - Math.floor(phase) < 0.5 ? 0 : 1;
-    const which = ((PERSON_KINDS.indexOf(kind) * LOOKS + look) * 2 + step) * 2 + (facing < 0 ? 0 : 1);
-    const key = PERSON_KEY_BASE - which;
-    const sp = this.sprites.get(key);
-    if (sp && (sp.tilePx === t || this.painted >= REPAINT_PER_FRAME)) {
-      sp.lastUsed = this.frame;
-      return sp;
-    }
-    const side = Math.ceil(t * PERSON_SIDE);
-    const above = Math.ceil(t * PERSON_ABOVE);
-    const fresh = this.prepare(key, sp, side * 2, above + Math.ceil(t * PERSON_BELOW), side, above);
-    drawPerson(fresh.ctx, kind, facing, step * 0.5, t, look);
-    fresh.ctx.restore();
-    return fresh;
+    const step = stepOf(phase);
+    const key = PERSON_KEY_BASE - personIndex(kind, facing, step, look);
+    return this.kept(key) ?? (this.paint(key, personStandIn(kind, facing, step, look)) as Sprite);
   }
 
   /** Call once per frame after drawing: frees pictures that are no longer shown if memory is short. */
@@ -298,39 +349,34 @@ export class SpriteCache {
     this.pixels = 0;
   }
 
-  /**
-   * A cleared surface of the given size registered under `key`, with its context saved and moved to the
-   * footprint's corner. The caller paints and then restores the context.
-   */
-  private prepare(
-    key: number,
-    old: Sprite | undefined,
-    w: number,
-    h: number,
-    ox: number,
-    oy: number,
-  ): Sprite {
-    let sp = old;
-    if (sp && (sp.w !== w || sp.h !== h)) {
+  /** The kept picture, if it was made at the present size or if enough has been painted in this frame. */
+  private kept(key: number): Sprite | null {
+    const sp = this.sprites.get(key);
+    if (!sp || (sp.tilePx !== this.buildPx && this.painted < REPAINT_PER_FRAME)) return null;
+    sp.lastUsed = this.frame;
+    return sp;
+  }
+
+  /** Paints a drawing at the present size and keeps it under `key`; null when it is too large to keep. */
+  private paint(key: number, d: StandIn): Sprite | null {
+    const t = this.buildPx;
+    const room = roomFor(d, t);
+    let sp = this.sprites.get(key);
+    if (sp && (sp.w !== room.w || sp.h !== room.h)) {
       this.drop(key, sp);
       sp = undefined;
     }
+    if (room.w * room.h > SPRITE_PIXELS_MAX) return null;
     if (!sp) {
-      const surface = makeSurface(w, h);
-      sp = { surface, ctx: contextOf(surface), tilePx: 0, ox: 0, oy: 0, w, h, lastUsed: 0 };
+      const surface = makeSurface(room.w, room.h);
+      sp = { surface, ctx: contextOf(surface), tilePx: 0, lastUsed: 0, ...room };
       this.sprites.set(key, sp);
-      this.pixels += w * h;
+      this.pixels += room.w * room.h;
     }
-    sp.tilePx = this.buildPx;
-    sp.ox = ox;
-    sp.oy = oy;
+    sp.tilePx = t;
     sp.lastUsed = this.frame;
     this.painted++;
-    const k = sp.ctx;
-    k.setTransform(1, 0, 0, 1, 0, 0);
-    k.clearRect(0, 0, w, h);
-    k.save();
-    k.translate(ox, oy);
+    paintStandIn(sp.ctx, d, room, t);
     return sp;
   }
 

@@ -4,6 +4,7 @@
 // the one session, then the interface on top of them. The sound is started by the interface itself
 // (src/ui/App.tsx), because it may begin only after a touch. See docs/design/notes/app.md.
 import { render } from 'preact';
+import { startInstall } from './app/install';
 import { getNative } from './app/native';
 import { createProgress } from './app/progress';
 import { createSession, saveInBackground } from './app/session';
@@ -29,6 +30,8 @@ const settings = createSettings(storage);
 const progress = createProgress(storage);
 const session = createSession(CONTENT, { storage, settings, progress, now: () => Date.now() });
 saveInBackground(session, native);
+// The web version is kept on the device; the tests and their hooks want no such memory.
+if (!selfTest && !withHooks) startInstall(native, storage);
 
 const parts: AppParts = { session, settings, storage, progress, native };
 const mapHandle: { current: MapHandle | null } = { current: null };

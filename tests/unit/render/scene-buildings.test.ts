@@ -1,0 +1,288 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// How a building comes into the scene: by its photographs when they are there, by the old drawing until
+// then; with work laid over it, its shadow, its smoke, and the strip under flood water taken away. The
+// list of photographs, the store and the chip are played by the tests.
+import { Texture } from 'pixi.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../../src/render/pictures', async (original) => {
+  const real = await original<typeof import('../../../src/render/pictures')>();
+  const all = ['idle', 'work', 'hurt', 'site0', 'site1', 'site2', 'site3'];
+  const cells = (what: string, states: string[]) =>
+    Object.fromEntries(states.map((state) => [`${what}-${state}`, [1, 1, 0, 0, 100, 100]]));
+  const look = (states: string[]) => ({
+    b: Object.fromEntries(states.map((state) => [state, [-10, -64, 300, 330]])),
+    low: { ...cells('shade', ['idle', 'work']), ...cells('flood', ['idle']) },
+    low2: { ...cells('shade', states.slice(2)), ...cells('flood', states.slice(2)) },
+    smoke: [[1, 1.2, 0.4, 0.5]],
+    v: '1',
+  });
+  const drawing = { ppt: 128, small: 40, variants: 1, levels: [], facings: [], steps: [] };
+  const list = {
+    granary: { ...drawing, w: 3, h: 3, looks: { '': look(all) } },
+    fishery: { ...drawing, w: 2, h: 2, looks: { '': look(all) } },
+    pyramid: { ...drawing, w: 9, h: 9, steps: [0, 4], looks: { s00: look(['idle']), s01: look(['idle']) } },
+  };
+  return { ...real, PICTURES: list };
+});
+
+import { CONTENT } from '../../../src/content';
+import { createMap } from '../../../src/core/map';
+import { makeBuilding } from '../../../src/core/state';
+import type { Building, BuildingId, GameState, SimContext } from '../../../src/core/types';
+import { makeViewport } from '../../../src/render/camera';
+import { BuildingLayer, type BuildingParts } from '../../../src/render/scene/buildings';
+import { SpritePool } from '../../../src/render/scene/pool';
+import type { Photo } from '../../../src/render/scene/textures';
+import type { Frame } from '../../../src/render/scene/town';
+import { RISE_MS } from '../../../src/render/scene/wet';
+import { TILE } from '../../../src/render/types';
+
+const W = 24;
+
+/** A photograph with a name, so that a test can see which one lies where. */
+function photo(name: string): Photo {
+  const texture = new Texture();
+  texture.label = name;
+  const cell = (part: string) => {
+    const t = new Texture();
+    t.label = `${name}#${part}`;
+    return t;
+  };
+  return { texture, cell, destroy: () => {} } as unknown as Photo;
+}
+
+/** The parts of the scene as far as the buildings need them, and what was asked of them. */
+function stage() {
+  const here = new Map<string, Photo>();
+  const asked: string[] = [];
+  const smoke: { strength: number }[] = [];
+  const drawings: string[] = [];
+  const wet: string[] = [];
+  const pictures = {
+    want: (address: string) => {
+      asked.push(address);
+      return here.get(address) ?? null;
+    },
+    have: (address: string) => here.get(address) ?? null,
+  };
+  const drawn = (label: string) => {
+    const texture = new Texture();
+    texture.label = label;
+    return { texture, px: 64, ox: 32, oy: 64, asked: 64, bytes: 0, used: 0 };
+  };
+  const parts = {
+    photos: pictures,
+    standIns: {
+      building: (desc: { type: string }) => {
+        drawings.push(desc.type);
+        return drawn(`old ${desc.type}`);
+      },
+    },
+    wet: {
+      get: (key: string) => {
+        wet.push(key);
+        const texture = new Texture();
+        texture.label = `wet ${key}`;
+        return { texture, x: 0, y: 0, bytes: 0, used: 0 };
+      },
+    },
+    town: { pictureIndex: () => 0 },
+    standing: new SpritePool(),
+    shadows: { pool: new SpritePool() },
+    smoke: {
+      add: (_x: number, _y: number, _px: number, _at: unknown, _own: number, strength: number) =>
+        smoke.push({ strength }),
+    },
+  };
+  return {
+    parts,
+    layer: new BuildingLayer(parts as unknown as BuildingParts),
+    asked,
+    smoke,
+    drawings,
+    wet,
+    /** The files that have arrived, without the mark of their contents. */
+    arrive(...names: string[]) {
+      for (const name of names) here.set(`${name}.webp?v=1`, photo(name));
+    },
+    /** What lies in a layer, back to front: names and how strongly. */
+    lying: (pool: SpritePool) =>
+      pool.node.children
+        .filter((x) => x.visible)
+        .map((x) => {
+          const sprite = x as unknown as { texture: Texture; alpha: number };
+          return `${sprite.texture.label}${sprite.alpha < 1 ? ` ${sprite.alpha.toFixed(2)}` : ''}`;
+        }),
+  };
+}
+
+const map = createMap(W, W);
+const ctx = { content: CONTENT, mission: null } as unknown as SimContext;
+
+beforeEach(() => {
+  map.water.fill(0);
+  map.rev++;
+});
+
+const finished = (type: BuildingId, more: Partial<Building> = {}): Building => ({
+  ...makeBuilding(CONTENT, 1, type, 2, 4),
+  built: 1,
+  ...more,
+});
+
+function flood(b: Building): void {
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) map.water[y * W + x] = 1;
+}
+
+function frame(b: Building, now = 0, more: Partial<{ left: number; still: boolean }> = {}): Frame {
+  return {
+    s: { map, buildings: [b], day: 0, labour: { worksHands: 4 } } as unknown as GameState,
+    ctx,
+    o: { reducedMotion: more.still ?? false } as Frame['o'],
+    vp: makeViewport(800, 800, 1),
+    view: { tilePx: TILE, left: more.left ?? 0, top: 0 },
+    tiles: { x0: 0, y0: 0, x1: W, y1: W },
+    now,
+    number: 1,
+  };
+}
+
+/** Puts one building into the scene, as one frame does. */
+function show(t: ReturnType<typeof stage>, b: Building, f = frame(b)) {
+  const { standing, shadows } = t.parts;
+  t.smoke.length = 0;
+  t.drawings.length = 0;
+  standing.begin();
+  shadows.pool.begin();
+  t.layer.begin(f);
+  t.layer.put(b);
+  t.layer.end();
+  standing.end();
+  shadows.pool.end();
+  return { standing: t.lying(standing), shadows: t.lying(shadows.pool) };
+}
+
+describe('a building with photographs', () => {
+  it('is shown by its old drawing, without a gap, until the photograph is there', () => {
+    const t = stage();
+    expect(show(t, finished('granary')).standing).toEqual(['old granary']);
+    expect(t.asked).toContain('granary.webp?v=1');
+    expect(t.asked).toContain('granary-low.webp?v=1');
+    t.arrive('granary', 'granary-low');
+    expect(show(t, finished('granary'))).toEqual({
+      standing: ['granary'],
+      shadows: ['granary-low#shade-idle'],
+    });
+    expect([t.layer.photographed, t.layer.drawn]).toEqual([1, 0]);
+  });
+
+  it('has its work laid over it, its working shadow and its smoke only while it is busy', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low', 'granary-work');
+    const busy = show(t, finished('granary', { active: true }));
+    expect(busy.standing).toEqual(['granary', 'granary-work']);
+    expect(busy.shadows).toEqual(['granary-low#shade-work']);
+    expect(t.smoke).toEqual([{ strength: 1 }]);
+    expect(show(t, finished('granary', { active: false })).standing).toEqual(['granary']);
+    expect(t.smoke).toEqual([]);
+  });
+
+  it('is shown damaged, and whole for as long as that picture is on its way', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low');
+    const hurt = finished('granary', { hp: 40 });
+    expect(show(t, hurt).standing).toEqual(['granary']);
+    t.arrive('granary-hurt', 'granary-low2');
+    expect(show(t, hurt)).toEqual({ standing: ['granary-hurt'], shadows: ['granary-low2#shade-hurt'] });
+    expect(t.smoke).toEqual([]);
+  });
+
+  it('is shown at its step while it is being built', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-site0', 'granary-site2', 'granary-low2');
+    expect(show(t, finished('granary', { built: 0.1 })).standing).toEqual(['granary-site0']);
+    expect(show(t, finished('granary', { built: 0.6 })).standing).toEqual(['granary-site2']);
+  });
+
+  it('stands on whole pixels of the screen, so that its picture stays sharp', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low');
+    const f = frame(finished('granary'), 0, { left: 13 });
+    show(t, finished('granary'), f);
+    const [sprite] = t.parts.standing.node.children;
+    expect(sprite?.x).toBeCloseTo(Math.round(sprite?.x ?? 0.5), 6);
+    expect(sprite?.y).toBeCloseTo(Math.round(sprite?.y ?? 0.5), 6);
+  });
+
+  it('is left out when neither it nor its shadow can be seen', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low');
+    const b = finished('granary');
+    expect(show(t, b, frame(b, 0, { left: 4000 })).standing).toEqual([]);
+    expect(show(t, b, frame(b, 0, { left: -4000 })).standing).toEqual([]);
+  });
+});
+
+describe('a building in the flood', () => {
+  const NOW = 10_000;
+
+  /** Shows a building dry, then lets the water come, and answers how it is shown a while later. */
+  function rise(t: ReturnType<typeof stage>, b: Building, after: number, still = false) {
+    show(t, b, frame(b, NOW, { still }));
+    flood(b);
+    show(t, b, frame(b, NOW + 1, { still }));
+    return show(t, b, frame(b, NOW + 1 + after, { still }));
+  }
+
+  it('loses the strip under water, which climbs the walls within a second', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low');
+    const b = finished('granary');
+    expect(rise(t, b, RISE_MS / 2).standing).toEqual(['wet granary.webp?v=1', 'granary 0.50']);
+    expect(t.layer.fading).toBe(true);
+    expect(show(t, b, frame(b, NOW + 5 * RISE_MS)).standing).toEqual(['wet granary.webp?v=1']);
+    expect(t.layer.fading).toBe(false);
+  });
+
+  it('changes at once when motion is reduced', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low');
+    expect(rise(t, finished('granary'), 0, true).standing).toEqual(['wet granary.webp?v=1']);
+  });
+
+  it('has nobody at work in the water and no fire, except where work belongs at the water', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low', 'granary-work', 'fishery', 'fishery-low', 'fishery-work');
+    const granary = rise(t, finished('granary', { active: true }), 2 * RISE_MS);
+    expect(granary.standing).toEqual(['wet granary.webp?v=1']);
+    expect(granary.shadows).toEqual(['granary-low#shade-idle']);
+    expect(t.smoke.filter((x) => x.strength > 0)).toEqual([]);
+    map.water.fill(0);
+    const fishery = rise(t, finished('fishery', { active: true, id: 2 }), 2 * RISE_MS);
+    expect(fishery.standing).toEqual(['wet fishery.webp?v=1+']);
+    expect(t.smoke).toEqual([{ strength: 1 }]);
+  });
+});
+
+describe('a great work', () => {
+  it('is shown by the step it has reached, and covered with mud at the foot when it is damaged', () => {
+    const t = stage();
+    t.arrive('pyramid-s00', 'pyramid-s00-low', 'pyramid-s01', 'pyramid-s01-low');
+    const work = finished('pyramid', { stage: 0, built: 0 });
+    expect(show(t, work).standing).toEqual(['pyramid-s00']);
+    const mud = show(t, { ...work, hp: 45 }).standing;
+    expect(mud).toEqual(['pyramid-s00', 'pyramid-s00-low#flood-idle 0.50']);
+    expect(show(t, { ...work, hp: 10 }).standing).toEqual(['pyramid-s00', 'pyramid-s00-low#flood-idle 0.80']);
+  });
+});
+
+describe('a building without photographs', () => {
+  it('is always shown by its old drawing', () => {
+    const t = stage();
+    expect(show(t, finished('temple'))).toEqual({ standing: ['old temple'], shadows: [] });
+    expect([t.layer.photographed, t.layer.drawn]).toEqual([0, 1]);
+    expect(t.asked).toEqual([]);
+  });
+});

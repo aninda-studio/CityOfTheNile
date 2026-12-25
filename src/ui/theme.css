@@ -521,14 +521,48 @@ button:disabled {
   background: var(--night);
 }
 
-.map-canvas {
+/*
+  The map lies on two canvases. The renderer puts the lower one in itself: the scene, drawn by the graphics
+  chip. The upper one is clear above it and holds the marks; it takes all touches. The veil lies over both
+  until the pictures of the town are there.
+*/
+.map-canvas,
+.map-scene,
+.map-veil {
   position: absolute;
   top: 0;
   left: 0;
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.map-canvas {
   touch-action: none;
+}
+
+.map-scene,
+.map-veil {
+  pointer-events: none;
+}
+
+.map-veil {
+  background: var(--night);
+  transition: opacity 0.35s ease-out;
+}
+
+.map-veil.is-lifted {
+  opacity: 0;
+}
+
+html.reduced-motion .map-veil {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-veil {
+    transition: none;
+  }
 }
 
 /* The bars lie over the map. Only their own parts take touches; between them the map does. */

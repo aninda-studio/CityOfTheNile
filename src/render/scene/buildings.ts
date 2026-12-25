@@ -1,0 +1,303 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The buildings of the scene: each is shown by its photograph (what stands, what is laid over it while
+// people work there, its shadow, its smoke, the strip under flood water), or by the old drawing while
+// there is no photograph or it is still on its way. Which photograph is decided in src/render/pictures.ts.
+import { type BuildingSprite, buildingHeight } from '../../art';
+import { seasonOf } from '../../core/calendar';
+import { standsInFlood } from '../../core/map';
+import type { Building, Season } from '../../core/types';
+import {
+  type Cell,
+  filesNow,
+  isBusy,
+  type LookFiles,
+  lookOf,
+  PICTURES,
+  type PictureState,
+  type PictureStore,
+  pictureName,
+  type SmokePoint,
+  stateOf,
+} from '../pictures';
+import { damageStep, describeBuilding } from '../sprites';
+import { blankSprite } from './flat';
+import type { SpritePool } from './pool';
+import type { Shadows } from './shadows';
+import type { Smoke } from './smoke';
+import type { StandIns } from './stand-ins';
+import type { Photo } from './textures';
+import { type Frame, standsInWater, type Town } from './town';
+import { type Flood, noteFlood, type WetPictures, wetness } from './wet';
+
+/** The names of the small pictures on a look's sheets, by the state they belong to. */
+const nameEach = (what: string): Record<PictureState, string> => ({
+  idle: `${what}-idle`,
+  work: `${what}-work`,
+  hurt: `${what}-hurt`,
+  site0: `${what}-site0`,
+  site1: `${what}-site1`,
+  site2: `${what}-site2`,
+  site3: `${what}-site3`,
+});
+const SHADE = nameEach('shade');
+const STRIP = nameEach('flood');
+
+/** How strongly mud covers the foot of a great work that is damaged, and of one that is nearly lost. */
+const MUD: readonly number[] = [0, 0.5, 0.8];
+
+/** Tiles of smoke above a building that may still be in view when the building itself is not. */
+const SMOKE_REACH = 3;
+
+/** What is remembered of a building from frame to frame: its look, while nothing that decides it has changed. */
+interface Known {
+  rev: number;
+  level: number | undefined;
+  stage: number | undefined;
+  timer: number | undefined;
+  built: number;
+  files: LookFiles | null;
+  flood: Flood | undefined;
+  /** The frame it was last drawn in. */
+  seen: number;
+}
+
+export interface BuildingParts {
+  photos: PictureStore<ImageBitmap, Photo>;
+  standIns: StandIns;
+  wet: WetPictures;
+  town: Town;
+  standing: SpritePool;
+  shadows: Shadows;
+  smoke: Smoke;
+}
+
+export class BuildingLayer {
+  /** True when a building is shown between dry and wet. */
+  fading = false;
+  /** Buildings shown by their photographs, and by old drawings, in this frame. */
+  photographed = 0;
+  drawn = 0;
+
+  private readonly known = new Map<number, Known>();
+  private readonly desc: BuildingSprite = blankSprite();
+  private season: Season = 0;
+  private f: Frame | null = null;
+
+  constructor(private readonly p: BuildingParts) {}
+
+  begin(f: Frame): void {
+    this.f = f;
+    this.season = seasonOf(f.s.day);
+    this.fading = false;
+    this.photographed = 0;
+    this.drawn = 0;
+  }
+
+  /** Puts a building down in front of all that was put down before it. */
+  put(b: Building): void {
+    const { f } = this;
+    if (!f) return;
+    const x = b.x * f.view.tilePx - f.view.left;
+    const y = b.y * f.view.tilePx - f.view.top;
+    const known = this.remember(f, b);
+    const wet = noteFlood(known.flood, standsInWater(f.s.map, b), f.now);
+    known.flood = wet;
+    if (known.files && this.putPhoto(f, b, known.files, wet, x, y)) return;
+    this.putDrawing(f, b, wet, x, y);
+  }
+
+  /** Forgets buildings that are gone, now and then. */
+  end(): void {
+    const { f } = this;
+    if (!f || this.known.size <= f.s.buildings.length * 2 + 64) return;
+    const live = new Set(f.s.buildings.map((b) => b.id));
+    for (const id of this.known.keys()) if (!live.has(id)) this.known.delete(id);
+  }
+
+  /** Forgets every building: another game is shown. */
+  reset(): void {
+    this.known.clear();
+  }
+
+  // ------------------------------------------------------------------ the look
+
+  private remember(f: Frame, b: Building): Known {
+    const { map } = f.s;
+    let k = this.known.get(b.id);
+    if (!k) {
+      k = {
+        rev: -1,
+        level: undefined,
+        stage: undefined,
+        timer: undefined,
+        built: -1,
+        files: null,
+        flood: undefined,
+        seen: 0,
+      };
+      this.known.set(b.id, k);
+    }
+    const same =
+      k.rev === map.rev &&
+      k.built === b.built &&
+      k.level === b.level &&
+      k.stage === b.stage &&
+      k.timer === b.timer;
+    if (!same) {
+      k.files = lookOf(PICTURES, pictureName(PICTURES, b.type, f.ctx.mission), b, map);
+      k.rev = map.rev;
+      k.built = b.built;
+      k.level = b.level;
+      k.stage = b.stage;
+      k.timer = b.timer;
+    }
+    k.seen = f.number;
+    return k;
+  }
+
+  // ------------------------------------------------------------------ by photograph
+
+  /** Shows a building by its photograph. False when that is not here yet, and the old drawing has to stand in. */
+  private putPhoto(f: Frame, b: Building, files: LookFiles, flood: Flood, x: number, y: number): boolean {
+    const { photos } = this.p;
+    const { look } = files;
+    const wanted = stateOf(b, look);
+    if (!this.inView(f, files, wanted, x, y)) return true;
+    let state = wanted;
+    let body = photos.want(files.body[wanted] ?? '');
+    if (!body && wanted !== 'idle') {
+      // Better the same building whole for a moment than a drawing.
+      state = 'idle';
+      body = photos.have(files.body.idle ?? '');
+    }
+    const sheet = state === 'idle' ? files.low : files.low2;
+    const low = sheet ? photos.want(sheet) : null;
+    if (!body) {
+      for (const address of filesNow(files, wanted)) photos.want(address);
+      return false;
+    }
+    const busy = state === 'idle' && isBusy(b, f.s.labour.worksHands);
+    const work = busy && files.body.work ? photos.want(files.body.work) : null;
+    const cells = state === 'idle' ? look.low : look.low2;
+    const share = cells?.[STRIP[state]] && low ? wetness(flood, f.now, f.o.reducedMotion) : 0;
+    // Nobody grinds grain in a flooded yard, and no fire burns there; at the water's edge work goes on.
+    const goesOn = share === 0 || standsInFlood(f.ctx.content.buildings[b.type]);
+    const own: Shown = { body, work, low, cells, state, share, goesOn };
+    this.putShadow(files, own, x, y, f.view.tilePx);
+    this.putBody(f, b, files, own, x, y);
+    if (busy) this.putSmoke(b, look.smoke, goesOn ? 1 : 1 - share, x, y, f.view.tilePx);
+    this.photographed++;
+    return true;
+  }
+
+  private putSmoke(
+    b: Building,
+    points: readonly SmokePoint[],
+    strength: number,
+    x: number,
+    y: number,
+    tilePx: number,
+  ): void {
+    for (const at of points) this.p.smoke.add(x, y, tilePx, at, b.id * 3 + at[0], strength);
+  }
+
+  private putShadow(files: LookFiles, own: Shown, x: number, y: number, tilePx: number): void {
+    const peopled = own.work !== null && (own.goesOn || own.share < 0.5);
+    const name = peopled && own.cells?.[SHADE.work] ? SHADE.work : SHADE[own.state];
+    const cell = own.cells?.[name];
+    if (!cell || !own.low) return;
+    const k = tilePx / files.drawing.small;
+    this.p.shadows.pool.put(own.low.cell(name, cell), x + cell[2] * k, y + cell[3] * k, k);
+  }
+
+  private putBody(f: Frame, b: Building, files: LookFiles, own: Shown, x: number, y: number): void {
+    const { standing } = this.p;
+    const { state, work, cells, low, share } = own;
+    const box = files.look.b[state];
+    if (!box) return;
+    const k = f.view.tilePx / files.drawing.ppt;
+    // The whole building is moved by less than a pixel, so that its picture falls on the screen's pixels.
+    const cx = x + Math.round(box[0] * k) - box[0] * k;
+    const cy = y + Math.round(box[1] * k) - box[1] * k;
+    const cell = cells?.[STRIP[state]];
+    if (share > 0 && cell && low) {
+      const wet = this.wetPicture(files, own, cell);
+      standing.put(wet.texture, cx + wet.x * k, cy + wet.y * k, k);
+    }
+    if (share < 1) {
+      if (share > 0) this.fading = true;
+      standing.put(own.body.texture, cx + box[0] * k, cy + box[1] * k, k).alpha = 1 - share;
+      const over = files.look.b.work;
+      if (work && over) standing.put(work.texture, cx + over[0] * k, cy + over[1] * k, k).alpha = 1 - share;
+    }
+    const mud = b.stage !== undefined && share === 0 ? (MUD[damageStep(b.hp)] ?? 0) : 0;
+    if (mud > 0 && cell && low) {
+      const s = f.view.tilePx / files.drawing.small;
+      standing.put(low.cell(STRIP[state], cell), cx + cell[2] * s, cy + cell[3] * s, s).alpha = mud;
+    }
+  }
+
+  private wetPicture(files: LookFiles, own: Shown, cell: Cell) {
+    const { look, drawing, body } = files;
+    const { state, low } = own;
+    const work = own.goesOn ? own.work : null;
+    const key = `${body[state]}${work ? '+' : ''}`;
+    return this.p.wet.get(key, () => ({
+      body: own.body.texture,
+      bodyBox: look.b[state] ?? [0, 0, 1, 1],
+      work: work?.texture ?? null,
+      workBox: look.b.work,
+      strip: (low as Photo).cell(STRIP[state], cell),
+      stripCell: cell,
+      stripScale: drawing.ppt / drawing.small,
+    }));
+  }
+
+  /** Whether any of a look, its shadow or its smoke is on the screen. */
+  private inView(f: Frame, files: LookFiles, state: PictureState, x: number, y: number): boolean {
+    const { look, drawing } = files;
+    const { vp, view } = f;
+    const body = look.b[state];
+    const cells = state === 'idle' ? look.low : look.low2;
+    const shade = cells?.[SHADE[state]];
+    const over = (left: number, top: number, w: number, h: number, k: number): boolean =>
+      x + left * k < vp.pxW && y + top * k < vp.pxH && x + (left + w) * k > 0 && y + (top + h) * k > 0;
+    const k = view.tilePx / drawing.ppt;
+    if (body && over(body[0], body[1], body[2], body[3], k)) return true;
+    if (shade && over(shade[2], shade[3], shade[4], shade[5], view.tilePx / drawing.small)) return true;
+    return look.smoke.length > 0 && over(0, -SMOKE_REACH, drawing.w + 1, SMOKE_REACH, view.tilePx);
+  }
+
+  // ------------------------------------------------------------------ by the old drawing
+
+  private putDrawing(f: Frame, b: Building, flood: Flood, x: number, y: number): void {
+    const px = f.view.tilePx;
+    const above = buildingHeight(b.type, b.level ?? 0) + 1;
+    if (
+      y - above * px >= f.vp.pxH ||
+      x - px >= f.vp.pxW ||
+      x + (b.w + 1) * px <= 0 ||
+      y + (b.h + 1) * px <= 0
+    )
+      return;
+    const key = describeBuilding(this.desc, b, this.p.town.pictureIndex(b.type), this.season, flood.wet);
+    const d = this.p.standIns.building(this.desc, key);
+    const k = px / d.px;
+    this.p.standing.put(d.texture, Math.round(x - d.ox * k), Math.round(y - d.oy * k), k);
+    this.drawn++;
+  }
+}
+
+/** The photographs a building is shown by in this frame. */
+interface Shown {
+  body: Photo;
+  work: Photo | null;
+  low: Photo | null;
+  cells: Readonly<Record<string, Cell>> | undefined;
+  state: PictureState;
+  /** How far flood water has climbed: 0 dry, 1 wet. */
+  share: number;
+  /** Whether people work on in the water. */
+  goesOn: boolean;
+}

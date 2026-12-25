@@ -5,7 +5,7 @@ import math
 from . import stage
 from .shapes import box, lathe, mesh, prism, rod, sheet, tube
 
-__all__ = ['walls', 'block', 'doorway', 'window', 'awning', 'reed_roof', 'pole_shade', 'stair', 'ladder', 'column', 'cornice',
+__all__ = ['reeds', 'walls', 'block', 'doorway', 'window', 'awning', 'reed_roof', 'pole_shade', 'stair', 'ladder', 'column', 'cornice',
            'pylon', 'mast', 'niches', 'low_wall', 'court', 'fence', 'vault', 'silo', 'pool', 'bed', 'slab', 'beam_ends', 'rubble',
            'bricks', 'cut_stone', 'stakes']
 
@@ -57,6 +57,7 @@ def block(x, y, w, d, h, m='limestone', lean=0.0, z=0.0, bevel=0.012):
 
 def doorway(x, y, w, h, frame='wood', z=0.0, shut=None, leaf='woodup', deep=0.02):
     """An opening in a south wall whose face is at y. Dark inside while people work, a plank door when not."""
+    stage.door(x + w / 2, y, z)
     if frame:
         box(x - 0.032, y - 0.03, 0.036, 0.065, h + 0.01, frame, z=z, bevel=0.005)
         box(x + w - 0.004, y - 0.03, 0.036, 0.065, h + 0.01, frame, z=z, bevel=0.005)
@@ -77,17 +78,53 @@ def window(x, y, z, w=0.085, h=0.055, frame=None):
     box(x, y - 0.02, w, 0.038 if frame else 0.034, h, 'dark', z=z, bevel=0)
 
 
-def reed_roof(x, y, w, d, z, m='reed', step=0.032, ragged=0.02, slope=0.0, thick=0.014):
-    """A roof of bundled reeds laid north to south. `slope`: how much lower its south edge is."""
+def reeds(points, m='reed', thick=0.006, seed='reeds', across=None):
+    """A layer of loose stems between pairs of points [(start, end), ...]: one object, every stem its own bend
+    and thickness. `across`: material of nothing but the cords that tie them, given as (from, to) pairs."""
+    if not stage.wanted():
+        return None
+    chance = stage.rng(seed)
+    verts, faces = [], []
+    for a, b in points:
+        n, r = len(verts), thick * chance.uniform(0.7, 1.25)
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        length = math.hypot(dx, dy) or 1
+        ox, oy = -dy / length * r, dx / length * r
+        bow = chance.uniform(-0.4, 0.4) * r + chance.uniform(0, 1.2) * r
+        for t in (0.0, 0.35, 0.7, 1.0):
+            k = bow * math.sin(math.pi * t)
+            rr = 1 - 0.45 * t
+            px, py, pz = a[0] + dx * t + ox * k / r, a[1] + dy * t + oy * k / r, a[2] + (b[2] - a[2]) * t + abs(k) * 0.4
+            verts += [(px + ox * rr, py + oy * rr, pz), (px, py, pz + 1.5 * r * rr), (px - ox * rr, py - oy * rr, pz)]
+        for i in range(3):
+            q = n + i * 3
+            faces += [(q, q + 1, q + 4, q + 3), (q + 1, q + 2, q + 5, q + 4)]
+        faces += [(n, n + 2, n + 1), (n + 9, n + 10, n + 11)]
+    return mesh(verts, faces, m, name='reeds')
+
+
+def reed_roof(x, y, w, d, z, m='reed', step=0.011, ragged=0.035, slope=0.0, thick=0.014):
+    """A roof of loose reeds or palm ribs laid north to south, tied down with cord, darker old ones among the
+    pale. `slope`: how much lower its south edge is."""
     chance = stage.rng(f'reeds{x:.2f}{y:.2f}')
-    n = max(2, round(w / step))
-    for i in range(n):
-        x0 = x + w * i / n
-        a, b = chance.uniform(-ragged, ragged), chance.uniform(-ragged, ragged)
-        lift = chance.uniform(0, thick * 0.5)
-        pts = [(x0, y + a, z + lift), (x0 + w / n * 0.94, y + a, z + lift), (x0 + w / n * 0.94, y + d + b, z + lift - slope), (x0, y + d + b, z + lift - slope)]
-        pts += [(px, py, pz + thick) for px, py, pz in pts]
-        mesh(pts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m, 0.004)
+    box(x + 0.01, y + 0.012, w - 0.02, d - 0.024, 0.006, 'muddark', z=z - slope * 0.5, bevel=0) if slope == 0 else None
+    old, new = [], []
+    n = max(4, round(w / step))
+    for layer in (0, 1):
+        for i in range(n):
+            px = x + w * (i + chance.uniform(-0.6, 0.6)) / n
+            skew = chance.gauss(0, 0.012)
+            a, b = y - chance.uniform(-0.6, 1) * ragged, y + d + chance.uniform(-0.6, 1) * ragged
+            up = z + 0.004 + layer * 0.008 + chance.uniform(0, 0.005)
+            stem = ((px, a, up), (px + skew, b, up - slope))
+            if chance.random() < 0.5:
+                stem = stem[::-1]
+            (old if chance.random() < 0.3 else new).append(stem)
+    reeds(new, m, seed=f'new{x:.2f}{y:.2f}')
+    reeds(old, 'thatch', seed=f'old{x:.2f}{y:.2f}')
+    for t in (0.18, 0.5, 0.82):
+        cy, cz = y + d * t, z + 0.026 - slope * t
+        tube([(x - 0.012 + (w + 0.024) * k / 6, cy + chance.uniform(-0.004, 0.004), cz + chance.uniform(-0.002, 0.003)) for k in range(7)], 0.0042, 'rope', n=5)
 
 
 def pole_shade(x, y, w, d, h, z=0.0, m='reed', slope=0.0, post=0.016, over=0.05, middle=False):
@@ -263,23 +300,49 @@ def court(x, y, w, d, h=0.17, m='mud', gate=None, thick=0.07, cap=None, sides='w
         low_wall(x + w - thick, y + thick * 0.9, thick, d - thick * 1.8, h, m, cap)
     if 's' in sides:
         if gate:
+            stage.door(x + gate[0] + gate[1] / 2, y + d - thick / 2)
             low_wall(x, y + d - thick, gate[0], thick, h, m, cap)
             low_wall(x + gate[0] + gate[1], y + d - thick, w - gate[0] - gate[1], thick, h, m, cap)
         else:
             low_wall(x, y + d - thick, w, thick, h, m, cap)
 
 
-def fence(points, h=0.17, m='reedx', post=0.012, step=0.12):
-    """A fence of stakes and reed hurdles along ground points [(x, y), ...]."""
+def fence(points, h=0.17, m='reedx', post=0.011, step=0.16):
+    """A fence of reeds standing side by side, tied to rails, along ground points [(x, y), ...]."""
     chance = stage.rng(f'fence{points[0]}')
+    upright = {'reedx': 'thatch', 'reed': 'thatch'}.get(m, m)
     for (x0, y0), (x1, y1) in zip(points, points[1:]):
         length = math.hypot(x1 - x0, y1 - y0)
+        at = lambda t, off=0.0: (x0 + (x1 - x0) * t + off, y0 + (y1 - y0) * t)  # noqa: E731
         n = max(1, round(length / step))
         for i in range(n + 1):
-            t = i / n
-            rod((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0), (x0 + (x1 - x0) * t + chance.uniform(-.008, .008), y0 + (y1 - y0) * t, h + chance.uniform(0, 0.03)), post, 'woodup')
-        for z in (h * 0.35, h * 0.62, h * 0.88):
-            rod((x0, y0 + 0.006, z + chance.uniform(-.006, .006)), (x1, y1 + 0.006, z + chance.uniform(-.006, .006)), 0.012, m)
+            px, py = at(i / n)
+            rod((px, py, 0), (px + chance.uniform(-.008, .008), py, h + chance.uniform(0, 0.03)), post, 'woodup')
+        stems = []
+        count = max(3, round(length / 0.0125))
+        for i in range(count):
+            px, py = at((i + chance.uniform(-0.4, 0.4)) / count)
+            stems.append(((px, py + 0.004, 0), (px + chance.gauss(0, 0.007), py + 0.004, h * chance.uniform(0.86, 1.14))))
+        _standing(stems, upright, f'fence{x0:.2f}{y0:.2f}{x1:.2f}')
+        for z in (h * 0.3, h * 0.72):
+            rod((x0, y0 + 0.012, z + chance.uniform(-.006, .006)), (x1, y1 + 0.012, z + chance.uniform(-.006, .006)), 0.006, 'rope')
+
+
+def _standing(stems, m, seed):
+    """Upright stems as three-sided spikes, one object."""
+    if not stage.wanted():
+        return
+    chance = stage.rng(seed)
+    verts, faces = [], []
+    for a, b in stems:
+        n, r = len(verts), 0.0055 * chance.uniform(0.7, 1.3)
+        turn = chance.uniform(0, 2)
+        for p, rr in ((a, r), (b, r * 0.55)):
+            for k in range(3):
+                t = turn + k * 2.094
+                verts.append((p[0] + rr * math.cos(t), p[1] + rr * math.sin(t), p[2]))
+        faces += [(n, n + 1, n + 4, n + 3), (n + 1, n + 2, n + 5, n + 4), (n + 2, n, n + 3, n + 5), (n + 3, n + 4, n + 5)]
+    mesh(verts, faces, m, name='stems')
 
 
 def vault(x, y, w, d, h, side=0.18, m='mudplain', front='mud', door=None, rings=0):

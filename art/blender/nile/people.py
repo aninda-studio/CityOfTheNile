@@ -127,7 +127,7 @@ def _pose(pose, phase, holds):
     return hips, lean, feet, knees, hands
 
 
-def person(x, y, pose='stand', face='e', skin=None, woman=False, wear=None, hair=None, holds=None, size=1.0, z=0.0, phase=0.0, sash=None, cloth='linen'):
+def person(x, y, pose='stand', face='e', skin=None, woman=False, wear=None, hair=None, holds=None, size=1.0, z=0.0, phase=0.0, sash=None, cloth='linen', who=None):
     """A figure with its feet at (x, y).
 
     pose   stand, walk (use phase 0..1), reach (arms forward), up (arms raised), bend (stooping to the ground),
@@ -138,6 +138,7 @@ def person(x, y, pose='stand', face='e', skin=None, woman=False, wear=None, hair
     wear   'kilt' (men, by default), 'long' (long kilt of an official), 'dress' (women, by default), 'loin', 'priest' (long robe, shaven), 'none' (small children)
     hair   'short', 'wig', 'long' (women, by default), 'none', 'cloth' (head cloth)
     holds  'basket', 'jar', 'hoe', 'sickle', 'staff', 'adze', 'scroll', 'bricks', 'tray', 'net', 'reeds', 'sack', 'grain'
+    who    kind of person for the living figure that will stand here (living-town.md); found from the dress if left out
     """
     if not stage.wanted():
         return
@@ -145,7 +146,12 @@ def person(x, y, pose='stand', face='e', skin=None, woman=False, wear=None, hair
     tone = skin if isinstance(skin, str) else f'skin{chance.randrange(4) if skin is None else skin}'
     wear = wear or ('dress' if woman else 'kilt')
     hair = hair or ('long' if woman else ('none' if wear == 'priest' else 'short'))
-    angle = math.radians({'e': 0, 's': 90, 'w': 180, 'n': 270}.get(face, face if isinstance(face, (int, float)) else 0))
+    turn = {'e': 0, 's': 90, 'w': 180, 'n': 270}.get(face, face if isinstance(face, (int, float)) else 0)
+    if who is None:
+        who = ('lady' if hair == 'wig' else 'girl' if size < 0.8 else 'woman') if woman else 'boy' if size < 0.8 else {'loin': 'worker', 'long': 'official', 'priest': 'priest'}.get(wear, 'man')
+    if stage.place(x, y, z, turn, pose, who, holds):
+        return
+    angle = math.radians(turn)
     b = Figure(x, y, z, angle, size * (0.94 if woman else 1.0))
 
     (hx, hz), lean, feet, knees, hands = _pose(pose, phase, holds)

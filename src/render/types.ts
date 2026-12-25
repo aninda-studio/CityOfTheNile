@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Contract between the map renderer (src/render, src/art) and the app (src/app, src/ui, src/input).
-import type { BuildingId, GameState, PaintTool, PlacementCheck, ReachId, SimContext } from '../core/types';
+import type {
+  BuildingId,
+  Content,
+  GameState,
+  PaintTool,
+  PlacementCheck,
+  ReachId,
+  SimContext,
+} from '../core/types';
 
 /** World units are pixels at zoom 1. A tile is TILE by TILE world pixels; tile (x, y) starts at (x * TILE, y * TILE). */
 export const TILE = 32;
@@ -44,6 +52,13 @@ export interface MapRenderer {
   /** Call when the canvas's CSS size or the device pixel ratio changes. */
   resize(cssWidth: number, cssHeight: number, dpr: number): void;
   render(s: GameState, ctx: SimContext, o: RenderOptions): void;
+  /**
+   * Fetches the pictures of all that stands on a map, and then those of all that the player may build
+   * there. The promise is kept when the map can be shown as it should look; it never breaks, and it is
+   * kept at once where the map is drawn without pictures. Do not wait for it longer than a few seconds:
+   * the map can be shown without, old drawings then stand in.
+   */
+  prepare(s: GameState, content: Content): Promise<void>;
   /** Tile under a point given in CSS pixels relative to the canvas; may lie off the map. */
   tileAt(sx: number, sy: number): { x: number; y: number };
   /** Centre of a tile in CSS pixels relative to the canvas. */

@@ -6,6 +6,15 @@ import { defineConfig, devices } from '@playwright/test';
 const localChromium = process.env.PW_CHROMIUM_PATH ?? '/opt/pw-browsers/chromium';
 const executablePath = existsSync(localChromium) ? localChromium : undefined;
 
+// The usual run is Chromium as on a phone. With ENGINES=1 it is tests/e2e/engines.spec.ts alone, in the
+// engines of Safari, Firefox and Chrome (`npx playwright install webkit firefox` fetches the first two).
+const ENGINES = 'engines.spec.ts';
+const engines = [
+  { name: 'safari-iphone', use: { ...devices['iPhone 15 landscape'], launchOptions: {} } },
+  { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: {} } },
+  { name: 'chrome', use: { ...devices['Desktop Chrome'] } },
+];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
@@ -21,17 +30,21 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     launchOptions: { executablePath },
   },
-  projects: [
-    {
-      // A mid-range Android phone held sideways.
-      name: 'phone-landscape',
-      use: { ...devices['Pixel 7 landscape'] },
-    },
-    {
-      name: 'phone-portrait',
-      use: { ...devices['Pixel 7'] },
-    },
-  ],
+  testMatch: process.env.ENGINES ? ENGINES : undefined,
+  testIgnore: process.env.ENGINES ? undefined : ENGINES,
+  projects: process.env.ENGINES
+    ? engines
+    : [
+        {
+          // A mid-range Android phone held sideways.
+          name: 'phone-landscape',
+          use: { ...devices['Pixel 7 landscape'] },
+        },
+        {
+          name: 'phone-portrait',
+          use: { ...devices['Pixel 7'] },
+        },
+      ],
   webServer: {
     command: 'npm run preview',
     url: 'http://127.0.0.1:4173',

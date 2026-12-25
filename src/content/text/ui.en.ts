@@ -180,6 +180,15 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.set.largeText.for': 'Makes all writing a fifth larger.',
   'ui.set.reducedMotion': 'Reduced motion',
   'ui.set.reducedMotion.for': 'Less movement on the map, and panels appear without sliding.',
+  'ui.install.title': 'Install',
+  'ui.install.button': 'Install the game',
+  'ui.install.button.for': 'It gets an icon of its own and opens without the browser around it.',
+  'ui.install.apple':
+    'On an iPhone or iPad, open the Share menu of the browser and choose Add to Home Screen. If you see Open as Web App, leave it switched on. Then tap Add.',
+  'ui.install.apple.why':
+    'The game then has an icon of its own and fills the screen. It also keeps its saved games. In the browser, Apple clears away those of a website that you have not used for seven days.',
+  'ui.install.apple.saves':
+    'A game that you began in the browser does not come along by itself. Save it to a file first, and open that file in the installed game.',
 
   // ---- about and sources
   'ui.about.title': 'About and sources',

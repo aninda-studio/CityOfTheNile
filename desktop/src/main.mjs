@@ -18,6 +18,8 @@ const NAME = 'Civilization of the Nile';
 const APP_ID = 'io.github.anindastudio.civilizationofthenile';
 const PAGES = app.isPackaged ? join(app.getAppPath(), 'web') : join(app.getAppPath(), '..', 'dist');
 const SELF_TEST = app.commandLine.hasSwitch('selftest');
+/** Read before the sandbox is asked for: from then on Electron no longer tells. */
+const STARTED_UNSAFELY = app.commandLine.hasSwitch('no-sandbox');
 const SELF_TEST_LIMIT_MS = 120_000;
 /** A link opens in the browser only if a finger, a button or a key was pressed this short a time ago. */
 const PRESS_COUNTS_MS = 2000;
@@ -51,6 +53,8 @@ function prepare() {
 /** Every page this program could ever hold: no permission, no other address, no second window. */
 function guardPages() {
   const { defaultSession } = session;
+  // The spelling checker would fetch its word lists from the internet.
+  defaultSession.setSpellCheckerEnabled(false);
   defaultSession.setPermissionRequestHandler((_contents, _permission, decide) => decide(false));
   defaultSession.setPermissionCheckHandler(() => false);
   defaultSession.setDevicePermissionHandler(() => false);
@@ -126,8 +130,6 @@ function openWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       webSecurity: true,
-      // The spelling checker would fetch word lists from the internet.
-      spellcheck: false,
       devTools: !app.isPackaged,
     },
   });
@@ -166,20 +168,21 @@ function watchSelfTest(contents) {
   });
 }
 
-/** The AppImage starts a program without its sandbox where the system forbids one. The game does not go along. */
-function refuseWithoutSandbox() {
-  dialog.showErrorBox(
-    `${NAME} cannot start safely`,
-    'The game runs in a sandbox that keeps it apart from the rest of your computer, and this system does ' +
-      'not let an AppImage set one up. On Ubuntu, Debian and Linux Mint please install the .deb file ' +
-      'instead: it asks the system for the sandbox in the proper way.',
-  );
+/** An AppImage is started without the sandbox where the system forbids one. The game does not go along. */
+function refuse() {
+  const title = `${NAME} cannot start safely`;
+  const text =
+    'The game runs in a sandbox that keeps it apart from the rest of your computer, and it was started ' +
+    'without one, most likely because this system does not let an AppImage set one up. On Ubuntu, Debian ' +
+    'and Linux Mint please install the .deb file instead: it asks the system in the proper way.';
+  if (SELF_TEST) console.log(`${title}. ${text}`);
+  else dialog.showErrorBox(title, text);
   app.exit(1);
 }
 
 function start() {
-  if (app.commandLine.hasSwitch('no-sandbox')) {
-    refuseWithoutSandbox();
+  if (STARTED_UNSAFELY) {
+    refuse();
     return;
   }
   protocol.handle(SCHEME, (request) => answer(PAGES, request));

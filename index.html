@@ -9,7 +9,7 @@
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'"
     />
     <meta
       name="viewport"
@@ -19,6 +19,13 @@
     <meta name="color-scheme" content="light" />
     <title>Civilization of the Nile</title>
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <!-- For installing the web version. Apple's devices read the lines that begin with "apple". -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Civilization of the Nile" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <!-- The colour behind the first frame, before the style sheet arrives: the map's own surround. -->
     <style>
       html,

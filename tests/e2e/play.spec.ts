@@ -88,6 +88,8 @@ function findTiles(page: Page, body: string, search: Search = {}): Promise<Tile[
       const map = window.__nileApp.map();
       const s = session.state();
       const check = new Function('session', 's', 'x', 'y', test as string);
+      // The map lies on two canvases. This is the upper one, which takes the touches for both; the picture
+      // of the town below it must never be what a finger meets (tests/e2e/scene.spec.ts).
       const canvas = document.querySelector('.map-canvas');
       const town = s.buildings.find((b) => b.type === 'townCentre') ?? s.buildings[0];
       const cx = town ? town.x + 1 : Math.floor(s.map.w / 2);
@@ -433,6 +435,7 @@ for (const [name, size] of [
       const at = window.__nileApp
         .map()
         .screenOf(centre.x + Math.floor(centre.w / 2), centre.y + Math.floor(centre.h / 2));
+      // The upper of the map's two canvases: the one that takes the touches.
       const canvas = document.querySelector('.map-canvas');
       // Nothing of the interface within a finger's width of it, in any direction.
       const clear = [-24, 0, 24].every((dx) =>

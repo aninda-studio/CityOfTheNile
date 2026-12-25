@@ -35,9 +35,13 @@ from listing import LISTING, PICTURES, note  # noqa: E402
 from nile import stage, states, weather  # noqa: E402
 
 OUT = os.environ.get('NILE_OUT', os.path.join(HERE, 'out'))
-SMALL = 40               # shadows and flood lines are soft, so their pictures are small: pixels a tile
 FLOOD = 0.075            # height of flood water standing round a building, in tiles
 HOME_OF = {}
+
+
+def small(m):
+    """Shadows, flood lines and the map of what stands in front are small pictures: their pixels a tile."""
+    return 64 if m['w'] * m['h'] < 25 else 40
 
 
 def load():
@@ -79,9 +83,11 @@ def build(m, look, state):
         weather.bend(o, m['uneven'])
 
 
-def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood')):
+def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood', 'front'), painted=True):
     """Builds one look in one state and takes its pictures: the body, its shadow on the ground, and the
-    strip of it that stands under flood water. All cover the same frame."""
+    strip of it that stands under flood water, and how far south each point of it stands. All cover the same
+    frame. `painted`: people and beasts are in the picture, or only their places are noted."""
+    stage.now.painted = painted
     build(m, look, state)
     w, h = m['w'], m['h']
     a, b, c, d = m['margin']
@@ -101,7 +107,7 @@ def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood')):
         for o in things:
             o.visible_camera = False
         size = s.render.resolution_x, s.render.resolution_y
-        s.render.resolution_x, s.render.resolution_y = round((x1 - x0) * SMALL), round((y1 - y0) * SMALL)
+        s.render.resolution_x, s.render.resolution_y = round((x1 - x0) * small(m)), round((y1 - y0) * small(m))
         stage.shoot(os.path.join(tmp, "shadow.png"), max(min(24, samples), samples // 2))
         shade = Image.open(os.path.join(tmp, 'shadow.png')).convert('RGBA').getchannel('A')
         out['shadow'] = shade.point([0 if v < 10 else round((v - 10) * 255 / 245) for v in range(256)])
@@ -119,7 +125,21 @@ def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood')):
         stage.shoot(os.path.join(tmp, 'height.png'), 4)
         z = Image.open(os.path.join(tmp, 'height.png')).convert('RGBA')
         out['flood'] = ImageChops.multiply(z.getchannel('R'), z.getchannel('A')).filter(ImageFilter.MaxFilter(3))
+    if 'front' in only:
+        ground.hide_render = True
+        for o in things:
+            for i in range(len(o.data.materials)):
+                o.data.materials[i] = _by_south(h)
+        s.view_settings.view_transform = 'Raw'
+        s.cycles.use_denoising = False
+        s.cycles.pixel_filter_type = 'BOX'
+        s.cycles.filter_width = 0.01
+        s.render.resolution_x, s.render.resolution_y = round((x1 - x0) * small(m)), round((y1 - y0) * small(m))
+        stage.shoot(os.path.join(tmp, 'south.png'), 1)
+        z = Image.open(os.path.join(tmp, 'south.png')).convert('RGBA')
+        out['front'] = ImageChops.multiply(z.getchannel('R'), z.getchannel('A').point(lambda v: 255 if v > 127 else 0))
     out['smoke'] = list(stage.now.smokes)
+    out['folk'], out['doors'] = list(stage.now.folk), list(stage.now.doors)
     out['frame'] = (x0, y0, x1, y1)
     return out
 
@@ -140,6 +160,23 @@ def _by_height():
     low.inputs['To Min'].default_value, low.inputs['To Max'].default_value = 1, 0
     nt.links.new(sep.outputs['Z'], low.inputs[0])
     nt.links.new(low.outputs[0], glow.inputs[0])
+    nt.links.new(glow.outputs[0], out.inputs[0])
+    return m
+
+
+def _by_south(depth):
+    """Grey by how far south a surface stands: 0 one tile north of the footprint, 255 one tile south of it."""
+    m = bpy.data.materials.new('bysouth')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    geo, sep = nt.nodes.new('ShaderNodeNewGeometry'), nt.nodes.new('ShaderNodeSeparateXYZ')
+    span, glow, out = nt.nodes.new('ShaderNodeMapRange'), nt.nodes.new('ShaderNodeEmission'), nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(geo.outputs['Position'], sep.inputs[0])
+    span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = 1, -(depth + 1)
+    span.inputs['To Min'].default_value, span.inputs['To Max'].default_value = 1 / 255, 1
+    nt.links.new(sep.outputs['Y'], span.inputs[0])
+    nt.links.new(span.outputs[0], glow.inputs[0])
     nt.links.new(glow.outputs[0], out.inputs[0])
     return m
 
@@ -180,7 +217,7 @@ def look_at(names, samples=int(os.environ.get('NILE_SAMPLES', '12')), ppt=None):
             if os.environ.get('NILE_STATES'):
                 kinds = os.environ['NILE_STATES'].split(',')
             for k in kinds:
-                shot = shoot(m, look, k, samples, ppt)
+                shot = shoot(m, look, k, samples, ppt, ('body', 'shadow', 'flood'))
                 shots.append(compose(shot, 'earth'))
                 tags.append(f"{name.split('/')[-1] if '/' in name else ''} {k}")
                 if k == 'work' and i == 0:
@@ -241,7 +278,7 @@ def _mask(alpha, colour):
     return im
 
 
-def _pack(cells):
+def _pack(cells, mode='RGBA'):
     """Puts small pictures on one sheet: [(name, picture, place), ...] -> sheet, {name: [sx, sy, x, y, w, h]}."""
     cells = [c for c in cells if c[1] is not None]
     if not cells:
@@ -254,7 +291,7 @@ def _pack(cells):
             x, y, row = 0, y + row + 2, 0
         at[name] = [x + 1, y + 1] + place
         x, row = x + im.width + 2, max(row, im.height)
-    sheet = Image.new('RGBA', (wide, y + row + 2), (0, 0, 0, 0))
+    sheet = Image.new(mode, (wide, y + row + 2))
     for name, im, _ in cells:
         sheet.paste(im, tuple(at[name][:2]))
     return sheet, at
@@ -270,7 +307,8 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
     For each look: <look>.webp (idle), <look>-work.webp (what changes when it is busy: people, fire, open
     doors, laid over the idle picture), <look>-hurt.webp, <look>-site0..3.webp; and small sheets with the
     shadows on the ground and the strips that stand under flood water: <look>-low.webp for the idle and
-    the busy look, <look>-low2.webp for the others."""
+    the busy look, <look>-low2.webp for the others; and <look>-front.webp, which tells what stands before what.
+    People and beasts are not painted: the list says where they stand."""
     pictures, listing = (os.path.join(OUT, 'b'), os.path.join(OUT, 'pictures.json')) if 'NILE_OUT' in os.environ else (PICTURES, LISTING)
     os.makedirs(pictures, exist_ok=True)
 
@@ -282,7 +320,7 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
         return digest, os.path.getsize(path)
 
     for m, wanted in pick(names, share):
-        entry = dict(w=m['w'], h=m['h'], ppt=m['ppt'], small=SMALL, variants=m['variants'], levels=list(m['levels']), facings=list(m['facings']), steps=list(m['steps']), looks={})
+        entry = dict(w=m['w'], h=m['h'], ppt=m['ppt'], small=small(m), variants=m['variants'], levels=list(m['levels']), facings=list(m['facings']), steps=list(m['steps']), looks={})
         for name, look in looks(m):
             if wanted is not None and name not in wanted:
                 continue
@@ -294,9 +332,9 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
                 states_of.append('hurt')
             if m['site'] and look['level'] in (0, 1) and look['step'] == 0:
                 states_of += STATES[3:]
-            rec, near, far, idle, weight, marks = dict(b={}, smoke=[]), [], [], None, 0, ''
+            rec, near, far, fronts, idle, weight, marks = dict(b={}, smoke=[]), [], [], [], None, 0, ''
             for state in states_of:
-                shot = shoot(m, look, state, samples, m['ppt'])
+                shot = shoot(m, look, state, samples, m['ppt'], painted=False)
                 x0, y0 = shot['frame'][0], shot['frame'][1]
                 body = finish(shot['body'])
                 if state == 'idle':
@@ -304,22 +342,40 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
                 if state == 'work':
                     body = _changed(body, idle)
                     rec['smoke'] = [list(p) for p in shot['smoke']]
+                    if shot['folk']:
+                        rec['folk'] = [list(p) for p in shot['folk']]
+                    if shot['doors']:
+                        rec['doors'] = [list(p) for p in shot['doors']]
+                elif state.startswith('site') and shot['folk']:
+                    rec.setdefault('folkSite', {})[state] = [list(p) for p in shot['folk']]
+                if state == 'idle' or state.startswith('site'):
+                    box = shot['front'].getbbox()
+                    if box:
+                        fronts.append((state, shot['front'].crop(box), [box[0] + round(x0 * small(m)), box[1] + round(y0 * small(m)), box[2] - box[0], box[3] - box[1]]))
                 cut, place = _trim(body, x0, y0, m['ppt'])
                 if cut is not None:
                     digest, size = save(cut, file + ('' if state == 'idle' else '-' + state))
                     marks, weight = marks + digest, weight + size
                     rec['b'][state] = place
                 sheet = near if state in ('idle', 'work') else far
-                sheet.append(('shade-' + state,) + _trim(_mask(shot['shadow'], SHADE), x0, y0, SMALL))
+                sheet.append(('shade-' + state,) + _trim(_mask(shot['shadow'], SHADE), x0, y0, small(m)))
                 if state != 'work':
                     wet = shot['flood'].resize(shot['shadow'].size, Image.BILINEAR)
-                    sheet.append(('flood-' + state,) + _trim(_mask(wet, MUD), x0, y0, SMALL))
+                    sheet.append(('flood-' + state,) + _trim(_mask(wet, MUD), x0, y0, small(m)))
             for key, cells in (('low', near), ('low2', far)):
                 sheet, at = _pack(cells)
                 if sheet is not None:
                     digest, size = save(sheet, file + '-' + key, 70)
                     marks, weight = marks + digest, weight + size
                     rec[key] = at
+            sheet, at = _pack(fronts, 'L')
+            if sheet is not None:
+                path = os.path.join(pictures, file + '-front.webp')
+                sheet.convert('RGB').save(path, 'WEBP', lossless=True, quality=100, method=6)
+                with open(path, 'rb') as f:
+                    marks += hashlib.sha256(f.read()).hexdigest()[:6]
+                weight += os.path.getsize(path)
+                rec['front'] = at
             rec['v'] = hashlib.sha256(marks.encode()).hexdigest()[:8]
             entry['looks'][tag] = rec
             print(f"{name}  {len(states_of)} states  {weight / 1024:.0f} KB  {time.time() - t:.0f} s", flush=True)

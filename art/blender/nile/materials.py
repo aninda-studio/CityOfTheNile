@@ -30,9 +30,9 @@ def _linear(hexa):
 # 30 by 15 by 8 cm is 0.066 by 0.018 tile on the face of a wall.
 TABLE = {
     # walls and ground
-    'mud': dict(base='#a78a66', shade='#8a6e4e', light='#bea37f', kind='earth', bricks=(0.068, 0.0195, 0.0024, 0.40), bump=0.55),
-    'mudplain': dict(base='#b39873', shade='#997c59', light='#c8af8a', kind='earth', bump=0.5),
-    'mudroof': dict(base='#bda27d', shade='#a48762', light='#cfb793', kind='earth', bump=0.6),
+    'mud': dict(base='#a38c6d', shade='#867057', light='#baa585', kind='earth', bricks=(0.068, 0.0195, 0.0026, 0.42), bump=0.6),
+    'mudplain': dict(base='#ae9879', shade='#927c60', light='#c4b091', kind='earth', bump=0.5),
+    'mudroof': dict(base='#b9a383', shade='#9f8967', light='#ccb898', kind='earth', bump=0.6),
     'mudfoot': dict(base='#a68a65', shade='#8b6f4e', light='#b99e7a', bump=0.7),
     'muddark': dict(base='#7d6549', shade='#644e37', light='#94795a', kind='earth', bump=0.55),
     'mudwet': dict(base='#54453a', shade='#3f332a', light='#685749', bump=0.4, rough=0.4),
@@ -83,16 +83,30 @@ TABLE = {
     'black': dict(base='#2a211b', shade='#1d1612', light='#3a2f27', kind='paint', bump=0.1),
     'white': dict(base='#f1ebdd', shade='#ddd2bd', light='#faf6ec', kind='paint', bump=0.08),
     # bodies
-    'skin0': dict(base='#9a6440', shade='#875433', light='#ab7550', bump=0.03, rough=0.55),
-    'skin1': dict(base='#845033', shade='#724228', light='#956142', bump=0.03, rough=0.55),
-    'skin2': dict(base='#ab7850', shade='#976540', light='#bb8a62', bump=0.03, rough=0.55),
-    'skin3': dict(base='#6e432b', shade='#5d3721', light='#7f5239', bump=0.03, rough=0.55),
+    'skin0': dict(base='#8e6447', shade='#7a5339', light='#a0775a', bump=0.03, rough=0.55),
+    'skin1': dict(base='#785038', shade='#66422d', light='#8a6249', bump=0.03, rough=0.55),
+    'skin2': dict(base='#a07a5a', shade='#8b6749', light='#b28d6e', bump=0.03, rough=0.55),
+    'skin3': dict(base='#62422f', shade='#523525', light='#745241', bump=0.03, rough=0.55),
+    'horn': dict(base='#b9a98c', shade='#8f8064', light='#d3c7ae', bump=0.1, rough=0.5),
+    'beak': dict(base='#c9793b', shade='#a9602b', light='#dc9459', bump=0.05, rough=0.5),
     'hair': dict(base='#211a16', shade='#151010', light='#332a24', bump=0.25, rough=0.6),
-    # growing things
-    'leaf': dict(base='#596d38', shade='#3d5026', light='#7a8d50', bump=0.3),
-    'leafdark': dict(base='#465a30', shade='#304120', light='#617545', bump=0.3),
-    'leafdry': dict(base='#998a57', shade='#7a6c41', light='#b5a674', bump=0.3),
-    'palm': dict(base='#64763f', shade='#47592b', light='#8a995c', bump=0.2),
+    # growing things; `through`: share of the light that shines through a leaf
+    'leaf': dict(base='#72843f', shade='#56672e', light='#94a55f', bump=0.1, grain=40, through=0.3, rough=0.6),
+    'leafdark': dict(base='#5a6c3c', shade='#445329', light='#75874f', bump=0.1, grain=40, through=0.25, rough=0.6),
+    'leafdry': dict(base='#a18c60', shade='#7f6b46', light='#bba67c', bump=0.1, grain=40, through=0.15),
+    'fig': dict(base='#7f8c4b', shade='#626e36', light='#a3ae6c', bump=0.1, grain=40, through=0.3, rough=0.55),
+    'figdark': dict(base='#5f6e3b', shade='#485528', light='#7c8a50', bump=0.1, grain=40, through=0.22, rough=0.55),
+    'acacia': dict(base='#7e8758', shade='#636c41', light='#a0a879', bump=0.1, grain=40, through=0.3, rough=0.7),
+    'acaciadry': dict(base='#8c8557', shade='#6f693f', light='#a8a174', bump=0.1, grain=40, through=0.25),
+    'willow': dict(base='#74824f', shade='#59673a', light='#95a26f', bump=0.1, grain=40, through=0.3),
+    'tamarisk': dict(base='#7e876a', shade='#646d52', light='#9ca487', bump=0.1, grain=40, through=0.25),
+    'palm': dict(base='#72815a', shade='#566545', light='#96a37f', bump=0.05, grain=40, through=0.25, rough=0.5),
+    'palmrib': dict(base='#9aa06b', shade='#7c8250', light='#b5b98a', bump=0.1),
+    'papyrusgreen': dict(base='#6a8040', shade='#4f642d', light='#869b5a', bump=0.1, grain=30, through=0.2),
+    'papyrushead': dict(base='#93a052', shade='#75833b', light='#b2ba74', bump=0.05, grain=40, through=0.4),
+    'plume': dict(base='#a5896a', shade='#836a4e', light='#c1a88a', bump=0.1, grain=40, through=0.3),
+    'bark': dict(base='#5f4d3d', shade='#45372b', light='#7b6754', bump=1.0, fibre='z'),
+    'barkpale': dict(base='#94835f', shade='#756548', light='#ad9d7b', bump=0.8, fibre='z'),
     'dates': dict(base='#9a5327', shade='#7a3c17', light='#ba703f', bump=0.3),
     'water': dict(base='#4d7f86', shade='#35656f', light='#74a09f', bump=0.25, rough=0.12, grain=6),
 }
@@ -123,7 +137,7 @@ def M(name):
     return _made[name]
 
 
-def _build(name, base, shade, light, grain=14.0, bump=0.3, bricks=None, fibre=None, rough=0.88, metal=0.0, speckle=0.0, kind=''):
+def _build(name, base, shade, light, grain=14.0, bump=0.3, bricks=None, fibre=None, rough=0.88, metal=0.0, speckle=0.0, kind='', through=0.0, spots=None):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -206,6 +220,9 @@ def _build(name, base, shade, light, grain=14.0, bump=0.3, bricks=None, fibre=No
     link(math_('ADD', math_('MULTIPLY', patches, 0.62), math_('MULTIPLY', fine, 0.38)), ramp.inputs[0])
     tone = times(ramp.outputs[0], span(fine, 0.3, 0.7, 0.92 - speckle * 0.35, 1.07 + speckle * 0.2))
     relief = fine
+    if spots:       # a pied coat: (colour, share left plain, size of the patches: higher is smaller)
+        patch = noise(spots[2], 3, place, 0.4)
+        tone = mixed(span(patch, spots[1] - 0.012, spots[1] + 0.012), tone, _linear(spots[0]))
 
     axes = nodes.new('ShaderNodeSeparateXYZ')
     link(place, axes.inputs[0])
@@ -228,7 +245,8 @@ def _build(name, base, shade, light, grain=14.0, bump=0.3, bricks=None, fibre=No
         course.inputs['Mortar'].default_value = (k, k, k, 1)
         link(face.outputs[0], course.inputs['Vector'])
         # the courses show in patches, where the coat of mud has worn; stone shows them everywhere
-        worn = math_('MULTIPLY', span(patches, 0.40, 0.56, 0.18 if kind == 'earth' else 0.6), upright)
+        bare = noise(2.3, 5, place, 0.62)
+        worn = math_('MULTIPLY', span(bare, 0.50, 0.60, 0.10) if kind == 'earth' else span(patches, 0.40, 0.56, 0.6), upright)
         tone = mixed(worn, tone, course.outputs['Color'], 'MULTIPLY')
         relief = math_('ADD', math_('MULTIPLY', fine, 0.7), math_('MULTIPLY', math_('MULTIPLY', course.outputs['Fac'], worn), -0.6))
 
@@ -266,6 +284,14 @@ def _build(name, base, shade, light, grain=14.0, bump=0.3, bricks=None, fibre=No
         tone = mixed(span(wander, stage.tide() - 0.13, stage.tide() - 0.10, 0.82, 0.0), tone, _linear('#56463a'))
 
     link(tone, skin.inputs['Base Color'])
+    if through:
+        behind = nodes.new('ShaderNodeBsdfTranslucent')
+        link(mixed(0.5, tone, (0.42, 0.47, 0.10, 1), 'MIX'), behind.inputs['Color'])
+        both = nodes.new('ShaderNodeMixShader')
+        both.inputs[0].default_value = through
+        link(skin.outputs[0], both.inputs[1])
+        link(behind.outputs[0], both.inputs[2])
+        link(both.outputs[0], out.inputs[0])
     b = nodes.new('ShaderNodeBump')
     b.inputs['Strength'].default_value = bump
     b.inputs['Distance'].default_value = 0.014

@@ -67,7 +67,7 @@ def tidy():
     for name, entry in book.items():
         for tag, rec in entry['looks'].items():
             file = name + ('-' + tag if tag else '')
-            used |= {file + ('' if s == 'idle' else '-' + s) for s in rec['b']} | {file + '-' + k for k in ('low', 'low2') if k in rec}
+            used |= {file + ('' if s == 'idle' else '-' + s) for s in rec['b']} | {file + '-' + k for k in ('low', 'low2', 'front') if k in rec}
     gone = [p for p in glob.glob(os.path.join(PICTURES, '*.webp')) if os.path.basename(p)[:-5] not in used]
     for p in gone:
         os.remove(p)

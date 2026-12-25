@@ -347,6 +347,8 @@ const AT_ONCE = 6;
 /** A fetch that failed for another reason than a missing file is tried again after so long, and at most so often. */
 const RETRY_MS = 4000;
 const TRIES_MAX = 4;
+/** Once this share of the budget is full, nothing more is fetched that nobody has asked to see yet. */
+const LATER_SHARE = 0.75;
 /** A picture with its smaller copies (mipmaps) takes a third more room than the picture alone. */
 const BYTES_PER_PIXEL = (4 * 4) / 3;
 
@@ -506,11 +508,24 @@ export class PictureStore<D extends Decoded, T> {
 
   private fetchMore(): void {
     while (this.loading < AT_ONCE) {
-      const address = this.urgent.pop() ?? this.later.pop();
+      const address = this.urgent.pop() ?? this.nextLater();
       if (address === undefined) return;
       const e = this.entries.get(address);
       if (e?.state === 'waiting') void this.fetchOne(address, e);
     }
+  }
+
+  /** The next picture that was ordered for later. When the store is nearly full, the orders are let go instead. */
+  private nextLater(): string | undefined {
+    if (this.bytes < this.parts.budget * LATER_SHARE) return this.later.pop();
+    for (const address of this.later) {
+      const e = this.entries.get(address);
+      if (e?.state !== 'waiting') continue;
+      this.entries.delete(address);
+      this.settle(e);
+    }
+    this.later = [];
+    return undefined;
   }
 
   private async fetchOne(address: string, e: Entry<T>): Promise<void> {

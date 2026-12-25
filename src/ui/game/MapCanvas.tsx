@@ -2,14 +2,17 @@
 //
 // The map: a canvas that fills the screen, the renderer drawing on it once every animation frame, the
 // game clock moved on by the same frame, and the player's fingers joined to the camera and to the
-// placing controller. Everything the player sees over the map (bars, sheets) is drawn by others.
+// placing controller. The renderer puts a second canvas of its own just below this one, for the picture
+// of the town itself; this one keeps the marks that lie over it, and takes all touches. Until the
+// pictures of a town are there, a veil lies over both and the game's clock stands still. Everything else
+// the player sees over the map (bars, sheets) is drawn by others.
 import { useEffect, useRef } from 'preact/hooks';
 import type { AudioScene } from '../../app/contract';
 import type { Fx, GameState, ReachId, SimContext } from '../../core';
 import { hudView } from '../../core';
 import { attachGestures } from '../../input/gestures';
 import type { PlacementController } from '../../input/placement';
-import { createRenderer, type EffectKind, type Renderer } from '../../render';
+import { createRenderer, type EffectKind, type Renderer, whenPictured } from '../../render';
 import { type Lens, ZOOM_MAX, ZOOM_MIN } from '../../render/types';
 import { type Services, useLatest } from '../hooks';
 import { type Box, clearBox, middleOf } from './clear';
@@ -110,15 +113,19 @@ function sceneOf(s: GameState, ctx: SimContext, paused: boolean, zoom: number): 
 
 export function MapCanvas(props: MapCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
   const latest = useLatest(props);
   const { services, placement, handle } = props;
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const veil = veilRef.current;
     if (!canvas) return;
     const { session, settings } = services;
     const renderer = createRenderer(canvas);
     let seen: GameState | null = null;
+    /** True while the pictures of the town are on their way: nothing is drawn, and no time passes. */
+    let waiting = false;
     let timeMs = 0;
     let lastFrame = performance.now();
     let sceneDue = 0;
@@ -192,6 +199,8 @@ export function MapCanvas(props: MapCanvasProps) {
       const ratio = Math.min(PIXEL_RATIO_MAX, window.devicePixelRatio || 1);
       renderer.resize(width(), height(), ratio);
       settle();
+      // A canvas is empty after it has changed its size: fill it before the page is shown again.
+      if (seen && !waiting) draw();
     }
 
     /** Moves the camera so that the tile's centre comes to the given point of the screen. */
@@ -218,11 +227,21 @@ export function MapCanvas(props: MapCanvasProps) {
       if (share >= 1) glide = null;
     }
 
+    /** Lays the veil over the map until the pictures of a town are there (or have taken too long). */
+    function awaitPictures(s: GameState, ctx: SimContext): void {
+      waiting = true;
+      veil?.classList.remove('is-lifted');
+      void whenPictured(renderer, s, ctx.content).then(() => {
+        if (seen === s) waiting = false;
+      });
+    }
+
     /** A game that was not on the map before: drop the old drawings and look at its town. */
-    function meet(s: GameState): void {
+    function meet(s: GameState, ctx: SimContext): void {
       seen = s;
       glide = null;
       renderer.reset();
+      awaitPictures(s, ctx);
       if (remembered?.state === s) {
         renderer.camera.zoom = remembered.zoom;
         renderer.camera.x = remembered.x;
@@ -244,7 +263,7 @@ export function MapCanvas(props: MapCanvasProps) {
       const s = session.state();
       const ctx = session.ctx();
       if (!s || !ctx) return;
-      if (s !== seen) meet(s);
+      if (s !== seen) meet(s, ctx);
       const look = latest.current.look;
       renderer.render(s, ctx, {
         lens: look.lens,
@@ -273,12 +292,17 @@ export function MapCanvas(props: MapCanvasProps) {
       frameId = requestAnimationFrame(frame);
       const dt = Math.min(FRAME_MS_MAX, Math.max(0, now - lastFrame));
       lastFrame = now;
+      const s = session.state();
+      const ctx = session.ctx();
+      if (s && ctx && s !== seen) meet(s, ctx);
+      tellSound(now);
+      if (waiting) return;
       if (latest.current.runClock !== false) session.advance(dt);
       // Under reduced motion a paused game is a still picture.
       if (!(settings.get().reducedMotion && session.speed() === 0)) timeMs += dt;
       stepGlide(now);
       draw();
-      tellSound(now);
+      veil?.classList.add('is-lifted');
     }
 
     const binding = attachGestures(canvas, {
@@ -359,5 +383,10 @@ export function MapCanvas(props: MapCanvasProps) {
   const mode = placement.view().mode;
   useEffect(() => handle.current?.aim(), [mode, handle]);
 
-  return <canvas ref={canvasRef} class="map-canvas" />;
+  return (
+    <>
+      <canvas ref={canvasRef} class="map-canvas" />
+      <div ref={veilRef} class="map-veil" />
+    </>
+  );
 }

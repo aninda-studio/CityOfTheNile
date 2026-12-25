@@ -310,13 +310,19 @@ test('free building with one valley has no choice of size, and without a valley 
 });
 
 test('the title shows a valley that drifts, and stands still when motion is reduced', async ({ page }) => {
-  // What the valley's canvas shows, as a short mark of its picture.
-  const picture = () =>
-    page.evaluate(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>('[data-screen="title"] canvas');
-      const c = canvas?.getContext('2d');
-      if (!canvas || !c) return null;
-      const { data } = c.getImageData(0, 0, canvas.width, canvas.height);
+  // What the player sees of the valley, as a short mark of its picture. The valley lies on two canvases, and
+  // the lower one belongs to the graphics chip: a page cannot read that one back once it is on the screen.
+  // So both are judged together, from a photograph of the page with the plaque and the buttons unseen.
+  const picture = async () => {
+    const shot = await page.screenshot({ style: '.m-title-layout { visibility: hidden !important; }' });
+    return page.evaluate(async (png) => {
+      const canvases = [...document.querySelectorAll<HTMLCanvasElement>('[data-screen="title"] canvas')];
+      const bytes = Uint8Array.from(atob(png), (letter) => letter.charCodeAt(0));
+      const photo = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+      const c = new OffscreenCanvas(photo.width, photo.height).getContext('2d');
+      if (canvases.length === 0 || !c) return null;
+      c.drawImage(photo, 0, 0);
+      const { data } = c.getImageData(0, 0, photo.width, photo.height);
       let sum = 0;
       const seen = new Set<number>();
       for (let i = 0; i < data.length; i += 4 * 97) {
@@ -324,13 +330,14 @@ test('the title shows a valley that drifts, and stands still when motion is redu
         sum = (sum * 31 + colour) >>> 0;
         seen.add(colour);
       }
-      return { sum, colours: seen.size, width: canvas.width, height: canvas.height };
-    });
+      return { sum, colours: seen.size, width: Math.min(...canvases.map((canvas) => canvas.width)) };
+    }, shot.toString('base64'));
+  };
 
   await openTitle(page);
   await page.waitForTimeout(1500);
   const first = await picture();
-  expect(first, 'the canvas of the valley').not.toBeNull();
+  expect(first, 'the canvases of the valley').not.toBeNull();
   expect(first?.width).toBeGreaterThan(300);
   // A drawn valley, not a flat ground: water, soil, fields and houses have many colours.
   expect(first?.colours).toBeGreaterThan(12);

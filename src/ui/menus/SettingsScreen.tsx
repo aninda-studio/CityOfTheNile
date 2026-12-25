@@ -5,6 +5,7 @@
 import type { Settings } from '../../app/contract';
 import { feedback, type Services, useSettings } from '../hooks';
 import { Glyph } from '../icons';
+import { InstallHint } from './InstallHint';
 import type { ScreenProps } from './index';
 import { Page } from './parts';
 import { t } from './text';
@@ -131,6 +132,7 @@ export function SettingsScreen({ services, back }: ScreenProps) {
             ))}
           </section>
         ))}
+        <InstallHint />
       </div>
     </Page>
   );

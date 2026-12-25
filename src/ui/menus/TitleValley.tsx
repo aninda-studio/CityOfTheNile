@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The living valley behind the title: the small generated valley of valley.ts, drawn by the real
-// map renderer on a canvas that fills the screen. The view drifts slowly along the river; with
-// reduced motion it stands still and is drawn only until the picture is complete.
+// map renderer on a canvas that fills the screen (and on one of its own below that). The view drifts
+// slowly along the river; with reduced motion it stands still and is drawn only until the picture is
+// complete. Until its pictures are there the valley lies under a veil of the night's colour.
 import { useEffect, useRef } from 'preact/hooks';
 import type { Content } from '../../core';
-import { createRenderer } from '../../render';
+import { createRenderer, whenPictured } from '../../render';
 import { TILE } from '../../render/types';
 import { useLatest } from '../hooks';
 import { makeTitleValley, townTile } from './valley';
@@ -36,6 +37,7 @@ export interface TitleValleyProps {
 
 export function TitleValley({ content, still }: TitleValleyProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
   const stillNow = useLatest(still);
 
   useEffect(() => {
@@ -49,6 +51,11 @@ export function TitleValley({ content, still }: TitleValleyProps) {
     let last = performance.now();
     let settle = SETTLE_FRAMES;
     let frame = 0;
+    /** True while the pictures of the valley are on their way. */
+    let waiting = true;
+    void whenPictured(renderer, state, content).then(() => {
+      waiting = false;
+    });
 
     function fitCanvas(): void {
       const width = canvas?.clientWidth ?? 0;
@@ -59,6 +66,8 @@ export function TitleValley({ content, still }: TitleValleyProps) {
       const zoom = Math.min(width, height) / (TILE * TILES_ACROSS);
       renderer.camera.zoom = Math.min(ZOOM_MOST, Math.max(ZOOM_LEAST, zoom));
       settle = SETTLE_FRAMES;
+      // A canvas is empty after it has changed its size: fill it before the page is shown again.
+      if (!waiting) paint();
     }
 
     /** Puts the view where the drift has brought it: a slow swing along the river and a slower one across. */
@@ -70,15 +79,7 @@ export function TitleValley({ content, still }: TitleValleyProps) {
       renderer.clamp(state);
     }
 
-    function draw(now: number): void {
-      frame = requestAnimationFrame(draw);
-      const moving = !stillNow.current;
-      const dt = Math.min(FRAME_MS_MAX, now - last);
-      last = now;
-      if (moving) timeMs += dt;
-      // A still valley is drawn only until its ground and its pictures are all there.
-      if (!moving && settle <= 0 && renderer.stats.chunksPending === 0) return;
-      settle -= 1;
+    function paint(): void {
       aim();
       renderer.render(state, ctx, {
         lens: 'none',
@@ -89,13 +90,27 @@ export function TitleValley({ content, still }: TitleValleyProps) {
         markTile: -1,
         timeMs,
         dayFraction: 0,
-        reducedMotion: !moving,
+        reducedMotion: stillNow.current,
       });
+    }
+
+    function step(now: number): void {
+      frame = requestAnimationFrame(step);
+      const still = stillNow.current;
+      const dt = Math.min(FRAME_MS_MAX, now - last);
+      last = now;
+      if (waiting) return;
+      if (!still) timeMs += dt;
+      // A still valley is drawn only until its ground and its pictures are all there.
+      if (still && settle <= 0 && renderer.stats.chunksPending === 0) return;
+      settle -= 1;
+      paint();
+      veilRef.current?.classList.add('is-lifted');
     }
 
     fitCanvas();
     window.addEventListener('resize', fitCanvas);
-    frame = requestAnimationFrame(draw);
+    frame = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', fitCanvas);
@@ -103,5 +118,10 @@ export function TitleValley({ content, still }: TitleValleyProps) {
     };
   }, [content, stillNow]);
 
-  return <canvas ref={canvasRef} class="m-valley" />;
+  return (
+    <>
+      <canvas ref={canvasRef} class="m-valley" />
+      <div ref={veilRef} class="map-veil" />
+    </>
+  );
 }
