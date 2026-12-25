@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const build = resolve(process.argv[2] ?? join(root, 'dist'));
-const PICTURE_KINDS = ['.webp', '.png', '.avif', '.jpg'];
+/** Pictures, the bodies of people and beasts, and the voices of the beasts: the game starts without them. */
+const LATER = ['.webp', '.png', '.avif', '.jpg', '.bin', '.mp3'];
 /** Half of a SHA-256 tells any two files apart, and the browser fetches this list at every start. */
 const MARK_LENGTH = 32;
 
@@ -30,15 +31,15 @@ const files = readdirSync(build, { recursive: true, withFileTypes: true })
 if (!files.includes('index.html')) throw new Error(`No finished build in ${build}: run "npm run build".`);
 
 for (const path of files) {
-  const isPicture = path.startsWith('art/') && PICTURE_KINDS.includes(extname(path));
+  const later = path.startsWith('art/') && LATER.includes(extname(path));
   const mark = createHash('sha256')
     .update(readFileSync(join(build, path)))
     .digest('hex')
     .slice(0, MARK_LENGTH);
-  (isPicture ? pictures : core)[path] = mark;
+  (later ? pictures : core)[path] = mark;
 }
 const worker = readFileSync(join(root, 'scripts/service-worker/sw.js'), 'utf8');
 writeFileSync(join(build, 'sw.js'), `const FILES = ${JSON.stringify({ core, pictures })};\n${worker}`);
 console.log(
-  `sw.js keeps ${Object.keys(core).length} files at once and ${Object.keys(pictures).length} pictures later.`,
+  `sw.js keeps ${Object.keys(core).length} files at once and ${Object.keys(pictures).length} pictures and voices later.`,
 );
