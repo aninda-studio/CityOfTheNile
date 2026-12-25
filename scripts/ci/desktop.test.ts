@@ -113,7 +113,7 @@ describe('the desktop packages', () => {
     });
   });
 
-  it('all go into the release, and its notes say which is for whom', async () => {
+  it('all go into the release and the test build, and the notes say which is for whom', async () => {
     const address = pathToFileURL(join(ROOT, 'desktop/electron-builder.config.mjs')).href;
     const { default: config } = (await import(address)) as { default: Settings };
     const { win, nsis, portable, mac, linux } = config;
@@ -126,10 +126,14 @@ describe('the desktop packages', () => {
       ...['arm64', 'x64'].map((arch) => mac.artifactName.replace('${arch}', arch).replace('${ext}', 'dmg')),
       ...linux.target.map(({ target }) => linux.artifactName.replace('${ext}', target)),
     ];
-    const release = /for end in ([\s\S]+?); do/.exec(read('.github/workflows/ci.yml'))?.[1] ?? '';
-    expect(release.split(/[\s\\]+/).map((end) => `civilization-of-the-nile-\${version}-${end}`)).toEqual(
-      names,
-    );
+    // The test build looks for the same files as the release, to say which of them it had to leave out.
+    const lists = [...read('.github/workflows/ci.yml').matchAll(/for end in ([\s\S]+?); do/g)];
+    expect(lists).toHaveLength(2);
+    for (const [, list = ''] of lists) {
+      expect(list.split(/[\s\\]+/).map((end) => `civilization-of-the-nile-\${version}-${end}`)).toEqual(
+        names,
+      );
+    }
     const notes = read('scripts/ci/which-file.md');
     for (const name of names) expect(notes).toContain(`\`-${name.split('${version}-')[1]}\``);
   });

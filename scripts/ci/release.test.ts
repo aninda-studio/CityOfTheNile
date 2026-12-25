@@ -91,12 +91,18 @@ describe('the release job', () => {
 
   it('is not the only one to wait: no build reaches players before the tests have passed', () => {
     const preview = jobOf('preview');
+    expect(preview, 'a run that was stopped publishes nothing').toContain('!cancelled() &&');
+    expect(preview).not.toContain('always()');
     expect(preview).toContain('needs: [web, unit, browser, engines, desktop, android, emulator]');
     // This job looks at the results itself, because it may go on without some of the others.
     for (const name of ['unit', 'browser', 'android'])
       expect(preview).toContain(`&& needs.${name}.result == 'success'`);
     const pages = jobOf('pages');
-    expect(pages).toContain('needs: [web, unit, browser, pages-check]');
+    // On an iPhone the web version is the only one, so Safari's engine has its say.
+    expect(pages).toContain('needs: [web, unit, browser, engines, pages-check]');
+    const ask = jobOf('pages-check');
+    expect(ask).toContain("github.event_name != 'pull_request'");
+    expect(ask).toContain('github.ref_name == github.event.repository.default_branch');
     expect(pages).not.toContain('always()');
   });
 });

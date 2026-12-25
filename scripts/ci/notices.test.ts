@@ -21,9 +21,10 @@ const ABOUT = Object.entries(TEXT_EN)
 describe('the notices for the work of others', () => {
   it('name every part the game is built from', () => {
     const web = Object.keys(JSON.parse(read('package.json')).dependencies);
-    const android = [...read('android/gradle/libs.versions.toml').matchAll(/group = "([^".]+)/g)].map(
-      (m) => m[1],
-    );
+    // AndroidX is one work of many parts; any other library has to be named by its own name.
+    const android = [
+      ...read('android/gradle/libs.versions.toml').matchAll(/group = "([^"]+)", name = "([^"]+)"/g),
+    ].map(([, group, name]) => (group?.startsWith('androidx.') ? 'androidx' : name));
     expect(web).toContain('preact');
     expect(android).toContain('androidx');
     for (const part of [...web, ...android, 'electron']) {

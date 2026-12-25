@@ -174,10 +174,12 @@ test('a graphics chip that takes every order and shows nothing is not trusted wi
     for (const order of ['clear', 'drawArrays', 'drawElements', 'readPixels'] as const)
       chip[order] = () => {};
   });
+  const noticed = page.waitForEvent('console', (line) => line.text().includes('graphics chip shows nothing'));
   await startDev(page);
+  await noticed;
   await expect(veil(page)).toHaveClass(/is-lifted/);
   await expect(page.locator('.map-scene')).toHaveCount(0);
-  expect(await covered(page)).toBe(1);
+  await expect.poll(() => covered(page)).toBe(1);
   expect(await colours(page)).toBeGreaterThan(MANY);
 });
 

@@ -148,6 +148,7 @@ describe('the service worker', () => {
 
   it('is not set up with a file missing or of another version', async () => {
     for (const website of [VERSION_2, { ...VERSION_1, 'assets/lists.json': undefined } as unknown as Files]) {
+      browser = new Browser();
       browser.website = website;
       await expect(worker(VERSION_1).install()).rejects.toThrow('is not of this version');
     }

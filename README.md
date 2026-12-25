@@ -8,7 +8,7 @@ No adverts, no purchases, no accounts, no tracking. The app and the programs tal
 
 ## Get the game
 
-The [newest test build](https://github.com/aninda-studio/CityOfTheNile/releases/tag/preview) has a file for each system and a table that says which one is yours. If yours is missing there, its package failed a check; the next build should have it.
+The [newest test build](https://github.com/aninda-studio/CityOfTheNile/releases/tag/preview) has a file for each system and a table that says which one is yours. If yours is missing there, it could not be made or did not pass its check; the next build should have it.
 
 In a browser, also on an iPhone or iPad, nothing has to be installed: <https://aninda-studio.github.io/CityOfTheNile/>. If there is nothing at that address yet, the web version has not been switched on; take a file instead. On an iPhone or iPad, add the game to the Home Screen from the browser's Share menu, or Apple will clear away your saved games when you have not played for a while.
 

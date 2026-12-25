@@ -62,7 +62,10 @@ export function shareOfOneColour(file) {
     const colour = pixels.readUIntBE(i, 3);
     counts.set(colour, (counts.get(colour) ?? 0) + 1);
   }
-  return Math.max(...counts.values()) / (width * (height - first));
+  // One by one: a rich map has more colours than a function takes arguments.
+  let most = 0;
+  for (const count of counts.values()) most = Math.max(most, count);
+  return most / (width * (height - first));
 }
 
 /** Whether a map can be seen in the picture. */

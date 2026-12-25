@@ -199,7 +199,7 @@ export const TEXT: Readonly<Record<string, string>> = {
     'Civilization of the Nile is an independent, free project. It has nothing to do with any other game or publisher, even one with a similar name.',
   'ui.about.free': 'Free and private',
   'ui.about.free.text':
-    'The game is free. It has no adverts and nothing to buy. The Android app and the programs for computers never go online. The browser version comes from GitHub, which sees the address of your connection, as every website does. At each visit it asks there whether a newer version has come, and it sends nothing about you or your game. Saved games and settings stay on your device until you move them yourself: to a file, or to a new phone with the transfer that Android has offered since version 9. Only Safari clears them away, after seven days of browsing without the game, unless you have put it on the Home Screen.',
+    'The game is free. It has no adverts and nothing to buy. The Android app and the programs for computers never go online. The browser version comes from GitHub, which sees the address of your connection, as every website does. At each visit it asks there whether a newer version has come, and it sends nothing about you or your game. Saved games and settings stay on your device until you move them yourself: to a file, or, from Android 9 on, to a new phone with Android's own transfer. Only Safari clears them away, after seven days of browsing without the game, unless you have put it on the Home Screen.',
   'ui.about.licences': 'Licences',
   'ui.about.licences.code':
     'The program is free software under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later).',

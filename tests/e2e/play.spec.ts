@@ -342,11 +342,32 @@ test('fields are painted with one finger and confirmed', async ({ page }) => {
 test('the speed buttons set the speed, and a second tap pauses', async ({ page }) => {
   await startMission(page);
   expect(await speed(page)).toBe(1);
-  for (const n of [3, 8, 1]) {
+  for (const n of [3, 1]) {
     await page.locator(`[data-speed="${n}"]`).tap();
     expect(await speed(page)).toBe(n);
     await expect(page.locator(`[data-speed="${n}"]`)).toHaveAttribute('aria-pressed', 'true');
   }
+  // At this speed the river is soon in flood, and the report of it lies over the buttons. So the clock is
+  // stopped from inside the page at the moment the speed has been seen.
+  const seen = page.waitForFunction(
+    () => {
+      const { session } = (
+        window as unknown as {
+          __nileApp: { services: { session: { speed(): number; setSpeed(speed: number): void } } };
+        }
+      ).__nileApp.services;
+      const pressed = document.querySelector('[data-speed="8"]')?.getAttribute('aria-pressed') === 'true';
+      if (session.speed() !== 8 || !pressed) return false;
+      session.setSpeed(0);
+      return true;
+    },
+    null,
+    { polling: 'raf' },
+  );
+  await page.locator('[data-speed="8"]').tap();
+  await seen;
+  await page.locator('[data-speed="1"]').tap();
+  expect(await speed(page)).toBe(1);
   // A second tap on the present speed pauses.
   await page.locator('[data-speed="1"]').tap();
   expect(await speed(page)).toBe(0);

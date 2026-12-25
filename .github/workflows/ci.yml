@@ -16,8 +16,8 @@
 #             jobs and the Android build have passed
 #   release   publishes a numbered release when CHANGELOG.md has a section for the version in
 #             package.json and that version has not been published before
-#   pages     publishes the playable web build to GitHub Pages (if Pages is enabled;
-#             pages-check finds out)
+#   pages     publishes the playable web build to GitHub Pages, once the first four jobs have passed (if
+#             Pages is enabled; pages-check finds out). "Run workflow" on the default branch does it, too
 #
 # Actions by anyone other than GitHub itself are pinned to a commit id, because a version tag
 # can be moved to other code; the comment beside each id names the version it stands for.
@@ -422,7 +422,7 @@ jobs:
     # as long as the game's own tests have passed and the Android build itself succeeded. A desktop
     # package that failed its self-test was not kept and is not published.
     if: >-
-      always() && needs.unit.result == 'success' && needs.browser.result == 'success'
+      !cancelled() && needs.unit.result == 'success' && needs.browser.result == 'success'
       && needs.android.result == 'success' && github.event_name == 'push'
       && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
@@ -466,6 +466,15 @@ jobs:
             echo
             cat scripts/ci/which-file.md
             echo
+            missing=""
+            for end in windows-x64-setup.exe windows-x64-portable.exe macos-arm64.dmg macos-x64.dmg \
+              linux-x64.AppImage linux-x64.deb; do
+              [ -f "out/civilization-of-the-nile-${VERSION}-$end" ] || missing="$missing \`-$end\`"
+            done
+            if [ -n "$missing" ]; then
+              echo "**Missing from this build:**$missing. It could not be made, or did not pass its check. The next build should have it."
+              echo
+            fi
             echo "Checks on this build: web tests passed; Android build passed; Android emulator test: ${EMULATOR_RESULT}; test in the engines of Safari, Firefox and Chrome: ${ENGINES_RESULT}; Windows, Mac and Linux programs: ${DESKTOP_RESULT}."
             echo
             if [ "$SIGNED_WITH" = "release" ]; then
@@ -534,7 +543,8 @@ jobs:
   pages-check:
     name: See whether GitHub Pages is switched on
     needs: web
-    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    # Also by hand ("Run workflow"), so that Pages can be switched on after a merge.
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -565,7 +575,7 @@ jobs:
 
   pages:
     name: Publish the web build to GitHub Pages
-    needs: [web, unit, browser, pages-check]
+    needs: [web, unit, browser, engines, pages-check]
     if: needs.pages-check.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
