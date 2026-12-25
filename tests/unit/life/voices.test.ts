@@ -264,8 +264,10 @@ describe('the whole of it', () => {
         const gaps = times.slice(1).map((of, k) => of[0].at - times[k][0].at);
         const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
         silences.push(...gaps.map((gap) => gap / mean));
-        // Nor is it one kind alone.
-        if (zoom < 2) expect(new Set(heard.map((h) => h.voice)).size, told).toBeGreaterThan(3);
+        // Nor is it one kind alone. Six occasions could be three kinds by chance: with so few one listens on.
+        if (zoom > 2) continue;
+        if (times.length < 12) heard.push(...seenOf(w.listen(300)));
+        expect(new Set(heard.map((h) => h.voice)).size, told).toBeGreaterThan(3);
       }
     expect(silences.length).toBeGreaterThan(80);
     const spread = Math.sqrt(silences.reduce((sum, gap) => sum + (gap - 1) ** 2, 0) / silences.length);

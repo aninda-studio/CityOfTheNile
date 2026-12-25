@@ -116,6 +116,7 @@ export class Diary {
 export type Absurdity =
   | 'in a wall'
   | 'in deep water'
+  | 'far from the water'
   | 'standing in another'
   | 'walking through another'
   | 'sliding'
@@ -126,6 +127,29 @@ export type Absurdity =
   | 'waiting for a way'
   | 'to and fro'
   | 'no steps';
+
+/**
+ * So many tiles from any water nobody of the river has business, whatever it is about. Hippos graze as far from it
+ * as src/life/beasts/river.ts sends them, and that only from dusk till dawn.
+ */
+const FROM_THE_WATER: Readonly<Record<string, number>> = {
+  hippo: 18,
+  hippocalf: 6,
+  crocodile: 5,
+  turtle: 5,
+  monitor: 10,
+  mullet: 1,
+};
+
+/** Tiles to the nearest water, or `most` when there is none within that. */
+function toTheWater(town: TownLife['town'], x: number, y: number, most: number): number {
+  for (let r = 0; r < most; r += 0.5)
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8;
+      if (town.land.depthAt(x + Math.cos(a) * r, y + Math.sin(a) * r) > 0) return r;
+    }
+  return most;
+}
 
 interface Watched {
   x: number;
@@ -142,6 +166,7 @@ interface Watched {
   still: number;
   wall: number;
   deep: number;
+  dry: number;
   stood: number;
   through: number;
   asked: number;
@@ -189,6 +214,7 @@ export class Checks {
         const edge = me.x < 1 || me.y < 1 || me.x > w - 1 || me.y > h - 1;
         const inside = me.hidden || me.door || me.actName === 'under';
         if (!inside && !edge && town.seconds > 1) this.tell('out of nothing', me);
+        this.byTheWater(me, 0);
         continue;
       }
       this.watched += dt;
@@ -218,7 +244,18 @@ export class Checks {
 
   private first(me: Being): Watched {
     const { x, y, heading, phase, hidden, step } = me;
-    const none = { still: 0, wall: 0, deep: 0, stood: 0, through: 0, asked: 0, slid: 0, walks: [], spins: 0 };
+    const none = {
+      still: 0,
+      wall: 0,
+      deep: 0,
+      dry: 0,
+      stood: 0,
+      through: 0,
+      asked: 0,
+      slid: 0,
+      walks: [],
+      spins: 0,
+    };
     const { moved } = me;
     return {
       x,
@@ -255,6 +292,23 @@ export class Checks {
     if (far > 1.5 && back && d.at - a.at < far * 14 + 12) this.tell('to and fro', me);
   }
 
+  /** A crocodile lies by the water and not in the desert; when the flood runs off, it is given a while to follow. */
+  private byTheWater(me: Being, dt: number): void {
+    const most = FROM_THE_WATER[me.kind.name];
+    const was = this.seen.get(me.who);
+    if (most === undefined || !was) return;
+    const { town } = this.life;
+    const { step } = me;
+    // Whoever slept in its hole while the flood ran off has a long way back to the water in the morning.
+    const back = step?.do === 'go' && (step.why === 'pool' || step.why === 'away');
+    const follows = back && toTheWater(town, step.x, step.y, 1) < 1;
+    // One that waits under the water for its hour to leap is nowhere yet.
+    const away = me.actName !== 'under' && !follows && toTheWater(town, me.x, me.y, most) >= most;
+    const before = was.dry;
+    was.dry = away ? before + dt : 0;
+    if (away && (dt === 0 || (was.dry >= 12 && before < 12))) this.tell('far from the water', me);
+  }
+
   private compare(me: Being, was: Watched, dt: number): void {
     const { town } = this.life;
     const { kind } = me;
@@ -273,6 +327,7 @@ export class Checks {
       this.tell('spinning', me, `${turned.toFixed(2)} at once`);
     // Whoever is borne along goes as its bearer goes, and where that one may go; and in a leap there is no ground.
     if (me.air || me.bearer || !me.seen || me.step?.do === 'leap') return;
+    this.byTheWater(me, dt);
 
     if (watched) this.feet(me, was, moved, dt);
     const ground = town.land.groundAt(me.x, me.y);

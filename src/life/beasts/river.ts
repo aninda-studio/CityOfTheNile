@@ -47,14 +47,85 @@ function inTheWater(
   };
 }
 
-/** Comes swimming in over the edge of the map, where the river is. */
-function fromTheRiver(me: Being, town: Town): void {
-  const { w, h } = town.land;
-  const start = town.places.near('deep', me.dice.roll() * w, me.dice.roll() * h, me.dice, {
-    reach: FAR,
-    roam: 0.6,
-  });
-  town.putAtEdge(me, start?.x ?? w / 2, start?.y ?? h / 2);
+/** Farther than this from the water none of them lies down, in tiles. */
+const BY_THE_WATER = 2.5;
+
+/**
+ * A company that lives in the water. They come with the river: over the edge of the map where it flows in or out,
+ * never from the desert, which may be nearer; and in water that does not reach so far they come up from below.
+ */
+abstract class OfTheRiver extends Company {
+  /** Where they mean to live, if they have chosen it already. */
+  protected get goal(): Spot | null {
+    return null;
+  }
+
+  override arrive(me: Being): void {
+    const { town } = this;
+    const { w, h } = town.land;
+    const { dice } = me;
+    const x = this.goal?.x ?? dice.roll() * w;
+    const y = this.goal?.y ?? dice.roll() * h;
+    const wish = { reach: FAR, roam: this.goal ? 0.1 : 0.6 };
+    const water =
+      town.places.near('deep', x, y, dice, wish) ?? town.places.near('shallows', x, y, dice, wish);
+    if (!water) {
+      town.putAtEdge(me, x, y);
+      return;
+    }
+    const at = town.edgeFrom('boat', water.x, water.y) ?? water;
+    town.putUnder(me, at.x, at.y);
+    // They come one by one, each with a breath of its own; in a town that is being opened they have come long ago.
+    if (me.skips === 0) town.interrupt(me, rises(dice.between(0.5, 7)));
+  }
+
+  /** Out with the river, or down where no river leads out; and nobody sees it again. */
+  override *depart(me: Being): Row {
+    const { town } = this;
+    const out = town.edgeFrom('boat', me.x, me.y) ?? nearestWater(me, town, FAR);
+    if (out) yield go(out, 'away', { near: 0.3 });
+    yield stay('under', 1.5, 'away');
+  }
+
+  /** Whoever lies where the water has gone down and away goes after it. */
+  override think(_seconds: number): void {
+    for (const me of this.members) {
+      if (me.step?.do !== 'stay' || me.leaving || !this.leftDry(me)) continue;
+      const water = nearestWater(me, this.town, FAR);
+      if (!water) continue;
+      this.town.thinkAgain(me);
+      this.town.interrupt(me, after(water));
+    }
+  }
+
+  protected leftDry(me: Being): boolean {
+    return this.outOfDepth(me) || !waterWithin(this.town, me.x, me.y, BY_THE_WATER);
+  }
+
+  /** It floats or lies under, and there is no water about it any more. */
+  protected outOfDepth(me: Being): boolean {
+    return (me.actName === 'float' || me.actName === 'under') && this.town.land.depthAt(me.x, me.y) < 0.02;
+  }
+}
+
+function* rises(seconds: number): Row {
+  yield stay('under', seconds, 'under');
+}
+
+function* after(water: Spot): Row {
+  yield go(water, 'pool', { near: 0.2, pace: 1.5 });
+}
+
+/** Whether there is water within so many tiles of a point. */
+function waterWithin(town: Town, x: number, y: number, far: number): boolean {
+  const { land } = town;
+  if (land.depthAt(x, y) > 0) return true;
+  for (let r = 0.5; r <= far; r += 0.5)
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6;
+      if (land.depthAt(x + Math.cos(a) * r, y + Math.sin(a) * r) > 0) return true;
+    }
+  return false;
 }
 
 // ---------------------------------------------------------------- the hippos
@@ -69,7 +140,7 @@ const LOW_WATER: readonly Season[] = [from(3, 1, 6, 24)];
 /** How close they lie to the middle of the pod, in tiles. */
 const CLOSE = 1.3;
 
-export class Pod extends Company {
+export class Pod extends OfTheRiver {
   place: Spot | null = null;
   ashore = false;
   moves = 0;
@@ -90,7 +161,7 @@ export class Pod extends Company {
     const { w, h } = town.land;
     const x = this.place?.x ?? dice.roll() * w;
     const y = this.place?.y ?? dice.roll() * h;
-    for (const quiet of [7, 5, 3]) {
+    for (const quiet of [7, 5, 3, 1]) {
       const pool = town.places.near('deep', x, y, dice, {
         reach: FAR,
         roam: 0.5,
@@ -107,7 +178,17 @@ export class Pod extends Company {
     return false;
   }
 
-  override think(): void {
+  protected override get goal(): Spot | null {
+    return this.place;
+  }
+
+  /** At night they are ashore to graze. */
+  protected override leftDry(me: Being): boolean {
+    return this.ashore ? this.outOfDepth(me) : super.leftDry(me);
+  }
+
+  override think(seconds: number): void {
+    super.think(seconds);
     const { town } = this;
     if (this.members.length === 0) return;
     const ashore = within(this.clock, ASHORE);
@@ -121,10 +202,6 @@ export class Pod extends Company {
   private holds(): boolean {
     const { place, town } = this;
     return place !== null && town.land.depthAt(place.x, place.y) > 0.12;
-  }
-
-  override arrive(me: Being): void {
-    fromTheRiver(me, this.town);
   }
 
   override *live(me: Being): Row {
@@ -281,16 +358,12 @@ const EARLY_AND_LATE: readonly Hours[] = [
 ];
 const WINTER: readonly Season[] = [from(11, 1, 3, 10)];
 
-export class Crocodiles extends Company {
+export class Crocodiles extends OfTheRiver {
   /** Each lies at its own hour: they do not come out in step. */
   protected override readonly ownHours = true;
 
   override muster(): void {
     this.keep('crocodile', 'crocodile', 1 + Math.floor(scatter(this.seed, 12) * 2.6));
-  }
-
-  override arrive(me: Being): void {
-    fromTheRiver(me, this.town);
   }
 
   private suns(me: Being): boolean {
@@ -345,7 +418,7 @@ export class Crocodiles extends Company {
   }
 
   private *slides(me: Being): Row {
-    const water = nearestWater(me, this.town);
+    const water = nearestWater(me, this.town, 6);
     if (water) yield go(water, 'flee', { pace: 4, near: 0.3 });
     yield stay('under', me.dice.between(10, 22), 'hide');
   }
@@ -361,10 +434,10 @@ const inTheseWaters = (me: Being, all: readonly Being[]): Partial<BeingCard> => 
 });
 
 /** The water that is quickest reached, shallow or deep. */
-function nearestWater(me: Being, town: Town): Spot | null {
+function nearestWater(me: Being, town: Town, reach: number): Spot | null {
   let best: Spot | null = null;
   for (const what of ['shallows', 'deep'] as const) {
-    const spot = town.places.near(what, me.x, me.y, me.dice, { reach: 6, by: me.kind.walker, roam: 0 });
+    const spot = town.places.near(what, me.x, me.y, me.dice, { reach, by: me.kind.walker, roam: 0 });
     if (!spot) continue;
     if (!best || me.distanceTo(spot.x, spot.y) < me.distanceTo(best.x, best.y)) best = spot;
   }
@@ -380,13 +453,9 @@ function* sinks(me: Being): Row {
 /** In April the turtle comes ashore to lay. */
 const LAYS: readonly Season[] = [from(4, 1, 5, 5)];
 
-export class Turtle extends Company {
+export class Turtle extends OfTheRiver {
   override muster(): void {
     this.keep('turtle', 'turtle', 1);
-  }
-
-  override arrive(me: Being): void {
-    fromTheRiver(me, this.town);
   }
 
   override *live(me: Being): Row {
@@ -422,13 +491,14 @@ export class Turtle extends Company {
 
 // ---------------------------------------------------------------- the monitor
 
-export class Monitor extends Company {
+export class Monitor extends OfTheRiver {
   override muster(): void {
     this.keep('monitor', 'monitor', 1);
   }
 
-  override arrive(me: Being): void {
-    fromTheRiver(me, this.town);
+  /** Its hole may be a good way from the water, and so may the ground where it looks for eggs. */
+  protected override leftDry(me: Being): boolean {
+    return me.actName !== 'under' && !waterWithin(this.town, me.x, me.y, 7);
   }
 
   /** With its body off the ground and its tongue going in and out it walks the edge; in the morning it suns itself. */

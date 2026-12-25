@@ -35,8 +35,12 @@ designer's decisions and the contracts between the parts of the work.
    instead of jumping from tile to tile, goes round what stands dry, darkens the ground it leaves, and
    turns brown with silt in the season of the flood. Buildings and people in it stand in it.
 6. **Fallback.** Where a telephone cannot give the graphics chip to a page (WebGL 2), the land is painted
-   by the old code. Where a picture is missing or not loaded yet, the old drawing stands in. Once every
-   picture exists, the old drawings of buildings are removed (a later package decides which).
+   by the old code. The old drawing of a building stands in only for a picture that does not exist or could
+   not be fetched, never for one that is on its way: a cartoon that turns into a photograph after some seconds
+   looks worse than an empty plot. While a picture is on its way its place is empty, or what stood there before
+   stays; then the picture rises on it within a third of a second (at once with reduced motion). A veil lies over
+   the map until the pictures of what it shows are there, 3 seconds at most, and 10 on the title. (Changed on
+   25 December 2026: before, the title opened with old drawings, because it never waited.)
 7. **Budget.** Pictures at most 20 MB in all, the Android package at most 25 MB (before: 3 MB), the script
    bundle as before under 1.5 MB. A mission loads only what it can show. The game must stay offline and ask
    for no permission. This changes section 9 of the technical design.
@@ -102,18 +106,19 @@ Which drawing, which look:
 **Changed on 25 December 2026. There are no sheets of small figures any more, and no `atlases.json`.**
 
 - **People, beasts, boats and the loads they carry are living bodies in three dimensions**, drawn by a layer of their own: Contracts 2, 3 and 4 of
-  `living-town.md`. The bodies are being made (`src/art/live.json`), their layer is being built in `src/render/live/`, their lives in
-  `src/life/`; one package will build all three into the scene when they are ready. Until then the scene goes on showing the old small drawings of people and
-  boats; nobody spends work on them.
-- **To package R2:** point 1 of your brief is replaced by this section. What remains of it for you: trees and plants as below; the drawing surface opened with
-  `depth: true`; a place in the order of the scene for the living layer (after what stands, before smoke) and for its shadows (in the shadow layer), both empty
-  for now; and one function for the wind, `wind(x, y, seconds)`, that moves trees, reeds, smoke and pennants together, gusts travelling from north to
-  south, which the living town's weather will take over.
+  `living-town.md`. Their bodies are in `src/art/live.json` and `public/art/live/`, their layer in `src/render/live/`, their lives in `src/life/`, and
+  `src/render/scene/living.ts` joins them to the scene: after what stands and before the smoke, their shadows in the shadow layer. The beasts and birds are
+  all there. Of the people there is one body so far, and the boats are still the old flat drawings; nobody spends work on those.
+- **One wind** (`gust` in `src/life/weather.ts`) moves trees, reeds, smoke and pennants together, gusts travelling from north to south.
+- **What grows** is chosen in `src/render/scenery.ts`: the kind of a tree follows from the land as it was made and from a fixed scatter of the tiles, so that it
+  is the same tree every time the town is opened. `src/render/scene/growth.ts` shows it and lets it sway.
+- **The fields are worked plot after plot** (`src/core/plots.ts`): narrow strips in blocks of about 11 by 11 tiles, small uneven patches in the two oldest
+  villages. The painter of the land draws an earth bank round each.
 - **Trees and plants are pictures like those of buildings**, in `src/art/pictures.json`, made from `art/blender/models/trees.py`: names `tree-<kind>` and
   `plant-<kind>` (`tree-palm`, `tree-palmgroup`, `tree-sycamore`, `tree-acacia`, `tree-thorn`, `tree-tamarisk`, `tree-willow`, `tree-persea`, `tree-dom`, `tree-dead`; `plant-papyrus`, `plant-reed`,
   `plant-lotus`, `plant-grass`, `plant-scrub`, `plant-stones`), footprint 1x1 (the palm group 2x2), several variants, no building sites, no damage, each with its shadow. The
   scene picks the variant by a fixed scatter of the tile, moves the foot a little off the middle of the tile, mirrors none (the light has a side), and sways them by a slight shear about the foot, taller ones slower,
-  each a little out of step with its neighbour but in the same gust; still with reduced motion. The old drawings stand in until the pictures exist.
+  each a little out of step with its neighbour but in the same gust; still with reduced motion.
 - **Standing plants** along marsh and banks, on fallow land and at the desert's edge by a fixed rule from the tile (ground, distance to water, crop state), few enough to stay fast, none at far zoom.
 - **The town's fabric** (`fab-<kind>`, Contract 5 of `living-town.md`) is drawn like buildings, in the same order from back to front.
 
@@ -143,9 +148,8 @@ graphics chip. It is used for the map and for nothing else.
   that saves drawing calls.
 - **Painted on demand**: only when the view, the map or something that moves has changed; moving water and
   leaves at about 30 pictures a second; nothing while the game is in the background.
-- **Fallback.** No WebGL 2, or the chip lost and not given back: the old 2D painting takes over, whole. Until
-  the engine and the first pictures are ready, the old painting is shown too, so that there is never an
-  empty map.
+- **Fallback.** No WebGL 2, or the chip lost and not given back: the old 2D painting takes over, whole. It is
+  also what lies under the veil until the engine is ready.
 
 The land's side of the contract (`src/render/land/index.ts`):
 

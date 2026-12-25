@@ -115,6 +115,9 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     the whole valley, and a wagtail when one looks closely.
 33. **Silence is part of it.** At most one animal at a time begins of its own accord, then there is quiet, mostly for seconds, now and then for a
     minute; and a kind that was just heard waits.
+34. **Those of the river come with the river.** Hippos, crocodiles, turtles and monitors enter and leave where the water crosses the edge of the map, never
+    where that edge is nearest: in a narrow map this is the desert, and a crocodile once lay eighty metres from the bank. When the flood runs off, whoever
+    was left on the drying plain goes after the water. A test follows them through a year in three towns.
 
 **What was tried and given up**
 

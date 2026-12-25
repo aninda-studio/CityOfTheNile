@@ -14,7 +14,7 @@ import { CrowdGrid } from './crowd';
 import type { Piece } from './fabric';
 import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
 import { CALLING, type Ids } from './ids';
-import type { Kind } from './kinds';
+import type { Kind, Walker } from './kinds';
 import { Land } from './land';
 import { Alarm, alarmAt, heatAt } from './needs';
 import { type Door, Places, SHADE_X } from './places';
@@ -234,13 +234,18 @@ export class Town implements Ground {
 
   /** The point of the map's edge that lies nearest and can be walked to. */
   edgeNear(me: Being): { x: number; y: number } {
+    const { w } = this.land;
+    return this.edgeFrom(me.kind.walker, me.x, me.y) ?? { x: me.x < w / 2 ? 0.2 : w - 0.2, y: me.y };
+  }
+
+  /** The nearest point of the map's edge that a sort of walker can get to from a point; null when there is none. */
+  edgeFrom(by: Walker, fromX: number, fromY: number): { x: number; y: number } | null {
     const { w, h } = this.land;
-    const by = me.kind.walker;
-    const from = this.ways.near(by, me.x, me.y);
-    let best = { x: me.x < w / 2 ? 0.2 : w - 0.2, y: me.y };
+    const from = this.ways.near(by, fromX, fromY);
+    let best: { x: number; y: number } | null = null;
     let least = Number.POSITIVE_INFINITY;
     const offer = (x: number, y: number): void => {
-      const d = Math.hypot(x - me.x, y - me.y);
+      const d = Math.hypot(x - fromX, y - fromY);
       if (d >= least || !this.ways.sameLand(from, x, y)) return;
       least = d;
       best = { x, y };

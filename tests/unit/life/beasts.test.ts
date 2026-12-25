@@ -14,6 +14,8 @@ import type { CompanyKind } from '../../../src/life/company';
 import { G } from '../../../src/life/land';
 import { Alarm } from '../../../src/life/needs';
 import { watch } from './one-company';
+import { lifeOf } from './towns';
+import { watch as watchTown } from './watch';
 
 const river = (name: string): CompanyKind => RIVER.find((k) => k.name === `river-${name}`) as CompanyKind;
 const band = (kind: string): CompanyKind =>
@@ -81,6 +83,20 @@ describe('a crocodile', () => {
     expect(me.actName).toBe('under');
     expect(w.life.town.land.depthAt(me.x, me.y)).toBeGreaterThan(0);
   });
+});
+
+describe('those of the river, through a whole year of floods and low water', () => {
+  it.each(['m1', 'm5', 'm8'] as const)(
+    'come and go with the water, and none of them lies in the desert: %s',
+    (name) => {
+      const { checks, life } = watchTown(name, { seconds: 335, dt: 0.1 }, lifeOf(RIVER));
+      expect(checks.examples.filter((told) => told.startsWith('far from the water'))).toEqual([]);
+      expect(checks.found.get('out of nothing') ?? 0).toBe(0);
+      expect(life.town.seconds).toBeGreaterThan(330);
+      // That somebody was there at all to be looked at.
+      expect(checks.watched).toBeGreaterThan(500);
+    },
+  );
 });
 
 describe('a band of the desert', () => {
