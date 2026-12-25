@@ -5,9 +5,10 @@ The game's own program is under the GNU General Public License, version 3 or any
 was made by other people. It stays under their licences, and they have nothing to do with this project
 beyond that.
 
-This file and the texts in `LICENSES/` travel with every copy of the game, in a folder named `licences`.
-The full notice of each library in the program itself is in `licences-of-libraries.md`, which the build
-writes from the libraries that it packed.
+This file and the texts in `LICENSES/` travel with every copy of the game: in the folder `licences` on the
+website and in the Android app, and in the `resources` folder of the programs for Windows, macOS and Linux.
+The full notice of each library in the game itself is in `licences-of-libraries.md`, which the build writes
+from the libraries that it packed.
 
 ## In every copy of the game
 
@@ -36,8 +37,8 @@ writes from the libraries that it packed.
 | [Chromium](https://www.chromium.org/) and its many parts, inside Electron | The browser engine | The Chromium Authors and others | Several, all listed in the file named below |
 | [AppImage runtime](https://github.com/AppImage/type2-runtime), in the `.AppImage` file for Linux only | Starts the file without installing it | (c) 2004-23 probonopd | MIT; it holds squashfuse, libfuse and zstd and names their licences itself |
 
-Electron's licence (`LICENSE.electron.txt`) and those of Chromium (`LICENSES.chromium.html`) lie beside the
-program in each package.
+Electron's licence (`LICENSE.electron.txt`) and those of Chromium (`LICENSES.chromium.html`) are in each
+package, too.
 
 ## In the source code only
 

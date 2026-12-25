@@ -208,7 +208,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.about.licences.you': 'You may use, copy, change and share all of it under those terms.',
   'ui.about.others': 'Open-source licences',
   'ui.about.others.text':
-    'Free software made by others is at work in the game. The full licences come with every copy, in a folder named "licences".',
+    'Free software made by others is at work in the game. The full licences come with every copy.',
   'ui.about.others.pixi':
     'PixiJS, which draws the map. Copyright (c) 2013-2023 Mathew Groves, Chad Engler. MIT licence.',
   'ui.about.others.pixi.parts':
@@ -220,7 +220,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.about.others.kotlin':
     'Kotlin and its libraries, in the Android app. Copyright JetBrains s.r.o. and contributors. Apache licence 2.0.',
   'ui.about.others.electron':
-    'Electron, in the programs for Windows, macOS and Linux. Copyright (c) Electron contributors, GitHub Inc. MIT licence. The browser engine in it is Chromium, whose many licences lie beside the program.',
+    'Electron, in the programs for Windows, macOS and Linux. Copyright (c) Electron contributors, GitHub Inc. MIT licence. The browser engine in it is Chromium, whose many licences come with the program.',
   'ui.about.others.gradle':
     'The Gradle wrapper, which helps to build the Android app and is kept with its source code. Apache licence 2.0.',
   'ui.about.made': 'How it was made',

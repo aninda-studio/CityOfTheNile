@@ -191,7 +191,7 @@ jobs:
       run:
         shell: bash
     env:
-      # Certificates are optional too (docs/BUILDING.md names the secrets), and as with the Android
+      # Certificates are optional too (the steps below name the secrets), and as with the Android
       # key only builds of the default branch ever see them. Without them the packages work, but
       # Windows and macOS warn the player that they do not know who made the game.
       SIGN_DESKTOP: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}

@@ -1,7 +1,7 @@
 {
   "name": "civilization-of-the-nile",
   "version": "0.1.0",
-  "description": "Civilization of the Nile: an original, free and open-source city-building game about ancient Egypt, for Android and the web.",
+  "description": "Civilization of the Nile: an original, free and open-source city-building game about ancient Egypt, for Android, Windows, macOS, Linux and the web.",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
