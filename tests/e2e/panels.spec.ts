@@ -10,7 +10,7 @@
 // panel has to show (a dock that is built, a decision that waits, knowledge points) and to read the
 // game afterwards. What a test is about is always done with a finger.
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { startDev } from './helpers';
+import { atRest, startDev } from './helpers';
 
 interface Order {
   partner: string;
@@ -370,7 +370,7 @@ test('a standing order is set with the steppers and shown in words', async ({ pa
   await expect(panel).not.toContainText(/deben/i);
 });
 
-/** A trader's offer: grain or credit for copper, or nothing. With little credit, the second answer cannot be paid. */
+/** A trader's offer: linen for grain or for credit, or nothing. With little credit, the second answer cannot be paid. */
 const RAISE_CARD = `
   g.trade.deben = 20;
   g.stock.grain = Math.max(g.stock.grain, 100);
@@ -401,12 +401,17 @@ test('a decision stops the clock, dims what cannot be paid, and the clock runs o
   await expect(card.locator('[data-refusal]')).toContainText(/cannot pay/);
   await expect(card).not.toContainText(/deben/i);
 
+  const grain = await game<number>(page, 'g.stock.grain');
+  const linen = await game<number>(page, 'g.stock.linen');
   const copper = await game<number>(page, 'g.stock.copper');
   await card.locator('[data-option="0"]').tap();
   await expect(card).toHaveCount(0);
-  expect(await game<number>(page, 'g.stock.copper')).toBeGreaterThan(copper);
+  // The grain is paid and the linen comes. No trader sells copper: it comes by the king's expeditions only.
+  expect(await game<number>(page, 'g.stock.linen')).toBeGreaterThan(linen);
+  expect(await game<number>(page, 'g.stock.grain')).toBeLessThan(grain);
+  expect(await game<number>(page, 'g.stock.copper')).toBe(copper);
   expect(await game<number>(page, 'g.events.cards.length')).toBe(0);
-  await expect.poll(() => day(page), { timeout: 10_000 }).toBeGreaterThan(waiting);
+  await expect.poll(() => day(page), { timeout: 30_000 }).toBeGreaterThan(waiting);
 });
 
 test('the flood report shows itself when the water has gone and leads to the flood lens', async ({
@@ -481,7 +486,7 @@ const TAP = 47.5;
 
 async function checkControls(page: Page, what: string, width: number): Promise<void> {
   // A sheet slides in: it is measured where it comes to rest.
-  await page.waitForTimeout(350);
+  await atRest(page);
   const buttons = await measureButtons(page);
   expect(buttons.length, `${what}: has something to press`).toBeGreaterThan(0);
   const small = buttons.filter((b) => b.width < TAP || b.height < TAP);

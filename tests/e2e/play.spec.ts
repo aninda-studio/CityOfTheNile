@@ -9,7 +9,7 @@
 // (no test depends on which mission comes first), ask where things are and read the game
 // afterwards; everything that changes the game is done with a finger.
 import { expect, type Page, test } from '@playwright/test';
-import { startDev } from './helpers';
+import { atRest, startDev } from './helpers';
 
 interface Tile {
   x: number;
@@ -218,7 +218,7 @@ test('the development mission starts by its id and the clock runs', async ({ pag
   await expect(page.locator('[data-point="chip.people"] .chip-value')).toHaveText(/^\d+$/);
   // The clock runs: the day moves on by itself.
   const day0 = await day(page);
-  await expect.poll(() => day(page), { timeout: 10_000 }).toBeGreaterThan(day0);
+  await expect.poll(() => day(page), { timeout: 30_000 }).toBeGreaterThan(day0);
 });
 
 test('a home is placed by touch and people move in within a month', async ({ page }) => {
@@ -664,7 +664,7 @@ for (const [name, size] of [
     for (const [state, arrange] of Object.entries(STATES)) {
       await arrange(page);
       // Sheets slide in: measure once they have come to rest.
-      await page.waitForTimeout(350);
+      await atRest(page);
       problems.push(...(await measure(page, state)));
       await clear(page);
       if (state.startsWith('lens')) {

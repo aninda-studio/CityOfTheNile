@@ -6,7 +6,7 @@
 // chip is taken away from the page half way (Android does that to save memory), and when the pictures do
 // not come.
 import { expect, type Page, test } from '@playwright/test';
-import { startDev } from './helpers';
+import { openApp, openPlay, startDev, TEST_MISSION } from './helpers';
 
 interface Hooks {
   services: {
@@ -170,7 +170,8 @@ test('a map whose pictures never come is shown after a few seconds, and no time 
 }) => {
   // The part of the game that draws with the chip, and all photographs, stay on their way for ever.
   await page.route(/\/(assets\/scene-|art\/b\/)/, () => {});
-  await startDev(page);
+  await openApp(page);
+  await openPlay(page, TEST_MISSION);
   const clock = () =>
     page.evaluate(() => {
       const { session } = (window as unknown as HooksWindow).__nileApp.services;

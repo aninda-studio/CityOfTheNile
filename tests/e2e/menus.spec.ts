@@ -12,7 +12,15 @@
 // The tests name no mission: they take the first one the missions screen offers, so they hold when
 // the campaign is written.
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { SAMPLE_CAMPAIGN, SAMPLE_VALLEYS, sampleMissions, startById, TEST_MISSION } from './helpers';
+import {
+  atRest,
+  playOn,
+  SAMPLE_CAMPAIGN,
+  SAMPLE_VALLEYS,
+  sampleMissions,
+  startById,
+  TEST_MISSION,
+} from './helpers';
 
 interface Goal {
   done: boolean;
@@ -386,8 +394,8 @@ test('a game is saved in a place, shown there with its details, and loaded again
   await save.locator('.sheet-close').tap();
   await sheet(page, 'pause').locator('[data-act="resume"]').tap();
   await expect(page.locator('.sheet')).toHaveCount(0);
-  await page.locator('[data-speed="8"]').tap();
-  await expect.poll(() => day(page), { timeout: 30_000 }).toBeGreaterThan(saved.day + 12);
+  await playOn(page, 13);
+  expect(await day(page)).toBeGreaterThan(saved.day + 12);
 
   // Then go back to the saved game.
   pause = await openPause(page);
@@ -431,8 +439,8 @@ test('a game is saved to a file and loaded from it, and a file that is no game s
   // Play on, then come back to the game in the file.
   await save.locator('.sheet-close').tap();
   await sheet(page, 'pause').locator('[data-act="resume"]').tap();
-  await page.locator('[data-speed="8"]').tap();
-  await expect.poll(() => day(page), { timeout: 30_000 }).toBeGreaterThan(saved.day + 12);
+  await playOn(page, 13);
+  expect(await day(page)).toBeGreaterThan(saved.day + 12);
   pause = await openPause(page);
   await pause.locator('[data-act="load"]').tap();
   const load = sheet(page, 'load');
@@ -841,7 +849,7 @@ const MENUS = '[data-screen]:not([data-screen="play"]), .sheet, .m-tutorial';
 /** Measures what is in view, then scrolls the screen's or the sheet's body to its end and measures again. */
 async function measureAll(page: Page, label: string): Promise<string[]> {
   // Sheets slide in: measure once they have come to rest.
-  await page.waitForTimeout(350);
+  await atRest(page);
   const problems = await measure(page, label, MENUS);
   const scrolled = await page.evaluate(() => {
     const bodies = [...document.querySelectorAll('.sheet-body, .m-body')];
@@ -853,7 +861,7 @@ async function measureAll(page: Page, label: string): Promise<string[]> {
     return true;
   });
   if (scrolled) {
-    await page.waitForTimeout(100);
+    await atRest(page);
     problems.push(...(await measure(page, `${label}, at its end`, MENUS)));
   }
   return problems;
