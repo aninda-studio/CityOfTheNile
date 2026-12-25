@@ -9,6 +9,7 @@ import type { Being } from '../../../src/life/being';
 import { gapBetween } from '../../../src/life/crowd';
 import { G } from '../../../src/life/land';
 import type { Step } from '../../../src/life/steps';
+import { atHomeOnWater, ON_THE_WATER } from '../../../src/life/walk';
 import { lifeOf, openTown, type TestTown, type TownName, wholeMap } from './towns';
 
 // ---------------------------------------------------------------- the diary
@@ -148,6 +149,7 @@ interface Watched {
   /** Ends of its last longer walks: seconds and place. */
   walks: { at: number; x: number; y: number }[];
   spins: number;
+  moved: number;
 }
 
 export class Checks {
@@ -210,12 +212,14 @@ export class Checks {
       was.inside = me.door !== null;
       was.step = me.step;
       was.spins = me.spins;
+      was.moved = me.moved;
     }
   }
 
   private first(me: Being): Watched {
     const { x, y, heading, phase, hidden, step } = me;
     const none = { still: 0, wall: 0, deep: 0, stood: 0, through: 0, asked: 0, slid: 0, walks: [], spins: 0 };
+    const { moved } = me;
     return {
       x,
       y,
@@ -228,6 +232,7 @@ export class Checks {
       under: me.actName === 'under',
       inside: me.door !== null,
       ...none,
+      moved,
     };
   }
 
@@ -255,27 +260,33 @@ export class Checks {
     const { kind } = me;
     const moved = Math.hypot(me.x - was.x, me.y - was.y);
     const top = kind.flight?.speed ?? kind.gaits[kind.gaits.length - 1]?.speed ?? 1;
-    // Under the water a diver swims unseen, and comes up elsewhere.
+    // Under the water a diver swims unseen, and comes up elsewhere; nobody sees either who is down in a hole.
     const dived = me.actName === 'under' || was.under;
-    if (was.seen && me.seen && !was.hidden && !dived && moved > top * 1.5 * dt + 0.03)
+    // The house behind whose door it stands has another yard now, and it was set down where that has room for it.
+    const anew = me.moved > was.moved && me.door !== null;
+    const watched = was.seen && !was.hidden && !dived && !anew;
+    if (watched && me.seen && moved > top * 1.5 * dt + 0.03)
       this.tell('jumping', me, `${moved.toFixed(2)} tiles at once`);
     let turned = Math.abs(me.heading - was.heading) % (Math.PI * 2);
     if (turned > Math.PI) turned = Math.PI * 2 - turned;
-    if (!me.air && !dived && was.seen && !was.hidden && turned > kind.turn * 1.25 * dt + 0.02)
+    if (!me.air && watched && turned > kind.turn * 1.25 * dt + 0.02)
       this.tell('spinning', me, `${turned.toFixed(2)} at once`);
     // Whoever is borne along goes as its bearer goes, and where that one may go; and in a leap there is no ground.
     if (me.air || me.bearer || !me.seen || me.step?.do === 'leap') return;
 
-    this.feet(me, was, moved, dt);
+    if (watched) this.feet(me, was, moved, dt);
     const ground = town.land.groundAt(me.x, me.y);
-    const wall = ground === G.Closed && !me.door;
+    // Under the eaves of a house, or in a crack of its wall, there is room for a sparrow.
+    const wall = ground === G.Closed && !me.door && me.z < 0.2;
     was.wall = wall ? was.wall + dt : 0;
     if (wall && was.wall >= 0.3 && was.wall - dt < 0.3) this.tell('in a wall', me);
+    // Those who are at home on the water float and dabble there, all others have to swim.
+    const swims = atHomeOnWater(kind) ? ON_THE_WATER.has(me.actName) : me.actName === 'swim';
     const deep =
       !me.door &&
-      me.actName !== 'swim' &&
+      !swims &&
+      !dived &&
       kind.walker !== 'boat' &&
-      kind.walker !== 'swimmer' &&
       // A bird on a bough or on a reed sits above the water.
       me.z < 0.2 &&
       town.land.depthAt(me.x, me.y) > kind.wades + (kind.flight ? 0.12 : 0.06);
@@ -293,10 +304,10 @@ export class Checks {
 
   /** The step has to advance by the ground covered. */
   private feet(me: Being, was: Watched, moved: number, dt: number): void {
-    // Whoever swims has no ground under the feet.
-    const { depthAt } = this.life.town.land;
-    const afloat = me.kind.walker === 'swimmer' && depthAt.call(this.life.town.land, me.x, me.y) > 0.015;
-    if (was.hidden || !was.seen || dt <= 0 || me.kind.set === 'boats' || afloat) return;
+    // Whoever swims has no ground under the feet, and those at home on the water drift on it.
+    const { land } = this.life.town;
+    const afloat = atHomeOnWater(me.kind) && land.depthAt(me.x, me.y) > me.kind.wades;
+    if (dt <= 0 || me.kind.set === 'boats' || afloat) return;
     let slid = 0;
     if (me.act.stride > 0 && was.act === me.act.name) {
       const step = (((me.phase - was.phase) % 1) + 1) % 1;

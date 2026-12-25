@@ -6,7 +6,8 @@
 import type { Being } from './being';
 import { type CrowdGrid, gapBetween } from './crowd';
 import type { Ids } from './ids';
-import type { Land } from './land';
+import type { Kind } from './kinds';
+import { G, type Land } from './land';
 import type { Ways } from './ways';
 
 /** What walking needs to know of the town. */
@@ -26,15 +27,24 @@ const BLEND = 1 / 3;
 const WADES_FROM = 0.035;
 /** Below this speed a body stands. */
 const STILL = 0.012;
-/** Seconds of standing before somebody who cannot get on squeezes past. */
+/** Strokes a second of one that swims on the spot. */
+const TREADS_A_SECOND = 0.8;
+/** Seconds of standing before somebody who cannot get on goes round, or squeezes past; and how one goes round. */
 const PATIENCE = 2.2;
+const ROUND = { seconds: 1.5, angle: 1.25, tries: 2 };
 /** Seconds between two looks at who is in the way. */
 const LOOK_AHEAD = 0.05;
 
 /** Whoever has less than this share of another's room is no obstacle for them: a bird at the feet of a cow sees to itself. */
 const TINY = 0.25;
+/** Nor are geese, dogs and cats for people, as long as they are on their feet; one that lies there is walked round. In tiles. */
+const SMALL = { length: 0.2, breadth: 0.06 };
 
 const NEAR: Being[] = [];
+
+/** Acts that are done lying down; and those in which nobody can take a step yet. */
+export const LYING: ReadonlySet<string> = new Set(['lie', 'chew', 'sleep', 'down']);
+const RISES: ReadonlySet<string> = new Set([...LYING, 'up']);
 
 export function turnBetween(from: number, to: number): number {
   let d = (to - from) % (Math.PI * 2);
@@ -53,8 +63,7 @@ export function wantedSpeed(me: Being, pace: number, heat: number): number {
   if (me.sunk > 0 && kind.set !== 'boats') {
     // The first 35 centimetres of water take nearly half of the speed, more depth takes little more.
     // Whoever flees swims harder too, but no more than three times as fast.
-    if (me.sunk > kind.wades)
-      v = Math.min(v, (kind.swims || kind.pace * 0.35) * Math.max(1, Math.min(pace, 3)));
+    if (me.afloat) v = Math.min(v, (kind.swims || kind.pace * 0.35) * Math.max(1, Math.min(pace, 3)));
     else v = Math.min(v, me.pace * 1.5) * (1 - 0.45 * Math.min(1, me.sunk / 0.076));
   }
   return Math.min(v, top);
@@ -80,7 +89,10 @@ export function walkTowards(
   const { kind } = me;
   let towards = left > 1e-4 ? Math.atan2(dy, dx) : me.heading;
   let speed = want;
-  if (last)
+  if (me.detour > 0 && !free) {
+    me.detour -= dt;
+    towards += me.roundBy * ROUND.angle;
+  } else if (last)
     speed = Math.min(
       speed,
       Math.max(me.pace * 0.22, left / (kind.ease * 1.25), Math.sqrt(left * kind.brake)),
@@ -103,7 +115,7 @@ export function walkTowards(
   gather(me, speed, dt);
   steer(me, off, dt);
   step(me, dt, g, free);
-  noteStuck(me, want, dt);
+  noteStuck(me, want, dt, g);
   return left;
 }
 
@@ -141,12 +153,10 @@ function step(me: Being, dt: number, g: Ground, free: boolean): void {
   let mx = Math.cos(me.heading) * me.speed * dt;
   let my = Math.sin(me.heading) * me.speed * dt;
   if (!free && me.speed > 0) {
-    const by = me.kind.walker;
-    const inside = g.ways.open(by, me.x, me.y);
-    if (inside && !g.ways.open(by, me.x + mx, me.y + my) && !swimsOver(me, g, me.x + mx, me.y + my)) {
+    if (!passes(me, g, me.x + mx, me.y + my)) {
       // Along the wall, if it can; the speed is that of the way it really makes.
-      if (g.ways.open(by, me.x + mx, me.y)) my = 0;
-      else if (g.ways.open(by, me.x, me.y + my)) mx = 0;
+      if (passes(me, g, me.x + mx, me.y)) my = 0;
+      else if (passes(me, g, me.x, me.y + my)) mx = 0;
       else {
         mx = 0;
         my = 0;
@@ -158,6 +168,17 @@ function step(me: Being, dt: number, g: Ground, free: boolean): void {
   me.y += my;
   const covered = Math.hypot(mx, my);
   gait(me, covered, dt, g.ids);
+}
+
+/**
+ * Whether it can go from where it is to a point beside it. Whoever has got onto ground that is not for them,
+ * because the water came or something was built there, may go on over it, but not through a wall.
+ */
+function passes(me: Being, g: Ground, x: number, y: number): boolean {
+  const by = me.kind.walker;
+  if (g.ways.open(by, x, y) || swimsOver(me, g, x, y)) return true;
+  if (g.ways.open(by, me.x, me.y)) return false;
+  return g.land.groundAt(x, y) !== G.Closed || g.land.groundAt(me.x, me.y) === G.Closed;
 }
 
 /** A herd on its way through a ford goes where a herd does not walk otherwise. */
@@ -173,7 +194,7 @@ function gait(me: Being, covered: number, dt: number, ids: Ids): void {
   // Turning on the spot is done with the feet too.
   const shuffled = Math.abs(me.turning) * dt * (0.04 + kind.length * 0.3);
   if (me.speed <= STILL && Math.abs(me.turning) < 0.5) {
-    if (me.act.stride > 0 || me.actName === 'walk') me.doAct('stand', ids);
+    if (me.act.stride > 0 || me.actName === 'walk') me.doAct(onWater(me, 'stand'), ids);
     onTheSpot(me, dt);
     return;
   }
@@ -189,7 +210,7 @@ function movingAct(me: Being): string {
   if (kind.set === 'boats') return has('row') ? 'row' : 'stand';
   // It goes under while it still glides on.
   if (me.step?.do === 'stay' && me.step.act === 'under') return 'under';
-  if (me.sunk > kind.wades) {
+  if (me.afloat && kind.swims > 0) {
     if (has('swim')) return 'swim';
     // Birds paddle as they float.
     if (has('float')) return 'float';
@@ -206,10 +227,43 @@ function movingAct(me: Being): string {
   return has(fastest) ? fastest : 'walk';
 }
 
+/** What those who are at home on the water do there as well as on land. */
+export const ON_THE_WATER: ReadonlySet<string> = new Set(
+  'float swim dabble doze under drink preen alert call gape yawn leap'.split(' '),
+);
+/** And what they do there instead, whichever of these their body can do. */
+const INSTEAD_AFLOAT: Readonly<Record<string, readonly string[]>> = {
+  sleep: ['doze', 'float', 'swim'],
+  peck: ['dabble', 'float', 'swim'],
+  graze: ['dabble', 'float', 'swim'],
+  probe: ['dabble', 'float', 'swim'],
+};
+const TREADS: readonly string[] = ['swim', 'float'];
+const RESTS: readonly string[] = ['float', 'swim'];
+
+/** Whoever swims with less than this share of its height under water is at home on it, as a goose is. */
+const LIGHT = 0.4;
+export const atHomeOnWater = ({ walker, swims, draws }: Kind): boolean =>
+  walker === 'swimmer' || (swims > 0 && draws < LIGHT);
+
+/** What somebody does who has no ground under the feet: the birds float and dabble, the others tread water. */
+export function onWater(me: Being, act: string): string {
+  if (!me.afloat || act === 'under' || me.kind.swims <= 0) return act;
+  const { body } = me;
+  const has = (name: string): boolean => !body || body.acts[name] !== undefined;
+  if (!atHomeOnWater(me.kind)) return TREADS.find(has) ?? act;
+  if (ON_THE_WATER.has(act) && has(act)) return act;
+  return (INSTEAD_AFLOAT[act] ?? RESTS).find(has) ?? act;
+}
+
 /** Lets an act that is done on the spot go on by the clock. */
 export function onTheSpot(me: Being, dt: number): void {
   const { ms, once, stride } = me.act;
-  if (stride > 0) return;
+  if (stride > 0) {
+    // Whoever has no ground under the feet keeps them going.
+    if (me.afloat) me.phase = (me.phase + dt * TREADS_A_SECOND) % 1;
+    return;
+  }
   const cycle = ms > 0 ? ms : once ? 900 : 0;
   if (cycle === 0) return;
   // Everybody has their own beat, a little quicker or slower.
@@ -236,11 +290,17 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
     me.roll += (0.025 * (0.4 + windy) * Math.sin(beat) + kind.leans * me.turning * me.speed - me.roll) * k;
     return;
   }
+  me.afloat = floats(me, g.land);
   // To the very end: what still seemed to stand a hair deep in water would go as slowly as one who wades.
   const deep = sinking(me, g.land);
   me.sunk = Math.abs(deep - me.sunk) < 0.001 ? deep : me.sunk + (deep - me.sunk) * k;
   const lean = kind.leans > 0 ? Math.atan((me.speed * me.turning) / EARTH) * kind.leans : 0;
   me.roll += (lean - me.roll) * k;
+}
+
+/** Whether the water at its place is deeper than it can stand in. */
+export function floats(me: Being, land: Land): boolean {
+  return !me.door && me.z <= 0 && me.kind.set !== 'boats' && land.depthAt(me.x, me.y) > me.kind.wades;
 }
 
 /** How deep the water comes on it: the depth it stands in, or as much of it as lies under water when it swims. */
@@ -273,7 +333,7 @@ function lookAhead(me: Being, towards: number, want: number, left: number, g: Gr
   let heed = Number.POSITIVE_INFINITY;
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
-    if (other === me || other.room < me.room * TINY) continue;
+    if (other === me || givesWay(other, me)) continue;
     const dx = other.x - me.x;
     const dy = other.y - me.y;
     const ahead = dx * hx + dy * hy;
@@ -311,50 +371,119 @@ function lookAhead(me: Being, towards: number, want: number, left: number, g: Gr
   me.heed = heed;
 }
 
-function noteStuck(me: Being, want: number, dt: number): void {
+function noteStuck(me: Being, want: number, dt: number, g: Ground): void {
   if (want > 0.02 && me.speed < want * 0.12 && Math.abs(me.turning) < 0.3) me.stuck += dt;
   else me.stuck = Math.max(0, me.stuck - dt * 2);
   if (me.stuck < PATIENCE) return;
   me.stuck = 0;
+  // Round whoever stands there, the second time round the other side; between two walls there is only the way past.
+  const side = me.rounds > 0 ? -me.roundBy : me.push !== 0 ? Math.sign(me.push) : me.who % 2 === 0 ? 1 : -1;
+  for (const way of [side, -side]) {
+    const a = me.heading + way * ROUND.angle;
+    const reach = me.length * 0.5 + 0.2;
+    if (me.rounds >= ROUND.tries || !passes(me, g, me.x + Math.cos(a) * reach, me.y + Math.sin(a) * reach))
+      continue;
+    me.rounds++;
+    me.roundBy = way;
+    me.detour = ROUND.seconds;
+    return;
+  }
+  me.rounds = 0;
   me.squeeze = 1.2;
 }
 
+/** Overlap that nobody minds, in tiles: a hand's breadth. One that lies gets up only when it is trodden on. */
+const TOUCHES = 0.02;
+const TROD = 0.06;
+/** How fast one steps aside at most, tiles a second; the smaller the quicker, and the tiny jump out of the way. */
+const SIDLES = 0.11;
+const JUMPS = 3;
+
 /**
  * Two who have come to stand in one another step apart, slowly. Only the one with the higher number moves, or
- * the one who is on the way, so that they do not dance. The tiny get out from under the feet of the large, and quickly.
+ * the one who is on the way, so that they do not dance; one that lies is left lying. The tiny get out from
+ * under the feet of the large, and quickly. Called every few looks: `sidle` carries it out in between.
  */
 export function stepApart(me: Being, dt: number, g: Ground): void {
   if (me.door || me.bearer || me.squeeze > 0) return;
   const n = g.crowd.around(me.x, me.y, 0.55, NEAR, 16);
+  const lies = isDown(me);
+  let worst = 0;
+  let sx = 0;
+  let sy = 0;
+  let quick = 1;
+  let within = 0.4;
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
-    if (other === me || other.door || other.room < me.room * TINY) continue;
-    const tiny = me.room < other.room * TINY;
-    const itsTurn =
-      other.speed === 0 ? me.speed === 0 && other.who > me.who : other.speed > 0 && me.speed === 0;
-    if (itsTurn && !tiny) continue;
+    if (other === me || other.door || givesWay(other, me)) continue;
+    const tiny = givesWay(me, other);
+    if (!tiny && itsTurn(me, other, lies)) continue;
     const gap = gapBetween(me, other);
     if (gap >= 0) continue;
     const dx = me.x - other.x;
     const dy = me.y - other.y;
     const d = Math.hypot(dx, dy);
-    const far = Math.min(-gap, (tiny ? 0.3 : 0.09) * dt);
-    const ux = d > 0.001 ? dx / d : Math.cos(me.who);
-    const uy = d > 0.001 ? dy / d : Math.sin(me.who);
-    const by = me.kind.walker;
-    // Straight away from the other, or along the wall that stands in the way.
-    if (g.ways.open(by, me.x + ux * far, me.y + uy * far)) {
-      me.x += ux * far;
-      me.y += uy * far;
-    } else if (g.ways.open(by, me.x - uy * far, me.y + ux * far)) {
-      me.x -= uy * far;
-      me.y += ux * far;
-    } else continue;
-    if (me.speed === 0) {
-      me.claimX = me.x;
-      me.claimY = me.y;
-    }
-    // A step to the side is a step too.
-    if (me.act.stride > 0) me.phase = (me.phase + far / (me.act.stride * me.scale)) % 1;
+    sx += (d > 0.001 ? dx / d : Math.cos(me.who)) * -gap;
+    sy += (d > 0.001 ? dy / d : Math.sin(me.who)) * -gap;
+    worst = Math.max(worst, -gap);
+    quick = Math.max(quick, tiny ? JUMPS : Math.min(2.5, other.room / me.room));
+    if (tiny) within = 0.15;
   }
+  // Whoever has begun to make room goes on until there is enough.
+  if (worst <= (me.sidles > 0 ? 0 : lies ? TROD : TOUCHES)) {
+    me.sidles = 0;
+    return;
+  }
+  const far = Math.max(1e-6, Math.hypot(sx, sy));
+  const speed = Math.min(SIDLES * quick, Math.max(0.04, worst / within));
+  let ux = sx / far;
+  let uy = sy / far;
+  // Straight away from the others, or along the wall that stands in the way.
+  if (!passes(me, g, me.x + ux * 0.05, me.y + uy * 0.05)) {
+    [ux, uy] = [-uy, ux];
+    if (!passes(me, g, me.x + ux * 0.05, me.y + uy * 0.05)) [ux, uy] = [-ux, -uy];
+  }
+  me.sideX = ux * speed;
+  me.sideY = uy * speed;
+  me.sidles = dt * 1.5;
+}
+
+/** Whether the first gets out of the way of the second by itself, and quickly. */
+function givesWay(me: Being, other: Being): boolean {
+  if (me.room < other.room * TINY) return true;
+  const { set, length, breadth } = me.kind;
+  if (set !== 'beasts' || other.kind.set !== 'people') return false;
+  return length < SMALL.length && breadth < SMALL.breadth && !isDown(me);
+}
+
+/** Whether the other one of the two is to make room. */
+function itsTurn(me: Being, other: Being, lies: boolean): boolean {
+  if (me.speed > 0) return false;
+  if (other.speed > 0) return true;
+  if (lies !== isDown(other)) return lies;
+  return other.who > me.who;
+}
+
+/** Whether one lies on the ground. A bird sleeps on its feet. */
+const isDown = (me: Being): boolean => LYING.has(me.actName) && !me.kind.flight;
+
+/** Goes on making room for another, with its feet: a step to the side is a step too. */
+export function sidle(me: Being, dt: number, g: Ground): void {
+  if (me.sidles <= 0) return;
+  me.sidles -= dt;
+  if (me.speed === 0 && RISES.has(me.actName)) return;
+  const x = me.x + me.sideX * dt;
+  const y = me.y + me.sideY * dt;
+  if (!passes(me, g, x, y)) {
+    me.sidles = 0;
+    return;
+  }
+  me.x = x;
+  me.y = y;
+  if (me.speed === 0) {
+    me.claimX = x;
+    me.claimY = y;
+  }
+  const { stride } = me.act;
+  if (stride > 0) me.phase = (me.phase + (Math.hypot(me.sideX, me.sideY) * dt) / (stride * me.scale)) % 1;
 }

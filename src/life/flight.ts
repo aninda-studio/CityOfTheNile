@@ -29,6 +29,7 @@ export function takeOff(me: Being): void {
   me.flightTime = 0;
   me.speed = Math.max(me.speed, (me.kind.flight?.speed ?? 1) * 0.25);
   me.sunk = 0;
+  me.afloat = false;
   me.aimIn = 0;
 }
 

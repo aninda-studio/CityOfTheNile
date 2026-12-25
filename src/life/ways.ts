@@ -36,6 +36,8 @@ const TOO_DEEP = 0.17;
 
 /** Clear space that a straight stretch keeps from anything closed, in tiles; see `Being.lane`. */
 export const CLEARANCE = 0.3;
+/** Tiles of a way that is found at once, if it is clear. */
+const STEPS = 1.6;
 /** A straight stretch may cost so much more than the way over the tiles. */
 const STRAIGHT_BONUS = 1.06;
 /** Tiles that one straight stretch may pass. */
@@ -181,6 +183,8 @@ export class Ways {
     route.y1 = y1;
     route.state = 'asked';
     this.tally.asked++;
+    // A hop or a few steps over clear ground need not wait for the long ways of others.
+    if (Math.hypot(x1 - x0, y1 - y0) < STEPS && this.simple(route)) return;
     this.waiting.push(route);
   }
 
@@ -273,11 +277,14 @@ export class Ways {
     const list = COSTS[by];
     const walks = by !== 'boat' && by !== 'swimmer' && by !== 'ford' && by !== 'dog';
     const wild = by === 'wild';
+    const herd = by === 'herd';
     for (let i = 0; i < cost.length; i++) {
       const g = ground[i];
       let c = list[g];
       if (c !== 0 && walks && g !== G.Dike && soon[i] > TOO_DEEP) c += RISING;
       if (c !== 0 && wild) c += Math.max(0, 40 - 12 * quiet[i]);
+      // Cattle are driven round the village, not through its lanes.
+      if (c !== 0 && herd) c += Math.max(0, 24 - 8 * quiet[i]);
       cost[i] = Math.min(c, 255);
     }
   }

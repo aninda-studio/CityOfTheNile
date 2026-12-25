@@ -37,9 +37,14 @@ import {
 import { Footfall, Traces } from './traces';
 import type { LifeView, Weather } from './types';
 import {
+  atHomeOnWater,
+  floats,
   type Ground,
+  LYING,
   onTheSpot,
+  onWater,
   settle,
+  sidle,
   sinking,
   standStill,
   stepApart,
@@ -67,11 +72,6 @@ const MARGIN = 1.5;
 const RISE = 0.78;
 /** Water that is on its way and deeper than this drives everybody off who only stands there, in tiles. */
 const WET_SOON = 0.1;
-/** Whoever swims with less than this share of its height under water is at home on it. */
-const FLOATS = 0.4;
-/** Acts done lying: a beast lies down before them and gets up after them. */
-const LYING: ReadonlySet<string> = new Set(['lie', 'chew', 'sleep', 'down']);
-
 /** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
 const outside = (me: Being): number => 0.12 + me.length * 0.5;
 
@@ -356,9 +356,14 @@ export class Town implements Ground {
     const long = seconds > 0.5;
     const steps = Math.max(1, Math.ceil(seconds / (long ? COARSE : FINE) - 1e-6));
     // The first look finds everybody in the middle of their day, even if the game is paused.
-    if (this.opening) for (let k = 0; k < 5; k++) this.pass(0.02, true);
+    if (this.opening) for (let k = 0; k < 5 || (k < 16 && this.onTheirWay()); k++) this.pass(0.02, true);
     this.opening = false;
     if (seconds > 0) for (let k = 0; k < steps; k++) this.pass(seconds / steps, long);
+  }
+
+  /** Whether somebody has still to be set down where they were going when the town was opened. */
+  private onTheirWay(): boolean {
+    return this.beings.some((me) => me.skips > 0 && !me.gone);
   }
 
   /** Lets only the weather go on, for a town that shows nobody. */
@@ -507,10 +512,16 @@ export class Town implements Ground {
     }
   }
 
+  /** When the water comes all look for other ways at once: then more is done at each look, for a second or two. */
+  private waysBudget(long: boolean): number {
+    if (long) return WAYS_BUDGET * 12;
+    return WAYS_BUDGET * (this.opening ? 4 : 1 + Math.min(4, this.ways.pending / 20));
+  }
+
   private pass(dt: number, long: boolean): void {
     this.seconds += dt;
     this.look++;
-    this.ways.work(long ? WAYS_BUDGET * 12 : this.opening ? WAYS_BUDGET * 4 : WAYS_BUDGET);
+    this.ways.work(this.waysBudget(long));
     this.crowd.fill(this.beings, this.land.w, this.land.h);
     this.sinceThink += dt;
     const thinks = this.sinceThink >= 0.5;
@@ -577,9 +588,16 @@ export class Town implements Ground {
   }
 
   private comeIntoSight(me: Being): void {
-    me.sunk = me.air ? 0 : sinking(me, this.land);
+    this.inTheWater(me);
     me.aside = 0;
+    me.sidles = 0;
     me.mix = 0;
+  }
+
+  /** How deep it is in the water at this moment, and whether the water bears it, without easing into it. */
+  private inTheWater(me: Being): void {
+    me.sunk = me.air ? 0 : sinking(me, this.land);
+    me.afloat = !me.air && floats(me, this.land);
   }
 
   /** Takes those who have gone out of all lists. */
@@ -631,10 +649,11 @@ export class Town implements Ground {
       if (!me.air && step.do !== 'leap') {
         // Room is made slowly, so it is enough to see to it at every fourth look.
         if ((me.who + this.look) % 4 === 0) stepApart(me, dt * 4, this);
+        sidle(me, dt, this);
         settle(me, dt, this, this.windMean);
         this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
       } else if (me.mix > 0) me.mix = Math.max(0, me.mix - dt * 3);
-    }
+    } else if (!me.hidden) this.inTheWater(me);
     if (!me.air && !me.hidden && !me.door && me.kind.set !== 'boats' && (me.x !== x || me.y !== y))
       this.footfall.tread(me);
     if (done) this.end(me, step);
@@ -725,6 +744,8 @@ export class Town implements Ground {
   // ---------------------------------------------------------------- going
 
   private setOut(me: Being, step: Go): void {
+    me.rounds = 0;
+    me.detour = 0;
     me.claimX = step.x;
     me.claimY = step.y;
     me.enter = step.gate ?? (step.into ? this.places.door(step.into) : null);
@@ -762,12 +783,14 @@ export class Town implements Ground {
         }
         if (me.hidden && !this.stepOut(me, seen)) return false;
         me.z = Math.max(0, me.z - dt * 0.25);
-        if (this.to(me, door.x, door.y, want, false, dt, seen, true) < 0.1) me.leg = Leg.Out;
+        const { x, y } = inTheGate(me, door);
+        if (this.to(me, door.x + x, door.y + y, want, false, dt, seen, true) < 0.1) me.leg = Leg.Out;
         return false;
       }
       case Leg.Out: {
         const door = me.door;
-        if (door && this.to(me, door.outX, door.outY, want, false, dt, seen, true) >= outside(me))
+        const { x, y } = inTheGate(me, door);
+        if (door && this.to(me, door.outX + x, door.outY + y, want, false, dt, seen, true) >= outside(me))
           return false;
         me.door = null;
         me.doorOf = null;
@@ -782,7 +805,8 @@ export class Town implements Ground {
         if (!door) return true;
         me.door = door;
         me.doorOf = step.into;
-        if (this.to(me, door.x, door.y, want, step.hide, dt, seen, true) >= 0.1) return false;
+        const { x, y } = inTheGate(me, door);
+        if (this.to(me, door.x + x, door.y + y, want, step.hide, dt, seen, true) >= 0.1) return false;
         if (step.hide) {
           me.hidden = true;
           me.speed = 0;
@@ -1019,7 +1043,13 @@ export class Town implements Ground {
   }
 
   /** Does an act on the spot. What is done lying begins with lying down, if its body has an act for that. */
-  private doIt(me: Being, act: string, dt: number): void {
+  private doIt(me: Being, wish: string, dt: number): void {
+    const act = onWater(me, wish);
+    // Another stands in the way: up first, and a few steps aside.
+    if (me.sidles > 0 && !me.afloat && act !== 'under') {
+      if (this.onItsFeet(me, dt, true)) me.doAct('walk', this.ids);
+      return;
+    }
     if (LYING.has(act) && !LYING.has(me.actName) && me.body?.acts.down) me.doAct('down', this.ids);
     // Whoever is just lying down does so to the end.
     if (me.actName !== act && !(me.actName === 'down' && me.phase < 1)) me.doAct(act, this.ids);
@@ -1058,8 +1088,7 @@ export class Town implements Ground {
       me.door = null;
       me.doorOf = null;
       me.hidden = false;
-      me.x = whom.x + me.dice.between(-0.6, 0.6);
-      me.y = whom.y + me.dice.between(-0.6, 0.6);
+      this.putBeside(me, whom);
       return false;
     }
     if (!this.onItsFeet(me, dt, seen)) return false;
@@ -1108,6 +1137,17 @@ export class Town implements Ground {
     return false;
   }
 
+  /** On free ground round somebody, or where they stand. */
+  private putBeside(me: Being, whom: Being): void {
+    for (let k = 0; k < 8; k++) {
+      me.x = whom.x + me.dice.between(-0.6, 0.6);
+      me.y = whom.y + me.dice.between(-0.6, 0.6);
+      if (this.ways.open(me.kind.walker, me.x, me.y) && !this.taken(me.x, me.y, me.room)) return;
+    }
+    me.x = whom.x;
+    me.y = whom.y;
+  }
+
   // ---------------------------------------------------------------- on somebody's back
 
   /** Finds its footing on whoever bears it, and is borne along. */
@@ -1138,7 +1178,9 @@ export class Town implements Ground {
     me.z += dz * k;
     me.speed = 0;
     me.turning = 0;
-    me.heading += turnBetween(me.heading, whom.heading + step.turn) * (seen ? 1 - Math.exp(-dt * 6) : 1);
+    const turn = turnBetween(me.heading, whom.heading + step.turn);
+    const turns = me.kind.turn * dt;
+    me.heading += seen ? Math.max(-turns, Math.min(turns, turn * (1 - Math.exp(-dt * 6)))) : turn;
     if (seen) this.doIt(me, step.act, dt);
     else this.lieDownAtOnce(me, step.act);
     return false;
@@ -1284,11 +1326,10 @@ export class Town implements Ground {
 
   /** Water is on its way to where it only stands about: it goes up in time. */
   private waterComes(me: Being): boolean {
-    const { walker, flight, swims, draws } = me.kind;
-    if (walker === 'swimmer' || walker === 'boat' || flight) return false;
     // A goose floats: rising water is nothing to it.
-    if (swims > 0 && draws < FLOATS) return false;
+    if (atHomeOnWater(me.kind) || me.kind.walker === 'boat') return false;
     if (me.step?.do !== 'stay' || me.door || me.z > 0) return false;
+    if (me.kind.flight) return this.wetSeat(me);
     const i = this.land.tile(me.x, me.y);
     if (i < 0 || this.land.soon[i] < WET_SOON) return false;
     me.calmIn = 6;
@@ -1306,6 +1347,14 @@ export class Town implements Ground {
     this.thinkAgain(me);
     // Without high ground in reach there is the roof of the house.
     me.rows.push({ row: up ? goUp(up) : goHome(home as Building), step: null });
+    return true;
+  }
+
+  /** A bird that stands too deep looks for another seat. */
+  private wetSeat(me: Being): boolean {
+    if (this.land.depthAt(me.x, me.y) < me.kind.wades + 0.02) return false;
+    me.calmIn = 3;
+    this.thinkAgain(me);
     return true;
   }
 
@@ -1384,6 +1433,16 @@ export class Town implements Ground {
 }
 
 const sameDoor = (a: Door, b: Door): boolean => a.x === b.x && a.y === b.y;
+
+const MIDDLE = { x: 0, y: 0 };
+
+/** Where a small one goes through a wide gate, against its middle: there is room for two of them side by side. */
+function inTheGate(me: Being, door: Door | null): { x: number; y: number } {
+  const wide = door?.wide ?? 0;
+  if (!door || wide < me.breadth * 2 + 0.1) return MIDDLE;
+  const side = (me.n % 2 === 0 ? 1 : -1) * wide * 0.24;
+  return { x: -Math.sin(door.face) * side, y: Math.cos(door.face) * side };
+}
 
 /** Whether somebody is on the way: then their clock goes slowly. */
 function goes(me: Being): boolean {

@@ -8,13 +8,14 @@
 // What a kind does there: manners.ts. Which kind, where, how many and when: habits.ts.
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
-import { TRUNK } from '../land';
+import { G, TRUNK } from '../land';
 import { Alarm } from '../needs';
 import type { Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { fly, type Row, soar, stay, waitFor } from '../steps';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
+import { atHomeOnWater } from '../walk';
 import { type Ground, groundNear, tilesOf } from './grounds';
 import { MANNERS, type Manner } from './manners';
 import { inSeason, type Season, shareOf, visits } from './presence';
@@ -108,24 +109,43 @@ export class Flock extends Company {
     }
     if (night) return;
     this.resting = habit.siesta === true && town.weather.heat > 0.35 && clock.between(11.5, 15);
-    if (this.drowns()) this.moveOn(3);
-    else if (this.resting) return;
+    if (this.misplaced()) {
+      if (!this.moveOn(3)) this.takeRefuge();
+    } else if (this.resting) return;
     else if (town.seconds > this.movedAt + this.bored) this.moveOn(6);
     else if (town.seconds > this.driftedAt + DRIFTS) this.wander();
   }
 
-  /** The water has grown too deep where they stand. */
-  private drowns(): boolean {
-    const { town, habit } = this;
-    if (this.swims || town.seconds < this.movedAt + 3) return false;
-    return this.members.some(
-      (m) => !m.air && m.z === 0 && town.land.depthAt(m.x, m.y) > Math.max(0.02, habit.deep * 1.3),
-    );
+  /** The water has grown too deep where they stand, or has run away from under those who swim. */
+  private misplaced(): boolean {
+    const { town, habit, swims } = this;
+    if (town.seconds < this.movedAt + 3) return false;
+    const deepest = Math.max(0.02, habit.deep * 1.3);
+    return this.members.some((m) => {
+      if (m.air || m.z > 0) return false;
+      const depth = town.land.depthAt(m.x, m.y);
+      return swims ? depth < 0.005 : depth > deepest && !this.floats;
+    });
   }
 
-  /** Whether it lives on the water. */
+  /** Their own ground is under water everywhere: any that is dry will do. */
+  private takeRefuge(): void {
+    const { town, place, dice } = this;
+    const dry =
+      place && town.places.near('high', place.x, place.y, dice, { reach: FAR, quiet: 1, roam: 0.3 });
+    if (dry) this.flyTo(dry);
+  }
+
+  /** Whether the water bears them. */
+  private get floats(): boolean {
+    const kind = this.members[0]?.kind;
+    return kind !== undefined && atHomeOnWater(kind);
+  }
+
+  /** Whether they feed on the water, as ducks do. Geese swim too, but graze on land. */
   get swims(): boolean {
-    return this.members[0]?.kind.walker === 'swimmer';
+    const { manner } = this.habit;
+    return manner === 'swim' || manner === 'dive';
   }
 
   /** A step or two on over the same ground; along its edge when it ends there. */
@@ -170,7 +190,7 @@ export class Flock extends Company {
       quiet: night ? Math.min(2, habit.quiet) : habit.quiet,
       close: night ? undefined : habit.close,
       least: this.place ? least : 0,
-      soon: this.swims ? undefined : Math.max(0.03, habit.deep),
+      soon: this.floats ? undefined : Math.max(0.03, habit.deep),
     };
     for (const ground of list) {
       const spot = groundNear(town, ground, x, y, dice, wish);
@@ -236,13 +256,19 @@ export class Flock extends Company {
   private perch(me: Being, spot: { x: number; y: number }): { x: number; y: number; z: number } {
     const at = this.place;
     if (!at || !this.inTrees) return { ...spot, z: 0 };
-    const a = me.dice.roll() * Math.PI * 2;
-    const r = 0.3 * Math.sqrt(me.dice.roll());
-    return {
-      x: Math.floor(at.x) + TRUNK.x + Math.cos(a) * r,
-      y: Math.floor(at.y) + TRUNK.y + Math.sin(a) * r * 0.6,
-      z: me.dice.between(0.5, 0.85),
-    };
+    let bough = { ...spot, z: 0 };
+    // Not on a bough where another sits already.
+    for (let k = 0; k < 8; k++) {
+      const a = me.dice.roll() * Math.PI * 2;
+      const r = 0.34 * Math.sqrt(me.dice.roll());
+      bough = {
+        x: Math.floor(at.x) + TRUNK.x + Math.cos(a) * r,
+        y: Math.floor(at.y) + TRUNK.y + Math.sin(a) * r * 0.6,
+        z: me.dice.between(0.5, 0.85),
+      };
+      if (!this.town.taken(bough.x, bough.y, me.room)) break;
+    }
+    return bough;
   }
 
   /** Whether one of them can stand there, or swim there. */
@@ -282,9 +308,16 @@ export class Flock extends Company {
       const x = own.x + Math.cos(a) * r;
       const y = own.y + Math.sin(a) * r;
       if (town.taken(x, y, Math.max(me.room + 0.02, me.length * 0.5))) continue;
-      if (sleeps ? town.land.groundAt(x, y) !== 0 : this.stands(x, y)) return { x, y };
+      if (sleeps ? this.sleepsAt(x, y) : this.stands(x, y)) return { x, y };
     }
     return place;
+  }
+
+  /** Ducks and geese sleep on the water too, all others where they can stand, or on a bough above it. */
+  private sleepsAt(x: number, y: number): boolean {
+    const { land } = this.town;
+    if (land.groundAt(x, y) === G.Closed) return false;
+    return this.floats || this.inTrees || land.depthAt(x, y) <= Math.max(0.02, this.habit.deep);
   }
 
   /** One goes up, and all go up. */

@@ -194,6 +194,7 @@ export abstract class AtHome extends Company {
 
   private place(me: Being, at: Spot): void {
     const gate = this.gate();
+    me.moved++;
     me.x = at.x;
     me.y = at.y;
     me.heading = at.face;

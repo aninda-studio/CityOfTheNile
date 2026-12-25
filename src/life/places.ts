@@ -36,7 +36,12 @@ export interface Spot {
 export interface Door extends Spot {
   readonly outX: number;
   readonly outY: number;
+  /** Clear width in tiles where it is more than one goes through at a time. */
+  readonly wide?: number;
 }
+
+/** The gate of a pasture between its two wings of reed is a metre and a half wide. */
+const GATE = 0.32;
 
 /** A place in a building's picture, on the map: where one stands or works, the act, who it is for, what is held. */
 export interface WorkPlace extends Spot {
@@ -228,7 +233,8 @@ export class Places {
     const [gap, face] = gaps[0] as [number, number];
     const outX = x - Math.cos(face) * (Math.max(0, gap) + 0.4);
     const outY = y - Math.sin(face) * (Math.max(0, gap) + 0.4);
-    return this.ways.open('person', outX, outY) ? { x, y, face, outX, outY } : null;
+    const wide = b.type === 'pasture' ? GATE : undefined;
+    return this.ways.open('person', outX, outY) ? { x, y, face, outX, outY, wide } : null;
   }
 
   /** For a place without a door: the side of the nearest road, else the south, else whatever side is open. */

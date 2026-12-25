@@ -43,6 +43,8 @@ export class Being {
   roll = 0;
   speed = 0;
   sunk = 0;
+  /** The water bears it: it is deeper than its legs can stand in. */
+  afloat = false;
 
   readonly dice: Dice;
   readonly temper: Temper;
@@ -120,8 +122,18 @@ export class Being {
   heed = Number.POSITIVE_INFINITY;
   lookIn = 0;
   stuck = 0;
+  /** Seconds for which it goes round whoever stands in its way, to which side, and how often it has tried that on this walk. */
+  detour = 0;
+  rounds = 0;
+  roundBy = 1;
   squeeze = 0;
   turning = 0;
+  /** It makes room for another: how fast it steps aside, tiles a second, and for how many seconds it still does. */
+  sideX = 0;
+  sideY = 0;
+  sidles = 0;
+  /** How often it has been set down elsewhere at once, because the ground where it stood was built anew. */
+  moved = 0;
   trodden = -1;
   /** Ground covered since it last left a mark, and the seconds since its needs and fears were last looked at. */
   since = 0;

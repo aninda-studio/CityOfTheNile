@@ -179,6 +179,7 @@ export const KEPT: readonly Kind[] = [
     breadth: 0.035,
     size: [0.3, 0.38],
     wades: 0.03,
+    swims: mps(0.3),
     shy: [0.9, 0.42, 0.25],
   }),
   dog({ name: 'dog', size: [0.9, 1.08] }),

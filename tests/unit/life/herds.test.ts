@@ -93,7 +93,8 @@ describe('a herd on its way', () => {
     w.at(6);
     let behind = 0;
     let looks = 0;
-    w.pass(45, () => {
+    // The gate is wide enough for one: the last of them is out after half a minute.
+    w.pass(75, () => {
       const man = w.of('herdsman')[0] as Being;
       const { place } = w.herd;
       if (!place || man.step?.why !== 'drive') return;
@@ -113,7 +114,8 @@ describe('a herd on its way', () => {
     w.at(4, 2);
     w.at(6);
     let long = 0;
-    w.pass(40, () => {
+    // Half a minute until all are out before the gate, and then the road.
+    w.pass(75, () => {
       const under = w
         .of('cow', 'ox')
         .filter((m) => m.step?.why === 'graze' && m.step.do !== 'stay' && !m.door);
@@ -130,7 +132,7 @@ describe('a herd on its way', () => {
     const w = herdOf('m5', true, MARCH);
     w.at(4, 2);
     // Out of the gate they come one after another; on the road the calf has caught up.
-    w.at(6, 26);
+    w.at(6, 45);
     let near = 0;
     let looks = 0;
     w.pass(20, () => {
@@ -148,7 +150,8 @@ describe('a herd on its way', () => {
   it('is one lump when it is of sheep', () => {
     const w = herdOf('m1', false, JANUARY);
     w.at(4, 2);
-    w.at(6, 14);
+    // They come out two and two, and set out when all are there.
+    w.at(6, 30);
     let close = 0;
     let looks = 0;
     w.pass(25, () => {
@@ -167,7 +170,7 @@ describe('a herd on its way', () => {
 describe('the day of a herd', () => {
   it('grazes almost on the spot', () => {
     const w = herdOf('m5', true, JANUARY);
-    w.at(8, 110);
+    w.at(8, 150);
     const me = w.of('cow')[0] as Being;
     let way = 0;
     let { x, y } = me;
@@ -182,7 +185,7 @@ describe('the day of a herd', () => {
 
   it('lies chewing at noon in the hot months, most of it', () => {
     const w = herdOf('m5', true, MAY);
-    w.at(12.6, 60);
+    w.at(12.6, 90);
     expect(w.herd.stage).toBe('rest');
     const lies = w.of('cow', 'ox').filter((m) => m.actName === 'chew' || m.actName === 'lie');
     expect(lies.length).toBeGreaterThanOrEqual(w.of('cow', 'ox').length / 2);
