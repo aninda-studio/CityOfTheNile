@@ -14,7 +14,7 @@ import type { Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, type Row, stay } from '../steps';
 import type { Town } from '../town';
-import { type Hours, nextBite, towards, within } from './common';
+import { type Hours, inLegs, nextBite, towards, within } from './common';
 import { type Ground, groundNear, tilesOf } from './grounds';
 import { shareOf, visits } from './presence';
 
@@ -217,19 +217,18 @@ export class Prowler extends Company {
       return;
     }
     const creeps = habit.way === 'creeps';
-    while (this.out && me.distanceTo(goal.x, goal.y) > 0.4) {
-      const d = me.distanceTo(goal.x, goal.y);
-      const part = Math.min(1, (LEG * dice.between(0.6, 1.4)) / d);
-      const x = me.x + (goal.x - me.x) * part;
-      const y = me.y + (goal.y - me.y) * part;
-      const leg = town.ways.open(me.kind.walker, x, y) && part < 1 ? { x, y } : goal;
-      yield go(leg, creeps ? 'creep' : 'prowl', { near: 0.2, pace: creeps ? 0.45 : 1 });
-      if (!me.arrived) break;
-      const act = creeps ? 'crouch' : dice.chance(0.55) ? 'alert' : 'sniff';
-      // Now and then it looks back over its shoulder.
-      const back = !creeps && dice.chance(0.3) ? { face: me.heading + Math.PI * 0.8 } : {};
-      yield stay(act, dice.between(1, creeps ? 6 : 3), act, back);
-    }
+    yield* inLegs(me, town, goal, {
+      why: creeps ? 'creep' : 'prowl',
+      pace: creeps ? 0.45 : 1,
+      leg: LEG,
+      goes: () => this.out,
+      stop: () => {
+        const act = creeps ? 'crouch' : dice.chance(0.55) ? 'alert' : 'sniff';
+        // Now and then it looks back over its shoulder.
+        const back = !creeps && dice.chance(0.3) ? { face: me.heading + Math.PI * 0.8 } : {};
+        return stay(act, dice.between(1, creeps ? 6 : 3), act, back);
+      },
+    });
     if (!this.out) return;
     if (habit.way === 'trots') {
       yield stay('dig', dice.between(2, 5), 'dig');

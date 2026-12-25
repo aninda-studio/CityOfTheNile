@@ -17,7 +17,7 @@ import type { Ids } from './ids';
 import type { Kind } from './kinds';
 import { Land } from './land';
 import { Alarm, alarmAt, heatAt } from './needs';
-import { Places, SHADE_X } from './places';
+import { type Door, Places, SHADE_X } from './places';
 import { scatter } from './scatter';
 import {
   type Fly,
@@ -142,6 +142,21 @@ export class Town implements Ground {
 
   being(who: number): Being | undefined {
     return this.byWho.get(who);
+  }
+
+  /** The company of a sort at a site, if there is one: the household of a house, the herd of a pasture. */
+  company(sort: string, site: number): Company | undefined {
+    return this.companyOf.get(`${sort}/${site}`);
+  }
+
+  /** What stands on the free ground between the buildings: pens, posts, ovens, heaps of ash (fabric.ts). */
+  get between(): readonly Piece[] {
+    return this.pieces ?? [];
+  }
+
+  /** The number of the tile on which a piece has its corner: the site of a company that belongs to it. */
+  siteOf(piece: Piece): number {
+    return piece.y * this.land.w + piece.x;
   }
 
   /** Workplaces whose people some company brings itself. */
@@ -448,6 +463,7 @@ export class Town implements Ground {
       for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) shut[y * w + x] = 1;
     }
     this.land.close(shut);
+    this.places.heaped(this.pieces ?? [], w, h);
     return true;
   }
 
@@ -677,8 +693,10 @@ export class Town implements Ground {
   private setOut(me: Being, step: Go): void {
     me.claimX = step.x;
     me.claimY = step.y;
-    me.enter = step.into ? this.places.door(step.into) : null;
-    const stays = me.door !== null && step.into !== null && me.doorOf?.id === step.into.id;
+    me.enter = step.gate ?? (step.into ? this.places.door(step.into) : null);
+    const stays =
+      me.door !== null &&
+      (step.gate ? sameDoor(me.door, step.gate) : step.into !== null && me.doorOf?.id === step.into.id);
     if (stays) {
       me.enter = me.door;
       me.leg = step.hide ? Leg.Door : Leg.In;
@@ -780,10 +798,12 @@ export class Town implements Ground {
     me.skips--;
     const { enter } = me;
     const { route } = me;
-    const ok = this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
+    const inside = me.leg === Leg.In || me.leg === Leg.Door;
+    const ok =
+      inside || this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
     this.ways.drop(route);
     if (!ok) return this.givesUp(me);
-    if (me.kind.set !== 'boats') this.wearIn(me, route.x0, route.y0, route.x1, route.y1);
+    if (me.kind.set !== 'boats' && !inside) this.wearIn(me, route.x0, route.y0, route.x1, route.y1);
     me.door = enter;
     me.doorOf = enter ? step.into : null;
     me.enter = null;
@@ -844,7 +864,10 @@ export class Town implements Ground {
     if (flight || walker === 'boat' || walker === 'swimmer' || step.by === 'ford') return true;
     if (step.why === 'water' && this.land.depth[this.land.tile(step.x, step.y)] === 0) return true;
     return (
-      step.why === 'high' || step.why === 'away' || (step.into !== null && step.into.id === me.company.site)
+      step.why === 'high' ||
+      step.why === 'away' ||
+      step.gate !== null ||
+      (step.into !== null && step.into.id === me.company.site)
     );
   }
 
@@ -1283,6 +1306,8 @@ export class Town implements Ground {
     }
   }
 }
+
+const sameDoor = (a: Door, b: Door): boolean => a.x === b.x && a.y === b.y;
 
 /** Whether somebody is on the way: then their clock goes slowly. */
 function goes(me: Being): boolean {

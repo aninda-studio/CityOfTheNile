@@ -11,7 +11,16 @@ import {
   type MissionDef,
   Terrain,
 } from '../core/types';
-import { type FolkPlace, type LookFiles, lookOf, PICTURES, pictureName, stateOf } from '../render/pictures';
+import {
+  type FolkPlace,
+  type LookFiles,
+  lookName,
+  lookOf,
+  PICTURES,
+  pictureName,
+  stateOf,
+} from '../render/pictures';
+import type { Piece } from './fabric';
 import { G, type Land } from './land';
 import { type Dice, scatter } from './scatter';
 import type { WayOf, Ways } from './ways';
@@ -58,12 +67,14 @@ export type What =
   | 'road'
   /** Open ground where nobody is in the way. */
   | 'open'
-  /** The sand; where it begins; the foot of the rocks; a corner where the town throws its rubbish; a tree to perch in. */
+  /** The sand; where it begins; the foot of the rocks; a tree to perch in. */
   | 'desert'
   | 'desertEdge'
   | 'cliff'
-  | 'rubbish'
-  | 'tree';
+  | 'tree'
+  /** A heap of ash and rubbish that one sees; and any corner behind the houses where something may have been thrown away. */
+  | 'heap'
+  | 'rubbish';
 
 export interface Wish {
   /** Tiles to look in, from the point asked about. */
@@ -111,6 +122,8 @@ export class Places {
   private mission: MissionDef | null = null;
   private readonly known = new Map<number, Known>();
   private shade = new Uint8Array(0);
+  /** 1 where the town's fabric has a heap of ash. */
+  private heaps = new Uint8Array(0);
 
   constructor(
     private readonly land: Land,
@@ -127,6 +140,15 @@ export class Places {
     this.findShade(s);
   }
 
+  /** Call when the town's fabric has changed: its heaps of ash are where dogs, pigs, crows and jackals look for something. */
+  heaped(pieces: readonly Piece[], w: number, h: number): void {
+    this.heaps = new Uint8Array(w * h);
+    for (const p of pieces) {
+      if (!p.name.startsWith('fab-ash')) continue;
+      for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) this.heaps[y * w + x] = 1;
+    }
+  }
+
   // ---------------------------------------------------------------- buildings
 
   /** The ways into a building, the main one first. Never empty; `openDoor` says whether one can get out. */
@@ -141,6 +163,13 @@ export class Places {
   /** The places its picture has at this stage of its life: at work when finished, on the site while it is built. */
   works(b: Building): readonly WorkPlace[] {
     return this.about(b).works;
+  }
+
+  /** The places that the picture of a pen, a post or a heap between the houses has. */
+  inPiece(p: Piece): readonly WorkPlace[] {
+    const drawing = PICTURES[p.name];
+    const look = drawing?.looks[lookName(drawing, { level: 1, variant: p.look, side: 's', step: 0 })];
+    return look ? onTheMap(look.folk ?? [], p) : [];
   }
 
   /** Height of its walls in tiles. */
@@ -319,6 +348,8 @@ export class Places {
         return g === G.Sand && this.beside(i, G.Grass, G.Bare, G.Stubble);
       case 'cliff':
         return g === G.Rock && this.beside(i, G.Sand, G.Sand, G.Sand);
+      case 'heap':
+        return this.heaps[i] === 1 && dry && g !== G.Closed;
       case 'rubbish':
         return (
           dry &&
@@ -421,18 +452,23 @@ export class Places {
 function placesOf(b: Building, files: LookFiles | null): WorkPlace[] {
   if (!files) return [];
   const { look } = files;
-  const list: readonly FolkPlace[] =
-    b.built >= 1 ? (look.folk ?? []) : (look.folkSite?.[stateOf(b, look)] ?? []);
-  return list.map(([x, y, z, face, act, who, thing]) => ({
-    x: b.x + x,
-    y: b.y + y,
+  return onTheMap(
+    b.built >= 1 ? (look.folk ?? []) : (look.folkSite?.[stateOf(b, look)] ?? []),
+    b,
+  );
+}
+
+/** Places of a picture whose footprint has its corner at a tile. */
+const onTheMap = (list: readonly FolkPlace[], corner: { x: number; y: number }): WorkPlace[] =>
+  list.map(([x, y, z, face, act, who, thing]) => ({
+    x: corner.x + x,
+    y: corner.y + y,
     z,
     face: (face * Math.PI) / 180,
     act,
     who,
     thing,
   }));
-}
 
 /** Places without a roof or walls to speak of. */
 const LOW: ReadonlySet<BuildingId> = new Set([

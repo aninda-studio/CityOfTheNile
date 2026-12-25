@@ -14,7 +14,7 @@
 // way was closed, the one to be followed has gone).
 import type { Building } from '../core/types';
 import type { Being } from './being';
-import type { Spot } from './places';
+import type { Door, Spot } from './places';
 import type { WayOf } from './ways';
 
 /** A life, or a part of one. */
@@ -41,6 +41,8 @@ export interface Go extends Told {
   by: WayOf | null;
   /** The building in which the goal lies: it is entered by its door. */
   into: Building | null;
+  /** The same for a pen or a post between the houses, which is no building: the way in. */
+  gate: Door | null;
   /** Out of sight at the end: indoors. */
   hide: boolean;
 }
@@ -127,9 +129,9 @@ interface Point {
   readonly face?: number;
 }
 
-export type GoWish = Partial<Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'face'>>;
+export type GoWish = Partial<Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face'>>;
 
-/** Goes to a point or place. With `into` the place lies in a building, and it goes in by the door. */
+/** Goes to a point or place. With `into` the place lies in a building, with `gate` in a pen: it goes in by the door. */
 export function go(to: Point, why: string, wish: GoWish = {}): Go {
   return {
     do: 'go',
@@ -142,6 +144,7 @@ export function go(to: Point, why: string, wish: GoWish = {}): Go {
     near: wish.near ?? 0.05,
     by: wish.by ?? null,
     into: wish.into ?? null,
+    gate: wish.gate ?? null,
     hide: false,
   };
 }

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the lives of many beasts have in common: hours of the day, the next mouthful, and where the band is
-// that they come from.
+// What the lives of many beasts have in common: hours of the day, the next mouthful, the way in legs of
+// one that has time, and the file in which a herd or a flock goes.
 import type { Being } from '../being';
 import type { Clock } from '../clock';
+import { follow, go, type Row, type Step, waitFor } from '../steps';
 import type { Town } from '../town';
 
 /** From one hour of the day to another; it may go over midnight. */
@@ -31,3 +32,70 @@ export function nextBite(me: Being, town: Town): { x: number; y: number } | null
 /** The way from somebody to a point, as an angle. */
 export const towards = (me: Being, to: { x: number; y: number }): number =>
   Math.atan2(to.y - me.y, to.x - me.x);
+
+/** On its feet and under way: whoever goes behind it can set out. */
+export const setsOut = (m: Being): boolean => m.step !== null && m.step.do !== 'stay';
+
+interface Legs {
+  why: string;
+  pace: number;
+  /** Tiles of one leg; every one is a little longer or shorter. */
+  leg: number;
+  /** What it does between two legs. */
+  stop(): Step;
+  /** As long as this is so it goes on. */
+  goes(): boolean;
+}
+
+/** From one place to another as one goes that has time: a leg, a stop to look or to sniff, another leg. */
+export function* inLegs(me: Being, town: Town, goal: { x: number; y: number }, how: Legs): Row {
+  while (how.goes() && me.distanceTo(goal.x, goal.y) > 0.4) {
+    const part = Math.min(1, (how.leg * me.dice.between(0.6, 1.4)) / me.distanceTo(goal.x, goal.y));
+    const x = me.x + (goal.x - me.x) * part;
+    const y = me.y + (goal.y - me.y) * part;
+    const leg = town.ways.open(me.kind.walker, x, y) && part < 1 ? { x, y } : goal;
+    yield go(leg, how.why, { near: 0.2, pace: how.pace });
+    if (!me.arrived) return;
+    yield how.stop();
+  }
+}
+
+/** Whom one goes behind, how far behind, and how far to the right. */
+export interface Before {
+  whom: Being;
+  behind: number;
+  side: number;
+}
+
+/**
+ * Keeps its place in a file until it is nearly there. Who goes before it is asked anew every few steps, so
+ * that nobody waits for one that has been left behind. The first of all finds the way, and so does whoever
+ * is left when the row is done.
+ */
+export function* inFile(
+  me: Being,
+  why: string,
+  there: () => boolean,
+  before: () => Before | null,
+  loose = 1,
+): Row {
+  const { dice } = me;
+  for (let k = 0; k < 60 && !there(); k++) {
+    const next = before();
+    if (!next) return;
+    const { whom } = next;
+    if (whom.leaving || whom.gone) return;
+    if (!setsOut(whom)) {
+      // The one before it has stopped, and so does it. When that lasts it goes on by itself.
+      yield waitFor(() => there() || setsOut(whom), 4, 'stand', 'gate');
+      if (!setsOut(whom)) return;
+      continue;
+    }
+    // Never as in step: a little nearer, a little farther.
+    yield follow(whom, dice.between(1.5, 4), why, {
+      behind: next.behind + dice.between(-0.06, 0.1) * loose,
+      side: next.side + dice.between(-0.05, 0.05) * loose,
+      until: () => there() || !setsOut(whom),
+    });
+  }
+}

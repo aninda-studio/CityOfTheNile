@@ -18,7 +18,7 @@ import type { Door, Spot, What } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
 import type { BeingCard } from '../types';
-import { nextBite } from './common';
+import { type Before, inFile, nextBite, setsOut } from './common';
 import { from, inSeason, type Season } from './presence';
 
 type Grown = 'cow' | 'ox' | 'donkey' | 'sheep' | 'goat';
@@ -350,7 +350,7 @@ export class Herd extends Company {
     if (mother) {
       yield waitFor(() => !same() || setsOut(mother), 40, calm(me), 'gate');
       const side = me.seed % 2 === 0 ? 0.2 : -0.2;
-      yield* this.inFile(me, place, there, () => ({ whom: mother, behind: 0.06, side }));
+      yield* this.inOrder(me, place, there, () => ({ whom: mother, behind: 0.06, side }));
       return;
     }
     if (me.door) {
@@ -371,13 +371,13 @@ export class Herd extends Company {
       const wide = 0.19 * Math.sqrt(this.count((m) => m.role === 'sheep'));
       const behind = wide + r * Math.cos(me.n * 2.4);
       const side = r * Math.sin(me.n * 2.4);
-      yield* this.inFile(me, place, there, () => {
+      yield* this.inOrder(me, place, there, () => {
         const first = this.order(place, 'sheep')[0];
         return first && first !== me ? { whom: first, behind, side } : null;
       });
     } else {
       // Two and two: the second beside the first, each other behind the one two places before it.
-      yield* this.inFile(me, place, there, () => {
+      yield* this.inOrder(me, place, there, () => {
         const file = this.order(place);
         const k = file.indexOf(me);
         const [first] = file;
@@ -397,35 +397,10 @@ export class Herd extends Company {
       .sort((a, b) => a.distanceTo(place.x, place.y) - b.distanceTo(place.x, place.y));
   }
 
-  /**
-   * Keeps its place in the file until it is nearly there. Who goes before it is asked anew every few steps, so
-   * that nobody waits for one that has been left behind. The first of all finds the way.
-   */
-  private *inFile(
-    me: Being,
-    place: Spot,
-    there: () => boolean,
-    before: () => { whom: Being; behind: number; side: number } | null,
-  ): Row {
+  /** Keeps its place in the file, and goes to its own place when that is near. */
+  private *inOrder(me: Being, place: Spot, there: () => boolean, before: () => Before | null): Row {
     const { stage } = this;
-    for (let k = 0; k < 60 && !there(); k++) {
-      const next = before();
-      if (!next) break;
-      const { whom } = next;
-      if (whom.leaving || whom.gone) break;
-      if (!setsOut(whom)) {
-        // The one before it has stopped, and so does it. When that lasts it goes on by itself.
-        yield waitFor(() => there() || setsOut(whom), 4, 'stand', 'gate');
-        if (!setsOut(whom)) break;
-        continue;
-      }
-      // Never as in step: a little nearer, a little farther.
-      yield follow(whom, me.dice.between(1.5, 4), stage, {
-        behind: next.behind + me.dice.between(-0.06, 0.1),
-        side: next.side + me.dice.between(-0.05, 0.05),
-        until: () => there() || !setsOut(whom),
-      });
-    }
+    yield* inFile(me, stage, there, before);
     if (!there()) yield go(this.spotAt(me, place), stage, { near: 0.4 });
   }
 
@@ -653,9 +628,6 @@ export class Herd extends Company {
     return { lines: [{ key: 'life.line.herd', args: { n: this.count((m) => this.isBeast(m)) } }] };
   }
 }
-
-/** On its feet and under way: whoever goes behind it can set out. */
-const setsOut = (m: Being): boolean => m.step !== null && m.step.do !== 'stay';
 
 function* lifted(me: Being): Row {
   yield stay('alert', me.dice.between(1.5, 3), 'alert');

@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Which beasts people kept in which age, and at which homes they stand. The table is that of part 2 of
+// docs/research/life/animals-kept.md; a test reads it there and compares. How many homes of a sort keep a
+// kind is a guess that keeps to its words.
+import type { Building } from '../../core/types';
+import { scatter, seedOfWord } from '../scatter';
+import type { Town } from '../town';
+
+/**
+ * How common a kept kind is in the place of each of the eight missions: `e` everywhere, `c` common, `s` some,
+ * `g` in the yards of the great, `r` rare, `-` not there.
+ */
+export const KEEPS = {
+  ox: 'sccccscc',
+  cow: 'sccccscc',
+  donkey: '-rsccccc',
+  sheep: 'escccsss',
+  goat: 'sccccccc',
+  pig: 'cscsrssc',
+  hound: '-rssssss',
+  dog: 'cccccccc',
+  cat: '-r----rs',
+  // In the ages of the fourth to the seventh mission they belong to the estates.
+  goose: '--rsssss',
+  gosling: '----rrrs',
+  tamecrane: '---ggggr',
+  oryx: '-rrgggrr',
+  ibex: '-rrgggrr',
+  gazelle: '-rrgggrr',
+  monkey: '-r-rrrrr',
+  baboon: '-r--rrrr',
+} as const satisfies Readonly<Record<string, string>>;
+
+export type KeptKind = keyof typeof KEEPS;
+
+/** The letter of a kind in an age. */
+export const kept = (kind: KeptKind, age: number): string => KEEPS[kind][age - 1] ?? '-';
+
+/** Of the places that there are for a kind, the share that it fills: [guess], after the words of the table. */
+const SHARE: Readonly<Record<string, number>> = { e: 1, c: 0.7, s: 0.3, r: 0.04 };
+
+/** How likely a kind is at a place that would suit it; what belongs to the great is met only in their yards. */
+export function likelihood(kind: KeptKind, age: number, great: boolean): number {
+  const letter = kept(kind, age);
+  if (letter === 'g') return great ? 0.5 : 0;
+  if (kind === 'goose' && age < 8 && !great) return 0;
+  return SHARE[letter] ?? 0;
+}
+
+/** Whether a building is one of so many in a hundred that have something: always the same ones. */
+export const chosen = (town: Town, b: Building, what: string, share: number): boolean =>
+  scatter(b.id, seedOfWord(what), town.seed) < share;
+
+/** The house of the governor, the stores, and the homes of the highest rank: there are yards for show. */
+export function isGreat(town: Town, b: Building | undefined): boolean {
+  if (!b) return false;
+  if (b.type === 'townCentre' || b.type === 'storehouse' || b.type === 'court') return true;
+  const rank = b.type === 'house' ? (b.level ?? 1) : 0;
+  return rank >= 5 || (rank === 4 && chosen(town, b, 'estate', 0.12));
+}
+
+/** Finished homes, and the governor's house. */
+export function homes(town: Town): Building[] {
+  return [...town.buildings('townCentre'), ...town.buildings('house')].filter((b) => b.built >= 1);
+}
+
+/** Tiles from the wall of the nearest temple or shrine to a building. */
+export function fromTemples(town: Town, b: Building): number {
+  let least = Number.POSITIVE_INFINITY;
+  for (const type of ['shrine', 'temple', 'greatTemple', 'sunTemple'] as const) {
+    for (const t of town.buildings(type)) {
+      const dx = Math.max(t.x - (b.x + b.w), b.x - (t.x + t.w), 0);
+      const dy = Math.max(t.y - (b.y + b.h), b.y - (t.y + t.h), 0);
+      least = Math.min(least, Math.hypot(dx, dy));
+    }
+  }
+  return least;
+}
