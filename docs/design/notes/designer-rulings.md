@@ -208,3 +208,10 @@ Two independent reviewers (the Android shell, privacy and the build; history, ho
 10. **Nubia** (hist-9) is a neighbour with rulers, towns and trade of its own, not only the place gold comes from: one history note from the research (docs/research/egypt/03 and 05), shown where the game first sends an expedition south.
 11. **What the notes rest on** (hist-12). The summary of the accuracy pass is corrected to say what was done, and the note on sources says in one sentence that the notes on crafts, homes, worship, the court and ma'at rest on standard books that were recalled, not re-read.
 
+## After the rules package (25 December 2026)
+
+1. **Some people are not called up.** Measured in mission 8, a call-up in the flood season shut six of seven physicians and courts, and 39 of 52 homes had no physician for the season; a home that goes without for thirty days falls a rank. Calling crews up in Akhet is meant to be the good time for it, so it must not do that. Physicians, judges, priests, teachers and scribes (the physician, the local court, the shrine, the temple, the school and the scribes' office) are staffed in full before anything is shared out, in every season; what is left is shared in two rounds as before. The other services (markets, granaries, storehouses, docks, ferries) stay in the two rounds. The labour panel says so in one sentence. The research bears it out: the duty was "owed by everyone below official rank", and royal decrees excused the people of favoured temples (`docs/research/egypt/05`, section on labour).
+2. **The free valleys' briefing** no longer says that a valley is lost when ma'at lies at its lowest: it is not true since the rules package.
+3. **Mission 1's guide** tells the player once, where it speaks of building homes, that a road lets people cross the old flood channel beside the village when it holds water.
+4. **The map generator's bound stays at 0.4**: the engineer who found the test loosened put it back and mended the generator instead. That is the way to do it.
+
