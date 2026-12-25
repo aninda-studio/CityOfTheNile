@@ -67,7 +67,7 @@ jobs:
   render:
     name: Pictures ${{ matrix.share }}
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -76,7 +76,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
@@ -95,7 +95,9 @@ jobs:
           MACHINES: ${{ needs.plan.outputs.machines }}
           NILE_OUT: ${{ runner.temp }}/pictures
           PYTHONWARNINGS: ignore
-        run: python art/blender/bake.py bake "${WHAT}#${SHARE}/${MACHINES}" | grep -v '^[0-9][0-9]:'
+        run: |
+          read -ra LIST <<< "$WHAT"
+          python art/blender/bake.py bake "${LIST[@]}" --share "$SHARE/$MACHINES" | grep -v '^[0-9][0-9]:'
 
       - name: Keep this share
         uses: actions/upload-artifact@v7
@@ -104,3 +106,31 @@ jobs:
           path: ${{ runner.temp }}/pictures
           if-no-files-found: ignore
           retention-days: 3
+
+  collect:
+    name: Put the shares together
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch the shares
+        uses: actions/download-artifact@v8
+        with:
+          pattern: pictures-*
+          path: ${{ runner.temp }}/shares
+
+      - name: Join them
+        run: |
+          mkdir -p "$RUNNER_TEMP/joined"
+          python3 art/blender/listing.py join "$RUNNER_TEMP/joined" "$RUNNER_TEMP"/shares/*
+          du -sh "$RUNNER_TEMP/joined"
+
+      - name: Keep the finished pictures
+        uses: actions/upload-artifact@v7
+        with:
+          name: finished-pictures
+          path: ${{ runner.temp }}/joined
+          if-no-files-found: error
+          retention-days: 14

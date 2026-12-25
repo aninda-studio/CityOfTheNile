@@ -3,17 +3,16 @@
 
     python bake.py look  MODEL [MODEL ...]   quick pictures of every state on one sheet, to look at
     python bake.py bake  MODEL [MODEL ...]   finished pictures and their list, for the game
-    python bake.py list                      the models there are
+    python bake.py list                      the models there are, and their looks
 
-`all` stands for every model; `homes:*` for every model of models/homes.py; `all#3/16` for the third of
-sixteen equal shares of the work (for machines that share it). A name may carry a look, that is a rank,
-variant, side and step as `list` shows them: `house/l3v1`, `dock/w`, `pyramid/s07`.
+`all` stands for every model; `homes:*` for every model of models/homes.py. A name may carry a look, that
+is a rank, variant, side and step as `list` shows them: `house/l3v1`, `dock/w`, `pyramid/s07`. With
+`--share 3/16` only the third of sixteen equal shares of the work is done.
 
 `look` writes to the folder named by the environment variable NILE_OUT (default: art/blender/out, which
 is not kept in the repository); NILE_STATES=work,hurt limits it to some states. `bake` writes the
 pictures to public/art/b and their list to src/art/pictures.json, or to NILE_OUT when that is set.
 """
-import fcntl
 import fnmatch
 import glob
 import hashlib
@@ -31,6 +30,7 @@ sys.dont_write_bytecode = True
 import bpy  # noqa: E402
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter  # noqa: E402
 
+from listing import LISTING, PICTURES, note  # noqa: E402
 from nile import stage, states  # noqa: E402
 
 OUT = os.environ.get('NILE_OUT', os.path.join(HERE, 'out'))
@@ -265,15 +265,14 @@ STATES = ('idle', 'work', 'hurt', 'site0', 'site1', 'site2', 'site3')
 SHADE, MUD = (38, 24, 20), (92, 70, 52)
 
 
-def bake(names, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
+def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
     """The finished pictures of every look, and their entry in the list the game reads.
 
     For each look: <look>.webp (idle), <look>-work.webp (what changes when it is busy: people, fire, open
     doors, laid over the idle picture), <look>-hurt.webp, <look>-site0..3.webp; and small sheets with the
     shadows on the ground and the strips that stand under flood water: <look>-low.webp for the idle and
     the busy look, <look>-low2.webp for the others."""
-    pictures = os.path.join(OUT, 'b') if 'NILE_OUT' in os.environ else os.path.join(HERE, '..', '..', 'public', 'art', 'b')
-    listing = os.path.join(OUT, 'pictures.json') if 'NILE_OUT' in os.environ else os.path.join(HERE, '..', '..', 'src', 'art', 'pictures.json')
+    pictures, listing = (os.path.join(OUT, 'b'), os.path.join(OUT, 'pictures.json')) if 'NILE_OUT' in os.environ else (PICTURES, LISTING)
     os.makedirs(pictures, exist_ok=True)
 
     def save(im, name, quality=84):
@@ -283,7 +282,7 @@ def bake(names, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
             digest = hashlib.sha256(f.read()).hexdigest()[:6]
         return digest, os.path.getsize(path)
 
-    for m, wanted in pick(names):
+    for m, wanted in pick(names, share):
         entry = dict(w=m['w'], h=m['h'], ppt=m['ppt'], small=SMALL, variants=m['variants'], levels=list(m['levels']), facings=list(m['facings']), steps=list(m['steps']), looks={})
         for name, look in looks(m):
             if wanted is not None and name not in wanted:
@@ -325,45 +324,23 @@ def bake(names, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
             rec['v'] = hashlib.sha256(marks.encode()).hexdigest()[:8]
             entry['looks'][tag] = rec
             print(f"{name}  {len(states_of)} states  {weight / 1024:.0f} KB  {time.time() - t:.0f} s", flush=True)
-        _note(listing, m['name'], entry, wanted is not None)
+        note(listing, m['name'], entry, wanted is not None, {n.partition('/')[2] for n, _ in looks(m)})
 
 
-def _note(listing, name, entry, part):
-    """Writes a model's entry into the list, whole or only the looks that were made afresh."""
-    with open(listing + '.lock', 'w') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        book = {}
-        if os.path.exists(listing):
-            with open(listing, encoding='utf-8') as f:
-                book = json.load(f)
-        if part and name in book:
-            entry['looks'] = {**book[name]['looks'], **entry['looks']}
-        book[name] = entry
-        lines = []
-        for k in sorted(book):
-            e = book[k]
-            head = {a: b for a, b in e.items() if a != 'looks'}
-            rows = ',\n'.join(f"   {json.dumps(t)}: {json.dumps(r, separators=(',', ':'))}" for t, r in sorted(e['looks'].items()))
-            lines.append(f"{json.dumps(k)}: {json.dumps(head, separators=(',', ':'))[:-1]},\"looks\":{{\n{rows}\n }}}}")
-        with open(listing, 'w', encoding='utf-8') as f:
-            f.write('{\n' + ',\n'.join(lines) + '\n}\n')
-    os.remove(listing + '.lock')
-
-
-def pick(names):
+def pick(names, share=None):
     """[(model, None or the set of looks asked for), ...]"""
+    if share:                             # whole looks, dealt out by their weight
+        k, of = (int(v) for v in share.split('/'))
+        piles = [[0.0, []] for _ in range(of)]
+        every = [(name, m['w'] * m['h'] * (m['ppt'] / 128) ** 2 + 4) for m, w in pick(names) for name, _ in looks(m) if w is None or name in w]
+        for name, weight in sorted(every, key=lambda e: (-e[1], e[0])):
+            pile = min(piles, key=lambda p: p[0])
+            pile[0] += weight
+            pile[1].append(name)
+        names = piles[k - 1][1]
+        if not names:
+            return []
     out = {}
-    for n in list(names):
-        if '#' in n:                      # a share of the work: whole looks, dealt out by their weight
-            base, share = n.split('#')
-            k, of = (int(v) for v in share.split('/'))
-            piles = [[0.0, []] for _ in range(of)]
-            every = [(name, m['w'] * m['h'] * (m['ppt'] / 128) ** 2 + 4) for m, w in pick([base]) for name, _ in looks(m) if w is None or name in w]
-            for name, weight in sorted(every, key=lambda e: (-e[1], e[0])):
-                pile = min(piles, key=lambda p: p[0])
-                pile[0] += weight
-                pile[1].append(name)
-            names = [q for q in names if q != n] + piles[k - 1][1]
     for n in names:
         base, _, tag = n.partition('/')
         for m in stage.MODELS.values():
@@ -385,10 +362,12 @@ if __name__ == '__main__':
     load()
     if len(sys.argv) < 2 or sys.argv[1] == 'list':
         for name, m in sorted(stage.MODELS.items()):
-            print(f"{HOME_OF[name]:12} {name:18} {m['w']}x{m['h']}  {len(looks(m))} looks")
+            print(f"{HOME_OF[name]:12} {name:16} {m['w']}x{m['h']}  {' '.join(n.partition('/')[2] or '-' for n, _ in looks(m))}")
     elif sys.argv[1] == 'look':
         look_at(sys.argv[2:])
     elif sys.argv[1] == 'bake':
-        bake(sys.argv[2:])
+        args = sys.argv[2:]
+        part = args.pop(args.index('--share') + 1) if '--share' in args else None
+        bake([a for a in args if a != '--share'], part)
     else:
         sys.exit(__doc__)
