@@ -260,8 +260,6 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   let lookedInVain: Partial<Record<BuildingId, number>> = {};
   let buildingsYesterday = 0;
   const siteSeen = new Map<number, number>();
-  /** The last day on which the stores held all the fish they may. */
-  let fishFullOn = -1000;
   const recovery = new Recovery();
   const journeys = new Journeys();
   /** True today if the town is making good the loss of a good part of its people. */
@@ -821,14 +819,14 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   }
 
   /**
-   * True if the stores have held all the fish they may within the last season. They take only so much
-   * of any one made food: past that, one more wharf brings in nothing and takes hands for it. (Asking
-   * for a year of it left growing towns, whose new granaries soon had room again, without fish to eat.)
+   * True on a day when the stores hold all the fish they may. They take only so much of any one made
+   * food: one more wharf then brings in nothing and takes hands for it. Once a granary more or more
+   * mouths have made room the next is wanted again: towns that waited a month or a season longer
+   * finished their great works half a year later, over a dozen games of missions 5 and 8.
    */
   function fishIsEnough(): boolean {
     const most = see.stores.capacity.food * K.madeFoodShareMax;
-    if (most > 0 && see.stock.fish >= most * FISH_AT_ITS_LIMIT) fishFullOn = see.day;
-    return see.day - fishFullOn < K.seasonDays;
+    return most > 0 && see.stock.fish >= most * FISH_AT_ITS_LIMIT;
   }
 
   /** More fishing wharves as the settlement grows, and one more when the stores run low, while the fish is wanted. */
@@ -1333,10 +1331,11 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     holdFestival(see);
     learn(see);
     setCallUp(see);
-    rebuilding = recovery.underWay(see);
+    const unfed = [...asking('line.adviceMarket'), ...asking('line.adviceFoodReach')];
+    rebuilding = recovery.underWay(see, unfed.length);
     orderWork(see, fieldsAt(CropStage.Ripe), rebuilding);
     tendGreatWorks();
-    recovery.minding(see, rebuilding);
+    recovery.minding(see, rebuilding, unfed);
     const keptShut = (id: number): boolean => recovery.keepsShut(id) || journeys.keepsShut(id);
     mindWorkplaces(see, worksUnderWay().length > 0, worksStillNeed, keptShut);
     trade(see);

@@ -1,0 +1,106 @@
+# Takes the finished pictures of the buildings with Blender on GitHub's hosted runners.
+#
+#   plan     reads what to make and into how many shares to split it
+#   render   one machine for each share: builds the models of art/blender and photographs them
+#   collect  puts the shares together: public/art/b and src/art/pictures.json in one download
+#
+# Nothing is written to the repository: the collected pictures are looked at by a person or an agent
+# and then committed like any other work. It runs only when asked, or when art/blender/ORDER changes.
+#
+# Blender is free and open-source software (GPL); it is installed here as the Python module `bpy`.
+name: Pictures
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: 'Models to photograph (all, homes:*, temple …)'
+        default: all
+      machines:
+        description: 'Machines to share the work'
+        default: '16'
+  push:
+    paths:
+      - art/blender/ORDER
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pictures-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Share out the work
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      what: ${{ steps.plan.outputs.what }}
+      machines: ${{ steps.plan.outputs.machines }}
+      shares: ${{ steps.plan.outputs.shares }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the order
+        id: plan
+        env:
+          WHAT: ${{ inputs.what }}
+          MACHINES: ${{ inputs.machines }}
+        run: |
+          # The order file holds two lines: what to make, and the number of machines.
+          if [ -z "$WHAT" ]; then
+            WHAT=$(sed -n 1p art/blender/ORDER)
+            MACHINES=$(sed -n 2p art/blender/ORDER)
+          fi
+          if ! printf '%s' "$WHAT" | grep -Eq '^[A-Za-z0-9:*/ ]+$'; then
+            echo "::error::The order may hold only names of models."; exit 1
+          fi
+          if ! printf '%s' "$MACHINES" | grep -Eq '^[0-9]{1,2}$'; then
+            echo "::error::The number of machines must be a whole number."; exit 1
+          fi
+          {
+            echo "what=$WHAT"
+            echo "machines=$MACHINES"
+            echo "shares=$(seq -s, 1 "$MACHINES" | sed 's/^/[/; s/$/]/')"
+          } >> "$GITHUB_OUTPUT"
+
+  render:
+    name: Pictures ${{ matrix.share }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        share: ${{ fromJSON(needs.plan.outputs.shares) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: art/blender/requirements.txt
+
+      - name: Install Blender as a Python module
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install --quiet -r art/blender/requirements.txt
+
+      - name: Take the pictures
+        env:
+          WHAT: ${{ needs.plan.outputs.what }}
+          SHARE: ${{ matrix.share }}
+          MACHINES: ${{ needs.plan.outputs.machines }}
+          NILE_OUT: ${{ runner.temp }}/pictures
+          PYTHONWARNINGS: ignore
+        run: python art/blender/bake.py bake "${WHAT}#${SHARE}/${MACHINES}" | grep -v '^[0-9][0-9]:'
+
+      - name: Keep this share
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-${{ matrix.share }}
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
+          retention-days: 3

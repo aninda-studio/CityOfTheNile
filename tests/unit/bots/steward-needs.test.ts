@@ -66,7 +66,7 @@ describe('fishing wharves', () => {
       const tooMany: string[] = [];
       game(mission, 'standard', 5, (s) => {
         const now = s.buildings.filter((b) => b.type === 'fishery').length;
-        if (now > wharves && now > 2 && s.day - fullOn < K.seasonDays / 2)
+        if (now > wharves && now > 2 && s.day - fullOn <= 1)
           tooMany.push(`day ${s.day}: wharf ${now}, stores full of fish on day ${fullOn}`);
         wharves = now;
         if (s.stock.fish >= s.capacity.food * K.madeFoodShareMax * 0.96) fullOn = s.day;
