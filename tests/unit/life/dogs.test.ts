@@ -10,6 +10,7 @@ import { PROWLERS } from '../../../src/life/beasts/prowl';
 import type { Being } from '../../../src/life/being';
 import type { CompanyKind } from '../../../src/life/company';
 import { HOUSEHOLDS } from '../../../src/life/errands';
+import { inTown } from './in-town';
 import { addHerds } from './report';
 import { lifeOf, openTown, type TownName, wholeMap } from './towns';
 
@@ -17,36 +18,15 @@ const JANUARY = 200;
 const JULY = 15;
 
 function dogsOf(name: TownName, more: readonly CompanyKind[] = [], day?: number) {
-  const t = openTown(name);
-  if (day !== undefined) t.state.day += day - (t.state.day % 365);
-  const life = lifeOf([HERDS, HOUSEHOLDS, DOGS, ...more]);
-  let hour = -1;
-  const look = (dt: number): void => life.update(t.state, t.ctx, wholeMap(t.state), dt);
-  look(0);
-  const packs = life.town.companies.filter((c): c is Dogs => c instanceof Dogs);
-  const pass = (seconds: number, seen?: () => void): void => {
-    for (let s = 0; s < seconds; s += 1 / 30) {
-      if (hour >= 0) for (const c of life.town.companies) c.clock.hour = hour;
-      look(1 / 30);
-      seen?.();
-    }
-  };
+  const w = inTown(name, [HERDS, HOUSEHOLDS, DOGS, ...more], day === undefined ? {} : { day });
+  const packs = w.town.companies.filter((c): c is Dogs => c instanceof Dogs);
+  const ofAll = (which: (m: Being) => boolean): Being[] =>
+    packs.flatMap((c) => c.members.filter((m) => which(m) && !m.leaving));
   return {
-    town: life.town,
+    ...w,
     packs,
-    dogs: (): Being[] => packs.flatMap((c) => c.members.filter((m) => m.role !== 'puppy' && !m.leaving)),
-    puppies: (): Being[] => packs.flatMap((c) => c.members.filter((m) => m.role === 'puppy' && !m.leaving)),
-    fromDoor(me: Being): number {
-      const b = me.company.building;
-      if (!b) return 99;
-      const { outX, outY } = life.town.places.door(b);
-      return me.distanceTo(outX, outY);
-    },
-    pass,
-    at(h: number, seconds = 1): void {
-      hour = h;
-      pass(seconds);
-    },
+    dogs: (): Being[] => ofAll((m) => m.role !== 'puppy'),
+    puppies: (): Being[] => ofAll((m) => m.role === 'puppy'),
   };
 }
 

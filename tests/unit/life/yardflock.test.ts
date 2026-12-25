@@ -1,0 +1,252 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Geese, tame cranes and pigs, against their cards and part 4 of docs/research/life/animals-kept.md: who has
+// them in which age, that geese go out in file before a man, that cranes stay by the house, that a sow finds
+// her way to the heap with her piglets behind her, and that all are indoors at night.
+import { describe, expect, it } from 'vitest';
+import { fromTemples, isGreat } from '../../../src/life/beasts/keeps';
+import { YARD_FLOCKS, YardFlock } from '../../../src/life/beasts/yardflock';
+import type { Being } from '../../../src/life/being';
+import { type InTownWish, inTown } from './in-town';
+import type { TownName } from './towns';
+
+const APRIL = 280;
+const AUGUST = 40;
+const DECEMBER = 170;
+
+function flocksOf(name: TownName, wish: InTownWish = { day: APRIL }) {
+  const w = inTown(name, YARD_FLOCKS, wish);
+  const flocks = w.town.companies.filter((c): c is YardFlock => c instanceof YardFlock);
+  return { ...w, flocks, of: (kind: string): YardFlock[] => flocks.filter((f) => f.sort.name === kind) };
+}
+
+/** The first town of so many of the same plan that has a flock of a sort to a wish. */
+function findFlock(name: TownName, sort: string, day: number, fits: (f: YardFlock) => boolean = () => true) {
+  for (let seed = 1; seed < 40; seed++) {
+    const w = flocksOf(name, { day, seed });
+    const flock = w.of(sort).find(fits);
+    if (flock) return { ...w, flock };
+  }
+  throw new Error(`no ${sort} in ${name}`);
+}
+
+const young = (f: YardFlock): Being[] =>
+  f.members.filter((m) => m.role === 'young').sort((a, b) => a.n - b.n);
+const grown = (f: YardFlock): Being[] => f.members.filter((m) => m.role === 'grown' && !m.leaving);
+
+describe('who keeps geese, cranes and pigs', () => {
+  it('no goose and no crane in the first villages; before the eighth mission only at the great houses', () => {
+    let geese = 0;
+    let cranes = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      expect(flocksOf('m1', { seed }).flocks.filter((f) => f.sort.name !== 'pigs')).toEqual([]);
+      const w = flocksOf('m5', { seed });
+      for (const f of [...w.of('geese'), ...w.of('cranes')]) expect(isGreat(w.town, f.building)).toBe(true);
+      geese += w.of('geese').length;
+      cranes += w.of('cranes').length;
+    }
+    expect(geese).toBeGreaterThan(2);
+    expect(cranes).toBeGreaterThan(2);
+  });
+
+  it('in the eighth, homes above the lowest rank have geese too, in small flocks', () => {
+    let plain = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const w = flocksOf('m8', { seed });
+      expect(w.of('geese').length).toBeLessThanOrEqual(3);
+      for (const f of w.of('geese')) {
+        const b = f.building;
+        if (!isGreat(w.town, b)) {
+          plain++;
+          expect(b?.level).toBeGreaterThanOrEqual(2);
+        }
+        expect(grown(f).length).toBeGreaterThanOrEqual(6);
+        expect(grown(f).length).toBeLessThanOrEqual(11);
+        expect(f.count((m) => m.role === 'keeper')).toBe(1);
+      }
+    }
+    expect(plain).toBeGreaterThan(4);
+  });
+
+  it('pigs run at the edge of the place, few of them, far from the temples and never with a keeper', () => {
+    let all = 0;
+    for (const name of ['m1', 'm5', 'm8'] as const) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const w = flocksOf(name, { seed });
+        const pigs = w.of('pigs');
+        all += pigs.length;
+        expect(pigs.length).toBeLessThanOrEqual(4);
+        for (const f of pigs) {
+          expect(f.building?.level ?? 1).toBeLessThan(4);
+          expect(fromTemples(w.town, f.building as NonNullable<typeof f.building>)).toBeGreaterThan(8);
+          expect(f.member('keeper')).toBeUndefined();
+          expect(grown(f).length).toBeLessThanOrEqual(3);
+        }
+      }
+    }
+    expect(all).toBeGreaterThan(8);
+  });
+
+  it('goslings in spring, piglets in spring and in autumn, and fewer cranes in summer', () => {
+    const has = (name: TownName, sort: string, day: number): number => {
+      let n = 0;
+      for (let seed = 1; seed <= 6; seed++)
+        for (const f of flocksOf(name, { day, seed }).of(sort)) n += young(f).length;
+      return n;
+    };
+    expect(has('m8', 'geese', APRIL)).toBeGreaterThan(5);
+    expect(has('m8', 'geese', DECEMBER)).toBe(0);
+    expect(has('m1', 'pigs', APRIL)).toBeGreaterThan(5);
+    expect(has('m1', 'pigs', DECEMBER)).toBeGreaterThan(5);
+    expect(has('m1', 'pigs', AUGUST)).toBe(0);
+    const cranes = (day: number): number => {
+      let n = 0;
+      for (let seed = 1; seed <= 8; seed++)
+        for (const f of flocksOf('m5', { day, seed }).of('cranes')) n += grown(f).length;
+      return n;
+    };
+    expect(cranes(AUGUST)).toBeLessThan(cranes(DECEMBER) * 0.75);
+  });
+});
+
+describe('a day of geese', () => {
+  it('they come out one by one, go in file, and the man goes behind the last', () => {
+    const w = findFlock('m8', 'geese', DECEMBER, (f) => grown(f).length >= 7);
+    const { flock } = w;
+    w.at(5, 60);
+    expect(flock.members.every((m) => m.hidden)).toBe(true);
+    w.at(6.5, 0);
+    let out = 0;
+    let most = 0;
+    /** Seconds in which they were on their way, and in which nearly all kept near another. */
+    const way = { all: 0, close: 0, behind: 0 };
+    w.pass(75, () => {
+      const seen = grown(flock).filter((m) => !m.hidden);
+      most = Math.max(most, seen.length - out);
+      out = seen.length;
+      const { place } = flock;
+      const man = flock.member('keeper');
+      const walking = seen.filter((m) => m.step?.why === 'feed' && m.speed > 0.02);
+      if (!place || !man || man.hidden || walking.length < 6) return;
+      way.all++;
+      const alone = walking.filter((m) => !walking.some((o) => o !== m && o.distanceTo(m.x, m.y) < 0.55));
+      if (alone.length <= 1) way.close++;
+      // Whoever goes first is farther from him than whoever goes last.
+      const far = walking.map((m) => m.distanceTo(man.x, man.y)).sort((a, b) => a - b);
+      if ((far[0] ?? 0) > 0.2 && (far[0] ?? 9) < 2) way.behind++;
+    });
+    expect(most).toBe(1);
+    expect(out).toBe(grown(flock).length);
+    expect(way.all).toBeGreaterThan(300);
+    expect(way.close / way.all).toBeGreaterThan(0.85);
+    expect(way.behind / way.all).toBeGreaterThan(0.75);
+  });
+
+  it('they feed, sleep through the heat, come running when he claps, and are indoors at night', () => {
+    const w = findFlock('m8', 'geese', DECEMBER);
+    const { flock } = w;
+    const acts = (): Set<string> => new Set(grown(flock).map((m) => m.actName));
+    const seenAt = (hour: number, settle: number): Set<string> => {
+      w.at(hour, settle);
+      const seen = new Set<string>();
+      w.pass(30, () => {
+        for (const act of acts()) seen.add(act);
+      });
+      return seen;
+    };
+    const feeding = seenAt(8, 120);
+    expect(feeding).toContain('graze');
+    expect(feeding).toContain('peck');
+    w.at(12.5, 90);
+    expect(grown(flock).filter((m) => m.actName === 'sleep').length).toBeGreaterThan(
+      grown(flock).length * 0.3,
+    );
+    w.at(15.5, 60);
+    let claps = false;
+    w.at(16.3, 0);
+    w.pass(15, () => {
+      if (flock.member('keeper')?.actName === 'clap') claps = true;
+    });
+    expect(claps).toBe(true);
+    const man = flock.member('keeper') as Being;
+    const near = grown(flock).filter((m) => m.distanceTo(man.x, man.y) < 1.3);
+    expect(near.length).toBeGreaterThanOrEqual(grown(flock).length * 0.8);
+    // Home in file, however far they went: a hundred metres take them almost two and a half minutes.
+    w.at(20, 200);
+    expect(flock.members.every((m) => m.hidden)).toBe(true);
+  });
+
+  it('goslings go in a string behind their mother, who walks last', () => {
+    const w = findFlock('m8', 'geese', APRIL, (f) => young(f).length >= 5);
+    const { flock } = w;
+    w.at(5, 60);
+    w.at(6.5, 60);
+    const mother = flock.member('grown') as Being;
+    const near = { all: 0, close: 0 };
+    w.pass(60, () => {
+      if (mother.hidden || mother.speed < 0.02) return;
+      for (const g of young(flock)) {
+        if (g.hidden) continue;
+        near.all++;
+        if (g.distanceTo(mother.x, mother.y) < 1.4) near.close++;
+      }
+    });
+    expect(near.all).toBeGreaterThan(200);
+    expect(near.close / near.all).toBeGreaterThan(0.85);
+  });
+});
+
+describe('tame cranes', () => {
+  it('never go far from the house, pick up grain and quarrel, and stand through the heat', () => {
+    const w = findFlock('m5', 'cranes', DECEMBER);
+    const { flock } = w;
+    const seen = new Set<string>();
+    let far = 0;
+    w.at(8, 60);
+    w.pass(240, () => {
+      for (const m of grown(flock)) {
+        if (m.hidden) continue;
+        far = Math.max(far, w.fromDoor(m));
+        seen.add(m.step?.why ?? '');
+      }
+    });
+    expect(far).toBeLessThan(9);
+    for (const why of ['peck', 'alert', 'preen', 'quarrel']) expect(seen).toContain(why);
+    w.at(12, 60);
+    const rest = grown(flock).filter((m) => ['stand', 'sleep', 'preen', 'alert'].includes(m.actName));
+    expect(rest.length).toBeGreaterThanOrEqual(grown(flock).length * 0.6);
+  });
+});
+
+describe('a sow and her piglets', () => {
+  it('go to root by themselves, the piglets close to her, and lie at her belly at noon', () => {
+    const w = findFlock('m1', 'pigs', APRIL, (f) => young(f).length >= 5);
+    const { flock } = w;
+    w.at(5, 60);
+    expect(flock.members.every((m) => m.hidden)).toBe(true);
+    w.at(6.5, 110);
+    const seen = new Set<string>();
+    const near = { all: 0, close: 0 };
+    const mother = flock.member('grown') as Being;
+    w.pass(90, () => {
+      seen.add(mother.actName);
+      for (const p of young(flock)) {
+        near.all++;
+        if (p.distanceTo(mother.x, mother.y) < 1.2) near.close++;
+      }
+    });
+    expect(seen).toContain('root');
+    expect(near.close / near.all).toBeGreaterThan(0.9);
+    w.at(12, 150);
+    let sucks = 0;
+    let lies = 0;
+    w.pass(60, () => {
+      if (['lie', 'sleep'].includes(mother.actName)) lies++;
+      sucks = Math.max(sucks, young(flock).filter((p) => p.actName === 'drink').length);
+    });
+    expect(lies).toBeGreaterThan(900);
+    expect(sucks).toBeGreaterThan(0);
+    w.at(22, 150);
+    expect(flock.members.every((m) => m.hidden)).toBe(true);
+  });
+});

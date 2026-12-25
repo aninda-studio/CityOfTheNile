@@ -7,40 +7,11 @@ import { describe, expect, it } from 'vitest';
 import { KEEPS, type KeptKind } from '../../../src/life/beasts/keeps';
 import { AT_HOME_SORTS } from '../../../src/life/beasts/stalls';
 import type { Being } from '../../../src/life/being';
-import type { CompanyKind } from '../../../src/life/company';
 import { gapBetween } from '../../../src/life/crowd';
-import { TownLife } from '../../../src/life/index';
-import { standIns } from '../../../src/life/stand-in';
-import { fabricOf } from '../../../src/render/scenery';
-import { openTown, setBuilding, type TestTown, type TownName, wholeMap } from './towns';
+import { inTown } from './in-town';
+import { setBuilding, type TestTown } from './towns';
 
 const MARCH = 260;
-
-/** A saved town with its pens and posts between the houses, and only these companies. */
-function yardsOf(name: TownName, companies: readonly CompanyKind[], day?: number) {
-  const t: TestTown = openTown(name);
-  if (day !== undefined) t.state.day += day - (t.state.day % 365);
-  const life = new TownLife({ ids: standIns(), fabric: fabricOf, companies });
-  let hour = -1;
-  const look = (dt: number): void => life.update(t.state, t.ctx, wholeMap(t.state), dt);
-  look(0);
-  return {
-    t,
-    town: life.town,
-    beasts: (): readonly Being[] => life.town.beings,
-    pass(seconds: number, seen?: () => void): void {
-      for (let s = 0; s < seconds; s += 1 / 30) {
-        if (hour >= 0) for (const c of life.town.companies) c.clock.hour = hour;
-        look(1 / 30);
-        seen?.();
-      }
-    },
-    at(h: number, seconds = 1): void {
-      hour = h;
-      this.pass(seconds);
-    },
-  };
-}
 
 /** The kinds of the game by the letter that the table of the ages has for them. */
 const LETTER_OF: Readonly<Record<string, KeptKind>> = {
@@ -103,21 +74,21 @@ describe('which beasts are kept in which age', () => {
 
 describe('beasts tied at home and shut in pens', () => {
   it.each(['m1', 'm5', 'm8'] as const)('%s: there are some, and all of kinds that its age knew', (name) => {
-    const y = yardsOf(name, AT_HOME_SORTS);
-    expect(y.beasts().length).toBeGreaterThan(name === 'm1' ? 6 : 40);
-    for (const b of y.beasts()) {
+    const y = inTown(name, AT_HOME_SORTS);
+    expect(y.town.beings.length).toBeGreaterThan(name === 'm1' ? 6 : 40);
+    for (const b of y.town.beings) {
       const kind = LETTER_OF[b.kind.name] ?? (b.kind.name as KeptKind);
       expect([b.kind.name, KEEPS[kind][(AGE[name] ?? 0) - 1]]).not.toEqual([b.kind.name, '-']);
     }
   });
 
   it('stay at home: whoever is tied by its place, whoever is in a pen inside it, and none in another', () => {
-    const y = yardsOf('m8', AT_HOME_SORTS, MARCH);
-    const first = new Map(y.beasts().map((b) => [b, { x: b.x, y: b.y }]));
+    const y = inTown('m8', AT_HOME_SORTS, { day: MARCH });
+    const first = new Map(y.town.beings.map((b) => [b, { x: b.x, y: b.y }]));
     const moved = new Set<Being>();
     let least = 0;
     y.pass(150, () => {
-      for (const b of y.beasts()) {
+      for (const b of y.town.beings) {
         const from = first.get(b);
         if (!from) continue;
         const far = b.distanceTo(from.x, from.y);
@@ -140,8 +111,8 @@ describe('beasts tied at home and shut in pens', () => {
   });
 
   it('chew, feed and look about by day, and lie at night', () => {
-    const y = yardsOf('m5', AT_HOME_SORTS);
-    const acts = (): Set<string> => new Set(y.beasts().map((b) => b.actName));
+    const y = inTown('m5', AT_HOME_SORTS);
+    const acts = (): Set<string> => new Set(y.town.beings.map((b) => b.actName));
     y.at(8, 40);
     const day = new Set<string>();
     y.pass(60, () => {
@@ -149,26 +120,22 @@ describe('beasts tied at home and shut in pens', () => {
     });
     for (const act of ['chew', 'graze', 'stand', 'alert', 'shake', 'drink']) expect(day).toContain(act);
     y.at(1, 60);
-    const lying = y.beasts().filter((b) => ['chew', 'sleep', 'lie', 'down'].includes(b.actName));
-    const others = y.beasts().filter((b) => b.kind.name !== 'donkey');
+    const lying = y.town.beings.filter((b) => ['chew', 'sleep', 'lie', 'down'].includes(b.actName));
+    const others = y.town.beings.filter((b) => b.kind.name !== 'donkey');
     expect(lying.length).toBeGreaterThan(others.length * 0.95);
   });
 
   it('keeps no pig near a temple, and pigs in a village without one', () => {
+    const beside = (t: TestTown): void => {
+      for (const b of t.state.buildings.filter((h) => h.type === 'house'))
+        setBuilding(t, 'shrine', b.x + b.w, b.y, { w: 1, h: 1 });
+    };
     const pigs = (temple: boolean): number => {
-      const y = yardsOf('m1', []);
-      if (temple) {
-        const { state } = y.t;
-        for (const b of state.buildings.filter((h) => h.type === 'house'))
-          setBuilding(y.t, 'shrine', b.x + b.w, b.y, { w: 1, h: 1 });
-      }
       let all = 0;
       // One village has few yards: several villages of the same plan.
       for (let seed = 1; seed <= 12; seed++) {
-        y.t.state.seed = seed;
-        const life = new TownLife({ ids: standIns(), fabric: fabricOf, companies: AT_HOME_SORTS });
-        life.update(y.t.state, y.t.ctx, wholeMap(y.t.state), 0);
-        all += life.town.beings.filter((b) => b.kind.name === 'pig').length;
+        const y = inTown('m1', AT_HOME_SORTS, temple ? { seed, before: beside } : { seed });
+        all += y.town.beings.filter((b) => b.kind.name === 'pig').length;
       }
       return all;
     };
@@ -177,7 +144,7 @@ describe('beasts tied at home and shut in pens', () => {
   });
 
   it('are taken in when a house is built over their pen', () => {
-    const y = yardsOf('m5', AT_HOME_SORTS);
+    const y = inTown('m5', AT_HOME_SORTS);
     const pen = y.town.companies.find((c) => c.sort.name === 'pens' && c.members.length > 1);
     const piece = y.town.between.find((p) => y.town.siteOf(p) === pen?.site);
     expect(pen && piece).toBeDefined();

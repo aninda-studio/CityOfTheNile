@@ -12,6 +12,7 @@ import { RIVER } from './beasts/river';
 import { ROAMS } from './beasts/roams';
 import { SKY } from './beasts/sky';
 import { AT_HOME_SORTS } from './beasts/stalls';
+import { YARD_FLOCKS } from './beasts/yardflock';
 import type { CompanyKind } from './company';
 import { HOUSEHOLDS } from './errands';
 
@@ -20,6 +21,7 @@ export const COMPANIES: readonly CompanyKind[] = [
   HOUSEHOLDS,
   ...AT_HOME_SORTS,
   DOGS,
+  ...YARD_FLOCKS,
   ...FOLLOWERS,
   ...RIVER,
   ...ROAMS.map(bandsOf),

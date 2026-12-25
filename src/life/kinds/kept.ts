@@ -247,6 +247,8 @@ export const KEPT: readonly Kind[] = [
     length: m(0.95),
     breadth: 0.06,
     wades: 0.07,
+    swims: 0,
+    draws: 0.74,
     shy: [0.6, 0.22, 0],
     size: [1, 1.12],
   }),

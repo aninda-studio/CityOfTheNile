@@ -45,6 +45,8 @@ export interface Go extends Told {
   gate: Door | null;
   /** Out of sight at the end: indoors. */
   hide: boolean;
+  /** Whoever leads others stands still on the way as long as this is so. */
+  waits: (() => boolean) | null;
 }
 
 export interface Stay extends Told {
@@ -129,7 +131,7 @@ interface Point {
   readonly face?: number;
 }
 
-export type GoWish = Partial<Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face'>>;
+export type GoWish = Partial<Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits'>>;
 
 /** Goes to a point or place. With `into` the place lies in a building, with `gate` in a pen: it goes in by the door. */
 export function go(to: Point, why: string, wish: GoWish = {}): Go {
@@ -146,6 +148,7 @@ export function go(to: Point, why: string, wish: GoWish = {}): Go {
     into: wish.into ?? null,
     gate: wish.gate ?? null,
     hide: false,
+    waits: wish.waits ?? null,
   };
 }
 

@@ -18,6 +18,7 @@ import type { Door, Spot } from '../places';
 import { scatter } from '../scatter';
 import { type GoWish, go, goInto, type Row, stay } from '../steps';
 import type { Town } from '../town';
+import { type Doing, oneOf } from './common';
 import { fromTemples, isGreat, type KeptKind, likelihood } from './keeps';
 import { from, inSeason, type Season } from './presence';
 
@@ -57,9 +58,8 @@ const PENS_FULL = 0.95;
 /** So far from a temple nobody keeps a pig, in tiles. */
 const PIGS_FROM_TEMPLES = 8;
 
-/** What each does while it stands about: the act, how often beside the others, and for how long. */
-type Habit = readonly [act: string, often: number, least: number, most: number];
-const STANDING: Readonly<Record<string, readonly Habit[]>> = {
+/** What each does while it stands about. */
+const STANDING: Readonly<Record<string, readonly Doing[]>> = {
   donkey: [
     ['stand', 10, 7, 20],
     ['graze', 4, 5, 12],
@@ -111,7 +111,7 @@ const STANDING: Readonly<Record<string, readonly Habit[]>> = {
     ['shake', 0.5, 1.2, 1.6],
   ],
 };
-const HABITS_OF: Readonly<Record<string, readonly Habit[]>> = {
+const HABITS_OF: Readonly<Record<string, readonly Doing[]>> = {
   donkey: STANDING.donkey,
   ox: STANDING.cattle,
   cow: STANDING.cattle,
@@ -250,14 +250,9 @@ export function* atEase(me: Being, face: number): Row {
     yield stay(act, dice.between(16, 36), 'rest', { face: me.heading });
     return;
   }
-  let left = dice.roll() * habits.reduce((sum, [, often]) => sum + often, 0);
-  for (const [act, often, least, most] of habits) {
-    left -= often;
-    if (left >= 0) continue;
-    const turned = LIES.has(act) ? me.heading : face + dice.between(-0.3, 0.3);
-    yield stay(act, dice.between(least, most), act === 'stand' ? 'doze' : act, { face: turned });
-    return;
-  }
+  const [act, , least, most] = oneOf(dice, habits);
+  const turned = LIES.has(act) ? me.heading : face + dice.between(-0.3, 0.3);
+  yield stay(act, dice.between(least, most), act === 'stand' ? 'doze' : act, { face: turned });
 }
 
 // ---------------------------------------------------------------- in the yards of buildings

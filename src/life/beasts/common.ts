@@ -4,6 +4,7 @@
 // one that has time, and the file in which a herd or a flock goes.
 import type { Being } from '../being';
 import type { Clock } from '../clock';
+import type { Dice } from '../scatter';
 import { follow, go, type Row, type Step, waitFor } from '../steps';
 import type { Town } from '../town';
 import type { WayOf } from '../ways';
@@ -13,6 +14,19 @@ export type Hours = readonly [from: number, to: number];
 
 export const within = (clock: Clock, times: readonly Hours[]): boolean =>
   times.some(([from, to]) => clock.between(from, to));
+
+/** Something that a kind does while it stands about: how often beside the others, and for how many seconds. */
+export type Doing = readonly [act: string, often: number, least: number, most: number];
+
+/** One of several things to do, each as often as the list says. */
+export function oneOf(dice: Dice, list: readonly Doing[]): Doing {
+  let left = dice.roll() * list.reduce((sum, [, often]) => sum + often, 0);
+  for (const doing of list) {
+    left -= doing[1];
+    if (left < 0) return doing;
+  }
+  return list[0] as Doing;
+}
 
 const DOGS: ReadonlySet<string> = new Set(['dog', 'cur', 'hound']);
 export const isDog = (m: Being): boolean => DOGS.has(m.kind.name);

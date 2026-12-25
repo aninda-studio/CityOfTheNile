@@ -66,6 +66,8 @@ const MARGIN = 1.5;
 const RISE = 0.78;
 /** Water that is on its way and deeper than this drives everybody off who only stands there, in tiles. */
 const WET_SOON = 0.1;
+/** Whoever swims with less than this share of its height under water is at home on it. */
+const FLOATS = 0.4;
 /** Acts done lying: a beast lies down before them and gets up after them. */
 const LYING: ReadonlySet<string> = new Set(['lie', 'chew', 'sleep', 'down']);
 
@@ -839,6 +841,12 @@ export class Town implements Ground {
     if (route.wet && route.at === 0 && !this.braves(me, step)) {
       return this.givesUp(me);
     }
+    if (step.waits?.()) {
+      if (seen) this.idle(me, dt);
+      else me.speed = 0;
+      me.stepTime = Math.max(0, me.stepTime - dt);
+      return false;
+    }
     const last = route.at >= route.n - 1;
     const enters = me.enter !== null && route.whole;
     const lane = last && !enters ? 0 : 1;
@@ -1210,7 +1218,10 @@ export class Town implements Ground {
 
   /** Water is on its way to where it only stands about: it goes up in time. */
   private waterComes(me: Being): boolean {
-    if (me.kind.walker === 'swimmer' || me.kind.walker === 'boat' || me.kind.flight) return false;
+    const { walker, flight, swims, draws } = me.kind;
+    if (walker === 'swimmer' || walker === 'boat' || flight) return false;
+    // A goose floats: rising water is nothing to it.
+    if (swims > 0 && draws < FLOATS) return false;
     if (me.step?.do !== 'stay' || me.door || me.z > 0) return false;
     const i = this.land.tile(me.x, me.y);
     if (i < 0 || this.land.soon[i] < WET_SOON) return false;
