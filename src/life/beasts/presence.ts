@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Which wild kind is met in which age, how often, and at what time of the year. The table is that of part 2
-// of birds.md and animals-wild.md in docs/research/life, under the names used there; a test reads it in the
-// sheets and compares, so that evidence and game cannot drift apart.
+// of birds.md, animals-wild.md and small-life.md in docs/research/life, under the names used there; a test reads
+// it in the sheets and compares, so that evidence and game cannot drift apart.
 import { K } from '../../core/constants';
 import { scatter, seedOf, seedOfWord } from '../scatter';
 import type { Town } from '../town';
@@ -102,7 +102,41 @@ export const MET: Readonly<Record<string, string>> = {
   rat: 'cccccccc',
   mouse: 'eeeeeeee',
   bat: 'eeeeeeee',
-  scorpion: 'cccccccc',
+  // small-life.md
+  tilapia: 'eeeeeeee',
+  catfish: 'eeeeeeee',
+  synodontis: 'cccccccc',
+  perch: 'cccssscr',
+  mullet: 'rrcccsss',
+  silverfish: 'scssscsc',
+  elephantfish: 'ssssssss',
+  puffer: 'ssssssss',
+  eel: 'rrsrrrrr',
+  tigerfish: 'ssssssss',
+  fry: 'eeeeeeee',
+  frog: 'eeeeeeee',
+  tadpole: 'eeeeeeee',
+  toad: 'cccccccc',
+  snail: 'cccccccc',
+  mussel: 'cccccccc',
+  dragonfly: 'cccccccc',
+  butterfly: 'cccccccc',
+  bee: 'sssss---',
+  wasp: 'cccccccc',
+  locust: 'rrrrrrrr',
+  grasshopper: 'cccccccc',
+  cricket: 'cccccccc',
+  scarab: 'cccccccc',
+  beetle: 'cccccccc',
+  grain: '---ssccc',
+  fly: 'eeeeeeee',
+  gnat: 'eeeeeeee',
+  ant: 'eeeeeeee',
+  scorpion: 'cecccece',
+  louse: 'eeeeeeee',
+  flea: 'eeeeeeee',
+  termite: 'rrrrrrrr',
+  firefly: '--------',
 };
 
 /** Of all the time in which a kind could be there, the share in which a group of it is: [guess], after the words above. */

@@ -2,9 +2,12 @@
 //
 // Those that live in the air over the town: kites that circle above the market and stoop upon a scrap,
 // vultures and griffons high in the noon wind, the kestrel that hangs over the corn, swallows low over the water,
-// swifts round the cliffs, the kingfisher that falls into the river like a stone. And those that only pass:
-// storks that wind upwards in a tower, cranes and geese in lines, pelicans low along the stream.
-// From docs/research/life/birds.md, cards and part 4; heights are drawn in at the scale of the map [guess].
+// swifts round the cliffs, the kingfisher that falls into the river like a stone. At dusk the bats take their
+// place: small ones that flutter round the houses, and the fruit bat on its way to the palms. And those that only
+// pass: storks that wind upwards in a tower, cranes and geese in lines, pelicans low along the stream.
+// From docs/research/life/birds.md and, for the bats, animals-wild.md, cards and part 4; heights are drawn in at
+// the scale of the map [guess].
+import type { BuildingId } from '../../core/types';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
 import { G } from '../land';
@@ -13,10 +16,10 @@ import { scatter } from '../scatter';
 import { fly, type Row, soar, stay } from '../steps';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
-import { type Ground, groundNear, tilesOf } from './grounds';
+import { atTheWall, type Ground, groundNear, tilesOf } from './grounds';
 import { from, inSeason, type Season, shareOf, visits } from './presence';
 
-type AirManner = 'circle' | 'hang' | 'dart' | 'fish' | 'sally';
+type AirManner = 'circle' | 'hang' | 'dart' | 'fish' | 'sally' | 'fruit';
 
 /** How one kind lives in the air. */
 interface AirHabit {
@@ -35,8 +38,12 @@ interface AirHabit {
   readonly high: number;
   readonly wide: number;
   readonly stays: readonly [least: number, most: number];
+  /** Tiles from one such place to the next at most; 60 when nothing is said. */
+  readonly reach?: number;
   /** Where it sits and sleeps. */
-  readonly sits: readonly What[];
+  readonly sits: readonly Ground[];
+  /** It hangs deep in a crown or creeps into a crack of the wall, where nobody sees it. */
+  readonly hides?: boolean;
 }
 
 const TOWN: readonly Ground[] = ['@market', '@dock', '@granary', 'heap', 'rubbish', '@house'];
@@ -155,6 +162,41 @@ const HABITS: readonly AirHabit[] = [
     stays: [60, 140],
     sits: ['tree'],
   },
+  {
+    // High and dead straight to the date palms and the wild figs, a few to a tree, every night to the same ones.
+    kind: 'bat',
+    manner: 'fruit',
+    group: [2, 5],
+    over: ['tree'],
+    each: 90,
+    most: 2,
+    quiet: 0,
+    wakes: [18, 5.6],
+    high: 1.15,
+    wide: 1.1,
+    stays: [24, 60],
+    reach: 30,
+    sits: ['tree', 'cliff'],
+    hides: true,
+  },
+  {
+    // After moths over roofs, ponds and graves; by day in the cracks of the walls.
+    kind: 'housebat',
+    met: 'bat',
+    manner: 'dart',
+    group: [2, 8],
+    over: ['@house', '@garden', 'bank', 'tree', '@cemetery', 'shallows'],
+    each: 130,
+    most: 4,
+    quiet: 0,
+    wakes: [17.8, 6.2],
+    high: 1.6,
+    wide: 2.2,
+    stays: [18, 50],
+    reach: 12,
+    sits: ['@house', '@temple', 'cliff', 'tree'],
+    hides: true,
+  },
 ];
 
 class Fliers extends Company {
@@ -194,7 +236,7 @@ class Fliers extends Company {
     const list: readonly Ground[] = abed ? habit.sits : habit.over;
     for (const ground of list) {
       const spot = groundNear(town, ground, x, y, dice, {
-        reach: 60,
+        reach: abed ? 60 : (habit.reach ?? 60),
         roam: abed ? 0.15 : 0.55,
         quiet: abed ? 0 : habit.quiet,
         least: this.place && !abed ? 4 : 0,
@@ -223,6 +265,7 @@ class Fliers extends Company {
     else if (habit.manner === 'hang') yield* this.hangs(me, place, same);
     else if (habit.manner === 'dart') yield* this.darts(me, place, same);
     else if (habit.manner === 'fish') yield* this.fishes(me, place, same);
+    else if (habit.manner === 'fruit') yield* this.eatsFruit(me, place, same);
     else yield* this.sallies(me, place, same);
   }
 
@@ -231,7 +274,14 @@ class Fliers extends Company {
     const { place, town, habit } = this;
     if (!place) return;
     for (let k = 0; k < 6; k++) {
-      const spot = town.places.near(me.dice.pick(habit.sits), place.x, place.y, me.dice, {
+      const on = me.dice.pick(habit.sits);
+      if (on.startsWith('@')) {
+        const crack = this.crack(me, on.slice(1) as BuildingId, reach);
+        if (!crack) continue;
+        yield fly(crack, why);
+        return;
+      }
+      const spot = town.places.near(on as What, place.x, place.y, me.dice, {
         reach,
         room: me.room,
         roam: 0.3,
@@ -247,9 +297,25 @@ class Fliers extends Company {
     yield soar({ x: place.x, y: place.y, z: habit.high }, 8, why, { radius: habit.wide });
   }
 
+  /** High up in the wall of a building of that sort near by. */
+  private crack(me: Being, type: BuildingId, reach: number): { x: number; y: number; z: number } | null {
+    const { place, town } = this;
+    const near = town.buildings(type).filter((b) => {
+      const far = place ? Math.hypot(b.x + b.w / 2 - place.x, b.y + b.h / 2 - place.y) : 0;
+      return b.built >= 1 && far < reach;
+    });
+    const spots = near.length > 0 ? atTheWall(town, me.dice.pick(near), 'wild') : [];
+    const at = spots.length > 0 ? me.dice.pick(spots) : null;
+    return at && { x: at.x, y: at.y, z: me.dice.between(0.35, 0.55) };
+  }
+
   private *sleeps(me: Being, same: () => boolean): Row {
+    const act = this.habit.hides ? 'under' : 'sleep';
     yield* this.settles(me, 18, 'roost');
-    while (same()) yield stay('sleep', me.dice.between(15, 30), 'roost', { until: () => !same() });
+    // Without a seat near by it looks farther off, until it has one.
+    for (let reach = 36; same() && me.air; reach = Math.min(144, reach * 2))
+      yield* this.settles(me, reach, 'roost');
+    while (same()) yield stay(act, me.dice.between(15, 30), 'roost', { until: () => !same() });
   }
 
   /** Round and round without a stroke. The kite drops out of its circle on whatever lies there, and eats on the wing. */
@@ -341,6 +407,21 @@ class Fliers extends Company {
       }
       yield* this.settles(me, 5, 'sit');
       yield stay('peck', dice.between(2, 5), 'eat', { until });
+    }
+  }
+
+  /** Round the crown on wide wings, in among the leaves, a while of eating, and round again. */
+  private *eatsFruit(me: Being, place: Spot, same: () => boolean): Row {
+    const { habit } = this;
+    const { dice } = me;
+    const until = (): boolean => !same();
+    const crown = { x: place.x, y: place.y, z: habit.high };
+    if (me.distanceTo(place.x, place.y) > 4) yield fly(crown, 'flies', { through: true });
+    while (same()) {
+      yield soar(crown, dice.between(5, 13), 'flies', { radius: habit.wide, until });
+      if (!same()) return;
+      yield* this.settles(me, 1.6, 'eat');
+      yield stay('under', dice.between(6, 20), 'eat', { until });
     }
   }
 

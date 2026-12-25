@@ -2,8 +2,9 @@
 //
 // The wild beasts and reptiles: docs/research/life/animals-wild.md, table 4 and cards; what stands there in
 // italics is a guess here too. Top speeds are held for seconds only. The distances at which they are shy
-// are those of the table, in tiles, cut short where they would reach over the whole of a small map.
-import { beast, type Kind, mps, type Told } from './kind';
+// are those of the table, in tiles, cut short where they would reach over the whole of a small map. The mullet is
+// told of in docs/research/life/small-life.md.
+import { beast, type Kind, mps, type Told, wings } from './kind';
 
 const m = (metres: number): number => metres / 4.6;
 
@@ -123,6 +124,22 @@ export const WILD: readonly Kind[] = [
     swims: mps(0.7),
     draws: 0.85,
     shy: shy(12),
+  }),
+  // One sees it only when it leaps.
+  beast({
+    name: 'mullet',
+    walker: 'swimmer',
+    pace: mps(0.5),
+    gaits: [{ act: 'swim', speed: mps(5) }],
+    ease: 0.2,
+    turn: 6,
+    leans: 0,
+    length: m(0.5),
+    breadth: 0.02,
+    size: [0.8, 1.25],
+    wades: 0,
+    swims: mps(0.5),
+    draws: 0.95,
   }),
 
   // --- the desert and its edge
@@ -349,7 +366,8 @@ export const WILD: readonly Kind[] = [
     breadth: 0.025,
     wades: 0.01,
     swims: 0,
-    shy: [0.5, 0, 0],
+    // It lets one come within a metre, and then it rolls up.
+    shy: [m(1.2), 0, 0],
     size: [0.33, 0.39],
   }),
   game({
@@ -360,6 +378,9 @@ export const WILD: readonly Kind[] = [
       { act: 'walk', speed: mps(0.9) },
       { act: 'run', speed: mps(2.7) },
     ],
+    ease: 0.1,
+    brake: mps(20),
+    grip: mps(40),
     turn: 9,
     leans: 0,
     length: m(0.18),
@@ -377,6 +398,9 @@ export const WILD: readonly Kind[] = [
       { act: 'walk', speed: mps(0.6) },
       { act: 'run', speed: mps(3.6) },
     ],
+    ease: 0.08,
+    brake: mps(25),
+    grip: mps(40),
     turn: 11,
     leans: 0,
     length: m(0.08),
@@ -394,6 +418,8 @@ export const WILD: readonly Kind[] = [
       { act: 'run', speed: mps(3) },
     ],
     ease: 0.08,
+    brake: mps(25),
+    grip: mps(40),
     turn: 12,
     leans: 0,
     length: m(0.2),
@@ -418,5 +444,43 @@ export const WILD: readonly Kind[] = [
     swims: mps(0.5),
     draws: 0.6,
     shy: shy(6),
+  }),
+
+  // --- by night in the air. They have no body for the ground: hanging in a crown or a crack nobody sees them.
+  // Beats of the wings and the sharpness of their turns: [guess]. The length is that of the body with its head.
+  beast({
+    // The fruit bat, two feet from tip to tip: high and dead straight to the same trees.
+    name: 'bat',
+    walker: 'wild',
+    length: m(0.2),
+    breadth: m(0.3),
+    size: [1.7, 1.95],
+    flight: wings({
+      speed: mps(11),
+      height: 4.2,
+      climb: mps(4),
+      beats: 5,
+      glide: 0.12,
+      bar: 4,
+      agile: 1.2,
+    }),
+  }),
+  beast({
+    // The small bat of the houses, a hand's breadth across: it flutters and twists after moths.
+    name: 'housebat',
+    bodies: ['bat'],
+    walker: 'wild',
+    length: m(0.1),
+    breadth: m(0.12),
+    size: [0.68, 0.78],
+    flight: wings({
+      speed: mps(4.6),
+      height: 1.6,
+      climb: mps(3),
+      beats: 11,
+      glide: 0.05,
+      bar: 1.2,
+      agile: 2.4,
+    }),
   }),
 ];

@@ -60,6 +60,15 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
+    "bat": [
+      {
+        "name": "fruit bat",
+        "colours": ["#7a5a3e", "#3b2e27", "#4a372b", "#2a211c"],
+        "pied": 0,
+        "common": 1.0,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "beeeater": [
       {
         "name": "little green",
@@ -219,6 +228,29 @@
         "pied": 0,
         "common": 0.3,
         "missions": [7, 8]
+      }
+    ],
+    "cobra": [
+      {
+        "name": "brown",
+        "colours": ["#5d4732", "#b99c66", "#2b2119", "#2b2119"],
+        "pied": 0,
+        "common": 0.6,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "pale",
+        "colours": ["#8a7048", "#cdb380", "#3b2c1e", "#2b2119"],
+        "pied": 0,
+        "common": 0.2,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "spotted yellow",
+        "colours": ["#66502f", "#c3a566", "#2f2419", "#2b2119"],
+        "pied": 0.35,
+        "common": 0.2,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
     "coot": [
@@ -1200,6 +1232,15 @@
       {
         "name": "green",
         "colours": ["#7b7557", "#231f1c", "#d3c8ac", "#4a4538"],
+        "pied": 0,
+        "common": 1.0,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "mullet": [
+      {
+        "name": "silver",
+        "colours": ["#b9bdb6", "#57605a", "#868a80", "#23221e"],
         "pied": 0,
         "common": 1.0,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]

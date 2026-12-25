@@ -178,6 +178,11 @@ export class Being {
     return (this.kind.length + this.kind.breadth) * 0.25 * this.grown;
   }
 
+  /** Down in its hole, its burrow or a crack in the wall: nobody sees it, and nobody meets it there. */
+  get holed(): boolean {
+    return this.actName === 'under' && this.kind.walker !== 'swimmer';
+  }
+
   distanceTo(x: number, y: number): number {
     return Math.hypot(x - this.x, y - this.y);
   }

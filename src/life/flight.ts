@@ -6,7 +6,7 @@
 import type { Being } from './being';
 import type { Flight } from './kinds';
 import { scatter } from './scatter';
-import type { Fly, Soar } from './steps';
+import type { Fly, Leap, Soar } from './steps';
 import type { Weather } from './types';
 import { type Ground, onTheSpot, turnBetween } from './walk';
 
@@ -76,6 +76,33 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
   );
   beat(me, wingAct(me, wing, rise, far, g), dt, g);
   return false;
+}
+
+/**
+ * Through the air without wings, as a stone that is thrown: `time` seconds after it sprang. Out of the water it
+ * comes as it went in, a hand's breadth at a time. Returns true when it is down.
+ */
+export function leapOn(me: Being, to: Leap, time: number): boolean {
+  const { from } = to;
+  const deep = from.z - from.sunk;
+  const end = to.z - from.sunk;
+  const top = Math.max(from.z, to.z) + to.high;
+  const rises = Math.sqrt((2 * (top - deep)) / EARTH);
+  const all = rises + Math.sqrt((2 * (top - end)) / EARTH);
+  const t = Math.min(time, all);
+  const share = t / all;
+  const z = deep + EARTH * t * (rises - t / 2);
+  me.x = from.x + (to.x - from.x) * share;
+  me.y = from.y + (to.y - from.y) * share;
+  me.z = Math.max(0, z);
+  me.sunk = Math.max(0, -z);
+  me.speed = Math.hypot(to.x - from.x, to.y - from.y) / all;
+  me.pitch = Math.atan2(EARTH * (rises - t), Math.max(0.2, me.speed));
+  me.phase = share * 0.999;
+  if (time < all) return false;
+  me.z = to.z;
+  me.pitch = 0;
+  return true;
 }
 
 /** The last hand's breadth: it lets itself down onto the very spot, be it a bough, a post or the edge of a roof. */

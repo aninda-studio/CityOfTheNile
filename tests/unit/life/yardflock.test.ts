@@ -171,8 +171,11 @@ describe('a day of geese', () => {
     const man = flock.member('keeper') as Being;
     const near = grown(flock).filter((m) => m.distanceTo(man.x, man.y) < 1.3);
     expect(near.length).toBeGreaterThanOrEqual(grown(flock).length * 0.8);
-    // Home in file, however far they went: a hundred metres take them almost two and a half minutes.
-    w.at(20, 200);
+    // Home in file, however far they went: at a goose's walk, and a minute to gather and to go in one after another.
+    w.at(20, 4);
+    const first = grown(flock).find((m) => m.step?.do === 'go' && m.route.state === 'ready') as Being;
+    expect(first.route.length).toBeLessThan(30);
+    w.pass(first.route.length / (first.pace * 0.9) + 60);
     expect(flock.members.every((m) => m.hidden)).toBe(true);
   });
 

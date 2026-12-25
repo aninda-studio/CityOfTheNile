@@ -35,10 +35,11 @@ function tableOf(sheet: string): Record<string, string> {
 }
 
 describe('which wild kind is met in which mission', () => {
-  const sheets = { ...tableOf('birds'), ...tableOf('animals-wild') };
+  // For scorpions the sheet on small life has the better sources, as that on wild beasts says.
+  const sheets = { ...tableOf('birds'), ...tableOf('animals-wild'), ...tableOf('small-life') };
 
   it('is read from the sheets as a whole', () => {
-    expect(Object.keys(sheets).length).toBeGreaterThan(80);
+    expect(Object.keys(sheets).length).toBeGreaterThan(105);
   });
 
   it('is the same in the evidence and in the game', () => {

@@ -66,7 +66,7 @@ const BIRD_STAYS = [
   'call',
 ];
 
-const ONCE = new Set(['down', 'up', 'land']);
+const ONCE = new Set(['down', 'up', 'land', 'leap']);
 
 function rig(moves: Moves, stays: readonly string[], once: readonly string[] = []): RigEntry {
   const acts: Record<string, ActEntry> = {};
@@ -149,7 +149,7 @@ export function standInList(): LiveList {
       beasts: set(
         {
           cattle,
-          small: rig(SMALL_MOVES, [...BEAST_STAYS, ...WILD_STAYS], ['down', 'up']),
+          small: rig(SMALL_MOVES, [...BEAST_STAYS, ...WILD_STAYS], ['down', 'up', 'leap']),
           bird: rig({ walk: 0.08, run: 0.14, hop: 0.05 }, BIRD_STAYS),
           'bird-wing': rig({}, ['fly', 'glide', 'soar', 'hover', 'dive'], ['rise', 'land']),
         },

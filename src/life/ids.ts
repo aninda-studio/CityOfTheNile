@@ -85,6 +85,7 @@ const INSTEAD: Readonly<Record<string, string>> = {
   reach: 'browse',
   // Dogs, cats and their wild cousins, and what lies in the sun by the river.
   crouch: 'lie',
+  curl: 'lie',
   gape: 'lie',
   listen: 'alert',
   sniff: 'graze',

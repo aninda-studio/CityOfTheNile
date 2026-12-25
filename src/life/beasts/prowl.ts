@@ -2,8 +2,9 @@
 //
 // Those who go about alone, and mostly at the rim of the day: the jackal that comes down to the graves at
 // dusk, the fox in the gardens, the hyena that is gone before the sun, the swamp cat in the reeds, the
-// ichneumon along the bank, the hare that lies flat until one nearly treads on it. Outside their hours they
-// are in their holes, and nobody sees them.
+// ichneumon along the bank, the hare that lies flat until one nearly treads on it, the hedgehog that trots from
+// beetle to beetle, the cobra that rears before one's feet. Outside their hours they are in their holes, and
+// nobody sees them.
 //
 // From the cards and part 4 of docs/research/life/animals-wild.md; seconds and the length of a leg are guesses.
 import type { Being } from '../being';
@@ -16,13 +17,14 @@ import { follow, go, type Row, stay } from '../steps';
 import type { Town } from '../town';
 import { type Hours, inLegs, isDog, nextBite, towards, within } from './common';
 import { type Ground, groundNear, tilesOf } from './grounds';
-import { shareOf, visits } from './presence';
+import { from, inSeason, type Season, shareOf, visits } from './presence';
 
 /**
  * How it goes about: trots from place to place and looks back; stands still, listens and leaps on a mouse;
- * creeps up on birds, low to the ground; runs along the water's edge; lies flat, and feeds when it grows dark.
+ * creeps up on birds, low to the ground; runs along the water's edge; lies flat, and feeds when it grows dark;
+ * trots along with its nose on the ground and crunches what it finds; glides, stops, tastes the air, and strikes.
  */
-type Way = 'trots' | 'mouses' | 'creeps' | 'edges' | 'lies';
+type Way = 'trots' | 'mouses' | 'creeps' | 'edges' | 'lies' | 'snuffles' | 'glides';
 
 interface Prowls {
   readonly kind: string;
@@ -34,8 +36,9 @@ interface Prowls {
   readonly grounds: readonly Ground[];
   readonly den: readonly What[];
   readonly quiet: number;
-  /** The hours in which it is out. */
+  /** The hours in which it is out; and the part of the year, if it is not about in all of it. */
   readonly out: readonly Hours[];
+  readonly year?: readonly Season[];
 }
 
 const PROWLS: readonly Prowls[] = [
@@ -124,6 +127,35 @@ const PROWLS: readonly Prowls[] = [
       [4.5, 7],
     ],
   },
+  {
+    // "Everywhere associated with human activities": by day in a crack of the wall or a heap of bricks.
+    kind: 'hedgehog',
+    way: 'snuffles',
+    group: [1, 1],
+    each: 150,
+    most: 2,
+    grounds: ['tree', '@garden', '@house', '@cemetery', 'growing', 'grass'],
+    den: ['heap', 'high', 'grass'],
+    quiet: 0,
+    out: [[19, 4]],
+    year: [from(3, 1, 11, 30)],
+  },
+  {
+    // From November until the warmth of spring it lies half stiff under the ground.
+    kind: 'cobra',
+    way: 'glides',
+    group: [1, 1],
+    each: 140,
+    most: 2,
+    grounds: ['growing', 'ripe', 'high', 'bank', 'stubble', 'desertEdge', '@house'],
+    den: ['high', 'desertEdge', 'grass'],
+    quiet: 1,
+    out: [
+      [6, 10],
+      [17, 22],
+    ],
+    year: [from(3, 1, 10, 31)],
+  },
 ];
 
 /** Tiles of one leg, after which it stops and looks round. */
@@ -171,6 +203,8 @@ export class Prowler extends Company {
       const first = this.member('grown', 0);
       if (first && first !== me && !first.hidden) yield* this.behind(me, first);
       else if (habit.way === 'edges') yield* this.alongTheBank(me);
+      else if (habit.way === 'snuffles') yield* this.snuffles(me);
+      else if (habit.way === 'glides') yield* this.glides(me);
       else yield* this.round(me);
     }
   }
@@ -296,6 +330,46 @@ export class Prowler extends Company {
     if (dice.chance(0.15)) yield stay('eat', dice.between(3, 7), 'eat');
   }
 
+  /** The hedgehog: at a quick trot from one bush to the next; every few steps the nose goes down, and a beetle cracks. */
+  private *snuffles(me: Being): Row {
+    const { town } = this;
+    const { dice } = me;
+    const goal = this.goal(me);
+    if (goal)
+      yield* inLegs(me, town, goal, {
+        why: 'prowl',
+        pace: 2.6,
+        leg: 0.9,
+        goes: () => this.out,
+        stop: () =>
+          dice.chance(0.6)
+            ? stay('sniff', dice.between(1, 3), 'sniff')
+            : stay('eat', dice.between(2, 5), 'eat'),
+      });
+    yield stay('dig', dice.between(2, 6), 'dig');
+  }
+
+  /** The cobra: without haste along the edge of the corn, a stop with the tongue out, on; a toad, and it strikes. */
+  private *glides(me: Being): Row {
+    const { town } = this;
+    const { dice } = me;
+    // Before it hunts it lies in the first sun.
+    if (this.clock.between(6, 8) && dice.chance(0.6)) yield stay('lie', dice.between(12, 30), 'sun');
+    const goal = this.goal(me);
+    if (goal)
+      yield* inLegs(me, town, goal, {
+        why: 'glide',
+        pace: 1,
+        leg: 1.7,
+        goes: () => this.out,
+        stop: () => stay('stand', dice.between(1.5, 5), 'taste'),
+      });
+    if (!this.out || dice.chance(0.4)) return;
+    yield stay('stand', dice.between(4, 10), 'lurk');
+    yield stay('pounce', 0.76, 'strike');
+    if (dice.chance(0.5)) yield stay('stand', dice.between(6, 12), 'swallow');
+  }
+
   /** By day it is a clod among clods. At dusk it hops about and feeds. */
   private *lieLow(me: Being): Row {
     const { town, habit } = this;
@@ -325,6 +399,9 @@ export class Prowler extends Company {
       if (alarm < Alarm.Flee) return me.actName === 'crouch' ? 'calm' : flat(me);
       return this.bolt(me, by);
     }
+    // It does not run: a ball of spines, until all is still again.
+    if (this.habit.way === 'snuffles') return rolledUp(me);
+    if (this.habit.way === 'glides') return this.rears(me, by, alarm);
     if (isDog(by) && alarm >= Alarm.Go) {
       this.dog = { x: by.x, y: by.y };
       this.waryTill = this.town.seconds + WARY;
@@ -343,6 +420,20 @@ export class Prowler extends Company {
     yield stay('crouch', me.dice.between(10, 20), 'lie');
   }
 
+  /** Up with a third of its length, the hood spread, and face to face with whoever has come; then it slips away. */
+  private *rears(me: Being, by: Being, alarm: number): Row {
+    const { town } = this;
+    const near = (): boolean => !by.gone && !by.hidden && me.distanceTo(by.x, by.y) < me.kind.shy[0] * 1.3;
+    if (alarm < Alarm.Flee) {
+      const until = (): boolean => !near();
+      yield stay('alert', me.dice.between(3, 7), 'rear', { face: towards(me, by), until });
+      if (!near()) return;
+    }
+    const to = town.awayFrom(me, by, 3);
+    if (to) yield go(to, 'flee', { pace: FULL_SPEED, near: 0.2 });
+    yield stay('stand', me.dice.between(2, 5), 'taste');
+  }
+
   /** Away from the man, not in great haste; a last look back from a safe distance. */
   private *slip(me: Being, by: Being, alarm: number): Row {
     const { town } = this;
@@ -357,10 +448,14 @@ function* flat(me: Being): Row {
   yield stay('crouch', me.dice.between(6, 12), 'lie');
 }
 
+function* rolledUp(me: Being): Row {
+  yield stay('curl', me.dice.between(6, 14), 'curl');
+}
+
 export const PROWLERS: readonly CompanyKind[] = PROWLS.map((habit) => ({
   name: `prowl-${habit.kind}`,
   sites: (town: Town): readonly number[] => {
-    if (shareOf(habit.kind, town.age) <= 0) return [];
+    if (shareOf(habit.kind, town.age) <= 0 || !inSeason(town.day, habit.year)) return [];
     let tiles = 0;
     for (const ground of habit.grounds) tiles += tilesOf(town, ground, habit.quiet);
     if (tiles < habit.each * 0.25) return [];

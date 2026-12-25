@@ -236,18 +236,21 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
     me.roll += (0.025 * (0.4 + windy) * Math.sin(beat) + kind.leans * me.turning * me.speed - me.roll) * k;
     return;
   }
-  me.sunk += (sinking(me, g.land) - me.sunk) * k;
+  // To the very end: what still seemed to stand a hair deep in water would go as slowly as one who wades.
+  const deep = sinking(me, g.land);
+  me.sunk = Math.abs(deep - me.sunk) < 0.001 ? deep : me.sunk + (deep - me.sunk) * k;
   const lean = kind.leans > 0 ? Math.atan((me.speed * me.turning) / EARTH) * kind.leans : 0;
   me.roll += (lean - me.roll) * k;
 }
 
 /** How deep the water comes on it: the depth it stands in, or as much of it as lies under water when it swims. */
 export function sinking(me: Being, land: Land): number {
-  if (me.door || me.z > 0) return 0;
-  const depth = land.depthAt(me.x, me.y);
+  if (me.door) return 0;
   const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.scale;
-  // Gone under the water, or down into its hole.
+  // Gone under the water, down into its hole, or into a crack high up in the wall.
   if (me.actName === 'under') return height * 1.1;
+  if (me.z > 0) return 0;
+  const depth = land.depthAt(me.x, me.y);
   if (depth <= me.kind.wades) return depth;
   return Math.min(depth, height * me.kind.draws);
 }

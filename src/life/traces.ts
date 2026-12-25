@@ -28,7 +28,16 @@ export class Traces {
   readonly list: Kept[] = [];
   count = 0;
 
-  add(kind: TraceKind, x: number, y: number, size: number, heading: number, strength: number): void {
+  /** `later`: seconds until it begins, for what happens again and again in one place. */
+  add(
+    kind: TraceKind,
+    x: number,
+    y: number,
+    size: number,
+    heading: number,
+    strength: number,
+    later = 0,
+  ): void {
     // When there are too many the oldest gives way.
     let at = this.count;
     if (at >= MOST) {
@@ -46,8 +55,8 @@ export class Traces {
     t.size = size;
     t.heading = heading;
     t.strength = strength;
-    t.age = 0;
     t.lasts = LASTS[kind];
+    t.age = -later / t.lasts;
   }
 
   pass(seconds: number): void {

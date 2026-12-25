@@ -4,7 +4,7 @@
 // that can be held: a shown day takes three minutes, and without that the noon of a test would soon be evening.
 import type { Being } from '../../../src/life/being';
 import type { CompanyKind } from '../../../src/life/company';
-import { TownLife } from '../../../src/life/index';
+import { type LifeView, TownLife } from '../../../src/life/index';
 import { standIns } from '../../../src/life/stand-in';
 import type { Town } from '../../../src/life/town';
 import { fabricOf } from '../../../src/render/scenery';
@@ -12,6 +12,7 @@ import { openTown, type TestTown, type TownName, wholeMap } from './towns';
 
 export interface InTown {
   readonly t: TestTown;
+  readonly life: TownLife;
   readonly town: Town;
   /** Lets so many seconds pass and calls `seen` after every step. */
   pass(seconds: number, seen?: () => void): void;
@@ -28,6 +29,8 @@ export interface InTownWish {
   seed?: number;
   /** Changes the town before anybody lives in it. */
   before?: (t: TestTown) => void;
+  /** What of it one looks at, asked at every step; the whole map from afar when nothing is said. */
+  view?: (t: TestTown) => LifeView;
 }
 
 export function inTown(name: TownName, companies: readonly CompanyKind[], wish: InTownWish = {}): InTown {
@@ -37,7 +40,8 @@ export function inTown(name: TownName, companies: readonly CompanyKind[], wish: 
   wish.before?.(t);
   const life = new TownLife({ ids: standIns(), fabric: fabricOf, companies });
   let held = -1;
-  const look = (dt: number): void => life.update(t.state, t.ctx, wholeMap(t.state), dt);
+  const look = (dt: number): void =>
+    life.update(t.state, t.ctx, wish.view ? wish.view(t) : wholeMap(t.state), dt);
   look(0);
   const pass = (seconds: number, seen?: () => void): void => {
     for (let s = 0; s < seconds; s += 1 / 30) {
@@ -48,6 +52,7 @@ export function inTown(name: TownName, companies: readonly CompanyKind[], wish: 
   };
   return {
     t,
+    life,
     town: life.town,
     pass,
     at(hour, seconds = 1) {

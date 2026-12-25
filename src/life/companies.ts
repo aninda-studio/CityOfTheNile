@@ -13,7 +13,9 @@ import { PROWLERS } from './beasts/prowl';
 import { RIVER } from './beasts/river';
 import { ROAMS } from './beasts/roams';
 import { SKY } from './beasts/sky';
+import { SMALL } from './beasts/small';
 import { AT_HOME_SORTS } from './beasts/stalls';
+import { WATERS } from './beasts/waters';
 import { YARD_FLOCKS } from './beasts/yardflock';
 import type { CompanyKind } from './company';
 import { HOUSEHOLDS } from './errands';
@@ -33,4 +35,6 @@ export const COMPANIES: readonly CompanyKind[] = [
   ...PROWLERS,
   ...HABITS.map(flocksOf),
   ...SKY,
+  ...SMALL,
+  ...WATERS,
 ];

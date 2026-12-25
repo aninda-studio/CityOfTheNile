@@ -91,7 +91,7 @@ export interface Trace {
   /** Radius in tiles when it is at its largest. */
   size: number;
   heading: number;
-  /** 0 when it has just come, 1 when it is gone. */
+  /** 0 when it has just come, 1 when it is gone; below 0 it is still to come. */
   age: number;
   strength: number;
 }

@@ -70,6 +70,7 @@ function sentence(life: TownLife, me: Being, step: Step): string {
     return `${how} ${step.z.toFixed(1)} tiles high (${step.why}), over ${placeName(life, me).slice(3)}`;
   }
   const far = Math.hypot(step.x - me.x, step.y - me.y);
+  if (step.do === 'leap') return `leaps ${far.toFixed(2)} tiles (${step.why}), ${placeName(life, me)}`;
   const how = step.do === 'fly' ? 'flies' : step.pace > 1.8 ? 'runs' : 'goes';
   return `${how} ${ABOUT[step.why] ?? `to ${step.why}`}, ${far.toFixed(far < 3 ? 1 : 0)} tiles`;
 }
@@ -131,6 +132,7 @@ interface Watched {
   heading: number;
   phase: number;
   act: string;
+  under: boolean;
   hidden: boolean;
   seen: boolean;
   inside: boolean;
@@ -183,7 +185,8 @@ export class Checks {
         this.seen.set(me.who, this.first(me));
         const { w, h } = town.land;
         const edge = me.x < 1 || me.y < 1 || me.x > w - 1 || me.y > h - 1;
-        if (!me.hidden && !me.door && !edge && town.seconds > 1) this.tell('out of nothing', me);
+        const inside = me.hidden || me.door || me.actName === 'under';
+        if (!inside && !edge && town.seconds > 1) this.tell('out of nothing', me);
         continue;
       }
       this.watched += dt;
@@ -200,6 +203,7 @@ export class Checks {
         heading: me.heading,
         phase: me.phase,
         act: me.act.name,
+        under: me.actName === 'under',
         hidden: me.hidden,
         seen: me.seen,
       });
@@ -221,6 +225,7 @@ export class Checks {
       seen: me.seen,
       step,
       act: me.act.name,
+      under: me.actName === 'under',
       inside: me.door !== null,
       ...none,
     };
@@ -251,15 +256,15 @@ export class Checks {
     const moved = Math.hypot(me.x - was.x, me.y - was.y);
     const top = kind.flight?.speed ?? kind.gaits[kind.gaits.length - 1]?.speed ?? 1;
     // Under the water a diver swims unseen, and comes up elsewhere.
-    const dived = me.actName === 'under' || was.act === 'under';
+    const dived = me.actName === 'under' || was.under;
     if (was.seen && me.seen && !was.hidden && !dived && moved > top * 1.5 * dt + 0.03)
       this.tell('jumping', me, `${moved.toFixed(2)} tiles at once`);
     let turned = Math.abs(me.heading - was.heading) % (Math.PI * 2);
     if (turned > Math.PI) turned = Math.PI * 2 - turned;
-    if (!me.air && was.seen && !was.hidden && turned > kind.turn * 1.25 * dt + 0.02)
+    if (!me.air && !dived && was.seen && !was.hidden && turned > kind.turn * 1.25 * dt + 0.02)
       this.tell('spinning', me, `${turned.toFixed(2)} at once`);
-    // Whoever is borne along goes as its bearer goes, and where that one may go.
-    if (me.air || me.bearer || !me.seen) return;
+    // Whoever is borne along goes as its bearer goes, and where that one may go; and in a leap there is no ground.
+    if (me.air || me.bearer || !me.seen || me.step?.do === 'leap') return;
 
     this.feet(me, was, moved, dt);
     const ground = town.land.groundAt(me.x, me.y);

@@ -41,7 +41,8 @@ export class TraceRows {
     if ((n + 1) * TRACE_ROW > this.numbers.length) this.numbers = new Float32Array((n + 1) * 2 * TRACE_ROW);
     for (let i = 0; i < n; i++) {
       const t = traces[i] as Trace;
-      if (t.size * tilePx < LEAST_PX || t.age >= 1 || t.strength <= 0) continue;
+      // Those of an age below nothing have not begun yet.
+      if (t.size * tilePx < LEAST_PX || t.age < 0 || t.age >= 1 || t.strength <= 0) continue;
       // Dust hangs in the air: it rises a little and goes with the wind.
       const flies = t.kind === 'dust' ? t.age : 0;
       const away = flies * wind.wind * 0.35;

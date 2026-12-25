@@ -12,19 +12,20 @@ import { Being, Leg } from './being';
 import type { Company, CompanyKind } from './company';
 import { CrowdGrid } from './crowd';
 import type { Piece } from './fabric';
-import { flyOn, roundOf, sideOf, soarOn, takeOff } from './flight';
+import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
 import type { Ids } from './ids';
 import type { Kind } from './kinds';
 import { Land } from './land';
 import { Alarm, alarmAt, heatAt } from './needs';
 import { type Door, Places, SHADE_X } from './places';
-import { scatter } from './scatter';
+import { type Dice, scatter } from './scatter';
 import {
   type Fly,
   type Follow,
   type Go,
   go,
   goInto,
+  type Leap,
   type Ride,
   type Row,
   type Soar,
@@ -200,7 +201,7 @@ export class Town implements Ground {
   /** Whether somebody stands or is about to stand within `room` of a point. */
   taken(x: number, y: number, room: number): boolean {
     for (const b of this.beings) {
-      if (b.gone || (b.hidden && b.claimX < 0)) continue;
+      if (b.gone || b.holed || (b.hidden && b.claimX < 0)) continue;
       const d = room + b.room;
       const cx = b.claimX - x;
       const cy = b.claimY - y;
@@ -271,6 +272,17 @@ export class Town implements Ground {
     me.heading = Math.atan2(y - at.y, x - at.x);
   }
 
+  /** Puts somebody down into a hole, or under the water: they are there, and nobody sees them until they come out. */
+  putUnder(me: Being, x: number, y: number): void {
+    me.x = x;
+    me.y = y;
+    me.z = 0;
+    me.claimX = -9;
+    me.doAct('under', this.ids);
+    me.mix = 0;
+    me.sunk = sinking(me, this.land);
+  }
+
   newBeing(company: Company, kind: Kind, seed: number, role: string, n: number): Being {
     const me = new Being(this.nextWho++, kind, company, seed, role, n);
     this.byWho.set(me.who, me);
@@ -327,7 +339,7 @@ export class Town implements Ground {
 
   /** What is left to do of a step that is broken off. */
   private rest(me: Being, step: Step): Step {
-    if (step.do === 'go' || step.do === 'fly') return step;
+    if (step.do === 'go' || step.do === 'fly' || step.do === 'leap') return step;
     return { ...step, seconds: Math.max(0.5, step.seconds - me.stepTime) };
   }
 
@@ -546,6 +558,24 @@ export class Town implements Ground {
     );
   }
 
+  /** Any point of the land that is in sight now, as the dice fall; and how large a tile is seen there, in device pixels. */
+  somewhereInSight(dice: Dice): { x: number; y: number; tile: number } {
+    const { view, land } = this;
+    const x0 = Math.max(0, view.x0);
+    const y0 = Math.max(0, view.y0);
+    const x = x0 + dice.roll() * Math.max(0, Math.min(land.w, view.x1) - x0);
+    const y = y0 + dice.roll() * Math.max(0, Math.min(land.h, view.y1) - y0);
+    return { x, y, tile: view.tile };
+  }
+
+  /** Tiles of land in sight. */
+  get tilesInSight(): number {
+    const { view, land } = this;
+    const w = Math.min(land.w, view.x1) - Math.max(0, view.x0);
+    const h = Math.min(land.h, view.y1) - Math.max(0, view.y0);
+    return Math.max(0, w) * Math.max(0, h);
+  }
+
   private comeIntoSight(me: Being): void {
     me.sunk = me.air ? 0 : sinking(me, this.land);
     me.aside = 0;
@@ -594,10 +624,11 @@ export class Town implements Ground {
     else if (step.do === 'follow') done = this.followOn(me, step, dt, seen);
     else if (step.do === 'fly') done = this.flyOnwards(me, step, dt, seen);
     else if (step.do === 'ride') done = this.rideOn(me, step, dt, seen);
+    else if (step.do === 'leap') done = this.leapOnwards(me, step, dt, seen);
     else done = this.soarOnwards(me, step, dt, seen);
     if (me.squeeze > 0) me.squeeze -= dt;
     if (seen && !me.hidden) {
-      if (!me.air) {
+      if (!me.air && step.do !== 'leap') {
         // Room is made slowly, so it is enough to see to it at every fourth look.
         if ((me.who + this.look) % 4 === 0) stepApart(me, dt * 4, this);
         settle(me, dt, this, this.windMean);
@@ -677,7 +708,8 @@ export class Town implements Ground {
     } else if (step.do === 'soar') {
       me.claimX = -9;
       if (!me.air) takeOff(me);
-    } else {
+    } else if (step.do === 'leap') this.spring(me, step);
+    else {
       me.claimX = -9;
       me.leg = me.door ? Leg.Sill : Leg.Way;
     }
@@ -1143,6 +1175,40 @@ export class Town implements Ground {
     const left = me.distanceTo(step.x, step.y);
     me.z = Math.min(step.high || (me.kind.flight?.height ?? 2), step.z + 0.5 + left * 0.3);
     return false;
+  }
+
+  // ---------------------------------------------------------------- leaping
+
+  private spring(me: Being, step: Leap): void {
+    me.claimX = step.x;
+    me.claimY = step.y;
+    step.from = { x: me.x, y: me.y, z: me.z, sunk: me.sunk };
+    me.heading = Math.atan2(step.y - me.y, step.x - me.x);
+    me.turning = 0;
+    me.roll = 0;
+    me.doAct(step.act, this.ids);
+    if (me.seen && me.skips === 0) this.splashes(me, 0.5);
+  }
+
+  private leapOnwards(me: Being, step: Leap, dt: number, seen: boolean): boolean {
+    if (me.skips > 0) me.skips--;
+    else if (seen) {
+      me.mix = Math.max(0, me.mix - dt * 6);
+      if (!leapOn(me, step, me.stepTime)) return false;
+      this.splashes(me, 0.9);
+    } else if (me.stepTime < 1) return false;
+    me.x = step.x;
+    me.y = step.y;
+    me.z = step.z;
+    return true;
+  }
+
+  /** The water flies up where a body comes out of it or falls into it, and runs away in rings. */
+  private splashes(me: Being, strength: number): void {
+    if (this.land.depthAt(me.x, me.y) <= 0.01) return;
+    const size = me.length * me.size;
+    this.traces.add('splash', me.x, me.y, size * 1.9, me.heading, strength);
+    this.traces.add('ring', me.x, me.y, size * 2.6, me.heading, strength, 0.12);
   }
 
   /** Keeps to the air until its time is over. It is still on the wing then: its next step brings it down. */

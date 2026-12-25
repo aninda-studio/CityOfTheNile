@@ -124,9 +124,23 @@ export interface Ride extends Told {
   until: (() => boolean) | null;
 }
 
-export type Step = Go | Stay | Follow | Fly | Soar | Ride;
+/** One leap under the pull of the earth: a fish out of the water, a cat up on to a wall. */
+export interface Leap extends Told {
+  do: 'leap';
+  /** Where it comes down, and how high that is. */
+  x: number;
+  y: number;
+  z: number;
+  /** The top of its way, in tiles above the higher of the two ends. */
+  high: number;
+  act: string;
+  /** Where it sprang from, and how deep it was in the water there: filled in when it springs. */
+  from: { x: number; y: number; z: number; sunk: number };
+}
 
-interface Point {
+export type Step = Go | Stay | Follow | Fly | Soar | Ride | Leap;
+
+export interface Point {
   readonly x: number;
   readonly y: number;
   readonly z?: number;
@@ -233,6 +247,11 @@ export function ride(
 ): Ride {
   const { ahead = 0, side = 0, height, turn = 0, until = null } = seat;
   return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until };
+}
+
+/** Springs to a point: `high` tiles above it, or above where it is now if that is higher, is the top of its way. */
+export function leap(to: Point, high: number, why: string, act = 'leap'): Leap {
+  return { do: 'leap', why, x: to.x, y: to.y, z: to.z ?? 0, high, act, from: { x: 0, y: 0, z: 0, sunk: 0 } };
 }
 
 export type { Spot };

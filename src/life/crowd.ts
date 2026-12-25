@@ -21,7 +21,7 @@ export class CrowdGrid {
     this.list = list;
     for (let k = 0; k < list.length; k++) {
       const b = list[k];
-      if (b.hidden || b.air || b.gone || b.bearer) continue;
+      if (b.hidden || b.air || b.gone || b.bearer || b.holed) continue;
       const x = Math.floor(b.x);
       const y = Math.floor(b.y);
       if (x < 0 || y < 0 || x >= w || y >= h) continue;
