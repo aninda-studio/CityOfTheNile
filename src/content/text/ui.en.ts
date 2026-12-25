@@ -199,7 +199,7 @@ export const TEXT: Readonly<Record<string, string>> = {
     'Civilization of the Nile is an independent, free project with no connection with any other game or publisher, whatever the likeness of a name.',
   'ui.about.free': 'Free and private',
   'ui.about.free.text':
-    'The game is free. It has no adverts and nothing to buy. It needs no internet and sends nothing from your device. Saved games and settings stay on it unless you move them yourself: to a file, or to a new phone with the transfer that Android offers.',
+    'The game is free. It has no adverts and nothing to buy. Once it is on your device it needs no internet, and it sends nothing from there. Saved games and settings stay on it unless you move them yourself: to a file, or to a new phone with the transfer that Android offers.',
   'ui.about.licences': 'Licences',
   'ui.about.licences.code':
     'The program is free software under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later).',
@@ -207,16 +207,25 @@ export const TEXT: Readonly<Record<string, string>> = {
     'The pictures and the writing are under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).',
   'ui.about.licences.you': 'You may use, copy, change and share all of it under those terms.',
   'ui.about.others': 'Open-source licences',
-  'ui.about.others.text': 'The game is built with the help of free software made by others:',
+  'ui.about.others.text':
+    'Free software made by others is at work in the game. The full licences come with every copy, in a folder named "licences".',
+  'ui.about.others.pixi':
+    'PixiJS, which draws the map. Copyright (c) 2013-2023 Mathew Groves, Chad Engler. MIT licence.',
+  'ui.about.others.pixi.parts':
+    'Three small libraries that PixiJS uses: colord, copyright (c) 2020 Vlad Shilov; eventemitter3, copyright (c) 2014 Arnout Kazemier; ismobilejs, copyright (c) 2019 Kai Mallea. MIT licence.',
   'ui.about.others.preact':
     'Preact, which draws the menus and panels. Copyright (c) 2015-present Jason Miller. MIT licence.',
   'ui.about.others.androidx':
-    'AndroidX, in the Android app. Copyright The Android Open Source Project. Apache licence 2.0.',
+    'AndroidX, in the Android app, with what it needs of Guava and JSpecify. Copyright The Android Open Source Project, The Guava Authors, The JSpecify Authors. Apache licence 2.0.',
+  'ui.about.others.kotlin':
+    'Kotlin and its libraries, in the Android app. Copyright JetBrains s.r.o. and contributors. Apache licence 2.0.',
+  'ui.about.others.electron':
+    'Electron, in the programs for Windows, macOS and Linux. Copyright (c) Electron contributors, GitHub Inc. MIT licence. The browser engine in it is Chromium, whose many licences lie beside the program.',
   'ui.about.others.gradle':
     'The Gradle wrapper, which helps to build the Android app and is kept with its source code. Apache licence 2.0.',
   'ui.about.made': 'How it was made',
   'ui.about.made.text':
-    'Every picture is drawn by code and every sound is composed by code: the game holds no image, font or sound files. It was written with the help of AI, under human direction.',
+    'An AI system, Claude Code, did the work: research, design, program, pictures, sound and these words. The owner of the project asked for the game and decides where it goes. Some of the pictures were taken of models built in Blender, a free 3D program. The rest the game draws itself. It also makes every sound as you play; there are no recordings in it.',
   'ui.about.history': 'About the history',
   'ui.about.history.text':
     'The game simplifies, and says where. Each mission has a history card: what is known, what is uncertain and what the game changed. The decisions put to you during play are made-up situations, of kinds the sources describe.',

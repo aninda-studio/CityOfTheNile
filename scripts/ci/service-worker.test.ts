@@ -18,6 +18,7 @@ const VERSION_1 = {
   'assets/index-one.js': 'script 1',
   'assets/lists.json': 'lists',
   'licences-of-libraries.md': 'licences',
+  'licences/MIT.txt': 'a licence',
   ...Object.fromEntries(PICTURES.map((path) => [path, `${path}, first`])),
 };
 const VERSION_2 = {

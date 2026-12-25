@@ -37,6 +37,7 @@ export default {
   extraResources: [
     { from: '../LICENSE', to: 'LICENSE.txt' },
     { from: '../LICENSES', to: 'LICENSES' },
+    { from: '../THIRD-PARTY-NOTICES.md', to: 'THIRD-PARTY-NOTICES.md' },
   ],
   asar: true,
   npmRebuild: false,

@@ -613,10 +613,26 @@ test('about and sources: the project, the licences, the notes on the history and
   await expect(about).toContainText('CC BY-SA 4.0');
   // The work of others in the app is named, with its licence.
   const others = about.locator('[data-part="open-source"]');
-  await expect(others).toContainText('Preact');
   await expect(others).toContainText('MIT licence');
   await expect(others).toContainText('AndroidX');
   await expect(others).toContainText('Apache licence 2.0');
+  // Every library that the build packed is named here and in the notices that travel with the game.
+  const read = async (file: string) => {
+    const answer = await page.request.get(new URL(file, page.url()).href);
+    expect(answer.ok(), file).toBe(true);
+    return answer.text();
+  };
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const packed = [...(await read('licences-of-libraries.md')).matchAll(/^## (\S+) - /gm)].map((m) => m[1]);
+  expect(packed).toContain('preact');
+  const notices = plain(await read('licences/THIRD-PARTY-NOTICES.md'));
+  const shown = plain(await others.innerText());
+  for (const library of packed) {
+    expect(shown, 'the About screen').toContain(plain(library));
+    expect(notices, 'THIRD-PARTY-NOTICES.md').toContain(plain(library));
+  }
+  expect(await read('licences/MIT.txt')).toContain('MIT License');
+  expect(await read('licences/Apache-2.0.txt')).toContain('Apache License');
   // The notes and the groups of sources are folded; a tap opens one.
   const notes = about.locator('[data-part="history"] details');
   expect(await notes.count()).toBeGreaterThan(3);

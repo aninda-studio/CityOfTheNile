@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/make-service-worker.mjs",
+    "build": "vite build && node scripts/copy-licences.mjs && node scripts/make-service-worker.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "biome check .",
@@ -19,7 +19,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "icons": "node scripts/make-icons.mjs",
-    "build:android-assets": "vite build && node scripts/copy-web-to-android.mjs",
+    "build:android-assets": "npm run build && node scripts/copy-web-to-android.mjs",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

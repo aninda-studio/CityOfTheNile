@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The work of others that is written down in the lists of parts (web, Android, desktop) is named in the
+// notices and on the About screen, and the text of each licence is in the repository. That the finished
+// build holds nothing beyond that is checked in tests/e2e/menus.spec.ts.
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { TEXT_EN } from '../../src/content/text';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const NOTICES = read('THIRD-PARTY-NOTICES.md');
+const ABOUT = Object.entries(TEXT_EN)
+  .filter(([key]) => key.startsWith('ui.about.others.'))
+  .map(([, text]) => text)
+  .join('\n');
+
+describe('the notices for the work of others', () => {
+  it('name every part the game is built from', () => {
+    const web = Object.keys(JSON.parse(read('package.json')).dependencies);
+    const android = [...read('android/gradle/libs.versions.toml').matchAll(/group = "([^".]+)/g)].map(
+      (m) => m[1],
+    );
+    expect(web).toContain('preact');
+    expect(android).toContain('androidx');
+    for (const part of [...web, ...android, 'electron']) {
+      expect(plain(NOTICES), 'THIRD-PARTY-NOTICES.md').toContain(plain(part));
+      expect(plain(ABOUT), 'the About screen').toContain(plain(part));
+    }
+  });
+
+  it('come with the text of each licence', () => {
+    expect(NOTICES).toContain('| MIT');
+    expect(NOTICES).toContain('| Apache 2.0');
+    for (const licence of ['GPL-3.0-or-later', 'CC-BY-SA-4.0', 'MIT', 'Apache-2.0']) {
+      expect(existsSync(join(ROOT, 'LICENSES', `${licence}.txt`)), licence).toBe(true);
+    }
+    // A row with a licence that is not among them needs its text here first.
+    const licences = NOTICES.split('\n')
+      .filter((line) => line.startsWith('| ['))
+      .map((line) => line.split('|').at(-2)?.trim() ?? '');
+    for (const licence of licences) expect(licence).toMatch(/^(MIT|Apache 2\.0|Several, all listed)/);
+  });
+});
