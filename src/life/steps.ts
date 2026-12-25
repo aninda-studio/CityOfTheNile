@@ -61,6 +61,10 @@ export interface Follow extends Told {
   /** Where it keeps, seen from the one it follows: so far behind, and so far to the right. */
   behind: number;
   side: number;
+  /** Where the one it follows is going, if that and not the way it faces tells what is behind. */
+  towards: Point | null;
+  /** The quickest it goes to keep up, tiles a second, as long as it is within three tiles. */
+  most: number;
   seconds: number;
   until: (() => boolean) | null;
 }
@@ -150,15 +154,18 @@ export function waitFor(until: () => boolean, most: number, act = 'stand', why =
   return { do: 'stay', why, act, seconds: most, hour: -1, until, face: null };
 }
 
-/** Keeps near somebody for so many seconds. */
+/**
+ * Keeps near somebody for so many seconds: `behind` and to the `side` of the way they face, or, with `towards`, of the way from them to
+ * that point, whichever way they happen to look. `most`: how quickly it goes at most to keep up, unless it is left far behind.
+ */
 export function follow(
   whom: Being,
   seconds: number,
   why = 'follow',
-  more: { behind?: number; side?: number; until?: () => boolean } = {},
+  more: { behind?: number; side?: number; until?: () => boolean; towards?: Point; most?: number } = {},
 ): Follow {
-  const { behind = 0.4, side = 0, until = null } = more;
-  return { do: 'follow', why, whom, behind, side, seconds, until };
+  const { behind = 0.4, side = 0, until = null, towards = null, most = Number.POSITIVE_INFINITY } = more;
+  return { do: 'follow', why, whom, behind, side, towards, most, seconds, until };
 }
 
 /** Takes wing, and settles at a place, coming down against the wind. */

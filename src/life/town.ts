@@ -751,11 +751,11 @@ export class Town implements Ground {
     }
   }
 
-  /** Comes out of the dark of a door, when nobody stands on the sill. */
+  /** Comes out of the dark of a door, when nobody stands on the sill; whoever has waited there long enough squeezes out. */
   private stepOut(me: Being, seen: boolean): boolean {
     const door = me.door;
     if (!door) return true;
-    if (seen || this.inSight(door.x, door.y)) {
+    if (me.stepTime < 3 && (seen || this.inSight(door.x, door.y))) {
       for (const other of this.beings) {
         if (other === me || other.hidden || other.air) continue;
         if (Math.hypot(other.x - door.x, other.y - door.y) < 0.2) return false;
@@ -994,8 +994,10 @@ export class Town implements Ground {
       return false;
     }
     if (!this.onItsFeet(me, dt, seen)) return false;
-    const c = Math.cos(whom.heading);
-    const s = Math.sin(whom.heading);
+    const { towards } = step;
+    const way = towards ? Math.atan2(towards.y - whom.y, towards.x - whom.x) : whom.heading;
+    const c = Math.cos(way);
+    const s = Math.sin(way);
     const tx = whom.x - c * step.behind - s * step.side;
     const ty = whom.y - s * step.behind + c * step.side;
     const d = me.distanceTo(tx, ty);
@@ -1019,7 +1021,8 @@ export class Town implements Ground {
       return false;
     }
     // In step with the one before, quicker the farther it has fallen behind.
-    const want = Math.min(wantedSpeed(me, 3, 0), whom.speed + Math.max(0, d - 0.08) * 0.5);
+    const most = d < 3 ? step.most : Number.POSITIVE_INFINITY;
+    const want = Math.min(wantedSpeed(me, 3, 0), most, whom.speed + Math.max(0, d - 0.08) * 0.5);
     const { route } = me;
     if (d < 8 && this.ways.line(me.kind.walker, me.x, me.y, tx, ty, Number.POSITIVE_INFINITY)) {
       if (route.state !== 'none') this.ways.drop(route);

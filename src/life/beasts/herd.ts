@@ -11,6 +11,7 @@
 // How many of each a pasture has is a guess that keeps to the words of its part 2.
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
+import { mps } from '../kinds/kind';
 import { TRUNK } from '../land';
 import { Alarm } from '../needs';
 import type { Door, Spot, What } from '../places';
@@ -67,8 +68,9 @@ type Stage = 'pen' | 'graze' | 'water' | 'rest' | 'high';
 const RANGE = 15;
 const SCATTER = 2.6;
 const NEAR = 4;
-/** One man five metres behind the last is enough. */
+/** One man five metres behind the last is enough; and he goes at 1.6 metres a second to keep up. */
 const BEHIND = 1.1;
+const BRISK = mps(1.6);
 /** What a beast goes on with while it makes up its mind to follow. */
 const CALM: ReadonlySet<string> = new Set(['chew', 'lie', 'graze', 'browse', 'feed']);
 const calm = (me: Being): string => (CALM.has(me.actName) ? me.actName : 'stand');
@@ -79,6 +81,8 @@ export class Herd extends Company {
   turn = 0;
   /** The middle of the place where it is or is going. */
   place: Spot | null = null;
+  /** The herdsman has opened the gate and stands beside it. */
+  private open = false;
 
   /** Whether this pasture keeps cattle; else sheep and goats. */
   get ofCattle(): boolean {
@@ -133,6 +137,7 @@ export class Herd extends Company {
     if (!place) return;
     this.stage = stage;
     this.place = place;
+    this.open = false;
     this.turn++;
     for (const m of this.members) {
       // Whoever is under way turns round at once; those who stand or lie notice it one after another.
@@ -190,7 +195,8 @@ export class Herd extends Company {
       yield* this.homeAgain(me);
       return;
     }
-    if (me.door) yield go(this.besideTheGate(), 'gate', { near: 0.15 });
+    if (me.door) yield go(this.besideTheGate(place), 'gate', { near: 0.15 });
+    this.open = same();
     yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
     yield* this.drive(me, same);
     if (!same()) return;
@@ -214,10 +220,11 @@ export class Herd extends Company {
     }
   }
 
-  /** Out of the way of whoever comes through. */
-  private besideTheGate(): { x: number; y: number; face: number } {
+  /** Out of the way of whoever comes through: rather on the side away from where they are going, so that he is behind the last at once. */
+  private besideTheGate(to: Spot): { x: number; y: number; face: number } {
     const { outX, outY, face } = this.gate();
-    for (const side of [Math.PI / 2, -Math.PI / 2]) {
+    const right = (to.y - outY) * Math.cos(face) - (to.x - outX) * Math.sin(face) > 0;
+    for (const side of right ? [-Math.PI / 2, Math.PI / 2] : [Math.PI / 2, -Math.PI / 2]) {
       const x = outX + Math.cos(face + side) * 0.85;
       const y = outY + Math.sin(face + side) * 0.85;
       if (this.town.ways.open('person', x, y) && !this.town.taken(x, y, 0.1))
@@ -238,6 +245,9 @@ export class Herd extends Company {
         behind: me.role === 'boy' ? BEHIND * 0.8 : BEHIND,
         side: me.role === 'boy' ? 0.5 : 0,
         until: done,
+        towards: this.place ?? undefined,
+        // A herdsman walks; he runs only after one that gets away from him.
+        most: BRISK,
       });
     }
   }
@@ -330,6 +340,8 @@ export class Herd extends Company {
       return;
     }
     if (me.door) {
+      // Nobody goes before the gate is open.
+      yield waitFor(() => !same() || this.open, 12, calm(me), 'gate');
       // Whoever lies nearest to the gate is out first; idle donkeys come behind the cattle.
       const gate = this.gate();
       const wait = me.distanceTo(gate.x, gate.y) * 1.5 + (1 - me.temper.bold);
