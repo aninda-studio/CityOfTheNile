@@ -309,37 +309,43 @@ class Wing:
         n = len(line)
         b.tube('head', [self.at('head', x=x, z=z) for x, z in line], [r * self.h * (1 - 0.45 * k / max(1, n - 2)) for k in range(n - 1)] + [0.0], part=part, sides=sides)
 
-    def fan(self, b, root, end, wide, part=0, fork=0.0, edge=None, band=0.03, narrow=0.36):
+    def fan(self, b, root, end, wide, part=0, fork=0.0, edge=None, band=0.03, narrow=0.36, corners=False):
         """The spread tail from `root` to `end` (x), `wide`: half its breadth there; `fork`: how much shorter it is in the middle (below 0: longer).
-        `edge`: a part for a band `band` wide at its end."""
+        `edge`: a part for a band `band` wide at its end; `corners`: only at its two corners."""
         ys = (1.0, 0.5, 0.0, -0.5, -1.0)
         far = lambda y: end + fork * (1 - abs(y)) ** 1.3
         rows = [[self.at((root, 0.012), y * wide * narrow) for y in ys], [self.at((far(y) + (band if edge is not None else 0.0), 0.005), y * wide * 0.97) for y in ys]]
         b.sheet(['root', 'tail'], rows, part=part, wind=[0, 0.15])
         if edge is not None:
-            b.sheet(['tail', 'tail'], [rows[1], [self.at((far(y), 0.004), y * wide) for y in ys]], part=edge, wind=[0.15, 0.2])
+            last = [self.at((far(y), 0.004), y * wide) for y in ys]
+            for a, c in ((0, 2), (3, 5)) if corners else ((0, 5),):
+                b.sheet(['tail', 'tail'], [rows[1][a:c], last[a:c]], part=edge, wind=[0.15, 0.2])
+            if corners:
+                b.sheet(['tail', 'tail'], [rows[1][1:4], last[1:4]], part=part, wind=[0.15, 0.2])
 
     def feet(self, b, end, r=0.009, part=2, y=0.020, z=-0.028):
         """Legs laid together under the tail, as far back as `end`."""
         x, down = self.j['legs']
         b.tube('legs', [self.at((x, down - 0.008), y), self.at(((x + end) / 2, z), y * 0.7), self.at((end, z + 0.006), y * 0.7)], [r * self.h, r * 0.9 * self.h, 0.0], part=part, sides=3, both=True)
 
-    def wing(self, b, part=0, edge=None, width=0.05, fingers=4, camber=0.022):
+    def wing(self, b, part=0, edge=None, width=0.05, fingers=4, camber=0.022, few=False):
         """A spread wing as a bent sheet, arched from front to back, thick in front. `edge`: a part for a dark hind edge `width` wide; `fingers`: how many of
-        the outermost feathers stand apart at the tip."""
+        the outermost feathers stand apart at the tip; `few`: half as many places along the wing and no arch, for the smallest birds."""
         (ax, ay), (ex, ey), (wx, wy) = self.bone
         half, c, h = self.half, self.chord, self.h
         stations = [(ay * 0.5, ax + 0.02, c * 0.96, 'root'), (ay + 0.02, ax + 0.03, c * 0.98, ('armR', 'root', 0.7)), (ey, ex + 0.03, c * 1.0, ('foreR', 'armR', 0.5)),
                     ((ey + wy) / 2, (ex + wx) / 2 + 0.03, c * 0.97, 'foreR'), (wy, wx + 0.025, c * 0.93, ('handR', 'foreR', 0.5)), (wy + (half - wy) * 0.42, wx + 0.018 - self.sweep * 0.2, c * 0.80, 'handR'),
                     (wy + (half - wy) * 0.68, wx - 0.010 - self.sweep * 0.5, c * 0.58, 'handR')]
+        soft = [0.0, 0.0, 0.02, 0.03, 0.05, 0.08, 0.12]
+        if few:
+            stations, soft = [stations[k] for k in (0, 2, 4, 6)], [soft[k] for k in (0, 2, 4, 6)]
         rows, bones, dark = [], [], []
         for y, x, long, bone in stations:
             cut = max(long * 0.35, long - width) if edge is not None else long
             z = lambda u: 0.03 + camber * math.sin(math.pi * min(1, u / long) ** 0.7)
-            rows.append([np.array([x - u, y, z(u)]) * h for u in (0.0, cut * 0.38, cut)])
+            rows.append([np.array([x - u, y, z(u)]) * h for u in ((0.0, cut) if few else (0.0, cut * 0.38, cut))])
             dark.append([np.array([x - u, y, z(u)]) * h for u in (cut, long)])
             bones.append(bone)
-        soft = [0.0, 0.0, 0.02, 0.03, 0.05, 0.08, 0.12]
         b.sheet(bones, rows, part=part, both=True, wind=soft)
         if edge is not None:
             b.sheet(bones, dark, part=edge, both=True, wind=[v * 2 for v in soft])
