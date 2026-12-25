@@ -50,6 +50,12 @@ test.each(games)(
           for (let i = 0; i < s.map.crop.length; i++) if (s.map.crop[i] === 1) { fields++; stage[s.map.cropStage[i]]++; if (s.map.wet[i] >= 50) wet++; }
           trackLog.push(`y${Math.floor(s.day / 365) + 1} d${s.day % 365}: people ${s.people} grain ${f('grain')} fish ${f('fish')} veg ${f('vegetables')} meat ${f('meat')} rations ${f('rations')} cap ${s.capacity.food} fields ${fields} wet ${wet} stages ${stage.join('/')} fishery ${n('fishery')} bakery ${n('bakery')} granary ${n('granary')} works paused ${s.buildings.filter((b) => b.built < 1 && b.paused).length} lab ${JSON.stringify(s.labour.demand)} got ${JSON.stringify(s.labour.assigned)} maat ${Math.round(s.maat.value)} harv ${Math.round(s.stats.harvestThisYear)}`);
         }
+        if (process.env.IDLE && s.events.alerts.some((a) => a.kind === 'noWorkers')) {
+          const c: Record<string, number> = {};
+          for (const b of s.buildings) if ((b.idleDays ?? 0) >= 10) c[b.type] = (c[b.type] ?? 0) + 1;
+          const l = s.labour;
+          if (s.day % 5 === 0) trackLog.push(`y${Math.floor(s.day / 365) + 1} d${s.day % 365} ${JSON.stringify(c)} workers ${l.workers} farm ${l.farmHands} asked ${JSON.stringify(l.demand)} got ${JSON.stringify(l.assigned)}`);
+        }
         if (process.env.TRACK) {
           const now =
             process.env.TRACK.split('+')
@@ -92,7 +98,7 @@ test.each(games)(
       const h = s.buildings.find((b) => b.type === 'house');
       console.log('WHY a home ' + JSON.stringify(h));
     }
-    if (process.env.TRACK || process.env.FOOD)
+    if (process.env.IDLE || process.env.TRACK || process.env.FOOD)
       console.log('TRACK\n' + trackLog.slice(0, Number(process.env.TRACKN ?? 60)).join('\n'));
     const d = (n: number) => (n < 0 ? 'never' : `year ${Math.floor(n / 365) + 1} day ${n % 365}`);
     console.log(

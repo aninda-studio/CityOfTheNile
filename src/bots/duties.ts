@@ -11,6 +11,7 @@ import {
   type GoalDef,
   type GoodId,
   K,
+  type LabourCategory,
   maatView,
   requestViews,
   tradeView,
@@ -404,4 +405,21 @@ export function setCallUp(see: Sight): void {
   const relent = see.hud.maat < CALL_UP_RELENTS_BELOW || see.hasAlert('strike');
   const mode = relent ? 'akhet' : see.opt.callUp;
   if (see.s.labour.callUp !== mode) see.send({ t: 'callUp', mode });
+}
+
+// ---------------------------------------------------------------- the order of work
+
+const USUAL_ORDER: readonly LabourCategory[] = ['services', 'food', 'building', 'crafts', 'works'];
+const HARVEST_ORDER: readonly LabourCategory[] = ['food', 'services', 'building', 'crafts', 'works'];
+
+/**
+ * Puts the harvest before everything else while more ripe crop stands than a week's reaping, and
+ * goes back to the usual order when it is in. Grain left standing for a month begins to waste, and a
+ * town with a party of quarrymen away can lose a third of its year's bread that way.
+ */
+export function orderWork(see: Sight, ripeFields: number): void {
+  const reapedInAWeek = (see.hud.workers * K.fieldsShareMax * 7) / K.harvestWork;
+  const order = ripeFields > reapedInAWeek ? HARVEST_ORDER : USUAL_ORDER;
+  const rank = see.s.labour.priority;
+  if (order.some((cat, i) => rank[cat] !== i + 1)) see.send({ t: 'priority', order: [...order] });
 }
