@@ -75,6 +75,8 @@ export class Pod extends Company {
   moves = 0;
   private downTill = -1;
   private bored = 0;
+  /** Who bellowed last of itself, and when. */
+  private bellow: { by: Being | null; at: number } = { by: null, at: -99 };
 
   override muster(): void {
     if (!this.place && !this.findPool(0)) return;
@@ -154,7 +156,7 @@ export class Pod extends Company {
   private *inThePool(me: Being, place: Spot, same: () => boolean): Row {
     const { town } = this;
     const { dice } = me;
-    const until = (): boolean => !same() || this.hides;
+    const until = (): boolean => !same() || this.hides || this.answers(me);
     if (me.distanceTo(place.x, place.y) > CLOSE * 1.6) {
       const spot = this.spotIn(me, place) ?? place;
       yield go(spot, 'pool', { near: 0.15 });
@@ -162,8 +164,14 @@ export class Pod extends Company {
     const crowded = inSeason(town.day, LOW_WATER);
     while (same()) {
       const roll = dice.roll();
-      if (this.hides || roll > 0.72) {
+      if (!this.hides && this.answers(me)) yield stay('call', 2.8, 'call');
+      else if (this.hides || roll > 0.72) {
         yield stay('under', dice.between(10, 28), this.hides ? 'hide' : 'under');
+        // It bellows when the head comes up, most often the bull, and most of all where many share little water.
+        if (!this.hides && same() && dice.chance((me.role === 'bull' ? 0.35 : 0.06) * (crowded ? 1.6 : 1))) {
+          this.bellow = { by: me, at: town.seconds };
+          yield stay('call', 2.8, 'call');
+        }
         // Up again: two nostrils, two eyes, two ears, and a while of looking round.
         yield stay('float', dice.between(5, 11), 'float', { until });
       } else if (roll < 0.45) yield stay('float', dice.between(6, 20), 'float', { until });
@@ -177,6 +185,16 @@ export class Pod extends Company {
 
   private get hides(): boolean {
     return this.town.seconds < this.downTill;
+  }
+
+  /** Whether it is its turn to answer: most of the others do, one after another within some four seconds. */
+  private answers(me: Being): boolean {
+    const { by, at } = this.bellow;
+    const since = this.town.seconds - at;
+    if (me === by || since < 1 || since > 6) return false;
+    const which = Math.floor(at * 10);
+    const turn = 1 + 3.5 * scatter(me.seed, 16, which);
+    return scatter(me.seed, 15, which) < 0.7 && since >= turn && since < turn + 1.2;
   }
 
   /** One after another up the bank, each by itself, always by the same trodden way; and back in the same file. */

@@ -55,6 +55,9 @@ const LETS_BE = 80;
 /** So far the barking of one is taken up by the next, in tiles; and so many seconds each is quiet after it. */
 const HEARS = 14;
 const QUIET_AFTER = 24;
+/** The howling of a jackal carries farther; so many of the dogs that hear it answer: [guess]. */
+const HEARS_HOWL = 40;
+const ANSWERS_HOWL = 0.6;
 
 /** The homes that have a dog, and those whose bitch has puppies: [guess]. */
 const HOMES_WITH_DOG = 0.28;
@@ -399,10 +402,23 @@ export class Dogs extends Company {
     return null;
   }
 
-  /** The barking of another is taken up, a little less loud every time, and dies away. */
+  /** The howl that it has heard last. */
+  private howl = -99;
+
+  /** The barking of another is taken up, a little less loud every time, and dies away; and a jackal's howl is answered. */
   private hears(me: Being): boolean {
     const { town } = this;
     if (town.seconds - this.bark.at < QUIET_AFTER) return false;
+    const far = town.howl;
+    if (far.at !== this.howl && town.seconds - far.at > 1.5) {
+      this.howl = far.at;
+      const near = town.seconds - far.at < 5 && me.distanceTo(far.x, far.y) < HEARS_HOWL;
+      if (near && me.dice.chance(ANSWERS_HOWL)) {
+        this.bark = { at: town.seconds, loud: 0.8, x: me.x, y: me.y };
+        town.interrupt(me, answers(me, Math.atan2(far.y - me.y, far.x - me.x)));
+        return true;
+      }
+    }
     for (const c of dogsOf(town)) {
       const { at, loud, x, y } = c.bark;
       const since = town.seconds - at;

@@ -135,6 +135,31 @@ export interface BeingCard {
   act: string;
 }
 
+/** From where the town is heard: over the middle of the picture, so high, and how far the picture reaches to each side; in tiles. */
+export interface Ear {
+  x: number;
+  y: number;
+  high: number;
+  halfW: number;
+  halfH: number;
+}
+
+/** One call of one animal, to be heard now (voices.ts). */
+export interface Call {
+  /** The recording and which of its calls: `CALLS[voice][nth]` in src/audio/calls.json. */
+  voice: string;
+  nth: number;
+  /** How much higher than it was recorded; 1 as it was. */
+  pitch: number;
+  /** How loud it arrives, in decibels as out of doors, and from how many metres away. */
+  heard: number;
+  far: number;
+  /** From the left (-1), from below (0) or from the right (1). */
+  aside: number;
+  /** Who calls, or 0 for the frogs, toads and crickets that nobody sees. */
+  who: number;
+}
+
 /** How many figures there may be: what the player chose, or what this device can draw. */
 export type Crowd = 'all' | 'fewer' | 'few' | 'none';
 
@@ -156,6 +181,11 @@ export interface Life {
   /** Where somebody is now, for a mark that goes with them; null when they are gone. */
   where(who: number): { x: number; y: number; z: number } | null;
   describe(who: number): BeingCard | null;
+  /**
+   * Who is heard in the next `seconds` of real time, for an ear at a place. Call it after every `update` while the
+   * town goes on and is listened to. The list is used again next time: do not keep it.
+   */
+  hear(seconds: number, ear: Ear): readonly Call[];
   /** How much each quarter of a tile is trodden, 0 to 255, four by four to a tile; `rev` rises when it has changed enough to be painted anew. */
   readonly footfall: { cells: Uint8Array; rev: number };
   /** Forgets everybody: another game is shown. */

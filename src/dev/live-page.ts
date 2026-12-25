@@ -12,7 +12,7 @@
 import 'pixi.js/unsafe-eval';
 import { Container, Sprite, Texture, WebGLRenderer } from 'pixi.js';
 import { Ids, readCoats } from '../life/ids';
-import type { ActRef, BodyRef, Figure, Life, LifeView, Trace, TraceKind, Weather } from '../life/types';
+import type { ActRef, BodyRef, Call, Figure, Life, LifeView, Trace, TraceKind, Weather } from '../life/types';
 import type { Renderer } from '../render';
 import { LIVE_LIST, LiveFiles, LiveLayer } from '../render/live';
 import { scatter } from '../render/live/pack';
@@ -340,6 +340,10 @@ class Herd implements Life {
 
   get count(): number {
     return this.figures.length;
+  }
+
+  hear(): readonly Call[] {
+    return [];
   }
 
   get traceCount(): number {

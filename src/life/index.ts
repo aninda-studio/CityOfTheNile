@@ -9,9 +9,10 @@ import { COMPANIES } from './companies';
 import type { CompanyKind } from './company';
 import { Ids, NO_ACT } from './ids';
 import { type FabricOf, Town } from './town';
-import type { BeingCard, BodyRef, Crowd, Figure, Life, LifeView, Trace, Weather } from './types';
+import type { BeingCard, BodyRef, Call, Crowd, Ear, Figure, Life, LifeView, Trace, Weather } from './types';
+import { Voices } from './voices';
 
-export type { BeingCard, Crowd, Figure, Life, LifeView, Trace, Weather, Words } from './types';
+export type { BeingCard, Call, Crowd, Ear, Figure, Life, LifeView, Trace, Weather, Words } from './types';
 export { gust, wind } from './weather';
 
 /** Most figures at a time by what the player chose or the device can draw (living-town.md, decision 9). */
@@ -25,6 +26,7 @@ const RANKS = 64;
 /** Beasts and birds are never more than this share of them, so that no flock crowds out the town: 220 of 600. */
 const BEASTS = 0.367;
 
+const SILENCE: readonly Call[] = [];
 const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, acts: {}, box: [0, 0, 0] };
 
 export interface LifeParts {
@@ -40,7 +42,9 @@ export class TownLife implements Life {
   count = 0;
   crowd: Crowd = 'all';
   readonly town: Town;
+  /** Those who are drawn, in the order of `figures`. */
   private readonly shown: Being[] = [];
+  private readonly voices = new Voices();
   private readonly people = new Int32Array(RANKS);
   private readonly beasts = new Int32Array(RANKS);
 
@@ -102,7 +106,9 @@ export class TownLife implements Life {
     let count = 0;
     for (let k = 0; k < n; k++) {
       const me = shown[k];
-      if (rankOf(me) < (me.body?.set === 'beasts' ? lastBeast : last)) this.write(count++, me);
+      if (rankOf(me) >= (me.body?.set === 'beasts' ? lastBeast : last)) continue;
+      shown[count] = me;
+      this.write(count++, me);
     }
     this.count = count;
   }
@@ -172,8 +178,14 @@ export class TownLife implements Life {
     };
   }
 
+  hear(seconds: number, ear: Ear): readonly Call[] {
+    if (this.crowd === 'none') return SILENCE;
+    return this.voices.hear(this.town, this.shown, this.count, seconds, ear);
+  }
+
   reset(): void {
     this.town.reset();
+    this.voices.reset();
     this.count = 0;
   }
 }

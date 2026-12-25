@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The audio engine the app uses. All sound is made in code with the Web Audio API: there are no sound
-// files. The music is in music.ts and phrases.ts, the river, birds and work in background.ts, the
-// short sounds in effects.ts; soundscape.ts joins them. This file adds what belongs to a running
+// The audio engine the app uses. The music (music.ts, phrases.ts), the river, the wind and the work
+// (background.ts) and the short sounds (effects.ts) are made in code with the Web Audio API; the animals are
+// recordings of real ones (calls.ts). soundscape.ts joins them. This file adds what belongs to a running
 // app: waiting for the first touch, keeping time, and going quiet when the app is put away.
 import { type AudioEngine, type AudioScene, DEFAULT_SETTINGS, type SoundId } from '../app/contract';
 import type { Fx } from '../core/types';
@@ -100,6 +100,12 @@ export function createAudio(): AudioEngine {
   }
 
   return {
+    get listening() {
+      return live !== null && !asleep && soundVolume > 0 && live.ctx.state === 'running';
+    },
+    call(call) {
+      if (this.listening) live?.scape.call(call);
+    },
     unlock() {
       if (live === null) live = start();
       if (!asleep) wake();

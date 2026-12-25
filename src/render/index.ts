@@ -14,7 +14,7 @@ import type { Ctx2D } from '../art';
 import { makeContext } from '../core/state';
 import type { Content, GameState, SimContext } from '../core/types';
 import { createLife } from '../life';
-import type { BeingCard, Life } from '../life/types';
+import type { BeingCard, Call, Ear, Life } from '../life/types';
 import {
   centreCameraOn,
   clampCamera,
@@ -79,6 +79,10 @@ const PROVEN_MS = 60_000;
 const TAP_PX = 20;
 const TAP_TILES = 0.45;
 
+/** At zoom 1 the ear stands a hundred metres above the middle of the picture, in tiles; nearer as the picture is. */
+const EAR_TILES = 100 / 4.6;
+const SILENCE: readonly Call[] = [];
+
 /** Whether this browser knows WebGL 2 at all, and can decode pictures. Whether the page gets it shows when the scene is opened. */
 function knowsScene(): boolean {
   return typeof WebGL2RenderingContext !== 'undefined' && typeof createImageBitmap === 'function';
@@ -104,6 +108,7 @@ class PageRenderer implements Renderer {
   private readonly marks = new Marks(this.town);
   private readonly view: ViewTransform = { tilePx: TILE, left: 0, top: 0 };
   private readonly tiles: TileRect = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  private readonly ear: Ear = { x: 0, y: 0, high: 0, halfW: 0, halfH: 0 };
   private vp = makeViewport(0, 0, 1);
   private frame: Frame | null = null;
   private frames = 0;
@@ -159,6 +164,18 @@ class PageRenderer implements Renderer {
 
   describeBeing(who: number): BeingCard | null {
     return who !== 0 && this.scene?.peopled ? this.life.describe(who) : null;
+  }
+
+  hear(seconds: number): readonly Call[] {
+    if (!this.scene?.peopled) return SILENCE;
+    const { camera, vp, ear } = this;
+    const { tilePx } = viewTransform(camera, vp, this.view);
+    ear.x = camera.x / TILE;
+    ear.y = camera.y / TILE;
+    ear.high = EAR_TILES / camera.zoom;
+    ear.halfW = vp.pxW / tilePx / 2;
+    ear.halfH = vp.pxH / tilePx / 2;
+    return this.life.hear(seconds, ear);
   }
 
   tileOfBeing(who: number): { x: number; y: number } | null {

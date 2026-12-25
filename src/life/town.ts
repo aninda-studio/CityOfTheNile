@@ -88,6 +88,9 @@ export class Town implements Ground {
   readonly places = new Places(this.land, this.ways, (x, y, room) => this.taken(x, y, room));
   readonly crowd = new CrowdGrid();
   readonly traces = new Traces();
+  /** Who has begun to call, in view, since the last update (voices.ts); and when and where a jackal howled last. */
+  readonly callers: Being[] = [];
+  readonly howl = { at: -99, x: 0, y: 0 };
   readonly footfall = new Footfall();
   readonly weather: Weather = mildWeather();
   /** The wind without its gusts. */
@@ -307,6 +310,7 @@ export class Town implements Ground {
       if (!coat) continue;
       me.colours = [...coat.colours];
       me.pied = coat.pied;
+      me.coat = `${name} ${coat.name.split(/[ ,]/)[0]}`;
       return;
     }
   }
@@ -354,6 +358,7 @@ export class Town implements Ground {
 
   update(state: GameState, ctx: SimContext, view: LifeView, seconds: number): void {
     this.view = view;
+    this.callers.length = 0;
     this.lookAt(state, ctx, seconds);
     const long = seconds > 0.5;
     const steps = Math.max(1, Math.ceil(seconds / (long ? COARSE : FINE) - 1e-6));
@@ -388,6 +393,8 @@ export class Town implements Ground {
     this.land.forget();
     this.pieces = null;
     this.traces.clear();
+    this.callers.length = 0;
+    this.howl.at = -99;
     this.mapRev = -1;
     this.sinceFound = 0;
     this.toFound = 0;
@@ -669,6 +676,12 @@ export class Town implements Ground {
     this.next(me);
   }
 
+  /** Somebody begins to call: whoever is in view is heard (voices.ts), and a howl is heard by the dogs. */
+  private calls(me: Being, act: string): void {
+    if (me.seen) this.callers.push(me);
+    if (act === 'howl') Object.assign(this.howl, { at: this.seconds, x: me.x, y: me.y });
+  }
+
   /** The water closes over somebody who goes under, and opens again. */
   private ringRound(me: Being): void {
     if (this.land.depthAt(me.x, me.y) > 0) this.traces.add('ring', me.x, me.y, me.length, me.heading, 0.8);
@@ -721,6 +734,7 @@ export class Town implements Ground {
         me.heading = step.face ?? me.face ?? me.dice.between(-Math.PI, Math.PI);
         this.lieDownAtOnce(me, step.act);
       } else if (me.seen && step.act === 'under') this.ringRound(me);
+      else if (step.act === 'call' || step.act === 'howl') this.calls(me, step.act);
       return true;
     }
     me.face = null;

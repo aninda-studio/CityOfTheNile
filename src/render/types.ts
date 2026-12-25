@@ -10,9 +10,9 @@ import type {
   ReachId,
   SimContext,
 } from '../core/types';
-import type { BeingCard, Crowd } from '../life/types';
+import type { BeingCard, Call, Crowd } from '../life/types';
 
-export type { BeingCard, Crowd } from '../life/types';
+export type { BeingCard, Call, Crowd } from '../life/types';
 
 /** World units are pixels at zoom 1. A tile is TILE by TILE world pixels; tile (x, y) starts at (x * TILE, y * TILE). */
 export const TILE = 32;
@@ -85,6 +85,11 @@ export interface MapRenderer {
   describeBeing(who: number): BeingCard | null;
   /** The tile over which they are seen now; null when they are gone, or indoors. */
   tileOfBeing(who: number): { x: number; y: number } | null;
+  /**
+   * Which animals in the picture call now, for `AudioEngine.call`. Ask after every `render` while the game goes on
+   * and somebody listens, with the seconds of real time since the last picture. The list is used again next time.
+   */
+  hear(seconds: number): readonly Call[];
   panBy(dxCss: number, dyCss: number): void;
   /** Zoom by `factor` keeping the point (sx, sy) fixed on screen. */
   zoomAt(sx: number, sy: number, factor: number): void;

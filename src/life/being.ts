@@ -73,6 +73,8 @@ export class Being {
   tool: BodyRef | null = null;
   colours: [number, number, number, number] = [0x8a6a4c, 0x1c1712, 0xe4dcc8, 0xc8bfa8];
   pied = 0;
+  /** Which coat it wears, with the name of its body before it: `dove laughing`, `falcon kestrel`. */
+  coat = '';
   /** Indoors, or not on the map: nobody sees it and it takes no room. */
   hidden = false;
   /** On the wing. */

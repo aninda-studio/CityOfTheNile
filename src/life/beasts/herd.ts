@@ -20,7 +20,7 @@ import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
 import { ageOfOne, counted, line, temperAmong } from '../telling';
 import type { BeingCard, Words } from '../types';
 import { Route } from '../ways';
-import { type Before, inFile, nextBite, setsOut } from './common';
+import { type Before, inFile, nextBite, setsOut, towards } from './common';
 import { from, inSeason, type Season } from './presence';
 
 type Grown = 'cow' | 'ox' | 'donkey' | 'sheep' | 'goat';
@@ -78,6 +78,8 @@ const BRISK = mps(1.6);
  * patch only now and then. Together that is the 0.1 metres a second of the sheet.
  */
 const CREEP = { least: 0.06, most: 0.3, pace: 0.35, across: 0.025 };
+/** Now and then one lifts its head between two mouthfuls and calls: [guess]. */
+const CALLS = 0.02;
 /** Herdsmen with a dog: [guess]. */
 const WITH_A_DOG = 0.55;
 /** What a beast goes on with while it makes up its mind to follow. */
@@ -674,6 +676,8 @@ export class Herd extends Company {
       // Goats move on all the time, cattle and sheep creep.
       yield stay(act, goat ? dice.between(2, 6) : dice.between(5, 14), act, { until });
       if (!same()) return;
+      if (dice.chance(goat ? CALLS / 2 : CALLS))
+        yield stay('call', dice.between(1.4, 2.6), 'call', { until });
       const far = me.distanceTo(place.x, place.y) > radius + 0.6 || dice.chance(goat ? 0.3 : CREEP.across);
       if (far) {
         const patch = town.spotAround(me, place.x, place.y, radius);
@@ -711,7 +715,13 @@ export class Herd extends Company {
     const until = (): boolean => !same();
     const parted = (): boolean => !same() || me.distanceTo(mother.x, mother.y) > 1.5;
     while (same() && !mother.leaving) {
-      if (parted()) yield follow(mother, 8, 'mother', { behind: 0.1, side: 0.2, until: () => !parted() });
+      if (parted() && same()) {
+        // Cows and calves, ewes and lambs call when they are parted.
+        if (dice.chance(0.6)) yield stay('call', dice.between(1.2, 2), 'call', { face: towards(me, mother) });
+        if (parted() && dice.chance(0.5) && mother.step?.do === 'stay' && mother.alarm === 0)
+          this.town.interrupt(mother, answers(mother, me));
+        yield follow(mother, 8, 'mother', { behind: 0.1, side: 0.2, until: () => !parted() });
+      }
       if (!same()) return;
       const roll = dice.roll();
       if (stage === 'rest' || roll < 0.4) yield stay('chew', dice.between(6, 16), 'lie', { until: parted });
@@ -865,6 +875,11 @@ export class Herd extends Company {
 
 function* lifted(me: Being): Row {
   yield stay('alert', me.dice.between(1.5, 3), 'alert');
+}
+
+/** The mother lifts her head towards her young one. */
+function* answers(me: Being, young: Being): Row {
+  yield stay('call', me.dice.between(1.8, 2.8), 'call', { face: towards(me, young) });
 }
 
 function* toMother(mother: Being): Row {

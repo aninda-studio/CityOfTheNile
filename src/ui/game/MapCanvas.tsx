@@ -296,6 +296,13 @@ export function MapCanvas(props: MapCanvasProps) {
       if (s && ctx && audio) audio.setScene(sceneOf(s, ctx, session.speed() === 0, renderer.camera.zoom));
     }
 
+    /** Lets those animals be heard that call in the picture that has just been drawn. */
+    function hearTown(ms: number): void {
+      const audio = services.audio();
+      if (!audio?.listening || session.speed() === 0) return;
+      for (const call of renderer.hear(ms / 1000)) audio.call(call);
+    }
+
     let frameId = 0;
     function frame(now: number): void {
       frameId = requestAnimationFrame(frame);
@@ -312,6 +319,7 @@ export function MapCanvas(props: MapCanvasProps) {
       stepGlide(now);
       draw();
       veil?.classList.add('is-lifted');
+      hearTown(dt);
     }
 
     const binding = attachGestures(canvas, {
