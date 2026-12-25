@@ -152,7 +152,8 @@ export class Places {
     const rows = Math.max(1, Math.round((b.h - 0.6) / 0.42));
     const n = ((k % (cols * rows)) * 7 + b.id) % (cols * rows);
     const x = b.x + 0.3 + (((n % cols) + 0.5 + (scatter(b.id, k, 3) - 0.5) * 0.3) * (b.w - 0.6)) / cols;
-    const y = b.y + 0.4 + ((Math.floor(n / cols) + 0.5 + (scatter(b.id, k, 4) - 0.5) * 0.3) * (b.h - 0.6)) / rows;
+    const y =
+      b.y + 0.4 + ((Math.floor(n / cols) + 0.5 + (scatter(b.id, k, 4) - 0.5) * 0.3) * (b.h - 0.6)) / rows;
     return { x, y, face: scatter(b.id, k, 5) < 0.5 ? EAST + 0.3 : WEST - 0.3 };
   }
 
@@ -222,7 +223,13 @@ export class Places {
       offer(b.x + b.w, b.y + k + 0.5, WEST, 2.5 + middle(b.h, k));
       offer(b.x, b.y + k + 0.5, EAST, 2 + middle(b.h, k));
     }
-    const south = { x: b.x + b.w / 2, y: b.y + b.h - 0.25, face: NORTH, outX: b.x + b.w / 2, outY: b.y + b.h + 0.5 };
+    const south = {
+      x: b.x + b.w / 2,
+      y: b.y + b.h - 0.25,
+      face: NORTH,
+      outX: b.x + b.w / 2,
+      outY: b.y + b.h + 0.5,
+    };
     return best ?? south;
   }
 
@@ -281,7 +288,9 @@ export class Places {
       case 'grass':
         return g === G.Grass && dry;
       case 'grazing':
-        return dry && (g === G.Grass || g === G.Stubble || g === G.Marsh || (g === G.Bare && scatter(i, 5) < 0.3));
+        return (
+          dry && (g === G.Grass || g === G.Stubble || g === G.Marsh || (g === G.Bare && scatter(i, 5) < 0.3))
+        );
       case 'stubble':
         return g === G.Stubble;
       case 'sown':
@@ -291,7 +300,10 @@ export class Places {
       case 'ripe':
         return g === G.Ripe;
       case 'high':
-        return land.safe[i] === 1 && (g === G.Grass || g === G.Bare || g === G.Sand || g === G.Stubble || g === G.Marsh);
+        return (
+          land.safe[i] === 1 &&
+          (g === G.Grass || g === G.Bare || g === G.Sand || g === G.Stubble || g === G.Marsh)
+        );
       case 'shade':
         return this.shade[i] !== Shade.None && dry && g !== G.Closed;
       case 'road':
@@ -303,7 +315,12 @@ export class Places {
       case 'cliff':
         return g === G.Rock && this.beside(i, G.Sand, G.Sand, G.Sand);
       case 'rubbish':
-        return dry && land.quiet[i] === 2 && (g === G.Sand || g === G.Bare || g === G.Grass) && scatter(i, 9) < 0.08;
+        return (
+          dry &&
+          land.quiet[i] === 2 &&
+          (g === G.Sand || g === G.Bare || g === G.Grass) &&
+          scatter(i, 9) < 0.08
+        );
       case 'tree':
         return g === G.Trees;
     }
@@ -348,7 +365,12 @@ export class Places {
     const { ground, w, h } = this.land;
     const x = i % w;
     const is = (j: number): boolean => ground[j] === a || ground[j] === b || ground[j] === c;
-    return (x > 0 && is(i - 1)) || (x < w - 1 && is(i + 1)) || (i >= w && is(i - w)) || (i < w * (h - 1) && is(i + w));
+    return (
+      (x > 0 && is(i - 1)) ||
+      (x < w - 1 && is(i + 1)) ||
+      (i >= w && is(i - w)) ||
+      (i < w * (h - 1) && is(i + w))
+    );
   }
 
   // ---------------------------------------------------------------- shade
@@ -382,7 +404,11 @@ export class Places {
     if (kind === Shade.NorthOfWall) return { x: tx + 0.15 + 0.7 * dice.roll(), y: ty + 0.86, face: NORTH };
     const far = 0.25 + 0.3 * dice.roll();
     const side = (dice.roll() - 0.5) * 0.5;
-    return { x: tx + 0.5 + SHADE_X * far + side * 0.5, y: ty + 0.5 + SHADE_Y * far + side, face: dice.roll() * 6.28 };
+    return {
+      x: tx + 0.5 + SHADE_X * far + side * 0.5,
+      y: ty + 0.5 + SHADE_Y * far + side,
+      face: dice.roll() * 6.28,
+    };
   }
 }
 
@@ -390,7 +416,8 @@ export class Places {
 function placesOf(b: Building, files: LookFiles | null): WorkPlace[] {
   if (!files) return [];
   const { look } = files;
-  const list: readonly FolkPlace[] = b.built >= 1 ? (look.folk ?? []) : (look.folkSite?.[stateOf(b, look)] ?? []);
+  const list: readonly FolkPlace[] =
+    b.built >= 1 ? (look.folk ?? []) : (look.folkSite?.[stateOf(b, look)] ?? []);
   return list.map(([x, y, z, face, act, who, thing]) => ({
     x: b.x + x,
     y: b.y + y,
@@ -403,7 +430,15 @@ function placesOf(b: Building, files: LookFiles | null): WorkPlace[] {
 }
 
 /** Places without a roof or walls to speak of. */
-const LOW: ReadonlySet<BuildingId> = new Set(['garden', 'brickyard', 'quarry', 'reedCutter', 'pasture', 'cemetery', 'shaduf']);
+const LOW: ReadonlySet<BuildingId> = new Set([
+  'garden',
+  'brickyard',
+  'quarry',
+  'reedCutter',
+  'pasture',
+  'cemetery',
+  'shaduf',
+]);
 
 /** How far the walls rise: read off the picture, whose top edge is that of the north wall, else a fair guess. */
 function heightOf(b: Building, files: LookFiles | null): number {

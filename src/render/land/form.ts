@@ -118,8 +118,8 @@ function sweep(d: Float32Array, W: number, H: number): void {
       const i = y * W + x;
       if (x > 0) go(i, i - 1, 1);
       if (y > 0) go(i, i - W, 1);
-      if (x > 0 && y > 0) go(i, i - W - 1, 1.41421);
-      if (x < W - 1 && y > 0) go(i, i - W + 1, 1.41421);
+      if (x > 0 && y > 0) go(i, i - W - 1, Math.SQRT2);
+      if (x < W - 1 && y > 0) go(i, i - W + 1, Math.SQRT2);
     }
   }
   for (let y = H - 1; y >= 0; y--) {
@@ -127,8 +127,8 @@ function sweep(d: Float32Array, W: number, H: number): void {
       const i = y * W + x;
       if (x < W - 1) go(i, i + 1, 1);
       if (y < H - 1) go(i, i + W, 1);
-      if (x < W - 1 && y < H - 1) go(i, i + W + 1, 1.41421);
-      if (x > 0 && y < H - 1) go(i, i + W - 1, 1.41421);
+      if (x < W - 1 && y < H - 1) go(i, i + W + 1, Math.SQRT2);
+      if (x > 0 && y < H - 1) go(i, i + W - 1, Math.SQRT2);
     }
   }
 }

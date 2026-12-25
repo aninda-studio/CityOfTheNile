@@ -47,7 +47,9 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
   const want = wing.speed * slow * (1 + (me.coming ? 0 : follows));
   me.speed += (want - me.speed) * (1 - Math.exp(-dt / 0.55));
   const off = turnBetween(me.heading, Math.atan2(ty - me.y, tx - me.x));
-  const most = me.coming ? Math.max(2.2, EARTH / me.speed) : (EARTH * (late ? 3 : 1.1)) / Math.max(0.4, me.speed);
+  const most = me.coming
+    ? Math.max(2.2, EARTH / me.speed)
+    : (EARTH * (late ? 3 : 1.1)) / Math.max(0.4, me.speed);
   const rate = Math.max(-most, Math.min(most, off * 2.4));
   me.heading += rate * dt;
   me.turning = rate;
@@ -72,7 +74,8 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
 
 /** The act of the wings. What a kind's body cannot do is done with the plain beat. */
 function wingAct(me: Being, wing: Flight, rise: number, far: number, g: Ground): string {
-  if (me.coming) return far < 0.7 && me.can('land', g.ids) ? 'land' : me.can('glide', g.ids) ? 'glide' : 'fly';
+  if (me.coming)
+    return far < 0.7 && me.can('land', g.ids) ? 'land' : me.can('glide', g.ids) ? 'glide' : 'fly';
   if (rise > wing.climb * 0.6 && me.flightTime < 1.4 && me.can('rise', g.ids)) return 'rise';
   // Some beats, a glide, some beats: a bar of three seconds, its own for every bird.
   const bar = (me.flightTime / 3 + me.temper.lively) % 1;

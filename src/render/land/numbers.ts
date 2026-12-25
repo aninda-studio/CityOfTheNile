@@ -12,7 +12,7 @@ export function chance(x: number, y: number, seed: number): number {
 }
 
 export function clamp(v: number, lo: number, hi: number): number {
-  return v < lo ? lo : v > hi ? hi : v;
+  return Math.min(Math.max(v, lo), hi);
 }
 
 /** 0 below `lo`, 1 above `hi`, and a smooth curve between. */

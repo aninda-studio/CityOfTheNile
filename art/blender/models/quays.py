@@ -38,6 +38,21 @@ class Shore:
         run = max(0.0, 1 - (v - crest) / (end - crest))
         return top * run * run * (3 - 2 * run)
 
+    def inland_of(self, x, y):
+        """How far inland of the water's edge a point of the footprint lies."""
+        return {'w': x, 'e': self.W - x, 'n': y, 's': self.H - y}[self.side]
+
+    def rest(self, x, y, angle, length, h, lean=0.0):
+        """How high stern and bow lie when a hull rests on the bank and not in it: the lowest straight line that clears
+        the ground under its bottom, the bow higher by `lean` (tiles per tile)."""
+        a = math.radians(angle)
+        up = 0.0
+        for i in range(41):
+            t = i / 20 - 1
+            v = self.inland_of(x + t * length / 2 * math.cos(a), y + t * length / 2 * math.sin(a))
+            up = max(up, self.rise(max(0.0, v)) - keel(t, length, h) - lean * t * length / 2)
+        return up - lean * length / 2 + 0.004, up + lean * length / 2 + 0.004
+
     def folk(self, u, v, act, way=0, **how):
         """Somebody on the bank, facing `way` degrees off the way inland."""
         x, y = self.at(u, v)
@@ -164,6 +179,16 @@ def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
             tube([tuple(p[k] + (e[k] - p[k]) * t - (0.10 * t * (1 - t) if k == 2 else 0) for k in range(3)) for t in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1)], 0.0075, 'rope', n=5)
 
 
+def sheer(t, length, h):
+    """Height of a hull's rim, from the stern (-1) to the bow (1): the ends rise."""
+    return h + length * 0.105 * abs(t) ** 2.6
+
+
+def keel(t, length, h):
+    """Height of a hull's bottom above the line that it lies on: flat in the middle, lifted at the ends."""
+    return (sheer(t, length, h) - 0.022) * max(0.0, (abs(t) - 0.42) / 0.58) ** 1.7
+
+
 def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='town-boatwood', thwarts=5, deck=(-0.55, 0.1), rail='town-boatred', worn=False):
     """A working river boat, broad and flat, lying on the bank: short thick planks joined edge to edge, ends hanging over.
     `angle`: the way its bow points; `base`, `tip`: height of the ground under stern and bow. Gives the place of a point in it."""
@@ -173,11 +198,11 @@ def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='town-boatwoo
     def half(t):
         return wide / 2 * (1 - 0.66 * abs(t) ** 2.8) * (1 - 0.08 * t)
 
-    def sheer(t):
-        return h + length * 0.105 * abs(t) ** 2.6
+    def rim(t):
+        return sheer(t, length, h)
 
-    def keel(t):
-        return (sheer(t) - 0.022) * max(0.0, (abs(t) - 0.42) / 0.58) ** 1.7
+    def low(t):
+        return keel(t, length, h)
 
     def at(t, q, z):
         lx, ly = t * length / 2, q
@@ -188,9 +213,9 @@ def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='town-boatwoo
         t = i / (rows - 1) * 2 - 1
         for k in range(ring):
             q = k / (ring - 1) * 2 - 1
-            z = keel(t) + (sheer(t) - keel(t)) * abs(q) ** 3.0
+            z = low(t) + (rim(t) - low(t)) * abs(q) ** 3.0
             outer.append(at(t, half(t) * q, z))
-            inner.append(at(t * 0.985, (half(t) - 0.013) * q, max(z + 0.012 * (1 - abs(q) ** 6), keel(t) + 0.012)))
+            inner.append(at(t * 0.985, (half(t) - 0.013) * q, max(z + 0.012 * (1 - abs(q) ** 6), low(t) + 0.012)))
     n = len(outer)
     faces = []
     for i in range(rows - 1):
@@ -204,13 +229,13 @@ def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='town-boatwoo
         faces += [(i * ring + k, i * ring + k + 1, n + i * ring + k + 1, n + i * ring + k) for k in range(ring - 1)]
     mesh(outer + inner, faces, m, smooth=False, name='hull')
     for q in (-1, 1):                                   # the gunwale, a line of worn red
-        tube([at(t / 12, q * (half(t / 12) - 0.004), sheer(t / 12) + 0.004) for t in range(-12, 13)], 0.0105, rail or m, n=6)
+        tube([at(t / 12, q * (half(t / 12) - 0.004), rim(t / 12) + 0.004) for t in range(-12, 13)], 0.0105, rail or m, n=6)
         # the seams of the planks, broken joints
         for lift in (0.42, 0.74):
-            tube([at(t / 12, q * (half(t / 12) * (lift ** (1 / 3.0)) + 0.0015), keel(t / 12) + (sheer(t / 12) - keel(t / 12)) * lift) for t in range(-10, 11)], 0.0024, 'dark', n=4)
+            tube([at(t / 12, q * (half(t / 12) * (lift ** (1 / 3.0)) + 0.0015), low(t / 12) + (rim(t / 12) - low(t / 12)) * lift) for t in range(-10, 11)], 0.0024, 'dark', n=4)
     for i in range(thwarts):                            # beams across, let through the sides
         t = -0.62 + 1.24 * i / max(1, thwarts - 1)
-        rod(at(t, -half(t) - 0.012, sheer(t) - 0.024), at(t, half(t) + 0.012, sheer(t) - 0.024), 0.0125, 'wood', n=7)
+        rod(at(t, -half(t) - 0.012, rim(t) - 0.024), at(t, half(t) + 0.012, rim(t) - 0.024), 0.0125, 'wood', n=7)
     if deck:                                            # loose boards laid on the beams, one or two gone
         c = stage.rng(f'deck{cx:.2f}')
         k = round((deck[1] - deck[0]) * length / 2 / 0.052)
@@ -220,9 +245,9 @@ def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='town-boatwoo
             t = deck[0] + (deck[1] - deck[0]) * (i + 0.5) / k
             w = half(t) - 0.02
             d = 0.044 / length
-            p = [at(t - d, -w, sheer(t) - 0.012), at(t + d, -w + c.uniform(0, .01), sheer(t) - 0.012), at(t + d, w - c.uniform(0, .015), sheer(t) - 0.012), at(t - d, w, sheer(t) - 0.012)]
+            p = [at(t - d, -w, rim(t) - 0.012), at(t + d, -w + c.uniform(0, .01), rim(t) - 0.012), at(t + d, w - c.uniform(0, .015), rim(t) - 0.012), at(t - d, w, rim(t) - 0.012)]
             mesh(p + [(x, y, z + 0.009) for x, y, z in p], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'woodpale', 0.002)
-    return lambda t, q, z=0.0: at(t, q * half(t), sheer(t) + z)
+    return lambda t, q, z=0.0: at(t, q * half(t), rim(t) + z)
 
 
 custom('town-boatred', base='#8d4c36', shade='#6f3a29', light='#a56a50', kind='paint', bump=0.15)
@@ -287,11 +312,16 @@ def dock():
     bu, bv, blen = (0.42, 0.86, 1.5) if deep else (0.5, 0.74, 1.36)
     x, y = s.at(bu, bv)
     with item():
-        in_boat = hull(x, y, s.turn(-5), blen, 0.46, base=z(0.12), tip=z(1.5) - 0.02)
+        stern, bow = s.rest(x, y, s.turn(-5), blen, 0.15, 0.05 if deep else -0.02)
+        in_boat = hull(x, y, s.turn(-5), blen, 0.46, base=stern, tip=bow)
         for t, w in ((-0.2, 0.5), (0.24, 0.2)):         # wedges that keep it upright
             for q in (-1, 1):
                 a, b = s.at(bu + 0.17 * q, bv + t), s.at(bu + 0.29 * q, bv + t + 0.05 * w)
-                rod((*a, z(bv + t) + 0.05), (*b, z(bv + t) + 0.01), 0.013, 'bark', n=7)
+                rod((*a, stern + (bow - stern) * (t / blen + 0.5) + 0.05), (*b, z(bv + t) + 0.01), 0.013, 'bark', n=7)
+        for v in ((1.16, 1.24) if deep else (1.02, 1.10)):      # logs under the fore end, where the bank falls away
+            under = stern + (bow - stern) * ((v - bv) / blen + 0.5)
+            r = max(0.016, min(0.034, (under - z(v)) / 2))
+            rod((*s.at(bu - 0.2, v), under - r - 0.002), (*s.at(bu + 0.21, v + 0.02), under - r - 0.002), r, 'trunk', n=9)
         rope_in(in_boat)
     # mooring stakes; the first holds the boat, the others wait for those that come
     stake(s, bu + 0.38, 0.98 if deep else 0.92, 0.2, rope=in_boat(0.86, 0.2, 0.0))
@@ -400,7 +430,8 @@ def ferry():
     bu, bv, ang = (0.27, 0.60, -4) if deep else (0.50, 0.46, 52)
     x, y = s.at(bu, bv)
     with item():
-        in_boat = hull(x, y, s.turn(ang), 0.98, 0.31, 0.105, base=z(0.12), tip=z(0.95) - 0.01, thwarts=4, deck=(-0.62, -0.12))
+        stern, bow = s.rest(x, y, s.turn(ang), 0.98, 0.105, 0.04 if deep else 0.0)
+        in_boat = hull(x, y, s.turn(ang), 0.98, 0.31, 0.105, base=stern, tip=bow, thwarts=4, deck=(-0.62, -0.12))
         pole_on_ground(s, *((0.47, 0.98, 0.50, 0.12) if deep else (1.42, 0.2, 1.86, 0.62)), 0.009)
         pole_on_ground(s, *((0.52, 0.9, 0.545, 0.2) if deep else (1.40, 0.28, 1.78, 0.70)), 0.009, blade=True)
     stake(s, *((0.56, 1.05) if deep else (1.0, 0.72)), 0.19, 0.027, rope=in_boat(0.8, 0.1, 0.0))

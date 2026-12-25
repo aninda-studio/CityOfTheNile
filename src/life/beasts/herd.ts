@@ -63,7 +63,8 @@ export class Herd extends Company {
     const wanted = this.stageNow();
     if (wanted !== this.stage) this.turnTo(wanted);
     // Water has come to where it stands, or the grass is under the plough: somewhere else.
-    else if (this.place && this.stage !== 'pen' && !this.town.dry(this.place.x, this.place.y)) this.turnTo(wanted);
+    else if (this.place && this.stage !== 'pen' && !this.town.dry(this.place.x, this.place.y))
+      this.turnTo(wanted);
   }
 
   private stageNow(): Stage {
@@ -100,15 +101,26 @@ export class Herd extends Company {
     if (!dice) return null;
     const home = this.gate();
     const by = 'herd' as const;
-    if (stage === 'water') return town.places.near('bank', from.x, from.y, dice, { reach: 26, by, roam: 0.1 });
-    if (stage === 'rest') return town.places.near('shade', from.x, from.y, dice, { reach: 12, by, roam: 0.15 }) ?? this.place;
+    if (stage === 'water')
+      return town.places.near('bank', from.x, from.y, dice, { reach: 26, by, roam: 0.1 });
+    if (stage === 'rest')
+      return town.places.near('shade', from.x, from.y, dice, { reach: 12, by, roam: 0.15 }) ?? this.place;
     if (stage === 'high') {
-      const up = town.places.near('high', home.x, home.y, dice, { reach: RANGE, by, roam: 0.2, quiet: 2, least: 2 });
+      const up = town.places.near('high', home.x, home.y, dice, {
+        reach: RANGE,
+        by,
+        roam: 0.2,
+        quiet: 2,
+        least: 2,
+      });
       return up ?? town.places.near('high', home.x, home.y, dice, { reach: RANGE, by, roam: 0.2 });
     }
     // Every day another pasture ground, not right at the houses.
     const wish = { reach: RANGE, by, roam: 0.75, quiet: 3, least: 3 };
-    return town.places.near('grazing', home.x, home.y, dice, wish) ?? town.places.near('open', home.x, home.y, dice, { ...wish, reach: 10, quiet: 1 });
+    return (
+      town.places.near('grazing', home.x, home.y, dice, wish) ??
+      town.places.near('open', home.x, home.y, dice, { ...wish, reach: 10, quiet: 1 })
+    );
   }
 
   private gate(): Door {
@@ -138,9 +150,14 @@ export class Herd extends Company {
     yield go(this.besideHerd(me, place), stage, { near: 0.3 });
     if (stage === 'water') yield stay('drink', 3, 'drink');
     while (same()) {
-      yield stay(me.dice.chance(0.5) ? 'lean' : 'squat', me.dice.between(8, 20), stage === 'rest' ? 'shade' : 'mind', {
-        until: () => !same(),
-      });
+      yield stay(
+        me.dice.chance(0.5) ? 'lean' : 'squat',
+        me.dice.between(8, 20),
+        stage === 'rest' ? 'shade' : 'mind',
+        {
+          until: () => !same(),
+        },
+      );
       if (!same() || stage === 'rest') continue;
       // Now and then he goes round to another side.
       if (me.dice.chance(0.4)) yield go(this.besideHerd(me, place), 'mind', { near: 0.3, pace: 0.7 });
@@ -155,14 +172,22 @@ export class Herd extends Company {
       return;
     }
     // He goes when the last beast is out of the gate.
-    yield waitFor(() => this.turn !== turn || this.onTheWay() === 0 || this.inPen() === 0, 25, 'stand', 'gate');
+    yield waitFor(
+      () => this.turn !== turn || this.onTheWay() === 0 || this.inPen() === 0,
+      25,
+      'stand',
+      'gate',
+    );
     const last = this.hindmost();
     if (last) yield follow(last, 30, 'drive', { behind: 0.7, until: () => this.onTheWay() === 0 });
     yield go(this.besideHerd(me, place), stage, { near: 0.3 });
     while (this.turn === turn) {
       const stray = this.stray(place);
       if (stray && stage === 'graze') yield follow(stray, 5, 'drive', { behind: 0.7 });
-      else yield stay(me.dice.pick(['sit', 'play', 'squat']), me.dice.between(6, 16), 'mind', { until: () => this.turn !== turn });
+      else
+        yield stay(me.dice.pick(['sit', 'play', 'squat']), me.dice.between(6, 16), 'mind', {
+          until: () => this.turn !== turn,
+        });
     }
   }
 
@@ -184,7 +209,8 @@ export class Herd extends Company {
       const r = this.stage === 'graze' ? SCATTER + 0.3 : 0.9;
       const x = place.x + Math.cos(a) * r;
       const y = place.y + Math.sin(a) * r;
-      if (town.ways.open('person', x, y) && town.dry(x, y) && !town.taken(x, y, 0.15)) return { x, y, face: a + Math.PI };
+      if (town.ways.open('person', x, y) && town.dry(x, y) && !town.taken(x, y, 0.15))
+        return { x, y, face: a + Math.PI };
     }
     return town.spotAround(me, place.x, place.y, SCATTER) ?? place;
   }
@@ -201,7 +227,12 @@ export class Herd extends Company {
       return;
     }
     // The bold go first, right behind the man; the slow are called twice.
-    yield waitFor(() => !same(), 1 + (1 - me.temper.bold) * 7, CALM.has(me.actName) ? me.actName : 'stand', 'gate');
+    yield waitFor(
+      () => !same(),
+      1 + (1 - me.temper.bold) * 7,
+      CALM.has(me.actName) ? me.actName : 'stand',
+      'gate',
+    );
     if (!same()) return;
     if (stage === 'water') yield* this.toTheWater(me, place, same);
     else if (stage === 'rest') yield* this.inTheShade(me, place, same);
@@ -228,7 +259,8 @@ export class Herd extends Company {
     if (first) yield go(first, this.stage, { near: 0.2 });
     while (same()) {
       const full = me.needs.hunger < 0.1;
-      if (full && me.dice.chance(0.3)) yield stay('chew', me.dice.between(10, 25), 'chew', { until: () => !same() });
+      if (full && me.dice.chance(0.3))
+        yield stay('chew', me.dice.between(10, 25), 'chew', { until: () => !same() });
       else yield stay(act, me.dice.between(5, 14), act, { until: () => !same() });
       if (!same()) return;
       const far = me.distanceTo(place.x, place.y) > radius + 0.6 || me.dice.chance(0.15);
@@ -253,7 +285,12 @@ export class Herd extends Company {
   /** They stand side by side at the edge, as many as find room; the others wait until one has done. */
   private *toTheWater(me: Being, place: Spot, same: () => boolean): Row {
     const { town } = this;
-    const bank = town.places.near('bank', place.x, place.y, me.dice, { reach: 5, by: 'herd', room: me.breadth, roam: 0.3 });
+    const bank = town.places.near('bank', place.x, place.y, me.dice, {
+      reach: 5,
+      by: 'herd',
+      room: me.breadth,
+      roam: 0.3,
+    });
     const wait = town.spotAround(me, place.x, place.y, 2.2);
     if (!bank) {
       if (wait) yield go(wait, 'water', { near: 0.2 });
@@ -264,7 +301,8 @@ export class Herd extends Company {
     yield stay('drink', me.dice.between(4, 9), 'drink', { face: bank.face });
     // It makes room at once.
     if (wait) yield go(wait, 'aside', { near: 0.2, pace: 0.8 });
-    while (same()) yield stay(me.dice.pick(['stand', 'chew']), me.dice.between(5, 15), 'rest', { until: () => !same() });
+    while (same())
+      yield stay(me.dice.pick(['stand', 'chew']), me.dice.between(5, 15), 'rest', { until: () => !same() });
   }
 
   private *inTheShade(me: Being, place: Spot, same: () => boolean): Row {
@@ -276,7 +314,9 @@ export class Herd extends Company {
     if (spot) yield go(spot, shade ? 'shade' : 'rest', { near: 0.15 });
     while (same()) {
       const lies = me.dice.chance(0.4 + 0.4 * (1 - me.temper.lively));
-      yield stay(lies ? 'chew' : 'stand', me.dice.between(10, 30), shade ? 'shade' : 'rest', { until: () => !same() });
+      yield stay(lies ? 'chew' : 'stand', me.dice.between(10, 30), shade ? 'shade' : 'rest', {
+        until: () => !same(),
+      });
     }
   }
 

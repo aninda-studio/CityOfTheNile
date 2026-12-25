@@ -4,8 +4,9 @@
 // go, asks each for its next step, carries the steps out, frightens the shy, and drives everybody before the
 // rising water. Those in sight live in full at every look; all others live on cheaply, a few at each look,
 // so that they are where they should be when they come into view.
-import type { Building, BuildingId, GameState, MissionDef, SimContext } from '../core/types';
+
 import { dayOfYear, seasonOf } from '../core/calendar';
+import type { Building, BuildingId, GameState, MissionDef, SimContext } from '../core/types';
 import { Being, Leg } from './being';
 import type { Company, CompanyKind } from './company';
 import { CrowdGrid } from './crowd';
@@ -20,7 +21,16 @@ import { scatter } from './scatter';
 import { type Fly, type Follow, type Go, go, goInto, type Row, type Stay, type Step, stay } from './steps';
 import { Footfall, Traces } from './traces';
 import type { LifeView, Weather } from './types';
-import { type Ground, onTheSpot, settle, sinking, standStill, stepApart, walkTowards, wantedSpeed } from './walk';
+import {
+  type Ground,
+  onTheSpot,
+  settle,
+  sinking,
+  standStill,
+  stepApart,
+  walkTowards,
+  wantedSpeed,
+} from './walk';
 import { CLEARANCE, Route, Ways } from './ways';
 import { type Climate, easeWeather, gust, mildWeather, weatherOf } from './weather';
 
@@ -127,7 +137,9 @@ export class Town implements Ground {
   /** Whether a kind has a body; everybody has one as long as no list of bodies is there at all. */
   hasBody(kind: Kind): boolean {
     if (this.ids.all.length === 0) return true;
-    return kind.bodies.some((name) => this.ids.has(name) || (kind.set === 'people' && this.ids.has(`early-${name}`)));
+    return kind.bodies.some(
+      (name) => this.ids.has(name) || (kind.set === 'people' && this.ids.has(`early-${name}`)),
+    );
   }
 
   /** How warm it feels to somebody at this hour of their day: -1 cold, 0 mild, 1 the greatest heat. */
@@ -457,7 +469,10 @@ export class Town implements Ground {
       if (thinks) company.think(this.sinceThink);
       let going = 0;
       for (const me of company.members) if (me.clock === company.clock && goes(me)) going++;
-      company.clock.advance(dt, company.members.length > 0 ? Math.min(1, (2 * going) / company.members.length) : 0);
+      company.clock.advance(
+        dt,
+        company.members.length > 0 ? Math.min(1, (2 * going) / company.members.length) : 0,
+      );
     }
     if (thinks) this.sinceThink = 0;
 
@@ -544,7 +559,8 @@ export class Town implements Ground {
         this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
       } else if (me.mix > 0) me.mix = Math.max(0, me.mix - dt * 3);
     }
-    if (!me.air && !me.hidden && !me.door && me.kind.set !== 'boats' && (me.x !== x || me.y !== y)) this.footfall.tread(me);
+    if (!me.air && !me.hidden && !me.door && me.kind.set !== 'boats' && (me.x !== x || me.y !== y))
+      this.footfall.tread(me);
     if (done) this.end(me, step);
   }
 
@@ -771,7 +787,8 @@ export class Town implements Ground {
     if (!seen) return this.alongUnseen(me, step, want * dt);
     const left = walkTowards(me, tx, ty, want, last && !enters, dt, this, false);
     if (!last) {
-      if (left < 0.28 + me.speed * 0.35 + me.length * 0.25 || (left < 1.4 && this.cutsTheBend(me))) route.at++;
+      if (left < 0.28 + me.speed * 0.35 + me.length * 0.25 || (left < 1.4 && this.cutsTheBend(me)))
+        route.at++;
       return false;
     }
     if (left > (enters ? 0.3 : Math.max(step.near, 0.05 + me.speed * dt))) return this.tooLong(me, left);
@@ -783,7 +800,9 @@ export class Town implements Ground {
     const { walker, flight } = me.kind;
     if (flight || walker === 'boat' || walker === 'swimmer' || step.by === 'ford') return true;
     if (step.why === 'water' && this.land.depth[this.land.tile(step.x, step.y)] === 0) return true;
-    return step.why === 'high' || step.why === 'away' || (step.into !== null && step.into.id === me.company.site);
+    return (
+      step.why === 'high' || step.why === 'away' || (step.into !== null && step.into.id === me.company.site)
+    );
   }
 
   /** In a crowd nobody insists on the very bend: whoever is held up and has the next stretch free before them takes it. */
@@ -849,7 +868,16 @@ export class Town implements Ground {
   }
 
   /** Goes straight towards a point; returns what is left of the way. */
-  private to(me: Being, x: number, y: number, want: number, last: boolean, dt: number, seen: boolean, free: boolean): number {
+  private to(
+    me: Being,
+    x: number,
+    y: number,
+    want: number,
+    last: boolean,
+    dt: number,
+    seen: boolean,
+    free: boolean,
+  ): number {
     if (seen) {
       const left = walkTowards(me, x, y, want, last, dt, this, free);
       // Doorways are narrow: what cannot be reached in one turn is near enough.
@@ -956,7 +984,8 @@ export class Town implements Ground {
       this.ways.ask(route, me.kind.walker, me.x, me.y, tx, ty);
     }
     if (route.state === 'ready' && route.at < route.n) {
-      if (this.to(me, route.xs[route.at], route.ys[route.at], want, false, dt, seen, false) < 0.35) route.at++;
+      if (this.to(me, route.xs[route.at], route.ys[route.at], want, false, dt, seen, false) < 0.35)
+        route.at++;
     } else if (seen) this.idle(me, dt);
     return false;
   }
@@ -978,7 +1007,8 @@ export class Town implements Ground {
       const parts = Math.ceil(dt / 0.05);
       for (let k = 0; k < parts; k++) {
         if (!flyOn(me, step, dt / parts, this.weather, this)) continue;
-        if (this.land.depthAt(me.x, me.y) > 0.01) this.traces.add('splash', me.x, me.y, 0.25, me.heading, 0.7);
+        if (this.land.depthAt(me.x, me.y) > 0.01)
+          this.traces.add('splash', me.x, me.y, 0.25, me.heading, 0.7);
         return true;
       }
       return false;
@@ -1027,7 +1057,12 @@ export class Town implements Ground {
     me.calmIn = 6;
     // Whoever stands at the water's edge in the dry months only drinks.
     if (!this.flood && this.land.depth[i] < 0.02) return false;
-    const up = this.places.near('high', me.x, me.y, me.dice, { reach: 24, by: me.kind.walker, room: me.room, roam: 0.15 });
+    const up = this.places.near('high', me.x, me.y, me.dice, {
+      reach: 24,
+      by: me.kind.walker,
+      room: me.room,
+      roam: 0.15,
+    });
     const home = me.company.building;
     if (!up && !home) return false;
     // Whatever it was about there is over.
@@ -1047,7 +1082,8 @@ export class Town implements Ground {
     let by: Being | null = null;
     for (let k = 0; k < n; k++) {
       const other = this.near[k];
-      if (other.company === me.company || (other.kind.set !== 'people' && other.kind.walker !== 'dog')) continue;
+      if (other.company === me.company || (other.kind.set !== 'people' && other.kind.walker !== 'dog'))
+        continue;
       const alarm = alarmAt(shy, other.distanceTo(me.x, me.y), me.temper.bold, {
         speed: other.speed,
         busy: other.step?.do === 'stay',

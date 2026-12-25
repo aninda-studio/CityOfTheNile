@@ -26,7 +26,9 @@ function chosen(life: TownLife, wish: ReportWish): number[] {
   const sorts = sort ? [sort] : [...new Set(companies.map((c) => c.sort.name))];
   const who: number[] = [];
   for (const name of sorts) {
-    const company = companies.find((c) => c.sort.name === name && (site === undefined || c.site === Number(site)));
+    const company = companies.find(
+      (c) => c.sort.name === name && (site === undefined || c.site === Number(site)),
+    );
     const roles = new Set<string>();
     for (const m of company?.members ?? []) {
       // One of each role is enough, unless a role was asked for.
@@ -55,7 +57,11 @@ export function report(wish: ReportWish): string {
   const out: string[] = [];
   for (const [k, diary] of diaries.entries()) {
     const me = life.town.being(chosen(life, wish)[k] ?? 0);
-    out.push(`--- ${me ? `${me.company.sort.name}/${me.company.site} ${me.role} ${me.n}` : 'somebody who has gone'}`, ...diary.lines, '');
+    out.push(
+      `--- ${me ? `${me.company.sort.name}/${me.company.site} ${me.role} ${me.n}` : 'somebody who has gone'}`,
+      ...diary.lines,
+      '',
+    );
   }
   const { beings, companies, ways } = life.town;
   out.push(

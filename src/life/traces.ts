@@ -12,7 +12,13 @@ const MOST = 160;
 /** Seconds that a mark of each sort lasts. */
 const LASTS: Readonly<Record<TraceKind, number>> = { ring: 1.6, wake: 5, splash: 0.9, dust: 2.4, print: 14 };
 /** Ground covered between two marks, in tiles. */
-const EVERY: Readonly<Record<TraceKind, number>> = { ring: 0.12, wake: 0.28, splash: 0.1, dust: 0.16, print: 0.14 };
+const EVERY: Readonly<Record<TraceKind, number>> = {
+  ring: 0.12,
+  wake: 0.28,
+  splash: 0.1,
+  dust: 0.16,
+  print: 0.14,
+};
 
 interface Kept extends Trace {
   lasts: number;
@@ -68,8 +74,16 @@ export class Traces {
     me.since += covered;
     if (me.since < EVERY[kind]) return;
     me.since = 0;
-    const size = kind === 'wake' ? me.breadth * 4 : kind === 'dust' ? 0.12 + me.length * 0.3 : kind === 'print' ? 0.03 : 0.1 + me.breadth;
-    const strength = kind === 'dust' ? Math.min(1, me.speed) : kind === 'wake' ? Math.min(1, me.speed * 4) : 0.6;
+    const size =
+      kind === 'wake'
+        ? me.breadth * 4
+        : kind === 'dust'
+          ? 0.12 + me.length * 0.3
+          : kind === 'print'
+            ? 0.03
+            : 0.1 + me.breadth;
+    const strength =
+      kind === 'dust' ? Math.min(1, me.speed) : kind === 'wake' ? Math.min(1, me.speed * 4) : 0.6;
     const back = kind === 'print' ? 0 : me.length * 0.45;
     const x = me.x - Math.cos(me.heading) * back;
     const y = me.y - Math.sin(me.heading) * back;

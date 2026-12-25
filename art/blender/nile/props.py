@@ -86,7 +86,8 @@ def kiln(x, y, r=0.17, h=0.36, m='mud', lit=True):
 
 
 def _fire():
-    """The glow of a fire: made on first use, since it shines by itself."""
+    """The glow of a fire: made on first use, since it shines by itself. Embers, not a lamp: a black crust, cracks that
+    glow red, and yellow only where the air reaches."""
     import bpy
     from . import materials
     if 'fire' not in materials._made:
@@ -96,8 +97,18 @@ def _fire():
         nt.nodes.clear()
         out = nt.nodes.new('ShaderNodeOutputMaterial')
         e = nt.nodes.new('ShaderNodeEmission')
-        e.inputs[0].default_value = (1.0, 0.32, 0.05, 1)
-        e.inputs[1].default_value = 2.4
+        place, noise, tone = nt.nodes.new('ShaderNodeNewGeometry'), nt.nodes.new('ShaderNodeTexNoise'), nt.nodes.new('ShaderNodeValToRGB')
+        noise.inputs['Scale'].default_value = 85
+        noise.inputs['Detail'].default_value = 3
+        steps = ((0.40, (0.020, 0.004, 0.002, 1)), (0.49, (0.62, 0.065, 0.010, 1)), (0.58, (1.0, 0.27, 0.035, 1)), (0.70, (1.0, 0.62, 0.20, 1)))
+        while len(tone.color_ramp.elements) < len(steps):
+            tone.color_ramp.elements.new(0.5)
+        for stop, (at, colour) in zip(tone.color_ramp.elements, steps):
+            stop.position, stop.color = at, colour
+        e.inputs[1].default_value = 2.2
+        nt.links.new(place.outputs['Position'], noise.inputs['Vector'])
+        nt.links.new(noise.outputs[0], tone.inputs[0])
+        nt.links.new(tone.outputs[0], e.inputs[0])
         nt.links.new(e.outputs[0], out.inputs[0])
         materials._made['fire'] = m
     return True

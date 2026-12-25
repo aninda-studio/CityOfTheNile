@@ -253,7 +253,10 @@ function highestAhead(s: GameState, doy: number): number {
   let most: number = K.lowWater;
   for (let k = 1; k <= 3; k++) {
     const day = doy + (AHEAD * k) / 3;
-    most = Math.max(most, day < K.daysPerYear ? riverLevel(peak, day) : riverLevel(nextPeak || peak, day - K.daysPerYear));
+    most = Math.max(
+      most,
+      day < K.daysPerYear ? riverLevel(peak, day) : riverLevel(nextPeak || peak, day - K.daysPerYear),
+    );
   }
   return most;
 }

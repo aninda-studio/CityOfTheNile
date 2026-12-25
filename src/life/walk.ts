@@ -6,8 +6,8 @@
 import type { Being } from './being';
 import { type CrowdGrid, gapBetween } from './crowd';
 import type { Ids } from './ids';
-import type { Ways } from './ways';
 import type { Land } from './land';
+import type { Ways } from './ways';
 
 /** What walking needs to know of the town. */
 export interface Ground {
@@ -59,14 +59,27 @@ export function wantedSpeed(me: Being, pace: number, heat: number): number {
  * Goes towards a point at a wanted speed. `last` says that it is to stop there. Returns the distance that is
  * left. Bodies move only the way they face: they turn, and go.
  */
-export function walkTowards(me: Being, tx: number, ty: number, want: number, last: boolean, dt: number, g: Ground, free: boolean): number {
+export function walkTowards(
+  me: Being,
+  tx: number,
+  ty: number,
+  want: number,
+  last: boolean,
+  dt: number,
+  g: Ground,
+  free: boolean,
+): number {
   const dx = tx - me.x;
   const dy = ty - me.y;
   const left = Math.hypot(dx, dy);
   const { kind } = me;
   let towards = left > 1e-4 ? Math.atan2(dy, dx) : me.heading;
   let speed = want;
-  if (last) speed = Math.min(speed, Math.max(me.pace * 0.22, left / (kind.ease * 1.25), Math.sqrt(left * kind.brake)));
+  if (last)
+    speed = Math.min(
+      speed,
+      Math.max(me.pace * 0.22, left / (kind.ease * 1.25), Math.sqrt(left * kind.brake)),
+    );
   if (me.squeeze <= 0 && !free) {
     me.lookIn -= dt;
     if (me.lookIn <= 0) {
@@ -103,7 +116,7 @@ function gather(me: Being, want: number, dt: number): void {
   const { kind } = me;
   const change = (want - me.speed) * (1 - Math.exp(-dt / kind.ease));
   const most = kind.brake * dt;
-  me.speed += change > most ? most : change < -most ? -most : change;
+  me.speed += Math.min(Math.max(change, -most), most);
   if (want === 0 && me.speed < STILL) me.speed = 0;
 }
 
@@ -299,7 +312,8 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
     if (other === me || other.door) continue;
-    if (other.speed === 0 ? me.speed === 0 && other.who > me.who : other.speed > 0 && me.speed === 0) continue;
+    if (other.speed === 0 ? me.speed === 0 && other.who > me.who : other.speed > 0 && me.speed === 0)
+      continue;
     const gap = gapBetween(me, other);
     if (gap >= 0) continue;
     const dx = me.x - other.x;

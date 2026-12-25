@@ -13,7 +13,24 @@ import { lifeOf, openTown, type TestTown, type TownName, wholeMap } from './town
 
 // ---------------------------------------------------------------- the diary
 
-const GROUND = ['a building', 'deep water', 'the shallows', 'the marsh', 'the grass', 'bare ground', 'a sown field', 'a green field', 'the ripe corn', 'the stubble', 'the sand', 'the rocks', 'the road', 'the dike', 'a dry canal', 'the trees'];
+const GROUND = [
+  'a building',
+  'deep water',
+  'the shallows',
+  'the marsh',
+  'the grass',
+  'bare ground',
+  'a sown field',
+  'a green field',
+  'the ripe corn',
+  'the stubble',
+  'the sand',
+  'the rocks',
+  'the road',
+  'the dike',
+  'a dry canal',
+  'the trees',
+];
 
 /** The words of the diary for what a step is about. */
 const ABOUT: Readonly<Record<string, string>> = {
@@ -71,14 +88,17 @@ export class Diary {
       const round = me.route.length > straight * 1.5 + 1 ? ` by a way of ${me.route.length.toFixed(0)}` : '';
       const line = this.lines[this.lines.length - 1];
       if (line === undefined) return;
-      this.lines[this.lines.length - 1] = `${line}; ${me.arrived ? 'there' : 'NOT there'} after ${took.toFixed(0)} s${round}, ${placeName(this.life, me)}`;
+      this.lines[this.lines.length - 1] =
+        `${line}; ${me.arrived ? 'there' : 'NOT there'} after ${took.toFixed(0)} s${round}, ${placeName(this.life, me)}`;
       return;
     }
     this.from = { x: me.x, y: me.y, at: town.seconds };
     const text = sentence(this.life, me, step);
     if (text === this.last) return;
     this.last = text;
-    this.lines.push(`${String(Math.round(town.seconds)).padStart(4)} s  day ${me.clock.day} ${me.clock.text}  ${text}`);
+    this.lines.push(
+      `${String(Math.round(town.seconds)).padStart(4)} s  day ${me.clock.day} ${me.clock.text}  ${text}`,
+    );
   }
 }
 
@@ -167,7 +187,15 @@ export class Checks {
       }
       if (me.step !== was.step) this.newStep(me, was);
       if (me.spins > was.spins) this.tell('no steps', me);
-      Object.assign(was, { x: me.x, y: me.y, heading: me.heading, phase: me.phase, act: me.act.name, hidden: me.hidden, seen: me.seen });
+      Object.assign(was, {
+        x: me.x,
+        y: me.y,
+        heading: me.heading,
+        phase: me.phase,
+        act: me.act.name,
+        hidden: me.hidden,
+        seen: me.seen,
+      });
       was.inside = me.door !== null;
       was.step = me.step;
       was.spins = me.spins;
@@ -177,7 +205,18 @@ export class Checks {
   private first(me: Being): Watched {
     const { x, y, heading, phase, hidden, step } = me;
     const none = { still: 0, wall: 0, deep: 0, stood: 0, through: 0, asked: 0, slid: 0, walks: [], spins: 0 };
-    return { x, y, heading, phase, hidden, seen: me.seen, step, act: me.act.name, inside: me.door !== null, ...none };
+    return {
+      x,
+      y,
+      heading,
+      phase,
+      hidden,
+      seen: me.seen,
+      step,
+      act: me.act.name,
+      inside: me.door !== null,
+      ...none,
+    };
   }
 
   private newStep(me: Being, was: Watched): void {
@@ -187,7 +226,12 @@ export class Checks {
     const { seconds } = this.life.town;
     was.walks.push({ at: seconds, x: me.x, y: me.y });
     if (was.walks.length < 4) return;
-    const [a, b, c, d] = was.walks as [Watched['walks'][0], Watched['walks'][0], Watched['walks'][0], Watched['walks'][0]];
+    const [a, b, c, d] = was.walks as [
+      Watched['walks'][0],
+      Watched['walks'][0],
+      Watched['walks'][0],
+      Watched['walks'][0],
+    ];
     was.walks.shift();
     const far = Math.hypot(a.x - b.x, a.y - b.y);
     const back = Math.hypot(a.x - c.x, a.y - c.y) < 0.4 && Math.hypot(b.x - d.x, b.y - d.y) < 0.4;
@@ -199,10 +243,12 @@ export class Checks {
     const { kind } = me;
     const moved = Math.hypot(me.x - was.x, me.y - was.y);
     const top = kind.flight?.speed ?? kind.gaits[kind.gaits.length - 1]?.speed ?? 1;
-    if (was.seen && me.seen && !was.hidden && moved > top * 1.5 * dt + 0.03) this.tell('jumping', me, `${moved.toFixed(2)} tiles at once`);
+    if (was.seen && me.seen && !was.hidden && moved > top * 1.5 * dt + 0.03)
+      this.tell('jumping', me, `${moved.toFixed(2)} tiles at once`);
     let turned = Math.abs(me.heading - was.heading) % (Math.PI * 2);
     if (turned > Math.PI) turned = Math.PI * 2 - turned;
-    if (!me.air && was.seen && !was.hidden && turned > kind.turn * 1.25 * dt + 0.02) this.tell('spinning', me, `${turned.toFixed(2)} at once`);
+    if (!me.air && was.seen && !was.hidden && turned > kind.turn * 1.25 * dt + 0.02)
+      this.tell('spinning', me, `${turned.toFixed(2)} at once`);
     if (me.air || !me.seen) return;
 
     this.feet(me, was, moved, dt);
@@ -210,9 +256,14 @@ export class Checks {
     const wall = ground === G.Closed && !me.door;
     was.wall = wall ? was.wall + dt : 0;
     if (wall && was.wall >= 0.3 && was.wall - dt < 0.3) this.tell('in a wall', me);
-    const deep = !me.door && me.actName !== "swim" && kind.walker !== 'boat' && town.land.depthAt(me.x, me.y) > kind.wades + (kind.flight ? 0.12 : 0.06);
+    const deep =
+      !me.door &&
+      me.actName !== 'swim' &&
+      kind.walker !== 'boat' &&
+      town.land.depthAt(me.x, me.y) > kind.wades + (kind.flight ? 0.12 : 0.06);
     was.deep = deep ? was.deep + dt : 0;
-    if (deep && was.deep >= 1 && was.deep - dt < 1) this.tell('in deep water', me, `${town.land.depthAt(me.x, me.y).toFixed(2)} deep`);
+    if (deep && was.deep >= 1 && was.deep - dt < 1)
+      this.tell('in deep water', me, `${town.land.depthAt(me.x, me.y).toFixed(2)} deep`);
     this.company(me, was, dt);
 
     const stays = me.step?.do === 'stay' && me.actName !== 'sleep';
@@ -252,10 +303,12 @@ export class Checks {
     }
     const stands = other !== null && least < -0.03 && me.speed === 0 && other.speed === 0;
     was.stood = stands ? was.stood + dt : 0;
-    if (stands && was.stood >= 3 && was.stood - dt < 3) this.tell('standing in another', me, `with #${other?.who} ${other?.role}, ${(-least).toFixed(2)}`);
+    if (stands && was.stood >= 3 && was.stood - dt < 3)
+      this.tell('standing in another', me, `with #${other?.who} ${other?.role}, ${(-least).toFixed(2)}`);
     const walks = other !== null && least < -0.04 && me.speed > 0;
     was.through = walks ? was.through + dt : 0;
-    if (walks && was.through >= 1.5 && was.through - dt < 1.5) this.tell('walking through another', me, `with #${other?.who} ${other?.role}, ${(-least).toFixed(2)}`);
+    if (walks && was.through >= 1.5 && was.through - dt < 1.5)
+      this.tell('walking through another', me, `with #${other?.who} ${other?.role}, ${(-least).toFixed(2)}`);
   }
 }
 

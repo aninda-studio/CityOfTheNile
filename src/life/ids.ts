@@ -117,7 +117,15 @@ export class Ids {
         const acts: Record<string, ActRef> = {};
         for (const [act, at] of Object.entries(rig?.acts ?? {})) acts[act] = actRef(act, at);
         const { box } = model;
-        this.add({ set, name, slot: this.all.length, rig: model.rig, bones: rig?.bones.length ?? 0, acts, box });
+        this.add({
+          set,
+          name,
+          slot: this.all.length,
+          rig: model.rig,
+          bones: rig?.bones.length ?? 0,
+          acts,
+          box,
+        });
       }
     }
   }
@@ -154,7 +162,8 @@ export class Ids {
   /** The act of a body; the next best when it has not been made, and whatever there is when nothing fits. */
   actOf(body: BodyRef | null, act: string): ActRef {
     if (!body) return NO_ACT;
-    for (let name: string | undefined = act; name; name = INSTEAD[name]) if (body.acts[name]) return body.acts[name];
+    for (let name: string | undefined = act; name; name = INSTEAD[name])
+      if (body.acts[name]) return body.acts[name];
     return body.acts.stand ?? Object.values(body.acts)[0] ?? NO_ACT;
   }
 

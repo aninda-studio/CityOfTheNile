@@ -121,10 +121,24 @@ const LIST: readonly Kind[] = [
   person({ name: 'woman', bodies: ['woman', 'workwoman'], pace: mps(1.2), size: [0.93, 1.02] }),
   person({ name: 'workwoman', bodies: ['workwoman', 'woman'], pace: mps(1.2), size: [0.93, 1.02] }),
   person({ name: 'elder', bodies: ['elder'], pace: mps(0.85), size: [0.93, 1.0], turn: 2.5, swims: 0 }),
-  person({ name: 'crone', bodies: ['crone', 'elder'], pace: mps(0.8), size: [0.92, 0.99], turn: 2.5, swims: 0 }),
+  person({
+    name: 'crone',
+    bodies: ['crone', 'elder'],
+    pace: mps(0.8),
+    size: [0.92, 0.99],
+    turn: 2.5,
+    swims: 0,
+  }),
   person({ name: 'boy', bodies: ['boy'], pace: mps(1.25), size: [0.9, 1.1], wades: 0.14 }),
   person({ name: 'girl', bodies: ['girl'], pace: mps(1.2), size: [0.9, 1.1], wades: 0.14 }),
-  person({ name: 'child', bodies: ['child', 'boy'], pace: mps(0.85), size: [0.85, 1.1], wades: 0.07, swims: 0 }),
+  person({
+    name: 'child',
+    bodies: ['child', 'boy'],
+    pace: mps(0.85),
+    size: [0.85, 1.1],
+    wades: 0.07,
+    swims: 0,
+  }),
 
   // Cattle [guess for the speeds]: about 1 m/s at a walk; a grazing step is slower; they trot at 2.5 to 3,
   // run at 6. They swim well, "only heads and horns out" (people-animals.md 4).
@@ -201,7 +215,15 @@ const LIST: readonly Kind[] = [
       shy: [1.3, 0.7, 0.35],
     }),
   ),
-  beast({ name: 'kid', pace: mps(1.1), turn: 3.5, length: 0.13, breadth: 0.05, wades: 0.04, shy: [1.5, 0.9, 0.4] }),
+  beast({
+    name: 'kid',
+    pace: mps(1.1),
+    turn: 3.5,
+    length: 0.13,
+    breadth: 0.05,
+    wades: 0.04,
+    shy: [1.5, 0.9, 0.4],
+  }),
   beast({
     name: 'dog',
     walker: 'dog',

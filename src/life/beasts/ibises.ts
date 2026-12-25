@@ -56,7 +56,9 @@ class Ibises extends Company {
     const y = this.place?.y ?? dice.between(0.15, 0.85) * h;
     const least = this.place ? 7 : 0;
     // In the great water they go to its edge, to what stands out of it, and to the trees.
-    const kinds: readonly What[] = this.roosting ? ['tree', 'marsh', 'high'] : ['marsh', 'shallows', 'bank', 'grass', 'high'];
+    const kinds: readonly What[] = this.roosting
+      ? ['tree', 'marsh', 'high']
+      : ['marsh', 'shallows', 'bank', 'grass', 'high'];
     for (const what of kinds) {
       const quiet = this.roosting ? 2 : QUIET;
       const spot = town.places.near(what, x, y, dice, { reach: 45, roam: 0.35, quiet, least, soon: STANDS });
@@ -79,14 +81,19 @@ class Ibises extends Company {
       // They do not rise at one stroke, and they do not settle on one spot.
       if (!me.air) yield waitFor(() => false, me.dice.between(0, 1.4), 'alert', 'alert');
       const spot = this.settleBy(me, place);
-      yield fly({ ...spot, z: this.roosting ? me.dice.between(0.55, 0.8) : 0 }, this.roosting ? 'roost' : 'fly');
+      yield fly(
+        { ...spot, z: this.roosting ? me.dice.between(0.55, 0.8) : 0 },
+        this.roosting ? 'roost' : 'fly',
+      );
     }
     while (here()) {
       if (this.roosting) {
         yield stay('sleep', me.dice.between(10, 25), 'roost', { until: () => !here() });
         continue;
       }
-      yield stay(me.dice.chance(0.12) ? 'preen' : 'probe', me.dice.between(2, 6), 'probe', { until: () => !here() });
+      yield stay(me.dice.chance(0.12) ? 'preen' : 'probe', me.dice.between(2, 6), 'probe', {
+        until: () => !here(),
+      });
       const a = me.heading + (me.dice.roll() - 0.5) * 1.8;
       const r = me.dice.between(0.15, 0.5);
       const next = { x: me.x + Math.cos(a) * r, y: me.y + Math.sin(a) * r };

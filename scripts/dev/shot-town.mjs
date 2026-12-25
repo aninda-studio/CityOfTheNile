@@ -142,7 +142,12 @@ async function look({ at, zoom, day, find, seconds }) {
     // Where most of them are, looking at the whole map once.
     const { map } = session.state();
     const { life } = living;
-    life.update(session.state(), session.ctx?.() ?? app.ctx, { x0: 0, y0: 0, x1: map.w, y1: map.h, tile: 32 }, 0);
+    life.update(
+      session.state(),
+      session.ctx?.() ?? app.ctx,
+      { x0: 0, y0: 0, x1: map.w, y1: map.h, tile: 32 },
+      0,
+    );
     const all = life.figures.slice(0, life.count).filter((f) => f.body.set === find);
     const near = (a) => all.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 5).length;
     const best = all.map((a) => [near(a), a.x, a.y]).sort((a, b) => b[0] - a[0])[0];

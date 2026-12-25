@@ -74,7 +74,7 @@ export class Needs {
   }
 }
 
-const level = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+const level = (v: number): number => Math.min(Math.max(v, 0), 1);
 
 /** How warm an hour of the day feels against the weather of the season: cool at dawn, hottest from 13 to 16. */
 export function heatAt(heat: number, hour: number): number {

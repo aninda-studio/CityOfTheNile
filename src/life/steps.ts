@@ -108,7 +108,12 @@ export function goInto(building: Building, why: string, pace = 1): Go {
 }
 
 /** Does something on the spot for so many seconds of the town's time. An hour of its day is about ten. */
-export function stay(act: string, seconds: number, why = act, more: { face?: number; until?: () => boolean } = {}): Stay {
+export function stay(
+  act: string,
+  seconds: number,
+  why = act,
+  more: { face?: number; until?: () => boolean } = {},
+): Stay {
   return { do: 'stay', why, act, seconds, hour: -1, until: more.until ?? null, face: more.face ?? null };
 }
 

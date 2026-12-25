@@ -166,7 +166,8 @@ class Household extends Company {
         const next = { x: me.x + Math.cos(along) * 0.3, y: me.y + Math.sin(along) * 0.3 };
         const g = this.town.places;
         const i = this.town.land.tile(next.x, next.y);
-        if (i < 0 || !FIELD_WORK.some(([what]) => g.fits(what, i)) || this.town.taken(next.x, next.y, 0.1)) break;
+        if (i < 0 || !FIELD_WORK.some(([what]) => g.fits(what, i)) || this.town.taken(next.x, next.y, 0.1))
+          break;
         yield go(next, act, { pace: 0.5 });
       }
     }
@@ -196,7 +197,8 @@ class Household extends Company {
     if (shade) {
       yield go(shade, 'shade', { near: 0.15 });
       yield stay('eat', me.dice.between(4, 8), 'eat');
-      while (me.hour < until) yield stay(me.dice.chance(0.6) ? 'squat' : 'sleep', me.dice.between(6, 14), 'shade');
+      while (me.hour < until)
+        yield stay(me.dice.chance(0.6) ? 'squat' : 'sleep', me.dice.between(6, 14), 'shade');
       return;
     }
     if (near) yield* this.inside(me, home);
@@ -224,7 +226,12 @@ class Household extends Company {
   private waterFor(me: Being, home: Building): { x: number; y: number; face?: number } | null {
     const { town } = this;
     const door = town.places.door(home);
-    const bank = town.places.near('bank', door.outX, door.outY, me.dice, { reach: 30, by: 'person', room: 0.12, roam: 0.12 });
+    const bank = town.places.near('bank', door.outX, door.outY, me.dice, {
+      reach: 30,
+      by: 'person',
+      room: 0.12,
+      roam: 0.12,
+    });
     let least = bank ? Math.hypot(bank.x - door.outX, bank.y - door.outY) : 45;
     let well: Building | undefined;
     for (const b of town.buildings('well')) {
@@ -250,7 +257,11 @@ class Household extends Company {
       yield stay(me.hidden ? 'grind' : 'sit', me.dice.between(15, 35), 'house');
       return;
     }
-    yield* this.beforeTheDoor(me, home, me.role === 'old' ? ['sit', 'squat', 'talk'] : ['spin', 'sit', 'sieve']);
+    yield* this.beforeTheDoor(
+      me,
+      home,
+      me.role === 'old' ? ['sit', 'squat', 'talk'] : ['spin', 'sit', 'sieve'],
+    );
   }
 
   private *play(me: Being, home: Building): Row {
@@ -281,7 +292,9 @@ class Household extends Company {
     const { town } = this;
     const door = town.places.door(home);
     const hot = town.heatFor(me) > 0.3;
-    const shade = hot ? town.places.near('shade', door.outX, door.outY, me.dice, { reach: 3, by: 'person', room: 0.12 }) : null;
+    const shade = hot
+      ? town.places.near('shade', door.outX, door.outY, me.dice, { reach: 3, by: 'person', room: 0.12 })
+      : null;
     const spot = shade ?? town.spotAround(me, door.outX, door.outY, 0.8, 0.05);
     if (!spot) {
       yield* this.inside(me, home);
@@ -309,10 +322,25 @@ class Household extends Company {
 }
 
 /** Places in a picture that are for beasts. */
-const BEASTS: ReadonlySet<string> = new Set(['ox', 'cow', 'calf', 'donkey', 'goat', 'sheep', 'goose', 'duck', 'pig', 'dog']);
+const BEASTS: ReadonlySet<string> = new Set([
+  'ox',
+  'cow',
+  'calf',
+  'donkey',
+  'goat',
+  'sheep',
+  'goose',
+  'duck',
+  'pig',
+  'dog',
+]);
 
 export const HOUSEHOLDS: CompanyKind = {
   name: 'households',
-  sites: (town) => town.buildings('house').filter((b) => b.built >= 1).map((b) => b.id),
+  sites: (town) =>
+    town
+      .buildings('house')
+      .filter((b) => b.built >= 1)
+      .map((b) => b.id),
   found: (town, site, sort) => new Household(town, site, sort),
 };

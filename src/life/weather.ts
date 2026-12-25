@@ -72,7 +72,9 @@ export function weatherOf(day: number, climate: Climate, seed: number, out: Weat
   out.heading = NORTH_WIND + sway + Math.PI * 0.95 * hot;
   out.heat = Math.max(-1, Math.min(1, (byMonth(NOON[climate], doy) - 29) / 11)) * (1 - hot) + hot;
   out.dust = hot;
-  out.mist = north ? 0.7 * winter * (1 - rain) * (scatter(seed, Math.floor(day / 14), 42) < 0.5 ? 1 : 0.3) : 0.1 * winter;
+  out.mist = north
+    ? 0.7 * winter * (1 - rain) * (scatter(seed, Math.floor(day / 14), 42) < 0.5 ? 1 : 0.3)
+    : 0.1 * winter;
   out.rain = rain;
   const clouded = (north ? 0.55 : 0.2) * winter * scatter(seed, Math.floor(day / 11), 43);
   out.cloud = Math.max(rain * 0.9, hot * 0.5, clouded);

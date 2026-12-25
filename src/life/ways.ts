@@ -153,7 +153,7 @@ export class Ways {
 
   cost(by: WayOf, x: number, y: number): number {
     const i = this.land.tile(x, y);
-    return i < 0 ? 0 : (this.table(by).cost[i]);
+    return i < 0 ? 0 : this.table(by).cost[i];
   }
 
   /** Whether one can walk from the one point to the other at all. */
@@ -241,7 +241,10 @@ export class Ways {
         this.begin(next);
       }
       // The land has changed under the search: once more from the start.
-      if (this.now && (this.searchedRev !== this.table(this.now.by).rev || this.searched !== this.table(this.now.by))) {
+      if (
+        this.now &&
+        (this.searchedRev !== this.table(this.now.by).rev || this.searched !== this.table(this.now.by))
+      ) {
         this.begin(this.now);
       }
       left = this.search(left);
@@ -289,7 +292,7 @@ export class Ways {
       if (closed && closed[i] === 1) c = 0;
       if (c !== 0 && walks && g !== G.Dike && soon[i] > TOO_DEEP) c += RISING;
       if (c !== 0 && wild) c += Math.max(0, 40 - 12 * quiet[i]);
-      cost[i] = c > 255 ? 255 : c;
+      cost[i] = Math.min(c, 255);
     }
   }
 
@@ -304,19 +307,25 @@ export class Ways {
     const { queue } = this;
     region.fill(0);
     let number = 0;
+    let end = 0;
+    /** Counts a tile to the piece in hand, unless nobody can walk on it or it is counted already. */
+    const take = (i: number): void => {
+      if (cost[i] === 0 || region[i] !== 0) return;
+      region[i] = number;
+      queue[end++] = i;
+    };
     for (let first = 0; first < n; first++) {
       if (cost[first] === 0 || region[first] !== 0) continue;
       number++;
-      let end = 0;
-      queue[end++] = first;
-      region[first] = number;
+      end = 0;
+      take(first);
       for (let k = 0; k < end; k++) {
         const i = queue[k];
         const x = i % w;
-        if (x > 0 && cost[i - 1] !== 0 && region[i - 1] === 0) region[(queue[end++] = i - 1)] = number;
-        if (x < w - 1 && cost[i + 1] !== 0 && region[i + 1] === 0) region[(queue[end++] = i + 1)] = number;
-        if (i >= w && cost[i - w] !== 0 && region[i - w] === 0) region[(queue[end++] = i - w)] = number;
-        if (i < n - w && cost[i + w] !== 0 && region[i + w] === 0) region[(queue[end++] = i + w)] = number;
+        if (x > 0) take(i - 1);
+        if (x < w - 1) take(i + 1);
+        if (i >= w) take(i - w);
+        if (i < n - w) take(i + w);
       }
     }
   }
@@ -528,7 +537,8 @@ export class Ways {
     }
     route.add(whole ? route.x1 : midX(0), whole ? route.y1 : midY(0));
     const { soon, ground } = this.land;
-    for (let j = 0; j < n - 1 && !route.wet; j++) route.wet = soon[trail[j]] > TOO_DEEP && ground[trail[j]] !== G.Dike;
+    for (let j = 0; j < n - 1 && !route.wet; j++)
+      route.wet = soon[trail[j]] > TOO_DEEP && ground[trail[j]] !== G.Dike;
     route.length += Math.hypot(route.xs[0] - route.x0, route.ys[0] - route.y0);
     this.finish(route, whole);
   }

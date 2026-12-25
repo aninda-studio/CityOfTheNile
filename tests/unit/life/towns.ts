@@ -38,7 +38,13 @@ export const lifeOf = (companies?: readonly CompanyKind[]): TownLife =>
   new TownLife(companies ? { ids: standIns(), companies } : { ids: standIns() });
 
 /** Sets a finished, staffed building on the map without asking the rules. */
-export function setBuilding(t: TestTown, type: BuildingId, x: number, y: number, more: Partial<Building> = {}): Building {
+export function setBuilding(
+  t: TestTown,
+  type: BuildingId,
+  x: number,
+  y: number,
+  more: Partial<Building> = {},
+): Building {
   const { state, ctx } = t;
   const { w, h, jobs } = ctx.content.buildings[type];
   const b: Building = {
@@ -60,7 +66,8 @@ export function setBuilding(t: TestTown, type: BuildingId, x: number, y: number,
     ...more,
   };
   state.buildings.push(b);
-  for (let ty = y; ty < y + h; ty++) for (let tx = x; tx < x + w; tx++) state.map.bld[ty * state.map.w + tx] = b.id;
+  for (let ty = y; ty < y + h; ty++)
+    for (let tx = x; tx < x + w; tx++) state.map.bld[ty * state.map.w + tx] = b.id;
   state.map.rev++;
   return b;
 }

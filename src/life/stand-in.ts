@@ -9,8 +9,39 @@ import { Ids } from './ids';
 /** Acts that move, with the ground covered by one cycle in tiles; and acts on the spot, with their length in ms. */
 type Moves = Readonly<Record<string, number>>;
 
-const PERSON_MOVES: Moves = { stroll: 0.22, walk: 0.28, run: 0.55, head: 0.24, shoulder: 0.25, hands: 0.25, lead: 0.26, drive: 0.27, wade: 0.22, swim: 0.3 };
-const PERSON_STAYS = ['stand', 'talk', 'squat', 'sit', 'sleep', 'drink', 'eat', 'scoop', 'hoe', 'reap', 'sow', 'lift', 'lean', 'spin', 'grind', 'play', 'watch', 'alert', 'cut'];
+const PERSON_MOVES: Moves = {
+  stroll: 0.22,
+  walk: 0.28,
+  run: 0.55,
+  head: 0.24,
+  shoulder: 0.25,
+  hands: 0.25,
+  lead: 0.26,
+  drive: 0.27,
+  wade: 0.22,
+  swim: 0.3,
+};
+const PERSON_STAYS = [
+  'stand',
+  'talk',
+  'squat',
+  'sit',
+  'sleep',
+  'drink',
+  'eat',
+  'scoop',
+  'hoe',
+  'reap',
+  'sow',
+  'lift',
+  'lean',
+  'spin',
+  'grind',
+  'play',
+  'watch',
+  'alert',
+  'cut',
+];
 const CATTLE_MOVES: Moves = { walk: 0.36, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
 const BEAST_STAYS = ['stand', 'lie', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];
 const SMALL_MOVES: Moves = { walk: 0.2, trot: 0.34, run: 0.7 };
@@ -39,7 +70,17 @@ const model = (rigName: string, box: readonly [number, number, number]): ModelEn
 });
 
 function set(rigs: Record<string, RigEntry>, models: Record<string, ModelEntry>): SetEntry {
-  return { file: '', mark: '', reach: 2, points: [0, 1], indices: [0, 3], poses: [0, 1], colours: [], rigs, models };
+  return {
+    file: '',
+    mark: '',
+    reach: 2,
+    points: [0, 1],
+    indices: [0, 3],
+    poses: [0, 1],
+    colours: [],
+    rigs,
+    models,
+  };
 }
 
 const grown = (tall: number): ModelEntry => model('adult', [0.09, 0.13, tall]);

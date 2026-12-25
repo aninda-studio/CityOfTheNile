@@ -12,7 +12,14 @@ export const FIELDS = 0;
 
 /** Whose work it was, where the research says (docs/research/egypt/06): women baked, wove and ran the market. */
 const WOMENS_WORK: ReadonlySet<BuildingId> = new Set(['bakery', 'weaver', 'market']);
-const MENS_WORK: ReadonlySet<BuildingId> = new Set(['quarry', 'woodcutter', 'huntersCamp', 'coppersmith', 'scribes', 'temple']);
+const MENS_WORK: ReadonlySet<BuildingId> = new Set([
+  'quarry',
+  'woodcutter',
+  'huntersCamp',
+  'coppersmith',
+  'scribes',
+  'temple',
+]);
 /** Tiles that somebody is taken to live farther off when the work is not usual for them. */
 const UNUSUAL = 40;
 /** Tiles by which a place that one cannot walk to seems farther. */
