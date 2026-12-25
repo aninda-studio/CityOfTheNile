@@ -33,15 +33,27 @@ describe('the notices for the work of others', () => {
   });
 
   it('come with the text of each licence', () => {
-    expect(NOTICES).toContain('| MIT');
-    expect(NOTICES).toContain('| Apache 2.0');
-    for (const licence of ['GPL-3.0-or-later', 'CC-BY-SA-4.0', 'MIT', 'Apache-2.0']) {
+    const others = {
+      MIT: 'MIT',
+      'Apache 2.0': 'Apache-2.0',
+      'zlib/libpng': 'Zlib',
+      'LGPL 2.1 or later': 'LGPL-2.1-or-later',
+    };
+    for (const name of Object.keys(others)) expect(NOTICES).toContain(`| ${name}`);
+    for (const licence of ['GPL-3.0-or-later', 'CC-BY-SA-4.0', ...Object.values(others)]) {
       expect(existsSync(join(ROOT, 'LICENSES', `${licence}.txt`)), licence).toBe(true);
     }
     // A row with a licence that is not among them needs its text here first.
     const licences = NOTICES.split('\n')
       .filter((line) => line.startsWith('| ['))
       .map((line) => line.split('|').at(-2)?.trim() ?? '');
-    for (const licence of licences) expect(licence).toMatch(/^(MIT|Apache 2\.0|Several, all listed)/);
+    expect(licences.length).toBeGreaterThan(10);
+    const known = [...Object.keys(others), 'Several, all listed'];
+    for (const licence of licences) {
+      expect(
+        known.some((name) => licence.startsWith(name)),
+        licence,
+      ).toBe(true);
+    }
   });
 });

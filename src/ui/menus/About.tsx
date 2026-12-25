@@ -64,6 +64,7 @@ export function About({ back }: ScreenProps) {
           <li>{t('ui.about.others.androidx')}</li>
           <li>{t('ui.about.others.kotlin')}</li>
           <li>{t('ui.about.others.electron')}</li>
+          <li>{t('ui.about.others.windows')}</li>
           <li>{t('ui.about.others.gradle')}</li>
         </ul>
       </section>

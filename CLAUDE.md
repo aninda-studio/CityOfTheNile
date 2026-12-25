@@ -18,15 +18,16 @@ GitHub runs all of them for every pull request, builds every package and starts 
 
 ## Traps
 
-- **The default branch looks like a working branch** (`dev/lucid-planck-skviuh`). Every push to it, a merge too, publishes a new public test build. Work on a branch of your own with a pull request; the owner says yes to each merge. If `CHANGELOG.md` has a section for the version in `package.json`, the merge also publishes a numbered release.
+- **The default branch looks like a working branch** (`dev/lucid-planck-skviuh`). Every push to it, a merge too, publishes a new public test build once the tests pass. Work on a branch of your own with a pull request; the owner says yes to each merge. If `CHANGELOG.md` has a section for the version in `package.json`, the merge also publishes a numbered release.
 - **The browser and desktop tests read `dist/`.** Without a new `npm run build` they test the old code.
 - **`[skip ci]` in a commit message switches off everything**, the pictures too. A green mark can therefore be many commits older than the code. Never put it on the last commit of a piece of work, nor on a change to `art/blender/ORDER`, which orders new pictures.
 - **Pushes to `claude/...` are checked through their pull request only.** Without a pull request nothing runs.
+- **A passed self-test says nothing about the screen.** It once passed on the Android emulator in front of an empty map. `scripts/ci/map-seen.mjs` now looks at the kept pictures; look at them yourself, too (`emulator-results`, `desktop-results-*`).
 - **GitHub's machines have no graphics chip**, and most cloud machines have none either. The map is then drawn by the processor and one picture can take a second. Tests wait for the thing itself (`openPlay`, `atRest` and `playOn` in `tests/e2e/helpers.ts`), never for a fixed time.
 - **`src/art/pictures.json` is written by the picture maker** and fails the style check until `npm run format` has run.
 - **Electron does not start as root**, so the desktop tests fail in a root shell. GitHub runs them properly.
 - **electron-builder signs nothing in a pull request** unless `CSC_FOR_PULL_REQUEST` is set, not even "ad hoc", and a Mac refuses an unsigned program. The workflow sets it.
-- **A new library** has to be named in `THIRD-PARTY-NOTICES.md` and on the About screen; two tests ask for it. For Android, `android/gradle/verification-metadata.xml` needs its checksum as well (how: `libs.versions.toml`).
+- **A new library, typeface or other work by someone else** has to be named in `THIRD-PARTY-NOTICES.md` and on the About screen. Two tests ask for libraries; for anything else nothing will remind you. For Android, `android/gradle/verification-metadata.xml` needs its checksum as well (how: `libs.versions.toml`).
 
 ## Rules
 

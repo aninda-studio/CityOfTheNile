@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Installs the debug APK on the running emulator, starts the game in self-test mode and
 # checks the verdict the game prints to the Android log, and that the screen shows the map.
+# Then it starts the APK for players, the second argument, and waits for the title screen.
 # Screenshots and the log are written to ./emulator-artifacts for upload.
 set -uo pipefail
 
 APK="${1:-android/app/build/outputs/apk/debug/app-debug.apk}"
-PKG="io.github.anindastudio.civilizationofthenile.debug"
+PLAYERS_APK="${2:-}"
+PLAYERS_PKG="io.github.anindastudio.civilizationofthenile"
+PKG="$PLAYERS_PKG.debug"
 ACTIVITY="io.github.anindastudio.civilizationofthenile.MainActivity"
 OUT="emulator-artifacts"
 mkdir -p "$OUT"
@@ -56,5 +59,29 @@ else
   echo "::error::Self-test failed on the emulator: $verdict"
   tail -60 "$OUT/game-log.txt"
   status=1
+fi
+
+# The app for players is packed in another way (shrunk, and closed to the self-test), so it has to show
+# for itself that it starts: its words have to appear on the screen.
+if [ -n "$PLAYERS_APK" ]; then
+  adb shell am force-stop "$PKG" || true
+  adb logcat -c || true
+  started=""
+  if adb install -r "$PLAYERS_APK" && adb shell am start -W -n "$PLAYERS_PKG/$ACTIVITY"; then
+    for i in $(seq 1 30); do
+      sleep 2
+      adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
+      if adb exec-out cat /sdcard/screen.xml 2>/dev/null | grep -q "About and sources"; then started=yes; break; fi
+    done
+  fi
+  adb exec-out screencap -p > "$OUT/players-app.png" || true
+  adb logcat -d > "$OUT/players-app-logcat.txt" || true
+  if [ -z "$started" ] || grep -q "FATAL EXCEPTION" "$OUT/players-app-logcat.txt"; then
+    echo "::error::The app for players did not reach its title screen"
+    tail -40 "$OUT/players-app-logcat.txt"
+    status=1
+  else
+    echo "The app for players starts and shows its title screen."
+  fi
 fi
 exit $status

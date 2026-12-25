@@ -616,6 +616,7 @@ test('about and sources: the project, the licences, the notes on the history and
   await expect(others).toContainText('MIT licence');
   await expect(others).toContainText('AndroidX');
   await expect(others).toContainText('Apache licence 2.0');
+  await expect(others).toContainText('GNU Lesser General Public License');
   // Every library that the build packed is named here and in the notices that travel with the game.
   const read = async (file: string) => {
     const answer = await page.request.get(new URL(file, page.url()).href);

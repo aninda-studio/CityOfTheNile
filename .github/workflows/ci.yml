@@ -404,7 +404,7 @@ jobs:
           ram-size: 3072M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -camera-back none
-          script: bash scripts/ci/emulator-smoke.sh "$(ls apk/*-debug.apk | head -n 1)"
+          script: bash scripts/ci/emulator-smoke.sh "$(ls apk/*-debug.apk | head -n 1)" "$(ls apk/*.apk | grep -v -- -debug.apk | head -n 1)"
 
       - name: Keep emulator screenshots and logs
         if: always()
