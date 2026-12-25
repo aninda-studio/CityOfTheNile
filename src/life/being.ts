@@ -13,6 +13,7 @@ import { Dice, lean, scatter, seedOf } from './scatter';
 import type { Row, Step } from './steps';
 import type { ActRef, BodyRef } from './types';
 import { Route } from './ways';
+import type { Why } from './whys';
 
 /** What stays the same in somebody all their life: 0 to 1 each, 0.5 for the ordinary. */
 export interface Temper {
@@ -82,6 +83,9 @@ export class Being {
   // --- what it is about
   readonly rows: Going[] = [];
   step: Step | null = null;
+  /** Why it does what it does, also between two steps; and whether its step takes it to somewhere else. */
+  why: Why = 'stand';
+  underWay = false;
   /** Seconds since the step began, and the hour of its clock at which it ends (days counted in), if it has one. */
   stepTime = 0;
   stepHour = 0;

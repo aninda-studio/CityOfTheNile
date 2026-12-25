@@ -201,6 +201,9 @@ const HABITS: readonly AirHabit[] = [
   },
 ];
 
+/** Those whose hunt begins from a seat. */
+const NEEDS_A_SEAT: ReadonlySet<AirManner> = new Set(['fish', 'sally', 'fruit']);
+
 class Fliers extends Company {
   /** The place over which they are, and how often that has changed. */
   place: Spot | null = null;
@@ -295,7 +298,8 @@ class Fliers extends Company {
       yield fly({ ...spot, z }, why);
       return;
     }
-    // Nothing to sit on far and wide: it stays in the air.
+    // Nothing to sit on far and wide: it stays in the air. Only for the night, or beside the water, does it look on.
+    if (why === 'sit' && !NEEDS_A_SEAT.has(habit.manner)) return;
     yield soar({ x: place.x, y: place.y, z: habit.high }, 8, why, { radius: habit.wide });
   }
 
@@ -337,6 +341,7 @@ class Fliers extends Company {
         }
       } else if (me.dice.chance(0.3)) {
         yield* this.settles(me, 9, 'sit');
+        if (me.air) continue;
         yield stay('alert', me.dice.between(6, 15), 'watch', { until });
         yield stay('preen', me.dice.between(4, 9), 'preen', { until });
       }
@@ -365,7 +370,7 @@ class Fliers extends Company {
         yield stay('peck', dice.between(2, 5), 'eat', { until });
         if (dice.chance(0.5)) {
           yield* this.settles(me, 8, 'sit');
-          yield stay('alert', dice.between(8, 20), 'watch', { until });
+          if (!me.air) yield stay('alert', dice.between(8, 20), 'watch', { until });
         }
       }
     }
@@ -384,7 +389,7 @@ class Fliers extends Company {
       });
       if (!same() || habit.kind !== 'swallow' || !me.dice.chance(0.2)) continue;
       yield* this.settles(me, 7, 'sit');
-      yield stay('preen', me.dice.between(4, 10), 'preen', { until });
+      if (!me.air) yield stay('preen', me.dice.between(4, 10), 'preen', { until });
     }
   }
 

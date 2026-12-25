@@ -481,7 +481,7 @@ export class Herd extends Company {
       // Its mother is in the pen: it looks for the gate, not for her behind the wall.
       (stage === 'pen' && !!mother?.door);
     if (mother) {
-      yield waitFor(() => !same() || setsOut(mother), 40, calm(me), 'gate');
+      yield waitFor(() => !same() || setsOut(mother), 40, calm(me), 'mother');
       const side = me.seed % 2 === 0 ? 0.2 : -0.2;
       // At her side on the road, at her tail where there is room for one only; and where she stands it stands.
       while (!there() && !mother.leaving && !mother.gone) {
@@ -504,7 +504,7 @@ export class Herd extends Company {
       yield go({ x: gate.outX, y: gate.outY }, stage, { near: 0.45 });
       yield* this.gathersOutside(me, place, same);
       if (!same()) return;
-    } else if (calm(me) !== 'stand') yield waitFor(() => !same(), (1 - me.temper.bold) * 3, calm(me), 'gate');
+    } else if (calm(me) !== 'stand') yield waitFor(() => !same(), (1 - me.temper.bold) * 3, calm(me), 'rest');
     if (me.role === 'goat') yield* this.browsingAlong(me, place, same);
     else if (me.role === 'sheep') {
       // One lump: it starts, turns and stops as one body.
@@ -599,8 +599,8 @@ export class Herd extends Company {
     const { x, y } = this.further(GATHERS) ?? place;
     const spot = this.town.spotAround(me, x, y, GATHERS * 0.75, 0.04);
     if (spot) yield go(spot, this.stage, { near: 0.15 });
-    yield waitFor(() => !same() || !inside(), 40, me.dice.chance(0.4) ? 'graze' : 'stand', 'gate');
-    yield waitFor(() => !same(), (1 - me.temper.bold) * 2, 'stand', 'gate');
+    yield waitFor(() => !same() || !inside(), 40, me.dice.chance(0.4) ? 'graze' : 'stand', 'gather');
+    yield waitFor(() => !same(), (1 - me.temper.bold) * 2, 'stand', 'gather');
   }
 
   /** Goats are no soldiers: they spread out and stop at every bush. */
@@ -747,7 +747,7 @@ export class Herd extends Company {
     const wait = town.spotAround(me, place.x, place.y, 2.2);
     if (!bank) {
       if (wait) yield go(wait, 'water', { near: 0.2 });
-      yield stay('stand', 6, 'wait', { until: () => !same() });
+      yield stay('stand', 6, 'water', { until: () => !same() });
       return;
     }
     yield go(bank, 'water', { near: 0.12 });

@@ -25,9 +25,6 @@ const RANKS = 64;
 /** Beasts and birds are never more than this share of them, so that no flock crowds out the town: 220 of 600. */
 const BEASTS = 0.367;
 
-/** So many tiles from its goal somebody is on the way to it; nearer than that it only shifts its place. */
-const UNDER_WAY = 1;
-
 const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, acts: {}, box: [0, 0, 0] };
 
 export interface LifeParts {
@@ -169,7 +166,7 @@ export class TownLife implements Life {
       kind: kind.name,
       title: { key: `life.kind.${kind.name}` },
       lines: [],
-      why: me.step?.why ?? 'stand',
+      why: me.why,
       act: seenAt(me),
       ...me.company.card(me),
     };
@@ -184,11 +181,8 @@ export class TownLife implements Life {
 /** The act that somebody is about, also while they still sit down to it; `going` on the way to somewhere else. */
 function seenAt(me: Being): string {
   const { step } = me;
-  if (!step) return me.actName;
-  if (step.do === 'follow') return 'going';
-  if (step.do === 'go' || step.do === 'fly')
-    return me.distanceTo(step.x, step.y) > UNDER_WAY ? 'going' : me.actName;
-  return step.do === 'soar' ? me.actName : step.act;
+  if (me.underWay) return 'going';
+  return step && 'act' in step ? step.act : me.actName;
 }
 
 function newFigure(): Figure {

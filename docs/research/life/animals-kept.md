@@ -256,9 +256,9 @@ All opened on 25 December 2026. "PubMed" = the abstract or the full text was rea
 4. P. E. Newberry, *Beni Hasan* II, London, 1894. https://archive.org/details/beni-hasan-v.-2. Tomb publication, plates.
 5. The Metropolitan Museum of Art, New York, object pages, https://www.metmuseum.org/art/collection/search/ with the number: a 544626 gathering honey, tomb of Rekhmire · b 544569 the black dog "Ebony" · c 544570 a white bitch under the chair · d 544612 hounds from Nubia · e 544613 a monkey on a giraffe · f 544557 a dog and a hyena · g 545114 cattle, branding · i 544542 donkeys and a plough team · j 544551 a ram · l 544616 two horses · m 577371 a man with a gazelle. Museum collection pages.
 6. N. de G. Davies, *The Mastaba of Ptahhetep and Akhethetep at Saqqareh* I–II, London, 1900–1901. https://archive.org/details/mastabaptahhete01davigoog and https://archive.org/details/mastabaofptahhet09davi. Tomb publication, plates. "Pl. XXI" is in part I.
-7. N. Leary, paper on cattle in tomb pictures, *Arts* 10 (1), 13, 2021. https://www.mdpi.com/2076-0752/10/1/13. Peer-reviewed paper.
+7. N. Leary, "Fit for the Job: Proportion and the Portrayal of Cattle in Egyptian Old and Middle Kingdom Elite Tomb Imagery", *Arts* 10 (1), 13, 2021. https://www.mdpi.com/2076-0752/10/1/13. Peer-reviewed paper.
 8. V. Linseele and others, *PLoS ONE* 9 (10), e108517, 2014. https://escholarship.org/uc/item/76t2b2zs. Peer-reviewed bone report.
-9. L. Bertini, doctoral thesis on the bones of pigs, sheep and goats, Durham University, 2011. https://etheses.durham.ac.uk/id/eprint/1388/. Doctoral thesis, bones.
+9. L. C. Bertini, "Changes in Suid and Caprine Husbandry Practices Throughout Dynastic Egypt Using Linear Enamel Hypoplasia (LEH)", doctoral thesis, Durham University, 2011. https://etheses.durham.ac.uk/id/eprint/1388/. Doctoral thesis, bones.
 10. R. Cappers, paper on plants and fodder, *Palaeohistoria* 47/48. https://ugp.rug.nl/Palaeohistoria/article/download/25146/22600/29292. Peer-reviewed paper.
 11. C. Malleson, "Chaff, Dung, and Wood", *Ägypten und Levante* 30, 2020, 179–202. https://www.jstor.org/stable/10.2307/27045085. Peer-reviewed paper.
 12. C. Malleson, "Cereals", *UCLA Encyclopedia of Egyptology*, 2026. https://escholarship.org/uc/item/9430w91s. Peer-reviewed encyclopaedia.
@@ -284,7 +284,7 @@ All opened on 25 December 2026. "PubMed" = the abstract or the full text was rea
 32. Mirkiani and others, gait of small pigs, 2022. https://doi.org/10.1088/1741-2552/ac55ac. Peer-reviewed paper.
 33. Loscher and others, nodding of hoofed animals, *Proceedings of the Royal Society B*, 2016. https://doi.org/10.1098/rspb.2016.1908. PubMed, peer-reviewed paper.
 34. Free-ranging dogs in West Bengal: a Banerjee and Bhadra 2022, https://arxiv.org/abs/1912.00791 · b Biswas and others, https://arxiv.org/abs/2309.09056 · c Sen Majumder and others, https://arxiv.org/abs/1304.4673 · d Nandi and others 2026, https://arxiv.org/abs/2611.39766. Field studies, Modern.
-35. W. Van Neer and others, cats of Hierakonpolis, *Journal of Archaeological Science*, 2014. https://doi.org/10.1016/j.jas.2014.02.014. Peer-reviewed bone report, abstract.
+35. W. Van Neer, V. Linseele, R. Friedman and B. De Cupere, "More evidence for cat taming at the Predynastic elite cemetery of Hierakonpolis (Upper Egypt)", *Journal of Archaeological Science* 45, 2014. https://doi.org/10.1016/j.jas.2014.02.014. Peer-reviewed bone report, abstract.
 36. W. Van Neer and others, baboons, *PLoS ONE*, 2023. https://doi.org/10.1371/journal.pone.0294934. Peer-reviewed bone report.
 37. A. Erman, *Life in Ancient Egypt*, London, 1894. https://archive.org/details/lifeinancientegy00ermauoft. Scholarly book, old.
 38. F. Ll. Griffith, *Hieratic Papyri from Kahun and Gurob*, London, 1898. https://archive.org/details/the-petrie-papyri.-hieratic-papyri-from-kahun-and-gurob-principally-of-the-middle-kingdom-text. Ancient texts, translated.

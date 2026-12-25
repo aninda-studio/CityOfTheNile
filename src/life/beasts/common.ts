@@ -116,7 +116,7 @@ export function* inFile(
     if (whom.leaving || whom.gone) return;
     if (!setsOut(whom)) {
       // The one before it has stopped, and so does it. When that lasts it goes on by itself.
-      yield waitFor(() => there() || setsOut(whom), 4, 'stand', 'gate');
+      yield waitFor(() => there() || setsOut(whom), 4);
       if (!setsOut(whom)) return;
       continue;
     }

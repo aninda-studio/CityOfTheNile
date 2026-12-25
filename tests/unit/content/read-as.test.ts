@@ -340,6 +340,13 @@ function textsOfM1(): [string, string][] {
     for (const cost of option.cost) say(`good.${cost.good}`);
   }
   for (const row of stockView(state, ctx).rows) say(`good.${row.good}`);
+  // The card of a living being: what it is doing, what is particular about it, whose it is and where. Nobody lays
+  // or moulds bricks here, and the notes on the kinds tell of all ages: they give the year.
+  const places = buildings.map((id) => `life.place.${id}`);
+  for (const key of Object.keys(TEXT_EN)) {
+    if (/^life\.(doing|temper|age|house)\./.test(key) && !/work\.(lay|mould)$/.test(key)) say(key);
+    if (/^life\.line\./.test(key)) for (const place of places) say(key, { place });
+  }
   // Every alert, line of advice, log entry and panel text, whichever of them the mission meets.
   for (const key of Object.keys(TEXT_EN)) {
     if (/^(alert|line|log|panel|goal)\./.test(key)) say(key);

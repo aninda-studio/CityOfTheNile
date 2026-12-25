@@ -118,7 +118,7 @@ function degree(me: Being, trait: Trait): number {
 }
 
 /** The most marked of those traits that have a word and pass the test. */
-function strongest(me: Being, traits: Traits, passes: (trait: Trait) => boolean): Words[] {
+function strongest(me: Being, traits: Traits, passes: (trait: Trait) => boolean, ending = ''): Words[] {
   let word = '';
   let most = 0;
   for (const [trait, name] of Object.entries(traits) as [Trait, string][]) {
@@ -127,16 +127,20 @@ function strongest(me: Being, traits: Traits, passes: (trait: Trait) => boolean)
     most = much;
     word = name;
   }
-  return word ? [{ key: `life.temper.${word}` }] : [];
+  return word ? [{ key: `life.temper.${word}${ending}` }] : [];
 }
 
 /** One sentence on somebody who is unlike most of its kind; nothing about the others. */
 export const temperOf = (me: Being, traits: Traits): Words[] =>
   strongest(me, traits, (trait) => degree(me, trait) > MARKED);
 
-/** Among several it is said of the one that is the boldest of them, the shyest, the quickest, the slowest. */
+/**
+ * Among several it is said of the one that is the boldest of them, the shyest, the quickest, the slowest; and
+ * where there are only two, in the words for two (`life.temper.<word>.two`).
+ */
 export function temperAmong(me: Being, all: readonly Being[], traits: Traits): Words[] {
   const others = all.filter((m) => m !== me && !m.leaving);
   if (others.length === 0) return traits.shy ? temperOf(me, OF_ONE_ALONE) : [];
-  return strongest(me, traits, (trait) => others.every((m) => degree(m, trait) < degree(me, trait)));
+  const most = (trait: Trait): boolean => others.every((m) => degree(m, trait) < degree(me, trait));
+  return strongest(me, traits, most, others.length === 1 ? '.two' : '');
 }

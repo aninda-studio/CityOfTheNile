@@ -143,6 +143,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.away.sandgrouse': 'Back to the desert. It only came to drink.',
 
   'life.doing.back': "Rides on the beast's back, where the view is better.",
+  'life.doing.back.going': "Off to a seat on a beast's back.",
 
   'life.doing.bark': 'Barking. One begins and the next takes it up.',
   'life.doing.bark.going': 'Runs out to bark at a stranger.',
@@ -161,13 +162,14 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.call.donkeys': 'Braying. The next village can hear it.',
   'life.doing.call.flock': 'Bleats, and waits for an answer.',
   'life.doing.call.going': 'Hurries to the man who claps: there will be grain.',
-  'life.doing.call.goose': 'Cackles. It needs no reason.',
+  'life.doing.call.goose.call': 'Cackles. It needs no reason.',
   'life.doing.call.hound': 'Barks at whoever pulled its tail.',
   'life.doing.call.kid': 'Calls for its mother.',
   'life.doing.call.lamb': 'Calls for its mother.',
   'life.doing.call.ox': 'Lows.',
   'life.doing.call.pigs': 'Squeals.',
   'life.doing.call.tamecrane': 'Trumpets.',
+  'life.doing.call.yard': 'Waits for the man to pour out the grain.',
 
   'life.doing.chew': 'Lies and chews over what it has eaten.',
 
@@ -250,9 +252,14 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.gate.lie': 'Lies before the gate until its man comes out.',
   'life.doing.gate.people': 'Stands by the gate and lets them pass.',
   'life.doing.gate.people.sleep': 'Asleep until the beasts grow loud.',
+  'life.doing.gate.chew': 'Chews on. It is not its turn at the gate yet.',
+  'life.doing.gate.pigs': 'Waits its turn at the door.',
+  'life.doing.gate.yard': 'Waits its turn at the door.',
   'life.doing.gate.sleep': 'Asleep until somebody opens the gate.',
 
   'life.doing.gather': 'Waits before the door until they are all there.',
+  'life.doing.gather.going': 'Out of the door, to wait there for the others.',
+  'life.doing.gather.stock': 'Waits until the others are through the gate.',
   'life.doing.glide': 'Out hunting. It takes toads most of all.',
   'life.doing.gnaw': 'Gnaws at something that is not its own.',
 
@@ -279,7 +286,9 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.high': 'Out of the water, to higher ground.',
 
   'life.doing.home': 'At home, beside the door.',
-  'life.doing.home.cat': 'Indoors, until all is quiet.',
+  'life.doing.home.baboon': 'In its yard, until somebody walks it.',
+  'life.doing.home.cat': 'Back to its own door.',
+  'life.doing.home.cat.alert': 'Indoors, until all is quiet.',
   'life.doing.home.going': 'On the way home.',
   'life.doing.home.people': 'At home.',
 
@@ -333,7 +342,9 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.play.dogs': 'Chases another dog round and round.',
   'life.doing.play.monkey': 'Cannot stay in one place for long.',
   'life.doing.play.people': 'Playing.',
-  'life.doing.play.puppy': 'Fights its brothers, not in earnest.',
+  'life.doing.play.puppy': 'Never at one thing for long.',
+  'life.doing.play.puppy.crouch': 'Flat on its belly, and about to spring at a tail.',
+  'life.doing.play.puppy.pounce': 'Springs at whatever moves. A tail will do.',
   'life.doing.play.striped': 'Chases the other young ones.',
 
   'life.doing.plunge': 'Down like a stone, after a fish.',
@@ -403,9 +414,10 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.soar': 'Rides the rising air without a wingbeat.',
   'life.doing.stab': 'Stabs at an insect.',
 
-  'life.doing.stalk': 'Wades slowly, looking for fish.',
+  'life.doing.stalk': 'Stands in the shallows and watches the water.',
   'life.doing.stalk.going': 'Wades on, one slow step after another.',
   'life.doing.stalk.heron': 'Stands and lets the fish come to it.',
+  'life.doing.stalk.walk': 'Wades slowly, looking for fish.',
 
   'life.doing.stall': 'Back to its own place.',
 
@@ -423,7 +435,9 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.stroll.baboon': 'Out for a walk with its keeper.',
 
   'life.doing.strut': 'Walks with the cattle, swaying like a goose.',
+  'life.doing.strut.stand': 'Stands among the cattle until they move on.',
   'life.doing.suck': "At its mother's milk.",
+  'life.doing.suck.sleep': 'Asleep against its mother.',
 
   'life.doing.sun': 'Lies in the sun.',
   'life.doing.sun.cobra': 'Warms itself before the hunt.',
@@ -454,8 +468,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.under.crocodile': 'Under water. It can lie there for two hours.',
   'life.doing.under.hippos': 'On the river bed. It walks there, for it does not swim.',
 
-  'life.doing.wait': 'Waits.',
-  'life.doing.wait.stock': 'Waits for a place at the water.',
+  'life.doing.wait': 'Waits for the one in front.',
 
   'life.doing.wall': 'Keeps close to whatever it can hide under.',
 
@@ -463,7 +476,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.wash.cat': 'Washes behind the ears.',
 
   'life.doing.watch': 'Head up, and looks round.',
-  'life.doing.watch.baboon': 'Sits while its keeper stands, and eyes the baskets.',
+  'life.doing.watch.baboon': 'Its keeper stands, so it sits, and misses nothing.',
   'life.doing.watch.beeeater': 'On its perch, watching the air.',
   'life.doing.watch.cat': 'Sits and sees who goes by.',
   'life.doing.watch.dogs': 'Sits and sees who goes by.',
@@ -475,6 +488,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.water': 'At the water.',
   'life.doing.water.going': 'On the way to the river to drink.',
   'life.doing.water.people.going': 'On the way to fetch water.',
+  'life.doing.water.stand': 'Waits for a place at the water.',
 
   'life.doing.yawn': 'Yawns to show its teeth. That is not tiredness.',
 
@@ -540,8 +554,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   // ---------------------------------------------------------------- whose it is, where it lives and with whom
 
   'life.line.alone': 'Alone.',
-  'life.line.baboons': 'One of a pair that belong to the governor.',
-  'life.line.baboons.man': "Walks the governor's two baboons.",
+  'life.line.baboons': 'One of a pair kept at {place}.',
+  'life.line.baboons.man': 'Walks the two baboons of {place}.',
   'life.line.band': 'One of a band of {n}.',
   'life.line.bats': 'One of {n} from the same roost.',
   'life.line.bitch': 'Has {n} puppies there.',
@@ -693,12 +707,18 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   'life.temper.bold.wild': 'Lets people come nearer than the others do.',
   'life.temper.bold.wild.one': 'Lets people come nearer than most of its kind do.',
+  'life.temper.bold.wild.two': 'The bolder of the two when people come by.',
   'life.temper.shy.wild': 'The first of them to take fright.',
   'life.temper.shy.wild.one': 'Shyer than most of its kind.',
+  'life.temper.shy.wild.two': 'The first of the two to take fright.',
   'life.temper.bold.band': 'The first to set out when they move on.',
+  'life.temper.bold.band.two': 'The first of the two to set out.',
   'life.temper.lively.flock': 'The first up when they all take wing.',
+  'life.temper.lively.flock.two': 'The first of the two on the wing.',
   'life.temper.lazy.flock': 'Usually the last to arrive.',
+  'life.temper.lazy.flock.two': 'Usually the second to arrive.',
   'life.temper.lively.wing': 'Quicker on the wing than the others.',
+  'life.temper.lively.wing.two': 'The quicker of the two on the wing.',
   'life.temper.gate.first': 'First through the gate, every morning.',
   'life.temper.gate.last': 'Last through the gate, every morning.',
   'life.temper.lively.herd': 'Often still on its feet when the others lie down.',
@@ -706,6 +726,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.temper.bold.home': 'Nothing that goes by is worth lifting its head for.',
   'life.temper.shy.home': 'Lifts its head at every step in the lane.',
   'life.temper.bold.crane': 'Starts more quarrels than any of the others.',
+  'life.temper.bold.crane.two': 'The one of the two that starts the quarrels.',
   'life.temper.bold.dog': 'Never far when somebody eats.',
   'life.temper.lively.dog': 'Seldom at home by day.',
   'life.temper.lazy.dog': 'Sleeps through most of the day.',

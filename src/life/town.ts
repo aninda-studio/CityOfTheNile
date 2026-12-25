@@ -72,6 +72,8 @@ const MARGIN = 1.5;
 const RISE = 0.78;
 /** Water that is on its way and deeper than this drives everybody off who only stands there, in tiles. */
 const WET_SOON = 0.1;
+/** Whoever has farther than this to go is on the way to somewhere else; a nearer goal is the next bite, in tiles. */
+const ELSEWHERE = 1;
 /** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
 const outside = (me: Being): number => 0.12 + me.length * 0.5;
 
@@ -702,6 +704,11 @@ export class Town implements Ground {
     me.step = step;
     me.stepTime = 0;
     me.arrived = true;
+    me.why = step.why;
+    me.underWay =
+      step.do === 'fly' ||
+      step.do === 'follow' ||
+      (step.do === 'go' && me.distanceTo(step.x, step.y) > ELSEWHERE);
     if (step.do !== 'ride') me.bearer = null;
     this.diary?.(me, step, false);
     if (step.do === 'stay') {

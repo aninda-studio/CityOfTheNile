@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Every reason that a step of a life may have. The diary counts by them, and the card of a living being says each
-// of them in a sentence (`life.doing.<why>` in src/content/text/life.en.ts, and `life.doing.<why>.<kind>` where one
-// kind does it in a way of its own). A word that is not in this list does not compile, and a word without a sentence
-// does not pass tests/unit/content/life.test.ts: so nobody is ever seen at something that the card cannot tell.
+// of them in a sentence: `life.doing.<why>` in src/content/text/life.en.ts, with sentences of their own for a kind, a
+// group of kinds or a movement (src/ui/game/being-words.ts chooses). A word that is not in this list does not
+// compile, and a word without a sentence does not pass tests/unit/content/life.test.ts: so nobody is ever seen at
+// something that the card cannot tell.
 
 /** What people do as well as beasts, and what only beasts do. */
 const OF_ALL = [

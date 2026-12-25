@@ -181,7 +181,7 @@ export class Baboons extends Company {
     return within(this.clock, WALKS);
   }
 
-  /** They belong to the governor's house: from there they come, and there they go again. */
+  /** They belong to the great house of the town: from there they come, and there they go again. */
   private get house(): Building | undefined {
     return this.town.buildings('townCentre').find((b) => b.built >= 1) ?? this.building;
   }
@@ -277,7 +277,8 @@ export class Baboons extends Company {
   }
 
   override card(me: Being): Partial<BeingCard> {
-    return { lines: [line(me.role === 'keeper' ? 'baboons.man' : 'baboons')] };
+    const { house } = this;
+    return { lines: house ? [line(me.role === 'keeper' ? 'baboons.man' : 'baboons', placeOf(house))] : [] };
   }
 }
 

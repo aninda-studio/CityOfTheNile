@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The card of a living being, put into words. The living layer says of somebody why it does what it does, in which
+// movement it is seen, and which lines belong on its card (src/life/types.ts, BeingCard); here the sentences for
+// that are chosen from src/content/text/life.en.ts.
+import { referencesOf } from '../../content/life-notes';
+import type { BeingCard } from '../../life/types';
+import { hasText, t } from './text';
+
+/**
+ * Kinds that do a thing in the same way share a sentence: `life.doing.<why>.<group>`. Where a kind is in several
+ * groups, the first of them in this list that has words is taken: so the narrower stand first.
+ */
+export const GROUPS: Readonly<Record<string, readonly string[]>> = {
+  hippos: ['hippo', 'hippocalf'],
+  pigs: ['pig', 'piglet'],
+  dogs: ['dog', 'cur', 'hound', 'puppy'],
+  cats: ['cat', 'junglecat'],
+  young: ['calf', 'lamb', 'kid', 'foal'],
+  cattle: ['cow', 'ox', 'calf', 'aurochs'],
+  donkeys: ['donkey', 'foal'],
+  flock: ['sheep', 'goat', 'lamb', 'kid'],
+  stock: [
+    'cow',
+    'ox',
+    'calf',
+    'donkey',
+    'foal',
+    'sheep',
+    'lamb',
+    'goat',
+    'kid',
+    'horse',
+    'pen-oryx',
+    'pen-ibex',
+    'pen-gazelle',
+  ],
+  yard: ['goose', 'gosling', 'yardduck', 'tamecrane'],
+  prowlers: ['jackal', 'fox', 'hyena', 'mongoose'],
+  holed: ['rat', 'mouse', 'lizard', 'hedgehog', 'mongoose', 'monitor', 'cobra'],
+  game: [
+    'gazelle',
+    'fawn',
+    'hartebeest',
+    'oryx',
+    'ibex',
+    'barbarysheep',
+    'ostrich',
+    'aurochs',
+    'wildass',
+    'boar',
+    'striped',
+  ],
+  vultures: ['vulture', 'griffon'],
+  runners: ['lapwing', 'northlapwing', 'plover', 'wagtail', 'yellowwagtail', 'lark'],
+  nightly: ['nightheron', 'owl', 'bat', 'housebat'],
+  floaters: [
+    'duck',
+    'teal',
+    'coot',
+    'moorhen',
+    'pelican',
+    'cormorant',
+    'wildgoose',
+    'nilegoose',
+    'goose',
+    'gosling',
+    'yardduck',
+  ],
+  perched: ['kite', 'falcon', 'vulture', 'griffon', 'crow', 'raven', 'owl'],
+};
+
+/** Under which names the words for a being may stand: its kind, its groups, and its whole set (`people`). */
+function namesOf(card: Pick<BeingCard, 'set' | 'kind'>): string[] {
+  const groups = Object.keys(GROUPS).filter((group) => GROUPS[group].includes(card.kind));
+  return [card.kind, ...groups, card.set];
+}
+
+/**
+ * The key of the sentence that says what it is doing and why. What a kind does in this very movement goes before
+ * what everybody does in it (`life.doing.graze.sheep.going`, `life.doing.graze.going`), and that before what the
+ * kind does for this reason whatever the movement (`life.doing.graze.sheep`, `life.doing.graze`).
+ */
+export function doingKey(card: Pick<BeingCard, 'set' | 'kind' | 'why' | 'act'>): string {
+  const plain = `life.doing.${card.why}`;
+  const names = namesOf(card);
+  const tries = [
+    ...names.map((name) => `${plain}.${name}.${card.act}`),
+    `${plain}.${card.act}`,
+    ...names.map((name) => `${plain}.${name}`),
+  ];
+  return tries.find(hasText) ?? plain;
+}
+
+/** One thing that is known of its kind, and in small print on which works that rests; nothing for people and boats. */
+export function noteOn(kind: string): { note: string; source: string } | undefined {
+  const key = `life.note.${kind}`;
+  const works = referencesOf(kind);
+  return hasText(key) && works ? { note: t(key), source: t('life.source', { works }) } : undefined;
+}
+
+/** What stands on the card, sentence by sentence. */
+export function beingInWords(card: BeingCard): { title: string; doing: string; lines: string } {
+  return {
+    title: t(card.title.key, card.title.args),
+    doing: t(doingKey(card)),
+    lines: card.lines.map((line) => t(line.key, line.args)).join(' '),
+  };
+}
