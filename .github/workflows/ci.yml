@@ -1,7 +1,9 @@
 # Builds, tests and packages Civilization of the Nile on GitHub's hosted runners.
 #
-#   web       type-check, lint, unit and simulation tests, production build,
-#             browser tests on emulated phones (Playwright + Chromium)
+#   web       type-check, lint and production build: the one web bundle that every job below takes
+#   unit      unit tests, and whole games played by a test player
+#   browser   browser tests on emulated phones (Playwright + Chromium), shared out over four machines
+#             because without a graphics chip the map takes long to draw
 #   engines   one short game in the engines of Safari, Firefox and Chrome: start, build, save,
 #             load, play without the internet, change to a new version
 #   desktop   packs the web build into programs for Windows, macOS (both kinds of processor) and
@@ -10,7 +12,8 @@
 #             runs Android Lint and checks the package (no permissions, not debuggable)
 #   emulator  boots an open-source Android (AOSP) emulator, installs the APK,
 #             runs the game's built-in self-test and keeps screenshots
-#   preview   publishes the newest build of the default branch as a pre-release
+#   preview   publishes the newest build of the default branch as a pre-release, once the first three
+#             jobs and the Android build have passed
 #   release   publishes a numbered release when CHANGELOG.md has a section for the version in
 #             package.json and that version has not been published before
 #   pages     publishes the playable web build to GitHub Pages (if Pages is enabled;
@@ -36,9 +39,9 @@ concurrency:
 
 jobs:
   web:
-    name: Web build and tests
+    name: Web build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
@@ -56,17 +59,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Unit and simulation tests
-        run: npm test
-
       - name: Build the web bundle
         run: npm run build
-
-      - name: Install Chromium for browser tests
-        run: npx playwright install --with-deps chromium
-
-      - name: Browser tests on emulated phones
-        run: npm run test:e2e
 
       - name: Keep the web bundle
         uses: actions/upload-artifact@v7
@@ -75,11 +69,63 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-      - name: Keep browser test results
+  unit:
+    name: Unit and simulation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit and simulation tests
+        run: npm test
+
+  browser:
+    name: Browser tests on emulated phones, ${{ matrix.share }} of 4
+    needs: web
+    strategy:
+      # One machine's failure must not hide what the others would have found.
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The tests play the very build that is packed and published below.
+      - name: Fetch the web bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: web-bundle
+          path: dist
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests on emulated phones
+        run: npm run test:e2e -- --shard=${{ matrix.share }}/4
+
+      - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-test-results
+          name: browser-test-results-${{ matrix.share }}
           path: |
             playwright-report/
             test-results/
@@ -363,13 +409,14 @@ jobs:
 
   preview:
     name: Publish preview build
-    needs: [web, engines, desktop, android, emulator]
+    needs: [web, unit, browser, engines, desktop, android, emulator]
     # The emulator is the slowest and least predictable job, and one system's trouble should not
     # keep the game from the others: publish even if one of these fails, and say so in the notes,
-    # as long as the Android build itself succeeded. A desktop package that failed its self-test
-    # was not kept and is not published.
+    # as long as the game's own tests have passed and the Android build itself succeeded. A desktop
+    # package that failed its self-test was not kept and is not published.
     if: >-
-      always() && needs.android.result == 'success' && github.event_name == 'push'
+      always() && needs.unit.result == 'success' && needs.browser.result == 'success'
+      && needs.android.result == 'success' && github.event_name == 'push'
       && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -393,8 +440,8 @@ jobs:
             (cd artifacts/emulator-results && zip -q -r ../../out/emulator-test-results.zip .)
             for f in artifacts/emulator-results/*.png; do [ -f "$f" ] && cp "$f" "out/emulator-$(basename "$f")"; done
           fi
-          if [ -d artifacts/browser-test-results ]; then
-            (cd artifacts/browser-test-results && zip -q -r ../../out/browser-test-results.zip .)
+          if ls -d artifacts/browser-test-results-* > /dev/null 2>&1; then
+            (cd artifacts && zip -q -r ../out/browser-test-results.zip browser-test-results-*)
           fi
           ls -la out
 
@@ -429,7 +476,7 @@ jobs:
     name: Publish a numbered release
     # Unlike the preview this waits for every test: a numbered release is published only if every
     # check before it has passed, on every system.
-    needs: [web, engines, desktop, android, emulator]
+    needs: [web, unit, browser, engines, desktop, android, emulator]
     if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -511,7 +558,7 @@ jobs:
 
   pages:
     name: Publish the web build to GitHub Pages
-    needs: [web, pages-check]
+    needs: [web, unit, browser, pages-check]
     if: needs.pages-check.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10

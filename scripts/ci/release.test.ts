@@ -79,11 +79,24 @@ describe('release-notes.sh', () => {
 
 describe('the release job', () => {
   const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
-  const job = /\n {2}release:\n([\s\S]*?)\n {2}[a-z-]+:\n/.exec(ci)?.[1] ?? '';
+  const jobOf = (name: string) =>
+    new RegExp(`\\n {2}${name}:\\n([\\s\\S]*?)(?:\\n {2}[a-z-]+:\\n|$)`).exec(ci)?.[1] ?? '';
+  const job = jobOf('release');
 
   it('waits for every check on every system, and runs on the default branch alone', () => {
-    expect(job).toContain('needs: [web, engines, desktop, android, emulator]');
+    expect(job).toContain('needs: [web, unit, browser, engines, desktop, android, emulator]');
     expect(job).toContain('github.ref_name == github.event.repository.default_branch');
     expect(job).not.toContain('always()');
+  });
+
+  it('is not the only one to wait: no build reaches players before the tests have passed', () => {
+    const preview = jobOf('preview');
+    expect(preview).toContain('needs: [web, unit, browser, engines, desktop, android, emulator]');
+    // This job looks at the results itself, because it may go on without some of the others.
+    for (const name of ['unit', 'browser', 'android'])
+      expect(preview).toContain(`&& needs.${name}.result == 'success'`);
+    const pages = jobOf('pages');
+    expect(pages).toContain('needs: [web, unit, browser, pages-check]');
+    expect(pages).not.toContain('always()');
   });
 });
