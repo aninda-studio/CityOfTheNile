@@ -19,6 +19,8 @@ def mesh(verts, faces, m, bevel=0.0, segments=2, smooth=False, name='part'):
     if not stage.wanted():
         return None
     me = bpy.data.meshes.new(name)
+    if stage.now.flip is not None:
+        verts = [(stage.now.flip - x, y, z) for x, y, z in verts]
     me.from_pydata([(x, -y, z) for x, y, z in verts], [], faces)
     bm = bmesh.new()
     bm.from_mesh(me)

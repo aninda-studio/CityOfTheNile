@@ -28,8 +28,8 @@ RT2 = math.sqrt(2)
 # Tops are bright, south faces are lit from the side and show their relief, shadows fall to the right.
 SUN_AZIMUTH = 33
 SUN_HEIGHT = 46
-SUN = 3.25
-SKY = 0.52
+SUN = 3.05
+SKY = 0.50
 
 MODELS = {}
 
@@ -43,6 +43,7 @@ class Now:
     level = 0
     at = 1.0            # growth or progress, 0 to 1, or stages for a great work
     tag = ['solid']
+    flip = None         # width about which everything is mirrored, or None
     objects = {}
     masses = []
     smokes = []
@@ -107,6 +108,7 @@ def scatter(seed):
 def smoke(x, y, z, size=1.0):
     """A place where smoke rises while the building works. The game draws the smoke, so that it moves."""
     if now.state == 'work':
+        x = x if now.flip is None else now.flip - x
         now.smokes.append((round(x, 3), round(y, 3), round(z, 3), round(size, 2)))
 
 
@@ -179,7 +181,21 @@ def register(o):
 def mass(x, y, w, d, h, stone=False):
     """Notes a standing solid, for scaffolding and for the damaged look."""
     if now.tag[-1] in ('solid', 'core'):
+        x = x if now.flip is None else now.flip - x - w
         now.masses.append((x, y, w, d, h, stone))
+
+
+@contextlib.contextmanager
+def mirrored(yes=True):
+    """Everything built inside is laid out the other way round, west for east, about the middle of the
+    footprint. The light is not mirrored, so the picture is a true second look: `with mirrored(variant() == 1):`."""
+    before = now.flip
+    if yes:
+        now.flip = now.model['w'] if before is None else None
+    try:
+        yield
+    finally:
+        now.flip = before
 
 
 # ---------------------------------------------------------------- scene
@@ -188,7 +204,7 @@ def fresh():
     from . import materials
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials.forget()
-    now.objects, now.masses, now.smokes, now.tag = {}, [], [], ['solid']
+    now.objects, now.masses, now.smokes, now.tag, now.flip = {}, [], [], ['solid'], None
     s = bpy.context.scene
     r, c = s.render, s.cycles
     r.engine = 'CYCLES'

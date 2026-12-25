@@ -28,3 +28,7 @@ android/app/src/main/assets/www/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Python leftovers and trial pictures of the Blender workshop
+__pycache__/
+art/blender/out/

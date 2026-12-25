@@ -25,15 +25,15 @@ def _linear(hexa):
 #   fibre   'x', 'y' or 'z' stretches the grain that way (planks, reeds)
 TABLE = {
     # walls and ground
-    'mud': dict(base='#bd8d61', shade='#a87a50', light='#cfa277', bricks=(0.13, 0.055, 0.005, 0.28), bump=0.45),
+    'mud': dict(base='#b98a5e', shade='#a0734a', light='#cc9f74', bricks=(0.13, 0.055, 0.006, 0.42), bump=0.5),
     'mudplain': dict(base='#c0916a', shade='#a97d55', light='#d3a880', bump=0.45),
     'mudroof': dict(base='#cda177', shade='#b98c61', light='#debb93', bump=0.5),
     'muddark': dict(base='#8f6843', shade='#755233', light='#a57c54', bump=0.5),
     'mudwet': dict(base='#5d4a3a', shade='#46362a', light='#6f5946', bump=0.4, rough=0.45),
     'plaster': dict(base='#efe5cd', shade='#dccaa5', light='#faf4e4', bump=0.2),
     'plasterwarm': dict(base='#e6cfa6', shade='#d3b887', light='#f0dfbd', bump=0.25),
-    'limestone': dict(base='#ece1c6', shade='#d8c9a5', light='#f7f0dd', bricks=(0.3, 0.13, 0.005, 0.22), bump=0.25),
-    'limeplain': dict(base='#eee4cb', shade='#dccdab', light='#f8f2e0', bump=0.22),
+    'limestone': dict(base='#e6dabd', shade='#cfbf9a', light='#f3ead4', bricks=(0.3, 0.13, 0.006, 0.34), bump=0.3),
+    'limeplain': dict(base='#e9dec3', shade='#d5c6a2', light='#f5edda', bump=0.25),
     'limerough': dict(base='#dccba2', shade='#bfa97d', light='#ecdfbf', bump=0.7),
     'corestone': dict(base='#d3b885', shade='#b49663', light='#e3cd9f', bricks=(0.2, 0.1, 0.012, 0.45), bump=0.7),
     'sandstone': dict(base='#dcb27c', shade='#c4965f', light='#eac898', bricks=(0.3, 0.13, 0.005, 0.22), bump=0.3),

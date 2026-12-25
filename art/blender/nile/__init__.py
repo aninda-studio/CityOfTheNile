@@ -6,8 +6,9 @@ screen), z runs up, one unit is one ground tile, and (0, 0) is the north-west co
 building's footprint. See art/README.md.
 """
 from .materials import M, colour, custom
+from .paint import *
 from .parts import *
 from .people import *
 from .props import *
 from .shapes import *
-from .stage import (core, facing, fragile, growth, item, level, model, only, paving, rng, smoke, stage_at, state, variant, working)
+from .stage import (core, facing, fragile, growth, item, level, mirrored, model, only, paving, rng, smoke, stage_at, state, variant, working)
