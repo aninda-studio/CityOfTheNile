@@ -89,10 +89,10 @@ class Four:
         return np.array([(p[0] + x) * self.h, y * self.h, (p[1] + z) * self.h])
 
     def flesh(self, b, chest=0.215, belly=0.215, rump=0.165, narrow=0.66, sag=0.0, back=0.0, neck=(0.15, 0.095), thin=0.55, skull=0.085, muzzle=0.052,
-              thigh=0.125, arm=0.085, bone=0.026, foot=0.034, brow=0.75, wither=0.055, part=0, hooves=None, jaw=0.034):
+              thigh=0.125, arm=0.085, bone=0.026, foot=0.034, brow=0.75, wither=0.055, part=0, hooves=None, jaw=0.034, hooks=1.0):
         """The skin of the trunk, legs, neck and head. Thicknesses are halves, as shares of the height: `narrow`: how much narrower the trunk is than
         deep; `sag`: how far the belly hangs; `back`: how far the back is hollow; `neck`: at the shoulder and behind the head; `thin`: the
-        neck's breadth to its depth; `bone`: the cannon bones."""
+        neck's breadth to its depth; `bone`: the cannon bones; `hooks`: how far the hip bones stand out."""
         j, w, h, at = self.j, self.w, self.h, self.at
         b.layers[-1]['cuts'].append(((0, 0, 0), (0, 0, -1)))          # level soles
         top = j['croup'][1]
@@ -109,7 +109,7 @@ class Four:
         b.cone('chest', at((front + 0.02, high - wither)), at((front - 0.16, (high * 2 + loin) / 3 - broad)), wither * h, broad * h, part=part, soft=0.08 * h)
         b.cone('chest', at((front - 0.16, (high * 2 + loin) / 3 - broad)), at((cx, loin - broad)), broad * h, broad * h, part=part, soft=0.08 * h)
         b.cone('root', at((cx, loin - broad)), at((j['croup'][0], top - broad - 0.034)), broad * h, broad * h, part=part, soft=0.08 * h)
-        b.pair('root', at((j['hip'][0] + 0.115, top - 0.092), y=0.098 * rump / 0.165), at((j['hip'][0] - 0.13, top - 0.125), y=0.055), 0.042 * h, 0.040 * h, part=part)
+        b.pair('root', at((j['hip'][0] + 0.115, top - 0.092 - 0.05 * (1 - hooks)), y=0.098 * rump / 0.165), at((j['hip'][0] - 0.13, top - 0.125 - 0.03 * (1 - hooks)), y=0.055), 0.042 * h, 0.040 * h, part=part)
         # neck and head
         b.cone('neck', at('neck', x=-0.03, z=-0.035), at('nape'), neck[0] * h, (neck[0] * 0.38 + neck[1] * 0.62) * h, flat=thin, part=part)
         b.cone('nape', at('nape'), at('poll', x=-0.02, z=-0.02), (neck[0] * 0.38 + neck[1] * 0.62) * h, neck[1] * h, flat=thin * 1.18, part=part, fine=1.5)

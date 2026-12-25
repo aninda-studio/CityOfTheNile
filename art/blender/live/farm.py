@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Beasts of the farm: ox, cow and calf of the old long-horned breed, and the donkey.
+"""Beasts of the farm: ox, cow and calf of the old long-horned breed, and the donkey; on their skeletons the wild cattle, the wild ass and the horse.
 
 Cattle: tall, lean, straight-backed, without a hump, horns like a lyre, a long tail with a tuft (docs/research/visual/people-animals.md,
 "cattle": the cattle of Qenamun, the stable of Meketre). Shoulder height 1.25 to 1.4 m. The donkey: grey, white muzzle and belly, a
-black stripe over the shoulders, very long upright ears, slim legs, 1.1 to 1.25 m at the shoulder (there, "donkey").
+black stripe over the shoulders, very long upright ears, slim legs, 1.1 to 1.25 m at the shoulder (there, "donkey"). Wild cattle: larger than any
+farm ox, dark, long wide horns like a lyre; wild ass: pale grey with a reddish sheen (docs/research/life/animals-wild.md). Horse, eighth mission
+only: 1.27 m, slim, cream or red-brown, the mane tied in tufts (docs/research/life/animals-kept.md).
 """
 import numpy as np
 
@@ -55,6 +57,13 @@ def cow(b):
 
 
 # A calf: the legs nearly as long as its mother's for the body, the body short and slight, the head large.
+@body(OX.rig, 'aurochs', far=210)
+def aurochs(b):
+    """The wild bull: high at the withers, heavy in the neck, slim behind."""
+    cattle(b, OX, [(x + 0.03 * k / 5, y * 1.12, z * 1.05) for k, (x, y, z) in enumerate(LYRE)], chest=0.262, belly=0.222, rump=0.160, neck=(0.215, 0.130), skull=0.100, muzzle=0.064, wither=0.085,
+           thigh=0.128, bone=0.029, foot=0.039)
+
+
 CALF = Four('calf', 0.86, joints=dict(
     hip=(-0.34, 0.81), stifle=(-0.23, 0.595), hock=(-0.43, 0.41), heel=(-0.395, 0.09), toeB=(-0.35, 0.0),
     shoulder=(0.43, 0.70), elbow=(0.335, 0.575), wrist=(0.355, 0.325), ankle=(0.345, 0.09), toeF=(0.392, 0.0),
@@ -98,6 +107,42 @@ def donkey(b):
     crest = [(0.37, 1.00), (0.47, 1.09), (0.565, 1.185), (0.635, 1.255)]
     b.sheet([('neck', 'chest', 0.5), 'neck', ('nape', 'neck', 0.5), 'nape'], [[f.at(c, z=-0.035), f.at(c, z=0.028)] for c in crest], part=3, wind=0.15)
     b.paint(3, lambda p: (np.abs(p[:, 0] - (0.345 + 0.05 * (1 - p[:, 2] / h)) * h) < 0.022 * h) & (p[:, 2] > 0.72 * h))
+
+
+@body(ASS.rig, 'wildass')
+def wildass(b):
+    """Slimmer than the pack ass, a short upright mane, dark cross on the shoulders, pale legs and belly."""
+    f, h = ASS, ASS.h
+    b.layers[0]['cell'] = 0.004
+    f.flesh(b, chest=0.208, belly=0.206, rump=0.168, narrow=0.66, neck=(0.142, 0.088), thin=0.50, skull=0.094, muzzle=0.056, thigh=0.116, arm=0.080, bone=0.0265, foot=0.036, hooves=2,
+            jaw=0.040, wither=0.05)
+    nose, belly = f.at('nose'), 0.575 * h
+    b.paint(1, lambda p: np.linalg.norm(p - nose, axis=1) < 0.115 * h)
+    b.paint(1, lambda p: (p[:, 2] < belly - 0.5 / h * (p[:, 0] + 0.02 * h) ** 2))
+    f.ears(b, [(-0.010, 0.040, 0.050), (-0.030, 0.060, 0.135), (-0.038, 0.072, 0.220), (-0.025, 0.076, 0.300)], [0.022, 0.042, 0.034, 0.0], thick=0.4)
+    f.rope(b, (0.026, 0.014), tuft=(0.24, 0.028))
+    crest = [(0.37, 1.00), (0.47, 1.09), (0.565, 1.185), (0.635, 1.255)]
+    b.sheet([('neck', 'chest', 0.5), 'neck', ('nape', 'neck', 0.5), 'nape'], [[f.at(c, z=-0.035), f.at(c, z=0.034)] for c in crest], part=3, wind=0.15)
+    b.paint(3, lambda p: ((np.abs(p[:, 0] - (0.345 + 0.05 * (1 - p[:, 2] / h)) * h) < 0.020 * h) & (p[:, 2] > 0.70 * h)) | ((np.abs(p[:, 1]) < 0.016 * h) & (p[:, 2] > 0.93 * h) & (p[:, 0] < 0.40 * h)))
+
+
+@body(ASS.rig, 'horse', near=760, far=200)
+def horse(b):
+    """A slim pony: high neck, small head, short ears, full tail, the mane tied in a row of tufts."""
+    f, h = ASS, ASS.h
+    b.layers[0]['cell'] = 0.004
+    f.flesh(b, chest=0.202, belly=0.188, rump=0.168, narrow=0.66, sag=-0.005, neck=(0.160, 0.086), thin=0.48, skull=0.088, muzzle=0.050, thigh=0.122, arm=0.080, bone=0.0265, foot=0.037,
+            hooves=2, jaw=0.042, wither=0.055)
+    b.cone('neck', f.at((0.46, 0.94)), f.at((0.62, 1.16)), 0.080 * h, 0.062 * h, flat=0.55, soft=0.02)
+    f.ears(b, [(-0.005, 0.034, 0.045), (-0.012, 0.046, 0.095), (-0.010, 0.052, 0.135), (0.000, 0.052, 0.165)], [0.018, 0.028, 0.020, 0.0], thick=0.45)
+    # the tufts of the mane stand up like the teeth of a comb
+    for k, (x, z) in enumerate([(0.42, 1.045), (0.475, 1.105), (0.53, 1.165), (0.585, 1.215), (0.64, 1.265)]):
+        bone = [('neck', 'chest', 0.5), 'neck', ('nape', 'neck', 0.5), 'nape', 'nape'][k]
+        b.tube([bone] * 3, [f.at((x, z - 0.03)), f.at((x - 0.020, z + 0.035)), f.at((x - 0.045, z + 0.085))], [0.024 * h, 0.030 * h, 0.0], part=3, sides=4, wind=[0, 0.1, 0.3])
+    pts = [f.at((-0.50, 0.90)), *[f.at(q) for q in f.j['tail']]]
+    end = pts[-1] + np.array([0.02, 0, -0.20]) * h
+    b.tube(['tail1', 'tail1', ('tail2', 'tail1', 0.5), ('tail3', 'tail2', 0.5), 'tail3', 'tail3'], [*pts, end], [k * h for k in (0.026, 0.040, 0.056, 0.060, 0.050, 0.0)], part=3, sides=5,
+           wind=[0, 0.1, 0.3, 0.5, 0.7, 1.0])
 
 
 @ASS.rig.act('sleep', moments=4, ms=6000)
@@ -156,6 +201,11 @@ COATS = {
     'cow': _herd((0.18, 0.08, 0.14, 0.08, 0.08, 0.14, 0.16, 0.08, 0.06)),
     'calf': _herd((0.16, 0.05, 0.16, 0.05, 0.06, 0.16, 0.20, 0.08, 0.08)),
     # coat, muzzle and belly, hooves, stripe and mane
+    'aurochs': [dict(name='black-brown', colours=['#33271f', '#4d3b2d', PALE_HORN, '#1c1613'], pied=0, common=0.6, missions=ALWAYS),
+                dict(name='red-brown', colours=['#5a3a27', '#6b4a33', PALE_HORN, '#1c1613'], pied=0, common=0.4, missions=ALWAYS)],
+    'wildass': [dict(name='pale-grey', colours=['#a5968a', '#d8d0c2', '#3a332c', '#3f342c'], pied=0, common=1.0, missions=ALWAYS)],
+    'horse': [dict(name='red-brown', colours=['#7d4a30', '#6b3f29', '#3a332c', '#2b211b'], pied=0, common=0.55, missions=[8]),
+              dict(name='cream', colours=['#cfbd9b', '#b9a47f', '#4a4238', '#5a4632'], pied=0, common=0.45, missions=[8])],
     'donkey': [
         dict(name='grey', colours=['#8b867e', '#d6d0c3', '#3a332c', '#2a2521'], pied=0, common=0.6, missions=[2, 3, 4, 5, 6, 7, 8]),
         dict(name='pale-grey', colours=['#a49d92', '#ddd7ca', '#453d35', '#3a332d'], pied=0, common=0.25, missions=[2, 3, 4, 5, 6, 7, 8]),
