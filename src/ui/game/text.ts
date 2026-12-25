@@ -191,6 +191,9 @@ export const TEXT: Readonly<Record<string, string>> = {
   'play.ground.moisture': 'Moisture of the soil',
   'play.ground.showFlood': 'Show this flood on the map',
 
+  // ---------------------------------------------------------------- a person or a beast (the rest is in src/content/text/life.en.ts)
+  'play.being.gone': 'Out of sight.',
+
   // ---------------------------------------------------------------- shared small words
   'play.close': 'Close',
   'play.back': 'Back',

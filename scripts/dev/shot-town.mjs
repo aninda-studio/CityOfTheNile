@@ -7,6 +7,7 @@
 //   node scripts/dev/shot-town.mjs --zoom 2 --seconds 30   nearer, and after the town has lived for so long
 //   node scripts/dev/shot-town.mjs --find beasts           the place where most beasts are (or people, boats)
 //   node scripts/dev/shot-town.mjs --find ibis,goat,cow    one picture after another, each where most of that body are
+//   node scripts/dev/shot-town.mjs --find cow --tap        the same, and tap on the one in the middle: its card is open
 //   node scripts/dev/shot-town.mjs --day 300               play on to this day of the year first
 //   node scripts/dev/shot-town.mjs --size phone            phone, tall, wide (a phone held sideways) or desk
 //   node scripts/dev/shot-town.mjs --only map              the map without the bars round it
@@ -115,6 +116,14 @@ try {
       const file = resolve(OUT, `${option('--name', TOWN)}${finds.length > 1 ? `-${find}` : ''}-${size}.png`);
       if (find && !told.found) console.log(`nobody of the kind ${find} is there`);
       else {
+        if (find && has('--tap')) {
+          const { x, y } = await page.evaluate(spotOf, find);
+          await (size === 'desk' ? page.mouse.click(x, y) : page.touchscreen.tap(x, y));
+          await page.waitForTimeout(900);
+          told.card = await page.evaluate(
+            () => document.querySelector('[data-sheet]')?.innerText ?? 'no card',
+          );
+        }
         await page.screenshot({ path: file });
         console.log(file, JSON.stringify(told));
       }
@@ -124,6 +133,19 @@ try {
   await browser.close();
 } finally {
   if (server.pid) process.kill(-server.pid, 'SIGTERM');
+}
+
+/** Runs in the page: where on the screen the one of a kind of body stands that is nearest to the middle of it. */
+function spotOf(find) {
+  const renderer = window.__nileApp.map().renderer();
+  const { life } = renderer.scene.living;
+  const middle = { x: innerWidth / 2, y: innerHeight / 2 };
+  const [at] = life.figures
+    .slice(0, life.count)
+    .filter((f) => [f.body.set, f.body.name].includes(find))
+    .map((f) => renderer.screenOf(f.x - 0.5, f.y - 0.5 - 0.78 * (f.z + f.body.box[2] * f.size * 0.5)))
+    .sort((a, b) => Math.hypot(a.x - middle.x, a.y - middle.y) - Math.hypot(b.x - middle.x, b.y - middle.y));
+  return at ?? middle;
 }
 
 /** Runs in the page: goes to the place, lets the town live, and says what is to be seen. */

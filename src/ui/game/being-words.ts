@@ -99,6 +99,21 @@ export function noteOn(kind: string): { note: string; source: string } | undefin
   return hasText(key) && works ? { note: t(key), source: t('life.source', { works }) } : undefined;
 }
 
+/** A sentence, and since when it stands, in milliseconds. */
+export interface Said {
+  words: string;
+  since: number;
+}
+
+/** How long a sentence stands at the least: long enough to be read, however quickly its subject changes its mind. */
+export const STANDS_MS = 1500;
+
+/** What stands on the card now: the new sentence, unless the one before has not stood long enough. */
+export function inTurn(before: Said | null, words: string, now: number): Said {
+  if (before && (before.words === words || now - before.since < STANDS_MS)) return before;
+  return { words, since: now };
+}
+
 /** What stands on the card, sentence by sentence. */
 export function beingInWords(card: BeingCard): { title: string; doing: string; lines: string } {
   return {

@@ -16,6 +16,7 @@ import { createRenderer, type EffectKind, type Renderer, whenPictured } from '..
 import { type Lens, ZOOM_MAX, ZOOM_MIN } from '../../render/types';
 import { type Services, useLatest } from '../hooks';
 import { type Box, clearBox, middleOf } from './clear';
+import { nearnessAt } from './near';
 
 /** What the map shows beside the ground itself. */
 export interface MapLook {
@@ -27,6 +28,8 @@ export interface MapLook {
   selectedId: number;
   /** Tile to mark, or -1. */
   markTile: number;
+  /** The person or beast whose card is open, or 0: a soft mark goes with them. */
+  markedBeing: number;
 }
 
 /** What the rest of the play screen may ask of the map. */
@@ -48,6 +51,8 @@ export interface MapCanvasProps {
   look: MapLook;
   /** A tap on a tile while nothing is in hand. */
   onTap(tx: number, ty: number): void;
+  /** The same on a person or a beast (`MapRenderer.beingAt`). */
+  onTapBeing(who: number): void;
   /** Filled in once the canvas is ready, emptied when it goes. */
   handle: { current: MapHandle | null };
   /** False when someone else steps the days (the self-test). */
@@ -274,6 +279,7 @@ export function MapCanvas(props: MapCanvasProps) {
         ghost: placement.ghost(),
         selectedId: look.selectedId,
         markTile: look.markTile,
+        markedBeing: look.markedBeing,
         timeMs,
         dayFraction: session.dayFraction(),
         reducedMotion: settings.get().reducedMotion,
@@ -311,9 +317,16 @@ export function MapCanvas(props: MapCanvasProps) {
     const binding = attachGestures(canvas, {
       tap(x, y) {
         const tile = renderer.tileAt(x, y);
-        const at = focus();
-        if (placement.view().mode === 'building') bring(tile.x, tile.y, at.x, at.y);
-        else if (placement.view().mode === 'idle') latest.current.onTap(tile.x, tile.y);
+        const { mode } = placement.view();
+        if (mode === 'building') {
+          const at = focus();
+          bring(tile.x, tile.y, at.x, at.y);
+        } else if (mode === 'idle') {
+          const s = session.state();
+          const who = s ? renderer.beingAt(x, y, nearnessAt(s.map, tile.x, tile.y)) : 0;
+          if (who !== 0) latest.current.onTapBeing(who);
+          else latest.current.onTap(tile.x, tile.y);
+        }
       },
       pan(dx, dy) {
         glide = null;

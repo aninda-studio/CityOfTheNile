@@ -77,11 +77,14 @@ export interface MapRenderer {
   screenOf(tx: number, ty: number): { x: number; y: number };
   /**
    * The person, beast or boat seen at or near a point given in CSS pixels relative to the canvas; 0 for
-   * nobody, and always 0 where the map is drawn without living bodies.
+   * nobody, and always 0 where the map is drawn without living bodies. `near` says how many CSS pixels a tap
+   * may miss a body by; less than that where the map is far away and one body stands close to the next.
    */
-  beingAt(sx: number, sy: number): number;
+  beingAt(sx: number, sy: number, near?: number): number;
   /** Who that is and what they are doing now, for a card; null when they are gone. */
   describeBeing(who: number): BeingCard | null;
+  /** The tile over which they are seen now; null when they are gone, or indoors. */
+  tileOfBeing(who: number): { x: number; y: number } | null;
   panBy(dxCss: number, dyCss: number): void;
   /** Zoom by `factor` keeping the point (sx, sy) fixed on screen. */
   zoomAt(sx: number, sy: number, factor: number): void;

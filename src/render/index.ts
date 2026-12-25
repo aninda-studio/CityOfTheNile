@@ -31,6 +31,7 @@ import {
 import type { EffectKind } from './effects';
 import type { Scene, SceneFigures } from './scene';
 import { FlatPainting } from './scene/flat';
+import { LIFT } from './scene/light';
 import { Marks } from './scene/marks';
 import { type Frame, Town } from './scene/town';
 import { fabricOf } from './scenery';
@@ -74,9 +75,9 @@ const REOPEN_TRIES = 5;
 /** A scene that has lasted this long has proved itself: the next loss is counted as the first. */
 const PROVEN_MS = 60_000;
 
-/** A tap finds somebody this near to the finger, in CSS pixels, though never farther off than so many tiles. */
+/** How far a tap may miss a body, in CSS pixels; seen from far away, where the bodies stand close, not more than so many tiles. */
 const TAP_PX = 20;
-const TAP_TILES = 0.9;
+const TAP_TILES = 0.45;
 
 /** Whether this browser knows WebGL 2 at all, and can decode pictures. Whether the page gets it shows when the scene is opened. */
 function knowsScene(): boolean {
@@ -148,16 +149,21 @@ class PageRenderer implements Renderer {
     return screenOfTile(this.camera, this.vp, tx, ty);
   }
 
-  beingAt(sx: number, sy: number): number {
+  beingAt(sx: number, sy: number, near = TAP_PX): number {
     const { vp } = this;
     if (!this.scene?.peopled) return 0;
     const { left, top, tilePx } = viewTransform(this.camera, vp, this.view);
-    const reach = Math.min(TAP_TILES, (TAP_PX * vp.dpr) / tilePx);
+    const reach = (near / TAP_PX) * Math.min(TAP_TILES, (TAP_PX * vp.dpr) / tilePx);
     return this.life.at((sx * vp.dpr + left) / tilePx, (sy * vp.dpr + top) / tilePx, reach);
   }
 
   describeBeing(who: number): BeingCard | null {
     return who !== 0 && this.scene?.peopled ? this.life.describe(who) : null;
+  }
+
+  tileOfBeing(who: number): { x: number; y: number } | null {
+    const at = this.life.where(who);
+    return at && { x: Math.floor(at.x), y: Math.floor(at.y - LIFT * at.z) };
   }
 
   panBy(dxCss: number, dyCss: number): void {

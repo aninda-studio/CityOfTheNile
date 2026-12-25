@@ -21,6 +21,7 @@ import { feedback, type Services, useBack, usePlacement, useView } from '../hook
 import { PauseMenu, TutorialCard } from '../menus';
 import { DecisionCard, FloodReport, PANELS } from '../panels';
 import { Alerts, alertPanel } from './Alerts';
+import { BeingCard } from './BeingCard';
 import { type BarChoice, BottomBar } from './BottomBar';
 import { BuildingCard } from './BuildingCard';
 import { BuildSheet, MoreSheet, ToolSheet } from './BuildSheet';
@@ -38,6 +39,8 @@ type Open =
   | { kind: 'lens' }
   | { kind: 'building'; id: number }
   | { kind: 'ground'; x: number; y: number }
+  /** The card of a person or a beast, by the number the map knows them by. */
+  | { kind: 'being'; who: number }
   | { kind: 'panel'; id: PanelId }
   /** The pause menu; `speed` is what the clock goes back to when it closes. */
   | { kind: 'pause'; speed: Speed }
@@ -112,6 +115,14 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
     if (cardTile) handle.current?.showTile(cardTile.x, cardTile.y);
   }, [cardKey, handle]);
 
+  // Somebody of the living may be anywhere by the time the sheet is there: they are looked for once, and then the
+  // player's eye follows the mark, not the map.
+  const tapped = open?.kind === 'being' ? open.who : 0;
+  useEffect(() => {
+    const at = tapped === 0 ? null : (handle.current?.renderer().tileOfBeing(tapped) ?? null);
+    if (at) handle.current?.showTile(at.x, at.y);
+  }, [tapped, handle]);
+
   /** The card has grown (its history note was opened): what it is about must not slip under it. */
   function keepCardSubjectInView(): void {
     if (cardTile) handle.current?.showTile(cardTile.x, cardTile.y);
@@ -139,10 +150,13 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
 
   if (!hud || !s || !ctx) return null;
 
+  /** True while the card of a place or of somebody is open: a tap may then go straight to another's. */
+  const onCard = open?.kind === 'building' || open?.kind === 'ground' || open?.kind === 'being';
+  const describeBeing = (who: number) => handle.current?.renderer().describeBeing(who) ?? null;
+
   function onMapTap(tx: number, ty: number): void {
     if (!s || !ctx) return;
     const tile = tileView(s, ctx, tx, ty);
-    const onCard = open?.kind === 'building' || open?.kind === 'ground';
     const other = tile && tile.buildingId > 0 && !(open?.kind === 'building' && open.id === tile.buildingId);
     // A tap on the map closes what is open; from one card it may go straight to another building's.
     if (open && !(onCard && other)) {
@@ -151,6 +165,13 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
     }
     if (!tile) return;
     show(tile.buildingId > 0 ? { kind: 'building', id: tile.buildingId } : { kind: 'ground', x: tx, y: ty });
+  }
+
+  /** A tap on a person or a beast: their card, also straight from another card; a second tap closes it. */
+  function onBeingTap(who: number): void {
+    const again = open?.kind === 'being' && open.who === who;
+    if (open && (!onCard || again)) close();
+    else if (describeBeing(who)) show({ kind: 'being', who });
   }
 
   function showTile(tile: number): void {
@@ -215,6 +236,7 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
     lensReach: lens.reach,
     selectedId: open?.kind === 'building' ? open.id : 0,
     markTile: open?.kind === 'ground' ? open.y * s.map.w + open.x : -1,
+    markedBeing: tapped,
   };
 
   // A lost mission says why, in the core's own sentence.
@@ -272,6 +294,9 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
           />
         );
       }
+      case 'being':
+        // Another's card is another card: it must not keep the first one's sentences.
+        return <BeingCard key={open.who} describe={() => describeBeing(open.who)} close={close} />;
       case 'panel': {
         const Panel = PANELS[open.id];
         return (
@@ -314,7 +339,14 @@ export function PlayScreen({ services, go, mapHandle }: PlayScreenProps) {
 
   return (
     <div class={`play${open ? ' has-sheet' : ''}${placing ? ' is-placing' : ''}`} data-screen="play">
-      <MapCanvas services={services} placement={placement} look={look} onTap={onMapTap} handle={handle} />
+      <MapCanvas
+        services={services}
+        placement={placement}
+        look={look}
+        onTap={onMapTap}
+        onTapBeing={onBeingTap}
+        handle={handle}
+      />
       <div class="hud-top">
         <TopStrip hud={hud} open={openPanel} />
         <Alerts alerts={hud.alerts} notice={notice} onAlert={onAlert} onMore={() => openPanel('log')} />

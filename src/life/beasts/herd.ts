@@ -846,7 +846,7 @@ export class Herd extends Company {
     return { lines: [counted('herd', n), ...ageOfOne(me), ...this.particular(me)] };
   }
 
-  /** Who is first and who is last through the gate, who lies down at once and who hardly at all: the grown ones. */
+  /** Who leads through the gate, who lies down at once and who hardly at all: the grown ones. Which is the last varies. */
   private particular(me: Being): Words[] {
     const b = this.building;
     const grown = this.members.filter((m) => !m.leaving && GROWN.includes(m.role as Grown));
@@ -857,11 +857,8 @@ export class Herd extends Company {
       const bed = this.bedOf(m, b);
       return this.eager(m, -Math.hypot(bed.x - x, bed.y - y));
     };
-    if (this.member('herdsman')) {
-      const ranks = grown.map(rank);
-      if (rank(me) === Math.max(...ranks)) return [{ key: 'life.temper.gate.first' }];
-      if (rank(me) === Math.min(...ranks)) return [{ key: 'life.temper.gate.last' }];
-    }
+    if (this.member('herdsman') && rank(me) === Math.max(...grown.map(rank)))
+      return [{ key: 'life.temper.gate.first' }];
     return temperAmong(me, grown, { lively: 'lively.herd', lazy: 'lazy.herd' });
   }
 }

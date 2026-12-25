@@ -23,7 +23,6 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.kind.girl': 'Girl',
   'life.kind.child': 'Small child',
 
-  'life.kind.boat': 'Boat',
   'life.kind.skiff': 'Papyrus skiff',
 
   'life.kind.cow': 'Cow',
@@ -322,7 +321,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.mind.play': 'Plays, with one eye on the beasts.',
 
   'life.doing.mother': 'Keeps close to its mother.',
-  'life.doing.nurse': 'Lies still for her puppies.',
+  'life.doing.nurse': 'Lies still for its puppies.',
   'life.doing.pair': 'Keeps close to its mate.',
   'life.doing.pant': 'Out of breath.',
   'life.doing.passage': 'Passes over without coming down.',
@@ -442,6 +441,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.sun': 'Lies in the sun.',
   'life.doing.sun.cobra': 'Warms itself before the hunt.',
   'life.doing.sun.crocodile': 'Basks on the sand.',
+  'life.doing.sun.crocodile.swim': 'Comes ashore for the sun.',
   'life.doing.sun.crocodile.going': 'Comes ashore for the sun.',
   'life.doing.sun.gape': 'Basks on the sand, mouth open.',
   'life.doing.sun.going': 'Comes out for the sun.',
@@ -719,8 +719,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.temper.lazy.flock.two': 'Usually the second to arrive.',
   'life.temper.lively.wing': 'Quicker on the wing than the others.',
   'life.temper.lively.wing.two': 'The quicker of the two on the wing.',
-  'life.temper.gate.first': 'First through the gate, every morning.',
-  'life.temper.gate.last': 'Last through the gate, every morning.',
+  'life.temper.gate.first': 'Always among the first through the gate.',
   'life.temper.lively.herd': 'Often still on its feet when the others lie down.',
   'life.temper.lazy.herd': 'The first to lie down, and for long.',
   'life.temper.bold.home': 'Nothing that goes by is worth lifting its head for.',
@@ -873,7 +872,8 @@ export const TEXT: Readonly<Record<string, string>> = {
     'Three young hippos lay in graves of the great at Hierakonpolis, from before the kings. One had been tied above the ankle and struggled until its leg broke; it was kept until the bone had healed.',
   'life.note.crocodile':
     '"May he come as a sightless one!" So ran the spell against the crocodile, spoken when cattle had to ford.',
-  'life.note.turtle': 'The first villagers ate it. Later, slate palettes were cut in its shape.',
+  'life.note.turtle':
+    'It was eaten in the early villages of the Faiyum. Later, slate palettes were cut in its shape.',
   'life.note.monitor':
     "Two of them rob a crocodile's nest together: one draws the mother off, the other goes in for the eggs.",
   'life.note.mullet':
