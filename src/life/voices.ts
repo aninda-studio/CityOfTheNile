@@ -13,10 +13,12 @@
 //    belong to the ground that is in view. Frogs start all together and stop all together.
 //
 // The ear stands above the middle of the picture, nearer the closer the map is looked at. What is too far off for
-// its strength is not heard: so a sparrow is for whoever looks closely, and a crane is heard over the whole valley.
+// its strength is not heard, and dry air swallows high tones much sooner than low ones: so a wagtail is for whoever
+// looks closely, and a crane is heard over the whole valley.
 //
 // When and where each kind calls is in the cards ("Voice") and tables of docs/research/life. How loud each is, and
 // how often one animal calls, is a guess; no two of them were measured against each other.
+import { swallowed } from '../audio/air';
 import calls from '../audio/calls.json';
 import { type Hours, within } from './beasts/common';
 import { from, inSeason, type Season } from './beasts/presence';
@@ -28,8 +30,8 @@ import { Dice, scatter, seedOf } from './scatter';
 import type { Town } from './town';
 import type { Call, Ear } from './types';
 
-/** The packed recordings: where each call begins in its file and how long it is, in seconds. */
-const CALLS = calls as unknown as Readonly<Record<string, readonly (readonly [number, number])[]>>;
+/** The packed recordings: where each call begins in its file and how long it is, in seconds, and its middle tone in kHz. */
+const CALLS = calls as unknown as Readonly<Record<string, readonly (readonly [number, number, number])[]>>;
 
 export interface Voice {
   /** The recording, by its name in src/audio/calls.json. */
@@ -179,12 +181,14 @@ export const UNSEEN: Readonly<Record<'frog' | 'toad' | 'cricket', Unseen>> = {
 /** Metres of a tile, and the least that is heard, in decibels: the hum of a quiet country lies there. */
 const METRES = 4.6;
 const HUM = 34;
+/** No voice is asked for from farther away than so many metres. */
+const FARTHEST = 3000;
 /** How often the birds and the ground are looked over, in seconds. */
 const LOOK = 0.25;
 /** However many are in view, one comes to call of its own accord no sooner than after so many seconds, on average. */
 const LEAST = 2;
 /** The quiet after such a voice, in seconds: at least, and at most so many more; mostly short, now and then long. */
-const QUIET = { least: 1.5, more: 14, mostly: 2.2 } as const;
+const QUIET = { least: 2, more: 16, mostly: 2.2 } as const;
 /** A kind that has just been heard is not soon heard again: after so many seconds it calls as often as ever. */
 const FORGOTTEN = 60;
 /** Voices that go with a movement: no more than so many in so many seconds. */
@@ -274,7 +278,7 @@ export class Voices {
 
   private withTheMovement(me: Being, ear: Ear): void {
     const voice = voiceOf(me);
-    if (!voice || heardFrom(voice, me, ear) < HUM || !this.mayBegin(voice)) return;
+    if (!voice || !arrives(voice, me, ear) || !this.mayBegin(voice)) return;
     const nth = this.pick(voice);
     const pitch = pitchOf(me, voice);
     this.due.push({ at: this.now + OPENS, voice, from: me, nth, pitch, moving: true });
@@ -324,7 +328,7 @@ export class Voices {
       const voice = voiceOf(me);
       if (!voice || now < (this.free.get(voice.of) ?? 0)) continue;
       const often = wouldCall(town, me, voice) * this.missed(voice);
-      if (often <= 0 || heardFrom(voice, me, ear) < HUM) continue;
+      if (often <= 0 || !arrives(voice, me, ear)) continue;
       all += often;
       // Each has its fair chance, whatever comes after it in the list.
       if (dice.roll() * all < often) one = me;
@@ -383,7 +387,7 @@ export class Voices {
     for (let k = 0; k < 10; k++) {
       const { x, y } = town.somewhereInSight(this.dice);
       const i = land.tile(x, y);
-      if (i < 0 || heardFrom(voice, { x, y, z: 0 }, ear) < HUM) continue;
+      if (i < 0 || !arrives(voice, { x, y, z: 0 }, ear)) continue;
       const depth = land.depthAt(x, y);
       // In the current of the river sits none.
       const still = depth > 0.005 && (land.shore[i] > 0 || land.ground[i] === G.Marsh);
@@ -441,9 +445,9 @@ export class Voices {
   private utter(voice: Voice, at: Being | Spot, ear: Ear, how?: { nth: number; pitch: number }): number {
     const being = 'who' in at ? at : null;
     if (being && (being.gone || being.hidden)) return 0;
-    const heard = heardFrom(voice, at, ear);
-    if (heard < HUM) return 0;
+    if (!arrives(voice, at, ear)) return 0;
     const far = metresTo(at, ear);
+    const heard = voice.loud - 20 * Math.log10(far);
     const nth = how?.nth ?? this.pick(voice);
     const pitch = how?.pitch ?? (being ? pitchOf(being, voice) : 1);
     const long = lengthOf(voice, nth) / pitch;
@@ -498,9 +502,27 @@ function metresTo(at: Spot, ear: Ear): number {
   return METRES * Math.hypot(at.x - ear.x, at.y - ear.y, Math.max(1, ear.high - at.z));
 }
 
-/** How loud a voice arrives at the ear, in decibels; nothing arrives from beyond the edge of the picture. */
-function heardFrom(voice: Voice, at: Spot, ear: Ear): number {
+/** Whether a voice is heard from there; nothing is from beyond the edge of the picture. */
+function arrives(voice: Voice, at: Spot, ear: Ear): boolean {
   const seen =
     Math.abs(at.x - ear.x) < ear.halfW + EDGE && Math.abs(at.y - RISE * at.z - ear.y) < ear.halfH + EDGE;
-  return seen ? voice.loud - 20 * Math.log10(metresTo(at, ear)) : Number.NEGATIVE_INFINITY;
+  return seen && metresTo(at, ear) <= reachOf(voice);
 }
+
+/** From how many metres away a voice is still heard above the hum of the country. */
+export function reachOf(voice: Voice): number {
+  const known = REACH.get(voice);
+  if (known !== undefined) return known;
+  const tones = CALLS[voice.of] ?? [[0, 1, 1]];
+  const khz = (tones.reduce((sum, call) => sum + call[2], 0) / tones.length) * (voice.pitch ?? 1);
+  let near = 1;
+  let far = FARTHEST;
+  while (far - near > 0.5) {
+    const at = (near + far) / 2;
+    if (voice.loud - 20 * Math.log10(at) - at * swallowed(khz) >= HUM) near = at;
+    else far = at;
+  }
+  REACH.set(voice, near);
+  return near;
+}
+const REACH = new Map<Voice, number>();

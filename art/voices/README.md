@@ -10,7 +10,7 @@ hears that it is the bird.
 | `make.py` | fetches the recordings, cuts, cleans and packs them, draws them, checks them |
 | `listen.py` | lets two trained programs name what they hear |
 | `../../public/art/voices/` | the finished voices: one small MP3 file for each kind, 0.67 MB in all |
-| `../../src/audio/calls.json` | where in its file each call begins and how long it lasts, in seconds |
+| `../../src/audio/calls.json` | where in its file each call begins, how long it lasts, both in seconds, and its middle tone in kilohertz, by which the game knows how soon the air swallows it |
 | `../../src/content/recordings.json` | the credits that the game shows |
 
 The recordings themselves are not kept here; `make.py fetch` gets them again and compares the fingerprints.

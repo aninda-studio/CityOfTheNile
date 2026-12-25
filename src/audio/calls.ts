@@ -2,20 +2,21 @@
 //
 // The voices of the animals: short recordings of real ones (art/voices/README.md says whose and from where),
 // played one call at a time. Who calls, and when, is decided by the living town (src/life/voices.ts); here a call
-// is given its place. The farther off it is, the softer and the duller it arrives, because dry air swallows the
-// high tones first; and it comes from the side of the picture on which the animal stands.
+// is given its place. The farther off it is, the softer and the duller it arrives, because the air swallows the
+// high tones first (air.ts); and it comes from the side of the picture on which the animal stands.
 //
 // The recordings are the only sound files of the game. Each kind has one small file, fetched when somebody of
 // that kind calls for the first time. A call whose file is not there in time is left out: a bark that comes after
 // the dog has closed its mouth is worse than none.
 import type { Call } from '../life/types';
+import { toneThatLost } from './air';
 import table from './calls.json';
 import { clamp } from './dice';
 import { filter, type Kit, placed } from './kit';
 
-/** For each voice where its calls lie in the file: beginning and length in seconds. */
+/** For each voice where its calls lie in the file: beginning and length in seconds; then the middle tone in kilohertz. */
 const CALLS = table as unknown as Readonly<
-  Record<string, readonly (readonly [start: number, long: number])[]>
+  Record<string, readonly (readonly [start: number, long: number, khz: number])[]>
 >;
 
 /** Fetches the bytes of a file; the tests and the page that measures bring their own. */
@@ -43,9 +44,13 @@ const DELAY = 0.005;
 const AT = { heard: 60, played: -6, share: 0.45 } as const;
 const PLAYED_MOST = -3;
 const PLAYED_LEAST = -22;
-/** How dull it arrives: nothing much above so many hertz from thirty metres, and less with every doubling. */
-const CLEAR = { metres: 30, hertz: 9500, falls: 0.62 } as const;
+/**
+ * The filter that stands for the air: set to the tone of which the air has taken 6 dB, it takes 6 dB of that one
+ * and more of every higher one. (Of a lowpass the Web Audio API gives the sharpness in decibels, not as a number.)
+ */
+const TAKES = 6;
 const DULLEST = 1800;
+const CLEAREST = 14000;
 /** A call from the very edge of a wide window still comes a little from the other side too. */
 const ASIDE = 0.85;
 
@@ -63,8 +68,7 @@ export function loudnessOf(call: Pick<Call, 'heard'>): number {
 
 /** The highest tones that still arrive over a distance, in hertz. */
 export function clearnessOf(call: Pick<Call, 'far'>): number {
-  const { metres, hertz, falls } = CLEAR;
-  return clamp(hertz * (Math.max(1, call.far) / metres) ** -falls, DULLEST, hertz * 1.5);
+  return clamp(1000 * toneThatLost(TAKES, Math.max(1, call.far)), DULLEST, CLEAREST);
 }
 
 export function createCalls(kit: Kit, out: AudioNode, bring: FetchVoice = voiceFile): Calls {
@@ -120,7 +124,7 @@ export function createCalls(kit: Kit, out: AudioNode, bring: FetchVoice = voiceF
     const level = ctx.createGain();
     level.gain.value = loudnessOf(call);
     source
-      .connect(filter(kit, 'lowpass', clearnessOf(call), 0.5))
+      .connect(filter(kit, 'lowpass', clearnessOf(call), -TAKES))
       .connect(level)
       .connect(placed(kit, clamp(call.aside, -1, 1) * ASIDE, out));
     source.start(t, start, long);

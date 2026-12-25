@@ -16,7 +16,7 @@ import type { Being } from '../../../src/life/being';
 import type { CompanyKind } from '../../../src/life/company';
 import { kindOf } from '../../../src/life/kinds';
 import { stay } from '../../../src/life/steps';
-import { pitchOf, UNSEEN, VOICES, voiceOf, wouldCall } from '../../../src/life/voices';
+import { pitchOf, reachOf, UNSEEN, VOICES, type Voice, voiceOf, wouldCall } from '../../../src/life/voices';
 import { type Heard, type Listening, listenTo } from './listen';
 import { addHerds } from './report';
 import type { TestTown } from './towns';
@@ -89,6 +89,19 @@ describe('the table of voices', () => {
     expect(of('cow').map(pitch)).toEqual(cows);
     expect(Math.min(...calves)).toBeGreaterThan(Math.max(...cows));
     for (const p of [...cows, ...calves]) expect(p > 0.7 && p < 1.8).toBe(true);
+  });
+});
+
+describe('the air between', () => {
+  it('lets a crane be heard over the whole valley and a wagtail only from near by', () => {
+    const reach = (name: string) => reachOf(VOICES[name] as Voice);
+    expect(reach('crane')).toBeGreaterThan(1000);
+    expect(reach('donkey')).toBeGreaterThan(1000);
+    expect(reach('wagtail')).toBeLessThan(80);
+    // As loud as each other at one metre; but the plover screams three octaves above the bull.
+    expect(reachOf({ of: 'lapwing', loud: 95 })).toBeLessThan(0.6 * reachOf({ of: 'cow', loud: 95 }));
+    // The higher voice of the young does not carry as far either.
+    expect(reachOf({ of: 'goat', loud: 90, pitch: 1.4 })).toBeLessThan(reachOf({ of: 'goat', loud: 90 }));
   });
 });
 
@@ -234,6 +247,8 @@ describe('who calls of its own accord', () => {
 
 describe('the whole of it', () => {
   it('is quiet and never a loop: a few occasions a minute, with silence between them of every length', () => {
+    /** Every silence as a share of the middle one of its place, all places together: few of each would prove little. */
+    const silences: number[] = [];
     for (const name of ['m1', 'm5', 'm8'] as const)
       for (const zoom of [0.6, 1, 2.2]) {
         const w = listenTo(name, null, { zoom });
@@ -245,14 +260,19 @@ describe('the whole of it', () => {
         // Most of the time nobody speaks.
         const long = heard.reduce((sum, h) => sum + CALLS[h.voice][h.nth][1] / h.pitch, 0);
         expect(long / 300, told).toBeLessThan(0.4);
-        if (times.length < 8) continue;
+        if (times.length < 6) continue;
         const gaps = times.slice(1).map((of, k) => of[0].at - times[k][0].at);
         const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
-        const spread = Math.sqrt(gaps.reduce((a, b) => a + (b - mean) ** 2, 0) / gaps.length);
-        expect(spread / mean, told).toBeGreaterThan(0.35);
+        silences.push(...gaps.map((gap) => gap / mean));
         // Nor is it one kind alone.
         if (zoom < 2) expect(new Set(heard.map((h) => h.voice)).size, told).toBeGreaterThan(3);
       }
+    expect(silences.length).toBeGreaterThan(80);
+    const spread = Math.sqrt(silences.reduce((sum, gap) => sum + (gap - 1) ** 2, 0) / silences.length);
+    expect(spread).toBeGreaterThan(0.5);
+    const share = (such: (gap: number) => boolean) => silences.filter(such).length / silences.length;
+    expect(share((gap) => gap < 0.5)).toBeGreaterThan(0.15);
+    expect(share((gap) => gap > 1.5)).toBeGreaterThan(0.12);
   });
 
   it('is not more when the player lets the town run faster', () => {
@@ -305,7 +325,11 @@ describe('those that nobody sees', () => {
     const winter = night.listen(400);
     expect(of(winter, 'toad').length).toBeGreaterThan(0);
     expect(of(winter, 'cricket')).toEqual([]);
-    const july = listenTo('m5', WATERS, { day: JULY, zoom: 0.6 });
+    // High and thin: whoever looks from far above does not hear it.
+    const above = listenTo('m5', WATERS, { day: JULY, zoom: 0.6 });
+    above.hold(22);
+    expect(of(above.listen(200), 'cricket')).toEqual([]);
+    const july = listenTo('m5', WATERS, { day: JULY, zoom: 1.2 });
     july.hold(22);
     const warm = july.listen(300);
     expect(of(warm, 'cricket').length).toBeGreaterThan(5);

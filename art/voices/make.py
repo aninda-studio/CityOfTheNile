@@ -5,6 +5,7 @@
 #
 #   python -I art/voices/make.py fetch RAW          fetches the recordings of voices.json into RAW
 #   python -I art/voices/make.py make RAW [NAME…]   writes public/art/voices/*.mp3 and the two tables
+#   python -I art/voices/make.py tones              measures the middle tone of every packed call once more
 #   python -I art/voices/make.py look OUT.png       draws what is packed, as sound pictures
 #   python -I art/voices/make.py check              tests what is packed against the tables
 #
@@ -157,6 +158,26 @@ def cut(x, start, end, low, high, depth):
     return y * min(1.0, PEAK / top)
 
 
+def tone(x):
+    """The middle tone of a call in kilohertz: half of its power lies below it, half above."""
+    power = np.cumsum(np.abs(np.fft.rfft(x)) ** 2)
+    return round(float(np.fft.rfftfreq(len(x), 1 / RATE)[np.searchsorted(power, power[-1] / 2)]) / 1000, 1)
+
+
+def tones(table):
+    """Each line of the table with the middle tone of its call, as the packed file has it."""
+    whole = {}
+    for voice, spans in table.items():
+        x = read(os.path.join(PACK, voice + '.mp3'), RATE)
+        whole[voice] = [[a, s, tone(x[int(a * RATE) : int((a + s) * RATE)])] for a, s, *_ in spans]
+    return whole
+
+
+def write(table):
+    with open(TABLE, 'w') as out:
+        out.write('{\n' + ',\n'.join(f'  {json.dumps(v)}: {json.dumps(table[v])}' for v in table) + '\n}\n')
+
+
 def window(piece):
     name, times = piece.split('@')
     start, end = map(float, times.split('-'))
@@ -189,11 +210,9 @@ def make(raw, only):
             table[voice] = spans
         size = os.path.getsize(path)
         total += size
-        print(f'{voice:13s} {size / 1000:6.1f} kB ', ' '.join(f'{s:.2f}' for _, s in table[voice]))
+        print(f'{voice:13s} {size / 1000:6.1f} kB ', ' '.join(f'{span[1]:.2f}' for span in table[voice]))
     print(f'{len(listed["voices"])} voices, {total / 1000:.0f} kB')
-    kept = {voice: table[voice] for voice in sorted(listed['voices'])}
-    with open(TABLE, 'w') as out:
-        out.write('{\n' + ',\n'.join(f'  {json.dumps(v)}: {json.dumps(kept[v])}' for v in kept) + '\n}\n')
+    write(tones({voice: table[voice] for voice in sorted(listed['voices'])}))
     credit(listed)
 
 
@@ -245,7 +264,7 @@ def look(out):
             vmax=best,
             cmap='magma',
         )
-        for start, seconds in table[voice]:
+        for start, seconds, _ in table[voice]:
             ax.axvline(start, color='w', lw=0.6)
             ax.axvline(start + seconds, color='c', lw=0.6)
         ax.tick_params(labelsize=6)
@@ -262,8 +281,10 @@ def check():
         said = []
         if len(spans) != len(listed['voices'][voice]['pieces']):
             said.append('other calls than the list')
-        for start, seconds in spans:
+        for start, seconds, khz in spans:
             y = x[int(start * RATE) : int((start + seconds) * RATE)]
+            if tone(y) != khz:
+                said.append(f'its middle tone is {tone(y)}, not {khz}')
             if abs(loudest(y, RATE) - LOUD) > 1.5 and np.abs(y).max() < PEAK * 0.9:
                 said.append(f'{loudest(y, RATE):.1f} dB at {start}')
             edge = max(np.abs(y[: int(0.008 * RATE)]).max(), np.abs(y[-int(0.008 * RATE) :]).max())
@@ -284,6 +305,8 @@ if __name__ == '__main__':
         fetch(rest[0])
     elif what == 'make':
         make(rest[0], rest[1:])
+    elif what == 'tones':
+        write(tones(json.load(open(TABLE))))
     elif what == 'look':
         look(rest[0])
     elif what == 'check':
