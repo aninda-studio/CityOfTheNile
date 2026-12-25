@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../content';
 import { K, QC } from '../../core/constants';
 import { floodSills, riverLevel, updateFlood } from '../../core/flood';
+import { plotsOf } from '../../core/plots';
 import { newGame } from '../../core/sim';
 import { Crop, CropStage, Feature, type MapState, Terrain } from '../../core/types';
 import { bankBetween, Cells, Field, FLAX, fieldState, growthOf } from './cells';
@@ -142,24 +143,52 @@ describe('what is packed for each tile', () => {
     expect(growthOf(map, i)).toBe(0);
   });
 
-  it('runs a bank round a field, and always between plots of different kinds', () => {
+  it('runs a bank round a field, between plots, and between grain and flax', () => {
     const map = valley();
-    for (const [x, y] of [
-      [5, 5],
-      [6, 5],
-      [5, 6],
-    ] as const)
-      map.crop[at(map, x, y)] = Crop.Grain;
-    map.cropStage[at(map, 6, 5)] = CropStage.Ripe;
-    const states = Uint8Array.from(map.crop, (_, i) => fieldState(map, i));
-    expect(bankBetween(states, map.w, at(map, 5, 5), false)).toBe(true);
-    expect(bankBetween(states, map.w, at(map, 4, 5), false)).toBe(true);
-    expect(bankBetween(states, map.w, at(map, 1, 1), true)).toBe(false);
+    const { of } = plotsOf(map, 'm5');
+    map.crop.fill(Crop.Grain);
+    map.crop.fill(Crop.None, 0, map.w * 3);
+    // Two neighbours in one plot, and two in different ones.
+    const same = (i: number): boolean => i % map.w < map.w - 1 && of[i] === of[i + 1];
+    const inside = [...of.keys()].find((i) => i > map.w * 4 && same(i) && same(i + 1)) as number;
+    const between = [...of.keys()].find((i) => i > map.w * 4 && i % map.w < map.w - 1 && !same(i)) as number;
+    const bank = (i: number, south = false): boolean => {
+      const states = Uint8Array.from(map.crop, (_, k) => fieldState(map, k));
+      return bankBetween(states, of, map.w, i, south);
+    };
+    expect(bank(inside)).toBe(false);
+    expect(bank(between)).toBe(true);
+    // The reapers have cut one tile and not the next: a step in the straw, and no bank from nowhere.
+    map.cropStage[inside] = CropStage.Ripe;
+    expect(bank(inside)).toBe(false);
+    map.crop[inside] = Crop.Flax;
+    expect(bank(inside)).toBe(true);
+    expect(bank(map.w * 2 + 4, true)).toBe(true);
+    expect(bank(map.w + 4, true)).toBe(false);
+  });
+
+  it('closes every plot: a bank that is met can be followed all the way round', () => {
+    const map = valley();
+    const plots = plotsOf(map, 'm5');
+    map.crop.fill(Crop.Grain);
+    const cells = new Cells(map.w, map.h, plots);
+    cells.pack(map);
+    const banks = (i: number): number => (cells.tiles[i * 4 + 1] as number) >> 4;
+    for (let i = 0; i < plots.of.length; i++) {
+      const x = i % map.w;
+      const beyond = (dx: number, dy: number): boolean => {
+        const j = i + dx + dy * map.w;
+        return x + dx < 0 || x + dx >= map.w || j < 0 || j >= plots.of.length || plots.of[j] !== plots.of[i];
+      };
+      const wanted =
+        (beyond(0, -1) ? 1 : 0) | (beyond(1, 0) ? 2 : 0) | (beyond(0, 1) ? 4 : 0) | (beyond(-1, 0) ? 8 : 0);
+      expect(banks(i)).toBe(wanted);
+    }
   });
 
   it('names only the tiles that have changed', () => {
     const map = valley();
-    const cells = new Cells(map.w, map.h);
+    const cells = new Cells(map.w, map.h, plotsOf(map, 'm5'));
     cells.pack(map);
     cells.pack(map);
     expect(cells.changed.x1).toBe(cells.changed.x0);

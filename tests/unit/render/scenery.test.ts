@@ -87,14 +87,15 @@ describe('trees', () => {
     ]);
   });
 
-  it('puts one on every tile of trees, four palms in a square now and then as one group', () => {
+  it('puts one on every tile of trees, and in the last two ages four palms in a square now and then as one group', () => {
     const map = wood();
     const covered = new Uint8Array(map.w * map.h);
-    for (const g of treesOf(map, 5))
+    for (const g of treesOf(map, 8))
       for (let y = g.y; y < g.y + g.h; y++) for (let x = g.x; x < g.x + g.w; x++) covered[at(map, x, y)]++;
     for (let i = 0; i < covered.length; i++)
       expect(covered[i]).toBe(map.feature[i] === Feature.Trees ? 1 : 0);
-    expect(treesOf(map, 5).some((g) => g.name === 'tree-palmgroup')).toBe(true);
+    const groves = (age: number): boolean => treesOf(map, age).some((g) => g.name === 'tree-palmgroup');
+    expect([1, 2, 3, 4, 5, 6, 7, 8].filter(groves)).toEqual([7, 8]);
   });
 
   it('grows each kind only where the evidence has it', () => {
@@ -116,13 +117,33 @@ describe('trees', () => {
     expect(found('tree-sycamore').has('sand')).toBe(false);
   });
 
-  it('has doum palms in Upper Egypt only, and few of them', () => {
+  it('has doum palms only where and when their fruits were found, and few of them', () => {
     const map = wood();
     const doum = (age: number): number => treesOf(map, age).filter((g) => g.name === 'tree-dom').length;
-    expect([1, 3, 4, 5, 7].map(doum)).toEqual([0, 0, 0, 0, 0]);
-    for (const age of [2, 6, 8]) {
+    expect([1, 3, 4, 5].map(doum)).toEqual([0, 0, 0, 0]);
+    for (const age of [2, 6, 7, 8]) {
       expect(doum(age)).toBeGreaterThan(0);
       expect(doum(age)).toBeLessThan(treesOf(map, age).length * 0.08);
+    }
+  });
+
+  it('has no date palm in the first village, single ones up to the sixth mission, and many in the last two', () => {
+    const map = wood();
+    const share = (age: number, name: string): number => {
+      const all = treesOf(map, age).flatMap((g) => Array<string>(g.w * g.h).fill(g.name));
+      return all.filter((n) => n.startsWith(name)).length / all.length;
+    };
+    expect(share(1, 'tree-palm')).toBe(0);
+    for (const age of [2, 3, 4, 5, 6]) {
+      expect(share(age, 'tree-palm')).toBeGreaterThan(0);
+      expect(share(age, 'tree-palm')).toBeLessThan(0.08);
+    }
+    for (const age of [7, 8]) expect(share(age, 'tree-palm')).toBeGreaterThan(0.12);
+    // The commonest tree of every age was the acacia.
+    for (const age of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      for (const t of TREES) {
+        if (t.name !== 'tree-acacia') expect(share(age, t.name)).toBeLessThan(share(age, 'tree-acacia'));
+      }
     }
   });
 
@@ -163,6 +184,23 @@ describe('standing plants', () => {
     const wet = plantsOf(map, 5).filter((g) => /papyrus|reed|lotus/.test(g.name));
     expect(wet.length).toBeGreaterThan(20);
     for (const g of wet) expect(terrainOf(g)).toBe(Terrain.Marsh);
+  });
+
+  it('fills the swamp with closed stands of reeds and papyrus, and leaves open water between them', () => {
+    const swamp = createMap(60, 60);
+    swamp.terrain.fill(Terrain.Marsh);
+    swamp.rev++;
+    const inIt = plantsOf(swamp, 5);
+    const share = (name: string): number => inIt.filter((g) => g.name === name).length / (60 * 60);
+    expect(share('plant-papyrus') + share('plant-reed')).toBeGreaterThan(0.5);
+    expect(share('plant-papyrus') + share('plant-reed')).toBeLessThan(0.8);
+    expect(share('plant-papyrus')).toBeGreaterThan(share('plant-reed'));
+    // In a narrow strip, which is all edge, the reeds stand foremost.
+    const strip = plantsOf(map, 5).filter(
+      (g) => terrainOf(g) === Terrain.Marsh && (g.x === 28 || g.x === 31),
+    );
+    const reeds = strip.filter((g) => g.name === 'plant-reed').length;
+    expect(reeds).toBeGreaterThan(strip.filter((g) => g.name === 'plant-papyrus').length * 0.8);
   });
 
   it('lets reeds grow along a canal too', () => {

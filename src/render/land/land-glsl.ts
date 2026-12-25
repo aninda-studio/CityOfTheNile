@@ -172,6 +172,8 @@ void layCrop(Plot f, vec2 g, float share, float n, float moist) {
       tint = mix(vec3(1.), vec3(1.5, 1.18, .82), smoothstep(.86, 1., s) * .55);
     }
   }
+  // Where nothing grows any more, or not yet, the third byte is the tone of the plot.
+  if (f.state != ${Field.Growing}) tint *= mix(vec3(.90, .91, .93), vec3(1.10, 1.07, 1.02), f.grown);
   if (t < .98) over(look(a, g), a, share, tint * (a == SOWN ? vec3(mix(1.08, .78, moist)) : vec3(1.)));
   if (t > .02) over(look(b, g), b, share * t, tint);
   if (hgt > .03) hgt = .03 + (hgt - .03) * .4;
@@ -327,7 +329,7 @@ void main() {
   float reach = cropTall(front) * LIFT;
   bool leaning = reach > .02 && (front.state != plot.state || plot.bank < .09);
   if (plot.state != 0 || leaning) {
-    float half_ = .062 + (small.r - .5) * .05;
+    float half_ = .046 + (small.r - .5) * .045;
     float inside = smoothstep(half_ - .012, half_ + .034, plot.bank);
     if (plot.state != 0) {
       // The low bank between plots: trodden earth with grass along it, lit on its sunny side.

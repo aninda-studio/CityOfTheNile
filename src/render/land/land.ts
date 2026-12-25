@@ -20,6 +20,7 @@ import {
   type WebGLRenderer,
 } from 'pixi.js';
 import { dayOfYear } from '../../core/calendar';
+import { plotsOf } from '../../core/plots';
 import type { GameState, MapState, SimContext } from '../../core/types';
 import { Terrain } from '../../core/types';
 import { Cells } from './cells';
@@ -189,7 +190,7 @@ export class PaintedLand implements Land {
     if (view.width === 0 || view.height === 0) return false;
     const dt = Math.min(100, Math.max(0, timeMs - this.lastMs));
     this.lastMs = timeMs;
-    const fresh = this.adopt(map);
+    const fresh = this.adopt(map, state.missionId);
     let changed = fresh;
     if (this.grounds.take(performance.now())) {
       this.repaintAll(1);
@@ -248,7 +249,7 @@ export class PaintedLand implements Land {
   // ------------------------------------------------------------------ the map
 
   /** Takes in another map. True if it was a new one. */
-  private adopt(map: MapState): boolean {
+  private adopt(map: MapState, missionId: string): boolean {
     if (map.terrain === this.terrain) {
       this.map = map;
       return false;
@@ -257,7 +258,7 @@ export class PaintedLand implements Land {
     this.map = map;
     this.terrain = map.terrain;
     const form = formOf(map);
-    this.cells = new Cells(map.w, map.h);
+    this.cells = new Cells(map.w, map.h, plotsOf(map, missionId));
     this.lines = new Lines(map);
     this.floor = new Floor(map);
     this.textures = {

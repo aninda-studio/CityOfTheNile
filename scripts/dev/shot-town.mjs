@@ -58,6 +58,7 @@ async function answered(url) {
 async function saved() {
   const game = await readFile(resolve(ROOT, `tests/unit/life/towns/${TOWN}.json`), 'utf8');
   const s = JSON.parse(game);
+  s.tutorial = -1; // the guide has been read
   const info = {
     slot: 'slot1',
     missionId: s.missionId,
@@ -66,7 +67,7 @@ async function saved() {
     people: Math.floor(s.people),
     savedAt: 1_700_000_000_000,
   };
-  return JSON.stringify({ app: 'nile', format: 1, info, game });
+  return JSON.stringify({ app: 'nile', format: 1, info, game: JSON.stringify(s) });
 }
 
 const url = `http://127.0.0.1:${PORT}/index.html?hooks=1&quality=${option('--quality', 1)}&live=${option('--live', 4)}`;
@@ -124,9 +125,19 @@ async function look({ at, zoom, day, find, seconds }) {
   const { session } = app.services;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const renderer = app.map().renderer();
+  // A decision that waits for an answer would cover the map: it gets the first one that can be paid for.
+  const answer = () => {
+    const [card] = session.state().events.cards;
+    for (let option = 0; card && option < 4; option++) {
+      if (session.command({ t: 'card', uid: card.uid, option }).ok) return;
+    }
+  };
   const until = async (test, most) => {
     const end = performance.now() + most;
-    while (!test() && performance.now() < end) await wait(100);
+    while (!test() && performance.now() < end) {
+      answer();
+      await wait(100);
+    }
   };
   if (day >= 0) {
     session.setSpeed?.(3);
@@ -155,9 +166,9 @@ async function look({ at, zoom, day, find, seconds }) {
   }
   if (camera) {
     camera.zoom = zoom;
-    if (there) [camera.x, camera.y] = there;
+    if (there) [camera.x, camera.y] = there.map((v) => v * 32); // tiles into the pixels of the world
   }
-  await wait(1500);
+  await until(() => false, 1500);
   await until(() => renderer.stats.chunksPending === 0, 60_000);
   const { stats } = renderer;
   return { day: session.state().day, there, ms: Math.round(stats.meanMs), scene: stats.scene?.living };

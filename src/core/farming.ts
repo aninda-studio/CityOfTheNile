@@ -8,7 +8,7 @@
 // all. What a field gives depends on how wet its soil is when it is sown, and on nothing else.
 //
 // A field is a tile with a crop mark. Nothing here walks: the farm hands the labour step grants are
-// turned into labour-days and spent on tiles in index order, harvest before sowing.
+// turned into labour-days and spent on tiles plot after plot (plots.ts), harvest before sowing.
 import { dayOfYear, yearOf } from './calendar';
 import { K } from './constants';
 import { addStock } from './economy';
@@ -16,6 +16,7 @@ import { logEvent } from './events';
 import { knows } from './knowledge';
 import { productivity } from './maat';
 import { reachFactor, reachOfTile } from './pathing';
+import { plotsOf } from './plots';
 import { Crop, CropStage, type GameState, type GoodId, type MapState, type SimContext } from './types';
 
 /** Last day of the year on which seed still has time to ripen before the next flood. */
@@ -187,7 +188,7 @@ function noteHarvestLost(s: GameState, lost: number): void {
   logEvent(s, 'log.harvestLost', { n: Math.max(1, Math.round(lost)) });
 }
 
-/** Spends labour-days on ripe tiles in index order. Returns what is left and whether ripe tiles remain. */
+/** Spends labour-days on ripe tiles, plot after plot. Returns what is left and whether ripe tiles remain. */
 function harvest(
   s: GameState,
   ctx: SimContext,
@@ -196,10 +197,12 @@ function harvest(
 ): { days: number; waiting: boolean } {
   const map = s.map;
   const cropStage = map.cropStage;
+  const { order } = plotsOf(map, s.missionId);
   let left = ripe;
   let cut = 0;
   let lost = 0;
-  for (let i = 0; i < cropStage.length && left > 0 && days >= K.harvestWork; i++) {
+  for (let k = 0; k < order.length && left > 0 && days >= K.harvestWork; k++) {
+    const i = order[k];
     if (cropStage[i] !== Ripe) continue;
     lost += harvestTile(s, ctx, i);
     days -= K.harvestWork;
@@ -218,15 +221,17 @@ function sowTile(map: MapState, tile: number): void {
   map.cropAge[tile] = 0;
 }
 
-/** Spends labour-days on sowable tiles in index order. Returns what is left. */
+/** Spends labour-days on sowable tiles, plot after plot. Returns what is left. */
 function sow(s: GameState, days: number): number {
   const map = s.map;
   const doy = dayOfYear(s.day);
   const work = sowWorkOf(s);
   if (doy > SOW_LAST_DAY) return days;
   const crop = map.crop;
+  const { order } = plotsOf(map, s.missionId);
   let sown = 0;
-  for (let i = 0; i < crop.length && days >= work; i++) {
+  for (let k = 0; k < order.length && days >= work; k++) {
+    const i = order[k];
     if (crop[i] === NO_CROP || !isSowable(map, i, doy)) continue;
     sowTile(map, i);
     days -= work;

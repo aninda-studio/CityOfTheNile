@@ -17,7 +17,7 @@ import {
   type SimContext,
   Terrain,
 } from '../core/types';
-import { ageOf, climateOf } from '../life/ages';
+import { ageOf } from '../life/ages';
 import { growFabric, type Piece } from '../life/fabric';
 import { TRUNK } from '../life/land';
 import { scatter } from '../life/scatter';
@@ -92,25 +92,40 @@ interface Sort {
   name: string;
   /** How common it is on each site, beside the others. */
   on: Readonly<Partial<Record<Site, number>>>;
-  /** Only in Upper Egypt. */
-  south?: boolean;
+  /** How much of that holds in each of the eight ages; all of it in every age when not told. */
+  ages?: readonly number[];
 }
 
 /**
- * The wild and half wild trees of the valley. The sites are the sheet's; how common each is beside the others is
- * [guess], after the words of the sheet and the count of charcoal it names. The persea is not here: it was
- * planted in gardens (src/life/fabric.ts).
+ * The wild and half wild trees of the valley. The sites and the ages are the sheet's: the acacia is the commonest
+ * tree of all; date palms are missing in the first village, stand singly or in small clumps up to the sixth
+ * mission, and make groves in the last two; doum palms are found in the south, and at the lake. How common each
+ * is beside the others is [guess], after the words of the sheet and the count of charcoal it names. The persea is
+ * not here: it was planted in gardens (src/life/fabric.ts).
  */
 export const TREES: readonly Sort[] = [
-  { name: 'tree-palm', on: { bank: 34, swamp: 8, plain: 34, seam: 4 } },
-  { name: 'tree-acacia', on: { bank: 22, swamp: 34, plain: 28, seam: 34, sand: 40 } },
-  { name: 'tree-sycamore', on: { bank: 14, plain: 22 } },
-  { name: 'tree-tamarisk', on: { bank: 4, swamp: 16, seam: 40, sand: 44 } },
-  { name: 'tree-thorn', on: { bank: 10, swamp: 16, plain: 10, seam: 12, sand: 8 } },
-  { name: 'tree-willow', on: { bank: 14, swamp: 20 } },
-  { name: 'tree-dom', on: { bank: 4, plain: 5, seam: 6 }, south: true },
+  {
+    name: 'tree-palm',
+    on: { bank: 28, swamp: 6, plain: 34, seam: 4 },
+    ages: [0, 0.2, 0.2, 0.2, 0.2, 0.25, 0.8, 1],
+  },
+  { name: 'tree-acacia', on: { bank: 30, swamp: 36, plain: 36, seam: 36, sand: 40 } },
+  { name: 'tree-sycamore', on: { bank: 16, plain: 22, seam: 5 } },
+  { name: 'tree-tamarisk', on: { bank: 8, swamp: 14, seam: 38, sand: 44 } },
+  { name: 'tree-thorn', on: { bank: 12, swamp: 14, plain: 7, seam: 9, sand: 9 } },
+  { name: 'tree-willow', on: { bank: 18, swamp: 14 } },
+  {
+    name: 'tree-dom',
+    on: { bank: 5, plain: 4, seam: 6 },
+    ages: [0, 1, 0, 0, 0, 1, 1, 1],
+  },
   { name: 'tree-dead', on: { seam: 3, sand: 8 } },
 ];
+
+const commonness = (t: Sort, site: Site, age: number): number => (t.on[site] ?? 0) * (t.ages?.[age - 1] ?? 1);
+
+/** The first age in which palms stand in groves. */
+const GROVES = 7;
 
 /** Trees of one grove are mostly of one kind: so many tiles across share a throw of the dice, and so many of its trees go by it. */
 const GROVE = 6;
@@ -128,21 +143,21 @@ const Throw = {
   own: 38,
   plant: 39,
   group: 40,
+  stand: 41,
 } as const;
 
-/** The kind of the tree on a tile, in a climate; the name of its drawing. */
-export function treeAt(map: MapState, x: number, y: number, south: boolean): string {
+/** The kind of the tree on a tile, in one of the eight ages; the name of its drawing. */
+export function treeAt(map: MapState, x: number, y: number, age: number): string {
   const site = siteAt(map, x, y);
   const roll =
     scatter(x, y, Throw.alike) < ALIKE
       ? scatter(Math.floor(x / GROVE), Math.floor(y / GROVE), Throw.lead)
       : scatter(x, y, Throw.kind);
   let sum = 0;
-  for (const t of TREES) if (!t.south || south) sum += t.on[site] ?? 0;
+  for (const t of TREES) sum += commonness(t, site, age);
   let left = roll * sum;
   for (const t of TREES) {
-    if (t.south && !south) continue;
-    left -= t.on[site] ?? 0;
+    left -= commonness(t, site, age);
     if (left < 0) return t.name;
   }
   return 'tree-acacia';
@@ -157,11 +172,11 @@ const OFF_NORTH = 0.3;
 const SMALLEST = 0.84;
 const LARGEST = 1.1;
 
-function growTrees(list: PictureList, map: MapState, south: boolean, out: Scenery[]): void {
+function growTrees(list: PictureList, map: MapState, age: number, out: Scenery[]): void {
   const { w, h } = map;
   const kinds: (string | undefined)[] = [];
   const isTree = (i: number): boolean => map.feature[i] === Feature.Trees && map.bld[i] === 0;
-  for (let i = 0; i < w * h; i++) if (isTree(i)) kinds[i] = treeAt(map, i % w, Math.floor(i / w), south);
+  for (let i = 0; i < w * h; i++) if (isTree(i)) kinds[i] = treeAt(map, i % w, Math.floor(i / w), age);
   for (let i = 0; i < w * h; i++) {
     const name = kinds[i];
     if (!name) continue;
@@ -169,7 +184,7 @@ function growTrees(list: PictureList, map: MapState, south: boolean, out: Scener
     const y = (i - x) / w;
     const square = [i, i + 1, i + w, i + w + 1];
     const palms = name === 'tree-palm' && x + 1 < w && square.every((j) => kinds[j] === name);
-    if (palms && scatter(x, y, Throw.group) < GROUPED) {
+    if (age >= GROVES && palms && scatter(x, y, Throw.group) < GROUPED) {
       const group = grown(list, 'tree', 'tree-palmgroup', x, y);
       if (group) {
         out.push(group);
@@ -240,15 +255,20 @@ export function looksOf(list: PictureList, name: string): number {
 // ---------------------------------------------------------------- standing plants
 
 /** The nature of a tile for a plant. */
-type Bed = 'marsh' | 'bank' | 'ditch' | 'fallow' | 'seam' | 'sand' | 'rock';
+type Bed = 'reeds' | 'papyrus' | 'pool' | 'bank' | 'ditch' | 'fallow' | 'seam' | 'sand' | 'rock';
 
 /** The share of the tiles of each sort on which a plant stands. Where they grow is the sheet's; how thickly is [guess]. */
 const PLANTS: Readonly<Record<Bed, readonly (readonly [name: string, share: number, wild?: boolean])[]>> = {
-  marsh: [
+  // A marsh is made of closed stands with open water between them: reeds along its edges, papyrus farther in.
+  reeds: [
+    ['plant-reed', 0.66],
     ['plant-papyrus', 0.2],
-    ['plant-reed', 0.24],
-    ['plant-lotus', 0.05],
   ],
+  papyrus: [
+    ['plant-papyrus', 0.74],
+    ['plant-reed', 0.12],
+  ],
+  pool: [['plant-lotus', 0.4]],
   // Never papyrus on the open bank of the running river, and no lotus in it.
   bank: [
     ['plant-grass', 0.13],
@@ -284,9 +304,23 @@ const LIVING_EDGE: readonly number[] = [1, 1, 1, 0.7, 0.7, 0.45, 0.45, 0.45];
 /** Beside houses and roads feet and goats leave this much. */
 const TRODDEN = 0.35;
 
+/** So many tiles across the plants of a marsh are of one sort, and so much of it is open water. */
+const STAND = 3;
+const OPEN = 0.24;
+
+/** Which stand of the marsh a tile belongs to. The borders between stands are shifted from row to row, so that they never run straight. */
+function standAt(map: MapState, x: number, y: number): Bed {
+  const east = Math.floor((x + 2 * scatter(0, y, Throw.stand)) / STAND);
+  const south = Math.floor((y + 2 * scatter(x, 0, Throw.stand)) / STAND);
+  const roll = scatter(east, south, Throw.stand);
+  if (roll < OPEN) return 'pool';
+  const edge = beside(map, x, y, (i) => map.terrain[i] !== Terrain.Marsh);
+  return roll < (edge ? 0.45 : 0.85) ? 'papyrus' : 'reeds';
+}
+
 function bedAt(map: MapState, x: number, y: number): Bed {
   const here = map.terrain[y * map.w + x];
-  if (here === Terrain.Marsh) return 'marsh';
+  if (here === Terrain.Marsh) return standAt(map, x, y);
   if (here === Terrain.Rock) return 'rock';
   if (here === Terrain.Sand)
     return within(map, x, y, SEAM, Terrain.Soil) || within(map, x, y, SEAM, Terrain.Marsh) ? 'seam' : 'sand';
@@ -320,8 +354,8 @@ function growPlants(list: PictureList, map: MapState, age: number, taken: Uint8A
       if (map.terrain[i] === Terrain.Water || taken[i] === 1) continue;
       if (map.bld[i] !== 0 || map.feature[i] !== Feature.None || map.plan[i] !== 0) continue;
       const roll = scatter(x, y, Throw.plant);
-      // Most tiles are bare: no need to look round them.
-      if (roll >= 0.5) continue;
+      // Outside the marsh most tiles are bare: no need to look round them.
+      if (roll >= 0.3 && map.terrain[i] !== Terrain.Marsh) continue;
       const name = plantOn(bedAt(map, x, y), roll, green, () =>
         beside(map, x, y, (j) => map.bld[j] !== 0 || map.feature[j] === Feature.Road || taken[j] === 1),
       );
@@ -459,7 +493,7 @@ export function growScenery(
   const taken = new Uint8Array(map.w * map.h);
   for (const p of pieces)
     for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) taken[y * map.w + x] = 1;
-  growTrees(list, map, climateOf(age) === 'south', out);
+  growTrees(list, map, age, out);
   putPieces(list, pieces, out);
   growPlants(list, map, age, taken, out);
   return out;

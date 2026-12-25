@@ -4,6 +4,7 @@
 // features, the state of a field, how far its crop has grown, plans. A second, softer picture holds the
 // moisture. Both are small enough to be packed afresh every day. Nothing here touches PixiJS.
 import { K } from '../../core/constants';
+import type { Plots } from '../../core/plots';
 import { Crop, CropStage, Feature, type MapState, Terrain } from '../../core/types';
 import { chance, clamp } from './numbers';
 
@@ -39,24 +40,25 @@ export function growthOf(map: MapState, i: number): number {
   return Math.round(clamp(t, 0, 1) * 255);
 }
 
-/** How often two neighbouring tiles of the same crop lie in one plot, across an east or a south side. */
-const JOIN_EAST = 0.62;
-const JOIN_SOUTH = 0.34;
+/** How far a plot may be ahead of its neighbours or behind them, in the numbers of `growthOf`. */
+const UNEVEN = 22;
 
 /**
- * Whether an earth bank runs between a field tile and its neighbour to the east (or south). Plots of one
- * crop in one state run together here and there, so that they are of many sizes, as real ones are. The
- * answer belongs to the side, so both tiles get the same one.
+ * Whether an earth bank runs between a field tile and its neighbour to the east (or south): round every
+ * field, between plots, and between grain and flax. Both tiles get the same answer.
  */
-export function bankBetween(states: Uint8Array, w: number, i: number, south: boolean): boolean {
+export function bankBetween(
+  states: Uint8Array,
+  plots: Uint16Array,
+  w: number,
+  i: number,
+  south: boolean,
+): boolean {
   const j = south ? i + w : i + 1;
   const a = states[i] as number;
   const b = states[j] as number;
   if (!a && !b) return false;
-  if (a !== b) return true;
-  const x = i % w;
-  const y = (i - x) / w;
-  return chance(x, y, south ? 72 : 71) >= (south ? JOIN_SOUTH : JOIN_EAST);
+  return !a || !b || a > FLAX !== b > FLAX || plots[i] !== plots[j];
 }
 
 /** Bits of the four sides of a tile. */
@@ -118,7 +120,8 @@ function include(b: Block, x: number, y: number): void {
 export class Cells {
   /**
    * Four bytes a tile: terrain, feature and breach; field state (low half) with the banks on its four
-   * sides (high half); growth; plan (1 dike, 2 canal) with the sides it goes on across (from bit 2).
+   * sides (high half); how far a growing crop has come, and in every other state the tone of the plot;
+   * plan (1 dike, 2 canal) with the sides it goes on across (from bit 2).
    */
   readonly tiles: Uint8Array;
   /** Four bytes a tile: moisture; growing cover (fields, trees); two to spare. Read smoothly by the shader. */
@@ -128,14 +131,18 @@ export class Cells {
   /** Whether the moisture changed anywhere at the last `pack`. */
   soilChanged = false;
   private readonly states: Uint8Array;
+  /** Plots differ a little in tone: other seed, other soil, another day of sowing. By plot, 0 to 255. */
+  private readonly tones: Uint8Array;
 
   constructor(
     readonly w: number,
     readonly h: number,
+    private readonly plots: Plots,
   ) {
     this.tiles = new Uint8Array(w * h * 4);
     this.soil = new Uint8Array(w * h * 4);
     this.states = new Uint8Array(w * h);
+    this.tones = Uint8Array.from({ length: plots.count }, (_, n) => Math.round(chance(n, 0, 71) * 255));
   }
 
   /** Packs the map as it is today. Allocates nothing. */
@@ -151,7 +158,7 @@ export class Cells {
         const kind = (map.terrain[i] as number) | ((map.feature[i] as number) << 3) | breached;
         const state = states[i] as number;
         const field = state ? state | (this.banks(x, y, i) << 4) : 0;
-        const growth = state ? growthOf(map, i) : 0;
+        const growth = state ? this.look(map, i) : 0;
         const plan = map.plan[i] as number;
         const planned = plan ? (plan === Feature.Canal ? 2 : 1) | (planJoins(map, i, plan) << 2) : 0;
         const o = i * 4;
@@ -178,14 +185,22 @@ export class Cells {
     }
   }
 
+  /** The third byte of a field: the growth of its crop, uneven from plot to plot, or the tone of the plot. */
+  private look(map: MapState, i: number): number {
+    const tone = this.tones[this.plots.of[i] as number] as number;
+    if (map.cropStage[i] !== CropStage.Growing) return tone;
+    return Math.round(clamp(growthOf(map, i) + (tone / 127.5 - 1) * UNEVEN, 0, 255));
+  }
+
   /** The sides of a field tile along which an earth bank runs. */
   private banks(x: number, y: number, i: number): number {
     const { w, h, states } = this;
+    const { of } = this.plots;
     let sides = 0;
-    if (y === 0 || bankBetween(states, w, i - w, true)) sides |= North;
-    if (x === w - 1 || bankBetween(states, w, i, false)) sides |= East;
-    if (y === h - 1 || bankBetween(states, w, i, true)) sides |= South;
-    if (x === 0 || bankBetween(states, w, i - 1, false)) sides |= West;
+    if (y === 0 || bankBetween(states, of, w, i - w, true)) sides |= North;
+    if (x === w - 1 || bankBetween(states, of, w, i, false)) sides |= East;
+    if (y === h - 1 || bankBetween(states, of, w, i, true)) sides |= South;
+    if (x === 0 || bankBetween(states, of, w, i - 1, false)) sides |= West;
     return sides;
   }
 }
