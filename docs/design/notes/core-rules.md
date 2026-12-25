@@ -308,6 +308,26 @@ Where this section says otherwise than the sections above, this section holds.
 
 - **Should a call-up close the physician?** In Akhet a town with a great work under way can lose half its services at once, for as long as the crews are called. If that is not wanted, the smallest change is to serve the works in the first round only after the services have all they ask; the works would then go more slowly in missions 4, 5 and 8, which would have to be played again. No change was made.
 
+## 25 December 2026: the loose ends of the rules, second half
+
+Where this section says otherwise than the sections above, this section holds. Games and tables: `missions.md` section 12 and `balance.md`, same date.
+
+1. **An expedition can wait for a stage of a great work** (`ExpeditionDef.needsStage`: a great work and the key of a stage). The refusal is `needsStage`, its sentence `why.needsStage`. Used once, for the boats from Tura in mission 5.
+2. **People without a home are hands too** (`workersToday`). A fault: once every home was gone nobody counted as a worker, no hut could be built, and the town left on the thirtieth day. A person is not stuck after a great flood: laying homes again, putting building first, closing workplaces and pulling them down each free a ruined town (`c5-after-disaster.test.ts`).
+3. **Homes leave the cost of the dearest journey in store** (`goodsKeptForJourneys` in `trade.ts`, `neededToImprove` in `housing.ts`), while the king's office stands and for journeys that are known and not under way. The home's card names what it waits for, with this counted in.
+4. **The sun temple's altar takes no gold.** The obelisks' last stage keeps its own. Only the free valleys offer the sun temple, and they have no win to lose.
+5. **The card `copperTrader`** is a trader in a temple's service who gives 14 linen for 60 grain or 70 of credit. It asks for a scribes' office, so mission 1 cannot draw it. The key keeps its old name, because saved games hold it.
+6. **Difficulty.** No setting works the wrong way round (`c5-difficulty.test.ts`); mission 6 is explained in `missions.md` 12.3. Nothing was changed.
+7. **Contract tests** of the content tables: `tests/unit/content/campaign.test.ts` (62).
+
+Existing tests whose expectations changed: `c2-trade` and `m5-6` (Tura waits for the casing), `c1-labour` and `c1-village` (the homeless count as hands), `c3-text` (one new sentence).
+
+### Requests for files I do not own
+
+- `src/content/text/missions-b.en.ts` and `missions-c.en.ts`: see `missions.md` 12.5.
+- `docs/design/notes/history-check.md` and `history-check-things.md`: the rows on `copperTrader` and on the sun temple's gold are out of date.
+- Interface: the trade panel could name the stage that a journey waits for; the home's card could say that wood is left for the king's journeys.
+
 ## Progress
 
 The loose ends of the rules, first half (rules package, 24 December 2026). One line for each finished step.
@@ -338,4 +358,6 @@ The loose ends of the rules, first half (rules package, 24 December 2026). One l
 - Item 1: no further wharf (past the second) is begun on a day when the stores hold all the fish they may. The older note is only half right: past year 1 the stores are larger, the fish is no longer at its limit and all six wharves are at work; waiting longer than that cost missions 5 and 8 half a year (mean of 12 games each).
 - Item 6, the granite: found why it waited. (a) The office sends only free hands, fifty for Abu, and a busy town has none free: the steward now closes workshops for a day (`src/bots/journeys.ts`). (b) Lesser journeys went first: no longer. (c) A fault of the rules: homes that improve took all wood as it was cut, so the 20 for the boats never gathered; homes now leave the cost of the dearest journey in store (`goodsKeptForJourneys`). (d) By design: 210 days, office from rank 2 on, one cargo in seven comes back half. Store room was never short. Mean wait over 12 games 794 to 584 days.
 - The steward paves a way over the reeds for homes shut in beside a flood channel (`paveWaysOut`): the test of dry ways in mission 8 had failed once the town grew otherwise. A fault in the recovery (it never closed a workplace when all were short-handed) mended. All 24 campaign games won; the eight forced floods are rebuilt. New tests: c5-difficulty, steward-needs, two in c1-homes. Left: fifth rank test, m6 test, tables, notes, marks, full run.
-- Item 7: recovery hardened over 29 forced floods in the three valleys (18.6 to 21 cubits, years 4 to 8, all difficulties): every town is back near or above its old size; it also begins again when a short-handed town stalls beside full stores, and opens the market a home misses.
+- Item 7: recovery hardened over 37 forced floods in the three valleys (18.6 to 21 cubits, years 4 to 8, all difficulties): every town recovers, though after some floods of year 8 it is still a tenth to a fifth smaller four years on; it also begins again when a short-handed town stalls beside full stores, and opens the market a home misses.
+- Item 6, the fifth rank: the goal stays; scripted games meet it on all three difficulties (on hard from one starting day of eight). Notes, tables and marks written. 
+- Finished, 25 December 2026: `npx tsc --noEmit` and `npx biome check` on the package's files are clean; `npx vitest run tests/unit` passes whole (64 files, 1,450 tests).

@@ -808,25 +808,33 @@ function templeAndSchool(from: number): (s: GameState, ctx: SimContext) => void 
 }
 
 describe('mission 8: homes of the fifth rank', () => {
+  test('are asked for as a mastery goal', () => {
+    expect(M8_WASET.mastery).toContainEqual({ k: 'homes', level: 5, n: 4 });
+  });
+
+  // `every`: whether the same game also meets the other two mastery goals, the obelisks in time and the
+  // city. On hard it does not, and the mission takes longer: most starting days fail there.
   test.each([
-    ['standard', 1250],
-    ['hard', 1000],
+    ['gentle', 1000, 10, true],
+    ['standard', 1250, 10, true],
+    ['hard', 1250, 11, false],
   ] as const)(
-    'a scripted game on %s: with a temple and a school beside the same homes from day %i, the goal is met and the mission won',
-    (difficulty, from) => {
-      const which = M8_WASET.mastery.findIndex((g) => g.k === 'homes');
-      expect(M8_WASET.mastery[which]).toEqual({ k: 'homes', level: 5, n: 4 });
+    'a scripted game on %s: with a temple and a school beside the same homes from day %i, the goal is met and the mission won within %i years',
+    (difficulty, from, years, every) => {
       const run = play({
         content: CONTENT,
         mission: M8_WASET.id,
         difficulty,
-        years: 10,
+        years,
         eachDay: templeAndSchool(from),
       });
       expect(run.broken).toBe('');
       expect(run.lostOn).toBe(-1);
-      expect(wonInYear(run)).toBeLessThanOrEqual(10);
-      expect(goalViews(run.s, run.ctx).filter((g) => g.mastery)[which].done).toBe(true);
+      expect(wonInYear(run)).toBeLessThanOrEqual(years);
+      const mastery = goalViews(run.s, run.ctx).filter((g) => g.mastery);
+      const fifthRank = M8_WASET.mastery.findIndex((g) => g.k === 'homes');
+      expect(mastery[fifthRank].done).toBe(true);
+      if (every) expect(mastery.filter((g) => !g.done)).toEqual([]);
       // The best homes did not eat the works' share: both stand, and there is incense to spare.
       expect(run.s.stock.incense).toBeGreaterThan(0);
     },

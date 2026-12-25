@@ -1,8 +1,8 @@
 # The workshop: how the pictures are made
 
 Everything that stands on the map (homes, workshops, temples, pyramids, people, trees, boats) is built as
-a small three-dimensional model in [Blender](https://www.blender.org), lit by one sun, photographed at the
-game's own angle and saved as a picture. The models are Python scripts, so the whole look of the game can
+a three-dimensional model in [Blender](https://www.blender.org) from archaeological evidence, lit by one
+sun, photographed at the game's own angle and saved as a picture. The models are Python scripts, so the whole look of the game can
 be made again from this folder, and changed.
 
 The scripts are under the game's licence (GPL-3.0-or-later); the pictures are CC BY-SA 4.0.
@@ -19,24 +19,32 @@ The scripts are under the game's licence (GPL-3.0-or-later); the pictures are CC
 
 ## The look
 
-A painted model under real sunlight: matte mud brick, plaster and limestone, clear pigments, plain
-rounded figures. No black outlines, no glow, no gloss except water and metal. Calm large shapes first,
-then a few telling things that say what the place is for.
+**Realistic, authentic, accurate.** A picture should pass for a photograph of the real place, taken from the
+air on a clear afternoon, by somebody who had been there.
 
+- **Evidence first.** What a thing looked like is in `docs/research/visual/`: one sheet for each group,
+  from museums, universities, excavations and peer-reviewed work only, checked by a second reader. Build
+  what the sheet says. Where it says "guess", keep it plain, and add nothing of your own that looks like
+  knowledge.
 - **Angle.** Ground is seen from straight above; heights are moved up the screen by the same measure. A
   wall one tile high covers one tile of screen. South faces and tops are seen; the other sides are not.
-- **Light.** The sun stands in the west-south-west. Tops are bright, south faces are lit from the left,
-  shadows fall to the right and a little up the screen. Never paint a shadow or a highlight by hand.
-- **Size.** One unit is one ground tile. A grown person is 0.36 tile, a door 0.30, a one-storey wall
-  0.45 to 0.55. On a telephone a tile is most often 64 pixels wide, sometimes 30: whatever tells one
-  building from another must still be seen at 30.
-- **Colour.** Use the names in `materials.py`. Mud brick is the ground tone; white plaster marks rank;
-  red, blue, green and yellow are pigments and stay small. Each building needs one accent of its own.
-- **No ground under a building.** The game draws the trodden earth, so a model has no yard floor. A
-  floor that was really built (paving, a mat, a pool) is allowed.
-- **Honest.** What is shown should be known from ancient Egypt or be a plain guess that the notes own up
-  to. No arches or domes except the barrel vaults of store rooms and the round grain bins. Writing is
-  limited to the three border signs of `paint.signs` (life, stability, dominion).
+- **Light.** The sun stands in the west-south-west, 46 degrees high. Tops are bright, south faces are lit
+  from the left, shadows fall to the right and a little up the screen. Never paint a shadow or a highlight
+  by hand.
+- **Scale.** One unit is one ground tile, about 4.6 m. A person 1.65 m tall is 0.36, a door for people
+  0.38 to 0.42, a storey 0.55 to 0.7, a mud-brick wall 0.07 to 0.11 thick. Great works are the exception:
+  true proportions, but smaller than life.
+- **Worn and hand-made.** Mud walls are never straight: corners are rounded, tops uneven, the foot is
+  stained by splashes, plaster has patches and cracks, dust lies on every level surface. The kit does most
+  of this by itself (`weather.py`); do not add dirt by hand where it already is.
+- **Colour.** Use the names in `materials.py`; they are natural colours in sunlight. Real pigments (red and
+  yellow ochre, Egyptian blue and green, white, black) stay where the evidence has them.
+- **Size on the screen.** On a telephone a tile is most often 64 pixels wide, sometimes 30: whatever tells
+  one building from another must still be seen at 30.
+- **No ground under a building.** The game paints the earth, so a model has no yard floor. A floor that was
+  really built (paving, a mat, a pool) is allowed.
+- **Writing.** Only the three border signs of `paint.signs` (life, stability, dominion). No invented texts,
+  no king's name.
 
 ## A model
 

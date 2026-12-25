@@ -56,7 +56,7 @@ The designer keeps this list. Each line is a change that fell between two packag
 - **A building at the water's edge cannot be ringed by a dike.** The placing bar says so when the spot can flood and touches the river ("No room for a dike on the river side"). (done, first integration package)
 - The development valley's bank is two tiles wide and full at about 500 people. It is a test fixture and stays as it is; every shipped valley gives the settlement's side a plain of 20 tiles or more (a crest of four), so that homes can stand one tile back from the water and a dike has room.
 - `tests/unit/input/placement.test.ts`, line 317, still names the removed discovery `basinIrrigation`: the only type error in the repository.
-- The test player builds up to six fisheries although fish is at its limit with three.
+- The test player builds up to six fisheries although fish is at its limit with three. (done, rules package)
 
 ## From the ground artist (24 December 2026)
 
@@ -84,9 +84,9 @@ The designer keeps this list. Each line is a change that fell between two packag
 ## From the interface package and missions 5 and 6 (24 December 2026)
 
 - Documents: `docs/design/notes/core-play.md`, line 46, still says that dikes and canals need basin irrigation. They need no discovery (ruling of 24 December 2026).
-- Rules: the common card "Copper for grain" offers copper from a trader, against the ruling on trade. It becomes a trader in a temple's service who offers an everyday good (rules package, with its words).
-- Rules: an expedition can be held back only by a discovery. Mission 5's boats from Tura should come with the casing stones; let an expedition also wait for a stage of a great work, if that is small (rules package).
-- Rules: mission 6 is easier for the test player on hard than on standard. Find out why (rules package).
+- Rules: the common card "Copper for grain" offers copper from a trader, against the ruling on trade. It becomes a trader in a temple's service who offers an everyday good (rules package, with its words). (done, rules package)
+- Rules: an expedition can be held back only by a discovery. Mission 5's boats from Tura should come with the casing stones; let an expedition also wait for a stage of a great work, if that is small (rules package). (done, rules package)
+- Rules: mission 6 is easier for the test player on hard than on standard. Find out why (rules package). (done, rules package)
 - Rules: `src/content/monuments.ts` was changed by a sitting that was cut off (the pyramid now takes 12,000 limestone, 300 granite, no gold and 120,000 days of labour; the great temple 60,000 days of labour). The pyramid's numbers were kept after play in mission 5; the great temple's are to be confirmed by mission 8.
 - Interface: an alert at the top of the map can lie partly over the building that a card is about. Left as it is; for the review of the interface.
 - Documents: the table of the test player's results in `docs/design/notes/missions.md`, section 1, is older than the test player; section 9.5 has the present results.
@@ -98,15 +98,15 @@ The designer's answers are in `designer-rulings.md`, "After the historians' firs
 - Texts (the guard and summary package): "Local court" for "Court of elders" everywhere; the notes `b.whiteWalls.h`, `b.granary.h`, `b.rockTomb.h`, `b.physician.h` and `b.obelisks.h` as corrected; the wording requests for `src/ui/game/text.ts` and `ui.en.ts`; one sentence on the About screen that the decisions put to the player are invented situations; mission 6's tutorial sentence "This town has nobody to ask for grain", which is untrue while a partner sells grain.
 - Missions (the guard and summary package, once a mission can show a thing under another name): mission 6 shows its rock-cut tomb as "Governor's tomb".
 - Mission 1 (its own package): a store pit, dried mud and a fishing place, with their own drawings.
-- Rules (rules package): no gold in the sun temple's altar.
+- Rules (rules package): no gold in the sun temple's altar. (done, rules package)
 - Research: the row in `egypt/05` that dated expeditions to Sinai "from the 3rd to the 20th Dynasty" had no source; it is now marked unverified.
 
 ## From missions 7 and 8, free building and mission 1's screen (24 December 2026)
 
 - Rules (rules package): free building can be lost when ma'at stays at 3 or less for 90 days, a rule of the core that a mission cannot switch off. The designer's answer: a valley of one's own is not lost through ma'at; give a mission a way to say so. (done, rules package)
-- Rules (rules package): mission 8's mastery goal of four homes of the fifth rank is never met by the test player, and in a trial the homes used the incense and jewellery that the great works needed. Show that a player can meet it, or change it.
-- Rules (rules package): in mission 8 the obelisks waited more than four years for granite. Find out why.
-- Rules (rules package): in the small valley on hard a flood of 18.3 cubits destroys 33 of 38 homes and the test player never rebuilds, because every worker left is tied to a workplace. Check that a person can free workers and rebuild; teach the test player to.
+- Rules (rules package): mission 8's mastery goal of four homes of the fifth rank is never met by the test player, and in a trial the homes used the incense and jewellery that the great works needed. Show that a player can meet it, or change it. (done, rules package)
+- Rules (rules package): in mission 8 the obelisks waited more than four years for granite. Find out why. (done, rules package)
+- Rules (rules package): in the small valley on hard a flood of 18.3 cubits destroys 33 of 38 homes and the test player never rebuilds, because every worker left is tied to a workplace. Check that a person can free workers and rebuild; teach the test player to. (done, rules package)
 - Texts (the guard and summary package): the note `b.greatTemple.h` should describe Amun's temple at Ipet-sut after ruling 1; mission 8 may show the great temple as "Temple of Amun" through its own names.
 - Interface: `ui.size.free-small`, `-medium` and `-large` are no longer read (each valley has its own `.size` text) and can go. How a game with no main goal looks on screen has not been checked (the play-through package).
 - Interface (done by the designer): a build category shows its familiar picture wherever the mission offers that building, and otherwise the first thing the mission offers; the interface's own text tables follow a mission's names; `MissionDef.drawAs` may name a good (`good:mudbrick`).

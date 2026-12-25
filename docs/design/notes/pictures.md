@@ -1,15 +1,25 @@
 # The new pictures: decisions and contracts
 
-25 December 2026. The project's owner asked for better graphics, made with Blender. Until now everything on
-the map was drawn by code as flat shapes with dark outlines. From now on, what stands on the map is modelled
-in Blender and photographed (see `art/README.md`), and the land and the water are painted by the graphics
-chip. This note holds the designer's decisions and the contracts between the parts of the work.
+25 December 2026. The project's owner asked for better graphics, made with Blender, and then set the
+standard in these words: "make sure that all graphics look realistic, authentic as well accurate and verify
+everything with credible & authentic sources only". Until now everything on the map was drawn by code as
+flat shapes with dark outlines. From now on, what stands on the map is modelled in Blender and photographed
+(see `art/README.md`), and the land and the water are painted by the graphics chip. This note holds the
+designer's decisions and the contracts between the parts of the work.
 
 ## Decisions
 
-1. **One look**: painted models under real sunlight. No outlines. The sun stands in the west-south-west,
-   so shadows fall to the right and a little up the screen (screen direction about (0.84, -0.54); a thing
-   one tile high throws a shadow about 0.8 tile long). Land, figures, trees and boats follow this light.
+0. **Evidence before models.** Nothing is modelled before its evidence sheet in `docs/research/visual/` has
+   been written from sources that count (museums, universities, excavation teams, peer-reviewed work,
+   official bodies; no Wikipedia, blogs or travel sites) and has been checked by a second reader who opened
+   the sources again. What nobody knows is marked as a guess there and stays plain in the picture. Where one
+   form would be plainly wrong for some missions, the building gets an early and a late form (a mission's
+   `drawAs` table chooses).
+1. **Realistic.** The map should look like the real place photographed from the air on a clear afternoon:
+   natural colours, worn hand-made surfaces, real plants, true proportions, light worked out by the laws of
+   light. No outlines, no glow, no toy shapes, no candy colours. The sun stands in the west-south-west, 46
+   degrees high (an afternoon of spring or autumn in Egypt), so a thing one tile high throws a shadow 0.81
+   tile to the right and 0.53 tile up the screen. Land, figures, trees and boats follow this light.
 2. **Angle unchanged**: ground from straight above, heights moved up the screen by the same measure. So no
    rule, footprint or touch target changes.
 3. **Order of drawing**: land and water; then all shadows on the ground, as one layer, so that shadows that
@@ -28,6 +38,9 @@ chip. This note holds the designer's decisions and the contracts between the par
    for no permission. This changes section 9 of the technical design.
 8. **Still honest.** What the pictures show follows the research notes; guesses are owned up to in the
    notes as before.
+9. **Scale.** A person 1.65 m tall is 0.36 tile, so a tile is about 4.6 m, and homes and workshops keep that
+   scale. Great works are shown much smaller than life beside people, in their true proportions: a map of a
+   whole town cannot hold a pyramid 230 m wide. The notes and the "About" page say so.
 
 ## The list of pictures: `src/art/pictures.json`
 

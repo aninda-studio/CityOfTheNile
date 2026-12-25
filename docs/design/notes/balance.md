@@ -216,6 +216,84 @@ What the steward learnt, each from a game it lost or stalled in:
 
 A steward plays with levers every player has. These faults were its own; no rule or number was changed to hide them.
 
+## 25 December 2026, second half: a steward that recovers and sends its journeys
+
+The tables of the development mission, printed afresh; they replace those under "The games" for the careful steward.
+
+Standard, 15 years (won in year 2, day 256):
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     105         0 15 0 0 0                 91       78 (50)   village   14.8      757            0
+       2     396         0 0 44 0 0                174       98 (71)      town   15.1     3063            0
+       3     432         0 0 48 0 0                 98       95 (77)      town   14.6     5383            0
+       4     432         0 0 48 0 0                210       95 (91)      town   13.2     4521            0
+       5     540        0 0 12 36 0                259       99 (90)      town   14.9     5679            0
+       6     540        0 0 12 36 0                208      100 (95)      town   13.9     5010            0
+       7     540        0 0 12 36 0                162      100 (95)      town   16.2     5678            0
+       8     540        0 0 12 36 0                164       99 (95)      town   15.8     5681            0
+       9     540        0 0 12 36 0                168       99 (95)      town   15.1     5678            0
+      10     540        0 0 12 36 0                176       99 (95)      town   13.9     5008            0
+      11     540        0 0 12 36 0                147       99 (95)      town   14.0     5007            0
+      12     540        0 0 12 36 0                121      100 (95)      town   15.8     5677            0
+      13     555        3 0 12 36 0                113      100 (82)      town   15.9     5415            0
+      14     555        3 0 12 36 0                100       98 (90)      town   16.3     5502            0
+      15     555        3 0 12 36 0                 96       98 (90)      town   13.5     4470            0
+
+Gentle, 15 years (won in year 2, day 260):
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     112         0 16 0 0 0                110       77 (50)   village   14.9      767            0
+       2     375        0 15 30 0 0                169       96 (71)      town   15.0     3200            0
+       3     432         0 0 48 0 0                107       95 (87)      town   14.7     5626            0
+       4     432         0 0 48 0 0                217       95 (91)      town   13.9     5035            0
+       5     513        0 0 21 27 0                253       98 (91)      town   14.9     5678            0
+       6     513        0 0 21 27 0                233      100 (94)      town   14.3     5300            0
+       7     513        0 0 21 27 0                216      100 (94)      town   15.7     5678            0
+       8     513        0 0 21 27 0                226       98 (94)      town   15.5     5680            0
+       9     513        0 0 21 27 0                225       98 (94)      town   15.1     5676            0
+      10     513        0 0 21 27 0                237       98 (94)      town   14.3     5297            0
+      11     513        0 0 21 27 0                222       98 (94)      town   14.4     5295            0
+      12     522        2 0 21 27 0                215      100 (94)      town   15.5     5677            0
+      13     528        3 0 21 27 0                205       97 (92)      town   15.6     5528            0
+      14     542        3 2 21 27 0                201       99 (92)      town   16.8     5485            0
+      15     542        3 2 21 27 0                202       98 (92)      town   14.8     5488            0
+
+Hard, 15 years (won in year 2, day 242):
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     119         0 17 0 0 0                 74       77 (50)   village   14.7      763            0
+       2     358        0 19 25 0 0                165       96 (70)      town   15.1     3207            0
+       3     432         0 0 48 0 0                109       95 (87)      town   14.4     5417            0
+       4     432         0 0 48 0 0                207       95 (91)      town   12.6     4153            0
+       5     543        0 0 11 37 0                211       99 (90)      town   14.8     5729            0
+       6     543        0 0 11 37 0                190      100 (95)      town   13.5     4671            0
+       7     555        3 0 12 36 0                128      100 (94)      town   16.6     5579            0
+       8     568        0 4 12 36 0                110       98 (94)      town   16.0     5545            0
+       9     568        0 4 12 36 0                 99       98 (90)      town   14.7     5358            0
+      10     568        0 4 12 36 0                 84       98 (82)      town   13.4     4477            0
+      11     568        0 4 12 36 0                 60       98 (77)      town   15.5     5510            0
+      12     568        0 4 12 36 0                 76      100 (82)      town   13.1     4329            0
+      13     568        0 4 12 36 0                 57      100 (76)      town   14.8     5513            0
+      14     568        0 4 12 36 0                 70       98 (82)      town   15.5     5538            0
+      15     568        0 4 12 36 0                 72       96 (82)      town   12.6     3964            0
+
+The free valleys, ten years, people at each year's end (none lost, no day of hunger):
+
+| Valley | Gentle | Standard | Hard |
+|---|---|---|---|
+| Small | 161 279 279 279 279 279 279 279 279 279 | 161 270 270 270 270 270 258 258 264 270 | 189 279 279 279 279 279 279 279 279 279 |
+| Wide | 182 389 441 441 441 483 588 588 588 588 | 161 377 441 441 441 448 546 567 603 603 | 168 359 441 441 441 443 494 520 532 535 |
+| Great | 152 446 594 594 636 759 783 783 847 857 | 154 357 593 557 584 683 725 773 704 773 | 172 452 588 582 603 762 799 845 914 932 |
+
+The small valley stands still at 260 to 280 people from year 2 on, on every difficulty, with food for years in store. That is the steward's caution over its narrow bank and not a rule: after a flood that made it lay the town out anew, it grew to 400 to 700 in the same valley.
+
+What the steward learnt:
+
+- **To rebuild after a great flood** (`src/bots/recovery.ts`). When three homes in ten are gone it closes workplaces, least needed first, until the hands that are left can staff the rest, builds shelter before all else, and opens the others as people come back. Tried with 37 floods forced by hand (18.6 to 21 cubits, years 4 to 8, mostly the small valley): the town recovers in every one but is slow in some. Small valley on standard after a flood of 18.9 or 19.9 cubits in year 8: 258 people before, 217 to 243 four years later.
+- **To send a journey the town is waiting for** (`src/bots/journeys.ts`): it closes workshops for a day to find the hands, lets no lesser journey go first, and sends none on a morning when a card, a request or a feast has just drawn on the stores.
+- **To stop at the wharves it needs.** No wharf past the second is begun on a day when the stores hold all the fish they may. It still ends with six or seven in the larger missions: there the stores have grown, fish is no longer at its limit, and every wharf is at work. Waiting longer than a day before building cost missions 5 and 8 about half a year.
+- **To pave a way over the reeds** for homes that a flood channel shuts in.
+
 ## Asked of others
 
 1. **A wider bank for the development valley** (land and its tests): a crest of four tiles and an east

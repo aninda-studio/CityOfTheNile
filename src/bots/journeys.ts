@@ -5,7 +5,15 @@
 // that many may not stand free for a year. So for a cargo that work waits for, the steward does what a
 // player can do on the workplaces' cards: it closes workshops and spare stores for a day, sends the
 // party from the hands that this frees, and opens them again.
-import { type Building, type BuildingId, type GoodId, K, type TradeView, tradeView } from '../core';
+import {
+  type Building,
+  type BuildingId,
+  type Command,
+  type GoodId,
+  K,
+  type TradeView,
+  tradeView,
+} from '../core';
 import type { Sight } from './sight';
 
 type Journey = TradeView['expeditions'][number];
@@ -29,6 +37,9 @@ const FETCH_BELOW = 8;
 /** Workplaces that homes or the harvest cannot miss for a day, or that the journey itself needs. */
 const NEVER_CLOSED: readonly BuildingId[] = ['market', 'shrine', 'physician', 'expeditionOffice', 'dock'];
 
+/** Commands that take goods from the stores as soon as they are given. */
+const SPENDS: readonly Command['t'][] = ['card', 'request', 'festival'];
+
 export class Journeys {
   /** Workplaces closed for a day so that a party finds its hands. */
   private readonly shut = new Set<number>();
@@ -47,7 +58,9 @@ export class Journeys {
   minding(see: Sight, lacks: (good: GoodId) => Wanted): void {
     const gathered = this.shut.size > 0;
     if (see.ctx.mission.expeditions.length === 0 || !(gathered || see.day % LOOK_EVERY === 2)) return;
-    if (see.hud.foodDays >= NO_JOURNEY_BELOW_DAYS) this.send(see, lacks, gathered);
+    // What a card, a request or a feast took this morning may be what the party was to carry.
+    const spent = see.commands.some((c) => SPENDS.includes(c.t));
+    if (see.hud.foodDays >= NO_JOURNEY_BELOW_DAYS && !spent) this.send(see, lacks, gathered);
     if (gathered) this.openAgain(see);
   }
 

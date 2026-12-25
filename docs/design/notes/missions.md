@@ -312,6 +312,200 @@ The steward's present results, in place of the days given above. "Won" is year a
 
 No mission's numbers were retuned: goals, stores, floods and maps are as they were. Three missions have tutorial steps of the new kind `placed` (m3 walls, m4 site, m8 temple and obelisks), and the three free valleys carry `maatNeverLoses`. The steward's own changes are in `balance.md`, same date.
 
+## 12. After the loose ends of the rules, second half (25 December 2026)
+
+This section replaces the table of section 11, and the remarks of 10.8 on the fifth rank and the granite. All games are the steward's, from each mission's own seed. "Won" is year and day; "least food" is the fewest days of food on any day of the years played.
+
+| Mission | Gentle | Standard | Hard | Least food, days (gentle, standard, hard) |
+|---|---|---|---|---|
+| 1 | 4, 1 | 4, 1 | 4, 1 | 119, 98, 88 |
+| 2 | 3, 73 | 4, 117 | 3, 99 | 109, 78, 61 |
+| 3 | 4, 124 | 5, 18 | 5, 40 | 108, 97, 78 |
+| 4 | 5, 337 | 5, 351 | 6, 44 | 38, 35, 35 |
+| 5 | 7, 275 | 7, 54 | 8, 326 | 0, 6, 20 |
+| 6 | 11, 1 | 11, 1 | 11, 130 | 38, 32, 8 |
+| 7 | 3, 266 | 3, 258 | 3, 264 | 126, 126, 107 |
+| 8 | 8, 19 | 7, 18 | 9, 111 | 66, 122, 0 |
+
+**Numbers.** No goal, store, flood or map of any mission was retuned. One rule was added to a mission: the boats from Tura (m5) also wait for the pyramid to come to its casing.
+
+**Where it is close.** On hard the steward's stores touch nothing in mission 8 (year 4), and in mission 5 on gentle in the ninth year, two years after the win; nobody left for hunger. These are single games, and a game changes with every small change of the steward. With other seeds (three more on each difficulty) mission 8 was won in all twelve games and mission 5 in eleven; one game of mission 5 on standard was still being played, not lost, after eleven years.
+
+### 12.1 Mission 8: four homes of the fifth rank
+
+The goal stays as it is. The steward still never meets it, because it never puts a temple and a school beside the same homes. Incense was not what was wanting (40 to 165 in store).
+
+A scripted game shows that a player can meet it: the steward's town, to which one small temple and one school are added beside the same good homes. It was played from eight starting days on each difficulty, nine years each:
+
+| | Goal met | Goal met and mission won in nine years | All three mastery goals |
+|---|---|---|---|
+| Gentle | 5 of 8 | 5 | 5 |
+| Standard | 5 of 8 | 5 | 4 |
+| Hard | 1 of 8 | 0 (played on, it is won in year 10, day 34) | 0 |
+
+No game was lost. On hard the goal is a stiff one: it can be met, but that game missed the goal of obelisks by year 7 (as the steward's own hard game does) and was won about nine months later than the steward's own. The test (`m7-8.test.ts`, "mission 8: homes of the fifth rank") plays one starting day of each difficulty that is known to succeed: it proves that the goal can be met, not that it is easy.
+
+### 12.2 Mission 8: the granite for the obelisks
+
+Why it waited more than four years:
+
+1. The journey to Abu asks for fifty free hands, and a busy town never has fifty idle. A person can close workshops for a day; the steward now does.
+2. The steward sent lesser journeys first, which took the hands and the goods. It no longer does.
+3. **A fault of the rules, put right.** Homes that improve took the wood as fast as it was cut, so the twenty for the boats never gathered. Homes now leave the cost of the dearest known journey in store while the king's office stands.
+4. By design, and kept: the journey takes 210 days, the office comes with the second rank, and about one journey in seven brings half a load.
+
+Store room was never short. On its own map on standard the works now wait 434 days for granite (about 1,210 before). Over twelve games the mean is 476 days (727 to 794 before).
+
+### 12.3 Mission 6: easier on hard than on standard?
+
+No difficulty setting works the wrong way round: starting food, patience, the spread of floods and the share of poor journeys all grow harsher from gentle to hard (`tests/unit/core/c5-difficulty.test.ts`). The floods of mission 6 are written down and are the same on every difficulty. The steward simply settled fewer people on hard and so had more food for each. In today's games the least food is 38, 32 and 8 days on gentle, standard and hard. On another seed the old order can still come back, for the same reason.
+
+### 12.4 Year by year
+
+Standard, all eight missions. The last lines go on after the win.
+
+Mission 1:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1      65         13 0 0 0 0                 98       64 (56)   village   15.0      945            0
+       2      90         18 0 0 0 0                429       62 (62)   village   15.4     1638            0
+       3      90         18 0 0 0 0                766       66 (62)   village   12.2     1364            0
+       4      90         18 0 0 0 0                917       62 (62)   village   14.6     1278            0
+
+Mission 2:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     119         0 17 0 0 0                 78       77 (49)   village   15.3      770            0
+       2     302        0 11 25 0 0                228       91 (71)   village   15.0     2749            0
+       3     302        0 11 25 0 0                206       85 (79)   village   13.5     2971            0
+       4     302        0 11 25 0 0                242       89 (79)      town   15.6     3631            0
+       5     302        0 11 25 0 0                321       83 (79)      town   16.7     3619            0
+
+Mission 3:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     189         0 27 0 0 0                 97       75 (50)   village   15.2     1613            0
+       2     270         0 0 30 0 0                124       88 (61)   village   14.7     3508            0
+       3     405         0 0 45 0 0                165       90 (65)      town   15.6     5739            0
+       4     378         0 0 42 0 0                205       91 (60)      town   18.0     7175            0
+       5     378         0 0 42 0 0                533       97 (80)      town   18.0     7017            0
+       6     378         0 0 42 0 0                855       93 (82)      town   14.9     7079            0
+       7     378         0 0 42 0 0                999       93 (83)      town   14.9     7073            0
+
+Mission 4:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     152         1 21 0 0 0                104       84 (51)   village   16.2     2152            0
+       2     313         0 1 34 0 0                168       88 (72)      town   15.2     4014            0
+       3     486         0 0 54 0 0                159       96 (63)      town   15.9     5883            0
+       4     558         0 0 62 0 0                 69       85 (63)      town   16.1     7228            0
+       5     610         0 1 67 0 0                 41       93 (55)      town   15.4     6949            0
+       6     610         0 1 67 0 0                 35       93 (77)      town   13.7     7112            0
+       7     610         0 1 67 0 0                 47       93 (75)      town   15.8     8168            0
+       8     622         0 1 63 4 0                122       93 (86)      town   13.7     7456            0
+       9     622         0 1 63 4 0                117       95 (83)      town   15.9     8165            0
+
+Mission 5:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     266         0 38 0 0 0                131       78 (49)   village   16.1     2156            0
+       2     448         2 6 44 0 0                120       87 (71)      town   15.0     4852            0
+       3     564         2 5 7 38 0                 75       91 (67)      town   16.4     6683            0
+       4     564         2 5 7 38 0                 62       91 (58)      town   14.5     6851            0
+       5     594         8 5 7 38 0                 46       94 (64)      town   15.1     6447            0
+       6     621        2 5 12 39 0                 36       92 (59)      town   14.4     6852            0
+       7     784        2 3 21 47 0                 36      100 (69)      city   16.6     7001            0
+       8     799        2 3 44 31 0                  6      100 (61)      city   15.4     7045            0
+       9     835        2 3 32 43 0                 10      100 (70)      city   14.7     7029            0
+
+Mission 6:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     412         0 1 45 0 0                104       90 (51)      town   15.0     2464            0
+       2     484        0 10 46 0 0                 43       84 (57)      town   14.6     5227            0
+       3     571        0 19 38 8 0                 41       86 (74)      town   13.0     7381            0
+       4     571        0 19 38 8 0                148       96 (85)      town   11.8     6189            0
+       5     571        0 19 38 8 0                135       91 (84)      town   11.2     4997            0
+       6     547        0 19 46 0 0                 82       91 (83)      town   11.0     4422            0
+       7     547        0 19 46 0 0                 32       94 (74)      town   12.2     6849            0
+       8     571        0 19 38 8 0                111       88 (83)      town   11.4     5522            0
+       9     571        0 19 38 8 0                112       88 (78)      town   13.0     7776            0
+      10     575        1 19 38 8 0                204       91 (82)      town   15.0     9368            0
+      11     586       0 19 37 10 0                368       89 (81)      town   16.5     9258            0
+
+Mission 7:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     171         0 0 19 0 0                126       92 (51)   village   17.7      905            0
+       2     261         0 0 29 0 0                129       89 (66)      town   16.2     4241            0
+       3     321         0 0 9 20 0                257       87 (74)      town   16.1     5613            0
+       4     339         0 0 3 26 0                447       90 (68)      town   14.4     5742            0
+       5     339         0 0 3 26 0                594       91 (77)      town   12.0     2003            0
+       6     339         0 0 3 26 0                450       89 (69)      town   13.7     5583            0
+
+Mission 8:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     182         0 26 0 0 0                126       78 (51)   village   15.8     2160            0
+       2     427         0 7 42 0 0                167       96 (68)      town   15.4     4984            0
+       3     510        0 0 30 20 0                122       89 (72)      town   16.1     7493            0
+       4     591         0 0 3 47 0                170      100 (67)      town   14.9     8711            0
+       5     619         0 4 3 47 0                128       93 (63)      town   15.4     9671            0
+       6     619         0 4 3 47 0                170       97 (69)      town   14.3     9498            0
+       7     619         0 4 3 47 0                241      100 (96)      city   13.3     9048            0
+       8     619         0 4 3 47 0                306      100 (98)      city   13.5     8999            0
+       9     619         0 4 3 47 0                335      100 (98)      city   14.8     9856            0
+      10     619         0 4 3 47 0                435      100 (98)      city   14.8     9869            0
+
+Hard, the three missions where it is closest.
+
+Mission 5:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     217         0 31 0 0 0                106       82 (49)   village   16.4     1598            0
+       2     442        0 4 30 12 0                 96       90 (67)      town   15.0     4870            0
+       3     508         0 4 8 34 0                 81       83 (62)      town   17.6     6061            0
+       4     599        0 5 16 35 0                 61       91 (60)      town   17.3     6012            0
+       5     599        0 5 16 35 0                 38       91 (57)      town   16.3     5856            0
+       6     653        0 5 22 35 0                 34       77 (68)      town   12.5     4981            0
+       7     617        0 5 34 23 0                 20       86 (47)      town   16.5     5874            0
+       8     629        0 5 30 27 0                 31      100 (54)      city   14.2     5948            0
+       9     724         0 7 7 51 0                 37       99 (88)      city   12.9     5728            0
+
+Mission 6:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     371         0 53 0 0 0                 94       78 (51)   village   15.0     2347            0
+       2     575         0 2 57 4 0                 53       88 (59)      town   14.6     5989            0
+       3     592         0 1 53 9 0                 38       88 (77)      town   13.0     6464            0
+       4     565         0 1 62 0 0                 77       98 (86)      town   11.8     5417            0
+       5     565         0 1 62 0 0                 49       85 (66)      town   11.2     4425            0
+       6     565         0 1 62 0 0                 25       84 (56)      town   11.0     3919            0
+       7     565         0 1 62 0 0                  8       97 (47)      town   12.2     6001            0
+       8     565         0 1 62 0 0                 40       82 (63)      town   11.4     4880            0
+       9     565         0 1 62 0 0                 29       90 (66)      town   13.0     6637            0
+      10     592         0 1 53 9 0                 70       93 (86)      town   15.0     7954            0
+      11     653        2 1 36 26 0                122       93 (82)      town   16.9     7825            0
+
+Mission 8:
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     324         6 42 0 0 0                106       78 (51)   village   16.0     2251            0
+       2     507        0 0 23 25 0                100      100 (59)      town   15.5     5483            0
+       3     454        3 10 41 0 0                 53       94 (66)      town   16.2     4420            0
+       4     525         0 3 48 6 0                  0       90 (42)      town   16.3     6504            0
+       5     681         0 0 9 50 0                 35       97 (63)      town   16.0     7616            0
+       6     693        0 0 41 27 0                 21       95 (54)      town   15.4     7327            0
+       7     663        2 0 59 11 0                 26       91 (57)      town   15.1     7516            0
+       8     671       0 17 36 19 0                 13       98 (61)      town   16.1     8003            0
+       9     775        0 1 28 43 0                 26      100 (73)      city   16.1     8006            0
+      10     830        0 1 11 59 1                 37      100 (92)      city   13.5     7461            0
+
+### 12.5 Requests to owners of other files
+
+- `src/content/text/missions-b.en.ts`: `mission.m5.tut.boats.text` should say that the boats can go once plank boats are learnt **and the pyramid has come to its casing**; the sentence on plank boats in `mission.m5.changed` should name the casing stage too (`m5-6.test.ts` checks its wording).
+- `src/content/text/missions-c.en.ts`: mission 8's tutorials say "under Great works"; the button of the bar reads "Works".
+
 ## Progress
 
 Missions 5 and 6 (second attempt, 24 December 2026). One line for each finished step.
