@@ -12,7 +12,7 @@ import { bankBetween, Cells, Field, FLAX, fieldState, growthOf } from './cells';
 import { CLOUD_SIZE, makeCloud } from './cloud';
 import { FORM_SCALE, formOf } from './form';
 import { FILE_HEIGHT, GROUNDS, groundConstants, joinHeight, LAYERS, PICTURE, plainLayer } from './grounds';
-import { BLOCK, Line, LINE_REACH, LINE_SCALE, Lines } from './lines';
+import { BLOCK, LINE_REACH, LINE_SCALE, Line, Lines } from './lines';
 import { chance, noise, spread, toHalf } from './numbers';
 import { chooseQuality, middle } from './pace';
 import { type Rect, Ring } from './ring';
@@ -74,7 +74,8 @@ describe('numbers', () => {
   });
 
   it('makes noise that joins up where it is asked to repeat', () => {
-    for (const y of [0.3, 2.7, 5.1]) expect(noise(0.2, y, 9, 3, 0.5, 8)).toBeCloseTo(noise(8.2, y, 9, 3, 0.5, 8), 9);
+    for (const y of [0.3, 2.7, 5.1])
+      expect(noise(0.2, y, 9, 3, 0.5, 8)).toBeCloseTo(noise(8.2, y, 9, 3, 0.5, 8), 9);
   });
 
   it('spreads equal tiles into an even field, and a step into a slope', () => {
@@ -82,7 +83,8 @@ describe('numbers', () => {
     expect(Math.max(...even)).toBeCloseTo(3, 5);
     expect(Math.min(...even)).toBeCloseTo(3, 5);
     const step = spread([0, 0, 0, 1, 1, 1], 6, 1, 4);
-    for (let i = 1; i < 24; i++) expect(step[i] as number).toBeGreaterThanOrEqual((step[i - 1] as number) - 1e-6);
+    for (let i = 1; i < 24; i++)
+      expect(step[i] as number).toBeGreaterThanOrEqual((step[i - 1] as number) - 1e-6);
     expect(step[11] as number).toBeLessThan(0.5);
     expect(step[12] as number).toBeGreaterThan(0.5);
   });
@@ -142,7 +144,12 @@ describe('what is packed for each tile', () => {
 
   it('runs a bank round a field, and always between plots of different kinds', () => {
     const map = valley();
-    for (const [x, y] of [[5, 5], [6, 5], [5, 6]] as const) map.crop[at(map, x, y)] = Crop.Grain;
+    for (const [x, y] of [
+      [5, 5],
+      [6, 5],
+      [5, 6],
+    ] as const)
+      map.crop[at(map, x, y)] = Crop.Grain;
     map.cropStage[at(map, 6, 5)] = CropStage.Ripe;
     const states = Uint8Array.from(map.crop, (_, i) => fieldState(map, i));
     expect(bankBetween(states, map.w, at(map, 5, 5), false)).toBe(true);
@@ -281,7 +288,9 @@ describe('the floor under the water', () => {
     expect(floor.follow(map, 16, false)).toBe(true);
     expect(floor.follow(map, 16, false)).toBe(false);
     const sills = floodSills(map);
-    const i = map.terrain.findIndex((t, k) => t === Terrain.Soil && map.feature[k] === 0 && (sills[k] as number) < 80);
+    const i = map.terrain.findIndex(
+      (t, k) => t === Terrain.Soil && map.feature[k] === 0 && (sills[k] as number) < 80,
+    );
     expect(floor.data[i * 4]).toBe(toHalf((sills[i] as number) / QC));
     expect(floor.data[i * 4 + 1]).toBe(0x3c00);
     map.elev[i] = (map.elev[i] as number) + 8;
@@ -336,8 +345,8 @@ describe('the ring of painted land', () => {
     ring.split({ x0: -30, y0: 50, x1: 40, y1: 80 }, (px, py, x, y, w, h) => {
       expect(px + w).toBeLessThanOrEqual(100);
       expect(py + h).toBeLessThanOrEqual(60);
-      expect((((x % 100) + 100) % 100)).toBe(px);
-      expect((((y % 60) + 60) % 60)).toBe(py);
+      expect(((x % 100) + 100) % 100).toBe(px);
+      expect(((y % 60) + 60) % 60).toBe(py);
       covered += w * h;
       pieces++;
     });
@@ -349,7 +358,8 @@ describe('the ring of painted land', () => {
 describe('the pictures of the ground', () => {
   it('gives every ground a number in the shader and a plain tone until its picture is there', () => {
     const text = groundConstants();
-    for (const [i, g] of GROUNDS.entries()) expect(text).toContain(`const int ${g.name.toUpperCase()} = ${i};`);
+    for (const [i, g] of GROUNDS.entries())
+      expect(text).toContain(`const int ${g.name.toUpperCase()} = ${i};`);
     const plain = new Uint8Array(16);
     plainLayer(0, plain);
     expect([...plain.slice(0, 3)]).toEqual([0xd3, 0xb9, 0x8f]);

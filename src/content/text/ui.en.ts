@@ -196,30 +196,42 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.about.game.text':
     'Civilization of the Nile is a game about building a town in ancient Egypt. You settle on the river bank, sow where the flood has been, store grain against lean years and, in time, raise great works.',
   'ui.about.independent':
-    'Civilization of the Nile is an independent, free project with no connection with any other game or publisher, whatever the likeness of a name.',
+    'Civilization of the Nile is an independent, free project. It has nothing to do with any other game or publisher, even one with a similar name.',
   'ui.about.free': 'Free and private',
   'ui.about.free.text':
-    'The game is free. It has no adverts and nothing to buy. It needs no internet and sends nothing from your device. Saved games and settings stay on it unless you move them yourself: to a file, or to a new phone with the transfer that Android offers.',
+    'The game is free. It has no adverts and nothing to buy. The Android app and the programs for computers never go online. The browser version comes from GitHub, which sees the address of your connection, as every website does. At each visit it asks there whether a newer version has come, and it sends nothing about you or your game. Saved games and settings stay on your device until you move them yourself: to a file, or, from Android 9 on, to a new phone with the transfer that Android offers. Only Safari clears them away, after seven days of browsing without the game, unless you have put it on the Home Screen.',
   'ui.about.licences': 'Licences',
   'ui.about.licences.code':
     'The program is free software under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later).',
   'ui.about.licences.art':
     'The pictures and the writing are under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0).',
-  'ui.about.licences.you': 'You may use, copy, change and share all of it under those terms.',
+  'ui.about.licences.you':
+    'You may use, copy, change and share all of it under those terms. The source code and the full licences are at github.com/aninda-studio/CityOfTheNile. If you pass on the pictures or the writing, name the Civilization of the Nile contributors.',
   'ui.about.others': 'Open-source licences',
-  'ui.about.others.text': 'The game is built with the help of free software made by others:',
+  'ui.about.others.text':
+    'The game contains free software that other people made. Its full licences come with every copy.',
+  'ui.about.others.pixi':
+    'PixiJS, which draws the map. Copyright (c) 2013-2023 Mathew Groves, Chad Engler. MIT licence.',
+  'ui.about.others.pixi.parts':
+    'Three small libraries that PixiJS uses: colord, copyright (c) 2020 Vlad Shilov; eventemitter3, copyright (c) 2014 Arnout Kazemier; ismobilejs, copyright (c) 2019 Kai Mallea. MIT licence.',
   'ui.about.others.preact':
     'Preact, which draws the menus and panels. Copyright (c) 2015-present Jason Miller. MIT licence.',
   'ui.about.others.androidx':
-    'AndroidX, in the Android app. Copyright The Android Open Source Project. Apache licence 2.0.',
+    'In the Android app: AndroidX, building blocks that many such apps share, with small parts of Guava and JSpecify. Copyright The Android Open Source Project, The Guava Authors, The JSpecify Authors. Apache licence 2.0.',
+  'ui.about.others.kotlin':
+    'Also in the Android app: Kotlin, the language it is written in, and its libraries. Copyright JetBrains s.r.o. and contributors. Apache licence 2.0.',
+  'ui.about.others.electron':
+    'In the programs for Windows, macOS and Linux: Electron, which gives the game a window of its own. Copyright (c) Electron contributors, GitHub Inc. MIT licence. The browser engine in it is Chromium, whose many licences come with the program.',
+  'ui.about.others.windows':
+    'In the two files for Windows: NSIS, which installs or unpacks the game. Copyright (c) 1999-2018 its contributors. zlib/libpng licence. With it come StdUtils, copyright (C) 2004-2018 LoRd_MuldeR, and a part of 7-Zip, copyright (c) 1999-2016 Igor Pavlov and others, both under the GNU Lesser General Public License, and the helper Elevate, copyright (c) 2007 Johannes Passing, MIT licence.',
   'ui.about.others.gradle':
-    'The Gradle wrapper, which helps to build the Android app and is kept with its source code. Apache licence 2.0.',
+    'Not in the game, only among its source files: the Gradle wrapper, which fetches the tool that builds the Android app. Apache licence 2.0.',
   'ui.about.made': 'How it was made',
   'ui.about.made.text':
-    'Every picture is drawn by code and every sound is composed by code: the game holds no image, font or sound files. It was written with the help of AI, under human direction.',
+    'An AI system, Claude Code, did the work: research, design, program, pictures, sound and these words. The owner of the project asked for the game and decides where it goes. No historian has checked the game yet. Some of the pictures were taken of models built in Blender, a free 3D program. The rest the game draws itself. It also makes every sound as you play; there are no recordings in it.',
   'ui.about.history': 'About the history',
   'ui.about.history.text':
-    'The game simplifies, and says where. Each mission has a history card: what is known, what is uncertain and what the game changed. The decisions put to you during play are made-up situations, of kinds the sources describe.',
+    'The game simplifies, and says where. The great works stand much smaller beside the people than they were: a pyramid 230 metres wide would not fit into a map that holds a whole town. Each mission has a history card: what is known, what is uncertain and what the game changed. The decisions put to you during play are made-up situations, of kinds the sources describe.',
   'ui.about.sources': 'Sources',
   'ui.note.flood': 'The flood',
   'ui.note.floodNames': 'The names of the floods',
