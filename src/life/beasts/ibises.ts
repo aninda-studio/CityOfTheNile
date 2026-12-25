@@ -33,7 +33,10 @@ class Ibises extends Company {
     if (!this.place || night !== this.roosting) {
       this.roosting = night;
       this.moveOn();
-    } else if (!night && this.wetFeet()) this.moveOn();
+    } else if (!night && this.wetFeet()) {
+      this.moveOn();
+      for (const m of this.members) this.town.thinkAgain(m);
+    }
   }
 
   /** The water has grown too deep to stand in. */
@@ -135,8 +138,9 @@ class Ibises extends Company {
 function flocks(town: Town): readonly number[] {
   const { places, land } = town;
   let tiles = 0;
-  for (let i = 0; i < land.quiet.length; i++) {
-    if (land.quiet[i] >= QUIET && (places.fits('marsh', i) || places.fits('bank', i))) tiles++;
+  // Every third tile tells as much as all of them.
+  for (let i = land.w; i < land.quiet.length - land.w; i += 3) {
+    if (land.quiet[i] >= QUIET && (places.fits('marsh', i) || places.fits('bank', i))) tiles += 3;
   }
   const n = Math.min(FLOCKS, Math.ceil(tiles / GROUND_EACH));
   return Array.from({ length: n }, (_, k) => k + 1);

@@ -36,7 +36,9 @@ const TURNS = 8;
 /** Tiles that the search for ways may look at in one look at the map: well under half a millisecond. */
 const WAYS_BUDGET = 900;
 /** Companies that are mustered in one look when the state has changed. */
-const MUSTERS = 6;
+const MUSTERS = 4;
+/** Seconds after which it is asked again which companies there ought to be and who belongs to them. */
+const FOUNDS_EVERY = 2;
 /** How far outside the picture people are still followed in full, in tiles. */
 const MARGIN = 1.5;
 /** Water that is on its way and deeper than this drives everybody off who only stands there, in tiles. */
@@ -79,7 +81,8 @@ export class Town implements Ground {
   private nextWho = 1;
   private opening = false;
   private mapRev = -1;
-  private lastDay = -1;
+  private sinceFound = 0;
+  private toFound = 0;
   private toMuster = 0;
   private look = 0;
   private sinceThink = 0;
@@ -309,7 +312,9 @@ export class Town implements Ground {
     this.land.forget();
     this.traces.clear();
     this.mapRev = -1;
-    this.lastDay = -1;
+    this.sinceFound = 0;
+    this.toFound = 0;
+    this.toMuster = 0;
     this.seconds = 0;
     this.look = 0;
     this.nextWho = 1;
@@ -325,13 +330,18 @@ export class Town implements Ground {
     this.weigh(state, seconds, first);
     this.land.look(state, first ? 1 : seconds);
     const built = first || this.mapRev !== state.map.rev || this.byId.size !== state.buildings.length;
+    this.ways.refresh(built);
     if (built) this.takeStock(state);
-    if (built || this.lastDay !== state.day) {
-      this.lastDay = state.day;
-      this.foundCompanies();
+    this.sinceFound += seconds;
+    // What the player has built is answered at once. The wavering of the days is followed at leisure: every
+    // few seconds one sort of company after another, and then all companies, a few at each look.
+    if (built) for (const sort of this.sorts) this.found(sort);
+    else if (this.toFound > 0) this.found(this.sorts[--this.toFound]);
+    if (built || this.sinceFound >= FOUNDS_EVERY) {
+      this.sinceFound = 0;
+      this.toFound = built ? 0 : this.sorts.length;
       if (built || this.toMuster === 0) this.toMuster = first ? 0 : this.companies.length;
     }
-    // What the player has built is answered at once, the wavering of the days a few companies at a time.
     const most = built && !first ? this.toMuster : MUSTERS;
     for (let k = 0; k < most && this.toMuster > 0; k++) {
       const company = this.companies[--this.toMuster];
@@ -384,26 +394,29 @@ export class Town implements Ground {
     this.places.look(state, this.mission);
   }
 
-  private foundCompanies(): void {
-    for (const sort of this.sorts) {
-      const wanted = new Set(sort.sites(this));
-      for (const site of wanted) {
-        const key = `${sort.name}/${site}`;
-        const there = this.companyOf.get(key);
-        if (there) {
-          there.closing = false;
-          continue;
-        }
-        const company = sort.found(this, site, sort);
-        this.companyOf.set(key, company);
-        this.companies.push(company);
-        company.muster();
+  private readonly wanted = new Set<number>();
+
+  /** Founds the companies of a sort that are missing, and lets those go whose place is no more. */
+  private found(sort: CompanyKind): void {
+    const { wanted } = this;
+    wanted.clear();
+    for (const site of sort.sites(this)) {
+      wanted.add(site);
+      const key = `${sort.name}/${site}`;
+      const there = this.companyOf.get(key);
+      if (there) {
+        there.closing = false;
+        continue;
       }
-      for (const company of this.companies) {
-        if (company.sort !== sort || wanted.has(company.site) || company.closing) continue;
-        company.closing = true;
-        for (const me of company.members) this.dismiss(me);
-      }
+      const company = sort.found(this, site, sort);
+      this.companyOf.set(key, company);
+      this.companies.push(company);
+      company.muster();
+    }
+    for (const company of this.companies) {
+      if (company.sort !== sort || wanted.has(company.site) || company.closing) continue;
+      company.closing = true;
+      for (const me of company.members) this.dismiss(me);
     }
   }
 
@@ -496,9 +509,11 @@ export class Town implements Ground {
     else if (step.do === 'stay') done = this.stayOn(me, step, dt, seen);
     else if (step.do === 'follow') done = this.followOn(me, step, dt, seen);
     else done = this.flyOnwards(me, step, dt, seen);
+    if (me.squeeze > 0) me.squeeze -= dt;
     if (seen && !me.hidden) {
       if (!me.air) {
-        stepApart(me, dt, this);
+        // Room is made slowly, so it is enough to see to it at every fourth look.
+        if ((me.who + this.look) % 4 === 0) stepApart(me, dt * 4, this);
         settle(me, dt, this, this.windMean);
         this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
       } else if (me.mix > 0) me.mix = Math.max(0, me.mix - dt * 3);
@@ -684,11 +699,7 @@ export class Town implements Ground {
     const { route } = me;
     const ok = this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
     this.ways.drop(route);
-    if (!ok) {
-      me.arrived = false;
-      me.claimX = -9;
-      return true;
-    }
+    if (!ok) return this.givesUp(me);
     if (me.kind.set !== 'boats') this.wearIn(me, route.x0, route.y0, route.x1, route.y1);
     me.door = enter;
     me.doorOf = enter ? step.into : null;
@@ -719,14 +730,12 @@ export class Town implements Ground {
       if (seen) this.idle(me, dt);
       return false;
     }
-    if (route.rev !== this.land.rev && !this.ways.holds(route, me.x, me.y)) {
+    if (route.rev !== this.ways.revOf(route.by) && !this.ways.holds(route, me.x, me.y)) {
       this.askWay(me, step);
       return false;
     }
     if (route.wet && route.at === 0 && !this.braves(me, step)) {
-      me.arrived = false;
-      me.claimX = -9;
-      return true;
+      return this.givesUp(me);
     }
     const last = route.at >= route.n - 1;
     const enters = me.enter !== null && route.whole;
@@ -763,8 +772,14 @@ export class Town implements Ground {
     const { route } = me;
     const fair = 14 + (route.length / Math.max(0.05, me.pace)) * 2.5;
     if (me.stepTime < fair) return false;
-    if (left < 1) return true;
+    return left < 1 || this.givesUp(me);
+  }
+
+  /** The step has failed: it stays where it is, and that is its place now. */
+  private givesUp(me: Being): true {
     me.arrived = false;
+    me.claimX = me.hidden ? -9 : me.x;
+    me.claimY = me.y;
     return true;
   }
 

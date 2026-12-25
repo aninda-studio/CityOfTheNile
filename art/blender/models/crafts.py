@@ -21,6 +21,7 @@ OWN = {
     'stalkgreen': dict(base='#77854e', shade='#5c6a39', light='#919d66', bump=0.2, fibre='y'),
     'stalkdry': dict(base='#a39c68', shade='#857d4c', light='#bab484', bump=0.3, fibre='y'),
     'linenold': dict(base='#d9cdb2', shade='#c2b392', light='#e7ddc7', bump=0.15),
+    'newrope': dict(base='#8f8a5b', shade='#716c42', light='#aaa577', bump=0.6),
     'mouldtop': dict(base='#3a302a', shade='#2b231e', light='#4b3f37', bump=0.3),
     'stalkroot': dict(base='#8a6246', shade='#6c4a34', light='#a57d5c', bump=0.3),
     'pith': dict(base='#e6dfc6', shade='#cfc6a6', light='#f2eddb', bump=0.15),
@@ -348,6 +349,7 @@ def potter():
             # fired bread moulds, one in another, lying in rows
             for j in range(3):
                 turned([(1.42 + 0.036 * i, 1.50 + j * 0.062, 0.048, 0.8, 90, 4 * j - 5) for i in range(9 - j)], MOULD, 'potred')
+        stain(0.96, 1.70, 0.10, 0.05, 'red', 0.55, wave=26)
         with working():
             person(0.72, 0.99, 'tread', 'w', wear='loin', phase=0.2)
             person(0.94, 1.50, 'turn', 'e', wear='loin')
@@ -585,6 +587,17 @@ def peelings(x, y, r, h, n=150):
         reeds(lines, tone, thick=0.0062, seed=f'peel{x}{part}')
 
 
+def coil(x, y, r):
+    """New rope of twisted rind, laid down in a loose coil."""
+    c = rng(f'coil{x}{y}')
+    points, a = [], 0.0
+    for i in range(60):
+        a += math.tau / 15
+        k = r * (0.62 + 0.38 * abs(math.sin(i * 0.23 + x * 9))) + c.gauss(0, 0.001)
+        points.append((x + k * math.cos(a), y + k * math.sin(a) * 0.92, 0.007 + 0.022 * i / 60 + 0.004 * math.sin(i * 0.9)))
+    tube(points, 0.0072, own('newrope'), n=6)
+
+
 def sheets_drying(x, y, nx, ny, step=0.079, size=0.064, z=0.012, gaps=0.08, salt=0):
     """Fresh sheets of papyrus lying flat in the sun, pale straw with faint bands where the strips lie."""
     c = rng(f'sheets{salt}')
@@ -637,7 +650,8 @@ def papyrus_maker():
         papyrus_stalks(1.60, 1.14, 0.84, 0.28, 80, splay=0.06)
         papyrus_stalks(1.42, 1.10, 0.80, 0.16, 34, salt=2, layers=2, turn=-7, splay=0.05)
         papyrus_stalks(1.72, 1.18, 0.82, 0.16, 30, salt=3, layers=4, turn=9, splay=0.03, dry=0.5)
-        brush([(1.44 + 0.055 * i, 0.255 + 0.02 * (i % 3), 0.01 + 0.012 * (i % 2)) for i in range(8)])
+        c = rng('mops')
+        brush([(1.12 + 0.045 * (i % 4) + c.gauss(0, 0.012), 0.84 - 0.05 * (i // 4) + c.gauss(0, 0.012), 0.008 + 0.012 * (i // 4)) for i in range(11)], c.uniform(-0.3, 0), -1.0, 0.085)
         peelings(1.06, 1.18, 0.15, 0.08)
         chips(0.86, 0.98, 0.075, 0.035, 44, 0.02, 'pith', flat=0.8, long=3.0)
         slab_with_strips(0.46, 0.84)
@@ -650,8 +664,9 @@ def papyrus_maker():
         for i, (a, b, z, t) in enumerate(((0.42, 0.50, 0, 5), (0.43, 0.523, 0, -4), (0.42, 0.546, 0, 3), (0.425, 0.512, 0.017, 0), (0.42, 0.535, 0.017, 6), (0.56, 0.53, 0, 60))):
             roll(a, b, z, t)
         scroll_jar(0.72, 0.52, 0.8)
-        rope_coil(1.10, 1.46, 0.055, 4)
-        rope_coil(1.20, 1.55, 0.045, 3)
+        coil(1.10, 1.46, 0.062)
+        coil(1.23, 1.55, 0.05)
+        papyrus_stalks(1.255, 1.27, 0.2, 0.05, 16, salt=6, layers=2, turn=4, splay=0.01, dry=0.6, tied=(0.5,))      # his seat
         # a stack of finished sheets under a flat stone
         folded(0.76, 0.80, 5, 0.075, 0.07, m='papyrus')
         box(0.775, 0.815, 0.05, 0.045, 0.022, 'limerough', z=0.088, turn=12, bevel=0.007)
@@ -837,13 +852,11 @@ def goldsmith():
         # stringing a collar on a yellow sheet
         low_table(0.30, 1.15, 0.24, 0.14)
         box(0.312, 1.162, 0.216, 0.116, 0.003, 'yellow', z=0.088, bevel=0)
-        broad_collar(0.42, 1.205, 0.05, 0.0915)
         three_legs(0.43, 1.06)
         for i, m in enumerate(('turquoise', 'red', 'blue')):
             bowl(0.29 + 0.044 * i, 1.335, 0.019, 'potpale', full=m)
         # beating a plate on a black block
         lathe(0.80, 1.28, [(0.066, 0), (0.07, 0.01), (0.062, 0.062), (0.05, 0.066)], 'black', n=9, smooth=False)
-        lathe(0.80, 1.28, [(0.050, 0), (0.052, 0.003), (0.050, 0.0045)], 'gold', 0.065, n=13, smooth=False)
         ball(0.90, 1.34, 0.017, 0.018, 'basalt', n=9)
         # the bowl of fire, tongs and pipe
         lathe(1.07, 1.24, [(0.026, 0), (0.022, 0.03), (0.046, 0.066), (0.052, 0.072), (0.042, 0.068), (0.03, 0.05)], own('firedclay'), n=18)
@@ -852,20 +865,29 @@ def goldsmith():
         rod((1.13, 1.33, 0.006), (1.27, 1.30, 0.006), 0.0045, 'copper', n=5)
         pipe((1.13, 1.38, 0.007), (1.31, 1.36, 0.007))
         three_legs(1.20, 1.17)
+        # the bead maker's bow and his drills
+        tube([(0.545, 1.23, 0.006), (0.60, 1.205, 0.006), (0.66, 1.20, 0.006), (0.72, 1.215, 0.006)], 0.0045, 'woodpale', n=5)
+        rod((0.545, 1.23, 0.006), (0.72, 1.215, 0.006), 0.0018, 'rope', n=4)
+        for i in range(3):
+            rod((0.57 + 0.018 * i, 1.26, 0.005), (0.575 + 0.018 * i, 1.33, 0.005), 0.0032, 'copper', n=5)
         # weighing: rings in one pan, a weight in the other
-        balance(1.56, 1.22, h=0.39, left=lambda x, y, z: gold_rings(x, y, 6, z), right=lambda x, y, z: ball(x, y, z + 0.016, 0.02, 'copper', ry=0.015, rz=0.016, n=10))
+        balance(1.56, 1.22, h=0.39, right=lambda x, y, z: ball(x, y, z + 0.016, 0.02, 'copper', ry=0.015, rz=0.016, n=10))
+        # finished work, set out for the count
+        low_table(0.28, 1.42, 0.52, 0.15, 0.07)
+        black_box(0.86, 1.43)
+        black_box(1.0, 1.46, 0.10, 0.07, 0.05)
+    with working():
+        # the gold itself: weighed out in the morning, locked away at night
+        broad_collar(0.42, 1.205, 0.05, 0.0915)
+        lathe(0.80, 1.28, [(0.050, 0), (0.052, 0.003), (0.050, 0.0045)], 'gold', 0.065, n=13, smooth=False)
         gold_rings(1.70, 1.38, 9)
         gold_rings(1.655, 1.41, 5)
         gold_rings(1.735, 1.425, 3)
-        # finished work, set out for the count
-        low_table(0.28, 1.42, 0.52, 0.15, 0.07)
         broad_collar(0.36, 1.495, 0.052, 0.0865)
         broad_collar(0.49, 1.50, 0.046, 0.0865)
         turned([(0.60, 1.48, 0.083, 0.95), (0.67, 1.51, 0.083, 0.75)], EWER, 'gold', 16)
         turned([(0.745, 1.48, 0.083, 0.55)], BASIN, 'gold', 18)
-        black_box(0.86, 1.43)
-        black_box(1.0, 1.46, 0.10, 0.07, 0.05)
-    with working():
+        gold_rings(1.43, 1.22, 6, 0.148)
         person(0.43, 1.07, 'stool', 's', wear='kilt')
         person(0.69, 1.30, 'hammer', 'e', wear='kilt')
         person(1.20, 1.18, 'stool', 160, wear='kilt')

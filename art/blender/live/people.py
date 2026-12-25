@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 
-from .folk import Folk
+from .folk import Folk, act
 from .gaits import bump, ease, wave
 from .kit import body
 from .pose import turning
@@ -26,10 +26,9 @@ def man(b):
 
 # ---------------------------------------------------------------- standing and going
 
-@RIG.act('stand', moments=8, ms=6400)
-def stand(p, t):
+@act('stand', moments=8, ms=6400)
+def stand(f, p, t):
     """Weight on one leg, the other knee loose; the body sways a little and breathes, the eyes go round."""
-    f = ADULT
     s = math.sin(math.tau * t)
     p.move(y=(0.014 + 0.005 * s) * f.h, z=-0.008 * f.h, x=-0.004 * f.h)
     p.turn('root', over=-3.0 - 0.6 * s, down=1).turn('waist', over=3.6 + 0.4 * s, down=1).turn('chest', over=0.6)
@@ -41,22 +40,20 @@ def stand(p, t):
     f.face(p, down=3, right=9 * math.sin(math.tau * (t + 0.13)))
 
 
-@RIG.act('walk', moments=12, stride=1.28 / 4.6)
-def walk(p, t):
-    ADULT.walk(p, t, 1.28 / 1.65, stay=7 / 12)
+@act('walk', moments=12, stride=1.28 / 1.65)
+def walk(f, p, t):
+    f.walk(p, t, 1.28 / 1.65, stay=7 / 12)
 
 
-@RIG.act('stroll', moments=12, stride=1.02 / 4.6)
-def stroll(p, t):
+@act('stroll', moments=12, stride=1.02 / 1.65)
+def stroll(f, p, t):
     """Old or idle: short steps, a longer stay on each foot, hardly a swing of the arms."""
-    f = ADULT
     f.walk(p, t, 1.02 / 1.65, stay=8 / 12, bob=0.007, sway=0.014, twist=3.5, lean=4, swing=11, heel=10, push=36, crouch=0.014)
 
 
-@RIG.act('run', moments=12, stride=2.30 / 4.6)
-def run(p, t):
+@act('run', moments=12, stride=2.30 / 1.65)
+def run(f, p, t):
     """A run has a moment with both feet in the air, and the hips are lowest over the standing leg."""
-    f = ADULT
     stay = 4 / 12
     beat = wave(t, stay / 2 + 0.25, 2)                            # highest in the leap
     p.move(z=(-0.044 + 0.020 * beat) * f.h)
@@ -77,10 +74,9 @@ def run(p, t):
         f.arm(p, s, fwd=8 + 36 * k, out=11, bend=82 + 14 * k)
 
 
-@RIG.act('head', moments=12, stride=1.10 / 4.6)
-def head(p, t):
+@act('head', moments=12, stride=1.10 / 1.65)
+def head(f, p, t):
     """A load on the head: quick even steps, the back straight, the head quite level, one hand up to steady the load."""
-    f = ADULT
     f.walk(p, t, 1.10 / 1.65, stay=8 / 12, bob=0.005, sway=0.006, twist=4, lean=0.5, swing=13, heel=11, push=40, arms='L', crouch=0.014)
     p.level('neck', down=-2)
     f.face(p)
@@ -117,10 +113,9 @@ def hoe(b):
     b.tube('handR', [g + np.array([HANDLE * 0.52, 0, 0]) * h, top + way * BLADE * 0.46 * h], 0.005 * h, part='#b59a68', sides=3, tip=False, far=False)
 
 
-@RIG.act('hoe', moments=12, ms=1900)
-def hoeing(p, t):
+@act('hoe', moments=12, ms=1900)
+def hoeing(f, p, t):
     """Bent double from the hips, the legs nearly straight: the hoe goes up beside the head, falls, bites, and is drawn towards the feet."""
-    f = ADULT
     up = ease(t, 0.0, 0.42) * (1 - ease(t, 0.46, 0.62))           # lifted slowly, falls fast
     pull = ease(t, 0.62, 0.84) * (1 - ease(t, 0.86, 1.0))
     p.move(x=(-0.095 - 0.015 * pull) * f.h, z=(-0.092 + 0.060 * up) * f.h)
@@ -142,10 +137,9 @@ def hoeing(p, t):
 
 # ---------------------------------------------------------------- sitting
 
-@RIG.act('sit', moments=8, ms=7000)
-def sit(p, t):
+@act('sit', moments=8, ms=7000)
+def sit(f, p, t):
     """On the ground with crossed legs, the wrap drawn tight between the knees, hands in the lap; now and then a look round."""
-    f = ADULT
     s = math.sin(math.tau * t)
     p.move(z=(0.074 - f.p['root'][2]) * f.h, x=-0.03 * f.h)
     p.turn('root', down=-6).turn('waist', down=11 + 0.8 * s).turn('chest', down=8 - 0.8 * wave(t, 0, 2)).turn('neck', down=-4)
@@ -154,6 +148,9 @@ def sit(p, t):
     f.hand(p, 'R', (0.165, 0.060, 0.150), pole=(-0.5, 0.8, -0.4))
     f.hand(p, 'L', (0.185, -0.035, 0.150), pole=(-0.5, 0.8, -0.4))
     f.face(p, down=8, right=16 * math.sin(math.tau * (t + 0.1)) + 6 * bump(t, 0.6, 0.12))
+
+
+ADULT.acts('stand walk stroll run head hoe sit')
 
 
 SKINS = {'light brown': '#a8744c', 'brown': '#8a5a38', 'dark brown': '#6b432b', 'black': '#4c3125'}

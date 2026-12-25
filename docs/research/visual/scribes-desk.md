@@ -9,9 +9,9 @@
 1. A sheet is read **from the right**: names or days at the right, numbers to the left of them. If we keep left to right for our readers, that is our choice and not Egypt's.
 2. Ruled lines are **thinner** than the writing, about 0.4 mm against 1 mm. They are ruled from the left: a blunt wet start, then drier.
 3. Red is for what was **due**, headings, sums and what is still owing. The year, kings and gods stay black.
-4. The sum stands **at the top** in the oldest accounts we have, at the foot from about 1980 BC.
+4. The sum stands **at the top** in the 5th-dynasty accounts of Abusir, at the foot in one of about 1980 BC and at Lahun.
 5. "Present" is a **dot**. "Counted" is a short **slanting stroke**.
-6. The hole of a label is in an **upper** corner, in the first dynasty always the right one. No wear shows round it.
+6. The hole of a label is in an **upper** corner, in the first dynasty nearly always the right one. No wear shows round it.
 7. A label of six strokes for "six" exists. The time labels have a true forefather.
 8. Pale letters on dark wood are not attested. Red and black ink on wood are.
 9. Tomb painters did **not** keep things on one ground line to one scale.
@@ -27,7 +27,7 @@
 | Account of beer and bulls, Met 22.3.525 | c. 1981–1975 BC | **S** [3] 29 × 27.5 cm. Black grid, boxes about 1.9 × 1.2 cm; the left third ruled and never filled; one whole column red; red sums under the last line |
 | Heqanakht's accounts, Met 22.3.520–522 | c. 1961–1917 BC | **S** [3] **No lines and no red.** Names from the right edge, a number in a column to their left, a total set apart, the lower part blank |
 | List of men, Met 22.3.528 | c. 1961–1917 BC | **S** [3] No grid. Headings red. Left of the names a straight column of small hooked marks, one to a line, red beside red lines and black beside black. That they are check marks is **D** |
-| Lahun (Kahun), account of herds, VI.10 | 12th dynasty | **S** [4, Pl. XVI] Names at the right, six columns of numbers to the left under their heads; thin ruled lines across; the total row at the foot red, one middle column red throughout |
+| Lahun (Kahun), account of herds, VI.10 | 12th dynasty | **S** [4, Pl. XVI] Names at the right, six columns of numbers to the left under their heads; thin ruled lines across; the total row at the foot red, one middle column red almost throughout |
 
 Wadi el-Jarf: the **diary** is in `scribes-sheets.md`; of the **accounts** I found no picture. Reisner papyri and Papyrus Boulaq 18: not opened; both use the word "remainder", in Boulaq 18 often right beside "total" [2, p. 160].
 
@@ -36,7 +36,7 @@ Wadi el-Jarf: the **diary** is in `scribes-sheets.md`; of the **accounts** I fou
 - **The grid came first**, then the words. One scribe drew his lower line too high, through the names of the goods, and simply drew another beneath (p. 26). **R** [2].
 - **What is owing** is "often written in red ink", so as not to be forgotten (p. 158); the "remainder" often too (p. 163). **R** [2]. A Lahun account runs "Total 6, paid 3, remainder 3" (p. 56). **R** [5]
 - **Present: a dot.** Table of dancers and singers at feasts, Lahun XLI.1: people in rows, feasts in columns, a filled dot, slightly wedge-shaped, where a person attended. In a few places a small written sign stands instead of the dot. Beside black columns of dots stand **red** ones. **S** [4, Pl. XXIV]; **R** [5, p. 60]. It ended with a sum of attendances and, Griffith thinks, of absences.
-- **Counted: a slanting stroke.** A sum on Lahun VI.20 doubles 60: *1 = 60, 2 = 120, 4 = 240, total 420*. To the right of each line used stands a short stroke rising to the right. **S** [4, Pl. XVI]; numbers **R** [5]. That the stroke means "take this one" is **D**: exactly the lines with a stroke make the total. This is the best model for our tick: one stroke, no hook.
+- **Counted: a slanting stroke.** A sum on Lahun VI.20 doubles 60: *1 = 60, 2 = 120, 4 = 240, total 420*. To the right of each line used stands a short stroke rising to the right. **S** [4, Pl. XVI]; numbers **R** [5, p. 44]. That the stroke means "take this one" is **D**: exactly the lines with a stroke make the total. This is the best model for our tick: one stroke, no hook.
 - **Not filled**: empty rows and columns are common (p. 48–55). **R** [2]
 - **Deir el-Medina ostraca**: rows of workmen's marks, each with a tally beside it. **R** [6]. That dots there are days worked is **X**.
 - **Dates.** In a red line at Lahun months and days are red, but **the year is black**, out of respect; so are the names of kings and gods (p. 26). Red also marked unlucky days. **R** [5].
@@ -102,7 +102,7 @@ The Palermo Stone: black basalt, 43.5 × 25 × 6.5 cm, written on both faces. **
 Plate III of Paheri's tomb at Elkab (18th dynasty), a line drawing at 1 : 7½ [12], **S**:
 
 - Every band has its own ground line, ruled right through. Feet, hooves, jars and boats stand on it. Captions stand upright above the heads.
-- **Sizes do not agree.** A granary court with its heaps of grain is no higher than the man beside it. A ship with its mast fits the band that also holds a man with a pair of scales, and its rowers are a third of his size.
+- **Sizes do not agree.** A granary court with a tree and its heaps of grain is hardly higher than the man beside it. A ship with its mast fits the band that also holds a man with a pair of scales, and its rowers are far smaller than he is.
 - Paheri himself reaches through three bands. Size tells rank.
 
 This is my own look at one plate; no scholarly work on scale was opened. True scale between our models helps the player and may stay, but it is not how the tombs did it.
@@ -113,7 +113,7 @@ This is my own look at one plate; no scholarly work on scale was opened. True sc
 - **With the pen**: 1 to 4 stay separate strokes, slanting; 5 and more shrink to one sign, 8 to two level strokes, one above the other. **S** [13, III, p. 59–61], signs of the 22nd dynasty and later. So eight carved strokes suit a label and would be wrong on an account sheet. Möller's volume for the older hands is on loan only: **X**.
 - **Length**: royal cubit about 52.5 cm = 7 palms of about 7.5 cm = 28 fingers of about 1.9 cm. **R** [14, p. 125]
 - **Grain**: heqat about 4.8 litres; sack (*khar*) of the New Kingdom 16 heqat, about 77 litres, in four *oipe*. **X**, agrees with `docs/research/egypt/05-economy-labour-technology-trade.md`. For the older sack I met both 10 and 20 heqat.
-- **A date**: year, month of the season, day: "Year 43, 3rd month of Harvest, day 20" (p. 42). **R** [5]. Three seasons of four months: *akhet* (flood), *peret* (coming forth), *shemu* (harvest); months of 30 days, weeks of ten, five days over at the year's end.
+- **A date**: year, month of the season, day: "Year 43, 3rd month of Harvest, day 20" (p. 44). **R** [5]. Three seasons of four months: *akhet* (flood), *peret* (coming forth), *shemu* (harvest); months of 30 days, and five days over at the year's end. **R** [11, §40]; [5, p. 60]. The Egyptian words are from general knowledge. Weeks of ten: [2, p. 22].
 
 ## 6. Letters
 

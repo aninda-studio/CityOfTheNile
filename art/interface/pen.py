@@ -67,12 +67,18 @@ def ruled(name, colour, half, dips, upright=False):
         # A little of the new ink overlaps the end of the old.
         here = np.exp(-((run / fall) ** 1.5))
         load = np.maximum(load, here)
-        swell = np.maximum(swell, rng.uniform(0.3, 0.6) * np.exp(-((run / (4 * FINE)) ** 2)) + 0.18 * np.exp(-run / (26 * FINE)))
+        swell = np.maximum(swell, (rng.uniform(0.3, 0.6) if i else 0.10) * np.exp(-((run / (4 * FINE)) ** 2)) + 0.18 * np.exp(-run / (26 * FINE)))
         back = np.mod(at - s, mid)
-        swell = np.maximum(swell, 0.35 * np.exp(-((back / (1.6 * FINE)) ** 2)))
-        load = np.maximum(load, np.exp(-((back / (1.4 * FINE)) ** 2)))
-    load = np.clip(0.27 + 0.73 * load, 0, 1)[m] + 0.045 * along(30)
-    thick = half * FINE * (0.80 + swell[m] + 0.10 * along(24) + 0.07 * along(5)) * (0.86 + 0.14 * load)
+        if i:
+            swell = np.maximum(swell, 0.35 * np.exp(-((back / (1.6 * FINE)) ** 2)))
+            load = np.maximum(load, np.exp(-((back / (1.4 * FINE)) ** 2)))
+    # Whatever length of the middle is shown, the line begins full and ends nearly dry.
+    before, after = x < e, x >= e + mid
+    spent = np.clip(x / e, 0, 1)
+    load = np.where(before, 1 - 0.50 * spent, np.where(after, 0.10, load[m]))
+    swell = np.where(before, 0.14 * (1 - spent), np.where(after, 0, swell[m]))
+    load = np.clip(0.27 + 0.73 * load, 0, 1) + 0.045 * along(30)
+    thick = half * FINE * (0.80 + swell + 0.10 * along(24) + 0.07 * along(5)) * (0.86 + 0.14 * load)
     middle = h / 2 + FINE * (0.62 * along(75) + 0.16 * along(12))
     y = np.arange(h)[:, None]
     across = np.abs(y + 0.5 - middle)

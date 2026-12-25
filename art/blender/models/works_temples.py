@@ -45,7 +45,7 @@ def _sun_base(k, white):
         st.lay()
         q = lean * g / BH
         _white(BX0 + q, BY0 + q, BX0 + BS - q, BY0 + BS - q, T + g, BH - g, lean - q, 'sunbase', 0.085, None)
-        slabs(('pave1', 'tura2', 'pave2'), BX0 + lean, BY0 + lean, BX0 + BS - lean, BY0 + BS - lean, T + BH - 0.012, 0.2, 0.012, 'tura2')
+        slabs(('pave2', 'ledge'), BX0 + lean, BY0 + lean, BX0 + BS - lean, BY0 + BS - lean, T + BH - 0.012, 0.2, 0.012, 'tura2')
         stage.mass(BX0, BY0, BS, BS, BH, True)
         return BH
     return _rough(BX0 + 0.02, BY0 + 0.02, BX0 + BS - 0.02, BY0 + BS - 0.02, T, BH * k, BH, lean, 'sunbase')
@@ -91,12 +91,10 @@ def _precinct_walls(k):
     if done:
         cornice(gx0 + 0.02, gy1 - 0.02, gx1 - gx0 - 0.04, 0.59, gy1 - gy0 - 0.04, 'tura2', h=0.06, out=0.035)
         doorway(CX - 0.16, gy1, 0.32, 0.43, 'limeplain')
-        with core():
-            box(CX - 0.12, gy0 + 0.2, 0.24, 0.3, 0.006, 'dark', z=0.602, bevel=0)
         # corridors behind the front and along the west side, roofed with slabs, light let in through slits
         for i, a in enumerate(((QX0 + t, QY1 - t - 0.27, gx0, QY1 - t), (gx1, QY1 - t - 0.27, QX1 - t, QY1 - t), (QX0 + t, 2.72, QX0 + t + 0.27, QY1 - t - 0.27))):
             _white(*a, T, 0.35, 0.004, f'corridor{i}', 0.07, None)
-            slabs(('pave1', 'tura2', 'pave2'), *a, T + 0.35, 0.15, 0.014, 'tura2', salt=i)
+            slabs(('pave2', 'pave1'), *a, T + 0.35, 0.15, 0.014, 'tura2', salt=i)
             w, d = a[2] - a[0], a[3] - a[1]
             for j in range(round(max(w, d) / 0.5)):
                 u = 0.25 + 0.5 * j
@@ -135,7 +133,7 @@ def _altar(k):
         yy = 4.05 + 0.3 * i
         box(4.5, yy, 0.25, 0.25, 0.1, 'alabaster', z=z, bevel=0.008)
         lathe(4.625, yy + 0.125, [(0.1, 0), (0.105, 0.012), (0.088, 0.012), (0.07, 0.003), (0.002, 0.002)], 'alabaster', z + 0.1, n=20)
-        cylinder(4.625, yy + 0.125, 0.078, 0.003, 'water' if i % 3 else 'pave2', z=z + 0.106, n=18)
+        cylinder(4.625, yy + 0.125, 0.078, 0.003, 'dimwater' if i % 3 else 'pave2', z=z + 0.106, n=18)
     if n >= 9:
         with stage.paving():        # channels cut in the paving, that lead to the basins
             for x in (4.18, 4.36):
@@ -191,7 +189,7 @@ def sunTemple():
             st.lay()
     if court_ > 0:              # paved from the north with slabs of limestone
         with stage.paving():
-            slabs(('pave1', 'pave2', 'tura2'), QX0 + 0.05, QY0 + 0.05, QX1 - 0.05, QY0 + 0.05 + (QY1 - QY0 - 0.1) * min(1, court_ * 1.1), T, 0.26, 0.012, 'pave2')
+            slabs(('pave2', 'ledge', 'ledge'), QX0 + 0.05, QY0 + 0.05, QX1 - 0.05, QY0 + 0.05 + (QY1 - QY0 - 0.1) * min(1, court_ * 1.1), T, 0.26, 0.012, 'ledge')
     _precinct_walls(court_)
     top = 0.0
     if shaft > 0:
@@ -206,7 +204,7 @@ def sunTemple():
     if at >= 3.7:
         _brick_boat()
     if at >= 4:                 # the passage comes out on top of the base, before the obelisk
-        box(CX - 0.09, OY + FOOT / 2 + 0.16, 0.18, 0.3, 0.004, 'dark', z=T + BH + 0.003, bevel=0)
+        box(CX - 0.07, OY + FOOT / 2 + 0.2, 0.14, 0.2, 0.004, 'dark', z=T + BH + 0.003, bevel=0)
     _sun_yard(at, top)
 
 
@@ -346,7 +344,7 @@ def _brick_ramp(x0, x1, y, h, way, salt):
     """A bank of bricks against one face of a gateway, layers of reeds between them; it grows with the wall."""
     if h < 0.12:
         return
-    out = min(1.15, 0.5 * h + 0.35)
+    out = min(1.7, 0.72 * h + 0.3)
     v, f, n = [], [], 12
     chance = rng(f'bank{salt}')
     for i in range(n + 1):
@@ -410,7 +408,7 @@ def _sanctuary(k):
                 _rough(*b, 0, hh * k, hh, 0.0, f'room{i}{q}', SAND, 0.08)
             continue
         smooth_body(SAND, *a, 0, hh, 0.0, courses(hh, 0.08, f'room{i}', 0.25), length=0.18, wave=0.001, salt=f'room{i}')
-        slabs(SAND + ('pave2',), *a, hh, 0.17, 0.014, 'sandpale1', salt=f'room{i}')
+        slabs(SAND, *a, hh, 0.17, 0.014, 'sandpale1', salt=f'room{i}')
         stage.mass(a[0], a[1], a[2] - a[0], a[3] - a[1], hh, True)
         box((a[0] + a[2]) / 2, (a[1] + a[3]) / 2, 0.08, 0.04, 0.004, 'dark', z=hh + 0.015, bevel=0)
     if k > 0.4:         # the shrine is brought in and set up before the rooms close round it
@@ -532,7 +530,7 @@ def greatTemple():
         _plan(share(0))
     else:
         with stage.paving():
-            slabs(PAVE + ('sandpale1',), 1.0, 0.25, 7.0, 4.8, 0, 0.24, 0.01)
+            slabs(PAVE, 1.0, 0.25, 7.0, 4.8, 0, 0.24, 0.01)
     if at >= 1:
         _old_temple(share(1, 0, 0.7))
     _sanctuary(share(1, 0.5, 1.0))
@@ -619,13 +617,27 @@ def _dress_front(at, w):
                 for j, u in enumerate((0.3, 0.7)):
                     c = x + w * u
                     box(c - 0.06, f + 0.0, 0.12, 0.12, 0.09, 'polished', bevel=0.005)
-                    mast(c, f + 0.05, 2.95, ('red', 'linen')[(i + j) % 2], r=0.024, length=0.42, tip='electrum')
+                    _pole(c, f + 0.05, 2.95, ('red', 'linen')[(i + j) % 2], i * 2 + j)
                     for z in (0.9, 1.6):    # wooden clamps that hold them to the wall
                         box(c - 0.045, f - back * z - 0.01, 0.09, 0.07 + back * z, 0.045, 'wood', z=z, bevel=0)
         elif at >= 4.7 and i == 1:
             poles(x + 0.1, x + w - 0.1, f + 0.02, 1.9, 4, salt='paint')
     if at == 4.35:
         poles(GW[0] + 0.1, GW[0] + w - 0.1, f + 0.55, 1.2, 2, salt='dress') if False else None
+
+
+def _pole(x, y, h, cloth_, n):
+    """A single tall trunk, tapering, its tip in pale gold, with a long pointed pennant in the wind."""
+    rod((x, y, 0.05), (x, y, h), 0.028, 'woodup', r2=0.017)
+    rod((x, y, h), (x, y, h + 0.09), 0.02, 'electrum', r2=0.002)
+    v, f, long, m = [], [], 0.72 + 0.06 * (n % 3), 14
+    for i in range(m + 1):
+        t = i / m
+        wave = 0.035 * math.sin(t * 7 + n) * t
+        for q in (0, 1):
+            v.append((x + long * t, y - 0.03 * t + wave, h - 0.02 - 0.13 * t ** 1.4 - q * 0.17 * (1 - t) - 0.002))
+    f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(m)]
+    mesh(v, f, cloth_, smooth=True, name='pennant')
 
 
 def _temple_yard(at, main):

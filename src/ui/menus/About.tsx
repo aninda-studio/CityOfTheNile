@@ -59,6 +59,7 @@ export function About({ back }: ScreenProps) {
         <p class="m-text">{t('ui.about.others.text')}</p>
         <ul class="m-works">
           <li>{t('ui.about.others.preact')}</li>
+          <li>{t('ui.about.others.letters')}</li>
           <li>{t('ui.about.others.androidx')}</li>
           <li>{t('ui.about.others.gradle')}</li>
         </ul>

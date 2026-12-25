@@ -567,8 +567,160 @@ than that of the valley.)
   10 to 12 m of stair, more than the two tiles of the building. So let the stair turn once, as at Elephantine [inferred].
 - What a player should see: steps vanish one by one from day 0 to about day 85, and come out again, wet and muddy, to day 180.
 
-## 5. Roads and transport ways (to come)
-## 6. Boats as works of engineering (to come)
+## 5. Roads and ways
+
+The plans of the towns, with every street and lane, are in `town-plans.md`. Here is what an engineer adds.
+
+### 5.1 How wide a way must be
+
+| Who uses it | Good width | Least | In tiles |
+|---|---|---|---|
+| one person with a load on the head | 1.0 m | 0.9 m | 0.22 |
+| people both ways | 1.2 m | 1.0 m | 0.26 |
+| a loaded donkey | 1.4 m | 1.0 m | 0.30 |
+| loaded donkeys and porters both ways | 2.0 m | 1.6 m | 0.43 |
+| carts (m8 at the earliest) | 2.5 m | 1.8 m | 0.54 |
+| a sledge with a block: the built quarry roads | 2.1 m = 4 cubits | | 0.46 |
+
+(The first five: engineers' guide for villages [47, fig. 1] SEEN. The last: [51, p. 11] [50, p. 143].)
+
+**So the game's road tile of 4.6 m is more than twice as wide as any path needs.** Draw a trodden strip of 1.4 to 2 m that wanders a
+little inside the tile; the rest is dust, dung, weeds, yard walls. Fill the tile from wall to wall only where the table below
+says so.
+
+### 5.2 What each mission had
+
+| Mission | Ways in the town | Ways to the great works | Source |
+|---|---|---|---|
+| m1, m2 | trodden paths between homes and fences, gaps of 0.5 to 5 m, no street | none | `town-plans.md` |
+| m3 | bent lanes of 1 to 1.2 m | none known | `town-plans.md` |
+| m4 | as m3 [guess] | tracks of pale limestone chips from the quarry (section 3.6) | |
+| **m5** | **three straight streets of 5.2 to 5.6 m = 10 cubits, the only full tile**; other ways 2 to 6 m, lanes 0.63 to 1.75 m | causeway at Meidum 5.1 m wide with 3.1 m clear between its side walls, stone slabs bedded on brick, rise 1 in 10; at Giza a later writer gives Khufu's as 18 m wide and up to 14.6 m high | `town-plans.md`; [1, p. 36-37] |
+| m4-m6 | | to the basalt quarry by the Faiyum lake: 2.1 m wide, 11.5 km long, slabs of whatever stone lay nearest | [51, p. 11] |
+| m6 | main street 2 m; in the poor quarters none at all | none | `town-plans.md` |
+| **m7** | main way 8 m, great houses' street 4.3 m, side streets 3.5 to 4.3 m, dead straight | builders' road 11 m, sledge way 5 m (section 3.7) | `town-plans.md`; [6, p. 92-93] |
+| **m8** | crooked, narrow, unpaved lanes; open mud ground along the river | **processional way to the queen's temple: 33 m wide (7 tiles), 1,200 m long, white walls 3.5 m high on both sides, a pair of sphinxes every 10 m** | [18, p. 77-78, 330]; [52, p. 9] |
+
+- The great causeways cross hollows on a bank of earth and shale held by rough field stones, and cut through low hills [52, p. 6, 75].
+  The one of the older king beside Hatshepsut's was paved with brick; hers was not [52, p. 201-202].
+
+### 5.3 Slopes
+
+| Who | Steepest | Source |
+|---|---|---|
+| stone on a sledge | 1 in 10; carts the same | section 3.6; [47, fig. 2] |
+| loaded donkeys | about 1 in 5; never steps | [47, fig. 2, inferred] |
+| people with loads | 1 in 4; steeper only with steps | [47, fig. 2] |
+
+- From the village on its bank down to the fields (3 m) a donkey path is 15 m = 3 to 4 tiles long. From the bank to low water
+  (7 to 8 m) it is 35 to 40 m = 8 tiles: so draw it slantwise along the bank [inferred].
+
+### 5.4 Surface and water
+
+- Town streets are bare trodden earth; at Amarna only pebbles and sand were cleared away [18, p. 77]. No paving, no kerb, no
+  side walk.
+- **Drain in the street: only in the towns the state laid out** (m5 main street, m7). At Kahun one line of slabs 0.56 m wide runs down
+  the middle, slightly hollowed; the street slopes to it from both sides; it takes rain and house water [17, p. 8]. Everywhere else
+  water soaks away at the door [18, p. 77].
+- Work roads are swept tracks, the coarse gravel pushed to both sides; only the best get one layer of rough slabs laid dry. Where
+  they cross a dip the bed is raised between stone edges, to keep the slope even [49, p. 30-32].
+
+### 5.5 Who moves on them
+
+- On foot, with loads on the head, on the back or on a shoulder pole; donkeys in file. The carrying
+  chair is for the king's family in m3, for high officials too from m4 to m7 [48, p. 7-8]; others ride a donkey [48, p. 6].
+- **No wheels in m1 to m7** [49, p. 32]. In m8 a light two-wheeled chariot for the king and a very few high officials [48, p. 9]: it
+  weighs 24 kg, its wheel is 2 cm broad, it needs firm even ground [48, p. 9]. Stone never went on wheels [49, p. 32].
+- Rollers under a sledge are unlikely: they work only on hard, smooth, level ground [49, p. 30].
+- **Even in 1889 Egypt had no country roads for wheels: everything went by river, canal, rail and pack animal** [9, p. 3]. So a road out
+  of a village is a donkey path, and grain, brick and stone go by boat as soon as the water stands on the land.
+
+### 5.6 Dikes, ditches, squares, landings
+
+- A dike top is 3 to 6 m wide (section 4.2): enough for two loaded donkeys to pass. In the flood it is the dry way between
+  villages; draw a trodden strip on every dike [inferred].
+- A ditch is crossed on bundles of stalks thrown in for a firm footing, as villagers did in 1889 [9, p. 122], or on an earth dam; a
+  canal by wading or by boat. Bridges: one town bridge is known, after m8, brick piers with cedar beams, spans 3.5 to 5 m
+  [18, p. 86-87].
+- No town had a planned square. The open places are the ground before a temple and the landing, where the market sits
+  (`town-plans.md`, `town-boats.md`).
+- A landing for stone needs room beside it: at the lake quay the blocks waited on a ridge of 311 x 19 m, its edge mended with slabs
+  [51, p. 11]; a sledge way of the New Kingdom at Aswan is 18 m wide, of rubble between low dry walls [49, fig. 18] SEEN.
+
+## 6. Boats as works of engineering
+
+How each boat looks, mission by mission, is in `town-boats.md`. Here: what it carries, how it holds together, where it lands.
+
+### 6.1 Hull, draught, load
+
+- The Nile is full of shifting sandbanks, so every boat is **broad, shallow and flat or gently round below, with no keel to be
+  seen** [53, p. vi]. Royal boats are four times as long as wide [54, p. 127], cargo boats three to three and a half times [55, table
+  IX, inferred]. The flat bottom lets a boat run up on the sand and stand there upright [54, p. 118].
+
+| Draught | Length x width | In tiles | Load | Months a year with enough water |
+|---|---|---|---|---|
+| 0.5 m | 6.2 x 2.3 m | 1.3 x 0.5 | 6 t | 12 |
+| 0.6 m | 12.7 x 3.7 m | 2.8 x 0.8 | 30 t | 11 |
+| 1.3 m | 15.6 x 4.2 m | 3.4 x 0.9 | 60 t | 8 |
+| 1.9 m | 15.5 x 5.0 m | 3.4 x 1.1 | 100 t | 7 |
+| 2.5 m | 17.8 x 5.9 m | 3.9 x 1.3 | 200 t | 5 |
+
+(Wooden sailing boats of the Nile about 1800, the best measure there is for the ancient ones [55, p. 158, table IX].)
+
+- Ancient ones: a royal boat of m7 is 10.2 x 2.3 m and 0.86 m deep [54, p. 30]. A stone boat of m5 with its crew of 40 is reckoned at 25
+  to 30 m (5.5 to 6.5 tiles) [55, p. 157] and 70 to 80 t, some 30 blocks; another scholar gives a like ship only 32 t [55, p. 159]. A
+  sailing copy of a sea-going ship of m8, 20 x 4.9 m, carries 17 t [55, p. 158].
+- **So heavy stone goes only while the river is high**, July to November in the logbook of Khufu's boatmen, two or three round trips
+  in ten days [55, p. 160]. In spring show small boats only.
+
+### 6.2 Planks
+
+- Working boats (m7): **short thick planks of acacia or tamarisk, 1.5 to 2.6 m long, 16 to 20 cm wide, 9 to 15 cm thick**, joined
+  edge to edge with wooden tongues 20 to 28 cm long and tied from inside with a plaited band of grass. No nail, nothing to be seen
+  outside [6, p. 104]. The side looks like a brick wall of short boards, not like long planks.
+- Royal ships of cedar (m5): planks over 7 m long and 10 cm thick, sewn with 5,000 m of rope [6, p. 103].
+- No ribs, with one known exception [6, p. 106]. Beams laid across from side to side hold the hull together and carry the deck, the
+  mast and the steering posts [53, p. vi]. The deck is loose boards; the load stands on it, not in a hold [53, p. x] [55, p. 158].
+
+### 6.3 Mast, sail, steering, oars
+
+| Mission | Mast | Steering | Moved by | Source |
+|---|---|---|---|---|
+| m2 | none | long paddles at the stern | paddles | `town-boats.md` |
+| m3, m4 | two legs, tall sail [inferred] | two or more men, each with an oar in his hands | paddles, men standing | [53, p. vii-viii] |
+| m5 | **two legs with rungs**, tall narrow sail | the same, up to three men a side | paddles, now and then oars | [53, p. vii-viii]; [55, p. 157] |
+| m6 | the same; round boats already one pole | the same | oars | [53, p. vi-viii] |
+| m7 | **one pole**, square sail between two yards | **one big oar tied to a thick post, one man** | oars in rope loops | [53, p. ix-xiii] |
+| m8 | one pole, wide low sail | two oars on posts | oars | `town-boats.md` |
+
+- Going south the sail is up. Going north the mast is taken out and laid along the boat on forked posts or on the cabin
+  [53, p. vii, xii].
+- The hand-held oar is levered against the side and pushes the stern over: it needs two to four strong men. The oar on a post is
+  turned by a hanging handle: the bow goes the way the hand goes [53, p. viii, xiii].
+- A seated rower braces one foot against the beam in front of him [53, p. viii]. Rowers sit about 1.05 m (2 cubits) apart [55, p. 157].
+
+### 6.4 Where boats land
+
+| Mission | Landing | Source |
+|---|---|---|
+| all | the bank itself: the bow runs up on the mud, a stake is driven in with a heavy wooden mallet, a plank is laid out; a pad of hide or sacking at the bow | [53, p. xiii] |
+| m5 | **a dug basin** 26.6 m wide (6 tiles) at the foot of the town; banks of limestone rubble in terraces, cased with brick, one side sloping, two upright; earth ramps in the corners; brick wall 2.6 to 3.15 m thick round it. 2.5 to 3 m of water in the flood, dry in spring | [14, p. 2-4, 22] |
+| between m5 and m6 (King Unas) | the first measured **stone harbour, only before a royal temple**: walls of limestone 2.6 m (5 cubits) thick, courses of one cubit, leaning 6 degrees back (84 from level), up to 6.3 m high; ramps 2.1 m (4 cubits) wide with a round-topped kerb 0.5 m high; basin 207 x 105 m | [56, p. 60-64] |
+| after m8 (Amarna) | garden basin of a temple 120 x 60 m, only 1 m deep, with a ramp on one side | [56, p. 106] |
+
+- **Why no quay in a town:** the river falls 7 to 8 m between September and June. A wall of fixed height is under water in one season
+  and high and dry in the other; a slope serves on every day of the year [inferred]. So a dock is a sloping bank with stakes, planks,
+  a strip of trodden mud and, at low water, 35 to 40 m of path down to the boats (section 5.3).
+
+### 6.5 Smallest true sizes for the game
+
+| Boat | Length x width in tiles |
+|---|---|
+| papyrus raft (m1 to m8) | 1 x 0.2 [guess] |
+| small wooden boat, ferry | 1.3 to 2.6 x 0.5 to 0.7 |
+| cargo boat for grain, brick, jars | 2.8 to 3.4 x 0.8 to 0.9 |
+| stone barge (m5 to m8) | 4 to 6.5 x 1.3 to 2 |
+
 ## 7. Fire works (to come)
 ## 8. The game against the evidence (to come)
 
@@ -686,6 +838,32 @@ than that of the valley.)
     Opened 25 December 2026 (p. 1-28 read). The architect's survey of all known Nile gauges.
 46. H. Neale, *The Early Thirteenth Dynasty and Amenemhat III*, doctoral thesis, University of Oxford 2024.
     https://ora.ox.ac.uk/objects/uuid:0ff2c1dd-59c5-4bb3-80d8-ad6c8496ad66. Opened 25 December 2026. Examined thesis.
+47. Practical Action, *Improving Paths and Tracks, Part 1*, technical brief, Rugby (undated).
+    https://ftpmirror.your.org/pub/misc/cd3wd/1002/_tr_KnO_100386_improving_paths_tracks_part_1_pa_en_149080_.pdf.
+    Opened 25 December 2026. Engineers' guide for village paths.
+48. H. Köpp-Junk, "Travel", *UCLA Encyclopedia of Egyptology*, 2013.
+    https://journalpub.escholarship.org/nelc_uee/article/4029/galley/2602/download. Opened 25 December 2026. Peer-reviewed article.
+49. J. A. Harrell and P. Storemyr, "Ancient Egyptian quarries - an illustrated overview", in *QuarryScapes*, Geological Survey of
+    Norway Special Publication 12, 2009, p. 7-50.
+    https://www.ngu.no/upload/Publikasjoner/Special%20publication/SP12_s7-50.pdf. Opened 25 December 2026. Peer-reviewed.
+50. T. Heldal, "Constructing a quarry landscape from empirical data", same volume, p. 125-153.
+    https://www.ngu.no/upload/Publikasjoner/Special%20publication/SP12_s125-153.pdf. Opened 25 December 2026. Peer-reviewed.
+51. P. Storemyr, with T. Heldal, E. Bloxam and J. A. Harrell, *Widan el-Faras Ancient Quarry Landscape*, Expert-Center for
+    Conservation of Monuments and Sites, Zurich, report 2003.062.
+    https://per-storemyr.net/wp-content/uploads/2010/07/2003_062_widan_el_faras_print.pdf. Opened 25 December 2026. Survey report.
+52. H. E. Winlock, *Excavations at Deir el Bahri 1911-1931*, Macmillan, New York 1942.
+    https://archive.org/details/in.ernet.dli.2015.57006. Opened 25 December 2026. The excavator's reports.
+53. G. A. Reisner, *Models of Ships and Boats*, Catalogue general du Musee du Caire, Cairo 1913.
+    https://archive.org/details/modelsofshipsboa00reis. Opened 25 December 2026. Museum catalogue with a study of real boats.
+54. P. P. Creasman, *The Cairo Dahshur Boats*, master's thesis, Texas A&M University 2005.
+    https://www.ltrr.arizona.edu/~pcreasman/Creasman,P.P-Cairo_Dahshur_Boats-thesis.pdf. Opened 25 December 2026.
+    Examined thesis, with the author's own measurements.
+55. P. Tallet, *Les papyrus de la mer Rouge I: le "journal de Merer"*, Institut francais d'archeologie orientale, Cairo 2017,
+    annex 1 (in English), p. 157-160. https://www.orient-mediterranee.com/wp-content/uploads/2022/04/1705_tallet.pdf.
+    Opened 25 December 2026. The excavator's edition.
+56. D. Sichan, *Harbours in Ancient Egypt*, master's thesis, Charles University, Prague 2011.
+    https://www.ancientportsantiques.com/wp-content/uploads/Documents/AUTHORS/Sichan2011-EgyptianHarbours.pdf.
+    Opened 25 December 2026. Examined thesis; gives the excavators' measures of the harbour of Unas.
 
 ## Not found
 

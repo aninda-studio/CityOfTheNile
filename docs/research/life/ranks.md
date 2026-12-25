@@ -336,13 +336,257 @@ The great house is shown best by the officers of Khnumhotep II (exactly m7), eac
 | Potter | m; in m1 every house, probably w [guess] | 1 master, 2 hands, 1 boy | clay-grey to the elbow, kiln smoke | `worker` |
 | Weaver, spinner | **w only in m4-m7**; m and w from m8 [who-they-were.md 2.1, 2.2] | 1 head woman, 3-8 | women in a row on the ground at a loom pegged flat; from m8 men at an upright loom | `workwoman`, `woman` |
 | Coppersmith | m | 1 master, 3-6 | two to six men round one fire, with blow-pipes (m4-m7), foot bellows (m8) | `worker` |
-| Goldsmith | m; dwarfs too in m4-m6 pictures [15] | 1 master, 2 | low table, a scale, a scribe standing by | `man` |
+| Goldsmith | m; bead collars strung by dwarfs in m6 pictures (work-steps.md) | 1 master, 2 | low table, a scale, a scribe standing by | `man` |
 | Carpenter, boat-builder | m | 1 master, 2-5 | pull-saw, plank lashed to a post, adze | `man` |
 | Sandal-maker, leather-worker | m; "beggeth ever" (m7 joke) [39] | 1, 1 boy | three-legged stool, sandals hung on the wall | `man` |
 | Papyrus-maker | m [guess] | 1 master, 2 | wet strips laid out, beating | `man` |
 | Sculptor, outline-painter | m; attested by name [52] | 1 master, 1-2 | a grid of red lines, one man on a scaffold | `man`, `official` |
 | Baker, brewer | baking for pay m and w; brewing m, w straining [who-they-were.md 2.1] | 1 overseer, 4 | flour-white, tray on the head, smoke | `worker`, `workwoman` |
 | Quarryman, stone-worker | m | gangs of 10 under 1 head man [22, inferred] | white dust, hammering in time | `worker` |
+
+### 2.9 Land and herds
+
+#### Farmer who holds land (*sekhety*, "field man"; from m7 *ahuty*), m1-m8
+
+- **Known from:** the letters of Heqanakht, farmer and priest of the dead (a century before m7) [1] [19]; the lists of Gebelein (just after m5) [17]; the register of small plots (after m8) [18] [19].
+- **How much land:** later plots are mostly three or five arouras; five (1.35 ha, about 640 tiles of the game) fed a family of about eight [19]. Heqanakht had fields in several villages, 35 cattle and wage-workers [19].
+- **Rich and poor:** a yoke of oxen, a plough and probably donkeys were only within reach of rich peasants; the others worked small garden plots by hand and kept a few pigs, sheep and goats [17]. In the game: of ten farming houses two or three own oxen, the rest hoe, borrow or work for the owner [guess].
+- **From the air:** at work like everyone. Mark of the man who holds the land: a boy or a hired hand leads his beasts and he sows; he stands nearest the scribe. Bodies: `worker`, off work `man`; m1-m2 `early-man`.
+- **Day** (hours: day-and-year.md 1.4)**:** 1 looks at water and dike before the others are up. 2 says who ploughs, who hoes. 3 works in the field; wife or child brings the food. 4 waters his beasts at the ford or the **canal**. 5 lends a donkey or a day's work to a neighbour. 6 when the crop is measured, he and his wife come to meet the scribes with a sheaf, a basket and a bowl (day-and-year.md 4).
+- **Orders:** his sons, a hired hand. **Obeys:** village head and scribe; in m7-m8 the steward of the temple or estate whose land it is.
+
+#### Tenant and hired hand, m4-m8
+
+- **Known from:** Heqanakht rents land for a share of the crop, copper, cloth or barley, and his wage-workers in time belong to his house [19]; workers on the large temple fields give up 30 parts in 100 of the harvest (after m8) [19].
+- **From the air:** no beast and no child of his own beside him; one of a row of three to ten who hoe, reap or carry in line, an overseer with a stick behind or before them. Body: `worker`; m8 now and then `net`.
+- **Day:** 1 at first light stands at the steward's door or by the **town centre** to be taken on [guess]. 2 field, dike or canal, in line. 3 eats where the work is. 4 works on. 5 is paid in loaves, beer or grain at the **bakery** or **granary** door. 6 home to a hut, or sleeps in the yard.
+- **m6:** many more of them; whole families follow the lord who feeds them (people-and-places.md 5.11).
+
+#### Herdsman of the pasture and the marsh (*meniu*), m1-m8
+
+- **Known from:** the tombs of Senbi and Ukh-hotep at Meir (a century before m7) [37] [38, pls XIX-XX] SEEN; Khnumhotep's herds (exactly m7) [28, pl. XXX] SEEN; 18 houses of 179 in the late register, the second largest calling [5].
+- **From the air, m7** [38] SEEN:
+  - *Egyptian:* hair cropped or receding; naked, or a short stiff kilt of plaited straw, painted yellow [37, p. 33]; a cloth tied slanting across the chest; stick. He squats asleep on his mat, chin on his arms, the staff in the crook of his elbow.
+  - *Man of the eastern desert* ("Beja" in the old book): very thin, ribs drawn; a stiff bush of hair standing out all round the head, small chin-beard; short spotted kilt, perhaps of hide; in front of him a crooked branch as tall as himself, behind him in the other hand the ropes of the oxen. He walks **before** the oxen, an Egyptian drives behind.
+  - *Lame:* one leans on a short thick stick, his legs bent the wrong way at the knee.
+- **Company:** one leads, one or two drive; a dog; 3 to 30 head.
+- **Day:** 1 milks before sunrise, the calf tied to the cow's leg. 2 leads the herd from the **pasture** to the edge of the marsh. 3 beasts in the shade, he sleeps on his mat. 4 at the ford one man carries the calf on his back and the mother follows. 5 parts fighting bulls with a stick [37, p. 33]. 6 back at dusk; sleeps beside the herd.
+- **Once a year:** the count. The beasts are driven past the owner in rows; the scribe stands among them and writes [28, pl. XXX] SEEN, [9].
+- **Standing:** the lowest of the free. Nearly all pictures of beating show herdsmen (who-they-were.md 6.3: told, not shown); a good governor says "no shepherd whom I repelled" [24, § 523].
+- **Bodies:** `worker`, `strips`, at dawn in winter `cloaked`.
+
+### 2.10 Small callings of the street and the river
+
+Hours and hand movements: day-and-year.md 1.8-1.17 and work-steps.md. All men unless said.
+
+| Calling, missions | From the air: the mark | Day, with places | Stands under; standing | Body |
+|---|---|---|---|---|
+| **Fisher** (*weha*), m1-m8 | wet and shiny; net or basket on a pole between two men; 2 in a reed boat or 6-14 at one rope | 1 nets into the boat at the **fishery**. 2 hauls, all singing. 3 splits and hangs fish. 4 carries a basket to the **market** or the great house. 5 mends nets in the shade | an estate's "overseer of the fishermen" (m7) [28], a temple, or himself; low; 12 houses of 179 [5] | `strips`; m1-m2 `early-man` |
+| **Fowler** (same word), m2-m8 | four men kneel at one rope, one stands and gives the sign with a cloth; one goes home with bunches of birds on a yoke [28, pl. XXX] [38] SEEN | 1 lies still by the pool at first light. 2 one pull. 3 puts birds in crates. 4 to the **poultry yard** or **market**. Rest of the year: fisher, reed-cutter | the same overseer | `strips`, `worker` |
+| **Gardener** (*kary*), m3-m8 | two **pots** on a pole across the neck, never far from water; a woman now and then (who-they-were.md 2.1) | 1 waters leeks at morning. 2 weeds, ties vines. 3 lies under the trees at noon. 4 brings greens and flowers to the kitchen door or the **temple**. 5 waters vines at evening [39, pp. 67-72] | steward or temple; 7 houses of 179 [5]; gardener of a lord is named in his tomb (m7) [28] | `worker` |
+| **Washerman** (*rekhty*), m4-m8 | two to five men bent at one stone on the bank, white cloth spread on the ground; "near neighbour of the crocodile" [39] | 1 a boy goes from house to house for the linen. 2 beats and rinses. 3 two men wring one cloth. 4 spreads to dry. 5 carries the folded bundle home | "overseer of the washermen" of a great house (m7) [28], or his customers; 6 houses of 179 [5] | `worker` |
+| **Barber** (*khaqu*), m4-m8 | bent over a man on a low stool under a tree; others wait on the ground | 1 at the **temple** gate for the priests who go on duty [guess]. 2 from street to street. 3 under a tree at noon. 4 at the camp of the gangs. 5 still at work at dusk [39] | nobody; not poor: one, in year 27 of Thutmose III, had a slave to set free (who-they-were.md 6.2) | `man` |
+| **Water-carrier** (*in-mu*), m3-m8 | two jars on a yoke, or a donkey with two jars; he runs with the empty ones [guess] | 1 before sunrise river to great house. 2 to **workshops** and **great work**. 3 rests by the jars in the shade. 4 again until dusk. For their own house women fetch the water | steward, or the head man of the gang; low | `worker` |
+| **Potter**, m2-m8 | grey clay to the elbow, a row of wet pots in the shade | see 2.8 and work-steps.md 7 | the owner of the clay and fuel; low in Khety's joke [39] | `worker` |
+| **Brick-maker**, m3-m8 | mud to the knees; one hoes, one treads, one carries, one moulds; bricks in straight rows | 1 water and mud from the pond by the **brickyard**. 2 treads in straw. 3 moulds. 4 turns the bricks of the days before. 5 carries dry ones with the yoke. The overseer sits | overseer of works; m8 at the temple's yard also captives [11] | `worker`; m8 `net` |
+
+Khety's school text laughs at them all: the bricklayer in clothes stiff with mud, the weaver bent up in his room, the cobbler who "beggeth ever" (m7) [39, pp. 67-72]. It is a scribe's joke. A washerman, a gardener and a brewer had house and family like their neighbours [5].
+
+### 2.11 Desert, road and barter
+
+#### Hunter and desert guide (*nu*), m1-m8
+
+- **Known from:** hunters with dogs round the ruler of Nekhen (exactly m2) [7]; Khety, overseer of the huntsmen, who leads the desert people before the governor (exactly m7) [28, pl. XXX] SEEN; hunters among ordinary villagers (just after m5) [17].
+- **From the air:** short kilt, bow with an arrow case on the back, two to four lean dogs with curled tails; or a gazelle over the shoulders. Mark: the dogs. Body: `man`; m1-m2 `early-man`. His overseer: long skirt, hair to the shoulder, long staff [28] SEEN.
+- **Company:** two or three men; on the march they go ahead and at the sides of the column as guards (people-and-places.md 5.3).
+- **Day:** 1 leaves by the desert road before light. 2 reads tracks, sets the dogs on. 3 rests in the shade of a rock with the water-skin. 4 comes back in the afternoon; hide and meat to the lord or the **hunters' camp**. 5 ties up the dogs, small fire. As guide: walks before the donkeys, knows the wells, brings strangers to the scribe.
+- **Obeys:** the ruler (m2), later the governor's overseer of huntsmen. **How many:** every man (m1), two houses (m2), later one, or none: a trade beside farming [17, inferred].
+
+#### Trader's agent (*shuty*), m8
+
+- **Known from:** an encyclopedia article on the economy, with the picture of a river-bank market in Theban Tomb 162 (18th Dynasty, after m8) [54, fig. 2] SEEN.
+- **What he is:** no shopkeeper. He works for a temple or a rich house and gives its spare cloth for oil and metal; he may trade a little for himself [54]. In m1-m7 goods move with boatmen, crown agents and neighbours; no trader's title was found for them (who-they-were.md 2.1).
+- **From the air:** clean short kilt, bag on the shoulder, small hand-scale; a boy behind him with bales. Mark: he comes off a boat and unrolls cloth on a mat. Body: `man`.
+- **Day:** 1 loads cloth at the **dock** with a list. 2 moors at the next river **market**. 3 weighs copper, tries the oil. 4 for a dear thing calls witnesses, and the seller swears an oath [54]. 5 back at the house he gives account to the steward. The log of the voyage is written on board (after m8) [54].
+- **Obeys:** steward or temple scribe. **How many:** one or two in 500, when **market** and **dock** both stand.
+
+### 2.12 Foreigners, by age
+
+They lived in the towns, married there and took Egyptian names (who-they-were.md 6.1). Show them as neighbours, visitors, soldiers and servants; never as a crowd of enemies.
+
+| Who, missions | Where they stand in the town | From the air | Company, act |
+|---|---|---|---|
+| **Prisoners from Nubia**, m4-m5 | 7,000, with 200,000 cattle, are counted under Sneferu, between m4 and m5 [24, § 146]; where they were settled is not said | in the game as Egyptians at work [guess] | families |
+| **Nubian bowmen**, m5-m6 | soldiers of the king's army [24, § 311]; m6: men of standing with a house, a wife, servants and dogs: the stela of Tjenenu, Gebelein (exactly m6) [53] | short kilt with a sash whose end hangs in front, bow and a bundle of arrows in one hand | Tjenenu's wife has her arm round his shoulders, a dog stands before him, a servant hands him a cup; four brothers, all bowmen [53] |
+| **Nubian families of Nekhen** (C-Group), m7; **bowmen of the Pan-Graves**, just before m8 | neighbours for generations, no sign of slaves [33]; soldiers fed in part by the state [34] | see 2.3 | women and children too |
+| **Desert people from the east, visitors** (*Aamu*), exactly m7 | led by a scribe with a written board and the overseer of huntsmen to the governor: 37 people, 15 drawn [28, pls XXX-XXXI] SEEN | men: bushy black hair, short beard, patterned kilt or a cloth over one shoulder, sandals; women: patterned dress to mid-calf, one shoulder bare, hair down the back under a white band, ankle shoes | order of march: chief with a tame ibex, bowed so low that his hand is near the ground; second man with a gazelle; four men with bow, spear, throw-stick; a donkey with two children in the pannier; a boy with a spear; four women; a second donkey; a man playing a lyre; a bowman [28] SEEN |
+| **People from the Levant, residents**, m7-m8 | servants, weavers, dancers, door-keepers of great houses and temples, m7 (who-they-were.md 6.2; day-and-year.md 5) | soon dressed as Egyptians | with the household they serve |
+| **Merchants from the Levant**, m8 | trade from their ships at the river **market**; three booths with sellers on stools beside them [54, fig. 2] SEEN (Theban Tomb 162, 18th Dynasty, after m8) | merchant: long robe wound slanting in patterned bands, heavy collar, beard, head shaven or hair bound; crew: short patterned kilts, jars on head and shoulder; two women in long dresses, a child | on landing they raise both hands; one kneels with his face to the ground before the Egyptian officer, those behind him hold up jars and bowls; two humped, spotted oxen |
+| **Libyans**, after m5 to m8 | in the king's army (after m5) [24, § 311]; a family group led in by an Egyptian superintendent (a century before m7) [28, pls XLV, XLVII] SEEN; dancers beside the god's boat, m8 (day-and-year.md 6.5) | men: four or five ostrich feathers in the hair, open cloak over one shoulder to below the knee, throw-stick; women: long hair, skirt with a jagged hem to mid-calf, a child in a basket on the back [28] SEEN | behind a herd of cattle, calves and goats |
+| **People of Punt**, exactly m8 | once: they come on the queen's own ships, with their children [25, §§ 265-269], land at the **dock**, walk to the **temple**; some may stay [guess] | long narrow beard curved outward, hair with a band, some with a feather, short kilt; chief with a throw-stick and a dagger in the belt, rings of metal on one leg [47, pl. LXIX] SEEN [48] | walk "with bowed head" [25, § 256], both hands raised; the chiefs kneel before the queen's names |
+
+m1-m3: no foreigner can be told from the find-pictures looked at; leave them out.
+
+### 2.13 Household dwarfs, musicians, dancers
+
+#### Dwarf in a great household, m2-m8
+
+- **Known from:** the ruler's cemetery at Nekhen (exactly m2): a man of about 40, just under 120 cm, the oldest person there, buried beside his lord [7]; two stelae of dwarfs at the tomb of a king (shortly after m3) [15]; 12 carrying-chair pictures (m4-m6) [15, pp. 222-226]; the letter of a boy king who cannot wait to see a dancing dwarf (after m5) [24, §§ 351-354].
+- **Standing: high.** Always as near as possible to the lord, often the only one named beside him; Seneb had 20 titles, among them overseer of the dwarfs in charge of linen [15] [44]. A wise man writes: do not mock a dwarf (after m8) [40, ch. 25].
+- **From the air:** head and trunk of a grown man, short arms and legs, kilt like the others, a stick that looks long beside him [15]. Body: `man` at about two thirds of the height, with a full-sized head: **not** a child's body. Mark: walks beside the chair with a dog or a monkey on a lead.
+- **Work:** linen and clothes, jewels, pets, dance and song [15] [44]; bead collars (work-steps.md 11).
+- **Day:** 1 lays out clothes and collar. 2 walks beside or under the carrying chair with dog and monkey. 3 sits with the goldsmiths over the beads. 4 stands behind the lord at the meal. 5 plays or dances at the feast, by standing, not as a joke.
+- **How many:** at most one, and only where the ruler, a governor or a king's officer lives. By birth hardly one in twenty thousand people is so built today [55]; they were sought out and sent from afar. What life they had outside great houses is not known [15].
+
+#### Musicians and dancers, m2-m8
+
+- **Known from:** day-and-year.md 6.4-6.5; Paheri's feast (exactly m8) [9]; the three musicians of Ukh-hotep (a century before m7) [38, pl. XXI] SEEN; the house of a governor has its own singers (m7) [28].
+- **Who, by age:** m2-m3 rows of women with raised arms. m4-m6 men play and sing, women dance and clap. m7 both; singers and dancers of the temple, many from abroad (day-and-year.md 5). m8 mostly women and girls: at Paheri's feast a woman harpist, a girl dancing with clappers, a woman with a double pipe, three women who clap, all on the floor before the guests [9].
+- **From the air:** three to seven people sitting on the ground in a half ring, one stands or bends back. Bodies: `man`, `lady`, `girl`; dancers `workwoman` (short kilt).
+- **Day:** 1 other work until noon: they are weavers, maids, priests' wives. 2 practise in a court. 3 at a feast in a house of rank 4-5 from mid-afternoon to lamplight. 4 on a god's day before the **temple** gate; at a burial before the door of the tomb. 5 get bread, beer, unguent.
+- **How many:** none by trade in 500 before m7; two or three in m7-m8 [guess].
+
+### 2.14 The old, the widow, the blind, the poor
+
+In every mission they are neighbours with a house, a task and a claim on others. That is how the great wanted to be praised: "I gave to the widow as to her who had a husband" (exactly m7) [24, § 523]; "servant of the poor, father of the fatherless … husband of the widow, shelter of the orphan" (the herald Intef, exactly m8) [25, §§ 763-771]. A duty that is boasted of so often was not always done [42, inferred].
+
+| Who | Attested | From the air | Day, with places | Who helps; what others do | Body |
+|---|---|---|---|---|---|
+| **The old man** | all ages; "staff of old age": a son who takes over the post (who-they-were.md 1.4) | grey or bald, bent, staff; hand on a child's shoulder | 1 sits at the door in the first sun. 2 combs flax, twists cord, minds children. 3 sleeps. 4 with two or three others under the tree by the **town centre**. 5 is fetched in to eat | the young step aside and rise [14: Herodotus, fifth century BC]; "do not touch an old man" [14] | `elder`, m1-m2 `early-elder` |
+| **The old woman** | thin old women at the grinding stone (who-they-were.md 5) | grey hair under a cloth, bent | 1 grinds. 2 spins in the lane, a small child tied to her or beside her. 3 brings food to a birth or a sick-bed. 4 sits with other women at dusk | daughters and son's wife; she could shut out of her will the children who did not help her (Naunakhte, after m8) [49] | `crone` |
+| **The widow** | m6: grain "to the widow and her son" [24, § 408]; m7 [24, § 523]; m8 [25, §§ 763-771]; after m8: hear the widow kindly whom you find gleaning in the field [40, ch. 28] | a `woman` with children and no man; at the harvest she gleans behind the reapers | 1 grinds and weaves for others. 2 pleads at the governor's or mayor's door, **heard first** in m6 [24, § 395]. 3 fetches her grain at the **granary**. 4 gleans in season. 5 lives with father, brother or grown son if she can (who-they-were.md 1.4) | a reaper lets a few ears fall [guess] | `woman`, `crone` |
+| **The lame** | herdsman with bent-back knees (m7) [38] SEEN; door-keeper with a withered leg leaning on his staff (after m8) [44]; two workers with an arm or leg taken off who lived on (m5; who-they-were.md 1.5) | staff under the arm or a short thick stick; halting step | a sitting post: door, gate, store, school, sorting onions | "harm not a lame man" [40, ch. 25] | `elder` |
+| **The blind** | singers and harpers, m7 [38] SEEN and after m8; "laugh not at a blind man" [40, ch. 25] | walks with one hand on a child's shoulder or on a friend's | see below | a child leads him | `elder`, `stout` |
+
+#### The blind harper, m7-m8
+
+- **Known from:** the tomb of Ukh-hotep at Meir (a century before m7) [38, pls XX-XXI and p. 12] SEEN; a blind harper at a feast (m8; day-and-year.md 6.5). "At all times we meet with blind men as singers" [39, introduction].
+- **From the air** [38] SEEN: three men on the ground before the seated master and his wife. The harper sits on one heel, the other knee up, a bow-shaped harp leaning on his shoulder; opposite him the blind singer, one hand cupped at his ear, the other arm stretched out towards the harper; the flute-player sees, and sits with his back to the lady. Heads shaven or cropped, eyes closed to a slit. Body: `stout` or `elder`.
+- **Day:** 1 led by a boy to the house. 2 sits in the shade of the court, tunes. 3 plays while others eat. 4 gets his share of the meal and carries bread home. 5 on god's days at the **temple** gate. **How many:** none or one in 500.
+
+#### The poor, and the beggar
+
+- **The poor** are most of the town: a hut, one garment, no beast [17, inferred]. In the workers' cemetery of m2 more than half the graves held nothing [8]. They are not ragged or idle.
+- **Is the beggar attested?** In words yes, in pictures no. "I gave to the beggar, I nourished the orphan" (teaching in the name of Amenemhet I, just before m7) [24, § 479]; he that once begged a rich man for his dregs now has beer (a poem on a land turned upside down, set about m6) [39, p. 102]; a beggar who stirs up the army (set in m6) [39]. No tomb picture of one was found.
+- **So in the game:** m1-m5 none: kin and neighbours feed him [guess]. m6 a few at the **granary** and the governor's door, whole families, sitting, hands open. m7-m8 at most one, old or lame, near the **temple** gate on a feast day. He is given bread and a drink: turn no stranger from your beer jar [40, ch. 28].
+
+### 2.15 Bondsmen and captives, by age
+
+The words, the law and what must not be shown: who-they-were.md 6. Here only who stands where.
+
+| Mission | Who | In the game |
+|---|---|---|
+| m1-m3 | nobody is known to be owned by another [guess]. The first kings' pictures show bound enemies: a picture of power, not of town life | nothing |
+| m4-m5 | everybody below the highest officials owes work in turns; that, not slavery, did the great works [54]. "Never did I enslave any people there" (Nekhebu, after m5) [29] | the called-up gang with its own head man, fed, at home after its turn |
+| m6 | people can be bought, sold and inherited from about now on [54]; women and girls are given for grain debts (who-they-were.md 6.2) | told in a message, not shown |
+| m7 | servants, many from the Levant, in the great houses; Egyptians who ran from the levy, at work on state land (who-they-were.md 6.2) | a servant like the others; now and then a guard asks after a missing man |
+| m8 | captives of war given to temples and to soldiers: Ahmose of Nekheb was given 9 men and 10 women in his life (just before m8) [25, §§ 6-15] | the brick gang of Amun's temple; a foreign maid in the house of a soldier; field hands |
+
+#### Captive of war, m8
+
+- "Captives brought by his Majesty" dig clay, carry water, mould and carry bricks for the temple of Amun; the overseer sits on a brick with a stick: "The stick is in my hand, be not idle!" [11].
+- They were lodged in a state prison; some worked in fields, some became house servants; wives and children of chiefs were kept near the temple [11].
+- **From the air:** the same work and nearly the same clothes as the Egyptian brick-makers beside them; some with a beard or longer hair. No ropes, no chains at work. Body: `worker`, `net`.
+- **Day:** 1 counted at the gate by a scribe. 2 pond and **brickyard**. 3 bread and water in the shade at noon. 4 carries dry bricks to the **great temple**. 5 counted back in. After some years: a hut, a wife, a trade; a slave could be freed and taken into the family (who-they-were.md 6.2).
+- **Never:** blows shown on the map, a chained column in the street, children alone.
+
+## 3. How the ranks met
+
+What people **say** to one another and how a visitor behaves: people-and-places.md 1 and who-they-were.md 4. Here: the body, the distance, who sits, what is carried, petition, gift, crew.
+**How sure:** the signs are drawn on hundreds of walls, m4 to m8. Most of the rules stand in books of teaching, written by and for the better-off; whether field hands kept them all is not certain [14]. For m1-m2 nothing is known: people talk standing, nobody bows [guess].
+
+### 3.1 The signs, as the body makes them
+
+| Code | The body | Who makes it, to whom | Seen |
+|---|---|---|---|
+| **R** respect | stands still, feet together. One hand on the **opposite** shoulder; the other arm hangs, or its hand holds the elbow or forearm of the first | officer, head workman, son or visitor to his lord, while the lord looks at him or speaks | m4-m8 [14, fig. 1 B, L, M] SEEN; two files of eight officers before Khnumhotep (exactly m7) [28, pl. XXX] SEEN; five men in the feast procession, a staff in the other hand (exactly m8) [27] SEEN |
+| **C** hand on the chest | one hand flat on the breast, the other arm down | grown son before his father (m5) [22]; the young before the old (after m8) [14]; also thanks for a gift [14] | m4-m8 [14, fig. 1 A] SEEN |
+| **B** bow | back bent, up to a right angle; both palms down towards the ground, or hands on the knees | a man to his chief: "Bend your back to your chief" (m7) [14]; in a quarrel with a better: "lower your arms, bend your back" [14] | m4-m8 [14, fig. 1 P] SEEN |
+| **P** praise | one or both arms raised in front, palms outward | to a god's image, a temple, the king; foreigners who land | m4-m8 [14, fig. 1 E, O] SEEN; [54, fig. 2] SEEN |
+| **G** kisses the ground | 1 kneels. 2 forehead to the ground, trunk as low as it will go, forearms on the ground. 3 still on his knees, trunk up again, both hands raised, palms outward | everybody to the king [13] [14]; in big words also to a vizier (m7) [24, § 445] | [13]; a merchant before an Egyptian officer (after m8) [54, fig. 2] SEEN |
+| **H** hush | sits on his heels, hand on the mouth | who waits while the great man is busy (m7) [39, pp. 67-72] | text only |
+| **W** makes way | stops, two paces to the side of the lane, turns his face to the other, then **R** | everybody to a greater man; the young to the old, and they rise from the seat (Herodotus, fifth century BC, like the older texts) [14] | text only; the two paces are a [guess] |
+
+### 3.2 Which sign to whom: the rule for programmers
+
+Each figure has a **step** from 0 to 6 (table 6). Two figures come within about four tiles: take the difference of their steps. The rule is a [guess] built on 3.1.
+
+| The other stands higher by | What the lower one does | What the higher one does |
+|---|---|---|
+| 0 | the two stop, stand and talk; no bow: a bow between equals is not proven [14] | the same |
+| 1 | goes on working; **R** only when spoken to | speaks first |
+| 2 | **W**, **R** until the other has passed; afterwards walks behind him at some distance, never past him: "walk behind him respectfully" (after m8), "do not come too close" (m7) [14] | nods or speaks; does not bow |
+| 3 and more | sets down his load, **W**, **B**; speaks only when asked | leans on his staff; his servant asks the errand |
+| the king in sight | **G** once, then looks on from afar, standing | gives no sign back [guess] |
+| the god's boat in sight | **P**; "I bow when I pass by the shrine" (after m8) [14] | - |
+| same step, but the other is 50 or older | lets him go first, rises, **C**; does not touch him or break into his speech (after m8) [14] | sits down first |
+
+**Who does not:** men in line at work go on, and only work faster when the great man looks [9]. A porter under a load calls "Make way for me" (who-they-were.md 4.2). The vizier's messenger never bows, whoever stands before him (m8) [10] [14]. A sentry stands, and bows when the king's chariot passes (after m8) [46] SEEN. Children run up and stare [guess].
+
+### 3.3 Who sits, and how far off the others stand
+
+Metres are a [guess]; who sits and in what order is from the source.
+
+| Meeting | Sits | Stand | Distance |
+|---|---|---|---|
+| King and crowd | he stands, is carried or is in his ship | all; far back, men, women, old and children mixed [24, § 401] | 10 m and more; an empty ring of 3 m |
+| Vizier's hall, m8 | he, on a chair on a dais spread with reeds, one leather cushion at his back, one under his feet, staff in his hand | the great men of the south in two rows before him, one keeper on his right, one on his left, scribes beside him; one speaks after another, never the lower before the higher [10] [14] | rows leave a lane of 2 m; the speaker 3 m off |
+| Governor and officers, m7 | on a chair, or he stands and leans on his staff | officers in two files with **R**; scribes squat and write [28, pls XXX-XXXV] SEEN | first man 2 m |
+| Overseer and head workman | nobody | both | 1.5 m |
+| Master and hands | master on a low stool | hands squat at work | 1 m |
+| Feast | the great on chairs, others on stools, the least on mats on the ground [14]; servants go round | singers sit on the floor | shoulder to shoulder |
+| Father and grown son | father | son with **C** (m5) [22] | 1 m |
+| Husband and wife | both on one seat, or she at his feet with an arm round his leg (m7) [38, pl. III] SEEN; standing, her arm round his shoulders (m6) [53] | - | touching |
+
+"Do not sit when another is standing, one who is older than you or greater in rank" (after m8) [14]. Barefoot before a better: "the great ones entered before me barefoot" (just before m7) [13].
+
+### 3.4 What is carried, and in what order they walk
+
+| Who goes out | m3 | m4-m5 | m6 | m7 | m8 |
+|---|---|---|---|---|---|
+| **King** | on foot. Before him standards on poles; beside him sandals and water-jar; behind him two leaf-shaped fans on poles [45] SEEN | on his throne on carrying poles [35] | the same | ship; on foot | state ship; soldiers run ahead; his throne carried **empty** with two or three fans [27] SEEN |
+| **Great official, governor** | - | carrying chair on about 20 men (4 to 36), an overseer with a stick beside them; behind: sandals, staff, sack of clothes, chest, bucket and brush for washing; at times a dwarf with dog or monkey; never food [15] | the same, and now the **square cloth sunshade** before or behind [15]; or on foot with spearmen [24, inferred] | on foot, staff before him; one man close behind with a stick on his shoulder; dogs [28] SEEN | on foot; three men with bag, napkins, sandals, **stool**; his chariot and groom wait at the field's edge [9] |
+| **Great lady** | - | carrying chair; her servants are women, one with a lotus-shaped fan behind (after m5) [15]; once women carry the chair [16] | the same | daughters behind her, servant women with baskets and trays [28, pl. XXXV] SEEN | maid with cloth or fan |
+| **Overseer of works** | - | a boy with palette and measuring rod [29] | the same | the same | the same, and a scribe |
+| **Scribe** | - | carries his own kit over the shoulder [51] SEEN | a boy with it | a boy with it | a boy with it |
+| **Village head** | - | staff; a grown son | the same | - | - |
+
+- Walking order: the greatest alone in front with his staff, or behind a man who clears the way; then family by age; then servants with things; then the rest [28] SEEN, [9].
+- Sandals are oftener carried than worn; put them on the feet of an official at the edge of the desert, take them off before the door [13] [15, inferred].
+- **Sunshade:** the cloth square on a pole belongs to officials of the late Old Kingdom (m6). King and god have **fans** on poles. m7-m8 officials have neither in the pictures seen: they use trees and awnings.
+
+### 3.5 A petition, a gift, thanks
+
+- **Petition:** 1 comes at dawn and waits before the door of the **town centre**, squatting, **H**. 2 the great man comes out with his staff; all rise, **B**. 3 a scribe goes among them and writes down each complaint (m8; people-and-places.md 3.6). 4 they are heard one by one; m6: widows first [24, § 395]; m8: the higher before the lower [10]. 5 the petitioner speaks standing, palms down; the lord lets him finish. 6 he is sent off with an answer, or told to come again; in the famous case it took nine speeches and he got bread and beer each day (people-and-places.md 5.10). The vizier (m8) goes out early himself, with few servants, to hear the poor [11].
+- **A gift upwards** is carried in both hands or on a tray held high, the back a little bent: grapes, pomegranates, lotus for the mayor's arbour (m8) [9]; the desert chief brings a tame ibex and bows to the ground (m7) [28] SEEN; dues of village heads, each called out and written down (people-and-places.md 5.8).
+- **A gift downwards:** bread, beer, cloth, oil. The king praises a man before the other officials and gives him gold, bread and beer [29]; "I was presented with gold seven times in the presence of the whole land" (just before m8) [25, § 6]. A lord gives the men who made his tomb a feast, with white bands round their heads (exactly m8) [52]. The one who receives: **C**, or both arms raised.
+- **Between neighbours:** a loaf, a jar, a sieve; it comes back (people-and-places.md 4). No bow.
+
+### 3.6 A crew and its overseer
+
+- **No picture or text of a whole gang saluting its overseer was found.** What is known: the gang works on; one man speaks for ten [22, inferred]; household officers stand in file with **R** when their lord passes [28] SEEN; the king's officials are called together to hear a man praised [29].
+- **So in the game** [guess, from these]: morning: the overseer comes, the head workmen (not the men) step out of line and stand with **R**; he speaks; each turns and calls his ten. Work: nobody stops for him. Great man on the site: the head workman of the nearest gang **B**, the others pull harder. Evening: the scribe calls the names, each man answers.
+- **Joy:** at a good end all raise both arms and sing: the police after their chief's reward (after m8) [46]; the crowd at the king's landing shouts (m6) [24, § 401]; the soldiers at the feast run with axe and green branch, crying "Let us rejoice" (exactly m8) [27] SEEN; sailors who come home embrace (m7) [39, p. 30].
+
+### 3.7 Punishment: told, not shown
+
+Blows were given, above all to herdsmen and for missing dues (who-they-were.md 6.3); at Paheri's weighing the man who fell short gets the stick (m8) [9]; caught men walk with wooden cuffs on their wrists (after m8) [46] SEEN; guards press a man's neck down so that he bows before the judge (m8) [14]. A good man boasts of the opposite: "never did I beat any man so that he fell" (after m5) [29].
+On the map: two guards lead a man by the arms to the **court**; he stands before it, back bent, a guard's hand on his neck; the message tells the rest. Nothing more.
+
+### 3.8 Acts to add to "Contract 2"
+
+| Act | Kind | What the body does | Used by |
+|---|---|---|---|
+| `respect` | in place | sign **R**: right hand on left shoulder, left arm hanging; breathes, shifts weight; a second form with the staff in the hanging hand | officers, head workmen, sons, scribes |
+| `chest` | in place, once | sign **C**, held 2 s, head a little down | the young before the old; thanks |
+| `low` | in place, once | sign **B**: bends to a right angle, palms towards the ground, holds 3 s, rises (today's `bow` is a nod: keep it for step 2) | farmers, village head, petitioners |
+| `kiss` | in place, once | sign **G** in its three parts, about 6 s | everybody before the king; foreign chiefs, m8 |
+| `praise` | in place | sign **P** with both arms; stands | feasts, temple gate, landing foreigners |
+| `hush` | in place | squats, hand on the mouth | petitioners |
+| `chair` | moves | pole on the shoulder, steps together with the others, one arm on the pole | chair-bearers, bearers of the god's boat |
+| `escort` | moves, two men with a third between | each holds an arm of the middle man | guards |
+| `blind` | moves | one hand on the shoulder of a child who walks in front, slow | the blind, the very old |
+| `harp`, `sing` | in place | sits on one heel with the bow-harp on the shoulder; sits with a hand cupped at the ear, the other arm stretched out | the blind harper and the singer |
 
 ## Sources
 

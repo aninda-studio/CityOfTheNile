@@ -6,6 +6,7 @@ import type { WebGLRenderer } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { LiveList } from '../../../src/art/live-types';
 import type { Life } from '../../../src/life/types';
+import { Program } from '../../../src/render/live/chip';
 import { LiveFiles } from '../../../src/render/live/files';
 import { Measure } from '../../../src/render/live/quality';
 import { Living } from '../../../src/render/scene/living';
@@ -27,7 +28,7 @@ function setUp(list: LiveList) {
   } as unknown as Life;
   const files = new LiveFiles(list, async () => null);
   // A chip that has no room for anything: every shader fails.
-  const gl = new Proxy({}, { get: () => () => null });
+  const gl = new Proxy({}, { get: (_, name) => () => (name === 'isContextLost' ? false : null) });
   const living = new Living({ gl } as unknown as WebGLRenderer, shadows, life, files, new Measure());
   return { living, life, laid };
 }
@@ -62,5 +63,43 @@ describe('a scene without living bodies', () => {
     expect([living.shown, living.replaces('beasts'), living.waiting]).toEqual([false, false, 0]);
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe('a program of the chip', () => {
+  /** A chip that has finished after a while, well or badly. */
+  const chip = (state: { done: boolean; good: boolean; lost: boolean }) =>
+    ({
+      LINK_STATUS: 1,
+      createProgram: () => ({}),
+      createShader: () => ({}),
+      getExtension: () => ({}),
+      isContextLost: () => state.lost,
+      getProgramParameter: (_: unknown, what: number) => (what === 1 ? state.good : state.done),
+      getShaderInfoLog: () => 'line 3',
+      getProgramInfoLog: () => '',
+      shaderSource() {},
+      compileShader() {},
+      attachShader() {},
+      linkProgram() {},
+      deleteShader() {},
+    }) as unknown as WebGL2RenderingContext;
+
+  it('is not waited for while the chip makes it, and stays ready afterwards', () => {
+    const state = { done: false, good: true, lost: false };
+    const program = new Program(chip(state), '', '');
+    expect(program.ready).toBe(false);
+    state.done = true;
+    expect(program.ready).toBe(true);
+    state.done = false;
+    expect(program.ready).toBe(true);
+  });
+
+  it('says why when the chip could not make it, but blames nobody when the chip is gone', () => {
+    const state = { done: true, good: false, lost: true };
+    const program = new Program(chip(state), '', '');
+    expect(program.ready).toBe(false);
+    state.lost = false;
+    expect(() => program.ready).toThrow('line 3');
   });
 });

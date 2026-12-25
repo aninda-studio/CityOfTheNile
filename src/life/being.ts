@@ -109,6 +109,9 @@ export class Being {
   skips = 0;
   spins = 0;
   aside = 0;
+  push = 0;
+  heed = Number.POSITIVE_INFINITY;
+  lookIn = 0;
   stuck = 0;
   squeeze = 0;
   turning = 0;

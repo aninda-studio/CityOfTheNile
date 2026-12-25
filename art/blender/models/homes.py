@@ -7,7 +7,7 @@ import bpy
 import numpy as np
 
 from nile import *
-from nile import stage, states
+from nile import props, stage, states
 from nile.plants import stems
 from nile.props import _fire
 from nile.weather import field
@@ -362,6 +362,12 @@ def roof_jars(z, points, m='pot', size=1.0):
             jar(x, y, s, m, z=z)
 
 
+def quern(x, y, turn=0.0):
+    """The kit's saddle quern, brought when the house is finished."""
+    with item():
+        props.quern(x, y, turn)
+
+
 def dung(x, y, n=9):
     """Cakes of dried dung, stacked and leaning, for the fire."""
     c = rng(f'dung{x:.2f}{y:.2f}')
@@ -452,13 +458,13 @@ def shed(x, y, w, d, h, slope=0.03, m='reed', posts=(3, 2), wall=None):
         reed_roof(x - 0.045, y - 0.05, w + 0.09, d + 0.1, h + 0.02, m, slope=slope, ragged=0.045)
 
 
-def _coat(p, out, rows, cols, share, m, salt, wave, thick=0.011, keep=None, bare=None):
+def _coat(p, out, rows, cols, share, m, salt, wave, thick=0.013, keep=None, bare=None, bias=0.0):
     """A thin coat of mud over a surface given as rows of points with their outward directions, whole in places
     and gone in others. `keep`, `bare`: masks of points where it always holds, or never."""
     if not stage.wanted():
         return
     k = variant() * 17 + salt
-    q = field(p, wave, k) + 0.45 * field(p, wave * 0.27, k + 1)
+    q = field(p, wave, k) + 0.45 * field(p, wave * 0.27, k + 1) + bias
     edge = np.quantile(q, 1 - share)
     ok = q > edge
     if keep is not None:
@@ -482,7 +488,9 @@ def crust(x, y, w, d, z, slope=0.0, share=0.5, m='daub', salt=0, wave=0.17, insi
     gx, gy = np.meshgrid(np.linspace(x, x + w, nx), np.linspace(y, y + d, ny))
     zz = z(gx, gy) if callable(z) else z - slope * (gy - y) / d
     p = np.stack([gx.ravel(), gy.ravel(), np.broadcast_to(zz, gx.shape).ravel()], axis=1)
-    _coat(p, np.array([[0, 0, 1.0]]), ny, nx, share, m, salt, wave, bare=None if inside is None else ~inside(p[:, 0], p[:, 1]))
+    rim = np.minimum(np.minimum(p[:, 0] - x, x + w - p[:, 0]), np.minimum(p[:, 1] - y, y + d - p[:, 1]))
+    bias = 0.0 if inside else -0.9 * np.exp(-rim / 0.03) * (1 + field(p, 0.09, 77 + salt))     # the rain takes its edge first
+    _coat(p, np.array([[0, 0, 1.0]]), ny, nx, share, m, salt, wave, bare=None if inside is None else ~inside(p[:, 0], p[:, 1]), bias=bias)
 
 
 # ---------------------------------------------------------------- rank 1: a hut of posts, twigs, reeds and clay
@@ -502,7 +510,12 @@ def hut(x, y, w, d, h, door=None, oval=False, bald=0.24, roof=0.6, over=0.05, sl
         else:
             holes = [((x if side == 'w' else x + w) - deep / 2, y + at, deep, wide, high, 0.008)]
     _shell(pieces, h, 0.036, 'muddark', foot=0.012, flare=0, horns=0, inner=None, holes=holes)
-    stage.mass(x, y, w, d, h, round=oval)
+    if oval and state() == 'site0':     # its round plan scratched on the ground
+        with stage.only('site'):
+            ring = [(x + w / 2 + (w / 2 - 0.02) * math.cos(i * math.tau / 28), y + d / 2 + (d / 2 - 0.02) * math.sin(i * math.tau / 28), 0.002) for i in range(29)]
+            tube(ring, 0.018, 'muddark', n=6)
+    else:
+        stage.mass(x, y, w, d, h, round=oval)
 
     def shut_out(px, py, grow=0.012):       # inside the door hole
         return any(a - grow < px < a + hw + grow and b < py < b + hd for a, b, hw, hd, _, _ in holes)
@@ -993,8 +1006,7 @@ def court_house(v):
         inner_wall(0.6, 0.64, 0.72, 0.5, gaps=((0.83, 1.11),))
         porch(0.98, 1.16, 0.4, 0.3, 0.44, 2)
         court_tree(0.98, 0.92, 0.9, 0.26)
-        yardwall(1.0, 1.64, 1.92, 1.64, 0.25, 0.065, W)
-        yardwall(1.9, 1.3, 1.9, 1.64, 0.27, 0.065, W)
+        yardwall(1.0, 1.64, 1.9, 1.64, 0.25, 0.065, W)
         stair(1.77, 0.52, 0.15, 0.76, 0.5, 'mudplain', steps=9)
         bin_(1.17, 1.49, 0.105, 0.28, 'plasterwarm', feet=True)
         bin_(1.44, 1.42, 0.115, 0.3, 'plasterwarm', feet=True)
@@ -1082,7 +1094,8 @@ def court_house(v):
         stair(1.375, 0.62, 0.15, 0.84, 0.5, 'mudplain', steps=9)
         yardwall(1.36, 0.2, 1.88, 0.2, 0.34, 0.07, W)
         yardwall(1.9, 0.2, 1.9, 1.86, 0.32, 0.07, W)
-        yardwall(1.34, 1.85, 1.9, 1.85, 0.23, 0.065, W)
+        yardwall(1.34, 1.85, 1.6, 1.85, 0.23, 0.065, W)
+        way(1.74, 1.86)
         bin_(1.72, 0.44, 0.12, 0.31, 'plasterwarm', feet=True)
         bin_(1.72, 0.74, 0.11, 0.29, 'plasterwarm', feet=True)
         bread_oven(1.74, 1.1, 0.08)
@@ -1097,7 +1110,7 @@ def court_house(v):
         with working():
             person(1.62, 1.32, 'bake', -60, woman=True)
             person(1.56, 1.6, 'carry', 'n', holds='jar', woman=True)
-            person(0.42, 1.94, 'stool', 'w', who='elder')
+            person(0.62, 1.93, 'stool', 'w', who='elder')
 
 
 # ---------------------------------------------------------------- rank 5: house, garden, bins and yard inside one wall
@@ -1268,7 +1281,7 @@ def villa(v):
         clipped([(0.72, 1.7), (0.95, 1.7), (1.17, 1.69)], 0.3, 0.08, seed=5)
         fig(0.36, 1.7, 0.48, 0.17, 2)
         palm_small(1.16, 1.24, 0.84, 0.3, 3)
-        yardwall(1.3, 0.92, 1.3, 1.84, 0.22, 0.055, 'marl')
+        yardwall(1.3, 1.22, 1.3, 1.84, 0.22, 0.055, 'marl')
         for i, (x, r) in enumerate(((1.4, 0.115), (1.63, 0.12), (1.82, 0.075))):
             bin_(x, 0.3 + 0.02 * i, r, 0.34 - 0.03 * i, 'plasterwarm')
         shed(1.6, 0.66, 0.26, 0.36, 0.34, 0.03, 'reed', posts=(2, 2))
@@ -1365,7 +1378,7 @@ def villa(v):
         for i, (x, r) in enumerate(((1.24, 0.1), (1.46, 0.11), (1.69, 0.105))):
             bin_(x, 0.3, r, 0.32 + 0.02 * (i % 2), 'plasterwarm')
         yardwall(1.12, 0.52, 1.66, 0.52, 0.2, 0.05, 'marl')
-        yardwall(1.14, 1.42, 1.14, 1.86, 0.24, 0.055, 'marl')
+        yardwall(1.14, 1.62, 1.14, 1.86, 0.24, 0.055, 'marl')
         pool(1.36, 0.92, 0.3, 0.42, 'limeplain', 'pond')
         fig(1.36, 1.66, 0.5, 0.19, 3)
         palm_small(1.76, 0.8, 0.82, 0.32, 5)

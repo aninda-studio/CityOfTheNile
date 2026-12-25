@@ -88,3 +88,28 @@ equal width for the accounts. First to be tried: Gentium Book Plus. Cut down to 
 ## Progress
 
 (Each part of the work adds its notes here.)
+
+### Paper, pen, labels, letters (25 December 2026)
+
+Made by `art/interface/` (`make.py`; `measure.py` weighs and measures the finished files), kept in `public/ui/`, shown in use in
+`art/interface/sample.html`; its picture is `art/interface/sample.webp`. All pictures have two points to one point of the page.
+
+- **Light.** The sun of the map (`art/README.md`): from the left and a little from below. Shadows of sheets and labels fall to the right and a hair
+  upwards, like those of the houses, not downwards as on web pages.
+- **Paper.** `paper` (640 x 640, shown at 320 px) repeats both ways and lies under words. `sheet-frame` is a sheet's four cut sides and corners in nine parts; it reaches over
+  the paper and thins out there, so no seam shows. `edge-top`, `-bottom`, `-left`, `-right`: the same as single strips. `join`: where two sheets are pasted. `strip`: the top of the screen.
+  No nodes were drawn: the stem of papyrus is one single internode (Wikipedia, "Cyperus papyrus"). There are short bruise marks along the fibres instead.
+- **Pen.** Eight lines in each colour, `line-h1` to `h4` and `line-v1` to `v4` (4 is the hair line for days), `tick-1` to `3`, `dot`, `under`, all `-black` and `-red`; `today-red`.
+  The tick is the small hooked mark that stands beside each name in Metropolitan Museum of Art 545456 (seen on the museum's photograph): up to the right, a turn, down.
+- **Labels.** `label-bone-` and `label-ebony-` in outlines `a` to `d`, `label-pale-` in `a` to `c`, each `-narrow` and `-wide`. The hole is upper left in `a` and `c`, upper right in `b` and `d`. `string`: the same
+  string, hanging, repeats downwards.
+  Seen for it: the MacGregor plaque of king Den (photograph on Wikimedia Commons; ivory, hole in the upper corner, lower corners cut off, pitted and stained) and the label Metropolitan Museum 551834.
+  Not seen: photographs of the bone labels of tomb U-j itself. Read about them only (Piquette, "It Is Written?", 2013): bone, mostly small, 1.0 to 9.5 cm. The colour of ebony is from general knowledge of the wood, not from an Egyptian label.
+- **Letters.** Tried on a phone page with real sentences and accounts: Gentium Book 7, Charis 7, Junicode 2 (all three have ꜣ and ꜥ; Libertinus Serif and Brygada 1918 lack them).
+  Chosen: **Gentium Book 7.000**, the successor of Gentium Book Plus. It keeps the slant of a pen, so it belongs to ruled lines and ink; it is open and strong at 13 px; its figures stand level and are of equal width.
+  Charis is as readable but 9 per cent wider (measured on one sentence) and has the air of a printed form. Junicode is the most beautiful at 20 px, but small at 13, and its figure 1 looks like a capital I.
+  Cut down to 765 signs and renamed "Steward", because its licence reserves the name Gentium. Ordinary, bold, and italic: Egyptian words and titles of books are customarily set in italic.
+  The room above and below was set so that capitals stand in the middle of their line: nothing on a label need be nudged.
+
+Measured on the finished files, at their single darkest and palest points: paper, ink (#261e19) at least 8.9 to 1, red (#8c2a16) at least 4.6; strip 8.7 and 4.5; bone with ink 5.0; ebony with pale letters (#f0e5ca) 8.0; the pale label with
+faint letters (#54483b) 4.9. Red must not be lighter than #8c2a16. Red words do not go on bone, and no words go across a join (its ledge: red 2.3). Pictures 290 kB in 58 files, letters 109 kB in three.

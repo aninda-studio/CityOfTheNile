@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 
 from . import pose, store
 
-OUT = os.path.join(store.HERE, '..', 'out')
+OUT = os.path.abspath(os.path.join(store.HERE, '..', 'out'))
 LIFT = 0.78                                                     # a height is seen 0.78 of its measure further up
 SUN = np.array([-0.81, 0.53, 1.0]) / math.sqrt(0.81**2 + 0.53**2 + 1)      # the way to the sun: shadows run 0.81 right and 0.53 up for each tile of height
 GROUND = np.array([176, 150, 112]) / 255

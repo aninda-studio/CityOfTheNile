@@ -244,7 +244,8 @@ def town_centre_early():
     low_wall(2.3, 1.42, 0.38, 0.05, 0.2, 'mudplain')
     for x, y, r, h in ((2.5, 1.2, 0.1, 0.24), (2.29, 1.18, 0.085, 0.2)):
         silo(x, y, r, h, 'mudplain')
-    hearth(0.52, 1.56, 0.06)
+    with item():
+        hearth(0.52, 1.56, 0.06)
     fuel(0.42, 0.5, 0.42, 12)
     with item():
         for x, y in ((0.98, 1.14), (0.95, 1.34), (0.9, 1.5)):         # jars sunk in the floor to the neck
@@ -294,7 +295,8 @@ def town_centre_posts():
             cylinder(x, y, r * 0.7, 0.006, 'woodpale', z=h - 0.004)
     for x in (1.02, 1.36, 1.68, 2.02):
         rod((x, 2.28, 0), (x, 2.28, 0.72), 0.03, 'trunk', n=9)
-    hearth(1.5, 1.36, 0.1, pot=False)
+    with item():
+        hearth(1.5, 1.36, 0.1, pot=False)
     heap_of(1.5, 1.36, 0.16, 10, 'town-bone', 0.016)
     with item():
         for x, y in ((2.32, 1.0), (2.42, 1.12), (2.26, 1.16), (2.46, 0.98)):
@@ -508,7 +510,6 @@ def law_court():
     # two thick jambs with the way through between them, open to the sky; the wall runs on to both sides
     gap = 0.34
     j = (w - gap) / 2
-    stage.door(x0 + w / 2, 1.0)
     for x, h in ((x0, 0.74), (x0 + w - j, 0.71 if v == 0 else 0.76)):
         block(x, 0.12, j, 0.54, h, 'mudplain', lean=0.02, bevel=0.018)
         with core():
@@ -619,6 +620,7 @@ def physician():
             hx, hy, mx, my, fx, fy = 1.7, 1.52, 1.44, 1.52, 0.76, 1.66
             nurse, patient, foot = (1.13, 1.02), (0.98, 1.12), (0.52, 1.68)
         else:
+            stage.door(1.02, 1.85)
             walls(0.12, 0.14, 1.76, 0.6, 0.5, 'mud', door=(1.1, 0.19, 0.35), beams=7)
             walls(0.12, 0.7, 0.5, 0.5, 0.36, 'mud', parapet=0.05)
             patched(1.6, 0.74, 0.18, 0.2)
@@ -635,7 +637,8 @@ def physician():
             hx, hy, mx, my, fx, fy = 0.36, 1.42, 0.38, 1.64, 1.56, 1.62
             nurse, patient, foot = (1.02, 1.36), (0.86, 1.42), (1.42, 1.66)
         # a small fire with a stick heating in it, the only instrument the book names
-        hearth(hx, hy, 0.055, pot=False)
+        with item():
+            hearth(hx, hy, 0.055, pot=False)
         with item():
             rod((hx - 0.13, hy + 0.05, 0.05), (hx, hy, 0.02), 0.006, 'woodpale', r2=0.005)
             mortar(mx, my, 0.042, 0.065)
@@ -678,7 +681,7 @@ def guard_post():
         mesh(v, [tuple(range(k)), tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], 'mudplain', 0.006, name='merlon')
     if variant() == 0:
         x, y, w, h = 0.2, 0.12, 0.6, 1.06
-        block(x, y, w, w, h, 'mud', lean=0.055, bevel=0.02)
+        walls(x + 0.055, y + 0.055, w - 0.11, w - 0.11, h - 0.05, 'mud', parapet=0.05, thick=0.11, lean=0.055)
         doorway(x + 0.2, y + w - 0.004, 0.16, 0.36)
         tx, tw = x + 0.012, w - 0.024
         ty = y + 0.012
@@ -702,7 +705,7 @@ def guard_post():
             spear(0.3, 0.79, 0.1, 0.4)
         jar_stand(0.17, 0.82)
         bread = (0.27, 0.86)
-        guard, second = (0.52, 0.86), (0.66, 0.42, h + 0.065)
+        guard, second = (0.6, 0.89), (0.66, 0.42, h + 0.065)
     else:
         # a hut like a box on a narrow pillar, about twice a man's height, with a steep ramp up to its open door
         T = 0.72
@@ -727,7 +730,7 @@ def guard_post():
             box(hx + 0.04, hy + 0.06, 0.24, 0.14, 0.008, 'reed', z=T + 0.434, turn=8, bevel=0.002)
         jar_stand(0.2, 0.62)
         bread = (0.33, 0.66)
-        guard, second = (0.54, 0.8), None
+        guard, second = (0.63, 0.86), None
     with item():
         bowl(*bread, 0.036, 'pot')
         for dx, dy in ((-0.012, 0), (0.014, 0.008), (0.002, -0.014)):
@@ -806,13 +809,9 @@ def expedition_office():
     H = 0.55
     stage.door(1.62, 1.86)
     # the block along the back, thicker at its foot, in two parts of different height
+    k = 0.075
     for x, w, h, m in ((0.1, 1.62, H, 'mud'), (1.7, 1.18, H - 0.09, 'mudplain')):
-        block(x, 0.1, w, 0.68, h, m, lean=0.075)
-        k = 0.075
-        for a in ((x + k, 0.1 + k, w - 2 * k, 0.05), (x + k, 0.73 - k, w - 2 * k, 0.05), (x + k, 0.1 + k, 0.05, 0.68 - 2 * k), (x + w - k - 0.05, 0.1 + k, 0.05, 0.68 - 2 * k)):
-            box(*a, 0.07, m, z=h - 0.012, bevel=0.01)
-        with core():
-            box(x + k + 0.03, 0.1 + k + 0.03, w - 2 * k - 0.06, 0.68 - 2 * k - 0.06, 0.012, 'mudroof', z=h, bevel=0)
+        walls(x + k, 0.1 + k, w - 2 * k, 0.68 - 2 * k, h, m, parapet=0.06, thick=0.13, lean=k)
     doorway(1.0, 0.775, 0.19, 0.38, 'wood')
     for x in (0.2, 0.42, 0.68, 1.36, 1.56):
         rod((x, 0.68, H - 0.05), (x, 0.755, H - 0.05), 0.014, 'wood')
@@ -842,7 +841,8 @@ def expedition_office():
     heap_of(0.44, 1.02, 0.2, 18, ('town-ore', 'rock', 'town-ore'), 0.022, 1, 0.01)
     # the kitchen corner: hearth, bread moulds, beer jars, a small bin
     silo(0.36, 1.6, 0.11, 0.26, 'mudplain')
-    hearth(0.72, 1.56, 0.065)
+    with item():
+        hearth(0.72, 1.56, 0.065)
     with item():
         for i in range(9):
             lathe(0.58 + 0.052 * (i % 5), 1.7 - 0.05 * (i // 5), [(0.012, 0), (0.024, 0.03), (0.021, 0.03), (0.01, 0.012)], 'pot', n=10)
@@ -851,6 +851,7 @@ def expedition_office():
         for x, y in ((0.8, 0.9), (0.89, 0.93)):
             lathe(x, y, [(0.018, 0), (0.042, 0.045), (0.046, 0.08), (0.05, 0.09), (0.04, 0.088)], 'town-blacktop', n=14)
     heap_of(1.27, 0.93, 0.09, 22, ('clay', 'muddark'), 0.011, 2)
+    heap_of(1.0, 1.24, 0.06, 7, ('white', 'town-bone'), 0.013, 3, 0.004)              # shells from the Red Sea
     # what goes on the donkeys' backs, set out in pairs
     panniers(1.5, 1.2, 10)
     panniers(1.72, 1.02, -14)

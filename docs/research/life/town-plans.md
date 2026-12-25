@@ -60,25 +60,47 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 
 ### m3. White Walls, c. 3100 BC
 
-**What we have.** The first town of White Walls has not been found. Nekhen, Elephantine, Buto and Tell el-Farkha stand for it. Plans SEEN: [1], figs 4.5-4.8, 4.11, 4.15, 4.25-4.32; measured.
+**What we have.** The first town of White Walls has not been found; the river's silt covers it [50]. Nekhen, Elephantine, Buto and Tell el-Farkha stand for it. Plans SEEN: [1], figs 4.5-4.8, 4.11, 4.15, 4.25-4.32; measured.
 
 | What | Evidence |
 |---|---|
 | Place | Always a rise that stays dry: Nekhen on an old sand fan in the floodplain, 360 m (78 tiles) from the desert, a river branch near by; Buto on a sand ridge beside a branch, about 10 ha, a strip along its western side; Elephantine on granite [1] |
 | Feel | Dense, "labyrinth-like": rooms built against one another, no room for a real street, single houses hard to tell apart [1] |
-| Lanes | Where they can be seen (inside the fortress of Elephantine) 1-1.2 m wide, bent, branching [1, measured] |
+| Lanes | Where they can be seen (inside the fortress of Elephantine) 1-1.2 m wide, bent, branching [1, measured][49] |
 | Homes | Two or three rooms, about 5 x 6 m; several share a court of about 5.5 x 10 m [1, measured on Elephantine]. Buto's first brick house, c. 3200 BC: four rooms, the largest 2.8 x 7.6 m. Tell el-Farkha: rooms 3.5 x 10 m round an open court [1] |
 | Walls of homes | One brick thick; a yard fenced with posts [1] |
 | Grain | Round bins 1.5-3 m across in courts and rooms, the largest seen 4.5 m; some stand in the middle of a passage [1, measured] |
-| Fortress | Elephantine: about 50 x 45 m (11 x 10 tiles); wall 1.2-2.2 m thick with a strip of small cells 1 m wide behind it; towers, some of them round; a gate on the south side; homes inside and outside alike [1, measured]. Walls then ran round the town too, from the end of the 1st to the middle of the 2nd Dynasty [1] |
+| Fortress | Elephantine: 51 x 51 m (11 x 11 tiles), half-round towers, gate on the south side [49]; wall 1.2-2.2 m thick [1, measured]. Inside, crooked passages wind from the middle way to the walls; homes of small rooms and courts, with hearths and small square bins, stand right against the wall, just like the homes outside [49]. Walls then ran round the town too, from the end of the 1st to the middle of the 2nd Dynasty [1] |
 | Other walls | Tell es-Sakan (Egyptian outpost near Gaza): 1.5 m, then 3.55 m, then 3.8 m thick, with a brick slope 5 m wide at its foot [1] |
 | Palace | Nekhen: gate with niched towers, opening 2.8 m; walls 0.9-1.9 m thick, reckoned 3.6 m high, white plaster; behind it an endless run of small rooms and courts over at least 60 x 45 m [1, measured]. Buto: at least 58 x 45 m, way in 4.8 m wide between two walls, store rooms along one side [1] |
 | Shrine | Tiny and among the homes: Elephantine, 2.5 x 3 m in a niche between three boulders, a forecourt of 5 x 6 m, right outside the fortress wall [1, measured]; Tell Ibrahim Awad 8.8 x 3.5 m [1]. No temple of this age has its own great wall [1] |
-| Work | Kilns, hearths and bins in the courts; faience made across the way from the palace wall at Nekhen; breweries along the western side of Tell el-Farkha [1] |
+| Work | Kilns, hearths and bins in the courts; faience made across the way from the palace wall at Nekhen; breweries along the western side of Tell el-Farkha [1]; in the north a brewery is a set of round kilns 2.5 m across, in threes (Buto, c. 3400 BC) [56] |
 | Farm quarter | Buto, just before m3: small farm-like units for living and working, with hearths, ovens, round bins, a brewing pit, and a drying frame of 5 x 4 m: ten low walls 40 cm high with mats laid over [26] |
 | Dead | On the desert edge, 360 m and more from the town (Nekhen) [1] |
 
-- **White Walls itself.** The name suggests a whitened wall. The palace gate of Nekhen shows how it may have looked: niches, buttresses, white plaster. [1] The size is a guess; the nearest measured thing of the age is Elephantine's fortress, 11 x 10 tiles.
+- **White Walls itself.** It lay on the west bank, the river close under the desert cliff, near the great tombs of Saqqara [50]. The name is usually explained by a whitened palace wall; it may also mean the white limestone cliff behind the town [50]. The palace gate of Nekhen shows how such a wall may have looked: niches, buttresses, white plaster [1]. The size is a guess; the nearest measured thing of the age is Elephantine's fortress, 11 x 11 tiles.
+
+### m4. Saqqara, c. 2650 BC
+
+**What we have.** The town below the Step Pyramid is not found: no building older than c. 2000 BC has ever been dug up in the floodplain of Memphis, the silt has buried them [50]. The cores say: the river then ran close under the western cliff, and the town lay on its west bank near the great tombs of Saqqara, perhaps as several places in a row and not as one town [50]. Elephantine, Nekhen, Buto, Dendera and (one generation later) Dahshur stand for it. Plans SEEN and measured: [49] fig. 5, [51] figs 1 and 7, [1] figs 4.18 and 4.25.
+
+| What | Evidence |
+|---|---|
+| Size | Nekhen's walled town: sides 275, 302, 195 and 224 m = about 6 ha (60-66 x 42-49 tiles) [1, measured] |
+| Town wall | Nekhen: 5.5 m thick (1.2 tiles); soon a second one of 2.5 m, 1.85 m outside the first; homes lean on both faces [1]. Elephantine: about 4 m thick, a free strip of about 2 m inside it [49, measured] |
+| Ways | Main street 2 m [3]; other ways 2 m at most, "two donkeys" [2]; passage between two good houses 1.3-1.7 m [49, measured] |
+| Homes | Elephantine, c. 2700 BC: large courts, set between the still standing ruins of the old fortress [49]. Nekhen: homes against the inside of the town wall [1] |
+| An official's house | Elephantine, c. 2700-2650 BC: at least 12 x 9 m (2.6 x 2 tiles), right-angled walls 45-60 cm thick, main room 2.4 x 6 m, corridor 90 cm wide, court on the east side; walls with a grey base 33 cm high, whitewash above, one red line 4 cm wide; way in probably from the north [49, measured] |
+| Great houses | Dahshur, c. 2600 BC: two alike, side by side, each about 40 x 40 m (9 x 9 tiles); a long corridor with several bends leads to the reception rooms; five or six round silos of about 2 m in an open court on the north side; white walls, black base, red ceiling [51]. A straight lane of about 1.5 m between the two [51, measured] |
+| Office | Elephantine: on the western island, cut off from the town by a dip full of water [1] |
+| Workshop | Elephantine: the official's house was soon turned into a workshop for stone vessels: drill heads, a pit of emery, a tub sunk in the floor [49] |
+| Bakery and grain | Buto, c. 2600 BC, the state's: baking room 3 x 3 m, one of several; a round silo 3.2 m across right against its north side; ash thrown out beside it buried walls 70 cm high and made a slope to the north and west [52] |
+| Beasts | Dendera: a pig pen among light walls and floors, "occasional and rural"; later, c. 2600 BC, a large wall and an administrative quarter on the same ground, thick with bread moulds and beer jars [31][32] |
+| Temple | In the south corner of the walled town (Nekhen) [1] |
+| King's enclosure | Nekhen, "the Fort", c. 2690 BC: 67 x 57 m (15 x 12 tiles), walls 5 m thick and about 10 m high, niches, white plaster, a low wall round it [53]; on the low desert, about 700 m from the town [1, measured] |
+| Dead | Nekhen: tombs on the low desert, beginning about 500 m from the walled town [1, measured] |
+
+- **For the map.** The strip between river and cliff was narrow [50]: from the town one looked straight up to the tombs on the edge of the desert.
 
 ### m5. Giza under Khufu, c. 2570 BC
 
@@ -113,7 +135,9 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 - Grain bins stood in the north yard of a house, on a bed of ash against weevils. The yard could be entered only from the house next door. [22][23]
 - A basin at the town's foot filled with the flood and let boats in; ramps and stairs led up from it; walls 2.6-3.2 m thick round it. Across the basin: an official's house with silos, bakery, perhaps a brewery. [24][25]
 
-**Dahshur, one generation before Khufu:** barracks of 20 halls, each about 27 x 7 m, inside a wall of about 130 x 56 m, south of the Red Pyramid [26]; a settlement of about 350 x 200 m north of the Bent Pyramid's valley temple, great houses with a yard and five or six store rooms, and a walled garden beside the temple [27].
+**Dahshur, one generation before Khufu:** barracks of 20 halls, each about 27 x 7 m, inside a wall of about 130 x 56 m, south of the Red Pyramid [26]; a settlement of about 350 x 200 m north of the Bent Pyramid's valley temple, with great houses of 40 x 40 m (section m4) and a walled garden round the temple [27][51].
+
+**The dead of such a town.** The cemetery of the town of the Red Pyramid (c. 2500-2200 BC) begins about 450 m from the town, in a dry valley, and runs on for some 700 m [55, measured] SEEN. It covers 12.5 ha with an estimated 6,000-8,000 graves, small ones pressed in between the large family tombs [55]. That is about 18 m² a grave, and 20-27 burials a year: a town of 500-700 people, if four in a hundred died each year [inferred; the death rate is a guess].
 
 ### m6. A hungry town in Upper Egypt, c. 2150 BC
 
@@ -136,6 +160,7 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 - **The governor's town in the oasis (Ayn Asil, c. 2300 BC):** first a walled square of 175 m a side (38 x 38 tiles) with round towers; later thick walls without towers; palace 225 x 95 m, living rooms and offices in its northern half, services in the southern; the whole site 800 x 500 m. [34]
 - **Water at Elephantine:** no wells in the rock; donkeys brought it up from the river. House corners at busy crossings were built round. [3]
 - **Rubbish at Elephantine** was not left in the narrow lanes: carried out, probably by donkey, to dumps north and south of the town [5]; other waste filled empty plots and ruins near by [15].
+- **Cemeteries become large:** Dendera 31 ha, Qau 6.5 ha, Elephantine 3.5 ha. [55]
 - **Grain:** at Edfu the town's reserve lay in one walled yard: at least ten round silos of 5.5-6.5 m across, the largest found inside any town. This is c. 1600 BC, five centuries later. [29]
 
 ### m7. Ta-she, the Faiyum lake, c. 1875 BC
@@ -173,6 +198,7 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 | Tell el-Dab'a F/I, workers. SEEN [13] | 5 cubits | At least 342 homes, about 5.5 x 5.5 m, 27 m², five tiny rooms, back to back [13] |
 | Qasr es-Sagha, by the lake. SEEN [13] | One paved street from gate to gate | Walled rectangle, one gate in the middle of the north side and one in the south, four long rows of units, each five narrow rooms behind a cross room [13] |
 
+- **A grown town of the same age.** Elephantine, c. 1850-1650 BC, plan SEEN and measured [54]: homes of 118 and 91 m² (about one 2 x 2 plot), wall to wall, no two walls quite parallel; lanes of 1.1-2.1 m round them; the house corner at the crossing is rounded; one home holds three round grain bins of 1.3, 1.6 and 1.9 m; stairs in the court lead to the roof. Bread was baked in every such house; the "oven" is a small room full of ash with low settings of bricks, not a built dome. [54]
 - **High and low ground.** At Wah-sut the great houses took the higher side of the slope, the small homes the lower side next to the fields. The town's edge is the edge of the flood. [11]
 - **Bakery and brewery** of Wah-sut: near the temple, at the edge of the flood plain. [11]
 - **Temple and tomb.** At Wah-sut the king's temple stands about 300 m west of the town on the same desert edge, his tomb about 800 m behind it under the cliff. [10] SEEN
@@ -254,6 +280,7 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 | A plot and its lane at Elephantine | 3.5 m of ash and waste in about 150 years [5] | 2.3 m |
 | A dump across a street there | 1 m deep [5] | - |
 | Floor of a bakery at Ayn Asil | 0.7 m of ash while it was in use [15] | - |
+| Buto, a quarter of bakeries and stores, c. 2650-2200 BC | up to 3.5 m [52] | 0.8 m [inferred] |
 | Buto as a whole | 1-2 m of layers before 3100 BC, about 5 m soon after [1] | - |
 | Edfu as a whole | still 10-15 m above the temple's threshold after some 3,000 years [29] | 0.3-0.5 m [inferred] |
 
@@ -276,15 +303,15 @@ For Contract 5, "the town's fabric" (`docs/design/notes/living-town.md`). "Yes" 
 | Kind | Attested? | Where and when | What the find says to the modeller |
 |---|---|---|---|
 | `yard` | Yes, m2-m8 | Reed-fenced yards at Nekhen, c. 3650 BC [1]; Edfu, c. 2300-2100 BC [31]; Dendera [31]; Ezbet Rushdi, strips 5 m wide behind the homes [12] | Edfu: mud wall one brick (15 cm) thick, yards built against one another. Most work of the house was done here |
-| `oven` | Yes, m3-m8 | Buto [26]; Edfu yards [31]; Elephantine, a room of its own in the north-west corner of the court [5]; Amarna village, in front or back rooms and even in chapels [39] | In a corner, against a wall, often inside the house or its court; ash all round. Open fires 1.5 m across in shared kitchens [5]. Hearths, not ovens, in m1 and m2 |
-| `pen` | Yes, m1-m8 | Small enclosures of reed bundles at Merimde, m1 [46]; pig pen at Dendera, 2nd or 3rd Dynasty: light brick walls, hoofprints in the mud floor, a feeder [31][32]; goats led through the court into a back room at Elephantine, c. 1800 BC [5]; about 40 x 50 m of sties outside the east wall of the Amarna village [39]; cattle yard 35 x 31 m at Giza [20] | **Add pigs.** Amarna sty: a court, one corner shut off by a low curved wall, a narrow door with a stick across it, a stone trough. Rounded corners in the cattle yard |
+| `oven` | Yes, m3-m8 | Buto [26]; Edfu yards [31]; Elephantine, a small room full of ash off the court, in many homes of c. 1800 BC, with low settings of bricks and no built dome [5][54]; Amarna village, in front or back rooms and even in chapels [39] | In a corner, against a wall, often inside the house or its court; ash all round. Open fires 1.5 m across in shared kitchens [5]. Hearths, not ovens, in m1 and m2 |
+| `pen` | Yes, m1-m8 | Small enclosures of reed bundles at Merimde, m1 [46]; pig pen at Dendera, 2nd or 3rd Dynasty: light brick walls, hoofprints in the mud floor, a feeder [31][32]; goats at Elephantine, c. 1800 BC: older view, led through the court into a back room [5]; newer view, kept outside the houses, since no trodden dung was found in them [54]; about 40 x 50 m of sties outside the east wall of the Amarna village [39]; cattle yard 35 x 31 m at Giza [20] | **Add pigs.** Amarna sty: a court, one corner shut off by a low curved wall, a narrow door with a stick across it, a stone trough. Rounded corners in the cattle yard |
 | `bins` | Yes, m1-m8, all ranks | m1: basket-lined pits and big jars sunk to the mouth, beside each hut [46][48]; m2: a round bin 1.5 m across beside a brewery at Nekhen [1]; m3: bins 1.5-3 m across in courts and even in a passage [1]; Edfu's poorest yards [31]; many small homes at Lahun, often two in a room [8]; Khentkawes town [22]; Amarna [39] | From m3 on: round, 1-2 m wide, **cone-shaped**, wall of one brick on edge (13-15 cm), mud plaster inside and out [8]; on a bed of ash against weevils [22]. Poorest kind: a big jar turned upside down with a hole in its foot [31] |
 | `shade` | Yes in m1, likely later | Horseshoe-shaped shelters, open to the south-east, beside the huts of Merimde [46]; baking court at Elephantine, a third of it roofed on wooden posts 3.2 m high [5]; reed shelter on a roof in the excavators' drawing of Amarna [39] | Against a wall or on a roof. Free-standing in the street: [guess] |
 | `wall` | Yes, m3-m8 | Everywhere: party walls, yard walls, dead passages at Giza [2], half-razed walls under new ones [29] | Straight or slightly curved, one or two bricks thick |
 | `fence` | Yes, m1-m3 | Reed bundles tied to cross-bundles at Merimde and El-Omari [46]; fence trenches 15-30 cm wide, straight for 4-7 m, at Samara [48]; reed fences round yards and round the ceremonial court at Nekhen [1]; a yard fenced with posts at Elephantine, c. 3000 BC [1] | Posts with reeds and mud daub |
 | `ash` | Yes, all ages | Heaps outside the north wall and in empty rooms at Lahun [7]; before the west gate at Giza [2]; down the river bank at Karnak [35]; 1 m deep across a street at Elephantine [5]; in old clay pits at the Amarna village [39] | Grey, soft, layered: ash, sherds, straw, bones, dung. **The river side is not spared.** Any ruin or dead lane fills with it |
-| `wood` | Yes as fuel, m5-m8 | Dendera: twigs of acacia, tamarisk and sycomore fig first, sheep and goat dung second [31] | Bundles of thin twigs, dung cakes. Few logs [guess] |
-| `bricks` | Yes, m3-m8 | Brick-making ground with footprints at Dahshur, c. 2600 BC [27]; clay pits south and east of the Amarna village [39] | Pits stay open and fill with rubbish |
+| `wood` | Yes as fuel, m5-m8 | Dendera: twigs of acacia, tamarisk and sycomore fig first, sheep and goat dung second [31]; Elephantine: goat droppings and threshing waste [54] | Bundles of thin twigs, dung cakes. Few logs [guess] |
+| `bricks` | Yes, m3-m8 | Brick-making ground with footprints at Dahshur, c. 2600 BC [27][51]; shallow pits for mixing mud on the plot itself, while a house was rebuilt, one with the footprints of a child of about five, Elephantine [54]; clay pits south and east of the Amarna village [39] | Pits stay open and fill with rubbish |
 | `plot` | Yes, m6-m8 | Garden between two enclosure walls at Avaris [13]; ground of gardens and light huts beside Dendera [31]; small plots outside the Amarna village [39]; walled garden at Dahshur's temple, c. 2600 BC [27] | Small squares with low mud rims, near water or watered from jars |
 | `loom` | Likely | Lahun: balls of waste thread "in various houses", the beam of a mat loom with 28 thread holes, beating sticks [8]; a piece of linen in the Faiyum camps of m1 [46]; no loom was found standing between houses | Pegged to the ground, in the walled yard or indoors, not in the lane [guess] |
 | `ruin` | Yes, m2-m8 | Elephantine [3][15], Edfu [30], Lahun's emptied rooms [7] | Half-height walls, roof gone, filled with rubbish; used by the neighbours |
@@ -370,5 +397,13 @@ All opened 25 December 2026.
 46. W. C. Hayes, *Most Ancient Egypt*, University of Chicago Press, 1965, pp. 93-97 (Faiyum), 103-113 (Merimde), 117-119 (El-Omari), 123-124 (Maadi). https://isac-assets.s3.amazonaws.com/isac-publications/most_ancient.pdf Academic book; old, but the fullest description in English.
 47. V. Linseele and others, "New Archaeozoological Data from the Fayum 'Neolithic' with a Critical Assessment of the Evidence for Early Stock Keeping in Egypt", *PLOS ONE* 9(10), 2014, e108517. https://doi.org/10.1371/journal.pone.0108517 Peer-reviewed.
 48. F. Guyot and others, "Investigating the Nile Delta's First Settlements: Excavations at Tell el-Samara 2016-2019", *Bulletin de l'Institut français d'archéologie orientale* 122, 2022, pp. 309-400. https://www.ifao.egnet.net/bifao/122/11/ Peer-reviewed; the excavators.
+49. P. Kopp, "Elephantine, Ägypten. Grabungen in der Oststadt. Die Arbeiten von Oktober 2023 bis März 2024", *e-Forschungsberichte des DAI* 2025-1, § 1-13. https://doi.org/10.34780/13a7zb36 In German; the excavator.
+50. D. Jeffreys, "The Survey of Memphis, capital of ancient Egypt: recent developments", *Archaeology International* 11, 2007/8, pp. 41-44, https://doi.org/10.5334/ai.1112 , and "Investigating ancient Memphis, Pharaonic Egypt's northern capital", *Archaeology International* 3, 1999/2000, pp. 24-27, https://doi.org/10.5334/ai.0309 The director of the survey.
+51. D. Rosenow, "Dahschur, Ägypten. Die Arbeiten der Frühjahrskampagne 2019", *e-Forschungsberichte des DAI* 2019-2, pp. 28-34, https://doi.org/10.34780/n831-lf12 , and "Die Arbeiten der Herbstkampagne 2019 und Frühjahrskampagne 2020", same journal 2020-2, § 1-18, https://doi.org/10.34780/efb.v0i2.1002 In German; the excavator.
+52. C. Jeuthe, "Buto, Ägypten. Einblicke in das Alte Reich. Die Ausgrabungen der Jahre 2021 bis 2024", *e-Forschungsberichte des DAI* 2025-2, § 1-7. https://doi.org/10.34780/3dptjz81 In German; the excavator.
+53. Hierakonpolis Expedition, "The ceremonial enclosure of Khasekhemwy: The Fort at Hierakonpolis". https://hierakonpolis-online.org/index.php/explore-the-fort The excavators.
+54. J. Sigl, "Elephantine, Ägypten. Gesamtprojekt Elephantine und Teilprojekt Lebenswirklichkeiten (Realities of Life). Die Arbeiten von Oktober 2017 bis Mai 2018", *e-Forschungsberichte des DAI* 2018-2, pp. 34-38, https://doi.org/10.34780/ck6l-7i96 , and "Neues zu Lebenswirklichkeiten im späten Mittleren Reich am ersten Nilkatarakt", same journal 2020-3, § 1-11, https://doi.org/10.34780/efb.v0i3.1001 In German; the excavator.
+55. S. J. Seidlmayer, "Dahschur, Ägypten. Ausgrabungen im Friedhof der Pyramidenstadt der Roten Pyramide. Die Arbeiten der Jahre 2022 bis 2024", *e-Forschungsberichte des DAI* 2024-2, § 1-49. https://doi.org/10.34780/zsyqpt97 In German; the excavator.
+56. U. Hartung, "Tell el-Fara'in (Buto) im Nildelta. Die Arbeiten der Jahre 2017 und 2018", *e-Forschungsberichte des DAI* 2018-2, pp. 39-43. https://doi.org/10.34780/1512-2ajm In German; the excavator.
 
 ## Not found

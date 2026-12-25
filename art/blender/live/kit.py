@@ -135,7 +135,8 @@ class Body:
 
     def sheet(self, bones, rows, part=0, wind=0.0, both=False, far=True, two=True):
         """A thin sheet through rows of points, each as long as the next: an ear, a hem, feathers. `bones`: one name or one for each
-        row; `wind`: one number or one for each row. `two`: seen from both sides."""
+        row; `wind`: one number or one for each row. `two`: seen from both sides; if not, from above when the rows run from left to right (y rising)
+        and follow one another backward (x falling)."""
         self._thin(dict(what='sheet', bones=bones, rows=np.asarray(rows, float), part=part, wind=wind, far=far, two=two), both)
 
     def solid(self, bone, points, faces, part=0, both=False, far=True, smooth=False, wind=0.0):
@@ -434,6 +435,8 @@ class Body:
         tris = np.concatenate(tris)
         j = {k: np.concatenate([p[k] for p in pieces]) for k in ('place', 'normal', 'weights', 'wind', 'part')}
         place, w = j['place'], j['weights']
+        p = place[tris]
+        tris = tris[np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) > 1e-9]
         wind = j['wind']
         for how in self.breeze:
             wind = np.maximum(wind, how(place))

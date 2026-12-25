@@ -2,8 +2,11 @@
 """Religion: shrine, temple, cemetery, each with the early form it had. Evidence: docs/research/visual/religion-works.md."""
 import math
 
+import numpy as np
+
 from nile import *
 from nile import stage
+from nile.weather import field
 
 custom('graveclay', base='#c3a67a', shade='#a5885d', light='#d5bc95', bump=0.9, grain=18)
 custom('gravesand', base='#cbb080', shade='#ad905f', light='#dcc59c', bump=1.0, grain=20)
@@ -355,7 +358,11 @@ def temple():
             box(px - 0.035, 1.72 + j * 0.40 - 0.10, 0.07, 0.24, 0.34, S, z=p, bevel=0.03)
     with core():
         box(x, 1.70, w, d - 1.14, 0.12, S, z=p + top - 0.12, bevel=0.008)
-        cornice(x, y + d, w, p + top, d, S, h=0.17, out=0.055, stripes=BARS)
+        cornice(x, y + d, w, p + top, d, S, h=0.17, out=0.055)
+        n, z, face = 24, p + top, y + d
+        for i in range(n):          # its bars of paint, broad enough to be told from the air
+            px, pw = x + w * (i + 0.14) / n, w / n * 0.72
+            mesh([(px, face + 0.010, z + 0.030), (px + pw, face + 0.010, z + 0.030), (px + pw, face + 0.047, z + 0.142), (px, face + 0.047, z + 0.142)], [(0, 1, 2, 3)], BARS[i % 6], name='paint')
         n = 8
         for i in range(n):          # the long roof slabs, some of them mended with mortar
             yy = y + 0.06 + (d - 0.12) * i / n
@@ -407,21 +414,15 @@ def temple():
 def _mound(x, y, rx, ry, h, seed, m='graveclay', turn=0.0):
     """A low heap over a pit grave, slumped and wind-worn."""
     c = rng(f'mound{seed}')
-    a0 = math.radians(turn)
-    n, rings = 24, 6
-    v, f = [], []
-    wob = [c.uniform(-0.11, 0.11) for _ in range(n)]
-    for i in range(rings):
-        t = i / rings
-        for k in range(n):
-            a = math.tau * k / n
-            q = 1 + (wob[k] + wob[k - 1]) / 2
-            px, py = rx * (1 - t) * q * math.cos(a), ry * (1 - t) * q * math.sin(a)
-            v.append((x + px * math.cos(a0) - py * math.sin(a0), y + px * math.sin(a0) + py * math.cos(a0), h * math.sin(math.pi / 2 * t) ** 1.35 * (1 + c.uniform(-.10, .10)) if i else 0.0))
-    v.append((x, y, h))
-    f = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(rings - 1) for k in range(n)]
-    f += [((rings - 1) * n + k, (rings - 1) * n + (k + 1) % n, len(v) - 1) for k in range(n)]
-    mesh(v, f, m, smooth=True, name='mound')
+    co, si, r = math.cos(math.radians(turn)), math.sin(math.radians(turn)), max(rx, ry) * 1.35
+
+    def height(X, Y):
+        flat = np.stack([np.ravel(X), np.ravel(Y), np.zeros(X.size)], axis=1)
+        big, fine = (field(flat, size, 90 + seed).reshape(X.shape) for size in (0.17, 0.045))
+        u, v = (X - x) * co + (Y - y) * si, (Y - y) * co - (X - x) * si
+        t = np.hypot(u / rx, v / ry) + 0.20 * big
+        return h * np.cos(np.pi / 2 * np.clip(t, 0, 1.2)) * 1.05 + (0.007 * fine + 0.008 * big) * (t < 1) - 0.002
+    terrain(x - r, y - r, 2 * r, 2 * r, height, m, cell=0.017, pit=True, name='mound')   # there is always an open grave, so the ground hides its rim
     for i in range(c.randrange(3, 8)):
         a, q = c.uniform(0, math.tau), c.uniform(0.5, 1.05)
         r = c.uniform(0.010, 0.022)

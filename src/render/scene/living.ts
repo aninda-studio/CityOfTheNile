@@ -28,13 +28,19 @@ function openLayer(renderer: WebGLRenderer, files: LiveFiles, shadows: Shadows):
   try {
     return new LiveLayer(renderer, files, () => shadows.withLiving(null));
   } catch (error) {
-    console.warn('People and beasts are drawn as flat figures.', error);
-    return null;
+    return refused(error);
   }
+}
+
+function refused(error: unknown): null {
+  console.warn('People and beasts are drawn as flat figures.', error);
+  return null;
 }
 
 export class Living {
   private readonly layer: LiveLayer | null;
+  /** Whether the chip has everything it needs to draw: not yet, yes, or it never will. */
+  private chip: 'making' | 'ready' | 'refuses' = 'making';
   private readonly clock = new LifeClock();
   private readonly view = { x0: 0, y0: 0, x1: 0, y1: 0, tile: 0 };
   private readonly place = { x: 0, y: 0, w: 0, h: 0, tile: 0 };
@@ -75,9 +81,10 @@ export class Living {
     return this.life.weather;
   }
 
-  /** Files that are still on their way. */
+  /** What is still on its way: files, and the programs of the chip, counted as one. */
   get waiting(): number {
-    return this.files.pending;
+    const making = this.layer && this.files.arrived > 0 && this.chip === 'making';
+    return this.files.pending + (making ? 1 : 0);
   }
 
   /** Whether living bodies have taken the place of the old figures of this kind. */
@@ -99,10 +106,21 @@ export class Living {
     this.layer?.resize(width, height);
   }
 
+  /** Asks the chip whether it is ready, until it is or says that it never will be. Call at every frame. */
+  ask(): void {
+    if (this.chip !== 'making' || !this.layer) return;
+    try {
+      if (this.layer.ready) this.chip = 'ready';
+    } catch (error) {
+      this.chip = 'refuses';
+      refused(error);
+    }
+  }
+
   /** Lets everybody live on. True when the picture has to be painted again although nothing else has changed. */
   update(f: Frame): boolean {
     const { life, layer, view, place } = this;
-    if (!layer || this.files.arrived === 0) return false;
+    if (!layer || !this.shown) return false;
     const { view: v, vp, o, tiles } = f;
     place.w = vp.pxW / v.tilePx;
     place.h = vp.pxH / v.tilePx;
@@ -172,7 +190,7 @@ export class Living {
 
   /** Whether there is anybody to be tapped at all. */
   get shown(): boolean {
-    return this.layer !== null && this.files.arrived > 0;
+    return this.chip === 'ready' && this.files.arrived > 0;
   }
 
   // ------------------------------------------------------------------ helpers

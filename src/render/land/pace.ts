@@ -23,6 +23,17 @@ export function chooseQuality(land: number, water: number): Quality {
   return 0.5;
 }
 
+/**
+ * Whether a small patch already tells that the device paints no better than the coarsest: `patch` is the time
+ * for it, `share` the part of the screen it covers. A device without a graphics chip needs seconds for one
+ * full screen; it is not made to paint six of them to find that out.
+ */
+export function hopeless(patch: number, share: number): boolean {
+  const coarsest = QUALITIES[QUALITIES.length - 1] ?? 1;
+  // Twice the limit: a patch is timed roughly, and a device on the edge is measured properly.
+  return (patch / share) * coarsest * coarsest > 2 * LAND_LIMIT;
+}
+
 /** The middle one of a few measurements: one hiccup does not count. */
 export function middle(times: readonly number[]): number {
   const sorted = [...times].sort((a, b) => a - b);

@@ -172,7 +172,7 @@ def _levelling(done):
 def _platform(paved):
     """The levelled rock at the pyramid's foot, then the white pavement laid over it as far as the wall."""
     with stage.paving():
-        terrain(0.12, 0.1, 9.98, 9.95, lambda x, y: 0.012 + 0.002 * swell(x, y, 0.3, 8), lambda x, y: (np.where(swell(x, y, 0.5, 9) > 0.1, 1, 0), ('bedrock', 'pave2')), 0.2)
+        terrain(0.12, 0.1, 9.98, 9.95, lambda x, y: 0.012 + 0.002 * swell(x, y, 0.3, 8), lambda x, y: (np.where(swell(x, y, 0.5, 9) > 0.1, 1, 0), ('bedrock', 'pave2')), 0.1)
         if paved > 0:
             o, light = 0.34, ('pave1', 'tura2')
             slabs(light, PX - o, PY + SIDE - 0.05, PX + SIDE + o, PY + SIDE + o, 0.012, 0.15)
@@ -440,9 +440,9 @@ def _giza_yard(at, high, bare, legs, done):
         spill(10.8, 2.4, 0.8, 260)
         spill(10.6, 8.0, 0.9, 320)
         spill(3.4, 10.9, 1.0, 360)
-        heap(10.9, 2.3, 0.55, 0.16, 'chips', rough=0.16)
-        heap(10.75, 8.1, 0.7, 0.2, 'chips', rough=0.16, seed=4)
-        heap(3.2, 11.0, 0.8, 0.18, 'chips', rough=0.16, seed=6, squash=0.7)
+        spoil(10.9, 2.3, 0.55, 0.16)
+        spoil(10.75, 8.1, 0.7, 0.2, seed=4)
+        spoil(3.2, 11.0, 0.8, 0.18, seed=6, squash=0.7)
         with item():
             tools(6.2, 10.6)
             tools(1.0, 10.5, 1)
@@ -543,7 +543,7 @@ def _step(j, part=1.0, white=False, body=None):
     base = z - 0.01 if j else 0
     if white:
         smooth_body(TURA, x0, y0, x1, y1, base, h, lean, courses(LIFTS[j], 0.036, f'cased{j}', 0.25), length=0.13, wave=0.0015, salt=f'step{j}')
-        slabs(('pave1', 'tura2', 'tura1'), x0 + lean, y0 + lean, x1 - lean, y1 - lean, base + h - 0.012, 0.13, 0.012, 'tura2', salt=j)
+        slabs(('pave2', 'ledge', 'ledge'), x0 + lean, y0 + lean, x1 - lean, y1 - lean, base + h - 0.012, 0.13, 0.012, 'tura2', salt=j)
         stage.mass(x0, y0, x1 - x0, y1 - y0, z + h, True)
         return
     solid(x0 + 0.012, y0 + 0.012, x1 - 0.012, y1 - 0.012, base, h - 0.006, lean, 'saq2')
@@ -677,7 +677,7 @@ def _precinct(k):
     box(x0 - 0.27, y1 + 0.045, 0.15, 0.012, 0.3, 'dark', bevel=0)
     # the festival court: two rows of narrow dummy chapels, some with arched roofs, solid rubble behind their fronts
     chance = rng('chapels')
-    for col, (cx, w) in enumerate(((6.47, 0.3), (7.22, 0.3))):
+    for col, (cx, w) in enumerate(((6.4, 0.42), (7.14, 0.42))):
         y = 2.0
         for i in range(13 if col == 0 else 12):
             d = 0.27 * chance.uniform(0.93, 1.07)
@@ -758,7 +758,7 @@ def stepPyramid():
         pegs(0.14, 0.74, 6.56, 6.76, 0.7)
     else:
         with stage.paving():
-            terrain(0.2, 0.92, 6.5, 6.6, lambda x, y: 0.01 + 0.002 * swell(x, y, 0.3, 8), lambda x, y: (np.where(swell(x, y, 0.5, 9) > 0.1, 1, 0), ('bedrock', 'pave2')), 0.2)
+            terrain(0.2, 0.92, 6.5, 6.6, lambda x, y: 0.01 + 0.002 * swell(x, y, 0.3, 8), lambda x, y: (np.where(swell(x, y, 0.5, 9) > 0.1, 1, 0), ('bedrock', 'pave2')), 0.1)
     legs, top = [], 0.0
     inner = (4.5, 4.0)
     white = share(5, 0, 0.87)
@@ -814,9 +814,9 @@ def _saqqara_yard(at, legs, top):
     spill(7.2, 6.9, 0.7, 260)
     if at < 5.2:
         spill(7.1, 2.4, 0.6, 180)
-        heap(7.15, 1.5, 0.5, 0.18, 'chips', rough=0.16, seed=2)
+        spoil(7.15, 1.5, 0.5, 0.18, seed=2)
     if at < 1:
-        heap(7.2, 6.0, 0.5, 0.15, 'chips', rough=0.16, seed=5)
+        spoil(7.2, 6.0, 0.5, 0.15, seed=5)
         with item():
             tools(6.9, 4.3)
         with working():
@@ -846,7 +846,7 @@ def _saqqara_yard(at, legs, top):
             person(5.6, 2.6, 'yoke', 'e', wear='loin', phase=0.2)
             person(6.3, 2.3, 'yoke', 'e', wear='loin', phase=0.7)
     if at < 2:
-        heap(6.1, 2.0, 0.55, 0.12 + 0.12 * share(1), 'chips', rough=0.16, seed=3)
+        spoil(6.1, 2.0, 0.55, 0.12 + 0.12 * share(1), seed=3)
         spill(5.7, 2.3, 0.7, 260)
     haul(5.5, 7.1, heading=180, men=4, load=(0.14, 0.11, 0.08), tone='saq3' if at < 5 else 'tura2', gap=0.17)
     for i, (p, q) in enumerate(legs[:3]):

@@ -157,6 +157,8 @@ export class Scene implements Visitor {
   private trees = 0;
   /** Old flat figures and boats in the last picture. */
   private walkers = 0;
+  /** Raised when the whole land in view has been painted once. */
+  private landed = false;
   private closed = false;
 
   constructor(
@@ -261,7 +263,11 @@ export class Scene implements Visitor {
       dayFraction: f.o.dayFraction,
       reducedMotion: f.o.reducedMotion,
     });
-    const stirred = this.living.update(f);
+    // While the land is painted for the first time, and its pace measured, the chip has enough to do; the map
+    // is still hidden then.
+    this.landed ||= this.land.settled;
+    this.living.ask();
+    const stirred = this.landed && this.living.update(f);
     this.figures.waiting = this.waiting;
     if (!changed && !landMoved && !stirred && !this.moves(f)) return false;
     this.paintNow(f);

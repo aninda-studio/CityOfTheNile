@@ -34,6 +34,7 @@ class MeasuredLand implements Land {
     const changed = this.land.update(input);
     if (this.measured || !this.land.settled || input.view.width === 0) return changed;
     this.measured = true;
+    if (this.land.judged) return changed;
     this.land.measure(input.view);
     // What has just been settled is seen in the next picture; this one is painted as it was.
     return this.land.update(input) || changed;

@@ -1,0 +1,7 @@
+# For the paper, the pen and the labels (the workshop's own environment has them already) ...
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+# ... and for the letters.
+fonttools==4.60.1
+brotli==1.1.0

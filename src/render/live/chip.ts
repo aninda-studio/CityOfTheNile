@@ -13,9 +13,17 @@ type Gl = WebGL2RenderingContext;
 /** The chip has not given what was asked for. */
 export class ChipRefuses extends Error {}
 
-/** A linked pair of shaders with the places of its uniforms. */
+/** `COMPLETION_STATUS_KHR`, of the extension by which a chip says that it has finished making a program. */
+const FINISHED = 0x91b1;
+
+/**
+ * A linked pair of shaders with the places of its uniforms. The chip makes several at a time and beside its
+ * other work, as long as nobody asks how they came out: ask `ready` now and then, and use it only after that.
+ */
 export class Program {
   private readonly program: WebGLProgram;
+  private readonly shaders: readonly WebGLShader[];
+  private checked = false;
   private readonly at = new Map<string, WebGLUniformLocation | null>();
 
   constructor(
@@ -28,7 +36,7 @@ export class Program {
       [gl.VERTEX_SHADER, vertex],
       [gl.FRAGMENT_SHADER, fragment],
     ] as const;
-    const shaders = parts.map(([kind, text]) => {
+    this.shaders = parts.map(([kind, text]) => {
       const shader = gl.createShader(kind);
       if (!shader || !program) throw new ChipRefuses('no room for a shader');
       gl.shaderSource(shader, text);
@@ -37,12 +45,24 @@ export class Program {
       return shader;
     });
     gl.linkProgram(program);
+    this.program = program;
+  }
+
+  /** Whether it can be used. Throws when the chip could not make it. */
+  get ready(): boolean {
+    const { gl, program, shaders } = this;
+    if (this.checked) return true;
+    // A chip that has been taken away tells nothing: the whole scene is opened again when it comes back.
+    if (gl.isContextLost()) return false;
+    const tells = gl.getExtension('KHR_parallel_shader_compile') !== null;
+    if (tells && !gl.getProgramParameter(program, FINISHED)) return false;
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       const why = [...shaders.map((s) => gl.getShaderInfoLog(s)), gl.getProgramInfoLog(program)];
       throw new ChipRefuses(why.filter(Boolean).join('\n'));
     }
     for (const shader of shaders) gl.deleteShader(shader);
-    this.program = program;
+    this.checked = true;
+    return true;
   }
 
   use(): void {

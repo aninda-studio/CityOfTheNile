@@ -151,8 +151,13 @@ def main(args):
     elif what == 'drop':
         tell(store.join([], args))
     elif what == 'check':
-        for line in store.check():
-            print(line)
+        faults, remarks = store.check(kit.RIGS)
+        for line in remarks:
+            print('remark: ' + line)
+        for line in faults:
+            print('FAULT: ' + line)
+        print(f'{len(faults)} faults, {len(remarks)} remarks')
+        sys.exit(1 if faults else 0)
     elif what == 'look':
         coat, far = option(args, '--coat'), option(args, '--far', False, True)
         carried, ppt, moments = option(args, '--with', ''), int(option(args, '--ppt', 160)), int(option(args, '--moments', 6))

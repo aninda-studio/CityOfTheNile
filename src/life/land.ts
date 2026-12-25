@@ -50,6 +50,23 @@ const RIVER_DEPTH = [0, 0.1, 0.32, 0.5] as const;
 const FAR = 60;
 /** Seconds between two looks at water and crops, which change day by day; what is built is seen at once. */
 const LOOK_EVERY = 0.45;
+/** In so many looks at the map the tiles are worked out anew when only water and crops have changed. */
+const PARTS = 10;
+
+/** What is worked out for each tile, a second time over: the new is made while the old is still in use. */
+interface Tiles {
+  ground: Uint8Array;
+  depth: Float32Array;
+  soon: Float32Array;
+  safe: Uint8Array;
+}
+
+const tilesOf = (n: number): Tiles => ({
+  ground: new Uint8Array(n),
+  depth: new Float32Array(n),
+  soon: new Float32Array(n),
+  safe: new Uint8Array(n),
+});
 
 export class Land {
   w = 0;
@@ -71,8 +88,17 @@ export class Land {
 
   private seen = { rev: -1, water: -1, crop: -1, day: -1, level: -1 };
   private since = 0;
+  private fresh: Tiles = tilesOf(0);
+  /** The tile up to which the fresh ones are done, or -1 when nothing is to be done. */
+  private done = -1;
+  private level = 0;
+  private later = 0;
+  private peak = 0;
 
-  /** Looks at the state again if it has changed. Returns whether the tiles were worked out anew. */
+  /**
+   * Looks at the state again if it has changed: at once if something was built, a part of the map at each look
+   * if it is only the water and the corn. Returns whether the tiles are new.
+   */
   look(s: GameState, seconds: number): boolean {
     const { map } = s;
     this.since += seconds;
@@ -83,10 +109,22 @@ export class Land {
     // The river itself rises before any land goes under.
     const rises = Math.abs(s.flood.level - seen.level) > 0.3;
     const changed = rises || seen.water !== map.waterRev || seen.crop !== map.cropRev || days >= 12;
-    if (!built && !(changed && this.since >= LOOK_EVERY)) return false;
-    if (other) this.allot(map);
-    if (built) this.measure(map);
-    this.sort(s, map);
+    if (this.done < 0 || built) {
+      if (!built && !(changed && this.since >= LOOK_EVERY)) return false;
+      if (other) this.allot(map);
+      if (built) this.measure(map);
+      this.done = 0;
+      this.weigh(s);
+    }
+    const n = this.ground.length;
+    const to = built ? n : Math.min(n, this.done + Math.ceil(n / PARTS));
+    this.sort(map, this.done, to);
+    this.done = to;
+    if (to < n) return false;
+    this.done = -1;
+    const { ground, depth, soon, safe } = this;
+    Object.assign(this, this.fresh);
+    this.fresh = { ground, depth, soon, safe };
     this.seen = { rev: map.rev, water: map.waterRev, crop: map.cropRev, day: s.day, level: s.flood.level };
     this.since = 0;
     this.rev++;
@@ -95,6 +133,7 @@ export class Land {
 
   forget(): void {
     this.map = null;
+    this.done = -1;
   }
 
   private allot(map: MapState): void {
@@ -102,10 +141,8 @@ export class Land {
     this.map = map;
     this.w = map.w;
     this.h = map.h;
-    this.ground = new Uint8Array(n);
-    this.depth = new Float32Array(n);
-    this.soon = new Float32Array(n);
-    this.safe = new Uint8Array(n);
+    Object.assign(this, tilesOf(n));
+    this.fresh = tilesOf(n);
     this.quiet = new Uint8Array(n);
     this.shore = new Uint8Array(n);
   }
@@ -128,16 +165,21 @@ export class Land {
     this.bed[i] = RIVER_DEPTH[Math.min(3, fromBank)] ?? 0.5;
   }
 
-  /** What each tile is, and its water. */
-  private sort(s: GameState, map: MapState): void {
-    const { ground, depth, soon, safe } = this;
-    const sills = floodSills(map);
-    const level = s.flood.level;
+  /** The river now, in the days to come, and at its highest. */
+  private weigh(s: GameState): void {
     const doy = dayOfYear(s.day);
-    const later = Math.max(level, highestAhead(s, doy));
-    const peak = doy < K.fallEnd ? Math.max(level, s.flood.peak) : level;
+    this.level = s.flood.level;
+    this.later = Math.max(this.level, highestAhead(s, doy));
+    this.peak = doy < K.fallEnd ? Math.max(this.level, s.flood.peak) : this.level;
+  }
+
+  /** What each tile is, and its water. */
+  private sort(map: MapState, from: number, to: number): void {
+    const { ground, depth, soon, safe } = this.fresh;
+    const { level, later, peak } = this;
+    const sills = floodSills(map);
     const swell = Math.max(0, level - K.lowWater) * CUBIT;
-    for (let i = 0; i < ground.length; i++) {
+    for (let i = from; i < to; i++) {
       const terrain = map.terrain[i];
       const sill = sills[i];
       const floor = map.feature[i] === Feature.Canal ? map.elev[i] - K.canalBed * QC : map.elev[i];

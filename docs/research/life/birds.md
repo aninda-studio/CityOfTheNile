@@ -117,132 +117,125 @@ Dates from the watchers before the dams; the seasons of work from day-and-year.m
 
 ## 3. Cards
 
-Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26] where a * stands; [4] is cited by its heading for the bird. L = length, H = standing height, W = wings from tip to tip. **Speeds, wing beats, numbers, hours, places and shy distances of every kind stand in table 4;** the card adds only what a table cannot say.
+Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26] where a * stands. [4] and [20] mean their page on the same bird (Whymper writes Buff-backed Heron for the cattle egret, Black-headed Plover for the Egyptian plover, Palm Dove for the laughing dove, White Owl for the barn owl). L = length, H = standing height, W = wings from tip to tip. **Speeds, wing beats, numbers, hours, places and shy distances stand in table 4;** the card adds what a table cannot say.
 
 ### ibis (sacred ibis)
-- **Looks.** L 0.71 m (0.15 t), H 0.60, W 1.12–1.24 [20]. White; bare black head and neck, black curved bill and legs, loose black plumes over the tail, black wing tips. Drawn wrong: a feathered white head; only the young have feathers there, mottled [20].
-- **Moves.** Wades and walks, bill down, probing the mud.
-- **Its day.** Feeds by day, up to 10 km from a roost where as many as 300 sleep [20].
-- **Its year.** Breeds March to August in Africa [20]; held to be a summer breeder from the south, some perhaps staying all year [2, p. 437]. So most from the rising river to the sowing [inferred].
-- **With people.** Wild: no cages, temple flocks or mummies in our missions (people-animals.md). Takes refuse and carrion too [20].
-- **Voice.** Quiet; a loud croak in flight [20].
+- **Looks.** L 0.71 m (0.15 t), H 0.60, W 1.12–1.24 [20]. White; bare black head and neck, black curved bill and legs, loose black plumes over the tail, black wing tips. Drawn wrong: a white feathered head; only the young have mottled feathers there [20].
+- **Its day, its year.** Feeds by day, up to 10 km from a roost where as many as 300 sleep [20]. Held to be a summer breeder from the south, some perhaps there all year [2, p. 437]; so most from the rising river to the sowing [inferred].
+- **With people.** Takes refuse and carrion too [20]. Wild: no cages, temple flocks or mummies in our missions (people-animals.md).
+- **Voice.** Quiet; a croak in flight [20].
 
 ### glossyibis (glossy ibis)
-- **Looks.** L 0.56 m (0.12 t), H 0.45, W 0.89. Rusty brown, wings and back shot with green and purple, olive-black bill and legs; black from a distance.
+- **Looks.** L 0.56 m (0.12 t), H 0.45, W 0.89. Rusty brown shot with green and purple, olive-black bill and legs; black from a distance.
 - **Together.** All year, never many: three in a small pool near El Kab in April [3, p. 262].
 
 ### hermitibis (crested northern bald ibis)
-- **Looks.** L 0.70–0.80 m (0.16 t), H 0.55, W 1.25–1.35. Black, shot with green, blue and copper; bare red head, long curved red bill, red legs, shaggy crest at the nape [21].
-- **Its day.** Liveliest in the morning: from its cliff ledge at dawn to fields, settlements, even cemeteries, back at evening. Pecks in dry ground, not in the marsh [21].
-- **Its year.** Probably March to July, gone before the flood [21].
+- **Looks.** L 0.70–0.80 m (0.16 t), H 0.55, W 1.25–1.35. Black with a green, blue and copper gloss; bare red head, long curved red bill, red legs, shaggy crest at the nape [21].
+- **Its day, its year.** From a cliff ledge at dawn to fields, settlements, even cemeteries, back at evening; pecks in dry ground, not in the marsh. Probably March to July, gone before the flood [21].
 - **With people.** Neither hunted nor kept, as far as is known [21].
-- **When to drop it.** True pictures end with the Old Kingdom. Khnumhotep II's painter (m7) gives it a white body and red wings: he can hardly have known it [21].
+- **Until when.** True pictures end with the Old Kingdom; Khnumhotep II's painter (m7) gives it a white body and red wings: he can hardly have known it [21].
 
 ### egret (cattle egret, little egret)
 - **Looks.** Cattle egret: L 0.52 m (0.11 t), H 0.42, W 0.88–0.96 [20]; white, short thick neck, hunched, **yellow bill**, dark legs; buff on crown, breast and back in summer. Little egret: L 0.58 (0.13), H 0.55, W 0.88–0.95*; slim, **black bill and legs, yellow feet**, two head plumes from April.
 - **Was it there?** Yes: cattle egret bones near m1 and at m2 [2, table 31]; Nebamun's three decoy birds, some 70–120 years after m8, are taken for cattle egrets, SEEN [1, pp. 152–154]. No old picture of it among cattle was found.
-- **Moves.** Cattle egret: a steady strut that sways like a goose, a short dart, a stab; the hindmost fly over the others to the front. Beside cattle it finds up to half as much food again [20].
+- **Moves.** Cattle egret: sways like a goose, darts, stabs; the hindmost fly over the others to the front. Beside cattle it finds up to half as much food again [20].
 - **Its year.** All year; breeds in August in big colonies in the acacias [3, p. 269].
 - **Where.** Cattle egret among beasts, on dikes and drying ground; little egret alone at the water's edge.
-- **With people.** Cattle egrets fed among the herds "without the least fear of man" [3, p. 269].
-- **Small scenes.** One or two ride on a beast's back; one walks up to a lying buffalo (for us: a cow) and picks the flies off its face, even its eyes, while it goes on chewing; parties of five or six fly along the river [4, Buff-backed Heron]. They take insects and worms the plough turns up, and mostly frogs after the flood [6, p. 28].
+- **Small scenes.** One or two ride on a beast's back. One walks up to a lying buffalo (for us: a cow) and picks the flies off its face, even its eyes, while it goes on chewing [4]. They take what the plough turns up, and after the flood mostly frogs [6, p. 28].
 - **Voice.** Silent in the field; a husky "rick-rack" at the roost [20].
 
 ### heron (grey heron)
 - **Looks.** L 0.97 m (0.21 t), H 0.90, W 1.73 (0.38 t). Grey back and wings, white neck with a line of black dots down the front, black band over the eye into two nape plumes, yellow bill, dark legs.
-- **Moves.** Stands still in the shallows, sometimes on one leg [20], then stabs; swallows the fish head first (Kagemni) [1, pp. 91–97]. Flies with the neck folded, legs trailing.
-- **Its year.** August to April [4, Common Heron].
-- **Together.** Alone at fishing, in rows at rest: 42 on one sand bank, 106 in a day (winter 1913–14) [8].
-- **With people.** Fowlers tie a live one beside the net so that the ducks feel safe: Ti, Metjetji, SEEN [2, figs 33–34]; one stands on a stack of bird crates (Kawab, m5) [1, pp. 91–97].
-- **Small scene.** Seven in one line, herons and spoonbills mixed, bill to tail, all beating in time [4, Common Heron].
-- **Voice.** One harsh cry as it goes up [20].
+- **Moves.** Waits without moving till the prey is in reach, then stabs [20]; swallows the fish head first (Kagemni) [1, pp. 91–97].
+- **Its year.** August to April [4].
+- **Together.** Alone at fishing, in rows at rest: 42 on one sand bank [8, p. 377]. Into trees towards dusk [20].
+- **With people.** Fowlers tie a live one beside the net so that the ducks feel safe: Ti, Metjetji, SEEN [2, figs 33–34].
+- **Small scenes.** Seven in one line, herons and spoonbills mixed, bill to tail, all beating in time [4]. One stands on a stack of bird crates (Kawab, m5) [1, pp. 91–97].
 
 ### nightheron (night heron)
 - **Looks.** L 0.53 m (0.12 t), H 0.40, W 1.06. Thick-set; black cap and back, grey wings, white below, red eye, two white nape plumes; young brown with pale spots.
-- **Its day.** Asleep in thick trees; wakes before sunset with a "squawk", rises circling in the afterglow, back at dawn. One roost at Giza held 108 on 15 January 1900, 360 on 11 December 1902 [4, Night Heron].
-- **Its year.** August to spring [4, Night Heron].
-- **With people.** Not shy, hard to drive from thick trees; goes up a few at a time [3, p. 270].
+- **Its day.** Four or five sit unseen in one acacia or palm; before sunset a "squawk", then all rise circling in the afterglow, back at dawn. One roost at Giza held 360 on 11 December 1902 [4].
+- **Its year.** August to spring, a few in summer [4].
+- **With people.** Not shy, hard to drive from thick trees [3, p. 270].
 - **Small scene.** A big falcon stoops again and again at one leaving its tree; it croaks at each stoop and dodges [19, p. 481].
 
 ### stork (white stork)
 - **Looks.** L 1.12 m (0.24 t), stands 1.00–1.15, half of it leg [20], W 1.91 (0.42 t). White, black flight feathers, red bill and legs. Drawn wrong: a black tail; it is white.
-- **Moves.** Sails. In rising air it turns in circles of 22 m radius (4.7 t), once round in 15.5 s, climbing 0.9 m/s; then glides at 12 m/s, sinking 1.1 m/s [24]. The front birds find the rising air; those behind follow lower down and beat their wings more [25]. On foot a slow walk, bill to the ground [20].
-- **Its day.** On the move for 10½ hours [16]; comes down at sunset to sleep on the ground [15].
-- **Its year, height, numbers.** See the passages above. Small parties drift back north from 6 October [17].
-- **With people.** Hunted: two thirds of the bird bones at Elephantine are storks, taken in the flood season [2, pp. 111–118].
-- **Small scenes.** Whole islands white with them, birds drawn up on the bank "like an army" [3, p. 265]. A vast flock goes round and round over one spot for hours, now higher, now lower; then one by one they swing out into line behind a leader [4, Storks].
+- **Moves.** Sails. In rising air it turns in circles of 22 m radius (4.7 t), once round in 15.5 s, climbing 0.9 m/s; then glides at 12 m/s, sinking 1.1 m/s [24]. The front birds find the rising air; those behind follow lower down and beat their wings more [25].
+- **Its day, its year.** On the move for 10½ hours [16]; comes down at sunset to sleep on the ground [15]. Dates, heights, numbers: see the passages above.
+- **With people.** Hunted: two thirds of the bird bones at Elephantine are storks [2, pp. 111–118].
+- **Small scenes.** A vast flock goes round over one spot for hours, now higher, now lower; then one by one they swing out into line behind a leader. A resting flock rises at once when a boat comes near [4].
 - **Voice.** Silent here; it clatters its bill at the nest, and does not nest in Egypt.
 
 ### blackstork (black stork)
 - **Looks.** L 1.07 m (0.23 t), stands 0.95–1.00 [20], W 1.50. Black with a green and purple gloss, white belly, red bill and legs.
-- **Together.** Alone, always in the open, extremely wary [3, p. 265]. Four with two spoonbills and a heron on a sand bar at dawn in early March [4, Storks].
+- **Together.** Alone, in the open, extremely wary [3, p. 265]; four with two spoonbills and a heron on a sand bar at dawn in early March [4].
 - **Once commoner.** Nearly as many bones at Elephantine as the white stork [2, table 33].
 
 ### saddlebill (saddle-billed stork)
-- **Looks.** Up to 1.50 m tall (0.33 t), nearly a man's height, W to 2.70 (0.59 t). White body; black head, neck and wings, the wings tipped with white; long red bill with a black band and a yellow saddle at its root, small yellow wattle [22].
+- **Looks.** Up to 1.50 m tall (0.33 t), nearly a man's height, W to 2.70 (0.59 t). White body; black head, neck and wings, the wings tipped with white; long red bill with a black band and a yellow saddle at its root [22].
 - **Where.** Marsh and shallow pond, all year; fish and frogs [22]. Alone or in pairs [guess].
 - **Until when.** In rows on combs and knife handles of m2–m3; a stiff sign by the 3rd Dynasty; last true picture early in the 4th; no bone ever found; gone during the first half of the Old Kingdom [22].
 
 ### spoonbill
 - **Looks.** L 0.91 m (0.20 t), H 0.75, W 1.30. White, black legs, long flat dark bill with a yellow patch on the broad tip; in spring a buff crest and yellow breast band.
-- **Moves.** Pushes the bill along the water in front of it like a shrimper's net; flies neck stretched [4, Spoonbill].
-- **Together.** Flocks on sand banks with herons and pelicans [3, pp. 264–266]. In February 1909 a big flock came over the river front at Luxor at roof height, pressed down by a strong wind [4, Spoonbill].
+- **Moves.** Pushes the bill along the water in front of it like a shrimper's net; flies with the neck stretched, like a swan [4].
+- **Small scene.** A big flock, pressed down by a strong wind, passes so close over the people on the river front that they see the flat bills (Luxor, February 1909) [4].
 
 ### flamingo
 - **Looks.** L 1.14 m (0.25 t), H 1.30, W 1.53. White with a pink breath; scarlet and black in the open wing, pink legs, bent pink bill with a black tip.
-- **Moves.** Wades far out, bill upside down in the water [4, Flamingo]; flies with neck and legs stretched out fore and aft.
+- **Moves.** Wades far out, neck straight down, the bill turned back towards its own tail. Put up, the whole flock flashes crimson, then swings round white and leaves in a long uneven line [4], neck and legs stretched.
 - **Where.** The Faiyum lake (m1, m7), Delta lagoons; rare on the river [3, p. 272].
-- **With people.** Very shy; a flock put up makes a clamour of loud harsh voices [3, p. 273]; feeding, a low murmur [20].
+- **With people.** Very shy; a flock put up makes a clamour of loud harsh voices [3, p. 273].
 
-### pelican (white pelican)
-- **Looks.** L 1.52 m (0.33 t), H 0.95, W 2.91 (0.63 t): the widest wings in the sky. White with a rosy breath, black flight feathers, yellow pouch.
+### pelican (white pelican; Dalmatian pelican)
+- **Looks.** L 1.52 m (0.33 t), H 0.95, W 2.91 (0.63 t): the widest wings in the sky. White with a rosy breath, black flight feathers, yellow pouch. Dalmatian: grey-white, flesh-coloured pouch, the only one met in the Faiyum in 1870 [3, p. 293].
 - **Moves.** Long glides; at sunset one after another close over the water [5, p. 35]. Fishes early and in the evening, up to twenty in a V [20].
 - **With people.** Tame ones stand with priests, one sits on its nest (temple of Niuserre, 5th Dynasty) [2, p. 342]; five beside baskets of eggs (Horemheb, some 70 years after m8) [1, pp. 23–28].
-- **Small scene.** December 1907: from about 14 to 17 h hundreds turned above the cliff of Deir el-Bahari, now pink, now white, then left south in small parties [4, White Pelican].
+- **Small scene.** December 1907: from about 14 to 17 h hundreds turned above the cliff of Deir el-Bahari, now coral pink, now white, then left south in small parties [4].
 
 ### cormorant
 - **Looks.** L 0.91 m (0.20 t), H 0.65, W 1.40. Black-green, white cheeks, hooked bill; young pale-breasted.
-- **Moves.** Dives, 21–51 s under water; then stands with wings spread to dry [20]. Flies low in single file [4, Cormorant].
-- **Its day.** Leaves early; at dusk several hundred come in to the palms [6, p. 15].
-- **With people.** Eaten: the commonest bird in the refuse of Amarna's workmen [2, table 33].
-- **Small scene.** Swims under water after fish (Mereruka) [1, pp. 91–97].
+- **Moves.** Dives, 21–51 s under water; then stands with wings spread to dry [20]. Flies low over the water in single file [4].
+- **Where.** Lake and river; nests in caves of the river cliffs of Middle Egypt [4]; at dusk several hundred come in to the palms [6, p. 15].
+- **With people.** Eaten: the commonest bird in the refuse of Amarna's workmen [2, p. 114].
 
 ### crane (common crane, demoiselle)
-- **Looks.** L 1.17 m (0.25 t), H 1.15, W 2.22 (0.48 t). Pale grey; dark throat and nape, red crown, black flight feathers, a drooping bunch of dark plumes over the tail; young browner. Demoiselle: L 0.99, H 0.90; black breast plumes, white tuft behind the eye; the rarer one.
-- **Moves.** Stately walk; must run with wings spread to rise, so a bird with its bill tied down to its neck cannot fly [4, Crane]. Flies "in long lines one behind the other, at even distances" [3, p. 263].
+- **Looks.** L 1.17 m (0.25 t), H 1.15, W 2.22 (0.48 t). Pale grey; dark throat and nape, red crown, black legs and flight feathers, a drooping bunch of dark plumes over the tail; young browner. Demoiselle: L 0.99, H 0.90; black breast plumes, white tuft behind the eye; the rarer one.
+- **Moves.** Must run with wings spread to rise, so a bird with its bill tied down to its neck cannot fly [4]. Flies "in long lines one behind the other, at even distances" [3, p. 263].
 - **Its year.** October to March; never nests here.
 - **With people.** Watchful. Netted and kept in yards, where they quarrel and pairs do not part [2, pp. 308–312].
-- **Small scenes.** SEEN: seven tall cranes walk ahead, a man follows with a small blue-grey one in his arms (Khnumhotep II, m7) [2, fig. 68]; a man with a stick drives ten (Khety) [2, fig. 95]. Cranes with tied bills walk among the bearers at Deir el-Bahari (m8) [4, Crane].
-- **Voice.** A trumpet, heard before the flock is seen [4, Crane].
+- **Small scenes.** SEEN: seven tall cranes walk ahead, a man follows with a small blue-grey one in his arms (Khnumhotep II, m7) [2, fig. 68]; a man with a stick drives ten (Khety) [2, fig. 95]. Cranes with tied bills walk among the bearers at Deir el-Bahari (m8) [4].
+- **Voice.** A trumpet, heard before the flock is seen [4].
 
 ### goose (white-fronted, greylag, bean; winter)
 - **Looks.** White-fronted: L 0.71 m (0.15 t), H 0.50, W 1.41; grey-brown, white forehead, black bars on the belly towards spring, orange legs. Greylag: L 0.76–0.89, heavier and paler, flesh-pink legs [20]. Bean: darker, plain, orange legs.
-- **Moves.** Bunches its toes at each step [1, pp. 91–97]; flies in a wedge.
 - **Its day.** Feeds all night in the young wheat; at daybreak vast flocks come back to the shallows [5, p. 33].
 - **Its year.** Winter; none after March [3, p. 280].
-- **With people.** Shot at once, the whole flock leaves the district [3, p. 280]. Kept in yards: people-animals.md.
-- **White geese.** A few, labelled "white", walk among the grey ones in at least five tombs from about 2450 BC; in the 6th Dynasty two whites with five greys [2, pp. 326–330]. So one or two in a yard are right for m6–m8.
+- **With people.** Shot at once, the whole flock leaves the district [3, p. 280].
+- **In the yard.** A few labelled "white" walk among the grey ones in at least five tombs from about 2450 BC, two with five greys in the 6th Dynasty: one or two in a yard are right for m6–m8. Downy young that cannot fly yet walk in four Old Kingdom tombs [2, pp. 326–330].
 - **Small scenes.** Two threaten with heads low and necks stretched (Ptahhotep II); one cries out as its mate is killed (Nikauisesi) [1, pp. 91–97].
 
 ### nilegoose (Egyptian goose)
 - **Looks.** L 0.66 m (0.14 t), H 0.58. Buff-brown, chestnut eye patch and breast spot, white shoulder with a thin black line, green in the wing, pink legs.
-- **Its day.** Stands hunched on a sand bank in mid-river; at night goes to the fields for grass and corn [4, Egyptian Goose].
-- **Its year.** Breeds in March and April in the fields by the river: a pair with four young swam daily below Luxor [4, Egyptian Goose].
-- **With people.** Very wary: walks away from a boat to where it can see. Near its young it shams a broken wing [3, p. 279].
+- **Its day.** Stands hunched on a sand bank in mid-river; at night goes to the fields for grass and corn [4].
+- **Its year.** Breeds in March and April in the fields by the river. In 1907 a pair with four young swam daily some 400 m from the busiest part of Luxor [4].
+- **With people.** Walks away from a boat to where it can see. Near its young it shams a broken wing [3, p. 279].
 - **Small scene.** Stands at the prow of Nebamun's boat, beak open, SEEN [1, pp. 152–154].
 - **Voice.** Male a hoarse hiss, female a cackle [20].
 
 ### duck (pintail, teal, mallard, shoveler, wigeon, garganey)
 - **Looks.** Pintail: L 0.58 m (0.13 t), H 0.35, W 0.90; drake with brown head, white breast running up the neck in a point, grey flanks, needle tail. Teal: L 0.39 (0.08), W 0.59; chestnut head, green eye patch. Mallard 0.61, shoveler 0.52, garganey 0.38. Every second bird is a plain mottled brown female.
-- **Moves.** Teal spring straight up; pintails feed tail up [20].
-- **Its year.** October to March; garganey pour in with the flood in late August and September [1, p. 125]; teal to 8 May [4, Teal].
-- **With people.** Pintail is the netters' favourite [2, pp. 132–169].
-- **Small scenes.** Pools behind the sand banks are black with birds and have sentinels; one warning quack, all go up, sweep round and come back [4, Pintail]. SEEN: pintail drakes in Khnumhotep's net (m7) [2, fig. 12]. They preen and scratch their heads (Kagemni) [1, pp. 91–97].
+- **Moves.** Teal jump straight off the water [20] and are gone in a second; a shoveler's bill sweeps the water as it swims [4]; pintails feed tail up [guess].
+- **Its year.** October to March; garganey pour in with the flood in late August and September [1, p. 125]; teal to 8 May [4].
+- **Where.** Teal on nearly every small pool and canal; pintails in big flocks on lakes, fewer above the Delta [3, pp. 284–286].
+- **With people.** Pintail is the netters' favourite [2, pp. 132–169]: drakes in Khnumhotep's net (m7), SEEN [2, fig. 12]. Where nobody shot at them 443 shovelers crowded one pond at Giza (6 March 1905) [4].
+- **Small scene.** Pools behind the sand banks are black with birds and have sentinels; one warning quack, all go up, sweep round and come back [4].
 
 ### coot
 - **Looks.** L 0.41 m (0.09 t), H 0.28, W 0.70–0.80*. Slate-black, white bill and forehead.
-- **Moves.** Swims with a nodding head, dives, runs along the water to rise [guess].
-- **With people.** On the temple lake at Karnak it came ashore to graze a few steps from a man who sat still [4, Coot]. Falls into the duck net [1, pp. 23–28].
+- **Moves.** Swims with a nodding head, runs along the water to rise [guess]; grazes the bank like a goose [4].
+- **With people.** On the temple lake at Karnak it came ashore to preen a few steps from a man who sat still [4]. Falls into the duck net [1, pp. 23–28].
 
 ### moorhen
 - **Looks.** L 0.36 m (0.08 t), H 0.25, W 0.50–0.55*. Slate and olive-brown, white line on the flank, white under the tail, red bill with a yellow tip, green legs.
@@ -250,44 +243,40 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 
 ### lapwing (northern in winter, spur-winged all year)
 - **Looks.** Northern: L 0.33 m (0.07 t), H 0.25, W 0.75; **thin upright crest**, green-black back, white belly, black breast, broad round wings. Spur-winged: L 0.30, H 0.27; black cap, throat and breast, white cheeks, sand-brown back, black legs, no long crest.
-- **Moves.** Runs a few steps, stops, tilts, pecks [guess]. A flock on the wing flickers black and white.
 - **Its year.** Northern to the end of March. Spur-winged nests in March and April, up to thirty nests together at the point of a sand bank [3, pp. 231–232].
-- **Together.** Northern in flocks along the shallows [6, p. 29]; spur-winged in pairs.
-- **With people.** The spur-winged one squats with its head drawn in, or stands up and jerks [3, p. 232]; then wheels overhead screaming [5, pp. 29–30].
+- **Together.** Northern in flocks along the shallows [6, p. 29], flickering black and white on the wing; spur-winged in pairs.
+- **With people.** The spur-winged one squats with its head drawn in, or stands up and jerks [3, p. 232]; then wheels overhead screaming and warns every other bird [5, p. 30].
 - **Small scenes.** Lapwings hung by the neck (mace head of Scorpion, m3) [2, pp. 3–14]; the crested bird with raised wings stands for the common people (Red Chapel, m8), SEEN [1, p. 88].
-- **Voice.** Northern nearly mute in winter; spur-winged screams at every passer-by [5, pp. 29–30].
 
 ### plover (Egyptian plover; ringed plover)
 - **Looks.** Egyptian plover: L 0.22 m (0.05 t), H 0.17; black cap, back and breast band, white eyebrow, buff belly, grey wings and legs; the open wing flashes black and white. Ringed plover: L 0.19; sand-brown, one black collar.
 - **Moves.** Always in pairs; skims low over the water calling "chip-chip-hoit" [3, p. 234] [5, p. 29].
-- **Its year.** All year, most between Asyut and Thebes [3, p. 234]; buries its eggs in the sand and wets them, seen on 25 April [4, Black-headed Plover]. Gone from Egypt today [1, p. 125].
+- **Its year.** All year, most between Asyut and Thebes [3, p. 234]; buries its eggs in the sand and wets them, seen on 25 April [4]. Gone from Egypt today [1, p. 125].
 
 ### avocet
 - **Looks.** L 0.43 m (0.09 t), H 0.35, W 0.77–0.80*. White; black cap, hind neck and wing bars, thin black bill bent **upwards**, blue-grey legs.
-- **Moves.** Sweeps the bill through the shallows like a scythe [4, Avocet].
-- **Together.** Winter: large shy flocks in the Delta in February [3, p. 260], up to six on the river [4, Avocet].
+- **Moves.** Sweeps the bill through the shallows like a mower's scythe [4].
+- **Together.** Winter: large shy flocks in the Delta in February [3, p. 260], up to six on the river [4].
 - **Small scene.** SEEN: tied by the wings in bunches from the roof beam of the fowlers' hut (Djehutihotep, m7) [2, fig. 22].
 
 ### kingfisher (pied; common in winter)
 - **Looks.** Pied: L 0.29 m (0.06 t), H 0.22; **black and white**, crest, long black bill; male two breast bands, female one. Common: L 0.17, W 0.24–0.26*; blue back, chestnut belly; mostly in the north, August to April [7].
 - **Moves.** Hovers over one point, bill down, for minutes, sweeps on, drops like an arrow, flies to the nearest post to eat [6, p. 13].
-- **Its year.** Nests from the end of March in deep holes in steep banks [3, p. 167]; others found eggs in December [5, p. 15].
-- **Together.** Pairs; some thirty slept every night on one boat's chain at Luxor [4, Black and White Kingfisher].
-- **Small scene.** Hovering and plunging in the marsh pictures from the 5th Dynasty on [1, pp. 91–97].
-- **Voice.** Noisy chirps [20].
+- **Its year.** Nests from the end of March in deep holes in steep banks [3, p. 167]; others say December [5, p. 15].
+- **Small scenes.** Some thirty came every evening to sleep on one boat's chain at Luxor, noisily [4]. Hovering and plunging in the marsh pictures from the 5th Dynasty on [1, pp. 91–97].
 
 ### hoopoe
 - **Looks.** L 0.30 m (0.07 t), H 0.20, W 0.42–0.46*. Pinkish orange, broad black-and-white bars on wings and tail, fan crest with black tips, long thin bent bill.
-- **Moves.** Struts, stops, drives the bill into the earth [3, p. 165]; raises its crest on the mud walls [4, Hoopoe]; loose flapping flight [guess].
+- **Moves.** Struts, stops, drives the bill into the earth [3, p. 165]; raises its crest on the mud walls [4]; loose flapping flight [guess].
 - **Its year.** All year, many more on passage; eggs from 3 March, in holes of walls, even inside a hut [9].
 - **Small scenes.** Children hold it by the wings (Mereruka) [1, pp. 23–28]; in Khnumhotep's acacia, SEEN, true to life [1, p. 148].
-- **Voice.** "Hoop-hoop-hoop", from a wall, late winter and spring.
+- **Voice.** "Hoop-hoop-hoop" from a wall.
 
 ### dove (laughing dove, turtle dove, rock dove)
-- **Looks.** Laughing: L 0.27 m (0.06 t), H 0.16; pinkish brown, blue-grey on the wing, black-and-gold freckles on the throat, white tail corners. Turtle: L 0.28, W 0.47–0.53*; back scaled black and tawny, striped patch on the neck. Rock: L 0.36; grey, two black wing bars, white rump.
-- **Moves.** Head bobs at each step [20]; among palms a fast twisting flight, tail spread white [4, Palm Dove].
-- **Its year.** Turtle dove from about 20 April [3, p. 213], again in September; laughing dove all year, young even in December [4, Palm Dove].
-- **Where, together.** Laughing: mud walls and palms, in pairs side by side on a leaf stem [3, p. 217]. Rock: cliff, temple, ruins.
+- **Looks.** Laughing: L 0.27 m (0.06 t), H 0.16; pinkish brown, blue-grey on the wing, black-and-gold freckles on the throat, white tail corners. Turtle: L 0.28, W 0.47–0.53*; back scaled black and tawny, striped patch on the neck. Rock: L 0.36; grey, two black wing bars, rump mostly grey, sometimes white [3, p. 213].
+- **Moves.** Head bobs at each step [20]; among palms a fast twisting flight, tail spread white [4].
+- **Its year.** Laughing dove all year, young even in December [4]. Turtle dove: a pale home form from early February, breeding in late March; the northern ones from about 20 April [3, pp. 214–215], again in September.
+- **Where.** Laughing: mud walls and palms, in pairs side by side on a leaf stem [3, p. 217]. Rock: cliff, temple, ruins.
 - **Doubt.** No bone of the laughing dove is older than the 21st–26th Dynasty [2, table 33]; the turtle dove is sure from m2 on.
 - **Small scene.** SEEN: turtle dove with red feet, striped neck and pink breast on a Middle Kingdom coffin [2, fig. 25].
 - **Voice.** Turtle dove purrs "rrrrhooo" [20]; cooing fills the villages [5, p. 4].
@@ -295,40 +284,39 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 ### sparrow (house sparrow; Spanish sparrow in winter)
 - **Looks.** L 0.165 m (0.04 t), H 0.11, W 0.21–0.26*. Cock: grey crown, chestnut behind the eye, black bib, streaked brown back; hen plain brown. Spanish cock: whole cap chestnut.
 - **Moves.** Hops, does not walk; beats its wings without a pause [20].
-- **Its day.** Most in the fields at sunrise; at dusk thousands wheel like one body and fall into the roost [6, p. 10].
-- **Its year.** Broods early April to late June [9]; huge flocks of Spanish sparrows November to early February.
-- **Where.** Only where people are [4, Sparrow].
-- **With people.** As the corn ripens a small boy stands on the path, yells, throws a clod underhand, and a cloud goes up [4, Sparrow]; boys with slings go out at sunrise [6, p. 10]. In tombs later than m8 boys guard the grain heaps, one about to throw a stone at the birds [2, pp. 173–183].
-- **Voice.** Villages ring with its chirp [5, p. 4].
+- **Its day.** Most in the fields at sunrise; at dusk a dense mass of thousands wheels from side to side, up and down, like an army at drill [6, p. 10].
+- **Its year.** Broods late March to late June [9]; huge flocks of Spanish sparrows in winter.
+- **Where.** Only where people are [4].
+- **With people.** As the corn ripens a small boy stands on the path, yells, throws a clod underhand, and a cloud goes up [4]; boys with slings go out at sunrise [6, p. 10]. In tombs later than m8 boys guard the grain heaps, one about to throw a stone at the birds [2, p. 181].
+- **Small scene.** A hawk's shadow crosses a chattering bush: instant silence, then all fly [4].
 
-### swallow (home swallow, passing swallow, sand martin)
-- **Looks.** Home (Egyptian) swallow: L 0.18 m (0.04 t); blue-black above, **chestnut belly and throat**, long forked tail. Passing one: 0.20 m, W 0.32, cream belly. Sand martin: 0.12 m, brown above, white below, brown breast band.
-- **Moves.** Headlong by the hour, seldom sailing; dips to the water with a slight splash and rises [4, Swallows]. Lands only for mud.
-- **Its year.** Home swallow all year; eggs 21 March to June, two or three broods [9]. Passing ones from 1 February, then daily hosts due north [4, Swallows]; sand martins from March.
-- **Where.** Over water, pasture, standing corn. Nests on a beam inside houses, just above people's heads in busy streets; sand martins in holes in the river bank, even one 0.46 m high [9].
-- **Small scenes.** 14 February: a pair on the ground; one takes mud, the other tries straw after straw until one is right. Hundreds of sand martins rush out at once over the boat, twittering, and come back in ones and twos [4, Swallows].
-- **Voice.** A lively twitter.
+### swallow (home swallow, passing swallow, martins)
+- **Looks.** Home (Egyptian) swallow: L 0.18 m (0.04 t); blue-black above, **chestnut belly and throat**, long forked tail. Passing one: 0.20 m, W 0.32, cream belly. Sand martin: 0.12 m, brown above, white below, brown breast band. Crag martin: sandy grey, square tail.
+- **Moves.** Headlong by the hour, seldom sailing; dips to the water with a slight splash and rises [4]. Lands only for mud.
+- **Its year.** Home swallow all year; eggs mostly about 1 May, the first on 21 March, two or three broods [9, p. 260]. Passing ones from 1 February, then day by day great hosts due north [4]; others saw them only in April [6, p. 11]. Sand martins from March.
+- **Where.** Over water, pasture, standing corn. Nests on a beam inside houses, in busy streets just above people's heads; sand martins in holes in the river bank [9, pp. 260–261]. Crag martins round cliff, pyramid and temple all year [3, p. 123].
+- **Small scenes.** 14 February: a pair on the ground; one takes mud, the other tries straw after straw until one is right. Hundreds of sand martins rush out at once over the boat, twittering, and come back in ones and twos [4].
 
 ### wagtail (white in winter, yellow on passage)
 - **Looks.** White: L 0.18 m (0.04 t), H 0.11, W 0.26; grey back, white face, black cap and bib, long black-and-white tail. Yellow: L 0.17; yellow below, grey or black head.
-- **Moves.** Walks and runs, never hops, tail wagging, darts after flies [4, White Wagtail].
+- **Moves.** Walks and runs, never hops, tail wagging, darts after flies [4].
 - **Its year.** White: early October to mid-April, one bird keeping to one spot all winter. Yellow: flocks in March, April and September; a home form breeds in the fields [9].
 - **Where.** Roofs, boats, river banks, rubbish heaps, roads [8, p. 383].
-- **Small scene.** One March evening the fields by the Ramesseum were covered with them; next day not one [4, White Wagtail].
+- **Small scene.** One March evening the fields by the Ramesseum were covered with them, more dropping in as it grew dark; next day most had gone [4].
 
 ### quail
 - **Looks.** L 0.19 m (0.04 t), H 0.14, W 0.32–0.35*. A round brown ball with buff streaks, hardly a tail.
-- **Moves.** Creeps rather than runs [23]; goes up at one's feet, flies 0.3–0.6 m above the corn and drops [4, Quail].
+- **Moves.** Creeps rather than runs [23]; goes up at one's feet, flies 0.3–0.6 m above the corn and drops [4].
 - **Its day.** Calls early and towards sunset; in the heat hides in the thickest corn [3, p. 224].
-- **Its year.** Early March to mid-April, late August to early October [2, pp. 173–183]; later watchers say to November.
+- **Its year.** Early March to mid-April, late August to early October [2, p. 173], others say to November; a few stay and breed [3, p. 223].
 - **Small scenes.** SEEN, 6th Dynasty: one squats on fallen grain between two reapers; about five men hold a fine net over the stubble, some ten birds fly up, one walks at a reaper's heels [2, fig. 18].
-- **Voice.** Three quick notes, "what we whee" [4, Quail].
+- **Voice.** Three quick notes, "what we whee" [4].
 
 ### crow (hooded crow)
 - **Looks.** L 0.46 m (0.10 t), H 0.32, W 0.91. **Grey body**; black head, throat, wings and tail. Drawn wrong: all black.
-- **Moves.** Walks well, head high [4, Hooded Crow].
+- **Moves.** Walks well, head high [4].
 - **Its year.** Nests from the end of February in almost every clump of acacias [3, p. 159]; eggs 7 March to 6 June [9].
-- **Together.** Pairs in the country, many in a town. Eats carrion, lizards, mice, beetles, eggs [4, Hooded Crow].
+- **Together.** Pairs in the country, many in a town. Eats carrion, lizards, mice, beetles, eggs [4].
 - **Small scenes.** When the kite stoops the crow gives chase and often makes it drop the catch [6, p. 24]. One crow drove three griffons from a carcass [5, p. 7].
 
 ### raven (brown-necked raven)
@@ -337,40 +325,38 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 
 ### kite (black kite, yellow-billed home form)
 - **Looks.** L 0.60 m (0.13 t), H 0.40, W 1.52 (0.33 t). Head pale grey, back dark brown, belly rusty, **tail forked** and barred, bill and legs yellow; birds on passage have black bills. Drawn wrong: a square tail, an eagle's weight.
-- **Moves.** Sails and turns with hardly a beat, the tail working like a rudder [4, Kite].
-- **How it snatches.** Stoops, takes the thing in its feet without landing, climbs off and eats in the air, head bent to the feet [4, Kite] [6, p. 22]. Never seen to catch even a wounded bird [3, p. 196].
-- **Its day.** All day, also at noon in June when no other bird stirs [4, Kite].
-- **Its year.** Nest of sticks, always with old rags, in a tall tree near the village; built in January and February [19, p. 480], young from the end of January [4, Kite]; others say from March [3, p. 196].
-- **Where.** Market, slaughter place, rubbish slope, boats, roofs; over the ploughman; over fishers for the small fry [6, p. 22].
-- **With people.** Nobody harms it, and it comes close [4, Kite]; it follows a man for food [3, p. 196].
-- **Small scenes.** Two on a heap of fish on the river bank walk at each other, lift a foot with open claws, then jump, flap and kick (Niankhkhnum and Khnumhotep, 5th Dynasty) [1, pp. 91–97]. It takes scraps off the water at the landing place like a gull [8, p. 376], disputes a bone with dogs [6, p. 22]. Hundreds picked two dead donkeys white; for days one or two came back to look [4, Kite].
-- **Voice.** A long whinny, "kleee-errr", then "keee-keee-keee" [20].
+- **Moves.** Sails and turns with hardly a beat, the tail working like a rudder [4].
+- **How it snatches.** Stoops, takes the thing in its feet without landing, climbs off and eats in the air, head bent to the feet [4] [6, p. 22]. Scraps and small fry rather than live prey: Shelley never saw it take even a wounded bird [3, p. 196], but Adams calls it the dread of the chickens and saw it wear out young pigeons until they dropped [5, p. 10].
+- **Its day.** All day, also in the glare of the hot months when hardly another bird is seen [4].
+- **Its year.** Nest of sticks, always with old rags, in a tall tree near the village; built in January and February [19, p. 480], young from the end of January [4]; others say from March [3, p. 196].
+- **With people.** Nobody harms it, and it comes close [4]; follows a man for food [3, p. 196], hangs over ploughmen and fishers [6, p. 22].
+- **Small scenes.** Two on a heap of fish on the bank walk at each other, lift a foot with open claws, then jump, flap and kick (Niankhkhnum and Khnumhotep, 5th Dynasty) [1, pp. 91–97]. It takes scraps off the water at the landing place like a gull [8, p. 376], disputes a bone with dogs [6, p. 22]. In November, where the basins run off, kites and small gulls dart at the fish waste on the bank [5, p. 36]. Hundreds picked two dead donkeys white [4].
+- **Voice.** A long screech, "kleee-errr", then "keee-keee-keee" [20].
 
 ### vulture (Egyptian vulture)
 - **Looks.** L 0.69 m (0.15 t), H 0.52, W 1.65 (0.36 t). Dirty white, black flight feathers, bare **yellow face**, thin bill, wedge tail; brown until the fourth year.
 - **Together, with people.** Pairs or flocks daily on the offal round the villages, then to a sand bank to drink [3, p. 211].
-- **Small scenes.** Each watches where the next one drops: a dozen gather in minutes; a gorged one walks to the water to wash [4, Egyptian Vulture].
+- **Small scenes.** Each watches where the next one drops: a dozen gather in minutes. A gorged one walks to the water to wash [4].
 
 ### griffon (griffon vulture)
 - **Looks.** L 0.90–1.05 m (0.21 t), H 0.78, W 2.40–2.80 (0.57 t) [26]. Sandy brown, dark flight feathers, head and neck in short white down, pale ruff.
-- **At a carcass.** Lands with feet stretched forward; those there go at the newcomer open-mouthed; walks clumsily, half hopping. Twelve sat waiting while a dog had its turn. The beast is gone by next day; they stay the night. When they are full, Egyptian vultures and crows get their share [4, Griffon].
-- **Together.** 21 sunning on a sand bank with spread wings [8, p. 376]; several hundred at one dead camel, so full that a man could strike at them with a stick before they flew [3, p. 210].
+- **At a carcass.** Lands with feet stretched forward; those there go at the newcomer open-mouthed; walks clumsily, half hopping. Twelve sat waiting while a dog had its turn. The beast is gone by next day; they stay the night. Egyptian vultures feed beside them; when they are full, crows get the rest [4].
+- **Together.** 21 sunning on a sand bank with spread wings [8, p. 377]; several hundred at one dead camel, so unwilling to leave that a man struck at them with a stick [3, p. 210].
 
 ### falcon (kestrel, lanner)
 - **Looks.** Kestrel: L 0.34 m (0.07 t), H 0.28, W 0.73; back chestnut with black spots, cock's head and tail grey. Lanner: L 0.43 (0.09), W 0.90–1.10 [20]; slate back, cream breast with spots, rusty crown, dark moustache.
 - **Moves.** Kestrel hangs on beating wings 10–20 m above a field, then drops [20]. Lanner stoops at doves.
 - **Where.** Kestrel: field, palms, ruins, town. Lanner: cliff, pyramid, desert edge.
-- **With people.** Kestrel let a man come within a few metres [6, p. 23].
-- **Small scene.** A hundred kestrels in one clump of palms while locusts streamed past below [3, p. 194].
+- **With people.** Kestrel let a man come within a few metres [6, p. 24].
+- **Small scenes.** Kites and crows pester the kestrel, which screams [6, p. 24]. A hundred in one clump of palms while locusts streamed past below [3, p. 194].
 - **The holy falcon** of the pictures is a mixture of lanner, peregrine and hobby [1, pp. 171–176].
-- **Voice.** Kestrel "kee-kee-kee", lanner "kak-kak" [20].
+- **Voice.** Kestrel "kee-kee-kee" near its young, lanner "kak-kak" [20].
 
 ### owl (barn owl, little owl)
 - **Looks.** Barn: L 0.34 m (0.07 t), H 0.30, W 1.07 [20]; tawny and grey above, white mask and belly, dark eyes. Little: L 0.22, H 0.20, W 0.56 [20]; brown with cream spots, yellow eyes.
-- **Moves.** Barn: passes close by without a sound [4, White Owl]. Little: runs and hops on the ground [20].
-- **Its day.** Barn: from dusk. Little: out by day, sits facing the sun [4, Little Owl]; hunts at dusk and dawn.
-- **Where, with people.** Barn: temple, tomb, thick trees by the village; seeks people out rather than shuns them; eats mice, lizards, small birds [4, White Owl]. Little: walls, ruins, field edge.
-- **Voice.** Barn: a screech "as of a strangled infant" [4, White Owl].
+- **Its day.** Barn: from dusk, passing close by without a sound [4]. Little: out by day, sits facing the sun on a pole or wall, once on a lying buffalo [4]; runs on the ground, hunts at dusk and dawn [20].
+- **Where, with people.** Barn: temple, tomb, thick trees by the village; seeks people out rather than shuns them; eats mice, lizards, small birds [4]. Little: walls, ruins, field edge.
+- **Voice.** Barn: a screech "as of a strangled infant" [4].
 
 ### roller
 - **Looks.** L 0.32 m (0.07 t), H 0.22, W 0.66–0.73*. Greenish blue, chestnut back, deep blue in the wing.
@@ -385,33 +371,33 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 
 ### oriole (golden oriole)
 - **Looks.** L 0.24 m (0.05 t), W 0.44–0.47*. Cock golden yellow, black wings, red bill; hen green-yellow.
-- **Its year, where.** Mid-April to early May, and September; thick-leaved trees; does not breed here [3, p. 156].
+- **Its year, where.** Mid-April [3, p. 156] to early May, and late September [9]; thick-leaved trees; does not breed here.
 - **With people.** SEEN: a net over a fruit tree with some forty orioles and a few hoopoes; a man waves a cloth, his other hand at his mouth; others hold birds by the wings (Niankhkhnum and Khnumhotep, 5th Dynasty) [2, fig. 19].
 
 ### beeeater (European, blue-cheeked, little green)
 - **Looks.** L 0.28 m (0.06 t), W 0.47. European: chestnut crown, yellow throat, blue-green below. Blue-cheeked: green, russet throat. Little green: green, copper under the wing. All with a black eye stripe and long middle tail feathers.
-- **Moves.** Sails out from a twig or wall, snaps, returns to it [4, Little Green Bee-eater].
-- **Its year.** Little green all year in the south; blue-cheeked from late March, European from about 9 April, both again August to mid-September [3, pp. 169–171] [9].
+- **Moves.** Sails out from a twig or wall, snaps, returns to it [4].
+- **Its year.** Little green all year in the south; in the north not in the winter of 1870 [3, p. 171], but by 1918 near Cairo too [9]. Blue-cheeked from late March, European from about 9 April, both again August to mid-September [3, pp. 169–170] [9].
 - **Small scenes.** Little green ones flit from furrow to furrow in new ploughland; four to six huddle on a branch in the cold and let one come within a few feet [6, p. 16]. Blue-cheeked ones feed among cattle; at evening they turned a sand bank green as a meadow [3, p. 170].
 
 ### bulbul (common bulbul)
-- **Looks.** L 0.20 m (0.04 t) [5, p. 25]; plain grey-brown, darker head.
-- **Where.** Today in every garden; before the dams only in Nubia [3, p. 67] and the Faiyum. **Leave it out;** at most a pair in the gardens of m7 [guess].
+- **Looks.** L 0.20 m (0.04 t) [6, p. 14]; plain grey-brown, darker head.
+- **Where.** Around 1870 plenty in Nubia, rare below it [3, pp. 67–68]; by 1909–1918 in the Faiyum and in gardens near Cairo [9, p. 249]; so it seems to have come north late [inferred]. **Leave it out;** at most a pair in the gardens of m7 [guess].
 
 ### lark (crested lark; skylark in winter)
 - **Looks.** L 0.17 m (0.04 t), H 0.12, W 0.29–0.38*. Streaked earth-brown, **pointed crest**.
 - **Moves.** Runs ahead of one on the road until nearly trodden on [8, p. 383]; never soars high [3, p. 138].
-- **With people.** So tame that an ass might tread on it; in the heat it sits with its bill open [4, Crested Lark].
-- **Voice.** A short rippling song from a clod or wall.
+- **With people.** Sits on the path so that one fears the donkey will tread on it; in the heat it sits with its bill open [4].
+- **Voice.** A short rippling song from a clod.
 
 ### sandgrouse (chestnut-bellied, spotted)
 - **Looks.** L 0.30 m (0.07 t), H 0.17. Sand-coloured, dark belly, thin black breast line, pointed tail.
-- **Its day.** Desert by day; to the river early and towards sunset in small flocks, loud on the wing [3, p. 218]; rushes to the water in a body [5, p. 27]; runs "like clockwork mice" [4, Sand-Grouse].
-- **Voice.** "Gutta gutta" [4, Sand-Grouse].
+- **Its day.** Desert by day; to the river early and towards sunset in small flocks, loud on the wing [3, p. 218]; rushes to the water in a body [5, p. 27]; runs "like clockwork mice" [4].
+- **Voice.** "Gutta gutta" [4].
 
-### swift (pallid swift)
-- **Looks.** L 0.165 m (0.04 t), W 0.44. A grey-brown sickle, white throat; never perches, only clings.
-- **Its day, year.** Early October: thousands circle the cliffs shrieking at dawn and sunset, not at noon; few by late November, back in mid-January [4, Swift]. Nests in wall holes, eggs 1 April [9].
+### swift (pallid swift; common swift on passage)
+- **Looks.** L 0.165 m (0.04 t), W 0.44. A grey-brown sickle, white throat; the common one larger and nearly black. Never perches, only clings.
+- **Its day, its year.** Early October: thousands circle the cliffs of Deir el-Bahari shrieking at dawn and after sunset, not at noon, so near that one feels the air of their wings; few by late November, back in mid-January. Whymper took these for common swifts [4, after Little Green Bee-eater]; the pallid one breeds here, in wall holes, eggs 1 April [9].
 
 ## 4. Table for programmers
 
@@ -435,7 +421,7 @@ One main form a kind; its other forms are in the card. **"?" = [guess].** Source
 | crane | 3 c; 4-5 c, k; 6-8 s, k; 1-2 s | 1.17 | 1.15 | 0.6? | 15; 3 | 10–300 | Oct–Mar | 6–9, 16–18 | river sand bank, desert edge, field, basin | 100 | picks at sown corn, flies in calling lines |
 | goose | 1, 3 c; 4-5, 7 c, k; 6, 8 s, k; 2 s | 0.71 | 0.50 | 0.4? | 16; 5 | 20–500 | Oct–Mar | sunrise, sunset, night | field, basin, river sand bank, lake | 180 | crosses in wedges, grazes green corn at night |
 | nilegoose | 1-3 s; 4-8 s, k | 0.66 | 0.58 | 0.4? | 16?; 5? | 2–6 | all | 17–7 | river sand bank, field, pond | 100? | hunched by day, walks off when seen |
-| duck | 1, 3 e; 7 e, k; 2, 6 c; 4-5, 8 c, k | 0.58 | 0.35 | 0.3? | 20; 7 (teal 9) | 10–1,000 | Oct–Mar; garganey, teal from late Aug | dusk, dawn | pond, basin, marsh, lake, canal | 30–90 | swims, up-ends; all go up, sweep round, land |
+| duck | 1, 3 e; 7 e, k; 2 c; 4-6, 8 c, k | 0.58 | 0.35 | 0.3? | 20; 7 (teal 9) | 10–1,000 | Oct–Mar; garganey, teal from late Aug | dusk, dawn | pond, basin, marsh, lake, canal | 30–90 | swims, up-ends; all go up, sweep round, land |
 | coot | 1, 3, 7 c; else s | 0.41 | 0.28 | 0.3? | 14?; 8 | 10–1,000 | Oct–Apr | 7–17 | lake, pond, marsh | 20 | swims nodding, dives, grazes the bank |
 | moorhen | 1, 3-5, 7 s; 2, 6, 8 r | 0.36 | 0.25 | 0.3? | 11?; 10 | 1–2 | all | 6–10, 16–18 | marsh, canal, pond | 6–20 | slips along the reeds |
 | lapwing | 1-8 c | 0.33 | 0.25 | 0.1–1.0 | run 1.75; 12.5; 5 | 20–200; spur-winged 2 | northern Oct–Mar; spur-winged all | 6–18 | field, basin, pasture, sand bank | 34 | runs, stops, pecks; spur-winged screams overhead |

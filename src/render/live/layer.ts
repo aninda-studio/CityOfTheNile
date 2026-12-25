@@ -146,6 +146,12 @@ export class LiveLayer {
     this.node.visible = false;
   }
 
+  /** Whether the chip has made its programs, so that something can be drawn. Throws when it could not. */
+  get ready(): boolean {
+    // Asked one after the other: the first that is not finished ends the question.
+    return this.depthPass.ready && this.tracePass.ready && this.shadowPass.ready && this.bodyPass.ready;
+  }
+
   /** Whether the bodies of a file can be drawn. */
   has(set: SetName): boolean {
     return this.sets.has(set);
@@ -174,7 +180,7 @@ export class LiveLayer {
     this.standing.begin();
   }
 
-  /** Draws the shadows and the picture of all figures. Afterwards the scene can be drawn by Pixi as always. */
+  /** Draws the shadows and the picture of all figures; only when it is `ready`. Afterwards the scene can be drawn by Pixi as always. */
   draw(input: LiveInput): void {
     const started = performance.now();
     this.takeFiles();

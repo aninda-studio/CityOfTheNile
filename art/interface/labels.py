@@ -252,7 +252,7 @@ def label(kind, letter, size):
 
     A = shrink(cover, FINE)
     lin = shrink(light * cover[..., None], FINE) / np.maximum(A, 1e-6)[..., None]
-    save(f'label-{kind}-{letter}-{size}', lin, A, quality=84, alpha_quality=80)
+    save(f'label-{kind}-{letter}-{size}', lin, A, quality=90, alpha_quality=80)
     # What stands behind the words: the part of the face away from rim, hole and string.
     x0, y0 = ROOM['l'], ROOM['t']
     return lin[y0 + 24 : y0 + h - 14, x0 + 44 : x0 + w - 44] @ np.array([0.2126, 0.7152, 0.0722])

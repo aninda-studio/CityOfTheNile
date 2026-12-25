@@ -30,7 +30,7 @@ import { GroundStore } from './ground-store';
 import { PICTURE, SPAN } from './grounds';
 import { LAND_FRAGMENT, LAND_VERTEX } from './land-glsl';
 import { BLOCK, LINE_SCALE, Lines } from './lines';
-import { chooseQuality, middle, type Quality } from './pace';
+import { chooseQuality, hopeless, middle, type Quality } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
 import { WATER_FRAGMENT, WATER_VERTEX } from './water-glsl';
@@ -82,6 +82,8 @@ const RIM = 24;
 const BANDS = 8;
 /** What is built or changes on one tile is seen this far beyond it, in tiles. */
 const BLEED = 1.5;
+/** The side of the patch that a device is tried on before it paints a whole screen, in painted pixels. */
+const PATCH = 256;
 
 /** The choice of quality is kept while the program runs. */
 let chosen: Quality | null = null;
@@ -196,6 +198,7 @@ export class PaintedLand implements Land {
     this.fit(view);
     this.readMap(state, fresh);
     if (this.keepLines(view)) changed = true;
+    if (!this.judged && this.grounds.settled) this.tryPatch(view);
     if (this.paint(view)) changed = true;
 
     const still = reducedMotion || fresh;
@@ -217,6 +220,11 @@ export class PaintedLand implements Land {
 
   prepare(): Promise<void> {
     return this.grounds.read;
+  }
+
+  /** Whether the quality is settled, so that nothing has to be measured any more. */
+  get judged(): boolean {
+    return this.fixed !== undefined || chosen !== null;
   }
 
   /** True when nothing is left to be read, drawn or painted. */
@@ -608,24 +616,41 @@ export class PaintedLand implements Land {
     return mesh as unknown as Mesh<Geometry, Shader>;
   }
 
+  /** Milliseconds that a piece of work takes the chip: reading a pixel makes it finish, so the time is the true one. */
+  private timed(work: () => void): number {
+    const { gl } = this.renderer;
+    const from = performance.now();
+    work();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    return performance.now() - from;
+  }
+
+  /** Before the first whole screen: a small patch, to spare a very slow device all further measuring. */
+  private tryPatch(view: LandView): void {
+    const { ring } = this;
+    const x0 = Math.floor((view.left + view.width / 2) * this.quality - PATCH / 2);
+    const y0 = Math.floor((view.top + view.height / 2) * this.quality - PATCH / 2);
+    const patch = [{ x0, y0, x1: x0 + PATCH, y1: y0 + PATCH }];
+    const paint = (): number => this.timed(() => this.paintRects(patch));
+    // The first time the chip has to learn the shader as well.
+    paint();
+    if (hopeless(paint(), (PATCH * PATCH) / (ring.width * ring.height))) this.settle(0.5, view);
+  }
+
+  private settle(quality: Quality, view: LandView): void {
+    chosen = quality;
+    if (quality === this.quality) return;
+    this.quality = quality;
+    this.figures.quality = quality;
+    this.fit(view);
+  }
+
   /**
    * Times both shaders and settles the quality for as long as the program runs. Called by the owner once
-   * the pictures are there; `readPixels` makes the chip finish its work, so the time is the true one.
+   * the pictures are there.
    */
   measure(view: LandView): { land: number; water: number } {
-    const { gl } = this.renderer;
-    const pixel = new Uint8Array(4);
-    const wait = (): void => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-    const time = (work: () => void): number => {
-      const taken: number[] = [];
-      for (let k = 0; k < 3; k++) {
-        const from = performance.now();
-        work();
-        wait();
-        taken.push(performance.now() - from);
-      }
-      return middle(taken);
-    };
+    const time = (work: () => void): number => middle([1, 2, 3].map(() => this.timed(work)));
     const land = time(() => {
       this.ring.forget();
       this.paint(view);
@@ -642,13 +667,7 @@ export class PaintedLand implements Land {
     parent?.addChild(this.water);
     probe.destroy(true);
     const full = 1 / (this.quality * this.quality);
-    if (!this.fixed) {
-      chosen = chooseQuality(land * full, water);
-      if (chosen !== this.quality) {
-        this.quality = chosen;
-        this.figures.quality = chosen;
-      }
-    }
+    if (!this.fixed) this.settle(chooseQuality(land * full, water), view);
     return { land, water };
   }
 }

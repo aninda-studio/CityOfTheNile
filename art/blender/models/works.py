@@ -21,6 +21,8 @@ TONES = {
     'joint': dict(base='#b9aa8d', shade='#9f8f72', light='#c9bb9f', bump=0.3),
     'pave1': dict(base='#dccfb4', shade='#c5b592', light='#e8dec8', bump=0.3),
     'pave2': dict(base='#d2c3a5', shade='#baa884', light='#e0d4bb', bump=0.3),
+    'ledge': dict(base='#cbb894', shade='#b3a07a', light='#d9c9a9', bump=0.5),
+    'dimwater': dict(base='#6d8583', shade='#52696a', light='#8fa29c', bump=0.1, rough=0.15, grain=6),
     'chips': dict(base='#dccfb2', shade='#c0ae8b', light='#ece3cf', bump=0.9),
     'rampside': dict(base='#bfa980', shade='#98825b', light='#d6c39e', kind='stone', bricks=(0.15, 0.05, 0.012, 0.28), grain=30.0, bump=1.0),
     'ramptop': dict(base='#cbb78f', shade='#b39c72', light='#dac9a6', bump=0.9),
@@ -303,6 +305,17 @@ def spill(x, y, r, n, m='chips', salt=0, squash=0.7, z=0.0, **how):
     scree(pts, m, f'{salt}{x:.2f}{y:.2f}', **how)
 
 
+def spoil(x, y, r, h, m='chips', seed=1, squash=0.8):
+    """A heap of what the masons threw away: chips and dust, coarser at its foot."""
+    heap(x, y, r, h, m, rough=0.05, seed=seed, squash=squash, n=34)
+    chance, pts = rng(f'spoil{x:.2f}{y:.2f}'), []
+    for _ in range(int(900 * r)):
+        a, t = chance.uniform(0, math.tau), min(1.15, abs(chance.gauss(0.75, 0.3)))
+        z = h * (1 - t ** 1.7) if t < 1 else 0
+        pts.append((x + r * t * math.cos(a), y + r * t * math.sin(a) * squash, z))
+    scree(pts, m, f'spoil{x:.2f}{y:.2f}', 0.012, 0.05)
+
+
 def stock(x, y, n=6, size=(0.19, 0.13, 0.1), tones=CORE, salt=0, rows=3, two=True, z=0.0):
     """Blocks waiting to be laid: rows not quite straight, sizes not quite alike, a few on top of others."""
     st = Stones(tones, f'stock{x:.2f}{y:.2f}{salt}')
@@ -414,7 +427,7 @@ def bank(path, w, m='rampside', top='ramptop', batter=0.16, foot=0.0, step=0.11,
         scree(out, 'chips', f'b{salt}{path[0]}', 0.008, 0.024)
 
 
-def terrain(x0, y0, x1, y1, height, tone, step=0.09):
+def terrain(x0, y0, x1, y1, height, tone, step=0.09, ragged=0.16):
     """Ground cut or left rough: `height(x, y)` arrays of heights, `tone(x, y)` arrays of tone numbers and the names."""
     nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
     xs, ys = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
@@ -426,7 +439,11 @@ def terrain(x0, y0, x1, y1, height, tone, step=0.09):
     i, j = np.meshgrid(np.arange(nx), np.arange(ny))
     a = (j * (nx + 1) + i).ravel()
     f = np.stack([a, a + 1, a + nx + 2, a + nx + 1], 1)
-    kind, names = tone((xs[:-1] + xs[1:])[i] / 2, (ys[:-1] + ys[1:])[j] / 2)
+    mx, my = (xs[:-1] + xs[1:])[i] / 2, (ys[:-1] + ys[1:])[j] / 2
+    kind, names = tone(mx, my)
+    if ragged:          # cut rock ends where the men stopped, not along a ruler
+        off = np.minimum(np.minimum(mx - x0, x1 - mx), np.minimum(my - y0, y1 - my))
+        kind = np.where(off < ragged * (0.5 + 0.5 * swell(mx, my, 0.5, 31) + 0.35 * swell(mx, my, 0.17, 32)), -1, kind)
     for k, name in enumerate(names):
         part = f[kind.ravel() == k]
         if len(part):

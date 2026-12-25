@@ -69,7 +69,10 @@ def vaults():
         for p in patches:
             t = np.where(bare(gx, gy, *p), 2, t)
         return t
-    stage.mass(0.12, NORTH, 2.76, FRONT - NORTH, SPRING + 0.36)
+    if state() == 'hurt':       # one vault breaks at its front corner, the others stand
+        stage.mass(1.96, NORTH, 0.86, FRONT - NORTH, SPRING + 0.32)
+    else:
+        stage.mass(0.12, NORTH, 2.76, FRONT - NORTH, SPRING + 0.36)
     if state() == 'site3':      # the vaults are laid last, ring upon ring from the north wall
         with only('site'):
             for (x, w, rise), y1 in zip(ROOMS, (1.52, 0.78)):
@@ -80,7 +83,10 @@ def vaults():
                 arch = [x - 0.03 + (w + 0.06) * i / 24 for i in range(25)]
                 tube([(px, y1 - 0.16 * (float(_hump(np.array(px), (x, w, rise))) - SPRING) / rise, float(_hump(np.array(px), (x, w, rise))) - 0.032) for px in arch], 0.021, own('vaultbare'), n=6)
     with core():
-        terrain(0.124, NORTH - 0.012, 2.752, FRONT - NORTH - 0.03, height, [own('vaultold'), own('vaultnew'), own('vaultbare')], which=which, cell=0.013, name='vaults')
+        shell = terrain(0.124, NORTH - 0.012, 2.752, FRONT - NORTH - 0.03, height, [own('vaultold'), own('vaultnew'), own('vaultbare')], which=which, cell=0.018 if state() == 'hurt' else 0.013, name='vaults')
+        if shell:       # one brick thick, so that a break in it shows an edge
+            thick = shell.modifiers.new('thick', 'SOLIDIFY')
+            thick.thickness, thick.offset = 0.034, -1
         for x, w, rise in ROOMS:
             for k, y in enumerate((0.62, 1.42)):            # the only light: round holes in the crown, 60 cm wide
                 y += 0.05 * (x > 1) - 0.07 * (x > 1.9)

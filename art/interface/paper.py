@@ -250,14 +250,14 @@ def join(name, h, w=72):
 def sheet():
     """The quiet piece that lies under words. It repeats both ways."""
     quiet, _ = papyrus('paper', 640, 640, quiet=1.0, spots=0.8)
-    save('paper', quiet, quality=93)
+    save('paper', quiet, quality=95)
 
 
 def frame():
     """The four cut sides and the four corners of a sheet, in one picture of nine parts whose middle is empty."""
     lively, _ = papyrus('paper of the frame', 640, 640, quiet=0.45, spots=2.0)
     lin, a = edged('frame', lively)
-    save('sheet-frame', lin, a, quality=84, alpha_quality=80)
+    save('sheet-frame', lin, a, quality=93, alpha_quality=80)
 
 
 def edges():
@@ -267,7 +267,7 @@ def edges():
         shape = (BAND, long) if side in 'tb' else (long, BAND)
         body, _ = papyrus('edge ' + name, max(shape[0], 128), max(shape[1], 128), quiet=0.45, spots=2.0)
         lin, a = edged('edge ' + name, body[: shape[0], : shape[1]], sides=side)
-        save('edge-' + name, lin, a, quality=84, alpha_quality=80)
+        save('edge-' + name, lin, a, quality=93, alpha_quality=80)
 
 
 def pasted():
@@ -277,7 +277,7 @@ def pasted():
 
 def strip():
     """The strip at the top of the screen: one length of papyrus, its lower edge cut, its shadow on the land. It repeats sideways."""
-    light, _ = papyrus('strip', 232, 1024, quiet=0.8, spots=0.9, depth=0.02)
+    light, _ = papyrus('strip', 232, 1024, quiet=0.85, spots=0.9, depth=0.0)
     lin, a = edged('strip', light, sides='b', wear=1.15, fade=False)
     save('strip', lin, a, quality=92, alpha_quality=80)
 

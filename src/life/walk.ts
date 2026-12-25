@@ -28,6 +28,8 @@ const WADES_FROM = 0.035;
 const STILL = 0.012;
 /** Seconds of standing before somebody who cannot get on squeezes past. */
 const PATIENCE = 2.2;
+/** Seconds between two looks at who is in the way. */
+const LOOK_AHEAD = 0.05;
 
 const NEAR: Being[] = [];
 
@@ -65,9 +67,14 @@ export function walkTowards(me: Being, tx: number, ty: number, want: number, las
   let towards = left > 1e-4 ? Math.atan2(dy, dx) : me.heading;
   let speed = want;
   if (last) speed = Math.min(speed, Math.max(me.pace * 0.22, left / (kind.ease * 1.25), Math.sqrt(left * kind.brake)));
-  if (me.squeeze > 0) me.squeeze -= dt;
-  else if (!free) {
-    speed = giveWay(me, towards, speed, left, dt, g);
+  if (me.squeeze <= 0 && !free) {
+    me.lookIn -= dt;
+    if (me.lookIn <= 0) {
+      me.lookIn = LOOK_AHEAD;
+      lookAhead(me, towards, speed, left, g);
+    }
+    speed = Math.min(speed, me.heed);
+    me.aside += (me.push - me.aside) * (1 - Math.exp(-dt * 6));
     towards += me.aside;
   }
   const off = turnBetween(me.heading, towards);
@@ -221,11 +228,11 @@ export function sinking(me: Being, land: Land): number {
 // ---------------------------------------------------------------- giving way
 
 /**
- * Looks at those before it and writes into `me.aside` by how much it goes to the side; returns the speed it
- * keeps. People go to the right when they meet; whoever is smaller makes the larger way; one who goes the
+ * Looks at those before it and writes into `me.push` by how much it is to go to the side, and into
+ * `me.heed` the speed it may keep behind them. People go to the right when they meet; whoever is smaller makes the larger way; one who goes the
  * same way and more slowly is followed or passed, not walked into.
  */
-function giveWay(me: Being, towards: number, want: number, left: number, dt: number, g: Ground): number {
+function lookAhead(me: Being, towards: number, want: number, left: number, g: Ground): void {
   const hx = Math.cos(towards);
   const hy = Math.sin(towards);
   const halfLong = me.length / 2;
@@ -233,7 +240,7 @@ function giveWay(me: Being, towards: number, want: number, left: number, dt: num
   const look = 0.3 + halfLong + want * 1.6;
   const n = g.crowd.around(me.x + hx * look * 0.5, me.y + hy * look * 0.5, look * 0.5 + 0.35, NEAR, 24);
   let push = 0;
-  let speed = want;
+  let heed = Number.POSITIVE_INFINITY;
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
     if (other === me) continue;
@@ -253,7 +260,9 @@ function giveWay(me: Being, towards: number, want: number, left: number, dt: num
     const itsSpeed = other.speed * Math.cos(other.heading - towards);
     const between = ahead - halfLong - itsLong;
     const closing = want - itsSpeed;
-    if (between < 0.05 && beside < need * 0.8) speed = Math.min(speed, Math.max(0, itsSpeed * 0.9));
+    // Whoever stands in another already may walk out of it.
+    const inside = between < -0.6 * (halfLong + itsLong);
+    if (between < 0.05 && !inside && beside < need * 0.8) heed = Math.min(heed, Math.max(0, itsSpeed * 0.9));
     if (closing <= 0.02) continue;
     if (between / closing > 2.4) continue;
     const yields = other.room / (other.room + me.room);
@@ -262,14 +271,14 @@ function giveWay(me: Being, towards: number, want: number, left: number, dt: num
   }
   if (push > 1.15) push = 1.15;
   else if (push < -1.15) push = -1.15;
-  me.aside += (push - me.aside) * (1 - Math.exp(-dt * 6));
   // Not aside into a wall or the river.
-  if (Math.abs(me.aside) > 0.05) {
-    const a = towards + me.aside;
+  if (Math.abs(push) > 0.05) {
+    const a = towards + push;
     const by = me.kind.walker;
-    if (!g.ways.open(by, me.x + Math.cos(a) * 0.3, me.y + Math.sin(a) * 0.3)) me.aside *= 0.3;
+    if (!g.ways.open(by, me.x + Math.cos(a) * 0.3, me.y + Math.sin(a) * 0.3)) push *= 0.2;
   }
-  return speed;
+  me.push = push;
+  me.heed = heed;
 }
 
 function noteStuck(me: Being, want: number, dt: number): void {
@@ -308,6 +317,10 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
       me.x -= uy * far;
       me.y += ux * far;
     } else continue;
+    if (me.speed === 0) {
+      me.claimX = me.x;
+      me.claimY = me.y;
+    }
     // A step to the side is a step too.
     if (me.act.stride > 0) me.phase = (me.phase + far / (me.act.stride * me.size)) % 1;
   }

@@ -4,22 +4,172 @@
     "calf": [
       {
         "name": "red",
-        "colours": ["#8a5636", "#d8cdb9", "#cfc0a0", "#2b2420"],
-        "pied": 0
+        "colours": ["#7a4a30", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.16,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dark-red",
+        "colours": ["#5d3623", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.05,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dun",
+        "colours": ["#a07f5a", "#d8cfbd", "#b9ab8c", "#2b2420"],
+        "pied": 0,
+        "common": 0.16,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black",
+        "colours": ["#2a231e", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.05,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "white",
+        "colours": ["#d8cfbd", "#2a231e", "#b9ab8c", "#2b2420"],
+        "pied": 0,
+        "common": 0.06,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black-on-white",
+        "colours": ["#d8cfbd", "#2a231e", "#5a554f", "#2b2420"],
+        "pied": 0.45,
+        "common": 0.16,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "red-on-white",
+        "colours": ["#d8cfbd", "#7a4a30", "#b9ab8c", "#2b2420"],
+        "pied": 0.45,
+        "common": 0.2,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "white-on-red",
+        "colours": ["#7a4a30", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0.25,
+        "common": 0.08,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "speckled",
+        "colours": ["#d8cfbd", "#5d3623", "#5a554f", "#2b2420"],
+        "pied": 0.18,
+        "common": 0.08,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
     "cow": [
       {
-        "name": "red-and-white",
-        "colours": ["#d8cdb9", "#7a4a30", "#cfc0a0", "#2b2420"],
-        "pied": 0.4
+        "name": "red",
+        "colours": ["#7a4a30", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.18,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dark-red",
+        "colours": ["#5d3623", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.08,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dun",
+        "colours": ["#a07f5a", "#d8cfbd", "#b9ab8c", "#2b2420"],
+        "pied": 0,
+        "common": 0.14,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black",
+        "colours": ["#2a231e", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.08,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "white",
+        "colours": ["#d8cfbd", "#2a231e", "#b9ab8c", "#2b2420"],
+        "pied": 0,
+        "common": 0.08,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black-on-white",
+        "colours": ["#d8cfbd", "#2a231e", "#5a554f", "#2b2420"],
+        "pied": 0.45,
+        "common": 0.14,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "red-on-white",
+        "colours": ["#d8cfbd", "#7a4a30", "#b9ab8c", "#2b2420"],
+        "pied": 0.45,
+        "common": 0.16,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "white-on-red",
+        "colours": ["#7a4a30", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0.25,
+        "common": 0.08,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "speckled",
+        "colours": ["#d8cfbd", "#5d3623", "#5a554f", "#2b2420"],
+        "pied": 0.18,
+        "common": 0.06,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
     "donkey": [
       {
         "name": "grey",
-        "colours": ["#8d877e", "#d9d3c6", "#3a332c", "#2a2521"],
-        "pied": 0
+        "colours": ["#8b867e", "#d6d0c3", "#3a332c", "#2a2521"],
+        "pied": 0,
+        "common": 0.6,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "pale-grey",
+        "colours": ["#a49d92", "#ddd7ca", "#453d35", "#3a332d"],
+        "pied": 0,
+        "common": 0.25,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dark-grey",
+        "colours": ["#655f58", "#c4bdaf", "#2f2924", "#201c19"],
+        "pied": 0,
+        "common": 0.15,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "ibis": [
+      {
+        "name": "white",
+        "colours": ["#e6e1d6", "#1d1a19", "#262120", "#211d24"],
+        "pied": 0,
+        "common": 1,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "ibis-wing": [
+      {
+        "name": "white",
+        "colours": ["#e6e1d6", "#1d1a19", "#262120", "#211d24"],
+        "pied": 0,
+        "common": 1,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
     "man": [
@@ -55,13 +205,66 @@
     "ox": [
       {
         "name": "red",
-        "colours": ["#7a4a30", "#d8cdb9", "#cfc0a0", "#2b2420"],
-        "pied": 0
+        "colours": ["#7a4a30", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.2,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       },
       {
-        "name": "red-and-white",
-        "colours": ["#7a4a30", "#d8cdb9", "#cfc0a0", "#2b2420"],
-        "pied": 0.4
+        "name": "dark-red",
+        "colours": ["#5d3623", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.12,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dun",
+        "colours": ["#a07f5a", "#d8cfbd", "#b9ab8c", "#2b2420"],
+        "pied": 0,
+        "common": 0.1,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black",
+        "colours": ["#2a231e", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0,
+        "common": 0.12,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "white",
+        "colours": ["#d8cfbd", "#2a231e", "#b9ab8c", "#2b2420"],
+        "pied": 0,
+        "common": 0.08,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black-on-white",
+        "colours": ["#d8cfbd", "#2a231e", "#5a554f", "#2b2420"],
+        "pied": 0.45,
+        "common": 0.13,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "red-on-white",
+        "colours": ["#d8cfbd", "#7a4a30", "#b9ab8c", "#2b2420"],
+        "pied": 0.45,
+        "common": 0.12,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "white-on-red",
+        "colours": ["#7a4a30", "#d8cfbd", "#5a554f", "#2b2420"],
+        "pied": 0.25,
+        "common": 0.08,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "speckled",
+        "colours": ["#d8cfbd", "#5d3623", "#5a554f", "#2b2420"],
+        "pied": 0.18,
+        "common": 0.05,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ]
   }

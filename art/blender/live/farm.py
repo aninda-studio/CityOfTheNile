@@ -80,7 +80,7 @@ ASS = Four('donkey', 1.14, joints=dict(
     ways=dict(walk=1.16, trot=1.68, run=2.35, lift=0.075, high=0.15, nod=3.5, sway=1.6, bounce=0.03, up=9.0, walking=9.0, lie=0.47, graze=33, drink=42, prick=0.65, tail=7.0,
               call=-34.0, gape=19.0))
 ASS.module = __name__
-ASS.acts('stand alert walk trot run graze drink lie down up')
+ASS.acts('stand alert walk trot run graze drink lie shake down up')
 
 
 @body(ASS.rig, 'donkey')
@@ -111,11 +111,6 @@ def doze(p, t):
         p.turn('ear' + s, over=q * 40, down=-18)
 
 
-@ASS.rig.act('shake', moments=10, ms=1100)
-def shake(p, t):
-    ASS.do_shake(p, t)
-
-
 @ASS.rig.act('scratch', moments=8, ms=1700)
 def scratch(p, t):
     """Rubs its nose on the inside of a foreleg that is put forward."""
@@ -143,12 +138,27 @@ def bray(p, t):
         p.turn(bone, down=(16 if k == 0 else 2) * voice)
 
 
+RED, DARK_RED, DUN, BLACK, WHITE = '#7a4a30', '#5d3623', '#a07f5a', '#2a231e', '#d8cfbd'
+HORN, PALE_HORN, MUZZLE = '#5a554f', '#b9ab8c', '#2b2420'
+ALWAYS = [1, 2, 3, 4, 5, 6, 7, 8]
+
+
+def _herd(shares):
+    """The coats seen in one herd of the paintings: red-brown, black, white, black and red patches on white, speckled."""
+    rows = [('red', RED, WHITE, HORN, 0), ('dark-red', DARK_RED, WHITE, HORN, 0), ('dun', DUN, WHITE, PALE_HORN, 0), ('black', BLACK, WHITE, HORN, 0), ('white', WHITE, BLACK, PALE_HORN, 0),
+            ('black-on-white', WHITE, BLACK, HORN, 0.45), ('red-on-white', WHITE, RED, PALE_HORN, 0.45), ('white-on-red', RED, WHITE, HORN, 0.25), ('speckled', WHITE, DARK_RED, HORN, 0.18)]
+    return [dict(name=name, colours=[a, b, horn, MUZZLE], pied=pied, common=share, missions=ALWAYS) for (name, a, b, horn, pied), share in zip(rows, shares)]
+
+
+# How common each is [guess]: the painters mix them so that no two neighbours are alike.
 COATS = {
-    'donkey': [dict(name='grey', colours=['#8d877e', '#d9d3c6', '#3a332c', '#2a2521'], pied=0)],
-    'calf': [dict(name='red', colours=['#8a5636', '#d8cdb9', '#cfc0a0', '#2b2420'], pied=0)],
-    'cow': [dict(name='red-and-white', colours=['#d8cdb9', '#7a4a30', '#cfc0a0', '#2b2420'], pied=0.4)],
-    'ox': [
-        dict(name='red', colours=['#7a4a30', '#d8cdb9', '#cfc0a0', '#2b2420'], pied=0),
-        dict(name='red-and-white', colours=['#7a4a30', '#d8cdb9', '#cfc0a0', '#2b2420'], pied=0.4),
+    'ox': _herd((0.20, 0.12, 0.10, 0.12, 0.08, 0.13, 0.12, 0.08, 0.05)),
+    'cow': _herd((0.18, 0.08, 0.14, 0.08, 0.08, 0.14, 0.16, 0.08, 0.06)),
+    'calf': _herd((0.16, 0.05, 0.16, 0.05, 0.06, 0.16, 0.20, 0.08, 0.08)),
+    # coat, muzzle and belly, hooves, stripe and mane
+    'donkey': [
+        dict(name='grey', colours=['#8b867e', '#d6d0c3', '#3a332c', '#2a2521'], pied=0, common=0.6, missions=[2, 3, 4, 5, 6, 7, 8]),
+        dict(name='pale-grey', colours=['#a49d92', '#ddd7ca', '#453d35', '#3a332d'], pied=0, common=0.25, missions=[2, 3, 4, 5, 6, 7, 8]),
+        dict(name='dark-grey', colours=['#655f58', '#c4bdaf', '#2f2924', '#201c19'], pied=0, common=0.15, missions=[2, 3, 4, 5, 6, 7, 8]),
     ],
 }

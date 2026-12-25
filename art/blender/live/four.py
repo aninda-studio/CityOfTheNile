@@ -192,7 +192,7 @@ class Four:
     # ------------------------------------------------------------ acts
 
     ALL = dict(stand=(10, 6400), alert=(5, 2600), walk=(12, 0), trot=(10, 0), run=(12, 0), graze=(10, 4200), drink=(8, 3000), lie=(5, 4200), chew=(8, 1900),
-               sleep=(4, 5200), shake=(10, 1100), scratch=(8, 1500), call=(10, 2800), plough=(12, 0), down=(8, 2600), up=(8, 2400), swim=(8, 0), browse=(8, 3600))
+               sleep=(4, 5200), shake=(16, 1200), scratch=(8, 1500), call=(10, 2800), plough=(12, 0), down=(8, 2600), up=(8, 2400), swim=(8, 0), browse=(8, 3600))
     ONCE = ('down', 'up')
 
     def acts(self, names):
@@ -470,11 +470,11 @@ class Four:
     def do_shake(self, p, t):
         """A quick shake of head and ears against the flies."""
         self.plant(p, {'footR': (0.03, 0), 'footL': (-0.05, 0), 'hoofL': (0.035, 0)})
-        k = math.sin(math.pi * min(1, t / 0.8)) if t < 0.8 else 0.0
-        a = math.sin(math.tau * 4 * t) * k
-        self.carry(p, 8 * k, 5 * k, right=9 * a, over=26 * a)
+        k = math.sin(math.pi * t / 0.75) if t < 0.75 else 0.0
+        a = math.sin(math.tau * 3 * t) * k
+        self.carry(p, 8 * k, 5 * k, right=8 * a, over=20 * a)
         for s in 'RL':
-            p.turn('ear' + s, over=38 * math.sin(math.tau * 4 * t - 0.9) * k)
+            p.turn('ear' + s, over=27 * math.sin(math.tau * 3 * t - 0.9) * k)
         for i, bone in enumerate(self.tail):
             p.turn(bone, over=self.ways['tail'] * 2 * math.sin(math.tau * (t - 0.1 * i)))
 

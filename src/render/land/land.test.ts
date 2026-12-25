@@ -14,7 +14,7 @@ import { FORM_SCALE, formOf } from './form';
 import { FILE_HEIGHT, GROUNDS, groundConstants, joinHeight, LAYERS, PICTURE, plainLayer } from './grounds';
 import { BLOCK, LINE_REACH, LINE_SCALE, Line, Lines } from './lines';
 import { chance, noise, spread, toHalf } from './numbers';
-import { chooseQuality, middle } from './pace';
+import { chooseQuality, hopeless, middle } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
 
@@ -400,5 +400,15 @@ describe('the pace', () => {
     expect(chooseQuality(20, 18)).toBe(0.75);
     expect(chooseQuality(400, 100)).toBe(0.5);
     expect(middle([3, 90, 4])).toBe(4);
+  });
+
+  it('gives up on a patch only where the whole screen would be far too slow even at the coarsest', () => {
+    const share = 1 / 32;
+    // A good telephone: 20 ms for a screen. One on the edge: its full screen is still timed properly.
+    expect(hopeless(20 * share, share)).toBe(false);
+    expect(hopeless(200 * share, share)).toBe(false);
+    expect(chooseQuality(200, 3)).toBe(0.5);
+    // Without a graphics chip: the better part of a second.
+    expect(hopeless(600 * share, share)).toBe(true);
   });
 });

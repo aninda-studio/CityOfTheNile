@@ -1,17 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """People, ready built: a skeleton in true proportion, flesh, cloth, hair, and the steps of a walk.
 
-    ADULT = Folk('adult', 1.65)
+    @act('greet', moments=8, ms=2600)           # an act of the human body, for skeletons of any age
+    def greet(f, p, t):                         # f: the Folk, p: the Pose, t: 0 to 1
+        f.foot(p, 'R'); f.foot(p, 'L'); f.arm(p, 'R', fwd=40, bend=70); f.face(p, down=4)
 
-    @body(ADULT.rig, 'man')
-    def man(b):
+    ADULT.acts('greet')                         # and which skeleton does it
+
+    @body(ADULT.rig, 'priest')
+    def priest(b):
         ADULT.flesh(b)
-        ADULT.wrap(b, hem=0.31)
-        ADULT.crop(b)
-
-    @ADULT.rig.act('stand', moments=10, ms=6400)
-    def stand(p, t):
-        ADULT.legs(p, …); ADULT.arm(p, 'R', …)
+        ADULT.wrap(b, hem=0.12)
 
 Lengths are shares of the person's own height: x forward, y to the right, z up. In the resting body the arms hang a little away from the
 sides, the palms towards the thighs. What is held hangs on a hand and is drawn beside the resting hand (`grip`); an act then turns the hand so that the thing
@@ -36,6 +35,17 @@ AWAY = 18.0              # degrees by which the resting arms stand off
 BENT = 10.0              # and the resting elbow is bent
 UPPER, FORE, HAND = 0.188, 0.158, 0.058
 HEEL, TOE = -0.040, 0.108                                                # from the ankle, along the sole
+
+
+ACTS = {}
+
+
+def act(name, moments=8, ms=0, stride=0.0, once=False):
+    """Registers an act that every build of people can take up (`Folk.acts`): fn(f, p, t). `stride`: a share of the height."""
+    def keep(fn):
+        ACTS[name] = dict(fn=fn, moments=moments, ms=ms, stride=stride, once=once)
+        return fn
+    return keep
 
 
 class Folk:
@@ -69,6 +79,16 @@ class Folk:
         p = self.p[name] if isinstance(name, str) else np.array(name, float)
         return (p + (x, y, z)) * self.h
 
+    def acts(self, names):
+        """Takes up acts by their names."""
+        for name in names.split():
+            d = ACTS[name]
+
+            def fn(p, t, do=d['fn']):
+                do(self, p, t)
+            fn.__module__ = d['fn'].__module__
+            self.rig.act(name, moments=d['moments'], ms=d['ms'], stride=d['stride'] * self.h, once=d['once'])(fn)
+
     # ------------------------------------------------------------ flesh and cloth
 
     def flesh(self, b, woman=False, stout=1.0, arms=1.0, legs=1.0, bosom=0.0, belly=0.0, head=1.0, nose=1.0):
@@ -89,10 +109,10 @@ class Folk:
             b.pair('chest', at('chest', x=0.040, y=0.038, z=0.036), at('chest', x=0.048, y=0.039, z=0.028), 0.027 * bosom * h, 0.025 * bosom * h, soft=0.012 * h)
         # neck and head
         cone('neck', at('neck', z=-0.010), at('head', z=0.012), 0.034 * h * w, 0.031 * h * w, fine=1.5)
-        k = head * h
-        cone('head', at('head', x=-0.014, z=0.072), at('head', x=0.014, z=0.070), 0.0480 * k, 0.0460 * k, flat=0.94, fine=2.4)
-        cone('head', at('head', x=0.010, z=0.050), at('head', x=0.030, z=0.010), 0.040 * k, 0.020 * k, flat=0.90, fine=2.4)
-        cone('head', at('head', x=0.054, z=0.058), at('head', x=0.066, z=0.036), 0.006 * k, 0.0085 * k * nose, fine=2.4, soft=0.008 * h)      # nose
+        k, at_head = head * h, lambda x, z: self.at('head', x=x * head, z=z * head)
+        cone('head', at_head(-0.014, 0.072), at_head(0.014, 0.070), 0.0480 * k, 0.0460 * k, flat=0.94, fine=2.4)
+        cone('head', at_head(0.010, 0.050), at_head(0.030, 0.010), 0.040 * k, 0.020 * k, flat=0.90, fine=2.4)
+        cone('head', at_head(0.054, 0.058), at_head(0.066, 0.036), 0.006 * k, 0.0085 * k * nose, fine=2.4, soft=0.008 * h)      # nose
         # arms
         q = self.p
         cone('armR', at('arm', z=0.002), at(q['arm'] + (q['fore'] - q['arm']) * 0.35), 0.034 * h * arms * w, 0.029 * h * arms * w, fine=1.4)
@@ -112,9 +132,9 @@ class Folk:
         cone('footR', at('foot', x=-0.016, z=-0.016), at('foot', x=0.030, z=-0.018), 0.0215 * h, 0.021 * h, flat=0.92, fine=1.8)
         cone('footR', at('foot', x=0.030, z=-0.018), at('foot', x=0.088, z=-0.028, y=0.006), 0.021 * h, 0.0150 * h, fine=1.8)
 
-    def crop(self, b, down=0.0, room=0.0, part=1):
-        """Hair cut close: a cap from the brow to the nape, painted on the skull."""
-        m, h = self.at('head'), self.h
+    def crop(self, b, down=0.0, part=1, head=1.0):
+        """Hair cut close: a cap from the brow to the nape, painted on the skull. `down`: how far lower than that it reaches."""
+        m, h = self.at('head'), self.h * head
         way = np.array([0.72, 0, -0.69])
         way /= np.linalg.norm(way)
         b.paint(part, lambda p: ((p - m - np.array([0.040, 0, 0.076 - down]) * h) @ way < 0) & (p[:, 2] > m[2] + (0.022 - down) * h))
@@ -124,7 +144,7 @@ class Folk:
         thigh at the hem."""
         h, at, q = self.h, self.at, self.p
         long = hem < q['shin'][2]
-        b.layer(cell=0.0034 * h / 0.36, soft=soft * h, part=part, over=0.0, cuts=[(at((0, 0, hem)), (0, 0, -1)), (at((0, 0, top)), (-0.10, 0, 1))])
+        b.layer(cell=0.0034 * h / 0.36, soft=soft * h, part=part, over=-0.004 * h, cuts=[(at((0, 0, hem)), (0, 0, -1)), (at((0, 0, top)), (-0.10, 0, 1))])
         b.pair('root', at('thigh', z=0.012, y=-0.006, x=-0.010), at('waist', y=0.030, x=-0.004), (0.058 + room) * h, (0.046 + room) * h)
         b.pair('waist', at('waist', y=0.030), at('chest', y=0.034, z=-0.02), (0.046 + room) * h, (0.048 + room) * h)
         # one tube of cloth round both legs, a little wider below than at the hips; its middle hangs between the two thighs

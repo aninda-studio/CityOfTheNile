@@ -107,6 +107,116 @@ For programmers. Each line gives a value or range, a unit, when it holds, and th
 - In the shade: `work % = 100 ÷ (1 + ((−12.28·ln RH + 87.99) ÷ T)^(−2.21·ln RH + 2.63))`, T = air °C (15–50), RH = damp in % (20–80). At 40 °C and 30 % damp: 67 %. [27, inferred]
 - So field and building work in Shemu belongs in the morning (from first light) and late afternoon, with a stop around noon; see section 7 for the heat by hour. [27, 28, inferred]
 
+## 2. Loads
+
+- Weights are those of the thing with its jar, sack or basket. The carriers who were measured weighed 64–65 kg [63], Egyptian men about 56 kg [5]: so their loads are taken × 0.86 here. [5, 63, inferred]
+- How each thing is held (head, shoulder, back, yoke, pole) and in which mission that is shown: work-steps.md 1.
+
+### 2.1 What things weigh
+
+| Thing | Weight | Mission | Source |
+|---|---|---|---|
+| Water | 1 kg a litre | all | – |
+| One water jar, 10–15 l | 13–20 kg full, 3–5 kg empty | all | [guess] |
+| Yoke with two pots of 10 l | about 28 kg full, 8 kg empty | m4–m8 | [guess] |
+| Beer jar, full | 1.5–2.6 l, 2–3.5 kg | m4–m6 | litres [72], pot [guess] |
+| Beer jar, full | 2.2–3.1 l, 3–4 kg | m8 | litres [72], pot [guess] |
+| Sack of 10 *hekat* (48 l) of grain | 24–34 kg, take 29 | m7; m4–m6 [guess] | [72, 73, inferred] |
+| Sack of 16 *hekat* (77 l) of grain | 39–55 kg, take 47 | m8 | [72, 73, inferred] |
+| Basket of earth or mud, 15–25 l | 25–38 kg | all | *comparison* [65, 66] |
+| Bundle of firewood, woman's | 21 kg | all | *comparison* [68] |
+| Basket of field crops, woman's | 16 kg | all | *comparison* [68] |
+| Sheaf of grain | 3–5 kg | all | [guess] |
+| Bundle of papyrus or reeds, man's back | 25–35 kg | all | [guess] |
+
+- A *hekat* is the grain measure, about 4.8 litres. [72] A litre of grain weighs 0.51–0.71 kg (work-steps.md 1). For m1–m3 no sack is known: show baskets and jars. [guess]
+- **Mud bricks** weigh 1.5–2.0 kg a litre, 1.8 on average (ten ancient bricks tested, Nile Delta, some 200 years after m8). [74] With the sizes in engineering.md 1.1: [74, inferred]
+
+| | m2 | m3 | m4 | m5–m6 | m7 | m8 |
+|---|---|---|---|---|---|---|
+| Usual brick, kg | 4.5–7 | 4.3 | 6 | 7–8 [guess] | 6.3 | 7.7 |
+| Largest, kg | – | 13 | – | 20 | 25 (pyramid) | 17.5 |
+
+### 2.2 One person
+
+| Who | Far, all day | Short way, back empty | For half a minute | Source |
+|---|---|---|---|---|
+| Man | 35 kg | 35–55 kg | 100 kg standing, 50 kg at a run | [63, inferred] |
+| Man whose trade it is | 50 kg | 80 kg | – | *comparison* [24, 75], [inferred] |
+| Woman | 15–20 kg on the head | 20–27 kg on the head | 34 kg | *comparison* [20, 68, 69] |
+| Child of 6–9 / of 10–15 | – | 4–8 / 8–20 kg on the head | – | *comparison* [20], split by age [guess] |
+| Old person | – | up to 10 kg | – | [guess] |
+
+- A man's day, measured: 41 kg for 7 hours at 0.76 m/s, 19 km; or 64 kg carried 11 km in all, with 11 km back empty, in 6 hours. [63] Brick and tile carriers: 48 kg a load, 9 km under load a day. [64]
+- Men's head loads on earthworks, on average: 25 kg in Nigeria and Tanganyika; 31.5 kg, the best gangs 38 kg, in India. [65]
+- Women fetch water or wood 3 to 3½ times a day, 6 to 30 minutes under the load each time. [20, 68] A practised woman carries up to 20 % of her own weight on the head with no more effort than walking free; 30 % costs 10 % more, 40 % 20 % more; up to 70 % is seen. [69] At 49 kg that is 10, 15, 20 and 34 kg. [69, inferred]
+- Children carry water on the head from 6 years; the older the child, the heavier the load. Women and children together: 4–27 kg, 16–78 % of the bearer's weight, 41 % on average. [20]
+- **Egypt, some 120 years after m8:** in a cemetery of plain people at Amarna, nearly all aged 7–25, necks and backs are worn by heavy loads, probably on the head, in adults and in children from 6–7 years. [70] So show head loads among the poor. [70, inferred]
+- Today's limit: 55 kg for a man, much less for women and for anybody under 18. [67]
+- **Hunger (m6):** well-fed gangs carried 38 kg and did 80 % more in a day than gangs that ate two-thirds as much and carried 31.5 kg. [65] So in lean years: loads down by a fifth, trips by a third. [65, inferred]
+- **Speed with a load** (free walk 1.3 m/s): up to 10 kg 1.2 m/s (0.26 tile/s); 15–28 kg 1.0 (0.22); 30–55 kg 0.8 (0.17). Back empty 1.25. [15, 19, 20, 63, 66, inferred]
+
+### 2.3 Yoke, pole, stretcher
+
+- **Yoke, one bearer:** two equal loads of 10–15 kg on long cords; a small bend of the knees sets them down. One end alone tips the pole, so both pots are full or both empty. [78, inferred]
+- Quarrymen on the march, c. 2000 BC (between m6 and m7): each man had a leather bottle, a carrying pole, 2 jars of water and 20 small loaves a day. [76, § 430]
+- **Two men, one pole** (m8): 60–80 kg, twice one man's load. [63, inferred] In step, one behind the other, 1.5–2 m apart, 0.8–1.0 m/s. [guess]
+- **Four men, two staves joined by cords:** what is too heavy for one, 100–200 kg; they sing to keep step and go with a spring. Sacks of corn go this way from store to ship. *Comparison*, 1870s. [75, pp. 23, 285; weight inferred]
+
+### 2.4 Donkey and ox
+
+- **Donkey: 50 kg**, one sack across the back or two baskets. 40–60 kg for small animals (work-steps.md 1); 80 kg for large ones, 31 km a day. [64] It does the carrying of 2 to 4 men. [63, 64, inferred]
+- One donkey = 1 sack of m8 = 2 sacks of m7 = 4 jars of 10 l = 8 house bricks = 2 baskets of earth. [inferred]
+- From when: ten donkeys buried at Abydos c. 3000 BC (m3) had bones damaged by loads. [71] m6: trains of 100 and 300 donkeys with oil, honey, cloth, incense, ebony, grain and skins. [76, §§ 336, 366] For m1–m2 no loaded donkey was found in this search.
+- Worth it from about 30 m on: a gang with donkeys moves 20 % more over 30 m, 110 % more over 150 m, 190 % more over 300 m. [65]
+- **Ox: pulls, does not carry.** No picture of a pack ox was found. A pair pulls 0.35–0.6 t on a sledge over wet clay, 1.4–2.5 t over greased timber. [29, 30, 38, inferred] Oxen dragged building stone in the quarries near Memphis c. 1530 BC (just before m8) [77, § 27]; a quarry journey between m6 and m7 had 50 oxen and 200 donkeys. [76, § 390]
+
+### 2.5 Boats
+
+| Boat (section 6.3) | Load | Sacks of m8 | Sacks of m7 | House bricks | Full water jars |
+|---|---|---|---|---|---|
+| Papyrus skiff | its man and 100–200 kg [guess] | 2–4 | 3–7 | 15–30 | 6–12 |
+| Small wooden boat, 6 m | 6 t | 130 | 200 | 950 | 400 |
+| Middle boat, 12 m | 40 t | 850 | 1,400 | 6,300 | 2,700 |
+| Large boat, 18 m | 200 t | 4,250 | 6,900 | 31,700 | 13,300 |
+| Stone boat of Khufu (m5) | 70–80 t | 30 blocks of 2.5 t | | | |
+
+- Loads of the boats [34, 44]; counts worked out with 2.1. [inferred]
+- m6: a cargo boat of acacia, 60 × 30 cubits (31 × 16 m), was built in 17 days to fetch one alabaster table, and landed safely though there was no water on the sand banks. [76, § 323]
+- Unloading grain over 20 tiles: 40 t take 20 men 2½ hours, 10 men 5 hours; 6 t take 6 men 1¼ hours. [66, inferred]
+
+### 2.6 Lifting, resting, trips
+
+- **Onto the head:** the bearer lifts, one helper steadies. [65] Onto the shoulder: a second man lifts (work-steps.md 10). To show: stoop, lift, stand, two short steps, go; 5–10 s. [guess]
+- **Digging, filling and lifting** a 25-kg basket takes as long as walking 37 m (8 tiles) out and back: 55–80 s. [65, inferred] Good gangs keep spare baskets, filled while the bearer walks. [66]
+- **Donkey:** three men lift and tie (work-steps.md 1), 2–4 minutes [guess]; for earth 4–5 men serve 10–12 animals. [66]
+- **Rest.** Up to a third of the body weight: none within the town [guess]. Half the body weight: set down every 10–15 minutes [guess]. More than the body weight: a stop every 2–3 minutes, standing, the load propped on a stick. [24, 25] Carrying fills 6–7 hours of a day, no more. [63]
+- **Gang:** six bearers to one digger. On longer ways a chain: each walks 18–24 s (4–5 tiles), passes the basket to the next head and goes back empty. [65, inferred]
+- **Up:** 1 m of height costs as much time as 10 m of level way. [66] Ramps of 1 in 3, up to 40–50 m high, were climbed with the basket on the head. [65]
+
+| One way, tiles | 5 | 10 | 20 | 50 | 100 |
+|---|---|---|---|---|---|
+| Out and back, minutes | 1.3 | 2 | 3.6 | 8 | 16 |
+| Trips an hour | 47 | 30 | 17 | 7 | 4 |
+| kg an hour, 35 kg a load | 1,650 | 1,030 | 590 | 260 | 130 |
+
+- Table: 30 s for lifting and setting down, 2 s for each metre of the way. That lies between the keen and the slack gangs of the engineers' tables (at 10 tiles 53 and 19 trips an hour). [66, inferred]
+
+### 2.7 One load in the game's things
+
+| Thing | Man | Woman | Child of 8–12 | Two men, pole | Donkey |
+|---|---|---|---|---|---|
+| Water | 1 jar of 15 l, or yoke with 2 × 10 l | 1 jar of 12 l | 1 jar of 5 l | – | 4 jars of 10 l |
+| Grain | 1 sack | 1 basket of 25 l | 1 basket of 10 l | 2 sacks of m7 | 1 sack of m8, 2 of m7 |
+| Bread, fish, greens | 1 basket, 20 kg | 1 basket, 15 kg | 1 basket, 6 kg | basket, 60 kg | 2 baskets, 50 kg |
+| Sheaves | 5–7 | 4 | 1–2 | net basket, 15 | net sack, 12 |
+| House bricks | 5 | 3 | 1 | – | 8 |
+| Earth, mud | 1 basket, 30 kg | 1 basket, 20 kg | 1 basket, 6 kg | – | 2 baskets, 50 kg |
+| Reeds, papyrus | 1 bundle, 30 kg | 1 bundle, 15 kg | 1 bundle, 5 kg | – | 2 bundles, 50 kg |
+
+- Worked out from 2.1, 2.2 and 2.4. [inferred] Numbers of sheaves [guess].
+- One way loaded, the other way empty or with the empty jar: nobody walks loaded both ways. [inferred]
+
 ## 3. Hauling
 
 ### 3.1 The rule
@@ -257,6 +367,10 @@ Day 0 (first of Akhet) set to 25 June, when the rise begins. [41, inferred] 0 = 
 - A slope of mud bank falls in slabs, mostly just after the crest when the level drops. [guess]
 - Ground water follows the river: 5.2 m up in three months, 3 m down in two [43]; in summer it lies 3–4 m or more under the fields. [42] So wells stand highest in October–November and lowest in June–July. [43, inferred]
 - Rain floods: about every second winter one or other of the large desert valleys **east** of the river comes down suddenly, strong enough to carry off sheep and camels, and colours the Nile yellow. West of the river hardly ever. [39]
+
+## 5. Beasts, birds and wild animals
+
+Their numbers (speed, step, herd, distance they keep, hours) stand in three sheets of their own in this folder: animals-kept.md, animals-wild.md and birds.md.
 
 ## 6. Boats
 
@@ -482,5 +596,32 @@ All opened on 25 December 2026.
 60. World Meteorological Organization, World Weather Information Service, climate means 1981–2010 supplied by Egypt for Cairo, Luxor and Aswan. https://worldweather.wmo.int/en/json/248_en.json (also 1271 and 1272) — official station data.
 61. NOAA Global Monitoring Laboratory, "General Solar Position Calculations". https://gml.noaa.gov/grad/solcalc/solareqns.PDF — agency's formulas; the table here was computed with them.
 62. G. P. Foaden and F. Fletcher (eds), *Text-book of Egyptian Agriculture*, vol. I, Cairo, National Printing Department, 1908. https://archive.org/details/textbookofegypti00foadrich — government handbook (scan).
+63. W. J. M. Rankine, *Useful Rules and Tables*, 6th edition, London, Griffin, 1883, p. 252 (page looked at). https://archive.org/details/usefulrulesandt05rankgoog — engineer's handbook, measured day's work of men.
+64. D. K. Clark, *A Manual of Rules, Tables, and Data for Mechanical Engineers*, London, Blackie, 1877, pp. 720–721. https://archive.org/details/amanualrulestab00clargoog — engineer's handbook, after measurements of carriers and pack asses.
+65. "Economic Development, Employment and Public Works in African Countries", *International Labour Review* 91 (1), 1965, pp. 39–41, 44–45. https://webapps.ilo.org/public/libdoc/ilo/P/09602/09602(1965-91-1)14-46.pdf — institute's journal; counts on a dam in India and on earthworks in Nigeria and Tanganyika.
+66. Indian Roads Congress, *Guidelines on the Choice and Planning of Appropriate Technology in Road Construction*, Special Publication 24, New Delhi, 1984, pp. 14–16, 26–27. https://law.resource.org/pub/in/bis/irc/irc.gov.in.sp.024.1984.pdf — engineers' handbook with times for head baskets, donkeys and mules.
+67. International Labour Organization, *Maximum Weight Recommendation* (No. 128), 1967. https://training.itcilo.org/actrav_cdrom2/en/osh/legis/r128.htm — international labour standard.
+68. A. Koyuncu and others, "Heavy Load Carrying and Symptoms of Pelvic Organ Prolapse among Women in Tanzania and Nepal", *International Journal of Environmental Research and Public Health* 18, 1279, 2021. https://doi.org/10.3390/ijerph18031279 — journal paper, loads weighed (read through PubMed).
+69. G. M. O. Maloiy and others, "Energetic cost of carrying loads: have African women discovered an economic way?", *Nature* 319, 1986, 668–669. https://doi.org/10.1038/319668a0 — journal paper (abstract read, PubMed).
+70. G. R. Dabbs, "Bioarchaeology of the Non-elite North Tombs Cemetery at Amarna", *Bioarchaeology International* 3 (3), 2019, 174–186. https://doi.org/10.5744/bi.2019.1012 — journal paper on the skeletons (abstract read).
+71. S. Rossel and others, "Domestication of the donkey: timing, processes, and indicators", *PNAS* 105, 2008, 3715–3720. https://doi.org/10.1073/pnas.0709692105 — journal paper (abstract read, PubMed).
+72. E. Zapassky, Y. Gadot, I. Finkelstein and I. Benenson, "An ancient relation between units of length and volume based on a sphere", *PLoS ONE* 7 (3), e33895, 2012. https://doi.org/10.1371/journal.pone.0033895 — journal paper with measured Egyptian jars (read through PubMed).
+73. F. Ll. Griffith, "Notes on Egyptian Weights and Measures", *Proceedings of the Society of Biblical Archaeology* 14, June 1892 (reprint), p. 19. https://archive.org/details/b3047730x — journal paper by the editor of the papyri.
+74. M. Černý and J. Hudec, "Fortifications at Tell el-Retaba", *Asian and African Studies* 25 (2), 2016, table 6. https://www.sav.sk/journals/uploads/1125174101_HUDEC%20%C4%8CERNY_kor6%20final.pdf — excavators' journal paper, bricks of the 13th–12th century BC tested.
+75. C. B. Klunzinger, *Upper Egypt: its People and its Products*, London, Blackie, 1878, pp. 23, 285. https://archive.org/details/upperegyptitspeo00klunrich — book by a physician who lived there.
+76. J. H. Breasted, *Ancient Records of Egypt*, vol. I, Chicago, 1906, §§ 322–323, 336, 366, 390, 430. https://archive.org/details/ancientrecordsof01brea — scholarly translation of inscriptions.
+77. The same, vol. II, 1906, § 27. https://archive.org/details/ancientrecordsof02brea — scholarly translation of inscriptions.
+78. T. Li, Q. Li and T. Liu, "Understanding the mechanics and balance control of the carrying pole", *PLoS ONE* 14 (6), e0218072, 2019. https://doi.org/10.1371/journal.pone.0218072 — journal paper (read through PubMed).
 
 ## Not found
+
+- **Loads in Egypt, weighed:** no ancient text or picture gives the kilograms a man, a woman, a child or a donkey carried. All such figures are modern measurements, scaled.
+- Weight of an **empty water jar**, of a **sheaf** and of a **fresh papyrus bundle**: [guess].
+- Load of **two men with one pole**; time to load a donkey; how often a bearer under a middling load rests: [guess].
+- Loads of children **by age**: only a range. The chart in [20] could not be opened, the publisher's page refused.
+- A donkey's load in **sacks**, and the cargo of grain ships in sacks, from texts of the later New Kingdom: the books that treat them were not opened.
+- A **pack ox** and **rollers** under stone: no Egyptian picture found.
+- How long a **papyrus skiff** lasts, and what it can carry: no counted source.
+- How much people's **walk slows in heat**: not well measured. [1]
+- An ancient **day-by-day river gauge**: only one height a year was written down; the curve in section 4 is of the 19th century.
+- Articles on transport, travel and boats in the *UCLA Encyclopedia of Egyptology*: the site refused the machine.

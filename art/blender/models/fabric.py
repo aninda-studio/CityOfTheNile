@@ -15,7 +15,7 @@ from nile.plants import _chance, _unit, blades, stems
 
 FABRIC = dict(site=False, hurt=False, margin=(0.4, 0.9, 1.0, 0.4))
 
-custom('fab-ash', base='#b0a28e', shade='#92846f', light='#c6baa7', bump=0.6, rough=0.95)
+custom('fab-ash', base='#aa9a80', shade='#8f7f66', light='#beb096', bump=0.6, rough=0.95)
 custom('fab-soot', base='#4a4038', shade='#352d27', light='#625649', bump=0.6, rough=0.95)
 custom('fab-dung', base='#7d6646', shade='#624e34', light='#977f5c', bump=0.9)
 custom('fab-straw', base='#d3bd88', shade='#b59d68', light='#e6d5a8', bump=0.3)
@@ -125,7 +125,7 @@ def mound(bumps, m, rough=0.012, salt=0, cell=0.022):
         for bx, by, rx, ry, h in bumps:
             q = 1 - ((x - bx) / rx) ** 2 - ((y - by) / ry) ** 2 + 0.16 * math.sin(x * 31 + s0) * math.sin(y * 27 + s0 * 2)
             if q > 0:
-                z = max(z, h * q ** 0.8) + 0.25 * min(z, h * q ** 0.8)
+                z = max(z, h * q ** 1.25) + 0.25 * min(z, h * q ** 1.25)
         return z
     x0, x1 = min(b[0] - b[2] * 1.15 for b in bumps), max(b[0] + b[2] * 1.15 for b in bumps)
     y0, y1 = min(b[1] - b[3] * 1.15 for b in bumps), max(b[1] + b[3] * 1.15 for b in bumps)

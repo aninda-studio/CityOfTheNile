@@ -210,6 +210,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.about.others.text': 'The game is built with the help of free software made by others:',
   'ui.about.others.preact':
     'Preact, which draws the menus and panels. Copyright (c) 2015-present Jason Miller. MIT licence.',
+  'ui.about.others.letters':
+    'Gentium Book, the letters in which all this is written, cut down to the signs the game needs and renamed as its licence asks. Copyright (c) 2003-2025 SIL Global. SIL Open Font Licence 1.1.',
   'ui.about.others.androidx':
     'AndroidX, in the Android app. Copyright The Android Open Source Project. Apache licence 2.0.',
   'ui.about.others.gradle':

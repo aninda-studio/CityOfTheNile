@@ -12,7 +12,8 @@
 //   node scripts/dev/life-diary.mjs --day 20                 start on this day of the year (the town lives up to it)
 //   node scripts/dev/life-diary.mjs --still                  the calendar stands still: always the same day of the year
 //   node scripts/dev/life-diary.mjs --check                  no diaries, only the search for absurdities
-//   node scripts/dev/life-diary.mjs --time                   how long a frame takes, with everybody in sight and with 350
+//   node scripts/dev/life-diary.mjs --time                   how long a look at the map takes in time of this thread; with
+//                                                            --pastures 9 there are so many more herds
 //
 // Bodies are stand-ins (src/life/stand-in.ts), so it says nothing about how anybody looks.
 import { dirname, resolve } from 'node:path';
@@ -32,7 +33,7 @@ const { module } = await runnerImport(resolve(ROOT, 'tests/unit/life/report.ts')
 const town = option('--town', 'm5');
 const seconds = Number(option('--seconds', 400));
 
-if (has('--time')) console.log(module.times(town, seconds));
+if (has('--time')) console.log(module.times(town, seconds, Number(option('--pastures', 0))));
 else {
   console.log(
     module.report({

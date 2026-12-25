@@ -11,8 +11,9 @@ from nile.weather import field
 
 custom('gypsumfloor', base='#cdbd9d', shade='#b5a17c', light='#ddd1b8', kind='stone', bump=0.3)
 custom('sandfill', base='#c9ae7e', shade='#ab8f61', light='#dac396', bump=0.8)
+custom('paveslab', base='#d0c09d', shade='#b5a27c', light='#e0d3b6', kind='stone', bump=0.7)
 custom('gravel', base='#b59c74', shade='#937a54', light='#cdb793', bump=1.0, grain=22)
-custom('chips', base='#d5c8aa', shade='#b3a27c', light='#eae1cb', bump=1.0, grain=30)
+custom('chips', base='#d2c19c', shade='#b09b71', light='#e6dabd', bump=1.0, grain=30)
 custom('rawbrick', base='#94795a', shade='#765d42', light='#ab8f6d', bricks=(0.068, 0.024, 0.0036, 0.62), bump=0.8)
 custom('cliff', base='#c4b18d', shade='#a48f6a', light='#d9caab', bump=1.0, grain=10)
 custom('cliffpale', base='#d0c09e', shade='#b3a07b', light='#e2d6bc', bump=0.9, grain=10)
@@ -32,6 +33,12 @@ def _wave(X, Y, size, salt=0):
     """Smooth chance over the ground, -1 to 1."""
     p = np.stack([np.ravel(X), np.ravel(Y), np.zeros(np.size(X))], axis=1)
     return field(p, size, 500 + salt).reshape(np.shape(X))
+
+
+def _sunk(x, y):
+    """A finger's width of open ground under something solid: with it the ground hides whatever dips below it, so that
+    heaps and slopes run out in a soft line instead of the steps of their net."""
+    dig([(x, y), (x + 0.02, y), (x, y + 0.02)])
 
 
 def _hole(x, y, w, d, deep, m='gravel', ragged=0.02, slope=0.05, ramp=None):
@@ -57,7 +64,7 @@ def _spoil(x, y, r, h, m='gravel', seed=1, squash=0.7, lumps=9):
     def cone(X, Y):
         t = np.hypot(X - x, (Y - y) / squash) / r + 0.16 * _wave(X, Y, 0.24, 70 + seed) + 0.05 * _wave(X, Y, 0.07, 71 + seed)
         return h * np.clip(1.02 - t, -0.2, 1) * np.clip(1.5 - 0.5 * t, 0, 2) * 0.9 + 0.012 * _wave(X, Y, 0.06, 72 + seed) * (t < 0.95)
-    terrain(x - r * 1.25, y - r * squash * 1.25, r * 2.5, r * squash * 2.5, cone, m, cell=0.02)
+    terrain(x - r * 1.25, y - r * squash * 1.25, r * 2.5, r * squash * 2.5, cone, m, cell=0.02, pit=True)
     c = rng(f'spoil{seed}')
     for i in range(lumps):
         a = c.uniform(0, math.tau)
@@ -315,6 +322,8 @@ def mastaba():
         _palace(k)
 
     dug = _grow(k, 0, 1)
+    if k > 2:
+        _sunk(B['x'] + 0.17, B['y'] + 0.15)
     if 0 < k <= 3:                  # what came out of the pit; it goes back into the body as fill
         left = 1 if k <= 2 else 1 - _grow(k, 2.2, 3.0) * 0.75
         _spoil(0.55, 1.05, 0.34 * (0.55 + 0.45 * dug) * left ** 0.4, 0.24 * dug ** 0.5 * left, 'gravel', 2, 0.95) if k <= 2 else None
@@ -420,7 +429,7 @@ def _course_wall(x, y, w, d, h, m, c, along='x', size=0.17, tall=0.095, uneven=0
 
 def _false_door(x, y, w, h):
     """A door of stone for the dead in a south face: jambs stepping back to a narrow slot, a slab over it, a lintel."""
-    box(x - w / 2, y - 0.02, w, 0.036, h, 'limeplain', bevel=0.005)
+    box(x - w / 2, y - 0.03, w, 0.046, h, 'limeplain', bevel=0.005)
     box(x - w * 0.30, y - 0.01, w * 0.60, 0.029, h * 0.60, 'limestone', z=0.01, bevel=0.002)
     box(x - w * 0.085, y - 0.01, w * 0.17, 0.034, h * 0.56, 'dark', z=0.01, bevel=0)
     rod((x - w * 0.10, y + 0.022, h * 0.54), (x + w * 0.10, y + 0.022, h * 0.54), 0.015, 'limeplain', n=10)
@@ -475,6 +484,7 @@ def mastaba_stone():
             else:
                 sledge(2.36, 2.06, 0.62, 0.26, None, face=-1)
     else:
+        _sunk(x + 0.13, y + 0.13)
         up = _grow(k, 2, 2.9)
         full = h * (0.25 + 0.75 * up) if k < 3 else h
         i0 = 0.09                   # the core stands this far inside the casing
@@ -493,7 +503,7 @@ def mastaba_stone():
                 for sx, sy, a in SHAFTS:
                     z = np.where(np.maximum(np.abs(X - sx), np.abs(Y - sy)) < a / 2, fill * 0.35, z)
                 return z
-            terrain(cx + 0.04, cy + 0.04, cw - 0.08, cd - 0.08, tipped, ('chips', 'gravel'), lambda X, Y, Z: _wave(X, Y, 0.4, 63) > 0.25, cell=0.025)
+            terrain(cx + 0.04, cy + 0.04, cw - 0.08, cd - 0.08, tipped, ('chips', 'gravel'), lambda X, Y, Z: _wave(X, Y, 0.4, 63) + 0.5 * _wave(X, Y, 0.06, 64) + 0.4 * _wave(X, Y, 0.13, 65) > 0.34, cell=0.025)
             for i in range(26):
                 px, py = c.uniform(cx + 0.2, cx + cw - 0.2), c.uniform(cy + 0.2, cy + cd - 0.2)
                 if any(max(abs(px - sx), abs(py - sy)) < a / 2 + 0.06 for sx, sy, a in SHAFTS):
@@ -529,17 +539,16 @@ def mastaba_stone():
                     while xx < x + w - lean - 0.06:
                         s = min(c.uniform(0.18, 0.42), x + w - lean - 0.03 - xx)
                         if not any(abs(xx + s / 2 - sx) < a / 2 + s / 2 - 0.02 and abs(yy + row / 2 - sy) < a / 2 + row / 2 - 0.02 for sx, sy, a in SHAFTS):
-                            box(xx + 0.004, yy + 0.004, s - 0.008, row - 0.008, 0.012 + c.uniform(0, 0.008), c.choice(('limerough', 'limerough', 'corestone', 'limeplain')), z=h, turn=c.uniform(-1.5, 1.5), bevel=0.006)
+                            box(xx + 0.004, yy + 0.004, s - 0.008, row - 0.008, 0.012 + c.uniform(0, 0.008), c.choice(('paveslab', 'paveslab', 'paveslab', 'limerough', 'limeplain')), z=h, turn=c.uniform(-1.5, 1.5), bevel=0.006)
                         xx += s
                     yy += row
                 for sx, sy, a in SHAFTS:
                     for q in ((sx - a / 2 - 0.05, sy - a / 2 - 0.05, a + 0.1, 0.05), (sx - a / 2 - 0.05, sy + a / 2, a + 0.1, 0.05), (sx - a / 2 - 0.05, sy - a / 2, 0.05, a), (sx + a / 2, sy - a / 2, 0.05, a)):
                         box(*q, 0.045, 'limeplain', z=h, bevel=0.006)
                     box(sx - a / 2, sy - a / 2, a, a, 0.008, 'gravel' if a < 0.25 else 'dark', z=h + (0.02 if a < 0.25 else 0), bevel=0)
-            _false_door(1.12, front - 0.006, 0.24, 0.36)
+            _false_door(1.12, front - 0.004, 0.32, 0.43)
             # the small chapel of whitewashed brick before the greater door
             walls(2.36, front - 0.02, 0.84, 0.44, 0.40, 'plaster', door=(0.16, 0.22, 0.33), windows=((0.56, 0.27),), beams=0)
-            court(1.98, front + 0.05, 0.42, 0.40, 0.13, 'plaster', thick=0.055, sides='w')
             with item():
                 box(1.04, front + 0.07, 0.17, 0.11, 0.05, 'limeplain', bevel=0.006)
                 loaf(1.09, front + 0.12, 0.05)
@@ -663,7 +672,7 @@ def _slope(k):
             tone = np.where((np.abs(X - 1.46 - 0.05 * np.sin(Y * 4)) < 0.18) & (Y > 1.95), 6, tone)
         return tone
     with stage.paving():
-        terrain(0, 0, 3, 3, height, ('cliff', 'cliffpale', 'cliffdark', 'scree', 'chips', 'cutface', 'sandfill'), which, cell=0.018)
+        terrain(0, 0, 3, 3, height, ('cliff', 'cliffpale', 'cliffdark', 'scree', 'chips', 'cutface', 'sandfill'), which, cell=0.018, pit=True)
     return height, (west, east, low)
 
 
@@ -711,6 +720,7 @@ def rock_tomb():
     k = stage_at()
     c = rng('rock')
     cut, bored, paint = _grow(k, 0, 1), _grow(k, 1, 2), _grow(k, 2, 3)
+    _sunk(1.5, 0.6)
     height, (west, east, low) = _slope(k)
     stage.door(1.46, 2.95)
     at = lambda x, y: float(height(np.array([x]), np.array([y]))[0])  # noqa: E731

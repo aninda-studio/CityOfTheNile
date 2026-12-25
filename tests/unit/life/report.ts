@@ -3,8 +3,9 @@
 // The text that scripts/dev/life-diary.mjs prints.
 import { dayOfYear } from '../../../src/core/calendar';
 import { stepDay } from '../../../src/core/sim';
+import { Feature, Terrain } from '../../../src/core/types';
 import type { TownLife } from '../../../src/life';
-import { lifeOf, openTown, type TestTown, type TownName, wholeMap } from './towns';
+import { lifeOf, openTown, setBuilding, type TestTown, type TownName, wholeMap } from './towns';
 import { watch } from './watch';
 
 export interface ReportWish {
@@ -69,19 +70,56 @@ export function report(wish: ReportWish): string {
   return out.join('\n');
 }
 
-/** Milliseconds of the average, the 99th of a hundred and the longest look at the map. */
-export function times(name: TownName, seconds: number): string {
-  const out: string[] = [];
-  for (const share of [1, 0.5]) {
-    const town = openTown(name);
+/** Pastures here and there on dry open ground, until so many beasts are in the town. */
+export function addHerds(town: TestTown, pastures: number): void {
+  const { map } = town.state;
+  const { w, h } = town.ctx.content.buildings.pasture;
+  let left = pastures;
+  for (let y = 2; y < map.h - h - 1 && left > 0; y += 2) {
+    for (let x = 2; x < map.w - w - 1 && left > 0; x += 2) {
+      let free = true;
+      for (let ty = y - 1; ty <= y + h && free; ty++) {
+        for (let tx = x - 1; tx <= x + w && free; tx++) {
+          const i = ty * map.w + tx;
+          free = map.bld[i] === 0 && map.terrain[i] !== Terrain.Water && map.feature[i] === Feature.None;
+        }
+      }
+      if (!free) continue;
+      setBuilding(town, 'pasture', x, y);
+      left--;
+      x += w + 6;
+    }
+  }
+}
+
+export interface Times {
+  beings: number;
+  beasts: number;
+  figures: number;
+  /** Milliseconds a frame: the average, that under which 99 of 100 lie, and the longest. */
+  mean: number;
+  most: number;
+  longest: number;
+}
+
+/**
+ * How long a look at the map takes when a town lives `seconds` with 60 looks a second. A busy machine breaks
+ * in on any measurement, so the very same life (it is the same every time) is lived several times over, and
+ * for each look the shortest time counts.
+ */
+export function timesOf(open: () => TestTown, seconds: number, share: number, rounds = 5): Times {
+  const looks = Math.round(seconds * 60);
+  const spent = new Float64Array(looks).fill(Number.POSITIVE_INFINITY);
+  const out: Times = { beings: 0, beasts: 0, figures: 0, mean: 0, most: 0, longest: 0 };
+  for (let round = 0; round < rounds; round++) {
+    const town = open();
     const life = lifeOf();
     const whole = wholeMap(town.state);
     const view = { ...whole, y1: whole.y1 * share };
     life.update(town.state, town.ctx, view, 0);
-    const spent: number[] = [];
-    let figures = 0;
     let owed = 0;
-    for (let t = 0; t < seconds; t += 1 / 60) {
+    let figures = 0;
+    for (let k = 0; k < looks; k++) {
       owed += 1 / 60;
       if (owed >= 0.9) {
         owed -= 0.9;
@@ -90,14 +128,33 @@ export function times(name: TownName, seconds: number): string {
       }
       const from = performance.now();
       life.update(town.state, town.ctx, view, 1 / 60);
-      spent.push(performance.now() - from);
+      spent[k] = Math.min(spent[k], performance.now() - from);
       figures += life.count;
     }
-    const mean = spent.reduce((a, b) => a + b, 0) / spent.length;
-    const sorted = [...spent].sort((a, b) => a - b);
+    const { beings } = life.town;
+    out.beings = beings.length;
+    out.beasts = beings.filter((b) => b.kind.set === 'beasts').length;
+    out.figures = Math.round(figures / looks);
+  }
+  const sorted = [...spent].sort((a, b) => a - b);
+  out.mean = sorted.reduce((a, b) => a + b, 0) / looks;
+  out.most = sorted[Math.floor(looks * 0.99)] as number;
+  out.longest = sorted[looks - 1] as number;
+  return out;
+}
+
+export function times(name: TownName, seconds: number, pastures = 0): string {
+  const out: string[] = [];
+  const open = (): TestTown => {
+    const town = openTown(name);
+    addHerds(town, pastures);
+    return town;
+  };
+  for (const share of [1, 0.6]) {
+    const t = timesOf(open, seconds, share);
     out.push(
-      `${name}: ${life.town.beings.length} beings, ${Math.round(figures / spent.length)} figures: mean ${mean.toFixed(3)} ms, ` +
-        `99 of 100 under ${(sorted[Math.floor(sorted.length * 0.99)] ?? 0).toFixed(2)} ms, longest ${(sorted[sorted.length - 1] ?? 0).toFixed(2)} ms`,
+      `${name}: ${t.beings} beings, ${t.beasts} of them beasts, ${t.figures} figures in sight: mean ${t.mean.toFixed(3)} ms, ` +
+        `99 of 100 under ${t.most.toFixed(2)} ms, longest ${t.longest.toFixed(2)} ms`,
     );
   }
   return out.join('\n');

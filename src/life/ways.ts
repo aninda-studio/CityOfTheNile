@@ -174,6 +174,11 @@ export class Ways {
     return i >= 0 && land.region !== 0 && this.table(land.by).region[i] === land.region;
   }
 
+  /** The state of the land by which a walker's ways are reckoned now; `Route.rev` is compared with it. */
+  revOf(by: WayOf): number {
+    return this.table(by).rev;
+  }
+
   /** Asks for a way. It is written into `route` during one of the next calls of `work`. */
   ask(route: Route, by: WayOf, x0: number, y0: number, x1: number, y1: number): void {
     if (route.state === 'asked') this.drop(route);
@@ -209,7 +214,7 @@ export class Ways {
       x = tx;
       y = ty;
     }
-    route.rev = this.land.rev;
+    route.rev = this.table(route.by).rev;
     return true;
   }
 
@@ -234,7 +239,7 @@ export class Ways {
         this.begin(next);
       }
       // The land has changed under the search: once more from the start.
-      if (this.now && (this.searchedRev !== this.land.rev || this.searched !== this.table(this.now.by))) {
+      if (this.now && (this.searchedRev !== this.table(this.now.by).rev || this.searched !== this.table(this.now.by))) {
         this.begin(this.now);
       }
       left = this.search(left);
@@ -245,18 +250,29 @@ export class Ways {
 
   private table(by: WayOf): Table {
     const { land } = this;
-    let t = this.tables.get(by);
-    if (t && t.rev === land.rev && t.extra === this.closedRev) return t;
+    const t = this.tables.get(by);
     const n = land.w * land.h;
-    if (!t || t.cost.length !== n) {
-      t = { rev: -1, extra: -1, cost: new Uint8Array(n), region: new Uint16Array(n) };
-      this.tables.set(by, t);
-    }
+    if (t && t.cost.length === n) return t;
+    const fresh: Table = { rev: -1, extra: -1, cost: new Uint8Array(n), region: new Uint16Array(n) };
+    this.tables.set(by, fresh);
+    this.renew(fresh, by);
+    return fresh;
+  }
+
+  private renew(t: Table, by: WayOf): void {
     this.price(t.cost, by);
     this.divide(t);
-    t.rev = land.rev;
+    t.rev = this.land.rev;
     t.extra = this.closedRev;
-    return t;
+  }
+
+  /** Brings the tables up to the present state of the land: one at each look, or all when something was built. */
+  refresh(all: boolean): void {
+    for (const [by, t] of this.tables) {
+      if (t.rev === this.land.rev && t.extra === this.closedRev) continue;
+      this.renew(t, by);
+      if (!all) return;
+    }
   }
 
   private price(cost: Uint8Array, by: WayOf): void {
@@ -319,7 +335,7 @@ export class Ways {
   private finish(route: Route, whole: boolean): void {
     route.state = 'ready';
     route.whole = whole;
-    route.rev = this.land.rev;
+    route.rev = this.table(route.by).rev;
     route.at = 0;
     this.tally.found++;
     if (!whole) this.tally.short++;
@@ -336,7 +352,7 @@ export class Ways {
     }
     this.stamp++;
     this.searched = t;
-    this.searchedRev = this.land.rev;
+    this.searchedRev = t.rev;
     this.head.fill(-1);
     this.entries = 0;
     this.live = 0;

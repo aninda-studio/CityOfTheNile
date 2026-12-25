@@ -162,7 +162,7 @@ def _write(have):
         reach, colours = REACH[group], []
         points, indices, poses = [], [], []
         np_, ni, nt = 0, 0, 0
-        rigs, models = {}, {}
+        rigs, models, seen = {}, {}, {}
         for name in sorted(s['rigs']):
             bones = list(s['rigs'][name])
             acts = {}
@@ -171,9 +171,12 @@ def _write(have):
                 moves = np.asarray(a['moves'], '<f2')
                 if moves.shape[1:] != (len(bones), 2, 4):
                     raise ValueError(f'{group} {key}: made for {moves.shape[1]} bones, the skeleton has {len(bones)}; run: figures.py make {name}')
-                acts[key.split(':')[1]] = [nt, len(moves), round(float(a['stride']), 4), int(a['ms']), int(a['once'])]
-                poses.append(moves.tobytes())
-                nt += moves.size // 4
+                raw = moves.tobytes()
+                if raw not in seen:                             # an act under a second name takes no room
+                    seen[raw] = nt
+                    poses.append(raw)
+                    nt += moves.size // 4
+                acts[key.split(':')[1]] = [seen[raw], len(moves), _short(a['stride']), int(a['ms']), int(a['once'])]
             if 'stand' not in acts and any(m['rig'] == name for m in s['models'].values()):
                 raise ValueError(f'{group}: the skeleton {name} has no act "stand"')
             rigs[name] = {'bones': bones, 'acts': acts}
@@ -192,7 +195,7 @@ def _write(have):
                 points.append(p.tobytes())
                 indices.append(i.tobytes())
                 np_, ni = np_ + len(p), ni + len(i)
-            entry['box'] = [round(float(v), 4) for v in m['box']]
+            entry['box'] = [_short(v) for v in m['box']]
             models[name] = entry
         raw = b''.join(points)
         at_i = len(raw)
@@ -208,6 +211,12 @@ def _write(have):
             'colours': colours, 'rigs': rigs, 'models': models}
     _put(LIST, tidy(listing).encode())
     return sizes
+
+
+def _short(v):
+    """A number of the list: four places are a twentieth of a millimetre."""
+    v = round(float(v), 4)
+    return int(v) if v == int(v) else v
 
 
 def _put(path, raw):
@@ -233,6 +242,75 @@ def _check(who, p, i, bones):
     size = np.linalg.norm(p['normal'].astype(float), axis=1) / 127
     if np.abs(size - 1).max() > 0.02:
         raise ValueError(f'{who}: a normal is not of length one ({size.min():.2f} to {size.max():.2f})')
+
+
+ROOM = 3_000_000         # bytes for all four files
+MOST = {'people': 700, 'beasts': 700, 'boats': 2500, 'things': 2500}
+
+
+def check(rigs):
+    """Reads the files as the game does and looks for whatever would be seen as a fault. `rigs`: the skeletons the modules know,
+    {(set, name): Rig}. Gives (faults, remarks)."""
+    from . import pose
+    faults, remarks, whole = [], [], 0
+    with open(LIST, encoding='utf-8') as f:
+        raw = f.read()
+    listing = json.loads(raw)
+    if raw != tidy(listing):
+        faults.append('src/art/live.json is not laid out as the formatter wants it')
+    for group, s in listing['sets'].items():
+        with open(os.path.join(ROOT, 'public', s['file']), 'rb') as f:
+            data = f.read()
+        whole += len(data)
+        if hashlib.sha1(data).hexdigest()[:8] != s['mark']:
+            faults.append(f'{group}: the mark in the list is not that of the file')
+    for group, have in read().items():
+        for name, m in have['models'].items():
+            for level in ('near', 'far'):
+                mesh = m[level]
+                if mesh is None:
+                    continue
+                who = f'{group} {name} {level}'
+                if not np.isfinite(mesh.place).all() or np.abs(np.linalg.norm(mesh.normal, axis=1) - 1).max() > 0.02:
+                    faults.append(f'{who}: a point or a normal is wrong')
+                if mesh.tris.max() >= len(mesh.place) or mesh.bones.max() >= len(have['rigs'][m['rig']]):
+                    faults.append(f'{who}: an index is out of range')
+                if len(mesh.tris) > MOST[group]:
+                    faults.append(f'{who}: {len(mesh.tris)} triangles, {MOST[group]} are allowed')
+                p = mesh.place[mesh.tris]
+                area = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
+                if (area < 1e-9).any():
+                    remarks.append(f'{who}: {int((area < 1e-9).sum())} triangles without any breadth')
+                if len(mesh.tris) > 260 and level == 'far':
+                    remarks.append(f'{who}: {len(mesh.tris)} triangles are many for a far body')
+        for key, a in have['acts'].items():
+            who, rows = f'{group} {key}', a['moves'].astype(float)
+            if not np.isfinite(rows).all():
+                faults.append(f'{who}: a pose is not a number')
+                continue
+            if np.abs(np.linalg.norm(rows[:, :, 1], axis=-1) - 1).max() > 0.004:
+                faults.append(f'{who}: a turning is not of length one')
+            after = rows[1:] if a['once'] else np.roll(rows, -1, 0)
+            turn = (rows[:len(after), :, 1] * after[:, :, 1]).sum(-1)
+            if (turn < 0).any():
+                faults.append(f'{who}: a turning changes its sign between two moments')
+            elif turn.size and turn.min() < 0.80:
+                remarks.append(f'{who}: a bone turns {2 * np.degrees(np.arccos(turn.min())):.0f} degrees between two moments')
+            if bool(a['stride']) == bool(a['ms']):
+                faults.append(f'{who}: an act has either a stride or a time')
+            rig = rigs.get((group, key.split(':')[0]))
+            if rig is None:
+                remarks.append(f'{who}: no module knows this skeleton any more')
+            else:
+                gone, where = pose.slide(rig, a, rows)
+                if gone > 0.01 * rig.height:
+                    faults.append(f'{who}: a planted foot slips by {gone / rig.height:.3f} of the height ({where})')
+        for name in have['rigs']:
+            if f'{name}:stand' not in have['acts']:
+                faults.append(f'{group} {name}: there is no act "stand"')
+    if whole > ROOM:
+        faults.append(f'the files together have {whole} bytes, {ROOM} are allowed')
+    return faults, remarks
 
 
 # ---------------------------------------------------------------- the list as the repository's formatter writes it
