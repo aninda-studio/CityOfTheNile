@@ -40,9 +40,14 @@ function noHands(): PerCategory {
 
 // ---------------------------------------------------------------- who asks for what
 
-/** People fit and free to work today: about half of those living in homes, less those away. */
+/**
+ * People fit and free to work today: about half of everyone in the town, less those away. People whose
+ * home is gone count too, for as long as they wait for a new one: after a flood that took every home
+ * there is nobody else to build, and a town whose people may not lift a brick for themselves is lost
+ * whatever the player does.
+ */
 export function workersToday(s: GameState): number {
-  return Math.max(0, Math.floor(s.people * K.workerShare) - workersAway(s));
+  return Math.max(0, Math.floor((s.people + s.homeless) * K.workerShare) - workersAway(s));
 }
 
 /**

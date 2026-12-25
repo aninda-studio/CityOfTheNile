@@ -69,7 +69,8 @@ export const MONUMENTS: Partial<Record<BuildingId, MonumentDef>> = {
       { key: 'platform', materials: { mudbrick: 1500 }, work: 6000 },
       { key: 'court', materials: { limestone: 700 }, work: 8000 },
       { key: 'obelisk', materials: { limestone: 800, granite: 40 }, work: 12000 },
-      { key: 'altar', materials: { limestone: 100, gold: 2 }, work: 4000 },
+      // Masonry like the rest: the research records no metal on the altar or the obelisk.
+      { key: 'altar', materials: { limestone: 100 }, work: 4000 },
     ],
   },
   greatTemple: {

@@ -193,9 +193,9 @@ export const M5_GIZA: MissionDef = {
     {
       // Merer's crew of about 40 carried white limestone from Tura to the pyramid, two or three
       // round trips every ten days (document 7, section 3.2). The boats come late in the work, as
-      // the casing stone probably did, so they wait for the discovery. That is the game's device and
-      // the history card says so: large ships were not new (the annals of Sneferu record one of 100
-      // cubits; document 2, section 8).
+      // the casing stone probably did, so they wait for the casing stage (designer's ruling 10) and
+      // for the discovery. The discovery is the game's device and the history card says so: large ships
+      // were not new (the annals of Sneferu record one of 100 cubits; document 2, section 8).
       id: 'm5.tura',
       days: 20,
       workers: 40,
@@ -204,6 +204,7 @@ export const M5_GIZA: MissionDef = {
       returns: { limestone: 450 },
       risk: 0.1,
       needsDiscovery: 'plankBoats',
+      needsStage: { b: 'pyramid', stage: 'casing' },
     },
     {
       // Granite for the king's chamber came by barge from the far south, over 900 km (document 7).

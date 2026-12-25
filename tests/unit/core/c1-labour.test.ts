@@ -41,7 +41,7 @@ function dampFields(l: Land, tiles: number, y = 20): void {
 }
 
 describe('labour: the pool of workers', () => {
-  it('is half the people living in homes, rounded down', () => {
+  it('is half the people of the town, rounded down', () => {
     const l = land(flatMap(20, 12, 30, Terrain.Sand));
     addHome(l, 0, 0, 7);
     addHome(l, 4, 0, 4);
@@ -49,6 +49,13 @@ describe('labour: the pool of workers', () => {
     updateLabour(l.s, l.ctx);
     expect(l.s.labour.workers).toBe(5);
     expect(l.s.labour.free).toBe(5);
+  });
+
+  it('counts the people who have lost their home and wait for another', () => {
+    const l = land(flatMap(20, 12, 30, Terrain.Sand));
+    addHome(l, 0, 0, 7);
+    l.s.homeless = 4;
+    expect(workersToday(l.s)).toBe(5);
   });
 
   it('leaves out the workers away on an expedition', () => {

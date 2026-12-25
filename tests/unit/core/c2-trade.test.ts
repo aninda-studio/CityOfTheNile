@@ -58,13 +58,25 @@ const PUNT: ExpeditionDef = {
   needsDiscovery: 'plankBoats',
 };
 
+/** The boats that bring a tomb's bricks: they are not sent before its builders come to its walls. */
+const TURA: ExpeditionDef = {
+  id: 'tura',
+  days: 20,
+  workers: 10,
+  rations: 10,
+  cost: {},
+  returns: { mudbrick: 200 },
+  risk: 0,
+  needsStage: { b: 'mastaba', stage: 'superstructure' },
+};
+
 interface Port extends World {
   dock: Building;
 }
 
 /** A settlement with a working dock, roomy stores and the two partners. */
 function port(): Port {
-  const w = world({ partners: [ABU, COAST], expeditions: [SINAI, PUNT] });
+  const w = world({ partners: [ABU, COAST], expeditions: [SINAI, PUNT, TURA] });
   w.s.capacity = { food: 100000, goods: 100000, bulk: 100000 };
   return { ...w, dock: add(w, 'dock', 0, 0) };
 }
@@ -337,6 +349,29 @@ describe('expeditions: setting out', () => {
     w.s.stock.rations = 100;
     w.s.stock.wood = 9;
     expect(checkExpedition(w.s, w.ctx, 'sinai').why).toBe('noGoods');
+  });
+
+  it('waits for the stage of the great work that it serves', () => {
+    const w = ready();
+    const why = (): string => checkExpedition(w.s, w.ctx, 'tura').why;
+    // No such work has been begun, and another one does not count.
+    expect(why()).toBe('needsStage');
+    add(w, 'whiteWalls', 30, 0, { built: 0, stage: 3 });
+    expect(why()).toBe('needsStage');
+    const tomb = add(w, 'mastaba', 20, 0, { built: 0, stage: 0 });
+    expect(why()).toBe('needsStage');
+    expect(startExpedition(w.s, w.ctx, 'tura').ok).toBe(false);
+    tomb.stage = 1;
+    expect(why()).toBe('needsStage');
+    // The stage itself opens the way, and so do those after it and the finished work.
+    for (const [stage, built] of [
+      [2, 0.6],
+      [3, 0.9],
+      [3, 1],
+    ]) {
+      Object.assign(tomb, { stage, built });
+      expect(why()).toBe('ok');
+    }
   });
 
   it('counts hands at the great works as free to go', () => {

@@ -177,9 +177,9 @@ export const TEXT: Record<string, string> = {
   'card.boundary.o2': 'Split the strip between them',
   'card.boundary.o3': 'Farm the strip for the common stores',
 
-  'card.copperTrader.title': 'Copper for grain',
+  'card.copperTrader.title': 'Linen for grain',
   'card.copperTrader.text':
-    'A trader in the service of a great household has tied up at the bank. He has copper to exchange and wants grain for it.',
+    'A trader in the service of a temple has tied up at the bank. He offers its spare linen and wants grain for it.',
   'card.copperTrader.o1': 'Pay in grain',
   'card.copperTrader.o2': 'Pay from your trade credit',
   'card.copperTrader.o3': 'Send him on his way',

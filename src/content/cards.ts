@@ -37,14 +37,18 @@ export const COMMON_CARDS: readonly CardDef[] = [
     ],
   },
   {
-    // A trader in the service of a great household has copper to exchange and wants grain for it.
+    // A trader in the service of a temple has its spare linen to exchange and wants grain for it. The
+    // research attests such traders only in the service of a temple or a great household, exchanging
+    // its surplus, textiles among it (egypt/05, section 1.5). Copper comes only by expedition, so the
+    // card gives none; its id is older than that ruling and stays because saved games hold it. It
+    // needs a scribes' office, which no mission before the first kings has: there, no trader comes.
     id: 'copperTrader',
     chance: 0.2,
     minYear: 2,
-    needsBuilding: 'coppersmith',
+    needsBuilding: 'scribes',
     options: [
-      option('copperTrader', 1, { cost: { grain: 60 }, goods: { copper: 8 } }),
-      option('copperTrader', 2, { deben: -70, goods: { copper: 8 } }),
+      option('copperTrader', 1, { cost: { grain: 60 }, goods: { linen: 14 } }),
+      option('copperTrader', 2, { deben: -70, goods: { linen: 14 } }),
       option('copperTrader', 3),
     ],
   },

@@ -467,6 +467,11 @@ export interface ExpeditionDef {
   /** Chance 0..1 of a poor return (half the goods) at standard difficulty. */
   risk: number;
   needsDiscovery?: DiscoveryId;
+  /**
+   * A great work and the stage of it (by key) that must have been reached before this journey can set
+   * out: the boats that bring a pyramid's casing are not sent while its lower courses are laid.
+   */
+  needsStage?: { b: BuildingId; stage: string };
 }
 
 export interface RequestDef {
@@ -895,6 +900,7 @@ export type Why =
   | 'notAllowed'
   | 'needsDiscovery'
   | 'needsRank'
+  | 'needsStage'
   | 'unique'
   | 'underWater'
   | 'noPoints'

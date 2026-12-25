@@ -12,7 +12,15 @@ import { goodsList, logEvent } from './events';
 import { knows } from './knowledge';
 import { productivity } from './maat';
 import { reachFactor, reachOfBuilding } from './pathing';
-import type { Building, GameState, GoodId, MonumentDef, MonumentStageDef, SimContext } from './types';
+import type {
+  Building,
+  BuildingId,
+  GameState,
+  GoodId,
+  MonumentDef,
+  MonumentStageDef,
+  SimContext,
+} from './types';
 
 /** Rounding slack: a stage is not held up by the last billionth of a block or a labour-day. */
 const EPS = 1e-9;
@@ -63,6 +71,13 @@ export function crewsToday(s: GameState, ctx: SimContext): number[] {
 /** The stage being built, or undefined once the last has ended. */
 export function stageOf(ctx: SimContext, b: Building): MonumentStageDef | undefined {
   return monumentOf(ctx, b)?.stages[b.stage ?? 0];
+}
+
+/** True once a great work of this kind stands finished, or its builders have come to the stage named. */
+export function stageReached(s: GameState, ctx: SimContext, type: BuildingId, stage: string): boolean {
+  const at = ctx.content.monuments[type]?.stages.findIndex((x) => x.key === stage) ?? -1;
+  if (at < 0) return false;
+  return s.buildings.some((b) => b.type === type && (b.built >= 1 || (b.stage ?? 0) >= at));
 }
 
 /** Units of a material still to be brought to the site for the present stage. */

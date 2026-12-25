@@ -146,6 +146,7 @@ export const TEXT: Record<string, string> = {
   'why.notAllowed': 'That is not possible here.',
   'why.needsDiscovery': 'You need a discovery first. Look in the knowledge panel.',
   'why.needsRank': 'The settlement must grow in standing first.',
+  'why.needsStage': 'The great work must come further first. This journey serves one of its later stages.',
   'why.unique': 'You can have only one of these.',
   'why.underWater': 'The ground is under water. Wait for the flood to fall.',
   'why.noPoints': 'Not enough knowledge yet.',

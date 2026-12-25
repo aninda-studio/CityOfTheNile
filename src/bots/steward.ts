@@ -48,6 +48,7 @@ import {
   worksAskedFor,
 } from './duties';
 import { cutToHollow, digCanal, dikeLowBuildings, fieldsOf, layStreets, markFields } from './groundwork';
+import { Recovery } from './recovery';
 import { CAREFUL, type Deeds, noDeeds, Sight, type StewardOptions } from './sight';
 import {
   type Bearings,
@@ -153,6 +154,7 @@ const DOCK_FROM_PEOPLE = 60;
 /** Days before the steward looks again for a spot for a building it found none for. */
 const LOOK_AGAIN_AFTER = 15;
 const LOOK_AGAIN_AT_MOST = 120;
+const LOOK_AGAIN_IN_RUINS = 3;
 /** Days between readings of the cards of homes and workplaces. */
 const READ_CARDS_EVERY = 5;
 /** Days between looks at the fields. */
@@ -166,6 +168,10 @@ const ROOM_TO_GROW = 60;
 const FIRST_CREW = 20;
 /** The share of its workers a town can spare for the crews of its great works while the fields lie under water. */
 const CREW_SHARE = 0.7;
+/** People that a new home holds, and homes built side by side: in ordinary times, and after a disaster. */
+const PEOPLE_IN_A_HUT = 5;
+const HOMES_AT_ONCE = 2;
+const HOMES_AT_ONCE_AFTER_A_FLOOD = 12;
 /** Free places in homes at which no more homes are begun. */
 const ROOM_ENOUGH = 10;
 /**
@@ -242,6 +248,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   let lookedInVain: Partial<Record<BuildingId, number>> = {};
   let buildingsYesterday = 0;
   const siteSeen = new Map<number, number>();
+  const recovery = new Recovery();
+  /** True today if the town is making good the loss of a good part of its people. */
+  let rebuilding = false;
   /** Materials that a want higher up the list is waiting for today. */
   let saving = new Set<GoodId>();
   let placedToday = false;
@@ -453,6 +462,15 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   }
 
   /**
+   * Homes for people the flood has put out of doors: where homes always go or, while the river still
+   * stands over the streets, on any dry ground with water near it. They wait only thirty days.
+   */
+  const forShelter = (): Where[] => [
+    ...forHome(true),
+    { near: hub(), within: 44, dry: opt.safeHeight, water: true, far: true, ok: onTownBank },
+  ];
+
+  /**
    * Homes where no market can be built: on the town's bank, clear of the water's edge, and within
    * reach of a granary or the town centre if `fed` is set, since nothing else hands them food.
    */
@@ -593,7 +611,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     if (see.day < (lookAgain[type] ?? 0)) return 'no place found lately';
     const going = see.all(type).filter((b) => b.built < 1).length;
     // One site of a kind at a time, so that a shortage of builders shows in one place; homes in pairs.
-    if (going >= (type === 'house' ? 2 : 1)) return 'one is going up';
+    if (going >= (type === 'house' ? homesAtOnce() : 1)) return 'one is going up';
     if (want.urgent) return '';
     // The labour panel shows that a new workplace would stand empty: a sensible player waits for more people.
     const unstaffed = see.def(type).jobs > see.hud.freeWorkers && see.shortOfHands();
@@ -617,7 +635,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     deeds.noSpot[want.type] = (deeds.noSpot[want.type] ?? 0) + 1;
     const inVain = (lookedInVain[want.type] ?? 0) + 1;
     lookedInVain[want.type] = inVain;
-    lookAgain[want.type] = see.day + Math.min(LOOK_AGAIN_AT_MOST, LOOK_AGAIN_AFTER * inVain);
+    // In a ruined town the ground changes from day to day: the river falls, and wreckage is cleared.
+    const wait = rebuilding ? LOOK_AGAIN_IN_RUINS : Math.min(LOOK_AGAIN_AT_MOST, LOOK_AGAIN_AFTER * inVain);
+    lookAgain[want.type] = see.day + wait;
     return want.otherwise?.() ?? false;
   }
 
@@ -763,8 +783,22 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
 
   // ---- how many of each
 
+  /** People with no roof, now or once the sites in hand are finished. */
+  function peopleOutside(): number {
+    const goingUp = see.all('house').filter((b) => b.built < 1).length;
+    return see.s.homeless - see.hud.housingRoom - goingUp * PEOPLE_IN_A_HUT;
+  }
+
+  /** Homes the builders have in hand together: a pair, or as many as a ruined town has people to house. */
+  function homesAtOnce(): number {
+    return rebuilding ? HOMES_AT_ONCE_AFTER_A_FLOOD : HOMES_AT_ONCE;
+  }
+
   function homesWanted(): number {
     const homes = see.count('house');
+    // After a disaster they are here and eating already: homes for them come before every sum. (Not so
+    // when a home that fell back a rank has turned a few out: the town is as large as it can feed.)
+    if (rebuilding && peopleOutside() > 0) return homes + 1;
     if (see.hud.housingRoom >= ROOM_ENOUGH) return homes;
     const limit = opt.peopleAimedAt > 0 ? opt.peopleAimedAt : Number.POSITIVE_INFINITY;
     if (opt.homesFirst) return placesInHomes() < limit ? homes + 1 : homes;
@@ -952,7 +986,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
    * bakeries have caught up: a crew that is not paid works at half speed and ma'at pays for it.
    */
   function tendGreatWorks(): void {
-    const hungry = !opt.homesFirst && see.hud.foodDays < FOOD_SHORT_DAYS;
+    const hungry = rebuilding || (!opt.homesFirst && see.hud.foodDays < FOOD_SHORT_DAYS);
     for (const b of worksUnderWay()) {
       const unpaid = see.hasAlert('unpaidRations') && opt.callUp !== 'always';
       if (!b.paused && (unpaid || hungry)) see.send({ t: 'pause', id: b.id, paused: true });
@@ -967,8 +1001,16 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return see.hasAlert('hunger') || see.hasAlert('lowFood') || see.hud.foodDays < FOOD_SHORT_DAYS;
   }
 
-  /** What cannot wait: food when the stores run out, water where homes have none. */
+  /** What cannot wait: homes for a ruined town, food when the stores run out, water where homes have none. */
   function pressingWants(list: Want[]): void {
+    if (rebuilding && see.count('house') < homesWanted()) {
+      list.push({
+        type: 'house',
+        where: forShelter,
+        urgent: see.canPay('house'),
+        otherwise: roomForMoreHomes,
+      });
+    }
     if (foodIsShort() && see.hud.people > 0 && see.count('fishery') <= fisheriesWanted()) {
       list.push({ type: 'fishery', where: onBank, urgent: !see.siteOf('fishery') });
     }
@@ -1262,9 +1304,11 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     holdFestival(see);
     learn(see);
     setCallUp(see);
-    orderWork(see, fieldsAt(CropStage.Ripe));
+    rebuilding = recovery.underWay(see);
+    orderWork(see, fieldsAt(CropStage.Ripe), rebuilding);
     tendGreatWorks();
-    mindWorkplaces(see, worksUnderWay().length > 0, worksStillNeed);
+    recovery.minding(see, rebuilding);
+    mindWorkplaces(see, worksUnderWay().length > 0, worksStillNeed, (id) => recovery.keepsShut(id));
     trade(see);
     sendExpeditions(see, lacksFromAfar);
     groundwork();

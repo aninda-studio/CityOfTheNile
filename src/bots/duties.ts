@@ -376,6 +376,7 @@ export function mindWorkplaces(
   see: Sight,
   greatWorkUnderWay: boolean,
   keptForWorks: (good: GoodId) => number = () => 0,
+  keptShut: (id: number) => boolean = () => false,
 ): void {
   const hungry = see.hud.foodDays < NO_BAKING_BELOW_DAYS;
   // Bricks and reeds are quick to make and fill a small store to the roof; then the woodcutter has
@@ -386,7 +387,7 @@ export function mindWorkplaces(
     const kept = inputs.some((input) => keptForWorks(input) > 0 && see.stock[input] <= keptForWorks(input));
     const crowding = woodShutOut && CROWD_OUT_WOOD.includes(type) && see.stock[good] > ENOUGH_FOR_NOW;
     for (const b of see.all(type)) {
-      if (b.built < 1) continue;
+      if (b.built < 1 || keptShut(b.id)) continue;
       const rest = kept || crowding || see.stock[good] > most || (type === 'bakery' && hungry);
       const wake = !kept && !crowding && see.stock[good] < most / 2 && !(type === 'bakery' && hungry);
       if (!b.paused && rest) see.send({ t: 'pause', id: b.id, paused: true });
@@ -411,15 +412,18 @@ export function setCallUp(see: Sight): void {
 
 const USUAL_ORDER: readonly LabourCategory[] = ['services', 'food', 'building', 'crafts', 'works'];
 const HARVEST_ORDER: readonly LabourCategory[] = ['food', 'services', 'building', 'crafts', 'works'];
+const REBUILDING_ORDER: readonly LabourCategory[] = ['building', 'services', 'food', 'crafts', 'works'];
 
 /**
  * Puts the harvest before everything else while more ripe crop stands than a week's reaping, and
  * goes back to the usual order when it is in. Grain left standing for a month begins to waste, and a
- * town with a party of quarrymen away can lose a third of its year's bread that way.
+ * town with a party of quarrymen away can lose a third of its year's bread that way. A town that is
+ * `rebuilding` after a disaster puts its builders first: each new home brings hands for all the rest.
  */
-export function orderWork(see: Sight, ripeFields: number): void {
+export function orderWork(see: Sight, ripeFields: number, rebuilding = false): void {
   const reapedInAWeek = (see.hud.workers * K.fieldsShareMax * 7) / K.harvestWork;
-  const order = ripeFields > reapedInAWeek ? HARVEST_ORDER : USUAL_ORDER;
+  const usual = ripeFields > reapedInAWeek ? HARVEST_ORDER : USUAL_ORDER;
+  const order = rebuilding ? REBUILDING_ORDER : usual;
   const rank = see.s.labour.priority;
   if (order.some((cat, i) => rank[cat] !== i + 1)) see.send({ t: 'priority', order: [...order] });
 }

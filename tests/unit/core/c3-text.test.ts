@@ -46,6 +46,7 @@ const WHYS = namesOf<Why>({
   notAllowed: true,
   needsDiscovery: true,
   needsRank: true,
+  needsStage: true,
   unique: true,
   underWater: true,
   noPoints: true,

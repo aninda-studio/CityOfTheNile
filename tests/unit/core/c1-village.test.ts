@@ -799,6 +799,7 @@ describe('the English text for the land, the town and play', () => {
       notAllowed: true,
       needsDiscovery: true,
       needsRank: true,
+      needsStage: true,
       unique: true,
       underWater: true,
       noPoints: true,

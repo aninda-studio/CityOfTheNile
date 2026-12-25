@@ -90,7 +90,7 @@ Add `mounds` rises inside the basin (soil, 19 to 21 cubits, 3 to 5 tiles across)
 
 ### 5.4 Labour (`labour.ts`)
 
-- `workers = floor(people * K.workerShare)` minus workers away on expeditions.
+- `workers = floor((people + homeless) * K.workerShare)` minus workers away on expeditions. People whose home is gone work while they wait for a new one: after a flood that took every home, they are the only ones who can build.
 - Demand by category. **food**: the fields (below) plus the jobs of finished, switched-on food workplaces. **services**, **crafts**: the jobs of their finished, switched-on workplaces; a workplace whose inputs are not in store asks for none. **building**: for each unfinished site `min(K.siteCrewMax, ceil(workLeft * K.siteCrewPerWork))`, plus `min(60, planTiles * K.earthCrewPerTile)`, plus 2 for each damaged building. **works**: `maxWorkers` of each great work under way that has work today (see 5.8).
 - Fields ask for `ceil(sowable * sowWork / 15 + ripe * K.harvestWork / 15 + growing * K.careWork)` hands, but never more than `K.fieldsShareMax` (0.5) of the workers, where `sowWork` is `K.sowWork`, times `K.oxPloughSowFactor` if `oxPlough` is known and a pasture stands.
 - A finished workplace that asked for hands, got fewer and stood idle counts the day in `Building.idleDays`; the count goes as soon as it is staffed or asks for nobody.
@@ -181,7 +181,7 @@ Target = `clamp(50 + sum of parts, 0, 100)`; the value moves `K.maatDrift` a day
 ### 5.12 Trade and expeditions (`trade.ts`)
 
 - A partner visits every `every` days once a dock is active (and its discovery, if any, is known). On a visit, with a budget of `capacity` deben (times 1.5 with `plankBoats`): first sell, for each export order the partner buys, everything above the level to keep, at `value * multiplier` (10% better with `weights`); then buy, for each import order the partner sells, up to the yearly amount, as far as deben, budget and store room allow (10% cheaper with `weights`). Log a summary. Order counters reset at new year.
-- An expedition needs the office, the discovery if any, free workers, the rations and the materials. Its workers are away until it returns. Its outcome is fixed when it sets out: poor (half) with probability `risk * K.diffFloodSpread[d]`, else full. On return the goods are added and it is logged.
+- An expedition needs the office, the discovery if any, the stage of a great work that it serves if any (`needsStage`), free workers, the rations and the materials. Its workers are away until it returns. Its outcome is fixed when it sets out: poor (half) with probability `risk * K.diffFloodSpread[d]`, else full. On return the goods are added and it is logged.
 
 ### 5.13 Events (`events.ts`)
 

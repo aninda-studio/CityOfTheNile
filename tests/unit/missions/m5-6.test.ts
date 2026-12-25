@@ -196,8 +196,11 @@ describe('mission 5: what is new at Giza', () => {
     expect(chamber?.materials.granite ?? 0).toBeGreaterThan(0);
   });
 
-  test('the boat crews come late in the work: they wait for a discovery', () => {
+  test('the boat crews come late in the work: they wait for the casing stones and for a discovery', () => {
     const tura = M5_GIZA.expeditions.find((journey) => journey.id === 'm5.tura');
+    // The designer's ruling 10: the boats bring stone for the casing, the last stage of the work.
+    expect(tura?.needsStage).toEqual({ b: 'pyramid', stage: 'casing' });
+    expect(CONTENT.monuments.pyramid?.stages.at(-1)?.key).toBe('casing');
     expect(tura?.needsDiscovery).toBe('plankBoats');
     expect(M5_GIZA.start.known).not.toContain('plankBoats');
     expect(M5_GIZA.allowed.discoveries).toContain('plankBoats');

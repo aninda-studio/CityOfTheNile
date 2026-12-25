@@ -10,6 +10,7 @@ import { DIFF_INDEX, K } from './constants';
 import { addStock, hasGoods, madeFoodRoom, storeUsed, takeGoods, takeStock } from './economy';
 import { giveGoods, goodsList, logEvent, no, yes } from './events';
 import { knows } from './knowledge';
+import { stageReached } from './monuments';
 import { rand } from './rng';
 import type {
   Command,
@@ -246,6 +247,8 @@ export function checkExpedition(s: GameState, ctx: SimContext, dest: string): Ve
   if (!def) return no('unknown');
   if (!hasOffice(s)) return no('noOffice');
   if (def.needsDiscovery !== undefined && !knows(s, def.needsDiscovery)) return no('needsDiscovery');
+  if (def.needsStage && !stageReached(s, ctx, def.needsStage.b, def.needsStage.stage))
+    return no('needsStage');
   if (expeditionAway(s, dest)) return no('busy');
   if (handsForExpedition(s) + EPS < def.workers) return no('busy');
   if (!hasGoods(s, { ...def.cost, rations: def.rations + (def.cost.rations ?? 0) })) return no('noGoods');
