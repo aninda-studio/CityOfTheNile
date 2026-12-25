@@ -235,7 +235,7 @@ export function sinking(me: Being, land: Land): number {
   const depth = land.depthAt(me.x, me.y);
   if (depth <= me.kind.wades) return depth;
   const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.size;
-  return Math.min(depth, height * 0.74);
+  return Math.min(depth, height * me.kind.draws);
 }
 
 // ---------------------------------------------------------------- giving way

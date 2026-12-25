@@ -62,6 +62,10 @@ function sentence(life: TownLife, me: Being, step: Step): string {
     return `${step.act}${about}, ${placeName(life, me)}`;
   }
   if (step.do === 'follow') return `goes after the ${step.whom.role} (${step.why})`;
+  if (step.do === 'soar') {
+    const how = { round: 'circles', dart: 'darts about', hang: 'hangs in the air' }[step.way];
+    return `${how} ${step.z.toFixed(1)} tiles high (${step.why}), over ${placeName(life, me).slice(3)}`;
+  }
   const far = Math.hypot(step.x - me.x, step.y - me.y);
   const how = step.do === 'fly' ? 'flies' : step.pace > 1.8 ? 'runs' : 'goes';
   return `${how} ${ABOUT[step.why] ?? `to ${step.why}`}, ${far.toFixed(far < 3 ? 1 : 0)} tiles`;

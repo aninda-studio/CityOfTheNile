@@ -11,14 +11,25 @@ import { Being, Leg } from './being';
 import type { Company, CompanyKind } from './company';
 import { CrowdGrid } from './crowd';
 import type { Piece } from './fabric';
-import { flyOn, takeOff } from './flight';
+import { flyOn, roundOf, sideOf, soarOn, takeOff } from './flight';
 import type { Ids } from './ids';
 import type { Kind } from './kinds';
 import { Land } from './land';
 import { Alarm, alarmAt, heatAt } from './needs';
-import { Places } from './places';
+import { Places, SHADE_X } from './places';
 import { scatter } from './scatter';
-import { type Fly, type Follow, type Go, go, goInto, type Row, type Stay, type Step, stay } from './steps';
+import {
+  type Fly,
+  type Follow,
+  type Go,
+  go,
+  goInto,
+  type Row,
+  type Soar,
+  type Stay,
+  type Step,
+  stay,
+} from './steps';
 import { Footfall, Traces } from './traces';
 import type { LifeView, Weather } from './types';
 import {
@@ -52,6 +63,8 @@ const MUSTERS = 4;
 const FOUNDS_EVERY = 2;
 /** How far outside the picture people are still followed in full, in tiles. */
 const MARGIN = 1.5;
+/** Pictures count heights upwards by this share. */
+const RISE = 0.78;
 /** Water that is on its way and deeper than this drives everybody off who only stands there, in tiles. */
 const WET_SOON = 0.1;
 /** Acts done lying: a beast lies down before them and gets up after them. */
@@ -295,7 +308,7 @@ export class Town implements Ground {
 
   /** What is left to do of a step that is broken off. */
   private rest(me: Being, step: Step): Step {
-    if (step.do !== 'stay' && step.do !== 'follow') return step;
+    if (step.do === 'go' || step.do === 'fly') return step;
     return { ...step, seconds: Math.max(0.5, step.seconds - me.stepTime) };
   }
 
@@ -479,7 +492,7 @@ export class Town implements Ground {
     let left = false;
     for (let k = 0; k < this.beings.length; k++) {
       const me = this.beings[k];
-      const seen = !long && !me.hidden && this.inSight(me.x, me.y);
+      const seen = !long && !me.hidden && this.inSight(me.x, me.y, me.z);
       if (seen) {
         if (!me.seen) this.comeIntoSight(me);
         this.live(me, dt + me.owed, true);
@@ -498,9 +511,15 @@ export class Town implements Ground {
     this.footfall.pass(dt);
   }
 
-  inSight(x: number, y: number): boolean {
+  /** Whether somebody at a point, so high above the ground, is seen, or the shadow that they throw. */
+  inSight(x: number, y: number, z = 0): boolean {
     const v = this.view;
-    return x > v.x0 - MARGIN && x < v.x1 + MARGIN && y > v.y0 - MARGIN && y < v.y1 + MARGIN + 3;
+    return (
+      x > v.x0 - MARGIN - SHADE_X * z &&
+      x < v.x1 + MARGIN &&
+      y > v.y0 - MARGIN &&
+      y - RISE * z < v.y1 + MARGIN
+    );
   }
 
   private comeIntoSight(me: Being): void {
@@ -549,7 +568,8 @@ export class Town implements Ground {
     if (step.do === 'go') done = this.goOn(me, step, dt, seen);
     else if (step.do === 'stay') done = this.stayOn(me, step, dt, seen);
     else if (step.do === 'follow') done = this.followOn(me, step, dt, seen);
-    else done = this.flyOnwards(me, step, dt, seen);
+    else if (step.do === 'fly') done = this.flyOnwards(me, step, dt, seen);
+    else done = this.soarOnwards(me, step, dt, seen);
     if (me.squeeze > 0) me.squeeze -= dt;
     if (seen && !me.hidden) {
       if (!me.air) {
@@ -619,6 +639,11 @@ export class Town implements Ground {
       me.claimX = step.x;
       me.claimY = step.y;
       if (!me.air && me.skips === 0) takeOff(me);
+      me.coming = false;
+      me.flightTime = 0;
+    } else if (step.do === 'soar') {
+      me.claimX = -9;
+      if (!me.air) takeOff(me);
     } else {
       me.claimX = -9;
       me.leg = me.door ? Leg.Sill : Leg.Way;
@@ -998,7 +1023,7 @@ export class Town implements Ground {
       me.x = step.x;
       me.y = step.y;
       me.z = step.z;
-      me.air = false;
+      me.air = step.through;
       me.hidden = false;
       return true;
     }
@@ -1013,21 +1038,67 @@ export class Town implements Ground {
       }
       return false;
     }
-    const d = me.distanceTo(step.x, step.y);
-    const far = (me.kind.flight?.speed ?? 1) * dt;
-    if (d <= far) {
-      me.x = step.x;
-      me.y = step.y;
-      me.z = step.z;
-      me.air = false;
-      me.speed = 0;
+    if (this.wingUnseen(me, step.x, step.y, step.z, dt)) {
+      me.air = step.through;
+      if (!me.air) me.speed = 0;
       return true;
     }
-    me.heading = Math.atan2(step.y - me.y, step.x - me.x);
-    me.x += Math.cos(me.heading) * far;
-    me.y += Math.sin(me.heading) * far;
-    me.z = Math.min(me.kind.flight?.height ?? 2, 0.5 + d * 0.3);
-    me.speed = me.kind.flight?.speed ?? 1;
+    const left = me.distanceTo(step.x, step.y);
+    me.z = Math.min(step.high || (me.kind.flight?.height ?? 2), step.z + 0.5 + left * 0.3);
+    return false;
+  }
+
+  /** Keeps to the air until its time is over. It is still on the wing then: its next step brings it down. */
+  private soarOnwards(me: Being, step: Soar, dt: number, seen: boolean): boolean {
+    if (me.skips > 0) {
+      // The town is being opened: it has been up there for a while.
+      me.skips = 0;
+      if (Number.isFinite(step.seconds)) me.stepTime = step.seconds * me.dice.roll() * 0.9;
+      this.onItsRound(me, step);
+      return false;
+    }
+    if (seen) {
+      const parts = Math.ceil(dt / 0.05);
+      for (let k = 0; k < parts; k++) soarOn(me, step, dt / parts, this.weather, this);
+    } else if (me.distanceTo(step.over?.x ?? step.x, step.over?.y ?? step.y) < step.radius * 2 + 1) {
+      this.onItsRound(me, step);
+    } else {
+      // It is still on its way there.
+      this.wingUnseen(me, step.over?.x ?? step.x, step.over?.y ?? step.y, step.z, dt);
+    }
+    if (step.over?.gone) return true;
+    return me.stepTime >= step.seconds || (step.until?.() ?? false);
+  }
+
+  /** Where one is on its ring at this moment; whoever comes into sight is met there. */
+  private onItsRound(me: Being, step: Soar): void {
+    const wing = me.kind.flight;
+    const speed = (wing?.speed ?? 1) * (wing?.sails ?? 1);
+    const r = step.way === 'hang' ? 0 : roundOf(me, step);
+    const side = sideOf(me);
+    const a = scatter(me.seed, 34) * 6.283 + (r > 0 ? (side * speed * this.seconds) / r : 0);
+    me.air = true;
+    me.hidden = false;
+    me.x = (step.over?.x ?? step.x) + Math.cos(a) * r;
+    me.y = (step.over?.y ?? step.y) + Math.sin(a) * r;
+    me.z = step.z;
+    me.heading = a + (side * Math.PI) / 2;
+    me.speed = step.way === 'hang' ? 0 : speed;
+  }
+
+  private wingUnseen(me: Being, x: number, y: number, z: number, dt: number): boolean {
+    const speed = me.kind.flight?.speed ?? 1;
+    const d = me.distanceTo(x, y);
+    if (d <= speed * dt) {
+      me.x = x;
+      me.y = y;
+      me.z = z;
+      return true;
+    }
+    me.heading = Math.atan2(y - me.y, x - me.x);
+    me.x += Math.cos(me.heading) * speed * dt;
+    me.y += Math.sin(me.heading) * speed * dt;
+    me.speed = speed;
     return false;
   }
 
@@ -1148,7 +1219,8 @@ export class Town implements Ground {
 /** Whether somebody is on the way: then their clock goes slowly. */
 function goes(me: Being): boolean {
   const { step } = me;
-  return step !== null && step.do !== 'stay' && !me.hidden && (me.speed > 0.01 || me.air || step.do === 'go');
+  if (step === null || step.do === 'stay' || step.do === 'soar' || me.hidden) return false;
+  return me.speed > 0.01 || me.air || step.do === 'go';
 }
 
 function* lookUp(me: Being): Row {

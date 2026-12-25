@@ -71,9 +71,32 @@ export interface Fly extends Told {
   y: number;
   /** Height at which it settles: 0 the ground, a bough, a roof. */
   z: number;
+  /** Height at which it travels; 0: as its kind does. */
+  high: number;
+  /** Straight down onto the point, as a kingfisher into the water, and not round against the wind. */
+  plunge: boolean;
+  /** Only through the point and on, without settling: it is still on the wing when the step is done. */
+  through: boolean;
 }
 
-export type Step = Go | Stay | Follow | Fly;
+/** How a bird keeps to the air: in slow circles, darting to and fro, or hanging on one spot against the wind. */
+export type AirWay = 'round' | 'dart' | 'hang';
+
+export interface Soar extends Told {
+  do: 'soar';
+  /** The middle of its rounds, their height above the ground, and how wide they are. */
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+  way: AirWay;
+  /** Whom it goes with instead of a fixed point: a kite over a cart, swallows round a herd. */
+  over: Being | null;
+  seconds: number;
+  until: (() => boolean) | null;
+}
+
+export type Step = Go | Stay | Follow | Fly | Soar;
 
 interface Point {
   readonly x: number;
@@ -139,8 +162,28 @@ export function follow(
 }
 
 /** Takes wing, and settles at a place, coming down against the wind. */
-export function fly(to: Point, why: string): Fly {
-  return { do: 'fly', why, x: to.x, y: to.y, z: to.z ?? 0 };
+export function fly(
+  to: Point,
+  why: string,
+  how: { high?: number; plunge?: boolean; through?: boolean } = {},
+): Fly {
+  const { high = 0, plunge = false, through = false } = how;
+  return { do: 'fly', why, x: to.x, y: to.y, z: to.z ?? 0, high, plunge, through };
+}
+
+/**
+ * Keeps to the air over a point for so many seconds, `z` tiles high. When the step is done it is still on the
+ * wing: the next one is another `soar`, or a `fly` that brings it down.
+ */
+export function soar(
+  over: Point,
+  seconds: number,
+  why = 'soar',
+  how: { radius?: number; way?: AirWay; over?: Being; until?: () => boolean } = {},
+): Soar {
+  const { radius = 3, way = 'round', until = null } = how;
+  const { x, y, z = 3 } = over;
+  return { do: 'soar', why, x, y, z, radius, way, over: how.over ?? null, seconds, until };
 }
 
 export type { Spot };

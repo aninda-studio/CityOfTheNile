@@ -28,6 +28,9 @@ export interface Going {
   step: Step | null;
 }
 
+/** How the body of a bird on the wing is called: `ibis-wing`. */
+const WING = '-wing';
+
 /** The parts of a `go`: out by the door one is behind, along the way, in by the door of the goal. */
 export const Leg = { Sill: 0, Out: 1, Way: 2, Door: 3, In: 4 } as const;
 
@@ -121,6 +124,11 @@ export class Being {
   sinceLook = 0;
   flightTime = 0;
   coming = false;
+  /** Where one that darts about in the air is off to at this moment, how high, and for how long yet. */
+  aimX = 0;
+  aimY = 0;
+  aimZ = 0;
+  aimIn = 0;
   readonly rank: number;
 
   constructor(
@@ -214,11 +222,13 @@ export class Being {
     return false;
   }
 
-  /** The body that is seen while it does an act: the same one as long as it can do it. */
+  /** The body that is seen while it does an act: the same one as long as it can do it. Birds have one for the air. */
   private bodyFor(act: string, ids: Ids): BodyRef | null {
-    if (this.body?.acts[act]) return this.body;
+    if (this.body?.acts[act] && this.body.name.endsWith(WING) === (this.air && this.kind.flight !== null))
+      return this.body;
     const early = this.company.town.age <= 2 && this.kind.set === 'people';
     for (const name of this.kind.bodies) {
+      if (this.air && ids.has(name + WING)) return ids.bodyOf(name + WING, act);
       if (early && ids.has(`early-${name}`)) return ids.bodyOf(`early-${name}`, act);
       if (ids.has(name)) return ids.bodyOf(name, act);
     }

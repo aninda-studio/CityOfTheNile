@@ -11,16 +11,16 @@ What each bird looks like, where it is month by month, how it moves and flies, h
 ## 1. In short
 
 1. **The month matters more than the mission.** October to March the valley is full of guests: ducks, geese, cranes, lapwings, wagtails. March–April and late August–October are the great passages. In the glare of the hot months the kite is almost the only bird one sees [4, Kite].
-2. **Always there:** sparrow, hooded crow, kite, crested lark, hoopoe, laughing dove, swallow, spur-winged plover, pied kingfisher, egrets, kestrel, little owl [3, inferred].
+2. **Always there:** sparrow, hooded crow, kite, crested lark, hoopoe, laughing dove (sure only from m7), swallow, spur-winged plover, pied kingfisher, egrets, kestrel, little owl [3, inferred].
 3. **Kites hang over market, dock, slaughter place and rubbish slope,** 1 to 12 at once [guess]. They snatch with the feet without landing and eat in the air [4, Kite] [6, p. 22].
 4. **Behind the plough (November):** cattle egrets at the heels of the beasts, wagtails, green bee-eaters from furrow to furrow, a kite overhead [6, pp. 16, 22, 28].
 5. **With the reapers (March–April):** quail at their heels and on the fallen grain, SEEN [2, fig. 18]; sparrows in clouds.
 6. **Ripe corn, threshing floor, granary:** sparrows, doves, larks. In the ripe corn a boy yells and throws a clod; the cloud goes up and settles in another part of the field [4, Sparrow].
 7. **White storks:** thousands turning in one column of air, 200–300 m up, wings still, then away in a long string [16] [4, Storks]. From about 20 August to 10 September, and March–April, best between 9 and 13 h; in autumn only in the south (m2, m6, m8) [2, pp. 111–118].
 8. **Shape of a flock:** cranes in long lines, geese in wedges, both calling [3, pp. 263, 280]; pelicans and cormorants in file, low over the river [5, p. 35] [4, Cormorant]; storks in a turning tower; sparrows as one body that bends [6, p. 10]; ducks in a tight bunch, herons, kites and ravens singly [guess].
-9. **Neck in flight.** Drawn in: herons, egrets, night heron. Stretched: storks, spoonbills [4, Storks], cranes [20], flamingos [3, p. 273], ibises and geese [guess].
+9. **Neck in flight.** Drawn in: herons, egrets, night heron. Stretched: storks [4, Storks], spoonbills [4], cranes [20], flamingos [3, p. 273], ibises and geese [guess].
 10. **Wing beats a second:** big birds 3, geese and crows 5, ducks 7, teal 9, wagtail 11, sparrow 15 (± a fifth) [12, inferred]. Storks, vultures, pelicans and kites mostly do not beat at all but sail; small birds beat in bursts.
-11. **How near a person may come:** sparrow, swallow, wagtail, town dove 5–15 m; crow and kite 10–20; heron 60; crane 100; wild goose 180 [14, partly guess]. At a boat, a fire or a crowd with food, kites and crows come to 3 m [guess]. Before the dams, where nobody shot them, many let a man come within a few steps [6, pp. 16, 23] [4].
+11. **How near a person may come:** sparrow, swallow, wagtail, town dove 5–15 m; crow and kite 10–20; heron 25–60; crane 100; wild goose 180 [14, partly guess]. At a boat, a fire or a crowd with food, kites and crows come to 3 m [guess]. Before the dams, where nobody shot them, many let a man come within a few steps [6, pp. 16, 23] [4].
 12. **Before it flies a bird stops, lifts its head and walks away;** the nearest goes first, the rest within a second or two [guess].
 13. **Boys against birds:** yell, clod, sling, stone, waved cloth. No scarecrow was found in any source.
 14. **Dawn and dusk are the busy hours.** Geese cross just before sunrise and at sunset on the same line every day [3, p. 280]; sandgrouse come to drink; night herons leave as cormorants, sparrows and egrets come in to roost.
@@ -34,14 +34,14 @@ Bones and pictures prove that a kind was there; **how common it was is [inferred
 
 | id | m1 | m2 | m3 | m4 | m5 | m6 | m7 | m8 | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| ibis | some | some | common | common | common | some | common | common | Bones Buto 1, Tell el-Dab'a 1; "abundant in ancient times, especially in the Delta" [2, p. 437] |
+| ibis | some | some | common | common | common | some | common | common | One burnt bone at Tell el-Dab'a, about 1960–1590 BC (Buto's is Greco-Roman) [2, p. 113, tables 33, 34]; "abundant in ancient times, especially in the Delta" [2, p. 437] |
 | glossyibis | some | some | some | some | some | some | some | some | Bones Elephantine 9, Tell el-Dab'a 14; the sign *gem* [2, p. 435] |
 | hermitibis | some | some | some | some | some | rare | absent | absent | Bone Maadi 1; pictures: see card [21] |
-| egret | common | common | common | common | common | common | common | common | Cattle egret: Omari 1, Hierakonpolis 2; little egret: Tell el-Dab'a 4 |
+| egret | common | common | common | common | common | common | common | common | Cattle egret: Omari 1, Hierakonpolis 1; little egret: Tell el-Dab'a 4 |
 | heron | common | common | common | common | common | common | common | common | Merimde 8, Naqada 2, Hierakonpolis 1; decoy in tombs of every age [1, pp. 23–28] |
 | nightheron | some | some | some | some | some | some | some | some | Hierakonpolis 1, Elephantine 1; named at Baqet III [2, pp. 132–169] |
-| stork | rare | common | rare | rare | rare | common | rare | common | Hierakonpolis 2 (and 19 "stork"), Elephantine 38 (and 65), Abydos; none at Merimde or Giza; eaten, never painted [2, pp. 111–118] |
-| blackstork | rare | some | rare | rare | rare | some | rare | some | Hierakonpolis 2, Adaima 1, Elephantine 30, Tell el-Dab'a 1 |
+| stork | rare | common | rare | rare | rare | common | rare | common | Hierakonpolis 2 (and 19 "stork"), Elephantine 38 (and 65), Tell el-Dab'a 1; none at Merimde or Giza; eaten, never painted [2, pp. 111–118, 156] |
+| blackstork | rare | some | rare | rare | rare | some | rare | some | Hierakonpolis 2, Adaima 1, Elephantine 30; perhaps a young one at Baqet III, and the sign at Karnak in m8's time [1, p. 87] |
 | saddlebill | some | some | some | rare | rare | absent | absent | absent | No bones; pictures: see card [22] |
 | spoonbill | some | some | some | some | some | some | some | some | Elephantine 3, Tell el-Dab'a 4, Hierakonpolis 2 (doubtful) |
 | flamingo | some | rare | rare | rare | rare | rare | some | rare | Rows on pots of m2's time [1, pp. 83–89]; Tell el-Dab'a 43 |
@@ -50,15 +50,15 @@ Bones and pictures prove that a kind was there; **how common it was is [inferred
 | crane | some | some | common | common, kept | common, kept | some, kept | some, kept | some, kept | Merimde 4, Giza 80, Elephantine 3 |
 | goose | common | some | common | common, kept | common, kept | some, kept | common, kept | some, kept | Merimde 37, Maadi 6, Tell el-Dab'a 28; three kinds on the Meidum panel [1, p. 15] [2, p. 320] |
 | nilegoose | some | some | some | some, kept | some, kept | some, kept | some, kept | some, kept | Omari; Tell el-Dab'a 17 |
-| duck | everywhere | common | everywhere | common, kept | common, kept | common, kept | everywhere, kept | common, kept | Merimde 150, Giza 25, Dahshur 8, Tell el-Dab'a some 1,370 |
+| duck | everywhere | common | everywhere | common, kept | common, kept | common, kept | everywhere, kept | common, kept | Merimde 150, Giza 26, Dahshur 8, Tell el-Dab'a some 1,370 |
 | coot | common | some | common | some | some | some | common | some | Faiyum 12, Giza 7, Tell el-Dab'a 233 |
 | moorhen | some | rare | some | some | some | rare | some | rare | Merimde 3, Faiyum 1 |
-| lapwing | common | common | common | common | common | common | common | common | Spur-winged: Omari. Northern: hung by the neck on the mace head of Scorpion, m3 [2, pp. 3–14]; with raised wings, the sign for the common people, Red Chapel, m8, SEEN [1, p. 88] |
-| plover | some | common | some | some | some | common | some | common | Egyptian plover and ringed plover named or drawn at Baqet III [1, pp. 83–89] [2, pp. 132–169] |
-| avocet | some | rare | some | some | some | rare | some | some | Netted at Baqet III and Djehutihotep; Elephantine 1, Tell el-Dab'a 1 |
+| lapwing | common | common | common | common | common | common | common | common | Spur-winged: Omari. Northern: hung by the neck on the mace head of Scorpion, m3 [2, pp. 9–10]; with raised wings, the sign for the common people, Red Chapel, m8, SEEN [1, p. 88] |
+| plover | some | common | some | some | some | common | some | common | Egyptian plover: no bone or picture found, but at home on the bare banks [1, p. 125]. Ringed plover: named at Baqet III [2, p. 139]. The "black-headed plover" drawn there is another bird, a crested lapwing [1, pp. 87–88] |
+| avocet | some | rare | some | some | some | rare | some | some | Drawn at Baqet III, netted at Djehutihotep [1, p. 88] [2, fig. 22]; Elephantine 1, Tell el-Dab'a 1 |
 | kingfisher | common | common | common | common | common | common | common | common | Pied: tombs of Hesi, Ti, Nefer, Kaiemankh [1, pp. 91–97] |
 | hoopoe | common | common | common | common | common | common | common | common | Mereruka, Khnumhotep II [1, pp. 23–28, 148] |
-| dove | common | common | common | common, kept | common, kept | common, kept | common, kept | common, kept | Turtle dove: Hierakonpolis 1, Naqada 3. Laughing dove: one late bone only |
+| dove | common | common | common | common, kept | common, kept | common, kept | common, kept | common, kept | Turtle dove: Hierakonpolis 1, Naqada 3. Laughing dove: one in a temple foundation at Deir el-Bahari, about 2000 BC [2, table 36] |
 | sparrow | some | common | everywhere | everywhere | everywhere | everywhere | everywhere | everywhere | The sign for "small, bad" [1, pp. 171–176] |
 | swallow | common | common | common | common | common | common | common | common | Baqet III draws five kinds, the red-bellied home form among them [1, pp. 83–89] |
 | wagtail | common | common | common | common | common | common | common | common | In the cat's claws in Nebamun's marsh [1, pp. 152–154] SEEN |
@@ -73,7 +73,7 @@ Bones and pictures prove that a kind was there; **how common it was is [inferred
 | roller | some | some | some | some | some | some | some | some | Merimde 1 (family); Baqet III: see card |
 | shrike | some | some | some | some | some | some | some | some | Khnumhotep's acacia, SEEN [1, pp. 148–149] |
 | oriole | some | some | some | some | some | some | some | some | 5th Dynasty net: see card |
-| beeeater | common | common | common | common | common | common | common | common | Little green one painted at Deir el-Bahari (m8) [4, Little Green Bee-eater] |
+| beeeater | common | common | common | common | common | common | common | common | One bone in an Early Dynastic desert camp [2, table 33]; the little green one painted at Deir el-Bahari (m8) sits in the pictures of Punt, a foreign land [4, Little Green Bee-eater] |
 | bulbul | absent | absent | absent | absent | absent | absent | rare | absent | No bone, no picture; around 1870 plenty in Nubia, rare below [3, pp. 67–68] |
 | lark | common | common | common | common | common | common | common | common | Merimde 2 |
 | sandgrouse | some | some | some | some | some | some | some | some | Merimde 5; named at Baqet III |
@@ -117,7 +117,7 @@ Dates from the watchers before the dams; the work from day-and-year.md, where ha
 
 ## 3. Cards
 
-Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26] where a * stands. [4] and [20] mean their page on the same bird (Whymper writes Buff-backed Heron for cattle egret, Black-headed Plover for Egyptian plover, Palm Dove for laughing dove, White Owl for barn owl). L = length, H = standing height, W = wings from tip to tip. **Speeds, wing beats, numbers, hours, places and shy distances stand in table 4;** the card adds what a table cannot say.
+Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26] where a * stands. [4] and [20] mean their page on the same bird (Whymper writes Buff-backed Heron for cattle egret, Black-headed Plover for Egyptian plover (in [1] that name is a crested lapwing), Palm Dove for laughing dove, White Owl for barn owl). L = length, H = standing height, W = wings from tip to tip. **Speeds, wing beats, numbers, hours, places and shy distances stand in table 4;** the card adds what a table cannot say.
 
 ### ibis (sacred ibis)
 - **Looks.** L 0.71 m (0.15 t), H 0.60, W 1.12–1.24 [20]. White; bare black head and neck, black curved bill and legs, loose black plumes over the tail, black wing tips. Drawn wrong: a feathered head; only the young have that, mottled [20].
@@ -165,7 +165,7 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 
 ### blackstork (black stork)
 - **Looks.** L 1.07 m (0.23 t), stands 0.95–1.00 [20], W 1.50. Black with a green and purple gloss, white belly, red bill and legs.
-- **Together.** Alone, in the open, extremely wary [3, p. 265]; four with two spoonbills and a heron on a sand bar at dawn in early March [4]. Once commoner: nearly as many bones at Elephantine as the white stork [2, table 33].
+- **Together.** Alone, in the open, extremely wary [3, p. 265]; Adams found it less shy than the white one, often in fields and by pools [5, p. 31]; four with two spoonbills and a heron on a sand bar at dawn in early March [4]. Once commoner: nearly as many bones at Elephantine as the white stork [2, table 33].
 
 ### saddlebill (saddle-billed stork)
 - **Looks.** Up to 1.50 m tall (0.33 t), nearly a man's height, W to 2.70 (0.59 t). White body; black head, neck and wings, the wings tipped with white; long red bill with a black band and a yellow saddle at its root [22].
@@ -185,7 +185,7 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 ### pelican (white pelican; Dalmatian pelican)
 - **Looks.** L 1.52 m (0.33 t), H 0.95, W 2.91 (0.63 t): the widest wings in the sky. White with a rosy breath, black flight feathers, yellow pouch. Dalmatian: grey-white, flesh-coloured pouch, the only one met in the Faiyum in 1870 [3, p. 293].
 - **Moves.** Long glides; at sunset one after another close over the water [5, p. 35]. Fishes early and in the evening, up to twenty in a V [20].
-- **With people.** Tame ones stand with priests, one sits on its nest (temple of Niuserre, 5th Dynasty) [2, p. 342]; five beside baskets of eggs (Horemheb, some 70 years after m8) [1, pp. 23–28].
+- **With people.** Tame ones stand with priests, one sits on its nest (temple of Niuserre, 5th Dynasty) [2, p. 342]; five Dalmatian ones beside baskets of eggs (Horemheb, some 70 years after m8) [1, pp. 28, 31].
 - **Small scene.** December 1907, about 14 to 17 h: hundreds turn above the cliff of Deir el-Bahari, now coral pink, now white, then leave south in small parties [4].
 
 ### cormorant
@@ -194,11 +194,11 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 - **With people.** Eaten: the commonest bird in the refuse of Amarna's workmen [2, p. 114].
 
 ### crane (common crane, demoiselle)
-- **Looks.** L 1.17 m (0.25 t), H 1.15, W 2.22 (0.48 t). Pale grey; dark throat and nape, red crown, black legs and flight feathers, a drooping bunch of dark plumes over the tail; young browner. Demoiselle, the rarer: L 0.99, H 0.90; black breast plumes, white tuft behind the eye.
+- **Looks.** L 1.17 m (0.25 t), H 1.15, W 2.22 (0.48 t). Pale grey; dark throat and nape with a white stripe from the eye down the neck, red crown, black legs and flight feathers, a drooping bunch of dark plumes over the tail; young browner. Demoiselle, the rarer: L 0.99, H 0.90; black breast plumes, white tuft behind the eye.
 - **Moves.** Must run with wings spread to rise, so a bird with its bill tied down to its neck cannot fly [4]. Flies "in long lines one behind the other, at even distances" [3, p. 263].
 - **Its year.** October to March, watchful, hard to approach [3, p. 263].
 - **With people.** Netted and kept in yards, where they quarrel and pairs do not part [2, pp. 308–312].
-- **Small scenes.** SEEN: seven tall cranes walk ahead, a man follows with a small blue-grey one in his arms (Khnumhotep II, m7) [2, fig. 68]; a man with a stick drives ten (Khety) [2, fig. 95]. Cranes with tied bills walk among the bearers at Deir el-Bahari (m8) [4].
+- **Small scenes.** SEEN: eleven or more tall cranes walk ahead, a man follows with a small blue-grey one in his arms (Khnumhotep II, m7) [2, fig. 68]; a man with a stick drives twelve (Khety) [2, fig. 95]. Cranes with tied bills walk among the bearers at Deir el-Bahari (m8) [4].
 - **Voice.** A trumpet, heard before the flock is seen [4].
 
 ### goose (white-fronted, greylag, bean; winter)
@@ -219,7 +219,7 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 ### duck (pintail, teal, mallard, shoveler, wigeon, garganey)
 - **Looks.** Pintail: L 0.58 m (0.13 t), H 0.35, W 0.90; drake with brown head, white breast running up the neck in a point, grey flanks, needle tail. Teal: L 0.39 (0.08), W 0.59; chestnut head, green eye patch. Mallard 0.61, shoveler 0.52, garganey 0.38. Every second bird is a plain mottled brown female.
 - **Moves.** Teal jump straight off the water [20] and are gone in a second; a shoveler's bill sweeps the water as it swims [4]; pintails feed tail up [guess].
-- **Its year.** October to March; garganey pour in with the flood in late August and September [1, p. 125]; teal to 8 May [4].
+- **Its year.** October to March; garganey pour in with the flood in late August and September [1, p. 125]; teal to 8 May [4]. Shelley held shoveler and garganey for residents [3, pp. 285, 287], so a few in the marsh in summer are not wrong; flocks are.
 - **Where.** Teal on nearly every small pool and canal; pintails in big flocks on lakes, fewer above the Delta [3, pp. 284–286].
 - **With people.** Pintail is the netters' favourite [2, pp. 132–169]: drakes in Khnumhotep's net (m7), SEEN [2, fig. 12]. Where nobody shot, 443 shovelers crowded one pond at Giza (6 March 1905) [4].
 - **Small scene.** Pools behind the sand banks are black with birds and have sentinels; one warning quack, all go up, sweep round and come back [4].
@@ -227,6 +227,7 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 ### coot
 - **Looks.** L 0.41 m (0.09 t), H 0.28, W 0.70–0.80*. Slate-black, white bill and forehead.
 - **Moves.** Swims with a nodding head, runs along the water to rise [guess]; grazes the bank like a goose. On the temple lake at Karnak it came ashore to preen a few steps from a man who sat still [4].
+- **Its year.** Mostly a winter guest, but some nested in the Delta marshes until modern times [1, p. 125].
 - **With people.** Falls into the duck net [1, pp. 23–28].
 
 ### moorhen
@@ -263,11 +264,11 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 - **Voice.** "Hoop-hoop-hoop" from a mud wall [3, p. 165] [4].
 
 ### dove (laughing dove, turtle dove, rock dove)
-- **Looks.** Laughing: L 0.27 m (0.06 t), H 0.16; pinkish brown, blue-grey on the wing, black-and-gold freckles on the throat, white tail corners. Turtle: L 0.28, W 0.47–0.53*; back scaled black and tawny, striped patch on the neck. Rock: L 0.36; grey, two black wing bars, rump mostly grey, sometimes white [3, p. 213].
+- **Looks.** Laughing: L 0.27 m (0.06 t), H 0.16; pinkish brown, blue-grey on the wing, black-and-gold freckles on the throat, white tail corners. Turtle: L 0.30, W 0.47–0.53*; back scaled black and tawny, striped patch on the neck. Rock: L 0.36; grey, two black wing bars, rump mostly grey, sometimes white [3, p. 213].
 - **Moves.** Head bobs at each step [20]; among palms a fast twisting flight, tail spread white [4].
 - **Its year.** Laughing dove all year, young even in December [4]. Turtle dove: a pale home form from early February, breeding in late March; the northern ones from about 20 April [3, pp. 214–215], again in autumn [2, p. 345].
 - **Where.** Laughing: mud walls and palms, in pairs side by side on a leaf stem [3, p. 217]. Rock: cliff, temple, ruins. Turtle doves are force-fed in the yard with the ducks (Ti, Mereruka) [2, p. 346].
-- **Doubt.** No bone of the laughing dove is older than the 21st–26th Dynasty [2, table 33]; the turtle dove is sure from m2 on: SEEN, red feet, striped neck, pink breast, on a Middle Kingdom coffin [2, fig. 25].
+- **Doubt.** The laughing dove is sure only from about 2000 BC (a temple's foundation offering at Deir el-Bahari) [2, table 36], for m1–m6 it is a [guess]; the turtle dove is sure from m2 on: SEEN, red feet, striped neck, pink breast, on a Middle Kingdom coffin [2, fig. 25].
 - **Voice.** Turtle dove purrs "rrrrhooo" [20]; cooing fills the villages [5, p. 4].
 
 ### sparrow (house sparrow; Spanish sparrow in winter)
@@ -287,7 +288,7 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 - **Voice.** A lively twitter [4].
 
 ### wagtail (white in winter, yellow on passage)
-- **Looks.** White: L 0.18 m (0.04 t), H 0.11, W 0.26; grey back, white face, black cap and bib, long black-and-white tail. Yellow: L 0.17; yellow below, grey or black head.
+- **Looks.** White: L 0.18 m (0.04 t), H 0.11, W 0.26; grey back, white face and throat, black cap, **black crescent on the breast** (the black throat comes only in spring) [3, p. 126], long black-and-white tail. Yellow: L 0.17; yellow below, grey or black head.
 - **Moves.** Walks and runs, never hops, tail wagging, darts after flies [4]; on roofs, boats, rubbish heaps, roads [8, p. 383].
 - **Its year.** White: early October to mid-April, one bird keeping to one spot all winter. Yellow: flocks in March, April and September; a home form breeds in the fields [9].
 - **Small scene.** One March evening the fields by the Ramesseum were covered with them, more dropping in as it grew dark; next day most had gone [4].
@@ -312,9 +313,9 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 ### kite (black kite, yellow-billed home form)
 - **Looks.** L 0.60 m (0.13 t), H 0.40, W 1.52 (0.33 t). Head pale grey, back dark brown, belly rusty, **tail forked** and barred, bill and legs yellow; birds on passage have black bills. Drawn wrong: a square tail, an eagle's weight.
 - **Moves.** Sails and turns with hardly a beat, the tail working like a rudder, even in the glare of the hot months when hardly another bird is abroad [4].
-- **How it snatches.** Stoops, takes the thing in its feet without landing, climbs off and eats in the air, head bent to the feet [4] [6, p. 22]. Mostly scraps: Shelley never saw it take even a wounded bird [3, p. 196], but Adams saw it wear out young pigeons until they dropped, and calls it the dread of the chickens [5, p. 10].
+- **How it snatches.** Stoops, takes the thing in its feet without landing, climbs off and eats in the air, head bent to the feet [4] [6, p. 22]. Mostly scraps: Shelley never saw it take even a wounded bird [3, p. 196], but Adams saw it wear out young pigeons until they dropped [5, p. 10], and calls it the dread of a village for the chickens it steals [6, p. 22].
 - **Its year.** Nest of sticks, always with old rags, in an acacia near the village, from March [3, p. 196]; others saw building in January and February [19, p. 480], young by the end of January [4].
-- **With people.** Nobody harms it, and it comes close [4]; it sits on the housetops, follows a man for food [3, p. 196], hangs over ploughmen and fishers [6, p. 22].
+- **With people.** Nobody harms it, and it comes close [4]; but Nubians trapped it on palm tops with a pigeon as bait [5, p. 10] [6, p. 22]. It sits on the housetops, follows a man for food [3, p. 196], hangs over ploughmen and fishers [6, p. 22].
 - **Small scenes.** Two on a heap of fish on the bank walk at each other, lift a foot with open claws, then jump, flap and kick (Niankhkhnum and Khnumhotep, 5th Dynasty) [1, pp. 91–97]. It takes scraps off the water at the landing place like a gull [8, p. 376], disputes a bone with dogs [6, p. 22]. In November, where the basins run off, kites and small gulls dart at the fish waste on the bank [5, p. 36]. Hundreds picked two dead donkeys white [4].
 - **Voice.** A long screech, "kleee-errr", then "keee-keee-keee" [20].
 
@@ -330,14 +331,14 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 
 ### falcon (kestrel, lanner)
 - **Looks.** Kestrel: L 0.34 m (0.07 t), H 0.28, W 0.73; back chestnut with black spots, cock's head and tail grey. Lanner: L 0.43 (0.09), W 0.90–1.10 [20]; slate back, cream breast with spots, rusty crown, dark moustache.
-- **Moves.** Kestrel hangs on beating wings 10–20 m above a field, then drops [20]. Lanner breeds yearly on the pyramids [3, p. 188], hunts quail and doves [20].
+- **Moves.** Kestrel hangs on quickly beating wings [4], 10–20 m above a field, then dives [20]. Lanner breeds yearly on the pyramids [3, p. 188], hunts quail and doves [20].
 - **Small scenes.** Kites and crows pester the kestrel, which screams [6, p. 24]. A hundred in one clump of palms while locusts streamed past below [3, p. 194].
-- **The holy falcon** of the pictures is a mixture of lanner, peregrine and hobby [1, pp. 171–176].
+- **The holy falcon** of the pictures is a mixture of lanner, peregrine, hobby and Eleonora's falcon [1, p. 174].
 - **Voice.** Kestrel "kee-kee-kee" near its young, lanner "kak-kak" [20].
 
 ### owl (barn owl, little owl)
 - **Looks.** Barn: L 0.34 m (0.07 t), H 0.30, W 1.07 [20]; tawny and grey above, white mask and belly, dark eyes. Little: L 0.22, H 0.20, W 0.56 [20]; brown with cream spots, yellow eyes.
-- **Its day.** Barn: from dusk, passing close by without a sound; seeks people out rather than shuns them [4]. Little: out by day, sits facing the sun on a pole or wall, once on a lying buffalo [4]; runs on the ground, hunts at dusk and dawn [20].
+- **Its day.** Barn: from dusk, passing close by without a sound; seeks people out rather than shuns them [4]. Little: out by day, sits facing the sun on a pole or wall, once on a lying buffalo (for us: a cow) [4]; runs on the ground, hunts at dusk and dawn [20].
 - **Where.** Barn: temple, tomb, thick trees by the village; mice, lizards, small birds [4]. Little: rocks, walls, trees by the water; breeds in March [3, p. 178].
 - **Voice.** Barn: a screech "as of a strangled infant" [4].
 
@@ -360,21 +361,21 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 ### beeeater (European, blue-cheeked, little green)
 - **Looks.** L 0.28 m (0.06 t), W 0.47. European: chestnut crown, yellow throat, blue-green below. Blue-cheeked: green, russet throat. Little green: green, copper under the wing. All with a black eye stripe and long middle tail feathers.
 - **Moves.** Sails out from a twig or wall, snaps, returns to it [4].
-- **Its year.** Little green all year in the south; in the north not in the winter of 1870 [3, p. 171], but by 1918 near Cairo too [9]. Blue-cheeked from late March, European from about 9 April, both again August to mid-September [3, pp. 169–170] [9].
+- **Its year.** Little green all year in the south; in the north not in the winter of 1870 [3, p. 171], but by 1909 resident near Cairo [7, p. 483] [9]. Blue-cheeked from late March, European from about 9 April, both again August to mid-September [3, pp. 169–170] [9].
 - **Small scenes.** Little green ones flit from furrow to furrow in new ploughland; four to six huddle on a branch in the cold and let one come within a few feet [6, p. 16]. Blue-cheeked ones feed among cattle; at evening they turned a sand bank green as a meadow [3, p. 170].
 
 ### bulbul (common bulbul)
-- **Looks.** L 0.20 m (0.04 t) [6, p. 14]; plain grey-brown, darker head.
+- **Looks.** L 0.18–0.20 m (0.04 t) [3, p. 68] [6, p. 14]; plain brown, darker head, white belly.
 - **Leave it out.** Around 1870 plenty in Nubia, rare below it [3, pp. 67–68]; by 1909–1918 in the Faiyum and near Cairo [9, p. 249]: it seems to have come north late [inferred]. At most a pair in the gardens of m7 [guess].
 
 ### lark (crested lark; skylark in winter)
 - **Looks.** L 0.17 m (0.04 t), H 0.12, W 0.29–0.38*. Streaked earth-brown, **pointed crest**.
-- **Moves.** Runs ahead of one on the road until nearly trodden on [8, p. 383]; never soars high [3, p. 138]; in the heat sits on the path with its bill open [4].
+- **Moves.** Runs ahead of one on the road until nearly trodden on [8, p. 383]; never soars high [3, p. 138]; on warm days sits with its bill open [4].
 - **Voice.** A short, happy, rippling song [4].
 
 ### sandgrouse (chestnut-bellied, spotted)
 - **Looks.** L 0.30 m (0.07 t), H 0.17. Sand-coloured, dark belly, thin black breast line, pointed tail.
-- **Its day.** Desert by day; to the river early and towards sunset in small flocks, loud on the wing [3, p. 218]; rushes to the water in a body [5, p. 27]; runs "like clockwork mice", calls "gutta gutta" [4].
+- **Its day.** Desert by day; to the river early and towards sunset in small flocks, loud on the wing [3, p. 218]; runs "like clockwork mice", calls "gutta gutta" [4]. The crowned kind, in Nubia, rushed to the water in a body [5, p. 27].
 
 ### swift (pallid swift; common swift on passage)
 - **Looks.** L 0.165 m (0.04 t), W 0.44. A grey-brown sickle, white throat; the common one larger and nearly black. Lands only at the nest and to sleep [20].
@@ -390,10 +391,10 @@ One main form a kind; its other forms are in the card. **"?" = [guess].** Source
 | glossyibis | 1-8 s | 0.56 | 0.45 | 0.4? | 12.6; 6 | 1–5 | all | 6–10, 15–18 | pond, marsh, basin | 30? | the same, smaller and dark |
 | hermitibis | 1-5 s; 6 r; 7-8 – | 0.75 | 0.55 | 0.6? | 12?; 5? | 3–15? | Mar–Jul | 6–10 | desert edge, field, cemetery, cliff | 30? | leaves the cliff at dawn, pecks dry ground, back at dusk |
 | egret | 1-8 c | 0.52 | 0.42 | 0.5? | 10?; 4 | 5–50 | all | 6–11, 15–18 | pasture, ploughed field, dike, basin | 5? at cattle, else 25–65 | struts beside beasts, darts, stabs, leapfrogs |
-| heron | 1-8 c | 0.97 | 0.90 | 0.2? | 12; 3 | 1; resting 5–40 | Aug–Apr | 6–9, 16–18 | river sand bank, pond, marsh, basin | 60 | stands still, stabs, flies off with neck folded |
+| heron | 1-8 c | 0.97 | 0.90 | 0.2? | 12; 3 | 1; resting 5–40 | Aug–Apr | 6–9, 16–18 | river sand bank, pond, marsh, basin | 25–60 | stands still, stabs, flies off with neck folded |
 | nightheron | 1-8 s | 0.53 | 0.40 | 0.2? | 11; 5 | 5–100 at roost | Aug–Apr | 18–6 | grove, marsh, pond | 15? | sleeps in trees, leaves at sunset, croaks |
 | stork | 2, 6, 8 c; 1, 3-5, 7 r | 1.12 | 1.05 | 0.6? | 16; 3 (circling 9.5, gliding 12; 0) | 50–5,000 | 20 Aug–10 Sep, Mar–Apr | 9–13 | sky over cliff and river; sand bank, basin | 60? | circles up, glides off in a string; some rest |
-| blackstork | 2, 6, 8 s; 1, 3-5, 7 r | 1.07 | 0.97 | 0.5? | 16; 3 | 1–4 | Sep–Apr | 6–10 | river sand bank, marsh | 150? | walks alone, far out in the open |
+| blackstork | 2, 6, 8 s; 1, 3-5, 7 r | 1.07 | 0.97 | 0.5? | 16; 5 | 1–4 | Sep–Apr | 6–10 | river sand bank, marsh | 150? | walks alone, far out in the open |
 | saddlebill | 1-3 s; 4-5 r; 6-8 – | 1.45? | 1.50 | 0.5? | 14?; 3? | 1–2? | all | 6–10, 15–18 | marsh, pond | 100? | wades slowly, jabs at fish and frogs |
 | spoonbill | 1-8 s | 0.91 | 0.75 | 0.4? | 14; 5 | 3–30? | Oct–Apr? | 6–10 | river sand bank, pond, basin | 80? | pushes its bill through the shallows, sleeps on sand |
 | flamingo | 1, 7 s; 2-6, 8 r | 1.14 | 1.30 | 0.4? | 15; 5 | 20–500? | all | 7–17 | lake, pond | 200? | wades far out in a pink line |
@@ -403,13 +404,13 @@ One main form a kind; its other forms are in the card. **"?" = [guess].** Source
 | goose | 1, 3 c; 4-5, 7 c, k; 6, 8 s, k; 2 s | 0.71 | 0.50 | 0.4? | 16; 5 | 20–500 | Oct–Mar | sunrise, sunset, night | field, basin, river sand bank, lake | 180 | crosses in wedges, grazes green corn at night |
 | nilegoose | 1-3 s; 4-8 s, k | 0.66 | 0.58 | 0.4? | 16?; 5? | 2–6 | all | 17–7 | river sand bank, field, pond | 100? | hunched by day, walks off when seen |
 | duck | 1, 3 e; 7 e, k; 2 c; 4-6, 8 c, k | 0.58 | 0.35 | 0.3? | 20; 7 (teal 9) | 10–1,000 | Oct–Mar; garganey, teal from late Aug | dusk, dawn | pond, basin, marsh, lake, canal | 30–90 | swims, up-ends; all go up, sweep round, land |
-| coot | 1, 3, 7 c; else s | 0.41 | 0.28 | 0.3? | 14?; 8 | 10–1,000 | Oct–Apr | 7–17 | lake, pond, marsh | 20 | swims nodding, dives, grazes the bank |
+| coot | 1, 3, 7 c; else s | 0.41 | 0.28 | 0.3? | 14?; 8 | 10–1,000 | Oct–Apr; a few all year in Delta marsh | 7–17 | lake, pond, marsh | 20 | swims nodding, dives, grazes the bank |
 | moorhen | 1, 3-5, 7 s; 2, 6, 8 r | 0.36 | 0.25 | 0.3? | 11?; 10 | 1–2 | all | 6–10, 16–18 | marsh, canal, pond | 6–20 | slips along the reeds |
 | lapwing | 1-8 c | 0.33 | 0.25 | 0.1–1.0 | run 1.75; 12.5; 5 | 20–200; spur-winged 2 | northern Oct–Mar; spur-winged all | 6–18 | field, basin, pasture, sand bank | 34 | runs, stops, pecks; spur-winged screams overhead |
 | plover | 2, 6, 8 c; else s | 0.22 | 0.17 | 0.1–1.0? | 14?; 9 | 2 | all | 6–18 | river sand bank, bank | 20 | runs on wet sand, skims the water calling |
 | avocet | 1, 3-5, 7-8 s; 2, 6 r | 0.43 | 0.35 | 0.1–1.2 | run 1.8; 14?; 5 | 6–100 | Nov–Mar | 7–17 | basin, lake, sand bank | 80? | scythes the shallows |
 | kingfisher | 1-8 c | 0.29 | 0.22 | – | 11?; 7? | 1–2 | all | 6–11, 15–18 | river, dock, canal, pond | 10? | hovers, plunges, eats on a post |
-| hoopoe | 1-8 c | 0.30 | 0.20 | 0.4? | 8?; 7 | 1–2 | all, more Mar–Apr, Sep | 6–11 | town, field, rubbish slope, grove | 5? to 20 | struts, probes, lifts its crest |
+| hoopoe | 1-8 c | 0.30 | 0.20 | 0.4? | 8?; 7 | 1–2 | all, more Mar–Apr, Sep | 6–11 | town, field, rubbish slope, grove | 5?; town 20, field 35–56 | struts, probes, lifts its crest |
 | dove | 1-3 c; 4-8 c, k | 0.27 | 0.16 | 0.1–0.8 | 16?; 5 | 2–40 | all; turtle dove Feb–Sep | 6–10, 15–17 | town, grove, threshing floor, granary, field | 5–13 | picks grain, coos in pairs, clatters up |
 | sparrow | 1 s; 2 c; 3-8 e | 0.165 | 0.11 | hops 0.5? | 10?; 15 | 5–30; corn 500 | all | 5–9, 16–18 | granary, threshing floor, town, field, market, grove | 2? to 12 | hops, chirps; clouds raid the ripe corn |
 | swallow | 1-8 c | 0.18 | 0.10 | – | 10; 7–9 | 2–50 | all, hosts Feb–Apr, Sep–Oct | light to dusk | river, pond, pasture, field, town | 5–16 | skims, dips, feeds young on the beam |
@@ -425,7 +426,7 @@ One main form a kind; its other forms are in the card. **"?" = [guess].** Source
 | roller | 1-8 s | 0.32 | 0.22 | – | 10?; 5 | 1–4 | late Apr–May, autumn | 8–16 | grove, field | 50? | drops from a twig on beetles |
 | shrike | 1-8 s | 0.18 | 0.13 | – | 10?; 13 | 1–2 | Mar–Apr, 10 Aug–20 Sep | 6–18 | grove, desert edge | 12–35 | sits upright, drops, returns |
 | oriole | 1-8 s | 0.24 | 0.15 | – | 12?; 7 | 1–10, figs 40 | mid-Apr–early May, Sep | 5–9 | grove | 24–39 | hides in leaves, steals figs |
-| beeeater | 1-8 c | 0.28 | 0.14 | – | 12; 7 | 2–6; passage 20–100 | little green all (north: doubtful in winter); others Apr–May, Aug–Sep | 7–11, 15–18 | field, pasture, grove, bank | 2; others 95 | sallies from a twig and back |
+| beeeater | 1-8 c | 0.28 | 0.14 | – | 12; 7 | 2–6; passage 20–100 | little green all; others Apr–May, Aug–Sep | 7–11, 15–18 | field, pasture, grove, bank | 2; others 95 | sallies from a twig and back |
 | bulbul | 7 r?; else – | 0.20 | 0.14 | 0.3? | 9?; – | 2 | all | 6–10, 15–18 | grove | 5? | better left out |
 | lark | 1-8 c | 0.17 | 0.12 | 0.5? | 13; 9 | 1–3; winter 50 | all | 6–18 | road, field, threshing floor, desert edge | 2? to 17 | runs ahead on the road, sings from a clod |
 | sandgrouse | 1-8 s | 0.30 | 0.17 | 0.5? | 18?; 8? | 5–30 | all | 6–9, 16–18 | desert edge, sand bank, field | 40? | flies in, drinks at once, goes |
@@ -435,14 +436,14 @@ One main form a kind; its other forms are in the card. **"?" = [guess].** Source
 
 - **Birds that came in our own time:** collared dove (1980s), white-breasted kingfisher and blackbird as home birds (1980s), green heron, three-banded plover [1, pp. 125–128].
 - **An endless reed belt along the river.** With the yearly flood the banks were bare sand or mud; the reeds and their birds (purple gallinule, squacco heron, purple heron) lined the river only after the high dam. Reeds and papyrus belong in marsh, hollows and Delta [1, pp. 125–126].
-- **Winter birds in summer.** No cranes, wild geese, northern lapwings, duck flocks or white wagtails from May to August; no white storks but in the weeks of passage.
+- **Winter birds in summer.** No wild cranes or geese, northern lapwings or white wagtails from May to September, no duck flocks from mid-May to mid-August; no white storks but in the weeks of passage.
 - **Storks in autumn over m1, m3–m5, m7:** they strike the valley from the Qena bend southwards [2, pp. 111–118]. No stork nests on roofs.
 - **Saddle-billed storks in m6–m8, crested ibises in m7–m8** [22] [21].
-- **Nests of cranes, storks, wild geese and ducks other than the Egyptian goose** in valley or field: they breed elsewhere [3, inferred].
-- **Marsh paintings taken as photographs.** Painters put birds of many seasons together, all in spring dress, all of one size; barn owl and hoopoe do not nest on papyrus heads [1, pp. 83–89]. Nor do birds' toes lie flat: they grip [1, p. 148].
-- **Hens, turkeys, pigeon towers, ibis cages** (people-animals.md). **Water buffalo under the egrets:** use cattle.
+- **Nests of cranes, storks, wild geese and ducks other than the Egyptian goose** in valley or field: they breed elsewhere [3, inferred]. In the Delta marsh the coot did nest [1, p. 125].
+- **Marsh paintings taken as photographs.** Painters crowd nesting birds and winter ducks in breeding dress into one spring marsh and care little for true size; no cormorant perches on a papyrus head, no barn owl or hoopoe nests there [1, p. 84]. Nor do birds' toes lie flat: they grip [1, p. 149].
+- **Hens, turkeys, ibis cages** (people-animals.md). **Rows of pigeon towers:** in the ground they are found only from Ptolemaic times [1, p. 27]; one wooden model farmyard of the Middle Kingdom has one, SEEN [2, p. 344, fig. 93], so one small loft at most, m7–m8. **Water buffalo under the egrets:** use cattle.
 - **Pet kites and trained falcons:** none in any source read here.
-- **Birds in the sun at a summer noon,** kite excepted: they sit silent in the shade (weather-and-people.md).
+- **Birds out in the sun at a summer noon:** they sit silent in the shade (weather-and-people.md). The kite alone bears the full glare [4]; vultures circle very high, if at all [guess].
 
 ## Sources
 
@@ -476,8 +477,67 @@ One main form a kind; its other forms are in the card. **"?" = [guess].** Source
 ## Not found
 
 - S. M. Goodman and P. L. Meininger, *The Birds of Egypt* (1989) and P. F. Houlihan, *The Birds of Ancient Egypt* (1986): not free to open. What they say stands here only as [2] and [1] report it.
-- An ancient picture of cattle egrets among cattle or behind a plough; an ancient swift or bulbul in bone or picture; a scarecrow.
+- An ancient picture of cattle egrets among cattle or behind a plough; an ancient swift, bulbul or Egyptian plover in bone or picture; a scarecrow.
 - Counts or heights of passage over the valley itself, and any date of passage for ancient times.
 - Flight distances for kite, vultures, storks, ibises, spoonbill, flamingo, night heron, roller, quail, avocet and barn owl; walking speeds of the big birds; standing heights in a handbook.
 - Measured wing beats for most kinds: they are worked out from weight, span and wing area. Tried on 12 measured kinds the formula came out at 0.81 to 1.59 times the true figure, middle value 1.08.
 - Refused or not loading, so not used: two papers on cattle egrets behind cow, tractor and field hands; a 2011 correction to the Zait Bay paper; M. J. Nicoll's *Handlist* (1919).
+
+## Check
+
+Second reader: a fresh Claude helper who did not write this sheet, 25 December 2026, 15:03 to 15:24 UTC.
+
+| kind | opened again (source, page or plate) | what was found | what changed |
+|---|---|---|---|
+| ibis | [2] tables 33–34, pp. 113, 118, 437; [3, pp. 261–262]; [4]; [20] | Colours, size, summer season right. Two finds given; Buto's is Greco-Roman | Evidence |
+| glossyibis | [2] table 33; [3, p. 262]; [10] | Bones, colours, three at El Kab, speed right | Nothing |
+| hermitibis | [21] whole; [2] table 31 | Looks, day, months ("probably"), last true pictures right | Nothing |
+| egret | [2] table 31; [1, p. 153] SEEN; [3, pp. 268–269]; [4]; [6, p. 28]; [20] | Looks, August colonies, fly-picking, decoys right. One bone at Hierakonpolis, not two | Bone count |
+| heron | [2] tables 31, 33, figs 33–34 SEEN; [1, pp. 24, 92–94]; [3, p. 266]; [4]; [8, p. 377]; [14] | Looks, decoy, fish head first, 42 on a bank right. Measured: leaves at 26–62 m | Shy distance |
+| nightheron | [2] table 31, p. 139; [3, p. 270]; [4]; [19, p. 481] | Looks, 360 at Giza, sunset flight, falcon scene right | Nothing |
+| stork | [2] tables 31, 33 SEEN, pp. 111–118, 156; [3, p. 265]; [4]; [15]; [16]; [17]; [20]; [24]; [25] | Dates, heights, 25,025 an hour, autumn only in the south right. A bone stood under the wrong stork | Evidence |
+| blackstork | [2] table 33 SEEN, p. 139; [1, pp. 87, 89]; [3, p. 265]; [4]; [5, p. 31] | Tell el-Dab'a bone is a white stork's. Adams found it less shy than Shelley did | Evidence, both views, beats |
+| saddlebill | [22] whole; [1, pp. 86–87] | Size, colours, combs and knife handles, gone in the first half of the Old Kingdom: right | Nothing |
+| spoonbill | [2] tables 31, 33; [3, pp. 264–265]; [4] | Looks, feeding like a shrimper's net, Luxor flock right | One source number |
+| flamingo | [2] table 33, p. 112; [1, p. 85]; [3, pp. 272–273]; [4] | Colours, bill turned back, pots of m2's time right | Nothing |
+| pelican | [2] tables, pp. 342–343; [1, pp. 28, 31]; [3, pp. 293–294]; [4]; [5, p. 35]; [15]; [16]; [20] | Right; Horemheb's five are Dalmatian pelicans | That word |
+| cormorant | [2, pp. 114–115]; [3, p. 295]; [4]; [6, p. 15]; [20] | Dive times, wing-drying, caves, palms at dusk right | Nothing |
+| crane | [2] table 31, pp. 308–312, figs 68, 95 SEEN; [3, pp. 263–264]; [4]; [16]; [20] | Months, tied bills, quarrels right. Pictures show eleven or more and twelve, not seven and ten | Counts; white neck stripe added |
+| goose | [1, p. 15] SEEN, pp. 95–97; [2] tables, pp. 320–330; [3, p. 280]; [5, p. 33] | Meidum's three kinds, white ones, goslings, feeding by night right | Nothing |
+| nilegoose | [2] tables 31, 33, 36; [1, p. 153] SEEN; [3, pp. 279–280]; [4]; [20] | Looks, breeding months, broken-wing trick, Nebamun's boat right | Nothing |
+| duck | [2] tables 31–33, p. 134, fig. 12 SEEN; [1, p. 125]; [3, pp. 284–288]; [4]; [20] | Looks, months, sentinels, netted pintails right. Giza has 26 bones, not 25; shoveler and garganey held for residents | Count, months |
+| coot | [2] tables; [1, pp. 23–24, 125]; [3, p. 278]; [4]; [26] | Looks, Karnak scene, duck net right. Some nested in the Delta | Months |
+| moorhen | [2] tables; [3, pp. 275–276]; [26] | Looks, places right | Nothing |
+| lapwing | [1, pp. 86–88] SEEN, p. 142; [2] table 31, pp. 9–10, 139; [3, pp. 231–232]; [5, p. 30]; [6, p. 29]; [23] | Crest, winter flocks, thirty nests, alarm calls, Red Chapel sign, mace head right | One page number |
+| plover | [1, pp. 31, 87–88, 125]; [2, p. 139]; [3, pp. 234–235]; [4]; [5, p. 29] | The "black-headed plover" at Baqet III is a crested lapwing; no ancient trace of the Egyptian plover | Evidence rewritten |
+| avocet | [2] fig. 22 SEEN, pp. 139, 156; [1, p. 88]; [3, p. 260]; [4]; [26] | Looks, scything, bunches right. At Baqet III it is drawn, not netted | Evidence |
+| kingfisher | [1, pp. 84–85, 96–98]; [3, pp. 165–168]; [4]; [5, p. 15]; [6, p. 13]; [7, pp. 481–482]; [26] | Looks, hovering, bank nests, thirty on a chain right | Nothing |
+| hoopoe | [1, pp. 25, 148–149] SEEN; [2] fig. 19; [3, p. 165]; [4]; [9, p. 264]; [14]; [26] | Looks, year, nests right. Measured: leaves at 20 m in town, 35–56 m in the country | Shy distance |
+| dove | [2] tables 31, 33, 36 SEEN, pp. 344–346, figs 25, 93 SEEN; [3, pp. 211–218]; [1, p. 27] | "No laughing dove before the 21st Dynasty" was wrong: one about 2000 BC. A model farmyard has a pigeon tower | Evidence, doubt, length, section 5 |
+| sparrow | [1, p. 172]; [2, p. 181]; [3, pp. 148–150]; [4]; [6, p. 10]; [9, p. 243]; [20]; [26] | Looks, dusk clouds, clod-throwing boy, broods right | Nothing |
+| swallow | [1, p. 87]; [3, pp. 120–125]; [4]; [6, p. 11]; [9, pp. 260–261] | Chestnut belly, nests indoors, mud on 14 February right | Nothing |
+| wagtail | [1, pp. 153–154] SEEN; [3, pp. 126–129]; [4]; [8, p. 383]; [9, pp. 247–248] | Black throat is spring dress; in Egypt's winter the throat is white with a black crescent | Looks |
+| quail | [2] fig. 18 SEEN, p. 173; [3, pp. 223–224]; [4]; [5, p. 28]; [20]; [26] | Looks, months, net over the stubble, call right | Nothing |
+| crow | [2] table 31; [3, p. 159]; [4]; [5, pp. 7, 22]; [6, p. 24]; [9, p. 242] | Grey body, nest months, chasing kites right | Nothing |
+| raven | [2] tables; [3, p. 158]; [9, pp. 241–242]; [10] | Pyramids, desert edge, not in the Delta: right | Nothing |
+| kite | [1, pp. 95–96]; [3, pp. 196–198]; [4]; [5, pp. 9–10, 36]; [6, pp. 22, 24]; [8, p. 376]; [19, p. 480]; [20] | Looks, length, snatching, nest months, fight on the fish heap right. Not wholly unharmed: Nubians trapped it | One source number, traps |
+| vulture | [3, p. 211]; [4]; [8, p. 376]; [10] | Yellow face, village offal, gathering, washing right | Nothing |
+| griffon | [1, p. 61]; [3, p. 210]; [4]; [5, p. 7]; [8, p. 377]; [26] | Size, carcass scenes, 21 sunning right | Nothing |
+| falcon | [1, p. 174]; [3, pp. 188–194]; [4]; [6, pp. 23–24]; [20] | Looks, pyramids, mobbing right. The hovering stands in [4], the 10–20 m in [20] | Source; fourth falcon added |
+| owl | [1, pp. 175–176]; [2] tables; [3, pp. 177–178]; [4]; [20] | Looks, hours, places, screech right | Nothing |
+| roller | [2, p. 139], fig. 23 SEEN; [3, p. 168]; [7, p. 482]; [26] | Colours, 26 April, tree with spring trap right | Nothing |
+| shrike | [1, pp. 95–96, 148–149] SEEN; [3, pp. 116–118]; [9, pp. 248–249]; [26] | Looks, passage dates, fighting pair right | Nothing |
+| oriole | [2] fig. 19 SEEN, pp. 178–179; [3, pp. 156–157]; [9, p. 242]; [26] | Colours, mid-April, net over the fig tree right | Nothing |
+| beeeater | [2] table 33; [3, pp. 169–171]; [4]; [6, p. 16]; [7, pp. 482–483]; [9, p. 263] | The painted one stands among the pictures of Punt. The little green one was resident near Cairo by 1909 | Evidence, months |
+| bulbul | [2] tables (none); [3, pp. 67–68]; [6, p. 14]; [9, p. 249] | No bone or picture; plenty in Nubia, rare below, near Cairo by 1909–1918: right. Belly white | Looks |
+| lark | [2] table 31; [3, p. 138]; [4]; [8, p. 383]; [9, pp. 245–246]; [26] | Crest, running ahead, song right. The open bill belongs to the first warm days | One phrase |
+| sandgrouse | [2] table 31, p. 139; [3, pp. 218–220]; [4]; [5, p. 27] | Looks, two drinking times, calls right. The rush in a body was seen of the crowned kind, in Nubia | That sentence |
+| swift | [2] tables (none); [3, pp. 172–173]; [4]; [9, p. 262]; [10]; [20] | Looks, October cliffs, wall nests, landing only to nest or sleep right | Nothing |
+
+- **Count.** All 44 kinds; about 250 claims opened, 36 corrected, about a dozen of them things a player sees.
+- **New for the pictures.** White wagtail in winter: white throat, black crescent. Crane: white stripe from the eye down the neck. Laughing dove: sure only from about m7. Coots may nest in the Delta marsh. No winter birds from May to September, no duck flocks from mid-May to mid-August.
+- **Egyptian plover.** No bone or picture of our time was found; the bird that [1] calls "black-headed plover" at Baqet III is a crested lapwing. Keep it on the bare banks, where [1, p. 125] puts it, as inferred, not proven.
+- **Sheets that disagree.** people-animals.md allows no pigeon tower before the Ptolemies and no white geese or goslings before about m8; [2, pp. 326–330, 344] shows all three earlier, and animals-kept.md follows [2]. So does this sheet.
+- **Not opened.** The wing-beat formula: [12] is only an abstract without it, and the publisher refused; the beats are not checked at the source. Goodman and Meininger 1989, Houlihan 1986 and Nicoll 1919 are not free to open.
+- **Still weak.** How common each kind was; standing heights; walking speeds of the big birds; shy distances of kite, ibises, vultures and storks; the passage over the valley itself in ancient times.
+- **Not to build yet.** Bulbul: leave it out. Laughing dove before m7: only as a guess; the turtle dove is safe from m2.

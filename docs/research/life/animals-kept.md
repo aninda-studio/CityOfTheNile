@@ -10,13 +10,13 @@ How the beasts and birds of the household, the herd and the yard look, move, spe
 
 ## 1. In short
 
-1. **Which beast is commonest depends on the place.** In the north of m1 sheep, then pigs and cattle [8]. At Nekhen (m2) goats, twice as many as sheep, and few pigs [9]. In ordinary northern villages pigs are nearly half of all the bones; at Giza (m5) only 1 to 3 in 100 [9].
+1. **Which beast is commonest depends on the place.** In the north of m1 sheep lead in the oldest layers and pigs in the last ones, cattle come behind, and there is one goat to twenty sheep [8]. At Nekhen (m2) goats, twice as many as sheep, and few pigs [9]. In ordinary northern villages pigs are nearly half of the identified bones; at Giza (m5) only 1 to 3 in 100 [9, p. 109].
 2. **Herds leave at first light and are home before sunset** [14, pp. 150–153]. Modern village herds in hot dry country are out about 7 hours and cover 6 to 11 km, nearly all of it slowly, feeding as they go [25; 26].
-3. **One man will do.** He walks in front with the cords, or behind with a stick, seldom both [6, pl. XXI SEEN]. An account from the mouth of the Faiyum gives three men 90 head [38, pp. 45–46]. A boy of the house may be the one who minds the bulls [39]. Women do not herd in the pictures of m4 to m8 (`work-steps.md`).
+3. **One man will do.** He walks in front with the cords, or behind with a stick [4, pl. XII; 6, pl. XXI SEEN]. Only a fat ox on show has two: one at the cord, one with a hand on its rump [6, pl. XXI SEEN]. An account from the mouth of the Faiyum gives three men about 90 head [38, p. 46, inferred]. A boy of the house may be the one who minds the bulls [39]. Women do not herd in the pictures of m4 to m8 (`work-steps.md`).
 4. **How they walk.** Cattle on cords: blocks of three to seven abreast [3, pl. XXX; 6, pl. XXI SEEN]. Free cattle: in file, calves at the mothers' flank, the last calf just before the herdsman's feet [4, pl. XII SEEN]. Sheep: one close lump without a leader [29]. Goats: spread out, stopping to browse, up on their hind legs [4, pl. XII SEEN]. Donkeys: six or seven side by side or in a row, foals between them [4, pl. VII SEEN].
 5. **The year moves the herds.** July to October: on the banks, the dikes and the desert edge, tied and fed from bundles (`nature-in-numbers.md` 4.4; [23, p. 127, Modern]). November to June: on the green edges of the fields, the flats and, after the harvest, the stubble [10; 23, p. 138].
 6. **No clover fields.** Sown clover is a theory that its own field doubts [11, p. 201]. Fodder is grass, straw, chaff, cut reeds, sedges and pondweed [10; 11].
-7. **Cattle cross water behind a calf.** The calf is carried on a man's back through the shallows, or pulled swimming beside a light boat; its mother follows, the others follow her [2, pls 20–21; 20 II, pl. VII SEEN].
+7. **Cattle cross water behind a calf.** The calf is carried through on a man's back [6 II, p. 15], or pulled swimming behind a light boat; its mother follows, the others follow her [2, pls 20–21 SEEN].
 8. **Noon is for lying down.** In the hot months half of a modern herd rests from 12 to 15 [25]. Lying cattle chew.
 9. **At night beasts are tied or penned, and somebody sleeps with them** [14, pp. 150–153; 24, p. 222].
 10. **Fat oxen hardly walk.** They lie or stand at a manger while a man pushes dough into their mouths [2, pl. 153; 6, pl. XXI SEEN; 40 I, pp. 262–263].
@@ -27,8 +27,8 @@ How the beasts and birds of the household, the herd and the yard look, move, spe
 15. **Bird yards with a pool, a fence and feeders stand on great estates only** [1, pp. 243–250]. A family of m8 has a few geese or ducks [1, pp. 374–400].
 16. **Desert beasts at a manger** (oryx, ibex, gazelle) are a sight of great houses, above all m4 to m6; fattened hyenas only m5 and m6 [2, pl. 153 SEEN].
 17. **Monkeys, baboons and horses belong to the great.** Two to six on a whole map are plenty [guess].
-18. **Tomb numbers are boasts.** 121,200 geese and 32,500 milch cows mean "very many" [1, pp. 299–301; 40 I, p. 163]. A real account of a temple town has 2,603 cattle in all [38, pp. 45–46, SEEN].
-19. **No beast wears a ring in the nose or a bell.** Beasts are led by a rope round the horns, the lower jaw or the neck [4, pl. IV SEEN], or tied by a foreleg [6, pl. XXI SEEN].
+18. **Tomb numbers are boasts.** 121,200 geese and 32,500 milch cows mean "very many" [1, pp. 299–301; 40 I, p. 163]. A real account of a temple town carries 2,603 large beasts on its books, and even those are partly "theoretical amounts" [38, pp. 45–46, SEEN].
+19. **No beast wears a ring in the nose or a bell.** Beasts are led by a rope on the lower jaw or the neck [4, pl. IV; 6, pl. XXI SEEN]; calves are tied to a peg by the neck [6, pl. XXI SEEN].
 
 ## 2. Which kinds, in which mission
 
@@ -44,8 +44,8 @@ K = kept. "Some" = a few on the map. The table says how common a beast is in the
 | hound | absent [guess] | rare | some | some | some | some | some | some | [2; 6; 3; 5 c, d, f]; looks sheet |
 | dog, puppy | common | common | common | common | common | common | common | common | [8; 40 I] |
 | cat, kitten | absent | rare, one great man's cemetery | absent | absent | absent | absent | rare | some | [35; 4; 40 I; 5 b, c] |
-| goose, duck in pens | absent | rare | rare | some, estates | some, estates | some, estates | some, estates | some | [1; 2; 6; 3] |
-| gosling | absent | absent | absent | absent | rare | rare | rare | some | [1, pp. 322–331; 6] |
+| goose, duck in pens | absent | absent [guess] | rare | some, estates | some, estates | some, estates | some, estates | some | [1, p. 242 for m3; 2; 6; 3; 4] |
+| gosling | absent | absent | absent | absent | rare | rare | rare [guess] | some | [1, pp. 324–331; 6, pl. XXI SEEN] |
 | tamecrane | absent | absent | absent | great yards | great yards | great yards | great yards | rare | [1; 2; 6; 3; 40 I] |
 | dove, caged | absent | absent | absent | some | some | some | some | some | [1, pp. 343–350] |
 | oryx, ibex, gazelle | absent | rare, captives | rare | great yards | great yards | great yards | rare | rare | [1, p. 242; 2; 6; 3; 20] |
@@ -59,14 +59,14 @@ K = kept. "Some" = a few on the map. The table says how common a beast is in the
 
 ### ox, cow, calf
 
-- **Looks.** Looks sheet 4.1; shoulder 1.25–1.4 m [guess] (0.27–0.30 tile), body about 2.2 m (0.48 tile) [guess]. Of 124 cattle in tomb pictures 92 are oxen, 24 cows, 8 bulls; those that work are leaner than those being fattened [7]. Coats mixed in one herd, calves spotted [5 g SEEN]. Fat beasts shown off wear a broad striped or green collar; one has a shell at its neck [6, pl. XXI SEEN]. **Drawn wrong:** bells, nose rings, humps, every beast long-horned, udders of dairy cows.
+- **Looks.** Looks sheet 4.1; shoulder 1.25–1.4 m [guess] (0.27–0.30 tile), body about 2.2 m (0.48 tile) [guess]. Of 124 cattle in tomb pictures 92 are oxen, 24 cows, 8 bulls; those that work are leaner than those being fattened [7]. Coats mixed in one herd, calves plain red-brown or spotted [5 g SEEN]. Fat beasts shown off wear a broad striped collar, one has a shell at its neck [6, pl. XXI SEEN]; the collar is green [6 II, p. 17]. **Drawn wrong:** bells, nose rings, humps, every beast long-horned, udders of dairy cows.
 - **Moves.** Going somewhere, two and two on a path: 1.40 m/s, a stride of 1.55 m; one person 5 m behind is enough, and those left behind trot to catch up [43, Modern]. Easiest pace 0.7–1.0 m/s [50, Modern]. Feeding: 0.3–0.4 m/s [25; 26, Modern]. In the plough 0.7–0.8 m/s (`work-steps.md`). They nod at every step [33].
-- **Its day.** Out at dawn, after the herdsman has eaten; he walks behind; the beasts "tell" him where the grass is good. Home every evening, he laden with herbs, milk and wood; the first cow goes into the stall first; he sleeps there too [14, pp. 150–153]. Of a modern village herd's day: 7 hours feeding over 2.3 km, 2 hours walking over 3.4 km, a long rest from 12 to 15, tied and still at night [25]. About 70 kg of grass in eight hours; the tongue twists it off [29].
+- **Its day.** Out at dawn, the herdsman with his bread; he walks behind; the beasts "tell" him where the grass is good. Home every evening, he laden with herbs, milk and wood; the first cow goes into the stall first; he sleeps there too [14, pp. 150–153, a tale of about 1200 BC]. Of a modern village herd's day: 7 hours feeding over 2.3 km, 2 hours walking over 3.4 km, a long rest from 12 to 15, tied and still at night [25]. About 70 kg of grass in eight hours; the tongue twists it off [29].
 - **Its year.** November to June on verges, fallow and stubble [10]; at the harvest they scatter over the shorn fields [23, p. 138, Modern]. July to October on high ground, fed chaff, straw, reeds, sedges and pondweed [10; 11]. For the amount, Modern: 10 kg of chopped straw and over 5 kg of beans a day for a working bullock [13]. Part of the great herds spent some months in the northern marshes [37, p. 439].
-- **Together.** Rule 4. When let loose two bulls lock horns; a man runs up with a stick and his dog [20 I, pl. XI SEEN], or two men pull at the tails [4, pl. XII SEEN].
-- **With people.** Men and boys mind them. Milking: hind legs tied, or the calf held back by a cord while a man milks; the milk jar is stoppered with leaves [6 II, pl. XVII SEEN]. Calving: a man on one knee draws the calf out, the cow stretches her neck [20 I, pl. X SEEN]. Each year on a fixed day the herd is counted before scribes, class by class: first cows, young cattle, calves [38, pp. 45–46; 37, p. 441]. Whole Egypt counted its cattle too, and years were named after it [22 I, §§ 157, 192]. Branding on the right shoulder with a square iron [5 g SEEN]. Hornless cattle never plough or thresh [37, p. 437].
+- **Together.** Rule 4. When let loose two bulls lock horns; a man runs up with a stick and his dog [20 I, pl. XI SEEN], or two men haul them apart, each by a cord on one hind leg [4, pl. XII SEEN].
+- **With people.** Men and boys mind them. Milking: hind legs tied, or the calf held back by a cord while a man milks; the milk jar is stoppered with leaves [6 II, pl. XVII SEEN]. Calving: a man on one knee draws the calf out, the cow stretches her neck [20 I, pl. X SEEN]. Each year on a fixed day the herd is counted before scribes, class by class: first cows, young cattle, calves [38, pp. 45–46; 37, p. 441]. Whole Egypt counted its cattle too, and years were named after it [22 I, §§ 157, 192]. Branding on the shoulder with a square iron, the beast thrown and its legs tied [5 g SEEN]. Hornless cattle never plough or thresh [37, p. 437].
 - **Herdsmen.** Gaunt, bearded or long-haired, a mat round the hips, a long wavy staff, a jug and a small bag on a stick over the shoulder [20 I, pl. X; 4, pl. XII SEEN; 37, p. 439]. They squat with the head on the knees and sleep; roast geese on spits, plait papyrus, cook dough for the cattle in a hut of reeds that is moved with the herd [37, pp. 438–440].
-- **Small scenes.** The calf on the man's back, its mother close behind with head lifted [20 II, pl. VII SEEN]; she touches its tongue with hers, another cow sips as she walks [19, pp. 468–470]. · The herdsman asleep on his mat under the nose of the calving cow [20 I, pl. X SEEN]. · The first cow in the ford stretches her neck to the calf in the boat; eight heads abreast; a man stretches his arm over the water against the crocodile [2, pls 20–21 SEEN], and calls "O filthy one" at it [6 I, pp. 9–11]. · A cow licks the calf that sucks [6 II, pl. XVII SEEN]. · Tethered calves strain at their ropes toward the mothers [6, pl. XXI SEEN]. · Six calves skip with their tails up beside the men who brand [5 g SEEN].
+- **Small scenes.** The calf on the man's back, its mother close behind with head lifted [20 II, pl. VII SEEN]; she touches its tongue with hers, another cow sips as she walks [19, pp. 468–470]. · The herdsman asleep on his mat under the nose of the calving cow [20 I, pl. X SEEN]. · The first cow in the ford stretches her neck to the calf in the boat; eight heads abreast; a man stretches his arm over the water against the crocodile [2, pls 20–21 SEEN], and calls "O filthy one" at it [6 I, pp. 9–11]. · A cow licks the calf that sucks [6 II, pl. XVII SEEN]. · Tethered calves strain at their ropes toward the mothers [6, pl. XXI SEEN]. · Seven calves skip with their tails up beside the men who brand [5 g SEEN].
 - **Voice.** The lowing parent behind the carried calf [20 II, text]. Cows and calves call when parted [guess].
 
 ### donkey, foal
@@ -76,47 +76,47 @@ K = kept. "Some" = a few on the map. The table says how common a beast is in the
 - **Its day.** Stands most of the time: head low, one hind leg resting, each ear in its own direction [27, Modern]. Rolls: lies down, then wriggles onto its back [27]. Free donkeys graze 14–16 hours a day [27]; kept ones need six hours, water morning and evening, and work about six [16].
 - **Its year.** All year on the roads; idle beasts with the herd. Mating March to September, foal after about 370 days, weaned at 12 to 14 months [29].
 - **Together.** Six or seven abreast, foals between the legs [4, pl. VII; 3, pl. XIII SEEN]. In a town of m5 five beasts, one or two drivers. An expedition of m6 came home with 300 [22 I, § 336].
-- **With people.** Load by modern measure 60–80 kg for three or four hours [17]; up to a third of its weight [16]. The driver shouts and beats the last donkey [40 I, p. 101]. In droves on the threshing floor, nine at a time, drivers' sticks overhead [2, pls 169–170 SEEN]; "Watch what you're doing!", "Turn them around!" [19, pp. 402–403]. More than half of working donkeys let a stranger touch the head [27].
+- **With people.** Load by modern measure 60–80 kg for three or four hours [17]; up to a third of its weight [16]. The driver shouts and beats the last donkey [40 I, p. 102]. In droves on the threshing floor, nine at a time, drivers' sticks overhead [2, pls 169–170 SEEN]; "Watch what you're doing!", "Turn them around!" [19, pp. 402–403]. More than half of working donkeys let a stranger touch the head [27].
 - **Small scenes.** On its back, legs in the air, in the middle of the drove [3, pl. XXX SEEN]. · A laden ass snatches a wisp of barley beside a path one cloth wide, and is seized for it [14, pp. 117–118]. · Two children in a pack on an ass [3, pl. XXX SEEN]. · A stubborn ass is pulled in front and pushed behind [6 II, pp. 11–17]. · A foal lies down while the others walk on [4, pl. XII SEEN]. · The fifth in the row munches an ear of grain [19, pp. 415–416].
 - **Voice.** Short loud breaths in, then a long noisy breath out [27]; heard up to 3 km [29]. Most when left alone [16].
 
 ### sheep, lamb
 
-- **Looks.** Looks sheet; shoulder 0.65–0.75 m (0.15 tile), body about 1.1 m (0.24 tile) [guess]. Hair, not wool; a long throat mane and level corkscrew horns in the ram [5 j SEEN]; from m7 rams with curled horns beside them, two of each in one flock [3, pl. XXX SEEN].
+- **Looks.** Looks sheet; shoulder 0.65–0.75 m (0.15 tile), body about 1.1 m (0.24 tile) [guess]. The old kind: long throat mane and level corkscrew horns in the ram [5 j; 2, pl. 169 SEEN]. From m7 rams with curled horns beside them, three of each in one flock [3, pl. XXX SEEN]; these had a long bushy fleece, black, brown, yellow or white [9, p. 190] (the looks sheet guesses short hair).
 - **Moves.** Walk 1.1–1.2 m/s [31]. No leader; the flock starts, turns and stops as one body [29].
 - **Its day.** Feeds, then lies and chews, in turns [29]. Grazes along the channels, or is fed cut reeds and sedges [11]. Let on after the cattle [13, Modern].
-- **Its year.** Lambs in January and April [9, pp. 187–213]; Modern: 10 February, and again 25 August [23, pp. 131–133]. November: flocks of four to seven tread in the seed [9; 12]. Wool shearing: no.
-- **Together.** Parted from the flock a sheep calls and paws [29]. With goats in one herd, though pictures keep them apart [9].
+- **Its year.** Lambs in January and April [9, pp. 187–213]; Modern: 10 February, and again 25 August [23, pp. 131–133]. November: flocks of four to seven tread in the seed [9; 12]. Wool shearing: no [guess].
+- **Together.** Parted from the flock a sheep calls and paws [29]. With goats in one herd [9, p. 203]: a ram and seven goats tread out grain in one row [2, pl. 169 SEEN].
 - **With people.** Whoever minds the family's sheep and goats; modern flocks spend the night in an enclosure in the fields with the shepherd [24, p. 222]. 974 on one great estate of about m5 [37, p. 441].
 - **Voice.** Bleat, most when parted [29].
 
 ### goat, kid
 
-- **Looks.** Looks sheet; shoulder 0.65–0.75 m (0.15 tile), body about 1.0 m (0.22 tile) [guess]; twisted horns, dark, speckled or spotted [3, pl. XIII; 4, pl. IV SEEN].
+- **Looks.** Looks sheet; shoulder 0.65–0.75 m (0.15 tile), body about 1.0 m (0.22 tile) [guess]; twisted horns, dark, speckled or spotted [3, pl. XIII; 4, pl. IV SEEN]; in m1 to m6 also plain sabre-shaped horns [9, pp. 194–195].
 - **Moves.** Herded goats: mean 0.35–0.41 m/s over the day, 7 to 12 km in 6 to 8 hours [49, Modern]; walking 1.1 m/s [guess].
 - **Its day.** Browses: up on the hind legs in the bushes of the desert edge [4, pl. XII SEEN]. Bucks butt heads [29].
 - **Its year.** Kids in January and February, some again in the year [9].
 - **Together.** Loose groups of 5 to 20 [29]. A few goats keep a mixed flock moving [9].
-- **With people.** The goatherd carries a bag on a stick over the shoulder, one a leafy branch in his hand [4, pl. XII SEEN]. In a house of about m7 to m8 goats had the back room and crossed the family's court every day [1, pp. 374–400]. Modern: children, goats and sheep lie together on the benches before the doors [24, p. 29]. About seven at once tread out grain, the nearest snatches an ear [2, pls 169–170 SEEN].
-- **Small scenes.** Goats come to eat the leaves of the trees that men are felling [19, p. 227]. · A kid carried in the arms, or on the shoulder of a man who leads a calf [3, pl. XXX; 4, pl. VII SEEN]. · Goats chased out of a garden [guess].
+- **With people.** The goatherd carries a bag on a stick over the shoulder, one a leafy branch in his hand [4, pl. XII SEEN]. In a house of about m7 to m8 goats had the back room and crossed the family's court every day [1, pp. 374–400]. Modern: children, goats and sheep lie together on the benches before the doors [24, p. 29]. Seven and a ram tread out grain, one with its head down to the ears [2, pl. 169 SEEN].
+- **Small scenes.** Goats come to eat the leaves of the trees that men are felling [19, pp. 224, 227]. · A kid carried in the arms, or on the shoulder of a man who leads a calf [3, pl. XXX; 4, pl. VII SEEN]. · Goats chased out of a garden [guess].
 
 ### pig, piglet
 
-- **Looks.** Looks sheet; 0.55–0.7 m at the shoulder (0.13 tile), body about 1.1 m (0.24 tile) [guess]; high legs, ridged back, thin snout, dark bristles [9, pp. 94–113]. **Drawn wrong:** pink, curly, fat.
+- **Looks.** Looks sheet; 0.55–0.7 m at the shoulder (0.13 tile), body about 1.1 m (0.24 tile) [guess]; high legs, ridged back, slender snout, dark bristles, and they may be fat [9, pp. 104–105]. **Drawn wrong:** pink and smooth, short-snouted.
 - **Moves.** Walks up to 1.0 m/s, then trots [32].
-- **Its day.** In heat it lies in the shade or in mud by day, and feeds in the evening and at night [29]; over 36 °C it suffers without shade and mud [9]. Modern village: sows roam with the piglets behind them and go home to the pen at night with the keeper [9].
-- **Its year.** Two litters, March and October, 5 to 8 piglets [9, Modern]. In November driven over the wet fields to tread in the seed: two tombs of about m8 show it [9]. Most are eaten within the year [9].
+- **Its day.** In heat it lies in the shade or in mud by day, and feeds in the evening and at night [29]; over 36 °C it suffers without shade and mud [9, p. 96]. Modern village: sows roam with the piglets behind them and go home to the pen at night with the keeper [9].
+- **Its year.** Two litters, March and October, 5 to 8 piglets [9, Modern]. In November driven over the wet fields to tread in the seed: a few tombs of about m8 show it, surely those of Ineni and Nebamun [9, pp. 104–105]. Most are eaten young, between two months and two years [9, p. 111].
 - **Together.** 6 to 20 [29].
-- **With people.** Household beasts, not taxed, not driven far [9]. Penned with walls and troughs only in a workmen's village after m8 [9]. Not near temples, not in the towns of the pyramid builders [9, inferred].
+- **With people.** Household beasts, probably not taxed, not driven far [9, pp. 110, 113]. Penned with walls and troughs only in a workmen's village after m8 [9, pp. 99–100]. Hardly any in the towns of the pyramid builders [9, p. 109]. A mayor of about m8 owned 1,500, and temples after m8 had herds [9, p. 106]; none beside a temple [guess].
 - **Voice.** Grunts, squeals [29].
 
 ### hound
 
-- **Looks.** Looks sheet; shoulder 0.5–0.65 m (0.13 tile), body about 0.8 m (0.17 tile) [guess]; pricked ears and curled tail; from m7 also drop-eared, tan and white, black with white belly [3, pl. XXX; 5 d, f SEEN]. Collar: green, or a wide woven band, tied in a bow [6 II, p. 40; 2, pls 157–158; 5 c SEEN].
+- **Looks.** Looks sheet; shoulder 0.5–0.65 m (0.13 tile), body about 0.8 m (0.17 tile) [guess]; pricked ears and curled tail; from m7 also drop-eared, tan and white, black with white belly [3, pl. XXX; 5 d, f SEEN]. Collar: a wide woven band tied in a bow, the bow green [6 I, p. 40; 2, pls 157–158; 5 c SEEN].
 - **Moves.** Trots at 1.5–2.6 m/s; gallop up to 18.6 m/s in a greyhound [45; 30].
 - **Its day.** Beside or under the master's chair, at his heels, on the hunt [2, pls 157–158; 3, pl. XXX SEEN; 6 I, pp. 9–11].
 - **With people.** A great house has three or four [6; 37, pp. 243–244]. Led on a leash by a servant, often together with the monkey [2, pl. 46 SEEN]. **Names:** "Ebony" [5 b], "Breath-of-life-of-Senbi" [20 I, p. 33], Behkae "gazelle", Pehtes "black" [37, pp. 243–244].
-- **Small scenes.** A prick-eared dog with a thin upright tail trots behind the man who parts two bulls [20 I, pl. XI SEEN]. · A fisherman in a small boat with his dog [20 II, pp. 13–25]. · Under the chair a white bitch with tawny patches on a red leash [5 c SEEN]. · Three hounds and a monkey sit by while harps are played [6 I, pp. 9–11; 37, p. 244].
+- **Small scenes.** A prick-eared dog with a thin upright tail trots behind the man who parts two bulls [20 I, pl. XI SEEN]. · A fisherman in a small boat with his dog [20 II, p. 15]. · Under the chair a white bitch with tawny patches on a red leash [5 c SEEN]. · Three hounds and a monkey sit under the chair while the master's feet and hair are done [6 I, pp. 9–11]; three hounds are by while harps are played [37, p. 244].
 
 ### dog, puppy
 
@@ -125,36 +125,36 @@ K = kept. "Some" = a few on the map. The table says how common a beast is in the
 - **Its day.** Modern free dogs: resting in the shade with a wide view, near food [34 b]; most awake between 9:00 and 22:30 [34 a]; by day mostly alone, at night in threes and more, and fiercer [34 d]. On the rubbish heights by day, in the streets at night [23, pp. 94–95].
 - **Its year.** Modern: pups December to March, three to nine [34 a; 29].
 - **With people.** Watches fields, farms and herds at night against the jackal [23, pp. 118, 146–148]; gets scraps; follows its master [14, Ani]. Modern: walks on roofs and wall tops [23, pp. 120–122].
-- **Small scenes.** Asleep at the feet of the herdsman, who sleeps too, crook in hand [37, p. 440]. · A little dog shows the big ones the way and barks [14, pp. 204–205]. · Slinks round a stranger in an arc, tail down, barks when out of reach, and the barking spreads from one end of the village to the other [23, pp. 94–95, Modern].
+- **Small scenes.** Asleep at the feet of the herdsman, who sleeps too, crook in hand [37, p. 440]. · A scribe's little dog goes before him on the road as a guide, barks, and keeps off the big dogs that wait at the door [14, p. 204, a joke in a letter after m8]. · Slinks round a stranger in an arc, tail down, barks when out of reach, and the barking spreads from one end of the village to the other [23, pp. 94–95, Modern].
 - **Voice.** Barks at strangers, at night in chorus [23].
 
 ### cat, kitten
 
 - **Looks.** Looks sheet: orange-tawny, striped; body 0.5 m, shoulder about 0.28 m (0.11 and 0.06 tile) [guess].
 - **Moves.** Walk about 0.7 m/s [guess]. Stalks low, waits, springs [guess; two figures crouch and stalk, 40 I, p. 224].
-- **Its day.** Mostly at night; a farm cat ranges over about 6 ha (a square of 53 by 53 tiles), a male over ten times as much [29].
+- **Its day.** Mostly at night; a farm cat ranges over about 6 ha (a square of 53 by 53 tiles), a male ten times as much [29].
 - **Its year.** Kittens after 60 to 67 days, born from spring to autumn [29].
 - **With people.** m2: a male, a female and four kittens lay in one pit in the cemetery of the great [35]. About 2050 BC one sits face to face with a rat as long as itself [4, pl. VI SEEN]. m8: under the chair, on a leash or with a fish (looks sheet); goes along on the marsh hunt [37, p. 236]. Modern Upper Egypt: "leads a very dainty and thievish life, and is also half wild", well treated [23, p. 146].
 
 ### goose, gosling, duck
 
-- **Looks.** Greylag 0.76–0.89 m long (0.17–0.19 tile), stands about 0.5 m (0.11 tile) [29; `birds.md`]. White geese and downy young already in 5th Dynasty chapels [1, pp. 322–331]. Duck: mostly pintail, 0.58 m (0.13 tile) [1, pp. 335–342; `birds.md`].
+- **Looks.** Greylag 0.76–0.89 m long (0.17–0.19 tile), stands about 0.5 m (0.11 tile) [29; `birds.md`]. White geese and downy young already in chapels from about 2450 BC [1, pp. 326–331; 6, pl. XXI SEEN]; sure house geese with goslings by about 1350 BC [1, p. 324]. Duck: mostly pintail, 0.58 m (0.13 tile) [1, pp. 335–337; `birds.md`].
 - **Moves.** Goose: walks 0.5–0.9 m/s, hurried 1.0–1.26 m/s; the head holds still, then thrusts forward [46]. Duck: waddles about 0.3 m/s [guess].
-- **Its day.** On the estate: a fenced yard with a sloping pool, grass at its edge, barley on the ground [1, pp. 243–250]. By day driven out to graze by a man with a long staff, pens at night [1, pp. 266–267, 355–358]. Modern: geese wander 5 km and come home by themselves in the evening [1, p. 303]. Household birds run loose and are shut in at dusk [1, pp. 374–400].
-- **Its year.** Netted in winter and fattened (looks sheet). Up to ten goslings in spring [1, p. 415]. Nobody bred ducks, as far as is known [1, pp. 335–342].
-- **Together.** A flock of about fourteen before one man [3, pl. XXX SEEN].
-- **With people.** Force-fed: men roll bread into pellets, wet them, kneel and hold the neck [1, pp. 252–257]; modern: five times a day for two to three weeks [same]. Caught wild birds have clipped or tied wings. The count: driven past the scribes [1].
-- **Small scenes.** A goose or crane that strays is hooked by the neck with the crook [1, pp. 355–358, after 4]. · Geese and doves "hasten to the feeding" when the herdsman claps his hands [37, p. 442]. · A naked boy holds a bird by its wings [6, pl. XXI SEEN].
+- **Its day.** On the estate: a fenced yard with a sloping pool, grass at its edge, barley on the ground [1, pp. 243–250]. By day driven out to graze by a man with a long staff, back in the pen at night (pictures after m8) [1, pp. 267, 358]. Modern: geese wander 5 km and come home by themselves in the evening [1, p. 303]. Household birds run loose in the lanes and are shut in at night [1, p. 376, inferred for a workmen's village after m8].
+- **Its year.** Netted in winter and fattened (looks sheet). A clutch of up to ten eggs, as with the wild greylag [1, p. 415, inferred], hatched in spring [guess]. Nobody bred ducks, as far as is known [1, pp. 337–338].
+- **Together.** A flock of ten to fourteen walks before one man, in file [3, pl. XXX; 4, pl. XIV SEEN].
+- **With people.** Force-fed: men roll bread into pellets, wet them, kneel and hold the neck [1, pp. 252–257]; modern: five times a day for two to three weeks [1, p. 257]. Caught wild birds have clipped wings [1, p. 251, inferred]. The count: driven past the scribes [1, p. 257].
+- **Small scenes.** A goose flies up, and the man hooks it by the neck with his crook; ten others walk on [4, pl. XIV SEEN]. · Geese and doves "hasten to the feeding" when the herdsman claps his hands [37, p. 442]. · A naked boy holds a bird by its wings [6, pl. XXI SEEN].
 - **Voice.** `birds.md`.
 
 ### tamecrane
 
 - **Looks.** Slate grey, black neck with a white stripe, red crown, 1.1–1.2 m tall (0.25 tile); the demoiselle smaller [1, pp. 308–314; `birds.md`]. Pictures make them as tall as the keepers.
 - **Moves.** Slow long steps, about 0.6 m/s [guess]. Cannot fly: wings clipped [1, p. 251].
-- **Its day.** Picks up spilt grain among geese and ducks [2, pls 52–53 SEEN]; walks at the head of the row when birds are shown [6, pl. XXI SEEN]. "Always fighting" [37, p. 442].
-- **Its year.** Caught on passage, never bred, so the yard is fuller after October [1, pp. 308–314].
-- **With people.** A herdsman with a staff, no fence [1, p. 251]. Fed standing, by hand [2, pls 52–53 SEEN].
-- **Small scenes.** A monkey pulls a crane's tail feathers, the crane lifts a leg [19, pp. 199–200]. · A man walks behind a dozen crowded cranes with a small one in his arms [3, pl. XXX SEEN].
+- **Its day.** Picks up the grain that a man pours from a basket, some twenty in a yard of their own; geese and ducks are fed next door [2, pls 52–53 SEEN]; walks at the head of the row when birds are shown [6, pl. XXI SEEN]. "Always fighting" [37, p. 442].
+- **Its year.** Caught on passage in autumn and spring, probably never bred, so the yard is fuller after October [1, pp. 308–314].
+- **With people.** A herdsman with a staff and no fence in two tombs, a fenced and netted yard in others [1, pp. 250–251]. Driven in a flock of eleven by a man with a crook [4, pl. XIV SEEN]. Fed standing, by hand [2, pls 52–53 SEEN].
+- **Small scenes.** A monkey pulls a crane's tail feathers, the crane lifts a leg [19, pp. 200–201]. · A man walks behind about ten crowded cranes with a small one in his arms [3, pl. XXX SEEN].
 
 ### dove
 
@@ -164,23 +164,23 @@ K = kept. "Some" = a few on the map. The table says how common a beast is in the
 
 - **Looks.** `animals-wild.md`: oryx shoulder 1.2 m (0.26 tile), ibex 0.75 m, gazelle about 0.55 m. Broad rope collar [2, pl. 153 SEEN].
 - **Its day.** Tied to a peg by a rope straight down from the collar, eating from a box manger, in a row with others [2, pl. 153 SEEN].
-- **With people.** Led to be shown: one man at the horns and muzzle, one pushing the rump [2, pls 50–51; 6, pl. XXI SEEN]. Lying oryx stuffed with dough, still in the 12th Dynasty [3, pl. XXX SEEN]. Young gazelles brought home on the shoulders, in baskets on a yoke [5 m SEEN; 20 II, pp. 24–25]. Modern: a gazelle taken young is tame and clean [23, pp. 146–148].
-- **Small scenes.** An oryx led by one horn, her fawn in the arms of the man behind [20 II, pp. 24–25].
+- **With people.** Led to be shown: one man at the horns and muzzle, one pushing the rump [2, pls 50–51; 6, pl. XXI SEEN]. Lying oryx stuffed with dough, still in the 12th Dynasty [3, pl. XXX SEEN]. Gazelles are brought home across a man's shoulders, grown or young [5 m SEEN; 40 I, p. 101], or two in baskets on a yoke [20 II, p. 21; 6, pl. XXI SEEN]. Modern: a gazelle taken young is tame and clean [23, pp. 146–148].
+- **Small scenes.** An oryx led by one horn, her fawn, feet tied, in the arms of the man behind [20 II, p. 21].
 
 ### hyena
 
-- Shoulder 0.65–0.80 m (0.16 tile), back sloping down to the tail, striped, a crest that rises [29; 18, pp. 423–429]. In yards of m5 and m6: held by two men, thrown on its back and stuffed with meat and fowl; three on a leash beside the hounds [2, pl. 153; 6, pl. XXI SEEN]. Nobody knows what for. Very rare, one yard, or leave it out.
+- Shoulder 0.65–0.80 m (0.16 tile), back sloping down to the tail, striped, a crest that rises [29; 18, pp. 423–429]. In yards of m5 and m6: held by two men, thrown on its back and stuffed with meat and fowl; three on a leash beside the hounds [2, pl. 153; 6, pl. XXI SEEN]. For the table, the publishers thought [2, pl. 153]; nobody knows. Very rare, one yard, or leave it out.
 
 ### monkey
 
 - **Looks.** Green monkey: body 0.4–0.6 m (0.11 tile), tail nearly as long, black face, pale whiskers, greenish back [29].
 - **Moves.** On all fours, tail up; quick, stops, looks [29; guess for the speed: 1 m/s].
-- **With people.** In great houses, beside the hounds, on a leash or loose [2, pl. 46 SEEN; 6 I, pp. 9–11]. Under the chair, pulling an onion to pieces or emptying a basket [37, pp. 243–244].
-- **Small scenes.** Three monkeys sit in the fig tree while men pick below [3, pl. XXIX]; tame ones were sent up to gather [37, p. 199]. · One climbs a giraffe's neck [5 e SEEN]. · One walks with its young on its back [4, pl. VI SEEN].
+- **With people.** In great houses, beside the hounds, on a leash or loose [2, pls 46, 157 SEEN; 6 I, pp. 9–11]. Under the chair, pulling an onion to pieces or emptying a basket [37, pp. 243–244].
+- **Small scenes.** Three monkeys sit in a fig tree while men pick below; the first drawings show it [37, pp. 199–200], on [3, pl. XXIX SEEN] they can no longer be made out. Tame helpers, one scholar thought [37]. · One climbs a giraffe's neck [5 e SEEN]. · One walks with its young on its back [4, pl. VI SEEN].
 
 ### baboon
 
-- **Looks.** Olive baboon: male 0.76 m (0.17 tile) and a tail of 0.56 m, olive-grey, dog's muzzle; the first quarter of the tail stands up, the rest hangs as if broken [29]. The silver-maned kind is known only from the New Kingdom: m8, and rare [36; 51].
+- **Looks.** Olive baboon: male 0.76 m (0.17 tile) and a tail of 0.56 m, olive-grey, dog's muzzle; the first quarter of the tail stands up, the rest hangs as if broken [29]. Of the silver-maned kind live ones are sure only from the New Kingdom, so m8, and rare [36; 51]; as the figure of a god it is as old as m3 [51]. Yet a tomb of about m5 has two long-maned baboons beside a prince [37, p. 243].
 - **Moves.** Walks about 1.0 m/s, stops often [47, from 8.4 km in 142 minutes]. Threatens with a stare, a bob of the head and a yawn that shows its teeth [29].
 - **With people.** m2: kept by the great, badly at first: 45 healed breaks on hands and feet in one tomb [36]. m5: a keeper walks through the market with a male and a female on two leashes and a stick that ends in a carved hand; the female holds her young, the male grips the leg of a naked boy who reaches into a fruit basket; the boy calls for help [19, pp. 403–406]. A joke in stone, not a police force. m8: cargo from Punt, loose on the rope truss above the rowers [21, pls LXXIV–LXXV SEEN]. A baboon was buried in its own coffin below Senenmut's tomb [40 II, p. 111].
 
@@ -188,14 +188,14 @@ K = kept. "Some" = a few on the map. The table says how common a beast is in the
 
 - **Looks.** The one horse of m8 that was measured, a mare, stood 1.27 m at the shoulder (0.28 tile): a pony [40 II, p. 111]. Slim, cream or red-brown, the mane tied in tufts [5 l SEEN].
 - **Moves.** Walk 1.06, trot 2.3, canter 5.8 m/s [48].
-- **With people.** Two before a light chariot, a driver and one other; not ridden, no packs [41]. Led by hand by foreigners who bring them as gifts [5 l SEEN]. m8 only: one pair, on the road from the palace or the quay.
+- **With people.** Two before a light chariot, a driver and one other; only rarely ridden, no packs [41]. Led by hand by foreigners who bring them as gifts [5 l SEEN]. m8 only: one pair, on the road from the palace or the quay.
 
 ### bees
 
-- **Hives.** Long tubes of clay lying one above another like stacked pipes, the ends rounded and closed [5 a SEEN; 19, pp. 354–357]. A tube about 1.2 m long and 0.2 m across [guess]. 8,000 to 10,000 small yellow-banded bees in each [42].
+- **Hives.** Long tubes of clay lying one above another like stacked pipes, the far ends rounded, the near ends flat where the man works [5 a SEEN; 19, pp. 354–357]. A tube about 1.2 m long and 0.2 m across [guess]. 8,000 to 10,000 small yellow-banded bees in each [42].
 - **Its day.** They fly by daylight, within about 3 km, not in rain or strong wind [29].
-- **Its year.** Honey in June and July [23, pp. 131–133, Modern]. Swarms hang on a branch while scouts look for a home [29]; this bee moves off easily and stings readily [42].
-- **With people.** One man kneels at the end of the tubes and takes out round combs; a second holds a bowl with three flames behind him [5 a SEEN]. An older picture has a man blowing into a jar in his hands, honey poured into a vat, pressed and sealed [19, pp. 354–357]. Few places: an estate, a temple garden.
+- **Its year.** Honey in June and July [23, pp. 131–133, Modern]; a relief of about a century after m5 puts it in autumn [19, p. 357]. Swarms hang on a branch while scouts look for a home [29]; this bee moves off easily and stings readily [42].
+- **With people.** One man kneels at the end of the tubes and takes out flat, long oval combs; a second holds a bowl with three flames behind him [5 a SEEN]. An older picture has a man blowing into a jar in his hands, honey poured into a vat, pressed and sealed [19, p. 356]. Few places: an estate, a temple garden.
 
 ## 4. Table for programmers
 
@@ -217,7 +217,7 @@ Numbers without a source in the cards are [guess]. "Shy" is how near a stranger 
 | dog | 1–8 common | 0.6 | 0.35 | 1.0 | trot 2.0, run 9 | 1; 3–6 at night | all | 5–9, 17–23 | doorstep, shade, rubbish slope, herd, field edge | 3, own people 0 | sleeps, trots, noses, barks |
 | puppy | 1–8 | 0.25 | 0.15 | 0.5 | 2 | 3–9 | Dec–Mar | 7–11, 16–18 | doorstep | 0 | tumbles, sleeps in a heap |
 | cat | 7 rare, 8 some | 0.5 | 0.28 | 0.7 | 12 | 1 | all | 18–7 | granary, roof, house, garden | 3 | sits, stalks, washes |
-| goose | 4–7 estates, 8 some | 0.8 | 0.5 | 0.7 | 1.2 hurried | 5–14 | all | 6–11, 15–18 | yard with a pool, bank, stubble | 2 | grazes, files home, hisses |
+| goose | 3 rare, 4–7 estates, 8 some | 0.8 | 0.5 | 0.7 | 1.2 hurried | 5–14 | all | 6–11, 15–18 | yard with a pool, bank, stubble | 2 | grazes, files home, hisses |
 | gosling | 5–7 rare, 8 some | 0.15 | 0.12 | 0.5 | 1 | up to 10 | Mar–May | same | behind the goose | 2 | follows in a string |
 | duck | 4–8 | 0.58 | 0.35 | 0.3 | 1 | 3–12 | Oct–May most | 6–10, 16–18 | yard with a pool | 2 | dabbles, sleeps on one leg |
 | tamecrane | 4–7 great yards, 8 rare | 1.17 | 1.15 | 0.6 | 2 | 3–12 | all, most Oct–Apr | 6–10, 15–18 | great yard, temple yard | 1 | picks grain, quarrels, stalks |
@@ -234,15 +234,15 @@ Numbers without a source in the cards are [guess]. "Shy" is how near a stranger 
 ## 5. What must not be shown
 
 - Camel, hen, water buffalo, humped cattle, fat-tailed or woolly sheep: not there (looks sheet).
-- A horse before m8; a horse ridden, loaded or ploughing; stirrups [41].
+- A horse before m8; riders as a normal sight, a horse loaded or ploughing [41]; stirrups [guess].
 - People riding donkeys as a normal sight; carts; bits; bells; nose rings (looks sheet).
-- Pink pigs, pigs beside a temple or in the pyramid towns [9].
+- Pink pigs; more than one or two pigs in the pyramid towns [9, p. 109]; pigs beside a temple [guess].
 - Great flocks of white farm geese before m8, breeding of ducks [1, pp. 322–342].
 - Pigeon towers in rows: they belong to the Ptolemies; one small loft at most in m7 and m8 [1, pp. 343–344].
 - Clover fields [11]. Cattle standing in the flooded basins, except while they cross.
 - Herds of thousands [1; 38]. Fattened hyenas after m6.
 - Cats in the houses of m1 to m6; black, white or long-haired cats.
-- The silver-maned baboon before m8 [36]. "Baboon police".
+- A live silver-maned baboon before m8 [36]; a temple figure of one is right from m3 on [51]. "Baboon police".
 - Women driving herds or tending the birds of an estate in m4 to m8 [1, p. 353]. In m1 and m2 nobody knows.
 - Hives of straw or boxes [5 a; 19].
 
@@ -309,4 +309,25 @@ All opened on 25 December 2026. "PubMed" = the abstract or the full text was rea
 
 ## Check
 
-(The second reader writes here: who, when, which claims were opened again, what changed.)
+Second reader: a fresh Claude helper who did not write this sheet, 25 December 2026, 15:03 to 15:27 UTC (still at work).
+
+| kind | opened again (source, page or plate) | what was found | what changed |
+|---|---|---|---|
+| ox, cow, calf | 2 pls 20–21, 153; 3 pl. XXX; 4 pls IV, VII, XII; 5 g; 6 I pl. XXI; 14; 20 I pls X–XI; 37; 38 | scenes right; branding shoulder, bull parting, ropes and three page numbers not | corrected in 1.3, 1.7, 1.18, 1.19 and the card |
+| donkey, foal | 2 pl. 169; 3 pls XIII, XXX; 4 pls VII, XII; 5 i; 14; 19; 40 I p. 102; 29 | right | one page number |
+| sheep, lamb | 2 pl. 169; 3 pl. XXX; 5 j; 9; 8 | a ram treads grain with seven goats; six rams, not four; wool open | look, "together", 1.1 |
+| goat, kid | 2 pl. 169; 3 pls XIII, XXX; 4 pls IV, VII, XII; 9; 19 | right; an early kind with sabre horns was missing | look, one scene, one page number |
+| pig, piglet | 9 pp. 94–113 | right in the main; "never fat", "two tombs", "within the year", "not near temples" are not in it | card and section 5 |
+| hound | 2 pls 46, 157; 3 pl. XXX; 5 b–d, f; 6 I pp. 9–11, 40; 20 I pl. XI; 37 | right; collar page was in the wrong volume | two references |
+| dog, puppy | 14 p. 204; 37; 40 I pp. 223–224 | right; the little dog guides its master and keeps off big dogs | one scene |
+| cat, kitten | 4 pl. VI; 40 I pp. 223–224; 29 | right | one number |
+| goose, duck in pens | 1 pp. 241–268, 299–303, 335–342, 353–358, 374–400; 3 pl. XXX; 4 pl. XIV; 6 pl. XXI | right; grazing by day is shown only after m8; no pen known for m2 | table, card |
+| gosling | 1 pp. 324–331, 415; 6 pl. XXI | young birds on walls from about 2450 BC, sure house geese later | table, card |
+| tamecrane | 1 pp. 250–251, 308–314; 2 pl. 52; 3 pl. XXX; 4 pl. XIV; 6 pl. XXI | cranes have a yard of their own, not among geese | card |
+| dove, caged | 1 pp. 233–234, 343–350; 2 pl. 52 | right | nothing |
+| oryx, ibex, gazelle | 2 pls 51, 153; 6 pl. XXI; 20 II p. 21; 40 I p. 101; 5 m | right; pages wrong; the gazelle of 5 m is grown | card |
+| hyena | 2 pl. 153; 6 pl. XXI; 29 | right | one line on the purpose |
+| monkey | 2 pls 46, 157; 3 pl. XXIX; 4 pl. VI; 5 e; 6 I; 37 | the monkeys in the tree cannot be seen on 3 pl. XXIX any more | one scene |
+| baboon | 19 pp. 403–406; 36; 37; 51 | right; "only New Kingdom" too narrow for the god's figure | card, section 5 |
+| horse | 40 II p. 111; 41; 5 l | right; riding was rare, not unknown | card, section 5 |
+| bees, hives | 5 a; 19 pp. 354–357 | combs are oval, near ends of the tubes flat; a relief sets the harvest in autumn | card |

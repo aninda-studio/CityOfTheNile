@@ -85,7 +85,7 @@ export class TownLife implements Life {
     let n = 0;
     ranks.fill(0);
     for (const me of town.beings) {
-      if (me.hidden || !me.body || !town.inSight(me.x, me.y)) continue;
+      if (me.hidden || !me.body || !town.inSight(me.x, me.y, me.z)) continue;
       if (me.length * view.tile < LEAST_PX) continue;
       shown[n++] = me;
       ranks[Math.floor(me.rank * RANKS)]++;
