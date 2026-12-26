@@ -236,3 +236,10 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
 ## Progress
 
 (Each part of the work adds its notes here.)
+
+- **25 December 2026: the engine and the animals.** `src/life/` runs in the game with 42 kinds of birds and all beasts of `animals.md`. How the engine works, what a step can say and what is
+  watched: `life-engine.md`. Changed against the contracts above: a kind has a size on the ground and another in the air (`size`, `aloft`), because the two bodies may come from different models;
+  lengths and speeds are true ones; a step may lead into a pen (`gate`), wait for those behind (`waits`), creep (`gait`), leap, or ride on a back; the reasons of all steps are a closed list
+  (`whys.ts`), and the card says each in a sentence; `BeingCard` carries the reason and the act, no finished text; `Life.hear` says who is heard. The parts `plan.ts`, `trades/`, `boats.ts` and
+  `happenings.ts` do not exist yet, and `folk.ts` stands in a first form as `errands.ts` and `hands.ts`.
+- **The fabric** (contract 5) stands: `src/life/fabric.ts`, drawn by `src/render/scenery.ts`.

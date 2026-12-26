@@ -97,6 +97,11 @@ interface TutorialCardProps { services: Services; view: TutorialView }
   middle of the canvas, so that it is never under a control.
 - **A tap** on a building opens its card; on empty ground the ground card; with a card open, a tap
   on empty ground closes it. While placing, a tap sends the ghost to that tile.
+- **A tap on a person or a beast** opens the card of that one (`BeingCard`): its kind, what it does at this moment and
+  why, whose it is, its age and temper, and one thing known of its kind with the work that says so. The card asks three times a
+  second what its subject is doing, and a soft mark on the map goes with it. How far a tap may miss a body depends on the
+  place (`near.ts`): 6 CSS pixels on a building, 12 on fields and works, 20 on open land. So a house opens its own card though
+  the yard before it is full of geese. The sentences are chosen in `being-words.ts` from `src/content/text/life.en.ts`.
 - **Back button**, the first that applies: the top sheet closes; placing is cancelled; the pause
   menu opens. `useBack(native, handler, rank)` keeps the interface's handlers in ranks (`'sheet'`
   above `'screen'` above `'frame'`), the newest first within a rank, behind one handler on the
@@ -133,7 +138,7 @@ tables begins with `play.` (checked on 24 December 2026), so the table can be mo
 - `data-screen="play"` on the play screen's root, with `data-mode` (idle, building, painting) and
   `data-point-at`.
 - `data-sheet="<name>"` on every sheet: `build`, `tools`, `lens`, `building`, `ground`, `more`,
-  `pause`, `ask-clear`, `decision`, `flood-report`, `panel-<id>`.
+  `pause`, `ask-clear`, `decision`, `flood-report`, `being`, `panel-<id>`.
 - `data-bar="build"` and `data-bar="placing"` on the two bottom bars.
 - `data-point`: `chip.season`, `chip.river`, `chip.people`, `chip.food`, `chip.maat`, `chip.goals`,
   `cat.<category>`, `tools`, `more`, `lens`, `menu`, `speed`, `confirm`.
@@ -142,6 +147,7 @@ tables begins with `play.` (checked on 24 December 2026), so the table can be mo
 - `data-act`: `cancel`, `confirm`, `undo`, `move`, `demolish`, `demolish-sure`, `keep`, `pause`,
   `link`, `show-flood`, and those of the menus.
 - `data-status="good|warn|bad"` on the placing bar's line; `data-flood-at` on its flood line.
+- `data-being="<kind>"` inside the card of a person or a beast.
 - `data-selftest="running|pass|fail"` on the self-test line.
 
 ## Test hooks

@@ -89,9 +89,11 @@ void main() {
 
   if (depth > 0.) {
     float river = smoothstep(.1, 1.4, shore);
-    // Wind leaves lanes of smooth water between ruffled ones.
-    vec4 lanes = texture(uCloud, p * vec2(.052, .021) + vec2(.0, uTime * .0016));
-    float wind = mix(.45, 1., river) * mix(.35, 1.25, smoothstep(.36, .66, lanes.r));
+    // Wind leaves smooth water between ruffled patches, longer than wide, torn and frayed at their edges.
+    vec2 torn = p + vec2(mid.r - .5, mid.a - .5) * vec2(3.4, 6.) + vec2(small.a - .5, small.r - .5) * vec2(.8, 1.5);
+    vec4 lanes = texture(uCloud, torn * vec2(.045, .028) + vec2(.0, uTime * .0016));
+    float ruffled = smoothstep(.27, .74, lanes.r);
+    float wind = mix(.45, 1., river) * mix(.38, 1.25, ruffled);
     vec2 drift = vec2(.06, 1.) * uTime;
     vec2 wave = waves(p + drift * mix(.05, .34, river), vec2(.951, .309), 1.71) * .72
       + waves(p + drift * vec2(-1., 1.) * mix(.035, .22, river), vec2(.927, -.375), .93) * .62;
@@ -112,15 +114,16 @@ void main() {
     float lean = clamp(.5 - wave.y * .55, 0., 1.);
     vec3 sky = mix(vec3(.24, .31, .375), vec3(.55, .585, .585), lean);
     float shine = mix(.03, .30, lean * lean * lean) * smoothstep(.0, .35, depth);
-    // Smooth lanes are mirrors, ruffled ones are not.
-    shine += .07 * smoothstep(.62, .40, lanes.r) * smoothstep(.1, .8, depth);
+    // Smooth water is a mirror, ruffled water is not.
+    shine += .06 * (1. - ruffled) * smoothstep(.1, .8, depth);
     col = mix(col, sky, shine);
     // Now and then a wave throws the sun back.
     float glint = smoothstep(1.05, 1.55, dot(wave, vec2(.45, -.80)) + (small.a - .5) * .8);
     col += vec3(1., .93, .78) * glint * .32 * river;
 
-    // Thin froth and chaff along the edge.
+    // Thin froth and chaff along the edge, where the ground is flat; at a steep bank it would be a dotted line.
     float froth = smoothstep(.02, .07, depth) * (1. - smoothstep(.10, .26, depth)) * smoothstep(.46, .62, small.r);
+    froth *= 1. - smoothstep(.03, .09, fwidth(depth));
     col = mix(col, vec3(.52, .45, .34), froth * .34);
   }
 
