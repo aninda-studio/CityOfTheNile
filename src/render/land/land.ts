@@ -23,6 +23,7 @@ import { dayOfYear } from '../../core/calendar';
 import { plotsOf } from '../../core/plots';
 import type { GameState, MapState, SimContext } from '../../core/types';
 import { Terrain } from '../../core/types';
+import type { Block } from './blocks';
 import { Cells } from './cells';
 import { byteTexture, halfTexture, uploadBlock } from './chip';
 import { CLOUD_SIZE, makeCloud } from './cloud';
@@ -79,7 +80,7 @@ const WATER_MS = 30;
 const QUADS = 40;
 /** Painted pixels beyond each side of the window, so that small moves need no painting at all. */
 const RIM = 24;
-/** A new day is painted into the picture in this many bands, one with each frame. */
+/** What a new day changes a little everywhere is painted into the picture in this many bands, one with each frame. */
 const BANDS = 8;
 /** What is built or changes on one tile is seen this far beyond it, in tiles. */
 const BLEED = 1.5;
@@ -111,6 +112,8 @@ export class PaintedLand implements Land {
   private readonly ring = new Ring();
   private readonly gauge = new RiverGauge();
   private readonly window: Rect = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  /** The tiles whose changes can be seen in the window. */
+  private readonly inView: Block = { x0: 0, y0: 0, x1: 0, y1: 0 };
   private readonly rects: Rect[] = [];
 
   private map: MapState | null = null;
@@ -193,7 +196,7 @@ export class PaintedLand implements Land {
     const fresh = this.adopt(map, state.missionId);
     let changed = fresh;
     if (this.grounds.take(performance.now())) {
-      this.repaintAll(1);
+      this.ring.strike(this.window);
       changed = true;
     }
     this.fit(view);
@@ -316,13 +319,23 @@ export class PaintedLand implements Land {
     seen.cropRev = map.cropRev;
     seen.day = s.day;
     if (built) lines.notice(map, s.buildings);
-    cells.pack(map);
-    const { changed } = cells;
-    if (changed.x1 > changed.x0) textures.tiles.update();
+    cells.pack(map, this.tilesInView());
+    if (cells.changed) textures.tiles.update();
     if (cells.soilChanged) textures.soil.update();
     if (fresh) return;
-    if (newDay && (cells.soilChanged || changed.x1 > changed.x0)) this.repaintAll(BANDS);
-    else if (changed.x1 > changed.x0) this.repaintTiles(changed.x0, changed.y0, changed.x1, changed.y1);
+    cells.struck.forEach((b) => {
+      this.repaintTiles(b.x0, b.y0, b.x1, b.y1);
+    });
+    if (newDay && (cells.changed || cells.soilChanged)) this.ring.renew(this.window, BANDS);
+  }
+
+  private tilesInView(): Block {
+    const { inView, window, scale } = this;
+    inView.x0 = Math.floor(window.x0 / scale - BLEED);
+    inView.y0 = Math.floor(window.y0 / scale - BLEED);
+    inView.x1 = Math.ceil(window.x1 / scale + BLEED);
+    inView.y1 = Math.ceil(window.y1 / scale + BLEED);
+    return inView;
   }
 
   /** Draws lines that are out of date: all in view at once for a new map, else a block with each frame. */
@@ -356,22 +369,14 @@ export class PaintedLand implements Land {
     return this.tile * this.quality;
   }
 
-  private repaintAll(bands: number): void {
-    const { window } = this;
-    this.ring.mark(window, bands);
-  }
-
   private repaintTiles(x0: number, y0: number, x1: number, y1: number): void {
     const s = this.scale;
-    this.ring.mark(
-      {
-        x0: Math.floor((x0 - BLEED) * s),
-        y0: Math.floor((y0 - BLEED) * s),
-        x1: Math.ceil((x1 + BLEED) * s),
-        y1: Math.ceil((y1 + BLEED) * s),
-      },
-      1,
-    );
+    this.ring.strike({
+      x0: Math.floor((x0 - BLEED) * s),
+      y0: Math.floor((y0 - BLEED) * s),
+      x1: Math.ceil((x1 + BLEED) * s),
+      y1: Math.ceil((y1 + BLEED) * s),
+    });
   }
 
   /** Brings the kept picture to the screen's size and zoom. */

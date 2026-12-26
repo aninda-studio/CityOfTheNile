@@ -6,6 +6,7 @@
 import { K } from '../../core/constants';
 import type { Plots } from '../../core/plots';
 import { Crop, CropStage, Feature, type MapState, Terrain } from '../../core/types';
+import { type Block, Blocks } from './blocks';
 import { chance, clamp } from './numbers';
 
 /** The state of a field, as the shader counts it; flax has the same numbers plus `FLAX`. */
@@ -86,35 +87,8 @@ function planJoins(map: MapState, i: number, kind: number): number {
 /** The first byte: terrain (3 bits), feature (3 bits), a breached dike (1 bit). */
 export const BREACHED = 64;
 
-/** A block of tiles that changed: x0..x1-1 by y0..y1-1. Empty when x1 <= x0. */
-export interface Block {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
-
-export function emptyBlock(): Block {
-  return { x0: 0, y0: 0, x1: 0, y1: 0 };
-}
-
-function clear(b: Block): void {
-  b.x0 = b.y0 = b.x1 = b.y1 = 0;
-}
-
-function include(b: Block, x: number, y: number): void {
-  if (b.x1 <= b.x0) {
-    b.x0 = x;
-    b.y0 = y;
-    b.x1 = x + 1;
-    b.y1 = y + 1;
-    return;
-  }
-  if (x < b.x0) b.x0 = x;
-  if (y < b.y0) b.y0 = y;
-  if (x >= b.x1) b.x1 = x + 1;
-  if (y >= b.y1) b.y1 = y + 1;
-}
+/** A crop that has come this much farther since the last look, in the numbers of `growthOf`, has changed at one stroke. */
+const LEAP = 24;
 
 /** Keeps the packed tiles of one map and tells which of them changed. */
 export class Cells {
@@ -126,8 +100,10 @@ export class Cells {
   readonly tiles: Uint8Array;
   /** Four bytes a tile: moisture; growing cover (fields, trees); two to spare. Read smoothly by the shader. */
   readonly soil: Uint8Array;
-  /** The tiles that changed at the last `pack`. */
-  readonly changed: Block = emptyBlock();
+  /** Whether any tile looks different since the last `pack`, be it only a little. */
+  changed = false;
+  /** Where something changed at one stroke at the last `pack`: a field was reaped, a road laid. */
+  readonly struck = new Blocks();
   /** Whether the moisture changed anywhere at the last `pack`. */
   soilChanged = false;
   private readonly states: Uint8Array;
@@ -145,12 +121,12 @@ export class Cells {
     this.tones = Uint8Array.from({ length: plots.count }, (_, n) => Math.round(chance(n, 0, 71) * 255));
   }
 
-  /** Packs the map as it is today. Allocates nothing. */
-  pack(map: MapState): void {
-    const { w, h, states, tiles, soil, changed } = this;
+  /** Packs the map as it is today. `inView`: only changes in these tiles are named in `struck`. Allocates nothing. */
+  pack(map: MapState, inView: Readonly<Block>): void {
+    const { w, h, states, tiles, soil, struck } = this;
     const n = w * h;
-    clear(changed);
-    this.soilChanged = false;
+    struck.clear();
+    this.changed = this.soilChanged = false;
     for (let i = 0; i < n; i++) states[i] = fieldState(map, i);
     for (let y = 0, i = 0; y < h; y++) {
       for (let x = 0; x < w; x++, i++) {
@@ -162,17 +138,17 @@ export class Cells {
         const plan = map.plan[i] as number;
         const planned = plan ? (plan === Feature.Canal ? 2 : 1) | (planJoins(map, i, plan) << 2) : 0;
         const o = i * 4;
-        if (
-          tiles[o] !== kind ||
-          tiles[o + 1] !== field ||
-          tiles[o + 2] !== growth ||
-          tiles[o + 3] !== planned
-        ) {
+        const grown = Math.abs((tiles[o + 2] as number) - growth);
+        const struckHere =
+          tiles[o] !== kind || tiles[o + 1] !== field || tiles[o + 3] !== planned || grown > LEAP;
+        if (struckHere || grown > 0) {
           tiles[o] = kind;
           tiles[o + 1] = field;
           tiles[o + 2] = growth;
           tiles[o + 3] = planned;
-          include(changed, x, y);
+          this.changed = true;
+          if (struckHere && x >= inView.x0 && x < inView.x1 && y >= inView.y0 && y < inView.y1)
+            struck.add(x, y);
         }
         const wet = Math.round((map.wet[i] as number) * 2.55);
         const cover = state || map.feature[i] === Feature.Trees ? 255 : 0;

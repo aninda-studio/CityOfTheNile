@@ -82,7 +82,8 @@ float worksAt(vec2 g, float n) { return worksHeight(linesAt(g), n); }
 struct Works { vec2 at; float z; float light; float shade; };
 
 // The camera looks down from the south: walk along its line of sight, from the south and from above, until
-// it meets the ground. Then the light there, and whether something stands between it and the sun.
+// it meets the ground. Then the light there, and whether something stands between it and the sun. \`p\` is
+// where the point would lie if the works were as straight as they are planned; \`at\` is meant so, too.
 Works seeWorks(vec2 p, vec4 d, float n) {
   Works w;
   float hi = LIFT * (d.z < .7 ? DIKE_TALL : .09);
@@ -103,9 +104,12 @@ Works seeWorks(vec2 p, vec4 d, float n) {
   float fromSun = worksAt(w.at - SUNWARD * .045, n);
   float rise = (toSun - fromSun) / .09;
   w.light = (SUN.z - rise * .695) / sqrt(1. + rise * rise) / SUN.z;
-  float over1 = worksAt(w.at + SUNWARD * .13, n) - w.z - .13 * SUN_RISE;
-  float over2 = worksAt(w.at + SUNWARD * .27, n) - w.z - .27 * SUN_RISE;
-  w.shade = smoothstep(-.02, .05, max(over1, over2));
+  float above = -1.;
+  for (int k = 1; k < 5; k++) {
+    float away = float(k) * .085;
+    above = max(above, worksAt(w.at + SUNWARD * away, n) - w.z - away * SUN_RISE);
+  }
+  w.shade = smoothstep(-.02, .03, above);
   return w;
 }
 `;
@@ -379,21 +383,33 @@ void main() {
     tint *= 1. + .24 * (1. - smoothstep(.02, .15, d.x + n * .05)) - .16 * smoothstep(.17, .28, d.x + n * .08) * (1. - smoothstep(.30, .46, d.x)) * (1. - yard * .6);
     over(wide(TRODDEN, p, mid.r), TRODDEN, worn, tint);
   }
-  if (d.z < .74 || d.w < .66) {
-    Works w = seeWorks(p, d, n);
+  if (d.z < .80 || d.w < .74) {
+    // Ditches are dug and banks are heaped by hand: no edge of theirs runs straight.
+    vec2 bent = p + (mid.ra - .5) * .24 + (small.ra - .5) * .10;
+    Works w = seeWorks(bent, linesAt(bent), n);
     vec4 l = linesAt(w.at);
     float bank = 1. - smoothstep(.34, .40, l.z + n * .05);
     if (bank > .01) {
-      over(wide(TRODDEN, w.at, small.a), TRODDEN, bank, vec3(.66, .61, .55));
-      over(look(GRASS, w.at), GRASS, bank * clamp(smoothstep(.10, .26, l.z) * .75 + (mid.a - .5) * .9, 0., 1.), vec3(1.25, 1.12, .9));
-      over(look(TRODDEN, w.at), TRODDEN, (1. - smoothstep(.03, .10, l.z + n * .02)) * .95, vec3(.96, .92, .85));
+      over(wide(TRODDEN, p, small.a), TRODDEN, bank, vec3(.66, .61, .55));
+      over(look(GRASS, p), GRASS, bank * clamp(smoothstep(.10, .26, l.z) * .75 + (mid.a - .5) * .9, 0., 1.), vec3(1.25, 1.12, .9));
+      over(look(TRODDEN, p), TRODDEN, (1. - smoothstep(.03, .10, l.z + n * .02)) * .95, vec3(.96, .92, .85));
     }
+    // What was dug out lies along both sides: lumps of old mud, overgrown on the side away from the water.
     float spoil = smoothstep(.22, .27, l.w) * (1. - smoothstep(.42, .52, l.w + n * .06));
-    if (spoil > .01) over(look(DRY, w.at * 1.2), DRY, spoil * .9, vec3(1.02, .95, .86) * mix(1.05, .85, sand));
+    if (spoil > .01) {
+      over(look(ROCK, p * 1.45), ROCK, spoil * .95, vec3(.60, .53, .46) * mix(1.05, .85, sand));
+      float grown = smoothstep(.29, .40, l.w + (small.r - .5) * .16) * smoothstep(.40, .60, mid.a + (small.a - .5) * .5);
+      over(look(GRASS, p * 1.15), GRASS, spoil * grown * .9, vec3(1.25, 1.14, .88));
+    }
     float cut = 1. - smoothstep(.22, .27, l.w + n * .03);
     if (cut > .01) {
       float bed_ = 1. - smoothstep(.10, .15, l.w + n * .02);
-      over(look(MUD, w.at), MUD, cut, mix(vec3(1.25, 1.18, 1.08), vec3(.66, .64, .62), bed_));
+      over(look(MUD, p), MUD, cut, mix(vec3(1.25, 1.18, 1.08), vec3(.70, .67, .64), bed_));
+      // The bed dries from its sides: small plates of mud, and a dark damp thread where the last water ran.
+      float plates = bed_ * smoothstep(.015, .075, l.w + (small.a - .5) * .13 + (mid.r - .5) * .08);
+      if (plates > .02) over(look(DRY, p * 1.7), DRY, plates, vec3(.68, .62, .56));
+      float foot = smoothstep(.08, .13, l.w) * (1. - smoothstep(.15, .20, l.w));
+      over(look(GRASS, p * 1.2), GRASS, foot * smoothstep(.46, .62, mid.r + (small.r - .5) * .6), vec3(.95, 1., .78));
     }
     worksLight = mix(vec3(w.light), vec3(0.), w.shade);
     worksLight = SKYLIGHT + (1. - SKYLIGHT) * worksLight;
