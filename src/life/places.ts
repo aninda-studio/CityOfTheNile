@@ -1,0 +1,492 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Where things can happen: doors, the places that a building's picture has for people and beasts, and
+// places in the open found by what they are like (a bank to drink from, shade that is really there, high
+// ground in the flood). It only finds: whether somebody else is there already is asked through `taken`.
+import {
+  type Building,
+  type BuildingId,
+  type GameState,
+  type MapState,
+  type MissionDef,
+  Terrain,
+} from '../core/types';
+import {
+  type FolkPlace,
+  type LookFiles,
+  lookName,
+  lookOf,
+  PICTURES,
+  pictureName,
+  stateOf,
+} from '../render/pictures';
+import type { Piece } from './fabric';
+import { G, type Land } from './land';
+import { type Dice, scatter } from './scatter';
+import type { WayOf, Ways } from './ways';
+
+/** A point to be at, and the way to face there. */
+export interface Spot {
+  readonly x: number;
+  readonly y: number;
+  readonly face: number;
+}
+
+/** A way in and out: the middle of the sill, the ground before it, and the way one faces going in. */
+export interface Door extends Spot {
+  readonly outX: number;
+  readonly outY: number;
+  /** Clear width in tiles where it is more than one goes through at a time. */
+  readonly wide?: number;
+}
+
+/** The gate of a pasture between its two wings of reed is a metre and a half wide. */
+const GATE = 0.32;
+
+/** A place in a building's picture, on the map: where one stands or works, the act, who it is for, what is held. */
+export interface WorkPlace extends Spot {
+  readonly z: number;
+  readonly act: string;
+  readonly who: string;
+  readonly thing: string;
+}
+
+/** What can be looked for in the open. */
+export type What =
+  /** Dry ground at the water's edge, facing the water; and the water's edge itself, to drink standing in it. */
+  | 'bank'
+  | 'shallows'
+  | 'deep'
+  | 'marsh'
+  | 'grass'
+  /** Anything a herd can graze: grass, stubble, marsh, dry black land. */
+  | 'grazing'
+  | 'stubble'
+  | 'sown'
+  | 'growing'
+  | 'ripe'
+  /** Ground that this year's flood does not reach. */
+  | 'high'
+  /** Shade on the side of a wall or a tree on which it falls, for the light is that of the afternoon. */
+  | 'shade'
+  | 'road'
+  /** Open ground where nobody is in the way. */
+  | 'open'
+  /** The sand; where it begins; the foot of the rocks; a tree to perch in. */
+  | 'desert'
+  | 'desertEdge'
+  | 'cliff'
+  | 'tree'
+  /** A heap of ash and rubbish that one sees; and any corner behind the houses where something may have been thrown away. */
+  | 'heap'
+  | 'rubbish';
+
+export interface Wish {
+  /** Tiles to look in, from the point asked about. */
+  reach: number;
+  /** Who is to get there: only places that they can walk to. Not given: anywhere, as for a bird. */
+  by?: WayOf;
+  /** Clear space round the spot, tiles: nobody else may be there or on the way there. */
+  room?: number;
+  /** At least so far from buildings, and at most so far. */
+  quiet?: number;
+  close?: number;
+  /** 0: always the nearest. 1: any of those in reach, with those near by a little likelier. Default 0.4. */
+  roam?: number;
+  /** At least so far from the point asked about. */
+  least?: number;
+  /** Only where the water will not be deeper in the next days than one can stand in, tiles. */
+  soon?: number;
+}
+
+const TURN = Math.PI / 2;
+const EAST = 0;
+const SOUTH = TURN;
+const WEST = Math.PI;
+const NORTH = -TURN;
+/** How a height throws its shade: the light stands in the west-south-west, 46 degrees high. */
+export const SHADE_X = 0.81;
+export const SHADE_Y = -0.53;
+/** Pictures count heights upwards by this share: docs/design/notes/pictures.md. */
+const RISE = 0.78;
+/** What is lower than this throws no shade to lie in, in tiles. */
+const SHADE_LEAST = 0.35;
+
+/** What a tile offers of shade. */
+const Shade = { None: 0, Tree: 1, EastOfWall: 2, NorthOfWall: 3 } as const;
+
+interface Known {
+  key: string;
+  doors: readonly Door[];
+  works: readonly WorkPlace[];
+  height: number;
+}
+
+export class Places {
+  private map: MapState | null = null;
+  private mission: MissionDef | null = null;
+  private readonly known = new Map<number, Known>();
+  private shade = new Uint8Array(0);
+  /** 1 where the town's fabric has a heap of ash. */
+  private heaps = new Uint8Array(0);
+
+  constructor(
+    private readonly land: Land,
+    private readonly ways: Ways,
+    /** Whether somebody stands or is about to stand within `room` of a point. */
+    private readonly taken: (x: number, y: number, room: number) => boolean,
+  ) {}
+
+  /** Call when buildings, trees or roads have changed. */
+  look(s: GameState, mission: MissionDef | null): void {
+    this.map = s.map;
+    this.mission = mission;
+    this.known.clear();
+    this.findShade(s);
+  }
+
+  /** Call when the town's fabric has changed: its heaps of ash are where dogs, pigs, crows and jackals look for something. */
+  heaped(pieces: readonly Piece[], w: number, h: number): void {
+    this.heaps = new Uint8Array(w * h);
+    for (const p of pieces) {
+      if (!p.name.startsWith('fab-ash')) continue;
+      for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) this.heaps[y * w + x] = 1;
+    }
+  }
+
+  // ---------------------------------------------------------------- buildings
+
+  /** The ways into a building, the main one first. Never empty; `openDoor` says whether one can get out. */
+  doors(b: Building): readonly Door[] {
+    return this.about(b).doors;
+  }
+
+  door(b: Building): Door {
+    return this.about(b).doors[0] as Door;
+  }
+
+  /** The places its picture has at this stage of its life: at work when finished, on the site while it is built. */
+  works(b: Building): readonly WorkPlace[] {
+    return this.about(b).works;
+  }
+
+  /** The places that the picture of a pen, a post or a heap between the houses has. */
+  inPiece(p: Piece): readonly WorkPlace[] {
+    const drawing = PICTURES[p.name];
+    const look = drawing?.looks[lookName(drawing, { level: 1, variant: p.look, side: 's', step: 0 })];
+    return look ? onTheMap(look.folk ?? [], p) : [];
+  }
+
+  /** Height of its walls in tiles. */
+  height(b: Building): number {
+    return this.about(b).height;
+  }
+
+  /** Points inside a footprint, for a yard or pen whose picture names none; the k-th is always the same. */
+  within(b: Building, k: number): Spot {
+    const cols = Math.max(1, Math.round((b.w - 0.6) / 0.6));
+    const rows = Math.max(1, Math.round((b.h - 0.6) / 0.42));
+    const n = ((k % (cols * rows)) * 7 + b.id) % (cols * rows);
+    const x = b.x + 0.3 + (((n % cols) + 0.5 + (scatter(b.id, k, 3) - 0.5) * 0.3) * (b.w - 0.6)) / cols;
+    const y =
+      b.y + 0.4 + ((Math.floor(n / cols) + 0.5 + (scatter(b.id, k, 4) - 0.5) * 0.3) * (b.h - 0.6)) / rows;
+    return { x, y, face: scatter(b.id, k, 5) < 0.5 ? EAST + 0.3 : WEST - 0.3 };
+  }
+
+  private about(b: Building): Known {
+    const key = `${b.level ?? 0}/${b.built < 1 ? Math.floor(b.built * 4) : 4}/${b.stage ?? 0}`;
+    const known = this.known.get(b.id);
+    if (known?.key === key) return known;
+    const map = this.map as MapState;
+    const files = lookOf(PICTURES, pictureName(PICTURES, b.type, this.mission), b, map);
+    const fresh: Known = {
+      key,
+      doors: this.findDoors(b, files),
+      works: placesOf(b, files),
+      height: heightOf(b, files),
+    };
+    this.known.set(b.id, fresh);
+    return fresh;
+  }
+
+  private findDoors(b: Building, files: LookFiles | null): Door[] {
+    const out: Door[] = [];
+    if (b.built >= 1) {
+      for (const [dx, dy] of files?.look.doors ?? []) {
+        const door = this.doorAt(b, b.x + dx, b.y + dy);
+        if (door) out.push(door);
+      }
+    }
+    if (out.length === 0) out.push(this.sideDoor(b));
+    return out;
+  }
+
+  /** The door whose sill lies there: it opens towards the edge of the footprint that is nearest. Null when that is built up. */
+  private doorAt(b: Building, x: number, y: number): Door | null {
+    const gaps: [number, number][] = [
+      [b.y + b.h - y, NORTH],
+      [b.x + b.w - x, WEST],
+      [x - b.x, EAST],
+      [y - b.y, SOUTH],
+    ];
+    gaps.sort((p, q) => p[0] - q[0]);
+    const [gap, face] = gaps[0] as [number, number];
+    const outX = x - Math.cos(face) * (Math.max(0, gap) + 0.4);
+    const outY = y - Math.sin(face) * (Math.max(0, gap) + 0.4);
+    const wide = b.type === 'pasture' ? GATE : undefined;
+    return this.ways.open('person', outX, outY) ? { x, y, face, outX, outY, wide } : null;
+  }
+
+  /** For a place without a door: the side of the nearest road, else the south, else whatever side is open. */
+  private sideDoor(b: Building): Door {
+    let best: Door | null = null;
+    let most = -1;
+    const offer = (x: number, y: number, face: number, liking: number): void => {
+      const outX = x - Math.cos(face) * 0.5;
+      const outY = y - Math.sin(face) * 0.5;
+      if (!this.ways.open('person', outX, outY)) return;
+      const road = this.land.groundAt(outX, outY) === G.Road ? 10 : 0;
+      const value = road + liking;
+      if (value <= most) return;
+      most = value;
+      best = { x: x + Math.cos(face) * 0.25, y: y + Math.sin(face) * 0.25, face, outX, outY };
+    };
+    const middle = (n: number, k: number): number => 1 - Math.abs(k + 0.5 - n / 2) / n;
+    for (let k = 0; k < b.w; k++) {
+      offer(b.x + k + 0.5, b.y + b.h, NORTH, 4 + middle(b.w, k));
+      offer(b.x + k + 0.5, b.y, SOUTH, middle(b.w, k));
+    }
+    for (let k = 0; k < b.h; k++) {
+      offer(b.x + b.w, b.y + k + 0.5, WEST, 2.5 + middle(b.h, k));
+      offer(b.x, b.y + k + 0.5, EAST, 2 + middle(b.h, k));
+    }
+    const south = {
+      x: b.x + b.w / 2,
+      y: b.y + b.h - 0.25,
+      face: NORTH,
+      outX: b.x + b.w / 2,
+      outY: b.y + b.h + 0.5,
+    };
+    return best ?? south;
+  }
+
+  // ---------------------------------------------------------------- places in the open
+
+  /**
+   * A place of the wanted sort near a point, or null when there is none in reach. The dice are those of the
+   * one who looks for it, so that not everybody goes to the same spot.
+   */
+  near(what: What, x: number, y: number, dice: Dice, wish: Wish): Spot | null {
+    const { land } = this;
+    const { reach, by, room = 0, quiet = 0, close = 99, roam = 0.4, least = 0, soon = 99 } = wish;
+    const home = by ? this.ways.near(by, x, y) : null;
+    const cx = Math.floor(x);
+    const cy = Math.floor(y);
+    let best: Spot | null = null;
+    let lowest = Number.POSITIVE_INFINITY;
+    for (let r = 0; r <= reach; r++) {
+      // What lies farther out can only be better by the throw of the dice.
+      if (best && r * (1 - roam) - 1 > lowest) break;
+      for (let ty = Math.max(0, cy - r); ty <= Math.min(land.h - 1, cy + r); ty++) {
+        const edge = ty === cy - r || ty === cy + r;
+        for (let tx = cx - r; tx <= cx + r; tx += edge || r === 0 ? 1 : 2 * r) {
+          if (tx < 0 || tx >= land.w) continue;
+          const i = ty * land.w + tx;
+          if (land.quiet[i] < quiet || land.quiet[i] > close || land.soon[i] > soon) continue;
+          if (!this.fits(what, i)) continue;
+          const far = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
+          if (far > reach || far < least) continue;
+          const value = far * (1 - roam) + roam * reach * dice.roll();
+          if (value >= lowest) continue;
+          const spot = this.spotIn(what, i, dice);
+          if (!spot || (home && !this.ways.sameLand(home, spot.x, spot.y))) continue;
+          if (room > 0 && this.taken(spot.x, spot.y, room)) continue;
+          lowest = value;
+          best = spot;
+        }
+      }
+    }
+    return best;
+  }
+
+  /** Whether a tile is of the wanted sort. */
+  fits(what: What, i: number): boolean {
+    const { land } = this;
+    const g = land.ground[i];
+    const dry = land.soon[i] < 0.02;
+    switch (what) {
+      case 'bank':
+        return g !== G.Closed && g !== G.Deep && g !== G.Shallow && g !== G.Rock && this.waterSide(i) >= 0;
+      case 'shallows':
+        return g === G.Shallow;
+      case 'deep':
+        return g === G.Deep;
+      case 'marsh':
+        return g === G.Marsh;
+      case 'grass':
+        return g === G.Grass && dry;
+      case 'grazing':
+        return (
+          dry && (g === G.Grass || g === G.Stubble || g === G.Marsh || (g === G.Bare && scatter(i, 5) < 0.3))
+        );
+      case 'stubble':
+        return g === G.Stubble;
+      case 'sown':
+        return g === G.Sown;
+      case 'growing':
+        return g === G.Growing;
+      case 'ripe':
+        return g === G.Ripe;
+      case 'high':
+        return (
+          land.safe[i] === 1 &&
+          (g === G.Grass || g === G.Bare || g === G.Sand || g === G.Stubble || g === G.Marsh)
+        );
+      case 'shade':
+        return this.shade[i] !== Shade.None && dry && g !== G.Closed;
+      case 'road':
+        return g === G.Road;
+      case 'open':
+        return dry && (g === G.Grass || g === G.Bare || g === G.Sand || g === G.Stubble || g === G.Road);
+      case 'desert':
+        return g === G.Sand && dry;
+      case 'desertEdge':
+        return g === G.Sand && this.beside(i, G.Grass, G.Bare, G.Stubble);
+      case 'cliff':
+        return g === G.Rock && this.beside(i, G.Sand, G.Sand, G.Sand);
+      case 'heap':
+        return this.heaps[i] === 1 && dry && g !== G.Closed;
+      case 'rubbish':
+        return (
+          dry &&
+          land.quiet[i] === 2 &&
+          (g === G.Sand || g === G.Bare || g === G.Grass) &&
+          scatter(i, 9) < 0.08
+        );
+      case 'tree':
+        return g === G.Trees;
+    }
+  }
+
+  private spotIn(what: What, i: number, dice: Dice): Spot | null {
+    const { w } = this.land;
+    const tx = i % w;
+    const ty = (i - tx) / w;
+    if (what === 'bank') {
+      const side = this.waterSide(i);
+      if (side < 0) return null;
+      const face = side * TURN;
+      const along = (dice.roll() - 0.5) * 0.7;
+      const x = tx + 0.5 + Math.cos(face) * 0.42 - Math.sin(face) * along;
+      const y = ty + 0.5 + Math.sin(face) * 0.42 + Math.cos(face) * along;
+      return { x, y, face };
+    }
+    if (what === 'shade') return this.shadeIn(i, tx, ty, dice);
+    const x = tx + 0.5 + (dice.roll() - 0.5) * 0.7;
+    const y = ty + 0.5 + (dice.roll() - 0.5) * 0.7;
+    return { x, y, face: dice.roll() * Math.PI * 2 };
+  }
+
+  /** In which direction water lies against a tile, in quarter turns from the east towards the south; -1 for none. */
+  private waterSide(i: number): number {
+    const { ground, w, h } = this.land;
+    const x = i % w;
+    const wet = (j: number): boolean => ground[j] === G.Shallow || ground[j] === G.Deep;
+    const first = i % 4;
+    for (let k = 0; k < 4; k++) {
+      const side = (first + k) % 4;
+      if (side === 0 && x < w - 1 && wet(i + 1)) return 0;
+      if (side === 1 && i < w * (h - 1) && wet(i + w)) return 1;
+      if (side === 2 && x > 0 && wet(i - 1)) return 2;
+      if (side === 3 && i >= w && wet(i - w)) return 3;
+    }
+    return -1;
+  }
+
+  private beside(i: number, a: number, b: number, c: number): boolean {
+    const { ground, w, h } = this.land;
+    const x = i % w;
+    const is = (j: number): boolean => ground[j] === a || ground[j] === b || ground[j] === c;
+    return (
+      (x > 0 && is(i - 1)) ||
+      (x < w - 1 && is(i + 1)) ||
+      (i >= w && is(i - w)) ||
+      (i < w * (h - 1) && is(i + w))
+    );
+  }
+
+  // ---------------------------------------------------------------- shade
+
+  /** The light stands in the west-south-west, so shade lies east of a wall and in a strip to its north, and north-east of a tree. */
+  private findShade(s: GameState): void {
+    const { map } = s;
+    const n = map.w * map.h;
+    if (this.shade.length !== n) this.shade = new Uint8Array(n);
+    this.shade.fill(Shade.None);
+    for (let i = 0; i < n; i++) if (this.land.ground[i] === G.Trees) this.shade[i] = Shade.Tree;
+    for (const b of s.buildings) {
+      if (b.built < 0.75 || this.height(b) < SHADE_LEAST) continue;
+      for (let y = b.y; y < b.y + b.h; y++) this.cast(map, b.x + b.w, y, Shade.EastOfWall);
+      for (let x = b.x; x < b.x + b.w; x++) this.cast(map, x, b.y - 1, Shade.NorthOfWall);
+    }
+  }
+
+  private cast(map: MapState, x: number, y: number, kind: number): void {
+    if (x < 0 || y < 0 || x >= map.w || y >= map.h) return;
+    const i = y * map.w + x;
+    if (map.bld[i] === 0 && map.terrain[i] !== Terrain.Water) this.shade[i] = kind;
+  }
+
+  private shadeIn(i: number, tx: number, ty: number, dice: Dice): Spot {
+    const kind = this.shade[i];
+    if (kind === Shade.EastOfWall) {
+      // Against the wall, looking away from it.
+      return { x: tx + 0.14 + 0.16 * dice.roll(), y: ty + 0.15 + 0.7 * dice.roll(), face: EAST };
+    }
+    if (kind === Shade.NorthOfWall) return { x: tx + 0.15 + 0.7 * dice.roll(), y: ty + 0.86, face: NORTH };
+    const far = 0.25 + 0.3 * dice.roll();
+    const side = (dice.roll() - 0.5) * 0.5;
+    return {
+      x: tx + 0.5 + SHADE_X * far + side * 0.5,
+      y: ty + 0.5 + SHADE_Y * far + side,
+      face: dice.roll() * 6.28,
+    };
+  }
+}
+
+/** Places of a look on the map: those for its work, or those of the present step of its building site. */
+function placesOf(b: Building, files: LookFiles | null): WorkPlace[] {
+  if (!files) return [];
+  const { look } = files;
+  return onTheMap(b.built >= 1 ? (look.folk ?? []) : (look.folkSite?.[stateOf(b, look)] ?? []), b);
+}
+
+/** Places of a picture whose footprint has its corner at a tile. */
+const onTheMap = (list: readonly FolkPlace[], corner: { x: number; y: number }): WorkPlace[] =>
+  list.map(([x, y, z, face, act, who, thing]) => ({
+    x: corner.x + x,
+    y: corner.y + y,
+    z,
+    face: (face * Math.PI) / 180,
+    act,
+    who,
+    thing,
+  }));
+
+/** Places without a roof or walls to speak of. */
+const LOW: ReadonlySet<BuildingId> = new Set([
+  'garden',
+  'brickyard',
+  'quarry',
+  'reedCutter',
+  'pasture',
+  'cemetery',
+  'shaduf',
+]);
+
+/** How far the walls rise: read off the picture, whose top edge is that of the north wall, else a fair guess. */
+function heightOf(b: Building, files: LookFiles | null): number {
+  const box = files?.look.b.idle;
+  if (files && box) return Math.max(0.1, Math.min(3, -box[1] / files.drawing.ppt / RISE));
+  return LOW.has(b.type) ? 0.2 : 0.55 + 0.05 * (b.level ?? 1);
+}

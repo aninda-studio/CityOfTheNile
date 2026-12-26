@@ -3,6 +3,7 @@
 // Shared interfaces of the app layer. The session, the interface, the audio engine and the tests are
 // written by different hands against this file; see docs/design/03-interface.md.
 import type { Command, Content, Difficulty, Fx, GameState, Season, SimContext, Verdict } from '../core/types';
+import type { Call } from '../life/types';
 
 /** Game speed: days per 0.9 seconds (`DAY_MS` in session.ts). 0 is paused. */
 export type Speed = 0 | 1 | 3 | 8;
@@ -54,7 +55,7 @@ export interface Progress {
 export type ScreenId = 'title' | 'missions' | 'briefing' | 'play' | 'end' | 'settings' | 'about';
 
 export type PanelId =
-  'calendar' | 'labour' | 'stores' | 'maat' | 'knowledge' | 'trade' | 'goals' | 'log' | 'history';
+  'calendar' | 'labour' | 'stores' | 'maat' | 'knowledge' | 'trade' | 'goals' | 'log' | 'beasts' | 'history';
 
 /**
  * The running game. It owns the state, steps the days, applies commands and saves.
@@ -129,7 +130,10 @@ export interface AudioScene {
   maat: number;
 }
 
-/** Generated sound. Everything is made in code with the Web Audio API; there are no sound files. */
+/**
+ * The sound of the game. Music, river, wind, work and the short sounds are made in code with the Web Audio
+ * API; the animals are recordings of real ones (art/voices/).
+ */
 export interface AudioEngine {
   /** Browsers allow sound only after a touch: call this from the first one. Safe to call again. */
   unlock(): void;
@@ -138,6 +142,10 @@ export interface AudioEngine {
   play(sound: SoundId): void;
   /** Plays the sound, if any, for an effect from the simulation. */
   fx(fx: Fx): void;
+  /** Whether anybody hears what happens on the map: false before the first touch, and with the sound turned off. */
+  readonly listening: boolean;
+  /** Lets an animal be heard that calls at this moment (`MapRenderer.hear`). */
+  call(call: Call): void;
   /** Silence when the app goes to the background; back when it returns. */
   suspend(): void;
   resume(): void;

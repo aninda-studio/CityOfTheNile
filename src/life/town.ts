@@ -1,0 +1,1505 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The town as the living know it, and the engine that lets them live: it founds companies and lets them
+// go, asks each for its next step, carries the steps out, frightens the shy, and drives everybody before the
+// rising water. Those in sight live in full at every look; all others live on cheaply, a few at each look,
+// so that they are where they should be when they come into view.
+
+import { dayOfYear, seasonOf } from '../core/calendar';
+import type { Building, BuildingId, GameState, MissionDef, SimContext } from '../core/types';
+import { ageOf, climateOf } from './ages';
+import { Being, Leg } from './being';
+import type { Company, CompanyKind } from './company';
+import { CrowdGrid } from './crowd';
+import type { Piece } from './fabric';
+import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
+import { CALLING, type Ids } from './ids';
+import type { Kind, Walker } from './kinds';
+import { Land } from './land';
+import { Alarm, alarmAt, heatAt } from './needs';
+import { type Door, Places, SHADE_X } from './places';
+import { type Dice, scatter } from './scatter';
+import {
+  type Fly,
+  type Follow,
+  type Go,
+  go,
+  goInto,
+  type Leap,
+  type Ride,
+  type Row,
+  type Soar,
+  type Stay,
+  type Step,
+  soar,
+  stay,
+} from './steps';
+import { Footfall, Traces } from './traces';
+import type { LifeView, Weather } from './types';
+import {
+  atHomeOnWater,
+  floats,
+  type Ground,
+  LYING,
+  onTheSpot,
+  onWater,
+  settle,
+  sidle,
+  sinking,
+  standStill,
+  stepApart,
+  turnBetween,
+  walkTowards,
+  wantedSpeed,
+} from './walk';
+import { CLEARANCE, Route, Ways } from './ways';
+import { type Climate, easeWeather, gust, mildWeather, weatherOf } from './weather';
+
+/** The longest step in which somebody in sight moves, and the step in which much time is made up at once. */
+const FINE = 0.1;
+const COARSE = 0.25;
+/** Those out of sight live on at every so-manieth look. */
+const TURNS = 8;
+/** Tiles that the search for ways may look at in one look at the map: well under half a millisecond. */
+const WAYS_BUDGET = 900;
+/** Companies that are mustered in one look when the state has changed. */
+const MUSTERS = 4;
+/** Seconds after which it is asked again which companies there ought to be and who belongs to them. */
+const FOUNDS_EVERY = 2;
+/** How far outside the picture people are still followed in full, in tiles. */
+const MARGIN = 1.5;
+/** Pictures count heights upwards by this share. */
+const RISE = 0.78;
+/** Water that is on its way and deeper than this drives everybody off who only stands there, in tiles. */
+const WET_SOON = 0.1;
+/** Whoever has farther than this to go is on the way to somewhere else; a nearer goal is the next bite, in tiles. */
+const ELSEWHERE = 1;
+/** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
+const outside = (me: Being): number => 0.12 + me.length * 0.5;
+
+/** The town's fabric for a state. It is asked at every look, and answers with the same list as long as nothing has changed. */
+export type FabricOf = (state: GameState, ctx: SimContext) => readonly Piece[];
+
+export class Town implements Ground {
+  /** Seconds of the town's own time since it was opened. */
+  seconds = 0;
+  readonly land = new Land();
+  readonly ways = new Ways(this.land);
+  readonly places = new Places(this.land, this.ways, (x, y, room) => this.taken(x, y, room));
+  readonly crowd = new CrowdGrid();
+  readonly traces = new Traces();
+  /** Who has begun to call, in view, since the last update (voices.ts); and when and where a jackal howled last. */
+  readonly callers: Being[] = [];
+  readonly howl = { at: -99, x: 0, y: 0 };
+  readonly footfall = new Footfall();
+  readonly weather: Weather = mildWeather();
+  /** The wind without its gusts. */
+  windMean = 0.6;
+
+  state!: GameState;
+  ctx!: SimContext;
+  seed = 1;
+  /** Which of the eight missions' ages it is, 1 to 8; a free valley has that of its year. */
+  age = 1;
+  climate: Climate = 'north';
+  /** Day of the year, 0 the first of the flood, and the season: 0 flood, 1 growing, 2 harvest, 3 the five days. */
+  day = 0;
+  season = 0;
+
+  readonly companies: Company[] = [];
+  readonly beings: Being[] = [];
+  /** For the diary: told of every step that begins and ends. Null in the game. */
+  diary: ((me: Being, step: Step, ended: boolean) => void) | null = null;
+
+  private readonly byWho = new Map<number, Being>();
+  private readonly byId = new Map<number, Building>();
+  private readonly byType = new Map<BuildingId, Building[]>();
+  private readonly companyOf = new Map<string, Company>();
+  private nextWho = 1;
+  private opening = false;
+  private mapRev = -1;
+  private sinceFound = 0;
+  private toFound = 0;
+  private toMuster = 0;
+  private look = 0;
+  private sinceThink = 0;
+  private sunny: Weather = mildWeather();
+  private view: LifeView = { x0: 0, y0: 0, x1: 0, y1: 0, tile: 32 };
+
+  constructor(
+    readonly ids: Ids,
+    private readonly sorts: readonly CompanyKind[],
+    /** What stands on the free ground of the town (fabric.ts), if somebody wants it known. */
+    private readonly fabric: FabricOf | null = null,
+  ) {}
+
+  // ---------------------------------------------------------------- what companies ask of the town
+
+  get mission(): MissionDef {
+    return this.ctx.mission;
+  }
+
+  building(id: number): Building | undefined {
+    return this.byId.get(id);
+  }
+
+  /** Buildings of a type, or all; building sites included. */
+  buildings(type?: BuildingId): readonly Building[] {
+    return type ? (this.byType.get(type) ?? []) : this.state.buildings;
+  }
+
+  being(who: number): Being | undefined {
+    return this.byWho.get(who);
+  }
+
+  /** The company of a sort at a site, if there is one: the household of a house, the herd of a pasture. */
+  company(sort: string, site: number): Company | undefined {
+    return this.companyOf.get(`${sort}/${site}`);
+  }
+
+  /** What stands on the free ground between the buildings: pens, posts, ovens, heaps of ash (fabric.ts). */
+  get between(): readonly Piece[] {
+    return this.pieces ?? [];
+  }
+
+  /** The number of the tile on which a piece has its corner: the site of a company that belongs to it. */
+  siteOf(piece: Piece): number {
+    return piece.y * this.land.w + piece.x;
+  }
+
+  /** Workplaces whose people some company brings itself. */
+  staffedBy(type: BuildingId): boolean {
+    return this.sorts.some((sort) => sort.staffs?.includes(type));
+  }
+
+  /** Whether a kind has a body; everybody has one as long as no list of bodies is there at all. */
+  hasBody(kind: Kind): boolean {
+    if (this.ids.all.length === 0) return true;
+    return kind.bodies.some(
+      (name) => this.ids.has(name) || (kind.set === 'people' && this.ids.has(`early-${name}`)),
+    );
+  }
+
+  /** How warm it feels to somebody at this hour of their day: -1 cold, 0 mild, 1 the greatest heat. */
+  heatFor(me: Being): number {
+    return heatAt(this.weather.heat, me.clock.hour);
+  }
+
+  /** Whether ground at a point is dry now and will be for some time. */
+  dry(x: number, y: number): boolean {
+    const i = this.land.tile(x, y);
+    return i >= 0 && this.land.soon[i] < 0.02;
+  }
+
+  /** Whether somebody can walk to a point at all: not over the river, not into a walled-up yard. */
+  reaches(me: Being, x: number, y: number): boolean {
+    const { door } = me;
+    const by = me.kind.walker;
+    return this.ways.sameLand(this.ways.near(by, door ? door.outX : me.x, door ? door.outY : me.y), x, y);
+  }
+
+  /** Whether the flood is up or on its way: herds go up, fields are left. */
+  get flood(): boolean {
+    return this.day >= 5 && this.day < 118;
+  }
+
+  /** Whether somebody stands or is about to stand within `room` of a point. */
+  taken(x: number, y: number, room: number, but?: Being): boolean {
+    for (const b of this.beings) {
+      if (b === but || b.gone || b.holed || (b.hidden && b.claimX < 0)) continue;
+      const d = room + b.room;
+      const cx = b.claimX - x;
+      const cy = b.claimY - y;
+      if (cx * cx + cy * cy < d * d) return true;
+    }
+    return false;
+  }
+
+  /**
+   * A free spot within a radius of a point, for one of a herd or of a talking group: scattered, never in rows.
+   * Null when there is no room.
+   */
+  spotAround(me: Being, x: number, y: number, radius: number, space = 0.1): { x: number; y: number } | null {
+    for (let k = 0; k < 10; k++) {
+      const a = me.dice.roll() * Math.PI * 2;
+      const r = radius * Math.sqrt(me.dice.roll());
+      const sx = x + Math.cos(a) * r;
+      const sy = y + Math.sin(a) * r;
+      const cost = this.ways.cost(me.kind.walker, sx, sy);
+      if (cost === 0 || cost > 60 || !this.dry(sx, sy) || this.taken(sx, sy, me.room + space)) continue;
+      return { x: sx, y: sy };
+    }
+    return null;
+  }
+
+  /** The point of the map's edge that lies nearest and can be walked to. */
+  edgeNear(me: Being): { x: number; y: number } {
+    const { w } = this.land;
+    return this.edgeFrom(me.kind.walker, me.x, me.y) ?? { x: me.x < w / 2 ? 0.2 : w - 0.2, y: me.y };
+  }
+
+  /** The nearest point of the map's edge that a sort of walker can get to from a point; null when there is none. */
+  edgeFrom(by: Walker, fromX: number, fromY: number): { x: number; y: number } | null {
+    const { w, h } = this.land;
+    const from = this.ways.near(by, fromX, fromY);
+    let best: { x: number; y: number } | null = null;
+    let least = Number.POSITIVE_INFINITY;
+    const offer = (x: number, y: number): void => {
+      const d = Math.hypot(x - fromX, y - fromY);
+      if (d >= least || !this.ways.sameLand(from, x, y)) return;
+      least = d;
+      best = { x, y };
+    };
+    for (let x = 0; x < w; x++) {
+      offer(x + 0.5, 0.2);
+      offer(x + 0.5, h - 0.2);
+    }
+    for (let y = 0; y < h; y++) {
+      offer(0.2, y + 0.5);
+      offer(w - 0.2, y + 0.5);
+    }
+    return best;
+  }
+
+  /** Puts somebody new indoors: they come out by the door with their first step. */
+  putInside(me: Being, home: Building): void {
+    const door = this.places.door(home);
+    me.x = door.x;
+    me.y = door.y;
+    me.door = door;
+    me.doorOf = home;
+    me.hidden = true;
+    me.heading = door.face + Math.PI;
+  }
+
+  /** Puts somebody new at the edge of the map, on the side that is nearest to a point. */
+  putAtEdge(me: Being, x = me.x, y = me.y): void {
+    me.x = x;
+    me.y = y;
+    const at = this.edgeNear(me);
+    me.x = at.x;
+    me.y = at.y;
+    me.heading = Math.atan2(y - at.y, x - at.x);
+  }
+
+  /** Puts somebody down into a hole, or under the water: they are there, and nobody sees them until they come out. */
+  putUnder(me: Being, x: number, y: number): void {
+    me.x = x;
+    me.y = y;
+    me.z = 0;
+    me.claimX = -9;
+    me.doAct('under', this.ids);
+    me.mix = 0;
+    me.sunk = sinking(me, this.land);
+  }
+
+  newBeing(company: Company, kind: Kind, seed: number, role: string, n: number): Being {
+    const me = new Being(this.nextWho++, kind, company, seed, role, n);
+    this.byWho.set(me.who, me);
+    this.beings.push(me);
+    me.actName = '';
+    me.doAct('stand', this.ids);
+    me.mix = 0;
+    this.dress(me);
+    if (this.opening) me.skips = 3;
+    const side = (scatter(seed, 8) - 0.5) * 2 * (CLEARANCE - 0.02);
+    const other = (scatter(seed, 9) - 0.5) * 2 * (CLEARANCE - 0.02);
+    me.laneX = side * 0.7;
+    me.laneY = other * 0.7;
+    return me;
+  }
+
+  private dress(me: Being): void {
+    for (const name of me.kind.bodies) {
+      const coat = this.ids.coatOf(name, this.age, scatter(me.seed, 7));
+      if (!coat) continue;
+      me.colours = [...coat.colours];
+      me.pied = coat.pied;
+      me.coat = `${name} ${coat.name.split(/[ ,]/)[0]}`;
+      return;
+    }
+  }
+
+  /** Lets somebody go for good, by the way their company says. */
+  dismiss(me: Being): void {
+    if (me.leaving) return;
+    me.leaving = true;
+    if (!me.seen && me.hidden) {
+      me.gone = true;
+      return;
+    }
+    this.drop(me);
+    me.rows.length = 0;
+    me.rows.push({ row: me.company.depart(me), step: null });
+  }
+
+  /** Breaks off what somebody does and lets them do a row of steps first; then they go on where they were. */
+  interrupt(me: Being, row: Row): void {
+    const top = me.rows[me.rows.length - 1];
+    if (top) top.step = me.step ? this.rest(me, me.step) : null;
+    this.drop(me);
+    me.rows.push({ row, step: null });
+  }
+
+  /** Lets somebody forget what they were about: their company is asked anew at once. */
+  thinkAgain(me: Being): void {
+    if (me.leaving || me.air) return;
+    this.drop(me);
+    me.rows.length = 0;
+  }
+
+  /** What is left to do of a step that is broken off. */
+  private rest(me: Being, step: Step): Step {
+    if (step.do === 'go' || step.do === 'fly' || step.do === 'leap') return step;
+    return { ...step, seconds: Math.max(0.5, step.seconds - me.stepTime) };
+  }
+
+  private drop(me: Being): void {
+    if (me.route.state !== 'none') this.ways.drop(me.route);
+    me.step = null;
+  }
+
+  // ---------------------------------------------------------------- time goes on
+
+  update(state: GameState, ctx: SimContext, view: LifeView, seconds: number): void {
+    this.view = view;
+    this.callers.length = 0;
+    this.lookAt(state, ctx, seconds);
+    const long = seconds > 0.5;
+    const steps = Math.max(1, Math.ceil(seconds / (long ? COARSE : FINE) - 1e-6));
+    // The first look finds everybody in the middle of their day, even if the game is paused.
+    if (this.opening) for (let k = 0; k < 5 || (k < 16 && this.onTheirWay()); k++) this.pass(0.02, true);
+    this.opening = false;
+    if (seconds > 0) for (let k = 0; k < steps; k++) this.pass(seconds / steps, long);
+  }
+
+  /** Whether somebody has still to be set down where they were going when the town was opened. */
+  private onTheirWay(): boolean {
+    return this.beings.some((me) => me.skips > 0 && !me.gone);
+  }
+
+  /** Lets only the weather go on, for a town that shows nobody. */
+  weatherOnly(state: GameState, ctx: SimContext, view: LifeView, seconds: number): void {
+    this.view = view;
+    this.state = state;
+    this.ctx = ctx;
+    this.seconds += seconds;
+    this.takeAge(state);
+    this.weigh(state, seconds, false);
+  }
+
+  /** Forgets everybody. */
+  reset(): void {
+    this.companies.length = 0;
+    this.beings.length = 0;
+    this.companyOf.clear();
+    this.byWho.clear();
+    this.ways.forget();
+    this.land.forget();
+    this.pieces = null;
+    this.traces.clear();
+    this.callers.length = 0;
+    this.howl.at = -99;
+    this.mapRev = -1;
+    this.sinceFound = 0;
+    this.toFound = 0;
+    this.toMuster = 0;
+    this.seconds = 0;
+    this.look = 0;
+    this.nextWho = 1;
+  }
+
+  /** Reads what has changed in the state, and lets the companies know. */
+  private lookAt(state: GameState, ctx: SimContext, seconds: number): void {
+    if (this.state && (this.land.map !== state.map || this.seed !== state.seed)) this.reset();
+    this.state = state;
+    this.ctx = ctx;
+    const first = this.mapRev === -1;
+    if (first) this.open(state);
+    this.weigh(state, seconds, first);
+    const other = this.shutFabric(state);
+    this.land.look(state, first ? 1 : seconds);
+    const built = first || this.mapRev !== state.map.rev || this.byId.size !== state.buildings.length;
+    if (built || other) this.takeStock(state);
+    else this.ways.refresh(false);
+    this.sinceFound += seconds;
+    // What the player has built is answered at once. The wavering of the days is followed at leisure: every
+    // few seconds one sort of company after another, and then all companies, a few at each look.
+    if (built) for (const sort of this.sorts) this.found(sort);
+    else if (this.toFound > 0) this.found(this.sorts[--this.toFound]);
+    if (built || this.sinceFound >= FOUNDS_EVERY) {
+      this.sinceFound = 0;
+      // Whoever has not had their turn yet comes first.
+      if (built) this.toFound = 0;
+      else if (this.toFound === 0) this.toFound = this.sorts.length;
+      if (built || this.toMuster === 0) this.toMuster = first ? 0 : this.companies.length;
+    }
+    const most = built && !first ? this.toMuster : MUSTERS;
+    for (let k = 0; k < most && this.toMuster > 0; k++) {
+      const company = this.companies[--this.toMuster];
+      if (company && !company.closing) company.muster();
+    }
+    if (first) for (const company of this.companies) company.think(0);
+  }
+
+  /** The day, the season and the weather. */
+  private weigh(state: GameState, seconds: number, first: boolean): void {
+    this.day = dayOfYear(state.day);
+    this.season = seasonOf(state.day);
+    weatherOf(state.day, this.climate, this.seed, this.sunny);
+    this.windMean += (this.sunny.wind - this.windMean) * (first ? 1 : 1 - Math.exp(-seconds / 2));
+    easeWeather(this.weather, this.sunny, first ? 60 : seconds);
+    const { view } = this;
+    this.weather.wind = this.windMean * gust((view.x0 + view.x1) / 2, (view.y0 + view.y1) / 2, this.seconds);
+  }
+
+  private open(state: GameState): void {
+    this.opening = true;
+    this.takeAge(state);
+    this.footfall.allot(state.map.w, state.map.h);
+  }
+
+  private agedFor: MissionDef | null = null;
+  private takeAge(state: GameState): void {
+    this.seed = state.seed;
+    if (this.agedFor === this.mission) return;
+    this.agedFor = this.mission;
+    this.age = ageOf(this.mission.yearBC);
+    this.climate = climateOf(this.age);
+  }
+
+  private takeStock(state: GameState): void {
+    this.mapRev = state.map.rev;
+    this.byId.clear();
+    this.byType.clear();
+    for (const b of state.buildings) {
+      this.byId.set(b.id, b);
+      const list = this.byType.get(b.type);
+      if (list) list.push(b);
+      else this.byType.set(b.type, [b]);
+    }
+    this.ways.refresh(true);
+    this.places.look(state, this.mission);
+  }
+
+  private pieces: readonly Piece[] | null = null;
+
+  /** Shuts the tiles on which a piece of the town's fabric stands that nobody walks through. True when they are others than before. */
+  private shutFabric(state: GameState): boolean {
+    const pieces = this.fabric?.(state, this.ctx) ?? null;
+    if (pieces === this.pieces) return false;
+    this.pieces = pieces;
+    const { w, h } = state.map;
+    const shut = new Uint8Array(w * h);
+    for (const p of pieces ?? []) {
+      if (!p.closed) continue;
+      for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) shut[y * w + x] = 1;
+    }
+    this.land.close(shut);
+    this.places.heaped(this.pieces ?? [], w, h);
+    return true;
+  }
+
+  private readonly wanted = new Set<number>();
+
+  /** Founds the companies of a sort that are missing, and lets those go whose place is no more. */
+  private found(sort: CompanyKind): void {
+    const { wanted } = this;
+    wanted.clear();
+    for (const site of sort.sites(this)) {
+      wanted.add(site);
+      const key = `${sort.name}/${site}`;
+      const there = this.companyOf.get(key);
+      if (there) {
+        there.closing = false;
+        continue;
+      }
+      const company = sort.found(this, site, sort);
+      this.companyOf.set(key, company);
+      this.companies.push(company);
+      company.muster();
+    }
+    for (const company of this.companies) {
+      if (company.sort !== sort || wanted.has(company.site) || company.closing) continue;
+      company.closing = true;
+      for (const me of company.members) this.dismiss(me);
+    }
+  }
+
+  /** When the water comes all look for other ways at once: then more is done at each look, for a second or two. */
+  private waysBudget(long: boolean): number {
+    if (long) return WAYS_BUDGET * 12;
+    return WAYS_BUDGET * (this.opening ? 4 : 1 + Math.min(4, this.ways.pending / 20));
+  }
+
+  private pass(dt: number, long: boolean): void {
+    this.seconds += dt;
+    this.look++;
+    this.ways.work(this.waysBudget(long));
+    this.crowd.fill(this.beings, this.land.w, this.land.h);
+    this.sinceThink += dt;
+    const thinks = this.sinceThink >= 0.5;
+    for (const company of this.companies) {
+      if (thinks) company.think(this.sinceThink);
+      let going = 0;
+      for (const me of company.members) if (me.clock === company.clock && goes(me)) going++;
+      company.clock.advance(
+        dt,
+        company.members.length > 0 ? Math.min(1, (2 * going) / company.members.length) : 0,
+      );
+    }
+    if (thinks) this.sinceThink = 0;
+
+    let left = false;
+    for (let k = 0; k < this.beings.length; k++) {
+      const me = this.beings[k];
+      const seen = !long && !me.hidden && this.inSight(me.x, me.y, me.z);
+      if (seen) {
+        if (!me.seen) this.comeIntoSight(me);
+        this.live(me, dt + me.owed, true);
+        me.owed = 0;
+      } else {
+        me.owed += dt;
+        if (!long && (k + this.look) % TURNS !== 0) continue;
+        this.live(me, me.owed, false);
+        me.owed = 0;
+      }
+      me.seen = seen;
+      if (me.gone) left = true;
+    }
+    if (left) this.sweep();
+    this.traces.pass(dt);
+    this.footfall.pass(dt);
+  }
+
+  /** Whether somebody at a point, so high above the ground, is seen, or the shadow that they throw. */
+  inSight(x: number, y: number, z = 0): boolean {
+    const v = this.view;
+    return (
+      x > v.x0 - MARGIN - SHADE_X * z &&
+      x < v.x1 + MARGIN &&
+      y > v.y0 - MARGIN &&
+      y - RISE * z < v.y1 + MARGIN
+    );
+  }
+
+  /** Any point of the land that is in sight now, as the dice fall; and how large a tile is seen there, in device pixels. */
+  somewhereInSight(dice: Dice): { x: number; y: number; tile: number } {
+    const { view, land } = this;
+    const x0 = Math.max(0, view.x0);
+    const y0 = Math.max(0, view.y0);
+    const x = x0 + dice.roll() * Math.max(0, Math.min(land.w, view.x1) - x0);
+    const y = y0 + dice.roll() * Math.max(0, Math.min(land.h, view.y1) - y0);
+    return { x, y, tile: view.tile };
+  }
+
+  /** Tiles of land in sight. */
+  get tilesInSight(): number {
+    const { view, land } = this;
+    const w = Math.min(land.w, view.x1) - Math.max(0, view.x0);
+    const h = Math.min(land.h, view.y1) - Math.max(0, view.y0);
+    return Math.max(0, w) * Math.max(0, h);
+  }
+
+  private comeIntoSight(me: Being): void {
+    this.inTheWater(me);
+    me.aside = 0;
+    me.sidles = 0;
+    me.mix = 0;
+  }
+
+  /** How deep it is in the water at this moment, and whether the water bears it, without easing into it. */
+  private inTheWater(me: Being): void {
+    me.sunk = me.air ? 0 : sinking(me, this.land);
+    me.afloat = !me.air && floats(me, this.land);
+  }
+
+  /** Takes those who have gone out of all lists. */
+  private sweep(): void {
+    let n = 0;
+    for (const me of this.beings) {
+      if (!me.gone) {
+        this.beings[n++] = me;
+        continue;
+      }
+      this.byWho.delete(me.who);
+      this.drop(me);
+      const { members } = me.company;
+      members.splice(members.indexOf(me), 1);
+    }
+    this.beings.length = n;
+    for (let k = this.companies.length - 1; k >= 0; k--) {
+      const company = this.companies[k];
+      if (!company.closing || company.members.length > 0) continue;
+      this.companies.splice(k, 1);
+      this.companyOf.delete(`${company.sort.name}/${company.site}`);
+      this.toMuster = Math.min(this.toMuster, this.companies.length);
+    }
+  }
+
+  // ---------------------------------------------------------------- one being lives on
+
+  private live(me: Being, dt: number, seen: boolean): void {
+    if (me.gone) return;
+    if (!me.step && !this.next(me)) return;
+    if (me.clock !== me.company.clock) me.clock.advance(dt, goes(me) ? 1 : 0);
+    me.sinceLook += dt;
+    if (me.sinceLook > 0.6) this.feel(me, seen);
+    const step = me.step;
+    if (!step) return;
+    me.stepTime += dt;
+    const x = me.x;
+    const y = me.y;
+    let done = false;
+    if (step.do === 'go') done = this.goOn(me, step, dt, seen);
+    else if (step.do === 'stay') done = this.stayOn(me, step, dt, seen);
+    else if (step.do === 'follow') done = this.followOn(me, step, dt, seen);
+    else if (step.do === 'fly') done = this.flyOnwards(me, step, dt, seen);
+    else if (step.do === 'ride') done = this.rideOn(me, step, dt, seen);
+    else if (step.do === 'leap') done = this.leapOnwards(me, step, dt, seen);
+    else done = this.soarOnwards(me, step, dt, seen);
+    if (me.squeeze > 0) me.squeeze -= dt;
+    if (seen && !me.hidden) {
+      if (!me.air && step.do !== 'leap') {
+        // Room is made slowly, so it is enough to see to it at every fourth look.
+        if ((me.who + this.look) % 4 === 0) stepApart(me, dt * 4, this);
+        sidle(me, dt, this);
+        settle(me, dt, this, this.windMean);
+        this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
+      } else if (me.mix > 0) me.mix = Math.max(0, me.mix - dt * 3);
+    } else if (!me.hidden) this.inTheWater(me);
+    if (!me.air && !me.hidden && !me.door && me.kind.set !== 'boats' && (me.x !== x || me.y !== y))
+      this.footfall.tread(me);
+    if (done) this.end(me, step);
+  }
+
+  private end(me: Being, step: Step): void {
+    this.diary?.(me, step, true);
+    if (me.seen && step.do === 'stay' && step.act === 'under') this.ringRound(me);
+    if (me.route.state !== 'none') this.ways.drop(me.route);
+    me.step = null;
+    this.next(me);
+  }
+
+  /** Once for every step, when it has lifted its head and begins: whoever is in view is heard (voices.ts), and a howl is heard by the dogs. */
+  private calls(me: Being, step: Stay): void {
+    if (me.calledIn === step || me.actName !== step.act) return;
+    me.calledIn = step;
+    if (me.seen) this.callers.push(me);
+    if (step.act === 'howl') Object.assign(this.howl, { at: this.seconds, x: me.x, y: me.y });
+  }
+
+  /** The water closes over somebody who goes under, and opens again. */
+  private ringRound(me: Being): void {
+    if (this.land.depthAt(me.x, me.y) > 0) this.traces.add('ring', me.x, me.y, me.length, me.heading, 0.8);
+  }
+
+  /** Begins the next step. False when there is none because they are gone. */
+  private next(me: Being): boolean {
+    for (let tries = 0; tries < 6; tries++) {
+      let top = me.rows[me.rows.length - 1];
+      if (!top) {
+        if (me.leaving) {
+          me.gone = true;
+          return false;
+        }
+        top = { row: me.company.live(me), step: null };
+        me.rows.push(top);
+      }
+      // A step that was broken off goes on first.
+      const broken = top.step;
+      top.step = null;
+      if (broken) return this.begin(me, broken);
+      const next = top.row.next(me.arrived);
+      if (!next.done) return this.begin(me, next.value);
+      me.rows.pop();
+    }
+    // Rows without a step in them: whoever wrote them is told by the diary's checks.
+    me.spins++;
+    return this.begin(me, stay('stand', 1));
+  }
+
+  private begin(me: Being, told: Step): boolean {
+    const step = told.do === 'stay' && me.air && me.skips === 0 ? aloft(me, told) : told;
+    me.step = step;
+    me.stepTime = 0;
+    me.arrived = true;
+    me.why = step.why;
+    me.underWay =
+      step.do === 'fly' ||
+      step.do === 'follow' ||
+      (step.do === 'go' && me.distanceTo(step.x, step.y) > ELSEWHERE);
+    if (step.do !== 'ride') me.bearer = null;
+    this.diary?.(me, step, false);
+    if (step.do === 'stay') {
+      me.stepHour = step.hour < 0 ? 0 : me.clock.day * 24 + step.hour + (step.hour <= me.clock.hour ? 24 : 0);
+      if (me.skips > 0 && step.seconds < 3) me.stepTime = step.seconds;
+      else if (me.skips > 0) {
+        // The town is being opened: this has been going on for a while.
+        me.skips = 0;
+        if (Number.isFinite(step.seconds)) me.stepTime = step.seconds * me.dice.roll() * 0.9;
+        me.heading = step.face ?? me.face ?? me.dice.between(-Math.PI, Math.PI);
+        this.lieDownAtOnce(me, step.act);
+      } else if (me.seen && step.act === 'under') this.ringRound(me);
+      return true;
+    }
+    me.face = null;
+    if (step.do === 'go') this.setOut(me, step);
+    else if (step.do === 'fly') {
+      me.claimX = step.x;
+      me.claimY = step.y;
+      if (!me.air && me.skips === 0) takeOff(me);
+      me.coming = false;
+      me.flightTime = 0;
+    } else if (step.do === 'soar') {
+      me.claimX = -9;
+      if (!me.air) takeOff(me);
+    } else if (step.do === 'leap') this.spring(me, step);
+    else {
+      me.claimX = -9;
+      me.leg = me.door ? Leg.Sill : Leg.Way;
+    }
+    return true;
+  }
+
+  private lieDownAtOnce(me: Being, act: string): void {
+    me.doAct(act, this.ids);
+    me.mix = 0;
+    if (me.act.once) me.phase = 1;
+  }
+
+  // ---------------------------------------------------------------- going
+
+  private setOut(me: Being, step: Go): void {
+    me.rounds = 0;
+    me.detour = 0;
+    me.claimX = step.x;
+    me.claimY = step.y;
+    me.enter = step.gate ?? (step.into ? this.places.door(step.into) : null);
+    const stays =
+      me.door !== null &&
+      (step.gate ? sameDoor(me.door, step.gate) : step.into !== null && me.doorOf?.id === step.into.id);
+    if (stays) {
+      me.enter = me.door;
+      me.leg = step.hide ? Leg.Door : Leg.In;
+      return;
+    }
+    me.leg = me.door ? Leg.Sill : Leg.Way;
+    this.askWay(me, step);
+  }
+
+  private askWay(me: Being, step: Go): void {
+    const from = me.door;
+    const x0 = from && me.leg !== Leg.Way ? from.outX : me.x;
+    const y0 = from && me.leg !== Leg.Way ? from.outY : me.y;
+    const x1 = me.enter ? me.enter.outX : step.x;
+    const y1 = me.enter ? me.enter.outY : step.y;
+    this.ways.ask(me.route, step.by ?? me.kind.walker, x0, y0, x1, y1);
+  }
+
+  private goOn(me: Being, step: Go, dt: number, seen: boolean): boolean {
+    if (me.skips > 0) return this.beThere(me, step);
+    if (!this.onItsFeet(me, dt, seen)) return false;
+    const want = wantedSpeed(me, step.pace, this.heatFor(me));
+    switch (me.leg) {
+      case Leg.Sill: {
+        const door = me.door;
+        if (!door) {
+          me.leg = Leg.Way;
+          return false;
+        }
+        if (me.hidden && !this.stepOut(me, seen)) return false;
+        me.z = Math.max(0, me.z - dt * 0.25);
+        const { x, y } = inTheGate(me, door);
+        if (this.to(me, door.x + x, door.y + y, want, false, dt, seen, true) < 0.1) me.leg = Leg.Out;
+        return false;
+      }
+      case Leg.Out: {
+        const door = me.door;
+        const { x, y } = inTheGate(me, door);
+        if (door && this.to(me, door.outX + x, door.outY + y, want, false, dt, seen, true) >= outside(me))
+          return false;
+        me.door = null;
+        me.doorOf = null;
+        me.z = 0;
+        me.leg = Leg.Way;
+        return false;
+      }
+      case Leg.Way:
+        return this.along(me, step, want, dt, seen);
+      case Leg.Door: {
+        const door = me.enter;
+        if (!door) return true;
+        me.door = door;
+        me.doorOf = step.into;
+        const { x, y } = inTheGate(me, door);
+        if (this.to(me, door.x + x, door.y + y, want, step.hide, dt, seen, true) >= 0.1) return false;
+        if (step.hide) {
+          me.hidden = true;
+          me.speed = 0;
+          me.claimX = -9;
+          return true;
+        }
+        me.leg = Leg.In;
+        return false;
+      }
+      default: {
+        if (me.hidden && !this.stepOut(me, seen)) return false;
+        me.enter = null;
+        const left = this.to(me, step.x, step.y, want, true, dt, seen, true);
+        // Up a stair or onto a platform as it nears the place.
+        const near = Math.min(1, Math.max(0, 1 - left / 0.6));
+        me.z = Math.max(me.z, step.z * near);
+        if (left > 0.05) return false;
+        me.z = step.z;
+        me.face = step.face;
+        return true;
+      }
+    }
+  }
+
+  /** Comes out of the dark of a door, when nobody stands on the sill; whoever has waited there long enough squeezes out. */
+  private stepOut(me: Being, seen: boolean): boolean {
+    const door = me.door;
+    if (!door) return true;
+    if (me.stepTime < 3 && (seen || this.inSight(door.x, door.y))) {
+      for (const other of this.beings) {
+        if (other === me || other.hidden || other.air) continue;
+        if (Math.hypot(other.x - door.x, other.y - door.y) < 0.2) return false;
+      }
+    }
+    me.hidden = false;
+    me.x = door.x;
+    me.y = door.y;
+    me.heading = door.face + Math.PI;
+    me.speed = 0;
+    me.doAct('stand', this.ids);
+    me.mix = 0;
+    return true;
+  }
+
+  /** The town is being opened: whoever is on the way has arrived long ago. */
+  private beThere(me: Being, step: Go): boolean {
+    me.skips--;
+    const { enter } = me;
+    const { route } = me;
+    const inside = me.leg === Leg.In || me.leg === Leg.Door;
+    const ok = inside || this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
+    this.ways.drop(route);
+    if (!ok) return this.givesUp(me);
+    if (me.kind.set !== 'boats' && !inside) this.wearIn(me, route.x0, route.y0, route.x1, route.y1);
+    me.door = enter;
+    me.doorOf = enter ? step.into : null;
+    me.enter = null;
+    me.hidden = step.hide;
+    me.x = step.hide && enter ? enter.x : step.x;
+    me.y = step.hide && enter ? enter.y : step.y;
+    me.z = step.hide ? 0 : step.z;
+    me.face = step.face;
+    if (step.hide) me.claimX = -9;
+    return true;
+  }
+
+  /** People have walked here for years before the player looks: their ways are found and trodden one after another. */
+  private readonly toWear: Route[] = [];
+  private wearIn(me: Being, x0: number, y0: number, x1: number, y1: number): void {
+    if (this.toWear.length > 60 || Math.hypot(x1 - x0, y1 - y0) < 3) return;
+    const route = new Route();
+    this.toWear.push(route);
+    this.ways.ask(route, me.kind.walker, x0, y0, x1, y1);
+  }
+
+  /** Along the way that was found, from bend to bend. */
+  private along(me: Being, step: Go, want: number, dt: number, seen: boolean): boolean {
+    const { route } = me;
+    if (route.state === 'none') this.askWay(me, step);
+    if (route.state === 'asked') {
+      if (seen) this.idle(me, dt);
+      return false;
+    }
+    if (route.rev !== this.ways.revOf(route.by) && !this.ways.holds(route, me.x, me.y)) {
+      this.askWay(me, step);
+      return false;
+    }
+    if (route.wet && route.at === 0 && !this.braves(me, step)) {
+      return this.givesUp(me);
+    }
+    if (step.waits?.()) {
+      if (seen) this.idle(me, dt);
+      else me.speed = 0;
+      me.stepTime = Math.max(0, me.stepTime - dt);
+      return false;
+    }
+    const last = route.at >= route.n - 1;
+    const enters = me.enter !== null && route.whole;
+    const lane = last && !enters ? 0 : 1;
+    const tx = (route.xs[route.at] ?? me.x) + me.laneX * lane;
+    const ty = (route.ys[route.at] ?? me.y) + me.laneY * lane;
+    if (!seen) return this.alongUnseen(me, step, want * dt);
+    // Down from the deck or the back it was on.
+    if (me.z > 0) me.z = Math.max(0, me.z - dt * 0.6);
+    const left = walkTowards(me, tx, ty, want, last && !enters, dt, this, false);
+    if (!last) {
+      if (left < 0.28 + me.speed * 0.35 + me.length * 0.25 || (left < 1.4 && this.cutsTheBend(me)))
+        route.at++;
+      return false;
+    }
+    if (left > (enters ? 0.3 : Math.max(step.near, 0.05 + me.speed * dt))) return this.tooLong(me, left);
+    return this.atTheEnd(me, step);
+  }
+
+  /** Before rising water one goes home, up, off the map, or down to drink, but does not set out for anything else. */
+  private braves(me: Being, step: Go): boolean {
+    const { walker, flight } = me.kind;
+    if (flight || walker === 'boat' || walker === 'swimmer' || step.by === 'ford') return true;
+    if (step.why === 'water' && this.land.depth[this.land.tile(step.x, step.y)] === 0) return true;
+    return (
+      step.why === 'high' ||
+      step.why === 'away' ||
+      step.gate !== null ||
+      (step.into !== null && step.into.id === me.company.site)
+    );
+  }
+
+  /** In a crowd nobody insists on the very bend: whoever is held up and has the next stretch free before them takes it. */
+  private cutsTheBend(me: Being): boolean {
+    if (me.stuck < 0.15 && Math.abs(me.aside) < 0.25) return false;
+    const { route } = me;
+    const k = route.at + 1;
+    return this.ways.line(route.by, me.x, me.y, route.xs[k], route.ys[k], Number.POSITIVE_INFINITY);
+  }
+
+  /** Somebody who cannot get to the very spot, because another stands there after all, is content with being near. */
+  private tooLong(me: Being, left: number): boolean {
+    const { route } = me;
+    const fair = 14 + (route.length / Math.max(0.05, me.pace)) * 2.5;
+    if (me.stepTime < fair) return false;
+    return left < 1 || this.givesUp(me);
+  }
+
+  /** The step has failed: it stays where it is, and that is its place now. */
+  private givesUp(me: Being): true {
+    me.arrived = false;
+    me.claimX = me.hidden ? -9 : me.x;
+    me.claimY = me.y;
+    return true;
+  }
+
+  private atTheEnd(me: Being, step: Go): boolean {
+    const { route } = me;
+    const near = Math.hypot(step.x - me.x, step.y - me.y) <= Math.max(step.near, 0.9);
+    if (me.enter && route.whole) {
+      me.leg = Leg.Door;
+      return false;
+    }
+    me.arrived = route.whole || (near && !me.enter);
+    me.face = me.arrived ? step.face : null;
+    // Wherever it has come to is its place now.
+    me.claimX = me.x;
+    me.claimY = me.y;
+    return true;
+  }
+
+  private alongUnseen(me: Being, step: Go, far: number): boolean {
+    const { route } = me;
+    let left = far;
+    while (route.at < route.n) {
+      const dx = route.xs[route.at] - me.x;
+      const dy = route.ys[route.at] - me.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 0.001) me.heading = Math.atan2(dy, dx);
+      if (d > left) {
+        me.x += (dx / d) * left;
+        me.y += (dy / d) * left;
+        me.speed = me.pace;
+        return false;
+      }
+      me.x += dx;
+      me.y += dy;
+      left -= d;
+      route.at++;
+    }
+    me.speed = 0;
+    me.z = 0;
+    return this.atTheEnd(me, step);
+  }
+
+  /** Goes straight towards a point; returns what is left of the way. */
+  private to(
+    me: Being,
+    x: number,
+    y: number,
+    want: number,
+    last: boolean,
+    dt: number,
+    seen: boolean,
+    free: boolean,
+  ): number {
+    if (seen) {
+      const left = walkTowards(me, x, y, want, last, dt, this, free);
+      // Doorways are narrow: what cannot be reached in one turn is near enough.
+      return me.stepTime > 40 && left < 0.4 ? 0 : left;
+    }
+    const dx = x - me.x;
+    const dy = y - me.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 0.001) me.heading = Math.atan2(dy, dx);
+    if (d <= want * dt) {
+      me.x = x;
+      me.y = y;
+      return 0;
+    }
+    me.x += (dx / d) * want * dt;
+    me.y += (dy / d) * want * dt;
+    return d - want * dt;
+  }
+
+  // ---------------------------------------------------------------- staying
+
+  private stayOn(me: Being, step: Stay, dt: number, seen: boolean): boolean {
+    if (seen) {
+      standStill(me, step.face ?? me.face, dt, this);
+      if ((me.speed === 0 && Math.abs(me.turning) < 0.5) || step.act === 'under') this.doIt(me, step.act, dt);
+    } else {
+      me.speed = 0;
+      if (!me.hidden) this.lieDownAtOnce(me, step.act);
+    }
+    if (CALLING.has(step.act)) this.calls(me, step);
+    if (me.stepTime >= step.seconds) return true;
+    if (me.stepHour > 0 && me.clock.day * 24 + me.clock.hour >= me.stepHour) return true;
+    return step.until?.() ?? false;
+  }
+
+  /** Does an act on the spot. What is done lying begins with lying down, if its body has an act for that. */
+  private doIt(me: Being, wish: string, dt: number): void {
+    const act = onWater(me, wish);
+    // Another stands in the way: up first, and a few steps aside.
+    if (me.sidles > 0 && !me.afloat && act !== 'under') {
+      if (this.onItsFeet(me, dt, true)) me.doAct('walk', this.ids);
+      return;
+    }
+    if (LYING.has(act) && !LYING.has(me.actName) && me.body?.acts.down) me.doAct('down', this.ids);
+    // Whoever is just lying down does so to the end.
+    if (me.actName !== act && !(me.actName === 'down' && me.phase < 1)) me.doAct(act, this.ids);
+    onTheSpot(me, dt);
+  }
+
+  private idle(me: Being, dt: number): void {
+    standStill(me, null, dt, this);
+    if (me.speed === 0) this.doIt(me, 'stand', dt);
+  }
+
+  /** Gets up, if it lies. True when it stands on its feet. */
+  private onItsFeet(me: Being, dt: number, seen: boolean): boolean {
+    const rises = me.actName === 'up';
+    if (me.hidden || !seen || (!rises && !LYING.has(me.actName)) || !me.body?.acts.up) return true;
+    if (!rises) {
+      me.doAct('up', this.ids);
+      return false;
+    }
+    onTheSpot(me, dt);
+    if (me.phase < 1) return false;
+    me.doAct('stand', this.ids);
+    return true;
+  }
+
+  // ---------------------------------------------------------------- following
+
+  private followOn(me: Being, step: Follow, dt: number, seen: boolean): boolean {
+    const { whom } = step;
+    if (whom.gone || me.stepTime >= step.seconds || step.until?.()) {
+      me.arrived = !whom.gone;
+      return true;
+    }
+    if (me.skips > 0) {
+      me.skips--;
+      me.door = null;
+      me.doorOf = null;
+      me.hidden = false;
+      this.putBeside(me, whom);
+      return false;
+    }
+    if (!this.onItsFeet(me, dt, seen)) return false;
+    const { towards } = step;
+    const way = towards ? Math.atan2(towards.y - whom.y, towards.x - whom.x) : whom.heading;
+    const c = Math.cos(way);
+    const s = Math.sin(way);
+    const tx = whom.x - c * step.behind - s * step.side;
+    const ty = whom.y - s * step.behind + c * step.side;
+    const d = me.distanceTo(tx, ty);
+    if (whom.hidden || (d < 0.3 && whom.speed < 0.03) || d < 0.06) {
+      if (seen) this.idle(me, dt);
+      else me.speed = 0;
+      return false;
+    }
+    if (me.door) {
+      if (me.hidden && !this.stepOut(me, seen)) return false;
+      const { x, y } = me.door;
+      // Out of the door after the one it follows, not before it, to stand in the way there and look round.
+      if (whom.doorOf && whom.doorOf === me.doorOf && whom.distanceTo(x, y) >= me.distanceTo(x, y) - 0.1) {
+        if (seen) this.idle(me, dt);
+        return false;
+      }
+      if (this.to(me, me.door.outX, me.door.outY, me.pace, false, dt, seen, true) < outside(me)) {
+        me.door = null;
+        me.doorOf = null;
+      }
+      return false;
+    }
+    // In step with the one before, quicker the farther it has fallen behind.
+    const most = d < 3 ? step.most : Number.POSITIVE_INFINITY;
+    const want = Math.min(wantedSpeed(me, 3, 0), most, whom.speed + Math.max(0, d - 0.08) * 0.5);
+    const { route } = me;
+    if (d < 8 && this.ways.line(me.kind.walker, me.x, me.y, tx, ty, Number.POSITIVE_INFINITY)) {
+      if (route.state !== 'none') this.ways.drop(route);
+      this.to(me, tx, ty, want, false, dt, seen, false);
+      return false;
+    }
+    if (route.state === 'none' || (route.state === 'ready' && Math.hypot(route.x1 - tx, route.y1 - ty) > 2)) {
+      this.ways.ask(route, me.kind.walker, me.x, me.y, tx, ty);
+    }
+    if (route.state === 'ready' && route.at < route.n) {
+      if (this.to(me, route.xs[route.at], route.ys[route.at], want, false, dt, seen, false) < 0.35)
+        route.at++;
+    } else if (seen) this.idle(me, dt);
+    return false;
+  }
+
+  /** On free ground round somebody, or where they stand. */
+  private putBeside(me: Being, whom: Being): void {
+    for (let k = 0; k < 8; k++) {
+      me.x = whom.x + me.dice.between(-0.6, 0.6);
+      me.y = whom.y + me.dice.between(-0.6, 0.6);
+      if (this.ways.open(me.kind.walker, me.x, me.y) && !this.taken(me.x, me.y, me.room)) return;
+    }
+    me.x = whom.x;
+    me.y = whom.y;
+  }
+
+  // ---------------------------------------------------------------- on somebody's back
+
+  /** Finds its footing on whoever bears it, and is borne along. */
+  private rideOn(me: Being, step: Ride, dt: number, seen: boolean): boolean {
+    const { whom } = step;
+    if (whom.gone || whom.hidden) {
+      me.arrived = false;
+      return true;
+    }
+    if (me.stepTime >= step.seconds || step.until?.()) return true;
+    me.bearer = whom;
+    me.door = null;
+    me.doorOf = null;
+    me.hidden = false;
+    const c = Math.cos(whom.heading);
+    const s = Math.sin(whom.heading);
+    const { scale } = whom;
+    const dx = whom.x + (c * step.ahead - s * step.side) * scale - me.x;
+    const dy = whom.y + (s * step.ahead + c * step.side) * scale - me.y;
+    const dz = whom.z - whom.sunk + step.height() * scale - me.z;
+    // Whoever is not quite there yet gets there with a step or a hop, no quicker than that.
+    const far = Math.hypot(dx, dy, dz);
+    const most = seen && me.skips === 0 ? (whom.speed + 1) * dt : far;
+    const k = far > most ? most / far : 1;
+    me.skips = 0;
+    me.x += dx * k;
+    me.y += dy * k;
+    me.z += dz * k;
+    me.speed = 0;
+    me.turning = 0;
+    const turn = turnBetween(me.heading, whom.heading + step.turn);
+    const turns = me.kind.turn * dt;
+    me.heading += seen ? Math.max(-turns, Math.min(turns, turn * (1 - Math.exp(-dt * 6)))) : turn;
+    if (seen) this.doIt(me, step.act, dt);
+    else this.lieDownAtOnce(me, step.act);
+    return false;
+  }
+
+  // ---------------------------------------------------------------- flying
+
+  private flyOnwards(me: Being, step: Fly, dt: number, seen: boolean): boolean {
+    if (me.skips > 0) {
+      me.skips--;
+      me.x = step.x;
+      me.y = step.y;
+      me.z = step.z;
+      me.air = step.through;
+      me.hidden = false;
+      return true;
+    }
+    if (seen) {
+      // Fine steps: a bird covers a quarter of a tile in a tenth of a second.
+      const parts = Math.ceil(dt / 0.05);
+      for (let k = 0; k < parts; k++) {
+        if (!flyOn(me, step, dt / parts, this.weather, this)) continue;
+        if (this.land.depthAt(me.x, me.y) > 0.01)
+          this.traces.add('splash', me.x, me.y, 0.25, me.heading, 0.7);
+        return true;
+      }
+      return false;
+    }
+    if (this.wingUnseen(me, step.x, step.y, step.z, dt)) {
+      me.air = step.through;
+      if (!me.air) me.speed = 0;
+      return true;
+    }
+    const left = me.distanceTo(step.x, step.y);
+    me.z = Math.min(step.high || (me.kind.flight?.height ?? 2), step.z + 0.5 + left * 0.3);
+    return false;
+  }
+
+  // ---------------------------------------------------------------- leaping
+
+  private spring(me: Being, step: Leap): void {
+    me.claimX = step.x;
+    me.claimY = step.y;
+    step.from = { x: me.x, y: me.y, z: me.z, sunk: me.sunk };
+    me.heading = Math.atan2(step.y - me.y, step.x - me.x);
+    me.turning = 0;
+    me.roll = 0;
+    me.doAct(step.act, this.ids);
+    if (me.seen && me.skips === 0) this.splashes(me, 0.5);
+  }
+
+  private leapOnwards(me: Being, step: Leap, dt: number, seen: boolean): boolean {
+    if (me.skips > 0) me.skips--;
+    else if (seen) {
+      me.mix = Math.max(0, me.mix - dt * 6);
+      if (!leapOn(me, step, me.stepTime)) return false;
+      this.splashes(me, 0.9);
+    } else if (me.stepTime < 1) return false;
+    me.x = step.x;
+    me.y = step.y;
+    me.z = step.z;
+    return true;
+  }
+
+  /** The water flies up where a body comes out of it or falls into it, and runs away in rings. */
+  private splashes(me: Being, strength: number): void {
+    if (this.land.depthAt(me.x, me.y) <= 0.01) return;
+    const size = me.length * me.size;
+    this.traces.add('splash', me.x, me.y, size * 1.9, me.heading, strength);
+    this.traces.add('ring', me.x, me.y, size * 2.6, me.heading, strength, 0.12);
+  }
+
+  /** Keeps to the air until its time is over. It is still on the wing then: its next step brings it down. */
+  private soarOnwards(me: Being, step: Soar, dt: number, seen: boolean): boolean {
+    if (me.skips > 0) {
+      // The town is being opened: it has been up there for a while.
+      me.skips = 0;
+      if (Number.isFinite(step.seconds)) me.stepTime = step.seconds * me.dice.roll() * 0.9;
+      this.onItsRound(me, step);
+      return false;
+    }
+    if (seen) {
+      const parts = Math.ceil(dt / 0.05);
+      for (let k = 0; k < parts; k++) soarOn(me, step, dt / parts, this.weather, this);
+    } else if (me.distanceTo(step.over?.x ?? step.x, step.over?.y ?? step.y) < step.radius * 2 + 1) {
+      this.onItsRound(me, step);
+    } else {
+      // It is still on its way there.
+      this.wingUnseen(me, step.over?.x ?? step.x, step.over?.y ?? step.y, step.z, dt);
+    }
+    if (step.over?.gone) return true;
+    return me.stepTime >= step.seconds || (step.until?.() ?? false);
+  }
+
+  /** Where one is on its ring at this moment; whoever comes into sight is met there. */
+  private onItsRound(me: Being, step: Soar): void {
+    const wing = me.kind.flight;
+    const speed = (wing?.speed ?? 1) * (wing?.sails ?? 1);
+    const r = step.way === 'hang' ? 0 : roundOf(me, step);
+    const side = sideOf(me);
+    const a = scatter(me.seed, 34) * 6.283 + (r > 0 ? (side * speed * this.seconds) / r : 0);
+    me.air = true;
+    me.hidden = false;
+    me.x = (step.over?.x ?? step.x) + Math.cos(a) * r;
+    me.y = (step.over?.y ?? step.y) + Math.sin(a) * r;
+    me.z = step.z;
+    me.heading = a + (side * Math.PI) / 2;
+    me.speed = step.way === 'hang' ? 0 : speed;
+  }
+
+  private wingUnseen(me: Being, x: number, y: number, z: number, dt: number): boolean {
+    const speed = me.kind.flight?.speed ?? 1;
+    const d = me.distanceTo(x, y);
+    if (d <= speed * dt) {
+      me.x = x;
+      me.y = y;
+      me.z = z;
+      return true;
+    }
+    me.heading = Math.atan2(y - me.y, x - me.x);
+    me.x += Math.cos(me.heading) * speed * dt;
+    me.y += Math.sin(me.heading) * speed * dt;
+    me.speed = speed;
+    return false;
+  }
+
+  // ---------------------------------------------------------------- what it feels
+
+  /** About twice a second: hunger and thirst go on, strangers are noticed, rising water is fled from. */
+  private feel(me: Being, seen: boolean): void {
+    const passed = me.sinceLook;
+    me.sinceLook = 0;
+    const walks = goes(me);
+    const shaded = me.hidden || me.sunk > 0.03 || me.step?.why === 'shade';
+    // The hours are those of its own day; while it walks they go slowly.
+    me.needs.pass((passed / 10) * (walks ? 0.3 : 1), me.actName, this.heatFor(me), walks ? 0.6 : 0, shaded);
+    if (me.hidden || me.air || me.leaving || me.skips > 0) return;
+    if (me.calmIn > 0) me.calmIn -= passed;
+    else me.alarm = Alarm.None;
+    if (me.calmIn <= 0 && this.waterComes(me)) return;
+    if (seen && me.kind.shy[0] > 0) this.beware(me);
+  }
+
+  /** Water is on its way to where it only stands about: it goes up in time. */
+  private waterComes(me: Being): boolean {
+    // A goose floats: rising water is nothing to it.
+    if (atHomeOnWater(me.kind) || me.kind.walker === 'boat') return false;
+    if (me.step?.do !== 'stay' || me.door || me.z > 0) return false;
+    if (me.kind.flight) return this.wetSeat(me);
+    const i = this.land.tile(me.x, me.y);
+    if (i < 0 || this.land.soon[i] < WET_SOON) return false;
+    me.calmIn = 6;
+    // Whoever stands at the water's edge in the dry months only drinks.
+    if (!this.flood && this.land.depth[i] < 0.02) return false;
+    const up = this.places.near('high', me.x, me.y, me.dice, {
+      reach: 24,
+      by: me.kind.walker,
+      room: me.room,
+      roam: 0.15,
+    });
+    const home = me.company.building;
+    if (!up && !home) return false;
+    // Whatever it was about there is over.
+    this.thinkAgain(me);
+    // Without high ground in reach there is the roof of the house.
+    me.rows.push({ row: up ? goUp(up) : goHome(home as Building), step: null });
+    return true;
+  }
+
+  /** A bird that stands too deep looks for another seat. */
+  private wetSeat(me: Being): boolean {
+    if (this.land.depthAt(me.x, me.y) < me.kind.wades + 0.02) return false;
+    me.calmIn = 3;
+    this.thinkAgain(me);
+    return true;
+  }
+
+  private readonly near: Being[] = [];
+
+  /** Looks round for whoever is strange to it. */
+  private beware(me: Being): void {
+    const { shy } = me.kind;
+    const n = this.crowd.around(me.x, me.y, shy[0] * 1.7, this.near, 96);
+    let worst: number = Alarm.None;
+    let by: Being | null = null;
+    for (let k = 0; k < n; k++) {
+      const other = this.near[k];
+      const { scares } = other.kind;
+      // Whoever is as small as itself, or hangs high in the air, frightens nobody.
+      if (scares <= 0 || other.company === me.company || other.kind === me.kind || other.z > 2) continue;
+      const alarm = alarmAt(shy, other.distanceTo(me.x, me.y) / scares, me.temper.bold, {
+        speed: other.speed,
+        busy: other.step?.do === 'stay',
+      });
+      if (alarm <= worst) continue;
+      worst = alarm;
+      by = other;
+    }
+    if (!by || worst <= me.alarm) return;
+    this.frighten(me, by, worst);
+  }
+
+  /** Tells somebody that another has come too near; companies call it too, to pass an alarm on. */
+  frighten(me: Being, by: Being, alarm: number): void {
+    if (me.air || me.hidden || me.leaving || me.gone || alarm <= me.alarm) return;
+    me.alarm = alarm;
+    me.calmIn = alarm === Alarm.Look ? 4 : 7;
+    const row = me.company.startled(me, by, alarm) ?? this.usualAnswer(me, by, alarm);
+    if (row === 'calm') return;
+    if (row === 'again') this.thinkAgain(me);
+    else if (row) this.interrupt(me, row);
+  }
+
+  private usualAnswer(me: Being, by: Being, alarm: number): Row | null {
+    // Whoever is on the way anyhow goes on.
+    if (alarm === Alarm.Look) return me.step?.do === 'stay' ? lookUp(me) : null;
+    const flees = alarm === Alarm.Flee;
+    const spot = this.awayFrom(me, by, flees ? 4 : 1.1);
+    return spot ? stepAside(spot, flees) : null;
+  }
+
+  /** A free spot on the side turned away from another, about so far off. */
+  awayFrom(me: Being, by: Being, far: number): { x: number; y: number } | null {
+    const away = Math.atan2(me.y - by.y, me.x - by.x);
+    for (let k = 0; k < 8; k++) {
+      const a = away + (me.dice.roll() - 0.5) * (0.8 + k * 0.45);
+      const r = far * (0.7 + 0.6 * me.dice.roll());
+      const x = me.x + Math.cos(a) * r;
+      const y = me.y + Math.sin(a) * r;
+      const cost = this.ways.cost(me.kind.walker, x, y);
+      if (cost > 0 && cost < 60 && !this.taken(x, y, me.room)) return { x, y };
+    }
+    return null;
+  }
+
+  /** Wears the ways of the years before, a few at each look. Called by the Life after everybody has lived on. */
+  wearWays(): void {
+    for (let k = this.toWear.length - 1; k >= 0; k--) {
+      const route = this.toWear[k];
+      if (route.state === 'asked') continue;
+      this.toWear.splice(k, 1);
+      let { x0: x, y0: y } = route;
+      for (let i = 0; i < route.n; i++) {
+        this.footfall.wear(x, y, route.xs[i], route.ys[i], 60);
+        x = route.xs[i];
+        y = route.ys[i];
+      }
+    }
+  }
+}
+
+const sameDoor = (a: Door, b: Door): boolean => a.x === b.x && a.y === b.y;
+
+const MIDDLE = { x: 0, y: 0 };
+
+/** Where a small one goes through a wide gate, against its middle: there is room for two of them side by side. */
+function inTheGate(me: Being, door: Door | null): { x: number; y: number } {
+  const wide = door?.wide ?? 0;
+  if (!door || wide < me.breadth * 2 + 0.1) return MIDDLE;
+  const side = (me.n % 2 === 0 ? 1 : -1) * wide * 0.24;
+  return { x: -Math.sin(door.face) * side, y: Math.cos(door.face) * side };
+}
+
+/** Whether somebody is on the way: then their clock goes slowly. */
+function goes(me: Being): boolean {
+  const { step } = me;
+  if (step?.do === 'ride') return goes(step.whom);
+  if (step === null || step.do === 'stay' || step.do === 'soar' || me.hidden) return false;
+  return me.speed > 0.01 || me.air || step.do === 'go';
+}
+
+/** Whoever is still on the wing does nothing on the spot: it goes round over the place until that time is over. */
+function aloft(me: Being, step: Stay): Soar {
+  const { why, until, seconds } = step;
+  const over = { x: me.x, y: me.y, z: Math.max(1.2, me.z) };
+  return soar(over, Math.min(seconds, 12), why, { radius: 1.6, until: until ?? undefined });
+}
+
+function* lookUp(me: Being): Row {
+  yield stay('alert', me.dice.between(1.2, 3), 'alert');
+}
+
+function* stepAside(to: { x: number; y: number }, flees: boolean): Row {
+  yield go(to, 'aside', { pace: flees ? 4 : 1.2, near: 0.15 });
+  yield stay('alert', flees ? 3 : 1.5, 'alert');
+}
+
+function* goHome(home: Building): Row {
+  yield goInto(home, 'home', 1.2);
+}
+
+function* goUp(to: { x: number; y: number }): Row {
+  yield go(to, 'high', { pace: 1.2, near: 0.2 });
+}

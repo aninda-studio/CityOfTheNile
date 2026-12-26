@@ -152,6 +152,10 @@ const M1: Record<string, string> = {
     "Damaged buildings left the village in disrepair, and ma'at fell. Keep buildings above the flood, on the high bank.",
   'mission.m1.as.ui.leave.finished':
     'This mission has ended, so it is not kept for "Continue". To come back to this village, save it in a place of your own first.',
+  // Places as the cards of living beings name them, inside a sentence.
+  'mission.m1.as.life.place.granary': 'the store pits',
+  'mission.m1.as.life.place.fishery': 'the fishing place',
+  'mission.m1.as.life.place.townCentre': 'the meeting ground',
 };
 
 const M2: Record<string, string> = {

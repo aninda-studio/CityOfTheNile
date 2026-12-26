@@ -14,6 +14,7 @@ The scripts are under the game's licence (GPL-3.0-or-later); the pictures are CC
 | `blender/bake.py` | takes the pictures |
 | `blender/listing.py` | keeps the list of pictures that the game reads |
 | `../public/art/` | the finished pictures (WebP) |
+| `voices/` | the voices of the animals: field recordings under free licences, cut and cleaned (its own [README](voices/README.md)) |
 | `../src/art/pictures.json` | their list: sizes, places, shadows, where smoke rises |
 | `../.github/workflows/pictures.yml` | makes all pictures on GitHub's machines, many at a time |
 

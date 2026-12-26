@@ -13,4 +13,4 @@ from .people import *
 from .plants import *
 from .props import *
 from .shapes import *
-from .stage import (core, facing, fragile, growth, item, level, mirrored, model, only, paving, rng, smoke, stage_at, state, variant, working)
+from .stage import (core, dig, facing, fragile, growth, item, level, mirrored, model, only, paving, rng, smoke, stage_at, state, variant, working)

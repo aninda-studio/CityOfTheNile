@@ -50,6 +50,7 @@ class Now:
     smokes = []
     folk = []           # places where people and beasts are: (x, y, z, face, act, who, thing)
     doors = []          # middles of sills: (x, y)
+    pits = []           # outlines of holes dug into the ground: lists of (x, y)
     painted = True      # paint people and beasts into the picture (a modeller's look), or only note their places
 
 
@@ -60,7 +61,8 @@ def model(name, w, h, ppt=128, variants=1, facings=(), levels=(), steps=(), site
     """Registers a model. `w`, `h`: footprint in tiles. `ppt`: picture pixels a tile. `variants`: looks
     kept for variety. `facings`: sides the water may lie on. `levels`: ranks of a home. `steps`: points
     of growth or of a great work's progress to take pictures at. `margin`: room round the footprint for
-    the picture (west, north, east, south); pictures are trimmed, so give plenty. `uneven`: how far its lines
+    the picture (west, north, east, south); pictures are trimmed, so give plenty. `site`: 'own' for what is
+    not built of brick or stone: the kit lays out no bricks, scaffolds or builders, the model does. `uneven`: how far its lines
     stray, 1 for mud brick, about 0.25 for good masonry."""
     def keep(fn):
         MODELS[name] = dict(name=name, fn=fn, w=w, h=h, ppt=ppt, variants=variants, facings=tuple(facings),
@@ -208,6 +210,12 @@ def door(x, y, z=0.0):
         now.doors.append((round(x if now.flip is None else now.flip - x, 2), round(y, 2)))
 
 
+def dig(outline):
+    """Opens the ground inside an outline [(x, y), ...], so that what lies below z = 0 is lit and seen (water-holes,
+    trenches). Line the hole yourself: `terrain` in shapes.py makes the sides and the bottom."""
+    now.pits.append([(x if now.flip is None else now.flip - x, y) for x, y in outline])
+
+
 @contextlib.contextmanager
 def mirrored(yes=True):
     """Everything built inside is laid out the other way round, west for east, about the middle of the
@@ -227,7 +235,7 @@ def fresh():
     from . import materials
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials.forget()
-    now.objects, now.masses, now.feet, now.smokes, now.folk, now.doors, now.tag, now.flip = {}, [], [], [], [], [], ['solid'], None
+    now.objects, now.masses, now.feet, now.smokes, now.folk, now.doors, now.pits, now.tag, now.flip = {}, [], [], [], [], [], [], ['solid'], None
     s = bpy.context.scene
     r, c = s.render, s.cycles
     r.engine = 'CYCLES'
@@ -298,7 +306,48 @@ def ground(tone='earth'):
     me.materials.append(M(tone))
     o = bpy.data.objects.new('ground', me)
     bpy.context.collection.objects.link(o)
+    if now.pits:
+        _open(me)
+        _no_sky_below()
     return o
+
+
+def _no_sky_below():
+    """Under the ground it is dark: otherwise the sky would shine into a pit from beneath."""
+    nt = bpy.context.scene.world.node_tree
+    bg = next(n for n in nt.nodes if n.type == 'BACKGROUND')
+    way, part, up = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeSeparateXYZ'), nt.nodes.new('ShaderNodeMath')
+    up.operation, up.inputs[1].default_value = 'GREATER_THAN', 0.0
+    strong = nt.nodes.new('ShaderNodeMath')
+    strong.operation, strong.inputs[1].default_value = 'MULTIPLY', SKY
+    nt.links.new(way.outputs['Generated'], part.inputs[0])
+    nt.links.new(part.outputs['Z'], up.inputs[0])
+    nt.links.new(up.outputs[0], strong.inputs[0])
+    nt.links.new(strong.outputs[0], bg.inputs[1])
+
+
+def _open(me):
+    """Cuts the dug holes out of the ground."""
+    from mathutils.geometry import delaunay_2d_cdt
+    rim = [(-60, -60), (60, -60), (60, 60), (-60, 60)]
+    points, rings = [Vector(p) for p in rim], [list(range(4))]
+    for pit in now.pits:
+        rings.append(list(range(len(points), len(points) + len(pit))))
+        points += [Vector((x, -y)) for x, y in pit]
+    edges = [(r[i], r[(i + 1) % len(r)]) for r in rings for i in range(len(r))]
+    v, _, f, _, _, _ = delaunay_2d_cdt(points, edges, [], 0, 1e-6)
+
+    def inside(p, ring):
+        hit = False
+        for i in range(len(ring)):
+            (ax, ay), (bx, by) = ring[i], ring[i - 1]
+            if (ay > p[1]) != (by > p[1]) and p[0] < (bx - ax) * (p[1] - ay) / (by - ay) + ax:
+                hit = not hit
+        return hit
+    pits = [[(x, -y) for x, y in pit] for pit in now.pits]
+    keep = [t for t in f if not any(inside(sum((v[k] for k in t), Vector((0, 0))) / len(t), pit) for pit in pits)]
+    me.clear_geometry()
+    me.from_pydata([(p[0], p[1], 0) for p in v], [], keep)
 
 
 def shoot(path, samples):

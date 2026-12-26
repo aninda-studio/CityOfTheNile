@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// A company: beings that belong together and to a place. The herd of a pasture, the people of a home, a
+// flock of ibises, the dogs of a doorstep. It says who belongs to it now, and what each of them does next;
+// the engine (town.ts) does the rest. How to write one: docs/design/notes/life-engine.md.
+import type { Building, BuildingId } from '../core/types';
+import type { Being } from './being';
+import { seedOfMember } from './being';
+import { Clock } from './clock';
+import { kindOf } from './kinds';
+import type { Spot, What, Wish } from './places';
+import { Dice, scatter, seedOf, seedOfWord } from './scatter';
+import { go, type Row } from './steps';
+import type { Town } from './town';
+import type { BeingCard } from './types';
+
+/** A sort of company: which of them there are now, and how one is founded. */
+export interface CompanyKind {
+  readonly name: string;
+  /**
+   * The sites that ought to have such a company in the present state: ids of buildings, tiles, or running
+   * numbers; the same company must always have the same number. Asked again whenever the state has changed.
+   */
+  sites(town: Town): readonly number[];
+  found(town: Town, site: number, kind: CompanyKind): Company;
+  /** Workplaces whose people this sort brings itself, so that errands.ts sends nobody there. */
+  readonly staffs?: readonly BuildingId[];
+}
+
+/** Seconds for which somebody is one too many before they really go: numbers in the state waver from day to day. */
+const PATIENCE = 25;
+
+export abstract class Company {
+  readonly members: Being[] = [];
+  readonly seed: number;
+  /** The dice for what they all do together; each of them has its own besides. */
+  protected readonly dice: Dice;
+  /** The hour of its day. Members have the same clock unless `ownHours` gives them their own. */
+  readonly clock: Clock;
+  /** True: every member has its own hour and its own way through the day, as people of one home have. */
+  protected readonly ownHours: boolean = false;
+  /** It has lost its place: whoever is left goes away, and nobody new comes. */
+  closing = false;
+  private readonly spare = new Map<string, number>();
+  private roleNumbers = new Map<string, number>();
+
+  constructor(
+    readonly town: Town,
+    readonly site: number,
+    readonly sort: CompanyKind,
+  ) {
+    this.seed = seedOf(seedOfWord(sort.name), site, town.seed);
+    this.dice = new Dice(seedOf(this.seed, 99));
+    this.clock = Clock.of(this.seed);
+  }
+
+  // ---------------------------------------------------------------- what a company says
+
+  /** Who belongs to it now: calls `keep` for each role. Asked whenever the state has changed. */
+  abstract muster(): void;
+
+  /** What somebody does next: a row of steps. Asked again when the row is done. */
+  abstract live(me: Being): Row;
+
+  /** What the whole company has in mind. Called about twice a second, before anybody lives on. */
+  think(_seconds: number): void {}
+
+  /**
+   * Somebody strange has come near (`Alarm.Look`, `Go`, `Flee`). A row given here is done at once, and
+   * then whatever was interrupted goes on. `'again'`: it forgets what it was about, and `live` is asked anew.
+   * `'calm'`: it does not mind. Null: the usual answer (it lifts its head, steps aside, runs a bit).
+   */
+  startled(_me: Being, _by: Being, _alarm: number): Row | 'again' | 'calm' | null {
+    return null;
+  }
+
+  /** How somebody new comes: put them where they come from. The usual way is out of the door of the site. */
+  arrive(me: Being): void {
+    const home = this.building;
+    if (home) this.town.putInside(me, home);
+    else this.town.putAtEdge(me);
+  }
+
+  /** How somebody goes for good. When the row is done they are gone. */
+  *depart(me: Being): Row {
+    yield go(this.town.edgeNear(me), 'away', { near: 0.3 });
+  }
+
+  /** What the card says of them; the engine fills in the rest. */
+  card(_me: Being): Partial<BeingCard> {
+    return {};
+  }
+
+  // ---------------------------------------------------------------- what the engine gives
+
+  /** The building of the site, when the site is a building that stands. */
+  get building(): Building | undefined {
+    return this.town.building(this.site);
+  }
+
+  /** So many of a role belong to the company, no more and no fewer. New ones arrive, spare ones depart in time. */
+  protected keep(role: string, kindName: string, count: number): void {
+    const { town } = this;
+    const kind = kindOf(kindName);
+    const wanted = town.hasBody(kind) ? Math.max(0, Math.round(count)) : 0;
+    let roleNo = this.roleNumbers.get(role);
+    if (roleNo === undefined) {
+      roleNo = this.roleNumbers.size;
+      this.roleNumbers.set(role, roleNo);
+    }
+    for (let n = 0; n < wanted; n++) {
+      if (this.member(role, n)) continue;
+      const me = town.newBeing(this, kind, seedOfMember(this.seed, roleNo, n), role, n);
+      if (this.ownHours) me.clock = new Clock((this.clock.hour + (scatter(me.seed, 21) - 0.5) * 2 + 24) % 24);
+      this.members.push(me);
+      this.arrive(me);
+    }
+    let most = 0;
+    for (const m of this.members) if (m.role === role && !m.leaving) most = Math.max(most, m.n + 1);
+    if (most <= wanted) {
+      this.spare.delete(role);
+      return;
+    }
+    const since = this.spare.get(role) ?? town.seconds;
+    this.spare.set(role, since);
+    if (town.seconds - since < PATIENCE) return;
+    for (const m of this.members) if (m.role === role && m.n >= wanted) town.dismiss(m);
+  }
+
+  member(role: string, n = 0): Being | undefined {
+    return this.members.find((m) => m.role === role && m.n === n && !m.leaving);
+  }
+
+  /** How many of the members (of a role) are so. */
+  count(so: (m: Being) => boolean): number {
+    let n = 0;
+    for (const m of this.members) if (!m.leaving && so(m)) n++;
+    return n;
+  }
+
+  /** The nearest place of a sort to somebody, that they can walk to; null when there is none. */
+  protected near(me: Being, what: What, reach: number, wish: Partial<Wish> = {}): Spot | null {
+    return this.town.places.near(what, me.x, me.y, me.dice, {
+      reach,
+      by: me.kind.walker,
+      room: me.room + 0.05,
+      ...wish,
+    });
+  }
+}

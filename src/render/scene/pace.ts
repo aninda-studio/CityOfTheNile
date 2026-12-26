@@ -28,7 +28,11 @@ export class Pace {
   /** When the picture that is being waited for was handed to the chip; null when none is. */
   private markedAt: number | null = null;
 
-  constructor(private readonly queue: Queue) {}
+  /** `answered` hears how long each picture took that was waited for, from the page's call to the chip's answer. */
+  constructor(
+    private readonly queue: Queue,
+    private readonly answered: (ms: number) => void = () => {},
+  ) {}
 
   /** Whether it is time to look whether anything has moved. */
   due(now: number): boolean {
@@ -54,6 +58,7 @@ export class Pace {
     const took = now - this.markedAt;
     if (!this.queue.reached() && took < PATIENCE_MS) return true;
     this.markedAt = null;
+    this.answered(took);
     this.gap = took <= QUICK_MS ? LEAST_MS : Math.min(MOST_MS, took * REST_SHARE);
     return false;
   }

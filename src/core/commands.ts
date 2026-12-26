@@ -17,7 +17,7 @@ import { knows } from './knowledge';
 import { idx, inMap, standsInFlood } from './map';
 import { rankOf } from './objectives';
 import { ensureCache, reachOfBuilding } from './pathing';
-import { makeBuilding } from './state';
+import { lookApart, makeBuilding } from './state';
 import { expeditionAway } from './trade';
 import {
   type Building,
@@ -247,6 +247,7 @@ function clearField(map: MapState, i: number): boolean {
 export function putBuilding(s: GameState, ctx: SimContext, type: BuildingId, x: number, y: number): Building {
   const map = s.map;
   const b = makeBuilding(ctx.content, s.nextId, type, x, y);
+  b.variant = lookApart(s.buildings, b);
   s.nextId += 1;
   let fields = false;
   for (let ty = y; ty < y + b.h; ty++) {

@@ -11,6 +11,7 @@
 //   node scripts/dev/shot-app.mjs --only rest,build    some pictures only
 //   node scripts/dev/shot-app.mjs --years 0            the town as the mission begins (default 2.5)
 //   node scripts/dev/shot-app.mjs --out /tmp/shots     where the pictures go
+//   node scripts/dev/shot-app.mjs --quality 0.5        the land as a slow telephone paints it (default 1)
 //
 // It starts the Vite development server itself (port 5187 unless told otherwise), opens the app
 // with `?hooks=1`, starts the development mission by its id through the page's hook (no picture
@@ -47,7 +48,8 @@ const SIZE = option('size');
 const YEARS = Number(option('years') ?? 2.5);
 const OUT = resolve(ROOT, option('out') ?? 'test-results/app');
 const PORT = Number(option('port') ?? barePort() ?? 5187);
-const PAGE = `http://localhost:${PORT}/index.html?hooks=1`;
+/** The land as a good telephone paints it: this browser, without a graphics chip, would choose the coarsest. */
+const PAGE = `http://localhost:${PORT}/index.html?hooks=1&quality=${option('quality') ?? 1}`;
 /** The mission the pictures are taken in: the development mission, a fixture no menu shows. */
 const MISSION = 'dev';
 

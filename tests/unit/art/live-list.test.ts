@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The living bodies as the workshop wrote them (art/blender/figures.py): does the list
+// (src/art/live.json) fit the files in public/art/live, and can the graphics chip draw what they hold?
+// Docs: src/art/live-types.ts and docs/design/notes/living-town.md, Contract 2.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import listFile from '../../../src/art/live.json';
+import coatsFile from '../../../src/art/live-coats.json';
+import type { ActEntry, LiveList, ModelEntry, SetEntry, Span } from '../../../src/art/live-types';
+
+interface Coat {
+  readonly name: string;
+  readonly colours: readonly string[];
+  readonly pied: number;
+  readonly common: number;
+  readonly missions: readonly number[];
+}
+
+const LIST = listFile as unknown as LiveList;
+const COATS = coatsFile as unknown as { v: number; kinds: Record<string, readonly Coat[]> };
+const SETS = Object.entries(LIST.sets) as [string, SetEntry][];
+const HEX = /^#[0-9a-f]{6}$/;
+const POINT = 16;
+const TEXEL = 8;
+
+const FILES = new Map(
+  SETS.map(([name, set]) => {
+    const bytes = readFileSync(new URL(`../../../public/${set.file}`, import.meta.url));
+    return [name, bytes] as const;
+  }),
+);
+
+function bytesOf(name: string): Buffer {
+  const bytes = FILES.get(name);
+  if (!bytes) throw new Error(`no file for ${name}`);
+  return bytes;
+}
+
+/** A 16-bit float, as the poses are kept. */
+function half(v: number): number {
+  const sign = v & 0x8000 ? -1 : 1;
+  const power = (v >> 10) & 31;
+  const rest = v & 1023;
+  if (power === 31) return rest ? Number.NaN : sign * Number.POSITIVE_INFINITY;
+  return sign * (power ? 2 ** (power - 15) * (1 + rest / 1024) : 2 ** -14 * (rest / 1024));
+}
+
+function models(set: SetEntry): [string, ModelEntry][] {
+  return Object.entries(set.models);
+}
+
+/** The near body and, where there is one, the far body. */
+function spans(model: ModelEntry): [string, Span][] {
+  return model.far
+    ? [
+        ['near', model.near],
+        ['far', model.far],
+      ]
+    : [['near', model.near]];
+}
+
+describe('the list of living bodies', () => {
+  it('is of the form the game reads, and small enough', () => {
+    expect(LIST.v).toBe(2);
+    expect(SETS.length).toBeGreaterThan(0);
+    let all = 0;
+    for (const [name, set] of SETS) {
+      expect(['people', 'beasts', 'boats', 'things']).toContain(name);
+      expect(set.file).toBe(`art/live/${name}.bin`);
+      all += bytesOf(name).length;
+    }
+    expect(all).toBeLessThanOrEqual(3 * 1024 * 1024);
+  });
+
+  it.each(SETS)('%s: the mark is that of the file, so nobody is served an old one', (name, set) => {
+    const sum = createHash('sha1').update(bytesOf(name)).digest('hex');
+    expect(set.mark).toBe(sum.slice(0, 8));
+  });
+
+  it.each(SETS)('%s: points, triangles and poses lie inside the file, one after another', (name, set) => {
+    const parts = [
+      [set.points[0], set.points[1] * POINT, 4],
+      [set.indices[0], set.indices[1] * 2, 2],
+      [set.poses[0], set.poses[1] * TEXEL, 8],
+    ] as const;
+    let end = 0;
+    for (const [at, long, step] of parts) {
+      expect(at % step).toBe(0);
+      expect(at).toBeGreaterThanOrEqual(end);
+      end = at + long;
+    }
+    expect(end).toBeLessThanOrEqual(bytesOf(name).length);
+    for (const c of set.colours) expect(c).toMatch(HEX);
+  });
+});
+
+describe.each(SETS)('the bodies of %s', (name, set) => {
+  it.each(models(set))('%s can be drawn', (id, model) => {
+    const file = bytesOf(name);
+    const rig = set.rigs[model.rig];
+    if (!rig) throw new Error(`${id}: no skeleton ${model.rig}`);
+    for (const [which, [first, count, from, indices]] of spans(model)) {
+      expect(first + count, which).toBeLessThanOrEqual(set.points[1]);
+      expect(from + indices, which).toBeLessThanOrEqual(set.indices[1]);
+      expect(indices % 3).toBe(0);
+      expect(indices / 3, which).toBeLessThanOrEqual(name === 'boats' ? 2500 : 700);
+      let most = 0;
+      for (let i = 0; i < indices; i++) {
+        most = Math.max(most, file.readUInt16LE(set.indices[0] + (from + i) * 2));
+      }
+      expect(most, which).toBe(count - 1);
+      let bone = 0;
+      let part = 0;
+      let offLength = 0;
+      let lowShade = 127;
+      let lowWind = 0;
+      for (let i = first; i < first + count; i++) {
+        const at = set.points[0] + i * POINT;
+        lowWind = Math.min(lowWind, file.readInt16LE(at + 6));
+        const n = Math.hypot(file.readInt8(at + 8), file.readInt8(at + 9), file.readInt8(at + 10));
+        offLength = Math.max(offLength, Math.abs(n / 127 - 1));
+        lowShade = Math.min(lowShade, file.readInt8(at + 11));
+        bone = Math.max(bone, file.readUInt8(at + 12), file.readUInt8(at + 13));
+        part = Math.max(part, file.readUInt8(at + 15));
+      }
+      expect(bone, which).toBeLessThan(rig.bones.length);
+      expect(part, which).toBeLessThan(4 + set.colours.length);
+      expect(offLength, which).toBeLessThan(0.03);
+      expect(lowShade, which).toBeGreaterThanOrEqual(0);
+      expect(lowWind, which).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it.each(models(set).filter(([, m]) => m.kind === 'body'))('%s is seen from outside', (_id, model) => {
+    // The space inside a closed skin, summed over its triangles, is above nought when all of them turn the right way.
+    const file = bytesOf(name);
+    const [first, , from, indices] = model.near;
+    const place = (i: number): [number, number, number] => {
+      const p = first + file.readUInt16LE(set.indices[0] + (from + i) * 2);
+      const at = set.points[0] + p * POINT;
+      return [file.readInt16LE(at), file.readInt16LE(at + 2), file.readInt16LE(at + 4)];
+    };
+    let space = 0;
+    for (let i = 0; i < indices; i += 3) {
+      const a = place(i);
+      const b = place(i + 1);
+      const c = place(i + 2);
+      space +=
+        a[0] * (b[1] * c[2] - b[2] * c[1]) +
+        a[1] * (b[2] * c[0] - b[0] * c[2]) +
+        a[2] * (b[0] * c[1] - b[1] * c[0]);
+    }
+    expect(space).toBeGreaterThan(0);
+  });
+});
+
+describe.each(SETS)('the movements of %s', (name, set) => {
+  it.each(Object.entries(set.rigs))('%s: every moment is sound', (_id, rig) => {
+    const file = bytesOf(name);
+    expect(Object.keys(rig.acts)).toContain('stand');
+    expect(new Set(rig.bones).size).toBe(rig.bones.length);
+    const wide = rig.bones.length * 2;
+    for (const [act, entry] of Object.entries(rig.acts) as [string, ActEntry][]) {
+      const [at, moments, stride, ms, once] = entry;
+      expect(moments, act).toBeGreaterThan(0);
+      expect(at + moments * wide, act).toBeLessThanOrEqual(set.poses[1]);
+      // It goes by the ground it covers or by the clock, never by both.
+      expect(stride > 0, act).toBe(ms === 0);
+      let offLength = 0;
+      let leastAlike = 1;
+      let farthest = 0;
+      const turning = (moment: number, bone: number): number[] => {
+        const byte = set.poses[0] + (at + moment * wide + bone * 2 + 1) * TEXEL;
+        return [0, 2, 4, 6].map((o) => half(file.readUInt16LE(byte + o)));
+      };
+      for (let bone = 0; bone < rig.bones.length; bone++) {
+        let before = once ? undefined : turning(moments - 1, bone);
+        for (let m = 0; m < moments; m++) {
+          const q = turning(m, bone);
+          offLength = Math.max(offLength, Math.abs(Math.hypot(...q) - 1));
+          if (before) {
+            const b = before;
+            leastAlike = Math.min(
+              leastAlike,
+              q.reduce((sum, v, k) => sum + v * (b[k] ?? 0), 0),
+            );
+          }
+          before = q;
+          const byte = set.poses[0] + (at + m * wide + bone * 2) * TEXEL;
+          for (const o of [0, 2, 4]) {
+            farthest = Math.max(farthest, Math.abs(half(file.readUInt16LE(byte + o))));
+          }
+        }
+      }
+      expect(offLength, act).toBeLessThan(0.01);
+      // Neighbours keep their sign, and the last leads to the first: a straight blend never turns the long way round.
+      expect(leastAlike, act).toBeGreaterThan(0);
+      expect(farthest, act).toBeLessThan(set.reach * 2);
+    }
+  });
+});
+
+describe('the coats', () => {
+  const bodies = new Set(SETS.flatMap(([, set]) => Object.keys(set.models)));
+
+  it('are of the form agreed', () => {
+    expect(COATS.v).toBe(1);
+  });
+
+  it.each(Object.entries(COATS.kinds))(
+    '%s: four colours each, and shares that make a whole herd',
+    (kind, coats) => {
+      expect(bodies).toContain(kind);
+      expect(new Set(coats.map((c) => c.name)).size).toBe(coats.length);
+      let shares = 0;
+      for (const c of coats) {
+        expect(c.colours).toHaveLength(4);
+        for (const colour of c.colours) expect(colour).toMatch(HEX);
+        expect(c.pied).toBeGreaterThanOrEqual(0);
+        expect(c.pied).toBeLessThanOrEqual(1);
+        expect(c.common).toBeGreaterThan(0);
+        shares += c.common;
+        expect(c.missions.length).toBeGreaterThan(0);
+        for (const m of c.missions) expect(m >= 1 && m <= 8 && Number.isInteger(m)).toBe(true);
+      }
+      expect(shares).toBeCloseTo(1, 2);
+    },
+  );
+});

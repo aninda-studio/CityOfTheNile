@@ -16,6 +16,7 @@ import { createRenderer, type EffectKind, type Renderer, whenPictured } from '..
 import { type Lens, ZOOM_MAX, ZOOM_MIN } from '../../render/types';
 import { type Services, useLatest } from '../hooks';
 import { type Box, clearBox, middleOf } from './clear';
+import { nearnessAt } from './near';
 
 /** What the map shows beside the ground itself. */
 export interface MapLook {
@@ -27,6 +28,8 @@ export interface MapLook {
   selectedId: number;
   /** Tile to mark, or -1. */
   markTile: number;
+  /** The person or beast whose card is open, or 0: a soft mark goes with them. */
+  markedBeing: number;
 }
 
 /** What the rest of the play screen may ask of the map. */
@@ -48,6 +51,8 @@ export interface MapCanvasProps {
   look: MapLook;
   /** A tap on a tile while nothing is in hand. */
   onTap(tx: number, ty: number): void;
+  /** The same on a person or a beast (`MapRenderer.beingAt`). */
+  onTapBeing(who: number): void;
   /** Filled in once the canvas is ready, emptied when it goes. */
   handle: { current: MapHandle | null };
   /** False when someone else steps the days (the self-test). */
@@ -58,6 +63,8 @@ export interface MapCanvasProps {
 const PIXEL_RATIO_MAX = 3;
 /** A frame longer than this (a stalled tab) is counted as this long. */
 const FRAME_MS_MAX = 250;
+/** How fast people and beasts move at each speed of the game: faster than life, though never so fast as the days run. */
+const LIFE_PACE: readonly number[] = [0, 1, 1.8, 3];
 /** How long the map takes to glide to a tapped spot. */
 const GLIDE_MS = 180;
 /** How often the sound is told what the scene is. */
@@ -231,7 +238,7 @@ export function MapCanvas(props: MapCanvasProps) {
     function awaitPictures(s: GameState, ctx: SimContext): void {
       waiting = true;
       veil?.classList.remove('is-lifted');
-      void whenPictured(renderer, s, ctx.content).then(() => {
+      void whenPictured(renderer, s, ctx).then(() => {
         if (seen === s) waiting = false;
       });
     }
@@ -272,9 +279,11 @@ export function MapCanvas(props: MapCanvasProps) {
         ghost: placement.ghost(),
         selectedId: look.selectedId,
         markTile: look.markTile,
+        markedBeing: look.markedBeing,
         timeMs,
         dayFraction: session.dayFraction(),
         reducedMotion: settings.get().reducedMotion,
+        pace: LIFE_PACE[session.speed()] ?? 1,
       });
     }
 
@@ -285,6 +294,13 @@ export function MapCanvas(props: MapCanvasProps) {
       const ctx = session.ctx();
       const audio = services.audio();
       if (s && ctx && audio) audio.setScene(sceneOf(s, ctx, session.speed() === 0, renderer.camera.zoom));
+    }
+
+    /** Lets those animals be heard that call in the picture that has just been drawn. */
+    function hearTown(ms: number): void {
+      const audio = services.audio();
+      if (!audio?.listening || session.speed() === 0) return;
+      for (const call of renderer.hear(ms / 1000)) audio.call(call);
     }
 
     let frameId = 0;
@@ -303,14 +319,22 @@ export function MapCanvas(props: MapCanvasProps) {
       stepGlide(now);
       draw();
       veil?.classList.add('is-lifted');
+      hearTown(dt);
     }
 
     const binding = attachGestures(canvas, {
       tap(x, y) {
         const tile = renderer.tileAt(x, y);
-        const at = focus();
-        if (placement.view().mode === 'building') bring(tile.x, tile.y, at.x, at.y);
-        else if (placement.view().mode === 'idle') latest.current.onTap(tile.x, tile.y);
+        const { mode } = placement.view();
+        if (mode === 'building') {
+          const at = focus();
+          bring(tile.x, tile.y, at.x, at.y);
+        } else if (mode === 'idle') {
+          const s = session.state();
+          const who = s ? renderer.beingAt(x, y, nearnessAt(s.map, tile.x, tile.y)) : 0;
+          if (who !== 0) latest.current.onTapBeing(who);
+          else latest.current.onTap(tile.x, tile.y);
+        }
       },
       pan(dx, dy) {
         glide = null;

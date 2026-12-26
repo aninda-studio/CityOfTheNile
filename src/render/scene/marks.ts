@@ -6,8 +6,8 @@
 // scene the canvas is clear, and is painted again only when something on it has changed or moves.
 import { type Ctx2D, drawBuilding } from '../../art';
 import { seasonOf } from '../../core/calendar';
-import { makeBuilding } from '../../core/state';
-import type { Building, BuildingId, Content } from '../../core/types';
+import { lookApart, makeBuilding } from '../../core/state';
+import type { Building, BuildingId, Content, GameState } from '../../core/types';
 import { Effects } from '../effects';
 import { LensLayer } from '../lens';
 import { crossTile, drawPaintGhost, markRing, outlineGhost, outlineSelected, tintTile } from '../overlay';
@@ -35,11 +35,17 @@ export class Fingerprint {
   }
 }
 
-/** The finished, sound building that a ghost stands for, on the spot where it would be built. */
-export function ghostBuilding(content: Content, type: BuildingId, x: number, y: number): Building {
-  const b = makeBuilding(content, 0, type, x, y);
+/** The finished, sound building that a ghost stands for, on the spot where it would be built, with the look it will have. */
+export function ghostBuilding(
+  s: GameState,
+  content: Content,
+  type: BuildingId,
+  x: number,
+  y: number,
+): Building {
+  const b = makeBuilding(content, s.nextId, type, x, y);
   b.built = 1;
-  b.variant = 0;
+  b.variant = lookApart(s.buildings, b);
   const stages = content.monuments[type]?.stages.length ?? 0;
   if (stages > 0) b.stage = stages - 1;
   // A date grove is shown full grown.
@@ -47,20 +53,34 @@ export function ghostBuilding(content: Content, type: BuildingId, x: number, y: 
   return b;
 }
 
-/** The photograph of the building in hand. The last one is shown until the next has arrived. */
-class HandPhoto {
-  private wanted = '';
-  private shown: { name: string; files: LookFiles; picture: ImageBitmap } | null = null;
+interface Photo {
+  name: string;
+  files: LookFiles;
+  picture: ImageBitmap;
+}
 
-  /** `name`: the drawing the look belongs to; a photograph of another drawing is never shown for it. */
-  of(name: string, files: LookFiles | null): { files: LookFiles; picture: ImageBitmap } | null {
+/** The photograph of the building in hand. The last one is shown until the next has arrived. */
+export class HandPhoto {
+  private wanted = '';
+  private missed = false;
+  private shown: Photo | null = null;
+
+  constructor(private readonly load: (address: string) => Promise<ImageBitmap> = loadPicture) {}
+
+  /**
+   * `name`: the drawing the look belongs to; a photograph of another drawing is never shown for it. 'coming'
+   * while the first one is on its way, null when there is none to be had.
+   */
+  of(name: string, files: LookFiles | null): Photo | 'coming' | null {
     const address = files?.body.idle ?? '';
     if (this.shown && this.shown.name !== name) this.drop();
-    if (files && address && address !== this.wanted) {
+    if (!files || !address) return null;
+    if (address !== this.wanted) {
       this.wanted = address;
+      this.missed = false;
       void this.fetch(name, files, address);
     }
-    return this.shown;
+    return this.shown ?? (this.missed ? null : 'coming');
   }
 
   drop(): void {
@@ -70,14 +90,12 @@ class HandPhoto {
   }
 
   private async fetch(name: string, files: LookFiles, address: string): Promise<void> {
-    const picture = await loadPicture(address).catch(() => null);
-    if (!picture) return;
-    if (this.wanted !== address) {
-      picture.close();
-      return;
-    }
-    this.shown?.picture.close();
-    this.shown = { name, files, picture };
+    const picture = await this.load(address).catch(() => null);
+    if (this.wanted !== address) picture?.close();
+    else if (picture) {
+      this.shown?.picture.close();
+      this.shown = { name, files, picture };
+    } else this.missed = true;
   }
 }
 
@@ -85,7 +103,7 @@ export class Marks {
   readonly effects = new Effects();
   private readonly lens = new LensLayer();
   private readonly photo = new HandPhoto();
-  /** Holds the old drawing of the building in hand. */
+  /** Holds the old drawing of a building in hand that has no photograph. */
   private readonly drawings = new SpriteCache();
   private readonly desc = blankSprite();
   private readonly painted = new Fingerprint();
@@ -161,7 +179,7 @@ export class Marks {
       ghost?.kind === 'building' ? ghost.x : ghost?.ok,
       ghost?.kind === 'building' ? ghost.y : 0,
       ghost?.kind === 'building' ? ghost.check : 0,
-      photo?.picture,
+      photo === 'coming' ? photo : photo?.picture,
     );
   }
 
@@ -219,6 +237,8 @@ export class Marks {
   ): void {
     const px = f.view.tilePx;
     const photo = photos ? this.photoOf(f, ghost) : null;
+    // The outline alone marks the place until the photograph is there.
+    if (photo === 'coming') return;
     const box = photo?.files.look.b.idle;
     if (photo && box) {
       const k = px / photo.files.drawing.ppt;
@@ -244,7 +264,7 @@ export class Marks {
   private photoOf(f: Frame, ghost: Extract<Ghost, { kind: 'building' }>) {
     const name = pictureName(PICTURES, ghost.b, f.ctx.mission);
     if (!PICTURES[name]) return this.photo.of(name, null);
-    const b = ghostBuilding(f.ctx.content, ghost.b, ghost.x, ghost.y);
+    const b = ghostBuilding(f.s, f.ctx.content, ghost.b, ghost.x, ghost.y);
     return this.photo.of(name, lookOf(PICTURES, name, b, f.s.map));
   }
 }

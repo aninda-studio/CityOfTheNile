@@ -28,6 +28,7 @@ const PLAIN_LOOK: MapLook = {
   lensReach: 'store',
   selectedId: 0,
   markTile: -1,
+  markedBeing: 0,
 };
 
 /**
@@ -124,6 +125,7 @@ function SelfTest({ services }: { services: Services }) {
         placement={placement}
         look={PLAIN_LOOK}
         onTap={() => {}}
+        onTapBeing={() => {}}
         handle={handle}
         runClock={false}
       />

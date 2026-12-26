@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// What grows on the land and stands in the yards: each kind of tree and plant on the ground where the evidence has
+// it (docs/research/visual/land-plants.md), the same every time, whatever is built beside it; plants only where
+// nobody builds, digs or sows; and the list made anew only when something has changed.
+import { describe, expect, it } from 'vitest';
+import { CONTENT } from '../../../src/content';
+import { newGame } from '../../../src/core';
+import { createMap } from '../../../src/core/map';
+import { Crop, Feature, type MapState, Terrain } from '../../../src/core/types';
+import type { Drawing, PictureList } from '../../../src/render/pictures';
+import {
+  fabricOf,
+  growScenery,
+  isWild,
+  looksOf,
+  SceneryList,
+  siteAt,
+  TREES,
+} from '../../../src/render/scenery';
+import { openTown } from '../life/towns';
+
+const KINDS = [...TREES.map((t) => t.name), 'tree-palmgroup', 'tree-persea'];
+const PLANTS = ['papyrus', 'reed', 'lotus', 'grass', 'scrub', 'stones'].map((p) => `plant-${p}`);
+
+/** As if every kind had been photographed with three looks. */
+function drawing(name: string, w = 1): Drawing {
+  const look = { b: { idle: [-60, -220, 260, 340] }, smoke: [], v: name } as const;
+  const looks = Object.fromEntries([0, 1, 2].map((k) => [`v${k}`, look]));
+  return { w, h: w, ppt: 128, small: 40, variants: 3, levels: [], facings: [], steps: [], looks };
+}
+const LIST: PictureList = Object.fromEntries(
+  [...KINDS, ...PLANTS].map((name) => [name, drawing(name, name.endsWith('group') ? 2 : 1)]),
+);
+
+/**
+ * A valley in strips from west to east: river to column 7, black land to 27 with a swamp at 28 to 31, sand to 59
+ * and rock beyond.
+ */
+function valley(): MapState {
+  const map = createMap(72, 60);
+  for (let i = 0; i < map.terrain.length; i++) {
+    const x = i % map.w;
+    map.terrain[i] =
+      x < 8
+        ? Terrain.Water
+        : x < 28
+          ? Terrain.Soil
+          : x < 32
+            ? Terrain.Marsh
+            : x < 60
+              ? Terrain.Sand
+              : Terrain.Rock;
+  }
+  map.rev++;
+  return map;
+}
+
+const at = (map: MapState, x: number, y: number): number => y * map.w + x;
+
+/** The valley with trees wherever they can stand. */
+function wood(): MapState {
+  const map = valley();
+  for (let i = 0; i < map.feature.length; i++) {
+    if (map.terrain[i] === Terrain.Soil || map.terrain[i] === Terrain.Sand) map.feature[i] = Feature.Trees;
+  }
+  return map;
+}
+
+const treesOf = (map: MapState, age: number) =>
+  growScenery(LIST, map, age, []).filter((g) => g.kind === 'tree');
+const plantsOf = (map: MapState, age: number) =>
+  growScenery(LIST, map, age, []).filter((g) => g.kind === 'plant');
+
+describe('trees', () => {
+  it('knows the river bank, the swamp, the plain, the seam of the desert and the sand', () => {
+    const map = valley();
+    const row = (x: number) => siteAt(map, x, 30);
+    expect([row(9), row(18), row(27), row(29), row(33), row(35), row(45)]).toEqual([
+      'bank',
+      'plain',
+      'swamp',
+      'swamp',
+      'seam',
+      'sand',
+      'sand',
+    ]);
+  });
+
+  it('puts one on every tile of trees, and in the last two ages four palms in a square now and then as one group', () => {
+    const map = wood();
+    const covered = new Uint8Array(map.w * map.h);
+    for (const g of treesOf(map, 8))
+      for (let y = g.y; y < g.y + g.h; y++) for (let x = g.x; x < g.x + g.w; x++) covered[at(map, x, y)]++;
+    for (let i = 0; i < covered.length; i++)
+      expect(covered[i]).toBe(map.feature[i] === Feature.Trees ? 1 : 0);
+    const groves = (age: number): boolean => treesOf(map, age).some((g) => g.name === 'tree-palmgroup');
+    expect([1, 2, 3, 4, 5, 6, 7, 8].filter(groves)).toEqual([7, 8]);
+  });
+
+  it('grows each kind only where the evidence has it', () => {
+    const map = wood();
+    const found = (name: string): Set<string> =>
+      new Set(
+        treesOf(map, 8)
+          .filter((g) => g.name === name)
+          .map((g) => siteAt(map, g.x, g.y)),
+      );
+    for (const t of TREES) {
+      const sites = Object.keys(t.on);
+      expect(found(t.name).size, t.name).toBeGreaterThan(0);
+      for (const site of found(t.name)) expect(sites, `${t.name} on ${site}`).toContain(site);
+    }
+    // The tamarisk belongs to the sand, never to the middle of the fields; willow and sycamore to the water and the villages.
+    expect(found('tree-tamarisk').has('plain')).toBe(false);
+    expect(found('tree-willow').has('sand')).toBe(false);
+    expect(found('tree-sycamore').has('sand')).toBe(false);
+  });
+
+  it('has doum palms only where and when their fruits were found, and few of them', () => {
+    const map = wood();
+    const doum = (age: number): number => treesOf(map, age).filter((g) => g.name === 'tree-dom').length;
+    expect([1, 3, 4, 5].map(doum)).toEqual([0, 0, 0, 0]);
+    for (const age of [2, 6, 7, 8]) {
+      expect(doum(age)).toBeGreaterThan(0);
+      expect(doum(age)).toBeLessThan(treesOf(map, age).length * 0.08);
+    }
+  });
+
+  it('has no date palm in the first village, single ones up to the sixth mission, and many in the last two', () => {
+    const map = wood();
+    const share = (age: number, name: string): number => {
+      const all = treesOf(map, age).flatMap((g) => Array<string>(g.w * g.h).fill(g.name));
+      return all.filter((n) => n.startsWith(name)).length / all.length;
+    };
+    expect(share(1, 'tree-palm')).toBe(0);
+    for (const age of [2, 3, 4, 5, 6]) {
+      expect(share(age, 'tree-palm')).toBeGreaterThan(0);
+      expect(share(age, 'tree-palm')).toBeLessThan(0.08);
+    }
+    for (const age of [7, 8]) expect(share(age, 'tree-palm')).toBeGreaterThan(0.12);
+    // The commonest tree of every age was the acacia.
+    for (const age of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      for (const t of TREES) {
+        if (t.name !== 'tree-acacia') expect(share(age, t.name)).toBeLessThan(share(age, 'tree-acacia'));
+      }
+    }
+  });
+
+  it('leaves a tree the same whatever is built, dug or cut beside it', () => {
+    const map = wood();
+    const before = new Map(treesOf(map, 5).map((g) => [`${g.x},${g.y}`, g]));
+    for (let x = 12; x < 20; x++) map.feature[at(map, x, 21)] = Feature.Canal;
+    for (const [x, y] of [
+      [14, 20],
+      [15, 20],
+    ] as const)
+      map.bld[at(map, x, y)] = 7;
+    for (const g of treesOf(map, 5)) {
+      const old = before.get(`${g.x},${g.y}`);
+      // A palm of a group of which one was felled now stands by itself.
+      if (!old || old.name === 'tree-palmgroup') continue;
+      expect(g).toEqual(old);
+    }
+  });
+
+  it('gives trees many sizes and stands them off the middle of their tiles, never outside', () => {
+    const all = treesOf(wood(), 5);
+    const sizes = all.map((g) => g.size);
+    expect(Math.max(...sizes) / Math.min(...sizes)).toBeGreaterThan(1.2);
+    for (const g of all) {
+      expect(Math.abs(g.dx)).toBeLessThanOrEqual(0.2);
+      expect(g.dy).toBeLessThanOrEqual(0);
+      expect(g.dy).toBeGreaterThanOrEqual(-0.3);
+    }
+  });
+});
+
+describe('standing plants', () => {
+  const map = valley();
+  const terrainOf = (g: { x: number; y: number }): number => map.terrain[at(map, g.x, g.y)] as number;
+
+  it('keeps papyrus, reed and lotus in the swamp, never on the open bank of the river', () => {
+    const wet = plantsOf(map, 5).filter((g) => /papyrus|reed|lotus/.test(g.name));
+    expect(wet.length).toBeGreaterThan(20);
+    for (const g of wet) expect(terrainOf(g)).toBe(Terrain.Marsh);
+  });
+
+  it('fills the swamp with closed stands of reeds and papyrus, and leaves open water between them', () => {
+    const swamp = createMap(60, 60);
+    swamp.terrain.fill(Terrain.Marsh);
+    swamp.rev++;
+    const inIt = plantsOf(swamp, 5);
+    const share = (name: string): number => inIt.filter((g) => g.name === name).length / (60 * 60);
+    expect(share('plant-papyrus') + share('plant-reed')).toBeGreaterThan(0.5);
+    expect(share('plant-papyrus') + share('plant-reed')).toBeLessThan(0.8);
+    expect(share('plant-papyrus')).toBeGreaterThan(share('plant-reed'));
+    // In a narrow strip, which is all edge, the reeds stand foremost.
+    const strip = plantsOf(map, 5).filter(
+      (g) => terrainOf(g) === Terrain.Marsh && (g.x === 28 || g.x === 31),
+    );
+    const reeds = strip.filter((g) => g.name === 'plant-reed').length;
+    expect(reeds).toBeGreaterThan(strip.filter((g) => g.name === 'plant-papyrus').length * 0.8);
+  });
+
+  it('lets reeds grow along a canal too', () => {
+    const dug = valley();
+    for (let y = 2; y < 58; y++) dug.feature[at(dug, 18, y)] = Feature.Canal;
+    const reeds = plantsOf(dug, 5).filter(
+      (g) => g.name === 'plant-reed' && dug.terrain[at(dug, g.x, g.y)] === Terrain.Soil,
+    );
+    expect(reeds.length).toBeGreaterThan(0);
+    for (const g of reeds) expect(Math.abs(g.x - 18)).toBe(1);
+  });
+
+  it('thins out the desert from the first ages to the last', () => {
+    const wild = (age: number): number =>
+      plantsOf(map, age).filter((g) => terrainOf(g) === Terrain.Sand && g.name !== 'plant-stones').length;
+    expect(wild(4)).toBeLessThan(wild(1));
+    expect(wild(8)).toBeLessThan(wild(4));
+    expect(wild(8)).toBeGreaterThan(0);
+  });
+
+  it('puts none where somebody has built, dug, planned or sown, and fewer beside what is built', () => {
+    const { state } = openTown('m5');
+    const plants = plantsOf(state.map, 5);
+    expect(plants.length).toBeGreaterThan(50);
+    for (const g of plants) {
+      const i = at(state.map, g.x, g.y);
+      expect(state.map.bld[i] + state.map.feature[i] + state.map.plan[i]).toBe(0);
+      expect(isWild(state.map, i)).toBe(state.map.crop[i] === Crop.None);
+    }
+  });
+
+  it('is sparse: no more than one tile in five of the whole valley', () => {
+    expect(plantsOf(map, 1).length).toBeLessThan((map.w * map.h) / 5);
+  });
+});
+
+describe('the list', () => {
+  it('counts only looks that have been photographed without a gap', () => {
+    const d = drawing('x');
+    const { v1: _, ...gap } = d.looks;
+    expect(looksOf({ x: d }, 'x')).toBe(3);
+    expect(looksOf({ x: { ...d, looks: gap } }, 'x')).toBe(1);
+    expect(looksOf({}, 'x')).toBe(0);
+  });
+
+  it('is the same list until the map changes', () => {
+    const { state, ctx } = newGame(CONTENT, 'm5', 'standard');
+    const list = new SceneryList(LIST);
+    const first = list.of(state, ctx);
+    expect(list.of(state, ctx)).toBe(first);
+    state.map.rev++;
+    expect(list.of(state, ctx)).not.toBe(first);
+  });
+
+  it('gives the scene and the living town the same yards, and looks at them again as the days go by', () => {
+    const { state, ctx } = openTown('m8');
+    const pieces = fabricOf(state, ctx);
+    expect(fabricOf(state, ctx)).toBe(pieces);
+    state.day += 1;
+    expect(fabricOf(state, ctx)).toBe(pieces);
+    state.day += 4000;
+    const later = fabricOf(state, ctx);
+    expect(later.length).toBeGreaterThanOrEqual(pieces.length);
+  });
+});

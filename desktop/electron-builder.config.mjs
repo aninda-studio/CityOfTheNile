@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// How the desktop program is packed for each system (docs/BUILDING.md tells how to run it).
+// How the desktop program is packed for each system (README.md tells how to run it).
 //
 // Nothing here needs a paid account. If the project ever has certificates, their owner stores them as
 // repository secrets and the workflow hands them over in the variables that electron-builder reads
@@ -37,6 +37,7 @@ export default {
   extraResources: [
     { from: '../LICENSE', to: 'LICENSE.txt' },
     { from: '../LICENSES', to: 'LICENSES' },
+    { from: '../THIRD-PARTY-NOTICES.md', to: 'THIRD-PARTY-NOTICES.md' },
   ],
   asar: true,
   npmRebuild: false,

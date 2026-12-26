@@ -14,6 +14,7 @@ import {
 import { productivity } from '../../../src/core/maat';
 import { MAP_ARRAYS } from '../../../src/core/map';
 import { ensureCache, reachFactor, reachOfTile } from '../../../src/core/pathing';
+import { plotsOf } from '../../../src/core/plots';
 import { Crop, CropStage, type MapState } from '../../../src/core/types';
 import {
   addBuilding,
@@ -55,6 +56,11 @@ function farm(tiles = 12, day = PERET, w = 60): Land {
   l.s.day = day;
   ensureCache(l.s, l.ctx);
   return l;
+}
+
+/** The field tiles in the order in which they are worked: plot after plot. */
+function inTurn(l: Land): number[] {
+  return [...plotsOf(l.s.map, l.s.missionId).order].filter((tile) => l.s.map.crop[tile] !== Crop.None);
 }
 
 /** One day of field work with this many farm hands. */
@@ -150,9 +156,12 @@ describe('fields: sowing', () => {
       farmDay(l, 3);
       expect(countStage(l, Sown), `day ${day}`).toBe(Math.floor((day * perDay) / K.sowWork));
     }
-    // Index order: the fields nearest the start of the row are sown first.
-    expect(l.s.map.cropStage[field(l, 0)]).toBe(Sown);
-    expect(l.s.map.cropStage[field(l, 11)]).toBe(Empty);
+    // Plot after plot: those whose turn comes first are sown first.
+    const stages = inTurn(l).map((tile) => l.s.map.cropStage[tile]);
+    const sown = countStage(l, Sown);
+    expect(sown).toBeGreaterThan(0);
+    expect(stages.slice(0, sown).every((stage) => stage === Sown)).toBe(true);
+    expect(stages.slice(sown).every((stage) => stage === Empty)).toBe(true);
   });
 
   it('sows nothing without hands', () => {
@@ -211,6 +220,23 @@ describe('fields: growth', () => {
     expect(l.s.map.cropStage[i]).toBe(Ripe);
   });
 
+  it('counts the days on stubble, for the eye alone', () => {
+    const l = farm(2);
+    setCrop(l, field(l, 0), Stubble, 0, 0);
+    setCrop(l, field(l, 1), Empty, 0, 0);
+    l.s.map.wet.fill(0);
+    const { cropRev } = l.s.map;
+    farmDays(l, 12, 10);
+    expect(l.s.map.cropAge[field(l, 0)]).toBe(12);
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Stubble);
+    expect(l.s.map.cropAge[field(l, 1)]).toBe(0);
+    expect(l.s.map.cropRev).toBe(cropRev);
+    expect(l.s.stock.grain).toBe(0);
+    setCrop(l, field(l, 0), Stubble, 254, 0);
+    farmDays(l, 3, 0);
+    expect(l.s.map.cropAge[field(l, 0)]).toBe(255);
+  });
+
   it('leaves only stubble when a crop has wasted away altogether', () => {
     const l = farm(1);
     const i = field(l);
@@ -264,8 +290,12 @@ describe('fields: harvest', () => {
       farmDay(l, 6);
       expect(countStage(l, Stubble), `day ${day}`).toBe(Math.floor((day * perDay) / K.harvestWork));
     }
-    expect(l.s.map.cropStage[field(l, 0)]).toBe(Stubble);
-    expect(l.s.map.cropStage[field(l, 11)]).toBe(Ripe);
+    // Plot after plot: those whose turn comes first are cut first.
+    const stages = inTurn(l).map((tile) => l.s.map.cropStage[tile]);
+    const cut = countStage(l, Stubble);
+    expect(cut).toBeGreaterThan(0);
+    expect(stages.slice(0, cut).every((stage) => stage === Stubble)).toBe(true);
+    expect(stages.slice(cut).every((stage) => stage === Ripe)).toBe(true);
   });
 
   it('harvests before it sows, and keeps a short day for the grain that waits', () => {

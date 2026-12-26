@@ -4,7 +4,16 @@
 // can be used at once, then the pictures themselves, one by one, as they have been read and decoded.
 import type { WebGLRenderer } from 'pixi.js';
 import { PictureStack } from './chip';
-import { FILE_HEIGHT, GROUNDS, joinHeight, joinSlopes, LAYERS, PICTURE, plainLayer, RIPPLES } from './grounds';
+import {
+  FILE_HEIGHT,
+  GROUNDS,
+  joinHeight,
+  joinSlopes,
+  LAYERS,
+  PICTURE,
+  plainLayer,
+  RIPPLES,
+} from './grounds';
 
 /** While pictures are still coming in, the land is painted again at most this often (milliseconds). */
 const FINISH_MS = 260;
@@ -51,6 +60,8 @@ export class GroundStore {
   private reading = 0;
   /** Counts how often reading was started; an older reading sees that it is no longer wanted. */
   private round = 0;
+  /** Kept when every picture has been read, or is known to be missing. Never breaks. */
+  read: Promise<void> = Promise.resolve();
 
   constructor(renderer: WebGLRenderer) {
     this.stack = new PictureStack(renderer, PICTURE, LAYERS);
@@ -67,7 +78,7 @@ export class GroundStore {
     this.stack.finish();
     this.arrived = [];
     this.shown = 0;
-    void this.readAll(++this.round);
+    this.read = this.readAll(++this.round);
   }
 
   /** True once every picture has arrived, or is known to be missing. */
@@ -75,10 +86,14 @@ export class GroundStore {
     return this.reading === 0 && this.arrived.length === 0 && !this.unfinished;
   }
 
-  /** Puts one picture that has arrived onto the chip. True when the land has to be painted again. */
+  /**
+   * Puts what has arrived onto the chip: all of it before anything has been shown, later one picture with
+   * each frame. True when the land has to be painted again.
+   */
   take(now: number): boolean {
-    const next = this.arrived.shift();
-    if (next) {
+    for (let k = this.shown === 0 ? this.arrived.length : 1; k > 0; k--) {
+      const next = this.arrived.shift();
+      if (!next) break;
       this.stack.put(next.layer, next.pixels);
       this.shown++;
       this.unfinished = true;

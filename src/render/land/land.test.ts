@@ -6,15 +6,17 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../content';
 import { K, QC } from '../../core/constants';
 import { floodSills, riverLevel, updateFlood } from '../../core/flood';
+import { plotsOf } from '../../core/plots';
 import { newGame } from '../../core/sim';
 import { Crop, CropStage, Feature, type MapState, Terrain } from '../../core/types';
+import { type Block, Blocks } from './blocks';
 import { bankBetween, Cells, Field, FLAX, fieldState, growthOf } from './cells';
 import { CLOUD_SIZE, makeCloud } from './cloud';
 import { FORM_SCALE, formOf } from './form';
 import { FILE_HEIGHT, GROUNDS, groundConstants, joinHeight, LAYERS, PICTURE, plainLayer } from './grounds';
-import { BLOCK, Line, LINE_REACH, LINE_SCALE, Lines } from './lines';
+import { BLOCK, LINE_REACH, LINE_SCALE, Line, Lines } from './lines';
 import { chance, noise, spread, toHalf } from './numbers';
-import { chooseQuality, middle } from './pace';
+import { chooseQuality, hopeless, middle } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
 
@@ -58,6 +60,14 @@ function valley(w = 20, h = 12): MapState {
 }
 
 const at = (map: MapState, x: number, y: number): number => y * map.w + x;
+const whole = (map: MapState): Block => ({ x0: 0, y0: 0, x1: map.w, y1: map.h });
+const listed = (blocks: Blocks): Block[] => {
+  const all: Block[] = [];
+  blocks.forEach((b) => {
+    all.push({ ...b });
+  });
+  return all;
+};
 
 describe('numbers', () => {
   it('gives the same chance for the same place, between 0 and 1', () => {
@@ -74,7 +84,8 @@ describe('numbers', () => {
   });
 
   it('makes noise that joins up where it is asked to repeat', () => {
-    for (const y of [0.3, 2.7, 5.1]) expect(noise(0.2, y, 9, 3, 0.5, 8)).toBeCloseTo(noise(8.2, y, 9, 3, 0.5, 8), 9);
+    for (const y of [0.3, 2.7, 5.1])
+      expect(noise(0.2, y, 9, 3, 0.5, 8)).toBeCloseTo(noise(8.2, y, 9, 3, 0.5, 8), 9);
   });
 
   it('spreads equal tiles into an even field, and a step into a slope', () => {
@@ -82,7 +93,8 @@ describe('numbers', () => {
     expect(Math.max(...even)).toBeCloseTo(3, 5);
     expect(Math.min(...even)).toBeCloseTo(3, 5);
     const step = spread([0, 0, 0, 1, 1, 1], 6, 1, 4);
-    for (let i = 1; i < 24; i++) expect(step[i] as number).toBeGreaterThanOrEqual((step[i - 1] as number) - 1e-6);
+    for (let i = 1; i < 24; i++)
+      expect(step[i] as number).toBeGreaterThanOrEqual((step[i - 1] as number) - 1e-6);
     expect(step[11] as number).toBeLessThan(0.5);
     expect(step[12] as number).toBeGreaterThan(0.5);
   });
@@ -140,28 +152,140 @@ describe('what is packed for each tile', () => {
     expect(growthOf(map, i)).toBe(0);
   });
 
-  it('runs a bank round a field, and always between plots of different kinds', () => {
+  it('runs a bank round a field, between plots, and between grain and flax', () => {
     const map = valley();
-    for (const [x, y] of [[5, 5], [6, 5], [5, 6]] as const) map.crop[at(map, x, y)] = Crop.Grain;
-    map.cropStage[at(map, 6, 5)] = CropStage.Ripe;
-    const states = Uint8Array.from(map.crop, (_, i) => fieldState(map, i));
-    expect(bankBetween(states, map.w, at(map, 5, 5), false)).toBe(true);
-    expect(bankBetween(states, map.w, at(map, 4, 5), false)).toBe(true);
-    expect(bankBetween(states, map.w, at(map, 1, 1), true)).toBe(false);
+    const { of } = plotsOf(map, 'm5');
+    map.crop.fill(Crop.Grain);
+    map.crop.fill(Crop.None, 0, map.w * 3);
+    // Two neighbours in one plot, and two in different ones.
+    const same = (i: number): boolean => i % map.w < map.w - 1 && of[i] === of[i + 1];
+    const inside = [...of.keys()].find((i) => i > map.w * 4 && same(i) && same(i + 1)) as number;
+    const between = [...of.keys()].find((i) => i > map.w * 4 && i % map.w < map.w - 1 && !same(i)) as number;
+    const bank = (i: number, south = false): boolean => {
+      const states = Uint8Array.from(map.crop, (_, k) => fieldState(map, k));
+      return bankBetween(states, of, map.w, i, south);
+    };
+    expect(bank(inside)).toBe(false);
+    expect(bank(between)).toBe(true);
+    // The reapers have cut one tile and not the next: a step in the straw, and no bank from nowhere.
+    map.cropStage[inside] = CropStage.Ripe;
+    expect(bank(inside)).toBe(false);
+    map.crop[inside] = Crop.Flax;
+    expect(bank(inside)).toBe(true);
+    expect(bank(map.w * 2 + 4, true)).toBe(true);
+    expect(bank(map.w + 4, true)).toBe(false);
+  });
+
+  it('closes every plot: a bank that is met can be followed all the way round', () => {
+    const map = valley();
+    const plots = plotsOf(map, 'm5');
+    map.crop.fill(Crop.Grain);
+    const cells = new Cells(map.w, map.h, plots);
+    cells.pack(map, whole(map));
+    const banks = (i: number): number => (cells.tiles[i * 4 + 1] as number) >> 4;
+    for (let i = 0; i < plots.of.length; i++) {
+      const x = i % map.w;
+      const beyond = (dx: number, dy: number): boolean => {
+        const j = i + dx + dy * map.w;
+        return x + dx < 0 || x + dx >= map.w || j < 0 || j >= plots.of.length || plots.of[j] !== plots.of[i];
+      };
+      const wanted =
+        (beyond(0, -1) ? 1 : 0) | (beyond(1, 0) ? 2 : 0) | (beyond(0, 1) ? 4 : 0) | (beyond(-1, 0) ? 8 : 0);
+      expect(banks(i)).toBe(wanted);
+    }
   });
 
   it('names only the tiles that have changed', () => {
     const map = valley();
-    const cells = new Cells(map.w, map.h);
-    cells.pack(map);
-    cells.pack(map);
-    expect(cells.changed.x1).toBe(cells.changed.x0);
+    const cells = new Cells(map.w, map.h, plotsOf(map, 'm5'));
+    cells.pack(map, whole(map));
+    cells.pack(map, whole(map));
+    expect(cells.changed).toBe(false);
+    expect(cells.struck).toHaveLength(0);
     expect(cells.soilChanged).toBe(false);
     map.crop[at(map, 13, 4)] = Crop.Grain;
-    cells.pack(map);
-    expect(cells.changed.x0).toBeLessThanOrEqual(13);
-    expect(cells.changed.x1).toBeGreaterThanOrEqual(14);
-    expect(cells.changed.x1 - cells.changed.x0).toBeLessThanOrEqual(3);
+    cells.pack(map, whole(map));
+    const [block] = listed(cells.struck);
+    expect(cells.struck).toHaveLength(1);
+    expect(block?.x0).toBeLessThanOrEqual(13);
+    expect(block?.x1).toBeGreaterThanOrEqual(14);
+    expect((block?.x1 ?? 99) - (block?.x0 ?? 0)).toBeLessThanOrEqual(3);
+  });
+
+  it('tells a field that was reaped from one that has grown by a day, and leaves out what nobody sees', () => {
+    const map = valley();
+    const cells = new Cells(map.w, map.h, plotsOf(map, 'm5'));
+    for (let x = 12; x < 16; x++) {
+      map.crop[at(map, x, 4)] = Crop.Grain;
+      map.cropStage[at(map, x, 4)] = CropStage.Growing;
+      map.cropAge[at(map, x, 4)] = 60;
+    }
+    cells.pack(map, whole(map));
+    for (let x = 12; x < 16; x++) (map.cropAge[at(map, x, 4)] as number)++;
+    cells.pack(map, whole(map));
+    expect(cells.changed).toBe(true);
+    expect(cells.struck).toHaveLength(0);
+    for (let x = 12; x < 16; x++) map.cropStage[at(map, x, 4)] = CropStage.Stubble;
+    cells.pack(map, whole(map));
+    expect(listed(cells.struck)).toEqual([{ x0: 12, y0: 4, x1: 16, y1: 5 }]);
+    for (let x = 12; x < 16; x++) map.cropStage[at(map, x, 4)] = CropStage.Sown;
+    cells.pack(map, { x0: 0, y0: 5, x1: map.w, y1: map.h });
+    expect(cells.changed).toBe(true);
+    expect(cells.struck).toHaveLength(0);
+  });
+
+  it('lets stubble go day by day, and every plot keep its own tone whatever stands on it', () => {
+    const map = valley();
+    const cells = new Cells(map.w, map.h, plotsOf(map, 'm5'));
+    const i = at(map, 13, 4);
+    map.crop[i] = Crop.Grain;
+    const look = (stage: number, age: number): [spent: number, tone: number] => {
+      map.cropStage[i] = stage;
+      map.cropAge[i] = age;
+      cells.pack(map, whole(map));
+      return [cells.tiles[i * 4 + 2] as number, cells.soil[i * 4 + 2] as number];
+    };
+    const [fresh, tone] = look(CropStage.Stubble, 0);
+    expect(fresh).toBe(0);
+    let last = 0;
+    for (const days of [20, 40, 60]) {
+      const [spent, same] = look(CropStage.Stubble, days);
+      expect(spent).toBeGreaterThan(last);
+      expect(same).toBe(tone);
+      last = spent;
+    }
+    // By the time the river rises again the field is bare.
+    expect(look(CropStage.Stubble, 100)[0]).toBe(255);
+    expect(look(CropStage.Stubble, 255)[0]).toBe(255);
+    for (const stage of [CropStage.Empty, CropStage.Sown, CropStage.Ripe])
+      expect(look(stage, 5)).toEqual([0, tone]);
+    expect(look(CropStage.Growing, 60)[1]).toBe(tone);
+    const tones = new Set<number>();
+    map.crop.fill(Crop.Grain);
+    cells.pack(map, whole(map));
+    for (let k = 0; k < map.crop.length; k++) tones.add(cells.soil[k * 4 + 2] as number);
+    expect(tones.size).toBeGreaterThan(3);
+  });
+
+  it('gathers what lies close together and never names more than ten blocks', () => {
+    const blocks = new Blocks();
+    blocks.add(5, 5);
+    blocks.add(8, 6);
+    blocks.add(40, 5);
+    expect(listed(blocks)).toEqual([
+      { x0: 5, y0: 5, x1: 9, y1: 7 },
+      { x0: 40, y0: 5, x1: 41, y1: 6 },
+    ]);
+    blocks.clear();
+    expect(blocks).toHaveLength(0);
+    const seen: [number, number][] = [];
+    for (let k = 0; k < 60; k++)
+      seen.push([Math.floor(chance(k, 0, 5) * 90), Math.floor(chance(k, 1, 5) * 90)]);
+    for (const [x, y] of seen) blocks.add(x, y);
+    expect(blocks.length).toBeLessThanOrEqual(10);
+    const all = listed(blocks);
+    for (const [x, y] of seen)
+      expect(all.some((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1)).toBe(true);
   });
 });
 
@@ -281,7 +405,9 @@ describe('the floor under the water', () => {
     expect(floor.follow(map, 16, false)).toBe(true);
     expect(floor.follow(map, 16, false)).toBe(false);
     const sills = floodSills(map);
-    const i = map.terrain.findIndex((t, k) => t === Terrain.Soil && map.feature[k] === 0 && (sills[k] as number) < 80);
+    const i = map.terrain.findIndex(
+      (t, k) => t === Terrain.Soil && map.feature[k] === 0 && (sills[k] as number) < 80,
+    );
     expect(floor.data[i * 4]).toBe(toHalf((sills[i] as number) / QC));
     expect(floor.data[i * 4 + 1]).toBe(0x3c00);
     map.elev[i] = (map.elev[i] as number) + 8;
@@ -314,7 +440,7 @@ describe('the ring of painted land', () => {
     ring.resize(100, 60);
     const out: Rect[] = [];
     ring.need(window(0, 0), 0, out);
-    ring.mark(window(0, 0), 4);
+    ring.renew(window(0, 0), 4);
     let painted = 0;
     let frames = 0;
     while (ring.pending) {
@@ -323,9 +449,44 @@ describe('the ring of painted land', () => {
     }
     expect(painted).toBe(6000);
     expect(frames).toBe(4);
-    ring.mark({ x0: 20, y0: 20, x1: 30, y1: 30 }, 1);
-    ring.mark({ x0: 900, y0: 20, x1: 930, y1: 30 }, 1);
+    ring.strike({ x0: 20, y0: 20, x1: 30, y1: 30 });
+    ring.strike({ x0: 900, y0: 20, x1: 930, y1: 30 });
     expect(total(ring.need(window(0, 0), 1500, out))).toBe(100);
+  });
+
+  it('gives every row its turn, also when days pass faster than all of them can be painted', () => {
+    const ring = new Ring();
+    ring.resize(100, 60);
+    const out: Rect[] = [];
+    ring.need(window(0, 0), 0, out);
+    /** The day whose look each row shows. */
+    const shown = new Array<number>(60).fill(0);
+    let oldest = 0;
+    for (let day = 1; day <= 20; day++) {
+      ring.renew(window(0, 0), 8);
+      // Three pictures a day: a slow telephone, or the fastest speed on a good one.
+      for (let k = 0; k < 3; k++) {
+        for (const r of ring.need(window(0, 0), 100, out)) for (let y = r.y0; y < r.y1; y++) shown[y] = day;
+      }
+      if (day > 4) oldest = Math.max(oldest, day - Math.min(...shown));
+    }
+    expect(oldest).toBeLessThanOrEqual(3);
+  });
+
+  it('paints a field that was reaped whole and at once, however much else waits', () => {
+    const ring = new Ring();
+    ring.resize(100, 60);
+    const out: Rect[] = [];
+    ring.need(window(0, 0), 0, out);
+    ring.renew(window(0, 0), 8);
+    const field = { x0: 10, y0: 5, x1: 60, y1: 45 };
+    ring.strike({ x0: 20, y0: 10, x1: 30, y1: 20 });
+    ring.strike(field);
+    expect(ring.need(window(0, 0), 100, out)).toEqual([field, { x0: 0, y0: 0, x1: 100, y1: 8 }]);
+    // So many at once are painted as one block.
+    for (let k = 0; k < 30; k++) ring.strike({ x0: k * 3, y0: k, x1: k * 3 + 2, y1: k + 1 });
+    ring.need(window(0, 0), 10000, out);
+    expect(out[0]).toEqual({ x0: 0, y0: 0, x1: 74, y1: 25 });
   });
 
   it('cuts blocks at the edges of the picture', () => {
@@ -336,8 +497,8 @@ describe('the ring of painted land', () => {
     ring.split({ x0: -30, y0: 50, x1: 40, y1: 80 }, (px, py, x, y, w, h) => {
       expect(px + w).toBeLessThanOrEqual(100);
       expect(py + h).toBeLessThanOrEqual(60);
-      expect((((x % 100) + 100) % 100)).toBe(px);
-      expect((((y % 60) + 60) % 60)).toBe(py);
+      expect(((x % 100) + 100) % 100).toBe(px);
+      expect(((y % 60) + 60) % 60).toBe(py);
       covered += w * h;
       pieces++;
     });
@@ -349,7 +510,8 @@ describe('the ring of painted land', () => {
 describe('the pictures of the ground', () => {
   it('gives every ground a number in the shader and a plain tone until its picture is there', () => {
     const text = groundConstants();
-    for (const [i, g] of GROUNDS.entries()) expect(text).toContain(`const int ${g.name.toUpperCase()} = ${i};`);
+    for (const [i, g] of GROUNDS.entries())
+      expect(text).toContain(`const int ${g.name.toUpperCase()} = ${i};`);
     const plain = new Uint8Array(16);
     plainLayer(0, plain);
     expect([...plain.slice(0, 3)]).toEqual([0xd3, 0xb9, 0x8f]);
@@ -390,5 +552,15 @@ describe('the pace', () => {
     expect(chooseQuality(20, 18)).toBe(0.75);
     expect(chooseQuality(400, 100)).toBe(0.5);
     expect(middle([3, 90, 4])).toBe(4);
+  });
+
+  it('gives up on a patch only where the whole screen would be far too slow even at the coarsest', () => {
+    const share = 1 / 32;
+    // A good telephone: 20 ms for a screen. One on the edge: its full screen is still timed properly.
+    expect(hopeless(20 * share, share)).toBe(false);
+    expect(hopeless(120 * share, share)).toBe(false);
+    expect(chooseQuality(120, 3)).toBe(0.5);
+    // Without a graphics chip: the better part of a second.
+    expect(hopeless(600 * share, share)).toBe(true);
   });
 });

@@ -223,7 +223,7 @@ export const TEXT: Record<string, string> = {
   'terrain.0': 'River',
   'terrain.1': 'Marsh',
   'terrain.2': 'Black land',
-  'terrain.3': 'Desert sand',
+  'terrain.3': 'Desert gravel and sand',
   'terrain.4': 'Rock',
   'feature.0': 'Open ground',
   'feature.1': 'Road',

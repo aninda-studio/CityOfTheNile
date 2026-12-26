@@ -34,6 +34,10 @@ export interface Land {
   readonly node: Container;
   /** True when the scene has to be painted again. */
   update(input: LandInput): boolean;
+  /** Kept when the land can be shown as it is meant to look, or as well as it ever will. Never breaks. */
+  prepare(): Promise<void>;
+  /** False while something is still being read or drawn, so that the next picture will look different. */
+  readonly settled: boolean;
   destroy(): void;
 }
 
@@ -45,6 +49,14 @@ export class FlatLand implements Land {
   private texture: Texture | null = null;
   private frames = 0;
   private last = '';
+
+  prepare(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  get settled(): boolean {
+    return this.ground.pending === 0;
+  }
 
   update(input: LandInput): boolean {
     const { state, ctx, view, reducedMotion } = input;

@@ -6,6 +6,7 @@ import { drawnAs } from '../../art';
 import type { Building, BuildingId, Content, GameState, MapState, SimContext } from '../../core/types';
 import { type Actor, Actors, densityFor } from '../actors';
 import type { TileRect, Viewport, ViewTransform } from '../camera';
+import type { Scenery } from '../scenery';
 import { SPRITE_TYPES_MAX } from '../sprites';
 import { firstSouthOf, type Standing, StandingList } from '../standing';
 import { type RenderOptions, TILE } from '../types';
@@ -29,6 +30,7 @@ export interface Frame {
 const STILL_MS = 0;
 
 export interface Visitor {
+  /** A tree, or anything else of the scenery. */
   tree(item: Standing): void;
   building(b: Building, item: Standing): void;
   actor(a: Actor): void;
@@ -52,10 +54,10 @@ export class Town {
   /** `forget` drops every kept picture; it is called when their numbers are given out anew. */
   constructor(private readonly forget: () => void) {}
 
-  /** Brings the lists up to date for a frame. */
-  gather(f: Frame): void {
+  /** Brings the lists up to date for a frame; with the scenery, if whoever asks can show it. */
+  gather(f: Frame, scenery: readonly Scenery[] | null = null): void {
     this.useContent(f.ctx.content);
-    this.standing.ensure(f.s.map, f.s.buildings, this.typeIndexOf);
+    this.standing.ensure(f.s.map, f.s.buildings, this.typeIndexOf, scenery);
     // With reduced motion the figures and boats are still there, each held where it stands at one
     // moment: a town with nobody in it reads as abandoned, and nothing that stands still can unsettle.
     const clock = f.o.reducedMotion ? STILL_MS : f.o.timeMs;

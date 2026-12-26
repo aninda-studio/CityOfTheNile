@@ -232,3 +232,54 @@ def sheet(points, m, thick=0.004, grid=8, sag=0.0, ripple=0.0, waves=5):
         q = rim[(i + 1) % len(rim)]
         f.append((k, q, q + n * n, k + n * n))
     return mesh(v, f, m, smooth=True, name='sheet')
+
+
+def terrain(x, y, w, d, height, tones, which=None, cell=0.02, pit=False, name='terrain', soft=False):
+    """Shaped ground over a rectangle: `height(X, Y)` gives the height of every point (arrays in, array out).
+
+    tones   one material, or several with `which(X, Y, Z)`: the number of the tone at each point
+    pit     it goes below the ground: call `dig` with the outline of the hole, a little inside the line at which
+            this surface sinks under z = 0 again. Without it, whatever lies at 0 or below is left out.
+    soft    the tones run out over each other along a broken line; without it each face has one tone, which shows
+            as steps where two tones differ much. Those later in the list lie on top.
+    """
+    if not stage.wanted():
+        return None
+    import numpy as np
+    nx, ny = max(2, round(w / cell)) + 1, max(2, round(d / cell)) + 1
+    gx, gy = np.meshgrid(np.linspace(x, x + w, nx), np.linspace(y, y + d, ny))
+    gz = np.asarray(height(gx, gy), float) * np.ones_like(gx)
+    k = (np.arange(ny - 1)[:, None] * nx + np.arange(nx - 1)[None]).ravel()
+    faces = np.stack([k, k + nx, k + nx + 1, k + 1], axis=1)
+    points = np.stack([gx, gy, gz], axis=-1).reshape(-1, 3)
+    if not pit:
+        faces = faces[points[faces, 2].max(axis=1) > 0]
+        points[:, 2] = np.maximum(points[:, 2], 0.0015)     # never level with the ground itself: the two would show in turns
+    tones = list(tones) if isinstance(tones, (list, tuple)) else [tones]
+    from .flesh import cloud
+    if stage.now.flip is not None:
+        faces = faces[:, ::-1]
+    if soft and which is not None:
+        from .materials import M, faded
+        kind = np.clip(np.asarray(which(*points.T)), 0, len(tones) - 1).reshape(gx.shape)
+        o = cloud(points, faces, tones[0], smooth=True, name=name)
+        for t in range(1, len(tones)):
+            share = (kind >= t).astype(float)
+            for _ in range(2):              # what lies beside it counts too: the line gets a width of its own
+                wide = np.pad(share, 1, mode='edge')
+                share = (wide[1:-1, 1:-1] * 2 + wide[:-2, 1:-1] + wide[2:, 1:-1] + wide[1:-1, :-2] + wide[1:-1, 2:]) / 6
+            share = share.ravel()
+            part = faces[share[faces].max(axis=1) > 0.04]
+            if not len(part):
+                continue
+            used, back = np.unique(part, return_inverse=True)
+            over = cloud(points[used] + (0, 0, 0.0005 * t), back.reshape(part.shape), faded(M(tones[t]) if isinstance(tones[t], str) else tones[t]), smooth=True, name=name)
+            over.data.attributes.new('share', 'FLOAT', 'POINT').data.foreach_set('value', share[used].astype(np.float32))
+        return o
+    o = cloud(points, faces, tones[0], smooth=True, name=name)
+    if which is not None:
+        for t in tones[1:]:
+            o.data.materials.append(_material(t))
+        mid = points[faces].mean(axis=1)
+        o.data.polygons.foreach_set('material_index', np.clip(np.asarray(which(*mid.T)), 0, len(tones) - 1).astype(np.int32))
+    return o

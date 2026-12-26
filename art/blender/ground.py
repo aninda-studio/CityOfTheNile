@@ -645,16 +645,21 @@ def tufts(seed, looks, blades, high, spread, wide, low, tip, arch=0.6, skin=None
     return out
 
 
-def rows(seed, count, step_x, jitter=(0.35, 0.18), straight=0.012):
-    """Points in rows that run east and west, `count` rows in the span, a plant every `step_x` tiles."""
-    d = dice(seed)
-    per = int(round(SPAN / step_x))
-    j, i = np.meshgrid(np.arange(count), np.arange(per), indexing='ij')
-    x = (i + 0.5 + d.normal(0, jitter[0], i.shape)) * SPAN / per
-    y = (j + 0.72 + d.normal(0, jitter[1], i.shape)) * SPAN / count
-    pts = np.stack([x.ravel(), y.ravel()], axis=-1) % SPAN
-    pts[:, 1] = (pts[:, 1] + pick(furrow_line(), pts[:, 0], pts[:, 1])) % SPAN
-    return pts
+def tracks(d, count, long, wide):
+    """The prints of feet or hooves, one over the other: 1 where they are pressed in, below 0 on the rim round them."""
+    out = np.zeros((FINE, FINE))
+    r = int(math.ceil(1.6 * long * FINE / SPAN)) + 3
+    for _ in range(count):
+        px, py, a = d.random() * SPAN, d.random() * SPAN, d.normal(0.4, 0.9)
+        i0, j0 = int(px / SPAN * FINE), int(py / SPAN * FINE)
+        i, j = np.meshgrid(np.arange(i0 - r, i0 + r + 1), np.arange(j0 - r, j0 + r + 1))
+        dx, dy = (i + 0.5) * SPAN / FINE - px, (j + 0.5) * SPAN / FINE - py
+        u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+        far = np.sqrt((u / long) ** 2 + (v / wide) ** 2)
+        s = ((1 - step(0.7, 1.05, far)) - 0.45 * np.exp(-((far - 1.25) / 0.22) ** 2)) * d.uniform(0.25, 1)
+        old = out[j % FINE, i % FINE]
+        out[j % FINE, i % FINE] = np.where(np.abs(s) > np.abs(old), s, old)
+    return out
 
 
 # ---------------------------------------------------------------- the desert
@@ -708,21 +713,21 @@ def gravel():
 
 @ground('dry', samples=28, top=0.03, tone='#8b7760')
 def dry():
-    """Black land dried out: grey-brown plates of silt with deep cracks between them."""
-    _, wide_edge, mark = cells(41, 15, 0.9, bend=0.05)
-    _, thin_edge, small = cells(42, 44, 0.9, bend=0.03)
-    _, hair, _ = cells(43, 105, 0.9, bend=0.02)
+    """Black land dried out: grey-brown plates of silt, two thirds of a metre wide, with cracks between them that a hand fits into."""
+    _, wide_edge, mark = cells(41, 27, 0.9, bend=0.035)
+    _, thin_edge, small = cells(42, 60, 0.9, bend=0.025)
+    _, hair, _ = cells(43, 118, 0.9, bend=0.02)
     lump = noise(44, 0.8, 1.6)
     fine = noise(45, 0.12, 0.9, 0.008)
     some = step(-0.9, 0.8, noise(46, 1.1, 1.6))
-    main = 1 - step(0.004, 0.019, wide_edge)
-    second = (1 - step(0.002, 0.0085, thin_edge)) * (0.35 + 0.65 * some)
-    third = (1 - step(0.000, 0.0045, hair)) * 0.35 * some
-    curl = np.exp(-(wide_edge / 0.035)) * 0.35 + np.exp(-(thin_edge / 0.018)) * 0.22
+    main = (1 - step(0.002, 0.0125, wide_edge)) * step(-1.5, 0.1, noise(50, 0.7, 1.5) + noise(51, 0.2, 1.2) * 0.5)
+    second = (1 - step(0.001, 0.0065, thin_edge)) * (0.25 + 0.65 * some)
+    third = (1 - step(0.000, 0.0040, hair)) * 0.35 * some
+    curl = np.exp(-(wide_edge / 0.022)) * 0.35 + np.exp(-(thin_edge / 0.013)) * 0.22
     height = lump * 0.0035 + curl * 0.006 + fine * 0.0012 - main * 0.032 - second * 0.012 - third * 0.004
     colour = tones(lump * 0.12 + (mark - 0.5) * 0.30 + (small - 0.5) * 0.26 + fine * 0.13 + curl * 0.25,
                    (-0.5, '#77634f'), (0.0, '#8c7761'), (0.55, '#a48f77'))
-    colour = mix(colour, rgb('#3c2f25'), np.clip(main * 0.95 + second * 0.7 + third * 0.4, 0, 1))
+    colour = mix(colour, rgb('#43352a'), np.clip(main * 0.85 + second * 0.6 + third * 0.35, 0, 1))
     bed(height, colour, rough=0.97, fine=190)
     scatter(stones(47, 6, rough=0.5, flat=0.8), spots(48, 700), 49, size=(0.008, 0.026), tall=0.03, side=0.05,
             sink=0.002, colours=stone_tones('#8a745d', '#7a6450', '#9a846b'))
@@ -770,20 +775,8 @@ def trodden():
     """Earth beaten hard by feet and hooves: dust, footprints, chaff, crumbs of mud, small stones."""
     lump = noise(101, 0.7, 1.7)
     fine = noise(102, 0.10, 0.8, 0.008)
-    x, y = grid()
     d = dice(103)
-    prints = np.zeros_like(x)
-    r = 16
-    for _ in range(900):
-        px, py, a = d.random() * SPAN, d.random() * SPAN, d.normal(0.4, 0.9)
-        i0, j0 = int(px / SPAN * FINE), int(py / SPAN * FINE)
-        i, j = np.meshgrid(np.arange(i0 - r, i0 + r + 1), np.arange(j0 - r, j0 + r + 1))
-        dx, dy = (i + 0.5) * SPAN / FINE - px, (j + 0.5) * SPAN / FINE - py
-        u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
-        far = np.sqrt((u / 0.030) ** 2 + (v / 0.0125) ** 2)
-        s = ((1 - step(0.7, 1.05, far)) - 0.45 * np.exp(-((far - 1.25) / 0.22) ** 2)) * d.uniform(0.25, 1)
-        old = prints[j % FINE, i % FINE]
-        prints[j % FINE, i % FINE] = np.where(np.abs(s) > np.abs(old), s, old)
+    prints = tracks(d, 900, 0.030, 0.0125)
     _, edge, mark = cells(107, 60, 0.9, bend=0.03)
     crust = (1 - step(0, 0.006, edge)) * step(0.0, 1.1, noise(108, 0.9, 1.6))
     dust = step(-0.6, 1.4, noise(109, 0.22, 1.0))
@@ -807,47 +800,36 @@ def trodden():
 
 
 # ---------------------------------------------------------------- the fields
+#
+# Seed was strewn by hand on the wet mud and trodden in by sheep and goats, or scratched in with a hoe or a light plough that
+# does not turn the soil. So a field is an even carpet and never stands in rows; the stubble of grain is thigh-high, and flax,
+# which is pulled up with its roots, leaves bare earth (docs/research/visual/land-plants.md, "fields" and "flax").
 
-FURROWS = 28             # across the span: one every 0.143 tile, two thirds of a metre
-
-_line = {}
-
-
-def furrow_line():
-    """How far the furrows stray from straight, in tiles."""
-    if 'line' not in _line:
-        _line['line'] = blur(noise(121, 2.0, 2.2), 0.05) * 0.016
-    return _line['line']
-
-
-def tilth(deep=0.0125, clods=1.0, wet=0.0):
-    """Hoed or ploughed earth in furrows that run east and west: its relief and its colour."""
-    x, y = grid()
-    turn = 2 * np.pi * (y - furrow_line()) * FURROWS / SPAN
-    ridge = 0.5 + 0.5 * np.cos(turn)
-    ridge = ridge ** 0.8
+def tilth(deep=0.0045, clods=1.0, hooves=0):
+    """Mud that was scratched and trodden over, not turned: shallow scores that cross, crumbs, and the prints of the flock.
+    Its relief and its colour."""
+    score = waves(121, 0.125, 82, 0.55, 0.42) * 0.7 + waves(120, 0.15, 112, 0.6, 0.5) * 0.45
+    score = np.clip(score, -1.7, 1.2) * step(-1.6, 0.6, noise(118, 0.9, 1.6))
     lump, fine = noise(122, 0.25, 1.1, 0.012), noise(123, 0.09, 0.7, 0.008)
     _, edge, mark = cells(124, 110, 0.9)
     clod = np.minimum(edge / 0.012, 1) * (mark > 0.45) * clods
-    height = ridge * deep + lump * 0.0022 * clods + clod * 0.0055 * (0.4 + 0.6 * ridge) + fine * 0.0009
-    tone = ridge * 0.35 + lump * 0.08 + fine * 0.10 + (mark - 0.5) * 0.22 * clods + noise(125, 1.2, 1.7) * 0.05
-    colour = tones(tone, (-0.35, '#46382c'), (0.2, '#5f4d3d'), (0.75, '#7a6551'))
-    if wet:
-        colour = colour * (1 - 0.4 * wet)
-    return height, colour
+    height = score * deep + lump * 0.0026 * clods + clod * 0.0050 + fine * 0.0009
+    tone = score * 0.13 + lump * 0.10 + fine * 0.10 + (mark - 0.5) * 0.22 * clods + noise(125, 1.2, 1.7) * 0.05
+    if hooves:
+        prints = tracks(dice(119), hooves, 0.0125, 0.0070)
+        height = height - prints * 0.0052
+        tone = tone - np.maximum(prints, 0) * 0.30
+    return height, tones(tone, (-0.35, '#46382c'), (0.2, '#5f4d3d'), (0.75, '#7a6551'))
 
 
 @ground('sown', samples=14, top=0.04, tone='#665240')
 def sown():
-    """A field ploughed and just sown: fresh dark furrows, seed lying in them."""
-    height, colour = tilth(0.015, 1.0)
+    """A field just sown: dark mud, scratched and trodden over by the flock, with some of the seed still to be seen."""
+    height, colour = tilth(0.0050, 0.9, hooves=3400)
     bed(height, colour, rough=0.92, fine=190)
     seed = [_mesh('seed', *_grain(), [living('seed', through=0.05, rough=0.6)], tint=np.ones((14, 3)), smooth=True)]
-    pts = rows(126, FURROWS, 0.034, jitter=(0.5, 0.10))
-    pts[:, 1] = (pts[:, 1] - 0.22 * SPAN / FURROWS) % SPAN
-    keep = dice(127).random(len(pts)) < 0.72
-    scatter(seed, pts[keep], 128, size=(0.010, 0.016), tall=0.03, side=0.03, sink=-0.002,
-            colours=stone_tones('#e3cd98', '#d3b878', '#eadbb1', spread=0.07))
+    scatter(seed, spots(126, 1900), 128, size=(0.010, 0.016), tall=0.03, side=0.03, sink=0.0005,
+            colours=stone_tones('#d9c28c', '#c4a970', '#e0cfa4', spread=0.07))
 
 
 def _grain():
@@ -896,72 +878,84 @@ def cereal(seed, looks, stalks, high, spread, leaves, low, tip, ear=None, droop=
 
 
 def wind(d, x, y):
-    """The way each clump leans: mostly south-east, turning in slow swirls."""
-    return -0.6 + 0.55 * pick(blur(noise(131, 1.3, 2.0), 0.05), x, y) + d.normal(0, 0.35, len(x))
+    """The way each clump leans: mostly south-east, turning in slow swirls, but some every way."""
+    return -0.6 + 0.75 * pick(blur(noise(131, 1.3, 2.0), 0.05), x, y) + d.normal(0, 0.6, len(x))
 
 
 def crop(meshes, pts, seed, size, tall, light=0.10, warm=0.05):
     d = dice(seed)
-    keep = pts[pick(noise(seed + 7, 0.7, 1.5), pts[:, 0], pts[:, 1]) > d.normal(-2.2, 0.4, len(pts))]
+    keep = pts[pick(noise(seed + 7, 0.7, 1.5), pts[:, 0], pts[:, 1]) > d.normal(-2.6, 0.4, len(pts))]
     scatter(meshes, keep, seed, size=size, tall=tall, colours=tinted(light, warm), turn=lambda x, y: wind(d, x, y))
 
 
 @ground('grain1', samples=11, top=0.12, tone='#67603f')
 def grain1():
-    """Grain as sprouts: green lines on dark earth."""
-    height, colour = tilth(0.006, 0.45)
+    """Grain as sprouts: a thin green all over dark earth."""
+    height, colour = tilth(0.004, 0.5)
     bed(height, colour, fine=150)
-    crop(cereal(141, 10, 5, 0.036, 0.016, 2, '#5f7f33', '#93ad55', lean=0.3, wide=0.005), rows(142, FURROWS, 0.030, (0.4, 0.10)), 143, (0.7, 1.25), 0.05)
+    crop(cereal(141, 10, 5, 0.036, 0.022, 2, '#5f7f33', '#93ad55', lean=0.3, wide=0.005), spots(142, 4300, 0.034), 143, (0.7, 1.25), 0.05)
 
 
 @ground('grain2', samples=9, top=0.18, tone='#606436')
 def grain2():
-    """Grain knee-high: the rows close, earth shows between them."""
-    height, colour = tilth(0.004, 0.3)
+    """Grain knee-high: it closes, and a little earth shows between the plants."""
+    height, colour = tilth(0.003, 0.4)
     bed(height, colour * 0.9, fine=110)
-    crop(cereal(151, 10, 7, 0.098, 0.024, 3, '#4a6a2b', '#86a04b', lean=0.2, wide=0.0055), rows(152, FURROWS, 0.034, (0.4, 0.13)), 153, (0.8, 1.2), 0.13)
+    crop(cereal(151, 10, 7, 0.105, 0.030, 3, '#4a6a2b', '#86a04b', lean=0.2, wide=0.0055), spots(152, 4300, 0.036), 153, (0.8, 1.2), 0.14)
 
 
-@ground('grain3', samples=8, top=0.26, tone='#67713c')
+@ground('grain3', samples=8, top=0.32, tone='#67713c')
 def grain3():
-    """Grain full grown and green, coming into ear."""
+    """Grain full grown and green, coming into ear, as high as a man's chest."""
     height, colour = tilth(0.003, 0.2)
     bed(height, colour * 0.7, fine=110)
     ear = (0.026, 0.0082, '#7f9152', '#a9b276')
-    crop(cereal(161, 12, 7, 0.200, 0.030, 3, '#4b6a34', '#7b9250', ear, droop=0.12, awn='#b5bd85'), rows(162, FURROWS, 0.036, (0.45, 0.20)), 163, (0.86, 1.12), 0.26)
+    crop(cereal(161, 12, 7, 0.245, 0.033, 3, '#4b6a34', '#7b9250', ear, droop=0.12, awn='#b5bd85'), spots(162, 4200, 0.038), 163, (0.86, 1.12), 0.31)
 
 
-@ground('grain4', samples=7, top=0.26, contrast=0.85, tone='#b39a66')
+@ground('grain4', samples=7, top=0.32, contrast=0.85, tone='#b39a66')
 def grain4():
-    """Ripe emmer and barley: gold, the ears bent over."""
+    """Ripe emmer and barley: gold, the bearded ears bent every way; here and there a tall weed with a small blue head."""
     height, colour = tilth(0.003, 0.2)
     bed(height, colour * 0.8, fine=110)
     ear = (0.029, 0.0095, '#b8904a', '#d9b873')
-    crop(cereal(171, 12, 7, 0.195, 0.030, 2, '#a5823f', '#c9a75f', ear, droop=0.42, lean=0.16, awn='#e0c78d', wide=0.0042), rows(172, FURROWS, 0.036, (0.45, 0.20)), 173, (0.85, 1.12), 0.26, 0.11, 0.05)
+    crop(cereal(171, 12, 7, 0.240, 0.033, 2, '#a5823f', '#c9a75f', ear, droop=0.42, lean=0.16, awn='#e0c78d', wide=0.0042), spots(172, 4200, 0.038), 173, (0.85, 1.12), 0.31, 0.11, 0.05)
+    d = dice(174)
+    p = Plant()
+    for _ in range(3):
+        at, lean = away(d, 0.012), away(d, 0.03)
+        end = p.stalk((*at, 0), 0.262 * d.uniform(0.9, 1.05), lean, 0.0030, rgb('#7d8a72'), rgb('#95a08a'))
+        p.head(end, (0.1, 0.1, 1), 0.012, 0.0115, rgb('#5d76b8'), rgb('#8ba0d6'))
+        for _ in range(4):
+            p.leaf(np.array([*at, 0.262 * d.uniform(0.3, 0.8)]), 0.03, away(d, 0.03), 0.0045, rgb('#74826a'), rgb('#98a48c'), parts=2)
+    scatter([p.mesh('cornweed', living('weed', through=0.3))], spots(175, 60, 0.2), 176, size=(0.9, 1.1), tall=0.3, colours=tinted(0.1, 0.05))
 
 
-@ground('stubble', samples=11, top=0.12, tone='#b19a6e')
+@ground('stubble', samples=11, top=0.18, tone='#b19a6e')
 def stubble():
-    """After the harvest: cut straw standing in its rows, some of it lying."""
-    height, colour = tilth(0.004, 0.35)
-    colour = mix(colour, rgb('#a08a69'), 0.72 + 0.10 * noise(181, 0.6, 1.4))
+    """After the harvest: the ears are gone and the straw stands, stiff and pale, up to a man's thigh; some of it is trodden down."""
+    height, colour = tilth(0.003, 0.4)
+    colour = mix(colour, rgb('#a08a69'), 0.55 + 0.10 * noise(181, 0.6, 1.4))
     bed(height, colour, fine=130)
     skin = living('straw', through=0.25)
     clumps = []
     for k in range(9):
         d = dice(18200 + k)
         p = Plant()
-        for _ in range(9):
-            at = away(d, 0.020 * math.sqrt(d.random()))
+        for _ in range(8):
+            at = away(d, 0.030 * math.sqrt(d.random()))
             f = d.uniform(0.85, 1.15)
-            p.stalk((*at, 0), 0.050 * d.uniform(0.6, 1.2), away(d, 0.012), 0.0050, rgb('#c2a86e') * f, rgb('#ecd9a4') * f, parts=1)
+            p.stalk((*at, 0), 0.150 * d.uniform(0.82, 1.08), away(d, 0.016), 0.0044, rgb('#a88d56') * f, rgb('#ecd9a4') * f, parts=2)
         clumps.append(p.mesh(f'stub{k}', skin))
-    scatter(clumps, rows(183, FURROWS, 0.032, (0.45, 0.13)), 184, size=(0.7, 1.2), tall=0.08, colours=tinted(0.10, 0.03))
+    stand = spots(183, 3600, 0.040)
+    d = dice(188)
+    stand = stand[pick(blur(noise(189, 0.6, 1.2), 0.02), stand[:, 0], stand[:, 1]) > d.normal(-1.1, 0.35, len(stand))]
+    scatter(clumps, stand, 184, size=(0.8, 1.1), tall=0.18, colours=tinted(0.10, 0.03))
     d = dice(185)
     p = Plant()
     for _ in range(8):
         p.stalk((*away(d, 0.05 * d.random()), 0.006), 0.002, away(d, d.uniform(0.03, 0.08)), 0.0042, rgb('#d3ba82'), rgb('#ecdcae'), parts=1)
-    scatter([p.mesh('fallen', skin)], spots(186, 620), 187, tall=0.03, side=0.1, colours=tinted(0.10, 0.03))
+    scatter([p.mesh('fallen', skin)], spots(186, 900), 187, tall=0.03, side=0.1, colours=tinted(0.10, 0.03))
 
 
 def flax(seed, looks, stalks, high, spread, low, tip, flowers=0.0, pods=0.0):
@@ -988,7 +982,7 @@ def flax(seed, looks, stalks, high, spread, low, tip, flowers=0.0, pods=0.0):
                     a = a0 + j * 1.2566
                     p.leaf(end, 0.0035, np.array([math.cos(a), math.sin(a)]) * 0.0085, 0.0085, rgb('#5f7fc4'), rgb('#8ea6dd'), bend=1, parts=1)
             if d.random() < pods:
-                p.head(end - [0, 0, 0.002], (0.1, 0.1, 1), 0.0085, 0.0085, rgb('#9a7a3e'), rgb('#c3a566'))
+                p.head(end - [0, 0, 0.002], (0.1, 0.1, 1), 0.0085, 0.0085, rgb('#a5823f'), rgb('#cfb06e'))
         out.append(p.mesh(f'flax{seed}-{k}', skin))
     return out
 
@@ -996,9 +990,9 @@ def flax(seed, looks, stalks, high, spread, low, tip, flowers=0.0, pods=0.0):
 @ground('flax1', samples=11, top=0.12, tone='#645c40')
 def flax1():
     """Flax a hand high: fine blue-green shoots, thickly sown."""
-    height, colour = tilth(0.004, 0.35)
+    height, colour = tilth(0.003, 0.4)
     bed(height, colour, fine=150)
-    crop(flax(191, 10, 9, 0.052, 0.024, '#52703f', '#86a066'), rows(192, FURROWS, 0.034, (0.45, 0.17)), 193, (0.75, 1.2), 0.07)
+    crop(flax(191, 10, 9, 0.052, 0.030, '#52703f', '#86a066'), spots(192, 4200, 0.036), 193, (0.75, 1.2), 0.07)
 
 
 @ground('flax2', samples=9, top=0.24, tone='#5f6a52')
@@ -1006,15 +1000,15 @@ def flax2():
     """Flax in flower: fine green stems under a haze of blue."""
     height, colour = tilth(0.003, 0.2)
     bed(height, colour * 0.7, fine=110)
-    crop(flax(201, 12, 11, 0.170, 0.030, '#4f6d3e', '#7f9a60', flowers=0.42), rows(202, FURROWS, 0.036, (0.45, 0.24)), 203, (0.85, 1.12), 0.2)
+    crop(flax(201, 12, 11, 0.185, 0.034, '#4f6d3e', '#7f9a60', flowers=0.36), spots(202, 4200, 0.038), 203, (0.85, 1.12), 0.22)
 
 
-@ground('flax3', samples=7, top=0.24, tone='#83764a')
+@ground('flax3', samples=7, top=0.24, tone='#7f764a')
 def flax3():
-    """Flax ready to be pulled: yellowing stems, round seed heads, a last few flowers."""
+    """Flax ready to be pulled: stems between green and yellow under a bloom of brown seed heads, and no flower left."""
     height, colour = tilth(0.003, 0.2)
     bed(height, colour * 0.75, fine=110)
-    crop(flax(211, 12, 11, 0.165, 0.030, '#7c7a3f', '#b3a35e', flowers=0.035, pods=0.75), rows(212, FURROWS, 0.036, (0.45, 0.24)), 213, (0.85, 1.12), 0.2)
+    crop(flax(211, 12, 11, 0.180, 0.034, '#7d8848', '#bcb26a', pods=0.8), spots(212, 4200, 0.038), 213, (0.85, 1.12), 0.22)
 
 
 # ---------------------------------------------------------------- the marsh

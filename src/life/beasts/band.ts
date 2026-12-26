@@ -1,0 +1,369 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Bands of wild beasts on foot: gazelles at the edge of the sand, hartebeest on the wet grass, ibex below the
+// rocks, wild cattle at the reeds. They feed in the cool hours and lie through the heat, one of them always
+// with its head up; they come to the river when the water is low; and when a man has come too near they are
+// gone, each kind in its own way. A band that finds no quiet ground goes back to where it came from.
+//
+// Which kind, where, how many and when: roams.ts, from docs/research/life/animals-wild.md.
+import type { Being } from '../being';
+import { Company, type CompanyKind } from '../company';
+import { kindOf } from '../kinds';
+import { Alarm } from '../needs';
+import type { Spot } from '../places';
+import { scatter } from '../scatter';
+import { follow, go, type Row, stay, waitFor } from '../steps';
+import { OF_A_BAND, temperAmong, together } from '../telling';
+import type { Town } from '../town';
+import type { BeingCard } from '../types';
+import { type Hours, nextBite, towards, within } from './common';
+import { type Ground, groundNear, tilesOf } from './grounds';
+import { inSeason, type Season, shareOf, visits } from './presence';
+
+/** How one kind lives between the desert and the river. */
+export interface Roams {
+  /** Its name among the kinds (kinds/wild.ts), which is also that in the table of which kind is met when. */
+  readonly kind: string;
+  readonly group: readonly [few: number, many: number];
+  /** Young ones: their kind, how many to one that is grown, and the months in which they are small. */
+  readonly young?: { readonly kind: string; readonly share: number; readonly year: Season };
+  /** Tiles of its ground that one band wants, and the most bands on a map. */
+  readonly each: number;
+  readonly most: number;
+  readonly grounds: readonly Ground[];
+  /** At least so far from houses, in tiles. */
+  readonly quiet: number;
+  /** When it comes to the river. */
+  readonly drinks?: { readonly year?: Season; readonly at: readonly Hours[] };
+  /** When it feeds in the hot months; in mild weather it feeds all day. */
+  readonly feeds: readonly Hours[];
+  /** How it takes its food. */
+  readonly bite: 'graze' | 'browse' | 'root' | 'peck';
+  /** How far they stand from the middle of the band, tiles, and seconds on one ground. */
+  readonly spread: number;
+  readonly stays: readonly [least: number, most: number];
+  /**
+   * Off like a shot, all at once; in one file behind the first; or it stands and faces who comes, and gives way
+   * only when he is very near.
+   */
+  readonly fright: 'scatter' | 'file' | 'faces';
+}
+
+type Stage = 'feed' | 'rest' | 'water';
+
+/** Hours in which a band feeds as long as it is not hot. */
+const MILD: readonly Hours[] = [[5.5, 18.5]];
+/** Heat from which on it keeps to the cool hours. */
+const HOT = 0.2;
+const FAR = 60;
+/** Seconds for which a band that was driven off stays away, and for which one of them keeps watch. */
+const AWAY = 70;
+const WATCH = 14;
+/** Faster than any of them: each runs as fast as its kind can. */
+const FULL_SPEED = 40;
+
+export class Band extends Company {
+  stage: Stage = 'feed';
+  place: Spot | null = null;
+  /** Rises each time that all of them set out for another place. */
+  moves = 0;
+  private bored = 0;
+  private watchman = 0;
+  private watchTill = 0;
+  private flees = false;
+  /** Until this second they are gone from the map. */
+  private awayTill = -1;
+  private threat = { x: 0, y: 0 };
+
+  constructor(
+    town: Town,
+    site: number,
+    sort: CompanyKind,
+    readonly habit: Roams,
+  ) {
+    super(town, site, sort);
+  }
+
+  override muster(): void {
+    const { habit, town, seed } = this;
+    if (town.seconds < this.awayTill) return;
+    const [few, many] = habit.group;
+    if (!this.place && !this.moveOn(0)) return;
+    const n = few + Math.floor((many - few + 0.99) * scatter(seed, 12) ** 1.3);
+    this.keep('grown', habit.kind, n);
+    const { young } = habit;
+    if (young) this.keep('young', young.kind, inSeason(town.day, [young.year]) ? n * young.share : 0);
+  }
+
+  // ---------------------------------------------------------------- the band as a whole
+
+  override think(): void {
+    const { town, habit } = this;
+    if (this.members.length === 0 || town.seconds < this.awayTill) return;
+    const stage = this.stageNow();
+    this.changeWatch();
+    if (stage !== this.stage) {
+      const before = this.stage;
+      this.stage = stage;
+      // Whoever has eaten lies down where it is, or in the shade near by. To the river and back it is a walk.
+      if (stage !== 'rest' || town.weather.heat > HOT || before === 'water') this.moveOn(0);
+      else this.moves++;
+    } else if (this.place && habit.quiet > 0 && !this.lies(this.place)) this.moveOn(3);
+    else if (stage === 'feed' && town.seconds > this.bored) this.moveOn(4);
+  }
+
+  private stageNow(): Stage {
+    const { habit, town, clock } = this;
+    const { drinks } = habit;
+    if (drinks && (!drinks.year || inSeason(town.day, [drinks.year])) && within(clock, drinks.at))
+      return 'water';
+    return within(clock, town.weather.heat > HOT ? habit.feeds : MILD) ? 'feed' : 'rest';
+  }
+
+  /** Whether a place is still good: dry, and no house has been built beside it. */
+  private lies(at: Spot): boolean {
+    const { land } = this.town;
+    const i = land.tile(at.x, at.y);
+    return i >= 0 && land.soon[i] < 0.02 && land.quiet[i] >= Math.min(3, this.habit.quiet);
+  }
+
+  /** Chooses other ground, at least so far off, and off the way of whoever has frightened it. */
+  private moveOn(least: number, from?: Being): boolean {
+    const { habit, town, stage, dice } = this;
+    const { w, h } = town.land;
+    const x = this.place?.x ?? dice.between(0.05, 0.95) * w;
+    const y = this.place?.y ?? dice.between(0.05, 0.95) * h;
+    const by = kindOf(habit.kind).walker;
+    const wish = { reach: FAR, roam: 0.5, quiet: habit.quiet, least: this.place ? least : 0, by };
+    const list: readonly Ground[] =
+      stage === 'water'
+        ? ['bank']
+        : stage === 'rest' && town.weather.heat > HOT
+          ? ['shade', ...habit.grounds]
+          : habit.grounds;
+    let best: Spot | null = null;
+    let most = Number.NEGATIVE_INFINITY;
+    for (const ground of list) {
+      for (let k = from ? 6 : 1; k > 0; k--) {
+        const spot = groundNear(town, ground, x, y, dice, wish);
+        if (!spot) break;
+        const value = from ? from.distanceTo(spot.x, spot.y) - Math.hypot(spot.x - x, spot.y - y) * 0.4 : 0;
+        if (value <= most) continue;
+        most = value;
+        best = spot;
+      }
+      if (best) break;
+    }
+    if (!best) return false;
+    this.place = best;
+    this.moves++;
+    this.flees = from !== undefined;
+    this.bored = town.seconds + dice.between(habit.stays[0], habit.stays[1]);
+    return true;
+  }
+
+  /** They have been driven off: over the edge of the map, and nobody comes back for a while. */
+  private leave(): void {
+    const { town } = this;
+    this.awayTill = town.seconds + AWAY;
+    this.place = null;
+    for (const m of this.members) town.dismiss(m);
+  }
+
+  // ---------------------------------------------------------------- one of them
+
+  override arrive(me: Being): void {
+    const { town } = this;
+    const { x, y } = this.place ?? me;
+    town.putAtEdge(me, x + me.dice.between(-1.5, 1.5), y + me.dice.between(-1.5, 1.5));
+  }
+
+  override *live(me: Being): Row {
+    const { place, moves, habit, stage } = this;
+    if (!place) {
+      yield stay('stand', 3, 'stand');
+      return;
+    }
+    const same = (): boolean => this.moves === moves;
+    const mother = me.role === 'young' ? this.motherOf(me) : undefined;
+    // Whoever has just come in over the edge goes on to its place too, however near that is.
+    if (me.claimX < 0 || me.distanceTo(place.x, place.y) > habit.spread + 0.6) {
+      const spot = this.town.spotAround(me, place.x, place.y, habit.spread, 0.08) ?? place;
+      if (this.flees) yield* this.flee(me, spot, same);
+      else {
+        // The bold go first, the others when they have seen it.
+        if (me.skips === 0) yield waitFor(() => !same(), 0.5 + (1 - me.temper.bold) * 6, 'alert', 'alert');
+        if (!same()) return;
+        yield go(spot, stage, { near: 0.25 });
+      }
+    }
+    if (mother) yield* this.byMother(me, mother, same);
+    else if (stage === 'water') yield* this.toTheWater(me, place, same);
+    else if (stage === 'rest') yield* this.atRest(me, same);
+    else yield* this.feeding(me, place, same);
+  }
+
+  private motherOf(me: Being): Being | undefined {
+    return this.member('grown', me.n) ?? this.member('grown');
+  }
+
+  /** The first bounds, the others after it; far off they stop, turn round and look back. */
+  private *flee(me: Being, spot: { x: number; y: number }, same: () => boolean): Row {
+    const file = this.habit.fright === 'file';
+    yield waitFor(
+      () => !same(),
+      file ? this.members.indexOf(me) * 0.35 : me.dice.between(0, 0.5),
+      'alert',
+      'alert',
+    );
+    if (!same()) return;
+    yield go(spot, 'flee', { pace: FULL_SPEED, near: 0.4 });
+    if (same()) yield stay('alert', me.dice.between(3, 8), 'alert', { face: towards(me, this.threat) });
+  }
+
+  /** A few mouthfuls, a step, a look round; and one of them has its head up while the others eat. */
+  private *feeding(me: Being, place: Spot, same: () => boolean): Row {
+    const { town, habit } = this;
+    const until = (): boolean => !same();
+    const { dice } = me;
+    while (same()) {
+      if (this.watches(me)) {
+        yield stay('alert', WATCH, 'watch', { until: () => !same() || !this.watches(me) });
+        continue;
+      }
+      yield stay(habit.bite, dice.between(3, 10), habit.bite, { until });
+      if (!same()) return;
+      if (dice.chance(0.12)) yield stay('alert', dice.between(1, 2.5), 'look', { until });
+      const far = me.distanceTo(place.x, place.y) > habit.spread + 0.4 || dice.chance(0.12);
+      const next = far ? town.spotAround(me, place.x, place.y, habit.spread, 0.08) : nextBite(me, town);
+      if (next && same()) yield go(next, habit.bite, { near: 0.08, pace: far ? 0.8 : 0.5 });
+    }
+  }
+
+  private watches(me: Being): boolean {
+    return this.members.length > 1 && this.watchman === me.who;
+  }
+
+  /** Every so often another one lifts its head, or gets up, and keeps watch: whoever is not just on the way. */
+  private changeWatch(): void {
+    const { members, town } = this;
+    if (town.seconds < this.watchTill && this.member('grown')) {
+      const now = town.being(this.watchman);
+      if (now && now.step?.do === 'stay') return;
+    }
+    const from = Math.floor(this.dice.roll() * members.length);
+    for (let k = 0; k < members.length; k++) {
+      const next = members[(from + k) % members.length];
+      if (next?.role !== 'grown' || next.step?.do !== 'stay' || next.who === this.watchman) continue;
+      this.watchman = next.who;
+      this.watchTill = town.seconds + WATCH;
+      if (next.step.why !== 'alert') town.thinkAgain(next);
+      return;
+    }
+  }
+
+  /** They lie scattered, chewing, each looking another way; one stands. */
+  private *atRest(me: Being, same: () => boolean): Row {
+    const until = (): boolean => !same();
+    const { dice } = me;
+    const night = !this.clock.between(4.5, 20.5);
+    while (same()) {
+      if (this.watches(me)) yield stay('alert', 8, 'watch', { until: () => !same() || !this.watches(me) });
+      else yield stay(night && dice.chance(0.6) ? 'sleep' : 'chew', dice.between(10, 28), 'rest', { until });
+    }
+  }
+
+  /** Side by side at the edge, never for long and never all at once. */
+  private *toTheWater(me: Being, place: Spot, same: () => boolean): Row {
+    const { town } = this;
+    const { dice } = me;
+    const until = (): boolean => !same();
+    yield stay('alert', dice.between(2, 9), 'watch', { until });
+    const bank = town.places.near('bank', place.x, place.y, dice, {
+      reach: 4,
+      by: me.kind.walker,
+      room: me.breadth,
+      roam: 0.3,
+    });
+    if (bank && same()) {
+      yield go(bank, 'water', { near: 0.12 });
+      yield stay('drink', dice.between(3, 7), 'drink', { face: bank.face, until });
+      const back = town.spotAround(me, place.x, place.y, 2);
+      if (back) yield go(back, 'aside', { near: 0.2 });
+    }
+    while (same()) yield stay('alert', dice.between(3, 8), 'watch', { until });
+  }
+
+  /** The young one keeps to its mother's side, lies flat when she grazes, jumps up and runs round her. */
+  private *byMother(me: Being, mother: Being, same: () => boolean): Row {
+    const { dice } = me;
+    const until = (): boolean => !same();
+    while (same() && !mother.gone) {
+      const roll = dice.roll();
+      if (roll < 0.35)
+        yield stay('lie', dice.between(6, 14), 'lie', { until: () => !same() || far(me, mother) });
+      else if (roll < 0.5) {
+        const a = dice.roll() * Math.PI * 2;
+        const x = mother.x + Math.cos(a) * 0.9;
+        const y = mother.y + Math.sin(a) * 0.9;
+        if (this.town.ways.open(me.kind.walker, x, y)) yield go({ x, y }, 'play', { pace: 5, near: 0.2 });
+      } else if (roll < 0.7) yield stay('graze', dice.between(2, 5), 'graze', { until });
+      yield follow(mother, dice.between(3, 7), 'mother', {
+        behind: 0.12,
+        side: dice.chance(0.5) ? 0.22 : -0.22,
+        until,
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------- a stranger comes
+
+  override startled(me: Being, by: Being, alarm: number): Row | 'again' | 'calm' | null {
+    if (alarm < Alarm.Go) return null;
+    this.threat = { x: by.x, y: by.y };
+    const { habit, town } = this;
+    if (habit.fright === 'faces' && alarm < Alarm.Flee) return stare(me, by);
+    // One has seen it, and all are off.
+    if (!this.moveOn(9, by)) this.leave();
+    for (const m of this.members) if (m !== me) town.thinkAgain(m);
+    return 'again';
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    const grown = this.members.filter((m) => m.role === 'grown');
+    const lines = [
+      together(
+        'band',
+        this.count(() => true),
+      ),
+    ];
+    if (me.role === 'grown') lines.push(...temperAmong(me, grown, OF_A_BAND));
+    return { lines };
+  }
+}
+
+const far = (me: Being, mother: Being): boolean => me.distanceTo(mother.x, mother.y) > 1.6;
+
+/** Wild cattle do not run from a man: they lift their heads and look at him until he goes. */
+function* stare(me: Being, by: Being): Row {
+  yield stay('alert', me.dice.between(5, 9), 'face', { face: towards(me, by) });
+}
+
+/** The company kind of a way of living: so many bands as find room, each for as long as it stays in the valley. */
+export function bandsOf(habit: Roams): CompanyKind {
+  const { kind } = habit;
+  return {
+    name: `band-${kind}`,
+    sites: (town) => {
+      if (shareOf(kind, town.age) <= 0) return [];
+      let tiles = 0;
+      for (const ground of habit.grounds) tiles += tilesOf(town, ground, habit.quiet);
+      if (tiles < habit.each * 0.3) return [];
+      const out: number[] = [];
+      const room = Math.min(habit.most, Math.ceil(tiles / habit.each));
+      for (let k = 1; k <= room; k++) if (visits(town, kind, kind, k)) out.push(k);
+      return out;
+    },
+    found: (town, site, sort) => new Band(town, site, sort, habit),
+  };
+}

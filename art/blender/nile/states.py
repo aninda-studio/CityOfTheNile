@@ -71,6 +71,8 @@ def site(w, h, step):
             for x, y, mw, md, _, _ in masses:   # the plan scratched on the ground
                 for a in ((x, y, mw, 0.05), (x, y + md - 0.05, mw, 0.05), (x, y, 0.05, md), (x + mw - 0.05, y, 0.05, md)):
                     box(*a, 0.012, 'muddark', bevel=0)
+        if stage.now.model['site'] == 'own':    # no bricks, scaffolds or builders: the model says itself what lies about, in only('site')
+            return
         bricks(w - 0.46, h - 0.24, nz=4 - min(step, 2))
         if step < 3:
             heap(w - 0.62, h - 0.2, 0.1, 0.07, 'clay', seed=3)

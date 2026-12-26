@@ -20,8 +20,10 @@ import {
   type WebGLRenderer,
 } from 'pixi.js';
 import { dayOfYear } from '../../core/calendar';
+import { plotsOf } from '../../core/plots';
 import type { GameState, MapState, SimContext } from '../../core/types';
 import { Terrain } from '../../core/types';
+import type { Block } from './blocks';
 import { Cells } from './cells';
 import { byteTexture, halfTexture, uploadBlock } from './chip';
 import { CLOUD_SIZE, makeCloud } from './cloud';
@@ -30,7 +32,7 @@ import { GroundStore } from './ground-store';
 import { PICTURE, SPAN } from './grounds';
 import { LAND_FRAGMENT, LAND_VERTEX } from './land-glsl';
 import { BLOCK, LINE_SCALE, Lines } from './lines';
-import { chooseQuality, middle, type Quality } from './pace';
+import { chooseQuality, hopeless, middle, type Quality } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
 import { WATER_FRAGMENT, WATER_VERTEX } from './water-glsl';
@@ -58,6 +60,10 @@ export interface Land {
   readonly node: Container;
   /** True when the scene has to be painted again. */
   update(input: LandInput): boolean;
+  /** Kept when the land can be shown as it is meant to look, or as well as it ever will. Never breaks. */
+  prepare(): Promise<void>;
+  /** False while something is still being read or drawn, so that the next picture will look different. */
+  readonly settled: boolean;
   destroy(): void;
 }
 
@@ -74,10 +80,12 @@ const WATER_MS = 30;
 const QUADS = 40;
 /** Painted pixels beyond each side of the window, so that small moves need no painting at all. */
 const RIM = 24;
-/** A new day is painted into the picture in this many bands, one with each frame. */
+/** What a new day changes a little everywhere is painted into the picture in this many bands, one with each frame. */
 const BANDS = 8;
 /** What is built or changes on one tile is seen this far beyond it, in tiles. */
 const BLEED = 1.5;
+/** The side of the patch that a device is tried on before it paints a whole screen, in painted pixels. */
+const PATCH = 256;
 
 /** The choice of quality is kept while the program runs. */
 let chosen: Quality | null = null;
@@ -104,6 +112,8 @@ export class PaintedLand implements Land {
   private readonly ring = new Ring();
   private readonly gauge = new RiverGauge();
   private readonly window: Rect = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  /** The tiles whose changes can be seen in the window. */
+  private readonly inView: Block = { x0: 0, y0: 0, x1: 0, y1: 0 };
   private readonly rects: Rect[] = [];
 
   private map: MapState | null = null;
@@ -183,15 +193,16 @@ export class PaintedLand implements Land {
     if (view.width === 0 || view.height === 0) return false;
     const dt = Math.min(100, Math.max(0, timeMs - this.lastMs));
     this.lastMs = timeMs;
-    const fresh = this.adopt(map);
+    const fresh = this.adopt(map, state.missionId);
     let changed = fresh;
     if (this.grounds.take(performance.now())) {
-      this.repaintAll(1);
+      this.ring.strike(this.window);
       changed = true;
     }
     this.fit(view);
     this.readMap(state, fresh);
     if (this.keepLines(view)) changed = true;
+    if (!this.judged && this.grounds.settled) this.tryPatch(view);
     if (this.paint(view)) changed = true;
 
     const still = reducedMotion || fresh;
@@ -211,7 +222,16 @@ export class PaintedLand implements Land {
     return true;
   }
 
-  /** True when nothing is left to be read, drawn or painted: for tests and pictures. */
+  prepare(): Promise<void> {
+    return this.grounds.read;
+  }
+
+  /** Whether the quality is settled, so that nothing has to be measured any more. */
+  get judged(): boolean {
+    return this.fixed !== undefined || chosen !== null;
+  }
+
+  /** True when nothing is left to be read, drawn or painted. */
   get settled(): boolean {
     return this.grounds.settled && !this.ring.pending && (this.lines?.nextStale(0, 0) ?? -1) < 0;
   }
@@ -232,7 +252,7 @@ export class PaintedLand implements Land {
   // ------------------------------------------------------------------ the map
 
   /** Takes in another map. True if it was a new one. */
-  private adopt(map: MapState): boolean {
+  private adopt(map: MapState, missionId: string): boolean {
     if (map.terrain === this.terrain) {
       this.map = map;
       return false;
@@ -241,7 +261,7 @@ export class PaintedLand implements Land {
     this.map = map;
     this.terrain = map.terrain;
     const form = formOf(map);
-    this.cells = new Cells(map.w, map.h);
+    this.cells = new Cells(map.w, map.h, plotsOf(map, missionId));
     this.lines = new Lines(map);
     this.floor = new Floor(map);
     this.textures = {
@@ -299,13 +319,23 @@ export class PaintedLand implements Land {
     seen.cropRev = map.cropRev;
     seen.day = s.day;
     if (built) lines.notice(map, s.buildings);
-    cells.pack(map);
-    const { changed } = cells;
-    if (changed.x1 > changed.x0) textures.tiles.update();
+    cells.pack(map, this.tilesInView());
+    if (cells.changed) textures.tiles.update();
     if (cells.soilChanged) textures.soil.update();
     if (fresh) return;
-    if (newDay && (cells.soilChanged || changed.x1 > changed.x0)) this.repaintAll(BANDS);
-    else if (changed.x1 > changed.x0) this.repaintTiles(changed.x0, changed.y0, changed.x1, changed.y1);
+    cells.struck.forEach((b) => {
+      this.repaintTiles(b.x0, b.y0, b.x1, b.y1);
+    });
+    if (newDay && (cells.changed || cells.soilChanged)) this.ring.renew(this.window, BANDS);
+  }
+
+  private tilesInView(): Block {
+    const { inView, window, scale } = this;
+    inView.x0 = Math.floor(window.x0 / scale - BLEED);
+    inView.y0 = Math.floor(window.y0 / scale - BLEED);
+    inView.x1 = Math.ceil(window.x1 / scale + BLEED);
+    inView.y1 = Math.ceil(window.y1 / scale + BLEED);
+    return inView;
   }
 
   /** Draws lines that are out of date: all in view at once for a new map, else a block with each frame. */
@@ -339,22 +369,14 @@ export class PaintedLand implements Land {
     return this.tile * this.quality;
   }
 
-  private repaintAll(bands: number): void {
-    const { window } = this;
-    this.ring.mark(window, bands);
-  }
-
   private repaintTiles(x0: number, y0: number, x1: number, y1: number): void {
     const s = this.scale;
-    this.ring.mark(
-      {
-        x0: Math.floor((x0 - BLEED) * s),
-        y0: Math.floor((y0 - BLEED) * s),
-        x1: Math.ceil((x1 + BLEED) * s),
-        y1: Math.ceil((y1 + BLEED) * s),
-      },
-      1,
-    );
+    this.ring.strike({
+      x0: Math.floor((x0 - BLEED) * s),
+      y0: Math.floor((y0 - BLEED) * s),
+      x1: Math.ceil((x1 + BLEED) * s),
+      y1: Math.ceil((y1 + BLEED) * s),
+    });
   }
 
   /** Brings the kept picture to the screen's size and zoom. */
@@ -510,7 +532,13 @@ export class PaintedLand implements Land {
     const height = Math.ceil(view.height * q);
     if (!this.small || this.small.width !== width || this.small.height !== height) {
       this.small?.destroy(true);
-      this.small = RenderTexture.create({ width, height, resolution: 1, antialias: false, scaleMode: 'linear' });
+      this.small = RenderTexture.create({
+        width,
+        height,
+        resolution: 1,
+        antialias: false,
+        scaleMode: 'linear',
+      });
       this.small.source.autoGarbageCollect = false;
       if (!this.smallSprite) this.smallSprite = this.node.addChild(new Sprite(this.small));
       this.smallSprite.texture = this.small;
@@ -541,7 +569,11 @@ export class PaintedLand implements Land {
 
   private makePainter(): Mesh<Geometry, Shader> {
     const index = new Uint16Array(QUADS * 6);
-    for (let k = 0; k < QUADS; k++) index.set([0, 1, 2, 0, 2, 3].map((c) => k * 4 + c), k * 6);
+    for (let k = 0; k < QUADS; k++)
+      index.set(
+        [0, 1, 2, 0, 2, 3].map((c) => k * 4 + c),
+        k * 6,
+      );
     const geometry = new Geometry({
       attributes: {
         aPosition: { buffer: this.cornerBuffer, format: 'float32x2', stride: 16, offset: 0 },
@@ -590,24 +622,41 @@ export class PaintedLand implements Land {
     return mesh as unknown as Mesh<Geometry, Shader>;
   }
 
+  /** Milliseconds that a piece of work takes the chip: reading a pixel makes it finish, so the time is the true one. */
+  private timed(work: () => void): number {
+    const { gl } = this.renderer;
+    const from = performance.now();
+    work();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    return performance.now() - from;
+  }
+
+  /** Before the first whole screen: a small patch, to spare a very slow device all further measuring. */
+  private tryPatch(view: LandView): void {
+    const { ring } = this;
+    const x0 = Math.floor((view.left + view.width / 2) * this.quality - PATCH / 2);
+    const y0 = Math.floor((view.top + view.height / 2) * this.quality - PATCH / 2);
+    const patch = [{ x0, y0, x1: x0 + PATCH, y1: y0 + PATCH }];
+    const paint = (): number => this.timed(() => this.paintRects(patch));
+    // The first time the chip has to learn the shader as well.
+    paint();
+    if (hopeless(paint(), (PATCH * PATCH) / (ring.width * ring.height))) this.settle(0.5, view);
+  }
+
+  private settle(quality: Quality, view: LandView): void {
+    chosen = quality;
+    if (quality === this.quality) return;
+    this.quality = quality;
+    this.figures.quality = quality;
+    this.fit(view);
+  }
+
   /**
    * Times both shaders and settles the quality for as long as the program runs. Called by the owner once
-   * the pictures are there; `readPixels` makes the chip finish its work, so the time is the true one.
+   * the pictures are there.
    */
   measure(view: LandView): { land: number; water: number } {
-    const { gl } = this.renderer;
-    const pixel = new Uint8Array(4);
-    const wait = (): void => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-    const time = (work: () => void): number => {
-      const taken: number[] = [];
-      for (let k = 0; k < 3; k++) {
-        const from = performance.now();
-        work();
-        wait();
-        taken.push(performance.now() - from);
-      }
-      return middle(taken);
-    };
+    const time = (work: () => void): number => middle([1, 2, 3].map(() => this.timed(work)));
     const land = time(() => {
       this.ring.forget();
       this.paint(view);
@@ -624,13 +673,7 @@ export class PaintedLand implements Land {
     parent?.addChild(this.water);
     probe.destroy(true);
     const full = 1 / (this.quality * this.quality);
-    if (!this.fixed) {
-      chosen = chooseQuality(land * full, water);
-      if (chosen !== this.quality) {
-        this.quality = chosen;
-        this.figures.quality = chosen;
-      }
-    }
+    if (!this.fixed) this.settle(chooseQuality(land * full, water), view);
     return { land, water };
   }
 }

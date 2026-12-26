@@ -3,12 +3,15 @@
 Needs nothing but Python itself.
 
     python listing.py join OUT FOLDER [FOLDER ...]
+    python listing.py tidy
 
 Each FOLDER holds b/*.webp and pictures.json as `bake.py bake` leaves them. OUT gets them all; the word
-`game` for OUT means the game itself: public/art/b and src/art/pictures.json.
+`game` for OUT means the game itself: public/art/b and src/art/pictures.json. `tidy` drops the looks that a
+model no longer has from the game's list, and the pictures that no look uses.
 """
 import fcntl
 import glob
+import itertools
 import json
 import os
 import shutil
@@ -59,8 +62,29 @@ def join(out, folders):
     print(count, 'pictures of', len(folders), 'shares')
 
 
+def tags(entry):
+    """The looks a model has, by the rule of docs/design/notes/pictures.md: rank, variant, side of the water, step."""
+    parts = [
+        [f'l{n}' for n in entry['levels']] or [''],
+        [f'v{n}' for n in range(entry['variants'])] if entry['variants'] > 1 else [''],
+        entry['facings'] or [''],
+        [f's{n:02d}' for n in range(len(entry['steps']))] or [''],
+    ]
+    return {''.join(p) for p in itertools.product(*parts)}
+
+
 def tidy():
-    """Removes pictures that no look in the list uses any more."""
+    """Drops looks that their model no longer has, and removes pictures that no look in the list uses any more."""
+    with open(LISTING, encoding='utf-8') as f:
+        book = json.load(f)
+    for name, entry in book.items():
+        has = tags(entry)
+        old = [tag for tag in entry['looks'] if tag not in has]
+        if old:
+            print(name, 'no longer has', ', '.join(repr(t) for t in old))
+            note(LISTING, name, {**entry, 'looks': {}}, True, has)
+    if os.path.exists(LISTING + '.lock'):
+        os.remove(LISTING + '.lock')
     with open(LISTING, encoding='utf-8') as f:
         book = json.load(f)
     used = set()

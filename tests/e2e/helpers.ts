@@ -4,6 +4,10 @@
 // mission the campaign begins with, so a test that needs a town starts the development mission
 // ("dev": a plain valley with everything allowed, hidden from players) by its id through the page's
 // hook, which goes the same way as the briefing's Start button.
+//
+// GitHub's machines have no graphics chip, and the map drawn without one can take a second for each
+// picture. So a test here never waits a fixed time for something to be over: it waits for the thing.
+import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
 /** The mission the tests play: a fixture made for them, which no menu shows. */
@@ -17,6 +21,9 @@ export async function openApp(page: Page): Promise<void> {
   await expect(page.locator('[data-screen="title"]')).toBeVisible();
 }
 
+/** What the hook answers for a moment after the title has appeared, before the app is ready for it. */
+const NOT_YET = 'The app is not on the page yet.';
+
 /**
  * Starts a mission by its id on the page that is open and waits for the play screen. The hook
  * answers with the game's own sentence if the mission cannot be started; that fails the test.
@@ -26,24 +33,101 @@ export async function startById(
   missionId: string,
   difficulty: Difficulty = 'standard',
 ): Promise<void> {
-  const refusal = await page.evaluate(
-    ([id, level]) =>
-      (window as unknown as { __nileApp: { start(id: string, d: string): string | null } }).__nileApp.start(
-        id,
-        level,
-      ),
-    [missionId, difficulty] as const,
-  );
+  await openPlay(page, missionId, difficulty);
+  // The veil goes when the pictures are there and the map has been drawn: then the town is in view.
+  await expect(page.locator('.map-veil')).toHaveClass(/is-lifted/, { timeout: 60_000 });
+}
+
+/** The same, for a test of the time before the map is shown. */
+export async function openPlay(
+  page: Page,
+  missionId: string,
+  difficulty: Difficulty = 'standard',
+): Promise<void> {
+  let refusal: string | null = NOT_YET;
+  const start = async () => {
+    refusal = await page.evaluate(
+      ([id, level]) =>
+        (window as unknown as { __nileApp: { start(id: string, d: string): string | null } }).__nileApp.start(
+          id,
+          level,
+        ),
+      [missionId, difficulty] as const,
+    );
+    return refusal;
+  };
+  await expect.poll(start).not.toBe(NOT_YET);
   expect(refusal, `starting the mission "${missionId}"`).toBeNull();
   await expect(page.locator('[data-screen="play"]')).toBeVisible();
-  // The map has drawn and the town is in view once a frame or two have passed.
-  await page.waitForTimeout(400);
 }
 
 /** From a fresh page to the play screen of the development mission. */
 export async function startDev(page: Page, difficulty: Difficulty = 'standard'): Promise<void> {
   await openApp(page);
   await startById(page, TEST_MISSION, difficulty);
+}
+
+/**
+ * Opens one of the saved towns of tests/unit/life/towns (computer players built them) as a player goes on with the last
+ * game, the guide already read, and waits until the map is shown.
+ */
+export async function openTown(page: Page, name: 'm1' | 'm5' | 'm8'): Promise<void> {
+  const s = JSON.parse(readFileSync(`tests/unit/life/towns/${name}.json`, 'utf8'));
+  s.tutorial = -1;
+  const { missionId, difficulty, day } = s;
+  const info = { slot: 'auto', missionId, difficulty, day, people: Math.floor(s.people), savedAt: 1 };
+  const record = JSON.stringify({ app: 'nile', format: 1, info, game: JSON.stringify(s) });
+  await page.addInitScript((game) => localStorage.setItem('nile.save.auto', game), record);
+  await openApp(page);
+  await page.locator('[data-act="continue"]').tap();
+  await expect(page.locator('[data-screen="play"]')).toBeVisible();
+  await expect(page.locator('.map-veil')).toHaveClass(/is-lifted/, { timeout: 60_000 });
+}
+
+/** Waits until every sheet that slides in and everything that fades has come to rest. */
+export async function atRest(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    // What has just been asked for is on the page after one frame, and moves from the next one on.
+    await frame();
+    await frame();
+    // The ring of the guide beats for ever, so it is not waited for.
+    const moving = () =>
+      document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+    for (let all = moving(); all.length > 0; all = moving()) {
+      await Promise.all(all.map((a) => a.finished.catch(() => undefined)));
+    }
+  });
+}
+
+/**
+ * Plays on at the fastest speed until so many days have passed, and stops the clock there. It is
+ * stopped from within the page: a test that sees the day and then reaches for a button comes too late
+ * on a slow machine, where the flood report has come up by then or the untended town has starved.
+ */
+export async function playOn(page: Page, days: number): Promise<void> {
+  await page.locator('[data-speed="8"]').tap();
+  await page.waitForFunction(
+    ([n]) => {
+      const { session } = (
+        window as unknown as {
+          __nileApp: {
+            services: { session: { state(): { day: number }; setSpeed(speed: number): void } };
+          };
+        }
+      ).__nileApp.services;
+      const w = window as unknown as { __playUntil?: number };
+      w.__playUntil ??= session.state().day + n;
+      if (session.state().day < w.__playUntil) return false;
+      session.setSpeed(0);
+      delete w.__playUntil;
+      return true;
+    },
+    [days] as const,
+    { polling: 'raf', timeout: 60_000 },
+  );
 }
 
 /** The sample missions `sampleMissions` puts into the page: three of a campaign and valleys for free building. */

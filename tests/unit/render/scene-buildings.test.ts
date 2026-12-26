@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// How a building comes into the scene: by its photographs when they are there, by the old drawing until
-// then; with work laid over it, its shadow, its smoke, and the strip under flood water taken away. The
-// list of photographs, the store and the chip are played by the tests.
+// How a building comes into the scene: by its photographs, which rise on an empty place or over what stood
+// there when they come late, and by the old drawing where there is none; with work laid over it, its shadow, its
+// smoke, and the strip under flood water taken away. The list of photographs, the store and the chip are played
+// by the tests.
 import { Texture } from 'pixi.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,6 +23,12 @@ vi.mock('../../../src/render/pictures', async (original) => {
   const list = {
     granary: { ...drawing, w: 3, h: 3, looks: { '': look(all) } },
     fishery: { ...drawing, w: 2, h: 2, looks: { '': look(all) } },
+    bakery: {
+      ...drawing,
+      w: 2,
+      h: 2,
+      looks: { '': { ...look(all), front: { idle: [4, 6, -3, -20, 94, 103] } } },
+    },
     pyramid: { ...drawing, w: 9, h: 9, steps: [0, 4], looks: { s00: look(['idle']), s01: look(['idle']) } },
   };
   return { ...real, PICTURES: list };
@@ -32,11 +39,14 @@ import { createMap } from '../../../src/core/map';
 import { makeBuilding } from '../../../src/core/state';
 import type { Building, BuildingId, GameState, SimContext } from '../../../src/core/types';
 import { makeViewport } from '../../../src/render/camera';
+import { QUAD, StandingDepth, Surface } from '../../../src/render/live/depth';
+import { type LookFiles, lookFiles, PICTURES } from '../../../src/render/pictures';
 import { BuildingLayer, type BuildingParts } from '../../../src/render/scene/buildings';
 import { SpritePool } from '../../../src/render/scene/pool';
 import type { Photo } from '../../../src/render/scene/textures';
 import type { Frame } from '../../../src/render/scene/town';
 import { RISE_MS } from '../../../src/render/scene/wet';
+import type { Scenery } from '../../../src/render/scenery';
 import { TILE } from '../../../src/render/types';
 
 const W = 24;
@@ -56,6 +66,9 @@ function photo(name: string): Photo {
 /** The parts of the scene as far as the buildings need them, and what was asked of them. */
 function stage() {
   const here = new Map<string, Photo>();
+  /** Files that could not be had, and how far those that came late have risen. */
+  const lost = new Set<string>();
+  const risen = new Map<string, number>();
   const asked: string[] = [];
   const smoke: { strength: number }[] = [];
   const drawings: string[] = [];
@@ -66,6 +79,8 @@ function stage() {
       return here.get(address) ?? null;
     },
     have: (address: string) => here.get(address) ?? null,
+    comes: (address: string) => !here.has(address) && !lost.has(address),
+    risen: (address: string) => risen.get(address) ?? 1,
   };
   const drawn = (label: string) => {
     const texture = new Texture();
@@ -95,6 +110,7 @@ function stage() {
       add: (_x: number, _y: number, _px: number, _at: unknown, _own: number, strength: number) =>
         smoke.push({ strength }),
     },
+    depth: new StandingDepth(),
   };
   return {
     parts,
@@ -106,6 +122,14 @@ function stage() {
     /** The files that have arrived, without the mark of their contents. */
     arrive(...names: string[]) {
       for (const name of names) here.set(`${name}.webp?v=1`, photo(name));
+    },
+    /** A file cannot be had. */
+    lose(name: string) {
+      lost.add(`${name}.webp?v=1`);
+    },
+    /** How far a photograph has risen that came when the map was already waiting for it. */
+    rises(name: string, share: number) {
+      risen.set(`${name}.webp?v=1`, share);
     },
     /** What lies in a layer, back to front: names and how strongly. */
     lying: (pool: SpritePool) =>
@@ -156,6 +180,7 @@ function show(t: ReturnType<typeof stage>, b: Building, f = frame(b)) {
   t.drawings.length = 0;
   standing.begin();
   shadows.pool.begin();
+  t.parts.depth.begin();
   t.layer.begin(f);
   t.layer.put(b);
   t.layer.end();
@@ -165,9 +190,10 @@ function show(t: ReturnType<typeof stage>, b: Building, f = frame(b)) {
 }
 
 describe('a building with photographs', () => {
-  it('is shown by its old drawing, without a gap, until the photograph is there', () => {
+  it('leaves its place empty until the photograph is there, and never shows the old drawing meanwhile', () => {
     const t = stage();
-    expect(show(t, finished('granary')).standing).toEqual(['old granary']);
+    expect(show(t, finished('granary')).standing).toEqual([]);
+    expect([t.layer.photographed, t.layer.drawn]).toEqual([0, 0]);
     expect(t.asked).toContain('granary.webp?v=1');
     expect(t.asked).toContain('granary-low.webp?v=1');
     t.arrive('granary', 'granary-low');
@@ -176,6 +202,41 @@ describe('a building with photographs', () => {
       shadows: ['granary-low#shade-idle'],
     });
     expect([t.layer.photographed, t.layer.drawn]).toEqual([1, 0]);
+  });
+
+  it('is shown by its old drawing when the photograph cannot be had', () => {
+    const t = stage();
+    t.lose('granary');
+    expect(show(t, finished('granary')).standing).toEqual(['old granary']);
+    expect([t.layer.photographed, t.layer.drawn]).toEqual([0, 1]);
+  });
+
+  it('rises on its place, shadow and all, when the photograph comes late, and is simply there with reduced motion', () => {
+    const t = stage();
+    const b = finished('granary');
+    t.arrive('granary', 'granary-low');
+    t.rises('granary', 0.4);
+    expect(show(t, b)).toEqual({ standing: ['granary 0.40'], shadows: ['granary-low#shade-idle 0.40'] });
+    expect(t.layer.fading).toBe(true);
+    expect(show(t, b, frame(b, 0, { still: true })).standing).toEqual(['granary']);
+    expect(t.layer.fading).toBe(false);
+    t.rises('granary', 1);
+    expect(show(t, b).standing).toEqual(['granary']);
+    expect(t.layer.fading).toBe(false);
+  });
+
+  it('keeps what stood there until the photograph of its next look has risen over it', () => {
+    const t = stage();
+    t.arrive('granary-site0', 'granary-low2');
+    expect(show(t, finished('granary', { built: 0.1 })).standing).toEqual(['granary-site0']);
+    const next = finished('granary', { built: 0.3 });
+    expect(show(t, next).standing).toEqual(['granary-site0']);
+    t.arrive('granary-site1');
+    t.rises('granary-site1', 0.5);
+    expect(show(t, next).standing).toEqual(['granary-site0', 'granary-site1 0.50']);
+    expect(t.layer.photographed).toBe(1);
+    t.rises('granary-site1', 1);
+    expect(show(t, next).standing).toEqual(['granary-site1']);
   });
 
   it('has its work laid over it, its working shadow and its smoke only while it is busy', () => {
@@ -275,6 +336,118 @@ describe('a great work', () => {
     const mud = show(t, { ...work, hp: 45 }).standing;
     expect(mud).toEqual(['pyramid-s00', 'pyramid-s00-low#flood-idle 0.50']);
     expect(show(t, { ...work, hp: 10 }).standing).toEqual(['pyramid-s00', 'pyramid-s00-low#flood-idle 0.80']);
+  });
+});
+
+describe('a yard between the buildings', () => {
+  const yard = (): Scenery => ({
+    kind: 'piece',
+    name: 'bakery',
+    files: lookFiles(PICTURES, 'bakery', '') as LookFiles,
+    x: 6,
+    y: 6,
+    w: 2,
+    h: 2,
+    dx: 0,
+    dy: 0,
+    size: 1,
+    rise: 0.5,
+    own: 0.3,
+  });
+
+  /** Puts one yard into the scene, as one frame does. */
+  function put(t: ReturnType<typeof stage>, g: Scenery, strength = 1, now = 0, day = 0) {
+    const { standing, shadows } = t.parts;
+    const f = frame(finished('granary'), now);
+    (f.s as { day: number }).day = day;
+    t.smoke.length = 0;
+    standing.begin();
+    shadows.pool.begin();
+    t.parts.depth.begin();
+    t.layer.begin(f);
+    t.layer.putYard(g, strength);
+    t.layer.end();
+    standing.end();
+    shadows.pool.end();
+    return { standing: t.lying(standing), shadows: t.lying(shadows.pool) };
+  }
+
+  it('is drawn like a building once its photograph is there, and not counted as one', () => {
+    const t = stage();
+    const g = yard();
+    expect(put(t, g).standing).toEqual([]);
+    t.arrive('bakery', 'bakery-low');
+    expect(put(t, g).standing).toEqual(['bakery']);
+    expect(put(t, g).shadows).toEqual(['bakery-low#shade-idle']);
+    expect([t.layer.photographed, t.layer.drawn]).toEqual([0, 0]);
+    expect(t.parts.depth.quads).toBe(1);
+  });
+
+  it('is in use on some days and idle on others, and never in the flood', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low', 'bakery-work');
+    const g = yard();
+    const days = Array.from({ length: 40 }, (_, k) => put(t, g, 1, 0, k * 45).standing.length);
+    expect(days.filter((n) => n === 2).length).toBeGreaterThan(8);
+    expect(days.filter((n) => n === 1).length).toBeGreaterThan(8);
+    for (let y = 6; y < 8; y++) for (let x = 6; x < 8; x++) map.water[y * W + x] = 1;
+    put(t, g, 1, 1000);
+    for (let k = 0; k < 40; k++) {
+      expect(put(t, g, 1, 9000, k * 45).standing).toEqual(['wet bakery.webp?v=1']);
+      expect(t.smoke).toEqual([]);
+    }
+  });
+
+  it('steps back while the player places something: faint, with a faint shadow, and hiding nobody', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low');
+    const { standing, shadows } = put(t, yard(), 0.25);
+    expect(standing).toEqual(['bakery 0.25']);
+    expect(shadows).toEqual(['bakery-low#shade-idle 0.25']);
+    expect(t.parts.depth.quads).toBe(0);
+  });
+});
+
+describe('what the living are told of a building', () => {
+  /** The pictures noted in the last frame: which, by which front sheet, and the kind of surface. */
+  const noted = (t: ReturnType<typeof stage>) => {
+    const { batches, used } = t.parts.depth;
+    return batches.slice(0, used).map((b) => [b.picture.label, b.front?.label ?? null, b.numbers[11]]);
+  };
+
+  it('is its picture with the front sheet, once that is there; till then only where its footprint ends', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low');
+    const b = finished('bakery');
+    show(t, b);
+    expect(t.asked).toContain('bakery-front.webp?v=1');
+    expect(noted(t)).toEqual([['bakery', null, Surface.building]]);
+    expect([...(t.parts.depth.batches[0]?.numbers.slice(8, 11) ?? [])]).toEqual([b.y * TILE, b.y, b.h]);
+    t.arrive('bakery-front');
+    show(t, b);
+    expect(noted(t)).toEqual([['bakery', 'bakery-front#front-idle', Surface.sheet]]);
+  });
+
+  it('lies exactly where the picture lies on the screen', () => {
+    const t = stage();
+    t.arrive('granary', 'granary-low');
+    show(t, finished('granary'), frame(finished('granary'), 0, { left: 13 }));
+    const [sprite] = t.parts.standing.node.children;
+    const [x, y] = t.parts.depth.batches[0]?.numbers ?? [];
+    expect([x, y]).toEqual([Math.fround(sprite?.x ?? 0), Math.fround(sprite?.y ?? 0)]);
+  });
+
+  it('is noted for old drawings and for work laid over it too, and nothing is noted out of view', () => {
+    const t = stage();
+    show(t, finished('temple'));
+    expect(noted(t)).toEqual([['old temple', null, Surface.building]]);
+    t.arrive('granary', 'granary-low', 'granary-work');
+    const busy = finished('granary', { active: true, id: 2 });
+    show(t, busy);
+    expect(noted(t).map(([picture]) => picture)).toEqual(['granary', 'granary-work']);
+    show(t, busy, frame(busy, 0, { left: 4000 }));
+    expect(t.parts.depth.quads).toBe(0);
+    expect(QUAD % 4).toBe(0);
   });
 });
 

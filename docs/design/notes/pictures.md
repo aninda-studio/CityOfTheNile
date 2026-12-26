@@ -35,8 +35,12 @@ designer's decisions and the contracts between the parts of the work.
    instead of jumping from tile to tile, goes round what stands dry, darkens the ground it leaves, and
    turns brown with silt in the season of the flood. Buildings and people in it stand in it.
 6. **Fallback.** Where a telephone cannot give the graphics chip to a page (WebGL 2), the land is painted
-   by the old code. Where a picture is missing or not loaded yet, the old drawing stands in. Once every
-   picture exists, the old drawings of buildings are removed (a later package decides which).
+   by the old code. The old drawing of a building stands in only for a picture that does not exist or could
+   not be fetched, never for one that is on its way: a cartoon that turns into a photograph after some seconds
+   looks worse than an empty plot. While a picture is on its way its place is empty, or what stood there before
+   stays; then the picture rises on it within a third of a second (at once with reduced motion). A veil lies over
+   the map until the pictures of what it shows are there, 3 seconds at most, and 10 on the title. (Changed on
+   25 December 2026: before, the title opened with old drawings, because it never waited.)
 7. **Budget.** Pictures at most 20 MB in all, the Android package at most 25 MB (before: 3 MB), the script
    bundle as before under 1.5 MB. A mission loads only what it can show. The game must stay offline and ask
    for no permission. This changes section 9 of the technical design.
@@ -95,25 +99,33 @@ Which drawing, which look:
 - The **side of the water** (`facings`) is the side of the footprint with the most river or canal tiles
   against it, west before east before south before north when equal.
 - The **quarry** has two variants: 0 limestone, 1 granite, chosen by the rock it stands on.
-- Everything else takes `building.variant % variants`.
+- Everything else takes `building.variant % variants`. The variant is chosen when the building is founded (`lookApart` in
+  `src/core/state.ts`): a look that its neighbours of the same kind do not have. What stands keeps its look for good. The table of
+  looks there has to agree with the photographs; `tests/unit/core/looks.test.ts` holds the two together.
 
 ## What moves, and what grows
 
 **Changed on 25 December 2026. There are no sheets of small figures any more, and no `atlases.json`.**
 
 - **People, beasts, boats and the loads they carry are living bodies in three dimensions**, drawn by a layer of their own: Contracts 2, 3 and 4 of
-  `living-town.md`. The bodies are being made (`src/art/live.json`), their layer is being built in `src/render/live/`, their lives in
-  `src/life/`; one package will build all three into the scene when they are ready. Until then the scene goes on showing the old small drawings of people and
-  boats; nobody spends work on them.
-- **To package R2:** point 1 of your brief is replaced by this section. What remains of it for you: trees and plants as below; the drawing surface opened with
-  `depth: true`; a place in the order of the scene for the living layer (after what stands, before smoke) and for its shadows (in the shadow layer), both empty
-  for now; and one function for the wind, `wind(x, y, seconds)`, that moves trees, reeds, smoke and pennants together, gusts travelling from north to
-  south, which the living town's weather will take over.
+  `living-town.md`. Their bodies are in `src/art/live.json` and `public/art/live/`, their layer in `src/render/live/`, their lives in `src/life/`, and
+  `src/render/scene/living.ts` joins them to the scene: after what stands and before the smoke, their shadows in the shadow layer. The beasts and birds are
+  all there. Of the people there is one body so far, and the boats are still the old flat drawings; nobody spends work on those.
+- **One wind** (`gust` in `src/life/weather.ts`) moves trees, reeds, smoke and pennants together, gusts travelling from north to south.
+- **What grows** is chosen in `src/render/scenery.ts`: the kind of a tree follows from the land as it was made and from a fixed scatter of the tiles, so that it
+  is the same tree every time the town is opened. `src/render/scene/growth.ts` shows it and lets it sway.
+- **The fields are worked plot after plot** (`src/core/plots.ts`): narrow strips in blocks of about 11 by 11 tiles, small uneven patches in the two oldest
+  villages. The painter of the land draws an earth bank round each.
+- **What a field looks like** follows `docs/research/visual/land-plants.md`, "fields" and "flax" (second-checked): seed strewn by hand, so an even
+  carpet and no rows; mud that is scratched and trodden, not turned into furrows; grain as high as a man's shoulder, which hides the bank behind
+  it, shows its side towards the south and throws a shadow; thigh-high stubble that thins out in patches over about 85 days until the ground lies
+  bare and cracked; flax blue for a fifth of its time only, brown-headed when it is ripe, and bare earth after it, because it is pulled up with its
+  roots. Within a plot the line between two stages strays from the edges of the tiles; a bank it never crosses. Neighbouring plots differ in tone.
 - **Trees and plants are pictures like those of buildings**, in `src/art/pictures.json`, made from `art/blender/models/trees.py`: names `tree-<kind>` and
   `plant-<kind>` (`tree-palm`, `tree-palmgroup`, `tree-sycamore`, `tree-acacia`, `tree-thorn`, `tree-tamarisk`, `tree-willow`, `tree-persea`, `tree-dom`, `tree-dead`; `plant-papyrus`, `plant-reed`,
   `plant-lotus`, `plant-grass`, `plant-scrub`, `plant-stones`), footprint 1x1 (the palm group 2x2), several variants, no building sites, no damage, each with its shadow. The
   scene picks the variant by a fixed scatter of the tile, moves the foot a little off the middle of the tile, mirrors none (the light has a side), and sways them by a slight shear about the foot, taller ones slower,
-  each a little out of step with its neighbour but in the same gust; still with reduced motion. The old drawings stand in until the pictures exist.
+  each a little out of step with its neighbour but in the same gust; still with reduced motion.
 - **Standing plants** along marsh and banks, on fallow land and at the desert's edge by a fixed rule from the tile (ground, distance to water, crop state), few enough to stay fast, none at far zoom.
 - **The town's fabric** (`fab-<kind>`, Contract 5 of `living-town.md`) is drawn like buildings, in the same order from back to front.
 
@@ -143,9 +155,8 @@ graphics chip. It is used for the map and for nothing else.
   that saves drawing calls.
 - **Painted on demand**: only when the view, the map or something that moves has changed; moving water and
   leaves at about 30 pictures a second; nothing while the game is in the background.
-- **Fallback.** No WebGL 2, or the chip lost and not given back: the old 2D painting takes over, whole. Until
-  the engine and the first pictures are ready, the old painting is shown too, so that there is never an
-  empty map.
+- **Fallback.** No WebGL 2, or the chip lost and not given back: the old 2D painting takes over, whole. It is
+  also what lies under the veil until the engine is ready.
 
 The land's side of the contract (`src/render/land/index.ts`):
 
@@ -168,6 +179,10 @@ export function createLand(renderer: WebGLRenderer): Land;
 A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00), painted into a
 `RenderTexture` first where the device is too slow for full resolution (0.75, then 0.5).
 
+- **The land is painted into a kept picture** and only what has changed is painted again (`src/render/land/ring.ts`): what changed at
+  one stroke (a field reaped, a road laid) whole and first, the slow change of a day in eight bands, one a frame, which go round and round.
+  They must not begin again at the top with every new day: when days pass faster than eight frames, the lower rows would never have
+  their turn and lie months behind the calendar.
 - **What the map gives** goes into small data textures, rebuilt only when `map.rev`, `map.cropRev`,
   `map.waterRev` or the day changes: soft weights of marsh, black land, sand and rock; height; moisture;
   water today and water the day before, so that the shader can move from one to the other in about a second.
@@ -175,8 +190,9 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   curved strokes and areas into mask textures at about 8 pixels a tile, then given ragged edges and relief
   by the shader.
 - **Materials** are seamless textures of 4 by 4 tiles made in Blender (`art/blender/ground.py` into
-  `public/art/land/`): sand, gravel, cracked black earth, wet silt, meadow, trodden earth, ploughed soil, the
-  growth of grain and of flax, stubble, reed marsh, limestone, granite, and water ripples.
+  `public/art/land/`): sand, gravel, cracked black earth, wet silt, meadow, trodden earth, sown soil, the
+  growth of grain and of flax, stubble, reed marsh, limestone, granite, and water ripples. The plates of the cracked
+  earth are about 0.7 m wide and the cracks a hand: a fine grain, never drawn lines.
 - **Relief**: one height field (land, dikes up, canals down, the edge of the high desert as a cliff, and the
   fine relief of the textures) gives light and shade and short cast shadows from the same sun.
 - **Water**: colour by depth, moving ripples, glints, a wet dark edge on the shore, thin foam; brown with silt

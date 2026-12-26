@@ -82,7 +82,8 @@ float worksAt(vec2 g, float n) { return worksHeight(linesAt(g), n); }
 struct Works { vec2 at; float z; float light; float shade; };
 
 // The camera looks down from the south: walk along its line of sight, from the south and from above, until
-// it meets the ground. Then the light there, and whether something stands between it and the sun.
+// it meets the ground. Then the light there, and whether something stands between it and the sun. \`p\` is
+// where the point would lie if the works were as straight as they are planned; \`at\` is meant so, too.
 Works seeWorks(vec2 p, vec4 d, float n) {
   Works w;
   float hi = LIFT * (d.z < .7 ? DIKE_TALL : .09);
@@ -103,16 +104,20 @@ Works seeWorks(vec2 p, vec4 d, float n) {
   float fromSun = worksAt(w.at - SUNWARD * .045, n);
   float rise = (toSun - fromSun) / .09;
   w.light = (SUN.z - rise * .695) / sqrt(1. + rise * rise) / SUN.z;
-  float over1 = worksAt(w.at + SUNWARD * .13, n) - w.z - .13 * SUN_RISE;
-  float over2 = worksAt(w.at + SUNWARD * .27, n) - w.z - .27 * SUN_RISE;
-  w.shade = smoothstep(-.02, .05, max(over1, over2));
+  float above = -1.;
+  for (int k = 1; k < 5; k++) {
+    float away = float(k) * .085;
+    above = max(above, worksAt(w.at + SUNWARD * away, n) - w.z - away * SUN_RISE);
+  }
+  w.shade = smoothstep(-.02, .03, above);
   return w;
 }
 `;
 
 /** Fields: which plot a point belongs to, its banks, and the crop that stands on it. */
 const FIELDS = `
-struct Plot { int state; bool flax; float grown; float bank; };
+// \`grown\`: how far a growing crop has come, or how much of the stubble is gone. \`tone\`: no plot is quite like the next.
+struct Plot { int state; bool flax; float grown; float tone; float bank; };
 
 ivec4 tileAt(vec2 g) {
   ivec2 c = ivec2(floor(g));
@@ -131,49 +136,91 @@ float bankAt(int sides, vec2 g) {
   return d;
 }
 
-Plot plotAt(vec2 g) {
+// The tile whose crop stands at g. Within a plot, what was reaped or watered on one day does not end along the edges of
+// tiles: the line strays by \`stray\`, but never over a bank.
+ivec4 cropAt(vec2 g, vec2 stray, ivec4 t) {
+  int sides = t.g >> 4;
+  vec2 s = fract(g) + stray;
+  int over_ = (s.x < 0. ? 8 : s.x >= 1. ? 2 : 0) | (s.y < 0. ? 1 : s.y >= 1. ? 4 : 0);
+  if (over_ == 0 || (over_ & sides) != 0) return t;
+  ivec4 u = tileAt(g + stray);
+  int back = ((over_ & 3) << 2) | (over_ >> 2);
+  return (u.g & 15) == 0 || ((u.g >> 4) & back) != 0 ? t : u;
+}
+
+Plot plotAt(vec2 g, vec2 stray) {
   ivec4 t = tileAt(g);
   Plot f;
   f.state = t.g & 15;
   f.flax = f.state > ${FLAX};
-  if (f.flax) f.state -= ${FLAX};
+  f.grown = f.tone = 0.;
+  f.bank = 1.;
+  if (f.state == 0) return f;
+  f.bank = bankAt(t.g >> 4, g);
+  f.tone = texelFetch(uSoil, ivec2(floor(g)), 0).b;
+  t = cropAt(g, stray, t);
+  f.state = (t.g & 15) - (f.flax ? ${FLAX} : 0);
   f.grown = float(t.b) / 255.;
-  f.bank = f.state == 0 ? 1. : bankAt(t.g >> 4, g);
   return f;
 }
 
-// How tall what stands on a plot is, in tiles.
+// How tall what stands on a plot is, in tiles: grain to a man's shoulder, flax to the waist, stubble to the thigh.
 float cropTall(Plot f) {
-  if (f.state == ${Field.Ripe}) return .19;
-  if (f.state != ${Field.Growing}) return 0.;
-  return .19 * smoothstep(.12, .75, f.grown);
+  if (f.state == ${Field.Ripe}) return f.flax ? .19 : .27;
+  if (f.state == ${Field.Growing}) return (f.flax ? .19 : .27) * smoothstep(.10, .72, f.grown);
+  return f.state == ${Field.Stubble} && !f.flax ? .14 * (1. - smoothstep(.15, .7, f.grown)) : 0.;
 }
 
-void layCrop(Plot f, vec2 g, float share, float n, float moist) {
+// How tall the crop is at g: the banks between the plots are bare.
+float standing(vec2 g, vec2 stray, float half_) {
+  Plot f = plotAt(g, stray);
+  return f.bank < half_ ? 0. : cropTall(f);
+}
+
+// Bare fields crack in the sun: pale plates of mud.
+const vec3 BAKED = vec3(1.12, 1.08, 1.02);
+
+// \`n\` and \`m\` are unevenness of the size of a stride and of a house.
+void layCrop(Plot f, vec2 g, float share, float n, float m, float moist) {
   int a = MUD;
   int b = MUD;
   float t = 0.;
   vec3 tint = vec3(1.);
-  if (f.state == ${Field.Dry}) { a = b = DRY; tint = vec3(1.12, 1.08, 1.02); }
+  vec3 later = vec3(1.);
+  float soft = .12;
+  if (f.state == ${Field.Dry}) { a = b = DRY; tint = BAKED; }
   else if (f.state == ${Field.Ready}) { a = b = MUD; tint = vec3(.72, .70, .70); }
   else if (f.state == ${Field.Sown}) { a = b = SOWN; }
-  else if (f.state == ${Field.Stubble}) { a = b = STUBBLE; }
+  else if (f.state == ${Field.Stubble}) {
+    // Grain leaves tall straw, which herds graze off and feet tread down in patches. Flax is pulled up with its roots
+    // and leaves bare earth, which only has to dry.
+    float s = f.grown * 1.25 + (n - .5) * .35 + (m - .5) * .75;
+    a = f.flax ? SOWN : STUBBLE;
+    b = DRY;
+    t = f.flax ? smoothstep(.0, .55, s) : smoothstep(.34, .78, s) * .93;
+    if (f.flax) tint = vec3(.80, .77, .75);
+    later = BAKED;
+    soft = .3;
+  }
   else if (f.state == ${Field.Ripe}) { a = b = f.flax ? FLAX3 : GRAIN4; }
   else {
     float s = clamp(f.grown + (n - .5) * .22, 0., 1.);
     if (f.flax) {
+      // Blue for three weeks, long before it is ripe; then the seed heads swell over stems that are still green.
       if (s < .34) { a = SOWN; b = FLAX1; t = smoothstep(.0, .16, s); }
-      else { a = FLAX1; b = FLAX2; t = smoothstep(.36, .56, s); }
+      else if (s < .68) { a = FLAX1; b = FLAX2; t = smoothstep(.36, .52, s); }
+      else { a = FLAX2; b = FLAX3; t = smoothstep(.70, .82, s); later = mix(vec3(.78, 1.04, .84), vec3(1.), smoothstep(.84, 1., s)); }
     } else {
       if (s < .12) { a = SOWN; b = GRAIN1; t = smoothstep(-.04, .1, s); }
       else if (s < .5) { a = GRAIN1; b = GRAIN2; t = smoothstep(.2, .42, s); }
       else { a = GRAIN2; b = GRAIN3; t = smoothstep(.54, .74, s); }
       // The green turns towards straw before the harvest.
-      tint = mix(vec3(1.), vec3(1.5, 1.18, .82), smoothstep(.86, 1., s) * .55);
+      tint = later = mix(vec3(1.), vec3(1.5, 1.18, .82), smoothstep(.86, 1., s) * .55);
     }
   }
-  if (t < .98) over(look(a, g), a, share, tint * (a == SOWN ? vec3(mix(1.08, .78, moist)) : vec3(1.)));
-  if (t > .02) over(look(b, g), b, share * t, tint);
+  vec3 own = mix(vec3(.90, .91, .93), vec3(1.10, 1.07, 1.02), f.tone);
+  if (t < .98) over(look(a, g), a, share, own * tint * (a == SOWN ? vec3(mix(1.08, .78, moist)) : vec3(1.)));
+  if (t > .02) lay(look(b, g), b, share * t, own * later, soft);
   if (hgt > .03) hgt = .03 + (hgt - .03) * .4;
 }
 `;
@@ -320,36 +367,56 @@ void main() {
 
   // ---- fields
   vec2 plotted = p + (mid.ar - .5) * .30 + (small.ar - .5) * .12;
-  ivec4 tile = tileAt(plotted);
-  Plot plot = plotAt(plotted);
-  Plot front = plotAt(plotted + vec2(0., .15));
+  vec2 wander = clamp((mid.ar - .5) * 1.5 + (small.ra - .5) * .9, -.95, .95);
+  Plot plot = plotAt(plotted, wander);
+  Plot front = plotAt(plotted + vec2(0., .20), wander);
   // The tops of tall crops lean up the screen over the bank or the path behind them.
   float reach = cropTall(front) * LIFT;
   bool leaning = reach > .02 && (front.state != plot.state || plot.bank < .09);
   if (plot.state != 0 || leaning) {
-    float half_ = .062 + (small.r - .5) * .05;
+    float half_ = .046 + (small.r - .5) * .045;
     float inside = smoothstep(half_ - .012, half_ + .034, plot.bank);
+    float own = plot.bank < half_ ? 0. : cropTall(plot);
+    bool hidden = false;
     if (plot.state != 0) {
       // The low bank between plots: trodden earth with grass along it, lit on its sunny side.
       if (inside < .99) {
         over(look(GRASS, p), GRASS, .9, vec3(1.25, 1.12, .92));
         col *= 1.06;
       }
-      layCrop(plot, p, inside, small.a, moist);
+      layCrop(plot, p, inside, small.a, mid.r, moist);
     }
     if (leaning) {
       vec2 g = plotted + vec2(0., reach);
-      Plot behind = plotAt(g);
+      Plot behind = plotAt(g, wander);
       if (cropTall(behind) > .02) {
         float tops = smoothstep(half_ - .012, half_ + .034, behind.bank);
-        layCrop(behind, p, tops, small.a, moist);
+        layCrop(behind, p, tops, small.a, mid.r, moist);
+        hidden = tops > .5;
       }
     }
-    // A plot's bank and its crop throw a short shadow to the right and up the screen.
-    Plot sunny = plotAt(plotted + SUNWARD * .13);
-    float gone = cropTall(sunny) * step(.05, sunny.bank) - cropTall(plot) * step(.05, plot.bank);
-    col *= mix(vec3(1.), SKYLIGHT * 1.35, smoothstep(.03, .12, gone) * .8);
-    float ridge = (smoothstep(.0, .06, plot.bank) - smoothstep(.0, .06, plotAt(plotted + SUNWARD * .035).bank));
+    if (!hidden) {
+      // Where tall straw ends towards the south one looks at its side: a wall of stalks, darkest at the foot.
+      float high = own * LIFT;
+      if (high > .03 && standing(plotted + vec2(0., high), wander, half_) < own * .6) {
+        float near_ = 0.;
+        float far_ = high;
+        for (int k = 0; k < 3; k++) {
+          float t = (near_ + far_) * .5;
+          if (standing(plotted + vec2(0., t), wander, half_) < own * .6) far_ = t; else near_ = t;
+        }
+        float stalks = texture(uCloud, vec2(p.x * 2.9, p.y * .35)).r - .5;
+        col *= mix(.40, .92, clamp((near_ + far_) * .5 / high + stalks * .5, 0., 1.)) * (1. + stalks * .7);
+      }
+      // What stands taller towards the sun throws its shadow over it, to the right and up the screen.
+      float above = 0.;
+      for (int k = 1; k < 4; k++) {
+        float away = float(k) * .08;
+        above = max(above, standing(plotted + SUNWARD * away, wander, half_) - own - away * SUN_RISE);
+      }
+      col *= mix(vec3(1.), SKYLIGHT * 1.35, smoothstep(.0, .05, above) * .8);
+    }
+    float ridge = smoothstep(.0, .06, plot.bank) - smoothstep(.0, .06, plotAt(plotted + SUNWARD * .035, vec2(0.)).bank);
     col *= 1. - clamp(ridge, -.5, .6) * .55;
   }
 
@@ -377,21 +444,33 @@ void main() {
     tint *= 1. + .24 * (1. - smoothstep(.02, .15, d.x + n * .05)) - .16 * smoothstep(.17, .28, d.x + n * .08) * (1. - smoothstep(.30, .46, d.x)) * (1. - yard * .6);
     over(wide(TRODDEN, p, mid.r), TRODDEN, worn, tint);
   }
-  if (d.z < .74 || d.w < .66) {
-    Works w = seeWorks(p, d, n);
+  if (d.z < .80 || d.w < .74) {
+    // Ditches are dug and banks are heaped by hand: no edge of theirs runs straight.
+    vec2 bent = p + (mid.ra - .5) * .24 + (small.ra - .5) * .10;
+    Works w = seeWorks(bent, linesAt(bent), n);
     vec4 l = linesAt(w.at);
     float bank = 1. - smoothstep(.34, .40, l.z + n * .05);
     if (bank > .01) {
-      over(wide(TRODDEN, w.at, small.a), TRODDEN, bank, vec3(.66, .61, .55));
-      over(look(GRASS, w.at), GRASS, bank * clamp(smoothstep(.10, .26, l.z) * .75 + (mid.a - .5) * .9, 0., 1.), vec3(1.25, 1.12, .9));
-      over(look(TRODDEN, w.at), TRODDEN, (1. - smoothstep(.03, .10, l.z + n * .02)) * .95, vec3(.96, .92, .85));
+      over(wide(TRODDEN, p, small.a), TRODDEN, bank, vec3(.66, .61, .55));
+      over(look(GRASS, p), GRASS, bank * clamp(smoothstep(.10, .26, l.z) * .75 + (mid.a - .5) * .9, 0., 1.), vec3(1.25, 1.12, .9));
+      over(look(TRODDEN, p), TRODDEN, (1. - smoothstep(.03, .10, l.z + n * .02)) * .95, vec3(.96, .92, .85));
     }
+    // What was dug out lies along both sides: lumps of old mud, overgrown on the side away from the water.
     float spoil = smoothstep(.22, .27, l.w) * (1. - smoothstep(.42, .52, l.w + n * .06));
-    if (spoil > .01) over(look(DRY, w.at * 1.2), DRY, spoil * .9, vec3(1.02, .95, .86) * mix(1.05, .85, sand));
+    if (spoil > .01) {
+      over(look(ROCK, p * 1.45), ROCK, spoil * .95, vec3(.60, .53, .46) * mix(1.05, .85, sand));
+      float grown = smoothstep(.29, .40, l.w + (small.r - .5) * .16) * smoothstep(.40, .60, mid.a + (small.a - .5) * .5);
+      over(look(GRASS, p * 1.15), GRASS, spoil * grown * .9, vec3(1.25, 1.14, .88));
+    }
     float cut = 1. - smoothstep(.22, .27, l.w + n * .03);
     if (cut > .01) {
       float bed_ = 1. - smoothstep(.10, .15, l.w + n * .02);
-      over(look(MUD, w.at), MUD, cut, mix(vec3(1.25, 1.18, 1.08), vec3(.66, .64, .62), bed_));
+      over(look(MUD, p), MUD, cut, mix(vec3(1.25, 1.18, 1.08), vec3(.70, .67, .64), bed_));
+      // The bed dries from its sides: small plates of mud, and a dark damp thread where the last water ran.
+      float plates = bed_ * smoothstep(.015, .075, l.w + (small.a - .5) * .13 + (mid.r - .5) * .08);
+      if (plates > .02) over(look(DRY, p * 1.15), DRY, plates, vec3(.68, .62, .56));
+      float foot = smoothstep(.08, .13, l.w) * (1. - smoothstep(.15, .20, l.w));
+      over(look(GRASS, p * 1.2), GRASS, foot * smoothstep(.46, .62, mid.r + (small.r - .5) * .6), vec3(.95, 1., .78));
     }
     worksLight = mix(vec3(w.light), vec3(0.), w.shade);
     worksLight = SKYLIGHT + (1. - SKYLIGHT) * worksLight;

@@ -1,0 +1,395 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Wild birds on the ground and on the water, alone or in flocks. One comes in over the edge of the map with
+// its company, settles where its kind feeds, keeps to its place in the loose flock that drifts on over the
+// ground, goes to another ground when this one is done, goes up with all the others when somebody comes
+// too near, sleeps where its kind sleeps, and flies on when its time in the valley is over.
+//
+// What a kind does there: manners.ts. Which kind, where, how many and when: habits.ts.
+import type { Being } from '../being';
+import { Company, type CompanyKind } from '../company';
+import { G, TRUNK } from '../land';
+import { Alarm } from '../needs';
+import type { Spot, What } from '../places';
+import { scatter } from '../scatter';
+import { fly, type Row, soar, stay, waitFor } from '../steps';
+import { OF_A_FLOCK, temperAmong, together } from '../telling';
+import type { Town } from '../town';
+import type { BeingCard } from '../types';
+import { atHomeOnWater } from '../walk';
+import { type Ground, groundNear, tilesOf } from './grounds';
+import { MANNERS, type Manner } from './manners';
+import { inSeason, type Season, shareOf, visits } from './presence';
+
+/** How one kind lives in the valley. */
+export interface Habit {
+  /** Its name among the kinds (kinds/birds.ts), and in the table of which kind is met when, if that is another. */
+  readonly kind: string;
+  readonly met?: string;
+  /** The same kind may have two ways to live: pairs all the year, and flocks in winter. */
+  readonly name?: string;
+  readonly manner: Manner;
+  /** So many together. */
+  readonly group: readonly [few: number, many: number];
+  /** Tiles of its ground that one group wants, and the most groups on a map. */
+  readonly each: number;
+  readonly most: number;
+  /** Where it feeds, best first; at least and at most so far from houses, in tiles. */
+  readonly grounds: readonly Ground[];
+  readonly quiet: number;
+  readonly close?: number;
+  /** Where it sleeps, best first; not given: where it is. */
+  readonly roost?: readonly What[];
+  /** Hours between which it is about; and whether it rests through the heat of noon. */
+  readonly wakes: readonly [from: number, to: number];
+  readonly siesta?: boolean;
+  /** The times of the year in which it is in the valley; not given: all the year. */
+  readonly year?: readonly Season[];
+  /** How far they stand from the middle of the flock, in tiles, and seconds on one ground before they fly to another. */
+  readonly spread: number;
+  readonly stays: readonly [least: number, most: number];
+  /** Depth of water in which it stands, in tiles. Swimmers go on any water. */
+  readonly deep: number;
+  /** After a fright they come down again a little way off, or go far away. */
+  readonly fright: 'round' | 'away';
+}
+
+/** Tiles to look for ground in: over the whole of any map. */
+const FAR = 60;
+/** Seconds between two times that the flock as a whole moves on by a step or two. */
+const DRIFTS = 11;
+
+export class Flock extends Company {
+  /** The middle of the flock, or of the ground to which it is flying. */
+  place: Spot | null = null;
+  /** The way in which it drifts over its ground while it feeds. */
+  drift = 0;
+  /** Rises each time all of them fly to another place. */
+  moves = 0;
+  roosting = false;
+  resting = false;
+  protected movedAt = 0;
+  private driftedAt = 0;
+  private bored = 60;
+
+  constructor(
+    town: Town,
+    site: number,
+    sort: CompanyKind,
+    readonly habit: Habit,
+  ) {
+    super(town, site, sort);
+    this.drift = scatter(this.seed, 11) * Math.PI * 2;
+  }
+
+  override muster(): void {
+    const { habit, seed } = this;
+    const [few, many] = habit.group;
+    // Small groups are commoner than large ones.
+    this.keep(habit.kind, habit.kind, few + Math.floor((many - few + 0.99) * scatter(seed, 12) ** 1.4));
+    // They know where they are going when they come.
+    if (!this.place) this.think();
+  }
+
+  // ---------------------------------------------------------------- the flock as a whole
+
+  override think(): void {
+    const { habit, town, clock } = this;
+    const [from, to] = habit.wakes;
+    const night = !clock.between(from, to);
+    if (!this.place) {
+      this.roosting = night;
+      this.moveOn(0);
+      return;
+    }
+    if (night !== this.roosting) {
+      this.roosting = night;
+      // To the trees, or out to feed. Whoever sleeps where it stands only does something else there.
+      if (!habit.roost || !this.moveOn(0)) this.moves++;
+      return;
+    }
+    if (night) return;
+    this.resting = habit.siesta === true && town.weather.heat > 0.35 && clock.between(11.5, 15);
+    if (this.misplaced()) {
+      if (!this.moveOn(3)) this.takeRefuge();
+    } else if (this.resting) return;
+    else if (town.seconds > this.movedAt + this.bored) this.moveOn(6);
+    else if (town.seconds > this.driftedAt + DRIFTS) this.wander();
+  }
+
+  /** The water has grown too deep where they stand, or has run away from under those who swim. */
+  private misplaced(): boolean {
+    const { town, habit, swims } = this;
+    if (town.seconds < this.movedAt + 3) return false;
+    const deepest = Math.max(0.02, habit.deep * 1.3);
+    return this.members.some((m) => {
+      if (m.air || m.z > 0) return false;
+      const depth = town.land.depthAt(m.x, m.y);
+      return swims ? depth < 0.005 : depth > deepest && !this.floats;
+    });
+  }
+
+  /** Their own ground is under water everywhere: any that is dry will do. */
+  private takeRefuge(): void {
+    const { town, place, dice } = this;
+    const dry =
+      place && town.places.near('high', place.x, place.y, dice, { reach: FAR, quiet: 1, roam: 0.3 });
+    if (dry) this.flyTo(dry);
+  }
+
+  /** Whether the water bears them. */
+  private get floats(): boolean {
+    const kind = this.members[0]?.kind;
+    return kind !== undefined && atHomeOnWater(kind);
+  }
+
+  /** Whether they feed on the water, as ducks do. Geese swim too, but graze on land. */
+  get swims(): boolean {
+    const { manner } = this.habit;
+    return manner === 'swim' || manner === 'dive';
+  }
+
+  /** A step or two on over the same ground; along its edge when it ends there. */
+  private wander(): void {
+    const { place, town } = this;
+    const dice = this.members[0]?.dice;
+    if (!place || !dice) return;
+    this.driftedAt = town.seconds + dice.between(-3, 3);
+    for (let k = 0; k < 6; k++) {
+      const a = this.drift + (dice.roll() - 0.5) * (0.6 + k * 0.9);
+      const r = dice.between(0.5, 1.3);
+      const x = place.x + Math.cos(a) * r;
+      const y = place.y + Math.sin(a) * r;
+      if (!this.stands(x, y) || this.crowded(x, y)) continue;
+      this.drift = a;
+      this.place = { x, y, face: a };
+      return;
+    }
+    this.drift += Math.PI * dice.between(0.6, 1.4);
+  }
+
+  /** Houses or a man at work lie in the way of the flock. */
+  private crowded(x: number, y: number): boolean {
+    const i = this.town.land.tile(x, y);
+    return i < 0 || this.town.land.quiet[i] < this.habit.quiet;
+  }
+
+  /** Chooses other ground, at least so far off; each of them flies there when it is next asked what it does. */
+  moveOn(least: number, reach = FAR): boolean {
+    const { habit, town } = this;
+    const dice = this.members[0]?.dice;
+    if (!dice) return false;
+    const { w, h } = town.land;
+    // When the town is opened they are anywhere; later they go on from where they are.
+    const x = this.place?.x ?? dice.between(0.1, 0.9) * w;
+    const y = this.place?.y ?? dice.between(0.1, 0.9) * h;
+    const night = this.roosting;
+    const list: readonly Ground[] = night ? (habit.roost ?? habit.grounds) : habit.grounds;
+    const wish = {
+      reach,
+      roam: night ? 0.15 : 0.4,
+      quiet: night ? Math.min(2, habit.quiet) : habit.quiet,
+      close: night ? undefined : habit.close,
+      least: this.place ? least : 0,
+      soon: this.floats ? undefined : Math.max(0.03, habit.deep),
+    };
+    for (const ground of list) {
+      const spot = groundNear(town, ground, x, y, dice, wish);
+      if (!spot) continue;
+      this.flyTo(spot);
+      return true;
+    }
+    this.movedAt = town.seconds;
+    return false;
+  }
+
+  /** All of them go up, one after another, and over to a place. */
+  protected flyTo(place: Spot): void {
+    const { habit, town, dice } = this;
+    this.place = place;
+    this.moves++;
+    this.movedAt = town.seconds;
+    this.driftedAt = town.seconds + dice.between(4, 9);
+    this.drift = dice.roll() * Math.PI * 2;
+    this.bored = dice.between(habit.stays[0], habit.stays[1]);
+    for (const m of this.members) if (!m.air) town.thinkAgain(m);
+  }
+
+  // ---------------------------------------------------------------- one of them
+
+  override *live(me: Being): Row {
+    const { place, moves, habit } = this;
+    if (!place) {
+      // No ground for them today: they stay over the edge of the map until there is some.
+      if (me.air) yield soar({ ...this.beyond(21), z: 3 }, 8, 'fly', { until: () => this.place !== null });
+      else yield stay('stand', 3, 'stand');
+      return;
+    }
+    const same = (): boolean => this.moves === moves;
+    // The tree may be the very one under which it has been feeding: then it flies up.
+    const up = this.inTrees ? me.z === 0 : me.z > 0;
+    if (me.air || up || me.distanceTo(place.x, place.y) > habit.spread + 2) {
+      // They do not go up at one stroke, but one after another within a second, the quick ones first.
+      if (!me.air) {
+        const late = 0.75 * (1 - me.temper.lively) + me.dice.between(0, 0.15);
+        yield waitFor(() => false, late, 'alert', 'alert');
+      }
+      const spot = this.spotFor(me, place);
+      yield fly(this.roosting && habit.roost ? this.perch(me, spot) : spot, this.roosting ? 'roost' : 'fly');
+    }
+    if (this.roosting) {
+      while (same()) yield stay('sleep', me.dice.between(10, 25), 'roost', { until: () => !same() });
+      return;
+    }
+    yield* this.feed(me, same);
+  }
+
+  /** What it does on its ground, until the flock flies on. */
+  protected feed(me: Being, same: () => boolean): Row {
+    return MANNERS[this.habit.manner](me, this, same);
+  }
+
+  /** Whether they are asleep, or about to be, in the crown of a tree. */
+  private get inTrees(): boolean {
+    const { place, town, roosting, habit } = this;
+    if (!place || !roosting || !habit.roost) return false;
+    return town.places.fits('tree', town.land.tile(place.x, place.y));
+  }
+
+  /** In the crown of a tree, round its trunk, or on whatever ground it is. */
+  private perch(me: Being, spot: { x: number; y: number }): { x: number; y: number; z: number } {
+    const at = this.place;
+    if (!at || !this.inTrees) return { ...spot, z: 0 };
+    let bough = { ...spot, z: 0 };
+    // Not on a bough where another sits already.
+    for (let k = 0; k < 8; k++) {
+      const a = me.dice.roll() * Math.PI * 2;
+      const r = 0.34 * Math.sqrt(me.dice.roll());
+      bough = {
+        x: Math.floor(at.x) + TRUNK.x + Math.cos(a) * r,
+        y: Math.floor(at.y) + TRUNK.y + Math.sin(a) * r * 0.6,
+        z: me.dice.between(0.5, 0.85),
+      };
+      if (!this.town.taken(bough.x, bough.y, me.room)) break;
+    }
+    return bough;
+  }
+
+  /** Whether one of them can stand there, or swim there. */
+  stands(x: number, y: number): boolean {
+    const { town, habit } = this;
+    const kind = this.members[0]?.kind;
+    if (!kind || !town.ways.open(kind.walker, x, y)) return false;
+    const depth = town.land.depthAt(x, y);
+    return this.swims ? depth > 0.015 : depth <= habit.deep;
+  }
+
+  /**
+   * Its own place in the flock as it lies now: each keeps to its side and its distance, so that a flock that
+   * drifts on stays the same flock. Lines are wider than deep.
+   */
+  ownPlace(me: Being): { x: number; y: number } {
+    const { place, habit, drift } = this;
+    if (!place) return me;
+    const a = scatter(me.seed, 41) * Math.PI * 2;
+    const r = habit.spread * Math.sqrt(scatter(me.seed, 42));
+    const across = Math.cos(a) * r;
+    const along = Math.sin(a) * r * 0.55;
+    const c = Math.cos(drift);
+    const s = Math.sin(drift);
+    return { x: place.x + c * along - s * across, y: place.y + s * along + c * across };
+  }
+
+  /** Where it comes down: its own place, or a free one near it. */
+  private spotFor(me: Being, place: Spot): { x: number; y: number } {
+    const { town, habit } = this;
+    const sleeps = this.roosting && habit.roost !== undefined;
+    const own = sleeps ? place : this.ownPlace(me);
+    const reach = sleeps ? 0.35 : habit.spread * 0.6;
+    for (let k = 0; k < 12; k++) {
+      const a = me.dice.roll() * Math.PI * 2;
+      const r = k === 0 && !sleeps ? 0 : reach * Math.sqrt(me.dice.roll()) * (0.4 + k * 0.1);
+      const x = own.x + Math.cos(a) * r;
+      const y = own.y + Math.sin(a) * r;
+      if (town.taken(x, y, Math.max(me.room + 0.02, me.length * 0.5))) continue;
+      if (sleeps ? this.sleepsAt(x, y) : this.stands(x, y)) return { x, y };
+    }
+    return place;
+  }
+
+  /** Ducks and geese sleep on the water too, all others where they can stand, or on a bough above it. */
+  private sleepsAt(x: number, y: number): boolean {
+    const { land } = this.town;
+    if (land.groundAt(x, y) === G.Closed) return false;
+    return this.floats || this.inTrees || land.depthAt(x, y) <= Math.max(0.02, this.habit.deep);
+  }
+
+  /** One goes up, and all go up. */
+  override startled(me: Being, _by: Being, alarm: number): Row | 'again' | 'calm' | null {
+    if (this.roosting && me.z > 0.3) return 'calm';
+    // They are about to go up, or going up, already.
+    if (this.town.seconds < this.movedAt + 3) return 'calm';
+    if (alarm < Alarm.Go) return null;
+    const { habit, moves } = this;
+    const went = habit.fright === 'round' ? this.moveOn(4, 16) || this.moveOn(4) : this.moveOn(9);
+    // With nowhere else to go they only step aside.
+    if (!went || this.moves === moves) return null;
+    return 'again';
+  }
+
+  /** The point beyond the edge of the map from which this company comes and to which it goes. */
+  private beyond(way: number): { x: number; y: number } {
+    const { w, h } = this.town.land;
+    const along = scatter(this.seed, way);
+    const side = Math.floor(scatter(this.seed, way, 1) * 4);
+    if (side === 0) return { x: along * w, y: -2 };
+    if (side === 1) return { x: along * w, y: h + 2 };
+    return { x: side === 2 ? -2 : w + 2, y: along * h };
+  }
+
+  override arrive(me: Being): void {
+    const at = this.beyond(21);
+    me.x = at.x + me.dice.between(-1.5, 1.5);
+    me.y = at.y + me.dice.between(-1.5, 1.5);
+    me.z = me.kind.flight?.height ?? 2;
+    me.air = true;
+  }
+
+  override *depart(me: Being): Row {
+    if (!me.air) yield waitFor(() => false, me.dice.between(0, 1.2), 'alert', 'alert');
+    const to = this.beyond(22);
+    yield fly({ x: to.x + me.dice.between(-2, 2), y: to.y + me.dice.between(-2, 2), z: 2 }, 'away', {
+      through: true,
+    });
+  }
+
+  override card(me: Being): Partial<BeingCard> {
+    const n = this.count(() => true);
+    return { lines: [together('flock', n), ...temperAmong(me, this.members, OF_A_FLOCK)] };
+  }
+}
+
+/** How many groups of a kind find room in a town now. */
+export function roomFor(town: Town, habit: Habit): number {
+  let tiles = 0;
+  for (const ground of habit.grounds) tiles += tilesOf(town, ground, habit.quiet, habit.close);
+  // A small piece of ground is enough for one, if it is there at all.
+  return tiles < habit.each * 0.12 ? 0 : Math.min(habit.most, Math.ceil(tiles / habit.each));
+}
+
+/** The company kind of a habit: so many groups as find room, each for as long as it stays in the valley. */
+export function flocksOf(habit: Habit): CompanyKind {
+  const name = habit.name ?? habit.kind;
+  const met = habit.met ?? habit.kind;
+  return {
+    name,
+    sites: (town) => {
+      if (shareOf(met, town.age) <= 0 || !inSeason(town.day, habit.year)) return [];
+      const out: number[] = [];
+      const room = roomFor(town, habit);
+      for (let k = 1; k <= room; k++) if (visits(town, name, met, k)) out.push(k);
+      return out;
+    },
+    found: (town, site, sort) => new Flock(town, site, sort, habit),
+  };
+}

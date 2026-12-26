@@ -9,7 +9,8 @@
 //
 //   - The page, the scripts, the styles and the lists (core) are fetched when a version is set up. If
 //     one of them does not arrive, the version is not set up and the one before it stays in use.
-//   - The pictures follow a few at a time, whenever the page asks.
+//   - The pictures follow a few at a time, whenever the page asks, and with them the bodies of those who
+//     live in the town and the voices of the animals.
 //   - A file is kept under its mark, and what the network brings is used only if its contents have
 //     that mark. So the game never mixes files of two versions, not even while the website is being
 //     replaced, and what has not changed is not fetched again.

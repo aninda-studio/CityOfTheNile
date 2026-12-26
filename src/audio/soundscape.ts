@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The whole sound of the game as one set of audio nodes: music, background and effects, each with its
-// volume, a little shared room echo, and a guard at the end that no burst of sounds can push into
-// distortion. It works on any audio context: the engine gives it the device's, and the development
+// The whole sound of the game as one set of audio nodes: music, background, effects and the voices of the
+// animals, each with its volume, a little shared room echo, and a guard at the end that no burst of sounds
+// can push into distortion. It works on any audio context: the engine gives it the device's, and the development
 // page gives it one that renders to memory so that the result can be measured.
 //
 //   music ──────► step back ► music volume ──┬──────────────► master ► guard ► out
 //   effects ────► sound volume ──────────────┼──────────────►   ▲
+//   animals ────► sound volume ──────────────┼──────────────►   │
 //   background ─► sound volume ──────────────│──────────────►   │
 //                                            └► room echo ──────┘
 import type { AudioScene, SoundId } from '../app/contract';
+import type { Call } from '../life/types';
 import { type Background, createBackground } from './background';
+import { type Calls, createCalls, type FetchVoice } from './calls';
 import { clamp } from './dice';
 import { isLongEffect, LONG_EFFECT_SECONDS, playEffect } from './effects';
 import { type Kit, type Ledger, makeKit } from './kit';
@@ -18,13 +21,15 @@ import { backgroundMix, musicMood } from './mood';
 import { createMusic, type Music } from './music';
 
 export interface SoundscapeOptions {
-  /** The same seed gives the same music, birds and work. */
+  /** The same seed gives the same music and work. */
   seed: number;
   /** Leave a layer out by passing false; the development page does so to measure one layer alone. */
   music?: boolean;
   background?: boolean;
   /** Seconds over which the whole comes up from silence at the start. */
   fadeIn?: number;
+  /** Where the recordings of the animals come from, when not from the game's own files. */
+  voices?: FetchVoice;
 }
 
 export interface Soundscape {
@@ -33,6 +38,10 @@ export interface Soundscape {
   setScene(scene: AudioScene, atOnce?: boolean): void;
   /** Starts an effect now, or at a given time on the audio clock. */
   play(sound: SoundId, at?: number): void;
+  /** Lets an animal be heard now. */
+  call(call: Call): void;
+  /** Resolves when no recording is on its way any more. */
+  settled(): Promise<void>;
   /** Hands the audio clock everything that starts before `horizon`. Call it a few times a second. */
   scheduleUntil(horizon: number): void;
   /** Brings the whole output to a level (0 or 1) over about `seconds`. */
@@ -45,6 +54,8 @@ const VOLUME_EASE = 0.05;
 /** How much of the music and of the effects is sent to the room echo. */
 const MUSIC_TO_ROOM = 0.3;
 const EFFECTS_TO_ROOM = 0.12;
+/** Out of doors hardly anything comes back: only from walls and from the cliff. */
+const CALLS_TO_ROOM = 0.05;
 /** The echo: its length in seconds and how fast it dies (the time to fall to about a third). */
 const ROOM_SECONDS = 0.9;
 const ROOM_FALL = 0.15;
@@ -137,11 +148,13 @@ export function createSoundscape(ctx: BaseAudioContext, options: SoundscapeOptio
   const musicVolume = gainNode(ctx, 0, master, gainNode(ctx, MUSIC_TO_ROOM, room.input));
   const stepBack = gainNode(ctx, 1, musicVolume);
   const effectsVolume = gainNode(ctx, 0, master, gainNode(ctx, EFFECTS_TO_ROOM, room.input));
+  const callsVolume = gainNode(ctx, 0, master, gainNode(ctx, CALLS_TO_ROOM, room.input));
   const backgroundVolume = gainNode(ctx, 0, master);
 
   const music: Music | null = options.music === false ? null : createMusic(kit, stepBack, options.seed + 1);
   const background: Background | null =
     options.background === false ? null : createBackground(kit, backgroundVolume);
+  const calls: Calls = createCalls(kit, callsVolume, options.voices);
   let effectsHeard = false;
 
   function ease(param: AudioParam, value: number, atOnce: boolean): void {
@@ -156,6 +169,7 @@ export function createSoundscape(ctx: BaseAudioContext, options: SoundscapeOptio
       const soundGain = sliderToGain(soundSlider);
       ease(musicVolume.gain, musicGain, atOnce);
       ease(effectsVolume.gain, soundGain, atOnce);
+      ease(callsVolume.gain, soundGain, atOnce);
       ease(backgroundVolume.gain, soundGain, atOnce);
       // A layer turned right down is not made at all.
       music?.setHeard(musicGain > 0);
@@ -175,6 +189,10 @@ export function createSoundscape(ctx: BaseAudioContext, options: SoundscapeOptio
         stepBack.gain.setTargetAtTime(1, t + LONG_EFFECT_SECONDS, 0.6);
       }
     },
+    call(call) {
+      if (effectsHeard) calls.play(call);
+    },
+    settled: () => calls.settled(),
     scheduleUntil(horizon) {
       const now = ctx.currentTime;
       music?.scheduleUntil(horizon, now);

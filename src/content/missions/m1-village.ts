@@ -36,8 +36,9 @@ const TEXT = 'mission.m1';
  * text is in src/content/text/missions-a.en.ts. A name is three keys (the name, `.d` for what it does,
  * `.h` for its history note), because the interface asks for each by itself. The rest are the note
  * on homes (the general one speaks of brick houses), the note on pastures (the general one speaks of
- * the plough and of Giza) and the lines of advice, the alerts and the hints that name a granary, mud
- * bricks, a wharf, a storehouse, scribes, walls, a dike or a town.
+ * the plough and of Giza), the lines of advice, the alerts and the hints that name a granary, mud
+ * bricks, a wharf, a storehouse, scribes, walls, a dike or a town, and the places as the cards of
+ * living beings name them ("Works at the store pits").
  */
 const READ_OTHERWISE: readonly string[] = [
   'b.granary',
@@ -78,6 +79,9 @@ const READ_OTHERWISE: readonly string[] = [
   'ui.tip.reserve',
   'ui.tip.maat.order',
   'ui.leave.finished',
+  'life.place.granary',
+  'life.place.fishery',
+  'life.place.townCentre',
 ];
 
 const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(

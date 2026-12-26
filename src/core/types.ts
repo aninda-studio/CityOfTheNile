@@ -236,7 +236,7 @@ export interface MapState {
   dikeHp: Uint8Array; // 0..100 condition of a dike tile; 0 = breached
   crop: Uint8Array; // CropId: the tile is a field of this crop (0 = not a field)
   cropStage: Uint8Array; // CropStageId
-  cropAge: Uint8Array; // days since sowing, capped at 255
+  cropAge: Uint8Array; // days since sowing, on stubble since the harvest, capped at 255
   cropYield: Uint8Array; // expected yield fixed at sowing, in tenths of a unit
   bld: Uint16Array; // id of the building standing here, 0 if none
   /** Bumped when terrain, features, plans or building footprints change. */
@@ -294,6 +294,12 @@ export interface Building {
   paused: boolean;
   /** Small fixed number for visual variety. */
   variant: number;
+  /**
+   * The day (`GameState.day`) on which it was finished. Absent for what stood there when the mission began and
+   * in games saved before this was kept: older than anyone needs to know. Only the look of the town asks
+   * for it (yards and rubbish grow round what has stood for a while); no rule does.
+   */
+  since?: number;
   /** Finished, switched on, in repair and staffed well enough to serve: set daily by the labour step. */
   active: boolean;
   /**

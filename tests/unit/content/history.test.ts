@@ -15,6 +15,7 @@ import { TEXT as PLAY } from '../../../src/content/text/core-play.en';
 import { TEXT as RULES } from '../../../src/content/text/core-rules.en';
 import { TEXT as WORLD } from '../../../src/content/text/core-world.en';
 import { TEXT as HISTORY } from '../../../src/content/text/history.en';
+import { NEVER, near, ONLY_DENIED, sentences, YEAR_WITHOUT_C } from './plain-words';
 
 /** The discovery the designer removed (rulings, "Dikes and canals need no discovery"): it gets no note. */
 const REMOVED_DISCOVERY = 'basinIrrigation';
@@ -47,21 +48,6 @@ function isNote(key: string): boolean {
 }
 
 const notes: [string, string][] = Object.entries(HISTORY).filter(([key]) => isNote(key));
-
-/** Sentences in a note. "c." before a year is an abbreviation, not an ending. */
-function sentences(text: string): number {
-  return (text.replace(/\bc\. /g, 'c ').match(/[.!?](?=\s|$)/g) ?? []).length;
-}
-
-/** Every place where `word` occurs within `reach` characters of `other`, as the text around it. */
-function near(text: string, word: RegExp, other: RegExp, reach: number): string[] {
-  const found: string[] = [];
-  for (const hit of text.matchAll(new RegExp(word.source, 'gi'))) {
-    const around = text.slice(Math.max(0, hit.index - reach), hit.index + hit[0].length + reach);
-    if (other.test(around)) found.push(around);
-  }
-  return found;
-}
 
 describe('the history notes: coverage', () => {
   it('has a note for every building', () => {
@@ -125,28 +111,6 @@ describe('the history notes: form', () => {
   });
 });
 
-/** Words that give a myth away wherever they stand. */
-const NEVER: [string, RegExp][] = [
-  ['the king is "the king" (the word is not certain for the king before about 1350 BC)', /pharaoh/i],
-  ['the weight used in New Kingdom price lists is not shown to the player', /deben/i],
-  ['no camels', /camel/i],
-  ['no aliens and no lost civilisation', /alien|atlantis|lost (civili[sz]ation|race)/i],
-  ['no curse', /curse/i],
-  ['no Hebrews at the pyramids', /hebrew|israelite/i],
-  ['no whips', /\bwhip/i],
-  ['no carts, and no claim that there never were any', /\bcarts?\b/i],
-  ['hieroglyphs are not picture-writing', /picture[- ]writing/i],
-  ['no rate of 270 blocks a day', /\b270\b/],
-  ['not "the oldest dam in the world"', /oldest dam/i],
-  ['dates are written BC and AD', /\bB\.?C\.?E\b|\bCE\b/],
-];
-
-/** Words allowed only when the sentence denies them. */
-const ONLY_DENIED: [string, RegExp][] = [
-  ['coins', /(?<!\bno )\bcoin/i],
-  ['iron', /(?<!\bno )\biron\b/i],
-];
-
 describe('the history notes: the pitfalls', () => {
   it.each(NEVER)('%s', (_rule, word) => {
     expect(notes.filter(([, text]) => word.test(text)).map(([key]) => key)).toEqual([]);
@@ -184,7 +148,7 @@ describe('the history notes: the pitfalls', () => {
   });
 
   it('writes "c." before every year BC', () => {
-    const wrong = notes.filter(([, text]) => /(?<!\bc\. )\b\d[\d,]*\s?BC\b/.test(text));
+    const wrong = notes.filter(([, text]) => YEAR_WITHOUT_C.test(text));
     expect(wrong.map(([key]) => key)).toEqual([]);
   });
 
@@ -209,8 +173,8 @@ describe('the history notes: the pitfalls', () => {
     expect(
       near('The pyramid was built by Egyptians: never by slaves.', slaves, /pyramid/i, 160),
     ).toHaveLength(0);
-    expect(/(?<!\bc\. )\b\d[\d,]*\s?BC\b/.test('Built in 2570 BC.')).toBe(true);
-    expect(/(?<!\bc\. )\b\d[\d,]*\s?BC\b/.test('Built c. 2570 BC.')).toBe(false);
+    expect(YEAR_WITHOUT_C.test('Built in 2570 BC.')).toBe(true);
+    expect(YEAR_WITHOUT_C.test('Built c. 2570 BC.')).toBe(false);
   });
 });
 

@@ -12,7 +12,15 @@
 // The tests name no mission: they take the first one the missions screen offers, so they hold when
 // the campaign is written.
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { SAMPLE_CAMPAIGN, SAMPLE_VALLEYS, sampleMissions, startById, TEST_MISSION } from './helpers';
+import {
+  atRest,
+  playOn,
+  SAMPLE_CAMPAIGN,
+  SAMPLE_VALLEYS,
+  sampleMissions,
+  startById,
+  TEST_MISSION,
+} from './helpers';
 
 interface Goal {
   done: boolean;
@@ -334,8 +342,12 @@ test('the title shows a valley that drifts, and stands still when motion is redu
     }, shot.toString('base64'));
   };
 
+  /** The valley lies under a veil until its pictures are there; on a slow machine that takes some seconds. */
+  const unveiled = () =>
+    expect(page.locator('[data-screen="title"] .map-veil')).toHaveClass(/is-lifted/, { timeout: 20_000 });
+
   await openTitle(page);
-  await page.waitForTimeout(1500);
+  await unveiled();
   const first = await picture();
   expect(first, 'the canvases of the valley').not.toBeNull();
   expect(first?.width).toBeGreaterThan(300);
@@ -343,15 +355,22 @@ test('the title shows a valley that drifts, and stands still when motion is redu
   expect(first?.colours).toBeGreaterThan(12);
   await expect.poll(async () => (await picture())?.sum, { timeout: 10_000 }).not.toBe(first?.sum);
 
-  // With reduced motion the same valley is drawn once and left alone.
+  // With reduced motion the same valley is drawn until all its pictures are there, and then left alone.
   await screen(page, 'title').locator('[data-act="settings"]').tap();
   await screen(page, 'settings').locator('[data-setting="reducedMotion"]').tap();
   await screen(page, 'settings').locator('[data-act="back"]').tap();
   await expect(screen(page, 'title')).toBeVisible();
-  await page.waitForTimeout(2000);
-  const still = await picture();
+  await unveiled();
+  let still = await picture();
+  const rests = async () => {
+    const before = still;
+    await page.waitForTimeout(1000);
+    still = await picture();
+    return still?.sum === before?.sum;
+  };
+  await expect.poll(rests, { timeout: 30_000 }).toBe(true);
   expect(still?.colours).toBeGreaterThan(12);
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(4000);
   expect((await picture())?.sum).toBe(still?.sum);
 });
 
@@ -386,8 +405,8 @@ test('a game is saved in a place, shown there with its details, and loaded again
   await save.locator('.sheet-close').tap();
   await sheet(page, 'pause').locator('[data-act="resume"]').tap();
   await expect(page.locator('.sheet')).toHaveCount(0);
-  await page.locator('[data-speed="8"]').tap();
-  await expect.poll(() => day(page), { timeout: 30_000 }).toBeGreaterThan(saved.day + 12);
+  await playOn(page, 13);
+  expect(await day(page)).toBeGreaterThan(saved.day + 12);
 
   // Then go back to the saved game.
   pause = await openPause(page);
@@ -431,8 +450,8 @@ test('a game is saved to a file and loaded from it, and a file that is no game s
   // Play on, then come back to the game in the file.
   await save.locator('.sheet-close').tap();
   await sheet(page, 'pause').locator('[data-act="resume"]').tap();
-  await page.locator('[data-speed="8"]').tap();
-  await expect.poll(() => day(page), { timeout: 30_000 }).toBeGreaterThan(saved.day + 12);
+  await playOn(page, 13);
+  expect(await day(page)).toBeGreaterThan(saved.day + 12);
   pause = await openPause(page);
   await pause.locator('[data-act="load"]').tap();
   const load = sheet(page, 'load');
@@ -605,10 +624,39 @@ test('about and sources: the project, the licences, the notes on the history and
   await expect(about).toContainText('CC BY-SA 4.0');
   // The work of others in the app is named, with its licence.
   const others = about.locator('[data-part="open-source"]');
-  await expect(others).toContainText('Preact');
   await expect(others).toContainText('MIT licence');
   await expect(others).toContainText('AndroidX');
   await expect(others).toContainText('Apache licence 2.0');
+  await expect(others).toContainText('GNU Lesser General Public License');
+  // Every library that the build packed is named here and in the notices that travel with the game.
+  const read = async (file: string) => {
+    const answer = await page.request.get(new URL(file, page.url()).href);
+    expect(answer.ok(), file).toBe(true);
+    return answer.text();
+  };
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const packed = [...(await read('licences-of-libraries.md')).matchAll(/^## (\S+) - /gm)].map((m) => m[1]);
+  expect(packed).toContain('preact');
+  const notices = plain(await read('licences/THIRD-PARTY-NOTICES.md'));
+  const shown = plain(await others.innerText());
+  for (const library of packed) {
+    expect(shown, 'the About screen').toContain(plain(library));
+    expect(notices, 'THIRD-PARTY-NOTICES.md').toContain(plain(library));
+  }
+  expect(await read('licences/MIT.txt')).toContain('MIT License');
+  expect(await read('licences/Apache-2.0.txt')).toContain('Apache License');
+  // Whoever recorded one of the voices is named, with the licence and the place where the recording lies.
+  const voices = about.locator('[data-part="voices"]');
+  await expect(voices).toContainText('iNaturalist');
+  const makers = voices.locator('details');
+  await expect(makers.locator('li').first()).toBeHidden();
+  await makers.locator('summary').tap();
+  await expect(makers.locator('li').first()).toBeVisible();
+  const lines = await makers.locator('li').allInnerTexts();
+  expect(lines.length).toBeGreaterThan(40);
+  for (const line of lines)
+    expect(line).toMatch(/\. (CC0|CC BY|CC BY-SA) \d\.\d\. inaturalist\.org\/observations\/\d+$/);
+  expect(await read('licences/CC-BY-4.0.txt')).toContain('Attribution 4.0 International');
   // The notes and the groups of sources are folded; a tap opens one.
   const notes = about.locator('[data-part="history"] details');
   expect(await notes.count()).toBeGreaterThan(3);
@@ -841,7 +889,7 @@ const MENUS = '[data-screen]:not([data-screen="play"]), .sheet, .m-tutorial';
 /** Measures what is in view, then scrolls the screen's or the sheet's body to its end and measures again. */
 async function measureAll(page: Page, label: string): Promise<string[]> {
   // Sheets slide in: measure once they have come to rest.
-  await page.waitForTimeout(350);
+  await atRest(page);
   const problems = await measure(page, label, MENUS);
   const scrolled = await page.evaluate(() => {
     const bodies = [...document.querySelectorAll('.sheet-body, .m-body')];
@@ -853,7 +901,7 @@ async function measureAll(page: Page, label: string): Promise<string[]> {
     return true;
   });
   if (scrolled) {
-    await page.waitForTimeout(100);
+    await atRest(page);
     problems.push(...(await measure(page, `${label}, at its end`, MENUS)));
   }
   return problems;

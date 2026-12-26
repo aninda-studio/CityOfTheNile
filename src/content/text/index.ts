@@ -13,6 +13,7 @@ import { TEXT as PLAY_TEXT } from './core-play.en';
 import { TEXT as RULES_TEXT } from './core-rules.en';
 import { TEXT as WORLD_TEXT } from './core-world.en';
 import { TEXT as HISTORY_TEXT } from './history.en';
+import { TEXT as LIFE_TEXT } from './life.en';
 import { TEXT as MISSIONS_A_TEXT } from './missions-a.en';
 import { TEXT as MISSIONS_B_TEXT } from './missions-b.en';
 import { TEXT as MISSIONS_C_TEXT } from './missions-c.en';
@@ -26,6 +27,7 @@ export const TEXT_TABLES_EN: readonly Readonly<Record<string, string>>[] = [
   PLAY_TEXT,
   RULES_TEXT,
   HISTORY_TEXT,
+  LIFE_TEXT,
   PANELS_TEXT,
   UI_TEXT,
   MISSIONS_A_TEXT,

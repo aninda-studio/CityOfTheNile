@@ -1,0 +1,241 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The living town: people, beasts and boats with homes, days and habits, worked out from the state of the
+// game and never changing it. See docs/design/notes/living-town.md, animals.md and, for those who write
+// companies, life-engine.md. This file makes the figures of the engine (town.ts) into what the scene draws.
+import type { GameState, SimContext } from '../core/types';
+import type { Being } from './being';
+import { COMPANIES } from './companies';
+import type { CompanyKind } from './company';
+import { Ids, NO_ACT } from './ids';
+import { type FabricOf, Town } from './town';
+import type { BeingCard, BodyRef, Call, Crowd, Ear, Figure, Life, LifeView, Trace, Weather } from './types';
+import { Voices } from './voices';
+
+export type { BeingCard, Call, Crowd, Ear, Figure, Life, LifeView, Trace, Weather, Words } from './types';
+export { gust, wind } from './weather';
+
+/** Most figures at a time by what the player chose or the device can draw (living-town.md, decision 9). */
+const MOST: Readonly<Record<Crowd, number>> = { all: 600, fewer: 350, few: 150, none: 0 };
+/** Whoever is smaller than this on the screen is left out, in device pixels. */
+const LEAST_PX = 1.6;
+/** Pictures count heights upwards by this share. */
+const RISE = 0.78;
+/** Classes of rank by which a crowd that is too large is thinned out, always the same people first. */
+const RANKS = 64;
+/** Beasts and birds are never more than this share of them, so that no flock crowds out the town: 220 of 600. */
+const BEASTS = 0.367;
+
+const SILENCE: readonly Call[] = [];
+const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, acts: {}, box: [0, 0, 0] };
+
+export interface LifeParts {
+  ids?: Ids;
+  companies?: readonly CompanyKind[];
+  /** The town's fabric (fabric.ts), so that nobody walks through what the scene draws there. The same pieces, please. */
+  fabric?: FabricOf;
+}
+
+/** The living town, with the engine behind it open to look at: for the diary, for tests and for the scene's clock. */
+export class TownLife implements Life {
+  readonly figures: Figure[] = [];
+  count = 0;
+  crowd: Crowd = 'all';
+  readonly town: Town;
+  /** Those who are drawn, in the order of `figures`. */
+  private readonly shown: Being[] = [];
+  private readonly voices = new Voices();
+  private readonly people = new Int32Array(RANKS);
+  private readonly beasts = new Int32Array(RANKS);
+
+  constructor(parts: LifeParts = {}) {
+    this.town = new Town(parts.ids ?? new Ids(), parts.companies ?? COMPANIES, parts.fabric ?? null);
+  }
+
+  get traces(): readonly Trace[] {
+    return this.town.traces.list;
+  }
+
+  get traceCount(): number {
+    return this.crowd === 'none' ? 0 : this.town.traces.count;
+  }
+
+  get weather(): Weather {
+    return this.town.weather;
+  }
+
+  get footfall(): { cells: Uint8Array; rev: number } {
+    return this.town.footfall;
+  }
+
+  /** The town's own time in seconds: the moment for which `wind(x, y, seconds)` is to be asked. */
+  get seconds(): number {
+    return this.town.seconds;
+  }
+
+  update(state: GameState, ctx: SimContext, view: LifeView, seconds: number): void {
+    const { town } = this;
+    if (this.crowd === 'none') {
+      // Nobody lives, but the weather goes on for the plants and the smoke.
+      if (town.beings.length > 0) town.reset();
+      town.weatherOnly(state, ctx, view, seconds);
+      this.count = 0;
+      return;
+    }
+    town.update(state, ctx, view, seconds);
+    town.wearWays();
+    this.gather(view);
+  }
+
+  private gather(view: LifeView): void {
+    const { shown, people, beasts, town } = this;
+    let n = 0;
+    people.fill(0);
+    beasts.fill(0);
+    for (const me of town.beings) {
+      if (me.hidden || !me.body || !town.inSight(me.x, me.y, me.z)) continue;
+      if (me.length * view.tile < LEAST_PX) continue;
+      // Nothing is seen of whoever has gone under the brown water.
+      if (me.sunk > me.body.box[2] * me.scale) continue;
+      shown[n++] = me;
+      (me.body.set === 'beasts' ? beasts : people)[rankOf(me)]++;
+    }
+    const most = MOST[this.crowd];
+    const [lastBeast, kept] = thinned(beasts, Math.round(most * BEASTS));
+    const [last] = thinned(people, most - kept);
+    let count = 0;
+    for (let k = 0; k < n; k++) {
+      const me = shown[k];
+      if (rankOf(me) >= (me.body?.set === 'beasts' ? lastBeast : last)) continue;
+      shown[count] = me;
+      this.write(count++, me);
+    }
+    this.count = count;
+  }
+
+  private write(k: number, me: Being): void {
+    const f = this.figures[k] ?? newFigure();
+    this.figures[k] = f;
+    f.body = me.body ?? NOBODY;
+    f.load = me.load;
+    f.tool = me.tool;
+    f.x = me.x;
+    f.y = me.y;
+    f.z = me.z;
+    f.heading = me.heading;
+    f.pitch = me.pitch;
+    f.roll = me.roll;
+    f.size = me.scale;
+    f.act = me.act;
+    f.phase = me.phase;
+    f.from = me.from;
+    f.fromPhase = me.fromPhase;
+    f.mix = me.mix;
+    f.colours = me.colours;
+    f.pied = me.pied;
+    f.seed = me.seed;
+    f.sunk = me.sunk;
+    f.who = me.who;
+  }
+
+  at(x: number, y: number, reach: number): number {
+    let nearest = reach;
+    let who = 0;
+    for (let k = 0; k < this.count; k++) {
+      const f = this.figures[k];
+      // One taps the middle of a body, or anywhere from its feet to its head.
+      const foot = f.y - RISE * f.z;
+      const head = foot - RISE * f.body.box[2] * f.size;
+      const dy = y > foot ? y - foot : y < head ? head - y : 0;
+      const half = f.body.box[0] * f.size * 0.5 * Math.abs(Math.cos(f.heading));
+      const dx = Math.max(0, Math.abs(x - f.x) - half);
+      const d = Math.hypot(dx, dy) + 0.05 * Math.hypot(x - f.x, y - (foot + head) / 2);
+      if (d >= nearest) continue;
+      nearest = d;
+      who = f.who;
+    }
+    return who;
+  }
+
+  where(who: number): { x: number; y: number; z: number } | null {
+    const me = this.town.being(who);
+    return me && !me.hidden && !me.gone ? { x: me.x, y: me.y, z: me.z } : null;
+  }
+
+  describe(who: number): BeingCard | null {
+    const me = this.town.being(who);
+    if (!me) return null;
+    const { kind } = me;
+    return {
+      who,
+      set: kind.set,
+      kind: kind.name,
+      title: { key: `life.kind.${kind.name}` },
+      lines: [],
+      why: me.why,
+      act: seenAt(me),
+      ...me.company.card(me),
+    };
+  }
+
+  hear(seconds: number, ear: Ear): readonly Call[] {
+    if (this.crowd === 'none') return SILENCE;
+    return this.voices.hear(this.town, this.shown, this.count, seconds, ear);
+  }
+
+  reset(): void {
+    this.town.reset();
+    this.voices.reset();
+    this.count = 0;
+  }
+}
+
+/** The act that somebody is about, also while they still sit down to it; `going` on the way to somewhere else. */
+function seenAt(me: Being): string {
+  const { step } = me;
+  if (me.underWay) return 'going';
+  return step && 'act' in step ? step.act : me.actName;
+}
+
+function newFigure(): Figure {
+  return {
+    body: NOBODY,
+    load: null,
+    tool: null,
+    x: 0,
+    y: 0,
+    z: 0,
+    heading: 0,
+    pitch: 0,
+    roll: 0,
+    size: 1,
+    act: NO_ACT,
+    phase: 0,
+    from: NO_ACT,
+    fromPhase: 0,
+    mix: 0,
+    colours: [0, 0, 0, 0],
+    pied: 0,
+    seed: 0,
+    sunk: 0,
+    who: 0,
+  };
+}
+
+export function createLife(parts: LifeParts = {}): TownLife {
+  return new TownLife(parts);
+}
+
+/** The class of somebody; whoever rides on another's back is seen when that one is. */
+function rankOf(me: Being): number {
+  const { step } = me;
+  return Math.floor((step?.do === 'ride' ? step.whom : me).rank * RANKS);
+}
+
+/** The first class that is left out when there may be only so many, and how many are left. */
+function thinned(ranks: Int32Array, most: number): readonly [last: number, kept: number] {
+  let kept = 0;
+  let last = 0;
+  while (last < RANKS && kept + ranks[last] <= most) kept += ranks[last++];
+  return [last, kept];
+}

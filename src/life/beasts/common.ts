@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// What the lives of many beasts have in common: hours of the day, the next mouthful, the way in legs of
+// one that has time, and the file in which a herd or a flock goes.
+import type { Being } from '../being';
+import type { Clock } from '../clock';
+import type { Dice } from '../scatter';
+import { follow, go, type Row, type Step, waitFor } from '../steps';
+import type { Town } from '../town';
+import type { WayOf } from '../ways';
+import type { Why } from '../whys';
+
+/** From one hour of the day to another; it may go over midnight. */
+export type Hours = readonly [from: number, to: number];
+
+export const within = (clock: Clock, times: readonly Hours[]): boolean =>
+  times.some(([from, to]) => clock.between(from, to));
+
+/** Something that a kind does while it stands about: how often beside the others, and for how many seconds. */
+export type Doing = readonly [act: Why, often: number, least: number, most: number];
+
+/** One of several things to do, each as often as the list says. */
+export function oneOf(dice: Dice, list: readonly Doing[]): Doing {
+  let left = dice.roll() * list.reduce((sum, [, often]) => sum + often, 0);
+  for (const doing of list) {
+    left -= doing[1];
+    if (left < 0) return doing;
+  }
+  return list[0] as Doing;
+}
+
+const DOGS: ReadonlySet<string> = new Set(['dog', 'cur', 'hound']);
+export const isDog = (m: Being): boolean => DOGS.has(m.kind.name);
+
+/** Ground up to this cost can be stood on without wading or trampling a crop. */
+const GOOD = 60;
+
+/** The next mouthful lies a little before it, rarely behind. */
+export function nextBite(
+  me: Being,
+  town: Town,
+  least = me.length * 0.5 + 0.05,
+  most = me.length * 0.5 + 0.35,
+): { x: number; y: number } | null {
+  for (let k = 0; k < 4; k++) {
+    const a = me.heading + (me.dice.roll() - 0.5) * (1.2 + k);
+    const r = me.dice.between(least, most);
+    const x = me.x + Math.cos(a) * r;
+    const y = me.y + Math.sin(a) * r;
+    const cost = town.ways.cost(me.kind.walker, x, y);
+    if (cost > 0 && cost < GOOD && !town.taken(x, y, me.room, me)) return { x, y };
+  }
+  return null;
+}
+
+/** The way from somebody to a point, as an angle. */
+export const towards = (me: Being, to: { x: number; y: number }): number =>
+  Math.atan2(to.y - me.y, to.x - me.x);
+
+/** On its feet and under way: whoever goes behind it can set out. */
+export const setsOut = (m: Being): boolean => m.step !== null && m.step.do !== 'stay';
+
+interface Legs {
+  why: Why;
+  pace: number;
+  /** Tiles of one leg; every one is a little longer or shorter. */
+  leg: number;
+  /** What it does between two legs. */
+  stop(): Step;
+  /** As long as this is so it goes on. */
+  goes(): boolean;
+  /** Whose ways it takes, when not those of its own kind. */
+  by?: WayOf;
+  /** How it goes, when not as its speed has it: `creep`. */
+  gait?: string;
+}
+
+/** From one place to another as one goes that has time: a leg, a stop to look or to sniff, another leg. */
+export function* inLegs(me: Being, town: Town, goal: { x: number; y: number }, how: Legs): Row {
+  const by = how.by ?? me.kind.walker;
+  while (how.goes() && me.distanceTo(goal.x, goal.y) > 0.4) {
+    const part = Math.min(1, (how.leg * me.dice.between(0.6, 1.4)) / me.distanceTo(goal.x, goal.y));
+    const x = me.x + (goal.x - me.x) * part;
+    const y = me.y + (goal.y - me.y) * part;
+    const leg = town.ways.open(by, x, y) && part < 1 ? { x, y } : goal;
+    yield go(leg, how.why, { near: 0.2, pace: how.pace, by, gait: how.gait });
+    if (!me.arrived) return;
+    yield how.stop();
+  }
+}
+
+/** Whom one goes behind, how far behind, and how far to the right. */
+export interface Before {
+  whom: Being;
+  behind: number;
+  side: number;
+}
+
+/**
+ * Keeps its place in a file until it is nearly there. Who goes before it is asked anew every few steps, so
+ * that nobody waits for one that has been left behind. The first of all finds the way, and so does whoever
+ * is left when the row is done.
+ */
+export function* inFile(
+  me: Being,
+  why: Why,
+  there: () => boolean,
+  before: () => Before | null,
+  loose = 1,
+): Row {
+  const { dice } = me;
+  for (let k = 0; k < 60 && !there(); k++) {
+    const next = before();
+    if (!next) return;
+    const { whom } = next;
+    if (whom.leaving || whom.gone) return;
+    if (!setsOut(whom)) {
+      // The one before it has stopped, and so does it. When that lasts it goes on by itself.
+      yield waitFor(() => there() || setsOut(whom), 4);
+      if (!setsOut(whom)) return;
+      continue;
+    }
+    // Never as in step: a little nearer, a little farther.
+    yield follow(whom, dice.between(1.5, 4), why, {
+      behind: next.behind + dice.between(-0.06, 0.1) * loose,
+      side: next.side + dice.between(-0.05, 0.05) * loose,
+      until: () => there() || !setsOut(whom),
+    });
+  }
+}

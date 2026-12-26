@@ -1,0 +1,23 @@
+/* The letters of the game: "Steward", cut down from Gentium Book (SIL Open Font Licence, public/ui/letters-licence.txt).
+   Made by art/interface/letters.py. Figures are of equal width as they stand. */
+@font-face {
+  font-family: "Steward";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("/ui/letters-regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Steward";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("/ui/letters-bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Steward";
+  font-style: italic;
+  font-weight: 400;
+  font-display: block;
+  src: url("/ui/letters-italic.woff2") format("woff2");
+}
