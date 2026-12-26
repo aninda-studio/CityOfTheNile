@@ -234,6 +234,39 @@ describe('what is packed for each tile', () => {
     expect(cells.struck).toHaveLength(0);
   });
 
+  it('lets stubble go day by day, and every plot keep its own tone whatever stands on it', () => {
+    const map = valley();
+    const cells = new Cells(map.w, map.h, plotsOf(map, 'm5'));
+    const i = at(map, 13, 4);
+    map.crop[i] = Crop.Grain;
+    const look = (stage: number, age: number): [spent: number, tone: number] => {
+      map.cropStage[i] = stage;
+      map.cropAge[i] = age;
+      cells.pack(map, whole(map));
+      return [cells.tiles[i * 4 + 2] as number, cells.soil[i * 4 + 2] as number];
+    };
+    const [fresh, tone] = look(CropStage.Stubble, 0);
+    expect(fresh).toBe(0);
+    let last = 0;
+    for (const days of [20, 40, 60]) {
+      const [spent, same] = look(CropStage.Stubble, days);
+      expect(spent).toBeGreaterThan(last);
+      expect(same).toBe(tone);
+      last = spent;
+    }
+    // By the time the river rises again the field is bare.
+    expect(look(CropStage.Stubble, 100)[0]).toBe(255);
+    expect(look(CropStage.Stubble, 255)[0]).toBe(255);
+    for (const stage of [CropStage.Empty, CropStage.Sown, CropStage.Ripe])
+      expect(look(stage, 5)).toEqual([0, tone]);
+    expect(look(CropStage.Growing, 60)[1]).toBe(tone);
+    const tones = new Set<number>();
+    map.crop.fill(Crop.Grain);
+    cells.pack(map, whole(map));
+    for (let k = 0; k < map.crop.length; k++) tones.add(cells.soil[k * 4 + 2] as number);
+    expect(tones.size).toBeGreaterThan(3);
+  });
+
   it('gathers what lies close together and never names more than ten blocks', () => {
     const blocks = new Blocks();
     blocks.add(5, 5);

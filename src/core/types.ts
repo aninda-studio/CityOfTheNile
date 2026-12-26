@@ -236,7 +236,7 @@ export interface MapState {
   dikeHp: Uint8Array; // 0..100 condition of a dike tile; 0 = breached
   crop: Uint8Array; // CropId: the tile is a field of this crop (0 = not a field)
   cropStage: Uint8Array; // CropStageId
-  cropAge: Uint8Array; // days since sowing, capped at 255
+  cropAge: Uint8Array; // days since sowing, on stubble since the harvest, capped at 255
   cropYield: Uint8Array; // expected yield fixed at sowing, in tenths of a unit
   bld: Uint16Array; // id of the building standing here, 0 if none
   /** Bumped when terrain, features, plans or building footprints change. */

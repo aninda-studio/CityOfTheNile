@@ -153,16 +153,21 @@ describe('cattle egrets', () => {
     const w = egretsOf('m5', MAY);
     w.settles(12.6);
     expect(w.herd.stage).toBe('rest');
-    let flies = 0;
+    // All the herds of the town: a small flock may find no fly for minutes.
+    const flies = w.flocks.map(() => 0);
     w.pass(150, () => {
-      for (const me of w.egrets) {
-        // On its way there it may still be bringing its head up from the last stab.
-        if (me.step?.do !== 'stay' || me.step.why !== 'flies' || me.actName !== 'peck') continue;
-        flies++;
-        expect(w.off(me)).toBeLessThan(0.36);
+      for (const [k, flock] of w.flocks.entries()) {
+        const herd = w.herds.find((h) => h.site === flock.site) as Herd;
+        for (const me of flock.members) {
+          // On its way there it may still be bringing its head up from the last stab.
+          if (me.step?.do !== 'stay' || me.step.why !== 'flies' || me.actName !== 'peck') continue;
+          flies[k] = (flies[k] as number) + 1;
+          expect(Math.min(...herd.members.map((m) => me.distanceTo(m.x, m.y)))).toBeLessThan(0.36);
+        }
       }
     });
-    expect(flies).toBeGreaterThan(20);
+    expect(w.flocks.length).toBeGreaterThanOrEqual(4);
+    expect(flies.filter((n) => n > 20).length).toBeGreaterThanOrEqual(3);
   });
 
   it('let a man come near among cattle, and then only the one flits to another beast', () => {

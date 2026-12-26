@@ -68,7 +68,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 11,
+      "variant": 7,
       "active": true
     },
     {
@@ -85,7 +85,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 8,
+      "variant": 14,
       "active": true,
       "level": 2,
       "people": 7,
@@ -106,7 +106,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 3,
+      "variant": 5,
       "active": true,
       "level": 3,
       "people": 9,
@@ -127,7 +127,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 7,
+      "variant": 12,
       "active": true,
       "level": 3,
       "people": 9,
@@ -148,7 +148,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 6,
+      "variant": 3,
       "active": true,
       "level": 2,
       "people": 7,
@@ -169,7 +169,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 7,
+      "variant": 10,
       "active": true,
       "level": 2,
       "people": 7,
@@ -190,7 +190,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 1,
+      "variant": 3,
       "active": true,
       "level": 3,
       "people": 9,
@@ -211,7 +211,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 1,
+      "variant": 9,
       "active": true,
       "level": 3,
       "people": 9,
@@ -232,7 +232,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 0,
       "active": true,
       "level": 3,
       "people": 9,
@@ -253,7 +253,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 2,
+      "variant": 9,
       "active": true,
       "level": 3,
       "people": 9,
@@ -274,7 +274,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 14,
+      "variant": 0,
       "active": true,
       "level": 3,
       "people": 9,
@@ -295,7 +295,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 15,
+      "variant": 5,
       "active": true,
       "level": 3,
       "people": 9,
@@ -316,7 +316,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 13,
+      "variant": 12,
       "active": true,
       "level": 3,
       "people": 9,
@@ -337,7 +337,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 3,
       "active": true,
       "level": 3,
       "people": 9,
@@ -358,7 +358,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 15,
+      "variant": 9,
       "active": true,
       "level": 3,
       "people": 9,
@@ -379,7 +379,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 2,
       "active": true,
       "level": 3,
       "people": 9,
@@ -400,7 +400,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 15,
+      "variant": 7,
       "active": true,
       "level": 3,
       "people": 9,
@@ -421,7 +421,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 1,
+      "variant": 14,
       "active": true
     },
     {
@@ -438,7 +438,7 @@
       "eff": 0.5379359786926687,
       "buf": 1,
       "paused": false,
-      "variant": 9,
+      "variant": 5,
       "active": true
     },
     {
@@ -455,7 +455,7 @@
       "eff": 0.5560756802997471,
       "buf": 1,
       "paused": false,
-      "variant": 1,
+      "variant": 12,
       "active": true
     },
     {
@@ -472,7 +472,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 3,
       "active": true
     },
     {
@@ -489,7 +489,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 10,
       "active": true
     },
     {
@@ -506,7 +506,7 @@
       "eff": 0.5560756802997471,
       "buf": 1,
       "paused": false,
-      "variant": 7,
+      "variant": 1,
       "active": true
     },
     {
@@ -523,7 +523,7 @@
       "eff": 0.6455231744312024,
       "buf": 1,
       "paused": false,
-      "variant": 12,
+      "variant": 8,
       "active": true
     },
     {
@@ -557,7 +557,7 @@
       "eff": 0.37655518508486807,
       "buf": 1,
       "paused": false,
-      "variant": 13,
+      "variant": 6,
       "active": true
     },
     {
@@ -574,7 +574,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 8,
+      "variant": 13,
       "active": true
     },
     {
@@ -591,7 +591,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 2,
+      "variant": 4,
       "active": true
     },
     {
@@ -625,7 +625,7 @@
       "eff": 0.9532725947995664,
       "buf": 1,
       "paused": false,
-      "variant": 4,
+      "variant": 2,
       "active": true
     },
     {
@@ -642,7 +642,7 @@
       "eff": 0.5379359786926687,
       "buf": 1,
       "paused": false,
-      "variant": 2,
+      "variant": 9,
       "active": true
     },
     {
@@ -659,7 +659,7 @@
       "eff": 0.9532725947995664,
       "buf": 1,
       "paused": false,
-      "variant": 4,
+      "variant": 0,
       "active": true
     },
     {
@@ -676,7 +676,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 14,
+      "variant": 7,
       "active": true
     },
     {
@@ -693,7 +693,7 @@
       "eff": 0.9532725947995664,
       "buf": 1,
       "paused": false,
-      "variant": 1,
+      "variant": 15,
       "active": true
     },
     {
@@ -710,7 +710,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 7,
+      "variant": 5,
       "active": true,
       "level": 3,
       "people": 9,
@@ -731,7 +731,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 8,
+      "variant": 12,
       "active": true,
       "level": 3,
       "people": 9,
@@ -752,7 +752,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 10,
+      "variant": 3,
       "active": true,
       "level": 3,
       "people": 9,
@@ -773,7 +773,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 6,
+      "variant": 10,
       "active": true
     },
     {
@@ -790,7 +790,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 2,
+      "variant": 1,
       "active": true
     },
     {
@@ -807,7 +807,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 13,
+      "variant": 10,
       "active": true,
       "level": 3,
       "people": 9,
@@ -828,7 +828,7 @@
       "eff": 0.5491247342960003,
       "buf": 1,
       "paused": false,
-      "variant": 8,
+      "variant": 15,
       "active": true
     },
     {
@@ -845,7 +845,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 15,
+      "variant": 8,
       "active": true,
       "level": 3,
       "people": 9,
@@ -866,7 +866,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 3,
+      "variant": 15,
       "active": true,
       "level": 3,
       "people": 9,
@@ -887,7 +887,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 3,
+      "variant": 4,
       "active": true
     },
     {
@@ -904,7 +904,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 15,
+      "variant": 11,
       "active": true
     },
     {
@@ -921,7 +921,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 12,
+      "variant": 2,
       "active": true,
       "level": 3,
       "people": 9,
@@ -942,7 +942,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 15,
+      "variant": 9,
       "active": true,
       "level": 3,
       "people": 9,
@@ -963,7 +963,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 10,
+      "variant": 0,
       "active": true
     },
     {
@@ -980,7 +980,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 2,
+      "variant": 8,
       "active": true
     },
     {
@@ -997,7 +997,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 3,
+      "variant": 14,
       "active": true
     },
     {
@@ -1014,7 +1014,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 10,
+      "variant": 5,
       "active": true
     },
     {
@@ -1031,7 +1031,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 2,
+      "variant": 12,
       "active": true
     },
     {
@@ -1048,7 +1048,7 @@
       "eff": 0.6455231744312024,
       "buf": 1,
       "paused": false,
-      "variant": 15,
+      "variant": 3,
       "active": true
     },
     {
@@ -1065,7 +1065,7 @@
       "eff": 0.5560756802997471,
       "buf": 1,
       "paused": false,
-      "variant": 4,
+      "variant": 10,
       "active": true
     },
     {
@@ -1082,7 +1082,7 @@
       "eff": 0.7943938289996387,
       "buf": 1,
       "paused": false,
-      "variant": 7,
+      "variant": 1,
       "active": true
     },
     {
@@ -1099,7 +1099,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 6,
+      "variant": 9,
       "active": true
     },
     {
@@ -1116,7 +1116,7 @@
       "eff": 0.5379359786926687,
       "buf": 1,
       "paused": false,
-      "variant": 10,
+      "variant": 15,
       "active": true
     },
     {
@@ -1133,7 +1133,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 4,
+      "variant": 6,
       "active": true
     },
     {
@@ -1150,7 +1150,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 9,
+      "variant": 13,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1171,7 +1171,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 4,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1192,7 +1192,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 12,
+      "variant": 11,
       "active": true
     },
     {
@@ -1209,7 +1209,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 3,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1230,7 +1230,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 9,
+      "variant": 10,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1251,7 +1251,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 0,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1272,7 +1272,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 11,
+      "variant": 7,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1314,7 +1314,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 6,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1335,7 +1335,7 @@
       "eff": 0.5560756802997471,
       "buf": 1,
       "paused": false,
-      "variant": 6,
+      "variant": 13,
       "active": true
     },
     {
@@ -1352,7 +1352,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 10,
+      "variant": 5,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1373,7 +1373,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 12,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1394,7 +1394,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 3,
+      "variant": 4,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1415,7 +1415,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 12,
+      "variant": 9,
       "active": true,
       "level": 3,
       "people": 9,
@@ -1436,7 +1436,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 15,
       "active": true
     },
     {
@@ -1453,7 +1453,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 15,
+      "variant": 7,
       "active": true,
       "level": 2,
       "people": 7,
@@ -1474,7 +1474,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 12,
+      "variant": 14,
       "active": true,
       "level": 2,
       "people": 7,
@@ -1495,7 +1495,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 1,
+      "variant": 5,
       "active": true
     },
     {
@@ -1512,7 +1512,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 3,
+      "variant": 11,
       "active": true
     },
     {
@@ -1529,7 +1529,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 15,
+      "variant": 2,
       "active": true
     },
     {
@@ -1546,7 +1546,7 @@
       "eff": 0.7943938289996387,
       "buf": 1,
       "paused": false,
-      "variant": 11,
+      "variant": 9,
       "active": true
     },
     {
@@ -1563,7 +1563,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 4,
+      "variant": 0,
       "active": true
     },
     {
@@ -1580,7 +1580,7 @@
       "eff": 0.7943938289996387,
       "buf": 1,
       "paused": false,
-      "variant": 15,
+      "variant": 8,
       "active": true
     },
     {
@@ -1597,7 +1597,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 14,
       "active": true
     },
     {
@@ -1614,7 +1614,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 12,
+      "variant": 5,
       "active": true
     },
     {
@@ -1631,7 +1631,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 1,
+      "variant": 12,
       "active": true
     },
     {
@@ -1648,7 +1648,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 12,
+      "variant": 3,
       "active": true
     },
     {
@@ -1665,7 +1665,7 @@
       "eff": 0.5379359786926687,
       "buf": 1,
       "paused": false,
-      "variant": 7,
+      "variant": 10,
       "active": true
     },
     {
@@ -1682,7 +1682,7 @@
       "eff": 1.0758719573853375,
       "buf": 1,
       "paused": false,
-      "variant": 14,
+      "variant": 1,
       "active": true
     },
     {
@@ -1699,7 +1699,7 @@
       "eff": 0,
       "buf": 1,
       "paused": false,
-      "variant": 11,
+      "variant": 8,
       "active": false
     },
     {
@@ -1716,7 +1716,7 @@
       "eff": 1.0758719573853375,
       "buf": 1,
       "paused": false,
-      "variant": 4,
+      "variant": 0,
       "active": true
     },
     {
@@ -1733,7 +1733,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 14,
+      "variant": 6,
       "active": true
     },
     {
@@ -1770,7 +1770,7 @@
       "eff": 0.7943938289996387,
       "buf": 1,
       "paused": false,
-      "variant": 7,
+      "variant": 5,
       "active": true
     },
     {
@@ -1787,7 +1787,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 9,
+      "variant": 11,
       "active": true
     },
     {
@@ -1804,7 +1804,7 @@
       "eff": 0.7943938289996387,
       "buf": 1,
       "paused": false,
-      "variant": 3,
+      "variant": 2,
       "active": true
     },
     {
@@ -1821,7 +1821,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 11,
+      "variant": 10,
       "active": true
     },
     {
@@ -1838,7 +1838,7 @@
       "eff": 0.7943938289996387,
       "buf": 1,
       "paused": false,
-      "variant": 15,
+      "variant": 1,
       "active": true
     },
     {
@@ -1855,7 +1855,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 3,
+      "variant": 7,
       "active": true
     },
     {
@@ -1872,7 +1872,7 @@
       "eff": 0.7943938289996387,
       "buf": 1,
       "paused": false,
-      "variant": 11,
+      "variant": 14,
       "active": true
     },
     {
@@ -1889,7 +1889,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 6,
       "active": true
     },
     {
@@ -1906,7 +1906,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 7,
+      "variant": 12,
       "active": true
     },
     {
@@ -1923,7 +1923,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 2,
+      "variant": 3,
       "active": true
     },
     {
@@ -1940,7 +1940,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 1,
+      "variant": 10,
       "active": true
     },
     {
@@ -1957,7 +1957,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 13,
+      "variant": 1,
       "active": true
     },
     {
@@ -1974,7 +1974,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 11,
+      "variant": 8,
       "active": true
     },
     {
@@ -1991,7 +1991,7 @@
       "eff": 0,
       "buf": 1,
       "paused": true,
-      "variant": 3,
+      "variant": 15,
       "active": false
     },
     {
@@ -2008,7 +2008,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 10,
+      "variant": 6,
       "active": true
     },
     {
@@ -2025,7 +2025,7 @@
       "eff": 0,
       "buf": 1,
       "paused": true,
-      "variant": 10,
+      "variant": 14,
       "active": false
     },
     {
@@ -2042,7 +2042,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 9,
+      "variant": 5,
       "active": true,
       "level": 2,
       "people": 7,
@@ -2063,7 +2063,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 11,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2084,7 +2084,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 14,
+      "variant": 2,
       "active": true,
       "level": 2,
       "people": 7,
@@ -2105,7 +2105,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 9,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2126,7 +2126,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 9,
+      "variant": 0,
       "active": true,
       "level": 2,
       "people": 7,
@@ -2147,7 +2147,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 0,
+      "variant": 7,
       "active": true
     },
     {
@@ -2164,7 +2164,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 4,
+      "variant": 15,
       "active": true
     },
     {
@@ -2181,7 +2181,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 6,
+      "variant": 5,
       "active": true
     },
     {
@@ -2198,7 +2198,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 8,
+      "variant": 12,
       "active": true
     },
     {
@@ -2215,7 +2215,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 12,
+      "variant": 4,
       "active": true
     },
     {
@@ -2232,7 +2232,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 9,
+      "variant": 11,
       "active": true
     },
     {
@@ -2249,7 +2249,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 6,
+      "variant": 1,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2270,7 +2270,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 14,
+      "variant": 8,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2291,7 +2291,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 6,
+      "variant": 15,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2312,7 +2312,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 6,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2333,7 +2333,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 10,
+      "variant": 15,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2354,7 +2354,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 2,
+      "variant": 5,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2375,7 +2375,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 4,
+      "variant": 13,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2396,7 +2396,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 5,
+      "variant": 2,
       "active": true
     },
     {
@@ -2413,7 +2413,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 14,
+      "variant": 9,
       "active": true
     },
     {
@@ -2430,7 +2430,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 8,
+      "variant": 0,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2451,7 +2451,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 1,
+      "variant": 7,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2472,7 +2472,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 10,
+      "variant": 14,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2493,7 +2493,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 3,
+      "variant": 5,
       "active": true,
       "level": 1,
       "people": 5,
@@ -2556,7 +2556,7 @@
       "eff": 0,
       "buf": 0,
       "paused": false,
-      "variant": 12,
+      "variant": 10,
       "active": false,
       "level": 1,
       "people": 0,

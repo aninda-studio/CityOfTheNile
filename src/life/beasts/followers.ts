@@ -53,6 +53,9 @@ const KEEPS = [9, 30] as const;
 /** From this speed on, tiles a second, nobody can stand on a back any more. */
 const TOO_FAST = 0.18;
 
+/** Pushed so far from the face of its cow, in tiles, it reaches no fly any more. */
+const SHOVED = 0.08;
+
 const LIES: ReadonlySet<string> = new Set(['lie', 'chew', 'sleep']);
 
 /** Height of somebody's back above the ground at this moment. */
@@ -231,13 +234,14 @@ export class Egrets extends Flock {
   /** It stands before the face of a cow that lies, and picks the flies off, one by one; the cow holds still. */
   private *fliesOf(me: Being, host: Being, same: () => boolean): Row {
     const { dice } = me;
-    const until = (): boolean => !same() || !LIES.has(host.actName);
     const side = dice.chance(0.5) ? 1 : -1;
     const c = Math.cos(host.heading);
     const s = Math.sin(host.heading);
     const ahead = host.length * 0.5 + 0.02;
     const at = { x: host.x + c * ahead - s * side * 0.12, y: host.y + s * ahead + c * side * 0.12 };
     if (!this.stands(at.x, at.y)) return;
+    // Somebody bigger may shove it aside, and there are no flies to be had from the air.
+    const until = (): boolean => !same() || !LIES.has(host.actName) || me.distanceTo(at.x, at.y) > SHOVED;
     yield go(at, 'flies', { near: 0.03, pace: 0.9 });
     // Another beast lies in the way.
     if (!me.arrived) return;

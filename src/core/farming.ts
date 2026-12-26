@@ -157,7 +157,12 @@ function growAll(s: GameState): number {
   let changed = false;
   for (let i = 0; i < cropStage.length; i++) {
     const stage = cropStage[i];
-    if (stage === Empty || stage === Stubble) continue;
+    if (stage === Empty) continue;
+    if (stage === Stubble) {
+      // Only for the eye: old stubble is grazed off and trodden down.
+      map.cropAge[i] = Math.min(255, map.cropAge[i] + 1);
+      continue;
+    }
     if (growTile(s, i)) changed = true;
     if (cropStage[i] === Ripe) ripe += 1;
   }

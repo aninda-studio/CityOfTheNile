@@ -108,6 +108,7 @@ Add `mounds` rises inside the basin (soil, 19 to 21 cubits, 3 to 5 tiles across)
 - **Sow:** stage `Sown`, age 0, `cropYield = round(10 * base * max(0.5, min(1, wet/80)))` where base is `K.grainYield` or `K.flaxYield`. There is no soil fertility: one crop a year did not exhaust land the flood covered (research document 1, section 9). What the ground gives depends on its moisture alone.
 - **Grow:** age rises daily; `Growing` at 10 days; `Ripe` at `K.growDays`. A ripe crop older than `K.growDays + K.ripeGrace` loses `K.ripeLoss` of its yield a day.
 - **Harvest:** add `cropYield/10 * reachFactor(store distance at the tile)` of grain or flax to the stores (what does not fit is lost, with an alert); stage `Stubble`; count it in the year's statistics; `fx harvest` (at most a few per day).
+- On stubble the age counts the days since the harvest. No rule asks for it; the picture of the field does, because stubble is grazed off and trodden down.
 - At new year all `Stubble` becomes `Empty`.
 
 ### 5.6 Stores and production (`economy.ts`)

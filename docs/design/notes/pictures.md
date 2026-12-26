@@ -99,7 +99,9 @@ Which drawing, which look:
 - The **side of the water** (`facings`) is the side of the footprint with the most river or canal tiles
   against it, west before east before south before north when equal.
 - The **quarry** has two variants: 0 limestone, 1 granite, chosen by the rock it stands on.
-- Everything else takes `building.variant % variants`.
+- Everything else takes `building.variant % variants`. The variant is chosen when the building is founded (`lookApart` in
+  `src/core/state.ts`): a look that its neighbours of the same kind do not have. What stands keeps its look for good. The table of
+  looks there has to agree with the photographs; `tests/unit/core/looks.test.ts` holds the two together.
 
 ## What moves, and what grows
 
@@ -114,6 +116,11 @@ Which drawing, which look:
   is the same tree every time the town is opened. `src/render/scene/growth.ts` shows it and lets it sway.
 - **The fields are worked plot after plot** (`src/core/plots.ts`): narrow strips in blocks of about 11 by 11 tiles, small uneven patches in the two oldest
   villages. The painter of the land draws an earth bank round each.
+- **What a field looks like** follows `docs/research/visual/land-plants.md`, "fields" and "flax" (second-checked): seed strewn by hand, so an even
+  carpet and no rows; mud that is scratched and trodden, not turned into furrows; grain as high as a man's shoulder, which hides the bank behind
+  it, shows its side towards the south and throws a shadow; thigh-high stubble that thins out in patches over about 85 days until the ground lies
+  bare and cracked; flax blue for a fifth of its time only, brown-headed when it is ripe, and bare earth after it, because it is pulled up with its
+  roots. Within a plot the line between two stages strays from the edges of the tiles; a bank it never crosses. Neighbouring plots differ in tone.
 - **Trees and plants are pictures like those of buildings**, in `src/art/pictures.json`, made from `art/blender/models/trees.py`: names `tree-<kind>` and
   `plant-<kind>` (`tree-palm`, `tree-palmgroup`, `tree-sycamore`, `tree-acacia`, `tree-thorn`, `tree-tamarisk`, `tree-willow`, `tree-persea`, `tree-dom`, `tree-dead`; `plant-papyrus`, `plant-reed`,
   `plant-lotus`, `plant-grass`, `plant-scrub`, `plant-stones`), footprint 1x1 (the palm group 2x2), several variants, no building sites, no damage, each with its shadow. The
@@ -172,6 +179,10 @@ export function createLand(renderer: WebGLRenderer): Land;
 A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00), painted into a
 `RenderTexture` first where the device is too slow for full resolution (0.75, then 0.5).
 
+- **The land is painted into a kept picture** and only what has changed is painted again (`src/render/land/ring.ts`): what changed at
+  one stroke (a field reaped, a road laid) whole and first, the slow change of a day in eight bands, one a frame, which go round and round.
+  They must not begin again at the top with every new day: when days pass faster than eight frames, the lower rows would never have
+  their turn and lie months behind the calendar.
 - **What the map gives** goes into small data textures, rebuilt only when `map.rev`, `map.cropRev`,
   `map.waterRev` or the day changes: soft weights of marsh, black land, sand and rock; height; moisture;
   water today and water the day before, so that the shader can move from one to the other in about a second.
@@ -179,8 +190,9 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   curved strokes and areas into mask textures at about 8 pixels a tile, then given ragged edges and relief
   by the shader.
 - **Materials** are seamless textures of 4 by 4 tiles made in Blender (`art/blender/ground.py` into
-  `public/art/land/`): sand, gravel, cracked black earth, wet silt, meadow, trodden earth, ploughed soil, the
-  growth of grain and of flax, stubble, reed marsh, limestone, granite, and water ripples.
+  `public/art/land/`): sand, gravel, cracked black earth, wet silt, meadow, trodden earth, sown soil, the
+  growth of grain and of flax, stubble, reed marsh, limestone, granite, and water ripples. The plates of the cracked
+  earth are about 0.7 m wide and the cracks a hand: a fine grain, never drawn lines.
 - **Relief**: one height field (land, dikes up, canals down, the edge of the high desert as a cliff, and the
   fine relief of the textures) gives light and shade and short cast shadows from the same sun.
 - **Water**: colour by depth, moving ripples, glints, a wet dark edge on the shore, thin foam; brown with silt

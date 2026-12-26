@@ -220,6 +220,23 @@ describe('fields: growth', () => {
     expect(l.s.map.cropStage[i]).toBe(Ripe);
   });
 
+  it('counts the days on stubble, for the eye alone', () => {
+    const l = farm(2);
+    setCrop(l, field(l, 0), Stubble, 0, 0);
+    setCrop(l, field(l, 1), Empty, 0, 0);
+    l.s.map.wet.fill(0);
+    const { cropRev } = l.s.map;
+    farmDays(l, 12, 10);
+    expect(l.s.map.cropAge[field(l, 0)]).toBe(12);
+    expect(l.s.map.cropStage[field(l, 0)]).toBe(Stubble);
+    expect(l.s.map.cropAge[field(l, 1)]).toBe(0);
+    expect(l.s.map.cropRev).toBe(cropRev);
+    expect(l.s.stock.grain).toBe(0);
+    setCrop(l, field(l, 0), Stubble, 254, 0);
+    farmDays(l, 3, 0);
+    expect(l.s.map.cropAge[field(l, 0)]).toBe(255);
+  });
+
   it('leaves only stubble when a crop has wasted away altogether', () => {
     const l = farm(1);
     const i = field(l);

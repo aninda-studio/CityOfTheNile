@@ -6,12 +6,15 @@
 import { Texture } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
+import { putBuilding } from '../../../src/core/commands';
 import { createMap } from '../../../src/core/map';
+import { newGame } from '../../../src/core/sim';
 import { makeBuilding } from '../../../src/core/state';
 import type { Building, BuildingId } from '../../../src/core/types';
+import { lookOf, PICTURES } from '../../../src/render/pictures';
 import { conditionOf } from '../../../src/render/scene';
 import { DRAWING_FALL, SHADOW_RIGHT, SHADOW_UP } from '../../../src/render/scene/light';
-import { Fingerprint, ghostBuilding } from '../../../src/render/scene/marks';
+import { Fingerprint, ghostBuilding, HandPhoto } from '../../../src/render/scene/marks';
 import { Pace } from '../../../src/render/scene/pace';
 import { SpritePool } from '../../../src/render/scene/pool';
 import { slant } from '../../../src/render/scene/shadows';
@@ -290,11 +293,49 @@ describe('noticing a change', () => {
 });
 
 describe('the building in hand', () => {
+  const { state: s, ctx } = newGame(CONTENT, 'm1', 'standard');
+
   it('is shown finished and whole, a great work with its last stage', () => {
-    const home = ghostBuilding(CONTENT, 'house', 3, 4);
+    const home = ghostBuilding(s, CONTENT, 'house', 3, 4);
     expect([home.x, home.y, home.built, home.hp]).toEqual([3, 4, 1, 100]);
     expect(home.stage).toBeUndefined();
     const stages = CONTENT.monuments.pyramid?.stages.length ?? 0;
-    expect(ghostBuilding(CONTENT, 'pyramid', 0, 0).stage).toBe(stages - 1);
+    expect(ghostBuilding(s, CONTENT, 'pyramid', 0, 0).stage).toBe(stages - 1);
+  });
+
+  it('has the look it will have when it stands', () => {
+    for (let k = 0; k < 12; k++) {
+      const [x, y] = [4 + (k % 4) * 3, 4 + Math.floor(k / 4) * 3];
+      const { variant } = ghostBuilding(s, CONTENT, 'house', x, y);
+      expect(putBuilding(s, ctx, 'house', x, y).variant).toBe(variant);
+    }
+  });
+
+  it('leaves its place empty while its photograph is on the way, and asks for an old drawing only if there is none', async () => {
+    const home = lookOf(PICTURES, 'house', { ...finished('house'), level: 1 }, s.map);
+    const other = lookOf(PICTURES, 'granary', finished('granary'), s.map);
+    const closed: string[] = [];
+    const arrive: Record<string, () => void> = {};
+    const photo = new HandPhoto(
+      (address) =>
+        new Promise((give, refuse) => {
+          const picture = { close: () => closed.push(address) } as unknown as ImageBitmap;
+          arrive[address] = () => (address.startsWith('granary') ? refuse(new Error('lost')) : give(picture));
+        }),
+    );
+    const settle = (): Promise<void> => new Promise((done) => setTimeout(done));
+    const address = home?.body.idle as string;
+    expect(photo.of('house', home)).toBe('coming');
+    expect(photo.of('house', home)).toBe('coming');
+    arrive[address]?.();
+    await settle();
+    expect(photo.of('house', home)).toMatchObject({ name: 'house', files: home });
+    // Another building is taken in hand: the house is not shown in its place, and its picture is given back.
+    expect(photo.of('granary', other)).toBe('coming');
+    expect(closed).toEqual([address]);
+    arrive[other?.body.idle as string]?.();
+    await settle();
+    expect(photo.of('granary', other)).toBeNull();
+    expect(photo.of('nothing', null)).toBeNull();
   });
 });

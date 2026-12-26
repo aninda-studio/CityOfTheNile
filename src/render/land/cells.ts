@@ -44,6 +44,14 @@ export function growthOf(map: MapState, i: number): number {
 /** How far a plot may be ahead of its neighbours or behind them, in the numbers of `growthOf`. */
 const UNEVEN = 22;
 
+/** After so many days the stubble is grazed off, pulled and trodden down, and the ground lies bare. */
+const STUBBLE_DAYS = 85;
+
+/** How much of the stubble is gone since the harvest, 0 to 255. */
+export function spentOf(map: MapState, i: number): number {
+  return Math.round(clamp((map.cropAge[i] as number) / STUBBLE_DAYS, 0, 1) * 255);
+}
+
 /**
  * Whether an earth bank runs between a field tile and its neighbour to the east (or south): round every
  * field, between plots, and between grain and flax. Both tiles get the same answer.
@@ -94,11 +102,11 @@ const LEAP = 24;
 export class Cells {
   /**
    * Four bytes a tile: terrain, feature and breach; field state (low half) with the banks on its four
-   * sides (high half); how far a growing crop has come, and in every other state the tone of the plot;
-   * plan (1 dike, 2 canal) with the sides it goes on across (from bit 2).
+   * sides (high half); how far a growing crop has come, or how much of the stubble is gone; plan (1 dike,
+   * 2 canal) with the sides it goes on across (from bit 2).
    */
   readonly tiles: Uint8Array;
-  /** Four bytes a tile: moisture; growing cover (fields, trees); two to spare. Read smoothly by the shader. */
+  /** Four bytes a tile, read smoothly by the shader: moisture; growing cover (fields, trees); the tone of the plot; one to spare. */
   readonly soil: Uint8Array;
   /** Whether any tile looks different since the last `pack`, be it only a little. */
   changed = false;
@@ -152,19 +160,23 @@ export class Cells {
         }
         const wet = Math.round((map.wet[i] as number) * 2.55);
         const cover = state || map.feature[i] === Feature.Trees ? 255 : 0;
-        if (soil[o] !== wet || soil[o + 1] !== cover) {
+        const tone = state ? (this.tones[this.plots.of[i] as number] as number) : 0;
+        if (soil[o] !== wet || soil[o + 1] !== cover || soil[o + 2] !== tone) {
           soil[o] = wet;
           soil[o + 1] = cover;
+          soil[o + 2] = tone;
           this.soilChanged = true;
         }
       }
     }
   }
 
-  /** The third byte of a field: the growth of its crop, uneven from plot to plot, or the tone of the plot. */
+  /** The third byte of a field: the growth of its crop, uneven from plot to plot, or what is gone of its stubble. */
   private look(map: MapState, i: number): number {
+    const stage = map.cropStage[i];
+    if (stage === CropStage.Stubble) return spentOf(map, i);
+    if (stage !== CropStage.Growing) return 0;
     const tone = this.tones[this.plots.of[i] as number] as number;
-    if (map.cropStage[i] !== CropStage.Growing) return tone;
     return Math.round(clamp(growthOf(map, i) + (tone / 127.5 - 1) * UNEVEN, 0, 255));
   }
 
