@@ -311,16 +311,20 @@ body(DOVE_UP.rig, 'yellowwagtail-wing', near=210, far=0)(wagtail_up)
 ALWAYS = [1, 2, 3, 4, 5, 6, 7, 8]
 
 
+EARLY, LATE, SOUTH, NORTH = [1, 2, 3, 4, 5, 6], [7, 8], [2, 6, 8], [1, 3, 4, 5, 7]
+
+
 def coat(name, *colours, common=1.0, missions=ALWAYS, pied=0.0):
     return dict(name=name, colours=list(colours), pied=pied, common=common, missions=list(missions))
 
 
 COATS = {
     # body, wings, bill and legs, marks at throat and tail. The laughing dove is sure only from about 2000 BC, the turtle dove from m2 on
-    'dove': [coat('laughing', '#ab8d7d', '#8b7f78', '#7c4a48', '#d9cfc2', common=0.7, missions=[7, 8]),
-             coat('turtle', '#b2907f', '#86623f', '#8a4c44', '#ddd3c4', common=0.7, missions=[1, 2, 3, 4, 5, 6]),
-             coat('turtle, some', '#b2907f', '#86623f', '#8a4c44', '#ddd3c4', common=0.2, missions=[7, 8]),
-             coat('rock', '#8b9097', '#a2a6aa', '#8f4f49', '#53605f', common=0.15)],
+    'dove': [coat('laughing', '#ab8d7d', '#8b7f78', '#7c4a48', '#d9cfc2', common=0.67, missions=LATE),
+             coat('turtle', '#b2907f', '#86623f', '#8a4c44', '#ddd3c4', common=0.82, missions=EARLY),
+             coat('turtle, some', '#b2907f', '#86623f', '#8a4c44', '#ddd3c4', common=0.19, missions=LATE),
+             coat('rock', '#8b9097', '#a2a6aa', '#8f4f49', '#53605f', common=0.18, missions=EARLY),
+             coat('rock, some', '#8b9097', '#a2a6aa', '#8f4f49', '#53605f', common=0.14, missions=LATE)],
     'sparrow': [coat('cock', '#b5a78f', '#7d5a3c', '#4a4038', '#2b2521', common=0.45, pied=0.2), coat('hen', '#ab9c84', '#86704f', '#75654f', '#ab9c84', common=0.55, pied=0.2)],
     'lark': [coat('crested', '#c2ab86', '#8a7150', '#8b7455', '#6b573d', pied=0.25)],
     'wagtail': [coat('white', '#e6e2d8', '#878c90', '#262423', '#232325')],
@@ -336,8 +340,10 @@ COATS = {
     'kingfisher': [coat('pied', '#e8e3d6', '#2a2928', '#1f1d1c', '#312f2e', common=0.8, pied=0.35), coat('common', '#b0673a', '#2f7f95', '#2a2524', '#b0673a', common=0.2)],
     'swallow': [coat('home', '#9a5636', '#232b3a', '#1f1c1b', '#7d3d28', common=0.75), coat('passing', '#dccdb0', '#232b3a', '#1f1c1b', '#8a4229', common=0.25)],
     'swift': [coat('pallid', '#6e6356', '#5d5348', '#2a2622', '#b8ad9a')],
-    'beeeater': [coat('little green', '#788d4c', '#6a8047', '#26221f', '#5f9c74', common=0.6, missions=[2, 6, 8]), coat('blue-cheeked', '#718e52', '#5e8350', '#26221f', '#a8643c', common=0.4),
-                 coat('European', '#4f93a0', '#96542f', '#26221f', '#d8b444', common=0.4)],
+    # the little green one lives in the south only
+    'beeeater': [coat('little green', '#788d4c', '#6a8047', '#26221f', '#5f9c74', common=0.44, missions=SOUTH),
+                 coat('blue-cheeked', '#718e52', '#5e8350', '#26221f', '#a8643c', common=0.5, missions=NORTH), coat('European', '#4f93a0', '#96542f', '#26221f', '#d8b444', common=0.5, missions=NORTH),
+                 coat('blue-cheeked, some', '#718e52', '#5e8350', '#26221f', '#a8643c', common=0.28, missions=SOUTH), coat('European, some', '#4f93a0', '#96542f', '#26221f', '#d8b444', common=0.28, missions=SOUTH)],
 }
 for name in list(COATS):
     COATS[f'{name}-wing'] = COATS[name]

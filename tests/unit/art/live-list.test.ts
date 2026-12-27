@@ -210,22 +210,24 @@ describe('the coats', () => {
   });
 
   it.each(Object.entries(COATS.kinds))(
-    '%s: four colours each, and shares that make a whole herd',
+    '%s: four colours each, and shares that make a whole herd in every age it is worn in',
     (kind, coats) => {
       expect(bodies).toContain(kind);
       expect(new Set(coats.map((c) => c.name)).size).toBe(coats.length);
-      let shares = 0;
+      const shares = new Map<number, number>();
       for (const c of coats) {
         expect(c.colours).toHaveLength(4);
         for (const colour of c.colours) expect(colour).toMatch(HEX);
         expect(c.pied).toBeGreaterThanOrEqual(0);
         expect(c.pied).toBeLessThanOrEqual(1);
         expect(c.common).toBeGreaterThan(0);
-        shares += c.common;
         expect(c.missions.length).toBeGreaterThan(0);
-        for (const m of c.missions) expect(m >= 1 && m <= 8 && Number.isInteger(m)).toBe(true);
+        for (const m of c.missions) {
+          expect(m >= 1 && m <= 8 && Number.isInteger(m)).toBe(true);
+          shares.set(m, (shares.get(m) ?? 0) + c.common);
+        }
       }
-      expect(shares).toBeCloseTo(1, 2);
+      for (const [m, all] of shares) expect(all, `mission ${m}`).toBeCloseTo(1, 2);
     },
   );
 });

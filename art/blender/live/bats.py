@@ -52,5 +52,5 @@ def bat_up(b):
 ALWAYS = [1, 2, 3, 4, 5, 6, 7, 8]
 COATS = {
     # fur, skin of the wings, ears
-    'bat': [dict(name='fruit bat', colours=['#7a5a3e', '#3b2e27', '#4a372b', '#2a211c'], pied=0, common=1.0, missions=ALWAYS)],
+    'bat-wing': [dict(name='fruit bat', colours=['#7a5a3e', '#3b2e27', '#4a372b', '#2a211c'], pied=0, common=1.0, missions=ALWAYS)],
 }

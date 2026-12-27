@@ -106,12 +106,14 @@ def build(names, side=1):
 
 
 def coats():
-    """The coats and plumages of every kind, for the lives to choose from: src/art/live-coats.json."""
+    """The coats and plumages of every body in the game's files, for the lives to choose from: src/art/live-coats.json."""
     old = {}
     if os.path.exists(store.COATS):
         with open(store.COATS, encoding='utf-8') as f:
             old = json.load(f)['kinds']
-    kinds = {**old, **COATS}
+    with open(store.LIST, encoding='utf-8') as f:
+        bodies = {name for entry in json.load(f)['sets'].values() for name in entry['models']}
+    kinds = {k: rows for k, rows in {**old, **COATS}.items() if k in bodies}
     store._put(store.COATS, store.tidy({'v': 1, 'kinds': {k: kinds[k] for k in sorted(kinds)}}).encode())
 
 

@@ -115,8 +115,10 @@ EARLY, LATE, ALWAYS = [1, 2, 3, 4, 5, 6], [7, 8], [1, 2, 3, 4, 5, 6, 7, 8]
 COATS = {
     # coat, patches, collar, (ears of the fox)
     'hound': [
-        dict(name='sandy', colours=['#b48a5e', '#5a4030', '#3f7a5a', '#2a211b'], pied=0, common=0.45, missions=ALWAYS),
-        dict(name='white-spotted', colours=['#d9ccb4', '#3b2d24', '#3f7a5a', '#2a211b'], pied=0.24, common=0.30, missions=ALWAYS),
+        dict(name='sandy', colours=['#b48a5e', '#5a4030', '#3f7a5a', '#2a211b'], pied=0, common=0.60, missions=EARLY),
+        dict(name='white-spotted', colours=['#d9ccb4', '#3b2d24', '#3f7a5a', '#2a211b'], pied=0.24, common=0.40, missions=EARLY),
+        dict(name='sandy, later', colours=['#b48a5e', '#5a4030', '#3f7a5a', '#2a211b'], pied=0, common=0.45, missions=LATE),
+        dict(name='white-spotted, later', colours=['#d9ccb4', '#3b2d24', '#3f7a5a', '#2a211b'], pied=0.24, common=0.30, missions=LATE),
         dict(name='tan-and-white', colours=['#a8754a', '#ded2bc', '#3f7a5a', '#2a211b'], pied=0.30, common=0.15, missions=LATE),
         dict(name='black', colours=['#2d2723', '#cdbfa8', '#3f7a5a', '#1c1815'], pied=0.16, common=0.10, missions=LATE),
     ],

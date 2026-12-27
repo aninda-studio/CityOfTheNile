@@ -60,7 +60,7 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
-    "bat": [
+    "bat-wing": [
       {
         "name": "fruit bat",
         "colours": ["#7a5a3e", "#3b2e27", "#4a372b", "#2a211c"],
@@ -74,22 +74,36 @@
         "name": "little green",
         "colours": ["#788d4c", "#6a8047", "#26221f", "#5f9c74"],
         "pied": 0.0,
-        "common": 0.6,
+        "common": 0.44,
         "missions": [2, 6, 8]
       },
       {
         "name": "blue-cheeked",
         "colours": ["#718e52", "#5e8350", "#26221f", "#a8643c"],
         "pied": 0.0,
-        "common": 0.4,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+        "common": 0.5,
+        "missions": [1, 3, 4, 5, 7]
       },
       {
         "name": "European",
         "colours": ["#4f93a0", "#96542f", "#26221f", "#d8b444"],
         "pied": 0.0,
-        "common": 0.4,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+        "common": 0.5,
+        "missions": [1, 3, 4, 5, 7]
+      },
+      {
+        "name": "blue-cheeked, some",
+        "colours": ["#718e52", "#5e8350", "#26221f", "#a8643c"],
+        "pied": 0.0,
+        "common": 0.28,
+        "missions": [2, 6, 8]
+      },
+      {
+        "name": "European, some",
+        "colours": ["#4f93a0", "#96542f", "#26221f", "#d8b444"],
+        "pied": 0.0,
+        "common": 0.28,
+        "missions": [2, 6, 8]
       }
     ],
     "beeeater-wing": [
@@ -97,22 +111,36 @@
         "name": "little green",
         "colours": ["#788d4c", "#6a8047", "#26221f", "#5f9c74"],
         "pied": 0.0,
-        "common": 0.6,
+        "common": 0.44,
         "missions": [2, 6, 8]
       },
       {
         "name": "blue-cheeked",
         "colours": ["#718e52", "#5e8350", "#26221f", "#a8643c"],
         "pied": 0.0,
-        "common": 0.4,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+        "common": 0.5,
+        "missions": [1, 3, 4, 5, 7]
       },
       {
         "name": "European",
         "colours": ["#4f93a0", "#96542f", "#26221f", "#d8b444"],
         "pied": 0.0,
-        "common": 0.4,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+        "common": 0.5,
+        "missions": [1, 3, 4, 5, 7]
+      },
+      {
+        "name": "blue-cheeked, some",
+        "colours": ["#718e52", "#5e8350", "#26221f", "#a8643c"],
+        "pied": 0.0,
+        "common": 0.28,
+        "missions": [2, 6, 8]
+      },
+      {
+        "name": "European, some",
+        "colours": ["#4f93a0", "#96542f", "#26221f", "#d8b444"],
+        "pied": 0.0,
+        "common": 0.28,
+        "missions": [2, 6, 8]
       }
     ],
     "blackstork": [
@@ -508,29 +536,36 @@
         "name": "laughing",
         "colours": ["#ab8d7d", "#8b7f78", "#7c4a48", "#d9cfc2"],
         "pied": 0.0,
-        "common": 0.7,
+        "common": 0.67,
         "missions": [7, 8]
       },
       {
         "name": "turtle",
         "colours": ["#b2907f", "#86623f", "#8a4c44", "#ddd3c4"],
         "pied": 0.0,
-        "common": 0.7,
+        "common": 0.82,
         "missions": [1, 2, 3, 4, 5, 6]
       },
       {
         "name": "turtle, some",
         "colours": ["#b2907f", "#86623f", "#8a4c44", "#ddd3c4"],
         "pied": 0.0,
-        "common": 0.2,
+        "common": 0.19,
         "missions": [7, 8]
       },
       {
         "name": "rock",
         "colours": ["#8b9097", "#a2a6aa", "#8f4f49", "#53605f"],
         "pied": 0.0,
-        "common": 0.15,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+        "common": 0.18,
+        "missions": [1, 2, 3, 4, 5, 6]
+      },
+      {
+        "name": "rock, some",
+        "colours": ["#8b9097", "#a2a6aa", "#8f4f49", "#53605f"],
+        "pied": 0.0,
+        "common": 0.14,
+        "missions": [7, 8]
       }
     ],
     "dove-wing": [
@@ -538,29 +573,36 @@
         "name": "laughing",
         "colours": ["#ab8d7d", "#8b7f78", "#7c4a48", "#d9cfc2"],
         "pied": 0.0,
-        "common": 0.7,
+        "common": 0.67,
         "missions": [7, 8]
       },
       {
         "name": "turtle",
         "colours": ["#b2907f", "#86623f", "#8a4c44", "#ddd3c4"],
         "pied": 0.0,
-        "common": 0.7,
+        "common": 0.82,
         "missions": [1, 2, 3, 4, 5, 6]
       },
       {
         "name": "turtle, some",
         "colours": ["#b2907f", "#86623f", "#8a4c44", "#ddd3c4"],
         "pied": 0.0,
-        "common": 0.2,
+        "common": 0.19,
         "missions": [7, 8]
       },
       {
         "name": "rock",
         "colours": ["#8b9097", "#a2a6aa", "#8f4f49", "#53605f"],
         "pied": 0.0,
-        "common": 0.15,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+        "common": 0.18,
+        "missions": [1, 2, 3, 4, 5, 6]
+      },
+      {
+        "name": "rock, some",
+        "colours": ["#8b9097", "#a2a6aa", "#8f4f49", "#53605f"],
+        "pied": 0.0,
+        "common": 0.14,
+        "missions": [7, 8]
       }
     ],
     "duck": [
@@ -808,15 +850,6 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
-    "gosling-wing": [
-      {
-        "name": "down",
-        "colours": ["#b8a560", "#8d7f4d", "#6a6254", "#c9ba80"],
-        "pied": 0,
-        "common": 1.0,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
-      }
-    ],
     "griffon": [
       {
         "name": "sandy",
@@ -967,15 +1000,29 @@
         "name": "sandy",
         "colours": ["#b48a5e", "#5a4030", "#3f7a5a", "#2a211b"],
         "pied": 0,
-        "common": 0.45,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+        "common": 0.6,
+        "missions": [1, 2, 3, 4, 5, 6]
       },
       {
         "name": "white-spotted",
         "colours": ["#d9ccb4", "#3b2d24", "#3f7a5a", "#2a211b"],
         "pied": 0.24,
+        "common": 0.4,
+        "missions": [1, 2, 3, 4, 5, 6]
+      },
+      {
+        "name": "sandy, later",
+        "colours": ["#b48a5e", "#5a4030", "#3f7a5a", "#2a211b"],
+        "pied": 0,
+        "common": 0.45,
+        "missions": [7, 8]
+      },
+      {
+        "name": "white-spotted, later",
+        "colours": ["#d9ccb4", "#3b2d24", "#3f7a5a", "#2a211b"],
+        "pied": 0.24,
         "common": 0.3,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+        "missions": [7, 8]
       },
       {
         "name": "tan-and-white",
@@ -1182,32 +1229,88 @@
     ],
     "man": [
       {
-        "name": "light brown",
-        "colours": ["#a8744c", "#2a201a", "#ddd3be", "#cbbfa4"],
+        "name": "light brown 1",
+        "colours": ["#9f785a", "#2a201a", "#ddd3be", "#ddd3be"],
         "pied": 0,
-        "common": 0.2,
-        "missions": [3, 4, 5, 6, 7, 8]
+        "common": 0.0733,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       },
       {
-        "name": "brown",
-        "colours": ["#8a5a38", "#231b16", "#ddd3be", "#cbbfa4"],
+        "name": "light brown 2",
+        "colours": ["#9f785a", "#2a201a", "#d2c4a6", "#d2c4a6"],
         "pied": 0,
-        "common": 0.4,
-        "missions": [3, 4, 5, 6, 7, 8]
+        "common": 0.0733,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       },
       {
-        "name": "dark brown",
-        "colours": ["#6b432b", "#1d1713", "#ddd3be", "#cbbfa4"],
+        "name": "light brown 3",
+        "colours": ["#9f785a", "#2a201a", "#e2dbcb", "#e2dbcb"],
         "pied": 0,
-        "common": 0.28,
-        "missions": [3, 4, 5, 6, 7, 8]
+        "common": 0.0733,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       },
       {
-        "name": "black",
-        "colours": ["#4c3125", "#171210", "#ddd3be", "#cbbfa4"],
+        "name": "brown 1",
+        "colours": ["#7f5943", "#231b16", "#ddd3be", "#ddd3be"],
         "pied": 0,
-        "common": 0.12,
-        "missions": [3, 4, 5, 6, 7, 8]
+        "common": 0.1333,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "brown 2",
+        "colours": ["#7f5943", "#231b16", "#d2c4a6", "#d2c4a6"],
+        "pied": 0,
+        "common": 0.1333,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "brown 3",
+        "colours": ["#7f5943", "#231b16", "#e2dbcb", "#e2dbcb"],
+        "pied": 0,
+        "common": 0.1333,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dark brown 1",
+        "colours": ["#614333", "#1d1713", "#ddd3be", "#ddd3be"],
+        "pied": 0,
+        "common": 0.09,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dark brown 2",
+        "colours": ["#614333", "#1d1713", "#d2c4a6", "#d2c4a6"],
+        "pied": 0,
+        "common": 0.09,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "dark brown 3",
+        "colours": ["#614333", "#1d1713", "#e2dbcb", "#e2dbcb"],
+        "pied": 0,
+        "common": 0.09,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black 1",
+        "colours": ["#46332b", "#171210", "#ddd3be", "#ddd3be"],
+        "pied": 0,
+        "common": 0.0367,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black 2",
+        "colours": ["#46332b", "#171210", "#d2c4a6", "#d2c4a6"],
+        "pied": 0,
+        "common": 0.0367,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "black 3",
+        "colours": ["#46332b", "#171210", "#e2dbcb", "#e2dbcb"],
+        "pied": 0,
+        "common": 0.0367,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
     "mongoose": [
@@ -1784,15 +1887,6 @@
         "colours": ["#dccdb0", "#232b3a", "#1f1c1b", "#8a4229"],
         "pied": 0.0,
         "common": 0.25,
-        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
-      }
-    ],
-    "swift": [
-      {
-        "name": "pallid",
-        "colours": ["#6e6356", "#5d5348", "#2a2622", "#b8ad9a"],
-        "pied": 0.0,
-        "common": 1.0,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],

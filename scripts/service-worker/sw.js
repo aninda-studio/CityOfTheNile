@@ -20,7 +20,7 @@ const SCOPE = self.registration.scope;
 const STORE = `nile files of ${SCOPE}`;
 const MARKS = new Map([...Object.entries(FILES.core), ...Object.entries(FILES.pictures)]);
 /** Few enough that the browser does not stop the worker for taking too long. */
-const PICTURES_AT_A_TIME = 10;
+const PICTURES_AT_A_TIME = 40;
 
 /** Under which address a file is kept. */
 const keyOf = (path) => `${SCOPE}${path}?${MARKS.get(path)}`;

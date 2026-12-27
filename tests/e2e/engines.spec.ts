@@ -169,6 +169,27 @@ async function visit(page: Page, address: string): Promise<void> {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
 }
 
+/**
+ * Has the worker keep every picture, body and voice. The page asks for them a few at a time and with pauses,
+ * once the game has been running for a while; here the lots follow one another at once.
+ */
+async function keepAll(page: Page): Promise<void> {
+  const left = await page.evaluate(async () => {
+    const { active } = await navigator.serviceWorker.ready;
+    if (!active) return Number.NaN;
+    for (;;) {
+      const { port1, port2 } = new MessageChannel();
+      const answer = new Promise<number>((done) => {
+        port1.onmessage = ({ data }: MessageEvent<number>) => done(data);
+      });
+      active.postMessage({ ask: 'keep', seen: [] }, [port2]);
+      const count = await answer;
+      if (count <= 0) return count;
+    }
+  });
+  expect(left, 'pictures that could not be kept').toBe(0);
+}
+
 test('after one visit the game starts and plays without the internet, below any address', async ({
   page,
 }) => {
@@ -206,6 +227,7 @@ test('a new version waits for the next start and then replaces the old one as a 
 
     const address = await website.open();
     await visit(page, address);
+    await keepAll(page);
     website.folder = folder;
     website.asked = [];
 
@@ -216,7 +238,7 @@ test('a new version waits for the next start and then replaces the old one as a 
     await expect
       .poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting))
       .toBe(true);
-    // What has not changed is not fetched again. The worker's own file does not count: a browser looks at
+    // What has not changed, the pictures too, is not fetched again. The worker's own file does not count: a browser looks at
     // it when a page is opened and again when the page registers it, and Firefox may do both.
     const fetched = website.asked.filter((file) => file !== 'sw.js');
     expect(fetched.sort()).toEqual(['assets/index-next.js', 'index.html']);

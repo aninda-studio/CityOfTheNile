@@ -340,11 +340,13 @@ def early_crone(b):
 SKINS = {'light brown': '#9f785a', 'brown': '#7f5943', 'dark brown': '#614333', 'black': '#46332b'}
 HAIR = ('#2a201a', '#231b16', '#1d1713', '#171210')
 SHARES = (0.22, 0.40, 0.27, 0.11)
+ALWAYS = [1, 2, 3, 4, 5, 6, 7, 8]                                  # which body is worn in which age is the wardrobe's business
 
 
 def coats(cloths, trims, grey=0.0, skins=None, hair=None):
     """The skins of the valley, each with the cloths it may wear. `cloths`, `trims`: colours; `grey`: the share of grey heads."""
     out = []
+    whole = sum(s for s, name in zip(SHARES, SKINS) if not skins or name in skins)
     for k, (name, skin) in enumerate(SKINS.items()):
         if skins and name not in skins:
             continue
@@ -352,7 +354,7 @@ def coats(cloths, trims, grey=0.0, skins=None, hair=None):
             heads = [((hair or HAIR)[k], 1 - grey, '')] + ([('#8d867c', grey, ', grey')] if grey else [])
             for head, share, say in heads:
                 out.append(dict(name=f'{name}{say}{f" {i + 1}" if len(cloths) > 1 else ""}', colours=[skin, head, linen, trims[i % len(trims)]],
-                                pied=0, common=round(SHARES[k] * share / len(cloths), 4), missions=[]))
+                                pied=0, common=round(SHARES[k] / whole * share / len(cloths), 4), missions=ALWAYS))
     return out
 
 
@@ -367,7 +369,7 @@ COATS = {
     **{k: coats(FINE, FINE, skins=('light brown', 'brown', 'dark brown')) for k in ('official', 'official-long', 'official-fine', 'priest', 'sem', 'guard')},
     'stout': coats(FINE, FINE, grey=0.35, skins=('light brown', 'brown', 'dark brown')),
     **{k: coats(FINE[:1], ('#3f8478',), skins=('light brown', 'brown', 'dark brown')) for k in ('noble', 'noble-fine', 'lady', 'lady-late')},
-    'nubian': [dict(name=n, colours=[s, '#171210', '#ddd3be', t], pied=0, common=c, missions=[]) for n, s, t, c in (('red leather', '#3f2c23', '#8a3f2a', 0.5), ('brown leather', '#4a3327', '#7a5636', 0.5))],
+    'nubian': [dict(name=n, colours=[s, '#171210', '#ddd3be', t], pied=0, common=c, missions=ALWAYS) for n, s, t, c in (('red leather', '#3f2c23', '#8a3f2a', 0.5), ('brown leather', '#4a3327', '#7a5636', 0.5))],
     **{k: coats(('#b9a888', '#a8956f'), ('#5b4436', '#6a5240')) for k in ('first-man', 'first-caped', 'first-woman', 'early-man', 'early-woman')},
     **{k: coats(LINENS[:2], LINENS[:2], hair=WHITE) for k in ('elder', 'crone', 'elder-cloaked')},
     **{k: coats(('#b9a888',), ('#5b4436',), hair=WHITE) for k in ('early-elder', 'early-crone')},
