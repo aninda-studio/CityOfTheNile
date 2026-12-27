@@ -498,7 +498,7 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 
 ## Gaps and open points
 
-**How far to trust this document.** Of sources [1]–[32], 31 are Wikipedia articles and one is a journal article [7]. All were read through an automated summary tool, which for long pages saw only the first part, so "not found" can mean "not reached". Lines that never carried a mark still rest on them. The lines that did carry one were settled on 27 December 2026 against excavation reports, ancient texts in translation and peer-reviewed articles [42]–[76]. Anything the game states as a hard fact (a date, a figure, a "first" or "largest") should rest on one of these, or be checked before release.
+**How far to trust this document.** Of sources [1]–[32], 31 are Wikipedia articles and one is a journal article [7]. All were read through an automated summary tool, which for long pages saw only the first part, so "not found" can mean "not reached". Lines that never carried a mark still rest on them. The lines that did carry one were settled on 27 December 2026 against excavation reports, ancient texts in translation and peer-reviewed articles [42]–[81]. Anything the game states as a hard fact (a date, a figure, a "first" or "largest") should rest on one of these, or be checked before release.
 
 **How it was completed.** The first researcher's log held 23 requests: 22 pages opened [1]–[22] and one search that returned only titles. Fifteen of the saved answers are cut off at the end. Ten more pages [23]–[32] were opened on 24 December 2026. The source list was rebuilt from the log; where the log did not support a statement, the statement was corrected, re-sourced or marked.
 
