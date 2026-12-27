@@ -28,7 +28,7 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 
 from live import kit, look, pose, store  # noqa: E402
 
-TOOLS = ('kit', 'mesh', 'pose', 'gaits', 'four', 'bird', 'folk', 'store', 'look', '__init__')
+TOOLS = ('kit', 'mesh', 'pose', 'gaits', 'four', 'bird', 'folk', 'cloth', 'store', 'look', '__init__')
 COATS = {}
 
 
