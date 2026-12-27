@@ -180,7 +180,7 @@ On the ground, the Wilbour Papyrus (year 4 of Ramesses V, c. 1145 BC) lists inst
 | Source | Date | Content | Value |
 |---|---|---|---|
 | Famine Stela, Sehel island, Aswan | Ptolemaic [46]; the king is not named in any source we opened | Set in year 18 of Djoser, more than 2,400 years earlier: seven years without a flood, ended when the king endows Khnum's temple | Legend: "a late forgery devised by the priests of the god Khnum to buttress their claims to the lands of Lower Nubia" [21]. A god who ends a famine is a common theme of late texts, and seven lean years are known from the Bible too [46]. |
-| Tomb of Ankhtifi, Mo'alla | The beginning of the First Intermediate Period [46], c. 2100 BC (uncertain: no opened source dates the tomb to the year) | "All of Upper Egypt was dying of hunger and people were eating their children", except in his own district [46] | Contemporary, but self-praise: local rulers of the period and later present themselves as the ones who fed their people, and the famine motif stands for chaos in general [46]. |
+| Tomb of Ankhtifi, Mo'alla | The beginning of the First Intermediate Period [46], c. 2100 BC (uncertain: no opened source dates the tomb to the year) | "All of Upper Egypt was dying of hunger and people were eating their children", except in his own district [46]; he sent grain to other towns, as far as Abydos and Lower Nubia [80] | Contemporary, but self-praise: local rulers of the period and later present themselves as the ones who fed their people, and the famine motif stands for chaos in general [46]. |
 | Other texts of c. 2250 to 1950 BC | | Read by Bell as a series of catastrophic low floods [1][H] | Butzer: some may be literary, but together they record at least one severe crisis [1] |
 
 **The 4.2 ka BP event.** A dry phase beginning about 2200 BC appears in many climate records and now marks the start of the Meghalayan Age, the current subdivision of geological time [70]. For Egypt, cores from the Delta show grain farming falling by about half around 2200 BC and less water in the river [72]. On this view failed floods and famine brought down the Old Kingdom's central government [72].
@@ -412,6 +412,7 @@ Opened on 27 December 2026 for the third check, in place of Wikipedia.
 77. Institut français d'archéologie orientale, "Ouadi el-Jarf". https://www.ifao.egnet.net/recherche/archeologie/ouadi-el-jarf/
 78. Yannopoulos, S. I. and others (2015), "Evolution of Water Lifting Devices (Pumps) over the Centuries Worldwide", *Water* 7 (9), 5031 to 5060. https://www.mdpi.com/2073-4441/7/9/5031
 79. Breasted, J. H. (1906), *Ancient Records of Egypt*, volume 2, section 116 ("king of the Black Land and ruler of the Red Land"), https://archive.org/details/ancientrecordsof02brea; Gardiner, A. H., Peet, T. E. and Černý, J. (1955), *The Inscriptions of Sinai* II, index (*Kmt*, "Egypt"), https://archive.org/details/EXCMEM45
+80. Manassa, C. (2011), "El-Mo'alla to El-Deir", *UCLA Encyclopedia of Egyptology*, p. 9 (Ankhtifi's grain). https://escholarship.org/uc/item/4pc0w4hg
 
 **Read for the first draft and no longer cited.** Wikipedia articles; nothing in the text rests on them any more.
 
@@ -515,7 +516,7 @@ Fact-check of 24 December 2026: 15 claims or groups of claims were checked, firs
 | Elephantine and Roda gauges | Confirmed; there are two gauges on Elephantine, and the older one on Roda dates from AD 716 | [9][35][65][66] |
 | The reading set the tax | Confirmed for Islamic Egypt only | [66] |
 | Famine Stela | Confirmed as a Ptolemaic legend; "Ptolemy V" and the "stock theme across the Near East" removed | [21][46] |
-| Ankhtifi | Confirmed; the wording is now that of a source we opened | [46] |
+| Ankhtifi | Confirmed; the wording is now that of a source we opened | [46][80] |
 | 4.2 ka event | Confirmed as a boundary in geological time; its weight and its effect on Egypt are disputed. The drying up of the Faiyum lake removed | [69][70][71][72] |
 | Above-average floods at Elephantine | Corrected: low in the Sixth Dynasty, rising after it | [69] |
 | Shaduf after 2000 BC; Mesopotamian seal of about 2200 BC | Confirmed; "the oldest picture anywhere" softened | [78] |
