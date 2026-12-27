@@ -1,13 +1,13 @@
 # Third Intermediate Period to Roman Egypt (c. 1069 BC – AD 395), and the afterlife of ancient Egypt
 
-*Egypt research for Civilization of the Nile, document 4 of 8. First drafted without sources on 23 December 2026; checked and completed on 24 December 2026 against the 13 web pages under "Sources" (15 requests, the session's limit). Fact-checked on 24 December 2026: seven claims, see the "Verification log" at the end and sources [14]–[20]. Numbers in square brackets refer to "Sources". The lines that were first marked as unchecked, and those that rested only on a book not opened, were all settled on 27 December 2026: each one is now backed by a numbered source ([21]–[68]), corrected, or marked "(uncertain: reason)", which means that no source we could open settles it. Dates before 664 BC are approximate.*
+*Egypt research for Civilization of the Nile, document 4 of 8. First drafted without sources on 23 December 2026; checked and completed on 24 December 2026 against 13 Wikipedia articles, which are no longer relied on. Fact-checked on 24 December 2026: seven claims, see the "Verification log" at the end. Numbers in square brackets refer to "Sources". The lines that were first marked as unchecked, and those that rested only on a book not opened, were all settled on 27 December 2026: each one is now backed by a numbered source ([21]–[68]), corrected, or marked "(uncertain: reason)", which means that no source we could open settles it. The statements that rested only on Wikipedia were settled in the same way on that day, with sources [69]–[77]. Dates before 664 BC are approximate.*
 
 ## Summary
 
 - **Scope.** Fourteen centuries in which Egypt was divided, then ruled by Libyans, Kushites, Saites, Persians, Macedonians and Romans, and finally became Christian.
-- **Continuity.** Foreign rulers kept the temples, the scripts and the farming year. The flood cycle lasted until the Aswan High Dam (reservoir filling from 1964, finished 1970); the Low Dam of 1902 only regulated it [19].
+- **Continuity.** Foreign rulers kept the temples, the scripts and the farming year. The flood cycle lasted until the Aswan High Dam (closed in 1965 [75], completed in 1971 [76]); the Low Dam of 1902 only held back part of it [74].
 - **What is new.** Iron tools, coins, Greek settlers, cash taxes, durum wheat, the waterwheel, a Mediterranean harbour city and sea trade with India all arrive after 700 BC. None belongs in a pharaonic mission.
-- **Numbers.** Peak population 4–8 million, our working figure 4–5 million (6.2). Grain sent to Rome: roughly 50,000–140,000 tonnes a year.
+- **Numbers.** Peak population: our working figure is 4–5 million; ancient writers give up to 7.5 million (6.2). Grain sent to Rome: roughly 90,000–140,000 tonnes a year, if two ancient statements can be trusted (6.3).
 - **For the game.** Nothing here is needed for a first release. Ptolemaic Egypt is the strongest expansion; a Tanis mission is the only one that fits the existing systems.
 
 ## Terms used
@@ -23,7 +23,7 @@
 | Aroura | A land measure of about 0.27 ha (2,735 m²; document 1, section 1). |
 | Saqiya | An animal-driven wheel that lifts water in a chain of pots. |
 | *Annona* | Rome's state grain supply. |
-| *Modius* | A Roman grain measure: about 6.8 kg of wheat at the rate used in [8]. |
+| *Modius* | A Roman grain measure of about 9 litres, which held some 6.8 kg of wheat [72]. |
 | Ostraca | Potsherds used to write on. |
 
 ## 1. Chronology used here
@@ -32,10 +32,10 @@ Dates follow the list printed in [21], for the Persian and last native periods t
 
 | Period | Dates | Notes |
 |---|---|---|
-| Third Intermediate Period (Dynasties 21–25) | c. 1069–664 BC | [1] starts it c. 1077 BC; [21] counts Dynasty 25 to the Late Period |
+| Third Intermediate Period (Dynasties 21–25) | c. 1069–664 BC | [21] counts Dynasty 25 to the Late Period |
 | – Dynasty 21 (Tanis) and the Theban high priests | c. 1069–945 BC | |
-| – Dynasties 22–24 (Libyan) | c. 945–715 BC | Shoshenq I from 945 or 943 BC [1] |
-| – Dynasty 25 (Kushite) | c. 744–656 BC [3] | Older books: 747–656 BC [21] |
+| – Dynasties 22–24 (Libyan) | c. 945–715 BC | Shoshenq I from 945 BC [21] |
+| – Dynasty 25 (Kushite) | 747–656 BC [21] | The order and dates of its kings were revised after 2014, see 2.3 |
 | Late Period: Dynasty 26 (Saite) | 664–525 BC | |
 | – Dynasty 27 (first Persian period) | 525–404 BC | |
 | – Dynasties 28–30 (last native kings) | 404–343 BC | |
@@ -48,34 +48,34 @@ Dates follow the list printed in [21], for the Persian and last native periods t
 
 ### 2.1 Tanis and Thebes: a divided country
 
-When Ramesses XI died Egypt divided without a war. Smendes founded Dynasty 21 at Tanis in the north-east Delta; the High Priests of Amun at Thebes, who were also army commanders, "ruled Middle and Upper Egypt in all but name" [1], issuing decisions as oracles of the god [21][22].
+When Ramesses XI died Egypt divided without a war. Smendes founded Dynasty 21 at Tanis in the north-east Delta; the High Priests of Amun at Thebes, who were also army commanders, ruled in the south, issuing decisions as oracles of the god [21][22][23].
 
-Tanis was built with second-hand stone: every Ramesside monument there was brought from neighbouring Pi-Ramesses, which led early excavators to mistake Tanis for Ramesses' city [2].
+Tanis was built with second-hand stone: columns of the Old Kingdom, for example, which Ramesses II had already used once, probably at Pi-Ramesses, were carried to Tanis, where Osorkon II put his own name on them [23]. The Ramesside stones misled scholars: older books, such as A. Badawy's *A History of Egyptian Architecture* (volume III, 1968, p. 189), still take Tanis for Ramesses' city, which lay at Qantir [23].
 
-**The royal tombs.** Pierre Montet found them at Tanis in 1939–40 [2]: chambers inside the brick wall of the temple precinct, each tomb holding several burials. This was new: the valley cliffs were far away and the site is a sandy mound among fields [23]. The burials of Psusennes I, Amenemope and Shoshenq II were intact, with gold masks and jewellery [2]; silver coffins of Dynasties 21 and 22 were among the finds [24]. The tomb of Psusennes I is described as the only pharaoh's tomb ever found untouched by robbers; Tutankhamun's had been robbed twice in antiquity. Amenemope lay in the same tomb. In the damp Delta ground the wooden objects had rotted and mainly the metal survived [14]. (The first draft's "the only intact royal burials known from Egypt" claimed too much for all three.)
+**The royal tombs.** Pierre Montet found them at Tanis from 1939 on [24]: chambers inside the brick wall of the temple precinct, each tomb holding several burials. This was new: the valley cliffs were far away and the site is a sandy mound among fields [23]. Silver coffins of kings of Dynasties 21 and 22 were among the finds [24]. (Uncertain: which of the burials were found untouched, and how much the damp ground had destroyed; the excavation reports could not be opened.)
 
 ### 2.2 The Libyan dynasties (22–24)
 
-Shoshenq I, descended from Libyan (Meshwesh) settlers in the Delta, took the throne in 945 or 943 BC [1]. About 925 BC he campaigned in Palestine and listed the towns taken at Karnak. He is usually identified with the biblical Shishak (1 Kings 14:25–26), although Jerusalem is not among the surviving names [22]. From about 850 BC power fragmented: Thebes rose against the king at Tanis [21], and Piye's stela (2.3) shows four kings and many princes ruling at once [22].
+Shoshenq I, descended from Libyan (Meshwesh) settlers in the Delta, took the throne in 945 BC [21]. About 925 BC he campaigned in Palestine and listed the towns taken at Karnak. He is usually identified with the biblical Shishak (1 Kings 14:25–26), although Jerusalem is not among the surviving names [22]. From about 850 BC power fragmented: Thebes rose against the king at Tanis [21], and Piye's stela (2.3) shows four kings and many princes ruling at once [22].
 
 ### 2.3 Kush and the 25th Dynasty
 
 Kush lay in what is now northern Sudan. Its capital, Napata, lay near Gebel Barkal, whose great temple of Amun was the holiest place of Kush; the town itself has not been found [25]. Its kings presented themselves as Amun's champions against a divided north.
 
-| King (BC, from [3]) | What he did |
+| King (BC, from [69]) | What he did |
 |---|---|
-| Piye (744–714) | About 730 BC marched north, took Memphis, received the Delta rulers' submission and went home. His Victory Stela from Gebel Barkal presents the war as an act of piety: only the one northern king who ate no fish might enter his presence [22]. Built the first pyramid at el-Kurru [3] |
-| Shebitku (714–705), Shabaka (705–690) | Recent evidence reverses the order given in older books. Shabaka began the "age of Egyptian archaism" [3] |
-| Taharqa (690–664) | Great builder; buried at Nuri under the largest Kushite pyramid [4] |
-| Tanutamani (664–656) | Retook Memphis, then fled when Thebes was sacked [3] |
+| Piye (up to 714) | About 730 BC marched north, took Memphis, received the Delta rulers' submission and went home. His Victory Stela from Gebel Barkal presents the war as an act of piety: only the one northern king who ate no fish might enter his presence [22]. Buried under a pyramid at el-Kurru, in the graveyard of his forefathers [71] |
+| Shebitku (714–705), Shabaka (705–690) | Recent evidence, widely accepted since 2014, reverses the order given in older books [69] |
+| Taharqa (690–664) | Built at Karnak, among other places [23]; buried at Nuri under the largest pyramid there, about 52 m square [70] |
+| Tanutamani (664–656) | Won Egypt back for a short time about 664 BC, the year of his coronation; the Assyrians drove him out [25][77] |
 
-**Restorers of tradition.** The Kushites repaired temples, copied ancient models and revived the royal pyramid: the first widespread pyramid building on the Nile since the Middle Kingdom [3].
+**Restorers of tradition.** The Kushites built and repaired temples and copied ancient models: their sculpture looks back to the Old and Middle Kingdoms [23], and their kings took old-fashioned throne names [69]. They were also buried under pyramids again, small and steep ones [70][71].
 
-**Meroe.** Kush outlived its Egyptian empire by a thousand years, with its centre at Meroe from c. 300 BC to c. AD 300 [4]. About 255 Nubian pyramids are known, more than twice Egypt's total; they are 6–30 m high and steep (about 70°) [4]. Meroe had its own script and ruling queens, and its royal burials ran from c. 300 BC to AD 330–350 [26]; cotton cloth was one source of its wealth [13].
+**Meroe.** Kush outlived its Egyptian empire by almost a thousand years. Royal burials moved from Nuri to Meroe about 300 BC and went on until AD 330–350; Meroe had its own script and ruling queens [26]. The pyramids at Nuri are slender, with sides at about 68° [70]; the northern cemetery at Meroe alone has 41 pyramid tombs [26].
 
 ### 2.4 The Assyrian invasions
 
-Taharqa defeated Esarhaddon of Assyria in 674 BC [3] but lost Memphis to him in 671 BC [25]. When Tanutamani retook it, the Assyrians returned and in 663 BC sacked Thebes "and devastated the area" [3]. [3] links Assyria's edge to iron: it had the timber for charcoal that Egypt lacked. Assyria never garrisoned Egypt in strength, and its vassal Psamtik of Sais reunited the country.
+Taharqa held off a first attack by Esarhaddon of Assyria about 673 BC but lost Memphis to him in 671 BC [25]. When Tanutamani came north again about 664 BC, the Assyrians returned [77] and sacked Thebes, in 665 BC by the list in [21] (uncertain: the sources opened here do not agree on the year within the 660s). The Assyrians did not stay, and one of the local princes, Psamtik of Sais, reunited the country [69].
 
 ## 3. The Late Period (664–332 BC)
 
@@ -83,12 +83,12 @@ Taharqa defeated Esarhaddon of Assyria in 674 BC [3] but lost Memphis to him in 
 
 | Topic | Facts |
 |---|---|
-| Reunification | Psamtik I, at first an Assyrian vassal [3], held Thebes by 656 BC, his ninth year, when his daughter Nitocris was adopted as heir to the God's Wife of Amun [22]. Capital: Sais, western Delta. |
+| Reunification | Psamtik I, at first one of the local princes under the Assyrians, held Thebes by 656 BC, his ninth year, when his daughter Nitocris was adopted as heir to the God's Wife of Amun [22]. Capital: Sais, western Delta. |
 | Greek mercenaries | Ionian and Carian soldiers ("bronze men", Herodotus 2.152) won his wars and were settled in the Delta (2.154) [27][28]. From then on Egypt's kings hired foreign professionals beside their own troops. |
-| Naukratis | A Greek trading town near Sais, for a time, by Herodotus' account, the only one open to foreign ships [6][27]. Greeks were there in the 7th century BC; Amasis (570–526 BC) gave the town to them [28]. They wanted grain and papyrus; Egypt gained timber and silver [28]. |
-| Necho II's canal | From the Nile's Pelusiac branch towards the Red Sea; begun and abandoned by Necho II (610–595 BC) [5]. Herodotus (2.158) says 120,000 diggers died and Darius I finished it [27]; Darius' own stelae record the work [29]. |
-| Voyage round Africa | Herodotus (4.42): Necho sent Phoenician crews from the Red Sea who returned through the Strait of Gibraltar in the third year [27]. He disbelieved their claim to have had the sun on their right, the detail that makes it credible to some. No other evidence exists [5]. |
-| Archaism and Demotic | Artists looked back to the Old and Middle Kingdoms [23]. Demotic, in use from about 650 BC, served contracts and offices [31]; it left everyday papers by the 2nd century AD [55] and was last carved in AD 452 [20]. |
+| Naukratis | A Greek trading town near Sais, for a time, by Herodotus' account, the only one open to foreign ships [27]. Greeks were there in the 7th century BC; Amasis (570–526 BC) gave the town to them [28]. They wanted grain and papyrus; Egypt gained timber and silver [28]. |
+| Necho II's canal | From the Nile's Pelusiac branch towards the Red Sea; begun and abandoned by Necho II. Herodotus (2.158) says 120,000 diggers died and Darius I finished it [27]; Darius' own stelae record the work [29]. |
+| Voyage round Africa | Herodotus (4.42): Necho sent Phoenician crews from the Red Sea who returned through the Strait of Gibraltar in the third year [27]. He disbelieved their claim to have had the sun on their right, the detail that makes it credible to some. We found no other evidence for the voyage. |
+| Archaism and Demotic | Artists looked back to the Old and Middle Kingdoms [23]. Demotic, in use from about 650 BC, served contracts and offices [31]; it left everyday papers by the 2nd century AD [55] and the priests of Philae still scratched it into their temple in the 5th century [43]. |
 
 ### 3.2 Persian rule and the last native kings
 
@@ -100,7 +100,7 @@ Taharqa defeated Esarhaddon of Assyria in 674 BC [3] but lost Memphis to him in 
 | 404–343 BC | Dynasties 28–30, defended by Egyptian troops with Greek mercenaries and generals: 80,000 and 10,000 in one campaign. Nectanebo II is the last native pharaoh [30] |
 | 343–332 BC | Artaxerxes III reconquers Egypt [29][30] |
 
-**Coins arrive.** Hoards of Greek silver coins are known from Late Period Egypt, and Greek coins were imitated there; silver had long been valued by weight. Coins with Egyptian inscriptions begin with Dynasty 30 [32], among them a gold piece of Nectanebo II with hieroglyphs reading "good gold" [16].
+**Coins arrive.** Hoards of Greek silver coins are known from Late Period Egypt, and Greek coins were imitated there; silver had long been valued by weight. Coins with Egyptian inscriptions begin with Dynasty 30 [32].
 
 ## 4. Alexander and the Ptolemies (332–30 BC)
 
@@ -112,22 +112,22 @@ Alexander entered Egypt in the autumn of 332 BC; the Persian satrap surrendered 
 
 | Feature | Facts |
 |---|---|
-| City | A Greek grid-plan city between the sea and Lake Mareotis. A mole about 1.2 km long joined Pharos island to the shore and made a double harbour [6]. Diodorus (17.52) gives more than 300,000 free residents c. 60 BC [34]. |
-| Pharos lighthouse | Built under Ptolemy II, between 284 and 246 BC, on Pharos island at the harbour mouth: a tower in three stages (square below, eight-sided in the middle, round on top), with a fire lit at night; one of the Seven Wonders [15]. Height: "perhaps 140 metres" in [6], but at least 100 m, and 103–118 m in the Arab descriptions, in [15]. Use "over 100 m". |
+| City | A Greek grid-plan city between the sea and Lake Mareotis. A mole joined Pharos island to the shore and made a double harbour; it carried water to the island as well as people, and ships passed through it under two bridges [48]. Its name, Heptastadion, means "seven stades", a little over 1 km [73]. Diodorus (17.52) gives more than 300,000 free residents c. 60 BC [34]. |
+| Pharos lighthouse | Built by Sostratus of Cnidus for Ptolemy II [73], on Pharos island at the harbour mouth. Strabo saw a tower of white stone with several storeys, put up to guide ships past a low coast full of reefs [48]. Arab writers describe a square storey, an eight-sided one, a round one and an open lantern on top for the fire [56]. Height: (uncertain: the Arab measurements run from 175 to over 300 cubits [56]). Say only that it was very tall. |
 | Mouseion and Library | A royal institute whose scholars had free board and paid no tax, with the largest collection of Greek books anywhere. Eratosthenes was its librarian from about 235 BC [33]. How it ended is disputed: a fire in 48 BC and the fall of the Serapeum, which held a second library, are both blamed [56]. |
-| Serapis | A god promoted by Ptolemy I, joining Osiris-Apis of Memphis to a Greek image [33]. The Serapeum of Alexandria was his greatest temple [7]; Christians seized it in AD 391 [56] (the date is not certain, see 5.5). |
+| Serapis | A god promoted by Ptolemy I, joining Osiris-Apis of Memphis to a Greek image [33]. His temple in Alexandria, the Serapeum, was famous for its splendour [56]; Christians seized it in AD 391 [56] (the date is not certain, see 5.5). |
 
 ### 4.3 A monetised, heavily taxed economy
 
 - **Coin.** Pharaonic Egypt reckoned value in grain and weighed metal (document 5). The Ptolemies struck coins on a scale of their own, though payment in kind stayed common [32]. In 258 BC foreign gold coins were brought to the mint under a royal order whose exact terms are lost; they were melted down and struck again as the king's money, and the owners got the same amount in new coin [37]. Soldiers' everyday pay was counted in copper [33].
 - **Taxes.** Land paid in grain, which went to royal granaries; money taxes went to royal banks [33]. One of them was a salt tax. Collection was farmed out to contractors who gave guarantors for the sum [35].
-- **Monopolies.** The state controlled the making and sale of "almost all important products", particularly papyrus, oil, linen and beer [6]. For vegetable oil, the Revenue Laws papyrus (259/258 BC) fixes the area sown, the amount made and the retail price [36]; the pressing was done in royal factories [33].
+- **Monopolies.** Many trades were royal monopolies, among them oil, linen and other cloth, beer, salt, banking and probably papyrus [33]. For vegetable oil, the Revenue Laws papyrus (259/258 BC) fixes the area sown, the amount made and the retail price [36]; the pressing was done in royal factories [33].
 - **Caution.** The rules were not simply imposed. Manning reads temple building and the growing list of people freed from the salt tax as bargains between the kings and local groups [35].
 
 ### 4.4 Settlers, the Faiyum, new crops and machines
 
-- **Cleruchs.** Greek and Macedonian soldiers were granted land, which kept an army in reserve. From c. 230 BC Egyptian infantry received smaller plots [6]. Usual figures in the 3rd century BC: 100 arouras (about 27 ha) for a cavalryman, 30 for a foot soldier, 5 for an Egyptian soldier [33]. Egyptian farmers often held ten or fewer [38].
-- **The Faiyum** was drained into a major farming zone [6], on a larger scale than the Twelfth Dynasty works in document 3.
+- **Cleruchs.** Greek and Macedonian soldiers were granted land, which kept an army in reserve. Usual figures in the 3rd century BC: 100 arouras (about 27 ha) for a cavalryman, 30 for a foot soldier, 5 for an Egyptian soldier [33]. Egyptian farmers often held ten or fewer [38].
+- **The Faiyum** was reclaimed and settled in the 3rd century BC [35], with dykes, canals and drains [39], on a larger scale than the Twelfth Dynasty works in document 3.
 - **The Zenon archive.** About 2,000 papyri [40] of Zenon, who c. 250 BC managed a 10,000-aroura estate (some 2,700 ha) at Philadelphia for Apollonius, the finance minister of Ptolemy II [38]: letters and accounts on canals, vineyards, orchards, livestock and trade [39].
 - **Crops and machines.** Durum wheat came in under the Ptolemies and had replaced emmer as the staple by about 200 BC [41]. Vineyards spread in the Faiyum; olive trees were planted, but in Zenon's day gave little oil yet [39]. For the saqiya and Archimedes screw see 6.1.
 
@@ -137,9 +137,9 @@ The Ptolemies paid for temples in which they appear as pharaohs; the priests gav
 
 | Temple | God | Built |
 |---|---|---|
-| Edfu | Horus | 237–57 BC [33][42]; the best preserved of all [6] |
-| Dendera | Hathor | Founded on 16 July 54 BC under Ptolemy XII [67], finished under Rome; an older history credits the foundations and crypts to Ptolemy IX (116–107 BC) [33]. Relief of Cleopatra VII and her son [6] |
-| Kom Ombo | Sobek and Haroeris (a double temple) | 180–47 BC, with Roman changes [6]; oldest royal name Ptolemy VI, most decoration Ptolemy XII [42] |
+| Edfu | Horus | 237–57 BC [33][42]; one of the most complete temples in Egypt [42] |
+| Dendera | Hathor | Founded on 16 July 54 BC under Ptolemy XII [67], finished under Rome; an older history credits the foundations and crypts to Ptolemy IX (116–107 BC) [33] |
+| Kom Ombo | Sobek and Haroeris (a double temple) | 2nd and 1st centuries BC: oldest royal name Ptolemy VI (180–145 BC), most decoration Ptolemy XII; some scenes were carved under Rome [42] |
 | Philae | Isis | Built 3rd–2nd century BC, decorated from Ptolemy II onwards [43]; see 5.5 |
 
 ### 4.6 The Rosetta Stone, revolts and dynastic strife
@@ -147,7 +147,7 @@ The Ptolemies paid for temples in which they appear as pharaohs; the priests gav
 | Date | Event |
 |---|---|
 | 217 BC | Ptolemy IV wins at Raphia with 20,000 Egyptian heavy infantry (Polybius 5.65); Polybius (5.107) blames later revolts on their new confidence [44] |
-| 205–186 BC | The Great Revolt: Upper Egypt secedes for 20 years under two native pharaohs [6], Horwennefer and Ankhwennefer [35] |
+| 205–186 BC | The Great Revolt: Upper Egypt breaks away for some 20 years under two native pharaohs, Horwennefer and Ankhwennefer [35] |
 | 27 March 196 BC | The Memphis decree: priests honour the boy king Ptolemy V in return for tax relief, in hieroglyphs, Demotic and Greek. The copy found at Rosetta in 1799 let Champollion decipher hieroglyphs in 1822 [33][66] |
 | 2nd–1st century BC | Civil wars between royal siblings; Thebes revolts again in 88 BC [33] |
 
@@ -159,21 +159,21 @@ In 168 BC a Roman envoy ordered an invading Seleucid king out of Egypt; from the
 
 ### 5.1 Government and the grain supply of Rome
 
-- A prefect of equestrian rank (the class below senators) governed for the emperor, with three legions, two by the tenth year of Tiberius [7][46].
-- The poll tax went by status: Roman citizens and Alexandrians were exempt, Hellenised residents of nome capitals paid a low rate, Egyptians the full rate [7].
-- The grain tax was barged to Lake Mareotis, inspected and shipped from the Great Harbour to Rome [8]. Harvest ran from April to early June [8]. Italy to Alexandria could take 14 days with the wind, but the return was slow, so a large grain ship made one round trip a year [8]. In the Byzantine period the grain went to Constantinople [46]. Quantities: 6.3.
+- A prefect of equestrian rank (the class below senators) governed for the emperor, with three legions, two by the tenth year of Tiberius [46].
+- The poll tax went by status: Roman citizens, Alexandrians and citizens of the other Greek cities were exempt, the more Greek townspeople paid a lower rate, usually half, and Egyptians the full rate; it fell on males between 14 and 60 [46].
+- The grain tax went down the Nile to Alexandria and from there by sea to Rome; canals joined the river to the lake harbour behind the city [48]. The harvest ran from February to May (document 1). Italy to Alexandria took ten days to two weeks with the wind; the loaded ships needed twice as long to come back, and up to two months in bad winds [72]. In the Byzantine period the grain went to Constantinople [46]. Quantities: 6.3.
 
 ### 5.2 The Red Sea trade with India
 
-Goods went up the Nile to Koptos, across the Eastern Desert by caravan to Myos Hormos (six or seven days [48]) or Berenike (twelve days, about 380 km [47][49]), then to India on the summer monsoon. Strabo heard that up to 120 ships a year left Myos Hormos under Augustus, where "only a very few" had sailed under the Ptolemies [10][48]. The *Periplus Maris Erythraei*, a 1st-century AD guide by a merchant of Egypt, lists the ports [10][50]. Imports were pepper, spices, pearls, ivory and silk, paid for largely in coin [50]: Pliny (*Natural History* 6.101) complained of the drain [10][49].
+Goods went up the Nile to Koptos, across the Eastern Desert by caravan to Myos Hormos (six or seven days [48]) or Berenike (twelve days, about 380 km [47][49]), then to India on the summer monsoon. Strabo heard that up to 120 ships a year left Myos Hormos under Augustus, where "only a very few" had sailed under the Ptolemies [48]. The *Periplus Maris Erythraei*, a 1st-century AD guide by a merchant of Egypt, lists the ports [50]. Imports were pepper, spices, pearls, ivory and silk, paid for largely in coin [50]: Pliny (*Natural History* 6.101) complained of the drain [49].
 
 ### 5.3 The imperial quarries
 
-Mons Claudianus, a quarry 120 km east of the Nile, had a garrison and workers' quarters [11]. Its pale grey stone, long called granite or granodiorite, is a tonalite gneiss [52]. The Pantheon's portico columns came from it: each about 12 m tall and 60 tons, dragged over 100 km to the Nile, barged downstream and shipped to Rome [11]. Its ostraca show two groups. On one day about AD 110 there were 917 people: some 420 free Egyptian quarrymen and smiths, well paid in cash and wheat; some 400 men of the emperor's own staff, who did the heavy unskilled work such as carrying water; and 60 soldiers. The second group was mixed: some were slaves, some free, and a few perhaps convicts [51]. Mons Porphyrites, 50 km away, is the world's only source of purple porphyry [11].
+Mons Claudianus, a quarry in the Eastern Desert, had a large fortified settlement for its workers and a temple [76]. Its pale grey stone, long called granite or granodiorite, is a tonalite gneiss [52]. Most of the columns in front of the Pantheon in Rome came from it, and one left in the quarry is 18 m long [76]. They went overland to the Nile, then by boat and ship. Its ostraca show two groups. On one day about AD 110 there were 917 people: some 420 free Egyptian quarrymen and smiths, well paid in cash and wheat; some 400 men of the emperor's own staff, who did the heavy unskilled work such as carrying water; and 60 soldiers. The second group was mixed: some were slaves, some free, and a few perhaps convicts [51]. Mons Porphyrites, further north in the same desert, gave the purple "imperial porphyry" of Roman statues and basins [76].
 
 ### 5.4 Mummy portraits
 
-More than 1,000 are known, fewer than 100 of them still on a complete mummy [53][54]: faces painted in encaustic (pigment in hot wax) or tempera [7] on wooden panels bound over the mummy's head, or on the linen shroud. They date from the early 1st to the middle of the 3rd century AD, with a few later, and come from cemeteries in almost all parts of Egypt, the best known in the Faiyum [53]. Greek painting, Roman fashion and Egyptian burial meet in one object.
+More than 1,000 are known, fewer than 100 of them still on a complete mummy [53][54]: faces painted in encaustic (pigment in hot wax) or tempera [54] on wooden panels bound over the mummy's head, or on the linen shroud. They date from the early 1st to the middle of the 3rd century AD, with a few later, and come from cemeteries in almost all parts of Egypt, the best known in the Faiyum [53]. Greek painting, Roman fashion and Egyptian burial meet in one object.
 
 ### 5.5 Christianity and the end of the old religion
 
@@ -183,12 +183,12 @@ More than 1,000 are known, fewer than 100 of them still on a complete mummy [53]
 | c. 300 | Coptic (Egyptian in Greek letters, with a few added signs) is in use among Christians, after trials in the 2nd and 3rd centuries [55] |
 | Early 4th century | Monasticism begins in Egypt with the hermit Antony and Pachomius' communities [46] |
 | 391 | Theodosius I forbids the old cults [43]; Christians seize the Serapeum, in 391 according to [56], in a campaign that began in 385 according to [46] |
-| 24 August 394 | The last hieroglyphic inscription, carved at Philae by the priest Esmet-Akhom with a Demotic text beside it. Soon nobody could read hieroglyphs [9][43] |
-| 452; 535–537 | Last known Demotic inscription at Philae [20]; the temple is closed on Justinian's order, between 535 and 537 [43] (537 in [20]) |
+| 24 August 394 | The last hieroglyphic inscription, carved at Philae by the priest Esmet-Akhom with a Demotic text beside it. Soon nobody could read hieroglyphs [43] |
+| 5th century; 535–537 | Priests of Isis still write Demotic at Philae, and her image is still worshipped there in 451/452; the temple is closed on Justinian's order, between 535 and 537 [43] |
 
 ### 5.6 Postscript: to the Arab conquest (AD 641)
 
-Persia held Egypt briefly in the 7th century [8], from about 618 to 627 [56]. An Arab army under Amr ibn al-As invaded in December 639; the fortress of Babylon (Old Cairo) fell in April 641 and Alexandria was surrendered by treaty that November [56]. The capital moved to Fustat, the grain went to Arabia [56], and Arabic slowly replaced Coptic, which survives in church services [55].
+Persia held Egypt briefly in the 7th century, from about 618 to 627 [56]. An Arab army under Amr ibn al-As invaded in December 639; the fortress of Babylon (Old Cairo) fell in April 641 and Alexandria was surrendered by treaty that November [56]. The capital moved to Fustat, the grain went to Arabia [56], and Arabic slowly replaced Coptic, which survives in church services [55].
 
 ## 6. The long view
 
@@ -196,25 +196,24 @@ Persia held Egypt briefly in the 7th century [8], from about 618 to 627 [56]. An
 
 | Thing | When in Egypt | Notes |
 |---|---|---|
-| Iron in common use | In quantity from Dynasty 26 (664–525 BC); the oldest iron workshops found are in the Greek-Egyptian towns, and the oldest dated smelting site, Hamama in the Eastern Desert, is early Ptolemaic [18]. By Dynasty 26 it was as common as bronze in the Greek-Egyptian towns; iron tools for quarrymen are recorded in 255–254 BC [24]. Iron farm tools: hoes from Thebes, "probably not later than 700 B.C.", an iron ploughshare of the Greek period and Roman sickles of iron with steel teeth [68] | Egypt lacked fuel for smelting [3] |
+| Iron in common use | In quantity from Dynasty 26 (664–525 BC); the oldest iron workshops found are in the Greek-Egyptian towns, and the oldest dated smelting site, Hamama in the Eastern Desert, is early Ptolemaic [18]. By Dynasty 26 it was as common as bronze in the Greek-Egyptian towns; iron tools for quarrymen are recorded in 255–254 BC [24]. Iron farm tools: hoes from Thebes, "probably not later than 700 B.C.", an iron ploughshare of the Greek period and Roman sickles of iron with steel teeth [68] | |
 | Coinage | Greek silver coins in the Late Period; something like a money economy only under the Ptolemies [32] | 3.2, 4.3 |
 | Durum wheat as staple | c. 200 BC [41] | |
 | Saqiya (waterwheel) | 3rd century BC [57]; Butzer allows for Persian times [58] | Waters gardens above flood level all year |
 | Archimedes screw | In use by the 1st century BC: Diodorus (1.34) and Strabo (17.1.30, 17.1.52) saw it at work [34][48]. The 3rd century BC, the time of Archimedes, is only Diodorus' claim | Turned by men; low lift |
-| Camel | [12] puts it in North Africa by 1500 BC at the latest, but not "extensively used" until later. For Egypt, UCL's Digital Egypt says the camel was the main desert transport animal certainly in the Ptolemaic period and perhaps already under the Persians (525–343 BC); other papers put the first references in the 7th–6th centuries BC [17]. Most evidence points to the first millennium BC [59], and general use as a beast of burden only to the Ptolemies [58] | Claimed pharaonic evidence, such as a rock carving of a loaded camel, is sparse and disputed [17] |
-| Cotton | Grown in the Dakhla and Kharga oases by the 2nd century AD, an established crop there by the 4th [60]. In Nubia it is a crop of the first centuries AD [61]; the 4th century BC given for Meroe in [13], and its date of "from at least 700 CE" for Egypt, do not fit these finds | Linen was Egypt's cloth |
-| Royal pyramids | The last in Egypt is that of Ahmose at Abydos, soon after 1550 BC [62]; Kush c. 750 BC to AD 330–350 [4][26] | |
-| Last hieroglyphs; last Demotic | AD 394 [9]; AD 452 [20] | |
+| Camel | UCL's Digital Egypt says the camel was the main desert transport animal certainly in the Ptolemaic period and perhaps already under the Persians (525–343 BC); other papers put the first references in the 7th–6th centuries BC [17]. Most evidence points to the first millennium BC [59], and general use as a beast of burden only to the Ptolemies [58] | Claimed pharaonic evidence, such as a rock carving of a loaded camel, is sparse and disputed [17] |
+| Cotton | Grown in the Dakhla and Kharga oases by the 2nd century AD, an established crop there by the 4th [60]. In Nubia it is a crop of the first centuries AD [61] | Linen was Egypt's cloth |
+| Royal pyramids | The last in Egypt is that of Ahmose at Abydos, soon after 1550 BC [62]; in Kush from Piye (8th century BC) [71] to AD 330–350 [26] | |
+| Last hieroglyphs; last Demotic | AD 394; 5th century AD [43] | |
 
 ### 6.2 Population estimates
 
 | Date | Estimate | Source and weakness |
 |---|---|---|
-| 1250 BC; 150 BC | 2.9 million; 4.9 million | Butzer (document 1, its source [1]): explicitly hypothetical |
+| 1250 BC; 150 BC | 2.9 million; 4.9 million | Butzer [58], table 4: explicitly hypothetical |
 | c. 60 BC | About 7 million "of old", and no fewer in his day | Diodorus 1.31 [34]; all manuscripts but one read 3 million for his day, which the editor corrects |
 | c. AD 70 | 7.5 million without Alexandria | Josephus, *Jewish War* 2.385 [63]; estimated from the poll-tax returns |
-| Ptolemaic, modern | 4.9–7.5 million | [6] |
-| Roman, modern | "Unknown"; 4 to 8 million | [7]; Bagnall and Frier are said to favour 4–5 million (uncertain: their book of 1994 could not be opened) |
+| Roman, modern | 4–5 million | Said to be the figure of Bagnall and Frier (uncertain: their book of 1994 could not be opened) |
 
 Working figure, ours: 4–5 million at the peak, with a margin of about half either way.
 
@@ -222,15 +221,15 @@ Working figure, ours: 4–5 million at the peak, with a margin of about half eit
 
 | Evidence | Tonnes a year |
 |---|---|
-| Rome's total need: Rickman 40 million *modii*; Erdkamp at least 150,000 t; Mattingly and Aldrete 237,000 t [8] | 150,000–272,000 |
-| Josephus (AD 70s): Egypt fed Rome for four months, Africa for eight [8] | 50,000–91,000 (our arithmetic: one third) |
-| A late Roman summary, the *Epitome de Caesaribus* 1.6: 20 million measures a year from Egypt under Augustus [64]. The text does not name the measure; *modii* are understood | 136,000 |
+| Rome's total need: some 40 million *modii*, a guess from 40 *modii* a head [72] | 270,000 |
+| Josephus (*Jewish War* 2.386): Egypt fed Rome for four months of the year [63]. Rickman turns this into up to 13 million *modii* [72] | up to 90,000 |
+| A late Roman summary, the *Epitome de Caesaribus* 1.6: 20 million measures a year from Egypt under Augustus [64]. The text does not name the measure; *modii* are understood. Rickman finds it hard to say how far so exact a figure can be trusted [72] | 136,000 |
 
-A range of 50,000–140,000 tonnes in the 1st century AD is defensible. Ships carried 350 tonnes or more [8], so this is about 140–400 shiploads a year (our arithmetic).
+The tonnes are ours, at 6.8 kg a *modius*. A range of 90,000–140,000 tonnes in the first century AD fits both ancient statements; Rickman's own conclusion is that Egypt "regularly met up to a third of Rome's needs" [72]. By the end of the 2nd century the standard grain ship carried at least 50,000 *modii*, some 340 tonnes, though many were smaller [72]; that makes about 260–410 loads of that size a year (our arithmetic).
 
 ### 6.4 The farming year: continuity until the Aswan dams
 
-New machines and crops changed the edges, but the cycle of document 1 (flood, sowing on wet silt, harvest in April to June [8]) governed the valley under every regime here. Egypt built a cotton industry under Muhammad Ali in the early 19th century [13]; cotton is a summer crop there and needs water outside the flood season [65]. The Aswan Low Dam (built 1898–1902) regulated the flood but was too small to stop it; the High Dam (built 1960–1970, its reservoir filling from 1964) ended it [19].
+New machines and crops changed the edges, but the cycle of document 1 (flood, sowing on wet silt, harvest from February to May) governed the valley under every regime here. Cotton came in on a large scale under Muhammad Ali in the 19th century, when deep canals brought water in summer, outside the flood season [65]. The Aswan Low Dam (built 1899–1902, raised twice) stored part of the water but was too small to stop the flood [74]; the High Dam, closed in 1965 [75] and completed in 1971 [76], ended it.
 
 ## 7. Gameplay hooks
 
@@ -242,13 +241,13 @@ Everything in the right-hand column of 7.1 is our abstraction, not history.
 |---|---|---|
 | Coin | 3.2, 4.3 | A coin treasury beside the granary. Cash taxes and wages; silver earned only by exporting grain, so the harvest still matters |
 | Harbour and grain fleet | 4.2, 5.1, 6.3 | A yearly export quota shipped after the harvest; one sailing per ship per year |
-| Lighthouse | 4.2 | A late monument (over 100 m; 103–118 m in [15]) that raises harbour capacity; its real effect on shipping is not measured |
+| Lighthouse | 4.2 | A late monument, very tall, that raises harbour capacity; its real effect on shipping is not measured |
 | Library | 4.2 | A prestige building. Using it to "unlock" the saqiya is a convenience: no evidence links them |
 | Mixed population | 4.3–4.6, 5.1 | Two household types with different wants (wine, oil, a gymnasium; beer, temple festivals) and a "concord" gauge that falls with neglected temples or rising tax, ending in revolt in the south. Status was legal and fiscal and people crossed it: avoid caricature |
 | Temple bargain | 4.5, 4.6 | Paying for an Egyptian-style temple buys consent |
 | Soldier settlers | 4.4 | Houses on reclaimed land that double as an army reserve |
 | Saqiya, durum | 4.4, 6.1 | Garden plots above flood level that produce all year; a higher-value grain |
-| Desert expeditions | 5.2, 5.3 | Caravans that need wells and escorts; a 60-ton column hauled 120 km |
+| Desert expeditions | 5.2, 5.3 | Caravans that need wells and escorts; a column hauled across the desert to the Nile |
 | Salvage; small pyramids | 2.1, 2.3 | Building from an abandoned city's stone; a cheap, steep pyramid type |
 
 ### 7.2 Mission sketches
@@ -267,7 +266,7 @@ Everything in the right-hand column of 7.1 is our abstraction, not history.
 
 | Period | Verdict | Reason |
 |---|---|---|
-| Third Intermediate (Tanis) | Optional closing mission, only if cheap | Uses existing systems; the intact tombs are a strong hook |
+| Third Intermediate (Tanis) | Optional closing mission, only if cheap | Uses existing systems; the royal tombs are a strong hook |
 | Kushite | Later, as its own expansion | Pyramids return and the map moves upstream, but Kush needs its own research document |
 | Saite and Persian | Timeline text only | Their novelties (mercenaries, canal, Naukratis) are events, not systems |
 | Ptolemaic | First expansion | Lighthouse, Library and Cleopatra are the best-known images; the Faiyum map can be reused |
@@ -278,39 +277,21 @@ Everything in the right-hand column of 7.1 is our abstraction, not history.
 
 ## Gaps and open points
 
-- Still uncertain, marked so in the text: the population that Bagnall and Frier favour.
-- Disputed, both sides given: the lighthouse's height (103–118 m in [15], 140 m in [6]); when the camel first reached Egypt ([12] against [17] and [59], which itself calls the date controversial); whether the saqiya came already under the Persians (allowed by [58]) or only in the 3rd century BC ([57]); the year of the Serapeum's fall ([46] against [56]); how the Library ended.
+- Still uncertain, marked so in the text: the population that Bagnall and Frier favour; the state in which the tombs of Tanis were found; the year in which Thebes was sacked; the height of the lighthouse.
+- Disputed, both sides given: when the camel first reached Egypt ([17] and [59], which itself calls the date controversial); whether the saqiya came already under the Persians (allowed by [58]) or only in the 3rd century BC ([57]); the year of the Serapeum's fall ([46] against [56]); how the Library ended.
+- Taken out because no source we could open supports it: the number and height of all Nubian pyramids together, cotton as a source of Meroe's wealth, iron as the reason for the Assyrian victory, the size and weight of the Pantheon's columns, the relief of Cleopatra at Dendera, the "good gold" coin of Nectanebo II, and the modern estimates of 4.9–7.5 million people under the Ptolemies and up to 8 million under Rome.
 - Not settled by a source opened here: the founding year of Naukratis (Greeks were there in the 7th century BC [28]); whether Ptolemaic coin was struck lighter than the foreign coin handed in; how the kings came by their silver. The last two stood in the first draft without a source and were taken out.
-- Sources [1]–[16], [19] and [20] are Wikipedia articles and [17] and [18] were read as extracts, so the figures that rest on them alone are second-hand. Milne (1924), Bevan (1927), Warmington (1928) and Butler (1902) were opened but are old; where a newer work was opened it is cited beside them.
+- Sources [17] and [18] were read as extracts, so what rests on them alone is second-hand: the date of the Hamama smelting site and the first references to camels. Milne (1924), Bevan (1927), Warmington (1928) and Butler (1902) were opened but are old, and so are the reports on the Kushite cemeteries (1918, 1921); where a newer work was opened it is cited beside them.
 - Not covered: the Jewish communities of Elephantine and Alexandria; towns such as Oxyrhynchus; law and the status of women.
 
 ## Sources
 
-Sources [1]–[13] were all opened on 24 December 2026 by the first author; all are English Wikipedia articles. Two further requests, both for the waterwheel, failed (a missing page and a redirect).
+The numbers run on from the first draft; [1]–[16], [19] and [20] were Wikipedia articles and stand at the end of this list.
 
-1. "Third Intermediate Period of Egypt". https://en.wikipedia.org/wiki/Third_Intermediate_Period_of_Egypt
-2. "Tanis". https://en.wikipedia.org/wiki/Tanis
-3. "Twenty-fifth Dynasty of Egypt". https://en.wikipedia.org/wiki/Twenty-fifth_Dynasty_of_Egypt
-4. "Nubian pyramids". https://en.wikipedia.org/wiki/Nubian_pyramids
-5. "Necho II". https://en.wikipedia.org/wiki/Necho_II
-6. "Ptolemaic Kingdom". https://en.wikipedia.org/wiki/Ptolemaic_Kingdom
-7. "Roman Egypt". https://en.wikipedia.org/wiki/Roman_Egypt
-8. "Cura annonae". https://en.wikipedia.org/wiki/Cura_annonae
-9. "Graffito of Esmet-Akhom". https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom
-10. "Indo-Roman trade relations". https://en.wikipedia.org/wiki/Indo-Roman_trade_relations
-11. "Mons Claudianus". https://en.wikipedia.org/wiki/Mons_Claudianus
-12. "Dromedary". https://en.wikipedia.org/wiki/Dromedary
-13. "History of cotton". https://en.wikipedia.org/wiki/History_of_cotton
+**Met in web searches on 24 December 2026** and read only as the extracts the search returned, not in full.
 
-**Added by the fact-check of 24 December 2026.** [14]–[16], [19] and [20] are English Wikipedia articles, opened and read in part. [17] and [18] are pages met in web searches and read only as the extracts the search returned, not in full.
-
-14. "Psusennes I". https://en.wikipedia.org/wiki/Psusennes_I
-15. "Lighthouse of Alexandria". https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria
-16. "Nectanebo II". https://en.wikipedia.org/wiki/Nectanebo_II
 17. The camel in Egypt (extracts): University College London, Digital Egypt for Universities, page on the camel, https://www.ucl.ac.uk/museums-static/digitalegypt//foodproduction/camel.html ; a paper in an Egyptian journal, https://journals.ekb.eg/article_153627_1163ef0e7b8797f65b5195ef7a29ec3b.pdf ; a 1998 conference paper by A. S. Saber, https://isocard.info/images/proceedings/FILEeaccdf0470981b4.pdf (which of the last two pages carries which statement was not established)
 18. Iron in Egypt (extracts): an article in a Polish archaeology journal on the 7th-century BC change in Egyptian iron working, https://pressto.amu.edu.pl/index.php/fpp/article/view/40824 ; "Early iron-smelting in Egypt", *Antiquity*, abstract, https://resolve.cambridge.org/core/journals/antiquity/article/abs/early-ironsmelting-in-egypt/515E184588C36E4DB9CBDFA601192D89 ; a library record for a 2022 study of the Hamama workshop, https://katalog.lib.cas.cz/KNAV/EdsRecord/edb,155218584 (which page carries the Hamama dating was not established)
-19. "Aswan High Dam". https://en.wikipedia.org/wiki/Aswan_High_Dam
-20. "Philae temple complex". https://en.wikipedia.org/wiki/Philae_temple_complex
 
 **Added by the second check, opened on 27 December 2026.** Books on archive.org were read as machine text; page numbers are those printed in the book.
 
@@ -339,9 +320,9 @@ Sources [1]–[13] were all opened on 24 December 2026 by the first author; all 
 43. Holger Kockelmann, "Philae", UCLA Encyclopedia of Egyptology, 2012, pp. 3–8. https://escholarship.org/uc/item/1456t8bn
 44. Polybius, *Histories* 5.65 and 5.107, translated by W. R. Paton, Loeb Classical Library, volume III, 1923. https://archive.org/details/polybiushistorie0000wrpa_j3y3
 45. Plutarch, *Antony* 27, translated by B. Perrin, Loeb Classical Library. https://archive.org/details/PlutarchLivesLCL11VolumesInOnePerrinTrans
-46. J. Grafton Milne, *A History of Egypt under Roman Rule*, third edition, London, 1924, pp. 13 (legions), 95 (Serapeum), 119 (corn for Constantinople), 133 (poll tax), 218 (first Christians), 223 (first monks). https://archive.org/details/historyofegyptun0005jgra
+46. J. Grafton Milne, *A History of Egypt under Roman Rule*, third edition, London, 1924, pp. 13 (legions), 95 (Serapeum), 119 (corn for Constantinople), 133 and 157–158 (poll tax), 218 (first Christians), 223 (first monks). https://archive.org/details/historyofegyptun0005jgra
 47. E. H. Warmington, *The Commerce between the Roman Empire and India*, Cambridge, 1928, pp. 6–7. https://archive.org/details/in.ernet.dli.2015.49762
-48. Strabo, *Geography* 2.5.12, 17.1.30, 17.1.45 and 17.1.52, translated by H. C. Hamilton and W. Falconer, ToposText. https://topostext.org/work/144
+48. Strabo, *Geography* 2.5.12, 17.1.6–7 (Alexandria), 17.1.30, 17.1.45 and 17.1.52, translated by H. C. Hamilton and W. Falconer, ToposText. https://topostext.org/work/144
 49. Pliny the Elder, *Natural History* 6.101–103, translated by J. Bostock and H. T. Riley, ToposText (257 Roman miles from Koptos to Berenike; the kilometres are ours). https://topostext.org/work/148
 50. W. H. Schoff, *The Periplus of the Erythraean Sea*, New York, 1912, sections 1, 49 and 56. https://archive.org/details/bwb_P8-BNY-126
 51. Hélène Cuvigny, "L'organigramme du personnel d'une carrière impériale d'après un ostracon du Mons Claudianus", *Chiron* 35, 2005, pp. 327 and 334, https://publications.dainst.org/journals/chiron/article/view/798/5148; "Travailler pour l'empereur. Artisans et tâcherons au Mons Claudianus", *Les Nouvelles de l'archéologie* 143, 2016, pp. 8–10, https://shs.hal.science/halshs-02977032v1
@@ -349,29 +330,61 @@ Sources [1]–[13] were all opened on 24 December 2026 by the first author; all 
 53. Barbara E. Borg, "Painted Funerary Portraits", UCLA Encyclopedia of Egyptology, 2010, pp. 1 and 4. https://escholarship.org/uc/item/7426178c
 54. Lorelei H. Corcoran, *Portrait Mummies from Roman Egypt (I–IV Centuries A.D.)*, Studies in Ancient Oriental Civilization 56, Chicago, 1995, pp. 3 and 6. https://isac.uchicago.edu/research/publications/saoc
 55. Tonio Sebastian Richter, "Coptic", UCLA Encyclopedia of Egyptology, 2023, pp. 1 and 7. https://escholarship.org/uc/item/22r6s881
-56. Alfred J. Butler, *The Arab Conquest of Egypt*, Oxford, 1902, pp. xxvii–xxviii (table of dates), the chapters on Alexandria and the Library, and the appendix on the date of the conquest. https://archive.org/details/arabconquestofe00butl
+56. Alfred J. Butler, *The Arab Conquest of Egypt*, Oxford, 1902, pp. xxvii–xxviii (table of dates), 389–398 (the lighthouse), the chapters on Alexandria and the Library, and the appendix on the date of the conquest. https://archive.org/details/arabconquestofe00butl
 57. Delphine Driaux, "Community Water Supply", UCLA Encyclopedia of Egyptology, 2026 (as read for docs/research/visual/homes-food.md). https://escholarship.org/uc/item/6js6t0wh
-58. Karl W. Butzer, *Early Hydraulic Civilization in Egypt*, Chicago, 1976, pp. 46 (saqiya) and 91 (camel). https://isac.uchicago.edu/sites/default/files/uploads/shared/docs/early_hydraulic.pdf
+58. Karl W. Butzer, *Early Hydraulic Civilization in Egypt*, Chicago, 1976, pp. 46 (saqiya) and 91 (camel), and table 4 (population). https://isac.uchicago.edu/sites/default/files/uploads/shared/docs/early_hydraulic.pdf
 59. Steve Vinson, "Transportation", UCLA Encyclopedia of Egyptology, 2013, pp. 1 and 9 (camel). https://escholarship.org/uc/item/3xq6b093
 60. Anna Lucille Boozer, *Amheida II: A Late Romano-Egyptian House in the Dakhla Oasis*, New York University Press, 2015, chapter 19 (textiles). https://dlib.nyu.edu/awdl/isaw/amheida-ii-house-b2/chapter19.xhtml
 61. Charlène Bouchaud and others, "Cottoning on to Cotton (*Gossypium* spp.) in Arabia and Africa during Antiquity", 2018 (abstract only). https://hal.science/hal-02303845
 62. Lutz Popko, "Late Second Intermediate Period to Early New Kingdom", UCLA Encyclopedia of Egyptology, 2013, p. 6. https://escholarship.org/uc/item/7qf6v8wr
 63. Josephus, *The Jewish War* 2.385–386, translated by H. St. J. Thackeray, Loeb Classical Library, 1927. https://archive.org/details/loeb-203
 64. *Epitome de Caesaribus* 1.6, Latin text, The Latin Library. https://www.thelatinlibrary.com/victor.caes2.html
-65. W. Willcocks, *Egyptian Irrigation*, London, 1889, pp. 40–41 and table XIV (summer crops). https://archive.org/details/egyptianirrigati00will
+65. W. Willcocks, *Egyptian Irrigation*, London, 1889, the first page of the chapter on Lower Egypt (Muhammad Ali, summer canals and cotton), pp. 40–41 and table XIV (summer crops). https://archive.org/details/egyptianirrigati00will
 66. Foy Scalf (ed.), *Book of the Dead: Becoming God in Ancient Egypt*, Oriental Institute Museum Publications 39, Chicago, 2017, pp. 149 and 151 (Champollion 1822; the stone found in 1799). https://isac.uchicago.edu/research/publications/oimp
 67. Éric Aubourg, "La date de conception du zodiaque du temple d'Hathor à Dendera", *Bulletin de l'Institut français d'archéologie orientale* 95, 1995, p. 1, https://www.ifao.egnet.net/bifao/95/1/; Institut français d'archéologie orientale, "Dendara", page of the excavations, https://www.ifao.egnet.net/archeologie/dendara/
 68. W. M. Flinders Petrie, *Tools and Weapons*, London, 1917, p. 19 (iron hoes), pp. 46–47 (Roman sickles) and p. 55 (ploughshare). https://archive.org/details/toolsweaponsillu00petr
 
+**Added when the statements that rested on Wikipedia were checked, opened on 27 December 2026.**
+
+69. Jeremy Pope, "Reconstructing the Kushite Royal House: The Chronology of Egypt's 25th Dynasty and Its Relation to Judah", in K. H. Keimer and G. A. Pierce (eds), *The Ancient Israelite World*, Routledge, 2023, chapter 42, pp. 686–689 with table 42.2. https://www.taylorfrancis.com/chapters/oa-edit/10.4324/9780367815691-48/reconstructing-kushite-royal-house-jeremy-pope
+70. G. A. Reisner, "Known and Unknown Kings of Ethiopia", *Museum of Fine Arts Bulletin* 16, no. 97, Boston, 1918, pp. 67–82: 68 (the largest pyramid), 73 (the slope), 80 (Taharqa founds the cemetery at Nuri). https://www.gizapyramids.org/static/pdf%20library/bmfa_pdfs/bmfa16_1918_67to82.pdf
+71. G. A. Reisner, "The Royal Family of Ethiopia", *Museum of Fine Arts Bulletin* 19, nos 112–113, Boston, 1921, pp. 21–38: 24 (the pyramids of el-Kurru). https://www.gizapyramids.org/static/pdf%20library/bmfa_pdfs/bmfa19_1921_21to38.pdf
+72. Geoffrey Rickman, *The Corn Supply of Ancient Rome*, Oxford, 1980, pp. xiii (measures), 10 (40 *modii* a head), 15 (voyages), 17 (ships), 61 (a third of Rome's needs), 118 and 231–233 (Josephus and the *Epitome*). http://www.ostia-antica.org/fulltext/rickman/rickman-1980.pdf
+73. E. A. Wallis Budge, *The Nile: Notes for Travellers in Egypt*, fourth edition, London, 1895, p. 119 (the mole and the lighthouse). https://archive.org/details/nilenotesfortrav95budg
+74. A. N. Angelakis and others, on the history of water dams, *Water* 16, 2024, article 1889, section on Egypt. https://www.mdpi.com/2073-4441/16/13/1889
+75. J.-D. Stanley and P. L. Clemente, on the sinking Nile Delta, *GSA Today* 27 (5), 2017 (closure of the High Dam in 1965). https://www.geosociety.org/gsatoday/archive/27/5/article/GSATG312A.1.htm
+76. James A. Harrell and Per Storemyr, "Ancient Egyptian quarries: an illustrated overview", Geological Survey of Norway Special Publication 12, 2009, pp. 14 (the High Dam), 34 and 39 (Mons Claudianus), 40–41 (Mons Porphyrites). https://www.ngu.no/upload/Publikasjoner/Special%20publication/SP12_s7-50.pdf
+77. Dan'el Kahn, "Divided Kingdom, Co-regency, or Sole Rule in the Kingdom(s) of Egypt-and-Kush?", *Ägypten und Levante* 16, 2006, p. 282 (Tanutamani and Ashurbanipal, 664 BC). https://austriaca.at/0xc1aa5576_0x0016f315.pdf
+
+**Read for the first draft and no longer cited.** Wikipedia articles; nothing in the text rests on them any more.
+
+1. Wikipedia, "Third Intermediate Period of Egypt". https://en.wikipedia.org/wiki/Third_Intermediate_Period_of_Egypt
+2. Wikipedia, "Tanis". https://en.wikipedia.org/wiki/Tanis
+3. Wikipedia, "Twenty-fifth Dynasty of Egypt". https://en.wikipedia.org/wiki/Twenty-fifth_Dynasty_of_Egypt
+4. Wikipedia, "Nubian pyramids". https://en.wikipedia.org/wiki/Nubian_pyramids
+5. Wikipedia, "Necho II". https://en.wikipedia.org/wiki/Necho_II
+6. Wikipedia, "Ptolemaic Kingdom". https://en.wikipedia.org/wiki/Ptolemaic_Kingdom
+7. Wikipedia, "Roman Egypt". https://en.wikipedia.org/wiki/Roman_Egypt
+8. Wikipedia, "Cura annonae". https://en.wikipedia.org/wiki/Cura_annonae
+9. Wikipedia, "Graffito of Esmet-Akhom". https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom
+10. Wikipedia, "Indo-Roman trade relations". https://en.wikipedia.org/wiki/Indo-Roman_trade_relations
+11. Wikipedia, "Mons Claudianus". https://en.wikipedia.org/wiki/Mons_Claudianus
+12. Wikipedia, "Dromedary". https://en.wikipedia.org/wiki/Dromedary
+13. Wikipedia, "History of cotton". https://en.wikipedia.org/wiki/History_of_cotton
+14. Wikipedia, "Psusennes I". https://en.wikipedia.org/wiki/Psusennes_I
+15. Wikipedia, "Lighthouse of Alexandria". https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria
+16. Wikipedia, "Nectanebo II". https://en.wikipedia.org/wiki/Nectanebo_II
+19. Wikipedia, "Aswan High Dam". https://en.wikipedia.org/wiki/Aswan_High_Dam
+20. Wikipedia, "Philae temple complex". https://en.wikipedia.org/wiki/Philae_temple_complex
+
 ## Standard references
 
-The first draft relied on these books without opening them, under the letters [A] to [L]. On 27 December 2026 every statement that rested on a letter was given a numbered source, corrected or marked, so the letters are no longer used in the text. Opened and moved to the numbered list: Herodotus, now [27]; Polybius, Diodorus, Josephus and Plutarch, now [44], [34], [63] and [45]. Not opened, and no longer relied on:
+The first draft relied on these books without opening them, under the letters [A] to [L]. On 27 December 2026 every statement that rested on a letter was given a numbered source, corrected or marked, so the letters are no longer used in the text. Opened and moved to the numbered list: Herodotus, now [27]; Polybius, Diodorus, Josephus and Plutarch, now [44], [34], [63] and [45]; Rickman, now [72]. Not opened, and no longer relied on:
 
 - I. Shaw (ed.), *The Oxford History of Ancient Egypt* (2000).
 - A. K. Bowman, *Egypt after the Pharaohs* (1986).
 - J. G. Manning, *The Last Pharaohs: Egypt under the Ptolemies* (2010). A chapter by the same author was opened, [35].
 - R. S. Bagnall and B. W. Frier, *The Demography of Roman Egypt* (1994). Named once, in 6.2, and marked there.
-- G. Rickman, *The Corn Supply of Ancient Rome* (1980). Known here through [8].
 - K. A. Kitchen, *The Third Intermediate Period in Egypt* (3rd edn, 1986).
 - D. A. Welsby, *The Kingdom of Kush* (1996).
 - S. E. Sidebotham, *Berenike and the Ancient Maritime Spice Route* (2011).
@@ -447,3 +460,31 @@ Made by a research agent. It covers every line that was marked "(unverified)" an
 | Bagnall and Frier: 4–5 million | Uncertain | none |
 | 20 million *modii* | Confirmed as a number; the text names no measure | [64] |
 | Cotton as a summer crop | Confirmed | [65] |
+
+### Third check: statements that rested on Wikipedia, 27 December 2026
+
+Lines without a mark whose only support was a Wikipedia article were compared with sources that could be opened.
+
+| Point | Result | Source |
+|---|---|---|
+| Dates of Dynasties 21 to 25 | One list used; the kings of Dynasty 25 after a study of 2023 | [21]; [69] |
+| "Every Ramesside monument" at Tanis came from Pi-Ramesses | Corrected to what is shown: reused columns, probably from there | [23] |
+| Tanis: intact burials, damp ground | Marked uncertain; Montet's reports could not be opened | [24] |
+| Piye built the first pyramid at el-Kurru | Corrected: he was buried under one of the pyramids there | [71] |
+| Taharqa's pyramid the largest | Confirmed for Nuri: about 52 m square | [70] |
+| 255 Nubian pyramids, 6–30 m, about 70° | Number and heights taken out; about 68° at Nuri; 41 pyramid tombs at Meroe North | [26]; [70] |
+| Assyria: first attack, Memphis, Thebes; iron and charcoal | First attack about 673 BC; the year of the sack marked uncertain; the reason "iron" taken out | [21]; [25]; [77] |
+| The mole of Alexandria, 1.2 km | Confirmed as "seven stades"; two bridges and a water channel added | [48]; [73] |
+| The lighthouse: 284 to 246 BC, over 100 m | Builder, king and shape confirmed; the height marked uncertain | [48]; [56]; [73] |
+| Monopolies on "almost all important products" | Replaced by the proven list | [33] |
+| Smaller plots for Egyptian soldiers "from c. 230 BC" | Year taken out | [33] |
+| Edfu, Dendera, Kom Ombo | Wording brought into line with the Egyptian ministry; the relief of Cleopatra taken out | [42]; [67] |
+| Poll tax by status | Confirmed and made exact | [46] |
+| Grain ships and voyages | Corrected: ten days to two weeks out, twice as long back; "one round trip a year" taken out | [72] |
+| Harvest "April to early June" | Corrected: February to May | document 1 |
+| Grain for Rome: 50,000–140,000 t | Corrected to 90,000–140,000 t; three modern estimates known only from Wikipedia taken out | [63]; [64]; [72] |
+| Mons Claudianus and the Pantheon | Confirmed; length, weight and distance taken out | [76] |
+| Last Demotic text in AD 452 | Corrected: 5th century; 451/452 is the date of the agreement on the cult of Isis | [43] |
+| Population of Ptolemaic and Roman Egypt | Modern ranges taken out; the ancient figures and Butzer's stay | [34]; [58]; [63] |
+| Cotton under Muhammad Ali | Confirmed | [65] |
+| The Aswan dams | Years corrected to those in the works opened: 1899–1902; closed 1965, completed 1971 | [74]; [75]; [76] |
