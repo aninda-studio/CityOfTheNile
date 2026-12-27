@@ -2,9 +2,10 @@
 //
 // Bands of wild beasts on foot: gazelles at the edge of the sand, hartebeest on the wet grass, ibex below the
 // rocks, wild cattle at the reeds. They feed in the cool hours and lie through the heat, one of them always
-// with its head up; they come to the river when the water is low. From a man who comes they walk off in good
-// time; when he is too near they are gone, each kind in its own way. A band that is driven off twice, or finds
-// no quiet ground, goes back to where it came from and is not seen again that day.
+// with its head up; they come to the river when the water is low. From ground to ground they go in a loose
+// file. From a man who comes they walk off in good time; when he is too near they are gone, each kind in its
+// own way. A band that is driven off twice, or finds no quiet ground, goes back to where it came from and is
+// not seen again that day.
 //
 // Which kind, where, how many and when: roams.ts, from docs/research/life/animals-wild.md.
 import type { Being } from '../being';
@@ -14,7 +15,7 @@ import { G } from '../land';
 import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
-import { follow, go, type Row, stay, waitFor } from '../steps';
+import { follow, go, type Row, type Step, stay, waitFor } from '../steps';
 import { OF_A_BAND, temperAmong, together } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
@@ -68,6 +69,13 @@ const ON_THE_WAY = 14;
 /** Seconds between one and the next when they walk off from somebody, and how much faster than at their food. */
 const AFTER_ANOTHER = 0.3;
 const BRISK = 1.6;
+/**
+ * The file in which they go to other ground: clear tiles between one and the next, and behind which the last hangs
+ * back; how far to the side one may keep; how often somebody stops and looks back. [guess]
+ */
+const FILE = { gap: [0.05, 0.75], lags: [1.2, 2.6], side: 0.32, looksBack: 0.1 } as const;
+/** So near to its place each leaves the file and goes to its own spot. */
+const NEARLY_THERE = 1.8;
 /** Tiles that they would rather walk than have one person more about their ground. */
 const CALM = 14;
 /** Faster than any of them: each runs as fast as its kind can. */
@@ -218,14 +226,9 @@ export class Band extends Company {
     if (me.claimX < 0 || me.distanceTo(place.x, place.y) > habit.spread + 0.6) {
       const spot = this.town.spotAround(me, place.x, place.y, habit.spread, 0.08) ?? place;
       if (this.flees) yield* this.flee(me, spot, same);
-      else {
-        // From somebody who comes the nearest go first, and the others as soon as they see it. Else the bold do.
-        const from = this.town.seconds < this.wentAt + 3 ? this.nearer(me) : -1;
-        const waits = from >= 0 ? from * AFTER_ANOTHER : 0.5 + (1 - me.temper.bold) * 6;
-        if (me.skips === 0) yield waitFor(() => !same(), waits, 'alert', 'alert');
-        if (!same()) return;
-        yield go(spot, stage, { near: 0.25, pace: from >= 0 ? BRISK : 1 });
-      }
+      else if (me.skips > 0) yield go(spot, stage, { near: 0.25 });
+      // The young go beside their mothers, wherever these are in the file.
+      else if (!mother || me.claimX < 0) yield* this.walks(me, spot, same);
     }
     if (mother) yield* this.byMother(me, mother, same);
     else if (stage === 'water') yield* this.toTheWater(me, place, same);
@@ -242,6 +245,76 @@ export class Band extends Company {
 
   private motherOf(me: Being): Being | undefined {
     return this.member('grown', me.n) ?? this.member('grown');
+  }
+
+  /** In what order they go to the ground that they have chosen last, and who of them is on the way there. */
+  private file: readonly Being[] = [];
+  private fileFor = -1;
+  private readonly walking = new Set<number>();
+  private inOrder(hurry: boolean): readonly Being[] {
+    const { place, members, moves } = this;
+    if (this.fileFor !== moves && place) {
+      this.fileFor = moves;
+      this.walking.clear();
+      const far = (m: Being): number => m.distanceTo(place.x, place.y);
+      const all = members.filter((m) => m.role === 'grown' && !m.leaving).sort((a, b) => far(a) - far(b));
+      // The oldest of those in front leads; from somebody who comes, whoever is farthest on.
+      const front = all.slice(0, hurry ? 1 : Math.ceil(all.length / 2));
+      const first = front.reduce((a, b) => (b.n < a.n ? b : a), front[0] as Being);
+      const rest = all.filter((m) => m !== first);
+      // One has always one mouthful more to take.
+      if (rest.length > 2 && !hurry) rest.push(...rest.splice(Math.floor(this.dice.roll() * rest.length), 1));
+      this.file = first ? [first, ...rest] : [];
+    }
+    return this.file;
+  }
+
+  /**
+   * To other ground in a loose file, not in a body. The others feed on until the one before them has passed; here is
+   * a gap, there two go almost side by side; the last hangs back, and now and then somebody stops and looks behind.
+   */
+  private *walks(me: Being, spot: { x: number; y: number }, same: () => boolean): Row {
+    const { place, stage, town, walking } = this;
+    const { dice } = me;
+    const { bite } = this.habit;
+    if (!place) return;
+    // From somebody who comes the nearest sets out first, and the others as soon as they see it.
+    const hurry = town.seconds < this.wentAt + 3;
+    const file = this.inOrder(hurry);
+    const k = file.indexOf(me);
+    const whom = k > 0 ? file[k - 1] : undefined;
+    const till = (): boolean => !same() || me.distanceTo(spot.x, spot.y) < NEARLY_THERE;
+    if (hurry) yield waitFor(() => !same(), this.nearer(me) * AFTER_ANOTHER, 'alert', 'alert');
+    else if (!whom) yield stay('alert', dice.between(0.8, 2.5), 'look', { face: towards(me, place) });
+    if (whom) {
+      const lags = k > 2 && k === file.length - 1 && !hurry;
+      const [least, most] = lags ? FILE.lags : FILE.gap;
+      const gap = (me.length + whom.length) / 2 + dice.between(least, most);
+      const side = (scatter(me.seed, 45) - 0.5) * 2 * FILE.side;
+      const far = (m: Being): number => m.distanceTo(place.x, place.y);
+      const goesAhead = (): boolean => walking.has(whom.who) && far(whom) < far(me) - gap * 0.7;
+      const waits = (seconds: number): Step => waitFor(() => !same() || goesAhead(), seconds, bite, bite);
+      if (!hurry) yield waits(8 + k * 2.5);
+      if (same()) walking.add(me.who);
+      for (let n = 0; n < 40 && !till() && walking.has(whom.who) && !whom.leaving; n++) {
+        if (!goesAhead()) {
+          if (hurry) break;
+          yield waits(5);
+        } else if (!hurry && dice.chance(FILE.looksBack))
+          yield stay('alert', dice.between(0.8, 2), 'look', { face: towards(whom, me) });
+        else
+          yield follow(whom, dice.between(2, 5), stage, {
+            behind: gap + dice.between(-0.08, 0.2),
+            side: side + dice.between(-0.08, 0.08),
+            most: hurry ? me.pace * BRISK : undefined,
+            until: till,
+          });
+      }
+    }
+    if (!same()) return;
+    walking.add(me.who);
+    yield go(spot, stage, { near: 0.25, pace: hurry ? BRISK : 1 });
+    if (same()) walking.delete(me.who);
   }
 
   /** How many of them are nearer to whoever has come. */
@@ -284,7 +357,13 @@ export class Band extends Company {
       const near = eats && dice.chance(0.88) && me.distanceTo(place.x, place.y) < habit.spread + 0.4;
       const bite = near ? nextBite(me, town, food) : null;
       const next = bite ?? town.spotAround(me, place.x, place.y, habit.spread, 0.08, food);
-      if (next && same()) yield go(next, habit.bite, { near: 0.08, pace: bite ? 0.5 : 0.8 });
+      // The head stays down for the few steps to the next bite.
+      if (next && same())
+        yield go(
+          next,
+          habit.bite,
+          bite ? { near: 0.08, pace: 0.5, gait: 'forage' } : { near: 0.08, pace: 0.8 },
+        );
     }
   }
 

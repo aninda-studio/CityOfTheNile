@@ -149,12 +149,59 @@ describe('a band of the desert', () => {
     w.pass(4, () => {
       for (const me of w.beasts) fastest = Math.max(fastest, me.speed / me.kind.pace);
     });
-    for (const me of w.beasts) expect(me.step?.do).toBe('go');
+    // Each goes for itself or behind another; nobody stands.
+    for (const me of w.beasts) expect(['go', 'follow'], me.kind.name).toContain(me.step?.do);
     w.pass(12, () => {
       for (const me of w.beasts) fastest = Math.max(fastest, me.speed / me.kind.pace);
     });
     expect(fastest).toBeLessThan(2);
     expect(nearest()).toBeGreaterThan(before + 2);
+  });
+
+  it.each([
+    ['hartebeest', 'm1'],
+    ['gazelle', 'm5'],
+  ] as const)('goes to other ground in a loose file, not side by side: %s', (kind, town) => {
+    const w = watch(band(kind), town, JANUARY, 7);
+    w.at(7, 5);
+    const grown = w.beasts.filter((me) => me.role === 'grown');
+    const goesOn = (me: Being): boolean =>
+      (me.step?.do === 'go' || me.step?.do === 'follow') && ['feed', 'rest', 'water'].includes(me.step.why);
+    let long = 0;
+    let broad = 0;
+    let shots = 0;
+    let widest = 0;
+    let looksBack = 0;
+    let k = 0;
+    w.pass(500, () => {
+      if (k++ % 15 !== 0) return;
+      const file = grown.filter(goesOn);
+      if (file.length < Math.max(3, grown.length * 0.6)) return;
+      const mean = (f: (me: Being) => number): number =>
+        file.reduce((sum, me) => sum + f(me), 0) / file.length;
+      const way = Math.atan2(
+        mean((me) => Math.sin(me.heading)),
+        mean((me) => Math.cos(me.heading)),
+      );
+      const [x, y] = [mean((me) => me.x), mean((me) => me.y)];
+      const along = file.map((me) => (me.x - x) * Math.cos(way) + (me.y - y) * Math.sin(way));
+      const across = file.map((me) => (me.y - y) * Math.cos(way) - (me.x - x) * Math.sin(way));
+      const spread = (list: number[]): number => Math.sqrt(list.reduce((s, v) => s + v * v, 0) / list.length);
+      long += spread(along);
+      broad += spread(across);
+      shots++;
+      along.sort((a, b) => a - b);
+      along.forEach((at, n) => {
+        if (n > 0) widest = Math.max(widest, at - (along[n - 1] as number));
+      });
+      for (const me of grown)
+        if (me.step?.why === 'look' && Math.cos(me.heading - way) < 0 && !file.includes(me)) looksBack++;
+    });
+    expect(shots).toBeGreaterThan(60);
+    expect(long / broad).toBeGreaterThan(2);
+    // One hangs back, and now and then one has stopped to look behind.
+    expect(widest).toBeGreaterThan(1.5);
+    expect(looksBack).toBeGreaterThan(0);
   });
 
   it('wild cattle stand and stare before they go', () => {
