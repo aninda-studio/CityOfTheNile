@@ -247,23 +247,24 @@ def sow(f, p, t):
     f.face(p, down=8, right=8 * k)
 
 
-@act('swim', moments=12, stride=1.10 * M)
+@act('swim', moments=16, stride=2.20 * M)
 def swim(f, p, t):
-    """An arm over and an arm under, the legs beating, the head kept out. The surface lies at 0.56 of the height (`draws` in the game's kinds)."""
-    s = math.cos(math.tau * t)
+    """An arm over and an arm under, the legs beating, the head kept out. The surface lies at 0.56 of the height (`draws` in the game's kinds).
+    Two strokes a round: a limb that has gone round once does not come back to where it began."""
+    s = math.cos(2 * math.tau * t)
     f.hips(p, z=0.475, down=76, right=0, over=16 * s)
     p.turn('waist', down=-3).turn('chest', down=-9, over=8 * s)
     p.turn('neck', down=-34)
     f.face(p, down=-6, right=0)
     for side, late in (('R', 0.0), ('L', 0.5)):
         q = 1 if side == 'R' else -1
-        a = math.tau * (t - late)                                 # 0: stretched out before the head; then down and back through the water; over the air
+        a = math.tau * (2 * t - late)                             # 0: stretched out before the head; then down and back through the water; over the air
         up = math.sin(a) < 0
         at = p.world('arm' + side)[1] / f.h
         reach = 0.300 if not up else 0.245
         f.hand(p, side, at + (reach * math.cos(a) + 0.03, q * (0.035 + (0.05 if up else 0.0)), -0.24 * math.sin(a) * (1.0 if not up else 0.55)), pole=(-0.2, 0.8, 0.7 if up else -0.2))
     for side, late in (('R', 0.0), ('L', 0.5)):
-        k = math.sin(math.tau * (3 * t - late))
+        k = math.sin(math.tau * (4 * t - late))
         p.turn('thigh' + side, down=6 + 13 * k).turn('shin' + side, down=14 - 11 * k)
         p.turn('foot' + side, down=58)
 
