@@ -38,7 +38,7 @@ import {
   within,
 } from './common';
 import { type Ground, groundNear } from './grounds';
-import { chosen, fromTemples, homes, isGreat, type KeptKind, likelihood } from './keeps';
+import { chosen, fromTemples, homes, isGreat, type KeptKind, leftBy, likelihood } from './keeps';
 import { type Births, daysOld, from, inSeason, type Season } from './presence';
 
 interface Young {
@@ -170,7 +170,9 @@ export const YARDS: readonly Yard[] = [
         const great = isGreat(town, b);
         const likely = likelihood('goose', town.age, great);
         if (b.type === 'townCentre') return likely >= 0.1 && forShow(town, b) < 0.7;
-        return (great || (b.level ?? 1) >= 2) && chosen(town, b, 'geese', likely);
+        return (
+          (great || (b.level ?? 1) >= 2) && chosen(town, b, 'geese', great ? likely : likely * leftBy(town))
+        );
       }),
     each: 16,
     most: 3,
@@ -256,7 +258,7 @@ export const YARDS: readonly Yard[] = [
     ],
     at: (town) =>
       homes(town).filter((b) => {
-        const share = likelihood('pig', town.age, false) * PIGS_AT_THE_EDGE;
+        const share = likelihood('pig', town.age, false) * PIGS_AT_THE_EDGE * leftBy(town);
         return (
           b.type === 'house' &&
           (b.level ?? 1) < 4 &&

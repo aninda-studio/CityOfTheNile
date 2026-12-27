@@ -26,7 +26,7 @@ import type { BeingCard } from '../types';
 import type { Why } from '../whys';
 import { type Bed, bedsIn, bundleFor, inBed, type Size } from './beds';
 import { type Doing, oneOf } from './common';
-import { fromTemples, homes, isGreat, type KeptKind, ofAFlock } from './keeps';
+import { fromTemples, homes, isGreat, type KeptKind, leftBy, ofAFlock } from './keeps';
 import { from, inSeason, type Season } from './presence';
 
 /** A beast that a yard may have, and in how many of a hundred such yards it is there. */
@@ -219,10 +219,11 @@ export abstract class AtHome extends Company {
       this.filledAnew();
       for (const me of this.members) this.moved(me);
     }
+    const left = this.great ? 1 : leftBy(this.town);
+    const spared = this.filled.filter((_, k) => scatter(this.seed, 69, k) < left);
     for (const kept of KINDS) {
       const kind = AT_HOME[kept] ?? kept;
-      const count = this.open ? this.filled.filter((f) => f.kind === kind).length : 0;
-      this.keep(kind, kind, count);
+      this.keep(kind, kind, this.open ? spared.filter((f) => f.kind === kind).length : 0);
     }
   }
 

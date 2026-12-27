@@ -41,11 +41,25 @@ export interface Listening {
 export interface ListeningWish {
   day?: number;
   before?: (t: TestTown) => void;
-  /** The middle of the picture; the middle of the houses when nothing is said. */
+  /** The middle of the picture; where the houses stand closest when nothing is said. */
   at?: readonly [x: number, y: number];
   zoom?: number;
   /** How many seconds of the town pass in one of the player's: 1, 1.8 or 3. */
   pace?: number;
+}
+
+/** Among the houses, there where most of them are round about; the middle of the map where there are none. */
+function middleOf({ state }: TestTown): readonly [x: number, y: number] {
+  const homes = state.buildings.filter((b) => b.type === 'house');
+  let most = 0;
+  let at: readonly [number, number] = [state.map.w / 2, state.map.h / 2];
+  for (const { x, y } of homes) {
+    const n = homes.filter((b) => Math.hypot(b.x - x, b.y - y) < 10).length;
+    if (n <= most) continue;
+    most = n;
+    at = [x + 1, y + 1];
+  }
+  return at;
 }
 
 export function listenTo(
@@ -77,10 +91,7 @@ export function listenTo(
     view.tile = TILE * zoom * PHONE.sharp;
   }
 
-  const homes = state.buildings.filter((b) => b.type === 'house');
-  const mean = (of: 'x' | 'y'): number =>
-    homes.length > 0 ? homes.reduce((sum, b) => sum + b[of], 0) / homes.length + 1 : state.map.w / 2;
-  const [x, y] = wish.at ?? [mean('x'), mean('y')];
+  const [x, y] = wish.at ?? middleOf(t);
   look(x, y, wish.zoom);
   life.update(state, t.ctx, view, 0);
 

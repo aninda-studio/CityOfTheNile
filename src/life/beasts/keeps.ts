@@ -52,6 +52,21 @@ export function likelihood(kind: KeptKind, age: number, great: boolean): number 
 export const ofAFlock = (kind: KeptKind, age: number, great: boolean): number =>
   kind === 'goat' && age === 1 ? 0.05 : likelihood(kind, age, great);
 
+/** Days without food in a year after which few beasts are left in the yards, and what is left then: [guess]. */
+const EATEN_UP = 40;
+const SPARED = 0.3;
+
+/**
+ * What hunger has left of the beasts at home: 1 where nobody has gone without. A lean year empties the yards of
+ * the small people house by house, and in the course of the next good one they fill again.
+ */
+export function leftBy(town: Town): number {
+  const { years, hungerDaysThisYear } = town.state.stats;
+  const before = years.length > 0 ? years[years.length - 1].hungerDays : 0;
+  const days = hungerDaysThisYear + before * (1 - town.day / 365);
+  return 1 - (1 - SPARED) * Math.min(1, days / EATEN_UP);
+}
+
 /** Whether a building is one of so many in a hundred that have something: always the same ones. */
 export const chosen = (town: Town, b: Building, what: string, share: number): boolean =>
   scatter(b.id, seedOfWord(what), town.seed) < share;

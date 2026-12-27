@@ -71,6 +71,8 @@ export type What =
   | 'bed'
   | 'shallows'
   | 'deep'
+  /** Land of the valley over which the flood stands now, and a canal that carries water. */
+  | 'basin'
   | 'marsh'
   | 'grass'
   /** Anything a herd can graze: grass, stubble, marsh, dry black land. */
@@ -384,6 +386,8 @@ export class Places {
         return g === G.Shallow;
       case 'deep':
         return g === G.Deep;
+      case 'basin':
+        return (g === G.Shallow || g === G.Deep) && land.shore[i] > 0;
       case 'marsh':
         return g === G.Marsh;
       case 'grass':

@@ -5,6 +5,7 @@
 // do there by day and by night.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { DOGS } from '../../../src/life/beasts/dogs';
 import { KEEPS, type KeptKind } from '../../../src/life/beasts/keeps';
 import { AT_HOME_SORTS } from '../../../src/life/beasts/stalls';
 import type { Being } from '../../../src/life/being';
@@ -310,6 +311,39 @@ describe('beasts tied at home and shut in pens', () => {
     };
     expect(pigs(false)).toBeGreaterThan(3);
     expect(pigs(true)).toBe(0);
+  });
+
+  it('grow fewer in a hungry year, those of the small people first, and are many again when the next has gone by', () => {
+    const sorts = [...AT_HOME_SORTS, DOGS];
+    /** Who is at home where, after so many days without food in this year and in the one before. */
+    const yardsAfter = (hungry: number, before: number, day = MARCH): Map<string, number> => {
+      const y = inTown('m5', sorts, {
+        day,
+        hour: 6,
+        before: ({ state }) => {
+          state.stats.hungerDaysThisYear = hungry;
+          for (const year of state.stats.years) year.hungerDays = before;
+        },
+      });
+      const out = new Map<string, number>();
+      for (const { company, kind } of y.town.beings) {
+        const key = `${company.sort.name} ${company.site} ${kind.name}`;
+        out.set(key, (out.get(key) ?? 0) + 1);
+      }
+      return out;
+    };
+    const all = (of: Map<string, number>): number => [...of.values()].reduce((a, b) => a + b, 0);
+    const [full, thin, bare] = [yardsAfter(0, 0), yardsAfter(15, 0), yardsAfter(60, 0)];
+    expect(all(full)).toBeGreaterThan(60);
+    expect(all(thin)).toBeLessThan(all(full));
+    expect(all(bare)).toBeLessThan(all(full) * 0.6);
+    expect(all(bare)).toBeGreaterThan(all(full) * 0.15);
+    // The same ones as before, only not all of them; and the hounds of the great have lost nothing.
+    for (const [key, n] of bare) expect([key, n <= (full.get(key) ?? 0)]).toEqual([key, true]);
+    for (const [key, n] of full) if (key.endsWith(' hound')) expect([key, bare.get(key)]).toEqual([key, n]);
+    // A lean year is felt into the next one, less and less.
+    expect(all(yardsAfter(0, 60, 20))).toBeLessThan(all(full) * 0.6);
+    expect(all(yardsAfter(0, 60, 355))).toBeGreaterThan(all(full) * 0.8);
   });
 
   it('are taken in when a house is built over their pen', () => {

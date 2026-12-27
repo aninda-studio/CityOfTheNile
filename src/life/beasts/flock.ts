@@ -67,6 +67,8 @@ const IN_ONE_FLIGHT = 4;
 const FILM = 0.012;
 /** Water that bears a duck, in tiles: a hand deep. */
 const BEARS = 0.03;
+/** Water over the fields on which a flock comes down although it will be gone in some weeks: a man's knee and more. */
+const BASIN = 0.12;
 /** Whoever is put up again within so many seconds goes far away. */
 const AGAIN = 80;
 /** The round that a flock flies over the water or the field before it comes down: how wide, how high, how long. */
@@ -269,12 +271,14 @@ export class Flock extends Company {
     for (const ground of list) {
       let best: Spot | null = null;
       let most = Number.NEGATIVE_INFINITY;
-      for (let k = from ? 5 : 3; k > 0; k--) {
-        const spot = groundNear(town, ground, x, y, dice, wish);
+      const basin = ground === 'basin';
+      for (let k = from || basin ? 5 : 3; k > 0; k--) {
+        const spot = groundNear(town, ground, x, y, dice, basin ? { ...wish, deep: 0 } : wish);
         if (!spot) break;
         // Shallow by the count of the tiles, but not where the painted water is.
         const good = night && habit.roost ? this.sleepsAt(spot.x, spot.y) : this.stands(spot.x, spot.y);
         if (this.members.length > 0 && !good) continue;
+        if (basin && town.land.depthAt(spot.x, spot.y) < BASIN) continue;
         const value = from ? from.distanceTo(spot.x, spot.y) - Math.hypot(spot.x - x, spot.y - y) * 0.4 : 0;
         if (value <= most) continue;
         most = value;

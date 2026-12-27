@@ -23,7 +23,7 @@ import type { BeingCard, Words } from '../types';
 import type { Why } from '../whys';
 import { type Hours, inLegs, towards, within } from './common';
 import { atTheWall, type Ground, groundNear } from './grounds';
-import { chosen, homes, isGreat, likelihood } from './keeps';
+import { chosen, homes, isGreat, leftBy, likelihood } from './keeps';
 import { type Births, from } from './presence';
 
 /** Up from five to past ten in the evening; few are awake just before the sun. */
@@ -623,7 +623,8 @@ const WITH_HOUNDS: readonly BuildingId[] = ['huntersCamp', 'expeditionOffice', '
 export const DOGS: CompanyKind = {
   name: 'dogs',
   sites: (town) => {
-    const at = homes(town).filter((b) => houndsAt(town, b) > 0 || chosen(town, b, 'dog', HOMES_WITH_DOG));
+    const share = HOMES_WITH_DOG * leftBy(town);
+    const at = homes(town).filter((b) => houndsAt(town, b) > 0 || chosen(town, b, 'dog', share));
     for (const type of WITH_HOUNDS) at.push(...town.buildings(type).filter((b) => houndsAt(town, b) > 0));
     at.push(...town.buildings('guardPost').filter((b) => b.built >= 1));
     return at.map((b) => b.id);

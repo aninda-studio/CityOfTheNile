@@ -372,6 +372,8 @@ class Fliers extends Company {
       });
       if (!same()) return;
       if (dice.chance(0.35) && this.town.ways.open('wild', at.x, at.y) && this.town.dry(at.x, at.y)) {
+        // "A hawk's shadow crosses a chattering bush: instant silence, then all fly."
+        this.town.fallsOn(me, at.x, at.y);
         yield fly(at, 'stoop', { plunge: true });
         yield stay('peck', dice.between(2, 5), 'eat', { until });
         if (dice.chance(0.5)) {

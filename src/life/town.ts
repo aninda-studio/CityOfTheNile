@@ -1514,6 +1514,14 @@ export class Town implements Ground {
     else if (row) this.interrupt(me, row);
   }
 
+  /** One lets itself fall on a place out of the air: whoever is there and no larger than itself goes up, or to its hole. */
+  fallsOn(by: Being, x: number, y: number): void {
+    const prey = (other: Being): boolean =>
+      other.length <= by.length * 1.1 && other.kind.shy[2] > 0 && other.company !== by.company;
+    const n = this.crowd.around(x, y, SHADOW, this.near, MANY, prey);
+    for (const me of this.near.slice(0, n)) this.frighten(me, by, Alarm.Flee);
+  }
+
   private usualAnswer(me: Being, by: Being, alarm: number): Row | null {
     // Whoever is on the way anyhow goes on.
     if (alarm === Alarm.Look) return me.step?.do === 'stay' ? lookUp(me) : null;
@@ -1556,6 +1564,9 @@ export class Town implements Ground {
 
 /** So many times as fast as at leisure it is on its feet when it has to flee. */
 const AT_A_BOUND = 3;
+
+/** Tiles round the place on which a falcon falls where everything small has seen it come [guess]. */
+const SHADOW = 2.4;
 
 /** Whether anybody at all is afraid of such a one; and the most of them that one takes in at a look. */
 const frightens = (other: Being): boolean => other.kind.scares > 0;
