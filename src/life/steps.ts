@@ -103,6 +103,8 @@ export interface Soar extends Told {
   way: AirWay;
   /** Whom it goes with instead of a fixed point: a kite over a cart, swallows round a herd. */
   over: Being | null;
+  /** Which way round: 1 or -1, for a flock that goes round together; 0: each its own way. */
+  side: number;
   seconds: number;
   until: (() => boolean) | null;
 }
@@ -235,11 +237,11 @@ export function soar(
   over: Point,
   seconds: number,
   why: Why = 'soar',
-  how: { radius?: number; way?: AirWay; over?: Being; until?: () => boolean } = {},
+  how: { radius?: number; way?: AirWay; over?: Being; side?: number; until?: () => boolean } = {},
 ): Soar {
-  const { radius = 3, way = 'round', until = null } = how;
+  const { radius = 3, way = 'round', side = 0, until = null } = how;
   const { x, y, z = 3 } = over;
-  return { do: 'soar', why, x, y, z, radius, way, over: how.over ?? null, seconds, until };
+  return { do: 'soar', why, x, y, z, radius, way, over: how.over ?? null, side, seconds, until };
 }
 
 /**

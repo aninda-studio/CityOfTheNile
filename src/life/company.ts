@@ -41,6 +41,8 @@ export abstract class Company {
   protected readonly ownHours: boolean = false;
   /** It has lost its place: whoever is left goes away, and nobody new comes. */
   closing = false;
+  /** How used they are to the people who go about here: 0 not at all, 1 quite. It grows as people pass and do nothing. */
+  used = 0;
   private readonly spare = new Map<string, number>();
   private roleNumbers = new Map<string, number>();
 

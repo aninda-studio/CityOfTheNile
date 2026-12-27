@@ -85,18 +85,34 @@ export function heatAt(heat: number, hour: number): number {
 /** What a stranger's coming does: nothing, a lifted head, going away, flight. */
 export const Alarm = { None: 0, Look: 1, Go: 2, Flee: 3 } as const;
 
+/** How somebody strange goes about, as the shy see it. */
+export interface Coming {
+  /** Tiles a second; and whether it is at work on one spot and does not look up. */
+  readonly speed: number;
+  readonly busy: boolean;
+  /** Where it goes: 1 straight towards the one who sees it, 0 past it, -1 away from it. */
+  readonly towards: number;
+}
+
+/** What is left of the distances of a kind for those who have got used to people going by. */
+const USED = 0.45;
+
 /**
- * How alarmed somebody is by one who comes. The distances are those of its kind, shorter for the bold, longer
- * for one who runs, shorter for people who are busy with their work and do not look up.
+ * How alarmed somebody is by one who comes. The distances are those of its kind for a man who walks straight up.
+ * They are shorter for the bold, for those who are used to people (`used`, 0 to 1), for whoever only goes past,
+ * and most of all for people who are busy with their work and do not look up; longer for one who runs. How much
+ * each of these does is a [guess].
  */
 export function alarmAt(
   shy: readonly [number, number, number],
   distance: number,
   bold: number,
-  coming: { speed: number; busy: boolean },
+  used: number,
+  coming: Coming,
 ): number {
-  const manner = coming.busy ? 0.5 : coming.speed > 0.42 ? 1.5 : 1;
-  const d = distance / ((1.4 - 0.8 * bold) * manner);
+  const past = 0.5 + 0.5 * Math.max(0, coming.towards) ** 4;
+  const manner = coming.busy ? 0.45 : past * (coming.speed > 0.42 ? 1.5 : 1);
+  const d = distance / ((1.4 - 0.8 * bold) * manner * (1 - (1 - USED) * used));
   if (d < shy[2]) return Alarm.Flee;
   if (d < shy[1]) return Alarm.Go;
   return d < shy[0] ? Alarm.Look : Alarm.None;

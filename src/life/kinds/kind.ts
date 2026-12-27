@@ -79,6 +79,8 @@ export interface Kind {
   readonly shy: readonly [look: number, go: number, flee: number];
   /** How much it frightens those who are shy: 1 as a man does, 0.5 only at half the distance, 0 nobody. */
   readonly scares: number;
+  /** Length of the largest that mind it, in tiles: a bull does not run from a cat. Everybody minds a man. */
+  readonly awes: number;
   readonly flight: Flight | null;
 }
 
@@ -106,6 +108,7 @@ export function beast(told: Told): Kind {
     draws: 0.74,
     shy: [0, 0, 0],
     scares: 0,
+    awes: 99,
     flight: null,
     ...told,
   };

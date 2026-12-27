@@ -2,8 +2,9 @@
 //
 // Bands of wild beasts on foot: gazelles at the edge of the sand, hartebeest on the wet grass, ibex below the
 // rocks, wild cattle at the reeds. They feed in the cool hours and lie through the heat, one of them always
-// with its head up; they come to the river when the water is low; and when a man has come too near they are
-// gone, each kind in its own way. A band that finds no quiet ground goes back to where it came from.
+// with its head up; they come to the river when the water is low. From a man who comes they walk off in good
+// time; when he is too near they are gone, each kind in its own way. A band that is driven off twice, or finds
+// no quiet ground, goes back to where it came from and is not seen again that day.
 //
 // Which kind, where, how many and when: roams.ts, from docs/research/life/animals-wild.md.
 import type { Being } from '../being';
@@ -56,9 +57,15 @@ const MILD: readonly Hours[] = [[5.5, 18.5]];
 /** Heat from which on it keeps to the cool hours. */
 const HOT = 0.2;
 const FAR = 60;
-/** Seconds for which a band that was driven off stays away, and for which one of them keeps watch. */
-const AWAY = 70;
+/** Seconds for which a band that was driven off stays away, most of a day; and for which one of them keeps watch. */
+const AWAY = 150;
 const WATCH = 14;
+/** Driven off a second time within so many seconds, it goes for good. */
+const AGAIN = 100;
+/** Seconds for which nobody who comes nearer makes them choose another way than the one they are walking. */
+const ON_THE_WAY = 14;
+/** Tiles that they would rather walk than have one person more about their ground. */
+const CALM = 14;
 /** Faster than any of them: each runs as fast as its kind can. */
 const FULL_SPEED = 40;
 
@@ -71,8 +78,12 @@ export class Band extends Company {
   private watchman = 0;
   private watchTill = 0;
   private flees = false;
-  /** Until this second they are gone from the map. */
+  /** Until this second they are gone from the map; when they last fled, and when they last walked off. */
   private awayTill = -1;
+  private fledAt = Number.NEGATIVE_INFINITY;
+  private wentAt = Number.NEGATIVE_INFINITY;
+  /** Where they leave the map together. */
+  private exit: { x: number; y: number } | null = null;
   private threat = { x: 0, y: 0 };
 
   constructor(
@@ -127,14 +138,14 @@ export class Band extends Company {
     return i >= 0 && land.soon[i] < 0.02 && land.quiet[i] >= Math.min(3, this.habit.quiet);
   }
 
-  /** Chooses other ground, at least so far off, and off the way of whoever has frightened it. */
-  private moveOn(least: number, from?: Being): boolean {
+  /** Chooses other ground, at least so far off, and off the way of whoever has frightened it, on foot or in flight. */
+  private moveOn(least: number, from?: Being, flees = false): boolean {
     const { habit, town, stage, dice } = this;
     const { w, h } = town.land;
     const x = this.place?.x ?? dice.between(0.05, 0.95) * w;
     const y = this.place?.y ?? dice.between(0.05, 0.95) * h;
     const by = kindOf(habit.kind).walker;
-    const wish = { reach: FAR, roam: 0.5, quiet: habit.quiet, least: this.place ? least : 0, by };
+    const wish = { reach: FAR, roam: 0.5, quiet: habit.quiet, least: this.place ? least : 0, by, calm: CALM };
     const list: readonly Ground[] =
       stage === 'water'
         ? ['bank']
@@ -157,17 +168,27 @@ export class Band extends Company {
     if (!best) return false;
     this.place = best;
     this.moves++;
-    this.flees = from !== undefined;
+    this.flees = flees;
     this.bored = town.seconds + dice.between(habit.stays[0], habit.stays[1]);
     return true;
   }
 
-  /** They have been driven off: over the edge of the map, and nobody comes back for a while. */
+  /** They have been driven off: over the edge of the map, one behind the other, and nobody comes back for a while. */
   private leave(): void {
     const { town } = this;
     this.awayTill = town.seconds + AWAY;
     this.place = null;
+    const first = this.members[0];
+    this.exit = first ? town.edgeFrom(first.kind.walker, first.x, first.y) : null;
     for (const m of this.members) town.dismiss(m);
+  }
+
+  override *depart(me: Being): Row {
+    const { town, exit } = this;
+    const fled = town.seconds < this.fledAt + 4;
+    if (fled) yield waitFor(() => false, this.members.indexOf(me) * 0.35, 'alert', 'alert');
+    const to = exit && town.reaches(me, exit.x, exit.y) ? exit : town.edgeNear(me);
+    yield go(to, 'away', { near: 0.4, pace: fled ? FULL_SPEED : 1 });
   }
 
   // ---------------------------------------------------------------- one of them
@@ -320,11 +341,21 @@ export class Band extends Company {
 
   override startled(me: Being, by: Being, alarm: number): Row | 'again' | 'calm' | null {
     if (alarm < Alarm.Go) return null;
-    this.threat = { x: by.x, y: by.y };
     const { habit, town } = this;
-    if (habit.fright === 'faces' && alarm < Alarm.Flee) return stare(me, by);
-    // One has seen it, and all are off.
-    if (!this.moveOn(9, by)) this.leave();
+    if (alarm < Alarm.Flee) {
+      if (habit.fright === 'faces') return stare(me, by);
+      // One has seen it, and they walk off together before it is near.
+      if (town.seconds < Math.max(this.wentAt, this.fledAt) + ON_THE_WAY) return 'calm';
+      this.wentAt = town.seconds;
+      if (!this.moveOn(6, by)) return null;
+    } else {
+      // They are off already.
+      if (town.seconds < this.fledAt + 3) return 'calm';
+      this.threat = { x: by.x, y: by.y };
+      const again = town.seconds < this.fledAt + AGAIN;
+      this.fledAt = town.seconds;
+      if (again || !this.moveOn(9, by, true)) this.leave();
+    }
     for (const m of this.members) if (m !== me) town.thinkAgain(m);
     return 'again';
   }

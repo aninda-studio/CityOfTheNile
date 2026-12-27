@@ -182,7 +182,7 @@ export function soarOn(me: Being, to: Soar, dt: number, weather: Weather, g: Gro
 
 /** The radius that one keeps among others that circle over the same place, and the way round. */
 export const roundOf = (me: Being, to: Soar): number => to.radius * (0.7 + 0.6 * scatter(me.seed, 31));
-export const sideOf = (me: Being): number => (scatter(me.seed, 32) < 0.5 ? 1 : -1);
+export const sideOf = (me: Being, to: Soar): number => to.side || (scatter(me.seed, 32) < 0.5 ? 1 : -1);
 
 /** Slow circles on spread wings. Each keeps its own radius and height, so that no two fly the same ring. */
 function goRound(
@@ -204,7 +204,7 @@ function goRound(
   const speed = wing.speed * wing.sails * windOver(me, weather);
   const most = (EARTH * wing.agile) / Math.max(0.4, me.speed);
   const height = to.z * (0.85 + 0.3 * scatter(me.seed, 33));
-  const rise = onTheWing(me, wing, Math.atan2(dy, dx) - sideOf(me) * turn, speed, height, most, dt);
+  const rise = onTheWing(me, wing, Math.atan2(dy, dx) - sideOf(me, to) * turn, speed, height, most, dt);
   const act = wingAct(me, wing, rise, 99, g);
   beat(me, act === 'glide' && me.can('soar', g.ids) ? 'soar' : act, dt, g);
 }

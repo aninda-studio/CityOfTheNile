@@ -2,8 +2,9 @@
 //
 // Wild birds on the ground and on the water, alone or in flocks. One comes in over the edge of the map with
 // its company, settles where its kind feeds, keeps to its place in the loose flock that drifts on over the
-// ground, goes to another ground when this one is done, goes up with all the others when somebody comes
-// too near, sleeps where its kind sleeps, and flies on when its time in the valley is over.
+// ground and goes to another when this one is done. When somebody comes it lifts its head, then walks or
+// swims away; only from one who is very near does it go up, and all the others with it: they sweep round once
+// and come down a little way off. It sleeps where its kind sleeps, and flies on when its time in the valley is over.
 //
 // What a kind does there: manners.ts. Which kind, where, how many and when: habits.ts.
 import type { Being } from '../being';
@@ -58,6 +59,14 @@ export interface Habit {
 const FAR = 60;
 /** Seconds between two times that the flock as a whole moves on by a step or two. */
 const DRIFTS = 11;
+/** Tiles that the shy would rather fly than have one person more about their ground. */
+const CALM = 14;
+/** Seconds on the wing for which a flock changes its ground when nothing presses it. */
+const IN_ONE_FLIGHT = 6;
+/** Whoever is put up again within so many seconds goes far away. */
+const AGAIN = 80;
+/** The round that a flock flies over the water or the field before it comes down: how wide, how high, how long. */
+const ROUND = { radius: 3.6, high: 2.2, least: 3, most: 6 } as const;
 
 export class Flock extends Company {
   /** The middle of the flock, or of the ground to which it is flying. */
@@ -71,6 +80,9 @@ export class Flock extends Company {
   protected movedAt = 0;
   private driftedAt = 0;
   private bored = 60;
+  /** When they were last put up, and the round that they fly now before they come down, if any. */
+  private fledAt = Number.NEGATIVE_INFINITY;
+  private round: { x: number; y: number; seconds: number } | null = null;
 
   constructor(
     town: Town,
@@ -111,10 +123,17 @@ export class Flock extends Company {
     if (night) return;
     this.resting = habit.siesta === true && town.weather.heat > 0.35 && clock.between(11.5, 15);
     if (this.misplaced()) {
-      if (!this.moveOn(3)) this.takeRefuge();
+      if (!this.moveOn(3, this.range) && !this.moveOn(3)) this.takeRefuge();
     } else if (this.resting) return;
-    else if (town.seconds > this.movedAt + this.bored) this.moveOn(6);
+    else if (town.seconds > this.movedAt + this.bored) {
+      if (!this.moveOn(5, this.range)) this.moveOn(5);
+    }
     else if (town.seconds > this.driftedAt + DRIFTS) this.wander();
+  }
+
+  /** Tiles to which they go of themselves: a hoopoe from one garden to the next, a duck to another reach of the river. */
+  private get range(): number {
+    return Math.max(9, (this.members[0]?.kind.flight?.speed ?? 2) * IN_ONE_FLIGHT);
   }
 
   /** The water has grown too deep where they stand, or has run away from under those who swim. */
@@ -174,8 +193,11 @@ export class Flock extends Company {
     return i < 0 || this.town.land.quiet[i] < this.habit.quiet;
   }
 
-  /** Chooses other ground, at least so far off; each of them flies there when it is next asked what it does. */
-  moveOn(least: number, reach = FAR): boolean {
+  /**
+   * Chooses other ground, at least so far off, and not towards whoever has frightened them; each of them flies
+   * there when it is next asked what it does.
+   */
+  moveOn(least: number, reach = FAR, from?: Being): boolean {
     const { habit, town } = this;
     const dice = this.members[0]?.dice;
     if (!dice) return false;
@@ -192,11 +214,21 @@ export class Flock extends Company {
       close: night ? undefined : habit.close,
       least: this.place ? least : 0,
       soon: this.floats ? undefined : Math.max(0.03, habit.deep),
+      calm: habit.quiet > 1 ? CALM : 0,
     };
     for (const ground of list) {
-      const spot = groundNear(town, ground, x, y, dice, wish);
-      if (!spot) continue;
-      this.flyTo(spot);
+      let best: Spot | null = null;
+      let most = Number.NEGATIVE_INFINITY;
+      for (let k = from ? 5 : 1; k > 0; k--) {
+        const spot = groundNear(town, ground, x, y, dice, wish);
+        if (!spot) break;
+        const value = from ? from.distanceTo(spot.x, spot.y) - Math.hypot(spot.x - x, spot.y - y) * 0.4 : 0;
+        if (value <= most) continue;
+        most = value;
+        best = spot;
+      }
+      if (!best) continue;
+      this.flyTo(best);
       return true;
     }
     this.movedAt = town.seconds;
@@ -212,7 +244,26 @@ export class Flock extends Company {
     this.driftedAt = town.seconds + dice.between(4, 9);
     this.drift = dice.roll() * Math.PI * 2;
     this.bored = dice.between(habit.stays[0], habit.stays[1]);
+    this.round = null;
     for (const m of this.members) if (!m.air) town.thinkAgain(m);
+  }
+
+  /** The whole flock gives way on foot, or paddles off: its middle shifts to the side turned away from somebody. */
+  private giveWay(by: Being): void {
+    const { place, town, dice } = this;
+    if (!place || this.inTrees) return;
+    const away = Math.atan2(place.y - by.y, place.x - by.x);
+    for (let k = 0; k < 6; k++) {
+      const a = away + (dice.roll() - 0.5) * (0.5 + k * 0.4);
+      const r = dice.between(0.7, 1.4);
+      const x = place.x + Math.cos(a) * r;
+      const y = place.y + Math.sin(a) * r;
+      if (!this.stands(x, y)) continue;
+      this.drift = a;
+      this.place = { x, y, face: a };
+      this.driftedAt = town.seconds;
+      return;
+    }
   }
 
   // ---------------------------------------------------------------- one of them
@@ -228,11 +279,22 @@ export class Flock extends Company {
     const same = (): boolean => this.moves === moves;
     // The tree may be the very one under which it has been feeding: then it flies up.
     const up = this.inTrees ? me.z === 0 : me.z > 0;
-    if (me.air || up || me.distanceTo(place.x, place.y) > habit.spread + 2) {
+    // Those who were put up just now all go round together, wherever each of them stood.
+    const round = this.town.seconds < this.movedAt + 2 ? this.round : null;
+    if (me.air || up || round || me.distanceTo(place.x, place.y) > habit.spread + 2) {
       // They do not go up at one stroke, but one after another within a second, the quick ones first.
       if (!me.air) {
         const late = 0.75 * (1 - me.temper.lively) + me.dice.between(0, 0.15);
         yield waitFor(() => false, late, 'alert', 'alert');
+      }
+      if (round && !me.air) {
+        const { radius, high } = ROUND;
+        yield soar({ x: round.x, y: round.y, z: high }, round.seconds, 'fly', {
+          radius,
+          side: this.seed % 2 === 0 ? 1 : -1,
+          until: () => !same(),
+        });
+        if (!same()) return;
       }
       const spot = this.spotFor(me, place);
       yield fly(this.roosting && habit.roost ? this.perch(me, spot) : spot, this.roosting ? 'roost' : 'fly');
@@ -324,16 +386,27 @@ export class Flock extends Company {
     return this.floats || this.inTrees || land.depthAt(x, y) <= Math.max(0.02, this.habit.deep);
   }
 
-  /** One goes up, and all go up. */
-  override startled(me: Being, _by: Being, alarm: number): Row | 'again' | 'calm' | null {
+  /** The nearest steps aside, and the others drift after it; from one who is very near one goes up, and all go up. */
+  override startled(me: Being, by: Being, alarm: number): Row | 'again' | 'calm' | null {
     if (this.roosting && me.z > 0.3) return 'calm';
     // They are about to go up, or going up, already.
-    if (this.town.seconds < this.movedAt + 3) return 'calm';
-    if (alarm < Alarm.Go) return null;
-    const { habit, moves } = this;
-    const went = habit.fright === 'round' ? this.moveOn(4, 16) || this.moveOn(4) : this.moveOn(9);
+    const { habit, town, moves, place } = this;
+    if (town.seconds < this.movedAt + 3) return 'calm';
+    if (alarm < Alarm.Flee) {
+      if (alarm === Alarm.Go) this.giveWay(by);
+      return null;
+    }
+    const again = town.seconds < this.fledAt + AGAIN;
+    this.fledAt = town.seconds;
+    const near = habit.fright === 'round' && !again && this.moveOn(3, 10, by);
     // With nowhere else to go they only step aside.
-    if (!went || this.moves === moves) return null;
+    if (!(near || this.moveOn(9, FAR, by) || this.moveOn(3, FAR, by)) || this.moves === moves) return null;
+    if (near && place && this.members.length > 2) {
+      const { least, most } = ROUND;
+      const to = this.place ?? place;
+      const seconds = this.dice.between(least, most);
+      this.round = { x: (place.x + to.x) / 2, y: (place.y + to.y) / 2, seconds };
+    }
     return 'again';
   }
 

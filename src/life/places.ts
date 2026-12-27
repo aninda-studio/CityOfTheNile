@@ -97,6 +97,8 @@ export interface Wish {
   least?: number;
   /** Only where the water will not be deeper in the next days than one can stand in, tiles. */
   soon?: number;
+  /** How far it would rather go than have one person more about the place, in tiles: for the shy. */
+  calm?: number;
 }
 
 const TURN = Math.PI / 2;
@@ -135,6 +137,8 @@ export class Places {
     private readonly ways: Ways,
     /** Whether somebody stands or is about to stand within `room` of a point. */
     private readonly taken: (x: number, y: number, room: number) => boolean,
+    /** About how many people go about round a point. */
+    private readonly unrest: (x: number, y: number) => number = () => 0,
   ) {}
 
   /** Call when buildings, trees or roads have changed. */
@@ -278,7 +282,7 @@ export class Places {
    */
   near(what: What, x: number, y: number, dice: Dice, wish: Wish): Spot | null {
     const { land } = this;
-    const { reach, by, room = 0, quiet = 0, close = 99, roam = 0.4, least = 0, soon = 99 } = wish;
+    const { reach, by, room = 0, quiet = 0, close = 99, roam = 0.4, least = 0, soon = 99, calm = 0 } = wish;
     const home = by ? this.ways.near(by, x, y) : null;
     const cx = Math.floor(x);
     const cy = Math.floor(y);
@@ -296,7 +300,9 @@ export class Places {
           if (!this.fits(what, i)) continue;
           const far = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
           if (far > reach || far < least) continue;
-          const value = far * (1 - roam) + roam * reach * dice.roll();
+          let value = far * (1 - roam) + roam * reach * dice.roll();
+          if (value >= lowest) continue;
+          if (calm > 0) value += calm * this.unrest(tx + 0.5, ty + 0.5);
           if (value >= lowest) continue;
           const spot = this.spotIn(what, i, dice);
           if (!spot || (home && !this.ways.sameLand(home, spot.x, spot.y))) continue;

@@ -2,8 +2,8 @@
 //
 // The wild beasts and reptiles: docs/research/life/animals-wild.md, table 4 and cards; what stands there in
 // italics is a guess here too. Top speeds are held for seconds only. The distances at which they are shy
-// are those of the table, in tiles, cut short where they would reach over the whole of a small map. The mullet is
-// told of in docs/research/life/small-life.md.
+// are half of those of the table, most of which are guesses or measured on beasts that are hunted with guns, and
+// never more than a small map can hold. The mullet is told of in docs/research/life/small-life.md.
 import { beast, type Kind, mps, type Told, wings } from './kind';
 
 const m = (metres: number): number => metres / 4.6;
@@ -16,8 +16,8 @@ const gaits = (walk: number, trot: number, run: number): Kind['gaits'] => [
 
 /** How near a man may come, in metres: it lifts its head at nearly twice that, and flees at half of it. */
 const shy = (metres: number): Kind['shy'] => {
-  const go = Math.min(8, m(metres));
-  return [Math.min(12, go * 1.7), go, go * 0.55];
+  const go = Math.min(5.5, m(metres) * 0.5);
+  return [Math.min(9, go * 1.7), go, go * 0.55];
 };
 
 const game = (told: Told & { tall?: never }): Kind =>
@@ -88,6 +88,8 @@ export const WILD: readonly Kind[] = [
     swims: mps(0.5),
     draws: 0.82,
     scares: 0.5,
+    // All but the hippo.
+    awes: m(2.8),
     shy: shy(26),
   }),
   beast({
@@ -259,7 +261,9 @@ export const WILD: readonly Kind[] = [
     breadth: 0.06,
     size: [0.82, 0.92],
     wades: 0.08,
+    // Birds, hares and the young of the herds.
     scares: 0.6,
+    awes: m(1.2),
     shy: shy(24),
   }),
   game({
@@ -272,6 +276,7 @@ export const WILD: readonly Kind[] = [
     size: [0.64, 0.72],
     wades: 0.05,
     scares: 0.5,
+    awes: m(0.7),
     shy: shy(16),
   }),
   game({
@@ -282,7 +287,8 @@ export const WILD: readonly Kind[] = [
     length: m(1.05),
     breadth: 0.08,
     wades: 0.1,
-    scares: 0.7,
+    scares: 0.65,
+    awes: m(1.95),
     shy: shy(40),
     size: [1.25, 1.54],
   }),
@@ -324,6 +330,7 @@ export const WILD: readonly Kind[] = [
     size: [1.2, 1.36],
     wades: 0.05,
     scares: 0.5,
+    awes: m(0.75),
     shy: shy(12),
   }),
   game({
@@ -337,7 +344,6 @@ export const WILD: readonly Kind[] = [
     breadth: 0.12,
     size: [1.15, 1.45],
     wades: 0.13,
-    scares: 0.3,
     shy: shy(30),
   }),
   game({

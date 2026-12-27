@@ -16,7 +16,7 @@ import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
 import { CALLING, type Ids } from './ids';
 import type { Kind, Walker } from './kinds';
 import { Land } from './land';
-import { Alarm, alarmAt, heatAt } from './needs';
+import { Alarm, alarmAt, type Coming, heatAt } from './needs';
 import { type Door, Places, SHADE_X } from './places';
 import { type Dice, scatter } from './scatter';
 import {
@@ -36,6 +36,7 @@ import {
 } from './steps';
 import { Footfall, Traces } from './traces';
 import type { LifeView, Weather } from './types';
+import { Unrest } from './unrest';
 import {
   atHomeOnWater,
   floats,
@@ -76,6 +77,11 @@ const WET_SOON = 0.1;
 const ELSEWHERE = 1;
 /** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
 const outside = (me: Being): number => 0.12 + me.length * 0.5;
+/** Whoever frightens the shy at least so much counts among the people who go about: men, boats and dogs. */
+const STRANGE = 0.7;
+/** Seconds with one person in sight in which a company gets half used to people, and in which it forgets them. */
+const GETS_USED = 60;
+const FORGETS = 900;
 
 /** The town's fabric for a state. It is asked at every look, and answers with the same list as long as nothing has changed. */
 export type FabricOf = (state: GameState, ctx: SimContext) => readonly Piece[];
@@ -85,7 +91,14 @@ export class Town implements Ground {
   seconds = 0;
   readonly land = new Land();
   readonly ways = new Ways(this.land);
-  readonly places = new Places(this.land, this.ways, (x, y, room) => this.taken(x, y, room));
+  /** Where people go about, for the shy that look for quiet ground. */
+  readonly unrest = new Unrest();
+  readonly places = new Places(
+    this.land,
+    this.ways,
+    (x, y, room) => this.taken(x, y, room),
+    (x, y) => this.unrest.at(x, y),
+  );
   readonly crowd = new CrowdGrid();
   readonly traces = new Traces();
   /** Who has begun to call, in view, since the last update (voices.ts); and when and where a jackal howled last. */
@@ -457,6 +470,7 @@ export class Town implements Ground {
     this.opening = true;
     this.takeAge(state);
     this.footfall.allot(state.map.w, state.map.h);
+    this.unrest.open(state.map, state.buildings);
   }
 
   private agedFor: MissionDef | null = null;
@@ -515,6 +529,8 @@ export class Town implements Ground {
         continue;
       }
       const company = sort.found(this, site, sort);
+      // Whoever has lived here for days knows the people; whoever comes later has yet to get used to them.
+      if (this.opening) company.used = 0.3 + 0.5 * scatter(company.seed, 14);
       this.companyOf.set(key, company);
       this.companies.push(company);
       company.muster();
@@ -539,8 +555,12 @@ export class Town implements Ground {
     this.crowd.fill(this.beings, this.land.w, this.land.h);
     this.sinceThink += dt;
     const thinks = this.sinceThink >= 0.5;
+    const kept = Math.exp(-this.sinceThink / FORGETS);
     for (const company of this.companies) {
-      if (thinks) company.think(this.sinceThink);
+      if (thinks) {
+        company.think(this.sinceThink);
+        company.used *= kept;
+      }
       let going = 0;
       for (const me of company.members) if (me.clock === company.clock && goes(me)) going++;
       company.clock.advance(
@@ -570,6 +590,7 @@ export class Town implements Ground {
     if (left) this.sweep();
     this.traces.pass(dt);
     this.footfall.pass(dt);
+    this.unrest.pass(dt);
   }
 
   /** Whether somebody at a point, so high above the ground, is seen, or the shadow that they throw. */
@@ -1308,7 +1329,7 @@ export class Town implements Ground {
     const wing = me.kind.flight;
     const speed = (wing?.speed ?? 1) * (wing?.sails ?? 1);
     const r = step.way === 'hang' ? 0 : roundOf(me, step);
-    const side = sideOf(me);
+    const side = sideOf(me, step);
     const a = scatter(me.seed, 34) * 6.283 + (r > 0 ? (side * speed * this.seconds) / r : 0);
     me.air = true;
     me.hidden = false;
@@ -1346,10 +1367,12 @@ export class Town implements Ground {
     // The hours are those of its own day; while it walks they go slowly.
     me.needs.pass((passed / 10) * (walks ? 0.3 : 1), me.actName, this.heatFor(me), walks ? 0.6 : 0, shaded);
     if (me.hidden || me.air || me.leaving || me.skips > 0) return;
+    const { scares } = me.kind;
+    if (scares >= STRANGE) this.unrest.note(me.x, me.y, passed * scares);
     if (me.calmIn > 0) me.calmIn -= passed;
     else me.alarm = Alarm.None;
     if (me.calmIn <= 0 && this.waterComes(me)) return;
-    if (seen && me.kind.shy[0] > 0) this.beware(me);
+    if (seen && me.kind.shy[0] > 0) this.beware(me, passed);
   }
 
   /** Water is on its way to where it only stands about: it goes up in time. */
@@ -1388,25 +1411,28 @@ export class Town implements Ground {
 
   private readonly near: Being[] = [];
 
-  /** Looks round for whoever is strange to it. */
-  private beware(me: Being): void {
+  /** Looks round for whoever is strange to it. With each who goes by and does nothing it minds the next a little less. */
+  private beware(me: Being, passed: number): void {
+    const { company } = me;
     const { shy } = me.kind;
     const n = this.crowd.around(me.x, me.y, shy[0] * 1.7, this.near, 96);
     let worst: number = Alarm.None;
     let by: Being | null = null;
+    let about = 0;
     for (let k = 0; k < n; k++) {
       const other = this.near[k];
-      const { scares } = other.kind;
-      // Whoever is as small as itself, or hangs high in the air, frightens nobody.
-      if (scares <= 0 || other.company === me.company || other.kind === me.kind || other.z > 2) continue;
-      const alarm = alarmAt(shy, other.distanceTo(me.x, me.y) / scares, me.temper.bold, {
-        speed: other.speed,
-        busy: other.step?.do === 'stay',
-      });
+      const { scares, awes } = other.kind;
+      // Whoever is much smaller than itself, or hangs high in the air, frightens nobody.
+      if (scares <= 0 || me.length > awes || other.company === company) continue;
+      if (other.kind === me.kind || other.z > 2) continue;
+      if (scares >= STRANGE) about++;
+      const far = other.distanceTo(me.x, me.y);
+      const alarm = alarmAt(shy, far / scares, me.temper.bold, company.used, comingOf(other, me, far));
       if (alarm <= worst) continue;
       worst = alarm;
       by = other;
     }
+    company.used += ((1 - company.used) * 0.7 * about * passed) / (GETS_USED * company.members.length);
     if (!by || worst <= me.alarm) return;
     this.frighten(me, by, worst);
   }
@@ -1458,6 +1484,16 @@ export class Town implements Ground {
       }
     }
   }
+}
+
+/** How somebody comes, seen by one so far off. */
+function comingOf(other: Being, me: Being, far: number): Coming {
+  const { speed } = other;
+  const towards =
+    speed < 0.02 || far < 0.01
+      ? 0
+      : (Math.cos(other.heading) * (me.x - other.x) + Math.sin(other.heading) * (me.y - other.y)) / far;
+  return { speed, busy: other.step?.do === 'stay', towards };
 }
 
 const sameDoor = (a: Door, b: Door): boolean => a.x === b.x && a.y === b.y;

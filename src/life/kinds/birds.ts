@@ -2,7 +2,7 @@
 //
 // The birds: docs/research/life/birds.md, table 4 and cards. Speeds, lengths and wing beats are those of the
 // table. How near they let a man come is given there for the shy birds of present-day Europe; before the dams, where
-// nobody shot them, "many let a man come within a few steps", so two thirds of it are taken here, and
+// nobody shot them, "many let a man come within a few steps", so two fifths of it are taken here, and
 // never more than a small map can hold. How much of a flight is a glide, and how sharply they turn: [guess].
 // Cousins share a skeleton (art/blender/live/{birds,waders,waterfowl,landbirds,hunters}.py), so their sizes are
 // given against the bird it was made for: standing height on the ground, length and breadth of the wings in the air.
@@ -42,7 +42,7 @@ interface Bird {
 
 function bird(name: string, told: Bird): Kind {
   const { long, walk, run = walk * 2.4, fly, beats, shy, wades = 0.02, swims = 0, gait = 'walk' } = told;
-  const go = Math.min(7, m(shy) * 0.66);
+  const go = Math.min(4.5, m(shy) * 0.4);
   return beast({
     name,
     bodies: told.bodies ?? [name],
@@ -65,7 +65,7 @@ function bird(name: string, told: Bird): Kind {
     wades: m(wades),
     swims: mps(swims),
     draws: 0.26,
-    shy: [Math.min(10, go * 1.6), go, go * 0.6],
+    shy: [Math.min(7, go * 1.6), go, go * 0.6],
     flight: wings({
       speed: mps(fly),
       beats,
