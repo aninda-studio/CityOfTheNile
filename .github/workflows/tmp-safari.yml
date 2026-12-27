@@ -1,0 +1,27 @@
+# Only for finding out why one check in Safari's engine fails now and then. Never to be merged.
+name: Look at one Safari check
+on:
+  push:
+    branches: ['claude/project-thread-4jkj41']
+permissions:
+  contents: read
+jobs:
+  look:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test -g "a new version waits" --project=safari-iphone --repeat-each=20 --retries=0 --workers=2 --reporter=line
+        env:
+          ENGINES: 1
