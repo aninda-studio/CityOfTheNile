@@ -9,6 +9,7 @@ import type { Being } from './being';
 import { seedOfMember } from './being';
 import { Clock, WALKING_PACE } from './clock';
 import { kindOf } from './kinds';
+import { type Laid, laidDown } from './laid';
 import type { Spot, What, Wish } from './places';
 import { Dice, scatter, seedOf, seedOfWord } from './scatter';
 import { go, type Row } from './steps';
@@ -44,6 +45,8 @@ export abstract class Company {
   closing = false;
   /** How used they are to the people who go about here: 0 not at all, 1 quite. It grows as people pass and do nothing. */
   used = 0;
+  /** What they have put down: it lies there until they take it up, or until the company is no more. */
+  readonly laid: Laid[] = [];
   private readonly spare = new Map<string, number>();
   private roleNumbers = new Map<string, number>();
 
@@ -193,6 +196,14 @@ export abstract class Company {
     let n = 0;
     for (const m of this.members) if (!m.leaving && so(m)) n++;
     return n;
+  }
+
+  /** Puts something down. */
+  protected lay(thing: string, x: number, y: number): void {
+    const { town } = this;
+    const seed = seedOf(this.seed, 98, Math.floor(town.seconds * 8) + this.laid.length);
+    const laid = laidDown(town.ids, thing, town.age, x, y, seed);
+    if (laid) this.laid.push(laid);
   }
 
   /** The nearest place of a sort to somebody, that they can walk to; null when there is none. */

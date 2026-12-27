@@ -83,6 +83,7 @@ export const VOICES: Readonly<Record<string, Voice>> = {
   calf: { of: 'cow', loud: 90, pitch: 1.36, pause: 4 },
   donkey: { of: 'donkey', loud: 102, pause: 16 },
   sheep: { of: 'sheep', loud: 90, pause: 2 },
+  ram: { of: 'sheep', loud: 91, pitch: 0.87, pause: 3 },
   lamb: { of: 'sheep', loud: 86, pitch: 1.38, pause: 2 },
   goat: { of: 'goat', loud: 90, pause: 2 },
   kid: { of: 'goat', loud: 86, pitch: 1.36, pause: 2 },

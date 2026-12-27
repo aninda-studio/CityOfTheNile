@@ -260,7 +260,11 @@ export const LIFE_NOTES: Readonly<Record<string, readonly Reference[]>> = {
   calf: [['ptahhetep', 'I pl. XXI']],
   donkey: [['beniHasan', 'I pl. XXX']],
   foal: [['beniHasan', 'II pl. XII']],
-  sheep: [['beniHasan', 'I pl. XXX']],
+  sheep: [['ermanLife', 'p. 441']],
+  ram: [
+    ['mereruka', 'pl. 169'],
+    ['beniHasan', 'I pl. XXX'],
+  ],
   lamb: [['klunzinger', 'pp. 132–133']],
   goat: [['pyramidArt', 'pp. 224, 227']],
   kid: [['beniHasan', 'I pl. XXX, II pl. VII']],

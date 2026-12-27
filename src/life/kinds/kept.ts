@@ -2,7 +2,7 @@
 //
 // The beasts and birds that people keep: docs/research/life/animals-kept.md, table 4 and cards. What stands
 // there as a guess, and how quickly a body turns and gathers speed, is a guess here too.
-import { beast, type Kind, mps, type Told, wings } from './kind';
+import { beast, type Kind, type Look, mps, type Told, wings } from './kind';
 
 /** Metres as tiles. */
 const m = (metres: number): number => metres / 4.6;
@@ -11,6 +11,36 @@ const gaits = (walk: number, trot: number, run: number): Kind['gaits'] => [
   { act: 'walk', speed: mps(walk) },
   { act: 'trot', speed: mps(trot) },
   { act: 'run', speed: mps(run) },
+];
+
+/**
+ * Of 150 cattle painted between about 2450 and 1840 BC 125 have long horns, 5 short ones and 20 none. After that
+ * the long-horned give way to others: how many are left in the last age is a guess.
+ */
+const HORNS_OF_CATTLE: readonly Look[] = [
+  { horns: 'horns-lyre', share: 125, ages: [1, 2, 3, 4, 5, 6, 7] },
+  { horns: 'horns-short', share: 5, ages: [1, 2, 3, 4, 5, 6, 7] },
+  { share: 20, ages: [1, 2, 3, 4, 5, 6, 7] },
+  { horns: 'horns-lyre', share: 80, ages: [8] },
+  { horns: 'horns-short', share: 40, ages: [8] },
+  { share: 30, ages: [8] },
+];
+/** Horns with a twist, and until about 1900 BC plain ones like a sabre beside them: how many of these is a guess. */
+const HORNS_OF_GOATS: readonly Look[] = [
+  { horns: 'horns-twist', share: 2 },
+  { horns: 'horns-sabre', share: 1, ages: [1, 2, 3, 4, 5, 6] },
+];
+/**
+ * Two breeds of sheep. The old one is tall and has hair, and its ram level horns like corkscrews; from about 1900 BC
+ * on one with a bushy fleece and curled horns walks in the same flocks, and in the last age it is alone.
+ */
+const EWES: readonly Look[] = [
+  { bodies: ['sheep'], share: 1, ages: [1, 2, 3, 4, 5, 6, 7] },
+  { bodies: ['fleece', 'sheep'], share: 1, ages: [7, 8] },
+];
+const RAMS: readonly Look[] = [
+  { bodies: ['ram', 'sheep'], horns: 'horns-level', share: 1, ages: [1, 2, 3, 4, 5, 6, 7] },
+  { bodies: ['fleece', 'sheep'], horns: 'horns-curled', share: 1, ages: [7, 8] },
 ];
 
 /** Cattle: going somewhere 1.4 m/s, trotting to catch up; they swim well, "only heads and horns out". */
@@ -89,8 +119,8 @@ const fowl = (told: Told): Kind =>
   });
 
 export const KEPT: readonly Kind[] = [
-  cattle({ name: 'cow', bodies: ['cow', 'ox'], length: m(2.0) }),
-  cattle({ name: 'ox', bodies: ['ox', 'cow'] }),
+  cattle({ name: 'cow', bodies: ['cow', 'ox'], looks: HORNS_OF_CATTLE, length: m(2.0) }),
+  cattle({ name: 'ox', bodies: ['ox', 'cow'], looks: HORNS_OF_CATTLE }),
   beast({
     name: 'calf',
     pace: mps(1.3),
@@ -130,8 +160,9 @@ export const KEPT: readonly Kind[] = [
     swims: mps(0.4),
     shy: [1.2, 0.43, 0.2],
   }),
-  small({ name: 'sheep' }),
-  small({ name: 'goat', length: m(1.0), turn: 3, shy: [1.1, 0.43, 0.25] }),
+  small({ name: 'sheep', looks: EWES }),
+  small({ name: 'ram', bodies: ['ram', 'sheep'], looks: RAMS, size: [1, 1.12], shy: [1.1, 0.5, 0.3] }),
+  small({ name: 'goat', looks: HORNS_OF_GOATS, length: m(1.0), turn: 3, shy: [1.1, 0.43, 0.25] }),
   small({
     name: 'lamb',
     bodies: ['lamb', 'sheep'],

@@ -7,6 +7,7 @@ import type { Clock } from './clock';
 import type { Company } from './company';
 import { CALLING, type Ids, NO_ACT } from './ids';
 import type { Kind } from './kinds';
+import { type Look, lookOf } from './kinds/kind';
 import { Needs } from './needs';
 import type { Door } from './places';
 import { Dice, lean, scatter, seedOf } from './scatter';
@@ -71,6 +72,9 @@ export class Being {
   mix = 0;
   load: BodyRef | null = null;
   tool: BodyRef | null = null;
+  /** How it is made, where its kind knows several ways; and the horns that go with it. */
+  readonly look: Look | null;
+  horns: BodyRef | null = null;
   colours: [number, number, number, number] = [0x8a6a4c, 0x1c1712, 0xe4dcc8, 0xc8bfa8];
   pied = 0;
   /** Which coat it wears, with the name of its body before it: `dove laughing`, `falcon kestrel`. */
@@ -179,7 +183,13 @@ export class Being {
     this.grown = (2 * this.size) / (small + large);
     this.pace = kind.pace * (1 + lean(seed, 4) * 0.12);
     this.rank = scatter(seed, 5);
+    this.look = lookOf(kind, company.town.age, scatter(seed, 10));
     this.clock = company.clock;
+  }
+
+  /** Names of the bodies it may have: the first that exists is taken. */
+  get bodies(): readonly string[] {
+    return this.look?.bodies ?? this.kind.bodies;
   }
 
   /**
@@ -252,6 +262,7 @@ export class Being {
       // Another body has other bones: there is nothing to go over from.
       this.body = body;
       this.scale = body?.name.endsWith(WING) ? this.size * this.kind.aloft : this.size;
+      this.horns = this.look?.horns ? ids.thingFor(this.look.horns, body) : null;
       this.from = act;
       this.mix = 0;
     } else if (act !== this.act) {
@@ -269,7 +280,7 @@ export class Being {
   /** Whether its body can do an act. Those who have no body yet can do everything. */
   can(act: string, ids: Ids): boolean {
     if (!this.body || this.body.acts[act]) return true;
-    for (const name of this.kind.bodies) if (ids.able(name, act)) return true;
+    for (const name of this.bodies) if (ids.able(name, act)) return true;
     return false;
   }
 
@@ -278,7 +289,7 @@ export class Being {
     if (this.body?.acts[act] && this.body.name.endsWith(WING) === (this.air && this.kind.flight !== null))
       return this.body;
     const early = this.company.town.age <= 2 && this.kind.set === 'people';
-    for (const name of this.kind.bodies) {
+    for (const name of this.bodies) {
       if (this.air && ids.has(name + WING)) return ids.bodyOf(name + WING, act);
       if (early && ids.has(`early-${name}`)) return ids.bodyOf(`early-${name}`, act);
       if (ids.has(name)) return ids.bodyOf(name, act);

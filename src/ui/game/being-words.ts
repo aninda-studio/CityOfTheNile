@@ -19,7 +19,7 @@ export const GROUPS: Readonly<Record<string, readonly string[]>> = {
   young: ['calf', 'lamb', 'kid', 'foal'],
   cattle: ['cow', 'ox', 'calf', 'aurochs'],
   donkeys: ['donkey', 'foal'],
-  flock: ['sheep', 'goat', 'lamb', 'kid'],
+  flock: ['sheep', 'ram', 'goat', 'lamb', 'kid'],
   stock: [
     'cow',
     'ox',
@@ -27,6 +27,7 @@ export const GROUPS: Readonly<Record<string, readonly string[]>> = {
     'donkey',
     'foal',
     'sheep',
+    'ram',
     'lamb',
     'goat',
     'kid',

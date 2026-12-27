@@ -25,6 +25,16 @@ export function seedOfWord(word: string): number {
   return h >>> 0;
 }
 
+/** The one of a list that a number between 0 and 1 draws, each as often as its share says; null from an empty list. */
+export function drawn<T extends { readonly share: number }>(list: readonly T[], draw: number): T | null {
+  let left = draw * list.reduce((sum, { share }) => sum + share, 0);
+  for (const one of list) {
+    left -= one.share;
+    if (left < 0) return one;
+  }
+  return list[list.length - 1] ?? null;
+}
+
 /** Roughly a normal value (mean 0, spread 1, within about -2.4 and 2.4), for sizes and paces. */
 export function lean(seed: number, a = 0): number {
   const t = scatter(seed, a, 1) + scatter(seed, a, 2) + scatter(seed, a, 3) + scatter(seed, a, 4);

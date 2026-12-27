@@ -8,6 +8,7 @@ import type { Being } from './being';
 import { COMPANIES } from './companies';
 import type { CompanyKind } from './company';
 import { Ids, NO_ACT } from './ids';
+import type { Laid } from './laid';
 import { type FabricOf, Town } from './town';
 import type { BeingCard, BodyRef, Call, Crowd, Ear, Figure, Life, LifeView, Trace, Weather } from './types';
 import { Voices } from './voices';
@@ -29,6 +30,12 @@ const BEASTS = 0.367;
 const SILENCE: readonly Call[] = [];
 const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, acts: {}, box: [0, 0, 0] };
 
+/** What is the same in everything that only lies there. */
+const AT_REST = {
+  ...{ load: null, tool: null, z: 0, pitch: 0, roll: 0 },
+  ...{ phase: 0, fromPhase: 0, mix: 0, pied: 0, sunk: 0, who: 0 },
+} as const satisfies Partial<Figure>;
+
 export interface LifeParts {
   ids?: Ids;
   companies?: readonly CompanyKind[];
@@ -42,6 +49,8 @@ export interface LifeParts {
 export class TownLife implements Life {
   readonly figures: Figure[] = [];
   count = 0;
+  /** How many of them are alive; the others only lie there. */
+  private alive = 0;
   crowd: Crowd = 'all';
   readonly town: Town;
   /** Those who are drawn, in the order of `figures`. */
@@ -83,6 +92,7 @@ export class TownLife implements Life {
       if (town.beings.length > 0) town.reset();
       town.weatherOnly(state, ctx, view, seconds);
       this.count = 0;
+      this.alive = 0;
       return;
     }
     town.update(state, ctx, view, seconds);
@@ -113,14 +123,27 @@ export class TownLife implements Life {
       shown[count] = me;
       this.write(count++, me);
     }
+    this.alive = count;
+    for (const { laid } of town.companies)
+      for (const thing of laid)
+        if (town.inSight(thing.x, thing.y, 0) && thing.body.box[0] * view.tile >= LEAST_PX)
+          this.writeThing(count++, thing);
     this.count = count;
+  }
+
+  private writeThing(k: number, thing: Laid): void {
+    const f = this.figures[k] ?? newFigure();
+    this.figures[k] = f;
+    const { body, act, x, y, heading, size, colours, seed } = thing;
+    // The same figure may have been somebody in the picture before.
+    Object.assign(f, AT_REST, { body, act, from: act, x, y, heading, size, colours, seed });
   }
 
   private write(k: number, me: Being): void {
     const f = this.figures[k] ?? newFigure();
     this.figures[k] = f;
     f.body = me.body ?? NOBODY;
-    f.load = me.load;
+    f.load = me.load ?? me.horns;
     f.tool = me.tool;
     f.x = me.x;
     f.y = me.y;
@@ -144,7 +167,7 @@ export class TownLife implements Life {
   at(x: number, y: number, reach: number): number {
     let nearest = reach;
     let who = 0;
-    for (let k = 0; k < this.count; k++) {
+    for (let k = 0; k < this.alive; k++) {
       const f = this.figures[k];
       // One taps the middle of a body, or anywhere from its feet to its head.
       const foot = f.y - RISE * f.z;
@@ -183,19 +206,24 @@ export class TownLife implements Life {
 
   hear(seconds: number, ear: Ear): readonly Call[] {
     if (this.crowd === 'none') return SILENCE;
-    return this.voices.hear(this.town, this.shown, this.count, seconds, ear);
+    return this.voices.hear(this.town, this.shown, this.alive, seconds, ear);
   }
 
   reset(): void {
     this.town.reset();
     this.voices.reset();
     this.count = 0;
+    this.alive = 0;
   }
 }
 
-/** The act that somebody is about, also while they still sit down to it; `going` on the way to somewhere else. */
+/**
+ * The act that somebody is about, also while they still sit down to it; `going` on the way to somewhere else, which
+ * is not said of one that feeds as it goes.
+ */
 function seenAt(me: Being): string {
   const { step } = me;
+  if (step?.do === 'go' && step.gait === 'forage') return 'forage';
   if (me.underWay) return 'going';
   return step && 'act' in step ? step.act : me.actName;
 }

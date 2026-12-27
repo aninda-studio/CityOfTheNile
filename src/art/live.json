@@ -2042,6 +2042,32 @@
           "box": [0.0639, 0.0843, 0.0121]
         }
       }
+    },
+    "things": {
+      "file": "art/live/things.bin",
+      "mark": "7d58b14e",
+      "reach": 2,
+      "points": [0, 668],
+      "indices": [10688, 1236],
+      "poses": [13168, 4],
+      "colours": [],
+      "rigs": {
+        "laid": {
+          "bones": ["root"],
+          "acts": {
+            "stand": [0, 2, 0, 4000, 0]
+          }
+        }
+      },
+      "models": {
+        "fodder": {
+          "rig": "laid",
+          "kind": "body",
+          "near": [0, 466, 0, 882],
+          "far": [466, 202, 882, 354],
+          "box": [0.3488, 0.3607, 0.0349]
+        }
+      }
     }
   }
 }

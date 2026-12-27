@@ -4,6 +4,7 @@
 // (src/art/live.json), and the coats they may wear (src/art/live-coats.json). Lives can be written before
 // every body is finished: an act that is missing falls back to `stand`, a missing body to nobody.
 import type { ActEntry, LiveList, SetName } from '../art/live-types';
+import { drawn } from './scatter';
 import type { ActRef, BodyRef } from './types';
 
 const LISTS = import.meta.glob<unknown>('../art/live*.json', { eager: true, import: 'default' });
@@ -97,6 +98,8 @@ const INSTEAD: Readonly<Record<string, string>> = {
   howl: 'call',
   call: 'alert',
   creep: 'walk',
+  // A step or two on with the head still down.
+  forage: 'walk',
   // Birds that find something, and apes with something in the hand.
   eat: 'feed',
   feed: 'peck',
@@ -211,12 +214,9 @@ export class Ids {
   coatOf(name: string, mission: number, draw: number): Coat | null {
     const list = this.coats[name];
     if (!list) return null;
-    const mine = list.filter((c) => c.missions.length === 0 || c.missions.includes(mission));
-    let left = draw * mine.reduce((sum, c) => sum + c.share, 0);
-    for (const coat of mine) {
-      left -= coat.share;
-      if (left < 0) return coat;
-    }
-    return mine[mine.length - 1] ?? null;
+    return drawn(
+      list.filter((c) => c.missions.length === 0 || c.missions.includes(mission)),
+      draw,
+    );
   }
 }

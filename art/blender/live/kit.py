@@ -439,6 +439,8 @@ class Body:
         wind = j['wind']
         for how in self.breeze:
             wind = np.maximum(wind, how(place))
+        if w.shape[1] == 1:                                         # a thing with one bone: the second is nobody's
+            w = np.concatenate([w, np.zeros_like(w)], 1)
         order = np.argsort(-w, axis=1, kind='stable')[:, :2]
         two = np.take_along_axis(w, order, 1)
         share = two[:, 0] / two.sum(1)

@@ -46,9 +46,9 @@ const PERSON_STAYS = [
   'alert',
   'cut',
 ];
-const CATTLE_MOVES: Moves = { walk: 0.36, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
+const CATTLE_MOVES: Moves = { walk: 0.36, forage: 0.2, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
 const BEAST_STAYS = ['stand', 'lie', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];
-const SMALL_MOVES: Moves = { walk: 0.2, creep: 0.16, trot: 0.34, run: 0.7, swim: 0.2 };
+const SMALL_MOVES: Moves = { walk: 0.2, forage: 0.11, creep: 0.16, trot: 0.34, run: 0.7, swim: 0.2 };
 const WILD_STAYS = ['sit', 'sniff', 'float', 'yawn', 'under', 'call', 'root', 'browse'];
 const BIRD_STAYS = [
   'stand',
@@ -171,7 +171,7 @@ export function standInList(): LiveList {
         forKinds(beasts, [...BIRDS, ...KEPT, ...WILD]),
       ),
       boats: set({ skiff: rig({}, ['stand', 'row']) }, { skiff: model('skiff', [1, 0.22, 0.2]) }),
-      things: set({}, {}),
+      things: set({ laid: rig({}, ['stand']) }, { fodder: model('laid', [0.35, 0.35, 0.03]) }),
     },
   };
 }

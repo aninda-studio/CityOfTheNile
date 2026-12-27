@@ -4,6 +4,7 @@
 // speed, how sharply it turns, how much room it takes, how deep it wades, how near it lets people come, how
 // it flies. Lengths in tiles (4.6 m), speeds in tiles a second, angles in radians.
 import type { SetName } from '../../art/live-types';
+import { drawn } from '../scatter';
 
 /** Metres a second as tiles a second. */
 export const mps = (metres: number): number => metres / 4.6;
@@ -46,11 +47,24 @@ export const wings = (told: Partial<Flight> & Pick<Flight, 'speed'>): Flight => 
   ...told,
 });
 
+/** One of the ways in which one of a kind may be made: another body, or horns, which are things of their own. */
+export interface Look {
+  /** Names of the bodies it may have; none named: those of its kind. */
+  readonly bodies?: readonly string[];
+  readonly horns?: string;
+  /** How common it is among the looks of its kind. */
+  readonly share: number;
+  /** Ages 1 to 8 in which it is seen; none named: all. */
+  readonly ages?: readonly number[];
+}
+
 export interface Kind {
   readonly name: string;
   readonly set: SetName;
   /** Names of the bodies it may have, the first that exists is taken. Default: its own name. */
   readonly bodies: readonly string[];
+  /** The ways in which one of it may be made; empty where all are made alike. */
+  readonly looks: readonly Look[];
   readonly walker: Walker;
   /** What it goes at when nothing presses it. */
   readonly pace: number;
@@ -91,6 +105,13 @@ export interface Kind {
   readonly flight: Flight | null;
 }
 
+/** The look that a number between 0 and 1 draws for one of a kind in an age; null where its kind says nothing for it. */
+export const lookOf = ({ looks }: Kind, age: number, draw: number): Look | null =>
+  drawn(
+    looks.filter(({ ages }) => !ages || ages.includes(age)),
+    draw,
+  );
+
 /** What is told of one kind; the rest is that of a middling beast. */
 export type Told = Partial<Kind> & Pick<Kind, 'name'>;
 
@@ -98,6 +119,7 @@ export function beast(told: Told): Kind {
   return {
     set: 'beasts',
     bodies: [told.name],
+    looks: [],
     walker: 'herd',
     pace: mps(1),
     gaits: [{ act: 'walk', speed: mps(1.6) }],

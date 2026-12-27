@@ -31,6 +31,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.kind.donkey': 'Donkey',
   'life.kind.foal': 'Donkey foal',
   'life.kind.sheep': 'Sheep',
+  'life.kind.ram': 'Ram',
   'life.kind.lamb': 'Lamb',
   'life.kind.goat': 'Goat',
   'life.kind.kid': 'Kid',
@@ -222,11 +223,13 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.face': 'Faces whoever comes. It will not be the first to run.',
 
   'life.doing.feed': 'On the way to better grazing.',
+  'life.doing.feed.lift': 'Shakes out straw and cut reeds for them.',
   'life.doing.feed.people': 'Takes them out to feed.',
   'life.doing.feed.pigs': 'Off to the ash heap. Nobody needs to show it the way.',
   'life.doing.feed.pour': 'Pours out grain for them.',
-  'life.doing.feed.stock': 'Eats chaff and reeds: the fields lie under water.',
-  'life.doing.feed.stock.going': 'On the way to its fodder: the fields lie under water.',
+  'life.doing.feed.stock': 'Eats straw and cut reeds. There is no grass to be had just now.',
+  'life.doing.feed.stock.going': 'On the way to its fodder. There is no grass to be had just now.',
+  'life.doing.feed.stock.stand': 'Waits until there is room at the fodder.',
   'life.doing.feed.yard': 'On the way out to feed.',
 
   'life.doing.flee': 'Runs: somebody came too near.',
@@ -837,7 +840,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.donkey':
     'In the middle of a painted drove, c. 1900 BC, one donkey lies on its back with all four legs in the air.',
   'life.note.foal': 'In a painted drove at Beni Hasan one foal has lain down while the others walk on.',
-  'life.note.sheep':
+  'life.note.sheep': 'The flocks of one great estate of the pyramid age were counted. The sheep came to 974.',
+  'life.note.ram':
     'The old kind has level corkscrew horns and a mane at the throat. From c. 1900 BC rams with curled horns walk beside it; one painted flock has three of each.',
   'life.note.lamb':
     "The old farmers' almanac of the Nile valley gives two days for the lambs: 10 February and 25 August.",

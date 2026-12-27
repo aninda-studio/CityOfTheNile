@@ -763,6 +763,22 @@
         "missions": [7, 8]
       }
     ],
+    "fodder": [
+      {
+        "name": "straw",
+        "colours": ["#9d8550", "#c4ad73", "#8b884d", "#8b884d"],
+        "pied": 0,
+        "common": 0.55,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "reeds",
+        "colours": ["#666b40", "#8b9557", "#b5a368", "#b5a368"],
+        "pied": 0,
+        "common": 0.45,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "fox": [
       {
         "name": "sandy-red",

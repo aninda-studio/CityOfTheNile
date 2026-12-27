@@ -69,6 +69,7 @@ const YEARS: Readonly<Record<string, Years>> = {
   ox: { from: 3, to: 14, old: 13 },
   donkey: { from: 3, to: 20, old: 18 },
   sheep: { from: 2, to: 8, old: 8 },
+  ram: { from: 2, to: 8, old: 8 },
   goat: { from: 2, to: 8, old: 8 },
   pig: { from: 2, to: 3 },
   dog: { from: 2, to: 11, old: 10 },

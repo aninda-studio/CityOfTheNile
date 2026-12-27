@@ -335,7 +335,7 @@ export class Town implements Ground {
   }
 
   private dress(me: Being): void {
-    for (const name of me.kind.bodies) {
+    for (const name of me.bodies) {
       const coat = this.ids.coatOf(name, this.age, scatter(me.seed, 7));
       if (!coat) continue;
       me.colours = [...coat.colours];

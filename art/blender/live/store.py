@@ -78,6 +78,8 @@ def _points(mesh, reach, colours):
     out['place'] = np.round(mesh.place / reach * 32767)
     out['wind'] = np.round(np.clip(mesh.wind, 0, 1) * 32767)
     size = np.linalg.norm(mesh.normal, axis=1, keepdims=True)
+    # Those that were read from a file are right already but for the rounding, and must not be rounded once more.
+    size[np.abs(size - 1) < 0.01] = 1
     out['normal'] = np.round(mesh.normal / np.maximum(size, 1e-9) * 127)
     out['shade'] = np.round(np.clip(mesh.shade, 0, 1) * 127)
     out['one'], out['two'] = mesh.bones[:, 0], mesh.bones[:, 1]

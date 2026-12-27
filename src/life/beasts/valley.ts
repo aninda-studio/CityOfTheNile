@@ -47,6 +47,7 @@ const PLACES: readonly Place[] = [
       'donkey',
       ['foal', 'donkey'],
       'sheep',
+      ['ram', 'sheep'],
       ['lamb', 'sheep'],
       'goat',
       ['kid', 'goat'],
