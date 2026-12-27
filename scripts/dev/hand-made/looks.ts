@@ -8,8 +8,9 @@
 //    not written down as a number, so it does not show up here.
 //  - A sign is a picture that shows no thing: line drawings the size of a letter, emoji, arrows, dingbats.
 //
-// Only what is written down is seen. The tones of the photographed ground (numbers beginning with 0x), the
-// colours inside the graphics chip's programs and the photographs themselves are for the critics' eyes.
+// Only what is written down is seen. The photographs (and the mean tone of each photographed ground, which stands
+// in for it until it is loaded), the colours inside the graphics chip's programs, and signs that the map's code
+// draws stroke by stroke are for the critics' eyes.
 import type { Finding } from './words';
 
 export interface SourceFile {
@@ -18,11 +19,15 @@ export interface SourceFile {
 }
 
 /** Comments become spaces, so that everything else keeps its place and its line. */
-function withoutComments(file: SourceFile): string {
-  const blank = (s: string): string => s.replace(/[^\n]/g, ' ');
+export function withoutComments(file: SourceFile): string {
+  const blank = (c: string): string => c.replace(/[^\n]/g, ' ');
   if (/\.(html|svg|xml)$/.test(file.path)) return file.text.replace(/<!--[\s\S]*?-->/g, blank);
-  const blocks = file.text.replace(/\/\*[\s\S]*?\*\//g, blank);
-  return file.path.endsWith('.css') ? blocks : blocks.replace(/(?<![:'"\w])\/\/.*$/gm, blank);
+  if (file.path.endsWith('.css')) return file.text.replace(/\/\*[\s\S]*?\*\//g, blank);
+  // Words in quotation marks are met first and kept: a path such as './land/*.ts' opens no comment.
+  return file.text.replace(
+    /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|(?<![:\w])\/\/.*/g,
+    (all, words: string | undefined) => words ?? blank(all),
+  );
 }
 
 function placeOf(file: SourceFile, at: number): string {
@@ -155,7 +160,7 @@ export function readColour(written: string): Rgb | null {
       .exec(s)?.[1]
       ?.split(/[\s,/]+/)
       .filter((p) => p !== '') ?? [];
-  const numbers = parts.map((p) => Number.parseFloat(p));
+  const numbers = parts.map((p) => (p.startsWith('0x') ? Number(p) : Number.parseFloat(p)));
   if (numbers.length < 3 || numbers.some((n) => Number.isNaN(n)) || numbers[3] === 0) return null;
   const [a = 0, b = 0, c = 0] = numbers;
   if (s.startsWith('hsl')) return ofHue(((a % 360) + 360) % 360, b / 100, c / 100);
@@ -163,10 +168,17 @@ export function readColour(written: string): Rgb | null {
 }
 
 const WRITTEN = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\([^()]*\)/gi;
+/** Other ways to write one in code: a number under a name that says so, and three numbers in quotation marks. */
+const AS_NUMBER = /\b\w*(?:colou?r|surround|background)\w*\s*[:=]\s*(0x[0-9a-f]{6})\b/gi;
+const AS_THREE = /(['"`])(\d{1,3}, ?\d{1,3}, ?\d{1,3})\1/g;
+/** Put together while the game runs: `rgba(${tone}, 0.5)`. */
+const PUT_TOGETHER = /\b(?:rgb|hsl)a?\([^()]*\$\{/gi;
 
 /** In these a bare word can only be a colour's name, whichever it is. */
 const NAMED_COLOUR =
   /(?<![\w-])(?:color|background-color|border(?:-\w+)?-color|outline-color|caret-color|accent-color|text-decoration-color|fill|stroke|stop-color)\s*[:=]\s*["']?([a-z]+)\b(?!\()/gi;
+/** The same for a pen in code, where the name stands in quotation marks. */
+const PEN = /\b(?:fillStyle|strokeStyle|shadowColor|backgroundColor)\s*[:=]\s*(['"])([a-z]+)\1/gi;
 const NO_COLOUR = /^(inherit|initial|unset|revert|transparent|currentcolor|none|auto|context|var|url)$/i;
 /** In the short forms other words stand too, so only the commonest names are looked for. */
 const SHORT_FORM = /(?<![\w-])(?:background|border(?:-\w+)?|outline|box-shadow|text-shadow)\s*:\s*([^;}]+)/gi;
@@ -188,6 +200,7 @@ export function coloursOf(palette: unknown): { name: string; rgb: Rgb }[] {
 }
 
 const COLOUR_RULE = 'colours that are not ours';
+const IN_CODE = /\.(tsx?|mjs|kt)$/;
 
 export function checkColours(files: readonly SourceFile[], palette: unknown): Finding[] {
   const ours = coloursOf(palette);
@@ -203,14 +216,28 @@ export function checkColours(files: readonly SourceFile[], palette: unknown): Fi
   };
   for (const file of files) {
     const text = withoutComments(file);
-    const add = (at: number, what: string): void => {
-      found.push({ rule: COLOUR_RULE, where: placeOf(file, at), certain: true, what });
+    const add = (at: number, what: string, certain = true): void => {
+      found.push({ rule: COLOUR_RULE, where: placeOf(file, at), certain, what });
+    };
+    const judge = (at: number, written: string, rgb: Rgb | null): void => {
+      if (rgb && !known.has(hexOf(rgb))) add(at, `${written}${nearest(rgb)}`);
     };
     for (const m of text.matchAll(WRITTEN)) {
       // Android writes how solid a colour is before the colour, everybody else after it.
       const solidFirst = file.path.endsWith('.xml') && /^#[0-9a-f]{8}$/i.test(m[0]);
-      const rgb = readColour(solidFirst ? `#${m[0].slice(3)}${m[0].slice(1, 3)}` : m[0]);
-      if (rgb && !known.has(hexOf(rgb))) add(m.index, `${m[0]}${nearest(rgb)}`);
+      judge(m.index, m[0], readColour(solidFirst ? `#${m[0].slice(3)}${m[0].slice(1, 3)}` : m[0]));
+    }
+    if (IN_CODE.test(file.path)) {
+      for (const m of text.matchAll(AS_NUMBER)) judge(m.index, m[1] ?? '', readColour(`#${m[1]?.slice(2)}`));
+      for (const m of text.matchAll(AS_THREE)) judge(m.index, m[0], readColour(`rgb(${m[2]})`));
+      for (const m of text.matchAll(PUT_TOGETHER))
+        add(
+          m.index,
+          `put together while the game runs: ${text.slice(m.index).split('\n')[0]?.slice(0, 40)}`,
+          false,
+        );
+      for (const m of text.matchAll(PEN))
+        if (!NO_COLOUR.test(m[2] ?? '')) add(m.index, `the colour named "${m[2]}"`);
     }
     if (!/\.(css|html|svg|tsx)$/.test(file.path)) continue;
     for (const m of text.matchAll(NAMED_COLOUR))
@@ -307,9 +334,22 @@ export function checkSigns(
           certain: true,
           what: `content: "${m[2]}"`,
         });
+    // A small box that is turned or cut to a shape: an arrowhead, a lozenge.
+    if (file.path.endsWith('.css'))
+      for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const [, name = '', body = ''] = m;
+        const width = Number(/(?<![\w-])width\s*:\s*(\d+(?:\.\d+)?)px/.exec(body)?.[1] ?? Number.NaN);
+        if (!(width <= SIGN_SIZE) || !/\brotate\(|(?<![\w-])clip-path\s*:/.test(body)) continue;
+        found.push({
+          rule: SIGN_RULE,
+          where: placeOf(file, m.index + name.length - name.trimStart().length),
+          certain: false,
+          what: `${name.trim()}: a small shape, turned or cut to size: a sign?`,
+        });
+      }
     for (const m of text.matchAll(/data:image\/svg|url\(\s*["']?[^"')]+\.svg/g))
       found.push({ rule: SIGN_RULE, where: placeOf(file, m.index), certain: true, what: m[0] });
-    if (/\.(tsx?|html)$/.test(file.path))
+    if (/\.(tsx?|html|mjs)$/.test(file.path))
       for (const m of text.matchAll(SIGN_LETTER))
         found.push({ rule: SIGN_RULE, where: placeOf(file, m.index), certain: true, what: m[0] });
   }

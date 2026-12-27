@@ -29,7 +29,7 @@ if (args[0] === '--measure') {
   const { measureTown } = await load('towns.ts');
   console.log(JSON.stringify(measureTown(args[1], Number(args[2]))));
 } else {
-  const { MISSIONS, YEARS, judge, report } = await load('town-report.ts');
+  const { MISSIONS, YEARS, faults, judge, report } = await load('town-report.ts');
   const at = args.indexOf('--years');
   const years = at < 0 ? YEARS : Number(args.splice(at, 2)[1]);
   const strange = args.filter((a) => !MISSIONS.includes(a));
@@ -52,6 +52,5 @@ if (args[0] === '--measure') {
   await Promise.all(Array.from({ length: availableParallelism() }, worker));
   towns.sort((a, b) => MISSIONS.indexOf(a.mission) - MISSIONS.indexOf(b.mission));
   console.log(report(towns));
-  const verdict = judge(towns);
-  if (verdict.alike || verdict.even.length) process.exitCode = 1;
+  if (faults(judge(towns)).length) process.exitCode = 1;
 }

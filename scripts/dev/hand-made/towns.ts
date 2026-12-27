@@ -12,7 +12,7 @@ import {
   type MissionDef,
   type SimContext,
 } from '../../../src/core/types';
-import { lookOf, PICTURES, pictureName } from '../../../src/render/pictures';
+import { lookOf, PICTURES, type PictureList, pictureName } from '../../../src/render/pictures';
 import { describeBuilding } from '../../../src/render/sprites';
 import { measure, type Streets } from './streets';
 import type { Town } from './town-report';
@@ -37,10 +37,16 @@ function strokes(draw: (c: Ctx2D) => void): string {
  * What the game shows of a building when it is finished, whole and quiet: its photograph if there is one, else its
  * old drawing. Damage, smoke and people come and go and make no two houses different.
  */
-export function shownAs(b: Building, s: GameState, mission: MissionDef): string {
+export function shownAs(
+  b: Building,
+  s: Pick<GameState, 'map'>,
+  mission: MissionDef,
+  list: PictureList = PICTURES,
+): string {
+  showDrawingsOf(mission);
   const quiet: Building = { ...b, hp: 100, active: false, built: b.stage === undefined ? 1 : b.built };
-  const name = pictureName(PICTURES, b.type, mission);
-  const photograph = lookOf(PICTURES, name, quiet, s.map)?.body.idle;
+  const name = pictureName(list, b.type, mission);
+  const photograph = lookOf(list, name, quiet, s.map)?.body.idle;
   if (photograph) return photograph;
   const sprite = {} as BuildingSprite;
   describeBuilding(sprite, quiet, 0, 0);
@@ -48,7 +54,6 @@ export function shownAs(b: Building, s: GameState, mission: MissionDef): string 
 }
 
 export function streetsOf(s: GameState, ctx: SimContext): Streets {
-  showDrawingsOf(ctx.mission);
   const { map } = s;
   return {
     road: (x, y) => x >= 0 && y >= 0 && x < map.w && y < map.h && map.feature[y * map.w + x] === Feature.Road,

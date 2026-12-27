@@ -27,22 +27,35 @@ export interface Verdict {
   kin: number;
   same: number;
   alike: boolean;
-  /** Grown towns whose gaps are too even, and those with too few gaps to tell. */
+  /** All gaps of the grown towns, and whether they are too even together; null when there are too few to tell. */
+  gaps: number[];
+  tooEven: boolean | null;
+  /** Grown towns whose own gaps are too even. Those with too few gaps count in the sum alone. */
   even: string[];
-  unsure: string[];
 }
 
 export function judge(towns: readonly Town[]): Verdict {
   const kin = towns.reduce((sum, t) => sum + t.kin, 0);
   const same = towns.reduce((sum, t) => sum + t.same, 0);
   const grown = towns.filter((t) => !PLANNED.has(t.mission));
+  const gaps = grown.flatMap((t) => t.gaps);
   return {
     kin,
     same,
     alike: looksAlike({ kin, same }),
-    even: grown.filter((t) => tooEven(t.gaps) === true).map((t) => t.mission),
-    unsure: grown.filter((t) => tooEven(t.gaps) === null).map((t) => t.mission),
+    gaps,
+    tooEven: tooEven(gaps),
+    even: grown.filter((t) => tooEven(t.gaps)).map((t) => t.mission),
   };
+}
+
+/** Everything that is over a limit, in words; empty when the towns pass. */
+export function faults(v: Verdict): string[] {
+  return [
+    ...(v.alike ? ['too many neighbours look the same'] : []),
+    ...(v.tooEven ? ['the gaps are too even in the grown towns together'] : []),
+    ...(v.even.length ? [`the gaps are too even in ${v.even.join(', ')}`] : []),
+  ];
 }
 
 const share = (part: number, whole: number): string =>
@@ -50,9 +63,9 @@ const share = (part: number, whole: number): string =>
 
 /** What is said of a town's gaps. */
 function gapsOf(t: Town): string {
-  const even = tooEven(t.gaps);
-  if (even === null) return 'too few gaps to tell';
   if (PLANNED.has(t.mission)) return 'laid out by the state, not judged';
+  const even = tooEven(t.gaps);
+  if (even === null) return 'too few to tell by itself';
   return even ? 'TOO EVEN' : 'uneven enough';
 }
 
@@ -71,6 +84,7 @@ function table(rows: readonly (readonly string[])[]): string[] {
 
 export function report(towns: readonly Town[]): string {
   const v = judge(towns);
+  const over = faults(v);
   const kinds = new Map<string, { same: number; of: number }>();
   for (const { type, same, of } of towns.flatMap((t) => t.kinds)) {
     const sum = kinds.get(type) ?? { same: 0, of: 0 };
@@ -119,13 +133,14 @@ export function report(towns: readonly Town[]): string {
         ];
       }),
     ]),
-    `The spread is 0 when all gaps are alike. A town that grew must have at least ${UNEVEN_FROM.toFixed(2)}.`,
+    ...(v.gaps.length
+      ? [
+          `The towns that grew, together: ${v.gaps.length} gaps, ${share(commonest(v.gaps).times, v.gaps.length)} of them ${commonest(v.gaps).width} tiles wide, spread ${spread(v.gaps).toFixed(2)}${v.tooEven ? ': TOO EVEN' : ''}.`,
+        ]
+      : []),
+    `The spread is 0 when all gaps are alike. It must be at least ${UNEVEN_FROM.toFixed(2)}.`,
     '',
-    v.alike || v.even.length
-      ? `Not passed: ${[
-          ...(v.alike ? ['too many neighbours look the same'] : []),
-          ...(v.even.length ? [`the gaps are too even in ${v.even.join(', ')}`] : []),
-        ].join('; ')}.`
-      : `Passed${v.unsure.length ? `, but too few gaps to tell in ${v.unsure.join(', ')}` : ''}.`,
+    over.length ? `Not passed: ${over.join('; ')}.` : 'Passed.',
+    ...(v.tooEven === null ? ['Too few gaps in the towns that grew to say how even they are.'] : []),
   ].join('\n');
 }

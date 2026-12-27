@@ -34,6 +34,7 @@ describe('what the note forbids outright', () => {
     ['They embarked at dawn.', 'words the note names'],
     ['It is not just a well but a meeting place.', '"not just ... but ..."'],
     ['Not only grain, but beer too.', '"not just ... but ..."'],
+    ["It isn't just a well but a meeting place.", '"not just ... but ..."'],
     ['Whether you dig or build, the river comes.', '"whether you ... or ..."'],
     ['The river rises - and falls.', 'dashes as breath'],
     ['The river rises—and falls.', 'dashes as breath'],
@@ -68,6 +69,11 @@ describe('what a person has to judge', () => {
   it("a cry inside quoted words is somebody else's", () => {
     expect(broken('A label reads: "Pull well!"')).toEqual([]);
     expect(doubtful('A label reads: "Pull well!"')).toEqual(['exclamation marks']);
+  });
+
+  it('a word the note names inside quoted words, too', () => {
+    expect(broken('He wrote: "My journey was long."')).toEqual([]);
+    expect(doubtful('He wrote: "My journey was long."')).toEqual(['words the note names']);
   });
 
   it('a question with something behind it, not one that ends the text', () => {

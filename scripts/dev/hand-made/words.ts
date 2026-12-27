@@ -35,10 +35,11 @@ const RULES: readonly Rule[] = [
   { name: 'words the note names', find: NAMED, certain: true },
   {
     name: '"not just ... but ..."',
-    find: /\bnot (?:just|only|merely|simply)\b[^.!?;]*?\bbut\b/gi,
+    find: /(?:\bnot|n['’]t) (?:just|only|merely|simply)\b[^.!?;]*?\bbut\b/gi,
     certain: true,
   },
   { name: '"whether you ... or ..."', find: /\bwhether you\b[^.!?;]*?\bor\b/gi, certain: true },
+  { name: 'exclamation marks', find: /!/g, certain: true },
   { name: 'dashes as breath', find: /\s[-–—]\s|—/g, certain: true },
   {
     name: 'praise for the player',
@@ -66,7 +67,7 @@ const ENOUGH_SENTENCES = 4;
 /** Under this spread (standard deviation by mean) the sentences are of one length to the ear. */
 export const EVEN_BELOW = 0.25;
 
-/** Quoted words belong to whoever said them. They are blanked out, so that places and lengths stay. */
+/** Quoted words belong to whoever said them. They are blanked out, so that places and lengths stay; see checkOne. */
 function withoutQuotes(text: string): string {
   return text.replace(/"[^"]*"/g, (quoted) => ' '.repeat(quoted.length));
 }
@@ -106,10 +107,14 @@ function checkOne({ where, text }: Entry): Finding[] {
   const add = (rule: string, certain: boolean, at: number, length: number): void => {
     found.push({ rule, where, certain, what: around(text, at, length) });
   };
-  for (const rule of RULES)
-    for (const hit of own.matchAll(rule.find)) add(rule.name, rule.certain, hit.index, hit[0].length);
-  // An Egyptian who is quoted may cry out; whether it is one, a reader sees.
-  for (const hit of text.matchAll(/!/g)) add('exclamation marks', own[hit.index] === '!', hit.index, 1);
+  for (const rule of RULES) {
+    const hits = [...own.matchAll(rule.find)];
+    for (const hit of hits) add(rule.name, rule.certain, hit.index, hit[0].length);
+    // What an Egyptian says, or a title, may use any word. Whether it is one, a reader sees.
+    for (const hit of text.matchAll(rule.find))
+      if (!hits.some((h) => h.index < hit.index + hit[0].length && hit.index < h.index + h[0].length))
+        add(rule.name, false, hit.index, hit[0].length);
+  }
   for (const hit of own.matchAll(/\?(?=\s+\S)/g))
     add('a question with an answer behind it', false, hit.index, 1);
   for (const hit of own.matchAll(THREE)) add('three in a row', false, hit.index, hit[0].length);

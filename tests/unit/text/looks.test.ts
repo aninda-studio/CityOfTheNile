@@ -3,9 +3,9 @@
 // The check of letters, colours and signs (scripts/dev/hand-made/looks.ts) on small files made up for it, and that
 // the reader of the game's own files (game.ts) misses none. Whether the game passes is not asked here: that is
 // `npm run check:hand-made`.
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkGame, gameTexts, report, sourceFiles } from '../../../scripts/dev/hand-made/game';
+import { checkAll, checkGame, gameTexts, report, sourceFiles } from '../../../scripts/dev/hand-made/game';
 import {
   checkColours,
   checkLetters,
@@ -104,8 +104,24 @@ describe('colours', () => {
     expect(checkColours([file('a.css', '.a { color: inherit; fill: none }')], PALETTE)).toEqual([]);
   });
 
-  it('reads no comments', () => {
+  it('reads no comments, and takes no path in quotation marks for one', () => {
     expect(checkColours([file('a.ts', '// was #ffffff\n/* and #000 */ const a = 1;')], PALETTE)).toEqual([]);
+    const code = "import a from './land/*.ts';\nconst b = '#ffffff';\n/* the end */";
+    expect(checkColours([file('a.ts', code)], PALETTE)).toMatchObject([{ where: 'a.ts:2' }]);
+  });
+
+  it('finds those that code writes in other ways', () => {
+    const inCode = (code: string, path = 'a.ts') =>
+      checkColours([file(path, code)], PALETTE).map((f) => [f.what.split(',')[0], f.certain]);
+    expect(inCode('const SURROUND = 0x241b14;')).toEqual([['0x241b14', true]]);
+    expect(inCode('const SURROUND = 0x231a13; const bits = n & 0x7fffff;')).toEqual([]);
+    expect(inCode('val BACKGROUND: Int = Color.rgb(0x0F, 0x22, 0x33)', 'a.kt')).toHaveLength(1);
+    expect(inCode('val BACKGROUND: Int = Color.rgb(0x23, 0x1A, 0x13)', 'a.kt')).toEqual([]);
+    expect(inCode("const LIT = '250,247,241';")).toEqual([["'250", true]]);
+    expect(inCode("c.fillStyle = 'white';")).toEqual([['the colour named "white"', true]]);
+    expect(inCode('c.fillStyle = `rgba(\u0024{tone}, 0.5)`;')).toEqual([
+      [expect.stringContaining('put together'), false],
+    ]);
   });
 });
 
@@ -141,27 +157,79 @@ describe('signs', () => {
     );
     expect(checkSigns([file('a.css', '.a { background: url("tick.svg") }')])).toHaveLength(1);
   });
+
+  it('may be small boxes turned to a point', () => {
+    const css = '.b { width: 40px }\n.a::after { width: 8px; content: ""; transform: rotate(45deg) }';
+    expect(checkSigns([file('a.css', css)])).toMatchObject([
+      { where: 'a.css:2', what: expect.stringContaining('.a::after'), certain: false },
+    ]);
+    expect(checkSigns([file('a.css', '.sheet { width: 300px; transform: rotate(1deg) }')])).toEqual([]);
+  });
 });
 
+/** All files under a folder, as paths from the root. */
+const under = (folder: string): string[] =>
+  readdirSync(folder, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? under(`${folder}/${e.name}`) : [`${folder}/${e.name}`],
+  );
+
 describe('the game as it is read', () => {
-  it('leaves out no text table and no style sheet', () => {
+  it('leaves out no table of texts, wherever it lies', () => {
+    const tables = under('src')
+      .filter((path) => path.endsWith('.ts') && !path.endsWith('.test.ts'))
+      .filter((path) => /^export const TEXT\b/m.test(readFileSync(path, 'utf8')));
+    expect(tables).toContain('src/ui/game/text.ts');
     const checked = checkGame();
-    const tables = readdirSync('src/content/text').filter((name) => name.endsWith('.en.ts'));
     expect(checked.tables).toBe(tables.length);
     expect(checked.texts).toBeGreaterThan(1000);
+  });
+
+  it('leaves out no file that a player meets', () => {
     const paths = sourceFiles().map((f) => f.path);
-    expect(paths).toContain('index.html');
-    expect(paths).toContain('src/ui/theme.css');
-    expect(paths).toContain('android/app/src/main/res/values/strings.xml');
-    expect(paths.filter((p) => /^src\/(dev|bots)\/|\.test\.ts$/.test(p))).toEqual([]);
+    const met = under('src')
+      .filter((path) => /\.(tsx?|css)$/.test(path) && !/\.test\.ts$|\/text(\.ts|\/)/.test(path))
+      .filter((path) => !/^src\/(dev|bots)\//.test(path) && path !== 'src/art/palette.ts');
+    expect(met.length).toBeGreaterThan(100);
+    expect(met.filter((path) => !paths.includes(path))).toEqual([]);
+    for (const path of ['index.html', 'desktop/src/main.mjs', 'android/app/src/main/res/values/strings.xml'])
+      expect(paths).toContain(path);
+    expect(paths.filter((path) => path.endsWith('.kt'))).not.toEqual([]);
+    expect(paths.filter((path) => /^src\/(dev|bots)\/|\.test\.ts$/.test(path))).toEqual([]);
   });
 
   it('reads what stands outside the tables, too', () => {
     const texts = gameTexts([
       file('res/values/strings.xml', '<string name="app_name">A town</string>'),
       file('index.html', '<title>The river</title>'),
-    ]).map((e) => e.text);
-    expect(texts).toEqual(expect.arrayContaining(['A town', 'The river']));
+      file('save.ts', "// Not this one, a comment.\nthrow new Error('This is not a saved game.');"),
+      file('a.ts', "const id = 'Not a sentence'; const s = `The \u0024{name} is gone.`;"),
+    ]);
+    expect(texts.map((e) => e.text)).toEqual(
+      expect.arrayContaining(['A town', 'The river', 'This is not a saved game.', 'The ... is gone.']),
+    );
+    expect(texts.filter((e) => e.where.startsWith('save.ts'))).toMatchObject([{ where: 'save.ts:2' }]);
+    expect(texts.filter((e) => e.where.startsWith('a.ts'))).toHaveLength(1);
+  });
+
+  it('holds every rule against it', () => {
+    const files = [
+      file('a.css', '.a { color: #ff00ff; font-family: Roboto }'),
+      file('a.tsx', 'function Tick() { return <svg width="16" />; }\nconst b = <Tick />;'),
+    ];
+    const texts = [
+      { where: 'b.title', text: 'A bustling quay' },
+      { where: 'b.text', text: 'The bustling quay. ✓' },
+    ];
+    const found = checkAll(files, texts, () => true).map((f) => `${f.where} ${f.rule}`);
+    expect(found.sort()).toEqual([
+      'a.css:1 colours that are not ours',
+      'a.css:1 letters that are not ours',
+      'a.tsx:2 signs instead of pictures of things',
+      'b.text signs instead of pictures of things',
+      'b.text words the note names',
+      'b.title a heading that says the same as its text',
+      'b.title words the note names',
+    ]);
   });
 
   it('counts what the report leaves out', () => {

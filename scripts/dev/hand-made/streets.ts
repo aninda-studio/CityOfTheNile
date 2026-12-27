@@ -4,7 +4,8 @@
 // and how even the gaps between them are.
 //
 //  - Neighbours stand next to one another on the same side of a road, or face one another across it.
-//  - A gap is the free ground between two that stand on the same side. Houses wall to wall have none.
+//  - A gap is the free ground between two that stand on the same side. Houses wall to wall have none. A road that
+//    runs off between them is no gap: there the row ends, and they are neighbours only if they face one another.
 //  - How even the gaps are is told by their spread: the standard deviation divided by the mean. All gaps alike
 //    give 0, as if set out with a ruler.
 //
@@ -118,16 +119,24 @@ export function neighbours(town: Streets): Pair[] {
       if (faces) facing.push(p);
     }
 
-    /** Whether the road runs on before both houses, and no third one stands between them. */
+    /**
+     * Whether two belong to one row: one road runs on before both, and neither another road nor a third house
+     * comes between them. The strip in question reaches from the road to as far back as a house may stand.
+     */
     const joined = (a: Plot, b: Plot): boolean => {
-      const lines = [front(a), front(b)].sort((m, n) => (m - n) * step);
-      const wide = Math.abs(front(a) - front(b)) + SETBACK + 1;
+      const [inner = 0, outer = 0] = [front(a), front(b)].sort((m, n) => (m - n) * step);
+      const wide = Math.abs(outer - inner) + SETBACK + 1;
       const end = along(a) + length(a);
+      let last: number | null = null;
       for (let k = end - 1; k <= along(b); k++) {
-        let road = false;
-        for (let out = 0; out < wide && !road; out++) road = town.road(...tile(lines[0] ?? 0, k, out));
         const between = k >= end && k < along(b);
-        if (!road || (between && lines.some((line) => at(...tile(line, k, -1))))) return false;
+        let out = between ? -1 - SETBACK : 0;
+        while (out < wide && !town.road(...tile(inner, k, out))) {
+          if (between && at(...tile(inner, k, out))) return false;
+          out++;
+        }
+        if (out < 0 || out >= wide || Math.abs(out - (last ?? out)) > BEND) return false;
+        last = out;
       }
       return true;
     };

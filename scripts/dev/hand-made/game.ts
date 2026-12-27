@@ -6,22 +6,25 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAL } from '../../../src/art/palette';
-import { checkColours, checkLetters, checkSigns, type SourceFile } from './looks';
+import { checkColours, checkLetters, checkSigns, type SourceFile, withoutComments } from './looks';
 import { checkWords, type Entry, type Finding } from './words';
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 
-/** Every text table there is, so that a new one is read without being named here. */
-const TABLES = import.meta.glob<{ TEXT: Readonly<Record<string, string>> }>('/src/content/text/*.en.ts', {
-  eager: true,
-});
+/** Every text table there is, so that a new one of these folders is read without being named here. */
+const TABLES = Object.entries(
+  import.meta.glob<{ TEXT?: Readonly<Record<string, string>> }>(
+    ['/src/content/text/*.en.ts', '/src/ui/**/text.ts'],
+    { eager: true },
+  ),
+).flatMap(([path, { TEXT }]) => (TEXT ? [{ path: path.slice(1), TEXT }] : []));
 
 /** Lists of works by others: their titles are not our words. */
 const BY_OTHERS = /\.sources$/;
 
 /** Folders and single files with something a player sees, and those among them that no player meets. */
-const PLACES = ['src', 'public', 'index.html', 'android/app/src/main/res'];
-const KINDS = /\.(tsx?|css|html|svg|webmanifest|xml)$/;
+const PLACES = ['src', 'public', 'index.html', 'android/app/src/main', 'desktop/src'];
+const KINDS = /\.(tsx?|mjs|kt|css|html|svg|webmanifest|xml)$/;
 /**
  * The development pages, the test player and the palette itself; the text tables, which are read as texts; and
  * Android's one-coloured icon, which the telephone paints in a colour of its own.
@@ -41,13 +44,17 @@ function filesIn(path: string): string[] {
 
 export function sourceFiles(): SourceFile[] {
   return PLACES.flatMap(filesIn)
-    .filter((path) => !NOT_SEEN.test(path))
+    .filter((path) => !NOT_SEEN.test(path) && !TABLES.some((table) => table.path === path))
     .map((path) => ({ path, text: readFileSync(join(ROOT, path), 'utf8') }));
 }
 
-/** The texts of the tables, and the few that a player reads before the game or outside it. */
+/** A sentence in the code itself: three words or more, a capital first and a full stop last. */
+const SENTENCE =
+  /'([A-Z](?:\\.|[^'\\\n])*[.?!])'|"([A-Z](?:\\.|[^"\\\n])*[.?!])"|`([A-Z](?:\\.|[^`\\])*[.?!])`/g;
+
+/** The texts of the tables, the few that a player reads before the game or outside it, and those in the code. */
 export function gameTexts(files: readonly SourceFile[]): Entry[] {
-  const entries = Object.values(TABLES).flatMap((table) =>
+  const entries = TABLES.flatMap((table) =>
     Object.entries(table.TEXT)
       .filter(([key]) => !BY_OTHERS.test(key))
       .map(([where, text]) => ({ where, text })),
@@ -61,6 +68,15 @@ export function gameTexts(files: readonly SourceFile[]): Entry[] {
     for (const [ending, words] of outside)
       if (file.path.endsWith(ending))
         for (const m of file.text.matchAll(words)) entries.push({ where: file.path, text: m[1] ?? '' });
+  for (const file of files) {
+    if (!/\.(tsx?|mjs)$/.test(file.path)) continue;
+    const code = withoutComments(file);
+    for (const m of code.matchAll(SENTENCE)) {
+      const text = (m[1] ?? m[2] ?? m[3] ?? '').replace(/\$\{[^}]*\}/g, '...').replace(/\\(.)/g, '$1');
+      if (text.split(/\s+/).length < 3) continue;
+      entries.push({ where: `${file.path}:${code.slice(0, m.index).split('\n').length}`, text });
+    }
+  }
   return entries;
 }
 
@@ -71,25 +87,34 @@ export interface Checked {
   findings: Finding[];
 }
 
+/** Every rule over these files and texts. `exists` says whether an address in a file has a file behind it. */
+export function checkAll(
+  files: readonly SourceFile[],
+  texts: readonly Entry[],
+  exists: (address: string, from: string) => boolean,
+): Finding[] {
+  const linked = (path: string): boolean => {
+    const name = path.slice(path.lastIndexOf('/'));
+    return files.some((f) => f.path !== path && (f.text.includes(`${name}'`) || f.text.includes(`${name}"`)));
+  };
+  return [
+    ...checkWords(texts),
+    ...checkLetters(files, exists, linked),
+    ...checkColours(files, PAL),
+    ...checkSigns(files, texts),
+  ];
+}
+
 export function checkGame(): Checked {
   const files = sourceFiles();
   const texts = gameTexts(files);
   const exists = (address: string, from: string): boolean =>
     existsSync(join(ROOT, 'public', address)) || existsSync(resolve(ROOT, dirname(from), address));
-  const linked = (path: string): boolean => {
-    const name = path.slice(path.lastIndexOf('/'));
-    return files.some((f) => f.path !== path && (f.text.includes(`${name}'`) || f.text.includes(`${name}"`)));
-  };
   return {
     texts: texts.length,
-    tables: Object.keys(TABLES).length,
+    tables: TABLES.length,
     files: files.length,
-    findings: [
-      ...checkWords(texts),
-      ...checkLetters(files, exists, linked),
-      ...checkColours(files, PAL),
-      ...checkSigns(files, texts),
-    ],
+    findings: checkAll(files, texts, exists),
   };
 }
 
