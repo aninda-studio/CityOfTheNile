@@ -291,7 +291,7 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 - **Looks.** White: L 0.18 m (0.04 t), H 0.11, W 0.26; grey back, white face and throat, black cap, **black crescent on the breast** (the black throat comes only in spring) [3, p. 126], long black-and-white tail. Yellow: L 0.17; yellow below, grey or black head.
 - **Moves.** Walks and runs, never hops, tail wagging, darts after flies [4]; on roofs, boats, rubbish heaps, roads [8, p. 383].
 - **Its year.** White: early October to mid-April, one bird keeping to one spot all winter. Yellow: flocks in March, April and September; a home form breeds in the fields [9].
-- **Small scene.** One March evening the fields by the Ramesseum were covered with them, more dropping in as it grew dark; next day most had gone [4].
+- **Small scenes.** One March evening the fields by the Ramesseum were covered with wagtails, more dropping in as it grew dark; next day most had gone [4, in his chapter on the white one; he does not say which kind it was]. In mid-April large flocks of yellow ones went north along the river in Nubia; the grey-headed kind stays all year and keeps to the fields rather than the water's edge [3, pp. 128–130].
 
 ### quail
 - **Looks.** L 0.19 m (0.04 t), H 0.14, W 0.32–0.35*. A round brown ball with buff streaks, hardly a tail.
@@ -516,7 +516,7 @@ Second reader: a fresh Claude helper who did not write this sheet, 25 December 2
 | dove | [2] tables 31, 33, 36 SEEN, pp. 344–346, figs 25, 93 SEEN; [3, pp. 211–218]; [1, p. 27] | "No laughing dove before the 21st Dynasty" was wrong: one about 2000 BC. A model farmyard has a pigeon tower | Evidence, doubt, length, section 5 |
 | sparrow | [1, p. 172]; [2, p. 181]; [3, pp. 148–150]; [4]; [6, p. 10]; [9, p. 243]; [20]; [26] | Looks, dusk clouds, clod-throwing boy, broods right | Nothing |
 | swallow | [1, p. 87]; [3, pp. 120–125]; [4]; [6, p. 11]; [9, pp. 260–261] | Chestnut belly, nests indoors, mud on 14 February right | Nothing |
-| wagtail | [1, pp. 153–154] SEEN; [3, pp. 126–129]; [4]; [8, p. 383]; [9, pp. 247–248] | Black throat is spring dress; in Egypt's winter the throat is white with a black crescent | Looks |
+| wagtail | [1, pp. 153–154] SEEN; [3, pp. 126–129]; [4]; [8, p. 383]; [9, pp. 247–248] | Black throat is spring dress; in Egypt's winter the throat is white with a black crescent. 27 December, opened once more: the evening at the Ramesseum stands in [4]'s chapter on the white wagtail and names no kind | Looks, small scenes |
 | quail | [2] fig. 18 SEEN, p. 173; [3, pp. 223–224]; [4]; [5, p. 28]; [20]; [26] | Looks, months, net over the stubble, call right | Nothing |
 | crow | [2] table 31; [3, p. 159]; [4]; [5, pp. 7, 22]; [6, p. 24]; [9, p. 242] | Grey body, nest months, chasing kites right | Nothing |
 | raven | [2] tables; [3, p. 158]; [9, pp. 241–242]; [10] | Pyramids, desert edge, not in the Delta: right | Nothing |

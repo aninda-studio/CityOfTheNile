@@ -228,7 +228,7 @@ export const LIFE_NOTES: Readonly<Record<string, readonly Reference[]>> = {
     ['diversity', ''],
   ],
   wagtail: [['birds', 'pp. 152–154']],
-  yellowwagtail: [['whymper', '']],
+  yellowwagtail: [['shelley', 'pp. 128–130']],
   quail: [['avian', 'fig. 18']],
   crow: [['adams', 'p. 7']],
   raven: [['shelley', 'p. 158']],

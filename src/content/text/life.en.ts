@@ -790,7 +790,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.cormorant':
     'The workmen of Amarna ate it, c. 1350 BC: no other bird is so common in their refuse.',
   'life.note.crane':
-    'It must run with spread wings to rise. So a crane whose bill is tied down to its neck stays on the ground, and that is how cranes walk among the bearers at Deir el-Bahari.',
+    'It must run with spread wings to rise. So a crane whose bill is tied down to its neck stays on the ground, and that is how cranes walk among the bearers at Deir el-Bahari, c. 1470 BC.',
   'life.note.wildgoose':
     'A painted panel from Meidum, c. 2600 BC, shows three kinds of wild goose so exactly that each can be named.',
   'life.note.nilegoose':
@@ -824,7 +824,7 @@ export const TEXT: Readonly<Record<string, string>> = {
     'No ancient bone or picture of it has been found, yet in 1872 it was "very abundant" in Egypt. It comes down only to its nest and to sleep.',
   'life.note.wagtail': "In Nebamun's marsh, c. 1350 BC, a cat has a wagtail in its claws.",
   'life.note.yellowwagtail':
-    'An Englishman saw the fields by the Ramesseum covered with them one March evening, and more dropping in as it grew dark. Next day most had gone.',
+    "One kind stays all year, in the fields rather than at the water's edge. Others only pass: in mid-April they go north in large flocks, an ornithologist wrote in 1872.",
   'life.note.quail':
     'In a carving of the 6th Dynasty some five men hold a fine net over the stubble while about ten quail fly up.',
   'life.note.crow':
@@ -847,14 +847,15 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.sandgrouse':
     'It lives in the desert and comes to the river early and towards sunset to drink. In the tomb of Baqet, c. 2000 BC, it has its name beside it.',
   'life.note.cow':
-    'In a tomb at Meir a herdsman carries the calf on his back, and its mother walks close behind with her head up.',
+    'In a tomb at Meir, c. 1950 BC, a herdsman carries the calf on his back, and its mother walks close behind with her head up.',
   'life.note.ox':
     'Of 150 cattle painted between c. 2450 BC and c. 1840 BC, 125 have long horns, 5 short ones and 20 none at all. Those without horns never pull a plough.',
   'life.note.calf':
     'In the tomb of Ptahhotep, c. 2350 BC, tethered calves strain at their ropes toward their mothers.',
   'life.note.donkey':
     'In the middle of a painted drove, c. 1900 BC, one donkey lies on its back with all four legs in the air.',
-  'life.note.foal': 'In a painted drove at Beni Hasan one foal has lain down while the others walk on.',
+  'life.note.foal':
+    'In a painted drove at Beni Hasan, c. 2000 BC, one foal has lain down while the others walk on.',
   'life.note.sheep': 'The flocks of one great estate of the pyramid age were counted. The sheep came to 974.',
   'life.note.ram':
     'The old kind has level corkscrew horns and a mane at the throat. From c. 1900 BC rams with curled horns walk beside it; one painted flock has three of each.',
@@ -862,7 +863,7 @@ export const TEXT: Readonly<Record<string, string>> = {
     "The old farmers' almanac of the Nile valley gives two days for the lambs: 10 February and 25 August.",
   'life.note.goat': 'In carvings of the pyramid age men fell a tree, and the goats have come for the leaves.',
   'life.note.kid':
-    'Carried in the arms, or on the shoulder of a man who leads a calf: so the painters of Beni Hasan show it.',
+    'Carried in the arms, or on the shoulder of a man who leads a calf: so two painters at Beni Hasan show it, c. 2000 BC and c. 1900 BC.',
   'life.note.pig':
     'Its bones are hardly to be found in the towns of the pyramid builders. A mayor of c. 1500 BC owned 1,500.',
   'life.note.piglet':
@@ -876,7 +877,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.cat':
     'A male, a female and four kittens lay in one pit at Hierakonpolis, from before the kings. The kittens were born out of season, and a cat does that only when people feed it.',
   'life.note.goose':
-    'In a painting at Beni Hasan a goose flies up out of the flock and the man hooks it by the neck with his crook. The ten others walk on.',
+    'In a painting at Beni Hasan, c. 2000 BC, a goose flies up out of the flock and the man hooks it by the neck with his crook. The ten others walk on.',
   'life.note.gosling':
     'Downy young that cannot fly yet walk with the geese in four tombs of the pyramid age.',
   'life.note.yardduck':
@@ -884,13 +885,13 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.tamecrane':
     "In Mereruka's tomb, c. 2300 BC, a man pours grain from a basket for some twenty cranes. They have a yard of their own; geese and ducks are fed next door.",
   'life.note.monkey':
-    "It sits under a lady's chair and pulls an onion to pieces, or empties a basket. Monkeys came from the south, and only great houses had one.",
+    "From the pyramid age on painters put it under its lady's chair, where it pulls an onion to pieces or empties a basket. Monkeys came from the south, and only great houses had one.",
   'life.note.baboon':
     'In a carving of the 5th Dynasty a keeper walks two baboons through the market on leashes, and the male has a boy by the leg who was reaching into a fruit basket.',
   'life.note.pen-oryx':
     "In Mereruka's tomb, c. 2300 BC, gazelle, ibex, addax and oryx stand on broad rope collars and eat from box mangers, like cattle.",
   'life.note.pen-ibex':
-    "When it was led out to be shown, one man held it by the horns and muzzle and another pushed from behind. So it is carved in Mereruka's tomb.",
+    "When it was led out to be shown, one man held it by the horns and muzzle and another pushed from behind. So it is carved in Mereruka's tomb, c. 2300 BC.",
   'life.note.pen-gazelle':
     'In the tomb of Ptahhotep, c. 2350 BC, two gazelles come home from the desert in two baskets on one yoke.',
   'life.note.hippo':

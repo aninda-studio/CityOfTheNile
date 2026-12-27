@@ -188,8 +188,11 @@ const FARTHEST = 3000;
 const LOOK = 0.25;
 /** However many are in view, one comes to call of its own accord no sooner than after so many seconds, on average. */
 const LEAST = 2;
-/** The quiet after such a voice, in seconds: at least, and at most so many more; mostly short, now and then long. */
-const QUIET = { least: 2, more: 16, mostly: 2.2 } as const;
+/**
+ * The quiet after such a voice, in seconds: at least, and at most so many more, mostly few. One time in ten nobody
+ * takes up for the better part of a minute.
+ */
+const QUIET = { least: 2, more: 16, mostly: 2.2, hushed: 0.1, hush: [20, 50] } as const;
 /** A kind that has just been heard is not soon heard again: after so many seconds it calls as often as ever. */
 const FORGOTTEN = 60;
 /** Voices that go with a movement: no more than so many in so many seconds. */
@@ -338,7 +341,9 @@ export class Voices {
     const voice = voiceOf(one) as Voice;
     let long = this.utter(voice, one, ear);
     long = Math.max(long, this.fallIn(town, one, voice, long));
-    this.birdsFrom = now + long + QUIET.least + QUIET.more * dice.roll() ** QUIET.mostly;
+    const { least, more, mostly, hushed, hush } = QUIET;
+    const quiet = dice.chance(hushed) ? dice.between(...hush) : least + more * dice.roll() ** mostly;
+    this.birdsFrom = now + long + quiet;
   }
 
   /** 0 for a voice that has only just been heard, 1 for one that has not been heard for long. */
