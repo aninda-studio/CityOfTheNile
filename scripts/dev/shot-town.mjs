@@ -11,6 +11,10 @@
 //   node scripts/dev/shot-town.mjs --panel stores          a panel from the bar's last menu, open over the map
 //   (--panel beasts --met cow,ibis --line ibis             with these kinds met before, and the line of one opened)
 //   node scripts/dev/shot-town.mjs --day 300               play on to this day of the year first
+//   node scripts/dev/shot-town.mjs --hour 6 --lives 40     it is this hour for everybody, and they live on for so many seconds
+//   (--hour 4,6 --lives 40                                 the first until the place is in sight, the second from then on)
+//   node scripts/dev/shot-town.mjs --still                 the calendar stands
+//   node scripts/dev/shot-town.mjs --file FILE             a saved town from elsewhere
 //   node scripts/dev/shot-town.mjs --size phone            phone, tall, wide (a phone held sideways) or desk
 //   node scripts/dev/shot-town.mjs --only map              the map without the bars round it
 //   node scripts/dev/shot-town.mjs --dev                   the development server instead of the last build
@@ -60,7 +64,7 @@ async function answered(url) {
 
 /** What the game itself would have written into its first slot. */
 async function saved() {
-  const game = await readFile(resolve(ROOT, `tests/unit/life/towns/${TOWN}.json`), 'utf8');
+  const game = await readFile(resolve(ROOT, option('--file', `tests/unit/life/towns/${TOWN}.json`)), 'utf8');
   const s = JSON.parse(game);
   s.tutorial = -1; // the guide has been read
   const info = {
@@ -110,7 +114,9 @@ try {
       { timeout: 170_000 },
     );
     if (option('--only', '') === 'map') {
-      await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden }' });
+      // The map has a canvas of its own beside the one in the page; the pictures on the buttons are others.
+      const others = 'body *:not(:has(.map-canvas)):not(:has(.map-canvas) > canvas)';
+      await page.addStyleTag({ content: `${others} { visibility: hidden !important }` });
     }
     const finds = option('--find', '').split(',');
     for (const [i, find] of finds.entries()) {
@@ -120,6 +126,9 @@ try {
         day: i ? -1 : Number(option('--day', -1)),
         find,
         seconds: i ? 1 : Number(option('--seconds', 6)),
+        hours: option('--hour', '-1').split(',').map(Number),
+        lives: i ? 0 : Number(option('--lives', 0)),
+        still: has('--still'),
       });
       const file = resolve(OUT, `${option('--name', TOWN)}${finds.length > 1 ? `-${find}` : ''}-${size}.png`);
       if (find && !told.found) console.log(`nobody of the kind ${find} is there`);
@@ -174,7 +183,7 @@ function spotOf(find) {
 }
 
 /** Runs in the page: goes to the place, lets the town live, and says what is to be seen. */
-async function look({ at, zoom, day, find, seconds }) {
+async function look({ at, zoom, day, find, seconds, hours, lives, still }) {
   const app = window.__nileApp;
   const { session } = app.services;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -186,10 +195,18 @@ async function look({ at, zoom, day, find, seconds }) {
       if (session.command({ t: 'card', uid: card.uid, option }).ok) return;
     }
   };
+  const living = renderer.scene?.living ?? renderer.living;
+  // A shown day takes three minutes, and each company is at an hour of its own.
+  let [hour] = hours;
+  const hold = () => {
+    const town = hour >= 0 ? living?.life?.town : null;
+    for (const { clock } of town ? [...town.companies, ...town.beings] : []) clock.hour = hour;
+  };
   const until = async (test, most) => {
     const end = performance.now() + most;
     while (!test() && performance.now() < end) {
       answer();
+      hold();
       await wait(100);
     }
   };
@@ -198,26 +215,31 @@ async function look({ at, zoom, day, find, seconds }) {
     await until(() => session.state().day % 365 === day, 240_000);
     session.setSpeed?.(1);
   }
+  if (still) session.setSpeed?.(0);
   const { camera } = renderer;
   const lived = performance.now();
   await until(() => performance.now() - lived > seconds * 1000, seconds * 1000 + 100);
-  const living = renderer.scene?.living ?? renderer.living;
   let there = at;
   let found = 0;
+  // Without a graphics chip a picture takes a second, and in that time they would hardly get anywhere.
+  const goOn = (life, view) => {
+    hour = hours[hours.length - 1];
+    for (let k = 0; k < lives * 30; k++) {
+      hold();
+      life.update(session.state(), session.ctx?.() ?? app.ctx, view, 1 / 30);
+    }
+  };
   if (find && living?.life) {
     // Where most of them are, looking at the whole map once.
     const { map } = session.state();
     const { life } = living;
-    life.update(
-      session.state(),
-      session.ctx?.() ?? app.ctx,
-      { x0: 0, y0: 0, x1: map.w, y1: map.h, tile: 32 },
-      0,
-    );
-    const all = life.figures.slice(0, life.count).filter((f) => [f.body.set, f.body.name].includes(find));
-    const near = (a) => all.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 5).length;
-    const best = all.map((a) => [near(a), a.x, a.y]).sort((a, b) => b[0] - a[0])[0];
-    found = all.length;
+    const all = { x0: 0, y0: 0, x1: map.w, y1: map.h, tile: 32 };
+    goOn(life, all);
+    life.update(session.state(), session.ctx?.() ?? app.ctx, all, 0);
+    const those = life.figures.slice(0, life.count).filter((f) => [f.body.set, f.body.name].includes(find));
+    const near = (a) => those.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 5).length;
+    const best = those.map((a) => [near(a), a.x, a.y]).sort((a, b) => b[0] - a[0])[0];
+    found = those.length;
     if (best) there = [best[1], best[2]];
   }
   if (camera) {
@@ -226,6 +248,10 @@ async function look({ at, zoom, day, find, seconds }) {
   }
   await until(() => false, 1500);
   await until(() => renderer.stats.chunksPending === 0, 60_000);
+  if (!find && lives > 0 && living?.life) {
+    goOn(living.life, living.life.town.view);
+    await until(() => false, 1500);
+  }
   const { stats } = renderer;
   return { day: session.state().day, there, found, ms: Math.round(stats.meanMs), scene: stats.scene?.living };
 }
