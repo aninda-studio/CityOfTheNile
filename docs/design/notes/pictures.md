@@ -115,7 +115,10 @@ Which drawing, which look:
 - **What grows** is chosen in `src/render/scenery.ts`: the kind of a tree follows from the land as it was made and from a fixed scatter of the tiles, so that it
   is the same tree every time the town is opened. `src/render/scene/growth.ts` shows it and lets it sway.
 - **The fields are worked plot after plot** (`src/core/plots.ts`): narrow strips in blocks of about 11 by 11 tiles, small uneven patches in the two oldest
-  villages. The painter of the land draws an earth bank round each.
+  villages. The painter of the land draws an earth bank round each. The work goes from north to south with a ragged front, so that neighbours
+  differ and yet one part of the land is done before the next. Two other orders were tried in 18 whole games each and given up: by pure chance
+  the ways to the stores grew so long in mid-harvest that 6 to 9% less grain came in and mission 8 took a year longer; the plots near a store
+  first meant that what was sown first was not ripe where the reapers began, and three times as much grain spoilt in the field.
 - **What a field looks like** follows `docs/research/visual/land-plants.md`, "fields" and "flax" (second-checked): seed strewn by hand, so an even
   carpet and no rows; mud that is scratched and trodden, not turned into furrows; grain as high as a man's shoulder, which hides the bank behind
   it, shows its side towards the south and throws a shadow; thigh-high stubble that thins out in patches over about 85 days until the ground lies

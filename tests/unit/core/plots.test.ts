@@ -80,6 +80,31 @@ describe('the plots of the fields', () => {
     expect(new Set(all.map((s) => `${s.wide} by ${s.high}`)).size).toBeGreaterThan(6);
   });
 
+  it('are worked from north to south, but never in one straight line', () => {
+    for (const mission of ['m1', 'm5']) {
+      const plots = plotsOf(SIZE, mission);
+      const south = new Float64Array(plots.count);
+      const tiles = new Float64Array(plots.count);
+      plots.of.forEach((n, i) => {
+        south[n] = (south[n] as number) + Math.floor(i / SIZE.w);
+        tiles[n] = (tiles[n] as number) + 1;
+      });
+      const middle = south.map((sum, n) => sum / (tiles[n] as number));
+      // The plots in the order in which they are worked.
+      const turns = [...new Set([...plots.order].map((i) => plots.of[i] as number))];
+      for (const share of [0.25, 0.5, 0.75]) {
+        const at = Math.round(turns.length * share);
+        const done = turns.slice(0, at).map((n) => middle[n] as number);
+        const waiting = turns.slice(at).map((n) => middle[n] as number);
+        const overlap = Math.max(...done) - Math.min(...waiting);
+        // Some plot already worked lies well south of one that still waits ...
+        expect(overlap).toBeGreaterThan(12);
+        // ... but nobody carries grain from the far end of the valley while the near end stands ripe.
+        expect(overlap).toBeLessThan(24);
+      }
+    }
+  });
+
   it('stay the same for the same land', () => {
     expect(plotsOf({ ...SIZE }, 'm5')).toBe(plotsOf(SIZE, 'm8'));
     expect(plotsOf(SIZE, 'm1')).not.toBe(plotsOf(SIZE, 'm5'));

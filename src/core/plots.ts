@@ -28,6 +28,8 @@ const ACROSS = 0.78;
 /** The widths of strips, in tiles: 9 or 14 m. */
 const STRIP = 2;
 const WIDER = 0.3;
+/** How far, in tiles, chance puts a plot before or behind those beside it when the work goes over the land. */
+const RAGGED = 12;
 
 const SEED = 11;
 
@@ -87,7 +89,10 @@ class Surveyor implements Plots {
     this.count++;
   }
 
-  /** Neighbours do not all go to work on the same day: the plots take their turns by a fixed chance. */
+  /**
+   * The work goes over the land from north to south, but never in one straight line: neighbours do not all
+   * begin on the same day, and by a fixed chance one is ahead of the other.
+   */
   private sort(): void {
     const { of, order, w } = this;
     const box = new Int32Array(this.count * 4).fill(-1);
@@ -100,8 +105,11 @@ class Surveyor implements Plots {
       box[k + 3] = y;
     }
     const turns = Array.from({ length: this.count }, (_, n) => n);
-    const chance = turns.map((n) => hash01(SEED + 3, n));
-    turns.sort((a, b) => (chance[a] as number) - (chance[b] as number) || a - b);
+    const turn = turns.map((n) => {
+      const middle = ((box[n * 4 + 1] as number) + (box[n * 4 + 3] as number)) / 2;
+      return middle + (hash01(SEED + 3, n) - 0.5) * 2 * RAGGED;
+    });
+    turns.sort((a, b) => (turn[a] as number) - (turn[b] as number) || a - b);
     let at = 0;
     for (const n of turns) {
       const [x0, y0, x1, y1] = box.subarray(n * 4, n * 4 + 4) as unknown as [number, number, number, number];
