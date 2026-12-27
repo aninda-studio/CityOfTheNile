@@ -1,6 +1,6 @@
 # Society, kingship, administration, religion and daily life
 
-*Egypt research for Civilization of the Nile, document 6 of 8. Compiled on 23 December 2026. First draft: key facts were checked against the sources listed. An independent fact-check of 13 claims was made on 24 December 2026; its results are in the "Verification log" at the end, and [20] to [25] were opened for it. Numbers in square brackets refer to "Sources", which were opened for this document; [S1] to [S27] refer to "Standard references", used from memory. "(unverified)" marks a point not checked in this session; "not found" marks a gap. Ancient dates are approximate and follow the chronology of [S2]; other authorities differ by up to a few decades.*
+*Egypt research for Civilization of the Nile, document 6 of 8. Compiled on 23 December 2026. Fact-checked on 24 December 2026 (13 claims); on 27 December 2026 every line that still carried a mark of doubt was settled against an opened source, marked again with its reason, or removed (see "Verification log" at the end). Numbers in square brackets refer to "Sources", which were opened for this document; [S1] to [S27] refer to "Standard references", books known here at second hand. "(uncertain: …)" marks a point that no source we could open settles, with the reason; "not found" marks a gap. Ancient dates are approximate and follow the chronology of [S2]; other authorities differ by up to a few decades.*
 
 ## Summary
 
@@ -34,7 +34,7 @@
 | Vizier | *tjaty* | Head of administration and justice; from the 18th Dynasty usually two, for south and north |
 | High officials | Overseers of the treasury, granaries and works; army commander; "King's Son of Kush" (viceroy of Nubia) | Each ran a department with its own scribes and stores |
 | Nomarchs | "Great chief" of a *sepat* (nome) | Ran a province: taxes, canals, labour call-up, the local temple. The classic list has 42 nomes, 22 in Upper and 20 in Lower Egypt [S25]. Near-independent c. 2150–2000 BC; in the New Kingdom town mayors mattered more |
-| Priests | *hem-netjer* ("god's servant", senior); *wab* ("pure one", junior); lector priest, who read the ritual from the roll | Most were part-time. Staff were split into four phyles, each serving one lunar month in rotation, so three months a year [1]; the Old Kingdom had five [S6]. Off duty they were officials, scribes or craftsmen. On duty they bathed several times a day, shaved all body hair and wore no wool [1] |
+| Priests | *hem-netjer* ("god's servant", senior); *wab* ("pure one", junior); lector priest, who read the ritual from the roll | Most were part-time. Staff were split into four phyles, each serving one lunar month in rotation, so three months a year [1] [43]; the pyramid temples of the 5th Dynasty had five phyles in two halves each, so one month in ten [43]. Off duty they were officials, scribes or craftsmen. On duty they bathed several times a day, shaved all body hair and wore no wool [1] |
 | Scribes | *sesh* | The literate minority, perhaps 1% of the population in a much-cited estimate [S5], who filled every office |
 | Soldiers | | Called up as needed until c. 1550 BC, then a standing army with chariots; veterans were given plots; Nubian and Libyan troops served beside Egyptians |
 | Artisans | *hemu* | Attached to royal, temple or noble workshops and paid in rations |
@@ -78,12 +78,12 @@ Others include Merneith (1st Dynasty, probably a regent) and, much later, Cleopa
 
 | Topic | What the sources show |
 |---|---|
-| Local courts | The *kenbet* was a council of local notables (at Deir el-Medina the foremen, scribes and senior workmen) that heard disputes over debts, donkey hire, inheritance and theft. A "great kenbet" sat under the vizier, and capital cases went up to the vizier and king [S4] |
+| Local courts | The *kenbet* was a council of local notables (at Deir el-Medina the foremen, scribes and senior workmen) that heard disputes over debts, donkey hire, inheritance and theft. A "great kenbet" sat under the vizier, and capital cases went up to the vizier and king [S4] [49] |
 | Procedure | Parties, women included, spoke for themselves [13]. Courts used oaths, witnesses and written records |
-| The vizier | The "Duties of the Vizier", inscribed in the tomb of Rekhmire (vizier c. 1450–1420 BC), has him sit daily in his hall, receive reports on the treasury and the forts, order storerooms sealed and opened, hear petitioners in turn, appoint officials, send out land surveyors and receive news of the flood. A companion text has the king warn him that the office is bitter and that he must judge the man he knows like the man he does not [S9] [S3] |
+| The vizier | The "Duties of the Vizier", inscribed in the tomb of Rekhmire (vizier c. 1450–1420 BC), has him sit daily in his hall, receive reports on the treasury and the forts, order storerooms sealed and opened, hear petitioners in turn, appoint officials, send out land surveyors and receive news of the flood. A companion text has the king warn him that the office is bitter and that he must judge the man he knows like the man he does not [S9] [S3] [50] |
 | Petitions | Any subject could petition an official. In the tale of the Eloquent Peasant (c. 1850 BC) a man robbed by an official's dependant pleads nine times before he wins: an ideal of justice and a satire on slow officials [S3] |
 | Punishments | Restitution several times over; beating (often 100 blows); cutting off the nose and ears; forced labour at quarries or frontier forts; death, including impalement, for treason and robbing royal tombs [S4] |
-| Oracles | From the New Kingdom people put questions to a god's statue carried in procession: the bearers moved forward for yes and back for no. At Deir el-Medina the deified king Amenhotep I settled property disputes and named thieves in this way [S4] |
+| Oracles | From the New Kingdom people put questions to a god's statue carried in procession: the bearers moved forward for yes and back for no [49]. At Deir el-Medina the deified king Amenhotep I settled property disputes and named thieves in this way [S4] |
 
 ## 4. Administration
 
@@ -95,7 +95,7 @@ Others include Merneith (1st Dynasty, probably a regent) and, much later, Cleopa
 | House of Life (*per-ankh*) | A temple scriptorium (writing room) where religious, medical and astronomical texts were composed, copied and kept; not a general school or hospital | [S26] |
 | Cattle count | In the Old Kingdom a count of cattle and other wealth, usually every second year, used to assess tax; years of a reign were named after it | [S1] |
 | Household census | Lists from Lahun (c. 1800 BC) record each household's members; one grew from three people to nine | [8] |
-| Land survey | "Rope-stretchers" (the Greek term): scribes with knotted ropes measured fields and assessed the standing crop each year, since the flood blurred boundaries; the tomb of Menna (Theban Tomb 69, c. 1400 BC) shows a team measuring fields with a rope [25]. Herodotus derived geometry from this (2.109; passage not re-read) | Document 5 |
+| Land survey | "Rope-stretchers" (the Greek term): scribes with knotted ropes measured fields and assessed the standing crop each year, since the flood blurred boundaries; the tomb of Menna (Theban Tomb 69, c. 1400 BC) shows a team measuring fields with a rope [25], the surveyors who came to assess the year's taxes [52]. Herodotus thought that geometry began with such measuring and passed from Egypt to Greece (2.109) [28] | Document 5 |
 
 The same cord-stretching opened the building of every temple.
 
@@ -138,9 +138,9 @@ Most gods had a home town; gods were also merged (Amun-Ra) and grouped into loca
 | Festival | When | What happened |
 |---|---|---|
 | Wepet-Renpet, "opening of the year" | Day 1 of the first month of Akhet (flood), ideally at the dawn rising of Sirius. The five extra days before it, the birthdays of Osiris, Horus, Seth, Isis and Nephthys, were thought dangerous | Offerings to gods and the dead; gifts [S8] |
-| Opet (Thebes) | Second month of Akhet; first attested under Hatshepsut | The barques of Amun and his family went from Karnak to Luxor (about 3 km), at first out by land and back by river, and the king's divine power was renewed. Soldiers towed the boats, with singers and Nubian dancers; the public watched from the banks, and Amun gave oracles. It began on day 15 of that month and lasted 11 days under Thutmose III, and 24 days by the start of the reign of Ramesses III [2] [21]; the first draft also read 27 days for later in that reign in [2] (not re-checked) |
-| Osiris mysteries (Abydos) | Fourth month of Akhet in later calendars | A sacred drama: the "great procession" of Osiris's boat to his tomb, a mock battle with his enemies and a triumphant return. Pilgrims set up stelae beside the route. Source: the stela of Ikhernofret, c. 1850 BC [S3] |
-| Festival of Min | First month of Shemu (harvest) | At the start of the harvest season the god's image left the temple for the fields and the harvest was blessed; the festival lasted four days in the festival list of Ramesses III at Medinet Habu [24]. The statue was carried out on poles with a white bull; the king cut the first sheaf of emmer; birds were released to carry the news (these three details: unverified) |
+| Opet (Thebes) | Second month of Akhet; first attested under Hatshepsut | The barques of Amun and his family went from Karnak to Luxor (about 3 km), at first out by land and back by river, and the king's divine power was renewed. Soldiers towed the boats, with singers and Nubian dancers; the public watched from the banks, and Amun gave oracles. It began on day 15 of that month and lasted 11 days under Thutmose III, and 24 days by the start of the reign of Ramesses III, perhaps with three more by its end [2] [21] |
+| Osiris mysteries (Abydos) | Fourth month of Akhet in later calendars | A sacred drama: the "great procession" of Osiris's boat to his tomb, a mock battle with his enemies and a triumphant return. Pilgrims set up stelae beside the route. Source: the stela of Ikhernofret, c. 1850 BC [S3] [41] |
+| Festival of Min | First month of Shemu (harvest) | A feast of a single day, tied to the first day of the lunar month that opened the harvest season; the "four days" of our first draft came from [24] and are not in the temple's own calendar. At Medinet Habu, under Ramesses III, the god's statue is carried out on poles in full view of everyone, with a chest of growing lettuces behind it; the king marches ahead in the red crown, and a white bull before him. On a dais the king cuts a sheaf of emmer with a sickle and offers it to the god. At the end four birds are let fly to tell the gods of the four quarters that the king wears the double crown [26] [27] |
 | Beautiful Festival of the Valley (Thebes) | Second month of Shemu | Amun crossed the river to the royal memorial temples; families ate and drank through the night at the tomb chapels of their dead [S8] |
 | Bubastis | Late Period | Herodotus (c. 430 BC): boatloads of men and women with castanets and pipes, singing and clapping; women jeering at the towns they passed; more wine drunk than in the rest of the year; 700,000 people "according to the native reports", which is not credible as a count [3] |
 
@@ -160,10 +160,10 @@ A few sacred animals, such as the Apis bull of Memphis, were ancient. The mass b
 |---|---|
 | Before c. 3000 BC | Bodies dried naturally in sand pits, but wrappings treated with resin, gum and oil are already found in burials of the fifth to fourth millennium BC [5] |
 | Old Kingdom | Linen and plaster modelling; first removal of organs (c. 2600 BC) [S11] |
-| c. 1550–950 BC | Technical peak: brain drawn out through the nose; organs removed through a cut in the side, the heart left in place; about 40 days under dry natron (a natural soda salt); oils, resins and wrapping with amulets; some 70 days in all; organs in four canopic jars [S11] |
-| After c. 700 BC | Labelled jars from a workshop at Saqqara show recipes using resins imported from the Mediterranean and from tropical Asia or Africa [6] |
+| c. 1550–950 BC | Technical peak: brain drawn out through the nose; organs removed through a cut in the side, the heart left in place; about 40 days under dry natron (a natural soda salt); oils, resins and wrapping with amulets; some 70 days in all; organs in four canopic jars [S11]. The 40 days of drying, the 30 of oiling and wrapping and the total of 70 are confirmed [45] [46] |
+| 26th Dynasty, 664–525 BC | Labelled jars from a workshop at Saqqara show recipes using resins imported from the Mediterranean and from tropical Asia or Africa [6] [44] |
 
-Herodotus describes three grades by price (2.86–88; passage not re-read). Most people had none: Amarna's commoners lay in pit graves, wrapped in cloth and a mat, with few goods and no clear sign of embalming [7].
+Herodotus describes three grades by price (2.86–88) [28]. Most people had none: Amarna's commoners lay in pit graves, wrapped in cloth and a mat, with few goods and no clear sign of embalming [7].
 
 **Tombs by period and class** [S11]:
 
@@ -190,8 +190,8 @@ Brick houses stood on the flood plain and mostly lie under later towns, so the e
 
 | Site | What it was | Houses |
 |---|---|---|
-| Lahun ("Kahun"), c. 1875 BC | Planned, walled pyramid town of Senusret II, roughly 384 × 335 m [8] (another estimate: about 9.5 ha [9]); 3,000–9,000 people [9]. A wall divided rich from poor | Ten mansions of 2,520 m² with up to 70 rooms: a garden court with a pool, a columned reception room, bedrooms, workrooms and granaries. About 220 small houses of c. 120 m² in rows [8] [9]. Another account differs: seven mansions of about 2,700 m², medium houses of 100–168 m² and small houses of 50 m² or less, some of one room [20]. The counts and sizes are therefore uncertain, and the smallest homes were smaller than [8] suggests. The mansion granaries could feed far more than one household, so they were ration centres for dependants [S1] |
-| Deir el-Medina, c. 1500–1070 BC | Walled village of the royal tomb-builders at Thebes | About 68 terraced houses within a walled area of about 5,600 m² [23], averaging c. 70 m² (the average was not re-found; unverified), of four to five rooms [23]: a front room with a brick platform-shrine; a main room with a column, a bench and wall niches; back rooms; an open kitchen; a cellar; stairs to the roof. No well: water was carried up [S4] |
+| Lahun ("Kahun"), c. 1875 BC | Planned, walled pyramid town of Senusret II, roughly 384 × 335 m [8] (another estimate: about 9.5 ha [9]); 3,000–9,000 people [9]. A wall divided rich from poor | Ten mansions of 2,520 m² with up to 70 rooms: a garden court with a pool, a columned reception room, bedrooms, workrooms and granaries. About 220 small houses of c. 120 m² in rows [8] [9]. Another account differs: seven mansions of about 2,700 m², medium houses of 100–168 m² and small houses of 50 m² or less, some of one room [20]. The counts and sizes are therefore uncertain, and the smallest homes were smaller than [8] suggests. The mansion granaries could feed far more than one household, so they are often seen as ration centres for dependants [S1]: by Kemp's estimate, as quoted in [42], those of five mansions could have fed 5,000 to 9,000 people |
+| Deir el-Medina, c. 1500–1070 BC | Walled village of the royal tomb-builders at Thebes | About 68 terraced houses within a walled area of about 5,600 m² [29], averaging c. 70 m² of ground (uncertain: our arithmetic from about 4,900 m² of dwellings [30], because no opened source gives an average), of four to five rooms [23] [29]: a front room with a brick platform-shrine; a main room with a column, a bench and wall niches; back rooms; an open kitchen; a cellar; stairs to the roof. No well: water was carried up [S4] |
 | Amarna, c. 1347–1330 BC | Short-lived royal city | Officials chose plots and built villas in walled compounds; their dependants filled the gaps with small houses, so that each cluster was "almost a village". Wells stood in officials' compounds and in open spaces serving smaller houses; workshops sat among the houses [10]. A villa had a columned central hall, bedrooms, a bathroom, round granaries, a garden shrine and animal sheds [S14] |
 | Town houses | Thebes and other cities, from tomb paintings, models and later ruins | Two or three storeys on narrow plots: work rooms below, living rooms above, grain bins and cooking on the roof [S1] |
 
@@ -223,7 +223,7 @@ A Deir el-Medina workman drew 5.5 *khar* of grain a month (document 5). Not avai
 
 - **Healers.** The *swnw* (physician) served the palace, estates and work gangs, with ranks such as "chief of physicians" and specialists in eyes, teeth and the belly. A woman, Peseshet, is recorded in the Old Kingdom as "overseer of women physicians". Priests of Sekhmet and scorpion-charmers also healed; medicine and magic were not separate [S15]. One Deir el-Medina workman was excused work for "making remedies" [11].
 - **Common ailments**: schistosomiasis (a water-borne worm infection) and other parasites, eye infections, worn teeth and abscesses, arthritis and crushed spines from carrying loads, fractures, tuberculosis [S15].
-- **Life expectancy.** The best figures are Roman-period census returns: about 22 years at birth for women and at least 25 for men, yet a woman who reached 20 could expect about 29 more [12]. The low figure reflects deaths in infancy, not adults dying at 25. Comparable figures for earlier periods: not found. In Amarna's South Tombs Cemetery 37% of those excavated were aged 15 or under, and adults show low stature, damaged spines and worn joints; in its North Tombs Cemetery 96% of those whose age could be fixed died between 5 and 25 [7].
+- **Life expectancy.** The best figures are Roman-period census returns: about 22 years at birth for women and at least 25 for men, yet a woman who reached 20 could expect about 30 more [12]. The low figure reflects deaths in infancy, not adults dying at 25. Comparable figures for earlier periods: not found. In Amarna's South Tombs Cemetery 37% of those excavated were aged 15 or under, and adults show low stature, damaged spines and worn joints; in its North Tombs Cemetery 96% of those whose age could be fixed died between 5 and 25 [7].
 
 ### 6.5 Family
 
@@ -233,7 +233,7 @@ A Deir el-Medina workman drew 5.5 *khar* of grain a month (document 5). Not avai
 
 ### 6.6 Childhood, games and music
 
-- **Children** worked young, herding, gleaning and carrying; Amarna children of six or seven already show spines worn by loads (search result only; unverified). Toys included balls, tops and wooden animals with moving jaws [S27].
+- **Children** worked young, herding, gleaning and carrying. In Amarna's North Tombs Cemetery worn joints begin at six or seven, and about 16% of the young had crushed vertebrae, a sign of heavy loads, probably carried on the head [31]; the project reports arthritis in some children of six [32]. Those dead were probably a labour force, so they should not stand for every child. Toys included balls, tops and wooden animals with moving jaws [S27].
 - **Board games** [S17]:
 
 | Game | Date | Note |
@@ -244,7 +244,7 @@ A Deir el-Medina workman drew 5.5 *khar* of grain a month (document 5). Not avai
 | Twenty squares | From c. 1600 BC | Imported from the Near East |
 
 - **Sports** shown in tombs: wrestling, stick-fighting, swimming, rowing, ball games.
-- **Music.** Harps, flutes and clappers are Old Kingdom; the lyre, the long-necked lute, the double pipe (two reed pipes played together) and frame drums spread from western Asia in the second millennium BC. The *sistrum*, a sacred rattle, belonged to Hathor; trumpets to the army. No notation survives [S18].
+- **Music.** The flute and clappers are older than the kings; the harp is known from the 4th Dynasty and the double clarinet (two parallel reed pipes) from the 5th. The lyre came from the Near East in the Middle Kingdom and the long-necked lute at the start of the New Kingdom, which also brought the double oboe (two thin pipes held at an angle), the small round tambourine and the trumpet; a large frame drum already beats at an Old Kingdom jubilee. The *sistrum*, a sacred rattle, belonged to Hathor; trumpets mainly to the army. The Egyptians wrote down no music that we know of [47].
 
 ### 6.7 Learning
 
@@ -254,7 +254,7 @@ A Deir el-Medina workman drew 5.5 *khar* of grain a month (document 5). Not avai
 | Script | In use | Used for |
 |---|---|---|
 | Hieroglyphic | c. 3250 BC–AD 394 | Monuments and sacred texts; several hundred picture signs standing for sounds, words and categories |
-| Hieratic | From about the same beginning to about the 3rd century AD (end date from memory; unverified) | Everyday handwriting with brush and ink on papyrus and ostraca: black ink, red for headings and totals |
+| Hieratic | From about the same beginning to the 3rd century AD [33] | Everyday handwriting with brush and ink on papyrus and ostraca: black ink, red for headings and totals |
 | Demotic | From c. 650 BC | A faster business hand; too late for a Bronze Age setting |
 
 - **Numbers** were decimal, with signs for 1, 10, 100, 1,000, 10,000, 100,000 and 1,000,000 but no zero and no place value. Fractions were sums of unit fractions; multiplication was done by doubling. The Rhind Papyrus (c. 1550 BC, copying a text of c. 1800 BC) sets 84 problems of the kind an administrator met: sharing loaves, the strength of bread and beer, field areas, granary volumes and pyramid slopes. Its circle rule implies a value of pi of about 3.16 [S19].
@@ -263,12 +263,12 @@ A Deir el-Medina workman drew 5.5 *khar* of grain a month (document 5). Not avai
 ### 6.8 Literature and humour
 
 - **Genres** [S3]: teachings on right conduct (Ptahhotep, Amenemope); tales (Sinuhe, the Shipwrecked Sailor, Wenamun); laments on a world turned upside down; hymns; love songs; harpers' songs urging the listener to enjoy life.
-- **Humour.** The Satire of the Trades mocks every job except the scribe's [S3]. A satirical papyrus shows a lion and an antelope playing senet and a cat herding geese; sketches on ostraca show mice waited on by cats; tomb scenes caption workers' banter (unverified).
+- **Humour.** The Satire of the Trades mocks every job except the scribe's [S3]. A painted papyrus from Deir el-Medina shows a lion and a gazelle playing senet and a cat driving geese; sketches on ostraca show the same goose-herd, and cats waiting on a mouse; all are Ramesside [34]. On one in Chicago a cat and a mouse judge a small boy [35]. Tomb scenes give the workers' banter: "Are we to spend the whole day carrying wheat and white barley?" [36] [37].
 
 ### 6.9 Pets and crime
 
-- **Pets.** Dogs had names, with meanings such as "Brave One", "Reliable" and even "Useless" (unverified). Cats sit under their owners' chairs in New Kingdom tomb scenes (unverified). Herodotus says a household shaved its eyebrows when its cat died, and that cats were embalmed at Bubastis [3]; that is fifth-century BC evidence.
-- **Crime.** Village records show theft of tools, clothes and grain, false measures, assault, bribery and misuse of state labour; the foreman Paneb of Deir el-Medina was accused of most of these [S4]. Policing fell to the **Medjay**, originally a Nubian desert people serving as scouts; by the New Kingdom the word meant a desert patrolman of any origin [S4].
+- **Pets.** Dogs had names, and almost a hundred are recorded [40]. Under the chair of User, a noble of Thebes c. 1500 BC, sit "Strong One", "Trusty" and "He of the Underworld" [39] [40]; a King Intef of the 11th Dynasty had himself shown with five dogs, one with a Berber name that his stela translates [41]. Cats sit under their owners' chairs in New Kingdom tomb scenes [38]. Herodotus says a household shaved its eyebrows when its cat died, and that cats were embalmed at Bubastis [3]; that is fifth-century BC evidence.
+- **Crime.** Village records show theft of tools, clothes and grain, false measures, assault, bribery and misuse of state labour; the foreman Paneb of Deir el-Medina was accused of most of these [S4]. Policing fell to the **Medjay**, originally a Nubian desert people serving as scouts; by the New Kingdom the word meant a desert patrolman of any origin [S4] [44].
 
 ### 6.10 The year for two families
 
@@ -293,7 +293,7 @@ No sector-wide guidance written for game makers was found; this table draws on m
 | Mummies as monsters | They are dead people. UK museums are moving towards "mummified person" or "mummified remains", to stress humanity and step away from "supernatural monsters"; the change is debated [15] | Embalming as care for the dead; no walking mummies; no bodies as loot |
 | Aliens and lost super-races | Such claims deny Egyptians their own work, which workers' towns, tools, quarries and papyri document (documents 5 and 7) | Show the logistics |
 | "Slaves built the pyramids" | Rejected (document 5). But conscription was real, and Amarna's commoners bear the marks of heavy labour from youth [7] | Corvée with rations and rotation, shown plainly: neither whips nor a holiday camp |
-| One "race" | Egyptians grouped people by land and custom, not colour, and appearance varied along the Nile [S22] [S24]. Ancient DNA is still thin: 90 mummies from one site in Middle Egypt (New Kingdom to Roman) shared more ancestry with Near Easterners than modern Egyptians do [17]; one man of c. 2855–2570 BC had mostly North African Neolithic ancestry, with about 20% from the eastern Fertile Crescent [18]. Neither maps on to "black" or "white". Framing matters to Egyptians today: in 2023 a Dutch museum was barred from its Saqqara dig over an exhibition judged "Afrocentric" [19] | A range of brown skin tones in every class; no claims about "what colour they were"; modern Egyptians treated as heirs and stakeholders |
+| One "race" | Egyptians grouped people by land and custom, not colour, and appearance varied along the Nile [S22] [S24]. Ancient DNA is still thin: 90 mummies from one site in Middle Egypt (New Kingdom to Roman), only three of them read across the whole genome, shared more ancestry with Near Easterners than modern Egyptians do [17]; one man of c. 2855–2570 BC had mostly North African Neolithic ancestry, with about 20% from the eastern Fertile Crescent [18]. Neither maps on to "black" or "white". Framing matters to Egyptians today: in 2023 a Dutch museum was barred from its Saqqara dig over an exhibition judged "Afrocentric" [19], and the antiquities ministry objected to the casting of Cleopatra in a television series [51] | A range of brown skin tones in every class; no claims about "what colour they were"; modern Egyptians treated as heirs and stakeholders |
 | Nubians only as enemies or tribute-bearers | That is Egyptian propaganda, which cast Nubia as the "barbaric 'other'"; early excavators added "racial prejudice" of their own [16]. Kerma was a rival kingdom whose army raided Egypt; the two peoples traded, shared beliefs and intermarried; Nubian kings ruled Egypt as the 25th Dynasty [16] | Nubians as neighbours, traders, soldiers, police, officials, spouses, rivals and rulers; Kush as a peer power |
 | Women as queens and dancers only | Women held property and went to law in their own right, unlike Greek women [13], but rarely held office | Women as householders, landholders, litigants, traders, weavers, brewers and singers; female rulers on the historical model |
 | The "timeless, mystic East" | A Western stereotype [S23] | Change over time, paperwork, humour, ordinary worries |
@@ -307,7 +307,7 @@ Everything here is our design proposal, not history, unless a source is cited. N
 | Tier | Home | Basis | Footprint (ours) | Needs to hold the tier (ours) |
 |---|---|---|---|---|
 | 1 | Labourer's house, 2–3 rooms | Small houses at Lahun and Amarna [8] [10] | 1 tile | Water, bread, beer; a village shrine |
-| 2 | Artisan's terrace house, 4–5 rooms, cellar, roof stair | Deir el-Medina, c. 70 m² [S4] | 1 tile, in rows | + fish or vegetables, pottery, linen, oil; rations on time; rest days |
+| 2 | Artisan's terrace house, 4–5 rooms, cellar, roof stair | Deir el-Medina, c. 70 m² [29] [30] | 1 tile, in rows | + fish or vegetables, pottery, linen, oil; rations on time; rest days |
 | 3 | Scribe's or priest's house, two storeys | Lahun houses of c. 120 m² [8] | 2 tiles | + school, papyrus, furniture, a physician, a tomb plot |
 | 4 | Official's villa in a walled compound | Amarna [10] [S14] | 3 × 3 tiles | + meat, wine, fine linen, cosmetics, servants |
 | 5 | Mansion with granary court | Lahun: 2,520 m², up to 70 rooms [8] [9] | 5 × 5 tiles | + imported luxuries, musicians; a governing office |
@@ -365,7 +365,7 @@ Basis: the king's duty (section 2), the vizier's instructions (section 3), the w
 | Opening of the Year | Akhet month 1, day 1 | 1 day, after five "risky" days | Small all-round bonus |
 | Opet | Akhet month 2 | 11 to 27 days [2]; 3 to 9, growing with the temple | Large "gods" bonus; oracle available |
 | Osiris mysteries | Akhet month 4 | Several days; 3 | "Dead honoured" bonus before sowing |
-| Min | Shemu month 1 | Four days [24]; 1 | Opens the harvest; reaping 5% faster |
+| Min | Shemu month 1 | One day [26]; 1 | Opens the harvest; reaping 5% faster |
 | Festival of the Valley | Shemu month 2 | A night; 1 | "Dead honoured" bonus; needs a necropolis and beer; lamps on the west bank |
 | Sed | Year 30, then every third or fourth year [22] | A milestone | Needs a Sed court; +15 ma'at |
 
@@ -395,18 +395,18 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 - A widow rewriting her will against ungrateful children.
 - Kohl-rimmed eyes on everyone, labourers included.
 
-## Gaps and unverified points
+## Gaps and uncertain points
 
-- **Blocked sources.** The Wikipedia API refused requests (rate limit) and the UCL "Digital Egypt" site returned 403, so many well-established facts rest on standard references used from memory ([S1] to [S27]) and need a second check.
-- **Seen in search results only, not opened**: the Deir el-Medina figures (68 houses, c. 70 m², four to five rooms); arthritic spines in Amarna children aged six or seven; the Egyptian ministry's April 2023 objection to the casting of a Cleopatra docudrama; a medieval-style figure of 30–34 years for adults at one Middle Kingdom site.
-- **Unverified in the text**: three details of the Min festival (the bull, the sheaf, the birds), the satirical papyrus and ostraca, dog names, cats in tomb scenes. The Menna survey scene and the length of the Min festival were confirmed on 24 December 2026.
-- **Not found**: life expectancy for the Pharaonic period; the capacity of the Lahun mansion granaries (Kemp's calculation is recalled, not re-read); quantities of food issued at Opet; any museum-sector guidance written for games.
-- **Sources disagree**: Lahun's size (384 × 335 m is about 12.9 ha; [9] gives about 9.5 ha) and its houses (ten mansions of 2,520 m² and small houses of c. 120 m² in [8]; seven mansions of about 2,700 m² and small houses of 50 m² or less in [20]) (document 3, section 2.3, follows the second account and found no population figure in its own sources; cross-reference added on 24 December 2026); the date of the Deir el-Medina strike (c. 1156, 1158 or 1170 BC, by chronology); Opet under Ramesses III (24 or 27 days) [2]; year 40 of Ramesses II (c. 1250 BC in [11], c. 1240 BC on the chronology of [S2]).
+- **Books not opened.** The works [S1] to [S27] could not be opened, except [S6], which is now [43]. What rests on them alone is general knowledge of these books, not a checked passage. Several of their main points now have an opened source beside them: the courts, the vizier's duties, oracles, the priests' rota, the 40 and 70 days of embalming, music, the mystery play of Osiris.
+- **Uncertain: the size of the houses at Deir el-Medina.** About 70 m² each is our own division of 4,900 m² of dwellings [30] by 68 houses [29]; no opened source gives a measured average.
+- **Uncertain: how old children were when they began heavy work.** The skeletons that show it come from one unusual cemetery [31].
+- **Not found**: life expectancy for the Pharaonic period; quantities of food issued at Opet; any museum-sector guidance written for games.
+- **Sources disagree**: Lahun's size (384 × 335 m is about 12.9 ha; [9] gives about 9.5 ha) and its houses (ten mansions of 2,520 m² and small houses of c. 120 m² in [8]; seven mansions of about 2,700 m² and small houses of 50 m² or less in [20]) (document 3, section 2.3, follows the second account and found no population figure in its own sources; cross-reference added on 24 December 2026); the date of the Deir el-Medina strike (c. 1156, 1158 or 1170 BC, by chronology); Opet under Ramesses III (24 or 27 days) [2]; the festival of Min (one day in the calendar of Medinet Habu [26], four in [24], which we do not follow); year 40 of Ramesses II (c. 1250 BC in [11], c. 1240 BC on the chronology of [S2]).
 - **Time-sensitive**: the UK museum wording debate was reported in January 2023 and may have moved on; the later outcome of the Saqqara ban was not found; the Old Kingdom genome is one individual.
 
 ## Sources
 
-[1] to [19] were opened on 23 December 2026; [20] to [25] on 24 December 2026 for the fact-check, when [7] was also re-opened.
+[1] to [19] were opened on 23 December 2026; [20] to [25] on 24 December 2026 for the fact-check, when [7] was also re-opened; [26] to [52] on 27 December 2026, when [2], [6], [7], [12], [17] and [18] were read again. [20] to [25] are Wikipedia pages: a statement that rests on them alone still wants a better source. "Text of the scan" means the text that archive.org gives with its scan, which has reading errors.
 
 1. "Temple Personnel", *World Eras*, on Encyclopedia.com. https://www.encyclopedia.com/humanities/culture-magazines/temple-personnel
 2. J. C. Darnell, "Opet Festival", *UCLA Encyclopedia of Egyptology* (2010). https://escholarship.org/uc/item/4739r3fr
@@ -433,15 +433,44 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 23. Wikipedia, "Deir el-Medina". https://en.wikipedia.org/wiki/Deir_el-Medina
 24. Wikipedia, "Min (god)". https://en.wikipedia.org/wiki/Min_(god)
 25. Wikipedia, "Rope stretcher". https://en.wikipedia.org/wiki/Rope_stretcher
+26. W. J. Murnane, *United with Eternity: A Concise Guide to the Monuments of Medinet Habu* (Oriental Institute, Chicago, and American University in Cairo Press, 1980), the feast of Min, pp. 28 and 32–38. https://isac-assets.s3.amazonaws.com/isac-publications/united.pdf
+27. R. A. Parker, *The Calendars of Ancient Egypt*, Studies in Ancient Oriental Civilization 26 (Chicago, 1950), p. 39, § 203: the king cuts a sheaf at the feast of Min. https://isac-assets.s3.amazonaws.com/isac-publications/saoc26_0.pdf
+28. Herodotus, *Histories*, Book 2, translated by G. C. Macaulay (1890), 2.86–88 and 2.109. https://topostext.org/work/22
+29. J. Toivari-Viitala, "Deir el-Medina (Development)", *UCLA Encyclopedia of Egyptology* (2011), pp. 4–5. https://journalpub.escholarship.org/nelc_uee/article/4022/galley/2599/download
+30. T. G. Wilfong, "Menstrual Synchrony and the 'Place of Women' in Ancient Egypt", in *Gold of Praise*, Studies in Ancient Oriental Civilization 58 (Chicago, 1999), p. 428: the area of the village and of its dwellings, after Valbelle 1985. https://isac-assets.s3.amazonaws.com/isac-publications/saoc58.pdf
+31. G. R. Dabbs, "Bioarchaeology of the Non-elite North Tombs Cemetery at Amarna", *Bioarchaeology International* 3 (2019), doi:10.5744/bi.2019.1012 (abstract). https://journals.upress.ufl.edu/bioarchaeology/article/view/1065
+32. G. R. Dabbs, "Human remains", Amarna Project. https://www.amarnaproject.com/our-work/biological-remains/bioarchaeology/
+33. K. E. Bandy, "Hieratic", in C. Woods (editor), *Visible Language*, Oriental Institute Museum Publications 32 (Chicago, 2010), p. 160. https://isac-assets.s3.amazonaws.com/isac-publications/oimp32.pdf
+34. A. Ezzat, "Animals in Human Situations in Ancient Egyptian Ostraca and Papyri", *Arts* 10 (2021), no. 40, figures 1, 2, 4 and 8. https://www.mdpi.com/2076-0752/10/3/40
+35. E. Teeter, *Ancient Egypt: Treasures from the Collection of the Oriental Institute*, Oriental Institute Museum Publications 23 (Chicago, 2003), no. 27, p. 59: ostracon OIM 13951. https://isac-assets.s3.amazonaws.com/isac-publications/oimp23.pdf
+36. J. J. Tylor and F. Ll. Griffith, *The Tomb of Paheri at El Kab* (Egypt Exploration Fund, 1894), the captions to the harvest and the loading of the barges. Text of the scan. https://archive.org/details/ahnaselmedinehhe11navi
+37. A. Motte, study of the workers' speeches in Old Kingdom tombs (Brill, 2025), author's copy at the University of Liège (as read for docs/research/life/who-they-were.md, section 4). https://orbi.uliege.be
+38. *The Art of Ancient Egypt: A Resource for Educators* (Metropolitan Museum of Art), note on slide 29, a bronze cat. Text of the scan. https://archive.org/details/TheArtOfAncientEgypt
+39. "Name of 3,500-year-old Egyptian dog has been revealed", *The Art Newspaper*, 30 October 2026: a press report of C. Kaufman's article in the *Journal of Egyptian Archaeology* (2026), doi:10.1177/03075133261487455, which could not be opened. https://www.theartnewspaper.com/2026/10/30/name-of-3500-year-old-egyptian-dog-has-been-revealedand-it-has-a-unique-link-to-god-anubis
+40. E. A. Powell, "Pet Names", *Archaeology* (Archaeological Institute of America), January/February 2027: 97 recorded dog names. https://archaeology.org/issues/online/digs-discoveries/pet-names/
+41. J. H. Breasted, *Ancient Records of Egypt* I (Chicago, 1906), § 421 (the king's dogs) and §§ 661–670 (Ikhernofret). An old translation. Text of the scan. https://archive.org/details/ancientrecordsof01brea
+42. N. Moeller, "The Foundation and Purpose of the Settlement at Lahun during the Middle Kingdom: A New Evaluation", in *Essays for the Library of Seshat*, Studies in Ancient Oriental Civilization 70 (Chicago, 2017), pp. 190 and 198 with note 60. https://isac-assets.s3.amazonaws.com/isac-publications/saoc70.pdf
+43. A. M. Roth, *Egyptian Phyles in the Old Kingdom*, Studies in Ancient Oriental Civilization 48 (Chicago, 1991), pp. 3 and 78. This is [S6]. https://isac-assets.s3.amazonaws.com/isac-publications/saoc48.pdf
+44. E. Teeter and J. H. Johnson (editors), *The Life of Meresamun*, Oriental Institute Museum Publications 29 (Chicago, 2009), p. 13 (dates of the 26th Dynasty), p. 26 (temple singers served one month in four) and p. 46 (the Medjay). https://isac-assets.s3.amazonaws.com/isac-publications/oimp29.pdf
+45. S. Ikram, "Mummification", *UCLA Encyclopedia of Egyptology* (2010), p. 2. https://escholarship.org/uc/item/0gn7x3ff
+46. H. Hays, "Funerary Rituals (Pharaonic Period)", *UCLA Encyclopedia of Egyptology* (2010), p. 5. https://escholarship.org/uc/item/1r32g9zn
+47. S. Emerit, "Music and Musicians", *UCLA Encyclopedia of Egyptology* (2013), pp. 3–7. https://escholarship.org/uc/item/6x587846
+48. C. Bronk Ramsey and others, "Radiocarbon-based chronology for dynastic Egypt", *Science* 328 (2010), table 1, which sets the dates of [S2] beside its own. https://doi.org/10.1126/science.1189395
+49. S. Lippert, "Law Courts", *UCLA Encyclopedia of Egyptology* (2012), pp. 1, 4, 6 and 7. https://escholarship.org/uc/item/4136j3s7
+50. J. H. Breasted, *Ancient Records of Egypt* II (Chicago, 1906), §§ 665–711 (the appointment and the duties of the vizier). An old translation. Text of the scan. https://archive.org/details/ancientrecordsof02brea
+51. NBC News, report of 28 April 2023 on the statement of Egypt's Ministry of Tourism and Antiquities about a series on Cleopatra. https://www.nbcnews.com/news/world/queen-cleopatra-black-egypt-netflix-series-rcna81924
+52. E. Morris, "Mitanni Enslaved: Prisoners of War, Pride, and Productivity in a New Imperial Regime", in *Creativity and Innovation in the Reign of Hatshepsut*, Studies in Ancient Oriental Civilization 69 (Chicago, 2014), p. 365. https://isac-assets.s3.amazonaws.com/isac-publications/saoc69_0.pdf
 
-## Standard references (not re-read for this document)
+## Standard references (known at second hand)
+
+These books could not be opened, except S6. What is cited to them alone is general knowledge of the books, not a checked passage.
 
 - S1. B. J. Kemp, *Ancient Egypt: Anatomy of a Civilization*, 2nd edition (Routledge, 2006).
 - S2. I. Shaw (editor), *The Oxford History of Ancient Egypt* (Oxford University Press, 2000).
 - S3. M. Lichtheim, *Ancient Egyptian Literature*, 3 volumes (University of California Press, 1973–1980).
 - S4. A. G. McDowell, *Village Life in Ancient Egypt: Laundry Lists and Love Songs* (Oxford University Press, 1999).
 - S5. J. Baines and C. Eyre, "Four notes on literacy", *Göttinger Miszellen* 61 (1983).
-- S6. A. M. Roth, *Egyptian Phyles in the Old Kingdom* (Oriental Institute, Chicago, 1991).
+- S6. A. M. Roth, *Egyptian Phyles in the Old Kingdom* (Oriental Institute, Chicago, 1991). Opened on 27 December 2026: see [43].
 - S7. R. J. Leprohon, *The Great Name: Ancient Egyptian Royal Titulary* (SBL Press, 2013).
 - S8. E. Teeter, *Religion and Ritual in Ancient Egypt* (Cambridge University Press, 2011).
 - S9. G. P. F. van den Boorn, *The Duties of the Vizier* (Kegan Paul International, 1988).
@@ -466,24 +495,53 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 
 ## Verification log
 
-Method: on 24 December 2026, 13 claims were re-checked with ten web requests, first those the game rests on (the Lahun houses behind the housing tiers and the Faiyum mission, the festival dates and lengths, the Deir el-Medina week and strike), then the points the first draft marked "(unverified)". "Corrected" means the text above was changed.
+Method: on 24 December 2026, 13 claims were re-checked with ten web requests, first those the game rests on (the Lahun houses behind the housing tiers and the Faiyum mission, the festival dates and lengths, the Deir el-Medina week and strike), then the points the first draft marked "(unverified)". "Corrected" means the text above was changed. This table and the paragraph after it keep the state of 24 December; the last table shows what became of each open point.
 
 | Claim | Verdict | Source checked |
 |---|---|---|
 | Lahun: ten mansions of 2,520 m², about 220 small houses of c. 120 m², a spread of about 20 to 1 | Corrected: a second account gives seven mansions of about 2,700 m² and small houses of 50 m² or less, a spread of about 50 to 1. Both are now shown | [20] |
 | Lahun was a planned town founded by Senusret II, divided by an inner wall | Confirmed | [20] |
 | Sed festival: year 30, then "about every three years" | Corrected: every three to four years | [22] |
-| Opet: second month of Akhet; 11 days under Thutmose III, 24 under Ramesses III; shown under Hatshepsut | Confirmed; the 27 days were not re-checked | [21] |
-| Deir el-Medina: about 68 houses of four to five rooms; an eight-day week with two days of rest | Confirmed. The average of c. 70 m² was not re-found (the page gives 5,600 m² for the whole village) | [23] |
+| Opet: second month of Akhet; 11 days under Thutmose III, 24 under Ramesses III; shown under Hatshepsut | Confirmed; the 27 days were not re-checked (settled on 27 December 2026, see below) | [21] |
+| Deir el-Medina: about 68 houses of four to five rooms; an eight-day week with two days of rest | Confirmed. The average of c. 70 m² was not re-found (the page gives 5,600 m² for the whole village; settled on 27 December 2026, see below) | [23] |
 | The strike of "c. 1156 BC" | Uncertain as a date only: c. 1158 BC in document 5, c. 1170 BC in [23]. The event, in year 29 of Ramesses III, is not in doubt; a note was added | [23]; document 5 |
 | Amarna cemeteries: 37% aged 15 or under; nearly all in a second cemetery died between 5 and 25; no clear embalming; eye-paint sets; low stature and damaged spines | Confirmed; the wording was made exact (the North Tombs Cemetery, 96%) | [7] |
-| Festival of Min | Partly confirmed: the god's image goes out to the fields at the start of harvest, and the festival lasted four days. The white bull, the first sheaf and the birds stay "(unverified)" | [24] |
+| Festival of Min | Partly confirmed: the god's image goes out to the fields at the start of harvest, and the festival lasted four days. The white bull, the first sheaf and the birds stay "(unverified)". On 27 December 2026 the three details were confirmed and the four days corrected to one, see below | [24] |
 | The tomb of Menna shows fields measured with a rope | Confirmed; "(unverified)" removed | [25] |
-| Hieratic was used over "the same span" as hieroglyphs | Corrected: softened, since hieratic went out of use earlier (end date from memory; unverified) | None opened |
+| Hieratic was used over "the same span" as hieroglyphs | Corrected: softened, since hieratic went out of use earlier (end date from memory; unverified). The end date was confirmed on 27 December 2026, see below | None opened |
 | More than a third of an artisan's year was free | Confirmed for the reign of Merneptah; added beside the proposal in 8.4 | [23] |
-| Dog names such as "Brave One" and "Useless" | Uncertain: the page tried only redirected and the request limit was reached; stays "(unverified)" | Not checked |
-| The satirical papyrus with a lion and an antelope at senet | Uncertain: the page tried was not found; stays "(unverified)" | Not checked |
+| Dog names such as "Brave One" and "Useless" | Uncertain: the page tried only redirected and the request limit was reached; stays "(unverified)" (settled on 27 December 2026, see below) | Not checked |
+| The satirical papyrus with a lion and an antelope at senet | Uncertain: the page tried was not found; stays "(unverified)" (settled on 27 December 2026, see below) | Not checked |
 
-Not re-checked for want of requests: the priests' rota of one month in four [1], the 70 days of embalming, the Roman-period life tables [12], the ancient DNA studies [17] [18] and the Saqqara workshop of [6], which we recall as dated 664–525 BC and not "after c. 700 BC" (unverified). In 6.6 the "double pipe" that arrived in the second millennium BC is, from memory of [S18], the double oboe; a double clarinet with parallel pipes is already Old Kingdom (unverified).
+Not re-checked for want of requests: the priests' rota of one month in four [1], the 70 days of embalming, the Roman-period life tables [12], the ancient DNA studies [17] [18] and the Saqqara workshop of [6], which we recall as dated 664–525 BC and not "after c. 700 BC" (unverified). In 6.6 the "double pipe" that arrived in the second millennium BC is, from memory of [S18], the double oboe; a double clarinet with parallel pipes is already Old Kingdom (unverified). *All of these were checked on 27 December 2026, see below.*
 
-**For the designer's rulings.** The Faiyum mission is set "under Senusret II, c. 1880 BC". On the chronology this document follows [S2], Senusret II reigned c. 1877–1870 BC (from memory; unverified), so c. 1875 BC, as in 6.1, is the safer date; other chronologies put his reign earlier and allow c. 1880 BC. The name Hetep-Senusret for the town rests on [9]; [20] gives only the older place name behind "Lahun", meaning "mouth of the canal".
+**For the designer's rulings.** The Faiyum mission is set "under Senusret II, c. 1880 BC". On the chronology this document follows [S2], Senusret II reigned c. 1877–1870 BC (confirmed on 27 December 2026 from the table of reigns in [48]), so c. 1875 BC, as in 6.1, is the safer date; other chronologies put his reign earlier and allow c. 1880 BC. (The ruling has since been changed to c. 1875 BC.) The name Hetep-Senusret for the town rests on [9] and [42], which gives it to the larger, eastern part, under a mayor; the western part, tied to the king's cult, was Sekhem-Senusret; [20] gives only the older place name behind "Lahun", meaning "mouth of the canal".
+
+**Second check of the marked lines, 27 December 2026.** A research agent took every line that carried a mark of doubt and looked for the point in works that could be opened: museum and university publications, peer-reviewed papers and ancient texts in translation. "Confirmed" means that the opened source says so; "corrected" that the document now says something else.
+
+| Point | Result | Source |
+|---|---|---|
+| Herodotus on land measuring and geometry (2.109) | Confirmed | [28] |
+| Opet: 11 days, then 24, then 27 | Confirmed; the 27 days are "perhaps" in the source | [2] |
+| Festival of Min: poles, white bull, sheaf, birds | Confirmed for Medinet Habu | [26] [27] |
+| Festival of Min: four days | Corrected: one day in the temple's calendar | [26] |
+| Herodotus on three grades of embalming (2.86–88) | Confirmed | [28] |
+| Deir el-Medina: 68 houses, 5,600 m², the plan of a house | Confirmed | [29] |
+| Deir el-Medina: c. 70 m² a house | Uncertain: our arithmetic from two opened figures | [29] [30] |
+| Amarna children of six or seven with spines worn by loads | Corrected: worn joints from six or seven; crushed vertebrae in about 16% of the young, no ages given | [31] [32] |
+| Hieratic until the 3rd century AD | Confirmed | [33] |
+| The satirical papyrus and the ostraca | Corrected: a gazelle, not an antelope; the rest confirmed | [34] [35] |
+| Workers' banter in tomb captions | Confirmed, with an example | [36] [37] |
+| Dog names "Brave One", "Reliable", "Useless" | Corrected: "Strong One", "Trusty" and others; "Useless" removed, found only on popular websites | [39] [40] [41] |
+| Cats under chairs | Confirmed for the New Kingdom | [38] |
+| Capacity of the granaries at Lahun | Confirmed at second hand: five mansions, 5,000 to 9,000 people | [42] |
+| Facts resting on [S1] to [S27] | Uncertain where nothing else is cited: the books could not be opened. Confirmed for the courts, the vizier, oracles, the priests' rota, embalming and the Osiris play | [41] [43] [45] [46] [49] [50] |
+| Priests serve one month in four | Confirmed; in the 5th Dynasty one month in ten | [43] [44] |
+| Embalming takes 70 days | Confirmed: 40 days of drying and 30 of oiling and wrapping | [45] [46] |
+| Roman-period life expectancy | Confirmed; the years left at 20 corrected from 29 to about 30 | [12] |
+| The two DNA studies | Confirmed; only three of the 90 mummies were read genome-wide | [17] [18] |
+| The Saqqara workshop "after c. 700 BC" | Corrected: 26th Dynasty, 664–525 BC | [6] [44] |
+| The double pipe, frame drums, harps and flutes | Corrected: the double clarinet and the large frame drum are Old Kingdom, the double oboe New Kingdom, the flute older than the kings | [47] |
+| Senusret II c. 1877–1870 BC; the name Hetep-Senusret | Confirmed | [48]; [42] |
+| Egypt's objection to the casting of Cleopatra, April 2023 | Confirmed; now in section 7 | [51] |
+| Adults of one Middle Kingdom site dying at 30–34 | Removed: no source opened, and the text never used it | None |
