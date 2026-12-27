@@ -38,12 +38,12 @@ export interface Watched {
   at(hour: number, seconds?: number): void;
 }
 
-/** One company of a sort, whatever the table of who is met when says, and a man. */
-export function watch(sort: CompanyKind, town: TownName, day?: number): Watched {
+/** One company of a sort, whatever the table of who is met when says, and a man; the town is opened at that hour. */
+export function watch(sort: CompanyKind, town: TownName, day?: number, hour?: number): Watched {
   const t = openTown(town);
   // Only the season is asked for; water and corn stay as they were saved.
   if (day !== undefined) t.state.day += day - (t.state.day % 365);
-  const life = lifeOf([{ ...sort, sites: () => [1] }, STRANGER]);
+  const life = lifeOf([{ ...sort, sites: () => [1] }, STRANGER], hour);
   life.update(t.state, t.ctx, wholeMap(t.state), 0);
   const { companies, beings } = life.town;
   const company = companies.find((c) => c.sort.name === sort.name) as Company;

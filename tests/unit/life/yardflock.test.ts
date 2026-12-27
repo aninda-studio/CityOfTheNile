@@ -30,6 +30,13 @@ function findFlock(name: TownName, sort: string, day: number, fits: (f: YardFloc
   throw new Error(`no ${sort} in ${name}`);
 }
 
+/** Tiles from the door of its home to a place. */
+function fromDoor(w: ReturnType<typeof flocksOf>, f: YardFlock, at: { x: number; y: number }): number {
+  if (!f.building) return 0;
+  const { outX, outY } = w.town.places.door(f.building);
+  return Math.hypot(at.x - outX, at.y - outY);
+}
+
 const young = (f: YardFlock): Being[] =>
   f.members.filter((m) => m.role === 'young').sort((a, b) => a.n - b.n);
 const grown = (f: YardFlock): Being[] => f.members.filter((m) => m.role === 'grown' && !m.leaving);
@@ -110,12 +117,26 @@ describe('who keeps geese, cranes and pigs', () => {
 });
 
 describe('a day of geese', () => {
+  /** A flock of some size that has a way to go this morning, just before the first of them is out of the door. */
+  function settingOut() {
+    for (let seed = 1; seed < 40; seed++) {
+      const w = flocksOf('m8', { day: DECEMBER, seed, hour: 5 });
+      const flocks = w.of('geese').filter((f) => grown(f).length >= 7);
+      if (flocks.length === 0) continue;
+      w.at(5, 5);
+      for (const f of flocks) expect(f.members.every((m) => m.hidden)).toBe(true);
+      w.at(6.5, 0.5);
+      const goesFar = (f: YardFlock): boolean =>
+        f.stage === 'feed' && f.place !== null && fromDoor(w, f, f.place) >= 6;
+      const flock = flocks.find(goesFar);
+      if (flock) return { ...w, flock };
+    }
+    throw new Error('no flock goes far');
+  }
+
   it('they come out one by one, go in file, and the man goes behind the last', () => {
-    const w = findFlock('m8', 'geese', DECEMBER, (f) => grown(f).length >= 7);
+    const w = settingOut();
     const { flock } = w;
-    w.at(5, 60);
-    expect(flock.members.every((m) => m.hidden)).toBe(true);
-    w.at(6.5, 0);
     let out = 0;
     let most = 0;
     /** Seconds in which they were on their way, and in which nearly all kept near another. */

@@ -34,6 +34,8 @@ export interface LifeParts {
   companies?: readonly CompanyKind[];
   /** The town's fabric (fabric.ts), so that nobody walks through what the scene draws there. The same pieces, please. */
   fabric?: FabricOf;
+  /** The hour at which it is for everybody when the town is opened. Not given: each company at an hour of its own. */
+  hour?: number;
 }
 
 /** The living town, with the engine behind it open to look at: for the diary, for tests and for the scene's clock. */
@@ -49,7 +51,8 @@ export class TownLife implements Life {
   private readonly beasts = new Int32Array(RANKS);
 
   constructor(parts: LifeParts = {}) {
-    this.town = new Town(parts.ids ?? new Ids(), parts.companies ?? COMPANIES, parts.fabric ?? null);
+    const { ids = new Ids(), companies = COMPANIES, fabric = null, hour = null } = parts;
+    this.town = new Town(ids, companies, fabric, hour);
   }
 
   get traces(): readonly Trace[] {

@@ -47,6 +47,7 @@ const DRY = 'person';
 
 /** Those that no dog lets come near. */
 const WILD: ReadonlySet<string> = new Set(['jackal', 'fox', 'hyena', 'junglecat', 'mongoose', 'hare']);
+const isWild = (m: Being): boolean => WILD.has(m.kind.name);
 const SMELLS = 6.5;
 /** One that lies flat is smelt only from so near. */
 const SMELLS_FLAT = 1.2;
@@ -404,10 +405,10 @@ export class Dogs extends Company {
     if (!home) return null;
     // Asleep it needs one that comes very near.
     const reach = me.actName === 'sleep' ? SMELLS * 0.55 : SMELLS;
-    const n = town.crowd.around(me.x, me.y, reach, NEAR, NEAR.length);
+    const n = town.crowd.around(me.x, me.y, reach, NEAR, NEAR.length, isWild);
     for (let k = 0; k < n; k++) {
       const beast = NEAR[k];
-      if (!WILD.has(beast.kind.name) || beast.actName === 'under' || beast.leaving) continue;
+      if (beast.actName === 'under' || beast.leaving) continue;
       if (town.seconds - (this.known.get(beast) ?? -99) < LETS_BE) continue;
       if (Math.hypot(beast.x - home.x, beast.y - home.y) > GUARDS) continue;
       if (me.distanceTo(beast.x, beast.y) < (beast.actName === 'crouch' ? SMELLS_FLAT : reach)) return beast;
@@ -444,7 +445,7 @@ export class Dogs extends Company {
     return false;
   }
 
-  /** Runs at it, stands and barks, runs again, until it is gone or too far off. */
+  /** Runs at it, stands and barks, runs again, until it is gone or too far off. From behind a wall it only barks. */
   private *seesOff(me: Being, beast: Being): Row {
     const { town } = this;
     const { dice } = me;
@@ -454,13 +455,10 @@ export class Dogs extends Company {
     for (let k = 0; k < 4 && !gone(); k++) {
       const far = me.distanceTo(beast.x, beast.y);
       if (far > SMELLS * 1.6 || Math.hypot(beast.x - x, beast.y - y) > GUARDS) break;
-      if (far > 2) {
-        const part = 1 - 1.5 / far;
-        const to = { x: me.x + (beast.x - me.x) * part, y: me.y + (beast.y - me.y) * part };
-        if (!town.ways.open(me.kind.walker, to.x, to.y)) break;
-        yield go(to, 'bark', { pace: 4.5, near: 0.3 });
-        if (!me.arrived) break;
-      }
+      const part = 1 - 1.5 / far;
+      const to = { x: me.x + (beast.x - me.x) * part, y: me.y + (beast.y - me.y) * part };
+      const straight = far > 2 && town.ways.line(me.kind.walker, me.x, me.y, to.x, to.y, far * 40);
+      if (straight) yield go(to, 'bark', { pace: 4.5, near: 0.3 });
       town.frighten(beast, me, me.distanceTo(beast.x, beast.y) < 3 ? Alarm.Flee : Alarm.Go);
       this.knows(beast);
       this.bark = { at: town.seconds, loud: 1, x: me.x, y: me.y };
@@ -526,7 +524,7 @@ export class Dogs extends Company {
   }
 }
 
-const NEAR: Being[] = new Array(48);
+const NEAR: Being[] = new Array(16);
 
 function* sniffsAt(me: Being, other: Being, seconds: number): Row {
   yield stay('sniff', seconds, 'meet', { face: towards(me, other) });

@@ -34,8 +34,8 @@ export const wholeMap = (s: GameState): LifeView => ({ x0: 0, y0: 0, x1: s.map.w
 export const NOTHING: LifeView = { x0: -90, y0: -90, x1: -80, y1: -80, tile: 40 };
 
 /** A life with bodies that have no shapes, for the given sorts of company or all. */
-export const lifeOf = (companies?: readonly CompanyKind[]): TownLife =>
-  new TownLife(companies ? { ids: standIns(), companies } : { ids: standIns() });
+export const lifeOf = (companies?: readonly CompanyKind[], hour?: number): TownLife =>
+  new TownLife({ ids: standIns(), companies, hour });
 
 /** Sets a finished, staffed building on the map without asking the rules. */
 export function setBuilding(

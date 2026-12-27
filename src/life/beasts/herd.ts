@@ -31,12 +31,12 @@ import {
   type Before,
   type Food,
   GREEN,
-  grows,
   hasABite,
   inFile,
   nextBite,
   SCRUB,
   setsOut,
+  shareWith,
   towards,
 } from './common';
 import { type Births, from } from './presence';
@@ -339,13 +339,7 @@ export class Herd extends Company {
 
   /** The share of the ground about a point on which something grows for them. */
   private green(at: Spot, food: Food): number {
-    const N = 24;
-    let n = 0;
-    for (let k = 0; k < N; k++) {
-      const r = SCATTER * Math.sqrt((k + 0.5) / N);
-      if (grows(this.town, food, at.x + Math.cos(k * 2.4) * r, at.y + Math.sin(k * 2.4) * r)) n++;
-    }
-    return n / N;
+    return shareWith(this.town, food, at, SCATTER);
   }
 
   private gate(): Door {
@@ -912,7 +906,7 @@ export class Herd extends Company {
         yield stay('lie', dice.between(8, 20), 'lie', { until: parted });
       else if (roll < 0.88 - eats) yield* this.skipping(me, mother, same);
       else if (roll < 0.88) {
-        const nibbles = hasABite(me, this.town, GREEN);
+        const nibbles = this.fed || hasABite(me, this.town, GREEN);
         yield stay(nibbles ? 'graze' : 'stand', dice.between(4, 9), nibbles ? 'graze' : 'mother', {
           until: parted,
         });

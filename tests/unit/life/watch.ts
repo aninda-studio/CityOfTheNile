@@ -323,7 +323,7 @@ export class Checks {
       this.tell('jumping', me, `${moved.toFixed(2)} tiles at once`);
     let turned = Math.abs(me.heading - was.heading) % (Math.PI * 2);
     if (turned > Math.PI) turned = Math.PI * 2 - turned;
-    if (!me.air && watched && turned > kind.turn * 1.25 * dt + 0.02)
+    if (!me.air && watched && me.seen && turned > kind.turn * 1.25 * dt + 0.02)
       this.tell('spinning', me, `${turned.toFixed(2)} at once`);
     // Whoever is borne along goes as its bearer goes, and where that one may go; and in a leap there is no ground.
     if (me.air || me.bearer || !me.seen || me.step?.do === 'leap') return;

@@ -60,6 +60,24 @@ export const hasABite = (me: Being, town: Town, food: Food): boolean =>
     me.y + Math.sin(me.heading) * me.length * 0.5,
   );
 
+/** Points at which `shareWith` looks at the ground. */
+const LOOKS = 24;
+
+/** The share of the ground round a point on which something of it grows. */
+export function shareWith(
+  town: Town,
+  food: Food,
+  at: { readonly x: number; readonly y: number },
+  radius: number,
+): number {
+  let n = 0;
+  for (let k = 0; k < LOOKS; k++) {
+    const r = radius * Math.sqrt((k + 0.5) / LOOKS);
+    if (grows(town, food, at.x + Math.cos(k * 2.4) * r, at.y + Math.sin(k * 2.4) * r)) n++;
+  }
+  return n / LOOKS;
+}
+
 /** The next mouthful lies a little before it, rarely behind; and only where there is something to eat. */
 export function nextBite(
   me: Being,

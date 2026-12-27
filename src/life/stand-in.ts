@@ -105,6 +105,20 @@ function set(rigs: Record<string, RigEntry>, models: Record<string, ModelEntry>)
 
 const grown = (tall: number): ModelEntry => model('adult', [0.09, 0.13, tall]);
 
+/** Those that go close to the ground: they lie and are off again, without getting up first. */
+const LOW: ReadonlySet<string> = new Set([
+  'crocodile',
+  'monitor',
+  'lizard',
+  'turtle',
+  'cobra',
+  'striped',
+  'mongoose',
+  'hedgehog',
+  'rat',
+  'mouse',
+]);
+
 /** A body for every kind that has none of its own here, as long and as broad as its kind is told to be. */
 function forKinds(have: Record<string, ModelEntry>, kinds: readonly Kind[]): Record<string, ModelEntry> {
   const all = { ...have };
@@ -114,7 +128,7 @@ function forKinds(have: Record<string, ModelEntry>, kinds: readonly Kind[]): Rec
     if (kind.flight) {
       all[name] ??= model('bird', [length, breadth, length * 0.9]);
       all[`${name}-wing`] ??= model('bird-wing', [length, length * 2.2, breadth]);
-    } else all[name] ??= model('small', [length, breadth, length * 0.6]);
+    } else all[name] ??= model(LOW.has(kind.name) ? 'low' : 'small', [length, breadth, length * 0.6]);
   }
   return all;
 }
@@ -150,6 +164,7 @@ export function standInList(): LiveList {
         {
           cattle,
           small: rig(SMALL_MOVES, [...BEAST_STAYS, ...WILD_STAYS], ['down', 'up', 'leap']),
+          low: rig(SMALL_MOVES, [...BEAST_STAYS, ...WILD_STAYS], ['leap']),
           bird: rig({ walk: 0.08, run: 0.14, hop: 0.05 }, BIRD_STAYS),
           'bird-wing': rig({}, ['fly', 'glide', 'soar', 'hover', 'dive'], ['rise', 'land']),
         },

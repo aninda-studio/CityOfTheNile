@@ -13,12 +13,12 @@ const MARCH = 262;
 const MAY = 320;
 const SEPTEMBER = 80;
 
-/** A town with eight pastures, and the first herd of cattle in it, or the first flock. */
+/** A town with eight pastures, opened before the day begins, and the first herd of cattle in it, or the first flock. */
 function herdOf(name: TownName, cattle: boolean, day: number) {
   const t = openTown(name);
   t.state.day += day - (t.state.day % 365);
   addHerds(t, 8);
-  const life = lifeOf([HERDS]);
+  const life = lifeOf([HERDS], 4);
   const look = (dt: number): void => life.update(t.state, t.ctx, wholeMap(t.state), dt);
   look(0);
   const herds = life.town.companies.filter((c): c is Herd => c instanceof Herd);

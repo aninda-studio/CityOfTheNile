@@ -20,12 +20,12 @@ const ALWAYS: CompanyKind = {
     town.companies.filter((c) => c instanceof Herd && c.ofCattle && c.members.length > 3).map((c) => c.site),
 };
 
-/** A town with herds and egrets, and one herd of cattle with the egrets that belong to it. */
+/** A town with herds and egrets, opened before the day begins, and one herd of cattle with the egrets that belong to it. */
 function egretsOf(name: TownName, day: number, pastures = 6) {
   const t = openTown(name);
   t.state.day += day - (t.state.day % 365);
   addHerds(t, pastures);
-  const life = lifeOf([HERDS, ALWAYS]);
+  const life = lifeOf([HERDS, ALWAYS], 4);
   const look = (dt: number): void => life.update(t.state, t.ctx, wholeMap(t.state), dt);
   look(0);
   const flocks = life.town.companies.filter((c): c is Egrets => c instanceof Egrets);
@@ -131,14 +131,21 @@ describe('cattle egrets', () => {
   it('come after the herd when it has gone to other ground', () => {
     const w = egretsOf('m5', JANUARY);
     w.settles(8);
-    const first = w.herd.turn;
-    const before = { ...w.herd.place };
-    w.settles(11.8);
-    expect(w.herd.turn).toBeGreaterThan(first);
-    expect(w.herd.place).not.toEqual(before);
-    let near = 0;
-    for (const me of w.egrets) if (w.off(me) < 2.5) near++;
-    expect(near).toBeGreaterThanOrEqual(w.egrets.length * 0.7);
+    const before = w.herds.map((h) => ({ x: h.place?.x ?? 0, y: h.place?.y ?? 0 }));
+    // Towards noon every herd that has water in reach goes to it, one of them twenty tiles.
+    w.at(11.8, 120);
+    let went = 0;
+    for (const flock of w.flocks) {
+      const k = w.herds.findIndex((h) => h.site === flock.site);
+      const [herd, was] = [w.herds[k] as Herd, before[k] as { x: number; y: number }];
+      if (Math.hypot((herd.place?.x ?? 0) - was.x, (herd.place?.y ?? 0) - was.y) < 4) continue;
+      went++;
+      expect(herd.settled).toBe(true);
+      const cattle = herd.members.filter((m) => ['cow', 'ox', 'calf'].includes(m.role));
+      const company = flock.members.filter((me) => cattle.some((m) => me.distanceTo(m.x, m.y) < 2.5));
+      expect(company.length).toBeGreaterThanOrEqual(flock.members.length * 0.7);
+    }
+    expect(went).toBeGreaterThanOrEqual(2);
   });
 
   it('sleep in the trees when the herd is in its pen', () => {

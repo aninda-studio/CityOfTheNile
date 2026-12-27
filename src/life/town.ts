@@ -144,6 +144,8 @@ export class Town implements Ground {
     private readonly sorts: readonly CompanyKind[],
     /** What stands on the free ground of the town (fabric.ts), if somebody wants it known. */
     private readonly fabric: FabricOf | null = null,
+    /** At which hour it is for everybody at the start, if not for each company at an hour of its own. */
+    readonly opensAt: number | null = null,
   ) {}
 
   // ---------------------------------------------------------------- what companies ask of the town
@@ -1129,7 +1131,7 @@ export class Town implements Ground {
     if (me.speed === 0) this.doIt(me, 'stand', dt);
   }
 
-  /** Gets up, if it lies. True when it stands on its feet. */
+  /** Gets up, if it lies, and in fright at a bound. True when it stands on its feet. */
   private onItsFeet(me: Being, dt: number, seen: boolean): boolean {
     const rises = me.actName === 'up';
     if (me.hidden || !seen || (!rises && !LYING.has(me.actName)) || !me.body?.acts.up) return true;
@@ -1137,7 +1139,7 @@ export class Town implements Ground {
       me.doAct('up', this.ids);
       return false;
     }
-    onTheSpot(me, dt);
+    onTheSpot(me, me.alarm >= Alarm.Flee ? dt * AT_A_BOUND : dt);
     if (me.phase < 1) return false;
     me.doAct('stand', this.ids);
     return true;
@@ -1172,6 +1174,9 @@ export class Town implements Ground {
       else me.speed = 0;
       return false;
     }
+    // In step with the one before, quicker the farther it has fallen behind.
+    const most = d < 3 ? step.most : Number.POSITIVE_INFINITY;
+    const want = Math.min(wantedSpeed(me, 3, 0), most, whom.speed + Math.max(0, d - 0.08) * 0.5);
     if (me.door) {
       if (me.hidden && !this.stepOut(me, seen)) return false;
       const { x, y } = me.door;
@@ -1180,20 +1185,19 @@ export class Town implements Ground {
         if (seen) this.idle(me, dt);
         return false;
       }
+      // A calf that comes out after its mother trots to her.
+      const pace = whom.door ? me.pace : Math.max(me.pace, Math.min(want, me.pace * 2));
       const { inner } = me.door;
       if (me.leg === Leg.Inner && inner) {
-        if (this.to(me, inner.x, inner.y, me.pace, false, dt, seen, true) < 0.12) me.leg = Leg.Sill;
+        if (this.to(me, inner.x, inner.y, pace, false, dt, seen, true) < 0.12) me.leg = Leg.Sill;
         return false;
       }
-      if (this.to(me, me.door.outX, me.door.outY, me.pace, false, dt, seen, true) < outside(me)) {
+      if (this.to(me, me.door.outX, me.door.outY, pace, false, dt, seen, true) < outside(me)) {
         me.door = null;
         me.doorOf = null;
       }
       return false;
     }
-    // In step with the one before, quicker the farther it has fallen behind.
-    const most = d < 3 ? step.most : Number.POSITIVE_INFINITY;
-    const want = Math.min(wantedSpeed(me, 3, 0), most, whom.speed + Math.max(0, d - 0.08) * 0.5);
     const { route } = me;
     if (d < 8 && this.ways.line(me.kind.walker, me.x, me.y, tx, ty, Number.POSITIVE_INFINITY)) {
       if (route.state !== 'none') this.ways.drop(route);
@@ -1448,7 +1452,7 @@ export class Town implements Ground {
     const { company } = me;
     const { shy, wary } = me.kind;
     const used = wary ? 0 : company.used;
-    const n = this.crowd.around(me.x, me.y, shy[0] * 1.7, this.near, 96);
+    const n = this.crowd.around(me.x, me.y, shy[0] * 1.7, this.near, MANY, frightens);
     let worst: number = Alarm.None;
     let by: Being | null = null;
     let about = 0;
@@ -1456,7 +1460,7 @@ export class Town implements Ground {
       const other = this.near[k];
       const { scares, awes } = other.kind;
       // Whoever is much smaller than itself, or hangs high in the air, frightens nobody.
-      if (scares <= 0 || me.length > awes || other.company === company) continue;
+      if (me.length > awes || other.company === company) continue;
       if (other.kind === me.kind || other.z > 2) continue;
       if (scares >= STRANGE) about++;
       const far = other.distanceTo(me.x, me.y);
@@ -1489,16 +1493,18 @@ export class Town implements Ground {
     return spot ? stepAside(spot, flees) : null;
   }
 
-  /** A free spot on the side turned away from another, about so far off. */
+  /** A free spot on the side turned away from another, about so far off; into the water only when nothing else is left. */
   awayFrom(me: Being, by: Being, far: number): { x: number; y: number } | null {
     const away = Math.atan2(me.y - by.y, me.x - by.x);
-    for (let k = 0; k < 8; k++) {
+    const swims = atHomeOnWater(me.kind);
+    for (let k = 0; k < 10; k++) {
       const a = away + (me.dice.roll() - 0.5) * (0.8 + k * 0.45);
       const r = far * (0.7 + 0.6 * me.dice.roll());
       const x = me.x + Math.cos(a) * r;
       const y = me.y + Math.sin(a) * r;
       const cost = this.ways.cost(me.kind.walker, x, y);
-      if (cost > 0 && cost < 60 && !this.taken(x, y, me.room)) return { x, y };
+      if (cost === 0 || cost >= 60 || this.taken(x, y, me.room)) continue;
+      if (swims || k >= 8 || this.land.depthAt(x, y) <= 0) return { x, y };
     }
     return null;
   }
@@ -1518,6 +1524,13 @@ export class Town implements Ground {
     }
   }
 }
+
+/** So many times as fast as at leisure it is on its feet when it has to flee. */
+const AT_A_BOUND = 3;
+
+/** Whether anybody at all is afraid of such a one; and the most of them that one takes in at a look. */
+const frightens = (other: Being): boolean => other.kind.scares > 0;
+const MANY = 500;
 
 /** How somebody comes, seen by one so far off. */
 function comingOf(other: Being, me: Being, far: number): Coming {

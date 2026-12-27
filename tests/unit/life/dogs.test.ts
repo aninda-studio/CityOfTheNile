@@ -17,8 +17,8 @@ import { lifeOf, openTown, type TownName, wholeMap } from './towns';
 const JANUARY = 200;
 const JULY = 15;
 
-function dogsOf(name: TownName, more: readonly CompanyKind[] = [], day?: number) {
-  const w = inTown(name, [HERDS, HOUSEHOLDS, DOGS, ...more], day === undefined ? {} : { day });
+function dogsOf(name: TownName, more: readonly CompanyKind[] = [], day?: number, hour?: number) {
+  const w = inTown(name, [HERDS, HOUSEHOLDS, DOGS, ...more], { day, hour });
   const packs = w.town.companies.filter((c): c is Dogs => c instanceof Dogs);
   const ofAll = (which: (m: Being) => boolean): Being[] =>
     packs.flatMap((c) => c.members.filter((m) => which(m) && !m.leaving));
@@ -133,7 +133,7 @@ describe('a jackal near the houses', () => {
   const JACKAL = { ...(PROWLERS.find((p) => p.name === 'prowl-jackal') as CompanyKind), sites: () => [1] };
 
   it('is barked at and goes, and the barking spreads to other yards', () => {
-    const w = dogsOf('m5', [JACKAL]);
+    const w = dogsOf('m5', [JACKAL], undefined, 18);
     w.at(18, 30);
     const jackal = w.town.beings.find((b) => b.kind.name === 'jackal') as Being;
     // It comes out of the dark three tiles from a dog that has neighbours.
@@ -171,8 +171,8 @@ describe('the herdsman’s dog', () => {
   it('goes at his heel, lies at his feet, and at night before the gate', () => {
     const t = openTown('m5');
     addHerds(t, 8);
-    const life = lifeOf([HERDS]);
     let hour = 5;
+    const life = lifeOf([HERDS], hour);
     const pass = (seconds: number, seen?: () => void): void => {
       for (let s = 0; s < seconds; s += 1 / 30) {
         for (const c of life.town.companies) c.clock.hour = hour;

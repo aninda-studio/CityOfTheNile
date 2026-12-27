@@ -108,6 +108,8 @@ const FULL_SPEED = 40;
 /** Tiles round its hole in which it stays; and the longest way that it runs without a stop, about three metres. */
 const ROUND = 1.1;
 const DASH = 0.62;
+/** Nearer than half a metre it does not run past a foot. */
+const PASSES = 0.11;
 
 /** Where one of them lives. */
 interface Hole {
@@ -236,11 +238,10 @@ export class Small extends Company {
   private *home(me: Being, why: Why): Row {
     const hole = this.holeOf(me);
     if (!hole) return;
-    const { other } = hole;
-    const nearer = other && me.distanceTo(other.x, other.y) < me.distanceTo(hole.x, hole.y) ? other : hole;
+    const nearer = nearerOf(me, hole);
     const { x, y } = nearer;
     for (let left = me.distanceTo(x, y); why !== 'flee' && left > DASH; left = me.distanceTo(x, y)) {
-      const part = me.dice.between(0.4, 0.75);
+      const part = Math.min(me.dice.between(0.4, 0.75), DASH / left);
       const at = { x: me.x + (x - me.x) * part, y: me.y + (y - me.y) * part };
       if (!this.good(me, at)) break;
       yield go(at, why, { pace: FULL_SPEED, near: 0.03 });
@@ -278,7 +279,7 @@ export class Small extends Company {
     else yield* this.alongTheWall(me, hole);
   }
 
-  /** A point a dash away that is still near the hole: along the wall if there is one, else anywhere. */
+  /** A point a dash away, straight on, from which it is also straight on home: along the wall if there is one, else anywhere. */
   private dash(me: Being, hole: Hole, least: number, most: number): { x: number; y: number } | null {
     const { dice } = me;
     const wall = !Number.isNaN(hole.along);
@@ -289,8 +290,11 @@ export class Small extends Company {
       const r = dice.between(least, most);
       const at = { x: me.x + Math.cos(a) * r, y: me.y + Math.sin(a) * r };
       if (Math.hypot(at.x - hole.x, at.y - hole.y) > ROUND || !this.good(me, at)) continue;
-      const cost = this.town.ways.cost(me.kind.walker, at.x, at.y);
-      if (cost < 60 && !this.town.taken(at.x, at.y, 0.06)) return at;
+      const { ways } = this.town;
+      const { walker } = me.kind;
+      if (!ways.hop(walker, me.x, me.y, at.x, at.y) || !ways.hop(walker, at.x, at.y, hole.x, hole.y))
+        continue;
+      if (ways.cost(walker, at.x, at.y) < 60 && !this.town.taken(at.x, at.y, 0.06)) return at;
     }
     return null;
   }
@@ -363,22 +367,65 @@ export class Small extends Company {
   override startled(me: Being, by: Being, alarm: number): Row | 'calm' {
     if (me.holed) return 'calm';
     if (alarm < Alarm.Go) return this.freezes(me, by);
-    return this.vanishes(me);
+    return this.vanishes(me, by);
   }
 
   private *freezes(me: Being, by: Being): Row {
     yield stay('alert', me.dice.between(1, 2.5), 'look', { face: towards(me, by) });
   }
 
-  private *vanishes(me: Being): Row {
+  /** Down its hole. Where he who comes stands before it, the next crack that will do is its hole from now on. */
+  private *vanishes(me: Being, by: Being): Row {
+    const hole = this.holeOf(me);
+    if (hole && bars(by, me, nearerOf(me, hole))) {
+      const crack = this.crackAwayFrom(me, hole, by);
+      if (crack) this.holes.set(me, { ...crack, along: hole.along, other: null });
+    }
     yield* this.home(me, 'flee');
     yield stay('under', me.dice.between(9, 26), 'den');
+  }
+
+  /** The other mouth of its hole; else somewhere along the same wall; else wherever it is away from him. */
+  private crackAwayFrom(me: Being, hole: Hole, by: Being): { x: number; y: number } | null {
+    const { town } = this;
+    const will = (at: { x: number; y: number }): boolean =>
+      !bars(by, me, at) &&
+      this.good(me, at) &&
+      this.free(me, at) &&
+      town.ways.hop(me.kind.walker, me.x, me.y, at.x, at.y);
+    const mouths = hole.other ? [hole, hole.other] : [hole];
+    if (!Number.isNaN(hole.along))
+      for (let r = 0.3; r <= ROUND; r += 0.2)
+        for (const way of [r, -r])
+          mouths.push({
+            ...hole,
+            x: me.x + Math.cos(hole.along) * way,
+            y: me.y + Math.sin(hole.along) * way,
+          });
+    const found = mouths.find(will);
+    if (found) return { x: found.x, y: found.y };
+    const away = town.awayFrom(me, by, 0.8);
+    return away && will(away) ? away : null;
   }
 
   /** Each has a hole of its own, and none knows of the others. */
   override card(me: Being): Partial<BeingCard> {
     return { lines: [line('small'), ...temperAmong(me, [me], OF_THE_WILD)] };
   }
+}
+
+const nearerOf = (me: Being, hole: Hole): { x: number; y: number } =>
+  hole.other && me.distanceTo(hole.other.x, hole.other.y) < me.distanceTo(hole.x, hole.y) ? hole.other : hole;
+
+/** Whether somebody stands before a place that another wants to reach: nearer to the way there than one cares to pass. */
+function bars(by: Being, me: Being, at: { x: number; y: number }): boolean {
+  const far = me.distanceTo(at.x, at.y);
+  if (far < 0.03) return false;
+  const cos = (at.x - me.x) / far;
+  const sin = (at.y - me.y) / far;
+  const ahead = (by.x - me.x) * cos + (by.y - me.y) * sin;
+  const beside = Math.abs((by.y - me.y) * cos - (by.x - me.x) * sin);
+  return ahead > 0.02 && ahead < far + PASSES && beside < PASSES;
 }
 
 export const SMALL: readonly CompanyKind[] = HABITS.map((habit) => ({

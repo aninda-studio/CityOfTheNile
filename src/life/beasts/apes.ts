@@ -80,10 +80,9 @@ export class Monkeys extends Company {
 
   /** A hound or a crane of the house that lies or stands with its back to it. */
   private tailNear(me: Being): Being | null {
-    const n = this.town.crowd.around(me.x, me.y, 3, NEAR, NEAR.length);
+    const n = this.town.crowd.around(me.x, me.y, 3, NEAR, NEAR.length, hasTail);
     for (let k = 0; k < n; k++) {
       const m = NEAR[k] as Being;
-      if (m.kind.name !== 'hound' && m.kind.name !== 'tamecrane') continue;
       if (m.role !== 'puppy' && m.step?.do === 'stay' && !m.hidden && !m.door) return m;
     }
     return null;
@@ -125,7 +124,8 @@ export class Monkeys extends Company {
   }
 }
 
-const NEAR: Being[] = new Array(24);
+const NEAR: Being[] = new Array(8);
+const hasTail = (m: Being): boolean => m.kind.name === 'hound' || m.kind.name === 'tamecrane';
 
 /** What has pulled there? */
 function* turnsRound(me: Being, by: Being): Row {

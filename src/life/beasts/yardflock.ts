@@ -9,13 +9,13 @@
 //
 // From the cards of goose, tamecrane and pig and from part 4 of docs/research/life/animals-kept.md; how many
 // yards have them, the seconds and the distances are guesses.
-import type { Building } from '../../core/types';
+import { type Building, Terrain } from '../../core/types';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
 import { mps } from '../kinds/kind';
 import { Alarm } from '../needs';
 import type { Door, Spot } from '../places';
-import { Dice, scatter, seedOf } from '../scatter';
+import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
 import { ageOfOne, counted, placeOf, temperAmong } from '../telling';
 import type { Town } from '../town';
@@ -33,6 +33,7 @@ import {
   oneOf,
   SOFT,
   setsOut,
+  shareWith,
   towards,
   within,
 } from './common';
@@ -91,12 +92,20 @@ const BRISK = mps(1.6);
 const BEHIND = 0.55;
 /** Tiles at most from where they fed to where they pass the heat. */
 const NOON = 8;
-/** What lies in this part of the way is looked at first: geese walk slowly, and a hundred paces take them two minutes. */
+/** To pass the heat they look within this part of the way first: geese walk slowly, and a hundred paces take them two minutes. */
 const NEARER = [0.35, 0.6, 1] as const;
+/** By how much each ground on the list is worth more to them than the next, where 1 is a place all covered with grass. */
+const BETTER = 0.07;
+/** And by how much luck counts, so that it is not the same place every morning. */
+const LUCK = 0.2;
+/** With less than this to eat it is only a place to stand about in. */
+const BARREN = 0.2;
 /** Where no ground will do they look again after so many seconds. */
 const LATER = 8;
 /** So many seconds at most they wait for one another before the door. */
 const GATHERS = 45;
+/** The young let their mother go so many tiles before they run after her. */
+const APART = 0.45;
 /** The first of the file looks round when the next is so many tiles behind, and waits for it so many seconds. */
 const LAGS = 0.7;
 /** How often, between two mouthfuls, the boldest of the cranes goes for another. */
@@ -106,11 +115,16 @@ const WAITS = 9;
 /** The governor's house of the ages of the estates has geese or cranes for show, and often both. */
 const forShow = (town: Town, b: Building): number => scatter(b.id, 76, town.seed);
 
-/** Whether a home stands at the edge: open ground with nothing built near it within a few steps. */
+/** Whether a home stands at the edge: land with nothing built near it within a few steps, wet or dry just now. */
 function atTheEdge(town: Town, b: Building): boolean {
+  const { map } = town.state;
   const { outX, outY } = town.places.door(b);
-  const wish = { reach: 5, quiet: 3, by: 'person' } as const;
-  return town.places.near('open', outX, outY, new Dice(seedOf(b.id, 71)), wish) !== null;
+  for (let k = 0; k < 40; k++) {
+    const r = Math.sqrt((k + 0.5) / 40) * 5;
+    const i = town.land.tile(outX + Math.cos(k * 2.4) * r, outY + Math.sin(k * 2.4) * r);
+    if (i >= 0 && map.terrain[i] !== Terrain.Water && town.land.quiet[i] >= 3) return true;
+  }
+  return false;
 }
 
 export const YARDS: readonly Yard[] = [
@@ -270,6 +284,8 @@ export class YardFlock extends Company {
   private file: readonly Being[] = [];
   /** Until when they do not look for another place, for there is none. */
   private later = 0;
+  /** Nothing grows where they are now, as when the water stands on the fields: the man strews grain for them. */
+  private fed = false;
   /** Who has come to the end of this way. */
   private readonly there = new Set<Being>();
 
@@ -347,14 +363,18 @@ export class YardFlock extends Company {
   private turnTo(stage: Stage): void {
     const { town } = this;
     if (stage !== 'home' && town.seconds < this.later) return;
-    const place = this.findPlace(stage);
+    let place = this.findPlace(stage);
     if (!place) {
       this.later = town.seconds + LATER;
-      return;
-    }
-    this.later = 0;
+      // Nowhere a dry spot, and none here: then they go in.
+      const { place: here, gate } = this;
+      if (this.stage === 'home' || !here || !gate || town.dry(here.x, here.y)) return;
+      stage = 'home';
+      place = { x: gate.outX, y: gate.outY, face: gate.face };
+    } else this.later = 0;
     this.stage = stage;
     this.place = place;
+    this.fed = stage === 'feed' && this.habit.keeper && this.eatable(place) < BARREN;
     this.turn++;
     this.file = this.inOrder(place);
     this.there.clear();
@@ -374,24 +394,45 @@ export class YardFlock extends Company {
       const man = this.member('keeper');
       return man && !man.hidden && !man.door ? { x: man.x, y: man.y, face: man.heading } : place;
     }
-    const feeds = stage === 'feed';
-    const grounds = feeds ? habit.grounds : habit.noon;
-    const at = feeds ? before : (place ?? before);
+    if (stage === 'feed') return this.toEat(before);
     // Mostly to the best that there is, and farther only where there is nothing near.
-    const first = Math.floor(dice.roll() ** 2.2 * grounds.length);
+    const { noon } = habit;
+    const at = place ?? before;
+    const first = dice.chance(0.7) ? 0 : Math.floor(dice.roll() * noon.length);
+    const wish = { by: 'person', roam: 0.2, room: 0.2, afoot: true } as const;
     for (const part of NEARER)
-      for (let k = 0; k < grounds.length; k++) {
-        const spot = groundNear(town, grounds[(first + k) % grounds.length] as Ground, at.x, at.y, dice, {
-          reach: (feeds ? habit.reach : NOON) * part,
-          by: 'person',
-          roam: feeds ? 0.6 : 0.2,
-          least: feeds ? habit.least : 0,
-          room: 0.2,
-          afoot: true,
-        });
+      for (let k = 0; k < noon.length; k++) {
+        const ground = noon[(first + k) % noon.length] as Ground;
+        const spot = groundNear(town, ground, at.x, at.y, dice, { ...wish, reach: NOON * part });
         if (spot && town.dry(spot.x, spot.y)) return spot;
       }
-    return feeds ? null : (place ?? before);
+    return [at, before].find((spot) => town.dry(spot.x, spot.y)) ?? null;
+  }
+
+  /** Where there is most to eat, the whole of their way being worth as much as all of that. */
+  private toEat(door: Spot): Spot | null {
+    const { town, dice, habit } = this;
+    const { grounds, reach, least } = habit;
+    let best: Spot | null = null;
+    let most = Number.NEGATIVE_INFINITY;
+    for (const [k, ground] of grounds.entries()) {
+      const wish = { reach, least, by: 'person', roam: 0.4, room: 0.2, afoot: true } as const;
+      const spot = groundNear(town, ground, door.x, door.y, dice, wish);
+      if (!spot || !town.dry(spot.x, spot.y)) continue;
+      const far = town.ways.afoot(town.land.tile(spot.x, spot.y)) / reach;
+      const grass = this.eatable(spot);
+      const value = grass - far - k * BETTER + LUCK * dice.roll() - (grass < BARREN ? 1 : 0);
+      if (value <= most) continue;
+      most = value;
+      best = spot;
+    }
+    return best;
+  }
+
+  /** How much there is to eat round a point: 1 where all is grass, half as much on bare ground. */
+  private eatable(at: Spot): number {
+    const { food, spread } = this.habit;
+    return (shareWith(this.town, food, at, spread) + shareWith(this.town, GREEN, at, spread)) / 2;
   }
 
   private get gate(): Door | null {
@@ -444,6 +485,7 @@ export class YardFlock extends Company {
     while (same()) {
       const stray = stage === 'feed' ? this.strayed(place) : undefined;
       if (stray) yield follow(stray, 4, 'drive', { behind: BEHIND, towards: place });
+      if (this.fed && dice.chance(0.3)) yield stay('pour', dice.between(3, 5), 'feed');
       yield stay(dice.chance(0.55) ? 'lean' : 'squat', dice.between(7, 18), 'mind', { until: () => !same() });
       if (same() && dice.chance(0.3)) yield go(this.beside(place), 'mind', { near: 0.2, pace: 0.7 });
     }
@@ -611,7 +653,7 @@ export class YardFlock extends Company {
     const { dice } = me;
     const until = (): boolean => !same();
     // The grain that is poured out for them lies wherever the man stands.
-    const food = stage === 'call' ? null : habit.food;
+    const food = stage === 'call' || this.fed ? null : habit.food;
     const spread = food ? habit.spread : 0.55;
     while (same()) {
       if (habit.name === 'cranes' && dice.chance(QUARRELS * me.temper.bold)) yield* this.quarrels(me);
@@ -701,7 +743,7 @@ export class YardFlock extends Company {
   /** Never far from her: they pick about where she feeds, and lie against her when she lies. */
   private *byTheMother(me: Being, same: () => boolean): Row {
     const { dice } = me;
-    const { stage, habit } = this;
+    const { stage, habit, town } = this;
     const mother = this.member('grown');
     if (!mother) {
       yield stay('stand', 4, 'stand', { until: () => !same() });
@@ -731,17 +773,21 @@ export class YardFlock extends Company {
         );
         continue;
       }
-      if (me.distanceTo(mother.x, mother.y) > 0.5 || dice.chance(0.12)) {
-        yield* this.inAString(
-          me,
-          () => !same() || !setsOut(mother) || me.distanceTo(mother.x, mother.y) < 0.2,
-        );
-        const near = this.town.spotAround(me, mother.x, mother.y, 0.3, 0);
-        if (near && same()) yield go(near, 'mother', { near: 0.03, pace: dice.between(1, 2) });
+      const apart = (): boolean => !same() || me.distanceTo(mother.x, mother.y) > APART;
+      if (apart()) {
+        // When she goes far they go in a string behind her; to where she feeds each runs by itself.
+        const far = (): boolean =>
+          setsOut(mother) && (mother.step?.do !== 'go' || (mother.step.pace ?? 1) > 0.8);
+        if (far())
+          yield* this.inAString(me, () => !same() || !far() || me.distanceTo(mother.x, mother.y) < 0.2);
+        const near = town.spotAround(me, mother.x, mother.y, 0.3, 0);
+        if (near && same()) yield go(near, 'mother', { near: 0.03, pace: dice.between(1.2, 2) });
       }
-      const finds = stage === 'call' || hasABite(me, this.town, habit.food);
+      const finds = stage === 'call' || this.fed || hasABite(me, town, habit.food);
       const act = stage === 'rest' ? 'sleep' : !finds || dice.chance(0.2) ? 'alert' : pigs ? 'root' : 'peck';
-      yield stay(act, dice.between(2, 6), act, { until: () => !same() || setsOut(mother) });
+      yield stay(act, dice.between(2, 6), act, { until: apart });
+      const next = !apart() && stage !== 'rest' && dice.chance(0.6) ? nextBite(me, town, habit.food) : null;
+      if (next) yield go(next, act, { pace: dice.between(0.7, 1.4), near: 0.03 });
     }
   }
 

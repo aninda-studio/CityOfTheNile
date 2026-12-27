@@ -26,7 +26,7 @@ const JANUARY = 200;
 
 describe('a pod of hippos', () => {
   it('lies in the water by day, close together and in nobody', () => {
-    const w = watch(river('hippo'), 'm1', JANUARY);
+    const w = watch(river('hippo'), 'm1', JANUARY, 12);
     w.at(12, 40);
     expect(w.beasts.length).toBeGreaterThanOrEqual(3);
     for (const me of w.beasts) {
@@ -38,7 +38,7 @@ describe('a pod of hippos', () => {
   });
 
   it('sinks as one when a man comes, is not seen, and comes up again', () => {
-    const w = watch(river('hippo'), 'm1', JANUARY);
+    const w = watch(river('hippo'), 'm1', JANUARY, 12);
     w.at(12, 20);
     for (const me of w.beasts) w.life.town.frighten(me, w.man, Alarm.Flee);
     w.pass(3.5);
@@ -50,7 +50,7 @@ describe('a pod of hippos', () => {
   });
 
   it('grazes on land at dusk', () => {
-    const w = watch(river('hippo'), 'm1', JANUARY);
+    const w = watch(river('hippo'), 'm1', JANUARY, 12);
     w.at(12, 5);
     w.at(18.5);
     let ashore = 0;
@@ -64,7 +64,7 @@ describe('a pod of hippos', () => {
 
 describe('a crocodile', () => {
   it('lies on a quiet bank in the noon sun of January, and is in the water at night', () => {
-    const w = watch(river('crocodile'), 'm1', JANUARY);
+    const w = watch(river('crocodile'), 'm1', JANUARY, 11);
     w.at(11, 60);
     const { land } = w.life.town;
     const basks = w.beasts.filter((me) => me.step?.why === 'sun' && me.step.do === 'stay');
@@ -75,7 +75,7 @@ describe('a crocodile', () => {
   });
 
   it('is in the river within a few seconds when somebody comes', () => {
-    const w = watch(river('crocodile'), 'm1', JANUARY);
+    const w = watch(river('crocodile'), 'm1', JANUARY, 11);
     w.at(11, 60);
     const me = w.beasts.find((m) => m.step?.why === 'sun' && m.step.do === 'stay') as Being;
     w.life.town.frighten(me, w.man, Alarm.Flee);
@@ -101,7 +101,7 @@ describe('those of the river, through a whole year of floods and low water', () 
 
 describe('a band of the desert', () => {
   it('keeps to ground of its own, away from the houses', () => {
-    const w = watch(band('gazelle'), 'm1', JANUARY);
+    const w = watch(band('gazelle'), 'm1', JANUARY, 9);
     w.at(9, 60);
     const { land } = w.life.town;
     expect(w.beasts.length).toBeGreaterThanOrEqual(3);
@@ -109,7 +109,7 @@ describe('a band of the desert', () => {
   });
 
   it('has one with its head up while the others eat', () => {
-    const w = watch(band('gazelle'), 'm1', JANUARY);
+    const w = watch(band('gazelle'), 'm1', JANUARY, 9);
     w.at(9, 40);
     let watched = 0;
     let looks = 0;
@@ -123,7 +123,7 @@ describe('a band of the desert', () => {
   });
 
   it('is gone, all of it, when one has seen a man too near', () => {
-    const w = watch(band('gazelle'), 'm1', JANUARY);
+    const w = watch(band('gazelle'), 'm1', JANUARY, 9);
     w.at(9, 40);
     const first = w.beasts[0] as Being;
     w.man.x = first.x + 1;
@@ -136,11 +136,12 @@ describe('a band of the desert', () => {
   });
 
   it('walks off together, without running, when he only comes nearer', () => {
-    const w = watch(band('gazelle'), 'm1', JANUARY);
+    const w = watch(band('gazelle'), 'm1', JANUARY, 9);
     w.at(9, 40);
+    // He comes along the edge of the desert, with the cliff on one side and the fields on the other.
     const first = w.beasts[0] as Being;
-    w.man.x = first.x + first.kind.shy[1];
-    w.man.y = first.y;
+    w.man.x = first.x;
+    w.man.y = first.y - first.kind.shy[1];
     const nearest = (): number => Math.min(...w.beasts.map((me) => me.distanceTo(w.man.x, w.man.y)));
     const before = nearest();
     w.life.town.frighten(first, w.man, Alarm.Go);
@@ -157,7 +158,7 @@ describe('a band of the desert', () => {
   });
 
   it('wild cattle stand and stare before they go', () => {
-    const w = watch(band('aurochs'), 'm1', JANUARY);
+    const w = watch(band('aurochs'), 'm1', JANUARY, 8);
     w.at(8, 40);
     const me = w.beasts[0] as Being;
     const { x, y } = me;
@@ -173,7 +174,7 @@ describe('a band of the desert', () => {
 
 describe('those that go about alone', () => {
   it('the jackal is in its hole at noon, and out at dusk', () => {
-    const w = watch(prowler('jackal'), 'm5', JANUARY);
+    const w = watch(prowler('jackal'), 'm5', JANUARY, 12);
     w.at(12, 60);
     expect(w.life.count).toBe(1);
     w.at(17, 40);
@@ -181,7 +182,7 @@ describe('those that go about alone', () => {
   });
 
   it('the hare lies flat while a man goes by, and bolts when he nearly treads on it', () => {
-    const w = watch(prowler('hare'), 'm5', JANUARY);
+    const w = watch(prowler('hare'), 'm5', JANUARY, 12);
     w.at(12, 60);
     const me = w.beasts[0] as Being;
     const { x, y } = me;
@@ -206,7 +207,7 @@ describe('a flock', () => {
   const ibises = flocksOf(HABITS.find((h) => h.kind === 'ibis') as (typeof HABITS)[number]);
 
   it('goes up as one and comes down elsewhere', () => {
-    const w = watch(ibises, 'm1', JANUARY);
+    const w = watch(ibises, 'm1', JANUARY, 10);
     w.at(10, 40);
     expect(w.beasts.every((me) => !me.air)).toBe(true);
     const middle = { x: w.beasts[0]?.x ?? 0, y: w.beasts[0]?.y ?? 0 };
@@ -225,7 +226,7 @@ describe('a flock', () => {
 
 describe('where they stand', () => {
   it('no hartebeest grazes on sown or growing corn', () => {
-    const w = watch(band('hartebeest'), 'm5', JANUARY);
+    const w = watch(band('hartebeest'), 'm5', JANUARY, 8);
     w.at(8, 30);
     const { land } = w.life.town;
     let bad = 0;

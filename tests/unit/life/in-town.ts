@@ -27,6 +27,8 @@ export interface InTownWish {
   day?: number;
   /** Another town of the same plan: which homes have what changes with it. */
   seed?: number;
+  /** The hour at which it is opened for everybody. */
+  hour?: number;
   /** Changes the town before anybody lives in it. */
   before?: (t: TestTown) => void;
   /** What of it one looks at, asked at every step; the whole map from afar when nothing is said. */
@@ -38,7 +40,7 @@ export function inTown(name: TownName, companies: readonly CompanyKind[], wish: 
   if (wish.day !== undefined) t.state.day += wish.day - (t.state.day % 365);
   if (wish.seed !== undefined) t.state.seed = wish.seed;
   wish.before?.(t);
-  const life = new TownLife({ ids: standIns(), fabric: fabricOf, companies });
+  const life = new TownLife({ ids: standIns(), fabric: fabricOf, companies, hour: wish.hour });
   let held = -1;
   const look = (dt: number): void =>
     life.update(t.state, t.ctx, wish.view ? wish.view(t) : wholeMap(t.state), dt);

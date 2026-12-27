@@ -31,8 +31,19 @@ export class CrowdGrid {
     }
   }
 
-  /** Writes those within about `reach` tiles of a point into `out` and returns how many. At most `out.length`. */
-  around(x: number, y: number, reach: number, out: Being[], most: number): number {
+  /**
+   * Writes those within about `reach` tiles of a point into `out` and returns how many, `most` of them at the most.
+   * Whoever looks far for a certain sort has to say so with `wants`: between the houses of a large town a hundred
+   * others are nearer.
+   */
+  around(
+    x: number,
+    y: number,
+    reach: number,
+    out: Being[],
+    most: number,
+    wants?: (b: Being) => boolean,
+  ): number {
     const { w, h, head, next, list } = this;
     const x0 = Math.max(0, Math.floor(x - reach));
     const x1 = Math.min(w - 1, Math.floor(x + reach));
@@ -43,6 +54,7 @@ export class CrowdGrid {
       for (let tx = x0; tx <= x1; tx++) {
         for (let k = head[ty * w + tx]; k >= 0; k = next[k]) {
           if (n >= most) return n;
+          if (wants && !wants(list[k])) continue;
           out[n++] = list[k];
         }
       }

@@ -36,15 +36,17 @@ const TOO_DEEP = 0.17;
 
 /** Clear space that a straight stretch keeps from anything closed, in tiles; see `Being.lane`. */
 export const CLEARANCE = 0.3;
-/** Tiles of a way that is found at once, if it is clear. */
+/** Tiles of a way that is found at once, if it is clear; and the room to both sides that so short a one needs. */
 const STEPS = 1.6;
+const HOP_ROOM = 0.06;
 /** A straight stretch may cost so much more than the way over the tiles. */
 const STRAIGHT_BONUS = 1.06;
 /** Tiles that one straight stretch may pass. */
 const STRETCH = 26;
 const RING = 4096;
-/** What a tile of grass or bare ground costs in the search, straight across: the measure for how far something is on foot. */
-const EASY = 12 * 5;
+/** Lengths in the search: straight across a tile, and from corner to corner. */
+const ACROSS = 5;
+const ASKEW = 7;
 /** More than the dearest step costs, for the ring of `around`. */
 const NEAR_RING = 2048;
 const FAR_AWAY = 0x3fffffff;
@@ -127,8 +129,9 @@ export class Ways {
   private trail = new Int32Array(512);
   private searched: Table | null = null;
   private searchedRev = -1;
-  // How far the tiles round a point are on foot.
+  // What the way to each tile round a point costs, and how long it is.
   private far = new Int32Array(0);
+  private paces = new Int32Array(0);
   private readonly nearHead = new Int32Array(NEAR_RING);
   private readonly touched: number[] = [];
   private asked = { by: 'person' as WayOf, x: -1, y: -1, reach: -1, rev: -1 };
@@ -177,9 +180,9 @@ export class Ways {
   }
 
   /**
-   * Measures how far it is on foot from a point to the tiles round it, over so many tiles of easy ground at most.
-   * What lies near as the kite flies may be half round the village. `afoot` gives the answers, until somebody
-   * asks from another point.
+   * Measures how long the way is on foot from a point to each of the tiles round it, up to so many tiles. What lies
+   * near as the kite flies may be half round the village. `afoot` gives the answers, until somebody asks from
+   * another point.
    */
   around(by: WayOf, x: number, y: number, reach: number): void {
     const t = this.table(by);
@@ -191,21 +194,24 @@ export class Ways {
     const { cost } = t;
     if (this.far.length !== w * h) {
       this.far = new Int32Array(w * h).fill(FAR_AWAY);
+      this.paces = new Int32Array(w * h);
       this.touched.length = 0;
     }
-    const { far, nearHead, touched } = this;
+    const { far, paces, nearHead, touched } = this;
     for (const i of touched) far[i] = FAR_AWAY;
     touched.length = 0;
     nearHead.fill(-1);
     const tiles: number[] = [];
     const next: number[] = [];
     const spent: number[] = [];
-    const most = reach * EASY;
+    const most = reach * ACROSS;
     let live = 0;
-    const offer = (i: number, sum: number): void => {
-      if (sum > most || (far[i] as number) <= sum) return;
+    /** One can come to a tile for so much, by a way of such a length. */
+    const offer = (i: number, sum: number, long: number): void => {
+      if (long > most || (far[i] as number) <= sum) return;
       if (far[i] === FAR_AWAY) touched.push(i);
       far[i] = sum;
+      paces[i] = long;
       const at = sum & (NEAR_RING - 1);
       next.push(nearHead[at] as number);
       nearHead[at] = tiles.push(i) - 1;
@@ -213,7 +219,7 @@ export class Ways {
       live++;
     };
     const start = this.nearest(t, x, y, 0);
-    if (start >= 0) offer(start, 0);
+    if (start >= 0) offer(start, 0, 0);
     for (let sum = 0; live > 0; sum++) {
       const at = sum & (NEAR_RING - 1);
       for (let e = nearHead[at] as number; e !== -1; e = nearHead[at] as number) {
@@ -221,28 +227,30 @@ export class Ways {
         live--;
         const i = tiles[e] as number;
         if (spent[e] !== far[i]) continue;
+        const across = (paces[i] as number) + ACROSS;
+        const askew = (paces[i] as number) + ASKEW;
         const tx = i % w;
         const ty = (i - tx) / w;
         const west = tx > 0 ? cost[i - 1] : 0;
         const east = tx < w - 1 ? cost[i + 1] : 0;
         const north = ty > 0 ? cost[i - w] : 0;
         const south = ty < h - 1 ? cost[i + w] : 0;
-        if (west) offer(i - 1, sum + west * 5);
-        if (east) offer(i + 1, sum + east * 5);
-        if (north) offer(i - w, sum + north * 5);
-        if (south) offer(i + w, sum + south * 5);
-        if (north && west && cost[i - w - 1]) offer(i - w - 1, sum + cost[i - w - 1] * 7);
-        if (north && east && cost[i - w + 1]) offer(i - w + 1, sum + cost[i - w + 1] * 7);
-        if (south && west && cost[i + w - 1]) offer(i + w - 1, sum + cost[i + w - 1] * 7);
-        if (south && east && cost[i + w + 1]) offer(i + w + 1, sum + cost[i + w + 1] * 7);
+        if (west) offer(i - 1, sum + west * ACROSS, across);
+        if (east) offer(i + 1, sum + east * ACROSS, across);
+        if (north) offer(i - w, sum + north * ACROSS, across);
+        if (south) offer(i + w, sum + south * ACROSS, across);
+        if (north && west && cost[i - w - 1]) offer(i - w - 1, sum + cost[i - w - 1] * ASKEW, askew);
+        if (north && east && cost[i - w + 1]) offer(i - w + 1, sum + cost[i - w + 1] * ASKEW, askew);
+        if (south && west && cost[i + w - 1]) offer(i + w - 1, sum + cost[i + w - 1] * ASKEW, askew);
+        if (south && east && cost[i + w + 1]) offer(i + w + 1, sum + cost[i + w + 1] * ASKEW, askew);
       }
     }
   }
 
-  /** Tiles of easy ground on the way to a tile from where `around` was asked for last; no end of them when it is out of reach. */
+  /** How long the way to a tile is from where `around` was asked for last, in tiles; without end when it is out of reach. */
   afoot(i: number): number {
-    const far = this.far[i] ?? FAR_AWAY;
-    return far === FAR_AWAY ? Number.POSITIVE_INFINITY : far / EASY;
+    const reached = (this.far[i] ?? FAR_AWAY) !== FAR_AWAY;
+    return reached ? (this.paces[i] as number) / ACROSS : Number.POSITIVE_INFINITY;
   }
 
   /** The state of the land by which a walker's ways are reckoned now; `Route.rev` is compared with it. */
@@ -405,8 +413,11 @@ export class Ways {
 
   /** Short ways over clear ground need no search. */
   private simple(route: Route): boolean {
-    const far = Math.hypot(route.x1 - route.x0, route.y1 - route.y0);
-    if (far > 4 || !this.line(route.by, route.x0, route.y0, route.x1, route.y1, far * 24)) return false;
+    const { by, x0, y0, x1, y1 } = route;
+    const far = Math.hypot(x1 - x0, y1 - y0);
+    const clear =
+      far < STEPS ? this.hop(by, x0, y0, x1, y1) : far <= 4 && this.line(by, x0, y0, x1, y1, far * 24);
+    if (!clear) return false;
     route.clear();
     route.add(route.x1, route.y1);
     route.length = far;
@@ -550,14 +561,14 @@ export class Ways {
       const east = x < w - 1 ? cost[i + 1] : 0;
       const north = y > 0 ? cost[i - w] : 0;
       const south = y < h - 1 ? cost[i + w] : 0;
-      if (west) this.offer(i - 1, spent + west * 5, i);
-      if (east) this.offer(i + 1, spent + east * 5, i);
-      if (north) this.offer(i - w, spent + north * 5, i);
-      if (south) this.offer(i + w, spent + south * 5, i);
-      if (north && west && cost[i - w - 1]) this.offer(i - w - 1, spent + cost[i - w - 1] * 7, i);
-      if (north && east && cost[i - w + 1]) this.offer(i - w + 1, spent + cost[i - w + 1] * 7, i);
-      if (south && west && cost[i + w - 1]) this.offer(i + w - 1, spent + cost[i + w - 1] * 7, i);
-      if (south && east && cost[i + w + 1]) this.offer(i + w + 1, spent + cost[i + w + 1] * 7, i);
+      if (west) this.offer(i - 1, spent + west * ACROSS, i);
+      if (east) this.offer(i + 1, spent + east * ACROSS, i);
+      if (north) this.offer(i - w, spent + north * ACROSS, i);
+      if (south) this.offer(i + w, spent + south * ACROSS, i);
+      if (north && west && cost[i - w - 1]) this.offer(i - w - 1, spent + cost[i - w - 1] * ASKEW, i);
+      if (north && east && cost[i - w + 1]) this.offer(i - w + 1, spent + cost[i - w + 1] * ASKEW, i);
+      if (south && west && cost[i + w - 1]) this.offer(i + w - 1, spent + cost[i + w - 1] * ASKEW, i);
+      if (south && east && cost[i + w + 1]) this.offer(i + w + 1, spent + cost[i + w + 1] * ASKEW, i);
     }
     return left;
   }
@@ -618,20 +629,25 @@ export class Ways {
     const a = this.trail[from];
     const b = this.trail[to];
     const d = Math.abs(a - b);
-    return t.cost[b] * (d === 1 || d === this.land.w ? 5 : 7);
+    return t.cost[b] * (d === 1 || d === this.land.w ? ACROSS : ASKEW);
+  }
+
+  /** Whether a few steps lead there straight on, along a wall too. */
+  hop(by: WayOf, x0: number, y0: number, x1: number, y1: number): boolean {
+    return this.line(by, x0, y0, x1, y1, Math.hypot(x1 - x0, y1 - y0) * 24, HOP_ROOM);
   }
 
   /** Whether the straight line is open with room on both sides, and costs no more than `most` (a road is 10 a tile). */
-  line(by: WayOf, x0: number, y0: number, x1: number, y1: number, most: number): boolean {
+  line(by: WayOf, x0: number, y0: number, x1: number, y1: number, most: number, room = CLEARANCE): boolean {
     const { cost } = this.table(by);
     const { w, h } = this.land;
     const far = Math.hypot(x1 - x0, y1 - y0);
-    const steps = Math.max(1, Math.ceil(far / 0.3));
+    const steps = Math.max(1, Math.ceil(far / Math.max(0.12, room)));
     const dx = (x1 - x0) / steps;
     const dy = (y1 - y0) / steps;
     // The room is measured to the sides of the line.
-    const sx = far > 0 ? (-(y1 - y0) / far) * CLEARANCE : 0;
-    const sy = far > 0 ? ((x1 - x0) / far) * CLEARANCE : 0;
+    const sx = far > 0 ? (-(y1 - y0) / far) * room : 0;
+    const sy = far > 0 ? ((x1 - x0) / far) * room : 0;
     const each = far / steps;
     let sum = 0;
     for (let k = 1; k <= steps; k++) {

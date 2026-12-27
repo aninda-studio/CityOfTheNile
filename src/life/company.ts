@@ -54,7 +54,8 @@ export abstract class Company {
   ) {
     this.seed = seedOf(seedOfWord(sort.name), site, town.seed);
     this.dice = new Dice(seedOf(this.seed, 99));
-    this.clock = Clock.of(this.seed, Math.floor(town.state.day));
+    const { opensAt } = town;
+    this.clock = opensAt === null ? Clock.of(this.seed, Math.floor(town.state.day)) : new Clock(opensAt);
   }
 
   // ---------------------------------------------------------------- what a company says

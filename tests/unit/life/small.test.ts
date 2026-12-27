@@ -23,10 +23,10 @@ import { Checks } from './watch';
 /** Metres in tiles. */
 const m = (metres: number): number => metres / 4.6;
 
-/** One looks from near by at the houses of a town; the window can be moved. */
-function closeUp(name: TownName, sorts: readonly CompanyKind[], day: number, seed?: number) {
+/** One looks from near by at the houses of a town, opened at an hour; the window can be moved. */
+function closeUp(name: TownName, sorts: readonly CompanyKind[], day: number, hour?: number) {
   const at = { x0: 0, y0: 0, x1: 16, y1: 11, tile: 200 };
-  const w = inTown(name, sorts, { day, seed, view: () => at });
+  const w = inTown(name, sorts, { day, hour, view: () => at });
   const lookAt = (x: number, y: number): LifeView =>
     Object.assign(at, { x0: x - 8, x1: x + 8, y0: y - 5.5, y1: y + 5.5 });
   const houses = w.town.buildings('house');
@@ -204,7 +204,8 @@ describe('who lives in the walls and in the grass', () => {
 
   it('nothing about them is absurd', () => {
     for (const name of ['m1', 'm5', 'm8'] as const) {
-      const w = closeUp(name, SMALL, SPRING);
+      // At noon in summer: the lizards shun the heat, the mice wait for the night, the rats are in no hurry.
+      const w = closeUp(name, SMALL, SPRING, 12.5);
       const checks = new Checks(w.life);
       for (const b of w.town.beings) expect(b.holed).toBe(true);
       for (const hour of [7.5, 17.5, 22]) {
