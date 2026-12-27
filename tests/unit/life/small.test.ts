@@ -437,15 +437,17 @@ describe('signs of life in the water', () => {
       const w = inTown('flood', [signs, PASSER], { day });
       const { town } = w;
       const man = passer(w);
-      // A man on the last dry ground beside water that is not the river.
+      // A man on the last dry ground beside water that is not the river: there where the painted water begins.
       const { land } = town;
       let edge: { x: number; y: number } | null = null;
       for (let i = 0; i < land.depth.length && !edge; i++) {
         const x = i % land.w;
         const y = Math.floor(i / land.w);
         if (x < 2 || y < 2 || x > land.w - 3 || land.depth[i] > 0 || land.ground[i] === 0) continue;
-        if ((land.depth[i + 1] ?? 0) > 0.02 && (land.shore[i + 1] ?? 0) > 0)
-          edge = { x: x + 0.85, y: y + 0.5 };
+        if ((land.depth[i + 1] ?? 0) <= 0.02 || (land.shore[i + 1] ?? 0) === 0) continue;
+        let sill = x + 0.5;
+        while (sill < x + 1.5 && land.depthAt(sill + 0.05, y + 0.5) <= 0) sill += 0.05;
+        if (sill > x + 0.5 && sill < x + 1.5) edge = { x: sill, y: y + 0.5 };
       }
       if (!edge) throw new Error('no still water in the test town');
       let n = 0;

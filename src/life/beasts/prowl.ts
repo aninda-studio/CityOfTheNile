@@ -17,7 +17,18 @@ import { follow, go, type Row, stay } from '../steps';
 import { line, OF_THE_WILD, temperAmong } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
-import { type Hours, inLegs, isDog, nextBite, towards, within } from './common';
+import {
+  FIELDS,
+  type Food,
+  grows,
+  type Hours,
+  inLegs,
+  isDog,
+  nextBite,
+  SCRUB,
+  towards,
+  within,
+} from './common';
 import { type Ground, groundNear, tilesOf } from './grounds';
 import { from, inSeason, type Season, shareOf, visits } from './presence';
 
@@ -160,6 +171,8 @@ const PROWLS: readonly Prowls[] = [
   },
 ];
 
+/** What a hare eats: scrub, grass and corn. */
+const HARES: Food = new Set([...SCRUB, ...FIELDS]);
 /** Tiles of one leg, after which it stops and looks round. */
 const LEG = 3.2;
 /** So long one that a dog has seen off keeps to its hole, in seconds, and so far from that dog it looks for one. */
@@ -291,7 +304,7 @@ export class Prowler extends Company {
       yield stay(creeps ? 'crouch' : 'listen', dice.between(2, 6), 'listen');
       yield stay('pounce', 0.9, 'pounce');
       if (dice.chance(0.35)) yield stay('eat', dice.between(2, 4), 'eat');
-      const next = nextBite(me, town);
+      const next = nextBite(me, town, null);
       if (next) yield go(next, 'prowl', { near: 0.05, pace: 0.6 });
     }
   }
@@ -384,12 +397,15 @@ export class Prowler extends Company {
       yield stay('crouch', 60, 'lie', { until });
       return;
     }
-    yield stay('graze', dice.between(3, 9), 'graze');
-    if (dice.chance(0.25)) yield stay('sit', dice.between(1.5, 4), 'sit');
-    const near = nextBite(me, town);
-    const far = dice.chance(0.15)
-      ? groundNear(town, habit.grounds[0], me.x, me.y, dice, { reach: 9, by: 'wild', roam: 0.8 })
-      : null;
+    // It has the scrub of the desert's edge, the grass and the corn; on bare rock it only sits and looks about.
+    const eats = grows(town, HARES, me.x, me.y);
+    if (eats) yield stay('graze', dice.between(3, 9), 'graze');
+    if (!eats || dice.chance(0.25)) yield stay('sit', dice.between(1.5, 4), 'sit');
+    const near = nextBite(me, town, HARES);
+    const far =
+      !near || dice.chance(0.15)
+        ? groundNear(town, habit.grounds[0], me.x, me.y, dice, { reach: 9, by: 'wild', roam: 0.8 })
+        : null;
     if (far ?? near) yield go((far ?? near) as Spot, 'graze', { near: 0.05, pace: far ? 6 : 1 });
   }
 

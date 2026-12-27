@@ -20,8 +20,8 @@ const NIGHT_PACE = 3;
 /** Hours a second, so that by day and night together the day has its length. */
 const DAY_HOURS = NIGHT_FROM - NIGHT_TO;
 const PACE = (DAY_HOURS + (24 - DAY_HOURS) / NIGHT_PACE) / DAY_SECONDS;
-/** How much of its pace a clock keeps while its people walk. */
-const WALKING_PACE = 0.12;
+/** How much of its pace a clock keeps while its people walk to where they have something to do. */
+export const WALKING_PACE = 0.12;
 
 /** The seconds of the town's time that so many hours take by day: for steps that are given in hours. */
 export function secondsOf(hours: number): number {
@@ -38,18 +38,21 @@ export class Clock {
     this.hour = hour;
   }
 
-  /** The clock of a household or herd: its hour when the town is opened comes from its seed. */
-  static of(seed: number): Clock {
+  /**
+   * The clock of a household or herd. Its hour when the town is opened comes from its seed and from the day of the
+   * game, so that whoever opens the town again another day does not find everybody where they were.
+   */
+  static of(seed: number, day: number): Clock {
     // Evenly over the day's length in seconds, so that as few are asleep as the short night allows.
-    const at = scatter(seed, 77) * DAY_SECONDS * PACE;
+    const at = scatter(seed, 77, day) * DAY_SECONDS * PACE;
     return new Clock(NIGHT_TO + (at < DAY_HOURS ? at : DAY_HOURS + (at - DAY_HOURS) * NIGHT_PACE));
   }
 
-  /** Lets time pass. `walking` is the share of its people who are on their way, 0 to 1. */
-  advance(seconds: number, walking: number): void {
+  /** Lets time pass. `walking` is the share of its people who are on their way, 0 to 1; `keeps` is what is left of its pace then. */
+  advance(seconds: number, walking: number, keeps = WALKING_PACE): void {
     const night = this.hour >= NIGHT_FROM || this.hour < NIGHT_TO;
     const pace = night ? PACE * NIGHT_PACE : PACE;
-    this.hour += seconds * pace * (1 - (1 - WALKING_PACE) * walking);
+    this.hour += seconds * pace * (1 - (1 - keeps) * walking);
     if (this.hour < 24) return;
     this.hour -= 24;
     this.day++;

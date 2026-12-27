@@ -129,10 +129,31 @@ describe('a band of the desert', () => {
     w.man.x = first.x + 1;
     w.man.y = first.y;
     const before = w.beasts.map((me) => ({ me, d: me.distanceTo(w.man.x, w.man.y) }));
-    w.life.town.frighten(first, w.man, Alarm.Go);
+    w.life.town.frighten(first, w.man, Alarm.Flee);
     w.pass(9);
     for (const { me, d } of before)
       if (!me.gone) expect(me.distanceTo(w.man.x, w.man.y)).toBeGreaterThan(d + 3);
+  });
+
+  it('walks off together, without running, when he only comes nearer', () => {
+    const w = watch(band('gazelle'), 'm1', JANUARY);
+    w.at(9, 40);
+    const first = w.beasts[0] as Being;
+    w.man.x = first.x + first.kind.shy[1];
+    w.man.y = first.y;
+    const nearest = (): number => Math.min(...w.beasts.map((me) => me.distanceTo(w.man.x, w.man.y)));
+    const before = nearest();
+    w.life.town.frighten(first, w.man, Alarm.Go);
+    let fastest = 0;
+    w.pass(4, () => {
+      for (const me of w.beasts) fastest = Math.max(fastest, me.speed / me.kind.pace);
+    });
+    for (const me of w.beasts) expect(me.step?.do).toBe('go');
+    w.pass(12, () => {
+      for (const me of w.beasts) fastest = Math.max(fastest, me.speed / me.kind.pace);
+    });
+    expect(fastest).toBeLessThan(2);
+    expect(nearest()).toBeGreaterThan(before + 2);
   });
 
   it('wild cattle stand and stare before they go', () => {

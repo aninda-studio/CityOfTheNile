@@ -33,7 +33,7 @@ export interface Going {
 const WING = '-wing';
 
 /** The parts of a `go`: out by the door one is behind, along the way, in by the door of the goal. */
-export const Leg = { Sill: 0, Out: 1, Way: 2, Door: 3, In: 4 } as const;
+export const Leg = { Inner: 0, Sill: 1, Out: 2, Way: 3, Door: 4, Within: 5, In: 6 } as const;
 
 export class Being {
   x = 0;
@@ -155,7 +155,9 @@ export class Being {
   aimIn = 0;
   readonly rank: number;
   /** Its size against a middling one of its kind. */
-  private readonly grown: number;
+  private grown: number;
+  /** One of the young: how many days old it is. -1 for all others, of whom nobody counts the days. */
+  days = -1;
 
   constructor(
     /** For a tap and for the card: above 0, never the same twice. */
@@ -178,6 +180,19 @@ export class Being {
     this.pace = kind.pace * (1 + lean(seed, 4) * 0.12);
     this.rank = scatter(seed, 5);
     this.clock = company.clock;
+  }
+
+  /**
+   * One of the young has come to so many days of the so many for which it is young, and goes from the least size of
+   * its kind to the largest. It never grows smaller.
+   */
+  grows(days: number, stays: number): void {
+    if (days <= this.days) return;
+    this.days = days;
+    const [small, large] = this.kind.size;
+    this.size = small + (large - small) * Math.max(0, Math.min(1, days / stays + lean(this.seed, 3) * 0.06));
+    this.scale = this.size;
+    this.grown = (2 * this.size) / (small + large);
   }
 
   /** The hour of its day, 0 to 24. */

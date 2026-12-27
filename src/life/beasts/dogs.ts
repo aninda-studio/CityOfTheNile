@@ -10,6 +10,7 @@
 // and the chase at play are guesses.
 import type { Building, BuildingId } from '../../core/types';
 import type { Being } from '../being';
+import type { Clock } from '../clock';
 import { Company, type CompanyKind } from '../company';
 import { Alarm } from '../needs';
 import type { Spot } from '../places';
@@ -21,7 +22,7 @@ import type { BeingCard, Words } from '../types';
 import { type Hours, inLegs, towards, within } from './common';
 import { atTheWall, type Ground, groundNear } from './grounds';
 import { chosen, homes, isGreat, likelihood } from './keeps';
-import { from, inSeason, type Season } from './presence';
+import { type Births, from } from './presence';
 
 /** Up from five to past ten in the evening; few are awake just before the sun. */
 const AWAKE: readonly Hours[] = [[5, 22.2]];
@@ -32,13 +33,14 @@ const PUPPIES_UP: readonly Hours[] = [
   [7, 11],
   [16, 18.6],
 ];
-const PUPPIES: Season = from(12, 5, 3, 20);
+const PUPPIES: Births = { born: from(12, 1, 2, 10), stays: 60 };
 
 /** What it goes to see on its round, best first; and where it drinks. */
 const ROUNDS: readonly Ground[] = ['heap', '@market', '@bakery', '@granary', 'rubbish', 'road'];
 const WATER: readonly Ground[] = ['@well', 'bank'];
-/** Tiles from its door that a round takes it at most. */
-const HOME_RANGE = 24;
+/** Tiles from its door that a round takes it at most: near by nearly always. */
+const HOME_RANGE = [9, 22] as const;
+const FAR_AFIELD = 0.15;
 
 /** It goes where people go, over their roads and dikes, and swims only after something. */
 const DRY = 'person';
@@ -77,9 +79,15 @@ export class Dogs extends Company {
     const small = town.age >= 7 && scatter(seed, 50) < SMALL_KIND;
     this.keep('dog', small ? 'cur' : 'dog', one ? 1 : 0);
     this.keep('hound', 'hound', hounds);
-    const nurses = one && b.type === 'house' && inSeason(town.day, [PUPPIES]);
-    const litter = nurses && chosen(town, b, 'litter', HOMES_WITH_PUPPIES);
-    this.keep('puppy', 'puppy', litter ? 3 + Math.floor(scatter(seed, 51) * 3) : 0);
+    const litter = one && b.type === 'house' && chosen(town, b, 'litter', HOMES_WITH_PUPPIES);
+    const most = litter ? 3 + Math.floor(scatter(seed, 51) * 3) : 0;
+    this.keepYoung('puppy', 'puppy', most, PUPPIES, () => scatter(seed, 52));
+  }
+
+  /** Their rounds are part of the day, and the hours in which half of them lie about are the longest of it. */
+  override readonly goesOn = 0.6;
+  override haste(clock: Clock): number {
+    return within(clock, HEAT) ? 0.4 : 0.75;
   }
 
   get awake(): boolean {
@@ -242,23 +250,27 @@ export class Dogs extends Company {
     yield stay('sniff', dice.between(1.5, 4), 'sniff');
     if (dice.chance(0.45)) yield stay('dig', dice.between(1.5, 4), 'dig');
     if (dice.chance(0.4)) yield stay('eat', dice.between(3, 7), 'eat');
+    // Where there is something to be had and one sees who comes, it stays for a while.
+    if (dice.chance(0.6)) yield stay(dice.pick(['lie', 'lie', 'sit']), dice.between(8, 24), 'watch');
   }
 
   private goal(me: Being, home: { x: number; y: number }, grounds: readonly Ground[]): Spot | null {
     const { town } = this;
     const { dice } = me;
     const first = Math.floor(dice.roll() ** 1.4 * grounds.length);
-    for (let k = 0; k < grounds.length; k++) {
-      const spot = groundNear(town, grounds[(first + k) % grounds.length], home.x, home.y, dice, {
-        reach: HOME_RANGE,
-        by: DRY,
-        roam: 0.75,
-        room: me.room,
-        least: 1.5,
-        brink: grounds === WATER,
-      });
-      if (spot) return spot;
-    }
+    for (const reach of dice.chance(FAR_AFIELD) ? HOME_RANGE.slice(1) : HOME_RANGE)
+      for (let k = 0; k < grounds.length; k++) {
+        const spot = groundNear(town, grounds[(first + k) % grounds.length], home.x, home.y, dice, {
+          reach,
+          by: DRY,
+          roam: 0.75,
+          room: me.room,
+          least: 1.5,
+          afoot: true,
+          brink: grounds === WATER,
+        });
+        if (spot) return spot;
+      }
     return null;
   }
 

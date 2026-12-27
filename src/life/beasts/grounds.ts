@@ -29,17 +29,17 @@ export function groundNear(
   wish: Wish,
 ): Spot | null {
   if (!ground.startsWith('@')) return town.places.near(ground as What, x, y, dice, wish);
-  const { reach, roam = 0.4, least = 0, room, by } = wish;
+  const { reach, roam = 0.4, least = 0, room, by, afoot = false } = wish;
   let best: Spot | null = null;
   let lowest = Number.POSITIVE_INFINITY;
   for (const b of town.buildings(ground.slice(1) as BuildingId)) {
     if (b.built < 1) continue;
     const mx = b.x + b.w / 2;
     const my = b.y + b.h / 2;
-    const far = Math.hypot(mx - x, my - y);
-    if (far > reach || far < least) continue;
-    const value = far * (1 - roam) + roam * reach * dice.roll();
-    if (value >= lowest) continue;
+    const straight = Math.hypot(mx - x, my - y);
+    if (straight > reach || straight < least) continue;
+    const luck = roam * reach * dice.roll();
+    if (straight * (1 - roam) + luck >= lowest) continue;
     const spot = town.places.near('open', mx, my, dice, {
       reach: Math.max(b.w, b.h) / 2 + BESIDE,
       roam: 0.6,
@@ -47,21 +47,34 @@ export function groundNear(
       by,
     });
     if (!spot) continue;
+    let far = straight;
+    if (afoot && by) {
+      town.ways.around(by, x, y, reach);
+      far = town.ways.afoot(town.land.tile(spot.x, spot.y));
+    }
+    const value = far * (1 - roam) + luck;
+    if (far > reach || value >= lowest) continue;
     lowest = value;
     best = spot;
   }
   return best;
 }
 
+/** A place at the foot of a wall. */
+export interface WallSpot extends Spot {
+  /** The exact direction of the wall there, for whoever runs along it. */
+  readonly along: number;
+}
+
 /**
  * Dry, open places at the foot of the wall to both sides of a door, the best one first and back to the wall:
- * there lie the dog and the cat of the house.
+ * there lie the dog and the cat of the house. They look along the wall, but not as if set out with a ruler.
  */
-export function atTheWall(town: Town, b: Building, by: WayOf): Spot[] {
+export function atTheWall(town: Town, b: Building, by: WayOf): WallSpot[] {
   const door = town.places.door(b);
   const [ox, oy] = [Math.cos(door.face), Math.sin(door.face)];
   const first = scatter(b.id, 52, town.seed) < 0.5 ? 1 : -1;
-  const out: Spot[] = [];
+  const out: WallSpot[] = [];
   for (const far of [0.5, 0.8, 1.1]) {
     for (const side of [first, -first]) {
       const x = door.outX - oy * side * far;
@@ -72,9 +85,9 @@ export function atTheWall(town: Town, b: Building, by: WayOf): Spot[] {
       while (back < 0.6 && town.land.groundAt(x + ox * (back + 0.12), y + oy * (back + 0.12)) !== G.Closed)
         back += 0.04;
       if (back >= 0.6) back = 0;
-      // Along the wall, but not as if set out with a ruler.
+      const along = door.face + (Math.PI / 2) * side;
       const askew = (scatter(b.id, 53 + out.length, town.seed) - 0.5) * 0.7;
-      out.push({ x: x + ox * back, y: y + oy * back, face: door.face + (Math.PI / 2) * side + askew });
+      out.push({ x: x + ox * back, y: y + oy * back, face: along + askew, along });
     }
   }
   return out;

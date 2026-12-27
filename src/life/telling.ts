@@ -79,11 +79,15 @@ const YEARS: Readonly<Record<string, Years>> = {
 };
 const FIRST_YEAR: ReadonlySet<string> = new Set(['calf', 'foal', 'lamb', 'kid']);
 const YEAR = 365;
+const MONTH = 30;
 
 /** The line on its age, if there is anything to say. Each has a birthday of its own; after its last year another follows it. */
 export function ageOfOne(me: Being): Words[] {
   const { name } = me.kind;
-  if (FIRST_YEAR.has(name)) return [{ key: 'life.age.first' }];
+  if (FIRST_YEAR.has(name)) {
+    const month = 1 + Math.floor(me.days / MONTH);
+    return [{ key: 'life.age.month', args: { nth: `life.nth.${Math.max(1, Math.min(13, month))}` } }];
+  }
   const years = YEARS[name];
   if (!years) return [];
   const span = years.to - years.from + 1;

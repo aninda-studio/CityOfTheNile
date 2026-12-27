@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The pen of a pasture, read off its two pictures (art/blender/models/food.py, `pasture`): the ground inside
+// the fence, what stands on it, the trays of fodder and the way to the gate. Every beast lies down on clear
+// ground, turned as it likes, and every night a little otherwise; none in the fence, on the fodder or in the way
+// of the others.
+import type { Building } from '../core/types';
+import { gapBetween, type Lying } from './crowd';
+import type { Spot } from './places';
+import type { Dice } from './scatter';
+
+/** All in tiles from the corner of the building. */
+export interface Fold {
+  /** The inside of the fence is a rounded oval: its middle and its two half axes. */
+  readonly x: number;
+  readonly y: number;
+  readonly rx: number;
+  readonly ry: number;
+  /** What stands there, as rounds: the reed roof, the heap of fodder, the bowl and the jar, the way to the gate. */
+  readonly full: readonly (readonly [x: number, y: number, r: number])[];
+  /** The trays: the middle of each, and which way it lies in degrees. */
+  readonly trays: readonly (readonly [x: number, y: number, turn: number])[];
+  /** Before the gate, seen from inside. Whoever goes in or out comes by here and not through the fence. */
+  readonly inner: readonly [x: number, y: number];
+}
+
+export const FOLDS: readonly Fold[] = [
+  {
+    x: 1.44,
+    y: 1.24,
+    rx: 1.2,
+    ry: 0.94,
+    full: [
+      [1.62, 0.6, 0.24],
+      [1.85, 0.6, 0.24],
+      [2.08, 0.6, 0.24],
+      [2.2, 0.98, 0.18],
+      [2.06, 1.05, 0.13],
+      [1.6, 1.86, 0.1],
+      [1.74, 1.84, 0.06],
+      [1.2, 2, 0.16],
+    ],
+    trays: [
+      [0.62, 0.86, 80],
+      [1, 0.62, 6],
+    ],
+    inner: [1.21, 2.04],
+  },
+  {
+    x: 1.02,
+    y: 1.3,
+    rx: 0.86,
+    ry: 1.02,
+    full: [
+      [0.74, 0.6, 0.24],
+      [0.98, 0.6, 0.24],
+      [1.22, 0.6, 0.24],
+      [1.4, 0.62, 0.18],
+      [0.98, 2.02, 0.1],
+      [1.12, 2, 0.06],
+      [1.5, 2.02, 0.18],
+    ],
+    trays: [
+      [0.4, 1.24, 84],
+      [1.56, 1.02, 100],
+    ],
+    inner: [1.5, 2.06],
+  },
+];
+
+export const foldOf = (b: Building): Fold => FOLDS[(b.variant ?? 0) % FOLDS.length] as Fold;
+
+/** A place to stand or lie for the night, and whether one has its mouth over a tray there. */
+export interface Bed extends Spot {
+  readonly fed: boolean;
+}
+
+/** Half the length and half the breadth of a tray. */
+const TRAY = { long: 0.17, broad: 0.055 };
+/** The fence with its posts, half as thick as this. */
+const FENCE = 0.05;
+/** So much clear ground every beast has round itself where there is room for it, and so often it looks for that. */
+const CLEAR = 0.045;
+const TRIES = 70;
+const TURN = Math.PI * 2;
+/** How square the oval is: 2 would be a plain one. */
+const POWER = 2.6;
+
+/** Clear ground between a point and the fence. */
+function toTheFence(fold: Fold, x: number, y: number): number {
+  const dx = Math.abs(x - fold.x) / fold.rx;
+  const dy = Math.abs(y - fold.y) / fold.ry;
+  return (1 - (dx ** POWER + dy ** POWER) ** (1 / POWER)) * Math.min(fold.rx, fold.ry) - FENCE / 2;
+}
+
+/** The least clear ground that a body has there; `at` is measured on the map. Below 0 it stands in something. */
+export function roomInFold(b: Building, at: Lying, others: Iterable<Lying>): number {
+  const fold = foldOf(b);
+  const [x, y] = [at.x - b.x, at.y - b.y];
+  const [c, s] = [Math.cos(at.heading), Math.sin(at.heading)];
+  const spine = Math.max(0, (at.length - at.breadth) / 2);
+  let least = Number.POSITIVE_INFINITY;
+  // The head and the tail, each with half the breadth round it.
+  for (const end of [-spine, spine])
+    least = Math.min(least, toTheFence(fold, x + c * end, y + s * end) - at.breadth / 2);
+  const body = { ...at, x, y };
+  for (const [fx, fy, r] of fold.full)
+    least = Math.min(least, gapBetween(body, { x: fx, y: fy, heading: 0, length: r * 2, breadth: r * 2 }));
+  for (const [tx, ty, turn] of fold.trays) {
+    const heading = (turn * Math.PI) / 180;
+    least = Math.min(
+      least,
+      gapBetween(body, { x: tx, y: ty, heading, length: TRAY.long * 2, breadth: TRAY.broad * 2 }),
+    );
+  }
+  for (const other of others) least = Math.min(least, gapBetween(at, other));
+  return least;
+}
+
+/** The body of somebody, wherever it is to be. */
+type Body = Pick<Lying, 'length' | 'breadth'>;
+
+/** Clear ground for one more: anywhere in the pen, or beside its mother. The clearest there is when all is full. */
+export function bedIn(b: Building, me: Body, others: readonly Lying[], dice: Dice, mother?: Lying): Bed {
+  const fold = foldOf(b);
+  let best: Bed | null = null;
+  let most = Number.NEGATIVE_INFINITY;
+  for (let k = 0; k < TRIES; k++) {
+    const a = dice.roll() * TURN;
+    const r = Math.sqrt(dice.roll());
+    const far = mother ? mother.breadth * 0.5 + me.breadth * 0.5 + 0.04 + 0.3 * r * (k / TRIES) : 0;
+    // At the flank of its mother, not before her feet.
+    const flank = mother ? mother.heading + (dice.chance(0.5) ? 1 : -1) * (Math.PI / 2) : 0;
+    const x = mother ? mother.x + Math.cos(flank) * far : b.x + fold.x + Math.cos(a) * r * fold.rx;
+    const y = mother ? mother.y + Math.sin(flank) * far : b.y + fold.y + Math.sin(a) * r * fold.ry;
+    const heading = mother ? mother.heading + dice.between(-0.7, 0.7) : dice.roll() * TURN;
+    const room = roomInFold(b, { x, y, heading, ...me }, others);
+    if (room <= most) continue;
+    most = room;
+    best = { x, y, face: heading, fed: false };
+    if (room >= CLEAR) break;
+  }
+  return best ?? { x: b.x + fold.x, y: b.y + fold.y, face: 0, fed: false };
+}
+
+/** Before a tray, from the side on which there is room, a little askew; null when somebody or something is in the way. */
+export function atTheTray(
+  b: Building,
+  k: number,
+  me: Body,
+  others: readonly Lying[],
+  dice: Dice,
+): Bed | null {
+  const fold = foldOf(b);
+  const tray = fold.trays[k];
+  if (!tray) return null;
+  const [tx, ty, turn] = tray;
+  const along = (turn * Math.PI) / 180;
+  // Of its two sides the one towards the middle of the pen.
+  const [nx, ny] = [-Math.sin(along), Math.cos(along)];
+  const side = nx * (fold.x - tx) + ny * (fold.y - ty) > 0 ? 1 : -1;
+  for (let n = 0; n < 6; n++) {
+    const askew = dice.between(-0.35, 0.35);
+    const face = Math.atan2(-ny * side, -nx * side) + askew;
+    const slip = dice.between(-0.6, 0.6) * TRAY.long;
+    // Its chin over the edge.
+    const far = me.length / 2 + TRAY.broad + 0.01;
+    const x = b.x + tx + Math.cos(along) * slip - Math.cos(face) * far;
+    const y = b.y + ty + Math.sin(along) * slip - Math.sin(face) * far;
+    if (roomInFold(b, { x, y, heading: face, ...me }, others) >= 0) return { x, y, face, fed: true };
+  }
+  return null;
+}

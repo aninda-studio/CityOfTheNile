@@ -682,7 +682,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   // ---------------------------------------------------------------- its age
 
   'life.age': 'In its {nth} year.',
-  'life.age.first': 'In its first year.',
+  'life.age.month': 'In its {nth} month.',
   'life.age.old': 'In its {nth} year, which is old for one of these.',
   'life.nth.1': 'first',
   'life.nth.2': 'second',

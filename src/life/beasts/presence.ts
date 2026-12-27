@@ -183,6 +183,24 @@ export function inSeason(day: number, year: readonly Season[] | undefined): bool
   return year.some(([a, b]) => (a <= b ? day >= a && day <= b : day >= a || day <= b));
 }
 
+/** When the young of a kind are born, and for how many days they are counted among the young. */
+export interface Births {
+  readonly born: Season;
+  readonly stays: number;
+}
+
+/**
+ * How many days old one of the young is on a day of the year; -1 when it is not born yet, or no longer among them.
+ * `birthday` says when in the time of births its own day is, 0 to 1: so they do not all come in one night, and
+ * are not all gone in another.
+ */
+export function daysOld(day: number, { born: [first, last], stays }: Births, birthday: number): number {
+  const year = K.daysPerYear;
+  const long = (last - first + year) % year;
+  const age = Math.floor((day - first - birthday * long + 2 * year) % year);
+  return age < stays ? age : -1;
+}
+
 /** Whether it is worth the while still to come: the time in the valley goes on for some weeks. */
 export const worthComing = (day: number, year: readonly Season[] | undefined): boolean =>
   inSeason(day, year) && inSeason((day + TOO_LATE) % K.daysPerYear, year);

@@ -43,6 +43,10 @@ const STRAIGHT_BONUS = 1.06;
 /** Tiles that one straight stretch may pass. */
 const STRETCH = 26;
 const RING = 4096;
+/** What a tile of grass or bare ground costs in the search, straight across: the measure for how far something is on foot. */
+const EASY = 12 * 5;
+/** More than the dearest step costs, for the ring of `around`. */
+const NEAR_RING = 2048;
 const FAR_AWAY = 0x3fffffff;
 
 /** A way as it is walked: the ends of its straight stretches. */
@@ -123,6 +127,11 @@ export class Ways {
   private trail = new Int32Array(512);
   private searched: Table | null = null;
   private searchedRev = -1;
+  // How far the tiles round a point are on foot.
+  private far = new Int32Array(0);
+  private readonly nearHead = new Int32Array(NEAR_RING);
+  private readonly touched: number[] = [];
+  private asked = { by: 'person' as WayOf, x: -1, y: -1, reach: -1, rev: -1 };
 
   constructor(private readonly land: Land) {}
 
@@ -165,6 +174,75 @@ export class Ways {
   sameLand(land: { by: WayOf; region: number }, x: number, y: number): boolean {
     const i = this.land.tile(x, y);
     return i >= 0 && land.region !== 0 && this.table(land.by).region[i] === land.region;
+  }
+
+  /**
+   * Measures how far it is on foot from a point to the tiles round it, over so many tiles of easy ground at most.
+   * What lies near as the kite flies may be half round the village. `afoot` gives the answers, until somebody
+   * asks from another point.
+   */
+  around(by: WayOf, x: number, y: number, reach: number): void {
+    const t = this.table(by);
+    const { asked } = this;
+    if (asked.by === by && asked.x === x && asked.y === y && asked.reach >= reach && asked.rev === t.rev)
+      return;
+    this.asked = { by, x, y, reach, rev: t.rev };
+    const { w, h } = this.land;
+    const { cost } = t;
+    if (this.far.length !== w * h) {
+      this.far = new Int32Array(w * h).fill(FAR_AWAY);
+      this.touched.length = 0;
+    }
+    const { far, nearHead, touched } = this;
+    for (const i of touched) far[i] = FAR_AWAY;
+    touched.length = 0;
+    nearHead.fill(-1);
+    const tiles: number[] = [];
+    const next: number[] = [];
+    const spent: number[] = [];
+    const most = reach * EASY;
+    let live = 0;
+    const offer = (i: number, sum: number): void => {
+      if (sum > most || (far[i] as number) <= sum) return;
+      if (far[i] === FAR_AWAY) touched.push(i);
+      far[i] = sum;
+      const at = sum & (NEAR_RING - 1);
+      next.push(nearHead[at] as number);
+      nearHead[at] = tiles.push(i) - 1;
+      spent.push(sum);
+      live++;
+    };
+    const start = this.nearest(t, x, y, 0);
+    if (start >= 0) offer(start, 0);
+    for (let sum = 0; live > 0; sum++) {
+      const at = sum & (NEAR_RING - 1);
+      for (let e = nearHead[at] as number; e !== -1; e = nearHead[at] as number) {
+        nearHead[at] = next[e] as number;
+        live--;
+        const i = tiles[e] as number;
+        if (spent[e] !== far[i]) continue;
+        const tx = i % w;
+        const ty = (i - tx) / w;
+        const west = tx > 0 ? cost[i - 1] : 0;
+        const east = tx < w - 1 ? cost[i + 1] : 0;
+        const north = ty > 0 ? cost[i - w] : 0;
+        const south = ty < h - 1 ? cost[i + w] : 0;
+        if (west) offer(i - 1, sum + west * 5);
+        if (east) offer(i + 1, sum + east * 5);
+        if (north) offer(i - w, sum + north * 5);
+        if (south) offer(i + w, sum + south * 5);
+        if (north && west && cost[i - w - 1]) offer(i - w - 1, sum + cost[i - w - 1] * 7);
+        if (north && east && cost[i - w + 1]) offer(i - w + 1, sum + cost[i - w + 1] * 7);
+        if (south && west && cost[i + w - 1]) offer(i + w - 1, sum + cost[i + w - 1] * 7);
+        if (south && east && cost[i + w + 1]) offer(i + w + 1, sum + cost[i + w + 1] * 7);
+      }
+    }
+  }
+
+  /** Tiles of easy ground on the way to a tile from where `around` was asked for last; no end of them when it is out of reach. */
+  afoot(i: number): number {
+    const far = this.far[i] ?? FAR_AWAY;
+    return far === FAR_AWAY ? Number.POSITIVE_INFINITY : far / EASY;
   }
 
   /** The state of the land by which a walker's ways are reckoned now; `Route.rev` is compared with it. */

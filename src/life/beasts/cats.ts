@@ -9,6 +9,7 @@
 // From the card of the cat in docs/research/life/animals-kept.md; seconds and distances are guesses.
 import type { Building } from '../../core/types';
 import type { Being } from '../being';
+import type { Clock } from '../clock';
 import { Company, type CompanyKind } from '../company';
 import { Alarm } from '../needs';
 import type { Spot } from '../places';
@@ -26,7 +27,9 @@ const HEAT: readonly Hours[] = [[11, 16]];
 
 /** Where there are mice, best first; and how far from its door it goes for them. */
 const HUNTS: readonly Ground[] = ['@granary', 'heap', '@bakery', 'ripe', 'stubble', 'grass', 'rubbish'];
-const RANGE = 12;
+const RANGE = [6, 12] as const;
+/** When it wakes and its bed is still in the shade it mostly turns round once and lies down again. */
+const STAYS = 0.75;
 /** It goes where people go, and does not swim. */
 const DRY = 'person';
 
@@ -40,6 +43,12 @@ export class Cats extends Company {
   override muster(): void {
     const b = this.building;
     this.keep('cat', 'cat', b && b.built >= 1 ? 1 : 0);
+  }
+
+  /** Its rounds are part of its nights, and the days that it sleeps through are longer than they. */
+  override readonly goesOn = 0.6;
+  override haste(clock: Clock): number {
+    return within(clock, UP) ? 0.8 : 0.4;
   }
 
   get up(): boolean {
@@ -74,6 +83,8 @@ export class Cats extends Company {
   /** At the foot of the wall, not always at the same place. */
   private *toBed(me: Being, b: Building): Row {
     const beds = atTheWall(this.town, b, DRY);
+    const lies = !me.hidden && beds.some((at) => me.distanceTo(at.x, at.y) < 0.3);
+    if (lies && me.dice.chance(STAYS)) return;
     const bed = beds.length > 0 ? me.dice.pick(beds) : null;
     if (bed && (me.hidden || me.distanceTo(bed.x, bed.y) > 0.3))
       yield go(bed, 'home', { near: 0.05, by: DRY });
@@ -89,7 +100,8 @@ export class Cats extends Company {
 
   /** On the doorstep, and sees who goes by. */
   private *sits(me: Being, b: Building): Row {
-    yield* this.toBed(me, b);
+    // Or wherever it is, if it has not just come out.
+    if (me.hidden || me.door || me.dice.chance(0.4)) yield* this.toBed(me, b);
     yield stay('sit', me.dice.between(5, 16), 'watch');
     yield* this.washes(me);
   }
@@ -148,16 +160,18 @@ export class Cats extends Company {
     const { town, dice } = this;
     const { outX, outY } = town.places.door(b);
     const first = Math.floor(dice.roll() ** 1.5 * HUNTS.length);
-    for (let k = 0; k < HUNTS.length; k++) {
-      const spot = groundNear(town, HUNTS[(first + k) % HUNTS.length] as Ground, outX, outY, dice, {
-        reach: RANGE,
-        by: DRY,
-        roam: 0.7,
-        room: 0.05,
-        least: 1,
-      });
-      if (spot) return spot;
-    }
+    for (const reach of RANGE)
+      for (let k = 0; k < HUNTS.length; k++) {
+        const spot = groundNear(town, HUNTS[(first + k) % HUNTS.length] as Ground, outX, outY, dice, {
+          reach,
+          by: DRY,
+          roam: 0.7,
+          room: 0.05,
+          least: 1,
+          afoot: true,
+        });
+        if (spot) return spot;
+      }
     return null;
   }
 

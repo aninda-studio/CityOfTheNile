@@ -232,14 +232,22 @@ export class Town implements Ground {
 
   /**
    * A free spot within a radius of a point, for one of a herd or of a talking group: scattered, never in rows.
-   * Null when there is no room.
+   * Null when there is no room. `on`: only on such ground, for whoever wants something to eat there.
    */
-  spotAround(me: Being, x: number, y: number, radius: number, space = 0.1): { x: number; y: number } | null {
-    for (let k = 0; k < 10; k++) {
+  spotAround(
+    me: Being,
+    x: number,
+    y: number,
+    radius: number,
+    space = 0.1,
+    on: ReadonlySet<number> | null = null,
+  ): { x: number; y: number } | null {
+    for (let k = on ? 18 : 10; k > 0; k--) {
       const a = me.dice.roll() * Math.PI * 2;
       const r = radius * Math.sqrt(me.dice.roll());
       const sx = x + Math.cos(a) * r;
       const sy = y + Math.sin(a) * r;
+      if (on && !on.has(this.land.groundAt(sx, sy))) continue;
       const cost = this.ways.cost(me.kind.walker, sx, sy);
       if (cost === 0 || cost > 60 || !this.dry(sx, sy) || this.taken(sx, sy, me.room + space)) continue;
       return { x: sx, y: sy };
@@ -568,6 +576,7 @@ export class Town implements Ground {
       company.clock.advance(
         dt * company.haste(company.clock),
         company.members.length > 0 ? Math.min(1, (2 * going) / company.members.length) : 0,
+        company.goesOn,
       );
     }
     if (thinks) this.sinceThink = 0;
@@ -665,7 +674,8 @@ export class Town implements Ground {
   private live(me: Being, dt: number, seen: boolean): void {
     if (me.gone) return;
     if (!me.step && !this.next(me)) return;
-    if (me.clock !== me.company.clock) me.clock.advance(dt * me.company.haste(me.clock), goes(me) ? 1 : 0);
+    if (me.clock !== me.company.clock)
+      me.clock.advance(dt * me.company.haste(me.clock), goes(me) ? 1 : 0, me.company.goesOn);
     me.sinceLook += dt;
     if (me.sinceLook > 0.6) this.feel(me, seen);
     const step = me.step;
@@ -780,7 +790,7 @@ export class Town implements Ground {
     } else if (step.do === 'leap') this.spring(me, step);
     else {
       me.claimX = -9;
-      me.leg = me.door ? Leg.Sill : Leg.Way;
+      me.leg = firstLeg(me);
     }
     return true;
   }
@@ -807,7 +817,7 @@ export class Town implements Ground {
       me.leg = step.hide ? Leg.Door : Leg.In;
       return;
     }
-    me.leg = me.door ? Leg.Sill : Leg.Way;
+    me.leg = firstLeg(me);
     this.askWay(me, step);
   }
 
@@ -825,6 +835,13 @@ export class Town implements Ground {
     if (!this.onItsFeet(me, dt, seen)) return false;
     const want = wantedSpeed(me, step.pace, this.heatFor(me));
     switch (me.leg) {
+      case Leg.Inner:
+      case Leg.Within: {
+        const inner = me.door?.inner;
+        if (!inner || this.to(me, inner.x, inner.y, want, false, dt, seen, true) < 0.12)
+          me.leg = me.leg === Leg.Inner ? Leg.Sill : Leg.In;
+        return false;
+      }
       case Leg.Sill: {
         const door = me.door;
         if (!door) {
@@ -863,7 +880,7 @@ export class Town implements Ground {
           me.claimX = -9;
           return true;
         }
-        me.leg = Leg.In;
+        me.leg = door.inner ? Leg.Within : Leg.In;
         return false;
       }
       default: {
@@ -1163,6 +1180,11 @@ export class Town implements Ground {
         if (seen) this.idle(me, dt);
         return false;
       }
+      const { inner } = me.door;
+      if (me.leg === Leg.Inner && inner) {
+        if (this.to(me, inner.x, inner.y, me.pace, false, dt, seen, true) < 0.12) me.leg = Leg.Sill;
+        return false;
+      }
       if (this.to(me, me.door.outX, me.door.outY, me.pace, false, dt, seen, true) < outside(me)) {
         me.door = null;
         me.doorOf = null;
@@ -1424,7 +1446,8 @@ export class Town implements Ground {
   /** Looks round for whoever is strange to it. With each who goes by and does nothing it minds the next a little less. */
   private beware(me: Being, passed: number): void {
     const { company } = me;
-    const { shy } = me.kind;
+    const { shy, wary } = me.kind;
+    const used = wary ? 0 : company.used;
     const n = this.crowd.around(me.x, me.y, shy[0] * 1.7, this.near, 96);
     let worst: number = Alarm.None;
     let by: Being | null = null;
@@ -1437,7 +1460,7 @@ export class Town implements Ground {
       if (other.kind === me.kind || other.z > 2) continue;
       if (scares >= STRANGE) about++;
       const far = other.distanceTo(me.x, me.y);
-      const alarm = alarmAt(shy, far / scares, me.temper.bold, company.used, comingOf(other, me, far));
+      const alarm = alarmAt(shy, far / scares, me.temper.bold, used, comingOf(other, me, far));
       if (alarm <= worst) continue;
       worst = alarm;
       by = other;
@@ -1507,6 +1530,15 @@ function comingOf(other: Being, me: Being, far: number): Coming {
 }
 
 const sameDoor = (a: Door, b: Door): boolean => a.x === b.x && a.y === b.y;
+
+/** With which leg somebody sets out: from deep in a pen by the point before its gate, from a sill straight out. */
+function firstLeg(me: Being): number {
+  const { door } = me;
+  if (!door) return Leg.Way;
+  const { inner } = door;
+  const deep = inner && me.distanceTo(door.x, door.y) > Math.hypot(inner.x - door.x, inner.y - door.y);
+  return deep ? Leg.Inner : Leg.Sill;
+}
 
 const MIDDLE = { x: 0, y: 0 };
 

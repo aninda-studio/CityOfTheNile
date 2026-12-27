@@ -4,6 +4,7 @@
 // one that has time, and the file in which a herd or a flock goes.
 import type { Being } from '../being';
 import type { Clock } from '../clock';
+import { G } from '../land';
 import type { Dice } from '../scatter';
 import { follow, go, type Row, type Step, waitFor } from '../steps';
 import type { Town } from '../town';
@@ -35,10 +36,35 @@ export const isDog = (m: Being): boolean => DOGS.has(m.kind.name);
 /** Ground up to this cost can be stood on without wading or trampling a crop. */
 const GOOD = 60;
 
-/** The next mouthful lies a little before it, rarely behind. */
+/** Ground by what there is on it to eat. */
+export type Food = ReadonlySet<number>;
+/** Grass, stubble and the edge of the marsh: what a beast that grazes wants under its mouth. */
+export const GREEN: Food = new Set([G.Grass, G.Stubble, G.Marsh]);
+/** The corn too, for whoever steals it. */
+export const FIELDS: Food = new Set([...GREEN, G.Sown, G.Growing, G.Ripe]);
+/** The scattered scrub of the desert too, for whoever browses there. */
+export const SCRUB: Food = new Set([...GREEN, G.Sand]);
+/** Whatever is soft: there grain was strewn, or there is something to root for. */
+export const SOFT: Food = new Set([...GREEN, G.Bare, G.Sand]);
+
+/** Whether there is anything of it to eat at a point. */
+export const grows = (town: Town, food: Food, x: number, y: number): boolean =>
+  food.has(town.land.groundAt(x, y));
+
+/** Whether there is anything of it under somebody's mouth, which is half its length before its middle. */
+export const hasABite = (me: Being, town: Town, food: Food): boolean =>
+  grows(
+    town,
+    food,
+    me.x + Math.cos(me.heading) * me.length * 0.5,
+    me.y + Math.sin(me.heading) * me.length * 0.5,
+  );
+
+/** The next mouthful lies a little before it, rarely behind; and only where there is something to eat. */
 export function nextBite(
   me: Being,
   town: Town,
+  food: Food | null,
   least = me.length * 0.5 + 0.05,
   most = me.length * 0.5 + 0.35,
 ): { x: number; y: number } | null {
@@ -47,6 +73,8 @@ export function nextBite(
     const r = me.dice.between(least, most);
     const x = me.x + Math.cos(a) * r;
     const y = me.y + Math.sin(a) * r;
+    const [bx, by] = [x + Math.cos(a) * me.length * 0.5, y + Math.sin(a) * me.length * 0.5];
+    if (food && !grows(town, food, bx, by)) continue;
     const cost = town.ways.cost(me.kind.walker, x, y);
     if (cost > 0 && cost < GOOD && !town.taken(x, y, me.room, me)) return { x, y };
   }

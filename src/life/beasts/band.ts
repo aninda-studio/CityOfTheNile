@@ -10,6 +10,7 @@
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
 import { kindOf } from '../kinds';
+import { G } from '../land';
 import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
@@ -17,7 +18,7 @@ import { follow, go, type Row, stay, waitFor } from '../steps';
 import { OF_A_BAND, temperAmong, together } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
-import { type Hours, nextBite, towards, within } from './common';
+import { type Food, GREEN, grows, type Hours, nextBite, SCRUB, SOFT, towards, within } from './common';
 import { type Ground, groundNear, tilesOf } from './grounds';
 import { inSeason, type Season, shareOf, visits } from './presence';
 
@@ -64,10 +65,15 @@ const WATCH = 14;
 const AGAIN = 100;
 /** Seconds for which nobody who comes nearer makes them choose another way than the one they are walking. */
 const ON_THE_WAY = 14;
+/** Seconds between one and the next when they walk off from somebody, and how much faster than at their food. */
+const AFTER_ANOTHER = 0.3;
+const BRISK = 1.6;
 /** Tiles that they would rather walk than have one person more about their ground. */
 const CALM = 14;
 /** Faster than any of them: each runs as fast as its kind can. */
 const FULL_SPEED = 40;
+/** What there is to eat for those who live on the rocks. */
+const LEDGES: Food = new Set([...SCRUB, G.Rock]);
 
 export class Band extends Company {
   stage: Stage = 'feed';
@@ -84,6 +90,7 @@ export class Band extends Company {
   private wentAt = Number.NEGATIVE_INFINITY;
   /** Where they leave the map together. */
   private exit: { x: number; y: number } | null = null;
+  /** Where he was from whom they last walked off or fled. */
   private threat = { x: 0, y: 0 };
 
   constructor(
@@ -212,10 +219,12 @@ export class Band extends Company {
       const spot = this.town.spotAround(me, place.x, place.y, habit.spread, 0.08) ?? place;
       if (this.flees) yield* this.flee(me, spot, same);
       else {
-        // The bold go first, the others when they have seen it.
-        if (me.skips === 0) yield waitFor(() => !same(), 0.5 + (1 - me.temper.bold) * 6, 'alert', 'alert');
+        // From somebody who comes the nearest go first, and the others as soon as they see it. Else the bold do.
+        const from = this.town.seconds < this.wentAt + 3 ? this.nearer(me) : -1;
+        const waits = from >= 0 ? from * AFTER_ANOTHER : 0.5 + (1 - me.temper.bold) * 6;
+        if (me.skips === 0) yield waitFor(() => !same(), waits, 'alert', 'alert');
         if (!same()) return;
-        yield go(spot, stage, { near: 0.25 });
+        yield go(spot, stage, { near: 0.25, pace: from >= 0 ? BRISK : 1 });
       }
     }
     if (mother) yield* this.byMother(me, mother, same);
@@ -224,8 +233,22 @@ export class Band extends Company {
     else yield* this.feeding(me, place, same);
   }
 
+  /** The beasts of the river land want grass; those of the desert live on its scrub, and find it on the ledges too. */
+  private get eats(): Food {
+    const [first] = this.habit.grounds;
+    if (first === 'cliff') return LEDGES;
+    return first === 'desert' || first === 'desertEdge' ? (this.habit.bite === 'peck' ? SOFT : SCRUB) : GREEN;
+  }
+
   private motherOf(me: Being): Being | undefined {
     return this.member('grown', me.n) ?? this.member('grown');
+  }
+
+  /** How many of them are nearer to whoever has come. */
+  private nearer(me: Being): number {
+    const { threat } = this;
+    const far = me.distanceTo(threat.x, threat.y);
+    return this.members.filter((m) => m !== me && m.distanceTo(threat.x, threat.y) < far).length;
   }
 
   /** The first bounds, the others after it; far off they stop, turn round and look back. */
@@ -245,6 +268,7 @@ export class Band extends Company {
   /** A few mouthfuls, a step, a look round; and one of them has its head up while the others eat. */
   private *feeding(me: Being, place: Spot, same: () => boolean): Row {
     const { town, habit } = this;
+    const food = this.eats;
     const until = (): boolean => !same();
     const { dice } = me;
     while (same()) {
@@ -252,12 +276,15 @@ export class Band extends Company {
         yield stay('alert', WATCH, 'watch', { until: () => !same() || !this.watches(me) });
         continue;
       }
-      yield stay(habit.bite, dice.between(3, 10), habit.bite, { until });
+      // Where nothing grows it has its head up, and goes on.
+      const eats = grows(town, food, me.x, me.y);
+      if (eats) yield stay(habit.bite, dice.between(3, 10), habit.bite, { until });
       if (!same()) return;
-      if (dice.chance(0.12)) yield stay('alert', dice.between(1, 2.5), 'look', { until });
-      const far = me.distanceTo(place.x, place.y) > habit.spread + 0.4 || dice.chance(0.12);
-      const next = far ? town.spotAround(me, place.x, place.y, habit.spread, 0.08) : nextBite(me, town);
-      if (next && same()) yield go(next, habit.bite, { near: 0.08, pace: far ? 0.8 : 0.5 });
+      if (!eats || dice.chance(0.12)) yield stay('alert', dice.between(1, 2.5), 'look', { until });
+      const near = eats && dice.chance(0.88) && me.distanceTo(place.x, place.y) < habit.spread + 0.4;
+      const bite = near ? nextBite(me, town, food) : null;
+      const next = bite ?? town.spotAround(me, place.x, place.y, habit.spread, 0.08, food);
+      if (next && same()) yield go(next, habit.bite, { near: 0.08, pace: bite ? 0.5 : 0.8 });
     }
   }
 
@@ -348,6 +375,7 @@ export class Band extends Company {
       // One has seen it, and they walk off together before it is near.
       if (town.seconds < Math.max(this.wentAt, this.fledAt) + ON_THE_WAY) return 'calm';
       this.wentAt = town.seconds;
+      this.threat = { x: by.x, y: by.y };
       if (!this.moveOn(6, by)) return null;
     } else {
       // They are off already.

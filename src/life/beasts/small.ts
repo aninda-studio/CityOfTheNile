@@ -195,7 +195,7 @@ export class Small extends Company {
       const house = this.houseNear(me, x, y, reach);
       const spots = house ? atTheWall(town, house, me.kind.walker) : [];
       const at = spots.length > 0 ? dice.pick(spots) : null;
-      if (at && this.free(me, at)) return { x: at.x, y: at.y, along: at.face ?? Number.NaN, other: null };
+      if (at && this.free(me, at)) return { x: at.x, y: at.y, along: at.along, other: null };
     }
     const ground = dice.pick(habit.grounds) as Ground;
     const at = groundNear(town, ground, x, y, dice, { reach, roam: 0.9, by: me.kind.walker });

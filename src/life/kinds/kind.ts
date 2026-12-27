@@ -82,6 +82,8 @@ export interface Kind {
   readonly folds: number;
   /** Distances from a person at which it lifts its head, goes away, flees. 0: it does not mind. */
   readonly shy: readonly [look: number, go: number, flee: number];
+  /** Whether it never gets used to people, however many have gone by and done nothing. */
+  readonly wary: boolean;
   /** How much it frightens those who are shy: 1 as a man does, 0.5 only at half the distance, 0 nobody. */
   readonly scares: number;
   /** Length of the largest that mind it, in tiles: a bull does not run from a cat. Everybody minds a man. */
@@ -113,6 +115,7 @@ export function beast(told: Told): Kind {
     draws: 0.74,
     folds: 0,
     shy: [0, 0, 0],
+    wary: false,
     scares: 0,
     awes: 99,
     flight: null,

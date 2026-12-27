@@ -4,9 +4,10 @@
 // flock of ibises, the dogs of a doorstep. It says who belongs to it now, and what each of them does next;
 // the engine (town.ts) does the rest. How to write one: docs/design/notes/life-engine.md.
 import type { Building, BuildingId } from '../core/types';
+import { type Births, daysOld } from './beasts/presence';
 import type { Being } from './being';
 import { seedOfMember } from './being';
-import { Clock } from './clock';
+import { Clock, WALKING_PACE } from './clock';
 import { kindOf } from './kinds';
 import type { Spot, What, Wish } from './places';
 import { Dice, scatter, seedOf, seedOfWord } from './scatter';
@@ -53,7 +54,7 @@ export abstract class Company {
   ) {
     this.seed = seedOf(seedOfWord(sort.name), site, town.seed);
     this.dice = new Dice(seedOf(this.seed, 99));
-    this.clock = Clock.of(this.seed);
+    this.clock = Clock.of(this.seed, Math.floor(town.state.day));
   }
 
   // ---------------------------------------------------------------- what a company says
@@ -74,6 +75,12 @@ export abstract class Company {
   haste(_clock: Clock): number {
     return 1;
   }
+
+  /**
+   * How much of its pace the clock keeps while they walk. Hardly any where the way is only the way to something;
+   * more for those that go about for its own sake, as a dog does on its round: else that would fill their day.
+   */
+  readonly goesOn: number = WALKING_PACE;
 
   /**
    * Somebody strange has come near (`Alarm.Look`, `Go`, `Flee`). A row given here is done at once, and
@@ -108,8 +115,27 @@ export abstract class Company {
     return this.town.building(this.site);
   }
 
-  /** So many of a role belong to the company, no more and no fewer. New ones arrive, spare ones depart in time. */
-  protected keep(role: string, kindName: string, count: number): void {
+  /** Whether somebody of a role may join just now. If not, it is asked again later. */
+  protected joins(_role: string): boolean {
+    return true;
+  }
+
+  /** Whether somebody who is one too many may go just now. If not, it is asked again later. */
+  protected parts(_me: Being): boolean {
+    return true;
+  }
+
+  /**
+   * So many of a role belong to the company, no more and no fewer. New ones arrive, spare ones depart in time.
+   * Where each of them has a time of its own, `there` tells for its number whether it is among them now; and for
+   * somebody who is, whether it still is the same one.
+   */
+  protected keep(
+    role: string,
+    kindName: string,
+    count: number,
+    there: (n: number, me?: Being) => boolean = () => true,
+  ): void {
     const { town } = this;
     const kind = kindOf(kindName);
     const wanted = town.hasBody(kind) ? Math.max(0, Math.round(count)) : 0;
@@ -119,22 +145,42 @@ export abstract class Company {
       this.roleNumbers.set(role, roleNo);
     }
     for (let n = 0; n < wanted; n++) {
-      if (this.member(role, n)) continue;
+      if (this.member(role, n) || !there(n)) continue;
+      if (!this.joins(role)) break;
       const me = town.newBeing(this, kind, seedOfMember(this.seed, roleNo, n), role, n);
       if (this.ownHours) me.clock = new Clock((this.clock.hour + (scatter(me.seed, 21) - 0.5) * 2 + 24) % 24);
       this.members.push(me);
       this.arrive(me);
     }
-    let most = 0;
-    for (const m of this.members) if (m.role === role && !m.leaving) most = Math.max(most, m.n + 1);
-    if (most <= wanted) {
+    const spare = this.members.filter(
+      (m) => m.role === role && !m.leaving && (m.n >= wanted || !there(m.n, m)),
+    );
+    if (spare.length === 0) {
       this.spare.delete(role);
       return;
     }
     const since = this.spare.get(role) ?? town.seconds;
     this.spare.set(role, since);
     if (town.seconds - since < PATIENCE) return;
-    for (const m of this.members) if (m.role === role && m.n >= wanted) town.dismiss(m);
+    for (const m of spare) if (this.parts(m)) town.dismiss(m);
+  }
+
+  /**
+   * The young of the year, up to so many: each has a birthday of its own, comes when it is born, grows, and is no
+   * longer counted among the young when its time is over.
+   */
+  protected keepYoung(
+    role: string,
+    kindName: string,
+    most: number,
+    births: Births,
+    birthday: (n: number) => number,
+  ): void {
+    const days = (n: number): number => daysOld(this.town.day, births, birthday(n));
+    // Whoever is older than the one that now has its number is of last year.
+    this.keep(role, kindName, most, (n, me) => days(n) >= 0 && (!me || me.days <= days(n)));
+    for (const m of this.members)
+      if (m.role === role && !m.leaving) m.grows(days(m.n) < 0 ? births.stays : days(m.n), births.stays);
   }
 
   member(role: string, n = 0): Being | undefined {

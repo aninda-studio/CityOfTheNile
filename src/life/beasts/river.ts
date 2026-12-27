@@ -18,7 +18,7 @@ import { follow, go, type Row, stay, waitFor } from '../steps';
 import { counted, kindred, OF_THE_WILD, temperAmong } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
-import { type Hours, nextBite, towards, within } from './common';
+import { FIELDS, type Hours, nextBite, towards, within } from './common';
 import { tilesOf } from './grounds';
 import { from, inSeason, type Season, shareOf, visits, worthComing } from './presence';
 
@@ -337,7 +337,7 @@ export class Pod extends OfTheRiver {
     yield go(grass, 'graze', { near: 0.3, pace: TROTS });
     while (same()) {
       yield stay('graze', dice.between(8, 20), 'graze', { until: () => !same() });
-      const next = nextBite(me, town, 0.1, 0.4);
+      const next = nextBite(me, town, FIELDS, 0.1, 0.4);
       if (next && same()) yield go(next, 'graze', { near: 0.08, pace: 0.6 });
     }
   }

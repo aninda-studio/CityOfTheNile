@@ -455,6 +455,7 @@ export const WILD: readonly Kind[] = [
     swims: mps(0.5),
     draws: 0.6,
     shy: shy(6),
+    wary: true,
   }),
 
   // --- by night in the air. They have no body for the ground: hanging in a crown or a crack nobody sees them.

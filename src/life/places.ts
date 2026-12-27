@@ -21,6 +21,7 @@ import {
   stateOf,
 } from '../render/pictures';
 import type { Piece } from './fabric';
+import { foldOf } from './folds';
 import { G, type Land } from './land';
 import { type Dice, scatter } from './scatter';
 import type { WayOf, Ways } from './ways';
@@ -38,6 +39,8 @@ export interface Door extends Spot {
   readonly outY: number;
   /** Clear width in tiles where it is more than one goes through at a time. */
   readonly wide?: number;
+  /** Before a gate, seen from inside: whoever goes in or out of a pen comes by here, and not through its fence. */
+  readonly inner?: { readonly x: number; readonly y: number };
 }
 
 /** The gate of a pasture between its two wings of reed is a metre and a half wide. */
@@ -97,6 +100,8 @@ export interface Wish {
   roam?: number;
   /** At least so far from the point asked about. */
   least?: number;
+  /** All these distances as they are on foot, for `by`, round walls and water; else as the kite flies. */
+  afoot?: boolean;
   /** Only where the water will not be deeper in the next days than one can stand in, tiles. */
   soon?: number;
   /** How far it would rather go than have one person more about the place, in tiles: for the shy. */
@@ -249,8 +254,10 @@ export class Places {
     const [gap, face] = gaps[0] as [number, number];
     const outX = x - Math.cos(face) * (Math.max(0, gap) + 0.4);
     const outY = y - Math.sin(face) * (Math.max(0, gap) + 0.4);
-    const wide = b.type === 'pasture' ? GATE : undefined;
-    return this.ways.open('person', outX, outY) ? { x, y, face, outX, outY, wide } : null;
+    if (!this.ways.open('person', outX, outY)) return null;
+    if (b.type !== 'pasture') return { x, y, face, outX, outY };
+    const [ix, iy] = foldOf(b).inner;
+    return { x, y, face, outX, outY, wide: GATE, inner: { x: b.x + ix, y: b.y + iy } };
   }
 
   /** For a place without a door: the side of the nearest road, else the south, else whatever side is open. */
@@ -295,8 +302,10 @@ export class Places {
   near(what: What, x: number, y: number, dice: Dice, wish: Wish): Spot | null {
     const { land } = this;
     const { reach, by, room = 0, quiet = 0, close = 99, roam = 0.4, least = 0, soon = 99, calm = 0 } = wish;
-    const { deep = 0, river = 99, brink = false } = wish;
+    const { deep = 0, river = 99, brink = false, afoot = false } = wish;
     const home = by ? this.ways.near(by, x, y) : null;
+    const walked = afoot && by !== undefined;
+    if (walked) this.ways.around(by, x, y, reach);
     const cx = Math.floor(x);
     const cy = Math.floor(y);
     let best: Spot | null = null;
@@ -312,7 +321,7 @@ export class Places {
           if (land.quiet[i] < quiet || land.quiet[i] > close || land.soon[i] > soon) continue;
           if (land.shore[i] > river) continue;
           if (!this.fits(what, i)) continue;
-          const far = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
+          const far = walked ? this.ways.afoot(i) : Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
           if (far > reach || far < least) continue;
           let value = far * (1 - roam) + roam * reach * dice.roll();
           if (value >= lowest) continue;
