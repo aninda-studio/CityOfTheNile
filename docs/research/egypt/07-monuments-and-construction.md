@@ -442,7 +442,7 @@ Method: a research agent took every line that still said "unverified", "from mem
 | Cutting trenches and levering blocks out | Confirmed | [31][32][34] |
 | Unfinished Obelisk: weight, date | Corrected: 1,168 English tons are about 1,190 tonnes; Hatshepsut is only Engelbach's cautious guess | [29] |
 | Soaked wooden wedges | Confirmed that they should not be shown: "a fiction" for hard stone | [31] |
-| Djehutihotep's statue: 172 men (no mark) | Corrected: 168 haulers and about 58 tonnes in the latest study | [60] |
+| Djehutihotep's statue: 172 men (no mark) | Corrected: 168 haulers and about 58 tonnes in the study of 2018. The third check found a newer one, of 2020: 172 men and about 70 tonnes [75] | [60] |
 | Wet sand | Confirmed: nearly half the pull, but only with the right amount of water | [35] |
 | Lost Nile branch | Confirmed; the numbers are left to document 1 | [36] |
 | Muon scans | Confirmed; the corridor's size added | [37] |

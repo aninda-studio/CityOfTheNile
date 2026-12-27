@@ -552,7 +552,7 @@ Method: a research agent took every line that still said "unverified", "not re-c
 
 | Point | Result | Source |
 |---|---|---|
-| Djehutyhotep's colossus: 172 men, 58 t, wetted ground | Corrected: 168 haulers in the latest count | [30] |
+| Djehutyhotep's colossus: 172 men, 58 t, wetted ground | Corrected: 168 haulers in the count of 2018. The third check found a newer one, of 2020: 172 men and about 70 tonnes [61] | [30] |
 | Wet sand cuts the pull | Confirmed, nearly by half | [31] |
 | End of Akhenaten's reign on Shaw's dates | Confirmed, c. 1336 BC | [42] |
 | Trade only at Iken; patrol reports | Confirmed | [32][33] |
