@@ -128,13 +128,10 @@ class Website {
   folder: string;
   /** What browsers have asked for since the list was last emptied. */
   asked: string[] = [];
-  raw: string[] = [];
 
   constructor(folder: string) {
     this.folder = folder;
-    this.#server = createServer((request, answer) => {
-      const { url = '', headers } = request;
-      this.raw.push(`${Date.now() % 100000} ${url} mode=${headers['sec-fetch-mode']} dest=${headers['sec-fetch-dest']} cache=${headers['cache-control']} ref=${headers.referer} accept=${headers.accept?.slice(0, 30)}`);
+    this.#server = createServer(({ url = '' }, answer) => {
       const path = url.split('?', 1)[0];
       const file = path.startsWith('/CityOfTheNile/') ? path.slice(15) || 'index.html' : '..';
       this.asked.push(file);
@@ -165,6 +162,8 @@ async function visit(page: Page, address: string): Promise<void> {
   await page.goto(address);
   await expect(title(page)).toBeVisible();
   await page.evaluate(async () => {
+    // "ready" is answered when the worker begins to take over. A page opened in that very moment is still
+    // asked of the website as well by Safari's engine, so wait until the worker is in charge.
     const { active } = await navigator.serviceWorker.ready;
     while (active?.state !== 'activated') await new Promise((done) => setTimeout(done, 10));
   });
@@ -208,7 +207,6 @@ test('a new version waits for the next start and then replaces the old one as a 
     const address = await website.open();
     await visit(page, address);
     website.folder = folder;
-    website.raw.push(`${Date.now() % 100000} --- activated; the new version is on the website`);
     website.asked = [];
 
     // The old version still starts, whole, while the new one is fetched beside it.
@@ -221,7 +219,6 @@ test('a new version waits for the next start and then replaces the old one as a 
     // What has not changed is not fetched again. The worker's own file does not count: a browser looks at
     // it when a page is opened and again when the page registers it, and Firefox may do both.
     const fetched = website.asked.filter((file) => file !== 'sw.js');
-    console.log(`${fetched.length === 2 ? 'AS EXPECTED' : 'ONE TOO MANY'}\n  ${website.raw.slice(-14).join('\n  ')}`);
     expect(fetched.sort()).toEqual(['assets/index-next.js', 'index.html']);
 
     // At the next start the new version takes over, and it needs no internet either.
