@@ -3,46 +3,16 @@
 // The herds of the pastures against docs/research/life/animals-kept.md: which beasts in which age, how each
 // kind walks, when they rest and drink, and that all are home before dark.
 import { describe, expect, it } from 'vitest';
-import { HERDS, Herd, STOCK } from '../../../src/life/beasts/herd';
+import { type Herd, STOCK } from '../../../src/life/beasts/herd';
 import type { Being } from '../../../src/life/being';
-import { addHerds } from './report';
-import { lifeOf, openTown, type TownName, wholeMap } from './towns';
+import { doingKey } from '../../../src/ui/game/being-words';
+import { herdOf } from './herd-of';
 
 const JANUARY = 200;
 const MARCH = 262;
 const MAY = 320;
 const SEPTEMBER = 80;
-
-/** A town with eight pastures, opened before the day begins, and the first herd of cattle in it, or the first flock. */
-function herdOf(name: TownName, cattle: boolean, day: number) {
-  const t = openTown(name);
-  t.state.day += day - (t.state.day % 365);
-  addHerds(t, 8);
-  const life = lifeOf([HERDS], 4);
-  const look = (dt: number): void => life.update(t.state, t.ctx, wholeMap(t.state), dt);
-  look(0);
-  const herds = life.town.companies.filter((c): c is Herd => c instanceof Herd);
-  const herd = herds.find((h) => h.ofCattle === cattle && h.members.length > 4) as Herd;
-  let hour = -1;
-  const pass = (seconds: number, seen?: () => void): void => {
-    for (let s = 0; s < seconds; s += 1 / 30) {
-      if (hour >= 0) for (const h of herds) h.clock.hour = hour;
-      look(1 / 30);
-      seen?.();
-    }
-  };
-  return {
-    life,
-    herd,
-    herds,
-    pass,
-    at(h: number, seconds = 1): void {
-      hour = h;
-      pass(seconds);
-    },
-    of: (...roles: string[]): Being[] => herd.members.filter((m) => roles.includes(m.role) && !m.leaving),
-  };
-}
+const NOVEMBER = 140;
 
 const middle = (list: readonly Being[]): { x: number; y: number } => ({
   x: list.reduce((sum, m) => sum + m.x, 0) / list.length,
@@ -66,12 +36,48 @@ describe('what the pastures keep', () => {
     }
   });
 
-  it('has lambs and kids from January to May only', () => {
+  it('has lambs and kids from their birth in winter and spring until they are grown in the autumn', () => {
     const spring = herdOf('m5', false, MARCH);
     expect(spring.of('lamb').length).toBeGreaterThan(1);
     expect(spring.of('kid').length).toBeGreaterThan(1);
-    const autumn = herdOf('m5', false, 140);
+    const autumn = herdOf('m5', false, NOVEMBER);
     expect(autumn.of('lamb', 'kid')).toHaveLength(0);
+  });
+
+  it('has young of every age beside each other, each as large as its days', () => {
+    const { herds } = herdOf('m5', true, MAY);
+    const calves = herds.flatMap((h) => h.members.filter((m) => m.role === 'calf'));
+    expect(calves.length).toBeGreaterThan(10);
+    // Born between the first of November and the end of May, so none is older than half a year in the middle of May.
+    for (const calf of calves) {
+      expect(calf.days).toBeGreaterThanOrEqual(0);
+      expect(calf.days).toBeLessThan(200);
+    }
+    const sorted = [...calves].sort((a, b) => a.days - b.days);
+    const third = Math.floor(sorted.length / 3);
+    const size = (list: Being[]): number => list.reduce((sum, m) => sum + m.scale, 0) / list.length;
+    expect((sorted[sorted.length - 1] as Being).days - (sorted[0] as Being).days).toBeGreaterThan(90);
+    expect(size(sorted.slice(-third))).toBeGreaterThan(size(sorted.slice(0, third)) * 1.08);
+  });
+
+  it('has a ram or two in every flock, and never one for a mother', () => {
+    for (const town of ['m1', 'm5', 'm8'] as const) {
+      const { herds } = herdOf(town, false, MARCH);
+      let flocks = 0;
+      for (const h of herds) {
+        const many = (role: string): number => h.members.filter((m) => m.role === role && !m.leaving).length;
+        const ewes = many('sheep');
+        if (h.ofCattle || ewes + many('ram') < 4) {
+          expect(many('ram'), `${town} ${h.site}`).toBe(0);
+          continue;
+        }
+        flocks++;
+        expect(many('ram'), `${town} ${h.site}`).toBeGreaterThan(0);
+        expect(many('ram'), `${town} ${h.site}`).toBeLessThanOrEqual(2);
+        expect(ewes, `${town} ${h.site}`).toBeGreaterThan(many('ram'));
+      }
+      expect(flocks, town).toBeGreaterThan(1);
+    }
   });
 
   it('keeps cattle in some, sheep and goats in others, and never both in one', () => {
@@ -185,6 +191,31 @@ describe('the day of a herd', () => {
     const each = way / them.length / 2;
     expect(each).toBeGreaterThan(0.8);
     expect(each).toBeLessThan(1.9);
+  });
+
+  it('keeps its head down for the few steps from bite to bite', () => {
+    const w = herdOf('m5', true, JANUARY);
+    w.at(8, 150);
+    let creeps = 0;
+    let down = 0;
+    const said = new Set<string>();
+    w.pass(60, () => {
+      for (const h of w.herds) {
+        if (!h.settled) continue;
+        for (const m of h.members) {
+          if (m.step?.do !== 'go' || m.step.why !== 'graze' || m.step.gait !== 'forage') continue;
+          creeps++;
+          if (m.speed < 0.02) continue;
+          const card = w.life.describe(m.who);
+          if (card) said.add(doingKey(card));
+          if (m.actName === 'forage') down++;
+        }
+      }
+    });
+    expect(creeps).toBeGreaterThan(500);
+    expect(down / creeps).toBeGreaterThan(0.6);
+    // Whoever looks at its card reads that it grazes, not that it is on its way somewhere.
+    expect([...said].filter((key) => key.includes('going'))).toEqual([]);
   });
 
   it('lies chewing at noon in the hot months, most of it', () => {

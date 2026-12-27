@@ -111,10 +111,14 @@ const UP_BEFORE = 12;
 /** For less than so much of an hour it does not lie down, and after this hour it looks for no other ground, but goes home. */
 const WORTH_WHILE = 0.5;
 const LATE = 16.2;
-/** One heap of fodder for so many of them, so far from the next, in tiles; and so far from its middle lies the mouth of one that eats there. */
+/**
+ * One heap of fodder for so many of them, and so far from the next, in tiles, cattle needing more room than sheep;
+ * so far from its middle lies the mouth of one that eats there; and nearer than that nobody lies down.
+ */
 const TO_A_HEAP = 3;
-const HEAPS_APART = 0.8;
+const HEAPS_APART = { cattle: 1.2, flock: 0.8 };
 const TO_THE_MOUTH = 0.075;
+const OFF_THE_HEAPS = 0.55;
 /** Ground on which fodder is laid: not in the corn, not on a road, not in a ditch. */
 const FOR_FODDER: Food = new Set([...SCRUB, G.Bare, G.Rock, G.Dike]);
 /** The water's edge moves every day: only where it has come so deep over their place they look for another. */
@@ -280,10 +284,14 @@ export class Herd extends Company {
     return 'graze';
   }
 
-  /** Whether the pen lies under water, or will within weeks. */
+  /** Whether water stands in the pen or before its gate, or will within weeks. */
   private get awash(): boolean {
-    const { x, y, outX, outY } = this.gate();
-    return !!this.building && !(this.town.dry(x, y) && this.town.dry(outX, outY));
+    const { building: b, town } = this;
+    if (!b) return false;
+    const { outX, outY } = this.gate();
+    for (let y = b.y; y < b.y + b.h; y++)
+      for (let x = b.x; x < b.x + b.w; x++) if (!town.dry(x + 0.5, y + 0.5)) return true;
+    return !town.dry(outX, outY);
   }
 
   /** Whether the place where it is, or to which it is going, is no longer what it was. */
@@ -387,11 +395,12 @@ export class Herd extends Company {
     const wanted = Math.ceil(this.count((m) => GROWN.includes(m.role as Grown)) / TO_A_HEAP);
     for (let k = 0; k < wanted * 12 && out.length < wanted; k++) {
       const a = dice.roll() * Math.PI * 2;
-      const r = SCATTER * 0.75 * Math.sqrt(dice.roll());
+      const r = SCATTER * 0.8 * Math.sqrt(dice.roll());
       const at = { x: place.x + Math.cos(a) * r, y: place.y + Math.sin(a) * r, face: a };
       if (!town.ways.open('herd', at.x, at.y) || !town.dry(at.x, at.y)) continue;
       if (!FOR_FODDER.has(town.land.groundAt(at.x, at.y))) continue;
-      if (out.every((heap) => Math.hypot(heap.x - at.x, heap.y - at.y) > HEAPS_APART)) out.push(at);
+      const apart = this.ofCattle ? HEAPS_APART.cattle : HEAPS_APART.flock;
+      if (out.every((heap) => Math.hypot(heap.x - at.x, heap.y - at.y) > apart)) out.push(at);
     }
     return out;
   }
@@ -458,13 +467,24 @@ export class Herd extends Company {
     }
   }
 
-  /** From heap to heap: he shakes out straw, or reeds that were cut for them. */
+  /** From heap to heap, always to the nearest: he shakes out straw, or reeds that were cut for them. */
   private *laysFodder(me: Being, same: () => boolean): Row {
-    for (const heap of this.heaps.slice(this.strewn)) {
+    const { heaps } = this;
+    const far = (heap: Spot): number => me.distanceTo(heap.x, heap.y);
+    while (this.strewn < heaps.length) {
+      const next = heaps.splice(this.strewn).sort((a, b) => far(a) - far(b));
+      heaps.push(...next);
+      const heap = next[0] as Spot;
       // When the town is opened it has long been done.
       if (me.skips === 0) {
-        yield go(heap, 'feed', { near: 0.16 });
-        yield stay('lift', me.dice.between(1.5, 2.5), 'feed');
+        yield go(heap, 'feed', { near: 0.25 });
+        if (!same()) return;
+        // Somebody lies in his way there: one heap less.
+        if (far(heap) > 0.35) {
+          heaps.splice(heaps.indexOf(heap), 1);
+          continue;
+        }
+        yield stay('lift', me.dice.between(1.5, 2.5), 'feed', { face: towards(me, heap) });
         if (!same()) return;
       }
       this.lay('fodder', heap.x, heap.y);
@@ -958,19 +978,31 @@ export class Herd extends Company {
       const at = night() ? null : this.besideAHeap(me);
       if (at) {
         yield go(at, 'feed', { near: 0.03, pace: 0.7 });
+        // Another was there first, or lies in the way.
+        if (me.distanceTo(at.x, at.y) > 0.07) continue;
         yield stay('feed', dice.between(20, 50), 'feed', { face: at.face, until });
         if (!same() || dice.chance(0.3)) continue;
       }
-      // Hardly a step farther than it must, so that another can come to the heap.
-      const from = at ?? place;
-      const aside = this.town.spotAround(me, from.x, from.y, at ? 0.9 : SCATTER * 0.8);
       const stands = !at && me.distanceTo(place.x, place.y) < SCATTER && this.town.dry(me.x, me.y);
-      if (aside && !stands) yield go(aside, 'rest', { near: 0.15, pace: 0.7 });
+      const aside = stands ? null : this.asideFrom(me, at ?? place, at ? 1.2 : SCATTER * 0.8);
+      if (aside) yield go(aside, 'rest', { near: 0.15, pace: 0.7 });
       if (at || night()) {
         const act = night() && !DOZES.has(me.role) && dice.chance(0.35) ? 'sleep' : resting(me, 0.8);
         yield stay(act, dice.between(25, 60), act === 'stand' ? 'doze' : act, { until });
       } else yield stay('stand', dice.between(3, 7), 'feed', { until });
     }
+  }
+
+  /** Hardly a step farther than it must, but not so near to a heap that nobody else could come to it. */
+  private asideFrom(me: Being, from: Spot, reach: number): { x: number; y: number } | null {
+    let spot: { x: number; y: number } | null = null;
+    for (let k = 0; k < 4; k++) {
+      spot = this.town.spotAround(me, from.x, from.y, reach);
+      const off = (heap: Spot): boolean =>
+        !spot || Math.hypot(heap.x - spot.x, heap.y - spot.y) > OFF_THE_HEAPS + me.length / 2;
+      if (this.heaps.every(off)) break;
+    }
+    return spot;
   }
 
   /** Where it has its mouth over one of the heaps that lie there, mostly the nearest, on a side where nobody stands. */
@@ -985,8 +1017,10 @@ export class Herd extends Company {
       const far = me.length / 2 + TO_THE_MOUTH;
       const x = heap.x - Math.cos(face) * far;
       const y = heap.y - Math.sin(face) * far;
-      if (town.ways.open('herd', x, y) && town.dry(x, y) && !town.taken(x, y, me.room * 0.7, me))
-        return { x, y, face };
+      if (!town.ways.open('herd', x, y) || !town.dry(x, y) || town.taken(x, y, me.room * 0.7, me)) continue;
+      // It comes to it from behind that spot, so there has to be room as well.
+      const tail = { x: x - Math.cos(face) * me.length, y: y - Math.sin(face) * me.length };
+      if (k > 9 || !town.taken(tail.x, tail.y, me.breadth / 2, me)) return { x, y, face };
     }
     return null;
   }
@@ -1039,7 +1073,8 @@ export class Herd extends Company {
         const heap = this.fed ? this.besideAHeap(me) : null;
         if (heap && Math.hypot(heap.x - mother.x, heap.y - mother.y) < 1) {
           yield go(heap, 'feed', { near: 0.03, pace: 0.7 });
-          yield stay('feed', dice.between(4, 9), 'feed', { face: heap.face, until: parted });
+          if (me.distanceTo(heap.x, heap.y) < 0.07)
+            yield stay('feed', dice.between(4, 9), 'feed', { face: heap.face, until: parted });
           continue;
         }
         const nibbles = hasABite(me, this.town, GREEN);
