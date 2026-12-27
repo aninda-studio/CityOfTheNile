@@ -296,7 +296,7 @@ Names are those of well-known individuals of each period [R1][R17]. Rules:
 
 ### C5. Presenting dates
 
-- **How Egyptians dated.** By the reigning king's year, the season, the month number and the day: the landmarks that Akhenaten had cut round Amarna are dated Year 6, month 4 of Peret, day 13 [75]. Old Kingdom years were named after the cattle count, which was often but not always held every second year, so conversion is uncertain; Merer's logbook belongs to the year after Khufu's thirteenth count, about Year 26 [58].
+- **How Egyptians dated.** By the reigning king's year, the season, the month number and the day: most of the landmarks that Akhenaten had cut round Amarna are dated Year 6, month 4 of Peret, day 13 [75]; the city was founded in Year 5 [49, p. 6]. Old Kingdom years were named after the cattle count, which was often but not always held every second year, so conversion is uncertain; Merer's logbook belongs to the year after Khufu's thirteenth count, about Year 26 [58].
 - **No era.** There was no running count of years. Modern BC dates rest on king lists, astronomy and radiocarbon dating, which broadly supports the conventional scheme and suggests that the New Kingdom began about ten years earlier [42]. Sources still differ: three modern lists begin the reign of Senusret II c. 1900, c. 1897 and c. 1877 BC [73, p. 498].
 - **Recommendation (ours).** In the world (interface, letters, dialogue): "Year 12, month 2 of Akhet, day 20". Outside it (mission select, codex): "c. 2570 BC". Always write "c." before 664 BC, never let a character know a BC date, and keep to one chronology.
 
@@ -458,7 +458,7 @@ Numbers 2, 7 and 24 were read on 23 December 2026 through an automated page read
 75. J. H. Breasted, *Ancient Records of Egypt* II (1906), §§ 949-972, the Amarna landmarks; the date in § 959. https://archive.org/details/ancientrecordsof02brea
 76. F. L. Norden, *Travels in Egypt and Nubia* I (London, 1757), p. 127, https://archive.org/details/travelsinegyptnu01nord ; M. Lehner, *Archaeology of an Image: The Great Sphinx of Giza* (dissertation, Yale University, 1991), pp. 193-195, https://zenodo.org/records/1203621 ; al-Maqrizi, *Khitat*, part 1, translated by K. Stowasser (2022), chapter 41, pp. 487-488, https://orbi.uliege.be/bitstream/2268/237608/1/MaqriziKhitatPart1.pdf
 77. *Egyptian Art in the Age of the Pyramids* (Metropolitan Museum of Art, 1999), pp. 13-15 and 221. https://archive.org/details/EgyptianArtInTheAgeOfThePyramids
-78. C. H. Roehrig, p. 155, and JJ Shirley, p. 194, in *Creativity and Innovation in the Reign of Hatshepsut*, Studies in Ancient Oriental Civilization 69 (Chicago, 2014), https://isac-assets.s3.amazonaws.com/isac-publications/saoc69.pdf ; *Digital Karnak* (University of California), "Obelisks of Wadjet Hall", https://digitalkarnak.ucsc.edu/
+78. C. H. Roehrig, p. 155, and JJ Shirley, p. 194, in *Creativity and Innovation in the Reign of Hatshepsut*, Studies in Ancient Oriental Civilization 69 (Chicago, 2014), https://isac-assets.s3.amazonaws.com/isac-publications/saoc69_0.pdf ; *Digital Karnak* (University of California), "Obelisks of Wadjet Hall", https://digitalkarnak.ucsc.edu/
 79. J. H. Johnson, "The Social, Economic, and Legal Status of Women in Ancient Egypt", in E. Teeter and J. H. Johnson (eds), *The Life of Meresamun*, Oriental Institute Museum Publications 29 (Chicago, 2009), p. 84. https://isac-assets.s3.amazonaws.com/isac-publications/oimp29.pdf
 80. A. Lucas, *Ancient Egyptian Materials and Industries*, 3rd edition (London, 1948), the chapter on metals (as read for document 5). https://archive.org/details/in.ernet.dli.2015.69404
 
@@ -586,7 +586,7 @@ Method: a research agent took every statement whose only source was a Wikipedia 
 | Beni Hasan: 39 tombs, 37 Aamu | Confirmed; the leader's title given as translated | [60] |
 | Djehutyhotep's colossus | Corrected: the newest study has 172 men and about 70 t | [61] |
 | Amarna: place, dates, tablets | Corrected: c. 1347 BC, nearly 400 tablets; the bay of 13 km and "no farmland" removed | [49] |
-| Date on the landmarks of Amarna | Corrected: Year 6, not Year 5 | [75] |
+| Date on the landmarks of Amarna | Corrected: month 4 of Peret, day 13 belongs to Year 6 on most of them as Breasted read them; the founding was in Year 5 | [49][75] |
 | Abydos: distance, retainers, brewery | Corrected: about 10 km; Qa'a the last king with retainers' graves; size of the brewery added | [54][62][63] |
 | Naqada: dates | Confirmed | [54] |
 | Nekhen: people, animals, breweries | Corrected: people c. 3800–3500 BC, animals c. 3650 BC, breweries from c. 3600 BC | [54][64] |
