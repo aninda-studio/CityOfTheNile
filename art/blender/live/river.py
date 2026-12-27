@@ -291,7 +291,12 @@ def crocodile(b):
         b.sheet(bones, [[f.at(q, y=y * (1 if k < 5 else 0.3), z=-0.05), f.at(q, y=y * (1.05 if k < 5 else 0.3), z=high[k])] for k, q in enumerate(ridge)], part=1, both=True)
     # pale teeth line and belly, dark bands over back and tail
     b.paint(2, lambda p: (p[:, 2] < 0.335 * h) & (p[:, 0] < 1.7 * h) & (p[:, 0] > -1.4 * h) & (np.abs(p[:, 1]) < 0.36 * h))
-    b.paint(1, lambda p: (p[:, 2] > 0.47 * h - 0.10 * np.maximum(0, -p[:, 0] / h - 1.5) * h) & (p[:, 0] < 1.0 * h) & (np.sin(p[:, 0] / h * 9.5 + 0.8 * np.sin(p[:, 1] / h * 9)) > 0.70))
+    # (the bands of a grown one are broken up over the back, and whole only on the tail)
+    def bands(p):
+        x, y = p[:, 0] / h, p[:, 1] / h
+        torn = 0.42 * np.sin(x * 23 + y * 17 + 1.3) * np.sin(y * 29 - x * 7) * np.clip(1.6 + x, 0, 1)
+        return (p[:, 2] > 0.47 * h + 0.10 * np.minimum(0, x + 1.5) * h) & (x < 1.0) & (np.sin(x * 9.5 + 0.8 * np.sin(y * 9)) + torn > 0.84)
+    b.paint(1, bands)
     b.sheet('head', [[f.at((x, z), y=y), f.at((x, z - 0.035), y=y)] for x, z, y in ((2.80, 0.355, 0.092), (2.45, 0.385, 0.120), (2.10, 0.395, 0.155))], part=3, both=True, far=False)
     b.paint(2, lambda p: (p[:, 0] > 1.95 * h) & (p[:, 2] < (0.372 - 0.045 * (p[:, 0] / h - 2.1)) * h))                      # pale palate
     b.layer(cell=0.0040, soft=0.010)
@@ -349,8 +354,8 @@ COATS = {
     'hippo': [dict(name='purple-grey', colours=['#6a5c5e', '#9a7268', '#3a3032', '#d9cba6'], pied=0, common=0.55, missions=ALWAYS),
               dict(name='slate-brown', colours=['#5d5350', '#936c60', '#352d2c', '#d9cba6'], pied=0, common=0.45, missions=ALWAYS)],
     # back, bands and plates, belly, teeth
-    'crocodile': [dict(name='bronze', colours=['#6b6243', '#443e28', '#a69a6b', '#d8cda8'], pied=0, common=0.55, missions=ALWAYS),
-                  dict(name='olive', colours=['#5c5c3c', '#3b3b26', '#a39a6e', '#d8cda8'], pied=0, common=0.45, missions=ALWAYS)],
+    'crocodile': [dict(name='bronze', colours=['#625c49', '#423d2e', '#a39a78', '#d8cda8'], pied=0, common=0.55, missions=ALWAYS),
+                  dict(name='olive', colours=['#565642', '#393a2b', '#a09a79', '#d8cda8'], pied=0, common=0.45, missions=ALWAYS)],
     'monitor': [dict(name='olive-brown', colours=['#575037', '#857547', '#a9985f', '#b8a35a'], pied=0.22, common=1.0, missions=ALWAYS)],
     'lizard': [dict(name='sandy', colours=['#9c8156', '#6f5a3b', '#c9b48e', '#4a3c29'], pied=0.0, common=0.6, missions=ALWAYS),
                dict(name='grey-brown', colours=['#7b6b54', '#51463a', '#bfae90', '#3b3228'], pied=0.0, common=0.4, missions=ALWAYS)],

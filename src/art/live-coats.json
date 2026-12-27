@@ -431,14 +431,14 @@
     "crocodile": [
       {
         "name": "bronze",
-        "colours": ["#6b6243", "#443e28", "#a69a6b", "#d8cda8"],
+        "colours": ["#625c49", "#423d2e", "#a39a78", "#d8cda8"],
         "pied": 0,
         "common": 0.55,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       },
       {
         "name": "olive",
-        "colours": ["#5c5c3c", "#3b3b26", "#a39a6e", "#d8cda8"],
+        "colours": ["#565642", "#393a2b", "#a09a79", "#d8cda8"],
         "pied": 0,
         "common": 0.45,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]

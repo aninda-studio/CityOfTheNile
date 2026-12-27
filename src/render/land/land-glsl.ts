@@ -345,12 +345,17 @@ void main() {
     if (scree > .02) lay(look(GRAVEL, p * 1.31), GRAVEL, scree * .8, vec3(1.16, 1.12, 1.04), .4);
     if (rock > .005) {
       over(wide(ROCK, p, mid.r), ROCK, rock, vec3(1.04, 1.02, .99));
-      // Beds of the old sea floor, one above the other: ledges and little cliffs where the land climbs.
-      float beds = (form.r + (mid.a - .5) * 3.5 + (small.r - .5) * 1.4) * .42;
+      // Beds of the old sea floor, one above the other: ledges and little cliffs where the land climbs. They
+      // are broken off block by block, and here and there one has crumbled to a slope.
+      vec4 crumb = texture(uCloud, p * 1.37 + .19);
+      vec4 grit = texture(uCloud, p * 3.90 + .43);
+      float beds = (form.r + (mid.a - .5) * 3.5 + (small.r - .5) * 1.4 + (crumb.r - .5) * 1.1 + (grit.r - .5) * .55) * .42;
       float part = fract(beds);
       float cliff = smoothstep(.16, .42, steep + (mid.r - .5) * .2) * rock;
-      float face = smoothstep(.50, .62, part) * (1. - smoothstep(.93, 1., part));
-      slope = mix(slope, slope * mix(.25, 3.2, face), cliff);
+      float face = smoothstep(.46, .66, part) * (1. - smoothstep(.93, 1., part));
+      face *= smoothstep(.34, .56, small.a + (crumb.a - .5) * .5);
+      slope = mix(slope, slope * mix(.45, 2.8, face), cliff);
+      slope += ((crumb.gb - .5) * .16 + (grit.gb - .5) * .07) * ${CLOUD_SLOPE.toFixed(1)} * cliff;
       slope += (small.gb - .5) * ${CLOUD_SLOPE.toFixed(1)} * .35 * cliff;
       vec3 bed = mix(vec3(1.10, 1.06, 1.), vec3(.88, .80, .70), step(.5, fract(floor(beds) * .5)));
       col *= mix(vec3(1.), bed, cliff * .8);
@@ -499,9 +504,14 @@ void main() {
   }
 
   // ---- light
-  float lit = (SUN.z - dot(slope, SUN.xy) * 1.15) / sqrt(1. + dot(slope, slope) * 1.3) / SUN.z;
+  float away = dot(slope, SUN.xy);
+  float lit = (SUN.z - away * 1.15) / sqrt(1. + dot(slope, slope) * 1.3) / SUN.z;
   lit = clamp(lit, 0., 1.5) * (1. - stone.b * .92);
-  col *= (SKYLIGHT + (1. - SKYLIGHT) * lit) * worksLight;
+  // The sky is brightest round the sun, and sunlit ground throws a warm light back: a shadow has its shapes too.
+  float turned = max(away, 0.);
+  vec3 dim = SKYLIGHT * (.45 + .55 / (1. + turned * 1.6) + clamp(-away * .3, 0., .3));
+  dim += vec3(.115, .088, .058) * turned / (1. + turned);
+  col *= (dim + (1. - SKYLIGHT) * lit) * worksLight;
   finalColor = vec4(toSeen(col), writeHeight(hgt));
 }
 `;
