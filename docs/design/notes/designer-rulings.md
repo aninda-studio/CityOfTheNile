@@ -215,3 +215,8 @@ Two independent reviewers (the Android shell, privacy and the build; history, ho
 3. **Mission 1's guide** tells the player once, where it speaks of building homes, that a road lets people cross the old flood channel beside the village when it holds water.
 4. **The map generator's bound stays at 0.4**: the engineer who found the test loosened put it back and mended the generator instead. That is the way to do it.
 
+
+## Publishing the first build for every system (27 December 2026)
+
+1. **The version with the repaired checks is published now**, as a test build, and does not wait for the painted land (pull request 2). Until that land arrives the map mixes the old flat drawings with a few buildings photographed from models. This yes covers that one update; each later one is asked for again.
+2. **The game is played at a web address too**, from GitHub Pages: <https://aninda-studio.github.io/CityOfTheNile/>. It is the way in for everyone whose device refuses files from outside an app shop, such as an iPhone, or an Android phone with Google's Advanced Protection. No text advises anyone to switch such a protection off.
