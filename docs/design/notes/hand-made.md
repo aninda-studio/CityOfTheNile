@@ -95,29 +95,35 @@ work song with its answer; instruments only of the time, played with the unevenn
 Both end with an error while the game breaks a rule. GitHub does not run them yet. They can join its checks when
 both end without an error on the shared version; until then they would stop every other piece of work.
 
-**`npm run check:hand-made`** reads every text table, the few texts outside them, and all code, style sheets and drawings a
-player gets to see. What this note forbids and a program can see for certain counts against the game: the words it names,
-"not just ... but ...", "whether you ... or ...", dashes as breath, exclamation marks, praise; letters without a file in
-the game, or that every program uses; colours that `src/art/palette.ts` does not have; line drawings up to 48 pixels,
-emoji, arrows and dingbats. What only a reader can judge is listed apart and never counts as passed: three in a row,
-endings that sum up, questions with something behind them, sentences of one length, headings that repeat their text.
+**`npm run check:hand-made`** reads every table of texts, the sentences outside them (the page, the Android app, the desktop
+program, messages in the code) and all code, style sheets and drawings a player gets to see. What this note forbids and a
+program can see for certain counts against the game: the words it names, "not just ... but ...", "whether you ... or ...",
+dashes as breath, exclamation marks, praise; letters without a file in the game, or that every program uses; colours that
+`src/art/palette.ts` does not have; line drawings up to 48 pixels, emoji, arrows and dingbats. What only a reader can judge is
+listed apart and never counts as passed: three in a row, endings that sum up, questions with something behind them,
+sentences of one length, headings that repeat their text, words that sell, any of the forbidden things inside quoted words,
+colours put together while the game runs, small shapes that a style sheet turns into an arrowhead or a lozenge.
 
-It does not see: colours inside the graphics chip's programs and the photographs, rounded corners, shadows and
-gradients, titles in spaced capitals, the desktop program's few messages, and whether the voice is the steward's.
+It does not see: colours in photographs, the mean tones that stand in for the photographed ground, and colours inside the
+graphics chip's programs; signs that the map's code draws stroke by stroke (today a star, a plus and a cross in
+`src/render/effects.ts` and `overlay.ts`); rounded corners, shadows and gradients; titles in spaced capitals; and whether the voice is
+the steward's.
 
 **`npm run check:streets`** lets the test player lay out the towns of all eight missions for four years and looks at
-every two neighbours: next to one another on the same side of a road, or facing one another across it.
+every two neighbours: next to one another on the same side of a road, or facing one another across it. A side street
+between two houses is no gap: there the row ends.
 
 | Measure | Limit | Why |
 |---|---|---|
 | Neighbours of one kind that show exactly the same picture, all towns together | 1 pair in 20 | Four looks dealt out by chance would give 1 in 4. A real street has the odd pair of twins too, as at Dahshur |
-| How uneven the gaps on one side of a street are: standard deviation divided by mean, in each town that grew by itself | at least 0.47 | As uneven as between the loose homes of Nekhen, 0.5 to 5 m (`docs/research/life/town-plans.md`, m2); that all widths between were equally common is a guess |
+| How uneven the gaps on one side of a street are: standard deviation divided by mean, in the towns that grew by themselves, together and each with ten gaps or more | at least 0.47 | As uneven as between the loose homes of Nekhen, 0.5 to 5 m; that all widths between were equally common is a guess |
 
-The limit for the gaps is one for the eye. It is no fact about every age: in later towns homes stood wall to wall and the
-lanes between the blocks differed less, in the fourth mission's time 1.3 to 2 m. The fifth and the seventh mission have towns
-laid out by the state, where even gaps are right; they are told, not judged.
+The evidence is in `docs/research/life/town-plans.md`. On this version that sheet is still a draft; the full one comes with the
+living town (pull request 1). The limit for the gaps is one for the eye. It is no fact about every age: in later towns homes
+stood wall to wall and the lanes between the blocks differed less, in the fourth mission's time 1.3 to 2 m. The fifth and the
+seventh mission have towns laid out by the state, where even gaps are right; they are told, not judged.
 
-It does not see whether two different pictures are different enough, nor yards and low walls that soften a gap (it counts
-them). The gaps are laid by the test player, not by the game, so they say how a town looks that is built that way, not how
-every player's town looks. And the map has whole tiles of 4.6 m only: more than half of all gaps are exactly one tile wide,
-which is told beside each town.
+It does not see whether two different pictures are different enough. Yards, low walls and trees in a gap are counted, but the
+gap counts all the same. The gaps are laid by the test player, not by the game, so they say how a town looks that is built that
+way, not how every player's town looks. And the map has whole tiles of 4.6 m only, so that most gaps are one or two tiles wide; the
+commonest width is told beside each town.

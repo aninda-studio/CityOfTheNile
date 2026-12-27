@@ -89,12 +89,15 @@ describe('who is a neighbour', () => {
   it('along a road that bends by one tile, but not one that turns off', () => {
     expect(found(['aa  ', 'aabb', '==bb', ' ==='])).toEqual(['ab0']);
     expect(found(['aa  ', 'aa  ', '==bb', ' =bb', ' ==='])).toEqual([]);
+    // Each has a road before the door, but not the same one.
+    expect(found(['   bb', 'aa bb', 'aa===', '     ', '==   '])).toEqual([]);
   });
 
   it('not one beyond a side street, unless the two face one another across it', () => {
     // The side street runs up between them: they look at one another, and there is no gap.
     expect(found(['aa=bb', 'aa=bb', '====='])).toEqual(['ab across']);
     expect(found(['a = b', 'a = b', '====='])).toEqual(['ab across']);
+    expect(found(['a=b', '==='])).toEqual(['ab across']);
     // Too wide a square to look across.
     expect(found(['aa====bb', 'aa====bb', '========'])).toEqual([]);
     // Both ends of a street that meets another: they face one another across it, no more.
@@ -104,15 +107,16 @@ describe('who is a neighbour', () => {
   it('not one behind a third that stands between them, forward or back', () => {
     expect(found(['a   b', 'a   b', '  c  ', '====='])).toEqual(['ac1', 'bc1']);
     expect(found(['a c b', 'a   b', '====='])).toEqual(['ac1', 'bc1']);
+    expect(found(['a c b', 'a   b', 'a   b', '====='])).toEqual([]);
   });
 });
 
 describe('what is measured', () => {
   it('counts the same look among those of one kind only', () => {
-    const town = street(['abcD', '===='], { a: 'one', b: 'one', c: 'two', D: 'two' });
+    const town = street(['abcdE', '====='], { a: 'one', b: 'one', c: 'one', d: 'two', E: 'two' });
     const m = measure(town);
-    expect(m).toMatchObject({ pairs: 3, kin: 2, same: 1, touching: 3, gaps: [] });
-    expect(m.kinds).toEqual([{ type: 'house', same: 1, of: 2 }]);
+    expect(m).toMatchObject({ pairs: 4, kin: 3, same: 2, touching: 4, gaps: [] });
+    expect(m.kinds).toEqual([{ type: 'house', same: 2, of: 3 }]);
   });
 
   it('tells which gaps hold something', () => {
