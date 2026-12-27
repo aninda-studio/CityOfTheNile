@@ -16,7 +16,7 @@ Sources opened for this document are cited as [1]–[29] ([25]–[29] were opene
 - **Terms.** A wadi is a dry desert valley; a cataract is a stretch of rapids; a stela is an inscribed stone slab; a mastaba is a bench-shaped tomb. The Nile flows north, so the west bank is on the left facing downstream.
 - **"Ours"** marks a game abstraction that is our design choice, not history.
 
-| Period | Dates [R1] | Dynasties |
+| Period | Dates [R1][51] | Dynasties |
 |---|---|---|
 | Neolithic and Predynastic | c. 5300–3000 BC | none |
 | Early Dynastic | c. 3000–2686 BC | 1–2 |
@@ -47,7 +47,7 @@ North to south, then the routes beyond the valley. The last column gives what wa
 | 8 | **Heliopolis**: *Iunu*, "Pillar"; Matariya | LE 13, east bank near the Delta apex | Centre of the sun cult from early times; quarried away, but an obelisk of Senusret I (c. 1956–1911 BC), about 20 m high, still stands [R2] | Priests of Ra; the sacred *benben* stone. A knowledge centre; obelisks ordered from Aswan, over 800 km upriver |
 | 9 | **Memphis**: *Inebu-hedj*, "White Walls"; *Men-nefer*, "Enduring and Beautiful"; *Hut-ka-Ptah*, "Mansion of the ka of Ptah" (source of "Egypt"). **Saqqara**: its cemetery | LE 1, west bank where valley meets Delta; Saqqara on the desert edge above | Founded c. 3000 BC; Old Kingdom capital [R1]. The river shifted east and the city followed [R22]. Saqqara: Djoser's Step Pyramid (c. 2650 BC), the first large stone monument, credited to Imhotep; tomb scenes of farming and crafts [R4] | Residence, dockyards, workshops of Ptah. Tax both lands; a migrating river; the first stone-building chain |
 | 10 | **Giza**: *Akhet-Khufu*, "Horizon of Khufu"; builders' town **Heit el-Ghurab**; Red Sea port **Wadi al-Jarf** | West bank limestone plateau with quarries; the town lies 400 m south of the Sphinx [2] | Dyn 4. A town of over 7 ha: galleries, bakeries, kitchens, royal grain silos [2]. Its excavators call it the base for the pyramids of "Menkaure, Khafre, and probably Khufu" and say it was taken down when Menkaure's was finished [2], so for Khufu's own time (mission 6) the town is an inference; workers' tombs nearby [R5]. Wadi al-Jarf (2013): the oldest inscribed papyri, with the logbook of inspector Merer, whose crew of about 40 shipped Tura limestone to Giza, two or three round trips every ten days [1] | State-fed labour on bread and beer. A monument is a network of quarry, boats, harbour and bakeries |
-| 11 | **Meidum** and **Dahshur**: *Djed-Sneferu*, "Sneferu Endures"; *Kha-Sneferu*, "Sneferu Shines" | West bank desert edge south of Saqqara | Sneferu, c. 2613–2589 BC: Meidum's casing collapsed; the Bent Pyramid's slope was cut from about 54° to 43° part-way up; the Red Pyramid is the first true pyramid [R4] | Three giant pyramids in one reign. Trial and error: a build re-planned midway |
+| 11 | **Meidum** and **Dahshur**: *Djed-Sneferu*, "Sneferu Endures"; *Kha-Sneferu*, "Sneferu Shines" | West bank desert edge south of Saqqara | Sneferu, c. 2613–2589 BC: Meidum lost its casing (by an old theory in one collapse, but its rubble lies in layers: document 7); the Bent Pyramid's slope was cut from about 54° to 43° part-way up; the Red Pyramid is the first true pyramid [R4] | Three giant pyramids in one reign. Trial and error: a build re-planned midway |
 
 ### A2. The Faiyum and Middle Egypt
 
@@ -306,8 +306,8 @@ Names are those of well-known individuals of each period [R1][R17]. Rules:
 
 | Myth | What the evidence shows | In the game |
 |---|---|---|
-| Slaves, or Hebrews, built the pyramids | The builders' town at Giza had bakeries, kitchens and royal grain silos feeding labourers, craftsmen and managers [2]; Merer's logbook shows an organised crew [1]; workers have tombs beside the pyramids [R5]. Labour was a rotating compulsory state duty (corvée) with a skilled permanent core [R4]: neither chattel slavery nor free employment. The Great Pyramid is over a thousand years older than any date proposed for Hebrews in Egypt. | Rations, rotas and overseers. No whips or chains. |
-| Aliens or a lost civilisation | The learning curve is visible: Step Pyramid, the collapse at Meidum, the change of angle at Dahshur, then Giza [R4]. We have the builders' town [2], a logbook [1] and the quarries. The claim denies Egyptians their own achievement. | Show trial, error and repair. |
+| Slaves, or Hebrews, built the pyramids | The builders' town at Giza had bakeries, kitchens and royal grain silos feeding labourers, craftsmen and managers [2]; Merer's logbook shows an organised crew [1]; workers have tombs beside the pyramids [R5]. Labour was a rotating compulsory state duty (corvée) with a skilled permanent core [R4]: neither chattel slavery nor free employment. The Great Pyramid is more than 1,300 years older than the stela of year 5 of Merenptah (c. 1208 BC), the only text of the pharaohs met in these sources that names Israel [52]. | Rations, rotas and overseers. No whips or chains. |
+| Aliens or a lost civilisation | The learning curve is visible: Step Pyramid, the rebuilt pyramid at Meidum, the change of angle at Dahshur, then Giza [R4]. We have the builders' town [2], a logbook [1] and the quarries. The claim denies Egyptians their own achievement. | Show trial, error and repair. |
 | Pyramids were granaries | A medieval European reading of the Joseph story [R4]. Pyramids are nearly solid, with small burial chambers; real granaries were brick silos, as in the Giza town [2]. | Granaries are separate brick buildings. |
 | The "curse of the pharaohs" | No curse was inscribed in Tutankhamun's tomb. Lord Carnarvon died on 5 April 1923 of an infected mosquito bite, and press stories followed. Of 58 people present at the openings, eight died within twelve years; Howard Carter lived until 1939. Genuine tomb threats are very rare [19]. A medical study of 44 Westerners found no link between being present and dying early [43]. | No curse mechanic. Tomb robbery is the real historical problem. |
 | Cleopatra as the typical Egyptian queen, or as close in time to the pyramids | Cleopatra VII (died 30 BC) belonged to the Macedonian Greek dynasty ruling from Alexandria [R1]. The Great Pyramid (c. 2570 BC) was about 2,540 years old at her death; she died about 2,055 years ago. | Greek dress and names only in the epilogue. Earlier ruling women include Merneith, Sobekneferu, Hatshepsut and Tawosret. |
@@ -354,8 +354,8 @@ Middle column: history, with its source. Right column: game abstraction (ours).
 | Pyramid rate | About 2.3 million blocks in a reign of about 23 years [R4] is roughly 270 blocks a day (our arithmetic). Merer's log is dated to Khufu's year 26 or 27 [1], so the reign was longer; over 26 years the figure is about 240 a day, as in document 7 | Objectives are rates ("loads per season"), not totals. |
 | Workers' village | 68 houses on 5,600 m², about 70 m² each; eight days on, two off [9]; water was carried in, but from where is not known (docs/research/visual/crafts-goods.md; the half-hour walk in [9] is not supported) | Walled village template; a water-carrier job; payroll due every month. |
 | Housing tiers | Lahun: great houses of about 2,500 m² [45], medium houses of 100–168 m², small ones of 50 m² or less [22] | Three house tiers with footprints near 1 : 3 : 50. |
-| Fast building | Amarna's blocks measure about 27 × 27 × 54 cm, half a cubit by half by one [6] | A "one-man block": quick to build, weaker, easy to dismantle. |
-| Cost of haste | Amarna: about 6,000 burials estimated in one cemetery and 11,350–12,950 in four, from a city that lasted roughly two decades; 37% of one sample were under 15 [7][6] | A health measure that falls with build speed and counts in the final score. |
+| Fast building | Amarna's blocks measure about 53 × 24 × 21 cm in a recent survey (document 7) and 54 × 27 × 27 cm in [6]: about a cubit long and half a cubit wide | A "one-man block": quick to build, weaker, easy to dismantle. |
+| Cost of haste | Amarna: about 6,000 burials estimated in one cemetery and 11,350–12,950 in four, from a city that was largely abandoned some 12 years after it was founded [49]; 37% of one sample were under 15 [7][6] | A health measure that falls with build speed and counts in the final score. |
 | Heavy haul | About 170 men (168 in the latest count) drag a colossus of about 58 t [30]; a little water in the sand nearly halves the pull, too much spoils it [31] | About three haulers per tonne; water-carriers reduce the number. |
 | Forts | Buhen: walls about 11 m high [33] around 13,000 m²; eight named forts within signalling distance [10] | Each fort must see the next; a broken chain fails the objective. |
 | Settlement scale | Nekhen: 5,000–10,000 people around 3400 BC [5]. Giza builders' town: over 7 ha, with ten royal silos at one building [2]. Kerma: at least 10,000 people by 1700 BC [11] | Population ceilings for missions 3 and 6; Kush is modelled at the player's own scale. |
@@ -457,6 +457,8 @@ Opened on 24 December 2026 for the verification (full wiki text, searched for th
 48. B. Haring, "Economy", *UCLA Encyclopedia of Egyptology* (2009). https://escholarship.org/uc/item/2t01s4qj
 49. A. Stevens, "Tell el-Amarna", *UCLA Encyclopedia of Egyptology* (2016). https://escholarship.org/uc/item/1k66566f
 50. B. Midant-Reynes, "Prehistoric Regional Cultures", *UCLA Encyclopedia of Egyptology* (2014). https://escholarship.org/uc/item/4zz9t461
+51. A. F. Arico, "Ancient Egyptian Chronology", in *Ancient Egyptian Art at the Art Institute of Chicago* (digital catalogue), a table that follows [R1], pp. 479-83. https://www.artic.edu/digital-publications/42/ancient-egyptian-art-at-the-art-institute-of-chicago/192/ancient-egyptian-chronology
+52. J. H. Breasted, *Ancient Records of Egypt* III (1906), §§ 607, 617: the stela of year 5 of Merenptah. https://archive.org/details/BreastedJ.H.AncientRecordsEgyptAll5Vols1906
 
 ## Standard references (most of them not opened)
 
@@ -511,7 +513,7 @@ Not checked, and still as the first draft left them: the Delta entries (Buto, Sa
 
 ### Second check of the marked lines, 27 December 2026
 
-Method: a research agent took every line that still said "unverified", "not re-checked" or "from memory", looked for the point in excavation reports, ancient texts in translation, peer-reviewed articles, and museum and university pages, and changed the line to what the opened source says. Lines without a mark were not checked again, unless an opened source plainly contradicted them.
+Method: a research agent took every line that still said "unverified", "not re-checked" or "from memory", looked for the point in excavation reports, ancient texts in translation, peer-reviewed articles, and museum and university pages, and changed the line to what the opened source says. Lines without a mark were not checked again, unless an opened source plainly contradicted them. On the same day a second agent, who had not done this check, opened the sources again and tested about 30 statements; its corrections are in the text.
 
 | Point | Result | Source |
 |---|---|---|
@@ -535,5 +537,5 @@ Method: a research agent took every line that still said "unverified", "not re-c
 | Maadi: copper, donkeys, cellars | Confirmed; the copper came from Sinai | [50] |
 | The well of Deir el-Medina, half an hour away (no mark) | Removed: not supported | docs/research/visual/crafts-goods.md |
 
-**Still open.** Which gauge Pliny meant. Every line that names only a standard work marked above as second hand, above all the period table and the Delta entries (Buto, Sais, Tanis), the river's shift at Memphis, the glossary and the lists of names. The Library's decline, the units and the month names still rest on Wikipedia alone.
+**Still open.** Which gauge Pliny meant. Every line that names only a standard work marked above as second hand, above all the Delta entries (Buto, Sais, Tanis), the river's shift at Memphis, the glossary and the lists of names. The Library's decline, the units and the month names still rest on Wikipedia alone.
 
