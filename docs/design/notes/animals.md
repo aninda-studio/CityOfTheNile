@@ -96,8 +96,10 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 
 **How they live**
 
-23. **One gate, one way.** The herd gathers inside, goes out one after the other, the bold first and the donkey last, and comes home by the same gate before
-    sunset. Whoever is shy waits. That order comes from the temper of each, so it is nearly the same every morning.
+23. **One gate, one way.** When the gate is opened the order is settled once for this time: who lies nearer to it and is bolder goes first, a mother and her young together, the donkey last. The others
+    stay lying and chew until three before them are left to go. Sheep and goats go through two and two, cattle one by one, and each keeps behind the one before it. Outside they stand two and two beside the
+    way until the last has come up, and are home by the same gate before sunset. In the pen each has a bed of its own on clear ground, the bold near the gate, the young at the flank of their mothers that is
+    turned away from it: of 1,121 beds in two towns on four days none lay in another. Whoever is sold or grown up vanishes from its bed, and only while nobody looks, a minute later at the latest.
 24. **Dogs know their people and the wild.** A dog barks at a stranger who comes near its door, from behind the wall as well, and the card says at whom. It goes at the heel of
     its own people, and runs at a jackal that comes near; the barking spreads from yard to yard. It never catches it. In the first villages, where everybody knows everybody, it hardly barks
     at people.
@@ -124,7 +126,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 34. **The river's edge is the painted one.** The living ask the same formula by which the water is drawn how deep it is at a point (`src/render/land/edge.ts`). So a hippo floats with its back
     just awash, a crocodile sinks without a ring, a duck does not swim on a bank, and nobody walks on the river.
 35. **Hippos and crocodiles mostly do nothing**, because the sheets say so: the hippo lies in the water by day and grazes in the dusk, the crocodile suns itself in the morning of the cool months and in the early
-    and late hours of the hot ones.
+    and late hours of the hot ones. Each crocodile has a stretch of shore of its own and comes back to the same place on it.
 36. **Water birds land on water that stays**, or on the flooded fields. The first rule alone was too strict: at the height of the flood no water stays for long, and all of them waited beyond the edge of the map.
 
 **Fright**
@@ -166,6 +168,11 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 - *Fright by distance alone.* See 37. Game fled for up to half of the day.
 - *Grazing on whatever is free, dry and easy to walk on.* See 31.
 - *Fodder in many small heaps, a mouthful at each.* The herd wandered between them. Now a beast stays at its bundle for a meal.
+- *A herd that leaves its pen as each of them sees its chance.* Everybody found everybody in its way: 18 beasts stood in one another for 65 seconds of the first two minutes. One order for all, settled when the
+  gate is opened, leaves 8 seconds of 150.
+- *Stop and go before the gate.* Cattle need a quarter of a tile to come to a stand and slid into the one before. Now each is told how fast it may go at most.
+- *High ground that is merely dry today.* In the last weeks before the flood a herd looked for another place up to fifteen times in ten seconds, because the coming river was already reckoned with at one place
+  in the program and not at another. Now high ground is where neither this flood nor the next comes.
 - *Geese sent to any open ground.* The open ground was the road.
 - *A flock of wild geese that feeds by day.* The sheets have it feeding at dusk, by night and in the early morning, and asleep at noon.
 - *Storks in the autumn in every town.* On their way south they come over Upper Egypt only; in spring one sees them everywhere.

@@ -71,10 +71,12 @@ A shown day takes about three minutes, and each company is at another hour of it
 - A step ends with true if it went as wanted, else false: the way was closed, the one to be followed has gone. `me.arrived` says the same.
 - Each step has a reason from `whys.ts`. A reason without a sentence in `life.en.ts` fails a test, and so does a sentence that nobody can ever cause.
 - `go` takes `near` (close enough), `pace`, `by` (another walker's ways), `into` (a building, by its door), `gate` (a pen between the houses), `face`, `waits` (the leader stands as long as this is
-  true) and `gait` (creep, or feed while creeping, instead of walk).
+  true) and `gait` (creep, or feed while creeping, instead of walk). `atMost` gives the highest speed on the way out through a yard and its gate, asked at every look: heavy beasts cannot stop at once, so slow them down
+  instead of stopping them.
 - A `go` that takes far too long is broken off. If less than a tile was left, it counts as arrived: ask how far it is to the spot before anything depends on it.
 - `follow` keeps `behind` and `side` of another; `towards` says where that one is going, if the way it faces does not; `most` is the quickest it hurries. Beside a wall it keeps in the track of the one
-  before. Three or more in a row walk like a raft unless each has its own distance and waits until the one before has set out (`inFile`, `band.ts`).
+  before, and through a gate it goes the way of the one before. Three or more in a row walk like a raft unless each has its own distance and waits until the one before has set out (`inFile`, `band.ts`). Nobody
+  may wait for one that only follows it: both would stand for ever.
 - `ride` puts somebody on a back or a deck. The rider's `bearer` moves it; it has no ways of its own and nothing gives way to it.
 - `stay('under', …)` is out of sight: a hippo on the river bed, a mouse in its hole. `town.putUnder` begins there. `me.holed` is a hole in the ground.
 - A `stay` for somebody in the air becomes circling, with the same reason.
@@ -91,8 +93,11 @@ A shown day takes about three minutes, and each company is at another hour of it
 - **Water:** those who are at home on it (`atHomeOnWater`) float and drift; others swim if `Kind.swims` says so, else they stay out of what is deeper than `wades`. How deep the body lies: `draws`. How much it
   stirs the water: `stirs`.
 - **How deep it is** is asked with `land.depthAt(x, y)`, which reckons as the painted water does (`src/render/land/edge.ts`): whoever changes the formula in the shader changes it there. `land.lasting(x, y)` leaves
-  out what will have run off in 45 days. At the height of the flood nothing lasts in this sense: ask `places` for a `basin` then.
-- **A herd at a gate:** the pasture's gate is 0.32 tiles wide. How it goes through changes when sizes change by one part in a hundred; run the herd tests after any change to `kinds/kept.ts`.
+  out what will have run off in 45 days. At the height of the flood nothing lasts in this sense: ask `places` for a `basin` then. `town.dry(x, y)` means dry now and for some weeks, `high` ground (`land.safe`) is where
+  neither this flood nor the next one comes.
+- **A herd at a gate:** the pasture's gate is 0.32 tiles wide. The large go through its middle, the small on two sides (`sideIn`). How it goes changes when sizes change by one part in a hundred; run the herd tests
+  after any change to `kinds/kept.ts`.
+- **Whoever comes to a stand glides on** for its speed times `Kind.ease`, a cow about a hand's breadth. Reckon with it before asking what lies under its mouth (`hasABite`).
 
 ## Ways
 
@@ -115,7 +120,7 @@ A shown day takes about three minutes, and each company is at another hour of it
 ## What is watched
 
 `tests/unit/life/watch.ts` looks at every being thirty times a second for what cannot be: in a wall, in deep water, far from the water, standing in another, walking through another, sliding, jumping, spinning, out of nothing, waiting
-for ever, waiting for a way, to and fro, no steps. By hand:
+for ever, waiting for a way, to and fro, off the floor of a yard, no steps. By hand:
 
 ```
 node scripts/dev/life-diary.mjs --town m5 --seconds 330 --check            three saved towns: m1, m5, m8

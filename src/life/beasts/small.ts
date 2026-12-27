@@ -179,10 +179,10 @@ export class Small extends Company {
   /** Gives it a hole somewhere in sight, and puts it there. */
   private moveIn(me: Being): boolean {
     const { town } = this;
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 8; k++) {
       const { x, y } = town.somewhereInSight(me.dice);
       const hole = this.holeNear(me, x, y, 7);
-      if (!hole) continue;
+      if (!hole || !town.inSight(hole.x, hole.y)) continue;
       this.holes.set(me, hole);
       town.putUnder(me, hole.x, hole.y);
       return true;
