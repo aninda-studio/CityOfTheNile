@@ -116,7 +116,7 @@ Senusret II's pyramid town was excavated by Flinders Petrie in 1889–90, who ca
 | Evidence | What it shows |
 |---|---|
 | Plan | A rectangular town, divided by an internal mudbrick wall running north to south that sets a western quarter of small houses apart [1]. Laid out on a grid. The north wall measures 383.25 m on Petrie's plan, and the town held about 13 ha; the south side is washed away, so 335 m for the depth [35] is a reconstruction, and another reckoning gives 9.5 ha [54] |
-| Houses | Seven mansions of about 2,700 m² each, four of them along the north wall; medium houses of 100–168 m²; small houses of 50 m² or less [1]. Total number of houses: not found. Another account, opened for document 6 (its section 6.1 and its source 8), counts ten mansions of 2,520 m² and small houses of about 120 m². Petrie's plan, measured again for the project's sheet on town plans, settles it: ten great houses of about 42 × 60 m, seven of them in a row along the north wall [54]. "Seven" counts that row only |
+| Houses | Seven mansions of about 2,700 m² each, four of them along the north wall; medium houses of 100–168 m²; small houses of 50 m² or less [1]. Total number of houses: not found. Another account, opened for document 6 (its section 6.1 and its source 8), counts ten mansions of 2,520 m² and small houses of about 120 m². Petrie's plan, measured again for the project's sheet on town plans, settles it: ten great houses of about 42 × 60 m, seven of them in a row along the north wall [54]. "Seven" counts that row only. The other houses came in sizes from 44 to 449 m²; the commonest measured 62 m² and had six rooms [54] |
 | Granaries | The mansions had granaries large enough to hold grain for the whole town [1], so their owners probably issued rations to dependants (our inference). Many of the small houses had round bins of their own [52] |
 | Population | Between 3,000 and 9,000 people [54]; one sum, at 15.65 m² a head, gives 8,747 [66]. All of these are modern reckonings, not counts |
 | Occupation | Founded within a fifty-year span of Dynasty 12 and lived in until late Dynasty 13 [1] |
@@ -426,7 +426,7 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 | Hook | Kind | Fact it rests on |
 |---|---|---|
 | **Regulate the channel.** A multi-stage project at the mouth of the Faiyum lowers the lake and turns marsh tiles into fields | Mechanic | Senusret II began reclamation; Amenemhat III enlarged the Hawara channel [23] |
-| **Found a planned town.** Place a walled grid in one action: a few mansions with granaries feed rows of small houses | Building | Lahun: ten great houses of about 42 × 60 m, seven of them along the north wall [54], small houses of 50 m² or less, granaries in the great houses [1] |
+| **Found a planned town.** Place a walled grid in one action: a few mansions with granaries feed rows of small houses | Building | Lahun: ten great houses of about 42 × 60 m, seven of them along the north wall, and small houses, the commonest of 62 m² [54]; granaries in the great houses [1] |
 | **Fort and licensed market.** Forts close a river border; foreign traders may enter at one fort only | Building, rule | The Second Cataract forts [3]; trade allowed only at Mirgissa [28][44] |
 | **Despatch feed.** Short patrol reports arrive as events ("tracks of 32 men and three donkeys") and end "all is safe and sound" | Event text | The Semna despatches [4] |
 | **Cataract canal.** Dredging opens the river to fleets and must be repeated | Building, upkeep | Senusret III re-dredged an Old Kingdom canal at the First Cataract [2][28] |
@@ -470,7 +470,7 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 | Tools and goods | Copper and flint tools together [1]; grain stored in the great houses [1]. No horses, chariots, shadufs, glass or coins (document 5) |
 | Events of the reign | Nubian campaigns and the Semna border (years 8–19); the cataract canal; a campaign to Palestine [28] |
 
-**Thin evidence, plainly.** (1) No ancient text describing the works was found; dykes, sluices and a regulator at Lahun are modern reconstruction. (2) The area reclaimed is unknown. (3) Nothing found links Senusret III in person to the Faiyum, so a mission set c. 1850 BC should present the scheme as his father's project continuing, or move a few decades to Amenemhat III. (4) The population of Lahun is an estimate (3,000 to 9,000) [54].
+**Thin evidence, plainly.** (1) No ancient text describing the works was found; dykes, sluices and a regulator at Lahun are modern reconstruction. (2) The area won for farming is only an estimate, 275 to 450 km² (section 2.2). (3) Nothing found links Senusret III in person to the Faiyum, so a mission set c. 1850 BC should present the scheme as his father's project continuing, or move a few decades to Amenemhat III. (4) The population of Lahun is an estimate (3,000 to 9,000) [54].
 
 **After the designer's ruling (24 December 2026): the mission is set under Senusret II, c. 1880 BC.** (The ruling was later settled at c. 1875 BC, which lies inside his reign on the dates this project uses, c. 1877–1870 BC; nothing else in this table changes.) What changes in the table above:
 
