@@ -2,7 +2,7 @@
 //
 // The least the app must do: load without an error, and pass its own self-test in the real page.
 import { expect, type Page, test } from '@playwright/test';
-import { openApp, startById, TEST_MISSION } from './helpers';
+import { openApp, playOn, startById, TEST_MISSION } from './helpers';
 
 /** Everything the page reports as an error while a test runs. */
 function watchErrors(page: Page): string[] {
@@ -76,8 +76,7 @@ test("the page's security policy lets the whole game run and refuses everything 
   }
   // Some days of play, with the sound, and a game saved to a file.
   await startById(page, TEST_MISSION);
-  await page.locator('[data-speed="8"]').tap();
-  await page.waitForTimeout(2000);
+  await playOn(page, 13);
   await page.locator('[data-point="menu"]').tap();
   await page.locator('[data-act="save"]').tap();
   const coming = page.waitForEvent('download');

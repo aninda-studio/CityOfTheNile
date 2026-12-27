@@ -201,6 +201,11 @@ class PageRenderer implements Renderer {
 
   private renderScene(scene: Scene, f: Frame): void {
     scene.paint(f);
+    if (scene.dead) {
+      this.onLost();
+      this.renderFlat(f);
+      return;
+    }
     // The old painting stays for the one frame in which the scene is first shown beneath it.
     if (this.sceneShown) this.marks.refresh(this.c, f);
     else this.sceneShown = scene.figures.painted > 0;

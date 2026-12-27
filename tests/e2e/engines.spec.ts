@@ -211,8 +211,10 @@ test('a new version waits for the next start and then replaces the old one as a 
     await expect
       .poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting))
       .toBe(true);
-    // What has not changed is not fetched again.
-    expect(website.asked.sort()).toEqual(['assets/index-next.js', 'index.html', 'sw.js']);
+    // What has not changed is not fetched again. The worker's own file does not count: a browser looks at
+    // it when a page is opened and again when the page registers it, and Firefox may do both.
+    const fetched = website.asked.filter((file) => file !== 'sw.js');
+    expect(fetched.sort()).toEqual(['assets/index-next.js', 'index.html']);
 
     // At the next start the new version takes over, and it needs no internet either.
     await page.reload();

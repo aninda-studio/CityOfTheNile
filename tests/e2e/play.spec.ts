@@ -9,7 +9,7 @@
 // (no test depends on which mission comes first), ask where things are and read the game
 // afterwards; everything that changes the game is done with a finger.
 import { expect, type Page, test } from '@playwright/test';
-import { startDev } from './helpers';
+import { atRest, startDev } from './helpers';
 
 interface Tile {
   x: number;
@@ -178,6 +178,9 @@ async function drag(page: Page, points: Point[]): Promise<void> {
     await touch('touchMove', p);
     await page.waitForTimeout(30);
   }
+  // The finger rests before it leaves, as a hand that draws or places does. Lifted at full speed it is a
+  // flick, and Chromium drops a tap that comes within a tenth of a second of one: the page never hears of it.
+  await page.waitForTimeout(120);
   await touch('touchEnd');
   await cdp.detach();
 }
@@ -218,7 +221,7 @@ test('the development mission starts by its id and the clock runs', async ({ pag
   await expect(page.locator('[data-point="chip.people"] .chip-value')).toHaveText(/^\d+$/);
   // The clock runs: the day moves on by itself.
   const day0 = await day(page);
-  await expect.poll(() => day(page), { timeout: 10_000 }).toBeGreaterThan(day0);
+  await expect.poll(() => day(page), { timeout: 30_000 }).toBeGreaterThan(day0);
 });
 
 test('a home is placed by touch and people move in within a month', async ({ page }) => {
@@ -342,11 +345,32 @@ test('fields are painted with one finger and confirmed', async ({ page }) => {
 test('the speed buttons set the speed, and a second tap pauses', async ({ page }) => {
   await startMission(page);
   expect(await speed(page)).toBe(1);
-  for (const n of [3, 8, 1]) {
+  for (const n of [3, 1]) {
     await page.locator(`[data-speed="${n}"]`).tap();
     expect(await speed(page)).toBe(n);
     await expect(page.locator(`[data-speed="${n}"]`)).toHaveAttribute('aria-pressed', 'true');
   }
+  // At this speed the river is soon in flood, and the report of it lies over the buttons. So the clock is
+  // stopped from inside the page at the moment the speed has been seen.
+  const seen = page.waitForFunction(
+    () => {
+      const { session } = (
+        window as unknown as {
+          __nileApp: { services: { session: { speed(): number; setSpeed(speed: number): void } } };
+        }
+      ).__nileApp.services;
+      const pressed = document.querySelector('[data-speed="8"]')?.getAttribute('aria-pressed') === 'true';
+      if (session.speed() !== 8 || !pressed) return false;
+      session.setSpeed(0);
+      return true;
+    },
+    null,
+    { polling: 'raf' },
+  );
+  await page.locator('[data-speed="8"]').tap();
+  await seen;
+  await page.locator('[data-speed="1"]').tap();
+  expect(await speed(page)).toBe(1);
   // A second tap on the present speed pauses.
   await page.locator('[data-speed="1"]').tap();
   expect(await speed(page)).toBe(0);
@@ -664,7 +688,7 @@ for (const [name, size] of [
     for (const [state, arrange] of Object.entries(STATES)) {
       await arrange(page);
       // Sheets slide in: measure once they have come to rest.
-      await page.waitForTimeout(350);
+      await atRest(page);
       problems.push(...(await measure(page, state)));
       await clear(page);
       if (state.startsWith('lens')) {

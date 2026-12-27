@@ -36,7 +36,10 @@ export function siltOf(doy: number): number {
 
 /** How green the last low water before the flood is, 0 to 1: see the notes for the sources. */
 export function algaeOf(doy: number): number {
-  return Math.max(step(K.daysPerYear - 45, K.daysPerYear - 20, doy), 1 - step(K.riseStart, K.riseStart + 10, doy));
+  return Math.max(
+    step(K.daysPerYear - 45, K.daysPerYear - 20, doy),
+    1 - step(K.riseStart, K.riseStart + 10, doy),
+  );
 }
 
 /** Follows the river's level through the day. */

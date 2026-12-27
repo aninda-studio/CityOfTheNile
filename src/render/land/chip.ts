@@ -5,7 +5,12 @@
 import { BufferImageSource, TextureSource, type WebGLRenderer } from 'pixi.js';
 
 /** A texture with four bytes a point, made from an array that goes on being used. */
-export function byteTexture(data: Uint8Array, width: number, height: number, soft: boolean): BufferImageSource {
+export function byteTexture(
+  data: Uint8Array,
+  width: number,
+  height: number,
+  soft: boolean,
+): BufferImageSource {
   return new BufferImageSource({
     resource: data,
     width,
@@ -50,7 +55,17 @@ export function uploadBlock(
   gl.pixelStorei(gl.UNPACK_ROW_LENGTH, source.pixelWidth);
   gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
   gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, source.resource as Uint8Array);
+  gl.texSubImage2D(
+    gl.TEXTURE_2D,
+    0,
+    x,
+    y,
+    width,
+    height,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    source.resource as Uint8Array,
+  );
   gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
   gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
   gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);

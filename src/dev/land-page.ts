@@ -16,8 +16,8 @@ import { CONTENT } from '../content';
 import { riverLevel, updateFlood } from '../core/flood';
 import { newGame, stepDay } from '../core/sim';
 import type { GameState, SimContext } from '../core/types';
-import type { Quality } from '../render/land/pace';
 import { type LandView, PaintedLand } from '../render/land/land';
+import type { Quality } from '../render/land/pace';
 import { makeFixture, type SceneSeason } from './fixture';
 
 /** Which valley to show, and in which state. */
@@ -49,7 +49,7 @@ let ctx: SimContext;
 let renderer: WebGLRenderer;
 let land: PaintedLand;
 let clock = 1000;
-let fraction = 1;
+const fraction = 1;
 const look = { x: 24, y: 24, zoom: 1, reduced: false };
 
 function open(scene: LandScene): void {
@@ -173,7 +173,7 @@ const hooks = {
     day: state.day,
     level: state.flood.level,
     peak: state.flood.peak,
-    then: riverLevel(state.flood.peak, state.day % 365),
+    planned: riverLevel(state.flood.peak, state.day % 365),
     map: [state.map.w, state.map.h],
   }),
   /** Times a frame of the kept picture alone, of a small move, and of a whole new view. */

@@ -40,6 +40,7 @@ self_test() {
     echo "::error::$name: the self-test failed (it ended with $code)"
     return 1
   fi
+  node scripts/ci/map-seen.mjs "$(native "$RESULTS/$name.png")" || return 1
   echo "$name: the self-test passed."
 }
 

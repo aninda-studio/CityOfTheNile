@@ -25,7 +25,7 @@ const files = readdirSync(build, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => relative(build, join(entry.parentPath, entry.name)).split(sep).join('/'))
   // The licences are for reading on the website, and the worker is not its own business.
-  .filter((path) => path !== 'sw.js' && extname(path) !== '.md')
+  .filter((path) => path !== 'sw.js' && extname(path) !== '.md' && !path.startsWith('licences/'))
   .sort();
 if (!files.includes('index.html')) throw new Error(`No finished build in ${build}: run "npm run build".`);
 
