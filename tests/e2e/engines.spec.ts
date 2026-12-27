@@ -164,7 +164,10 @@ const title = (page: Page): Locator => page.locator('[data-screen="title"]');
 async function visit(page: Page, address: string): Promise<void> {
   await page.goto(address);
   await expect(title(page)).toBeVisible();
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  await page.evaluate(async () => {
+    const { active } = await navigator.serviceWorker.ready;
+    while (active?.state !== 'activated') await new Promise((done) => setTimeout(done, 10));
+  });
 }
 
 test('after one visit the game starts and plays without the internet, below any address', async ({
@@ -205,7 +208,7 @@ test('a new version waits for the next start and then replaces the old one as a 
     const address = await website.open();
     await visit(page, address);
     website.folder = folder;
-    website.raw.push(`${Date.now() % 100000} --- the new version is on the website`);
+    website.raw.push(`${Date.now() % 100000} --- activated; the new version is on the website`);
     website.asked = [];
 
     // The old version still starts, whole, while the new one is fetched beside it.
