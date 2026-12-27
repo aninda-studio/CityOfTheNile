@@ -52,13 +52,11 @@ export const grows = (town: Town, food: Food, x: number, y: number): boolean =>
   food.has(town.land.groundAt(x, y));
 
 /** Whether there is anything of it under somebody's mouth, which is half its length before its middle. */
-export const hasABite = (me: Being, town: Town, food: Food): boolean =>
-  grows(
-    town,
-    food,
-    me.x + Math.cos(me.heading) * me.length * 0.5,
-    me.y + Math.sin(me.heading) * me.length * 0.5,
-  );
+export function hasABite(me: Being, town: Town, food: Food): boolean {
+  // Whoever has just arrived glides on for as long as its legs need to come to a stand.
+  const far = me.length * 0.5 + me.speed * me.kind.ease;
+  return grows(town, food, me.x + Math.cos(me.heading) * far, me.y + Math.sin(me.heading) * far);
+}
 
 /** Points at which `shareWith` looks at the ground. */
 const LOOKS = 24;

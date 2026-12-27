@@ -186,6 +186,45 @@ describe('who lives in the walls and in the grass', () => {
     }
   });
 
+  it('a lizard takes another crack when he who comes stands before its own', () => {
+    const w = closeUp('m5', [sortOf(SMALL, 'lizards-near'), PASSER], SPRING);
+    w.at(9, 5);
+    const man = passer(w);
+    /** Where each of them went in last. */
+    const holes = new Map<Being, { x: number; y: number }>();
+    let tried = 0;
+    let elsewhere = 0;
+    for (let k = 0; k < 6000 && tried < 6; k++) {
+      w.pass(1, () => {
+        for (const one of kindsOf(w, 'lizard')) if (one.holed) holes.set(one, { x: one.x, y: one.y });
+      });
+      const one = kindsOf(w, 'lizard').find((b) => {
+        const hole = holes.get(b);
+        if (!hole || !b.seen || b.holed || b.step?.do !== 'stay') return false;
+        // So far from its hole that somebody fits between, and near enough to him to be frightened.
+        const far = b.distanceTo(hole.x, hole.y);
+        return far > 0.25 && far - 0.12 < near(b, 2);
+      });
+      const hole = one && holes.get(one);
+      if (!one || !hole) continue;
+      tried++;
+      // Between it and its hole, a step before that.
+      const far = one.distanceTo(hole.x, hole.y);
+      man.x = hole.x + ((one.x - hole.x) / far) * 0.12;
+      man.y = hole.y + ((one.y - hole.y) / far) * 0.12;
+      let nearest = 9;
+      w.pass(3, () => {
+        if (!one.holed) nearest = Math.min(nearest, one.distanceTo(man.x, man.y));
+      });
+      expect(one.holed, `${one.step?.why}`).toBe(true);
+      if (one.distanceTo(hole.x, hole.y) > 0.15 && nearest > 0.06) elsewhere++;
+      man.x = -5;
+      w.pass(20);
+    }
+    expect(tried).toBe(6);
+    expect(elsewhere).toBeGreaterThanOrEqual(4);
+  });
+
   it('a rat goes to and fro between two holes of its own', () => {
     const w = closeUp('m8', [sortOf(SMALL, 'rats-near')], SPRING);
     w.at(6, 5);

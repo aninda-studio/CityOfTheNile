@@ -622,6 +622,7 @@ const WITH_HOUNDS: readonly BuildingId[] = ['huntersCamp', 'expeditionOffice', '
 
 export const DOGS: CompanyKind = {
   name: 'dogs',
+  ofBuildings: true,
   sites: (town) => {
     const share = HOMES_WITH_DOG * leftBy(town);
     const at = homes(town).filter((b) => houndsAt(town, b) > 0 || chosen(town, b, 'dog', share));

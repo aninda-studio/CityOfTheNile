@@ -2,7 +2,8 @@
 //
 // The wild beasts of the river, the reeds and the sand: that they are where the sheets of evidence put them, at
 // the hours that these give, and that each kind takes fright in its own way.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { ageOf, climateOf } from '../../../src/life/ages';
 import { bandsOf } from '../../../src/life/beasts/band';
 import { flocksOf } from '../../../src/life/beasts/flock';
 import { HABITS } from '../../../src/life/beasts/habits';
@@ -13,8 +14,12 @@ import type { Being } from '../../../src/life/being';
 import type { CompanyKind } from '../../../src/life/company';
 import { G } from '../../../src/life/land';
 import { Alarm } from '../../../src/life/needs';
+import { Dice } from '../../../src/life/scatter';
+import { type Row, stay } from '../../../src/life/steps';
+import { mildWeather, weatherOf } from '../../../src/life/weather';
+import { inTown } from './in-town';
 import { type Watched, watch } from './one-company';
-import { lifeOf } from './towns';
+import { lifeOf, openTown } from './towns';
 import { watch as watchTown } from './watch';
 
 const river = (name: string): CompanyKind => RIVER.find((k) => k.name === `river-${name}`) as CompanyKind;
@@ -67,6 +72,28 @@ describe('a pod of hippos', () => {
     expect(rings.seen()).toBeGreaterThan(0);
   });
 
+  it('shows little more than its back and its head while it floats', () => {
+    const w = watch(river('hippo'), 'm1', JANUARY, 12);
+    w.at(12, 20);
+    let floats = 0;
+    const before = new Map<Being, number>();
+    w.pass(40, () => {
+      for (const me of w.beasts) {
+        // Not while it sinks or comes up.
+        const still = Math.abs(me.sunk - (before.get(me) ?? 0)) < 1e-4;
+        before.set(me, me.sunk);
+        if (me.actName !== 'float' || !still || !me.body) continue;
+        floats++;
+        const out = 1 - me.sunk / (me.body.box[2] * me.scale);
+        // Where it is deep enough only that; in a shallower pool it lies on the ground, its legs under it.
+        const deep = w.life.town.land.depthAt(me.x, me.y) > 0.3;
+        expect(out).toBeGreaterThan(0.02);
+        expect(out).toBeLessThan(deep ? 0.3 : 0.55);
+      }
+    });
+    expect(floats).toBeGreaterThan(300);
+  });
+
   it('grazes on land at dusk', () => {
     const w = watch(river('hippo'), 'm1', JANUARY, 12);
     w.at(12, 5);
@@ -92,6 +119,33 @@ describe('a crocodile', () => {
     for (const me of w.beasts) expect(land.depthAt(me.x, me.y)).toBeGreaterThan(0);
   });
 
+  it('keeps its stretch of the shore while the river rises and falls by a hand', () => {
+    const w = watch(river('crocodile'), 'm1', JANUARY, 11);
+    const { flood: nile } = w.town.state;
+    const { level } = nile;
+    const own = w.company as unknown as { beach: { x: number; y: number } };
+    const { x, y } = own.beach;
+    let moves = 0;
+    let k = 0;
+    w.at(11, 0.1);
+    w.pass(60, () => {
+      nile.level = level + Math.sin(k++ / 200) * 0.3;
+      if (Math.hypot(own.beach.x - x, own.beach.y - y) > 0.01) moves++;
+    });
+    nile.level = level;
+    expect(moves).toBe(0);
+    // And so it has little to swim for.
+    let swims = 0;
+    let all = 0;
+    w.pass(120, () => {
+      for (const me of w.beasts) {
+        all++;
+        if (me.actName === 'swim') swims++;
+      }
+    });
+    expect(swims / all).toBeLessThan(0.25);
+  });
+
   it('is in the river within a few seconds when somebody comes', () => {
     const w = watch(river('crocodile'), 'm1', JANUARY, 11);
     w.at(11, 60);
@@ -104,6 +158,41 @@ describe('a crocodile', () => {
     // "It sinks backwards without a ripple", and comes up as quietly.
     w.pass(60, rings.look);
     expect(rings.seen()).toBe(0);
+  });
+});
+
+describe('the hot wind of spring with its dust', () => {
+  it('keeps the crocodile in the water; when it is over, it lies in the sun again', () => {
+    const { state, ctx } = openTown('m1');
+    const climate = climateOf(ageOf(ctx.mission.yearBC));
+    const sky = mildWeather();
+    const dustOf = (seed: number, day: number): number => {
+      weatherOf(state.day - (state.day % 365) + day, climate, seed, sky);
+      return sky.dust;
+    };
+    // A town of the same plan in whose second spring it blows, and the last day of it.
+    let [seed, last] = [1, 0];
+    for (; last === 0; seed++)
+      for (let day = 340; day > 235 && last === 0; day--) if (dustOf(seed, day) > 0) last = day;
+    seed--;
+    const w = inTown('m1', [river('crocodile')], { day: last - 6, seed, hour: 8 });
+    const basks = (): number =>
+      w.town.beings.filter((me) => me.step?.why === 'sun' && me.step.do === 'stay').length;
+    w.at(8, 5);
+    expect(w.town.weather.dust).toBeGreaterThan(0.1);
+    expect(w.town.beings.length).toBeGreaterThan(0);
+    let lay = 0;
+    const look = (): void => {
+      // Each of them has hours of its own.
+      for (const me of w.town.beings) me.clock.hour = 8;
+      lay = Math.max(lay, basks());
+    };
+    w.pass(40, look);
+    expect(lay).toBe(0);
+    w.t.state.day += 9;
+    w.pass(90, look);
+    expect(w.town.weather.dust).toBe(0);
+    expect(lay).toBeGreaterThan(0);
   });
 });
 
@@ -155,6 +244,44 @@ describe('a band of the desert', () => {
     w.pass(9);
     for (const { me, d } of before)
       if (!me.gone) expect(me.distanceTo(w.man.x, w.man.y)).toBeGreaterThan(d + 3);
+  });
+
+  it('leaves this ground for good when he comes a second time', () => {
+    const w = watch(band('gazelle'), 'm1', JANUARY, 9);
+    w.at(9, 60);
+    const { town } = w.life;
+    const comes = (): void => {
+      const me = w.beasts.find((m) => m.role === 'grown' && !m.leaving) as Being;
+      w.man.x = me.x + 1;
+      w.man.y = me.y;
+      town.frighten(me, w.man, Alarm.Flee);
+    };
+    comes();
+    w.pass(8);
+    expect(w.beasts.some((me) => me.leaving)).toBe(false);
+    comes();
+    w.pass(1);
+    expect(w.beasts.every((me) => me.leaving)).toBe(true);
+    // They run over the edge of the map, and for most of a day nobody of them is seen again.
+    w.pass(70);
+    expect(w.beasts.filter((me) => !me.leaving)).toEqual([]);
+    expect(town.beings.filter((me) => me.kind.name === 'gazelle').length).toBe(0);
+  });
+
+  it('is not put to flight by one much smaller than itself', () => {
+    const w = inTown('m1', [band('aurochs'), { ...prowler('junglecat'), sites: () => [1] }], {
+      day: JANUARY,
+      hour: 8,
+    });
+    w.at(8, 40);
+    const bull = w.town.beings.find((me) => me.kind.name === 'aurochs' && me.role === 'grown') as Being;
+    const cat = w.town.beings.find((me) => me.kind.name === 'junglecat') as Being;
+    let worst = 0;
+    w.pass(8, () => {
+      Object.assign(cat, { x: bull.x + 0.8, y: bull.y, hidden: false });
+      worst = Math.max(worst, bull.alarm);
+    });
+    expect(worst).toBe(Alarm.None);
   });
 
   it('walks off together, without running, when he only comes nearer', () => {
@@ -248,6 +375,31 @@ describe('those that go about alone', () => {
     expect(w.life.count).toBe(1);
     w.at(17, 40);
     expect(w.beasts.some((me) => me.actName !== 'under' && !me.hidden)).toBe(true);
+  });
+
+  it('a hare cut off by the flood swims for it and is gone', () => {
+    const w = watch(prowler('hare'), 'flood', undefined, 18);
+    w.at(18, 10);
+    const hare = w.beasts[0] as Being;
+    expect(hare).toBeDefined();
+    const { land, places } = w.life.town;
+    const dice = new Dice(3);
+    const at = { x: 0, y: 0 };
+    for (let k = 0; k < 4000 && land.depthAt(at.x, at.y) < 0.1; k++) {
+      at.x = dice.between(1, land.w - 1);
+      at.y = dice.between(1, land.h - 1);
+    }
+    expect(land.depthAt(at.x, at.y)).toBeGreaterThan(0.1);
+    // No high ground in reach.
+    const none = vi.spyOn(places, 'near').mockReturnValue(null);
+    Object.assign(hare, { ...at, hidden: false, calmIn: 0, z: 0 });
+    const looks = (function* (): Row {
+      yield stay('stand', 30, 'look');
+    })();
+    w.life.town.interrupt(hare, looks);
+    w.pass(4);
+    none.mockRestore();
+    expect(hare.leaving || hare.gone).toBe(true);
   });
 
   it('the hare lies flat while a man goes by, and bolts when he nearly treads on it', () => {

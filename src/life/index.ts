@@ -116,7 +116,7 @@ export class TownLife implements Life {
     }
     const lying = this.lyingInSight(view);
     const most = MOST[this.crowd] - lying.length;
-    const [lastBeast, kept] = thinned(beasts, Math.round(MOST[this.crowd] * BEASTS));
+    const [lastBeast, kept] = thinned(beasts, Math.min(most, Math.round(MOST[this.crowd] * BEASTS)));
     const [last] = thinned(people, most - kept);
     let count = 0;
     for (let k = 0; k < n; k++) {

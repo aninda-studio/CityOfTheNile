@@ -81,7 +81,7 @@ export class Land {
   /** Water above the ground in tiles, now and `AHEAD` days on. */
   depth = new Float32Array(0);
   soon = new Float32Array(0);
-  /** 1 where the ground stays dry through this year's flood, a dike's crown included. */
+  /** 1 where no flood comes: not this year's, nor the next one as soon as that is foretold. A dike's crown is such ground. */
   safe = new Uint8Array(0);
   /** Tiles to the nearest building, at most 60: how quiet it is. */
   quiet = new Uint8Array(0);
@@ -197,7 +197,8 @@ export class Land {
     const doy = dayOfYear(s.day);
     this.level = s.flood.level;
     this.later = Math.max(this.level, highestAhead(s, doy));
-    this.peak = doy < K.fallEnd ? Math.max(this.level, s.flood.peak) : this.level;
+    const { peak, nextPeak } = s.flood;
+    this.peak = Math.max(this.level, doy >= K.fallEnd && nextPeak > 0 ? nextPeak : peak);
     this.falls = Math.max(0, this.level - lowestAhead(s, doy)) * CUBIT;
   }
 

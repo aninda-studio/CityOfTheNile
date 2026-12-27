@@ -136,6 +136,7 @@ function* turnsRound(me: Being, by: Being): Row {
 
 export const MONKEYS: CompanyKind = {
   name: 'monkeys',
+  ofBuildings: true,
   sites: (town) =>
     kept('monkey', town.age) === '-'
       ? []
@@ -284,6 +285,7 @@ export class Baboons extends Company {
 
 export const BABOONS: CompanyKind = {
   name: 'baboons',
+  ofBuildings: true,
   sites: (town) => {
     const walked = WALKED[town.age];
     if (!walked || kept('baboon', town.age) === '-') return [];

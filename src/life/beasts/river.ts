@@ -407,6 +407,8 @@ const WINTER: readonly Season[] = [from(11, 1, 3, 10)];
 const DRAWS = 0.12;
 /** Tiles to either side along its own stretch of the shore, and how much faster than at leisure it swims there. */
 const STRETCH = 6;
+/** So far the edge of the water may move up or down the bank before it looks for another stretch, in tiles. */
+const MOVES = 0.8;
 const CRUISES = 2;
 
 export class Crocodiles extends OfTheRiver {
@@ -426,9 +428,14 @@ export class Crocodiles extends OfTheRiver {
 
   override think(seconds: number): void {
     super.think(seconds);
-    const { beach, town } = this;
-    // Built over, or the water has gone from it.
-    if (beach && !town.places.fits('bank', town.land.tile(beach.x, beach.y))) this.findBeach();
+    if (this.beach && !this.isBank(this.beach)) this.findBeach();
+  }
+
+  /** Not built over, and the edge of the water still within a few steps: the river moves it a little every day. */
+  private isBank({ x, y, face }: Spot): boolean {
+    const { land, ways } = this.town;
+    const [c, s] = [Math.cos(face) * MOVES, Math.sin(face) * MOVES];
+    return ways.open('swimmer', x, y) && land.depthAt(x + c, y + s) > 0 && land.depthAt(x - c, y - s) <= 0;
   }
 
   /** Sand rather than grass or reeds, far from the houses and from where people go: "sand islands rather than the bank". */

@@ -351,6 +351,7 @@ const BEASTS: ReadonlySet<string> = new Set([
 
 export const HOUSEHOLDS: CompanyKind = {
   name: 'households',
+  ofBuildings: true,
   sites: (town) =>
     town
       .buildings('house')

@@ -689,6 +689,7 @@ const YARDS: readonly BuildingId[] = ['house', ...(Object.keys(AT_WORK) as Build
 
 const STALLS: CompanyKind = {
   name: 'stalls',
+  ofBuildings: true,
   sites: (town) =>
     YARDS.flatMap((type) => town.buildings(type))
       .filter((b) => b.built >= 1 && wantsOf(b).length > 0)

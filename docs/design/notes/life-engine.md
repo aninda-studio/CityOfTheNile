@@ -47,7 +47,7 @@ class Doorstep extends Company {
 
 and an entry in `companies.ts`: `{ name, sites: (town) => numbers, found: (town, site, sort) => new Doorstep(town, site, sort) }`.
 
-- `sites` is asked every two seconds. The same company must always give the same number: the id of a building, a tile, a running number.
+- `sites` is asked every two seconds. The same company must always give the same number: the id of a building, a tile, a running number. Only a sort that says `ofBuildings: true` has a `building`; a band of gazelles with the number 3 does not belong to building 3.
 - `keep(role, kind, count)` asks for so many. New ones arrive; one too many goes after 25 seconds, because numbers in the state waver. `town.dismiss` sends somebody away at once.
 - A kind without a body does not appear. In the tests every kind has one with every act (`stand-in.ts`): **a new act has to be added there by hand.**
 - All chance comes from `dice` or `scatter`, never from `Math.random`: the same state and clock give the same town.

@@ -838,6 +838,7 @@ function* givesWay(town: Town, me: Being, by: Being): Row {
 
 export const YARD_FLOCKS: readonly CompanyKind[] = YARDS.map((habit) => ({
   name: habit.name,
+  ofBuildings: true,
   sites: (town) => {
     const most = Math.min(habit.most, Math.ceil(homes(town).length / habit.each));
     return habit

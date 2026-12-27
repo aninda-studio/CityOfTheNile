@@ -4,11 +4,14 @@
 // them in which age, that geese go out in file before a man, that cranes stay by the house, that a sow finds
 // her way to the heap with her piglets behind her, and that all are indoors at night.
 import { describe, expect, it } from 'vitest';
+import { K } from '../../../src/core/constants';
 import { fromTemples, isGreat } from '../../../src/life/beasts/keeps';
 import { YARD_FLOCKS, YardFlock } from '../../../src/life/beasts/yardflock';
 import type { Being } from '../../../src/life/being';
+import { G } from '../../../src/life/land';
 import { type InTownWish, inTown } from './in-town';
-import type { TownName } from './towns';
+import { runTo } from './report';
+import type { TestTown, TownName } from './towns';
 
 const APRIL = 280;
 const AUGUST = 40;
@@ -272,5 +275,70 @@ describe('a sow and her piglets', () => {
     expect(sucks).toBeGreaterThan(0);
     w.at(22, 150);
     expect(flock.members.every((m) => m.hidden)).toBe(true);
+  });
+});
+
+describe('when the river stands on the fields', () => {
+  /** The eighth town the next summer: the rules themselves have brought the water. */
+  const inFlood = (seed: number, after?: (t: TestTown) => void) => {
+    const before = (t: TestTown): void => {
+      runTo(t, 75);
+      after?.(t);
+    };
+    return flocksOf('m8', { day: undefined, seed, hour: 6.5, before });
+  };
+
+  it('the same homes keep pigs as if the river were low', () => {
+    const homes = (w: ReturnType<typeof flocksOf>): number[] => w.of('pigs').map((f) => f.site);
+    let all = 0;
+    for (const seed of [5, 6, 7]) {
+      const wet = homes(inFlood(seed));
+      const dry = homes(
+        inFlood(seed, (t) => {
+          t.state.flood.level = K.lowWater;
+        }),
+      );
+      expect(wet).toEqual(dry);
+      all += wet.length;
+    }
+    expect(all).toBeGreaterThan(4);
+  });
+
+  it('the geese are driven to what grass is left, or the man strews grain for them', () => {
+    let grass = 0;
+    let barren = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const w = inFlood(seed);
+      w.at(7.5, 60);
+      const strews = new Set<YardFlock>();
+      const wet: string[] = [];
+      w.pass(60, () => {
+        for (const f of w.of('geese')) {
+          if (f.member('keeper')?.step?.why === 'feed') strews.add(f);
+          for (const m of grown(f))
+            if (m.step?.do === 'stay' && m.step.why === 'peck' && !w.town.dry(m.x, m.y)) wet.push(m.role);
+        }
+      });
+      expect(wet).toEqual([]);
+      for (const f of w.of('geese')) {
+        const { place } = f;
+        if (!place) continue;
+        // Of the ground round the place, the share on which something grows that geese eat.
+        let green = 0;
+        for (let a = 0; a < 40; a++) {
+          const r = 1.4 * Math.sqrt((a + 0.5) / 40);
+          const [x, y] = [place.x + Math.cos(a * 2.4) * r, place.y + Math.sin(a * 2.4) * r];
+          if (w.town.dry(x, y) && [G.Grass, G.Marsh, G.Stubble].includes(w.town.land.groundAt(x, y) as 4))
+            green++;
+        }
+        if (green > 12) grass++;
+        else if (green < 3) {
+          barren++;
+          expect(strews.has(f), `the geese of ${f.site} in town ${seed}`).toBe(true);
+        }
+      }
+    }
+    expect(grass).toBeGreaterThan(4);
+    expect(barren).toBeGreaterThan(0);
   });
 });

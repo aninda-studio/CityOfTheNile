@@ -212,6 +212,40 @@ describe('a jackal near the houses', () => {
   });
 });
 
+describe('a jackal behind a wall', () => {
+  const JACKAL = { ...(PROWLERS.find((p) => p.name === 'prowl-jackal') as CompanyKind), sites: () => [1] };
+
+  it('is barked at all the same, from where the dog stands', () => {
+    const w = dogsOf('m5', [JACKAL], undefined, 18);
+    w.at(18, 30);
+    const jackal = w.town.beings.find((b) => b.kind.name === 'jackal') as Being;
+    const { ways } = w.town;
+    let tried = 0;
+    let answered = 0;
+    for (const dog of w.dogs()) {
+      if (dog.hidden || dog.role !== 'dog') continue;
+      // Three tiles off, with a house between them.
+      const at = Array.from({ length: 40 }, (_, k) => (k * Math.PI) / 20)
+        .map((a) => ({ x: dog.x + Math.cos(a) * 2.8, y: dog.y + Math.sin(a) * 2.8 }))
+        .find(({ x, y }) => ways.open('wild', x, y) && !ways.line('dog', dog.x, dog.y, x, y, 60));
+      if (!at) continue;
+      tried++;
+      let calls = false;
+      w.pass(9, () => {
+        // It keeps standing there.
+        jackal.x = at.x;
+        jackal.y = at.y;
+        calls ||= dog.actName === 'call' && dog.step?.why === 'guard';
+      });
+      if (calls) answered++;
+      Object.assign(jackal, { x: 1, y: 1 });
+      if (tried >= 6) break;
+    }
+    expect(tried).toBeGreaterThan(3);
+    expect(answered / tried).toBeGreaterThan(0.6);
+  });
+});
+
 describe('the herdsman’s dog', () => {
   it('goes at his heel, lies at his feet, and at night before the gate', () => {
     const t = openTown('m5');

@@ -24,6 +24,8 @@ export interface CompanyKind {
    * numbers; the same company must always have the same number. Asked again whenever the state has changed.
    */
   sites(town: Town): readonly number[];
+  /** Its sites are ids of buildings, and each company belongs to the one of that number. */
+  readonly ofBuildings?: boolean;
   found(town: Town, site: number, kind: CompanyKind): Company;
   /** Workplaces whose people this sort brings itself, so that errands.ts sends nobody there. */
   readonly staffs?: readonly BuildingId[];
@@ -114,9 +116,9 @@ export abstract class Company {
 
   // ---------------------------------------------------------------- what the engine gives
 
-  /** The building of the site, when the site is a building that stands. */
+  /** The building of the site, when the site is a building that stands; those of the wild have only a number. */
   get building(): Building | undefined {
-    return this.town.building(this.site);
+    return this.sort.ofBuildings ? this.town.building(this.site) : undefined;
   }
 
   /** Whether somebody of a role may join just now. If not, it is asked again later. */

@@ -1142,8 +1142,13 @@ export class Herd extends Company {
         yield go(at, 'feed', { near: 0.03, pace: 0.7 });
         // Another was there first, or lies in the way.
         if (me.distanceTo(at.x, at.y) > 0.07) continue;
-        yield stay('feed', dice.between(20, 50), 'feed', { face: at.face, until });
-        if (!same() || dice.chance(0.3)) continue;
+        // In a throng one is pushed off a heap, and looks for another.
+        const pushed = (): boolean => me.distanceTo(at.x, at.y) > 0.12;
+        yield stay('feed', dice.between(20, 50), 'feed', {
+          face: at.face,
+          until: () => !same() || pushed(),
+        });
+        if (!same() || pushed() || dice.chance(0.3)) continue;
       }
       const stands = !at && me.distanceTo(place.x, place.y) < SCATTER && this.town.dry(me.x, me.y);
       const aside = stands ? null : this.asideFrom(me, at ?? place, at ? 1.2 : SCATTER * 0.8);
@@ -1415,6 +1420,7 @@ function* toMother(mother: Being): Row {
 
 export const HERDS: CompanyKind = {
   name: 'herds',
+  ofBuildings: true,
   staffs: ['pasture'],
   sites: (town) => town.buildings('pasture').map((b) => b.id),
   found: (town, site, sort) => new Herd(town, site, sort),

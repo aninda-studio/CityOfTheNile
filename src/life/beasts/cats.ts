@@ -224,6 +224,7 @@ function* makesOff(town: Town, me: Being, by: Being): Row {
 
 export const CATS: CompanyKind = {
   name: 'cats',
+  ofBuildings: true,
   sites: (town) => {
     if (town.age < FIRST) return [];
     const letter = kept('cat', town.age);

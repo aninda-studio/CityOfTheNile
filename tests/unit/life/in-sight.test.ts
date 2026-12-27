@@ -103,3 +103,45 @@ describe('a bird on the back of a beast', () => {
     }
   });
 });
+
+/** Twelve heaps of fodder in every row, and forty cows between them. */
+class AtHeaps extends Company {
+  override muster(): void {
+    this.keep('cow', 'cow', 60);
+    if (this.laid.length > 0) return;
+    for (let k = 0; k < 120; k++) this.lay('fodder', 5 + (k % 12) * 3, 5 + Math.floor(k / 12) * 3);
+  }
+  override arrive(me: Being): void {
+    me.x = 6.5 + (me.n % 12) * 3;
+    me.y = 6.5 + Math.floor(me.n / 12) * 3;
+  }
+  override *live(): Row {
+    yield stay('stand', 60, 'graze');
+  }
+}
+
+describe('what lies on the ground', () => {
+  it('is drawn as well and counts among the figures, not among the beasts', () => {
+    const sort: CompanyKind = {
+      name: 'heaps',
+      sites: () => [1],
+      found: (town, site, own) => new AtHeaps(town, site, own),
+    };
+    const t = openTown('test');
+    const life = lifeOf([sort]);
+    life.update(t.state, t.ctx, near(t), 0);
+    for (let k = 0; k < 30; k++) life.update(t.state, t.ctx, near(t), 1 / 30);
+    for (const [crowd, most, mostBeasts] of LIMITS) {
+      const { all, beasts } = drawn(life, t, crowd);
+      const heaps = life.figures.slice(0, life.count).filter((f) => f.body.set === 'things').length;
+      expect(heaps).toBe(120);
+      expect(all).toBe(heaps + beasts);
+      expect(all).toBeLessThanOrEqual(most);
+      expect(beasts).toBeLessThanOrEqual(mostBeasts);
+      // With few figures there is little room left beside the heaps, with many there is room for all of them.
+      expect(beasts).toBeLessThanOrEqual(most - heaps);
+      if (crowd === 'all') expect(beasts).toBe(60);
+      else expect(beasts).toBeGreaterThan(0);
+    }
+  });
+});
