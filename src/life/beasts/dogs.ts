@@ -4,7 +4,8 @@
 // hunters' huts. A dog sleeps in the dust beside its door, trots its round in the cool of the morning with
 // its nose to the ground, lies in the shade through the heat, and is up and about in the evening: it meets
 // others, begs from whoever sits before the house, goes at the heel of its people. When a jackal comes near
-// it runs at it and barks, and the barking spreads from yard to yard. In winter there are puppies.
+// it runs at it and barks, and the barking spreads from yard to yard. At people who live elsewhere it barks as
+// well, from where no hand reaches it. In winter there are puppies.
 //
 // From the cards of dog and hound and from part 4 of docs/research/life/animals-kept.md; seconds, distances
 // and the chase at play are guesses.
@@ -19,6 +20,7 @@ import { follow, go, goInto, type Row, stay } from '../steps';
 import { ageOfOne, counted, line, placeOf, type Traits, temperOf } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard, Words } from '../types';
+import type { Why } from '../whys';
 import { type Hours, inLegs, towards, within } from './common';
 import { atTheWall, type Ground, groundNear } from './grounds';
 import { chosen, homes, isGreat, likelihood } from './keeps';
@@ -55,6 +57,14 @@ const SMELLS_FLAT = 1.2;
 const GUARDS = 14;
 /** For so many seconds it leaves a beast in peace that it has seen off, and those that were with it. */
 const LETS_BE = 80;
+/**
+ * People who pass its door: a stranger is one whose own place lies so many tiles off; it barks when one is so near to
+ * itself and to its door, once, and then knows them for so many seconds. The bold are quicker to it: [guess].
+ */
+const STRANGER = { from: 10, near: 2.8, door: 4.5, knows: 700, rests: 160, chance: [0.15, 0.55] } as const;
+const isOnTheWay = (m: Being): boolean => m.kind.set === 'people' && m.step?.do === 'go' && !m.hidden;
+/** Nearer than this a stranger could lay hands on it. */
+const OUT_OF_REACH = 1.1;
 /** So far the barking of one is taken up by the next, in tiles; and so many seconds each is quiet after it. */
 const HEARS = 14;
 const QUIET_AFTER = 24;
@@ -377,7 +387,7 @@ export class Dogs extends Company {
 
   // ---------------------------------------------------------------- barking
 
-  /** Smells what is wild, and hears the other dogs. */
+  /** Smells what is wild, sees who does not belong here, and hears the other dogs. */
   override think(): void {
     const { town } = this;
     if (town.seconds - this.bark.at < 6) return;
@@ -390,11 +400,20 @@ export class Dogs extends Company {
         town.interrupt(me, this.seesOff(me, beast));
         return;
       }
+      const stranger = this.stranger(me);
+      if (stranger) {
+        this.scolded = town.seconds;
+        // At night one is enough to wake them all.
+        const night = !within(this.clock, AWAKE);
+        this.bark = { at: town.seconds, loud: night ? 1 : 0.6, x: me.x, y: me.y };
+        town.interrupt(me, this.scolds(me, stranger));
+        return;
+      }
       if (this.hears(me)) return;
     }
   }
 
-  /** Those that it has seen off, and when. */
+  /** Those that it has seen off, and people whom it has looked over, and when. */
   private readonly known = new WeakMap<Being, number>();
   private knows(beast: Being): void {
     for (const m of beast.company.members) this.known.set(m, this.town.seconds);
@@ -416,6 +435,45 @@ export class Dogs extends Company {
     return null;
   }
 
+  /** When it barked at somebody last. */
+  private scolded = -999;
+
+  /** Somebody on the way past its door who lives, or keeps beasts, elsewhere; it makes up its mind once about each. */
+  private stranger(me: Being): Being | null {
+    const { town, home } = this;
+    const { from: far, near, door, knows, rests, chance } = STRANGER;
+    if (!home || me.actName === 'sleep' || town.seconds - this.scolded < rests) return null;
+    const n = town.crowd.around(me.x, me.y, near, NEAR, NEAR.length, isOnTheWay);
+    for (let k = 0; k < n; k++) {
+      const who = NEAR[k];
+      if (Math.hypot(who.x - home.x, who.y - home.y) > door) continue;
+      if (town.seconds - (this.known.get(who) ?? -9999) < knows) continue;
+      this.known.set(who, town.seconds);
+      const b = who.company.building;
+      if (b) {
+        const { outX, outY } = town.places.door(b);
+        if (Math.hypot(outX - home.x, outY - home.y) < far) continue;
+      }
+      const [least, more] = chance;
+      if (me.dice.chance(least + more * me.temper.bold)) return who;
+    }
+    return null;
+  }
+
+  /** It keeps its distance, tail down, and barks once or twice at whoever goes by. */
+  private *scolds(me: Being, who: Being): Row {
+    const { town } = this;
+    const { dice } = me;
+    const gone = (): boolean => who.gone || who.hidden;
+    yield stay('alert', dice.between(0.3, 0.8), 'alert', { face: towards(me, who) });
+    for (let k = dice.chance(0.5) ? 2 : 1; k > 0 && !gone(); k--) {
+      const to = me.distanceTo(who.x, who.y) < OUT_OF_REACH ? town.awayFrom(me, who, 0.9) : null;
+      if (to) yield go(to, 'stranger', { pace: 1.3, near: 0.15, by: DRY });
+      yield stay('call', dice.between(1.2, 2.2), 'stranger', { face: towards(me, who) });
+    }
+    yield stay('alert', dice.between(2, 5), 'watch', { face: towards(me, who) });
+  }
+
   /** The howl that it has heard last. */
   private howl = -99;
 
@@ -429,7 +487,7 @@ export class Dogs extends Company {
       const near = town.seconds - far.at < 5 && me.distanceTo(far.x, far.y) < HEARS_HOWL;
       if (near && me.dice.chance(ANSWERS_HOWL)) {
         this.bark = { at: town.seconds, loud: 0.8, x: me.x, y: me.y };
-        town.interrupt(me, answers(me, Math.atan2(far.y - me.y, far.x - me.x)));
+        town.interrupt(me, answers(me, Math.atan2(far.y - me.y, far.x - me.x), 'howl'));
         return true;
       }
     }
@@ -458,11 +516,11 @@ export class Dogs extends Company {
       const part = 1 - 1.5 / far;
       const to = { x: me.x + (beast.x - me.x) * part, y: me.y + (beast.y - me.y) * part };
       const straight = far > 2 && town.ways.line(me.kind.walker, me.x, me.y, to.x, to.y, far * 40);
-      if (straight) yield go(to, 'bark', { pace: 4.5, near: 0.3 });
+      if (straight) yield go(to, 'guard', { pace: 4.5, near: 0.3 });
       town.frighten(beast, me, me.distanceTo(beast.x, beast.y) < 3 ? Alarm.Flee : Alarm.Go);
       this.knows(beast);
       this.bark = { at: town.seconds, loud: 1, x: me.x, y: me.y };
-      yield stay('call', dice.between(1.4, 2.8), 'bark', { face: towards(me, beast) });
+      yield stay('call', dice.between(1.4, 2.8), 'guard', { face: towards(me, beast) });
     }
     yield stay('alert', dice.between(1.5, 4), 'watch', { face: towards(me, beast) });
   }
@@ -539,10 +597,10 @@ function* listens(me: Being, face: number): Row {
   yield stay('alert', me.dice.between(1.5, 3), 'listen', { face });
 }
 
-function* answers(me: Being, face: number): Row {
+function* answers(me: Being, face: number, why: Why = 'bark'): Row {
   const { dice } = me;
   yield stay('alert', dice.between(0.3, 1.1), 'listen', { face });
-  yield stay('call', dice.between(1.2, 2.8), 'bark', { face });
+  yield stay('call', dice.between(1.2, 2.8), why, { face });
 }
 
 const dogsOf = (town: Town): Dogs[] => town.companies.filter((c): c is Dogs => c instanceof Dogs);

@@ -146,8 +146,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.back': "Rides on the beast's back, where the view is better.",
   'life.doing.back.going': "Off to a seat on a beast's back.",
 
-  'life.doing.bark': 'Barking. One begins and the next takes it up.',
-  'life.doing.bark.going': 'Runs out to bark at a stranger.',
+  'life.doing.bark': 'Barks because the others bark.',
 
   'life.doing.beg': 'Sits down before one of its people and waits for a scrap.',
   'life.doing.beg.going': 'Somebody is eating. It is on its way there.',
@@ -274,10 +273,15 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.graze.going': 'On the way to the grass.',
   'life.doing.graze.hippos': 'Grazes. By sunrise it will be back in the river.',
   'life.doing.graze.hippos.going': 'Ashore, to graze. By sunrise it will be back in the river.',
+  'life.doing.graze.nightly': 'Grazes, while nobody is in the fields to chase it off.',
+  'life.doing.graze.nightly.going': 'Two steps on, to the next blades.',
   'life.doing.graze.people': 'Takes them out to graze.',
   'life.doing.graze.people.going': 'Takes them out to graze.',
   'life.doing.graze.sheep': 'Head down, where the others graze.',
   'life.doing.graze.young': 'Nibbles at the grass. Milk is better.',
+
+  'life.doing.guard': 'Barks at a wild beast that has come too near.',
+  'life.doing.guard.going': 'Runs at a wild beast that has come too near.',
 
   'life.doing.hang': 'Hangs on the wind over one spot, looking for a mouse.',
   'life.doing.heap': 'Off to sleep in a heap with the others.',
@@ -287,7 +291,7 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   'life.doing.hide': 'In the water until the people have gone.',
   'life.doing.hide.crocodile': 'Has sunk without a ripple.',
-  'life.doing.hide.hippos': 'Has gone under, and will come up elsewhere.',
+  'life.doing.hide.hippos': 'Has gone under. In a few minutes a flat head will come up again.',
 
   'life.doing.high': 'Out of the water, to higher ground.',
 
@@ -300,6 +304,7 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   'life.doing.hover': 'Hovers over the water, bill down.',
   'life.doing.howl': 'Howls. Presently the dogs will answer.',
+  'life.doing.howl.dogs': 'Barks back at the jackal that howled.',
   'life.doing.lay': 'Lays its eggs in the sand, fifty or sixty of them.',
   'life.doing.leap': 'Leaps, several times in a line, three or four metres at a go.',
 
@@ -427,12 +432,17 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   'life.doing.stall': 'Back to its own place.',
 
-  'life.doing.stand': 'Standing about.',
+  'life.doing.stand': 'Stands, and wants for nothing.',
+  'life.doing.stand.game': 'Does nothing. Most of its day goes that way.',
   'life.doing.stand.going': 'Walks about.',
+  'life.doing.stand.young': 'Has stopped short. In a moment it will be off again.',
 
   'life.doing.stoop': 'Stoops.',
   'life.doing.stoop.falcon': 'Drops on something in the grass.',
   'life.doing.stoop.kite': 'Stoops for a scrap.',
+
+  'life.doing.stranger': 'Barks at somebody who does not live here.',
+  'life.doing.stranger.going': 'Keeps out of reach of somebody it does not know.',
 
   'life.doing.strike': 'Stabs at a fish.',
   'life.doing.strike.cobra': 'Strikes at a toad.',

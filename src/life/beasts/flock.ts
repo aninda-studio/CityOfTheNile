@@ -198,6 +198,11 @@ export class Flock extends Company {
     if (dry) this.flyTo(dry);
   }
 
+  /** Whether it is day. */
+  private get light(): boolean {
+    return this.clock.between(5.8, 18.2);
+  }
+
   /** Whether the water bears them. */
   private get floats(): boolean {
     const kind = this.members[0]?.kind;
@@ -252,7 +257,8 @@ export class Flock extends Company {
     const wish = {
       reach,
       roam: night ? 0.15 : 0.4,
-      quiet: night ? Math.min(2, habit.quiet) : habit.quiet,
+      // At night nobody is about; whoever sleeps by day wants peace for it.
+      quiet: this.light ? habit.quiet : Math.min(2, habit.quiet),
       close: night ? undefined : habit.close,
       least: this.place ? least : 0,
       soon: this.floats ? undefined : Math.max(0.03, habit.deep),
@@ -350,7 +356,13 @@ export class Flock extends Company {
     if (this.roosting) {
       while (same()) {
         if (me.z === 0) yield* this.finds(me);
-        yield stay('sleep', me.dice.between(10, 25), 'roost', { until: () => !same() });
+        const until = (): boolean => !same();
+        // Those who are out by night doze by day: one looks up, one shifts its feet, one is at its feathers.
+        const roll = this.light && me.z === 0 ? me.dice.roll() : 0;
+        if (roll < 0.6) yield stay('sleep', me.dice.between(10, 25), 'roost', { until });
+        else if (roll < 0.75) yield stay('preen', me.dice.between(4, 9), 'preen', { until });
+        else if (roll < 0.85) yield stay('alert', me.dice.between(2, 5), 'watch', { until });
+        else yield stay('stand', me.dice.between(6, 14), 'roost', { until });
       }
       return;
     }
@@ -519,10 +531,10 @@ export function flocksOf(habit: Habit): CompanyKind {
   return {
     name,
     sites: (town) => {
-      if (shareOf(met, town.age) <= 0 || !inSeason(town.day, habit.year)) return [];
+      if (shareOf(met, town.age) <= 0 || !inSeason(town.day, habit.year, town.age)) return [];
       const out: number[] = [];
       const room = roomFor(town, habit);
-      const late = !worthComing(town.day, habit.year);
+      const late = !worthComing(town.day, habit.year, town.age);
       for (let k = 1; k <= room; k++) {
         if (visits(town, name, met, k) && !(late && !town.company(name, k))) out.push(k);
       }

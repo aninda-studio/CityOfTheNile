@@ -54,7 +54,7 @@ export const GROUPS: Readonly<Record<string, readonly string[]>> = {
   ],
   vultures: ['vulture', 'griffon'],
   runners: ['lapwing', 'northlapwing', 'plover', 'wagtail', 'yellowwagtail', 'lark'],
-  nightly: ['nightheron', 'owl', 'bat', 'housebat'],
+  nightly: ['nightheron', 'owl', 'bat', 'housebat', 'wildgoose', 'nilegoose'],
   floaters: [
     'duck',
     'teal',

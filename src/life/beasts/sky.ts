@@ -19,7 +19,7 @@ import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import type { Why } from '../whys';
 import { atTheWall, type Ground, groundNear, tilesOf } from './grounds';
-import { from, inSeason, type Season, shareOf, visits } from './presence';
+import { from, inSeason, inTheSouth, type Season, shareOf, visits } from './presence';
 
 type AirManner = 'circle' | 'hang' | 'dart' | 'fish' | 'sally' | 'fruit';
 
@@ -498,7 +498,7 @@ const fliersOf = (habit: AirHabit): CompanyKind => ({
   name: `${habit.kind}s-air`,
   sites: (town) => {
     const met = habit.met ?? habit.kind;
-    if (shareOf(met, town.age) <= 0 || !inSeason(town.day, habit.year)) return [];
+    if (shareOf(met, town.age) <= 0 || !inSeason(town.day, habit.year, town.age)) return [];
     let tiles = 0;
     for (const ground of habit.over) tiles += tilesOf(town, ground, habit.quiet);
     const room = tiles === 0 ? 0 : Math.min(habit.most, Math.ceil(tiles / habit.each));
@@ -527,7 +527,7 @@ const PASSAGES: readonly PassageHabit[] = [
   {
     kind: 'stork',
     met: 'stork',
-    year: [from(8, 18, 9, 12), from(2, 25, 4, 25)],
+    year: [inTheSouth(from(8, 18, 9, 12)), from(2, 25, 4, 25)],
     hours: [8.5, 14],
     group: [16, 34],
     order: 'tower',
@@ -691,7 +691,7 @@ const passagesOf = (habit: PassageHabit): CompanyKind => ({
   name: `${habit.kind}s-passing`,
   sites: (town) => {
     const share = shareOf(habit.met, town.age);
-    if (share <= 0 || !inSeason(town.day, habit.year)) return [];
+    if (share <= 0 || !inSeason(town.day, habit.year, town.age)) return [];
     // One chance after another; each has its own number, so that none comes twice.
     const slot = Math.floor(town.seconds / EVERY);
     const seed = town.seed + habit.kind.length * 977;

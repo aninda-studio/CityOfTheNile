@@ -5,9 +5,10 @@
 // From the cards in docs/research/life/birds.md; the seconds are guesses that look right.
 import type { Being } from '../being';
 import { go, type Row, stay } from '../steps';
+import { FIELDS, hasABite, nextBite } from './common';
 import type { Flock } from './flock';
 
-export type Manner = 'probe' | 'sweep' | 'stalk' | 'run' | 'pick' | 'hop' | 'swim' | 'dive';
+export type Manner = 'probe' | 'sweep' | 'stalk' | 'run' | 'pick' | 'graze' | 'hop' | 'swim' | 'dive';
 
 /** Lives as its kind does until the flock flies on (`same` is no longer so). */
 export type LivesSo = (me: Being, flock: Flock, same: () => boolean) => Row;
@@ -119,6 +120,20 @@ function* pick(me: Being, flock: Flock, same: () => boolean): Row {
   }
 }
 
+/** Geese graze like sheep: the head stays down over the same few blades, then two steps, and down again. */
+function* graze(me: Being, flock: Flock, same: () => boolean): Row {
+  const until = (): boolean => !same();
+  const { dice } = me;
+  while (same()) {
+    yield* between(me, flock, same);
+    if (flock.resting) continue;
+    if (hasABite(me, flock.town, FIELDS)) yield stay('graze', dice.between(5, 15), 'graze', { until });
+    else yield stay(dice.chance(0.5) ? 'stand' : 'preen', dice.between(2, 6), 'rest', { until });
+    const next = nextBite(me, flock.town, FIELDS, 0.06, 0.24) ?? nextStep(me, flock, 0.1, 0.4);
+    if (next && same()) yield go(next, 'graze', { near: 0.03, pace: 0.8 });
+  }
+}
+
 /** Sparrows are never still: two hops, a peck, up and down again a hand farther on. */
 function* hop(me: Being, flock: Flock, same: () => boolean): Row {
   const until = (): boolean => !same();
@@ -175,6 +190,7 @@ export const MANNERS: Readonly<Record<Manner, LivesSo>> = {
   stalk,
   run,
   pick,
+  graze,
   hop,
   swim,
   dive,

@@ -161,8 +161,15 @@ export function visits(town: Town, name: string, kind: string, k: number): boole
   return scatter(seed, Math.floor(town.seconds / VISIT + scatter(seed, 1)), 3) < share;
 }
 
-/** A time of the year, as days of the game's year, in which day 0 is the 25th of June. It may go over the turn of the year. */
-export type Season = readonly [from: number, to: number];
+/**
+ * A time of the year, as days of the game's year, in which day 0 is the 25th of June. It may go over the turn of the
+ * year; and it may hold for the towns of Upper Egypt only.
+ */
+export type Season = readonly [from: number, to: number, only?: 'south'];
+
+/** The ages whose towns lie in Upper Egypt. */
+const SOUTH: ReadonlySet<number> = new Set([2, 6, 8]);
+export const inTheSouth = ([a, b]: Season): Season => [a, b, 'south'];
 
 const BEFORE = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334] as const;
 const MIDSUMMER = BEFORE[5] + 25;
@@ -177,10 +184,13 @@ export const from = (month: number, day: number, toMonth: number, toDay: number)
   on(toMonth, toDay),
 ];
 
-/** Whether a day of the game's year lies in one of the times. None given: all the year. */
-export function inSeason(day: number, year: readonly Season[] | undefined): boolean {
+/** Whether a day of the game's year lies in one of the times, in a town of this age. None given: all the year. */
+export function inSeason(day: number, year: readonly Season[] | undefined, age = 0): boolean {
   if (!year) return true;
-  return year.some(([a, b]) => (a <= b ? day >= a && day <= b : day >= a || day <= b));
+  return year.some(([a, b, only]) => {
+    if (only === 'south' && !SOUTH.has(age)) return false;
+    return a <= b ? day >= a && day <= b : day >= a || day <= b;
+  });
 }
 
 /** When the young of a kind are born, and for how many days they are counted among the young. */
@@ -202,5 +212,5 @@ export function daysOld(day: number, { born: [first, last], stays }: Births, bir
 }
 
 /** Whether it is worth the while still to come: the time in the valley goes on for some weeks. */
-export const worthComing = (day: number, year: readonly Season[] | undefined): boolean =>
-  inSeason(day, year) && inSeason((day + TOO_LATE) % K.daysPerYear, year);
+export const worthComing = (day: number, year: readonly Season[] | undefined, age = 0): boolean =>
+  inSeason(day, year, age) && inSeason((day + TOO_LATE) % K.daysPerYear, year, age);

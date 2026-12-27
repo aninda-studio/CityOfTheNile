@@ -224,6 +224,48 @@ describe('a flock', () => {
   });
 });
 
+describe('the geese of the river', () => {
+  const geese = (kind: string): CompanyKind =>
+    flocksOf(HABITS.find((h) => h.kind === kind) as (typeof HABITS)[number]);
+  const FIELD: ReadonlySet<number> = new Set([G.Grass, G.Marsh, G.Sown, G.Growing, G.Ripe, G.Stubble]);
+  const ASLEEP: ReadonlySet<string> = new Set(['sleep', 'doze']);
+
+  it('graze in the fields by night, and rest by the water through the day', () => {
+    // birds.md: the Egyptian goose is "hunched on a sand bank" by day and "at night to the fields"; the wild geese
+    // feed all night in the young wheat, and come back to the shallows at daybreak.
+    for (const kind of ['nilegoose', 'wildgoose']) {
+      const w = watch(geese(kind), 'm5', JANUARY, 22);
+      const { land } = w.life.town;
+      const share = (so: (me: Being) => boolean): number => {
+        let looks = 0;
+        let yes = 0;
+        w.pass(60, () => {
+          for (const me of w.beasts) {
+            if (me.air) continue;
+            looks++;
+            if (so(me)) yes++;
+          }
+        });
+        expect(looks, kind).toBeGreaterThan(0);
+        return yes / looks;
+      };
+      w.at(22, 30);
+      expect(share((me) => FIELD.has(land.groundAt(me.x, me.y)))).toBeGreaterThan(0.9);
+      expect(share((me) => me.actName === 'graze')).toBeGreaterThan(0.6);
+      w.at(12, 60);
+      expect(share((me) => FIELD.has(land.groundAt(me.x, me.y)))).toBeLessThan(0.1);
+      expect(share((me) => ASLEEP.has(me.actName))).toBeGreaterThan(0.5);
+      // They do not all sleep at once.
+      const acts = new Set<string>();
+      w.pass(90, () => {
+        for (const me of w.beasts) acts.add(me.actName);
+      });
+      expect(acts.has('alert') || acts.has('stand')).toBe(true);
+      expect(acts.has('preen')).toBe(true);
+    }
+  });
+});
+
 describe('where they stand', () => {
   it('no hartebeest grazes on sown or growing corn', () => {
     const w = watch(band('hartebeest'), 'm5', JANUARY, 8);

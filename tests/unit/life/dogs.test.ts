@@ -2,7 +2,7 @@
 //
 // The dogs of the place, against the cards of hound and dog in docs/research/life/animals-kept.md: who has
 // one, that it sleeps at its door, goes its round over dry ground, runs at what is wild and is answered by
-// the others; puppies in winter; and the herdsman's dog at his heel.
+// the others, and barks at people who live elsewhere; puppies in winter; and the herdsman's dog at his heel.
 import { describe, expect, it } from 'vitest';
 import { DOGS, Dogs } from '../../../src/life/beasts/dogs';
 import { HERDS, Herd } from '../../../src/life/beasts/herd';
@@ -129,6 +129,47 @@ describe('the day of a dog', () => {
   });
 });
 
+describe('somebody who lives elsewhere', () => {
+  it('is barked at once in passing, from out of reach; the neighbours are not', () => {
+    const w = dogsOf('m8');
+    const { places } = w.town;
+    /** Tiles from the door of a dog's house to the door that somebody belongs to. */
+    const apart = (dog: Being, who: Being): number => {
+      const [a, b] = [dog.company.building, who.company.building];
+      if (!a || !b) return 99;
+      const [p, q] = [places.door(a), places.door(b)];
+      return Math.hypot(p.outX - q.outX, p.outY - q.outY);
+    };
+    const last = new Map<number, number>();
+    const before = new Map<number, unknown>();
+    let barks = 0;
+    let hands = 0;
+    const near: Being[] = new Array(32);
+    for (const hour of [6, 8, 10, 17, 19]) {
+      w.at(hour, 1);
+      w.pass(80, () => {
+        for (const dog of w.dogs()) {
+          const { step } = dog;
+          const begins = step !== before.get(dog.who) && step?.do === 'stay' && step.why === 'stranger';
+          before.set(dog.who, step);
+          if (!begins) continue;
+          barks++;
+          const far = (m: Being): boolean => m.kind.set === 'people' && apart(dog, m) >= 10;
+          const strangers = near.slice(0, w.town.crowd.around(dog.x, dog.y, 5, near, near.length, far));
+          expect(strangers.length, `${dog.who} at ${hour} o’clock`).toBeGreaterThan(0);
+          if (strangers.some((m) => dog.distanceTo(m.x, m.y) < 0.5)) hands++;
+          // Two barks belong to one stranger; then it lets people pass for a good while.
+          const since = w.town.seconds - (last.get(dog.who) ?? -999);
+          expect(since < 12 || since > 140, `${since} s`).toBe(true);
+          last.set(dog.who, w.town.seconds);
+        }
+      });
+    }
+    expect(barks).toBeGreaterThan(4);
+    expect(hands / barks).toBeLessThan(0.2);
+  });
+});
+
 describe('a jackal near the houses', () => {
   const JACKAL = { ...(PROWLERS.find((p) => p.name === 'prowl-jackal') as CompanyKind), sites: () => [1] };
 
@@ -153,12 +194,16 @@ describe('a jackal near the houses', () => {
     }
     w.town.thinkAgain(jackal);
     const barked = new Set<unknown>();
+    const said = new Set<string>();
     let nearest = 99;
     w.pass(30, () => {
       for (const c of w.packs) if (c.members.some((m) => m.actName === 'call')) barked.add(c);
+      if (dog.actName === 'call') said.add(dog.step?.why ?? '');
       nearest = Math.min(nearest, jackal.distanceTo(dog.x, dog.y));
     });
     expect(barked.has(pack)).toBe(true);
+    // Its card says that it is a beast at which it barks, and not somebody from elsewhere.
+    expect([...said]).toEqual(['guard']);
     expect(barked.size).toBeGreaterThan(1);
     expect(nearest).toBeGreaterThan(0.4);
     // It has had enough of dogs for a while.

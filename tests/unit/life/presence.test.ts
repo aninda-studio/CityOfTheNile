@@ -5,7 +5,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { from, inSeason, MET, on, shareOf } from '../../../src/life/beasts/presence';
+import { HABITS } from '../../../src/life/beasts/habits';
+import { from, inSeason, inTheSouth, MET, on, shareOf, worthComing } from '../../../src/life/beasts/presence';
+import { SKY } from '../../../src/life/beasts/sky';
+import type { Town } from '../../../src/life/town';
+import { lifeOf, openTown, wholeMap } from './towns';
 
 const LETTER: Readonly<Record<string, string>> = {
   everywhere: 'e',
@@ -67,5 +71,45 @@ describe('the times of the year', () => {
     expect(inSeason(on(8, 2), [summer])).toBe(false);
     expect(inSeason(on(2, 1), [summer])).toBe(false);
     expect(inSeason(on(2, 1), undefined)).toBe(true);
+  });
+
+  it('may hold for the towns of the south only', () => {
+    const autumn = [inTheSouth(from(8, 18, 9, 12))];
+    const [day, last] = [on(8, 20), on(9, 11)];
+    for (let age = 1; age <= 8; age++) {
+      const south = age === 2 || age === 6 || age === 8;
+      expect(inSeason(day, autumn, age)).toBe(south);
+      expect(worthComing(day, autumn, age)).toBe(south);
+      expect(worthComing(last, autumn, age)).toBe(false);
+    }
+  });
+
+  it('white storks pass in autumn over the south only, and in spring over every town', () => {
+    // "In autumn only in the south (m2, m6, m8)": docs/research/life/birds.md, part 1.
+    const stork = HABITS.find((h) => h.kind === 'stork');
+    for (let age = 1; age <= 8; age++) {
+      const south = age === 2 || age === 6 || age === 8;
+      expect(inSeason(on(9, 1), stork?.year, age)).toBe(south);
+      expect(inSeason(on(3, 20), stork?.year, age)).toBe(true);
+      expect(inSeason(on(11, 1), stork?.year, age)).toBe(false);
+    }
+    // The towers of those that only pass over keep to the same rule.
+    const towers = SKY.find((s) => s.name === 'storks-passing');
+    const seen = (name: 'm5' | 'm8', day: number): number => {
+      const t = openTown(name);
+      t.state.day += day - (t.state.day % 365);
+      const life = lifeOf([]);
+      life.update(t.state, t.ctx, wholeMap(t.state), 0);
+      let n = 0;
+      // Over many days of waiting some come, where any come at all.
+      for (let k = 0; k < 400; k++) {
+        const town = Object.create(life.town, { seconds: { value: k * 97 } }) as Town;
+        n += towers?.sites(town).length ?? 0;
+      }
+      return n;
+    };
+    expect(seen('m5', on(9, 1))).toBe(0);
+    expect(seen('m8', on(9, 1))).toBeGreaterThan(0);
+    expect(seen('m5', on(3, 20))).toBeGreaterThan(0);
   });
 });

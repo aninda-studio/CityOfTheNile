@@ -5,7 +5,7 @@
 // flock is what finds room on a map of a few hundred metres [guess], and never more than the sheet has.
 // How often a kind is there at all: presence.ts. Kites, swallows and all that keep to the air: sky.ts.
 import type { Habit } from './flock';
-import { from } from './presence';
+import { from, inTheSouth } from './presence';
 
 /** From first light to dusk, and with a rest in the great heat. */
 const DAY = { wakes: [5.6, 18.1], siesta: true } as const;
@@ -137,7 +137,7 @@ export const HABITS: readonly Habit[] = [
     grounds: ['bank', 'shallows', 'stubble', 'grass'],
     quiet: 5,
     ...DAY,
-    year: [from(8, 18, 9, 12), from(3, 1, 4, 20)],
+    year: [inTheSouth(from(8, 18, 9, 12)), from(3, 1, 4, 20)],
     spread: 2.2,
     stays: [40, 90],
     deep: 0.06,
@@ -325,16 +325,16 @@ export const HABITS: readonly Habit[] = [
     fright: 'away',
   },
   {
-    // Geese graze the green corn by night and at both ends of the day, and rest on the river between.
+    // Geese graze the green corn from sunset on and all night, and are back in the shallows after daybreak.
     kind: 'wildgoose',
     met: 'goose',
-    manner: 'pick',
+    manner: 'graze',
     group: [8, 20],
     each: 170,
     most: 1,
-    grounds: ['growing', 'grass', 'bank'],
+    grounds: ['growing', 'grass', 'stubble'],
     quiet: 7,
-    wakes: [5, 9.5],
+    wakes: [16.4, 8],
     roost: ['shallows', 'bank'],
     year: [from(10, 5, 3, 25)],
     spread: 2,
@@ -343,16 +343,16 @@ export const HABITS: readonly Habit[] = [
     fright: 'away',
   },
   {
-    // A pair, or a pair and its young of the year.
+    // A pair, or a pair and its young of the year: hunched on the sand by day, at night in the fields.
     kind: 'nilegoose',
-    manner: 'pick',
+    manner: 'graze',
     group: [2, 5],
     each: 130,
     most: 1,
-    grounds: ['bank', 'growing', 'grass'],
+    grounds: ['growing', 'grass', 'stubble'],
     quiet: 5,
-    wakes: [5.4, 18.6],
-    siesta: true,
+    wakes: [17, 7],
+    roost: ['bank', 'shallows'],
     spread: 0.8,
     stays: [80, 160],
     deep: 0.03,
