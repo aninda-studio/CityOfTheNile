@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Where the water ends for the living: at the edge that the picture shows. The graphics chip and src/render/land/edge.ts
+// each work it out; here is watched that they use the same numbers, and that the living keep to it.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { K } from '../../../src/core/constants';
+import { Feature, type GameState, Terrain } from '../../../src/core/types';
+import { Dice } from '../../../src/life/scatter';
+import { WaterEdge } from '../../../src/render/land/edge';
+import { CUBIT } from '../../../src/render/land/form';
+import { COMMON } from '../../../src/render/land/shared-glsl';
+import { WATER_FRAGMENT } from '../../../src/render/land/water-glsl';
+import { inTown } from './in-town';
+import { openTown } from './towns';
+
+const EDGE = readFileSync(new URL('../../../src/render/land/edge.ts', import.meta.url), 'utf8');
+
+/** What a line of the shader says, and the same in edge.ts. */
+const SAME: readonly (readonly [chip: string, here: string])[] = [
+  ['texture(uCloud, p * .0730 + .31)', 'MIDDLING = { often: 0.073, shift: 0.31 }'],
+  ['texture(uCloud, p * .3230 + .67)', 'SMALL = { often: 0.323, shift: 0.67 }'],
+  ['(middling.r - .5) * .42 + (small.a - .5) * .16', '(mid - 0.5) * 0.42 + (small - 0.5) * 0.16'],
+  ['p + (mid.ar - .5) * .7', 'x + (other - 0.5) * 0.7'],
+  ['p + (mid.ar - .5) * .7', 'y + (mid - 0.5) * 0.7'],
+  ['mix(sill, 2.5, smoothstep(-.12, .32, shore))', 'const t = step(-0.12, 0.32, shore)'],
+  ['2.5 - (shore - .32) * 1.5', 'level - 2.5 + (shore - 0.32) * 1.5'],
+  ['(mid.r - .5) * .9 + (small.r - .5) * .45', '(mid - 0.5) * 0.9 + (small - 0.5) * 0.45'],
+  ['uneven * (1. - smoothstep(-.2, .1, shore))', 'uneven * (1 - step(-0.2, 0.1, shore))'],
+];
+
+/** The middles of all tiles that are so. */
+function tiles(s: GameState, so: (i: number, x: number, y: number) => boolean): { x: number; y: number }[] {
+  const { w, h } = s.map;
+  const list: { x: number; y: number }[] = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) if (so(y * w + x, x, y)) list.push({ x: x + 0.5, y: y + 0.5 });
+  return list;
+}
+
+describe('the edge of the painted water', () => {
+  it('is reckoned with the numbers of the shader', () => {
+    const chip = COMMON + WATER_FRAGMENT;
+    for (const [there, here] of SAME) {
+      expect(chip, `water-glsl.ts no longer has "${there}": change edge.ts with it`).toContain(there);
+      expect(EDGE, `edge.ts no longer has "${here}": change water-glsl.ts with it`).toContain(here);
+    }
+  });
+
+  it.each(['m1', 'm5', 'm8'] as const)(
+    '%s: runs along the river, a little to this side and to that',
+    (name) => {
+      const { state } = openTown(name);
+      const { w, terrain } = state.map;
+      const edge = new WaterEdge(state.map);
+      const all = (i: number, x: number, y: number, is: boolean): boolean => {
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            if (x + dx < 0 || x + dx >= w || y + dy < 0 || y + dy >= state.map.h) continue;
+            if ((terrain[i + dy * w + dx] === Terrain.Water) !== is) return false;
+          }
+        return true;
+      };
+      const midstream = tiles(state, (i, x, y) => all(i, x, y, true));
+      const inland = tiles(state, (i, x, y) => all(i, x, y, false));
+      expect(midstream.length).toBeGreaterThan(20);
+      for (const p of midstream) expect(edge.out(p.x, p.y)).toBeGreaterThan(0.32);
+      for (const p of inland) expect(edge.out(p.x, p.y)).toBeLessThan(0);
+      // Out from the bank it grows deeper, and even at low water there is some.
+      for (const p of midstream) expect(edge.depth(p.x, p.y, K.lowWater)).toBeGreaterThan(0);
+    },
+  );
+
+  it('rises with the river, over the basins first and never over the mound of the town', () => {
+    const { state } = openTown('m5');
+    const edge = new WaterEdge(state.map);
+    const p = { x: 0.5, y: 0.5 };
+    expect(edge.depth(p.x, p.y, 12) - edge.depth(p.x, p.y, 11)).toBeCloseTo(CUBIT, 5);
+    const land = tiles(
+      state,
+      (i) => state.map.terrain[i] === Terrain.Soil && state.map.feature[i] === Feature.None,
+    );
+    const under = (level: number): number =>
+      land.filter(({ x, y }) => edge.depth(x, y, level) > 0).length / land.length;
+    // The flood of 15 and a half cubits waters the basins; the crest of the bank goes under only between 17.5 and 18.5.
+    expect(under(K.lowWater)).toBeLessThan(0.02);
+    expect(under(12)).toBeGreaterThan(under(K.lowWater));
+    expect(under(15.5)).toBeGreaterThan(0.4);
+    expect(under(15.5)).toBeLessThan(0.95);
+    expect(under(19)).toBeGreaterThan(under(15.5));
+    const centre = state.buildings.find((b) => b.type === 'townCentre');
+    if (!centre) throw new Error('m5 has a town centre');
+    expect(edge.depth(centre.x + centre.w / 2, centre.y + centre.h / 2, 17)).toBeLessThan(0);
+  });
+});
+
+describe('the living at the edge of the water', () => {
+  it.each(['m1', 'm5', 'm8', 'flood'] as const)(
+    '%s: a spot at the bank is dry, and looks at the water',
+    (name) => {
+      const { town, t } = inTown(name, []);
+      const { land, places } = town;
+      const dice = new Dice(5);
+      const beside = tiles(t.state, (i) => land.shore[i] > 0 && land.shore[i] < 6);
+      let near = 0;
+      let found = 0;
+      for (let k = 0; k < 60; k++) {
+        const { x, y } = beside[Math.floor((k * beside.length) / 60)];
+        const spot = places.near('bank', x, y, dice, { reach: 12, by: 'person', brink: true });
+        if (!spot) continue;
+        found++;
+        expect(land.depthAt(spot.x, spot.y)).toBe(0);
+        const ahead = land.depthAt(spot.x + Math.cos(spot.face) * 0.35, spot.y + Math.sin(spot.face) * 0.35);
+        if (ahead > 0) near++;
+      }
+      expect(found).toBeGreaterThan(50);
+      // One step on they stand in it: a jar can be filled there.
+      expect(near / found).toBeGreaterThan(0.9);
+    },
+  );
+
+  it('what lasts is less than what is there while the river falls, and as much at low water', () => {
+    const flood = inTown('flood', []).town.land;
+    const low = inTown('m5', []).town.land;
+    const wet = (land: typeof flood): { x: number; y: number }[] => {
+      const list: { x: number; y: number }[] = [];
+      for (let y = 0; y < land.h; y += 3)
+        for (let x = 0; x < land.w; x += 3)
+          if (land.depthAt(x + 0.5, y + 0.5) > 0.05) list.push({ x: x + 0.5, y: y + 0.5 });
+      return list;
+    };
+    for (const { x, y } of wet(flood)) expect(flood.lasting(x, y)).toBeLessThan(flood.depthAt(x, y) - 0.3);
+    const pools = wet(low);
+    expect(pools.length).toBeGreaterThan(10);
+    for (const { x, y } of pools) expect(low.lasting(x, y)).toBeGreaterThan(low.depthAt(x, y) - 0.02);
+  });
+
+  it('on a dike one walks dry above the water', () => {
+    const { town, t } = inTown('flood', []);
+    const { feature, w } = t.state.map;
+    let dikes = 0;
+    for (let i = 0; i < feature.length; i++) {
+      if (feature[i] !== Feature.Dike || town.land.safe[i] === 0) continue;
+      dikes++;
+      expect(town.land.depthAt((i % w) + 0.5, Math.floor(i / w) + 0.5)).toBe(0);
+    }
+    expect(dikes).toBeGreaterThan(5);
+  });
+});

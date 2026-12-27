@@ -59,8 +59,9 @@ Not quite the animal of ancient Egypt:
 - *Goose*: greylag geese, the kind that was kept in Egypt too; the white-fronted goose in flight borrows them.
 
 No free recording was found, so these stay silent in the game: monkey, hyena, crocodile, gazelle and the other
-desert game, the sacred ibis, the Egyptian plover, the pelican, the cormorant, the lion that is only heard.
-Storks have no voice.
+desert game, the sacred ibis, the spoonbill, the Egyptian plover, the pelican, the cormorant, the vultures and the
+yellow wagtail. Storks have no voice. The evidence has a lion that roars in some nights and is not seen; without a
+recording the game leaves it out.
 
 ## Archives that cannot be used
 

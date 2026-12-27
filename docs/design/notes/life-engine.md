@@ -1,7 +1,7 @@
 # The engine of lives
 
 For whoever adds a company, a kind or a movement to the living town. What the town shall be is in `living-town.md`; what was decided on the animals is in
-`animals.md`; this note says how the machine in `src/life/` works and where it bites. State of 25 December 2026.
+`animals.md`; this note says how the machine in `src/life/` works and where it bites. State of 27 December 2026.
 
 ## The parts
 
@@ -17,8 +17,13 @@ For whoever adds a company, a kind or a movement to the living town. What the to
 | `flight.ts` | how it flies, circles, darts, hangs, leaps |
 | `ways.ts` | the way from place to place over the tiles, for each sort of walker |
 | `land.ts`, `places.ts` | what each tile is now, how deep the water stands; and "the nearest quiet bank", "shade", "a rubbish heap" |
-| `kinds/` | what is true of a kind: length, speed, weight in a curve, how near a man may come |
-| `clock.ts`, `weather.ts`, `needs.ts` | hours, wind and heat, hunger and thirst |
+| `floors.ts`, `folds.ts` | the inside of yards and pens: where one can stand, and the way round a wall inside a footprint |
+| `fabric.ts` | the yards, pens, ovens and walls that grow between the buildings |
+| `kinds/` | what is true of a kind: length, speed, weight in a curve, how near a man may come, and the looks that it is seen in |
+| `clock.ts`, `weather.ts`, `needs.ts` | hours, wind and heat, hunger and thirst, and how alarmed the shy are by one who comes |
+| `crowd.ts`, `unrest.ts` | who stands near whom now; and where people have gone about in the last minutes |
+| `laid.ts`, `traces.ts` | what somebody has put down on the ground; rings, wakes and splashes on the water |
+| `ids.ts` | which body, movement and coat of the files belongs to a name |
 | `beasts/` | the companies of the animals. `presence.ts` says which wild kind is met in which mission and month, `keeps.ts` the same for the tame ones, `valley.ts` puts both together for the page "Beasts and birds" |
 | `errands.ts`, `hands.ts` | the people of the homes, still in a simple form |
 | `telling.ts` | the lines of the card. Words: `src/content/text/life.en.ts`, chosen by `src/ui/game/being-words.ts` |
@@ -49,14 +54,27 @@ and an entry in `companies.ts`: `{ name, sites: (town) => numbers, found: (town,
 - When a town is opened, everybody is put where they would be by now: `think(0)` once for each company, then passes in which steps are skipped (`me.skips`). A herd may
   therefore be out already. A test about its pen lets a day pass first.
 - `me.temper.bold` and `me.temper.lively` may be told on the card only where they change what somebody does (`telling.ts` keeps the list).
+- `joins(role)` and `parts(me)` say whether somebody may come or go just now: a calf appears in the pen, not in the field. The fourth word of `keep` says for each number whether it is there at all.
+- `keepYoung(role, kind, most, births, birthday)` keeps the young of a year: each comes on its own day, grows (`me.grown`, `me.days`), and goes when it counts as grown.
+- `lay('fodder', x, y)` puts something on the ground (`this.laid`). It is drawn like a body, takes the place of one figure, and is neither tapped nor walked round: so it has to be low.
+- What a kind may look like stands in `Kind.looks`: a share for each look, by age. `me.look` is drawn once from the seed; `me.horns` hangs on the head as a load.
+
+## Hours
+
+A shown day takes about three minutes, and each company is at another hour of it: `Clock.of(seed, day)`, another one when the town is opened on another day. Tests open a town at an hour of their choice.
+
+- The clock almost stands while its people are on the way (`goesOn`, 0.12): sixty metres would else cost half a morning. Whoever goes about for its own sake, a dog or a cat, sets it higher.
+- `haste(clock)` slows the hours that are worth looking at. A herd feeds at 0.3 of the usual pace. Without it beasts walked most of the time, because ways are as long as in life and meals were not.
 
 ## Steps
 
 - A step ends with true if it went as wanted, else false: the way was closed, the one to be followed has gone. `me.arrived` says the same.
 - Each step has a reason from `whys.ts`. A reason without a sentence in `life.en.ts` fails a test, and so does a sentence that nobody can ever cause.
 - `go` takes `near` (close enough), `pace`, `by` (another walker's ways), `into` (a building, by its door), `gate` (a pen between the houses), `face`, `waits` (the leader stands as long as this is
-  true) and `gait` (creep instead of walk).
-- `follow` keeps `behind` and `side` of another; `towards` says where that one is going, if the way it faces does not; `most` is the quickest it hurries.
+  true) and `gait` (creep, or feed while creeping, instead of walk).
+- A `go` that takes far too long is broken off. If less than a tile was left, it counts as arrived: ask how far it is to the spot before anything depends on it.
+- `follow` keeps `behind` and `side` of another; `towards` says where that one is going, if the way it faces does not; `most` is the quickest it hurries. Beside a wall it keeps in the track of the one
+  before. Three or more in a row walk like a raft unless each has its own distance and waits until the one before has set out (`inFile`, `band.ts`).
 - `ride` puts somebody on a back or a deck. The rider's `bearer` moves it; it has no ways of its own and nothing gives way to it.
 - `stay('under', …)` is out of sight: a hippo on the river bed, a mouse in its hole. `town.putUnder` begins there. `me.holed` is a hole in the ground.
 - A `stay` for somebody in the air becomes circling, with the same reason.
@@ -70,7 +88,10 @@ and an entry in `companies.ts`: `{ name, sites: (town) => numbers, found: (town,
   circle round their goal.
 - **Who gives way:** the tiny to the large and small beasts to people, quickly. Of two equals who have come to stand in one another, the one that walks makes room, else the one that came to the town
   later; whoever lies is left lying. A big one pushes a small one aside more than the other way round. Whoever cannot get on for 2.2 seconds takes a step to the side, turns and goes round, and after two tries squeezes past.
-- **Water:** those who are at home on it (`atHomeOnWater`) float and drift; others swim if `Kind.swims` says so, else they stay out of what is deeper than `wades`. How deep the body lies: `draws`.
+- **Water:** those who are at home on it (`atHomeOnWater`) float and drift; others swim if `Kind.swims` says so, else they stay out of what is deeper than `wades`. How deep the body lies: `draws`. How much it
+  stirs the water: `stirs`.
+- **How deep it is** is asked with `land.depthAt(x, y)`, which reckons as the painted water does (`src/render/land/edge.ts`): whoever changes the formula in the shader changes it there. `land.lasting(x, y)` leaves
+  out what will have run off in 45 days. At the height of the flood nothing lasts in this sense: ask `places` for a `basin` then.
 - **A herd at a gate:** the pasture's gate is 0.32 tiles wide. How it goes through changes when sizes change by one part in a hundred; run the herd tests after any change to `kinds/kept.ts`.
 
 ## Ways
@@ -78,6 +99,18 @@ and an entry in `companies.ts`: `{ name, sites: (town) => numbers, found: (town,
 - One search (A*) for each journey, a bounded number of tiles at each look; whoever waits for a way looks about. `ways.near` and `sameLand` answer cheaply whether one can get somewhere at all.
 - **A swimmer's ways lead over land too**, because a crocodile may walk. Whoever wants "over the water" asks for the ways of a boat: `town.edgeFrom('boat', x, y)`.
 - `Closed` ground is houses, walls, pens. Beasts of a herd keep off sown and standing corn; the wild keep off roads, dikes and houses.
+- **What is near as the kite flies may be half round the village.** `ways.around` measures the way on foot to every tile within reach, `ways.afoot` reads it. It counts tiles, not what they cost.
+- A few steps need no search: `ways.hop` goes straight, close along a wall too.
+- **Inside a footprint the tiles know nothing.** Yards, pens and houses have a floor (`places.yard(b)`, `places.yardIn(piece)`), read off the models; `across(yard, from, to)` gives the way over it. A model that has changed
+  needs `floors.py make NAME`, or its people walk through its new walls.
+
+## Fright
+
+- `Kind.shy` has three distances for a man who walks straight up: it looks up, it goes, it flees. `alarmAt` shortens them for the bold, for those who are used to people (`company.used`), for who only goes past, and
+  most for who stands at work; it lengthens them for who runs. In a test a man who is merely put somewhere counts as standing at work: let him walk.
+- Only kinds with `scares` or `awes` frighten anybody, and most only smaller ones. `town.fallsOn` frightens whoever is under a falcon that drops.
+- `town.unrest.at(x, y)` says about how many people go about there: a wish with `calm` keeps away from it.
+- A flock that was put up is not put up again at once, and one that was driven off twice leaves the ground.
 
 ## What is watched
 
@@ -93,6 +126,8 @@ node scripts/dev/shot-town.mjs --town m5 --find cow,ibis --zoom 2.4        pictu
 
 `--still` stops the calendar, which otherwise runs 200 days while a shown day passes. Watch both: with it the flood comes and goes over the beasts' heads, without it their day can be followed. On 25 December: 34 cases in 27,000 minutes of life, most of them two
 backs that touch at a gate.
+
+Helpers for tests stand beside it: `in-town.ts` opens a town at a day and an hour and holds the hour, `one-company.ts` has one company and a man, `herd-of.ts` a pasture, `listen.ts` hears the town where its houses stand closest, `report.ts` plays the real rules to a day.
 
 ## Not there yet
 

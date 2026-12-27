@@ -200,6 +200,8 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   fine relief of the textures) gives light and shade and short cast shadows from the same sun.
 - **Water**: colour by depth, moving ripples, glints, a wet dark edge on the shore, thin foam; brown with silt
   in the flood season. Reduced motion holds it still.
+- **Where the water ends** is worked out twice: by the graphics chip for every point of the picture (`water-glsl.ts`), and by `edge.ts` for whoever swims, wades or
+  lies on the bank. Both use the same smooth fields and the same picture of unevenness. A change to one is a change to the other; a test reads the shader's numbers and compares.
 - **What the old painting told the player must still be told**, at least as clearly: rich and poor soil, wet
   and dry, mounds, the stages of a field, empty fields that are damp enough to sow and those too dry, dry and
   full canals, whole and broken dikes, plans of works, deposits of limestone and granite. See the tables in

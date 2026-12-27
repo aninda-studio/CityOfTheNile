@@ -127,7 +127,8 @@ shape of the list is `src/art/live-types.ts`, which is the contract; in short (c
 ```
 
 An act is `[first texel, moments, ground covered by one cycle in tiles, or 0, milliseconds of a cycle, or 0, 1 if done once and then held]`. Bodies of the same build share a skeleton (`man`, `worker`, `official` … on `adult`);
-a load or tool names the skeleton of its bearer, so a child's basket is a model of its own.
+a load or tool names the skeleton of its bearer, so a child's basket is a model of its own. Horns and a ram's curls are loads too: one cow, one goat and one sheep are enough for all breeds. What lies on the ground (a bundle of
+fodder) stands in the set `things`, on a skeleton of one bone, and has coats like a beast.
 
 - **A point** is 16 bytes, little end first: x, y, z as signed 16-bit shares of `reach` and, as a fourth, how far the wind moves it (0 nothing, 32767 a loose hem, a mane, the edge of a sail); the normal as three signed bytes and the
   shade that lies in the folds (0 dark to 127 open) as a fourth; then four bytes: first bone, second bone, weight of the first (0 to 255), part.
@@ -159,8 +160,8 @@ in tiles, for acts that move. `ms`: length of one cycle for acts that stay in pl
 - Beasts, by kind, as far as the kind does it. That move: `walk`, `trot`, `run`, `swim`, `wade`, `stalk`, `hop`, `crawl`, `plough`, `tread`, `pull`. In place: `stand`, `alert` (head up), `graze`, `browse`, `drink`, `feed`, `chew` (lying, cud), `lie`, `sleep`, `sit`, `scratch`, `shake`,
   `sniff`, `dig`, `call` (bray, bleat, bark, boom), `wallow`, `bask`, `gape`, `yawn`, `groom`, `play`, `suckle`; birds besides: `preen`, `peck`, `probe`, `float`, `dabble`, `display`, `perch`. A kind has at least `stand`.
 
-Bodies: `man` (short wrap), `worker` (breech-cloth), `strips` (belt with hanging strips: boatmen, net-haulers), `elder`, `official` (long skirt), `noble` (wide stiff kilt, wig, collar), `priest` (shaven), `guard`, `stout`, `woman` (dress to the calf),
-`workwoman` (short wrap, head cloth), `lady` (fine dress, wig, collar), `crone`, `boy`, `girl`, `child` (under six), `cloaked` (cold mornings, the old); for missions 1 and 2 `early-man`, `early-woman`, `early-elder`, `early-boy`, `early-girl`; for mission 8 `net` (leather
+Bodies: `man` (short wrap), `worker` (linen loincloth: field, river and herd in missions 4 to 6), `strips` (belt with hanging strips: ship's crews and sledge-haulers only), `elder`, `official` (long skirt), `noble` (wide stiff kilt, wig, collar), `priest` (shaven), `guard`, `stout`, `woman` (dress to the calf),
+`workwoman` (short wrap, head cloth), `lady` (fine dress, wig, collar), `crone`, `boy`, `girl`, `child` (under six), `cloaked` (cold mornings, the old); for missions 1 and 2 `early-man` (loin band; field hands wear it in mission 3 too), `early-woman`, `early-elder`, `early-boy`, `early-girl`; for mission 8 `net` (leather
 net over the wrap). What each wears by period: `people-animals.md`; who they are: `ranks.md`. Beasts: `ox`, `cow`, `calf`, `donkey`, `goat`, `kid`, `sheep`, `pig`, `dog`, `cat`, `goose`, `duck`, `crane`, `ibis`, `egret`, `kite`, `hippo`, `crocodile`, `gazelle`. Boats: by `town-boats.md`,
 with sail, oars and steering oars as bones of their own.
 
@@ -242,4 +243,7 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
   lengths and speeds are true ones; a step may lead into a pen (`gate`), wait for those behind (`waits`), creep (`gait`), leap, or ride on a back; the reasons of all steps are a closed list
   (`whys.ts`), and the card says each in a sentence; `BeingCard` carries the reason and the act, no finished text; `Life.hear` says who is heard. The parts `plan.ts`, `trades/`, `boats.ts` and
   `happenings.ts` do not exist yet, and `folk.ts` stands in a first form as `errands.ts` and `hands.ts`.
+- **27 December 2026: the beasts after a fresh reader's forty findings.** Horns and the mother's fodder on the ground are bodies of their own (contract 2); yards have floors, read off the models by
+  `art/blender/floors.py`, so whoever crosses one goes round what stands in it; whoever stands in a yard is hidden by it point by point; the living know the painted edge of the water. What was decided and why:
+  `animals.md`, 16 to 48.
 - **The fabric** (contract 5) stands: `src/life/fabric.ts`, drawn by `src/render/scenery.ts`.

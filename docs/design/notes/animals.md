@@ -14,7 +14,7 @@ how lives are run and how they come onto the screen: Contracts 2, 3 and 4 of `li
 2. **Each is somebody.** An animal has a home (a pen, a doorstep, a hole in the bank, a tree), an age, a sex, a size and a coat of its
    own, a place among its kind, and a temper: bolder or shyer, livelier or lazier. The temper changes how it behaves (how near it lets
    people come, who is first at the water, how long it sleeps) and is told in one dry sentence on its card. It comes out of the same
-   gate every day, grows up, grows old and is followed by a young one.
+   gate every day. The young are born in the months of their kind, each on a day of its own, and grow until they are grown.
 3. **Needs lead, habits shape.** Hunger, thirst, tiredness, heat, fear and company decide what an animal does next; its kind says how it does it,
    and the hour, the season and the weather push. Nothing walks about only to be seen. An animal at rest is a picture
    of life too: most beasts lie or stand most of the time.
@@ -23,12 +23,16 @@ how lives are run and how they come onto the screen: Contracts 2, 3 and 4 of `li
    | From | Who |
    |---|---|
    | Pasture | the herd: cattle, sheep, goats, donkeys, by the mission; its dog; as many as the place is kept well |
-   | Homes, by rank | dogs, goats at a peg, a pig, geese and ducks in a pen, later cats; in a rich yard a tame crane, a gazelle, a monkey |
+   | Homes, by rank | dogs; a goat, a sheep or a pig loose in the yard; a donkey or a cow on a rope; later cats; with the great a flock of geese, a tame crane, an oryx, an ibex or a gazelle at its manger, a monkey |
    | Fields | plough cows at sowing, sheep or goats to tread in the seed where the sheet has it, donkeys at the harvest, cattle on the threshing floor and on the stubble |
    | Granary, bakery | mice and sparrows, and from mission 7 the cats that hunt them; pigs at the brewer's waste |
-   | Market, dock, storehouse, quarry | donkeys, from mission 3 (mission 2: at most one or two) |
+   | Granary, expedition office | donkeys, from mission 3 (mission 2: at most one or two); a man brings them in the morning and walks home behind them before dark |
+   | Tethering posts beside stores, quays, markets and wells | now and then a donkey, an ox or a goat |
+   | Market, dock, quarry | donkeys with loads; they come with their drivers, when the people have their trades |
    | Hunters' camp, guard post | hounds |
    | Town centre, temple | what the sheet gives to such a house in that age, and nothing more |
+
+   Whatever works under a hand (plough, seed, threshing floor, loads) comes with the lives of the people; until then the game has none of it.
 
 5. **Wild animals come from the ground.** Deep water, shallows, bank, marsh, wet field, dry field, tree, town, desert edge and cliff
    each have their own. How many there are follows how much of such ground there is and how quiet it is.
@@ -37,11 +41,13 @@ how lives are run and how they come onto the screen: Contracts 2, 3 and 4 of `li
    kites, rats, dogs' cousins at the rubbish.
 6. **The year is told by animals.** Fish and frogs over the flooded fields; herds on the mounds, fed from bundles; snakes that come up to
    the houses with the water; ducks, cranes and storks in their months; wagtails and egrets behind the plough; larks and quail in the corn; mice, doves
-   and sparrows at the harvest; everything panting in the shade in the great heat; everything hidden from the hot wind. Months are those of the sheets.
+   and sparrows at the harvest; everything panting in the shade in the great heat. In the hot wind the crocodile stays in the water; what the others do in it
+   nobody has written down for Egypt, so the game shows nothing of it. Months are those of the sheets.
 7. **They answer one another, and people.** Every kind has a distance at which it lifts its head, one at which it goes, and one at which it flees; from people at
    work it needs less room than from a stranger who runs. A falcon puts up the doves. A dog sees off a jackal, knows its own people and
    follows them. People keep an eye on the bank where a crocodile lies, and drive a hippo out of the corn with noise.
-   Herds follow the herdsman, and the first cow follows the calf that he carries through the water.
+   Herds follow the herdsman, and the first cow follows the calf that he carries through the water. (The hippo in the corn, the eye on the bank and
+   the carried calf wait for the lives of the people, because each needs somebody who has the time for it.)
 8. **True bodies, true movement.** Sizes, speeds and gaits are the sheets' numbers: a donkey trips, an ox sways, a hyena slopes, a wagtail
    runs and stops and wags, a kite hangs and tilts its tail, a crocodile slides in without a splash. Small animals are drawn at their true size: a
    sparrow is a few points of light and is known by its flock and its movement. Nobody is made larger than life to be seen better.
@@ -53,12 +59,12 @@ how lives are run and how they come onto the screen: Contracts 2, 3 and 4 of `li
     line is blank until the player has met such an animal (tapped it once). Nothing announces the page, nothing is won by it, and the
     list is kept with the settings of the game, not with a saved town.
 12. **Nothing depends on them.** Animals never change stores, health or Ma'at: those are the rules' own business. They show what the rules say: an
-    empty pasture has no herd, a hungry year has thin beasts and few dogs, a cattle sickness (where an event tells of one) empties
-    the pen, a rich year fills the yards.
+    empty pasture has no herd, and a hungry year empties the yards of the small people house by house, of dogs too, while the great keep theirs. In the course of the next
+    good year they fill again.
 13. **Names.** People gave names to dogs and cattle, and a few of these names are known. An animal in the game bears a name only from the lists of
     names that a sheet gives for its period with a source. Before writing none. No famous animal is shown as if it lived in the player's town.
-14. **Measure.** At most a third of the figures in sight are animals when people are many; never more than 220 at once; their lives
-    cost at most 0.7 ms a frame on a middling telephone. With reduced motion they hold still like everybody else.
+14. **Measure.** At most a third of the figures in sight are animals when people are many; never more than 220 at once (a bundle of fodder on the ground takes the place
+    of one figure); their lives cost at most 0.7 ms a frame on a middling telephone. With reduced motion they hold still like everybody else.
 15. **Voices.** An animal is heard when it is in view and does what makes it call: a donkey at noon, geese at a stranger, frogs in the flood, a
     kite over the market, the hoopoe in the palms. Quiet, rare, never a loop.
 
@@ -84,50 +90,99 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     themselves by signs (a ring on the water, a splash before somebody's feet), by voices and in words.
 20. **A herd is one of cattle, or one of sheep and goats**, never all together, because they graze differently; the mission says of what sort.
 21. **Yards belong to ranks.** Tame cranes, a gazelle, a monkey and flocks of geese stand only where the sheet has them: with the great, not at every door.
+22. **Those of the river come with the river.** Hippos, crocodiles, turtles and monitors enter and leave where the water crosses the edge of the map, never
+    where that edge is nearest: in a narrow map this is the desert, and a crocodile once lay eighty metres from the bank. When the flood runs off, whoever
+    was left on the drying plain goes after the water. A test follows them through a year in three towns.
 
 **How they live**
 
-22. **One gate, one way.** The herd gathers inside, goes out one after the other, the bold first and the donkey last, and comes home by the same gate before
+23. **One gate, one way.** The herd gathers inside, goes out one after the other, the bold first and the donkey last, and comes home by the same gate before
     sunset. Whoever is shy waits. That order comes from the temper of each, so it is nearly the same every morning.
-23. **Dogs know their people and the wild.** A dog barks at a stranger who comes near its door, goes at the heel of its own people, and runs at a jackal that comes
-    near; the barking spreads from yard to yard. It never catches it.
-24. **Egrets belong to a herd**, not to a place: they live on what its feet put up, and fly after it when it moves on.
-25. **One skeleton for many.** Thirty skeletons carry 123 bodies. A sheep moves like a goat of its weight; what sets a kind apart is its size, its pace, its body and
+24. **Dogs know their people and the wild.** A dog barks at a stranger who comes near its door, from behind the wall as well, and the card says at whom. It goes at the heel of
+    its own people, and runs at a jackal that comes near; the barking spreads from yard to yard. It never catches it. In the first villages, where everybody knows everybody, it hardly barks
+    at people.
+25. **Egrets belong to a herd**, not to a place: they live on what its feet put up, and fly after it when it moves on.
+26. **One skeleton for many.** Thirty skeletons carry 124 bodies. A sheep moves like a goat of its weight; what sets a kind apart is its size, its pace, its body and
     what it does. Without this the bodies would not fit into three megabytes.
-26. **True speed, true length.** A cow walks a quarter of a tile in a second. The first version had them faster, so that more would happen; it looked
+27. **True speed, true length.** A cow walks a quarter of a tile in a second. The first version had them faster, so that more would happen; it looked
     like a film run too fast.
-27. **In the air a bird has a second body** with spread wings, and its own size there: a stork with folded wings is a post, a flying one is two metres wide.
+28. **In the air a bird has a second body** with spread wings, and its own size there: a stork with folded wings is a post, a flying one is two metres wide.
+29. **The young have birthdays.** Each kind has its months (calves November to May, kids in January and February, most lambs in March and April), each of the young its own day in them.
+    It grows from day to day, keeps beside its mother, and joins and leaves the herd only at home in the pen.
+30. **No two herds are alike.** Cattle have long horns, short horns or none, in the shares of the painted tombs, age by age. Goats have twisted or sabre horns, ewes none. Among the
+    sheep goes a ram: until mission 6 the tall haired breed with level corkscrew horns, from mission 7 beside it the later one with curled horns and a fleece.
+
+**Food, rest and the ground**
+
+31. **Nobody eats where nothing grows.** Every mouthful asks for grass, stubble, marsh or young corn under the mouth, not only for free ground: cattle once grazed on roads and in the sand.
+    Where the land is bare or under water a herd is fed: its people lay out bundles of straw and reeds, and the beasts stand round them.
+32. **A herd at pasture moves with its food.** Between two mouthfuls a beast creeps on for a hand's breadth with its head down. Time goes slowly for a herd that feeds or lies, and faster while it walks,
+    so that one sees what it does most of the day. Counted over a quarter of an hour in three towns, a cow now spends about a third of the time eating and a fifth lying down; before, it walked for half of it.
+33. **A yard is a room.** Where the floor of a yard is, how high it lies and what stands on it is read off the very model from which its picture was made (`art/blender/floors.py`). A beast at home has a
+    place where its fodder lies and two to rest, clear of walls, jars and the others, and goes out by the gate. Goats, sheep, pigs and geese are loose in their yard, donkeys, cattle and the kinds of the desert
+    are tied: no source for a goat on a peg was found.
+34. **The river's edge is the painted one.** The living ask the same formula by which the water is drawn how deep it is at a point (`src/render/land/edge.ts`). So a hippo floats with its back
+    just awash, a crocodile sinks without a ring, a duck does not swim on a bank, and nobody walks on the river.
+35. **Hippos and crocodiles mostly do nothing**, because the sheets say so: the hippo lies in the water by day and grazes in the dusk, the crocodile suns itself in the morning of the cool months and in the early
+    and late hours of the hot ones.
+36. **Water birds land on water that stays**, or on the flooded fields. The first rule alone was too strict: at the height of the flood no water stays for long, and all of them waited beyond the edge of the map.
+
+**Fright**
+
+37. **How near is too near depends on the man as well.** Somebody at work, or who walks past, is let come nearer than one who comes straight on or runs; and a flock that sees people every day grows used to them.
+    First it lifts its heads, then it walks away, the nearest first, and only then it flies, and comes down again not far off. Before, a flock fled from everybody who passed: ducks were in the air
+    three quarters of the day, now a fifth.
+38. **Beasts keep away from unrest**, not only from walls. A map of where people come and go decides where a wary kind settles, and it changes as the town does.
+39. **Bands of game walk in a loose file** behind an old female, the young beside their mothers, each at its own distance, and look back. Side by side they looked like a raft.
+40. **A falcon that drops puts up the doves and larks below it**, and leaves storks in peace.
 
 **How one gets to know them**
 
-28. **A tap finds beasts a little beside the finger**: within twenty points on the screen, and never more than half a tile. A building or a field under the finger wins
+41. **A tap finds beasts a little beside the finger**: within twenty points on the screen, and never more than half a tile. A building or a field under the finger wins
     unless the animal is nearer to it than a few points. The card tells only what the engine really does with this one: if it says "shy", this animal lifts its
     head sooner.
-29. **The page has a line for each kind of the mission's valley** and is blank until the player has tapped one. No count of what is missing, no reward.
+42. **The page has a line for each kind of the mission's valley** and is blank until the player has tapped one. No count of what is missing, no reward.
+43. **How card and page look is not settled here.** They use the plain sheets that the game has. The steward's account sheet of `hand-made.md` comes for all panels at once, in the stage that gives the screens their
+    look, so that no panel is drawn twice.
 
 **Voices**
 
-30. **Recordings, not oscillators.** Birds were first made from sine tones. A made call is at best like the bird, a recorded one is the bird, and whoever knows
+44. **Recordings, not oscillators.** Birds were first made from sine tones. A made call is at best like the bird, a recorded one is the bird, and whoever knows
     the valley hears that. Free field recordings were found for 40 kinds of voices; who has none is silent, and storks and ibises are silent because they are.
-31. **The voice belongs to the movement.** Where a head is large enough to be seen, the voice comes a quarter of a second after the movement began, when the mouth
+45. **The voice belongs to the movement.** Where a head is large enough to be seen, the voice comes a quarter of a second after the movement began, when the mouth
     opens, and is left out if the movement was broken off.
-32. **The ear is where the eye is**, a hundred metres above the ground at the usual distance. The air swallows high tones first. So a crane is heard over
+46. **The ear is where the eye is**, a hundred metres above the ground at the usual distance. The air swallows high tones first. So a crane is heard over
     the whole valley, and a wagtail when one looks closely.
-33. **Silence is part of it.** At most one animal at a time begins of its own accord, then there is quiet, mostly for seconds, now and then for a
+47. **Silence is part of it.** At most one animal at a time begins of its own accord, then there is quiet, mostly for seconds, now and then for a
     minute; and a kind that was just heard waits.
-34. **Those of the river come with the river.** Hippos, crocodiles, turtles and monitors enter and leave where the water crosses the edge of the map, never
-    where that edge is nearest: in a narrow map this is the desert, and a crocodile once lay eighty metres from the bank. When the flood runs off, whoever
-    was left on the drying plain goes after the water. A test follows them through a year in three towns.
+48. **Nobody has listened yet.** The recordings were chosen by programs: the place, the length, the pitch, the noise, and what a trained listener's program hears in them. Cow, donkey, hippopotamus and baboon
+    are the doubtful ones; the About screen says so.
 
 **What was tried and given up**
 
 - *Herds that graze as one block.* They looked like a pattern; now each seeks its next mouthful a few steps on, away from the others.
 - *Beasts that go round each other by turning on the spot.* Long bodies locked their horns and stood. Now one steps aside or backs, by rank and by who is in a hurry.
 - *Voices at the moment when the animal is told to call.* It was often still getting up, and barked lying down.
+- *Fright by distance alone.* See 37. Game fled for up to half of the day.
+- *Grazing on whatever is free, dry and easy to walk on.* See 31.
+- *Fodder in many small heaps, a mouthful at each.* The herd wandered between them. Now a beast stays at its bundle for a meal.
+- *Geese sent to any open ground.* The open ground was the road.
+- *A flock of wild geese that feeds by day.* The sheets have it feeding at dusk, by night and in the early morning, and asleep at noon.
+- *Storks in the autumn in every town.* On their way south they come over Upper Egypt only; in spring one sees them everywhere.
+- *A donkey at every well, and donkeys brought from across the river.* Now each comes from the nearest house on the same bank.
+- *Yards that lose all their beasts on one day.* In a hungry year they go one after another, always the same ones first.
 
 ## Not made, with the reason
 
-- Viper: seen only at night. Water snake: rare. Otter, genet, porcupine, wild elephant, giraffe, rhinoceros: gone from the valley, or no sure sign that they were there.
+- **Out only at night**, when the game shows nobody: viper, gecko, jerboa, wild cat, genet, porcupine.
+- **Once in years, or no sure sign that they were there:** lion, leopard, wild dog, fallow deer, addax, water snake, otter, bulbul; wild elephant, giraffe and rhinoceros were gone before the towns of the game.
+- **A few times a year, and small or hidden in the leaves:** roller, shrike, golden oriole. They may come later; no text of the game speaks of them.
+- **Beasts in the hot wind** (tails to the wind, birds in cover): the sheet has it as a guess, its second reader advised against it, and a short search on 27 December 2026 found no study of it either.
+- **Thin beasts in a hungry year:** a second, lean body for every kind would cost more than it shows at this size. There are fewer beasts instead (12).
+- **A cattle sickness that empties the pens:** no event of the game tells of one so far.
+- **With the people, not before:** flocks and pigs that tread in the seed, plough oxen, threshing cattle, loaded donkeys, the hippo driven out of the corn, somebody who watches the crocodile's bank, the calf carried
+  through the water with its mother behind.
 - A pair of horses: only before a chariot, and there is none in the game. Bees and a dove loft: no picture of such a yard yet. A hyena kept in a yard:
   too little is known to show it as usual.
-- Monkey, hyena, crocodile, gazelle, sacred ibis, Egyptian plover, pelican and cormorant are silent: no free recording was found.
+- Monkey, hyena, crocodile, gazelle and the other desert game, sacred ibis, spoonbill, Egyptian plover, pelican, cormorant, vultures and yellow wagtail are silent: no free recording was found. A lion that roars
+  in the night, as the sheet has it, is left out for the same reason.

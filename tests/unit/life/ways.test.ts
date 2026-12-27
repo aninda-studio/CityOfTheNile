@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Ways on foot over a plan drawn by hand: how far something is when a wall lies between, short ways close along a
+// wall, and who is found among many.
+import { describe, expect, it } from 'vitest';
+import { QC } from '../../../src/core/constants';
+import { Feature, Terrain } from '../../../src/core/types';
+import type { Being } from '../../../src/life/being';
+import { CrowdGrid } from '../../../src/life/crowd';
+import { G, Land } from '../../../src/life/land';
+import { Route, Ways } from '../../../src/life/ways';
+import { openTown } from './towns';
+
+/** Dry ground high above the river, a tile for each letter: `.` bare, `#` a wall, `=` a road, `s` sand. */
+function plan(...rows: readonly string[]): {
+  land: Land;
+  ways: Ways;
+  tile: (x: number, y: number) => number;
+} {
+  const { state } = openTown('dry');
+  const w = rows[0].length;
+  const h = rows.length;
+  const n = w * h;
+  const letters = rows.join('');
+  const of = (letter: string, is: number, else_: number): Uint8Array =>
+    Uint8Array.from(letters, (c) => (c === letter ? is : else_));
+  state.map = {
+    ...state.map,
+    ...{ w, h, terrain: of('s', Terrain.Sand, Terrain.Soil), elev: new Uint8Array(n).fill(24 * QC) },
+    ...{ wet: new Uint8Array(n), water: new Uint8Array(n), floodDays: new Uint8Array(n) },
+    ...{
+      feature: of('=', Feature.Road, Feature.None),
+      plan: new Uint8Array(n),
+      planWork: new Uint16Array(n),
+    },
+    ...{ dikeHp: new Uint8Array(n), crop: new Uint8Array(n), cropStage: new Uint8Array(n) },
+    ...{ cropAge: new Uint8Array(n), cropYield: new Uint8Array(n), bld: new Uint16Array(n) },
+  };
+  const land = new Land();
+  land.close(of('#', 1, 0));
+  land.look(state, 1);
+  return { land, ways: new Ways(land), tile: (x, y) => y * w + x };
+}
+
+describe('how far it is on foot', () => {
+  const { land, ways, tile } = plan(
+    '...........',
+    '.#########.',
+    '.#.......#.',
+    '.#.......#.',
+    '.###.#####.',
+    '...........',
+    '...........',
+  );
+  const from = (x: number, y: number, reach = 40): void => ways.around('person', x + 0.5, y + 0.5, reach);
+
+  it('is the way round a wall, not the straight line through it', () => {
+    from(8, 0);
+    // Two tiles as the kite flies: along the wall, down its side, to the gate in the south and up again.
+    expect(ways.afoot(tile(8, 2))).toBeGreaterThan(15);
+    expect(ways.afoot(tile(8, 0))).toBe(0);
+    expect(ways.afoot(tile(4, 0))).toBeCloseTo(4, 5);
+  });
+
+  it('has no end where nobody can get to, or farther than was asked', () => {
+    from(8, 0);
+    expect(ways.afoot(tile(5, 1))).toBe(Number.POSITIVE_INFINITY);
+    from(7, 0, 6);
+    expect(ways.afoot(tile(7, 2))).toBe(Number.POSITIVE_INFINITY);
+    expect(ways.afoot(tile(2, 0))).toBeCloseTo(5, 5);
+    // What was measured farther out answers a nearer question, too.
+    from(8, 0);
+    from(8, 0, 6);
+    expect(ways.afoot(tile(8, 2))).toBeGreaterThan(15);
+  });
+
+  it('is asked anew from another point, and after the ground has changed', () => {
+    from(3, 3);
+    expect(ways.afoot(tile(3, 3))).toBe(0);
+    expect(ways.afoot(tile(4, 5))).toBeLessThan(4);
+    from(8, 0);
+    expect(ways.afoot(tile(3, 3))).toBeGreaterThan(10);
+    expect(land.ground[tile(0, 0)]).toBe(G.Bare);
+  });
+
+  it('counts tiles, and not what they cost', () => {
+    const over = plan('=====', 'sssss', 'sssss');
+    over.ways.around('person', 0.5, 0.5, 20);
+    expect(over.ways.afoot(over.tile(4, 0))).toBeCloseTo(4, 5);
+    over.ways.around('person', 0.5, 2.5, 20);
+    // It may take the road, which is longer and easier; the length is that of the way it takes.
+    expect(over.ways.afoot(over.tile(4, 2))).toBeGreaterThanOrEqual(4);
+    expect(over.ways.afoot(over.tile(4, 2))).toBeLessThan(6);
+  });
+});
+
+describe('a few steps', () => {
+  const { ways } = plan('......', '..##..', '..##..', '......');
+
+  it('need no search close along a wall, but do round its corner', () => {
+    // A hand's breadth from the north wall, from the one corner to the other.
+    expect(ways.hop('person', 2.1, 0.9, 3.5, 0.9)).toBe(true);
+    // Straight through the corner.
+    expect(ways.hop('person', 1.7, 1.6, 2.4, 0.8)).toBe(false);
+    expect(ways.hop('person', 1.5, 1.5, 4.5, 1.5)).toBe(false);
+  });
+
+  it('are found at once, longer ways along a wall in their turn', () => {
+    const short = new Route();
+    ways.ask(short, 'person', 2.1, 0.9, 3.5, 0.9);
+    expect(short.state).toBe('ready');
+    expect(short.whole).toBe(true);
+    const round = new Route();
+    ways.ask(round, 'person', 1.5, 1.5, 4.5, 1.5);
+    expect(round.state).toBe('asked');
+    for (let k = 0; k < 20 && round.state !== 'ready'; k++) ways.work(200);
+    expect(round.whole).toBe(true);
+    expect(round.length).toBeGreaterThan(3.4);
+  });
+
+  it('are what one takes who follows another, over whatever grows, but never through a wall', () => {
+    expect(ways.after('person', 2.1, 0.9, 3.3, 0.9)).toBe(true);
+    // Farther off it keeps the usual room, and so does not graze the corner.
+    expect(ways.after('person', 0.5, 0.9, 5.5, 0.9)).toBe(false);
+    expect(ways.after('person', 0.5, 0.5, 5.5, 0.5)).toBe(true);
+    expect(ways.after('person', 1.8, 1.5, 2.6, 1.5)).toBe(false);
+  });
+});
+
+describe('who is near', () => {
+  const someone = (x: number, y: number, more: Partial<Being> = {}): Being =>
+    ({
+      x,
+      y,
+      hidden: false,
+      air: null,
+      gone: false,
+      bearer: null,
+      holed: false,
+      ...more,
+    }) as unknown as Being;
+
+  it('is asked for by what one looks for: a hundred others may stand nearer', () => {
+    const dog = someone(12.5, 12.5);
+    const crowd = Array.from({ length: 100 }, (_, k) =>
+      someone(8 + (k % 10) * 0.4, 8 + Math.floor(k / 10) * 0.4),
+    );
+    const grid = new CrowdGrid();
+    grid.fill([dog, ...crowd], 20, 20);
+    const out: Being[] = [];
+    const any = grid.around(10, 10, 5, out, 32);
+    expect(any).toBe(32);
+    expect(out.slice(0, any)).not.toContain(dog);
+    const wanted = grid.around(10, 10, 5, out, 32, (b) => b === dog);
+    expect(out.slice(0, wanted)).toEqual([dog]);
+  });
+
+  it('is nobody who is indoors, in the air, down a hole or on a back', () => {
+    const grid = new CrowdGrid();
+    const away = [{ hidden: true }, { air: {} }, { holed: true }, { bearer: {} }, { gone: true }];
+    grid.fill(
+      away.map((more) => someone(5, 5, more as unknown as Partial<Being>)),
+      10,
+      10,
+    );
+    expect(grid.around(5, 5, 3, [], 10)).toBe(0);
+  });
+});
