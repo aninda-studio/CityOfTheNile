@@ -203,6 +203,8 @@ const HABITS: readonly AirHabit[] = [
 
 /** Those whose hunt begins from a seat. */
 const NEEDS_A_SEAT: ReadonlySet<AirManner> = new Set(['fish', 'sally', 'fruit']);
+/** Tiles to their next place. */
+const NEXT = 14;
 
 class Fliers extends Company {
   /** The place over which they are, and how often that has changed. */
@@ -239,18 +241,22 @@ class Fliers extends Company {
     const x = this.place?.x ?? dice.between(0.15, 0.85) * w;
     const y = this.place?.y ?? dice.between(0.15, 0.85) * h;
     const list: readonly Ground[] = abed ? habit.sits : habit.over;
-    for (const ground of list) {
-      const spot = groundNear(town, ground, x, y, dice, {
-        reach: abed ? 60 : (habit.reach ?? 60),
-        roam: abed ? 0.15 : 0.55,
-        quiet: abed ? 0 : habit.quiet,
-        least: this.place && !abed ? 4 : 0,
-      });
-      if (!spot) continue;
-      this.place = spot;
-      this.moves++;
-      for (const m of this.members) if (!m.air) town.thinkAgain(m);
-      return;
+    // Those who hunt from a seat go on to the next reach of the river, not to the other end of the valley.
+    const near = this.place && !abed && NEEDS_A_SEAT.has(habit.manner) ? [NEXT, 60] : [habit.reach ?? 60];
+    for (const reach of abed ? [60] : near) {
+      for (const ground of list) {
+        const spot = groundNear(town, ground, x, y, dice, {
+          reach,
+          roam: abed ? 0.15 : 0.55,
+          quiet: abed ? 0 : habit.quiet,
+          least: this.place && !abed ? 4 : 0,
+        });
+        if (!spot) continue;
+        this.place = spot;
+        this.moves++;
+        for (const m of this.members) if (!m.air) town.thinkAgain(m);
+        return;
+      }
     }
     if (!this.place) this.place = { x, y, face: 0 };
   }

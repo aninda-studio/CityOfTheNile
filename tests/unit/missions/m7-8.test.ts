@@ -813,11 +813,12 @@ describe('mission 8: homes of the fifth rank', () => {
   });
 
   // `every`: whether the same game also meets the other two mastery goals, the obelisks in time and the
-  // city. On hard it does not, and the mission takes longer: most starting days fail there.
+  // city. On hard no starting day does. Which days succeed is in the notes (`missions.md`, 12.1): they
+  // change with every small change of the rules, so look for others there before you doubt the goal.
   test.each([
     ['gentle', 1000, 10, true],
-    ['standard', 1250, 10, true],
-    ['hard', 1250, 11, false],
+    ['standard', 1375, 10, true],
+    ['hard', 1500, 11, false],
   ] as const)(
     'a scripted game on %s: with a temple and a school beside the same homes from day %i, the goal is met and the mission won within %i years',
     (difficulty, from, years, every) => {

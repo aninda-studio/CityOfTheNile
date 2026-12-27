@@ -142,8 +142,10 @@ export const MET: Readonly<Record<string, string>> = {
 /** Of all the time in which a kind could be there, the share in which a group of it is: [guess], after the words above. */
 const SHARE: Readonly<Record<string, number>> = { e: 1, c: 0.75, s: 0.2, r: 0.03 };
 
-/** Seconds for which a group stays in the valley, or stays away: about a shown day. */
-const VISIT = 180;
+/** Seconds for which a group stays in the valley, or stays away: a little more than two shown days. */
+const VISIT = 400;
+/** Whoever has not come yet stays away when its time in the valley is all but over: so many days before the end. */
+const TOO_LATE = 20;
 
 /** The share for a kind in the age of a town. */
 export const shareOf = (kind: string, age: number): number => SHARE[MET[kind]?.[age - 1] ?? '-'] ?? 0;
@@ -180,3 +182,7 @@ export function inSeason(day: number, year: readonly Season[] | undefined): bool
   if (!year) return true;
   return year.some(([a, b]) => (a <= b ? day >= a && day <= b : day >= a || day <= b));
 }
+
+/** Whether it is worth the while still to come: the time in the valley goes on for some weeks. */
+export const worthComing = (day: number, year: readonly Season[] | undefined): boolean =>
+  inSeason(day, year) && inSeason((day + TOO_LATE) % K.daysPerYear, year);

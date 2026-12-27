@@ -20,7 +20,7 @@ import type { BeingCard } from '../types';
 import { atHomeOnWater } from '../walk';
 import { type Ground, groundNear, tilesOf } from './grounds';
 import { MANNERS, type Manner } from './manners';
-import { inSeason, type Season, shareOf, visits } from './presence';
+import { inSeason, type Season, shareOf, visits, worthComing } from './presence';
 
 /** How one kind lives in the valley. */
 export interface Habit {
@@ -62,7 +62,7 @@ const DRIFTS = 11;
 /** Tiles that the shy would rather fly than have one person more about their ground. */
 const CALM = 14;
 /** Seconds on the wing for which a flock changes its ground when nothing presses it. */
-const IN_ONE_FLIGHT = 6;
+const IN_ONE_FLIGHT = 4;
 /** Whoever is put up again within so many seconds goes far away. */
 const AGAIN = 80;
 /** The round that a flock flies over the water or the field before it comes down: how wide, how high, how long. */
@@ -117,7 +117,7 @@ export class Flock extends Company {
     if (night !== this.roosting) {
       this.roosting = night;
       // To the trees, or out to feed. Whoever sleeps where it stands only does something else there.
-      if (!habit.roost || !this.moveOn(0)) this.moves++;
+      if (!habit.roost || !(this.moveOn(0, this.range * 2) || this.moveOn(0))) this.moves++;
       return;
     }
     if (night) return;
@@ -125,15 +125,13 @@ export class Flock extends Company {
     if (this.misplaced()) {
       if (!this.moveOn(3, this.range) && !this.moveOn(3)) this.takeRefuge();
     } else if (this.resting) return;
-    else if (town.seconds > this.movedAt + this.bored) {
-      if (!this.moveOn(5, this.range)) this.moveOn(5);
-    }
+    else if (town.seconds > this.movedAt + this.bored) this.moveOn(5, this.range);
     else if (town.seconds > this.driftedAt + DRIFTS) this.wander();
   }
 
   /** Tiles to which they go of themselves: a hoopoe from one garden to the next, a duck to another reach of the river. */
   private get range(): number {
-    return Math.max(9, (this.members[0]?.kind.flight?.speed ?? 2) * IN_ONE_FLIGHT);
+    return Math.max(6, (this.members[0]?.kind.flight?.speed ?? 2) * IN_ONE_FLIGHT);
   }
 
   /** The water has grown too deep where they stand, or has run away from under those who swim. */
@@ -410,14 +408,25 @@ export class Flock extends Company {
     return 'again';
   }
 
-  /** The point beyond the edge of the map from which this company comes and to which it goes. */
+  /** The point beyond the edge of the map from which this company comes and to which it goes: the nearest of three. */
   private beyond(way: number): { x: number; y: number } {
     const { w, h } = this.town.land;
-    const along = scatter(this.seed, way);
-    const side = Math.floor(scatter(this.seed, way, 1) * 4);
-    if (side === 0) return { x: along * w, y: -2 };
-    if (side === 1) return { x: along * w, y: h + 2 };
-    return { x: side === 2 ? -2 : w + 2, y: along * h };
+    const { x, y } = this.place ?? { x: w / 2, y: h / 2 };
+    let best = { x, y: -2 };
+    let least = Number.POSITIVE_INFINITY;
+    for (let k = 0; k < 3; k++) {
+      const along = scatter(this.seed, way, k * 2 + 2);
+      const side = Math.floor(scatter(this.seed, way, k * 2 + 1) * 4);
+      const at =
+        side < 2
+          ? { x: along * w, y: side === 0 ? -2 : h + 2 }
+          : { x: side === 2 ? -2 : w + 2, y: along * h };
+      const d = Math.hypot(at.x - x, at.y - y);
+      if (d >= least) continue;
+      least = d;
+      best = at;
+    }
+    return best;
   }
 
   override arrive(me: Being): void {
@@ -460,7 +469,10 @@ export function flocksOf(habit: Habit): CompanyKind {
       if (shareOf(met, town.age) <= 0 || !inSeason(town.day, habit.year)) return [];
       const out: number[] = [];
       const room = roomFor(town, habit);
-      for (let k = 1; k <= room; k++) if (visits(town, name, met, k)) out.push(k);
+      const late = !worthComing(town.day, habit.year);
+      for (let k = 1; k <= room; k++) {
+        if (visits(town, name, met, k) && !(late && !town.company(name, k))) out.push(k);
+      }
       return out;
     },
     found: (town, site, sort) => new Flock(town, site, sort, habit),

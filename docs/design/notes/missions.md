@@ -333,17 +333,17 @@ This section replaces the table of section 11, and the remarks of 10.8 on the fi
 
 ### 12.1 Mission 8: four homes of the fifth rank
 
-The goal stays as it is. The steward still never meets it, because it never puts a temple and a school beside the same homes. Incense was not what was wanting (40 to 165 in store).
+The goal stays as it is. The steward does not aim at it, because it never means to put a temple and a school beside the same homes; on hard it now meets it by chance. Incense was not what was wanting (13 to 160 in store).
 
-A scripted game shows that a player can meet it: the steward's town, to which one small temple and one school are added beside the same good homes. It was played from eight starting days on each difficulty, nine years each:
+A scripted game shows that a player can meet it: the steward's town, to which one small temple and one school are added beside the same good homes. It was played from eight starting days on each difficulty (day 750, then every 125 days to day 1625), eleven years each, last on 27 December 2026, when the fields had begun to be worked from north to south:
 
-| | Goal met | Goal met and mission won in nine years | All three mastery goals |
-|---|---|---|---|
-| Gentle | 5 of 8 | 5 | 5 |
-| Standard | 5 of 8 | 5 | 4 |
-| Hard | 1 of 8 | 0 (played on, it is won in year 10, day 34) | 0 |
+| | Goal met | Goal met and mission won | All three mastery goals | The days that meet all that the test asks |
+|---|---|---|---|---|
+| Gentle | 5 of 8 | 5 | 5 | 875, 1000, 1250, 1375, 1625 |
+| Standard | 2 of 8 | 2 | 2 | 1375, 1625 |
+| Hard | 6 of 8 | 4 | 0 | 750, 1125, 1375, 1500 |
 
-No game was lost. On hard the goal is a stiff one: it can be met, but that game missed the goal of obelisks by year 7 (as the steward's own hard game does) and was won about nine months later than the steward's own. The test (`m7-8.test.ts`, "mission 8: homes of the fifth rank") plays one starting day of each difficulty that is known to succeed: it proves that the goal can be met, not that it is easy.
+No game was lost. On hard every game missed the obelisks by year 7, and two of the six had not won the mission by the end of year 11. On hard from day 1625 neither building found room beside the good homes any more, so that game is the steward's own; it met the goal too, by chance, but is not counted here. The test (`m7-8.test.ts`, "mission 8: homes of the fifth rank") plays one starting day of each difficulty that is known to succeed: it proves that the goal can be met, not that it is easy. Which days succeed changes with every small change of the rules, because a single game does. With the field work in its old order the same games met the goal on 4, 4 and 2 of the 8 days.
 
 ### 12.2 Mission 8: the granite for the obelisks
 
