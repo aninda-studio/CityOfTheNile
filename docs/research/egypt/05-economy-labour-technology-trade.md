@@ -196,7 +196,7 @@ Soft stone was cut with copper chisels and wooden mallets and freed with levers.
 
 | Material | Sources | Notes |
 |---|---|---|
-| Copper | Eastern Desert and Sinai [1]; Timna in the New Kingdom [56]; Cyprus by trade [1][38] | Ore was smelted near the mines with wood and dung, and the metal melted over charcoal; the fire was blown with blowpipes and, from the 18th Dynasty, foot bellows [55]. In the Old Kingdom plain copper was as common as arsenical copper (copper with some arsenic, which is harder), and the arsenic came in with the ore [55]; [19] calls arsenical copper the standard tool metal, Giza included. Tin bronze appears from the Middle Kingdom but became the main working metal only in the New Kingdom [19][38]; tin came from abroad [73] |
+| Copper | Eastern Desert and Sinai [1]; Timna in the New Kingdom [56]; Cyprus by trade [1][38] | Ore was smelted near the mines, and by the Old Kingdom in the valley too, with wood and dung, and the metal melted over charcoal; the fire was blown with blowpipes and, from the 18th Dynasty, foot bellows [55]. In the Old Kingdom plain copper was as common as arsenical copper (copper with some arsenic, which is harder), and the arsenic came in with the ore [55]; [19] calls arsenical copper the standard tool metal, Giza included. Tin bronze appears from the Middle Kingdom but became the main working metal only in the New Kingdom [19][38]; tin came from abroad [73] |
 | Gold | Eastern Desert, with mines near Wadi Hammamat [17]; Nubia, on a great scale from the New Kingdom [1][57] | Quartz veins crushed, ground and washed [38]. Used to finance wars and diplomatic gifts [1] |
 | Silver | Imported, largely through the Levant; Egypt has few deposits [1] | Thought to have been rated above gold before the late Middle Kingdom [1] |
 | Iron | Meteoritic only, until iron became common in the first millennium BC [1] | |
@@ -213,7 +213,7 @@ Soft stone was cut with copper chisels and wooden mallets and freed with levers.
 | New Kingdom (c. 1550–1069 BC) | Bronze tools, foot bellows, the shaduf, the vertical loom, glass, and the horse and chariot (for war and display, not freight) [38][41][49][65] |
 | Late Period onward (after 664 BC) | Iron tools (a first group in the 25th Dynasty, common in the Greek towns of the Delta in the 26th [38]), coins; under the Ptolemies the animal-driven waterwheel (by the 3rd century BC [19]) |
 
-- **Moving loads.** Heavy loads went on wooden sledges. A scene in the tomb of Djehutihotep at Deir el-Bersha (c. 1900 BC) shows 172 men hauling a statue 6.8 m high, estimated at 58 tonnes, while water is poured in front of the sledge. A 2014 physics study found that a little water, but not too much, greatly reduces the friction [61]; [14] puts the saving at as much as half.
+- **Moving loads.** Heavy loads went on wooden sledges. A scene in the tomb of Djehutihotep at Deir el-Bersha (c. 1900 BC) shows about 170 men (168 in the latest count, 172 in older ones; document 8) hauling a statue 6.8 m high, estimated at 58 tonnes, while water is poured in front of the sledge. A 2014 physics study found that a little water, but not too much, greatly reduces the friction [61]; [14] puts the saving at as much as half.
 - **Ramps and levers.** Ramp remains survive at several quarries and building sites; a steep ramp at Hatnub of Khufu's time, with post-holes and a stairway on each side, was reported in 2018 [62]. How the top of the Great Pyramid was raised is still debated.
 - **Not available.** No crane or block and tackle (several pulley wheels combined to multiply force) is known from pharaonic building: Engelbach states that systems of pulleys were unknown [53], and no remains of an Egyptian pulley have been identified [64]. What survives from the Old Kingdom are grooved "bearing stones", which only turned a rope [63]. [20] cites page 71 of Arnold 1991 for the earliest pulleys in the 12th Dynasty (c. 1991–1802 BC) (uncertain: that book could not be opened, and a single wheel may be meant). No iron tools before the first millennium BC and no camels [1]. Wheeled vehicles played little part in haulage. Chariots came into use only after the Second Intermediate Period [19]. Freight wagons drawn by oxen are known from that period on, first in the tomb of Sobeknakht at Elkab, but in all only some half a dozen carts and about 30 wagons are attested; the heaviest loads stayed on sledges [65]. Ramesses IV sent ten carts, each with six yoke of oxen, to Wadi Hammamat [66].
 - **Surveying.** Cubit rods and the plumb bob survive [39], and field measurers with a long knotted cord are shown in the tomb of Menna [34]. The set square, the A-frame level and the *merkhet*, a sighting bar with a plumb line for observing stars, are also named in handbooks (uncertain: not met in a source we could open).
@@ -222,7 +222,7 @@ Soft stone was cut with copper chisels and wooden mallets and freed with levers.
 
 **The river.** "Most transport of any substantial scale was by ship" [1]. Boats rowed north with the current and sailed south on the wind from the Mediterranean. Memphis to Thebes "could take two weeks or more". Ramesside records mention grain ships loading 40 tonnes or more, and put the cost of river freight at about 10% of the cargo [1]. Merer's crew made two or three Tura–Giza round trips in ten days [13].
 
-**Overland.** There were no paved roads. Land transport depended on porters and "huge numbers of donkeys"; camels did not appear before the Late Period [1]. A donkey carries 40 to 60 kg over a long distance, on modern advice [68]. Estimates of its day's march run from about 15 km for Harkhuf's caravan, rests included, to about 40 km [65]. Harkhuf, governor of Aswan (c. 2280 BC), returned from Nubia with 300 loaded donkeys [66].
+**Overland.** There were no paved roads in the valley; two are known in the desert, both for quarries, one of them leading from the basalt of the northern Faiyum to a lake shore (docs/research/visual/land-plants.md). Land transport depended on porters and "huge numbers of donkeys"; camels did not appear before the Late Period [1]. A donkey carries 40 to 60 kg over a long distance, on modern advice [68]. Estimates of its day's march run from about 15 km for Harkhuf's caravan, rests included, to about 40 km [65]. Harkhuf, governor of Aswan (c. 2280 BC), returned from Nubia with 300 loaded donkeys [66].
 
 | Harbour | Sea | Period | Evidence |
 |---|---|---|---|
@@ -244,7 +244,7 @@ Ships for the Red Sea were carried in pieces across the desert and assembled on 
 | Levant | Silver, oil and wine [1]; copper, horses, timber, captives | Thutmose III's campaigns (15th century BC); Amarna letters (c. 1350 BC); Levantine merchants at Nile markets [1] |
 | Sinai | Turquoise, copper | Royal inscriptions at Wadi Maghara and Serabit el-Khadim [58] |
 | Cyprus (Alashiya) | Copper | Amarna letters from Cyprus mention Cypriot merchants [1]; the Uluburun wreck (c. 1320 BC) carried 10 tonnes of Cypriot copper and 1 tonne of tin [73] |
-| Aegean (Keftiu, probably Crete) | Metal vessels, textiles; oil (uncertain: not met in a source we could open) | Keftiu envoys in seven Theban tombs (15th century BC) [74] |
+| Aegean (Keftiu, probably Crete) | Metal vessels, pottery, textiles; probably olive oil and wine [74] | Keftiu envoys in seven Theban tombs (15th century BC) [74] |
 | Mesopotamia and beyond | Lapis lazuli, ultimately from Badakhshan in Afghanistan [52] | Lapis from Predynastic times on [38]; lapis from Babylon in the annals of Thutmose III [66] |
 | Libya and the oases | Wine, dates, natron, cattle | Old Kingdom governors at Dakhla [75]; donkey trails into the desert [67] |
 
@@ -324,7 +324,7 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 | Stone ferry | 40 boatmen; a four-day round trip [13]; some 30 blocks of 2.5 tonnes a trip and at least 200 blocks a month, the editor's estimate [28] | Barge shuttle rate: about 500 tonnes a month per crew |
 | Pyramid tonnage | 5.5 million tonnes of limestone in 20–27 years [12] | By our arithmetic 550–750 tonnes a day, every day |
 | Workforce | 10,000 in three-month shifts, or 20,000–30,000 year-round [12] | Scale monument crews to city size, not to these totals |
-| Hauling | 172 men for a 58-tonne statue [14] | Three haulers per tonne on a wetted track; slower without water carriers |
+| Hauling | About 170 men for a 58-tonne statue [14] | Three haulers per tonne on a wetted track; slower without water carriers |
 | River freight | Ships of 40 tonnes or more; cost about 10% of cargo; Memphis to Thebes two weeks or more [1] | Freight consumes a tenth of what it carries |
 | Tomb crew | 16–120 men; about 68 houses in the village [4][6] | Size of a specialist district |
 | Expedition size | 3,000 to 19,000 people; 8,368 under Ramesses IV, of whom 900 died; five ships to Punt [16][17][21] | Expeditions as large, rare, seasonal projects, with a real cost in lives |
@@ -338,7 +338,7 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 ## Gaps and open points
 
 - **How sources were read.** [1] and [2] were read as full text. [3] to [17] were read through an automated page reader that returns extracts, so wording outside the quoted phrases may differ from the page. [22] to [77] were opened as full text, except where the list says that only an abstract was read or that a source was read for a newer sheet.
-- **Still uncertain, marked so in the text:** the prices of sandals and of an ox (Janssen 1975 could not be opened); the first pulleys (Arnold 1991 could not be opened); *pefsu*, the baking ratio; the firing heat of Egyptian blue; the set square, the A-frame level and the *merkhet*; chickpeas; oil from the Aegean.
+- **Still uncertain, marked so in the text:** the prices of sandals and of an ox (Janssen 1975 could not be opened); the first pulleys (Arnold 1991 could not be opened); *pefsu*, the baking ratio; the firing heat of Egyptian blue; the set square, the A-frame level and the *merkhet*; chickpeas.
 - **Estimates, not records:** the gang sizes [25], the meat for Giza [26][27], the load of Merer's boat [28] and the 1% who could read [30] are modern reckonings, and scholars differ on them.
 - **Taken out,** because no source we could open supports them: the third of a jug of beer in the Middle Kingdom ration, dung as the potter's fuel, and the 183 km road.
 - **Not found:** brick output in ancient times (the figure given is modern), and corvée substitutes.
@@ -510,7 +510,7 @@ Not re-checked for want of requests: the fugitive list of Papyrus Brooklyn 35.14
 | Harbours on the Red Sea | Confirmed; the dates of Ayn Sukhna corrected | [47]; [69] |
 | A road of 183 km from Coptos to the sea | Taken out; replaced by the straight line, about 145 km | [67]; [70] |
 | Canals of Senusret III and Necho II | Confirmed | [66]; [71] |
-| Trade partners | Confirmed, except oil from the Aegean (uncertain) | [39]; [52]; [72] to [75] |
+| Trade partners | Confirmed; oil and wine from the Aegean are "probably" in the source | [39]; [52]; [72] to [75] |
 | The Uluburun wreck: 10 tonnes of copper, 1 tonne of tin | Confirmed; dated c. 1320 BC | [73] |
 | A 10-hekat sack in the Middle Kingdom | Confirmed | [76] |
 | 80 people in Papyrus Brooklyn 35.1446 | Confirmed | [2] |

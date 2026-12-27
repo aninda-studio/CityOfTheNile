@@ -320,7 +320,7 @@ Anchors: 2 m (4 cubits) below average left 35% unwatered in 1877 [1]; one flood 
 | 365-day year in ten-day weeks [10] | Game clock: 36 ten-day turns plus a five-day festival; pin New Year to the first rise and ignore the drift | Days 9 and 10 free for craftsmen [10] |
 | Herds leave the flats in flood; fish all year; birds on migration [1] | Pasture shrinks in Akhet; fishing and fowling give flood-season food and work | Flats grazed 8 to 9 months [1] |
 
-Two things to leave out: a salinity system, since basin irrigation did not salt the land [1], and any central water authority. One to add: tax demand set from the nilometer reading [1][8], with remission in a bad year buying loyalty.
+Two things to leave out: a salinity system, since basin irrigation did not salt the land [1], and any central water authority. One to add: tax demand set from the nilometer reading [1][8] (a modern idea, not proven for the pharaohs: section 7), with remission in a bad year buying loyalty.
 
 Map types follow from the geography: a narrow southern valley (small basins, stone close by), broad Middle Egypt (large basins, a western side-channel), the Delta (towns on sand islands, marsh, branch failure, no stone) and the Faiyum (lake-level control).
 
@@ -328,7 +328,7 @@ Map types follow from the geography: a narrow southern valley (small basins, sto
 
 - Still uncertain, marked so in the text: which gauge Pliny meant; whether Butzer's 63 flood records are those of the Palermo Stone; the year of Ankhtifi's tomb; two widths of the plain that the machine text of [35] misreads; chickpeas in pharaonic Egypt.
 - The figures for the water over the fields in the White Chapel differ between Butzer [1] and Uphill [41]; Uphill's own conversion to metres does not fit his cubits, so the metres here are ours.
-- A study of 2026 [51] puts the flood a little earlier than section 6: rise from July, peak in August, over by September, basins drained in October and November. The two accounts were not reconciled.
+- The flood's calendar in section 6 follows the gauge at Aswan: first rise seen in early June, peak in early September. The engineers' records of the nineteenth century have the river lowest from April to June, clearly rising in July and highest in the first ten days of September [35], and an article of 2026 puts the peak in August [51]. The project's newer sheets therefore say that it rises in July and stands highest in August or the first days of September (docs/research/visual/land-plants.md and docs/research/life/day-and-year.md).
 - Pages other than [1], [4], [5], [6], [15] and [16] were read through an automated fetch tool that returns extracts, not the full text. [7] was seen only as quoted in search results. Wikipedia's programming interface and the LacusCurtius site could not be reached.
 - Sources disagree on the Nile's length (7,088 km in [2], over 6,800 km in [26]), on each tributary's share, and on whether Plutarch gives 6 or 7 cubits for the Delta.
 - Not found: an ancient figure for grain spoilage; flood frequencies by height band for any pharaonic period (ours are modelled on the medieval Cairo record); a nineteenth-century flood height for the Delta.
