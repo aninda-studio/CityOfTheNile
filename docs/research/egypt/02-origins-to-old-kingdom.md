@@ -29,7 +29,7 @@
 | Retainer sacrifice | The killing of members of a ruler's household so that they are buried with the ruler. |
 | A-Group | Archaeologists' name for the people of Lower Nubia, c. 3800-2900 BC. |
 | Marl clay | Limy desert clay that fires pale and hard, as opposed to brown Nile silt clay. |
-| Arsenical copper | Copper containing some arsenic, which makes it harder; the usual tool metal before bronze. |
+| Arsenical copper | Copper containing some arsenic, which makes it harder; with plain copper, the tool metal before bronze (document 5). |
 | Faience | A glazed ceramic made of crushed quartz, usually blue-green; not clay pottery. |
 | Corvée | Labour owed to the state as a tax. |
 | Calibrated radiocarbon date | A radiocarbon age converted to calendar years; all radiocarbon dates below are calibrated. |
@@ -224,7 +224,7 @@ A digest of sections 2 to 9, with the same citations and the same cautions. Cros
 | Naqada II-III | Fine flint knives; cast copper axes, daggers and adzes; hard-stone vases; gold and silver [27][40]. No bronze | Painted marl-clay jars; faience [27]; carved palettes and maceheads [11][12] | Wooden post buildings and palisades at Nekhen [9]; mud brick for houses, a town wall and rich graves [27][40] | Many-oared boats in paintings [11]; the pack donkey by c. 3000 BC [8] | Southern Levant: wine [7], and Narmer's name at sites in Canaan [12]; Nubia; lapis lazuli from Afghanistan [27] |
 | Early Dynastic | Copper tools in quantity; flint still in daily use [27]; a chamber lined with limestone [45]; one early set of bronze vessels [42] | Stone vessels in vast numbers: Dynasty 1-2 names occur among 40,000 under the Step Pyramid [15] | Large mud-brick tombs and enclosures [11] | River boats; donkey caravans [8]. No wheeled transport (document 5) | Southern Canaan [12]; Nubia; Sinai for turquoise [27] |
 | Old Kingdom, Dynasties 3-4 | Copper chisels, saws and drills; stone pounders; sledges, levers, rope; flint sickles (document 5) | Blue faience tiles [15] | Dressed stone on a colossal scale: the Step Pyramid, then true pyramids; Tura limestone casing [15] | A 100-cubit ship [14]; Khufu's cedar ship; Merer's stone barges (documents 5 and 7); sledges and donkeys | Lebanon: 40 shiploads of conifer timber; Nubia: captives and herds; Sinai: turquoise [14] |
-| Old Kingdom, Dynasties 5-6 | The same tool kit; arsenical copper remains the tool metal (document 5) | Fine relief carving; an alabaster altar [17] | Sun temples with masonry obelisks [17]; smaller pyramids | Caravans of 300 donkeys [R5]; a canal at the First Cataract [19] | Yam and Nubia: incense, ebony, oil, leopard skins, ivory [R5]; war with the "sand-dwellers" [19] |
+| Old Kingdom, Dynasties 5-6 | The same tool kit; copper, plain or with some arsenic, remains the tool metal (document 5) | Fine relief carving; an alabaster altar [17] | Sun temples with masonry obelisks [17]; smaller pyramids | Caravans of 300 donkeys [R5]; a canal at the First Cataract [19] | Yam and Nubia: incense, ebony, oil, leopard skins, ivory [R5]; war with the "sand-dwellers" [19] |
 | Dynasties 7-11 | No change found | Regional styles [52] | Rock tombs of governors; fortresses such as Armant [21] | Governors' river fleets [49] | Royal expeditions abroad: not found. Grain moved between provinces [21] |
 
 **Constant across the whole span.** Mud brick, reed and wood for all ordinary building; flint beside copper; bread and beer from emmer and barley once farming is established; transport by boat, sledge, porter and (from c. 3000 BC) donkey. Tin bronze became the main working metal only in the New Kingdom (document 5). The first known potter's wheels are of Dynasty 5 or 6 (document 5). The oldest picture of a sail is of the very end of the Predynastic, or somewhat earlier by another reading (docs/research/visual/town-boats.md).
@@ -340,7 +340,7 @@ Ideas only: each is tied to a fact above, and inherits that fact's caution.
 | New Kingdom (first shown in tomb paintings of the Amarna period, c. 1346-1334 BC on the dates of document 1's source; first shown is not first used) | The shaduf, a pivoted pole and bucket for lifting water | Water carried by hand; basin irrigation by the flood | Document 1, section 11 |
 | Ptolemaic period | The animal-driven waterwheel | As above | Document 1 |
 | Not used for freight at any time in this span | Wheeled carts and wagons | Sledges, boats, porters, donkeys | Documents 5, 7 and 8 |
-| Middle to New Kingdom | Bronze as the everyday metal | Arsenical copper | Document 5 |
+| Middle to New Kingdom | Bronze as the everyday metal | Copper, plain or with some arsenic | Document 5 |
 | Late Period | Pulleys and cranes | Ramps, levers, sledges | Document 5 |
 | New Kingdom | Glass; "pharaoh" as a word for the king | Faience; "the king" | Documents 5 and 6 |
 | Later, or never common | Chickens, cotton | Geese and ducks; linen | Documents 5 and 6 |

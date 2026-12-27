@@ -79,8 +79,8 @@ The best survey that could be opened is that of an irrigation inspector, publish
 |---|---|---|---|
 | Esna province (the south, from Aswan) | 2.2 km | 0.6 km | About 3 km |
 | Qena province (with Luxor, the old Thebes) | 3.0 km | 3.6 km | About 6.5 km |
-| Girga, Asyut, Minya and Beni Suef provinces | 10 km | About 1.5 km (uncertain: the figure is misread in the machine text we used) | About 11.5 km; the cultivated area divided by the length gives the same (our arithmetic) |
-| Giza province (with Memphis) | About 5.5 km (uncertain: misread in the same way) | 2 km | About 7.5 km; then the Delta opens |
+| Girga, Asyut, Minya and Beni Suef provinces | 10 km | 1.5 km | 11.5 km; the cultivated area divided by the length gives the same (our arithmetic) |
+| Giza province (with Memphis) | 5.75 km | 2 km | 7.75 km; then the Delta opens |
 
 Early population was densest in the narrow southern stretches. The broad plains of Middle Egypt and the Delta filled up later, because large natural basins are harder to control [1].
 
@@ -94,7 +94,7 @@ Early population was densest in the narrow southern stretches. The broad plains 
 | Western Desert and oases | A dry plateau with the oases of Siwa, Bahariya, Farafra, Dakhla and Kharga [38] | Wine, olive oil and dates [38], by donkey caravan [34] |
 | Eastern Desert | Mountains cut by wadis [33] | Gold, copper, hard stone [33][39]; routes to Red Sea harbours such as Wadi al-Jarf [17] |
 
-A Delta branch could fail. When the Pelusiac branch lost its water, the Ramesside capital Pi-Ramesses was abandoned for Tanis on another branch, shortly after 1200 BC on Butzer's dating [1].
+A Delta branch could fail. When the Pelusiac branch lost its water, the Ramesside capital Pi-Ramesses was abandoned for Tanis on another branch, shortly after 1200 BC on Butzer's dating [1], but late in the Twentieth Dynasty (which ended c. 1069 BC) by a later study [62].
 
 ## 5. Climate and the end of the African Humid Period
 
@@ -117,7 +117,7 @@ Egyptian seasons assume New Year pinned to the first rise (section 12).
 | Often a second, higher crest; first basins dry in the south | October | IV Akhet | [1][3] |
 | All but the lowest hollows drained in the north | Late November | I to II Peret | [1] |
 | Sowing, as each field emerges | October to December | IV Akhet to II Peret | [1][5] |
-| Harvest, three to four months after sowing | February to May | IV Peret to III Shemu | [3] |
+| Harvest, about six months after the sowing [51] (three to four in [3]) | February to May | IV Peret to III Shemu | [3][51] |
 
 The north of the valley flooded four to six weeks after the south [1]; the crest itself reached Aswan about a week before Cairo [3]. Basins were kept closed for about 45 days [3]. Pliny allows 100 days for the whole rise and fall, with the dikes opened at the peak and sowing following the retreating water [5].
 
@@ -127,7 +127,7 @@ The north of the valley flooded four to six weeks after the south [1]; the crest
 
 Each figure is a height above a local zero near low water, so compare within a column only.
 
-| Place | White Chapel of Senusret I, c. 1950 BC [41] | Plutarch, c. AD 100 [7] | Budge, 1895 [3] |
+| Place | White Chapel of Senusret I, c. 1930 BC [41] | Plutarch, c. AD 100 [7] | Budge, 1895 [3] |
 |---|---|---|---|
 | Elephantine (Aswan) | 21 cubits 3½ palms (11.3 m) | 28 cubits (14.7 m) | 13.7 m |
 | Thebes (Luxor) | | | 11.6 m |
@@ -173,7 +173,7 @@ The "good" number moved with the state of the dikes. Strabo: before the governor
 
 **How readings set taxes.** The flood height was "a proxy for estimating the harvest" (Siegel) [9], and the quality of the year's flood set the level of tax [8]. For the time of the pharaohs this is a modern idea, not proven [61]. Butzer calls this link between tax rates and the expected harvest "perhaps the only centralized aspect" of pharaonic irrigation, and notes that several nilometers were used, not one [1]. Strabo says of the Elephantine gauge that a higher rise meant higher revenue [42]. In Roman Egypt, owners had to declare land that the flood had missed; such declarations survive on papyrus [44]. They look like claims for relief, but Westermann argued that they only fed the yearly assessment and that unwatered land was taxed as much or more [45].
 
-On the ground, the Wilbour Papyrus (1142 BC) lists institutional fields by area, rate of assessment and expected yield [16]; its rates are 5, 7.5 and 10 measures of grain per aroura, by Gardiner's reading for ordinary, "tired" and "fresh" land [22]. That one measure was one sack is his own suggestion. Smallholders' plots were most often 5 arouras (52% of cases) or 3 (23%) [16].
+On the ground, the Wilbour Papyrus (year 4 of Ramesses V, c. 1145 BC) lists institutional fields by area, rate of assessment and expected yield [16]; its rates are 5, 7.5 and 10 measures of grain per aroura, by Gardiner's reading for ordinary, "tired" and "fresh" land [22]. That one measure was one sack is his own suggestion. Smallholders' plots were most often 5 arouras (52% of cases) or 3 (23%) [16].
 
 ## 8. Famine: the evidence and the debate
 
@@ -226,7 +226,7 @@ The gains were more land watered in a poor flood, water held after a short crest
 |---|---|---|---|
 | Shaduf: a pivoted pole with a bucket and a counterweight | First shown in tomb paintings of the Amarna period, which Butzer dates c. 1346 to 1334 BC [1]; a recent study puts Akhenaten's reign at 1349 to 1332 BC [50]. "First shown" is not "first used": Butzer himself speaks of its appearance "during the 18th Dynasty" [1], and [19] says some time after 2000 BC, most likely in the Eighteenth Dynasty. A study of 2026 suspects that it came in during the Second Intermediate Period, with the horse and chariot [51]. The oldest picture anywhere is on a Mesopotamian seal of about 2200 BC [19] | Well over 1 m [1] | Gardens and levee plots only. Butzer allows 10 to 15% more arable land by Ramesside times [1] |
 | Saqiya: an animal-driven wheel raising a chain of pots | Persian or Ptolemaic times [1] | Over 3.5 m, almost continuously [1] | "Revolutionized" lifting; a further 10 to 15% of land [1] |
-| Archimedes screw | Late Ptolemaic or early Roman at the latest: Diodorus and Strabo describe it, and Diodorus calls it an invention of Archimedes [36][42] | About 1 m, as measured in the nineteenth century AD [35] | Short lifts, in the Delta [36] and also along the valley: at Babylon near Memphis and on the islands near Aswan [42] |
+| Archimedes screw | Late Ptolemaic or early Roman at the latest: Diodorus and Strabo describe it, and Diodorus calls it an invention of Archimedes [36][42] | About 1 to 1.5 m, as measured in the nineteenth century AD [35] | Short lifts, in the Delta [36] and also along the valley: at Babylon near Memphis and on the high parts of islands in the river [42] |
 
 No summer field crops are recorded in pharaonic times [1].
 
@@ -326,13 +326,13 @@ Map types follow from the geography: a narrow southern valley (small basins, sto
 
 ## Gaps and open points
 
-- Still uncertain, marked so in the text: which gauge Pliny meant; whether Butzer's 63 flood records are those of the Palermo Stone; the year of Ankhtifi's tomb; two widths of the plain that the machine text of [35] misreads; chickpeas in pharaonic Egypt.
+- Still uncertain, marked so in the text: which gauge Pliny meant; whether Butzer's 63 flood records are those of the Palermo Stone; the year of Ankhtifi's tomb; chickpeas in pharaonic Egypt.
 - The figures for the water over the fields in the White Chapel differ between Butzer [1] and Uphill [41]; Uphill's own conversion to metres does not fit his cubits, so the metres here are ours.
 - The flood's calendar in section 6 follows the gauge at Aswan: first rise seen in early June, peak in early September. The engineers' records of the nineteenth century have the river lowest from April to June, clearly rising in July and highest in the first ten days of September [35], and an article of 2026 puts the peak in August [51]. The project's newer sheets therefore say that it rises in July and stands highest in August or the first days of September (docs/research/visual/land-plants.md and docs/research/life/day-and-year.md).
 - Pages other than [1], [4], [5], [6], [15] and [16] were read through an automated fetch tool that returns extracts, not the full text. [7] was seen only as quoted in search results. Wikipedia's programming interface and the LacusCurtius site could not be reached.
 - Sources disagree on the Nile's length (7,088 km in [2], over 6,800 km in [26]), on each tributary's share, and on whether Plutarch gives 6 or 7 cubits for the Delta.
 - Not found: an ancient figure for grain spoilage; flood frequencies by height band for any pharaonic period (ours are modelled on the medieval Cairo record); a nineteenth-century flood height for the Delta.
-- Butzer [1] dates from 1976. His population and area figures are explicitly hypothetical; his date for the end of Pi-Ramesses may be too early (uncertain: no newer dating was opened); and later work on river movement [15] modifies his picture of a stable channel.
+- Butzer [1] dates from 1976. His population and area figures are explicitly hypothetical; his date for the end of Pi-Ramesses is about a century earlier than that of a later study [62]; and later work on river movement [15] modifies his picture of a stable channel.
 - A 2024 study said to question the 4.2 ka event statistically was not opened and is left out.
 
 ## Sources
@@ -374,7 +374,7 @@ Opened on 27 December 2026 for the second check. "As read for" means that the so
 32. Stevens, A. (2016), "Tell el-Amarna", *UCLA Encyclopedia of Egyptology*, p. 4. https://escholarship.org/uc/item/1k66566f
 33. Harrell, J. A. (2013), "Ornamental Stones", *UCLA Encyclopedia of Egyptology*, p. 19. https://escholarship.org/uc/item/4xk4h68c
 34. Vinson, S. (2013), "Transportation", *UCLA Encyclopedia of Egyptology*, p. 7 (desert roads to the quarries, the Red Sea and the oases). https://escholarship.org/uc/item/3xq6b093
-35. Willcocks, W. (1889), *Egyptian Irrigation*, E. & F. N. Spon, London, pp. 75 to 84 (widths and areas by province) and p. 239 (the Archimedean screw). Read as machine text, which garbles some figures. https://archive.org/details/egyptianirrigati00will
+35. Willcocks, W. (1889), *Egyptian Irrigation*, E. & F. N. Spon, London, pp. 75, 76, 83 and 84 (widths and areas by province) and p. 239 (the Archimedean screw). The figures of pp. 76, 84 and 239 were read from the page images. https://archive.org/details/egyptianirrigati00will
 36. Diodorus of Sicily, *Library of History* 1.33 to 1.36, translated by C. H. Oldfather (Loeb Classical Library, 1933). https://archive.org/details/diodorus-of-sicily-in-twelve-volumes.-vol.-1-loeb-279
 37. Stanley, J.-D. and Clemente, P. L. (2017), "Increased Land Subsidence and Sea-Level Rise are Submerging Egypt's Nile Delta Coastal Margin", *GSA Today* 27 (5). https://www.geosociety.org/gsatoday/archive/27/5/article/GSATG312A.1.htm
 38. Hayes, W. C. (1965), *Most Ancient Egypt*, University of Chicago Press, pp. 18 and 20. https://isac.uchicago.edu/research/publications/misc/most-ancient-egypt
@@ -401,6 +401,7 @@ Opened on 27 December 2026 for the second check. "As read for" means that the so
 59. Flowers, J. M. and others (2019), "Cross-species hybridization and the origin of North African date palms", *PNAS* 116 (5), with its table of finds (as read for docs/research/visual/land-plants.md). https://doi.org/10.1073/pnas.1817453116
 60. Borchardt, L. (1906), *Nilmesser und Nilstandsmarken*, Berlin, pp. 13 to 14 and plate III (as read for docs/research/visual/crafts-goods.md). https://ancientegyptfoundation.org/downloads/nilometers/nilmesser_und_nilstandsmarken_ludwig_borchardt_1906.pdf
 61. Neale, H. (2024), *'The kings who were after the children of Sehotepibre': the early Thirteenth Dynasty and Amenemhat III*, doctoral thesis, University of Oxford, pp. 119 to 137 (as read for docs/research/visual/crafts-goods.md). https://ora.ox.ac.uk/objects/uuid:0ff2c1dd-59c5-4bb3-80d8-ad6c8496ad66
+62. Eyre, C. J. (1980), *Employment and Labour Relations in the Theban Necropolis in the Ramesside Period*, doctoral thesis, University of Oxford, page 238 of the scan. https://ora.ox.ac.uk/objects/uuid:0c80362e-68d0-4801-81f8-a9a1fccff4a6
 
 ## Standard references
 
@@ -438,7 +439,7 @@ Fact-check of 24 December 2026: 15 claims or groups of claims were checked, firs
 
 **Still uncertain after the check of 24 December.** Which gauge Pliny meant; the White Chapel heights; the Wilbour assessment rates; the Bostock and Riley wording of the quotation. All but the first were settled on 27 December (next table). The 0.75 m spread is measured over 813 years in which the river bed and the gauge readings rose, so the spread from one year to the next within a lifetime was probably smaller (uncertain: our inference, not tested).
 
-**Second check of the marked lines, 27 December 2026.** A research agent took every line that still carried a mark and looked for a source that could be opened.
+**Second check of the marked lines, 27 December 2026.** A research agent took every line that still carried a mark and looked for a source that could be opened. On the same day a second agent, who had not done this check, opened the sources again and tested about 55 statements; its corrections are in the text and the table. The largest: the time from sowing to harvest, two widths of the valley read from the page images, and the end of Pi-Ramesses.
 
 | Point | Result | Source |
 |---|---|---|
@@ -446,7 +447,7 @@ Fact-check of 24 December 2026: 15 claims or groups of claims were checked, firs
 | Length of the Nile, 6,650 km | Corrected: the figure was not found; over 6,800 km | [26] |
 | Hapy; north wind; 42 nomes; the Red Land | Confirmed | [25][27][28][29][30] |
 | Uses of the low desert, cliffs and wadis | Confirmed | [31][32][33][34] |
-| Width of the plain by latitude | Corrected: replaced by a survey of 1889; the old figures of 18 and 23 km had no support. Two figures uncertain | [35] |
+| Width of the plain by latitude | Corrected: replaced by a survey of 1889; the old figures of 18 and 23 km had no support. Two figures that the machine text garbles were read from the page images | [35] |
 | Seven mouths of the Delta | Confirmed | [36] |
 | Size of the Delta | Corrected: coast about 270 km, not 240 | [37] |
 | Oases, desert goods, rain, heat, spring storms | Confirmed; olive oil added | [28][33][34][38][39][40] |
@@ -466,6 +467,6 @@ Fact-check of 24 December 2026: 15 claims or groups of claims were checked, firs
 | Trampling the seed, harvest work, fishing, fowling | Confirmed | [51][52][55] |
 | Chickens, donkeys, bees | Confirmed; the first chickens may be Persian, not Ptolemaic | [21][25][29][39][58] |
 | Horses c. 1650 BC | Corrected: in Egyptian use from c. 1550 BC | [56][57] |
-| End of Pi-Ramesses "now usually" a century later | Uncertain | None opened |
+| End of Pi-Ramesses "now usually" a century later | Confirmed in substance: late in the Twentieth Dynasty; both dates given | [1][62] |
 | Dates as a staple in every period (never marked) | Corrected: no groves are proven before the Middle Kingdom | [59] |
 | Elephantine gauge; readings set the tax (never marked) | Two cautions added: the marks seen today are Roman, and the link with tax is not proven for the pharaohs | [60][61] |

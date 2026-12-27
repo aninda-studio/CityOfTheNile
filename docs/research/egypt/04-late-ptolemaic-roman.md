@@ -1,6 +1,6 @@
 # Third Intermediate Period to Roman Egypt (c. 1069 BC – AD 395), and the afterlife of ancient Egypt
 
-*Egypt research for Civilization of the Nile, document 4 of 8. First drafted without sources on 23 December 2026; checked and completed on 24 December 2026 against the 13 web pages under "Sources" (15 requests, the session's limit). Fact-checked on 24 December 2026: seven claims, see the "Verification log" at the end and sources [14]–[20]. Numbers in square brackets refer to "Sources". The lines that were first marked as unchecked, and those that rested only on a book not opened, were all settled on 27 December 2026: each one is now backed by a numbered source ([21]–[66]), corrected, or marked "(uncertain: reason)", which means that no source we could open settles it. Dates before 664 BC are approximate.*
+*Egypt research for Civilization of the Nile, document 4 of 8. First drafted without sources on 23 December 2026; checked and completed on 24 December 2026 against the 13 web pages under "Sources" (15 requests, the session's limit). Fact-checked on 24 December 2026: seven claims, see the "Verification log" at the end and sources [14]–[20]. Numbers in square brackets refer to "Sources". The lines that were first marked as unchecked, and those that rested only on a book not opened, were all settled on 27 December 2026: each one is now backed by a numbered source ([21]–[68]), corrected, or marked "(uncertain: reason)", which means that no source we could open settles it. Dates before 664 BC are approximate.*
 
 ## Summary
 
@@ -85,7 +85,7 @@ Taharqa defeated Esarhaddon of Assyria in 674 BC [3] but lost Memphis to him in 
 |---|---|
 | Reunification | Psamtik I, at first an Assyrian vassal [3], held Thebes by 656 BC, his ninth year, when his daughter Nitocris was adopted as heir to the God's Wife of Amun [22]. Capital: Sais, western Delta. |
 | Greek mercenaries | Ionian and Carian soldiers ("bronze men", Herodotus 2.152) won his wars and were settled in the Delta (2.154) [27][28]. From then on Egypt's kings hired foreign professionals beside their own troops. |
-| Naukratis | The earliest Greek settlement in Egypt, near Sais, with exclusive trading rights [6][27]. Greeks were there in the 7th century BC; Amasis (570–526 BC) gave the town to them [28]. They wanted grain and papyrus; Egypt gained timber and silver [28]. |
+| Naukratis | A Greek trading town near Sais, for a time, by Herodotus' account, the only one open to foreign ships [6][27]. Greeks were there in the 7th century BC; Amasis (570–526 BC) gave the town to them [28]. They wanted grain and papyrus; Egypt gained timber and silver [28]. |
 | Necho II's canal | From the Nile's Pelusiac branch towards the Red Sea; begun and abandoned by Necho II (610–595 BC) [5]. Herodotus (2.158) says 120,000 diggers died and Darius I finished it [27]; Darius' own stelae record the work [29]. |
 | Voyage round Africa | Herodotus (4.42): Necho sent Phoenician crews from the Red Sea who returned through the Strait of Gibraltar in the third year [27]. He disbelieved their claim to have had the sun on their right, the detail that makes it credible to some. No other evidence exists [5]. |
 | Archaism and Demotic | Artists looked back to the Old and Middle Kingdoms [23]. Demotic, in use from about 650 BC, served contracts and offices [31]; it left everyday papers by the 2nd century AD [55] and was last carved in AD 452 [20]. |
@@ -119,7 +119,7 @@ Alexander entered Egypt in the autumn of 332 BC; the Persian satrap surrendered 
 
 ### 4.3 A monetised, heavily taxed economy
 
-- **Coin.** Pharaonic Egypt reckoned value in grain and weighed metal (document 5). The Ptolemies struck coins on a scale of their own, though payment in kind stayed common [32]. By 258 BC merchants had to hand in foreign gold, which was melted down and re-struck as the king's money [37]. Soldiers' everyday pay was counted in copper [33].
+- **Coin.** Pharaonic Egypt reckoned value in grain and weighed metal (document 5). The Ptolemies struck coins on a scale of their own, though payment in kind stayed common [32]. In 258 BC foreign gold coins were brought to the mint under a royal order whose exact terms are lost; they were melted down and struck again as the king's money, and the owners got the same amount in new coin [37]. Soldiers' everyday pay was counted in copper [33].
 - **Taxes.** Land paid in grain, which went to royal granaries; money taxes went to royal banks [33]. One of them was a salt tax. Collection was farmed out to contractors who gave guarantors for the sum [35].
 - **Monopolies.** The state controlled the making and sale of "almost all important products", particularly papyrus, oil, linen and beer [6]. For vegetable oil, the Revenue Laws papyrus (259/258 BC) fixes the area sown, the amount made and the retail price [36]; the pressing was done in royal factories [33].
 - **Caution.** The rules were not simply imposed. Manning reads temple building and the growing list of people freed from the salt tax as bargains between the kings and local groups [35].
@@ -138,7 +138,7 @@ The Ptolemies paid for temples in which they appear as pharaohs; the priests gav
 | Temple | God | Built |
 |---|---|---|
 | Edfu | Horus | 237–57 BC [33][42]; the best preserved of all [6] |
-| Dendera | Hathor | Late Ptolemaic, finished under Rome; an older history credits its foundations and crypts to Ptolemy IX (116–107 BC) [33]. The start in 54 BC of our first draft (uncertain: not met in a source we could open); relief of Cleopatra VII and her son [6] |
+| Dendera | Hathor | Founded on 16 July 54 BC under Ptolemy XII [67], finished under Rome; an older history credits the foundations and crypts to Ptolemy IX (116–107 BC) [33]. Relief of Cleopatra VII and her son [6] |
 | Kom Ombo | Sobek and Haroeris (a double temple) | 180–47 BC, with Roman changes [6]; oldest royal name Ptolemy VI, most decoration Ptolemy XII [42] |
 | Philae | Isis | Built 3rd–2nd century BC, decorated from Ptolemy II onwards [43]; see 5.5 |
 
@@ -196,14 +196,14 @@ Persia held Egypt briefly in the 7th century [8], from about 618 to 627 [56]. An
 
 | Thing | When in Egypt | Notes |
 |---|---|---|
-| Iron in common use | In quantity from Dynasty 26 (664–525 BC); the oldest iron workshops found are in the Greek-Egyptian towns, and the oldest dated smelting site, Hamama in the Eastern Desert, is early Ptolemaic [18]. By Dynasty 26 it was as common as bronze in the Greek-Egyptian towns; iron tools for quarrymen are recorded in 255–254 BC [24]. When farm tools became iron (uncertain: no source we could open names them) | Egypt lacked fuel for smelting [3] |
+| Iron in common use | In quantity from Dynasty 26 (664–525 BC); the oldest iron workshops found are in the Greek-Egyptian towns, and the oldest dated smelting site, Hamama in the Eastern Desert, is early Ptolemaic [18]. By Dynasty 26 it was as common as bronze in the Greek-Egyptian towns; iron tools for quarrymen are recorded in 255–254 BC [24]. Iron farm tools: hoes from Thebes, "probably not later than 700 B.C.", an iron ploughshare of the Greek period and Roman sickles of iron with steel teeth [68] | Egypt lacked fuel for smelting [3] |
 | Coinage | Greek silver coins in the Late Period; something like a money economy only under the Ptolemies [32] | 3.2, 4.3 |
 | Durum wheat as staple | c. 200 BC [41] | |
 | Saqiya (waterwheel) | 3rd century BC [57]; Butzer allows for Persian times [58] | Waters gardens above flood level all year |
 | Archimedes screw | In use by the 1st century BC: Diodorus (1.34) and Strabo (17.1.30, 17.1.52) saw it at work [34][48]. The 3rd century BC, the time of Archimedes, is only Diodorus' claim | Turned by men; low lift |
 | Camel | [12] puts it in North Africa by 1500 BC at the latest, but not "extensively used" until later. For Egypt, UCL's Digital Egypt says the camel was the main desert transport animal certainly in the Ptolemaic period and perhaps already under the Persians (525–343 BC); other papers put the first references in the 7th–6th centuries BC [17]. Most evidence points to the first millennium BC [59], and general use as a beast of burden only to the Ptolemies [58] | Claimed pharaonic evidence, such as a rock carving of a loaded camel, is sparse and disputed [17] |
 | Cotton | Grown in the Dakhla and Kharga oases by the 2nd century AD, an established crop there by the 4th [60]. In Nubia it is a crop of the first centuries AD [61]; the 4th century BC given for Meroe in [13], and its date of "from at least 700 CE" for Egypt, do not fit these finds | Linen was Egypt's cloth |
-| Royal pyramids | The last in Egypt is that of Ahmose at Abydos, soon after 1550 BC [62]; Kush c. 750 BC – AD 300 [4] | |
+| Royal pyramids | The last in Egypt is that of Ahmose at Abydos, soon after 1550 BC [62]; Kush c. 750 BC to AD 330–350 [4][26] | |
 | Last hieroglyphs; last Demotic | AD 394 [9]; AD 452 [20] | |
 
 ### 6.2 Population estimates
@@ -278,8 +278,8 @@ Everything in the right-hand column of 7.1 is our abstraction, not history.
 
 ## Gaps and open points
 
-- Still uncertain, marked so in the text: when farm tools became iron; when the temple of Dendera was begun (54 BC in our first draft, 116–107 BC in [33]); the population that Bagnall and Frier favour.
-- Disputed, both sides given: the lighthouse's height (103–118 m in [15], 140 m in [6]); when the camel first reached Egypt ([12] against [17] and [59], which itself calls the date controversial); whether the saqiya came under the Persians or in the 3rd century BC ([58] against [57]); the year of the Serapeum's fall ([46] against [56]); how the Library ended.
+- Still uncertain, marked so in the text: the population that Bagnall and Frier favour.
+- Disputed, both sides given: the lighthouse's height (103–118 m in [15], 140 m in [6]); when the camel first reached Egypt ([12] against [17] and [59], which itself calls the date controversial); whether the saqiya came already under the Persians (allowed by [58]) or only in the 3rd century BC ([57]); the year of the Serapeum's fall ([46] against [56]); how the Library ended.
 - Not settled by a source opened here: the founding year of Naukratis (Greeks were there in the 7th century BC [28]); whether Ptolemaic coin was struck lighter than the foreign coin handed in; how the kings came by their silver. The last two stood in the first draft without a source and were taken out.
 - Sources [1]–[16], [19] and [20] are Wikipedia articles and [17] and [18] were read as extracts, so the figures that rest on them alone are second-hand. Milne (1924), Bevan (1927), Warmington (1928) and Butler (1902) were opened but are old; where a newer work was opened it is cited beside them.
 - Not covered: the Jewish communities of Elephantine and Alexandria; towns such as Oxyrhynchus; law and the status of women.
@@ -360,6 +360,8 @@ Sources [1]–[13] were all opened on 24 December 2026 by the first author; all 
 64. *Epitome de Caesaribus* 1.6, Latin text, The Latin Library. https://www.thelatinlibrary.com/victor.caes2.html
 65. W. Willcocks, *Egyptian Irrigation*, London, 1889, pp. 40–41 and table XIV (summer crops). https://archive.org/details/egyptianirrigati00will
 66. Foy Scalf (ed.), *Book of the Dead: Becoming God in Ancient Egypt*, Oriental Institute Museum Publications 39, Chicago, 2017, pp. 149 and 151 (Champollion 1822; the stone found in 1799). https://isac.uchicago.edu/research/publications/oimp
+67. Éric Aubourg, "La date de conception du zodiaque du temple d'Hathor à Dendera", *Bulletin de l'Institut français d'archéologie orientale* 95, 1995, p. 1, https://www.ifao.egnet.net/bifao/95/1/; Institut français d'archéologie orientale, "Dendara", page of the excavations, https://www.ifao.egnet.net/archeologie/dendara/
+68. W. M. Flinders Petrie, *Tools and Weapons*, London, 1917, p. 19 (iron hoes), pp. 46–47 (Roman sickles) and p. 55 (ploughshare). https://archive.org/details/toolsweaponsillu00petr
 
 ## Standard references
 
@@ -390,11 +392,11 @@ Fact-check of 24 December 2026: seven claims, ten web requests (eight to Wikiped
 | Pharos: built c. 280 BC, a square tower, "perhaps 140 metres" | Corrected: three stages, built between 284 and 246 BC, at least 100 m (103–118 m); 140 m kept as the figure of [6] | [15] |
 | Last Demotic text AD 452; Philae closed c. 535 | 452 confirmed; closing corrected to AD 537 (Procopius) | [20] |
 
-Later corrections to these rows, from the check below: coins (Greek silver in the Late Period, a money economy under the Ptolemies [32]); farm tools of iron (now marked uncertain); Philae (closed between 535 and 537 [43]); camels (two more sources, [58] and [59]).
+Later corrections to these rows, from the check below: coins (Greek silver in the Late Period, a money economy under the Ptolemies [32]); farm tools of iron (hoes by about 700 BC [68]); Philae (closed between 535 and 537 [43]); camels (two more sources, [58] and [59]).
 
 ### Second check of the marked lines, 27 December 2026
 
-Made by a research agent. It covers every line that was marked "(unverified)" and every statement that rested only on a book not opened (the letters [A] to [L] of the first draft).
+Made by a research agent. It covers every line that was marked "(unverified)" and every statement that rested only on a book not opened (the letters [A] to [L] of the first draft). On the same day a second agent, who had not done this check, opened the sources again and tested about 50 statements; its corrections are in the text and the table. The largest: Naukratis, the founding of the temple of Dendera, and iron farm tools.
 
 | Point | Result | Source |
 |---|---|---|
@@ -425,7 +427,7 @@ Made by a research agent. It covers every line that was marked "(unverified)" an
 | Durum "within about a century" | Corrected: staple by about 200 BC | [41] |
 | Olives "spread with the settlers" | Corrected: planted, but little oil yet in Zenon's day | [39] |
 | Edfu, Kom Ombo, Philae | Confirmed; Kom Ombo compared with a second source | [33]; [42]; [43] |
-| Dendera begun in 54 BC | Uncertain: not met in an opened source; an earlier date found | [33] |
+| Dendera begun in 54 BC | Confirmed by the second reader: 16 July 54 BC; the earlier date of [33] is out of date | [33]; [67] |
 | Raphia, 88 BC, the Memphis decree, 1799 and 1822 | Confirmed | [33]; [44]; [66] |
 | 168 BC, 55 BC, Cleopatra's Egyptian, Actium, Alexandria | Confirmed; day added: 1 August 30 BC | [33]; [45] |
 | Grain to Constantinople "from AD 330" | Year taken out: "in the Byzantine period" | [46] |
@@ -436,7 +438,7 @@ Made by a research agent. It covers every line that was marked "(unverified)" an
 | St Mark; the first monks; the ban of 391 | Confirmed; "c. 270" replaced by the early 4th century | [43]; [46]; [56] |
 | Coptic in the 3rd century | Corrected: about AD 300, after earlier trials | [55] |
 | The Arab conquest | Confirmed; months added | [55]; [56] |
-| Iron farm tools only under the Ptolemies | Uncertain; iron tools in quarries 255–254 BC added | [24] |
+| Iron farm tools only under the Ptolemies | Corrected by the second reader: iron hoes by about 700 BC; iron tools in quarries 255–254 BC | [24]; [68] |
 | Saqiya | Confirmed: 3rd century BC; perhaps Persian | [57]; [58] |
 | Archimedes screw in the 3rd century BC | Corrected: seen at work in the 1st century BC | [34]; [48] |
 | Cotton in the oases under Rome | Confirmed by excavation; two dates in [13] do not fit | [60]; [61] |

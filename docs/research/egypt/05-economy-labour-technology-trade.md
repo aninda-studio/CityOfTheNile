@@ -81,7 +81,7 @@ Payment was itemised barter. One coffin valued at 25.5 deben was paid for with 1
 
 | Levy | How it worked |
 |---|---|
-| Harvest tax | Fields were assessed at standard yields: 2,700–2,900 litres per hectare on the best flooded land (about 10 khar per aroura), and three-quarters or half of that on poorer land [1]. The Wilbour Papyrus (year 4 of Ramesses V, c. 1145 BC) lists some 2,800 plots: fields run by institutions owed 30% of the harvest, while smallholders paid 1.5 khar per aroura on a small part of their plot. Flood heights were recorded to set the tax due [2] |
+| Harvest tax | Fields were assessed at standard yields: 2,700–2,900 litres per hectare on the best flooded land (about 10 khar per aroura), and three-quarters or half of that on poorer land [1]. The Wilbour Papyrus (year 4 of Ramesses V, c. 1145 BC) lists some 2,800 plots: fields run by institutions owed 30% of the harvest, while smallholders paid 1.5 khar per aroura on a small part of their plot. Leases of the first millennium BC know a harvest tax of about 10% of the crop [1]. Flood heights were recorded, and are thought to have set the tax due [2]; for the pharaohs this is not proven (document 1, section 7) |
 | Cattle count | A census of herds every second year from the 2nd Dynasty, later joined by a count of "gold and fields" [2] |
 | Other dues | Livestock and goods owed to the Treasury; tolls at river strongholds [1][2] |
 | Corvée | Periodic compulsory work in fields, on buildings and canals, and on expeditions, owed by everyone below official rank [1][2]. Royal decrees (Coptos, 6th Dynasty; Nauri, Seti I) exempted favoured temples. Papyrus Brooklyn 35.1446 lists 80 people who fled their duty under Amenemhat III (c. 1800 BC): they were sentenced to indefinite state labour and their families were held until they returned [2] |
@@ -153,7 +153,7 @@ Chattel slavery was common, but its weight in the economy is hard to judge [1]. 
 | Wine | Grapes from the Delta and the oases | Treading vat, sack press, sealed jars | Jar labels record the year, the estate and the vintner [38][39] |
 | Honey | Bees | Tube-shaped jars stacked on their sides as hives | Earliest scene c. 2400 BC, sun temple of Niuserre [40]. The only sweetener apart from the sugar in fruit and milk [38] |
 
-**Rations.** Wages were counted in loaves and jugs. In one Middle Kingdom expedition record ten loaves a day and some beer are the basic wage of an unskilled worker; the other wages are multiples of it, up to 200 loaves for the highest supervisors, who may have fed their own servants from them [22]. Quality was fixed by *pefsu*, the number of loaves or jugs made from one hekat of grain (uncertain: not met in a source we could open).
+**Rations.** Wages were counted in loaves and jugs. In one Middle Kingdom expedition record ten loaves a day and some beer are the basic wage of an unskilled worker; the other wages are multiples of it, up to 200 loaves for the highest supervisors, who may have fed their own servants from them [22]. Quality was fixed by *pefsu*, the number of loaves or jugs made from one hekat of grain [80].
 
 ## 4. Crafts and materials
 
@@ -163,14 +163,14 @@ Chattel slavery was common, but its weight in the economy is hard to judge [1]. 
 |---|---|---|---|
 | Linen | Flax, pulled not cut (young for fine thread, old for rope); the seed gives oil | Rippling (combing off seed heads), retting (soaking stems so the woody part rots away), beating, spinning; the horizontal ground loom, joined in the New Kingdom by the vertical loom, first pictured c. 1425 BC [34][41] | Grades from cloth as coarse as canvas to the finest gauze [38]. A common means of payment [1] |
 | Papyrus | Papyrus sedge from marshes | Stems bundled into skiffs; some used for thick rope [46]; pith sliced, laid in two crossed layers, pressed and dried [42] | Boats, rope, mats [38], priests' sandals [71], writing rolls |
-| Mudbrick | Nile mud, sand, water, and chopped straw as temper (material mixed in to stop cracking) | Trodden, shaped in an open wooden mould, sun-dried [43] | No standard size: houses at Lahun used 28 × 14 × 9 cm, state works of c. 1370 BC 31 × 18 × 10 cm [43]. A modern Egyptian team of four makes 3,000 small bricks (23 × 11 × 7 cm) a day [44] |
+| Mudbrick | Nile mud, sand, water, and chopped straw as temper (material mixed in to stop cracking) | Trodden, shaped in an open wooden mould, sun-dried [43] | No standard size: houses at Lahun used 28 × 14 × 9 cm [78], state works of c. 1370 BC 31 × 18 × 10 cm [79]. A modern Egyptian team of four makes 3,000 small bricks (23 × 11 × 7 cm) a day [44] |
 | Pottery | Nile silt clay (fires red-brown; everyday wares) or marl clay (limy desert clay; fires pale and hard; storage jars) | Hand-building; the wheel, spreading from the 4th and 5th Dynasties; updraught kilns fuelled with dry grass and brushwood [38][45] | Beer jars, bread moulds, cooking pots, transport jars |
 | Leather | Hides; oil and fat | Curing, scraping, cutting [46] | Sandals, straps, bags, shields, harness |
 | Basketry and rope | Halfa grass, palm leaf, rushes, papyrus | Coiling, twining, plaiting [38][46] | Baskets, mats, sieves, haulage rope |
 | Carpentry | Native acacia, tamarisk and sycomore fig; imported cedar and ebony | Copper, later bronze, adzes, saws, chisels and bow drills; mortise-and-tenon joints, dowels, lashing; no plane [38] | Furniture, coffins, statues, doors |
 | Shipbuilding | Papyrus bundles; acacia; cedar for large hulls; rope | Hulls built shell-first, planks joined edge to edge and lashed with rope | Papyrus skiffs; cargo boats; Khufu's cedar ship (43.4 m long, rebuilt from 1,224 pieces, c. 2500 BC) [15]; seagoing "Byblos ships" [47] |
 | Faience (a glazed ceramic of crushed quartz, not clay) | Quartz or sand, lime, natron or plant ash, copper colourant | Moulded and fired at about 800–1,000 °C; the glaze forms in the kiln [48] | Blue-green beads, amulets, tiles, shabtis [8] |
-| Egyptian blue | The same raw materials | Heated together to a blue frit, then ground (the firing heat is uncertain: not met in a source we could open) | A man-made blue pigment, in use from the 4th Dynasty [38] |
+| Egyptian blue | The same raw materials | Heated together to a blue frit, then ground; modern experiments make it at 850 to 1,000 °C [81] | A man-made blue pigment, in use from the 4th Dynasty [38] |
 | Glass | Quartz, plant ash, colourants | Core-forming and casting; blowing came only in the 1st century BC [49] | From c. 1500 BC, the reigns of Hatshepsut and Thutmose III. Closely tied to the court, though a strict royal monopoly is too simple [49] |
 | Cosmetics and perfume | Malachite (green eye paint, the earlier) and galena (dark grey, later the main one), ochre; oils and fats scented with resins and flowers | Grinding; steeping in oil or fat and wringing out in a cloth; no distillation [38] | Eye paint; scented unguents |
 | Jewellery | Gold, electrum (a natural gold and silver alloy), silver; carnelian, turquoise, lapis lazuli, amethyst; faience and glass as substitutes [52] | Bead drilling, casting, stones cemented into soldered gold cells [39] | Collars, pectorals, amulets |
@@ -196,7 +196,7 @@ Soft stone was cut with copper chisels and wooden mallets and freed with levers.
 
 | Material | Sources | Notes |
 |---|---|---|
-| Copper | Eastern Desert and Sinai [1]; Timna in the New Kingdom [56]; Cyprus by trade [1][38] | Ore was smelted near the mines, and by the Old Kingdom in the valley too, with wood and dung, and the metal melted over charcoal; the fire was blown with blowpipes and, from the 18th Dynasty, foot bellows [55]. In the Old Kingdom plain copper was as common as arsenical copper (copper with some arsenic, which is harder), and the arsenic came in with the ore [55]; [19] calls arsenical copper the standard tool metal, Giza included. Tin bronze appears from the Middle Kingdom but became the main working metal only in the New Kingdom [19][38]; tin came from abroad [73] |
+| Copper | Eastern Desert and Sinai [1]; Timna in the New Kingdom [56]; Cyprus by trade [1][38] | Ore was smelted near the mines, and by the Old Kingdom in the valley too, probably with wood and dung, and the metal melted over charcoal [55]; the fire was blown with blowpipes and, from the 18th Dynasty, bellows [38]. In the Old Kingdom plain copper seems to have been about as common as arsenical copper (copper with some arsenic, which is harder), and the arsenic probably came in with the ore [55]; [19] calls arsenical copper the standard tool metal, Giza included. Tin bronze appears from the Middle Kingdom but became the main working metal only in the New Kingdom [19][38]; tin came from abroad [73] |
 | Gold | Eastern Desert, with mines near Wadi Hammamat [17]; Nubia, on a great scale from the New Kingdom [1][57] | Quartz veins crushed, ground and washed [38]. Used to finance wars and diplomatic gifts [1] |
 | Silver | Imported, largely through the Levant; Egypt has few deposits [1] | Thought to have been rated above gold before the late Middle Kingdom [1] |
 | Iron | Meteoritic only, until iron became common in the first millennium BC [1] | |
@@ -215,18 +215,18 @@ Soft stone was cut with copper chisels and wooden mallets and freed with levers.
 
 - **Moving loads.** Heavy loads went on wooden sledges. A scene in the tomb of Djehutihotep at Deir el-Bersha (c. 1900 BC) shows about 170 men (168 in the latest count, 172 in older ones; document 8) hauling a statue 6.8 m high, estimated at 58 tonnes, while water is poured in front of the sledge. A 2014 physics study found that a little water, but not too much, greatly reduces the friction [61]; [14] puts the saving at as much as half.
 - **Ramps and levers.** Ramp remains survive at several quarries and building sites; a steep ramp at Hatnub of Khufu's time, with post-holes and a stairway on each side, was reported in 2018 [62]. How the top of the Great Pyramid was raised is still debated.
-- **Not available.** No crane or block and tackle (several pulley wheels combined to multiply force) is known from pharaonic building: Engelbach states that systems of pulleys were unknown [53], and no remains of an Egyptian pulley have been identified [64]. What survives from the Old Kingdom are grooved "bearing stones", which only turned a rope [63]. [20] cites page 71 of Arnold 1991 for the earliest pulleys in the 12th Dynasty (c. 1991–1802 BC) (uncertain: that book could not be opened, and a single wheel may be meant). No iron tools before the first millennium BC and no camels [1]. Wheeled vehicles played little part in haulage. Chariots came into use only after the Second Intermediate Period [19]. Freight wagons drawn by oxen are known from that period on, first in the tomb of Sobeknakht at Elkab, but in all only some half a dozen carts and about 30 wagons are attested; the heaviest loads stayed on sledges [65]. Ramesses IV sent ten carts, each with six yoke of oxen, to Wadi Hammamat [66].
-- **Surveying.** Cubit rods and the plumb bob survive [39], and field measurers with a long knotted cord are shown in the tomb of Menna [34]. The set square, the A-frame level and the *merkhet*, a sighting bar with a plumb line for observing stars, are also named in handbooks (uncertain: not met in a source we could open).
+- **Not available.** No crane or block and tackle (several pulley wheels combined to multiply force) is known from pharaonic building: Engelbach states that systems of pulleys were unknown [53], and no remains of an Egyptian pulley have been identified [64]. What survives from the Old Kingdom are grooved "bearing stones", which only turned a rope [63]. [20] cites page 71 of Arnold 1991 for the earliest pulleys in the 12th Dynasty (c. 1991–1802 BC) (uncertain: that book could not be opened, and a single wheel may be meant). No iron tools before the first millennium BC and no camels [1]. Wheeled vehicles played little part in haulage. Chariots came into use only after the Second Intermediate Period [19]. Freight wagons drawn by oxen are known from that period on, first in the tomb of Sobeknakht at Elkab, but in all only some half a dozen carts and nearly 30 types of wagon are known; the heaviest loads stayed on sledges [65]. Ramesses IV sent ten carts, each with six yoke of oxen, to Wadi Hammamat [66].
+- **Surveying.** Cubit rods and the plumb bob survive [39], and field measurers with a long knotted cord are shown in the tomb of Menna [34]. Models of a set square and of an A-frame level with its plumb line come from the tomb of an architect of the 19th Dynasty, and a set square is painted in the tomb of Rekhmire (18th Dynasty) [82]. The *merkhet*, a sighting bar with a plumb line for observing stars, is also named in handbooks (uncertain: not met in a source we could open).
 
 ## 6. Transport
 
 **The river.** "Most transport of any substantial scale was by ship" [1]. Boats rowed north with the current and sailed south on the wind from the Mediterranean. Memphis to Thebes "could take two weeks or more". Ramesside records mention grain ships loading 40 tonnes or more, and put the cost of river freight at about 10% of the cargo [1]. Merer's crew made two or three Tura–Giza round trips in ten days [13].
 
-**Overland.** There were no paved roads in the valley; two are known in the desert, both for quarries, one of them leading from the basalt of the northern Faiyum to a lake shore (docs/research/visual/land-plants.md). Land transport depended on porters and "huge numbers of donkeys"; camels did not appear before the Late Period [1]. A donkey carries 40 to 60 kg over a long distance, on modern advice [68]. Estimates of its day's march run from about 15 km for Harkhuf's caravan, rests included, to about 40 km [65]. Harkhuf, governor of Aswan (c. 2280 BC), returned from Nubia with 300 loaded donkeys [66].
+**Overland.** There were no paved roads in the valley; two are known in the desert, both for quarries, one of them leading from the basalt of the northern Faiyum to a lake shore (docs/research/visual/land-plants.md). Land transport depended on porters and "huge numbers of donkeys"; camels did not appear before the Late Period [1]. A donkey carries 40 to 60 kg, a third of its own weight, and up to 80 kg where conditions allow, on modern advice [68]. Estimates of its day's march run from about 15 km for Harkhuf's caravan, rests included, to about 40 km [65]. Harkhuf, governor of Aswan (c. 2280 BC), returned from Nubia with 300 loaded donkeys [66].
 
 | Harbour | Sea | Period | Evidence |
 |---|---|---|---|
-| Wadi al-Jarf | Gulf of Suez | Reign of Khufu | Rock-cut galleries for storing boats, and the Merer papyri [13]; a stone jetty and anchors [69] |
+| Wadi al-Jarf | Gulf of Suez | Reigns of Sneferu and Khufu [69] | Rock-cut galleries for storing boats, and the Merer papyri [13]; a stone jetty and anchors [69] |
 | Ayn Sukhna | Gulf of Suez | Mainly Old Kingdom (Khafre to Pepi II) and early Middle Kingdom | Galleries with dismantled boats; copper workshops; the way from Memphis to Sinai [69] |
 | Mersa Gawasis | Red Sea | Mainly Middle Kingdom [47] | Remains of seagoing ships, inscribed stelae and cedar planks; the port for Punt [16] |
 
@@ -315,7 +315,7 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 | Overseer | 7.5 khar a month [22] | Supervisors cost about 1.4 times a workman |
 | Yield of best land | 2,700–2,900 litres per hectare, about 10 khar per aroura; poorer land three-quarters or half [1] | Three field grades: 10, 7.5 and 5 khar per aroura |
 | One cultivator's quota | Almost 16,000 litres a year from 5.5–6 ha [1] | By our arithmetic one cultivator's quota pays the grain wages of about three specialists |
-| Tax | 30% of the harvest on institutional fields; 1.5 khar per aroura on part of a smallholding [2] | A default tax rate near 30% |
+| Tax | 30% of the harvest on institutional fields; 1.5 khar per aroura on part of a smallholding [2]; about 10% in later leases [1] | A tax rate between 10% and 30%, with 30% at the high end |
 | Smallholding | Usually 3 or 5 arouras, 0.8–1.4 ha [2] | One farm family per plot |
 | Labourer's daily ration | 10 loaves and some beer; the highest supervisors up to 200 loaves [22] | Upkeep per conscript; officials consume up to 20 times as much |
 | Barracks | About 40 galleries for 1,600–2,000 workers [10]; 32 galleries with about 50 men in each [25] | 40–50 workers per barrack building |
@@ -337,8 +337,8 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 
 ## Gaps and open points
 
-- **How sources were read.** [1] and [2] were read as full text. [3] to [17] were read through an automated page reader that returns extracts, so wording outside the quoted phrases may differ from the page. [22] to [77] were opened as full text, except where the list says that only an abstract was read or that a source was read for a newer sheet.
-- **Still uncertain, marked so in the text:** the prices of sandals and of an ox (Janssen 1975 could not be opened); the first pulleys (Arnold 1991 could not be opened); *pefsu*, the baking ratio; the firing heat of Egyptian blue; the set square, the A-frame level and the *merkhet*; chickpeas.
+- **How sources were read.** [1] and [2] were read as full text. [3] to [17] were read through an automated page reader that returns extracts, so wording outside the quoted phrases may differ from the page. [22] to [82] were opened as full text, except where the list says that only an abstract was read or that a source was read for a newer sheet.
+- **Still uncertain, marked so in the text:** the prices of sandals and of an ox (Janssen 1975 could not be opened); the first pulleys (Arnold 1991 could not be opened); the *merkhet*; chickpeas.
 - **Estimates, not records:** the gang sizes [25], the meat for Giza [26][27], the load of Merer's boat [28] and the 1% who could read [30] are modern reckonings, and scholars differ on them.
 - **Taken out,** because no source we could open supports them: the third of a jug of beer in the Middle Kingdom ration, dung as the potter's fuel, and the 183 km road.
 - **Not found:** brick output in ancient times (the figure given is modern), and corvée substitutes.
@@ -348,7 +348,7 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 
 ## Sources
 
-[1] to [17] were read on 23 December 2026; [18] to [21] were opened on 24 December 2026 for the fact-check, when [7], [10], [11], [13] and [17] were also re-opened; [22] to [77] were opened on 27 December 2026 for the second check. "As read for" means that the source was opened for the newer sheet named, not again for this document.
+[1] to [17] were read on 23 December 2026; [18] to [21] were opened on 24 December 2026 for the fact-check, when [7], [10], [11], [13] and [17] were also re-opened; [22] to [82] were opened on 27 December 2026 for the second check. "As read for" means that the source was opened for the newer sheet named, not again for this document.
 
 1. Ben Haring, "Economy", UCLA Encyclopedia of Egyptology, 2009. https://escholarship.org/uc/item/2t01s4qj
 2. Sally L. D. Katary, "Taxation (until the End of the Third Intermediate Period)", UCLA Encyclopedia of Egyptology, 2011. https://escholarship.org/uc/item/9p13z2vp
@@ -374,7 +374,7 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 22. Hana Vymazalová, "Ration System", UCLA Encyclopedia of Egyptology, 2016, pp. 5 and 7 (the page with the crew's wages; after Mueller 1975 for the Middle Kingdom). https://escholarship.org/uc/item/8g74r617
 23. Christopher J. Eyre, *Employment and Labour Relations in the Theban Necropolis in the Ramesside Period*, doctoral thesis, University of Oxford, 1980, page 210 of the scan. https://ora.ox.ac.uk/objects/uuid:0c80362e-68d0-4801-81f8-a9a1fccff4a6
 24. Emily Teeter, "About Shabtis and Ushabtis", *Ancient Egyptian Art at the Art Institute of Chicago*, Art Institute of Chicago. https://www.artic.edu/digital-publications/42/ancient-egyptian-art-at-the-art-institute-of-chicago/124/about-shabtis-and-ushabtis
-25. Mary Anne Murray, "Provisions for the pyramid builders: new evidence from the ancient site of Giza", *Archaeology International* 8, p. 40 (after Lehner 1997). https://doi.org/10.5334/ai.0811
+25. Mary Anne Murray, "Provisions for the pyramid builders: new evidence from the ancient site of Giza", *Archaeology International* 8, pp. 39 and 40 (after Lehner 1997). https://doi.org/10.5334/ai.0811
 26. Joel Shurkin, "Bureaucracy, Meat Production Crucial To Building Egypt's Pyramids", Inside Science, American Institute of Physics, 24 April 2013 (an interview with Richard Redding). https://www.aip.org/inside-science/bureaucracy-meat-production-crucial-to-building-egypts-pyramids
 27. Claire Malleson, "Feeding the Forces: Providing for the Pyramid Builders", *Rawi* 10. Its figure for a ten-day week, 10 cattle and 36 sheep and goats, does not agree with its own yearly figure. https://rawi-publishing.com/articles/pyramid_builders
 28. Pierre Tallet, *Les papyrus de la mer Rouge I: Le "journal de Merer"*, MIFAO 136, Institut français d'archéologie orientale, Cairo, 2017, pp. 155 and 159 (English summary). https://www.orient-mediterranee.com/wp-content/uploads/2022/04/1705_tallet.pdf
@@ -392,7 +392,7 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 40. Metropolitan Museum of Art, *Egyptian Art in the Age of the Pyramids*, 1999, pp. 354–357. https://archive.org/details/EgyptianArtInTheAgeOfThePyramids
 41. H. Ling Roth, *Ancient Egyptian and Greek Looms*, Bankfield Museum, 1913 (as read for docs/research/visual/crafts-goods.md). https://archive.org/details/ancientegyptiana25731gut
 42. Bridget Leach, "Papyrus Manufacture", UCLA Encyclopedia of Egyptology, 2009, pp. 2–3. https://escholarship.org/uc/item/5n53q5fc
-43. Virginia L. Emery, "Mud-Brick", UCLA Encyclopedia of Egyptology, 2009. https://escholarship.org/uc/item/7v84d6rh
+43. Virginia L. Emery, "Mud-Brick", UCLA Encyclopedia of Egyptology, 2011. https://escholarship.org/uc/item/7v84d6rh
 44. Hassan Fathy, *Architecture for the Poor*, University of Chicago Press, 1973 (as read for docs/research/life/work-steps.md). https://archive.org/details/ArchitectureForThePoor-English-HasanFathy
 45. Paul T. Nicholson, "Pottery Production", UCLA Encyclopedia of Egyptology, 2009, https://journalpub.escholarship.org/nelc_uee/article/3969/galley/2545/download/; C. Knoblauch, "Pottery Production at the Middle Kingdom Fortress at Uronarti, Sudan", *Bulletin de liaison de la céramique égyptienne* 34, 2026, https://journals.openedition.org/bce/626 (both as read for docs/research/visual/crafts-goods.md)
 46. André J. Veldmeijer, "Leatherworking", UCLA Encyclopedia of Egyptology, 2008, https://escholarship.org/uc/item/13g5n8th; "Cordage Production", 2009, https://escholarship.org/uc/item/1w90v76c
@@ -417,7 +417,7 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 65. Heidi Köpp-Junk, "Travel", UCLA Encyclopedia of Egyptology, 2013, pp. 2, 6–7 and 11. https://escholarship.org/uc/item/3945t7f7
 66. J. H. Breasted, *Ancient Records of Egypt*, Chicago, 1906: volume I, sections 146, 161, 336, 430 and 642–648, https://archive.org/details/ancientrecordsof01brea; volume II, sections 290 and following and 446, https://archive.org/details/ancientrecordsof02brea; volume IV, sections 466–467 and 582, https://archive.org/details/ancient-records-of-egypt-vol-4_202012
 67. Steve Vinson, "Transportation", UCLA Encyclopedia of Egyptology, 2013, pp. 1–9. https://escholarship.org/uc/item/3xq6b093
-68. Lars Oudman, *Donkeys for traction and tillage*, Agrodok 35, Agromisa, Wageningen, 2002 (as read for docs/research/life/work-steps.md). https://edepot.wur.nl/453368
+68. Luurt Oudman, *Donkeys for traction and tillage*, Agrodok 35, Agromisa, Wageningen, 2002, pp. 13 and 25. https://edepot.wur.nl/453368
 69. Institut français d'archéologie orientale, "Ouadi el-Jarf" and "Ayn Soukhna", pages of the excavations. https://www.ifao.egnet.net/recherche/archeologie/ouadi-el-jarf/ and https://www.ifao.egnet.net/recherche/archeologie/ayn-soukhna/
 70. Laure Pantalacci, "Coptos", UCLA Encyclopedia of Egyptology, 2012, p. 3. https://escholarship.org/uc/item/2sx1v5nh
 71. Herodotus, *Histories* 2.37 and 2.158, translated by G. C. Macaulay, 1890, ToposText. https://topostext.org/work/22
@@ -427,6 +427,11 @@ The inputs and steps follow sections 3 to 5; the grouping into buildings is ours
 75. Juan Carlos Moreno García, "Estates (Old Kingdom)", UCLA Encyclopedia of Egyptology, 2008, p. 3. https://escholarship.org/uc/item/1b3342c2
 76. E. Zapassky and others, "An ancient relation between units of length and volume based on a sphere", *PLoS ONE* 7 (3), e33895, 2012, https://doi.org/10.1371/journal.pone.0033895; F. Ll. Griffith, "Notes on Egyptian Weights and Measures", *Proceedings of the Society of Biblical Archaeology* 14, 1892, p. 19, https://archive.org/details/b3047730x (both as read for docs/research/life/nature-in-numbers.md)
 77. Elizabeth Bloxam, "Quarrying and Mining (Stone)", UCLA Encyclopedia of Egyptology, 2010, pp. 2–7. https://escholarship.org/uc/item/9bb918sd
+78. W. M. Flinders Petrie, *Kahun, Gurob, and Hawara*, London, 1890, p. 26 (the brick mould of Lahun). https://archive.org/details/kahungurobhawara00petr
+79. Metropolitan Museum of Art, New York, object 551233, a mudbrick of c. 1370 BC (as read for docs/research/visual/crafts-goods.md). https://www.metmuseum.org/art/collection/search/551233
+80. T. Eric Peet, *The Rhind Mathematical Papyrus*, London, 1923, pp. 112–113. https://archive.org/details/Peet_1923
+81. Petra Dariz and Thomas Schmid, "Raman focal point on Roman Egyptian blue elucidates disordered cuprorivaite, green glass phase and trace compounds", *Scientific Reports* 12, 15596, 2022. https://doi.org/10.1038/s41598-022-19923-w
+82. W. M. Flinders Petrie, *Tools and Weapons*, London, 1917, pp. 42–43 (squares, levels and plumb lines). https://archive.org/details/toolsweaponsillu00petr
 
 ## Standard references
 
@@ -470,9 +475,9 @@ Method: on 24 December 2026, 14 claims were re-checked with ten web requests, fi
 
 Not re-checked for want of requests: the fugitive list of Papyrus Brooklyn 35.1446 (the count of 80), the "about 40 galleries" at Giza, the Hatnub ramp, and the prices and wages from Janssen and Černý.
 
-**For the designer's rulings.** Two lines of "Things no mission shows" are looser than the evidence here. "Bronze as the everyday metal before the Middle Kingdom" should read "before the New Kingdom": [19] makes tin bronze the predominant alloy only in the New Kingdom. That arsenical copper was still the everyday metal in the Middle Kingdom, the time of the Faiyum mission, rests on the standard references and was not separately confirmed. "The pulley" is safe only as "the crane and the block and tackle"; whether a single rope-wheel existed in the 12th Dynasty is disputed [20]. The ruling on the shaduf is confirmed.
+**For the designer's rulings.** Two lines of "Things no mission shows" are looser than the evidence here. "Bronze as the everyday metal before the Middle Kingdom" should read "before the New Kingdom": [19] makes tin bronze the predominant alloy only in the New Kingdom. In the Middle Kingdom, the time of the Faiyum mission, copper, plain or with some arsenic, was therefore still the everyday metal and tin bronze the newcomer [38]. "The pulley" is safe only as "the crane and the block and tackle"; whether a single rope-wheel existed in the 12th Dynasty is disputed [20]. The ruling on the shaduf is confirmed.
 
-**Second check of the marked lines, 27 December 2026.** Made by a research agent, who opened the sources [22] to [77]. "Corrected" means that the text above was changed. This table overrules the lines above where they differ.
+**Second check of the marked lines, 27 December 2026.** Made by a research agent, who opened the sources [22] to [77]; a second reader added [78] to [82] the same day. "Corrected" means that the text above was changed. This table overrules the lines above where they differ. The second reader had not done this check; that agent opened the sources again and tested about 65 statements, and its corrections are in the text and the table. The largest: the wagons, the harvest tax, the reigns in which Wadi al-Jarf was used, and how sure we can be of the way copper was smelted.
 
 | Point | Result | Source |
 |---|---|---|
@@ -486,26 +491,26 @@ Not re-checked for want of requests: the fugitive list of Papyrus Brooklyn 35.14
 | The will of Naunakhte | Confirmed; made exact (four of eight children) | [29] |
 | About 1% could read | Confirmed as an estimate that others dispute | [30] |
 | Middle Kingdom rations: 10 loaves, leader 200 | Confirmed; "a third of a jug of beer" taken out | [22] |
-| *Pefsu*, the baking ratio | Uncertain | none |
+| *Pefsu*, the baking ratio | Confirmed by the second reader | [80] |
 | Bread: rotary mills only in Greco-Roman times | Confirmed: Ptolemaic; "saddle quern" replaced by plain words | [32] |
 | Beer: malt mixed with cooked grain | Corrected: cooked and uncooked malt with water | [33] |
 | Fish, cattle, fowl, oil, wine, honey | Confirmed; chickens dated by tomb pictures of the first millennium BC | [34] to [40] |
 | Linen, papyrus, leather, rope, carpentry, ships | Confirmed | [34]; [38]; [41]; [42]; [46]; [47] |
-| Brick sizes, and 1,000–3,000 bricks a day | Corrected: measured sizes given; a modern team of four makes 3,000 small bricks a day | [43]; [44] |
+| Brick sizes, and 1,000–3,000 bricks a day | Corrected: measured sizes given; a modern team of four makes 3,000 small bricks a day | [44]; [78]; [79] |
 | Kilns fuelled with dung, chaff and scrub | Corrected: dry grass and brushwood | [45] |
-| Faience, Egyptian blue, glass | Confirmed, with firing heat for faience; the heat for Egyptian blue is uncertain; "a royal luxury" softened | [38]; [48]; [49] |
+| Faience, Egyptian blue, glass | Confirmed, with firing heat for faience and, from modern experiments, for Egyptian blue; "a royal luxury" softened | [38]; [48]; [49]; [81] |
 | Cosmetics and jewellery | Confirmed; malachite is the earlier eye paint, galena the later | [38]; [39]; [52] |
 | Stones, quarries and uses | Confirmed | [50]; [51]; [53]; [54]; [77] |
-| Arsenical copper was the standard tool metal of the Old Kingdom | Corrected: plain copper was as common, and the arsenic came with the ore | [55] |
-| Copper ore smelted with charcoal | Corrected: smelted with wood and dung near the mines, melted over charcoal | [55] |
+| Arsenical copper was the standard tool metal of the Old Kingdom | Corrected: plain copper seems to have been as common, and the arsenic probably came with the ore; the source calls its own data tentative | [55] |
+| Copper ore smelted with charcoal | Corrected: smelted near the mines, probably with wood and dung; melted over charcoal | [55] |
 | Turquoise expeditions from the 3rd to the 20th Dynasty | Confirmed: Sanakht to Ramesses VI | [58] |
 | Wetting sand cuts the force by half | Partly confirmed: "greatly reduced"; the half stays with [14] | [61] |
 | Steep ramp with post-holes at Hatnub | Confirmed | [62] |
 | No crane or block and tackle | Confirmed | [53]; [64] |
 | The first simple pulley | Uncertain | [20]; [63]; [64] |
 | Ox-drawn carts only on a few New Kingdom expeditions | Corrected: freight wagons are known from the Second Intermediate Period | [65]; [66] |
-| Surveying tools | Cubit rod, plumb bob and knotted cord confirmed; set square, A-frame level and *merkhet* uncertain | [34]; [39] |
-| Donkey: 50–75 kg, 25–30 km a day | Corrected: 40–60 kg; estimates from 15 to 40 km a day | [65]; [68] |
+| Surveying tools | Cubit rod, plumb bob and knotted cord confirmed; set square and A-frame level confirmed by the second reader; *merkhet* uncertain | [34]; [39]; [82] |
+| Donkey: 50–75 kg, 25–30 km a day | Corrected: 40–60 kg, up to 80 kg where conditions allow; estimates from 15 to 40 km a day | [65]; [68] |
 | Harkhuf's 300 donkeys; 3,000 men under Mentuhotep III; Sneferu's 40 ships; Wenamun's payment | Confirmed in the ancient texts | [66] |
 | Harbours on the Red Sea | Confirmed; the dates of Ayn Sukhna corrected | [47]; [69] |
 | A road of 183 km from Coptos to the sea | Taken out; replaced by the straight line, about 145 km | [67]; [70] |

@@ -378,7 +378,7 @@ Middle column: history, with its source. Right column: game abstraction (ours).
 
 Notes added at the check of 24 December 2026:
 
-- **Bronze.** Copper hardened with arsenic was the usual tool metal until the start of the New Kingdom; bronze made with tin became more common during the Middle Kingdom and was the everyday metal only from the New Kingdom [27]. "Copper, some bronze" for the Middle Kingdom is therefore right, and bronze should not be the everyday metal in any mission before c. 1550 BC.
+- **Bronze.** Copper, plain or hardened with some arsenic (document 5), was the usual tool metal until the start of the New Kingdom; bronze made with tin became more common during the Middle Kingdom and was the everyday metal only from the New Kingdom [27]. "Copper, some bronze" for the Middle Kingdom is therefore right, and bronze should not be the everyday metal in any mission before c. 1550 BC.
 - ***Per-aa*.** Certain for the king himself only from Akhenaten's time, c. 1350 BC [15]: not for the whole New Kingdom.
 - **"New royal pyramids".** One exception: Ahmose, first king of the New Kingdom, built the last royal pyramid of Egypt, at Abydos, and small steep brick pyramids stood on private tomb chapels, as at Deir el-Medina [40].
 
