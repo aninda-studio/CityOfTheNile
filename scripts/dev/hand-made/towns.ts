@@ -68,11 +68,11 @@ export function streetsOf(s: GameState, ctx: SimContext): Streets {
 interface Yards {
   fabricOf(s: GameState, ctx: SimContext): readonly { x: number; y: number; w: number; h: number }[];
 }
-const YARDS = import.meta.glob<Yards>('/src/render/scenery.ts');
+const YARDS = import.meta.glob<Yards>('/src/render/scenery.ts', { eager: true });
 
-export async function measureTown(mission: string, years: number): Promise<Town> {
+export function measureTown(mission: string, years: number): Town {
   const { s, ctx } = play({ content: CONTENT, mission, difficulty: 'standard', years });
-  const yards = await Object.values(YARDS)[0]?.();
+  const yards = Object.values(YARDS)[0];
   const taken = new Set<string>();
   for (const p of yards?.fabricOf(s, ctx) ?? [])
     for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) taken.add(`${x},${y}`);

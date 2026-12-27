@@ -27,7 +27,7 @@ const load = async (file) => {
 const args = process.argv.slice(2);
 if (args[0] === '--measure') {
   const { measureTown } = await load('towns.ts');
-  console.log(JSON.stringify(await measureTown(args[1], Number(args[2]))));
+  console.log(JSON.stringify(measureTown(args[1], Number(args[2]))));
 } else {
   const { MISSIONS, YEARS, judge, report } = await load('town-report.ts');
   const at = args.indexOf('--years');
