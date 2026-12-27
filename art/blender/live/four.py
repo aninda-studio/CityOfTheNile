@@ -19,7 +19,7 @@ import numpy as np
 from . import gaits
 from .gaits import bump, ease, step, wave
 from .kit import Rig
-from .pose import turning
+from .pose import shortest, turning
 
 METRE = 1 / 4.6
 
@@ -35,7 +35,7 @@ WIDE = dict(hip=0.10, hind=0.095, shoulder=0.10, fore=0.085, ear=0.06)
 
 # How a beast carries itself. Angles in degrees; strides as shares of the height at the shoulder.
 WAYS = dict(
-    walk=1.0, trot=1.55, run=2.3, gallop=gaits.GALLOP, slow=0.86,           # strides; the order of feet at speed; share of the walk at the plough
+    walk=1.0, trot=1.55, run=2.3, gallop=gaits.GALLOP, slow=0.86, creep=0.55,   # strides; the order of feet at speed; share of the walk at the plough and while it feeds
     lift=0.10, high=0.16, nod=4.0, sway=2.2, bob=0.012, bounce=0.035,   # feet, head, hips, back
     wrist=62, tip=48,                                                       # how far the fore foot folds back in the air; how far a hoof tips over
     head=0.0, up=14.0, tail=9.0, ear=1.0,                                 # carriage of the head at rest, how far the neck rises on alert, sway of the tail, flick of the ear
@@ -100,19 +100,19 @@ class Four:
         front, high = j['shoulder'][0] - 0.10, 0.985
         # trunk: chest, barrel, loins, rump
         loin = (high + top) / 2 - back                                  # height of the back in its middle
-        b.cone('chest', at((front, high - chest - 0.03)), at((front - 0.22, high - belly - 0.022 - sag * 0.6)), chest * h, belly * h, flat=narrow, part=part)
-        b.cone('chest', at((front - 0.22, high - belly - 0.022 - sag * 0.6)), at((cx, loin - 0.02 - belly - sag)), belly * h, belly * h, flat=narrow * 1.06, part=part)
-        b.cone('root', at((cx, loin - 0.02 - belly - sag)), at((j['hip'][0] + 0.09, top - rump - 0.045)), belly * h, rump * 1.04 * h, flat=narrow * 1.08, part=part)
-        b.cone('root', at((j['hip'][0] + 0.09, top - rump - 0.045)), at((j['hip'][0] - 0.055, top - rump - 0.045)), rump * 1.04 * h, rump * 0.86 * h, flat=0.82, part=part)
+        b.cone('chest', at((front, high - chest - 0.03)), at((front - 0.22, high - belly - 0.022 - sag * 0.6)), chest * h, belly * h, flat=narrow, part=part, chain='trunk')
+        b.cone('chest', at((front - 0.22, high - belly - 0.022 - sag * 0.6)), at((cx, loin - 0.02 - belly - sag)), belly * h, belly * h, flat=narrow * 1.06, part=part, chain='trunk')
+        b.cone('root', at((cx, loin - 0.02 - belly - sag)), at((j['hip'][0] + 0.09, top - rump - 0.058)), belly * h, rump * 1.04 * h, flat=narrow * 1.08, part=part, chain='trunk')
+        b.cone('root', at((j['hip'][0] + 0.09, top - rump - 0.058)), at((j['hip'][0] - 0.055, top - rump - 0.058)), rump * 1.04 * h, rump * 0.86 * h, flat=0.82, part=part, chain='trunk')
         # the ridge of the back: withers, loins, hips
         broad = 0.075
-        b.cone('chest', at((front + 0.02, high - wither)), at((front - 0.16, (high * 2 + loin) / 3 - broad)), wither * h, broad * h, part=part, soft=0.08 * h)
-        b.cone('chest', at((front - 0.16, (high * 2 + loin) / 3 - broad)), at((cx, loin - broad)), broad * h, broad * h, part=part, soft=0.08 * h)
-        b.cone('root', at((cx, loin - broad)), at((j['croup'][0], top - broad - 0.034)), broad * h, broad * h, part=part, soft=0.08 * h)
+        b.cone('chest', at((front + 0.02, high - wither)), at((front - 0.16, (high * 2 + loin) / 3 - broad)), wither * h, broad * h, part=part, soft=0.08 * h, chain='ridge')
+        b.cone('chest', at((front - 0.16, (high * 2 + loin) / 3 - broad)), at((cx, loin - broad)), broad * h, broad * h, part=part, soft=0.08 * h, chain='ridge')
+        b.cone('root', at((cx, loin - broad)), at((j['croup'][0], top - broad - 0.050)), broad * h, broad * h, part=part, soft=0.08 * h, chain='ridge')
         b.pair('root', at((j['hip'][0] + 0.115, top - 0.092 - 0.05 * (1 - hooks)), y=0.098 * rump / 0.165), at((j['hip'][0] - 0.13, top - 0.125 - 0.03 * (1 - hooks)), y=0.055), 0.042 * h, 0.040 * h, part=part)
         # neck and head
-        b.cone('neck', at('neck', x=-0.03, z=-0.035), at('nape'), neck[0] * h, (neck[0] * 0.38 + neck[1] * 0.62) * h, flat=thin, part=part)
-        b.cone('nape', at('nape'), at('poll', x=-0.02, z=-0.02), (neck[0] * 0.38 + neck[1] * 0.62) * h, neck[1] * h, flat=thin * 1.18, part=part, fine=1.5)
+        b.cone('neck', at('neck', x=-0.03, z=-0.035), at('nape'), neck[0] * h, (neck[0] * 0.38 + neck[1] * 0.62) * h, flat=thin, part=part, chain='neck')
+        b.cone('nape', at('nape'), at('poll', x=-0.02, z=-0.02), (neck[0] * 0.38 + neck[1] * 0.62) * h, neck[1] * h, flat=thin * 1.18, part=part, fine=1.5, chain='neck')
         poll, nose = np.array(j['poll']), np.array(j['nose'])
         mid = poll + (nose - poll) * 0.52
         b.cone('head', at(poll + (nose - poll) * 0.10), at(mid), skull * h, (skull * 0.42 + muzzle * 0.58) * h, flat=brow, part=part, fine=2.2)
@@ -129,30 +129,30 @@ class Four:
         buttock = (j['hip'][0] - 0.10, (j['hip'][1] + j['stifle'][1]) / 2 + 0.02)
         b.cone('root', at('hip', y=yh * 0.7, x=-0.09, z=-0.05), at(buttock, y=y * 0.85), thigh * 0.62 * h, thigh * 0.55 * h, flat=0.75, part=part, soft=wide)
         b.cone('thighR', at(buttock, y=y * 0.85), at('stifle', y=y * 0.95, x=-0.10, z=-0.01), thigh * 0.55 * h, thigh * 0.42 * h, flat=0.75, part=part, soft=wide)
-        self._limb(b, 'shankR', 'stifle', 'hock', y, thigh * 0.56, bone * 1.36, 0.45, thigh * 0.36, part, back=0.018)
-        b.cone('cannonR', at('hock', y=y, x=-0.012, z=0.008), at('hock', y=y, z=-0.05, x=0.004), bone * 1.42 * h, bone * 1.12 * h, flat=0.8, part=part, fine=2)
-        b.cone('cannonR', at('hock', y=y, z=-0.05, x=0.004), at('heel', y=y), bone * 1.08 * h, bone * 1.10 * h, flat=0.86, part=part, fine=2)
-        self._foot(b, 'footR', 'heel', 'toeB', y, bone, foot, part, hooves)
+        self._limb(b, 'shankR', 'stifle', 'hock', y, thigh * 0.56, bone * 1.36, 0.45, thigh * 0.36, part, back=0.018, chain='hind leg')
+        b.cone('cannonR', at('hock', y=y, x=-0.012, z=0.008), at('hock', y=y, z=-0.05, x=0.004), bone * 1.36 * h, bone * 1.10 * h, flat=0.8, part=part, fine=2, chain='hind leg')
+        b.cone('cannonR', at('hock', y=y, z=-0.05, x=0.004), at('heel', y=y), bone * 1.10 * h, bone * 1.08 * h, flat=0.86, part=part, fine=2, chain='hind leg')
+        self._foot(b, 'footR', 'heel', 'toeB', y, bone, foot, part, hooves, 'hind leg')
         # forelegs
         y, ys = w['fore'], w['shoulder']
         b.cone('chest', at((j['shoulder'][0] - 0.13, 0.86), y=ys * 0.80), at('shoulder', y=ys * 0.88, x=-0.03), arm * 0.85 * h, arm * 0.98 * h, flat=0.6, part=part, soft=wide)
         b.cone('armR', at('shoulder', y=ys * 0.86, x=-0.03), at('elbow', y=y * 1.02, z=0.01), arm * h, arm * 0.80 * h, flat=0.68, part=part, soft=wide)
-        self._limb(b, 'foreR', 'elbow', 'wrist', y, arm * 0.72, bone * 1.35, 0.42, arm * 0.52, part, back=0.0)
-        b.cone('shinR', at('wrist', y=y, z=0.012), at('wrist', y=y, z=-0.045), bone * 1.42 * h, bone * 1.1 * h, flat=0.9, part=part, fine=2)
-        b.cone('shinR', at('wrist', y=y, z=-0.045), at('ankle', y=y), bone * 1.05 * h, bone * 1.12 * h, flat=0.88, part=part, fine=2)
-        self._foot(b, 'hoofR', 'ankle', 'toeF', y, bone, foot, part, hooves)
+        self._limb(b, 'foreR', 'elbow', 'wrist', y, arm * 0.72, bone * 1.34, 0.42, arm * 0.52, part, back=0.0, chain='foreleg')
+        b.cone('shinR', at('wrist', y=y, z=0.012), at('wrist', y=y, z=-0.045), bone * 1.34 * h, bone * 1.1 * h, flat=0.9, part=part, fine=2, chain='foreleg')
+        b.cone('shinR', at('wrist', y=y, z=-0.045), at('ankle', y=y), bone * 1.08 * h, bone * 1.08 * h, flat=0.88, part=part, fine=2, chain='foreleg')
+        self._foot(b, 'hoofR', 'ankle', 'toeF', y, bone, foot, part, hooves, 'foreleg')
 
-    def _limb(self, b, bone, start, end, y, r1, r2, share, mid, part, back):
+    def _limb(self, b, bone, start, end, y, r1, r2, share, mid, part, back, chain):
         """Muscle above, sinew below."""
         a, c = np.array(self.j[start]), np.array(self.j[end])
         m = a + (c - a) * share + (-back, 0)
-        b.cone(bone, self.at(a, y=y), self.at(m, y=y), r1 * self.h, mid * self.h, flat=0.72, part=part, fine=1.4)
-        b.cone(bone, self.at(m, y=y), self.at(c, y=y), mid * self.h, r2 * self.h, flat=0.8, part=part, fine=1.6)
+        b.cone(bone, self.at(a, y=y), self.at(m, y=y), r1 * self.h, mid * self.h, flat=0.72, part=part, fine=1.4, chain=chain)
+        b.cone(bone, self.at(m, y=y), self.at(c, y=y), mid * self.h, r2 * self.h, flat=0.8, part=part, fine=1.6, chain=chain)
 
-    def _foot(self, b, bone, start, end, y, thin, foot, part, hooves):
+    def _foot(self, b, bone, start, end, y, thin, foot, part, hooves, chain):
         a, c = np.array(self.j[start]), np.array(self.j[end])
         mid = a + (c - a) * 0.55
-        b.cone(bone, self.at(a, y=y), self.at(mid, y=y), thin * 1.2 * self.h, thin * 1.1 * self.h, part=part, fine=2)
+        b.cone(bone, self.at(a, y=y), self.at(mid, y=y), thin * 1.12 * self.h, thin * 1.1 * self.h, part=part, fine=2, chain=chain)
         top = (mid[0] - 0.004, foot * 0.95)
         b.cone(bone, self.at(top, y=y), self.at((c[0] - foot * 0.95, foot * 0.62), y=y), foot * 0.92 * self.h, foot * 1.0 * self.h, part=part if hooves is None else hooves, fine=2)
 
@@ -175,7 +175,8 @@ class Four:
         """The tail. `r`: half thickness at the root and at the end; `tuft`: (length, half thickness) of the hair at its end."""
         pts = [self.at(q) for q in self.j['tail']]
         n = len(pts)
-        line, bones = [pts[0] + np.array([0.04, 0, -0.02]) * self.h], [self.tail[0]]
+        # it begins under the skin of the rump
+        line, bones = [self.at('croup', x=-0.060, z=-0.125)], [('root', self.tail[0], 0.5)]
         for k in range(n - 1):
             line.append(pts[k])
             bones.append((self.tail[k], self.tail[max(0, k - 1)], 0.5) if k else self.tail[0])
@@ -190,9 +191,26 @@ class Four:
             b.tube(self.tail[-1], [a, a + down * long * 0.4 * self.h, a + down * long * self.h],
                    [r[1] * self.h, wide * self.h, 0.0], part=tuft_part, sides=4, wind=[0.2, 0.5, 1.0])
 
+    def stripe(self, b, line, ways, wide, part=3, bones='chest', both=False):
+        """A thin dark line in the coat: `line` points inside the body in shares of the height, `ways` the way out from each. Painted triangles are too coarse for it."""
+        from . import cloth
+        cloth.ribbon(self, b, line, ways, wide, part, bones, gap=0.007, both=both, far=False)
+
+    def shoulder_cross(self, b, low=0.80, wide=0.024, back=True, part='#4a423a'):
+        """The mark of asses: a line down the back and a short one across both shoulders, down to the angle `low` (0 up, 1 level)."""
+        j = self.j
+        x, z = j['shoulder'][0] - 0.125, 0.79
+        turns = [low * math.pi / 2 * k / 3 for k in range(4)]
+        thin = np.array([[1.0], [0.95], [0.75], [0.25]]) * wide
+        self.stripe(b, [(x + 0.004 * k, 0.03 * math.sin(a), z + 0.03 * math.cos(a)) for k, a in enumerate(turns)], [(0, math.sin(a), math.cos(a)) for a in turns], thin, part, both=True)
+        if back:
+            line = np.linspace(j['shoulder'][0] - 0.10, j['croup'][0] - 0.02, 6)
+            thin = np.array([[1.0], [0.9], [0.8], [0.7], [0.6], [0.35]]) * wide
+            self.stripe(b, [(q, 0, 0.80) for q in line], (0, 0, 1), thin, part, ['chest', 'chest', 'chest', ('chest', 'root', 0.5), 'root', 'root'])
+
     # ------------------------------------------------------------ acts
 
-    ALL = dict(stand=(10, 6400), alert=(5, 2600), walk=(12, 0), trot=(10, 0), run=(12, 0), graze=(10, 4200), drink=(8, 3000), lie=(5, 4200), chew=(8, 1900),
+    ALL = dict(stand=(10, 6400), alert=(5, 2600), walk=(12, 0), trot=(10, 0), run=(12, 0), forage=(12, 0), graze=(10, 4200), drink=(8, 3000), lie=(5, 4200), chew=(8, 1900),
                sleep=(4, 5200), shake=(16, 1200), scratch=(8, 1500), call=(10, 2800), plough=(12, 0), down=(14, 2600), up=(14, 2400), swim=(8, 0), browse=(8, 3600))
     ONCE = ('down', 'up')
 
@@ -200,7 +218,8 @@ class Four:
         """Registers acts of this build, by name."""
         for name in names.split():
             moments, ms = self.ALL[name]
-            stride = {'walk': self.ways['walk'], 'plough': self.ways['walk'] * self.ways['slow'], 'trot': self.ways['trot'], 'run': self.ways['run'], 'swim': 0.9}.get(name, 0.0)
+            stride = {'walk': self.ways['walk'], 'plough': self.ways['walk'] * self.ways['slow'], 'forage': self.ways['walk'] * self.ways['creep'], 'trot': self.ways['trot'],
+                      'run': self.ways['run'], 'swim': 0.9}.get(name, 0.0)
             how = getattr(self, 'do_' + name)
 
             def fn(p, t, how=how):
@@ -292,7 +311,7 @@ class Four:
                     bend = wrist * math.sin(math.pi * min(1.0, air / 0.80)) ** 1.2 if air < 0.80 else 0.0
             self.foot(p, foot, x, 0, z, tip * self.ways['tip'], bend)
 
-    def do_walk(self, p, t, lower=None, share=1.0):
+    def do_walk(self, p, t, lower=None, share=1.0, feeds=False):
         w = self.ways
         lower = w['walking'] if lower is None else lower
         beat = wave(t, 0.06, 2)                                 # the hips are highest over the standing leg
@@ -301,7 +320,13 @@ class Four:
         p.turn('chest', right=-w['sway'] * 1.7 * wave(t, 0.02), over=-w['sway'] * 1.6 * math.sin(math.tau * (t - 0.12)), down=-0.5 * beat)
         self.stride(p, t, gaits.even(gaits.WALK, self.ALL['walk'][0]), w['walk'] * share, w['lift'], w['wrist'])
         nod = wave(t, 0.10, 2)
-        self.carry(p, w['head'] + lower + w['nod'] * nod, 0.35 * lower + w['nod'] * 0.9 * wave(t, 0.16, 2), right=1.5 * w['sway'] * wave(t, 0.05))
+        if feeds:
+            # the mouth goes from side to side just above the grass, a bite with every step of the forefeet
+            side = math.sin(math.tau * (t - 0.05))
+            self.muzzle(p, None, 0.030 + 0.012 * nod, w['graze'] - 2 * nod, right=8 * side, y=0.060 * side)
+            p.set('jaw', down=7 * (0.5 - 0.5 * wave(t, 0.10, 4)))
+        else:
+            self.carry(p, w['head'] + lower + w['nod'] * nod, 0.35 * lower + w['nod'] * 0.9 * wave(t, 0.16, 2), right=1.5 * w['sway'] * wave(t, 0.05))
         for s in 'RL':
             p.turn('ear' + s, down=w['nod'] * 1.2 * wave(t, 0.2, 2))
         for k, bone in enumerate(self.tail):
@@ -310,6 +335,10 @@ class Four:
     def do_plough(self, p, t):
         """At the plough: short steps, the neck low under the yoke, the body leaning into it."""
         self.do_walk(p, t, lower=self.ways['walking'] + 17, share=self.ways['slow'])
+
+    def do_forage(self, p, t):
+        """Feeding as it goes: short slow steps, the head down all the while."""
+        self.do_walk(p, t, share=self.ways['creep'], feeds=True)
 
     def do_trot(self, p, t):
         w = self.ways
@@ -404,11 +433,26 @@ class Four:
             turn = math.degrees(math.atan2(way[1], way[0]))
             p.level('cannon' + s, down=-86, right=turn)
             p.level('foot' + s, down=-72, right=turn)
+        self.lay_tail(p)
+
+    def lay_tail(self, p, lifted=0.0):
+        """The tail of a beast that lies: it hangs down the rump as far as the ground, and from there lies on it, curled round the haunch to the right.
+        `lifted`: how far its end is thrown up against the flies, 0 to 1."""
+        joints = [np.array(q) for q in self.j['tail']]
+        round_ = [104.0, 84.0, 58.0, 40.0]
         for k, bone in enumerate(self.tail):
-            p.turn(bone, down=[14, 37, 36, 4][k], over=[10, 14, 8, 6][k])        # the tail lies along the thigh on the ground
+            v = (joints[k + 1] - joints[k]) * self.h
+            long = float(np.linalg.norm(v))
+            room = p.world(bone)[1][2] - 0.030 * self.h
+            down = max(-0.25, min(1.0, room / long))                                # 1: hangs straight, 0: lies flat
+            if k == len(self.tail) - 1:
+                down -= 0.75 * lifted
+            flat, a = math.sqrt(max(0.0, 1 - down * down)), math.radians(round_[min(k, 3)])
+            p.point(bone, shortest((v[0], 0.0, v[1]), (flat * math.cos(a), flat * math.sin(a), -down)))
 
     def do_lie(self, p, t):
         self.lying(p, t)
+        self.lay_tail(p, bump(t, 0.45, 0.24))
         self.carry(p, -4 + 1.5 * wave(t, 0.1), 2, right=-14 + 8 * math.sin(math.tau * t))
         self.flick(p, t)
 

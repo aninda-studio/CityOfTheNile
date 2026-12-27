@@ -21,6 +21,8 @@ WAYS = dict(walk=1.20, trot=1.95, run=3.3, gallop=gaits.ROTARY, lift=0.10, high=
             tail=10.0, ear=0.7, graze=52, drink=44, crane=0.97, prick=0.15, lie=0.50, lean=5.0, call=-20.0, gape=20.0,
             side=0.635, haunch=0.215, trail=1)                          # how far it sinks when it lies flat on its side; how high the hip is when it sits; from which of its bones the tail lies on the ground
 
+BEND = 0.36                                                            # a supple back that sits: how much of the steepness of the hips the shoulders take back
+
 
 class Paw(Four):
     ALL = Four.ALL | dict(sit=(8, 4200), dig=(8, 900), creep=(12, 0), crouch=(6, 3600), pounce=(14, 1300), howl=(10, 4200), listen=(8, 3000), curl=(4, 5200), yawn=(10, 2600), stretch=(12, 2800),
@@ -129,7 +131,13 @@ class Paw(Four):
         long = front[0] - hip[0]
         rise = math.degrees(math.asin(min(0.95, (front[1] - w['haunch'] - (front[1] - hip[1]) * 0.6) / math.hypot(long, front[1] - hip[1]))))
         p.move(z=(w['haunch'] - hip[1]) * h, x=0.10 * h)
-        p.turn('root', down=-rise * 0.92).turn('chest', down=-rise * 0.16 - 0.5 * breath)
+        arch = w.get('arch', 0.0)
+        if arch:                                                        # a supple back: drawn together and steep over the rump, flatter at the shoulders
+            rise = self._arched(arch)
+            p.move(x=-arch * h, bone='chest').turn('root', down=-rise).turn('chest', down=rise * BEND - 0.5 * breath)
+            rise *= 1 - BEND
+        else:
+            p.turn('root', down=-rise * 0.92).turn('chest', down=-rise * 0.16 - 0.5 * breath)
         self.haunches(p, -0.07, 0.2, 0.045)
         for s, q in (('R', 1), ('L', -1)):
             sx = p.world('arm' + s)[1][0] / h
@@ -141,6 +149,16 @@ class Paw(Four):
             p.turn('tail1', down=-rise * 0.4 + 8, over=5 * math.sin(math.tau * t))
         self.trail(p, 14 + 5 * math.sin(math.tau * t))
         self.flick(p, t)
+
+    def _arched(self, arch):
+        """How steep the hips must stand so that the shoulders are as high as the forelegs are long, when the chest is drawn back by `arch`."""
+        hip, waist, front = (np.array(self.j[k]) for k in ('hip', 'waist', 'shoulder'))
+        (a, c), (d, e) = waist - hip - (arch, 0), front - waist
+        for rise in range(20, 84):
+            q, r = math.radians(rise), math.radians(rise * (1 - BEND))
+            if self.ways['haunch'] + a * math.sin(q) + c * math.cos(q) + d * math.sin(r) + e * math.cos(r) >= front[1] * 1.01:
+                break
+        return rise
 
     def do_down(self, p, t):
         self._sink(p, ease(t, 0.0, 0.85))

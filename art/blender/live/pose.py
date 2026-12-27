@@ -26,6 +26,16 @@ def unit(v):
     return v / max(np.linalg.norm(v), 1e-12)
 
 
+def shortest(a, b):
+    """The smallest turning that lays the way a on the way b."""
+    a, b = unit(a), unit(b)
+    c, k = np.cross(a, b), float(a @ b)
+    if k < -0.9999:
+        raise ValueError('straight back: there is no smallest turning')
+    m = np.array([[0, -c[2], c[1]], [c[2], 0, -c[0]], [-c[1], c[0], 0]])
+    return np.eye(3) + m + m @ m / (1 + k)
+
+
 def frame(way, pole):
     """Three crossed axes: along `way`, and towards `pole` as far as that is possible."""
     u = unit(way)

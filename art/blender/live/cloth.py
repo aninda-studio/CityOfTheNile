@@ -37,7 +37,7 @@ def surface(b, starts, ways, far=0.30, layers=None):
 def _other(c):
     turn = np.array([1, -1, 1])
     flat = None if c.flat is None else (c.flat[0] * turn, c.flat[1])
-    return mesh.Cone(c.a * turn, c.b * turn, c.r1, c.r2, flat, c.bone, c.part, c.fine, c.soft)
+    return mesh.Cone(c.a * turn, c.b * turn, c.r1, c.r2, flat, c.bone, c.part, c.fine, c.soft, c.chain and c.chain + ' (left)')
 
 
 def ribbon(f, b, line, ways, wide, part, bones, gap=0.0035, wind=0.0, both=False, far=True, layers=None):

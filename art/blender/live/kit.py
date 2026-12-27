@@ -95,13 +95,13 @@ class Body:
             self.colours.append(p)
         return OWN + self.colours.index(p)
 
-    def cone(self, bone, a, b, r1, r2=None, flat=None, part=None, fine=1.0, soft=None):
+    def cone(self, bone, a, b, r1, r2=None, flat=None, part=None, fine=1.0, soft=None, chain=None):
         """Flesh from a to b, r1 thick (half) at a and r2 at b. `flat`: (axis, share), or a number: that much narrower
-        from side to side."""
+        from side to side. `chain`: a name that cones following one another end to end have in common: they join without a hump."""
         layer = self.layers[-1]
         flat = ((0, 1, 0), flat) if isinstance(flat, (int, float)) else flat
         part = layer['part'] if part is None else part
-        layer['cones'].append(mesh.Cone(a, b, r1, r1 if r2 is None else r2, flat, self.rig.number[bone], self.part(part), fine, soft))
+        layer['cones'].append(mesh.Cone(a, b, r1, r1 if r2 is None else r2, flat, self.rig.number[bone], self.part(part), fine, soft, chain))
 
     def pair(self, bone, a, b, r1, r2=None, flat=None, part=None, fine=1.0, soft=None):
         """The same on both sides, for flesh near the middle (y > 0) that must melt into its fellow."""

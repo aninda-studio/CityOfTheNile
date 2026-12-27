@@ -2,9 +2,11 @@
 """Sheep and goats of the farm, and on the same skeleton their wild kin of the desert, the ibex and the Barbary sheep.
 
 The old sheep: haired, not woolly, long-legged, with a long thin tail and hanging ears; the ram has a mane down its throat and horns that
-stand out level to both sides, twisted like a corkscrew. The goat: a short tail held up, a beard, horns that rise and bend back like a sabre or
-twist. Shoulder 0.65 m for both, body 1.1 and 1.0 m (docs/research/life/animals-kept.md, "sheep, lamb" and "goat, kid"; docs/research/visual/
-people-animals.md, "sheep-goats"). Ibex 0.75 m, Barbary sheep 0.9 m (animals-wild.md): the lives draw them larger.
+stand out level to both sides, twisted like a corkscrew. From the seventh mission on another breed stands beside it and takes its place: a long
+bushy fleece, and in the ram horns curled round the ears. The goat: a short tail held up, a beard, horns that sweep up and back in a twist, or
+plain ones like a sabre. Shoulder 0.65 m for both, body 1.1 and 1.0 m (docs/research/life/animals-kept.md, "sheep, lamb" and "goat, kid";
+docs/research/visual/people-animals.md, "sheep" and "goat"). Horns are things of their own: the lives say who wears which. Ibex 0.75 m, Barbary
+sheep 0.9 m (animals-wild.md): the lives draw them larger.
 """
 import math
 
@@ -18,19 +20,19 @@ SMALL = Four('small-stock', 0.66, joints=dict(
     hip=(-0.41, 0.80), stifle=(-0.29, 0.575), hock=(-0.52, 0.385), heel=(-0.485, 0.085), toeB=(-0.435, 0.0),
     shoulder=(0.49, 0.69), elbow=(0.385, 0.55), wrist=(0.40, 0.305), ankle=(0.392, 0.085), toeF=(0.44, 0.0),
     croup=(-0.43, 0.985), waist=(-0.05, 0.84), neck=(0.44, 0.82), nape=(0.615, 1.05), poll=(0.765, 1.255), chin=(0.80, 1.125), nose=(1.045, 1.035),
-    tail=[(-0.60, 0.925), (-0.64, 0.74), (-0.64, 0.56), (-0.63, 0.38)]),
+    tail=[(-0.560, 0.880), (-0.628, 0.74), (-0.64, 0.56), (-0.63, 0.38)]),
     wide=dict(hip=0.10, hind=0.095, shoulder=0.10, fore=0.085, ear=0.055),
     ways=dict(walk=1.12, trot=1.75, run=2.7, lift=0.10, high=0.20, nod=4.5, sway=1.8, bounce=0.05, up=10.0, walking=9.0, lie=0.48, lean=6.0, graze=30, drink=40, tail=7.0, ear=1.2,
               call=-18.0, gape=15.0))
 SMALL.module = __name__
-SMALL.acts('stand alert walk trot run graze browse drink lie chew sleep shake scratch call down up swim')
+SMALL.acts('stand alert walk trot run forage graze browse drink lie chew sleep shake scratch call down up swim')
 
 
-def _head(b, f, horns, r, twist=0.0, ring=0.0, sides=5, share=0.8):
+def _head(b, f, horns, r, twist=0.0, ring=0.0, sides=5, share=0.8, n=13):
     """Horns from the poll: `horns` [(x, y, z), …], `r` half thickness at the root; `twist`: turns of a corkscrew round that line, `ring` its width."""
     pts = [np.array(q, float) for q in horns]
     if twist:
-        fine, n = [], 13
+        fine = []
         long = [0.0]
         for a, c in zip(pts, pts[1:]):
             long.append(long[-1] + np.linalg.norm(c - a))
@@ -63,12 +65,11 @@ def goat_like(b, f, **flesh):
 
 @body(SMALL.rig, 'goat', near=640, far=170)
 def goat(b):
-    """A sabre-horned goat with its beard."""
+    """A goat with its beard."""
     f, h = SMALL, SMALL.h
     b.layers[0]['cell'] = 0.0028
     goat_like(b, f)
     f.ears(b, [(-0.015, 0.045, -0.010), (-0.030, 0.105, -0.020), (-0.030, 0.165, -0.050), (-0.015, 0.205, -0.095)], [0.018, 0.038, 0.032, 0.0], thick=0.4)
-    _head(b, f, [(0.010, 0.026, 0.030), (-0.015, 0.040, 0.130), (-0.085, 0.062, 0.225), (-0.185, 0.088, 0.285), (-0.290, 0.112, 0.290)], 0.030)
     _tail_up(b, f)
     # the beard
     a = f.at('chin', x=0.075, z=-0.045)
@@ -85,14 +86,13 @@ def sheep(b):
     f.rope(b, (0.032, 0.020), tuft=(0.14, 0.026), tuft_part=0)
 
 
-@body(SMALL.rig, 'ram', near=700, far=190)
+@body(SMALL.rig, 'ram', near=640, far=190)
 def ram(b):
-    """The ram of the old breed: level horns twisted like corkscrews, a mane down the throat."""
+    """The ram of the old breed: a mane down the throat."""
     f, h = SMALL, SMALL.h
     b.layers[0]['cell'] = 0.0028
     goat_like(b, f, chest=0.210, belly=0.204, rump=0.158, neck=(0.144, 0.090), skull=0.086, muzzle=0.054, thigh=0.116)
     f.ears(b, [(-0.005, 0.052, -0.030), (0.010, 0.095, -0.055), (0.030, 0.118, -0.115), (0.055, 0.118, -0.180)], [0.018, 0.034, 0.034, 0.0], thick=0.4)
-    _head(b, f, [(-0.010, 0.030, 0.030), (-0.020, 0.200, 0.055), (-0.020, 0.560, 0.080)], 0.034, twist=2.6, ring=0.036, sides=4, share=0.72)
     f.rope(b, (0.034, 0.022), tuft=(0.15, 0.030), tuft_part=0)
     # the mane: long hair that hangs from throat and breast
     for y in (0.0, 0.034):
@@ -100,6 +100,52 @@ def ram(b):
         rows = [[f.at(q, y=y) for q in top], [f.at((q[0] + 0.035, q[1] - 0.085 - 0.02 * k), y=y * 1.5) for k, q in enumerate(top)], [f.at((q[0] - 0.005, q[1] - 0.19 - 0.02 * k), y=y * 1.3) for k, q in enumerate(top)]]
         rows = [[r[k] for r in rows] for k in range(4)]
         b.sheet(['nape', ('nape', 'neck', 0.4), 'neck', ('neck', 'chest', 0.6)], rows, part=1, wind=0.25, both=y > 0, far=y == 0)
+
+
+@body(SMALL.rig, 'fleece', near=690, far=190)
+def fleece(b):
+    """Ewe and ram of the later breed: a long bushy coat hangs over the trunk as far as the knees, face and legs are short-haired, the tail is thin."""
+    f, h = SMALL, SMALL.h
+    b.layers[0]['cell'] = 0.0030
+    goat_like(b, f, chest=0.236, belly=0.250, rump=0.200, narrow=0.78, sag=0.030, back=-0.022, neck=(0.186, 0.128), thin=0.80, skull=0.084, muzzle=0.052, thigh=0.150, arm=0.104, wither=0.085)
+    b.paint(1, lambda p: (p[:, 2] < 0.375 * h) | ((p[:, 0] > 0.815 * h) & (p[:, 2] > 0.90 * h)))
+    f.ears(b, [(-0.010, 0.055, -0.015), (0.000, 0.108, -0.035), (0.020, 0.138, -0.095), (0.045, 0.138, -0.165)], [0.018, 0.036, 0.036, 0.0], thick=0.4, part=1)
+    f.rope(b, (0.036, 0.024), tuft=(0.16, 0.034), tuft_part=0)
+    # the locks at the lower edge of the coat, and those that hang from the throat
+    x = [0.56, 0.42, 0.28, 0.14, 0.0, -0.14, -0.28, -0.42, -0.55]
+    low = [0.52, 0.40, 0.45, 0.37, 0.43, 0.36, 0.44, 0.38, 0.50]
+    side = [0.10, 0.165, 0.185, 0.190, 0.192, 0.186, 0.172, 0.158, 0.105]
+    bones = ['chest'] * 4 + [('chest', 'root', 0.5)] + ['root'] * 4
+    b.sheet(bones, [[f.at((q, 0.62), y=y), f.at((q - 0.012, z), y=y * 0.93)] for q, z, y in zip(x, low, side)], part=0, wind=0.12, both=True, far=False)
+    top = [(0.800, 1.10), (0.735, 0.985), (0.675, 0.86), (0.610, 0.72)]
+    drop = [0.09, 0.17, 0.15, 0.20]
+    b.sheet(['nape', ('nape', 'neck', 0.4), 'neck', ('neck', 'chest', 0.6)], [[f.at(q), f.at((q[0] - 0.02, q[1] - d))] for q, d in zip(top, drop)], part=0, wind=0.2, far=False)
+
+
+# ---- horns, each a thing of its own on the skeleton of sheep and goats
+
+@body(SMALL.rig, 'horns-sabre', near=90, far=90, kind='load')
+def horns_sabre(b):
+    """Plain horns that rise and bend back like a sabre: goats up to the sixth mission."""
+    _head(b, SMALL, [(0.010, 0.026, 0.030), (-0.015, 0.040, 0.130), (-0.085, 0.062, 0.225), (-0.185, 0.088, 0.285), (-0.290, 0.112, 0.290)], 0.030)
+
+
+@body(SMALL.rig, 'horns-twist', near=150, far=150, kind='load')
+def horns_twist(b):
+    """Goats of every age: up and back in a loose twist."""
+    _head(b, SMALL, [(0.005, 0.030, 0.030), (-0.030, 0.080, 0.170), (-0.105, 0.135, 0.300), (-0.215, 0.185, 0.400)], 0.032, twist=1.4, ring=0.034, sides=4, n=10)
+
+
+@body(SMALL.rig, 'horns-level', near=170, far=170, kind='load')
+def horns_level(b):
+    """The ram of the old breed: out to both sides, almost level, twisted like a corkscrew."""
+    _head(b, SMALL, [(-0.010, 0.030, 0.030), (-0.020, 0.200, 0.055), (-0.020, 0.560, 0.080)], 0.034, twist=2.6, ring=0.036, sides=4, share=0.72, n=11)
+
+
+@body(SMALL.rig, 'horns-curled', near=130, far=130, kind='load')
+def horns_curled(b):
+    """The ram of the later breed: round the ears and forward again beneath them."""
+    _head(b, SMALL, [(0.005, 0.040, 0.030), (-0.055, 0.090, 0.050), (-0.115, 0.125, 0.000), (-0.125, 0.148, -0.085), (-0.060, 0.158, -0.145), (0.020, 0.158, -0.130), (0.060, 0.160, -0.070)], 0.042, share=0.86)
 
 
 @SMALL.rig.act('reach', moments=10, ms=3800)
@@ -165,3 +211,10 @@ COATS = {
     ],
 }
 COATS['ram'] = COATS['sheep']
+# The later breed: black, brown, yellow or white (animals-kept.md, "sheep"); face and legs, horns.
+COATS['fleece'] = [
+    dict(name='white', colours=['#c9bda6', '#a3947c', '#8b7c63', '#3a2f26'], pied=0, common=0.36, missions=[7, 8]),
+    dict(name='yellow', colours=['#b39a6d', '#8d7650', '#8b7c63', '#3a2f26'], pied=0, common=0.24, missions=[7, 8]),
+    dict(name='brown', colours=['#6d5039', '#49352a', '#7a6c56', '#2b2019'], pied=0, common=0.24, missions=[7, 8]),
+    dict(name='black', colours=['#35302b', '#221d1a', '#7a6c56', '#171310'], pied=0, common=0.16, missions=[7, 8]),
+]

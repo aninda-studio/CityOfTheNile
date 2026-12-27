@@ -154,7 +154,7 @@ def ape(b, f, tail, end, **flesh):
 def baboon(b):
     f, h = APE, APE.h
     ape(b, f, (0.040, 0.032, 0.030), 0, chest=0.222, neck=(0.180, 0.142), skull=0.112, muzzle=0.054)
-    b.cone('chest', f.at((0.36, 0.86)), f.at((0.16, 0.84)), 0.150 * h, 0.120 * h, flat=0.86)        # the thick hair on the shoulders
+    b.cone('chest', f.at((0.37, 0.885)), f.at((0.10, 0.84)), 0.165 * h, 0.120 * h, flat=0.86, soft=0.05 * h)        # high shoulders under thick hair
     b.pair('head', f.at((0.72, 1.00), y=0.050), f.at((0.76, 0.93), y=0.060), 0.092 * h, 0.076 * h, fine=1.6)
     b.paint(1, lambda p: (p[:, 0] > 0.835 * h) & (p[:, 2] > 0.70 * h) & (np.abs(p[:, 1]) < 0.075 * h))
     b.paint(1, lambda p: (p[:, 0] < -0.555 * h) & (p[:, 2] > 0.62 * h) & (p[:, 2] < 0.80 * h) & (np.abs(p[:, 1]) < 0.11 * h))
@@ -176,7 +176,7 @@ def monkey(b):
 ALWAYS = [1, 2, 3, 4, 5, 6, 7, 8]
 COATS = {
     # back, face and seat, belly and whiskers, hands and feet
-    'baboon': [dict(name='olive', colours=['#716a4b', '#2f2824', '#9a9070', '#38302a'], pied=0, common=0.6, missions=ALWAYS),
-               dict(name='olive-brown', colours=['#6b5f43', '#2f2824', '#93886a', '#38302a'], pied=0, common=0.4, missions=ALWAYS)],
-    'monkey': [dict(name='green', colours=['#7b7557', '#231f1c', '#d3c8ac', '#4a4538'], pied=0, common=1.0, missions=ALWAYS)],
+    'baboon': [dict(name='olive', colours=['#736d5b', '#2f2824', '#9b937c', '#38302a'], pied=0, common=0.6, missions=ALWAYS),
+               dict(name='olive-brown', colours=['#6d614c', '#2f2824', '#938873', '#38302a'], pied=0, common=0.4, missions=ALWAYS)],
+    'monkey': [dict(name='green', colours=['#7d785f', '#231f1c', '#d3c8ac', '#4a4538'], pied=0, common=1.0, missions=ALWAYS)],
 }

@@ -100,12 +100,12 @@ def fox(b):
 def hyena(b):
     """High in front and low behind."""
     f, h = copy.copy(DOG), DOG.h
-    f.j = DOG.j | dict(croup=(-0.42, 0.885), hip=(-0.43, 0.765))
+    f.j = DOG.j | dict(croup=(-0.42, 0.845), hip=(-0.43, 0.735))
     canine(b, f, chest=0.205, belly=0.172, rump=0.122, wither=0.075, neck=(0.168, 0.120), skull=0.102, muzzle=0.062, thigh=0.104, arm=0.080, bone=0.031, foot=0.042, jaw=0.042)
     f.ears(b, [(0.000, 0.060, 0.030), (-0.015, 0.088, 0.105), (-0.012, 0.102, 0.180), (0.000, 0.104, 0.235)], [0.038, 0.054, 0.040, 0.0], part=1, thick=0.8)
     brush(b, f, 0.086, 1)
-    crest = [(0.62, 1.165), (0.50, 1.045), (0.34, 0.985), (0.10, 0.945), (-0.16, 0.910), (-0.40, 0.880)]
-    b.sheet(['nape', ('nape', 'neck', 0.5), ('neck', 'chest', 0.5), 'chest', ('chest', 'root', 0.5), 'root'], [[f.at(c, z=-0.05), f.at((c[0] - 0.035, c[1] + k))] for c, k in zip(crest, (0.05, 0.085, 0.095, 0.080, 0.055, 0.02))],
+    crest = [(0.62, 1.165), (0.50, 1.045), (0.34, 0.985), (0.10, 0.940), (-0.16, 0.890), (-0.40, 0.845)]
+    b.sheet(['nape', ('nape', 'neck', 0.5), ('neck', 'chest', 0.5), 'chest', ('chest', 'root', 0.5), 'root'], [[f.at(c, z=-0.05), f.at((c[0] - 0.055, c[1] + k))] for c, k in zip(crest, (0.07, 0.125, 0.150, 0.120, 0.080, 0.03))],
             part=1, wind=0.2)
     b.paint(1, lambda p: (p[:, 2] > 0.40 * h) & (p[:, 0] < 0.40 * h) & (np.sin(p[:, 0] / h * 27 + 3.0 * p[:, 2] / h) > 0.62))
     b.paint(3, lambda p: (p[:, 0] > 0.92 * h) & (p[:, 2] > 0.90 * h))
@@ -134,10 +134,10 @@ COATS = {
         dict(name='tan', colours=['#ad835a', '#7a5a3e', '#d8c8aa', '#28221e'], pied=0, common=0.20, missions=ALWAYS),
     ],
     'jackal': [
-        dict(name='blackish-yellow', colours=['#94784f', '#40352a', '#c9b48e', '#1d1916'], pied=0, common=0.7, missions=ALWAYS),
-        dict(name='greyer', colours=['#8a7758', '#3a322a', '#c2b08e', '#1d1916'], pied=0, common=0.3, missions=ALWAYS),
+        dict(name='blackish-yellow', colours=['#94784f', '#5f4c35', '#c9b48e', '#1d1916'], pied=0, common=0.7, missions=ALWAYS),
+        dict(name='greyer', colours=['#8a7758', '#574836', '#c2b08e', '#1d1916'], pied=0, common=0.3, missions=ALWAYS),
     ],
-    'hyena': [dict(name='grey-striped', colours=['#8f8168', '#53473a', '#b9ab8c', '#2f2823'], pied=0, common=1.0, missions=ALWAYS)],
+    'hyena': [dict(name='grey-striped', colours=['#8f8168', '#62553f', '#b9ab8c', '#2f2823'], pied=0, common=1.0, missions=ALWAYS)],
     'fox': [
         dict(name='sandy-red', colours=['#ab6f42', '#7d4d2e', '#ddd0b8', '#2a2320'], pied=0, common=0.7, missions=ALWAYS),
         dict(name='sandy', colours=['#b0835a', '#805a3c', '#ddd0b8', '#2a2320'], pied=0, common=0.3, missions=ALWAYS),

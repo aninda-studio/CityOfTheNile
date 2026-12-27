@@ -3,6 +3,8 @@
 larger. The kept ones of the great yards wear a broad collar of rope. (docs/research/life/animals-wild.md and docs/research/life/animals-kept.md,
 "oryx, ibex, gazelle".) The ibex and the Barbary sheep stand on the skeleton of the goat.
 """
+import copy
+
 import numpy as np
 
 from . import gaits
@@ -14,12 +16,12 @@ SLIM = Four('antelope', 0.57, joints=dict(
     hip=(-0.44, 0.80), stifle=(-0.31, 0.60), hock=(-0.57, 0.41), heel=(-0.53, 0.080), toeB=(-0.475, 0.0),
     shoulder=(0.48, 0.70), elbow=(0.365, 0.575), wrist=(0.385, 0.325), ankle=(0.375, 0.080), toeF=(0.425, 0.0),
     croup=(-0.47, 0.990), waist=(-0.05, 0.86), neck=(0.43, 0.86), nape=(0.60, 1.14), poll=(0.70, 1.40), chin=(0.74, 1.29), nose=(1.02, 1.215),
-    tail=[(-0.63, 0.945), (-0.675, 0.80), (-0.68, 0.66), (-0.675, 0.52)]),
+    tail=[(-0.595, 0.895), (-0.665, 0.79), (-0.68, 0.66), (-0.675, 0.52)]),
     wide=dict(hip=0.095, hind=0.09, shoulder=0.09, fore=0.075, ear=0.055),
     ways=dict(walk=1.25, trot=2.1, run=4.2, roll=0.65, gallop=gaits.ROTARY, lift=0.12, high=0.26, nod=4.0, sway=1.5, bounce=0.085, wrist=66, up=10.0, walking=9.0, lie=0.50, lean=5.0,
               graze=34, drink=44, crane=0.975, tail=9.0, ear=1.1, call=-14.0, gape=12.0))
 SLIM.module = __name__
-SLIM.acts('stand alert walk trot run graze browse drink lie chew sleep shake scratch call down up swim')
+SLIM.acts('stand alert walk trot run forage graze browse drink lie chew sleep shake scratch call down up swim')
 
 
 def slim(b, f, **flesh):
@@ -48,7 +50,7 @@ def gazelle(b):
     slim(b, f)
     f.ears(b, [(-0.015, 0.045, -0.005), (-0.040, 0.095, 0.030), (-0.045, 0.140, 0.075), (-0.035, 0.170, 0.130)], [0.022, 0.046, 0.040, 0.0], thick=0.45)
     horns(b, f, [(0.030, 0.030, 0.040), (0.010, 0.050, 0.140), (-0.060, 0.085, 0.260), (-0.095, 0.095, 0.370), (-0.060, 0.080, 0.450)], 0.024)
-    b.tube('tail1', [f.at((-0.60, 0.945)), f.at((-0.655, 0.86)), f.at((-0.665, 0.73))], [0.020 * h, 0.026 * h, 0.0], part=3, sides=4, wind=[0, 0.2, 0.5])
+    b.tube('tail1', [f.at((-0.545, 0.900)), f.at((-0.640, 0.845)), f.at((-0.665, 0.73))], [0.020 * h, 0.026 * h, 0.0], part=3, sides=4, wind=[0, 0.2, 0.5])
     pale_belly(b, h)
     rump_patch(b, h)
     b.paint(3, lambda p: (p[:, 2] >= 0.665 * h) & (p[:, 2] < 0.715 * h) & (p[:, 0] < 0.33 * h) & (p[:, 0] > -0.30 * h) & (np.abs(p[:, 1]) > 0.05 * h))
@@ -56,12 +58,13 @@ def gazelle(b):
 
 @body(SLIM.rig, 'hartebeest', near=700, far=180)
 def hartebeest(b):
-    """Higher at the shoulder than at the rump, a very long narrow face, horns bent twice."""
-    f, h = SLIM, SLIM.h
-    slim(b, f, chest=0.206, belly=0.176, rump=0.130, back=0.012, neck=(0.118, 0.074), skull=0.078, muzzle=0.046, wither=0.075, bone=0.022, foot=0.029)
-    b.cone('chest', f.at((0.30, 0.985)), f.at((0.10, 0.955)), 0.062 * h, 0.040 * h)
+    """High at the shoulder, the back falling away to a low rump; a very long narrow face, horns bent twice."""
+    f, h = copy.copy(SLIM), SLIM.h
+    f.j = SLIM.j | dict(croup=(-0.45, 0.885), hip=(-0.44, 0.755))
+    slim(b, f, chest=0.210, belly=0.170, rump=0.124, back=-0.005, neck=(0.122, 0.072), skull=0.070, muzzle=0.042, wither=0.075, brow=0.74, bone=0.022, foot=0.029)
+    b.cone('chest', f.at((0.36, 1.005)), f.at((-0.02, 0.905)), 0.070 * h, 0.050 * h, soft=0.06 * h)
     # the long face
-    b.cone('head', f.at('nose', x=-0.05, z=0.02), f.at('nose', x=0.055, z=-0.070), 0.046 * h, 0.043 * h, flat=0.9, fine=2)
+    b.cone('head', f.at('nose', x=-0.06, z=0.025), f.at('nose', x=0.070, z=-0.090), 0.043 * h, 0.040 * h, flat=0.86, fine=2)
     f.ears(b, [(-0.010, 0.050, 0.010), (-0.035, 0.105, 0.045), (-0.040, 0.150, 0.080), (-0.030, 0.185, 0.125)], [0.020, 0.036, 0.028, 0.0], thick=0.45)
     horns(b, f, [(0.010, 0.025, 0.050), (-0.005, 0.060, 0.130), (0.060, 0.115, 0.190), (0.075, 0.125, 0.250), (-0.030, 0.110, 0.315), (-0.140, 0.100, 0.330)], 0.034, share=0.7)
     f.rope(b, (0.018, 0.012), tuft=(0.24, 0.030), tuft_part=3)

@@ -15,7 +15,7 @@ CAT = Paw('cat', 0.28, joints=dict(
     tail=[(-0.70, 0.89), (-0.92, 0.72), (-1.14, 0.60), (-1.36, 0.56)]),
     wide=dict(hip=0.12, hind=0.115, shoulder=0.115, fore=0.095, ear=0.08),
     ways=dict(walk=1.45, trot=2.1, run=3.3, roll=0.65, lift=0.09, wrist=46, nod=1.4, sway=3.0, up=8.0, walking=10.0, graze=44, drink=42, lie=0.50, side=0.62, haunch=0.24, tail=9.0, ear=0.6,
-              call=-10.0, gape=18.0, trail=0))
+              call=-10.0, gape=18.0, trail=0, arch=0.24))
 CAT.module = __name__
 CAT.acts('stand alert walk trot run graze drink lie sleep curl sit shake scratch call dig crouch pounce creep listen down up swim')
 

@@ -13,12 +13,12 @@ import numpy as np
 
 class Cone:
     """A bone's flesh: a rounded cone from a to b. `flat`: (axis, share), pressed to that share of its breadth
-    along the axis. `bone`, `part`: numbers. `fine`: how much more than others it is worth its triangles."""
+    along the axis. `bone`, `part`: numbers. `fine`: how much more than others it is worth its triangles. `chain`: the name of the row it belongs to."""
 
-    def __init__(self, a, b, r1, r2, flat, bone, part, fine, soft):
+    def __init__(self, a, b, r1, r2, flat, bone, part, fine, soft, chain=None):
         self.a, self.b, self.r1, self.r2 = np.asarray(a, float), np.asarray(b, float), float(r1), float(r2)
         self.flat = None if flat is None else (np.asarray(flat[0], float) / np.linalg.norm(flat[0]), float(flat[1]))
-        self.bone, self.part, self.fine, self.soft = bone, part, fine, soft
+        self.bone, self.part, self.fine, self.soft, self.chain = bone, part, fine, soft, chain
 
     def away(self, p):
         """Distance of the points p from the surface of this cone, below nought inside."""
@@ -39,17 +39,50 @@ def melt(old, d, soft):
     return old * (1 - h) + d * h - soft * h * (1 - h)
 
 
+class Chain:
+    """Cones that follow one another end to end, like the barrel of a trunk, the ridge of a back or a leg. Two bodies that flow into one
+    another swell where they meet; along a row that would give a hump at every link, so the links are joined hard and only the whole row flows."""
+
+    def __init__(self, links):
+        self.links, self.soft = links, links[0].soft
+        self.a = np.min([np.minimum(c.a, c.b) for c in links], 0)
+        self.b = np.max([np.maximum(c.a, c.b) for c in links], 0)
+        self.r1 = self.r2 = max(max(c.r1, c.r2) for c in links)
+        self.close = 0.10 * min(max(c.r1, c.r2) for c in links)
+
+    def away(self, p):
+        out = self.links[0].away(p)
+        for c in self.links[1:]:
+            out = melt(out, c.away(p), self.close)
+        return out
+
+
+def _rows(cones):
+    """The cones, those of one chain put together, in the order in which they were told."""
+    chains, out = {}, []
+    for c in cones:
+        if c.chain is None:
+            out.append(c)
+        elif c.chain in chains:
+            chains[c.chain].append(c)
+        else:
+            chains[c.chain] = [c]
+            out.append(chains[c.chain])
+    return [Chain(c) if isinstance(c, list) else c for c in out]
+
+
 class Layer:
     """One skin over its cones; `cuts`: [(point, way)], what lies beyond the point is taken away; `dents`: cones that are hollowed out."""
 
     def __init__(self, cones, soft, cell, cuts=(), dents=()):
         self.cones, self.soft, self.cell = cones, soft, cell
+        self.rows = _rows(cones)
         self.cuts = [(np.asarray(p, float), np.asarray(w, float) / np.linalg.norm(w)) for p, w in cuts]
         self.dents = dents
 
     def field(self, p):
         total = np.full(p.shape[:-1], 1e3)
-        for c in self.cones:
+        for c in self.rows:
             total = melt(total, c.away(p), c.soft or self.soft)
         for c in self.dents:
             total = -melt(-total, c.away(p), c.soft or self.soft)
@@ -76,7 +109,7 @@ class Layer:
         n = np.maximum(4, np.ceil((hi - lo) / cell).astype(int) + 1)
         axes = [lo[k] + np.arange(n[k]) * cell for k in range(3)]
         total = np.full(tuple(n), 1e3)
-        for signs, cones in ((1, self.cones), (-1, self.dents)):
+        for signs, cones in ((1, self.rows), (-1, self.dents)):
             for c in cones:
                 soft = c.soft or self.soft
                 reach = max(c.r1, c.r2) + soft * 1.5 + 2 * cell

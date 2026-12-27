@@ -33,11 +33,11 @@ def hippo(b):
             foot=0.096, hooves=2, jaw=0.0, wither=0.10, brow=1.0, hooks=0.0)
     b.cone('head', f.at((0.93, 0.775)), f.at((1.10, 0.72)), 0.150 * h, 0.125 * h, flat=1.05)
     # the great muzzle, wider than the brow, and the heavy lower jaw
-    b.pair('head', f.at((1.24, 0.63), y=0.095), f.at((1.36, 0.605), y=0.115), 0.108 * h, 0.102 * h, fine=1.6, soft=0.012)
+    b.pair('head', f.at((1.20, 0.635), y=0.110), f.at((1.365, 0.605), y=0.142), 0.112 * h, 0.106 * h, fine=1.6, soft=0.020)
     # bumps of eyes and nostrils, that stay above the water
     b.pair('head', f.at((1.045, 0.875), y=0.110), f.at((1.070, 0.880), y=0.110), 0.046 * h, 0.040 * h, fine=1.8, soft=0.006)
     b.pair('head', f.at((1.37, 0.715), y=0.085), f.at((1.39, 0.710), y=0.085), 0.040 * h, 0.036 * h, fine=1.8, soft=0.006)
-    f.ears(b, [(-0.030, 0.120, 0.145), (-0.045, 0.160, 0.205), (-0.035, 0.185, 0.250), (-0.020, 0.195, 0.280)], [0.034, 0.052, 0.040, 0.0], part=1, thick=0.7)
+    f.ears(b, [(-0.030, 0.118, 0.135), (-0.040, 0.142, 0.172), (-0.040, 0.158, 0.205), (-0.034, 0.165, 0.226)], [0.026, 0.044, 0.040, 0.0], part=0, thick=0.6)
     f.rope(b, (0.040, 0.020), tuft=(0.12, 0.030), tuft_part=2)
     b.paint(1, lambda p: (p[:, 2] < 0.27 * h) & (p[:, 0] < 0.42 * h) & (p[:, 0] > -0.45 * h) & (np.abs(p[:, 1]) < 0.17 * h))
     b.paint(1, lambda p: (p[:, 2] < 0.530 * h) & (p[:, 0] > 1.02 * h) & (np.abs(p[:, 1]) < 0.13 * h))          # the roof of the mouth
