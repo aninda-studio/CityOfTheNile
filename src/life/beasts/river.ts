@@ -8,7 +8,9 @@
 // From the cards and part 4 of docs/research/life/animals-wild.md. The pool, the hours and the numbers on a
 // map are drawn in to its size [guess].
 import type { Being } from '../being';
+import type { Clock } from '../clock';
 import { Company, type CompanyKind } from '../company';
+import { G } from '../land';
 import { Alarm } from '../needs';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
@@ -18,7 +20,7 @@ import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import { type Hours, nextBite, towards, within } from './common';
 import { tilesOf } from './grounds';
-import { from, inSeason, type Season, shareOf, visits } from './presence';
+import { from, inSeason, type Season, shareOf, visits, worthComing } from './presence';
 
 const FAR = 60;
 const FULL_SPEED = 40;
@@ -36,11 +38,15 @@ function inTheWater(
     name: `river-${name}`,
     sites: (town) => {
       if (shareOf(name, town.age) <= 0 || !inSeason(town.day, year)) return [];
-      const tiles = tilesOf(town, 'deep', quiet) + tilesOf(town, 'shallows', quiet);
+      // Counted by the river's bed: nobody moves in for the few weeks in which the fields are a lake.
+      const tiles = tilesOf(town, 'bed', quiet);
       if (tiles < each * 0.4) return [];
       const out: number[] = [];
       const room = Math.min(most, Math.ceil(tiles / each));
-      for (let k = 1; k <= room; k++) if (visits(town, name, name, k)) out.push(k);
+      const late = !worthComing(town.day, year);
+      for (let k = 1; k <= room; k++) {
+        if (visits(town, name, name, k) && !(late && !town.company(`river-${name}`, k))) out.push(k);
+      }
       return out;
     },
     found: make,
@@ -50,9 +56,14 @@ function inTheWater(
 /** Farther than this from the water none of them lies down, in tiles. */
 const BY_THE_WATER = 2.5;
 
+/** They keep to the river when it stands on the land: whoever settled out there would lie on dry fields in some weeks. */
+const BY_THE_BED = 1;
+/** Water in which one of them can go down and come up without being seen, in tiles. */
+const HIDES_IN = 0.2;
+
 /**
- * A company that lives in the water. They come with the river: over the edge of the map where it flows in or out,
- * never from the desert, which may be nearer; and in water that does not reach so far they come up from below.
+ * A company that lives in the water. Nobody sees them come or go: a head comes up where there was only water, and
+ * one day it goes down and does not come up again.
  */
 abstract class OfTheRiver extends Company {
   /** Where they mean to live, if they have chosen it already. */
@@ -66,25 +77,28 @@ abstract class OfTheRiver extends Company {
     const { dice } = me;
     const x = this.goal?.x ?? dice.roll() * w;
     const y = this.goal?.y ?? dice.roll() * h;
-    const wish = { reach: FAR, roam: this.goal ? 0.1 : 0.6 };
+    const wish = { reach: FAR, roam: this.goal ? 0.05 : 0.6, river: BY_THE_BED, room: me.room };
     const water =
-      town.places.near('deep', x, y, dice, wish) ?? town.places.near('shallows', x, y, dice, wish);
+      town.places.near('deep', x, y, dice, { ...wish, deep: HIDES_IN }) ??
+      town.places.near('deep', x, y, dice, wish) ??
+      town.places.near('shallows', x, y, dice, wish);
     if (!water) {
       town.putAtEdge(me, x, y);
       return;
     }
-    const at = town.edgeFrom('boat', water.x, water.y) ?? water;
-    town.putUnder(me, at.x, at.y);
+    town.putUnder(me, water.x, water.y);
     // They come one by one, each with a breath of its own; in a town that is being opened they have come long ago.
     if (me.skips === 0) town.interrupt(me, rises(dice.between(0.5, 7)));
   }
 
-  /** Out with the river, or down where no river leads out; and nobody sees it again. */
   override *depart(me: Being): Row {
     const { town } = this;
-    const out = town.edgeFrom('boat', me.x, me.y) ?? nearestWater(me, town, FAR);
-    if (out) yield go(out, 'away', { near: 0.3 });
-    yield stay('under', 1.5, 'away');
+    if (town.land.depthAt(me.x, me.y) < HIDES_IN) {
+      const wish = { reach: FAR, by: me.kind.walker, roam: 0, deep: HIDES_IN };
+      const out = town.places.near('deep', me.x, me.y, me.dice, wish) ?? nearestWater(me, town, FAR);
+      if (out) yield go(out, 'away', { near: 0.2, pace: 1.5 });
+    }
+    yield stay('under', 3, 'away');
   }
 
   /** Whoever lies where the water has gone down and away goes after it. */
@@ -139,6 +153,14 @@ const ASHORE: readonly Hours[] = [
 const LOW_WATER: readonly Season[] = [from(3, 1, 6, 24)];
 /** How close they lie to the middle of the pod, in tiles. */
 const CLOSE = 1.3;
+/** Water in which a pod lies, in tiles: on the bottom, with folded legs, heads and a low strip of the back are out. */
+const LIES_IN = 0.24;
+/** Seconds in one pool before they go to another; and how far off, in tiles. */
+const ONE_POOL: readonly [least: number, most: number] = [300, 600];
+const NEXT_POOL = 10;
+/** Tiles that they go for their grass at night, and how much faster than at leisure they trot there. */
+const TO_THE_GRASS = 6;
+const TROTS = 1.6;
 
 export class Pod extends OfTheRiver {
   place: Spot | null = null;
@@ -161,21 +183,30 @@ export class Pod extends OfTheRiver {
     const { w, h } = town.land;
     const x = this.place?.x ?? dice.roll() * w;
     const y = this.place?.y ?? dice.roll() * h;
+    const held = this.holds();
+    this.bored = town.seconds + dice.between(...ONE_POOL);
     for (const quiet of [7, 5, 3, 1]) {
       const pool = town.places.near('deep', x, y, dice, {
-        reach: FAR,
-        roam: 0.5,
+        reach: held ? NEXT_POOL : FAR,
+        roam: this.place && !held ? 0.1 : 0.5,
         quiet,
         least: this.place ? least : 0,
         by: 'swimmer',
+        deep: LIES_IN,
+        river: BY_THE_BED,
       });
       if (!pool) continue;
       this.place = pool;
       this.moves++;
-      this.bored = town.seconds + dice.between(120, 240);
       return true;
     }
     return false;
+  }
+
+  /** Hours are long in the pool, and longer on the grass, for the way there takes its time too. */
+  override haste(clock: Clock): number {
+    if (this.ashore) return 0.35;
+    return clock.between(5.8, 18.2) ? 0.7 : 1;
   }
 
   protected override get goal(): Spot | null {
@@ -201,7 +232,7 @@ export class Pod extends OfTheRiver {
   /** Whether there is still water enough in the pool. */
   private holds(): boolean {
     const { place, town } = this;
-    return place !== null && town.land.depthAt(place.x, place.y) > 0.12;
+    return place !== null && town.land.depthAt(place.x, place.y) > LIES_IN - 0.04;
   }
 
   override *live(me: Being): Row {
@@ -218,15 +249,33 @@ export class Pod extends OfTheRiver {
 
   /** A spot of its own in the pool, near the others and in none of them. */
   private spotIn(me: Being, place: Spot): { x: number; y: number } | null {
-    const { town } = this;
-    for (let k = 0; k < 10; k++) {
+    for (let k = 0; k < 14; k++) {
       const a = me.dice.roll() * Math.PI * 2;
       const r = CLOSE * Math.sqrt(me.dice.roll()) * (1 + k * 0.08);
       const x = place.x + Math.cos(a) * r * 1.3;
       const y = place.y + Math.sin(a) * r * 0.8;
-      if (town.land.depthAt(x, y) > 0.1 && !town.taken(x, y, me.room + 0.05)) return { x, y };
+      if (this.liesWell(me, x, y)) return { x, y };
     }
     return null;
+  }
+
+  private liesWell(me: Being, x: number, y: number): boolean {
+    const { town } = this;
+    return town.land.depthAt(x, y) > LIES_IN - 0.04 && !town.taken(x, y, me.room + 0.05);
+  }
+
+  /** A length or so farther on, but not away from the others. */
+  private *shifts(me: Being, place: Spot): Row {
+    const { dice } = me;
+    for (let k = 0; k < 6; k++) {
+      const a = me.heading + (dice.roll() - 0.5) * (1.2 + k);
+      const r = dice.between(0.35, 0.8);
+      const x = me.x + Math.cos(a) * r;
+      const y = me.y + Math.sin(a) * r;
+      if (Math.hypot(x - place.x, y - place.y) > CLOSE * 1.4 || !this.liesWell(me, x, y)) continue;
+      yield go({ x, y }, 'pool', { near: 0.1, pace: 0.8 });
+      return;
+    }
   }
 
   /** Back and ears, a yawn, a ring in the water; and minutes later the head comes up again. */
@@ -236,13 +285,13 @@ export class Pod extends OfTheRiver {
     const until = (): boolean => !same() || this.hides || this.answers(me);
     if (me.distanceTo(place.x, place.y) > CLOSE * 1.6) {
       const spot = this.spotIn(me, place) ?? place;
-      yield go(spot, 'pool', { near: 0.15 });
+      yield go(spot, 'pool', { near: 0.15, pace: TROTS });
     }
     const crowded = inSeason(town.day, LOW_WATER);
     while (same()) {
       const roll = dice.roll();
       if (!this.hides && this.answers(me)) yield stay('call', 2.8, 'call');
-      else if (this.hides || roll > 0.72) {
+      else if (this.hides || roll > 0.74) {
         yield stay('under', dice.between(10, 28), this.hides ? 'hide' : 'under');
         // It bellows when the head comes up, most often the bull, and most of all where many share little water.
         if (!this.hides && same() && dice.chance((me.role === 'bull' ? 0.5 : 0.1) * (crowded ? 1.7 : 1))) {
@@ -250,13 +299,10 @@ export class Pod extends OfTheRiver {
           yield stay('call', 2.8, 'call');
         }
         // Up again: two nostrils, two eyes, two ears, and a while of looking round.
-        yield stay('float', dice.between(5, 11), 'float', { until });
-      } else if (roll < 0.45) yield stay('float', dice.between(6, 20), 'float', { until });
-      else if (roll < (crowded ? 0.6 : 0.52)) yield stay('yawn', 3.4, 'yawn', { until });
-      else {
-        const spot = this.spotIn(me, place);
-        if (spot) yield go(spot, 'pool', { near: 0.1, pace: 0.6 });
-      }
+        yield stay('float', dice.between(6, 14), 'float', { until });
+      } else if (roll < 0.52) yield stay('float', dice.between(10, 30), 'float', { until });
+      else if (roll < (crowded ? 0.64 : 0.57)) yield stay('yawn', 3.4, 'yawn', { until });
+      else yield* this.shifts(me, place);
     }
   }
 
@@ -280,7 +326,7 @@ export class Pod extends OfTheRiver {
     const { dice } = me;
     yield waitFor(() => !same(), this.members.indexOf(me) * 2.5 + 1, 'float', 'float');
     if (!same()) return;
-    const wish = { reach: 14, by: 'swimmer' as const, quiet: 3, roam: 0.35, room: me.room };
+    const wish = { reach: TO_THE_GRASS, by: 'swimmer' as const, quiet: 3, roam: 0.1, room: me.room };
     const grass =
       town.places.near('grazing', place.x, place.y, dice, wish) ??
       town.places.near('stubble', place.x, place.y, dice, wish);
@@ -288,10 +334,10 @@ export class Pod extends OfTheRiver {
       yield* this.inThePool(me, place, same);
       return;
     }
-    yield go(grass, 'graze', { near: 0.3 });
+    yield go(grass, 'graze', { near: 0.3, pace: TROTS });
     while (same()) {
-      yield stay('graze', dice.between(6, 16), 'graze', { until: () => !same() });
-      const next = nextBite(me, town);
+      yield stay('graze', dice.between(8, 20), 'graze', { until: () => !same() });
+      const next = nextBite(me, town, 0.1, 0.4);
       if (next && same()) yield go(next, 'graze', { near: 0.08, pace: 0.6 });
     }
   }
@@ -357,64 +403,122 @@ const EARLY_AND_LATE: readonly Hours[] = [
   [15.8, 18.2],
 ];
 const WINTER: readonly Season[] = [from(11, 1, 3, 10)];
+/** Water in which it floats with nothing out but eyes, nostrils and some plates of the back, in tiles. */
+const DRAWS = 0.12;
+/** Tiles to either side along its own stretch of the shore, and how much faster than at leisure it swims there. */
+const STRETCH = 6;
+const CRUISES = 2;
 
 export class Crocodiles extends OfTheRiver {
   /** Each lies at its own hour: they do not come out in step. */
   protected override readonly ownHours = true;
+  /** The stretch of the shore that is theirs, some fourteen tiles of it: its middle. */
+  private beach: Spot | null = null;
 
   override muster(): void {
-    this.keep('crocodile', 'crocodile', 1 + Math.floor(scatter(this.seed, 12) * 2.6));
+    if (!this.beach) this.findBeach();
+    this.keep('crocodile', 'crocodile', this.beach ? 1 + Math.floor(scatter(this.seed, 12) * 2.6) : 0);
   }
 
-  private suns(me: Being): boolean {
-    return within(me.clock, inSeason(this.town.day, WINTER) ? NOON : EARLY_AND_LATE);
+  protected override get goal(): Spot | null {
+    return this.beach;
+  }
+
+  override think(seconds: number): void {
+    super.think(seconds);
+    const { beach, town } = this;
+    // Built over, or the water has gone from it.
+    if (beach && !town.places.fits('bank', town.land.tile(beach.x, beach.y))) this.findBeach();
+  }
+
+  /** Sand rather than grass or reeds, far from the houses and from where people go: "sand islands rather than the bank". */
+  private findBeach(): void {
+    const { town, dice } = this;
+    const { w, h } = town.land;
+    const x = this.beach?.x ?? dice.roll() * w;
+    const y = this.beach?.y ?? dice.roll() * h;
+    let best: Spot | null = null;
+    for (const quiet of [9, 6, 4]) {
+      let least = Number.POSITIVE_INFINITY;
+      const roam = this.beach ? 0.1 : 0.7;
+      const wish = { reach: FAR, by: 'swimmer' as const, roam, calm: 16, quiet, river: 2, brink: true };
+      for (let k = 0; k < 5; k++) {
+        const spot = town.places.near('bank', x, y, dice, wish);
+        if (!spot) break;
+        const ground = town.land.groundAt(spot.x, spot.y);
+        const value = Math.hypot(spot.x - x, spot.y - y) + (ground === G.Sand ? 0 : 12);
+        if (value >= least) continue;
+        least = value;
+        best = spot;
+      }
+      if (best) break;
+    }
+    this.beach = best;
+  }
+
+  private suns(clock: Clock): boolean {
+    return within(clock, inSeason(this.town.day, WINTER) ? NOON : EARLY_AND_LATE);
+  }
+
+  /** Half of all that are seen by day lie in the sun. */
+  override haste(clock: Clock): number {
+    return this.suns(clock) ? 0.4 : 1;
   }
 
   override *live(me: Being): Row {
-    const { town } = this;
+    const { town, beach } = this;
     const { dice } = me;
-    if (this.suns(me) && !town.weather.dust) {
-      const bank = town.places.near('bank', me.x, me.y, dice, {
-        reach: 24,
-        by: 'swimmer',
-        quiet: 5,
-        roam: 0.3,
-        room: me.length * 0.4,
-      });
+    if (!beach) {
+      yield stay('under', 10, 'under');
+      return;
+    }
+    const suns = (): boolean => this.suns(me.clock);
+    const by = 'swimmer' as const;
+    if (suns() && !town.weather.dust) {
+      const room = me.length * 0.4;
+      const wish = { reach: STRETCH, by, roam: 0.6, room, quiet: 3, river: 2, brink: true };
+      const bank = town.places.near('bank', beach.x, beach.y, dice, wish);
       if (bank) {
         yield* this.inTheSun(me, bank);
         return;
       }
     }
-    const water = town.places.near('deep', me.x, me.y, dice, {
-      reach: 14,
-      by: 'swimmer',
-      quiet: 3,
-      roam: 0.8,
-      least: 2,
-    });
-    if (water) yield go(water, 'swim', { near: 0.2, pace: dice.between(0.6, 1) });
+    // Mostly it does nothing. Now and then it is a few lengths farther on.
+    const strays = me.distanceTo(beach.x, beach.y) > STRETCH + 1;
+    if (strays || dice.chance(0.3) || town.land.depthAt(me.x, me.y) < DRAWS) {
+      const from = strays ? beach : me;
+      const wish = { reach: strays ? STRETCH : 3, by, roam: 0.8, deep: DRAWS, river: BY_THE_BED };
+      const water = town.places.near('deep', from.x, from.y, dice, wish);
+      if (water) yield go(water, 'swim', { near: 0.2, pace: strays ? CRUISES : dice.between(0.8, 1.2) });
+    }
     // Eyes and nostrils, and the water runs past them; or nothing at all.
-    if (dice.chance(0.7)) yield stay('float', dice.between(8, 24), 'lurk', { until: () => this.suns(me) });
-    else yield stay('under', dice.between(8, 20), 'under');
+    if (dice.chance(0.75)) yield stay('float', dice.between(30, 75), 'lurk', { until: suns });
+    else yield stay('under', dice.between(10, 24), 'under');
   }
 
   private *inTheSun(me: Being, bank: Spot): Row {
     const { dice } = me;
     // It lies along the water or with its head towards it, never with its tail in the way of its flight.
     const face = bank.face + dice.between(-1.1, 1.1);
-    yield go({ ...bank, face }, 'sun', { near: 0.1, pace: 0.9 });
-    while (this.suns(me)) {
+    yield go({ ...bank, face }, 'sun', { near: 0.1, pace: CRUISES });
+    while (this.suns(me.clock)) {
       const act = dice.chance(0.55) ? 'gape' : 'lie';
-      yield stay(act, dice.between(12, 40), 'sun', { face, until: () => !this.suns(me) });
+      yield stay(act, dice.between(12, 40), 'sun', { face, until: () => !this.suns(me.clock) });
     }
   }
 
   /** Over the edge in one glide, and it is gone. In the water it sinks backwards without a ripple. */
-  override startled(me: Being, _by: Being, alarm: number): Row | 'again' | 'calm' | null {
+  override startled(me: Being, by: Being, alarm: number): Row | 'again' | 'calm' | null {
     if (me.actName === 'under' || alarm < Alarm.Go) return 'calm';
+    if (alarm < Alarm.Flee && this.waterBetween(me, by)) return 'calm';
     if (me.sunk > 0.05) return sinks(me);
     return this.slides(me);
+  }
+
+  /** From the other bank a man may look at it as long as he likes. */
+  private waterBetween(me: Being, by: Being): boolean {
+    if (me.sunk > 0.05 || by.afloat || by.kind.set === 'boats') return false;
+    return this.town.land.depthAt((me.x + by.x) / 2, (me.y + by.y) / 2) > 0.2;
   }
 
   private *slides(me: Being): Row {
@@ -452,6 +556,8 @@ function* sinks(me: Being): Row {
 
 /** In April the turtle comes ashore to lay. */
 const LAYS: readonly Season[] = [from(4, 1, 5, 5)];
+/** Water in which only the snout is out, in tiles. */
+const SNOUT_OUT = 0.05;
 
 export class Turtle extends OfTheRiver {
   override muster(): void {
@@ -469,9 +575,14 @@ export class Turtle extends OfTheRiver {
         yield stay('lie', dice.between(6, 12), 'lay');
       }
     }
-    const next = this.near(me, dice.chance(0.6) ? 'shallows' : 'deep', 8, { roam: 0.9, room: 0 });
-    if (next) yield go(next, 'swim', { near: 0.15 });
-    yield stay(dice.chance(0.55) ? 'float' : 'under', dice.between(6, 18), 'float');
+    const next = this.near(me, dice.chance(0.6) ? 'shallows' : 'deep', 3, {
+      roam: 0.8,
+      room: 0,
+      deep: SNOUT_OUT,
+      river: BY_THE_BED,
+    });
+    if (next && dice.chance(0.35)) yield go(next, 'swim', { near: 0.15, pace: dice.between(1, 1.6) });
+    yield stay(dice.chance(0.55) ? 'float' : 'under', dice.between(18, 45), 'float');
   }
 
   override startled(me: Being, _by: Being, alarm: number): Row | 'again' | 'calm' | null {
@@ -512,11 +623,11 @@ export class Monitor extends OfTheRiver {
       yield stay('under', 40, 'den', { until: () => this.clock.between(8.6, 17.4) });
       return;
     }
-    const next = this.near(me, dice.chance(0.85) ? 'bank' : 'marsh', 9, { quiet: 2, roam: 0.6, least: 0.8 });
+    const next = this.near(me, dice.chance(0.85) ? 'bank' : 'marsh', 5, { quiet: 2, roam: 0.6, least: 0.6 });
     if (next) yield go(next, 'prowl', { near: 0.08, pace: dice.between(0.8, 1.3) });
-    if (this.clock.between(8.6, 10.6) && dice.chance(0.5)) yield stay('lie', dice.between(10, 22), 'sun');
-    else yield stay(dice.chance(0.6) ? 'sniff' : 'alert', dice.between(1.5, 5), 'sniff');
-    if (dice.chance(0.12)) yield stay('dig', dice.between(3, 7), 'dig');
+    if (this.clock.between(8.6, 11.6) && dice.chance(0.7)) yield stay('lie', dice.between(14, 32), 'sun');
+    else yield stay(dice.chance(0.6) ? 'sniff' : 'alert', dice.between(2, 6), 'sniff');
+    if (dice.chance(0.25)) yield stay('dig', dice.between(4, 10), 'dig');
   }
 
   /** Straight into the water, and across. */

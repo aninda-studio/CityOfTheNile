@@ -225,9 +225,9 @@ export class Prowler extends Company {
   private den: Spot | null = null;
   private denOf(me: Being): Spot | null {
     const { town, den, habit } = this;
-    const good = (at: Spot): boolean => Math.hypot(at.x - this.dog.x, at.y - this.dog.y) > FAR_FROM_DOGS;
-    if (den && good(den) && town.dry(den.x, den.y) && town.ways.open(me.kind.walker, den.x, den.y))
-      return den;
+    const good = (at: Spot): boolean =>
+      Math.hypot(at.x - this.dog.x, at.y - this.dog.y) > FAR_FROM_DOGS && town.dry(at.x, at.y);
+    if (den && good(den) && town.ways.open(me.kind.walker, den.x, den.y)) return den;
     this.den = null;
     for (const what of habit.den) {
       for (let k = 0; k < 4 && !this.den; k++) {
@@ -379,7 +379,8 @@ export class Prowler extends Company {
     const until = (): boolean => this.out;
     if (!this.out) {
       const form = this.denOf(me);
-      if (form && me.distanceTo(form.x, form.y) > 6) yield go(form, 'form', { near: 0.1 });
+      if (form && (me.distanceTo(form.x, form.y) > 6 || !town.dry(me.x, me.y)))
+        yield go(form, 'form', { near: 0.1 });
       yield stay('crouch', 60, 'lie', { until });
       return;
     }

@@ -200,8 +200,10 @@ export class Town implements Ground {
 
   /** Whether ground at a point is dry now and will be for some time. */
   dry(x: number, y: number): boolean {
-    const i = this.land.tile(x, y);
-    return i >= 0 && this.land.soon[i] < 0.02;
+    const { land } = this;
+    const i = land.tile(x, y);
+    // A tile that is dry as a whole may have a corner under water, for the painted edge does not follow the tiles.
+    return i >= 0 && land.soon[i] < 0.02 && land.depthAt(x, y) <= 0;
   }
 
   /** Whether somebody can walk to a point at all: not over the river, not into a walled-up yard. */
@@ -564,7 +566,7 @@ export class Town implements Ground {
       let going = 0;
       for (const me of company.members) if (me.clock === company.clock && goes(me)) going++;
       company.clock.advance(
-        dt,
+        dt * company.haste(company.clock),
         company.members.length > 0 ? Math.min(1, (2 * going) / company.members.length) : 0,
       );
     }
@@ -663,7 +665,7 @@ export class Town implements Ground {
   private live(me: Being, dt: number, seen: boolean): void {
     if (me.gone) return;
     if (!me.step && !this.next(me)) return;
-    if (me.clock !== me.company.clock) me.clock.advance(dt, goes(me) ? 1 : 0);
+    if (me.clock !== me.company.clock) me.clock.advance(dt * me.company.haste(me.clock), goes(me) ? 1 : 0);
     me.sinceLook += dt;
     if (me.sinceLook > 0.6) this.feel(me, seen);
     const step = me.step;
@@ -1379,13 +1381,16 @@ export class Town implements Ground {
   private waterComes(me: Being): boolean {
     // A goose floats: rising water is nothing to it.
     if (atHomeOnWater(me.kind) || me.kind.walker === 'boat') return false;
-    if (me.step?.do !== 'stay' || me.door || me.z > 0) return false;
-    if (me.kind.flight) return this.wetSeat(me);
-    const i = this.land.tile(me.x, me.y);
-    if (i < 0 || this.land.soon[i] < WET_SOON) return false;
+    const { step, kind } = me;
+    const stands = step?.do === 'stay' || (step?.do === 'follow' && me.speed < 0.02);
+    if (!stands || me.door || me.z > 0) return false;
+    if (kind.flight) return this.wetSeat(me);
+    const { land } = this;
+    const i = land.tile(me.x, me.y);
+    // What is still to come counts while the river rises: whoever stands at its edge in the dry months only drinks.
+    const deep = land.depthAt(me.x, me.y) > kind.wades * 1.3 + 0.01;
+    if (i < 0 || !(deep || (this.flood && land.soon[i] >= WET_SOON))) return false;
     me.calmIn = 6;
-    // Whoever stands at the water's edge in the dry months only drinks.
-    if (!this.flood && this.land.depth[i] < 0.02) return false;
     const up = this.places.near('high', me.x, me.y, me.dice, {
       reach: 24,
       by: me.kind.walker,
@@ -1393,7 +1398,12 @@ export class Town implements Ground {
       roam: 0.15,
     });
     const home = me.company.building;
-    if (!up && !home) return false;
+    if (!up && !home) {
+      if (!deep || kind.set === 'people') return false;
+      // Cut off on the last dry hand's breadth, a hare swims for it, and is not seen again this year.
+      this.dismiss(me);
+      return true;
+    }
     // Whatever it was about there is over.
     this.thinkAgain(me);
     // Without high ground in reach there is the roof of the house.

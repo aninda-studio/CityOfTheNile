@@ -242,6 +242,14 @@ const INSTEAD_AFLOAT: Readonly<Record<string, readonly string[]>> = {
   graze: ['dabble', 'float', 'swim'],
   probe: ['dabble', 'float', 'swim'],
 };
+/** What a duck does with ground under its feet in place of what it would do on the water. */
+const INSTEAD_ASHORE: Readonly<Record<string, readonly string[]>> = {
+  float: ['stand'],
+  swim: ['stand'],
+  under: ['stand'],
+  dabble: ['peck', 'stand'],
+  doze: ['sleep', 'stand'],
+};
 const TREADS: readonly string[] = ['swim', 'float'];
 const RESTS: readonly string[] = ['float', 'swim'];
 
@@ -250,11 +258,16 @@ const LIGHT = 0.4;
 export const atHomeOnWater = ({ walker, swims, draws }: Kind): boolean =>
   walker === 'swimmer' || (swims > 0 && draws < LIGHT);
 
-/** What somebody does who has no ground under the feet: the birds float and dabble, the others tread water. */
+/**
+ * What somebody does who has no ground under the feet: the birds float and dabble, the others tread water. And
+ * a water bird that has ground under them stands, sleeps and pecks on it.
+ */
 export function onWater(me: Being, act: string): string {
-  if (!me.afloat || act === 'under' || me.kind.swims <= 0) return act;
+  if (me.kind.swims <= 0) return act;
   const { body } = me;
   const has = (name: string): boolean => !body || body.acts[name] !== undefined;
+  if (!me.afloat) return (me.kind.draws < LIGHT && INSTEAD_ASHORE[act]?.find(has)) || act;
+  if (act === 'under') return act;
   if (!atHomeOnWater(me.kind)) return TREADS.find(has) ?? act;
   if (ON_THE_WATER.has(act) && has(act)) return act;
   return (INSTEAD_AFLOAT[act] ?? RESTS).find(has) ?? act;
@@ -311,12 +324,13 @@ export function floats(me: Being, land: Land): boolean {
 export function sinking(me: Being, land: Land): number {
   if (me.door) return 0;
   const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.scale;
+  const { wades, draws, folds } = me.kind;
   // Gone under the water, down into its hole, or into a crack high up in the wall.
-  if (me.actName === 'under') return height * 1.1;
+  if (me.actName === 'under') return height * Math.max(1.1, draws + 0.25);
   if (me.z > 0) return 0;
   const depth = land.depthAt(me.x, me.y);
-  if (depth <= me.kind.wades) return depth;
-  return Math.min(depth, height * me.kind.draws);
+  if (depth <= wades) return depth;
+  return Math.min(me.actName === 'float' ? depth + folds : depth, height * draws);
 }
 
 // ---------------------------------------------------------------- giving way

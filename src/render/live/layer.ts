@@ -12,7 +12,7 @@
 import { RenderTexture, Sprite, type Texture, type WebGLRenderer } from 'pixi.js';
 import type { SetName } from '../../art/live-types';
 import type { Figure, Trace, Weather } from '../../life/types';
-import { CLOUD_SIZE, makeCloud } from '../land/cloud';
+import { CLOUD_SIZE, theCloud } from '../land/cloud';
 import { Canvas, makeTexture, Program, Quads, SetOnChip, samplesFor } from './chip';
 import { type Batch, QUAD, StandingDepth } from './depth';
 import { type LiveFiles, POINT_BYTES } from './files';
@@ -133,7 +133,7 @@ export class LiveLayer {
     this.traceQuads = new Quads(gl, TRACE_ROW / 4);
     this.rows = gl.createBuffer();
     gl.activeTexture(gl.TEXTURE0);
-    this.cloud = makeTexture(gl, CLOUD_SIZE, CLOUD_SIZE, makeCloud(), {
+    this.cloud = makeTexture(gl, CLOUD_SIZE, CLOUD_SIZE, theCloud(), {
       internal: gl.RGBA8,
       format: gl.RGBA,
       type: gl.UNSIGNED_BYTE,

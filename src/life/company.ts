@@ -68,6 +68,14 @@ export abstract class Company {
   think(_seconds: number): void {}
 
   /**
+   * How fast an hour of its day goes by, 1 as usual. Less for what fills the hours of a beast and would be over in
+   * a moment: the ways between its grounds are as long as in life, so its grazing and its rest have to be longer too.
+   */
+  haste(_clock: Clock): number {
+    return 1;
+  }
+
+  /**
    * Somebody strange has come near (`Alarm.Look`, `Go`, `Flee`). A row given here is done at once, and
    * then whatever was interrupted goes on. `'again'`: it forgets what it was about, and `live` is asked anew.
    * `'calm'`: it does not mind. Null: the usual answer (it lifts its head, steps aside, runs a bit).

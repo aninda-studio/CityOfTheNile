@@ -35,6 +35,7 @@ function nextStep(me: Being, flock: Flock, least: number, most: number): { x: nu
 /** What all of them do between bites: look up, put their feathers in order, sleep through the heat. */
 function* between(me: Being, flock: Flock, same: () => boolean): Row {
   const until = (): boolean => !same();
+  yield* flock.finds(me);
   if (flock.resting) {
     yield stay(me.dice.chance(0.6) ? 'sleep' : 'preen', me.dice.between(6, 16), 'rest', { until });
     return;
@@ -77,6 +78,7 @@ function* stalk(me: Being, flock: Flock, same: () => boolean): Row {
       yield* between(me, flock, same);
       continue;
     }
+    yield* flock.finds(me);
     yield stay(dice.chance(0.7) ? 'alert' : 'stand', dice.between(6, 24), 'stalk', { until });
     for (let k = 1 + Math.floor(dice.roll() * 3); k > 0 && same(); k--) {
       const next = nextStep(me, flock, 0.07, 0.2);
@@ -133,6 +135,7 @@ function* swim(me: Being, flock: Flock, same: () => boolean): Row {
   const until = (): boolean => !same();
   const { dice } = me;
   while (same()) {
+    yield* flock.finds(me);
     if (flock.resting) {
       yield stay(dice.chance(0.5) ? 'float' : 'doze', dice.between(8, 18), 'rest', { until });
       continue;
@@ -151,6 +154,7 @@ function* dive(me: Being, flock: Flock, same: () => boolean): Row {
   const until = (): boolean => !same();
   const { dice } = me;
   while (same()) {
+    yield* flock.finds(me);
     if (!flock.resting && dice.chance(0.55)) {
       const next = nextStep(me, flock, 0.4, 1.2);
       yield stay('under', dice.between(4, 12), 'dive');

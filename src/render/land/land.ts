@@ -26,8 +26,8 @@ import { Terrain } from '../../core/types';
 import type { Block } from './blocks';
 import { Cells } from './cells';
 import { byteTexture, halfTexture, uploadBlock } from './chip';
-import { CLOUD_SIZE, makeCloud } from './cloud';
-import { type Form, formOf } from './form';
+import { CLOUD_SIZE, theCloud } from './cloud';
+import { type Form, theForm } from './form';
 import { GroundStore } from './ground-store';
 import { PICTURE, SPAN } from './grounds';
 import { LAND_FRAGMENT, LAND_VERTEX } from './land-glsl';
@@ -171,7 +171,7 @@ export class PaintedLand implements Land {
     this.fixed = options.quality;
     this.quality = options.quality ?? chosen ?? 1;
     this.grounds = new GroundStore(renderer);
-    this.cloud = byteTexture(makeCloud(), CLOUD_SIZE, CLOUD_SIZE, true);
+    this.cloud = byteTexture(theCloud(), CLOUD_SIZE, CLOUD_SIZE, true);
     this.cloud.addressMode = 'repeat';
     this.cloud.autoGenerateMipmaps = true;
     this.cloudCopies();
@@ -260,7 +260,7 @@ export class PaintedLand implements Land {
     this.dropMap();
     this.map = map;
     this.terrain = map.terrain;
-    const form = formOf(map);
+    const form = theForm(map);
     this.cells = new Cells(map.w, map.h, plotsOf(map, missionId));
     this.lines = new Lines(map);
     this.floor = new Floor(map);

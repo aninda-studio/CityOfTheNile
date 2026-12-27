@@ -99,12 +99,13 @@ def sleep(p, t):
 
 @HIPPO.rig.act('float', moments=8, ms=4800)
 def float_(p, t):
-    """Resting in the water: only back, eyes, ears and nostrils are out; the ears flick the water away."""
+    """Resting in the water: eyes, ears and nostrils are out in one line, and behind them a low island, which is the back.
+    The ears flick the water away."""
     f, h = HIPPO, HIPPO.h
-    p.move(z=0.012 * h * wave(t))
+    p.move(z=0.010 * h * wave(t))
     f.plant(p, {'footR': (0.04, 0), 'footL': (-0.06, 0), 'hoofL': (0.05, 0)})
-    p.turn('neck', down=-9 + 1.0 * wave(t, 0.1)).turn('nape', down=-7)
-    p.level('head', down=-15 + 1.2 * wave(t, 0.15), right=7 * math.sin(math.tau * t))
+    p.turn('neck', down=-14 + 1.0 * wave(t, 0.1)).turn('nape', down=-9)
+    p.level('head', down=-20 + 1.2 * wave(t, 0.15), right=7 * math.sin(math.tau * t))
     for s, q in (('R', 1), ('L', -1)):
         k = bump(t, 0.30, 0.10) + bump(t, 0.42, 0.06)
         p.turn('ear' + s, right=-q * 60 * k, over=q * 25 * k)
@@ -198,21 +199,27 @@ class Crawl(Four):
         self.wag(p, t, 4)
 
     def do_swim(self, p, t):
-        """The tail drives, the legs lie back along the body."""
+        """The tail drives, the legs lie back along the body, and the head is held up to the surface."""
         a = self.ways['sway'] * 0.45
-        p.turn('root', right=a * wave(t, 0.0)).turn('chest', right=-a * 1.2 * wave(t, 0.0))
+        p.turn('root', down=-3, right=a * wave(t, 0.0)).turn('chest', right=-a * 1.2 * wave(t, 0.0))
+        self.look_out(p, 9)
         for s, q in (('R', 1), ('L', -1)):
             p.turn('arm' + s, down=62, over=q * 10).turn('fore' + s, down=12).turn('hoof' + s, down=30)
             p.turn('thigh' + s, down=52, over=q * 8).turn('shank' + s, down=18).turn('cannon' + s, down=12).turn('foot' + s, down=26)
         self.wag(p, t + 0.35, self.ways['sway'] * 2.6, late=0.17)
 
+    def look_out(self, p, up):
+        """Eyes and nostrils in one line at the surface, whatever the trunk does below."""
+        p.turn('neck', down=-up).turn('nape', down=-up * 0.8)
+        p.level('head', down=-12)
+
     def do_float(self, p, t):
-        """Like a log: nothing stirs but the tip of the tail."""
-        p.move(z=0.02 * self.h * wave(t))
-        p.turn('chest', down=-1)
+        """Like a log that hangs a little by its tail: eyes and nostrils are out, then some plates of the back, and nothing stirs."""
+        p.move(z=0.015 * self.h * wave(t))
+        p.turn('root', down=-4.5).turn('chest', down=-1)
         for s, q in (('R', 1), ('L', -1)):
-            p.turn('arm' + s, down=30, over=q * 24).turn('thigh' + s, down=26, over=q * 22)
-        p.turn('nape', right=3 * math.sin(math.tau * t))
+            p.turn('arm' + s, down=48, over=q * 16).turn('thigh' + s, down=42, over=q * 14)
+        self.look_out(p, 8)
         self.wag(p, t, 3.5, late=0.16)
 
 

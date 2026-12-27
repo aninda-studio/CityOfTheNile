@@ -90,6 +90,8 @@ export function easeWeather(now: Weather, to: Weather, seconds: number): void {
   now.heading += turn * k;
   now.heat += (to.heat - now.heat) * k;
   now.dust += (to.dust - now.dust) * k;
+  // The last grain settles too: whoever asks whether there is dust in the air gets a plain answer.
+  if (to.dust === 0 && now.dust < 0.02) now.dust = 0;
   now.mist += (to.mist - now.mist) * k;
   now.rain += (to.rain - now.rain) * k;
   now.cloud += (to.cloud - now.cloud) * k;

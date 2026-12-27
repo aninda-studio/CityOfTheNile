@@ -234,6 +234,7 @@ class Household extends Company {
       by: 'person',
       room: 0.12,
       roam: 0.12,
+      brink: true,
     });
     let least = bank ? Math.hypot(bank.x - door.outX, bank.y - door.outY) : 45;
     let well: Building | undefined;

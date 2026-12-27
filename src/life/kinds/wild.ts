@@ -50,7 +50,9 @@ export const WILD: readonly Kind[] = [
     size: [0.88, 1.12],
     wades: 0.13,
     swims: mps(0.7),
-    draws: 0.9,
+    // Eyes, ears and nostrils stay out, and a low island of the back; on the bottom it lies with its legs folded.
+    draws: 0.94,
+    folds: 0.06,
     shy: shy(35),
   }),
   beast({
@@ -66,7 +68,8 @@ export const WILD: readonly Kind[] = [
     size: [0.36, 0.5],
     wades: 0.06,
     swims: mps(0.7),
-    draws: 0.86,
+    draws: 0.94,
+    folds: 0.025,
     shy: shy(40),
   }),
   beast({
@@ -86,7 +89,8 @@ export const WILD: readonly Kind[] = [
     size: [0.75, 1.35],
     wades: 0.03,
     swims: mps(0.5),
-    draws: 0.82,
+    // The head is held up: eyes and nostrils, a gap, some plates of the back. The tail hangs below.
+    draws: 1.03,
     scares: 0.5,
     // All but the hippo.
     awes: m(2.8),
@@ -104,7 +108,8 @@ export const WILD: readonly Kind[] = [
     size: [0.47, 0.63],
     wades: 0.02,
     swims: mps(0.35),
-    draws: 0.92,
+    // Of the whole beast one sees the snout.
+    draws: 1.22,
     shy: shy(15),
   }),
   beast({
@@ -124,7 +129,7 @@ export const WILD: readonly Kind[] = [
     size: [0.34, 0.54],
     wades: 0.02,
     swims: mps(0.7),
-    draws: 0.85,
+    draws: 0.97,
     shy: shy(12),
   }),
   // One sees it only when it leaps.

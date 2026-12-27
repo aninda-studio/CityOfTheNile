@@ -39,6 +39,8 @@ export interface Form {
   stone: Uint8Array;
   /** Half-precision: height in cubits, slope east and south (tiles up per tile), distance out into the river. */
   relief: Uint16Array;
+  /** The same distance again, in tiles, for whoever asks without the chip (edge.ts). */
+  shore: Float32Array;
 }
 
 /** One value for every tile. */
@@ -245,5 +247,15 @@ export function formOf(map: MapState): Form {
   }
   const halves = new Uint16Array(n * 4);
   packHalves(relief, halves);
-  return { w: W, h: H, kinds, stone, relief: halves };
+  return { w: W, h: H, kinds, stone, relief: halves, shore: out };
 }
+
+/** The form of a map, worked out once for the picture and for those who live in it. */
+export function theForm(map: MapState): Form {
+  const kept = known.get(map.terrain);
+  if (kept) return kept;
+  const form = formOf(map);
+  known.set(map.terrain, form);
+  return form;
+}
+const known = new WeakMap<object, Form>();

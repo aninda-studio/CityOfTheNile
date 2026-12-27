@@ -72,7 +72,9 @@ export function atTheWall(town: Town, b: Building, by: WayOf): Spot[] {
       while (back < 0.6 && town.land.groundAt(x + ox * (back + 0.12), y + oy * (back + 0.12)) !== G.Closed)
         back += 0.04;
       if (back >= 0.6) back = 0;
-      out.push({ x: x + ox * back, y: y + oy * back, face: door.face + (Math.PI / 2) * side });
+      // Along the wall, but not as if set out with a ruler.
+      const askew = (scatter(b.id, 53 + out.length, town.seed) - 0.5) * 0.7;
+      out.push({ x: x + ox * back, y: y + oy * back, face: door.face + (Math.PI / 2) * side + askew });
     }
   }
   return out;

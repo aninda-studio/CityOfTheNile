@@ -15,7 +15,7 @@ import { Feature, type GameState, type MapState, Terrain } from '../../core/type
 import { clamp, step, toHalf } from './numbers';
 
 /** Sills above this (cubits) are never reached; they are shown as this height. */
-const SILL_TOP = K.floodMax + 3;
+export const SILL_TOP = K.floodMax + 3;
 
 /** When the game stands still, the level reaches the day's own in about this many milliseconds. */
 const SETTLE_MS = 700;

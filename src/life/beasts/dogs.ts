@@ -255,6 +255,7 @@ export class Dogs extends Company {
         roam: 0.75,
         room: me.room,
         least: 1.5,
+        brink: grounds === WATER,
       });
       if (spot) return spot;
     }

@@ -71,10 +71,15 @@ export interface Kind {
   readonly size: readonly [number, number];
   /** The size of its body in the air against that on the ground: the two may be borrowed from different cousins. */
   readonly aloft: number;
-  /** Depth of water it walks through, in tiles; its speed when it swims beyond that; and how much of its height is then under water. */
+  /**
+   * Depth of water it walks through, in tiles; its speed when it swims beyond that; and how much of its height is
+   * then under water: more than 1 where it holds its head up, higher than it stands.
+   */
   readonly wades: number;
   readonly swims: number;
   readonly draws: number;
+  /** Tiles by which it lies lower than it stands when it rests on the bottom, where the water is too shallow to hide it. */
+  readonly folds: number;
   /** Distances from a person at which it lifts its head, goes away, flees. 0: it does not mind. */
   readonly shy: readonly [look: number, go: number, flee: number];
   /** How much it frightens those who are shy: 1 as a man does, 0.5 only at half the distance, 0 nobody. */
@@ -106,6 +111,7 @@ export function beast(told: Told): Kind {
     wades: 0.12,
     swims: 0,
     draws: 0.74,
+    folds: 0,
     shy: [0, 0, 0],
     scares: 0,
     awes: 99,

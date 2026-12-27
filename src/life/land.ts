@@ -7,6 +7,7 @@ import { dayOfYear } from '../core/calendar';
 import { K, QC } from '../core/constants';
 import { floodSills, riverLevel } from '../core/flood';
 import { Crop, CropStage, Feature, type GameState, type MapState, Terrain } from '../core/types';
+import { WaterEdge } from '../render/land/edge';
 
 /** Where a tree stands in its tile. */
 export const TRUNK = { x: 0.5, y: 0.88 } as const;
@@ -48,8 +49,8 @@ export const WADE = 0.2;
 const AHEAD = 45;
 /** Soil with less moisture than this is bare. */
 const GREEN = 18;
-/** Depth of the river at low water by the tiles from its bank. */
-const RIVER_DEPTH = [0, 0.1, 0.32, 0.5] as const;
+/** Depth of the river at low water by the tiles from its bank: that of the painted bed in the middle of the tile. */
+const RIVER_DEPTH = [0, 0.09, 0.26, 0.43, 0.6] as const;
 const FAR = 60;
 /** Seconds between two looks at water and crops, which change day by day; what is built is seen at once. */
 const LOOK_EVERY = 0.45;
@@ -99,6 +100,11 @@ export class Land {
   private level = 0;
   private later = 0;
   private peak = 0;
+  /** By how much the river will have fallen in some weeks, in tiles. */
+  private falls = 0;
+  /** Where the painted water ends, and the level that the picture shows: it follows that of the day. */
+  private edge: WaterEdge | null = null;
+  private shown = 0;
 
   /** Shuts tiles besides those of the map (1 for shut), or none. Give a new list whenever they change; the next look sees it. */
   close(tiles: Uint8Array | null): void {
@@ -114,6 +120,7 @@ export class Land {
     this.since += seconds;
     const { seen } = this;
     const other = this.map !== map;
+    this.shown = other ? s.flood.level : this.shown + (s.flood.level - this.shown) * Math.min(1, seconds * 3);
     const built = other || seen.rev !== map.rev;
     const atOnce = built || seen.shut !== this.shut;
     const days = Math.abs(s.day - seen.day);
@@ -164,6 +171,7 @@ export class Land {
     this.fresh = tilesOf(n);
     this.quiet = new Uint8Array(n);
     this.shore = new Uint8Array(n);
+    this.edge = new WaterEdge(map);
   }
 
   /** Distances, which change only when something is built or dug. */
@@ -181,7 +189,7 @@ export class Land {
   private bed = new Float32Array(0);
   private riverbed(i: number, fromBank: number): void {
     if (this.bed.length !== this.ground.length) this.bed = new Float32Array(this.ground.length);
-    this.bed[i] = RIVER_DEPTH[Math.min(3, fromBank)] ?? 0.5;
+    this.bed[i] = RIVER_DEPTH[Math.min(4, fromBank)] ?? 0.6;
   }
 
   /** The river now, in the days to come, and at its highest. */
@@ -190,6 +198,7 @@ export class Land {
     this.level = s.flood.level;
     this.later = Math.max(this.level, highestAhead(s, doy));
     this.peak = doy < K.fallEnd ? Math.max(this.level, s.flood.peak) : this.level;
+    this.falls = Math.max(0, this.level - lowestAhead(s, doy)) * CUBIT;
   }
 
   /** What each tile is, and its water. */
@@ -247,11 +256,15 @@ export class Land {
     return i < 0 ? G.Closed : (this.ground[i] as GroundId);
   }
 
-  /** Depth of the water at a point, smooth from tile to tile, 0 on dry ground. */
+  /** Depth of the water at a point as the picture shows it, with its scalloped edge; 0 on dry ground. */
   depthAt(x: number, y: number): number {
     const here = this.tile(x, y);
-    // Dry ground is dry up to its edge: the picture has a bank there.
-    if (here < 0 || this.depth[here] === 0) return 0;
+    // A dike stands out of the water with its crown, and that is where one walks on it.
+    if (here < 0 || this.ground[here] === G.Dike || !this.nearWater(x, y, here)) return 0;
+    const { map, edge } = this;
+    if (map && edge && map.feature[here] !== Feature.Canal) return Math.max(0, edge.depth(x, y, this.shown));
+    // In a canal the water stands between its banks.
+    if (this.depth[here] === 0) return 0;
     const fx = Math.max(0, Math.min(this.w - 1.001, x - 0.5));
     const fy = Math.max(0, Math.min(this.h - 1.001, y - 0.5));
     const i = Math.floor(fy) * this.w + Math.floor(fx);
@@ -264,20 +277,58 @@ export class Land {
     const v = fy - Math.floor(fy);
     return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
   }
+
+  /** How deep the water will still be at a point in some weeks; below 0 where it will have run off. A pool on the fields is soon gone. */
+  lasting(x: number, y: number): number {
+    return this.depthAt(x, y) - this.falls;
+  }
+
+  /** Where the painted water lies as seen from a point at its edge, as a direction; null when there is none within a tile. */
+  waterward(x: number, y: number): number | null {
+    let ax = 0;
+    let ay = 0;
+    for (const r of [0.35, 0.7, 1.05]) {
+      for (let k = 0; k < 12; k++) {
+        const cx = Math.cos((k * Math.PI) / 6);
+        const cy = Math.sin((k * Math.PI) / 6);
+        if (this.depthAt(x + cx * r, y + cy * r) <= 0) continue;
+        ax += cx / r;
+        ay += cy / r;
+      }
+    }
+    return Math.hypot(ax, ay) < 0.2 ? null : Math.atan2(ay, ax);
+  }
+
+  /** Whether there is water on the tile, or on one of the three beside the corner in which the point lies. */
+  private nearWater(x: number, y: number, here: number): boolean {
+    const { depth, w, h } = this;
+    if (depth[here] > 0) return true;
+    const tx = here % w;
+    const ty = (here - tx) / w;
+    const dx = x - tx < 0.5 ? (tx > 0 ? -1 : 0) : tx < w - 1 ? 1 : 0;
+    const dy = (y - ty < 0.5 ? (ty > 0 ? -1 : 0) : ty < h - 1 ? 1 : 0) * w;
+    return depth[here + dx] > 0 || depth[here + dy] > 0 || depth[here + dx + dy] > 0;
+  }
 }
 
-/** The highest that the river will stand within the next days, those of the new year included. */
-function highestAhead(s: GameState, doy: number): number {
+/** How the river will stand on a day of this year, or of the next. */
+function levelOn(s: GameState, day: number): number {
   const { peak, nextPeak } = s.flood;
+  return day < K.daysPerYear ? riverLevel(peak, day) : riverLevel(nextPeak || peak, day - K.daysPerYear);
+}
+
+/** The highest that it will stand within the next days. */
+function highestAhead(s: GameState, doy: number): number {
   let most: number = K.lowWater;
-  for (let k = 1; k <= 3; k++) {
-    const day = doy + (AHEAD * k) / 3;
-    most = Math.max(
-      most,
-      day < K.daysPerYear ? riverLevel(peak, day) : riverLevel(nextPeak || peak, day - K.daysPerYear),
-    );
-  }
+  for (let k = 1; k <= 3; k++) most = Math.max(most, levelOn(s, doy + (AHEAD * k) / 3));
   return most;
+}
+
+/** The lowest that it will stand within the next weeks. */
+function lowestAhead(s: GameState, doy: number): number {
+  let least = Number.POSITIVE_INFINITY;
+  for (let k = 1; k <= 4; k++) least = Math.min(least, levelOn(s, doy + (AHEAD * k) / 4));
+  return least;
 }
 
 /** Writes into `out` for each tile the steps to the nearest one that is a source (diagonals count 1.5). */

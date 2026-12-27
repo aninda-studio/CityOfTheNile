@@ -55,6 +55,8 @@ export interface WorkPlace extends Spot {
 export type What =
   /** Dry ground at the water's edge, facing the water; and the water's edge itself, to drink standing in it. */
   | 'bank'
+  /** The river's own bed, whether there is water in it or not. */
+  | 'bed'
   | 'shallows'
   | 'deep'
   | 'marsh'
@@ -99,6 +101,12 @@ export interface Wish {
   soon?: number;
   /** How far it would rather go than have one person more about the place, in tiles: for the shy. */
   calm?: number;
+  /** Only where the water is at least so deep and will be for some weeks, in tiles. */
+  deep?: number;
+  /** At most so far from the river's own bed: not where the flood stands and will be gone in some weeks. */
+  river?: number;
+  /** Of a bank, the very brink of the water, to drink, to draw or to bask there, and not only the dry ground before it. */
+  brink?: boolean;
 }
 
 const TURN = Math.PI / 2;
@@ -111,6 +119,10 @@ export const SHADE_X = 0.81;
 export const SHADE_Y = -0.53;
 /** Pictures count heights upwards by this share: docs/design/notes/pictures.md. */
 const RISE = 0.78;
+/** How far one looks past the straight line away from a wall, to both sides together: some 25 degrees to either. */
+const ASKEW = 0.9;
+/** How far from the brink one lies down who does not want to get wet, in tiles. */
+const OFF_THE_BRINK = 0.2;
 /** What is lower than this throws no shade to lie in, in tiles. */
 const SHADE_LEAST = 0.35;
 
@@ -283,6 +295,7 @@ export class Places {
   near(what: What, x: number, y: number, dice: Dice, wish: Wish): Spot | null {
     const { land } = this;
     const { reach, by, room = 0, quiet = 0, close = 99, roam = 0.4, least = 0, soon = 99, calm = 0 } = wish;
+    const { deep = 0, river = 99, brink = false } = wish;
     const home = by ? this.ways.near(by, x, y) : null;
     const cx = Math.floor(x);
     const cy = Math.floor(y);
@@ -297,6 +310,7 @@ export class Places {
           if (tx < 0 || tx >= land.w) continue;
           const i = ty * land.w + tx;
           if (land.quiet[i] < quiet || land.quiet[i] > close || land.soon[i] > soon) continue;
+          if (land.shore[i] > river) continue;
           if (!this.fits(what, i)) continue;
           const far = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
           if (far > reach || far < least) continue;
@@ -304,8 +318,9 @@ export class Places {
           if (value >= lowest) continue;
           if (calm > 0) value += calm * this.unrest(tx + 0.5, ty + 0.5);
           if (value >= lowest) continue;
-          const spot = this.spotIn(what, i, dice);
+          const spot = what === 'bank' ? this.bankIn(i, dice, brink) : this.spotIn(what, i, dice);
           if (!spot || (home && !this.ways.sameLand(home, spot.x, spot.y))) continue;
+          if (deep > 0 && land.lasting(spot.x, spot.y) < deep) continue;
           if (room > 0 && this.taken(spot.x, spot.y, room)) continue;
           lowest = value;
           best = spot;
@@ -323,6 +338,8 @@ export class Places {
     switch (what) {
       case 'bank':
         return g !== G.Closed && g !== G.Deep && g !== G.Shallow && g !== G.Rock && this.waterSide(i) >= 0;
+      case 'bed':
+        return land.shore[i] === 0;
       case 'shallows':
         return g === G.Shallow;
       case 'deep':
@@ -378,19 +395,39 @@ export class Places {
     const { w } = this.land;
     const tx = i % w;
     const ty = (i - tx) / w;
-    if (what === 'bank') {
-      const side = this.waterSide(i);
-      if (side < 0) return null;
-      const face = side * TURN;
-      const along = (dice.roll() - 0.5) * 0.7;
-      const x = tx + 0.5 + Math.cos(face) * 0.42 - Math.sin(face) * along;
-      const y = ty + 0.5 + Math.sin(face) * 0.42 + Math.cos(face) * along;
-      return { x, y, face };
-    }
     if (what === 'shade') return this.shadeIn(i, tx, ty, dice);
     const x = tx + 0.5 + (dice.roll() - 0.5) * 0.7;
     const y = ty + 0.5 + (dice.roll() - 0.5) * 0.7;
     return { x, y, face: dice.roll() * Math.PI * 2 };
+  }
+
+  /** At the very edge of the water as it is painted, which is never as straight as the tiles, and looking at it. */
+  private bankIn(i: number, dice: Dice, brink: boolean): Spot | null {
+    const { land } = this;
+    const side = this.waterSide(i);
+    if (side < 0) return null;
+    const tx = i % land.w;
+    const ty = (i - tx) / land.w;
+    const cx = Math.cos(side * TURN);
+    const cy = Math.sin(side * TURN);
+    const along = (dice.roll() - 0.5) * 0.7;
+    // Where the river is shallow its sand is dry some way into the next tile; people and beasts go there.
+    const next = land.groundAt(tx + 0.5 + cx, ty + 0.5 + cy);
+    for (let out = brink && next === G.Shallow ? 0.96 : 0.47; out > -0.45; out -= 0.07) {
+      let x = tx + 0.5 + cx * out - cy * along;
+      let y = ty + 0.5 + cy * out + cx * along;
+      if (land.depthAt(x, y) > 0) continue;
+      const face = land.waterward(x, y) ?? side * TURN;
+      // Whoever only means to lie by the water does not lie with a flank in it.
+      const back = land.depthAt(x - Math.cos(face) * OFF_THE_BRINK, y - Math.sin(face) * OFF_THE_BRINK);
+      if (!brink && back <= 0) {
+        x -= Math.cos(face) * OFF_THE_BRINK;
+        y -= Math.sin(face) * OFF_THE_BRINK;
+      }
+      return { x, y, face };
+    }
+    // Dry by the count of the tiles, but painted as water.
+    return null;
   }
 
   /** In which direction water lies against a tile, in quarter turns from the east towards the south; -1 for none. */
@@ -445,11 +482,14 @@ export class Places {
 
   private shadeIn(i: number, tx: number, ty: number, dice: Dice): Spot {
     const kind = this.shade[i];
+    // Nobody sits as if set out with a ruler.
+    const askew = (dice.roll() - 0.5) * ASKEW;
     if (kind === Shade.EastOfWall) {
       // Against the wall, looking away from it.
-      return { x: tx + 0.14 + 0.16 * dice.roll(), y: ty + 0.15 + 0.7 * dice.roll(), face: EAST };
+      return { x: tx + 0.14 + 0.16 * dice.roll(), y: ty + 0.15 + 0.7 * dice.roll(), face: EAST + askew };
     }
-    if (kind === Shade.NorthOfWall) return { x: tx + 0.15 + 0.7 * dice.roll(), y: ty + 0.86, face: NORTH };
+    if (kind === Shade.NorthOfWall)
+      return { x: tx + 0.15 + 0.7 * dice.roll(), y: ty + 0.86, face: NORTH + askew };
     const far = 0.25 + 0.3 * dice.roll();
     const side = (dice.roll() - 0.5) * 0.5;
     return {

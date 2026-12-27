@@ -203,7 +203,7 @@ export class Herd extends Company {
     const home = this.gate();
     const by = 'herd' as const;
     if (stage === 'water')
-      return town.places.near('bank', from.x, from.y, dice, { reach: 26, by, roam: 0.1 });
+      return town.places.near('bank', from.x, from.y, dice, { reach: 26, by, roam: 0.1, brink: true });
     if (stage === 'rest')
       return town.places.near('shade', from.x, from.y, dice, { reach: 12, by, roam: 0.15 }) ?? this.place;
     if (stage === 'high') {
@@ -753,6 +753,7 @@ export class Herd extends Company {
       by: 'herd',
       room: me.breadth,
       roam: 0.3,
+      brink: true,
     });
     const wait = town.spotAround(me, place.x, place.y, 2.2);
     if (!bank) {

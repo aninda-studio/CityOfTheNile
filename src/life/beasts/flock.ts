@@ -13,7 +13,7 @@ import { G, TRUNK } from '../land';
 import { Alarm } from '../needs';
 import type { Spot, What } from '../places';
 import { scatter } from '../scatter';
-import { fly, type Row, soar, stay, waitFor } from '../steps';
+import { fly, go, type Row, soar, stay, waitFor } from '../steps';
 import { OF_A_FLOCK, temperAmong, together } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
@@ -63,6 +63,10 @@ const DRIFTS = 11;
 const CALM = 14;
 /** Seconds on the wing for which a flock changes its ground when nothing presses it. */
 const IN_ONE_FLIGHT = 4;
+/** Water that wets no more than the toes, in tiles. */
+const FILM = 0.012;
+/** Water that bears a duck, in tiles: a hand deep. */
+const BEARS = 0.03;
 /** Whoever is put up again within so many seconds goes far away. */
 const AGAIN = 80;
 /** The round that a flock flies over the water or the field before it comes down: how wide, how high, how long. */
@@ -120,12 +124,14 @@ export class Flock extends Company {
       if (!habit.roost || !(this.moveOn(0, this.range * 2) || this.moveOn(0))) this.moves++;
       return;
     }
+    if (this.misplaced()) {
+      if (!this.moveOn(night ? 0 : 3, this.range) && !this.moveOn(3)) this.takeRefuge();
+      return;
+    }
     if (night) return;
     this.resting = habit.siesta === true && town.weather.heat > 0.35 && clock.between(11.5, 15);
-    if (this.misplaced()) {
-      if (!this.moveOn(3, this.range) && !this.moveOn(3)) this.takeRefuge();
-    } else if (this.resting) return;
-    else if (town.seconds > this.movedAt + this.bored) this.moveOn(5, this.range);
+    if (this.resting) return;
+    if (town.seconds > this.movedAt + this.bored) this.moveOn(5, this.range);
     else if (town.seconds > this.driftedAt + DRIFTS) this.wander();
   }
 
@@ -134,16 +140,54 @@ export class Flock extends Company {
     return Math.max(6, (this.members[0]?.kind.flight?.speed ?? 2) * IN_ONE_FLIGHT);
   }
 
-  /** The water has grown too deep where they stand, or has run away from under those who swim. */
+  /**
+   * The water has grown too deep where they stand, or has run away from under those who swim: not where one of
+   * them has strayed, who walks back by itself, but where the flock is.
+   */
   private misplaced(): boolean {
-    const { town, habit, swims } = this;
-    if (town.seconds < this.movedAt + 3) return false;
-    const deepest = Math.max(0.02, habit.deep * 1.3);
-    return this.members.some((m) => {
-      if (m.air || m.z > 0) return false;
-      const depth = town.land.depthAt(m.x, m.y);
-      return swims ? depth < 0.005 : depth > deepest && !this.floats;
-    });
+    const { town, place } = this;
+    if (town.seconds < this.movedAt + 3 || !place || this.inTrees) return false;
+    if (this.lost(place.x, place.y)) return true;
+    let down = 0;
+    let lost = 0;
+    for (const m of this.members) {
+      if (m.air || m.z > 0) continue;
+      down++;
+      if (this.lost(m.x, m.y)) lost++;
+    }
+    return lost > down / 2;
+  }
+
+  /** Whether one of them has the wrong ground at a point: a duck none that is wet, a plover water up to its breast. */
+  private lost(x: number, y: number): boolean {
+    const depth = this.town.land.depthAt(x, y);
+    if (this.swims) return depth < BEARS / 3;
+    return !this.floats && depth > Math.max(FILM, this.habit.deep * 1.3);
+  }
+
+  /** Back to the water on foot, if it has run away from under a duck; and out of it, if it has risen about a plover. */
+  *finds(me: Being): Row {
+    const footing = this.lost(me.x, me.y) ? this.footing(me) : null;
+    if (!footing) return;
+    // Whoever cannot swim does not wade through what is too deep for it: a few strokes, and it is out.
+    if (this.swims || this.floats) yield go(footing, 'pool', { near: 0.06 });
+    else yield fly({ ...footing, z: 0 }, 'fly');
+  }
+
+  /** The nearest point that will do, towards the others. */
+  private footing(me: Being): { x: number; y: number } | null {
+    const { place } = this;
+    if (!place) return null;
+    const home = Math.atan2(place.y - me.y, place.x - me.x);
+    for (const r of [0.2, 0.4, 0.7, 1.1, 1.6]) {
+      for (let k = 0; k < 9; k++) {
+        const a = home + (k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * 0.7;
+        const x = me.x + Math.cos(a) * r;
+        const y = me.y + Math.sin(a) * r;
+        if (this.stands(x, y) && !this.town.taken(x, y, me.room)) return { x, y };
+      }
+    }
+    return place;
   }
 
   /** Their own ground is under water everywhere: any that is dry will do. */
@@ -213,17 +257,23 @@ export class Flock extends Company {
       least: this.place ? least : 0,
       soon: this.floats ? undefined : Math.max(0.03, habit.deep),
       calm: habit.quiet > 1 ? CALM : 0,
+      deep: this.swims && !(night && habit.roost) ? BEARS : 0,
+      brink: !night,
     };
     for (const ground of list) {
       let best: Spot | null = null;
       let most = Number.NEGATIVE_INFINITY;
-      for (let k = from ? 5 : 1; k > 0; k--) {
+      for (let k = from ? 5 : 3; k > 0; k--) {
         const spot = groundNear(town, ground, x, y, dice, wish);
         if (!spot) break;
+        // Shallow by the count of the tiles, but not where the painted water is.
+        const good = night && habit.roost ? this.sleepsAt(spot.x, spot.y) : this.stands(spot.x, spot.y);
+        if (this.members.length > 0 && !good) continue;
         const value = from ? from.distanceTo(spot.x, spot.y) - Math.hypot(spot.x - x, spot.y - y) * 0.4 : 0;
         if (value <= most) continue;
         most = value;
         best = spot;
+        if (!from) break;
       }
       if (!best) continue;
       this.flyTo(best);
@@ -298,7 +348,10 @@ export class Flock extends Company {
       yield fly(this.roosting && habit.roost ? this.perch(me, spot) : spot, this.roosting ? 'roost' : 'fly');
     }
     if (this.roosting) {
-      while (same()) yield stay('sleep', me.dice.between(10, 25), 'roost', { until: () => !same() });
+      while (same()) {
+        if (me.z === 0) yield* this.finds(me);
+        yield stay('sleep', me.dice.between(10, 25), 'roost', { until: () => !same() });
+      }
       return;
     }
     yield* this.feed(me, same);
@@ -341,7 +394,7 @@ export class Flock extends Company {
     const kind = this.members[0]?.kind;
     if (!kind || !town.ways.open(kind.walker, x, y)) return false;
     const depth = town.land.depthAt(x, y);
-    return this.swims ? depth > 0.015 : depth <= habit.deep;
+    return this.swims ? depth > BEARS : depth <= habit.deep;
   }
 
   /**
@@ -381,7 +434,7 @@ export class Flock extends Company {
   private sleepsAt(x: number, y: number): boolean {
     const { land } = this.town;
     if (land.groundAt(x, y) === G.Closed) return false;
-    return this.floats || this.inTrees || land.depthAt(x, y) <= Math.max(0.02, this.habit.deep);
+    return this.floats || this.inTrees || land.depthAt(x, y) <= Math.max(FILM, this.habit.deep);
   }
 
   /** The nearest steps aside, and the others drift after it; from one who is very near one goes up, and all go up. */

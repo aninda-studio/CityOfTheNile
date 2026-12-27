@@ -69,6 +69,13 @@ function addLayer(out: Float32Array, waves: number, seed: number, size: number):
   }
 }
 
+/** The one picture that all share. Read only. */
+export const theCloud = (): Uint8Array => {
+  kept ??= makeCloud();
+  return kept;
+};
+let kept: Uint8Array | null = null;
+
 /**
  * The picture, four bytes a point: height, its slope east, its slope south, and a second height that has
  * nothing to do with the first. Heights have their mean at half and spread over most of the range.
