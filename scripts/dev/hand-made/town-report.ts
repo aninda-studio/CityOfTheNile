@@ -61,6 +61,8 @@ export function faults(v: Verdict): string[] {
 const share = (part: number, whole: number): string =>
   whole ? `${Math.round((100 * part) / whole)} %` : 'none';
 
+const tiles = (width: number): string => `${width} ${width === 1 ? 'tile' : 'tiles'}`;
+
 /** What is said of a town's gaps. */
 function gapsOf(t: Town): string {
   if (PLANNED.has(t.mission)) return 'laid out by the state, not judged';
@@ -127,7 +129,7 @@ export function report(towns: readonly Town[]): string {
           `${t.touching}`,
           `${t.gaps.length}`,
           `${t.filled}`,
-          t.gaps.length ? `${width} ${width === 1 ? 'tile' : 'tiles'}, ${share(times, t.gaps.length)}` : '-',
+          t.gaps.length ? `${tiles(width)}, ${share(times, t.gaps.length)}` : '-',
           t.gaps.length ? spread(t.gaps).toFixed(2) : '-',
           gapsOf(t),
         ];
@@ -135,7 +137,7 @@ export function report(towns: readonly Town[]): string {
     ]),
     ...(v.gaps.length
       ? [
-          `The towns that grew, together: ${v.gaps.length} gaps, ${share(commonest(v.gaps).times, v.gaps.length)} of them ${commonest(v.gaps).width} tiles wide, spread ${spread(v.gaps).toFixed(2)}${v.tooEven ? ': TOO EVEN' : ''}.`,
+          `The towns that grew, together: ${v.gaps.length} gaps, ${share(commonest(v.gaps).times, v.gaps.length)} of them ${tiles(commonest(v.gaps).width)} wide, spread ${spread(v.gaps).toFixed(2)}${v.tooEven ? ': TOO EVEN' : ''}.`,
         ]
       : []),
     `The spread is 0 when all gaps are alike. It must be at least ${UNEVEN_FROM.toFixed(2)}.`,
