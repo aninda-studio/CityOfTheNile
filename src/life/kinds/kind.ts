@@ -94,6 +94,8 @@ export interface Kind {
   readonly draws: number;
   /** Tiles by which it lies lower than it stands when it rests on the bottom, where the water is too shallow to hide it. */
   readonly folds: number;
+  /** How much it stirs the water it moves in: 1 as others do; below that it goes under and comes up without a ring. */
+  readonly stirs: number;
   /** Distances from a person at which it lifts its head, goes away, flees. 0: it does not mind. */
   readonly shy: readonly [look: number, go: number, flee: number];
   /** Whether it never gets used to people, however many have gone by and done nothing. */
@@ -136,6 +138,7 @@ export function beast(told: Told): Kind {
     swims: 0,
     draws: 0.74,
     folds: 0,
+    stirs: 1,
     shy: [0, 0, 0],
     wary: false,
     scares: 0,

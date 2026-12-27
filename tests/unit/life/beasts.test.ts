@@ -13,7 +13,7 @@ import type { Being } from '../../../src/life/being';
 import type { CompanyKind } from '../../../src/life/company';
 import { G } from '../../../src/life/land';
 import { Alarm } from '../../../src/life/needs';
-import { watch } from './one-company';
+import { type Watched, watch } from './one-company';
 import { lifeOf } from './towns';
 import { watch as watchTown } from './watch';
 
@@ -23,6 +23,21 @@ const band = (kind: string): CompanyKind =>
 const prowler = (kind: string): CompanyKind =>
   PROWLERS.find((k) => k.name === `prowl-${kind}`) as CompanyKind;
 const JANUARY = 200;
+
+/** Counts the rings as wide as the beast is long: the water that closes over one of them, or opens again. */
+function ringsOfItsSize(w: Watched): { look(): void; seen(): number } {
+  let n = 0;
+  return {
+    look: () => {
+      const { traces, traceCount } = w.life;
+      for (let k = 0; k < traceCount; k++) {
+        const { kind, size } = traces[k];
+        if (kind === 'ring' && w.beasts.some((me) => size === me.length)) n++;
+      }
+    },
+    seen: () => n,
+  };
+}
 
 describe('a pod of hippos', () => {
   it('lies in the water by day, close together and in nobody', () => {
@@ -45,8 +60,11 @@ describe('a pod of hippos', () => {
     expect(w.beasts.every((me) => me.actName === 'under')).toBe(true);
     // Only the man is still to be seen.
     expect(w.life.count).toBe(1);
-    w.pass(26);
+    const rings = ringsOfItsSize(w);
+    w.pass(26, rings.look);
     expect(w.beasts.some((me) => me.actName !== 'under')).toBe(true);
+    // The water shows where one of them has come up.
+    expect(rings.seen()).toBeGreaterThan(0);
   });
 
   it('grazes on land at dusk', () => {
@@ -79,9 +97,13 @@ describe('a crocodile', () => {
     w.at(11, 60);
     const me = w.beasts.find((m) => m.step?.why === 'sun' && m.step.do === 'stay') as Being;
     w.life.town.frighten(me, w.man, Alarm.Flee);
-    w.pass(6);
+    const rings = ringsOfItsSize(w);
+    w.pass(6, rings.look);
     expect(me.actName).toBe('under');
     expect(w.life.town.land.depthAt(me.x, me.y)).toBeGreaterThan(0);
+    // "It sinks backwards without a ripple", and comes up as quietly.
+    w.pass(60, rings.look);
+    expect(rings.seen()).toBe(0);
   });
 });
 

@@ -91,6 +91,8 @@ export const WILD: readonly Kind[] = [
     swims: mps(0.5),
     // The head is held up: eyes and nostrils, a gap, some plates of the back. The tail hangs below.
     draws: 1.03,
+    // "In the water it sinks backwards without a ripple."
+    stirs: 0.4,
     scares: 0.5,
     // All but the hippo.
     awes: m(2.8),

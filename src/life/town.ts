@@ -727,7 +727,8 @@ export class Town implements Ground {
 
   /** The water closes over somebody who goes under, and opens again. */
   private ringRound(me: Being): void {
-    if (this.land.depthAt(me.x, me.y) > 0) this.traces.add('ring', me.x, me.y, me.length, me.heading, 0.8);
+    if (me.kind.stirs < 1 || this.land.depthAt(me.x, me.y) <= 0) return;
+    this.traces.add('ring', me.x, me.y, me.length, me.heading, 0.8);
   }
 
   /** Begins the next step. False when there is none because they are gone. */

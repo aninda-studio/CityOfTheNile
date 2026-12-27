@@ -137,6 +137,7 @@ layout(location = 2) in vec4 iHow;   // kind, heading, age, strength
 ${VIEW}
 out vec2 vAt;
 out vec2 vWorld;
+out vec2 vOver;
 flat out vec4 vHow;
 flat out float vSize;
 void main() {
@@ -148,6 +149,7 @@ void main() {
   vHow = iHow;
   vSize = iAt.w;
   vec2 at = iAt.xy + off;
+  vOver = at;
   gl_Position = onScreen(seen(vec3(at, iAt.z)), at.y + .02);
 }`;
 
@@ -157,6 +159,7 @@ export const TRACE = { ring: 0, wake: 1, splash: 2, dust: 3, print: 4, mark: 5 }
 export const TRACE_FRAGMENT = `${HEAD}
 in vec2 vAt;      // tiles from the middle, x along the heading
 in vec2 vWorld;   // the same, x east and y south
+in vec2 vOver;    // the place on the map
 flat in vec4 vHow;
 flat in float vSize;
 uniform sampler2D uCloud;
@@ -165,6 +168,7 @@ out vec4 colour;
 const vec3 SKYLIT = vec3(.86, .88, .84);   // the sky on the far side of a ripple
 const vec3 DEEP = vec3(.20, .16, .10);     // the brown water on the near side
 const vec3 EARTH = vec3(.80, .69, .52);
+const vec2 LIGHT = vec2(${f(SUN[0] / LEVEL)}, ${f(SUN[1] / LEVEL)});   // the way to the sun, over the ground
 
 float hill(float d, float w) { return exp(-(d * d) / (w * w)); }
 vec4 over(vec4 above, vec4 below) { return above + below * (1. - above.a); }
@@ -175,6 +179,23 @@ vec4 ripple(float height, float sunward, float strength) {
   float lit = height * (.55 + .45 * sunward);
   float dark = height * (.55 - .45 * sunward);
   return over(paint(SKYLIT, lit * strength), paint(DEEP, dark * strength * .8));
+}
+
+// How steep a wave is, from the middle outwards: it falls on the far side of its crest and rises on the near one.
+float steep(float d, float w) { return -2. * d / w * hill(d, w); }
+
+// Rings on the water. Of each wave the slope towards the light shines and the other is dark, so that in the west the
+// light lies on the outside of a ring and in the east on its inside. The wind's own waves break it in places.
+vec4 rings(float r, float age, float point, vec2 out_, float strength) {
+  float w = max(.055 + .06 * age, point);
+  vec4 chop = texture(uCloud, vOver * .62);
+  r += (chop.r - .5) * (.05 + .09 * age);
+  float slope = steep(r - (.1 + .9 * age), w) + .55 * steep(r - (.05 + .68 * age), w * 1.1);
+  float torn = smoothstep(.3, .62, chop.a);
+  float facing = -slope * dot(out_, LIGHT) * torn;
+  // A ring no wider than a few points has no two sides: it is a glint.
+  float glint = smoothstep(.12, .35, point) * hill(r - (.1 + .9 * age), w) * .45;
+  return over(paint(SKYLIT, (max(facing, 0.) + glint) * strength), paint(DEEP, max(-facing, 0.) * strength * .8));
 }
 
 void main() {
@@ -189,10 +210,7 @@ void main() {
   float sunward = dot(out_, normalize(vec2(${f(SUN[0])}, ${f(SUN[1])})));
   float fade = (1. - age) * (1. - age);
   if (kind == ${TRACE.ring}) {
-    float w = max(.05 + .05 * age, point);
-    float at = .12 + .88 * age;
-    float h = hill(r - at, w) + .55 * hill(r - at * .62, w * .9);
-    colour = ripple(h, sunward, strength * fade * .55);
+    colour = rings(r, age, point, out_, strength * fade * .8);
   } else if (kind == ${TRACE.wake}) {
     // The arms run out and back from the bow at 19.5 degrees; each trace is the short piece of both that was made here.
     vec2 p = vAt / reach;
@@ -204,20 +222,18 @@ void main() {
     float grain = texture(uCloud, vWorld * .9 + strength).a;
     colour = over(paint(SKYLIT, churned * grain * strength * .7), ripple(h, sunward * p.y / (side + .06), strength * fade * .55));
   } else if (kind == ${TRACE.splash}) {
-    // Drops thrown out and up, each falling back at its own time, over a ring that runs outwards.
-    float drops = 0.;
-    for (int k = 0; k < 9; k++) {
-      float own = fract(sin(float(k) * 12.9 + vHow.y * 7.7) * 437.5);
-      float a = float(k) * .698 + own * .9;
-      float far = age * (.35 + .75 * own);
-      float high = (.5 + .8 * own) * age * (1. - age) * 2.2;
-      vec2 at = vec2(cos(a), sin(a)) * far - vec2(0., high * .55);
-      drops += hill(length(vWorld / reach - at), max(.018 + .035 * own, point * .8)) * (1. - smoothstep(.55 + .4 * own, .6 + .4 * own, age));
-    }
-    float grain = texture(uCloud, vWorld * 1.3 + vHow.y).a;
-    float foam = hill(r, .22 + .45 * age) * (1. - smoothstep(.1, .6, age)) * smoothstep(.3, .7, grain);
-    colour = over(paint(vec3(.93, .94, .92), (drops * .6 + foam * .6) * strength),
-                  ripple(hill(r - .15 - .8 * age, .09), sunward, strength * fade * .6));
+    // Water torn up where the body goes in, and spray that flies apart and falls back bit by bit, over a ring.
+    vec2 from = (vOver - vWorld).yx * .37 + vHow.y;
+    float ragged = texture(uCloud, vWorld / reach * .11 + from).r - .5;
+    float wide = .24 + .6 * sqrt(age);
+    vec2 thrown = (vWorld / reach + vec2(0., age * (1. - age) * .5)) / wide;
+    float grain = texture(uCloud, thrown * .17 + from).a * .45 + texture(uCloud, thrown * .83 - from).a * .55;
+    float gone = mix(.5, .74, age);
+    float spray = smoothstep(gone, gone + .1, grain) * (1. - smoothstep(.5, 1., length(thrown) + ragged * 1.2));
+    spray *= 1. - smoothstep(.3, .8, age);
+    float torn = (1. - smoothstep(.1, .34, r + ragged * .5 - .1 * age)) * (1. - smoothstep(.05, .55, age));
+    colour = over(paint(vec3(.90, .91, .88), max(spray, torn * smoothstep(.3, .62, grain + .1)) * strength * .75),
+                  rings(r, age, point, out_, strength * fade * .7));
   } else if (kind == ${TRACE.dust}) {
     float grain = texture(uCloud, vWorld * .55 + vHow.y).r * 1.1 + texture(uCloud, vWorld * 1.7 - vHow.y).a * .5;
     float wide = .35 + .65 * sqrt(age);

@@ -9,8 +9,11 @@ import type { Trace, TraceKind } from './types';
 import type { Ground } from './walk';
 
 const MOST = 160;
-/** Seconds that a mark of each sort lasts. */
-const LASTS: Readonly<Record<TraceKind, number>> = { ring: 1.6, wake: 5, splash: 0.9, dust: 2.4, print: 14 };
+/** Seconds that a mark of each sort lasts; a ring as long as it takes to run out to its size. */
+const LASTS: Readonly<Record<TraceKind, number>> = { ring: 1.2, wake: 5, splash: 0.9, dust: 2.4, print: 14 };
+/** Tiles a second at which a ring runs over the water, as small waves do (0.6 m/s), and the longest that one is seen. */
+const RUNS = 0.13;
+const LONGEST = 6;
 /** Ground covered between two marks, in tiles. */
 const EVERY: Readonly<Record<TraceKind, number>> = {
   ring: 0.12,
@@ -55,7 +58,7 @@ export class Traces {
     t.size = size;
     t.heading = heading;
     t.strength = strength;
-    t.lasts = LASTS[kind];
+    t.lasts = kind === 'ring' ? Math.min(LONGEST, Math.max(LASTS.ring, size / RUNS)) : LASTS[kind];
     t.age = -later / t.lasts;
   }
 
@@ -92,7 +95,13 @@ export class Traces {
             ? 0.03
             : 0.1 + me.breadth;
     const strength =
-      kind === 'dust' ? Math.min(1, me.speed) : kind === 'wake' ? Math.min(1, me.speed * 4) : 0.6;
+      kind === 'dust'
+        ? Math.min(1, me.speed)
+        : kind === 'wake'
+          ? Math.min(1, me.speed * 4)
+          : kind === 'ring'
+            ? Math.min(0.6, 0.15 + me.speed * 3) * me.kind.stirs
+            : 0.6;
     const back = kind === 'print' ? 0 : me.length * 0.45;
     const x = me.x - Math.cos(me.heading) * back;
     const y = me.y - Math.sin(me.heading) * back;
