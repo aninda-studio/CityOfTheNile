@@ -1,6 +1,6 @@
 # The Nile: geography, hydrology, the flood and farming year
 
-*Egypt research for Civilization of the Nile, document 1 of 8. Compiled on 23 December 2026. First draft of 23 December 2026, fact-checked on 24 December 2026 (see "Verification log" at the end). Numbers in square brackets refer to "Sources", opened for this document; letters refer to "Standard references", which are known here only at second hand. The lines that were first marked as unchecked were all settled on 27 December 2026: each one is now backed by a numbered source, corrected, or marked "(uncertain: reason)", which means that no source we could open settles it. The statements that rested only on Wikipedia were settled in the same way on that day. Ancient dates are approximate.*
+*Egypt research for Civilization of the Nile, document 1 of 8. Compiled on 23 December 2026. First draft of 23 December 2026, fact-checked on 24 December 2026 (see "Verification log" at the end). Numbers in square brackets refer to "Sources", opened for this document; letters refer to "Standard references", which are known here only at second hand. The lines that were first marked as unchecked were all settled on 27 December 2026: each one is now backed by a numbered source, corrected, or marked "(uncertain: reason)", which means that no source we could open settles it. The statements that rested only on Wikipedia were settled in the same way on that day, and a second agent then compared the changes with the sources. Ancient dates are approximate.*
 
 ## Summary
 
@@ -27,11 +27,11 @@ All conversions to metres, hectares and kilograms are ours.
 
 The Nile drains about 3.1 million km², a tenth of Africa, and is over 6,800 km long, both by the estimate of the Food and Agriculture Organization of the United Nations [26]. Its water comes from two distant regions with different rhythms.
 
-| Branch | Rises in | Behaviour | Share of the water [2] |
+| Branch | Rises in | Behaviour | Share of the year's water (our arithmetic from the mean flows of 1912 to 1982 in [26]; a survey of 2017 has other figures [37]) |
 |---|---|---|---|
-| White Nile | Equatorial lakes; crosses the Sudd swamps, where about half its water evaporates | Steady all year | About 32% of the year's flow and 10% of the flood, but about 80% in April and May |
-| Blue Nile | Ethiopian Highlands; joins at Khartoum | Floods from July to October | About 54% of the year's flow, 70% of the flood |
-| Atbara | Ethiopian Highlands; joins about 320 km north of Khartoum | Can run dry in winter and spring | About 14% of the year's flow, 20% of the flood |
+| White Nile | Equatorial lakes; crosses the Sudd swamps, where more than half of the water is lost [26] | Steady; at low water it brought about two thirds of what flowed past Khartoum (our arithmetic from an old reckoning in [35]) | About 33% (28% [37]) |
+| Blue Nile | Ethiopian Highlands; joins at Khartoum [26] | In flood from June to October [35] | About 55% (59% [37]) |
+| Atbara | Ethiopian Highlands [26]; joins about 320 km below Khartoum [64] | Dry in summer, a large river in flood [35] | About 12% (13% [37]) |
 
 **Why the flood comes in summer.** In the northern summer the tropical rain belt moves north and the monsoon breaks over Ethiopia. The Blue Nile and Atbara swell and carry down eroded highland soil: over 95% of the load that used to reach Aswan, about 120 million tonnes a year, came from these two rivers [63]. The White Nile, evened out by lakes and swamps, keeps the river alive in the dry months.
 
@@ -47,7 +47,7 @@ The cataracts are six numbered stretches of rocky rapids between Khartoum and As
 |---|---|---|
 | 1 | Aswan, about 1,200 km from the sea | Egypt's natural southern border. Open to small boats even at low water |
 | 2 | South of Wadi Halfa, 1,551 to 1,689 km from the sea | The river falls 63 m. Impassable at low water |
-| 3 | Hannek and Kaibar rapids, north of Dongola | Impassable at low water |
+| 3 | The Hannek rapids, north of Dongola | Impassable at low water, like the Kaibar rapids close by |
 | 4 | Between Korti and Abu Hamed, 115 km long | The river falls 58 m. Easy at high water, impassable at low |
 | 5 | Below Berber, with three smaller rapids further down | Passable in flood only |
 | 6 | Between Berber and Khartoum | Easy in flood, difficult in summer |
@@ -98,7 +98,7 @@ A Delta branch could fail. When the Pelusiac branch lost its water, the Ramessid
 
 ## 5. Climate and the end of the African Humid Period
 
-The African Humid Period was a wetter phase from about 15,000 to 5,000 years ago, when a stronger summer monsoon filled lakes across what is now the Sahara [67]. It ended earlier in the north, 6,000 to 5,000 years ago, than in the south. Between 6,300 and 5,200 years ago people left most of the Sahara, and within centuries settled communities appeared along the Nile, where "urban, stratified cultures" began [68]. This is one accepted ingredient in the rise of the Predynastic farming cultures and the first state [68][E].
+The African Humid Period was a wetter phase from about 15,000 to 5,000 years ago, when a stronger summer monsoon filled lakes across what is now the Sahara [67]. It ended earlier in the north, 6,000 to 5,000 years ago, than in the south. Between 6,300 and 5,200 years ago people left most of the Sahara, and within centuries settled communities appeared along the Nile, which marks the beginning of the "urban and socially stratified Pharaonic culture" [68]. This is one accepted ingredient in the rise of the Predynastic farming cultures and the first state [68][E].
 
 Pharaonic Egypt was as dry as today. Crops grew through "completely rainless" winters on stored soil moisture [1]. Rain is close to nil in Upper Egypt and about 200 mm a year on the coast [40]; summer days reach about 40 °C in the south; the wind is northerly most of the year, with hot southerly dust storms (*khamsin*) in spring, mostly in April and usually for one day at a time [28].
 
@@ -179,13 +179,13 @@ On the ground, the Wilbour Papyrus (year 4 of Ramesses V, c. 1145 BC) lists inst
 
 | Source | Date | Content | Value |
 |---|---|---|---|
-| Famine Stela, Sehel island, Aswan | Ptolemaic [46]; the king is not named in any source we opened | Set in year 18 of Djoser, more than 2,400 years earlier: seven years without a flood, ended when the king endows Khnum's temple | Legend: "a late forgery devised by the priests of the god Khnum to buttress their claims to the lands of Lower Nubia" [21]. A god who ends a famine is a common theme of late texts, and seven lean years are known from the Bible too [46]. |
+| Famine Stela, Sehel island, Aswan | Ptolemaic [46], a decree of Ptolemy V or IX [81] | Set in the reign of Djoser, more than 2,400 years earlier: after a famine of seven years the god Khnum gives the land plenty again [46]; the text claims land in Lower Nubia for his temple [81] | Legend: "a late forgery devised by the priests of the god Khnum to buttress their claims to the lands of Lower Nubia" [21]. A god who ends a famine is a common theme of late texts, and seven lean years are known from the Bible too [46]. |
 | Tomb of Ankhtifi, Mo'alla | The beginning of the First Intermediate Period [46], c. 2100 BC (uncertain: no opened source dates the tomb to the year) | "All of Upper Egypt was dying of hunger and people were eating their children", except in his own district [46]; he sent grain to other towns, as far as Abydos and Lower Nubia [80] | Contemporary, but self-praise: local rulers of the period and later present themselves as the ones who fed their people, and the famine motif stands for chaos in general [46]. |
 | Other texts of c. 2250 to 1950 BC | | Read by Bell as a series of catastrophic low floods [1][H] | Butzer: some may be literary, but together they record at least one severe crisis [1] |
 
-**The 4.2 ka BP event.** A dry phase beginning about 2200 BC appears in many climate records and now marks the start of the Meghalayan Age, the current subdivision of geological time [70]. For Egypt, cores from the Delta show grain farming falling by about half around 2200 BC and less water in the river [72]. On this view failed floods and famine brought down the Old Kingdom's central government [72].
+**The 4.2 ka BP event.** A dry phase beginning about 2200 BC appears in many climate records and now marks the start of the Meghalayan Age, the current subdivision of geological time [70]. For Egypt, cores from the Delta show cereals falling by 55% around 2200 BC and less water in the river; the authors repeat the older view that a "catastrophic failure of the annual Nile flood" was in large part what brought the Old Kingdom down [72].
 
-Against it: a study of 2024 finds that the event was "not a globally significant climate excursion" [71]. The digs at Elephantine show rather low floods already in the Sixth Dynasty and rising ones after it, so that houses built between the two islands were flooded; the excavators' evidence speaks for a long, gradual drying and against a sudden failure that broke the kingdom [69]. And the kingdom had weaknesses of its own: tax-exempt temples, offices that had become hereditary and provinces that went their own way are all proposed causes, and no single one is accepted [47].
+Against it: a study of 2024 finds that the event was "not a globally significant climate excursion" [71]. The digs at Elephantine show rather low floods in the Sixth Dynasty and rising ones afterwards: simple buildings on the low ground between the two halves of the island were flooded, and the ground was then filled up and protected with granite slabs [69]. The specialist who set this beside the climate records sees a long, gradual drying and "no evidence for a short term, abrupt anomaly" that could have broken the kingdom [69]. And the kingdom had weaknesses of its own: tax-exempt temples, offices that had become hereditary and provinces that went their own way are all proposed causes, and no single one is accepted [47].
 
 The safe position is Butzer's: low floods hit hardest "during times of feeble government", when the granaries that could bridge a bad year were not working [1].
 
@@ -224,7 +224,7 @@ The gains were more land watered in a poor flood, water held after a short crest
 
 | Device | In Egypt from | Lift | Effect |
 |---|---|---|---|
-| Shaduf: a pivoted pole with a bucket and a counterweight | First shown in tomb paintings of the Amarna period, which Butzer dates c. 1346 to 1334 BC [1]; a recent study puts Akhenaten's reign at 1349 to 1332 BC [50]. "First shown" is not "first used": Butzer himself speaks of its appearance "during the 18th Dynasty" [1], and an engineering history says some time after 2000 BC [78]. A study of 2026 suspects that it came in during the Second Intermediate Period, with the horse and chariot [51]. A far older picture is on a Mesopotamian seal of about 2200 BC [78] | Well over 1 m [1] | Gardens and levee plots only. Butzer allows 10 to 15% more arable land by Ramesside times [1] |
+| Shaduf: a pivoted pole with a bucket and a counterweight | First shown in tomb paintings of the Amarna period, which Butzer dates c. 1346 to 1334 BC [1]; a recent study puts Akhenaten's reign at 1349 to 1332 BC [50]. "First shown" is not "first used": Butzer himself speaks of its appearance "during the 18th Dynasty" [1], and an engineering history says some time after 2000 BC, in the Eighteenth Dynasty, though its own table has 2000 BC [78]. A study of 2026 suspects that it came in during the Second Intermediate Period, with the horse and chariot [51]. A far older picture is on a Mesopotamian seal of about 2200 BC [78] | Well over 1 m [1] | Gardens and levee plots only. Butzer allows 10 to 15% more arable land by Ramesside times [1] |
 | Saqiya: an animal-driven wheel raising a chain of pots | Persian or Ptolemaic times [1] | Over 3.5 m, almost continuously [1] | "Revolutionized" lifting; a further 10 to 15% of land [1] |
 | Archimedes screw | Late Ptolemaic or early Roman at the latest: Diodorus and Strabo describe it, and Diodorus calls it an invention of Archimedes [36][42] | About 1 to 1.5 m, as measured in the nineteenth century AD [35] | Short lifts, in the Delta [36] and also along the valley: at Babylon near Memphis and on the high parts of islands in the river [42] |
 
@@ -241,7 +241,7 @@ The civil year had three seasons of four 30-day months, plus five extra ("epagom
 | **Shemu**, "Low Water" or "Harvest" | Pachons, Payni, Epiphi, Mesore | Late February to late June | Reap, thresh, measure, store, pay the harvest tax; then repair dikes and channels |
 | Five extra days | | Late June | Festivals of five gods, the "Birthdays of the Gods" [73]; Diodorus names Osiris, Isis, Seth, Horus and a goddess he calls Aphrodite [36] |
 
-**Drift.** With no leap year, the calendar lost one day in four years. New Year was meant to fall at the dawn rising of Sirius (Sothis), on 19 July in the Julian calendar, which announced the flood; the two met only once in about 1,460 years, the "Sothic cycle" [43]. In solar terms that date fell in late June in the Old Kingdom and early July in the New (our calculation). The priests who met at Canopus in 238 or 237 BC decreed a leap day every fourth year, but it did not last [75]; only under Augustus, in 30 or 26 BC, did the calendar get one for good [74]. So for most of Egyptian history "month 1 of Inundation" did not fall at the inundation: farmers followed the river, clerks the calendar.
+**Drift.** With no leap year, the calendar lost one day in four years. New Year was meant to fall at the dawn rising of Sirius (Sothis), on 19 July in the Julian calendar, which announced the flood; the two met only once in about 1,460 years, the "Sothic cycle" [43]. In solar terms that date fell in late June in the Old Kingdom and early July in the New (our calculation). The priests who met at Canopus in 237 BC (others say 238) decreed a leap day every fourth year, but it did not last [75]; only under Augustus, in 30 or 26 BC, did the calendar get one for good [74]. So for most of Egyptian history "month 1 of Inundation" did not fall at the inundation: farmers followed the river, clerks the calendar.
 
 ## 13. Crops, yields and the harvest
 
@@ -330,11 +330,11 @@ Map types follow from the geography: a narrow southern valley (small basins, sto
 - The figures for the water over the fields in the White Chapel differ between Butzer [1] and Uphill [41]; Uphill's own conversion to metres does not fit his cubits, so the metres here are ours.
 - The flood's calendar in section 6 follows the gauge at Aswan: first rise seen in early June, peak in early September. The engineers' records of the nineteenth century have the river lowest from April to June, clearly rising in July and highest in the first ten days of September [35], and an article of 2026 puts the peak in August [51]. The project's newer sheets therefore say that it rises in July and stands highest in August or the first days of September (docs/research/visual/land-plants.md and docs/research/life/day-and-year.md).
 - Pages other than [1], [4], [5], [6], [15] and [16] were read through an automated fetch tool that returns extracts, not the full text. [7] was seen only as quoted in search results. The LacusCurtius site could not be reached.
-- Sources disagree on the Nile's length (this document follows [26]), on each tributary's share, and on whether Plutarch gives 6 or 7 cubits for the Delta.
+- Sources disagree on the Nile's length (this document follows [26]), on each tributary's share ([26] against [37]), and on whether Plutarch gives 6 or 7 cubits for the Delta. For the height of the flood there is only an old reckoning: 432 million m³ a day from the White Nile, 527 from the Blue Nile and at least 400 from the Atbara [35]. The shares of the flood that stood here before (10, 70 and 20%) were in no source we could open and are left out.
 - Not found: an ancient figure for grain spoilage; flood frequencies by height band for any pharaonic period (ours are modelled on the medieval Cairo record); a nineteenth-century flood height for the Delta.
 - Butzer [1] dates from 1976. His population and area figures are explicitly hypothetical; his date for the end of Pi-Ramesses is about a century earlier than that of a later study [62]; and later work on river movement [15] modifies his picture of a stable channel.
 - Whether the drying of about 2200 BC broke the Old Kingdom stays open: [69] and [71] speak against it, [72] for it.
-- Not found in a source we could open: the reign in which the Famine Stela was cut; that the five extra days were thought unlucky; that the lake of the Faiyum dried up about 2200 BC. The last two are left out.
+- Not found in a source we could open: that the Famine Stela names Djoser's eighteenth year; that the five extra days were thought unlucky; that the lake of the Faiyum dried up about 2200 BC. All three are left out. Whether Ptolemy V or IX issued the stela is open [81].
 
 ## Sources
 
@@ -413,6 +413,7 @@ Opened on 27 December 2026 for the third check, in place of Wikipedia.
 78. Yannopoulos, S. I. and others (2015), "Evolution of Water Lifting Devices (Pumps) over the Centuries Worldwide", *Water* 7 (9), 5031 to 5060. https://www.mdpi.com/2073-4441/7/9/5031
 79. Breasted, J. H. (1906), *Ancient Records of Egypt*, volume 2, section 116 ("king of the Black Land and ruler of the Red Land"), https://archive.org/details/ancientrecordsof02brea; Gardiner, A. H., Peet, T. E. and Černý, J. (1955), *The Inscriptions of Sinai* II, index (*Kmt*, "Egypt"), https://archive.org/details/EXCMEM45
 80. Manassa, C. (2011), "El-Mo'alla to El-Deir", *UCLA Encyclopedia of Egyptology*, p. 9 (Ankhtifi's grain). https://escholarship.org/uc/item/4pc0w4hg
+81. Kuckertz, J. (2021), "Meroe and Egypt", *UCLA Encyclopedia of Egyptology*, p. 11 (the Famine Stela). https://escholarship.org/uc/item/6061m848
 
 **Read for the first draft and no longer cited.** Wikipedia articles; nothing in the text rests on them any more.
 
@@ -458,7 +459,7 @@ Fact-check of 24 December 2026: 15 claims or groups of claims were checked, firs
 | Second Cataract: 28 flood marks of c. 1840 to 1770 BC, 9 m above the modern average | Confirmed | Full text of [1] |
 | "Medieval scale": 14 sufficient, 16 abundant, 17 best, 18 a quarter drowned and plague | Corrected in attribution: reported by Amr ibn al-As after the Arab conquest, seventh century AD | Source text of [8] |
 | Merer: about 40 men, two or three round trips every ten days, about 30 blocks of 2 to 3 tonnes a trip; July to November | Confirmed. The same page says the stone was probably casing for the Great Pyramid, in the last years of Khufu | Source text of [17] |
-| Nile: 7,088 km; basin about 2.9 million km²; shares of 54%, 32% and 14%, and 70%, 20% and 10% in flood; 97% of the sediment; 800 km from Aswan to Cairo | Confirmed against the same source the document used. Added on 27 December 2026: [26] gives over 6,800 km and a basin of about a tenth of Africa | Source text of [2] |
+| Nile: 7,088 km; basin about 2.9 million km²; shares of 54%, 32% and 14%, and 70%, 20% and 10% in flood; 97% of the sediment; 800 km from Aswan to Cairo | Confirmed against the same source the document used. Added on 27 December 2026: [26] gives over 6,800 km and a basin of about a tenth of Africa; the shares were replaced as well (third check) | Source text of [2] |
 | Butzer: one flood in ten over the higher levees; no canal irrigation before AD 1843; two-thirds of the plain cropped naturally; populations of 0.87, 1.6, 2.9 and 4.9 million; yields; Pi-Ramesses "shortly after 1200 BC"; the eight direct quotations | Confirmed | Full text of [1] |
 | Our simulation: a bad year followed by another 34% of the time; 11 runs of three bad years in 1,000 years | Corrected slightly: 32% and about 10 when re-run over two million years (14% and 2.4 if years are independent) | Our own calculation |
 
@@ -503,6 +504,7 @@ Fact-check of 24 December 2026: 15 claims or groups of claims were checked, firs
 | Rain on Ethiopia feeds the flood; low in June, highest in September; drained by the end of November | Confirmed | [26][35][64] |
 | Area and length of the Nile | Corrected: about 3.1 million km², not 2.9; the length of 7,088 km is dropped | [26] |
 | 97% of the silt from the Blue Nile and the Atbara | Corrected: over 95% | [63] |
+| Shares of the three rivers | Corrected: 33, 55 and 12% of the year's water, not 32, 54 and 14; the shares of the flood alone (10, 70 and 20%) and the "80% in April and May" were in no source we could open and are left out | [26][35][37] |
 | Khnum and the flood | Confirmed | [65] |
 | The six cataracts | Table rewritten from an engineer's survey of 1889 | [35] |
 | About 800 km from Aswan to Cairo | Corrected: 945 km along the river | [35] |
@@ -515,11 +517,12 @@ Fact-check of 24 December 2026: 15 claims or groups of claims were checked, firs
 | Amr's scale of 14, 16, 17 and 18 cubits | Corrected: two reports had been run together. Amr's has 14, 16 and the dangers 12 and 18; 17 as the best and the quarter under water come from a later description, and disease follows only above 18 | [66] |
 | Elephantine and Roda gauges | Confirmed; there are two gauges on Elephantine, and the older one on Roda dates from AD 716 | [9][35][65][66] |
 | The reading set the tax | Confirmed for Islamic Egypt only | [66] |
-| Famine Stela | Confirmed as a Ptolemaic legend; "Ptolemy V" and the "stock theme across the Near East" removed | [21][46] |
+| Famine Stela | Confirmed as a Ptolemaic legend, of Ptolemy V or IX; the "year 18" and the "stock theme across the Near East" removed | [21][46][81] |
 | Ankhtifi | Confirmed; the wording is now that of a source we opened | [46][80] |
 | 4.2 ka event | Confirmed as a boundary in geological time; its weight and its effect on Egypt are disputed. The drying up of the Faiyum lake removed | [69][70][71][72] |
-| Above-average floods at Elephantine | Corrected: low in the Sixth Dynasty, rising after it | [69] |
+| Above-average floods at Elephantine | Corrected: low in the Sixth Dynasty, rising after it; the buildings that were flooded were simple ones on low ground | [69] |
 | Shaduf after 2000 BC; Mesopotamian seal of about 2200 BC | Confirmed; "the oldest picture anywhere" softened | [78] |
 | Calendar: seasons, months, five extra days, ten-day weeks, Sirius | Confirmed; "thought unlucky" removed | [36][43][62][73][74] |
-| Leap day of 238 BC "rejected"; Augustus in 26 or 25 BC | Corrected: decreed by the priests, but it did not last; 30 or 26 BC under Augustus | [74][75] |
+| Leap day of 238 BC "rejected"; Augustus in 26 or 25 BC | Corrected: decreed by the priests in 237 or 238 BC, but it did not last; 30 or 26 BC under Augustus | [74][75] |
 | Merer's log: July to November, 30 blocks a trip | Confirmed; the load is the editor's estimate | [76] |
+| Second reader | 60 points of the new wording compared with the sources they name; 16 corrected or made more exact, above all the shares of the three rivers, the king and the claim of the Famine Stela, the floods at Elephantine, the evidence of the Delta cores and a quotation on the first towns | as above |
