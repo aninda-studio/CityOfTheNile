@@ -53,9 +53,10 @@ export const REACH = 6;
 export const SAME_AT_MOST = 1 / 20;
 
 /**
- * The gaps must be at least as uneven as in the one old town where they were measured: Nekhen, from 0.5 to 5 m
- * (docs/research/life/town-plans.md, m2). Every width between counts as equally likely, which is [guess]. The
- * widths themselves cannot be compared: the map has whole tiles only, and one tile is 4.6 m.
+ * The gaps must be at least as uneven as between the loose homes of Nekhen, from 0.5 to 5 m
+ * (docs/research/life/town-plans.md, m2). Every width between counts as equally likely, which is [guess]. This is a
+ * limit for the eye, not for history: in later towns homes stood wall to wall, and the lanes between the blocks
+ * differed less (m4: 1.3 to 2 m). Widths cannot be compared at all, since the map has whole tiles of 4.6 m only.
  */
 export const UNEVEN_FROM = (5 - 0.5) / Math.sqrt(12) / ((5 + 0.5) / 2);
 

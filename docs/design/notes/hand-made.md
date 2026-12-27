@@ -111,9 +111,11 @@ every two neighbours: next to one another on the same side of a road, or facing 
 | Measure | Limit | Why |
 |---|---|---|
 | Neighbours of one kind that show exactly the same picture, all towns together | 1 pair in 20 | Four looks dealt out by chance would give 1 in 4. A real street has the odd pair of twins too, as at Dahshur |
-| How uneven the gaps on one side of a street are: standard deviation divided by mean, in each town that grew by itself | at least 0.47 | Nekhen's gaps of 0.5 to 5 m, the only ones measured in an old town (`docs/research/life/town-plans.md`); that all widths between were equally common is a guess |
+| How uneven the gaps on one side of a street are: standard deviation divided by mean, in each town that grew by itself | at least 0.47 | As uneven as between the loose homes of Nekhen, 0.5 to 5 m (`docs/research/life/town-plans.md`, m2); that all widths between were equally common is a guess |
 
-The fifth and the seventh mission have towns laid out by the state, where even gaps are right; they are told, not judged.
+The limit for the gaps is one for the eye. It is no fact about every age: in later towns homes stood wall to wall and the
+lanes between the blocks differed less, in the fourth mission's time 1.3 to 2 m. The fifth and the seventh mission have towns
+laid out by the state, where even gaps are right; they are told, not judged.
 
 It does not see whether two different pictures are different enough, nor yards and low walls that soften a gap (it counts
 them). The gaps are laid by the test player, not by the game, so they say how a town looks that is built that way, not how
