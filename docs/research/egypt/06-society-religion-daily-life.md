@@ -1,6 +1,6 @@
 # Society, kingship, administration, religion and daily life
 
-*Egypt research for Civilization of the Nile, document 6 of 8. Compiled on 23 December 2026. Fact-checked on 24 December 2026 (13 claims); on 27 December 2026 every line that still carried a mark of doubt was settled against an opened source, marked again with its reason, or removed (see "Verification log" at the end). Numbers in square brackets refer to "Sources", which were opened for this document; [S1] to [S27] refer to "Standard references", books known here at second hand. "(uncertain: …)" marks a point that no source we could open settles, with the reason; "not found" marks a gap. Ancient dates are approximate and follow the chronology of [S2]; other authorities differ by up to a few decades.*
+*Egypt research for Civilization of the Nile, document 6 of 8. Compiled on 23 December 2026. Fact-checked on 24 December 2026 (13 claims); on 27 December 2026 every line that still carried a mark of doubt was settled against an opened source, marked again with its reason, or removed, and the statements that had rested on Wikipedia were settled in the same way; no Wikipedia article carries a statement any more (see "Verification log" at the end). Numbers in square brackets refer to "Sources", which were opened for this document; [S1] to [S27] refer to "Standard references", books known here at second hand. "(uncertain: …)" marks a point that no source we could open settles, with the reason; "not found" marks a gap. Ancient dates are approximate and follow the chronology of [S2]; other authorities differ by up to a few decades.*
 
 ## Summary
 
@@ -34,12 +34,12 @@
 | Vizier | *tjaty* | Head of administration and justice; from the 18th Dynasty usually two, for south and north |
 | High officials | Overseers of the treasury, granaries and works; army commander; "King's Son of Kush" (viceroy of Nubia) | Each ran a department with its own scribes and stores |
 | Nomarchs | "Great chief" of a *sepat* (nome) | Ran a province: taxes, canals, labour call-up, the local temple. The classic list has 42 nomes, 22 in Upper and 20 in Lower Egypt [S25]. Near-independent c. 2150–2000 BC; in the New Kingdom town mayors mattered more |
-| Priests | *hem-netjer* ("god's servant", senior); *wab* ("pure one", junior); lector priest, who read the ritual from the roll | Most were part-time. From the Middle Kingdom on they were split into four phyles, each serving one lunar month in rotation, so three months a year [1] [43]; the pyramid temples of the 5th Dynasty had five phyles in two halves each, so one month in ten [43]. Off duty they were officials, scribes or craftsmen. On duty they bathed several times a day, shaved all body hair and wore no wool [1] |
+| Priests | *hem-netjer* ("god's servant", senior); *wab* ("pure one", junior); lector priest, who read the ritual from the roll | Most were part-time. From the Middle Kingdom on they were split into four phyles, each serving one lunar month in rotation, so three months a year [1] [43]; the pyramid temples of the 5th Dynasty had five phyles in two halves each, so one month in ten [43]. Off duty they were officials, scribes or craftsmen. On duty, Herodotus says, they washed twice by day and twice by night, shaved the whole body every other day and wore linen only (2.37) [28] |
 | Scribes | *sesh* | The literate minority, perhaps 1% of the population in a much-cited estimate [S5], who filled every office |
 | Soldiers | | Called up as needed until c. 1550 BC, then a standing army with chariots; veterans were given plots; Nubian and Libyan troops served beside Egyptians |
 | Artisans | *hemu* | Attached to royal, temple or noble workshops and paid in rations |
 | Farmers | | The great majority: tenants or smallholders owing part of the crop and seasonal corvée (document 5) |
-| Servants and the unfree | *bak*, *hem* | Household servants, dependants tied to estates and, mainly after c. 1500 BC, war captives and people bought or born into servitude. They could own property and be freed; scholars dispute how well "slave" fits (document 5) |
+| Servants and the unfree | *bak*, *hem* | Household servants, dependants tied to estates and, mainly after c. 1500 BC, war captives and people bought or born into servitude. Some were freed; scholars dispute how well "slave" fits (document 5) |
 
 **Women in temples.** High-ranking Old Kingdom women were priestesses of Hathor or Neith. Once priesthood became a profession in the New Kingdom, women served as singers and musicians [1], and royal women as "God's Wife of Amun" [S16].
 
@@ -59,7 +59,7 @@ From the Middle Kingdom the king's full name had five parts [S7]:
 
 - **Duty.** The king existed to uphold ma'at and drive out isfet: to supply the gods, judge justly, feed the people and guard the borders. Temple reliefs show him offering a small figure of the goddess Ma'at [S8].
 - **Coronation.** A new king took power on his predecessor's death and was crowned later, by tradition at Memphis, with rites of "uniting the Two Lands" and a circuit of the walls. Crowns: white (Upper Egypt), red (Lower Egypt), the two combined and, from the New Kingdom, the blue crown [S2].
-- **Sed festival.** A jubilee renewing the king's powers, in theory first held in year 30 of the reign and then every three to four years [22], though some kings held it sooner. The king ran a course between markers; Djoser's Step Pyramid enclosure (c. 2650 BC) has a stone Sed court [S2].
+- **Sed festival.** A jubilee renewing the king's powers [58]. The great kings of the New Kingdom held the first in year 30 of the reign [56]; Amenhotep III held two more in years 34 and 37 [57]. Not every king kept to this: Hatshepsut's was in year 15 or 16, and Mentuhotep IV's in year 2 [56]. The king ran a course between two pairs of markers. Djoser's Step Pyramid enclosure (c. 2650 BC) has a stone Sed court, built for his spirit after death and not used in his lifetime [58].
 - **Co-regency.** A king could crown his heir in his own lifetime. It is argued for the 12th Dynasty and certain for Hatshepsut and Thutmose III; several proposed cases are disputed [S2].
 
 **Female kings.** Women usually held power as King's Mother or King's Great Wife, sometimes as regents. A few took the full kingly titles [S2] [S16]:
@@ -94,10 +94,10 @@ Others include Merneith (1st Dynasty, probably a regent) and, much later, Cleopa
 | Archives | Kept wills, land titles, court decisions and household lists for later cases to consult | [S9] |
 | House of Life (*per-ankh*) | A temple scriptorium (writing room) where religious, medical and astronomical texts were composed, copied and kept; not a general school or hospital | [S26] |
 | Cattle count | In the Old Kingdom a count of cattle and other wealth, usually every second year, used to assess tax; years of a reign were named after it | [S1] |
-| Household census | Lists from Lahun (c. 1800 BC) record each household's members; one grew from three people to nine | [8] |
-| Land survey | "Rope-stretchers" (the Greek term): scribes with knotted ropes measured fields and assessed the standing crop each year, since the flood blurred boundaries; the tomb of Menna (Theban Tomb 69, c. 1400 BC) shows a team measuring fields with a rope [25], the surveyors who came to assess the year's taxes [52]. Herodotus thought that geometry began with such measuring and passed from Egypt to Greece (2.109) [28] | Document 5 |
+| Household census | Lists from Lahun (18th century BC) record each household's members, to show who could be called up for labour duty; a soldier's household grew from three people to nine, and after his death stood at six | [61] |
+| Land survey | Scribes with knotted ropes measured fields and assessed the standing crop each year; the tomb of Menna (Theban Tomb 69, c. 1400 BC) shows a team measuring a field with a rope [60], the surveyors who came to assess the year's taxes [52]. The name "rope-stretchers" is Greek, from a saying of Democritus; that he meant such land measurers is probable, not certain [60]. Herodotus thought that geometry began when the river took part of a man's field and the king's men measured the loss, and passed from Egypt to Greece (2.109) [28] | Document 5 |
 
-The same cord-stretching opened the building of every temple.
+Another rite with a cord opened the building of a temple: the "stretching of the cord", which fixed its corners and its direction. It is not the same as measuring land [60].
 
 ## 5. Religion
 
@@ -138,9 +138,9 @@ Most gods had a home town; gods were also merged (Amun-Ra) and grouped into loca
 | Festival | When | What happened |
 |---|---|---|
 | Wepet-Renpet, "opening of the year" | Day 1 of the first month of Akhet (flood), ideally at the dawn rising of Sirius. The five extra days before it, the birthdays of Osiris, Horus, Seth, Isis and Nephthys, were thought dangerous | Offerings to gods and the dead; gifts [S8] |
-| Opet (Thebes) | Second month of Akhet; first attested under Hatshepsut | The barques of Amun and his family went from Karnak to Luxor (about 3 km), at first out by land and back by river, and the king's divine power was renewed. Soldiers towed the boats, with singers and Nubian dancers; the public watched from the banks, and Amun gave oracles. It began on day 15 of that month and lasted 11 days under Thutmose III, and 24 days by the start of the reign of Ramesses III, perhaps with three more by its end [2] [21] |
+| Opet (Thebes) | Second month of Akhet; first attested under Hatshepsut | The barque of Amun, under later kings with those of Mut and Khonsu, went from Karnak to Luxor (about 3 km), at first out by land and back by river, and the king's divine power was renewed. Soldiers towed the boats, with singers and Nubian dancers; the public watched from the banks, and Amun gave oracles. It began on day 15 of that month and lasted 11 days under Thutmose III, and 24 days by the start of the reign of Ramesses III, perhaps with three more by its end [2] |
 | Osiris mysteries (Abydos) | Fourth month of Akhet in later calendars | A sacred drama: the "great procession" of Osiris's boat to his tomb, a mock battle with his enemies and a triumphant return. Pilgrims set up stelae beside the route. Source: the stela of Ikhernofret, c. 1850 BC [S3] [41] |
-| Festival of Min | First month of Shemu (harvest) | A feast of a single day, tied to the first day of the lunar month that opened the harvest season; the "four days" of our first draft came from [24] and are not in the temple's own calendar. At Medinet Habu, under Ramesses III, the god's statue is carried out on poles in full view of everyone, with a chest of growing lettuces behind it; the king marches ahead in the red crown, and a white bull before him. On a dais the king cuts a sheaf of emmer with a sickle and offers it to the god. At the end four birds are let fly to tell the gods of the four quarters that the king wears the double crown [26] [27] |
+| Festival of Min | First month of Shemu (harvest) | A feast of a single day, tied to the first day of the lunar month that opened the harvest season [26]. At Medinet Habu, under Ramesses III, the god's statue is carried out on poles in full view of everyone, with a chest of growing lettuces behind it; the king marches ahead in the red crown, and a white bull before him. On a dais the king cuts a sheaf of emmer with a sickle and offers it to the god. At the end four birds are let fly to tell the gods of the four quarters that the king wears the double crown [26] [27] |
 | Beautiful Festival of the Valley (Thebes) | Second month of Shemu | Amun crossed the river to the royal memorial temples; families ate and drank through the night at the tomb chapels of their dead [S8] |
 | Bubastis | Late Period | Herodotus (c. 430 BC): boatloads of men and women with castanets and pipes, singing and clapping; women jeering at the towns they passed; more wine drunk than in the rest of the year; 700,000 people "according to the native reports", which is not credible as a count [3] |
 
@@ -190,8 +190,8 @@ Brick houses stood on the flood plain and mostly lie under later towns, so the e
 
 | Site | What it was | Houses |
 |---|---|---|
-| Lahun ("Kahun"), c. 1875 BC | Planned, walled pyramid town of Senusret II, roughly 384 × 335 m [8] (another estimate: about 9.5 ha [9]); 3,000–9,000 people [9]. A wall divided rich from poor | Ten great houses, eight of them on plots of about 42 × 60 m (2,520 m²) with some 70 rooms and passages [54]: a garden court with a pool, a columned reception room, bedrooms, workrooms and granaries [8] [9]. The other houses came in sizes from 44 to 449 m²; the commonest measured 7.9 × 7.9 m, 62 m², and had six rooms [53]. Two older accounts do not fit the plan: about 220 small houses of c. 120 m² [8], and seven mansions of about 2,700 m² [20]. The mansion granaries could feed far more than one household, so they are often seen as ration centres for dependants [S1]: by Kemp's estimate, as quoted in [42], those of five mansions could have fed 5,000 to 9,000 people |
-| Deir el-Medina, c. 1500–1070 BC | Walled village of the royal tomb-builders at Thebes | About 68 terraced houses within a walled area of about 5,600 m² [29], averaging 72 m² of ground, the smallest about 40 and the largest about 120 m² [55], of four to five rooms [23] [29]: a front room with a brick platform-shrine; a main room with a column, a bench and wall niches; back rooms; an open kitchen; a cellar; stairs to the roof. No well: water was carried up [S4] |
+| Lahun ("Kahun"), c. 1875 BC | Planned, walled pyramid town of Senusret II, about 390 × 244 m or 9.5 ha by the newest study, of which about a quarter is lost [42]; 3,000–9,000 people [9]. A wall divided rich from poor | Ten great houses, eight of them on plots of about 42 × 60 m (2,520 m²) with some 70 rooms and passages [54]: a garden court with a pool, a columned reception room, bedrooms, workrooms and granaries [8] [9]. The other houses came in sizes from 44 to 449 m²; the commonest measured 7.9 × 7.9 m, 62 m², and had six rooms [53]. The newest study puts the great houses at about 2,700 m² each [42]. An older account of about 220 small houses of c. 120 m² [8] does not fit the plan. The mansion granaries could feed far more than one household, so they are often seen as ration centres for dependants [S1]: by Kemp's estimate, as quoted in [42], those of five mansions could have fed 5,000 to 9,000 people |
+| Deir el-Medina, c. 1500–1070 BC | Walled village of the royal tomb-builders at Thebes | About 68 terraced houses within a walled area of about 5,600 m² [29], averaging 72 m² of ground, the smallest about 40 and the largest about 120 m² [55], with four rooms or more, one behind the other [29]: a front room with a brick platform-shrine; a main room with a column, a bench and wall niches; back rooms; an open kitchen; a cellar; stairs to the roof. No well: water was carried up [S4] |
 | Amarna, c. 1347–1330 BC | Short-lived royal city | Officials chose plots and built villas in walled compounds; their dependants filled the gaps with small houses, so that each cluster was "almost a village". Wells stood in officials' compounds and in open spaces serving smaller houses; workshops sat among the houses [10]. A villa had a columned central hall, bedrooms, a bathroom, round granaries, a garden shrine and animal sheds [S14] |
 | Town houses | Thebes and other cities, from tomb paintings, models and later ruins | Two or three storeys on narrow plots: work rooms below, living rooms above, grain bins and cooking on the roof [S1] |
 
@@ -308,7 +308,7 @@ Everything here is our design proposal, not history, unless a source is cited. N
 |---|---|---|---|---|
 | 1 | Labourer's house, 2–3 rooms | Small houses at Lahun, 44–62 m² [53], and Amarna [10] | 1 tile | Water, bread, beer; a village shrine |
 | 2 | Artisan's terrace house, 4–5 rooms, cellar, roof stair | Deir el-Medina, 72 m² on average [55] | 1 tile, in rows | + fish or vegetables, pottery, linen, oil; rations on time; rest days |
-| 3 | Scribe's or priest's house, two storeys | Middling houses at Lahun, about 100–170 m² [20] [53] | 2 tiles | + school, papyrus, furniture, a physician, a tomb plot |
+| 3 | Scribe's or priest's house, two storeys | Middling houses at Lahun, about 100–170 m² [53] | 2 tiles | + school, papyrus, furniture, a physician, a tomb plot |
 | 4 | Official's villa in a walled compound | Amarna [10] [S14] | 3 × 3 tiles | + meat, wine, fine linen, cosmetics, servants |
 | 5 | Mansion with granary court | Lahun: 2,520 m², about 70 rooms and passages [54] | 5 × 5 tiles | + imported luxuries, musicians; a governing office |
 
@@ -367,9 +367,9 @@ Basis: the king's duty (section 2), the vizier's instructions (section 3), the w
 | Osiris mysteries | Akhet month 4 | Several days; 3 | "Dead honoured" bonus before sowing |
 | Min | Shemu month 1 | One day [26]; 1 | Opens the harvest; reaping 5% faster |
 | Festival of the Valley | Shemu month 2 | A night; 1 | "Dead honoured" bonus; needs a necropolis and beer; lamps on the west bank |
-| Sed | Year 30, then every third or fourth year [22] | A milestone | Needs a Sed court; +15 ma'at |
+| Sed | Year 30, then after three or four years, as under Amenhotep III [56] [57] | A milestone | Needs a Sed court; +15 ma'at |
 
-Each festival draws bread, beer and cattle from temple stores and stops work for its length. With two rest days in ten, aim for a quarter to a third of an artisan's year off (ours); at Deir el-Medina more than a third of the year was free under Merneptah (c. 1213–1203 BC), festivals included [23].
+Each festival draws bread, beer and cattle from temple stores and stops work for its length. With two rest days in ten, aim for a quarter to a third of an artisan's year off (ours); at Deir el-Medina the ninth and tenth day of every ten were free, which makes 72 days a year, and feasts came on top. In year 6 of Seti II (19th Dynasty) the crew had 12 days off at New Year and, in the same season, 25 free days in a row [59].
 
 ### 8.5 Professions
 
@@ -386,7 +386,7 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 
 - Absence notes for idle workers, from the real register: "stung by a scorpion", eye trouble, "carrying stones for the scribe", "making remedies" [11].
 - Petitioners queueing before a stela carved with ears.
-- Priests bathing in the sacred lake before their shift [1].
+- Priests washing before their shift [28]; that they did so in the temple's sacred lake is our picture.
 - Families sleeping on the roof in summer; a senet game at dusk.
 - A cat under the chair; a dog with a name.
 - Women running the stalls at the riverside market.
@@ -400,12 +400,12 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 - **Books not opened.** The works [S1] to [S27] could not be opened, except [S6], which is now [43]. What rests on them alone is general knowledge of these books, not a checked passage. Several of their main points now have an opened source beside them: the courts, the vizier's duties, oracles, the priests' rota, the 40 and 70 days of embalming, music, the mystery play of Osiris.
 - **Uncertain: how old children were when they began heavy work.** The skeletons that show it come from one unusual cemetery [31].
 - **Not found**: life expectancy for the Pharaonic period; quantities of food issued at Opet; any museum-sector guidance written for games.
-- **Sources disagree**: Lahun's size (384 × 335 m is about 12.9 ha; [9] gives about 9.5 ha); its houses no longer, since Petrie's plan settles them [53] [54], as document 3, section 2.3, also says; the date of the Deir el-Medina strike (c. 1156, 1158 or 1170 BC, by chronology); Opet under Ramesses III (24 or 27 days) [2]; the festival of Min (one day in the calendar of Medinet Habu [26], four in [24], which we do not follow); year 40 of Ramesses II (c. 1250 BC in [11], c. 1240 BC on the chronology of [S2]).
+- **Sources disagree**: the ground of the great houses at Lahun (2,520 m² on Petrie's plan [54], about 2,700 m² in the newest study [42]); the date of the Deir el-Medina strike (c. 1156 or 1158 BC, by chronology); Opet under Ramesses III (24 or 27 days) [2]; year 40 of Ramesses II (c. 1250 BC in [11], c. 1240 BC on the chronology of [S2]).
 - **Time-sensitive**: the UK museum wording debate was reported in January 2023 and may have moved on; the later outcome of the Saqqara ban was not found; the Old Kingdom genome is one individual.
 
 ## Sources
 
-[1] to [19] were opened on 23 December 2026; [20] to [25] on 24 December 2026 for the fact-check, when [7] was also re-opened; [26] to [55] on 27 December 2026, when [2], [6], [7], [12], [17] and [18] were read again. [20] to [25] are Wikipedia pages: a statement that rests on them alone still wants a better source. "Text of the scan" means the text that archive.org gives with its scan, which has reading errors.
+[1] to [19] were opened on 23 December 2026; [7] again on 24 December 2026 for the fact-check; [26] to [55] on 27 December 2026, when [2], [6], [7], [12], [17] and [18] were read again; [56] to [61] the same day for the third check, when [26], [28], [29], [42] and [53] were opened again. The Wikipedia articles of the first draft, [20] to [25], stand at the end of the list. "Text of the scan" means the text that archive.org gives with its scan, which has reading errors.
 
 1. "Temple Personnel", *World Eras*, on Encyclopedia.com. https://www.encyclopedia.com/humanities/culture-magazines/temple-personnel
 2. J. C. Darnell, "Opet Festival", *UCLA Encyclopedia of Egyptology* (2010). https://escholarship.org/uc/item/4739r3fr
@@ -426,15 +426,9 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 17. V. J. Schuenemann and others, "Ancient Egyptian mummy genomes suggest an increase of Sub-Saharan African ancestry in post-Roman periods", *Nature Communications* (2017), doi:10.1038/ncomms15694 (abstract, via Europe PMC).
 18. A. Morez Jacobs and others, "Whole-genome ancestry of an Old Kingdom Egyptian", *Nature* (2025), doi:10.1038/s41586-025-09195-5 (abstract, via Europe PMC).
 19. NL Times, "Leiden museum barred from Egypt excavations after Kemet exhibition", 6 June 2023. https://nltimes.nl/2023/06/06/leiden-museum-barred-egypt-excavations-kemet-exhibition
-20. Wikipedia, "El Lahun". https://en.wikipedia.org/wiki/El_Lahun
-21. Wikipedia, "Opet Festival" (quoting [2]). https://en.wikipedia.org/wiki/Opet_Festival
-22. Wikipedia, "Sed festival". https://en.wikipedia.org/wiki/Sed_festival
-23. Wikipedia, "Deir el-Medina". https://en.wikipedia.org/wiki/Deir_el-Medina
-24. Wikipedia, "Min (god)". https://en.wikipedia.org/wiki/Min_(god)
-25. Wikipedia, "Rope stretcher". https://en.wikipedia.org/wiki/Rope_stretcher
 26. W. J. Murnane, *United with Eternity: A Concise Guide to the Monuments of Medinet Habu* (Oriental Institute, Chicago, and American University in Cairo Press, 1980), the feast of Min, pp. 28 and 32–38. https://isac-assets.s3.amazonaws.com/isac-publications/united.pdf
 27. R. A. Parker, *The Calendars of Ancient Egypt*, Studies in Ancient Oriental Civilization 26 (Chicago, 1950), p. 39, § 203: the king cuts a sheaf at the feast of Min. https://isac-assets.s3.amazonaws.com/isac-publications/saoc26_0.pdf
-28. Herodotus, *Histories*, Book 2, translated by G. C. Macaulay (1890), 2.86–88 and 2.109. https://topostext.org/work/22
+28. Herodotus, *Histories*, Book 2, translated by G. C. Macaulay (1890), 2.37, 2.86–88 and 2.109. https://topostext.org/work/22
 29. J. Toivari-Viitala, "Deir el-Medina (Development)", *UCLA Encyclopedia of Egyptology* (2011), pp. 4–5. https://journalpub.escholarship.org/nelc_uee/article/4022/galley/2599/download
 30. T. G. Wilfong, "Menstrual Synchrony and the 'Place of Women' in Ancient Egypt", in *Gold of Praise*, Studies in Ancient Oriental Civilization 58 (Chicago, 1999), p. 428: the area of the village and of its dwellings, after Valbelle 1985. https://isac-assets.s3.amazonaws.com/isac-publications/saoc58.pdf
 31. G. R. Dabbs, "Bioarchaeology of the Non-elite North Tombs Cemetery at Amarna", *Bioarchaeology International* 3 (2019), doi:10.5744/bi.2019.1012 (abstract). https://journals.upress.ufl.edu/bioarchaeology/article/view/1065
@@ -448,7 +442,7 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 39. "Name of 3,500-year-old Egyptian dog has been revealed", *The Art Newspaper*, 30 October 2026: a press report of C. Kaufman's article in the *Journal of Egyptian Archaeology* (2026), doi:10.1177/03075133261487455, which could not be opened. https://www.theartnewspaper.com/2026/10/30/name-of-3500-year-old-egyptian-dog-has-been-revealedand-it-has-a-unique-link-to-god-anubis
 40. E. A. Powell, "Pet Names", *Archaeology* (Archaeological Institute of America), January/February 2027: 97 recorded dog names. https://archaeology.org/issues/online/digs-discoveries/pet-names/
 41. J. H. Breasted, *Ancient Records of Egypt* I (Chicago, 1906), § 421 (the king's dogs) and §§ 661–670 (Ikhernofret). An old translation. Text of the scan. https://archive.org/details/ancientrecordsof01brea
-42. N. Moeller, "The Foundation and Purpose of the Settlement at Lahun during the Middle Kingdom: A New Evaluation", in *Essays for the Library of Seshat*, Studies in Ancient Oriental Civilization 70 (Chicago, 2017), pp. 190 and 198 with note 60. https://isac-assets.s3.amazonaws.com/isac-publications/saoc70.pdf
+42. N. Moeller, "The Foundation and Purpose of the Settlement at Lahun during the Middle Kingdom: A New Evaluation", in *Essays for the Library of Seshat*, Studies in Ancient Oriental Civilization 70 (Chicago, 2017), pp. 184, 188, 190 and 198 with note 60. https://isac-assets.s3.amazonaws.com/isac-publications/saoc70.pdf
 43. A. M. Roth, *Egyptian Phyles in the Old Kingdom*, Studies in Ancient Oriental Civilization 48 (Chicago, 1991), pp. 3 and 78. This is [S6]. https://isac-assets.s3.amazonaws.com/isac-publications/saoc48.pdf
 44. E. Teeter and J. H. Johnson (editors), *The Life of Meresamun*, Oriental Institute Museum Publications 29 (Chicago, 2009), p. 13 (dates of the 26th Dynasty), p. 26 (temple singers served one month in four) and p. 46 (the Medjay). https://isac-assets.s3.amazonaws.com/isac-publications/oimp29.pdf
 45. S. Ikram, "Mummification", *UCLA Encyclopedia of Egyptology* (2010), p. 2. https://escholarship.org/uc/item/0gn7x3ff
@@ -462,6 +456,21 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 53. F. Doyen, "La résidence d'élite: un type de structure dans l'organisation spatiale urbaine du Moyen Empire", in *Cities and Urbanism in Ancient Egypt* (Vienna, 2010), pp. 85–88: the types and sizes of the houses at Lahun. https://austriaca.at/0xc1aa5572%200x00238948.pdf
 54. W. M. F. Petrie, *Illahun, Kahun and Gurob* (London, 1891), pp. 5–8: the plan of the town. Text of the scan. https://archive.org/details/cu31924086199514
 55. A. L. Boozer, *Amheida II: A Late Romano-Egyptian House in the Dakhla Oasis* (New York, 2015), chapter 6, paragraph 549, with note 7: the average house at Deir el-Medina, after Valbelle 1985, p. 117. https://dlib.nyu.edu/awdl/isaw/amheida-ii-house-b2/chapter6.xhtml
+56. W. J. Murnane, *Ancient Egyptian Coregencies*, Studies in Ancient Oriental Civilization 40 (Chicago, 1977), pp. 117–119: the years in which kings held their jubilees. https://isac-assets.s3.amazonaws.com/isac-publications/saoc40.pdf
+57. W. C. Hayes, *The Scepter of Egypt* II (Metropolitan Museum of Art, 1959), p. 259: the three jubilees of Amenhotep III. Text of the scan. https://archive.org/details/TheScepterofEgyptVol2TheHyksosPeriodandtheNewKingdom16751080BC
+58. *Egyptian Art in the Age of the Pyramids* (Metropolitan Museum of Art, 1999), p. 16 (J.-P. Lauer on Djoser's enclosure) and p. 125 (what a jubilee was for). Text of the scan. https://archive.org/details/EgyptianArtInTheAgeOfThePyramids
+59. H. Jauhiainen, *"Do Not Celebrate Your Feast Without Your Neighbours": A Study of References to Feasts and Festivals in Non-Literary Documents from Ramesside Period Deir el-Medina*, doctoral thesis (University of Helsinki, 2009), pp. 63, 80 and 200. https://helda.helsinki.fi/handle/10138/19196
+60. T. E. Peet, *The Rhind Mathematical Papyrus* (London, 1923), p. 32. Text of the scan. https://archive.org/details/Peet_1923
+61. B. P. Muhs, in M. Müller (editor), *Household Studies in Complex Societies*, Oriental Institute Seminars 10 (Chicago, 2015), pp. 326–327: the household lists of the soldier Hori. https://isac-assets.s3.amazonaws.com/isac-publications/ois10.pdf
+
+**Read for the first draft and no longer cited.** Wikipedia articles; nothing in the text rests on them any more.
+
+20. Wikipedia, "El Lahun". https://en.wikipedia.org/wiki/El_Lahun
+21. Wikipedia, "Opet Festival" (quoting [2]). https://en.wikipedia.org/wiki/Opet_Festival
+22. Wikipedia, "Sed festival". https://en.wikipedia.org/wiki/Sed_festival
+23. Wikipedia, "Deir el-Medina". https://en.wikipedia.org/wiki/Deir_el-Medina
+24. Wikipedia, "Min (god)". https://en.wikipedia.org/wiki/Min_(god)
+25. Wikipedia, "Rope stretcher". https://en.wikipedia.org/wiki/Rope_stretcher
 
 ## Standard references (known at second hand)
 
@@ -517,7 +526,7 @@ Method: on 24 December 2026, 13 claims were re-checked with ten web requests, fi
 
 Not re-checked for want of requests: the priests' rota of one month in four [1], the 70 days of embalming, the Roman-period life tables [12], the ancient DNA studies [17] [18] and the Saqqara workshop of [6], which we recall as dated 664–525 BC and not "after c. 700 BC" (unverified). In 6.6 the "double pipe" that arrived in the second millennium BC is, from memory of [S18], the double oboe; a double clarinet with parallel pipes is already Old Kingdom (unverified). *All of these were checked on 27 December 2026, see below.*
 
-**For the designer's rulings.** The Faiyum mission is set "under Senusret II, c. 1880 BC". On the chronology this document follows [S2], Senusret II reigned c. 1877–1870 BC (confirmed on 27 December 2026 from the table of reigns in [48]), so c. 1875 BC, as in 6.1, is the safer date; other chronologies put his reign earlier and allow c. 1880 BC. (The ruling has since been changed to c. 1875 BC.) The name Hetep-Senusret for the town rests on [9] and [42], which gives it to the larger, eastern part, under a mayor; the western part, tied to the king's cult, was Sekhem-Senusret; [20] gives only the older place name behind "Lahun", meaning "mouth of the canal".
+**For the designer's rulings.** The Faiyum mission is set "under Senusret II, c. 1880 BC". On the chronology this document follows [S2], Senusret II reigned c. 1877–1870 BC (confirmed on 27 December 2026 from the table of reigns in [48]), so c. 1875 BC, as in 6.1, is the safer date; other chronologies put his reign earlier and allow c. 1880 BC. (The ruling has since been changed to c. 1875 BC.) The name Hetep-Senusret for the town rests on [9] and [42], which gives it to the larger, eastern part, under a mayor; the western part, tied to the king's cult, was Sekhem-Senusret; [20] gives only the older place name behind "Lahun", meaning "mouth of the canal" (from Wikipedia; not checked elsewhere and not used in the text).
 
 **Second check of the marked lines, 27 December 2026.** A research agent took every line that carried a mark of doubt and looked for the point in works that could be opened: museum and university publications, peer-reviewed papers and ancient texts in translation. "Confirmed" means that the opened source says so; "corrected" that the document now says something else. On the same day a second agent, who had not done this check, opened the sources again and tested 24 groups of statements; its corrections are in the text and the table. The largest: the sizes of the houses at Lahun and at Deir el-Medina, both known after all.
 
@@ -547,3 +556,23 @@ Not re-checked for want of requests: the priests' rota of one month in four [1],
 | Senusret II c. 1877–1870 BC; the name Hetep-Senusret | Confirmed | [48]; [42] |
 | Egypt's objection to the casting of Cleopatra, April 2023 | Confirmed; now in section 7 | [51] |
 | Adults of one Middle Kingdom site dying at 30–34 | Removed: no source opened, and the text never used it | None |
+
+**Third check: statements that rested on Wikipedia, 27 December 2026.** Made by a research agent, who opened or re-opened the sources named. Every statement that had only a Wikipedia article behind it, or one beside another source, was confirmed, corrected or taken out. This table overrules the lines above where they differ, also where those still name [20] to [25].
+
+| Point | Result | Source |
+|---|---|---|
+| Sed festival: year 30, then every three to four years | Corrected: year 30 for the great kings of the New Kingdom, then years 34 and 37 under Amenhotep III; other kings broke the rule | [56] [57] |
+| Djoser's Sed court | Made exact: built for his spirit after death, not used in his lifetime | [58] |
+| Household lists from Lahun | Confirmed: three people, then nine; the third list, with six, added | [61] |
+| Rope-stretchers and the tomb of Menna | Confirmed; the Greek name probably means such land measurers | [60] |
+| Cord-stretching at the founding of a temple | Corrected: a rite of its own, not land measuring | [60] |
+| Boundaries lost in the flood | Now given as what Herodotus says | [28] |
+| Opet: dates, length, first record under Hatshepsut | Confirmed; made exact: only the barque of Amun is shown under Hatshepsut | [2] |
+| Festival of Min: four days | Taken out: one day | [26] |
+| Lahun: size of the town | Corrected: about 390 × 244 m, 9.5 ha, instead of 384 × 335 m | [42] |
+| Lahun: great houses of about 2,700 m² | Confirmed as the newest figure, beside Petrie's 2,520 m² | [42] [54] |
+| Lahun: middling houses of 100–170 m² | Confirmed | [53] |
+| Deir el-Medina: rooms in a house | Confirmed as four or more | [29] |
+| Free days at Deir el-Medina | Corrected: "more than a third of the year" under Merneptah taken out; two free days in ten, 72 a year, and feasts on top | [59] |
+| Servants owning property | Taken out, as in document 5 | None |
+| Washing and shaving of priests | Now given in the words of Herodotus instead of a reference book's | [28] |

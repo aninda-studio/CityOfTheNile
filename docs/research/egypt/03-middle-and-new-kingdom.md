@@ -1,6 +1,6 @@
 # Middle Kingdom, Second Intermediate Period and New Kingdom (c. 2055–1069 BC)
 
-*Egypt research for Civilization of the Nile, document 3 of 8. Begun on 23 December 2026 and completed from the first researcher's saved request log on 24 December 2026. Fact-checked on 24 December 2026: twelve claims, see the "Verification log" at the end and sources [33]–[41]. On 27 December 2026 every line that still carried a mark was settled by a research agent: it now has a source that was opened, or it was corrected, or it was removed (sources [42]–[81]). Numbers in square brackets refer to the Sources section. "(uncertain: ...)" marks what stays open and says why in a few words; "not found" marks a gap. Lines that never carried a mark rest on the sources they name, many of them Wikipedia. An author-and-year reference that stands alone, such as (Shaw 2000), names a standard work that was not opened: the line is common knowledge among scholars, but nobody has compared it with the book. Ancient dates are BC and approximate.*
+*Egypt research for Civilization of the Nile, document 3 of 8. Begun on 23 December 2026 and completed from the first researcher's saved request log on 24 December 2026. Fact-checked on 24 December 2026: twelve claims, see the "Verification log" at the end and sources [33]–[41]. On 27 December 2026 every line that still carried a mark was settled by a research agent: it now has a source that was opened, or it was corrected, or it was removed (sources [42]–[81]). Later that day a research agent also settled the statements that had rested only on Wikipedia: each was compared with a better source and confirmed, corrected, marked or removed (sources [82]–[121]). Numbers in square brackets refer to the Sources section. "(uncertain: ...)" marks what stays open and says why in a few words; "not found" marks a gap. No statement cites Wikipedia any more. An author-and-year reference that stands alone, such as (Shaw 2000), names a standard work that was not opened: the line is common knowledge among scholars, but nobody has compared it with the book. Ancient dates are BC and approximate.*
 
 ## Summary
 
@@ -9,7 +9,7 @@
 - **Second Intermediate Period (c. 1650–1550 BC).** Levantine "Hyksos" kings at Avaris, Kerma in the south, Thebes between them. The horse and chariot, composite bow and better bronze are traditionally credited to this period; the evidence is weaker than older books say.
 - **New Kingdom (c. 1550–1069 BC).** Empire in Nubia and the Levant; Hatshepsut's Punt voyage, obelisks and terraced temple; Akhenaten's new capital; Ramesses II, Kadesh and the Hittite treaty; then the Sea Peoples, the first recorded strike, tomb robberies and the rise of the priests of Amun.
 - **For the two missions.** Section 6.5 (the Faiyum, c. 1850 BC; the designer's ruling has since moved it to Senusret II, c. 1875 BC (at first c. 1880 BC), and 6.5 says what that changes) and section 6.6 (Waset under Hatshepsut, c. 1470 BC) list what a writer can state, what did not yet exist and where the evidence is thin.
-- **Caution.** Sources [1]–[32] are, but for one, Wikipedia articles read through an automated summary; the lines that once carried a mark now rest on ancient texts in translation, excavation reports and peer-reviewed articles [42]–[81]. Dates are approximate and chronologies differ. See "Gaps and open points".
+- **Caution.** The first draft rested largely on Wikipedia. On 27 December 2026 every statement that cited it was settled against ancient texts in translation, excavation reports, museum and university pages and peer-reviewed articles; what no such source supports is marked or gone. Dates are approximate and chronologies differ. See "Gaps and open points".
 
 ## Terms used
 
@@ -27,7 +27,7 @@
 | Cataract | A stretch of rapids on the Nile that blocks boats; six are numbered from Aswan southwards. |
 | Wawat, Kush | Egyptian names for Lower Nubia (First to Second Cataract) and for Upper Nubia beyond it. |
 | Medjay | Desert people of Nubia; by the New Kingdom the word meant a police force. |
-| Punt | A land reached by the Red Sea, the source of incense; it is usually placed in Africa, near the southern end of that sea [58, p. 101][100]. |
+| Punt | A land reached by the Red Sea, the source of incense; it is usually placed in Africa, near the southern end of that sea [58, p. 102][100]. |
 | Hyksos | Greek form of Egyptian *heqau khasut*, "rulers of foreign lands": the Levantine kings of Dynasty 15. |
 | Composite bow | A bow built of wood, horn and sinew glued in layers, stronger than a plain wooden bow of the same length. |
 | *Khepesh* | A bronze sword with a curved, sickle-shaped blade. |
@@ -223,7 +223,7 @@ Kerma, close to the Third Cataract, was the capital of the kingdom the Egyptians
 | Hatshepsut | Section 4.2 | Trade and building rather than conquest |
 | Thutmose III | Seventeen campaigns in his own annals [44, vol. II § 396]. **Megiddo**, year 23 (c. 1457 BC): he took the narrow Aruna pass against a coalition of Canaanite rulers led by the king of Kadesh, won the battle and took the city after a siege [58, p. 114][44, vol. II §§ 408-443] (its length, often given as seven months, was not found in an opened source). Children of the defeated rulers were brought up in Egypt, so that a loyal heir was ready when a ruler died [58, p. 115][44, vol. II § 467]. His own annals list the spoil: 2,041 mares, 191 foals and 924 chariots [44, vol. II § 435]. Some twenty years after her death Hatshepsut's name and images as king were erased [77, p. 51] | Vassals, tribute lists, garrisons |
 | Amenhotep II, Thutmose IV | Peace with Mitanni, sealed when Thutmose IV married a daughter of its king [58, p. 147] | Diplomacy replaces war |
-| Amenhotep III | 38 years [58, p. 250], almost without war (Shaw 2000). Built the Malqata palace on the Theban west bank, a spread of one-storey buildings over more than 32 hectares (80 acres) with a great T-shaped lake [58, pp. 244-245], much of Luxor temple, and a mortuary temple of which the Colossi of Memnon remain (document 7) | Opulence; the jubilee festival |
+| Amenhotep III | 38 years [58, p. 250], almost without war (Shaw 2000). Built the Malqata palace on the Theban west bank, a spread of one-storey buildings over more than 32 hectares (80 acres) with a great T-shaped lake [58, p. 245], much of Luxor temple, and a mortuary temple of which the Colossi of Memnon remain (document 7) | Opulence; the jubilee festival |
 | Akhenaten | Section 4.3 | A capital from nothing |
 | Tutankhamun | A child king. He seems to have ruled from Amarna for about three years; then his government left it and restored the old gods [58, p. 300]. That work says the residence moved to Thebes; standard histories put the court at Memphis, with Thebes restored as the religious centre (Shaw 2000). His Restoration Stela, later taken over by Horemheb [67], describes neglected temples and re-endows Amun (Shaw 2000). Tomb found almost intact in 1922 (Shaw 2000) | Restoration |
 | Ay, Horemheb | Horemheb, chief general of the army under Tutankhamun [67], issued an edict at Karnak against corrupt officials and officers, used blocks of the Aten temples in his pylons there [67] and chose his vizier Paramessu (Ramesses I) as heir (Shaw 2000). He says that the god Horus of his home town put him on the throne; whether Tutankhamun had named him heir is still debated [67] | Law reform; succession by merit |
@@ -234,23 +234,23 @@ Daughter of Thutmose I [98] and widow of her half-brother Thutmose II [58, pp. 7
 
 | Topic | Facts |
 |---|---|
-| **Punt expedition**, by year 9 (c. 1471 BC) [44, vol. II § 292][58, p. 101] | Five ships are shown [44, vol. II § 252]. The chancellor Nehsi was charged with sending them off; he is often said to have led the voyage, but the leader in the reliefs is an unnamed "king's messenger", and Nehsi more probably organised it from home [77, p. 194]. The text over the ships names the cargo: fragrant woods, myrrh resin and fresh myrrh trees, ebony, ivory, gold, incense, eye paint, apes, monkeys, dogs and panther skins [44, vol. II § 265]; another gives 31 live myrrh trees [44, vol. II § 272]. The reliefs at Deir el-Bahari show the ruler of Punt, Perehu (Parahu), and his wife Eti (Ati) [44, vol. II §§ 254, 258], and domed houses on stilts [66, pp. 330-331]. Ship size and crew: not found. Port of departure: not stated; a rope store at Mersa Gawasis held a steering oar and ship planks that may be of about her time [103] |
+| **Punt expedition**, by year 9 (c. 1471 BC) [44, vol. II § 292][58, p. 102] | Five ships are shown [44, vol. II § 252]. The chancellor Nehsi was charged with sending them off; he is often said to have led the voyage, but the leader in the reliefs is an unnamed "king's messenger", and Nehsi more probably organised it from home [77, p. 194]. The text over the ships names the cargo: fragrant woods, myrrh resin and fresh myrrh trees, ebony, ivory, gold, incense, eye paint, apes, monkeys, dogs and panther skins [44, vol. II § 265]; another gives 31 live myrrh trees [44, vol. II § 272]. The reliefs at Deir el-Bahari show the ruler of Punt, Perehu (Parahu), and his wife Eti (Ati) [44, vol. II §§ 254, 258], and domed houses on stilts [66, pp. 330-331]. Ship size and crew: not found. Port of departure: not stated; a rope store at Mersa Gawasis held a steering oar and ship planks that may be of about her time [103] |
 | Where Punt was | Still disputed; most proposals lie on the African side of the southern Red Sea. The chemistry of two New Kingdom baboon mummies, published in 2020, points to a region that takes in much of Ethiopia, Eritrea and Djibouti and parts of Somalia and Yemen [100]. A DNA study of 2023, on a later baboon mummy, points to Eritrea, Ethiopia and eastern Sudan, and suggests, without proof, that Punt was where the later port of Adulis stood [101] |
 | **Obelisks** at Karnak | Two pairs. An earlier pair, larger than the one that still stands, was raised under Senenmut at the far east end of the temple of her day; only pieces of it are left [76]. (Some scholars think that it marked an eastern entrance [76].) A second pair in the Wadjet Hall, inscribed for her jubilee in year 16 (c. 1464 BC, ours) [34]. **The obelisk that still stands is the northern one of this second pair** [34]: 29.50 m and about 328 tonnes (323 English tons) [87, p. 9] (30 m in [34]). In that table only the obelisk of the Lateran in Rome is taller among those that stand. The top of its fallen twin lies by the sacred lake [34]. Its base inscription gives seven months for the work in the quarry, from year 15, second month of winter, day 1, to year 16, fourth month of summer, last day (c. 1465–1464 BC, ours) [38][44, vol. II § 318]. The same inscription, in the one English translation opened, says that the obelisks' "upper sides" were of electrum, a natural mix of gold and silver [41]; an older scholarly translation has "(their) summit[s] being of electrum" in one line, and calls the whole pair "wrought with very much electrum" in another [44, vol. II §§ 309, 315]. Metal on the points is therefore certain, and more than the points was covered: two tombs of the time show such obelisks in two colours, red below and yellow above [77, pp. 203, 206]. How far down the metal went is not known; one early specialist thought that the whole shaft was covered [45, pp. 104-105]. One scholar doubts that these are the obelisks of Senenmut's rock inscription at Aswan [38] |
 | The Unfinished Obelisk at Aswan | One obelisk cracked in the quarry and was left there [45, pp. 27-28]: 41.75 m if finished, about 1,190 tonnes by the sum of the engineer who cleared it [45, p. 30]. No inscription dates it: he thought it might be Hatshepsut's, but only with "a good deal of caution" [45, p. 27] |
 | **Deir el-Bahari** temple, *Djeser-djeseru*, "Holy of Holies" [98] | Begun about her year 7 [77, p. x][97, pp. 147-148]; dated work lists of the builders run from year 10 to year 20 (c. 1470–1460 BC, ours) [77, p. 194]. It stands beside the temple of Mentuhotep II, which inspired its design [58, p. 84]; the first plan seems to have been a copy of it [77, p. 140]. Three levels joined by ramps, with pillared porticoes [98][58, p. 84]. An avenue led up from a valley temple near the fields [97, p. 4], lined by sandstone sphinxes: about seventy by the estimate of those who study the pieces [77, pp. 74, 84], "more than a hundred" in the preface of the same book [77, p. x]. Two shallow T-shaped papyrus pools with small round flower beds lay beside the first ramp, and a few trees stood there [97, p. 90]. Nearly all limestone [58, p. 84] |
 | Its reliefs and shrines | Porticoes show the Punt voyage, the shipping of obelisks to Karnak and her birth as the child of Amun; shrines of Hathor and Anubis, an open-air altar for the sun god, and a sanctuary of Amun cut into the cliff [98][58, p. 84]. Amun's barque came here on its yearly visit to the west bank, the Beautiful Festival of the Valley [58, p. 84] |
-| Other works | The Red Chapel, a shrine for Amun's barque at Karnak, which carries the oldest evidence for the Opet festival [73]; buildings in the temple of Mut, among them a gateway and a hall for festivals of drunkenness [77, p. x]; two rock shrines of the lioness goddess Pakhet near Beni Hasan [58, p. 102] |
-| Trade and war | Her inscription near Beni Hasan says that she restored temples left in ruins since the Hyksos [58, p. 102]. Ten inscriptions at the turquoise mines of Sinai, and one on a rock nearby, are of her time [58, p. 103]. There was war in Nubia: a rock inscription of year 12 records a campaign, and a viceroy speaks of one in year 20 [77, p. 189] |
+| Other works | The Red Chapel, a shrine for Amun's barque at Karnak, which carries the oldest evidence for the Opet festival [73]; buildings in the temple of Mut, among them a gateway and a hall for festivals of drunkenness [77, p. x]; two rock shrines of the lioness goddess Pakhet near Beni Hasan [58, p. 103] |
+| Trade and war | Her inscription near Beni Hasan says that she restored temples left in ruins since the Hyksos [58, p. 103]. Ten inscriptions at the turquoise mines of Sinai, and one on a rock nearby, are of her time [58, p. 103]. There was war in Nubia: a rock inscription of year 12 records a campaign, and a viceroy speaks of one in year 20 [77, p. 189] |
 | Her officials | Senenmut, chief steward of Amun, supervised the building of the temple [58, p. 84]; the Egyptian ministry of antiquities calls him its designer [98]. Hapuseneb was High Priest of Amun and Nehsi the chancellor [58, pp. 112-113] |
-| Afterwards | Thutmose III had her figures and names as king erased, some twenty years after her death [77, p. 51]; Akhenaten's men later cut out those of Amun, and Ramesses II had them restored [44, vol. II §§ 191-194]. Naville began to clear the temple in 1893, for the Egypt Exploration Fund [97, p. 155][58, p. 99]; a joint Polish and Egyptian mission has worked there since 1961 [99] |
+| Afterwards | Thutmose III had her figures and names as king erased, some twenty years after her death [77, p. 51]; Akhenaten's men later cut out those of Amun, and Ramesses II had them restored [44, vol. II §§ 191-194]. Naville began to clear the temple in 1893, for the Egypt Exploration Fund [97, p. 155][58, p. 100]; a joint Polish and Egyptian mission has worked there since 1961 [99] |
 
 ### 4.3 Akhenaten, the Aten and Akhetaten (Amarna)
 
-- **The Aten.** Akhenaten raised the Aten, the visible disc of the sun, above all other gods; this is often called the first monotheism [9]. The Aten was worshipped in roofless courts filled with several hundred offering tables [67], with the king as its only interpreter, and Amun's name was hacked out of monuments (Kemp 2012).
-- **The new capital.** In about year 5 (c. 1348 BC, ours; 1346 in [12]) he founded Akhetaten, "Horizon of the Aten", on the east bank in Middle Egypt and marked its limits with sixteen boundary stelae cut into the cliffs, thirteen on the east side and three on the west [67].
-- **Built fast.** The royal family could move in by year 8 and the city was probably complete by year 9 [12]. Most buildings were whitewashed mudbrick; the main ones were faced with stone, cut as *talatat*, small standard blocks that were light and quick to lay [12].
-- **The city.** It stretched about 13 km along the river on a north–south "Royal Road": a central city with the main ceremonial and administrative buildings; a North City with royal palaces; southern suburbs with the estates of the great officials; and a separate village for the tomb workmen [12]. Population: estimates run from 20,000 to 50,000 [67].
+- **The Aten.** Akhenaten raised the Aten, the visible disc of the sun, above all other gods. Some call this the first monotheism; the specialist read here calls that a misnomer, since many people at Amarna still turned to household gods such as Bes and Taweret [67]. The Aten was worshipped in roofless courts filled with several hundred offering tables [67], with the king as its only interpreter, and Amun's name was hacked out of monuments (Kemp 2012).
+- **The new capital.** In about year 5 (c. 1348 BC, ours; c. 1347 in [67]) he founded Akhetaten, "Horizon of the Aten", on the east bank in Middle Egypt and marked its limits with sixteen boundary stelae cut into the cliffs, thirteen on the east side and three on the west [67].
+- **Built fast.** By one account the court had moved in by year 6 and the heart of the great Aten temple stood before year 9 [58, pp. 282, 285]. Most buildings were mudbrick; the main temples and palaces were of limestone cut nearby as *talatat*, blocks smaller than before, probably to build fast [67].
+- **The city.** It was long and narrow: some 6 km along the river and about 1 km into the desert [67] (an older work, which counts the outlying places too, has almost 13 km [58, p. 282]). A "Royal Road" joined a North City with royal palaces to the Central City with its temples, palaces and offices. South of that lay the Main City, the largest quarter of houses, with the estates of officials and master craftsmen among small houses; to the north a smaller suburb; and out in the desert two villages of workmen [67]. Population: estimates run from 20,000 to 50,000 [67].
 - **The cost.** Skeletons from the cemetery of the ordinary people show hard lives: many broken bones, signs of poor health in the eye sockets, and short bodies (women 153.5 cm, men 163.9 cm on average) [67].
 - **The Amarna Letters.** Section 5.6.
 - **The end.** The city was largely abandoned under Tutankhamun, shortly after Akhenaten's death; a small settlement probably stayed on in the south, and there may have been some life in it until Horemheb [67]. Its plan was never built over.
@@ -259,34 +259,34 @@ Daughter of Thutmose I [98] and widow of her half-brother Thutmose II [58, pp. 7
 
 | King | Main acts |
 |---|---|
-| Seti I | Wars in western Asia, Libya and Nubia in his first decade; took Kadesh, which later went back to the Hittites [9]. Temple at Abydos with its king list (document 7). With Ramesses II he built the Great Hypostyle Hall at Karnak: 103 × 52 m, about 5,400 m², with 134 sandstone columns, 12 of them 21 m tall [76] and 122 lower ones: 15 m, with a shaft of 12 m, in [76], and 12 m in [81] ([30] has 5,000 m² and 10 m) |
+| Seti I | Wars in western Asia, Libya and Nubia in his first decade; took Kadesh, but could not hold northern Syria against the Hittites and came to terms with their king [58, pp. 327-328]. Temple at Abydos with its king list (document 7). With Ramesses II he built the Great Hypostyle Hall at Karnak: 103 × 52 m, about 5,400 m², with 134 sandstone columns, 12 of them 21 m tall [76] and 122 lower ones: 15 m, with a shaft of 12 m, in [76], and 12 m in [81] |
 | Ramesses II | 66 years. Kadesh, the peace treaty and his buildings: below |
-| Merenptah | Year 5 (c. 1208 BC): defeated a Libyan invasion allied with northern "Sea Peoples". His victory stela, a granite slab over 3 m high found by Petrie at Thebes in 1896, carries the earliest known mention of Israel, written as the name of a people; a minority of scholars read the word differently [15] |
+| Merenptah | Year 5 (c. 1208 BC): defeated a Libyan invasion allied with northern "Sea Peoples" [58, p. 353]. His victory stela, a granite slab 3.12 m high found by Petrie at Thebes in 1896 [44, vol. II § 878], carries the earliest known mention of Israel [44, vol. III § 603], the only one in Egyptian records [58, p. 353] |
 
 | Ramesses II | Facts |
 |---|---|
-| **Kadesh**, year 5 (May 1274 BC) [14] | Fought in Syria against the Hittite king Muwatalli II. The army marched in four divisions, Amun, Ra, Seth and Ptah; one set of estimates gives Egypt 16,000 infantry and 2,000 chariots, and the Hittites 2,500 chariots [14]. Misled by a false report planted by the Hittites, the army was caught on the march: Hittite chariots charged the Ra division, and the arrival of a separate force, the Ne'arin, surprised them in turn [14]. Egyptian and Hittite records disagree about the outcome; modern historians call it a draw [14]. It is described as the largest chariot battle ever fought and the earliest battle whose tactics are known [14]; source [11] makes a similar "first" claim for Megiddo |
-| **Peace treaty**, year 21 (c. 1259 BC, ours; 1258 in [14]) | Made with the Hittite king Hattusili III. A clay copy was found at the Hittite capital, Hattusa, and is in the Istanbul Archaeology Museum; a replica hangs at the United Nations in New York [14]. Its terms: no more wars of conquest between the two, help against any attacker, and fugitives handed back by both sides and treated humanely, with the gods of both lands as witnesses. The Egyptian text is carved at Karnak, and part of it at the Ramesseum [44, vol. III §§ 367-391] |
-| Pi-Ramesses | A new capital in the Delta [9], at Qantir beside old Avaris; Seti I founded it [67] |
-| Abu Simbel | His rock-cut temples in Nubia [9]; details in document 7 |
+| **Kadesh**, year 5 (c. 1275 BC, ours; 1286 in [58, p. 340]) | Fought in Syria against the Hittite king Muwatalli II [58, p. 340]. The army marched in four divisions, Amun, Ra, Ptah and Seth, by a modern guess about 5,000 men each [44, vol. III § 298 and p. 153]. Misled by a false report from two men sent by the Hittites, the king went ahead with one division. Then 2,500 Hittite chariots, three men in each, broke through the Ra division on the march and surrounded his camp; a separate force of "recruits", the Ne'arin, came up and began his rescue [44, vol. III §§ 298-302]. The Egyptian texts tell of a great victory. In fact he did not take Kadesh, and Syria as far south as that city stayed with the Hittites [44, vol. III § 304]; one historian calls it "a somewhat questionable victory" [58, p. 340]. It is said to be the first battle in history whose tactics can be followed [44, vol. III § 298] |
+| **Peace treaty**, year 21 (c. 1259 BC, ours; 1269 in [104]) | Made with the Hittite king Hattusili III. A clay copy was found in 1906 at the Hittite capital, Hattusa, and is in the Archaeological Museum in Istanbul; the United Nations in New York has a copper replica [104]. Its terms: no more wars of conquest between the two, help against any attacker, and fugitives handed back by both sides and treated humanely, with the gods of both lands as witnesses. The Egyptian text is carved at Karnak, and part of it at the Ramesseum [44, vol. III §§ 367-391] |
+| Pi-Ramesses | A new capital in the Delta, near today's village of Qantir [58, pp. 339-340], beside old Avaris; Seti I founded it [67] |
+| Abu Simbel | His rock-cut temples in Nubia [58, p. 340]; details in document 7 |
 | Ramesseum | His mortuary temple at Thebes: a stone temple ringed by vaulted mudbrick storerooms (section 5.3) |
 
 ### 4.5 Dynasty 20: crisis and the end
 
-- **Ramesses III and the Sea Peoples.** He fought Libyans in years 5 and 11 [26] (years 6 and 11 in [9]). In year 8 (c. 1177 BC, ours) he met a coalition now called the Sea Peoples, the Peleset, Tjeker, Shekelesh, Denyen and Weshesh [44, vol. IV § 64][68], in two battles now named after Djahy (on land) and the Delta (on water) [9]. The reliefs of his mortuary temple at Medinet Habu show both [26], and Papyrus Harris I also records these wars [17]. Their cost drained the treasury [26].
-- **The strike.** In year 29 (c. 1156 BC, ours) the royal tomb workmen stopped work because their rations were overdue: the first known labour strike in recorded history [9][26] (section 5.2).
-- **The harem conspiracy.** A queen, Tiye, plotted to put her son Pentaweret on the throne. Trial records survive (the Judicial Papyrus of Turin); 38 people were sentenced to death by [26], about 30 by a specialist's count [68]. A study of the king's mummy led by Zahi Hawass, published in the *British Medical Journal* in December 2012, found a deep knife wound across the throat [26]; but nobody has shown that the cut was made before death, and a specialist calls the murder "wholly unsubstantiated" [68].
+- **Ramesses III and the Sea Peoples.** He fought Libyans in years 5 and 11 [68]. In year 8 (c. 1177 BC, ours) he met a coalition now called the Sea Peoples, the Peleset, Tjeker, Shekelesh, Denyen and Weshesh [44, vol. IV § 64][68], in two battles: one on the shore of the Delta, against a landing from ships, and one on land in "Djahy", that is, Canaan [68]. The reliefs of his mortuary temple at Medinet Habu show both [68], and Papyrus Harris I also records these wars [44, vol. IV §§ 397-412]. He kept the invaders out of Egypt, but Peleset and Tjeker settled on the coast of Canaan, and Libyans went on raiding the west bank [68].
+- **The strike.** In year 29 (c. 1156 BC, ours) the royal tomb workmen stopped work because their rations were overdue. The scholar who studied these men's work counts it as the first event on record that can seriously be called a strike [69, p. 257] (section 5.2). One specialist blames the officials' concern with the coming jubilee, not a failing state [68].
+- **The harem conspiracy.** A lady of the harem, Tiye, often called a queen although no text gives her the title, plotted to put her son Pentaweret on the throne. Trial records survive (the Judicial Papyrus of Turin); about 30 people were put to death or made to kill themselves [68]. A study of the king's mummy, published in 2012, found that the throat had been cut; but nobody has shown that the cut was made before death, and a specialist calls the murder "wholly unsubstantiated" [68].
 
 | Symptom of decline after Ramesses III | Evidence |
 |---|---|
-| Late rations | The year 29 strike [16][26] and a series of later ones [68], among them one in year 3 of Ramesses X by "unpaid and hungry workmen" [58, p. 377] |
+| Late rations | The year 29 strike [69, pp. 192-198][68] and a series of later ones [68], among them one in year 3 of Ramesses X by "unpaid and hungry workmen" [58, p. 377] |
 | Grain price inflation | From Ramesses III to Ramesses VII the price of emmer rose to eight and at times twenty-four times the older standard; it stayed high until Ramesses X and fell before c. 1070 BC [63, pp. 55-56] |
-| **Tomb robbery trials** | **Ramesses IX, year 16** (c. 1111 BC, ours; "around 1100 BC" in [27]). The Abbott Papyrus (British Museum 10221) records a commission that inspected ten royal tombs. It found the tomb of King Sobekemsaf II robbed, two of four tombs of the Chantresses and all the private tombs disturbed [27]. The papyrus is framed by the rivalry of Paser, mayor of eastern Thebes, and Pawero, mayor of the west bank; the court ended by discrediting Paser [27]. Paser had reported damage to a royal tomb, that of Amenhotep I, and Pawero, whose charge the tombs were, had reported thefts to the vizier; the papyrus is "a biased account" from Pawero's side [72, pp. 16-17, 32]. Papyrus Leopold II holds the robbers' confession for Sobekemsaf's tomb [27]. **Ramesses XI**: more trials in the first two years of the "Renaissance" era, recorded in Papyrus Mayer A and British Museum papyri 10052, 10403 and 10383 [22]. Punishments: not found |
-| Loss of empire | Egypt withdrew from the southern Levant over about a hundred years, and its territory and wealth shrank sharply in the mid-12th century BC [20]. In Nubia the viceroy Pinehesy kept a power base of his own after retreating there [22] |
-| Insecurity at Thebes | Pinehesy, Viceroy of Kush, drove the High Priest of Amun, Amenhotep, from office and held the Theban region for a time [22]. Deir el-Medina was abandoned c. 1110–1080 BC [16] |
-| **Power of the priesthood of Amun** | Papyrus Harris I puts 14.5% of the farmland under temples, and four-fifths of that under the Theban temples of Amun (section 5.3) [17]. Under Ramesses XI Piankh was both Viceroy of Kush and High Priest [21]; the High Priest Herihor dated documents by his own years [22]. For most of Dynasty 20 one family had held the office, from the brothers Usermaatranakhte and Ramessesnakhte (some 40 years) to Amenhotep of the next generation, who was driven out under Ramesses XI [22][68]; Herihor came after them |
+| **Tomb robbery trials** | **Ramesses IX, year 16** (c. 1111 BC, ours). The Abbott Papyrus (British Museum 10221) records a commission that inspected ten royal tombs. It found one of them robbed, that of King Sobekemsaf, and also two of the four tombs of the Chantresses and all the private tombs [72, pp. 28-32]. Behind the papyrus stands the rivalry of Paser, mayor of eastern Thebes, and Pawero, who was in charge of the west bank; the court ended by finding Paser in the wrong [72, p. 32]. Paser had reported damage to a royal tomb, that of Amenhotep I, and Pawero, whose charge the tombs were, had reported thefts to the vizier; the papyrus is "a biased account" from Pawero's side [72, pp. 16-17, 32]. Papyrus Amherst holds part of the robbers' confession for Sobekemsaf's tomb [72, pp. 28, 33]. **Ramesses XI**: more trials in the first two years of the "Renaissance" era, recorded in Papyrus Mayer A and British Museum papyri 10052, 10403 and 10383 [72, pp. 2-3]. Punishments: Papyrus Mayer A mentions seven men put to death "on the stake", that is, impaled; witnesses swore by the same penalty [72, p. 27] |
+| Loss of empire | Less than a century after Ramesses III all Egyptian control over Canaan had ended, and a large part of Nubia was lost as well [68]; within a few years of his death the expeditions to the mines of Sinai stopped [58, p. 365]. The viceroy Pinehesy went back to Nubia with his army and was never fully beaten [61] |
+| Insecurity at Thebes | Pinehesy, Viceroy of Kush, came to Thebes with troops after a rising there, drove the High Priest of Amun, Amenhotep, from office and later went back to Nubia [58, p. 378]. Deir el-Medina was abandoned in the reign of Ramesses XI [71] |
+| **Power of the priesthood of Amun** | By an old count from Papyrus Harris I the temples held about 14.5% of the farmland, and the Theban temples of Amun four-fifths of that (section 5.3) [44, vol. IV § 167]. Under Ramesses XI the general Herihor became High Priest, Viceroy of Kush and vizier of Upper Egypt in one person, and named the king only in passing on his own buildings [58, p. 378]. For most of Dynasty 20 one family had held the office, from the brothers Usermaatranakhte and Ramessesnakhte (some 40 years) to Amenhotep of the next generation, who was driven out under Ramesses XI [68][58, p. 378]; Herihor came after them |
 
-**The end.** In his year 19 (c. 1081 BC, ours) Ramesses XI's government proclaimed a "Renaissance" era (*wehem mesut*, usually translated "repeating of births"), probably to mark the return of order after Pinehesy's coup [22]. In practice Middle and Upper Egypt passed to the High Priests of Amun at Thebes, while Smendes, who is generally thought to have succeeded Ramesses XI, ruled the north from a new capital at Tanis [22]. Ramesses XI's tomb in the Valley of the Kings was left unfinished [22]. The New Kingdom ends with his death, c. 1069 BC; document 4 continues.
+**The end.** In his year 19 (c. 1081 BC, ours) Ramesses XI's government proclaimed a "Renaissance" era (*wehem mesut*, usually translated "repeating of births") [72, p. 3][105]; an older book puts its start in year 22 and links it with Herihor's rise to power [58, p. 378]. In practice Upper Egypt passed to Herihor at Thebes, while Smendes, a rich man of Tanis, ran the north and took the title of king after Ramesses XI died [58, pp. 378-379]. Ramesses XI's tomb in the Valley of the Kings was left unfinished [66, p. 407]. The New Kingdom ends with his death, c. 1069 BC; document 4 continues.
 
 ## 5. Themes
 
@@ -296,90 +296,90 @@ Thebes (Egyptian *Waset*; "Thebes" is the later Greek name) was the home town of
 
 | Place | Egyptian name | What it was |
 |---|---|---|
-| Karnak | *Ipet-sut* (also written *Ipet-isut*), "the most select of places" [30] | Amun's main temple. A small mudbrick temple of Intef II (c. 2100 BC) is the first that is certain; Senusret I replaced it in limestone [76], and about thirty kings added to it [30] |
-| Luxor temple | *Ipet-resyt*, "southern sanctuary" [73] | About 2 km south of Karnak; the goal of the Opet procession [18]. The standing temple is mainly the work of Amenhotep III and Ramesses II (document 7) |
+| Karnak | *Ipet-sut* (also written *Ipet-isut*), "the most select of places" [106] | Amun's main temple. A small mudbrick temple of Intef II (c. 2100 BC) is the first that is certain; Senusret I replaced it in limestone [76], and nearly every king of the New Kingdom added to it [106] |
+| Luxor temple | *Ipet-resyt*, "southern sanctuary" [73] | About 3 km south of Karnak; the goal of the Opet procession [107]. The standing temple is mainly the work of Amenhotep III and Ramesses II (document 7) |
 | West bank | | Royal mortuary temples along the edge of the fields, tombs in the desert behind |
 
 | Festival | Season | What happened |
 |---|---|---|
-| Opet | Second month of the flood season [18] | The statues of Amun-Ra, his wife Mut and their son Khonsu travelled from Karnak to Luxor, carried along the processional road or sailed in a river barque. The rites renewed the king's right to rule. People watched from the riverbank. It lasted 11 days under Thutmose III and 24, later 27, under Ramesses III. The oldest evidence is on Hatshepsut's Red Chapel [18] |
-| Beautiful Festival of the Valley | New moon of the second month of the harvest season [31] | A festival of the dead, traced back to the Middle Kingdom. The barques of Amun-Ra, Mut and Khonsu left Karnak to visit the royal mortuary temples on the west bank [31]; under Hatshepsut the end point was Amun's sanctuary in her own temple [25]. Families carried flowers to their relatives' tombs, offered food and drink, and drank and slept at the tombs [31] |
+| Opet | Second month of the flood season [73] | Amun-Ra travelled from Karnak to Luxor in his barque; by the time of Tutankhamun his wife Mut, their son Khonsu and the king's own barque went with him. Under Hatshepsut priests carried it south along the road, past six way stations, and it came home by river; later both ways were by river, with a company keeping pace on land. The rites renewed the king's power to rule. It lasted 11 days under Thutmose III and 24, perhaps later 27, under Ramesses III. The oldest evidence is on Hatshepsut's Red Chapel [73] |
+| Beautiful Festival of the Valley | Second month of the harvest season [77, p. 108], beginning with the new moon [110, pp. 73, 150] | A festival of the dead, first seen under Mentuhotep II [108]. The barque of Amun-Ra crossed the river to the royal mortuary temples on the west bank, first that of the reigning king; the goal was Deir el-Bahari [109]. Mut and Khonsu went with him only from Dynasty 19 on [110, p. 148]. Families held a banquet at night at the tombs of their ancestors [109][110, p. 148], and tomb pictures of Dynasty 18 show bouquets of flowers from the temple of Amun being given out [110, p. 148]. The offerings were made on two days; the tomb workmen sometimes had six to eight days off [110, pp. 150-151]. It began with gatherings at night in the temples, and drinking was at the heart of it: the living hoped to see the goddess and so to give new life to their dead [77, p. 111] |
 
 ### 5.2 The Valley of the Kings and Deir el-Medina
 
-From early Dynasty 18 kings gave up pyramids for hidden rock-cut tombs in a desert valley behind the west bank, with their mortuary temples built separately at the edge of the fields; the plundered pyramids of older kings are the usual explanation [58, p. 48]. The men who cut and painted the tombs, the "Servants in the Place of Truth", lived with their families in a walled state village now called Deir el-Medina (*Set-Maat*, "Place of Truth") [16].
+From early Dynasty 18 kings gave up pyramids for hidden rock-cut tombs in a desert valley behind the west bank, with their mortuary temples built separately at the edge of the fields; the plundered pyramids of older kings are the usual explanation [58, p. 48]. The men who cut and painted the tombs, the "Servants in the Place of Truth", lived with their families in a walled state village now called Deir el-Medina (*Set-Maat*, "Place of Truth") [71, pp. 1, 4].
 
 | Aspect | Facts |
 |---|---|
-| Life of the village | The first datable remains are of Thutmose I; it was abandoned c. 1110–1080 BC under Ramesses XI. At its peak about 68 houses stood on 5,600 m², averaging 70 m² each [16][71] |
-| The gang | Two sides, "left" and "right", each under a foreman who also oversaw the village [16]. About 40 men in year 29 of Ramesses III, 20 to a side; raised to 120 in year 2 of Ramesses IV and a few years later cut to 60, the other men becoming service staff [69, pp. 105, 113, 183, 192, 209] |
-| Support staff | A service staff worked for the village: men who carried water, brought vegetables and fish and cut firewood, a potter, a washerman, a gypsum maker and a gatekeeper [69, p. 241]. Where the water came from is not known; the great well near the village was dug only under Ramesses III (docs/research/visual/crafts-goods.md). The main well "half an hour's walk" away in [16] is not supported |
-| **Working week** | Eight days of work, then two days off; on working days the men slept in a camp overlooking Hatshepsut's temple [16]. Absences were logged with their reasons: illness, family matters, a quarrel with a wife, a hangover. Under Merenptah more than a third of the year was time off [16] |
-| **Wages** | Paid in rations, at up to three times a farm labourer's rate, with extra food and drink at festivals [16]. Monthly grain: a workman 4 khar of emmer and 1.5 khar of barley (5.5 khar, about 420 litres); a foreman or scribe 7.5 khar. It came from the royal granary and could feed a household [70]. An ostracon of the strike year has just these sums as "the expected" ones: 7.5 khar for the foreman and 5.5 for each of eighteen men, paid when the strike of that month was over [69, p. 197] |
-| Records | About 5,000 ostraca, covering both business and literature, were found in a well near the village [16]: the richest record of ordinary working lives from ancient Egypt (Černý 1973) |
-| **The strike**, year 29 of Ramesses III | With rations 18 days late, the men put down their tools and walked out, saying "We are hungry" (Wikipedia, "Deir el-Medina") [16]. It is called the first known strike in recorded history [9][26]. The record is a papyrus now in Turin. On day 10 of the month the men came out and sat down behind the temple of Thutmose III; on day 11 they reached the gate of the Ramesseum and on day 12 they went in. On day 13 a chief of police told them to lock their doors, fetch their wives and children and sit down at the temple of Seti I. About day 17 the grain of the month before was paid. They came out again in later months [69, pp. 194-198] |
+| Life of the village | The oldest dated remains are bricks of the village wall stamped with the name of Thutmose I. It began with a dozen houses, had about 40 after the enlargement in the time of Horemheb, and in its last phase about 68 inside a wall round 5,600 m². It was abandoned in the reign of Ramesses XI, and people went on coming to the site to bury and to worship [71, pp. 4-5]. For the size of a house see document 6 |
+| The gang | Two sides, "right" and "left", each under a foreman; the two foremen and the scribe were the "leaders" of the crew [69, pp. 192, 194, 198]. About 40 men in year 29 of Ramesses III, 20 to a side; raised to 120 in year 2 of Ramesses IV and a few years later cut to 60, the other men becoming service staff [69, pp. 105, 113, 183, 192, 209] |
+| Support staff | A service staff worked for the village: men who carried water, brought vegetables and fish and cut firewood, a potter, a washerman, a gypsum maker and a gatekeeper [69, p. 241]. Where the water came from is not known; the great well near the village was dug only under Ramesses III (docs/research/visual/crafts-goods.md). |
+| **Working week** | Weeks of ten days [69, p. 36]: as a rule the last two of each ten were free, and often the first day of the month too. Feasts took some 40 more days of the year (the last figure is our reading of the evidence there) [110, pp. 39-43, 58-59, 222-223]. On working days the men slept in stone huts near the tomb or on the path above the valley and came home for the free days [111]. Absences were written down with their reasons. In the list of year 40 of Ramesses II illness is by far the most frequent; others are a scorpion's sting, nursing a fellow workman and a burial [112]. Other records mention drinking [110, pp. 283-284] |
+| **Wages** | Paid in kind: grain every month, oil every week, cloth once a year, and vegetables, water, firewood and fish regularly. Meat was an extra, and special payments sometimes came as a favour from the king or a temple [70, p. 7]. How this compared with a farm labourer's pay: not found. Monthly grain: a workman 4 khar of emmer and 1.5 khar of barley (5.5 khar, about 420 litres); a foreman or scribe 7.5 khar. It came from the royal granary and could feed a household [70]. An ostracon of the strike year has just these sums as "the expected" ones: 7.5 khar for the foreman and 5.5 for each of eighteen men, paid when the strike of that month was over [69, p. 197] |
+| Records | The "Great Pit" north-east of the village, 52 m deep and dug for a purpose that is not known, served later as the village's rubbish dump. Ostraca and papyri were found in it, with much else [71, pp. 6-7]. How many ostraca: not found. They are the richest record of ordinary working lives from ancient Egypt (Černý 1973) |
+| **The strike**, year 29 of Ramesses III | The first events on record that can "in any real sense be termed strikes" [69, p. 191]. They are known from a papyrus now in Turin and two ostraca. On day 10 of the month the men walked out because they were hungry. Their grain had not been paid, "although 18 (*sic*) days had already passed that month", as one ostracon has it; the number does not fit the date. They sat down behind the temple of Thutmose III; on day 11 they reached the gate of the Ramesseum and on day 12 they went in. On day 13 a chief of police told them to lock their doors, fetch their wives and children and sit down at the temple of Seti I. About day 17 the grain of the month before was paid. They came out again in later months, and once said that it was not for hunger but because of a wrong done "in this Place of Pharaoh" [69, pp. 192-201] |
 
-**A warning on dates.** Almost all of this evidence is from Dynasties 19–20, two to three centuries after Hatshepsut. The village existed in her time [16], but its size, pay and routine then are not recorded in the sources opened.
+**A warning on dates.** Almost all of this evidence is from Dynasties 19–20, two to three centuries after Hatshepsut. The village existed in her time, and the first one had only a dozen houses [71, p. 4]. Its pay and routine then are not recorded in the sources opened.
 
 ### 5.3 The temple economy
 
 - **Temples were estates.** A temple owned fields, herds, boats and workshops and fed its staff and dependants from them (document 5). Royal mortuary temples were the economic hubs of the Theban west bank.
 - **The Ramesseum granaries.** The vaulted mudbrick storerooms around the temple survive. Kemp estimated their grain capacity at about 16.5 million litres, enough to feed some 3,400 families for a year (uncertain: Kemp's book of 2006 was not opened, and no opened source repeats the sum). The tomb workmen knew where the grain was: they struck at the temples of the west bank, "which all had large granaries" [68], and in one hungry month their scribe fetched 46 khar of emmer from the temple of Horemheb [69, p. 192].
-- **Papyrus Harris I.** At 41 m the longest papyrus known from Egypt, found near Medinet Habu in 1855 and now in the British Museum. It is dated to year 32 of Ramesses III and was written under Ramesses IV, c. 1152 BC [17].
+- **Papyrus Harris I.** A roll of 41 or 42 m, called the largest papyrus extant by its translator in 1906. It was found in 1855 in a cliff tomb near Deir el-Medina and is now in the British Museum [44, vol. IV §§ 151-152][68, p. 9]. It is dated to year 32 of Ramesses III, days before his death, and was composed on the orders of Ramesses IV [68, p. 9].
 
-| Papyrus Harris I, as tabulated in [17] | Figure |
+| Papyrus Harris I, the estates as added up in [44, vol. IV §§ 165-167] | Figure |
 |---|---|
-| Farmland under all temples | 722,531 acres (about 2,920 km²), 14.5% of the country's farmland |
-| People attached to temples | 105,615, about 1% of the population |
-| Cattle; ships; workshops; towns | 490,386; 99; 53; 160 |
-| Share held by the Theban temples of Amun | 80% of the temple land and 86% of the livestock |
+| Farmland of the temples listed | 1,070,419 *setjat*, about 722,533 acres or 2,920 km²: some 14% of the farmland of about 1900 AD, and over 15% with the temples that the scribes left out |
+| People belonging to them | 107,615: by the translator's guess one Egyptian in 50 to 80, never more than 2% |
+| Cattle, large and small; ships; workshops; towns | 490,386; 88; 53; 169, of which 9 in Syria and Kush |
+| Share of the Theban temples | 81% of the land, 86% of the cattle and 80% of the people (our arithmetic) |
 
-Source [17] presents these as the temples' holdings; source [26] describes the papyrus as a record of this one king's donations. Its translator took it for "an inventory of the whole estate", in which most of the king's gifts were "old and traditional possessions" of the gods [44, vol. IV §§ 157-166]. A recent account gives the new temple of Medinet Habu alone 65,000 men and almost 2,400 km², a tenth of the farmland [68]. The two readings change how fast temple wealth is thought to have grown.
+The lists are headed as what the king "gave". Their translator took them all the same for "an inventory of the whole estate", in which most of the king's gifts were "old and traditional possessions" of the gods [44, vol. IV §§ 157-166]. A recent account gives the new temple of Medinet Habu alone 65,000 men and almost 2,400 km², a tenth of the farmland [68]. Whether the lists show gifts or old property changes how fast temple wealth is thought to have grown.
 
 - **Who farmed it.** The Wilbour Papyrus (year 4 of Ramesses V, c. 1144 BC, ours) surveys plots in Middle Egypt, most of them on temple land, held by people of about fifty occupations: 198 stable-masters, 153 soldiers, 131 women, and priests, herdsmen and Sherden among them [74, pp. 79-81].
 
 ### 5.4 The army and chariotry
 
 - **A standing army.** The Middle Kingdom had a small one, the "Followers of His Majesty", who guarded the palace and the forts in companies of a hundred; the rest were militia called up by the provincial governors, and Nubians and Libyans [57, pp. 276-277]. The New Kingdom kept a much larger professional army under career officers (Spalinger 2005).
-- **Units.** At Kadesh the army marched in four divisions named after gods: Amun, Ra, Seth and Ptah, the last apparently newly formed [14].
-- **Chariots.** A light two-horse vehicle with a driver and an archer, used as a fast shooting platform rather than to ram (Spalinger 2005). The Kadesh estimates of 2,000 Egyptian chariots and 4,000 charioteers fit a crew of two [14].
+- **Units.** At Kadesh the army marched in four divisions named after gods, Amun, Ra, Ptah and Seth, of perhaps 5,000 men each: the translator's estimate, as no text gives the number. A fifth body of "recruits" came up during the battle [44, vol. III §§ 298, 302 and p. 153].
+- **Chariots.** A light two-horse vehicle with a driver and an archer, used as a fast shooting platform rather than to ram (Spalinger 2005). In the reliefs of Kadesh the Egyptian chariots carry two men and the Hittite ones three [44, vol. III § 300, note].
 - **Foreign troops.** Nubian Medjay, then Sherden and Libyans. By Dynasty 20 Sherden were "settled on Egyptian soil" and held plots of land; Ramesses III founded estates for them. The Medjay were by then a police force whose members held land, too [74, pp. 79-81].
 
 ### 5.5 Nubia: gold and the Viceroy of Kush
 
-Unlike the Levant, Nubia was annexed and governed directly, from the 16th to the 11th century BC [21].
+Unlike the Levant, Nubia was annexed and governed directly: Ahmose I appointed its first governor after winning back the land up to the Second Cataract [58, p. 42], and the office lasted to the end of Dynasty 20.
 
 | Aspect | Facts |
 |---|---|
-| The governor | Titled "King's Son of Kush" [21]; only the first, Ahmose Si-Tayit, is thought to have been a king's son; those who followed him and his own son were high officials without royal blood [21][58, p. 42], and the office could pass from father to son |
-| Territory | Two provinces: Wawat in the north, centred at Aniba, and Kush in the south, centred at Soleb and later Amara West [21] |
-| Staff | Two deputies, scribes, an overseer of cattle and the priests of the Egyptian temples [21] |
-| Duty | To collect and count the tribute and send it by boat to the king [21]. Nubian gold paid for Egypt's diplomacy (section 5.6); quantities: not found |
-| Named viceroys | Amenhotep called Huy under Tutankhamun, buried in Theban tomb TT40; Setau under Ramesses II; Pinehesy under Ramesses XI [21] |
+| The governor | Titled "King's Son", later "King's Son of Kush". Only the first, Ahmose Si-Tayit, is thought to have been a king's son. His own son Tjuroy followed him; after them the office went to high civil officials without royal blood [58, p. 42] |
+| Territory | From Nekhen, inside Egypt, south to Napata by the words of Huy's appointment [44, vol. II §§ 1020-1025]. Two provinces, Wawat in the north and Kush in the south, with the governor's seat at Aniba [58, pp. 115-116]. The deputy for Kush later lived at Amara West, a walled town founded c. 1300 BC [115] |
+| Staff | Two deputies, one for each province [58, p. 116][115]. Huy's tomb also shows the mayor of Soleb, an overseer of cattle, and the deputy, the mayor and a priest of a fortress town [44, vol. II § 1041] |
+| Duty | To count the yearly dues and bring them by boat to the king in Thebes, with the children of the chiefs of Kush [44, vol. II §§ 1026, 1034-1039]. Nubian gold paid for Egypt's diplomacy (section 5.6). In the later years of Thutmose III Wawat alone gave 2,374 to 3,144 deben of gold a year, some 215 to 285 kg (our conversion) [44, vol. II §§ 515, 527, 539] |
+| Named viceroys | Amenhotep called Huy under Tutankhamun, buried in Theban tomb TT40 [44, vol. II § 1019][66, p. 414]; Setau under Ramesses II [66, p. 271]; Pinehesy under Ramesses XI [58, p. 378][61] |
 
 ### 5.6 Diplomacy and royal gift exchange
 
-The Amarna Letters are 382 clay tablets, 350 of them letters, found by local people at Amarna in 1887. They are written in Akkadian, the diplomatic language of the day, in cuneiform (wedge-shaped) script, and cover about 1360–1330 BC, the reigns of Amenhotep III and Akhenaten [13].
+The Amarna Letters are nearly 400 clay tablets, found by villagers at Amarna in 1887 [67]. Most are letters between Egypt and the Near East from the reigns of Amenhotep III and Akhenaten. They are in cuneiform (wedge-shaped) script and, all but three, in Akkadian, the language of Babylonia and Assyria [114, p. 1][120].
 
 | Correspondents | What the letters show |
 |---|---|
-| "Great kings": Babylon, Assyria, Mitanni, the Hittites; lesser powers Alashiya (usually identified with Cyprus) and Arzawa | Equals who called each other "my brother" and exchanged gifts [13] |
-| What they wanted from Egypt | Gold. The king of Assyria wrote: "Gold in your country is dirt; one simply gathers it up" (letter EA 16, as quoted in Wikipedia, "Amarna letters"). The king of Babylon asked for a large amount of gold and offered lapis lazuli and horses (EA 9) [13] |
-| What Egypt received | Horses, notably from Mitanni; chariots (EA 19 lists ten with their fittings); copper from Alashiya, whose king once apologised for a small shipment because of an epidemic (EA 35) [13] |
-| Vassals in Canaan | City rulers such as Rib-Hadda of Byblos. The letters complain of aggressive neighbours such as Labayu and Abdi-Ashirta, and of the 'Apiru, armed groups whom some rulers used as troops [13] |
+| Six kingdoms that wrote as equals: Babylonia, Assyria, Mitanni, the Hittites, Arzawa and Alashiya (usually identified with Cyprus) [67] | The kings called each other "my brother" and exchanged gifts [113, pp. xxiv-xxxiv] |
+| What they wanted from Egypt | Gold. The king of Assyria wrote that in Egypt gold is like dust, and asked for enough to finish a new palace (letter EA 16) [114, p. 129]. The king of Babylon complained that he had been sent only two minas of gold, asked for much more, and sent lapis lazuli and five teams of horses (EA 9) [114, pp. 89-91] |
+| What Egypt received | Horses and chariots: Mitanni once sent ten teams of horses and ten wooden chariots with all their fittings (EA 19) [113, p. xl]. Copper from Alashiya, whose king once excused a small shipment: pestilence, "the hand of Nergal", had killed the people of his land (EA 35) [114, p. 285][113, p. xxxiv] |
+| Vassals in Canaan | City rulers such as Rib-Hadda of Byblos, who wrote again and again for help while his rival Abdi-Ashirta took town after town [113, pp. xxiii-xxiv]. Others accused Labayu and his sons of handing the king's land to the 'Apiru [114, p. 52], whom a recent account calls "a group of aggressive nomads" [67] |
 
 ### 5.7 International trade in the Late Bronze Age
 
-The Uluburun ship, wrecked off Kaş in south-west Turkey in the late 14th century BC (about 1320 BC by radiocarbon), is the best single picture of this trade. A sponge diver found it in 1982; the Institute of Nautical Archaeology excavated it in 1984–94 in 22,413 dives. The ship was about 15 m long, built of Lebanese cedar, and was probably sailing west to the Aegean from a Levantine port [19].
+The Uluburun ship, wrecked off south-west Turkey about 1320 BC, is the clearest single picture of this trade. A sponge diver found it in 1982, and it was excavated in 1984-94 in more than 22,400 dives. The ship was about 15 m long, built of Lebanese cedar, and was probably a merchantman from the Levantine coast bound north-west for the Aegean [75].
 
 | Cargo | Quantity | Likely origin |
 |---|---|---|
-| Copper ingots | 354, of which 317 are oxhide ingots averaging 24 kg; about 10 tons in all [19] | Cyprus [19] |
-| Tin | About 1 ton [19] | A 2022 study traced about 65% to the Taurus mountains of Turkey and about 30% to Tajikistan or Uzbekistan [19] |
-| Glass ingots | About 175, some 350 kg, mostly cobalt blue and turquoise [19] | Egypt and the Near East: the cobalt blue matches the glass of Amarna, and many ingots were probably made in Egypt [75] |
+| Copper ingots | 354 slabs averaging 24 kg, 317 of them in the four-handled "oxhide" shape, and more than 120 bun-shaped ingots; about 10 tons in all [75] | Cyprus [75] |
+| Tin | About 1 ton [75] | A 2022 study traced about two-thirds to the Taurus mountains of Turkey and one-third to Central Asia, in what is now Uzbekistan and Tajikistan [75] |
+| Glass ingots | About 175, some 350 kg, mostly cobalt blue and turquoise [75] | Egypt and the Near East: the cobalt blue matches the glass of Amarna, and many ingots were probably made in Egypt [75] |
 | Resin, ebony, ivory and luxury goods | About half a ton of terebinth resin in more than half of some 150 Canaanite jars; about 18 small logs of ebony; a piece of elephant's tusk and 14 hippopotamus teeth; three ostrich eggs; a gold scarab of Nefertiti [75] | The Levant, tropical Africa and Egypt [75] |
 
-Ten parts of copper to one of tin is the mix for bronze: the ship carried enough of both for about 11 tons of it (our arithmetic).
+At the usual mix of the time, nine parts of copper to one of tin, the cargo was enough for about 11 tons of bronze [75].
 
 ### 5.8 Technology changes
 
@@ -387,27 +387,25 @@ Ten parts of copper to one of tin is the mix for bronze: the ship carried enough
 |---|---|---|---|
 | Horse, chariot and composite bow | By the start of Dynasty 18, c. 1550 BC | A new, expensive military elite | Section 3.1 |
 | Tin bronze as the standard metal | New Kingdom | Harder tools and weapons; dependence on imported tin | Document 5 |
-| Glass | Regular production from about the beginning of Dynasty 18; earlier pieces are rare and small [62, pp. 207-208] | A new luxury craft; glass ingots were traded by sea [19] | [62]; document 5 |
-| Shaduf | First shown in the Amarna period, c. 1346–1334 BC, in late Dynasty 18 [63, pp. 44-46]; other well-known pictures are of c. 1250 BC [37]. The date is that of the oldest picture, not of the invention | Gardens and plots above flood level can be watered by hand | [63][37]; document 1 |
+| Glass | Regular production from about the beginning of Dynasty 18; earlier pieces are rare and small [62, pp. 207-208] | A new luxury craft; glass ingots were traded by sea [75] | [62]; document 5 |
+| Shaduf | First shown in the Amarna period, c. 1346–1334 BC, in late Dynasty 18 [63, pp. 44-46]. The date is that of the oldest Egyptian picture, not of the invention | Gardens and plots above flood level can be watered by hand | [63]; document 1 |
 | Vertical two-beam loom | First picture c. 1425 BC, in Dynasty 18 | Wider and patterned cloth | [62]; document 5 |
 | Foot bellows | "Not shown before the Eighteenth Dynasty" | Larger bronze castings | [62, p. 246]; document 5 |
-| *Talatat* building | Akhenaten only | Very fast temple building, and easy demolition | [12] |
+| *Talatat* building, small stone blocks that one man can carry | Akhenaten only | Very fast temple building, and easy demolition | [67][102] |
 
 ### 5.9 The Bronze Age collapse
 
-Between the late 13th and early 12th centuries BC most of the palace states around the eastern Mediterranean fell [20].
+Within some decades around 1200 BC the Hittite empire, the states of northern Syria, the Kassite kingdom of Babylon and the palace states of Greece all fell [119, p. 456].
 
 | Place | What happened |
 |---|---|
-| Hittite empire | The capital, Hattusa, was burned [20] |
-| Ugarit (Syrian port) | Destroyed by 1178 BC [20] |
-| Mycenaean Greece | None of the palaces survived [20] |
-| Emar on the Euphrates | Its monumental and religious buildings were destroyed between 1187 and 1175 BC [20] |
-| Cyprus | Little sign of destruction around 1200 BC [20] |
-| Assyria | Survived intact [20] |
-| Egypt | Survived, but lost its empire and much of its wealth (section 4.5) [20] |
+| Hittite empire | The capital, Hattusa, was abandoned around 1200 BC and the empire ended [118] |
+| Ugarit (Syrian port) | Destroyed soon after its last dated letter, which an Egyptian chancellor sent before c. 1190 BC. The burnt layer at the port of Gibala nearby is dated to 1192-1190 BC [116] |
+| Mycenaean Greece | The palace civilisation ended, on pottery dates between 1210 and 1175 BC [116] |
+| Cyprus | A wave of destruction, dated to 1220-1190 BC [117] |
+| Egypt | Survived, but in less than a century it lost all of Canaan and a large part of Nubia (section 4.5) [68, p. 10] |
 
-Proposed causes include the Sea Peoples, drought (tree rings in Anatolia show a severe dry spell c. 1198–1196 BC) and earthquakes; climate is seen as one factor, not the sole cause [20]. For Egypt the likely practical results, the loss of imported metals and timber and of Levantine tribute, are our inference from [20], not a sourced statement.
+Proposed causes include the Sea Peoples, earthquakes [117], a great volcanic eruption [119, pp. 456-458] and drought. Tree rings in Anatolia show an unusually severe dry spell around 1198 to 1196 BC, give or take three years; its discoverers do not call it the sole cause [118]. For Egypt a specialist names one practical result: the resources of its lost Asiatic territories no longer came in, and the state's system of handing out goods stalled [68, p. 10].
 
 ## 6. Gameplay hooks
 
@@ -417,58 +415,58 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 
 | Period | New here | Not yet available |
 |---|---|---|
-| Middle Kingdom | State-planned towns (2.3); water regulation and reclamation in the Faiyum (2.2); a fortress chain with a controlled border market (2.4); a Red Sea port for Punt (2.6); a cataract canal (2.1); departments and labour registration (2.5); co-regency (2.5); a classical literature and scribal school (2.5) | Horse, chariot, composite bow, glass, shaduf. Flint tools were still used beside copper [1] |
-| Second Intermediate Period | **Horse and chariot, the composite bow, the sickle sword and better bronze**, on the traditional account; in use by c. 1550 BC whoever introduced them (3.1). A map of three rival powers | Shaduf, glass. No direct evidence that the Hyksos themselves used chariots [6] |
+| Middle Kingdom | State-planned towns (2.3); water regulation and reclamation in the Faiyum (2.2); a fortress chain with a controlled border market (2.4); a Red Sea port for Punt (2.6); a cataract canal (2.1); departments and labour registration (2.5); co-regency (2.5); a classical literature and scribal school (2.5) | Horse, chariot, composite bow, glass, shaduf. Flint tools were still used beside copper [52, 1891, p. 12] |
+| Second Intermediate Period | **Horse and chariot, the composite bow, the sickle sword and better bronze**, on the traditional account; in use by c. 1550 BC whoever introduced them (3.1). A map of three rival powers | Shaduf, glass. Whether horses served in war at Hyksos Avaris is questioned [60, p. 12] |
 | New Kingdom | A professional army with a chariot corps (5.4); an empire run through vassals in the Levant and a viceroy in Nubia (4.1, 5.5); hidden royal tombs with a state workmen's village (5.2); great temple estates (5.3); diplomacy by letter and gift (5.6); glass (5.8); **the shaduf**, first shown c. 1346–1334 BC (5.8) | Iron tools, coins, camels and waterwheels (document 5) |
 
 ### 6.2 Middle Kingdom
 
 | Hook | Kind | Fact it rests on |
 |---|---|---|
-| **Regulate the channel.** A multi-stage project at the mouth of the Faiyum lowers the lake and turns marsh tiles into fields | Mechanic | Senusret II began reclamation; Amenemhat III enlarged the Hawara channel [23] |
-| **Found a planned town.** Place a walled grid in one action: a few mansions with granaries feed rows of small houses | Building | Lahun: ten great houses of about 42 × 60 m, seven of them along the north wall, and small houses, the commonest of 62 m² [54]; granaries in the great houses [1] |
-| **Fort and licensed market.** Forts close a river border; foreign traders may enter at one fort only | Building, rule | The Second Cataract forts [3]; trade allowed only at Mirgissa [28][44] |
-| **Despatch feed.** Short patrol reports arrive as events ("tracks of 32 men and three donkeys") and end "all is safe and sound" | Event text | The Semna despatches [4] |
-| **Cataract canal.** Dredging opens the river to fleets and must be repeated | Building, upkeep | Senusret III re-dredged an Old Kingdom canal at the First Cataract [2][28] |
-| **Expedition.** A large, rare, timed project that leaves the map and returns once with stone, turquoise or incense | Mission | Wadi Hammamat and Mersa Gawasis (2.6) [5] |
-| **Name an heir.** Appointing a co-regent avoids a succession crisis; without one, a palace plot may kill the king | Mechanic, event | Amenemhat I and Senusret I [2] |
-| **Low Nile.** A poor flood cancels a planned campaign | Event | Senusret III's year 19 [2] |
+| **Regulate the channel.** A multi-stage project at the mouth of the Faiyum lowers the lake and turns marsh tiles into fields | Mechanic | Senusret II is usually credited with beginning the reclamation; Amenemhat III brought the inflow through the Hawara channel under control [57, p. 196] |
+| **Found a planned town.** Place a walled grid in one action: a few mansions with granaries feed rows of small houses | Building | Lahun: ten great houses of about 42 × 60 m, seven of them along the north wall, and small houses, the commonest of 62 m² [54]; granaries in the great houses [82, p. 198] |
+| **Fort and licensed market.** Forts close a river border; foreign traders may enter at one fort only | Building, rule | The Second Cataract forts [48, pp. 443-445]; trade allowed only at Mirgissa [44, vol. I § 652] |
+| **Despatch feed.** Short patrol reports arrive as events (the tracks of 32 men and three donkeys) and end "All thy business is safe and sound" | Event text | The Semna despatches [48, p. 443][92, p. 435]. The closing words are the formula of officials reporting to their superiors, as in the temple archive of Lahun in year 9 of Senusret III [121] (uncertain: no opened source gives the end of a despatch) |
+| **Cataract canal.** Dredging opens the river to fleets and must be repeated | Building, upkeep | Senusret III cleared a canal at the First Cataract, where Weni had cut canals in the Old Kingdom [44, vol. I §§ 324, 642-648] |
+| **Expedition.** A large, rare, timed project that leaves the map and returns once with stone, turquoise or incense | Mission | Wadi Hammamat [57, p. 167] and Mersa Gawasis [83][94] (2.6) |
+| **Name an heir.** Appointing a co-regent avoids a succession crisis; without one, a palace plot may kill the king | Mechanic, event | Amenemhat I, said to have made Senusret I co-ruler in his year 20, and murdered in his year 30 [57, pp. 171-172, 178]; the co-regency is argued over [46][47] |
+| **Low Nile.** Low water delays a fleet or traps it at the cataracts | Event | Senusret III's year 19: the fleet came home late and found the water almost too low for its ships [84] |
 
 ### 6.3 Second Intermediate Period
 
 | Hook | Kind | Fact it rests on |
 |---|---|---|
-| **Three kingdoms.** The player holds Thebes between Avaris in the north and Kerma in the south | Scenario | Hyksos border at Cusae [6]; Kushite raid into Upper Egypt [8] |
+| **Three kingdoms.** The player holds Thebes between Avaris in the north and Kerma in the south | Scenario | The foreigners hold the land as far as Cusae in the story of Kamose [95, p. 103]; a Nubian invasion that reached at least Elkab [65, p. 4] |
 | **Settlers, not invaders.** A foreign quarter grows peacefully in a Delta town and its leaders gain office | Event chain | Isotope study of Tell el-Dab'a [7] |
-| **Intercepted letter.** A captured messenger reveals an alliance between the two rivals | Event | Apepi's letter to Kush [6] |
+| **Intercepted letter.** A captured messenger reveals an alliance between the two rivals | Event | Apepi's letter to Kush [65, p. 4] |
 | **New weapons.** Unlock the chariot workshop, stable and composite bow by trade or capture | Technology | Section 3.1, with its caveats |
-| **Lost forts.** A neglected garrison goes over to the southern kingdom | Event | Buhen taken in Dynasty 13 [3] |
+| **Lost forts.** A neglected garrison goes over to the southern kingdom | Event | The forts under Kush late in Dynasty 13 [60, p. 8] |
 | **Veterans' reward.** After a victory, pay soldiers in gold, captives and land | Mechanic | Ahmose son of Ebana [44, vol. II §§ 1-16] |
 
 ### 6.4 New Kingdom
 
 | Hook | Kind | Fact it rests on |
 |---|---|---|
-| **Voyage to Punt.** Fit out five ships; they return with incense, ebony, ivory, gold, skins, live animals and myrrh trees to plant | Mission | Hatshepsut's year 9 [10][24] |
-| **Raise an obelisk.** Quarry at Aswan (with a risk that the stone cracks), ship it by barge, raise it at the temple | Project chain | The 29.56 m obelisk [29]; the cracked one left in the quarry [10]; the transport relief [25] |
-| **Terraced temple.** A monument built in stages over more than a decade | Building | Deir el-Bahari, years 7–20 [25] |
-| **Festival calendar.** Opet in the flood season and the Valley festival at harvest raise contentment and cost food and drink; Opet grows longer over time | Recurring event | 11 days, later 24 and 27 [18]; tomb feasts [31] |
-| **Workmen's village.** A specialist crew works eight days in ten and is paid in grain; if the granary pays 18 days late, it strikes | Building, mechanic | Deir el-Medina [16]; 5.5 khar a month [69] |
-| **Temple estates.** Giving land to temples buys divine favour and storage but builds a rival power | Long-term trade-off | Papyrus Harris I [17]; the High Priests under Ramesses XI [22] |
-| **Vassals and brother kings.** Defeated rulers send a son to court; great kings trade gold for horses, copper and lapis lazuli | Diplomacy | Megiddo [11]; the Amarna Letters [13] |
-| **Tomb inspection.** Robberies trigger a commission, trials and a feud between two mayors | Event chain | The Abbott Papyrus [27] |
-| **Invasion from the sea.** A late crisis fought on land and water that empties the treasury even when won | Event | Ramesses III's year 8 [9][26] |
+| **Voyage to Punt.** Fit out five ships; they return with incense, ebony, ivory, gold, skins, live animals and myrrh trees to plant | Mission | Hatshepsut's fleet, back by her year 9 [44, vol. II §§ 252, 265, 272, 292] |
+| **Raise an obelisk.** Quarry at Aswan (with a risk that the stone cracks), ship it by barge, raise it at the temple | Project chain | The 29.50 m obelisk [87, p. 9]; the cracked one left in the quarry [45, pp. 27-28]; the transport relief [98][58, p. 84] |
+| **Terraced temple.** A monument built in stages over more than a decade | Building | Deir el-Bahari, begun about year 7, with work lists from year 10 to year 20 [77, pp. x, 194] |
+| **Festival calendar.** Opet in the flood season and the Valley festival at harvest raise contentment and cost food and drink; Opet grows longer over time | Recurring event | 11 days, later 24 and perhaps 27 [73]; feasts at the tombs [109] |
+| **Workmen's village.** A specialist crew works eight days in ten and is paid in grain; if the granary pays late, it strikes | Building, mechanic | Deir el-Medina: working week [110], pay of 5.5 khar a month [70], strike [69] |
+| **Temple estates.** Giving land to temples buys divine favour and storage but builds a rival power | Long-term trade-off | Papyrus Harris I [44, vol. IV §§ 165-167]; the High Priest Herihor under Ramesses XI [58, p. 378] |
+| **Vassals and brother kings.** Defeated rulers send a son to court; great kings trade gold for horses, copper and lapis lazuli | Diplomacy | The sons of defeated rulers under Thutmose III [58, p. 115]; the Amarna Letters [113][114] |
+| **Tomb inspection.** Robberies trigger a commission, trials and a feud between two mayors | Event chain | The Abbott Papyrus [72, pp. 28-32] |
+| **Invasion from the sea.** A late crisis fought on land and water; even when it is won, the lost provinces stop paying | Event | Ramesses III's year 8 and what followed [44, vol. IV § 64][68, pp. 4-5, 10] |
 
 ### 6.5 Mission notes: the Faiyum under the Twelfth Dynasty, c. 1850 BC
 
 | Question | Answer |
 |---|---|
-| Who is king? | Senusret III on every chronology met here (c. 1870–1831 BC in Shaw; c. 1878–1839 BC in [28]). His father Senusret II began the Faiyum works [23]; his successor Amenemhat III continued them [23] |
-| Names to use | Lake: *Mer-wer*. Channel mouth: *Ra-henet*. Town: *Hetep-Senusret*. Regional town: *Shedet* (document 8). Residence: *Itjtawy*. "Moeris", "Labyrinth" and "Crocodilopolis" are later Greek names |
-| Standing by c. 1850 BC | Senusret II's pyramid and town at Lahun [1]; Senusret I's 12.70 m obelisk at Abgig [29] |
-| Not yet built | Amenemhat III's works: the Hawara channel excavation [23], the Hawara pyramid and the Biahmu colossi. Most of the Lahun papyri are also later, c. 1825 BC [32] |
-| Tools and goods | Copper and flint tools together [1]; grain stored in the great houses [1]. No horses, chariots, shadufs, glass or coins (document 5) |
-| Events of the reign | Nubian campaigns and the Semna border (years 8–19); the cataract canal; a campaign to Palestine [28] |
+| Who is king? | Senusret III on the dates used here (c. 1870–1831 BC in Shaw) and on most others, but not on a "low" chronology, which starts him in 1837 BC [58, p. 498]. Senusret II before him is usually credited with beginning the Faiyum works, and Amenemhat III after him carried them furthest [57, p. 196] |
+| Names to use | Lake: the lake (or canal) of *Mer-wer*, "Great Channel" (section 2.2). Channel mouth: *Ra-hone*, also written *Ra-henet*. Town: *Hetep-Senusret*. Regional town: *Shedet* (document 8). Residence: *Itjtawy*. "Moeris", "Labyrinth" and "Crocodilopolis" are later Greek names |
+| Standing by c. 1850 BC | Senusret II's pyramid and town at Lahun [57, p. 197][82]; Senusret I's great granite pillar at Abgig [57, p. 180] |
+| Not yet built | Amenemhat III's works: his control of the Hawara channel, the Hawara pyramid [57, pp. 196-197] and the Biahmu colossi [85, ch. VIII]. Most of the Lahun papyri are later, too: from Amenemhat III to early Dynasty 13 [52, 1891, pp. 47-50] |
+| Tools and goods | Copper and flint tools together [52, 1891, p. 12]; grain stored in the great houses [82, p. 198]. No horses, chariots, shadufs, glass or coins (document 5) |
+| Events of the reign | Nubian campaigns and the Semna border (years 8–19); the cataract canal; a campaign to Asia, perhaps to Shechem in Palestine [44, vol. I §§ 640-687][84] |
 
 **Thin evidence, plainly.** (1) No ancient text describing the works was found; dykes, sluices and a regulator at Lahun are modern reconstruction. (2) The area won for farming is only an estimate, 275 to 450 km² (section 2.2). (3) Nothing found links Senusret III in person to the Faiyum, so a mission set c. 1850 BC should present the scheme as his father's project continuing, or move a few decades to Amenemhat III. (4) The population of Lahun is an estimate (3,000 to 9,000) [54].
 
@@ -476,29 +474,29 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 
 | Point | At c. 1880 BC |
 |---|---|
-| King | Senusret II. The date sits inside his reign on one chronology (c. 1897–1878 BC [36]) and three years before it on Shaw's (1877–1870 BC); no single year lies inside both, so always write "c." Radiocarbon puts his first year between 1895 and 1844 BC [42], which covers the settled date of c. 1875 BC |
-| Lahun | His pyramid and the town *Hetep-Senusret* are being founded and built, not yet old [1]. Building them can be the mission's own work |
-| The works | He is the king usually credited with starting them [23], which suits the ruling better than Senusret III did; the credit is not proven and the dyke is reconstruction (section 2.2) |
-| Already standing | Senusret I's 12.70 m monument at Abgig [29] |
-| Still to come | Senusret III's Nubian wars, the Semna border stelae, his cataract canal and the Palestine campaign (section 2.1); everything of Amenemhat III; nearly all the Lahun papyri [32] |
+| King | Senusret II. The date sits inside his reign on one chronology (c. 1897–1878 BC [58, p. 498]) and three years before it on Shaw's (1877–1870 BC); no single year lies inside both, so always write "c." Radiocarbon puts his first year between 1895 and 1844 BC [42], which covers the settled date of c. 1875 BC |
+| Lahun | His pyramid and the town *Hetep-Senusret* are being founded and built, not yet old [57, p. 197][82]. Building them can be the mission's own work. (One recent study thinks that the town was founded some time before the pyramid [82, pp. 199-201].) |
+| The works | He is the king usually credited with starting them [57, p. 196], which suits the ruling better than Senusret III did; the credit is not proven and the dyke is reconstruction (section 2.2) |
+| Already standing | Senusret I's great granite pillar at Abgig [57, p. 180] |
+| Still to come | Senusret III's Nubian wars, the Semna border stelae, his cataract canal and the Palestine campaign (section 2.1); everything of Amenemhat III; nearly all the Lahun papyri [52, 1891, pp. 47-50] |
 
 ### 6.6 Mission notes: Waset (Thebes) under Hatshepsut, c. 1470 BC
 
 | Question | Answer |
 |---|---|
-| Does the date fit? | Yes. About year 10 of the joint reign: the Punt fleet sailed in year 9 [10][24], the terraced temple was being built (years 7–20) [25], and the year-16 obelisks were still to come [10] |
-| People | Hatshepsut as king; the young Thutmose III as co-king; Senenmut, Overseer of Works; Hapuseneb, High Priest of Amun; Nehsi, the chancellor who led the Punt voyage [10][24] |
-| Names to use | City: *Waset*. Karnak: *Ipet-sut* [30]. Her temple: *Djeser-djeseru* [25]. Workmen's village: *Set-Maat* [16] |
+| Does the date fit? | Yes. About year 10 of the joint reign: the Punt fleet was back by year 9 [44, vol. II § 292], the terraced temple was being built (begun about year 7, work lists from year 10 to year 20) [77, pp. x, 194], and the year-16 obelisks were still to come [34][38] |
+| People | Hatshepsut as king; the young Thutmose III as co-king; Senenmut, chief steward of Amun, who supervised the building of her temple; Hapuseneb, High Priest of Amun [58, pp. 84, 112-113]; Nehsi, the chancellor who was charged with sending off the Punt fleet and probably stayed at home [77, p. 194] |
+| Names to use | City: *Waset*. Karnak: *Ipet-sut* [106]. Her temple: *Djeser-djeseru* [98]. Workmen's village: *Set-Maat* [71, p. 1] |
 | Projects of the reign | The Punt voyage (year 9); two pairs of obelisks, the surviving one from years 15–16, c. 1465–1464 BC [34][38]; the terraced temple with its causeway and sphinxes; the Red Chapel; the Precinct of Mut (4.2) |
-| Festivals | Opet, and the Valley festival ending at her temple [18][25][31] |
-| Not yet built | The Great Hypostyle Hall (Seti I and Ramesses II) [30]; Luxor temple as it stands, the Colossi of Memnon, the Ramesseum and Medinet Habu (4.1, 4.4, 4.5); Amarna and all that follows |
+| Festivals | Opet [73], and the Valley festival ending at her temple [58, p. 84][109] |
+| Not yet built | The Great Hypostyle Hall (Seti I and Ramesses II) [76]; Luxor temple as it stands, the Colossi of Memnon, the Ramesseum and Medinet Habu (4.1, 4.4, 4.5); Amarna and all that follows |
 | Not yet in use | The shaduf is not pictured until more than a century later (5.8); that shows it was not yet common, not that nobody in Egypt had one in c. 1470 BC (uncertain: neither a picture nor a text is known). Horses and chariots existed but were for war and display |
 
-**Thin evidence, plainly.** (1) Ship size, crew and port of the Punt voyage: not found; where Punt lay is still argued [24]. (2) The standing obelisk belongs to the later pair, quarried in years 15–16, about five or six years after c. 1470 BC [34][38]; the earlier pair stood at the far east end of the temple [76], and its height is not known. (3) The temple's architect is unknown [25]. (4) Deir el-Medina existed, but the gang size, wages, working week and strike are Ramesside evidence, 200–300 years later (5.2). (5) The layout and population of the living town of Waset under Hatshepsut: not found. (6) Whether she fought wars is uncertain [10].
+**Thin evidence, plainly.** (1) Ship size, crew and port of the Punt voyage: not found, though one harbour on the Red Sea is likely (section 4.2) [103]; where Punt lay is still argued [100][101]. (2) The standing obelisk belongs to the later pair, quarried in years 15–16, about five or six years after c. 1470 BC [34][38]; the earlier pair stood at the far east end of the temple [76], and its height is not known. (3) Who designed the temple is not certain: Senenmut supervised the work [58, p. 84], and the Egyptian ministry of antiquities calls him its designer [98]. (4) Deir el-Medina existed, but the gang size, wages, working week and strike are Ramesside evidence, 200–300 years later (5.2). (5) The layout and population of the living town of Waset under Hatshepsut: not found. (6) There was war in Nubia in her reign, but little is known of it [77, p. 189].
 
 ## Gaps and open points
 
-**How far to trust this document.** Of sources [1]–[32], 31 are Wikipedia articles and one is a journal article [7]. All were read through an automated summary tool, which for long pages saw only the first part, so "not found" can mean "not reached". Lines that never carried a mark still rest on them. The lines that did carry one were settled on 27 December 2026 against excavation reports, ancient texts in translation and peer-reviewed articles [42]–[81]. Anything the game states as a hard fact (a date, a figure, a "first" or "largest") should rest on one of these, or be checked before release.
+**How far to trust this document.** The first draft was made from 31 Wikipedia articles and one journal article [7], read through an automated summary tool. All its statements have since been settled, in two rounds, on 27 December 2026: first the lines that carried a mark (sources [42]–[81]), then those that rested on Wikipedia alone (sources [82]–[121]). What a line says is now in the source it names, or the line says why it is uncertain. Three weak points remain. Statements tagged only with an author and a year, such as (Shaw 2000), name books that were not opened. Several sources are old: Breasted (1906), Hayes (1953 and 1959) and the excavators are good for what a text says or what was measured, less good for dates and for the names of peoples. And "not found" means not found in the works opened, not that nobody knows.
 
 **How it was completed.** The first researcher's log held 23 requests: 22 pages opened [1]–[22] and one search that returned only titles. Fifteen of the saved answers are cut off at the end. Ten more pages [23]–[32] were opened on 24 December 2026. The source list was rebuilt from the log; where the log did not support a statement, the statement was corrected, re-sourced or marked.
 
@@ -506,89 +504,59 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 
 | Point | First draft | Now |
 |---|---|---|
-| Buhen | "Largest" fort | Not supported; replaced with the figures in [3] and [48] |
-| Senusret III's campaigns | "Four campaigns" | Two different lists of years [2][28] |
+| Buhen | "Largest" fort | Not supported; replaced with the figures in [48] and [93] |
+| Senusret III's campaigns | "Four campaigns" | At least four undertakings, in years 8, 10, 16 and 19 [44][84] |
 | Year 8 stela at Semna | Full wording of the ban on Nubians | The wording is now taken from a printed translation [44] |
-| Hyksos introductions | Listed as fact | Caveats from [6], [60], [61] and [62] added |
-| Amarna abandoned | "Within a few years" | "Shortly after" Akhenaten's death, with a small settlement left [67]; [12] has "a decade or so" |
-| Lahun houses and finds | "Hundreds" of houses; a long list of finds | Figures from [1] and [54]; the finds from Petrie's own report [52] |
-| Mentuhotep II | Year of reunification "not recorded" | "By year 39" in [2] |
+| Hyksos introductions | Listed as fact | Caveats from [60], [61] and [62] added |
+| Amarna abandoned | "Within a few years" | "Shortly after" Akhenaten's death, with a small settlement left [67] |
+| Lahun houses and finds | "Hundreds" of houses; a long list of finds | Figures from [54] and [82]; the finds from Petrie's own report [52] |
+| Mentuhotep II | Year of reunification "not recorded", then "by year 39" | Not recorded; no opened source supports year 39 (section 2.1) [57][58] |
+| Lahun | 384 × 335 m, about 13 ha | 390 × 244 m, about 9.5 ha, on the latest study [82] |
+| Punt voyage | Led by Nehsi | Nehsi was charged with sending it off; the leader in the reliefs is an unnamed messenger [77] |
+| Papyrus Harris I | Found near Medinet Habu; 105,615 people | Found in a cliff tomb near Deir el-Medina; 107,615 people [44] |
+| Collapse around 1200 BC | Hattusa burned; little destruction on Cyprus | Hattusa abandoned [118]; a wave of destruction on Cyprus [117] |
 
 **Where sources disagree.**
 
 - Reign dates and lengths: see the second table in section 1.
-- Senusret III's Nubian campaigns: years 8, 10, 16, 19 [28] or 6, 8, 10, 16 [2].
-- The Bahr Yusuf: a natural branch (document 1) or a canal created by excavation [23]; *mer-wer* as "Great Canal" [23] or "Great Lake" (document 8).
-- Lahun's area: about 13 ha or 9.5 ha [54]. Its people: 3,000 to 9,000 [54].
-- Buhen's garrison: 3,500 people [3], or 1,500 to 2,000 at most [48]. Its walls: about 10 m [3] or 11 m high [48].
+- Who began the Faiyum works: Senusret II [57], or Amenemhat I before him [85], with great floods as another cause of the open channel [63].
+- *Mer-wer*: "Great Channel", first of all a town and the channel beside it [74], or "Great Lake" (document 8); in the New Kingdom "lake" [90] or "canal" [88] of Mer-wer.
+- Lahun: whether the town was founded for the pyramid or some time before it [82]; its area, about 13 ha by the older count or 9.5 ha [82, p. 188]; its people, 3,000 to 9,000 [54].
+- Buhen's garrison: 1,500 or 2,000 people, the larger number perhaps more than was needed [48].
 - The horse at Buhen: c. 1675 BC, c. 1570 BC, or New Kingdom [61].
-- Ramesses III's Libyan wars: years 5 and 11 [26][68] or 6 and 11 [9].
-- The harem plot: 38 sentenced [26] or about 30 executed [68].
-- Thutmose III's campaigns: 17, or at least 16 [9].
 - Thutmose I's tomb: KV 38 or KV 20 [66].
-- Tutankhamun's court: Thebes [9][12] or Memphis (Shaw 2000).
-- Papyrus Harris I: total temple holdings [17][44] or one king's gifts [26]; and Medinet Habu's share of the farmland, a tenth in [68].
-- Hatshepsut's standing obelisk: 29.56 m [29], or 29 m and 328 tons [30]. The Unfinished Obelisk: about 1,190 t [45]; one summary has 1,090 t (document 7).
-- "First" claims: [14] calls Kadesh the earliest battle whose tactics are known, while [11] calls Megiddo the first battle recorded in reliable detail. Use neither as a flat fact.
+- Tutankhamun's court: Thebes [58, p. 300] or Memphis (Shaw 2000).
+- Papyrus Harris I: its lists are headed as the king's gifts, and its translator took them for the whole estates of the temples [44, vol. IV §§ 157-167]. Medinet Habu alone held a tenth of the farmland by a recent account [68, p. 3].
+- Hatshepsut's standing obelisk: 29.50 m [87, p. 9], or 30 m [34]. The sphinxes of her temple's avenue: about seventy, or more than a hundred, in one and the same book [77, pp. x, 74, 84].
+- The size of Amarna: some 6 km along the river [67], or almost 13 km with the outlying places [58, p. 282].
+- "First" claims: the translator of the texts calls Kadesh the first battle in history whose tactics can be followed [44, vol. III § 298]. That is a judgement of 1906; do not use it as a flat fact.
 
 **Still uncertain, with the reason** (each is marked in the text).
 
 - The exact years of Mentuhotep III and IV, Thutmose II and IV, Merenptah, Seqenenre, Kamose and Ramesses IV to X (no opened source repeats them).
 - How the sealings of Uronarti were used, and how many there are (only the title and the list of the report were seen).
 - The Ramesseum's grain for 3,400 families (Kemp's book was not opened).
-- The years 7–20 for the building of Hatshepsut's temple, which rest on [25]. Its foundation deposits were laid after work had begun and probably go with her coronation in year 7 [77, p. x], so the work may have started a little earlier.
+- When the building of Hatshepsut's temple began. Its foundation deposits were laid after work had begun and probably go with her coronation in year 7 [77, p. x], so the work may have started a little earlier. The dated work lists end in year 20 [77, p. 194].
+- The link between the Semna despatches and the tomb that Quibell opened under the Ramesseum (it rests on second-hand accounts), and the closing words of the despatches (no opened source gives them).
+- How long the siege of Megiddo lasted ("seven months" was not found in an opened source).
 
-**Not found.** Any ancient description of the Faiyum works; the number of houses at Lahun; ship size and crew for Hatshepsut's Punt voyage and its port; punishments in the tomb robbery trials; quantities of Nubian gold; the layout and population of Waset under Hatshepsut.
+**Not found.** Any ancient description of the Faiyum works; the number of houses at Lahun; the area of the Faiyum lake under Dynasty 12; the area of the city of Kerma; ship size and crew for Hatshepsut's Punt voyage and its port; how the pay of the royal tomb workmen compared with a farm labourer's; how many ostraca Deir el-Medina has given; what became of Emar and Assyria around 1200 BC; the layout and population of Waset under Hatshepsut.
 
-**Leads that were followed.** A 2018 study, "Emmer and barley prices in the late New Kingdom: A Ramessid Price Paradox Resolved" (*Journal of Egyptian Archaeology*, https://doi.org/10.1177/0307513319826839), was read in its abstract only. It asks why emmer cost more than barley, and says that the two were delivered in nearly equal amounts; it does not deal with the great rise in prices. That does not sit easily with rations of 4 khar of emmer to 1.5 of barley (section 5.2). Source [26] mentions a suggested link between a volcanic eruption (Hekla 3) and the late rations; it is a suggestion only and is not used here. One specialist thinks that the strikes had another cause: the officials were taken up with the king's jubilee, and the strikes ended with it [68].
+**Leads that were followed.** A 2018 study, "Emmer and barley prices in the late New Kingdom: A Ramessid Price Paradox Resolved" (*Journal of Egyptian Archaeology*, https://doi.org/10.1177/0307513319826839), was read in its abstract only. It asks why emmer cost more than barley, and says that the two were delivered in nearly equal amounts; it does not deal with the great rise in prices. That does not sit easily with rations of 4 khar of emmer to 1.5 of barley (section 5.2). One historian links the late rations with the eruption of the Icelandic volcano Hekla, which he dates to 1159 BC [119, pp. 456-458]; it is a suggestion only. One specialist thinks that the strikes had another cause: the officials were taken up with the king's jubilee, and the strikes ended with it [68].
 
 ## Sources
 
-Sources [1]–[22] were opened in the first research session (on or before 23 December 2026) and are known here from its saved request log. Sources [23]–[32] were opened on 24 December 2026. All Wikipedia articles are from the English edition.
+The numbers are those given when a source was first used, so they do not run in order of time. The Wikipedia articles of the first draft keep their numbers and stand at the end of the list; nothing in the text rests on them.
 
-1. Wikipedia, "El Lahun". https://en.wikipedia.org/wiki/El_Lahun
-2. Wikipedia, "Middle Kingdom of Egypt". https://en.wikipedia.org/wiki/Middle_Kingdom_of_Egypt
-3. Wikipedia, "Buhen". https://en.wikipedia.org/wiki/Buhen
-4. Wikipedia, "Semna Despatches". https://en.wikipedia.org/wiki/Semna_Despatches
-5. Wikipedia, "Mersa Gawasis". https://en.wikipedia.org/wiki/Mersa_Gawasis
-6. Wikipedia, "Hyksos". https://en.wikipedia.org/wiki/Hyksos
 7. C. Stantis, A. Kharobi, N. Maaranen, G. M. Nowell, M. Bietak, S. Prell and H. Schutkowski, "Who were the Hyksos? Challenging traditional narratives using strontium isotope (87Sr/86Sr) analysis of human remains from ancient Egypt", *PLoS ONE* 15(7): e0235414 (2020). https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0235414
-8. Wikipedia, "Kerma culture". https://en.wikipedia.org/wiki/Kerma_culture
-9. Wikipedia, "New Kingdom of Egypt". https://en.wikipedia.org/wiki/New_Kingdom_of_Egypt
-10. Wikipedia, "Hatshepsut". https://en.wikipedia.org/wiki/Hatshepsut
-11. Wikipedia, "Battle of Megiddo (15th century BC)". https://en.wikipedia.org/wiki/Battle_of_Megiddo_(15th_century_BC)
-12. Wikipedia, "Amarna". https://en.wikipedia.org/wiki/Amarna
-13. Wikipedia, "Amarna letters". https://en.wikipedia.org/wiki/Amarna_letters
-14. Wikipedia, "Battle of Kadesh". https://en.wikipedia.org/wiki/Battle_of_Kadesh
-15. Wikipedia, "Merneptah Stele". https://en.wikipedia.org/wiki/Merneptah_Stele
-16. Wikipedia, "Deir el-Medina". https://en.wikipedia.org/wiki/Deir_el-Medina
-17. Wikipedia, "Papyrus Harris I". https://en.wikipedia.org/wiki/Papyrus_Harris_I
-18. Wikipedia, "Opet Festival". https://en.wikipedia.org/wiki/Opet_Festival
-19. Wikipedia, "Uluburun shipwreck". https://en.wikipedia.org/wiki/Uluburun_shipwreck
-20. Wikipedia, "Late Bronze Age collapse". https://en.wikipedia.org/wiki/Late_Bronze_Age_collapse
-21. Wikipedia, "Viceroy of Kush". https://en.wikipedia.org/wiki/Viceroy_of_Kush
-22. Wikipedia, "Ramesses XI". https://en.wikipedia.org/wiki/Ramesses_XI
-23. Wikipedia, "Lake Moeris". https://en.wikipedia.org/wiki/Lake_Moeris
-24. Wikipedia, "Land of Punt". https://en.wikipedia.org/wiki/Land_of_Punt
-25. Wikipedia, "Mortuary Temple of Hatshepsut". https://en.wikipedia.org/wiki/Mortuary_Temple_of_Hatshepsut
-26. Wikipedia, "Ramesses III". https://en.wikipedia.org/wiki/Ramesses_III
-27. Wikipedia, "Abbott Papyrus". https://en.wikipedia.org/wiki/Abbott_Papyrus
-28. Wikipedia, "Senusret III". https://en.wikipedia.org/wiki/Senusret_III
-29. Wikipedia, "List of Egyptian obelisks". https://en.wikipedia.org/wiki/List_of_Egyptian_obelisks
-30. Wikipedia, "Karnak". https://en.wikipedia.org/wiki/Karnak
-31. Wikipedia, "Beautiful Festival of the Valley". https://en.wikipedia.org/wiki/Beautiful_Festival_of_the_Valley
-32. Wikipedia, "Kahun Papyri". https://en.wikipedia.org/wiki/Kahun_Papyri
 
-**Added by the fact-check of 24 December 2026.** [33] and [34] were opened and read. [35]–[40] are pages met in web searches and read only as the extracts the search returned, not in full; treat them as pointers. Wikipedia could not be opened for this check (it answered "too many requests").
+**Added by the fact-check of 24 December 2026.** [33] and [34] were opened and read. [35], [38] and [39] are pages met in web searches and read only as the extracts the search returned, not in full; treat them as pointers.
 
 33. University College London, Digital Egypt for Universities, "Lahun". https://www.ucl.ac.uk/museums-static/digitalegypt/lahun/town/index.html
 34. Digital Karnak (University of California, Santa Cruz), "Obelisks of Wadjet Hall". https://digitalkarnak.ucsc.edu/obelisks-of-wadjet-hall
 35. Lahun, name and size (extracts): Michael C. Carlos Museum, Emory University, "Daily Life in the Village of Hetep-Senusret (Lahun)", https://carlos.emory.edu/publications/LifeAndTheAfterlife/essays/life-in-the-village-of-hetep-senusret ; Griffith Institute, Oxford, list of Egyptian site names, https://egyptartefactsstatic.griffith.ox.ac.uk/resources/egyptian-site-names/index.html ; Encyclopedia.com, "A Planned Town of the Middle Kingdom: Kahun", https://encyclopedia.com/humanities/culture-magazines/planned-town-middle-kingdom-kahun
-36. Senusret II and the Faiyum (extracts): Wikipedia, "Senusret II", https://en.wikipedia.org/wiki/Senusret_II ; World History Encyclopedia, "Faiyum", https://www.worldhistory.org/Faiyum/ ; and a scholarly paper returned by the same search, whose doubt about Senusret II is quoted in the search extract (which paper was not established; candidates: https://arxiv.org/pdf/1011.2122 and https://www.thebritishacademy.ac.uk/documents/3875/96p107.pdf)
-37. The shaduf (extracts): Wikipedia, "Shadoof", https://en.wikipedia.org/wiki/Shadoof ; N. de G. Davies, *Two Ramesside Tombs at Thebes* (1927), the tomb of Apy, https://digi.ub.uni-heidelberg.de/diglit/davies1927/0071
 38. Hatshepsut's obelisks (extracts): Digital Karnak, pages related to [34], https://digitalkarnak.ucsc.edu/ ; D. Niedziolka, article on Hatshepsut's obelisks in a 2003 conference volume, https://digi.ub.uni-heidelberg.de/diglit/popielska_grzybowska2003/0107 ; "The Inscription on Hatshepsut's Obelisk", https://timetrips.co.uk/TKH-obelisk%20inscription.htm
 39. The Sehel canal inscription (extracts): Thesaurus Linguae Aegyptiae, "Kleine Kanalinschrift Sesostris' III. auf der Insel von Sehel", https://thesaurus-linguae-aegyptiae.de/object/555BHYWK5NDDJM7SXHNVNTCIEM ; S. Quirke, paper in IBAES 10, https://ibaes.de/ibaes10/publikation/quirke_ibaes10.pdf ; a reading exercise hosted at the University of St Andrews, https://mjn.host.cs.st-andrews.ac.uk/egyptian/grammars/Ockinga_Reading_Exercise_4a.html
-40. The Punt voyage (extracts): PBS, "Egypt's Golden Empire", https://www.pbs.org/empires/egypt/special/virtual_library/soldiers_frieze.html ; World History Encyclopedia, "Punt", https://www.worldhistory.org/punt/
 41. Hatshepsut's obelisk, the inscription on its base in English (a secondary translation, "based on the translation by Amir Hussein"; not checked against a scholarly edition): Time Trips, "The Inscription on Hatshepsut's Obelisk", https://timetrips.co.uk/TKH-obelisk%20inscription.htm . Opened on 24 December 2026.
 
 **Added by the second check of 27 December 2026.** Opened on that day. "As read for ..." means that the work was opened for another sheet of this project, named after the words, and that the point is taken from that sheet.
@@ -603,32 +571,32 @@ Sources [1]–[22] were opened in the first research session (on or before 23 De
 49. Uronarti Regional Archaeological Project (Brown University), "Granary and Treasury". https://sites.brown.edu/urap/fortress/granary-and-treasury/
 50. A. Ilin-Tomich, *Persons and Names of the Middle Kingdom* (database, University of Mainz), "Semna Despatch 3", https://pnm.uni-mainz.de/2/inscription/11939 , and "Reisner 1955", https://pnm.uni-mainz.de/publication/16122 (title and list of "Clay Sealings of Dynasty XIII from Uronarti Fort"; the report itself was not seen).
 51. Global Egyptian Museum, record L 1667 ("Hathor, who was worshipped at Mirgissa/Iken"). https://globalegyptianmuseum.org/record.aspx?id=6456
-52. W. M. F. Petrie, *Kahun, Gurob, and Hawara* (1890), §§ 45-59, https://archive.org/details/kahungurobhawara00petr , and *Illahun, Kahun and Gurob* (1891), pp. 5-8 and F. Ll. Griffith's chapter on the hieratic papyri, § 32, https://archive.org/details/cu31924086199514
-53. T. Logan, "Were There Legal Form Books, Legal Casebooks, or Case Law in Ancient Egypt?", in R. K. Ritner (ed.), *Essays for the Library of Seshat*, Studies in Ancient Oriental Civilization 70 (Chicago, 2017), pp. 82-83. https://isac-assets.s3.amazonaws.com/isac-publications/saoc70.pdf
+52. W. M. F. Petrie, *Kahun, Gurob, and Hawara* (1890), §§ 45-59, https://archive.org/details/kahungurobhawara00petr , and *Illahun, Kahun and Gurob* (1891), pp. 5-8, 12-13 and F. Ll. Griffith's chapter on the hieratic papyri, pp. 47-50 and § 32, https://archive.org/details/cu31924086199514
+53. T. Logan, "Were There Legal Form Books, Legal Casebooks, or Case Law in Ancient Egypt?", in R. K. Ritner (ed.), *Essays for the Library of Seshat*, Studies in Ancient Oriental Civilization 70 (Chicago, 2017), pp. 82-83, 103. https://isac-assets.s3.amazonaws.com/isac-publications/saoc70.pdf
 54. F. Doyen, "La résidence d'élite: un type de structure dans l'organisation spatiale urbaine du Moyen Empire", in *Cities and Urbanism in Ancient Egypt* (2010), pp. 81-101, with Petrie's plan, https://austriaca.at/0xc1aa5572%200x00238948.pdf ; W. M. F. Petrie, *Illahun, Kahun and Gurob* (1891), pp. 5-9, https://archive.org/details/cu31924086199514 ; M. Hartwig, "Daily Life in the Village of Hetep-Senusret (Lahun)", Michael C. Carlos Museum (2022), https://carlos.emory.edu/publications/LifeAndTheAfterlife/essays/life-in-the-village-of-hetep-senusret/ (all as read for docs/research/life/town-plans.md).
 55. A. Erman, *The Literature of the Ancient Egyptians*, translated by A. M. Blackman (1927): introduction; Sinuhe, pp. 14 ff.; the teaching of Khety son of Duauf, pp. 67-72; the peasant, pp. 116 ff. https://archive.org/details/literatureofanci0000adol_j0d7
 56. A. H. Gardiner, T. E. Peet and J. Černý, *The Inscriptions of Sinai* II (1955), pp. 24-25. https://archive.org/details/EXCMEM45
 57. W. C. Hayes, *The Scepter of Egypt* I (Metropolitan Museum of Art, 1953), pp. 152-155, 167-172, 178-181, 196-197, 276-277. https://archive.org/details/TheScepterofEgyptVol1FromtheEarliestTimestotheEndoftheMiddleKingdom
-58. W. C. Hayes, *The Scepter of Egypt* II (Metropolitan Museum of Art, 1959), pp. 4, 6-7, 42, 48, 75-79, 84, 99, 101-103, 112-115, 147, 165, 244-245, 250, 300, 365, 377, and the list of dates by several scholars that a later reprint added, pp. 497-499. https://archive.org/details/TheScepterofEgyptVol2TheHyksosPeriodandtheNewKingdom16751080BC
+58. W. C. Hayes, *The Scepter of Egypt* II (Metropolitan Museum of Art, 1959), pp. 4-8, 42, 48, 75-79, 84-85, 100, 102-103, 112-116, 147, 165, 245, 250, 282-285, 300, 327-328, 339-340, 353, 365, 377-379, and the list of dates by several scholars that a later reprint added, pp. 497-499. https://archive.org/details/TheScepterofEgyptVol2TheHyksosPeriodandtheNewKingdom16751080BC
 59. J. A. Harrell, "Gemstones", *UCLA Encyclopedia of Egyptology* (2012), https://escholarship.org/uc/item/57f2d2sk ; "Archaeologists Revisit Egyptian Amethyst Mine", news item, *Archaeology Magazine*, 26 March 2019, https://archaeology.org/news/2019/03/26/190326-egypt-amethyst-mine/
 60. A. Ilin-Tomich, "Second Intermediate Period", *UCLA Encyclopedia of Egyptology* (2016). https://escholarship.org/uc/item/72q561r2
 61. S. A. Schrader and others, "Symbolic equids and Kushite state formation: a horse burial at Tombos", *Antiquity* 92 (2018), with its supplementary table. https://www.asor.org/wp-content/uploads/2022/04/Schraderetal2018_SymbolicEquids.pdf
 62. H. Ling Roth, *Ancient Egyptian and Greek Looms* (1913) (as read for docs/research/visual/crafts-goods.md), https://archive.org/details/ancientegyptiana25731gut ; A. Lucas, *Ancient Egyptian Materials and Industries*, 3rd edition (London, 1948), pp. 207-208, 246, https://archive.org/details/in.ernet.dli.2015.69404
-63. K. W. Butzer, *Early Hydraulic Civilization in Egypt* (Chicago, 1976), pp. 36-37, 44-47, 55-56, 91. https://isac.uchicago.edu/research/publications/misc/early-hydraulic-civilization-egypt-study-cultural-ecology
+63. K. W. Butzer, *Early Hydraulic Civilization in Egypt* (Chicago, 1976), pp. 16, 36-37, 44-47, 55-56, 91. https://isac.uchicago.edu/research/publications/misc/early-hydraulic-civilization-egypt-study-cultural-ecology
 64. S. N. Saleem and Z. Hawass, "Computed Tomography Study of the Mummy of King Seqenenre Taa II: New Insights Into His Violent Death", *Frontiers in Medicine* 8 (2021), 637527. https://pmc.ncbi.nlm.nih.gov/articles/PMC7925410/
 65. L. Popko, "Late Second Intermediate Period to Early New Kingdom", *UCLA Encyclopedia of Egyptology* (2013). https://escholarship.org/uc/item/7qf6v8wr
-66. A. Badawy, *A History of Egyptian Architecture: The Empire* (1968), pp. 62, 330-331, 394, https://archive.org/details/Badawy1968 ; C. H. Roehrig, "Chamber Ja in Royal Tombs in the Valley of the Kings", Studies in Ancient Oriental Civilization 61 (Chicago, 2007), p. 122, https://isac-assets.s3.amazonaws.com/isac-publications/saoc61.pdf
+66. A. Badawy, *A History of Egyptian Architecture: The Empire* (1968), pp. 62, 271, 330-331, 394, 407, 414, https://archive.org/details/Badawy1968 ; C. H. Roehrig, "Chamber Ja in Royal Tombs in the Valley of the Kings", Studies in Ancient Oriental Civilization 61 (Chicago, 2007), p. 122, https://isac-assets.s3.amazonaws.com/isac-publications/saoc61.pdf
 67. A. Stevens, "Tell el-Amarna" (2016), J. Williamson, "Amarna Period" (2015), and C. Manassa Darnell, "Transition 18th–19th Dynasty" (2015), *UCLA Encyclopedia of Egyptology*. https://escholarship.org/uc/item/1k66566f , https://escholarship.org/uc/item/77s6r0zr and https://escholarship.org/uc/item/0b9005fw
 68. P. Grandet, "Early–Mid 20th Dynasty", *UCLA Encyclopedia of Egyptology* (2014). https://escholarship.org/uc/item/0d84248t
-69. C. J. Eyre, *Employment and Labour Relations in the Theban Necropolis in the Ramesside Period* (doctoral thesis, Oxford, 1980), pp. 105, 113, 183, 192-198, 209, 241. https://ora.ox.ac.uk/objects/uuid:0c80362e-68d0-4801-81f8-a9a1fccff4a6
+69. C. J. Eyre, *Employment and Labour Relations in the Theban Necropolis in the Ramesside Period* (doctoral thesis, Oxford, 1980), pp. 36, 105, 113, 183, 191-201, 209, 241, 257. https://ora.ox.ac.uk/objects/uuid:0c80362e-68d0-4801-81f8-a9a1fccff4a6
 70. H. Vymazalová, "Ration System", *UCLA Encyclopedia of Egyptology* (2016). https://escholarship.org/uc/item/8g74r617
-71. J. Toivari-Viitala, "Deir el-Medina (Development)", *UCLA Encyclopedia of Egyptology* (2011). https://escholarship.org/uc/item/6kt9m29r
-72. T. E. Peet, *The Great Tomb-Robberies of the Twentieth Egyptian Dynasty* (1930), pp. 16-17, 28-32. https://archive.org/details/THEGREATTOMBROBBERIESOFTHETWENTIETHEGYPTIANDYNASTY
+71. J. Toivari-Viitala, "Deir el-Medina (Development)", *UCLA Encyclopedia of Egyptology* (2011), pp. 1, 4-7. https://escholarship.org/uc/item/6kt9m29r
+72. T. E. Peet, *The Great Tomb-Robberies of the Twentieth Egyptian Dynasty* (1930), pp. 2-3, 16-17, 27-33. https://archive.org/details/THEGREATTOMBROBBERIESOFTHETWENTIETHEGYPTIANDYNASTY
 73. J. C. Darnell, "Opet Festival", *UCLA Encyclopedia of Egyptology* (2010). https://escholarship.org/uc/item/4739r3fr
 74. A. H. Gardiner, *The Wilbour Papyrus* II (1948), pp. 29-30, 79-81. https://archive.org/details/THEWILBOURPAPYRUSVolumeII
 75. C. Pulak, "The Uluburun Shipwreck and Late Bronze Age Trade", in *Beyond Babylon* (Metropolitan Museum of Art, 2008), pp. 288-305 (opened as a course copy), https://cgs.la.psu.edu/wp-content/uploads/sites/27/2020/12/Pulak-2008-Reading.pdf ; W. Powell and others, "Tin from Uluburun shipwreck", *Science Advances* 8 (2022), eabq3766, https://pmc.ncbi.nlm.nih.gov/articles/PMC9710885/ ; A. Shortland, "Glass Production", *UCLA Encyclopedia of Egyptology* (2009), https://escholarship.org/uc/item/4jv3f665
 76. E. Sullivan, "Karnak: Development of the Temple of Amun-Ra", *UCLA Encyclopedia of Egyptology* (2010), https://escholarship.org/uc/item/1f28q08h ; *Digital Karnak*, pages "Hypostyle Hall" and "Obelisks at Contra Temple", https://digitalkarnak.ucsc.edu/
-77. J. M. Galán, B. M. Bryan and P. F. Dorman (eds), *Creativity and Innovation in the Reign of Hatshepsut*, Studies in Ancient Oriental Civilization 69 (Chicago, 2014): preface, p. x; P. F. Dorman and others on her career and images, pp. 51, 72, 74, 84; C. H. Roehrig on the foundation deposits, p. 140; J. J. Shirley, "The Power of the Elite", pp. 189, 194-195, 203, 206. https://isac-assets.s3.amazonaws.com/isac-publications/saoc69.pdf
+77. J. M. Galán, B. M. Bryan and P. F. Dorman (eds), *Creativity and Innovation in the Reign of Hatshepsut*, Studies in Ancient Oriental Civilization 69 (Chicago, 2014): preface, p. x; P. F. Dorman and others on her career and images, pp. 51, 72, 74, 84; B. M. Bryan on the temple of Mut and its festivals, pp. 108, 111; C. H. Roehrig on the foundation deposits, p. 140; J. J. Shirley, "The Power of the Elite", pp. 189, 194-195, 203, 206. https://isac-assets.s3.amazonaws.com/isac-publications/saoc69.pdf
 78. Wadi el-Hudi Expedition, home page of the excavation. https://wadielhudi.com/
 79. A. Ilin-Tomich, *Persons and Names of the Middle Kingdom* (database, University of Mainz), "Buhen 488", a royal stela dated to year 3 of Kamose, "name damaged". https://pnm.uni-mainz.de/inscription/2840
 80. A. F. Arico, "Ancient Egyptian Chronology", in *Ancient Egyptian Art at the Art Institute of Chicago* (digital catalogue), a table that follows Shaw 2000, pp. 479-83. https://www.artic.edu/digital-publications/42/ancient-egyptian-art-at-the-art-institute-of-chicago/192/ancient-egyptian-chronology
@@ -658,6 +626,61 @@ Sources [1]–[22] were opened in the first research session (on or before 23 De
 101. F. Grathwol and others, "Adulis and the transshipment of baboons during classical antiquity", *eLife* 12 (2023), 87513 (abstract read). https://doi.org/10.7554/eLife.87513
 102. *Digital Karnak* (University of California, Santa Cruz), "Aten Temples" and the essay on architectural features, p. 25. https://digitalkarnak.ucsc.edu/aten-temples
 103. S. Vinson, "Seafaring", *UCLA Encyclopedia of Egyptology* (2009), p. 5. https://escholarship.org/uc/item/9d93885v
+104. United Nations Gifts, "Replica of Peace Treaty between Hattusilis and Ramses II". https://www.un.org/ungifts/en/replica-peace-treaty-between-hattusilis-and-ramses-ii
+105. C. C. Van Siclen III, "A Stela from Toulouse Re-examined", in *For His Ka: Essays Offered in Memory of Klaus Baer*, Studies in Ancient Oriental Civilization 55 (Chicago, 1994), p. 269. https://isac-assets.s3.amazonaws.com/isac-publications/saoc55.pdf
+106. Egyptian Ministry of Tourism and Antiquities, "Karnak". https://egymonuments.gov.eg/en/archaeological-sites/karnak/
+107. Egyptian Ministry of Tourism and Antiquities, "Luxor Temple". https://egymonuments.gov.eg/en/monuments/luxor-temple/
+108. M. Ullmann, "Thebes: Origins of a Ritual Landscape", in *Sacred Space and Sacred Function in Ancient Thebes*, Studies in Ancient Oriental Civilization 61 (Chicago, 2007), p. 7. https://isac-assets.s3.amazonaws.com/isac-publications/saoc61.pdf
+109. M. Stadler, "Procession", *UCLA Encyclopedia of Egyptology* (2008), p. 7. https://escholarship.org/uc/item/679146w5
+110. H. Jauhiainen, *"Do Not Celebrate Your Feast Without Your Neighbours"* (doctoral thesis, University of Helsinki, 2009), pp. 39-43, 58-59, 73, 148-151, 222-223, 283-284 (as read for docs/research/life/day-and-year.md). http://hdl.handle.net/10138/19196
+111. D. M. Soliman, *Of Marks and Men* (doctoral thesis, Leiden University, 2016) (as read for docs/research/life/day-and-year.md). https://hdl.handle.net/1887/43078
+112. N. Gräßler, "Stung by a scorpion", *Manuscript of the Month* 2016.06, University of Hamburg (as read for docs/research/life/day-and-year.md). https://www.csmc.uni-hamburg.de/publications/aom/mom/54-en.html
+113. C. Bezold and E. A. W. Budge, *The Tell el-Amarna Tablets in the British Museum* (London, 1892), pp. xiv-xl. Its letters 2, 5 and 8 are EA 9, EA 35 and EA 19. https://archive.org/details/tellelamarnatabl00brituoft
+114. J. A. Knudtzon, *Die El-Amarna-Tafeln*, vol. I (Leipzig, 1915), pp. 1, 4, 52, 89-91, 129, 145, 285. The standard old edition, whose letter numbers (EA) are still in use. https://archive.org/details/dieelamarnatafel01knud
+115. N. Spencer, "Creating a Neighborhood within a Changing Town: Household and other Agencies at Amara West in Nubia", in *Household Studies in Complex Societies*, Oriental Institute Seminars 10 (Chicago, 2015), p. 169. https://isac-assets.s3.amazonaws.com/isac-publications/ois10.pdf
+116. D. Kaniewski and others, "The Sea Peoples, from Cuneiform Tablets to Carbon Dating", *PLoS ONE* 6 (2011), e20232. https://doi.org/10.1371/journal.pone.0020232
+117. D. Kaniewski and others, "Environmental Roots of the Late Bronze Age Crisis", *PLoS ONE* 8 (2013), e71004. https://doi.org/10.1371/journal.pone.0071004
+118. S. W. Manning and others, "Severe multi-year drought coincident with Hittite collapse around 1198-1196 BC", *Nature* 614 (2023), pp. 719-724 (abstract read), https://doi.org/10.1038/s41586-022-05693-y ; Cornell University, "Rare drought coincided with Hittite Empire collapse" (2023), https://as.cornell.edu/news/rare-drought-coincided-hittite-empire-collapse
+119. F. J. Yurco, "End of the Late Bronze Age and Other Crisis Periods: A Volcanic Cause?", in *Gold of Praise*, Studies in Ancient Oriental Civilization 58 (Chicago, 1999), pp. 456-458. https://isac-assets.s3.amazonaws.com/isac-publications/saoc58.pdf
+120. N. Lazaridis, "Education and Apprenticeship", *UCLA Encyclopedia of Egyptology* (2010), p. 6. https://escholarship.org/uc/item/1026h44g
+121. A. H. Gardiner, *Egyptian Grammar*, third edition (Oxford, 1957), p. 255. https://archive.org/details/egyptiangrammar0000alan
+
+**Read for the first draft and no longer cited.** Wikipedia articles, and web pages of the same kind; nothing in the text rests on them any more. [1]–[22] were opened on or before 23 December 2026 and [23]–[32] on 24 December 2026, all in the English edition; [36], [37] and [40] were read only as search extracts.
+
+1. Wikipedia, "El Lahun". https://en.wikipedia.org/wiki/El_Lahun
+2. Wikipedia, "Middle Kingdom of Egypt". https://en.wikipedia.org/wiki/Middle_Kingdom_of_Egypt
+3. Wikipedia, "Buhen". https://en.wikipedia.org/wiki/Buhen
+4. Wikipedia, "Semna Despatches". https://en.wikipedia.org/wiki/Semna_Despatches
+5. Wikipedia, "Mersa Gawasis". https://en.wikipedia.org/wiki/Mersa_Gawasis
+6. Wikipedia, "Hyksos". https://en.wikipedia.org/wiki/Hyksos
+8. Wikipedia, "Kerma culture". https://en.wikipedia.org/wiki/Kerma_culture
+9. Wikipedia, "New Kingdom of Egypt". https://en.wikipedia.org/wiki/New_Kingdom_of_Egypt
+10. Wikipedia, "Hatshepsut". https://en.wikipedia.org/wiki/Hatshepsut
+11. Wikipedia, "Battle of Megiddo (15th century BC)". https://en.wikipedia.org/wiki/Battle_of_Megiddo_(15th_century_BC)
+12. Wikipedia, "Amarna". https://en.wikipedia.org/wiki/Amarna
+13. Wikipedia, "Amarna letters". https://en.wikipedia.org/wiki/Amarna_letters
+14. Wikipedia, "Battle of Kadesh". https://en.wikipedia.org/wiki/Battle_of_Kadesh
+15. Wikipedia, "Merneptah Stele". https://en.wikipedia.org/wiki/Merneptah_Stele
+16. Wikipedia, "Deir el-Medina". https://en.wikipedia.org/wiki/Deir_el-Medina
+17. Wikipedia, "Papyrus Harris I". https://en.wikipedia.org/wiki/Papyrus_Harris_I
+18. Wikipedia, "Opet Festival". https://en.wikipedia.org/wiki/Opet_Festival
+19. Wikipedia, "Uluburun shipwreck". https://en.wikipedia.org/wiki/Uluburun_shipwreck
+20. Wikipedia, "Late Bronze Age collapse". https://en.wikipedia.org/wiki/Late_Bronze_Age_collapse
+21. Wikipedia, "Viceroy of Kush". https://en.wikipedia.org/wiki/Viceroy_of_Kush
+22. Wikipedia, "Ramesses XI". https://en.wikipedia.org/wiki/Ramesses_XI
+23. Wikipedia, "Lake Moeris". https://en.wikipedia.org/wiki/Lake_Moeris
+24. Wikipedia, "Land of Punt". https://en.wikipedia.org/wiki/Land_of_Punt
+25. Wikipedia, "Mortuary Temple of Hatshepsut". https://en.wikipedia.org/wiki/Mortuary_Temple_of_Hatshepsut
+26. Wikipedia, "Ramesses III". https://en.wikipedia.org/wiki/Ramesses_III
+27. Wikipedia, "Abbott Papyrus". https://en.wikipedia.org/wiki/Abbott_Papyrus
+28. Wikipedia, "Senusret III". https://en.wikipedia.org/wiki/Senusret_III
+29. Wikipedia, "List of Egyptian obelisks". https://en.wikipedia.org/wiki/List_of_Egyptian_obelisks
+30. Wikipedia, "Karnak". https://en.wikipedia.org/wiki/Karnak
+31. Wikipedia, "Beautiful Festival of the Valley". https://en.wikipedia.org/wiki/Beautiful_Festival_of_the_Valley
+32. Wikipedia, "Kahun Papyri". https://en.wikipedia.org/wiki/Kahun_Papyri
+36. Senusret II and the Faiyum (extracts): Wikipedia, "Senusret II", https://en.wikipedia.org/wiki/Senusret_II ; World History Encyclopedia, "Faiyum", https://www.worldhistory.org/Faiyum/ ; and a scholarly paper returned by the same search, whose doubt about Senusret II is quoted in the search extract (which paper was not established; candidates: https://arxiv.org/pdf/1011.2122 and https://www.thebritishacademy.ac.uk/documents/3875/96p107.pdf)
+37. The shaduf (extracts): Wikipedia, "Shadoof", https://en.wikipedia.org/wiki/Shadoof ; N. de G. Davies, *Two Ramesside Tombs at Thebes* (1927), the tomb of Apy, https://digi.ub.uni-heidelberg.de/diglit/davies1927/0071
+40. The Punt voyage (extracts): PBS, "Egypt's Golden Empire", https://www.pbs.org/empires/egypt/special/virtual_library/soldiers_frieze.html ; World History Encyclopedia, "Punt", https://www.worldhistory.org/punt/
 
 ## Standard references (not opened for this document)
 
@@ -681,20 +704,20 @@ Fact-check of 24 December 2026: twelve claims, ten web requests (two pages opene
 | Claim | Verdict | Source checked |
 |---|---|---|
 | The Lahun town was called *Hetep-Senusret* (ruling, mission 7) | Confirmed, with a note: a second name, *Sekhem-Senusret*, is also used and scholars divide the two differently | [35] |
-| Lahun measures about 384 × 335 m | Confirmed; mark removed. *27 December: only the north side, 383.25 m, can be measured* | [35]; [54] |
-| Senusret II reigned c. 1877–1870 BC, so c. 1880 BC is his time (ruling, mission 7) | Uncertain: 1897–1878 BC in other chronologies; reign of 7 or 19 years. "c. 1880" fits one and is three years early on the other | [36] |
-| Senusret II began the Faiyum works; no dyke in the sources | Softened: the credit is usual, not proven; one source does name a dyke and canals, without evidence | [36] |
+| Lahun measures about 384 × 335 m | Confirmed; mark removed. *27 December: only the north side, 383.25 m, can be measured. Third check: the latest study has 390 × 244 m, about 9.5 ha* | [35]; [54]; [82] |
+| Senusret II reigned c. 1877–1870 BC, so c. 1880 BC is his time (ruling, mission 7) | Uncertain: 1897–1878 BC in other chronologies; reign of 7 or 19 years. "c. 1880" fits one and is three years early on the other. *Third check: the dates are now taken from printed lists* | [36]; [57][58] |
+| Senusret II began the Faiyum works; no dyke in the sources | Softened: the credit is usual, not proven; one source does name a dyke and canals, without evidence. *Third check: "it was, apparently, he" in a standard history* | [36]; [57] |
 | Mission notes for the Faiyum name Senusret III, c. 1850 BC | Corrected by a note in 6.5 for the ruling's c. 1880 BC: Lahun is being built, and Senusret III's works are still to come | Designer's rulings; [1][23][36] |
 | The shaduf is first shown c. 1346–1334 BC (ruling, mission 8) | Uncertain: not confirmed. The source found says "most likely Dynasty 18" and names pictures of c. 1250 BC; Amarna pictures exist but "first" rests on document 1. *27 December: confirmed, a study of irrigation calls the Amarna pictures the first* | [37]; [63] |
 | Which pair Hatshepsut's standing obelisk belongs to was "not clear" (ruling, mission 8) | Corrected: it is the northern obelisk of the Wadjet Hall pair, tied to year 16 | [34] |
 | Seven months' quarrying in years 15–16 | Confirmed; mark removed | [38] |
 | Precious metal on Hatshepsut's obelisks (asked by the game's history check, 24 December 2026: the game's last stage of the obelisks uses gold) | Supported in part: one secondary translation of the base inscription has "Their upper sides are made of the best electrum". The scholarly article [38] could not be opened for this point (the site refused the automated request, and it was not retried). Gilding of the whole shaft was not found on that day. *27 December: a scholarly translation confirms electrum on the summits, and has "very much electrum" for the pair; paintings in two tombs of the time show more than the point in yellow, so the upper part of the shaft was covered too* | [41]; [44] |
-| Punt voyage: year 9, five ships, Nehsi | Confirmed. The 31 myrrh trees were not confirmed and stay on [10]. *27 December: the number is in the text beside the relief* | [40]; [44] |
-| Hatshepsut's temple built in years 7–20 | Uncertain: not confirmed by the one search made; rests on [25] | [40] (not found there) |
+| Punt voyage: year 9, five ships, Nehsi | Confirmed. The 31 myrrh trees were not confirmed and stay on [10]. *27 December: the number is in the text beside the relief. Third check: Nehsi was charged with sending the fleet off and is not shown to have led it* | [40]; [44]; [77] |
+| Hatshepsut's temple built in years 7–20 | Uncertain: not confirmed by the one search made; rests on [25]. *Third check: begun about year 7; dated work lists from year 10 to year 20* | [40] (not found there); [77] |
 | Senusret III's canal: 150 × 50 × 15 cubits | Corrected to 150 × 20 × 15 cubits (about 78 × 10.5 × 8 m), year 8 | [39] |
 | "Oldest surviving obelisks" (Senusret I); "earliest known campaign in the Levant" (Sebek-khu) | Softened as overclaims; not checked on that day. *27 December: settled, both were overclaims* | [44]; [45] |
 
-Not checked for lack of requests: the rulings on horses and chariots before c. 1550 BC and on glass before the New Kingdom (the document supported both, sections 3.1 and 5.8, on weak sources); who retook Buhen (Ahmose I in [3]; inscriptions of Kamose at the fort may point earlier); everything after c. 1470 BC. The second check below took these points up.
+Not checked for lack of requests: the rulings on horses and chariots before c. 1550 BC and on glass before the New Kingdom (the document supported both, sections 3.1 and 5.8, on weak sources); who retook Buhen (Ahmose I in [3]; inscriptions of Kamose at the fort may point earlier); everything after c. 1470 BC. The second and third checks below took these points up.
 
 ### Second check of the marked lines, 27 December 2026
 
@@ -707,7 +730,7 @@ Method: a research agent took every line that still carried a mark or was said t
 | Weni's wars in Asia, long before Senusret III | Confirmed | [44] |
 | Senusret III's canal | Confirmed, 150 × 20 × 15 cubits | [44] |
 | Karnak begun by Senusret I (no mark) | Corrected: Intef II built there first | [76] |
-| Lahun: size, number of great houses, population | Corrected: about 13 ha, ten great houses, 3,000 to 9,000 people | [54][66] |
+| Lahun: size, number of great houses, population | Corrected: about 13 ha, ten great houses, 3,000 to 9,000 people. *Third check: about 9.5 ha* | [54][66]; [82] |
 | Lahun: wills, letters, Petrie's finds | Confirmed | [52][53] |
 | Iken is Mirgissa; its slipway; the name of Uronarti | Confirmed | [44][48][51] |
 | Uronarti: storerooms sealed again and again | Uncertain | [50] |
@@ -719,7 +742,7 @@ Method: a research agent took every line that still carried a mark or was said t
 | Horse at Buhen; vertical loom, humped cattle, new crops | Date disputed; first picture of the loom, and the cattle, only from Dynasty 18; no crop tied to the Hyksos | [58][60][61][62][63] |
 | Kerma near the Third Cataract; Seqenenre's wounds | Confirmed | [60][64] |
 | Thutmose I first in the Valley of the Kings | Confirmed as probable | [58][66] |
-| Hatshepsut's earlier obelisks; the Unfinished Obelisk | Corrected: far east end, larger than the later pair; not dated by any text | [45][76] |
+| Hatshepsut's earlier obelisks; the Unfinished Obelisk | Corrected: far east end, larger than the later pair; not dated by any text. *Third check: the standing one is 29.50 m high* | [45][76]; [87] |
 | Myrrh trees; electrum; first shaduf | Confirmed | [44][63] |
 | Amarna's people, cemetery and boundary stelae | Confirmed; sixteen stelae | [67] |
 | Terms and copies of the Hittite treaty | Confirmed | [44] |
@@ -734,3 +757,38 @@ Method: a research agent took every line that still carried a mark or was said t
 | Viceroy of Kush not a king's son | Confirmed, but for the first | [58] |
 | Uluburun: ebony, resin, origin of the glass | Confirmed; glass from Egypt and the Near East | [75] |
 | Glass, vertical loom, foot bellows | Confirmed for Dynasty 18 | [62] |
+
+### Third check: statements that rested on Wikipedia, 27 December 2026
+
+Method: a research agent took every statement that cited only a Wikipedia article (115 lines) and those that mixed one with a better source (70 lines), looked for the point in works that can be opened, and kept, changed, marked or removed it. A quotation known only from Wikipedia was removed. The sources are [82] to [121] and, again, many of [33] to [81].
+
+| Point | Result | Source |
+|---|---|---|
+| Chronology table: other dates | Now from printed lists; several figures replaced | [57][58][7][77] |
+| Mentuhotep II: the year of the reunion | Corrected: year 39 has no support; an older history has year 9 for the fall of Herakleopolis | [57][58] |
+| Amenemhat I and Senusret I: Itjtawy, Walls of the Ruler, the murder, obelisks, Coptos | Confirmed; the obelisk at Heliopolis is 20.42 m high; no height for Abgig | [44][57][76][83][87][89] |
+| Senusret III: campaigns and canal | Corrected: four undertakings; in year 19 low water delayed the return, it did not stop the campaign | [44][84] |
+| Faiyum: who, the channel, dykes, the name, the area | Corrected: the credit is a judgement; *mer-wer* is "Great Channel"; figures for the area of the lake removed | [57][63][74][85][86][88][90] |
+| Lahun: digs, names, plan, granaries, years of use, papyri, tools | Corrected: 390 × 244 m; best years c. 1850 to 1750 BC; papyri from Amenemhat III to Dynasty 13 | [52][82] |
+| Forts: list, Buhen, Kumma, the despatches | Corrected: several figures for Buhen removed; what the despatches record is confirmed; their find-spot is uncertain | [48][91][92][93] |
+| Government, nomarchs, co-regency | Confirmed; the end of the nomarchs is unclear | [46][57] |
+| Mersa Gawasis | Corrected in detail: 23 km from Safaga, 1,200 to 1,300 km from Punt, kings named one by one | [83][94] |
+| Dynasty 13 | Corrected: about 150 years, not 120 | [46][60] |
+| Hyksos: name, kings, reach, the letter to Kush | Confirmed; how far they brought horse, chariot and bow is debated | [58][60][65][95] |
+| Kerma | Confirmed; its area removed | [60][65][92][96] |
+| Dynasty 18: wars, Megiddo, the spoil, Malqata, Tutankhamun, Horemheb | Confirmed or corrected; "seven months" not found; Malqata as the "largest" palace and Horemheb's rule "by force" removed | [44][58][67] |
+| Hatshepsut: accession, Punt, obelisks, temple, works, wars, officials, erasure | Corrected: Nehsi, the standing obelisk (29.50 m), the sphinxes, the work lists; Byblos removed; Sinai and Nubia confirmed | [34][44][58][76][77][87][97][98][99][103] |
+| Where Punt was | Confirmed as disputed; the baboon studies are of 2020 and 2023 | [100][101] |
+| Akhenaten and Amarna | Corrected: some 6 km long, not 13; "first monotheism" is contested | [58][67][102] |
+| Dynasty 19: Seti I, Kadesh, the treaty, Merenptah | Corrected: sizes of the armies are estimates; "draw" and "largest chariot battle" removed | [44][58][76][104] |
+| Dynasty 20: Sea Peoples, the plot, robberies, the end | Corrected: about 30 put to death; Tiye has no title; a punishment for tomb robbers found; the High Priesthood passed from the old family to Herihor | [44][58][68][72][105] |
+| Thebes: Karnak, Luxor, Opet, the Valley festival | Corrected: Luxor lies 3 km south; only Amun's barque travelled under Hatshepsut; the Valley festival's date, nights and flowers now have sources; Mut and Khonsu joined it only from Dynasty 19 on | [73][76][77][106][107][108][109][110] |
+| Deir el-Medina: houses, free days, absences, pay, ostraca, the strike | Corrected: "a third of the year off", "three times a labourer's pay" and "5,000 ostraca" have no support; "18 days late" is a slip in one ostracon | [69][70][71][110][111][112] |
+| Papyrus Harris I | Corrected: where it was found, 107,615 people, 88 ships, 169 towns | [44][68] |
+| Army at Kadesh | Corrected: four divisions and a fifth body; the numbers of chariots removed; two men to an Egyptian chariot | [44] |
+| Viceroy of Kush | Confirmed; his seat was Aniba; the gold of Wawat now has figures | [44][58][66][115] |
+| Amarna letters | Corrected: nearly 400 tablets, six kingdoms as equals; a quotation replaced by a paraphrase | [67][113][114][120] |
+| Uluburun ship | Confirmed; the tin two-thirds from Turkey and one-third from Central Asia | [75] |
+| Glass, shaduf, *talatat* | Confirmed; later pictures of the shaduf dropped | [62][63][67][75][102] |
+| The collapse around 1200 BC | Corrected: Hattusa abandoned, Cyprus destroyed; Emar and Assyria removed | [68][116][117][118][119] |
+| Hooks and mission notes (section 6) | Brought into line with the sections above | as there |
