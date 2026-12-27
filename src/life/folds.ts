@@ -82,6 +82,10 @@ const FENCE = 0.05;
 /** So much clear ground every beast has round itself where there is room for it, and so often it looks for that. */
 const CLEAR = 0.045;
 const TRIES = 70;
+/** In a full pen it goes on looking so often for any place at all in which it touches nobody. */
+const MORE_TRIES = 1500;
+/** One of the young that finds no room at its mother's flank lies so far from her at most, in tiles. */
+const BY_HER = 0.9;
 const TURN = Math.PI * 2;
 /** How square the oval is: 2 would be a plain one. */
 const POWER = 2.6;
@@ -93,8 +97,16 @@ function toTheFence(fold: Fold, x: number, y: number): number {
   return (1 - (dx ** POWER + dy ** POWER) ** (1 / POWER)) * Math.min(fold.rx, fold.ry) - FENCE / 2;
 }
 
-/** The least clear ground that a body has there; `at` is measured on the map. Below 0 it stands in something. */
-export function roomInFold(b: Building, at: Lying, others: Iterable<Lying>): number {
+/**
+ * The least clear ground that a body has there; `at` is measured on the map. Below 0 it stands in something. As soon
+ * as it is found to be no more than `enough`, it is not measured any further.
+ */
+export function roomInFold(
+  b: Building,
+  at: Lying,
+  others: Iterable<Lying>,
+  enough = Number.NEGATIVE_INFINITY,
+): number {
   const fold = foldOf(b);
   const [x, y] = [at.x - b.x, at.y - b.y];
   const [c, s] = [Math.cos(at.heading), Math.sin(at.heading)];
@@ -103,7 +115,9 @@ export function roomInFold(b: Building, at: Lying, others: Iterable<Lying>): num
   // The head and the tail, each with half the breadth round it.
   for (const end of [-spine, spine])
     least = Math.min(least, toTheFence(fold, x + c * end, y + s * end) - at.breadth / 2);
-  const body = { ...at, x, y };
+  if (least <= enough) return least;
+  const { heading: way, length, breadth } = at;
+  const body = { x, y, heading: way, length, breadth };
   for (const [fx, fy, r] of fold.full)
     least = Math.min(least, gapBetween(body, { x: fx, y: fy, heading: 0, length: r * 2, breadth: r * 2 }));
   for (const [tx, ty, turn] of fold.trays) {
@@ -113,34 +127,85 @@ export function roomInFold(b: Building, at: Lying, others: Iterable<Lying>): num
       gapBetween(body, { x: tx, y: ty, heading, length: TRAY.long * 2, breadth: TRAY.broad * 2 }),
     );
   }
-  for (const other of others) least = Math.min(least, gapBetween(at, other));
+  for (const other of others) {
+    if (least <= enough) return least;
+    // The nearest point may be the head or the tail of either of the two.
+    least = Math.min(least, gapBetween(at, other), gapBetween(other, at));
+  }
   return least;
 }
 
-/** The body of somebody, wherever it is to be. */
+/** The body of somebody, wherever it is now. */
 type Body = Pick<Lying, 'length' | 'breadth'>;
 
-/** Clear ground for one more: anywhere in the pen, or beside its mother. The clearest there is when all is full. */
+/** That body lying in another place. */
+const lying = ({ length, breadth }: Body, x: number, y: number, heading: number): Lying => ({
+  x,
+  y,
+  heading,
+  length,
+  breadth,
+});
+
+/** Of so many places the first with clear ground all round, or else the one with most of it; and how much it has. */
+function clearest(
+  b: Building,
+  me: Body,
+  others: readonly Lying[],
+  draw: (k: number) => Spot,
+  tries = TRIES,
+): { bed: Bed; room: number } {
+  const { x, y } = foldOf(b);
+  let bed: Bed = { x: b.x + x, y: b.y + y, face: 0, fed: false };
+  let room = Number.NEGATIVE_INFINITY;
+  for (let k = 0; k < tries && room < (k < TRIES ? CLEAR : 0); k++) {
+    const at = draw(k);
+    const its = roomInFold(b, lying(me, at.x, at.y, at.face), others, room);
+    if (its <= room) continue;
+    room = its;
+    bed = { ...at, fed: false };
+  }
+  return { bed, room };
+}
+
+/** Clear ground for one more: beside its mother if it has one, or anywhere in the pen. The clearest there is when all is full. */
 export function bedIn(b: Building, me: Body, others: readonly Lying[], dice: Dice, mother?: Lying): Bed {
-  const fold = foldOf(b);
-  let best: Bed | null = null;
-  let most = Number.NEGATIVE_INFINITY;
-  for (let k = 0; k < TRIES; k++) {
+  if (mother) {
+    const least = (mother.breadth + me.breadth) / 2 + 0.04;
+    const from = (way: number, far: number, askew: number): Spot => ({
+      x: mother.x + Math.cos(way) * far,
+      y: mother.y + Math.sin(way) * far,
+      face: mother.heading + dice.between(-askew, askew),
+    });
+    // At the flank of its mother, not before her feet: if there is room, on the side away from the gate, so that she
+    // need not step over it when she goes.
+    const [ix, iy] = foldOf(b).inner;
+    const left = mother.heading - Math.PI / 2;
+    const far = Math.cos(left) * (b.x + ix - mother.x) + Math.sin(left) * (b.y + iy - mother.y) < 0 ? 0 : 1;
+    for (const shares of [0, 0.5]) {
+      const flank = clearest(b, me, others, (k) => {
+        const side = dice.chance(shares) ? 1 - far : far;
+        return from(left + side * Math.PI, least + 0.3 * Math.sqrt(dice.roll()) * (k / TRIES), 0.7);
+      });
+      if (flank.room >= 0) return flank.bed;
+    }
+    // Others lie there: then as near to her as there is room.
+    const near = clearest(b, me, others, (k) =>
+      from(dice.roll() * TURN, least + BY_HER * (k / TRIES), Math.PI),
+    );
+    if (near.room >= 0) return near.bed;
+  }
+  const { x, y, rx, ry } = foldOf(b);
+  const anywhere = (): Spot => {
     const a = dice.roll() * TURN;
     const r = Math.sqrt(dice.roll());
-    const far = mother ? mother.breadth * 0.5 + me.breadth * 0.5 + 0.04 + 0.3 * r * (k / TRIES) : 0;
-    // At the flank of its mother, not before her feet.
-    const flank = mother ? mother.heading + (dice.chance(0.5) ? 1 : -1) * (Math.PI / 2) : 0;
-    const x = mother ? mother.x + Math.cos(flank) * far : b.x + fold.x + Math.cos(a) * r * fold.rx;
-    const y = mother ? mother.y + Math.sin(flank) * far : b.y + fold.y + Math.sin(a) * r * fold.ry;
-    const heading = mother ? mother.heading + dice.between(-0.7, 0.7) : dice.roll() * TURN;
-    const room = roomInFold(b, { x, y, heading, ...me }, others);
-    if (room <= most) continue;
-    most = room;
-    best = { x, y, face: heading, fed: false };
-    if (room >= CLEAR) break;
-  }
-  return best ?? { x: b.x + fold.x, y: b.y + fold.y, face: 0, fed: false };
+    return {
+      x: b.x + x + Math.cos(a) * r * rx,
+      y: b.y + y + Math.sin(a) * r * ry,
+      face: dice.roll() * TURN,
+    };
+  };
+  return clearest(b, me, others, anywhere, MORE_TRIES).bed;
 }
 
 /** Before a tray, from the side on which there is room, a little askew; null when somebody or something is in the way. */
@@ -167,7 +232,7 @@ export function atTheTray(
     const far = me.length / 2 + TRAY.broad + 0.01;
     const x = b.x + tx + Math.cos(along) * slip - Math.cos(face) * far;
     const y = b.y + ty + Math.sin(along) * slip - Math.sin(face) * far;
-    if (roomInFold(b, { x, y, heading: face, ...me }, others) >= 0) return { x, y, face, fed: true };
+    if (roomInFold(b, lying(me, x, y, face), others) >= 0) return { x, y, face, fed: true };
   }
   return null;
 }

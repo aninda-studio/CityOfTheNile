@@ -5,7 +5,7 @@
 // finds, and the tests ask that it finds next to nothing.
 import { stepDay } from '../../../src/core/sim';
 import type { TownLife } from '../../../src/life';
-import type { Being } from '../../../src/life/being';
+import { type Being, Leg } from '../../../src/life/being';
 import { gapBetween } from '../../../src/life/crowd';
 import { G } from '../../../src/life/land';
 import type { Step } from '../../../src/life/steps';
@@ -115,6 +115,7 @@ export class Diary {
 
 export type Absurdity =
   | 'in a wall'
+  | 'off the floor'
   | 'in deep water'
   | 'far from the water'
   | 'standing in another'
@@ -165,6 +166,7 @@ interface Watched {
   /** Seconds that each lasting oddity has gone on. */
   still: number;
   wall: number;
+  off: number;
   deep: number;
   dry: number;
   stood: number;
@@ -247,6 +249,7 @@ export class Checks {
     const none = {
       still: 0,
       wall: 0,
+      off: 0,
       deep: 0,
       dry: 0,
       stood: 0,
@@ -335,6 +338,7 @@ export class Checks {
     const wall = ground === G.Closed && !me.door && me.z < 0.2;
     was.wall = wall ? was.wall + dt : 0;
     if (wall && was.wall >= 0.3 && was.wall - dt < 0.3) this.tell('in a wall', me);
+    this.inTheYard(me, was, dt);
     // Those who are at home on the water float and dabble there, all others have to swim.
     const swims = atHomeOnWater(kind) ? ON_THE_WATER.has(me.actName) : me.actName === 'swim';
     const deep =
@@ -375,14 +379,31 @@ export class Checks {
     this.tell('sliding', me);
   }
 
+  /**
+   * In its yard a beast stands and walks on the floor, not in the trough, in a wall or on a heap of jars; only who
+   * goes through the gate crosses the line of the wall.
+   */
+  private inTheYard(me: Being, was: Watched, dt: number): void {
+    const yard = me.door?.yard;
+    const passes = me.step?.do === 'go' && (me.leg === Leg.Sill || me.leg === Leg.Out || me.leg === Leg.Door);
+    const off =
+      yard !== undefined &&
+      yard !== null &&
+      me.kind.set !== 'people' &&
+      !passes &&
+      !yard.floor.floored(me.x - yard.x, me.y - yard.y);
+    was.off = off ? was.off + dt : 0;
+    if (off && was.off >= 0.5 && was.off - dt < 0.5) this.tell('off the floor', me);
+  }
+
   private company(me: Being, was: Watched, dt: number): void {
-    if (me.door) return;
     const n = this.life.town.crowd.around(me.x, me.y, 0.6, this.near, 32);
     let least = 0;
     let other: Being | null = null;
     for (let k = 0; k < n; k++) {
       const o = this.near[k];
-      if (!o || o === me || o.door || o.hidden) continue;
+      // Those in a yard are measured against each other, and those outside.
+      if (!o || o === me || o.hidden || (o.door === null) !== (me.door === null)) continue;
       const gap = gapBetween(me, o);
       if (gap >= least) continue;
       least = gap;

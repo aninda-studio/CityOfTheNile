@@ -48,6 +48,8 @@ export interface Go extends Told {
   hide: boolean;
   /** Whoever leads others stands still on the way as long as this is so. */
   waits: (() => boolean) | null;
+  /** On the way out through a yard and its gate no faster than this, in tiles a second: another is right before it. */
+  atMost: (() => number) | null;
   /** The act of going when it is not that of its speed: `creep`. */
   gait: string;
 }
@@ -155,7 +157,9 @@ export interface StayWish {
   until?: () => boolean;
 }
 
-export type GoWish = Partial<Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits' | 'gait'>>;
+export type GoWish = Partial<
+  Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits' | 'atMost' | 'gait'>
+>;
 
 /** Goes to a point or place. With `into` the place lies in a building, with `gate` in a pen: it goes in by the door. */
 export function go(to: Point, why: Why, wish: GoWish = {}): Go {
@@ -173,6 +177,7 @@ export function go(to: Point, why: Why, wish: GoWish = {}): Go {
     gate: wish.gate ?? null,
     hide: false,
     waits: wish.waits ?? null,
+    atMost: wish.atMost ?? null,
     gait: wish.gait ?? '',
   };
 }

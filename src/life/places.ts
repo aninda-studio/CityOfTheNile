@@ -53,7 +53,19 @@ export interface Door extends Spot {
 }
 
 /** The gate of a pasture between its two wings of reed is a metre and a half wide. */
-const GATE = 0.32;
+export const GATE = 0.32;
+
+/**
+ * The side on which somebody goes through a gate so wide: 1 or -1 for the small ones, for whom there is room side
+ * by side, and 0, its middle, for all the others.
+ */
+export function sideIn(
+  wide: number,
+  { n, breadth }: { readonly n: number; readonly breadth: number },
+): number {
+  if (wide < breadth * 2 + 0.13) return 0;
+  return n % 2 === 0 ? 1 : -1;
+}
 
 /** A place in a building's picture, on the map: where one stands or works, the act, who it is for, what is held. */
 export interface WorkPlace extends Spot {

@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The pen of a pasture: who lies where in it, how a herd leaves it by the one gate, and how it comes home.
+import { describe, expect, it } from 'vitest';
+import type { Herd } from '../../../src/life/beasts/herd';
+import type { Being } from '../../../src/life/being';
+import { gapBetween, type Lying } from '../../../src/life/crowd';
+import { roomInFold } from '../../../src/life/folds';
+import { herdOf } from './herd-of';
+import type { TownName } from './towns';
+
+const JANUARY = 200;
+const PEOPLE = new Set(['herdsman', 'boy', 'dog']);
+const YOUNG = new Set(['calf', 'foal', 'lamb', 'kid']);
+
+const beasts = (h: Herd): Being[] => h.members.filter((m) => !PEOPLE.has(m.role) && !m.leaving);
+const inPen = (m: Being): boolean => m.door !== null && !m.hidden;
+/** The body of somebody as it lies now; a copy of the being itself would lack its measures. */
+const body = ({ x, y, heading, length, breadth }: Being): Lying => ({ x, y, heading, length, breadth });
+
+/** How far somebody has come out through the gate of its pen; below 0 it is still inside. */
+function through(h: Herd, m: Being): number {
+  const b = h.building;
+  if (!b) return 0;
+  const { x, y, face } = h.town.places.door(b);
+  return -((m.x - x) * Math.cos(face) + (m.y - y) * Math.sin(face));
+}
+
+describe('a pen for the night', () => {
+  it.each<TownName>(['m5', 'm8'])('has a clear place for every beast in %s', (name) => {
+    const { herds } = herdOf(name, true, JANUARY);
+    let crowded = 0;
+    for (const h of herds) {
+      const them = beasts(h).filter(inPen);
+      const b = h.building;
+      if (!b) continue;
+      expect(them.length, 'all at home before the day begins').toBe(beasts(h).length);
+      crowded = Math.max(crowded, them.length);
+      for (const m of them) {
+        const others = them.filter((one) => one !== m).map(body);
+        expect(others.every(({ length, breadth }) => length > 0 && breadth > 0)).toBe(true);
+        // Neither in the fence nor on a tray, and in nobody else.
+        expect(roomInFold(b, body(m), others), `${m.role} ${m.n} of ${h.site}`).toBeGreaterThan(-0.005);
+      }
+    }
+    expect(crowded).toBeGreaterThan(14);
+  });
+});
+
+describe('the gate of a pen', () => {
+  /** Lets the herds of a town out in the morning and looks at every one of them at its gate. */
+  function goingOut(name: TownName, cattle: boolean) {
+    const w = herdOf(name, cattle, JANUARY);
+    w.at(4, 2);
+    const large = w.herds.filter((h) => h.ofCattle === cattle && beasts(h).length > 9);
+    const seen = large.map((h) => ({
+      h,
+      beasts: beasts(h).length,
+      // Seconds in which two bodies are in one another, seconds with two grown cattle in the gateway, and when the last came out.
+      inEachOther: 0,
+      abreast: 0,
+      last: 0,
+    }));
+    let seconds = 0;
+    w.at(6, 0.1);
+    w.pass(100, () => {
+      seconds += 1 / 30;
+      for (const one of seen) {
+        const near = beasts(one.h).filter((m) => !m.hidden && Math.abs(through(one.h, m)) < 1.4);
+        for (const [k, a] of near.entries())
+          for (const c of near.slice(k + 1)) {
+            if (a.speed < 0.03 && c.speed < 0.03) continue;
+            if (gapBetween(body(a), body(c)) < -0.04) one.inEachOther += 1 / 30;
+          }
+        const gateway = near.filter(
+          (m) => !YOUNG.has(m.role) && inPen(m) && Math.abs(through(one.h, m)) < 0.12,
+        );
+        if (gateway.length > 1) one.abreast += 1 / 30;
+        if (beasts(one.h).some((m) => inPen(m) && !YOUNG.has(m.role))) one.last = seconds;
+      }
+    });
+    return seen;
+  }
+
+  it.each<TownName>(['m5', 'm8'])(
+    'lets the cattle of %s out one after the other, and not through one another',
+    (name) => {
+      const herds = goingOut(name, true);
+      expect(herds.length).toBeGreaterThan(2);
+      for (const { h, beasts: n, inEachOther, abreast, last } of herds) {
+        const which = `herd ${h.site} of ${n}`;
+        // Two large bodies brush each other now and then where they turn round, for a moment.
+        expect(inEachOther, which).toBeLessThan(0.5 * n);
+        expect(abreast, which).toBeLessThan(0.5);
+        expect(last, which).toBeLessThan(20 + 3.2 * n);
+      }
+    },
+  );
+
+  it('lets sheep and goats through two and two', () => {
+    const [flock] = goingOut('m1', false);
+    if (!flock) throw new Error('no flock');
+    expect(flock.inEachOther).toBeLessThan(0.5 * flock.beasts);
+    expect(flock.last).toBeLessThan(20 + 2 * flock.beasts);
+  });
+
+  it('has the whole herd inside again within two minutes in the evening', () => {
+    const w = herdOf('m8', true, JANUARY);
+    w.at(9, 100);
+    expect(w.herds.filter((h) => !beasts(h).some(inPen)).length).toBeGreaterThan(5);
+    w.at(17.5, 120);
+    for (const h of w.herds)
+      expect(
+        beasts(h)
+          .filter((m) => through(h, m) > 0)
+          .map((m) => m.role),
+        `herd ${h.site}`,
+      ).toEqual([]);
+  });
+});

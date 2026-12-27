@@ -18,7 +18,7 @@ import { CALLING, type Ids } from './ids';
 import type { Kind, Walker } from './kinds';
 import { Land } from './land';
 import { Alarm, alarmAt, type Coming, heatAt } from './needs';
-import { type Door, Places, SHADE_X } from './places';
+import { type Door, Places, SHADE_X, sideIn } from './places';
 import { type Dice, scatter } from './scatter';
 import {
   type Fly,
@@ -842,7 +842,15 @@ export class Town implements Ground {
   private goOn(me: Being, step: Go, dt: number, seen: boolean): boolean {
     if (me.skips > 0) return this.beThere(me, step);
     if (!this.onItsFeet(me, dt, seen)) return false;
-    const want = wantedSpeed(me, step.pace, this.heatFor(me));
+    let want = wantedSpeed(me, step.pace, this.heatFor(me));
+    if (step.atMost && me.leg <= Leg.Out && !me.hidden) {
+      want = Math.min(want, step.atMost());
+      if (want < 0.01) {
+        if (seen) this.idle(me, dt);
+        else me.speed = 0;
+        return false;
+      }
+    }
     switch (me.leg) {
       case Leg.Inner:
       case Leg.Within: {
@@ -889,7 +897,8 @@ export class Town implements Ground {
           me.claimX = -9;
           return true;
         }
-        me.bends = door.inner ? [door.inner] : door.yard ? across(door.yard, me, step) : STRAIGHT_ON;
+        if (door.inner) me.bends = [beforeTheGate(me, door, door.inner)];
+        else me.bends = door.yard ? across(door.yard, me, step) : STRAIGHT_ON;
         me.bend = 0;
         me.leg = Leg.Within;
         return false;
@@ -1214,8 +1223,16 @@ export class Town implements Ground {
         if (seen) this.idle(me, dt);
         return false;
       }
-      // A calf that comes out after its mother trots to her.
-      const pace = whom.door ? me.pace : Math.max(me.pace, Math.min(want, me.pace * 2));
+      // A calf that comes out after its mother trots to her, but not into her heels.
+      const trots = whom.door ? me.pace : Math.max(me.pace, Math.min(want, me.pace * 2));
+      const room = me.distanceTo(whom.x, whom.y) - (whom.length + me.length) / 2 - 0.03;
+      // If she stands right before the gate it squeezes past her.
+      const pace = whom.door || whom.speed > 0.03 ? Math.min(trots, whom.speed + room * 0.9) : trots;
+      if (pace < 0.01) {
+        if (seen) this.idle(me, dt);
+        else me.speed = 0;
+        return false;
+      }
       if (me.leg === Leg.Inner) {
         if (!this.throughTheYard(me, pace, dt, seen)) me.leg = Leg.Sill;
         return false;
@@ -1601,7 +1618,7 @@ function firstLeg(me: Being): number {
   const { inner, yard } = door;
   if (inner) {
     const deep = me.distanceTo(door.x, door.y) > Math.hypot(inner.x - door.x, inner.y - door.y);
-    if (deep) me.bends = [inner];
+    if (deep) me.bends = [beforeTheGate(me, door, inner)];
   } else if (yard && !me.hidden) me.bends = across(yard, me, door);
   return me.bends.length > 0 ? Leg.Inner : Leg.Sill;
 }
@@ -1610,10 +1627,14 @@ const MIDDLE = { x: 0, y: 0 };
 
 /** Where a small one goes through a wide gate, against its middle: there is room for two of them side by side. */
 function inTheGate(me: Being, door: Door | null): { x: number; y: number } {
-  const wide = door?.wide ?? 0;
-  if (!door || wide < me.breadth * 2 + 0.1) return MIDDLE;
-  const side = (me.n % 2 === 0 ? 1 : -1) * wide * 0.24;
-  return { x: -Math.sin(door.face) * side, y: Math.cos(door.face) * side };
+  const side = door?.wide ? sideIn(door.wide, me) * door.wide * 0.24 : 0;
+  return door && side !== 0 ? { x: -Math.sin(door.face) * side, y: Math.cos(door.face) * side } : MIDDLE;
+}
+
+/** The point inside a pen before its gate, on the side on which one goes through. */
+function beforeTheGate(me: Being, door: Door, inner: Point): Point {
+  const { x, y } = inTheGate(me, door);
+  return { x: inner.x + x, y: inner.y + y };
 }
 
 /** Whether somebody is on the way: then their clock goes slowly. */

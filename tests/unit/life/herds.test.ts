@@ -220,6 +220,8 @@ describe('the day of a herd', () => {
 
   it('lies chewing at noon in the hot months, most of it', () => {
     const w = herdOf('m5', true, MAY);
+    // Out at grass before, for it takes a while until all have come out of the pen one after the other.
+    w.at(8, 90);
     w.at(12.6, 90);
     expect(w.herd.stage).toBe('rest');
     const lies = w.of('cow', 'ox').filter((m) => m.actName === 'chew' || m.actName === 'lie');
