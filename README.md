@@ -16,7 +16,7 @@ In a browser, also on an iPhone or iPad, nothing has to be installed: <https://a
 
 The game does not come from an app shop, and it carries no certificate that Apple or Microsoft would know. So most systems ask whether you trust it, and may ask again for a newer build.
 
-- **Android** asks whether the browser, or the app you opened the file with, may install apps. Allow it, go back and install. You can take the permission away again afterwards. A newer test build may refuse to install over an older one: then **save your games to a file first** (see below), uninstall the old build and install the new one. Uninstalling deletes the games kept in it.
+- **Android** asks whether the browser, or the app you opened the file with, may install apps. Allow it, go back and install. You can take the permission away again afterwards. Where Google's Advanced Protection is switched on, Android refuses apps from outside a shop altogether; leave it on and play in the browser. A newer test build may refuse to install over an older one: then **save your games to a file first** (see below), uninstall the old build and install the new one. Uninstalling deletes the games kept in it.
 - **Windows** may say "Windows protected your PC". Choose **More info**, then **Run anyway**. Where Smart App Control is switched on, Windows 11 may refuse altogether; play in the browser then.
 - **macOS** refuses the first time. Open **System Settings**, then **Privacy & Security**, scroll down to **Security** and choose **Open Anyway** within an hour of trying. It may ask for your password.
 - **Ubuntu, Debian, Linux Mint**: open the `.deb` with the software installer, or run `sudo apt install ./` followed by its name.
