@@ -106,6 +106,8 @@ export function lookName(d: Drawing, p: LookParts): string {
  * drawn. An address is a file's name with the mark of its contents: `temple-hurt.webp?v=d5b5b647`.
  */
 export interface LookFiles {
+  /** The name of the drawing and of its look: `house-l2v0`. */
+  readonly name: string;
   readonly drawing: Drawing;
   readonly look: Look;
   readonly body: Readonly<Partial<Record<PictureState, string>>>;
@@ -124,6 +126,7 @@ function filesOf(name: string, tag: string, drawing: Drawing, look: Look): LookF
     body[state] = address(state === 'idle' ? '' : `-${state}`);
   }
   return {
+    name: base,
     drawing,
     look,
     body,

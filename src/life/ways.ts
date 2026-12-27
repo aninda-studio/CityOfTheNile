@@ -637,6 +637,12 @@ export class Ways {
     return this.line(by, x0, y0, x1, y1, Math.hypot(x1 - x0, y1 - y0) * 24, HOP_ROOM);
   }
 
+  /** Whether one who follows another can go straight on there, over whatever grows, and close along a wall if it is near. */
+  after(by: WayOf, x0: number, y0: number, x1: number, y1: number): boolean {
+    const room = Math.hypot(x1 - x0, y1 - y0) < STEPS ? HOP_ROOM : CLEARANCE;
+    return this.line(by, x0, y0, x1, y1, Number.POSITIVE_INFINITY, room);
+  }
+
   /** Whether the straight line is open with room on both sides, and costs no more than `most` (a road is 10 a tile). */
   line(by: WayOf, x0: number, y0: number, x1: number, y1: number, most: number, room = CLEARANCE): boolean {
     const { cost } = this.table(by);

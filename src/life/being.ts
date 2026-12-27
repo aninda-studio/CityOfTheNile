@@ -5,6 +5,7 @@
 import type { Building } from '../core/types';
 import type { Clock } from './clock';
 import type { Company } from './company';
+import type { Point } from './floors';
 import { CALLING, type Ids, NO_ACT } from './ids';
 import type { Kind } from './kinds';
 import { type Look, lookOf } from './kinds/kind';
@@ -101,6 +102,9 @@ export class Being {
   arrived = true;
   leg: number = Leg.Way;
   readonly route = new Route();
+  /** The bends of its way through a yard, and the next of them. */
+  bends: readonly Point[] = [];
+  bend = 0;
   /** The door it is behind, and that of the building it is going into. */
   door: Door | null = null;
   doorOf: Building | null = null;

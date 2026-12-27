@@ -14,6 +14,7 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   'life.kind.man': 'Man',
   'life.kind.worker': 'Workman',
+  'life.kind.driver': 'Donkey driver',
   'life.kind.herdsman': 'Herdsman',
   'life.kind.woman': 'Woman',
   'life.kind.workwoman': 'Working woman',
@@ -204,6 +205,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.drink.going': 'On the way to drink.',
 
   'life.doing.drive': 'Walks behind the last of them, so that none is left.',
+  'life.doing.drive.driver': 'Walks behind. The donkey knows the way.',
   'life.doing.drive.stand': 'Waits until they are all on the way.',
 
   'life.doing.eat': 'Eating.',
@@ -474,6 +476,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.under.hippos': 'On the river bed. It walks there, for it does not swim.',
 
   'life.doing.wait': 'Waits for the one in front.',
+  'life.doing.wait.driver': 'Waits until there is something to load.',
 
   'life.doing.wall': 'Keeps close to whatever it can hide under.',
 
@@ -567,6 +570,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.line.bitch.one': 'Has one puppy there.',
   'life.line.cat': 'Lives at {place}, by its own choice.',
   'life.line.dog': 'Lives at {place}.',
+  'life.line.driver': 'Brought {n} donkeys here this morning, and takes them home before dark.',
+  'life.line.driver.one': 'Brought a donkey here this morning, and takes it home before dark.',
   'life.line.egrets': 'One of {n} that go with the herd.',
   'life.line.egrets.one': 'Goes with the herd.',
   'life.line.flock': 'One of a flock of {n}.',

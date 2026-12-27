@@ -985,7 +985,11 @@ export class Herd extends Company {
       }
       const stands = !at && me.distanceTo(place.x, place.y) < SCATTER && this.town.dry(me.x, me.y);
       const aside = stands ? null : this.asideFrom(me, at ?? place, at ? 1.2 : SCATTER * 0.8);
-      if (aside) yield go(aside, 'rest', { near: 0.15, pace: 0.7 });
+      if (aside) {
+        yield go(aside, 'rest', { near: 0.15, pace: 0.7 });
+        // It was held up on its way, and the river stands where it is.
+        if (this.town.land.depthAt(me.x, me.y) > 0) continue;
+      }
       if (at || night()) {
         const act = night() && !DOZES.has(me.role) && dice.chance(0.35) ? 'sleep' : resting(me, 0.8);
         yield stay(act, dice.between(25, 60), act === 'stand' ? 'doze' : act, { until });

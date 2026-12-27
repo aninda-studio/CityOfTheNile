@@ -13,6 +13,7 @@ import type { Company, CompanyKind } from './company';
 import { CrowdGrid } from './crowd';
 import type { Piece } from './fabric';
 import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
+import { across, type Point } from './floors';
 import { CALLING, type Ids } from './ids';
 import type { Kind, Walker } from './kinds';
 import { Land } from './land';
@@ -814,9 +815,14 @@ export class Town implements Ground {
     const stays =
       me.door !== null &&
       (step.gate ? sameDoor(me.door, step.gate) : step.into !== null && me.doorOf?.id === step.into.id);
-    if (stays) {
-      me.enter = me.door;
-      me.leg = step.hide ? Leg.Door : Leg.In;
+    if (stays && me.door) {
+      // The house may have been rebuilt since it came in.
+      if (step.gate || !me.enter) me.enter = me.door;
+      me.door = me.enter;
+      const { yard, inner } = me.door;
+      me.bends = yard && !inner ? across(yard, me, step.hide ? me.door : step) : STRAIGHT_ON;
+      me.bend = 0;
+      me.leg = Leg.Within;
       return;
     }
     me.leg = firstLeg(me);
@@ -839,10 +845,10 @@ export class Town implements Ground {
     switch (me.leg) {
       case Leg.Inner:
       case Leg.Within: {
-        const inner = me.door?.inner;
-        if (!inner || this.to(me, inner.x, inner.y, want, false, dt, seen, true) < 0.12)
-          me.leg = me.leg === Leg.Inner ? Leg.Sill : Leg.In;
-        return false;
+        if (me.hidden && !this.stepOut(me, seen)) return false;
+        if (this.throughTheYard(me, want, dt, seen)) return false;
+        me.leg = me.leg === Leg.Inner ? Leg.Sill : step.hide ? Leg.Door : Leg.In;
+        return this.goOn(me, step, dt, seen);
       }
       case Leg.Sill: {
         const door = me.door;
@@ -882,7 +888,9 @@ export class Town implements Ground {
           me.claimX = -9;
           return true;
         }
-        me.leg = door.inner ? Leg.Within : Leg.In;
+        me.bends = door.inner ? [door.inner] : door.yard ? across(door.yard, me, step) : STRAIGHT_ON;
+        me.bend = 0;
+        me.leg = Leg.Within;
         return false;
       }
       default: {
@@ -900,6 +908,14 @@ export class Town implements Ground {
     }
   }
 
+  /** From bend to bend through a yard; false when the last of them is behind. */
+  private throughTheYard(me: Being, want: number, dt: number, seen: boolean): boolean {
+    const bend = me.bends[me.bend];
+    if (!bend) return false;
+    if (this.to(me, bend.x, bend.y, want, false, dt, seen, true) < 0.06 + me.length * 0.25) me.bend++;
+    return true;
+  }
+
   /** Comes out of the dark of a door, when nobody stands on the sill; whoever has waited there long enough squeezes out. */
   private stepOut(me: Being, seen: boolean): boolean {
     const door = me.door;
@@ -913,7 +929,8 @@ export class Town implements Ground {
     me.hidden = false;
     me.x = door.x;
     me.y = door.y;
-    me.heading = door.face + Math.PI;
+    // Out into the lane, or from the gate into its own yard.
+    me.heading = door.face + (me.leg === Leg.Within && door.yard ? 0 : Math.PI);
     me.speed = 0;
     me.doAct('stand', this.ids);
     me.mix = 0;
@@ -925,7 +942,7 @@ export class Town implements Ground {
     me.skips--;
     const { enter } = me;
     const { route } = me;
-    const inside = me.leg === Leg.In || me.leg === Leg.Door;
+    const inside = me.leg === Leg.Within || me.leg === Leg.In || me.leg === Leg.Door;
     const ok = inside || this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
     this.ways.drop(route);
     if (!ok) return this.givesUp(me);
@@ -986,8 +1003,16 @@ export class Town implements Ground {
         route.at++;
       return false;
     }
-    if (left > (enters ? 0.3 : Math.max(step.near, 0.05 + me.speed * dt))) return this.tooLong(me, left);
+    const near = enters ? 0.3 : Math.max(step.near, 0.05 + me.speed * dt);
+    if (left > near || (left > 0.06 && this.stillWades(me, step))) return this.tooLong(me, left);
     return this.atTheEnd(me, step);
+  }
+
+  /** Whoever goes to a dry spot through water does not stop a step before it, with its feet in the river. */
+  private stillWades(me: Being, step: Go): boolean {
+    const { land } = this;
+    if (me.kind.walker === 'boat' || land.depthAt(me.x, me.y) <= 0) return false;
+    return land.depthAt(step.x, step.y) <= 0;
   }
 
   /** Before rising water one goes home, up, off the map, or down to drink, but does not set out for anything else. */
@@ -1166,8 +1191,11 @@ export class Town implements Ground {
     const way = towards ? Math.atan2(towards.y - whom.y, towards.x - whom.x) : whom.heading;
     const c = Math.cos(way);
     const s = Math.sin(way);
-    const tx = whom.x - c * step.behind - s * step.side;
-    const ty = whom.y - s * step.behind + c * step.side;
+    const { walker } = me.kind;
+    let tx = whom.x - c * step.behind - s * step.side;
+    let ty = whom.y - s * step.behind + c * step.side;
+    // Where there is a wall at the side of the one before, it keeps in its track.
+    if (!this.ways.open(walker, tx, ty)) [tx, ty] = [whom.x, whom.y];
     const d = me.distanceTo(tx, ty);
     if (whom.hidden || (d < 0.3 && whom.speed < 0.03) || d < 0.06) {
       if (seen) this.idle(me, dt);
@@ -1187,9 +1215,8 @@ export class Town implements Ground {
       }
       // A calf that comes out after its mother trots to her.
       const pace = whom.door ? me.pace : Math.max(me.pace, Math.min(want, me.pace * 2));
-      const { inner } = me.door;
-      if (me.leg === Leg.Inner && inner) {
-        if (this.to(me, inner.x, inner.y, pace, false, dt, seen, true) < 0.12) me.leg = Leg.Sill;
+      if (me.leg === Leg.Inner) {
+        if (!this.throughTheYard(me, pace, dt, seen)) me.leg = Leg.Sill;
         return false;
       }
       if (this.to(me, me.door.outX, me.door.outY, pace, false, dt, seen, true) < outside(me)) {
@@ -1199,14 +1226,15 @@ export class Town implements Ground {
       return false;
     }
     const { route } = me;
-    if (d < 8 && this.ways.line(me.kind.walker, me.x, me.y, tx, ty, Number.POSITIVE_INFINITY)) {
+    if (d < 8 && this.ways.after(walker, me.x, me.y, tx, ty)) {
       if (route.state !== 'none') this.ways.drop(route);
       this.to(me, tx, ty, want, false, dt, seen, false);
       return false;
     }
-    if (route.state === 'none' || (route.state === 'ready' && Math.hypot(route.x1 - tx, route.y1 - ty) > 2)) {
-      this.ways.ask(route, me.kind.walker, me.x, me.y, tx, ty);
-    }
+    // Asked for once more when the one before is elsewhere by now, or when the end of it is reached.
+    const gone = route.state === 'ready' && Math.hypot(route.x1 - tx, route.y1 - ty) > 2;
+    const walked = route.state === 'ready' && route.at >= route.n;
+    if (route.state === 'none' || gone || walked) this.ways.ask(route, walker, me.x, me.y, tx, ty);
     if (route.state === 'ready' && route.at < route.n) {
       if (this.to(me, route.xs[route.at], route.ys[route.at], want, false, dt, seen, false) < 0.35)
         route.at++;
@@ -1544,13 +1572,26 @@ function comingOf(other: Being, me: Being, far: number): Coming {
 
 const sameDoor = (a: Door, b: Door): boolean => a.x === b.x && a.y === b.y;
 
-/** With which leg somebody sets out: from deep in a pen by the point before its gate, from a sill straight out. */
+const STRAIGHT_ON: readonly Point[] = [];
+
+/**
+ * With which leg somebody sets out: from deep in a yard round what stands there to the gate, or by the point before
+ * the gate; from a sill straight out.
+ */
 function firstLeg(me: Being): number {
   const { door } = me;
+  me.bend = 0;
+  me.bends = STRAIGHT_ON;
   if (!door) return Leg.Way;
-  const { inner } = door;
-  const deep = inner && me.distanceTo(door.x, door.y) > Math.hypot(inner.x - door.x, inner.y - door.y);
-  return deep ? Leg.Inner : Leg.Sill;
+  // Whoever has come to a halt just outside is not sent in again.
+  const inwards = (me.x - door.x) * Math.cos(door.face) + (me.y - door.y) * Math.sin(door.face);
+  if (inwards < 0) return Leg.Sill;
+  const { inner, yard } = door;
+  if (inner) {
+    const deep = me.distanceTo(door.x, door.y) > Math.hypot(inner.x - door.x, inner.y - door.y);
+    if (deep) me.bends = [inner];
+  } else if (yard && !me.hidden) me.bends = across(yard, me, door);
+  return me.bends.length > 0 ? Leg.Inner : Leg.Sill;
 }
 
 const MIDDLE = { x: 0, y: 0 };

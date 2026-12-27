@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The beasts at home, against parts 2 to 5 of docs/research/life/animals-kept.md: which are kept in which
-// age, that they stay where they are tied or shut in, and what they do there by day and by night.
+// age, that each has a place of its own on open floor, that they stay where they are tied or shut in, and what they
+// do there by day and by night.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KEEPS, type KeptKind } from '../../../src/life/beasts/keeps';
 import { AT_HOME_SORTS } from '../../../src/life/beasts/stalls';
 import type { Being } from '../../../src/life/being';
 import { gapBetween } from '../../../src/life/crowd';
-import { inTown } from './in-town';
+import type { Yard } from '../../../src/life/floors';
+import { type InTown, inTown } from './in-town';
 import { setBuilding, type TestTown } from './towns';
 
 const MARCH = 260;
@@ -27,6 +29,23 @@ const LETTER_OF: Readonly<Record<string, KeptKind>> = {
   'pen-gazelle': 'gazelle',
 };
 const AGE: Readonly<Record<string, number>> = { m1: 1, m5: 5, m8: 8 };
+
+/** Those that go about in the yard of a house; the others are tied. */
+const LOOSE: ReadonlySet<string> = new Set(['goat', 'sheep', 'pig']);
+
+/** Whoever is tied to a post has a rope of two metres, and takes one place at the trough and one beside it. */
+const ROPE = 0.7;
+
+/** The floor on which one of them lives. */
+function yardOf(y: InTown, b: Being): Yard | null {
+  const { places } = y.town;
+  if (b.company.building) return places.yard(b.company.building);
+  const piece = y.town.between.find((p) => y.town.siteOf(p) === b.company.site);
+  return piece ? places.yardIn(piece) : null;
+}
+
+/** It has come to its place and turned as it wants to stand there. */
+const settled = (b: Being): boolean => b.step?.do === 'stay' && !b.hidden && b.door !== null && b.speed === 0;
 
 describe('which beasts are kept in which age', () => {
   const sheet = readFileSync(new URL('../../../docs/research/life/animals-kept.md', import.meta.url), 'utf8');
@@ -77,13 +96,16 @@ describe('beasts tied at home and shut in pens', () => {
     const y = inTown(name, AT_HOME_SORTS);
     expect(y.town.beings.length).toBeGreaterThan(name === 'm1' ? 6 : 40);
     for (const b of y.town.beings) {
+      if (b.kind.name === 'driver') continue;
       const kind = LETTER_OF[b.kind.name] ?? (b.kind.name as KeptKind);
       expect([b.kind.name, KEEPS[kind][(AGE[name] ?? 0) - 1]]).not.toEqual([b.kind.name, '-']);
     }
   });
 
-  it('stay at home: whoever is tied by its place, whoever is in a pen inside it, and none in another', () => {
-    const y = inTown('m8', AT_HOME_SORTS, { day: MARCH });
+  it('stay at home: whoever is tied by its place, the others inside their yard or pen, and none in another', () => {
+    // In the forenoon: later the donkeys are led home from their work.
+    const y = inTown('m8', AT_HOME_SORTS, { day: MARCH, hour: 9 });
+    y.at(10, 1);
     const first = new Map(y.town.beings.map((b) => [b, { x: b.x, y: b.y }]));
     const moved = new Set<Being>();
     let least = 0;
@@ -93,8 +115,7 @@ describe('beasts tied at home and shut in pens', () => {
         if (!from) continue;
         const far = b.distanceTo(from.x, from.y);
         if (far > 0.1) moved.add(b);
-        if (b.company.sort.name !== 'pens') expect(far).toBeLessThan(0.05);
-        else {
+        if (b.company.sort.name === 'pens') {
           const piece = y.town.between.find((p) => y.town.siteOf(p) === b.company.site);
           expect(piece).toBeDefined();
           if (!piece) continue;
@@ -102,12 +123,159 @@ describe('beasts tied at home and shut in pens', () => {
           expect(b.x).toBeLessThan(piece.x + piece.w - 0.2);
           expect(b.y).toBeGreaterThan(piece.y + 0.2);
           expect(b.y).toBeLessThan(piece.y + piece.h - 0.15);
-        }
+        } else if (b.company.sort.name === 'stalls' && LOOSE.has(b.kind.name)) {
+          const house = b.company.building;
+          expect(house?.type).toBe('house');
+          if (!house) continue;
+          expect(b.x).toBeGreaterThan(house.x);
+          expect(b.x).toBeLessThan(house.x + house.w);
+          expect(b.y).toBeGreaterThan(house.y);
+          expect(b.y).toBeLessThan(house.y + house.h);
+        } else if (b.company.sort.name === 'posts') expect(far).toBeLessThan(ROPE);
+        else expect(far).toBeLessThan(0.05);
         for (const c of b.company.members) if (c !== b) least = Math.min(least, gapBetween(b, c));
       }
     });
     expect(moved.size).toBeGreaterThan(3);
     expect(least).toBeGreaterThan(-0.08);
+  });
+
+  it.each(['m1', 'm5', 'm8'] as const)('%s: stand and lie on open floor, and never under a roof', (name) => {
+    const y = inTown(name, AT_HOME_SORTS, { day: MARCH });
+    const off = new Set<Being>();
+    let seen = 0;
+    y.pass(120, () => {
+      for (const b of y.town.beings) {
+        const yard = yardOf(y, b);
+        if (!yard || !settled(b)) continue;
+        seen++;
+        // From the shoulders to the tail; the neck of whoever stands at a trough may reach over its rim.
+        const [c, s] = [Math.cos(b.heading), Math.sin(b.heading)];
+        const reaches =
+          b.company.sort.name === 'posts' || (b.step?.do === 'stay' && ['eat', 'drink'].includes(b.step.why));
+        for (const at of reaches ? [-0.1, -0.35] : [0.1, -0.1, -0.35]) {
+          const [x, z] = [b.x + c * at * b.length - yard.x, b.y + s * at * b.length - yard.y];
+          if (!yard.floor.open(x, z)) off.add(b);
+        }
+      }
+    });
+    expect(seen).toBeGreaterThan(name === 'm1' ? 10_000 : 60_000);
+    // One in fifty has stopped a hand's breadth before its place.
+    expect(off.size).toBeLessThanOrEqual(y.town.beings.length / 50);
+  });
+
+  it('have places of their own: the same house next door does not show the same beast at the same spot', () => {
+    let [pairs, alike] = [0, 0];
+    for (const name of ['m5', 'm8'] as const) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const y = inTown(name, AT_HOME_SORTS, { seed });
+        const at = y.town.beings.flatMap((b) => {
+          const yard = yardOf(y, b);
+          return yard ? [{ kind: b.kind.name, floor: yard.floor, x: b.x - yard.x, y: b.y - yard.y, b }] : [];
+        });
+        at.forEach((one, k) => {
+          for (const other of at.slice(k + 1)) {
+            // The same floor is the same look of the same house, granary or post.
+            if (one.floor !== other.floor || one.kind !== other.kind) continue;
+            pairs++;
+            const turn = Math.cos(one.b.heading - other.b.heading);
+            if (Math.hypot(one.x - other.x, one.y - other.y) < 0.1 && turn > 0.9) alike++;
+          }
+        });
+      }
+    }
+    expect(pairs).toBeGreaterThan(100);
+    expect(alike / pairs).toBeLessThan(0.06);
+  });
+
+  it('eat with their mouths over what is put down for them, and drink over the water', () => {
+    const y = inTown('m5', AT_HOME_SORTS);
+    y.at(8, 1);
+    let [eats, drinks] = [0, 0];
+    y.pass(150, () => {
+      for (const b of y.town.beings) {
+        // Turned to it, with the head down.
+        if (!settled(b) || (b.actName !== 'feed' && b.actName !== 'drink')) continue;
+        const far = (x: number, z: number): number =>
+          Math.hypot(
+            b.x + (Math.cos(b.heading) * b.length) / 2 - x,
+            b.y + (Math.sin(b.heading) * b.length) / 2 - z,
+          );
+        if (b.actName === 'feed' && b.company.sort.name !== 'posts') {
+          eats++;
+          expect(Math.min(...b.company.laid.map((l) => far(l.x, l.y)))).toBeLessThan(0.14);
+        } else {
+          drinks++;
+          const piece = y.town.between.find((p) => y.town.siteOf(p) === b.company.site);
+          expect(piece && y.town.places.yardIn(piece)?.floor).toBeDefined();
+          if (!piece) continue;
+          // The muzzle is over something that stands there, or close beside it.
+          const [mx, mz] = [
+            b.x + (Math.cos(b.heading) * b.length) / 2,
+            b.y + (Math.sin(b.heading) * b.length) / 2,
+          ];
+          const floor = y.town.places.yardIn(piece)?.floor;
+          const close = [-0.07, 0, 0.07].some((dx) =>
+            [-0.07, 0, 0.07].some((dz) => {
+              const [x, z] = [mx + dx - piece.x, mz + dz - piece.y];
+              return !floor?.floored(x, z) || floor.height(x, z) > 0;
+            }),
+          );
+          expect([b.kind.name, piece.name, piece.look, close]).toEqual([
+            b.kind.name,
+            piece.name,
+            piece.look,
+            true,
+          ]);
+        }
+      }
+    });
+    expect(eats).toBeGreaterThan(2000);
+    expect(drinks).toBeGreaterThan(200);
+  });
+
+  it('wait at the granary by day, and are led home in the evening', () => {
+    const y = inTown('m5', AT_HOME_SORTS, { hour: 9 });
+    const all = (kind: string): Being[] =>
+      y.town.beings.filter((b) => b.kind.name === kind && b.company.building?.type === 'granary');
+    const waiting = (kind: string): number =>
+      all(kind).filter((b) => b.doorOf?.type === 'granary' && !b.hidden).length;
+    const [donkeys, men] = [waiting('donkey'), waiting('driver')];
+    expect(donkeys).toBeGreaterThan(3);
+    // One donkey at each granary, and with each a man.
+    expect(men).toBe(donkeys);
+    y.at(18, 20);
+    // The man walks close behind his donkey.
+    let [seen, near] = [0, 0];
+    y.pass(60, () => {
+      for (const man of all('driver')) {
+        const donkey = man.company.members.find((m) => m.kind.name === 'donkey' && !m.gone && !m.hidden);
+        if (!donkey || man.hidden || man.door || donkey.door) continue;
+        seen++;
+        if (man.distanceTo(donkey.x, donkey.y) < 1.2) near++;
+      }
+    });
+    expect(seen).toBeGreaterThan(1000);
+    expect(near / seen).toBeGreaterThan(0.9);
+    y.pass(120);
+    expect([waiting('donkey'), waiting('driver')]).toEqual([0, 0]);
+    y.at(23, 5);
+    expect([waiting('donkey'), waiting('driver')]).toEqual([0, 0]);
+    // The same ones again, from the houses round about.
+    y.at(8, 200);
+    expect([waiting('donkey'), waiting('driver')]).toEqual([donkeys, men]);
+  });
+
+  it('are nearly all sheep in the first villages: one goat to twenty of them', () => {
+    let [goats, sheep] = [0, 0];
+    for (let seed = 1; seed <= 40; seed++) {
+      const { town } = inTown('m1', AT_HOME_SORTS, { seed, day: 100 });
+      goats += town.beings.filter((b) => b.kind.name === 'goat').length;
+      sheep += town.beings.filter((b) => b.kind.name === 'sheep').length;
+    }
+    expect(sheep).toBeGreaterThan(150);
+    expect(goats).toBeGreaterThan(0);
+    expect(goats / sheep).toBeLessThan(0.12);
   });
 
   it('chew, feed and look about by day, and lie at night', () => {
@@ -118,10 +286,11 @@ describe('beasts tied at home and shut in pens', () => {
     y.pass(60, () => {
       for (const act of acts()) day.add(act);
     });
-    for (const act of ['chew', 'graze', 'stand', 'alert', 'shake', 'drink']) expect(day).toContain(act);
+    for (const act of ['chew', 'feed', 'stand', 'alert', 'shake', 'drink']) expect(day).toContain(act);
     y.at(1, 60);
     const lying = y.town.beings.filter((b) => ['chew', 'sleep', 'lie', 'down'].includes(b.actName));
-    const others = y.town.beings.filter((b) => b.kind.name !== 'donkey');
+    // Donkeys sleep on their feet, and some are still on the way home, with their man behind them.
+    const others = y.town.beings.filter((b) => b.kind.name !== 'donkey' && b.kind.name !== 'driver');
     expect(lying.length).toBeGreaterThan(others.length * 0.95);
   });
 

@@ -21,10 +21,17 @@ import {
   stateOf,
 } from '../render/pictures';
 import type { Piece } from './fabric';
+import { floorOf, type Point, type Yard } from './floors';
 import { foldOf } from './folds';
 import { G, type Land } from './land';
 import { type Dice, scatter } from './scatter';
 import type { WayOf, Ways } from './ways';
+
+/** The name of the look that a piece of the town's fabric has. */
+const lookOfPiece = (p: Piece): string => {
+  const drawing = PICTURES[p.name];
+  return drawing ? lookName(drawing, { level: 1, variant: p.look, side: 's', step: 0 }) : '';
+};
 
 /** A point to be at, and the way to face there. */
 export interface Spot {
@@ -41,6 +48,8 @@ export interface Door extends Spot {
   readonly wide?: number;
   /** Before a gate, seen from inside: whoever goes in or out of a pen comes by here, and not through its fence. */
   readonly inner?: { readonly x: number; readonly y: number };
+  /** The yard behind it, where that is known better: the way through it goes round whatever stands there. */
+  readonly yard?: Yard | null;
 }
 
 /** The gate of a pasture between its two wings of reed is a metre and a half wide. */
@@ -138,6 +147,7 @@ interface Known {
   key: string;
   doors: readonly Door[];
   works: readonly WorkPlace[];
+  yard: Yard | null;
   height: number;
 }
 
@@ -191,11 +201,29 @@ export class Places {
     return this.about(b).works;
   }
 
+  /** The floor of its yard, once it is finished; null where the workshop knows of none. */
+  yard(b: Building): Yard | null {
+    return this.about(b).yard;
+  }
+
   /** The places that the picture of a pen, a post or a heap between the houses has. */
   inPiece(p: Piece): readonly WorkPlace[] {
     const drawing = PICTURES[p.name];
-    const look = drawing?.looks[lookName(drawing, { level: 1, variant: p.look, side: 's', step: 0 })];
+    const look = drawing?.looks[lookOfPiece(p)];
     return look ? onTheMap(look.folk ?? [], p) : [];
+  }
+
+  /** The gap in the wall of a pen; null for a post, which has none. */
+  gateOf(p: Piece): Point | null {
+    const [gap] = PICTURES[p.name]?.looks[lookOfPiece(p)]?.doors ?? [];
+    return gap ? { x: p.x + gap[0], y: p.y + gap[1] } : null;
+  }
+
+  /** The floor of a pen, a post or a yard between the houses. */
+  yardIn(p: Piece): Yard | null {
+    const tag = lookOfPiece(p);
+    const floor = floorOf(tag ? `${p.name}-${tag}` : p.name, p.w, p.h);
+    return floor && { floor, x: p.x, y: p.y };
   }
 
   /** Height of its walls in tiles. */
@@ -220,10 +248,13 @@ export class Places {
     if (known?.key === key) return known;
     const map = this.map as MapState;
     const files = lookOf(PICTURES, pictureName(PICTURES, b.type, this.mission), b, map);
+    const floor = files && b.built >= 1 ? floorOf(files.name, files.drawing.w, files.drawing.h) : null;
+    const yard = floor && { floor, x: b.x, y: b.y };
     const fresh: Known = {
       key,
-      doors: this.findDoors(b, files),
+      doors: this.findDoors(b, files).map((door) => ({ ...door, yard })),
       works: placesOf(b, files),
+      yard,
       height: heightOf(b, files),
     };
     this.known.set(b.id, fresh);

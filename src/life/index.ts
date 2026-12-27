@@ -55,6 +55,7 @@ export class TownLife implements Life {
   readonly town: Town;
   /** Those who are drawn, in the order of `figures`. */
   private readonly shown: Being[] = [];
+  private readonly lying: Laid[] = [];
   private readonly voices = new Voices();
   private readonly people = new Int32Array(RANKS);
   private readonly beasts = new Int32Array(RANKS);
@@ -113,8 +114,9 @@ export class TownLife implements Life {
       shown[n++] = me;
       (me.body.set === 'beasts' ? beasts : people)[rankOf(me)]++;
     }
-    const most = MOST[this.crowd];
-    const [lastBeast, kept] = thinned(beasts, Math.round(most * BEASTS));
+    const lying = this.lyingInSight(view);
+    const most = MOST[this.crowd] - lying.length;
+    const [lastBeast, kept] = thinned(beasts, Math.round(MOST[this.crowd] * BEASTS));
     const [last] = thinned(people, most - kept);
     let count = 0;
     for (let k = 0; k < n; k++) {
@@ -124,11 +126,18 @@ export class TownLife implements Life {
       this.write(count++, me);
     }
     this.alive = count;
+    for (const thing of lying) this.writeThing(count++, thing);
+    this.count = count;
+  }
+
+  /** The things on the ground that are drawn: those near enough to be more than a dot. */
+  private lyingInSight(view: LifeView): readonly Laid[] {
+    const { lying, town } = this;
+    lying.length = 0;
     for (const { laid } of town.companies)
       for (const thing of laid)
-        if (town.inSight(thing.x, thing.y, 0) && thing.body.box[0] * view.tile >= LEAST_PX)
-          this.writeThing(count++, thing);
-    this.count = count;
+        if (town.inSight(thing.x, thing.y, 0) && thing.body.box[0] * view.tile >= LEAST_PX) lying.push(thing);
+    return lying;
   }
 
   private writeThing(k: number, thing: Laid): void {

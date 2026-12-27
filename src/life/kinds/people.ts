@@ -36,6 +36,7 @@ export const PEOPLE: readonly Kind[] = [
   person({ name: 'man', bodies: ['man', 'worker'] }),
   person({ name: 'worker', bodies: ['worker', 'man'] }),
   person({ name: 'herdsman', bodies: ['worker', 'man'] }),
+  person({ name: 'driver', bodies: ['worker', 'man'] }),
   person({ name: 'woman', bodies: ['woman', 'workwoman'], pace: mps(1.2), size: [0.93, 1.02] }),
   person({ name: 'workwoman', bodies: ['workwoman', 'woman'], pace: mps(1.2), size: [0.93, 1.02] }),
   person({ name: 'elder', bodies: ['elder'], pace: mps(0.85), size: [0.93, 1.0], turn: 2.5, swims: 0 }),

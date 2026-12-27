@@ -18,7 +18,7 @@ export interface Laid {
   readonly seed: number;
 }
 
-/** One thing on the ground, turned and coloured by chance; null as long as nobody has made it. */
+/** One thing on the ground, turned and coloured by chance, large or small; null as long as nobody has made it. */
 export function laidDown(
   ids: Ids,
   thing: string,
@@ -26,6 +26,7 @@ export function laidDown(
   x: number,
   y: number,
   seed: number,
+  size = 1,
 ): Laid | null {
   const body = ids.bodyOf(thing, 'stand');
   if (!body) return null;
@@ -36,7 +37,7 @@ export function laidDown(
     x,
     y,
     heading: scatter(seed, 2) * Math.PI * 2,
-    size: 0.85 + 0.3 * scatter(seed, 3),
+    size: size * (0.85 + 0.3 * scatter(seed, 3)),
     colours: coat ? [...coat.colours] : [0x9d8550, 0xc4ad73, 0x8b884d, 0x8b884d],
     seed,
   };

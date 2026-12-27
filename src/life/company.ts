@@ -198,11 +198,11 @@ export abstract class Company {
     return n;
   }
 
-  /** Puts something down. */
-  protected lay(thing: string, x: number, y: number): void {
+  /** Puts something down; `size` 1 is as large as it is made. */
+  protected lay(thing: string, x: number, y: number, size = 1): void {
     const { town } = this;
     const seed = seedOf(this.seed, 98, Math.floor(town.seconds * 8) + this.laid.length);
-    const laid = laidDown(town.ids, thing, town.age, x, y, seed);
+    const laid = laidDown(town.ids, thing, town.age, x, y, seed, size);
     if (laid) this.laid.push(laid);
   }
 

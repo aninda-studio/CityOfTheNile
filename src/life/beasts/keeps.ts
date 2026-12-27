@@ -48,6 +48,10 @@ export function likelihood(kind: KeptKind, age: number, great: boolean): number 
   return SHARE[letter] ?? 0;
 }
 
+/** In the first villages there was one goat to twenty sheep (part 1 of the sheet); later the table tells. */
+export const ofAFlock = (kind: KeptKind, age: number, great: boolean): number =>
+  kind === 'goat' && age === 1 ? 0.05 : likelihood(kind, age, great);
+
 /** Whether a building is one of so many in a hundred that have something: always the same ones. */
 export const chosen = (town: Town, b: Building, what: string, share: number): boolean =>
   scatter(b.id, seedOfWord(what), town.seed) < share;
