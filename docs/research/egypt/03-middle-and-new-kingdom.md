@@ -9,7 +9,7 @@
 - **Second Intermediate Period (c. 1650–1550 BC).** Levantine "Hyksos" kings at Avaris, Kerma in the south, Thebes between them. The horse and chariot, composite bow and better bronze are traditionally credited to this period; the evidence is weaker than older books say.
 - **New Kingdom (c. 1550–1069 BC).** Empire in Nubia and the Levant; Hatshepsut's Punt voyage, obelisks and terraced temple; Akhenaten's new capital; Ramesses II, Kadesh and the Hittite treaty; then the Sea Peoples, the first recorded strike, tomb robberies and the rise of the priests of Amun.
 - **For the two missions.** Section 6.5 (the Faiyum, c. 1850 BC; the designer's ruling has since moved it to Senusret II, c. 1875 BC (at first c. 1880 BC), and 6.5 says what that changes) and section 6.6 (Waset under Hatshepsut, c. 1470 BC) list what a writer can state, what did not yet exist and where the evidence is thin.
-- **Caution.** Sources [1]–[32] are, but for one, Wikipedia articles read through an automated summary; the lines that once carried a mark now rest on ancient texts in translation, excavation reports and peer-reviewed articles [42]–[76]. Dates are approximate and chronologies differ. See "Gaps and unverified points".
+- **Caution.** Sources [1]–[32] are, but for one, Wikipedia articles read through an automated summary; the lines that once carried a mark now rest on ancient texts in translation, excavation reports and peer-reviewed articles [42]–[81]. Dates are approximate and chronologies differ. See "Gaps and open points".
 
 ## Terms used
 
