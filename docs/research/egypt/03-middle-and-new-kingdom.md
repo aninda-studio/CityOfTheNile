@@ -129,7 +129,7 @@ From Senusret I to Senusret III Egypt annexed Lower Nubia and fortified the rive
 
 | Fort | Egyptian name | Notes |
 |---|---|---|
-| Buhen | *Buhen* | Northernmost of the group. Walls about 11 m high [48, p. 448], and 4.5 m thick at the foot where they were measured in 1911 (document 7); broad ditches, fighting platforms and loopholes for archers are common to these forts [48, p. 436], and the outer ditch of the town at Buhen was 2 m deep and 6 m wide [93, p. 5]. People: a study of the forts quotes estimates of 1,500 and 2,000 men and finds 2,000 perhaps more than was needed [48, pp. 446-447]. Excavated in 1909-10 [93] and again by W. B. Emery, whose report came out in 1979 [48] |
+| Buhen | *Buhen* | Northernmost of the group. Walls about 11 m high [48, p. 448]. Of the two lines dug in 1909-10 the older, inner wall was 4.5 m thick at the foot [93, p. 98] and the outer one 8.75 m [93, p. 119]; the diggers gave the outer wall and its ditch, 6 m wide and 2 to 3.5 m deep, to Dynasty 18 [93, pp. 5-6, 120]. Walls with bastions round the inner fort, found in 1957-1964, are Middle Kingdom, and since 1964 the place has been under the lake of the High Dam (document 7). Broad ditches, fighting platforms and loopholes for archers are common to these forts [48, p. 436]. People: a study of the forts quotes estimates of 1,500 and 2,000 men and finds 2,000 perhaps more than was needed [48, pp. 446-447]. Excavated in 1909-10 [93] and again by W. B. Emery, whose report came out in 1979 [48] |
 | Mirgissa | *Iken* [51] | The one place where Nubians were allowed to come and trade [44, vol. I § 652]. It had a slipway for dragging boats past the rapids; even so, no fleet passed them easily [48, p. 446] |
 | Uronarti | *Khesef-Iuntiu*, "Repulse of the Iuntiu" (Breasted: "of the Troglodytes") [44, vol. I §§ 654-655] | Island fort, built in year 16 of Senusret III. Its granary and treasury fill the whole northern tip [49]. Clay sealings of Dynasty 13 were found in it [50]; that storerooms were opened and resealed under control is the usual reading (uncertain: only the title and the list of the report were seen, not its text or its numbers) |
 | Semna, with Kumma opposite | Semna: "Khakaure, justified, is powerful"; Kumma: "Warding off the Bows", that is, the foreign archers [91, pp. 186, 188] | The border itself. Boundary stelae of Senusret III, years 8 and 16 [44, vol. I §§ 651-660] |
@@ -158,7 +158,7 @@ All three were read in the English translation of 1927 [55]; its numbering and s
 | Destination | Goods | Evidence and scale |
 |---|---|---|
 | Sinai (Wadi Maghara, Serabit el-Khadim) | Turquoise, copper | A temple of Hathor at Serabit, begun in Dynasty 11 or later and the only Egyptian place of worship in the peninsula; the Middle Kingdom left the fullest expedition records there [56, pp. 24-25] |
-| Wadi Hammamat, on the desert road from Coptos to the Red Sea | Greywacke (*bekhen* stone) for statues and sarcophagi | Rock inscriptions. The vizier Amenemhat led the expedition of Mentuhotep IV; "it is claimed that ten thousand men were dispatched", and 3,000 of them moved the lid of the king's sarcophagus [57, p. 167]. Senusret I's year 38 expedition is given as 17,000, 18,660 or 19,000 men in different works (document 5) |
+| Wadi Hammamat, on the desert road from Coptos to the Red Sea | Greywacke (*bekhen* stone) for statues and sarcophagi | Rock inscriptions. The vizier Amenemhat led the expedition of Mentuhotep IV; "it is claimed that ten thousand men were dispatched", and 3,000 of them moved the lid of the king's sarcophagus [57, p. 167]. An expedition of Senusret I is put at 18,660 people (document 5); its date, his year 38, and other counts of 17,000 and 19,000 were met only at second hand |
 | Wadi el-Hudi, south-east of Aswan | Amethyst | The mine was worked in the Middle Kingdom [59]; more than 100 inscriptions there, many about 3,900 years old, are reported, some of them of parties of 1,000 to 1,500 men [59]. The miners lived in large walled settlements of dry stone, some walls still 2 m high, which the excavators say have been mistaken for military forts [78] |
 | Mersa Gawasis, ancient *Saww*, on the Red Sea | The port for Punt: incense, ebony, obsidian and gold among other goods | See below [83][94] |
 
@@ -520,7 +520,7 @@ Each hook names the fact it rests on. Hooks are suggestions for the design team,
 
 - Reign dates and lengths: see the second table in section 1.
 - Who began the Faiyum works: Senusret II [57], or Amenemhat I before him [85], with great floods as another cause of the open channel [63].
-- *Mer-wer*: "Great Channel", first of all a town and the channel beside it [74], or "Great Lake" (document 8); in the New Kingdom "lake" [90] or "canal" [88] of Mer-wer.
+- *Mer-wer*: "Great Channel", first of all a town and the channel beside it [74]; in the New Kingdom "lake" [90] or "canal" [88] of Mer-wer.
 - Lahun: whether the town was founded for the pyramid or some time before it [82]; its area, about 13 ha by the older count or 9.5 ha [82, p. 188]; its people, 3,000 to 9,000 [54].
 - Buhen's garrison: 1,500 or 2,000 people, the larger number perhaps more than was needed [48].
 - The horse at Buhen: c. 1675 BC, c. 1570 BC, or New Kingdom [61].
@@ -615,7 +615,7 @@ The numbers are those given when a source was first used, so they do not run in 
 90. W. C. Hayes, *Most Ancient Egypt* (Chicago, 1965), pp. 17-18. https://isac-assets.s3.amazonaws.com/isac-publications/most_ancient.pdf
 91. A. H. Gardiner, "An Ancient List of the Fortresses of Nubia", *Journal of Egyptian Archaeology* 3 (1916), pp. 184-192. https://archive.org/details/in.ernet.dli.2015.70975
 92. B. B. Williams, "Security Conditions and Methods in the Middle Kingdom", in *Essays for the Library of Seshat*, Studies in Ancient Oriental Civilization 70 (Chicago, 2017), pp. 429-435. https://isac-assets.s3.amazonaws.com/isac-publications/saoc70.pdf
-93. D. Randall-MacIver and C. L. Woolley, *Buhen* (Philadelphia, 1911), p. 5. https://archive.org/details/EBCJEtN8Text
+93. D. Randall-MacIver and C. L. Woolley, *Buhen* (Philadelphia, 1911), pp. 5-6, 98 and 119-120. https://archive.org/details/EBCJEtN8Text
 94. Mersa Gawasis: Boston University, "Archaeological Investigations at Mersa/Wadi Gawasis, Egypt" and *Arts and Sciences* magazine, autumn 2010, https://www.bu.edu/cas/magazine/fall10/Egypt/ ; G. Lucarini, D. Barca and A. Manzo, "The provenance of obsidian artefacts from the Middle Kingdom harbour of Mersa/Wadi Gawasis", *Quaternary International* (2020), pp. 1-2, https://doi.org/10.1016/j.quaint.2020.03.015
 95. A. H. Gardiner, "The Defeat of the Hyksos by Kamose: The Carnarvon Tablet, No. I", *Journal of Egyptian Archaeology* 3 (1916), pp. 95-110. https://archive.org/details/in.ernet.dli.2015.70975
 96. "A Nubian Kingdom Rises", *Archaeology* (magazine of the Archaeological Institute of America), September/October 2020, on the Swiss excavations at Kerma. https://archaeology.org/issues/september-october-2020/features/sudan-kerma-nubian-kingdom/
@@ -794,4 +794,4 @@ Method: a research agent took every statement that cited only a Wikipedia articl
 | Glass, shaduf, *talatat* | Confirmed; later pictures of the shaduf dropped | [62][63][67][75][102] |
 | The collapse around 1200 BC | Corrected: Hattusa abandoned, Cyprus destroyed; Emar and Assyria removed | [68][116][117][118][119] |
 | Hooks and mission notes (section 6) | Brought into line with the sections above | as there |
-| Second reader | 132 statements compared with the sources they name; 12 corrected, above all the pair of obelisks begun for Thutmose II, the beginning of Hatshepsut's temple, what the lists of reigns count from, the tie with Mitanni, and several page numbers of the study of the tomb-builders | [58][69][76][77][123] |
+| Second reader | 135 statements compared with the sources they name; 15 corrected, above all the pair of obelisks begun for Thutmose II, the beginning of Hatshepsut's temple, what the lists of reigns count from, the tie with Mitanni, the walls of Buhen, and several page numbers of the study of the tomb-builders | [58][69][76][77][93][123] |

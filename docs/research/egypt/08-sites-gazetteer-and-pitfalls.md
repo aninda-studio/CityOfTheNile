@@ -114,7 +114,7 @@ Notes added at the check of 24 December 2026:
 - **Mission 5.** The sequence flat tomb, four steps, six steps is confirmed; the first mastaba was square, and was itself built in three stages [77, pp. 13-15].
 - **Mission 6.** The date was c. 2560 BC, which is after Khufu's death on the chronology this document uses (c. 2589–2566 BC, as the Egyptian ministry also prints [58]). It now reads c. 2570 BC. Merer's log belongs to the year after the thirteenth cattle count, about year 26 [58], which the 23 years of that scheme cannot hold, so no BC date for the casing deliveries is firm.
 - **Mission 9.** c. 1875 BC is inside Senusret II's reign on [R1]. A date of c. 1880 BC is inside it only on two of the three modern lists in [73, p. 498].
-- **Mission 11.** Hatshepsut's terraced temple was founded, it seems, before she took the titles of a king, and work notes there run from year 10, perhaps already year 7, to year 20; her second pair of obelisks was for the jubilee of year 16 [78]: the temple was begun first, and the two works overlap. At c. 1470 BC "pharaoh" for the king is not yet certainly attested (see D1).
+- **Mission 11.** Hatshepsut's terraced temple was founded, it seems, before she took the titles of a king, and work notes there run from year 10, perhaps already year 7, to year 20; the second pair of obelisks of her own was for the jubilee of year 16 [78] (she also finished a pair begun for Thutmose II: document 3): the temple was begun first, and the two works overlap. At c. 1470 BC "pharaoh" for the king is not yet certainly attested (see D1).
 
 ## Part C. Authentic vocabulary
 
