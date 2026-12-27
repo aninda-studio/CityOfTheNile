@@ -161,7 +161,12 @@ const title = (page: Page): Locator => page.locator('[data-screen="title"]');
 async function visit(page: Page, address: string): Promise<void> {
   await page.goto(address);
   await expect(title(page)).toBeVisible();
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  await page.evaluate(async () => {
+    // "ready" is answered when the worker begins to take over. A page opened in that very moment is still
+    // asked of the website as well by Safari's engine, so wait until the worker is in charge.
+    const { active } = await navigator.serviceWorker.ready;
+    while (active?.state !== 'activated') await new Promise((done) => setTimeout(done, 10));
+  });
 }
 
 test('after one visit the game starts and plays without the internet, below any address', async ({
