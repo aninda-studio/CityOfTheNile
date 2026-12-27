@@ -20,6 +20,8 @@
     "test:e2e": "playwright test",
     "icons": "node scripts/make-icons.mjs",
     "build:android-assets": "npm run build && node scripts/copy-web-to-android.mjs",
+    "check:hand-made": "node scripts/dev/check-hand-made.mjs",
+    "check:streets": "node scripts/dev/check-streets.mjs",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

@@ -81,10 +81,41 @@ work song with its answer; instruments only of the time, played with the unevenn
 ## Checks
 
 1. A script lists banned words and phrases in the texts, fonts and colours that are not ours, and icons that are not pictures of things
-   (`tests/unit/text/` and `scripts/dev/`).
-2. A script measures how often two neighbours on a test town's streets show the same look, and how even the gaps are.
+   (`tests/unit/text/` and `scripts/dev/`): `npm run check:hand-made`.
+2. A script measures how often two neighbours on a test town's streets show the same look, and how even the gaps are:
+   `npm run check:streets`.
 3. Two critics who made none of it look at the finished pictures, screens and texts, list whatever could be anybody's, and it is changed. Then once more.
 
 ## Progress
 
 (Each part of the work adds its notes here.)
+
+### The two scripts (27 December 2026)
+
+Both end with an error while the game breaks a rule. GitHub does not run them yet. They can join its checks when
+both end without an error on the shared version; until then they would stop every other piece of work.
+
+**`npm run check:hand-made`** reads every text table, the few texts outside them, and all code, style sheets and drawings a
+player gets to see. What this note forbids and a program can see for certain counts against the game: the words it names,
+"not just ... but ...", "whether you ... or ...", dashes as breath, exclamation marks, praise; letters without a file in
+the game, or that every program uses; colours that `src/art/palette.ts` does not have; line drawings up to 48 pixels,
+emoji, arrows and dingbats. What only a reader can judge is listed apart and never counts as passed: three in a row,
+endings that sum up, questions with something behind them, sentences of one length, headings that repeat their text.
+
+It does not see: colours inside the graphics chip's programs and the photographs, rounded corners, shadows and
+gradients, titles in spaced capitals, the desktop program's few messages, and whether the voice is the steward's.
+
+**`npm run check:streets`** lets the test player lay out the towns of all eight missions for four years and looks at
+every two neighbours: next to one another on the same side of a road, or facing one another across it.
+
+| Measure | Limit | Why |
+|---|---|---|
+| Neighbours of one kind that show exactly the same picture, all towns together | 1 pair in 20 | Four looks dealt out by chance would give 1 in 4. A real street has the odd pair of twins too, as at Dahshur |
+| How uneven the gaps on one side of a street are: standard deviation divided by mean, in each town that grew by itself | at least 0.47 | Nekhen's gaps of 0.5 to 5 m, the only ones measured in an old town (`docs/research/life/town-plans.md`); that all widths between were equally common is a guess |
+
+The fifth and the seventh mission have towns laid out by the state, where even gaps are right; they are told, not judged.
+
+It does not see whether two different pictures are different enough, nor yards and low walls that soften a gap (it counts
+them). The gaps are laid by the test player, not by the game, so they say how a town looks that is built that way, not how
+every player's town looks. And the map has whole tiles of 4.6 m only: more than half of all gaps are exactly one tile wide,
+which is told beside each town.

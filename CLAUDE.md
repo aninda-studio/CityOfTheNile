@@ -16,6 +16,13 @@ A city-building game about ancient Egypt: TypeScript, Preact and PixiJS, in a br
 
 GitHub runs all of them for every pull request, builds every package and starts each one (`.github/workflows/ci.yml`). While you work, run what belongs to your change and leave the rest to GitHub.
 
+Two more say whether the game feels made by hand (`docs/design/notes/hand-made.md`, "Checks"). GitHub does not run them, because the game does not pass them yet:
+
+| Command | What it does | Time here |
+|---|---|---|
+| `npm run check:hand-made` | lists banned words, letters and colours that are not ours, and signs that are not pictures of things | a second |
+| `npm run check:streets` | how often neighbours in eight test towns look the same, and how even the gaps are | half a minute |
+
 ## Traps
 
 - **The default branch looks like a working branch** (`dev/lucid-planck-skviuh`). Every push to it, a merge too, publishes a new public test build once the tests pass. Work on a branch of your own with a pull request; the owner says yes to each merge. If `CHANGELOG.md` has a section for the version in `package.json`, the merge also publishes a numbered release.
