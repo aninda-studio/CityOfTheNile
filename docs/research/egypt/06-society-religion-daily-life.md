@@ -7,7 +7,7 @@
 - **Rank came from office, not money.** Housing, rations and standing followed a person's post under the king, a temple or a great household. Most people farmed; perhaps 1 in 100 could read.
 - **The king's job was to keep ma'at** (truth, justice, order) against isfet (wrong, chaos): supply the gods, judge fairly, feed the people. This gives the game a native "order" score.
 - **Priests were mostly part-timers** serving one month in four, and **temples were also farms, stores and employers**. Ordinary people met the gods at festivals, when the statue left the temple in a boat-shrine and work stopped.
-- **Houses in one planned town ranged at least 20 to 1 in floor area** (about 50 to 1 on another account of the same town), and at Amarna small houses clustered round officials' villas: housing followed patronage, not zoning.
+- **Houses in one planned town ranged about 40 to 1 in ground area** between a great house and the commonest home (nearly 60 to 1 against the smallest), and at Amarna small houses clustered round officials' villas: housing followed patronage, not zoning.
 - **Ordinary lives were short and hard.** Life expectancy at birth was in the low twenties, and Amarna's commoner cemeteries show heavy labour from childhood.
 - **Representation**: no curses, monster mummies or aliens; a varied population that modern racial labels fit badly; Nubians in many roles; women with legal rights but few offices; conscript labour shown honestly.
 - The evidence is uneven: it comes mostly from tombs and from three unusual state-built settlements.
@@ -34,7 +34,7 @@
 | Vizier | *tjaty* | Head of administration and justice; from the 18th Dynasty usually two, for south and north |
 | High officials | Overseers of the treasury, granaries and works; army commander; "King's Son of Kush" (viceroy of Nubia) | Each ran a department with its own scribes and stores |
 | Nomarchs | "Great chief" of a *sepat* (nome) | Ran a province: taxes, canals, labour call-up, the local temple. The classic list has 42 nomes, 22 in Upper and 20 in Lower Egypt [S25]. Near-independent c. 2150–2000 BC; in the New Kingdom town mayors mattered more |
-| Priests | *hem-netjer* ("god's servant", senior); *wab* ("pure one", junior); lector priest, who read the ritual from the roll | Most were part-time. Staff were split into four phyles, each serving one lunar month in rotation, so three months a year [1] [43]; the pyramid temples of the 5th Dynasty had five phyles in two halves each, so one month in ten [43]. Off duty they were officials, scribes or craftsmen. On duty they bathed several times a day, shaved all body hair and wore no wool [1] |
+| Priests | *hem-netjer* ("god's servant", senior); *wab* ("pure one", junior); lector priest, who read the ritual from the roll | Most were part-time. From the Middle Kingdom on they were split into four phyles, each serving one lunar month in rotation, so three months a year [1] [43]; the pyramid temples of the 5th Dynasty had five phyles in two halves each, so one month in ten [43]. Off duty they were officials, scribes or craftsmen. On duty they bathed several times a day, shaved all body hair and wore no wool [1] |
 | Scribes | *sesh* | The literate minority, perhaps 1% of the population in a much-cited estimate [S5], who filled every office |
 | Soldiers | | Called up as needed until c. 1550 BC, then a standing army with chariots; veterans were given plots; Nubian and Libyan troops served beside Egyptians |
 | Artisans | *hemu* | Attached to royal, temple or noble workshops and paid in rations |
@@ -190,8 +190,8 @@ Brick houses stood on the flood plain and mostly lie under later towns, so the e
 
 | Site | What it was | Houses |
 |---|---|---|
-| Lahun ("Kahun"), c. 1875 BC | Planned, walled pyramid town of Senusret II, roughly 384 × 335 m [8] (another estimate: about 9.5 ha [9]); 3,000–9,000 people [9]. A wall divided rich from poor | Ten mansions of 2,520 m² with up to 70 rooms: a garden court with a pool, a columned reception room, bedrooms, workrooms and granaries. About 220 small houses of c. 120 m² in rows [8] [9]. Another account differs: seven mansions of about 2,700 m², medium houses of 100–168 m² and small houses of 50 m² or less, some of one room [20]. The counts and sizes are therefore uncertain, and the smallest homes were smaller than [8] suggests. The mansion granaries could feed far more than one household, so they are often seen as ration centres for dependants [S1]: by Kemp's estimate, as quoted in [42], those of five mansions could have fed 5,000 to 9,000 people |
-| Deir el-Medina, c. 1500–1070 BC | Walled village of the royal tomb-builders at Thebes | About 68 terraced houses within a walled area of about 5,600 m² [29], averaging c. 70 m² of ground (uncertain: our arithmetic from about 4,900 m² of dwellings [30], because no opened source gives an average), of four to five rooms [23] [29]: a front room with a brick platform-shrine; a main room with a column, a bench and wall niches; back rooms; an open kitchen; a cellar; stairs to the roof. No well: water was carried up [S4] |
+| Lahun ("Kahun"), c. 1875 BC | Planned, walled pyramid town of Senusret II, roughly 384 × 335 m [8] (another estimate: about 9.5 ha [9]); 3,000–9,000 people [9]. A wall divided rich from poor | Ten great houses, eight of them on plots of about 42 × 60 m (2,520 m²) with some 70 rooms and passages [54]: a garden court with a pool, a columned reception room, bedrooms, workrooms and granaries [8] [9]. The other houses came in sizes from 44 to 449 m²; the commonest measured 7.9 × 7.9 m, 62 m², and had six rooms [53]. Two older accounts do not fit the plan: about 220 small houses of c. 120 m² [8], and seven mansions of about 2,700 m² [20]. The mansion granaries could feed far more than one household, so they are often seen as ration centres for dependants [S1]: by Kemp's estimate, as quoted in [42], those of five mansions could have fed 5,000 to 9,000 people |
+| Deir el-Medina, c. 1500–1070 BC | Walled village of the royal tomb-builders at Thebes | About 68 terraced houses within a walled area of about 5,600 m² [29], averaging 72 m² of ground, the smallest about 40 and the largest about 120 m² [55], of four to five rooms [23] [29]: a front room with a brick platform-shrine; a main room with a column, a bench and wall niches; back rooms; an open kitchen; a cellar; stairs to the roof. No well: water was carried up [S4] |
 | Amarna, c. 1347–1330 BC | Short-lived royal city | Officials chose plots and built villas in walled compounds; their dependants filled the gaps with small houses, so that each cluster was "almost a village". Wells stood in officials' compounds and in open spaces serving smaller houses; workshops sat among the houses [10]. A villa had a columned central hall, bedrooms, a bathroom, round granaries, a garden shrine and animal sheds [S14] |
 | Town houses | Thebes and other cities, from tomb paintings, models and later ruins | Two or three storeys on narrow plots: work rooms below, living rooms above, grain bins and cooking on the roof [S1] |
 
@@ -223,7 +223,7 @@ A Deir el-Medina workman drew 5.5 *khar* of grain a month (document 5). Not avai
 
 - **Healers.** The *swnw* (physician) served the palace, estates and work gangs, with ranks such as "chief of physicians" and specialists in eyes, teeth and the belly. A woman, Peseshet, is recorded in the Old Kingdom as "overseer of women physicians". Priests of Sekhmet and scorpion-charmers also healed; medicine and magic were not separate [S15]. One Deir el-Medina workman was excused work for "making remedies" [11].
 - **Common ailments**: schistosomiasis (a water-borne worm infection) and other parasites, eye infections, worn teeth and abscesses, arthritis and crushed spines from carrying loads, fractures, tuberculosis [S15].
-- **Life expectancy.** The best figures are Roman-period census returns: about 22 years at birth for women and at least 25 for men, yet a woman who reached 20 could expect about 30 more [12]. The low figure reflects deaths in infancy, not adults dying at 25. Comparable figures for earlier periods: not found. In Amarna's South Tombs Cemetery 37% of those excavated were aged 15 or under, and adults show low stature, damaged spines and worn joints; in its North Tombs Cemetery 96% of those whose age could be fixed died between 5 and 25 [7].
+- **Life expectancy.** The best figures are Roman-period census returns: about 22 years at birth for women and at least 25 for men, yet a woman who reached 20 could expect about 30 more [12]. The low figure reflects deaths in infancy, not adults dying at 25. Comparable figures for earlier periods: not found. In Amarna's South Tombs Cemetery 37% of those excavated were aged 15 or under, and adults show low stature, damaged spines and worn joints; in its North Tombs Cemetery 96% of those whose age could be fixed died between 5 and 25 [7] (a study of 2019 puts 93.7% between 7 and 25 [31]).
 
 ### 6.5 Family
 
@@ -268,7 +268,7 @@ A Deir el-Medina workman drew 5.5 *khar* of grain a month (document 5). Not avai
 ### 6.9 Pets and crime
 
 - **Pets.** Dogs had names, and almost a hundred are recorded [40]. Under the chair of User, a noble of Thebes c. 1500 BC, sit "Strong One", "Trusty" and "He of the Underworld" [39] [40]; a King Intef of the 11th Dynasty had himself shown with five dogs, one with a Berber name that his stela translates [41]. Cats sit under their owners' chairs in New Kingdom tomb scenes [38]. Herodotus says a household shaved its eyebrows when its cat died, and that cats were embalmed at Bubastis [3]; that is fifth-century BC evidence.
-- **Crime.** Village records show theft of tools, clothes and grain, false measures, assault, bribery and misuse of state labour; the foreman Paneb of Deir el-Medina was accused of most of these [S4]. Policing fell to the **Medjay**, originally a Nubian desert people serving as scouts; by the New Kingdom the word meant a desert patrolman of any origin [S4] [44].
+- **Crime.** Village records show theft of tools, clothes and grain, false measures, assault, bribery and misuse of state labour; the foreman Paneb of Deir el-Medina was accused of most of these [S4]. Policing fell to the **Medjay**, originally a Nubian desert people serving as scouts; by the New Kingdom the word meant policemen [44], in time perhaps of any origin [S4].
 
 ### 6.10 The year for two families
 
@@ -306,15 +306,15 @@ Everything here is our design proposal, not history, unless a source is cited. N
 
 | Tier | Home | Basis | Footprint (ours) | Needs to hold the tier (ours) |
 |---|---|---|---|---|
-| 1 | Labourer's house, 2–3 rooms | Small houses at Lahun and Amarna [8] [10] | 1 tile | Water, bread, beer; a village shrine |
-| 2 | Artisan's terrace house, 4–5 rooms, cellar, roof stair | Deir el-Medina, c. 70 m² [29] [30] | 1 tile, in rows | + fish or vegetables, pottery, linen, oil; rations on time; rest days |
-| 3 | Scribe's or priest's house, two storeys | Lahun houses of c. 120 m² [8] | 2 tiles | + school, papyrus, furniture, a physician, a tomb plot |
+| 1 | Labourer's house, 2–3 rooms | Small houses at Lahun, 44–62 m² [53], and Amarna [10] | 1 tile | Water, bread, beer; a village shrine |
+| 2 | Artisan's terrace house, 4–5 rooms, cellar, roof stair | Deir el-Medina, 72 m² on average [55] | 1 tile, in rows | + fish or vegetables, pottery, linen, oil; rations on time; rest days |
+| 3 | Scribe's or priest's house, two storeys | Middling houses at Lahun, about 100–170 m² [20] [53] | 2 tiles | + school, papyrus, furniture, a physician, a tomb plot |
 | 4 | Official's villa in a walled compound | Amarna [10] [S14] | 3 × 3 tiles | + meat, wine, fine linen, cosmetics, servants |
-| 5 | Mansion with granary court | Lahun: 2,520 m², up to 70 rooms [8] [9] | 5 × 5 tiles | + imported luxuries, musicians; a governing office |
+| 5 | Mansion with granary court | Lahun: 2,520 m², about 70 rooms and passages [54] | 5 × 5 tiles | + imported luxuries, musicians; a governing office |
 
 1. **Office gates promotion.** A house rises above tier 2 only when a member holds a post (scribe, priest, overseer) created by an institution. Goods alone do not turn a peasant into an official.
 2. **Patronage, not zoning.** Each villa or mansion supports a ring of 6–10 tier 1–2 houses, shares its well and pays their rations from its own granary: the Amarna pattern [10]. Mixed streets should score better than segregated ones.
-3. **Scale.** Keep the real spread visible: at Lahun the largest house was about 20 times the small houses in [8], and about 50 times the smallest in [20].
+3. **Scale.** Keep the real spread visible: at Lahun a great house had about 40 times the ground of the commonest home, and nearly 60 times that of the smallest [53] [54].
 
 ### 8.2 Service buildings
 
@@ -398,15 +398,14 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 ## Gaps and uncertain points
 
 - **Books not opened.** The works [S1] to [S27] could not be opened, except [S6], which is now [43]. What rests on them alone is general knowledge of these books, not a checked passage. Several of their main points now have an opened source beside them: the courts, the vizier's duties, oracles, the priests' rota, the 40 and 70 days of embalming, music, the mystery play of Osiris.
-- **Uncertain: the size of the houses at Deir el-Medina.** About 70 m² each is our own division of 4,900 m² of dwellings [30] by 68 houses [29]; no opened source gives a measured average.
 - **Uncertain: how old children were when they began heavy work.** The skeletons that show it come from one unusual cemetery [31].
 - **Not found**: life expectancy for the Pharaonic period; quantities of food issued at Opet; any museum-sector guidance written for games.
-- **Sources disagree**: Lahun's size (384 × 335 m is about 12.9 ha; [9] gives about 9.5 ha) and its houses (ten mansions of 2,520 m² and small houses of c. 120 m² in [8]; seven mansions of about 2,700 m² and small houses of 50 m² or less in [20]) (document 3, section 2.3, follows the second account and found no population figure in its own sources; cross-reference added on 24 December 2026); the date of the Deir el-Medina strike (c. 1156, 1158 or 1170 BC, by chronology); Opet under Ramesses III (24 or 27 days) [2]; the festival of Min (one day in the calendar of Medinet Habu [26], four in [24], which we do not follow); year 40 of Ramesses II (c. 1250 BC in [11], c. 1240 BC on the chronology of [S2]).
+- **Sources disagree**: Lahun's size (384 × 335 m is about 12.9 ha; [9] gives about 9.5 ha); its houses no longer, since Petrie's plan settles them [53] [54], as document 3, section 2.3, also says; the date of the Deir el-Medina strike (c. 1156, 1158 or 1170 BC, by chronology); Opet under Ramesses III (24 or 27 days) [2]; the festival of Min (one day in the calendar of Medinet Habu [26], four in [24], which we do not follow); year 40 of Ramesses II (c. 1250 BC in [11], c. 1240 BC on the chronology of [S2]).
 - **Time-sensitive**: the UK museum wording debate was reported in January 2023 and may have moved on; the later outcome of the Saqqara ban was not found; the Old Kingdom genome is one individual.
 
 ## Sources
 
-[1] to [19] were opened on 23 December 2026; [20] to [25] on 24 December 2026 for the fact-check, when [7] was also re-opened; [26] to [52] on 27 December 2026, when [2], [6], [7], [12], [17] and [18] were read again. [20] to [25] are Wikipedia pages: a statement that rests on them alone still wants a better source. "Text of the scan" means the text that archive.org gives with its scan, which has reading errors.
+[1] to [19] were opened on 23 December 2026; [20] to [25] on 24 December 2026 for the fact-check, when [7] was also re-opened; [26] to [55] on 27 December 2026, when [2], [6], [7], [12], [17] and [18] were read again. [20] to [25] are Wikipedia pages: a statement that rests on them alone still wants a better source. "Text of the scan" means the text that archive.org gives with its scan, which has reading errors.
 
 1. "Temple Personnel", *World Eras*, on Encyclopedia.com. https://www.encyclopedia.com/humanities/culture-magazines/temple-personnel
 2. J. C. Darnell, "Opet Festival", *UCLA Encyclopedia of Egyptology* (2010). https://escholarship.org/uc/item/4739r3fr
@@ -444,7 +443,7 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 34. A. Ezzat, "Animals in Human Situations in Ancient Egyptian Ostraca and Papyri", *Arts* 10 (2021), no. 40, figures 1, 2, 4 and 8. https://www.mdpi.com/2076-0752/10/3/40
 35. E. Teeter, *Ancient Egypt: Treasures from the Collection of the Oriental Institute*, Oriental Institute Museum Publications 23 (Chicago, 2003), no. 27, p. 59: ostracon OIM 13951. https://isac-assets.s3.amazonaws.com/isac-publications/oimp23.pdf
 36. J. J. Tylor and F. Ll. Griffith, *The Tomb of Paheri at El Kab* (Egypt Exploration Fund, 1894), the captions to the harvest and the loading of the barges. Text of the scan. https://archive.org/details/ahnaselmedinehhe11navi
-37. A. Motte, study of the workers' speeches in Old Kingdom tombs (Brill, 2025), author's copy at the University of Liège (as read for docs/research/life/who-they-were.md, section 4). https://orbi.uliege.be
+37. A. Motte, study of the workers' speeches in Old Kingdom tombs (Brill, 2025), author's copy at the University of Liège (as read for docs/research/life/who-they-were.md, section 4). https://orbi.uliege.be (the archive's front page: search there for the title)
 38. *The Art of Ancient Egypt: A Resource for Educators* (Metropolitan Museum of Art), note on slide 29, a bronze cat. Text of the scan. https://archive.org/details/TheArtOfAncientEgypt
 39. "Name of 3,500-year-old Egyptian dog has been revealed", *The Art Newspaper*, 30 October 2026: a press report of C. Kaufman's article in the *Journal of Egyptian Archaeology* (2026), doi:10.1177/03075133261487455, which could not be opened. https://www.theartnewspaper.com/2026/10/30/name-of-3500-year-old-egyptian-dog-has-been-revealedand-it-has-a-unique-link-to-god-anubis
 40. E. A. Powell, "Pet Names", *Archaeology* (Archaeological Institute of America), January/February 2027: 97 recorded dog names. https://archaeology.org/issues/online/digs-discoveries/pet-names/
@@ -460,6 +459,9 @@ Each festival draws bread, beer and cattle from temple stores and stops work for
 50. J. H. Breasted, *Ancient Records of Egypt* II (Chicago, 1906), §§ 665–711 (the appointment and the duties of the vizier). An old translation. Text of the scan. https://archive.org/details/ancientrecordsof02brea
 51. NBC News, report of 28 April 2023 on the statement of Egypt's Ministry of Tourism and Antiquities about a series on Cleopatra. https://www.nbcnews.com/news/world/queen-cleopatra-black-egypt-netflix-series-rcna81924
 52. E. Morris, "Mitanni Enslaved: Prisoners of War, Pride, and Productivity in a New Imperial Regime", in *Creativity and Innovation in the Reign of Hatshepsut*, Studies in Ancient Oriental Civilization 69 (Chicago, 2014), p. 365. https://isac-assets.s3.amazonaws.com/isac-publications/saoc69_0.pdf
+53. F. Doyen, "La résidence d'élite: un type de structure dans l'organisation spatiale urbaine du Moyen Empire", in *Cities and Urbanism in Ancient Egypt* (Vienna, 2010), pp. 85–88: the types and sizes of the houses at Lahun. https://austriaca.at/0xc1aa5572%200x00238948.pdf
+54. W. M. F. Petrie, *Illahun, Kahun and Gurob* (London, 1891), pp. 5–8: the plan of the town. Text of the scan. https://archive.org/details/cu31924086199514
+55. A. L. Boozer, *Amheida II: A Late Romano-Egyptian House in the Dakhla Oasis* (New York, 2015), chapter 6, paragraph 549, with note 7: the average house at Deir el-Medina, after Valbelle 1985, p. 117. https://dlib.nyu.edu/awdl/isaw/amheida-ii-house-b2/chapter6.xhtml
 
 ## Standard references (known at second hand)
 
@@ -499,7 +501,7 @@ Method: on 24 December 2026, 13 claims were re-checked with ten web requests, fi
 
 | Claim | Verdict | Source checked |
 |---|---|---|
-| Lahun: ten mansions of 2,520 m², about 220 small houses of c. 120 m², a spread of about 20 to 1 | Corrected: a second account gives seven mansions of about 2,700 m² and small houses of 50 m² or less, a spread of about 50 to 1. Both are now shown | [20] |
+| Lahun: ten mansions of 2,520 m², about 220 small houses of c. 120 m², a spread of about 20 to 1 | Corrected: a second account gives seven mansions of about 2,700 m² and small houses of 50 m² or less, a spread of about 50 to 1. On 27 December 2026 Petrie's plan settled it: ten great houses, the commonest home 62 m², a spread of about 40 to 1 | [20]; [53] [54] |
 | Lahun was a planned town founded by Senusret II, divided by an inner wall | Confirmed | [20] |
 | Sed festival: year 30, then "about every three years" | Corrected: every three to four years | [22] |
 | Opet: second month of Akhet; 11 days under Thutmose III, 24 under Ramesses III; shown under Hatshepsut | Confirmed; the 27 days were not re-checked (settled on 27 December 2026, see below) | [21] |
@@ -517,7 +519,7 @@ Not re-checked for want of requests: the priests' rota of one month in four [1],
 
 **For the designer's rulings.** The Faiyum mission is set "under Senusret II, c. 1880 BC". On the chronology this document follows [S2], Senusret II reigned c. 1877–1870 BC (confirmed on 27 December 2026 from the table of reigns in [48]), so c. 1875 BC, as in 6.1, is the safer date; other chronologies put his reign earlier and allow c. 1880 BC. (The ruling has since been changed to c. 1875 BC.) The name Hetep-Senusret for the town rests on [9] and [42], which gives it to the larger, eastern part, under a mayor; the western part, tied to the king's cult, was Sekhem-Senusret; [20] gives only the older place name behind "Lahun", meaning "mouth of the canal".
 
-**Second check of the marked lines, 27 December 2026.** A research agent took every line that carried a mark of doubt and looked for the point in works that could be opened: museum and university publications, peer-reviewed papers and ancient texts in translation. "Confirmed" means that the opened source says so; "corrected" that the document now says something else.
+**Second check of the marked lines, 27 December 2026.** A research agent took every line that carried a mark of doubt and looked for the point in works that could be opened: museum and university publications, peer-reviewed papers and ancient texts in translation. "Confirmed" means that the opened source says so; "corrected" that the document now says something else. On the same day a second agent, who had not done this check, opened the sources again and tested 24 groups of statements; its corrections are in the text and the table. The largest: the sizes of the houses at Lahun and at Deir el-Medina, both known after all.
 
 | Point | Result | Source |
 |---|---|---|
@@ -527,7 +529,7 @@ Not re-checked for want of requests: the priests' rota of one month in four [1],
 | Festival of Min: four days | Corrected: one day in the temple's calendar | [26] |
 | Herodotus on three grades of embalming (2.86–88) | Confirmed | [28] |
 | Deir el-Medina: 68 houses, 5,600 m², the plan of a house | Confirmed | [29] |
-| Deir el-Medina: c. 70 m² a house | Uncertain: our arithmetic from two opened figures | [29] [30] |
+| Deir el-Medina: c. 70 m² a house | Confirmed: 72 m² on average, from 40 to 120 m²; 4,900 m² of dwellings [30] divided by 68 houses gives the same | [30] [55] |
 | Amarna children of six or seven with spines worn by loads | Corrected: worn joints from six or seven; crushed vertebrae in about 16% of the young, no ages given | [31] [32] |
 | Hieratic until the 3rd century AD | Confirmed | [33] |
 | The satirical papyrus and the ostraca | Corrected: a gazelle, not an antelope; the rest confirmed | [34] [35] |
