@@ -286,13 +286,9 @@ describe.each(PLANS)('mission $mission.id: text', ({ mission }) => {
     expect(TEXT_EN[`${mission.text}.date`]).toBe(`c. ${mission.yearBC} BC`);
     const cited = MISSION_SOURCES[mission.id];
     expect(cited.length).toBeGreaterThan(0);
-    // Every citation is one the research documents list: a work, or a Wikipedia article they read.
+    // Every citation is a work that was opened for the game and stands in the list of the About screen.
     const works = new Set(SOURCES.flatMap((group) => group.works));
-    const articles = new Set(SOURCES.flatMap((group) => group.wikipedia));
-    for (const line of cited) {
-      const article = /^Wikipedia, "(.+)"$/.exec(line)?.[1];
-      expect(article ? articles.has(article) : works.has(line), line).toBe(true);
-    }
+    for (const line of cited) expect(works.has(line), line).toBe(true);
     expect(TEXT_EN[`${mission.text}.sources`].split('\n')).toEqual([...cited]);
   });
 
@@ -330,8 +326,12 @@ describe('missions 5 and 6: wording', () => {
     // No Sphinx in the briefing; where it is named, the card says its maker is not settled.
     expect(m5('brief')).not.toMatch(/Sphinx/);
     expect(m5('unsure')).toMatch(/Sphinx is attributed to Khafre or to Khufu/);
-    // The workers' town is inferred from the later one, and the card says so.
-    expect(m5('unsure')).toMatch(/Where Khufu's own builders lived has not been found/);
+    // The workers' town is inferred from the later one, and the card says so, and why nobody can tell more.
+    expect(m5('unsure')).toMatch(/Khufu's own builders may have lived in the old settlement/);
+    expect(m5('unsure')).toMatch(
+      /under modern houses, and only drill cores and sewer trenches have touched it/,
+    );
+    expect(m5('unsure')).toMatch(/dug at Giza is best dated to two later kings, Khafre and Menkaure/);
     expect(m5('changed')).toMatch(/modelled on the later workers' town/);
     // The dates are those of one scheme, and the card names the other.
     expect(m5('unsure')).toMatch(/c\. 2589 to 2566 BC/);
@@ -341,12 +341,11 @@ describe('missions 5 and 6: wording', () => {
     expect(m5('unsure')).toMatch(/How much food each builder was given is a modern reckoning/);
     // Abu is Elephantine, the island beside modern Aswan.
     expect(m5('changed')).toMatch(/Abu \(Elephantine\), the island in the river beside modern Aswan/);
-    // Learning plank boats is the game's device for bringing the boat crews late. The research found
-    // no first date for plank boats, so the card gives none: it says only what the annals of the king
-    // before Khufu record, a ship of 100 cubits.
+    // Learning plank boats is the game's device for bringing the boat crews late. Such boats were old by
+    // then, and the card says so by what the annals of the king before Khufu record, ships of 100 cubits.
     expect(m5('changed')).toMatch(/learn Plank boats first only so that the boat crews come late/);
-    expect(m5('changed')).toMatch(/annals of Sneferu, the king before Khufu/);
-    expect(m5('changed')).not.toMatch(/planks were older/);
+    expect(m5('changed')).toMatch(/Large ships were not new: the annals of Sneferu, the king before Khufu/);
+    expect(m5('changed')).toMatch(/several that were 100 cubits/);
     // The stone from Tura was probably casing: the research says "probably".
     expect(m5('changed')).toMatch(/probably for the casing/);
     // Figures the fact-check ruled out are not given: a rate of blocks a day, and the meat.

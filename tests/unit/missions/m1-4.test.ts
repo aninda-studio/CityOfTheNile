@@ -164,13 +164,9 @@ describe.each(PLANS)('mission $mission.id: text', ({ mission }) => {
     expect(TEXT_EN[`${mission.text}.date`]).toMatch(/^c\. \d+ BC$/);
     const cited = MISSION_SOURCES[mission.id];
     expect(cited.length).toBeGreaterThan(0);
-    // Every citation is one the research documents list: a work, or a Wikipedia article they read.
+    // Every citation is a work that was opened for the game and stands in the list of the About screen.
     const works = new Set(SOURCES.flatMap((group) => group.works));
-    const articles = new Set(SOURCES.flatMap((group) => group.wikipedia));
-    for (const line of cited) {
-      const article = /^Wikipedia, "(.+)"$/.exec(line)?.[1];
-      expect(article ? articles.has(article) : works.has(line), line).toBe(true);
-    }
+    for (const line of cited) expect(works.has(line), line).toBe(true);
     expect(TEXT_EN[`${mission.text}.sources`].split('\n')).toEqual([...cited]);
   });
 });

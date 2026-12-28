@@ -13,10 +13,21 @@
 // expeditions are first recorded some centuries later), the papyrus maker and the scribes' office
 // (the oldest written papyri are of Khufu's reign), the market, and the nilometer (annals carved
 // later give a flood height for each year back to the First Dynasty; the gauge itself is unknown).
-// The plough and better granaries are offered as discoveries without a date: the research found none.
+// The plough and better granaries are offered as discoveries: clay models of round brick bins are of
+// about this age, while the first plough known is painted in a tomb some centuries younger.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+import { TURNING_STAND } from '../text/early-crafts.en';
 
 const TEXT = 'mission.m3';
+
+/**
+ * The potter's wheel is about six centuries younger than this mission: it is shown as the low
+ * turning stand that came before it. The note on bread and beer tells of the breweries of this age, not of
+ * the bakeries of Giza.
+ */
+const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
+  [...TURNING_STAND, 'b.bakery.h'].map((key) => [key, `${TEXT}.as.${key}`]),
+);
 
 const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({
   key: `card.${id}.o${n}`,
@@ -200,12 +211,6 @@ export const M3_WHITE_WALLS: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
-  historyCards: [
-    'b.whiteWalls.h',
-    'b.scribes.h',
-    'b.nilometer.h',
-    'b.market.h',
-    'b.expeditionOffice.h',
-    'note.sources.early',
-  ],
+  readAs: READ_AS,
+  historyCards: ['b.whiteWalls.h', 'b.scribes.h', 'b.nilometer.h', 'b.market.h', 'b.expeditionOffice.h'],
 };

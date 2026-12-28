@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The history card of a mission: what is known, what is uncertain and what the game changed, each
-// under a plain heading, then any notes the mission points to and the works behind them. All of it
-// is read from the content: `<root>.known`, `<root>.unsure`, `<root>.changed` and `<root>.sources`
-// in the text tables, and the mission's `historyCards`, a list of text keys. A key that names a
-// subject of the source list (src/content/sources.ts) shows that subject's works; any other key
-// that has a text is shown as a note. Parts that are not written are left out.
-import { SOURCES, SOURCES_WIKIPEDIA_KEY, type SourceGroup } from '../../content/sources';
+// under a plain heading, then any notes the mission points to and the works behind all of it. It is
+// read from the content: `<root>.known`, `<root>.unsure`, `<root>.changed` and `<root>.sources` in
+// the text tables, the mission's `historyCards`, a list of text keys of notes, and the works each
+// note rests on (src/content/note-works.ts). Parts that are not written are left out.
+import { NOTE_WORKS } from '../../content/note-works';
 import type { MissionDef } from '../../core';
 import { Sheet } from '../sheet';
 import { placeAndDate } from './missions';
@@ -16,36 +15,20 @@ import './menus.css';
 
 const PARTS = ['known', 'unsure', 'changed'] as const;
 
+/** A mission's own note on a thing that keeps its usual name: 'mission.m2.as.b.bakery.h' is still the bakery's. */
+const OWN_NOTE = /^mission\.\w+\.as\.(.+)$/;
+
 /** The heading for a note: the name of the thing a '<thing>.h' note is about, or ours for a general note. */
 function noteHeading(key: string): string | null {
-  if (key.endsWith('.h')) return optional(key.slice(0, -2));
-  return key.startsWith('note.') ? optional(`ui.${key}`) : null;
+  if (!key.endsWith('.h')) return key.startsWith('note.') ? optional(`ui.${key}`) : null;
+  const name = key.slice(0, -2);
+  return optional(name) ?? optional(OWN_NOTE.exec(name)?.[1] ?? '');
 }
 
-/** The works of one subject: books and papers as a list, the encyclopaedia articles in one sentence. */
-export function SourceWorks({ group }: { group: SourceGroup }) {
+/** Works as short citations, one to a line. */
+export function Works({ works, part }: { works: readonly string[]; part?: string }) {
   return (
-    <>
-      <ul class="m-works">
-        {group.works.map((work) => (
-          <li key={work}>{work}</li>
-        ))}
-      </ul>
-      {group.wikipedia.length > 0 ? (
-        <p class="m-note">{t(SOURCES_WIKIPEDIA_KEY, { titles: group.wikipedia.join(', ') })}</p>
-      ) : null}
-    </>
-  );
-}
-
-/** A mission's own sources: the text holds one citation to a line, and they are shown as a list. */
-function Citations({ text }: { text: string }) {
-  const works = text
-    .split(/\n+/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-  return (
-    <ul class="m-works" data-part="own-sources">
+    <ul class="m-works" data-part={part}>
       {works.map((work) => (
         <li key={work}>{work}</li>
       ))}
@@ -53,14 +36,18 @@ function Citations({ text }: { text: string }) {
   );
 }
 
+/** The works behind a card: the mission's own, one to a line of its text, then those of the notes; each once. */
+export function worksOf(mission: MissionDef, notes: readonly string[]): string[] {
+  const own = (optional(`${mission.text}.sources`) ?? '').split(/\n+/).map((line) => line.trim());
+  const works = new Set([...own.filter(Boolean), ...notes.flatMap((key) => NOTE_WORKS[key] ?? [])]);
+  return [...works];
+}
+
 /** The card's contents, for a sheet or a page. */
 export function HistoryBody({ mission }: { mission: MissionDef }) {
   const parts = PARTS.filter((part) => hasText(`${mission.text}.${part}`));
-  const groups = SOURCES.filter((group) => mission.historyCards.includes(group.title));
-  const notes = mission.historyCards.filter(
-    (key) => hasText(key) && !SOURCES.some((group) => group.title === key),
-  );
-  const ownSources = optional(`${mission.text}.sources`);
+  const notes = mission.historyCards.filter(hasText);
+  const works = worksOf(mission, notes);
   const written = parts.length > 0 || notes.length > 0;
   return (
     <div class="m-history" data-history={mission.id}>
@@ -84,13 +71,7 @@ export function HistoryBody({ mission }: { mission: MissionDef }) {
       ) : null}
       <section class="m-section" data-part="sources">
         <h3 class="m-label">{t('ui.history.sources')}</h3>
-        {ownSources ? <Citations text={ownSources} /> : null}
-        {groups.map((group) => (
-          <div key={group.title} class="m-entry">
-            <h4 class="m-entry-name">{t(group.title)}</h4>
-            <SourceWorks group={group} />
-          </div>
-        ))}
+        {works.length > 0 ? <Works works={works} part="own-sources" /> : null}
         <p class="m-note">{t('ui.history.sources.all')}</p>
       </section>
     </div>

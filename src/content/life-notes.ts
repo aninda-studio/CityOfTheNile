@@ -5,7 +5,10 @@
 // animals-kept.md, small-life.md), and those sheets were read a second time against them.
 //
 // The card of a living being names the works in short; the "About and sources" screen lists them in full
-// (src/content/sources.ts). Authors and titles are names and are not translated.
+// (src/content/sources.ts). A work that the history rests on as well is written out in works.ts, so that it reads
+// the same everywhere. Authors and titles are names and are not translated.
+
+import { WORKS } from './works';
 
 export interface Work {
   /** As it stands in small print under a note. */
@@ -77,11 +80,11 @@ const works = {
   },
   ermanTexts: {
     short: 'A. Erman, The Literature of the Ancient Egyptians (1927)',
-    full: 'A. Erman, The Literature of the Ancient Egyptians, translated by A. M. Blackman (London, 1927)',
+    full: WORKS.society.erman,
   },
   pyramidArt: {
     short: 'Egyptian Art in the Age of the Pyramids (1999)',
-    full: 'Egyptian Art in the Age of the Pyramids (The Metropolitan Museum of Art, New York, 1999)',
+    full: WORKS.early.pyramidArt,
   },
   met: {
     short: 'The Metropolitan Museum of Art, New York',
@@ -93,7 +96,7 @@ const works = {
   },
   hayes: {
     short: 'W. C. Hayes, The Scepter of Egypt I (1953)',
-    full: 'W. C. Hayes, The Scepter of Egypt, part I (The Metropolitan Museum of Art, New York, 1953)',
+    full: WORKS.early.hayesScepter1,
   },
   nekhen21: { short: 'Nekhen News 21 (2009)', full: 'Nekhen News 21 (Friends of Nekhen, 2009)' },
   nekhen30: {
@@ -130,7 +133,7 @@ const works = {
   },
   faiyum: {
     short: 'V. Linseele and others, PLoS ONE 9 (2014)',
-    full: 'V. Linseele and others, "New archaeozoological data from the Fayum \'Neolithic\' with a critical assessment of the evidence for early stock keeping in Egypt", PLoS ONE 9 (2014), abstract',
+    full: WORKS.early.linseele,
   },
   gazelle: {
     short: 'Å. Strandberg, The Gazelle in Ancient Egyptian Art (2009)',
@@ -138,15 +141,15 @@ const works = {
   },
   breasted: {
     short: 'J. H. Breasted, Ancient Records of Egypt II (1906)',
-    full: 'J. H. Breasted, Ancient Records of Egypt, volume II (Chicago, 1906)',
+    full: WORKS.early.breasted,
   },
   ritner: {
     short: 'R. K. Ritner, The Mechanics of Ancient Egyptian Magical Practice (1993)',
-    full: 'R. K. Ritner, The Mechanics of Ancient Egyptian Magical Practice (Oriental Institute, Chicago, 1993)',
+    full: WORKS.society.ritner,
   },
   petrie: {
     short: 'W. M. F. Petrie, Illahun, Kahun and Gurob (1891)',
-    full: 'W. M. F. Petrie, Illahun, Kahun and Gurob, 1889–90 (London, 1891)',
+    full: WORKS.later.petrieIllahun,
   },
   ebers: {
     short: 'Papyrus Ebers, translated by A. Sinclair after L. Popko',

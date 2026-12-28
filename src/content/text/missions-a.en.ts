@@ -8,6 +8,7 @@
 // unverified, disputed or not found, the text says so. Decision cards and requests are the game's own
 // events: they name no real person and claim nothing about what happened.
 import { MISSION_SOURCES } from '../missions/sources';
+import { firstBreweries, turningStand } from './early-crafts.en';
 
 /** A mission's sources as the history card shows them: one citation to a line. */
 const sources = (id: string): string => (MISSION_SOURCES[id] ?? []).join('\n');
@@ -160,6 +161,8 @@ const M1: Record<string, string> = {
 };
 
 const M2: Record<string, string> = {
+  ...turningStand('mission.m2'),
+  ...firstBreweries('mission.m2'),
   'mission.m2.title': 'Nekhen',
   'mission.m2.place': 'Nekhen, in the far south',
   'mission.m2.date': 'c. 3500 BC',
@@ -218,6 +221,8 @@ const M2: Record<string, string> = {
 };
 
 const M3: Record<string, string> = {
+  ...turningStand('mission.m3'),
+  ...firstBreweries('mission.m3'),
   'mission.m3.title': 'White Walls',
   'mission.m3.place': 'Inebu-hedj, where the valley meets the Delta',
   'mission.m3.date': 'c. 3100 BC',
@@ -271,6 +276,7 @@ const M3: Record<string, string> = {
 };
 
 const M4: Record<string, string> = {
+  ...turningStand('mission.m4'),
   'mission.m4.title': 'The Step Pyramid',
   'mission.m4.place': 'Saqqara, beside White Walls',
   'mission.m4.date': 'c. 2650 BC',

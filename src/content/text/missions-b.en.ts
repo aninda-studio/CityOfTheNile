@@ -12,11 +12,13 @@
 // the kings of the lean years. Each statement is listed with its support in
 // docs/design/notes/history-check-missions-5-8.md: change that table with the text.
 import { MISSION_SOURCES } from '../missions/sources';
+import { turningStand } from './early-crafts.en';
 
 /** A mission's sources as the history card shows them: one citation to a line. */
 const sources = (id: string): string => (MISSION_SOURCES[id] ?? []).join('\n');
 
 const M5: Record<string, string> = {
+  ...turningStand('mission.m5'),
   'mission.m5.title': 'The Horizon of Khufu',
   'mission.m5.place': 'Giza',
   'mission.m5.date': 'c. 2570 BC',

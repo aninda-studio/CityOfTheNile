@@ -585,12 +585,12 @@ export interface MissionDef {
   cards: readonly CardDef[];
   tutorial?: readonly TutorialStepDef[];
   /**
-   * What the mission's history card shows after its own three parts (`${text}.known`, `.unsure` and
-   * `.changed`), as text keys in the order they are shown. A key that is the title of a group of
-   * sources (`note.sources.<subject>`, see src/content/sources.ts) lists that group's works; any
-   * other key that has text is shown as a note under the name of its subject: `b.<id>.h` for a
-   * building, `good.<id>.h` for a good, `disc.<id>.h` for a discovery, `note.<name>` for a note that
-   * stands alone. A key without text is left out.
+   * The notes the mission's history card shows after its own three parts (`${text}.known`, `.unsure`
+   * and `.changed`), as text keys in the order they are shown, each under the name of its subject:
+   * `b.<id>.h` for a building, `good.<id>.h` for a good, `disc.<id>.h` for a discovery, `note.<name>`
+   * for a note that stands alone, and `${text}.as.<key>` for a note that this mission reads otherwise
+   * (the card is also read in the briefing, before `readAs` holds). A key without text is left out. The
+   * works behind each note (src/content/note-works.ts) are listed at the card's end by themselves.
    */
   historyCards: readonly string[];
   /**

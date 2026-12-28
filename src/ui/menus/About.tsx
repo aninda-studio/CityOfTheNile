@@ -9,7 +9,7 @@ import type { ComponentChildren } from 'preact';
 import recordings from '../../content/recordings.json';
 import { SOURCES, SOURCES_INTRO_KEY } from '../../content/sources';
 import { TEXT_EN } from '../../content/text';
-import { SourceWorks } from './HistoryCard';
+import { Works } from './HistoryCard';
 import type { ScreenProps } from './index';
 import { firstSentence } from './missions';
 import { Page, Paragraphs } from './parts';
@@ -110,7 +110,7 @@ export function About({ back }: ScreenProps) {
           {hasText(SOURCES_INTRO_KEY) ? <p class="m-text">{t(SOURCES_INTRO_KEY)}</p> : null}
           {SOURCES.map((group) => (
             <Fold key={group.title} title={t(group.title)}>
-              <SourceWorks group={group} />
+              <Works works={group.works} />
             </Fold>
           ))}
         </section>

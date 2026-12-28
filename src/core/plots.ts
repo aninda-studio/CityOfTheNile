@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The plots that the land is laid out in. From the first towns on they are narrow strips side by side, in
-// blocks about as large as the Egyptian measure for fields, a square of 100 by 100 cubits (52.5 m, or 11 by
+// blocks about as large as the Egyptian measure for fields, a square of 100 by 100 cubits (52.3 m, or 11 by
 // 11 tiles). The two oldest villages hoe small patches of uneven size. (docs/research/visual/land-plants.md,
 // "Fields of emmer and barley".)
 //

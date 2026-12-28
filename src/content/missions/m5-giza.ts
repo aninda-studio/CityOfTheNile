@@ -6,26 +6,37 @@
 //
 // History (docs/research/egypt/02, sections 1 and 8; 07, sections 1 and 3; 08, A1): firm on the size
 // of the pyramid, on where its stone came from and on the boats (the logbook of the inspector Merer,
-// whose crew of about 40 carried white limestone from Tura late in the reign). Not found: where
-// Khufu's own builders lived (the excavated town is best dated to Khafre and Menkaure), how many they
-// were (modern estimates run from about 10,000 to 40,000), what each was given to eat (the figures
-// are modern reckonings from the later town) and how the upper courses were raised. The date holds
+// whose crew of about 40 carried white limestone from Tura late in the reign). Not known: where
+// Khufu's own builders lived (the excavated town is best dated to Khafre and Menkaure; the old
+// settlement below his pyramid lies under modern houses), how many they were (modern reckonings run
+// from a few thousand men who raised the stone to 25,000 people on the whole site), what each was
+// given to eat (a modern reckoning too) and how the upper courses were raised. The date holds
 // only on the Oxford dates the research uses (Khufu c. 2589 to 2566 BC), and the length of the reign
 // is itself uncertain. The pyramids of Khafre and Menkaure were not yet built. The Sphinx is
 // attributed to Khafre or to Khufu: the game takes it to be Khafre's and shows none.
 //
 // What the mission allows was set beside the research (docs/design/notes/history-check-missions-5-8.md).
-// Nothing is out of its time. Three things rest on later evidence or on works the researchers could
-// not check, and the history card says so: the physician's house, the local court and the star
-// calendar (no first date found). Learning plank boats is the game's device for bringing the boat
-// crews late: the research found no first date for plank boats, and the card gives none.
+// Three things rest on later evidence or have no first date, and the history card says so: the
+// physician's house, the local court and the star calendar. Boats of planks were some five centuries
+// old by now: learning them here is the game's device for bringing the boat crews late, and the card
+// says that too. The potter's wheel is some generations younger than this reign, so the discovery is
+// shown as the turning stand (`readAs` below).
 //
 // New in this mission (designer's rulings): the great pyramid, granite by expedition, and boat crews
 // late in the work. Copper tools are old by now. No time limit: the design asks for a mastery goal
 // for speed instead.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+import { TURNING_STAND } from '../text/early-crafts.en';
 
 const TEXT = 'mission.m5';
+
+/**
+ * The first potter's wheels known are of a later age than this mission: here the discovery is the low turning
+ * stand that came before them.
+ */
+const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
+  TURNING_STAND.map((key) => [key, `${TEXT}.as.${key}`]),
+);
 
 const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({
   key: `card.${id}.o${n}`,
@@ -287,6 +298,7 @@ export const M5_GIZA: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
+  readAs: READ_AS,
   historyCards: [
     'b.pyramid.h',
     'good.granite.h',
@@ -294,9 +306,7 @@ export const M5_GIZA: MissionDef = {
     'disc.ramps.h',
     'note.labour',
     'b.expeditionOffice.h',
-    // The ship buried beside this pyramid, and why the game gives plank boats no first date.
+    // The ship buried beside this pyramid.
     'disc.plankBoats.h',
-    'note.sources.early',
-    'note.sources.monuments',
   ],
 };

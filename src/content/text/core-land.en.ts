@@ -98,7 +98,7 @@ export const TEXT: Record<string, string> = {
   'b.cemetery': 'Cemetery',
   'b.cemetery.d': "A burial ground in the desert. A village without one loses ma'at.",
   'b.mastaba': 'Mastaba tomb',
-  'b.mastaba.d': 'A flat-topped brick tomb for a high official, built in stages.',
+  'b.mastaba.d': 'A flat-topped tomb for a high official, of brick and later of stone, built in stages.',
   'b.whiteWalls': 'The White Walls',
   'b.whiteWalls.d':
     'The walls of the new capital, built in stages. Their brick and white plaster are a guess.',

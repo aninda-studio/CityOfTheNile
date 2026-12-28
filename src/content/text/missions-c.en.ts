@@ -116,7 +116,7 @@ const M8: Record<string, string> = {
   'mission.m8.as.b.greatTemple.d':
     "Amun's temple at Ipet-sut, enlarged in stages: a sanctuary, a hall of columns and gateway towers.",
   'mission.m8.as.b.greatTemple.h':
-    'Ipet-sut, "the most select of places", is the temple now called Karnak: the main temple of Amun at Waset (Thebes). The oldest building known for certain there was a small temple of mud brick, some six centuries before Hatshepsut; nearly every king of the New Kingdom added to it. She set up obelisks there and built a shrine for the god\'s boat. The great hall of columns that stands there now is nearly two centuries younger: the game draws the temple as it later came to look.',
+    'Ipet-sut, "the most select of places", is the temple now called Karnak, the main temple of Amun at Waset (Thebes). The oldest building known for certain there, a small temple of mud brick, stood some six centuries before Hatshepsut, who set up obelisks and built a shrine for the god\'s boat. The great hall of columns is nearly two centuries younger than her: the game draws the temple as it later came to look.',
 
   'partner.m8.north': 'The towns downriver',
   'partner.m8.south': 'The towns upriver',

@@ -91,8 +91,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.history.changed': 'What the game changed',
   'ui.history.notes': 'More about this time',
   'ui.history.sources': 'Sources',
-  'ui.history.sources.all':
-    'Every work read for the history in the game is listed under "About and sources".',
+  'ui.history.sources.all': 'Every work that the game rests on is listed under "About and sources".',
   'ui.history.none': 'No history has been written for this place yet.',
 
   // ---- pause menu

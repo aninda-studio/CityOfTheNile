@@ -2,13 +2,15 @@
 //
 // The history notes and the list of sources. A machine cannot tell whether a sentence is true, but it
 // can see that every building, discovery, great work and good has a note, that a note fits on a
-// phone, and that none carries a tell-tale word of the myths the game has promised to keep out
-// (docs/research/egypt/08-sites-gazetteer-and-pitfalls.md, part D, and the designer's rulings).
+// phone, that the works behind it are named, and that none carries a tell-tale word of the myths the
+// game has promised to keep out (docs/research/egypt/08-sites-gazetteer-and-pitfalls.md, part D, and
+// the designer's rulings). The notes that a mission shows in place of the common ones keep the same rules.
 // The same watch is kept on the names, descriptions, stages and decision cards, and on the sentences
 // the rulings fixed word for word (docs/design/notes/history-check-things.md has the full check).
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
-import { SOURCES, SOURCES_INTRO_KEY, SOURCES_WIKIPEDIA_KEY } from '../../../src/content/sources';
+import { NOTE_WORKS } from '../../../src/content/note-works';
+import { SOURCES, SOURCES_INTRO_KEY } from '../../../src/content/sources';
 import { TEXT_EN, tr } from '../../../src/content/text';
 import { TEXT as LAND } from '../../../src/content/text/core-land.en';
 import { TEXT as PLAY } from '../../../src/content/text/core-play.en';
@@ -47,7 +49,15 @@ function isNote(key: string): boolean {
   );
 }
 
-const notes: [string, string][] = Object.entries(HISTORY).filter(([key]) => isNote(key));
+/** A mission's own note: 'mission.m2.as.b.bakery.h' is what mission 2 shows for 'b.bakery.h'. */
+const OWN_NOTE = /^mission\.\w+\.as\.(.+\.h)$/;
+
+const ownNotes: [string, string][] = Object.entries(TEXT_EN).filter(([key]) => OWN_NOTE.test(key));
+
+const notes: [string, string][] = [...Object.entries(HISTORY).filter(([key]) => isNote(key)), ...ownNotes];
+
+/** What a note is about, whosever it is: 'disc.pottersWheel.h' for the common note and for a mission's own. */
+const subjectOf = (key: string): string => OWN_NOTE.exec(key)?.[1] ?? key;
 
 describe('the history notes: coverage', () => {
   it('has a note for every building', () => {
@@ -80,6 +90,11 @@ describe('the history notes: coverage', () => {
     ]);
     const strays = Object.keys(HISTORY).filter((key) => !key.startsWith('note.') && !known.has(key));
     expect(strays).toEqual([]);
+  });
+
+  it("has a common note for whatever a mission has a note of its own on, and finds the missions' own", () => {
+    expect(ownNotes.length).toBeGreaterThan(8);
+    expect(ownNotes.filter(([key]) => !(subjectOf(key) in HISTORY)).map(([key]) => key)).toEqual([]);
   });
 
   it('is merged into the text of the game', () => {
@@ -155,7 +170,8 @@ describe('the history notes: the pitfalls', () => {
   it('gives no discovery a date', () => {
     const dated = notes.filter(
       ([key, text]) =>
-        key.startsWith('disc.') && /\bBC\b|\bAD\b|centur(y|ies) (BC|AD)|millenni|\b\d{4}\b/.test(text),
+        subjectOf(key).startsWith('disc.') &&
+        /\bBC\b|\bAD\b|centur(y|ies) (BC|AD)|millenni|\b\d{4}\b/.test(text),
     );
     expect(dated.map(([key]) => key)).toEqual([]);
   });
@@ -191,8 +207,9 @@ describe("the designer's rulings, in the notes", () => {
     has('note.floodNames', /Pliny.*its own scale/);
   });
 
-  it('says "it is thought" of the farmers on the great works, and never "slaves" but to deny it', () => {
-    has('note.labour', /It is thought that many farmers served/);
+  it('says "are said to" of the farmers on the great works, and never "slaves" but to deny it', () => {
+    has('note.labour', /Farmers are said to have served while their fields lay under water, but dates on /);
+    has('note.labour', /suggest work all year round/);
     has('note.labour', /never by slaves/);
   });
 
@@ -201,8 +218,8 @@ describe("the designer's rulings, in the notes", () => {
     has('note.value', /measures of grain/);
   });
 
-  it('credits Imhotep without proof, and dates the strike by the reign alone', () => {
-    has('b.stepPyramid.h', /is credited with it, but no text of his time/);
+  it('gives Imhotep to later Egyptians, and dates the strike by the reign alone', () => {
+    has('b.stepPyramid.h', /whom later Egyptians honoured as its builder/);
     has('good.rations.h', /year 29 of Ramesses III, in the twelfth century BC/);
   });
 
@@ -296,25 +313,26 @@ describe('the decision cards', () => {
 
 describe('the list of sources', () => {
   const works = SOURCES.flatMap((group) => group.works);
-  const articles = SOURCES.flatMap((group) => group.wikipedia);
 
   it('has a heading in the text table for every subject, and an introduction', () => {
     expect(SOURCES.length).toBeGreaterThan(0);
     for (const group of SOURCES) {
       expect(TEXT_EN[group.title], group.title).toBeTruthy();
-      expect(group.works.length + group.wikipedia.length, group.title).toBeGreaterThan(0);
+      expect(group.works.length, group.title).toBeGreaterThan(0);
     }
     expect(new Set(SOURCES.map((group) => group.title)).size).toBe(SOURCES.length);
     expect(TEXT_EN[SOURCES_INTRO_KEY]).toBeTruthy();
+    // And no heading without a list: 'note.sources.<subject>' is a heading, all but the introduction.
+    const headings = Object.keys(HISTORY).filter((key) => key.startsWith('note.sources.'));
+    expect(headings.sort()).toEqual([SOURCES_INTRO_KEY, ...SOURCES.map((group) => group.title)].sort());
   });
 
   it('lists every work once', () => {
     expect(new Set(works).size).toBe(works.length);
-    expect(new Set(articles).size).toBe(articles.length);
   });
 
   it('gives short citations without links', () => {
-    for (const entry of [...works, ...articles]) {
+    for (const entry of works) {
       expect(entry, entry).toBe(entry.trim());
       expect(entry.length, entry).toBeGreaterThan(2);
       expect(entry.length, entry).toBeLessThanOrEqual(240);
@@ -322,13 +340,34 @@ describe('the list of sources', () => {
     }
   });
 
-  it('can name the encyclopaedia articles of a subject in one sentence', () => {
-    for (const group of SOURCES) {
-      if (group.wikipedia.length === 0) continue;
-      const titles = group.wikipedia.join('; ');
-      const sentence = tr(SOURCES_WIKIPEDIA_KEY, { titles });
-      expect(sentence).toContain(titles);
-      expect(sentence).not.toContain('{');
+  it('names no encyclopaedia that everybody can write, no blog and no travel site, here or in any other text', () => {
+    const POOR =
+      /wikipedia|wiki\b|encyclopa?edia\.com|world history encyclopa?edia|britannica|time trips|\bblog/i;
+    expect(works.filter((entry) => POOR.test(entry))).toEqual([]);
+    expect(Object.keys(TEXT_EN).filter((key) => POOR.test(TEXT_EN[key]))).toEqual([]);
+    // The encyclopaedia of the university in Los Angeles is another matter: each article is signed and reviewed.
+    expect(POOR.test('L. Coulon, "Famine", UCLA Encyclopedia of Egyptology (2008)')).toBe(false);
+    expect(POOR.test('Wikipedia, "Famine"')).toBe(true);
+  });
+});
+
+describe('the works behind the notes', () => {
+  const listed = new Set(SOURCES.flatMap((group) => group.works));
+  /** Every note but the paragraph above the list, which is about the list itself. */
+  const wanted = notes.map(([key]) => key).filter((key) => key !== SOURCES_INTRO_KEY);
+
+  it('names at least one work for every history note, the ones a mission has of its own too', () => {
+    expect(wanted.filter((key) => !NOTE_WORKS[key]?.length)).toEqual([]);
+  });
+
+  it('names no note that is not there', () => {
+    expect(Object.keys(NOTE_WORKS).filter((key) => !wanted.includes(key))).toEqual([]);
+  });
+
+  it('takes every work from the list on the About screen, and each once for a note', () => {
+    for (const [key, works] of Object.entries(NOTE_WORKS)) {
+      expect(new Set(works).size, key).toBe(works.length);
+      for (const work of works) expect(listed.has(work), `${key}: ${work}`).toBe(true);
     }
   });
 });

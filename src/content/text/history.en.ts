@@ -138,7 +138,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'disc.plankBoats.h':
     'Boats with many paddles appear in paintings from before the first kings. Boats built of joined planks are known from the 1st Dynasty: fourteen lay buried beside the royal precincts at Abydos. The hulls were built shell first, the planks joined edge to edge and lashed with rope; a ship of cedar buried in pieces beside the Great Pyramid, 43 metres long, has been put together again.',
   'disc.weights.h':
-    'With no coins, prices were stated in fixed weights of metal and measures of grain, and then paid in goods. One coffin was paid for with copper, a pig, two goats and two logs. Honest scales mattered: tampering with the scales or the grain measure was among the wrongs the dead had to deny before the gods.',
+    'With no coins, prices were stated in fixed weights of metal and measures of grain, and then paid in goods. One coffin was paid for with copper, a pig, goats and wood. Honest scales mattered: tampering with the scales or the grain measure was among the wrongs the dead had to deny before the gods.',
   'disc.medicine.h':
     'Egyptian medical texts survive on papyrus. One sets out injuries in order from the head downward, each with an examination, a diagnosis and a plain verdict: to treat, to struggle with, or not to be treated. Remedies and spells were used together.',
   'disc.starCalendar.h':
@@ -208,21 +208,19 @@ export const TEXT: Readonly<Record<string, string>> = {
   'note.value':
     "Egypt had no coins until late in its history. Value was reckoned against grain and weights of metal and paid in goods, and wages were rations. The game reckons every good against grain: 'worth 12 measures of grain'. Scholars describe a mixed economy, with barter between households beside the great stores; the game shows mostly the stores.",
   'note.maat':
-    "Ma'at meant truth, justice and right order, pictured as a goddess wearing a feather. Upholding it was the king's duty: to supply the gods, judge fairly, feed the people and guard the borders. It was an ideal, not a code of law, and nobody in Egypt gave it a number. The number in the game is the game's own measure, built from those duties.",
+    "Ma'at meant truth, justice and right order, pictured as a goddess with a feather. Upholding it was the king's duty. Old texts of advice, written as from a king to his son, name the work: give to the gods, judge fairly, guard the borders and let nobody go hungry. Nobody in Egypt gave it a number; the one in the game is the game's own measure, built from those duties.",
   'note.music':
-    'No melody of ancient Egypt survives: no written music is known, and nobody knows what was played. The music is made by the game itself as it plays: an evocation that imitates the kinds of instrument the Egyptians are known to have played, such as the harp, the flute, the drum and the sistrum, a sacred rattle. It claims nothing about how Egyptian music sounded.',
+    'No melody of ancient Egypt survives: no written music from that age is known, and nobody knows what was played. The music is made by the game itself as it plays: an evocation that imitates the kinds of instrument the Egyptians are known to have played, such as the harp, the flute, the drum and the sistrum, a sacred rattle. It claims nothing about how Egyptian music sounded.',
 
   // ---- the list of sources on the About screen (src/content/sources.ts)
   'note.sources.intro':
-    'These are the works that were opened for the history in this game, most of them online in December 2026; some were read only in part. They are excavation reports, museum books, university publications and peer-reviewed articles, with a few news reports of digs. Where the reading left a point in doubt, the game says so or leaves it out.',
-  'note.sources.wikipedia':
-    'Wikipedia, the free encyclopedia, articles in English read in December 2026: {titles}.',
+    'These are the works that the history and the pictures in this game rest on. All were opened for it, most of them online in December 2026; some were read only in part. They are excavation reports, museum books, university publications and peer-reviewed articles, with a few news reports of digs. Where the reading left a point in doubt, the game says so or leaves it out.',
   'note.sources.river': 'The river, the flood and the farming year',
   'note.sources.early': 'From the first farmers to the age of the pyramids',
   'note.sources.later': 'The Middle and New Kingdoms',
   'note.sources.economy': 'Work, pay, crafts and trade',
   'note.sources.society': 'Society, belief and daily life',
   'note.sources.monuments': 'Great works and how they were built',
-  'note.sources.places': 'Places, names and common mistakes',
   'note.sources.animals': 'Beasts and birds',
+  'note.sources.pictures': 'What the pictures are drawn after',
 };

@@ -296,7 +296,5 @@ export const M6_LEAN_YEARS: MissionDef = {
     // The governor's tomb: the common note tells of governors' tombs first, then of the kings'.
     'b.rockTomb.h',
     'note.maat',
-    'note.sources.river',
-    'note.sources.early',
   ],
 };

@@ -6,7 +6,7 @@
 // when the game is left) and mission 1 to its age: no granary, no mud brick and no wharf in any
 // text of the mission that a test can reach, no storehouse, wall or town either, a meeting ground
 // where later missions have a town centre, no boat on its river, and on its buttons only pictures
-// of what it offers.
+// of what it offers. And no mission older than the first potter's wheels speaks of one.
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../../src/app/contract';
 import { createProgress } from '../../../src/app/progress';
@@ -52,8 +52,10 @@ const LATER_WORDS = /granar|mud[- ]?brick|\bbricks?\b|wharf|wharves/i;
 
 /** More things of later ages, which mission 1 names only to say that its age had none. */
 const OUT_OF_AGE = /storehouse|wharf|wharves|boat|skiff|brick|granar|plaster|\bwalls?\b|\btown/i;
-/** How its notes say so: "no boat is known", "No chief, temple or boat is attested", "has no boats". */
-const HAD_NONE = /\bno (chief, temple or )?boats?\b/gi;
+/** How its texts say so: "No boat has been found", "The fishing place has no boats". */
+const HAD_NONE = /\bno boats?\b/gi;
+/** The one boat of that age that is known, a small clay model from Merimde: two sentences, in exactly these words. */
+const THE_CLAY_BOAT = /\bits people had boats\b|\ba little clay boat\b/;
 
 function session() {
   const storage = createStorage(createMemoryStore());
@@ -178,18 +180,58 @@ describe('readAs and drawAs: the missions', () => {
     'b.rockTomb.d': 'mission.m6.as.b.rockTomb.d',
   };
 
-  /** What each mission other than the first reads otherwise: nothing, but for missions 6 and 8. */
+  // The first potter's wheels known are of the later pyramid age. Missions 2 to 5 are older: the discovery, its
+  // history note and the potter's work are the low turning stand there.
+  const turningStand = (id: string): Readonly<Record<string, string>> => ({
+    'disc.pottersWheel': `mission.${id}.as.disc.pottersWheel`,
+    'disc.pottersWheel.h': `mission.${id}.as.disc.pottersWheel.h`,
+    'life.doing.work.turn': `mission.${id}.as.life.doing.work.turn`,
+  });
+
+  /** What each mission other than the first reads otherwise. In missions 2 and 3 also the note on bread and beer. */
   const READ_AS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+    m2: { ...turningStand('m2'), 'b.bakery.h': 'mission.m2.as.b.bakery.h' },
+    m3: { ...turningStand('m3'), 'b.bakery.h': 'mission.m3.as.b.bakery.h' },
+    m4: turningStand('m4'),
+    m5: turningStand('m5'),
     m6: M6_READ_AS,
     m8: M8_READ_AS,
   };
 
-  it('only mission 1 reads or draws anything otherwise, but for one great work each in missions 6 and 8', () => {
+  it('only mission 1 draws anything otherwise, and the others read otherwise only what is named here', () => {
     for (const mission of CONTENT.missions) {
       if (mission.id === 'm1') continue;
       if (mission.id in READ_AS) expect(mission.readAs, mission.id).toEqual(READ_AS[mission.id]);
       else expect(mission.readAs, mission.id).toBeUndefined();
       expect(mission.drawAs, mission.id).toBeUndefined();
+    }
+  });
+
+  it("shows no potter's wheel in a mission older than the first wheels, and the wheel in every later one", () => {
+    /** The beginning of Dynasty 5, c. 2490 BC: the first wheels known are of Dynasty 5 or 6. */
+    const FIRST_WHEELS = 2490;
+    const seen = { stand: 0, wheel: 0 };
+    for (const mission of CONTENT.missions) {
+      // A valley for free building holds every age at once.
+      if (mission.hidden || mission.id.startsWith('free')) continue;
+      if (![...mission.start.known, ...mission.allowed.discoveries].includes('pottersWheel')) continue;
+      showTextOf(mission);
+      const early = mission.yearBC > FIRST_WHEELS;
+      expect(tr('disc.pottersWheel'), mission.id).toBe(early ? 'The turning stand' : "The potter's wheel");
+      expect(tr('life.doing.work.turn'), mission.id).toMatch(early ? /on a low stand/ : /on the wheel/);
+      expect(tr('disc.pottersWheel.h'), mission.id).toMatch(/of the later pyramid age, Dynasty 5 or 6/);
+      if (early) expect(tr('disc.pottersWheel.h'), mission.id).toMatch(/turned slowly on a simple stand/);
+      seen[early ? 'stand' : 'wheel']++;
+    }
+    expect(seen).toEqual({ stand: 4, wheel: 3 });
+  });
+
+  it('tells in missions 2 and 3 of the breweries of their own age, not of the bakeries of Giza', () => {
+    expect(TEXT_EN['b.bakery.h']).toMatch(/Giza/);
+    for (const id of ['m2', 'm3']) {
+      showTextOf(missionOf(id));
+      expect(tr('b.bakery.h'), id).toMatch(/^At Nekhen more than ten breweries/);
+      expect(tr('b.bakery.h'), id).not.toMatch(/Giza|pyramid/i);
     }
   });
 
@@ -204,6 +246,15 @@ describe('readAs and drawAs: the missions', () => {
     expect(tr('b.rockTomb.h')).toMatch(/^Governors of the late Old Kingdom/);
     showTextOf(null);
     expect(tr('b.rockTomb')).toBe('Rock-cut tomb');
+  });
+
+  it('names on no history card a note that the mission reads otherwise', () => {
+    // The briefing shows the card before the mission is on screen: the common note would stand there.
+    for (const mission of CONTENT.missions) {
+      const lost = mission.historyCards.filter((key) => owns.call(mission.readAs ?? {}, key));
+      expect(lost, mission.id).toEqual([]);
+    }
+    expect(missionOf('m8').historyCards).toContain('mission.m8.as.b.greatTemple.h');
   });
 
   it('leaves every text of the other missions as it was', () => {
@@ -330,7 +381,7 @@ function textsOfM1(): [string, string][] {
     say(`card.${card.id}.text`);
     for (const option of card.options) say(option.key);
   }
-  for (const key of M1.historyCards) if (has(key) && !key.startsWith('note.sources.')) say(key);
+  for (const key of M1.historyCards) if (has(key)) say(key);
   // What a game of the mission says at its start: goals, the build sheet, the stores.
   const { state, ctx } = newGame(CONTENT, 'm1', 'standard');
   for (const goal of goalViews(state, ctx)) say(goal.line.key, goal.line.args);
@@ -371,13 +422,17 @@ describe('mission 1 on screen', () => {
   });
 
   it('names nothing else of a later age, except to say that its own age had none', () => {
-    const said = (text: string): string => text.replace(HAD_NONE, '');
+    const said = (text: string): string => text.replace(HAD_NONE, '').replace(THE_CLAY_BOAT, '');
     // The usual texts are full of such words, and the notes of the mission do deny some.
     expect(textsOfM1().filter(([, text]) => OUT_OF_AGE.test(said(text))).length).toBeGreaterThan(15);
     showTextOf(M1);
     const texts = textsOfM1();
     expect(texts.some(([, text]) => said(text) !== text)).toBe(true);
     for (const [key, text] of texts) expect(said(text), key).not.toMatch(OUT_OF_AGE);
+    // The clay boat is spoken of in two places, and in both it is a model from Merimde.
+    const spoken = new Set(texts.filter(([, text]) => THE_CLAY_BOAT.test(text)).map(([, text]) => text));
+    expect(spoken.size).toBe(2);
+    for (const text of spoken) expect(text).toMatch(/\bclay (model|boat)\b[^.]*\bMerimde\b/);
   });
 
   it('names the three things in the words of its age', () => {
@@ -393,12 +448,15 @@ describe('mission 1 on screen', () => {
     );
   });
 
-  it('says in its notes what rests on accounts that could not be checked, and what is a guess', () => {
+  it('says in its notes what was dug up, and what is a guess or the rule of the game', () => {
     showTextOf(M1);
-    expect(tr('b.granary.h')).toMatch(/could not check/);
-    expect(tr('b.fishery.h')).toMatch(/guess/);
-    expect(tr('b.fishery.h')).toMatch(/game's own rule/);
-    expect(tr('good.mudbrick.h')).toMatch(/Merimde/);
+    expect(tr('b.granary.h')).toMatch(/Excavators counted 176/);
+    expect(tr('b.fishery.h')).toMatch(/have been found at Merimde/);
+    expect(tr('b.fishery.h')).toMatch(
+      /No trap, weir or drying rack has: .*what the specialists think likely/,
+    );
+    expect(tr('b.house.h')).toMatch(/Only the feet of such huts are left.*a reasoned guess/);
+    expect(tr('good.mudbrick.h')).toMatch(/Merimde.*the game's own rule/);
   });
 
   it('lists its own notes on its history card, which is also read where no mission is on screen', () => {

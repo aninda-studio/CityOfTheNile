@@ -235,15 +235,11 @@ describe.each(FREE_VALLEYS.map((mission) => ({ mission })))('$mission.id: what i
     expect(TEXT_EN[`${root}.after`]).not.toMatch(/^Every town on the river lived/);
   });
 
-  test('lists at least two sources, each a work the research documents list', () => {
+  test('lists at least two sources, each a work that was opened for the game', () => {
     const cited = MISSION_SOURCES[mission.id];
     expect(cited.length).toBeGreaterThanOrEqual(2);
     const works = new Set(SOURCES.flatMap((group) => group.works));
-    const articles = new Set(SOURCES.flatMap((group) => group.wikipedia));
-    for (const line of cited) {
-      const article = /^Wikipedia, "(.+)"$/.exec(line)?.[1];
-      expect(article ? articles.has(article) : works.has(line), line).toBe(true);
-    }
+    for (const line of cited) expect(works.has(line), line).toBe(true);
     expect(new Set(cited).size).toBe(cited.length);
     expect(TEXT_EN[`${mission.text}.sources`].split('\n')).toEqual([...cited]);
   });

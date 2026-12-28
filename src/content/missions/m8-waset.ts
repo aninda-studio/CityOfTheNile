@@ -9,9 +9,9 @@
 // pairs of obelisks at Ipet-sut are all recorded. The obelisk that still stands belongs to the later
 // pair, of years 15 to 16 of the reign (c. 1465 to 1464 BC); the inscription on its base gives seven
 // months for the work in the quarry, and the journey to Abu in this mission takes as long. Not found
-// or not settled: where Punt lay, the size of the ships, who designed the terraced temple, and what
-// the living town looked like. No shaduf, none of the later temples and colossi, and nobody calls
-// the king anything but the king.
+// or not settled: where Punt lay, how many men the ships carried, whether Senenmut designed the
+// terraced temple whose building he directed, and what the living town looked like. No shaduf, none
+// of the later temples and colossi, and nobody calls the king anything but the king.
 //
 // The great temple of this mission is Amun's at Ipet-sut, not her terraced temple, which stood on the
 // other bank and looked nothing like the game's drawing (designer's ruling 1 of 24 December 2026).
@@ -23,10 +23,10 @@
 // the year before the mission begins (year 9; the research does not say when it came home); the
 // voyage the player sends is the game's own, and the history card says so.
 //
-// The obelisks' last stage takes gold. By the one translation of the inscription on the standing
-// obelisk's base that the research found, the upper parts of the pair were of electrum (document 3,
-// source 41 and its verification log; designer's ruling 3 of the historians' reports). The card says
-// "by the inscription on its base" and nothing says that a whole shaft was gilded.
+// The obelisks' last stage takes gold. By the inscription on the standing obelisk's base the upper
+// parts of the pair were of electrum (Breasted, Ancient Records II, §§ 304 to 321; designer's ruling 3
+// of the historians' reports), and two tombs of the time show such obelisks red below and yellow
+// above. How far down the metal went is not known, and nothing says that a whole shaft was gilded.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 
 const TEXT = 'mission.m8';
@@ -327,7 +327,8 @@ export const M8_WASET: MissionDef = {
   tutorial: TUTORIAL,
   readAs: READ_AS,
   historyCards: [
-    'b.greatTemple.h',
+    // The mission's own note, by its own key: the briefing shows this card before the mission is on screen.
+    `${TEXT}.as.b.greatTemple.h`,
     'b.obelisks.h',
     // The mission offers a rock-cut tomb: the hidden tombs of this age lay opposite Waset.
     'b.rockTomb.h',
@@ -336,7 +337,5 @@ export const M8_WASET: MissionDef = {
     'disc.bronze.h',
     'disc.shaduf.h',
     'note.labour',
-    'note.sources.later',
-    'note.sources.monuments',
   ],
 };
