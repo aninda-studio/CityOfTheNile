@@ -3,45 +3,12 @@
 // Ways on foot over a plan drawn by hand: how far something is when a wall lies between, short ways close along a
 // wall, the way out for one who flees, and who is found among many.
 import { describe, expect, it } from 'vitest';
-import { QC } from '../../../src/core/constants';
-import { Feature, Terrain } from '../../../src/core/types';
 import type { Being } from '../../../src/life/being';
 import { CrowdGrid } from '../../../src/life/crowd';
 import type { Point } from '../../../src/life/floors';
-import { G, Land } from '../../../src/life/land';
-import { Route, Ways } from '../../../src/life/ways';
-import { openTown } from './towns';
-
-/** Dry ground high above the river, a tile for each letter: `.` bare, `#` a wall, `=` a road, `s` sand. */
-function plan(...rows: readonly string[]): {
-  land: Land;
-  ways: Ways;
-  tile: (x: number, y: number) => number;
-} {
-  const { state } = openTown('dry');
-  const w = rows[0].length;
-  const h = rows.length;
-  const n = w * h;
-  const letters = rows.join('');
-  const of = (letter: string, is: number, else_: number): Uint8Array =>
-    Uint8Array.from(letters, (c) => (c === letter ? is : else_));
-  state.map = {
-    ...state.map,
-    ...{ w, h, terrain: of('s', Terrain.Sand, Terrain.Soil), elev: new Uint8Array(n).fill(24 * QC) },
-    ...{ wet: new Uint8Array(n), water: new Uint8Array(n), floodDays: new Uint8Array(n) },
-    ...{
-      feature: of('=', Feature.Road, Feature.None),
-      plan: new Uint8Array(n),
-      planWork: new Uint16Array(n),
-    },
-    ...{ dikeHp: new Uint8Array(n), crop: new Uint8Array(n), cropStage: new Uint8Array(n) },
-    ...{ cropAge: new Uint8Array(n), cropYield: new Uint8Array(n), bld: new Uint16Array(n) },
-  };
-  const land = new Land();
-  land.close(of('#', 1, 0));
-  land.look(state, 1);
-  return { land, ways: new Ways(land), tile: (x, y) => y * w + x };
-}
+import { G } from '../../../src/life/land';
+import { Route } from '../../../src/life/ways';
+import { plan } from './plan';
 
 describe('how far it is on foot', () => {
   const { land, ways, tile } = plan(

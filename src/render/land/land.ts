@@ -28,6 +28,7 @@ import type { Block } from './blocks';
 import { Cells } from './cells';
 import { byteTexture, halfTexture, uploadBlock } from './chip';
 import { CLOUD_SIZE, theCloud } from './cloud';
+import { regionOf } from './desert';
 import { type Form, theForm } from './form';
 import { GroundStore } from './ground-store';
 import { PICTURE, SPAN } from './grounds';
@@ -146,6 +147,8 @@ export class PaintedLand implements Land {
     uLod: { value: 0, type: 'f32' },
     uBaked: { value: 1, type: 'f32' },
     uHoed: { value: 0, type: 'f32' },
+    uRockTint: { value: new Float32Array([1, 1, 1]), type: 'vec3<f32>' },
+    uDrift: { value: 0, type: 'f32' },
   });
   private readonly waterUniforms = new UniformGroup({
     uScreen: { value: new Float32Array(2), type: 'vec2<f32>' },
@@ -303,6 +306,9 @@ export class PaintedLand implements Land {
       (uniforms.uMap as Float32Array).set([map.w, map.h]);
     }
     this.landUniforms.uniforms.uHoed = plotsOf(map, missionId).hoed ? 1 : 0;
+    const region = regionOf(missionId);
+    (this.landUniforms.uniforms.uRockTint as Float32Array).set(region.rock);
+    this.landUniforms.uniforms.uDrift = region.drift;
     this.ring.forget();
     return true;
   }

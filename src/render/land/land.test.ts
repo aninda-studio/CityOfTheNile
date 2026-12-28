@@ -12,6 +12,7 @@ import { Crop, CropStage, Feature, type MapState, Terrain } from '../../core/typ
 import { type Block, Blocks } from './blocks';
 import { bankBetween, Cells, Field, FLAX, fieldState, growthOf } from './cells';
 import { CLOUD_SIZE, makeCloud } from './cloud';
+import { cliffAt, dryBeds, regionOf, roundedLeast } from './desert';
 import { FORM_SCALE, formOf } from './form';
 import { handedOver, worthPainting } from './ground-store';
 import { FILE_HEIGHT, GROUNDS, groundConstants, joinHeight, LAYERS, PICTURE, plainLayer } from './grounds';
@@ -61,6 +62,13 @@ function valley(w = 20, h = 12): MapState {
 }
 
 const at = (map: MapState, x: number, y: number): number => y * map.w + x;
+/** A half-precision number as an ordinary one. */
+const fromHalf = (v: number): number => {
+  const size = (v & 0x7c00) >> 10;
+  const part = v & 0x3ff;
+  const value = size === 0 ? part * 2 ** -24 : (1 + part / 1024) * 2 ** (size - 15);
+  return v & 0x8000 ? -value : value;
+};
 const whole = (map: MapState): Block => ({ x0: 0, y0: 0, x1: map.w, y1: map.h });
 const listed = (blocks: Blocks): Block[] => {
   const all: Block[] = [];
@@ -149,6 +157,139 @@ describe('the form of the land', () => {
     const size = (x: number): number => (form.relief[sample(x, 6) * 4 + 3] as number) & 0x7fff;
     expect(size(8.05)).toBeLessThan(size(7.3));
     expect(size(8.05)).toBeLessThan(size(8.9));
+  });
+});
+
+describe('the desert beside the black land', () => {
+  const known = new Map<string, ReturnType<typeof newGame>['state']['map']>();
+  const mapOf = (mission: string): MapState => {
+    const kept = known.get(mission) ?? newGame(CONTENT, mission, 'standard').state.map;
+    known.set(mission, kept);
+    return kept;
+  };
+  const isDry = (map: MapState, x: number, y: number): boolean => {
+    const terrain = map.terrain[clampTo(y, map.h) * map.w + clampTo(x, map.w)];
+    return terrain === Terrain.Sand || terrain === Terrain.Rock;
+  };
+  const clampTo = (v: number, n: number): number => Math.max(0, Math.min(n - 1, v));
+  /** The share of desert at the middle of a tile, 0 to 1. */
+  const shareAt = (form: ReturnType<typeof formOf>, x: number, y: number): number => {
+    const i = Math.floor((y + 0.5) * FORM_SCALE) * form.w + Math.floor((x + 0.5) * FORM_SCALE);
+    return ((form.kinds[i * 4 + 2] as number) + (form.kinds[i * 4 + 3] as number)) / 255;
+  };
+
+  it.each(['m1', 'm5', 'm8'])('%s: its edge winds to and fro, but by less than a tile', (mission) => {
+    const map = mapOf(mission);
+    const form = formOf(map);
+    let bent = 0;
+    let along = 0;
+    for (let y = 0; y < map.h; y++) {
+      for (let x = 0; x < map.w; x++) {
+        const dry = isDry(map, x, y);
+        let same = true;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) same &&= isDry(map, x + dx, y + dy) === dry;
+        const share = shareAt(form, x, y);
+        if (same && dry) expect(share, `desert at ${x},${y}`).toBeGreaterThan(0.5);
+        else if (same) expect(share, `black land at ${x},${y}`).toBeLessThan(0.5);
+        else {
+          along++;
+          if (share > 0.5 !== dry) bent++;
+        }
+      }
+    }
+    // In good part of the tiles along the edge the picture shows the other kind of ground at the middle of the tile.
+    expect(bent / along).toBeGreaterThan(0.08);
+    expect(bent / along).toBeLessThan(0.4);
+  });
+
+  it('climbs a cliff in steps: broken stone, a wall, a ledge, a wall, and a slope to the flat top', () => {
+    expect(cliffAt(-0.5)).toBe(0);
+    expect(cliffAt(3.5)).toBeCloseTo(1, 6);
+    const climb = (from: number, to: number): number => (cliffAt(to) - cliffAt(from)) / (to - from);
+    for (let d = -0.5; d < 3.5; d += 0.1) expect(climb(d, d + 0.1)).toBeGreaterThanOrEqual(0);
+    const [cone, wall, ledge, second, last] = [
+      climb(-0.2, 0.7),
+      climb(0.85, 1.05),
+      climb(1.2, 1.85),
+      climb(2, 2.15),
+      climb(2.3, 3.3),
+    ];
+    expect(wall).toBeGreaterThan(cone * 3);
+    expect(ledge).toBeLessThan(cone);
+    expect(second).toBeGreaterThan(ledge * 5);
+    expect(last).toBeLessThan(second / 4);
+  });
+
+  it.each(['m5', 'm8'])(
+    '%s: dry valleys come down through the cliffs, the same ones every time',
+    (mission) => {
+      const map = mapOf(mission);
+      const [W, H] = [map.w * FORM_SCALE, map.h * FORM_SCALE];
+      const beds = dryBeds(map, W, H, FORM_SCALE);
+      expect(dryBeds(map, W, H, FORM_SCALE)).toEqual(beds);
+      let sand = 0;
+      let rock = 0;
+      let field = 0;
+      for (let i = 0; i < beds.length; i++) {
+        if ((beds[i] as number) <= 0) continue;
+        const x = Math.floor((i % W) / FORM_SCALE);
+        const y = Math.floor(i / W / FORM_SCALE);
+        const terrain = map.terrain[y * map.w + x];
+        if (terrain === Terrain.Rock) rock++;
+        else if (terrain === Terrain.Sand) sand++;
+        else field++;
+      }
+      const tile = FORM_SCALE * FORM_SCALE;
+      expect(rock / tile).toBeGreaterThan(10);
+      expect(sand / tile).toBeGreaterThan(rock / tile);
+      // They spread their gravel at the edge of the fields and go no farther.
+      expect(field).toBeLessThan(sand * 0.25);
+      // Where one comes through, the plateau is open.
+      const form = formOf(map);
+      for (let i = 0; i < beds.length; i++)
+        if ((beds[i] as number) > 0.45) expect(form.kinds[i * 4 + 3] as number).toBeLessThan(110);
+    },
+  );
+
+  it('rounds the corner between two distances and is else the smaller of them', () => {
+    expect(roundedLeast(1, 5, 1)).toBe(1);
+    expect(roundedLeast(5, 1, 1)).toBe(1);
+    expect(roundedLeast(2, 2, 1)).toBeCloseTo(1.75, 6);
+  });
+
+  it('is of the stone of its place, and sand blows in earnest only from the end of the old kingdom', () => {
+    for (const mission of ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', undefined]) {
+      const { rock, drift } = regionOf(mission);
+      const [r, g, b] = rock;
+      // Never orange or red, never white.
+      expect(r / b, `${mission}`).toBeLessThan(1.45);
+      expect(Math.max(r, g, b), `${mission}`).toBeLessThan(1.15);
+      expect(drift > 0.5, `${mission}`).toBe(mission === 'm6' || mission === 'm7');
+    }
+    // Giza is the greyest of all.
+    expect(regionOf('m5').rock[2]).toBeGreaterThan(regionOf('m8').rock[2]);
+  });
+});
+
+describe('a rise in the basin', () => {
+  it('is a long low back and no box, while the river keeps its own steep bank', () => {
+    const map = valley(40, 24);
+    for (let y = 10; y < 13; y++) for (let x = 26; x < 29; x++) map.elev[at(map, x, y)] = 20 * QC;
+    for (let y = 0; y < 24; y++) map.elev[at(map, 11, y)] = 17 * QC;
+    const form = formOf(map);
+    const slopeAt = (x: number, y: number): number => {
+      const o = (Math.floor(y * FORM_SCALE) * form.w + Math.floor(x * FORM_SCALE)) * 4;
+      return Math.hypot(fromHalf(form.relief[o + 1] as number), fromHalf(form.relief[o + 2] as number));
+    };
+    let steepest = 0;
+    for (let y = 6; y < 17; y += 0.25)
+      for (let x = 22; x < 33; x += 0.25) steepest = Math.max(steepest, slopeAt(x, y));
+    // Eight cubits up in one tile are a slope of 0.9: here it takes several.
+    expect(steepest).toBeLessThan(0.36);
+    let bank = 0;
+    for (let x = 11; x < 14; x += 0.25) bank = Math.max(bank, slopeAt(x, 20));
+    expect(bank).toBeGreaterThan(0.3);
   });
 });
 
@@ -415,9 +556,21 @@ describe('the river through the day', () => {
     expect(january).toBeLessThan(december - 0.2);
     expect(january).toBeGreaterThan(0);
     for (const doy of [235, 280, 330, 364, 0]) expect(siltOf(doy), `day ${doy}`).toBe(0);
-    expect(algaeOf(200)).toBe(0);
-    expect(algaeOf(360)).toBeGreaterThan(0.9);
-    expect(algaeOf(60)).toBe(0);
+  });
+
+  it('is green for about fifteen days between 10 June and 10 July, and then all at once brown', () => {
+    const [tenthOfJune, tenthOfJuly] = [350, 15];
+    let days = 0;
+    for (let doy = 0; doy < K.daysPerYear; doy++) {
+      const green = algaeOf(doy);
+      if (doy > tenthOfJuly && doy < tenthOfJune - 3) expect(green, `day ${doy}`).toBe(0);
+      if (green > 0.5) days++;
+    }
+    expect(days).toBeGreaterThanOrEqual(13);
+    expect(days).toBeLessThanOrEqual(19);
+    expect(algaeOf(0)).toBe(1);
+    expect(siltOf(6)).toBeLessThan(0.05);
+    expect(siltOf(20)).toBe(1);
   });
 
   it('closes the cracks of the bare earth, and the sun opens them again until the next flood', () => {

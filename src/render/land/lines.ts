@@ -8,8 +8,9 @@
 //
 // The curves are the same ones the old painting uses (src/art/cover-lines.ts). They are drawn with a pen
 // that writes distances instead of colours, so no canvas is needed and the work can be tested.
-import { joinMask, sideDx, sideDy, traceTrack } from '../../art/cover-lines';
+import { joinMask, middleX, middleY, sideDx, sideDy, traceTrack } from '../../art/cover-lines';
 import { type Building, type BuildingId, Feature, type MapState, Terrain } from '../../core/types';
+import { crosses } from './crossing';
 
 /** Points a tile. */
 export const LINE_SCALE = 8;
@@ -24,6 +25,10 @@ export const BLOCK = 16;
 const ROAD_STRAY = 0.2;
 const DIKE_STRAY = 0.12;
 const CANAL_STRAY = 0.08;
+
+/** So many tiles farther from the line than it is seems the very end of a dike or of a canal: it is that much lower. */
+const DIKE_FADES = 0.32;
+const CANAL_FADES = 0.2;
 
 /** The four distances of a point, in the order in which they are stored. */
 export const Line = { Road: 0, Yard: 1, Dike: 2, Canal: 3 } as const;
@@ -47,6 +52,9 @@ export class DistancePen implements CanvasPath {
   private startY = 0;
   /** The kind of line being drawn. */
   channel = 0;
+  /** What is added to the distance at the beginning of the next line and at its end. A line that fades runs out into the ground. */
+  first = 0;
+  last = 0;
   /** The points that may be written: x0..x1-1 by y0..y1-1. */
   x0 = 0;
   y0 = 0;
@@ -117,7 +125,8 @@ export class DistancePen implements CanvasPath {
       for (let i = left; i < right; i++) {
         const px = (i + 0.5) / s;
         const t = long > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / long)) : 0;
-        this.write(i, j, Math.hypot(ax + dx * t - px, ay + dy * t - py));
+        const more = this.first + (this.last - this.first) * t;
+        this.write(i, j, Math.hypot(ax + dx * t - px, ay + dy * t - py) + more);
       }
     }
   }
@@ -235,15 +244,19 @@ export class Lines {
       pen.stampBox(x + 0.04, y + 0.04, x + 0.96, y + 0.96, (yard - 1) / 100);
     }
     const feature = map.feature[i];
-    if (feature === Feature.Road) this.drawRoad(map, x, y);
-    else if (feature === Feature.Dike) this.drawDike(map, x, y, i);
+    if (feature === Feature.Road || crosses(map, x, y)) this.drawRoad(map, x, y);
+    if (feature === Feature.Dike) this.drawDike(map, x, y, i);
     else if (feature === Feature.Canal) this.drawCanal(map, x, y);
   }
 
   private drawRoad(map: MapState, x: number, y: number): void {
     const { pen } = this;
     const isRoad = (tx: number, ty: number): boolean =>
-      tx >= 0 && ty >= 0 && tx < map.w && ty < map.h && map.feature[ty * map.w + tx] === Feature.Road;
+      tx >= 0 &&
+      ty >= 0 &&
+      tx < map.w &&
+      ty < map.h &&
+      (map.feature[ty * map.w + tx] === Feature.Road || crosses(map, tx, ty));
     pen.channel = Line.Road;
     const mask = joinMask(isRoad, x, y);
     traceTrack(pen, mask, x, y, x, y, 1, ROAD_STRAY);
@@ -252,7 +265,7 @@ export class Lines {
       pen.stampBox(x + 0.5, y + 0.5, x + 1.5, y + 1.5);
   }
 
-  /** A bank along the middle of the tiles. A breached tile keeps a stump at each side. */
+  /** A bank along the middle of the tiles. A breached tile keeps a stump at each side, washed down towards the hole. */
   private drawDike(map: MapState, x: number, y: number, i: number): void {
     const { pen } = this;
     const isDike = (tx: number, ty: number): boolean =>
@@ -264,13 +277,23 @@ export class Lines {
         if (!((mask >> k) & 1)) continue;
         const sx = x + 0.5 + sideDx(k) * 0.5;
         const sy = y + 0.5 + sideDy(k) * 0.5;
-        pen.moveTo(sx, sy);
-        pen.lineTo(sx - sideDx(k) * 0.02, sy - sideDy(k) * 0.02);
+        this.fade(sx, sy, sx - sideDx(k) * 0.2, sy - sideDy(k) * 0.2, DIKE_FADES);
       }
       return;
     }
-    traceTrack(pen, mask, x, y, x, y, 1, DIKE_STRAY);
-    this.runOut(mask, x, y, 0.46);
+    // Two tiles that touch at a corner hold the water between them, so the bank goes on over the corner.
+    let corners = 0;
+    for (const dx of [-1, 1]) {
+      for (const dy of [-1, 1]) {
+        if (!isDike(x + dx, y + dy) || isDike(x + dx, y) || isDike(x, y + dy)) continue;
+        if (map.dikeHp[(y + dy) * map.w + x + dx] === 0) continue;
+        corners++;
+        pen.moveTo(middleX(x, y, x, 1, DIKE_STRAY), middleY(x, y, y, 1, DIKE_STRAY));
+        pen.lineTo(x + 0.5 + dx * 0.5, y + 0.5 + dy * 0.5);
+      }
+    }
+    if (mask !== 0 || corners === 0) traceTrack(pen, mask, x, y, x, y, 1, DIKE_STRAY);
+    if (corners === 0) this.runOut(mask, x, y, 0.46, DIKE_FADES);
   }
 
   /** A ditch along the middle of the tiles; it runs on into the river, to meet the water at its lowest. */
@@ -284,7 +307,7 @@ export class Lines {
     pen.channel = Line.Canal;
     const mask = joinMask(joins, x, y);
     traceTrack(pen, mask, x, y, x, y, 1, CANAL_STRAY);
-    this.runOut(mask, x, y, 0.3);
+    this.runOut(mask, x, y, 0.42, CANAL_FADES);
     for (let k = 0; k < 4; k++) {
       if (!isWater(x + sideDx(k), y + sideDy(k))) continue;
       const sx = x + 0.5 + sideDx(k) * 0.46;
@@ -296,22 +319,29 @@ export class Lines {
 
   /**
    * A line that ends in a tile runs on past the middle of it: water is held (or carried) by the whole
-   * tile, so the bank must not look as if there were a gap beside it.
+   * tile, so the bank must not look as if there were a gap beside it. On these last steps it gets lower
+   * and narrower, for no bank and no ditch ends as if cut off.
    */
-  private runOut(mask: number, x: number, y: number, far: number): void {
-    const { pen } = this;
+  private runOut(mask: number, x: number, y: number, far: number, fades: number): void {
     const mx = x + 0.5;
     const my = y + 0.5;
     if (mask === 0) {
-      pen.moveTo(mx - far * 0.6, my);
-      pen.lineTo(mx + far * 0.6, my);
+      this.fade(mx, my, mx - far, my, fades);
+      this.fade(mx, my, mx + far, my, fades);
       return;
     }
     for (let k = 0; k < 4; k++) {
-      if (mask !== 1 << k) continue;
-      pen.moveTo(mx, my);
-      pen.lineTo(mx - sideDx(k) * far, my - sideDy(k) * far);
+      if (mask === 1 << k) this.fade(mx, my, mx - sideDx(k) * far, my - sideDy(k) * far, fades);
     }
+  }
+
+  /** A line that runs out into the ground. */
+  private fade(ax: number, ay: number, bx: number, by: number, fades: number): void {
+    const { pen } = this;
+    pen.moveTo(ax, ay);
+    pen.last = fades;
+    pen.lineTo(bx, by);
+    pen.last = 0;
   }
 
   private layYards(map: MapState, buildings: readonly Building[]): void {

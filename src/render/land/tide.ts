@@ -32,16 +32,16 @@ function levelBefore(peak: number, doy: number): number {
 /** The day, in the middle of February, from which the river is clear again. */
 const CLEAR = 235;
 
-/** How brown the water is with silt, 0 to 1, by the day of the year. See the notes for the sources. */
+/** How brown the water is with silt, 0 to 1, by the day of the year: all at once in July. See the notes for the sources. */
 export function siltOf(doy: number): number {
-  return step(K.riseStart + 4, K.riseStart + 30, doy) * (1 - step(K.fallStart + 6, CLEAR, doy));
+  return step(K.riseStart + 3, K.riseStart + 15, doy) * (1 - step(K.fallStart + 6, CLEAR, doy));
 }
 
-/** How green the last low water before the flood is, 0 to 1: see the notes for the sources. */
+/** How green the river is with tiny plants, 0 to 1: for a good two weeks before the brown water comes. */
 export function algaeOf(doy: number): number {
   return Math.max(
-    step(K.daysPerYear - 45, K.daysPerYear - 20, doy),
-    1 - step(K.riseStart, K.riseStart + 10, doy),
+    step(K.daysPerYear - 13, K.daysPerYear - 5, doy),
+    1 - step(K.riseStart - 1, K.riseStart + 5, doy),
   );
 }
 

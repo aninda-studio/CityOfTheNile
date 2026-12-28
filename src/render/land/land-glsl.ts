@@ -7,6 +7,7 @@
 // leaves clods, tufts and dikes dry.
 import { Field, FLAX } from './cells';
 import { CLOUD_SLOPE } from './cloud';
+import { DAM } from './crossing';
 import { groundConstants, SPAN } from './grounds';
 import { LINE_REACH } from './lines';
 import { BLOCK_VERTEX, COMMON } from './shared-glsl';
@@ -32,6 +33,8 @@ uniform vec2 uMap;
 uniform float uLod;
 uniform float uBaked;  // how far the summer has opened the cracks, 0 to 1
 uniform float uHoed;   // 1 before the plough: patches with wild ground between them, and no strips
+uniform vec3 uRockTint;  // the stone of the place
+uniform float uDrift;  // how much sand the west wind brings over the fields, 0 to 1
 ${COMMON}
 ${groundConstants()}
 `;
@@ -75,16 +78,23 @@ void over(vec4 t, int kind, float share, vec3 tint) { lay(t, kind, share, tint, 
 const EARTHWORKS = `
 const float DIKE_TALL = .30;
 const float CANAL_DEEP = .30;
+float heaped = 1.;  // how much of what was dug out of the ditch lies here
+float dug = 0.;     // how much of the earth for the dike was taken here
 
 vec4 linesAt(vec2 g) { return texture(uLines, g / uMap) * ${LINE_REACH.toFixed(3)}; }
+
+// 1 where a road crosses a ditch on earth and stalks, 0 beside it.
+float damAt(vec4 d) { return 1. - smoothstep(${DAM.crown.toFixed(2)}, ${DAM.foot.toFixed(2)}, d.x); }
 
 // How high the ground stands by its distance from a dike and a canal; n makes the edges uneven.
 float worksHeight(vec4 d, float n) {
   float up = clamp((.375 + n * .05 - d.z) / .25, 0., 1.);
   up = DIKE_TALL * mix(up, up * up * (3. - 2. * up), .6);
-  float cut = clamp((.255 + n * .03 - d.w) / .115, 0., 1.);
-  float spoil = smoothstep(.24, .33, d.w) * (1. - smoothstep(.36, .50 + n * .06, d.w));
-  return up + .085 * spoil - CANAL_DEEP * cut * cut * (3. - 2. * cut);
+  float pit = dug * smoothstep(.40, .56, d.z) * (1. - smoothstep(.58, .78, d.z));
+  float open_ = 1. - damAt(d);
+  float cut = clamp((.285 + n * .06 - d.w) / .20, 0., 1.) * open_;
+  float spoil = heaped * open_ * smoothstep(.26, .36, d.w) * (1. - smoothstep(.38, .56 + n * .07, d.w));
+  return up - .04 * pit + .10 * spoil - CANAL_DEEP * cut * cut * (3. - 2. * cut);
 }
 float worksAt(vec2 g, float n) { return worksHeight(linesAt(g), n); }
 
@@ -95,8 +105,8 @@ struct Works { vec2 at; float z; float light; float shade; };
 // where the point would lie if the works were as straight as they are planned; \`at\` is meant so, too.
 Works seeWorks(vec2 p, vec4 d, float n) {
   Works w;
-  float hi = LIFT * (d.z < .7 ? DIKE_TALL : .09);
-  float lo = -LIFT * (d.w < .62 ? CANAL_DEEP : 0.) - .001;
+  float hi = LIFT * (d.z < .7 ? DIKE_TALL : .11);
+  float lo = -LIFT * (d.w < .62 ? CANAL_DEEP : .04 * dug) - .001;
   float t = hi;
   float before = hi + .03;
   float gap = -.03;
@@ -317,10 +327,9 @@ void main() {
   moist = clamp(moist - (mid.r - .5) * .22 - (small.r - .5) * .12, 0., 1.);
   float marsh = smoothstep(.36, .62, kinds.r + (small.a - .5) * .30);
   float crest = smoothstep(.30, .78, kinds.g + (small.r - .5) * .35 + (mid.a - .5) * .75);
-  // Where the water ends, the desert begins as if cut with a knife.
-  float desert = kinds.b + kinds.a;
-  float sand = smoothstep(.45, .55, desert + (small.r - .5) * .16);
-  float rock = smoothstep(.40, .62, kinds.a + (small.a - .5) * .35);
+  // Where the water ends, the desert begins as if cut with a knife; only from close by one sees its gravel thin out.
+  float sand = smoothstep(.33, .67, kinds.b + kinds.a + (small.r - .5) * .34);
+  float rock = smoothstep(.60, .75, kinds.a + (small.a - .5) * .22);
   vec2 slope = form.gb;
 
   // ---- the black land
@@ -338,7 +347,7 @@ void main() {
     }
     if (parched < .98) lay(wide(MUD, p, mid.a), MUD, 1. - parched, mix(vec3(1.28, 1.24, 1.18), vec3(.92), silty), .42);
     // The bank of the river is paler and sandier than the basin behind it.
-    if (crest > .02) over(wide(ROCK, p, small.a), ROCK, crest, vec3(.50, .455, .405) * mix(1.12, .74, moist));
+    if (crest > .02) lay(wide(ROCK, p, small.a), ROCK, crest, vec3(.50, .455, .405) * mix(1.12, .74, moist), mix(.42, .14, smoothstep(-9., -5., shore)));
     // Weeds and grass: everywhere a few, most where the ground has kept its water, none on fresh silt.
     float green = smoothstep(.20, .52, moist) * (1. - smoothstep(.84, .97, moist));
     float weeds = clamp(.18 + green * .60 + (mid.a - .5) * 1.15 + (small.r - .5) * .9 + soil.a * .5 + crest * .06, 0., 1.);
@@ -367,46 +376,6 @@ void main() {
     float film = silty * (1. - weeds) * smoothstep(.10, .42, low);
     col = mix(col, vec3(.27, .31, .35), film * .42) * (1. - .16 * silty * smoothstep(-.12, .10, low) * (1. - film));
   }
-
-  // ---- the desert
-  if (sand > .005) {
-    float drift = stone.a + (small.r - .5) * .20 + (big.a - .5) * .5;
-    vec4 t;
-    int kind = SAND;
-    float loose_ = smoothstep(.34, .66, drift);
-    vec4 s = vec4(0.);
-    if (loose_ < 1.) { t = wide(GRAVEL, p, mid.a); kind = GRAVEL; over(t, GRAVEL, sand, vec3(1.)); }
-    if (loose_ > 0.) { s = wide(SAND, p, small.a); lay(s, SAND, sand * loose_, vec3(1.02, 1., .97), .40); }
-    // Broken stone lies in cones at the foot of the cliffs.
-    float steep = length(form.gb);
-    float scree = smoothstep(.10, .55, steep + (small.r - .5) * .5) * (1. - rock);
-    if (scree > .02) lay(look(GRAVEL, p * 1.31), GRAVEL, scree * .8, vec3(1.16, 1.12, 1.04), .4);
-    if (rock > .005) {
-      over(wide(ROCK, p, mid.r), ROCK, rock, vec3(1.04, 1.02, .99));
-      // Beds of the old sea floor, one above the other: ledges and little cliffs where the land climbs. They
-      // are broken off block by block, and here and there one has crumbled to a slope.
-      vec4 crumb = texture(uCloud, p * 1.37 + .19);
-      vec4 grit = texture(uCloud, p * 3.90 + .43);
-      float beds = (form.r + (mid.a - .5) * 3.5 + (small.r - .5) * 1.4 + (crumb.r - .5) * 1.1 + (grit.r - .5) * .55) * .42;
-      float part = fract(beds);
-      float cliff = smoothstep(.16, .42, steep + (mid.r - .5) * .2) * rock;
-      float face = smoothstep(.46, .66, part) * (1. - smoothstep(.93, 1., part));
-      face *= smoothstep(.34, .56, small.a + (crumb.a - .5) * .5);
-      slope = mix(slope, slope * mix(.45, 2.8, face), cliff);
-      slope += ((crumb.gb - .5) * .16 + (grit.gb - .5) * .07) * ${CLOUD_SLOPE.toFixed(1)} * cliff;
-      slope += (small.gb - .5) * ${CLOUD_SLOPE.toFixed(1)} * .35 * cliff;
-      vec3 bed = mix(vec3(1.10, 1.06, 1.), vec3(.88, .80, .70), step(.5, fract(floor(beds) * .5)));
-      col *= mix(vec3(1.), bed, cliff * .8);
-    }
-    col *= mix(vec3(1.), 1. + (big.r - .5) * vec3(.5, .56, .64) + (mid.a - .5) * .20, sand);
-    slope += (mid.gb - .5) * ${CLOUD_SLOPE.toFixed(1)} * .035 * sand;
-  }
-
-  // ---- stone that can be quarried
-  float lime = smoothstep(.34, .52, stone.r + (small.a - .5) * .25);
-  if (lime > .005) over(look(LIMESTONE, p), LIMESTONE, lime, vec3(1., .97, .92));
-  float granite = smoothstep(.34, .52, stone.g + (small.a - .5) * .25);
-  if (granite > .005) over(look(GRANITE, p), GRANITE, granite, vec3(1.));
 
   // ---- fields
   // The edges of the plots follow the lie of the land: long slow bends, and the crooked line of whoever dug them.
@@ -470,6 +439,59 @@ void main() {
     }
   }
 
+  // Sand blown over the edge of the desert lies in tongues on weeds and furrows, so thin that they stand out of it.
+  float blown = stone.a + (small.r - .5) * .16 + (mid.a - .5) * .22;
+  float veil = smoothstep(.0, .22, blown - mix(.60, .36, uDrift)) * smoothstep(-2., -4., shore) * (1. - sand);
+  if (veil > .02) lay(wide(SAND, p, small.a), SAND, veil * .8, vec3(.97, .94, .89), .46);
+
+  // ---- the desert: over the fields too, whose last furrows run out under it
+  if (sand > .005) {
+    float drift = stone.a + (small.r - .5) * .20 + (big.a - .5) * .5;
+    vec4 t;
+    int kind = SAND;
+    float loose_ = smoothstep(.46, .76, drift);
+    vec4 s = vec4(0.);
+    if (loose_ < 1.) { t = wide(GRAVEL, p, mid.a); kind = GRAVEL; lay(t, GRAVEL, sand, vec3(1.), .24); }
+    if (loose_ > 0.) { s = wide(SAND, p, small.a); lay(s, SAND, min(sand, loose_), vec3(1.02, 1., .97), .40); }
+    // Broken stone lies in cones at the foot of the cliffs.
+    float steep = length(form.gb);
+    float scree = smoothstep(.05, .30, kinds.a + (small.r - .5) * .22 + (mid.a - .5) * .2) * (1. - rock);
+    if (scree > .02) lay(look(GRAVEL, p * .77), GRAVEL, scree * .92, vec3(1.10, 1.08, 1.04) * mix(vec3(1.), uRockTint, .7), .4);
+    if (rock > .005) {
+      // The flat tops have grown dark in the sun of ages; the faces, from which stone still falls, are paler.
+      over(wide(ROCK, p, mid.r), ROCK, rock, uRockTint * mix(.92, 1.10, smoothstep(.12, .45, steep)));
+      // Beds of the old sea floor, one above the other: ledges and little cliffs where the land climbs. They
+      // are broken off block by block, and here and there one has crumbled to a slope.
+      vec4 crumb = texture(uCloud, p * 1.37 + .19);
+      vec4 grit = texture(uCloud, p * 3.90 + .43);
+      float beds = (form.r + (mid.a - .5) * 3.5 + (small.r - .5) * 1.4 + (crumb.r - .5) * 1.1 + (grit.r - .5) * .55) * .42;
+      float part = fract(beds);
+      float cliff = smoothstep(.16, .42, steep + (mid.r - .5) * .2) * rock;
+      float face = smoothstep(.46, .66, part) * (1. - smoothstep(.93, 1., part));
+      face *= smoothstep(.34, .56, small.a + (crumb.a - .5) * .5);
+      slope = mix(slope, slope * mix(.45, 2.8, face), cliff);
+      slope += ((crumb.gb - .5) * .16 + (grit.gb - .5) * .07) * ${CLOUD_SLOPE.toFixed(1)} * cliff;
+      slope += (small.gb - .5) * ${CLOUD_SLOPE.toFixed(1)} * .35 * cliff;
+      vec3 bed = mix(vec3(1.10, 1.06, 1.), vec3(.88, .80, .70), step(.5, fract(floor(beds) * .5)));
+      col *= mix(vec3(1.), bed, cliff * .8);
+    }
+    // Rain and wind have cut flutes and ribs into the faces: they run down them, whatever way a face looks.
+    float fluted = smoothstep(.12, .5, steep) * max(rock, scree * .7);
+    if (fluted > .02) {
+      float ribs = 0.;
+      for (int k = -2; k <= 2; k++) ribs += texture(uCloud, p * .92 + form.gb / steep * float(k) * .22).r;
+      col *= 1. + (ribs * .2 - .5) * 1.9 * fluted;
+    }
+    col *= mix(vec3(1.), 1. + (big.r - .5) * vec3(.20, .22, .26) + (mid.a - .5) * .16, sand);
+    slope += (mid.gb - .5) * ${CLOUD_SLOPE.toFixed(1)} * .035 * sand;
+  }
+
+  // ---- stone that can be quarried
+  float lime = smoothstep(.34, .52, stone.r + (small.a - .5) * .25);
+  if (lime > .005) lay(wide(LIMESTONE, p, small.r), LIMESTONE, lime, mix(vec3(1.), uRockTint, .75) * 1.03, .35);
+  float granite = smoothstep(.34, .52, stone.g + (small.a - .5) * .25);
+  if (granite > .005) over(look(GRANITE, p), GRANITE, granite, vec3(1.));
+
   // ---- planned works, and the hole where a dike has given way
   ivec4 here = tileAt(p);
   if (here.a != 0) layPlan(here.a, p, small, moist);
@@ -485,42 +507,76 @@ void main() {
   vec4 d = linesAt(at * uMap);
   float n = (small.r - .5) * 1.6 + (mid.a - .5) * .8;
   vec3 worksLight = vec3(1.);
-  float path = 1. - smoothstep(.10, .40, d.x + n * .11);
+  // Ditches are dug and banks are heaped by hand: no edge of theirs runs straight.
+  vec2 bent = p + (mid.ra - .5) * .24 + (small.ra - .5) * .10;
+  // A path is trodden, not laid. It swings to and fro within its tiles, but over a ditch it lies where the ditch is filled.
+  vec2 swing = clamp((big.ar - .5) * .60 + (mid.ar - .5) * .20, -.17, .17);
+  float r = linesAt(mix(bent, p + swing, smoothstep(.42, .78, d.w))).x + n * .05;
+  // Room for two loaded donkeys to pass; before there were donkeys, for one behind the other.
+  float lane = mix(.18, .115, uHoed);
+  float path = 1. - smoothstep(lane - .07, lane + .08, r);
   float yard = 1. - smoothstep(.0, .46, d.y + n * .26 + (mid.r - .5) * .35);
-  float worn = clamp(path + yard * (1. - path * .3), 0., 1.);
+  // Beside it, here and there, where one has stepped aside or a beast has stood.
+  float beside_ = (1. - smoothstep(lane, .50, r)) * smoothstep(.46, .66, small.a * .6 + mid.a * .4) * .62;
+  float worn = clamp(path + max(yard * (1. - path * .3), beside_ * (1. - path)), 0., 1.);
   if (worn > .06) {
-    vec3 tint = mix(vec3(.86, .84, .80), vec3(.90, .85, .77), sand) * mix(1.04, .80, moist * (1. - sand));
+    // Through a marsh it lies on mud and brushwood, a little above the water.
+    float shoulder = marsh * (1. - smoothstep(lane + .06, lane + .24, r)) * (1. - sand);
+    if (shoulder > .02) {
+      lay(look(MUD, p * 1.2), MUD, shoulder, vec3(.86, .80, .74), .3);
+      hgt = max(hgt, .05 * shoulder);
+    }
+    vec3 tint = vec3(.86, .84, .80) * mix(1.04, .80, moist);
+    // In the desert the dark pebbles are swept aside, and stone dust lies on the ways and round the works.
+    tint = mix(tint, mix(vec3(1.13, 1.14, 1.10), vec3(1.28, 1.27, 1.20), path), sand);
     // The middle, where most feet go, is beaten to pale dust.
-    tint *= 1. + .24 * (1. - smoothstep(.02, .15, d.x + n * .05)) - .16 * smoothstep(.17, .28, d.x + n * .08) * (1. - smoothstep(.30, .46, d.x)) * (1. - yard * .6);
-    over(wide(TRODDEN, p, mid.r), TRODDEN, worn, tint);
+    tint *= 1. + mix(.22, .08, sand) * (1. - smoothstep(.1, .9, r / lane));
+    lay(wide(TRODDEN, p, mid.r), TRODDEN, worn, tint, mix(.16, .42, sand));
+    float swept = sand * smoothstep(lane + .03, lane + .09, r) * (1. - smoothstep(lane + .13, lane + .21, r)) * (1. - yard);
+    if (swept > .02) over(look(GRAVEL, p * 1.23), GRAVEL, swept * smoothstep(.30, .55, small.a + (mid.r - .5) * .6) * .95, vec3(.80, .78, .77));
   }
   if (d.z < .80 || d.w < .74) {
-    // Ditches are dug and banks are heaped by hand: no edge of theirs runs straight.
-    vec2 bent = p + (mid.ra - .5) * .24 + (small.ra - .5) * .10;
+    // What was dug out was thrown where there was room for it, and is not the same on both sides.
+    heaped = smoothstep(.30, .66, mid.r + (small.a - .5) * .45);
+    dug = smoothstep(.50, .62, mid.a + (small.r - .5) * .2) * (1. - sand) * (plot.state == 0 ? 1. : 0.);
     Works w = seeWorks(bent, linesAt(bent), n);
     vec4 l = linesAt(w.at);
+    float dam = damAt(l);
+    // The earth of a dike comes from beside it, and in that hollow the water stands longest.
+    float pit = dug * smoothstep(.38, .54, l.z) * (1. - smoothstep(.56, .80, l.z + n * .05));
+    if (pit > .02) {
+      lay(cracked(p * 1.15, small.r), DRY, pit * .9, vec3(.80, .77, .74), .42);
+      lay(look(MUD, p * 1.1), MUD, pit * smoothstep(.35, .7, moist), vec3(.78, .75, .73), .42);
+    }
     float bank = 1. - smoothstep(.34, .40, l.z + n * .05);
     if (bank > .01) {
-      over(wide(TRODDEN, p, small.a), TRODDEN, bank, vec3(.72, .665, .60));
-      over(look(GRASS, p), GRASS, bank * clamp(smoothstep(.10, .26, l.z) * .75 + (mid.a - .5) * .9, 0., 1.), vec3(1.25, 1.12, .9));
-      over(look(TRODDEN, p), TRODDEN, (1. - smoothstep(.03, .10, l.z + n * .02)) * .95, vec3(.96, .92, .85));
+      over(wide(TRODDEN, p, small.a), TRODDEN, bank, mix(vec3(.72, .665, .60), vec3(.98, .94, .86), sand));
+      over(look(GRASS, p), GRASS, bank * (1. - sand) * clamp(smoothstep(.12, .28, l.z) * .75 + (mid.a - .5) * .9, 0., 1.), vec3(1.25, 1.12, .9));
+      // The top is the way from village to village when the fields lie under water.
+      over(look(TRODDEN, p), TRODDEN, (1. - smoothstep(.05, .12, l.z + n * .025)) * .95, vec3(1.06, 1.02, .95));
     }
-    // What was dug out lies along both sides: lumps of old mud, overgrown on the side away from the water.
-    float spoil = smoothstep(.22, .27, l.w) * (1. - smoothstep(.42, .52, l.w + n * .06));
+    // Lumps of old mud, overgrown on the side away from the water.
+    float spoil = heaped * (1. - dam) * smoothstep(.24, .30, l.w) * (1. - smoothstep(.44, .56, l.w + n * .07));
     if (spoil > .01) {
-      over(look(ROCK, p * 1.45), ROCK, spoil * .95, vec3(.60, .53, .46) * mix(1.05, .85, sand));
-      float grown = smoothstep(.29, .40, l.w + (small.r - .5) * .16) * smoothstep(.40, .60, mid.a + (small.a - .5) * .5);
-      over(look(GRASS, p * 1.15), GRASS, spoil * grown * .9, vec3(1.25, 1.14, .88));
+      over(look(ROCK, p * 1.45), ROCK, spoil * .95, vec3(.60, .53, .46) * mix(1.05, 1.25, sand));
+      float grown = smoothstep(.31, .42, l.w + (small.r - .5) * .16) * smoothstep(.40, .60, mid.a + (small.a - .5) * .5);
+      over(look(GRASS, p * 1.15), GRASS, spoil * grown * (1. - sand) * .9, vec3(1.25, 1.14, .88));
     }
-    float cut = 1. - smoothstep(.22, .27, l.w + n * .03);
+    float cut = (1. - smoothstep(.24, .30, l.w + n * .05)) * (1. - dam);
     if (cut > .01) {
-      float bed_ = 1. - smoothstep(.10, .15, l.w + n * .02);
+      float bed_ = 1. - smoothstep(.09, .15, l.w + n * .03);
       over(look(MUD, p), MUD, cut, mix(vec3(1.25, 1.18, 1.08), vec3(.70, .67, .64), bed_));
       // The bed dries from its sides: small plates of mud, and a dark damp thread where the last water ran.
-      float plates = bed_ * smoothstep(.015, .075, l.w + (small.a - .5) * .13 + (mid.r - .5) * .08);
+      float plates = cut * bed_ * smoothstep(.015, .075, l.w + (small.a - .5) * .13 + (mid.r - .5) * .08);
       if (plates > .02) over(look(DRY, p * 1.15), DRY, plates, vec3(.68, .62, .56));
-      float foot = smoothstep(.08, .13, l.w) * (1. - smoothstep(.15, .20, l.w));
-      over(look(GRASS, p * 1.2), GRASS, foot * smoothstep(.46, .62, mid.r + (small.r - .5) * .6), vec3(.95, 1., .78));
+      float foot = cut * smoothstep(.06, .12, l.w) * (1. - smoothstep(.16, .22, l.w));
+      over(look(REEDS, p * 1.3), REEDS, foot * smoothstep(.44, .60, mid.r + (small.r - .5) * .6), vec3(1.05, 1.02, .84));
+    }
+    // Where a road comes across, bundles of stalks lie at the sides of the earth that was thrown in.
+    float stalks = (1. - smoothstep(.24, .34, l.w)) * dam * smoothstep(lane - .03, lane + .05, l.x);
+    if (stalks > .01) {
+      over(look(ROCK, p * 1.45), ROCK, stalks, vec3(.55, .49, .43));
+      over(look(REEDS, p.yx * vec2(1.1, 1.9)), REEDS, stalks * .8, vec3(1.45, 1.22, .86));
     }
     worksLight = mix(vec3(w.light), vec3(0.), w.shade);
     // The side away from the sun looks at sunlit ground, and that ground lights it.

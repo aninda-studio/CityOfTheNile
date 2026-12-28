@@ -7,6 +7,7 @@ import { dayOfYear } from '../core/calendar';
 import { K, QC } from '../core/constants';
 import { floodSills, riverLevel } from '../core/flood';
 import { Crop, CropStage, Feature, type GameState, type MapState, Terrain } from '../core/types';
+import { crosses, onDam } from '../render/land/crossing';
 import { WaterEdge } from '../render/land/edge';
 
 /** Where a tree stands in its tile. */
@@ -215,27 +216,31 @@ export class Land {
     for (let i = from; i < to; i++) {
       const terrain = map.terrain[i];
       const sill = sills[i];
-      const floor = map.feature[i] === Feature.Canal ? map.elev[i] - K.canalBed * QC : map.elev[i];
+      const canal = map.feature[i] === Feature.Canal;
+      // Where a road crosses a ditch it is filled, and only the flood comes over it.
+      const dam = canal && crosses(map, i % map.w, Math.floor(i / map.w));
+      const floor = canal && !dam ? map.elev[i] - K.canalBed * QC : map.elev[i];
+      const under = map.water[i] === 1 && !(dam && level * QC <= floor);
       if (terrain === Terrain.Water) {
         depth[i] = this.bed[i] + swell;
         soon[i] = this.bed[i] + Math.max(0, later - K.lowWater) * CUBIT;
       } else {
-        depth[i] = map.water[i] === 1 ? Math.max(0.01, (level * QC - floor) / QC) * CUBIT : 0;
+        depth[i] = under ? Math.max(0.01, (level * QC - floor) / QC) * CUBIT : 0;
         soon[i] = Math.max(depth[i], sill < later * QC ? Math.max(0, (later * QC - floor) / QC) * CUBIT : 0);
       }
-      ground[i] = this.kindOfTile(map, i, depth[i]);
+      ground[i] = this.kindOfTile(map, i, depth[i], dam);
       safe[i] = terrain !== Terrain.Water && (sill >= peak * QC || ground[i] === G.Dike) ? 1 : 0;
       if (ground[i] !== was[i] || soon[i] > TOO_DEEP !== wasSoon[i] > TOO_DEEP) turning.push(i);
     }
   }
 
-  private kindOfTile(map: MapState, i: number, deep: number): GroundId {
+  private kindOfTile(map: MapState, i: number, deep: number, dam: boolean): GroundId {
     const feature = map.feature[i];
     if (map.bld[i] !== 0 || this.shut?.[i] === 1) return G.Closed;
     if (feature === Feature.Dike && map.dikeHp[i] > 0) return G.Dike;
     if (deep > WADE) return G.Deep;
     if (deep > 0) return G.Shallow;
-    if (feature === Feature.Road) return G.Road;
+    if (feature === Feature.Road || dam) return G.Road;
     if (feature === Feature.Canal) return G.Canal;
     if (feature === Feature.Trees) return G.Trees;
     if (map.crop[i] !== Crop.None) {
@@ -269,8 +274,9 @@ export class Land {
     if (here < 0 || this.ground[here] === G.Dike || !this.nearWater(x, y, here)) return 0;
     const { map, edge } = this;
     if (map && edge && map.feature[here] !== Feature.Canal) return Math.max(0, edge.depth(x, y, this.shown));
-    // In a canal the water stands between its banks.
-    if (this.depth[here] === 0) return 0;
+    // In a canal the water stands between its banks, and on both sides of a dam.
+    if (this.depth[here] === 0 && (!map || onDam(map, x, y) || !crosses(map, Math.floor(x), Math.floor(y))))
+      return 0;
     const fx = Math.max(0, Math.min(this.w - 1.001, x - 0.5));
     const fy = Math.max(0, Math.min(this.h - 1.001, y - 0.5));
     const i = Math.floor(fy) * this.w + Math.floor(fx);

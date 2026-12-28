@@ -219,9 +219,19 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
 - **What the map gives** goes into small data textures, rebuilt only when `map.rev`, `map.cropRev`,
   `map.waterRev` or the day changes: soft weights of marsh, black land, sand and rock; height; moisture;
   water today and water the day before, so that the shader can move from one to the other in about a second.
-- **Roads, canals, dikes, yards under buildings and field plots** are drawn with the 2D canvas as smooth
-  curved strokes and areas into mask textures at about 8 pixels a tile, then given ragged edges and relief
-  by the shader.
+- **Roads, canals, dikes and yards under buildings** are distances (`lines.ts`): for eight by eight points a tile, how far it is to the middle of the
+  nearest of each. The shader makes their shapes, ragged edges and relief from these numbers, sharp at every zoom.
+- **A way is trodden, not laid** (`docs/research/life/engineering.md`, 5): 1.5 to 2 m wide within a tile of 4.6 m, winding, dark on wet ground and pale on dry, with worn patches
+  beside it; in the two oldest villages a footpath of a metre. In the desert it is paler than the sand, because the dark pebbles are swept aside, and lies between two broken
+  lines of stones. Where it goes on beyond a canal, it crosses on earth and bundles of stalks (`crossing.ts`); the rules know nothing of that, but whoever walks does (`src/life/land.ts`).
+- **Canals and dikes are dug by hand**: no two edges alike, heaps of dug earth here and there and not in a row, reeds at the foot, mud in the bed. Beside a dike lie the
+  shallow hollows from which its earth was taken, and its top is a trodden line. Ends run out into the ground. Dikes that touch only at a corner are one bank, because by the rules
+  they hold the water. There is no plug of earth at the mouth of a canal, though the evidence has one: by the rules the water in it always follows the river.
+- **Natural rises are long low backs.** The rules have boxes of three by three tiles; away from the river's own bank the heights run into one another over several tiles (`form.ts`).
+- **The desert** (`desert.ts`) is gravel for the most part, with sand in hollows. The rules have two bands with nearly straight edges. The picture bends the edge towards the fields by up to 0.85 tile, lets
+  it run over the last furrows, and blows thin sand over the black land on the west side only: a few patches, and much at missions 6 and 7. The rock behind it stands in steps: broken stone, a wall, a
+  ledge, a second wall, a slope to the flat top. Every twenty to thirty tiles a dry valley comes down through it and spreads its gravel at the edge of the fields. The stone has the tone of its place: brown
+  sandstone in mission 2, light yellow in 1, 3 and 4, grey with a touch of brown at Giza, light brown at Thebes. For missions 6 and 7 no description was found; 6 has the tone of Thebes and 7 that of the north [guess].
 - **Materials** are seamless textures of 4 by 4 tiles made in Blender (`art/blender/ground.py` into
   `public/art/land/`): sand, gravel, cracked black earth, wet silt, meadow, trodden earth, sown soil, the
   growth of grain and of flax, stubble, reed marsh, limestone, granite, and water ripples. The plates of the cracked
@@ -232,8 +242,8 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
 - **Relief**: one height field (land, dikes up, canals down, the edge of the high desert as a cliff, and the
   fine relief of the textures) gives light and shade and short cast shadows from the same sun.
 - **Water**: colour by depth, moving ripples, glints, thin foam. Reduced motion holds it still. The river is red-brown from
-  the first weeks of the flood until October and clears slowly; it is clear from the middle of February on and green for some weeks before the
-  next flood (`docs/research/visual/land-plants.md`, "river, banks and flood").
+  July until October and clears slowly; it is clear from the middle of February on, and green for a good two weeks in June before the brown water
+  comes all at once (`docs/research/visual/land-plants.md`, "river, banks and flood").
 - **The flood's edge is soft.** The floor over which the water spreads slopes evenly from the middle of one tile to that of the next, and the ground
   strays from it by up to half a cubit, so the water goes in tongues and leaves pools. Clods and tufts go under almost at once. Above the edge the ground is
   dark with wet, and a film of water throws the sky back. **Far from the river the flood stands still**: its silt sinks, the wind has little hold on it,
@@ -243,7 +253,7 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
 - **What the old painting told the player must still be told**, at least as clearly: rich and poor soil, wet
   and dry, mounds, the stages of a field, empty fields that are damp enough to sow and those too dry, dry and
   full canals, whole and broken dikes, plans of works, deposits of limestone and granite. See the tables in
-  `art-ground.md`.
+  `art-ground.md`. (Granite is painted fresh and pink, as in a quarry. No map has any today: it comes from Aswan by ship.)
 
 ## What stands in the flood
 

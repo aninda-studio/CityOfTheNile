@@ -67,6 +67,8 @@ export interface Unevenness {
   gain?: number;
   /** Units by which the whole is moved east. */
   east?: number;
+  /** Which samples are wanted, where not all are: the others stay 0. */
+  where?: (sample: number) => boolean;
 }
 
 /** Where the samples of one side of a field lie in the lattice. */
@@ -100,8 +102,10 @@ function marksOf(n: number, unit: number, moved: number): Marks {
  * sample: a browser that runs without its optimiser needs a sixth of the time for it.
  */
 export function noiseField(W: number, H: number, how: Unevenness): Float32Array {
-  const { wide, high, seed, octaves, gain = 0.5, east = 0 } = how;
+  const { wide, high, seed, octaves, gain = 0.5, east = 0, where } = how;
   const out = new Float32Array(W * H);
+  const left = where ? new Uint8Array(W * H) : null;
+  if (left && where) for (let i = 0; i < left.length; i++) left[i] = where(i) ? 0 : 1;
   let all = 0;
   for (let k = 0, size = 1; k < octaves; k++, size *= gain) all += size;
   let size = 1.5 / all;
@@ -123,6 +127,7 @@ export function noiseField(W: number, H: number, how: Unevenness): Float32Array 
       const fy = down.part[y] as number;
       const v = down.ease[y] as number;
       for (let x = 0; x < W; x++, o++) {
+        if (left && left[o] === 1) continue;
         const n = row + (line[x] as number);
         const m = n + lines;
         const fx = part[x] as number;
