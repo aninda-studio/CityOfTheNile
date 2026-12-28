@@ -36,7 +36,7 @@ float readHeight(float v) { float s = v * 2. - 1.; return .4 * s * abs(s); }
 // On a flat shelf of sand the same scallops would tear the water's edge to pieces.
 float shoreAt(vec4 form, vec4 middling, vec4 small) {
   float scallop = (middling.r - .5) * .42 + (small.a - .5) * .16;
-  return form.a + scallop * (1. - .86 * clamp(-form.r, 0., 1.));
+  return form.a + scallop * (1. - .86 * clamp(-form.r, 0., 1.) * smoothstep(-.12, .10, form.a));
 }
 `;
 

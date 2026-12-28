@@ -33,7 +33,8 @@ export class WaterEdge {
     const mid = cloudAt(x, y, MIDDLING, 0);
     const small = cloudAt(x, y, SMALL, 3);
     const scallop = (mid - 0.5) * 0.42 + (small - 0.5) * 0.16;
-    return this.smooth(this.shore, x, y) + scallop * (1 - 0.86 * this.smooth(this.flat, x, y));
+    const far = this.smooth(this.shore, x, y);
+    return far + scallop * (1 - 0.86 * this.smooth(this.flat, x, y) * step(-0.12, 0.1, far));
   }
 
   /** Water above the ground at a point in tiles when the river stands at `level` cubits; below 0 where it is dry. */

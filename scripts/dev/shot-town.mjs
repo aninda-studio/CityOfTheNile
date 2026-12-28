@@ -236,7 +236,9 @@ async function look({ at, zoom, day, find, seconds, hours, lives, still }) {
     const all = { x0: 0, y0: 0, x1: map.w, y1: map.h, tile: 32 };
     goOn(life, all);
     life.update(session.state(), session.ctx?.() ?? app.ctx, all, 0);
-    const those = life.figures.slice(0, life.count).filter((f) => [f.body.set, f.body.name].includes(find));
+    const drawn = life.figures.slice(0, life.count).filter((f) => [f.body.set, f.body.name].includes(find));
+    // Of a whole town only so many are drawn: whoever is left out of that is looked for among all who live there.
+    const those = drawn.length > 0 ? drawn : life.town.beings.filter((b) => b.kind.name === find);
     const near = (a) => those.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 5).length;
     const best = those.map((a) => [near(a), a.x, a.y]).sort((a, b) => b[0] - a[0])[0];
     found = those.length;

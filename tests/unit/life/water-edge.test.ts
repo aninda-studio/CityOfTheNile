@@ -24,7 +24,10 @@ const SAME: readonly (readonly [chip: string, here: string])[] = [
   ['texture(uCloud, p * .0730 + .31)', 'MIDDLING: Reading = { often: 0.073, shift: 0.31 }'],
   ['texture(uCloud, p * .3230 + .67)', 'SMALL: Reading = { often: 0.323, shift: 0.67 }'],
   ['(middling.r - .5) * .42 + (small.a - .5) * .16', '(mid - 0.5) * 0.42 + (small - 0.5) * 0.16'],
-  ['scallop * (1. - .86 * clamp(-form.r, 0., 1.))', 'scallop * (1 - 0.86 * this.smooth(this.flat, x, y))'],
+  [
+    'scallop * (1. - .86 * clamp(-form.r, 0., 1.) * smoothstep(-.12, .10, form.a))',
+    'scallop * (1 - 0.86 * this.smooth(this.flat, x, y) * step(-0.12, 0.1, far))',
+  ],
   ['p + (mid.ar - .5) * .7', 'x + (other - 0.5) * 0.7'],
   ['p + (mid.ar - .5) * .7', 'y + (mid - 0.5) * 0.7'],
   // The chip slopes evenly from the middle of a tile to that of the next.
