@@ -9,6 +9,7 @@ import { Field, FLAX } from './cells';
 import { CLOUD_SLOPE } from './cloud';
 import { DAM } from './crossing';
 import { groundConstants, SPAN } from './grounds';
+import { STAIR, STAIRS } from './landings';
 import { LINE_REACH } from './lines';
 import { BLOCK_VERTEX, COMMON } from './shared-glsl';
 import { BEDS, FILLED, LANES, SWAMP_REACH } from './swamp';
@@ -36,6 +37,7 @@ uniform float uBaked;  // how far the summer has opened the cracks, 0 to 1
 uniform float uHoed;   // 1 before the plough: patches with wild ground between them, and no strips
 uniform vec3 uRockTint;  // the stone of the place
 uniform float uDrift;  // how much sand the west wind brings over the fields, 0 to 1
+uniform vec4 uStairs[${STAIRS}];  // flights of steps down the bank: where one begins, and the way from there to its foot
 ${COMMON}
 ${groundConstants()}
 `;
@@ -79,6 +81,10 @@ void over(vec4 t, int kind, float share, vec3 tint) { lay(t, kind, share, tint, 
 const EARTHWORKS = `
 const float DIKE_TALL = .30;
 const float CANAL_DEEP = .30;
+// The gauge's steps: half of the breadth between the walls, the walls, and how far one step lies before the next.
+const float WELL = ${STAIR.toFixed(3)};
+const float WALL = .085;
+const float TREAD = .066;
 float heaped = 1.;  // how much of what was dug out of the ditch lies here
 float dug = 0.;     // how much of the earth for the dike was taken here
 
@@ -639,11 +645,70 @@ void main() {
       float steep = face * (1. - smoothstep(.26, .46, edge));
       vec2 cut_ = up * .86 + (crumb.gb - .5) * mix(.5, 1.5, slid);
       laid += up * .06 + (crumb.gb - .5) * .16;
-      slope = mix(slope * (1. - face), mix(cut_, laid, shelf), steep);
+      vec2 bankSlope = mix(cut_, laid, shelf);
+      // Where they go down for water and to the boats, feet have worn a way into the bank: smooth hard earth, dark where
+      // jars and wet legs have dripped on it, and on the sand only a trail. It is cut into the slope, so its edges stand up.
+      if (r < lane + .22) {
+        float way = 1. - smoothstep(lane - .08, lane + .10, r + (crumb.a - .5) * .16 + (small.g - .5) * .10);
+        way *= 1. - smoothstep(.36, .52, shore);
+        vec2 q = p + swing;
+        vec2 rises = vec2(linesAt(q + vec2(.07, 0.)).x - linesAt(q - vec2(.07, 0.)).x, linesAt(q + vec2(0., .07)).x - linesAt(q - vec2(0., .07)).x);
+        float rim = smoothstep(lane - .03, lane + .03, r) * (1. - smoothstep(lane + .06, lane + .16, r)) * (1. - .8 * shelf);
+        bankSlope = mix(bankSlope, up * mix(.34, .05, shelf) + (crumb.gb - .5) * .3, way) + rises / max(length(rises), .02) * .75 * rim;
+        vec3 damp = vec3(.86, .84, .80) * mix(1.04, .80, moist) * (1. + .22 * (1. - smoothstep(.1, .9, r / lane)));
+        damp = mix(damp, vec3(.46, .43, .40), smoothstep(-.06, .22, edge + (mid.a - .5) * .16 + (crumb.r - .5) * .08));
+        lay(wide(TRODDEN, p, mid.r), TRODDEN, way * mix(1., .62, shelf), mix(damp, vec3(.80, .78, .74), shelf * .7), .4);
+      }
+      slope = mix(slope * (1. - face), bankSlope, steep);
       hgt = mix(hgt, hgt * .5 * shelf, face);
     }
     // A lit lip where the bank breaks off.
-    col *= 1. + .16 * smoothstep(-.30, -.16, edge) * (1. - smoothstep(-.14, -.06, edge)) * (1. - shelf);
+    col *= 1. + .16 * smoothstep(-.30, -.16, edge) * (1. - smoothstep(-.14, -.06, edge)) * (1. - shelf) * (1. - path);
+  }
+
+  // ---- the gauge of the river: steps of stone between two walls, down to the lowest water
+  for (int i = 0; i < ${STAIRS}; i++) {
+    float long_ = length(uStairs[i].zw);
+    if (long_ < .1) continue;
+    vec2 ahead = uStairs[i].zw / long_;
+    vec2 q = p - uStairs[i].xy;
+    float u = dot(q, ahead);
+    float v = dot(q, vec2(-ahead.y, ahead.x));
+    vec4 grit = texture(uCloud, q * 1.9 + .4);
+    float uneven = (small.r - .5) * .03;
+    float off = abs(v) + uneven * .5 + (grit.r - .5) * .02;
+    if (u < -.04 || u > long_ || off > .42) continue;
+    float end = 1. - smoothstep(long_ - .2, long_, u + uneven * 4.);
+    float inner = (1. - smoothstep(WELL - .008, WELL + .008, off)) * step(0., u) * end;
+    float wall = smoothstep(WELL - .008, WELL + .008, off) * (1. - smoothstep(WELL + WALL - .012, WELL + WALL + .012, off)) * smoothstep(-.04, -.02, u) * end;
+    // The walls stand as high above the steps all the way down, and the one towards the sun throws its shadow on them.
+    float sunside = dot(SUN.xy, vec2(-ahead.y, ahead.x));
+    float shut = smoothstep(.0, .02, abs(sunside) * .115 - (WELL - v * sign(sunside)));
+    float thrown = smoothstep(WELL + WALL, WELL + WALL + .02, off) * (1. - smoothstep(.0, .03, off - WELL - WALL - abs(sunside) * .10)) * step(v * sunside, 0.) * end;
+    col *= 1. - .42 * thrown;
+    if (inner + wall < .01) continue;
+    // Stone, and no two pieces of it alike; below it is brown with the mud of the last flood.
+    float muddy = smoothstep(-.06, .32, shore + (mid.r - .5) * .22);
+    vec3 stoneTint = mix(vec3(1.06, .91, .70), vec3(.50, .40, .28), muddy);
+    float n_ = u / TREAD;
+    float far = clamp(1.6 - 2. * fwidth(n_), 0., 1.);
+    float riser = (1. - smoothstep(.12, .24, fract(n_ + uneven * 6. + (grit.a - .5) * .12))) * far;
+    float run = u * 3.6 + step(0., v) * .37 + .3 * sin(u * 7. + step(0., v) * 2.);
+    float joint = 1. - smoothstep(.010, .045, min(fract(run), 1. - fract(run)) + (grit.g - .5) * .03);
+    vec2 own = fract(sin(vec2(floor(n_), floor(run) + 7. * step(0., v)) * 12.9898) * 43758.5453);
+    vec3 stepTone = stoneTint * (.90 + .16 * own.x * far) * mix(1., mix(.52, .80, step(0., dot(SUN.xy, ahead))), riser * (.6 + .4 * own.y));
+    // Feet have worn them hollow in the middle, and silt lies at their sides.
+    stepTone *= 1. + .10 * (1. - smoothstep(.0, .06, abs(v))) - .22 * smoothstep(.06, WELL, off + (grit.b - .5) * .06);
+    // Seen from the south, the wall on the north side shows its face, with the lines that were cut for the height of the water.
+    float shown = step(v * ahead.x, 0.) * abs(ahead.x) * smoothstep(WELL - .088, WELL - .076, off);
+    float mark = (1. - smoothstep(.004, .011, abs(off - WELL + .042))) * smoothstep(.50, .56, fract(u * 5.3)) * (1. - smoothstep(.90, .96, fract(u * 5.3)));
+    stepTone = mix(stepTone, stoneTint * .80 * (1. - .5 * joint) * (1. - .42 * mark), shown);
+    vec3 wallTone = stoneTint * (1.02 + .14 * (own.y - .5)) * (1. - .45 * joint);
+    float stoned = clamp(inner + wall, 0., 1.);
+    over(look(LIMESTONE, q * 1.9 + own.y), LIMESTONE, stoned, mix(wallTone, stepTone * mix(1., .50, shut), inner));
+    slope *= 1. - stoned;
+    hgt = mix(hgt, mix(.05, -.04, inner), stoned);
+    worksLight = mix(worksLight, vec3(1.), stoned);
   }
 
   // ---- light

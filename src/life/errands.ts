@@ -11,7 +11,7 @@ import { Company, type CompanyKind } from './company';
 import { FIELDS, handsOf } from './hands';
 import type { Spot, What, WorkPlace } from './places';
 import { scatter } from './scatter';
-import { go, goInto, type Row, stay, stayTill } from './steps';
+import { go, goInto, type Row, type Step, stay, stayTill } from './steps';
 import { line, placeOf } from './telling';
 import type { BeingCard } from './types';
 import type { Why } from './whys';
@@ -25,6 +25,9 @@ const IN_THE_OPEN: Readonly<Partial<Record<BuildingId, string>>> = {
   reedCutter: 'cut',
   cemetery: 'hoe',
 };
+
+/** So many tiles farther one goes for water, if a way is trodden down the bank there. */
+const DETOUR = 9;
 
 /** Nobody works where the water stands deeper than this, in tiles: over the knee. */
 const KNEE = 0.1;
@@ -218,26 +221,46 @@ class Household extends Company {
     if (me.hour < until) yield stayTill('squat', until, 'rest');
   }
 
-  /** To the well or the bank and back, with a full jar on the way home and never on the way out. */
+  /** To the well or the river and back, with a full jar on the way home and never on the way out. */
   private *fetchWater(me: Being, home: Building): Row {
     const at = this.waterFor(me, home);
     if (!at) return;
     me.carry('jar', 'hands');
-    const there: boolean = yield go(at, 'water', { near: 0.12 });
-    if (there) {
-      me.putDown();
-      yield stay('scoop', me.dice.between(4, 7), 'scoop', at.face === undefined ? {} : { face: at.face });
-      me.carry('jar', me.role === 'man' ? 'shoulder' : 'head');
-    }
+    let there: boolean = yield go(at, 'water', { near: at.down ? 0.2 : 0.12 });
+    if (there && at.down) there = yield* this.downTheBank(me);
+    else if (there) yield* this.fills(me, at.face);
     yield goInto(home, there ? 'waterHome' : 'home');
     me.putDown();
     yield stay('pour', me.dice.between(2, 4), 'home');
   }
 
-  /** The nearer of a well and the bank. */
-  private waterFor(me: Being, home: Building): { x: number; y: number; face?: number } | null {
+  private *fills(me: Being, face: number): Row {
+    me.putDown();
+    yield stay('scoop', me.dice.between(4, 7), 'scoop', { face });
+    me.carry('jar', 'shoulder');
+  }
+
+  /** From the top of a trodden way down to the river, and up again with the jar. Whoever finds its foot crowded waits above. */
+  private *downTheBank(me: Being): Generator<Step, boolean, boolean> {
+    for (let k = 0; k < 6; k++) {
+      const way = this.town.places.wayDown(me.x, me.y, 'person', 1);
+      if (!way) {
+        yield stay('stand', me.dice.between(3, 6), 'water');
+        continue;
+      }
+      if (!(yield go(way.foot, 'water', { near: 0.05, pace: 0.8 }))) return false;
+      yield* this.fills(me, way.foot.face);
+      yield go({ ...way.top, way: way.back }, 'waterHome', { near: 0.2, pace: 0.75, face: null });
+      return true;
+    }
+    return false;
+  }
+
+  /** The nearer of a well and the river: `down` where a way down its bank begins. */
+  private waterFor(me: Being, home: Building): (Spot & { down?: boolean }) | null {
     const { town } = this;
     const door = town.places.door(home);
+    // In the flood the water stands nearer than the ways down to the river, and one goes to its edge.
     const bank = town.places.near('bank', door.outX, door.outY, me.dice, {
       reach: 30,
       by: 'person',
@@ -245,7 +268,9 @@ class Household extends Company {
       roam: 0.12,
       brink: true,
     });
-    let least = bank ? Math.hypot(bank.x - door.outX, bank.y - door.outY) : 45;
+    const edge = bank ? Math.hypot(bank.x - door.outX, bank.y - door.outY) : 39;
+    const top = town.places.landingNear(door.outX, door.outY, 'person', edge + DETOUR);
+    let least = top ? Math.hypot(top.x - door.outX, top.y - door.outY) : bank ? edge : 45;
     let well: Building | undefined;
     for (const b of town.buildings('well')) {
       const d = Math.hypot(b.x + 0.5 - door.outX, b.y + 0.5 - door.outY);
@@ -253,7 +278,7 @@ class Household extends Company {
       least = d;
       well = b;
     }
-    if (!well) return bank;
+    if (!well) return top ? { ...top, down: true } : bank;
     const side = town.places.door(well);
     const spot = town.spotAround(me, side.outX, side.outY, 0.45, 0.04) ?? { x: side.outX, y: side.outY };
     return { ...spot, face: Math.atan2(well.y + well.h / 2 - spot.y, well.x + well.w / 2 - spot.x) };

@@ -11,6 +11,7 @@ import {
   type MissionDef,
   Terrain,
 } from '../core/types';
+import { type Landing, theLandings, type WayPoint } from '../render/land/landings';
 import {
   type FolkPlace,
   type LookFiles,
@@ -73,6 +74,15 @@ export interface WorkPlace extends Spot {
   readonly act: string;
   readonly who: string;
   readonly thing: string;
+}
+
+/** A way down to the river: its top, the place at its foot where one draws water today, and the bends between them. */
+export interface WayDown {
+  readonly top: Spot;
+  /** Its `way` leads there from the top. */
+  readonly foot: Spot & { readonly way: readonly Point[] };
+  /** The bends on the way back, the top last. */
+  readonly back: readonly Point[];
 }
 
 /** What can be looked for in the open. */
@@ -152,6 +162,12 @@ const RISE = 0.78;
 const ASKEW = 0.9;
 /** How far from the brink one lies down who does not want to get wet, in tiles. */
 const OFF_THE_BRINK = 0.2;
+/** Where those who draw water at the foot of a way down stand beside one another, in tiles to its right or left. */
+const ABREAST = [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45];
+/** So far before the brink one squats who dips a jar into the water, in tiles. */
+const BEFORE_THE_BRINK = 0.07;
+/** How far beyond its own tile the water of a bank may begin, seen from the middle of the tile. */
+const WATER_WITHIN = 1.3;
 /** What is lower than this throws no shade to lie in, in tiles. */
 const SHADE_LEAST = 0.35;
 /** Whoever looks for one of these wants to be in the water, or at its very edge. */
@@ -173,6 +189,7 @@ export class Places {
   private mission: MissionDef | null = null;
   private readonly known = new Map<number, Known>();
   private shade = new Uint8Array(0);
+  private landings: readonly Landing[] = [];
   /** 1 where the town's fabric has a heap of ash. */
   private heaps = new Uint8Array(0);
 
@@ -190,6 +207,7 @@ export class Places {
     this.map = s.map;
     this.mission = mission;
     this.known.clear();
+    this.landings = theLandings(s.map, s.buildings);
     this.findShade(s);
   }
 
@@ -391,6 +409,85 @@ export class Places {
     return best;
   }
 
+  /** The top of the nearest way down to the river from a point, for whoever fetches water; null when there is none. */
+  landingNear(x: number, y: number, by: WayOf, reach: number): Spot | null {
+    const way = this.troddenNear(x, y, by, reach);
+    if (!way) return null;
+    const [top, next] = way;
+    return { x: top.x, y: top.y, face: Math.atan2(next.y - top.y, next.x - top.x) };
+  }
+
+  /** The common way down (src/render/land/landings.ts) that begins nearest to a point and is not under the flood. */
+  private troddenNear(x: number, y: number, by: WayOf, reach: number): readonly WayPoint[] | null {
+    const { land, ways } = this;
+    const home = ways.near(by, x, y);
+    let way: readonly WayPoint[] | null = null;
+    let least = reach;
+    for (const l of this.landings) {
+      if (!l.common) continue;
+      // The first steps are not yet to be seen on the open ground, where everybody comes from another side.
+      const trodden = l.way.slice(l.way.findIndex((p) => p.wide > 0));
+      const [top] = trodden;
+      const far = Math.hypot(top.x - x, top.y - y);
+      if (far >= least || !ways.sameLand(home, top.x, top.y) || land.depthAt(top.x, top.y) > 0) continue;
+      least = far;
+      way = trodden;
+    }
+    return way;
+  }
+
+  /**
+   * The way down that begins within reach of a point, as far as it is dry today, to a free place at its foot. Null when
+   * there is no way, or its foot is crowded.
+   */
+  wayDown(x: number, y: number, by: WayOf, reach: number): WayDown | null {
+    const { land } = this;
+    const way = this.troddenNear(x, y, by, reach);
+    if (!way) return null;
+    const [top] = way;
+    for (const beside of ABREAST) {
+      const down = this.dryPart(way, beside);
+      const foot = down[down.length - 1];
+      if (down.length < 2 || this.taken(foot.x, foot.y, 0.1)) continue;
+      const from = down[down.length - 2];
+      const ahead = Math.atan2(foot.y - from.y, foot.x - from.x);
+      return {
+        top: { x: top.x, y: top.y, face: ahead },
+        foot: { ...foot, face: land.waterward(foot.x, foot.y) ?? ahead, way: down.slice(1) },
+        back: down.slice(0, -1).reverse(),
+      };
+    }
+    return null;
+  }
+
+  /** A way down as far as the brink of the water, for somebody who comes out so far beside its middle. */
+  private dryPart(way: readonly WayPoint[], beside: number): Point[] {
+    const { land } = this;
+    const out: Point[] = [];
+    for (let k = 0; k < way.length; k++) {
+      const { x, y } = way[k];
+      const before = way[Math.max(0, k - 1)];
+      const after = way[Math.min(way.length - 1, k + 1)];
+      const long = Math.hypot(after.x - before.x, after.y - before.y) || 1;
+      const off = beside * Math.min(1, k / 5);
+      let next = { x: x - ((after.y - before.y) / long) * off, y: y + ((after.x - before.x) / long) * off };
+      const last = out[k - 1];
+      if (last && land.depthAt(next.x, next.y) > 0) {
+        // The brink lies between the two. Whoever fills a jar there squats right before it, and not in the water.
+        let dry = last;
+        for (let n = 0; n < 5; n++) {
+          const mid = { x: (dry.x + next.x) / 2, y: (dry.y + next.y) / 2 };
+          if (land.depthAt(mid.x, mid.y) > 0) next = mid;
+          else dry = mid;
+        }
+        out.push(dry);
+        break;
+      }
+      out.push(next);
+    }
+    return shortened(out, BEFORE_THE_BRINK);
+  }
+
   /** Whether a tile is of the wanted sort. */
   fits(what: What, i: number): boolean {
     const { land } = this;
@@ -479,23 +576,24 @@ export class Places {
     const cx = Math.cos(side * TURN);
     const cy = Math.sin(side * TURN);
     const along = (dice.roll() - 0.5) * 0.7;
+    const at = (out: number): Point => ({
+      x: tx + 0.5 + cx * out - cy * along,
+      y: ty + 0.5 + cy * out + cx * along,
+    });
     // Where the river is shallow its sand is dry some way into the next tile; people and beasts go there.
-    const next = land.groundAt(tx + 0.5 + cx, ty + 0.5 + cy);
-    for (let out = brink && next === G.Shallow ? 0.96 : 0.47; out > -0.45; out -= 0.07) {
-      let x = tx + 0.5 + cx * out - cy * along;
-      let y = ty + 0.5 + cy * out + cx * along;
-      if (land.depthAt(x, y) > 0) continue;
-      const face = land.waterward(x, y) ?? side * TURN;
-      // Whoever only means to lie by the water does not lie with a flank in it.
-      const back = land.depthAt(x - Math.cos(face) * OFF_THE_BRINK, y - Math.sin(face) * OFF_THE_BRINK);
-      if (!brink && back <= 0) {
-        x -= Math.cos(face) * OFF_THE_BRINK;
-        y -= Math.sin(face) * OFF_THE_BRINK;
-      }
-      return { x, y, face };
+    let brinkAt = -0.45;
+    while (brinkAt < WATER_WITHIN && land.depthAt(at(brinkAt).x, at(brinkAt).y) <= 0) brinkAt += 0.07;
+    // Dry by the count of the tiles, but painted as water; or water by their count, and painted as sand.
+    if (brinkAt <= -0.45 || brinkAt >= WATER_WITHIN) return null;
+    let { x, y } = at(brinkAt - 0.07);
+    const face = land.waterward(x, y) ?? side * TURN;
+    // Whoever only means to lie by the water does not lie with a flank in it.
+    const back = land.depthAt(x - Math.cos(face) * OFF_THE_BRINK, y - Math.sin(face) * OFF_THE_BRINK);
+    if (!brink && back <= 0) {
+      x -= Math.cos(face) * OFF_THE_BRINK;
+      y -= Math.sin(face) * OFF_THE_BRINK;
     }
-    // Dry by the count of the tiles, but painted as water.
-    return null;
+    return { x, y, face };
   }
 
   /** In which direction water lies against a tile, in quarter turns from the east towards the south; -1 for none. */
@@ -566,6 +664,23 @@ export class Places {
       face: dice.roll() * 6.28,
     };
   }
+}
+
+/** A line of points without its last bit, so many tiles of it. */
+function shortened(line: readonly Point[], by: number): Point[] {
+  const out = [...line];
+  for (let left = by; out.length > 1; out.pop()) {
+    const end = out[out.length - 1];
+    const before = out[out.length - 2];
+    const long = Math.hypot(end.x - before.x, end.y - before.y);
+    if (long > left) {
+      const t = left / long;
+      out[out.length - 1] = { x: end.x + (before.x - end.x) * t, y: end.y + (before.y - end.y) * t };
+      break;
+    }
+    left -= long;
+  }
+  return out;
 }
 
 /** Places of a look on the map: those for its work, or those of the present step of its building site. */

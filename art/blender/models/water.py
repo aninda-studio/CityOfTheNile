@@ -6,7 +6,6 @@ import numpy as np
 
 from nile import *
 from nile.earth import apart, dig_low, grains, ramp, ribbon, rim, soils, swell
-from nile.stage import mass as note_mass
 
 # How deep the digging has got at each of the four pictures of a building site.
 DUG = {'site0': 0.0, 'site1': 0.35, 'site2': 0.7, 'site3': 1.0}
@@ -17,7 +16,7 @@ def dug():
 
 
 def pond():
-    return custom('pond', base='#736a4e', shade='#5c543c', light='#877e60', bump=0.06, rough=0.05, grain=9)
+    return custom('holewater', base='#7b6549', shade='#5f4d37', light='#92795a', bump=0.06, rough=0.05, grain=9)
 
 
 def water(x, y, w, d, z):
@@ -260,136 +259,60 @@ def shaduf():
 
 # ---------------------------------------------------------------- where the height of the flood is read
 
-def stones(x, y, w, d, top, m='sandstone', piece=0.17, foot=-0.5, salt=0, rows=1):
-    """A wall or a quay of squared stones, no two alike, that goes down into the water."""
-    c = rng(f'stones{x:.2f}{y:.2f}{salt}')
-    along = w >= d
-    for r in range(rows):
-        total, at = (w if along else d), 0.0
-        deep = (d if along else w) / rows
-        while at < total - 0.02:
-            n = piece * c.uniform(0.7, 1.45)
-            if total - at - n < piece * 0.5:
-                n = total - at
-            up = top + c.uniform(-0.014, 0.008) - (0.03 if c.random() < 0.12 else 0)
-            q = c.uniform(-0.006, 0.006)
-            if along:
-                box(x + at + 0.002, y + r * deep + (q if r < rows - 1 else 0), n - 0.004, deep - 0.003, up - foot, m, z=foot, bevel=0.013)
-            else:
-                box(x + r * deep + q, y + at + 0.002, deep - 0.003, n - 0.004, up - foot, m, z=foot, bevel=0.013)
-            at += n
-
-
 @model('nilometer', 1, 2, facings=('w', 'e', 'n', 's'), uneven=0.45)
 def nilometer():
-    """Open steps down a stone-faced bank, and level lines cut one above the other in a stone of the quay."""
+    """The head of a flight of steps that runs down the bank between two walls. The steps are part of the bank: the painter
+    of the land makes them (src/render/land/land-glsl.ts), so that the river can cover them one by one. They begin three
+    quarters of a tile from the river's side, in the middle of it, and are 0.41 of a tile wide with their walls."""
     side = facing()
-    deep, zw = 0.46 * dug(), -0.26
-    stone = 'sandstone'
-    river = custom('river', base='#6f694d', shade='#5a553c', light='#837d60', bump=0.12, rough=0.05, grain=7)
-    slime = custom('slime', base='#4c4531', shade='#3a3425', light='#5d553d', bump=0.4, rough=0.35)
-    oldmud = custom('oldmud', base='#8f7a5a', shade='#786447', light='#a38e6b', bump=0.5)
-    groove = custom('groove', base='#4f3b26', shade='#40301f', light='#5f4830', bump=0.2)
+    wide, deep = (1, 2) if side in 'ns' else (2, 1)     # along the shore, and inland
+    mid = wide / 2
 
-    def marked(x, w, face, top):
-        """The south face of the quay: the lines, and what the river leaves on the stone."""
-        c = rng('lines')
-        for i, z in enumerate((0.060, 0.022, -0.020, -0.050, -0.105, -0.148)):
-            if z > top - 0.03:
-                continue
-            long = c.choice((0.14, 0.18, 0.23)) * min(1.1, w / 0.5)
-            x0 = x + 0.04 + (w - 0.08 - long) * c.random()
-            box(x0, face - 0.004, long, 0.0065, 0.0095, groove, z=z, bevel=0)
-        for z0, z1, m in ((-0.5, zw + 0.045, slime), (zw + 0.045, zw + 0.10, oldmud)):
-            n = max(8, round(w / 0.03))
-            v = []
-            for i in range(n + 1):
-                px = x + 0.004 + (w - 0.008) * i / n
-                v += [(px, face + 0.0035, z0), (px, face + 0.0035, z1 + 0.010 * math.sin(i * 0.9 + z1 * 90) + c.uniform(-.009, .009))]
-            with core():
-                mesh(v, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)], m, name='paint')
+    def at(u, v):
+        return {'w': (v, u), 'e': (1 - v, u), 'n': (u, v), 's': (u, 2 - v)}[side]
 
-    # how far a point lies outside the water (tiles), for the hollow in the bank through which the river comes in
-    def oval(x, y, cx, cy, a, b):
-        return ((np.abs((x - cx) / a) ** 2.5 + np.abs((y - cy) / b) ** 2.5) ** 0.4 - 1) * min(a, b)
-
-    def shore(x, y):
-        px, py = x + 0.035 * swell(x, y, 0.24) + 0.012 * swell(x, y, 0.09, 1), y + 0.035 * swell(x, y, 0.24, 2) + 0.012 * swell(x, y, 0.09, 3)
-        if side == 'n':
-            return np.minimum(oval(px, py, 0.50, 0.55, 0.45, 0.38), np.where(y < 0.5, np.abs(px - 0.79) - 0.13, 9))
-        if side == 's':
-            return np.minimum(oval(px, py, 0.52, 1.37, 0.43, 0.47), np.where(y > 1.5, np.abs(px - 0.50) - 0.24 - 0.3 * np.maximum(0, y - 1.7), 9))
-        return np.minimum(oval(px, py, 0.54, 1.33, 0.44, 0.43), np.where(x > 0.6, np.abs(py - 1.36) - 0.20 - 0.3 * np.maximum(0, x - 0.8), 9))
-
-    def built(x, y):
-        """The same for what is cut square: the flight of steps, and the water in front of the marked stone."""
-        def square(ax, ay, bx, by):
-            return np.maximum(np.maximum(ax - x, x - bx), np.maximum(ay - y, y - by))
-        if side == 'n':
-            return np.minimum(square(0.28, 0.50, 0.67, 1.66), square(0.11, 0.20, 0.80, 0.62))
-        return np.minimum(square(0.08, 0.36, 0.46, 1.22), square(0.20, 0.85, 0.87, 1.20))
-
-    def height(x, y):
-        s, b = shore(x, y), built(x, y)
-        z = -deep * ramp(-s, -0.01, 0.15) + 0.012 * ramp(s, -0.06, 0.0)
-        z = z + np.where(s > 0.03, 0.010 * swell(x, y, 0.045, 4) - 0.24 * (s - 0.03), 0)
-        return np.minimum(z, np.where(b < 0, -deep * ramp(-b, 0.0, 0.035), 9))
-
-    def tone(x, y, z):
-        up = (z - zw + 0.03) / 0.30 + 0.20 * swell(x, y, 0.10, 5)
-        return np.floor(np.clip(up, 0, 0.99) * 9 + 0.55 * grains(x, y))
-
-    north = side == 'n'
-    x0, x1 = (0.33, 0.62) if north else (0.13, 0.41)
-    tread = 0.088 if north else 0.10
-    steps = [((1.66 - tread * (i + 1)) if north else (0.34 + tread * i), -0.046 * i) for i in range(10)]
-    c = rng('steps')
-    with mirrored(side == 'w'):
-        if dug() == 0:
-            steps = steps[:1]           # pegs and cord first
-        with only('paving' if dug() > 0 else 'work'):
-            lo, hi = (0.01, 1.22) if north else (0.90, 1.99)
-            terrain(0.012, lo, 0.976, hi - lo, height, soils(), tone, cell=0.0125, pit=True)
-            if dug() > 0.5:
-                box(0.03, lo, 0.957, (1.12 if north else hi) - lo, 0.01, river, z=zw - 0.01, bevel=0)
-        if dug() > 0:
-            dig_low(height, lambda x, y: (shore(x, y) < 0.03) & ((y > 0.92) | north) & (x > 0.02) & (x < 0.98) & (y > 0.02) & (y < 1.98), 0, 0, 1, 2)
-            dig([(x0 - 0.02, 0.86), (x1 + 0.02, 0.86), (x1 + 0.02, 1.62), (x0 - 0.02, 1.62)] if north else [(x0 - 0.02, 0.38), (x1 + 0.02, 0.38), (x1 + 0.02, 1.02), (x0 - 0.02, 1.02)])
-        for i, (sy, z) in enumerate(steps):
-            a, b = x0 + c.uniform(-.006, .004), x1 + c.uniform(-.004, .006)
-            part = a + (b - a) * c.uniform(0.35, 0.65)
-            for u, v in ((a, part - 0.002), (part + 0.002, b)) if i % 3 else ((a, b),):
-                with paving():
-                    box(u, sy, v - u, tread + 0.014, z + c.uniform(-.007, .002) + 0.55 * (i > 0) + (0.034 if i == 0 else 0.0), stone if z > zw + 0.01 else slime, z=-0.55 * (i > 0) - 0.02, bevel=0.014)
-        if north:
-            for x in (x0 - 0.095, x1 + 0.005):
-                stones(x, 0.96, 0.09, 0.72, 0.045, stone, 0.19)
-            stones(0.09, 0.13, 0.55, 0.30, 0.15, stone, 0.22, rows=2)
-            marked(0.09, 0.55, 0.43, 0.15)
-            stage_mass = (0.09, 0.13, 0.55, 0.30, 0.15)
-        else:
-            stones(x0 - 0.095, 0.30, 0.09, 0.84, 0.05, stone, 0.20)
-            stones(x1 + 0.005, 0.60, 0.47, 0.37, 0.10, stone, 0.20, rows=2)
-            marked(x1 + 0.005, 0.47, 0.97, 0.10)
-            stones(x1 + 0.005, 0.30, 0.09, 0.30, 0.05, stone, 0.16)
-            stage_mass = (x1 + 0.005, 0.60, 0.47, 0.37, 0.10)
-        note_mass(*stage_mass, stone=True)
-        with item():        # the measuring rod, a mat to sit on
-            if north:
-                rod((0.74, 1.24, 0.004), (0.77, 1.58, 0.010), 0.0075, 'woodpale', n=6)
-                box(0.70, 1.62, 0.20, 0.14, 0.006, 'reedx', turn=8, bevel=0.002)
-            else:
-                box(0.60, 0.36, 0.22, 0.15, 0.006, 'reedx', turn=-7, bevel=0.002)
-                rod((0.55, 0.33, 0.010), (0.90, 0.29, 0.006), 0.0075, 'woodpale', n=6)
-        with fragile():
-            if north:
-                reed_bed(0.86, 0.66, 0.09, 0.20, 22, 0.42)
-                grass(0.12, 1.02, 0.07, 0.07, 60, 'reedgreen')
-            else:
-                reed_bed(0.08, 1.44, 0.10, 0.26, 26, 0.40)
-                grass(0.88, 0.99 if side == 's' else 1.06, 0.06, 0.06, 50, 'reedgreen')
-                if side != 's':
-                    grass(0.50, 1.80, 0.07, 0.07, 60, 'leafdry')
-        with working():
-            sy, z = steps[min(7 if north else 4, len(steps) - 1)]
-            person((x0 + x1) / 2, sy + tread / 2, 'count', 'n' if north else 'e', wear='long', hair='wig', holds='staff', z=z)
+    def laid(u0, v0, u1, v1, z0, z1, m='sandstone', bevel=0.012):
+        (xa, ya), (xb, yb) = at(u0, v0), at(u1, v1)
+        box(min(xa, xb), min(ya, yb), abs(xb - xa), abs(yb - ya), z1 - z0, m, z=z0, bevel=bevel)
+    c = rng('head')
+    begun = int(state()[4]) if state().startswith('site') else None
+    out = {'w': 180, 'e': 0, 'n': 270, 's': 90}[side]   # towards the river, in degrees
+    if begun is not None:                               # a trench with cords along it, and what will line it
+        with only('site'):
+            (xa, ya), (xb, yb) = at(mid - 0.22, 0.02), at(mid + 0.22, 0.78)
+            stakes(min(xa, xb), min(ya, yb), abs(xb - xa), abs(yb - ya), 0.4, 0.08)
+            for k in range((3, 9, 7, 3)[begun]):
+                u, v = (mid + 0.42 + 0.17 * (k % 3), 0.34 + 0.13 * (k // 3 % 2)) if wide == 2 else (0.30 + 0.17 * (k % 3), 1.30 + 0.13 * (k // 3 % 2))
+                x, y = at(u, v)
+                cut_stone(x - 0.075, y - 0.055, 0.15, 0.11, 0.085, 'sandstone', c.uniform(-9, 9), 0.09 * (k // 6))
+            if begun:
+                u, v = (mid - 0.62, 0.42) if wide == 2 else (0.42, 1.72)
+                heap(*at(u, v), 0.17 + 0.03 * begun, 0.05 + 0.02 * begun, 'mudfoot', rough=0.3, seed=5)
+    with paving():                                      # big worn slabs where one steps down
+        rows = ((0.755, 0.985),) if deep == 1 else ((0.755, 1.0), (1.005, 1.23))
+        if begun is None or begun > 1:
+            for r, (v0, v1) in enumerate(rows):
+                cut = mid + c.uniform(-0.06, 0.06)
+                for u0, u1 in ((mid - 0.24, cut - 0.003), (cut + 0.003, mid + 0.24)):
+                    laid(u0 + c.uniform(-.012, .012), v0, u1 + c.uniform(-.012, .012), v1, -0.02, 0.016 + c.uniform(-.004, .004))
+    if begun is None or begun > 2:                      # the walls begin with a block a hand higher than the rest
+        for q in (-1, 1):
+            laid(mid + q * 0.120, 0.655, mid + q * 0.212, 0.762, 0, 0.075 + 0.008 * q)
+    u, v = (mid + 0.58, 0.40) if wide == 2 else (0.60, 1.52)
+    x, y = at(u, v)
+    with item():                                        # his mat, the case for his pens, water, the measuring rod
+        box(x - 0.13, y - 0.09, 0.26, 0.18, 0.007, 'reedx', turn=-6, bevel=0.002)
+        box(x + 0.03, y - 0.05, 0.10, 0.024, 0.02, 'woodpale', z=0.007, turn=24, bevel=0.004)
+        jar(x - 0.19, y - 0.02, 0.8, 'pot')
+        u0, v0 = (mid + 0.30, 0.20) if wide == 2 else (0.22, 1.30)
+        (xa, ya), (xb, yb) = at(u0, v0), at(u0 + (0.02 if wide == 2 else 0.05), v0 + 0.44)
+        rod((xa, ya, 0.010), (xb, yb, 0.010), 0.0085, 'woodpale', n=6)
+        if wide == 2:                                   # two blocks were left over
+            for k, (u, v, turn) in enumerate(((mid - 0.55, 0.52, 14), (mid - 0.72, 0.46, -21))):
+                x, y = at(u, v)
+                cut_stone(x - 0.08, y - 0.055, 0.16, 0.11, 0.08, 'sandstone', turn)
+    with fragile():
+        for u, v in ((mid - 0.66, 0.66), (mid + 0.80, 0.70)) if wide == 2 else ((0.14, 1.62), (0.86, 1.14)):
+            grass(*at(u, v), 0.06, 0.06, 45, 'leafdry')
+    with working():
+        person(*at(mid, 0.34), 'count', out, wear='long', hair='wig', holds='staff')

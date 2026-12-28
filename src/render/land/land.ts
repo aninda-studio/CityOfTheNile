@@ -33,6 +33,7 @@ import { type Form, theForm } from './form';
 import { GroundStore } from './ground-store';
 import { PICTURE, SPAN } from './grounds';
 import { LAND_FRAGMENT, LAND_VERTEX } from './land-glsl';
+import { type Landing, STAIRS, theLandings } from './landings';
 import { BLOCK, LINE_SCALE, Lines } from './lines';
 import { chooseQuality, hopeless, middle, type Quality, qualityOn, stepsIn } from './pace';
 import { type Rect, Ring } from './ring';
@@ -149,6 +150,7 @@ export class PaintedLand implements Land {
     uHoed: { value: 0, type: 'f32' },
     uRockTint: { value: new Float32Array([1, 1, 1]), type: 'vec3<f32>' },
     uDrift: { value: 0, type: 'f32' },
+    uStairs: { value: new Float32Array(STAIRS * 4), type: 'vec4<f32>', size: STAIRS },
   });
   private readonly waterUniforms = new UniformGroup({
     uScreen: { value: new Float32Array(2), type: 'vec2<f32>' },
@@ -340,7 +342,10 @@ export class PaintedLand implements Land {
     seen.cropRev = map.cropRev;
     seen.day = s.day;
     this.landUniforms.uniforms.uBaked = bakedOf(dayOfYear(s.day));
-    if (built) lines.notice(map, s.buildings);
+    if (built) {
+      lines.notice(map, s.buildings);
+      this.readStairs(theLandings(map, s.buildings), fresh);
+    }
     cells.pack(map, this.tilesInView(), dayOfYear(s.day));
     if (cells.changed) textures.tiles.update();
     if (cells.soilChanged) textures.soil.update();
@@ -349,6 +354,33 @@ export class PaintedLand implements Land {
       this.repaintTiles(b.x0, b.y0, b.x1, b.y1);
     });
     if (newDay && (cells.changed || cells.soilChanged)) this.ring.renew(this.window, BANDS);
+  }
+
+  /** The steps of the river's gauges are no line of the map: the painter is told where each begins and ends. */
+  private readStairs(landings: readonly Landing[], fresh: boolean): void {
+    const all = this.landUniforms.uniforms.uStairs as Float32Array;
+    const before = all.slice();
+    all.fill(0);
+    landings
+      .filter((l) => l.stair)
+      .slice(0, STAIRS)
+      .forEach(({ way: [top, foot] }, k) => {
+        all.set([top.x, top.y, foot.x - top.x, foot.y - top.y], k * 4);
+      });
+    if (fresh) return;
+    for (let o = 0; o < all.length; o += 4) {
+      if ([0, 1, 2, 3].every((k) => all[o + k] === before[o + k])) continue;
+      for (const list of [before, all]) {
+        const [x, y, dx, dy] = list.subarray(o, o + 4);
+        if (dx !== 0 || dy !== 0)
+          this.repaintTiles(
+            Math.min(x, x + dx),
+            Math.min(y, y + dy),
+            Math.max(x, x + dx),
+            Math.max(y, y + dy),
+          );
+      }
+    }
   }
 
   private tilesInView(): Block {
