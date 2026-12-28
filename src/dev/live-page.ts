@@ -67,6 +67,7 @@ function figureOf(what: BodyRef, act: ActRef, coat: number): Figure {
     colours: worn ? [...worn.colours] : [...PLAIN[bearer.set]],
     pied: worn ? worn.pied : 0,
     seed: coat,
+    mirrored: false,
     sunk: 0,
     who: 1,
   };

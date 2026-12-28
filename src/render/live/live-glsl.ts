@@ -263,7 +263,7 @@ layout(location = 3) in vec4 iAt;       // place of the feet, size
 layout(location = 4) in vec4 iTurn;     // heading, pitch, roll; whether it is in the water
 layout(location = 5) in vec4 iNow;      // two rows of the poses, the way between them; how much of the act before is left
 layout(location = 6) in vec4 iWas;      // the same for the act before; its own number from 0 to 1
-layout(location = 7) in uvec4 iColours; // four colours; with them pied, length, how near the ground, nothing
+layout(location = 7) in uvec4 iColours; // four colours; with them pied, length, how near the ground, whether mirrored
 uniform sampler2D uPoses;
 uniform float uReach;
 uniform vec4 uWind;                     // where to, how strong, the clock in seconds
@@ -307,6 +307,9 @@ vec3 stand(vec3 p) {
   return vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
 }
 
+// Whether it is the mirror image of its model: left and right change places, and its triangles turn the other way.
+bool mirrored() { return (iColours.w >> 24) > 127u; }
+
 // The point of this vertex on the map, and its normal.
 void place(out vec3 at, out vec3 normal) {
   vec3 rest = aPlace.xyz * uReach;
@@ -320,6 +323,10 @@ void place(out vec3 at, out vec3 normal) {
     pose(int(aBones.y), shift, turning);
     at = mix(turn(turning, rest) + shift, at, first);
     normal = mix(turn(turning, aNormal.xyz), normal, first);
+  }
+  if (mirrored()) {
+    at.y = -at.y;
+    normal.y = -normal.y;
   }
   at = stand(at * iAt.w) + iAt.xyz;
   normal = stand(normal);
@@ -361,7 +368,7 @@ out vec3 vColour;
 out vec3 vMore;              // shade in the folds, height above the water, how much is under the sun
 flat out vec3 vSecond;
 flat out vec4 vCoat;         // pied threshold, its number, size of the patches, whether it is in the water
-out vec2 vPart;              // whether it is the coat; how much it is a belly
+out vec3 vPart;              // whether it is the coat; how much it is a belly; whether it is mirrored
 
 vec3 toLight(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
 vec3 colourOf(uint c) { return toLight(vec3(c & 255u, (c >> 8) & 255u, (c >> 16) & 255u) / 255.); }
@@ -385,7 +392,7 @@ void main() {
   uint part = aBones.w;
   vColour = part < 4u ? colourOf(iColours[part]) : toLight(texelFetch(uPalette, ivec2(int(part), 0), 0).rgb);
   vSecond = colourOf(iColours.y);
-  vPart = vec2(part == 0u ? uCoats : 0., smoothstep(.2, -.85, aNormal.z));
+  vPart = vec3(part == 0u ? uCoats : 0., smoothstep(.2, -.85, aNormal.z), mirrored() ? 1. : 0.);
   // The noise of the coat lies about a half with a spread of 0.17: the threshold leaves the share that is asked for.
   float pied = byteOf(iColours.x);
   float threshold = pied <= 0. ? 9. : .5 - .17 * (pow(pied, .135) - pow(1. - min(pied, .999), .135)) / .1975;
@@ -401,7 +408,7 @@ in vec3 vColour;
 in vec3 vMore;
 flat in vec3 vSecond;
 flat in vec4 vCoat;
-in vec2 vPart;
+in vec3 vPart;
 uniform sampler2D uCloud;
 uniform bool uOutside;
 uniform float uCoats;
@@ -446,7 +453,8 @@ float patched(vec3 p) {
 void main() {
   vec3 n = normalize(vNormal);
   // A cloth, an ear or a sail seen from behind. The normal is asked too: a stray triangle must not turn dark.
-  if (gl_FrontFacing != uOutside && dot(n, EYE) < 0.) n = -n;
+  bool behind = (gl_FrontFacing == uOutside) == (vPart.z > .5);
+  if (behind && dot(n, EYE) < 0.) n = -n;
   float open = clamp(vMore.x, 0., 1.);
   float high = vMore.y;
   float sunny = vMore.z;
@@ -456,10 +464,11 @@ void main() {
     base = mix(base, vSecond, patched(vRest));
     base = mix(base, base * 1.3 + .035, vPart.y * .6);
   }
-  // Hair lies unevenly, cloth creases, skin is not paint.
+  // Hair lies unevenly, cloth creases, skin is not paint. On a pale coat the same shades would look like the folds of a quilt.
   vec2 fine = vec2(vRest.x + vRest.y * .6, vRest.z + vRest.y * .8);
   float grain = texture(uCloud, fine * 2.1 + vCoat.y).a + texture(uCloud, fine * 6.3 - vCoat.y).r - 1.;
-  base *= 1. + grain * mix(.16, .42, uCoats * vPart.x);
+  float rough = mix(.42, .14, smoothstep(.12, .5, dot(base, vec3(.3, .6, .1))));
+  base *= 1. + grain * mix(.16, rough, uCoats * vPart.x);
   float wet = vCoat.w > .5 ? smoothstep(.035, .0, high) : 0.;
   base *= 1. - .38 * wet;
 

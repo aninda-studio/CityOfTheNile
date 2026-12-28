@@ -12,7 +12,7 @@ import type { ActRef, BodyRef, Figure, Trace, Weather } from '../../life/types';
 import { LifeClock, type Place } from './clock';
 import { QUAD, StandingDepth, Surface, southOnSheet, southWithoutSheet } from './depth';
 import { BrokenFile, LiveFiles, POINT_BYTES, POSE_WIDTH, paletteOf, readFile } from './files';
-import { Models, readList } from './list';
+import { LIVE_LIST, Models, readList } from './list';
 import { momentOf, Packing, ROW, scatter } from './pack';
 import { ENOUGH, Measure, SLOW_MS, STEPS, smaller } from './quality';
 import { TRACE_ROW, TraceRows } from './traces';
@@ -166,6 +166,7 @@ const figure = (more: Partial<Figure> = {}): Figure => ({
   colours: [0x010203, 0, 0, 0],
   pied: 0,
   seed: 1,
+  mirrored: false,
   sunk: 0,
   who: 1,
   ...more,
@@ -229,18 +230,48 @@ describe('figures packed for the chip', () => {
     expect([3, 4].map((row) => p.floats[row * ROW])).toEqual([3, 6]);
   });
 
-  it('take the plainer body below forty pixels to the tile, by their own size', () => {
+  it('take the plainer body below forty pixels to the tile, if they are less than fourteen long there', () => {
     const p = packing();
-    p.fill([figure(), figure({ size: 0.5 })], 2, 64);
+    // The ox is half a tile long, and one of two fifths the size as large as a kid.
+    p.fill([figure(), figure({ size: 0.4 })], 2, 64);
     expect(runsOf(p)).toEqual([
       [0, 6, 0, 1],
       [6, 3, 1, 1],
     ]);
-    p.fill([figure()], 1, 39);
-    expect(runsOf(p)).toEqual([[6, 3, 0, 1]]);
+    for (const [px, part] of [
+      [39, [0, 6]],
+      [28, [0, 6]],
+      [27, [6, 3]],
+    ] as const) {
+      p.fill([figure()], 1, px);
+      expect(runsOf(p), `${px} pixels to the tile`).toEqual([[...part, 0, 1]]);
+    }
     // Shadows are content with the plainer one.
     p.fill([figure()], 1, 64);
     expect(p.runs[0]?.shadow).toEqual({ first: 6, count: 3 });
+  });
+
+  it('show the large beasts with their legs at the distance at which the game opens on a desktop screen', () => {
+    const models = new Models(LIVE_LIST);
+    const p = new Packing(models, () => true);
+    const drawnFull = (name: string) => {
+      const body = new Ids(LIVE_LIST, {}).all.find((b) => b.set === 'beasts' && b.name === name) as BodyRef;
+      const act = body.acts.stand as ActRef;
+      p.fill([figure({ body, act, from: act })], 1, 32);
+      expect(models.of(body)?.far, name).not.toEqual(models.of(body)?.near);
+      return p.runs[0]?.part.first === models.of(body)?.near.first;
+    };
+    for (const name of ['ox', 'cow', 'aurochs', 'hippo', 'crocodile'])
+      expect(drawnFull(name), name).toBe(true);
+    for (const name of ['donkey', 'sheep', 'dog', 'goose']) expect(drawnFull(name), name).toBe(false);
+  });
+
+  it('tell the chip who is a mirror image, and whatever such a one bears is turned with it', () => {
+    const p = packing();
+    p.fill([figure({ load: BASKET, mirrored: true }), figure({ load: BASKET })], 2, 64);
+    const words = new Uint32Array(p.floats.buffer);
+    // Two oxen, then their two baskets.
+    expect([0, 1, 2, 3].map((row) => (words[row * ROW + 19] as number) >>> 24)).toEqual([255, 0, 255, 0]);
   });
 
   it('leave out what is too small to be seen, what has no file, and what has no place', () => {

@@ -13,7 +13,13 @@ export const ROW_BYTES = ROW * 4;
 
 /** Below so many device pixels to the tile the plainer bodies are drawn ... */
 export const FAR_PX = 40;
-/** ... and shadows take the finer ones only from here on. */
+/**
+ * ... but not for whoever is still so many pixels long there. On a desktop screen a tile is 32 of them at the
+ * distance at which the game opens: a cow is 15 long, and in its plain body it was a wedge without legs. Donkeys and
+ * everybody smaller stay plain.
+ */
+export const LARGE_PX = 14;
+/** Shadows take the finer ones only from here on. */
 export const SHADOW_NEAR_PX = 110;
 /** What is smaller than this on the screen is not drawn at all, in device pixels. */
 export const LEAST_PX = 1.6;
@@ -121,7 +127,7 @@ export class Packing {
     const px = tilePx * f.size;
     if (model.longest * px < LEAST_PX) return;
     this.figures++;
-    const far = px < FAR_PX;
+    const far = px < FAR_PX && model.longest * px < LARGE_PX;
     this.put(f, f.body, model, far);
     this.bear(f, f.load, px, far);
     this.bear(f, f.tool, px, far);
@@ -223,7 +229,7 @@ export class Packing {
     // Patches are as large as the beast asks: the chip has to know its length, in shares of two tiles.
     words[o + 17] = packed(second, Math.max(1, byte(model.length / 2)));
     words[o + 18] = packed(third, byte(1 - (f.z - 0.05) / 0.25));
-    words[o + 19] = packed(fourth, 0);
+    words[o + 19] = packed(fourth, f.mirrored ? 255 : 0);
   }
 }
 

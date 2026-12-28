@@ -76,6 +76,8 @@ export interface Figure {
   /** How much of the coat is patched with the second colour (0 to 1), and which patches these are. */
   pied: number;
   seed: number;
+  /** The mirror image of its model: it lies on the other hip, and lays its head to the other flank. */
+  mirrored: boolean;
   /** How deep it stands or lies in water, in tiles: what is below the surface is dimly seen, or not at all. */
   sunk: number;
   /** For a tap and for the card. 0 when it is nobody in particular. */

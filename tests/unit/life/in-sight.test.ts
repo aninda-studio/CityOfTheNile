@@ -47,6 +47,21 @@ describe('who is seen in a full town', () => {
     expect(seen.beasts).toBeGreaterThan(mostBeasts * 0.8);
   });
 
+  it('is every second beast the mirror image of its model, but nobody else', () => {
+    drawn(life, t, 'all');
+    const share = (of: string) => {
+      const some = life.figures.slice(0, life.count).filter((f) => f.body.set === of);
+      expect(some.length, of).toBeGreaterThan(5);
+      return some.filter((f) => f.mirrored).length / some.length;
+    };
+    // Two hundred throws of a coin.
+    expect(share('beasts')).toBeGreaterThan(0.38);
+    expect(share('beasts')).toBeLessThan(0.62);
+    // Tools are made for the right hand, and what lies on the ground was never thrown for.
+    expect(share('people')).toBe(0);
+    for (const f of life.figures.slice(0, life.count)) if (!f.who) expect(f.mirrored).toBe(false);
+  });
+
   it('leaves out the same ones first, however many there may be', () => {
     const all = drawn(life, t, 'all').who;
     const fewer = drawn(life, t, 'fewer').who;

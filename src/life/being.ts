@@ -80,6 +80,8 @@ export class Being {
   horns: BodyRef | null = null;
   colours: [number, number, number, number] = [0x8a6a4c, 0x1c1712, 0xe4dcc8, 0xc8bfa8];
   pied = 0;
+  /** Every second beast is the mirror image of its model, or a whole herd would lie on the same hip. */
+  readonly mirrored: boolean;
   /** Which coat it wears, with the name of its body before it: `dove laughing`, `falcon kestrel`. */
   coat = '';
   /** The step in which its voice was heard last: one call for each. */
@@ -194,6 +196,7 @@ export class Being {
     this.pace = kind.pace * (1 + lean(seed, 4) * 0.12);
     this.rank = scatter(seed, 5);
     this.look = lookOf(kind, company.town.age, scatter(seed, 10));
+    this.mirrored = kind.set === 'beasts' && scatter(seed, 22) < 0.5;
     this.clock = company.clock;
   }
 
