@@ -84,9 +84,10 @@ function growBeds(map: MapState): Reed[] {
   const { w, h, terrain } = map;
   const edge = new WaterEdge(map);
   const stays = staysWet(map);
-  const all: Reed[] = [];
-  for (let j = 0; j * SOUTH < h; j++) {
-    for (let i = 0; i * EAST < w; i++) {
+  const [columns, rows] = [Math.ceil(w / EAST), Math.ceil(h / SOUTH)];
+  const places: (Reed | undefined)[] = new Array(columns * rows);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < columns; i++) {
       const x = (i + 0.5 + (scatter(i, j, Throw.x) - 0.5) * LOOSE) * EAST;
       const y = (j + 0.5 + (scatter(i, j, Throw.y) - 0.5) * LOOSE) * SOUTH;
       if (x >= w || y >= h) continue;
@@ -99,17 +100,25 @@ function growBeds(map: MapState): Reed[] {
       if (!name) continue;
       const [least, most] = SIZES[name];
       const size = least + (most - least) * scatter(i, j, Throw.size);
-      all.push({
-        name,
-        x,
-        y,
-        size,
-        look: scatter(i, j, Throw.look),
-        own: scatter(i, j, Throw.own),
-        stays: keeps,
-      });
+      const [look, own] = [scatter(i, j, Throw.look), scatter(i, j, Throw.own)];
+      places[j * columns + i] = { name, x, y, size, look, own, stays: keeps };
     }
   }
+  const isTall = (i: number, j: number): boolean => {
+    const there = i >= 0 && i < columns ? places[j * columns + i] : undefined;
+    return there !== undefined && there.name !== LOTUS;
+  };
+  /** One clump all by itself is no bed. */
+  const hasCompany = (i: number, j: number): boolean => {
+    for (let dj = -1; dj <= 1; dj++)
+      for (let di = -1; di <= 1; di++) if ((di !== 0 || dj !== 0) && isTall(i + di, j + dj)) return true;
+    return false;
+  };
+  const all: Reed[] = [];
+  places.forEach((r, k) => {
+    const i = k % columns;
+    if (r && (r.name === LOTUS || hasCompany(i, (k - i) / columns))) all.push(r);
+  });
   return all;
 }
 

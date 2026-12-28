@@ -4,8 +4,9 @@
 // beside it, swaying about that foot in the wind; plants only near to and where nothing has been sown or flooded.
 import { Texture } from 'pixi.js';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { QC } from '../../../src/core/constants';
 import { createMap } from '../../../src/core/map';
-import { Crop, type GameState, Terrain } from '../../../src/core/types';
+import { Crop, type GameState, type MapState, Terrain } from '../../../src/core/types';
 import { mildWeather } from '../../../src/life/weather';
 import { makeViewport } from '../../../src/render/camera';
 import { StandingDepth, Surface } from '../../../src/render/live/depth';
@@ -22,6 +23,16 @@ const map = createMap(W, W);
 // A river along the west side, and land that lies no higher than its bed: water stands on it as high as the river.
 for (let y = 0; y < W; y++) map.terrain[y * W] = Terrain.Water;
 map.elev.fill(0);
+
+/** The same river with an arm in row 8: its bed lies at 8 cubits, and the land on both sides at 14. */
+const arm = createMap(W, W);
+arm.terrain.fill(Terrain.Soil);
+arm.elev.fill(14 * QC);
+for (let y = 0; y < W; y++) arm.terrain[y * W] = Terrain.Water;
+for (let x = 1; x < 12; x++) {
+  arm.terrain[8 * W + x] = Terrain.Marsh;
+  arm.elev[8 * W + x] = 8 * QC;
+}
 
 const DRAWING: Drawing = {
   w: 1,
@@ -108,10 +119,21 @@ function stage() {
   return { parts, asked, arrive, lose, late, layer: new GrowthLayer(parts as unknown as GrowthParts) };
 }
 
-function frame(more: { zoom?: number; timeMs?: number; still?: boolean; left?: number } = {}): Frame {
+interface Shown {
+  zoom?: number;
+  timeMs?: number;
+  still?: boolean;
+  left?: number;
+  map?: MapState;
+  level?: number;
+  day?: number;
+}
+
+function frame(more: Shown = {}): Frame {
+  // Two cubits of water where there is any: six steps.
+  const s = { map: more.map ?? map, buildings: [], day: more.day ?? 0, flood: { level: more.level ?? 2 } };
   return {
-    // Two cubits of water where there is any: six steps.
-    s: { map, buildings: [], day: 0, flood: { level: 2 } } as unknown as GameState,
+    s: s as unknown as GameState,
     ctx: {} as Frame['ctx'],
     o: { reducedMotion: more.still ?? false, timeMs: more.timeMs ?? 0 } as Frame['o'],
     vp: makeViewport(800, 800, 1),
@@ -252,6 +274,74 @@ describe('a standing plant', () => {
     map.water[8 * W + 6] = 1;
     expect(show(t, thing('plant-grass')).sprite).toBeUndefined();
     expect(labelOf(show(t, thing('plant-papyrus')).sprite)).toBe('plant-papyrus');
+  });
+});
+
+describe('a clump of reeds', () => {
+  const NAMES = ['plant-reed', 'plant-papyrus', 'plant-lotus'];
+  const arrived = () => {
+    const t = stage();
+    t.arrive(...NAMES, ...NAMES.map((name) => `${name}-low`));
+    return t;
+  };
+  /** What is shown of a plant in the arm on a day of the year, with the river at so many cubits. */
+  const seen = (
+    t: ReturnType<typeof stage>,
+    name: string,
+    stays: number | undefined,
+    day: number,
+    level = 3,
+  ) =>
+    labelOf(
+      show(t, thing(name, stays === undefined ? {} : { stays }), frame({ map: arm, day, level })).sprite,
+    );
+
+  it('goes under as deep as the river stands over the bed of the swamp, reeds and papyrus alike', () => {
+    for (const name of ['plant-reed', 'plant-papyrus']) {
+      const t = arrived();
+      expect(seen(t, name, 255, 100)).toBe(name);
+      expect(seen(t, name, 255, 100, 8)).toBe(name);
+      // It would be seen if only the strip at their foot were taken away: they wait for the sheet of their heights.
+      expect(t.asked).not.toContain(`${name}-front.webp?v=1`);
+      expect(seen(t, name, 255, 100, 10)).toBe(name);
+      expect(t.asked).toContain(`${name}-front.webp?v=1`);
+      t.arrive(`${name}-front`);
+      // Two cubits are 23 hundredths of a tile, six steps of four; and never deeper than the pictures go.
+      expect(seen(t, name, 255, 100, 10)).toBe(`wet ${name}.webp?v=1 in 6`);
+      expect(seen(t, name, 255, 100, 11)).toBe(`wet ${name}.webp?v=1 in 9`);
+      expect(seen(t, name, 255, 100, 17)).toBe(`wet ${name}.webp?v=1 in 11`);
+      const small = thing(name, { stays: 255, size: 0.75 });
+      expect(labelOf(show(t, small, frame({ map: arm, day: 100, level: 10 })).sprite)).toBe(
+        `wet ${name}.webp?v=1 in 8`,
+      );
+    }
+  });
+
+  it('is not drowned as a lily, which rises with the water, nor on the bank of a ditch', () => {
+    const t = arrived();
+    expect(seen(t, 'plant-lotus', 255, 100, 12)).toBe('plant-lotus');
+    expect(seen(t, 'plant-reed', undefined, 100, 12)).toBe('plant-reed');
+    expect(t.asked.filter((address) => address.includes('-front'))).toEqual([]);
+  });
+
+  it('turns to straw where the water has gone, half so in winter where it stays, and green with the flood', () => {
+    const t = arrived();
+    const straw = (much: number, deep = 0) => `wet plant-reed.webp?v=1 straw ${much} in ${deep}`;
+    expect(seen(t, 'plant-reed', 1, 130)).toBe('plant-reed');
+    expect(seen(t, 'plant-reed', 1, 260)).toBe(straw(2));
+    expect(seen(t, 'plant-reed', 255, 220)).toBe(straw(1));
+    expect(seen(t, 'plant-reed', 255, 320)).toBe('plant-reed');
+    // The first water of the new flood finds them yellow still; they go under as they are.
+    t.arrive('plant-reed-front');
+    expect(seen(t, 'plant-reed', 1, 41, 10)).toBe(straw(2, 6));
+    expect(seen(t, 'plant-reed', 1, 90, 10)).toBe('wet plant-reed.webp?v=1 in 6');
+    // Papyrus and lilies stand only where the water stays, and the reeds of a ditch are watered.
+    for (const [name, stays] of [
+      ['plant-papyrus', 255],
+      ['plant-lotus', 255],
+      ['plant-reed', undefined],
+    ] as const)
+      expect(seen(t, name, stays, 220), name).toBe(name);
   });
 });
 

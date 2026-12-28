@@ -9,11 +9,13 @@ import { newGame } from '../../../src/core';
 import { createMap } from '../../../src/core/map';
 import { Crop, Feature, type MapState, Terrain } from '../../../src/core/types';
 import type { Drawing, PictureList } from '../../../src/render/pictures';
+import { type Reed, reedbedsOf } from '../../../src/render/reedbeds';
 import {
   fabricOf,
   growScenery,
   isWild,
   looksOf,
+  type Scenery,
   SceneryList,
   siteAt,
   TREES,
@@ -180,37 +182,79 @@ describe('standing plants', () => {
   const map = valley();
   const terrainOf = (g: { x: number; y: number }): number => map.terrain[at(map, g.x, g.y)] as number;
 
+  /** The middle of the ground on which a clump of reeds stands: a little north of its foot. */
+  const groundOf = (g: Scenery): [number, number] => [g.x + 0.5 + g.dx, g.y + 0.88 + g.dy - 0.22 * g.size];
+  const isTall = (g: Scenery): boolean => g.name === 'plant-papyrus' || g.name === 'plant-reed';
+
   it('keeps papyrus, reed and lotus in the swamp, never on the open bank of the river', () => {
     const wet = plantsOf(map, 5).filter((g) => /papyrus|reed|lotus/.test(g.name));
-    expect(wet.length).toBeGreaterThan(20);
-    for (const g of wet) expect(terrainOf(g)).toBe(Terrain.Marsh);
+    expect(wet.length).toBeGreaterThan(60);
+    // Those of the swamps stand where reedbeds.ts has them, each on its own foot; and there are no others here.
+    const beds = reedbedsOf(map);
+    expect(wet.map((g) => g.name)).toEqual(beds.map((r) => r.name));
+    wet.forEach((g, k) => {
+      const r = beds[k] as Reed;
+      expect([g.stays, g.size, g.own]).toEqual([r.stays, r.size, r.own]);
+      const [x, y] = groundOf(g);
+      expect(x).toBeCloseTo(r.x, 9);
+      expect(y).toBeCloseTo(r.y, 9);
+      // The line round the swamp strays a little from its tiles; the river is twenty tiles away.
+      expect(x).toBeGreaterThan(27);
+      expect(x).toBeLessThan(33);
+      expect([Terrain.Marsh, Terrain.Soil, Terrain.Sand]).toContain(terrainOf(g));
+    });
   });
 
   it('fills the swamp with closed stands of reeds and papyrus, and leaves open water between them', () => {
     const swamp = createMap(60, 60);
     swamp.terrain.fill(Terrain.Marsh);
+    for (let y = 0; y < 60; y++) swamp.terrain[at(swamp, 0, y)] = Terrain.Sand;
     swamp.rev++;
-    const inIt = plantsOf(swamp, 5);
-    const share = (name: string): number => inIt.filter((g) => g.name === name).length / (60 * 60);
-    expect(share('plant-papyrus') + share('plant-reed')).toBeGreaterThan(0.5);
-    expect(share('plant-papyrus') + share('plant-reed')).toBeLessThan(0.8);
-    expect(share('plant-papyrus')).toBeGreaterThan(share('plant-reed'));
-    // In a narrow strip, which is all edge, the reeds stand foremost.
-    const strip = plantsOf(map, 5).filter(
-      (g) => terrainOf(g) === Terrain.Marsh && (g.x === 28 || g.x === 31),
-    );
-    const reeds = strip.filter((g) => g.name === 'plant-reed').length;
-    expect(reeds).toBeGreaterThan(strip.filter((g) => g.name === 'plant-papyrus').length * 0.8);
+    const all = plantsOf(swamp, 5);
+    const stands = all.filter(isTall);
+    const covered = new Set(stands.map((g) => groundOf(g).map(Math.floor).join())).size / (60 * 59);
+    expect(covered).toBeGreaterThan(0.45);
+    expect(covered).toBeLessThan(0.8);
+    // Where they stand they stand closed: more than two clumps to a tile.
+    expect(stands.length / (60 * 59) / covered).toBeGreaterThan(2);
+    // Papyrus and lilies want water that stays: they are found at the foot of the desert, in every third clump and more.
+    const foot = all.filter((g) => g.x < 5);
+    const share = (name: string): number => foot.filter((g) => g.name === name).length / foot.length;
+    expect(share('plant-papyrus')).toBeGreaterThan(0.25);
+    expect(share('plant-papyrus')).toBeLessThan(0.5);
+    expect(share('plant-lotus')).toBeGreaterThan(0.04);
+    expect(new Set(all.filter((g) => g.x > 7).map((g) => g.name))).toEqual(new Set(['plant-reed']));
+  });
+
+  it('leaves room for whatever is built, dug or planned in a swamp', () => {
+    const built = valley();
+    built.bld[at(built, 29, 20)] = 1;
+    built.plan[at(built, 30, 30)] = 1;
+    for (let x = 28; x < 32; x++) built.feature[at(built, x, 40)] = Feature.Road;
+    const grown = plantsOf(built, 5).filter((g) => g.stays !== undefined);
+    const before = plantsOf(map, 5).filter((g) => g.stays !== undefined);
+    expect(grown.length).toBeLessThan(before.length);
+    const taken = (x: number, y: number): boolean => {
+      const i = at(built, Math.floor(x), Math.floor(y));
+      return (built.bld[i] as number) + (built.plan[i] as number) + (built.feature[i] as number) > 0;
+    };
+    for (const g of before) {
+      const [x, y] = groundOf(g);
+      const near = [-0.35, 0.35].some((dx) => [-0.35, 0.35].some((dy) => taken(x + dx, y + dy)));
+      const left = grown.some((o) => o.x === g.x && o.y === g.y && o.dx === g.dx && o.dy === g.dy);
+      expect(left, `${g.name} at ${x}, ${y}`).toBe(!near);
+    }
   });
 
   it('lets reeds grow along a canal too', () => {
     const dug = valley();
     for (let y = 2; y < 58; y++) dug.feature[at(dug, 18, y)] = Feature.Canal;
-    const reeds = plantsOf(dug, 5).filter(
-      (g) => g.name === 'plant-reed' && dug.terrain[at(dug, g.x, g.y)] === Terrain.Soil,
-    );
+    const reeds = plantsOf(dug, 5).filter((g) => g.name === 'plant-reed' && g.stays === undefined);
     expect(reeds.length).toBeGreaterThan(0);
-    for (const g of reeds) expect(Math.abs(g.x - 18)).toBe(1);
+    for (const g of reeds) {
+      expect(Math.abs(g.x - 18)).toBe(1);
+      expect(terrainOf(g)).toBe(Terrain.Soil);
+    }
   });
 
   it('thins out the desert from the first ages to the last', () => {
