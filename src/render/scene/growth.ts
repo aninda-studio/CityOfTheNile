@@ -105,9 +105,9 @@ export class GrowthLayer {
 
   /** Whether plants are too small to be shown at this zoom, or something has been sown or flooded where this one stands. */
   private hides(g: Scenery, f: Frame): boolean {
-    if (g.kind !== 'plant') return false;
     const { map } = f.s;
     const i = g.y * map.w + g.x;
+    if (g.kind !== 'plant') return g.wild === true && !isWild(map, i);
     if (this.plants === 0 || !isWild(map, i)) return true;
     // Reeds and papyrus live in the water; grass and scrub go under in the flood.
     return map.water[i] === 1 && !WATERSIDE.has(g.name);

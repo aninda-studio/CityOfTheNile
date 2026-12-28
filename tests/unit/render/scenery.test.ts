@@ -9,6 +9,7 @@ import { newGame } from '../../../src/core';
 import { createMap } from '../../../src/core/map';
 import { makeBuilding } from '../../../src/core/state';
 import { type BuildingId, Crop, Feature, type MapState, Terrain } from '../../../src/core/types';
+import { theLandings } from '../../../src/render/land/landings';
 import type { Drawing, PictureList } from '../../../src/render/pictures';
 import { type Reed, reedbedsOf } from '../../../src/render/reedbeds';
 import {
@@ -23,7 +24,7 @@ import {
 } from '../../../src/render/scenery';
 import { openTown } from '../life/towns';
 
-const KINDS = [...TREES.map((t) => t.name), 'tree-palmgroup', 'tree-persea'];
+const KINDS = [...TREES.map((t) => t.name), 'tree-palmgroup', 'tree-persea', 'tree-hillock'];
 const PLANTS = ['papyrus', 'reed', 'lotus', 'grass', 'scrub', 'stones'].map((p) => `plant-${p}`);
 
 /** As if every kind had been photographed with three looks. */
@@ -118,6 +119,22 @@ describe('trees', () => {
     expect(found('tree-tamarisk').has('plain')).toBe(false);
     expect(found('tree-willow').has('sand')).toBe(false);
     expect(found('tree-sycamore').has('sand')).toBe(false);
+  });
+
+  it('stands a tamarisk on the hillock of sand that it has caught, on most of the bare sand and nowhere else', () => {
+    const map = wood();
+    for (const age of [1, 5, 8]) {
+      const onSand = (name: string): number[] =>
+        treesOf(map, age)
+          .filter((g) => g.name === name)
+          .map((g) => map.terrain[at(map, g.x, g.y)] as number);
+      const [hillocks, bushes] = [onSand('tree-hillock'), onSand('tree-tamarisk')];
+      expect(new Set(hillocks)).toEqual(new Set([Terrain.Sand]));
+      const level = bushes.filter((t) => t === Terrain.Sand).length;
+      expect(hillocks.length / (hillocks.length + level)).toBeGreaterThan(0.55);
+      expect(hillocks.length / (hillocks.length + level)).toBeLessThan(0.85);
+      expect(bushes.length, 'level ones on the bank and by the swamp too').toBeGreaterThan(level);
+    }
   });
 
   it('has doum palms only where and when their fruits were found, and few of them', () => {
@@ -342,6 +359,41 @@ describe('the list', () => {
     expect(wallsBetween('market', 'scribes', false)).toEqual([]);
     expect(wallsBetween('scribes', 'market', true)).toEqual([]);
     expect(wallsBetween('market', 'physician', true)).toEqual([]);
+  });
+
+  it('has wild trees along the banks of every town, of the kinds of its age, and none in the way to the water', () => {
+    for (const [name, age] of [
+      ['m1', 1],
+      ['m5', 5],
+      ['m8', 8],
+    ] as const) {
+      const { state, ctx } = openTown(name);
+      const { map } = state;
+      const trees = fabricOf(state, ctx).filter((p) => p.of === 0);
+      expect(trees.length, name).toBeGreaterThan(20);
+      const ways = theLandings(map, state.buildings).flatMap((l) => l.way);
+      expect(ways.length).toBeGreaterThan(10);
+      for (const { name: kind, x, y } of trees) {
+        const here = `${name}: ${kind} at ${x},${y}`;
+        const i = at(map, x, y);
+        expect([map.terrain[i], map.feature[i], map.crop[i], map.bld[i]], here).toEqual([
+          Terrain.Soil,
+          Feature.None,
+          Crop.None,
+          0,
+        ]);
+        expect(kind, here).not.toBe('tree-hillock');
+        if (age === 1) expect(kind, here).not.toMatch(/palm|dom/);
+        const near = ways.filter((p) => Math.hypot(p.x - x - 0.5, p.y - y - 0.88) < 0.5);
+        expect(near, here).toEqual([]);
+      }
+      // The scene knows them from the trees of a grove, because they make room for a field.
+      const shown = growScenery(LIST, map, age, trees);
+      expect(shown.filter((g) => g.wild).map((g) => [g.name, g.x, g.y])).toEqual(
+        trees.map((p) => [p.name, p.x, p.y]),
+      );
+      expect(shown.some((g) => g.kind === 'tree' && !g.wild)).toBe(true);
+    }
   });
 
   it('gives the scene and the living town the same yards, and looks at them again as the days go by', () => {

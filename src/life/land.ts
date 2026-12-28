@@ -139,7 +139,10 @@ export class Land {
   private edge: WaterEdge | null = null;
   private shown = 0;
 
-  /** Shuts tiles besides those of the map (1 for shut), or none. Give a new list whenever they change; the next look sees it. */
+  /**
+   * What stands on tiles besides that of which the map knows: 1 for shut, 2 for a tree. Give a new list whenever it
+   * changes; the next look sees it.
+   */
   close(tiles: Uint8Array | null): void {
     this.shut = tiles;
   }
@@ -290,6 +293,7 @@ export class Land {
       if (stage === CropStage.Ripe) return G.Ripe;
       if (stage === CropStage.Stubble) return G.Stubble;
     }
+    if (this.shut?.[i] === 2) return G.Trees;
     if (map.terrain[i] === Terrain.Water) return G.Shelf;
     if (map.terrain[i] === Terrain.Marsh) return this.leftOf[this.stays[i]] < PARCHED ? G.Parched : G.Marsh;
     if (map.terrain[i] === Terrain.Rock) return G.Rock;

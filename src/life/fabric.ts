@@ -10,6 +10,8 @@
 // where no door is blocked, and where nobody's way is cut: a tile may be filled only if its open
 // neighbours still reach one another round it, so that whatever could be walked to before can still be
 // walked to after. The same state gives the same fabric every time.
+//
+// What is left of the river's bank has the trees that stood there before the town did.
 import { QC } from '../core/constants';
 import { floodSills } from '../core/flood';
 import {
@@ -23,7 +25,7 @@ import {
   type SimContext,
   Terrain,
 } from '../core/types';
-import { scatter } from './scatter';
+import { drawn, scatter } from './scatter';
 
 /** One thing that stands on the free ground. */
 export interface Piece {
@@ -35,7 +37,7 @@ export interface Piece {
   y: number;
   w: number;
   h: number;
-  /** Id of the building it belongs to. */
+  /** Id of the building it belongs to; 0 for a tree that nobody planted. */
   of: number;
   /** Nobody walks through it. */
   closed: boolean;
@@ -52,6 +54,10 @@ export interface FabricSources {
    * middle of one of its tiles from the side on which (dx, dy) lies. More than a tile where nothing stands.
    */
   gap(b: Building, x: number, y: number, dx: number, dy: number): number;
+  /** The kind of tree that grows wild on a tile, by the name of its drawing; without this there are none. */
+  tree?(x: number, y: number): string;
+  /** Whether people go down to the water there, or just behind it: a tree would stand in their way or hide them. */
+  trodden?(x: number, y: number): boolean;
 }
 
 /** Before this the houses are of posts, reeds and clay, and so is what stands round them (missions 1 and 2). */
@@ -65,6 +71,22 @@ const FULL_AFTER = 700;
 const MARGIN = 0.4;
 /** A yard wall reaches a building's wall that stands at most so far inside its plot, in tiles (models/fabric.py). */
 const TOUCHES = 0.14;
+
+/**
+ * The trees on top of the river's bank: "a dark band" seen from afar, with fields or bare mud up to the lip between
+ * (land-plants.md). So many rows of the map on one bank are alike, and of such stretches these shares have a tree in
+ * so many of their rows; before the villages cleared it the band was closer. The numbers are [guess].
+ */
+const STRETCH = 9;
+const BANDS: readonly { share: number; trees: number; before: number }[] = [
+  { share: 0.28, trees: 0.06, before: 0.38 },
+  { share: 0.28, trees: 0.32, before: 0.64 },
+  { share: 0.44, trees: 0.6, before: 0.88 },
+];
+/** The share of them that stand on the first tile from the water; the others stand on the second. */
+const ON_THE_LIP = 0.62;
+/** "Grass and thorn scrub with single trees on the flats", before it was all fields: a tree on one tile in so many. [guess] */
+const ON_THE_PLAIN = 1 / 150;
 
 type Side = 'n' | 's' | 'w' | 'e' | 'c' | 'o';
 /** Footprints by the ending of a model's name: `fab-wallDown`, `fab-wallSmall`; the plain name is the largest. */
@@ -289,6 +311,8 @@ const KEPT = 2;
 const WALK = 4;
 /** Something of the fabric stands or lies on it. */
 const TAKEN = 8;
+/** Bare black land, wet or dry, by the river or not: a tree has room there. */
+const OPEN = 16;
 
 class Grower {
   readonly pieces: Piece[] = [];
@@ -326,8 +350,9 @@ class Grower {
         const bare = feature === Feature.None && map.plan[i] === Feature.None && !field;
         const ground = map.terrain[i] === Terrain.Soil || map.terrain[i] === Terrain.Sand;
         const inside = x > 0 && y > 0 && x < map.w - 1 && y < map.h - 1;
-        if (bare && ground && inside && map.water[i] === 0 && sills[i] >= dry && !this.river(x, y))
-          marks[i] |= FREE;
+        if (!bare || !ground || !inside) continue;
+        if (map.terrain[i] === Terrain.Soil) marks[i] |= OPEN;
+        if (map.water[i] === 0 && sills[i] >= dry && !this.river(x, y)) marks[i] |= FREE;
       }
     }
   }
@@ -382,6 +407,38 @@ class Grower {
       const piece = this.place(b, wish, k);
       if (piece && !wish.sides.includes('o')) left -= piece.w * piece.h;
     }
+  }
+
+  /** The trees that nobody planted: a loose row on both banks, and single ones on the open plain of the first ages. */
+  growWild(): void {
+    const { map, from } = this;
+    if (!from.tree) return;
+    for (let i = 0; i < map.terrain.length; i++) {
+      if ((this.marks[i] & (OPEN | KEPT | TAKEN)) !== OPEN) continue;
+      const x = i % map.w;
+      const y = (i - x) / map.w;
+      if (scatter(x, y, 91) >= this.wildAt(x, y)) continue;
+      // Before a door or a wall it would hide the house, and in a way people.
+      if (map.bld[i - map.w] !== 0 || from.trodden?.(x, y)) continue;
+      const name = from.tree(x, y);
+      if (from.looks(name) > 0) this.take({ name, look: 0, x, y, w: 1, h: 1, of: 0, closed: false });
+    }
+  }
+
+  /** How likely a tree stands on a tile. */
+  private wildAt(x: number, y: number): number {
+    const { map } = this;
+    const wet = (tx: number): boolean => map.terrain[this.at(tx, y)] === Terrain.Water;
+    for (const far of [1, 2]) {
+      const west = wet(x - far);
+      if (!west && !wet(x + far)) continue;
+      // The two banks are not alike in the same rows.
+      const stretch = Math.floor((y + (west ? 0 : STRETCH >> 1)) / STRETCH);
+      const band = drawn(BANDS, scatter(stretch, west ? 1 : 2, 92));
+      const trees = (this.early ? band?.before : band?.trees) ?? 0;
+      return trees * (far === 1 ? ON_THE_LIP : 1 - ON_THE_LIP);
+    }
+    return this.early ? ON_THE_PLAIN : 0;
   }
 
   private wishesOf(b: Building, def: BuildingDef, stood: number): readonly Wish[] {
@@ -618,5 +675,6 @@ function* placesAt(b: Building, side: Side, w: number, h: number): Generator<rea
 export function growFabric(s: GameState, ctx: SimContext, from: FabricSources): Piece[] {
   const grower = new Grower(s, ctx, from);
   for (const b of s.buildings) grower.grow(b);
+  grower.growWild();
   return grower.pieces;
 }

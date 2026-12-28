@@ -231,6 +231,8 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
 - **Growth.** A piece appears when the buildings it belongs to have stood long enough (weeks for a jar stand, years for a rubbish slope), gets older looks with the years,
   and goes when they go. About half the free tiles next to homes are filled in an old quarter; ways that people take (footfall) stay free, and so do the front of every door, roads and
   squares, one tile along the river, and everything the player has marked. Trees that the fabric plants (a persea in a yard, a sycamore fig at a square) are pictures of trees like the others.
+- **The wild trees of the river's banks are pieces too** (28 December 2026), with 0 in place of the building they belong to. They are the only ones on the tiles beside the river; how they are spread is told in `pictures.md`.
+  People and beasts know all trees of the fabric as trees: they walk under them, slowly, and seek their shade.
 - **Nobody walks through it**: `ways.ts` treats what stands as closed. While the player places something, all fabric fades to a third, and what would stand under the new building disappears.
 - Places for people in it (`folk`) are used by the living town like those of buildings.
 - **A wall joins two walls or it is left out** (28 December 2026). It used to be put wherever anything stood at both ends, a tethering post or a heap too, and stood about in the open like a sample. Now

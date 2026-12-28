@@ -130,10 +130,17 @@ Which drawing, which look:
   later; the two oldest villages leave a strip of wild ground there instead. No ridge parts grain from flax within a plot. What only ripens or dries sooner changes over in broad
   tongues; where men have reaped or sown there is one front, nearly straight. Bare ground dries from its high places on, whatever tile they lie in.
 - **Trees and plants are pictures like those of buildings**, in `src/art/pictures.json`, made from `art/blender/models/trees.py`: names `tree-<kind>` and
-  `plant-<kind>` (`tree-palm`, `tree-palmgroup`, `tree-sycamore`, `tree-acacia`, `tree-thorn`, `tree-tamarisk`, `tree-willow`, `tree-persea`, `tree-dom`, `tree-dead`; `plant-papyrus`, `plant-reed`,
+  `plant-<kind>` (`tree-palm`, `tree-palmgroup`, `tree-sycamore`, `tree-acacia`, `tree-thorn`, `tree-tamarisk`, `tree-hillock`, `tree-willow`, `tree-persea`, `tree-dom`, `tree-dead`; `plant-papyrus`, `plant-reed`,
   `plant-lotus`, `plant-grass`, `plant-scrub`, `plant-stones`), footprint 1x1 (the palm group 2x2), several variants, no building sites, no damage, each with its shadow. The
   scene picks the variant by a fixed scatter of the tile, moves the foot a little off the middle of the tile, mirrors none (the light has a side), and sways them by a slight shear about the foot, taller ones slower,
   each a little out of step with its neighbour but in the same gust; still with reduced motion.
+- **The river's banks have trees** (28 December 2026; a reviewer had found them bare). The sheet speaks of "a dark band on top of the bank" and of almost no trees in the fields. So a loose row stands on the first
+  two tiles from the water, on each bank by itself: of its stretches of nine rows some have a tree in most rows, some a few, some hardly any, and in the two oldest villages, before people cleared it, the row is closer and single
+  trees stand on the open plain. How many is a guess. They are scenery and belong to the town's fabric (`growWild` in `src/life/fabric.ts`), not to the map: the maps, saved games and the woodcutter's rules stay as they
+  were, and the woodcutter's card says that single trees are not enough for him. A tree gives way at once to a building, a road, a ditch, a plan or a field, and none stands before a door, just south of a house or in a way
+  down to the water. The living find shade and boughs there.
+- **A tamarisk on bare sand** mostly stands on the hillock of sand that it has caught (`tree-hillock`), round towards the north wind and with a low tongue behind it. The drift grows thinner on every side
+  (`faded(…, gently=True)`), so that no line parts it from the painted ground. Before, a cushion of yellow sand with a cut edge belonged to one look of the tamarisk and would have stood on black land too.
 - **Standing plants** along marsh and banks, on fallow land and at the desert's edge by a fixed rule from the tile (ground, distance to water, crop state), few enough to stay fast, none at far zoom.
 - **The town's fabric** (`fab-<kind>`, Contract 5 of `living-town.md`) is drawn like buildings, in the same order from back to front.
 

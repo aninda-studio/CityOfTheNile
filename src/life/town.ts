@@ -597,7 +597,10 @@ export class Town implements Ground {
 
   private pieces: readonly Piece[] | null = null;
 
-  /** Shuts the tiles on which a piece of the town's fabric stands that nobody walks through. True when they are others than before. */
+  /**
+   * Shuts the tiles on which a piece of the town's fabric stands that nobody walks through, and shows where its trees
+   * stand. True when they are others than before.
+   */
   private shutFabric(state: GameState): boolean {
     const pieces = this.fabric?.(state, this.ctx) ?? null;
     if (pieces === this.pieces) return false;
@@ -605,8 +608,10 @@ export class Town implements Ground {
     const { w, h } = state.map;
     const shut = new Uint8Array(w * h);
     for (const p of pieces ?? []) {
-      if (!p.closed) continue;
-      for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) shut[y * w + x] = 1;
+      const tree = p.name.startsWith('tree-');
+      if (!p.closed && !tree) continue;
+      for (let y = p.y; y < p.y + p.h; y++)
+        for (let x = p.x; x < p.x + p.w; x++) shut[y * w + x] = tree ? 2 : 1;
     }
     this.land.close(shut);
     this.places.heaped(this.pieces ?? [], w, h);

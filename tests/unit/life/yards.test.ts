@@ -11,6 +11,7 @@ import { AT_HOME_SORTS } from '../../../src/life/beasts/stalls';
 import type { Being } from '../../../src/life/being';
 import { gapBetween } from '../../../src/life/crowd';
 import type { Yard } from '../../../src/life/floors';
+import { G } from '../../../src/life/land';
 import { type InTown, inTown } from './in-town';
 import { setBuilding, type TestTown } from './towns';
 
@@ -349,6 +350,19 @@ describe('beasts tied at home and shut in pens', () => {
     // A lean year is felt into the next one, less and less.
     expect(all(yardsAfter(0, 60, 20))).toBeLessThan(all(full) * 0.6);
     expect(all(yardsAfter(0, 60, 355))).toBeGreaterThan(all(full) * 0.8);
+  });
+
+  it('have the shade of the trees between the houses and along the river, and walk under them', () => {
+    const y = inTown('m8', []);
+    const { land, places, between } = y.town;
+    const trees = between.filter((p) => p.name.startsWith('tree-'));
+    expect(trees.filter((p) => p.of === 0).length).toBeGreaterThan(20);
+    expect(trees.filter((p) => p.of !== 0).length).toBeGreaterThan(0);
+    for (const { x, y: row, name } of trees) {
+      const i = row * land.w + x;
+      expect(land.ground[i], `${name} at ${x},${row}`).toBe(G.Trees);
+      expect(places.fits('shade', i), `${name} at ${x},${row}`).toBe(true);
+    }
   });
 
   it('are taken in when a house is built over their pen', () => {

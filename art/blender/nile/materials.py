@@ -138,10 +138,11 @@ def M(name):
     return _made[name]
 
 
-def faded(m):
+def faded(m, gently=False):
     """The same material where the mesh's own number `share` is high, and nothing where it is low; the line between
-    wanders and is broken, as where one ground runs out over another."""
-    name = m.name + '~faded'
+    wanders and is broken, as where one ground runs out over another. `gently`: there is no line at all, it grows
+    thinner and thinner, as blown sand does between the stones of the desert."""
+    name = m.name + ('~thin' if gently else '~faded')
     if name in _made:
         return _made[name]
     c = _made[name] = m.copy()
@@ -157,7 +158,7 @@ def faded(m):
     line.operation, line.inputs[1].default_value = 'MULTIPLY_ADD', 0.9
     link(grain.outputs['Fac'], line.inputs[0])
     link(share.outputs['Fac'], line.inputs[2])
-    cut.inputs['From Min'].default_value, cut.inputs['From Max'].default_value = 0.86, 1.04
+    cut.inputs['From Min'].default_value, cut.inputs['From Max'].default_value = (0.55, 1.40) if gently else (0.86, 1.04)
     link(line.outputs[0], cut.inputs[0])
     clear, both = nodes.new('ShaderNodeBsdfTransparent'), nodes.new('ShaderNodeMixShader')
     link(cut.outputs[0], both.inputs[0])

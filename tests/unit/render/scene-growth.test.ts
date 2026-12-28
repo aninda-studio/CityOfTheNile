@@ -254,6 +254,21 @@ describe('a tree', () => {
   });
 });
 
+describe('a tree that nobody planted', () => {
+  it('makes room for a field at once, which a tree of a grove has not to do', () => {
+    const t = stage();
+    t.arrive('tree-acacia', 'tree-acacia-low');
+    const [wild, grove] = [thing('tree-acacia', { wild: true }), thing('tree-acacia')];
+    expect(labelOf(show(t, wild).sprite)).toBe('tree-acacia');
+    map.crop[8 * W + 6] = Crop.Grain;
+    expect(show(t, wild).sprite).toBeUndefined();
+    expect(labelOf(show(t, grove).sprite)).toBe('tree-acacia');
+    map.crop.fill(Crop.None);
+    const afar = show(t, wild, frame({ zoom: 0.5 }));
+    expect(labelOf(afar.sprite), 'from afar too, where plants are left out').toMatch(/^tree-acacia/);
+  });
+});
+
 describe('a standing plant', () => {
   it('comes into view only when one is near enough to see it', () => {
     const t = stage();

@@ -8,7 +8,9 @@ import numpy as np
 
 from nile import *
 from nile import plants, stage
-from nile.flesh import skin
+from nile.earth import ramp, swell
+from nile.flesh import cloud, skin
+from nile.materials import M, faded
 from nile.plants import GOLDEN, _chance, _unit, blades, stems
 
 X, Y = 0.5, 0.88                 # the foot: the middle of the tile, a little above its south edge
@@ -34,6 +36,7 @@ custom('tree-petal', base='#f0ece0', shade='#dcd6c4', light='#fbf9f2', bump=0.02
 custom('tree-petalblue', base='#8794bd', shade='#6c7aa6', light='#a9b4d3', bump=0.02, through=0.2)
 custom('tree-pinkbrush', base='#d3b3a6', shade='#bb978a', light='#e6cfc4', bump=0.05, through=0.3)
 custom('tree-fruit', base='#b9793f', shade='#9a5a2f', light='#cf9a5a', bump=0.05)
+custom('tree-drift', base='#c1ab90', shade='#ad967a', light='#d0bca4', bump=0.35)      # sand that the wind has laid down, no yellower than the ground
 custom('tree-flint', base='#5b4a3b', shade='#42352a', light='#77634f', bump=0.3, rough=0.6)
 custom('tree-quartz', base='#ddd3bf', shade='#c3b69c', light='#eee7d8', bump=0.3)
 
@@ -305,18 +308,63 @@ def tree_thorn():
         blades(p, p + d * 0.018, _unit(np.cross(d, (0.1, 0.2, 1.0))), 0.011, 'tree-sidder')
 
 
-@model('tree-tamarisk', 1, 1, variants=3, margin=(1.1, 1.9, 2.4, 0.9), **TREE)
+def _hillock(x, y, r, h, tail, salt):
+    """Sand that a bush has caught. The wind comes from the north: the drift is round on that side and trails off behind
+    the bush in a low tongue. It grows thinner on every side, so that no line parts it from the ground."""
+    if not stage.wanted():
+        return
+    nx, ny = 110, 130
+    gx, gy = np.meshgrid(np.linspace(x - 2.0 * r, x + 2.0 * r, nx), np.linspace(y - 1.9 * r, y + 1.3 * tail, ny))
+    gone = np.clip((gy - y) / tail, 0, 1)
+    sway = 0.20 * swell(gx, gy, 0.75, salt) + 0.10 * swell(gx, gy, 0.3, salt + 1) + 0.05 * swell(gx, gy, 0.13, salt + 2)
+    dome = np.hypot((gx - x) / r, (gy - y) / (0.92 * r))
+    # The tongue: a ridge that wanders, broad at the bush and hardly narrower at its end, where it is thin instead.
+    ridge = x + 0.20 * r * np.sin(gone * 2.6 + salt)
+    aside = np.abs(gx - ridge) / (r * (0.80 - 0.22 * gone))
+    long_ = np.hypot(aside, np.clip((gy - y) / tail, 0, None) ** 1.5)
+    long_ = np.where(gy > y, long_, 9.0)
+    near = np.minimum(dome, long_)
+    near = near - 0.09 * np.exp(-((dome - long_) / 0.22) ** 2)
+    body = np.clip(1 - near + sway * 0.6, 0, 1)
+    gz = h * ramp(body, 0.04, 0.75) * (1 - 0.72 * gone) + 0.001
+    gz = gz + 0.0020 * ramp(body, 0.12, 0.4) * np.sin((gy + 0.06 * swell(gx, gy, 0.5, salt + 4)) * math.tau / 0.08)
+    q = (np.arange(ny - 1)[:, None] * nx + np.arange(nx - 1)[None]).ravel()
+    faces = np.stack([q, q + nx, q + nx + 1, q + 1], axis=1)
+    share = (ramp(body, 0.0, 0.46) * (1 - 0.45 * gone)).ravel()
+    faces = faces[share[faces].max(axis=1) > 0.02]
+    if stage.now.flip is not None:
+        faces = faces[:, ::-1]
+    o = cloud(np.stack([gx, gy, gz], axis=-1).reshape(-1, 3), faces, faded(M('tree-drift'), gently=True), smooth=True, name='drift')
+    o.data.attributes.new('share', 'FLOAT', 'POINT').data.foreach_set('value', share.astype(np.float32))
+    # Its slopes are gentler than the sun stands high, so it throws no shadow; the thin rim must not darken the ground.
+    o.visible_shadow = o.visible_diffuse = False
+
+
+@model('tree-hillock', 1, 1, variants=2, margin=(1.1, 1.9, 2.4, 1.3), **TREE)
+@grown
+def tree_hillock():
+    """A tamarisk on the hillock of sand that it has caught: one to four metres high in life, the lower ones here. The
+    sand buries the stems, so the bush comes out of the whole top of the mound and not out of one point."""
+    if variant() == 0:
+        _hillock(X, Y, 0.60, 0.24, 0.90, 5)
+        tree(X - 0.05, Y - 0.10, 0.74, 0.40, 'tamarisk', seed=2)
+        tree(X - 0.20, Y + 0.06, 0.52, 0.26, 'tamarisk', seed=5)
+        tree(X + 0.20, Y + 0.02, 0.60, 0.28, 'tamarisk', seed=7)
+    else:
+        _hillock(X, Y - 0.02, 0.74, 0.33, 1.05, 15)
+        tree(X - 0.22, Y - 0.10, 0.82, 0.38, 'tamarisk', seed=3)
+        tree(X + 0.20, Y - 0.16, 0.90, 0.40, 'tamarisk', seed=6)
+        tree(X - 0.02, Y + 0.14, 0.66, 0.30, 'tamarisk', seed=8)
+        tree(X + 0.36, Y + 0.08, 0.56, 0.24, 'tamarisk', seed=9)
+
+
+@model('tree-tamarisk', 1, 1, variants=2, margin=(1.1, 1.9, 2.4, 0.9), **TREE)
 @grown
 def tree_tamarisk():
     v = variant()
     c = _chance('tamarisk')
     if v == 0:                      # a bush of many stems
         tree(X, Y, 0.72, 0.46, 'tamarisk', seed=1)
-    elif v == 1:                    # on the hillock of sand that it has caught
-        heap(X, Y - 0.04, 0.46, 0.13, 'sand', rough=0.10, seed=5, squash=0.72, n=30)
-        heap(X + 0.26, Y - 0.10, 0.28, 0.08, 'sand', rough=0.10, seed=6, squash=0.6, n=24)
-        tree(X - 0.04, Y - 0.06, 0.62, 0.42, 'tamarisk', seed=2)
-        tree(X + 0.24, Y - 0.10, 0.40, 0.24, 'tamarisk', seed=3)
     else:                           # a small tree in flower
         tree(X - 0.03, Y, 1.35, 0.52, 'tamarisk', seed=4, sway=0.10)
         tree(X + 0.03, Y, 0.90, 0.40, 'tamarisk', seed=5, sway=-0.16)

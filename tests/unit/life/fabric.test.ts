@@ -239,3 +239,95 @@ describe('the fabric of a town', () => {
     }
   });
 });
+
+describe('the trees that nobody planted', () => {
+  const RIVER = 30;
+  const WIDE = 5;
+  const FROM: FabricSources = { ...ALL, tree: () => 'tree-acacia' };
+
+  /** The plain with a river through it. */
+  function riverside(mission = 'm5'): { s: GameState; ctx: SimContext } {
+    const { s, ctx } = plain(mission);
+    const { map } = s;
+    for (let y = 0; y < map.h; y++)
+      map.terrain.fill(Terrain.Water, y * map.w + RIVER, y * map.w + RIVER + WIDE);
+    map.rev++;
+    return { s, ctx };
+  }
+
+  const wild = (s: GameState, ctx: SimContext, from = FROM): Piece[] =>
+    growFabric(s, ctx, from).filter((p) => p.of === 0);
+  const fromTheWater = (p: Piece): number => (p.x < RIVER ? RIVER - p.x : p.x - RIVER - WIDE + 1);
+
+  /** Of one bank: in which rows one stands, and the most rows on end without one. */
+  function rowOf(trees: readonly Piece[], west: boolean, h: number): { rows: Set<number>; gap: number } {
+    const rows = new Set(trees.filter((p) => p.x < RIVER === west && fromTheWater(p) <= 2).map((p) => p.y));
+    let [gap, now] = [0, 0];
+    for (let y = 1; y < h - 1; y++) {
+      now = rows.has(y) ? 0 : now + 1;
+      gap = Math.max(gap, now);
+    }
+    return { rows, gap };
+  }
+
+  it('stand in a loose row on both banks, on the lip or just behind it, with gaps between', () => {
+    for (const mission of ['m3', 'm4', 'm5', 'm6', 'm7', 'm8']) {
+      const { s, ctx } = riverside(mission);
+      const trees = wild(s, ctx);
+      expect(wild(s, ctx)).toEqual(trees);
+      expect(trees.every((p) => !p.closed && p.name === 'tree-acacia')).toBe(true);
+      expect(Math.max(...trees.map(fromTheWater)), mission).toBe(2);
+      const onTheLip = trees.filter((p) => fromTheWater(p) === 1).length / trees.length;
+      expect(onTheLip, mission).toBeGreaterThan(0.45);
+      expect(onTheLip, mission).toBeLessThan(0.8);
+      const banks = [true, false].map((west) => rowOf(trees, west, s.map.h));
+      for (const { rows, gap } of banks) {
+        expect(rows.size / s.map.h, mission).toBeGreaterThan(0.12);
+        expect(rows.size / s.map.h, mission).toBeLessThan(0.6);
+        expect(gap, mission).toBeGreaterThan(4);
+      }
+      expect([...(banks[0]?.rows ?? [])], 'the banks are not alike').not.toEqual([...(banks[1]?.rows ?? [])]);
+    }
+  });
+
+  it('were more before there were fields, with single ones on the open plain', () => {
+    const later = riverside('m3');
+    const usual = wild(later.s, later.ctx).length / later.s.map.h;
+    for (const mission of ['m1', 'm2']) {
+      const { s, ctx } = riverside(mission);
+      const trees = wild(s, ctx);
+      const byTheWater = trees.filter((p) => fromTheWater(p) <= 2).length;
+      expect(byTheWater / s.map.h, mission).toBeGreaterThan(usual * 1.3);
+      const plainTiles = (s.map.w - WIDE - 4) * s.map.h;
+      const alone = (trees.length - byTheWater) / plainTiles;
+      expect(alone, mission).toBeGreaterThan(1 / 300);
+      expect(alone, mission).toBeLessThan(1 / 80);
+    }
+  });
+
+  it('make room for whatever people build, dig, plan or sow, and hide no door and no way to the water', () => {
+    const { s, ctx } = riverside();
+    const { map } = s;
+    const trees = wild(s, ctx);
+    const [road, canal, planned, field, house, way] = trees.filter((_, k) => k % 5 === 2) as Piece[];
+    const tile = (p?: Piece): number => (p ? p.y * map.w + p.x : -1);
+    map.feature[tile(road)] = Feature.Road;
+    map.feature[tile(canal)] = Feature.Canal;
+    map.plan[tile(planned)] = Feature.Dike;
+    map.crop[tile(field)] = Crop.Grain;
+    map.bld[tile(house) - map.w] = 999;
+    map.rev++;
+    const trodden = (x: number, y: number): boolean => x === way?.x && y === way.y;
+    const gone = new Set([road, canal, planned, field, house, way].map(tile));
+    expect(gone.size).toBe(6);
+    // The house stands just north of its tree, where there may have been another.
+    gone.add(tile(house) - map.w);
+    expect(wild(s, ctx, { ...FROM, trodden })).toEqual(trees.filter((p) => !gone.has(tile(p))));
+  });
+
+  it('are missing where nobody can say what grows, or has no picture of it', () => {
+    const { s, ctx } = riverside();
+    expect(wild(s, ctx, ALL)).toEqual([]);
+    expect(wild(s, ctx, { ...FROM, looks: (name) => (name === 'tree-acacia' ? 0 : 3) })).toEqual([]);
+  });
+});

@@ -23,6 +23,7 @@ import { growFabric, type Piece } from '../life/fabric';
 import { floorOf } from '../life/floors';
 import { TRUNK } from '../life/land';
 import { scatter } from '../life/scatter';
+import { theLandings, type WayPoint } from './land/landings';
 import {
   type LookFiles,
   lookFiles,
@@ -62,6 +63,8 @@ export interface Scenery {
   foot?: number;
   /** Only for the plants of the swamps: how long the water stays there (`staysWet` in land/swamp.ts). */
   stays?: number;
+  /** A tree that is no part of a grove: it makes room for a field. */
+  wild?: boolean;
 }
 
 // ---------------------------------------------------------------- the land that plants tell apart
@@ -134,6 +137,9 @@ const commonness = (t: Sort, site: Site, age: number): number => (t.on[site] ?? 
 /** The first age in which palms stand in groves. */
 const GROVES = 7;
 
+/** Of the tamarisks on bare sand so many stand on the hillock of blown sand that they have caught; how many is a [guess]. */
+const HILLOCKS = 0.7;
+
 /** Trees of one grove are mostly of one kind: so many tiles across share a throw of the dice, and so many of its trees go by it. */
 const GROVE = 6;
 const ALIKE = 0.66;
@@ -150,6 +156,7 @@ const Throw = {
   own: 38,
   plant: 39,
   group: 40,
+  hillock: 41,
 } as const;
 
 /** The kind of the tree on a tile, in one of the eight ages; the name of its drawing. */
@@ -164,7 +171,9 @@ export function treeAt(map: MapState, x: number, y: number, age: number): string
   let left = roll * sum;
   for (const t of TREES) {
     left -= commonness(t, site, age);
-    if (left < 0) return t.name;
+    if (left >= 0) continue;
+    const drifts = t.name === 'tree-tamarisk' && map.terrain[y * map.w + x] === Terrain.Sand;
+    return drifts && scatter(x, y, Throw.hillock) < HILLOCKS ? 'tree-hillock' : t.name;
   }
   return 'tree-acacia';
 }
@@ -437,6 +446,10 @@ function gapOf(b: Building, map: MapState, mission: MissionDef, at: readonly num
   return gap - step / 2;
 }
 
+/** Whether a tree on a tile would stand in a way down to the river or, seen from the south, before it. */
+const wayHidden = (way: readonly WayPoint[], x: number, y: number): boolean =>
+  way.some((p) => Math.abs(p.x - x - 0.5) < 1.1 && p.y > y - 1.4 && p.y < y + 1.4);
+
 /**
  * What stands between the buildings now. The scene and the living town ask for it at every look and get the same
  * list as long as nothing has been added or taken away.
@@ -446,10 +459,13 @@ export function fabricOf(s: GameState, ctx: SimContext): readonly Piece[] {
   const turn = Math.floor(s.day / LOOK_AGAIN);
   const same = last?.map === map && last.rev === map.rev && last.count === s.buildings.length;
   if (last && same && last.turn === turn) return last.pieces;
+  const landings = theLandings(map, s.buildings);
   const pieces = growFabric(s, ctx, {
     looks: (name) => looksOf(PICTURES, name),
     doors: (b) => doorsOf(b, map, ctx.mission),
     gap: (b, ...at) => gapOf(b, map, ctx.mission, at),
+    tree: (x, y) => treeAt(map, x, y, ageOf(ctx.mission.yearBC)),
+    trodden: (x, y) => landings.some(({ way }) => wayHidden(way, x, y)),
   });
   const before = last?.map === map ? last.pieces : [];
   const news = pieces.length !== before.length || pieces.some((p, k) => !samePiece(p, before[k]));
@@ -468,6 +484,11 @@ const ACROSS = /^fab-wall(Small)?(Early)?$/;
 
 function putPieces(list: PictureList, pieces: readonly Piece[], out: Scenery[]): void {
   for (const p of pieces) {
+    if (p.of === 0) {
+      const wild = grown(list, 'tree', p.name, p.x, p.y);
+      if (wild) out.push({ ...wild, wild: true });
+      continue;
+    }
     const files = lookAt(list, p.name, p.look);
     if (!files) continue;
     const planted = p.name.startsWith('tree-');

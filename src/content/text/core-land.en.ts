@@ -56,7 +56,8 @@ export const TEXT: Record<string, string> = {
   'b.brickyard': 'Brickyard',
   'b.brickyard.d': 'Makes mud bricks from river mud. Build it beside the river or a marsh.',
   'b.woodcutter': 'Woodcutter',
-  'b.woodcutter.d': 'Cuts wood from groves nearby. It needs trees within a few steps.',
+  'b.woodcutter.d':
+    'Cuts wood from a grove within a few steps. Single trees on the bank are not enough for it.',
   'b.quarry': 'Quarry',
   'b.quarry.d': 'Cuts limestone, or granite where it stands on granite. Build it on an outcrop.',
   'b.potter': 'Potter',
@@ -139,7 +140,7 @@ export const TEXT: Record<string, string> = {
   'why.needsBank': 'It must stand beside the river or a marsh.',
   'why.needsMarsh': 'It must stand beside a marsh, where the reeds grow.',
   'why.needsDeposit': 'It must stand on an outcrop of stone.',
-  'why.needsTrees': 'It needs trees close by.',
+  'why.needsTrees': 'It needs a grove close by. Single trees are not enough.',
   'why.tooFarFromWater': 'It is too far from water. Build nearer the river, a canal or a well.',
   'why.needsLastingWater':
     'It is too far from water that lasts all year. Build nearer the river or a well: a canal runs dry after the flood.',
