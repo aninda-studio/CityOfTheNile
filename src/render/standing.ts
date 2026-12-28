@@ -20,7 +20,10 @@ export interface Standing {
   y: number;
   w: number;
   h: number;
-  /** The row just south of the footprint (y + h): what it is sorted by. A tree that stands off the middle of its tile has it moved with it. */
+  /**
+   * The row just south of the footprint (y + h): what it is sorted by. A tree that stands off the middle of its tile has
+   * it moved with it, and a wall between two houses stands before neither.
+   */
   south: number;
   building: Building | null;
   /** The photographed tree, plant or yard, in the scene; null in the old painting, which knows only trees. */
@@ -64,7 +67,7 @@ function standingTree(x: number, y: number, grown: Scenery | null): Standing {
     y,
     w: grown?.w ?? 1,
     h: grown?.h ?? 1,
-    south: y + (grown ? grown.h + grown.dy : 1),
+    south: y + (grown ? (grown.foot ?? grown.h) + grown.dy : 1),
     building: null,
     grown,
     typeIndex: 0,

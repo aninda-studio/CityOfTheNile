@@ -47,6 +47,11 @@ export interface FabricSources {
   looks(name: string): number;
   /** The sills of a building's doors, in tiles from the corner of its footprint; none if not known. */
   doors(b: Building): readonly (readonly [x: number, y: number])[];
+  /**
+   * How far inside its plot a building's wall stands, or whatever else it has there, in tiles: looking at it in the
+   * middle of one of its tiles from the side on which (dx, dy) lies. More than a tile where nothing stands.
+   */
+  gap(b: Building, x: number, y: number, dx: number, dy: number): number;
 }
 
 /** Before this the houses are of posts, reeds and clay, and so is what stands round them (missions 1 and 2). */
@@ -58,15 +63,18 @@ const FULL = 0.55;
 const FULL_AFTER = 700;
 /** Ground that goes under in a flood this much above the usual one is still called dry, in cubits. */
 const MARGIN = 0.4;
+/** A yard wall reaches a building's wall that stands at most so far inside its plot, in tiles (models/fabric.py). */
+const TOUCHES = 0.14;
 
 type Side = 'n' | 's' | 'w' | 'e' | 'c' | 'o';
 /** Footprints by the ending of a model's name: `fab-wallDown`, `fab-wallSmall`; the plain name is the largest. */
-type Shape = 'wide' | 'down' | 'small' | 'big';
+type Shape = 'wide' | 'down' | 'small' | 'short' | 'big';
 
-const SHAPES: Readonly<Record<Shape, { end: string; w: number; h: number }>> = {
+const SHAPES: Readonly<Record<Shape, { end: string; w: number; h: number; down?: boolean }>> = {
   wide: { end: '', w: 2, h: 1 },
-  down: { end: 'Down', w: 1, h: 2 },
+  down: { end: 'Down', w: 1, h: 2, down: true },
   small: { end: 'Small', w: 1, h: 1 },
+  short: { end: 'Short', w: 1, h: 1, down: true },
   big: { end: '', w: 2, h: 2 },
 };
 /** Kinds that come in one tile only bear the plain name. */
@@ -82,8 +90,8 @@ interface Wish {
   /** Where, the best place first: north, south, west, east of it, at its corners, or further out. */
   sides: readonly Side[];
   shapes: readonly Shape[];
-  /** What the ground must be like. */
-  where?(g: Grower, x: number, y: number, w: number, h: number): boolean;
+  /** What the ground must be like. `down`: the thing runs from north to south. */
+  where?(g: Grower, x: number, y: number, w: number, h: number, down: boolean): boolean;
   /** Which looks fit on which side; all if not told. */
   looks?(side: Side): readonly number[];
   /** Can be walked over. */
@@ -104,7 +112,7 @@ function homeWishes(rank: number): Wish[] {
       after: 160,
       share: 0.8,
       sides: ['w', 'e', 'n', 's', 'c'],
-      shapes: ['wide', 'down', 'small'],
+      shapes: ['wide', 'down', 'small', 'short'],
       where: joins,
     },
     {
@@ -174,7 +182,7 @@ const WALL: Wish = {
   after: 200,
   share: 0.8,
   sides: ['w', 'e', 'n', 's'],
-  shapes: ['wide', 'down', 'small'],
+  shapes: ['wide', 'down', 'small', 'short'],
   where: joins,
 };
 const FENCE: Wish = {
@@ -235,11 +243,10 @@ const OUT_TO = 5;
 
 // ------------------------------------------------------------ what the ground must be like
 
-/** A wall closes a gap: something stands at both its ends. */
-function joins(g: Grower, x: number, y: number, w: number, h: number): boolean {
-  const across = w >= h && g.stands(x - 1, y) && g.stands(x + w, y);
-  const along = h >= w && g.stands(x, y - 1) && g.stands(x, y + h);
-  return across || along;
+/** A wall runs from the wall of one building to that of another. Alone in the open it would be a sample of a wall. */
+function joins(g: Grower, x: number, y: number, w: number, h: number, down: boolean): boolean {
+  if (down) return g.walled(x, y - 1, 0, 1) && g.walled(x, y + h, 0, -1);
+  return g.walled(x - 1, y, 1, 0) && g.walled(x + w, y, -1, 0);
 }
 
 /** At the edge of the quarter, where beasts trouble nobody. */
@@ -285,6 +292,7 @@ const TAKEN = 8;
 
 class Grower {
   readonly pieces: Piece[] = [];
+  private readonly byId: ReadonlyMap<number, Building>;
   private readonly marks: Uint8Array;
   private readonly map: MapState;
   private readonly early: boolean;
@@ -295,6 +303,7 @@ class Grower {
     private readonly from: FabricSources,
   ) {
     this.map = s.map;
+    this.byId = new Map(s.buildings.map((b) => [b.id, b]));
     this.early = ctx.mission.yearBC >= EARLY_UNTIL_BC;
     this.marks = new Uint8Array(this.map.w * this.map.h);
     this.survey();
@@ -406,7 +415,7 @@ class Grower {
         const side = wish.sides[m] as Side;
         for (const [x, y] of placesAt(b, side, shape.w, shape.h)) {
           const score = m + n * 1.4 + scatter(b.id + x * 911, y, k) * 1.8;
-          if (score >= bestScore || !this.fits(x, y, shape.w, shape.h, wish)) continue;
+          if (score >= bestScore || !this.fits(x, y, shape.w, shape.h, wish, shape.down === true)) continue;
           best = { x, y, w: shape.w, h: shape.h, side, name };
           bestScore = score;
         }
@@ -447,14 +456,14 @@ class Grower {
     return all[first] as number;
   }
 
-  private fits(x: number, y: number, w: number, h: number, wish: Wish): boolean {
+  private fits(x: number, y: number, w: number, h: number, wish: Wish, down: boolean): boolean {
     for (let dy = 0; dy < h; dy++) {
       for (let dx = 0; dx < w; dx++) {
         const i = this.at(x + dx, y + dy);
         if (i < 0 || (this.marks[i] & (FREE | KEPT | TAKEN)) !== FREE) return false;
       }
     }
-    if (wish.where && !wish.where(this, x, y, w, h)) return false;
+    if (wish.where && !wish.where(this, x, y, w, h, down)) return false;
     return wish.open === true || this.leavesWays(x, y, w, h);
   }
 
@@ -522,11 +531,12 @@ class Grower {
     return x < 0 || y < 0 || x >= this.map.w || y >= this.map.h ? -1 : y * this.map.w + x;
   }
 
-  /** A building, or a closed piece of the fabric. */
-  stands(x: number, y: number): boolean {
+  /** A finished building stands there, and its wall so near the side towards (dx, dy) that a yard wall reaches it. */
+  walled(x: number, y: number, dx: number, dy: number): boolean {
     const i = this.at(x, y);
-    if (i < 0) return false;
-    return this.map.bld[i] !== 0 || ((this.marks[i] as number) & (TAKEN | WALK)) === TAKEN;
+    const id = i < 0 ? 0 : this.map.bld[i];
+    const b = id === 0 ? undefined : this.byId.get(id as number);
+    return b !== undefined && b.built >= 1 && this.from.gap(b, x, y, dx, dy) <= TOUCHES;
   }
 
   road(x: number, y: number): boolean {

@@ -20,6 +20,7 @@ import {
 } from '../core/types';
 import { ageOf } from '../life/ages';
 import { growFabric, type Piece } from '../life/fabric';
+import { floorOf } from '../life/floors';
 import { TRUNK } from '../life/land';
 import { scatter } from '../life/scatter';
 import {
@@ -57,6 +58,8 @@ export interface Scenery {
   rise: number;
   /** A number of its own from 0 to 1, for whatever sets it apart from its like. */
   own: number;
+  /** How far from the north side of its footprint it stands, if not at the south side: what is further south is drawn over it. */
+  foot?: number;
   /** Only for the plants of the swamps: how long the water stays there (`staysWet` in land/swamp.ts). */
   stays?: number;
 }
@@ -421,6 +424,19 @@ function doorsOf(b: Building, map: MapState, mission: MissionDef): readonly (rea
   return lookOf(PICTURES, pictureName(PICTURES, b.type, mission), b, map)?.look.doors ?? [];
 }
 
+/** How far one gets from the side of a plot before something of its building stands in the way, up to a whole tile. */
+function gapOf(b: Building, map: MapState, mission: MissionDef, at: readonly number[]): number {
+  const files = lookOf(PICTURES, pictureName(PICTURES, b.type, mission), b, map);
+  const floor = files && floorOf(files.name, files.drawing.w, files.drawing.h);
+  const [x, y, dx, dy] = at as [number, number, number, number];
+  const step = 1 / 16;
+  let gap = step / 2;
+  const isFree = (): boolean =>
+    floor?.floored(x + 0.5 - b.x + dx * (0.5 - gap), y + 0.5 - b.y + dy * (0.5 - gap)) !== false;
+  while (gap < 1 && isFree()) gap += step;
+  return gap - step / 2;
+}
+
 /**
  * What stands between the buildings now. The scene and the living town ask for it at every look and get the same
  * list as long as nothing has been added or taken away.
@@ -433,6 +449,7 @@ export function fabricOf(s: GameState, ctx: SimContext): readonly Piece[] {
   const pieces = growFabric(s, ctx, {
     looks: (name) => looksOf(PICTURES, name),
     doors: (b) => doorsOf(b, map, ctx.mission),
+    gap: (b, ...at) => gapOf(b, map, ctx.mission, at),
   });
   const before = last?.map === map ? last.pieces : [];
   const news = pieces.length !== before.length || pieces.some((p, k) => !samePiece(p, before[k]));
@@ -445,6 +462,9 @@ export function fabricOf(s: GameState, ctx: SimContext): readonly Piece[] {
   };
   return last.pieces;
 }
+
+/** Walls from west to east. They stand in the middle of their tile and end under the pictures of the houses on both sides. */
+const ACROSS = /^fab-wall(Small)?(Early)?$/;
 
 function putPieces(list: PictureList, pieces: readonly Piece[], out: Scenery[]): void {
   for (const p of pieces) {
@@ -464,6 +484,7 @@ function putPieces(list: PictureList, pieces: readonly Piece[], out: Scenery[]):
       size: planted ? 0.9 : 1,
       rise: riseOf(files),
       own: scatter(p.x, p.y, Throw.own),
+      foot: ACROSS.test(p.name) ? 0.5 : undefined,
     });
   }
 }

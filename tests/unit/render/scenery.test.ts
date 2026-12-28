@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { newGame } from '../../../src/core';
 import { createMap } from '../../../src/core/map';
-import { Crop, Feature, type MapState, Terrain } from '../../../src/core/types';
+import { makeBuilding } from '../../../src/core/state';
+import { type BuildingId, Crop, Feature, type MapState, Terrain } from '../../../src/core/types';
 import type { Drawing, PictureList } from '../../../src/render/pictures';
 import { type Reed, reedbedsOf } from '../../../src/render/reedbeds';
 import {
@@ -297,6 +298,50 @@ describe('the list', () => {
     expect(list.of(state, ctx)).toBe(first);
     state.map.rev++;
     expect(list.of(state, ctx)).not.toBe(first);
+  });
+
+  it('runs a low wall only between buildings whose own walls stand at the edge of their plots', () => {
+    /** Low walls in seventy nooks of one tile between two such buildings, west and east or north and south of it. */
+    const wallsBetween = (one: BuildingId, other: BuildingId, down: boolean): string[] => {
+      const { state: s, ctx } = newGame(CONTENT, 'm5', 'standard');
+      const { map } = s;
+      map.terrain.fill(Terrain.Soil);
+      map.elev.fill(100);
+      map.feature.fill(Feature.None);
+      map.crop.fill(Crop.None);
+      map.bld.fill(0);
+      s.buildings = [];
+      for (let n = 0; n < 70; n++) {
+        const [x, y] = [5 + (n % 7) * 11, 5 + Math.floor(n / 7) * 9];
+        for (const [k, type] of [one, other].entries()) {
+          const b = makeBuilding(
+            CONTENT,
+            s.buildings.length + 1,
+            type,
+            down ? x : x + 3 * k,
+            down ? y + 3 * k : y,
+          );
+          b.built = 1;
+          s.buildings.push(b);
+          for (let i = 0; i < 4; i++) map.bld[(b.y + (i >> 1)) * map.w + b.x + (i & 1)] = b.id;
+        }
+        // Trees close the nook at its far end, so that nobody goes through.
+        map.feature[(down ? y + 2 : y - 1) * map.w + (down ? x - 1 : x + 2)] = Feature.Trees;
+      }
+      map.rev++;
+      return fabricOf(s, ctx).flatMap((p) => (p.name.startsWith('fab-wall') ? [p.name] : []));
+    };
+    const across = wallsBetween('physician', 'scribes', false);
+    expect(across.length).toBeGreaterThan(40);
+    expect(new Set(across)).toEqual(new Set(['fab-wallSmall']));
+    const down = wallsBetween('scribes', 'physician', true);
+    expect(down.length).toBeGreaterThan(40);
+    expect(new Set(down)).toEqual(new Set(['fab-wallShort']));
+    // A market has posts and mats, and nothing that a wall could end at.
+    expect(wallsBetween('physician', 'market', false)).toEqual([]);
+    expect(wallsBetween('market', 'scribes', false)).toEqual([]);
+    expect(wallsBetween('scribes', 'market', true)).toEqual([]);
+    expect(wallsBetween('market', 'physician', true)).toEqual([]);
   });
 
   it('gives the scene and the living town the same yards, and looks at them again as the days go by', () => {

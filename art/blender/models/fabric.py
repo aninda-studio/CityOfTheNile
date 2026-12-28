@@ -918,12 +918,18 @@ def _wall(points, v, salt=0):
             sherds(*at(0.70, 0.13), 0.09, 0.05, 9)
 
 
+# A wall runs from the wall of one building to that of the next, so it goes on beyond its own tiles: a house's wall
+# stands up to 0.14 of a tile inside its plot (`TOUCHES` in src/life/fabric.ts). What is too long goes under the
+# neighbour's picture, except in the north, where nothing is drawn over it.
+OUT, NORTH = 0.16, 0.08
+
+
 @model('fab-wall', 2, 1, variants=3, **FABRIC)
 def fab_wall():
     v = variant()
     if v == 0:      # with a way through: brick jambs, a thick sill, no door any more
-        mudwall([(0.0, 0.47), (0.62, 0.50), (1.14, 0.49)], [(0, 0.31), (0.5, 0.34), (0.94, 0.33), (1, 0.30)], 0.075, wander=0.02)
-        mudwall([(1.46, 0.50), (2.0, 0.52)], [(0, 0.33), (0.4, 0.30), (1, 0.31)], 0.075, salt=1)
+        mudwall([(-OUT, 0.49), (0.62, 0.50), (1.14, 0.49)], [(0, 0.31), (0.5, 0.34), (0.94, 0.33), (1, 0.30)], 0.075, wander=0.02)
+        mudwall([(1.46, 0.50), (2.0 + OUT, 0.51)], [(0, 0.33), (0.4, 0.30), (1, 0.31)], 0.075, salt=1)
         box(1.15, 0.465, 0.30, 0.07, 0.025, 'mudplain', bevel=0.01)
         stage.door(1.30, 0.50)
         with item():
@@ -931,34 +937,41 @@ def fab_wall():
             ribs(0.60, 0.60, 12, 0.46, 2, 0.03, 0.035)
             sherds(1.72, 0.64, 0.12, 0.06, 12)
     else:
-        _wall([(0.0, 0.48), (0.7, 0.51), (1.4, 0.48), (2.0, 0.52)], v)
+        _wall([(-OUT, 0.49), (0.7, 0.51), (1.4, 0.48), (2.0 + OUT, 0.51)], v)
 
 
 @model('fab-wallDown', 1, 2, variants=3, **FABRIC)
 def fab_wall_down():
     v = variant()
     if v == 0:
-        mudwall([(0.48, 0.0), (0.51, 0.70)], [(0, 0.31), (0.6, 0.33), (1, 0.30)], 0.075, wander=0.02)
-        mudwall([(0.50, 1.02), (0.48, 2.0)], [(0, 0.32), (0.5, 0.29), (1, 0.31)], 0.075, salt=1, wander=0.02)
+        mudwall([(0.48, -NORTH), (0.51, 0.70)], [(0, 0.31), (0.6, 0.33), (1, 0.30)], 0.075, wander=0.02)
+        mudwall([(0.50, 1.02), (0.48, 2.0 + OUT)], [(0, 0.32), (0.5, 0.29), (1, 0.31)], 0.075, salt=1, wander=0.02)
         stage.door(0.50, 0.86)
         with item():
             lying_jar(0.66, 1.42, 0.8, turn=70)
             tuft(0.36, 1.70, 0.045, 0.06, 40)
             sherds(0.34, 0.40, 0.07, 0.10, 10)
     else:
-        _wall([(0.48, 0.0), (0.52, 0.7), (0.49, 1.4), (0.52, 2.0)], v)
+        _wall([(0.48, -NORTH), (0.52, 0.7), (0.49, 1.4), (0.52, 2.0 + OUT)], v)
 
 
-@model('fab-wallSmall', 1, 1, variants=3, **FABRIC)
+@model('fab-wallSmall', 1, 1, variants=2, **FABRIC)
 def fab_wall_small():
-    _wall([(0.0, 0.48), (0.5, 0.52), (1.0, 0.49)], variant())
+    """Whole: a gap of one tile leaves no room for a stretch that has come down."""
+    _wall([(-OUT, 0.49), (0.5, 0.52 if variant() == 0 else 0.47), (1.0 + OUT, 0.49)], 0, salt=variant())
+
+
+@model('fab-wallShort', 1, 1, variants=2, **FABRIC)
+def fab_wall_short():
+    """The same from north to south."""
+    _wall([(0.49, -NORTH), (0.52 if variant() == 0 else 0.47, 0.5), (0.50, 1.0 + OUT)], 0, salt=2 + variant())
 
 
 @model('fab-wallEarly', 2, 1, variants=2, **FABRIC)
 def fab_wall_early():
     """Missions 1 and 2: posts and mats with a thin skin of mud on one side."""
     v = variant()
-    matfence([(0.0, 0.48), (1.0, 0.51), (2.0, 0.50)], 0.28, coat=0.7 if v == 0 else 0.35, gap=None if v == 0 else (2,))
+    matfence([(-OUT, 0.48), (1.0, 0.51), (2.0 + OUT, 0.50)], 0.28, coat=0.7 if v == 0 else 0.35, gap=None if v == 0 else (2,))
     with item():
         if v == 1:
             sheet([(0.52, 0.56, 0.05), (0.74, 0.54, 0.03), (0.77, 0.74, 0.008), (0.50, 0.76, 0.010)], 'fab-hairmat', 0.007, 7, 0.0, 0.004, 2)
@@ -969,7 +982,7 @@ def fab_wall_early():
 @model('fab-wallDownEarly', 1, 2, variants=2, **FABRIC)
 def fab_wall_down_early():
     v = variant()
-    matfence([(0.48, 0.0), (0.51, 1.0), (0.50, 2.0)], 0.28, coat=0.6, gap=None if v == 0 else (1,))
+    matfence([(0.48, -NORTH), (0.51, 1.0), (0.50, 2.0 + OUT)], 0.28, coat=0.6, gap=None if v == 0 else (1,))
     with item():
         if v == 1:
             sheet([(0.54, 0.26, 0.05), (0.74, 0.28, 0.012), (0.75, 0.48, 0.008), (0.54, 0.50, 0.03)], 'fab-hairmat', 0.007, 7, 0.0, 0.004, 2)
@@ -978,7 +991,12 @@ def fab_wall_down_early():
 
 @model('fab-wallSmallEarly', 1, 1, variants=2, **FABRIC)
 def fab_wall_small_early():
-    matfence([(0.0, 0.49), (1.0, 0.51)], 0.28, coat=0.8 if variant() == 0 else 0.25, salt=variant())
+    matfence([(-OUT, 0.49), (1.0 + OUT, 0.51)], 0.28, coat=0.8 if variant() == 0 else 0.25, salt=variant())
+
+
+@model('fab-wallShortEarly', 1, 1, variants=2, **FABRIC)
+def fab_wall_short_early():
+    matfence([(0.50, -NORTH), (0.49, 1.0 + OUT)], 0.28, coat=0.8 if variant() == 0 else 0.25, salt=variant())
 
 
 def _fence(points, v, salt=0):

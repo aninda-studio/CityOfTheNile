@@ -217,7 +217,7 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
 | `pen` | 2x1, 1x1 | goats, sheep or geese behind mud wall or thorn | at the edge of the quarter, near homes |
 | `bins` | 1x1 | two or three small household grain bins | in the lee of homes of rank 3 and more |
 | `shade` | 1x1 | a reed shade on poles, mats, a jar | along ways and squares |
-| `wall` | 2x1, 1x2, 1x1 | a stretch of low or half-fallen wall that joins two buildings or closes a gap | between buildings that stand one or two tiles apart |
+| `wall` | 2x1, 1x2, 1x1 both ways | a low wall from the wall of one building to that of the next; the longer ones may have a gateway or be half fallen in the middle, those of one tile are whole. It goes on past its tiles, .16 to west and east, .08 to north and .16 to south, because a house's own wall stands a little inside its plot | only where both buildings have a wall within .14 of the edge of their plots (`src/art/floors.json`) and nobody goes through between them |
 | `fence` | 2x1, 1x2 | reeds or thorn | round gardens, near fields |
 | `ash` | 1x1, 2x2 | rubbish: ash, sherds, straw, bones, a dog's favourite place | on the edge of the town, down the slope, away from the river side and the doors |
 | `wood` | 1x1 | brushwood, dung cakes, palm ribs stacked to dry | beside homes and bakeries |
@@ -233,6 +233,9 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
   squares, one tile along the river, and everything the player has marked. Trees that the fabric plants (a persea in a yard, a sycamore fig at a square) are pictures of trees like the others.
 - **Nobody walks through it**: `ways.ts` treats what stands as closed. While the player places something, all fabric fades to a third, and what would stand under the new building disappears.
 - Places for people in it (`folk`) are used by the living town like those of buildings.
+- **A wall joins two walls or it is left out** (28 December 2026). It used to be put wherever anything stood at both ends, a tethering post or a heap too, and stood about in the open like a sample. Now
+  there are few: of twelve towns looked at two have one. That is accepted. Rows of homes that share their walls belong to the pictures of the homes, not to the fabric. A wall from west to east is
+  drawn beneath both houses, so that it ends at them and not on top of them.
 
 ## Progress
 

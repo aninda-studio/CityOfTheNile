@@ -8,6 +8,7 @@ import { newGame } from '../../../src/core';
 import { makeBuilding } from '../../../src/core/state';
 import {
   type Building,
+  type BuildingId,
   Crop,
   Feature,
   type GameState,
@@ -16,8 +17,8 @@ import {
 } from '../../../src/core/types';
 import { type FabricSources, growFabric, type Piece } from '../../../src/life/fabric';
 
-/** As if every piece had been photographed with three looks, and the ground plain and dry. */
-const ALL: FabricSources = { looks: () => 3, doors: () => [] };
+/** As if every piece had been photographed with three looks, and every building had walls right round its plot. */
+const ALL: FabricSources = { looks: () => 3, doors: () => [], gap: () => 0.06 };
 
 /** A flat dry plain without river, trees or roads, and the mission's own rules. */
 function plain(mission = 'm5'): { s: GameState; ctx: SimContext } {
@@ -36,8 +37,15 @@ function plain(mission = 'm5'): { s: GameState; ctx: SimContext } {
   return { s, ctx };
 }
 
-function home(s: GameState, x: number, y: number, since?: number, level = 3): Building {
-  const b = makeBuilding(CONTENT, s.buildings.length + 1, 'house', x, y);
+function home(
+  s: GameState,
+  x: number,
+  y: number,
+  since?: number,
+  level = 3,
+  type: BuildingId = 'house',
+): Building {
+  const b = makeBuilding(CONTENT, s.buildings.length + 1, type, x, y);
   b.built = 1;
   b.level = level;
   if (since !== undefined) b.since = since;
@@ -177,6 +185,48 @@ describe('the fabric of a town', () => {
     const only = growFabric(later.s, later.ctx, known);
     expect(only.length).toBeGreaterThan(0);
     expect(only.every((p) => p.name === 'fab-oven' && p.look < 2)).toBe(true);
+  });
+
+  it('runs a wall from the wall of one building to that of another, and puts none anywhere else', () => {
+    const { s, ctx } = plain();
+    const { map } = s;
+    // Four nooks between buildings that wish for nothing but walls: one and two tiles broad, two open to the south and
+    // two to the east. And a row with lanes that lead through.
+    const corners = '14,14 17,14 15,12 24,14 28,14 26,12 24,12 14,24 14,27 12,25 24,24 24,28 22,26 22,24';
+    for (const at of `${corners} 40,14 43,14 47,14 40,17 43,17 47,17`.split(' ')) {
+      const [x, y] = at.split(',').map(Number) as [number, number];
+      home(s, x, y, undefined, 0, 'physician');
+    }
+    const wallsWith = (gap: (b: Building, x: number, y: number) => number): Piece[] => {
+      const list: Piece[] = [];
+      for (let n = 0; n < 12; n++) {
+        // Whether one has a wall is thrown for each building: with another number it is another throw.
+        for (const b of s.buildings) b.id += 20;
+        for (let i = 0; i < map.bld.length; i++) if (map.bld[i]) map.bld[i] = (map.bld[i] as number) + 20;
+        // The doors lead away from the nooks.
+        const doors = (b: Building): [number, number][] => [b.y < 20 ? [1, 0] : [0, 1]];
+        list.push(...growFabric(s, ctx, { ...ALL, doors, gap }));
+      }
+      return list;
+    };
+    const walls = wallsWith(() => 0.13);
+    expect([...new Set(walls.map((p) => p.name))].sort()).toEqual([
+      'fab-wall',
+      'fab-wallDown',
+      'fab-wallShort',
+      'fab-wallSmall',
+    ]);
+    const stands = (x: number, y: number): boolean => map.bld[y * map.w + x] !== 0;
+    for (const { name, x, y, w, h } of walls) {
+      const down = /Down|Short/.test(name);
+      const both = down ? stands(x, y - 1) && stands(x, y + h) : stands(x - 1, y) && stands(x + w, y);
+      expect(both, `${name} at ${x},${y}`).toBe(true);
+      expect(x, 'in no lane').toBeLessThan(40);
+    }
+    // Next to buildings that stand far inside their plots, or have nothing there but posts, it would end in the air.
+    expect(wallsWith(() => 0.2)).toEqual([]);
+    const east = wallsWith((_, x, y) => (x === 28 || y === 28 ? 0.2 : 0));
+    expect(new Set(east.map((p) => p.name))).toEqual(new Set(['fab-wallSmall', 'fab-wallShort']));
   });
 
   it('opens a yard towards its home', () => {
