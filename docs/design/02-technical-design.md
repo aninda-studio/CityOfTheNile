@@ -248,6 +248,8 @@ One function per view type in `views.ts`: `hudView`, `buildOptions`, `paintOptio
 
 ## 9. Budgets
 
-- Web bundle under 1.5 MB uncompressed; release APK under 3 MB.
+- The build at most 20 MB of pictures and letters, 3 MB of bodies, 1 MB of voices and 2.5 MB of scripts (about 0.7 MB as they
+  come over the line); release APK under 25 MB. `npm run build` and `scripts/ci/check-apk.sh` refuse more. (Before the painted
+  pictures, the living town and PixiJS: a web bundle of 1.5 MB, an APK of 3 MB.)
 - Start to title screen under 2 seconds on a mid-range phone.
 - A day step under 4 ms on a mid-range phone at 400 buildings.

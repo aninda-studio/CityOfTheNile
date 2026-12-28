@@ -42,9 +42,11 @@ designer's decisions and the contracts between the parts of the work.
    stays; then the picture rises on it within a third of a second (at once with reduced motion). A veil lies over
    the map until the pictures of what it shows are there, 3 seconds at most, and 10 on the title. (Changed on
    25 December 2026: before, the title opened with old drawings, because it never waited.)
-7. **Budget.** Pictures at most 20 MB in all, the Android package at most 25 MB (before: 3 MB), the script
-   bundle as before under 1.5 MB. A mission loads only what it can show. The game must stay offline and ask
-   for no permission. This changes section 9 of the technical design.
+7. **Budget.** Pictures at most 20 MB in all, the Android package under 25 MB (before: 3 MB). A mission loads only
+   what it can show. The game must stay offline and ask for no permission. This changes section 9 of the
+   technical design. (28 December 2026: the scripts were to stay under 1.5 MB, which was the whole game before PixiJS,
+   the life of the town and the lists of 1,800 pictures. They now weigh 2.0 MB, 0.6 MB as they come over the line, and may
+   weigh 2.5. `npm run build` weighs every build and refuses one that is too heavy.)
 8. **Still honest.** What the pictures show follows the research notes; guesses are owned up to in the
    notes as before.
 9. **Scale.** A person 1.65 m tall is 0.36 tile, so a tile is about 4.6 m, and homes and workshops keep that
