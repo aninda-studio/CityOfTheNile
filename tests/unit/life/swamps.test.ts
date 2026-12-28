@@ -18,7 +18,7 @@ import { Dice } from '../../../src/life/scatter';
 import { LAND_FRAGMENT } from '../../../src/render/land/land-glsl';
 import { LINE_REACH, LINE_SCALE, Line, Lines, layYards, toYard } from '../../../src/render/land/lines';
 import { FILLED, staysWet } from '../../../src/render/land/swamp';
-import { clumpsOn, seatOn } from '../../../src/render/reedbeds';
+import { clumpsOn, type Reed, seatOn, theCut } from '../../../src/render/reedbeds';
 import { type InTown, inTown, riverAt } from './in-town';
 
 const EDGE = readFileSync(new URL('../../../src/render/land/edge.ts', import.meta.url), 'utf8');
@@ -291,6 +291,7 @@ describe('birds of the swamp', () => {
           return along && Math.abs(first.y - y) < 0.02 && Math.abs(first.z - z) < 0.02;
         });
         expect(under, `${name}: nothing stands at ${x.toFixed(2)}, ${y.toFixed(2)}`).toBeDefined();
+        expect(theCut(map, w.t.state.buildings).has(under as Reed), `${name}: it was cut`).toBe(false);
       }
     }
     expect(onStems).toBeGreaterThan(5);

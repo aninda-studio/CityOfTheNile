@@ -223,20 +223,23 @@ describe('coming to a stand', () => {
 });
 
 describe('somebody who stands in the way', () => {
-  /** A cow is to go to a point right behind an ox that lies there; how long does she try, and how does it end? */
-  const behindAnOther = (insists: boolean): { seconds: number; off: number } => {
+  /**
+   * A cow is to go to a point where an ox lies already, or to one so many tiles behind it; how long does she try, and
+   * how far from it does it end?
+   */
+  const behindAnOther = (insists: boolean, behind = 0.05): { seconds: number; off: number } => {
     const w = obedient('m5', 'cow', 'ox');
     const [cow, ox] = w.them as [Being, Being];
     const at = openGround(w, cow, new Dice(5));
     putAt(cow, at.x - 0.75, at.y);
     putAt(ox, at.x, at.y, Math.PI / 2);
     w.tell(ox, stay('chew', 600, 'chew'));
-    w.tell(cow, go({ x: at.x + 0.05, y: at.y }, 'graze', { near: 0.03, insists }));
+    w.tell(cow, go({ x: at.x + behind, y: at.y }, 'graze', { near: 0.03, insists }));
     let seconds = 0;
     w.pass(30, () => {
       if (cow.step?.why === 'graze') seconds += 1 / 30;
     });
-    return { seconds, off: cow.distanceTo(at.x, at.y) };
+    return { seconds, off: cow.distanceTo(at.x + behind, at.y) };
   };
 
   it('holds up whoever does not insist for a moment only: it thinks of something else', () => {
@@ -246,7 +249,12 @@ describe('somebody who stands in the way', () => {
   });
 
   it('is gone round by whoever insists', () => {
-    expect(behindAnOther(true).seconds).toBeGreaterThan(behindAnOther(false).seconds);
+    // Not the place where the other lies: nobody can come there, however long it tries.
+    const insists = behindAnOther(true, 0.75);
+    const lets = behindAnOther(false, 0.75);
+    expect(insists.off).toBeLessThan(0.08);
+    expect(insists.seconds).toBeLessThan(20);
+    expect(lets.off).toBeGreaterThan(0.3);
   });
 });
 

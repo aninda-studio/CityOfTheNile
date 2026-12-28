@@ -83,7 +83,7 @@ describe('order of standing things', () => {
     const wall = { look: 0, of: 1, closed: true };
     const orderOf = (homes: [number, number][], piece: Piece): (string | undefined)[] => {
       const houses = homes.map(([x, y], k) => makeBuilding(CONTENT, k + 1, 'house', x, y));
-      const list = collectStanding(map, houses, typeIndexOf, growScenery(PICTURES, map, 5, [piece]));
+      const list = collectStanding(map, houses, typeIndexOf, growScenery(PICTURES, map, 5, [piece], []));
       const built = list.filter((s) => s.grown?.kind !== 'plant' && s.grown?.kind !== 'tree');
       return built.map((s) => s.grown?.name ?? `house ${s.building?.id}`);
     };

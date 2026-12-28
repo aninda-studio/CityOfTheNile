@@ -22,7 +22,7 @@ const IN_THE_OPEN: Readonly<Partial<Record<BuildingId, string>>> = {
   brickyard: 'mould',
   dateGrove: 'pluck',
   quarry: 'hammer',
-  reedCutter: 'cut',
+  reedCutter: 'bundle',
   cemetery: 'hoe',
 };
 

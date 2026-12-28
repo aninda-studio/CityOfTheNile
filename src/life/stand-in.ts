@@ -44,7 +44,6 @@ const PERSON_STAYS = [
   'play',
   'watch',
   'alert',
-  'cut',
 ];
 const CATTLE_MOVES: Moves = { walk: 0.36, forage: 0.2, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
 const BEAST_STAYS = ['stand', 'lie', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];

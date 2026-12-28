@@ -5,12 +5,14 @@
 // the arms of the river that fall dry in winter, papyrus and lilies only where the water stays all year. In winter the
 // reeds are half straw, and where the water has gone they are yellow until the next flood.
 //
+// Where reed cutters work, the beds round their place are cut down: all of it close by, then bite after bite.
+//
 // From docs/research/visual/land-plants.md (papyrus, reed, lotus) and 4.4 of docs/research/life/nature-in-numbers.md.
-// How long the beds are, how thickly they stand and when exactly the reeds turn is a guess.
+// How long the beds are, how thickly they stand, when exactly the reeds turn and how far one cuts is a guess.
 import { K } from '../core/constants';
-import { type MapState, Terrain } from '../core/types';
+import { type Building, type MapState, Terrain } from '../core/types';
 import { scatter } from '../life/scatter';
-import { BIG, cloudAt } from './land/cloud';
+import { BIG, cloudAt, MIDDLING } from './land/cloud';
 import { WaterEdge } from './land/edge';
 import { step } from './land/numbers';
 import { bedAt, laneAt, staysWet, waterLeft } from './land/swamp';
@@ -53,6 +55,9 @@ const LILIES = 0.22;
 
 /** Numbers that keep one throw apart from another at the same place. */
 const Throw = { x: 61, y: 62, size: 63, look: 64, own: 65, stands: 66 } as const;
+
+/** So far from the plot of the reed cutters, in tiles, everything has been cut, and so far off nothing. */
+const CUT = { bare: 0.8, whole: 4.4 } as const;
 
 /** Whether a swamp has water at the driest time of the year. */
 export const isLasting = (stays: number): boolean => waterLeft(stays, DRIEST) > 0.3;
@@ -108,6 +113,41 @@ function growBeds(map: MapState): Reed[] {
     if (r && (r.name === LOTUS || hasCompany(i, (k - i) / columns))) all.push(r);
   });
   return all;
+}
+
+/** What the reed cutters of a town have cut: round their plots, and farther off by bites as wide as a man's morning. */
+export function cutOf(map: MapState, buildings: readonly Building[]): ReadonlySet<Reed> {
+  const cut = new Set<Reed>();
+  const plots = buildings.filter((b) => b.type === 'reedCutter' && b.built >= 1);
+  if (plots.length === 0) return cut;
+  for (const r of reedbedsOf(map)) {
+    if (r.name === LOTUS) continue;
+    let far: number = CUT.whole;
+    for (const b of plots) {
+      const [dx, dy] = [Math.max(b.x - r.x, r.x - b.x - b.w, 0), Math.max(b.y - r.y, r.y - b.y - b.h, 0)];
+      far = Math.min(far, Math.sqrt(dx * dx + dy * dy));
+    }
+    const bites = 0.5 + (cloudAt(r.x, r.y, MIDDLING, 0) - 0.5) * 1.8 + (r.own - 0.5) * 0.25;
+    if (far < CUT.whole && step(CUT.bare, CUT.whole, far) <= Math.max(0, bites)) cut.add(r);
+  }
+  return cut;
+}
+
+interface Kept {
+  rev: number;
+  buildings: readonly Building[];
+  cut: ReadonlySet<Reed>;
+}
+
+const keptCuts = new WeakMap<object, Kept>();
+
+/** The same, worked out once for every state of the map. */
+export function theCut(map: MapState, buildings: readonly Building[]): ReadonlySet<Reed> {
+  const kept = keptCuts.get(map.terrain);
+  if (kept && kept.rev === map.rev && kept.buildings === buildings) return kept.cut;
+  const cut = cutOf(map, buildings);
+  keptCuts.set(map.terrain, { rev: map.rev, buildings, cut });
+  return cut;
 }
 
 const byTile = new WeakMap<object, ReadonlyMap<number, readonly Reed[]>>();

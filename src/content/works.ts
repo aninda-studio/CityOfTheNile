@@ -255,6 +255,8 @@ export const WORKS = {
       'X. Landreau and others, "On the possible use of hydraulic force to assist with building the step pyramid of Saqqara", PLOS ONE 19 (2024), for its measurements only',
     lehnerGangs:
       'M. Lehner, "Of Gangs and Graffiti: How Ancient Egyptians Organized their Labor Force", Aeragram 7/1 (2004)',
+    lehnerWaterfront:
+      'M. Lehner, "On the Waterfront: Canals and Harbors in the Time of Giza Pyramid-Building", Aeragram 15/1–2 (2014)',
     lehnerSphinx:
       'M. Lehner, Archaeology of an Image: The Great Sphinx of Giza (dissertation, Yale University, 1991)',
     lehnerPlateau:

@@ -651,13 +651,12 @@ def papyrus_maker():
     low_wall(0.12, 0.2, 0.075, 0.86, 0.22, 'mud')
     with fragile():
         pole_shade(0.32, 0.32, 0.62, 0.36, 0.38, m=own('stalkdry'))
-        papyrus_clump(1.80, 0.3, 30, 0.74, 0.13, seed=1)
-        papyrus_clump(1.52, 0.2, 18, 0.62, 0.10, seed=2)
     stain(1.42, 1.0, 0.4, 0.34, 'silt', 0.5)
     with item():
         papyrus_stalks(1.60, 1.14, 0.84, 0.28, 80, splay=0.06)
         papyrus_stalks(1.42, 1.10, 0.80, 0.16, 34, salt=2, layers=2, turn=-7, splay=0.05)
         papyrus_stalks(1.72, 1.18, 0.82, 0.16, 30, salt=3, layers=4, turn=9, splay=0.03, dry=0.5)
+        papyrus_stalks(1.24, 0.34, 0.66, 0.15, 36, salt=8, layers=3, turn=86, splay=0.05, dry=0.2)      # brought this morning
         c = rng('mops')
         brush([(1.12 + 0.045 * (i % 4) + c.gauss(0, 0.012), 0.84 - 0.05 * (i // 4) + c.gauss(0, 0.012), 0.008 + 0.012 * (i // 4)) for i in range(11)], c.uniform(-0.3, 0), -1.0, 0.085)
         peelings(1.06, 1.18, 0.15, 0.08)

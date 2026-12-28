@@ -8,7 +8,7 @@
 // From docs/research/life/birds.md and, for the bats, animals-wild.md, cards and part 4; heights are drawn in at
 // the scale of the map [guess].
 import type { BuildingId } from '../../core/types';
-import { clumpsOn, type Reed, seatOn } from '../../render/reedbeds';
+import { clumpsOn, type Reed, seatOn, theCut } from '../../render/reedbeds';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
 import { G } from '../land';
@@ -341,15 +341,18 @@ class Fliers extends Company {
     return this.town.taken(seat.x, seat.y, me.room) ? null : seat;
   }
 
-  /** The clumps of reeds and papyrus on a tile that stand out of the water, less those where somebody has built or dug. */
+  /** The clumps of reeds and papyrus on a tile that stand out of the water, less what people have cut, built over or dug up. */
   private stemsOn(tile: number): readonly Reed[] {
     const { land } = this.town;
     if (!land.map || tile < 0) return [];
+    const cut = theCut(land.map, this.town.state.buildings);
     return clumpsOn(land.map, tile).filter(
       (r) =>
+        !cut.has(r) &&
         [-ROOM, ROOM].every((dx) =>
           [-ROOM, ROOM].every((dy) => !NO_REEDS.has(land.groundAt(r.x + dx, r.y + dy))),
-        ) && seatOn(r, 0).z > land.depthAt(r.x, r.y) + ABOVE,
+        ) &&
+        seatOn(r, 0).z > land.depthAt(r.x, r.y) + ABOVE,
     );
   }
 

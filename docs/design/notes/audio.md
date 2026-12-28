@@ -90,8 +90,12 @@ An animal is heard when it is in view and does what makes its kind call (`animal
 - **Quiet and never a loop.** Measured over five minutes in three towns, three seasons and three distances
   there are from less than one to eleven calls a minute, and the silence between them is of every length: over
   nine days one in five was shorter than half the average, one in six longer than one and a half times it. A
-  voice just heard is rare for a minute; no two calls of a kind follow each other; a town that runs three times
-  as fast does not call three times as much. A hot noon silences the birds, except the kite.
+  voice just heard is rare for a minute; no two calls of a kind follow each other. A hot noon silences the
+  birds, except the kite.
+- **A faster town is no noisier.** At three times the speed three times as many heads go up in a minute, and each
+  of them has a voice. So the ear measures how fast the town runs, and of three heads only one is heard, as chance
+  will have it. In twelve listenings of five minutes there were 235 occasions at the calm speed and 274 at three
+  times the speed; before this rule there were 352.
 - **Each its own.** A big animal is a little deeper than a small one, always by the same amount, and calves,
   kids and lambs are clearly higher.
 - **Files.** Each kind has one small file, fetched when somebody of that kind calls for the first time and

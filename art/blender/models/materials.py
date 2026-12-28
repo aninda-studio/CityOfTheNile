@@ -56,9 +56,10 @@ def strewn(x, y, rx, ry, n, salt=0, edge=1.0):
     return np.stack([x + rx * q * np.cos(a), y + ry * q * np.sin(a)], axis=1)
 
 
-def sheaf(x, y, length=0.42, r=0.045, turn=0.0, z=0.0, m='reedgreen', head='papyrushead', up=False, lean=(0.0, 0.0), count=46, ties=(0.2, 0.52), salt=0, flare=0.55):
+def sheaf(x, y, length=0.42, r=0.045, turn=0.0, z=0.0, m='reedgreen', head='papyrushead', up=False, lean=(0.0, 0.0), count=46, ties=(0.2, 0.52), salt=0, flare=0.55, tie='rope', butt=None):
     """A bundle of cut stems, stem by stem, tied with twisted reed; lying (its heads to the east, turned by `turn`
-    degrees), or standing with its butts spread."""
+    degrees), or standing with its butts spread. `butt`: the material of the lowest quarter, where the stem was in
+    the mud."""
     if not wanted_():
         return
     c = np.random.default_rng(rng(f'sheaf{x:.3f}{y:.3f}{salt}').getrandbits(32))
@@ -77,6 +78,10 @@ def sheaf(x, y, length=0.42, r=0.045, turn=0.0, z=0.0, m='reedgreen', head='papy
             high = z + r * 0.92 + np.maximum(-0.9, oy) * r * 0.92 * k
             return np.stack([x + math.cos(t) * along - math.sin(t) * across, y + math.sin(t) * along + math.cos(t) * across, np.maximum(high, z + 0.004)], axis=1)
         foot, waist, top = lie(-length / 2 + c.uniform(-0.012, 0.012, count), r, 1.0), lie(np.zeros(count), r, 0.86), lie(long - length / 2, r, 1.0 + flare * 0.7)
+    if butt:
+        above = foot + (waist - foot) * 0.48
+        stems(foot, above, 0.0054, butt, taper=0.98, name='sheaf')
+        foot = above
     stems(foot, waist, 0.0052, m, taper=0.92, name='sheaf')
     stems(waist, top, 0.0048, m, taper=0.62, name='sheaf')
     if head:
@@ -88,7 +93,7 @@ def sheaf(x, y, length=0.42, r=0.045, turn=0.0, z=0.0, m='reedgreen', head='papy
         if up:
             f = 0.58 + abs(k - 0.55) * 1.4
             cx, cy, cz = x + lean[0] * k, y + lean[1] * k, z + length * k
-            tube([(cx + r * f * math.cos(i * math.tau / 12), cy + r * f * math.sin(i * math.tau / 12), cz + 0.003 * math.sin(i)) for i in range(13)], 0.0055, 'rope', n=5)
+            tube([(cx + r * f * math.cos(i * math.tau / 12), cy + r * f * math.sin(i * math.tau / 12), cz + 0.003 * math.sin(i)) for i in range(13)], 0.0055, tie, n=5)
         else:
             s, w = (k - 0.5) * length, r * 0.98
             pts = []
@@ -96,7 +101,7 @@ def sheaf(x, y, length=0.42, r=0.045, turn=0.0, z=0.0, m='reedgreen', head='papy
                 g = i * math.tau / 12
                 across, high = w * math.cos(g), z + r * 0.92 + w * 0.98 * math.sin(g)
                 pts.append((x + math.cos(t) * s - math.sin(t) * across, y + math.sin(t) * s + math.cos(t) * across, max(z + 0.003, high)))
-            tube(pts, 0.0055, 'rope', n=5)
+            tube(pts, 0.0055, tie, n=5)
 
 
 def _unit(v):
@@ -154,120 +159,180 @@ def skiff(x, y, length=0.82, wide=0.17, turn=0.0, z=0.0, m='reedgreen', done=1.0
         ball(*q, wide * 0.075, 'reed', n=8)
 
 
-def marsh(shore, x0, y0, x1, y1, deep=0.09, salt=0):
-    """Wet mud running down into still water north of `shore(x)`; gives the height of its ground."""
-    def height(x, y):
-        s = y - shore(x) + 0.035 * swell(x, y, 0.26, salt) + 0.018 * swell(x, y, 0.09, salt + 1)
-        z = -deep * (1 - ramp(s, -0.17, 0.02)) + 0.010 + 0.007 * swell(x, y, 0.06, salt + 2)
-        side = np.minimum(x - x0, x1 - x) - 0.11 + 0.05 * swell(x, y, 0.20, salt + 3) + 0.02 * swell(x, y, 0.06, salt + 6)
-        back = y - y0 - 0.10 + 0.05 * swell(x, y, 0.23, salt + 7)
-        rim_ = np.minimum(np.minimum(side, back), 0.7 * np.hypot(np.minimum(side - 0.12, 0), np.minimum(back - 0.12, 0)) * -1 + 0.12)
-        z = np.where(z < 0.008, 0.012 - (0.012 - z) * ramp(rim_, 0.0, 0.10), z)
-        z = z - 0.05 * ramp(-rim_, 0.025, 0.09)
-        return z - 0.10 * ramp(s, 0.10, 0.42) + 0.016 * swell(x, y, 0.05, salt + 4) * ramp(s, 0.05, 0.2) * (1 - ramp(s, 0.3, 0.45))
-
-    def tone(x, y, z):
-        up = (z + 0.03) / 0.075 + 0.35 * swell(x, y, 0.10, salt + 5) + 0.25 * ramp(y - shore(x), 0.0, 0.3)
-        return np.floor(np.clip(up, 0, 0.99) * 8 + 0.6 * grains(x, y))
-    with paving():
-        terrain(x0, y0, x1 - x0, y1 - y0, height, soils('#43382c', '#a88f6a', 9, 'marsh'), tone, cell=0.014, pit=True)
-        box(x0 + 0.03, y0 + 0.03, x1 - x0 - 0.06, y1 - y0 - 0.06, 0.01, custom('stillwater', base='#5e5c42', shade='#494934', light='#747155', bump=0.04, rough=0.05, grain=6), z=-0.032, bevel=0)
-    dig_low(height, lambda x, y: (y < shore(x) + 0.12) & (x > x0 + 0.03) & (x < x1 - 0.03) & (y > y0 + 0.02), x0, y0, x1, y1, 0.025)
-    return height
+YELLOW = 'tie'          # the cords round bundles and skiffs
 
 
-def cutters(boat):
-    c = rng('reeds')
-    marsh(lambda x: 0.80 + 0.10 * np.sin(np.asarray(x) * 2.6 + 0.4), 0.02, 0.10, 1.98, 1.35)
-    # the wall of plants, with the bay the men have cut into it
-    with fragile():
-        for i in range(17):
-            x = 0.10 + 1.80 * (i + 0.5) / 17
-            bay = 0.95 < x < 1.52
-            for j in range(3):
-                y = 0.16 + 0.15 * j + c.uniform(-0.03, 0.03)
-                if bay and j > 0:
-                    continue
-                if x < 0.42 and boat or j == 2 and c.random() < 0.35:
-                    continue
-                papyrus_clump(x + c.uniform(-0.04, 0.04), y, 17, c.uniform(0.70, 0.98) - 0.07 * j, 0.105, seed=i * 3 + j)
-        for x, y, w, d, n in ((0.05, 0.14, 0.40, 0.42, 130), (1.72, 0.42, 0.22, 0.26, 50)):
-            reed_bed(x, y, w, d, n, 0.70)
-        # stubble in the bay
-        p = strewn(1.22, 0.48, 0.24, 0.19, 90, 1)
-        z0 = np.full((len(p), 1), -0.05)
-        stems(np.concatenate([p, z0], axis=1), np.concatenate([p + 0.004, z0 + 0.075 + 0.03 * np.sin(np.arange(len(p)) * 7)[:, None]], axis=1), 0.0052, 'papyrusgreen', taper=0.95)
-    return c
+def fresh_and_foot():
+    """Stems of the day, and the lowest part of a stem, which was in the mud."""
+    custom('tie', base='#c9a85a', shade='#a98a42', light='#dcc07c', bump=0.5)
+    custom('cutgreen', base='#858a5a', shade='#666b42', light='#a1a578', bump=0.6, fibre='y')
+    custom('reedbutt', base='#7f624a', shade='#644a37', light='#9a7d61', bump=0.4, fibre='y')
+
+
+def bundle(x, y, turn=0.0, z=0.0, m='cutgreen', up=False, lean=(0.0, 0.0), salt=0, head=None):
+    """What a man carries on his back: shorter than he is and as thick as his body, red-brown at the foot, one yellow
+    cord round the middle."""
+    fresh_and_foot()
+    c = rng(f'bundle{x:.3f}{y:.3f}{salt}')
+    long = c.uniform(0.235, 0.285)
+    sheaf(x, y, long, c.uniform(0.038, 0.047), turn=turn, z=z, m=m, head=head, up=up, lean=lean, count=70,
+          ties=(c.uniform(0.36, 0.48),), salt=salt, flare=0.30, tie=YELLOW, butt='reedbutt')
+
+
+def stack(x, y, rows, turn=0.0, tones=('reed', 'cutgreen'), salt=0):
+    """Bundles laid down side by side and on top of each other, the older ones below."""
+    c = rng(f'stack{x:.3f}{y:.3f}{salt}')
+    a = math.radians(turn + 90)
+    z = 0.0
+    for k, n in enumerate(rows):
+        for i in range(n):
+            s = (i - (n - 1) / 2) * 0.088 + c.uniform(-0.006, 0.006)
+            m = tones[min(k, len(tones) - 1)]
+            bundle(x + s * math.cos(a) + c.uniform(-0.02, 0.02), y + s * math.sin(a), turn=turn + c.gauss(0, 4) + 180 * (c.random() < 0.3), z=z, m=m, salt=salt * 20 + k * 8 + i)
+        z += 0.070
 
 
 def stooks(places, seed=0):
-    """Bundles set up on their butts to dry, leaning together: fresh ones green, older ones straw."""
+    """Bundles set up on their feet to dry, leaning together: fresh ones green, older ones straw."""
     for i, (x, y, m) in enumerate(places):
-        sheaf(x, y, 0.40 + 0.04 * (i % 3), 0.056, up=True, m=m, head='papyrushead' if m != 'reed' else 'plume', lean=(0.03 * math.cos(i * 2.4), 0.03 * math.sin(i * 2.4)), salt=seed + i, count=60)
+        bundle(x, y, up=True, m=m, lean=(0.03 * math.cos(i * 2.4), 0.03 * math.sin(i * 2.4)), salt=seed + i,
+               head={'cutgreen': 'papyrushead'}.get(m, 'plume') if i % 2 else None)
 
 
-@model('reedCutter', 2, 2, variants=2, uneven=0.3)
+def swathe(x, y, length, broad, n, m, turn=0.0, salt=0, head=None):
+    """Whole stems laid out loose side by side to dry, feet to one side."""
+    c = np.random.default_rng(rng(f'swathe{salt}{x:.2f}').getrandbits(32))
+    t = math.radians(turn)
+    s = c.uniform(-broad / 2, broad / 2, n)
+    long = length * c.uniform(0.78, 1.06, n)
+    skew = c.normal(0, 0.055, n)
+    off = c.uniform(-0.03, 0.03, n)
+    up = 0.004 + 0.020 * c.random(n) * (1 - (2 * np.abs(s) / broad) ** 2)
+
+    def at(along, side, z):
+        return np.stack([x + math.cos(t) * along - math.sin(t) * side, y + math.sin(t) * along + math.cos(t) * side, z], axis=1)
+    foot, top = at(off - long / 2, s, up), at(off + long / 2, s + skew * long, up + 0.006)
+    fresh_and_foot()
+    low = foot + (top - foot) * 0.14
+    stems(foot, low, 0.0056, 'reedbutt', taper=1.0, name='swathe')
+    stems(low, top, 0.0054, m, taper=0.7, name='swathe')
+    if head:
+        k = 8
+        base, d = np.repeat(top, k, axis=0), np.repeat(_unit(top - foot), k, axis=0)
+        d = _unit(d + c.normal(0, 0.5, d.shape) * (1, 1, 0.3))
+        d[:, 2] = np.abs(d[:, 2]) * 0.3
+        blades(base, base + d * c.uniform(0.03, 0.055, len(d))[:, None], _unit(np.cross(d, c.normal(0, 1, d.shape))), 0.005, head, name='heads')
+
+
+def prop(x, y, turn=0.0):
+    """Two short logs on which one end of a skiff lies while it is bound."""
+    a = math.radians(turn)
+    for k in (0, 1):
+        dx, dy = (0.02 * k - 0.01) * math.cos(a), (0.02 * k - 0.01) * math.sin(a)
+        rod((x + dx - 0.10 * math.sin(a), y + dy + 0.10 * math.cos(a), 0.018 + 0.03 * k), (x + dx + 0.10 * math.sin(a), y + dy - 0.10 * math.cos(a), 0.018 + 0.03 * k), 0.018, 'woodpale', n=8)
+
+
+def pole(x, y, length, turn, z=0.0):
+    """The long pole with a forked foot that pushes a skiff through the reeds."""
+    a = math.radians(turn)
+    q = (x + length * math.cos(a), y + length * math.sin(a))
+    rod((x, y, z + 0.008), (*q, z + 0.012), 0.0075, 'woodpale', r2=0.006, n=7)
+    for s in (-1, 1):
+        rod((*q, z + 0.012), (q[0] + 0.05 * math.cos(a + s * 0.35), q[1] + 0.05 * math.sin(a + s * 0.35), z + 0.012), 0.006, 'woodpale', n=6)
+
+
+def first_cut():
+    """A new workplace of the reed cutters. Nothing is built here: the cord is stretched and the first bundles are
+    brought, and day by day more lies about, all of it still green. Returns False where the place is finished."""
+    if not state().startswith('site'):
+        return False
+    step = int(state()[4])
+    with mirrored(variant() == 1), only('site'):
+        stack(1.50, 0.48, ((2,), (3,), (4, 2), (5, 3))[step], turn=6, tones=('cutgreen',))
+        coil(1.06, 0.66, 0.035, 3)
+        if step > 0:
+            swathe(0.62, 0.94, 0.80, 0.24, 150, 'cutgreen', turn=9, salt=1, head='papyrushead')
+            litter(strewn(0.8, 0.85, 0.70, 0.45, 120 * step, 3), 'cutgreen', 0.05, 0.006, 3)
+        if step > 1:
+            swathe(0.52, 1.44, 0.70, 0.28, 130, 'cutgreen', turn=-12, salt=3)
+        if step > 2:
+            stooks([(1.70, 1.00, 'cutgreen'), (1.78, 1.07, 'cutgreen'), (1.66, 1.08, 'cutgreen')])
+    return True
+
+
+@model('reedCutter', 2, 2, variants=2, uneven=0.3, site='own')
 def reed_cutter():
-    with mirrored(variant() == 1):
-        cutters(True)
+    """The place on dry ground beside the swamp to which the reeds are brought: a skiff that is bound together there or
+    drawn up, bundles in a stack and on their feet, stems laid out to dry. What grows is the swamp's own."""
+    if first_cut():
+        return
+    if variant() == 0:              # three men bind a new skiff: it lies on the ground, one end on a prop, and they stand in it
         with item():
-            skiff(0.44, 0.84, 0.84, 0.18, turn=-16, z=-0.028, m='reedgreen' if variant() == 0 else 'reedx')
-            sheaf(0.40, 0.83, 0.34, 0.034, turn=-14, z=0.035, salt=9)
-            # the stack, green on top, fading below
-            for i in range(5):
-                sheaf(1.34 + 0.01 * (i % 2), 1.20 + 0.088 * i, 0.46, 0.044, turn=c_(i, 5), m='reed', head='plume' if i % 2 else 'papyrushead', salt=i)
-            for i in range(4):
-                sheaf(1.33, 1.245 + 0.088 * i, 0.46, 0.044, turn=c_(i + 7, 5), z=0.075, m='reedgreen' if i > 1 else 'reed', salt=i + 20)
-            for i in range(2):
-                sheaf(1.35, 1.29 + 0.09 * i, 0.44, 0.042, turn=c_(i + 3, 7), z=0.148, m='reedgreen', salt=i + 40)
-            litter(strewn(1.0, 1.20, 0.75, 0.42, 420, 3), 'reed', 0.05, 0.006, 3)
-            litter(strewn(1.15, 1.05, 0.5, 0.22, 160, 4), 'reedgreen', 0.06, 0.006, 4)
-            coil(0.40, 1.42, 0.045)
-            coil(0.54, 1.50, 0.035, 3)
+            prop(0.86, 0.50, turn=-8)
+            skiff(0.62, 0.52, 0.90, 0.19, turn=-8, m='reedgreen', done=0.8)
+            swathe(0.64, 0.95, 0.80, 0.24, 150, 'cutgreen', turn=9, salt=1, head='papyrushead')
+            stack(1.52, 0.46, (5, 4, 2), turn=6)
+            stack(1.46, 1.52, (3, 1), turn=-24, tones=('cutgreen',), salt=2)
+            swathe(0.50, 1.46, 0.70, 0.28, 130, 'reed', turn=-14, salt=3)
+            coil(0.20, 0.76, 0.045)
+            coil(1.04, 0.72, 0.035, 3)
+            litter(strewn(0.75, 0.80, 0.75, 0.45, 420, 3), 'cutgreen', 0.05, 0.006, 3)
+            litter(strewn(1.2, 1.30, 0.75, 0.55, 420, 4), 'reed', 0.05, 0.006, 4)
         with fragile():
-            stooks([(1.74, 1.30, 'reedgreen'), (1.82, 1.38, 'reedgreen'), (1.72, 1.42, 'reed'), (1.80, 1.62, 'reed'), (1.71, 1.70, 'reed'), (1.84, 1.76, 'reed')])
-        if variant() == 1:      # a second skiff being bound on the bank
-            with item():
-                skiff(0.62, 1.66, 0.72, 0.17, turn=5, m='reedgreen', done=0.55)
+            stooks([(1.72, 0.98, 'cutgreen'), (1.80, 1.05, 'cutgreen'), (1.70, 1.09, 'reed'), (1.79, 1.17, 'reed'), (1.60, 1.04, 'reed')])
         with working():
-            person(1.18, 0.62, 'cut', 'n', wear='loin', z=-0.03)
-            person(0.95, 1.06, 'shoulder', 's', wear='loin', holds='reeds', phase=0.3)
-            person(*((0.98, 1.42) if variant() == 0 else (0.60, 1.45)), 'bundle', 'e' if variant() == 0 else 's', wear='loin')
-
-
-def c_(i, spread):
-    return spread * math.sin(i * 12.9898)
-
-
-@model('reedBank', 2, 2, variants=2, uneven=0.3)
-def reed_bank():
-    """Mission 1: the same bank without a boat; the day's cut is spread on the ground to dry."""
-    with mirrored(variant() == 1):
-        cutters(False)
+            person(0.27, 0.57, 'pull', 'e', wear='loin', z=0.04)
+            person(0.62, 0.53, 'pull', 'w', wear='loin', z=0.03)
+            person(0.98, 0.48, 'pull', 'w', wear='loin', z=0.04)
+            person(1.22, 0.96, 'shoulder', 's', wear='loin', holds='reeds', phase=0.3)
+            person(1.10, 1.50, 'bundle', 'w', wear='loin')
+    else:                           # the skiff of last year drawn up, straw-coloured; bundles from the morning's cut
         with item():
-            # swathes laid out loose, side by side, the older ones pale
-            c = rng('swathe')
-            for k, (y, m, x0, x1) in enumerate(((1.12, 'reedgreen', 0.22, 0.86), (1.32, 'reedgreen', 0.18, 0.92), (1.52, 'reed', 0.20, 0.80), (1.71, 'reed', 0.26, 0.74))):
-                pairs = []
-                for i in range(int((x1 - x0) / 0.0085)):
-                    x = x0 + (x1 - x0) * c.random()
-                    up = 0.004 + 0.022 * c.random()
-                    pairs.append(((x, y + 0.085 + c.uniform(-.02, .02), up), (x + c.gauss(0, 0.03), y - 0.085 + c.uniform(-.03, .03), up + 0.008)))
-                reeds(pairs, m, 0.0052, seed=f'swathe{k}')
-            for i in range(4):
-                sheaf(1.32, 1.24 + 0.088 * i, 0.44, 0.044, turn=c_(i, 6), m='reed' if i else 'reedgreen', head='plume', salt=i)
-            for i in range(2):
-                sheaf(1.32, 1.30 + 0.09 * i, 0.44, 0.042, turn=c_(i + 3, 8), z=0.075, m='reedgreen', salt=i + 40)
-            litter(strewn(0.95, 1.25, 0.8, 0.45, 420, 3), 'reed', 0.05, 0.006, 3)
-            coil(1.06, 1.74, 0.035, 3)
+            skiff(1.36, 0.42, 0.94, 0.20, turn=14, m='reedx')
+            pole(0.78, 0.66, 0.92, 7)
+            stack(0.44, 0.48, (6, 4, 3), turn=-12, salt=5)
+            stack(0.50, 1.42, (4, 2), turn=20, tones=('reed', 'reed'), salt=6)
+            swathe(1.40, 1.04, 0.84, 0.28, 170, 'cutgreen', turn=-9, salt=7, head='papyrushead')
+            swathe(1.36, 1.56, 0.74, 0.25, 130, 'reed', turn=11, salt=8)
+            coil(1.00, 0.24, 0.045)
+            litter(strewn(1.1, 1.20, 0.80, 0.55, 460, 3), 'reed', 0.05, 0.006, 3)
+            litter(strewn(0.9, 0.85, 0.70, 0.35, 280, 4), 'cutgreen', 0.05, 0.006, 4)
+        with fragile():
+            stooks([(0.20, 0.92, 'cutgreen'), (0.29, 0.98, 'cutgreen'), (0.18, 1.03, 'reed'), (0.31, 1.09, 'reed')], 9)
+        with working():
+            person(0.74, 0.98, 'shoulder', 'w', wear='loin', holds='reeds', phase=0.3)
+            person(0.86, 1.34, 'bundle', 'e', wear='loin')
+            person(1.72, 1.32, 'bundle', 'w', wear='loin')
+
+
+@model('reedBank', 2, 2, variants=2, uneven=0.3, site='own')
+def reed_bank():
+    """Mission 1: the same place without a boat; the day's cut is spread on the ground to dry."""
+    if first_cut():
+        return
+    with mirrored(variant() == 1):
+        with item():
+            if variant() == 0:
+                swathe(0.56, 0.42, 0.78, 0.30, 170, 'cutgreen', turn=-5, salt=1)
+                swathe(0.52, 0.86, 0.74, 0.30, 160, 'cutgreen', turn=4, salt=2)
+                swathe(0.60, 1.38, 0.72, 0.34, 160, 'reed', turn=-3, salt=3)
+                stack(1.48, 0.50, (4, 2), turn=10, salt=4)
+            else:
+                swathe(0.50, 0.50, 0.76, 0.34, 170, 'reed', turn=7, salt=1)
+                swathe(1.42, 1.40, 0.80, 0.32, 170, 'cutgreen', turn=-8, salt=2)
+                stack(1.50, 0.52, (5, 3, 1), turn=-6, salt=4)
+                stack(0.50, 1.46, (3, 1), turn=22, tones=('reed',), salt=5)
+            litter(strewn(1.0, 1.0, 0.85, 0.70, 480, 3), 'reed', 0.05, 0.006, 3)
+            litter(strewn(0.8, 0.75, 0.60, 0.45, 260, 4), 'cutgreen', 0.05, 0.006, 4)
+            coil(1.06, 1.66, 0.035, 3)
             # a wooden sickle set with flints
             tube([(1.18 + 0.05 * math.sin(t), 1.72 - 0.05 * math.cos(t), 0.012) for t in (0.0, 0.5, 1.0, 1.5, 2.0, 2.5)] + [(1.17, 1.80, 0.012)], 0.0085, 'woodpale', n=6)
         with fragile():
-            stooks([(1.70, 1.28, 'reedgreen'), (1.79, 1.34, 'reedgreen'), (1.72, 1.42, 'reed'), (1.80, 1.66, 'reed'), (1.71, 1.74, 'reed')])
+            stooks([(1.66, 0.98, 'cutgreen'), (1.75, 1.04, 'cutgreen'), (1.64, 1.09, 'reed'), (1.76, 1.16, 'reed')])
         with working():
-            person(1.18, 0.62, 'cut', 'n', wear='loin', who='early-man', z=-0.03)
-            person(1.02, 1.04, 'shoulder', 's', wear='loin', who='early-man', holds='reeds', phase=0.3)
-            person(1.00, 1.46, 'bundle', 'e', wear='loin', who='early-woman', woman=True)
+            person(1.12, 0.84, 'shoulder', 's', wear='loin', who='early-man', holds='reeds', phase=0.3)
+            person(1.10, 1.32, 'bundle', 'e', wear='loin', who='early-woman', woman=True)
+            person(1.04, 0.42, 'lay', 'w', wear='loin', who='early-man')
 
 
 # ---------------------------------------------------------------- the brickyard
@@ -375,7 +440,7 @@ def brickyard():
         if dug() > 0:
             with paving():
                 terrain(0.015, 0.02, 1.10, 1.96, height, soils('#46392f', '#b1976f', 9, 'yard'), tone, cell=0.0135, pit=True)
-                box(wx - wa, wy - wb, 2 * wa, 2 * wb, 0.01, custom('stillwater', base='#5e5c42', shade='#494934', light='#747155', bump=0.04, rough=0.05, grain=6), z=-0.075, bevel=0)
+                box(wx - wa, wy - wb, 2 * wa, 2 * wb, 0.01, custom('stillwater', base='#5f5139', shade='#4a3e2c', light='#7a694b', bump=0.04, rough=0.04, grain=7), z=-0.075, bevel=0)
             dig_low(height, lambda x, y: (np.minimum(*shape(x, y)) < 0.03) & (x > 0.03), 0.0, 0.0, 1.12, 2.0, 0.02)
         with item():
             # straw in the mud, and the heaps it comes from

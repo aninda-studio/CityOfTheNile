@@ -79,7 +79,7 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     early.breasted,
     economy.lucas,
   ],
-  // Dash, Petrie: size. Edwards, Müller-Römer, Tallet, Associated Press: time, builders, ramps. Lehner 2004: gangs.
+  // Dash, Petrie: size. Edwards, Müller-Römer, Tallet, Associated Press: time, builders, ramps. Lehner 2004: gangs; 2014: the harbour.
   // Tallet: the boats from Tura and the last known year. AERA, Shaw, the plateau reports, Murray: the workers' town, its
   // date and its bakeries, and the town that nobody has dug. Harrell and Storemyr, Lightbody: the way from Tura. Lehner
   // 1991: Khafre or Khufu for the Sphinx. Breasted: the ships of 100 cubits. Lippert: courts are of later evidence.
@@ -91,6 +91,7 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     monuments.mullerRomer,
     monuments.tallet,
     monuments.lehnerGangs,
+    monuments.lehnerWaterfront,
     monuments.aeraLostCity,
     monuments.lehnerPlateau,
     monuments.murray,

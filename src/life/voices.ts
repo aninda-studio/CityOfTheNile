@@ -198,6 +198,9 @@ const FORGOTTEN = 60;
 /** Voices that go with a movement: no more than so many in so many seconds. */
 const MOST = 3;
 const WITHIN = 4;
+/** How fast the town runs is measured over about so many seconds, and never taken for more than this. */
+const PACE_OVER = 0.5;
+const PACE_MOST = 5;
 /** The head goes up and the mouth opens in so many seconds; then the voice comes. */
 const OPENS = 0.25;
 /** From this warmth on birds sit silent through the middle of the day. */
@@ -234,6 +237,9 @@ export class Voices {
   private readonly dice = new Dice(seedOf(0x564f4943));
   /** Real seconds in which somebody has listened. */
   private now = 0;
+  /** Seconds that pass in the town while one passes for whoever listens, and the town's clock when last asked. */
+  private pace = 1;
+  private clock = 0;
   private looked = 0;
   private birdsFrom = 1.5;
   private groundFrom = 4;
@@ -249,12 +255,13 @@ export class Voices {
   private readonly out: Call[] = [];
 
   /**
-   * What is heard in the next `seconds` (of real time: a town that runs three times as fast does not bark three
-   * times as much). `inView` holds those who are drawn. The list is used again next time: do not keep it.
+   * What is heard in the next `seconds` (of real time). `inView` holds those who are drawn. The list is used again
+   * next time: do not keep it.
    */
   hear(town: Town, inView: readonly Being[], count: number, seconds: number, ear: Ear): readonly Call[] {
     this.out.length = 0;
     this.now += seconds;
+    this.keepPace(town.seconds, seconds);
     for (const me of town.callers) this.withTheMovement(me, ear);
     town.callers.length = 0;
     this.goOn(ear);
@@ -278,11 +285,25 @@ export class Voices {
     this.groundFrom = this.now + 4;
   }
 
+  /** The town moves on with every picture and the ear listens at its own times, so one step alone says little. */
+  private keepPace(clock: number, seconds: number): void {
+    const lived = clock - this.clock;
+    this.clock = clock;
+    if (seconds <= 0 || lived < 0) return;
+    this.pace += (Math.min(PACE_MOST, lived / seconds) - this.pace) * Math.min(1, seconds / PACE_OVER);
+  }
+
   // ---------------------------------------------------------------- with the movement
 
+  /**
+   * In a town that runs three times as fast three times as many heads go up in a minute. Heard would be three times
+   * the noise, so of three only one is, as chance will have it, and the player's minute is as quiet as ever.
+   */
   private withTheMovement(me: Being, ear: Ear): void {
     const voice = voiceOf(me);
-    if (!voice || !arrives(voice, me, ear) || !this.mayBegin(voice)) return;
+    if (!voice || !arrives(voice, me, ear)) return;
+    if (this.pace > 1.05 && !this.dice.chance(1 / this.pace)) return;
+    if (!this.mayBegin(voice)) return;
     const nth = this.pick(voice);
     const pitch = pitchOf(me, voice);
     this.due.push({ at: this.now + OPENS, voice, from: me, nth, pitch, moving: true });

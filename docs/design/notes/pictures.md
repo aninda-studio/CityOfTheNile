@@ -272,6 +272,9 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
 - **From December on the arms fall dry**, from the river inwards: cracked mud, straw-yellow reeds. At the desert's foot water stays all the year, less of it at the lowest (`staysWet`, `waterLeft`). When exactly is a guess.
 - **Reeds and papyrus stand in closed beds** with lanes of open water between them, not as single shrubs (`reedbeds.ts`). Papyrus keeps to the ground that stays wet, reeds go further out. The
   flood goes over them as it does over a house, by its true depth. Nothing grows on bare sand, on a way, or where somebody has built, dug or planned.
+- **Reeds are cut where reed cutters work** (`cutOf` in `reedbeds.ts`): all of them round the plot, and bites out of the beds up to some twenty metres off; how far is a guess. The picture of the
+  workplace shows what lies on dry ground, bundles, stems laid out to dry and a skiff that is bound together, and no thicket of its own. Until 28 December 2026 it was a square block of green
+  with a pool in it, which stood on the bank like a hedge. The papyrus maker's yard has lost its two living clumps for the same reason: they grow in water.
 - **The pools lie in the lanes** and end before every house and pen, where the ground has been filled up and trodden, and under every field. They are up to a man's knee deep [guess], enough for a duck.
 - **Where the water ends** is worked out twice: by the graphics chip for every point of the picture (`water-glsl.ts`), and by `edge.ts` for whoever swims, wades or
   lies on the bank. Both use the same smooth fields and the same picture of unevenness. A change to one is a change to the other; a test reads the shader's numbers and compares.

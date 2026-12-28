@@ -76,6 +76,13 @@ describe('the looks of neighbours', () => {
         taken.push(next);
       }
       expect(new Set(taken.map(look)).size, type).toBe(looks);
+      // One too many would only be seen when all of them have been given out once.
+      for (let k = looks; k < 16; k++) {
+        const next = { ...makeBuilding(CONTENT, 1 + k, type, 10 + k, 10), variant: 0 };
+        next.variant = lookApart(taken, next);
+        expect(look(next), `${type} number ${k + 1} of a row`).not.toBe(look(taken[k - 1] as Building));
+        taken.push(next);
+      }
     }
   });
 });

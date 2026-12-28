@@ -33,7 +33,7 @@ import {
   type PictureList,
   pictureName,
 } from './pictures';
-import { reedbedsOf } from './reedbeds';
+import { type Reed, reedbedsOf, theCut } from './reedbeds';
 
 /** Where the foot of a tree or plant stands in its photograph: in the middle of the tile, a little above its south edge. */
 export const FOOT_X = TRUNK.x;
@@ -366,11 +366,18 @@ const CLUMP = 0.22;
 /** So far from the middle of a clump, in tiles, there has to be room for it. */
 const ROOM = 0.35;
 
-/** The plants of the swamps, less those in whose place somebody has built or dug. */
-function growReeds(list: PictureList, map: MapState, taken: Uint8Array, out: Scenery[]): void {
+/** The plants of the swamps, less those that have been cut and those in whose place somebody has built or dug. */
+function growReeds(
+  list: PictureList,
+  map: MapState,
+  taken: Uint8Array,
+  cut: ReadonlySet<Reed>,
+  out: Scenery[],
+): void {
   const free = (x: number, y: number): boolean =>
     x < 0 || y < 0 || x >= map.w || y >= map.h || isFree(map, taken, Math.floor(y) * map.w + Math.floor(x));
   for (const r of reedbedsOf(map)) {
+    if (cut.has(r)) continue;
     if (!free(r.x - ROOM, r.y - ROOM) || !free(r.x + ROOM, r.y - ROOM)) continue;
     if (!free(r.x - ROOM, r.y + ROOM) || !free(r.x + ROOM, r.y + ROOM)) continue;
     const files = lookNumbered(list, r.name, r.look);
@@ -529,7 +536,7 @@ export class SceneryList {
     this.map = map;
     this.rev = map.rev;
     this.pieces = pieces;
-    this.items = growScenery(this.list, map, ageOf(ctx.mission.yearBC), pieces);
+    this.items = growScenery(this.list, map, ageOf(ctx.mission.yearBC), pieces, s.buildings);
     return this.items;
   }
 
@@ -545,6 +552,7 @@ export function growScenery(
   map: MapState,
   age: number,
   pieces: readonly Piece[],
+  buildings: readonly Building[],
 ): Scenery[] {
   const out: Scenery[] = [];
   const taken = new Uint8Array(map.w * map.h);
@@ -552,7 +560,7 @@ export function growScenery(
     for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) taken[y * map.w + x] = 1;
   growTrees(list, map, age, out);
   putPieces(list, pieces, out);
-  growReeds(list, map, taken, out);
+  growReeds(list, map, taken, theCut(map, buildings), out);
   growPlants(list, map, age, taken, out);
   return out;
 }

@@ -8,10 +8,17 @@ import { CONTENT } from '../../../src/content';
 import { newGame } from '../../../src/core';
 import { createMap } from '../../../src/core/map';
 import { makeBuilding } from '../../../src/core/state';
-import { type BuildingId, Crop, Feature, type MapState, Terrain } from '../../../src/core/types';
+import {
+  type Building,
+  type BuildingId,
+  Crop,
+  Feature,
+  type MapState,
+  Terrain,
+} from '../../../src/core/types';
 import { theLandings } from '../../../src/render/land/landings';
 import type { Drawing, PictureList } from '../../../src/render/pictures';
-import { type Reed, reedbedsOf } from '../../../src/render/reedbeds';
+import { cutOf, type Reed, reedbedsOf } from '../../../src/render/reedbeds';
 import {
   fabricOf,
   growScenery,
@@ -72,9 +79,9 @@ function wood(): MapState {
 }
 
 const treesOf = (map: MapState, age: number) =>
-  growScenery(LIST, map, age, []).filter((g) => g.kind === 'tree');
+  growScenery(LIST, map, age, [], []).filter((g) => g.kind === 'tree');
 const plantsOf = (map: MapState, age: number) =>
-  growScenery(LIST, map, age, []).filter((g) => g.kind === 'plant');
+  growScenery(LIST, map, age, [], []).filter((g) => g.kind === 'plant');
 
 describe('trees', () => {
   it('knows the river bank, the swamp, the plain, the seam of the desert and the sand', () => {
@@ -264,6 +271,20 @@ describe('standing plants', () => {
     }
   });
 
+  it('shows no clump that the reed cutters have cut', () => {
+    const cutters = { type: 'reedCutter', x: 25, y: 28, w: 2, h: 2, built: 1 } as Building;
+    const standing = (buildings: readonly Building[]): Scenery[] =>
+      growScenery(LIST, map, 5, [], buildings).filter(isTall);
+    const [before, left] = [standing([]), standing([cutters])];
+    const cut = [...cutOf(map, [cutters])];
+    expect(cut.length).toBeGreaterThan(8);
+    expect(before.length - left.length).toBe(cut.length);
+    for (const g of left) {
+      const [x, y] = groundOf(g);
+      expect(cut.some((r) => Math.hypot(r.x - x, r.y - y) < 0.01)).toBe(false);
+    }
+  });
+
   it('lets reeds grow along a canal too', () => {
     const dug = valley();
     for (let y = 2; y < 58; y++) dug.feature[at(dug, 18, y)] = Feature.Canal;
@@ -388,7 +409,7 @@ describe('the list', () => {
         expect(near, here).toEqual([]);
       }
       // The scene knows them from the trees of a grove, because they make room for a field.
-      const shown = growScenery(LIST, map, age, trees);
+      const shown = growScenery(LIST, map, age, trees, []);
       expect(shown.filter((g) => g.wild).map((g) => [g.name, g.x, g.y])).toEqual(
         trees.map((p) => [p.name, p.x, p.y]),
       );

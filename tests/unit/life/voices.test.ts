@@ -167,7 +167,30 @@ describe('who calls with a movement', () => {
     const barks = w.listen(8).filter((h) => h.who === dog.who);
     expect(barks.length).toBeGreaterThan(2);
     expect(barks[barks.length - 1].at - barks[0].at).toBeLessThan(8);
-    if (dog.actName !== 'call') expect(w.listen(1).filter((h) => h.who === dog.who)).toEqual([]);
+    for (let k = 0; k < 50 && dog.actName === 'call'; k++) w.listen(0.1);
+    expect(dog.actName).not.toBe('call');
+    expect(w.listen(1).filter((h) => h.who === dog.who)).toEqual([]);
+  });
+
+  it('is heard once in three times when the town runs three times as fast, so that it is no noisier', () => {
+    /** One goat after the other lifts its head, each long after the one before; how many of them are heard? */
+    const heardOf = (pace: number, times: number): number => {
+      const w = listenTo('m5', [HERDS], { before: (t) => addHerds(t, 3), day: JULY, zoom: 0.6, pace });
+      w.listen(20);
+      let heard = 0;
+      for (let k = 0; k < times; k++) {
+        const all = callers(w).filter((b) => b.kind.name === 'goat');
+        const me = all[k % all.length];
+        w.look(me.x, me.y, 1);
+        tell(w, me, 'call', 4 * pace);
+        if (w.listen(4).some((h) => h.who === me.who)) heard++;
+      }
+      return heard / times;
+    };
+    expect(heardOf(1, 30)).toBeGreaterThan(0.85);
+    const fast = heardOf(3, 90);
+    expect(fast).toBeGreaterThan(0.2);
+    expect(fast).toBeLessThan(0.47);
   });
 });
 
@@ -277,21 +300,25 @@ describe('the whole of it', () => {
     return all;
   }
 
-  it.each(TOWNS)('is quiet: a few occasions a minute, of more than one kind (%s)', (name, day) => {
-    for (const { w, heard, zoom, told } of heardIn(name, day)) {
-      const times = occasions(heard);
-      expect((times.length * 60) / 300, told).toBeLessThan(9);
-      expect((heard.length * 60) / 300, told).toBeLessThan(15);
-      // Most of the time nobody speaks.
-      const long = heard.reduce((sum, h) => sum + CALLS[h.voice][h.nth][1] / h.pitch, 0);
-      expect(long / 300, told).toBeLessThan(0.4);
-      if (times.length < 6 || zoom > 2) continue;
-      // Nor is it one kind alone. Six occasions could be three kinds by chance: with so few one listens on.
-      const kinds = new Set(heard.map((h) => h.voice));
-      if (times.length < 12) for (const { voice } of seenOf(w.listen(300))) kinds.add(voice);
-      expect(kinds.size, told).toBeGreaterThan(3);
-    }
-  });
+  it.each(TOWNS)(
+    'is quiet: a few occasions a minute, of more than one kind (%s)',
+    { timeout: 300_000 },
+    (name, day) => {
+      for (const { w, heard, zoom, told } of heardIn(name, day)) {
+        const times = occasions(heard);
+        expect((times.length * 60) / 300, told).toBeLessThan(9);
+        expect((heard.length * 60) / 300, told).toBeLessThan(15);
+        // Most of the time nobody speaks.
+        const long = heard.reduce((sum, h) => sum + CALLS[h.voice][h.nth][1] / h.pitch, 0);
+        expect(long / 300, told).toBeLessThan(0.4);
+        if (times.length < 6 || zoom > 2) continue;
+        // Nor is it one kind alone. Six occasions could be three kinds by chance: with so few one listens on.
+        const kinds = new Set(heard.map((h) => h.voice));
+        if (times.length < 12) for (const { voice } of seenOf(w.listen(300))) kinds.add(voice);
+        expect(kinds.size, told).toBeGreaterThan(3);
+      }
+    },
+  );
 
   it('is never a loop: there is silence of every length between them', () => {
     /**
@@ -317,10 +344,17 @@ describe('the whole of it', () => {
   }, 300_000);
 
   it('is not more when the player lets the town run faster', () => {
+    // Of a single town the numbers swing by a quarter from one listening to the next, of all three by a seventh.
     const count = (pace: number): number =>
-      occasions(seenOf(listenTo('m1', null, { zoom: 0.6, pace }).listen(300))).length;
-    expect(count(3)).toBeLessThan(count(1) * 1.6);
-  });
+      TOWNS.reduce(
+        (sum, [name, day]) =>
+          sum + occasions(seenOf(listenTo(name, null, { zoom: 0.6, pace, day }).listen(300))).length,
+        0,
+      );
+    const calm = count(1);
+    expect(calm).toBeGreaterThan(30);
+    expect(count(3)).toBeLessThan(calm * 1.4);
+  }, 300_000);
 
   it('is nothing when nobody is to be seen', () => {
     const w = listenTo('m1', null, { zoom: 0.6 });

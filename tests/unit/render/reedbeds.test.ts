@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The reed beds of the swamps: closed stands some tiles long with open water between them, papyrus and lilies only where
-// the water stays all year, nothing in the running river or out on the sand, and reeds that turn to straw where it goes.
+// the water stays all year, nothing in the running river or out on the sand, reeds that turn to straw where it goes, and
+// beds that are cut down round the place where reed cutters work.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { newGame } from '../../../src/core';
-import type { MapState } from '../../../src/core/types';
+import type { Building, BuildingId, MapState } from '../../../src/core/types';
 import { WaterEdge } from '../../../src/render/land/edge';
 import { LAND_FRAGMENT } from '../../../src/render/land/land-glsl';
 import { bedAt, laneAt, staysWet, waterLeft } from '../../../src/render/land/swamp';
 import {
+  cutOf,
   isLasting,
   LOTUS,
   PAPYRUS,
@@ -19,6 +21,7 @@ import {
   reedbedsOf,
   strawAt,
   strawSteps,
+  theCut,
 } from '../../../src/render/reedbeds';
 
 const VALLEYS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'free-small', 'free-medium', 'free-large'];
@@ -150,6 +153,76 @@ describe('the beds of reeds', () => {
       expect(reedbedsOf(map)).toBe(all);
       expect(reedbedsOf(mapOf(id))).toEqual(all);
     }
+  });
+});
+
+describe('where reed cutters work', () => {
+  const plot = (x: number, y: number, type: BuildingId = 'reedCutter', built = 1): Building =>
+    ({ type, x, y, w: 2, h: 2, built }) as Building;
+  /** Tiles from the edge of a plot. */
+  const from = (b: Building, { x, y }: Reed): number =>
+    Math.hypot(Math.max(b.x - x, x - b.x - b.w, 0), Math.max(b.y - y, y - b.y - b.h, 0));
+
+  it('the beds are down round their place, eaten into by bites farther off, and whole beyond', () => {
+    const rings = { near: [0, 0], middle: [0, 0], far: [0, 0] };
+    const pairs = { all: 0, apart: 0 };
+    for (const id of VALLEYS) {
+      const map = mapOf(id);
+      const all = reedbedsOf(map);
+      const tall = all.filter((r) => r.name !== LOTUS);
+      for (let k = 0; k < tall.length; k += 23) {
+        const { x, y } = tall[k] as Reed;
+        const b = plot(Math.floor(x) + 1, Math.floor(y) - 1);
+        const cut = cutOf(map, [b]);
+        for (const r of all) {
+          const far = from(b, r);
+          if (r.name === LOTUS || far >= 4.4)
+            expect(cut.has(r), `${id}: ${r.name}, ${far} tiles off`).toBe(false);
+          else if (far <= 0.8) expect(cut.has(r), `${id}: ${far} tiles off`).toBe(true);
+        }
+        const round = tall.filter((r) => from(b, r) < 4.4);
+        for (const r of round) {
+          const far = from(b, r);
+          const ring = far < 1.8 ? rings.near : far < 3.2 ? rings.middle : rings.far;
+          ring[0] = (ring[0] as number) + (cut.has(r) ? 1 : 0);
+          ring[1] = (ring[1] as number) + 1;
+          if (far < 1.8 || far > 3.4) continue;
+          for (const o of round) {
+            if (o === r || Math.hypot(o.x - r.x, o.y - r.y) > 0.8) continue;
+            pairs.all++;
+            if (cut.has(o) !== cut.has(r)) pairs.apart++;
+          }
+        }
+      }
+    }
+    const share = ([cut, all]: number[]): number => (cut as number) / (all as number);
+    expect(share(rings.near)).toBeGreaterThan(0.85);
+    expect(share(rings.middle)).toBeGreaterThan(0.3);
+    expect(share(rings.middle)).toBeLessThan(0.7);
+    expect(share(rings.far)).toBeLessThan(0.2);
+    // Neighbours mostly share their lot: a thicket with bites in it, not one with holes all over.
+    expect(pairs.apart / pairs.all).toBeLessThan(0.3);
+  });
+
+  it('nobody else cuts any, and they themselves none before their place is ready', () => {
+    const map = mapOf('m5');
+    const { x, y } = reedbedsOf(map).find((r) => r.name === REED) as Reed;
+    const [i, j] = [Math.floor(x) + 1, Math.floor(y)];
+    expect(cutOf(map, [plot(i, j)]).size).toBeGreaterThan(0);
+    expect(cutOf(map, [plot(i, j, 'reedCutter', 0.9)]).size).toBe(0);
+    expect(cutOf(map, [plot(i, j, 'papyrusMaker'), plot(i, j + 2, 'fishery')]).size).toBe(0);
+    expect(cutOf(map, []).size).toBe(0);
+  });
+
+  it('is worked out again when something was built or taken away, and only then', () => {
+    const map = mapOf('m5');
+    const { x, y } = reedbedsOf(map).find((r) => r.name === REED) as Reed;
+    const buildings = [plot(Math.floor(x) + 1, Math.floor(y))];
+    const cut = theCut(map, buildings);
+    expect(theCut(map, buildings)).toBe(cut);
+    buildings.pop();
+    map.rev++;
+    expect(theCut(map, buildings).size).toBe(0);
   });
 });
 

@@ -534,7 +534,6 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.work.carry': 'Carries a load.',
   'life.doing.work.chisel': 'Works the stone with chisel and mallet.',
   'life.doing.work.count': 'Counts.',
-  'life.doing.work.cut': 'Cuts.',
   'life.doing.work.going': 'On the way to work.',
   'life.doing.work.grind': 'Grinds grain on the stone.',
   'life.doing.work.hammer': 'Hammers.',

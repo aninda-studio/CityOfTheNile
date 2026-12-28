@@ -18,18 +18,19 @@ interface Lived {
   pass(seconds: number, look?: () => void, seen?: boolean): void;
 }
 
-/** A town in which one ibis, or whoever is asked for, does a row of steps and then stands about. */
-function one(steps: (me: Being) => Step[], kind = 'ibis', from = { x: 30, y: 20 }): Lived {
+/** A town in which one ibis, or whoever is asked for, does a row of steps and then stands about; and perhaps a man with it. */
+function one(steps: (me: Being) => Step[], kind = 'ibis', from = { x: 30, y: 20 }, man = false): Lived {
   class Only extends Company {
     override muster(): void {
       this.keep('only', kind, 1);
+      if (man) this.keep('man', 'man', 1);
     }
     override arrive(me: Being): void {
       me.x = from.x;
       me.y = from.y;
     }
     override *live(me: Being): Row {
-      if (told) {
+      if (told || me.role === 'man') {
         yield stay('stand', 5, 'rest');
         return;
       }
@@ -147,10 +148,40 @@ describe('a bird that keeps to the air', () => {
   });
 
   it('stays over somebody who walks on', () => {
-    const l = one((me) => [soar({ x: 32, y: 24, z: 3 }, 60, 'soar', { radius: 2, over: me })]);
-    // Its own company: it circles over the place where it is, whatever happens.
-    l.pass(5);
-    expect(l.me.air).toBe(true);
+    const start = { x: 13.5, y: 4.5 };
+    const walker = (me: Being): Being => me.company.members.find((m) => m.role === 'man') as Being;
+    const l = one(
+      (me) => [soar({ ...start, z: 3 }, 90, 'soar', { radius: 2, over: walker(me) })],
+      'kite',
+      start,
+      true,
+    );
+    const man = walker(l.me);
+    // As far as he comes in a straight line, whichever way that is.
+    const { ways } = l.life.town;
+    let to = { ...start, far: 0 };
+    for (let a = 0; a < Math.PI * 2; a += 0.1)
+      for (let far = 5; far < 14; far += 0.5) {
+        const at = { x: start.x + Math.cos(a) * far, y: start.y + Math.sin(a) * far, far };
+        if (!ways.after('person', start.x, start.y, at.x, at.y)) break;
+        if (far > to.far) to = at;
+      }
+    expect(to.far).toBeGreaterThan(6);
+    l.pass(6);
+    l.life.town.interrupt(
+      man,
+      (function* (): Row {
+        yield go(to, 'stroll');
+        yield stay('stand', 200, 'rest');
+      })(),
+    );
+    let farthest = 0;
+    l.pass(60, () => {
+      farthest = Math.max(farthest, l.me.distanceTo(man.x, man.y));
+    });
+    expect(man.distanceTo(to.x, to.y)).toBeLessThan(0.3);
+    expect(farthest).toBeLessThan(2 * 1.9);
+    expect(l.me.distanceTo(start.x, start.y)).toBeGreaterThan(to.far - 2 * 1.9);
   });
 
   it('darts to and fro within its bounds, low and high', () => {
