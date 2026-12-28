@@ -6,6 +6,7 @@
     python figures.py build [WHAT ...]          the same into the cache only (art/blender/out/live/)
     python figures.py join                      puts all pieces of the cache into the files
     python figures.py look  NAME [ACT ...]      a sheet of one body as the game shows it: art/blender/out/live-NAME.png
+    python figures.py aboard BOAT [ACT ...]     a boat on the water with its crew: art/blender/out/aboard-BOAT.png
     python figures.py check                     tests the files that lie in the game
     python figures.py drop  NAME ...            takes bodies or skeletons out of the files
 
@@ -28,7 +29,7 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 
 from live import kit, look, pose, store  # noqa: E402
 
-TOOLS = ('kit', 'mesh', 'pose', 'gaits', 'four', 'bird', 'folk', 'cloth', 'store', 'look', '__init__')
+TOOLS = ('kit', 'mesh', 'pose', 'gaits', 'four', 'bird', 'folk', 'cloth', 'hulls', 'store', 'look', '__init__')
 COATS = {}
 
 
@@ -169,6 +170,14 @@ def main(args):
         row = next((r for r in rows if r['name'] == coat), rows[0])
         path, low = look.sheet(name, row['colours'], row.get('pied', 0), acts=args[1:] or None, level='far' if far else 'near', ppt=ppt, moments=moments, headings=sides, carried=[c for c in carried.split(',') if c])
         print(path, f'  deepest point {low[0] * 460:.1f} cm in {low[1]} at {low[2]} ({low[3]})')
+    elif what == 'aboard':
+        coat, carried, ppt = option(args, '--coat'), option(args, '--with', ''), int(option(args, '--ppt', 150))
+        sides, times = ([float(v) for v in option(args, n, d).split(',')] for n, d in (('--from', '0,90,180,270'), ('--at', '0')))
+        roles, out, far = option(args, '--roles'), option(args, '--out'), option(args, '--far', False, True)
+        name = args[0]
+        rows = COATS[name]
+        row = next((r for r in rows if r['name'] == coat), rows[0])
+        print(look.aboard(name, (args[1:] or ['stand'])[0], row['colours'], [c for c in carried.split(',') if c], None if roles is None else roles.split(','), ppt, sides, times, out, 'far' if far else 'near'))
     else:
         raise SystemExit(__doc__)
 

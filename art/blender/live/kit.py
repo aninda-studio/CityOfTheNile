@@ -79,6 +79,7 @@ class Body:
         self.thin = []                          # (function of fineness -> pieces)
         self.paints = []
         self.breeze = []
+        self.seats = []                         # places for others on this body: the crew of a boat
         self.layer(cell, soft)
 
     # -------------------------------------------------------- saying what is there
@@ -152,6 +153,10 @@ class Body:
         self.thin.append((d, 1))
         if both:
             self.thin.append((d, -1))
+
+    def seat(self, role, x, y, z, turn=0):
+        """A place for somebody of a boat's crew: his feet at (x, y, z) of the resting body, turned to its right by `turn` degrees."""
+        self.seats.append([role, float(x), float(y), float(z), float(turn)])
 
     # -------------------------------------------------------- making the mesh
 
@@ -481,4 +486,4 @@ def build(group, name):
     d['fn'](b)
     near, far = b.make(d['near'], d['far'])
     size = near.place.max(0) - near.place.min(0)
-    return dict(rig=d['rig'].name, kind=d['kind'], near=near, far=far, box=[float(v) for v in size])
+    return dict(rig=d['rig'].name, kind=d['kind'], near=near, far=far, box=[float(v) for v in size], seats=b.seats)

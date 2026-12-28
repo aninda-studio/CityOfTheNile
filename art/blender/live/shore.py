@@ -53,32 +53,50 @@ def spear(f, p, t):
     f.hand(p, 'L', (0.300 - 0.110 * go, -0.030 - 0.060 * go, 0.740 - 0.160 * go), pole=(0.0, 1.0, -0.6))
 
 
+def fists(t):
+    """Where a rower's fists are (shares of his height: before him, above the deck) and how far he has pulled. On the way back he presses the loom down,
+    so that the blade clears the water. The oars of the boats go by the same numbers (hulls.py)."""
+    pull = ease(t, 0.06, 0.52) * (1 - ease(t, 0.58, 0.98))
+    return 0.375 - 0.195 * pull, 0.480 + 0.020 * pull - 0.085 * math.sin(math.pi * ease(t, 0.55, 1.0)), pull
+
+
 @act('row', moments=12, ms=2500)
 def row(f, p, t):
     """Seated, the back to where the ship goes: forward with straight arms, the blade in, back with the whole body, the hands to the ribs."""
-    pull = ease(t, 0.06, 0.52) * (1 - ease(t, 0.58, 0.98))
+    x, z, pull = fists(t)
     f.stool(p, z=0.215, ahead=0.215, down=14 - 24 * pull)
     f.spine(p, down=16 - 20 * pull)
     f.face(p, down=6)
-    lift = 0.035 * math.sin(math.pi * ease(t, 0.55, 1.0))
-    x, z = 0.375 - 0.195 * pull, 0.480 + 0.020 * pull - lift
     f.hand(p, 'R', (x, 0.050, z), pole=(-0.5, 1.0, -0.3))
     f.hand(p, 'L', (x, -0.050, z), pole=(-0.5, 1.0, -0.3))
 
 
-@act('paddle', moments=12, ms=1700)
-def paddle(f, p, t):
-    """On the knees at the side, the face to the bow: the short paddle is set in far before and drawn along the hull, on the right."""
+def _paddle(f, p, t, q):
+    """`q`: 1 on the right side of the boat, -1 on the left."""
+    near, over = ('R', 'L') if q > 0 else ('L', 'R')
     draw = ease(t, 0.08, 0.54)
     air = ease(t, 0.60, 0.98)
     x = 0.260 - 0.250 * draw + 0.250 * air
     up = 0.090 * math.sin(math.pi * min(1.0, max(0.0, (t - 0.56) / 0.44)))
     f.kneel(p, z=0.230, down=6 + 12 * (1 - draw + air))
-    f.spine(p, down=12, right=8 * (draw - air), over=6)
+    f.spine(p, down=12, right=8 * q * (draw - air), over=6 * q)
     f.face(p, down=8)
-    m = turning(down=74 - 40 * (draw - air) + 8, right=4, over=0)
-    f.hold(p, 'R', (x, 0.165, 0.330 + up), m, pole=(-0.5, 1.0, 0.1))
-    f.hand(p, 'L', np.array([x, 0.165, 0.330 + up]) - m @ (0.215, 0.030, 0), pole=(0.2, 0.9, -0.5))
+    m = turning(down=74 - 40 * (draw - air) + 8, right=4 * q)
+    at = np.array([x, 0.165 * q, 0.330 + up])
+    f.hold(p, near, at, m, pole=(-0.5, 1.0, 0.1))
+    f.hand(p, over, at - m @ (0.215, 0.030 * q, 0), pole=(0.2, 0.9, -0.5))
+
+
+@act('paddle', moments=12, ms=1700)
+def paddle(f, p, t):
+    """On the knees at the side, the face to the bow: the short paddle is set in far before and drawn along the hull, on the right."""
+    _paddle(f, p, t, 1)
+
+
+@act('paddle-left', moments=12, ms=1700)
+def paddle_left(f, p, t):
+    """The same on the left side of the boat."""
+    _paddle(f, p, t, -1)
 
 
 @act('pole', moments=14, ms=3400)
@@ -98,16 +116,16 @@ def pole(f, p, t):
 
 @act('steer', moments=8, ms=5000)
 def steer(f, p, t):
-    """At the steering oar in the stern, both hands at its loom, the eyes over the bow."""
+    """In the stern with the long steering oar, the face to the bow: its loom lies before the chest, the blade trails in the water behind him, at the right."""
     s = math.sin(math.tau * t)
-    f.hips(p, y=0.012 * s, z=f.p['root'][2] - 0.012, down=3)
-    f.spine(p, down=6, right=5 * s)
-    f.feet(p, r=(-0.050, 0.018, 18, 0.10), l=(0.055, 0.014, 10, 0.08))
-    f.face(p, down=2, right=10 * math.sin(math.tau * (t + 0.2)))
-    m = turning(down=-122)
-    at = np.array([0.150, 0.120 + 0.035 * s, 0.700])
-    f.hold(p, 'R', at, m, pole=(-0.6, 0.9, -0.5))
-    f.hold(p, 'L', at - m @ (0.130, 0.012, 0), m, pole=(-0.3, 1.0, -0.6))
+    f.hips(p, y=0.012 * s, z=f.p['root'][2] - 0.012, down=3, right=8)
+    f.spine(p, down=5, right=6 + 4 * s)
+    f.feet(p, r=(-0.055, 0.018, 24, 0.10), l=(0.055, 0.014, 6, 0.08))
+    f.face(p, down=2, right=8 * math.sin(math.tau * (t + 0.2)))
+    m = turning(down=38, right=180 - 13 + 3 * s)                    # +x of the oar is its blade: astern, down, and a little out over the side
+    at = np.array([0.035, 0.150 + 0.012 * s, 0.640])
+    f.hold(p, 'R', at, m, pole=(-0.7, 0.9, -0.2))
+    f.hand(p, 'L', at - m @ (0.200, 0.0, 0), pole=(-0.2, 1.0, -0.6))
 
 
 @act('split', moments=10, ms=2200)

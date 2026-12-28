@@ -17,6 +17,7 @@ OUT = os.path.abspath(os.path.join(store.HERE, '..', 'out'))
 LIFT = 0.78                                                     # a height is seen 0.78 of its measure further up
 SUN = np.array([-0.81, 0.53, 1.0]) / math.sqrt(0.81**2 + 0.53**2 + 1)      # the way to the sun: shadows run 0.81 right and 0.53 up for each tile of height
 GROUND = np.array([176, 150, 112]) / 255
+RIVER = np.array([96, 92, 66]) / 255                             # what a boat lies in on a sheet: one of the river's colours of the year
 
 
 def light(hexes):
@@ -28,10 +29,10 @@ def light(hexes):
 class Canvas:
     """A picture of the ground, `ppt` pixels a tile, drawn twice as fine as it is shown."""
 
-    def __init__(self, width, height, ppt, fine=3):
-        self.ppt, self.fine = ppt * fine, fine
+    def __init__(self, width, height, ppt, fine=3, water=False):
+        self.ppt, self.fine, self.water = ppt * fine, fine, water
         self.w, self.h = int(width * fine), int(height * fine)
-        self.colour = np.tile(GROUND ** 2.2, (self.h, self.w, 1))
+        self.colour = np.tile((RIVER if water else GROUND) ** 2.2, (self.h, self.w, 1))
         self.depth = np.full((self.h, self.w), -1e9)
         self.shade = np.zeros((self.h, self.w), bool)
 
@@ -59,7 +60,8 @@ class Canvas:
     def draw(self, place, normal, colour, shade, tris):
         """Points in tiles of the picture (x right, y down, z up). Shadows go on the ground, the nearest surface wins."""
         s = self.ppt
-        gx, gy = (place[:, 0] + 0.81 * place[:, 2]) * s, (place[:, 1] - 0.53 * place[:, 2]) * s
+        above = np.maximum(place[:, 2], 0) if self.water else place[:, 2]
+        gx, gy = (place[:, 0] + 0.81 * above) * s, (place[:, 1] - 0.53 * above) * s
         _, row, col, _ = self._cover(gx, gy, tris)
         self.shade[row, col] = True
         x, y = place[:, 0] * s, (place[:, 1] - LIFT * place[:, 2]) * s
@@ -84,7 +86,12 @@ class Canvas:
         better = near > self.depth[row, col]
         self.depth[row[better], col[better]] = near[better]
         final = np.abs(self.depth[row, col] - near) < 1e-12
-        self.colour[row[final], col[final]] = (col0 * lit)[order][final]
+        seen = (col0 * lit)[order][final]
+        if self.water:                                          # a hand's breadth down nothing is seen any more
+            high = (place[:, 2][c] * share).sum(1)[order][final]
+            clear = np.where(high < 0, 0.72 * np.exp(np.minimum(high, 0) / 0.028), 1.0)[:, None]
+            seen = seen * clear + RIVER ** 2.2 * (1 - clear)
+        self.colour[row[final], col[final]] = seen
 
     def picture(self):
         c = self.colour.copy()
@@ -106,8 +113,8 @@ def patches(place, pied, seed, colour, second):
     return np.where((v > cut)[:, None], second, colour)
 
 
-def put(canvas, mesh, moves, colours, at, heading, pied=0.0, seed=1, size=1.0, bones=None):
-    """Draws one figure with its feet at `at` (tiles in the picture), facing `heading` degrees (0 east, 90 south)."""
+def put(canvas, mesh, moves, colours, at, heading, pied=0.0, seed=1, size=1.0, up=0.0):
+    """Draws one figure with its feet at `at` (tiles in the picture) and `up` above the ground, facing `heading` degrees (0 east, 90 south)."""
     one, two = mesh.bones.T
     w = mesh.weight[:, None]
     place = pose.apply(moves, one, mesh.place) * w + pose.apply(moves, two, mesh.place) * (1 - w)
@@ -120,7 +127,7 @@ def put(canvas, mesh, moves, colours, at, heading, pied=0.0, seed=1, size=1.0, b
     colour = table[mesh.part]
     coat = mesh.part == 0
     colour[coat] = patches(mesh.place[coat], pied, seed, colour[coat], table[1])
-    canvas.draw(place @ turn.T * size + (at[0], at[1], 0), normal @ turn.T, colour, mesh.shade, mesh.tris)
+    canvas.draw(place @ turn.T * size + (at[0], at[1], up), normal @ turn.T, colour, mesh.shade, mesh.tris)
     return place
 
 
@@ -212,6 +219,55 @@ def sheet(name, colours, pied=0.0, acts=None, ppt=160, moments=6, headings=(35, 
     os.makedirs(os.path.dirname(path), exist_ok=True)
     whole.save(path)
     return path, min(low)
+
+
+# Who sits in which place of a boat, and what he does there while the oars go (`row`) and while they rest.
+CREW = {
+    'row': ('worker', 'row', 'squat', None), 'paddle': ('early-man', 'paddle', 'squat', 'paddle'), 'paddle-left': ('early-man', 'paddle-left', 'squat', 'paddle-left'),
+    'steer': ('worker', 'steer', 'steer', 'oar'), 'helm': ('worker', 'squat', 'squat', None), 'look': ('worker', 'stand', 'stand', None), 'pole': ('worker', 'pole', 'pole', 'pole'),
+    'roof': ('worker', 'stand', 'pull', None), 'deck': ('man', 'squat', 'squat', None), 'fish': ('early-man', 'spear', 'spear', 'fishspear'),
+}
+
+
+def aboard(name, act, colours, carried=(), roles=None, ppt=150, headings=(0, 90, 180, 270), times=(0.0,), out=None, level='near', wide=None):
+    """A boat on the water with its crew in their places: one column for each heading, one row for each moment of the act."""
+    group, m, have, s = find(name)
+    folk = pieces()['people']
+    rows = have.get(act, have['stand'])['moves'].astype(float)     # a boat that is paddled has no oars of its own
+    things = [s['models'][c] for c in carried]
+    long = wide or max(m['box'][:2]) * 1.12
+    tall = max([m['box'][2]] + [c['box'][2] for c in things])
+    W, H = int(long * ppt), int((long * 0.98 + LIFT * tall * 0.9) * ppt)
+    page = Image.new('RGB', (W * len(headings), H * len(times)))
+    for i, t in enumerate(times):
+        for k, h in enumerate(headings):
+            c = Canvas(W, H, ppt, water=True)
+            at = (long / 2, H / ppt - long * 0.49)
+            moves = pose.blend(rows, t, 0)
+            for body in (m, *things):
+                put(c, body[level] or body['near'], moves if body['rig'] == m['rig'] else s['acts'][body['rig'] + ':stand']['moves'][0].astype(float), colours, at, h)
+            a = math.radians(h)
+            for n, (role, x, y, z, turn) in enumerate(m['seats']):
+                if role not in CREW or roles is not None and role not in roles:
+                    continue
+                who, busy, idle, tool = CREW[role]
+                man = folk['models'][who]
+                deed = busy if act == 'row' or role in ('steer', 'pole', 'fish') else idle
+                key = f'{man["rig"]}:{deed}'
+                d = folk['acts'].get(key) or folk['acts'][f'{man["rig"]}:stand']
+                own = t if deed in ('row', 'paddle', 'paddle-left') else (t + 0.37 * n) % 1
+                spot = at[0] + x * math.cos(a) - y * math.sin(a), at[1] + x * math.sin(a) + y * math.cos(a)
+                p = pose.blend(d['moves'].astype(float), own, 0)
+                dress = [['#7a4a30', '#1f1712', '#d9d0bc', '#c9bca0'], ['#6d4029', '#1f1712', '#cfc4ab', '#b9a988'], ['#83523a', '#241a14', '#e0d7c4', '#c9bca0']][n % 3]
+                put(c, man[level] or man['near'], p, dress, spot, h + turn, up=z)
+                if tool and deed == busy and tool in folk['models']:
+                    q = folk['models'][tool]
+                    put(c, q['near'], p, dress, spot, h + turn, up=z)
+            page.paste(c.picture(), (k * W, i * H))
+    path = out or os.path.join(OUT, f'aboard-{name}.png')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    page.save(path)
+    return path
 
 
 def tone(hexed, by):
