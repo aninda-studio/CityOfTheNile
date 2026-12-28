@@ -222,7 +222,7 @@ One function per view type in `views.ts`: `hudView`, `buildOptions`, `paintOptio
 - The view is from above and slightly in front. Ground tiles are squares of `TILE` world pixels; a building stands on its footprint and rises up the screen, hiding part of what is behind (north of) it.
 - Layers, back to front: ground (terrain, shore, height shading); field marks and crops; canals, dikes, roads, plans; river and flood water with moving ripples; shadows; things that stand up, sorted by the south edge of their footprint (trees, buildings, great works, people, boats); lens tint; ghost; effects (sparkles, dust, floating numbers).
 - Ground is cached in chunks of 16 by 16 tiles and redrawn only when `map.rev` or `cropRev` changes; water is drawn over it each frame from `map.water` with a cheap animated pattern. Building sprites are cached per type, level, stage and zoom step.
-- The camera never shows more than a small margin beyond the map. Zoom from `ZOOM_MIN` to `ZOOM_MAX`; device pixel ratio is capped at 2.
+- The camera never shows more than a small margin beyond the map. Zoom from `ZOOM_MIN` to `ZOOM_MAX`; device pixel ratio is capped at 2, and at 1 on a machine that turns out to have no graphics chip (`notes/pictures.md`, "The pace").
 - Every building type must be recognisable at zoom 1 on a phone and distinct in silhouette, not only in colour.
 - Reduced motion switches off ripples, sways and walking figures.
 - Target: 60 frames a second on a mid-range phone, never under 30 on a low-end one, on a map of 96 by 128 tiles with 400 buildings.

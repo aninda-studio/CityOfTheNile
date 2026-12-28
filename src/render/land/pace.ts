@@ -44,6 +44,17 @@ export function hopeless(patch: number, share: number): boolean {
   return (patch / share) * coarsest * coarsest > LAND_LIMIT;
 }
 
+/** A frame of a device that keeps up lasts no longer than this. */
+const FRAME_MS = 33;
+
+/**
+ * Some work is spread over the frames, one step with each, so that none of them takes long. Where a frame
+ * takes long anyhow, that would only make a long story of it: there as many steps are done at once as there
+ * would have been frames in the time since the last. At least one, at most `most`.
+ */
+export const stepsIn = (gapMs: number, most: number): number =>
+  Math.min(most, Math.max(1, Math.floor(gapMs / FRAME_MS)));
+
 /** The middle one of a few measurements: one hiccup does not count. */
 export function middle(times: readonly number[]): number {
   const sorted = [...times].sort((a, b) => a - b);

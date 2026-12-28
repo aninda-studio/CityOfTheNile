@@ -13,10 +13,11 @@ import { type Block, Blocks } from './blocks';
 import { bankBetween, Cells, Field, FLAX, fieldState, growthOf } from './cells';
 import { CLOUD_SIZE, makeCloud } from './cloud';
 import { FORM_SCALE, formOf } from './form';
+import { handedOver, worthPainting } from './ground-store';
 import { FILE_HEIGHT, GROUNDS, groundConstants, joinHeight, LAYERS, PICTURE, plainLayer } from './grounds';
 import { BLOCK, LINE_REACH, LINE_SCALE, Line, Lines } from './lines';
 import { chance, noise, spread, toHalf } from './numbers';
-import { chooseQuality, hopeless, middle, QUALITIES, qualityOn } from './pace';
+import { chooseQuality, hopeless, middle, QUALITIES, qualityOn, stepsIn } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
 
@@ -545,7 +546,77 @@ describe('the pictures of the ground', () => {
   });
 });
 
+describe('the pictures of the ground, as they come in', () => {
+  /** Hands `all` pictures over that are read one every `readMs`, with a frame every `frameMs`. */
+  function comeIn(all: number, readMs: number, frameMs: number) {
+    let shown = 0;
+    let before = 0;
+    let paintedAt = Number.NEGATIVE_INFINITY;
+    let unpainted = false;
+    const each: number[] = [];
+    const paintings: { at: number; shown: number }[] = [];
+    for (let at = 0; shown < all || unpainted; at += frameMs) {
+      const read = Math.min(all, Math.floor(at / readMs));
+      const now = handedOver(read - shown, shown, frameMs);
+      shown += now;
+      if (now > 0) each.push(now);
+      unpainted ||= now > 0;
+      if (!unpainted || !worthPainting(shown, before, at - paintedAt, shown === all)) continue;
+      unpainted = false;
+      before = shown;
+      paintedAt = at;
+      paintings.push({ at, shown });
+    }
+    return { each, paintings };
+  }
+
+  it('go to a quick device one with each frame, and all are there in the end', () => {
+    const { each, paintings } = comeIn(20, 12, 16);
+    expect(Math.max(...each)).toBe(1);
+    expect(paintings[paintings.length - 1]?.shown).toBe(20);
+  });
+
+  it('go to a device that needs half a second for a picture of the map in lots', () => {
+    const { each, paintings } = comeIn(20, 100, 500);
+    expect(each.length).toBeLessThanOrEqual(5);
+    expect(paintings[paintings.length - 1]).toEqual({ at: 2000, shown: 20 });
+  });
+
+  it('do not have the whole land painted anew for every one of them', () => {
+    for (const [readMs, frameMs] of [
+      [500, 16],
+      [500, 500],
+      [2000, 30],
+    ] as const) {
+      const { paintings } = comeIn(20, readMs, frameMs);
+      expect(paintings.length, `${readMs} ms a picture, ${frameMs} ms a frame`).toBeLessThanOrEqual(6);
+      for (const [i, one] of paintings.entries()) {
+        const next = paintings[i + 1];
+        if (next && next.shown < 20) expect(next.at - one.at).toBeGreaterThanOrEqual(260);
+      }
+    }
+  });
+});
+
 describe('the pace', () => {
+  it('does in one go what a quick device spreads over its frames', () => {
+    for (const ms of [-5, 0, 8, 16, 33, 60]) expect(stepsIn(ms, 8), `${ms} ms`).toBe(1);
+    expect(stepsIn(100, 8)).toBe(3);
+    for (const ms of [270, 1000, 60_000]) expect(stepsIn(ms, 8), `${ms} ms`).toBe(8);
+    // With all the steps at once, nothing of a day's change is left waiting.
+    const ring = new Ring();
+    ring.resize(100, 80);
+    const window: Rect = { x0: 0, y0: 0, x1: 100, y1: 80 };
+    const share = (100 * 80) / 8 + 1;
+    ring.need(window, share, []);
+    ring.renew(window, 8);
+    ring.need(window, share, []);
+    expect(ring.pending).toBe(true);
+    ring.renew(window, 8);
+    ring.need(window, share * 8, []);
+    expect(ring.pending).toBe(false);
+  });
+
   it('paints as finely as the chip can', () => {
     expect(chooseQuality(10, 3)).toBe(1);
     expect(chooseQuality(50, 3)).toBe(0.75);

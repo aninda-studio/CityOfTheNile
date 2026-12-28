@@ -157,14 +157,15 @@ graphics chip. It is used for the map and for nothing else.
   smooth and nothing is painted again when the zoom changes. Pictures of one kind share texture sheets where
   that saves drawing calls.
 - **Painted on demand**: only when the view, the map or something that moves has changed; moving water and
-  leaves at about 30 pictures a second; nothing while the game is in the background.
+  leaves at about 30 pictures a second; nothing while the game is in the background. How often and how finely: "The pace", below.
 - **Fallback.** No WebGL 2, or the chip lost and not given back: the old 2D painting takes over, whole. It is
   also what lies under the veil until the engine is ready.
 
 The land's side of the contract (`src/render/land/index.ts`):
 
 ```ts
-export interface LandView { left: number; top: number; tile: number; width: number; height: number } // device pixels
+// Device pixels. `share`: how many of the points across that the screen could show the canvas has, 1 or less.
+export interface LandView { left: number; top: number; tile: number; width: number; height: number; share?: number }
 export interface LandInput {
   state: GameState; ctx: SimContext; view: LandView;
   timeMs: number; dayFraction: number; reducedMotion: boolean;
@@ -172,10 +173,34 @@ export interface LandInput {
 export interface Land {
   readonly node: Container;              // put at the bottom of the scene, in device pixels of the screen
   update(input: LandInput): boolean;     // true when the scene has to be painted again
+  prepare(): Promise<void>;              // kept when the pictures of the ground have been read
+  readonly settled: boolean;             // false while the next picture will look different
   destroy(): void;
 }
 export function createLand(renderer: WebGLRenderer): Land;
 ```
+
+## The pace
+
+A browser takes every order for a picture at once and hands them to the graphics chip one after the other. Whoever orders more than the chip can paint
+does not see it: the pictures wait in a row, and with them every touch, because a page is only shown when what was ordered before is done. A chip needs
+a few milliseconds and never has a row. A computer without one (GitHub's machines, most cloud machines, some old desktops) draws with its processor, and
+there the first version of this scene had hundreds of pictures waiting. The rules since 28 December 2026:
+
+- **No picture is ordered while the chip still works on the last** (`src/render/scene/pace.ts`). It is asked with a fence, without waiting for it. After a
+  picture that took long the chip rests for twice as long, at most a second and a half, so that the page can answer. Only what the player's own hand moves, and an
+  empty canvas, go ahead of that; a chip that is quick may then have two on their way.
+- **A photograph that arrives, or a new day, asks for no picture of its own.** It is seen in the next one. While a town's 250 photographs came in, each of them had been
+  answered with a whole new picture of the map.
+- **A device without a chip is known before the first whole picture**: a patch of 256 by 256 points of the land is painted up to three times, and only when every one is far
+  too slow is the device called slow (`src/render/device.ts`), for as long as the program runs. Its canvas then has one point for each point of the page and not two, which is a quarter
+  of the work; smoothed edges of the living bodies are left out from the start. On a telephone's screen the map is softer there, and nothing else is different.
+- **The crowd is thinned only when it is the crowd that takes the time** (`src/render/live/quality.ts`): in pictures with fewer figures than the smaller crowd would show, nobody is sent away.
+- **Work that is spread over the frames is spread by the clock** (`stepsIn` in `src/render/land/pace.ts`): one step with each frame where frames are short, as many as would have had their turn where a frame
+  takes long. So the twenty pictures of the ground, and the eight bands of a day. One with each picture meant that a machine with one picture a second painted the whole land twenty times over.
+
+Measured with the browser held to two fifths of one processor core, which is what one of two tests at a time gets on GitHub: all pictures of the development town stood there after 71 seconds before and 18 after,
+for 28 and 7 seconds of processor time. `scripts/dev/like-github.sh` holds a command to such a share.
 
 ## The land: `src/render/land/`
 
@@ -183,7 +208,7 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
 `RenderTexture` first where the device is too slow for full resolution (0.75, then 0.5).
 
 - **The land is painted into a kept picture** and only what has changed is painted again (`src/render/land/ring.ts`): what changed at
-  one stroke (a field reaped, a road laid) whole and first, the slow change of a day in eight bands, one a frame, which go round and round.
+  one stroke (a field reaped, a road laid) whole and first, the slow change of a day in eight bands, one a frame or more where frames are long, which go round and round.
   They must not begin again at the top with every new day: when days pass faster than eight frames, the lower rows would never have
   their turn and lie months behind the calendar.
 - **What the map gives** goes into small data textures, rebuilt only when `map.rev`, `map.cropRev`,

@@ -33,7 +33,7 @@ import { GroundStore } from './ground-store';
 import { PICTURE, SPAN } from './grounds';
 import { LAND_FRAGMENT, LAND_VERTEX } from './land-glsl';
 import { BLOCK, LINE_SCALE, Lines } from './lines';
-import { chooseQuality, hopeless, middle, type Quality, qualityOn } from './pace';
+import { chooseQuality, hopeless, middle, type Quality, qualityOn, stepsIn } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
 import { WATER_FRAGMENT, WATER_VERTEX } from './water-glsl';
@@ -83,12 +83,14 @@ const WATER_MS = 30;
 const QUADS = 40;
 /** Painted pixels beyond each side of the window, so that small moves need no painting at all. */
 const RIM = 24;
-/** What a new day changes a little everywhere is painted into the picture in this many bands, one with each frame. */
+/** What a new day changes a little everywhere is painted into the picture in this many bands, on a quick device one with each frame. */
 const BANDS = 8;
 /** What is built or changes on one tile is seen this far beyond it, in tiles. */
 const BLEED = 1.5;
 /** The side of the patch that a device is tried on before it paints a whole screen, in painted pixels. */
 const PATCH = 256;
+/** So often a device may try to paint the patch quickly enough. The page is still busy then, and one hiccup says nothing. */
+const TRIES = 3;
 
 /** The choice of quality is kept while the program runs. */
 let chosen: Quality | null = null;
@@ -167,6 +169,8 @@ export class PaintedLand implements Land {
   private lastMs = 0;
   private wetInView = true;
   private lookedAt = '';
+  /** Whether the device has been tried on a patch. */
+  private tried = false;
   private readonly restored = { contextChange: (): void => this.refill() };
 
   constructor(
@@ -196,7 +200,8 @@ export class PaintedLand implements Land {
     const { state, view, timeMs, reducedMotion } = input;
     const { map } = state;
     if (view.width === 0 || view.height === 0) return false;
-    const dt = Math.min(100, Math.max(0, timeMs - this.lastMs));
+    const gap = timeMs - this.lastMs;
+    const dt = Math.min(100, Math.max(0, gap));
     this.lastMs = timeMs;
     const fresh = this.adopt(map, state.missionId);
     let changed = fresh;
@@ -208,8 +213,8 @@ export class PaintedLand implements Land {
     this.fit(view);
     this.readMap(state, fresh);
     if (this.keepLines(view)) changed = true;
-    if (!this.judged && this.grounds.settled) this.tryPatch(view);
-    if (this.paint(view)) changed = true;
+    if (!this.judged && !this.tried) this.tryPatch(view);
+    if (this.paint(view, stepsIn(gap, BANDS))) changed = true;
 
     const still = reducedMotion || fresh;
     const floor = this.floor as Floor;
@@ -418,8 +423,8 @@ export class PaintedLand implements Land {
     }
   }
 
-  /** Paints what is missing in the kept picture. True if anything was. */
-  private paint(view: LandView): boolean {
+  /** Paints what is missing in the kept picture, and of what is out of date so many bands. True if anything was. */
+  private paint(view: LandView, bands = 1): boolean {
     const { ring, window, rects, picture, quality: q } = this;
     if (!picture) return false;
     const x0 = Math.floor(view.left * q);
@@ -433,7 +438,7 @@ export class PaintedLand implements Land {
       window.x1 = window.x0 + ring.width;
       window.y1 = window.y0 + ring.height;
     }
-    ring.need(window, (ring.width * ring.height) / BANDS + 1, rects);
+    ring.need(window, (ring.width * ring.height * bands) / BANDS + 1, rects);
     if (rects.length === 0) return false;
     this.paintRects(rects);
     return true;
@@ -645,8 +650,13 @@ export class PaintedLand implements Land {
     return performance.now() - from;
   }
 
-  /** Before the first whole screen: a small patch, to spare a very slow device all further measuring. */
+  /**
+   * Before the first whole screen, and before the pictures of the ground are here, which cost the same whatever
+   * they show: a small patch. A device that has no graphics chip is known by it at once, and everything after
+   * is asked of it at a size that it can bear.
+   */
   private tryPatch(view: LandView): void {
+    this.tried = true;
     const { ring } = this;
     const x0 = Math.floor((view.left + view.width / 2) * this.quality - PATCH / 2);
     const y0 = Math.floor((view.top + view.height / 2) * this.quality - PATCH / 2);
@@ -654,7 +664,8 @@ export class PaintedLand implements Land {
     const paint = (): number => this.timed(() => this.paintRects(patch));
     // The first time the chip has to learn the shader as well.
     paint();
-    if (!hopeless(paint(), (PATCH * PATCH) / (ring.width * ring.height))) return;
+    const share = (PATCH * PATCH) / (ring.width * ring.height);
+    for (let k = 0; k < TRIES; k++) if (!hopeless(paint(), share)) return;
     DEVICE.slow = true;
     this.settle(0.5, view);
   }
