@@ -2,7 +2,7 @@
 //
 // Where wild things find what they need: ground of a sort, or the open ground round a sort of building. And
 // how much of it there is, for a flock wants a piece of the valley to itself.
-import type { Building, BuildingId } from '../../core/types';
+import type { Building, BuildingId, MapState } from '../../core/types';
 import { G } from '../land';
 import type { Spot, What, Wish } from '../places';
 import { type Dice, scatter } from '../scatter';
@@ -95,12 +95,18 @@ export function atTheWall(town: Town, b: Building, by: WayOf): WallSpot[] {
 
 interface Counted {
   rev: number;
+  /** When it was counted, by the town's own time. */
+  at: number;
   tiles: number;
 }
 
-/** Counts the ground of a town, each sort only when somebody asks and the land has changed. */
+/** Seconds for which a count stands although the days change the land: no flock comes or goes for a few tiles. */
+const STANDS = 8;
+
+/** Counts the ground of a town, each sort only when somebody asks, and again after some time if the land has changed. */
 class Census {
   private readonly known = new Map<string, Counted>();
+  private map: MapState | null = null;
 
   constructor(private readonly town: Town) {}
 
@@ -111,16 +117,19 @@ class Census {
       for (const b of town.buildings(ground.slice(1) as BuildingId)) if (b.built >= 1) n++;
       return n * ROUND_A_BUILDING;
     }
+    // The same town may have been opened anew, on other land.
+    if (this.map !== town.land.map) this.known.clear();
+    this.map = town.land.map;
     const key = `${ground}/${quiet}/${close}`;
     const known = this.known.get(key);
-    if (known?.rev === town.land.rev) return known.tiles;
+    if (known && (known.rev === town.land.rev || town.seconds < known.at + STANDS)) return known.tiles;
     const { land, places } = town;
     let tiles = 0;
     for (let i = 0; i < land.quiet.length; i += SAMPLE) {
       const q = land.quiet[i];
       if (q >= quiet && q <= close && places.fits(ground as What, i)) tiles += SAMPLE;
     }
-    this.known.set(key, { rev: town.land.rev, tiles });
+    this.known.set(key, { rev: town.land.rev, at: town.seconds, tiles });
     return tiles;
   }
 }

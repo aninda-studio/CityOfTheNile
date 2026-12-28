@@ -3,13 +3,14 @@
 // The town as the living know it, and the engine that lets them live: it founds companies and lets them
 // go, asks each for its next step, carries the steps out, frightens the shy, and drives everybody before the
 // rising water. Those in sight live in full at every look; all others live on cheaply, a few at each look,
-// so that they are where they should be when they come into view.
+// so that they are where they should be when they come into view. What need not be done at every look is done in
+// turns: the hours of the companies, their thoughts, and the grid of who stands near whom.
 
 import { dayOfYear, seasonOf } from '../core/calendar';
 import type { Building, BuildingId, GameState, MissionDef, SimContext } from '../core/types';
 import { ageOf, climateOf } from './ages';
 import { Being, Leg } from './being';
-import type { Company, CompanyKind } from './company';
+import { type Company, type CompanyKind, THINKS_EVERY } from './company';
 import { CrowdGrid } from './crowd';
 import type { Piece } from './fabric';
 import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
@@ -53,6 +54,7 @@ import {
   turnBetween,
   walkTowards,
   wantedSpeed,
+  waterRound,
 } from './walk';
 import { CLEARANCE, Route, Ways } from './ways';
 import { type Climate, easeWeather, gust, mildWeather, weatherOf } from './weather';
@@ -62,6 +64,12 @@ const FINE = 0.1;
 const COARSE = 0.25;
 /** Those out of sight live on at every so-manieth look. */
 const TURNS = 8;
+/** The hours of a company go on at every so-manieth look. */
+const COMPANY_TURNS = 4;
+/** For so many seconds the grid of who stands near whom is good: nobody gets far in that time. */
+const CROWD_LASTS = 0.05;
+/** Nobody takes up more room than that, in tiles from the middle: not the largest ship either. */
+const WIDEST = 3;
 /** Tiles that the search for ways may look at in one look at the map: well under half a millisecond. */
 const WAYS_BUDGET = 900;
 /** Companies that are mustered in one look when the state has changed. */
@@ -136,9 +144,13 @@ export class Town implements Ground {
   private toFound = 0;
   private toMuster = 0;
   private look = 0;
-  private sinceThink = 0;
+  /** The moment for which the grid of who stands near whom was made. */
+  private crowdedAt = -1;
   private sunny: Weather = mildWeather();
   private view: LifeView = { x0: 0, y0: 0, x1: 0, y1: 0, tile: 32 };
+  /** The part of the map in which everybody lives in full; and whether it has moved, so that all may be in it who were not. */
+  private readonly sight = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  private elsewhere = true;
 
   constructor(
     readonly ids: Ids,
@@ -223,11 +235,17 @@ export class Town implements Ground {
 
   /** Whether somebody stands or is about to stand within `room` of a point. */
   taken(x: number, y: number, room: number, but?: Being): boolean {
-    for (const b of this.beings) {
+    const { beings } = this;
+    const far = room + WIDEST;
+    for (let k = 0; k < beings.length; k++) {
+      const b = beings[k];
+      // Hardly anybody is near: that is asked first.
+      const cx = b.claimX - x;
+      if (cx > far || cx < -far) continue;
+      const cy = b.claimY - y;
+      if (cy > far || cy < -far) continue;
       if (b === but || b.gone || b.holed || (b.hidden && b.claimX < 0)) continue;
       const d = room + b.room;
-      const cx = b.claimX - x;
-      const cy = b.claimY - y;
       if (cx * cx + cy * cy < d * d) return true;
     }
     return false;
@@ -316,7 +334,7 @@ export class Town implements Ground {
     me.claimX = -9;
     me.doAct('under', this.ids);
     me.mix = 0;
-    me.sunk = sinking(me, this.land);
+    me.sunk = sinking(me, waterRound(me, this.land));
   }
 
   newBeing(company: Company, kind: Kind, seed: number, role: string, n: number): Being {
@@ -388,7 +406,7 @@ export class Town implements Ground {
   // ---------------------------------------------------------------- time goes on
 
   update(state: GameState, ctx: SimContext, view: LifeView, seconds: number): void {
-    this.view = view;
+    this.lookOver(view);
     this.callers.length = 0;
     this.lookAt(state, ctx, seconds);
     const long = seconds > 0.5;
@@ -396,7 +414,19 @@ export class Town implements Ground {
     // The first look finds everybody in the middle of their day, even if the game is paused.
     if (this.opening) for (let k = 0; k < 5 || (k < 16 && this.onTheirWay()); k++) this.pass(0.02, true);
     this.opening = false;
-    if (seconds > 0) for (let k = 0; k < steps; k++) this.pass(seconds / steps, long);
+    if (seconds <= 0) return;
+    for (let k = 0; k < steps; k++) this.pass(seconds / steps, long);
+    this.elsewhere = false;
+  }
+
+  /** Takes in which part of the map the picture shows now. */
+  private lookOver(view: LifeView): void {
+    this.view = view;
+    const { sight } = this;
+    const [x0, y0, x1, y1] = [view.x0 - MARGIN, view.y0 - MARGIN, view.x1 + MARGIN, view.y1 + MARGIN];
+    if (sight.x0 === x0 && sight.y0 === y0 && sight.x1 === x1 && sight.y1 === y1) return;
+    Object.assign(sight, { x0, y0, x1, y1 });
+    this.elsewhere = true;
   }
 
   /** Whether somebody has still to be set down where they were going when the town was opened. */
@@ -433,6 +463,8 @@ export class Town implements Ground {
     this.seconds = 0;
     this.look = 0;
     this.nextWho = 1;
+    this.elsewhere = true;
+    this.crowdsIn();
   }
 
   /** Reads what has changed in the state, and lets the companies know. */
@@ -449,19 +481,19 @@ export class Town implements Ground {
     if (built || other) this.takeStock(state);
     else this.ways.refresh(false);
     this.sinceFound += seconds;
-    // What the player has built is answered at once. The wavering of the days is followed at leisure: every
-    // few seconds one sort of company after another, and then all companies, a few at each look.
-    if (built) for (const sort of this.sorts) this.found(sort);
-    else if (this.toFound > 0) this.found(this.sorts[--this.toFound]);
+    // Who lives in what the player has just built or torn down is known at once. All others follow at leisure, as
+    // they follow the wavering of the days every few seconds: one sort of company after another, and then all
+    // companies, a few at each look.
+    if (built) for (const sort of this.sorts) if (first || sort.ofBuildings) this.found(sort);
+    if (!built && this.toFound > 0) this.found(this.sorts[--this.toFound]);
     if (built || this.sinceFound >= FOUNDS_EVERY) {
       this.sinceFound = 0;
       // Whoever has not had their turn yet comes first.
-      if (built) this.toFound = 0;
-      else if (this.toFound === 0) this.toFound = this.sorts.length;
+      if (first) this.toFound = 0;
+      else if (built || this.toFound === 0) this.toFound = this.sorts.length;
       if (built || this.toMuster === 0) this.toMuster = first ? 0 : this.companies.length;
     }
-    const most = built && !first ? this.toMuster : MUSTERS;
-    for (let k = 0; k < most && this.toMuster > 0; k++) {
+    for (let k = 0; k < MUSTERS && this.toMuster > 0; k++) {
       const company = this.companies[--this.toMuster];
       if (company && !company.closing) company.muster();
     }
@@ -565,41 +597,30 @@ export class Town implements Ground {
     this.seconds += dt;
     this.look++;
     this.ways.work(this.waysBudget(long));
-    this.crowd.fill(this.beings, this.land.w, this.land.h);
-    this.sinceThink += dt;
-    const thinks = this.sinceThink >= 0.5;
-    const kept = Math.exp(-this.sinceThink / FORGETS);
-    for (const company of this.companies) {
-      if (thinks) {
-        company.think(this.sinceThink);
-        company.used *= kept;
-      }
-      let going = 0;
-      for (const me of company.members) if (me.clock === company.clock && goes(me)) going++;
-      company.clock.advance(
-        dt * company.haste(company.clock),
-        company.members.length > 0 ? Math.min(1, (2 * going) / company.members.length) : 0,
-        company.goesOn,
-      );
+    if (long || this.seconds - this.crowdedAt > CROWD_LASTS) this.crowdsIn();
+    const { companies, beings, look, elsewhere } = this;
+    for (let k = 0; k < companies.length; k++) {
+      if (long || (k + look) % COMPANY_TURNS === 0) this.hoursGoOn(companies[k]);
     }
-    if (thinks) this.sinceThink = 0;
-
     let left = false;
-    for (let k = 0; k < this.beings.length; k++) {
-      const me = this.beings[k];
-      const seen = !long && !me.hidden && this.inSight(me.x, me.y, me.z);
-      if (seen) {
-        if (!me.seen) this.comeIntoSight(me);
-        this.live(me, dt + me.owed, true);
-        me.owed = 0;
-      } else {
-        me.owed += dt;
-        if (!long && (k + this.look) % TURNS !== 0) continue;
-        this.live(me, me.owed, false);
-        me.owed = 0;
-      }
+    for (let k = 0; k < beings.length; k++) {
+      const me = beings[k];
+      const turn = long || (k + look) % TURNS === 0;
+      // Whoever is out of sight does not come into it from one look to the next, unless they fly.
+      if (!turn && !me.seen && !me.air && !elsewhere) continue;
+      const seen = !long && this.isSeen(me);
+      if (!seen && !turn) continue;
+      if (seen && !me.seen) this.comeIntoSight(me);
+      const passed = this.seconds - me.lived;
+      me.lived = this.seconds;
+      this.live(me, passed, seen);
       me.seen = seen;
       if (me.gone) left = true;
+      // Out of the door, or out of the hole.
+      else if (!seen && !long && this.isSeen(me)) {
+        this.comeIntoSight(me);
+        me.seen = true;
+      }
     }
     if (left) this.sweep();
     this.traces.pass(dt);
@@ -607,15 +628,38 @@ export class Town implements Ground {
     this.unrest.pass(dt);
   }
 
+  /** Makes the grid of who stands near whom anew. */
+  private crowdsIn(): void {
+    this.crowdedAt = this.seconds;
+    this.crowd.fill(this.beings, this.land.w, this.land.h);
+  }
+
+  /** The hours of a company go on, slowly while many of them are on their way; and now and then it thinks. */
+  private hoursGoOn(company: Company): void {
+    const { members, clock } = company;
+    let going = 0;
+    for (let k = 0; k < members.length; k++) if (members[k].clock === clock && goes(members[k])) going++;
+    clock.advance(
+      (this.seconds - company.lived) * company.haste(clock),
+      members.length > 0 ? Math.min(1, (2 * going) / members.length) : 0,
+      company.goesOn,
+    );
+    company.lived = this.seconds;
+    const since = this.seconds - company.thought;
+    if (since < THINKS_EVERY) return;
+    company.thought = this.seconds;
+    company.think(since);
+    company.used *= Math.exp(-since / FORGETS);
+  }
+
+  private isSeen(me: Being): boolean {
+    return !me.hidden && this.inSight(me.x, me.y, me.z);
+  }
+
   /** Whether somebody at a point, so high above the ground, is seen, or the shadow that they throw. */
   inSight(x: number, y: number, z = 0): boolean {
-    const v = this.view;
-    return (
-      x > v.x0 - MARGIN - SHADE_X * z &&
-      x < v.x1 + MARGIN &&
-      y > v.y0 - MARGIN &&
-      y - RISE * z < v.y1 + MARGIN
-    );
+    const { sight } = this;
+    return x < sight.x1 && y > sight.y0 && x > sight.x0 - SHADE_X * z && y - RISE * z < sight.y1;
   }
 
   /** Any point of the land that is in sight now, as the dice fall; and how large a tile is seen there, in device pixels. */
@@ -645,8 +689,9 @@ export class Town implements Ground {
 
   /** How deep it is in the water at this moment, and whether the water bears it, without easing into it. */
   private inTheWater(me: Being): void {
-    me.sunk = me.air ? 0 : sinking(me, this.land);
-    me.afloat = !me.air && floats(me, this.land);
+    const depth = me.air ? 0 : waterRound(me, this.land);
+    me.sunk = me.air ? 0 : sinking(me, depth);
+    me.afloat = floats(me, depth);
   }
 
   /** Takes those who have gone out of all lists. */
@@ -663,6 +708,8 @@ export class Town implements Ground {
       members.splice(members.indexOf(me), 1);
     }
     this.beings.length = n;
+    // The grid holds their numbers in the list.
+    this.crowdsIn();
     for (let k = this.companies.length - 1; k >= 0; k--) {
       const company = this.companies[k];
       if (!company.closing || company.members.length > 0) continue;

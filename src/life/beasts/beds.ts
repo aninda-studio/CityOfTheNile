@@ -98,7 +98,7 @@ function found(yard: Yard, size: Size, seed: number, wants: Wants, far: number):
       const me = inBed(bed, size);
       if (others.some((o) => gapBetween(me, o) < BETWEEN)) continue;
       const from = beds[0] ?? gate;
-      if (from && !floor.way(from.x - left, from.y - top, x, y)) continue;
+      if (from && !floor.joined(from.x - left, from.y - top, x, y)) continue;
       beds.push(bed);
     }
   }

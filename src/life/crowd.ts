@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Who stands near whom: a grid of the tiles with everybody who takes up room, made anew at each look, and
-// the measure of the clear space between two bodies, which are longer than they are broad.
+// Who stands near whom: a grid of the tiles with everybody who takes up room, made anew several times a second,
+// and the measure of the clear space between two bodies, which are longer than they are broad.
 import type { Being } from './being';
+
+/** Whether somebody is on the ground and to be seen. */
+const isThere = (b: Being): boolean => !(b.hidden || b.air || b.gone || b.bearer || b.holed);
 
 export class CrowdGrid {
   private w = 0;
@@ -11,7 +14,7 @@ export class CrowdGrid {
   private next = new Int32Array(256);
   private list: readonly Being[] = [];
 
-  /** Enters all who are on the ground and to be seen. */
+  /** Enters all who are on the ground and to be seen. The list has to stay as it is until the next time. */
   fill(list: readonly Being[], w: number, h: number): void {
     if (this.head.length !== w * h) this.head = new Int32Array(w * h);
     this.w = w;
@@ -21,7 +24,7 @@ export class CrowdGrid {
     this.list = list;
     for (let k = 0; k < list.length; k++) {
       const b = list[k];
-      if (b.hidden || b.air || b.gone || b.bearer || b.holed) continue;
+      if (!isThere(b)) continue;
       const x = Math.floor(b.x);
       const y = Math.floor(b.y);
       if (x < 0 || y < 0 || x >= w || y >= h) continue;
@@ -33,6 +36,7 @@ export class CrowdGrid {
 
   /**
    * Writes those within about `reach` tiles of a point into `out` and returns how many, `most` of them at the most.
+   * Somebody may have gone a hand's breadth since the grid was made; whoever has left the ground is not among them.
    * Whoever looks far for a certain sort has to say so with `wants`: between the houses of a large town a hundred
    * others are nearer.
    */
@@ -54,8 +58,9 @@ export class CrowdGrid {
       for (let tx = x0; tx <= x1; tx++) {
         for (let k = head[ty * w + tx]; k >= 0; k = next[k]) {
           if (n >= most) return n;
-          if (wants && !wants(list[k])) continue;
-          out[n++] = list[k];
+          const b = list[k];
+          if ((wants && !wants(b)) || !isThere(b)) continue;
+          out[n++] = b;
         }
       }
     }

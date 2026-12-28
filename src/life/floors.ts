@@ -31,6 +31,9 @@ const STRAIGHT_THERE: readonly Point[] = [];
 
 /** All places are in tiles from the footprint's north-west corner. */
 export class Floor {
+  /** Cells that one can walk between carry the same number; made when it is asked for the first time. */
+  private pieces: Uint16Array | null = null;
+
   constructor(
     private readonly cols: number,
     private readonly rows: number,
@@ -101,7 +104,7 @@ export class Floor {
     if (this.clear(x0, y0, x1, y1)) return STRAIGHT_THERE;
     const from = this.nearest(x0, y0);
     const to = this.nearest(x1, y1);
-    if (from < 0 || to < 0) return null;
+    if (!this.onePiece(from, to)) return null;
     if (from === to) return STRAIGHT_THERE;
     // Found backwards, so that it can be followed from the start.
     const next = this.search(to, from);
@@ -121,6 +124,46 @@ export class Floor {
     }
     if (before && !this.clear(last.x, last.y, x1, y1)) bends.push(before);
     return bends;
+  }
+
+  /** Whether the floor has a way from the one point to the other: what `way` would find out, without looking for it. */
+  joined(x0: number, y0: number, x1: number, y1: number): boolean {
+    return this.clear(x0, y0, x1, y1) || this.onePiece(this.nearest(x0, y0), this.nearest(x1, y1));
+  }
+
+  private onePiece(a: number, b: number): boolean {
+    this.pieces ??= this.divide();
+    return a >= 0 && b >= 0 && this.pieces[a] === this.pieces[b];
+  }
+
+  /** A step askew needs floor on both sides of it, so whoever gets there askew gets there straight on as well. */
+  private divide(): Uint16Array {
+    const { cols, cells } = this;
+    const n = cells.length;
+    const pieces = new Uint16Array(n);
+    const queue = new Int32Array(n);
+    let number = 0;
+    let end = 0;
+    const take = (at: number): void => {
+      if (cells[at] === NONE || pieces[at] !== 0) return;
+      pieces[at] = number;
+      queue[end++] = at;
+    };
+    for (let first = 0; first < n; first++) {
+      if (cells[first] === NONE || pieces[first] !== 0) continue;
+      number++;
+      end = 0;
+      take(first);
+      for (let k = 0; k < end; k++) {
+        const at = queue[k] as number;
+        const i = at % cols;
+        if (i > 0) take(at - 1);
+        if (i < cols - 1) take(at + 1);
+        if (at >= cols) take(at - cols);
+        if (at < n - cols) take(at + cols);
+      }
+    }
+    return pieces;
   }
 
   /** Whether one can walk straight from the one point to the other. What stands close to either end does not count. */

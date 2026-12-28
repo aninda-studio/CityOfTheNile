@@ -127,9 +127,9 @@ export class Being {
   gone = false;
 
   // --- kept for the engine
-  /** Whether it was in sight when it last lived on, and the time it is owed since. */
+  /** Whether it is in sight, and the moment of the town's time up to which it has lived. */
   seen = false;
-  owed = 0;
+  lived: number;
   /** Steps that are done at once because the town is just being opened: nobody has seen anything yet. */
   skips = 0;
   spins = 0;
@@ -178,6 +178,7 @@ export class Being {
   ) {
     this.role = role;
     this.n = n;
+    this.lived = company.town.seconds;
     this.dice = new Dice(seed);
     this.temper = { bold: scatter(seed, 1), lively: scatter(seed, 2) };
     this.needs = new Needs(seed);

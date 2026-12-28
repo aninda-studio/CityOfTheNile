@@ -42,6 +42,8 @@ export type GroundId = (typeof G)[keyof typeof G];
 const CUBIT = 0.523 / 4.6;
 /** Water up to here can be waded by a grown person: 0.9 m, the waist. */
 export const WADE = 0.2;
+/** Water from this depth on is too deep to set out through, in tiles. */
+export const TOO_DEEP = 0.17;
 /**
  * Days ahead at which the living look when they choose where to go: about forty seconds, in which one can
  * be home from anywhere. The river has risen every summer of their lives, so they do not wait to see it.
@@ -89,6 +91,11 @@ export class Land {
   shore = new Uint8Array(0);
   /** Rises when any of this has changed. */
   rev = 0;
+  /**
+   * The tiles on which it has become something else to walk since the `rev` before: other ground, or water that is too
+   * deep on its way. Null when that has to be looked at everywhere, because something has been built.
+   */
+  turned: readonly number[] | null = null;
 
   /** Tiles that something stands on which the map does not know: the yards and walls of the town's fabric. */
   private shut: Uint8Array | null = null;
@@ -97,6 +104,7 @@ export class Land {
   private fresh: Tiles = tilesOf(0);
   /** The tile up to which the fresh ones are done, or -1 when nothing is to be done. */
   private done = -1;
+  private turning: number[] = [];
   private level = 0;
   private later = 0;
   private peak = 0;
@@ -130,8 +138,9 @@ export class Land {
     if (this.done < 0 || atOnce) {
       if (!atOnce && !(changed && this.since >= LOOK_EVERY)) return false;
       if (other) this.allot(map);
-      if (built) this.measure(map);
+      if (built) spread(this.quiet, map, (i) => map.bld[i] !== 0);
       this.done = 0;
+      this.turning = [];
       this.weigh(s);
     }
     const n = this.ground.length;
@@ -140,6 +149,7 @@ export class Land {
     this.done = to;
     if (to < n) return false;
     this.done = -1;
+    this.turned = atOnce ? null : this.turning;
     const { ground, depth, soon, safe } = this;
     Object.assign(this, this.fresh);
     this.fresh = { ground, depth, soon, safe };
@@ -172,24 +182,18 @@ export class Land {
     this.quiet = new Uint8Array(n);
     this.shore = new Uint8Array(n);
     this.edge = new WaterEdge(map);
-  }
-
-  /** Distances, which change only when something is built or dug. */
-  private measure(map: MapState): void {
-    spread(this.quiet, map, (i) => map.bld[i] !== 0);
-    // Inside the river the same measure, taken from the banks, gives the depth.
-    spread(this.shore, map, (i) => map.terrain[i] === Terrain.Water);
-    const fromBank = new Uint8Array(map.w * map.h);
-    spread(fromBank, map, (i) => map.terrain[i] !== Terrain.Water);
-    for (let i = 0; i < fromBank.length; i++) {
-      if (map.terrain[i] === Terrain.Water) this.riverbed(i, fromBank[i]);
-    }
+    this.findRiver(map);
   }
 
   private bed = new Float32Array(0);
-  private riverbed(i: number, fromBank: number): void {
-    if (this.bed.length !== this.ground.length) this.bed = new Float32Array(this.ground.length);
-    this.bed[i] = RIVER_DEPTH[Math.min(4, fromBank)] ?? 0.6;
+
+  /** The river runs in the same bed as long as the map lasts, whatever is built and dug. */
+  private findRiver(map: MapState): void {
+    spread(this.shore, map, (i) => map.terrain[i] === Terrain.Water);
+    // Inside the river the same measure, taken from the banks, gives the depth.
+    const fromBank = new Uint8Array(map.w * map.h);
+    spread(fromBank, map, (i) => map.terrain[i] !== Terrain.Water);
+    this.bed = Float32Array.from(fromBank, (far) => RIVER_DEPTH[Math.min(4, far)] ?? 0.6);
   }
 
   /** The river now, in the days to come, and at its highest. */
@@ -205,7 +209,7 @@ export class Land {
   /** What each tile is, and its water. */
   private sort(map: MapState, from: number, to: number): void {
     const { ground, depth, soon, safe } = this.fresh;
-    const { level, later, peak } = this;
+    const { level, later, peak, ground: was, soon: wasSoon, turning } = this;
     const sills = floodSills(map);
     const swell = Math.max(0, level - K.lowWater) * CUBIT;
     for (let i = from; i < to; i++) {
@@ -221,6 +225,7 @@ export class Land {
       }
       ground[i] = this.kindOfTile(map, i, depth[i]);
       safe[i] = terrain !== Terrain.Water && (sill >= peak * QC || ground[i] === G.Dike) ? 1 : 0;
+      if (ground[i] !== was[i] || soon[i] > TOO_DEEP !== wasSoon[i] > TOO_DEEP) turning.push(i);
     }
   }
 

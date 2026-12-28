@@ -8,7 +8,7 @@
 // way is known. Distance fields per goal were tried on paper and left: hundreds of people have nearly as many
 // goals, and in the weeks of the rising water every field would be thrown away every second.
 import type { Walker } from './kinds';
-import { G, type Land } from './land';
+import { G, type Land, TOO_DEEP } from './land';
 
 /** Walkers of the table, and `ford`: a herd that is to swim. */
 export type WayOf = Walker | 'ford';
@@ -31,8 +31,6 @@ const COSTS: Readonly<Record<WayOf, readonly number[]>> = {
 const RISING = 90;
 /** Ground up to this cost is good to stand on. */
 const STANDING = 80;
-/** Water from this depth on is too deep to set out through, in tiles. */
-const TOO_DEEP = 0.17;
 
 /** Clear space that a straight stretch keeps from anything closed, in tiles; see `Being.lane`. */
 export const CLEARANCE = 0.3;
@@ -344,9 +342,11 @@ export class Ways {
   }
 
   private renew(t: Table, by: WayOf): void {
-    this.price(t.cost, by);
-    this.divide(t);
-    t.rev = this.land.rev;
+    const { rev, turned } = this.land;
+    const others = this.price(t.cost, by, t.rev === rev - 1 ? turned : null);
+    // Most days change only what the ground costs, not where one can walk at all.
+    if (others || t.rev < 0) this.divide(t);
+    t.rev = rev;
   }
 
   /** Brings the tables up to the present state of the land: one at each look, or all when something was built. */
@@ -358,21 +358,27 @@ export class Ways {
     }
   }
 
-  private price(cost: Uint8Array, by: WayOf): void {
+  /** Writes down what the given tiles cost now, or all of them. True when some have opened or closed. */
+  private price(cost: Uint8Array, by: WayOf, only: readonly number[] | null): boolean {
     const { ground, soon, quiet } = this.land;
     const list = COSTS[by];
     const walks = by !== 'boat' && by !== 'swimmer' && by !== 'ford' && by !== 'dog';
     const wild = by === 'wild';
     const herd = by === 'herd';
-    for (let i = 0; i < cost.length; i++) {
+    const n = only ? only.length : cost.length;
+    let others = false;
+    for (let k = 0; k < n; k++) {
+      const i = only ? (only[k] as number) : k;
       const g = ground[i];
       let c = list[g];
       if (c !== 0 && walks && g !== G.Dike && soon[i] > TOO_DEEP) c += RISING;
       if (c !== 0 && wild) c += Math.max(0, 40 - 12 * quiet[i]);
       // Cattle are driven round the village, not through its lanes.
       if (c !== 0 && herd) c += Math.max(0, 24 - 8 * quiet[i]);
+      if ((c === 0) !== (cost[i] === 0)) others = true;
       cost[i] = Math.min(c, 255);
     }
+    return others;
   }
 
   private queue = new Int32Array(0);

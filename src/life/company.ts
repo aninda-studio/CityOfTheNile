@@ -31,6 +31,9 @@ export interface CompanyKind {
   readonly staffs?: readonly BuildingId[];
 }
 
+/** Seconds from one time that a company thinks to the next; not all of them in the same moment. */
+export const THINKS_EVERY = 0.5;
+
 /** Seconds for which somebody is one too many before they really go: numbers in the state waver from day to day. */
 const PATIENCE = 25;
 
@@ -49,6 +52,9 @@ export abstract class Company {
   used = 0;
   /** What they have put down: it lies there until they take it up, or until the company is no more. */
   readonly laid: Laid[] = [];
+  /** For the engine: up to which moment of the town's time its hours have gone on, and when it thought last. */
+  lived: number;
+  thought: number;
   private readonly spare = new Map<string, number>();
   private roleNumbers = new Map<string, number>();
 
@@ -59,6 +65,8 @@ export abstract class Company {
   ) {
     this.seed = seedOf(seedOfWord(sort.name), site, town.seed);
     this.dice = new Dice(seedOf(this.seed, 99));
+    this.lived = town.seconds;
+    this.thought = town.seconds - scatter(this.seed, 97) * THINKS_EVERY;
     const { opensAt } = town;
     this.clock = opensAt === null ? Clock.of(this.seed, Math.floor(town.state.day)) : new Clock(opensAt);
   }

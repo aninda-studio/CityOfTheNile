@@ -109,8 +109,10 @@ export class TownLife implements Life {
     let n = 0;
     people.fill(0);
     beasts.fill(0);
-    for (const me of town.beings) {
-      if (me.hidden || !me.body || !town.inSight(me.x, me.y, me.z)) continue;
+    const { beings } = town;
+    for (let k = 0; k < beings.length; k++) {
+      const me = beings[k];
+      if (me.hidden || !town.inSight(me.x, me.y, me.z) || !me.body) continue;
       if (me.length * view.tile < LEAST_PX) continue;
       // Nothing is seen of whoever has gone under the brown water.
       if (me.sunk > me.body.box[2] * me.scale) continue;

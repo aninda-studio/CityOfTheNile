@@ -307,29 +307,31 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
     me.roll += (0.025 * (0.4 + windy) * Math.sin(beat) + kind.leans * me.turning * me.speed - me.roll) * k;
     return;
   }
-  me.afloat = floats(me, g.land);
+  const depth = waterRound(me, g.land);
+  me.afloat = floats(me, depth);
   // To the very end: what still seemed to stand a hair deep in water would go as slowly as one who wades.
-  const deep = sinking(me, g.land);
+  const deep = sinking(me, depth);
   me.sunk = Math.abs(deep - me.sunk) < 0.001 ? deep : me.sunk + (deep - me.sunk) * k;
   const lean = kind.leans > 0 ? Math.atan((me.speed * me.turning) / EARTH) * kind.leans : 0;
   me.roll += (lean - me.roll) * k;
 }
 
-/** Whether the water at its place is deeper than it can stand in. */
-export function floats(me: Being, land: Land): boolean {
-  return !me.door && me.z <= 0 && me.kind.set !== 'boats' && land.depthAt(me.x, me.y) > me.kind.wades;
-}
+/** How deep the water is where somebody stands; none in a doorway, or above the ground. */
+export const waterRound = (me: Being, land: Land): number =>
+  me.door || me.z > 0 ? 0 : land.depthAt(me.x, me.y);
 
-/** How deep the water comes on it: the depth it stands in, or as much of it as lies under water when it swims. */
-export function sinking(me: Being, land: Land): number {
+/** Whether water so deep is deeper than it can stand in. */
+export const floats = (me: Being, depth: number): boolean => me.kind.set !== 'boats' && depth > me.kind.wades;
+
+/** How far water so deep comes up on it: the depth it stands in, or as much of it as lies under water when it swims. */
+export function sinking(me: Being, depth: number): number {
   if (me.door) return 0;
-  const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.scale;
   const { wades, draws, folds } = me.kind;
+  const under = me.actName === 'under';
+  if (!under && depth <= wades) return depth;
+  const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.scale;
   // Gone under the water, down into its hole, or into a crack high up in the wall.
-  if (me.actName === 'under') return height * Math.max(1.1, draws + 0.25);
-  if (me.z > 0) return 0;
-  const depth = land.depthAt(me.x, me.y);
-  if (depth <= wades) return depth;
+  if (under) return height * Math.max(1.1, draws + 0.25);
   return Math.min(me.actName === 'float' ? depth + folds : depth, height * draws);
 }
 
