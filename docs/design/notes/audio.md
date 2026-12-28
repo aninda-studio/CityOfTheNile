@@ -88,9 +88,10 @@ An animal is heard when it is in view and does what makes its kind call (`animal
   over a kilometre. From beyond the edge of the picture nothing is heard. It comes from the side on which
   the animal stands.
 - **Quiet and never a loop.** Measured over five minutes in three towns, three seasons and three distances
-  there are from less than one to eleven calls a minute, and the silence between them is of every length. A voice just heard is
-  rare for a minute; no two calls of a kind follow each other; a town that runs three times as fast
-  does not call three times as much. A hot noon silences the birds, except the kite.
+  there are from less than one to eleven calls a minute, and the silence between them is of every length: over
+  nine days one in five was shorter than half the average, one in six longer than one and a half times it. A
+  voice just heard is rare for a minute; no two calls of a kind follow each other; a town that runs three times
+  as fast does not call three times as much. A hot noon silences the birds, except the kite.
 - **Each its own.** A big animal is a little deeper than a small one, always by the same amount, and calves,
   kids and lambs are clearly higher.
 - **Files.** Each kind has one small file, fetched when somebody of that kind calls for the first time and

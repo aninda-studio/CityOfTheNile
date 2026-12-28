@@ -120,7 +120,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 31. **Nobody eats where nothing grows.** Every mouthful asks for grass, stubble, marsh or young corn under the mouth, not only for free ground: cattle once grazed on roads and in the sand.
     Where the land is bare or under water a herd is fed: its people lay out bundles of straw and reeds, and the beasts stand round them.
 32. **A herd at pasture moves with its food.** Between two mouthfuls a beast creeps on for a hand's breadth with its head down. Time goes slowly for a herd that feeds or lies, and faster while it walks,
-    so that one sees what it does most of the day. Counted over a quarter of an hour in three towns, a cow now spends about a third of the time eating and a fifth lying down; before, it walked for half of it.
+    so that one sees what it does most of the day. Counted from morning to noon in three towns, pen and road included, a cow now eats for a fifth to a third of the time and lies for a tenth to a fifth; on its ground it eats for half of the time and walks for a sixth. Before, it walked for half of the day.
     A step to the next mouthful does not matter much: a beast takes it only where there is room, and whoever finds a neighbour there eats on somewhere else. Who is shoved off the grass lifts its head.
     Where it is fed the herdsman goes ahead with the first armfuls, so that they lie there when the herd comes. (That cattle follow the man with the fodder is what every keeper sees; no Egyptian source says it, so
     it is a guess.) The first to come go on to the farthest heap, straight up to it. Whoever finds no free place and is not hungry lies down to chew instead of standing about.

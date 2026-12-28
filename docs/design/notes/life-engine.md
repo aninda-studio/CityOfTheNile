@@ -72,7 +72,9 @@ The living may cost a middling telephone two thousandths of a second a look, and
 - Whether two places of a yard hang together is read off a drawing (`floor.joined`), not searched. The search was what stopped the game for a second whenever a house was finished.
 
 `turns.test.ts` compares each of them with doing it all at once. Loops that run over everybody use an index: without the optimiser `for … of` is slow. Measured on m5 in a cloud machine, normal zoom, in thousandths of a second a look, mean and longest:
-before 0.45 and 66, without optimiser 2.2 and 1,024; now 0.31 and 20, without 0.95 and 67.
+before 0.45 and 66, without optimiser 2.2 and 1,024; now 0.18 and 10, without 0.89 and 28. The whole script of the
+game, in the largest test town at phone size with all its figures: 3.5 a picture, without optimiser 6.3
+(28 December 2026).
 
 ## Hours
 
