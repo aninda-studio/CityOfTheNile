@@ -37,6 +37,7 @@ import {
   SCRUB,
   setsOut,
   shareWith,
+  shoved,
   towards,
 } from './common';
 import { type Births, from } from './presence';
@@ -1155,7 +1156,10 @@ export class Herd extends Company {
         continue;
       }
       // Goats move on all the time, cattle and sheep creep.
-      yield stay(act, goat ? dice.between(3, 8) : dice.between(6, 16), act, { until });
+      const off = shoved(me, town, food);
+      yield stay(act, goat ? dice.between(3, 8) : dice.between(6, 16), act, {
+        until: () => !same() || off(),
+      });
       if (!same()) return;
       if (dice.chance(goat ? CALLS / 2 : CALLS))
         yield stay('call', dice.between(1.4, 2.6), 'call', { until });

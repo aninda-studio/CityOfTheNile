@@ -58,6 +58,17 @@ export function hasABite(me: Being, town: Town, food: Food): boolean {
   return grows(town, food, me.x + Math.cos(me.heading) * far, me.y + Math.sin(me.heading) * far);
 }
 
+/** For a meal on one spot: true as soon as a neighbour has shoved it off what it eats. Asked at every look. */
+export function shoved(me: Being, town: Town, food: Food): () => boolean {
+  let { x, y } = me;
+  return () => {
+    if (me.x === x && me.y === y) return false;
+    x = me.x;
+    y = me.y;
+    return !hasABite(me, town, food);
+  };
+}
+
 /** Points at which `shareWith` looks at the ground. */
 const LOOKS = 24;
 

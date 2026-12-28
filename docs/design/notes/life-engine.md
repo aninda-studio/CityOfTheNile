@@ -1,7 +1,7 @@
 # The engine of lives
 
 For whoever adds a company, a kind or a movement to the living town. What the town shall be is in `living-town.md`; what was decided on the animals is in
-`animals.md`; this note says how the machine in `src/life/` works and where it bites. State of 27 December 2026.
+`animals.md`; this note says how the machine in `src/life/` works and where it bites. State of 28 December 2026.
 
 ## The parts
 
@@ -51,13 +51,28 @@ and an entry in `companies.ts`: `{ name, sites: (town) => numbers, found: (town,
 - `keep(role, kind, count)` asks for so many. New ones arrive; one too many goes after 25 seconds, because numbers in the state waver. `town.dismiss` sends somebody away at once.
 - A kind without a body does not appear. In the tests every kind has one with every act (`stand-in.ts`): **a new act has to be added there by hand.**
 - All chance comes from `dice` or `scatter`, never from `Math.random`: the same state and clock give the same town.
-- When a town is opened, everybody is put where they would be by now: `think(0)` once for each company, then passes in which steps are skipped (`me.skips`). A herd may
-  therefore be out already. A test about its pen lets a day pass first.
+- When a town is opened, everybody is put where they would be by now: `think(0)` once for each company, then passes in which steps are skipped (`me.skips`): a `go` puts somebody at its goal, a `follow` beside the one
+  before, a short `stay` is over at once. **A wait of three seconds or more ends this for whoever has it**, and there they stand: so no row may begin with one if somebody is to be in place. A herd may be
+  out already. A test about its pen lets a day pass first.
 - `me.temper.bold` and `me.temper.lively` may be told on the card only where they change what somebody does (`telling.ts` keeps the list).
 - `joins(role)` and `parts(me)` say whether somebody may come or go just now: a calf appears in the pen, not in the field. The fourth word of `keep` says for each number whether it is there at all.
 - `keepYoung(role, kind, most, births, birthday)` keeps the young of a year: each comes on its own day, grows (`me.grown`, `me.days`), and goes when it counts as grown.
 - `lay('fodder', x, y)` puts something on the ground (`this.laid`). It is drawn like a body, takes the place of one figure, and is neither tapped nor walked round: so it has to be low.
 - What a kind may look like stands in `Kind.looks`: a share for each look, by age. `me.look` is drawn once from the seed; `me.horns` hangs on the head as a load.
+
+## In turns
+
+The living may cost a middling telephone two thousandths of a second a look, and a browser that runs without its optimiser takes three to four times as long for the same. So nothing is worked out more often than anybody can see.
+
+- Who is in sight lives on at every look. Whoever is out of sight does so at every eighth, in one larger step; as soon as they come into view they are brought up to the hour.
+- Each company thinks about twice a second (`THINKS_EVERY`), each at a moment of its own. `think(seconds)` says how much time has passed.
+- Who stands near whom (`crowd`) is entered anew twenty times a second.
+- When something has been built, the sorts with a building of their own are founded at once, the others one after the other, one sort a look; companies are asked four at a look who belongs to them now.
+- A count of ground ("how much quiet bank is there") stands for eight seconds. Prices of ways change only where the land has changed (`land.turned`), and the map falls into new parts only when a tile has opened or closed.
+- Whether two places of a yard hang together is read off a drawing (`floor.joined`), not searched. The search was what stopped the game for a second whenever a house was finished.
+
+`turns.test.ts` compares each of them with doing it all at once. Loops that run over everybody use an index: without the optimiser `for … of` is slow. Measured on m5 in a cloud machine, normal zoom, in thousandths of a second a look, mean and longest:
+before 0.45 and 66, without optimiser 2.2 and 1,024; now 0.31 and 20, without 0.95 and 67.
 
 ## Hours
 
@@ -72,11 +87,14 @@ A shown day takes about three minutes, and each company is at another hour of it
 - Each step has a reason from `whys.ts`. A reason without a sentence in `life.en.ts` fails a test, and so does a sentence that nobody can ever cause.
 - `go` takes `near` (close enough), `pace`, `by` (another walker's ways), `into` (a building, by its door), `gate` (a pen between the houses), `face`, `waits` (the leader stands as long as this is
   true) and `gait` (creep, or feed while creeping, instead of walk). `atMost` gives the highest speed on the way out through a yard and its gate, asked at every look: heavy beasts cannot stop at once, so slow them down
-  instead of stopping them.
+  instead of stopping them. `insists: false` is for steps that do not matter: whoever is held up for half a second leaves it and thinks again. Without it a grazing cow trod to and fro for a quarter of a minute
+  because a neighbour stood on its next bite. Ask `town.hasRoom` and `town.clearTo` before such a step; they are cheap.
 - A `go` that takes far too long is broken off. If less than a tile was left, it counts as arrived: ask how far it is to the spot before anything depends on it.
 - `follow` keeps `behind` and `side` of another; `towards` says where that one is going, if the way it faces does not; `most` is the quickest it hurries. Beside a wall it keeps in the track of the one
   before, and through a gate it goes the way of the one before. Three or more in a row walk like a raft unless each has its own distance and waits until the one before has set out (`inFile`, `band.ts`). Nobody
   may wait for one that only follows it: both would stand for ever.
+- Where one is going, for those who follow, is told by the way it has come, as by the rope of a sledge (`goesTowards`). By the way it faces the whole file swung at each step it took aside. Whoever follows one that stands
+  where it cannot get to, on the other bank, goes as near as it can and waits there.
 - `ride` puts somebody on a back or a deck. The rider's `bearer` moves it; it has no ways of its own and nothing gives way to it.
 - `stay('under', …)` is out of sight: a hippo on the river bed, a mouse in its hole. `town.putUnder` begins there. `me.holed` is a hole in the ground.
 - A `stay` for somebody in the air becomes circling, with the same reason.
@@ -97,7 +115,8 @@ A shown day takes about three minutes, and each company is at another hour of it
   neither this flood nor the next one comes.
 - **A herd at a gate:** the pasture's gate is 0.32 tiles wide. The large go through its middle, the small on two sides (`sideIn`). How it goes changes when sizes change by one part in a hundred; run the herd tests
   after any change to `kinds/kept.ts`.
-- **Whoever comes to a stand glides on** for its speed times `Kind.ease`, a cow about a hand's breadth. Reckon with it before asking what lies under its mouth (`hasABite`).
+- **How one comes to a stand:** at full pace until the way left is just enough to stop in (`stopsIn`), so that it stands within six hundredths of a tile of its goal and never goes past it. Beds, heaps and troughs are measured
+  as finely. Whoever is stopped on the way glides on, a cow about a hand's breadth: reckon with it before asking what lies under its mouth (`hasABite`).
 
 ## Ways
 
@@ -116,6 +135,10 @@ A shown day takes about three minutes, and each company is at another hour of it
 - Only kinds with `scares` or `awes` frighten anybody, and most only smaller ones. `town.fallsOn` frightens whoever is under a falcon that drops.
 - `town.unrest.at(x, y)` says about how many people go about there: a wish with `calm` keeps away from it.
 - A flock that was put up is not put up again at once, and one that was driven off twice leaves the ground.
+- **Which way it flees** (`town.awayFrom`): straight on, at most at a right angle to whoever comes; where walls stand there, round their corner (`ways.out`), keeping off that one and off everybody else it fears on every step of
+  the way; past the other only out of a dead end. The step gets the way with it (`Go.way`), or the engine would look for a shorter one, and the shorter one led a jackal past the dog.
+- When a flight is over call `me.gotAway()`: it looks back, and whoever comes after it frightens it anew. Else it stood there for up to seven seconds and let them come.
+- `Kind.looksRound` is how often it looks for danger, 0.6 seconds for most, 0.25 for those who let one come near. `Kind.wary` never gets used to people.
 
 ## What is watched
 
