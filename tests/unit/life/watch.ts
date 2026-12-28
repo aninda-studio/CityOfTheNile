@@ -6,10 +6,10 @@
 import { stepDay } from '../../../src/core/sim';
 import type { TownLife } from '../../../src/life';
 import { type Being, Leg } from '../../../src/life/being';
-import { gapBetween } from '../../../src/life/crowd';
+import { behindTheHead, gapBetween } from '../../../src/life/crowd';
 import { G } from '../../../src/life/land';
-import type { Step } from '../../../src/life/steps';
-import { atHomeOnWater, ON_THE_WATER } from '../../../src/life/walk';
+import type { Go, Step } from '../../../src/life/steps';
+import { atHomeOnWater, ON_THE_WATER, turnBetween } from '../../../src/life/walk';
 import { lifeOf, openTown, type TestTown, type TownName, wholeMap } from './towns';
 
 // ---------------------------------------------------------------- the diary
@@ -369,7 +369,8 @@ export class Checks {
     if (dt <= 0 || me.kind.set === 'boats' || afloat) return;
     let slid = 0;
     if (me.act.stride > 0 && was.act === me.act.name) {
-      const step = (((me.phase - was.phase) % 1) + 1) % 1;
+      // Backwards the steps run backwards too.
+      const step = ((((me.phase - was.phase) * (me.backs ? -1 : 1)) % 1) + 1) % 1;
       slid = moved - step * me.act.stride * me.scale;
     } else if (me.act.stride === 0) slid = moved;
     // Stepping apart and a turn on the spot are allowed their few centimetres.
@@ -380,18 +381,11 @@ export class Checks {
   }
 
   /**
-   * In its yard a beast stands and walks on the floor, not in the trough, in a wall or on a heap of jars; only who
-   * goes through the gate crosses the line of the wall.
+   * In its yard a beast stands and walks with the whole of its body on the floor, not in the trough, in a wall or on a
+   * heap of jars; only who goes through the gate crosses the line of the wall.
    */
   private inTheYard(me: Being, was: Watched, dt: number): void {
-    const yard = me.door?.yard;
-    const passes = me.step?.do === 'go' && (me.leg === Leg.Sill || me.leg === Leg.Out || me.leg === Leg.Door);
-    const off =
-      yard !== undefined &&
-      yard !== null &&
-      me.kind.set !== 'people' &&
-      !passes &&
-      !yard.floor.floored(me.x - yard.x, me.y - yard.y);
+    const off = me.kind.set !== 'people' && !me.air && !onItsFloor(me);
     was.off = off ? was.off + dt : 0;
     if (off && was.off >= 0.5 && was.off - dt < 0.5) this.tell('off the floor', me);
   }
@@ -419,6 +413,28 @@ export class Checks {
       this.tell('walking through another', me, `with #${other?.who} ${other?.role}, ${(-least).toFixed(2)}`);
   }
 }
+
+/**
+ * Whether the body of a beast that is in a yard has floor under it, but for the outermost of it; anywhere else it has.
+ * Whoever stands at a trough holds its head over the rim, and goes back from it before it turns.
+ */
+export function onItsFloor(me: Being): boolean {
+  const { door } = me;
+  const yard = door?.yard;
+  if (!door || !yard) return true;
+  if (me.step?.do === 'go' && (me.leg === Leg.Sill || me.leg === Leg.Out || me.leg === Leg.Door)) return true;
+  const [x, y] = [me.x - yard.x, me.y - yard.y];
+  // In the gate itself its middle has to be inside.
+  if (me.distanceTo(door.x, door.y) < me.length * 0.7) return yard.floor.floored(x, y);
+  const body = { x, y, heading: me.heading, length: me.length * 0.9, breadth: me.breadth * 0.8 };
+  const walks = me.speed > 0.02 && me.step?.do === 'go' && !takesItsLastStep(me, me.step);
+  const at = walks && !me.backs ? body : behindTheHead(body);
+  return yard.floor.bears(at.x, at.y, at.heading, at.length, at.breadth);
+}
+
+/** Whether it already faces what it is going to, less than half its length before it. */
+const takesItsLastStep = (me: Being, { x, y, face }: Go): boolean =>
+  face !== null && me.distanceTo(x, y) < me.length / 2 && Math.abs(turnBetween(me.heading, face)) < 0.3;
 
 // ---------------------------------------------------------------- letting a town live
 

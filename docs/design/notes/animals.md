@@ -125,8 +125,10 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     Where it is fed the herdsman goes ahead with the first armfuls, so that they lie there when the herd comes. (That cattle follow the man with the fodder is what every keeper sees; no Egyptian source says it, so
     it is a guess.) The first to come go on to the farthest heap, straight up to it. Whoever finds no free place and is not hungry lies down to chew instead of standing about.
 33. **A yard is a room.** Where the floor of a yard is, how high it lies and what stands on it is read off the very model from which its picture was made (`art/blender/floors.py`). A beast at home has a
-    place where its fodder lies and two to rest, clear of walls, jars and the others, lies down in it exactly as it was measured, and goes out by the gate. Goats, sheep, pigs and geese are loose in their yard, donkeys, cattle and the kinds of the desert
-    are tied: no source for a goat on a peg was found.
+    place where its fodder lies and two to rest, clear of walls, jars and the others, lies down in it exactly as it was measured, and goes out by the gate. It walks, stops and turns only where the whole of it has room from the
+    muzzle to the tail, and goes a few steps backwards out of a corner or from a trough. Goats, sheep, pigs and geese are loose in their yard, donkeys, cattle and the kinds of the desert
+    are tied: no source for a goat on a peg was found. Whoever is tied wears a broad collar with a rope straight down to a peg, as the tombs show it for oryx (for donkeys and cattle that is a guess), and keeps to one place. At a post a
+    quarter of them stand at the trough and the others each before a bundle of its own (a guess); those at the water drink once or twice in a day of their lives, and those in a pen after their dry fodder.
 34. **The river's edge is the painted one.** The living ask the same formula by which the water is drawn how deep it is at a point (`src/render/land/edge.ts`). So a hippo floats with its back
     just awash, a crocodile sinks without a ring, a duck does not swim on a bank, and nobody walks on the river.
 35. **Hippos and crocodiles mostly do nothing**, because the sheets say so: the hippo lies in the water by day and grazes in the dusk, the crocodile suns itself in the morning of the cool months and in the early
@@ -188,6 +190,8 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 - *A flock of wild geese that feeds by day.* The sheets have it feeding at dusk, by night and in the early morning, and asleep at noon.
 - *Storks in the autumn in every town.* On their way south they come over Upper Egypt only; in spring one sees them everywhere.
 - *A donkey at every well, and donkeys brought from across the river.* Now each comes from the nearest house on the same bank.
+- *Ways through a yard for the middle of a beast.* Heads and rumps went through walls, fences and jars at a third of all steps in the village. Now at fewer than one in a hundred and fifty, all of them in a gate.
+- *Everybody at a post round its trough.* The trough leaves an ox hardly any choice how to stand, so a quarter of all posts looked alike.
 - *Yards that lose all their beasts on one day.* In a hungry year they go one after another, always the same ones first.
 
 ## Not made, with the reason

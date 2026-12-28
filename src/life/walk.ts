@@ -27,6 +27,9 @@ const BLEND = 1 / 3;
 const WADES_FROM = 0.035;
 /** Below this speed a body stands. */
 const STILL = 0.012;
+/** So far from its way, in radians, somebody slows down who has to mind the whole of its body, and turns first. */
+const ASTRAY = 0.12;
+export const SHARP = 0.45;
 /** Strokes a second of one that swims on the spot. */
 const TREADS_A_SECOND = 0.8;
 /** Seconds of standing before somebody who cannot get on goes round, or squeezes past. */
@@ -77,7 +80,7 @@ export function wantedSpeed(me: Being, pace: number, heat: number): number {
 
 /**
  * Goes towards a point at a wanted speed. `last` says that it is to stop there. Returns the distance that is
- * left. Bodies move only the way they face: they turn, and go.
+ * left. Bodies move only the way they face: they turn, and go. In a yard a beast sometimes goes a step backwards.
  */
 export function walkTowards(
   me: Being,
@@ -93,7 +96,8 @@ export function walkTowards(
   const dy = ty - me.y;
   const left = Math.hypot(dx, dy);
   const { kind } = me;
-  let towards = left > 1e-4 ? Math.atan2(dy, dx) : me.heading;
+  const back = me.backs ? -1 : 1;
+  let towards = left > 1e-4 ? Math.atan2(dy * back, dx * back) : me.heading;
   let speed = want;
   if (me.detour > 0 && !free) {
     me.detour -= dt / ROUND.seconds + (me.speed * dt) / (me.length * 0.5 + ROUND.room);
@@ -115,7 +119,11 @@ export function walkTowards(
   const wide = Math.abs(off);
   // Whoever has to turn far slows down for it, and turns on the spot when the goal lies behind; a boat needs way on.
   if (kind.walker === 'boat') speed *= wide > 1.2 ? 0.4 : 1;
-  else if (wide > 0.35) speed *= wide > 1.5 ? 0 : Math.max(0, Math.cos(wide)) ** 2;
+  // Where the whole body needs its room it first turns, and then goes. A step before the end it no longer minds.
+  else if (me.careful && me.door) {
+    const astray = wide - 0.012 / Math.max(left, 0.012);
+    if (astray > ASTRAY) speed *= astray > SHARP ? 0 : 0.3;
+  } else if (wide > 0.35) speed *= wide > 1.5 ? 0 : Math.max(0, Math.cos(wide)) ** 2;
   gather(me, speed, dt);
   steer(me, off, dt);
   step(me, dt, g, free);
@@ -182,8 +190,9 @@ function steer(me: Being, off: number, dt: number): void {
 
 /** Moves by the speed and heading it has. A tile that is closed stops it, unless it goes through a door. */
 function step(me: Being, dt: number, g: Ground, free: boolean): void {
-  let mx = Math.cos(me.heading) * me.speed * dt;
-  let my = Math.sin(me.heading) * me.speed * dt;
+  const way = me.backs ? -me.speed * dt : me.speed * dt;
+  let mx = Math.cos(me.heading) * way;
+  let my = Math.sin(me.heading) * way;
   if (!free && me.speed > 0) {
     if (!passes(me, g, me.x + mx, me.y + my)) {
       // Along the wall, if it can; the speed is that of the way it really makes.
@@ -238,8 +247,10 @@ function gait(me: Being, covered: number, dt: number, ids: Ids): void {
   }
   me.doAct(movingAct(me), ids);
   const { stride, ms } = me.act;
-  if (stride > 0) me.phase = (me.phase + Math.max(covered, shuffled) / (stride * me.scale)) % 1;
-  else if (ms > 0) me.phase = (me.phase + (dt * 1000) / ms) % 1;
+  if (stride > 0) {
+    const on = (Math.max(covered, shuffled) / (stride * me.scale)) % 1;
+    me.phase = (me.phase + (me.backs ? 1 - on : on)) % 1;
+  } else if (ms > 0) me.phase = (me.phase + (dt * 1000) / ms) % 1;
 }
 
 function movingAct(me: Being): string {

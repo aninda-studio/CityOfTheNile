@@ -132,6 +132,12 @@ function forKinds(have: Record<string, ModelEntry>, kinds: readonly Kind[]): Rec
   return all;
 }
 
+/** What a tied beast is tied with. */
+const TETHERS: Record<string, ModelEntry> = {
+  'tether-ox': { ...model('cattle', [0.3, 0.1, 0.2]), kind: 'tool' },
+  'tether-donkey': { ...model('small', [0.2, 0.08, 0.15]), kind: 'tool' },
+};
+
 export function standInList(): LiveList {
   const adult = rig(PERSON_MOVES, PERSON_STAYS);
   const cattle = rig(CATTLE_MOVES, BEAST_STAYS, ['down', 'up']);
@@ -167,7 +173,7 @@ export function standInList(): LiveList {
           bird: rig({ walk: 0.08, run: 0.14, hop: 0.05 }, BIRD_STAYS),
           'bird-wing': rig({}, ['fly', 'glide', 'soar', 'hover', 'dive'], ['rise', 'land']),
         },
-        forKinds(beasts, [...BIRDS, ...KEPT, ...WILD]),
+        { ...forKinds(beasts, [...BIRDS, ...KEPT, ...WILD]), ...TETHERS },
       ),
       boats: set({ skiff: rig({}, ['stand', 'row']) }, { skiff: model('skiff', [1, 0.22, 0.2]) }),
       things: set({ laid: rig({}, ['stand']) }, { fodder: model('laid', [0.35, 0.35, 0.03]) }),

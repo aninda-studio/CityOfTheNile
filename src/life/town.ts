@@ -19,6 +19,7 @@ import { roomInFold } from './folds';
 import { CALLING, type Ids } from './ids';
 import type { Kind, Walker } from './kinds';
 import { Land } from './land';
+import { acrossTheYard, intoTheYard, outOfTheYard, type Stance, type Stand } from './leeway';
 import { Alarm, alarmAt, type Coming, heatAt } from './needs';
 import { type Door, Places, SHADE_X, sideIn } from './places';
 import { type Dice, scatter } from './scatter';
@@ -50,6 +51,7 @@ import {
   LYING,
   onTheSpot,
   onWater,
+  SHARP,
   settle,
   sidle,
   sinking,
@@ -926,6 +928,7 @@ export class Town implements Ground {
       return true;
     }
     me.face = null;
+    me.untie();
     if (step.do === 'go') this.setOut(me, step);
     else if (step.do === 'fly') {
       me.claimX = step.x;
@@ -972,9 +975,15 @@ export class Town implements Ground {
       // The house may have been rebuilt since it came in.
       if (step.gate || !me.enter) me.enter = me.door;
       me.door = me.enter;
-      const { yard, inner } = me.door;
-      me.bends = yard && !inner ? across(yard, me, step.hide ? me.door : step) : STRAIGHT_ON;
-      me.bend = 0;
+      if (!me.hidden && isBefore(me, me.door)) {
+        // Somebody has stopped it on its way in, still before the gate.
+        me.leg = Leg.Door;
+        return;
+      }
+      if (me.door.inner) straightOn(me);
+      else if (step.hide) out(me, me.door);
+      else if (me.hidden) into(me, me.door, step);
+      else about(me, me.door, step);
       me.leg = Leg.Within;
       return;
     }
@@ -1052,9 +1061,8 @@ export class Town implements Ground {
           me.claimX = -9;
           return true;
         }
-        if (door.inner) me.bends = [beforeTheGate(me, door, door.inner)];
-        else me.bends = door.yard ? across(door.yard, me, step) : STRAIGHT_ON;
-        me.bend = 0;
+        if (door.inner) straightOn(me, [beforeTheGate(me, door, door.inner)]);
+        else into(me, door, step);
         me.leg = Leg.Within;
         return false;
       }
@@ -1065,7 +1073,7 @@ export class Town implements Ground {
         // Up a stair or onto a platform as it nears the place.
         const near = Math.min(1, Math.max(0, 1 - left / 0.6));
         me.z = Math.max(me.z, step.z * near);
-        if (left > 0.05) return false;
+        if (left > (me.careful ? AT_THE_SPOT : 0.05)) return false;
         me.z = step.z;
         me.face = step.face;
         return true;
@@ -1076,8 +1084,26 @@ export class Town implements Ground {
   /** From bend to bend through a yard; false when the last of them is behind. */
   private throughTheYard(me: Being, want: number, dt: number, seen: boolean): boolean {
     const bend = me.bends[me.bend];
+    me.backs = bend?.back ?? false;
     if (!bend) return false;
-    if (this.to(me, bend.x, bend.y, want, false, dt, seen, true) < 0.06 + me.length * 0.25) me.bend++;
+    if (!me.careful) {
+      if (this.to(me, bend.x, bend.y, want, false, dt, seen, true) < 0.06 + me.length * 0.25) me.bend++;
+      return true;
+    }
+    if (!me.atBend) {
+      const next = me.bends[me.bend + 1];
+      const goesOn = next && !next.back && !bend.back && bend.face === undefined;
+      const on = goesOn ? Math.atan2(next.y - bend.y, next.x - bend.x) : null;
+      // A gentle bend is no reason to come to a stand.
+      const stands = on === null || Math.abs(turnBetween(me.heading, on)) > SHARP;
+      const pace = bend.back ? want * BACKWARDS : want;
+      me.atBend = this.to(me, bend.x, bend.y, pace, stands, dt, seen, true) < AT_THE_SPOT;
+    } else if (bend.face !== undefined && seen && Math.abs(turnBetween(me.heading, bend.face)) > 0.1)
+      standStill(me, bend.face, dt, this);
+    else {
+      me.atBend = false;
+      me.bend++;
+    }
     return true;
   }
 
@@ -1272,13 +1298,14 @@ export class Town implements Ground {
   ): number {
     if (seen) {
       const left = walkTowards(me, x, y, want, last, dt, this, free);
-      // Doorways are narrow: what cannot be reached in one turn is near enough.
-      return me.stepTime > 40 && left < 0.4 ? 0 : left;
+      // Doorways are narrow: what cannot be reached in one turn is near enough. Whoever turns on the spot gets there.
+      return me.stepTime > 40 && left < 0.4 && !me.careful ? 0 : left;
     }
     const dx = x - me.x;
     const dy = y - me.y;
     const d = Math.hypot(dx, dy);
-    if (d > 0.001) me.heading = Math.atan2(dy, dx);
+    const back = me.backs ? -1 : 1;
+    if (d > 0.001) me.heading = Math.atan2(dy * back, dx * back);
     me.speed = want;
     if (d <= want * dt) {
       me.x = x;
@@ -1821,7 +1848,38 @@ function comingOf(other: Being, me: Being, far: number): Coming {
 
 const sameDoor = (a: Door, b: Door): boolean => a.x === b.x && a.y === b.y;
 
-const STRAIGHT_ON: readonly Point[] = [];
+const STRAIGHT_ON: readonly Stand[] = [];
+/** So near to a bed, or to a stand on the way there, it has come to it where the whole of it needs its room. */
+const AT_THE_SPOT = 0.02;
+/** Backwards it goes at so much of its pace. */
+const BACKWARDS = 0.6;
+
+/** Without a look at the floor: by these bends, or straight to where it wants to be. */
+function straightOn(me: Being, by: readonly Stand[] = STRAIGHT_ON): void {
+  me.bends = by;
+  me.bend = 0;
+  me.careful = false;
+  me.atBend = false;
+  me.backs = false;
+}
+
+/** Lays its way through a yard: one on which the whole of a beast has room, or else one for its middle. */
+function lay(me: Being, { yard }: Door, to: Point, whole: () => readonly Stand[] | null): void {
+  straightOn(me);
+  if (!yard) return;
+  const stands = me.kind.set === 'beasts' && !me.kind.flight ? whole() : null;
+  me.careful = stands !== null;
+  me.bends = stands ?? across(yard, me, to);
+}
+
+const stanceOf = ({ x, y, heading }: Being): Stance => ({ x, y, face: heading });
+
+const about = (me: Being, door: Door, to: Go): void =>
+  lay(me, door, to, () => (door.yard ? acrossTheYard(door.yard, me, stanceOf(me), to, door) : null));
+const into = (me: Being, door: Door, to: Go): void =>
+  lay(me, door, to, () => (door.yard ? intoTheYard(door.yard, me, door, to) : null));
+const out = (me: Being, door: Door): void =>
+  lay(me, door, door, () => (door.yard ? outOfTheYard(door.yard, me, stanceOf(me), door) : null));
 
 /**
  * With which leg somebody sets out: from deep in a yard round what stands there to the gate, or by the point before
@@ -1829,19 +1887,22 @@ const STRAIGHT_ON: readonly Point[] = [];
  */
 function firstLeg(me: Being): number {
   const { door } = me;
-  me.bend = 0;
-  me.bends = STRAIGHT_ON;
+  straightOn(me);
   if (!door) return Leg.Way;
   // Whoever has come to a halt just outside is not sent in again.
-  const inwards = (me.x - door.x) * Math.cos(door.face) + (me.y - door.y) * Math.sin(door.face);
-  if (inwards < 0) return Leg.Sill;
-  const { inner, yard } = door;
+  if (isBefore(me, door)) return Leg.Sill;
+  const { inner } = door;
   if (inner) {
     const deep = me.distanceTo(door.x, door.y) > Math.hypot(inner.x - door.x, inner.y - door.y);
-    if (deep) me.bends = [beforeTheGate(me, door, inner)];
-  } else if (yard && !me.hidden) me.bends = across(yard, me, door);
+    if (deep) straightOn(me, [beforeTheGate(me, door, inner)]);
+  } else if (!me.hidden) out(me, door);
   return me.bends.length > 0 ? Leg.Inner : Leg.Sill;
 }
+
+/** Whether somebody is still before a gate, or once more. A yard may reach round both sides of its gate. */
+const isBefore = ({ x, y }: Being, door: Door): boolean =>
+  (x - door.x) * Math.cos(door.face) + (y - door.y) * Math.sin(door.face) < 0 &&
+  !door.yard?.floor.floored(x - door.yard.x, y - door.yard.y);
 
 const MIDDLE = { x: 0, y: 0 };
 

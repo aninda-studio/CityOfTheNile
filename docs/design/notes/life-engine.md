@@ -141,6 +141,11 @@ A shown day takes about three minutes, and each company is at another hour of it
 - A few steps need no search: `ways.hop` goes straight, close along a wall too.
 - **Inside a footprint the tiles know nothing.** Yards, pens and houses have a floor (`places.yard(b)`, `places.yardIn(piece)`), read off the models; `across(yard, from, to)` gives the way over it. A model that has changed
   needs `floors.py make NAME`, or its people walk through its new walls.
+- **A beast has a head and a rump as well as a middle.** Its ways through a yard are found for the whole of its body (`leeway.ts`): straight stretches between stands at which it turns, each measured against every cell of the
+  floor that the body so much as touches (`floor.bears`). Where it cannot turn it goes backwards for as far as it must, at three times the cost. `me.careful` says that it keeps to such a way: it walks on only when it faces
+  along it, stops at each bend, and comes to within two hundredths of a tile of it. If there is no such way it goes by the way for its middle, as people do. Whoever is stopped before a gate goes on by that gate and not
+  through the wall beside it (`isBefore`). One search costs up to nine thousandths of a second without the optimiser, and there is about one in three seconds in a large town.
+- **`me.tie()`** gives a beast collar, rope and peg as long as it stays; the next step that moves it takes them off.
 
 ## Fright
 
@@ -159,7 +164,7 @@ A shown day takes about three minutes, and each company is at another hour of it
 ## What is watched
 
 `tests/unit/life/watch.ts` looks at every being thirty times a second for what cannot be: in a wall, in deep water, far from the water, standing in another, walking through another, sliding, jumping, spinning, out of nothing, waiting
-for ever, waiting for a way, to and fro, off the floor of a yard, no steps. By hand:
+for ever, waiting for a way, to and fro, off the floor of a yard with any part of the body (`onItsFloor`; people so far only with their middle), no steps. By hand:
 
 ```
 node scripts/dev/life-diary.mjs --town m5 --seconds 330 --check            three saved towns: m1, m5, m8

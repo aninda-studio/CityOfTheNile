@@ -7,13 +7,15 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DOGS } from '../../../src/life/beasts/dogs';
 import { KEEPS, type KeptKind } from '../../../src/life/beasts/keeps';
-import { AT_HOME_SORTS } from '../../../src/life/beasts/stalls';
+import { AT_HOME_SORTS, type Trough, troughOf } from '../../../src/life/beasts/stalls';
 import type { Being } from '../../../src/life/being';
 import { gapBetween } from '../../../src/life/crowd';
 import type { Yard } from '../../../src/life/floors';
 import { G } from '../../../src/life/land';
+import { PICTURES } from '../../../src/render/pictures';
 import { type InTown, inTown } from './in-town';
 import { setBuilding, type TestTown } from './towns';
+import { onItsFloor } from './watch';
 
 const MARCH = 260;
 
@@ -34,9 +36,6 @@ const AGE: Readonly<Record<string, number>> = { m1: 1, m5: 5, m8: 8 };
 
 /** Those that go about in the yard of a house; the others are tied. */
 const LOOSE: ReadonlySet<string> = new Set(['goat', 'sheep', 'pig']);
-
-/** Whoever is tied to a post has a rope of two metres, and takes one place at the trough and one beside it. */
-const ROPE = 0.7;
 
 /** The floor on which one of them lives. */
 function yardOf(y: InTown, b: Being): Yard | null {
@@ -134,8 +133,7 @@ describe('beasts tied at home and shut in pens', () => {
           expect(b.x).toBeLessThan(house.x + house.w);
           expect(b.y).toBeGreaterThan(house.y);
           expect(b.y).toBeLessThan(house.y + house.h);
-        } else if (b.company.sort.name === 'posts') expect(far).toBeLessThan(ROPE);
-        else expect(far).toBeLessThan(0.05);
+        } else expect(far).toBeLessThan(0.05);
         for (const c of b.company.members) if (c !== b) least = Math.min(least, gapBetween(b, c));
       }
     });
@@ -143,33 +141,44 @@ describe('beasts tied at home and shut in pens', () => {
     expect(least).toBeGreaterThan(-0.08);
   });
 
-  it.each(['m1', 'm5', 'm8'] as const)('%s: stand and lie on open floor, and never under a roof', (name) => {
-    const off = new Set<Being>();
-    let [seen, all] = [0, 0];
-    for (const seed of [undefined, 2, 4]) {
-      const y = inTown(name, AT_HOME_SORTS, { day: MARCH, ...(seed ? { seed } : {}) });
-      y.pass(80, () => {
-        for (const b of y.town.beings) {
-          const yard = yardOf(y, b);
-          if (!yard || !settled(b)) continue;
-          seen++;
-          // From the shoulders to the tail; the neck of whoever stands at a trough may reach over its rim.
-          const [c, s] = [Math.cos(b.heading), Math.sin(b.heading)];
-          const reaches =
-            b.company.sort.name === 'posts' ||
-            (b.step?.do === 'stay' && ['eat', 'drink'].includes(b.step.why));
-          for (const at of reaches ? [-0.1, -0.35] : [0.1, -0.1, -0.35]) {
-            const [x, z] = [b.x + c * at * b.length - yard.x, b.y + s * at * b.length - yard.y];
-            if (!yard.floor.open(x, z)) off.add(b);
+  it.each(['m1', 'm5', 'm8'] as const)(
+    '%s: stand and lie on open floor, never under a roof, and walk where all of them has room',
+    (name) => {
+      const off = new Set<Being>();
+      let [seen, all] = [0, 0];
+      let [walks, through] = [0, 0];
+      for (const seed of [undefined, 2, 4]) {
+        const y = inTown(name, AT_HOME_SORTS, { day: MARCH, ...(seed ? { seed } : {}) });
+        y.pass(80, () => {
+          for (const b of y.town.beings) {
+            if (b.kind.set === 'beasts' && b.door?.yard) {
+              if (b.speed > 0.02) walks++;
+              if (!onItsFloor(b)) through++;
+            }
+            const yard = yardOf(y, b);
+            if (!yard || !settled(b)) continue;
+            seen++;
+            // From the shoulders to the tail; the neck of whoever stands at a trough may reach over its rim.
+            const [c, s] = [Math.cos(b.heading), Math.sin(b.heading)];
+            const reaches =
+              b.company.sort.name === 'posts' ||
+              (b.step?.do === 'stay' && ['eat', 'drink'].includes(b.step.why));
+            for (const at of reaches ? [-0.1, -0.35] : [0.1, -0.1, -0.35]) {
+              const [x, z] = [b.x + c * at * b.length - yard.x, b.y + s * at * b.length - yard.y];
+              if (!yard.floor.open(x, z)) off.add(b);
+            }
           }
-        }
-      });
-      all += y.town.beings.length;
-    }
-    expect(seen).toBeGreaterThan(name === 'm1' ? 20_000 : 150_000);
-    // One in fifty has been pushed aside, or still has its head over the trough at which it has drunk.
-    expect(off.size).toBeLessThanOrEqual(all / 50);
-  });
+        });
+        all += y.town.beings.length;
+      }
+      expect(seen).toBeGreaterThan(name === 'm1' ? 20_000 : 150_000);
+      // One in fifty has been pushed aside, or still has its head over the trough at which it has drunk.
+      expect(off.size).toBeLessThanOrEqual(all / 50);
+      // With ways for its middle only, a third of the steps went through walls, posts and jars.
+      expect(walks).toBeGreaterThan(name === 'm1' ? 500 : 2000);
+      expect(through / walks).toBeLessThan(0.01);
+    },
+  );
 
   it('have places of their own: the same house next door does not show the same beast at the same spot', () => {
     let [pairs, alike] = [0, 0];
@@ -205,23 +214,20 @@ describe('beasts tied at home and shut in pens', () => {
         if (!settled(b) || (b.actName !== 'feed' && b.actName !== 'drink')) continue;
         const [mx, mz] = [b.x + Math.cos(b.heading) * b.mouth, b.y + Math.sin(b.heading) * b.mouth];
         const far = (x: number, z: number): number => Math.hypot(mx - x, mz - z);
-        if (b.actName === 'feed' && b.company.sort.name !== 'posts') {
+        const laid = Math.min(9, ...b.company.laid.map((l) => far(l.x, l.y)));
+        if (b.actName === 'feed' && (laid < 0.14 || b.company.sort.name !== 'posts')) {
           eats++;
-          expect(Math.min(...b.company.laid.map((l) => far(l.x, l.y)))).toBeLessThan(0.14);
+          expect(laid).toBeLessThan(0.14);
         } else {
           drinks++;
           const piece = y.town.between.find((p) => y.town.siteOf(p) === b.company.site);
-          expect(piece && y.town.places.yardIn(piece)?.floor).toBeDefined();
-          if (!piece) continue;
-          // The muzzle is over something that stands there, or close beside it.
-          const floor = y.town.places.yardIn(piece)?.floor;
-          const close = [-0.07, 0, 0.07].some((dx) =>
-            [-0.07, 0, 0.07].some((dz) => {
-              const [x, z] = [mx + dx - piece.x, mz + dz - piece.y];
-              return !floor?.floored(x, z) || floor.height(x, z) > 0;
-            }),
-          );
-          expect([b.kind.name, piece.name, piece.look, close]).toEqual([
+          const trough = piece && troughOf(piece);
+          expect(trough).toBeDefined();
+          if (!piece || !trough) continue;
+          // The muzzle is over what holds it: 0 in the middle, 1 at the rim.
+          const [x, z, rx, rz] = trough;
+          const out = Math.hypot((mx - piece.x - x) / rx, (mz - piece.y - z) / rz);
+          expect([b.kind.name, piece.name, piece.look, out < 1.1]).toEqual([
             b.kind.name,
             piece.name,
             piece.look,
@@ -232,6 +238,66 @@ describe('beasts tied at home and shut in pens', () => {
     });
     expect(eats).toBeGreaterThan(2000);
     expect(drinks).toBeGreaterThan(200);
+  });
+
+  it('find water and fodder where the models of the pictures have them', () => {
+    const models = readFileSync('art/blender/models/fabric.py', 'utf8').split("@model('");
+    /** What stands on the ground there: a box is told by its corner and its size, the others by their middle. */
+    const standing = (name: string): Trough[] => {
+      const text = models.find((m) => m.startsWith(`${name}'`)) ?? '';
+      const told = [...text.matchAll(/\b(trough|bowl|lathe|box)\(([\d., ]+)(\[\([\d.]+)?/g)];
+      return told.map(([, what, numbers = '', ring]) => {
+        const [x = 0, y = 0, w = 0, d = 0] = numbers.split(',').map(Number);
+        if (what === 'trough') return [x, y, w / 2, d / 2];
+        if (what === 'box') return [x + w / 2, y + d / 2, w / 2, d / 2];
+        const r = what === 'lathe' ? Number(ring?.slice(2)) : w;
+        return [x, y, r, r];
+      });
+    };
+    for (const name of ['fab-post', 'fab-pen', 'fab-penSmall', 'fab-penEarly', 'fab-penSmallEarly']) {
+      const there = standing(name);
+      const { w, variants } = PICTURES[name] ?? { w: 0, variants: 0 };
+      expect(variants).toBeGreaterThan(1);
+      for (let look = 0; look < variants; look++) {
+        const [x, y, rx, ry] = troughOf({ name, look }) ?? [9, 9, 9, 9];
+        // The second of the old pens is the first the other way round.
+        const as = name === 'fab-penEarly' && look === 1 ? w - x : x;
+        const off = there.map((t) => Math.max(...[as, y, rx, ry].map((n, k) => Math.abs(n - (t[k] ?? 9)))));
+        expect([name, look, Math.min(9, ...off) < 0.01]).toEqual([name, look, true]);
+      }
+    }
+  });
+
+  it('are tied where they stand, unless they go about, and nobody takes rope and peg along on a walk', () => {
+    const y = inTown('m8', AT_HOME_SORTS, { hour: 15 });
+    y.at(16, 1);
+    const [tied, loose] = [new Set<string>(), new Set<string>()];
+    const see = (): void => {
+      for (const b of y.town.beings) {
+        const walks = b.step?.do !== 'stay';
+        const roped = b.tool?.name.startsWith('tether') ?? false;
+        expect([b.kind.name, b.tied, roped]).toEqual([b.kind.name, b.tied, b.tied]);
+        if (walks) expect([b.kind.name, b.tied]).toEqual([b.kind.name, false]);
+        else if (b.kind.set === 'beasts' && b.door) {
+          const goesAbout = LOOSE.has(b.kind.name) || b.company.sort.name === 'pens';
+          expect([b.kind.name, b.company.sort.name, b.tied]).toEqual([
+            b.kind.name,
+            b.company.sort.name,
+            !goesAbout,
+          ]);
+          (goesAbout ? loose : tied).add(b.kind.name);
+        } else expect([b.kind.name, b.tied]).toEqual([b.kind.name, false]);
+      }
+    };
+    y.pass(60, see);
+    // And those that are led home from their work.
+    const led = y.town.beings.filter((b) => b.tied && b.doorOf?.type === 'granary');
+    expect(led.length).toBeGreaterThan(1);
+    y.at(18, 5);
+    y.pass(60, see);
+    expect(led.filter((b) => b.tied && b.doorOf?.type === 'granary')).toEqual([]);
+    expect([...tied]).toEqual(expect.arrayContaining(['ox', 'donkey']));
+    expect(loose.size).toBeGreaterThan(1);
   });
 
   it('wait at the granary by day, and are led home in the evening', () => {

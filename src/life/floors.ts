@@ -21,6 +21,11 @@ const CLOSE_BY = 6;
 const RING = 32;
 /** Half the room that somebody needs who walks past a wall, in tiles. */
 const SHOULDER = 0.045;
+/** Where the reckoning may be off by a hair, in cells. */
+const EDGE = 1e-6;
+
+/** Never quite none, to divide by. */
+const notNone = (v: number): number => (Math.abs(v) < EDGE ? EDGE : v);
 
 export interface Point {
   readonly x: number;
@@ -39,6 +44,11 @@ export class Floor {
     private readonly rows: number,
     private readonly cells: Uint8Array,
   ) {}
+
+  /** Cells along one side of a tile. */
+  get per(): number {
+    return PER;
+  }
 
   get w(): number {
     return this.cols / PER;
@@ -73,20 +83,45 @@ export class Floor {
 
   /** Whether a body has its whole length and breadth on open floor there, and none of its feet on a step. */
   holds(x: number, y: number, heading: number, length: number, breadth: number): boolean {
-    const level = this.at(x, y);
-    if ((level & 1) === 0) return false;
-    const c = Math.cos(heading);
-    const s = Math.sin(heading);
-    const along = Math.ceil(length * PER);
-    const across = Math.max(1, Math.ceil(breadth * PER));
-    for (let k = 0; k <= along; k++) {
-      // From both ends inwards: that is where most places turn out too small.
-      const i = k & 1 ? along - (k >> 1) : k >> 1;
-      const a = (i / along - 0.5) * length;
-      for (let j = 0; j <= across; j++) {
-        const b = (j / across - 0.5) * breadth;
-        if (this.at(x + a * c - b * s, y + a * s + b * c) !== level) return false;
-      }
+    return this.open(x, y) && this.even(x, y, heading, length, breadth, 0);
+  }
+
+  /** Whether it has floor of one height under the whole of it, in the open or under a roof. */
+  bears(x: number, y: number, heading: number, length: number, breadth: number): boolean {
+    // The cells of one level are an odd number and the even one after it.
+    return this.floored(x, y) && this.even(x, y, heading, length, breadth, 1);
+  }
+
+  /**
+   * Whether the floor under a body is everywhere what it is under its middle; with `more` 1 a roof may begin and end
+   * there. Row by row it looks at each cell that the body so much as touches.
+   */
+  private even(x: number, y: number, heading: number, length: number, breadth: number, more: 0 | 1): boolean {
+    const { cols, rows, cells } = this;
+    const level = (this.at(x, y) + more) >> more;
+    const c = notNone(Math.cos(heading));
+    const s = notNone(Math.sin(heading));
+    // From here on in cells, from the middle of the body. What only meets the edge of a cell does not touch it.
+    const l = (length * PER) / 2 - EDGE;
+    const b = (breadth * PER) / 2 - EDGE;
+    const mx = x * PER;
+    const my = y * PER;
+    const high = l * Math.abs(s) + b * Math.abs(c);
+    // Its corner farthest west lies so far south, and that farthest east as far north.
+    const corner = (c > 0 ? -l : l) * s + (s > 0 ? b : -b) * c;
+    /** How far west it reaches on a line so far south. */
+    const west = (down: number): number =>
+      Math.max((-down * s) / c - l / Math.abs(c), (down * c) / s - b / Math.abs(s));
+    const last = Math.floor(my + high);
+    if (my - high < 0 || last >= rows) return false;
+    for (let j = Math.floor(my - high); j <= last; j++) {
+      const top = Math.max(j - my, -high);
+      const bottom = Math.min(j + 1 - my, high);
+      const from = Math.floor(mx + west(Math.min(bottom, Math.max(top, corner))));
+      const to = Math.floor(mx - west(-Math.min(bottom, Math.max(top, -corner))));
+      if (from < 0 || to >= cols) return false;
+      for (let at = j * cols + from; at <= j * cols + to; at++)
+        if (((cells[at] as number) + more) >> more !== level) return false;
     }
     return true;
   }

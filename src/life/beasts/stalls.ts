@@ -14,8 +14,9 @@ import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
 import { behindTheHead, gapBetween, type Lying } from '../crowd';
 import type { Piece } from '../fabric';
-import { across, type Floor, type Point, type Yard } from '../floors';
+import type { Floor, Point, Yard } from '../floors';
 import { kindOf } from '../kinds';
+import { acrossTheYard } from '../leeway';
 import { Alarm } from '../needs';
 import type { Door, Spot } from '../places';
 import { scatter } from '../scatter';
@@ -23,6 +24,7 @@ import { follow, type GoWish, go, goInto, type Row, stay } from '../steps';
 import { ageOfOne, counted, placeOf, temperOf } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
+import { turnBetween } from '../walk';
 import type { Why } from '../whys';
 import { type Bed, bedsIn, bundleFor, INTO_IT, inBed, type Size } from './beds';
 import { type Doing, oneOf } from './common';
@@ -110,7 +112,6 @@ const STANDING: Readonly<Record<string, readonly Doing[]>> = {
     ['stand', 10, 7, 20],
     ['graze', 4, 5, 12],
     ['alert', 2, 2, 4],
-    ['drink', 1, 3, 6],
     ['shake', 1, 1.4, 1.8],
     ['scratch', 1, 2, 3],
     ['call', 0.3, 3, 4],
@@ -157,6 +158,8 @@ const STANDING: Readonly<Record<string, readonly Doing[]>> = {
     ['shake', 0.5, 1.2, 1.6],
   ],
 };
+/** Whoever has water before it drinks once or twice in a day of its life, whatever its kind. */
+const AT_THE_WATER: Doing = ['drink', 4, 3, 7];
 /** Alone it brays most. */
 const ALONE: readonly Doing[] = [...STANDING.donkey.filter(([act]) => act !== 'call'), ['call', 1.4, 3, 4]];
 const HABITS_OF: Readonly<Record<string, readonly Doing[]>> = {
@@ -204,11 +207,6 @@ export abstract class AtHome extends Company {
   /** Whether a yard for show is meant, and whether pigs may be kept there. */
   protected great = false;
   protected pigs = true;
-  /** Whether a bundle of fodder is laid down for whoever feeds there; and whether there is water. */
-  protected readonly lays: boolean = true;
-  protected get drinks(): boolean {
-    return false;
-  }
   /** Whose places these are, in the order of `wants`; and for which yard they were found. */
   protected filled: readonly Kept[] = [];
   private found: { floor: Floor | null; great: boolean; pigs: boolean; wants: number } | null = null;
@@ -272,8 +270,8 @@ export abstract class AtHome extends Company {
     this.filled = this.fillYard(yard, wants);
     this.laid.length = 0;
     for (const { kind, beds } of this.filled) {
-      const food = beds[0]?.food;
-      if (food && this.lays) this.lay('fodder', food.x, food.y, bundleFor(kindOf(kind)));
+      const bed = beds[0];
+      if (bed?.food && !bed.trough) this.lay('fodder', bed.food.x, bed.food.y, bundleFor(kindOf(kind)));
     }
     return true;
   }
@@ -310,9 +308,15 @@ export abstract class AtHome extends Company {
       most: LOOSE.has(kind) ? 1 + TO_REST : 1,
       fed: grazes(kind),
       gate: this.gate(),
+      comes: this.byDay,
       busy: this.busy(),
       others,
     });
+  }
+
+  /** Whether they only work here by day, and sleep elsewhere. */
+  protected get byDay(): boolean {
+    return false;
   }
 
   /** Where the picture has such a beast: for great works, whose floor nobody has measured. */
@@ -388,7 +392,6 @@ export abstract class AtHome extends Company {
     const here = beds.find((b) => me.distanceTo(b.x, b.y) < 0.1);
     let bed = here;
     if (act === 'graze' && feeds) bed = feeds;
-    else if (act === 'drink' && this.drinks) [bed] = beds;
     else if (LIES.has(act) && !LIES.has(me.actName) && beds.length > 1) bed = me.dice.pick(beds.slice(1));
     bed ??= beds[0] as Bed;
     if (me.distanceTo(bed.x, bed.y) > 0.06) {
@@ -407,13 +410,19 @@ export abstract class AtHome extends Company {
     yield* this.atEase(me, act, seconds, bed);
   }
 
-  /** Does one of these things where it is. Without anything under its mouth it does not chew the air, nor drink it. */
+  /** Those that cannot go about are tied where they stand. */
+  protected ties(me: Being): boolean {
+    return isBeast(me) && !LOOSE.has(me.role);
+  }
+
+  /** Does one of these things where it is. Without anything under its mouth it does not chew the air. */
   protected *atEase(me: Being, act: string, seconds: number, bed: Spot & Partial<Bed>): Row {
+    if (this.ties(me)) me.tie();
     if (LIES.has(act))
       yield stay(act, seconds, act === 'chew' ? 'chew' : 'rest', { face: this.asItLies(me, bed) });
     else if (act === 'graze' && bed.food) yield stay('feed', seconds, 'eat', { face: bed.face });
-    else if (act === 'drink' && this.drinks) yield stay('drink', seconds, 'drink', { face: bed.face });
-    else if (act === 'graze' || act === 'drink' || act === 'stand')
+    else if (act === 'drink') yield stay('drink', seconds, 'drink', { face: bed.face });
+    else if (act === 'graze' || act === 'stand')
       yield stay('stand', seconds, 'doze', { face: this.turned(me, bed) });
     else yield stay(act, seconds, act as Why, { face: this.turned(me, bed) });
   }
@@ -423,9 +432,9 @@ export abstract class AtHome extends Company {
     return LIES.has(me.actName) || this.onFloor(me, me.x, me.y, me.heading) ? me.heading : bed.face;
   }
 
-  /** A little otherwise than before, where there is room; whoever is tied keeps to its place. */
+  /** A little otherwise than before, where there is room; whoever is tied keeps to its place, and to its peg. */
   protected turned(me: Being, bed: Spot): number {
-    const to = (LOOSE.has(me.role) ? me.heading : bed.face) + me.dice.between(-0.3, 0.3);
+    const to = me.tied ? bed.face + me.dice.between(-0.1, 0.1) : me.heading + me.dice.between(-0.3, 0.3);
     if (this.onFloor(me, me.x, me.y, to)) return to;
     return this.onFloor(me, me.x, me.y, me.heading) ? me.heading : bed.face;
   }
@@ -445,7 +454,7 @@ export abstract class AtHome extends Company {
   }
 
   /** Whether one can walk straight from one point to another without treading on anybody. */
-  protected free(me: Being, from: Point, to: Point): boolean {
+  private free(me: Being, from: Point, to: Point): boolean {
     const way = Math.atan2(to.y - from.y, to.x - from.x);
     const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 0.05));
     for (let k = 0; k <= steps; k++) {
@@ -455,12 +464,14 @@ export abstract class AtHome extends Company {
     return true;
   }
 
-  /** Whether nobody else in this yard is under way, and nobody stands or lies in its own way there. */
-  private canGo(me: Being, to: Point): boolean {
+  /** Whether nobody else in this yard is under way, nobody stands or lies in its own way there, and it has one. */
+  protected canGo(me: Being, to: Spot): boolean {
     if (this.members.some((m) => m !== me && m.step?.do === 'go' && this.isHere(m))) return false;
     const yard = this.yard();
+    const stands = yard ? acrossTheYard(yard, me, { x: me.x, y: me.y, face: me.heading }, to) : [];
+    if (!stands) return false;
     let from: Point = me;
-    for (const next of yard ? [...across(yard, me, to), to] : [to]) {
+    for (const next of [...stands, to]) {
       if (!this.free(me, from, next)) return false;
       from = next;
     }
@@ -480,6 +491,7 @@ export abstract class AtHome extends Company {
     let habits = HABITS_OF[me.role] ?? STANDING.small;
     // A donkey by itself is unhappy, and says so.
     if (me.role === 'donkey' && this.beasts < 2) habits = ALONE;
+    if (this.bedsOf(me)[0]?.trough === 'water') habits = [...habits, AT_THE_WATER];
     const [act, , least, most] = oneOf(dice, habits);
     return [act, dice.between(least, most)];
   }
@@ -487,7 +499,16 @@ export abstract class AtHome extends Company {
   /** They know everybody who goes by, and lift their heads for some. */
   override startled(me: Being, by: Being, alarm: number): Row | 'calm' {
     if (alarm < Alarm.Look || LIES.has(me.actName) || !me.dice.chance(looksUp(me))) return 'calm';
-    return lookAt(me, by);
+    return this.lookAt(me, by);
+  }
+
+  /** It turns towards somebody a little way, as far as there is room; the rest is done by its head. */
+  private *lookAt(me: Being, by: Being): Row {
+    const off = turnBetween(me.heading, Math.atan2(by.y - me.y, by.x - me.x));
+    const most = me.tied ? 0.1 : 0.35;
+    const face = me.heading + Math.max(-most, Math.min(most, off));
+    const room = this.onFloor(me, me.x, me.y, face);
+    yield stay('alert', me.dice.between(1.4, 3), 'look', { face: room ? face : me.heading });
   }
 
   /** Whose they are. */
@@ -506,13 +527,6 @@ export abstract class AtHome extends Company {
 
 const isBeast = (me: Being): boolean => me.role !== 'driver';
 
-function* lookAt(me: Being, by: Being): Row {
-  const off = Math.atan2(by.y - me.y, by.x - me.x) - me.heading;
-  // Tied as they are they turn the head and not themselves.
-  const turned = me.heading + Math.max(-0.35, Math.min(0.35, Math.atan2(Math.sin(off), Math.cos(off))));
-  yield stay('alert', me.dice.between(1.4, 3), 'look', { face: turned });
-}
-
 // ---------------------------------------------------------------- in the yards of buildings
 
 /** The yard of a building, where they live or where they wait by day. */
@@ -528,8 +542,7 @@ class Stall extends AtHome {
     return this.building;
   }
 
-  /** Whether its beasts only work here, and sleep elsewhere. */
-  private get byDay(): boolean {
+  protected override get byDay(): boolean {
     return !!this.building && BY_DAY.has(this.building.type);
   }
 
@@ -706,7 +719,7 @@ const STALLS: CompanyKind = {
 // ---------------------------------------------------------------- at a post, and in a pen
 
 /** What stands there for the beasts, as in the models of the pictures: its middle and half its size, in tiles. */
-type Trough = readonly [x: number, y: number, rx: number, ry: number];
+export type Trough = readonly [x: number, y: number, rx: number, ry: number];
 
 /** At each post there is something to stand round: a trough of water, a tray of straw bound of reeds, a manger of mud. */
 const POSTS: readonly Trough[] = [
@@ -736,6 +749,10 @@ const PENS: Readonly<Record<string, readonly Trough[]>> = {
     [0.36, 0.36, 0.05, 0.05],
   ],
 };
+
+/** What holds the water or the fodder in a piece of the town's fabric, seen from its corner. */
+export const troughOf = ({ name, look }: Pick<Piece, 'name' | 'look'>): Trough | undefined =>
+  (name === 'fab-post' ? POSTS : PENS[name])?.[look];
 
 const YOUNG: Readonly<Record<string, string>> = { goat: 'kid', sheep: 'lamb' };
 const SPRING: Season = from(1, 10, 5, 31);
@@ -836,12 +853,10 @@ abstract class Enclosed extends AtHome {
       const off = far(face);
       const to = { x: at.x - Math.cos(face) * off, y: at.y - Math.sin(face) * off, face };
       const stands = standsClear(floor, to.x - piece.x, to.y - piece.y, face, me);
-      if (stands && this.gap(me, to.x, to.y, face) >= CLEAR && this.free(me, me, to)) return to;
+      if (stands && this.gap(me, to.x, to.y, face) >= CLEAR && this.canGo(me, to)) return to;
     }
     return null;
   }
-
-  protected abstract trough(p: Piece): Trough | undefined;
 }
 
 const inside = (p: Piece, x: number, y: number): boolean =>
@@ -854,32 +869,43 @@ const OVER_THE_RIM = 0.03;
 const toTheTrough = ([, , rx, ry]: Trough, face: number, mouth: number): number =>
   1 / Math.hypot(Math.cos(face) / rx, Math.sin(face) / ry) - OVER_THE_RIM + mouth;
 
-/** Those at a post are tied: each has its side of the trough, and as far as the rope lets it a place to lie down. */
+/** So many are tied at the trough; the others beside it, each before a bundle of its own: [guess]. */
+const AT_THE_TROUGH = 0.25;
+
+/** Those at a post are tied, each to a peg of its own. */
 class AtPost extends Enclosed {
   protected override readonly name = 'fab-post';
   protected override readonly kept = 'post';
   protected override readonly full = POSTS_FULL;
-  protected override readonly lays: boolean = false;
 
-  protected override trough(p: Piece): Trough | undefined {
-    return POSTS[p.look];
-  }
-
-  /** Only the first look has water. */
-  protected override get drinks(): boolean {
-    return this.piece?.look === 0;
-  }
-
-  /** The mouth over the trough, which is no floor; the rest of it stands on clear ground. */
   protected override placesFor(
-    { floor, x, y }: Yard,
+    yard: Yard,
     kind: string,
     k: number,
     others: readonly Lying[],
   ): readonly Bed[] {
-    const trough = this.piece && this.trough(this.piece);
-    const size = kindOf(kind);
+    const trough = this.piece && troughOf(this.piece);
     if (!trough) return [];
+    const busy = [{ x: yard.x + trough[0], y: yard.y + trough[1] }];
+    const wants = { most: 1, fed: grazes(kind), gate: null, busy, others };
+    const beside = bedsIn(yard, kindOf(kind), this.seed + k, wants);
+    // Only the first look has water.
+    const holds = this.piece?.look === 0 ? 'water' : 'fodder';
+    if (beside[0]?.food && scatter(this.seed + k, 64) >= AT_THE_TROUGH) return beside;
+    const at = this.at(trough, holds, yard, kind, k, others);
+    return at ? [at] : beside;
+  }
+
+  /** The mouth over the trough, which is no floor; the rest of it stands on clear ground. */
+  private at(
+    trough: Trough,
+    holds: 'fodder' | 'water',
+    { floor, x, y }: Yard,
+    kind: string,
+    k: number,
+    others: readonly Lying[],
+  ): Bed | null {
+    const size = kindOf(kind);
     for (let n = 0; n < 36; n++) {
       // Not always at the middle of it.
       const middle = {
@@ -892,14 +918,13 @@ class AtPost extends Enclosed {
         x: middle.x - Math.cos(face) * far,
         y: middle.y - Math.sin(face) * far,
         face,
-        food: this.drinks ? null : middle,
+        food: holds === 'fodder' ? middle : null,
+        trough: holds,
       };
       if (!standsClear(floor, bed.x - x, bed.y - y, face, size)) continue;
-      if (others.some((o) => gapBetween(inBed(bed, size), o) <= 0.01)) continue;
-      const wants = { most: TO_REST, fed: false, gate: null, busy: [middle], others };
-      return [bed, ...bedsIn({ floor, x, y }, size, this.seed + k, wants)];
+      if (others.every((o) => gapBetween(inBed(bed, size), o) > 0.01)) return bed;
     }
-    return [];
+    return null;
   }
 }
 
@@ -909,8 +934,8 @@ class Penned extends Enclosed {
   protected override readonly kept = 'pen';
   protected override readonly full = PENS_FULL;
 
-  protected override trough(p: Piece): Trough | undefined {
-    return PENS[p.name]?.[p.look];
+  protected override ties(): boolean {
+    return false;
   }
 
   override muster(): void {
@@ -992,8 +1017,10 @@ class Penned extends Enclosed {
         return;
       }
     }
-    if (quiet && dice.chance(young ? 0.6 : 0.25)) {
-      const trough = piece && !young && dice.chance(0.35) ? this.trough(piece) : undefined;
+    // Dry fodder makes them thirsty: after it they rather go to the water than to another corner.
+    const thirsty = me.actName === 'feed';
+    if (quiet && dice.chance(young || thirsty ? 0.6 : 0.25)) {
+      const trough = piece && !young && dice.chance(thirsty ? 0.8 : 0.35) ? troughOf(piece) : undefined;
       const water = piece && trough && { x: piece.x + trough[0], y: piece.y + trough[1] };
       const to = water
         ? this.before(me, water, (face) => toTheTrough(trough, face, me.mouth))
@@ -1028,7 +1055,7 @@ class Penned extends Enclosed {
       if (!this.within(x, y)) continue;
       const to = { x: piece.x + x, y: piece.y + y, face: Math.atan2(piece.y + y - me.y, piece.x + x - me.x) };
       if (me.distanceTo(to.x, to.y) < 0.12) continue;
-      if (this.clear(me, to.x, to.y, to.face) && this.free(me, me, to)) return to;
+      if (this.clear(me, to.x, to.y, to.face) && this.canGo(me, to)) return to;
     }
     return null;
   }

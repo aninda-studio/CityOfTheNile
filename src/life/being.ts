@@ -6,10 +6,10 @@ import type { Building } from '../core/types';
 import type { Clock } from './clock';
 import type { Company } from './company';
 import type { Lying } from './crowd';
-import type { Point } from './floors';
 import { CALLING, type Ids, NO_ACT } from './ids';
 import type { Kind } from './kinds';
 import { type Look, lookOf } from './kinds/kind';
+import type { Stand } from './leeway';
 import { Alarm, Needs } from './needs';
 import type { Door } from './places';
 import { Dice, lean, scatter, seedOf } from './scatter';
@@ -36,6 +36,8 @@ export interface Going {
 
 /** How the body of a bird on the wing is called: `ibis-wing`. */
 const WING = '-wing';
+/** A collar, a rope straight down from it and a peg: `tether-ox`, `tether-donkey` ... */
+const TETHER = 'tether';
 
 /** The parts of a `go`: out by the door one is behind, along the way, in by the door of the goal. */
 export const Leg = { Inner: 0, Sill: 1, Out: 2, Way: 3, Door: 4, Within: 5, In: 6 } as const;
@@ -108,8 +110,18 @@ export class Being {
   leg: number = Leg.Way;
   readonly route = new Route();
   /** The bends of its way through a yard, and the next of them. */
-  bends: readonly Point[] = [];
+  bends: readonly Stand[] = [];
   bend = 0;
+  /**
+   * Whether the way was found for the whole of its body: then it comes to a stand at each bend and turns there on the
+   * spot; and whether it stands at the next one.
+   */
+  careful = false;
+  atBend = false;
+  /** Whether it goes to the next of them backwards. */
+  backs = false;
+  /** Whether it is tied where it stands. */
+  tied = false;
   /** The door it is behind, and that of the building it is going into. */
   door: Door | null = null;
   doorOf: Building | null = null;
@@ -292,6 +304,18 @@ export class Being {
     this.tool = tool ? this.company.town.ids.thingFor(tool, this.body) : null;
   }
 
+  /** Ties it to a peg where it stands, for as long as it stays there. */
+  tie(): void {
+    this.tied = true;
+    this.hold(TETHER);
+  }
+
+  untie(): void {
+    if (!this.tied) return;
+    this.tied = false;
+    this.hold('');
+  }
+
   /** Begins an act; the one before is still seen for a third of a second. */
   doAct(name: string, ids: Ids): void {
     if (name === this.actName) return;
@@ -303,6 +327,7 @@ export class Being {
       this.body = body;
       this.scale = body?.name.endsWith(WING) ? this.size * this.kind.aloft : this.size;
       this.horns = this.look?.horns ? ids.thingFor(this.look.horns, body) : null;
+      if (this.tied) this.hold(TETHER);
       this.from = act;
       this.mix = 0;
     } else if (act !== this.act) {

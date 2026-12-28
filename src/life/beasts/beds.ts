@@ -5,12 +5,15 @@
 // chance has it, so that no two yards look alike.
 import { gapBetween, type Lying } from '../crowd';
 import type { Point, Yard } from '../floors';
+import { type Leeway, leewayOf, type Stance } from '../leeway';
 import type { Spot } from '../places';
 import { scatter } from '../scatter';
 
 /** A place to stand and to lie down, and where fodder lies under the mouth of whoever stands there. */
 export interface Bed extends Spot {
   readonly food: Point | null;
+  /** What the trough holds over which it has its mouth, if it has one there: nothing is laid down for it then. */
+  readonly trough?: 'fodder' | 'water';
 }
 
 /** True measures in tiles, and how far before its middle it has its mouth when it eats. */
@@ -32,6 +35,8 @@ const GRID = 0.125;
 const LOOSE = 0.09;
 /** Clear floor round a body, and round a bundle, in tiles. */
 const ROUND_IT = 0.025;
+/** The ways between the places are looked for as if by the largest of a kind, against the middling ones. */
+const LARGEST = 1.07;
 /** So near to a door or to somebody's workplace nobody lies down; and so near where there is no room else. */
 const OUT_OF_THE_WAY: readonly number[] = [0.32, 0.2];
 /** Clear space between two beasts that lie in one yard. */
@@ -56,7 +61,9 @@ export interface Wants {
   /** The first of them is to have room for fodder, where there is any. */
   readonly fed: boolean;
   /** The way in: the places have to be reached from there. */
-  readonly gate: Point | null;
+  readonly gate: Stance | null;
+  /** It comes and goes by that gate every day, so the whole of its body has to go through. */
+  readonly comes?: boolean;
   /** Where nobody should be in the way: doors, and places where somebody works. */
   readonly busy: readonly Point[];
   /** Those who lie in the beds that are already given away. */
@@ -114,12 +121,17 @@ function found(
   yard: Yard,
   size: Size,
   seed: number,
-  { most, fed, gate, others = [] }: Wants,
+  { most, fed, gate, comes = false, others = [] }: Wants,
   tries: readonly Try[],
   far: number,
 ): Bed[] {
   const { floor, x: left, y: top } = yard;
   const beds: Bed[] = [];
+  const inYard = ({ x, y, face }: Stance): Stance => ({ x: x - left, y: y - top, face });
+  const leeway = leewayOf(floor, { length: size.length * LARGEST, breadth: size.breadth * LARGEST });
+  const inside = gate && comes ? leeway.behind(inYard(gate)) : null;
+  if (gate && comes && !inside) return beds;
+  let leads = inside ? thereAndBack(leeway, inside, true) : null;
   // A place where its fodder would not lie is taken only when there is no other.
   for (const withFood of fed ? [true, false] : [false]) {
     for (const at of tries) {
@@ -129,12 +141,21 @@ function found(
       if (!bed || beds.some((b) => meets(b, bed, size))) continue;
       const me = inBed(bed, size);
       if (others.some((o) => gapBetween(me, o) < BETWEEN)) continue;
-      const from = beds[0] ?? gate;
-      if (from && !floor.joined(from.x - left, from.y - top, at.x, at.y)) continue;
+      if (gate && !comes && !floor.joined(gate.x - left, gate.y - top, at.x, at.y)) continue;
+      if (leads && !leads(inYard(bed))) continue;
+      // From the one to the others the whole of it walks.
+      if (beds.length === 0 && most > 1) leads = thereAndBack(leeway, inYard(bed), false);
       beds.push(bed);
     }
   }
   return beds;
+}
+
+/** Whether a beast can walk from one place to others and back again; back to a gate it goes facing out. */
+function thereAndBack(leeway: Leeway, from: Stance, gate: boolean): (to: Stance) => boolean {
+  const there = leeway.from(from);
+  const home = gate ? { ...from, face: from.face + Math.PI } : from;
+  return (to) => there(to) && leeway.way(to, home) !== null;
 }
 
 /** Lying there, turned as chance has it, or as there is room. */
