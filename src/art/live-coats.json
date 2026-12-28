@@ -10,8 +10,8 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       },
       {
-        "name": "red-brown",
-        "colours": ["#5a3a27", "#6b4a33", "#b9ab8c", "#1c1613"],
+        "name": "dark-brown",
+        "colours": ["#443023", "#5a4433", "#b9ab8c", "#1c1613"],
         "pied": 0,
         "common": 0.4,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
@@ -1942,6 +1942,38 @@
         "colours": ["#6e6356", "#5d5348", "#2a2622", "#b8ad9a"],
         "pied": 0.0,
         "common": 1.0,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "teal": [
+      {
+        "name": "drake",
+        "colours": ["#b3a68c", "#827f77", "#41423f", "#6b3b24"],
+        "pied": 0,
+        "common": 0.45,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "female",
+        "colours": ["#957d61", "#6f5b45", "#4c4a44", "#84694e"],
+        "pied": 0.16,
+        "common": 0.55,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "teal-wing": [
+      {
+        "name": "drake",
+        "colours": ["#b3a68c", "#827f77", "#41423f", "#6b3b24"],
+        "pied": 0,
+        "common": 0.45,
+        "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "female",
+        "colours": ["#957d61", "#6f5b45", "#4c4a44", "#84694e"],
+        "pied": 0.16,
+        "common": 0.55,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],

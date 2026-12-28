@@ -67,15 +67,33 @@ def fowl(b, f, breast=0.170, belly=0.185, neck=(0.125, 0.072, 0.052, 0.056), upp
     f.legs(b, thick=0.024, thigh=thigh, web=web, part=legs, feather=feather)
 
 
+def dabbler(b, f=DUCK, bill=1.0):
+    """What pintail and teal have in common: only the breast is pale; back and flanks have the colour of the wings, whose tips are dark."""
+    h, at = f.h, f.at
+    fowl(b, f)
+    x, z = 0.520, 0.892
+    b.tube('head', [at((x, z + 0.013)), at((x + 0.120 * bill, z - 0.020)), at((x + 0.225 * bill, z - 0.040))], [0.042 * h, 0.036 * h, 0.020 * h], part=2, sides=5, flat=((0, 0.2, 1), 0.55), tip=False)
+    b.paint(1, lambda p: (p[:, 0] < 0.255 * h) & (p[:, 2] > 0.36 * h))
+    b.paint('#4d483f', lambda p: (p[:, 0] < -0.36 * h) & (p[:, 2] > 0.47 * h - 0.3 * (p[:, 0] + 0.36 * h)))
+
+
 @body(DUCK.rig, 'duck', near=360, far=110)
 def duck(b):
-    """The pintail, the duck of the pictures: brown head, a white breast that runs up the neck, grey flanks, needle tail; under its other coat
-    the mottled brown female."""
-    f, h, at = DUCK, DUCK.h, DUCK.at
-    fowl(b, f)
-    b.tube('head', [at('beak', x=-0.02), at((0.640, 0.872)), at((0.745, 0.852))], [0.042 * h, 0.036 * h, 0.020 * h], part=2, sides=5, flat=((0, 0.2, 1), 0.55), tip=False)
-    b.paint(0, lambda p: (p[:, 0] > 0.30 * h) & (p[:, 2] < 0.64 * h))
-    b.tube(['tail', 'tail'], [at((-0.62, 0.505)), at((-1.02, 0.560))], [0.026 * h, 0.0], part=1, sides=3)
+    """The pintail, the duck of the pictures: brown head, a white breast that runs up the neck in a point, grey back and flanks, needle tail;
+    under its other coat the mottled brown female."""
+    h, at = DUCK.h, DUCK.at
+    dabbler(b)
+    b.paint(0, lambda p: (p[:, 0] > 0.30 * h) & (p[:, 2] < 0.62 * h + 0.9 * np.maximum(0, p[:, 0] - 0.40 * h)))
+    b.tube(['tail', 'tail'], [at((-0.62, 0.505)), at((-1.02, 0.560))], [0.026 * h, 0.0], part='#38342f', sides=3)
+
+
+@body(DUCK.rig, 'teal', near=340, far=100)
+def teal(b):
+    """The smallest of the ducks (its size makes it so, the body is worked as large as the pintail's): a grey bird with a chestnut head and
+    a buff breast; under its other coat the brown female. The green patch by the drake's eye is left out: both share this one body."""
+    h, at = DUCK.h, DUCK.at
+    dabbler(b, bill=0.90)
+    b.paint(0, lambda p: (p[:, 0] > 0.30 * h) & (p[:, 2] < 0.58 * h))
 
 
 @body(DUCK.rig, 'coot', near=300, far=100)
@@ -197,6 +215,13 @@ def duck_up(b):
     b.tube('tail', [f.at((-0.30, 0.008)), f.at((-0.46, 0.012))], [0.012 * f.h, 0.0], part=1, sides=3)
 
 
+@body(DUCK_UP.rig, 'teal-wing', near=270, far=150)
+def teal_up(b):
+    f = DUCK_UP
+    fowl_up(b, f, neck_part=0, upper=3)
+    f.beak(b, [(0.040, -0.002), (0.085, -0.006), (0.115, -0.008)], 0.022)
+
+
 @body(DUCK_UP.rig, 'coot-wing', near=260, far=150)
 def coot_up(b):
     f = DUCK_UP
@@ -242,9 +267,11 @@ def pelican_up(b):
 ALWAYS = [1, 2, 3, 4, 5, 6, 7, 8]
 one = lambda name, *colours: [dict(name=name, colours=list(colours), pied=0, common=1.0, missions=ALWAYS)]
 COATS = {
-    # breast and belly, flanks and wings, bill and legs, head
+    # breast and belly, back, flanks and wings, bill and legs, head
     'duck': [dict(name='drake', colours=['#d6cfbf', '#8d8b84', '#5b6066', '#5c3d29'], pied=0, common=0.45, missions=ALWAYS),
              dict(name='female', colours=['#9b8163', '#7a6248', '#5d5a52', '#8d7052'], pied=0.16, common=0.55, missions=ALWAYS)],
+    'teal': [dict(name='drake', colours=['#b3a68c', '#827f77', '#41423f', '#6b3b24'], pied=0, common=0.45, missions=ALWAYS),
+             dict(name='female', colours=['#957d61', '#6f5b45', '#4c4a44', '#84694e'], pied=0.16, common=0.55, missions=ALWAYS)],
     'coot': one('slate', '#33363a', '#2b2d31', '#6f7a5c', '#e0dccf'),
     # head, neck and body, wings, bill and legs, brow and under the tail
     'goose': [dict(name='white-fronted', colours=['#85755f', '#6b5c4b', '#c07a35', '#d6cebc'], pied=0, common=0.55, missions=ALWAYS),

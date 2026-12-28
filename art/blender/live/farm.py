@@ -15,7 +15,7 @@ from .kit import body
 
 CATTLE = dict(poll=(0.80, 1.045), nose=(1.005, 0.735), chin=(0.83, 0.93), nape=(0.63, 0.93), neck=(0.45, 0.79), tail=[(-0.530, 0.880), (-0.602, 0.70), (-0.618, 0.46), (-0.615, 0.20)])
 
-OX = Four('ox', 1.36, joints=CATTLE, ways=dict(walk=1.0, trot=1.5, run=2.25))
+OX = Four('ox', 1.36, joints=CATTLE, ways=dict(walk=1.0, trot=1.5, run=2.25, gaze=24.0))
 OX.module = __name__
 OX.acts('stand alert walk trot run forage graze drink lie chew sleep shake scratch call plough down up swim')
 
@@ -42,21 +42,24 @@ def cattle(b, f, udder=0.0, stout=1.0, **flesh):
         b.cone('root', f.at((-0.27, 0.565), y=0.0), f.at((-0.20, 0.555), y=0.0), 0.062 * udder * h, 0.046 * udder * h, soft=0.02)
     nose = f.at('nose')
     b.paint(3, lambda p: np.linalg.norm(p - nose, axis=1) < 0.074 * h)
-    f.ears(b, [(-0.005, 0.060, -0.015), (-0.020, 0.115, -0.018), (-0.030, 0.175, -0.035), (-0.030, 0.215, -0.055)], [0.020, 0.040, 0.034, 0.0])
+    # the ears stand out behind the horns and a little back, so that they are seen from the side too
+    f.ears(b, [(-0.010, 0.058, -0.015), (-0.045, 0.110, -0.014), (-0.090, 0.165, -0.028), (-0.115, 0.205, -0.052)], [0.022, 0.048, 0.042, 0.0])
+    f.eyes(b, 0.115, 0.082, 0.020, 0.022)
     f.rope(b, (0.026, 0.013), tuft=(0.22, 0.034))
 
 
-# Out, forward and up, in at the tips again: the lyre of the paintings, leaning forward so far that from the side both tips are seen.
-LYRE = [(0.0, 0.045, 0.030), (0.020, 0.160, 0.050), (0.055, 0.253, 0.125), (0.087, 0.290, 0.235), (0.094, 0.270, 0.350), (0.080, 0.226, 0.462)]
+# Out, up and in at the tips again: the lyre of the paintings. It lies in the plane of the forehead, as horns do, so it leans back over the neck: seen
+# from above and from the side each of the two horns is then a bow of its own, where an upright pair would be one long spike and a stump.
+LYRE = [(0.0, 0.045, 0.030), (-0.015, 0.165, 0.052), (-0.062, 0.266, 0.116), (-0.130, 0.312, 0.216), (-0.190, 0.298, 0.325), (-0.212, 0.250, 0.430)]
 SHORT = [(0.0, 0.045, 0.030), (0.015, 0.125, 0.045), (0.060, 0.175, 0.090), (0.105, 0.160, 0.155)]
 
 
-@body(OX.rig, 'ox', far=210)
+@body(OX.rig, 'ox', far=300)
 def ox(b):
     cattle(b, OX)
 
 
-@body(OX.rig, 'cow', far=210)
+@body(OX.rig, 'cow', far=300)
 def cow(b):
     cattle(b, OX, udder=1.0, chest=0.222, rump=0.170, neck=(0.142, 0.094), belly=0.228, sag=0.012, skull=0.089)
 
@@ -71,7 +74,7 @@ def horns_short(b):
     horns(b, OX, SHORT, r=0.034)
 
 
-@body(OX.rig, 'aurochs', far=210)
+@body(OX.rig, 'aurochs', far=300)
 def aurochs(b):
     """The wild bull: high at the withers, heavy in the neck, slim behind."""
     cattle(b, OX, chest=0.262, belly=0.222, rump=0.160, neck=(0.215, 0.130), skull=0.100, muzzle=0.068, wither=0.085, hooks=1.0, thigh=0.128, bone=0.029, foot=0.039)
@@ -219,7 +222,7 @@ COATS = {
     'calf': _herd((0.38, 0.10, 0.06, 0.04, 0.02, 0.04, 0.16, 0.08, 0.12)),
     # coat, muzzle and belly, hooves, stripe and mane
     'aurochs': [dict(name='black-brown', colours=['#33271f', '#4d3b2d', PALE_HORN, '#1c1613'], pied=0, common=0.6, missions=ALWAYS),
-                dict(name='red-brown', colours=['#5a3a27', '#6b4a33', PALE_HORN, '#1c1613'], pied=0, common=0.4, missions=ALWAYS)],
+                dict(name='dark-brown', colours=['#443023', '#5a4433', PALE_HORN, '#1c1613'], pied=0, common=0.4, missions=ALWAYS)],
     'wildass': [dict(name='pale-grey', colours=['#a5968a', '#d8d0c2', '#3a332c', '#3f342c'], pied=0, common=1.0, missions=ALWAYS)],
     'horse': [dict(name='red-brown', colours=['#7d4a30', '#6b3f29', '#3a332c', '#2b211b'], pied=0, common=0.55, missions=[8]),
               dict(name='cream', colours=['#cfbd9b', '#b9a47f', '#4a4238', '#5a4632'], pied=0, common=0.45, missions=[8])],

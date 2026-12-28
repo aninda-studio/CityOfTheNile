@@ -32,11 +32,15 @@ def hippo(b):
     f.flesh(b, chest=0.330, belly=0.372, rump=0.300, narrow=0.96, sag=0.02, back=-0.015, neck=(0.285, 0.205), thin=0.90, skull=0.165, muzzle=0.135, thigh=0.215, arm=0.150, bone=0.082,
             foot=0.096, hooves=2, jaw=0.0, wither=0.10, brow=1.0, hooks=0.0)
     b.cone('head', f.at((0.93, 0.775)), f.at((1.10, 0.72)), 0.150 * h, 0.125 * h, flat=1.05)
-    # the great muzzle, wider than the brow, and the heavy lower jaw
-    b.pair('head', f.at((1.20, 0.635), y=0.110), f.at((1.365, 0.605), y=0.142), 0.112 * h, 0.106 * h, fine=1.6, soft=0.020)
+    # the great muzzle, wider than the brow, broad and square in front, closed between its two halves; the cheeks run into it without a waist
+    b.pair('head', f.at((1.04, 0.660), y=0.075), f.at((1.20, 0.640), y=0.095), 0.118 * h, 0.112 * h, fine=1.3, soft=0.030)
+    b.pair('head', f.at((1.20, 0.640), y=0.100), f.at((1.355, 0.612), y=0.128), 0.116 * h, 0.110 * h, fine=1.6, soft=0.026)
+    b.cone('head', f.at((1.372, 0.618), y=0.0), f.at((1.360, 0.612), y=0.128), 0.112 * h, 0.108 * h, fine=1.6, soft=0.026)
     # bumps of eyes and nostrils, that stay above the water
     b.pair('head', f.at((1.045, 0.875), y=0.110), f.at((1.070, 0.880), y=0.110), 0.046 * h, 0.040 * h, fine=1.8, soft=0.006)
     b.pair('head', f.at((1.37, 0.715), y=0.085), f.at((1.39, 0.710), y=0.085), 0.040 * h, 0.036 * h, fine=1.8, soft=0.006)
+    f.spots(b, f.at((1.395, 0.748), y=0.088), 0.024, out=(0.35, 0.1, 1), long=(0.6, 0.8, 0))
+    f.spots(b, f.at((1.062, 0.893), y=0.150), 0.020, out=(0.1, 1, 0.45))
     f.ears(b, [(-0.030, 0.118, 0.135), (-0.040, 0.142, 0.172), (-0.040, 0.158, 0.205), (-0.034, 0.165, 0.226)], [0.026, 0.044, 0.040, 0.0], part=0, thick=0.6)
     f.rope(b, (0.040, 0.020), tuft=(0.12, 0.030), tuft_part=2)
     b.paint(1, lambda p: (p[:, 2] < 0.27 * h) & (p[:, 0] < 0.42 * h) & (p[:, 0] > -0.45 * h) & (np.abs(p[:, 1]) < 0.17 * h))
@@ -287,8 +291,11 @@ def crocodile(b):
     ridge = [(1.05, 0.715), (0.35, 0.795), (-0.35, 0.795), (-1.05, 0.715), (-1.62, 0.665), (-2.35, 0.525), (-3.00, 0.365), (-3.60, 0.215)]
     bones = ['chest', 'chest', 'root', 'root', 'tail1', ('tail2', 'tail1', 0.5), ('tail3', 'tail2', 0.5), 'tail3']
     high = (0.02, 0.05, 0.05, 0.05, 0.075, 0.085, 0.080, 0.03)
-    for y in (0.085,):
-        b.sheet(bones, [[f.at(q, y=y * (1 if k < 5 else 0.3), z=-0.05), f.at(q, y=y * (1.05 if k < 5 else 0.3), z=high[k])] for k, q in enumerate(ridge)], part=1, both=True)
+    # low keels of the hide's own colour on the trunk, nothing like a seam; on the tail they rise to a dark crest
+    for y in (0.055, 0.150):
+        b.sheet(bones[:5], [[f.at(q, y=y * (1 if k < 4 else 0.6), z=-0.06 - 0.3 * y), f.at(q, y=y * (1.05 if k < 4 else 0.6), z=0.020 - 0.25 * y)] for k, q in enumerate(ridge[:5])],
+                part=0, both=True, far=False)
+    b.sheet(bones[3:], [[f.at(q, y=0.055 if k == 0 else 0.026, z=-0.05), f.at(q, y=0.055 if k == 0 else 0.026, z=high[k + 3] if k else 0.012)] for k, q in enumerate(ridge[3:])], part=1, both=True)
     # pale teeth line and belly, dark bands over back and tail
     b.paint(2, lambda p: (p[:, 2] < 0.335 * h) & (p[:, 0] < 1.7 * h) & (p[:, 0] > -1.4 * h) & (np.abs(p[:, 1]) < 0.36 * h))
     # (the bands of a grown one are broken up over the back, and whole only on the tail)

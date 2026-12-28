@@ -150,15 +150,18 @@ def ape(b, f, tail, end, **flesh):
     b.tube(['tail1', 'tail1', ('tail2', 'tail1', 0.5), ('tail3', 'tail2', 0.5), ('tail4', 'tail3', 0.5), 'tail4'], [*line], np.interp(np.linspace(0, 1, 6), [0, 0.5, 1], tail) * h, part=end, sides=5, tip=False)
 
 
-@body(APE.rig, 'baboon', near=640, far=180)
+@body(APE.rig, 'baboon', near=700, far=220)
 def baboon(b):
+    """Broad and high at the shoulders under thick hair, narrow behind, a ruff at the cheeks: so that one knows it from behind too."""
     f, h = APE, APE.h
-    ape(b, f, (0.040, 0.032, 0.030), 0, chest=0.222, neck=(0.180, 0.142), skull=0.112, muzzle=0.054)
-    b.cone('chest', f.at((0.37, 0.885)), f.at((0.10, 0.84)), 0.165 * h, 0.120 * h, flat=0.86, soft=0.05 * h)        # high shoulders under thick hair
-    b.pair('head', f.at((0.72, 1.00), y=0.050), f.at((0.76, 0.93), y=0.060), 0.092 * h, 0.076 * h, fine=1.6)
-    b.paint(1, lambda p: (p[:, 0] > 0.835 * h) & (p[:, 2] > 0.70 * h) & (np.abs(p[:, 1]) < 0.075 * h))
-    b.paint(1, lambda p: (p[:, 0] < -0.555 * h) & (p[:, 2] > 0.62 * h) & (p[:, 2] < 0.80 * h) & (np.abs(p[:, 1]) < 0.11 * h))
-    b.pair('head', f.at((0.70, 1.02), y=0.092), f.at((0.71, 1.02), y=0.100), 0.034 * h, 0.030 * h, part=1, fine=2, soft=0.004)
+    ape(b, f, (0.050, 0.038, 0.030), 0, chest=0.226, belly=0.150, rump=0.112, narrow=0.86, neck=(0.165, 0.112), thin=1.0, skull=0.104, muzzle=0.054, thigh=0.108, arm=0.094, bone=0.040, foot=0.050)
+    b.cone('chest', f.at((0.40, 0.880)), f.at((0.13, 0.850)), 0.192 * h, 0.120 * h, flat=1.16, soft=0.05 * h)
+    b.pair('chest', f.at((0.39, 0.80), y=0.135), f.at((0.24, 0.72), y=0.120), 0.112 * h, 0.080 * h, soft=0.05 * h)
+    b.pair('head', f.at((0.655, 1.035), y=0.082), f.at((0.735, 0.940), y=0.086), 0.080 * h, 0.062 * h, fine=1.6)
+    b.paint(2, lambda p: (p[:, 0] > 0.60 * h) & (p[:, 0] < 0.86 * h) & (p[:, 2] > 0.84 * h) & (np.abs(p[:, 1]) > 0.090 * h))
+    b.paint(1, lambda p: (p[:, 0] > 0.815 * h) & (p[:, 2] > 0.70 * h) & (np.abs(p[:, 1]) < 0.080 * h))
+    b.paint(1, lambda p: (p[:, 0] < -0.500 * h) & (p[:, 2] > 0.58 * h) & (p[:, 2] < 0.81 * h) & (np.abs(p[:, 1]) < 0.12 * h))
+    b.pair('head', f.at((0.690, 1.075), y=0.118), f.at((0.700, 1.075), y=0.130), 0.034 * h, 0.030 * h, part=1, fine=2, soft=0.004)
 
 
 @body(APE.rig, 'monkey', near=560, far=160)

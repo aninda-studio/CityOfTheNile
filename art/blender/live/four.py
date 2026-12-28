@@ -39,6 +39,7 @@ WAYS = dict(
     lift=0.10, high=0.16, nod=4.0, sway=2.2, bob=0.012, bounce=0.035,   # feet, head, hips, back
     wrist=62, tip=48,                                                       # how far the fore foot folds back in the air; how far a hoof tips over
     head=0.0, up=14.0, tail=9.0, ear=1.0,                                 # carriage of the head at rest, how far the neck rises on alert, sway of the tail, flick of the ear
+    gaze=0.0,                                                               # how far the head goes aside once in a while as it stands
     walking=6.0,                                                            # how much lower the neck is carried at a walk than at rest
     graze=36, drink=46, crane=0.965,                                        # how much steeper the head is held at grass and water; how far the neck is stretched for it
     prick=0.0,                                                              # upright ears stay up when the face goes down (0 to 1)
@@ -171,6 +172,18 @@ class Four:
             b.tube('earR', [q + np.array([0.006, 0.004, 0]) * self.h for q in pts[:-1]] + [pts[-1]], [w * self.h * 0.6 for w in wide], part=inner, sides=3, both=True,
                    flat=((0.75, 0.35, 0.1), thick * 1.15), far=False)
 
+    def spots(self, b, middle, r, out=(0, 1, 0), long=(1, 0, 0), part='#17120f', bone='head'):
+        """Two small dark spots on the skin, such as eyes or nostrils: `middle` in tiles, `r` half their length, `out` the way out of the skin. From afar
+        nobody sees them."""
+        out, long = (np.array(v, float) / np.linalg.norm(v) for v in (out, long))
+        across = np.cross(out, long)
+        tips = [np.asarray(middle) + q * r * self.h for q in (long, across * 0.75, -long, -across * 0.75, out * 0.5)]
+        b.solid(bone, tips, [(4, 0, 1), (4, 1, 2), (4, 2, 3), (4, 3, 0)], part=part, both=True, far=False, smooth=True)
+
+    def eyes(self, b, along, y, off, r, part='#17120f'):
+        """Two dark eyes, as on_head() counts."""
+        self.spots(b, self.on_head(along, y, off), r, part=part)
+
     def rope(self, b, r, part=0, tuft=None, tuft_part=3, sides=4):
         """The tail. `r`: half thickness at the root and at the end; `tuft`: (length, half thickness) of the hair at its end."""
         pts = [self.at(q) for q in self.j['tail']]
@@ -283,7 +296,8 @@ class Four:
         p.move(y=0.012 * lean * self.h, z=-0.004 * self.h * (1 - abs(lean)))
         p.turn('root', over=1.4 * lean, down=0.3 * wave(t, 0, 2)).turn('chest', over=-1.2 * lean, down=-0.6 * wave(t, 0, 2))
         self.plant(p, {'footR': (0.03, 0), 'footL': (-0.05, 0), 'hoofL': (0.035, 0)})
-        self.carry(p, w['head'] + 2.0 * wave(t, 0.1), 1.5 * wave(t, 0.2, 2), right=5 * math.sin(math.tau * (t + 0.1)))
+        aside = bump(t, 0.60, 0.34)
+        self.carry(p, w['head'] + 2.0 * wave(t, 0.1) + 0.2 * w['gaze'] * aside, 1.5 * wave(t, 0.2, 2), right=5 * math.sin(math.tau * (t + 0.1)) + w['gaze'] * aside)
         self.idle(p, t)
 
     def do_alert(self, p, t):
