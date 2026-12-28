@@ -98,8 +98,9 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 
 23. **One gate, one way.** When the gate is opened the order is settled once for this time: who lies nearer to it and is bolder goes first, a mother and her young together, the donkey last. The others
     stay lying and chew until three before them are left to go. Sheep and goats go through two and two, cattle one by one, and each keeps behind the one before it. Outside they stand two and two beside the
-    way until the last has come up, and are home by the same gate before sunset. In the pen each has a bed of its own on clear ground, the bold near the gate, the young at the flank of their mothers that is
-    turned away from it: of 1,121 beds in two towns on four days none lay in another. Whoever is sold or grown up vanishes from its bed, and only while nobody looks, a minute later at the latest.
+    way until the last has come up, and are home by the same gate before sunset. On the road cattle go in two calm files, the second of each pair half a length behind the first, a calf at its mother's flank. In the
+    pen each has a bed of its own on clear ground, the bold near the gate, the donkeys deepest, because they go last, the young at the flank of their mothers that is turned away from the gate: of 1,121 beds in two
+    towns on four days none lay in another. Whoever is sold or grown up vanishes from its bed, and only while nobody looks, a minute later at the latest.
 24. **Dogs know their people and the wild.** A dog barks at a stranger who comes near its door, from behind the wall as well, and the card says at whom. It goes at the heel of
     its own people, and runs at a jackal that comes near; the barking spreads from yard to yard. It never catches it. In the first villages, where everybody knows everybody, it hardly barks
     at people.
@@ -120,8 +121,11 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     Where the land is bare or under water a herd is fed: its people lay out bundles of straw and reeds, and the beasts stand round them.
 32. **A herd at pasture moves with its food.** Between two mouthfuls a beast creeps on for a hand's breadth with its head down. Time goes slowly for a herd that feeds or lies, and faster while it walks,
     so that one sees what it does most of the day. Counted over a quarter of an hour in three towns, a cow now spends about a third of the time eating and a fifth lying down; before, it walked for half of it.
+    A step to the next mouthful does not matter much: a beast takes it only where there is room, and whoever finds a neighbour there eats on somewhere else. Who is shoved off the grass lifts its head.
+    Where it is fed the herdsman goes ahead with the first armfuls, so that they lie there when the herd comes. (That cattle follow the man with the fodder is what every keeper sees; no Egyptian source says it, so
+    it is a guess.) The first to come go on to the farthest heap, straight up to it. Whoever finds no free place and is not hungry lies down to chew instead of standing about.
 33. **A yard is a room.** Where the floor of a yard is, how high it lies and what stands on it is read off the very model from which its picture was made (`art/blender/floors.py`). A beast at home has a
-    place where its fodder lies and two to rest, clear of walls, jars and the others, and goes out by the gate. Goats, sheep, pigs and geese are loose in their yard, donkeys, cattle and the kinds of the desert
+    place where its fodder lies and two to rest, clear of walls, jars and the others, lies down in it exactly as it was measured, and goes out by the gate. Goats, sheep, pigs and geese are loose in their yard, donkeys, cattle and the kinds of the desert
     are tied: no source for a goat on a peg was found.
 34. **The river's edge is the painted one.** The living ask the same formula by which the water is drawn how deep it is at a point (`src/render/land/edge.ts`). So a hippo floats with its back
     just awash, a crocodile sinks without a ring, a duck does not swim on a bank, and nobody walks on the river.
@@ -133,10 +137,11 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 
 37. **How near is too near depends on the man as well.** Somebody at work, or who walks past, is let come nearer than one who comes straight on or runs; and a flock that sees people every day grows used to them.
     First it lifts its heads, then it walks away, the nearest first, and only then it flies, and comes down again not far off. Before, a flock fled from everybody who passed: ducks were in the air
-    three quarters of the day, now a fifth.
+    three quarters of the day, now a fifth. Whoever flees on foot keeps away from the one it flees from on its whole way, round a corner if need be, and past it only out of a dead end. When it stops to look back
+    and is followed, it goes on at once. A hedgehog does not run: it looks round more often than others, rolls up when one is about a metre away, and never gets used to people.
 38. **Beasts keep away from unrest**, not only from walls. A map of where people come and go decides where a wary kind settles, and it changes as the town does.
 39. **Bands of game walk in a loose file** behind an old female, the young beside their mothers, each at its own distance, and look back. Side by side they looked like a raft.
-40. **A falcon that drops puts up the doves and larks below it**, and leaves storks in peace.
+40. **A falcon that drops puts up the doves and larks below it**, however near they come down again, and leaves storks in peace.
 
 **How one gets to know them**
 
@@ -173,6 +178,10 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 - *Stop and go before the gate.* Cattle need a quarter of a tile to come to a stand and slid into the one before. Now each is told how fast it may go at most.
 - *High ground that is merely dry today.* In the last weeks before the flood a herd looked for another place up to fifteen times in ten seconds, because the coming river was already reckoned with at one place
   in the program and not at another. Now high ground is where neither this flood nor the next comes.
+- *A herdsman who comes behind his fed herd.* He pushed his way through the standing cattle, and at a narrow corner they waited nearly two minutes for the first heap.
+- *Every step to the next mouthful taken to its end.* A cow whose neighbour stood on its next bite trod to and fro beside it for up to a quarter of a minute.
+- *The shortest way for whoever flees.* It led a jackal past the very dog it ran from.
+- *A file that goes the way its first one faces.* At every step that one took aside the whole file swung like a gate. Now it follows the way that one has come.
 - *Geese sent to any open ground.* The open ground was the road.
 - *A flock of wild geese that feeds by day.* The sheets have it feeding at dusk, by night and in the early morning, and asleep at noon.
 - *Storks in the autumn in every town.* On their way south they come over Upper Egypt only; in spring one sees them everywhere.

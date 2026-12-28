@@ -6,7 +6,7 @@
 // out in the river it is. Nothing here touches PixiJS, so all of it can be tested.
 import { QC } from '../../core/constants';
 import { Feature, type MapState, Terrain } from '../../core/types';
-import { clamp, noise, packHalves, spread, step } from './numbers';
+import { clamp, noise, noiseField, packHalves, spread, step } from './numbers';
 
 /** Samples a tile. The fields are smooth, and the chip reads between the samples. */
 export const FORM_SCALE = 4;
@@ -56,16 +56,34 @@ function bankShare(map: MapState, i: number): number {
   return clamp(((map.elev[i] as number) / QC - BANK_FOOT) / (BANK_TOP - BANK_FOOT), 0, 1);
 }
 
-/** The natural unevenness laid over the generator's heights, in cubits, by the kind of ground. */
-function unevenness(x: number, y: number, sand: number, rock: number): number {
-  let h = noise(x / 3.1, y / 3.1, 11, 3) * 0.5;
+/** What is thrown for every sample at once: swells, the drift of the sand, the roughness of rock, thin and thick sand. */
+interface Roughness {
+  swell: Float32Array;
+  drift: Float32Array;
+  crag: Float32Array;
+  thick: Float32Array;
+}
+
+function roughnessOf(W: number, H: number): Roughness {
+  const s = FORM_SCALE;
+  return {
+    swell: noiseField(W, H, { wide: 1 / (3.1 * s), high: 1 / (3.1 * s), seed: 11, octaves: 3 }),
+    drift: noiseField(W, H, { wide: 1 / (5.5 * s), high: 1 / (3.6 * s), seed: 23, octaves: 2, east: 7 }),
+    crag: noiseField(W, H, { wide: 1 / (4.2 * s), high: 1 / (4.2 * s), seed: 37, octaves: 4, gain: 0.55 }),
+    thick: noiseField(W, H, { wide: 1 / (6.5 * s), high: 1 / (4.4 * s), seed: 43, octaves: 4, gain: 0.6 }),
+  };
+}
+
+/** The natural unevenness laid over the generator's heights at a sample, in cubits, by the kind of ground. */
+function unevenness(of: Roughness, i: number, x: number, y: number, sand: number, rock: number): number {
+  let h = (of.swell[i] as number) * 0.5;
   if (sand > 0.02) {
     // Low dunes: their crests lie across the north wind, steeper on the south side, away from it.
-    const drift = noise(x / 5.5 + 7, y / 3.6, 23, 2);
+    const drift = of.drift[i] as number;
     const wave = noise(x / 7 + drift * 0.6, y / 2.7 + drift * 0.9, 29, 2);
     h += sand * ((1 - Math.abs(wave) * 2) * 1.5 + drift * 0.8);
   }
-  if (rock > 0.02) h += rock * noise(x / 4.2, y / 4.2, 37, 4, 0.55) * 4.5;
+  if (rock > 0.02) h += rock * (of.crag[i] as number) * 4.5;
   return h;
 }
 
@@ -206,6 +224,7 @@ export function formOf(map: MapState): Form {
   const kinds = new Uint8Array(n * 4);
   const stone = new Uint8Array(n * 4);
   const byte = (v: number): number => Math.round(clamp(v, 0, 1) * 255);
+  const rough = roughnessOf(W, H);
   for (let y = 0, i = 0; y < H; y++) {
     for (let x = 0; x < W; x++, i++) {
       // Under the river the land beside it goes on, so that the shore belongs to what it is the shore of.
@@ -222,10 +241,10 @@ export function formOf(map: MapState): Form {
       kinds[o + 3] = byte(high);
       // The tiles' own heights are spread smoothly; the step up to the plateau is not.
       const step_ = stones > 0.03 ? ((cliff[i] as number) / land / Math.max(stones, 0.12)) * high : 0;
-      height[i] = (height[i] as number) + step_ + unevenness(tx, ty, dunes, high);
+      height[i] = (height[i] as number) + step_ + unevenness(rough, i, tx, ty, dunes, high);
       stone[o] = byte(lime[i] as number);
       stone[o + 1] = byte(granite[i] as number);
-      stone[o + 3] = byte(0.5 + 0.5 * noise(tx / 6.5, ty / 4.4, 43, 4, 0.6));
+      stone[o + 3] = byte(0.5 + 0.5 * (rough.thick[i] as number));
     }
   }
   const shadow = shade(height, W, H);

@@ -62,20 +62,34 @@ export interface Wants {
   readonly within?: (x: number, y: number) => boolean;
 }
 
+/** A point of a yard at which somebody might lie. */
+interface Try {
+  readonly x: number;
+  readonly y: number;
+  readonly n: number;
+  readonly value: number;
+  /** Tiles to the next door or workplace. */
+  readonly clear: number;
+  /** One bit for each way to turn: whether it has been measured, and whether there is room. Measuring takes time. */
+  measured: number;
+  room: number;
+}
+
 /** Places for a beast in a yard, all of which can be walked to from its gate. */
 export function bedsIn(yard: Yard, size: Size, seed: number, wants: Wants): Bed[] {
+  const tries = pointsOf(yard, seed, wants);
   // In a narrow yard people squeeze past.
   for (const far of OUT_OF_THE_WAY) {
-    const beds = found(yard, size, seed, wants, far);
+    const beds = found(yard, size, seed, wants, tries, far);
     if (beds.length > 0) return beds;
   }
   return [];
 }
 
-function found(yard: Yard, size: Size, seed: number, wants: Wants, far: number): Bed[] {
-  const { floor, x: left, y: top } = yard;
-  const { most, fed, gate, busy, others = [], within } = wants;
-  const tries: { value: number; x: number; y: number; n: number }[] = [];
+/** The points of its open floor, the likeliest first. */
+function pointsOf({ floor, x: left, y: top }: Yard, seed: number, { busy, within }: Wants): Try[] {
+  const tries: Try[] = [];
+  const least = OUT_OF_THE_WAY[OUT_OF_THE_WAY.length - 1];
   let n = 0;
   for (let gy = GRID / 2; gy < floor.h; gy += GRID) {
     for (let gx = GRID / 2; gx < floor.w; gx += GRID) {
@@ -83,22 +97,37 @@ function found(yard: Yard, size: Size, seed: number, wants: Wants, far: number):
       const x = gx + (scatter(seed, n, 1) - 0.5) * LOOSE;
       const y = gy + (scatter(seed, n, 2) - 0.5) * LOOSE;
       if (!floor.open(x, y) || (within && !within(x, y))) continue;
-      if (busy.some((p) => Math.hypot(p.x - left - x, p.y - top - y) < far)) continue;
-      tries.push({ value: scatter(seed, n) - HIDDEN * floor.hidden(x, y), x, y, n });
+      let clear = Number.POSITIVE_INFINITY;
+      for (const p of busy) clear = Math.min(clear, Math.hypot(p.x - left - x, p.y - top - y));
+      if (clear < least) continue;
+      const value = scatter(seed, n) - HIDDEN * floor.hidden(x, y);
+      tries.push({ x, y, n, value, clear, measured: 0, room: 0 });
     }
   }
-  tries.sort((a, b) => b.value - a.value);
+  return tries.sort((a, b) => b.value - a.value);
+}
+
+function found(
+  yard: Yard,
+  size: Size,
+  seed: number,
+  { most, fed, gate, others = [] }: Wants,
+  tries: readonly Try[],
+  far: number,
+): Bed[] {
+  const { floor, x: left, y: top } = yard;
   const beds: Bed[] = [];
   // A place where its fodder would not lie is taken only when there is no other.
   for (const withFood of fed ? [true, false] : [false]) {
-    for (const { x, y, n } of tries) {
+    for (const at of tries) {
       if (beds.length >= most) break;
-      const bed = turnedIn(yard, size, x, y, seed, n, withFood && beds.length === 0);
+      if (at.clear < far) continue;
+      const bed = turnedIn(yard, size, at, seed, withFood && beds.length === 0);
       if (!bed || beds.some((b) => meets(b, bed, size))) continue;
       const me = inBed(bed, size);
       if (others.some((o) => gapBetween(me, o) < BETWEEN)) continue;
       const from = beds[0] ?? gate;
-      if (from && !floor.joined(from.x - left, from.y - top, x, y)) continue;
+      if (from && !floor.joined(from.x - left, from.y - top, at.x, at.y)) continue;
       beds.push(bed);
     }
   }
@@ -109,17 +138,22 @@ function found(yard: Yard, size: Size, seed: number, wants: Wants, far: number):
 function turnedIn(
   { floor, x: left, y: top }: Yard,
   size: Size,
-  x: number,
-  y: number,
+  at: Try,
   seed: number,
-  n: number,
   fed: boolean,
 ): Bed | null {
+  const { x, y } = at;
   const length = size.length + 2 * ROUND_IT;
   const breadth = size.breadth + 2 * ROUND_IT;
+  const first = scatter(seed, at.n, 3);
   for (let k = 0; k < WAYS_TO_TURN; k++) {
-    const face = (scatter(seed, n, 3) + k / WAYS_TO_TURN) * Math.PI * 2;
-    if (!floor.holds(x, y, face, length, breadth)) continue;
+    const face = (first + k / WAYS_TO_TURN) * Math.PI * 2;
+    const bit = 1 << k;
+    if ((at.measured & bit) === 0) {
+      at.measured |= bit;
+      if (floor.holds(x, y, face, length, breadth)) at.room |= bit;
+    }
+    if ((at.room & bit) === 0) continue;
     const spot = { x: left + x, y: top + y, face };
     if (!fed) return { ...spot, food: null };
     const far = toTheBundle(size);

@@ -79,7 +79,9 @@ export class Floor {
     const s = Math.sin(heading);
     const along = Math.ceil(length * PER);
     const across = Math.max(1, Math.ceil(breadth * PER));
-    for (let i = 0; i <= along; i++) {
+    for (let k = 0; k <= along; k++) {
+      // From both ends inwards: that is where most places turn out too small.
+      const i = k & 1 ? along - (k >> 1) : k >> 1;
       const a = (i / along - 0.5) * length;
       for (let j = 0; j <= across; j++) {
         const b = (j / across - 0.5) * breadth;

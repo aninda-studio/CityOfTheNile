@@ -16,7 +16,7 @@ import { FORM_SCALE, formOf } from './form';
 import { handedOver, worthPainting } from './ground-store';
 import { FILE_HEIGHT, GROUNDS, groundConstants, joinHeight, LAYERS, PICTURE, plainLayer } from './grounds';
 import { BLOCK, LINE_REACH, LINE_SCALE, Line, Lines } from './lines';
-import { chance, noise, spread, toHalf } from './numbers';
+import { chance, noise, noiseField, spread, toHalf } from './numbers';
 import { chooseQuality, hopeless, middle, QUALITIES, qualityOn, stepsIn } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
@@ -87,6 +87,24 @@ describe('numbers', () => {
   it('makes noise that joins up where it is asked to repeat', () => {
     for (const y of [0.3, 2.7, 5.1])
       expect(noise(0.2, y, 9, 3, 0.5, 8)).toBeCloseTo(noise(8.2, y, 9, 3, 0.5, 8), 9);
+  });
+
+  it('fills a whole field with the same noise as one point after another', () => {
+    const [W, H] = [60, 44];
+    const most = (how: Parameters<typeof noiseField>[2]): number => {
+      const field = noiseField(W, H, how);
+      const { wide, high, seed, octaves, gain, east = 0 } = how;
+      let off = 0;
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const one = noise((x + 0.5) * wide + east, (y + 0.5) * high, seed, octaves, gain);
+          off = Math.max(off, Math.abs((field[y * W + x] as number) - one));
+        }
+      return off;
+    };
+    expect(most({ wide: 1 / 12, high: 1 / 12, seed: 11, octaves: 3 })).toBeLessThan(1e-6);
+    expect(most({ wide: 1 / 22, high: 1 / 14, seed: 23, octaves: 2, east: 7 })).toBeLessThan(1e-6);
+    expect(most({ wide: 1 / 26, high: 1 / 17, seed: 43, octaves: 4, gain: 0.6 })).toBeLessThan(1e-6);
   });
 
   it('spreads equal tiles into an even field, and a step into a slope', () => {

@@ -530,9 +530,9 @@ export class Town implements Ground {
     if (built || other) this.takeStock(state);
     else this.ways.refresh(false);
     this.sinceFound += seconds;
-    // Who lives in what the player has just built or torn down is known at once. All others follow at leisure, as
-    // they follow the wavering of the days every few seconds: one sort of company after another, and then all
-    // companies, a few at each look.
+    // What the player has just built or torn down has its companies at once. All others follow at leisure, as they
+    // follow the wavering of the days every few seconds: one sort of company after another. Who belongs to them is
+    // settled from the next look on, a few companies at each, the newest first.
     if (built) for (const sort of this.sorts) if (first || sort.ofBuildings) this.found(sort);
     if (!built && this.toFound > 0) this.found(this.sorts[--this.toFound]);
     if (built || this.sinceFound >= FOUNDS_EVERY) {
@@ -542,7 +542,7 @@ export class Town implements Ground {
       else if (built || this.toFound === 0) this.toFound = this.sorts.length;
       if (built || this.toMuster === 0) this.toMuster = first ? 0 : this.companies.length;
     }
-    for (let k = 0; k < MUSTERS && this.toMuster > 0; k++) {
+    for (let k = 0; k < MUSTERS && this.toMuster > 0 && !built; k++) {
       const company = this.companies[--this.toMuster];
       if (company && !company.closing) company.muster();
     }
@@ -627,7 +627,8 @@ export class Town implements Ground {
       if (this.opening) company.used = 0.3 + 0.5 * scatter(company.seed, 14);
       this.companyOf.set(key, company);
       this.companies.push(company);
-      company.muster();
+      // Else in its turn, for what is built costs enough at the look at which it is built.
+      if (this.opening) company.muster();
     }
     for (const company of this.companies) {
       if (company.sort !== sort || wanted.has(company.site) || company.closing) continue;
