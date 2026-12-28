@@ -116,7 +116,7 @@ function markOf(me: Being, g: Ground): TraceKind | null {
   const bare = ground === G.Sand || ground === G.Bare || ground === G.Road;
   // A walk on dry ground raises a little dust under heavy hooves only; a run raises it under all.
   if (bare && (me.speed > 0.4 || me.length > 0.3)) return 'dust';
-  return ground === G.Marsh ? 'print' : null;
+  return ground === G.Marsh || ground === G.Shelf ? 'print' : null;
 }
 
 /** Quarters of a tile, four by four. */

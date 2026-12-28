@@ -453,7 +453,8 @@ export class Crocodiles extends OfTheRiver {
         const spot = town.places.near('bank', x, y, dice, wish);
         if (!spot) break;
         const ground = town.land.groundAt(spot.x, spot.y);
-        const value = Math.hypot(spot.x - x, spot.y - y) + (ground === G.Sand ? 0 : 12);
+        const sand = ground === G.Shelf || ground === G.Sand;
+        const value = Math.hypot(spot.x - x, spot.y - y) + (sand ? 0 : 12);
         if (value >= least) continue;
         least = value;
         best = spot;

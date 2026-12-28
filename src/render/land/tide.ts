@@ -24,9 +24,41 @@ const PAUSE_MS = 220;
 /** The time in which a changed floor covers two thirds of the way to its new height. */
 const SINK_MS = 380;
 
-/** The river's level at the end of the day before `doy`. */
+/**
+ * What is left of the year's swell on some days after the flood: 4.2 of docs/research/life/nature-in-numbers.md, between
+ * the gauges of Aswan and Cairo.
+ */
+const LEFT: readonly (readonly [day: number, share: number])[] = [
+  [180, 0.355],
+  [210, 0.26],
+  [240, 0.185],
+  [270, 0.105],
+  [300, 0.05],
+  [330, 0.015],
+  [345, 0],
+];
+/** From the lowest water to the highest of a good year, in cubits. */
+const SWELL = 14;
+
+/**
+ * The level that the picture shows on a day when the rules have the river at `level`, in cubits. By the rules it is as low
+ * as it gets from the end of October on. In truth it falls until May, a little every day, and month by month more of its
+ * sand comes out. Nothing hangs on it: no field, no arm of the marsh and no canal lies so low.
+ */
+export function shownLevel(level: number, doy: number): number {
+  if (doy < K.fallStart) return level;
+  let share = LEFT[0]?.[1] ?? 0;
+  for (let k = 1; k < LEFT.length; k++) {
+    const [from, high] = LEFT[k - 1] as readonly [number, number];
+    const [to, low] = LEFT[k] as readonly [number, number];
+    if (doy > from) share = low + (high - low) * clamp((to - doy) / (to - from), 0, 1);
+  }
+  return Math.max(level, K.lowWater + SWELL * share);
+}
+
+/** The level shown at the end of the day before `doy`. */
 function levelBefore(peak: number, doy: number): number {
-  return doy <= 0 ? K.lowWater : riverLevel(peak, doy - 1);
+  return doy <= 0 ? K.lowWater : shownLevel(riverLevel(peak, doy - 1), doy - 1);
 }
 
 /** The day, in the middle of February, from which the river is clear again. */
@@ -65,7 +97,7 @@ export class RiverGauge {
   /** Brings the level up to date; true if what is shown has changed. */
   follow(s: GameState, dayFraction: number, timeMs: number, atOnce: boolean): boolean {
     const doy = dayOfYear(s.day);
-    const today = s.flood.level;
+    const today = shownLevel(s.flood.level, doy);
     const sameDay = s.day === this.day;
     const jumped = !sameDay && s.day !== this.day + 1;
     const dt = clamp(timeMs - this.lastMs, 0, 100);

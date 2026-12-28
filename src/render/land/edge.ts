@@ -42,17 +42,21 @@ function cloudAt(
 
 export class WaterEdge {
   private readonly shore: Float32Array;
+  private readonly flat: Float32Array;
   private readonly cloud = theCloud();
 
   constructor(private readonly map: MapState) {
-    this.shore = theForm(map).shore;
+    const { shore, flat } = theForm(map);
+    this.shore = shore;
+    this.flat = flat;
   }
 
   /** Tiles from the line of the bank out into the river, negative on land: scalloped as the picture shows it. */
   out(x: number, y: number): number {
     const mid = cloudAt(this.cloud, x, y, MIDDLING, 0);
     const small = cloudAt(this.cloud, x, y, SMALL, 3);
-    return this.smooth(x, y) + (mid - 0.5) * 0.42 + (small - 0.5) * 0.16;
+    const scallop = (mid - 0.5) * 0.42 + (small - 0.5) * 0.16;
+    return this.smooth(this.shore, x, y) + scallop * (1 - 0.86 * this.smooth(this.flat, x, y));
   }
 
   /** Water above the ground at a point in tiles when the river stands at `level` cubits; below 0 where it is dry. */
@@ -96,8 +100,8 @@ export class WaterEdge {
     return terrain[i] !== Terrain.Water && feature[i] !== Feature.Dike && feature[i] !== Feature.Canal;
   }
 
-  private smooth(x: number, y: number): number {
-    const { shore } = this;
+  /** A field of the land's form between its samples. */
+  private smooth(field: Float32Array, x: number, y: number): number {
     const W = this.map.w * FORM_SCALE;
     const H = this.map.h * FORM_SCALE;
     const u = clamp(x * FORM_SCALE - 0.5, 0, W - 1.001);
@@ -108,8 +112,8 @@ export class WaterEdge {
     const fy = v - j;
     const o = j * W + i;
     return (
-      (shore[o] * (1 - fx) + shore[o + 1] * fx) * (1 - fy) +
-      (shore[o + W] * (1 - fx) + shore[o + W + 1] * fx) * fy
+      (field[o] * (1 - fx) + field[o + 1] * fx) * (1 - fy) +
+      (field[o + W] * (1 - fx) + field[o + W + 1] * fx) * fy
     );
   }
 }

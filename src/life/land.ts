@@ -9,6 +9,7 @@ import { floodSills, riverLevel } from '../core/flood';
 import { Crop, CropStage, Feature, type GameState, type MapState, Terrain } from '../core/types';
 import { crosses, onDam } from '../render/land/crossing';
 import { WaterEdge } from '../render/land/edge';
+import { shownLevel } from '../render/land/tide';
 
 /** Where a tree stands in its tile. */
 export const TRUNK = { x: 0.5, y: 0.88 } as const;
@@ -36,6 +37,8 @@ export const G = {
   /** A canal without water. */
   Canal: 14,
   Trees: 15,
+  /** The bed of the river where the water has drawn back from it: damp sand. */
+  Shelf: 16,
 } as const;
 export type GroundId = (typeof G)[keyof typeof G];
 
@@ -52,8 +55,6 @@ export const TOO_DEEP = 0.17;
 const AHEAD = 45;
 /** Soil with less moisture than this is bare. */
 const GREEN = 18;
-/** Depth of the river at low water by the tiles from its bank: that of the painted bed in the middle of the tile. */
-const RIVER_DEPTH = [0, 0.09, 0.26, 0.43, 0.6] as const;
 const FAR = 60;
 /** Seconds between two looks at water and crops, which change day by day; what is built is seen at once. */
 const LOOK_EVERY = 0.45;
@@ -100,7 +101,7 @@ export class Land {
 
   /** Tiles that something stands on which the map does not know: the yards and walls of the town's fabric. */
   private shut: Uint8Array | null = null;
-  private seen = { rev: -1, water: -1, crop: -1, day: -1, level: -1, shut: this.shut };
+  private seen = { rev: -1, water: -1, crop: -1, day: -1, river: -1, shut: this.shut };
   private since = 0;
   private fresh: Tiles = tilesOf(0);
   /** The tile up to which the fresh ones are done, or -1 when nothing is to be done. */
@@ -109,9 +110,12 @@ export class Land {
   private level = 0;
   private later = 0;
   private peak = 0;
+  /** The river itself, which falls until May, long after the land is dry: today, and the most of the next days. */
+  private river = 0;
+  private laterRiver = 0;
   /** By how much the river will have fallen in some weeks, in tiles. */
   private falls = 0;
-  /** Where the painted water ends, and the level that the picture shows: it follows that of the day. */
+  /** Where the painted water ends, and the level that the picture shows at this moment: it follows that of the day. */
   private edge: WaterEdge | null = null;
   private shown = 0;
 
@@ -129,13 +133,14 @@ export class Land {
     this.since += seconds;
     const { seen } = this;
     const other = this.map !== map;
-    this.shown = other ? s.flood.level : this.shown + (s.flood.level - this.shown) * Math.min(1, seconds * 3);
+    const river = shownLevel(s.flood.level, dayOfYear(s.day));
+    this.shown = other ? river : this.shown + (river - this.shown) * Math.min(1, seconds * 3);
     const built = other || seen.rev !== map.rev;
     const atOnce = built || seen.shut !== this.shut;
     const days = Math.abs(s.day - seen.day);
-    // The river itself rises before any land goes under.
-    const rises = Math.abs(s.flood.level - seen.level) > 0.3;
-    const changed = rises || seen.water !== map.waterRev || seen.crop !== map.cropRev || days >= 12;
+    // The river itself rises before any land goes under, and falls when all of it is dry.
+    const moves = Math.abs(river - seen.river) > 0.3;
+    const changed = moves || seen.water !== map.waterRev || seen.crop !== map.cropRev || days >= 12;
     if (this.done < 0 || atOnce) {
       if (!atOnce && !(changed && this.since >= LOOK_EVERY)) return false;
       if (other) this.allot(map);
@@ -159,7 +164,7 @@ export class Land {
       water: map.waterRev,
       crop: map.cropRev,
       day: s.day,
-      level: s.flood.level,
+      river,
       shut: this.shut,
     };
     this.since = 0;
@@ -186,15 +191,16 @@ export class Land {
     this.findRiver(map);
   }
 
+  /** Of the river's tiles, how deep the water stands in the middle at its lowest; below 0 where the bed then lies dry. */
   private bed = new Float32Array(0);
 
   /** The river runs in the same bed as long as the map lasts, whatever is built and dug. */
   private findRiver(map: MapState): void {
+    const { edge } = this;
     spread(this.shore, map, (i) => map.terrain[i] === Terrain.Water);
-    // Inside the river the same measure, taken from the banks, gives the depth.
-    const fromBank = new Uint8Array(map.w * map.h);
-    spread(fromBank, map, (i) => map.terrain[i] !== Terrain.Water);
-    this.bed = Float32Array.from(fromBank, (far) => RIVER_DEPTH[Math.min(4, far)] ?? 0.6);
+    this.bed = Float32Array.from(this.shore, (far, i) =>
+      far > 0 || !edge ? 0 : edge.depth((i % map.w) + 0.5, Math.floor(i / map.w) + 0.5, K.lowWater),
+    );
   }
 
   /** The river now, in the days to come, and at its highest. */
@@ -204,7 +210,9 @@ export class Land {
     this.later = Math.max(this.level, highestAhead(s, doy));
     const { peak, nextPeak } = s.flood;
     this.peak = Math.max(this.level, doy >= K.fallEnd && nextPeak > 0 ? nextPeak : peak);
-    this.falls = Math.max(0, this.level - lowestAhead(s, doy)) * CUBIT;
+    this.river = shownLevel(this.level, doy);
+    this.laterRiver = Math.max(this.river, this.later);
+    this.falls = Math.max(0, this.river - lowestAhead(s, doy)) * CUBIT;
   }
 
   /** What each tile is, and its water. */
@@ -212,7 +220,8 @@ export class Land {
     const { ground, depth, soon, safe } = this.fresh;
     const { level, later, peak, ground: was, soon: wasSoon, turning } = this;
     const sills = floodSills(map);
-    const swell = Math.max(0, level - K.lowWater) * CUBIT;
+    const swell = (this.river - K.lowWater) * CUBIT;
+    const laterSwell = (this.laterRiver - K.lowWater) * CUBIT;
     for (let i = from; i < to; i++) {
       const terrain = map.terrain[i];
       const sill = sills[i];
@@ -222,8 +231,8 @@ export class Land {
       const floor = canal && !dam ? map.elev[i] - K.canalBed * QC : map.elev[i];
       const under = map.water[i] === 1 && !(dam && level * QC <= floor);
       if (terrain === Terrain.Water) {
-        depth[i] = this.bed[i] + swell;
-        soon[i] = this.bed[i] + Math.max(0, later - K.lowWater) * CUBIT;
+        depth[i] = Math.max(0, this.bed[i] + swell);
+        soon[i] = Math.max(0, this.bed[i] + laterSwell);
       } else {
         depth[i] = under ? Math.max(0.01, (level * QC - floor) / QC) * CUBIT : 0;
         soon[i] = Math.max(depth[i], sill < later * QC ? Math.max(0, (later * QC - floor) / QC) * CUBIT : 0);
@@ -250,6 +259,7 @@ export class Land {
       if (stage === CropStage.Ripe) return G.Ripe;
       if (stage === CropStage.Stubble) return G.Stubble;
     }
+    if (map.terrain[i] === Terrain.Water) return G.Shelf;
     if (map.terrain[i] === Terrain.Marsh) return G.Marsh;
     if (map.terrain[i] === Terrain.Rock) return G.Rock;
     if (map.terrain[i] === Terrain.Sand) return G.Sand;
@@ -323,10 +333,12 @@ export class Land {
   }
 }
 
-/** How the river will stand on a day of this year, or of the next. */
+/** How the river will stand on a day of this year, or of the next, as the picture shows it. */
 function levelOn(s: GameState, day: number): number {
   const { peak, nextPeak } = s.flood;
-  return day < K.daysPerYear ? riverLevel(peak, day) : riverLevel(nextPeak || peak, day - K.daysPerYear);
+  const next = day >= K.daysPerYear;
+  const doy = next ? day - K.daysPerYear : day;
+  return shownLevel(riverLevel(next ? nextPeak || peak : peak, doy), doy);
 }
 
 /** The highest that it will stand within the next days. */

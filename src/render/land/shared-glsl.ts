@@ -32,9 +32,11 @@ vec3 toSeen(vec3 light) { return sqrt(max(light, 0.)); }
 float writeHeight(float z) { return .5 + .5 * sign(z) * sqrt(min(abs(z) / .4, 1.)); }
 float readHeight(float v) { float s = v * 2. - 1.; return .4 * s * abs(s); }
 
-// How far a point lies out in the river, given the smooth distance: the bank is scalloped, never a clean curve.
-float shoreAt(float smooth_, vec4 middling, vec4 small) {
-  return smooth_ + (middling.r - .5) * .42 + (small.a - .5) * .16;
+// How far a point lies out in the river, given the form of the land there: the bank is scalloped, never a clean curve.
+// On a flat shelf of sand the same scallops would tear the water's edge to pieces.
+float shoreAt(vec4 form, vec4 middling, vec4 small) {
+  float scallop = (middling.r - .5) * .42 + (small.a - .5) * .16;
+  return form.a + scallop * (1. - .86 * clamp(-form.r, 0., 1.));
 }
 `;
 

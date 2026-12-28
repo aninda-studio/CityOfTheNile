@@ -8,6 +8,7 @@ import { QC } from '../../core/constants';
 import { Feature, type MapState, Terrain } from '../../core/types';
 import { borderDistance, cliffAt, dryBeds, roundedLeast } from './desert';
 import { clamp, noiseField, packHalves, spread, step } from './numbers';
+import { layBed } from './river';
 
 /** Samples a tile. The fields are smooth, and the chip reads between the samples. */
 export const FORM_SCALE = 4;
@@ -44,13 +45,19 @@ export interface Form {
   kinds: Uint8Array;
   /**
    * Limestone and granite deposits, the shade thrown by high ground, and where the sand lies thick: over the gravel of
-   * the desert, and on the black land beside it where the west wind has blown it over the edge.
+   * the desert, and on the black land beside it where the west wind has blown it over the edge. Within two tiles of the
+   * river the last says how gently its bank falls: 0 on the outer side of a bend, 1 on the inner.
    */
   stone: Uint8Array;
-  /** Half-precision: height in cubits, slope east and south (tiles up per tile), distance out into the river. */
+  /**
+   * Half-precision: height in cubits, slope east and south (tiles up per tile), distance out into the river. That grows slowly
+   * over a flat shelf of sand and fast where the channel is cut (river.ts). In the river the slope only points to its bank, and
+   * the height says how flat the shore is: 0 where it is steep, -1 on a shelf.
+   */
   relief: Uint16Array;
-  /** The same distance again, in tiles, for whoever asks without the chip (edge.ts). */
+  /** The same distance again, in tiles, and how flat the shore is, for whoever asks without the chip (edge.ts). */
   shore: Float32Array;
+  flat: Float32Array;
 }
 
 /** One value for every tile. */
@@ -364,6 +371,8 @@ export function formOf(map: MapState): Form {
   }
   const shadow = shade(height, W, H);
   const out = shoreDistance(river, W, H);
+  const ashore = out.slice();
+  const { gentle, flat } = layBed(map, river, out, s);
   const relief = new Float32Array(n * 4);
   for (let y = 0, i = 0; y < H; y++) {
     for (let x = 0; x < W; x++, i++) {
@@ -373,15 +382,24 @@ export function formOf(map: MapState): Form {
       const south = height[y < H - 1 ? i + W : i] as number;
       const o = i * 4;
       stone[o + 2] = byte(shadow[i] as number);
+      if ((ashore[i] as number) > -2) stone[o + 3] = byte(gentle[i] as number);
       relief[o] = height[i] as number;
       relief[o + 1] = ((east - west) / 2) * s * CUBIT;
       relief[o + 2] = ((south - north) / 2) * s * CUBIT;
       relief[o + 3] = out[i] as number;
+      if ((ashore[i] as number) < -1) continue;
+      relief[o] = -(flat[i] as number);
+      const k = step(-0.3, -0.05, ashore[i] as number);
+      const bx = (ashore[x > 0 ? i - 1 : i] as number) - (ashore[x < W - 1 ? i + 1 : i] as number);
+      const by = (ashore[y > 0 ? i - W : i] as number) - (ashore[y < H - 1 ? i + W : i] as number);
+      const half = 0.5 / (Math.sqrt(bx * bx + by * by) || 1);
+      relief[o + 1] = (relief[o + 1] as number) * (1 - k) + bx * half * k;
+      relief[o + 2] = (relief[o + 2] as number) * (1 - k) + by * half * k;
     }
   }
   const halves = new Uint16Array(n * 4);
   packHalves(relief, halves);
-  return { w: W, h: H, kinds, stone, relief: halves, shore: out };
+  return { w: W, h: H, kinds, stone, relief: halves, shore: out, flat };
 }
 
 /** The form of a map, worked out once for the picture and for those who live in it. */

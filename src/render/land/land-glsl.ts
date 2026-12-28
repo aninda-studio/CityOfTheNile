@@ -319,7 +319,7 @@ void main() {
   vec4 stone = texture(uStone, loose);
   vec4 form = texture(uRelief, at);
   vec4 soil = texture(uSoil, loose);
-  float shore = shoreAt(form.a, mid, small);
+  float shore = shoreAt(form, mid, small);
 
   // Moisture strays as the floor does over which the flood spreads (water-glsl.ts), so that the wet ground ends beside
   // the water's edge and not across it; and what lies a little higher dries first.
@@ -586,6 +586,9 @@ void main() {
 
   // ---- the bank of the river and its bed
   if (shore > -.34) {
+    // On the outer side of a bend the river cuts, and its bank stands steep and dark. On the inner it lays down pale sand.
+    float gentle = stone.a;
+    float shelf = smoothstep(.12, .58, gentle);
     float edge = shore + (small.r - .5) * .10;
     float face = smoothstep(-.16, -.05, edge);
     vec2 up = normalize(form.gb + vec2(1e-5));
@@ -595,20 +598,38 @@ void main() {
     float slid = smoothstep(.40, .60, mid.a + (crumb.r - .5) * .9);
     float steps = fract(edge * 9. + (mid.r - .5) * 3. + (small.g - .5) * 1.3);
     float halt = smoothstep(.0, .35, steps) * (1. - smoothstep(.75, 1., steps));
-    vec3 mudTint = mix(vec3(1.22, 1.10, .96), vec3(.74, .70, .66), smoothstep(-.02, .30, edge));
+    vec2 laid = vec2(0.);  // the shapes of the sand
+    vec3 mudTint = mix(vec3(1.22, 1.10, .96), vec3(.74, .70, .66), smoothstep(-.02, .30, edge)) * (1. + .5 * shelf);
     if (face > .01) {
       over(look(MUD, p * vec2(1.3)), MUD, face, mudTint * (.88 + .20 * mix(halt, .55, slid)));
-      float clods = slid * smoothstep(-.10, .0, edge) * (1. - smoothstep(.12, .24, edge));
+      float clods = slid * smoothstep(-.10, .0, edge) * (1. - smoothstep(.12, .24, edge)) * (1. - shelf);
       if (clods > .02) over(look(SOWN, p * 1.15), SOWN, clods * .9, vec3(1.02, .90, .78) * mix(1.12, .80, smoothstep(-.05, .2, edge)));
-      // Farther out the river lays down pale sand.
-      float bar = smoothstep(.35, 1.9, shore + (mid.r - .5) * 2.2);
-      if (bar > .01) lay(look(SAND, p), SAND, bar, vec3(.62, .61, .57), .5);
+      float bar = smoothstep(mix(.35, -.03, shelf), mix(1.9, .13, shelf), shore + (mid.r - .5) * mix(2.2, .12, shelf) + (small.a - .5) * .10 * shelf);
+      if (bar > .01) {
+        // Fine and whitish grey where it lies bare; what never comes out of the water is darker.
+        float bare = shelf * (1. - smoothstep(.30, .75, shore));
+        // It lies in long low ridges along the bank, dry and pale on top, damp in between: noise drawn out along the stream.
+        vec4 streak = vec4(0.);
+        if (bare > .01) for (int i = -2; i <= 2; i++) streak += texture(uCloud, (p + vec2(-up.y, up.x) * float(i) * .47) * .23 + .07) * .2;
+        float ridge = smoothstep(.40, .60, streak.r + (small.a - .5) * .08);
+        vec3 pale = mix(vec3(.52, .55, .60), vec3(.72, .77, .87), ridge);
+        lay(wide(SAND, p, mid.a), SAND, bar, mix(vec3(.60, .59, .55), pale, bare), .5);
+        // In the hollows under the bank the water stood longest. It has left a skin of silt, which dries and splits.
+        float skin = bare * smoothstep(.03, .09, .5 - streak.r + (small.r - .5) * .1) * (1. - smoothstep(.15, .23, shore));
+        if (skin > .02) lay(cracked(p, small.r), DRY, skin * .85, vec3(1.22, 1.20, 1.16), .3);
+        // And here and there each halt of the falling water has left a line of chaff.
+        float line = 1. - smoothstep(.002, .010, abs(streak.a - .5));
+        col *= mix(vec3(1.), vec3(.66, .59, .50), line * bare * smoothstep(.45, .65, mid.r + (crumb.r - .5) * .6) * (1. - smoothstep(.24, .29, shore)));
+        laid = (streak.gb - .5) * 1.4 * bare;
+      }
       float steep = face * (1. - smoothstep(.26, .46, edge));
-      slope = mix(slope * (1. - face), up * .86 + (crumb.gb - .5) * mix(.5, 1.5, slid), steep);
-      hgt = mix(hgt, 0., face);
+      vec2 cut_ = up * .86 + (crumb.gb - .5) * mix(.5, 1.5, slid);
+      laid += up * .06 + (crumb.gb - .5) * .16;
+      slope = mix(slope * (1. - face), mix(cut_, laid, shelf), steep);
+      hgt = mix(hgt, hgt * .5 * shelf, face);
     }
     // A lit lip where the bank breaks off.
-    col *= 1. + .16 * smoothstep(-.30, -.16, edge) * (1. - smoothstep(-.14, -.06, edge));
+    col *= 1. + .16 * smoothstep(-.30, -.16, edge) * (1. - smoothstep(-.14, -.06, edge)) * (1. - shelf);
   }
 
   // ---- light

@@ -62,7 +62,7 @@ void main() {
   vec4 small = texture(uCloud, p * .3230 + .67);
   vec2 inMap = clamp(p, vec2(0.), uMap);
   vec4 form = texture(uRelief, inMap / uMap);
-  float shore = shoreAt(form.a, mid, small);
+  float shore = shoreAt(form, mid, small);
 
   // The floor of the land slopes evenly from the middle of one tile to that of the next.
   vec4 floor_ = texture(uFloor, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap);
