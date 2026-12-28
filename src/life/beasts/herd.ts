@@ -98,6 +98,8 @@ type Stage = 'pen' | 'graze' | 'water' | 'rest' | 'high';
 /** Tiles from where it is in which it looks for grass, first near by; how far apart it grazes; and what is so near that no file is formed. */
 const RANGE = [7, 12] as const;
 const SCATTER = 2.6;
+/** Whoever is so near to the middle of its ground has come to it; tiles. */
+const THERE = SCATTER + 1;
 const NEAR = 4;
 /** Out of so many places it takes the one with most to eat, a way of so many tiles being worth as much as all of that. */
 const DRAWS = 6;
@@ -178,6 +180,8 @@ const CLEAR_OF_THE_GATE = 3.2;
 /** So far from the gate the last ones wait until all are out, and so much is between the rows of those who wait; tiles. */
 const GATHERS = 1.5;
 const BETWEEN_ROWS = 0.17;
+/** Of two that go side by side one is so much farther on, so that both have room to turn; tiles. */
+const STAGGERED = 0.3;
 /** So far from the middle of its mother one of the young waits for her when it has come out first. */
 const BESIDE_HER = 0.25;
 
@@ -222,7 +226,7 @@ export class Herd extends Company {
     for (const m of this.members) {
       if (m.leaving || !GROWN.includes(m.role as Grown)) continue;
       grown++;
-      if (m.distanceTo(place.x, place.y) < SCATTER + 1) there++;
+      if (m.distanceTo(place.x, place.y) < THERE) there++;
     }
     return grown > 0 && there * 2 > grown;
   }
@@ -473,7 +477,9 @@ export class Herd extends Company {
     }
     this.open = same();
     yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
-    yield* this.drive(me, same);
+    // Where they are fed he does not wait for the last: those who are there stand about hungry, and the others come
+    // for the fodder.
+    yield* this.drive(me, () => same() && !(this.fed && this.settled && this.inPen() === 0));
     if (!same()) return;
     yield* this.laysFodder(me, same);
     if (!same()) return;
@@ -808,11 +814,12 @@ export class Herd extends Company {
         if (!same()) return;
       } else yield waitFor(() => !same() || mother.gone || setsOut(mother), 40, calm(me), 'mother');
       const side = me.seed % 2 === 0 ? 0.2 : -0.2;
-      // At her side on the road, at her tail where there is room for one only; and where she stands it stands.
+      // At her flank on the road, at her tail where there is room for one only; and where she stands it stands. Beside
+      // her shoulder it would stand in her way at every bend to that side.
       while (!there() && !mother.leaving && !mother.gone) {
         const narrow = Math.abs(this.through(mother)) < 0.8;
         yield follow(mother, narrow ? 1 : me.dice.between(2, 5), stage, {
-          behind: narrow ? (mother.length + me.length) / 2 + 0.03 : 0.06,
+          behind: narrow ? (mother.length + me.length) / 2 + 0.03 : mother.length * 0.45,
           side: narrow ? 0 : side,
           until: there,
         });
@@ -844,7 +851,7 @@ export class Herd extends Company {
         return first && first !== me ? { whom: first, behind, side } : null;
       });
     } else {
-      // Two and two: the second beside the first, each other behind the one two places before it.
+      // Two and two: the second half a length behind the first at its side, each other behind the one two places before it.
       yield* this.inOrder(me, place, there, () => {
         const file = this.order();
         const k = file.indexOf(me);
@@ -852,7 +859,7 @@ export class Herd extends Company {
         if (k <= 0 || !first) return null;
         const right =
           (me.x - first.x) * -Math.sin(first.heading) + (me.y - first.y) * Math.cos(first.heading) > 0;
-        if (k === 1) return { whom: first, behind: 0.1, side: right ? 0.3 : -0.3 };
+        if (k === 1) return { whom: first, behind: STAGGERED, side: right ? 0.3 : -0.3 };
         return { whom: file[k - 2] as Being, behind: 0.62, side: 0 };
       });
     }
@@ -949,7 +956,7 @@ export class Herd extends Company {
     const k = grown.indexOf(mother ?? me);
     const behind = Math.max(0, grown.length - 1 - k) >> 1;
     const row = Math.max(0, ...grown.map((m) => m.length)) + BETWEEN_ROWS;
-    const far = GATHERS + behind * row + (k % 2 === 0 ? 0.1 : 0);
+    const far = GATHERS + behind * row + (k % 2 === 0 ? STAGGERED : 0);
     for (let t = 0; t < 8; t++) {
       const at = far + t * 0.25 + dice.between(-0.08, 0.08);
       const [from, to] = [this.further(at - 0.15), this.further(at + 0.15)];
@@ -1050,10 +1057,18 @@ export class Herd extends Company {
       ...[...beds].map(([m, bed]) => ({ ...bed, heading: bed.face, length: m.length, breadth: m.breadth })),
       ...all.map((bed) => ({ ...bed, heading: bed.face, length, breadth })),
     ];
-    for (const m of without) if (m.role === 'donkey') beds.set(m, this.newBed(b, m, lying(), dice));
-    for (const _ of grown) all.push(this.newBed(b, { length, breadth }, lying(), dice));
     const gate = this.gate();
     const far = (bed: Bed): number => Math.hypot(bed.x - gate.x, bed.y - gate.y);
+    // The donkeys go last, and so they lie deep in the pen: before the gate the whole herd would have to go by them.
+    for (const m of without) {
+      if (m.role !== 'donkey') continue;
+      const draws = Array.from({ length: DRAWS }, () => this.newBed(b, m, lying(), dice));
+      beds.set(
+        m,
+        draws.reduce((p, q) => (far(q) > far(p) ? q : p)),
+      );
+    }
+    for (const _ of grown) all.push(this.newBed(b, { length, breadth }, lying(), dice));
     all.sort((p, q) => far(p) - far(q));
     grown.sort((p, q) => q.temper.bold - p.temper.bold || p.who - q.who);
     for (const [k, m] of grown.entries()) beds.set(m, all[k] as Bed);
@@ -1136,6 +1151,11 @@ export class Herd extends Company {
     const { dice } = me;
     const until = (): boolean => !same();
     const night = (): boolean => !this.clock.between(4.5, 20.5);
+    // On into the ground: whoever stopped at its rim would stand in the way of those who come behind.
+    if (me.claimX < 0) {
+      const spot = this.asideFrom(me, place, SCATTER * 0.8);
+      if (spot) yield go(spot, this.stage, { near: 0.2 });
+    }
     while (same()) {
       const at = night() ? null : this.besideAHeap(me);
       if (at) {
@@ -1144,7 +1164,7 @@ export class Herd extends Company {
         if (me.distanceTo(at.x, at.y) > 0.07) continue;
         // In a throng one is pushed off a heap, and looks for another.
         const pushed = (): boolean => me.distanceTo(at.x, at.y) > 0.12;
-        yield stay('feed', dice.between(20, 50), 'feed', {
+        yield stay('feed', dice.between(30, 65), 'feed', {
           face: at.face,
           until: () => !same() || pushed(),
         });
@@ -1346,11 +1366,18 @@ export class Herd extends Company {
     return this.members.filter((m) => this.isBeast(m) && !m.door && !m.hidden).length;
   }
 
+  /** How many are still on their way: to the gate and through it, or to the ground where they are to be. */
   private onTheWay(): number {
-    const { stage } = this;
-    return this.turn === 0
-      ? 0
-      : this.count((m) => this.isBeast(m) && m.step?.do !== 'stay' && m.step?.why === stage);
+    const { stage, place } = this;
+    if (this.turn === 0 || !place) return 0;
+    return this.count(
+      (m) =>
+        this.isBeast(m) &&
+        m.step?.do !== 'stay' &&
+        m.step?.why === stage &&
+        // Whoever goes about on its ground from bite to bite has long been there.
+        (stage === 'pen' || m.door !== null || m.distanceTo(place.x, place.y) > THERE),
+    );
   }
 
   private inPen(): number {

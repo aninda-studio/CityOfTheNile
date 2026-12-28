@@ -151,6 +151,9 @@ export class Being {
   /** How often it has been set down elsewhere at once, because the ground where it stood was built anew. */
   moved = 0;
   trodden = -1;
+  /** The end of a rope that it drags behind itself: where it has come from, for those who follow it. */
+  ropeX = Number.NaN;
+  ropeY = Number.NaN;
   /** Ground covered since it last left a mark, and the seconds since its needs and fears were last looked at. */
   since = 0;
   sinceLook = 0;

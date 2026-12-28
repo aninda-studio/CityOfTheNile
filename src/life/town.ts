@@ -43,6 +43,7 @@ import {
   atHomeOnWater,
   floats,
   type Ground,
+  goesTowards,
   LYING,
   onTheSpot,
   onWater,
@@ -84,6 +85,9 @@ const RISE = 0.78;
 const WET_SOON = 0.1;
 /** Whoever has farther than this to go is on the way to somewhere else; a nearer goal is the next bite, in tiles. */
 const ELSEWHERE = 1;
+/** Whoever follows another goes in step with it within so many tiles of its place, and looks so far on along the way. */
+const IN_STEP = 1.2;
+const LOOKS_ON = 0.2;
 /** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
 const outside = (me: Being): number => 0.12 + me.length * 0.5;
 /** Whoever frightens the shy at least so much counts among the people who go about: men, boats and dogs. */
@@ -1168,6 +1172,7 @@ export class Town implements Ground {
     const dy = y - me.y;
     const d = Math.hypot(dx, dy);
     if (d > 0.001) me.heading = Math.atan2(dy, dx);
+    me.speed = want;
     if (d <= want * dt) {
       me.x = x;
       me.y = y;
@@ -1245,7 +1250,7 @@ export class Town implements Ground {
     }
     if (!this.onItsFeet(me, dt, seen)) return false;
     const { towards } = step;
-    const way = towards ? Math.atan2(towards.y - whom.y, towards.x - whom.x) : whom.heading;
+    const way = towards ? Math.atan2(towards.y - whom.y, towards.x - whom.x) : goesTowards(whom);
     const c = Math.cos(way);
     const s = Math.sin(way);
     const { walker } = me.kind;
@@ -1254,14 +1259,17 @@ export class Town implements Ground {
     // Where there is a wall at the side of the one before, it keeps in its track.
     if (!this.ways.open(walker, tx, ty)) [tx, ty] = [whom.x, whom.y];
     const d = me.distanceTo(tx, ty);
-    if (whom.hidden || (d < 0.3 && whom.speed < 0.03) || d < 0.06) {
+    const goesOn = whom.speed >= 0.03;
+    // In step with the one before: quicker the farther it has fallen behind, slower when it has come before its place.
+    const inStep = goesOn && d < IN_STEP;
+    const late = inStep ? (tx - me.x) * c + (ty - me.y) * s : Math.max(0, d - 0.08);
+    const most = d < 3 ? step.most : Number.POSITIVE_INFINITY;
+    const want = Math.min(wantedSpeed(me, 3, 0), most, whom.speed + late * 0.5);
+    if (whom.hidden || (!goesOn && d < 0.3) || want < 0.01) {
       if (seen) this.idle(me, dt);
       else me.speed = 0;
       return false;
     }
-    // In step with the one before, quicker the farther it has fallen behind.
-    const most = d < 3 ? step.most : Number.POSITIVE_INFINITY;
-    const want = Math.min(wantedSpeed(me, 3, 0), most, whom.speed + Math.max(0, d - 0.08) * 0.5);
     if (me.door) {
       if (me.hidden && !this.stepOut(me, seen)) return false;
       const { x, y } = me.door;
@@ -1293,7 +1301,10 @@ export class Town implements Ground {
     const { route } = me;
     if (d < 8 && this.ways.after(walker, me.x, me.y, tx, ty)) {
       if (route.state !== 'none') this.ways.drop(route);
-      this.to(me, tx, ty, want, false, dt, seen, false);
+      // It looks where they are going, not at the spot beside its own feet: that one would turn it this way and that.
+      const ahead = inStep ? LOOKS_ON + me.length * 0.6 : 0;
+      const on = ahead > 0 && this.ways.open(walker, tx + c * ahead, ty + s * ahead) ? ahead : 0;
+      this.to(me, tx + c * on, ty + s * on, want, false, dt, seen, false);
       return false;
     }
     // Asked for once more when the one before is elsewhere by now, or when the end of it is reached.

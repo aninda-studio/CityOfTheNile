@@ -36,6 +36,8 @@ const PATIENCE = 2.2;
  * length and `room` tiles more, however long that takes it, but no longer than `seconds`.
  */
 const ROUND = { seconds: 7, angle: 1.25, room: 0.22, tries: 2, aside: 0.08, steps: 1.3 };
+/** So much longer than somebody itself is the rope that tells which way it goes; tiles. */
+const ROPE = 0.15;
 /** Seconds between two looks at who is in the way. */
 const LOOK_AHEAD = 0.05;
 
@@ -121,6 +123,28 @@ export function walkTowards(
   step(me, dt, g, free);
   noteStuck(me, want, dt, g);
   return left;
+}
+
+/**
+ * Which way somebody is going, for those who follow. It is told by the way they have come, as by the rope of a
+ * sledge: by the way they face the whole file would swing with every step that its first one takes aside.
+ */
+export function goesTowards(me: Being): number {
+  const rope = ROPE + me.length;
+  const dx = me.x - me.ropeX;
+  const dy = me.y - me.ropeY;
+  const far = Math.hypot(dx, dy);
+  // Nobody has followed it before, or not for a while.
+  if (!(far > 0.02 && far < rope * 3)) {
+    me.ropeX = me.x - Math.cos(me.heading) * rope;
+    me.ropeY = me.y - Math.sin(me.heading) * rope;
+    return me.heading;
+  }
+  if (far > rope) {
+    me.ropeX = me.x - (dx / far) * rope;
+    me.ropeY = me.y - (dy / far) * rope;
+  }
+  return Math.atan2(dy, dx);
 }
 
 /** Comes to a stand, and turns to face a way if there is one. */
@@ -349,6 +373,7 @@ function lookAhead(me: Being, towards: number, want: number, left: number, g: Gr
   const halfWide = me.breadth / 2;
   const look = 0.3 + halfLong + want * 1.6;
   const n = g.crowd.around(me.x + hx * look * 0.5, me.y + hy * look * 0.5, look * 0.5 + 0.35, NEAR, 24);
+  const whom = me.step?.do === 'follow' ? me.step.whom : null;
   let push = 0;
   let heed = Number.POSITIVE_INFINITY;
   for (let k = 0; k < n; k++) {
@@ -373,7 +398,8 @@ function lookAhead(me: Being, towards: number, want: number, left: number, g: Gr
     // Whoever stands in another already may walk out of it.
     const inside = between < -0.6 * (halfLong + itsLong);
     if (between < 0.05 && !inside && beside < need * 0.8) heed = Math.min(heed, Math.max(0, itsSpeed * 0.9));
-    if (closing <= 0.02) continue;
+    // Whom it follows it does not overtake.
+    if (closing <= 0.02 || other === whom) continue;
     if (between / closing > 2.4) continue;
     const yields = other.room / (other.room + me.room);
     const way = beside < 0.03 ? 1 : side > 0 ? -1 : 1;
