@@ -424,6 +424,45 @@ describe('whoever flees', () => {
       expect(till(runs, 10), 'the second time').toBeLessThan(1.5);
     }
   });
+
+  it('forgets where it was running when somebody stands in its way, and does not turn back to it afterwards', () => {
+    const w = strangers('m5', 'gazelle', 'man', 'hound');
+    const [gazelle, man, hound] = w.them as [Being, Being, Being];
+    const dice = new Dice(17);
+    const goal = (): { x: number; y: number } | null =>
+      gazelle.step?.do === 'go' ? { x: gazelle.step.x, y: gazelle.step.y } : null;
+    let twice = 0;
+    for (let k = 0; k < 12; k++) {
+      const at = openGround(w, gazelle, dice, 7);
+      putAt(gazelle, at.x, at.y);
+      putAt(hound, 1, 1);
+      w.tell(gazelle);
+      Object.assign(gazelle, { calmIn: 0, alarm: Alarm.None });
+      const a = dice.roll() * Math.PI * 2;
+      // So near that it runs, and does not only step aside.
+      putAt(man, at.x + Math.cos(a) * 0.5, at.y + Math.sin(a) * 0.5);
+      w.tell(man, stay('stand', 60, 'wait'));
+      w.pass(0.8);
+      const first = goal();
+      if (!first || gazelle.distanceTo(first.x, first.y) < 1.5) continue;
+      // Between it and the place to which it runs.
+      const ahead = Math.atan2(first.y - gazelle.y, first.x - gazelle.x);
+      putAt(hound, gazelle.x + Math.cos(ahead) * 1.1, gazelle.y + Math.sin(ahead) * 1.1);
+      Object.assign(gazelle, { calmIn: 0, alarm: Alarm.None });
+      w.pass(1);
+      const second = goal();
+      if (!second || Math.hypot(second.x - first.x, second.y - first.y) < 0.5) continue;
+      twice++;
+      let turnsBack = false;
+      w.pass(15, () => {
+        const to = goal();
+        turnsBack ||= !!to && Math.hypot(to.x - first.x, to.y - first.y) < 0.01;
+      });
+      expect(turnsBack, `${at.x.toFixed(1)},${at.y.toFixed(1)}`).toBe(false);
+      expect(gazelle.rows.length).toBeLessThan(4);
+    }
+    expect(twice).toBeGreaterThan(6);
+  });
 });
 
 describe('whoever follows one on the other bank', () => {

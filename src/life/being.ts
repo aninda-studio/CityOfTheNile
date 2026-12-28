@@ -29,6 +29,8 @@ export interface Temper {
 export interface Going {
   row: Row;
   step: Step | null;
+  /** The answer to a fright: a new one takes its place. */
+  fright?: boolean;
 }
 
 /** How the body of a bird on the wing is called: `ibis-wing`. */

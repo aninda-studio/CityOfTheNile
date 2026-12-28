@@ -139,6 +139,8 @@ A shown day takes about three minutes, and each company is at another hour of it
 - A flock that was put up is not put up again at once, and one that was driven off twice leaves the ground.
 - **Which way it flees** (`town.awayFrom`): straight on, at most at a right angle to whoever comes; where walls stand there, round their corner (`ways.out`), keeping off that one and off everybody else it fears on every step of
   the way; past the other only out of a dead end. The step gets the way with it (`Go.way`), or the engine would look for a shorter one, and the shorter one led a jackal past the dog.
+- **A new fright takes the place of the last** (`interrupt(me, row, true)`). An interrupted flight used to be taken up again, so that a beast frightened twice ran back to
+  where it had been running at first, past the very one that had turned it. A prowler that a dog has seen off bends towards its hole, as far as the dog leaves room (`awayFrom`, last argument).
 - When a flight is over call `me.gotAway()`: it looks back, and whoever comes after it frightens it anew. Else it stood there for up to seven seconds and let them come.
 - `Kind.looksRound` is how often it looks for danger, 0.6 seconds for most, 0.25 for those who let one come near. `Kind.wary` never gets used to people.
 

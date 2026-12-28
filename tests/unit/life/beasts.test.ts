@@ -377,6 +377,24 @@ describe('those that go about alone', () => {
     expect(w.beasts.some((me) => me.actName !== 'under' && !me.hidden)).toBe(true);
   });
 
+  it('a pair of jackals has its hole on one bank of the river, and by day both of them are in it', () => {
+    for (const name of ['m5', 'm8'] as const) {
+      const pairs = { ...prowler('jackal'), sites: () => [1, 2, 3, 4, 5, 6, 7, 8] };
+      const w = inTown(name, [pairs], { hour: 11, day: JANUARY });
+      w.at(11, 150);
+      let two = 0;
+      for (const { members } of w.town.companies) {
+        for (const me of members)
+          expect(me.actName, `${name} ${me.x.toFixed(1)},${me.y.toFixed(1)}`).toBe('under');
+        const [a, b] = members;
+        if (!b) continue;
+        two++;
+        expect(a.distanceTo(b.x, b.y)).toBeLessThan(1);
+      }
+      expect(two).toBeGreaterThan(1);
+    }
+  });
+
   it('a hare cut off by the flood swims for it and is gone', () => {
     const w = watch(prowler('hare'), 'flood', undefined, 18);
     w.at(18, 10);

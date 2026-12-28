@@ -426,12 +426,17 @@ export class Town implements Ground {
     me.rows.push({ row: me.company.depart(me), step: null });
   }
 
-  /** Breaks off what somebody does and lets them do a row of steps first; then they go on where they were. */
-  interrupt(me: Being, row: Row): void {
-    const top = me.rows[me.rows.length - 1];
-    if (top) top.step = me.step ? this.rest(me, me.step) : null;
+  /**
+   * Breaks off what somebody does and lets them do a row of steps first; then they go on where they were. But whoever
+   * is frightened again on the run forgets where it was running: that may lie behind the one that came up now.
+   */
+  interrupt(me: Being, row: Row, fright = false): void {
+    const { rows } = me;
+    const top = rows[rows.length - 1];
+    if (fright && top?.fright) while (rows[rows.length - 1]?.fright) rows.pop();
+    else if (top) top.step = me.step ? this.rest(me, me.step) : null;
     this.drop(me);
-    me.rows.push({ row, step: null });
+    rows.push({ row, step: null, fright });
   }
 
   /** Lets somebody forget what they were about: their company is asked anew at once. */
@@ -1639,7 +1644,7 @@ export class Town implements Ground {
     const row = me.company.startled(me, by, alarm) ?? this.usualAnswer(me, by, alarm);
     if (row === 'calm') return;
     if (row === 'again') this.thinkAgain(me);
-    else if (row) this.interrupt(me, row);
+    else if (row) this.interrupt(me, row, true);
   }
 
   /** One lets itself fall on a place out of the air: whoever is there and no larger than itself goes up, or to its hole. */
@@ -1678,15 +1683,19 @@ export class Town implements Ground {
   /**
    * A free spot on the side turned away from another, about so far off, and the way there. Where walls stand on that
    * side it leads round the corner; past the other only out of a dead end, and into the water only when nothing
-   * else is left.
+   * else is left. Whoever has a hole bends towards it, as far as the other leaves room.
    */
-  awayFrom(me: Being, by: Being, far: number): Place | null {
+  awayFrom(me: Being, by: Being, far: number, hole: Point | null = null): Place | null {
     const { ways, land } = this;
     const dangers = this.dangersFor(me, by, far);
     const { dice, kind } = me;
     const { walker } = kind;
     const swims = atHomeOnWater(kind);
-    const away = Math.atan2(me.y - by.y, me.x - by.x);
+    let away = Math.atan2(me.y - by.y, me.x - by.x);
+    if (hole) {
+      const turn = turnBetween(away, Math.atan2(hole.y - me.y, hole.x - me.x));
+      away += Math.max(-HOMEWARD, Math.min(HOMEWARD, turn));
+    }
     const somewhere = (wide: number): Point => {
       const a = away + (dice.roll() - 0.5) * wide;
       const r = far * (0.7 + 0.6 * dice.roll());
@@ -1730,6 +1739,9 @@ export class Town implements Ground {
 
 /** Tiles that somebody who flees keeps from the one it flees from, if it was as far as that when it set out. */
 const KEEPS_OFF = 2;
+
+/** So far, in radians, whoever flees turns from straight away towards its hole. */
+const HOMEWARD = 1;
 
 /** So many times as fast as at leisure it is on its feet when it has to flee. */
 const AT_A_BOUND = 3;

@@ -207,7 +207,10 @@ export class Prowler extends Company {
   override arrive(me: Being): void {
     const { town, dice } = this;
     const { w, h } = town.land;
-    town.putAtEdge(me, dice.roll() * w, dice.roll() * h);
+    // A pair comes from one side, and so to one bank of the river.
+    const mate = this.members.find((m) => m !== me && !m.leaving);
+    if (mate) town.putAtEdge(me, mate.x, mate.y);
+    else town.putAtEdge(me, dice.roll() * w, dice.roll() * h);
   }
 
   override *live(me: Being): Row {
@@ -234,12 +237,14 @@ export class Prowler extends Company {
     yield stay('under', 40, 'den', { until: () => this.out });
   }
 
-  /** Always the same hole, as long as nobody builds over it. */
+  /** Always the same hole, as long as nobody builds over it, and on this side of the river. */
   private den: Spot | null = null;
   private denOf(me: Being): Spot | null {
     const { town, den, habit } = this;
     const good = (at: Spot): boolean =>
-      Math.hypot(at.x - this.dog.x, at.y - this.dog.y) > FAR_FROM_DOGS && town.dry(at.x, at.y);
+      Math.hypot(at.x - this.dog.x, at.y - this.dog.y) > FAR_FROM_DOGS &&
+      town.dry(at.x, at.y) &&
+      town.reaches(me, at.x, at.y);
     if (den && good(den) && town.ways.open(me.kind.walker, den.x, den.y)) return den;
     this.den = null;
     for (const what of habit.den) {
@@ -462,11 +467,12 @@ export class Prowler extends Company {
     yield stay('stand', me.dice.between(2, 5), 'taste');
   }
 
-  /** Away from the man, not in great haste; a last look back from a safe distance. */
+  /** Away from the man, not in great haste; a last look back from a safe distance. Off a dog it makes for its hole. */
   private *slip(me: Being, by: Being, alarm: number): Row {
     const { town } = this;
     const water = this.habit.way === 'edges' ? this.near(me, 'shallows', 4) : null;
-    const to = water ?? town.awayFrom(me, by, alarm === Alarm.Flee ? 7 : 4);
+    const hole = town.seconds < this.waryTill ? this.denOf(me) : null;
+    const to = water ?? town.awayFrom(me, by, alarm === Alarm.Flee ? 7 : 4, hole);
     if (to) yield go(to, 'flee', { pace: alarm === Alarm.Flee ? FULL_SPEED : 3, near: 0.4 });
     me.gotAway();
     yield stay('alert', me.dice.between(2, 4), 'alert', { face: towards(me, by) });
