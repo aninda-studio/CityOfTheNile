@@ -8,6 +8,7 @@ import type { Plots } from '../../core/plots';
 import { Crop, CropStage, Feature, type MapState, Terrain } from '../../core/types';
 import { type Block, Blocks } from './blocks';
 import { chance, clamp } from './numbers';
+import { staysWet, waterLeft } from './swamp';
 
 /** The state of a field, as the shader counts it; flax has the same numbers plus `FLAX`. */
 export const Field = { None: 0, Dry: 1, Ready: 2, Sown: 3, Growing: 4, Ripe: 5, Stubble: 6 } as const;
@@ -106,7 +107,7 @@ export class Cells {
    * 2 canal) with the sides it goes on across (from bit 2).
    */
   readonly tiles: Uint8Array;
-  /** Four bytes a tile, read smoothly by the shader: moisture; growing cover (fields, trees); the tone of the plot; one to spare. */
+  /** Four bytes a tile, read smoothly by the shader: moisture; growing cover (fields, trees); the tone of the plot; the water left in a swamp. */
   readonly soil: Uint8Array;
   /** Whether any tile looks different since the last `pack`, be it only a little. */
   changed = false;
@@ -129,13 +130,14 @@ export class Cells {
     this.tones = Uint8Array.from({ length: plots.count }, (_, n) => Math.round(chance(n, 0, 71) * 255));
   }
 
-  /** Packs the map as it is today. `inView`: only changes in these tiles are named in `struck`. Allocates nothing. */
-  pack(map: MapState, inView: Readonly<Block>): void {
+  /** Packs the map as it is on a day of the year. `inView`: only changes in these tiles are named in `struck`. Allocates nothing. */
+  pack(map: MapState, inView: Readonly<Block>, doy: number): void {
     const { w, h, states, tiles, soil, struck } = this;
     const n = w * h;
     struck.clear();
     this.changed = this.soilChanged = false;
     for (let i = 0; i < n; i++) states[i] = fieldState(map, i);
+    const stays = staysWet(map);
     for (let y = 0, i = 0; y < h; y++) {
       for (let x = 0; x < w; x++, i++) {
         const breached = map.feature[i] === Feature.Dike && map.dikeHp[i] === 0 ? BREACHED : 0;
@@ -161,10 +163,13 @@ export class Cells {
         const wet = Math.round((map.wet[i] as number) * 2.55);
         const cover = state || map.feature[i] === Feature.Trees ? 255 : 0;
         const tone = state ? (this.tones[this.plots.of[i] as number] as number) : 0;
-        if (soil[o] !== wet || soil[o + 1] !== cover || soil[o + 2] !== tone) {
+        const lasts = stays[i] as number;
+        const left = lasts > 0 ? Math.round(waterLeft(lasts, doy) * 255) : 0;
+        if (soil[o] !== wet || soil[o + 1] !== cover || soil[o + 2] !== tone || soil[o + 3] !== left) {
           soil[o] = wet;
           soil[o + 1] = cover;
           soil[o + 2] = tone;
+          soil[o + 3] = left;
           this.soilChanged = true;
         }
       }

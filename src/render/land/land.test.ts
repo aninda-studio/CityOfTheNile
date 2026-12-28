@@ -341,7 +341,7 @@ describe('what is packed for each tile', () => {
     const plots = plotsOf(map, 'm5');
     map.crop.fill(Crop.Grain);
     const cells = new Cells(map.w, map.h, plots);
-    cells.pack(map, whole(map));
+    cells.pack(map, whole(map), 200);
     const banks = (i: number): number => (cells.tiles[i * 4 + 1] as number) >> 4;
     for (let i = 0; i < plots.of.length; i++) {
       const x = i % map.w;
@@ -358,13 +358,13 @@ describe('what is packed for each tile', () => {
   it('names only the tiles that have changed', () => {
     const map = valley();
     const cells = new Cells(map.w, map.h, plotsOf(map, 'm5'));
-    cells.pack(map, whole(map));
-    cells.pack(map, whole(map));
+    cells.pack(map, whole(map), 200);
+    cells.pack(map, whole(map), 200);
     expect(cells.changed).toBe(false);
     expect(cells.struck).toHaveLength(0);
     expect(cells.soilChanged).toBe(false);
     map.crop[at(map, 13, 4)] = Crop.Grain;
-    cells.pack(map, whole(map));
+    cells.pack(map, whole(map), 200);
     const [block] = listed(cells.struck);
     expect(cells.struck).toHaveLength(1);
     expect(block?.x0).toBeLessThanOrEqual(13);
@@ -380,16 +380,16 @@ describe('what is packed for each tile', () => {
       map.cropStage[at(map, x, 4)] = CropStage.Growing;
       map.cropAge[at(map, x, 4)] = 60;
     }
-    cells.pack(map, whole(map));
+    cells.pack(map, whole(map), 200);
     for (let x = 12; x < 16; x++) (map.cropAge[at(map, x, 4)] as number)++;
-    cells.pack(map, whole(map));
+    cells.pack(map, whole(map), 200);
     expect(cells.changed).toBe(true);
     expect(cells.struck).toHaveLength(0);
     for (let x = 12; x < 16; x++) map.cropStage[at(map, x, 4)] = CropStage.Stubble;
-    cells.pack(map, whole(map));
+    cells.pack(map, whole(map), 200);
     expect(listed(cells.struck)).toEqual([{ x0: 12, y0: 4, x1: 16, y1: 5 }]);
     for (let x = 12; x < 16; x++) map.cropStage[at(map, x, 4)] = CropStage.Sown;
-    cells.pack(map, { x0: 0, y0: 5, x1: map.w, y1: map.h });
+    cells.pack(map, { x0: 0, y0: 5, x1: map.w, y1: map.h }, 200);
     expect(cells.changed).toBe(true);
     expect(cells.struck).toHaveLength(0);
   });
@@ -402,7 +402,7 @@ describe('what is packed for each tile', () => {
     const look = (stage: number, age: number): [spent: number, tone: number] => {
       map.cropStage[i] = stage;
       map.cropAge[i] = age;
-      cells.pack(map, whole(map));
+      cells.pack(map, whole(map), 200);
       return [cells.tiles[i * 4 + 2] as number, cells.soil[i * 4 + 2] as number];
     };
     const [fresh, tone] = look(CropStage.Stubble, 0);
@@ -422,7 +422,7 @@ describe('what is packed for each tile', () => {
     expect(look(CropStage.Growing, 60)[1]).toBe(tone);
     const tones = new Set<number>();
     map.crop.fill(Crop.Grain);
-    cells.pack(map, whole(map));
+    cells.pack(map, whole(map), 200);
     for (let k = 0; k < map.crop.length; k++) tones.add(cells.soil[k * 4 + 2] as number);
     expect(tones.size).toBeGreaterThan(3);
   });

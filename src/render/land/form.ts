@@ -9,6 +9,7 @@ import { Feature, type MapState, Terrain } from '../../core/types';
 import { borderDistance, cliffAt, dryBeds, roundedLeast } from './desert';
 import { clamp, noiseField, packHalves, spread, step } from './numbers';
 import { layBed } from './river';
+import { cutMouths, SWAMP_FLOOR, SWAMP_REACH, swampField, withoutSwamps } from './swamp';
 
 /** Samples a tile. The fields are smooth, and the chip reads between the samples. */
 export const FORM_SCALE = 4;
@@ -39,8 +40,9 @@ export interface Form {
   w: number;
   h: number;
   /**
-   * Shares of 255 for marsh, high bank, low desert and rock; what is left is the low black land. The last climbs to a
-   * third over the broken stone at the foot of the cliffs, and is whole on their first ledge.
+   * How far inside a swamp a point lies (half of 255 is its edge, the whole two tiles inside), and shares of 255 for high
+   * bank, low desert and rock; what is left is the low black land. The last climbs to a third over the broken stone at the
+   * foot of the cliffs, and is whole on their first ledge.
    */
   kinds: Uint8Array;
   /**
@@ -58,6 +60,8 @@ export interface Form {
   /** The same distance again, in tiles, and how flat the shore is, for whoever asks without the chip (edge.ts). */
   shore: Float32Array;
   flat: Float32Array;
+  /** How far inside a swamp each sample lies, in tiles, less than 0 outside: the same as in `kinds`, for those without the chip. */
+  swamp: Float32Array;
 }
 
 /** One value for every tile. */
@@ -301,7 +305,7 @@ export function formOf(map: MapState): Form {
   const lowField = (of: (i: number) => number, passes: number): Float32Array =>
     spread(lowBacks(map, perTile(map, of), far, passes), w, h, s);
   const river = field((i) => (isWater(i) ? 1 : 0));
-  const marsh = field((i) => (map.terrain[i] === Terrain.Marsh ? 1 : 0));
+  const swamp = swampField(map, s);
   const bank = lowField((i) => bankShare(map, i), 2);
   const sand = field((i) => (map.terrain[i] === Terrain.Sand ? 1 : 0));
   const rock = field((i) => (map.terrain[i] === Terrain.Rock ? 1 : 0));
@@ -309,7 +313,8 @@ export function formOf(map: MapState): Form {
   const granite = field((i) => (map.feature[i] === Feature.Granite ? 1 : 0));
   const above = (i: number): number =>
     map.terrain[i] === Terrain.Rock ? Math.max(0, (map.elev[i] as number) / QC - CLIFF_FOOT) : 0;
-  const height = lowField((i) => (isWater(i) ? RIVER_FLOOR : (map.elev[i] as number) / QC - above(i)), 3);
+  const ground = withoutSwamps(map);
+  const height = lowField((i) => (isWater(i) ? RIVER_FLOOR : (ground[i] as number) - above(i)), 3);
   const cliff = field(above);
 
   const n = W * H;
@@ -328,11 +333,15 @@ export function formOf(map: MapState): Form {
   for (let i = 0, o = 0; i < n; i++, o += 4) {
     const swell = rough.swell[i] as number;
     const share = land[i] as number;
-    kinds[o] = byte((marsh[i] as number) / share);
+    kinds[o] = byte(0.5 + (swamp[i] as number) / (2 * SWAMP_REACH));
     kinds[o + 1] = byte((bank[i] as number) / share);
     stone[o] = byte(lime[i] as number);
     stone[o + 1] = byte(granite[i] as number);
     height[i] = (height[i] as number) + swell * 0.5;
+    // The bed of an arm or a swamp is cut into the land as its outline runs, and not in squares.
+    const cut = step(-0.5, 0.35, swamp[i] as number);
+    if (cut > 0)
+      height[i] = (height[i] as number) * (1 - cut) + Math.min(SWAMP_FLOOR, height[i] as number) * cut;
     const out = edge[i] as number;
     if (out < -5) continue;
     const thick = 0.5 + 0.5 * (rough.thick[i] as number);
@@ -373,6 +382,7 @@ export function formOf(map: MapState): Form {
   const out = shoreDistance(river, W, H);
   const ashore = out.slice();
   const { gentle, flat } = layBed(map, river, out, s);
+  cutMouths(swamp, ashore, out, height);
   const relief = new Float32Array(n * 4);
   for (let y = 0, i = 0; y < H; y++) {
     for (let x = 0; x < W; x++, i++) {
@@ -399,7 +409,7 @@ export function formOf(map: MapState): Form {
   }
   const halves = new Uint16Array(n * 4);
   packHalves(relief, halves);
-  return { w: W, h: H, kinds, stone, relief: halves, shore: out, flat };
+  return { w: W, h: H, kinds, stone, relief: halves, shore: out, flat, swamp };
 }
 
 /** The form of a map, worked out once for the picture and for those who live in it. */

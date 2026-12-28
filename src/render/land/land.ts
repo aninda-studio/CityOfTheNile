@@ -340,7 +340,7 @@ export class PaintedLand implements Land {
     seen.day = s.day;
     this.landUniforms.uniforms.uBaked = bakedOf(dayOfYear(s.day));
     if (built) lines.notice(map, s.buildings);
-    cells.pack(map, this.tilesInView());
+    cells.pack(map, this.tilesInView(), dayOfYear(s.day));
     if (cells.changed) textures.tiles.update();
     if (cells.soilChanged) textures.soil.update();
     if (fresh) return;

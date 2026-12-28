@@ -11,6 +11,7 @@ import { DAM } from './crossing';
 import { groundConstants, SPAN } from './grounds';
 import { LINE_REACH } from './lines';
 import { BLOCK_VERTEX, COMMON } from './shared-glsl';
+import { SWAMP_REACH } from './swamp';
 
 export const LAND_VERTEX = BLOCK_VERTEX;
 
@@ -325,7 +326,8 @@ void main() {
   // the water's edge and not across it; and what lies a little higher dries first.
   float moist = texture(uSoil, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap).r;
   moist = clamp(moist - (mid.r - .5) * .22 - (small.r - .5) * .12, 0., 1.);
-  float marsh = smoothstep(.36, .62, kinds.r + (small.a - .5) * .30);
+  float inside = (kinds.r - .5) * ${(2 * SWAMP_REACH).toFixed(2)};  // tiles from the edge of a swamp
+  float marsh = smoothstep(-.13, .13, inside + (small.a - .5) * .30);
   float crest = smoothstep(.30, .78, kinds.g + (small.r - .5) * .35 + (mid.a - .5) * .75);
   // Where the water ends, the desert begins as if cut with a knife; only from close by one sees its gravel thin out.
   float sand = smoothstep(.33, .67, kinds.b + kinds.a + (small.r - .5) * .34);
@@ -350,21 +352,29 @@ void main() {
     if (crest > .02) lay(wide(ROCK, p, small.a), ROCK, crest, vec3(.50, .455, .405) * mix(1.12, .74, moist), mix(.42, .14, smoothstep(-9., -5., shore)));
     // Weeds and grass: everywhere a few, most where the ground has kept its water, none on fresh silt.
     float green = smoothstep(.20, .52, moist) * (1. - smoothstep(.84, .97, moist));
-    float weeds = clamp(.18 + green * .60 + (mid.a - .5) * 1.15 + (small.r - .5) * .9 + soil.a * .5 + crest * .06, 0., 1.);
+    float weeds = clamp(.18 + green * .60 + (mid.a - .5) * 1.15 + (small.r - .5) * .9 + crest * .06, 0., 1.);
     weeds *= 1. - marsh;
     if (weeds > .3) {
       vec3 tint = mix(vec3(1.36, 1.14, .92), vec3(.92, 1.12, .80), green);
       over(wide(GRASS, p, small.a), GRASS, weeds, tint);
     }
     if (marsh > .02) {
-      float open_ = smoothstep(.54, .74, mid.a + (small.r - .5) * .5);
-      over(wide(REEDS, p, small.r), REEDS, marsh * (1. - open_ * .8), vec3(1.04, 1., .94));
+      // An arm of the river falls dry from the river on; at the foot of the desert the water stays all year.
+      float full = clamp(soil.a + (mid.r - .5) * .40, 0., 1.);
+      float fresh = smoothstep(.16, .62, full);
+      float open_ = smoothstep(.54, .74, mid.a + (small.r - .5) * .5) * smoothstep(-.10, .25, inside);
+      // Its bed is mud that splits as it dries, darkest where the last of the water stood.
+      if (fresh < .98) lay(cracked(p, small.r), DRY, marsh * (1. - fresh), mix(vec3(.84, .80, .77), vec3(.52, .49, .47), smoothstep(.0, .45, full)), .3);
+      // The reeds turn to straw, and what the beasts have trodden down leaves gaps between them.
+      float stands_ = mix(smoothstep(.44, .60, mid.r * .55 + small.a * .45 + .03), 1., fresh);
+      over(wide(REEDS, p, small.r), REEDS, marsh * (1. - open_ * .8) * stands_, mix(vec3(2.15, 1.46, 1.42), vec3(1.04, 1., .94), fresh));
       // These are the low sedges: the flood bends them down and covers them whole. What stands out of it has a picture.
       hgt = min(hgt, .05);
       // Still water between the reeds: dark, with a little of the sky in it, and soft wet mud round it.
       float hollow = marsh * open_ + (.3 - rel) * .45 + (small.g - .5) * .25;
-      col *= 1. - .45 * smoothstep(.34, .52, hollow);
-      float pool = smoothstep(.50, .66, hollow);
+      float sunk = (1. - full) * .8;
+      col *= 1. - .45 * smoothstep(.34 + sunk, .52 + sunk, hollow);
+      float pool = smoothstep(.50 + sunk, .66 + sunk, hollow);
       col = mix(col, mix(vec3(.022, .026, .019), vec3(.150, .172, .170), clamp(.22 + (mid.r - .5) * 1.2, 0., 1.)), pool * .92);
       // The pools lie lowest, and the flood is in them before it is round them.
       hgt = mix(hgt, -.07, pool);
