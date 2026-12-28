@@ -131,7 +131,7 @@ def wash(f, p, t):
     f.spine(p, down=26 - 8 * up)
     f.feet(p, r=(-0.050, 0.030, 16, 0.12), l=(0.060, 0.026, 14, 0.12))
     f.face(p, down=36)
-    f.both(p, (0.320 - 0.030 * up, 0.0, 0.220 + 0.300 * up), apart=0.040, pole=(-0.4, 1.0, 0.0))
+    f.both(p, (0.290 - 0.020 * up, 0.0, 0.250 + 0.290 * up), apart=0.040, pole=(-0.4, 1.0, 0.0))
 
 
 @act('milk', moments=8, ms=1100)
@@ -143,6 +143,17 @@ def milk(f, p, t):
     f.face(p, down=20, right=10)
     f.hand(p, 'R', (0.290, 0.030, 0.300 + 0.024 * s), pole=(-0.3, 1.0, -0.2))
     f.hand(p, 'L', (0.290, -0.030, 0.300 - 0.024 * s), pole=(-0.3, 1.0, -0.2))
+
+
+@act('feed-low', moments=10, ms=2800)
+def feed_low(f, p, t):
+    """On the heels before an ox that lies, or a goose: a lump of dough is held to its mouth and pushed in."""
+    a = ease(t, 0.06, 0.30) * (1 - ease(t, 0.56, 0.86))
+    f.squat(p, x=-0.050, z=0.172, down=18 + 5 * a)
+    f.spine(p, down=20 + 5 * a, right=4 * a)
+    f.face(p, down=20)
+    f.hand(p, 'L', (0.215, -0.070, 0.225), pole=(-0.4, 1.0, 0.0))
+    f.hand(p, 'R', (0.240 + 0.110 * a, 0.045 - 0.020 * a, 0.230 + 0.080 * a), pole=(-0.3, 1.0, -0.1))
 
 
 @act('feed', moments=10, ms=2400)

@@ -527,6 +527,13 @@ def ball(f, b):
     turned(f, b, 'handR', tuple(g + (0.012, -0.034, -0.060)), [(0.0, 0.0), (0.034, 0.016), (0.044, 0.046), (0.034, 0.076), (0.0, 0.092)], STONE, 8)
 
 
+@tool('stone', 36, 16)
+def stone(f, b):
+    """The smith's hammer: a round stone held in the bare hand. Hammers with a handle come long after this game."""
+    g = np.array(grip(f))
+    turned(f, b, 'handR', tuple(g + (0.010, -0.006, -0.052)), [(0.0, 0.0), (0.024, 0.010), (0.029, 0.028), (0.022, 0.046), (0.0, 0.054)], STONE, 7)
+
+
 @tool('rubber', 14, 12)
 def rubber(f, b):
     """The rubbing stone for the last smoothness."""

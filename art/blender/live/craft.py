@@ -65,13 +65,23 @@ def chisel(f, p, t):
 
 @act('hammer', moments=10, ms=1500)
 def hammer(f, p, t):
-    """A ball of hard stone, or a heavy mallet, lifted in both hands and let fall on the rock."""
-    up = ease(t, 0.0, 0.48) * (1 - ease(t, 0.54, 0.72))
-    f.hips(p, x=-0.050, z=f.p['root'][2] - 0.045 + 0.015 * up, down=30 - 18 * up)
-    f.spine(p, down=26 - 20 * up)
-    f.feet(p, r=(-0.050, 0.034, 16, 0.14), l=(0.060, 0.030, 14, 0.14))
-    f.face(p, down=30 - 8 * up)
-    f.both(p, (0.300 - 0.035 * up, 0.0, 0.300 + 0.340 * up), apart=0.034, pole=(-0.5, 1.0, -0.2))
+    """Granite: down on the heels, a ball of hard stone lifted in both hands and let fall straight down between the feet."""
+    up = ease(t, 0.0, 0.48) * (1 - ease(t, 0.54, 0.70))
+    f.squat(p, x=-0.055, z=0.178 + 0.010 * up, down=24 - 8 * up, wide=0.045)
+    f.spine(p, down=30 - 16 * up)
+    f.face(p, down=38 - 10 * up)
+    f.both(p, (0.300 - 0.020 * up, 0.0, 0.100 + 0.330 * up), apart=0.034, pole=(-0.4, 1.0, 0.0))
+
+
+@act('beat', moments=10, ms=900)
+def beat(f, p, t):
+    """On the heels at a low block: one hand lies on the sheet of metal, the other swings a round stone up over the head and down on it."""
+    up = ease(t, 0.0, 0.46) * (1 - ease(t, 0.52, 0.70))
+    f.squat(p, x=-0.050, z=0.176, down=22 - 6 * up, wide=0.030)
+    f.spine(p, down=26 - 12 * up, right=9 * up)
+    f.face(p, down=34)
+    f.hand(p, 'L', (0.300, -0.060, 0.150), pole=(-0.3, 1.0, 0.0))
+    f.hand(p, 'R', (0.300 - 0.110 * up, 0.030 + 0.080 * up, 0.185 + 0.560 * up), pole=(-0.4, 1.0, -0.2))
 
 
 @act('polish', moments=10, ms=1300)
@@ -108,7 +118,7 @@ def adze(f, p, t):
     f.feet(p, r=(-0.060, 0.030, 16, 0.12), l=(0.060, 0.030, 14, 0.12))
     f.face(p, down=38)
     f.hold(p, 'R', (0.270 - 0.020 * up, 0.050, 0.330 + 0.200 * up), turning(down=22 - 70 * up), pole=(-0.6, 1.0, 0.0))
-    f.hand(p, 'L', (0.330, -0.060, 0.260), pole=(-0.4, 1.0, 0.0))
+    f.hand(p, 'L', f.on(p, 'thighL', 0.075, -0.030, 0.330), pole=(-0.4, 1.0, 0.0))
 
 
 @act('chop', moments=10, ms=1500)
@@ -132,14 +142,14 @@ def mould(f, p, t):
     """Bent double from the hips, the legs almost straight: mud is pressed into the frame, smoothed, and the frame lifted off and set down beside."""
     press = bump(t, 0.12, 0.08) + bump(t, 0.28, 0.08)
     off = ease(t, 0.52, 0.66) * (1 - ease(t, 0.80, 0.98))
-    f.hips(p, x=-0.110, z=f.p['root'][2] - 0.060, down=76 - 5 * off)
+    f.hips(p, x=-0.120, z=f.p['root'][2] - 0.095, down=76 - 5 * off)
     f.spine(p, down=30 - 6 * off, right=8 * off)
     f.feet(p, r=(-0.030, 0.040, 14, 0.04), l=(0.045, 0.040, 14, 0.04))
     f.face(p, down=62)
     y = 0.090 * math.sin(math.pi * off / 2) * off
-    z = 0.045 - 0.014 * press + 0.085 * math.sin(math.pi * off)
-    f.hold(p, 'R', (0.300, 0.040 + y, z), turning(down=8, right=0), pole=(-0.2, 1.0, 0.3))
-    f.hand(p, 'L', (0.300, -0.040 + y, z), pole=(-0.2, 1.0, 0.3))
+    z = 0.055 - 0.014 * press + 0.085 * math.sin(math.pi * off)
+    f.hold(p, 'R', (0.270, 0.040 + y, z), turning(down=8, right=0), pole=(-0.2, 1.0, 0.3))
+    f.hand(p, 'L', (0.270, -0.040 + y, z), pole=(-0.2, 1.0, 0.3))
 
 
 @act('tread', moments=12, ms=1500)

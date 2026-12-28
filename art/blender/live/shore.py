@@ -23,7 +23,7 @@ def haul(f, p, t):
         u = (t - late) % 1.0
         far = 1 - ease(u, 0.0, 0.58) if u < 0.58 else ease(u, 0.58, 1.0)
         off = 0.0 if u < 0.58 else 0.040 * math.sin(math.pi * (u - 0.58) / 0.42)
-        f.hand(p, side, (0.135 + 0.205 * far, q * (0.012 + off), 0.575 - 0.045 * far + off), pole=(-0.6, 1.0, -0.3))
+        f.hand(p, side, (0.125 + 0.165 * far, q * (0.012 + off), 0.575 - 0.030 * far + off), pole=(-0.6, 1.0, -0.3))
 
 
 @act('angle', moments=8, ms=5600)
@@ -91,7 +91,7 @@ def pole(f, p, t):
     f.face(p, down=6)
     a = 90 + 14 * push
     m = turning(down=a)
-    z = 0.860 - 0.360 * push
+    z = 0.830 - 0.330 * push
     f.hold(p, 'R', (0.150 + 0.030 * push, 0.150, z), m, pole=(-0.4, 1.0, -0.2))
     f.hold(p, 'L', (0.165 + 0.020 * push, 0.120, z - 0.190 + 0.060 * push), m, pole=(0.1, 1.0, -0.6))
 

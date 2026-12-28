@@ -14,26 +14,27 @@ HANDLE, BLADE = 0.54 / 1.65, 0.47 / 1.65                          # a real hoe: 
 NARROW = 46.0                                                    # degrees between its handle and its blade
 
 
-@act('hoe', moments=12, ms=1900)
+@act('hoe', moments=16, ms=1900)
 def hoeing(f, p, t):
-    """Bent double from the hips, the legs nearly straight: the hoe goes up beside the head, falls, bites, and is drawn towards the feet."""
+    """Bent double from the hips, the legs nearly straight: the hoe goes up over the head, the body bends with it as it falls, it bites, and is drawn towards the feet."""
     up = ease(t, 0.0, 0.42) * (1 - ease(t, 0.46, 0.62))           # lifted slowly, falls fast
     pull = ease(t, 0.62, 0.84) * (1 - ease(t, 0.86, 1.0))
     p.move(x=(-0.095 - 0.015 * pull) * f.h, z=(-0.092 + 0.060 * up) * f.h)
-    p.turn('root', down=69 - 28 * up + 2 * pull).turn('waist', down=16 - 6 * up).turn('chest', down=13 - 5 * up)
+    p.turn('root', down=69 - 47 * up + 2 * pull).turn('waist', down=16 - 11 * up).turn('chest', down=13 - 10 * up)
     p.turn('neck', down=-14)
-    f.face(p, down=34 - 16 * up)
+    f.face(p, down=34 - 14 * up)
     f.foot(p, 'L', x=0.090, y=0.020, out=8)
     f.foot(p, 'R', x=-0.080, y=0.020, out=14)
     # the edge of the blade: on the ground before the feet, drawn in, lifted high
-    edge = np.array([0.46 - 0.10 * pull - 0.02 * up, 0.0, -0.012 + 0.60 * up + 0.025 * math.sin(math.pi * ease(t, 0.84, 1.0))])
-    a = math.radians(4 + 80 * up + 8 * pull)
+    edge = np.array([0.46 - 0.10 * pull - 0.10 * up, 0.0, -0.012 + 0.99 * up + 0.025 * math.sin(math.pi * ease(t, 0.84, 1.0))])
+    a = math.radians(4 + 98 * up + 8 * pull)
     top = np.array([math.cos(a), 0, math.sin(a)]) * HANDLE * 0.93
     c = a + math.pi + math.radians(NARROW)
     grip = edge - top - np.array([math.cos(c), 0, math.sin(c)]) * BLADE
     m = turning(down=-math.degrees(a))
-    f.hold(p, 'R', grip + (0, 0.004, 0), m, pole=(-0.5, 0.8, 0.1))
-    f.hold(p, 'L', grip + m @ (0.075, 0, 0) + (0, -0.004, 0), m, pole=(-0.5, 0.8, 0.1))
+    out = (-0.5 + 0.9 * up, 0.9, 0.1 - 0.6 * up)                  # the elbows: back when low, apart when high
+    f.hold(p, 'R', grip + (0, 0.004, 0), m, pole=out)
+    f.hold(p, 'L', grip + m @ (0.075, 0, 0) + (0, -0.004, 0), m, pole=out)
 
 
 def _reap(f, p, t, root, back, crouch, high):
@@ -64,30 +65,41 @@ def reap_up(f, p, t):
     _reap(f, p, t, root=9, back=14, crouch=0.014, high=0.640)
 
 
-@act('pluck', moments=12, ms=2500)
-def pluck(f, p, t):
-    """Flax is pulled up by the roots: both hands low round the stalks, then the back pulls; earth is beaten off against the foot."""
+def _pluck(f, p, t, root, back, crouch, low, high):
+    """Flax is pulled up by the roots: both hands round the stalks, then the back pulls; earth is beaten off against the foot."""
     down = ease(t, 0.0, 0.22) * (1 - ease(t, 0.34, 0.60))
     shake = bump(t, 0.72, 0.07) + bump(t, 0.84, 0.07)
-    f.hips(p, x=-0.050 - 0.020 * down, z=f.p['root'][2] - 0.020 - 0.040 * down, down=20 + 34 * down)
-    f.spine(p, down=18 + 14 * down)
+    f.hips(p, x=-0.050 - 0.020 * down, z=f.p['root'][2] - 0.020 - crouch * down, down=root * (0.37 + 0.63 * down))
+    f.spine(p, down=back * (0.56 + 0.44 * down))
     f.feet(p, r=(-0.055, 0.024, 14, 0.10), l=(0.070, 0.020, 12, 0.10))
     f.face(p, down=30)
-    x, z = 0.250 + 0.080 * down, 0.520 - 0.340 * down - 0.045 * shake
+    x, z = 0.250 + 0.080 * down, high + (low - high) * down - 0.045 * shake
     f.hand(p, 'R', (x, 0.024, z), pole=(-0.5, 1.0, -0.1))
     f.hand(p, 'L', (x + 0.012, -0.024, z + 0.040), pole=(-0.5, 1.0, -0.1))
+
+
+@act('pluck', moments=12, ms=2500)
+def pluck(f, p, t):
+    """m1 to m7: bent double, the arms down to the knee."""
+    _pluck(f, p, t, root=58, back=34, crouch=0.055, low=0.200, high=0.520)
+
+
+@act('pluck-up', moments=12, ms=2300)
+def pluck_up(f, p, t):
+    """m8: hardly stooping, the hands round the bunch between hip and knee, and a sharp pull upwards."""
+    _pluck(f, p, t, root=17, back=25, crouch=0.020, low=0.430, high=0.600)
 
 
 @act('glean', moments=12, ms=3000)
 def glean(f, p, t):
     """Stooping: ears are picked from the ground and dropped into the basket on the left arm."""
     a = ease(t, 0.0, 0.24) * (1 - ease(t, 0.40, 0.66))
-    f.hips(p, x=-0.070, z=f.p['root'][2] - 0.055, down=48 + 8 * a)
-    f.spine(p, down=26 + 8 * a, right=6 * a)
+    f.hips(p, x=-0.075, z=f.p['root'][2] - 0.060 - 0.045 * a, down=50 + 12 * a)
+    f.spine(p, down=26 + 10 * a, right=6 * a)
     f.feet(p, r=(-0.070, 0.016, 12, 0.10), l=(0.085, 0.014, 10, 0.10))
     f.face(p, down=44)
     f.hand(p, 'L', f.on(p, 'waist', 0.180, -0.120, 0.640), pole=(-0.4, 1.0, 0.1))
-    f.hand(p, 'R', (0.360 - 0.130 * (1 - a), 0.110 - 0.140 * (1 - a), 0.035 + 0.300 * (1 - a)), pole=(-0.3, 1.0, 0.0))
+    f.hand(p, 'R', (0.290 - 0.060 * (1 - a), 0.100 - 0.130 * (1 - a), 0.055 + 0.280 * (1 - a)), pole=(-0.3, 1.0, 0.0))
 
 
 @act('bind', moments=12, ms=3200)
@@ -103,17 +115,18 @@ def bind(f, p, t):
 
 @act('winnow', moments=14, ms=3600)
 def winnow(f, p, t):
-    """A flat scoop in each hand: bent down into the heap, then up, and the grain falls from above the head while the wind takes the chaff."""
+    """A flat scoop in each hand: bent down into the heap, then up, edge to edge high above the head, and there they part: the grain falls between them and the wind takes the chaff."""
     up = ease(t, 0.18, 0.46) * (1 - ease(t, 0.78, 0.98))
     fall = ease(t, 0.48, 0.74) * (1 - ease(t, 0.80, 0.98))
-    f.hips(p, x=-0.075 * (1 - up), z=f.p['root'][2] - 0.012 - 0.060 * (1 - up), down=58 * (1 - up) - 3 * up)
+    f.hips(p, x=-0.075 * (1 - up), z=f.p['root'][2] - 0.012 - 0.105 * (1 - up), down=60 * (1 - up) - 3 * up)
     f.spine(p, down=26 * (1 - up) - 7 * up)
     f.feet(p, r=(-0.050, 0.020, 14, 0.08), l=(0.060, 0.018, 12, 0.08))
     f.face(p, down=40 * (1 - up) - 14 * up)
-    x, z = 0.385 * (1 - up) + 0.180 * up, 0.060 * (1 - up) + 1.020 * up + 0.10 * math.sin(math.pi * up)
+    x, z = 0.340 * (1 - up) + 0.180 * up, 0.105 * (1 - up) + 1.020 * up + 0.07 * math.sin(math.pi * up)
+    apart = 0.085 * (1 - up) + (0.042 + 0.088 * fall) * up
     m = turning(down=16 * (1 - up) - 4 * up + 40 * fall)
-    f.hold(p, 'R', (x + 0.06 * math.sin(math.pi * up), 0.085, z), m, pole=(-0.2, 1.0, -0.3))
-    f.hold(p, 'L', (x + 0.06 * math.sin(math.pi * up), -0.085, z), m, pole=(-0.2, 1.0, -0.3))
+    f.hold(p, 'R', (x + 0.06 * math.sin(math.pi * up), apart, z), m, pole=(-0.2, 1.0, -0.3))
+    f.hold(p, 'L', (x + 0.06 * math.sin(math.pi * up), -apart, z), m, pole=(-0.2, 1.0, -0.3))
 
 
 @act('sieve', moments=8, ms=700)
@@ -152,7 +165,7 @@ def fork(f, p, t):
     m = turning(down=a, right=-6)
     at = np.array([0.185 + 0.02 * up, 0.070, 0.470 + 0.170 * up])
     f.hold(p, 'R', at, m, pole=(-0.7, 0.9, -0.2))
-    f.hold(p, 'L', at + m @ (0.235, 0, 0) + (0, -0.010, 0), m, pole=(-0.1, 1.0, -0.4))
+    f.hold(p, 'L', at + m @ (0.185, 0, 0) + (0, -0.010, 0), m, pole=(-0.1, 1.0, -0.4))
 
 
 @act('pour', moments=12, ms=3400)
