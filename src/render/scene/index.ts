@@ -42,7 +42,7 @@ import { Smoke } from './smoke';
 import { type Drawn, StandIns } from './stand-ins';
 import { Photo, pictureTexture } from './textures';
 import type { Frame, Town, Visitor } from './town';
-import { WetPictures } from './wet';
+import { WetMaker, WetPictures } from './wet';
 
 /** Shown beyond the edges of the map. */
 const SURROUND = 0x241b14;
@@ -207,7 +207,7 @@ export class Scene implements Visitor {
     });
     this.pace = new Pace(new ChipQueue(renderer.gl as WebGL2RenderingContext), (ms) => this.living.took(ms));
     this.standIns = new StandIns(chip);
-    this.wet = new WetPictures(renderer);
+    this.wet = new WetPictures(new WetMaker(renderer));
     this.land = openLand(renderer);
     this.shadows = new Shadows(renderer);
     this.living = new Living(renderer, this.shadows, life);
@@ -542,7 +542,8 @@ export class Scene implements Visitor {
 
   /** Whether something in the last picture moves: people, boats, leaves, smoke, or water climbing a wall. */
   private moves(f: Frame): boolean {
-    if (this.buildings.fading || this.growth.rising > 0 || this.standIns.behind) return true;
+    if (this.buildings.fading || this.growth.rising > 0 || this.standIns.behind || this.wet.behind)
+      return true;
     if (f.o.reducedMotion) return false;
     return this.trees > 0 || this.growth.swaying > 0 || this.walkers > 0 || this.smoke.plumes > 0;
   }

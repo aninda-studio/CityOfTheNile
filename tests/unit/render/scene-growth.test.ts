@@ -5,7 +5,7 @@
 import { Texture } from 'pixi.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createMap } from '../../../src/core/map';
-import { Crop, type GameState } from '../../../src/core/types';
+import { Crop, type GameState, Terrain } from '../../../src/core/types';
 import { mildWeather } from '../../../src/life/weather';
 import { makeViewport } from '../../../src/render/camera';
 import { StandingDepth, Surface } from '../../../src/render/live/depth';
@@ -19,6 +19,9 @@ import { TILE } from '../../../src/render/types';
 
 const W = 24;
 const map = createMap(W, W);
+// A river along the west side, and land that lies no higher than its bed: water stands on it as high as the river.
+for (let y = 0; y < W; y++) map.terrain[y * W] = Terrain.Water;
+map.elev.fill(0);
 
 const DRAWING: Drawing = {
   w: 1,
@@ -33,6 +36,7 @@ const DRAWING: Drawing = {
     '': {
       b: { idle: [-64, -256, 256, 384] },
       low: { 'shade-idle': [1, 1, 20, -100, 180, 160], 'flood-idle': [200, 1, 10, 40, 44, 20] },
+      front: { idle: [1, 1, -32, -128, 128, 192] },
       smoke: [],
       v: '1',
     },
@@ -83,10 +87,12 @@ function stage() {
       risen: () => late.risen,
     },
     wet: {
-      get: (key: string) => {
-        const texture = new Texture();
-        texture.label = `wet ${key}`;
-        return { texture, x: -64, y: -256, bytes: 0, used: 0 };
+      get: (key: string, deep: number) => {
+        const [texture, shade] = [new Texture(), new Texture()];
+        texture.label = `wet ${key} in ${deep}`;
+        shade.label = `shade of ${key} in ${deep}`;
+        // The water stands higher on the screen than the ground: the shadow comes up with it.
+        return { texture, x: -64, y: -256, shade: { texture: shade, x: 20, y: -112 }, bytes: 0, used: 0 };
       },
     },
     standing: new SpritePool(),
@@ -104,7 +110,8 @@ function stage() {
 
 function frame(more: { zoom?: number; timeMs?: number; still?: boolean; left?: number } = {}): Frame {
   return {
-    s: { map, buildings: [], day: 0 } as unknown as GameState,
+    // Two cubits of water where there is any: six steps.
+    s: { map, buildings: [], day: 0, flood: { level: 2 } } as unknown as GameState,
     ctx: {} as Frame['ctx'],
     o: { reducedMotion: more.still ?? false, timeMs: more.timeMs ?? 0 } as Frame['o'],
     vp: makeViewport(800, 800, 1),
@@ -186,11 +193,34 @@ describe('a tree', () => {
     expect(batch?.numbers[0]).toBeCloseTo(6.5 * TILE - 128 / 4, 4);
   });
 
-  it('stands in the flood without the part of its trunk that is under water', () => {
+  it('stands in the flood without the part of its trunk that is under water, and its shadow lies on the water', () => {
     const t = stage();
     t.arrive('tree-palm', 'tree-palm-low');
+    const feet = ({ sprite, shade }: ReturnType<typeof show>) =>
+      [sprite, shade].map((s) => ({ x: s?.pivot.x ?? 0, y: s?.pivot.y ?? 0 }));
+    const dry = feet(show(t, thing('tree-palm')));
+    expect(t.asked).not.toContain('tree-palm-front.webp?v=1');
     map.water[8 * W + 6] = 1;
-    expect(labelOf(show(t, thing('tree-palm')).sprite)).toBe('wet tree-palm.webp?v=1');
+    // Its sheet of heights is fetched only now: until it has come, the strip at its foot is taken away.
+    expect(labelOf(show(t, thing('tree-palm')).sprite)).toBe('wet tree-palm.webp?v=1 by its strip in 6');
+    expect(t.asked).toContain('tree-palm-front.webp?v=1');
+    t.arrive('tree-palm-front');
+    const wet = show(t, thing('tree-palm'));
+    expect([wet.sprite, wet.shade].map(labelOf)).toEqual([
+      'wet tree-palm.webp?v=1 in 6',
+      'shade of tree-palm.webp?v=1 in 6',
+    ]);
+    // Twelve points of the small sheet higher than on dry ground, and nowhere else.
+    const [tree, shade] = dry as [{ x: number; y: number }, { x: number; y: number }];
+    expect(feet(wet)).toEqual([tree, { x: shade.x, y: shade.y + 12 }]);
+  });
+
+  it('that is small stands as much deeper in the water for its size', () => {
+    const t = stage();
+    t.arrive('tree-palm', 'tree-palm-low', 'tree-palm-front');
+    map.water[8 * W + 6] = 1;
+    const small = show(t, thing('tree-palm', { size: 0.75 }));
+    expect(labelOf(small.sprite)).toBe('wet tree-palm.webp?v=1 in 8');
   });
 
   it('is left out when neither it nor its shadow can be seen', () => {

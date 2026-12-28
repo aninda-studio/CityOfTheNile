@@ -7,10 +7,13 @@ import { Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { putBuilding } from '../../../src/core/commands';
+import { QC } from '../../../src/core/constants';
 import { createMap } from '../../../src/core/map';
 import { newGame } from '../../../src/core/sim';
 import { makeBuilding } from '../../../src/core/state';
-import type { Building, BuildingId } from '../../../src/core/types';
+import { type Building, type BuildingId, Terrain } from '../../../src/core/types';
+import { DEVICE } from '../../../src/render/device';
+import { CUBIT } from '../../../src/render/land/form';
 import { lookOf, PICTURES } from '../../../src/render/pictures';
 import { conditionOf } from '../../../src/render/scene';
 import { DRAWING_FALL, SHADOW_RIGHT, SHADOW_UP } from '../../../src/render/scene/light';
@@ -21,7 +24,16 @@ import { slant } from '../../../src/render/scene/shadows';
 import { type Puff, puffAt } from '../../../src/render/scene/smoke';
 import { fittingSize, sizeFor } from '../../../src/render/scene/stand-ins';
 import { standsInWater } from '../../../src/render/scene/town';
-import { noteFlood, RISE_MS, wetness } from '../../../src/render/scene/wet';
+import {
+  DEEP_STEP,
+  type Dry,
+  deepOver,
+  noteFlood,
+  RISE_MS,
+  stepsOf,
+  WetPictures,
+  wetness,
+} from '../../../src/render/scene/wet';
 import { roomFor, type StandIn } from '../../../src/render/sprites';
 import { TILE } from '../../../src/render/types';
 
@@ -182,6 +194,40 @@ describe('water at the walls of a building', () => {
     expect(wetness(flood, 1000, true)).toBe(1);
   });
 
+  it('is remembered as deep as it last stood while it goes away', () => {
+    const flood = noteFlood(undefined, true, 0, 4);
+    expect(flood.deep).toBe(4);
+    noteFlood(flood, true, 100, 6);
+    expect(flood.deep).toBe(6);
+    noteFlood(flood, false, 200, 0);
+    expect(flood).toMatchObject({ wet: false, deep: 6 });
+  });
+
+  it('is as deep as the river stands over the wet part of the ground on the average', () => {
+    const map = createMap(12, 12);
+    for (let y = 0; y < 12; y++) map.terrain[y * 12] = Terrain.Water;
+    map.elev.fill(12 * QC);
+    // The home at 4, 4 is two tiles wide and deep: two of its tiles lie a cubit lower, one a cubit higher.
+    map.elev[4 * 12 + 4] = 11 * QC;
+    map.elev[4 * 12 + 5] = 11 * QC;
+    map.elev[5 * 12 + 5] = 13 * QC;
+    const home = finished('house');
+    const steps = (cubits: number) => Math.max(1, Math.round((cubits * CUBIT) / DEEP_STEP));
+    expect(deepOver(map, home, 14)).toBe(steps((2 + 2 + 2 + 1) / 4));
+    // At thirteen cubits the highest tile is dry, and is not counted.
+    expect(deepOver(map, home, 13)).toBe(steps((1 + 1 + 1) / 3));
+    expect(deepOver(map, home, 5)).toBe(1);
+    expect(deepOver(map, home, 24)).toBe(deepOver(map, home, 60));
+  });
+
+  it('climbs in steps of a hand, and in fewer where no chip helps to draw them', () => {
+    expect(stepsOf(0)).toBe(1);
+    expect([1, 2, 3, 4, 5].map((n) => stepsOf(n * DEEP_STEP))).toEqual([1, 2, 3, 4, 5]);
+    DEVICE.slow = true;
+    expect([1, 2, 3, 4, 5].map((n) => stepsOf(n * DEEP_STEP))).toEqual([2, 2, 4, 4, 6]);
+    DEVICE.slow = false;
+  });
+
   it('is counted when it covers more than half of the footprint', () => {
     const map = createMap(12, 12);
     const home = finished('house');
@@ -191,6 +237,81 @@ describe('water at the walls of a building', () => {
     expect(standsInWater(map, home)).toBe(false);
     map.water[5 * 12 + 4] = 1;
     expect(standsInWater(map, home)).toBe(true);
+  });
+});
+
+describe('the pictures of what stands in water', () => {
+  /** A maker that notes what it is asked for; each picture weighs so many bytes. */
+  function store(bytes = 1) {
+    const made: string[] = [];
+    const maker = {
+      make: (d: Dry, deep: number) => {
+        const texture = new Texture();
+        texture.label = `${d.body.label} ${deep.toFixed(2)}`;
+        made.push(texture.label);
+        return { texture, x: 0, y: 0, shade: null, bytes };
+      },
+      destroy: vi.fn(),
+    };
+    const pictures = new WetPictures(maker);
+    const get = (name: string, deep: number): string => {
+      const body = new Texture();
+      body.label = name;
+      return pictures.get(name, deep, () => ({ body }) as unknown as Dry).texture.label ?? '';
+    };
+    return { made, maker, pictures, get };
+  }
+
+  it('are made once for each look and depth', () => {
+    const t = store();
+    t.pictures.beginFrame();
+    expect(t.get('house', 2)).toBe('house 0.08');
+    t.pictures.beginFrame();
+    expect([t.get('house', 2), t.get('house', 3), t.get('house', 2)]).toEqual([
+      'house 0.08',
+      'house 0.12',
+      'house 0.08',
+    ]);
+    expect(t.made).toEqual(['house 0.08', 'house 0.12']);
+  });
+
+  it('are not all made in one frame when the river has climbed a step: others stand in until then', () => {
+    const t = store();
+    const names = Array.from({ length: 8 }, (_, i) => `house${i}`);
+    t.pictures.beginFrame();
+    // What has never been shown in water is made at once: nothing could stand in for it.
+    for (const name of names) expect(t.get(name, 2)).toBe(`${name} 0.08`);
+    expect(t.pictures.behind).toBe(false);
+    let frames = 0;
+    do {
+      t.pictures.beginFrame();
+      const before = t.made.length;
+      const shown = names.map((name) => t.get(name, 3));
+      expect(t.made.length - before).toBeLessThanOrEqual(3);
+      for (const [i, label] of shown.entries()) expect(label).toMatch(new RegExp(`^house${i} 0\\.(08|12)$`));
+      t.pictures.endFrame();
+      frames++;
+    } while (t.pictures.behind && frames < 20);
+    expect(frames).toBe(3);
+    expect(names.map((name) => t.get(name, 3))).toEqual(names.map((name) => `${name} 0.12`));
+  });
+
+  it('are let go when they take too much room, those first that were not shown for longest', () => {
+    const t = store(15 * 1024 * 1024);
+    for (const name of ['a', 'b', 'c']) {
+      t.pictures.beginFrame();
+      t.get(name, 1);
+      t.pictures.endFrame();
+    }
+    expect(t.made.length).toBe(3);
+    t.pictures.beginFrame();
+    expect([t.get('b', 1), t.get('c', 1)]).toEqual(['b 0.04', 'c 0.04']);
+    expect(t.made.length).toBe(3);
+    // The first had to go, whatever its depth, and is made again.
+    expect(t.get('a', 1)).toBe('a 0.04');
+    expect(t.made.length).toBe(4);
+    t.pictures.destroy();
+    expect(t.maker.destroy).toHaveBeenCalledOnce();
   });
 });
 

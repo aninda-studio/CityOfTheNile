@@ -4,11 +4,10 @@
 // water when the water is there, and sways about its foot in the wind that moves everything else: tall ones
 // slowly, reeds and grass quickly, each a little out of step with its neighbour but in the same gust.
 // What grows where: src/render/scenery.ts.
-import type { Texture } from 'pixi.js';
 import type { Weather } from '../../life/types';
 import { gust } from '../../life/weather';
 import type { StandingDepth } from '../live';
-import type { LookFiles, PictureStore } from '../pictures';
+import type { Box, LookFiles, PictureStore } from '../pictures';
 import { FOOT_X, FOOT_Y, isWild, type Scenery } from '../scenery';
 import { TILE } from '../types';
 import { LIFT, SHADOW_UP } from './light';
@@ -16,7 +15,7 @@ import type { SpritePool } from './pool';
 import type { Shadows } from './shadows';
 import type { Photo } from './textures';
 import type { Frame } from './town';
-import type { WetPictures } from './wet';
+import { deepOver, type WetPicture, type WetPictures } from './wet';
 
 /** Below this zoom standing plants are specks and are left out; up to the second they come into view. */
 const PLANTS_FROM = 0.62;
@@ -135,8 +134,10 @@ export class GrowthLayer {
     const risen = f.o.reducedMotion ? 1 : p.photos.risen(address);
     if (risen < 1) this.rising++;
     const strength = (g.kind === 'plant' ? this.plants : 1) * risen;
-    this.putShadow(files, low, footX, footY, px, g.size, -lean * (LIFT / SHADOW_UP), strength);
-    const { texture, left, top } = this.picture(g, files, body, low, box);
+    const wet = this.standsWet(g, files, body, low, box);
+    this.putShadow(files, low, wet, footX, footY, px, g.size, -lean * (LIFT / SHADOW_UP), strength);
+    const texture = wet?.texture ?? body.texture;
+    const [left, top] = wet ? [wet.x, wet.y] : box;
     const sprite = p.standing.put(texture, footX, footY, k);
     sprite.pivot.set(inX - left, inY - top);
     sprite.skew.set(-lean, 0);
@@ -156,33 +157,37 @@ export class GrowthLayer {
     return leanOf(bend, g.rise + 1, g.own, g.x, g.y, weather, this.seconds);
   }
 
-  /** The photograph, or the same without the part that is under water. */
-  private picture(
+  /** A tree as it stands in the flood, without what is under water; null where it is dry. */
+  private standsWet(
     g: Scenery,
-    files: LookFiles,
+    { look, body: names, front: sheet, drawing }: LookFiles,
     body: Photo,
     low: Photo | null,
-    box: readonly [number, number, number, number],
-  ): { texture: Texture; left: number; top: number } {
-    const strip = files.look.low?.['flood-idle'];
-    const { map } = (this.f as Frame).s;
-    const wet = g.kind === 'tree' && low !== null && strip && map.water[g.y * map.w + g.x] === 1;
-    if (!wet) return { texture: body.texture, left: box[0], top: box[1] };
-    const cut = this.p.wet.get(files.body.idle ?? '', () => ({
+    box: Box,
+  ): WetPicture | null {
+    const { map, flood } = (this.f as Frame).s;
+    if (g.kind !== 'tree' || !low || map.water[g.y * map.w + g.x] !== 1) return null;
+    const front = sheet ? this.p.photos.want(sheet) : null;
+    // A tree that is shown smaller than it was photographed stands deeper in the water for its size.
+    const deep = Math.max(1, Math.round(deepOver(map, g, flood.level) / g.size));
+    return this.p.wet.get(`${names.idle}${front ? '' : ' by its strip'}`, deep, () => ({
       body: body.texture,
       bodyBox: box,
-      work: null,
-      workBox: undefined,
-      strip: low.cell('flood-idle', strip),
-      stripCell: strip,
-      stripScale: files.drawing.ppt / files.drawing.small,
+      low: low.texture,
+      strip: look.low?.['flood-idle'],
+      shade: look.low?.['shade-idle'],
+      front: front?.texture ?? null,
+      frontCell: look.front?.idle,
+      ppt: drawing.ppt,
+      small: drawing.small,
+      h: drawing.h,
     }));
-    return { texture: cut.texture, left: cut.x, top: cut.y };
   }
 
   private putShadow(
     { look, drawing }: LookFiles,
     low: Photo | null,
+    wet: WetPicture | null,
     footX: number,
     footY: number,
     px: number,
@@ -193,8 +198,13 @@ export class GrowthLayer {
     const cell = look.low?.['shade-idle'];
     if (!cell || !low) return;
     const { small, w, h } = drawing;
-    const sprite = this.p.shadows.pool.put(low.cell('shade-idle', cell), footX, footY, (px / small) * size);
-    sprite.pivot.set(w * FOOT_X * small - cell[2], (h - 1 + FOOT_Y) * small - cell[3]);
+    const { texture, x, y } = wet?.shade ?? {
+      texture: low.cell('shade-idle', cell),
+      x: cell[2],
+      y: cell[3],
+    };
+    const sprite = this.p.shadows.pool.put(texture, footX, footY, (px / small) * size);
+    sprite.pivot.set(w * FOOT_X * small - x, (h - 1 + FOOT_Y) * small - y);
     sprite.skew.set(skew, 0);
     sprite.alpha = strength;
   }

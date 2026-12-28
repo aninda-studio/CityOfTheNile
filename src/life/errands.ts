@@ -26,6 +26,9 @@ const IN_THE_OPEN: Readonly<Partial<Record<BuildingId, string>>> = {
   cemetery: 'hoe',
 };
 
+/** Nobody works where the water stands deeper than this, in tiles: over the knee. */
+const KNEE = 0.1;
+
 /** What there is to do in the fields, in the order in which it cannot wait. */
 const FIELD_WORK: readonly (readonly [What, Why])[] = [
   ['ripe', 'reap'],
@@ -105,12 +108,18 @@ class Household extends Company {
     }
     const k = handsOf(this.town).placeOf(me);
     const place = this.townPlace(b, k);
+    const stands = place ?? (IN_THE_OPEN[b.type] ? this.town.places.within(b, k) : null);
+    const drowned = (): boolean => stands !== null && this.town.land.depthAt(stands.x, stands.y) > KNEE;
+    if (drowned()) {
+      yield* this.aboutTheHouse(me, home);
+      return;
+    }
     let there: boolean;
     if (place) there = yield go(place, 'work', { into: b });
     else if (b.built < 1 || b.stage !== undefined) {
       yield* this.build(me, home, b, until);
       return;
-    } else if (IN_THE_OPEN[b.type]) there = yield go(this.town.places.within(b, k), 'work', { into: b });
+    } else if (stands) there = yield go(stands, 'work', { into: b });
     else there = yield goInto(b, 'work');
     if (!there) {
       yield* this.cutOff(me, home);
@@ -118,7 +127,7 @@ class Household extends Company {
     }
     if (place?.thing) me.hold(place.thing);
     const act = place?.act ?? IN_THE_OPEN[b.type] ?? 'stand';
-    while (me.hour < until && this.town.building(job)) {
+    while (me.hour < until && this.town.building(job) && !drowned()) {
       yield stay(act, me.dice.between(8, 20), 'work', place ? { face: place.face } : {});
       if (handsOf(this.town).jobOf(me) !== job) break;
     }
