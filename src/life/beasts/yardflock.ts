@@ -100,6 +100,8 @@ const BETTER = 0.07;
 const LUCK = 0.2;
 /** With less than this to eat it is only a place to stand about in. */
 const BARREN = 0.2;
+/** Seconds after which a handful of grain is eaten up and the man strews another. */
+const HANDFUL: readonly [number, number] = [18, 36];
 /** Where no ground will do they look again after so many seconds. */
 const LATER = 8;
 /** So many seconds at most they wait for one another before the door. */
@@ -484,10 +486,14 @@ export class YardFlock extends Company {
       if (!same()) return;
       yield go(this.beside(place), stage, { near: 0.2 });
     }
+    let eaten = Number.NEGATIVE_INFINITY;
     while (same()) {
       const stray = stage === 'feed' ? this.strayed(place) : undefined;
       if (stray) yield follow(stray, 4, 'drive', { behind: BEHIND, towards: place });
-      if (this.fed && dice.chance(0.3)) yield stay('pour', dice.between(3, 5), 'feed');
+      if (this.fed && this.town.seconds >= eaten) {
+        yield stay('pour', dice.between(3, 5), 'feed');
+        eaten = this.town.seconds + dice.between(...HANDFUL);
+      }
       yield stay(dice.chance(0.55) ? 'lean' : 'squat', dice.between(7, 18), 'mind', { until: () => !same() });
       if (same() && dice.chance(0.3)) yield go(this.beside(place), 'mind', { near: 0.2, pace: 0.7 });
     }

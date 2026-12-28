@@ -47,9 +47,9 @@ export const SCRUB: Food = new Set([...GREEN, G.Sand]);
 /** Whatever is soft: there grain was strewn, or there is something to root for. */
 export const SOFT: Food = new Set([...GREEN, G.Bare, G.Sand]);
 
-/** Whether there is anything of it to eat at a point. */
+/** Whether there is anything of it to eat at a point. The river may stand, or soon come, over a corner of a green tile. */
 export const grows = (town: Town, food: Food, x: number, y: number): boolean =>
-  food.has(town.land.groundAt(x, y));
+  food.has(town.land.groundAt(x, y)) && town.dry(x, y);
 
 /** Whether there is anything of it under somebody's mouth, which is half its length before its middle. */
 export function hasABite(me: Being, town: Town, food: Food): boolean {
@@ -87,7 +87,7 @@ export function shareWith(
   return n / LOOKS;
 }
 
-/** The next mouthful lies a little before it, rarely behind; and only where there is something to eat and room to stand. */
+/** The next mouthful lies a little before it, rarely behind; and only where there is something to eat and room to stand on dry ground. */
 export function nextBite(
   me: Being,
   town: Town,
@@ -102,6 +102,7 @@ export function nextBite(
     const y = me.y + Math.sin(a) * r;
     const [bx, by] = [x + Math.cos(a) * me.length * 0.5, y + Math.sin(a) * me.length * 0.5];
     if (food && !grows(town, food, bx, by)) continue;
+    if (!town.dry(x, y)) continue;
     const cost = town.ways.cost(me.kind.walker, x, y);
     if (cost > 0 && cost < GOOD && !town.taken(x, y, me.room, me) && town.hasRoom(me, x, y, a))
       return { x, y };
