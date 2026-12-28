@@ -12,8 +12,8 @@ const { river, early, later, economy, society, monuments, pictures } = WORKS;
 const birds = LIFE_WORKS.birds.full;
 const mereruka = LIFE_WORKS.mereruka.full;
 
-/** The low turning stand of the early potters, in the missions before the wheel. */
-const TURNING_STAND: readonly string[] = [economy.wodzinska, economy.nicholsonPottery];
+/** The low turning stand of the potters in missions 2 to 5, and the first signs of a wheel. */
+const TURNING_STAND: readonly string[] = [economy.wodzinska, economy.nicholsonPottery, economy.doherty];
 /** The breweries of Nekhen and Abydos. */
 const FIRST_BREWERIES: readonly string[] = [
   early.breweriesNekhen,
@@ -42,7 +42,13 @@ export const NOTE_WORKS: Readonly<Record<string, readonly string[]>> = {
   'b.reedCutter.h': [early.hayesAncient, society.amarnaCemetery, early.pyramidArt],
   'b.brickyard.h': [economy.emeryBrick, monuments.emeryArchitecture],
   'b.woodcutter.h': [river.butzer, economy.lucas, early.breasted],
-  'b.quarry.h': [economy.harrellQuarries, economy.bloxam, monuments.engelbachProblem, monuments.lightbody],
+  'b.quarry.h': [
+    economy.harrellQuarries,
+    economy.bloxam,
+    monuments.engelbachAswan,
+    monuments.engelbachProblem,
+    monuments.lightbody,
+  ],
 
   // ---- buildings: crafts
   'b.potter.h': [economy.nicholsonPottery, economy.nicholsonKilns, economy.knoblauch],
@@ -54,13 +60,13 @@ export const NOTE_WORKS: Readonly<Record<string, readonly string[]>> = {
   // ---- buildings: trade and transport
   'b.storehouse.h': [economy.eyreVillage, economy.haring, economy.katary],
   'b.market.h': [economy.bartaFetekti, economy.haring],
-  'b.dock.h': [monuments.tallet, economy.vinsonTransport, economy.eyreVillage],
-  'b.ferry.h': [river.willcocks, economy.koppJunk, economy.harrellQuarries],
+  'b.dock.h': [monuments.tallet, economy.vinsonTransport, economy.haring, economy.eyreVillage],
+  'b.ferry.h': [river.butzer, river.willcocks, economy.koppJunk, economy.harrellQuarries],
 
   // ---- buildings: the town and its offices
   'b.townCentre.h': [later.moellerLahun, river.butzer],
   'b.scribes.h': [economy.peetRhind, society.zinn, society.lazaridis, early.teeterBefore],
-  'b.school.h': [society.zinn, society.lazaridis, society.erman],
+  'b.school.h': [society.zinn, society.lazaridis, society.erman, society.ramesseumSchool],
   'b.court.h': [society.lippert, economy.eyreLabour, society.johnson],
   'b.physician.h': [early.breasted, economy.gardinerSinai, society.ritner, society.grassler],
   'b.guardPost.h': [early.breasted, later.peetRobberies, society.teeterMeresamun],
@@ -100,10 +106,10 @@ export const NOTE_WORKS: Readonly<Record<string, readonly string[]>> = {
   ],
 
   // ---- discoveries
-  'disc.nilometer.h': [early.breasted, river.neale],
+  'disc.nilometer.h': [early.breasted, river.neale, river.strabo],
   'disc.recordKeeping.h': [early.teeterBefore, monuments.tallet, economy.katary, early.emery],
-  'disc.pottersWheel.h': [economy.nicholsonPottery, economy.wodzinska, early.breasted],
-  'disc.brickMoulds.h': [economy.emeryBrick, later.petrieKahun],
+  'disc.pottersWheel.h': [economy.nicholsonPottery, economy.wodzinska, economy.doherty, early.breasted],
+  'disc.brickMoulds.h': [economy.emeryBrick, later.griffithKahun],
   'disc.copperTools.h': [early.midantReynes, early.hayesAncient, economy.lucas],
   'disc.oxPlough.h': [early.emery, early.pyramidArt, river.butzer],
   'disc.granaryDesign.h': [early.wendrich, economy.bardonova],

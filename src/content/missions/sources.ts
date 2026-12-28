@@ -34,7 +34,8 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
   ],
   // Teeter: breweries, the oval court, the buried beasts and their date. Van Neer and De Cupere: which beasts. Moeller:
   // how many people, and when. Aziz: the river at the town's door. Petrie and Quibell, Emery: mud brick in this age.
-  // Nicholson, Wodzińska: pots without a wheel. Butzer: the oldest digging to lead the flood. Dee: the dates.
+  // Nicholson, Wodzińska: pots without a wheel. Doherty: when the wheel came. Butzer: the oldest digging to lead the
+  // flood. Dee: the dates.
   m2: [
     early.teeterBefore,
     LIFE_WORKS.nekhen30.full,
@@ -47,10 +48,11 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     economy.emeryBrick,
     economy.nicholsonPottery,
     economy.wodzinska,
+    economy.doherty,
   ],
   // Teeter: the name of the city, the tombs at Saqqara and Abydos. Hayes 1953, Emery: Menes, Narmer or Aha. Herodotus:
   // the founding story. Midant-Reynes, Hayes 1965: Maadi and its copper. Egyptian Art: the annals. Tallet: the oldest
-  // written papyri. Ghoneim: the river's move eastward. Rossel: the donkey. Dee: the dates.
+  // written papyri. Leach: the older blank roll. Ghoneim: the river's move eastward. Rossel: the donkey. Dee: the dates.
   m3: [
     early.dee,
     early.teeterBefore,
@@ -61,6 +63,7 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     early.hayesAncient,
     early.pyramidArt,
     monuments.tallet,
+    economy.leach,
     early.rossel,
     river.ghoneim,
   ],
@@ -117,13 +120,15 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     later.hayesScepter2,
   ],
   // Petrie, University College London, Doyen, Moeller, Hartwig: the town, its plan, houses, granaries and people.
-  // Petrie 1891 with Griffith: the papers and their date. Butzer, Petrie 1889, Gardiner, Cruz-Uribe: the lake country,
-  // its channel, its names and who is credited. Grajetzki: Amenemhat III. Murnane, Breasted, Mahfouz, Boston University:
-  // the harbour for Punt. The Inscriptions of Sinai: the mines and the physicians. Peet, Hayes 1959: the measuring of
-  // fields and the tomb that shows it. Zinn, Lazaridis: schools. Lippert: courts. Lucas: bronze and copper.
+  // Petrie 1891 with Griffith, Parkinson: the papers and their date. Butzer, Petrie 1889, Gardiner, Cruz-Uribe: the lake
+  // country, its channel, its names and who is credited. Grajetzki: Amenemhat III. Murnane, Breasted, Mahfouz, Boston
+  // University: the harbour for Punt. Breasted, Ancient Egypt Transformed: the stone of the king's first year. The
+  // Inscriptions of Sinai: the mines and the physicians. Peet, Hayes 1959: the measuring of fields and the tomb that
+  // shows it. Zinn, Lazaridis: schools. Lippert: courts. Lucas: bronze and copper.
   m7: [
     later.petrieKahun,
     later.petrieIllahun,
+    later.parkinson,
     later.uclLahun,
     later.doyen,
     later.moellerLahun,
@@ -139,6 +144,7 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     early.breasted,
     later.mahfouz,
     later.bostonGawasis,
+    later.oppenheim,
     economy.gardinerSinai,
     economy.peetRhind,
     society.zinn,
@@ -149,8 +155,9 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
   // Hayes, Creativity and Innovation: her reign, the terraced temple and its overseers. Breasted: the inscriptions of the
   // obelisk's base and of the voyage to Punt. Digital Karnak, Sullivan, University of Memphis, the ministry: Ipet-sut
   // and its obelisks. Engelbach: the obelisk left in the quarry, and how one is set up. Vinson, Ward, Dominy: ships and
-  // Punt. Darnell, Jauhiainen, Stadler: the festivals. Winlock, Szafrański: the excavation. Lucas: bronze. Manassa
-  // Darnell: the court in the north. Lippert: courts. Butzer: the shaduf and its pictures.
+  // Punt. Bard and Fattovich: the state of the harbour in her time. Darnell, Jauhiainen, Stadler: the festivals. Winlock,
+  // Szafrański: the excavation. Lucas: bronze. Manassa Darnell: the court in the north. Lippert: courts. Butzer: the
+  // shaduf and its pictures.
   m8: [
     later.hayesScepter2,
     later.galan,
@@ -162,6 +169,7 @@ export const MISSION_SOURCES: Readonly<Record<string, readonly string[]>> = {
     monuments.engelbachAswan,
     monuments.engelbachProblem,
     later.vinsonSea,
+    later.bardFattovich,
     economy.ward,
     later.dominy,
     society.darnell,

@@ -25,7 +25,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 
 **When**
 - m2, m3, m4: no wheel and no tower kiln. Pots built by hand, in m4 also on a low stand turned slowly by hand; a pit or a low smoking heap [2][4][6].
-- m5: the same is the safe picture. One wheel at most, and a tower kiln, are [inferred]: tiny wheel-made pots come from a foundation deposit of King Sneferu (c. 2600 BC) [5], and a 4th Dynasty wheel with a stone disc was announced from Kom Ombo in 2018, so far without a full report [54].
+- m5: the same is the safe picture. One wheel at most, and a tower kiln, are [inferred]: tiny wheel-made pots, 7 to 8 cm high, come from a foundation deposit of King Sneferu (c. 2600 BC) [5][72], and a 4th Dynasty wheel with a stone disc was announced from Kom Ombo in 2018, so far without a full report [54].
 - m6, m7, m8: low wheel and tower kiln, sure. Both are first pictured in the tomb of Ti, 5th Dynasty (c. 2450 BC) [55][42]; by m6 most pots are wheel-made [6].
 - Kilns with a holed floor were dug at Old Kingdom Elephantine, Buhen and Balat, none dated closely enough for m4 or m5 [1][39][43]. The one at Dahshur is Old Kingdom for [39], Middle Kingdom for [43]. "Highly sophisticated kilns" of c. 3500 BC are named in one manual and not described [6].
 
@@ -35,7 +35,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 
 **The game says**
 - `b.potter.h`: beer jars, bread moulds, cooking and storage pots, Nile mud firing red-brown: confirmed [2][6]. "Baked in kilns fuelled with dung, chaff and scrub": in the first missions there were pits and heaps, not kilns; the one kiln whose fuel was looked at (by eye) burnt mainly grass [43]; dung as fuel was not found in any source read. Better: "The first pots were fired in pits and heaps, later ones in round brick kilns, over grass and brush." [1][43]
-- `disc.pottersWheel.h`: "found no firm date for the wheel's arrival, so none is given". The first picture has a date. Better: "Egyptian potters first built their pots by hand, some on a slow turning stand. The wheel is first pictured in the pyramid age, about 2450 BC." [42][55] The wheel is offered in m2 and known in m3, some 500 to 1,000 years before the first sign of one [2][5][42].
+- `disc.pottersWheel.h`: "found no firm date for the wheel's arrival, so none is given". The first picture has a date. Better: "Egyptian potters first built their pots by hand, some on a slow turning stand. The wheel is first pictured in the pyramid age, about 2450 BC." [42][55] The wheel is offered in m2 and known in m3, some 500 to 1,000 years before the first sign of one [2][5][42]. **28 December 2026:** answered. Missions 2 to 5 call the discovery "The turning stand", and every note says that the first signs found of a true wheel are the small pots made for a pyramid of Sneferu [72].
 
 ### weaver — Weaver's yard
 
@@ -491,6 +491,7 @@ Added by the second reader, opened on 27 December 2026:
 69. Butorac, J. and others, "The influence of stages of maturity on the agronomic traits of fibre flax introduced varieties", Journal of Central European Agriculture 19(1), 2018, pp. 142-152. https://hrcak.srce.hr/file/289033 (journal paper, modern flax)
 70. Ozkan, U. and others, "Wood color variation in anatomical sections of Cedrus libani from two Mediterranean regions", BioResources 20(3), 2025, pp. 7278-7292. https://doi.org/10.15376/biores.20.3.7278-7292 (journal paper, colour measured on fresh wood)
 71. Samuel, D., "Their Staff of Life: Initial Investigations on Ancient Egyptian Bread Baking", Amarna Reports V, 1989, chapter 12, pp. 253-290. Same address as 38 (excavation report and trial)
+72. Doherty, S. K., "The Introduction of the Potter's Wheel to Ancient Sudan", Interdisciplinaria Archaeologica XII/2, 2021, pp. 299-309, here 300-301. https://doi.org/10.24916/iansa.2021.2.14 (journal paper; added on 28 December 2026 beside the same author's museum page [5])
 
 ## Not found
 
@@ -520,7 +521,7 @@ Second reader: a fresh Claude helper who did not write this sheet, 27 December 2
 | goods b: pottery, linen, flax, papyrus, tools, copper, gold | [6] colour plates, all periods (seen); [44] pp. 191-194; [69] pp. 144, 149; [66] p. 386; [56] pls XVII, XVIII, [M 544507], [M 544617], [M 548568], [M 552472], [M 559637], [M 568257]; [10] | Shapes by age, linen, tools, copper, gold right. Blue bands come later than m8; black tops end with m2; the green of old blades is only rust | Pottery m3 and m8, flax colour sourced, stripe, blade, icons |
 | goods c: mud brick, dried mud, wood, cedar, stone, incense, jewellery, reeds | [70]; [66] pp. 111-114; [53] pls LXXVIII, LXXIX (seen); [21]; [20]; [23]; [24]; [33]; [M 544591], [M 544639], [M 545070], [M 547636] (seen). Dried mud: no source looked for | Heap, basket trees, faience, bricks, stone, bark right. Cedar is yellow-brown, not red; bundles have one tie; the bead collar is of m7 | Cedar and incense colours sourced, tie, gold collar for m8 |
 
-- **Potter, m2 to m4:** no wheel and no tower kiln. Pots are built by hand, on a slow turning stand at most, and fired in a pit or a low smoking heap. The same is safest for m5. The picture is right for m6 to m8.
+- **Potter, m2 to m4:** no wheel and no tower kiln. Pots are built by hand, on a slow turning stand at most, and fired in a pit or a low smoking heap. The same is safest for m5. The picture is right for m6 to m8. 28 December 2026: [72] bears this out. The wheel came under Sneferu for small offering pots, found at the tombs of kings and the great; beer jars were coiled, bread moulds formed over a core, platters pinched, and jars, bowls and plates built of coils, by hand or on the wheel, until the First Intermediate Period.
 - **Coppersmith:** m3 to m6 no open hearth: the fire burns inside a lidded crucible, men blow through long pipes, the metal runs out at knee height on to a flat surface. m7: one low open hearth, two seated blowers. m8: foot bellows, a crucible between two red-brown sticks, a row of clay funnels, no blowpipes.
 - **Quarries, m4 to m8:** limestone men squat or kneel in the trench, only the man at the open face stands; blocks of m4 are small, about 50 cm. Granite men squat and strike a ball of about 15 cm straight down; the long trench round a block is proven only from the New Kingdom on.
 - **Brickyard:** in m2 few, lumpy bricks shaped by hand, no frame; in every age the moulder bends from the hips and does not squat.

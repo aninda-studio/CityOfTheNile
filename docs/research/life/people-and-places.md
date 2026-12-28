@@ -186,7 +186,7 @@ Each block names only the people who do not work there. "Stay" is how long the f
 - After m8 at least three local men of standing sit, with a bailiff and a scribe; they may send a man to look at the thing in dispute or go themselves [10]. Bystanders who listen are a [guess].
 
 **School**
-- m7–m8 only, and no building: boys sit, probably out of doors, with potsherds, flakes of stone or boards; the place is not fixed [9].
+- m7–m8 only, and no building known from that age: boys sit, probably out of doors, with potsherds, flakes of stone or boards; the place is not fixed [9]. (28 December 2026: excavators reported a school building beside the Ramesseum in 2025, some two centuries after m8; town-boats.md [82].)
 - The mother comes every day with bread and beer [4, p. 239] (after m8); at midday the boys run off shouting [4, p. 71] (m7).
 
 **Physician** (m4–m8, ranks.md)
@@ -383,7 +383,7 @@ A man of the desert valley of Natron comes with donkeys laden with natron, salt,
 - Who of a house fetched its water, and how often; a greeting or a farewell between equals.
 - What a public drinking place of m7 looked like; a jar point at Giza or Lahun.
 - A picture of a market before c. 2450 BC; market days and hours in any age.
-- A building that was a school, a law court or a house of healing.
+- A building of our ages that was a school, a law court or a house of healing (a school after m8: see 3.6).
 - What share of the harvest was due in our missions; what a thief had to pay in the records opened.
 - A wedding rite or a wedding meal.
 - Who dug the grave and carried the dead of a poor house; what people did at graves on ordinary days before m8.

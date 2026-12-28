@@ -149,7 +149,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 
 ### school (3x2 tiles, 13.8 x 9.2 m; m7 and m8)
 **Show**
-- No school building has been found: not at Lahun, not at the Ramesseum; at the tomb-builders' village it lay outside the houses. [6][48]
+- No school building is known at Lahun; at the tomb-builders' village it lay outside the houses. [6][48] Beside the Ramesseum (after m8) excavators reported one in April 2025, attached to the temple, with drawings and toys; its plan was recorded, but we found none published. [82]
 - Teaching probably took place out of doors, and its place was not fixed. [6]
 - So: a yard of trodden earth beside an official building or a temple, with a mat or two in the shade of a wall or tree. [6, inferred]
 - The teacher sits on a low stool or squats, a rod or a board in his hand. [guess]
@@ -162,7 +162,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 **When** One form.
 **Never** Desks, benches, a blackboard, books, rows of tables, a class half of girls (hardly attested [6]), a school house with a sign.
 **Look at** The writing board of an apprentice scribe, Met 28.9.5, and the board Met 28.9.4 [60].
-**The game says** "House of instruction", attached to a palace, temple or office; boys copying for years: supported. [6][48] The word is known from the 10th Dynasty, regular schools from the Middle Kingdom, [48] so the last sentence can become firm: "Schools of this kind are known from the Middle Kingdom, some centuries after the great pyramids; no school building has been found." and "we could not re-read them" can go.
+**The game says** "House of instruction", attached to a palace, temple or office; boys copying for years: supported. [6][48] The word is known from the 10th Dynasty, regular schools from the Middle Kingdom, [48] so the last sentence can become firm: "Schools of this kind are known from the Middle Kingdom, some centuries after the great pyramids; no school building has been found." and "we could not re-read them" can go. **28 December 2026:** the game now ends with the building reported in 2025 beside a temple of Ramesses II [82].
 
 ### court (2x2 tiles, 9.2 m square; m2 to m8)
 **Show**
@@ -410,6 +410,7 @@ All opened on 25 December 2026. Kind: P = peer-reviewed paper or academic book; 
 79. S. Vinson, "Seafaring", UCLA Encyclopedia of Egyptology, 2009. https://escholarship.org/uc/item/9d93885v — P
 80. S. Rossel and others, "Domestication of the donkey: Timing, processes, and indicators", *PNAS* 105 (10), 2008, pp. 3715–3720. https://pmc.ncbi.nlm.nih.gov/articles/PMC2268817/ — P
 81. Institut français d'archéologie orientale, Cairo, "Ouadi el-Jarf", page of the excavation. https://www.ifao.egnet.net/archeologie/ouadi-el-jarf/ — E
+82. "'House of Life' School Discovered at the Ramesseum in Luxor", *Archaeology Magazine*, Archaeological Institute of America, 7 April 2025. https://archaeology.org/news/2025/04/07/house-of-life-school-discovered-at-the-ramesseum-in-luxor/ — news report, quoting the head of Egypt's Supreme Council of Antiquities; opened 28 December 2026. The ministry's own page could not be found
 
 ## Not found
 - **School building**: none identified anywhere. [6][48]

@@ -444,12 +444,12 @@ describe('missions 7 and 8: wording', () => {
     expect(m7('changed')).toMatch(/king's pyramid beside it is not built in the game/);
     // Most of the papers are later than the mission, and the game's own works are called so.
     expect(m7('known')).toMatch(
-      /Most of them are later than this mission: they begin some forty years on, under King Amenemhat III/,
+      /Most of them are later than this mission: the temple's papers belong mostly to the next two reigns/,
     );
     expect(m7('changed')).toMatch(/are the game's own/);
     // The harbour for Punt was his too, but nothing says that he sent ships there.
     expect(m7('changed')).toMatch(
-      /the one stone he left there does not speak of Punt, so there is no voyage/,
+      /the inscribed stone of his first year, from a valley near by, does not speak of Punt, so there is no voyage/,
     );
     // What is known of the age and not of this town or this party is said to be so.
     expect(m7('changed')).toMatch(/Sinai is the game's own, but such parties went in this age/);
@@ -502,7 +502,12 @@ describe('missions 7 and 8: wording', () => {
     expect(m8('unsure')).toMatch(
       /often called its designer too, but we found no text of the time that says so/,
     );
-    expect(m8('unsure')).toMatch(/perhaps 20 metres long and nearly 5 wide: so large is a copy/);
+    expect(m8('unsure')).toMatch(
+      /perhaps 20 metres long and nearly 5 wide: a copy built after the reliefs is of that size, and it sailed/,
+    );
+    expect(m8('unsure')).toMatch(
+      /may be of about her time, though the harbour is said to have been no longer usable by then/,
+    );
     expect(m8('unsure')).toMatch(/How many men they carried is not known/);
     // The king's fleet came home before the mission begins: the player's voyage is the game's own.
     expect(m8('changed')).toMatch(/c\. 1471 BC, the year before this mission begins/);

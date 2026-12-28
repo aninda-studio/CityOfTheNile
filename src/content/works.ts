@@ -35,6 +35,8 @@ export const WORKS = {
     parker: 'R. A. Parker, The Calendars of Ancient Egypt (Oriental Institute, Chicago, 1950)',
     pliny:
       'Pliny the Elder, Natural History, book 5, sections 57 to 58: the Latin text, and the translation of J. Bostock and H. T. Riley (1855)',
+    strabo:
+      'Strabo, Geography, book 17, chapter 1, section 48, translated by H. C. Hamilton and W. Falconer (London, 1903)',
     walker:
       'M. Walker and others, "Formal ratification of the subdivision of the Holocene Series/Epoch", Episodes 41 (2018)',
     willcocks: 'W. Willcocks, Egyptian Irrigation (London, 1889)',
@@ -91,6 +93,8 @@ export const WORKS = {
   /** The Middle and New Kingdoms. */
   later: {
     bostonGawasis: 'Boston University, "Archaeological Investigations at Mersa/Wadi Gawasis, Egypt"',
+    bardFattovich:
+      'K. A. Bard and R. Fattovich, "Spatial Use of the Twelfth Dynasty Harbor at Mersa/Wadi Gawasis for the Seafaring Expeditions to Punt", Journal of Ancient Egyptian Interconnections 2 (2010)',
     cruzUribe:
       'E. Cruz-Uribe, "The Lake of Moeris: A Reprise", in Life in a Multi-Cultural Society (Oriental Institute, Chicago, 1992)',
     digitalKarnak:
@@ -103,6 +107,7 @@ export const WORKS = {
       'J. M. Galán, B. M. Bryan and P. F. Dorman (eds), Creativity and Innovation in the Reign of Hatshepsut (Oriental Institute, Chicago, 2014)',
     gardinerWilbour: 'A. H. Gardiner, The Wilbour Papyrus, volume II (1948)',
     grajetzki: 'W. Grajetzki, "Late Middle Kingdom", UCLA Encyclopedia of Egyptology (2013)',
+    griffithKahun: 'F. Ll. Griffith, Hieratic Papyri from Kahun and Gurob (London, 1898)',
     hartwig:
       'M. Hartwig, "Daily Life in the Village of Hetep-Senusret (Lahun)", Michael C. Carlos Museum, Emory University (2022)',
     hayesScepter2:
@@ -117,6 +122,10 @@ export const WORKS = {
     moellerLahun:
       'N. Moeller, "The Foundation and Purpose of the Settlement at Lahun during the Middle Kingdom: A New Evaluation", in Essays for the Library of Seshat (Oriental Institute, Chicago, 2017)',
     murnane: 'W. J. Murnane, Ancient Egyptian Coregencies (Oriental Institute, Chicago, 1977)',
+    oppenheim:
+      'A. Oppenheim and others (eds), Ancient Egypt Transformed: The Middle Kingdom (The Metropolitan Museum of Art, New York, 2015)',
+    parkinson:
+      'R. B. Parkinson, "Libraries in Ancient Egypt, c. 2600–1600 BCE", in Libraries before Alexandria (Oxford University Press, 2019)',
     peetRobberies: 'T. E. Peet, The Great Tomb-Robberies of the Twentieth Egyptian Dynasty (1930)',
     petrieHawara: 'W. M. F. Petrie, Hawara, Biahmu, and Arsinoe (1889)',
     petrieKahun: 'W. M. F. Petrie, Kahun, Gurob, and Hawara (London, 1890)',
@@ -144,6 +153,8 @@ export const WORKS = {
     deirDatabase: 'The Deir el-Medina Database (Leiden University), ostracon O. DeM 73',
     delvaux:
       "S. Delvaux, \"L'enseignement de la documentation iconographique de l'Ancien et du Moyen Empire quant à l'utilisation du traîneau\", Journal of Ancient Egyptian Architecture 3 (2018)",
+    doherty:
+      'S. K. Doherty, "The Introduction of the Potter\'s Wheel to Ancient Sudan", Interdisciplinaria Archaeologica 12 (2021)',
     driauxState:
       'D. Driaux, "Water supply of ancient Egyptian settlements: the role of the state", Water History 8 (2016)',
     driauxWater: 'D. Driaux, "Community Water Supply", UCLA Encyclopedia of Egyptology (2026)',
@@ -213,6 +224,8 @@ export const WORKS = {
     lazaridis: 'N. Lazaridis, "Education and Apprenticeship", UCLA Encyclopedia of Egyptology (2010)',
     lippert: 'S. Lippert, "Law Courts", UCLA Encyclopedia of Egyptology (2012)',
     pinch: 'G. Pinch and E. A. Waraksa, "Votive Practices", UCLA Encyclopedia of Egyptology (2009)',
+    ramesseumSchool:
+      '"\'House of Life\' School Discovered at the Ramesseum in Luxor", Archaeology Magazine, Archaeological Institute of America (7 April 2025)',
     ritner:
       'R. K. Ritner, The Mechanics of Ancient Egyptian Magical Practice (Oriental Institute, Chicago, 1993)',
     sullivanRitual: 'E. Sullivan, "The Daily Ritual", Digital Karnak (University of California, 2008)',

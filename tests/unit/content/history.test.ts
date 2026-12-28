@@ -218,8 +218,11 @@ describe("the designer's rulings, in the notes", () => {
     has('note.value', /measures of grain/);
   });
 
-  it('gives Imhotep to later Egyptians, and dates the strike by the reign alone', () => {
-    has('b.stepPyramid.h', /whom later Egyptians honoured as its builder/);
+  it('says of Imhotep that no text of his time makes him the builder, and dates the strike by the reign alone', () => {
+    has(
+      'b.stepPyramid.h',
+      /names the official Imhotep, who is usually taken for its builder; so far as is known, no text of his time says so/,
+    );
     has('good.rations.h', /year 29 of Ramesses III, in the twelfth century BC/);
   });
 

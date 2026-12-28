@@ -6,19 +6,26 @@
 
 type Words = Readonly<Record<string, string>>;
 
-/** The common keys that a mission before the potter's wheel reads otherwise: the discovery, its note, a potter's work. */
+/** The common keys that a mission reads otherwise in whose age everyday pots were not yet made on the potter's wheel. */
 export const TURNING_STAND = ['disc.pottersWheel', 'disc.pottersWheel.h', 'life.doing.work.turn'] as const;
 
-/** The turning stand, for the missions before the later pyramid age (2 to 5). */
-export const turningStand = (mission: string): Words => ({
+/** The note on the stand, as the missions before the first wheels tell it (2 to 4). */
+const BEFORE_THE_WHEEL =
+  'Egyptian potters first built their pots by hand, often from coils of clay. Marks on the rims of some show that they were turned slowly on a simple stand while they were shaped. The first signs found of a true wheel, which spins, are small pots made for a pyramid of Sneferu, the king before Khufu.';
+
+/** The note in mission 5: the wheel has come under the king before, for small pots, and the everyday ones do without. */
+export const BESIDE_THE_FIRST_WHEELS =
+  'Egyptian potters built their pots by hand, often from coils of clay, and some were turned slowly on a simple stand. The first signs found of a true wheel, which spins, are small pots made for a pyramid of Sneferu, the king before Khufu. Beer jars and bread moulds were still made by hand.';
+
+/** The turning stand, for the missions in which everyday pots were made without the wheel (2 to 5). */
+export const turningStand = (mission: string, note = BEFORE_THE_WHEEL): Words => ({
   [`${mission}.as.disc.pottersWheel`]: 'The turning stand',
-  [`${mission}.as.disc.pottersWheel.h`]:
-    'Egyptian potters first built their pots by hand, often from coils of clay. Marks on the rims of some show that they were turned slowly on a simple stand while they were shaped. The first true wheels known, which spin, are of the later pyramid age, Dynasty 5 or 6.',
+  [`${mission}.as.disc.pottersWheel.h`]: note,
   [`${mission}.as.life.doing.work.turn`]: 'Turns the pot on a low stand.',
 });
 
 /** The breweries of the age before the pyramids, for missions 2 and 3; the common note tells of the bakeries of Giza. */
 export const firstBreweries = (mission: string): Words => ({
   [`${mission}.as.b.bakery.h`]:
-    'At Nekhen more than ten breweries stood on the edge of the town, each with a set of great clay vats over a slow fire. At Abydos, about the time of the first kings, rows of forty vats made beer by the thousand litres.',
+    'At Nekhen more than ten breweries stood on the edge of the town, each with a set of great clay vats over a slow fire. At Abydos, about the time of the first kings, a far larger one had about forty vats in each of its long buildings and could brew some 22,000 litres at a time.',
 });

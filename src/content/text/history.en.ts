@@ -18,7 +18,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.house.h':
     "Ordinary homes were of sun-dried mud brick, with a flat roof that gave more room for storage and work. Most stood on the plain and now lie under later towns. The best-known plans come from towns founded by the state at the desert's edge; Abu (Elephantine) and Abydos show how homes grew in towns nobody had planned.",
   'b.granary.h':
-    'Under the kings grain was collected as tax or rent, kept in granaries and paid out again as rations. A full granary could carry a town through a poor flood, as long as order held. Real ones were round bins of mud brick, filled through a hole in the top and emptied through a small hatch in the side; clay models of them go back to the first kings, and rows of them are carved in tombs of the pyramid age.',
+    'Under the kings grain was collected as tax or rent, kept in granaries and paid out again as rations. A full granary could carry a town through a poor flood, as long as order held. The usual one was a round bin of mud brick, filled through a hole in the top and emptied by a hatch in the side; clay models of it go back to the first kings, and in the Middle Kingdom great houses had square rooms for grain instead.',
   'b.fishery.h':
     "The river fed people long before anyone farmed beside it. At many of the earliest farming sites most of the animal bones are of fish, and more than three thousand years later fish was still part of a workman's pay. There were fish in every season, but the best catches came with the flood: as it spread, big fish swam into the shallows to spawn, and as it fell, smaller ones were left behind in pools.",
   'b.garden.h':
@@ -36,7 +36,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.well.h':
     "In most towns water was carried, by people and donkeys, from the river, a canal or a shallow water-hole in the fields. Deep wells with stairs are known from the city of Akhetaten (Amarna), in the yards of large houses and in open spaces. The tomb-builders' village near Waset (Thebes) had its water carried up to it; where the carriers drew it is not known.",
   'b.nilometer.h':
-    "A nilometer measured how high the flood rose, and the height was written down from the first kings on. The oldest marks known are lines cut in the river rock in Nubia; the stairway at Abu (Elephantine) that visitors see has scales of Roman times. The forecast is the game's own device.",
+    "A nilometer measured how high the flood rose, and a stone of royal annals gives a height for each year back to the first kings. The oldest marks known are lines cut in the river rock in Nubia; the stairway at Abu (Elephantine) that visitors see has scales of Roman times. The forecast is the game's own device.",
   'b.shaduf.h':
     "A shaduf is a pole on a pivot, with a bucket at one end and a weight at the other, that lifts water more than a metre. It appears in Egypt in the New Kingdom, the age of the great temples, and its pictures are later than Hatshepsut's time. It watered gardens and plots on the banks, not grain fields; the game lets it keep a field damp as well, which is a simplification.",
 
@@ -48,11 +48,11 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.woodcutter.h':
     'The trees of the valley were acacia, sycamore fig, tamarisk, willow and palms. Timber for great works was fetched from abroad: the annals of one king of the pyramid age record forty shiploads of conifer wood.',
   'b.quarry.h':
-    'Limestone was cut free with copper chisels and wooden mallets, along narrow trenches, and ordinary blocks were quarried as close to the building as possible. Granite was pounded away with balls of dolerite, a harder stone; in the workshop it was sawn and drilled with copper tools fed with sand, which did the cutting.',
+    'Limestone was cut free with copper chisels and wooden mallets, along narrow trenches, and ordinary blocks were quarried as close to the building as possible. Granite was pounded away with balls of dolerite, a stone too tough to splinter easily, sometimes with the help of fire; in the workshop it was sawn and drilled with copper tools fed with sand, which did the cutting.',
 
   // ---- buildings: crafts
   'b.potter.h':
-    'Pots were the containers of daily life: beer jars, bread moulds, cooking pots and storage jars. Everyday wares were made of Nile mud, which fires red-brown. At first they were baked in heaps or pits; by the pyramid age there were round kilns of brick, burning grass and brushwood.',
+    'Pots were the containers of daily life: beer jars, bread moulds, cooking pots and storage jars. Everyday wares were made of Nile mud, which fires red-brown. At first they were baked in heaps or pits; by the pyramid age there were round kilns of brick, and one of a later age, dug up in Nubia, had burned mostly grass.',
   'b.weaver.h':
     'Almost all clothing was linen, woven from flax and usually left undyed. Women probably sold cloth at market, and linen was a common means of payment. The first known signs of weaving in Egypt come from its earliest farming sites.',
   'b.papyrusMaker.h':
@@ -64,13 +64,13 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---- buildings: storage and movement
   'b.storehouse.h':
-    'Goods were collected as tax or rent, stored under seal, and paid out again as rations; how much of all goods went this way is argued about. The king had a treasury under a high official, and temples kept large stores of their own. Beside the great stores there was real barter between households.',
+    'Goods were collected as tax or rent, stored under seal, and paid out again as rations; how large a share of all goods went this way is disputed. The king had a treasury under a high official, and temples kept large stores of their own. Beside the great stores there was real barter between households.',
   'b.market.h':
     'Goods changed hands for goods, with no coins: a price could be reckoned in grain or metal and paid in whatever the buyer had. Scenes of such barter first appear in tombs of the Old Kingdom, the age of the pyramids. For earlier times there is neither picture nor text, so an earlier market is a guess.',
   'b.dock.h':
-    "The river carried almost everything. Boats went north with the current and sailed south on the wind, and the Egyptian word for 'riverbank' also meant 'marketplace'. A boat crew's logbook from the reign of Khufu tells of a harbour at Giza where stone for his pyramid was landed.",
+    "The river carried almost everything. Boats went north with the current and sailed south on the wind, and in the New Kingdom the word for 'riverbank' could also mean 'marketplace'. A boat crew's logbook from the reign of Khufu tells of a harbour at Giza where stone for his pyramid was landed.",
   'b.ferry.h':
-    "In the valley the river is about 800 to 1,000 metres wide: a barrier, and at the same time Egypt's great road. No road there was paved, and on land everything went on people's backs, on donkeys or on sledges. The ferry landing itself is the game's own device.",
+    "In the valley the river, when full, is on average 800 to 1,000 metres wide: a barrier, and at the same time Egypt's great road. No road there was paved, and on land everything went on people's backs, on donkeys or on sledges. The ferry landing itself is the game's own device.",
 
   // ---- buildings: civic
   'b.townCentre.h':
@@ -78,11 +78,11 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.scribes.h':
     'Scribes filled every office: they measured the fields with knotted ropes, reckoned the harvest and kept the accounts. Perhaps one to five people in a hundred could read. The earliest writing yet found is short: labels and seals on goods, and the names of years.',
   'b.school.h':
-    "Boys meant for office learned to write in a 'house of instruction' attached to a palace, temple or office. They copied classic texts for years; one of them mocks every trade except the scribe's. Schools of this kind are known from the Middle Kingdom, some centuries after the great pyramids; no school building has been found.",
+    "Boys meant for office learned to write in a 'house of instruction' attached to a palace, temple or office. They copied classic texts for years; one of them mocks every trade except the scribe's. Schools of this kind are known from the Middle Kingdom, some centuries after the great pyramids; in 2025 excavators reported the remains of one beside a temple of Ramesses II at Waset (Thebes).",
   'b.court.h':
     "Disputes over debts, hired donkeys, inheritance and theft went before a council of local notables. Both sides spoke for themselves, women as well as men, and the court used oaths, witnesses and written records. Much of the evidence comes from the tomb-builders' village of the New Kingdom.",
   'b.physician.h':
-    "Physicians served the king's court from the pyramid age on, and went with the parties he sent to the mines of Sinai. Healing joined remedies to spells, for the Egyptians did not separate medicine from magic. Medical texts survive on papyrus, and the records of one tomb-builders' crew note a man let off work to make remedies.",
+    "Physicians served the king's court from the pyramid age on, and in the Middle Kingdom some went with the parties sent to the mines of Sinai. Healing joined remedies to spells, for the Egyptians did not separate medicine from magic. Medical texts survive on papyrus, and the records of one tomb-builders' crew note a man let off work to make remedies.",
   'b.guardPost.h':
     "Stores and tombs needed guarding. A papyrus of c. 1100 BC records an official inspection of royal tombs at Waset (Thebes), which found one king's tomb robbed and every private tomb broken into. Policing fell to patrolmen called Medjay, a name that first belonged to a desert people of Nubia.",
   'b.expeditionOffice.h':
@@ -92,7 +92,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.shrine.h':
     'Small figures left at local shrines are among the oldest known traces of religion in Egypt. At first such places were probably open to everybody; later only priests went inside a temple. From c. 2000 BC the god was carried out at certain feasts, as a rule hidden in a cabin; for the age of the pyramids no source tells of it.',
   'b.temple.h':
-    "A temple was the house of a god, not a hall for worshippers. In the New Kingdom priests washed, dressed and fed the god's statue each day; bringing it food is much older, and the food then went to the staff as pay. Temples also owned fields, herds, ships and workshops and kept large stores of grain; whether these fed the people in bad years is disputed.",
+    "A temple was the house of a god, not a hall for worshippers. Priests set food before the god's statue, and afterwards it went to the staff as pay; in the New Kingdom they also washed and dressed the statue every day. Temples owned fields, herds, ships and workshops and kept large stores of grain; whether these fed the people in bad years is disputed.",
   'b.cemetery.h':
     'Most people had a simple grave. At the city of Akhetaten (Amarna) ordinary people lay in pits, wrapped in cloth and a mat, and the 381 graves dug in one of its cemeteries gave only 40 wooden coffins. Tombs fill our picture of Egypt because they stood in dry desert, while the towns lay on the wet plain.',
 
@@ -102,7 +102,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.whiteWalls.h':
     "Inebu-hedj, 'White Walls', was the first name of the city later called Memphis, where the valley meets the Delta. Tradition credits its founding to a king called Menes. The early city has not been found, so the walls shown in the game are imagined.",
   'b.stepPyramid.h':
-    "The Step Pyramid of King Djoser at Saqqara was Egypt's first pyramid. It began as a square, flat-topped tomb of stone and was enlarged, then built over with four steps and at last with six; some of these stages are inferred. The base of a statue of Djoser found at the site names the official Imhotep, whom later Egyptians honoured as its builder.",
+    "The Step Pyramid of King Djoser at Saqqara was Egypt's first pyramid. It began as a square, flat-topped tomb of stone and was enlarged, then built over with four steps and at last with six; some of these stages are inferred. The base of a statue of Djoser found at the site names the official Imhotep, who is usually taken for its builder; so far as is known, no text of his time says so.",
   'b.pyramid.h':
     'The Great Pyramid of King Khufu at Giza (c. 2570 BC) holds about 2.3 million blocks; how long it took is not recorded, and modern reckonings run from 10 to more than 30 years, which means hundreds of blocks every day. Sledges, ropes, levers and ramps of some kind were used, and half the stone rose less than 30 metres. How the highest courses were raised is not known, and the game shows one plain ramp.',
   'b.sunTemple.h':
@@ -110,33 +110,33 @@ export const TEXT: Readonly<Record<string, string>> = {
   'b.greatTemple.h':
     'The great temples of the New Kingdom grew by stages: a sanctuary, a hall of columns in front of it and gateway towers before that, each king adding to the last. The oldest temple of Amun known for certain at Ipet-sut (Karnak) was a small one of mud brick; Senusret I replaced it in white limestone, and nearly every king of the New Kingdom added to it. The game raises such a temple in a single reign: a simplification.',
   'b.rockTomb.h':
-    'Governors of the late Old Kingdom and of the divided age after it were buried in decorated tombs cut into the cliffs of their own districts. Some six centuries later the kings gave up pyramids for hidden tombs in a desert valley opposite Waset (Thebes), and their high officials had tombs cut in the hillside there, with a court in front. The tomb-cutters had a village of their own, and court papers record robbery.',
+    'Governors of the late Old Kingdom and of the divided age after it were buried in decorated tombs cut into the cliffs of their own districts. Some six centuries later the kings gave up pyramids for hidden tombs in a desert valley opposite Waset (Thebes), and their high officials had tombs cut in the hillside there, with a court in front. The tomb-cutters had a village of their own, and trial records tell of robbery.',
   'b.obelisks.h':
-    "An obelisk is a tall shaft cut from one piece of stone; no Egyptian record explains how one was set upright. Hatshepsut set up two pairs of her own at Ipet-sut (Karnak) and finished her husband's; one shaft of her second pair still stands, about 30 metres tall. The inscription on its base gives seven months for the quarry work, and electrum, a natural mix of gold and silver, for the upper parts; the game uses gold.",
+    'An obelisk is a tall shaft cut from one piece of stone; no Egyptian record explains how it was raised. Hatshepsut set up two pairs at Ipet-sut (Karnak) and finished a pair begun for her husband; one shaft of her second pair still stands, about 30 metres tall. By the inscription on its base the quarry work took seven months and the upper parts were of electrum, a natural mix of gold and silver; the game uses gold.',
 
   // ---- discoveries (dated by the finds, never to a year)
   'disc.nilometer.h':
-    'A stone carved with the annals of the early kings gives the height of the flood year by year, from the first line of kings onward. A good reading promised a good harvest. That the tax was read straight off the gauge is a modern idea, and nobody has proved it.',
+    "A stone carved with the annals of the early kings gives a height of the river for each year, from the first line of kings onward. A good reading promised a good harvest. Strabo, a Greek writer of Roman times, says that the governors set the year's revenue by the gauge; for the time of the kings nobody has proved that.",
   'disc.recordKeeping.h':
     'The earliest Egyptian writing yet found is short: labels and seals on goods, and the names of years. The oldest written papyri yet found are centuries later, from the reign of Khufu, who built the Great Pyramid. With records came a treasury and a count of the herds for tax, usually every second year.',
   'disc.pottersWheel.h':
-    "Egyptian potters first built their pots by hand, some on a low stand that turned slowly. The first wheels known are of the later pyramid age, Dynasty 5 or 6. One god, Khnum, was said to shape people on a potter's wheel.",
+    "Egyptian potters first built their pots by hand, some on a low stand that turned slowly. The first signs found of a true wheel, which spins, are small pots made for a pyramid of Sneferu, the king before Khufu. One god, Khnum, was said to shape people on a potter's wheel.",
   'disc.brickMoulds.h':
-    "A brick mould is an open wooden frame: mud mixed with chopped straw, which stops it cracking, is pressed into it, the frame is lifted away and the brick dries in the sun. There was no standard size. In one town of the Middle Kingdom house bricks measured 28 by 14 by 9 centimetres; those for the king's works were larger.",
+    "A brick mould is an open wooden frame: mud mixed with chopped straw, which stops it cracking, is pressed into it, the frame is lifted away and the brick dries in the sun. There was no standard size. In one town of the Middle Kingdom house bricks measured 28 by 14 by 9 centimetres; those of the king's pyramid beside it measured 42 by 21 by 13.",
   'disc.copperTools.h':
     'Copper was in use in Egypt before the first kings: copper axes, fish-hooks and needles have been found in a village of that time in the north. By the pyramid age masons had copper chisels, saws and drills, used with sand as the cutting grit. Flint tools stayed in use beside them.',
   'disc.oxPlough.h':
-    'The Egyptian plough was a wooden scratch-plough drawn by a team of oxen, with one man guiding it and another driving the animals with a stick; it hardly changed. Seed was thrown by hand on to the soil the flood had left wet. The plough is painted in a tomb early in the pyramid age; from the time of the first kings only hoes have been found.',
+    'The Egyptian plough was a wooden scratch-plough drawn by a team of oxen, with one man guiding it and another driving the animals with a stick; it hardly changed. Seed was thrown by hand on to the soil the flood had left wet. The plough is painted in a tomb early in the pyramid age; for the time of the first kings only the hoe is certain.',
   'disc.granaryDesign.h':
-    "The earliest farmers kept their grain in pits lined with baskets. Under the kings it was kept above the ground, in round bins of mud brick that often stood in rows. No ancient figure for how much stored grain spoiled has been found: the game's rates are its own.",
+    "The earliest farmers kept their grain in pits lined with baskets. Under the kings it was mostly kept above the ground, in round bins of mud brick that often stood in rows. No ancient figure for how much stored grain spoiled has been found: the game's rates are its own.",
   'disc.stoneMasonry.h':
     'For centuries the kings built in mud brick. Building in cut stone on a great scale begins with the Step Pyramid at Saqqara, called the earliest colossal stone building in Egypt, though a stone enclosure near it may be older.',
   'disc.sledge.h':
-    'Heavy loads were dragged on wooden sledges; wheels played almost no part in haulage. A scene in one tomb shows about 170 men hauling a huge statue while water is poured on the sand before the sledge. A modern study found that a little water stiffens sand and can cut the pull needed by almost half.',
+    'Heavy loads were dragged on wooden sledges; wheels played almost no part in haulage. A scene in one tomb shows about 170 men hauling a huge statue while water is poured on the ground before the sledge. A modern study found that a little water stiffens sand and can cut the pull needed by almost half; what ground that sledge ran on is not shown.',
   'disc.ramps.h':
     'Remains of ramps survive at several quarries and building sites, and ramps of some kind were used on the pyramids. Their layout is another matter. A straight ramp, a zigzag, a spiral and a ramp inside the pyramid have all been proposed, and none is proven for the upper courses.',
   'disc.plankBoats.h':
-    'Boats with many paddles appear in paintings from before the first kings. Boats built of joined planks are known from the 1st Dynasty: fourteen lay buried beside the royal precincts at Abydos. The hulls were built shell first, the planks joined edge to edge and lashed with rope; a ship of cedar buried in pieces beside the Great Pyramid, 43 metres long, has been put together again.',
+    'Boats with many paddles appear in paintings from before the first kings. Boats of joined planks are known from the First Dynasty: fourteen boat-shaped graves lie beside walled enclosures of early kings at Abydos, and the one partly opened held such a hull. The planks were joined edge to edge and lashed with rope; a ship of cedar buried in pieces beside the Great Pyramid, 43 metres long, has been put together again.',
   'disc.weights.h':
     'With no coins, prices were stated in fixed weights of metal and measures of grain, and then paid in goods. One coffin was paid for with copper, a pig, goats and wood. Honest scales mattered: tampering with the scales or the grain measure was among the wrongs the dead had to deny before the gods.',
   'disc.medicine.h':
@@ -144,9 +144,9 @@ export const TEXT: Readonly<Record<string, string>> = {
   'disc.starCalendar.h':
     'The Egyptian year had 365 days: twelve months of thirty days, in three seasons, and five days over. The new year was meant to begin when the star Sirius first rose again at dawn, which announced the flood. With no leap year the calendar slowly drifted, so farmers followed the river and clerks the calendar.',
   'disc.shaduf.h':
-    "Before the shaduf, water reached higher ground only in pots carried on a yoke. The shaduf appears in Egypt in the New Kingdom, and its pictures are later than Hatshepsut's time; a far older picture comes from Mesopotamia. First shown is not first used: when Egyptians took it up is not known.",
+    "Before the shaduf, water reached higher ground by hand, in pots hung from a yoke. The shaduf appears in Egypt in the New Kingdom, and its pictures are later than Hatshepsut's time; a far older picture comes from Mesopotamia. First shown is not first used: when Egyptians took it up is not known.",
   'disc.bronze.h':
-    "Bronze is copper mixed with tin, which Egypt had to import. A few early pieces apart, it is known in Egypt from the Middle Kingdom and became common only in the New Kingdom, long after the pyramids were built. The pyramid builders' tools were of copper, some of it harder for a little arsenic that came with the ore.",
+    "Bronze is copper mixed with tin, which Egypt had to import. A few early pieces apart, it is known in Egypt from the Middle Kingdom and became common only in the New Kingdom, long after the pyramids were built. The pyramid builders' tools were of copper, some of it hardened by a little arsenic that came with the ore.",
 
   // ---- goods
   'good.grain.h':
@@ -176,7 +176,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'good.pottery.h':
     "Fired clay jars, bowls and bread moulds, needed by every household. In the builders' town at Giza broken bread pots lie in hundreds of thousands of pieces.",
   'good.flax.h':
-    'Flax was a winter field crop, grown on flooded land like the grain. Its stems give the fibre for linen and rope, and its seed can be pressed for oil.',
+    'Flax was a winter field crop, grown like the grain on land that the flood had left wet. Its stems give the fibre for linen and rope, and its seed can be pressed for oil.',
   'good.linen.h':
     'Linen, woven from flax, clothed almost everyone, in grades from coarse cloth to a fine, nearly transparent weave. Cloth was also a common means of payment.',
   'good.papyrus.h':
@@ -194,11 +194,11 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---- general notes
   'note.flood':
-    'Each summer, rains over the highlands of Ethiopia swelled the river. It rose in July, stood highest in August or the first days of September and drew back, leaving the fields wet and ready to sow. The timing was regular; the height was not. The Egyptians did not know the cause: they held that a god released the flood, and linked good floods to a just king. In the game, as in nature, the river does not answer prayer.',
+    'Each summer, rains over the highlands of Ethiopia swelled the river. It rose in July, was highest early in September, a little later in the north, then drew back and left the fields wet for sowing. The timing was regular; the height was not. The Egyptians did not know the cause: they held that a god released the flood, and linked good floods to a just king. In the game, as in nature, the river does not answer prayer.',
   'note.floodNames':
     'The names of the flood heights follow Pliny, a Roman writer of the first century AD: 12 cubits famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight. He does not say where his gauge stood, and he wrote more than two thousand years after the pyramids. The game uses his words as its own scale, at every place and date.',
   'note.forecast':
-    "The forecast is the game's own device. In history the height of the flood was written down year by year; how far officials used it to reckon the harvest or the tax is not known. What people could count on was the season, which hardly changed from year to year.",
+    "A forecast before the water comes is the game's own device. In history the height of the flood was written down year by year; how far the kings' officials used it to reckon the harvest or the tax is not known. What people could count on was the season, which hardly changed from year to year.",
   'note.land':
     "Most people expect a valley to be lowest beside its river. The plain of the Nile is the other way round. The river built up its own banks, so the banks are the highest ground; the fields lie in lower basins behind them; and the wettest hollows are far from the river, at the desert's foot. That is why the villages stood on the banks.",
   'note.homes':
@@ -214,7 +214,7 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---- the list of sources on the About screen (src/content/sources.ts)
   'note.sources.intro':
-    'These are the works that the history and the pictures in this game rest on. All were opened for it, most of them online in December 2026; some were read only in part. They are excavation reports, museum books, university publications and peer-reviewed articles, with a few news reports of digs. Where the reading left a point in doubt, the game says so or leaves it out.',
+    "These are the works that the history and pictures in this game rest on. All were opened for it, most of them online in December 2026, some only in part. They are excavation reports, museum books and records, theses, peer-reviewed articles, handbooks old and new, ancient writers, pages of Egypt's ministry of antiquities and a few news reports. Where the reading left a point in doubt, the game says so or leaves it out.",
   'note.sources.river': 'The river, the flood and the farming year',
   'note.sources.early': 'From the first farmers to the age of the pyramids',
   'note.sources.later': 'The Middle and New Kingdoms',

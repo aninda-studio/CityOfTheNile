@@ -1,6 +1,6 @@
 # History check: the second reading of the older research
 
-27 and 28 December 2026. The eight documents in `docs/research/egypt/` were written from what could be opened at the time, often encyclopaedia pages that anybody can edit, and from standard books recalled and not read again. They have now been read a second time: every line that rested on such a page, or on memory, was settled with a work that was opened, corrected, or marked as open. This file lists the 113 sentences of the game that had to change because of it. The sentence as it reads now stands in the text tables under the same key.
+27 and 28 December 2026. The eight documents in `docs/research/egypt/` were written from what could be opened at the time, often encyclopaedia pages that anybody can edit, and from standard books recalled and not read again. They have now been read a second time: every line that rested on such a page, or on memory, was settled with a work that was opened, corrected, or marked as open. This file lists the 113 sentences of the game that had to change because of it. The sentence as it reads now stands in the text tables under the same key. Some of them changed once more on 28 December, after a fresh reader had compared the corrected texts with the works: see the last section, which holds where it differs from the table.
 
 **Where this table and one of the three lists of 24 December disagree, this one holds** (`history-check-missions-1-4.md`, `history-check-missions-5-8.md`, `history-check-things.md`; their overview is `history-check.md`). What each note rests on today is in `history-notes.md`.
 
@@ -8,7 +8,7 @@
 
 ## What changed beside these sentences
 
-- **The potter's wheel.** The first wheels known are of Dynasty 5 or 6; the game offers the discovery in mission 2, a thousand years before. The rules stay as they are, but missions 2 to 5 now call it the turning stand, which the potters of those ages had, and say when the wheel came (`src/content/text/early-crafts.en.ts`).
+- **The potter's wheel.** The first signs of it are small pots made for Sneferu, the king before Khufu, and larger pots were built of coils for some centuries more; the game offers the discovery in mission 2, nearly a thousand years before. The rules stay as they are, but missions 2 to 5 now call it the turning stand, which the potters of those ages had, and say when the wheel came (`src/content/text/early-crafts.en.ts`). Mission 5, a generation after Sneferu, has a note of its own.
 - **The first breweries.** In missions 2 and 3 the bakery's note tells of the great vats of Nekhen and Abydos and no longer of Giza, which is centuries younger.
 - **Mission 8's card** shows the note on Amun's temple in the briefing too. It used to name the note on Hatshepsut's terraced temple, which that mission does not build.
 - **Mission 7's mastery goal** keeps its seven great houses: the plan of the town has ten, seven of them in a row along the north wall.
@@ -131,3 +131,47 @@
 | 111 | `mission.m8.known` | At Ipet-sut (Karnak), the main temple of Amun, she set up two pairs of obelisks and a shrine for the god's boat. | As for number 110. |
 | 112 | `mission.m8.as.b.greatTemple.h` | She set up two pairs of obelisks there and a shrine for the god's boat. | As for number 110. The sentence before this one is number 12 of this list. |
 | 113 | `mission.m5.changed` | Your town is modelled on the later workers' town, which had bakeries and breweries. | More than a dozen bakeries and a royal storehouse with at least ten round silos were dug up; "brewing facilities have yet to be found", and one set of rooms may have been a bakery or a brewery (Murray and Lehner in *Giza Occasional Papers* 5, 2011, pp. 131 and 169). `b.bakery.h` already says so. Document 5. |
+
+## What a fresh reader found
+
+28 December 2026. A helper who had written none of it read the 104 changed texts twice as they stood in the game and followed about fifty claims to the document, the sheet or the work behind them. They left 37 remarks, six of them on something wrong. Every remark was looked into, and the works it named were opened again; where the answer differs from what the reader proposed, the table says why.
+
+**Wrong, and corrected**
+
+| Key | What the game said | What the works say | Now |
+|---|---|---|---|
+| `disc.pottersWheel.h`; `mission.m2.as…`, `m3`, `m4` and `m5` | The first wheels known are of Dynasty 5 or 6 | Small pots from the foundation deposit of Sneferu's pyramid at Meidum were thrown on a wheel (Doherty 2021, pp. 300–301). The reader's source was a museum's blog; this is the same specialist in a peer-reviewed journal | The first signs found are Sneferu's small pots; mission 5 adds that beer jars and bread moulds were still made by hand |
+| `disc.nilometer.h` | That the tax was read off the gauge is a modern idea | Strabo says it of Roman Egypt (17.1.48). The doubt holds for the time of the kings (Neale 2024, pp. 119–137) | Strabo is named, and the doubt is kept to the kings |
+| `b.school.h` | No school building has been found | In April 2025 a mission reported one beside the Ramesseum (Archaeology Magazine) | Told as reported. For Lahun and Deir el-Medina it stays true that none is known |
+| `mission.m7.known` | The papers of Lahun begin some forty years after the mission | The temple's papers are mostly of the next two reigns (Parkinson 2019, p. 139) | Said so |
+
+**Surer than the works, or misleading**
+
+| Key | What was at fault | Now |
+|---|---|---|
+| `b.granary.h` | Round bins told as the only form | The usual one; great houses of the Middle Kingdom had square rooms |
+| `b.nilometer.h` | "The height was written down from the first kings on", though the stone was probably carved centuries later | A stone gives a height for each year |
+| `b.quarry.h` | Dolerite called harder than granite; it is tougher (Engelbach 1922, pp. 12–13). Fire was left out (Bloxam 2010, p. 4) | Both said |
+| `b.potter.h` | One fuel for all kilns | The one kiln whose ash was looked at, and where and when it stood |
+| `b.physician.h` | Physicians in Sinai read as true of the pyramid age | Middle Kingdom |
+| `b.stepPyramid.h` | Later Egyptians honoured Imhotep "as its builder": they honoured a sage and healer | Usually taken for its builder; no text of his time says so |
+| `disc.oxPlough.h` | Early hoes "have been found" as the only tool | Only the hoe is certain |
+| `disc.sledge.h` | Water poured "on the sand" | On the ground; what ground it was is not shown |
+| `disc.plankBoats.h` | Fourteen boats at Abydos | Fourteen graves shaped like boats, one of them partly opened (Vanhulle 2023, pp. 4–6) |
+| `disc.shaduf.h` | Water "only" in pots on a yoke | By hand, in pots hung from a yoke |
+| `note.flood` | Highest in August or the first days of September | Early in September, a little later in the north (Willcocks 1889, p. 10) |
+| `note.sources.intro` | The list of kinds of works was not whole | Theses, handbooks, ancient writers and the ministry's pages are named |
+| `mission.m1.known` | Crops from c. 5400 BC | Only bones of sheep or goats are so old; grain is sure from c. 4850 BC (Linseele and others 2014, pp. 9 and 17) |
+| `mission.m1.unsure` | No chief attested | A man buried at el-Omari with a carved staff is taken for one by some (Hayes 1965, p. 120) |
+| `mission.m1.changed` | The villages lay beside a lake and at the edge of the Delta | Also on sand hills above its floods, as Tell el-Samara does |
+| `mission.m3.changed` | The papyrus maker comes too early | At most a little: a blank roll lay in a tomb of c. 3000 BC (Leach 2009, p. 1) |
+| `mission.m5.changed` | "Some thousands" of builders, against the other figures on the same card | From a few thousand to 25,000 |
+| `mission.m6.known` | Nen-nesu seemed to lie downriver of White Walls | South of it, and downriver of the town in the mission |
+| `mission.m7.changed` | The stone of Senusret II was "left" at the harbour | From a valley near by |
+| `mission.m8.unsure` | Planks and an oar "of about her time" at Mersa Gawasis | They may be; the harbour is said to have been no longer usable by then (Vinson 2009, p. 4; Bard and Fattovich 2010) |
+
+**Hard to read, or out of tune, and put anew:** `b.storehouse.h`, `b.temple.h`, `b.rockTomb.h`, `b.obelisks.h`, `disc.bronze.h`, `good.flax.h`, `note.forecast`, the last sentence on Nekhen's neighbours in `mission.m2.known`, two sentences in `mission.m8.unsure`, and the note on the first breweries, which now gives the figure for Abydos.
+
+**Two open points settled:** the word for "riverbank" that also meant "marketplace" is known from the New Kingdom only (`b.dock.h`; Haring 2009, p. 10), and 800 to 1,000 metres is the average width of the full river (`b.ferry.h`; Butzer 1976, p. 16). `disc.brickMoulds.h` was right but stood on the wrong brick; both sizes now come from one town and one page (Griffith 1898, p. 59).
+
+**Not followed to the works by this reader**, and resting on the checked sheets: the floods at Elephantine and how far the kings of Nen-nesu were obeyed (`mission.m6.unsure`), the size of the farmland and the number of people at Lahun (`mission.m7.unsure`), the weight of the granite beams, the distance to Tura, the count of graves at Amarna, the price of the coffin.

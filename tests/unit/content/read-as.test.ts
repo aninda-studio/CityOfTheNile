@@ -207,8 +207,8 @@ describe('readAs and drawAs: the missions', () => {
     }
   });
 
-  it("shows no potter's wheel in a mission older than the first wheels, and the wheel in every later one", () => {
-    /** The beginning of Dynasty 5, c. 2490 BC: the first wheels known are of Dynasty 5 or 6. */
+  it("shows no potter's wheel where everyday pots were made without one, and the wheel in every later mission", () => {
+    /** The beginning of Dynasty 5, c. 2490 BC. Until then the wheel is known for small pots made for a king alone. */
     const FIRST_WHEELS = 2490;
     const seen = { stand: 0, wheel: 0 };
     for (const mission of CONTENT.missions) {
@@ -219,8 +219,15 @@ describe('readAs and drawAs: the missions', () => {
       const early = mission.yearBC > FIRST_WHEELS;
       expect(tr('disc.pottersWheel'), mission.id).toBe(early ? 'The turning stand' : "The potter's wheel");
       expect(tr('life.doing.work.turn'), mission.id).toMatch(early ? /on a low stand/ : /on the wheel/);
-      expect(tr('disc.pottersWheel.h'), mission.id).toMatch(/of the later pyramid age, Dynasty 5 or 6/);
-      if (early) expect(tr('disc.pottersWheel.h'), mission.id).toMatch(/turned slowly on a simple stand/);
+      const note = tr('disc.pottersWheel.h');
+      expect(note, mission.id).toMatch(
+        /The first signs found of a true wheel, which spins, are small pots made for a pyramid of Sneferu, the king before Khufu/,
+      );
+      if (early) expect(note, mission.id).toMatch(/turned slowly on a simple stand/);
+      // In the mission of Khufu the wheel has just come, so the note says what was still made without it.
+      expect(/Beer jars and bread moulds were still made by hand/.test(note), mission.id).toBe(
+        mission.id === 'm5',
+      );
       seen[early ? 'stand' : 'wheel']++;
     }
     expect(seen).toEqual({ stand: 4, wheel: 3 });
