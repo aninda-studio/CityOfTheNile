@@ -11,7 +11,7 @@ import type { Building, BuildingId, GameState, MissionDef, SimContext } from '..
 import { ageOf, climateOf } from './ages';
 import { Being, Leg } from './being';
 import { type Company, type CompanyKind, THINKS_EVERY } from './company';
-import { CrowdGrid } from './crowd';
+import { CrowdGrid, gapBetween } from './crowd';
 import type { Piece } from './fabric';
 import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
 import { across, type Point } from './floors';
@@ -44,6 +44,7 @@ import {
   atHomeOnWater,
   floats,
   type Ground,
+  givesWay,
   goesTowards,
   LYING,
   onTheSpot,
@@ -72,6 +73,10 @@ const COMPANY_TURNS = 4;
 const CROWD_LASTS = 0.05;
 /** Nobody takes up more room than that, in tiles from the middle: not the largest ship either. */
 const WIDEST = 3;
+/** Nor is any beast longer than that, a hippopotamus or a crocodile included. */
+const LONGEST = 1;
+/** After so many seconds behind somebody one who does not insist on its way has been held up. */
+const HELD_UP = 0.5;
 /** Tiles that the search for ways may look at in one look at the map: well under half a millisecond. */
 const WAYS_BUDGET = 900;
 /** Companies that are mustered in one look when the state has changed. */
@@ -254,6 +259,45 @@ export class Town implements Ground {
       if (cx * cx + cy * cy < d * d) return true;
     }
     return false;
+  }
+
+  /**
+   * Whether somebody could stand at a point, facing such a way, without standing in anybody who is there now. Where it
+   * is in another already it is enough that it gets no deeper.
+   */
+  hasRoom(me: Being, x: number, y: number, heading: number): boolean {
+    const { length, breadth } = me;
+    const there = { x, y, heading, length, breadth };
+    const n = this.crowd.around(x, y, length / 2 + LONGEST / 2, this.beside, MANY);
+    for (let k = 0; k < n; k++) {
+      const other = this.beside[k];
+      if (other === me || givesWay(other, me)) continue;
+      const gap = Math.min(gapBetween(there, other), gapBetween(other, there));
+      if (gap < 0 && gap < Math.min(gapBetween(me, other), gapBetween(other, me))) return false;
+    }
+    return true;
+  }
+  private readonly beside: Being[] = [];
+
+  /** Whether one can walk straight to a point without coming up against anybody who stands or lies there. */
+  clearTo(me: Being, x: number, y: number): boolean {
+    const [dx, dy] = [x - me.x, y - me.y];
+    const length = Math.hypot(dx, dy);
+    const way = {
+      x: me.x + dx / 2,
+      y: me.y + dy / 2,
+      heading: Math.atan2(dy, dx),
+      length,
+      breadth: me.breadth,
+    };
+    const n = this.crowd.around(way.x, way.y, (length + LONGEST) / 2, this.beside, MANY);
+    for (let k = 0; k < n; k++) {
+      const other = this.beside[k];
+      if (other === me || other.step?.do !== 'stay' || givesWay(other, me)) continue;
+      // From beside another it can always walk away.
+      if (gapBetween(other, way) < 0 && dx * (other.x - me.x) + dy * (other.y - me.y) > 0) return false;
+    }
+    return true;
   }
 
   /**
@@ -862,6 +906,7 @@ export class Town implements Ground {
   private setOut(me: Being, step: Go): void {
     me.rounds = 0;
     me.detour = 0;
+    me.stuck = 0;
     me.claimX = step.x;
     me.claimY = step.y;
     me.enter = step.gate ?? (step.into ? this.places.door(step.into) : null);
@@ -1068,6 +1113,7 @@ export class Town implements Ground {
         route.at++;
       return false;
     }
+    if (!step.insists && me.stuck > HELD_UP) return this.givesUp(me);
     const near = enters ? 0.3 : Math.max(step.near, 0.05 + me.speed * dt);
     if (left > near || (left > 0.06 && this.stillWades(me, step))) return this.tooLong(me, left);
     return this.atTheEnd(me, step);

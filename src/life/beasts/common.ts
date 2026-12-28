@@ -76,7 +76,7 @@ export function shareWith(
   return n / LOOKS;
 }
 
-/** The next mouthful lies a little before it, rarely behind; and only where there is something to eat. */
+/** The next mouthful lies a little before it, rarely behind; and only where there is something to eat and room to stand. */
 export function nextBite(
   me: Being,
   town: Town,
@@ -92,7 +92,8 @@ export function nextBite(
     const [bx, by] = [x + Math.cos(a) * me.length * 0.5, y + Math.sin(a) * me.length * 0.5];
     if (food && !grows(town, food, bx, by)) continue;
     const cost = town.ways.cost(me.kind.walker, x, y);
-    if (cost > 0 && cost < GOOD && !town.taken(x, y, me.room, me)) return { x, y };
+    if (cost > 0 && cost < GOOD && !town.taken(x, y, me.room, me) && town.hasRoom(me, x, y, a))
+      return { x, y };
   }
   return null;
 }

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Ways on foot over a plan drawn by hand: how far something is when a wall lies between, short ways close along a
-// wall, and who is found among many.
+// wall, the way out for one who flees, and who is found among many.
 import { describe, expect, it } from 'vitest';
 import { QC } from '../../../src/core/constants';
 import { Feature, Terrain } from '../../../src/core/types';
 import type { Being } from '../../../src/life/being';
 import { CrowdGrid } from '../../../src/life/crowd';
+import type { Point } from '../../../src/life/floors';
 import { G, Land } from '../../../src/life/land';
 import { Route, Ways } from '../../../src/life/ways';
 import { openTown } from './towns';
@@ -124,6 +125,86 @@ describe('a few steps', () => {
     expect(ways.after('person', 0.5, 0.9, 5.5, 0.9)).toBe(false);
     expect(ways.after('person', 0.5, 0.5, 5.5, 0.5)).toBe(true);
     expect(ways.after('person', 1.8, 1.5, 2.6, 1.5)).toBe(false);
+  });
+});
+
+describe('a way out', () => {
+  /** How near a way comes to a point, looked at in every twentieth of a tile. */
+  function nearest(from: Point, way: readonly Point[], to: Point): number {
+    let least = Number.POSITIVE_INFINITY;
+    let at = from;
+    for (const next of way) {
+      const steps = Math.ceil(Math.hypot(next.x - at.x, next.y - at.y) * 20);
+      for (let k = 0; k <= steps; k++) {
+        const [x, y] = [at.x + ((next.x - at.x) * k) / steps, at.y + ((next.y - at.y) * k) / steps];
+        least = Math.min(least, Math.hypot(x - to.x, y - to.y));
+      }
+      at = next;
+    }
+    return least;
+  }
+  const anywhere = (): boolean => true;
+  const me = { x: 5.5, y: 1.5 };
+
+  it('leads round the corner of a lane, away from whoever comes along it', () => {
+    const { ways } = plan('#######', '#.....#', '#####.#', '#####.#', '#####.#', '#####.#', '#######');
+    const from = { x: 3.5, y: 1.5 };
+    const dog = { x: 1.5, y: 1.5, keeps: 1.7 };
+    const way = ways.out('dog', from, [dog], 7, anywhere) as Point[];
+    const end = way[way.length - 1];
+    expect([Math.floor(end.x), Math.floor(end.y)]).toEqual([5, 5]);
+    // In two stretches, neither of them through the wall.
+    expect(way.length).toBe(2);
+    let at: Point = from;
+    for (const next of way) {
+      expect(ways.after('dog', at.x, at.y, next.x, next.y)).toBe(true);
+      at = next;
+    }
+    expect(nearest(from, way, dog)).toBeGreaterThan(1.9);
+  });
+
+  it('goes the long way round when the short one leads past them', () => {
+    const { ways } = plan('#########', '#.......#', '#.#####.#', '#.#####.#', '#.......#', '#########');
+    // From the middle of the north lane there are two ways to the south; the dog stands in the shorter.
+    const from = { x: 3.5, y: 1.5 };
+    const dog = { x: 1.5, y: 1.5, keeps: 1.7 };
+    const way = ways.out('dog', from, [dog], 12, anywhere) as Point[];
+    expect(way[0].x).toBeGreaterThan(5);
+    expect(nearest(from, way, dog)).toBeGreaterThanOrEqual(1.7);
+    expect(Math.hypot(way[way.length - 1].x - dog.x, way[way.length - 1].y - dog.y)).toBeGreaterThan(5);
+  });
+
+  it('does not lead past a second danger, either', () => {
+    const { ways } = plan('###########', '#.........#', ...Array(5).fill('#####.#####'), '###########');
+    const dog = { x: 2.5, y: 1.5, keeps: 2 };
+    const alone = ways.out('dog', me, [dog], 6, anywhere) as Point[];
+    expect(alone[alone.length - 1].x).toBeGreaterThan(9);
+    const man = { x: 8.5, y: 1.5, keeps: 2 };
+    const way = ways.out('dog', me, [dog, man], 6, anywhere) as Point[];
+    expect(way[way.length - 1].y).toBeGreaterThan(5);
+    expect(nearest(me, way, man)).toBeGreaterThanOrEqual(2);
+  });
+
+  it('is none in a dead end, and none where nobody could stay', () => {
+    const { ways } = plan('#######', '#.....#', '#######');
+    const dog = { x: 2.5, y: 1.5, keeps: 2 };
+    expect(ways.out('dog', me, [dog], 6, anywhere)).toBeNull();
+    const open = plan('#########', '#.......#', '#########').ways;
+    expect(open.out('dog', { x: 3.5, y: 1.5 }, [dog], 6, anywhere)).not.toBeNull();
+    expect(open.out('dog', { x: 3.5, y: 1.5 }, [dog], 6, () => false)).toBeNull();
+  });
+
+  it('is walked as it was seen, without a search', () => {
+    const { ways } = plan('......', '..##..', '..##..', '......');
+    const route = new Route();
+    const way = [
+      { x: 5, y: 0.5 },
+      { x: 5, y: 3 },
+    ];
+    ways.lay(route, 'dog', 1, 0.5, way);
+    expect([route.state, route.whole, route.n]).toEqual(['ready', true, 2]);
+    expect(route.length).toBeCloseTo(6.5, 5);
+    expect([route.x1, route.y1]).toEqual([5, 3]);
   });
 });
 

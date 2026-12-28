@@ -3,10 +3,12 @@
 // The herds of the pastures against docs/research/life/animals-kept.md: which beasts in which age, how each
 // kind walks, when they rest and drink, and that all are home before dark.
 import { describe, expect, it } from 'vitest';
-import { type Herd, STOCK } from '../../../src/life/beasts/herd';
+import { HERDS, Herd, STOCK } from '../../../src/life/beasts/herd';
 import type { Being } from '../../../src/life/being';
 import { doingKey } from '../../../src/ui/game/being-words';
 import { herdOf } from './herd-of';
+import { inTown } from './in-town';
+import { addHerds } from './report';
 
 const JANUARY = 200;
 const MARCH = 262;
@@ -171,6 +173,42 @@ describe('a herd on its way', () => {
     expect(looks).toBeGreaterThan(30);
     expect(close / looks).toBeGreaterThan(0.7);
   });
+});
+
+describe('a herd of a town that is opened by day', () => {
+  it.each([
+    ['m5', 9, SEPTEMBER],
+    ['m5', 9, JANUARY],
+    ['m8', 12, MAY],
+    ['m1', 15, MARCH],
+  ] as const)(
+    'has long been where it is to be, and its people with it (%s at %i on day %i)',
+    (name, hour, day) => {
+      const w = inTown(name, [HERDS], { hour, day, before: (t) => addHerds(t, 6) });
+      const herds = w.town.companies.filter((c): c is Herd => c instanceof Herd && c.members.length > 4);
+      expect(herds.length).toBeGreaterThan(5);
+      let fed = 0;
+      w.pass(1);
+      for (const h of herds) {
+        const { place, stage } = h;
+        if (stage === 'pen' || !place) continue;
+        const far = h.members
+          .filter(
+            (m) =>
+              m.role !== 'dog' && (m.door || m.distanceTo(place.x, place.y) > (stage === 'water' ? 6 : 4.6)),
+          )
+          .map(
+            (m) =>
+              `${m.role} ${m.distanceTo(place.x, place.y).toFixed(1)} from the ${stage} of herd ${h.site}`,
+          );
+        expect(far).toEqual([]);
+        if (stage !== 'high') continue;
+        fed++;
+        expect(h.laid.length).toBeGreaterThan(0);
+      }
+      if (day === SEPTEMBER) expect(fed).toBeGreaterThan(4);
+    },
+  );
 });
 
 describe('the day of a herd', () => {

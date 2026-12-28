@@ -52,6 +52,8 @@ export interface Go extends Told {
   atMost: (() => number) | null;
   /** The act of going when it is not that of its speed: `creep`. */
   gait: string;
+  /** Goes round whoever stands in its way. If not, it lets itself be held up there: the step ends, and it thinks again. */
+  insists: boolean;
   /** The way there, where it is known already: the ends of its straight stretches. */
   way: readonly Point[] | null;
 }
@@ -162,7 +164,7 @@ export interface StayWish {
 }
 
 export type GoWish = Partial<
-  Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits' | 'atMost' | 'gait'>
+  Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits' | 'atMost' | 'gait' | 'insists'>
 >;
 
 /** Goes to a point or place. With `into` the place lies in a building, with `gate` in a pen: it goes in by the door. */
@@ -183,6 +185,7 @@ export function go(to: Point, why: Why, wish: GoWish = {}): Go {
     waits: wish.waits ?? null,
     atMost: wish.atMost ?? null,
     gait: wish.gait ?? '',
+    insists: wish.insists ?? true,
     way: to.way ?? null,
   };
 }

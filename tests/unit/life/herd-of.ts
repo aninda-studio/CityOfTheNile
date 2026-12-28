@@ -19,8 +19,14 @@ export interface HerdOf {
   of(...roles: string[]): Being[];
 }
 
-/** On that day of the year (day 0 is 25 June); water and corn stay as they were saved. */
-export function herdOf(name: TownName, cattle: boolean, day: number): HerdOf {
+/** Starts at which a day is looked at: what comes about by the fall of the dice must come about each time. */
+export const STARTS = [0, 2, 5] as const;
+
+/**
+ * On that day of the year (day 0 is 25 June); water and corn stay as they were saved. Another `start` is the same
+ * night some moments later: by the morning nobody stands and nothing falls as in the others.
+ */
+export function herdOf(name: TownName, cattle: boolean, day: number, start = 0): HerdOf {
   const t = openTown(name);
   t.state.day += day - (t.state.day % 365);
   addHerds(t, 8);
@@ -37,6 +43,7 @@ export function herdOf(name: TownName, cattle: boolean, day: number): HerdOf {
       seen?.();
     }
   };
+  pass(start * 0.7);
   return {
     life,
     herd,

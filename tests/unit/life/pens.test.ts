@@ -6,7 +6,7 @@ import type { Herd } from '../../../src/life/beasts/herd';
 import type { Being } from '../../../src/life/being';
 import { gapBetween, type Lying } from '../../../src/life/crowd';
 import { roomInFold } from '../../../src/life/folds';
-import { herdOf } from './herd-of';
+import { herdOf, STARTS } from './herd-of';
 import type { TownName } from './towns';
 
 const JANUARY = 200;
@@ -47,10 +47,33 @@ describe('a pen for the night', () => {
   });
 });
 
+describe('the donkeys of a herd', () => {
+  it('lie deeper in the pen than most of the cattle, for they go out last', () => {
+    let donkeys = 0;
+    let deep = 0;
+    for (const name of ['m5', 'm8'] as const)
+      for (const h of herdOf(name, true, JANUARY).herds) {
+        const depths = (role: (m: Being) => boolean): number[] =>
+          beasts(h)
+            .filter((m) => role(m) && !YOUNG.has(m.role))
+            .map((m) => -through(h, m))
+            .sort((a, b) => a - b);
+        const others = depths((m) => m.role !== 'donkey');
+        const middle = others[Math.floor(others.length / 2)] ?? 0;
+        for (const depth of depths((m) => m.role === 'donkey')) {
+          donkeys++;
+          if (depth > middle) deep++;
+        }
+      }
+    expect(donkeys).toBeGreaterThan(8);
+    expect(deep / donkeys).toBeGreaterThan(0.8);
+  });
+});
+
 describe('the gate of a pen', () => {
   /** Lets the herds of a town out in the morning and looks at every one of them at its gate. */
-  function goingOut(name: TownName, cattle: boolean) {
-    const w = herdOf(name, cattle, JANUARY);
+  function goingOut(name: TownName, cattle: boolean, start: number) {
+    const w = herdOf(name, cattle, JANUARY, start);
     w.at(4, 2);
     const large = w.herds.filter((h) => h.ofCattle === cattle && beasts(h).length > 9);
     const seen = large.map((h) => ({
@@ -82,10 +105,12 @@ describe('the gate of a pen', () => {
     return seen;
   }
 
-  it.each<TownName>(['m5', 'm8'])(
-    'lets the cattle of %s out one after the other, and not through one another',
-    (name) => {
-      const herds = goingOut(name, true);
+  const MORNINGS = (['m5', 'm8'] as const).flatMap((name) => STARTS.map((start) => [name, start] as const));
+
+  it.each(MORNINGS)(
+    'lets the cattle of %s out one after the other, and not through one another (start %i)',
+    (name, start) => {
+      const herds = goingOut(name, true, start);
       expect(herds.length).toBeGreaterThan(2);
       for (const { h, beasts: n, inEachOther, abreast, last } of herds) {
         const which = `herd ${h.site} of ${n}`;
@@ -97,8 +122,8 @@ describe('the gate of a pen', () => {
     },
   );
 
-  it('lets sheep and goats through two and two', () => {
-    const [flock] = goingOut('m1', false);
+  it.each(STARTS)('lets sheep and goats through two and two (start %i)', (start) => {
+    const [flock] = goingOut('m1', false, start);
     if (!flock) throw new Error('no flock');
     expect(flock.inEachOther).toBeLessThan(0.5 * flock.beasts);
     expect(flock.last).toBeLessThan(20 + 2 * flock.beasts);

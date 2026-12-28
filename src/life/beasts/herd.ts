@@ -121,12 +121,18 @@ const TO_A_HEAP = 3;
 const HEAPS_APART = { cattle: 1.2, flock: 0.8 };
 const TO_THE_MOUTH = 0.075;
 const OFF_THE_HEAPS = 0.55;
+/** Places it looks at beside each heap, and in all; and whoever is hungry by less than this can wait and lies down to chew. */
+const PLACES = 3;
+const MOST_PLACES = 24;
+const CAN_WAIT = 0.35;
 /** Ground on which fodder is laid: not in the corn, not on a road, not in a ditch. */
 const FOR_FODDER: Food = new Set([...SCRUB, G.Bare, G.Rock, G.Dike]);
 /** The water's edge moves every day: only where it has come so deep over their place they look for another. */
 const OVER_THE_EDGE = 0.05;
 /** Tiles to the water; whoever has none so near drinks at home. */
 const TO_WATER = 18;
+/** So much quicker than usual he walks when he goes before them with the fodder. */
+const AHEAD = 1.2;
 /** One man five metres behind the last is enough; and he goes at 1.6 metres a second to keep up. */
 const BEHIND = 1.1;
 const BRISK = mps(1.6);
@@ -217,7 +223,10 @@ export class Herd extends Company {
     return scatter(this.seed, 41) < STOCK[this.town.age - 1].cattle;
   }
 
-  /** Whether it is out and has come to where it was going, more than half of it: then the birds come to it. */
+  /**
+   * Whether it is out and has come to where it was going, more than half of it: then the birds come to it. Those
+   * still in the pen do not count, however near to the pen their ground lies.
+   */
   get settled(): boolean {
     const { place, stage } = this;
     if (stage === 'pen' || !place) return false;
@@ -226,7 +235,7 @@ export class Herd extends Company {
     for (const m of this.members) {
       if (m.leaving || !GROWN.includes(m.role as Grown)) continue;
       grown++;
-      if (m.distanceTo(place.x, place.y) < THERE) there++;
+      if (!m.door && m.distanceTo(place.x, place.y) < THERE) there++;
     }
     return grown > 0 && there * 2 > grown;
   }
@@ -463,7 +472,10 @@ export class Herd extends Company {
     else yield* this.beast(me);
   }
 
-  /** The herdsman stands by the gate until the last is out, walks behind it, and has his eye on them. */
+  /**
+   * The herdsman stands by the gate until the last is out, walks behind it, and has his eye on them. Where they are
+   * to be fed he goes ahead with the fodder, and nobody need drive them: when they come, it lies there.
+   */
   private *herd(me: Being): Row {
     const { place, stage, turn } = this;
     const same = (): boolean => this.turn === turn;
@@ -471,15 +483,17 @@ export class Herd extends Company {
       yield* this.homeAgain(me);
       return;
     }
-    if (me.door) {
+    // When the town is opened he is with them already.
+    const comes = me.skips === 0;
+    if (comes && me.door) {
       yield waitFor(() => !same() || this.way.state !== 'asked', 3, 'stand', 'gate');
       yield go(this.besideTheGate(this.further(GATHERS) ?? place), 'gate', { near: 0.15 });
     }
     this.open = same();
-    yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
-    // Where they are fed he does not wait for the last: those who are there stand about hungry, and the others come
-    // for the fodder.
-    yield* this.drive(me, () => same() && !(this.fed && this.settled && this.inPen() === 0));
+    if (comes && !this.fed) {
+      yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
+      yield* this.drive(me, same);
+    }
     if (!same()) return;
     yield* this.laysFodder(me, same);
     if (!same()) return;
@@ -516,7 +530,8 @@ export class Herd extends Company {
       const heap = next[0] as Spot;
       // When the town is opened it has long been done.
       if (me.skips === 0) {
-        yield go(heap, 'feed', { near: 0.25 });
+        // On the way there he keeps ahead of the herd.
+        yield go(heap, 'feed', { near: 0.25, pace: this.strewn === 0 ? AHEAD : 1 });
         if (!same()) return;
         // Somebody lies in his way there: one heap less.
         if (far(heap) > 0.35) {
@@ -571,9 +586,11 @@ export class Herd extends Company {
       yield* this.homeAgain(me);
       return;
     }
-    yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
-    yield* this.drive(me, same);
-    if (!same()) return;
+    if (me.skips === 0) {
+      yield waitFor(() => !same() || this.inPen() === 0, 40, 'stand', 'gate');
+      yield* this.drive(me, same);
+      if (!same()) return;
+    }
     yield go(this.besideHerd(me, place), stage, { near: 0.3 });
     while (same()) {
       const stray = this.stray(place);
@@ -646,7 +663,7 @@ export class Herd extends Company {
     const { town } = this;
     for (let k = 0; k < 8; k++) {
       const a = me.dice.roll() * Math.PI * 2;
-      const r = this.stage === 'graze' ? SCATTER + 0.3 : 0.9;
+      const r = this.stage === 'graze' || this.fed ? SCATTER + 0.3 : 0.9;
       const x = place.x + Math.cos(a) * r;
       const y = place.y + Math.sin(a) * r;
       if (town.ways.open('person', x, y) && town.dry(x, y) && !town.taken(x, y, 0.15))
@@ -784,7 +801,9 @@ export class Herd extends Company {
       return;
     }
     // When the town is opened all are there already.
-    if (me.skips === 0 && (me.door !== null || me.distanceTo(place.x, place.y) > NEAR)) {
+    if (me.skips > 0) {
+      if (stage !== 'pen') yield go(this.spotAt(me, place), stage);
+    } else if (me.door !== null || me.distanceTo(place.x, place.y) > NEAR) {
       yield* this.onTheRoad(me, place, same);
       if (!same()) return;
     }
@@ -1009,7 +1028,17 @@ export class Herd extends Company {
       const gate = this.gate();
       return { x: gate.outX, y: gate.outY };
     }
-    return this.town.spotAround(me, place.x, place.y, SCATTER * 0.7) ?? place;
+    return this.roomAt(me, place, SCATTER * 0.7) ?? place;
+  }
+
+  /** A free spot about the middle of their place, and where they stand close a little farther out. */
+  private roomAt(me: Being, place: Spot, radius: number): { x: number; y: number } | null {
+    const { town } = this;
+    for (const wider of [0, 0.8, 1.6]) {
+      const spot = town.spotAround(me, place.x, place.y, radius + wider);
+      if (spot) return spot;
+    }
+    return null;
   }
 
   private motherOf(me: Being): Being | undefined {
@@ -1139,28 +1168,32 @@ export class Herd extends Company {
       // The head stays down for these few steps.
       const next = goat ? nextBite(me, town, food) : nextBite(me, town, food, CREEP.least, CREEP.most);
       const pace = goat ? 0.45 : CREEP.pace;
-      if (next) yield go(next, act, { pace, near: goat ? 0.1 : 0.03, gait: 'forage' });
+      if (next) yield go(next, act, { pace, near: goat ? 0.1 : 0.03, gait: 'forage', insists: false });
     }
   }
 
   /**
    * Fed from the ground: for a while with its head over one heap, then aside to lie and chew, then at another. As long
-   * as nothing has been laid, or all are taken, it stands and waits.
+   * as nothing has been laid, or all are taken, it stands and waits, or chews when it is not so hungry.
    */
   private *atTheHeaps(me: Being, place: Spot, same: () => boolean): Row {
     const { dice } = me;
     const until = (): boolean => !same();
     const night = (): boolean => !this.clock.between(4.5, 20.5);
     // On into the ground: whoever stopped at its rim would stand in the way of those who come behind.
-    if (me.claimX < 0) {
-      const spot = this.asideFrom(me, place, SCATTER * 0.8);
-      if (spot) yield go(spot, this.stage, { near: 0.2 });
-    }
+    let comes = me.claimX < 0;
     while (same()) {
-      const at = night() ? null : this.besideAHeap(me);
+      const at = night() ? null : this.besideAHeap(me, comes);
+      if (!at && comes) {
+        comes = false;
+        const spot = this.asideFrom(me, place, SCATTER * 0.8);
+        if (spot) yield go(spot, this.stage, { near: 0.2 });
+        continue;
+      }
+      comes = false;
       if (at) {
-        yield go(at, 'feed', { near: 0.03, pace: 0.7 });
-        // Another was there first, or lies in the way.
+        yield go(at, 'feed', { near: 0.03, pace: 0.7, insists: false });
+        // Another was there first, or has stepped into the way.
         if (me.distanceTo(at.x, at.y) > 0.07) continue;
         // In a throng one is pushed off a heap, and looks for another.
         const pushed = (): boolean => me.distanceTo(at.x, at.y) > 0.12;
@@ -1170,6 +1203,7 @@ export class Herd extends Company {
         });
         if (!same() || pushed() || dice.chance(0.3)) continue;
       }
+      const rests = at !== null || night() || me.needs.hunger < CAN_WAIT;
       const stands = !at && me.distanceTo(place.x, place.y) < SCATTER && this.town.dry(me.x, me.y);
       const aside = stands ? null : this.asideFrom(me, at ?? place, at ? 1.2 : SCATTER * 0.8);
       if (aside) {
@@ -1177,7 +1211,7 @@ export class Herd extends Company {
         // It was held up on its way, and the river stands where it is.
         if (this.town.land.depthAt(me.x, me.y) > 0) continue;
       }
-      if (at || night()) {
+      if (rests) {
         const act = night() && !DOZES.has(me.role) && dice.chance(0.35) ? 'sleep' : resting(me, 0.8);
         yield stay(act, dice.between(25, 60), act === 'stand' ? 'doze' : act, { until });
       } else yield stay('stand', dice.between(3, 7), 'feed', { until });
@@ -1196,22 +1230,32 @@ export class Herd extends Company {
     return spot;
   }
 
-  /** Where it has its mouth over one of the heaps that lie there, mostly the nearest, on a side where nobody stands. */
-  private besideAHeap(me: Being): Spot | null {
+  /**
+   * Where it has its mouth over one of the heaps that lie there: mostly the nearest, straight up to it if it can, and
+   * only where nobody stands or lies in the way. Whoever comes from the road goes on to the farthest, as after the man
+   * with the fodder, and leaves the nearest to those behind.
+   */
+  private besideAHeap(me: Being, comes = false): Spot | null {
     const { town, strewn } = this;
-    if (strewn === 0) return null;
-    const heaps = this.heaps.slice(0, strewn);
-    const near = heaps.reduce((a, b) => (me.distanceTo(b.x, b.y) < me.distanceTo(a.x, a.y) ? b : a));
-    for (let k = 0; k < 14; k++) {
-      const heap = k < 8 && me.dice.chance(0.85) ? near : me.dice.pick(heaps);
-      const face = me.dice.roll() * Math.PI * 2;
+    const { dice } = me;
+    const heaps = this.heaps
+      .slice(0, strewn)
+      .map((heap) => ({ heap, far: me.distanceTo(heap.x, heap.y) * dice.between(0.8, 1.25) }))
+      .sort((a, b) => (comes ? b.far - a.far : a.far - b.far));
+    // Three places at each heap; and in a second round it does not mind a neighbour close behind it.
+    const round = heaps.length * PLACES;
+    for (let k = 0; k < Math.min(2 * round, MOST_PLACES); k++) {
+      const { heap } = heaps[Math.floor((k % round) / PLACES)] as { heap: Spot };
+      const face = k % PLACES < 2 ? towards(me, heap) + (dice.roll() - 0.5) * 1.2 : dice.roll() * Math.PI * 2;
       const far = me.length / 2 + TO_THE_MOUTH;
       const x = heap.x - Math.cos(face) * far;
       const y = heap.y - Math.sin(face) * far;
-      if (!town.ways.open('herd', x, y) || !town.dry(x, y) || town.taken(x, y, me.room * 0.7, me)) continue;
+      if (!town.ways.open('herd', x, y) || !town.dry(x, y)) continue;
+      if (!town.hasRoom(me, x, y, face) || !town.clearTo(me, x, y)) continue;
+      if (town.taken(x, y, me.room * 0.7, me)) continue;
       // It comes to it from behind that spot, so there has to be room as well.
       const tail = { x: x - Math.cos(face) * me.length, y: y - Math.sin(face) * me.length };
-      if (k > 9 || !town.taken(tail.x, tail.y, me.breadth / 2, me)) return { x, y, face };
+      if (k >= round || !town.taken(tail.x, tail.y, me.breadth / 2, me)) return { x, y, face };
     }
     return null;
   }
@@ -1263,7 +1307,7 @@ export class Herd extends Company {
       else if (roll < 0.88) {
         const heap = this.fed ? this.besideAHeap(me) : null;
         if (heap && Math.hypot(heap.x - mother.x, heap.y - mother.y) < 1) {
-          yield go(heap, 'feed', { near: 0.03, pace: 0.7 });
+          yield go(heap, 'feed', { near: 0.03, pace: 0.7, insists: false });
           if (me.distanceTo(heap.x, heap.y) < 0.07)
             yield stay('feed', dice.between(4, 9), 'feed', { face: heap.face, until: parted });
           continue;
@@ -1300,7 +1344,7 @@ export class Herd extends Company {
       roam: 0.3,
       brink: true,
     });
-    const wait = town.spotAround(me, place.x, place.y, 2.2);
+    const wait = this.roomAt(me, place, 2.2);
     if (!bank) {
       if (wait) yield go(wait, 'water', { near: 0.2 });
       yield stay('stand', 6, 'water', { until: () => !same() });
@@ -1321,7 +1365,7 @@ export class Herd extends Company {
     // Not the shade behind the houses, to which it is a long way round.
     const clear = near && town.ways.line('herd', place.x, place.y, near.x, near.y, Number.POSITIVE_INFINITY);
     const shade = clear ? near : null;
-    const spot = shade ?? town.spotAround(me, place.x, place.y, 1.8);
+    const spot = shade ?? this.roomAt(me, place, 1.8);
     const why = shade ? 'shade' : 'rest';
     if (spot) yield go(spot, why, { near: 0.15 });
     // The lazy lie down as soon as they are there, the lively stand about for a while yet, and get up sooner.

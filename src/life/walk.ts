@@ -505,7 +505,7 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
 }
 
 /** Whether the first gets out of the way of the second by itself, and quickly. */
-function givesWay(me: Being, other: Being): boolean {
+export function givesWay(me: Being, other: Being): boolean {
   // A hedgehog that has rolled up lies where it is: whoever comes goes round it.
   if (me.actName === 'curl') return false;
   if (me.room < other.room * TINY) return true;

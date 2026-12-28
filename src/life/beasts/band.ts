@@ -362,7 +362,7 @@ export class Band extends Company {
         yield go(
           next,
           habit.bite,
-          bite ? { near: 0.08, pace: 0.5, gait: 'forage' } : { near: 0.08, pace: 0.8 },
+          bite ? { near: 0.08, pace: 0.5, gait: 'forage', insists: false } : { near: 0.08, pace: 0.8 },
         );
     }
   }

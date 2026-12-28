@@ -8,7 +8,7 @@ import { HERDS, Herd } from '../../../src/life/beasts/herd';
 import { AT_HOME_SORTS } from '../../../src/life/beasts/stalls';
 import type { Being } from '../../../src/life/being';
 import { G } from '../../../src/life/land';
-import { herdOf } from './herd-of';
+import { herdOf, STARTS } from './herd-of';
 import { inTown } from './in-town';
 import { addHerds, runTo } from './report';
 import { lifeOf, openTown, type TownName, wholeMap } from './towns';
@@ -48,9 +48,9 @@ describe('a beast that grazes', () => {
     ['m5', 295],
     ['m8', 200],
   ];
-  for (const [name, day] of towns) {
-    it(`has its mouth where something grows, and on its ground eats more than it walks (${name})`, () => {
-      const w = herdOf(name, true, day);
+  for (const [name, day, start] of towns.flatMap((town) => STARTS.map((k) => [...town, k] as const))) {
+    it(`has its mouth where something grows, and on its ground eats more than it walks (${name}, ${start})`, () => {
+      const w = herdOf(name, true, day, start);
       for (const h of w.herds) h.clock.hour = 5;
       const beside = new Map<string, number>();
       const spent = new Map<string, Spent>();
@@ -99,6 +99,44 @@ describe('a beast that grazes', () => {
       expect(spent.size).toBeGreaterThan(3);
     });
   }
+});
+
+describe('a step from bite to bite', () => {
+  it('is over soon: nobody treads to and fro beside a neighbour that stands in its way', () => {
+    const slow: string[] = [];
+    let steps = 0;
+    let time = 0;
+    for (const [name, day] of [
+      ['m1', 195],
+      ['m5', 295],
+    ] as const) {
+      const w = herdOf(name, true, day);
+      for (const h of w.herds) h.clock.hour = 6;
+      const since = new Map<Being, { step: unknown; seconds: number; turned: number }>();
+      w.pass(150, () => {
+        for (const m of w.herds.flatMap((h) => h.members)) {
+          const { step } = m;
+          const was = since.get(m);
+          if (was && was.step !== step) {
+            since.delete(m);
+            steps++;
+            time += was.seconds;
+            // A quarter of a tile at a third of its pace, and a turn before it of half a circle at the most.
+            if (was.seconds > 7 || was.turned > 5)
+              slow.push(`${m.role} ${m.who}: ${was.seconds.toFixed(1)} s, ${was.turned.toFixed(1)} rad`);
+          }
+          if (step?.do !== 'go' || step.gait !== 'forage') continue;
+          const now = since.get(m) ?? { step, seconds: 0, turned: 0 };
+          since.set(m, now);
+          now.seconds += 1 / 30;
+          now.turned += Math.abs(m.turning) / 30;
+        }
+      });
+    }
+    expect(steps).toBeGreaterThan(600);
+    expect(slow).toEqual([]);
+    expect(time / steps).toBeLessThan(2.6);
+  });
 });
 
 describe('the cud', () => {

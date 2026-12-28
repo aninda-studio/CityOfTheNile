@@ -26,14 +26,16 @@ const mouth = (m: Being): { x: number; y: number } => ({
 function fed(): HerdOf {
   const w = herdOf('m5', true, SEPTEMBER);
   w.at(4, 2);
-  expect(w.herds.every((h) => h.laid.length === 0)).toBe(true);
+  // Only one whose pen stands in the water has spent the night up there, beside what it was given the day before.
+  expect(w.herds.filter((h) => h.stage === 'pen').length).toBeGreaterThan(6);
+  expect(w.herds.every((h) => h.laid.length === 0 || h.stage === 'high')).toBe(true);
   return w;
 }
 
 describe('the fodder of a herd', () => {
   it('is laid out by the herdsman, heap after heap', () => {
     const w = fed();
-    const before = new Map<Herd, number>();
+    const before = new Map(w.herds.map((h) => [h, h.laid.length]));
     let laid = 0;
     let his = 0;
     w.at(8, 0);
@@ -137,6 +139,76 @@ describe('the fodder of a herd', () => {
       }
     }
     expect(found).toBeGreaterThan(5);
+  });
+});
+
+describe('a herd that is fed', () => {
+  /** Where it stands on the ground to which it is driven, from the morning on; asked at every look. */
+  const inTheMorning = (seconds: number, look: (h: Herd, seconds: number) => void): Herd[] => {
+    const w = herdOf('m5', true, SEPTEMBER);
+    for (const h of w.herds) h.clock.hour = 5;
+    let time = 0;
+    w.pass(seconds, () => {
+      time += 1 / 30;
+      for (const h of w.herds) if (h.stage === 'high') look(h, time);
+    });
+    return w.herds.filter((h) => h.stage === 'high' && h.laid.length > 0);
+  };
+
+  it('finds the first heaps there when it comes, and does not stop at the rim of its ground', () => {
+    const there = new Map<Herd, number>();
+    const first = new Map<Herd, number>();
+    const rim = new Map<Being, number>();
+    const fed = inTheMorning(260, (h, time) => {
+      if (h.settled && !there.has(h)) there.set(h, time);
+      if (h.laid.length > 0 && !first.has(h)) first.set(h, time);
+      const { place } = h;
+      if (!place) return;
+      const far = (m: Being): number => (m.door ? 9 : m.distanceTo(place.x, place.y));
+      // As long as some are still on the road: later one may lie there and chew.
+      if (!beasts(h).some((m) => far(m) > 3.6)) return;
+      for (const m of beasts(h)) {
+        // Before the gate they wait for one another, and on the road for the one before them.
+        const onItsRoad = m.step?.do !== 'stay' || m.step.why === 'gather' || m.step.why === 'wait';
+        if (!onItsRoad && far(m) > 3.1 && far(m) < 9) rim.set(m, (rim.get(m) ?? 0) + 1 / 30);
+      }
+    });
+    expect(fed.length).toBeGreaterThan(4);
+    // The man with the fodder has gone ahead.
+    for (const h of fed) expect(first.get(h), `herd ${h.site}`).toBeLessThanOrEqual(there.get(h) as number);
+    expect([...rim].filter(([, seconds]) => seconds > 30).map(([m]) => `${m.role} ${m.who}`)).toEqual([]);
+  });
+
+  it('goes straight up to a heap where there is room, and does not push its way through the others', () => {
+    let walks = 0;
+    let time = 0;
+    let way = 0;
+    let longest = 0;
+    let came = 0;
+    const now = new Map<Being, { step: unknown; seconds: number; far: number }>();
+    inTheMorning(300, (h) => {
+      for (const m of beasts(h)) {
+        const { step } = m;
+        const was = now.get(m);
+        if (was && was.step !== step) {
+          now.delete(m);
+          walks++;
+          time += was.seconds;
+          way += was.far / (m.kind.pace * 0.7);
+          longest = Math.max(longest, was.seconds);
+          if (step?.do === 'stay' && step.act === 'feed') came++;
+        }
+        if (step?.do !== 'go' || step.why !== 'feed') continue;
+        const one = now.get(m) ?? { step, seconds: 0, far: m.distanceTo(step.x, step.y) };
+        now.set(m, one);
+        one.seconds += 1 / 30;
+      }
+    });
+    expect(walks).toBeGreaterThan(300);
+    // With the turning before and after it takes about one and a half times as long as the bare way.
+    expect(time / way).toBeLessThan(2);
+    expect(longest).toBeLessThan(45);
+    expect(came / walks).toBeGreaterThan(0.6);
   });
 });
 
