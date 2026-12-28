@@ -198,7 +198,8 @@ describe('a jackal near the houses', () => {
     let nearest = 99;
     w.pass(30, () => {
       for (const c of w.packs) if (c.members.some((m) => m.actName === 'call')) barked.add(c);
-      if (dog.actName === 'call') said.add(dog.step?.why ?? '');
+      const { step } = dog;
+      if (step?.do === 'stay' && step.act === 'call') said.add(step.why);
       nearest = Math.min(nearest, jackal.distanceTo(dog.x, dog.y));
     });
     expect(barked.has(pack)).toBe(true);

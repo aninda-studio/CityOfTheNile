@@ -833,6 +833,7 @@ export class YardFlock extends Company {
 function* givesWay(town: Town, me: Being, by: Being): Row {
   const to = town.awayFrom(me, by, 0.6);
   if (to) yield go(to, 'aside', { pace: 2, near: 0.1 });
+  me.gotAway();
   yield stay('alert', me.dice.between(1, 2.5), 'alert', { face: towards(me, by) });
 }
 

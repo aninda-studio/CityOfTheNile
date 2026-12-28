@@ -293,13 +293,21 @@ describe('the hedgehog and the cobra', () => {
     expect(acts).toContain('walk');
     expect(acts.has('sniff') || acts.has('eat')).toBe(true);
     expect(way).toBeGreaterThan(4);
-    w.man.x = one.x + near(one, 0);
-    w.man.y = one.y;
-    w.pass(1.2);
-    expect(one.actName).toBe('curl');
-    const at = { x: one.x, y: one.y };
-    w.pass(4);
-    expect(one.distanceTo(at.x, at.y)).toBeLessThan(0.05);
+    // Whatever it was about, and wherever it was going.
+    for (let k = 0; k < 6; k++) {
+      const over = (): void => {
+        w.man.x = one.x + near(one, 0);
+        w.man.y = one.y;
+      };
+      w.pass(1.2, over);
+      expect(one.actName).toBe('curl');
+      const at = { x: one.x, y: one.y };
+      w.pass(4);
+      expect(one.distanceTo(at.x, at.y)).toBeLessThan(0.05);
+      w.man.x = 1;
+      w.man.y = 1;
+      w.pass(25 + k);
+    }
   });
 
   it('a cobra rears and faces whoever comes, and slips away when he comes nearer still', () => {

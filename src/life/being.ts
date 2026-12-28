@@ -9,7 +9,7 @@ import type { Point } from './floors';
 import { CALLING, type Ids, NO_ACT } from './ids';
 import type { Kind } from './kinds';
 import { type Look, lookOf } from './kinds/kind';
-import { Needs } from './needs';
+import { Alarm, Needs } from './needs';
 import type { Door } from './places';
 import { Dice, lean, scatter, seedOf } from './scatter';
 import type { Row, Step } from './steps';
@@ -234,6 +234,11 @@ export class Being {
   /** Down in its hole, its burrow or a crack in the wall: nobody sees it, and nobody meets it there. */
   get holed(): boolean {
     return this.actName === 'under' && this.kind.walker !== 'swimmer';
+  }
+
+  /** Its flight is over, and it looks back: whoever comes after it frightens it anew. */
+  gotAway(): void {
+    this.alarm = Math.min(this.alarm, Alarm.Look);
   }
 
   distanceTo(x: number, y: number): number {

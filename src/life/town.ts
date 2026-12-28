@@ -28,6 +28,7 @@ import {
   go,
   goInto,
   type Leap,
+  type Point as Place,
   type Ride,
   type Row,
   type Soar,
@@ -57,7 +58,7 @@ import {
   wantedSpeed,
   waterRound,
 } from './walk';
-import { CLEARANCE, Route, Ways } from './ways';
+import { CLEARANCE, type Danger, Route, Ways } from './ways';
 import { type Climate, easeWeather, gust, mildWeather, weatherOf } from './weather';
 
 /** The longest step in which somebody in sight moves, and the step in which much time is made up at once. */
@@ -878,7 +879,10 @@ export class Town implements Ground {
       return;
     }
     me.leg = firstLeg(me);
-    this.askWay(me, step);
+    const { walker } = me.kind;
+    if (step.way && me.leg === Leg.Way && !me.enter && (step.by ?? walker) === walker)
+      this.ways.lay(me.route, walker, me.x, me.y, step.way);
+    else this.askWay(me, step);
   }
 
   private askWay(me: Being, step: Go): void {
@@ -1602,21 +1606,59 @@ export class Town implements Ground {
     if (alarm === Alarm.Look) return me.step?.do === 'stay' ? lookUp(me) : null;
     const flees = alarm === Alarm.Flee;
     const spot = this.awayFrom(me, by, flees ? 4 : 1.1);
-    return spot ? stepAside(spot, flees) : null;
+    return spot ? stepAside(me, spot, flees) : null;
   }
 
-  /** A free spot on the side turned away from another, about so far off; into the water only when nothing else is left. */
-  awayFrom(me: Being, by: Being, far: number): { x: number; y: number } | null {
+  /** Whom somebody who runs from one keeps off: from that one first, and from all others near who would frighten it. */
+  private dangersFor(me: Being, by: Being, far: number): Danger[] {
+    const { kind } = me;
+    const { x, y } = by;
+    const dangers: Danger[] = [{ x, y, keeps: Math.min(KEEPS_OFF, me.distanceTo(x, y) * 0.85) }];
+    const n = this.crowd.around(me.x, me.y, far * 1.5, this.others, MANY, frightens);
+    for (const other of this.others.slice(0, n)) {
+      if (other === by || other.company === me.company || other.kind === kind) continue;
+      if (me.length > other.kind.awes) continue;
+      const near = me.distanceTo(other.x, other.y) * 0.85;
+      const keeps = Math.min(1, kind.shy[2] * other.kind.scares, near);
+      if (keeps > 0.1) dangers.push({ x: other.x, y: other.y, keeps });
+    }
+    return dangers;
+  }
+  private readonly others: Being[] = [];
+
+  /**
+   * A free spot on the side turned away from another, about so far off, and the way there. Where walls stand on that
+   * side it leads round the corner; past the other only out of a dead end, and into the water only when nothing
+   * else is left.
+   */
+  awayFrom(me: Being, by: Being, far: number): Place | null {
+    const { ways, land } = this;
+    const dangers = this.dangersFor(me, by, far);
+    const { dice, kind } = me;
+    const { walker } = kind;
+    const swims = atHomeOnWater(kind);
     const away = Math.atan2(me.y - by.y, me.x - by.x);
-    const swims = atHomeOnWater(me.kind);
-    for (let k = 0; k < 10; k++) {
-      const a = away + (me.dice.roll() - 0.5) * (0.8 + k * 0.45);
-      const r = far * (0.7 + 0.6 * me.dice.roll());
-      const x = me.x + Math.cos(a) * r;
-      const y = me.y + Math.sin(a) * r;
-      const cost = this.ways.cost(me.kind.walker, x, y);
-      if (cost === 0 || cost >= 60 || this.taken(x, y, me.room)) continue;
-      if (swims || k >= 8 || this.land.depthAt(x, y) <= 0) return { x, y };
+    const somewhere = (wide: number): Point => {
+      const a = away + (dice.roll() - 0.5) * wide;
+      const r = far * (0.7 + 0.6 * dice.roll());
+      return { x: me.x + Math.cos(a) * r, y: me.y + Math.sin(a) * r };
+    };
+    const good = (x: number, y: number, most: number): boolean => {
+      const cost = ways.cost(walker, x, y);
+      return cost > 0 && cost < most && !this.taken(x, y, me.room);
+    };
+    const dry = (x: number, y: number): boolean => swims || land.depthAt(x, y) <= 0;
+    // Straight on, at the most at a right angle to whoever comes.
+    for (let k = 0; k < 8; k++) {
+      const at = somewhere(0.8 + k * 0.33);
+      if (good(at.x, at.y, 60) && dry(at.x, at.y) && ways.past(walker, me, at, dangers))
+        return { ...at, way: [at] };
+    }
+    const way = ways.out(walker, me, dangers, far * 1.5, (x, y) => good(x, y, 80) && dry(x, y));
+    if (way) return { ...way[way.length - 1], way };
+    for (let k = 0; k < 6; k++) {
+      const at = somewhere(3 + k * 0.5);
+      if (good(at.x, at.y, 60) && (k > 3 || dry(at.x, at.y))) return at;
     }
     return null;
   }
@@ -1636,6 +1678,9 @@ export class Town implements Ground {
     }
   }
 }
+
+/** Tiles that somebody who flees keeps from the one it flees from, if it was as far as that when it set out. */
+const KEEPS_OFF = 2;
 
 /** So many times as fast as at leisure it is on its feet when it has to flee. */
 const AT_A_BOUND = 3;
@@ -1714,8 +1759,9 @@ function* lookUp(me: Being): Row {
   yield stay('alert', me.dice.between(1.2, 3), 'alert');
 }
 
-function* stepAside(to: { x: number; y: number }, flees: boolean): Row {
+function* stepAside(me: Being, to: Place, flees: boolean): Row {
   yield go(to, 'aside', { pace: flees ? 4 : 1.2, near: 0.15 });
+  me.gotAway();
   yield stay('alert', flees ? 3 : 1.5, 'alert');
 }
 

@@ -99,10 +99,8 @@ export function walkTowards(
     me.detour -= dt / ROUND.seconds + (me.speed * dt) / (me.length * 0.5 + ROUND.room);
     towards += me.roundBy * ROUND.angle;
   } else if (last)
-    speed = Math.min(
-      speed,
-      Math.max(me.pace * 0.22, left / (kind.ease * 1.25), Math.sqrt(left * kind.brake)),
-    );
+    // At full pace until the way that is left is just enough to come to a stand in: so it stands where it wanted to.
+    speed = Math.min(speed, Math.max(0, (left - stopsIn(kind, me.speed)) * Math.min(4 / kind.ease, 8)));
   if (me.squeeze <= 0 && !free) {
     me.lookIn -= dt;
     if (me.lookIn <= 0) {
@@ -154,6 +152,12 @@ export function standStill(me: Being, face: number | null, dt: number, g: Ground
   if (Math.abs(off) > 0.04 && (me.speed > 0.02 || me.kind.walker !== 'boat')) steer(me, off, dt);
   else me.turning = 0;
   if (me.speed > 0 || me.turning !== 0) step(me, dt, g, me.door !== null);
+}
+
+/** In how many tiles somebody comes to a stand from a speed when they let it go, by the rule of `gather`. */
+export function stopsIn({ ease, brake }: Kind, speed: number): number {
+  const soft = brake * ease;
+  return speed <= soft ? speed * ease : (speed * speed) / (2 * brake) + (soft * ease) / 2;
 }
 
 /** `dv/dt = (wanted - v) / ease`, and no harder than the legs can. */

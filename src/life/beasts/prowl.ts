@@ -443,6 +443,7 @@ export class Prowler extends Company {
       const to = town.awayFrom(me, by, 3.6);
       if (to) yield go(to, 'flee', { pace: FULL_SPEED, near: 0.7 });
     }
+    me.gotAway();
     yield stay('crouch', me.dice.between(10, 20), 'lie');
   }
 
@@ -457,6 +458,7 @@ export class Prowler extends Company {
     }
     const to = town.awayFrom(me, by, 3);
     if (to) yield go(to, 'flee', { pace: FULL_SPEED, near: 0.2 });
+    me.gotAway();
     yield stay('stand', me.dice.between(2, 5), 'taste');
   }
 
@@ -466,6 +468,7 @@ export class Prowler extends Company {
     const water = this.habit.way === 'edges' ? this.near(me, 'shallows', 4) : null;
     const to = water ?? town.awayFrom(me, by, alarm === Alarm.Flee ? 7 : 4);
     if (to) yield go(to, 'flee', { pace: alarm === Alarm.Flee ? FULL_SPEED : 3, near: 0.4 });
+    me.gotAway();
     yield stay('alert', me.dice.between(2, 4), 'alert', { face: towards(me, by) });
   }
 }

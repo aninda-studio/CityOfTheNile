@@ -219,6 +219,7 @@ export class Cats extends Company {
 function* makesOff(town: Town, me: Being, by: Being): Row {
   const to = town.awayFrom(me, by, 1.6);
   if (to) yield go(to, 'aside', { pace: me.dice.between(4, 7), near: 0.1 });
+  me.gotAway();
   yield stay('alert', me.dice.between(1.5, 3), 'alert', { face: towards(me, by) });
 }
 

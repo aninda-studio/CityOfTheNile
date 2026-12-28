@@ -654,6 +654,7 @@ export class Monitor extends OfTheRiver {
     }
     const to = this.town.awayFrom(me, by, 4);
     if (to) yield go(to, 'flee', { pace: FULL_SPEED, near: 0.3 });
+    me.gotAway();
     yield stay('alert', 3, 'alert', { face: towards(me, by) });
   }
 

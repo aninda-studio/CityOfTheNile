@@ -7,6 +7,7 @@
 // number of tiles at each look at the map: whoever set out a moment ago stands and looks about until their
 // way is known. Distance fields per goal were tried on paper and left: hundreds of people have nearly as many
 // goals, and in the weeks of the rising water every field would be thrown away every second.
+import type { Point } from './floors';
 import type { Walker } from './kinds';
 import { G, type Land, TOO_DEEP } from './land';
 
@@ -48,6 +49,21 @@ const ASKEW = 7;
 /** More than the dearest step costs, for the ring of `around`. */
 const NEAR_RING = 2048;
 const FAR_AWAY = 0x3fffffff;
+
+/** Somebody who is to be kept away from, and how far. */
+export interface Danger extends Point {
+  readonly keeps: number;
+}
+
+/** How near a straight stretch comes to a point. */
+function passes(from: Point, to: Point, point: Point): number {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const long = dx * dx + dy * dy;
+  const part = long > 0 ? ((point.x - from.x) * dx + (point.y - from.y) * dy) / long : 0;
+  const k = Math.max(0, Math.min(1, part));
+  return Math.hypot(from.x + dx * k - point.x, from.y + dy * k - point.y);
+}
 
 /** A way as it is walked: the ends of its straight stretches. */
 export class Route {
@@ -270,6 +286,99 @@ export class Ways {
     // A hop or a few steps over clear ground need not wait for the long ways of others.
     if (Math.hypot(x1 - x0, y1 - y0) < STEPS && this.simple(route)) return;
     this.waiting.push(route);
+  }
+
+  /** Writes down a way that somebody has seen already: the ends of its straight stretches. */
+  lay(route: Route, by: WayOf, x0: number, y0: number, way: readonly Point[]): void {
+    if (route.state === 'asked') this.drop(route);
+    route.clear();
+    route.by = by;
+    route.x0 = x0;
+    route.y0 = y0;
+    for (const { x, y } of way) route.add(x, y);
+    route.x1 = route.xs[route.n - 1] as number;
+    route.y1 = route.ys[route.n - 1] as number;
+    route.length += Math.hypot((route.xs[0] as number) - x0, (route.ys[0] as number) - y0);
+    this.tally.asked++;
+    this.finish(route, true);
+  }
+
+  /**
+   * The way out for one to whom another has come too near: to the tile that lies farthest from them among those
+   * within so many tiles on foot, by a way that keeps its distance from them and from every other danger. `good`
+   * says where it can stay. Null when there is none: then it stands in a corner.
+   */
+  out(
+    by: WayOf,
+    me: Point,
+    dangers: readonly Danger[],
+    reach: number,
+    good: (x: number, y: number) => boolean,
+  ): Point[] | null {
+    const t = this.table(by);
+    const { cost } = t;
+    const { w, h } = this.land;
+    const start = this.nearest(t, me.x, me.y, 0);
+    if (start < 0) return null;
+    const middle = (i: number): Point => ({ x: (i % w) + 0.5, y: Math.floor(i / w) + 0.5 });
+    const off = ({ x, y }: Point, from: Point): number => Math.hypot(x - from.x, y - from.y);
+    const [whom] = dangers;
+    const now = off(me, whom);
+    const most = Math.ceil(reach * ACROSS);
+    // Tiles by their distance on foot, the nearest first; and from which one comes to each.
+    const rings: number[][] = Array.from({ length: most + 1 }, () => []);
+    const paces = new Map<number, number>();
+    const before = new Map<number, number>();
+    const offer = (i: number, long: number, last: number): void => {
+      if (long > most || (paces.get(i) ?? FAR_AWAY) <= long) return;
+      const at = middle(i);
+      if (last >= 0 && dangers.some((d) => off(at, d) < d.keeps)) return;
+      paces.set(i, long);
+      before.set(i, last);
+      rings[long].push(i);
+    };
+    offer(start, 0, -1);
+    const found: { i: number; worth: number }[] = [];
+    for (let long = 0; long <= most; long++)
+      for (const i of rings[long]) {
+        if (paces.get(i) !== long) continue;
+        const far = off(middle(i), whom);
+        if (far > now + Math.min(1.5, reach * 0.3)) found.push({ i, worth: far - (0.3 * long) / ACROSS });
+        const x = i % w;
+        const west = x > 0 && cost[i - 1] !== 0;
+        const east = x < w - 1 && cost[i + 1] !== 0;
+        const north = i >= w && cost[i - w] !== 0;
+        const south = i < w * (h - 1) && cost[i + w] !== 0;
+        if (west) offer(i - 1, long + ACROSS, i);
+        if (east) offer(i + 1, long + ACROSS, i);
+        if (north) offer(i - w, long + ACROSS, i);
+        if (south) offer(i + w, long + ACROSS, i);
+        if (north && west && cost[i - w - 1]) offer(i - w - 1, long + ASKEW, i);
+        if (north && east && cost[i - w + 1]) offer(i - w + 1, long + ASKEW, i);
+        if (south && west && cost[i + w - 1]) offer(i + w - 1, long + ASKEW, i);
+        if (south && east && cost[i + w + 1]) offer(i + w + 1, long + ASKEW, i);
+      }
+    found.sort((a, b) => b.worth - a.worth);
+    const best = found.find(({ i }) => good(middle(i).x, middle(i).y));
+    if (!best) return null;
+    const tiles: Point[] = [];
+    for (let i = best.i; i >= 0 && i !== start; i = before.get(i) ?? -1) tiles.push(middle(i));
+    // From here to the end, each stretch as long as it can be.
+    const way: Point[] = [];
+    let at = me;
+    for (let k = tiles.length - 1; k >= 0; k--) {
+      let j = 0;
+      while (j < k && !this.past(by, at, tiles[j], dangers)) j++;
+      k = j;
+      at = tiles[k];
+      way.push(at);
+    }
+    return way;
+  }
+
+  /** Whether one can go straight there and keeps off every danger. */
+  past(by: WayOf, me: Point, to: Point, dangers: readonly Danger[]): boolean {
+    return this.after(by, me.x, me.y, to.x, to.y) && dangers.every((d) => passes(me, to, d) >= d.keeps);
   }
 
   /**

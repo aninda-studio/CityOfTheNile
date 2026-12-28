@@ -52,6 +52,8 @@ export interface Go extends Told {
   atMost: (() => number) | null;
   /** The act of going when it is not that of its speed: `creep`. */
   gait: string;
+  /** The way there, where it is known already: the ends of its straight stretches. */
+  way: readonly Point[] | null;
 }
 
 export interface Stay extends Told {
@@ -150,6 +152,8 @@ export interface Point {
   readonly y: number;
   readonly z?: number;
   readonly face?: number;
+  /** The way there from where one stands, for whoever has looked for it already. */
+  readonly way?: readonly Point[];
 }
 
 export interface StayWish {
@@ -179,6 +183,7 @@ export function go(to: Point, why: Why, wish: GoWish = {}): Go {
     waits: wish.waits ?? null,
     atMost: wish.atMost ?? null,
     gait: wish.gait ?? '',
+    way: to.way ?? null,
   };
 }
 
