@@ -18,6 +18,11 @@ interface InstallOffer extends Event {
 /** The pictures wait until the game has started and then come in small lots, so that nobody notices. */
 const PICTURES_AFTER_MS = 15_000;
 const BETWEEN_LOTS_MS = 1_500;
+/** After a file that did not come the line gets a rest. After so many failures the next visit goes on with the work. */
+const AFTER_A_FAILURE_MS = 60_000;
+const FAILURES_MOST = 5;
+/** The browser writes down which files a page has loaded, but only the first 250 unless it is told otherwise. */
+const FILES_NOTED = 3_000;
 /** Firefox asks the player whether the saved games may stay, so it is not asked at every start. */
 const ASK_AGAIN_AFTER_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -63,7 +68,7 @@ function isIPhoneOrIPad(): boolean {
 
 const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
-/** Has the worker keep a few more pictures. The answer is how many are left, or -1 if it has to stop. */
+/** Has the worker keep a few more pictures. The answer is how many are left, or -1 if one of them did not come. */
 function keepSomePictures(worker: ServiceWorker): Promise<number> {
   const seen = performance.getEntriesByType('resource').map((entry) => entry.name);
   return new Promise((done) => {
@@ -73,8 +78,19 @@ function keepSomePictures(worker: ServiceWorker): Promise<number> {
   });
 }
 
+/** Has lot after lot kept, until there is nothing left to keep or too much has failed. */
+export async function keepPictures(keepSome: () => Promise<number>): Promise<void> {
+  for (let failures = 0; failures < FAILURES_MOST; ) {
+    const left = await keepSome();
+    if (left === 0) return;
+    if (left < 0) failures++;
+    await pause(left < 0 ? AFTER_A_FAILURE_MS : BETWEEN_LOTS_MS);
+  }
+}
+
 async function startWorker(): Promise<void> {
   const { serviceWorker } = navigator;
+  performance.setResourceTimingBufferSize(FILES_NOTED);
   const registration = await serviceWorker.register('./sw.js', { updateViaCache: 'none' });
   if (registration.waiting) {
     // A newer version arrived during an earlier visit. This page has only just been opened, so the
@@ -89,7 +105,7 @@ async function startWorker(): Promise<void> {
   const { connection } = navigator as { connection?: { saveData?: boolean } };
   if (!active || connection?.saveData) return;
   await pause(PICTURES_AFTER_MS);
-  while ((await keepSomePictures(active)) > 0) await pause(BETWEEN_LOTS_MS);
+  await keepPictures(() => keepSomePictures(active));
 }
 
 /** Once there is a saved game, asks the browser to keep it until the player clears it away. */

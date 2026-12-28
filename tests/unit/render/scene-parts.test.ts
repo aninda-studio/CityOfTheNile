@@ -440,10 +440,61 @@ describe('the pace of the map', () => {
     expect(heard).toEqual([33]);
   });
 
-  it('does not wait for ever for a chip that does not answer', () => {
-    const { painted, longest } = play(Number.POSITIVE_INFINITY, 60_000);
-    expect(longest).toBeLessThan(9000);
-    expect(painted).toBeGreaterThan(3);
+  it('waits once for a chip that never answers, and then no more', () => {
+    for (const cause of ['turn', 'hand'] as const) {
+      const { painted, longest } = play(Number.POSITIVE_INFINITY, 60_000, cause);
+      expect(longest).toBeLessThan(9000);
+      // Eight seconds for the first, then ten in every second at the least.
+      expect(painted * 60).toBeGreaterThan(450);
+    }
+  });
+
+  /** A chip that needs 10 ms for a picture and is stuck from `from` on, for so long. */
+  const stuck = (from: number, ms: number) => {
+    const state = { now: 0, looked: 0, marks: [] as number[] };
+    const queue: Queue = {
+      mark: () => state.marks.push(state.now),
+      get ahead() {
+        const { looked, marks } = state;
+        // As in a browser: a look tells how things stood at the end of the look before.
+        state.looked = state.now;
+        const done = (at: number) =>
+          looked >= from && looked < from + ms ? at + 10 < from : looked >= at + 10;
+        while (marks.length > 0 && done(marks[0] as number)) marks.shift();
+        return marks.length;
+      },
+      forget: () => {
+        state.marks.length = 0;
+      },
+    };
+    const pace = new Pace(queue);
+    const painted: number[] = [];
+    return (until: number, step = 1000 / 60): number[] => {
+      for (; state.now < until; state.now += step) {
+        if (!pace.due(state.now)) continue;
+        pace.asked(state.now);
+        pace.painted(state.now);
+        painted.push(state.now);
+      }
+      return painted;
+    };
+  };
+
+  it('is patient with a chip that has answered before: it is only slow', () => {
+    const painted = stuck(1000, 20_000)(40_000);
+    const between = painted.filter((at) => at > 1100 && at < 21_000);
+    // Given up twice, and not a third time, so nothing piles up before it.
+    expect(between.length).toBeLessThanOrEqual(3);
+    expect(painted.filter((at) => at > 30_000).length).toBeGreaterThan(250);
+  });
+
+  it('does not blame the chip when the page itself was held up', () => {
+    const run = stuck(Number.POSITIVE_INFINITY, 0);
+    // The first picture, and then no frame for nine seconds: the answer is heard only at the second look.
+    expect(run(1, 9000).length).toBe(1);
+    // Taken for mute it would get ten a second for good, answered or not.
+    const later = run(30_000).filter((at) => at > 15_000);
+    expect(later.length).toBeGreaterThan(400);
   });
 
   it('asks the marks of a WebGL context in their order, and takes them away', () => {

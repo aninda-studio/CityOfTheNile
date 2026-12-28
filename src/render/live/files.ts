@@ -3,6 +3,7 @@
 // The files of the living bodies (public/art/live/*.bin): fetched once while the program runs, looked
 // over, and kept, so that a scene that is opened again after the chip was lost has them at once. What the
 // bytes mean is in docs/design/notes/living-town.md, Contract 2.
+import { bring } from '../../art/bring';
 import type { LiveList, SetEntry, SetName } from '../../art/live-types';
 import { SET_NAMES } from './list';
 
@@ -128,8 +129,8 @@ function turnsRight(points: Uint8Array, indices: Uint32Array): boolean {
 export type Fetch = (address: string) => Promise<ArrayBuffer | null>;
 
 const fetchBytes: Fetch = async (address) => {
-  const answer = await fetch(`${import.meta.env.BASE_URL}${address}`);
-  return answer.ok ? answer.arrayBuffer() : null;
+  const file = await bring(address);
+  return file ? file.arrayBuffer() : null;
 };
 
 /** A file that did not come is asked for again after so long, and at most so often. */

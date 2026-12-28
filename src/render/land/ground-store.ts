@@ -3,6 +3,7 @@
 // Brings the pictures of the ground onto the graphics chip: first a plain tone for each, so that the map
 // can be used at once, then the pictures themselves, as they have been read and decoded.
 import type { WebGLRenderer } from 'pixi.js';
+import { bring } from '../../art/bring';
 import { PictureStack } from './chip';
 import {
   FILE_HEIGHT,
@@ -18,6 +19,9 @@ import { stepsIn } from './pace';
 
 /** Files read and decoded at the same time. The photographs of the town are fetched beside them, six at once. */
 const AT_ONCE = 3;
+/** A picture that did not come is asked for again after so long, and at most so often. */
+const RETRY_MS = 3000;
+const TRIES_MAX = 3;
 /** While pictures are still coming in, the land is painted again at most this often (milliseconds). */
 const FINISH_MS = 260;
 
@@ -37,12 +41,25 @@ interface Arrival {
   pixels: Uint8Array;
 }
 
+/** Fetches one file; null when there is none. */
+async function fetchPicture(layer: number): Promise<Blob | null> {
+  const path = `art/land/${GROUNDS[layer]?.name ?? 'ripples'}.webp`;
+  for (let tries = 1; ; tries++) {
+    try {
+      return await bring(path);
+    } catch (error) {
+      if (tries >= TRIES_MAX) throw error;
+      await new Promise((done) => setTimeout(done, RETRY_MS));
+    }
+  }
+}
+
 /** Reads one file and gives its pixels as the chip wants them. */
 async function readPicture(layer: number): Promise<Uint8Array> {
-  const name = GROUNDS[layer]?.name ?? 'ripples';
-  const answer = await fetch(`${import.meta.env.BASE_URL}art/land/${name}.webp`);
-  if (!answer.ok) throw new Error(`The picture of the ground "${name}" is missing.`);
-  const bitmap = await createImageBitmap(await answer.blob(), {
+  const picture = await fetchPicture(layer);
+  if (!picture)
+    throw new Error(`The picture of the ground "${GROUNDS[layer]?.name ?? 'ripples'}" is missing.`);
+  const bitmap = await createImageBitmap(picture, {
     premultiplyAlpha: 'none',
     colorSpaceConversion: 'none',
   });

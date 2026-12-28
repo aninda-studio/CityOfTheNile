@@ -61,6 +61,36 @@ describe('who is seen in a full town', () => {
   });
 });
 
+describe('whoever cannot be drawn', () => {
+  it('is not in sight: neither tapped nor described, and its place goes to nobody', () => {
+    const t = openTown('m5');
+    const life = lifeOf();
+    drawn(life, t, 'all');
+    for (let k = 0; k < 90; k++) life.update(t.state, t.ctx, near(t), 1 / 30);
+    const beasts = life.figures.slice(0, life.count).filter((f) => f.who > 0 && f.body.set === 'beasts');
+    const at = beasts.map((f) => [f.who, f.x, f.y - 0.39 * f.body.box[2] * f.size - 0.78 * f.z] as const);
+    const tapped = () => at.map(([, x, y]) => life.at(x, y, 0.05)).filter((who) => who > 0);
+    const before = drawn(life, t, 'all');
+    expect(beasts.length).toBeGreaterThan(50);
+    expect(tapped().length).toBeGreaterThan(50);
+    for (const [who] of at) expect(life.describe(who)?.who).toBe(who);
+
+    // The bodies of the beasts and the things on the ground are still on their way, those of the people are here.
+    life.drawable = (set) => set === 'people';
+    const without = drawn(life, t, 'all');
+    expect([before.beasts > 50, without.beasts]).toEqual([true, 0]);
+    expect(life.figures.slice(0, life.count).every((f) => f.body.set === 'people')).toBe(true);
+    expect(without.all).toBeGreaterThan(50);
+    for (const who of tapped()) expect(life.town.being(who)?.body?.set).toBe('people');
+    for (const [who] of at) expect(life.describe(who)).toBeNull();
+
+    // And as soon as they are here everybody is where they would have been all the time.
+    life.drawable = () => true;
+    expect(drawn(life, t, 'all').who).toEqual(before.who);
+    expect(life.describe(at[0][0])?.who).toBe(at[0][0]);
+  });
+});
+
 /** Ninety cows that stand about, each with an egret on its back. */
 class Laden extends Company {
   override muster(): void {

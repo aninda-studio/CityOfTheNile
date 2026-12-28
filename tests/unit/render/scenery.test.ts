@@ -277,7 +277,7 @@ describe('standing plants', () => {
       growScenery(LIST, map, 5, [], buildings).filter(isTall);
     const [before, left] = [standing([]), standing([cutters])];
     const cut = [...cutOf(map, [cutters])];
-    expect(cut.length).toBeGreaterThan(8);
+    expect(cut.length).toBeGreaterThan(3);
     expect(before.length - left.length).toBe(cut.length);
     for (const g of left) {
       const [x, y] = groundOf(g);

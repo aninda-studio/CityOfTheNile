@@ -8,6 +8,7 @@
 // The recordings are the only sound files of the game. Each kind has one small file, fetched when somebody of
 // that kind calls for the first time. A call whose file is not there in time is left out: a bark that comes after
 // the dog has closed its mouth is worse than none.
+import { bring } from '../art/bring';
 import type { Call } from '../life/types';
 import { toneThatLost } from './air';
 import table from './calls.json';
@@ -55,9 +56,9 @@ const CLEAREST = 14000;
 const ASIDE = 0.85;
 
 const voiceFile: FetchVoice = async (voice) => {
-  const answer = await fetch(`${import.meta.env.BASE_URL}art/voices/${voice}.mp3`);
-  if (!answer.ok) throw new Error(`${voice}: ${answer.status}`);
-  return answer.arrayBuffer();
+  const file = await bring(`art/voices/${voice}.mp3`);
+  if (!file) throw new Error(`${voice}: no such recording`);
+  return file.arrayBuffer();
 };
 
 /** How much a call is turned down, as a factor for its samples. */

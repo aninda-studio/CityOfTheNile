@@ -307,6 +307,7 @@ class Herd implements Life {
   readonly traces: Trace[] = [];
   weather = calm(0.5);
   crowd = 'all' as const;
+  drawable = (): boolean => true;
   readonly footfall = { cells: new Uint8Array(0), rev: 0 };
   private readonly rings: { x: number; y: number; r: number; at: number; act: ActRef; moves: boolean }[] = [];
   private time = 0;

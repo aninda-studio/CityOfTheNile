@@ -38,7 +38,7 @@ designer's decisions and the contracts between the parts of the work.
 6. **Fallback.** Where a telephone cannot give the graphics chip to a page (WebGL 2), the land is painted
    by the old code. The old drawing of a building stands in only for a picture that does not exist or could
    not be fetched, never for one that is on its way: a cartoon that turns into a photograph after some seconds
-   looks worse than an empty plot. While a picture is on its way its place is empty, or what stood there before
+   looks worse than an empty plot. (A line on which nothing comes any more is another matter: see "On a slow line".) While a picture is on its way its place is empty, or what stood there before
    stays; then the picture rises on it within a third of a second (at once with reduced motion). A veil lies over
    the map until the pictures of what it shows are there, 3 seconds at most, and 10 on the title. (Changed on
    25 December 2026: before, the title opened with old drawings, because it never waited.)
@@ -202,6 +202,8 @@ there the first version of this scene had hundreds of pictures waiting. The rule
 - **No picture is ordered while the chip still works on the last** (`src/render/scene/pace.ts`). It is asked with a fence, without waiting for it. After a
   picture that took long the chip rests for twice as long, at most a second and a half, so that the page can answer. Only what the player's own hand moves, and an
   empty canvas, go ahead of that; a chip that is quick may then have two on their way.
+- **A chip that never says that it is done** would hold the map still for ever. The first time, eight seconds are waited, and from then on nobody asks it any more; a chip that has
+  answered before gets three such waits. Time in which the page itself was held up does not count: only a chip that has been asked ten times in vain is given up.
 - **A photograph that arrives, or a new day, asks for no picture of its own.** It is seen in the next one. While a town's 250 photographs came in, each of them had been
   answered with a whole new picture of the map.
 - **A device without a chip is known before the first whole picture**: a patch of 256 by 256 points of the land is painted up to three times, and only when every one is far
@@ -213,6 +215,22 @@ there the first version of this scene had hundreds of pictures waiting. The rule
 
 Measured with the browser held to two fifths of one processor core, which is what one of two tests at a time gets on GitHub: all pictures of the development town stood there after 71 seconds before and 18 after,
 for 28 and 7 seconds of processor time. `scripts/dev/like-github.sh` holds a command to such a share.
+
+## On a slow line, on a dead one, and on none
+
+In a browser every picture comes over the player's own line. The rules since the code review of 28 December 2026:
+
+- **A request on which nothing comes is given up and asked for again.** One place fetches all pictures, grounds, bodies and voices (`src/art/bring.ts`), and the service worker listens by the same
+  rule to what it fetches itself. It is the line that is judged and not the request: only when nothing has come for anybody for twenty seconds is whatever still waits given up. On a slow line a
+  request may stand in the browser's own queue for longer than that while others are served. Before, six requests that hung were enough for a town without buildings.
+- **After fifteen seconds without any picture the old drawings stand in** (`SILENT_MS` in `src/render/pictures.ts`). A photograph that comes after all takes its place.
+- **Those who live in the town wait at most ten seconds for the ground** (`LAND_FIRST_MS` in `src/render/scene/index.ts`). Without its pictures the ground lies there in its plain tones.
+- **Whoever cannot be drawn yet is not there for the player either**: nobody is tapped, described or heard before the file with the bodies has come (`drawable` in `src/life/types.ts`).
+- **What is kept first for playing without the internet** (`scripts/make-service-worker.mjs`, `keepSome` in `sw.js`): what this player's town has already shown; then the ground and the bodies, the finished
+  buildings, trees and plants, the voices; last the building sites, the damaged buildings, and what nothing in the game names yet. After a first visit of 45 seconds on a fast line that was all of the ground and
+  the bodies and 683 of 1,197 finished pictures; before, it was the first 400 names of the alphabet and no ground. When a file does not come, the page asks again after a minute, five times at most in one visit.
+- **Before a version is set up, only what the page names has to arrive**: 13 files, before 75, 62 of which nothing used.
+- **After an update** a browser may still hold files of the version before (GitHub Pages lets it do so for ten minutes). The worker knows every file by its mark and then asks the website itself.
 
 ## The land: `src/render/land/`
 

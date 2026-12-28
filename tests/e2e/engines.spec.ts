@@ -233,11 +233,13 @@ test('a new version waits for the next start and then replaces the old one as a 
     const address = await website.open();
     await visit(page, address);
     await keepAll(page);
+    // The first page was opened before there was a worker, and it may still be fetching its pictures by itself.
+    await page.goto('about:blank');
     website.folder = folder;
     website.asked = [];
 
     // The old version still starts, whole, while the new one is fetched beside it.
-    await page.reload();
+    await page.goto(address);
     await expect(title(page)).toBeVisible();
     await expect(page).toHaveTitle('Civilization of the Nile');
     await expect

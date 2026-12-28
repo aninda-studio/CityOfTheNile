@@ -172,6 +172,17 @@ describe('who calls with a movement', () => {
     expect(w.listen(1).filter((h) => h.who === dog.who)).toEqual([]);
   });
 
+  it('is not heard while its body cannot be drawn, though the frogs may be', () => {
+    const w = listenTo('flood', null, { day: SEPTEMBER, zoom: 0.6 });
+    w.hold(20);
+    const heard = w.listen(240);
+    expect(seenOf(heard).length).toBeGreaterThan(5);
+    w.life.drawable = (set) => set === 'people';
+    const silent = w.listen(240);
+    expect(seenOf(silent)).toEqual([]);
+    expect(silent.length).toBeGreaterThan(0);
+  });
+
   it('is heard once in three times when the town runs three times as fast, so that it is no noisier', () => {
     /** One goat after the other lifts its head, each long after the one before; how many of them are heard? */
     const heardOf = (pace: number, times: number): number => {

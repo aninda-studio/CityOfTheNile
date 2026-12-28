@@ -9,7 +9,8 @@
 //   4. the living: people, beasts and boats (living.ts, src/render/live/), hidden by what stands before them
 //   5. smoke (smoke.ts)
 //
-// Until the bodies of the living are there, the old flat figures walk among what stands.
+// Bodies that are still on their way are missing until they are here; only where they will never come, because this
+// chip refuses them or a file cannot be had, do the old flat figures walk among what stands.
 //
 // It is painted only when something in it has changed, about thirty times a second while something moves,
 // and never faster than the chip can follow (pace.ts). This file is loaded on its own, PixiJS with it, and
@@ -50,6 +51,9 @@ const SURROUND = 0x241b14;
 const POINT = new Uint8Array(4);
 /** Bytes of photographs kept on the chip before those shown longest ago are dropped. */
 const PHOTO_BUDGET = 112 * 1024 * 1024;
+
+/** The living wait until the land has been painted with its pictures, but no longer than this: on a bad line these may never come. */
+const LAND_FIRST_MS = 10_000;
 
 /** How strongly yards and low walls are shown while the player looks for a place to build. */
 const YARDS_ASIDE = 0.34;
@@ -172,7 +176,8 @@ export class Scene implements Visitor {
   private trees = 0;
   /** Old flat figures and boats in the last picture. */
   private walkers = 0;
-  /** Raised when the whole land in view has been painted once. */
+  /** When the scene was first looked at, and whether the whole land has been painted since, or was waited for long enough. */
+  private since = -1;
   private landed = false;
   private closed = false;
   /** Whether a picture of the canvas's present size has been seen to arrive on it; or not to. */
@@ -300,7 +305,8 @@ export class Scene implements Visitor {
     if (DEVICE.slow && f.vp.dpr > 1) return false;
     // While the land is painted for the first time, and its pace measured, the chip has enough to do; the map
     // is still hidden then.
-    this.landed ||= this.land.settled;
+    if (this.since < 0) this.since = f.now;
+    this.landed ||= this.land.settled || f.now - this.since > LAND_FIRST_MS;
     this.living.ask();
     const stirred = this.landed && this.living.update(f);
     this.figures.waiting = this.waiting;
@@ -534,6 +540,7 @@ export class Scene implements Visitor {
       map.cropRev,
       map.waterRev,
       this.arrived,
+      this.photos.givenUp,
       conditionOf(s.buildings),
     );
     if (byHand && this.cause === 'turn') this.cause = 'hand';

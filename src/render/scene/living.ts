@@ -58,6 +58,7 @@ export class Living {
     private readonly measure: Measure = MEASURE,
   ) {
     this.layer = openLayer(renderer, files, shadows);
+    life.drawable = (set) => files.get(set) !== null;
     askedFor(measure);
     void files.prepare();
   }

@@ -176,6 +176,12 @@ export interface Life {
   readonly traceCount: number;
   readonly weather: Weather;
   crowd: Crowd;
+  /**
+   * Whether there are bodies to draw a set with; asked anew at every `update`. The bodies of the beasts may arrive after
+   * those of the people, or never. Whoever cannot be drawn lives on but is not in sight: nobody is tapped, described or
+   * heard who is not seen. Everybody can be drawn as long as nothing is said.
+   */
+  drawable: (set: SetName) => boolean;
   /** The one nearest to a point of the picture (a height is seen 0.78 of its measure further up), within `reach` tiles; 0 for nobody. */
   at(x: number, y: number, reach: number): number;
   /** Where somebody is now, for a mark that goes with them; null when they are gone. */

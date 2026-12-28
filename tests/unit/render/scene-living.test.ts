@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LiveList } from '../../../src/art/live-types';
 import type { Life } from '../../../src/life/types';
 import { Program } from '../../../src/render/live/chip';
-import { LiveFiles } from '../../../src/render/live/files';
+import { LiveFiles, type SetFile } from '../../../src/render/live/files';
 import { Measure } from '../../../src/render/live/quality';
 import { Living } from '../../../src/render/scene/living';
 import type { Shadows } from '../../../src/render/scene/shadows';
@@ -22,7 +22,7 @@ const BEASTS = {
   },
 } as unknown as LiveList;
 
-function setUp(list: LiveList) {
+function setUp(list: LiveList, here: ReadonlySet<string> = new Set()) {
   const laid: unknown[] = [];
   const shadows = { withLiving: (t: unknown) => laid.push(t), standing: null } as unknown as Shadows;
   const life = {
@@ -33,6 +33,7 @@ function setUp(list: LiveList) {
     weather: { wind: 0 },
   } as unknown as Life;
   const files = new LiveFiles(list, async () => null);
+  if (here.size > 0) files.get = (set) => (here.has(set) ? ({} as SetFile) : null);
   // A chip that has no room for anything: every shader fails.
   const gl = new Proxy({}, { get: (_, name) => () => (name === 'isContextLost' ? false : null) });
   const living = new Living({ gl } as unknown as WebGLRenderer, shadows, life, files, new Measure());
@@ -68,6 +69,19 @@ describe('a scene without living bodies', () => {
     expect(living.update(frame)).toBe(false);
     expect([living.shown, living.replaces('beasts'), living.waiting]).toEqual([false, false, 0]);
     expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
+describe('who can be drawn', () => {
+  it('is asked of the files: nobody as long as theirs is on its way', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { life } = setUp(BEASTS, new Set(['people']));
+    expect([life.drawable('people'), life.drawable('beasts'), life.drawable('boats')]).toEqual([
+      true,
+      false,
+      false,
+    ]);
     warn.mockRestore();
   });
 });

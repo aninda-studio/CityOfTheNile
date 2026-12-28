@@ -16,9 +16,18 @@ const REST_SHARE = 2;
 const MOST_MS = 1500;
 /** A quick chip may have the next picture lying ready while it still draws one: so a pushed map moves without a hitch. */
 const LIES_READY = 2;
-/** A chip that has not answered after so long is not waited for ... */
+/**
+ * A chip that has not answered after so long is not waited for. The time is so long because a processor that draws in the
+ * place of a chip may need seconds for one picture while the town's photographs come in; if it were given the next before it
+ * has done the last, the pictures would pile up, and the page would answer the player only when the pile is worked off.
+ */
 const PATIENCE_MS = 8000;
-/** ... and one that has not answered so often one after the other is never waited for again, and gets a picture so often. */
+/** Asked so often at least: a page that was itself held up for so long has not given the chip a chance to answer. */
+const ASKED_LEAST = 10;
+/**
+ * One that has answered before is given up only when it has failed to so often one after the other; one that never has, at
+ * once: it may have no way to answer. Then it is never waited for again and gets a picture so often.
+ */
 const MUTE = 3;
 const UNHEARD_MS = 100;
 
@@ -26,7 +35,10 @@ const UNHEARD_MS = 100;
 export type Cause =
   /** The canvas has been emptied: it is filled in this very frame, whatever the chip is at. */
   | 'empty'
-  /** The player's hand moved something: it is followed as closely as the chip can. */
+  /**
+   * The player's hand moved something: it is followed as closely as the chip can, and no closer. Pictures that wait before a
+   * slow chip would show every push seconds after it was made.
+   */
   | 'hand'
   /** Something moves or has changed by itself: it is shown when its turn comes. */
   | 'turn';
@@ -44,6 +56,8 @@ export interface Queue {
 interface Handed {
   at: number;
   alone: boolean;
+  /** How often the chip was asked since. */
+  asked: number;
 }
 
 export class Pace {
@@ -53,8 +67,10 @@ export class Pace {
   private askedAt = Number.NEGATIVE_INFINITY;
   /** Those that the chip has not finished, the oldest first. */
   private readonly handed: Handed[] = [];
-  /** Pictures in a row that were given up waiting for. */
+  /** Pictures in a row that were given up waiting for; whether the chip has ever answered, and whether it never will. */
   private unanswered = 0;
+  private answers = false;
+  private mute = false;
 
   /** `answered` hears how long each picture took that had the chip for itself, from the page's call to the chip's answer. */
   constructor(
@@ -77,8 +93,8 @@ export class Pace {
 
   /** Call when a picture has been handed to the chip. */
   painted(now: number): void {
-    if (this.unanswered >= MUTE) return;
-    this.handed.push({ at: now, alone: this.handed.length === 0 });
+    if (this.mute) return;
+    this.handed.push({ at: now, alone: this.handed.length === 0, asked: 0 });
     this.queue.mark();
   }
 
@@ -89,15 +105,17 @@ export class Pace {
     for (let done = handed.length - queue.ahead; done > 0; done--) {
       const { at, alone } = handed.shift() as Handed;
       this.unanswered = 0;
+      this.answers = true;
       // One that had to wait for another says nothing about the time a picture takes.
       if (alone) this.took(now - at);
     }
     const oldest = handed[0];
-    if (!oldest || now - oldest.at < PATIENCE_MS) return;
+    if (!oldest || ++oldest.asked < ASKED_LEAST || now - oldest.at < PATIENCE_MS) return;
     handed.length = 0;
     queue.forget();
     this.took(PATIENCE_MS);
-    if (++this.unanswered >= MUTE) this.gap = UNHEARD_MS;
+    this.mute = ++this.unanswered >= (this.answers ? MUTE : 1);
+    if (this.mute) this.gap = UNHEARD_MS;
   }
 
   private took(ms: number): void {

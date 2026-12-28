@@ -3,6 +3,7 @@
 // The living town: people, beasts and boats with homes, days and habits, worked out from the state of the
 // game and never changing it. See docs/design/notes/living-town.md, animals.md and, for those who write
 // companies, life-engine.md. This file makes the figures of the engine (town.ts) into what the scene draws.
+import type { SetName } from '../art/live-types';
 import type { GameState, SimContext } from '../core/types';
 import type { Being } from './being';
 import { COMPANIES } from './companies';
@@ -55,6 +56,14 @@ export class TownLife implements Life {
   /** How many of them are alive; the others only lie there. */
   private alive = 0;
   crowd: Crowd = 'all';
+  drawable: (set: SetName) => boolean = () => true;
+  /** What `drawable` said at the last look. */
+  private readonly drawn: Record<SetName, boolean> = {
+    people: true,
+    beasts: true,
+    boats: true,
+    things: true,
+  };
   readonly town: Town;
   /** Those who are drawn, in the order of `figures`. */
   private readonly shown: Being[] = [];
@@ -105,14 +114,15 @@ export class TownLife implements Life {
   }
 
   private gather(view: LifeView): void {
-    const { shown, people, beasts, town } = this;
+    const { shown, people, beasts, town, drawn } = this;
+    for (const set of Object.keys(drawn) as SetName[]) drawn[set] = this.drawable(set);
     let n = 0;
     people.fill(0);
     beasts.fill(0);
     const { beings } = town;
     for (let k = 0; k < beings.length; k++) {
       const me = beings[k];
-      if (me.hidden || !town.inSight(me.x, me.y, me.z) || !me.body) continue;
+      if (me.hidden || !town.inSight(me.x, me.y, me.z) || !me.body || !drawn[me.body.set]) continue;
       if (me.length * view.tile < LEAST_PX) continue;
       // Nothing is seen of whoever has gone under the brown water.
       if (me.sunk > me.body.box[2] * me.scale) continue;
@@ -137,11 +147,14 @@ export class TownLife implements Life {
 
   /** The things on the ground that are drawn: those near enough to be more than a dot. */
   private lyingInSight(view: LifeView): readonly Laid[] {
-    const { lying, town } = this;
+    const { lying, town, drawn } = this;
     lying.length = 0;
     for (const { laid } of town.companies)
-      for (const thing of laid)
-        if (town.inSight(thing.x, thing.y, 0) && thing.body.box[0] * view.tile >= LEAST_PX) lying.push(thing);
+      for (const thing of laid) {
+        const { body, x, y } = thing;
+        if (drawn[body.set] && town.inSight(x, y, 0) && body.box[0] * view.tile >= LEAST_PX)
+          lying.push(thing);
+      }
     return lying;
   }
 
@@ -204,7 +217,7 @@ export class TownLife implements Life {
 
   describe(who: number): BeingCard | null {
     const me = this.town.being(who);
-    if (!me) return null;
+    if (!me || !this.isDrawn(me)) return null;
     const { kind } = me;
     return {
       who,
@@ -220,7 +233,15 @@ export class TownLife implements Life {
 
   hear(seconds: number, ear: Ear): readonly Call[] {
     if (this.crowd === 'none') return SILENCE;
+    const { callers } = this.town;
+    let n = 0;
+    for (const me of callers) if (this.isDrawn(me)) callers[n++] = me;
+    callers.length = n;
     return this.voices.hear(this.town, this.shown, this.alive, seconds, ear);
+  }
+
+  private isDrawn(me: Being): boolean {
+    return !me.body || this.drawn[me.body.set];
   }
 
   reset(): void {

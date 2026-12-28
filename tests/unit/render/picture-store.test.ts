@@ -163,6 +163,52 @@ describe('a picture that comes late', () => {
   });
 });
 
+describe('a line on which nothing comes', () => {
+  it('is waited for a quarter of a minute; then the old drawings stand in for all that is still on its way', async () => {
+    const t = makeStore();
+    const all = ['1', '2', '3', '4', '5', '6', '7', '8'];
+    void t.store.order(all);
+    expect(t.store.givenUp).toBe(0);
+    t.wait(14_000);
+    await t.give('1');
+    // One has come, so the line is only slow.
+    t.wait(14_000);
+    expect(t.store.givenUp).toBe(0);
+    expect(all.slice(1).every((a) => t.store.comes(a))).toBe(true);
+    t.wait(1500);
+    expect(t.store.givenUp).toBe(1);
+    expect(all.some((a) => t.store.comes(a))).toBe(false);
+    // What comes in the end is shown all the same, and the others do not leave their places empty again.
+    await t.give('2');
+    expect(t.store.want('2')).toBe('texture of 2');
+    expect(t.store.comes('3')).toBe(false);
+    expect(t.store.givenUp).toBe(1);
+  });
+
+  it('is judged afresh for what is asked for later', () => {
+    const t = makeStore();
+    t.store.want('a');
+    t.wait(16_000);
+    expect(t.store.givenUp).toBe(1);
+    t.store.want('b');
+    expect([t.store.comes('a'), t.store.comes('b')]).toEqual([false, true]);
+    t.wait(16_000);
+    expect(t.store.givenUp).toBe(2);
+    expect(t.store.comes('b')).toBe(false);
+  });
+
+  it('is not one that is not used: a map that has all it needs waits for nothing', async () => {
+    const t = makeStore();
+    t.store.want('a');
+    await t.give('a');
+    t.wait(1e6);
+    expect(t.store.givenUp).toBe(0);
+    t.store.want('b');
+    expect(t.store.givenUp).toBe(0);
+    expect(t.store.comes('b')).toBe(true);
+  });
+});
+
 describe('a picture that does not come', () => {
   it('is not asked for again when there is no such file', async () => {
     const t = makeStore();
