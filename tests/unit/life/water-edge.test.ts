@@ -132,7 +132,7 @@ describe('the living at the edge of the water', () => {
       let found = 0;
       for (let k = 0; k < 60; k++) {
         const { x, y } = beside[Math.floor((k * beside.length) / 60)];
-        const spot = places.near('bank', x, y, dice, { reach: 12, by: 'person', brink: true });
+        const spot = places.near('bank', x, y, dice, { reach: 12, by: 'person', brink: 0 });
         if (!spot) continue;
         found++;
         expect(land.depthAt(spot.x, spot.y)).toBe(0);

@@ -11,7 +11,7 @@ import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
 import { G, TRUNK } from '../land';
 import { Alarm } from '../needs';
-import type { Spot, What } from '../places';
+import { OFF_THE_BRINK, type Spot, type What } from '../places';
 import { scatter } from '../scatter';
 import { fly, go, type Row, soar, stay, waitFor } from '../steps';
 import { OF_A_FLOCK, temperAmong, together } from '../telling';
@@ -268,7 +268,7 @@ export class Flock extends Company {
       soon: this.floats ? undefined : Math.max(0.03, habit.deep),
       calm: habit.quiet > 1 ? CALM : 0,
       deep: this.swims && !(night && habit.roost) ? BEARS : 0,
-      brink: !night,
+      brink: night ? OFF_THE_BRINK : 0,
     };
     for (const ground of list) {
       let best: Spot | null = null;

@@ -1107,7 +1107,7 @@ export class Town implements Ground {
     }
     const last = route.at >= route.n - 1;
     const enters = me.enter !== null && route.whole;
-    const lane = last && !enters ? 0 : 1;
+    const lane = (last && !enters) || step.trodden ? 0 : 1;
     const tx = (route.xs[route.at] ?? me.x) + me.laneX * lane;
     const ty = (route.ys[route.at] ?? me.y) + me.laneY * lane;
     if (!seen) return this.alongUnseen(me, step, want * dt);

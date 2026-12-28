@@ -56,6 +56,8 @@ export interface Go extends Told {
   insists: boolean;
   /** The way there, where it is known already: the ends of its straight stretches. */
   way: readonly Point[] | null;
+  /** That way is trodden into the ground: it keeps to it and to no side of its own, also over the dry bed of the river. */
+  trodden: boolean;
 }
 
 export interface Stay extends Told {
@@ -164,7 +166,10 @@ export interface StayWish {
 }
 
 export type GoWish = Partial<
-  Pick<Go, 'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits' | 'atMost' | 'gait' | 'insists'>
+  Pick<
+    Go,
+    'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits' | 'atMost' | 'gait' | 'insists' | 'trodden'
+  >
 >;
 
 /** Goes to a point or place. With `into` the place lies in a building, with `gate` in a pen: it goes in by the door. */
@@ -187,6 +192,7 @@ export function go(to: Point, why: Why, wish: GoWish = {}): Go {
     gait: wish.gait ?? '',
     insists: wish.insists ?? true,
     way: to.way ?? null,
+    trodden: wish.trodden ?? false,
   };
 }
 

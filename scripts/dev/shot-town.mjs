@@ -7,6 +7,7 @@
 //   node scripts/dev/shot-town.mjs --zoom 2 --seconds 30   nearer, and after the town has lived for so long
 //   node scripts/dev/shot-town.mjs --find beasts           the place where most beasts are (or people, boats)
 //   node scripts/dev/shot-town.mjs --find ibis,goat,cow    one picture after another, each where most of that body are
+//   node scripts/dev/shot-town.mjs --find scoop            where most are at that: a reason of src/life/whys.ts
 //   node scripts/dev/shot-town.mjs --find cow --tap        the same, and tap on the one in the middle: its card is open
 //   node scripts/dev/shot-town.mjs --panel stores          a panel from the bar's last menu, open over the map
 //   (--panel beasts --met cow,ibis --line ibis             with these kinds met before, and the line of one opened)
@@ -238,7 +239,8 @@ async function look({ at, zoom, day, find, seconds, hours, lives, still }) {
     life.update(session.state(), session.ctx?.() ?? app.ctx, all, 0);
     const drawn = life.figures.slice(0, life.count).filter((f) => [f.body.set, f.body.name].includes(find));
     // Of a whole town only so many are drawn: whoever is left out of that is looked for among all who live there.
-    const those = drawn.length > 0 ? drawn : life.town.beings.filter((b) => b.kind.name === find);
+    const is = (b) => b.kind.name === find || (!b.hidden && b.step?.why === find);
+    const those = drawn.length > 0 ? drawn : life.town.beings.filter(is);
     const near = (a) => those.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 5).length;
     const best = those.map((a) => [near(a), a.x, a.y]).sort((a, b) => b[0] - a[0])[0];
     found = those.length;

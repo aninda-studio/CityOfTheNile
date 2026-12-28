@@ -91,6 +91,8 @@ A shown day takes about three minutes, and each company is at another hour of it
   true) and `gait` (creep, or feed while creeping, instead of walk). `atMost` gives the highest speed on the way out through a yard and its gate, asked at every look: heavy beasts cannot stop at once, so slow them down
   instead of stopping them. `insists: false` is for steps that do not matter: whoever is held up for half a second leaves it and thinks again. Without it a grazing cow trod to and fro for a quarter of a minute
   because a neighbour stood on its next bite. Ask `town.hasRoom` and `town.clearTo` before such a step; they are cheap.
+- **A goal may bring its own way** (`Point.way`, the ends of its straight stretches). With `trodden: true` one keeps to that way and not to a side of one's own, and goes on over the dry edge of a tile that is river by the count:
+  so people go down the bank. Without it a flight or a detour keeps the side on which its walker always goes.
 - A `go` that takes far too long is broken off. If less than a tile was left, it counts as arrived: ask how far it is to the spot before anything depends on it.
 - `follow` keeps `behind` and `side` of another; `towards` says where that one is going, if the way it faces does not; `most` is the quickest it hurries. Beside a wall it keeps in the track of the one
   before, and through a gate it goes the way of the one before. Three or more in a row walk like a raft unless each has its own distance and waits until the one before has set out (`inFile`, `band.ts`). Nobody
@@ -129,6 +131,10 @@ A shown day takes about three minutes, and each company is at another hour of it
 ## Ways
 
 - One search (A*) for each journey, a bounded number of tiles at each look; whoever waits for a way looks about. `ways.near` and `sameLand` answer cheaply whether one can get somewhere at all.
+- **For water one goes down a trodden way** (`places.landingNear`, `places.wayDown`; the ways themselves are those that the painter wears into the bank, `src/render/land/landings.ts`). Everybody keeps to the right, so that those with
+  full jars come up past those who go down. At the foot there is room for seven, 80 cm apart and just before the brink. Whoever finds it full waits beside the top and not on the way, and where somebody waits already
+  one rather goes four tiles farther to the next way. In the flood the water's edge is nearer than any of them. A `go` ends up to a twentieth of a tile from its goal, so a place at a steep edge lies a tenth of a tile
+  before it (`brink` in the wish), or somebody stands in water over the head.
 - **A swimmer's ways lead over land too**, because a crocodile may walk. Whoever wants "over the water" asks for the ways of a boat: `town.edgeFrom('boat', x, y)`.
 - `Closed` ground is houses, walls, pens. Beasts of a herd keep off sown and standing corn; the wild keep off roads, dikes and houses.
 - **What is near as the kite flies may be half round the village.** `ways.around` measures the way on foot to every tile within reach, `ways.afoot` reads it. It counts tiles, not what they cost.

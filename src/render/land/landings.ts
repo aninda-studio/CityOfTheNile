@@ -205,8 +205,9 @@ export function landingsOf(map: MapState, buildings: readonly Building[]): reado
     const side = riverBeside(bx, by);
     const [dx, dy] = SIDES[side];
     // On the open ground above nothing is seen of it yet: there everybody comes from another side.
+    const behind = bld[(by - dy) * w + bx - dx] === 0 ? 0.8 : 0.45;
     const start = [
-      { x: bx + 0.5 - dx * 0.8, y: by + 0.5 - dy * 0.8, wide: LANE - 0.34 },
+      { x: bx + 0.5 - dx * behind, y: by + 0.5 - dy * behind, wide: LANE - 0.34 },
       { x: bx + 0.5, y: by + 0.5, wide: LANE },
     ];
     down(b.id, true, start, side, LANE, SLANT);

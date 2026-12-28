@@ -448,7 +448,7 @@ export class Crocodiles extends OfTheRiver {
     for (const quiet of [9, 6, 4]) {
       let least = Number.POSITIVE_INFINITY;
       const roam = this.beach ? 0.1 : 0.7;
-      const wish = { reach: FAR, by: 'swimmer' as const, roam, calm: 16, quiet, river: 2, brink: true };
+      const wish = { reach: FAR, by: 'swimmer' as const, roam, calm: 16, quiet, river: 2, brink: 0 };
       for (let k = 0; k < 5; k++) {
         const spot = town.places.near('bank', x, y, dice, wish);
         if (!spot) break;
@@ -484,7 +484,7 @@ export class Crocodiles extends OfTheRiver {
     const by = 'swimmer' as const;
     if (suns() && !town.weather.dust) {
       const room = me.length * 0.4;
-      const wish = { reach: STRETCH, by, roam: 0.6, room, quiet: 3, river: 2, brink: true };
+      const wish = { reach: STRETCH, by, roam: 0.6, room, quiet: 3, river: 2, brink: 0 };
       const bank = town.places.near('bank', beach.x, beach.y, dice, wish);
       if (bank) {
         yield* this.inTheSun(me, bank);

@@ -144,8 +144,8 @@ export interface Wish {
   deep?: number;
   /** At most so far from the river's own bed: not where the flood stands and will be gone in some weeks. */
   river?: number;
-  /** Of a bank, the very brink of the water, to drink, to draw or to bask there, and not only the dry ground before it. */
-  brink?: boolean;
+  /** Of a bank, so many tiles before the water: 0 to drink or to bask there; not given: where one stays dry. */
+  brink?: number;
 }
 
 const TURN = Math.PI / 2;
@@ -161,11 +161,17 @@ const RISE = 0.78;
 /** How far one looks past the straight line away from a wall, to both sides together: some 25 degrees to either. */
 const ASKEW = 0.9;
 /** How far from the brink one lies down who does not want to get wet, in tiles. */
-const OFF_THE_BRINK = 0.2;
+export const OFF_THE_BRINK = 0.2;
 /** Where those who draw water at the foot of a way down stand beside one another, in tiles to its right or left. */
-const ABREAST = [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45];
+const ABREAST = [0, 0.18, -0.18, 0.36, -0.36, 0.54, -0.54];
+/** On a way down to the river each keeps so far to the right of its middle, that those with full jars get past. */
+const TO_THE_RIGHT = 0.09;
+/** So many tiles farther one goes to a way down at whose top nobody waits. */
+const QUEUE = 4;
+/** So many bends before the brink they part, each to a place of its own. */
+const FANS_OUT = 4;
 /** So far before the brink one squats who dips a jar into the water, in tiles. */
-const BEFORE_THE_BRINK = 0.07;
+export const BEFORE_THE_BRINK = 0.12;
 /** How far beyond its own tile the water of a bank may begin, seen from the middle of the tile. */
 const WATER_WITHIN = 1.3;
 /** What is lower than this throws no shade to lie in, in tiles. */
@@ -368,7 +374,7 @@ export class Places {
   near(what: What, x: number, y: number, dice: Dice, wish: Wish): Spot | null {
     const { land } = this;
     const { reach, by, room = 0, quiet = 0, close = 99, roam = 0.4, least = 0, soon = 99, calm = 0 } = wish;
-    const { deep = 0, river = 99, brink = false, afoot = false } = wish;
+    const { deep = 0, river = 99, brink = OFF_THE_BRINK, afoot = false } = wish;
     const home = by ? this.ways.near(by, x, y) : null;
     const walked = afoot && by !== undefined;
     // The flood ends somewhere within a tile, and between the reeds there are pools: on foot one stands beside them.
@@ -428,8 +434,11 @@ export class Places {
       // The first steps are not yet to be seen on the open ground, where everybody comes from another side.
       const trodden = l.way.slice(l.way.findIndex((p) => p.wide > 0));
       const [top] = trodden;
-      const far = Math.hypot(top.x - x, top.y - y);
+      let far = Math.hypot(top.x - x, top.y - y);
       if (far >= least || !ways.sameLand(home, top.x, top.y) || land.depthAt(top.x, top.y) > 0) continue;
+      // Rather a little farther than to one where somebody is waiting, or about to come.
+      if (far > 1 && this.taken(top.x, top.y, 0.1)) far = Math.min(far + QUEUE, reach - 0.01);
+      if (far >= least) continue;
       least = far;
       way = trodden;
     }
@@ -446,7 +455,7 @@ export class Places {
     if (!way) return null;
     const [top] = way;
     for (const beside of ABREAST) {
-      const down = this.dryPart(way, beside);
+      const down = this.dryPart(way, TO_THE_RIGHT, beside);
       const foot = down[down.length - 1];
       if (down.length < 2 || this.taken(foot.x, foot.y, 0.1)) continue;
       const from = down[down.length - 2];
@@ -454,22 +463,25 @@ export class Places {
       return {
         top: { x: top.x, y: top.y, face: ahead },
         foot: { ...foot, face: land.waterward(foot.x, foot.y) ?? ahead, way: down.slice(1) },
-        back: down.slice(0, -1).reverse(),
+        back: this.dryPart(way, -TO_THE_RIGHT, beside).slice(0, -1).reverse(),
       };
     }
     return null;
   }
 
-  /** A way down as far as the brink of the water, for somebody who comes out so far beside its middle. */
-  private dryPart(way: readonly WayPoint[], beside: number): Point[] {
+  /** A way down as far as the brink of the water, so far to the right of its middle, and at its foot so far beside it. */
+  private dryPart(way: readonly WayPoint[], right: number, beside: number): Point[] {
     const { land } = this;
+    const wet = way.findIndex((p) => land.depthAt(p.x, p.y) > 0);
+    const brink = wet < 0 ? way.length : wet;
     const out: Point[] = [];
     for (let k = 0; k < way.length; k++) {
       const { x, y } = way[k];
       const before = way[Math.max(0, k - 1)];
       const after = way[Math.min(way.length - 1, k + 1)];
       const long = Math.hypot(after.x - before.x, after.y - before.y) || 1;
-      const off = beside * Math.min(1, k / 5);
+      const fan = Math.min(1, Math.max(0, 1 - (brink - k) / FANS_OUT));
+      const off = right + (beside - right) * fan;
       let next = { x: x - ((after.y - before.y) / long) * off, y: y + ((after.x - before.x) / long) * off };
       const last = out[k - 1];
       if (last && land.depthAt(next.x, next.y) > 0) {
@@ -567,7 +579,7 @@ export class Places {
   }
 
   /** At the very edge of the water as it is painted, which is never as straight as the tiles, and looking at it. */
-  private bankIn(i: number, dice: Dice, brink: boolean): Spot | null {
+  private bankIn(i: number, dice: Dice, brink: number): Spot | null {
     const { land } = this;
     const side = this.waterSide(i);
     if (side < 0) return null;
@@ -588,10 +600,9 @@ export class Places {
     let { x, y } = at(brinkAt - 0.07);
     const face = land.waterward(x, y) ?? side * TURN;
     // Whoever only means to lie by the water does not lie with a flank in it.
-    const back = land.depthAt(x - Math.cos(face) * OFF_THE_BRINK, y - Math.sin(face) * OFF_THE_BRINK);
-    if (!brink && back <= 0) {
-      x -= Math.cos(face) * OFF_THE_BRINK;
-      y -= Math.sin(face) * OFF_THE_BRINK;
+    if (land.depthAt(x - Math.cos(face) * brink, y - Math.sin(face) * brink) <= 0) {
+      x -= Math.cos(face) * brink;
+      y -= Math.sin(face) * brink;
     }
     return { x, y, face };
   }

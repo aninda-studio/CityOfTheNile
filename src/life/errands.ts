@@ -9,7 +9,7 @@ import type { Building, BuildingId } from '../core/types';
 import type { Being } from './being';
 import { Company, type CompanyKind } from './company';
 import { FIELDS, handsOf } from './hands';
-import type { Spot, What, WorkPlace } from './places';
+import { BEFORE_THE_BRINK, type Spot, type What, type WorkPlace } from './places';
 import { scatter } from './scatter';
 import { go, goInto, type Row, type Step, stay, stayTill } from './steps';
 import { line, placeOf } from './telling';
@@ -227,7 +227,7 @@ class Household extends Company {
     if (!at) return;
     me.carry('jar', 'hands');
     let there: boolean = yield go(at, 'water', { near: at.down ? 0.2 : 0.12 });
-    if (there && at.down) there = yield* this.downTheBank(me);
+    if (there && at.down) there = yield* this.downTheBank(me, at);
     else if (there) yield* this.fills(me, at.face);
     yield goInto(home, there ? 'waterHome' : 'home');
     me.putDown();
@@ -241,16 +241,21 @@ class Household extends Company {
   }
 
   /** From the top of a trodden way down to the river, and up again with the jar. Whoever finds its foot crowded waits above. */
-  private *downTheBank(me: Being): Generator<Step, boolean, boolean> {
+  private *downTheBank(me: Being, top: Spot): Generator<Step, boolean, boolean> {
+    const { town } = this;
     for (let k = 0; k < 6; k++) {
-      const way = this.town.places.wayDown(me.x, me.y, 'person', 1);
+      const way = town.places.wayDown(top.x, top.y, 'person', 0.5);
       if (!way) {
-        yield stay('stand', me.dice.between(3, 6), 'water');
+        // Beside the way, so that those with full jars come up.
+        const spot = k === 0 ? town.spotAround(me, top.x, top.y, 0.9, 0.06) : null;
+        if (spot && Math.hypot(spot.x - top.x, spot.y - top.y) > 0.3) yield go(spot, 'water', { near: 0.1 });
+        yield stay('stand', me.dice.between(3, 6), 'water', { face: top.face });
         continue;
       }
-      if (!(yield go(way.foot, 'water', { near: 0.05, pace: 0.8 }))) return false;
+      if (!(yield go(way.foot, 'water', { near: 0.05, pace: 0.8, trodden: true }))) return false;
       yield* this.fills(me, way.foot.face);
-      yield go({ ...way.top, way: way.back }, 'waterHome', { near: 0.2, pace: 0.75, face: null });
+      const up = { ...way.top, way: way.back };
+      yield go(up, 'waterHome', { near: 0.2, pace: 0.75, face: null, trodden: true });
       return true;
     }
     return false;
@@ -266,7 +271,7 @@ class Household extends Company {
       by: 'person',
       room: 0.12,
       roam: 0.12,
-      brink: true,
+      brink: BEFORE_THE_BRINK - 0.02,
     });
     const edge = bank ? Math.hypot(bank.x - door.outX, bank.y - door.outY) : 39;
     const top = town.places.landingNear(door.outX, door.outY, 'person', edge + DETOUR);

@@ -14,7 +14,7 @@ import type { Being } from '../being';
 import type { Clock } from '../clock';
 import { Company, type CompanyKind } from '../company';
 import { Alarm } from '../needs';
-import type { Spot } from '../places';
+import { OFF_THE_BRINK, type Spot } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, stay } from '../steps';
 import { ageOfOne, counted, line, placeOf, type Traits, temperOf } from '../telling';
@@ -278,7 +278,7 @@ export class Dogs extends Company {
           room: me.room,
           least: 1.5,
           afoot: true,
-          brink: grounds === WATER,
+          brink: grounds === WATER ? 0 : OFF_THE_BRINK,
         });
         if (spot) return spot;
       }

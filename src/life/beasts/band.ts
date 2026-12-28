@@ -411,7 +411,7 @@ export class Band extends Company {
       by: me.kind.walker,
       room: me.breadth,
       roam: 0.3,
-      brink: true,
+      brink: 0,
     });
     if (bank && same()) {
       yield go(bank, 'water', { near: 0.12 });

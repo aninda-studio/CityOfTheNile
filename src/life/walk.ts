@@ -208,7 +208,7 @@ function step(me: Being, dt: number, g: Ground, free: boolean): void {
  */
 function passes(me: Being, g: Ground, x: number, y: number): boolean {
   const by = me.kind.walker;
-  if (g.ways.open(by, x, y) || swimsOver(me, g, x, y)) return true;
+  if (g.ways.open(by, x, y) || swimsOver(me, g, x, y) || treads(me, g, x, y)) return true;
   if (g.ways.open(by, me.x, me.y)) return false;
   return g.land.groundAt(x, y) !== G.Closed || g.land.groundAt(me.x, me.y) === G.Closed;
 }
@@ -216,6 +216,12 @@ function passes(me: Being, g: Ground, x: number, y: number): boolean {
 /** A herd on its way through a ford goes where a herd does not walk otherwise. */
 function swimsOver(me: Being, g: Ground, x: number, y: number): boolean {
   return me.route.by === 'ford' && me.step?.do === 'go' && g.ways.open('ford', x, y);
+}
+
+/** A trodden way goes on over the dry edge of a tile that is river by the count. */
+function treads(me: Being, { land }: Ground, x: number, y: number): boolean {
+  if (me.step?.do !== 'go' || !me.step.trodden) return false;
+  return land.groundAt(x, y) !== G.Closed && land.depthAt(x, y) <= 0;
 }
 
 // ---------------------------------------------------------------- the act of moving

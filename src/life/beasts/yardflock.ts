@@ -689,7 +689,7 @@ export class YardFlock extends Company {
     const { dice } = me;
     const until = (): boolean => !same();
     const wet = this.near(me, 'shallows', 1.6, { room: 0.05 });
-    const water = wet && this.near(me, 'bank', 2.5, { room: 0.05, brink: true });
+    const water = wet && this.near(me, 'bank', 2.5, { room: 0.05, brink: 0 });
     if (water) {
       yield go(water, 'drink', { near: 0.05 });
       yield stay('drink', dice.between(2.5, 5), 'drink', { until });

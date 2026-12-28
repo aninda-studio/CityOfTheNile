@@ -253,6 +253,12 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   spring. A channel of about two tiles stays free everywhere. By the rules the river is at its lowest from the end of October on. **The painted one goes on falling until May** (`shownLevel` in `tide.ts`, after 4.2 of
   `nature-in-numbers.md`): four fifths of the bed are under water at the beginning of December, seven tenths in March, a little more than half in May. Nothing in the rules hangs on it, for no field, marsh or
   canal begins below eight cubits; a test asks for that on every map. How far each shelf reaches is a guess. The rules' river stays 5 or 6 tiles wide, so the bends keep their place.
+- **Ways are worn down the bank** (`landings.ts`) wherever people go to the water: at every dock, ferry and fishery, at the end of a road that reaches the river, and from homes that stand near it, one for
+  about every six tiles of bank. Until 28 December 2026 docks and ferries ended at the top of the bank. A dock has a broad straight slope of earth, a ferry a short one; the others go slantwise down a
+  steep bank and straight over a flat one (5.3 of `docs/research/life/engineering.md`), as far as the river at its lowest, so that the foot goes under as it rises. The slope is painted by the land and not
+  part of the building's picture. People fetch their water by these ways. Which homes and roads have one, and how wide it is, is a guess: no such path has been dug up.
+- **The gauge of the river is a flight of stone steps** between two low walls with lines for the levels, pale sandstone, painted into the bank by the same shader. The river covers it step by step as it rises and leaves
+  it dark and muddy as it falls. The shader has room for four of them on a map (`STAIRS`); a fifth would stand there without its steps.
 - **The side arms** (`swamp.ts`) are what the rules call marsh: a strip at the desert's foot and, every 14 to 20 rows, an arm from the river to it. As tiles they were rungs of a ladder.
   The picture draws one winding outline round them, never more than a tile from where the rules have them, and lets each arm end at the river in a gully through the bank. Through those gaps
   the flood comes in first and fills the low ground by the desert before it goes over the bank (4.4 of `nature-in-numbers.md`; tested on every map at 8, 9, 10, 11 and 12 cubits).

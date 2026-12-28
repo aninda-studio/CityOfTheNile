@@ -383,7 +383,7 @@ export class Herd extends Company {
     const home = this.gate();
     const by = 'herd' as const;
     if (stage === 'water')
-      return town.places.near('bank', from.x, from.y, dice, { reach: TO_WATER, by, roam: 0.1, brink: true });
+      return town.places.near('bank', from.x, from.y, dice, { reach: TO_WATER, by, roam: 0.1, brink: 0 });
     if (stage === 'rest') {
       // Not right before the pen, where it would be in its own way.
       let spot: Spot | null = null;
@@ -1346,7 +1346,7 @@ export class Herd extends Company {
       by: 'herd',
       room: me.breadth,
       roam: 0.3,
-      brink: true,
+      brink: 0,
     });
     const wait = this.roomAt(me, place, 2.2);
     if (!bank) {
