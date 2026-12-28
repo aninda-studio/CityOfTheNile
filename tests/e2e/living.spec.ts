@@ -20,6 +20,8 @@ interface Told {
   set: string;
   kind: string;
 }
+/** Somebody on the screen, and whether a finger gets there with nothing of the interface round it. */
+type Seen = Point & Told & { free: boolean };
 
 // The parts of the app the tests ask questions of, as the page sees them.
 interface Hooks {
@@ -54,19 +56,19 @@ test.afterEach(() => {
   expect(errors, 'errors the page reported').toEqual([]);
 });
 
-/** Everybody stands still from now on, so that a finger finds them where they were seen. */
-const stop = (page: Page): Promise<void> =>
-  page.evaluate(() => (window as unknown as HooksWindow).__nileApp.services.session.setSpeed(0));
+/** At which speed the game goes on. At speed 0 everybody stands still, so that a finger finds them where they were seen. */
+const setSpeed = (page: Page, speed: number): Promise<void> =>
+  page.evaluate((n) => (window as unknown as HooksWindow).__nileApp.services.session.setSpeed(n), speed);
 
 /**
- * The beasts that a finger can reach just now: whom the map finds within a few points of the spot, with nothing of the
- * interface round it. One spot for each, the one nearest to the middle of the screen first.
+ * The beasts on the screen just now, those under the interface too: whom the map finds within a few points of a spot.
+ * One spot for each, a free one if there is any, and the one nearest to the middle of the screen first.
  */
-const within = (page: Page): Promise<(Point & Told)[]> =>
+const beastsOn = (page: Page): Promise<Seen[]> =>
   page.evaluate(() => {
     const renderer = (window as unknown as HooksWindow).__nileApp.map().renderer();
     const canvas = document.querySelector('.map-canvas');
-    const found = new Map<number, Point & Told & { off: number }>();
+    const found = new Map<number, Seen & { off: number }>();
     for (let y = 24; y < innerHeight - 24; y += 4) {
       for (let x = 24; x < innerWidth - 24; x += 4) {
         const who = renderer.beingAt(x, y, 5);
@@ -74,14 +76,34 @@ const within = (page: Page): Promise<(Point & Told)[]> =>
         const free = [-24, 0, 24].every((dx) =>
           [-24, 0, 24].every((dy) => document.elementFromPoint(x + dx, y + dy) === canvas),
         );
-        const told = free ? renderer.describeBeing(who) : null;
         const off = Math.hypot(x - innerWidth / 2, y - innerHeight / 2);
-        if (told?.set === 'beasts' && off < (found.get(who)?.off ?? Infinity))
-          found.set(who, { who, set: told.set, kind: told.kind, x, y, off });
+        const was = found.get(who);
+        if (was && (was.free !== free ? was.free : was.off <= off)) continue;
+        const told = was ?? renderer.describeBeing(who);
+        if (told?.set === 'beasts') found.set(who, { who, set: told.set, kind: told.kind, x, y, off, free });
       }
     }
     return [...found.values()].sort((a, b) => a.off - b.off);
   });
+
+/**
+ * The beasts that a finger can reach, and from then on everybody stands still. Until there are enough of them the town
+ * lives on: on a slow machine their bodies come some seconds after the map, and only then take their first step.
+ * With the phone on its side most of this valley's beasts stand under the buttons, so all that are on the screen count.
+ */
+async function caught(page: Page): Promise<Seen[]> {
+  let free: Seen[] = [];
+  const look = async () => {
+    await setSpeed(page, 0);
+    const beasts = await beastsOn(page);
+    free = beasts.filter((b) => b.free);
+    const enough = beasts.length > 8 && free.length > 0;
+    if (!enough) await setSpeed(page, 1);
+    return enough;
+  };
+  await expect.poll(look, { message: 'more than eight beasts on the screen, one within reach' }).toBe(true);
+  return free;
+}
 
 /** A spot of the map with nobody near it and nothing of the interface over it. */
 const beside = (page: Page): Promise<Point> =>
@@ -102,10 +124,7 @@ test('a tap on a beast says who it is and what it is doing, and a tap beside it 
   page,
 }) => {
   await openTown(page, 'm1');
-  await stop(page);
-  const beasts = await within(page);
-  expect(beasts.length, 'beasts within reach of a finger').toBeGreaterThan(3);
-  const [one] = beasts;
+  const [one] = await caught(page);
   await page.touchscreen.tap(one.x, one.y);
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator('[data-being]')).toHaveAttribute('data-being', one.kind);
@@ -124,7 +143,7 @@ test('the page "Beasts and birds" is blank at first and gets a line for whom the
   page,
 }) => {
   await openTown(page, 'm1');
-  await stop(page);
+  await setSpeed(page, 0);
   const list = page.locator('[data-sheet="panel-beasts"]');
   const open = async () => {
     await page.locator('[data-point="more"]').scrollIntoViewIfNeeded();
@@ -138,7 +157,7 @@ test('the page "Beasts and birds" is blank at first and gets a line for whom the
   await expect(list.locator('[data-beast]')).toHaveCount(0);
   await list.locator('.sheet-close').tap();
 
-  const [one] = await within(page);
+  const [one] = await caught(page);
   await page.touchscreen.tap(one.x, one.y);
   await expect(card(page)).toBeVisible();
   await card(page).locator('.sheet-close').tap();
@@ -172,15 +191,18 @@ test('an animal that calls is heard: its recording is fetched, unpacked and play
   // Sound begins with the first touch.
   await page.locator('[data-speed="3"]').tap();
 
-  // Five minutes of listening at once: who calls is decided by those who are in view.
+  await expect
+    .poll(async () => (await beastsOn(page)).length, { message: 'beasts on the screen' })
+    .toBeTruthy();
+  // Ten minutes of listening at once: who calls is decided by those who are in view, and there are long silences.
   const calls = await page.evaluate(() => {
     const renderer = (window as unknown as HooksWindow).__nileApp.map().renderer();
     const heard: Call[] = [];
-    for (let i = 0; i < 1200; i++)
+    for (let i = 0; i < 2400; i++)
       heard.push(...renderer.hear(0.25).map(({ voice, nth }) => ({ voice, nth })));
     return heard;
   });
-  expect(calls.length, 'calls in five minutes').toBeGreaterThan(5);
+  expect(calls.length, 'calls in ten minutes').toBeGreaterThan(5);
   for (const { voice, nth } of calls) expect(CALLS[voice]?.[nth], `${voice} ${nth}`).toBeTruthy();
 
   // With every picture the map hands what it hears to the sound. Here it is given one call, and that one

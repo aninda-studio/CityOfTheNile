@@ -71,6 +71,25 @@ const startMission = (page: Page): Promise<void> => startDev(page);
 const screenOf = (page: Page, tile: Tile): Promise<Point> =>
   page.evaluate(([x, y]) => window.__nileApp.map().screenOf(x, y), [tile.x, tile.y]);
 
+/** Waits until the map has come to rest: a tap or a card lets it glide, and on a slow machine that takes its time. */
+const mapAtRest = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const map = window.__nileApp.map();
+    const where = () =>
+      new Promise<string>((done) =>
+        requestAnimationFrame(() => {
+          const { x, y } = map.screenOf(0, 0);
+          done(`${x} ${y}`);
+        }),
+      );
+    let was = await where();
+    for (let same = 0; same < 2; ) {
+      const now = await where();
+      same = now === was ? same + 1 : 0;
+      was = now;
+    }
+  });
+
 /**
  * Taps a tile of the map. People and beasts go about there, and a finger on one of them asks who that is
  * (living.spec.ts), so this waits for a moment in which nobody is in the way.
@@ -161,8 +180,8 @@ async function reachTile(page: Page, body: string, what: string, wide = 1, empty
   if (inView) return inView;
   for (const far of await findTiles(page, body, { count: 8, anywhere: true })) {
     await page.evaluate(([x, y]) => window.__nileApp.map().showTile(x, y), [far.x, far.y]);
-    // The map glides to the place; wait until it has come to rest.
-    await page.waitForTimeout(400);
+    // The map glides to the place.
+    await mapAtRest(page);
     const [now] = await findTiles(page, body, { wide, empty });
     if (now) return now;
   }
@@ -270,7 +289,7 @@ test('a home is placed by touch and people move in within a month', async ({ pag
   await expect(confirm).toBeEnabled();
 
   // Dragging the map one tile to the west puts the home one tile further east.
-  await page.waitForTimeout(400);
+  await mapAtRest(page);
   const here = await screenOf(page, spot);
   const next = await screenOf(page, { x: spot.x + 1, y: spot.y });
   const tile = next.x - here.x;
@@ -418,7 +437,7 @@ test('a building card opens on a tap and closes three ways', async ({ page }) =>
     await tapTile(page, home);
     await expect(card).toBeVisible();
     // The map glides to bring the home clear of the card.
-    await page.waitForTimeout(400);
+    await mapAtRest(page);
   };
 
   await tapHome();
