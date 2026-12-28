@@ -16,14 +16,22 @@ import { type MapState, Terrain } from '../../core/types';
 import { clamp, noise, step } from './numbers';
 
 /** So many tiles on both sides of the line the distance to it is known. */
-export const SWAMP_REACH = 2;
+export const SWAMP_REACH = 1.25;
+
+/**
+ * Between the reeds lie lanes of open water, and the reeds stand in closed beds with low sedge between them. Both go by the
+ * unevenness that all share: from where to where it decides. The painter of the land and the plants
+ * (src/render/reedbeds.ts) read the same numbers, so that nothing grows in the open water.
+ */
+export const LANES = [0.54, 0.74] as const;
+export const BEDS = [0.42, 0.5] as const;
 
 /** Tiles beyond the edge of the map, and out into the river, for which the line goes on, so that it does not close there. */
 const MARGIN = 3;
 const MOUTH = 2;
 /** Points of the line to a tile, and how often it is evened out. */
-const POINTS = 3;
-const ROUNDS = 26;
+const POINTS = 2;
+const ROUNDS = 12;
 /** Every other time it is stretched as much as it was drawn together: so the stairs go, and the width stays (Taubin 1995). */
 const TOGETHER = 0.5;
 const APART = -0.53;
@@ -156,37 +164,34 @@ function draw(
   s: number,
 ): void {
   const n = x.length;
+  const reach = SWAMP_REACH * s;
   for (let i = 0; i < n; i++) {
-    const [ax, ay] = [(x[i] as number) * s - 0.5, (y[i] as number) * s - 0.5];
     const j = i === n - 1 ? 0 : i + 1;
-    const [bx, by] = [(x[j] as number) * s - 0.5, (y[j] as number) * s - 0.5];
-    const [dx, dy] = [bx - ax, by - ay];
-    const [top, foot] = [
-      Math.max(0, Math.ceil(Math.min(ay, by))),
-      Math.min(H - 1, Math.floor(Math.max(ay, by))),
-    ];
-    for (let row = top; row <= foot; row++) {
+    const ax = (x[i] as number) * s - 0.5;
+    const ay = (y[i] as number) * s - 0.5;
+    const bx = (x[j] as number) * s - 0.5;
+    const by = (y[j] as number) * s - 0.5;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const foot = Math.min(H - 1, Math.floor(Math.max(ay, by)));
+    for (let row = Math.max(0, Math.ceil(Math.min(ay, by))); row <= foot; row++) {
       // Half open, so that a point between two pieces of the line counts once.
       if (row >= ay === row >= by) continue;
       const cross = Math.ceil(ax + ((row - ay) / dy) * dx);
       if (cross < W) flips[row * (W + 1) + Math.max(0, cross)] ^= 1;
     }
-    const reach = SWAMP_REACH * s;
-    const [x0, x1] = [
-      Math.max(0, Math.ceil(Math.min(ax, bx) - reach)),
-      Math.min(W - 1, Math.max(ax, bx) + reach),
-    ];
-    const [y0, y1] = [
-      Math.max(0, Math.ceil(Math.min(ay, by) - reach)),
-      Math.min(H - 1, Math.max(ay, by) + reach),
-    ];
+    const x0 = Math.max(0, Math.ceil(Math.min(ax, bx) - reach));
+    const x1 = Math.min(W - 1, Math.max(ax, bx) + reach);
+    const y1 = Math.min(H - 1, Math.max(ay, by) + reach);
     const long = dx * dx + dy * dy || 1;
-    for (let row = y0; row <= y1; row++) {
+    for (let row = Math.max(0, Math.ceil(Math.min(ay, by) - reach)); row <= y1; row++) {
       const py = row - ay;
       for (let k = x0, o = row * W + x0; k <= x1; k++, o++) {
         const px = k - ax;
-        const t = clamp((px * dx + py * dy) / long, 0, 1);
-        const [ex, ey] = [px - t * dx, py - t * dy];
+        const along = (px * dx + py * dy) / long;
+        const t = along < 0 ? 0 : Math.min(along, 1);
+        const ex = px - t * dx;
+        const ey = py - t * dy;
         const d = ex * ex + ey * ey;
         if (d < (far[o] as number)) far[o] = d;
       }
@@ -219,7 +224,18 @@ export function swampField(map: MapState, s: number): Float32Array {
 // ---------------------------------------------------------------- its bed in the land
 
 /** The height of the bed in cubits: the lowest land of the valley. */
-export const SWAMP_FLOOR = 8.6;
+const SWAMP_FLOOR = 8.6;
+/**
+ * So far below the land beside it, in cubits, the bed is drawn at most. In truth an arm is cut deeper through the bank of
+ * the river; but a wall of three metres in a picture that knows four points a tile is not a wall, it is a sooty band.
+ */
+const DEEPEST = 2.4;
+
+/** The height of the land at a point `inside` a swamp: its bed is cut into the land as its outline runs, and not in squares. */
+export function sunkBed(height: number, inside: number): number {
+  const deep = Math.min(DEEPEST, Math.max(0, height - SWAMP_FLOOR));
+  return height - deep * step(-0.12, 0.42, inside);
+}
 /** So many times the tiles look round for the height of the land beside a swamp. */
 const LOOKS = 6;
 
@@ -253,27 +269,27 @@ export function withoutSwamps(map: MapState): Float32Array {
   return out;
 }
 
-/** How deep the mouth of an arm is cut, as a distance out into the river, and in cubits; how far it reaches inland. */
-const CUT = { out: 0.62, down: 3.4, inland: 2.2 } as const;
+/**
+ * The gully in which an arm runs out through the bank: as a distance into the river, `foot` where it meets the river and
+ * `lip` where it has climbed to the bed of the arm, `inland` tiles from there. At low water it lies dry.
+ */
+const GULLY = { foot: 0.17, lip: -0.17, inland: 1.3 } as const;
 
 /**
- * Where an arm meets the river its bank has a gap: the flood has run in there every summer, and out again every autumn. The
- * distance into the river, `out`, goes on inland a little, so that the line of the bank bends round the gap and at low
- * water a small creek stands in it. `ashore` is the distance as it was before the bed was laid.
+ * Where an arm meets the river its bank has a gap: the flood has run in there every summer, and out again every autumn.
+ * The distances into the river, `out` in its bed as it was laid and `ashore` before that, go on inland in the gully, so
+ * that the line of the bank bends round it.
  */
-export function cutMouths(
-  swamp: Float32Array,
-  ashore: Float32Array,
-  out: Float32Array,
-  height: Float32Array,
-): void {
+export function cutMouths(swamp: Float32Array, ashore: Float32Array, out: Float32Array): void {
   for (let i = 0; i < swamp.length; i++) {
     const inside = swamp[i] as number;
     const far = ashore[i] as number;
-    if (inside <= -0.1 || far <= -CUT.inland || far >= 2) continue;
-    const open = step(-0.1, 0.5, inside) * (1 - step(0.1, CUT.inland, -far)) * (1 - step(0.7, 2, far));
-    out[i] = (out[i] as number) + CUT.out * open;
-    height[i] = (height[i] as number) - CUT.down * open;
+    if (inside <= 0 || far <= -GULLY.inland || far >= 2) continue;
+    const open = step(0, 0.4, inside);
+    const at = GULLY.foot + ((GULLY.foot - GULLY.lip) * Math.min(0, far)) / GULLY.inland;
+    const laid = out[i] as number;
+    if (far < at) ashore[i] = far + (at - far) * open;
+    if (laid < at) out[i] = laid + (at - laid) * open;
   }
 }
 

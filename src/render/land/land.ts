@@ -301,6 +301,7 @@ export class PaintedLand implements Land {
     land.uSoil = this.textures.soil;
     land.uLines = this.textures.lines;
     water.uRelief = this.textures.relief;
+    water.uKinds = this.textures.kinds;
     water.uFloor = this.textures.floor;
     for (const { uniforms } of [this.landUniforms, this.waterUniforms]) {
       (uniforms.uMap as Float32Array).set([map.w, map.h]);
@@ -320,7 +321,7 @@ export class PaintedLand implements Land {
     const { resources: land } = this.painter.shader as Shader;
     const { resources: water } = this.water.shader as Shader;
     for (const name of ['uKinds', 'uStone', 'uRelief', 'uTiles', 'uSoil', 'uLines']) land[name] = this.cloud;
-    water.uRelief = water.uFloor = this.cloud;
+    water.uRelief = water.uKinds = water.uFloor = this.cloud;
     for (const source of [t.kinds, t.stone, t.relief, t.tiles, t.soil, t.lines, t.floor]) source.destroy();
     this.textures = null;
     this.terrain = null;
@@ -643,6 +644,7 @@ export class PaintedLand implements Land {
         uGround: this.grounds.stack.source,
         uCloud: this.cloud,
         uRelief: this.cloud,
+        uKinds: this.cloud,
         uFloor: this.cloud,
       },
     });

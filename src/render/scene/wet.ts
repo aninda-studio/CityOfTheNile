@@ -6,7 +6,7 @@
 // things in the flood, and half under water they would seem to swim. The shadows go under with them. The result
 // is kept, once for each look and depth. In the scene the dry picture fades over the wet one while the water
 // comes or goes; after that the water climbs the walls in small steps, with the river. Why it is done so:
-// docs/design/notes/pictures.md, "What stands in the flood".
+// docs/design/notes/pictures.md, "What stands in the flood". Reeds turn to straw here too, in the water or out of it.
 import {
   Container,
   Geometry,
@@ -123,6 +123,8 @@ export interface Dry {
   ppt: number;
   small: number;
   h: number;
+  /** How much of what is green has turned to straw, 0 to 1. */
+  straw?: number;
 }
 
 const VERTEX = `#version 300 es
@@ -164,13 +166,25 @@ float highAt(vec2 at, float south) { return (south - at.y) / ${LIFT.toFixed(2)};
 
 /** Of a photograph that which stands out of the water. */
 const BODY = `${HEIGHTS}
-uniform vec3 uCorner;   // of the picture, from the footprint's corner, and its pixels a tile
+uniform vec4 uCorner;   // of the picture, from the footprint's corner, its pixels a tile, and how much of it is straw
+
+// Dead leaves have the light and shade of the green ones and another colour; brown heads and dry stems stay as they are.
+vec3 withered(vec4 c) {
+  float light = dot(c.rgb, vec3(.30, .59, .11));
+  float green = smoothstep(-.12, -.02, (c.g - c.r) / max(light, .02));
+  return mix(c.rgb, min(light * vec3(2.15, 1.87, 1.15), vec3(c.a)), green * uCorner.w);
+}
 
 void main() {
   vec4 c = texture(uPicture, vAt / uSize);
   if (c.a == 0.) discard;
-  vec2 at = (vAt + uCorner.xy) / uCorner.z;
+  c.rgb = withered(c);
   float deep = uMeasure.z;
+  if (deep == 0.) {
+    colour = c;
+    return;
+  }
+  vec2 at = (vAt + uCorner.xy) / uCorner.z;
   float south = southAt(at);
   float high = highAt(at, south);
   if (high < deep - .02) discard;
@@ -294,8 +308,8 @@ export class WetPictures {
   }
 
   /**
-   * The picture without what is under water that stands `deep` steps high; `key` names the look, `dry` is only
-   * called to make it. When many are to be made at once, the picture of another depth may stand in for a moment.
+   * The picture without what is under water that stands `deep` steps high, 0 where it is dry; `key` names the look, `dry`
+   * is only called to make it. When many are to be made at once, the picture of another depth may stand in for a moment.
    */
   get(key: string, deep: number, dry: () => Dry): WetPicture {
     const name = `${key} ${deep}`;
@@ -347,7 +361,7 @@ export class WetMaker implements Maker {
   private readonly strip = new Sprite();
   private readonly bodyStage = new Container();
   private readonly shadeStage = new Container();
-  private readonly bodyPass = makePass(BODY, 'drowned body', { uCorner: 3 });
+  private readonly bodyPass = makePass(BODY, 'drowned body', { uCorner: 4 });
   private readonly shadePass = makePass(SHADE, 'drowned shade', { uPart: 4 });
 
   constructor(private readonly renderer: WebGLRenderer) {
@@ -368,10 +382,10 @@ export class WetMaker implements Maker {
   make(d: Dry, deep: number): Omit<WetPicture, 'used'> {
     const [x, y, width, height] = d.bodyBox;
     const texture = this.target(width, height, true);
-    if (d.front && d.frontCell) this.withoutDrowned(d, d.front, d.frontCell, deep, texture);
+    if (deep === 0 || (d.front && d.frontCell)) this.withoutDrowned(d, deep, texture);
     else this.withoutStrip(d, texture);
     texture.source.updateMipmaps();
-    const shade = d.low && d.shade ? this.shadeOf(d, d.low, d.shade, deep) : null;
+    const shade = deep > 0 && d.low && d.shade ? this.shadeOf(d, d.low, d.shade, deep) : null;
     const small = shade ? shade.texture.width * shade.texture.height * 4 : 0;
     const bytes = Math.round(width * height * BYTES_PER_PIXEL) + small;
     return { texture, x, y, shade, bytes };
@@ -389,10 +403,10 @@ export class WetMaker implements Maker {
     return texture;
   }
 
-  private withoutDrowned(d: Dry, front: Texture, cell: Cell, deep: number, target: RenderTexture): void {
+  private withoutDrowned(d: Dry, deep: number, target: RenderTexture): void {
     const [x, y, width, height] = d.bodyBox;
-    this.bodyPass.numbers.uCorner?.set([x, y, d.ppt]);
-    this.paint(this.bodyPass, this.bodyStage, d.body, [width, height], d, front, cell, deep, target);
+    this.bodyPass.numbers.uCorner?.set([x, y, d.ppt, d.straw ?? 0]);
+    this.paint(this.bodyPass, this.bodyStage, d.body, [width, height], d, d.front, d.frontCell, deep, target);
   }
 
   /** Runs one of the two shaders over a picture. */

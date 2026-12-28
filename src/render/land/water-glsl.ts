@@ -6,6 +6,7 @@
 // the fine relief kept with the land's picture; so the shore creeps, and furrows fill before their ridges.
 import { RIPPLES, SPAN } from './grounds';
 import { COMMON } from './shared-glsl';
+import { SWAMP_REACH } from './swamp';
 
 export const WATER_VERTEX = `#version 300 es
 in vec2 aPosition;
@@ -31,6 +32,7 @@ out vec4 finalColor;
 uniform sampler2D uLand;
 uniform sampler2D uCloud;
 uniform sampler2D uRelief;
+uniform sampler2D uKinds;
 uniform sampler2D uFloor;
 uniform sampler2DArray uGround;
 uniform vec2 uMap;
@@ -67,6 +69,12 @@ void main() {
   // The floor of the land slopes evenly from the middle of one tile to that of the next.
   vec4 floor_ = texture(uFloor, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap);
   float sill = floor_.g > .01 ? floor_.r / floor_.g : 60.;
+  // An arm of the river has a bed of its own, as wide as it is painted and with the same bends. So it fills first.
+  if (floor_.a > .003) {
+    vec2 loose = clamp(p + (mid.ra - .5) * .9 + (small.ra - .5) * .35, vec2(0.), uMap) / uMap;
+    float inside = (textureLod(uKinds, loose, 0.).r - .5) * ${(2 * SWAMP_REACH).toFixed(2)};
+    sill = mix(sill, floor_.b / floor_.a, smoothstep(-.35, .30, inside));
+  }
 
   // From the lip of the bank down to the river's low water, and on to its bed.
   float bed = mix(sill, 2.5, smoothstep(-.12, .32, shore));

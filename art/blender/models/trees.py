@@ -25,6 +25,8 @@ custom('tree-halfadry', base='#d6c59b', shade='#b8a47a', light='#e8dcba', bump=0
 custom('tree-dustleaf', base='#a3a687', shade='#83866a', light='#bfc1a4', bump=0.05, grain=40, through=0.15)
 custom('tree-dustleafdry', base='#b5a988', shade='#94896b', light='#cdc3a5', bump=0.05, grain=40, through=0.15)
 custom('tree-reedleaf', base='#86905e', shade='#687246', light='#a4ac7c', bump=0.1, grain=40, through=0.25)
+custom('tree-papyrus', base='#717f57', shade='#566441', light='#8f9c74', bump=0.1, grain=30, through=0.12)
+custom('tree-papyrusmop', base='#9ca97a', shade='#7e8c5e', light='#b9c498', bump=0.05, grain=40, through=0.25)   # dusty green, as the sheet has it
 custom('tree-mace', base='#6a4327', shade='#4f2f1a', light='#865a38', bump=0.4)
 custom('tree-pad', base='#66753c', shade='#4e5b2c', light='#83914f', bump=0.05, grain=10, rough=0.35)
 custom('tree-padred', base='#77694a', shade='#5f5036', light='#8c7f5c', bump=0.05, grain=10, rough=0.35)
@@ -387,13 +389,13 @@ def plant_papyrus():
              ((0.34, 0.68, 60, 0.94, 0.30), (0.72, 0.76, 26, 0.66, 0.20)),
              ((0.24, 0.80, 26, 0.70, 0.20), (0.58, 0.54, 60, 1.05, 0.30), (0.74, 0.78, 38, 0.86, 0.24)))[v]
     for i, (x, y, n, h, r) in enumerate(spots):
-        papyrus_clump(x, y, n, h, r, seed=i)
+        papyrus_clump(x, y, n, h, r, seed=i, m='tree-papyrus', mop='tree-papyrusmop')
         k = n // 3                  # closed brown buds lower down, and dead stems, some of them snapped
         a, q = c.uniform(0, math.tau, k), r * np.sqrt(c.random(k))
         foot = np.stack([x + q * np.cos(a) * 0.85, y + q * np.sin(a) * 0.6, 0 * a], axis=1)
         top = foot + np.stack([c.normal(0, 0.05, k), c.normal(0, 0.05, k), h * c.uniform(0.4, 0.85, k)], axis=1)
         half = k * 2 // 3
-        stems(foot[:half], top[:half], 0.0048, 'papyrusgreen')
+        stems(foot[:half], top[:half], 0.0048, 'tree-papyrus')
         for turn in (0.0, 1.5):
             blades(top[:half] - (0, 0, 0.01), top[:half] + (0, 0, 0.075), np.tile([math.cos(turn), math.sin(turn), 0], (half, 1)), 0.020, 'plume', fold=0.1)
         stems(foot[half:], top[half:], 0.0046, 'thatch')
@@ -401,25 +403,30 @@ def plant_papyrus():
         stems(top[half:], top[half:] + lean * 0.22, 0.004, 'thatch')
 
 
-def _reeds(spots, m, lean=(0.05, 0.10), leaf=(0.10, 0.17), wide=0.009, plume=0.5, seed=0):
-    """Reeds in close stands (x, y, rx, ry, number, height), all combed one way by the north wind."""
+def _reeds(spots, m='tree-reedleaf', lean=(0.03, 0.06), leaf=(0.06, 0.115), wide=0.0085, plume=0.55, seed=0):
+    """Pieces of a reed bed (x, y, rx, ry, number, height): a wall of straight stems with a level, ragged top. The north wind
+    has combed the leaves one way, and the plumes hang over to the same side."""
     c = _chance(f'reeds{seed}')
     for x, y, rx, ry, n, h in spots:
-        a, q = c.uniform(0, math.tau, n), np.sqrt(c.random(n))
-        foot = np.stack([x + rx * q * np.cos(a), y + ry * q * np.sin(a), 0 * a], axis=1)
-        tall = h * c.uniform(0.66, 1.08, n) * (1 - 0.25 * q ** 3)
-        top = foot + np.stack([c.normal(lean[0], 0.03, n) * tall, c.normal(lean[1], 0.03, n) * tall, tall], axis=1)
-        stems(foot, top, 0.0036, m)
-        per = 8
-        t = np.tile(np.linspace(0.18, 0.97, per), n)[:, None]
+        u, v = c.uniform(-1, 1, n * 3), c.uniform(-1, 1, n * 3)
+        k = np.flatnonzero(np.abs(u) ** 4 + np.abs(v) ** 4 < c.uniform(0.55, 1.15, n * 3))[:n]      # a strip with frayed ends, not a round tuft
+        u, v, n = u[k], v[k], len(k)
+        foot = np.stack([x + rx * u, y + ry * v, 0 * u], axis=1)
+        wave = 0.05 * np.sin(u * 5.1 + seed) + 0.03 * np.sin(u * 11.3 + 2 * seed)
+        tall = h * (c.uniform(0.86, 1.05, n) + wave)
+        top = foot + np.stack([c.normal(lean[0], 0.022, n) * tall, c.normal(lean[1], 0.022, n) * tall, tall], axis=1)
+        stems(foot, top, 0.0038, m)
+        per = 9
+        t = np.tile(np.linspace(0.24, 0.97, per), n)[:, None] + c.normal(0, 0.03, (n * per, 1))
         base = np.repeat(foot, per, axis=0)
         p = base + (np.repeat(top, per, axis=0) - base) * t
-        a = c.uniform(0, math.tau, n * per)
-        d = _unit(np.stack([np.cos(a) + lean[0] * 4, np.sin(a) + lean[1] * 4, np.full(n * per, 0.65)], axis=1))
-        blades(p, p + d * c.uniform(*leaf, n * per)[:, None], _unit(np.cross(d, (0.0, 0.1, 1.0))), wide, m)
+        a = c.normal(1.32, 0.62, n * per)                       # towards the south, some way to the east
+        d = _unit(np.stack([np.cos(a), np.sin(a), c.uniform(0.05, 1.15, n * per)], axis=1))
+        long = c.uniform(*leaf, n * per)[:, None]
+        blades(p, p + d * long, _unit(np.cross(d, (0.0, 0.1, 1.0))), wide, m)
         k = c.random(n) < plume
         for _ in range(4):
-            blades(top[k] - (0, 0, 0.015), top[k] + c.normal(0, 0.012, top[k].shape) + (0.012, 0.028, 0.065), _unit(c.normal(0, 1, top[k].shape)), 0.014, 'plume')
+            blades(top[k] - (0, 0, 0.012), top[k] + c.normal(0, 0.009, top[k].shape) + (0.014, 0.034, 0.052), _unit(c.normal(0, 1, top[k].shape)), 0.012, 'plume')
 
 
 def _mace(x, y, rx, ry, n, h, seed=0):
@@ -443,15 +450,15 @@ def _mace(x, y, rx, ry, n, h, seed=0):
 @model('plant-reed', 1, 1, variants=3, margin=(0.5, 1.1, 1.2, 0.5), **TREE)
 @grown
 def plant_reed():
+    """Pieces of a bed, laid side by side by the game into a closed wall; in winter it turns them to straw (scene/wet.ts)."""
     v = variant()
     if v == 0:
-        _reeds([(0.38, 0.62, 0.30, 0.16, 150, 0.78), (0.70, 0.76, 0.24, 0.13, 100, 0.62)], 'tree-reedleaf')
-    elif v == 1:
-        _mace(0.58, 0.60, 0.30, 0.14, 46, 0.72)
-        _reeds([(0.26, 0.78, 0.20, 0.11, 70, 0.52)], 'tree-reedleaf', seed=1)
-    else:                           # the edge of a bed, half of it dead and straw-yellow
-        _reeds([(0.62, 0.60, 0.30, 0.15, 90, 0.68)], 'tree-reedleaf', seed=2)
-        _reeds([(0.42, 0.72, 0.32, 0.14, 100, 0.56)], 'tree-halfadry', lean=(0.14, 0.22), seed=3)
+        _reeds([(0.50, 0.66, 0.60, 0.21, 270, 0.76)])
+    elif v == 1:                    # reed mace stands among the reeds in clumps of its own
+        _mace(0.64, 0.64, 0.42, 0.18, 54, 0.74)
+        _reeds([(0.14, 0.70, 0.27, 0.17, 115, 0.66)], seed=1)
+    else:
+        _reeds([(0.26, 0.62, 0.38, 0.18, 155, 0.66), (0.78, 0.72, 0.34, 0.17, 145, 0.80)], seed=2)
 
 
 @model('plant-lotus', 1, 1, variants=3, margin=(0.3, 0.4, 0.4, 0.3), **TREE)

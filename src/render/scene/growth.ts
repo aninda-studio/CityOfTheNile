@@ -4,10 +4,14 @@
 // water when the water is there, and sways about its foot in the wind that moves everything else: tall ones
 // slowly, reeds and grass quickly, each a little out of step with its neighbour but in the same gust.
 // What grows where: src/render/scenery.ts.
+import { dayOfYear } from '../../core/calendar';
 import type { Weather } from '../../life/types';
 import { gust } from '../../life/weather';
+import { CUBIT } from '../land/form';
+import { sillsBeside } from '../land/tide';
 import type { StandingDepth } from '../live';
 import type { Box, LookFiles, PictureStore } from '../pictures';
+import { LOTUS, PAPYRUS, REED, strawSteps } from '../reedbeds';
 import { FOOT_X, FOOT_Y, isWild, type Scenery } from '../scenery';
 import { TILE } from '../types';
 import { LIFT, SHADOW_UP } from './light';
@@ -15,7 +19,7 @@ import type { SpritePool } from './pool';
 import type { Shadows } from './shadows';
 import type { Photo } from './textures';
 import type { Frame } from './town';
-import { deepOver, type WetPicture, type WetPictures } from './wet';
+import { deepOver, stepsOf, type WetPicture, type WetPictures } from './wet';
 
 /** Below this zoom standing plants are specks and are left out; up to the second they come into view. */
 const PLANTS_FROM = 0.62;
@@ -82,6 +86,7 @@ export class GrowthLayer {
   private f: Frame | null = null;
   private weather: Weather | null = null;
   private seconds = 0;
+  private doy = 0;
   /** How strongly standing plants are shown at this zoom, 0 to 1. */
   private plants = 0;
 
@@ -93,6 +98,7 @@ export class GrowthLayer {
     this.swaying = 0;
     this.rising = 0;
     this.seconds = f.o.timeMs / 1000;
+    this.doy = dayOfYear(f.s.day);
     const zoom = f.view.tilePx / (TILE * f.vp.dpr);
     this.plants = Math.min(1, Math.max(0, (zoom - PLANTS_FROM) / (PLANTS_WHOLE - PLANTS_FROM)));
   }
@@ -134,7 +140,7 @@ export class GrowthLayer {
     const risen = f.o.reducedMotion ? 1 : p.photos.risen(address);
     if (risen < 1) this.rising++;
     const strength = (g.kind === 'plant' ? this.plants : 1) * risen;
-    const wet = this.standsWet(g, files, body, low, box);
+    const wet = this.changed(g, files, body, low, box);
     this.putShadow(files, low, wet, footX, footY, px, g.size, -lean * (LIFT / SHADOW_UP), strength);
     const texture = wet?.texture ?? body.texture;
     const [left, top] = wet ? [wet.x, wet.y] : box;
@@ -157,20 +163,39 @@ export class GrowthLayer {
     return leanOf(bend, g.rise + 1, g.own, g.x, g.y, weather, this.seconds);
   }
 
-  /** A tree as it stands in the flood, without what is under water; null where it is dry. */
-  private standsWet(
+  /** How deep a tree or a clump of reeds stands in the flood, in steps for its size; 0 where it is dry. */
+  private deepAt(g: Scenery): number {
+    const { map, flood } = (this.f as Frame).s;
+    // What is shown smaller than it was photographed stands deeper in the water for its size.
+    if (g.kind === 'tree')
+      return map.water[g.y * map.w + g.x] === 1
+        ? Math.max(1, Math.round(deepOver(map, g, flood.level) / g.size))
+        : 0;
+    const sill = sillsBeside(map).swamp[g.y * map.w + g.x] as number;
+    return sill > 0 && flood.level > sill ? stepsOf(((flood.level - sill) * CUBIT) / g.size) : 0;
+  }
+
+  /**
+   * A tree or a clump of reeds as it stands in the flood, without what is under water, and reeds that have turned to
+   * straw; null where it is as the photograph shows it.
+   */
+  private changed(
     g: Scenery,
     { look, body: names, front: sheet, drawing }: LookFiles,
     body: Photo,
     low: Photo | null,
     box: Box,
   ): WetPicture | null {
-    const { map, flood } = (this.f as Frame).s;
-    if (g.kind !== 'tree' || !low || map.water[g.y * map.w + g.x] !== 1) return null;
-    const front = sheet ? this.p.photos.want(sheet) : null;
-    // A tree that is shown smaller than it was photographed stands deeper in the water for its size.
-    const deep = Math.max(1, Math.round(deepOver(map, g, flood.level) / g.size));
-    return this.p.wet.get(`${names.idle}${front ? '' : ' by its strip'}`, deep, () => ({
+    const reeds = g.stays !== undefined && g.name !== LOTUS;
+    if (!low || (g.kind !== 'tree' && !reeds)) return null;
+    const wanted = this.deepAt(g);
+    const front = sheet && wanted > 0 ? this.p.photos.want(sheet) : null;
+    // Of reeds it would be seen if only a strip of the foot were taken away: they wait for the sheet of their heights.
+    const deep = reeds && !front ? 0 : wanted;
+    const straw = g.stays !== undefined && g.name === REED ? strawSteps(g.stays, this.doy, g.own) : 0;
+    if (deep === 0 && straw === 0) return null;
+    const how = `${straw > 0 ? ` straw ${straw}` : ''}${deep === 0 || front ? '' : ' by its strip'}`;
+    return this.p.wet.get(`${names.idle}${how}`, deep, () => ({
       body: body.texture,
       bodyBox: box,
       low: low.texture,
@@ -181,6 +206,7 @@ export class GrowthLayer {
       ppt: drawing.ppt,
       small: drawing.small,
       h: drawing.h,
+      straw: straw / 2,
     }));
   }
 
@@ -240,4 +266,4 @@ export class GrowthLayer {
 }
 
 /** Plants that stand in water by nature. */
-const WATERSIDE: ReadonlySet<string> = new Set(['plant-papyrus', 'plant-reed', 'plant-lotus']);
+const WATERSIDE: ReadonlySet<string> = new Set([PAPYRUS, REED, LOTUS]);

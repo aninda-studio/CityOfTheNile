@@ -11,7 +11,7 @@ import { DAM } from './crossing';
 import { groundConstants, SPAN } from './grounds';
 import { LINE_REACH } from './lines';
 import { BLOCK_VERTEX, COMMON } from './shared-glsl';
-import { SWAMP_REACH } from './swamp';
+import { BEDS, LANES, SWAMP_REACH } from './swamp';
 
 export const LAND_VERTEX = BLOCK_VERTEX;
 
@@ -362,12 +362,15 @@ void main() {
       // An arm of the river falls dry from the river on; at the foot of the desert the water stays all year.
       float full = clamp(soil.a + (mid.r - .5) * .40, 0., 1.);
       float fresh = smoothstep(.16, .62, full);
-      float open_ = smoothstep(.54, .74, mid.a + (small.r - .5) * .5) * smoothstep(-.10, .25, inside);
+      float open_ = smoothstep(${LANES[0]}, ${LANES[1]}, mid.a + (small.r - .5) * .5) * smoothstep(-.10, .25, inside);
+      float closed = smoothstep(${BEDS[0]}, ${BEDS[1]}, big.r + (mid.r - .5) * .4) * smoothstep(.05, .25, inside) * (1. - open_);
       // Its bed is mud that splits as it dries, darkest where the last of the water stood.
       if (fresh < .98) lay(cracked(p, small.r), DRY, marsh * (1. - fresh), mix(vec3(.84, .80, .77), vec3(.52, .49, .47), smoothstep(.0, .45, full)), .3);
       // The reeds turn to straw, and what the beasts have trodden down leaves gaps between them.
       float stands_ = mix(smoothstep(.44, .60, mid.r * .55 + small.a * .45 + .03), 1., fresh);
       over(wide(REEDS, p, small.r), REEDS, marsh * (1. - open_ * .8) * stands_, mix(vec3(2.15, 1.46, 1.42), vec3(1.04, 1., .94), fresh));
+      // Under the closed beds it is dark.
+      col *= 1. - closed * mix(.16, .24, fresh);
       // These are the low sedges: the flood bends them down and covers them whole. What stands out of it has a picture.
       hgt = min(hgt, .05);
       // Still water between the reeds: dark, with a little of the sky in it, and soft wet mud round it.

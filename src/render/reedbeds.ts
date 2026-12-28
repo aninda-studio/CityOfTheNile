@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The plants of the swamps. Papyrus and reeds stand in closed beds some tiles long, a wall of stems with a dark foot;
+// between the beds lie lanes of open water with lilies, or low sedge for a stretch. Reeds stand along the edges and in
+// the arms of the river that fall dry in winter, papyrus and lilies only where the water stays all year. In winter the
+// reeds are half straw, and where the water has gone they are yellow until the next flood.
+//
+// From docs/research/visual/land-plants.md (papyrus, reed, lotus) and 4.4 of docs/research/life/nature-in-numbers.md.
+// How long the beds are, how thickly they stand and when exactly the reeds turn is a guess.
+import { K } from '../core/constants';
+import { type MapState, Terrain } from '../core/types';
+import { scatter } from '../life/scatter';
+import { BIG, cloudAt, MIDDLING, SMALL } from './land/cloud';
+import { WaterEdge } from './land/edge';
+import { step } from './land/numbers';
+import { BEDS, LANES, staysWet, waterLeft } from './land/swamp';
+
+export const PAPYRUS = 'plant-papyrus';
+export const REED = 'plant-reed';
+export const LOTUS = 'plant-lotus';
+
+/** A clump of papyrus or reeds, or a patch of lilies. */
+export interface Reed {
+  name: typeof PAPYRUS | typeof REED | typeof LOTUS;
+  /** The middle of the ground it grows on, in tiles. */
+  x: number;
+  y: number;
+  /** Its size beside the photograph's. */
+  size: number;
+  /** Two numbers from 0 to 1 that set it apart from its like: for its look, and for its step in the wind and its time to turn. */
+  look: number;
+  own: number;
+  /** How long its water stays, as `staysWet` has it. */
+  stays: number;
+}
+
+/** Tiles from one clump to the next, to the east and to the south, and how much of that they stray. */
+const EAST = 0.62;
+const SOUTH = 0.42;
+const LOOSE = 0.62;
+/** So far inside the line round a swamp the first of them stand, and the first papyrus and lilies. */
+const EDGE = 0.2;
+const DEEPER = 0.32;
+/** Where an arm meets the river, its mouth is open: nothing stands nearer to the river than this. And none on the sand. */
+const MOUTH = 1;
+const SANDY = 0.3;
+/** Reeds are 2.4 to 3.7 metres tall and papyrus 3 to 4.8: sizes beside the photographs. */
+const SIZES = { [REED]: [0.78, 1.04], [PAPYRUS]: [0.76, 1.02], [LOTUS]: [0.8, 1] } as const;
+/** The end of the dry season: a swamp that has water then has it all year. */
+const DRIEST = 345;
+/** Of the places for lilies so many are taken. */
+const LILIES = 0.22;
+
+/** Numbers that keep one throw apart from another at the same place. */
+const Throw = { x: 61, y: 62, size: 63, look: 64, own: 65, stands: 66 } as const;
+
+/** Whether a swamp has water at the driest time of the year. */
+export const isLasting = (stays: number): boolean => waterLeft(stays, DRIEST) > 0.3;
+
+/** How much of a point `inside` a swamp is open water between the plants, 0 to 1, as the painter of the land has it. */
+export function laneAt(x: number, y: number, inside: number): number {
+  const low = cloudAt(x, y, MIDDLING, 3) + (cloudAt(x, y, SMALL, 0) - 0.5) * 0.5;
+  return step(LANES[0], LANES[1], low) * step(-0.1, 0.25, inside);
+}
+
+/** How much of it lies in a closed bed. */
+export function bedAt(x: number, y: number, inside: number): number {
+  const thick = cloudAt(x, y, BIG, 0) + (cloudAt(x, y, MIDDLING, 0) - 0.5) * 0.4;
+  return step(BEDS[0], BEDS[1], thick) * step(0.05, 0.25, inside) * (1 - laneAt(x, y, inside));
+}
+
+const known = new WeakMap<object, readonly Reed[]>();
+
+/** All that grows in the swamps of a map, as if nobody had ever built there. Read only. */
+export function reedbedsOf(map: MapState): readonly Reed[] {
+  const kept = known.get(map.terrain);
+  if (kept) return kept;
+  const all = map.terrain.includes(Terrain.Marsh) ? growBeds(map) : [];
+  known.set(map.terrain, all);
+  return all;
+}
+
+function growBeds(map: MapState): Reed[] {
+  const { w, h, terrain } = map;
+  const edge = new WaterEdge(map);
+  const stays = staysWet(map);
+  const all: Reed[] = [];
+  for (let j = 0; j * SOUTH < h; j++) {
+    for (let i = 0; i * EAST < w; i++) {
+      const x = (i + 0.5 + (scatter(i, j, Throw.x) - 0.5) * LOOSE) * EAST;
+      const y = (j + 0.5 + (scatter(i, j, Throw.y) - 0.5) * LOOSE) * SOUTH;
+      if (x >= w || y >= h) continue;
+      const tile = Math.floor(y) * w + Math.floor(x);
+      const keeps = stays[tile] as number;
+      if (keeps === 0 || terrain[tile] === Terrain.Water) continue;
+      const inside = edge.inside(x, y);
+      if (inside < EDGE || edge.out(x, y) > -MOUTH || edge.desert(x, y) > SANDY) continue;
+      const name = plantAt(x, y, inside, isLasting(keeps), scatter(i, j, Throw.stands));
+      if (!name) continue;
+      const [least, most] = SIZES[name];
+      const size = least + (most - least) * scatter(i, j, Throw.size);
+      all.push({
+        name,
+        x,
+        y,
+        size,
+        look: scatter(i, j, Throw.look),
+        own: scatter(i, j, Throw.own),
+        stays: keeps,
+      });
+    }
+  }
+  return all;
+}
+
+/** What grows at a point `inside` a swamp whose water stays all year or not; null where it is open water, or only sedge. */
+function plantAt(x: number, y: number, inside: number, lasting: boolean, roll: number): Reed['name'] | null {
+  const lane = laneAt(x, y, inside);
+  if (lane > 0.75) return lasting && inside > DEEPER && roll < LILIES ? LOTUS : null;
+  if (lane > 0.3 || bedAt(x, y, inside) < 0.5) return null;
+  return lasting && inside > DEEPER && cloudAt(x, y, BIG, 3) > 0.46 ? PAPYRUS : REED;
+}
+
+// ---------------------------------------------------------------- through the year
+
+/** Days in which the reeds fade in winter, and green again in spring; half of what one sees is straw then. */
+const FADES = [165, 195] as const;
+const GREENS = [245, 285] as const;
+const WINTER = 0.5;
+/** Days in which new shoots stand up between the dead stems, after the flood has come. */
+const SHOOTS = [40, 85] as const;
+
+/** How much of the reeds is straw on a day of the year, 0 to 1. */
+export function strawAt(stays: number, doy: number): number {
+  const dry = (day: number): number => 1 - step(0.1, 0.6, waterLeft(stays, day));
+  // What the summer has parched stays yellow until the flood has brought up new shoots.
+  if (doy < SHOOTS[1]) return dry(K.daysPerYear) * (1 - step(SHOOTS[0], SHOOTS[1], doy));
+  const winter = WINTER * step(FADES[0], FADES[1], doy) * (1 - step(GREENS[0], GREENS[1], doy));
+  return Math.max(dry(doy), winter);
+}
+
+/** The same in the steps for which there are pictures: 0 green, 1 half, 2 all straw. One clump turns some days before another. */
+export function strawSteps(stays: number, doy: number, own: number): number {
+  return Math.min(2, Math.max(0, Math.round((strawAt(stays, doy) + (own - 0.5) * 0.4) * 2)));
+}

@@ -126,60 +126,107 @@ export class RiverGauge {
   }
 }
 
+/** What the water stands on in a tile. Only open ground has the floor of its tiles; the others have lines of their own. */
+export const Ground = { Open: 0, Canal: 1, River: 2, Dike: 3, Swamp: 4 } as const;
+
+export function groundOf(map: MapState, i: number): number {
+  if (map.terrain[i] === Terrain.Water) return Ground.River;
+  if (map.feature[i] === Feature.Dike) return Ground.Dike;
+  if (map.feature[i] === Feature.Canal) return Ground.Canal;
+  return map.terrain[i] === Terrain.Marsh ? Ground.Swamp : Ground.Open;
+}
+
 /**
- * How much the floor of a river tile counts beside open ground. On a flat shelf the bed still slopes down from the bank
- * where no open tile is near any more, and there this little is all there is.
+ * How much the ground beside a tile of the river or of a swamp counts in it. The bank slopes down where no open tile is
+ * near any more, and there this little is all there is.
  */
-export const UNDER_RIVER = 1 / 32;
-/** So many tiles out into the river its floor knows the bank it belongs to. */
+export const FROM_BESIDE = 1 / 32;
+/** With this share the sill of a swamp stands where a canal's stands with a whole one: so little that nobody takes it for a canal. */
+export const OF_SWAMP = 1 / 64;
+/** So many tiles out into the river, or into a swamp, its floor knows the bank it belongs to. */
 const BANK_REACHES = 4;
 
-const banks = new WeakMap<MapState, { rev: number; sills: Float32Array }>();
+export interface Sills {
+  /** For every tile of the river or of a swamp the sill of the open ground beside it, in cubits; 0 elsewhere, and far from any. */
+  readonly beside: Float32Array;
+  /** For every tile of a swamp its own sill, for those round it the mean of the swamp beside them; 0 elsewhere. */
+  readonly swamp: Float32Array;
+}
 
-/** For every tile of the river the sill of the bank it slopes down from, in cubits; 0 elsewhere, and far from any bank. Read only. */
-export function bankSills(map: MapState): Float32Array {
-  const known = banks.get(map);
-  if (known && known.rev === map.rev) return known.sills;
-  const { w, h, terrain } = map;
-  const sills = floodSills(map);
-  const out = known?.sills.fill(0) ?? new Float32Array(w * h);
-  /** Whether a tile has a sill to pass on: open ground at once, and a river tile from the round after it got its own. */
-  const has = Uint8Array.from(terrain, (_, i) => (isOpen(map, i) ? 1 : 0));
+const known = new WeakMap<MapState, { rev: number; sills: Sills }>();
+
+/** The sill of a tile in cubits, by what `floodSills` gives for it. */
+const cubits = (sill: number): number => Math.min(SILL_TOP, sill / QC);
+
+/** The sills that the tiles of the river, of the swamps and beside them have from their neighbours. Read only. */
+export function sillsBeside(map: MapState): Sills {
+  const kept = known.get(map);
+  if (kept && kept.rev === map.rev) return kept.sills;
+  const { w, h } = map;
+  const n = w * h;
+  const own = floodSills(map);
+  const beside = kept?.sills.beside.fill(0) ?? new Float32Array(n);
+  const swamp = kept?.sills.swamp.fill(0) ?? new Float32Array(n);
+  const ground = new Uint8Array(n);
+  /** Whether a tile has a sill to pass on: open ground at once, the others from the round after they got one. */
+  const has = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    ground[i] = groundOf(map, i);
+    has[i] = ground[i] === Ground.Open ? 1 : 0;
+  }
   for (let round = 0; round < BANK_REACHES; round++) {
     const reached: number[] = [];
-    for (let i = 0; i < out.length; i++) {
-      if (terrain[i] !== Terrain.Water || has[i] === 1) continue;
-      const [x, y] = [i % w, Math.floor(i / w)];
+    for (let i = 0; i < n; i++) {
+      if (has[i] === 1 || (ground[i] !== Ground.River && ground[i] !== Ground.Swamp)) continue;
+      const x = i % w;
+      const y = (i - x) / w;
       let sum = 0;
-      let n = 0;
-      for (let ny = Math.max(0, y - 1); ny <= Math.min(h - 1, y + 1); ny++)
+      let count = 0;
+      for (let ny = Math.max(0, y - 1); ny <= Math.min(h - 1, y + 1); ny++) {
         for (let nx = Math.max(0, x - 1); nx <= Math.min(w - 1, x + 1); nx++) {
           const j = ny * w + nx;
           if (has[j] !== 1) continue;
-          sum +=
-            terrain[j] === Terrain.Water ? (out[j] as number) : Math.min(SILL_TOP, (sills[j] as number) / QC);
-          n++;
+          sum += ground[j] === Ground.Open ? cubits(own[j] as number) : (beside[j] as number);
+          count++;
         }
-      if (n === 0) continue;
-      out[i] = sum / n;
+      }
+      if (count === 0) continue;
+      beside[i] = sum / count;
       reached.push(i);
     }
     for (const i of reached) has[i] = 1;
   }
-  banks.set(map, { rev: map.rev, sills: out });
-  return out;
-}
-
-/** Open ground: the river, dikes and canals have lines of their own. */
-export function isOpen(map: MapState, i: number): boolean {
-  const feature = map.feature[i];
-  return map.terrain[i] !== Terrain.Water && feature !== Feature.Dike && feature !== Feature.Canal;
+  const near = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (ground[i] !== Ground.Swamp) continue;
+    const x = i % w;
+    const y = (i - x) / w;
+    for (let ny = Math.max(0, y - 1); ny <= Math.min(h - 1, y + 1); ny++) {
+      for (let nx = Math.max(0, x - 1); nx <= Math.min(w - 1, x + 1); nx++) {
+        const j = ny * w + nx;
+        if (ground[j] !== Ground.Open && ground[j] !== Ground.River) continue;
+        swamp[j] = (swamp[j] as number) + cubits(own[i] as number);
+        near[j] = (near[j] as number) + 1;
+      }
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    if (ground[i] === Ground.Swamp) swamp[i] = cubits(own[i] as number);
+    else if (near[i] !== 0) swamp[i] = (swamp[i] as number) / (near[i] as number);
+  }
+  const sills = { beside, swamp };
+  known.set(map, { rev: map.rev, sills });
+  return sills;
 }
 
 /** The smooth floor over which the water spreads: four half-precision numbers a tile. */
 export class Floor {
-  /** Sill times share, share (for open ground and, faintly, for the river); the same for canals. In cubits. */
+  /**
+   * In cubits. Sill times share, and share: of open ground, and faintly of the ground beside the river and the swamps. Then
+   * the same of canals, and faintly of the swamps themselves.
+   */
   readonly data: Uint16Array;
+  /** Two sills a tile: the one of its ground, and the one of the swamp here or beside it. */
   private readonly shown: Float32Array;
   private readonly wanted: Float32Array;
   private readonly kind: Uint8Array;
@@ -189,8 +236,8 @@ export class Floor {
   constructor(map: MapState) {
     const n = map.w * map.h;
     this.data = new Uint16Array(n * 4);
-    this.shown = new Float32Array(n);
-    this.wanted = new Float32Array(n);
+    this.shown = new Float32Array(n * 2);
+    this.wanted = new Float32Array(n * 2);
     this.kind = new Uint8Array(n).fill(255);
   }
 
@@ -211,29 +258,33 @@ export class Floor {
       const near = Math.abs(left) < 0.05 || share >= 1;
       this.shown[i] = near ? (this.wanted[i] as number) : (this.shown[i] as number) + left * share;
       if (!near) this.moving = true;
-      this.write(i);
+      this.write(i >> 1);
     }
     return true;
   }
 
   /** Reads the sills of the map as it is now. Returns whether any tile changed. */
   private read(map: MapState, atOnce: boolean): boolean {
-    const sills = floodSills(map);
-    const under = bankSills(map);
+    const own = floodSills(map);
+    const { beside, swamp } = sillsBeside(map);
     let changed = false;
-    for (let i = 0; i < sills.length; i++) {
-      const water = map.terrain[i] === Terrain.Water;
-      const feature = map.feature[i];
+    for (let i = 0; i < own.length; i++) {
       // Dikes and canals are drawn by their own lines; the floor runs on beneath them from both sides.
-      const kind = water ? 2 : feature === Feature.Dike ? 3 : feature === Feature.Canal ? 1 : 0;
-      const sill = water ? (under[i] as number) : Math.min(SILL_TOP, (sills[i] as number) / QC);
+      const kind = groundOf(map, i);
+      const from = kind === Ground.River || kind === Ground.Swamp;
+      const sill = from ? (beside[i] as number) : cubits(own[i] as number);
+      const wet = swamp[i] as number;
       const before = this.kind[i];
-      if (kind === before && sill === this.wanted[i]) continue;
+      const o = i * 2;
+      if (kind === before && sill === this.wanted[o] && wet === this.wanted[o + 1]) continue;
       changed = true;
       this.kind[i] = kind;
-      this.wanted[i] = sill;
-      if (atOnce || kind !== before) this.shown[i] = sill;
-      else this.moving = true;
+      this.wanted[o] = sill;
+      this.wanted[o + 1] = wet;
+      if (atOnce || kind !== before) {
+        this.shown[o] = sill;
+        this.shown[o + 1] = wet;
+      } else this.moving = true;
       this.write(i);
     }
     return changed;
@@ -241,13 +292,16 @@ export class Floor {
 
   private write(i: number): void {
     const kind = this.kind[i];
-    const sill = this.shown[i] as number;
-    const open = kind === 0 ? 1 : kind === 2 && sill > 0 ? UNDER_RIVER : 0;
-    const canal = kind === 1 ? 1 : 0;
+    const sill = this.shown[i * 2] as number;
+    const wet = this.shown[i * 2 + 1] as number;
+    const from = (kind === Ground.River || kind === Ground.Swamp) && sill > 0;
+    const open = kind === Ground.Open ? 1 : from ? FROM_BESIDE : 0;
+    const canal = kind === Ground.Canal ? 1 : 0;
+    const swamp = wet > 0 ? OF_SWAMP : 0;
     const o = i * 4;
     this.data[o] = toHalf(sill * open);
     this.data[o + 1] = toHalf(open);
-    this.data[o + 2] = toHalf(sill * canal);
-    this.data[o + 3] = toHalf(canal);
+    this.data[o + 2] = toHalf(sill * canal + wet * swamp);
+    this.data[o + 3] = toHalf(canal + swamp);
   }
 }

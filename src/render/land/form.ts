@@ -9,7 +9,7 @@ import { Feature, type MapState, Terrain } from '../../core/types';
 import { borderDistance, cliffAt, dryBeds, roundedLeast } from './desert';
 import { clamp, noiseField, packHalves, spread, step } from './numbers';
 import { layBed } from './river';
-import { cutMouths, SWAMP_FLOOR, SWAMP_REACH, swampField, withoutSwamps } from './swamp';
+import { cutMouths, SWAMP_REACH, sunkBed, swampField, withoutSwamps } from './swamp';
 
 /** Samples a tile. The fields are smooth, and the chip reads between the samples. */
 export const FORM_SCALE = 4;
@@ -338,10 +338,7 @@ export function formOf(map: MapState): Form {
     stone[o] = byte(lime[i] as number);
     stone[o + 1] = byte(granite[i] as number);
     height[i] = (height[i] as number) + swell * 0.5;
-    // The bed of an arm or a swamp is cut into the land as its outline runs, and not in squares.
-    const cut = step(-0.5, 0.35, swamp[i] as number);
-    if (cut > 0)
-      height[i] = (height[i] as number) * (1 - cut) + Math.min(SWAMP_FLOOR, height[i] as number) * cut;
+    if ((swamp[i] as number) > -0.12) height[i] = sunkBed(height[i] as number, swamp[i] as number);
     const out = edge[i] as number;
     if (out < -5) continue;
     const thick = 0.5 + 0.5 * (rough.thick[i] as number);
@@ -382,7 +379,7 @@ export function formOf(map: MapState): Form {
   const out = shoreDistance(river, W, H);
   const ashore = out.slice();
   const { gentle, flat } = layBed(map, river, out, s);
-  cutMouths(swamp, ashore, out, height);
+  cutMouths(swamp, ashore, out);
   const relief = new Float32Array(n * 4);
   for (let y = 0, i = 0; y < H; y++) {
     for (let x = 0; x < W; x++, i++) {

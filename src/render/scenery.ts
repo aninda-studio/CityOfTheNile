@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // What grows and stands on the land beside the player's buildings, and which photograph shows it: the trees
-// of the map, each of a kind that grows on such ground; standing plants, few of them; and the town's fabric
-// (src/life/fabric.ts). Which kind grows where, and since when: docs/research/visual/land-plants.md, "The plants".
+// of the map, each of a kind that grows on such ground; standing plants, few of them on dry land and closed beds of them
+// in the swamps (reedbeds.ts); and the town's fabric (src/life/fabric.ts). Which kind grows where, and since when:
+// docs/research/visual/land-plants.md, "The plants".
 //
 // A tree's kind follows from the land as it was made and from a fixed scatter of the tiles alone. So it is the
 // same tree every time the town is opened, and nothing that is built beside it makes another of it.
@@ -30,6 +31,7 @@ import {
   type PictureList,
   pictureName,
 } from './pictures';
+import { reedbedsOf } from './reedbeds';
 
 /** Where the foot of a tree or plant stands in its photograph: in the middle of the tile, a little above its south edge. */
 export const FOOT_X = TRUNK.x;
@@ -55,6 +57,8 @@ export interface Scenery {
   rise: number;
   /** A number of its own from 0 to 1, for whatever sets it apart from its like. */
   own: number;
+  /** Only for the plants of the swamps: how long the water stays there (`staysWet` in land/swamp.ts). */
+  stays?: number;
 }
 
 // ---------------------------------------------------------------- the land that plants tell apart
@@ -143,7 +147,6 @@ const Throw = {
   own: 38,
   plant: 39,
   group: 40,
-  stand: 41,
 } as const;
 
 /** The kind of the tree on a tile, in one of the eight ages; the name of its drawing. */
@@ -254,21 +257,11 @@ export function looksOf(list: PictureList, name: string): number {
 
 // ---------------------------------------------------------------- standing plants
 
-/** The nature of a tile for a plant. */
-type Bed = 'reeds' | 'papyrus' | 'pool' | 'bank' | 'ditch' | 'fallow' | 'seam' | 'sand' | 'rock';
+/** The nature of a tile for a plant that stands on dry land. */
+type Bed = 'bank' | 'ditch' | 'fallow' | 'seam' | 'sand' | 'rock';
 
 /** The share of the tiles of each sort on which a plant stands. Where they grow is the sheet's; how thickly is [guess]. */
 const PLANTS: Readonly<Record<Bed, readonly (readonly [name: string, share: number, wild?: boolean])[]>> = {
-  // A marsh is made of closed stands with open water between them: reeds along its edges, papyrus farther in.
-  reeds: [
-    ['plant-reed', 0.66],
-    ['plant-papyrus', 0.2],
-  ],
-  papyrus: [
-    ['plant-papyrus', 0.74],
-    ['plant-reed', 0.12],
-  ],
-  pool: [['plant-lotus', 0.4]],
   // Never papyrus on the open bank of the running river, and no lotus in it.
   bank: [
     ['plant-grass', 0.13],
@@ -304,23 +297,8 @@ const LIVING_EDGE: readonly number[] = [1, 1, 1, 0.7, 0.7, 0.45, 0.45, 0.45];
 /** Beside houses and roads feet and goats leave this much. */
 const TRODDEN = 0.35;
 
-/** So many tiles across the plants of a marsh are of one sort, and so much of it is open water. */
-const STAND = 3;
-const OPEN = 0.24;
-
-/** Which stand of the marsh a tile belongs to. The borders between stands are shifted from row to row, so that they never run straight. */
-function standAt(map: MapState, x: number, y: number): Bed {
-  const east = Math.floor((x + 2 * scatter(0, y, Throw.stand)) / STAND);
-  const south = Math.floor((y + 2 * scatter(x, 0, Throw.stand)) / STAND);
-  const roll = scatter(east, south, Throw.stand);
-  if (roll < OPEN) return 'pool';
-  const edge = beside(map, x, y, (i) => map.terrain[i] !== Terrain.Marsh);
-  return roll < (edge ? 0.45 : 0.85) ? 'papyrus' : 'reeds';
-}
-
 function bedAt(map: MapState, x: number, y: number): Bed {
   const here = map.terrain[y * map.w + x];
-  if (here === Terrain.Marsh) return standAt(map, x, y);
   if (here === Terrain.Rock) return 'rock';
   if (here === Terrain.Sand)
     return within(map, x, y, SEAM, Terrain.Soil) || within(map, x, y, SEAM, Terrain.Marsh) ? 'seam' : 'sand';
@@ -351,11 +329,11 @@ function growPlants(list: PictureList, map: MapState, age: number, taken: Uint8A
   for (let y = 0; y < map.h; y++) {
     for (let x = 0; x < map.w; x++) {
       const i = y * map.w + x;
-      if (map.terrain[i] === Terrain.Water || taken[i] === 1) continue;
-      if (map.bld[i] !== 0 || map.feature[i] !== Feature.None || map.plan[i] !== 0) continue;
+      if (map.terrain[i] === Terrain.Water || map.terrain[i] === Terrain.Marsh || !isFree(map, taken, i))
+        continue;
       const roll = scatter(x, y, Throw.plant);
-      // Outside the marsh most tiles are bare: no need to look round them.
-      if (roll >= 0.3 && map.terrain[i] !== Terrain.Marsh) continue;
+      // Most tiles are bare: no need to look round them.
+      if (roll >= 0.3) continue;
       const name = plantOn(bedAt(map, x, y), roll, green, () =>
         beside(map, x, y, (j) => map.bld[j] !== 0 || map.feature[j] === Feature.Road || taken[j] === 1),
       );
@@ -364,6 +342,43 @@ function growPlants(list: PictureList, map: MapState, age: number, taken: Uint8A
       plant.dx *= 1.5;
       out.push(plant);
     }
+  }
+}
+
+/** Whether nobody has built, dug or planned anything on a tile. */
+const isFree = (map: MapState, taken: Uint8Array, i: number): boolean =>
+  taken[i] === 0 && map.bld[i] === 0 && map.feature[i] === Feature.None && map.plan[i] === 0;
+
+/** The foot of a clump of reeds lies so far south of its middle in the photograph, in tiles. */
+const CLUMP = 0.22;
+/** So far from the middle of a clump, in tiles, there has to be room for it. */
+const ROOM = 0.35;
+
+/** The plants of the swamps, less those in whose place somebody has built or dug. */
+function growReeds(list: PictureList, map: MapState, taken: Uint8Array, out: Scenery[]): void {
+  const free = (x: number, y: number): boolean =>
+    x < 0 || y < 0 || x >= map.w || y >= map.h || isFree(map, taken, Math.floor(y) * map.w + Math.floor(x));
+  for (const r of reedbedsOf(map)) {
+    if (!free(r.x - ROOM, r.y - ROOM) || !free(r.x + ROOM, r.y - ROOM)) continue;
+    if (!free(r.x - ROOM, r.y + ROOM) || !free(r.x + ROOM, r.y + ROOM)) continue;
+    const files = lookNumbered(list, r.name, r.look);
+    if (!files) continue;
+    const [x, y] = [Math.floor(r.x), Math.floor(r.y)];
+    out.push({
+      kind: 'plant',
+      name: r.name,
+      files,
+      x,
+      y,
+      w: 1,
+      h: 1,
+      dx: r.x - x - FOOT_X,
+      dy: r.y + CLUMP * r.size - y - FOOT_Y,
+      size: r.size,
+      rise: riseOf(files),
+      own: r.own,
+      stays: r.stays,
+    });
   }
 }
 
@@ -495,6 +510,7 @@ export function growScenery(
     for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) taken[y * map.w + x] = 1;
   growTrees(list, map, age, out);
   putPieces(list, pieces, out);
+  growReeds(list, map, taken, out);
   growPlants(list, map, age, taken, out);
   return out;
 }

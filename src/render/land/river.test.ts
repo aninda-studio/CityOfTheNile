@@ -10,7 +10,7 @@ import { newGame } from '../../core/sim';
 import { type MapState, Terrain } from '../../core/types';
 import { WaterEdge } from './edge';
 import { theForm } from './form';
-import { bankSills, Floor, isOpen, RiverGauge, shownLevel } from './tide';
+import { Floor, FROM_BESIDE, Ground, groundOf, OF_SWAMP, RiverGauge, shownLevel, sillsBeside } from './tide';
 
 const VALLEYS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'free-small', 'free-medium', 'free-large'];
 const mapOf = (id: string): MapState => newGame(CONTENT, id, 'standard').state.map;
@@ -165,38 +165,76 @@ describe('the floor under the river', () => {
     return e === 0 ? (v & 0x3ff) * 2 ** -24 : (1 + (v & 0x3ff) / 1024) * 2 ** (e - 15);
   };
 
+  /** The sills in cubits of the tiles round a tile that stand on ground of some sort, its own with them. */
+  const round = (map: MapState, i: number, sort: number): number[] => {
+    const [x, y] = [i % map.w, Math.floor(i / map.w)];
+    const list: number[] = [];
+    for (let ny = Math.max(0, y - 1); ny <= Math.min(map.h - 1, y + 1); ny++)
+      for (let nx = Math.max(0, x - 1); nx <= Math.min(map.w - 1, x + 1); nx++) {
+        const j = ny * map.w + nx;
+        if (groundOf(map, j) === sort) list.push(Math.min(24, (floodSills(map)[j] as number) / QC));
+      }
+    return list;
+  };
+
   it('slopes down from its own bank, and gives way to open ground wherever some is near', () => {
     const map = mapOf('m5');
-    const sills = floodSills(map);
-    const under = bankSills(map);
+    const { beside } = sillsBeside(map);
     const floor = new Floor(map);
     floor.follow(map, 0, true);
     let banked = 0;
-    for (let i = 0; i < under.length; i++) {
-      const [x, y] = [i % map.w, Math.floor(i / map.w)];
+    for (let i = 0; i < beside.length; i++) {
       const [sum, share] = [size(floor.data[i * 4] as number), size(floor.data[i * 4 + 1] as number)];
-      if (map.terrain[i] !== Terrain.Water) {
-        expect(under[i]).toBe(0);
-        expect(share).toBe(isOpen(map, i) ? 1 : 0);
+      const ground = groundOf(map, i);
+      if (ground !== Ground.River && ground !== Ground.Swamp) {
+        expect(beside[i]).toBe(0);
+        expect(share).toBe(ground === Ground.Open ? 1 : 0);
         continue;
       }
       // Faint enough to count for nothing beside land, and strong enough for the shader, which asks for a hundredth.
+      expect(share).toBe(FROM_BESIDE);
       expect(share).toBeGreaterThan(0.02);
       expect(share).toBeLessThan(0.05);
-      expect(sum / share).toBeCloseTo(under[i] as number, 1);
-      const round: number[] = [];
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          const j = (y + dy) * map.w + x + dx;
-          if (x + dx < 0 || x + dx >= map.w || y + dy < 0 || y + dy >= map.h || !isOpen(map, j)) continue;
-          round.push((sills[j] as number) / QC);
-        }
-      if (round.length === 0) continue;
+      expect(sum / share).toBeCloseTo(beside[i] as number, 1);
+      const open = round(map, i, Ground.Open);
+      if (open.length === 0) continue;
       banked++;
-      expect(under[i]).toBeGreaterThanOrEqual(Math.min(...round) - 0.01);
-      expect(under[i]).toBeLessThanOrEqual(Math.max(...round) + 0.01);
+      expect(beside[i]).toBeGreaterThanOrEqual(Math.min(...open) - 0.01);
+      expect(beside[i]).toBeLessThanOrEqual(Math.max(...open) + 0.01);
     }
-    expect(banked).toBeGreaterThan(150);
+    expect(banked).toBeGreaterThan(300);
+  });
+
+  it('knows the bed of a swamp in its tiles and all round them, and nowhere else', () => {
+    const map = mapOf('m5');
+    const { swamp } = sillsBeside(map);
+    const floor = new Floor(map);
+    floor.follow(map, 0, true);
+    let swamps = 0;
+    for (let i = 0; i < swamp.length; i++) {
+      const [sum, share] = [size(floor.data[i * 4 + 2] as number), size(floor.data[i * 4 + 3] as number)];
+      const ground = groundOf(map, i);
+      if (ground === Ground.Canal) {
+        expect(share).toBe(1);
+        continue;
+      }
+      const wet = round(map, i, Ground.Swamp);
+      if (wet.length === 0 || ground === Ground.Dike) {
+        expect(swamp[i]).toBe(0);
+        expect(share).toBe(0);
+        continue;
+      }
+      // So little that the shader, which asks for a fiftieth, does not take it for a canal.
+      expect(share).toBe(OF_SWAMP);
+      expect(share).toBeLessThan(0.02);
+      expect(sum / share).toBeCloseTo(swamp[i] as number, 1);
+      expect(swamp[i]).toBeGreaterThanOrEqual(Math.min(...wet) - 0.01);
+      expect(swamp[i]).toBeLessThanOrEqual(Math.max(...wet) + 0.01);
+      if (ground !== Ground.Swamp) continue;
+      swamps++;
+      expect(swamp[i]).toBeCloseTo(Math.min(24, (floodSills(map)[i] as number) / QC), 5);
+    }
+    expect(swamps).toBeGreaterThan(200);
   });
 });
 

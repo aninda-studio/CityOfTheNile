@@ -15,12 +15,14 @@ import { WATER_FRAGMENT } from '../../../src/render/land/water-glsl';
 import { inTown } from './in-town';
 import { openTown } from './towns';
 
-const EDGE = readFileSync(new URL('../../../src/render/land/edge.ts', import.meta.url), 'utf8');
+const EDGE = ['edge.ts', 'cloud.ts']
+  .map((name) => readFileSync(new URL(`../../../src/render/land/${name}`, import.meta.url), 'utf8'))
+  .join('');
 
-/** What a line of the shader says, and the same in edge.ts. */
+/** What a line of the shader says, and the same in edge.ts, or in cloud.ts from which it reads the unevenness. */
 const SAME: readonly (readonly [chip: string, here: string])[] = [
-  ['texture(uCloud, p * .0730 + .31)', 'MIDDLING = { often: 0.073, shift: 0.31 }'],
-  ['texture(uCloud, p * .3230 + .67)', 'SMALL = { often: 0.323, shift: 0.67 }'],
+  ['texture(uCloud, p * .0730 + .31)', 'MIDDLING: Reading = { often: 0.073, shift: 0.31 }'],
+  ['texture(uCloud, p * .3230 + .67)', 'SMALL: Reading = { often: 0.323, shift: 0.67 }'],
   ['(middling.r - .5) * .42 + (small.a - .5) * .16', '(mid - 0.5) * 0.42 + (small - 0.5) * 0.16'],
   ['scallop * (1. - .86 * clamp(-form.r, 0., 1.))', 'scallop * (1 - 0.86 * this.smooth(this.flat, x, y))'],
   ['p + (mid.ar - .5) * .7', 'x + (other - 0.5) * 0.7'],
@@ -33,6 +35,12 @@ const SAME: readonly (readonly [chip: string, here: string])[] = [
   ['2.5 - (shore - .32) * 1.5', 'level - 2.5 + (shore - 0.32) * 1.5'],
   ['(mid.r - .5) * .9 + (small.r - .5) * .45', '(mid - 0.5) * 0.9 + (small - 0.5) * 0.45'],
   ['uneven * (1. - smoothstep(-.2, .1, shore))', 'uneven * (1 - step(-0.2, 0.1, shore))'],
+  // The bed of a swamp has a floor of its own, along the line that is painted round it.
+  ['if (floor_.a > .003)', 'if (wet <= 0.003) return sill;'],
+  ['p + (mid.ra - .5) * .9 + (small.ra - .5) * .35', 'x + (mid - 0.5) * 0.9 + (small - 0.5) * 0.35'],
+  ['p + (mid.ra - .5) * .9 + (small.ra - .5) * .35', 'y + (other - 0.5) * 0.9 + (fine - 0.5) * 0.35'],
+  ['smoothstep(-.35, .30, inside)', 'const t = step(-0.35, 0.3, this.inSwamp('],
+  ['mix(sill, floor_.b / floor_.a,', 'return sill * (1 - t) + (low / wet) * t;'],
 ];
 
 /** The middles of all tiles that are so. */
