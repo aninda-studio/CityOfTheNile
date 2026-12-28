@@ -66,6 +66,8 @@ function bird(name: string, told: Bird): Kind {
     swims: mps(swims),
     draws: 0.26,
     shy: [Math.min(7, go * 1.6), go, go * 0.6],
+    // The quail, which sits until it is nearly trodden on.
+    looksRound: go < 0.5 ? 0.25 : 0.6,
     flight: wings({
       speed: mps(fly),
       beats,

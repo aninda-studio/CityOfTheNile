@@ -100,6 +100,8 @@ export interface Kind {
   readonly shy: readonly [look: number, go: number, flee: number];
   /** Whether it never gets used to people, however many have gone by and done nothing. */
   readonly wary: boolean;
+  /** So often it looks round for whoever comes, in seconds: the nearer it lets one come, the more often. */
+  readonly looksRound: number;
   /** How much it frightens those who are shy: 1 as a man does, 0.5 only at half the distance, 0 nobody. */
   readonly scares: number;
   /** Length of the largest that mind it, in tiles: a bull does not run from a cat. Everybody minds a man. */
@@ -141,6 +143,7 @@ export function beast(told: Told): Kind {
     stirs: 1,
     shy: [0, 0, 0],
     wary: false,
+    looksRound: 0.6,
     scares: 0,
     awes: 99,
     flight: null,

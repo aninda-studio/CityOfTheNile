@@ -373,14 +373,18 @@ export const WILD: readonly Kind[] = [
     walker: 'dog',
     pace: mps(0.3),
     gaits: [{ act: 'walk', speed: mps(1) }],
+    ease: 0.12,
+    brake: mps(12),
     turn: 5,
     leans: 0,
     length: m(0.19),
     breadth: 0.025,
     wades: 0.01,
     swims: 0,
-    // It lets one come within a metre, and then it rolls up.
+    // It lets one come within a metre, and then it rolls up; to that nobody can use it.
     shy: [m(1.2), 0, 0],
+    wary: true,
+    looksRound: 0.25,
     size: [0.33, 0.39],
   }),
   game({

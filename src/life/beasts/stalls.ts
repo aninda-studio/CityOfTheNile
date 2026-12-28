@@ -409,12 +409,18 @@ export abstract class AtHome extends Company {
 
   /** Does one of these things where it is. Without anything under its mouth it does not chew the air, nor drink it. */
   protected *atEase(me: Being, act: string, seconds: number, bed: Spot & Partial<Bed>): Row {
-    if (LIES.has(act)) yield stay(act, seconds, act === 'chew' ? 'chew' : 'rest', { face: me.heading });
+    if (LIES.has(act))
+      yield stay(act, seconds, act === 'chew' ? 'chew' : 'rest', { face: this.asItLies(me, bed) });
     else if (act === 'graze' && bed.food) yield stay('feed', seconds, 'eat', { face: bed.face });
     else if (act === 'drink' && this.drinks) yield stay('drink', seconds, 'drink', { face: bed.face });
     else if (act === 'graze' || act === 'drink' || act === 'stand')
       yield stay('stand', seconds, 'doze', { face: this.turned(me, bed) });
     else yield stay(act, seconds, act as Why, { face: this.turned(me, bed) });
+  }
+
+  /** Whoever lies goes on lying so. Whoever comes to lie down turns into its bed, unless there is room as it stands. */
+  private asItLies(me: Being, bed: Spot): number {
+    return LIES.has(me.actName) || this.onFloor(me, me.x, me.y, me.heading) ? me.heading : bed.face;
   }
 
   /** A little otherwise than before, where there is room; whoever is tied keeps to its place. */

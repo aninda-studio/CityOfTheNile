@@ -337,9 +337,11 @@ export class Flock extends Company {
     const same = (): boolean => this.moves === moves;
     // The tree may be the very one under which it has been feeding: then it flies up.
     const up = this.inTrees ? me.z === 0 : me.z > 0;
-    // Those who were put up just now all go round together, wherever each of them stood.
-    const round = this.town.seconds < this.movedAt + 2 ? this.round : null;
-    if (me.air || up || round || me.distanceTo(place.x, place.y) > habit.spread + 2) {
+    // Those who were put up just now all fly, however near their new ground is, and may go round together first.
+    const moved = this.town.seconds < this.movedAt + 2;
+    const flees = moved && this.fledAt === this.movedAt;
+    const round = moved ? this.round : null;
+    if (me.air || up || flees || round || me.distanceTo(place.x, place.y) > habit.spread + 2) {
       // They do not go up at one stroke, but one after another within a second, the quick ones first.
       if (!me.air) {
         const late = 0.75 * (1 - me.temper.lively) + me.dice.between(0, 0.15);

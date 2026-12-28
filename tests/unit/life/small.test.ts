@@ -14,7 +14,7 @@ import { type Shoal, WATERS } from '../../../src/life/beasts/waters';
 import type { Being } from '../../../src/life/being';
 import { Company, type CompanyKind } from '../../../src/life/company';
 import type { LifeView } from '../../../src/life/index';
-import { type Point, type Row, stay } from '../../../src/life/steps';
+import { go, type Point, type Row, stay } from '../../../src/life/steps';
 import { type InTown, inTown } from './in-town';
 import { watch } from './one-company';
 import type { TownName } from './towns';
@@ -276,7 +276,7 @@ describe('the hedgehog and the cobra', () => {
     }
   });
 
-  it('a hedgehog trots by night with its nose down, and rolls up when somebody stands over it', () => {
+  it('a hedgehog trots by night with its nose down', () => {
     const w = watch(sortFor('hedgehog'), 'm5', on(5, 1));
     w.at(12, 200);
     const one = w.beasts[0] as Being;
@@ -293,20 +293,30 @@ describe('the hedgehog and the cobra', () => {
     expect(acts).toContain('walk');
     expect(acts.has('sniff') || acts.has('eat')).toBe(true);
     expect(way).toBeGreaterThan(4);
-    // Whatever it was about, and wherever it was going.
+  });
+
+  it('and rolls up before somebody who walks up to it can tread on it, whatever it was about', () => {
     for (let k = 0; k < 6; k++) {
-      const over = (): void => {
-        w.man.x = one.x + near(one, 0);
-        w.man.y = one.y;
-      };
-      w.pass(1.2, over);
+      const w = watch(sortFor('hedgehog'), 'm5', on(5, 1 + k * 6));
+      w.at(22, 8 + k * 5);
+      const one = w.beasts[0] as Being;
+      expect(one.holed).toBe(false);
+      const { man } = w;
+      man.x = one.x + 1.2 * Math.cos(k);
+      man.y = one.y + 1.2 * Math.sin(k);
+      let nearest = 9;
+      for (let s = 0; s < 60 && one.actName !== 'curl'; s++) {
+        // To where it is now: it trots on as long as it has not noticed him.
+        const to = go({ x: one.x, y: one.y }, 'stroll', { near: 0.05 });
+        w.life.town.interrupt(man, [to][Symbol.iterator]() as unknown as Row);
+        w.pass(0.25);
+        nearest = Math.min(nearest, one.distanceTo(man.x, man.y));
+      }
       expect(one.actName).toBe('curl');
+      expect(nearest).toBeGreaterThan(0.06);
       const at = { x: one.x, y: one.y };
       w.pass(4);
       expect(one.distanceTo(at.x, at.y)).toBeLessThan(0.05);
-      w.man.x = 1;
-      w.man.y = 1;
-      w.pass(25 + k);
     }
   });
 

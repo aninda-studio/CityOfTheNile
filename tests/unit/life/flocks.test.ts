@@ -96,34 +96,37 @@ describe('a flock that somebody comes near', () => {
 describe('the falcon', () => {
   const falcons = SKY.find((sort) => sort.name === 'falcons-air') as CompanyKind;
 
-  it('puts up what is small enough to be taken when it falls among them, and leaves the storks in peace', () => {
-    const t = openTown('m8');
-    t.state.day += 270 - (t.state.day % 365);
-    const life = lifeOf(
-      [falcons, flocks('lark'), flocks('stork')].map((sort) => ({ ...sort, sites: () => [1] })),
-      10,
-    );
-    const pass = (seconds: number): void => {
-      for (let s = 0; s < seconds; s += 1 / 30) {
-        for (const c of life.town.companies) c.clock.hour = 10;
-        life.update(t.state, t.ctx, wholeMap(t.state), 1 / 30);
+  it.each([1, 2, 3, 4, 5, 6])(
+    'puts up what is small enough to be taken when it falls among them, and leaves the storks in peace: %i',
+    (site) => {
+      const t = openTown('m8');
+      t.state.day += 270 - (t.state.day % 365);
+      const life = lifeOf(
+        [falcons, flocks('lark'), flocks('stork')].map((sort) => ({ ...sort, sites: () => [site] })),
+        10,
+      );
+      const pass = (seconds: number): void => {
+        for (let s = 0; s < seconds; s += 1 / 30) {
+          for (const c of life.town.companies) c.clock.hour = 10;
+          life.update(t.state, t.ctx, wholeMap(t.state), 1 / 30);
+        }
+      };
+      life.update(t.state, t.ctx, wholeMap(t.state), 0);
+      const of = (kind: string): Being[] => life.town.beings.filter((me) => me.kind.name === kind);
+      pass(40);
+      for (let k = 0; k < 20 && [...of('lark'), ...of('stork')].some((me) => me.air); k++) pass(4);
+      const [falcon] = of('falcon');
+      for (const kind of ['lark', 'stork']) {
+        const all = of(kind);
+        expect([kind, all.length]).not.toEqual([kind, 0]);
+        expect(all.some((me) => me.air)).toBe(false);
+        const { x, y } = all[0];
+        life.town.fallsOn(falcon, x, y);
+        pass(1.6);
+        expect([kind, all.some((me) => me.air)]).toEqual([kind, kind === 'lark']);
       }
-    };
-    life.update(t.state, t.ctx, wholeMap(t.state), 0);
-    const of = (kind: string): Being[] => life.town.beings.filter((me) => me.kind.name === kind);
-    pass(40);
-    for (let k = 0; k < 20 && [...of('lark'), ...of('stork')].some((me) => me.air); k++) pass(4);
-    const [falcon] = of('falcon');
-    for (const kind of ['lark', 'stork']) {
-      const all = of(kind);
-      expect([kind, all.length]).not.toEqual([kind, 0]);
-      expect(all.some((me) => me.air)).toBe(false);
-      const { x, y } = all[0];
-      life.town.fallsOn(falcon, x, y);
-      pass(1.6);
-      expect([kind, all.some((me) => me.air)]).toEqual([kind, kind === 'lark']);
-    }
-  });
+    },
+  );
 
   it('falls now and then of its own accord, on the fields', () => {
     const w = watch(falcons, 'm8', JANUARY, 9);

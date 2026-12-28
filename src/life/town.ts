@@ -732,7 +732,7 @@ export class Town implements Ground {
     if (me.clock !== me.company.clock)
       me.clock.advance(dt * me.company.haste(me.clock), goes(me) ? 1 : 0, me.company.goesOn);
     me.sinceLook += dt;
-    if (me.sinceLook > 0.6) this.feel(me, seen);
+    if (me.sinceLook > me.kind.looksRound) this.feel(me, seen);
     const step = me.step;
     if (!step) return;
     me.stepTime += dt;

@@ -46,7 +46,8 @@ function yardOf(y: InTown, b: Being): Yard | null {
 }
 
 /** It has come to its place and turned as it wants to stand there. */
-const settled = (b: Being): boolean => b.step?.do === 'stay' && !b.hidden && b.door !== null && b.speed === 0;
+const settled = (b: Being): boolean =>
+  b.step?.do === 'stay' && !b.hidden && b.door !== null && b.speed === 0 && Math.abs(b.turning) < 0.05;
 
 describe('which beasts are kept in which age', () => {
   const sheet = readFileSync(new URL('../../../docs/research/life/animals-kept.md', import.meta.url), 'utf8');
@@ -142,27 +143,31 @@ describe('beasts tied at home and shut in pens', () => {
   });
 
   it.each(['m1', 'm5', 'm8'] as const)('%s: stand and lie on open floor, and never under a roof', (name) => {
-    const y = inTown(name, AT_HOME_SORTS, { day: MARCH });
     const off = new Set<Being>();
-    let seen = 0;
-    y.pass(120, () => {
-      for (const b of y.town.beings) {
-        const yard = yardOf(y, b);
-        if (!yard || !settled(b)) continue;
-        seen++;
-        // From the shoulders to the tail; the neck of whoever stands at a trough may reach over its rim.
-        const [c, s] = [Math.cos(b.heading), Math.sin(b.heading)];
-        const reaches =
-          b.company.sort.name === 'posts' || (b.step?.do === 'stay' && ['eat', 'drink'].includes(b.step.why));
-        for (const at of reaches ? [-0.1, -0.35] : [0.1, -0.1, -0.35]) {
-          const [x, z] = [b.x + c * at * b.length - yard.x, b.y + s * at * b.length - yard.y];
-          if (!yard.floor.open(x, z)) off.add(b);
+    let [seen, all] = [0, 0];
+    for (const seed of [undefined, 2, 4]) {
+      const y = inTown(name, AT_HOME_SORTS, { day: MARCH, ...(seed ? { seed } : {}) });
+      y.pass(80, () => {
+        for (const b of y.town.beings) {
+          const yard = yardOf(y, b);
+          if (!yard || !settled(b)) continue;
+          seen++;
+          // From the shoulders to the tail; the neck of whoever stands at a trough may reach over its rim.
+          const [c, s] = [Math.cos(b.heading), Math.sin(b.heading)];
+          const reaches =
+            b.company.sort.name === 'posts' ||
+            (b.step?.do === 'stay' && ['eat', 'drink'].includes(b.step.why));
+          for (const at of reaches ? [-0.1, -0.35] : [0.1, -0.1, -0.35]) {
+            const [x, z] = [b.x + c * at * b.length - yard.x, b.y + s * at * b.length - yard.y];
+            if (!yard.floor.open(x, z)) off.add(b);
+          }
         }
-      }
-    });
-    expect(seen).toBeGreaterThan(name === 'm1' ? 10_000 : 60_000);
-    // One in fifty has stopped a hand's breadth before its place.
-    expect(off.size).toBeLessThanOrEqual(y.town.beings.length / 50);
+      });
+      all += y.town.beings.length;
+    }
+    expect(seen).toBeGreaterThan(name === 'm1' ? 20_000 : 150_000);
+    // One in fifty has been pushed aside, or still has its head over the trough at which it has drunk.
+    expect(off.size).toBeLessThanOrEqual(all / 50);
   });
 
   it('have places of their own: the same house next door does not show the same beast at the same spot', () => {
