@@ -246,36 +246,75 @@ describe('who calls of its own accord', () => {
 });
 
 describe('the whole of it', () => {
-  it('is quiet and never a loop: a few occasions a minute, with silence between them of every length', () => {
-    /** Every silence as a share of the middle one of its place, all places together: few of each would prove little. */
+  /** Five minutes at each zoom, on three days in a row; of the closest look, which hears few, one day is enough. */
+  const LISTENS = [
+    [0.6, 0],
+    [1, 0],
+    [2.2, 0],
+    [0.6, 1],
+    [1, 1],
+    [0.6, 2],
+    [1, 2],
+  ] as const;
+  const TOWNS = [
+    ['m1', 195],
+    ['m5', 295],
+    ['m8', 200],
+  ] as const;
+
+  const done = new Map<string, { w: Listening; heard: Heard[]; zoom: number; told: string }[]>();
+  /** What was heard in one town, listened to once for all who ask. */
+  function heardIn(name: 'm1' | 'm5' | 'm8', day: number) {
+    let all = done.get(name);
+    if (!all) {
+      all = LISTENS.map(([zoom, later]) => {
+        const w = listenTo(name, null, { zoom, day: day + later });
+        const told = `${name} at ${zoom} on day ${day + later}`;
+        return { w, heard: seenOf(w.listen(300)), zoom, told };
+      });
+      done.set(name, all);
+    }
+    return all;
+  }
+
+  it.each(TOWNS)('is quiet: a few occasions a minute, of more than one kind (%s)', (name, day) => {
+    for (const { w, heard, zoom, told } of heardIn(name, day)) {
+      const times = occasions(heard);
+      expect((times.length * 60) / 300, told).toBeLessThan(9);
+      expect((heard.length * 60) / 300, told).toBeLessThan(15);
+      // Most of the time nobody speaks.
+      const long = heard.reduce((sum, h) => sum + CALLS[h.voice][h.nth][1] / h.pitch, 0);
+      expect(long / 300, told).toBeLessThan(0.4);
+      if (times.length < 6 || zoom > 2) continue;
+      // Nor is it one kind alone. Six occasions could be three kinds by chance: with so few one listens on.
+      const kinds = new Set(heard.map((h) => h.voice));
+      if (times.length < 12) for (const { voice } of seenOf(w.listen(300))) kinds.add(voice);
+      expect(kinds.size, told).toBeGreaterThan(3);
+    }
+  });
+
+  it('is never a loop: there is silence of every length between them', () => {
+    /**
+     * Every silence as a share of the middle one of its place, all places together. Of a single day there are about a
+     * hundred and fifty, and their shares swing by a third from one day to the next: too few to prove anything.
+     */
     const silences: number[] = [];
-    for (const name of ['m1', 'm5', 'm8'] as const)
-      for (const zoom of [0.6, 1, 2.2]) {
-        const w = listenTo(name, null, { zoom });
-        const heard = seenOf(w.listen(300));
+    for (const [name, day] of TOWNS)
+      for (const { heard } of heardIn(name, day)) {
         const times = occasions(heard);
-        const told = `${name} at ${zoom}`;
-        expect((times.length * 60) / 300, told).toBeLessThan(9);
-        expect((heard.length * 60) / 300, told).toBeLessThan(15);
-        // Most of the time nobody speaks.
-        const long = heard.reduce((sum, h) => sum + CALLS[h.voice][h.nth][1] / h.pitch, 0);
-        expect(long / 300, told).toBeLessThan(0.4);
         if (times.length < 6) continue;
         const gaps = times.slice(1).map((of, k) => of[0].at - times[k][0].at);
         const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
         silences.push(...gaps.map((gap) => gap / mean));
-        // Nor is it one kind alone. Six occasions could be three kinds by chance: with so few one listens on.
-        if (zoom > 2) continue;
-        if (times.length < 12) heard.push(...seenOf(w.listen(300)));
-        expect(new Set(heard.map((h) => h.voice)).size, told).toBeGreaterThan(3);
       }
-    expect(silences.length).toBeGreaterThan(80);
+    expect(silences.length).toBeGreaterThan(300);
     const spread = Math.sqrt(silences.reduce((sum, gap) => sum + (gap - 1) ** 2, 0) / silences.length);
     expect(spread).toBeGreaterThan(0.5);
     const share = (such: (gap: number) => boolean) => silences.filter(such).length / silences.length;
     expect(share((gap) => gap < 0.5)).toBeGreaterThan(0.15);
     expect(share((gap) => gap > 1.5)).toBeGreaterThan(0.12);
-  });
+    // Alone it has to listen to all three towns itself.
+  }, 300_000);
 
   it('is not more when the player lets the town run faster', () => {
     const count = (pace: number): number =>

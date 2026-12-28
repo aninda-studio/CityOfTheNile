@@ -189,10 +189,10 @@ const LOOK = 0.25;
 /** However many are in view, one comes to call of its own accord no sooner than after so many seconds, on average. */
 const LEAST = 2;
 /**
- * The quiet after such a voice, in seconds: at least, and at most so many more, mostly few. One time in ten nobody
- * takes up for the better part of a minute.
+ * The quiet after such a voice, in seconds: at least, and at most so many more, mostly few, so that several often come
+ * close together. One time in seven nobody takes up for the better part of a minute.
  */
-const QUIET = { least: 2, more: 16, mostly: 2.2, hushed: 0.1, hush: [20, 50] } as const;
+const QUIET = { least: 2, more: 24, mostly: 4, hushed: 0.15, hush: [20, 50] } as const;
 /** A kind that has just been heard is not soon heard again: after so many seconds it calls as often as ever. */
 const FORGOTTEN = 60;
 /** Voices that go with a movement: no more than so many in so many seconds. */
