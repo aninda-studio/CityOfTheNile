@@ -27,6 +27,9 @@ const RANKS = 64;
 /** Beasts and birds are never more than this share of them, so that no flock crowds out the town: 220 of 600. */
 const BEASTS = 0.367;
 
+/** Whether a picture with so many figures may hold fewer once the crowd is this one. */
+export const thins = (crowd: Crowd, figures: number): boolean => figures > MOST[crowd] * BEASTS;
+
 const SILENCE: readonly Call[] = [];
 const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, acts: {}, box: [0, 0, 0] };
 

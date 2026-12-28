@@ -11,15 +11,17 @@
 //
 // Until the bodies of the living are there, the old flat figures walk among what stands.
 //
-// It is painted only when something in it has changed, and about thirty times a second while something
-// moves (pace.ts). This file is loaded on its own, PixiJS with it, and only by a browser that knows WebGL 2;
-// where it cannot be had, the old painting (flat.ts) goes on doing the whole work.
+// It is painted only when something in it has changed, about thirty times a second while something moves,
+// and never faster than the chip can follow (pace.ts). This file is loaded on its own, PixiJS with it, and
+// only by a browser that knows WebGL 2; where it cannot be had, the old painting (flat.ts) goes on doing the
+// whole work.
 import 'pixi.js/unsafe-eval';
 import { Container, WebGLRenderer } from 'pixi.js';
 import type { Building, GameState, SimContext } from '../../core/types';
 import type { Life } from '../../life/types';
 import type { Actor } from '../actors';
 import type { TileRect, Viewport } from '../camera';
+import { DEVICE } from '../device';
 import type { LiveFigures } from '../live';
 import { loadPicture, PICTURES, PictureStore, pictureSet } from '../pictures';
 import { FOOT_Y, type Scenery, SceneryList } from '../scenery';
@@ -33,7 +35,7 @@ import { GrowthLayer } from './growth';
 import { SHADOW_RIGHT } from './light';
 import { Living } from './living';
 import { Fingerprint } from './marks';
-import { ChipQueue, Pace } from './pace';
+import { type Cause, ChipQueue, Pace } from './pace';
 import { SpritePool } from './pool';
 import { Shadows } from './shadows';
 import { Smoke } from './smoke';
@@ -153,7 +155,12 @@ export class Scene implements Visitor {
   private readonly living: Living;
   private readonly scenery = new SceneryList();
 
-  private readonly looked = new Fingerprint();
+  /** What the player's hand changes in the picture, and what the game changes by itself. */
+  private readonly hand = new Fingerprint();
+  private readonly news = new Fingerprint();
+  /** Whether either has changed since the last picture, and how soon that has to be seen. */
+  private changed = true;
+  private cause: Cause = 'empty';
   private readonly area: TileRect = { x0: 0, y0: 0, x1: 0, y1: 0 };
   private items: Standing[] | null = null;
   /** Most tiles anything on the map rises above its footprint. */
@@ -247,8 +254,14 @@ export class Scene implements Visitor {
     this.renderer.resize(vp.pxW, vp.pxH, 1);
     this.shadows.resize(vp.pxW, vp.pxH);
     this.living.resize(vp.pxW, vp.pxH);
-    this.looked.forget();
+    this.changed = true;
+    this.cause = 'empty';
     this.arrives = null;
+  }
+
+  /** Whether the player has moved something that the scene does not show yet, because the chip is still busy. */
+  get behind(): boolean {
+    return this.cause !== 'turn';
   }
 
   /**
@@ -262,10 +275,10 @@ export class Scene implements Visitor {
     await Promise.all([first, this.land.prepare(), this.living.prepare()]);
   }
 
-  /** Paints the scene if anything in it has changed or moves. Returns whether it did. */
+  /** Paints the scene if anything in it has changed or moves, and the chip has room for a picture. Returns whether it did. */
   paint(f: Frame): boolean {
-    const changed = this.hasChanged(f);
-    if (!changed && !this.pace.due(f.now)) return false;
+    this.notice(f);
+    if (!this.pace.due(f.now, this.cause)) return false;
     this.pace.asked(f.now);
     const landMoved = this.land.update({
       state: f.s,
@@ -276,18 +289,24 @@ export class Scene implements Visitor {
         tile: f.view.tilePx,
         width: f.vp.pxW,
         height: f.vp.pxH,
+        share: f.vp.share,
       },
       timeMs: f.o.timeMs,
       dayFraction: f.o.dayFraction,
       reducedMotion: f.o.reducedMotion,
     });
+    // The land has just found out that this device draws without a chip. Whoever holds the canvas makes it
+    // coarser before anything more is painted.
+    if (DEVICE.slow && f.vp.dpr > 1) return false;
     // While the land is painted for the first time, and its pace measured, the chip has enough to do; the map
     // is still hidden then.
     this.landed ||= this.land.settled;
     this.living.ask();
     const stirred = this.landed && this.living.update(f);
     this.figures.waiting = this.waiting;
-    if (!changed && !landMoved && !stirred && !this.moves(f)) return false;
+    if (!this.changed && !landMoved && !stirred && !this.moves(f)) return false;
+    this.changed = false;
+    this.cause = 'turn';
     this.paintNow(f);
     this.pace.painted(f.now);
     return true;
@@ -300,7 +319,7 @@ export class Scene implements Visitor {
     this.standIns.reset();
     this.living.reset();
     this.items = null;
-    this.looked.forget();
+    this.hand.forget();
   }
 
   /** Whether there are living bodies that can be tapped. */
@@ -491,15 +510,13 @@ export class Scene implements Visitor {
     this.tallest = tallestOf(items);
   }
 
-  /** Whether the scene looks different now even if nothing in it moved. */
-  private hasChanged(f: Frame): boolean {
+  /** Notes whether the scene looks different now even if nothing in it moved, and how soon that has to be seen. */
+  private notice(f: Frame): void {
     const { s, view, vp, o } = f;
-    return this.looked.changed(
+    const { map } = s;
+    const byHand = this.hand.changed(
       s,
-      s.day,
-      s.map.rev,
-      s.map.cropRev,
-      s.map.waterRev,
+      map.rev,
       view.tilePx,
       view.left,
       view.top,
@@ -509,9 +526,18 @@ export class Scene implements Visitor {
       o.markedBeing ?? 0,
       o.crowd ?? 'all',
       ...ghostPlace(o.ghost),
+    );
+    // A photograph that has arrived is no reason for a picture of its own: on a slow device hundreds of them
+    // would each ask for one.
+    const byItself = this.news.changed(
+      s.day,
+      map.cropRev,
+      map.waterRev,
       this.arrived,
       conditionOf(s.buildings),
     );
+    if (byHand && this.cause === 'turn') this.cause = 'hand';
+    this.changed ||= byHand || byItself;
   }
 
   /** Whether something in the last picture moves: people, boats, leaves, smoke, or water climbing a wall. */

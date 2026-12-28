@@ -24,6 +24,16 @@ export function chooseQuality(land: number, water: number): Quality {
 }
 
 /**
+ * The quality on a canvas that has only a `share` of the screen's points across, because it was made coarser
+ * as a whole: the coarsest with which the land gets no coarser still than was chosen for the full screen.
+ */
+export function qualityOn(share: number, chosen: Quality): Quality {
+  let fits: Quality = 1;
+  for (const q of QUALITIES) if (q * share >= chosen - 1e-6) fits = q;
+  return fits;
+}
+
+/**
  * Whether a small patch already tells that the device paints no better than the coarsest: `patch` is the time
  * for it, `share` the part of the screen it covers. A device without a graphics chip needs seconds for one
  * full screen; it is not made to paint six of them to find that out.

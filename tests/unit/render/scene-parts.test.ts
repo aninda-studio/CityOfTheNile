@@ -4,7 +4,7 @@
 // again from frame to frame, the sizes old drawings are painted at, water climbing a wall, and the ways the
 // scene and the marks above it notice that something has changed.
 import { Texture } from 'pixi.js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { putBuilding } from '../../../src/core/commands';
 import { createMap } from '../../../src/core/map';
@@ -15,7 +15,7 @@ import { lookOf, PICTURES } from '../../../src/render/pictures';
 import { conditionOf } from '../../../src/render/scene';
 import { DRAWING_FALL, SHADOW_RIGHT, SHADOW_UP } from '../../../src/render/scene/light';
 import { Fingerprint, ghostBuilding, HandPhoto } from '../../../src/render/scene/marks';
-import { Pace } from '../../../src/render/scene/pace';
+import { type Cause, ChipQueue, Pace, type Queue } from '../../../src/render/scene/pace';
 import { SpritePool } from '../../../src/render/scene/pool';
 import { slant } from '../../../src/render/scene/shadows';
 import { type Puff, puffAt } from '../../../src/render/scene/smoke';
@@ -214,25 +214,50 @@ describe('the shadow of an old drawing', () => {
   });
 });
 
-describe('the pace of a map at rest', () => {
-  /** Plays a device that takes `takes` milliseconds for a picture, for `span` milliseconds at sixty frames a second. */
-  function play(takes: number, span = 4000): { painted: number; busy: number } {
-    let time = 0;
-    let markedAt = 0;
-    const pace = new Pace({
-      mark: () => {
-        markedAt = time;
-      },
-      reached: () => time - markedAt >= takes,
-    });
-    let painted = 0;
-    for (; time < span; time += 1000 / 60) {
-      if (!pace.due(time)) continue;
-      pace.asked(time);
-      pace.painted(time);
-      painted++;
+describe('the pace of the map', () => {
+  /** A chip that draws one picture after the other and takes `takes` milliseconds for each. */
+  class Chip implements Queue {
+    now = 0;
+    /** The most pictures that ever lay before it at one time. */
+    most = 0;
+    private readonly ends: number[] = [];
+
+    constructor(private readonly takes: number) {}
+
+    mark(): void {
+      this.ends.push(Math.max(this.now, this.ends[this.ends.length - 1] ?? 0) + this.takes);
+      this.most = Math.max(this.most, this.ahead);
     }
-    return { painted: painted / (span / 1000), busy: (painted * takes) / span };
+
+    get ahead(): number {
+      while (this.ends.length > 0 && (this.ends[0] as number) <= this.now) this.ends.shift();
+      return this.ends.length;
+    }
+
+    forget(): void {
+      this.ends.length = 0;
+    }
+  }
+
+  /**
+   * Plays a device for `span` milliseconds at sixty frames a second, on which every frame asks for a picture
+   * for the same `cause`. `longest` is the longest time between two of them.
+   */
+  function play(takes: number, span = 4000, cause: Cause = 'turn') {
+    const chip = new Chip(takes);
+    const pace = new Pace(chip);
+    let painted = 0;
+    let last = 0;
+    let longest = 0;
+    for (; chip.now < span; chip.now += 1000 / 60) {
+      if (!pace.due(chip.now, cause)) continue;
+      pace.asked(chip.now);
+      pace.painted(chip.now);
+      painted++;
+      longest = Math.max(longest, chip.now - last);
+      last = chip.now;
+    }
+    return { painted: painted / (span / 1000), busy: (painted * takes) / span, most: chip.most, longest };
   }
 
   it('is about thirty pictures a second where a chip draws them', () => {
@@ -247,14 +272,90 @@ describe('the pace of a map at rest', () => {
       expect(busy).toBeLessThanOrEqual(0.55);
       expect(painted).toBeGreaterThanOrEqual(3);
     }
+    // However slow it is: what takes the better part of a second is not begun again as soon as it is done.
+    for (const takes of [300, 700]) {
+      const { painted, busy } = play(takes, 30_000);
+      expect(busy, `${takes} ms`).toBeLessThanOrEqual(0.55);
+      expect(painted, `${takes} ms`).toBeGreaterThan(0.6);
+    }
+  });
+
+  it("follows the player's hand as often as the chip can, and never lets pictures pile up before it", () => {
+    // A quick chip has a picture for every frame, and one lies ready while it draws.
+    expect(play(8, 4000, 'hand').painted).toBeGreaterThanOrEqual(58);
+    expect(play(25, 4000, 'hand').painted).toBeGreaterThanOrEqual(38);
+    for (const takes of [8, 25, 60, 200, 1000]) {
+      const { most, painted } = play(takes, 20_000, 'hand');
+      expect(most, `${takes} ms`).toBeLessThanOrEqual(2);
+      if (takes > 45) expect(most, `${takes} ms`).toBe(1);
+      if (takes > 17) expect(painted, `${takes} ms`).toBeGreaterThan(0.75 * (1000 / (takes + 17)));
+    }
+  });
+
+  it('fills an emptied canvas at once, whatever the chip is at', () => {
+    const chip = new Chip(400);
+    const pace = new Pace(chip);
+    pace.painted(0);
+    chip.now = 16;
+    expect(pace.due(16, 'turn')).toBe(false);
+    expect(pace.due(16, 'empty')).toBe(true);
+  });
+
+  it('says how long a picture takes, but not of one that had to wait for another', () => {
+    const chip = new Chip(20);
+    const heard: number[] = [];
+    const pace = new Pace(chip, (ms) => heard.push(ms));
+    const at = (now: number) => {
+      chip.now = now;
+      return pace.due(now, 'hand');
+    };
+    at(0);
+    pace.painted(0);
+    at(16);
+    pace.painted(16);
+    at(33);
+    // The second is done after 40 ms, 24 of them its own.
+    at(50);
+    expect(heard).toEqual([33]);
   });
 
   it('does not wait for ever for a chip that does not answer', () => {
-    expect(play(Number.POSITIVE_INFINITY, 10_000).painted).toBeGreaterThan(0.3);
+    const { painted, longest } = play(Number.POSITIVE_INFINITY, 60_000);
+    expect(longest).toBeLessThan(9000);
+    expect(painted).toBeGreaterThan(3);
+  });
+
+  it('asks the marks of a WebGL context in their order, and takes them away', () => {
+    const done = new Set<object>();
+    const gone: unknown[] = [];
+    const gl = {
+      fenceSync: () => ({}),
+      flush: () => {},
+      deleteSync: (fence: unknown) => gone.push(fence),
+      getSyncParameter: (fence: object) => (done.has(fence) ? 'yes' : 'no'),
+      SIGNALED: 'yes',
+    };
+    const fences: object[] = [];
+    vi.spyOn(gl, 'fenceSync').mockImplementation(() => {
+      const fence = {};
+      fences.push(fence);
+      return fence;
+    });
+    const queue = new ChipQueue(gl as unknown as WebGL2RenderingContext);
+    queue.mark();
+    queue.mark();
+    queue.mark();
+    expect(queue.ahead).toBe(3);
+    done.add(fences[0] as object).add(fences[1] as object);
+    expect(queue.ahead).toBe(1);
+    expect(gone).toEqual(fences.slice(0, 2));
+    queue.forget();
+    expect(queue.ahead).toBe(0);
+    expect(gone).toEqual(fences);
   });
 
   it('does not ask again at every frame when nothing has moved', () => {
-    const pace = new Pace({ mark: () => {}, reached: () => true });
+    const pace = new Pace({ mark: () => {}, ahead: 0, forget: () => {} });
     expect(pace.due(1000)).toBe(true);
     pace.asked(1000);
     expect(pace.due(1016)).toBe(false);

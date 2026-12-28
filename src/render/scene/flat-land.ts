@@ -18,6 +18,8 @@ export interface LandView {
   tile: number;
   width: number;
   height: number;
+  /** How many of the screen's own points across the canvas has; 1 if nothing is said. */
+  share?: number;
 }
 
 export interface LandInput {

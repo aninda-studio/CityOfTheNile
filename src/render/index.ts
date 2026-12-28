@@ -17,6 +17,7 @@ import type { BeingCard, Call, Ear, Life } from '../life/types';
 import {
   centreCameraOn,
   clampCamera,
+  DPR_MAX,
   makeViewport,
   panCamera,
   screenOfTile,
@@ -27,6 +28,7 @@ import {
   visibleTiles,
   zoomCameraAt,
 } from './camera';
+import { DEVICE } from './device';
 import type { EffectKind } from './effects';
 import type { Scene, SceneFigures } from './scene';
 import { FlatPainting } from './scene/flat';
@@ -139,7 +141,8 @@ class PageRenderer implements Renderer {
   // ------------------------------------------------------------------ camera
 
   resize(cssWidth: number, cssHeight: number, dpr: number): void {
-    this.vp = makeViewport(cssWidth, cssHeight, dpr);
+    // Without a graphics chip every point costs time, so the map then has no more of them than the page.
+    this.vp = makeViewport(cssWidth, cssHeight, dpr, DEVICE.slow ? 1 : DPR_MAX);
     if (this.canvas.width !== this.vp.pxW) this.canvas.width = this.vp.pxW;
     if (this.canvas.height !== this.vp.pxH) this.canvas.height = this.vp.pxH;
     this.scene?.resize(this.vp);
@@ -250,15 +253,29 @@ class PageRenderer implements Renderer {
 
   private renderScene(scene: Scene, f: Frame): void {
     scene.paint(f);
+    if (DEVICE.slow && f.vp.dpr > 1) {
+      this.coarsen(f);
+      scene.paint(f);
+    }
     if (scene.dead) {
       this.onLost();
       this.renderFlat(f);
       return;
     }
-    // The old painting stays for the one frame in which the scene is first shown beneath it.
-    if (this.sceneShown) this.marks.refresh(this.c, f);
-    else this.sceneShown = scene.figures.painted > 0;
+    // The old painting stays for the one frame in which the scene is first shown beneath it. Afterwards the
+    // marks wait for the scene where the chip cannot follow the player's finger, or they would slide over it.
+    if (!this.sceneShown) this.sceneShown = scene.figures.painted > 0;
+    else if (!scene.behind) this.marks.refresh(this.c, f);
     this.stats.standing = scene.figures.standing;
+  }
+
+  /** Takes the map's canvases down to the page's own points, and the frame with them. */
+  private coarsen(f: Frame): void {
+    const { cssW, cssH, dpr } = this.vp;
+    this.resize(cssW, cssH, dpr);
+    f.vp = this.vp;
+    f.view = viewTransform(this.camera, f.vp, this.view);
+    f.tiles = visibleTiles(f.view, f.vp, f.s.map.w, f.s.map.h, this.tiles);
   }
 
   private keepStats(ms: number): void {

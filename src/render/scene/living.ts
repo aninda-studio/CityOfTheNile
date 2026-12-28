@@ -7,6 +7,7 @@ import type { Container, WebGLRenderer } from 'pixi.js';
 import type { SetName } from '../../art/live-types';
 import type { Crowd, Figure, Life, Weather } from '../../life/types';
 import { asked } from '../asked';
+import { DEVICE } from '../device';
 import { type LiveFigures, LiveFiles, LiveLayer, type StandingDepth } from '../live';
 import { LifeClock } from '../live/clock';
 import { LIVE_LIST } from '../live/list';
@@ -132,6 +133,7 @@ export class Living {
     view.x1 = tiles.x1 + AROUND.east;
     view.y1 = tiles.y1 + AROUND.south;
     view.tile = v.tilePx;
+    if (DEVICE.slow) this.measure.withoutChip();
     const crowd: Crowd = smaller(o.crowd ?? 'all', this.measure.quality.crowd);
     if (life.crowd !== crowd) life.crowd = crowd;
     layer.samples = this.measure.quality.samples;
@@ -171,7 +173,8 @@ export class Living {
 
   /** Notes how long the chip needed for a picture, and draws less from now on if that was too long too often. */
   took(ms: number): void {
-    if (this.shown && this.life.count > 0) this.measure.note(ms);
+    const { count } = this.life;
+    if (this.shown && count > 0) this.measure.note(ms, count);
   }
 
   /** Another game is shown. */

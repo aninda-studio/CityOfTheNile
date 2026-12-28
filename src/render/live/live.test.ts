@@ -421,26 +421,50 @@ describe('marks on the ground', () => {
 });
 
 describe('how much a device can draw', () => {
-  const run = (m: Measure, ms: number, pictures: number) => {
-    for (let i = 0; i < pictures; i++) m.note(ms);
+  /** More than any crowd may hold. */
+  const TOWN = 1000;
+  const run = (m: Measure, ms: number, pictures: number, figures = TOWN) => {
+    for (let i = 0; i < pictures; i++) m.note(ms, figures);
   };
 
   it('stays at its best while pictures come in time, and a single slow one changes nothing', () => {
     const m = new Measure();
-    for (let i = 0; i < 400; i++) m.note(i % 5 === 0 ? 400 : 17);
+    for (let i = 0; i < 400; i++) m.note(i % 5 === 0 ? 400 : 17, TOWN);
     expect(m.quality).toBe(STEPS[0]);
   });
 
   it('gives up smooth edges first, then figures, one step at a time, and never goes back', () => {
     const m = new Measure();
     const seen = [m.quality];
-    for (let i = 0; i < ENOUGH * 20; i++) if (m.note(SLOW_MS * 2)) seen.push(m.quality);
+    for (let i = 0; i < ENOUGH * 20; i++) if (m.note(SLOW_MS * 2, TOWN)) seen.push(m.quality);
     expect(seen).toEqual(STEPS);
     expect(STEPS.findIndex((q) => q.crowd !== 'all')).toBeGreaterThan(
       STEPS.findIndex((q) => q.samples === 0),
     );
     run(m, 5, 500);
     expect(m.quality).toBe(STEPS[STEPS.length - 1]);
+  });
+
+  it('sends nobody away on account of a picture that holds only a few', () => {
+    const m = new Measure();
+    run(m, SLOW_MS * 9, 1000, 40);
+    expect(m.quality).toEqual({ samples: 0, crowd: 'all' });
+    run(m, SLOW_MS * 9, 1000, 400);
+    expect(m.quality).toEqual({ samples: 0, crowd: 'few' });
+  });
+
+  it('smooths no edges from the first picture on where there is no graphics chip', () => {
+    const m = new Measure();
+    m.withoutChip();
+    expect(m.quality).toEqual({ samples: 0, crowd: 'all' });
+    // Said again with every picture, it takes nothing back.
+    run(m, SLOW_MS * 9, 1000);
+    m.withoutChip();
+    expect(m.quality).toBe(STEPS[STEPS.length - 1]);
+    const asked = new Measure();
+    asked.fixed = { samples: 4, crowd: 'all' };
+    asked.withoutChip();
+    expect(asked.quality.samples).toBe(4);
   });
 
   it('never shows more people than the player wants', () => {

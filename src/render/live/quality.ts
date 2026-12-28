@@ -2,8 +2,10 @@
 //
 // How finely the living are drawn, and how many of them there may be, on this device. It is measured while
 // the player plays, never guessed from the device's name: when pictures take too long, first the edges
-// become less smooth, then there are fewer figures. It only ever goes down, so that the town does not fill
-// and empty before the player's eyes, and the choice is kept while the program runs.
+// become less smooth, then, where a picture holds a great many, there are fewer figures. It only ever goes
+// down, so that the town does not fill and empty before the player's eyes, and the choice is kept while the
+// program runs.
+import { thins } from '../../life';
 import type { Crowd } from '../../life/types';
 
 /** Samples for each point of the picture: 4 for smooth edges, 0 for plain ones. */
@@ -37,6 +39,9 @@ export function smaller(a: Crowd, b: Crowd): Crowd {
   return CROWDS[Math.max(CROWDS.indexOf(a), CROWDS.indexOf(b))] ?? 'all';
 }
 
+/** Without a graphics chip smooth edges cost far too much: the measuring begins at the first step that has none. */
+const WITHOUT_CHIP = STEPS.findIndex(({ samples }) => samples === 0);
+
 export class Measure {
   private step = 0;
   private skip = SETTLE;
@@ -49,9 +54,17 @@ export class Measure {
     return this.fixed ?? (STEPS[this.step] as Quality);
   }
 
-  /** Notes how long one picture with living figures took. True when the quality has just been lowered. */
-  note(ms: number): boolean {
-    if (this.fixed || this.step >= STEPS.length - 1) return false;
+  /** The device has been found to have no graphics chip worth the name. */
+  withoutChip(): void {
+    this.step = Math.max(this.step, WITHOUT_CHIP);
+  }
+
+  /** Notes how long one picture took, and how many figures were in it. True when the quality has just been lowered. */
+  note(ms: number, figures: number): boolean {
+    const next = STEPS[this.step + 1];
+    if (this.fixed || !next) return false;
+    // Nobody is sent away on account of a picture that would have held as many in the smaller crowd.
+    if (next.crowd !== this.quality.crowd && !thins(next.crowd, figures)) return false;
     if (this.skip > 0) {
       this.skip--;
       return false;

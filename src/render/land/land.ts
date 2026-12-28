@@ -23,6 +23,7 @@ import { dayOfYear } from '../../core/calendar';
 import { plotsOf } from '../../core/plots';
 import type { GameState, MapState, SimContext } from '../../core/types';
 import { Terrain } from '../../core/types';
+import { DEVICE } from '../device';
 import type { Block } from './blocks';
 import { Cells } from './cells';
 import { byteTexture, halfTexture, uploadBlock } from './chip';
@@ -32,7 +33,7 @@ import { GroundStore } from './ground-store';
 import { PICTURE, SPAN } from './grounds';
 import { LAND_FRAGMENT, LAND_VERTEX } from './land-glsl';
 import { BLOCK, LINE_SCALE, Lines } from './lines';
-import { chooseQuality, hopeless, middle, type Quality } from './pace';
+import { chooseQuality, hopeless, middle, type Quality, qualityOn } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
 import { WATER_FRAGMENT, WATER_VERTEX } from './water-glsl';
@@ -44,6 +45,8 @@ export interface LandView {
   tile: number;
   width: number;
   height: number;
+  /** How many of the screen's own points across the canvas has; 1 if nothing is said. */
+  share?: number;
 }
 
 export interface LandInput {
@@ -127,6 +130,8 @@ export class PaintedLand implements Land {
   private quality: Quality = 1;
   private readonly fixed: Quality | undefined;
   private tile = 0;
+  /** Painted pixels a tile in the kept picture; 0 before the first. */
+  private painted = 0;
   private picture: RenderTexture | null = null;
   /** On a slow device the water is painted small too, and shown enlarged. */
   private small: RenderTexture | null = null;
@@ -199,6 +204,7 @@ export class PaintedLand implements Land {
       this.ring.strike(this.window);
       changed = true;
     }
+    this.fitQuality(view);
     this.fit(view);
     this.readMap(state, fresh);
     if (this.keepLines(view)) changed = true;
@@ -379,6 +385,12 @@ export class PaintedLand implements Land {
     });
   }
 
+  /** Takes up the quality that has been chosen, as far as it suits the canvas. */
+  private fitQuality(view: LandView): void {
+    this.quality = this.fixed ?? qualityOn(view.share ?? 1, chosen ?? 1);
+    this.figures.quality = this.quality;
+  }
+
   /** Brings the kept picture to the screen's size and zoom. */
   private fit(view: LandView): void {
     const q = this.quality;
@@ -398,8 +410,10 @@ export class PaintedLand implements Land {
       this.ring.resize(width, height);
       (this.water.shader as Shader).resources.uLand = this.picture.source;
     }
-    if (this.tile !== view.tile) {
-      this.tile = view.tile;
+    this.tile = view.tile;
+    // A coarser canvas with a finer picture on it needs no new one: what counts is the size of a painted tile.
+    if (this.painted !== this.scale) {
+      this.painted = this.scale;
       this.ring.forget();
     }
   }
@@ -640,14 +654,14 @@ export class PaintedLand implements Land {
     const paint = (): number => this.timed(() => this.paintRects(patch));
     // The first time the chip has to learn the shader as well.
     paint();
-    if (hopeless(paint(), (PATCH * PATCH) / (ring.width * ring.height))) this.settle(0.5, view);
+    if (!hopeless(paint(), (PATCH * PATCH) / (ring.width * ring.height))) return;
+    DEVICE.slow = true;
+    this.settle(0.5, view);
   }
 
   private settle(quality: Quality, view: LandView): void {
     chosen = quality;
-    if (quality === this.quality) return;
-    this.quality = quality;
-    this.figures.quality = quality;
+    this.fitQuality(view);
     this.fit(view);
   }
 

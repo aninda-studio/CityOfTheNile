@@ -16,7 +16,7 @@ import { FORM_SCALE, formOf } from './form';
 import { FILE_HEIGHT, GROUNDS, groundConstants, joinHeight, LAYERS, PICTURE, plainLayer } from './grounds';
 import { BLOCK, LINE_REACH, LINE_SCALE, Line, Lines } from './lines';
 import { chance, noise, spread, toHalf } from './numbers';
-import { chooseQuality, hopeless, middle } from './pace';
+import { chooseQuality, hopeless, middle, QUALITIES, qualityOn } from './pace';
 import { type Rect, Ring } from './ring';
 import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
 
@@ -562,5 +562,18 @@ describe('the pace', () => {
     expect(chooseQuality(120, 3)).toBe(0.5);
     // Without a graphics chip: the better part of a second.
     expect(hopeless(600 * share, share)).toBe(true);
+  });
+
+  it('is not painted coarser still on a canvas that was made coarser as a whole', () => {
+    for (const q of QUALITIES) expect(qualityOn(1, q)).toBe(q);
+    // A telephone's screen has two points for each of the page's, or one and a half.
+    expect(qualityOn(1 / 2, 0.5)).toBe(1);
+    expect(qualityOn(1 / 1.5, 0.5)).toBe(0.75);
+    for (const share of [1, 0.8, 1 / 1.5, 0.5]) {
+      for (const q of QUALITIES) {
+        const on = qualityOn(share, q);
+        if (on < 1) expect(on * share).toBeGreaterThanOrEqual(q - 1e-6);
+      }
+    }
   });
 });
