@@ -190,8 +190,10 @@ describe('a way out', () => {
     const dog = { x: 2.5, y: 1.5, keeps: 2 };
     expect(ways.out('dog', me, [dog], 6, anywhere)).toBeNull();
     const open = plan('#########', '#.......#', '#########').ways;
-    expect(open.out('dog', { x: 3.5, y: 1.5 }, [dog], 6, anywhere)).not.toBeNull();
-    expect(open.out('dog', { x: 3.5, y: 1.5 }, [dog], 6, () => false)).toBeNull();
+    // The dog is a tile away, so that is the most one can keep from it.
+    const close = { ...dog, keeps: 0.85 };
+    expect(open.out('dog', { x: 3.5, y: 1.5 }, [close], 6, anywhere)).not.toBeNull();
+    expect(open.out('dog', { x: 3.5, y: 1.5 }, [close], 6, () => false)).toBeNull();
   });
 
   it('is walked as it was seen, without a search', () => {

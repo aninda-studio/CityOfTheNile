@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // How one walks who has a gate, a wall or the river before it: out by the gate and not in again, on to dry ground
-// and not only up to the edge of the water, beside a wall and not into it, and away from danger over dry land.
+// and not only up to the edge of the water, beside a wall and not into it, and away from danger over dry land. How
+// one comes to a stand, what one does behind somebody who stands in the way, how a file goes round a corner, and
+// that whoever flees never runs past the one from whom it flees.
 import { describe, expect, it } from 'vitest';
 import type { Building } from '../../../src/core/types';
 import type { Being } from '../../../src/life/being';
@@ -20,9 +22,22 @@ interface Obedient extends InTown {
 
 /** A town as it was saved with nobody in it but these, who do only what they are told. */
 function obedient(name: TownName, ...kinds: string[]): Obedient {
+  return told(name, [kinds]);
+}
+
+/** The same, but none of them belongs to another: only strangers frighten one another. */
+function strangers(name: TownName, ...kinds: string[]): Obedient {
+  return told(
+    name,
+    kinds.map((kind) => [kind]),
+  );
+}
+
+function told(name: TownName, companies: string[][]): Obedient {
+  const kinds = companies.flat();
   class Told extends Company {
     override muster(): void {
-      for (const kind of kinds) this.keep(kind, kind, 1);
+      for (const kind of companies[this.site - 1] as string[]) this.keep(kind, kind, 1);
     }
     override arrive(me: Being): void {
       const { edge } = this;
@@ -41,7 +56,7 @@ function obedient(name: TownName, ...kinds: string[]): Obedient {
   }
   const sort: CompanyKind = {
     name: 'told',
-    sites: () => [1],
+    sites: () => companies.map((_, i) => i + 1),
     found: (town, site, own) => new Told(town, site, own),
   };
   const w = inTown(name, [sort]);
@@ -145,6 +160,96 @@ describe('a gate', () => {
   });
 });
 
+/** A point with open ground on all sides of it, for one of the walkers. */
+function openGround(w: InTown, me: Being, dice: Dice, round = 2.5): { x: number; y: number } {
+  const { w: wide, h: high } = w.t.state.map;
+  for (let k = 0; k < 5000; k++) {
+    const at = { x: 4 + dice.roll() * (wide - 8), y: 4 + dice.roll() * (high - 8) };
+    const free = Array.from({ length: 12 }, (_, n) => (n * Math.PI) / 6).every((a) =>
+      w.town.ways.line(
+        me.kind.walker,
+        at.x,
+        at.y,
+        at.x + Math.cos(a) * round,
+        at.y + Math.sin(a) * round,
+        24 * round,
+      ),
+    );
+    if (free && w.town.dry(at.x, at.y)) return at;
+  }
+  throw new Error('no open ground');
+}
+
+describe('coming to a stand', () => {
+  const KINDS = [
+    'man',
+    'woman',
+    'driver',
+    'cow',
+    'ox',
+    'donkey',
+    'sheep',
+    'goat',
+    'hound',
+    'goose',
+    'gazelle',
+  ];
+
+  it.each(KINDS)('is done where one was going, neither before it nor beyond (%s)', (kind) => {
+    const w = obedient('m5', kind);
+    const [me] = w.them as [Being];
+    const dice = new Dice(11);
+    for (let k = 0; k < 6; k++) {
+      const from = openGround(w, me, dice);
+      const a = dice.roll() * Math.PI * 2;
+      const far = 1 + dice.roll() * 1.4;
+      const to = { x: from.x + Math.cos(a) * far, y: from.y + Math.sin(a) * far };
+      putAt(me, from.x, from.y, a + (dice.roll() - 0.5) * 2);
+      w.tell(me, go(to, 'graze', { near: 0.03 }));
+      let seconds = 0;
+      let beyond = 0;
+      w.pass(far / me.kind.pace + 6, () => {
+        beyond = Math.max(beyond, (me.x - to.x) * Math.cos(a) + (me.y - to.y) * Math.sin(a));
+        if (me.step?.why === 'graze') seconds += 1 / 30;
+      });
+      const which = `${far.toFixed(1)} tiles`;
+      expect(me.speed, which).toBe(0);
+      expect(me.distanceTo(to.x, to.y), which).toBeLessThan(0.06);
+      expect(beyond, which).toBeLessThan(0.05);
+      // It turns, gets under way and slows down, and does not creep up to the place.
+      expect(seconds, which).toBeLessThan(far / me.kind.pace + 4);
+    }
+  });
+});
+
+describe('somebody who stands in the way', () => {
+  /** A cow is to go to a point right behind an ox that lies there; how long does she try, and how does it end? */
+  const behindAnOther = (insists: boolean): { seconds: number; off: number } => {
+    const w = obedient('m5', 'cow', 'ox');
+    const [cow, ox] = w.them as [Being, Being];
+    const at = openGround(w, cow, new Dice(5));
+    putAt(cow, at.x - 0.75, at.y);
+    putAt(ox, at.x, at.y, Math.PI / 2);
+    w.tell(ox, stay('chew', 600, 'chew'));
+    w.tell(cow, go({ x: at.x + 0.05, y: at.y }, 'graze', { near: 0.03, insists }));
+    let seconds = 0;
+    w.pass(30, () => {
+      if (cow.step?.why === 'graze') seconds += 1 / 30;
+    });
+    return { seconds, off: cow.distanceTo(at.x, at.y) };
+  };
+
+  it('holds up whoever does not insist for a moment only: it thinks of something else', () => {
+    const { seconds, off } = behindAnOther(false);
+    expect(seconds).toBeLessThan(5);
+    expect(off).toBeGreaterThan(0.15);
+  });
+
+  it('is gone round by whoever insists', () => {
+    expect(behindAnOther(true).seconds).toBeGreaterThan(behindAnOther(false).seconds);
+  });
+});
+
 describe('the river before one', () => {
   /** Pairs of points a few steps apart: one in shallow water, and one on dry ground. */
   function* overTheEdge(
@@ -232,6 +337,183 @@ describe('getting up', () => {
     expect(calm).toBeGreaterThan(0.5);
     expect(frightened / calm).toBeGreaterThan(0.2);
     expect(frightened / calm).toBeLessThan(0.45);
+  });
+});
+
+describe('whoever flees', () => {
+  it('knows its way out, and that never leads past the one from whom it flees, unless out of a dead end', () => {
+    let tried = 0;
+    let round = 0;
+    let deadEnds = 0;
+    for (const name of ['m5', 'm8'] as const) {
+      const w = obedient(name, 'jackal', 'hound');
+      const [jackal, hound] = w.them as [Being, Being];
+      const { town } = w;
+      const dice = new Dice(3);
+      const homes = town.buildings('house');
+      for (let k = 0; k < 600; k++) {
+        const { x, y } = homes[k % homes.length] as Building;
+        const at = { x: x + (dice.roll() - 0.3) * 5, y: y + (dice.roll() - 0.3) * 5 };
+        const a = dice.roll() * Math.PI * 2;
+        const far = 0.8 + dice.roll() * 2;
+        const by = { x: at.x + Math.cos(a) * far, y: at.y + Math.sin(a) * far };
+        if (!town.dry(at.x, at.y) || !town.ways.line('wild', at.x, at.y, by.x, by.y, 90)) continue;
+        putAt(jackal, at.x, at.y);
+        putAt(hound, by.x, by.y);
+        w.pass(1 / 30);
+        tried++;
+        const to = town.awayFrom(jackal, hound, 4);
+        if (!to?.way) {
+          deadEnds++;
+          continue;
+        }
+        if (to.way.length > 1) round++;
+        // Along the whole of its way, from bend to bend.
+        let least = 9;
+        let from: { x: number; y: number } = at;
+        for (const bend of to.way) {
+          for (let t = 0; t <= 1; t += 0.05)
+            least = Math.min(
+              least,
+              Math.hypot(from.x + (bend.x - from.x) * t - by.x, from.y + (bend.y - from.y) * t - by.y),
+            );
+          from = bend;
+        }
+        expect(least, `${name} ${at.x.toFixed(1)},${at.y.toFixed(1)}`).toBeGreaterThan(
+          Math.min(2, far * 0.85) - 0.06,
+        );
+        expect(Math.hypot(from.x - by.x, from.y - by.y)).toBeGreaterThan(far);
+      }
+    }
+    expect(tried).toBeGreaterThan(200);
+    expect(round).toBeGreaterThan(20);
+    expect(deadEnds / tried).toBeLessThan(0.1);
+  });
+
+  it('is frightened again as soon as the other comes on, also while it still looks back', () => {
+    const w = strangers('m5', 'gazelle', 'man');
+    const [gazelle, man] = w.them as [Being, Being];
+    const dice = new Dice(9);
+    /** Seconds until this holds; whoever waits longer than that waits in vain. */
+    const till = (holds: () => boolean, most: number): number => {
+      let t = 0;
+      while (!holds() && t < most) {
+        w.pass(1 / 30);
+        t += 1 / 30;
+      }
+      return t;
+    };
+    const runs = (): boolean => gazelle.step?.do === 'go' && gazelle.step.why === 'aside';
+    const comes = (far: number): void => {
+      const a = dice.roll() * Math.PI * 2;
+      const at = { x: gazelle.x + Math.cos(a) * far, y: gazelle.y + Math.sin(a) * far };
+      putAt(man, at.x, at.y, a + Math.PI);
+      w.tell(man, go({ x: gazelle.x, y: gazelle.y }, 'drive'));
+    };
+    for (let k = 0; k < 8; k++) {
+      const at = openGround(w, gazelle, dice, 5);
+      putAt(gazelle, at.x, at.y);
+      w.tell(gazelle);
+      gazelle.calmIn = 0;
+      gazelle.alarm = Alarm.None;
+      comes(1.5);
+      expect(till(runs, 3), `the first time, ${at.x.toFixed(1)},${at.y.toFixed(1)}`).toBeLessThan(2);
+      expect(till(() => !runs(), 20)).toBeLessThan(20);
+      // It has turned round to look, and there he is already.
+      comes(1.5);
+      expect(till(runs, 10), 'the second time').toBeLessThan(1.5);
+    }
+  });
+});
+
+describe('whoever follows one on the other bank', () => {
+  it('goes as near as it can get, and does not look for a way again and again as long as the other stands there', () => {
+    const w = obedient('m5', 'man', 'goat');
+    const [man, goat] = w.them as [Being, Being];
+    const { ways } = w.town;
+    const region = (at: { x: number; y: number }): number => ways.near('person', at.x, at.y).region;
+    const stands = (at: { x: number; y: number }): boolean =>
+      ways.open('person', at.x, at.y) && w.town.dry(at.x, at.y);
+    const dice = new Dice(5);
+    let tried = 0;
+    for (let k = 0; k < 20000 && tried < 4; k++) {
+      const { w: wide, h: high } = w.t.state.map;
+      const here = { x: 4 + dice.roll() * (wide - 8), y: 4 + dice.roll() * (high - 8) };
+      const a = dice.roll() * Math.PI * 2;
+      const there = { x: here.x + Math.cos(a) * 7, y: here.y + Math.sin(a) * 7 };
+      if (!stands(here) || !stands(there) || region(there) === region(here)) continue;
+      tried++;
+      putAt(man, here.x, here.y);
+      putAt(goat, there.x, there.y);
+      w.tell(goat);
+      w.tell(man, follow(goat, 300, 'drive', { behind: 0 }));
+      const asked = ways.tally.asked;
+      w.pass(40);
+      expect(ways.tally.asked - asked).toBeLessThan(4);
+      expect(man.speed).toBeLessThan(0.02);
+      // Now it stands where he can get to.
+      putAt(goat, here.x, here.y);
+      w.pass(40);
+      expect(man.distanceTo(goat.x, goat.y)).toBeLessThan(0.6);
+    }
+    expect(tried).toBe(4);
+  });
+});
+
+describe('a file of two', () => {
+  it('goes round a corner side by side, and does not swing', () => {
+    const w = obedient('m5', 'cow', 'ox', 'donkey');
+    const [first, left, right] = w.them as [Being, Being, Being];
+    const dice = new Dice(21);
+    for (const turn of [Math.PI / 2, -Math.PI / 2, 1.9]) {
+      const at = openGround(w, first, dice, 4);
+      const a = dice.roll() * Math.PI * 2;
+      const start = { x: at.x - Math.cos(a) * 3, y: at.y - Math.sin(a) * 3 };
+      const side = (m: Being, off: number): void =>
+        putAt(
+          m,
+          start.x - Math.cos(a) * 0.5 - Math.sin(a) * off,
+          start.y - Math.sin(a) * 0.5 + Math.cos(a) * off,
+          a,
+        );
+      putAt(first, start.x, start.y, a);
+      side(left, -0.3);
+      side(right, 0.3);
+      w.tell(
+        first,
+        go(at, 'graze', { near: 0.3 }),
+        go({ x: at.x + Math.cos(a + turn) * 3, y: at.y + Math.sin(a + turn) * 3 }, 'graze'),
+      );
+      w.tell(left, follow(first, 60, 'graze', { behind: 0.5, side: -0.3 }));
+      w.tell(right, follow(first, 60, 'graze', { behind: 0.5, side: 0.3 }));
+      const turned = new Map<Being, number>([
+        [first, 0],
+        [left, 0],
+        [right, 0],
+      ]);
+      let crossed = 0;
+      let held = 0;
+      w.pass(22, () => {
+        if (first.step?.why !== 'graze') return;
+        for (const [m, sum] of turned) turned.set(m, sum + Math.abs(m.turning) / 30);
+        // As the two see it: the one to the right stays to the right.
+        const way = Math.atan2(
+          Math.sin(left.heading) + Math.sin(right.heading),
+          Math.cos(left.heading) + Math.cos(right.heading),
+        );
+        if ((right.x - left.x) * -Math.sin(way) + (right.y - left.y) * Math.cos(way) < 0.1) crossed++;
+        if (left.speed < 0.05 || right.speed < 0.05) held++;
+      });
+      expect(first.distanceTo(at.x + Math.cos(a + turn) * 3, at.y + Math.sin(a + turn) * 3)).toBeLessThan(
+        0.3,
+      );
+      expect(crossed / 30, 'seconds on the wrong side').toBeLessThan(0.5);
+      expect(held / 30, 'seconds held up').toBeLessThan(4);
+      for (const m of [left, right])
+        expect(turned.get(m), `${m.role} turns, the first ${turned.get(first)?.toFixed(1)}`).toBeLessThan(
+          (turned.get(first) as number) * 1.5 + 1.5,
+        );
+    }
   });
 });
 

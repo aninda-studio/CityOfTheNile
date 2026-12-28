@@ -1357,14 +1357,16 @@ export class Town implements Ground {
       this.to(me, tx + c * on, ty + s * on, want, false, dt, seen, false);
       return false;
     }
-    // Asked for once more when the one before is elsewhere by now, or when the end of it is reached.
-    const gone = route.state === 'ready' && Math.hypot(route.x1 - tx, route.y1 - ty) > 2;
-    const walked = route.state === 'ready' && route.at >= route.n;
-    if (route.state === 'none' || gone || walked) this.ways.ask(route, walker, me.x, me.y, tx, ty);
+    // Asked for once more when the one before is elsewhere by now, or when the end of it is reached. But where it
+    // led only as near as one can get, to the bank of a channel, it would lead there again until they move on.
+    const moved = route.state === 'ready' ? Math.hypot(route.x1 - tx, route.y1 - ty) : 0;
+    const walked = route.state === 'ready' && route.at >= route.n && (route.whole || moved > 0.5);
+    if (route.state === 'none' || moved > 2 || walked) this.ways.ask(route, walker, me.x, me.y, tx, ty);
     if (route.state === 'ready' && route.at < route.n) {
       if (this.to(me, route.xs[route.at], route.ys[route.at], want, false, dt, seen, false) < 0.35)
         route.at++;
     } else if (seen) this.idle(me, dt);
+    else me.speed = 0;
     return false;
   }
 

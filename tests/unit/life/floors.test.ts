@@ -82,6 +82,29 @@ describe('the floors of the pictures', () => {
   });
 });
 
+describe('whether two places of a yard belong together', () => {
+  it('is known without looking for the way, and as surely as if one had', () => {
+    let apart = 0;
+    let asked = 0;
+    const wrong: string[] = [];
+    for (const { key, floor, w, h } of LOOKS) {
+      for (let k = 0; k < 24; k++) {
+        const [x0, y0] = [w * ((k * 0.6180339 + 0.31) % 1), h * ((k * 0.7548776 + 0.13) % 1)];
+        const [x1, y1] = [w * ((k * 0.5698402 + 0.57) % 1), h * ((k * 0.4142135 + 0.71) % 1)];
+        if (!floor.floored(x0, y0) || !floor.floored(x1, y1)) continue;
+        asked++;
+        const way = floor.way(x0, y0, x1, y1) !== null;
+        if (!way) apart++;
+        if (floor.joined(x0, y0, x1, y1) !== way)
+          wrong.push(`${key}: ${x0.toFixed(2)},${y0.toFixed(2)} to ${x1.toFixed(2)},${y1.toFixed(2)}`);
+      }
+    }
+    expect(asked).toBeGreaterThan(1000);
+    expect(apart).toBeGreaterThan(20);
+    expect(wrong).toEqual([]);
+  });
+});
+
 describe('a floor', () => {
   const yard = drawn(
     '################',

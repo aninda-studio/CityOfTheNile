@@ -50,7 +50,7 @@ const ASKEW = 7;
 const NEAR_RING = 2048;
 const FAR_AWAY = 0x3fffffff;
 
-/** Somebody who is to be kept away from, and how far. */
+/** Somebody who is to be kept away from, and how far: always less than they are away now. */
 export interface Danger extends Point {
   readonly keeps: number;
 }
@@ -331,8 +331,11 @@ export class Ways {
     const before = new Map<number, number>();
     const offer = (i: number, long: number, last: number): void => {
       if (long > most || (paces.get(i) ?? FAR_AWAY) <= long) return;
-      const at = middle(i);
-      if (last >= 0 && dangers.some((d) => off(at, d) < d.keeps)) return;
+      if (last >= 0) {
+        // Not only there, but nowhere on the step to it either; and the first step is from where it stands.
+        const [from, at] = [last === start ? me : middle(last), middle(i)];
+        if (dangers.some((d) => off(at, d) < d.keeps || passes(from, at, d) < d.keeps)) return;
+      }
       paces.set(i, long);
       before.set(i, last);
       rings[long].push(i);
