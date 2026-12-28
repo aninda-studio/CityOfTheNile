@@ -1,6 +1,8 @@
 # History check: summary
 
-24 December 2026. The accuracy pass on one page. The tables are in `history-check-missions-1-4.md`, `history-check-missions-5-8.md` and `history-check-things.md`; the rulings it led to are the last section of `designer-rulings.md`.
+24 December 2026. The accuracy pass on one page. The tables are in `history-check-missions-1-4.md`, `history-check-missions-5-8.md` and `history-check-things.md`; the rulings it led to are in `designer-rulings.md`.
+
+**On 27 and 28 December 2026 the research itself was read a second time, against works that were opened, and 113 more sentences of the game changed** (`history-check-second-reading.md`). This page tells of the first check. The three parts marked below with that date are settled since.
 
 ## How the check was done
 
@@ -36,6 +38,8 @@ Mission 1 now shows its things under names and drawings of its own age: a store 
 
 ## What rests on standard books cited from memory
 
+*Settled on 28 December 2026: nothing in the game rests on memory any more. Every note and mission names works that were opened (`history-notes.md`), and the phrases "standard histories", "standard works" and "we could not check" went wherever a work was found. What stood here on 24 December:*
+
 The text now says "standard histories", "standard works" or "we could not check" where it leans on them:
 
 - **Twenty-eight history notes** (section 6 of `history-check-things.md`): how houses, bricks, pots, linen, papyrus, copper and jewellery were made; the school; the local court; physicians; the Medjay; worship; ma'at; music.
@@ -43,16 +47,18 @@ The text now says "standard histories", "standard works" or "we could not check"
 - **The first kings:** the name Inebu-hedj; copper tools in quantity; what writing was used for.
 - **Later:** that the kings gave up pyramids for hidden rock tombs; schools in the Middle Kingdom; Hatshepsut as widow of Thutmose II, and her court in the north.
 
-The research itself rests largely on encyclopaedia articles and abstracts.
+The research itself rested largely on encyclopaedia articles and abstracts. Its corrected documents no longer do.
 
 ## What a specialist should look at first
 
-1. **Two rules that read like facts:** date palms bear in the harvest season, two years after planting; fish are caught most of all during the flood. The research is silent; the notes now call them the game's own rules.
-2. **The electrum of the obelisks:** one secondary translation, no scholarly edition.
-3. **Mission 1:** nearly everything on screen is a reasoned guess, and the date of el-Omari varies by centuries.
+*As of 28 December 2026:* what the second reading found is added in brackets. Point 4 stands, and the cards say so.
+
+1. **Two rules that read like facts:** date palms bear in the harvest season, two years after planting; fish are caught most of all during the flood. The research is silent; the notes now call them the game's own rules. [Fish: catfish and tilapia do come into the flooded shallows to spawn, so the best catches did come with the flood, and the note now says so (Van Neer 1994; Linseele and others 2014). Palms: growers of today let a palm carry its first bunches in its fourth year (Zaid 2002), so the two years remain the game's own.]
+2. **The electrum of the obelisks:** one secondary translation, no scholarly edition. [Breasted's translation has it too (1906, II §§ 304–321), and two tombs of the time show such obelisks red below and yellow above.]
+3. **Mission 1:** nearly everything on screen is a reasoned guess, and the date of el-Omari varies by centuries. [The latest survey gives c. 4500 to 4100 BC (Malleson 2026); the later date stood on a page that anybody can edit.]
 4. **The market, the local court and the physician's house** in missions older than the evidence for them.
-5. **Hetep-Senusret (mission 7):** two research documents count its houses and people differently.
-6. **The 28 notes** above, and the one chronology used for every date.
+5. **Hetep-Senusret (mission 7):** two research documents count its houses and people differently. [Ten great houses and seven of them in a row (Doyen 2010, after the excavator's plan); how many people lived there is still argued.]
+6. **The 28 notes** above, and the one chronology used for every date. [The notes are settled. The dates still follow one chronology; the cards of missions 5 and 7 give the other one beside it.]
 
 ## The guard, and the requests
 

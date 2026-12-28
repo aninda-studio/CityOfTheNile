@@ -21,7 +21,7 @@ For every workplace of the game: who does what, in what order, how they stand, w
 | Load | How | Known from |
 |---|---|---|
 | Full sack of grain | On one shoulder or the back of the neck, one or both arms up to it, body upright | m8, SEEN [4]; c. 1980 BC, SEEN [5]; m7, SEEN [1] |
-| Weight of that sack | m8: almost 80 litres; a litre of grain weighs 0.51–0.71 kg [6], so 40–56 kg. m7: 48 litres, about 29 kg | [6, inferred]; m7: nature-in-numbers.md 2.1 |
+| Weight of that sack | m8: almost 80 litres; a litre of grain weighs 0.51–0.71 kg [6], so 40–56 kg. m7: 48 litres, about 29 kg, a measure known only from c. 1950 BC; for m4–m6 no standard sack is known | [6, inferred]; m7: nature-in-numbers.md 2.1 |
 | Basket of food, basket of mortar | On the head, one or both hands up; women and men | m7, SEEN [1]; m8, SEEN [46]; a little after m8, SEEN [20]; m4–m5: people-animals.md, "loads" |
 | Dry bricks | Three or four in a rope sling at each end of a yoke; or four or five piled on one shoulder, both hands up | m8, SEEN [46] |
 | Bound sheaves | On the head, one or both hands up | c. 2330 BC, SEEN [2] |

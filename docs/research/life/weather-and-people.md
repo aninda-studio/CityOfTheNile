@@ -491,7 +491,7 @@ Table: heights from nature-in-numbers.md 4.2, tested against the Aswan gauge of 
 | | Low (1.5 m and more under the usual top) | High (0.5–1 m over it) |
 |---|---|---|
 | Signs | River stops rising before day 45; the far basins stay dry; brown field edge | Water at the doorsteps, waves over dyke tops, wells brim full |
-| First weeks | People stand at the marks in silence; offerings; prices rise | All hands on dykes, boats loaded with beasts and jars, mud walls sink (they fall after 0.5 m of standing water, engineering.md) |
+| First weeks | People stand at the marks in silence; offerings; prices rise | All hands on dykes, boats loaded with beasts and jars, mud walls sink (in 0.5 m of standing water loose bricks fall apart, engineering.md; of a plastered wall the source does not say so) |
 | Next months | Only low land sown; **all field strips ploughed, even far ones** (m7 [12, § 523]); cattle sold or killed; people walk to towns that have grain [guess] | Land dries late, late sowing; worms in the crop; the corn ripens only in the hot winds and is light (*comparison* [36, p. 38]); houses rebuilt; many gnats [guess] |
 | Next year | Rations cut, begging, theft, graves; then arrears of tax, or a lord who forgives them (m7) [12, § 523] | Good harvests only after a full flood that did no harm: "then came great Niles, possessors of grain and all things" (m7) [12, § 523] |
 
@@ -560,8 +560,8 @@ Signs of each wind, and swings a second: nature-in-numbers.md 7.2.
 | Date palm | Still, leaves hang; **the least breath shakes dust from the fronds** [10, p. 139] | Fronds stream away from the wind, rattle dry; trunk moves a hand's breadth, once in 2–4 s | Crown bent into a flag to the lee, dead leaves fly, trunk swings 0.5–1 m |
 | Sycamore fig, persea | Still | Outer leaves flutter and flash paler; branches quiet | Whole boughs heave slowly; green figs drop |
 | Acacia, tamarisk | Fine tips tremble | Whole crown shimmers; tamarisk bows like hair | Tamarisk lies over; petals and pods in the air |
-| Reeds, papyrus | Heads nod singly | The stand bows together, 1–2 a second; dry rustle | Lies half over; heads whip; stems break at the edge |
-| Barley, wheat | Still, heavy with dew | Waves run through it with the wind, 1–2 a second | Watered corn is laid flat; ripe corn loses its seed [17, p. 20] |
+| Reeds, papyrus | Heads nod singly | The stand bows together, about once a second; dry rustle | Lies half over; heads whip; stems break at the edge |
+| Barley, wheat | Still, heavy with dew | Waves run through it with the wind, about one a second | Watered corn is laid flat; ripe corn loses its seed [17, p. 20] |
 | Flax | Still; flowers open in the morning, petals fall by noon [guess] | Ripples | Laid in patches |
 | Lotus | Pads flat | Edges lift, pads slide a little | Pads flip, flowers close or go under |
 
@@ -579,7 +579,7 @@ Table: guess, except where marked; [nature-in-numbers.md 7.2, inferred], a sheet
 - **Hot noon and north breeze usually come together:** a north wind of 3 m/s or more blows on 93 % of the hot noons at Memphis and 65 % at Thebes. [1, inferred] So the fields lie empty while the boats sail.
 - Switches use: air °C, damp %, wind m/s and where it blows **from**, hour, game day, gauge G (0 = lowest, 1 = highest water of a usual year, nature-in-numbers.md 4.2).
 - "North" = m1, m3, m4, m5, m7. "South" = m2, m6, m8.
-- **How strong the wind is in the South:** take the station at Luxor (section 1.2: 3–4 m/s at 14–17 h, almost nothing at dawn), not the 4.9 m/s of nature-in-numbers.md 7.1, which comes from a weather model for open ground and is too strong for the valley. [1, inferred]
+- **How strong the wind is in the South:** take the station at Luxor (section 1.2: 3–4 m/s at 14–17 h, almost nothing at dawn). nature-in-numbers.md 7.1 now has the same station; the 4.9 m/s that stood there came from a weather model for open ground and are gone. [1, inferred]
 - **People do not change all at once:** each ends the step in hand (this jar, this sheaf), then goes; spread the start over 5–15 minutes. One in ten does something else: the watchman, the late one, the child who runs out. [guess]
 - Where a cell in 8.4 and 8.5 rests on a source, the section in the last column of 8.4 names it. Every share, distance and minute that sections 2–7 do not give is a [guess].
 
@@ -657,7 +657,7 @@ Table: rows 1–7 [1, inferred], 3 also [3; 4]; 8–10 nature-in-numbers.md 4.2,
 | **3 Mist** | Herds kept in until it lifts | Wait at the bank, or half speed with a man sounding at the bow | Silver with dew; crowns of palms stand out of it | White layer 0.1–3 m deep in the hollows, sight 50–200 m; sun a white disc |
 | **4 Hot noon** | Lie in the shade and chew; dogs flat on their sides; birds silent; watered before and after | With row 6: sail on, crew in the shadow of the sail. With row 7: at the bank, asleep | Some leaves hang or fold until evening | Short shadows (0.1–0.6 m at midsummer), shimmer over bare ground |
 | **5 Cold dawn** | In the stall until the sun is on the yard; breath shows; cats and dogs in the sunny corner | At the bank, a small fire on shore | Dew, grey-green; at Thebes the corn white with rime on the coldest mornings, to about 8 h | Breath shows; long shadows; smoke straight up, then a flat sheet |
-| **6 North breeze** | Graze; fewer flies | **Going south: sail up, 0–0.3 tile/s. Going north: mast and sail down, oars, 0.33–0.65 tile/s** | Lean **south** (Thebes: south-east); waves run through the corn | Smoke lies almost flat to the **south** (Thebes: south-east); clothes, dust, chaff the same way |
+| **6 North breeze** | Graze; fewer flies | **Going south: sail up, 0–0.4 tile/s. Going north: mast and sail down, oars, 0.36–0.6 tile/s** (nature-in-numbers.md) | Lean **south** (Thebes: south-east); waves run through the corn | Smoke lies almost flat to the **south** (Thebes: south-east); clothes, dust, chaff the same way |
 | **7 Still air** | Gnats round the heads at dusk; tails busy | Going south: towed at 0.1 tile/s by 7–16 men, or tied up. Going north: drift and row | Still; reed heads nod singly | River like glass with reflections; smoke rises straight; voices carry |
 | **8 First rise** | Herds fetched off the sand banks and islands | Lifted off the mud one after another; caulked, launched | Low plots pulled up; new reed shoots drown | Water green, then red-brown |
 | **9 High water** | On mounds and dykes, fed on stored fodder; swim behind boats; water birds arrive in crowds | **Everywhere, also straight over the fields**; heavy fleets; north 1.5–3 m/s, south only with a good wind | Lotus over the fields; dates colour, ripe from September; palms stand in water | Red-brown, eddies; wide reflections; villages as islands |
@@ -769,13 +769,13 @@ Second reader: a fresh Claude helper who did not write this sheet, 27 December 2
 | 7.1 Month by month | 9 pp. 11–23 (SEEN), 72, 77; 10 pp. 131–133; 18; 34; 35 | Grain, flax, grapes, figs, tamarisk, acacia right. The Nile's willow and the sidder are evergreen; date groves belong to m7 and m8 | Those cells |
 | 7.2 Trees, one by one | 18 pp. 4–11; 20 p. 14; 19 p. 179; 23 pp. 36, 104–108, 127, 223; 25 p. 115; 26 pp. 293–301; 34; 35 | Dates of the crops, persea, acacia right. Men, seldom women, cut the figs, not boys; in August and September hardly anybody does | Who cuts and when; palms by age; willow out; sebesten left out |
 | 7.3 Water plants | 26 pp. 347–355; 24 II.92; 21 Lotus; 37, new | Papyrus, flood plains right. The white lotus is open by night, the blue one in the morning; "all closed at night" was wrong | Hours of both kinds |
-| 7.4–7.5 Pasture, weeds, movement | 25 p. 123; 33 (SEEN); 10 pp. 134, 139; 17 pp. 19–20 | Pasture, dust from the fronds, laid corn right. Weeds stand as high as the ears, not only at the foot. Swings rest on nature-in-numbers.md, not checked | Weeds; plants lean with the wind |
+| 7.4–7.5 Pasture, weeds, movement | 25 p. 123; 33 (SEEN); 10 pp. 134, 139; 17 pp. 19–20 | Pasture, dust from the fronds, laid corn right. Weeds stand as high as the ears, not only at the foot. Swings rest on nature-in-numbers.md, checked since | Weeds; plants lean with the wind |
 
 - **Count.** Every sub-heading has its row; all 36 sources were opened again and two added. About 260 claims read against them: some 80 were wrong, too wide or in no source, and 17 cells of section 8 changed with them.
 - **Changes how people act.** Winter fields at Thebes are 5–6 °C colder than the town: rime on about 16 mornings, nearly everyone wrapped, wading and mud only from 9–10 h. A hot day stops work about 11–14 h, at 40 °C to 15–16 h, and fells nobody who has water. Winnowers stand in pairs face to face, at Thebes 11–17 h. In a hot wind people lie about in the lanes; it ends with 8 °C less within three hours. The winter corn is left alone.
 - **Changes boats, smoke, plants.** The breeze of Thebes starts at 11–12 h, from the north-west. Crews tow in a calm, lie for days in a wrong wind, heave off sand banks. The dust wind comes from the south-west: sparks and smoke then go north-east. The white lotus is open by night, the blue one in the morning.
 - **By mission.** Sunshades only for officials of m6 and governors until a little before m7; wind hoods m6 and m8; women winnow in m3–m6, men from m7; the five-year storm m5; date harvest m7 and m8.
 - **Was modern and stood there as ancient, now marked or gone:** weeding and canal work in winter, wool as winter dress, water carried home after a storm, sunstroke at work, how figs are cut, how palms are pollinated.
-- **Sister sheets.** nature-in-numbers.md 7.1, after a weather model, gives Thebes 3.6–4.9 m/s and a breeze from about 8 h; the station at Luxor measured less, and 3 m/s only from 11–12 h. The station is followed here.
+- **Sister sheets.** nature-in-numbers.md 7.1 followed a weather model (Thebes 3.6–4.9 m/s, a breeze from about 8 h) and has since been corrected after the station at Luxor, which is followed here: 3 m/s only from 11–12 h.
 - **Still weak:** what labourers wore in the cold; hours of work in antiquity; how much wetter m1–m3 were; the fields of Memphis at dawn (a guess after Thebes); every swing and lean of a plant.
-- **Not to be built yet:** beasts and boats in a dust storm, reaping by night, sleeping on the roof, smoke against gnats, fire-fighting, a destructive storm outside m5 (all guesses); flood days of the North, boat speeds and plant swings as long as nature-in-numbers.md is not checked.
+- **Not to be built yet:** beasts and boats in a dust storm, reaping by night, sleeping on the roof, smoke against gnats, fire-fighting, a destructive storm outside m5 (all guesses); how late the flood came to the North in m1–m3. Since nature-in-numbers.md has been checked: the boat speeds are its own (above), the swing of the palm in section 7 stands, and tall corn, reeds and papyrus swing about once a second (it said once or twice).

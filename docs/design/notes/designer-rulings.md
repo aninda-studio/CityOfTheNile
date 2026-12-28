@@ -16,7 +16,7 @@
 | 1, farming village | Dated **c. 4500 BC** (the main early farming sites of the Faiyum date to 4850 to 4250 BC, so c. 5000 BC was slightly early). Fish first, crops second: the first farming villages lived mainly on fish, with crops adding food that can be stored. No mud brick, no metal, no named gods; homes stay reed huts |
 | 2, Nekhen | No writing and no named ruler yet. Well evidenced: the brewery and the leaders' cemetery; the oval ceremonial court rests on a standard work not re-read, so describe it without detail. Say "one of the largest settlements on the Nile", not the largest; the figure of 5,000 to 10,000 people belongs to c. 3400 BC |
 | 3, White Walls | The founding of Memphis rests on later tradition: tell it as tradition. Dated **c. 3100 BC**, always with "c." |
-| 4, Saqqara | The Step Pyramid grew in stages from a square mastaba; some of the stages are inferred. Imhotep is credited with it; that he designed it is not proven. His attested title is chancellor: do not call him vizier or architect as a title |
+| 4, Saqqara | The Step Pyramid grew in stages from a square mastaba; some of the stages are inferred. Imhotep is credited with it; that he designed it is not proven. His attested title is chancellor: do not call him vizier or architect as a title (more titles are attested: "After the second reading", 2) |
 | 5, Giza | Dated c. 2570 BC, inside Khufu's reign on the Oxford dates (c. 2589 to 2566 BC); do not mix in dates from other schemes. No Sphinx, no later pyramids. The workers' town is inferred from the later one (the excavated town is that of Khafre's and Menkaure's builders). The boat crews bringing fine limestone belong late in the work (casing stone, near the end of the reign) |
 | 6, lean years | Poor floods are one strain among several; the loosening of central rule is the story. The town stands on its own granaries. The afterword must not say Egypt was reunited in c. 2055 BC: Mentuhotep II became king about then and reunited the country later in his reign |
 | 7, Faiyum | Set under Senusret II, **c. 1875 BC** (he reigned c. 1877 to 1870 BC on the Oxford dates, so c. 1880 BC was just too early), with the planned, walled town Hetep-Senusret (Lahun). Copper, not bronze, is still the everyday metal. Egyptian names, not the later Greek ones. Dikes, sluices and the area gained are game design |
@@ -73,10 +73,10 @@ Independent checkers went through every research document against other sources.
 - **Pliny's scale** is confirmed (Natural History 5.57 to 5.58): 12 famine, 13 hunger, 14 gladness, 15 freedom from worry, 16 delight. The saying that at 18 cubits a quarter of Egypt drowned is a seventh-century AD report, not Pliny: do not attach it to him.
 - **Great works:** the earliest mastabas were of mud brick, and most mastabas stayed brick. The game's mastaba is therefore built of mud brick, wood and reeds, with no stone and no quarry. Whoever balances the game changes its stages in `src/content/monuments.ts` accordingly (this is an instruction, although it is more than a number) and keeps the tests passing.
 - **Do not state as fact:** that Hatshepsut ordered the Unfinished Obelisk; that Sadd el-Kafara is the oldest dam in the world (it is the oldest of its size); the meat figures for the Giza town; the 3,000 men of Mentuhotep III's expedition; a weight for talatat blocks; named pets and similar charming details; "270 blocks a day" (if a rate is given, about 240, and as an estimate); a barge rate in tonnes a month (an estimate at best).
-- **Simplified, and to be labelled so where shown:** the festival of Min lasted four days (one in the game); the jubilee (Sed festival) came in year 30 and then every three to four years.
+- **Simplified, and to be labelled so where shown:** the festival of Min lasted four days (one in the game) [corrected: one day, "After the second reading", 1]; the jubilee (Sed festival) came in year 30 and then every three to four years.
 - **Supported and usable:** rations more than about half a month late stopped work (18 days in the record); the yearly re-survey of fields by rope-stretchers; long runs of rest days for the tomb artisans (the record shows more than a third of the year at Deir el-Medina under Merneptah; "a quarter to a third" is this project's own round figure and must not be shown as history); fine stone arriving by boat in the flood season (Merer's log covers July to November, which does not prove that none moved at other times); 8,368 men on Ramesses IV's quarry expedition, of whom 900 died.
 - **Mission 7 (the Faiyum), more:** Senusret II is "credited with" beginning the works there; it is not proven. His pyramid and the town are being founded in the mission, not old. Do not show Senusret III's forts or canal, Amenemhat III's works at Hawara, or the colossi of Biahmu.
-- **Mission 8 (Waset), more:** the obelisk that survives was quarried in years 15 to 16 of the reign, about 1465 to 1464 BC, so the obelisks come late in the mission and the mission runs to about 1464 BC. Seven months for the work in the quarry is the figure given by the inscription on the obelisk's own base (confirmed in the verification log of `egypt/03`; `egypt/07` could not confirm it separately): the game may use it, worded as "the inscription on its base says". Give no exact years for the building of the terraced temple.
+- **Mission 8 (Waset), more:** the obelisk that survives was quarried in years 15 to 16 of the reign, about 1465 to 1464 BC, so the obelisks come late in the mission and the mission runs to about 1464 BC. Seven months for the work in the quarry is the figure given by the inscription on the obelisk's own base (confirmed in the verification log of `egypt/03`; `egypt/07` could not confirm it separately): the game may use it, worded as "the inscription on its base says". Give no exact years for the building of the terraced temple [changed: "After the second reading", 3].
 - **The end of the flood:** the yearly flood ended with the High Dam at Aswan (its reservoir filled from 1964; finished 1970), not with the dam of 1902.
 - **Placing by the water during the flood (ruling for the core, to be made in the next round of fixes):** a flood-proof building may be placed on its bank or marsh while the flood stands over it.
 
@@ -132,7 +132,7 @@ The design gave every field a fertility that crops used up and the flood restore
 
 ### 5. Labour, in words
 
-- Say "it is thought that many farmers served on the king's works while their fields lay under water", not that they were free and did so. The evidence is indirect (`egypt/05`, `egypt/07`).
+- Say "it is thought that many farmers served on the king's works while their fields lay under water", not that they were free and did so. The evidence is indirect (`egypt/05`, `egypt/07`) [now: "After the second reading", 4].
 - The duty is shown as a cost: the labour panel says what a call-up eats in rations each day, and what it does to ma'at when it runs all year. (The rules already charge both.)
 - The crews of a great work are paid and fed Egyptians. Never slaves.
 
@@ -156,7 +156,7 @@ The design gave every field a fertility that crops used up and the flood restore
 | 6 | The briefing does not say that poor floods ended the Old Kingdom. It says the kingdom has come apart, that governors rule their own districts, that the causes are argued over, and that the game sets a run of poor floods as the test. |
 | 7 | The school of scribes first appears here (the research places it in the Middle Kingdom). |
 | 8 | As ruled before. |
-| All | Dates carry "c.". The history card of missions 1 and 2 says that ma'at, the season names Akhet, Peret and Shemu, and the flood names are later than the mission, and that the game uses them throughout for the sake of one clear set of words. No discovery is given a date in its note: the research found no first dates for the potter's wheel, the plough or plank boats. |
+| All | Dates carry "c.". The history card of missions 1 and 2 says that ma'at, the season names Akhet, Peret and Shemu, and the flood names are later than the mission, and that the game uses them throughout for the sake of one clear set of words. No discovery is given a date in its note: the research found no first dates for the potter's wheel, the plough or plank boats [it has now: "After the second reading", 5]. |
 
 ### 8. Smaller corrections
 
@@ -206,7 +206,7 @@ Two independent reviewers (the Android shell, privacy and the build; history, ho
 8. **The people on the map are women and men** (hist-8). About half of the walking figures are women, drawn in the long dress of the Egyptian convention, in the work that the research gives them (docs/research/egypt/06: among others carrying water, grinding and baking, brewing, weaving, trading at the market, gleaning at harvest, mourning and music); the gangs at a great work and the expeditions stay men, as the research has them.
 9. **Irrigation is the villages' work** (hist-13). One general history note says that each basin's dikes and canals were kept by the people who farmed it and not run by the state, and that the game's dikes and canals, drawn tile by tile by the player, stand in for those basins. It is listed on the cards of missions 2, 6 and 7 and in the History panel.
 10. **Nubia** (hist-9) is a neighbour with rulers, towns and trade of its own, not only the place gold comes from: one history note from the research (docs/research/egypt/03 and 05), shown where the game first sends an expedition south.
-11. **What the notes rest on** (hist-12). The summary of the accuracy pass is corrected to say what was done, and the note on sources says in one sentence that the notes on crafts, homes, worship, the court and ma'at rest on standard books that were recalled, not re-read.
+11. **What the notes rest on** (hist-12). The summary of the accuracy pass is corrected to say what was done, and the note on sources says in one sentence that the notes on crafts, homes, worship, the court and ma'at rest on standard books that were recalled, not re-read. [No longer true and no longer said: "After the second reading", 6.]
 
 ## After the rules package (25 December 2026)
 
@@ -215,6 +215,18 @@ Two independent reviewers (the Android shell, privacy and the build; history, ho
 3. **Mission 1's guide** tells the player once, where it speaks of building homes, that a road lets people cross the old flood channel beside the village when it holds water.
 4. **The map generator's bound stays at 0.4**: the engineer who found the test loosened put it back and mended the generator instead. That is the way to do it.
 
+
+## After the second reading of the older research (28 December 2026)
+
+The eight documents in `docs/research/egypt/` were read again, against works that were opened. What that changes in the rulings above; the evidence for each sentence is in `history-check-second-reading.md`, the works in `history-notes.md`.
+
+1. **The festival of Min lasted one day,** not four, by the calendar of the temple at Medinet Habu (Murnane 1980, pp. 28 and 32–38). The game's one day is right as history, and no label is needed.
+2. **Imhotep.** The statue base of Djoser found at the site gives him more titles than chancellor, "builder and sculptor" among them. "Vizier" and "architect" stay unsaid, and so does that he designed the pyramid: no text of his time says it.
+3. **Hatshepsut's terraced temple** may be given its years as the works give them: begun by about year 7 of the reign, with the builders' own dated notes from year 10 to year 20. The game still does not build it.
+4. **Farmers on the king's works in the flood season** was Petrie's idea of 1883. Dates in masons' marks at Dahshur show pyramid work going on all through the year (Roth 1991, p. 132, note 42). The game tells both, as `note.labour` does. The rule stays as it is: a player calls crews up never, in the flood season, or all year at a price in ma'at.
+5. **First dates of three discoveries are known now as "not later than":** the potter's wheel in Dynasty 5 or 6, the plough in paintings early in Dynasty 4, plank boats in Dynasty 1. The notes still give no year. The wheel came a thousand years after mission 2, which offers it: the rules stay, and missions 2 to 5 call the discovery the turning stand, which the potters of those ages had.
+6. **No note rests on memory any more.** The sentence about recalled books is gone from the list of sources. Every note names the works that were opened for it, and the player sees them on the card.
+7. **Two notes that were ruled on 24 December are not written yet:** that irrigation was the villages' work, and Nubia as a neighbour ("After the first two reviews", 9 and 10).
 
 ## Publishing the first build for every system (27 December 2026)
 

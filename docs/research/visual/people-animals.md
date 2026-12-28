@@ -199,7 +199,7 @@ Rule of thumb: barefoot, bare-chested men in short white linen; women in plain w
 
 **Look at** Djar's ploughman [22]; Paheri, plate III, bottom row [36].
 
-**The game says** `disc.oxPlough.h`: "one man guiding it and another leading the animals; it never changed." The two men are confirmed [22], [36]; "never changed" was not found in a source. `b.pasture.h` "Cattle drew the plough, threshed the grain": confirmed [22], [10].
+**The game says** `disc.oxPlough.h`: "one man guiding it and another leading the animals; it never changed." The two men are confirmed [22], [36]. On the change: "No significant changes of plow type are apparent through time" (K. W. Butzer, *Early Hydraulic Civilization in Egypt*, Chicago 1976, p. 89; read on 27 December 2026), so the note now says that the plough "hardly changed". `b.pasture.h` "Cattle drew the plough, threshed the grain": confirmed [22], [10].
 
 ### sowHoe — Sowing and hoeing
 
@@ -405,7 +405,7 @@ Rule of thumb: barefoot, bare-chested men in short white linen; women in plain w
 - c. 2050 BC: seven men in a file, short white wraps, upright, one hand on the rope before and one behind the body [35] SEEN.
 - A leader walks in front with the rope over one shoulder or behind the neck, turns to look, calls the step; a man at the back checks the ropes; an inspector watches the load [59].
 - The water man bends right down, or kneels on one knee, just before the runners and empties a slim tall jar, 0.5–0.6 m, mouth down [17] SEEN. Above eight haulers (about 2,730 kg) there is always one [59].
-- One man for each 336–348 kg [59]. The great statue of Djehutihotep (m7): 6.8 m high, 58 tonnes, 168 men, the pourer standing on the sledge, men with yokes bringing water [59].
+- One man for each 336–348 kg [59]. The great statue of Djehutihotep (m7): 6.8 m high, about 70 tonnes, 172 men on four ropes by the newest study (F. Monnier, *Journal of Ancient Egyptian Architecture* 4, 2020, p. 68; 58 tonnes and 168 men in [59] are older counts), the pourer standing on the sledge, men with yokes bringing water [59].
 - Who hauled: boat crews, recruits, young men, young soldiers, a company of priests; light loads by priests [59].
 - m8, small loads: six shaven priests drag a statue; two oxen and four men drag a coffin [33], [60] SEEN.
 
@@ -415,7 +415,7 @@ Rule of thumb: barefoot, bare-chested men in short white linen; women in plain w
 
 **Look at** Plates LII and LIV [17]; article with scenes and numbers, pp. 49–59 [59].
 
-**The game says** `disc.sledge.h`: "A scene in one tomb shows 172 men hauling a huge statue". The latest study opened counts 168 haulers [59]; 172 is the older figure. Better: "about 170 men".
+**The game says** `disc.sledge.h`: "A scene in one tomb shows about 170 men hauling a huge statue". Two studies count differently: 168 haulers [59], 172 in the newest, of 2020 (above).
 
 ### fishWork — Fishing with nets, traps, hooks
 

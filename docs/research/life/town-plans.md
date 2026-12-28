@@ -105,7 +105,7 @@ Plans and map SEEN: [1], figs 4.18-4.23; measured on their scales. m2 stands at 
 
 ### m5. Giza under Khufu, c. 2570 BC
 
-**What we have.** Khufu's own town is only known from drill cores and sewer trenches. The plan comes from Heit el-Ghurab, the "Lost City of the Pyramids", of his sons' and grandsons' time (Khafre and Menkaure), and from the priests' town of Queen Khentkawes, a little later. [2][17][18]
+**What we have.** Khufu's own builders may have lived in a large settlement that begins 50 m south of his valley temple and runs on for 1.8 km: it lies under modern houses, only drill cores and sewer trenches have met it, and the excavators call it "Old Kingdom" without naming a king [19, pp. 104-105]. The plan comes from Heit el-Ghurab, the "Lost City of the Pyramids", of his sons' and grandsons' time (Khafre and Menkaure), and from the priests' town of Queen Khentkawes, a little later. [2][17][18]
 
 **Khufu's own town:** two thick layers of brick buildings of the Old Kingdom (no reign can be told) begin 50 m south of his valley temple and run on for 1.8 km, between the desert edge on the west and a river channel on the east; more may lie on the far bank. [19] So town, desert and water lie close together here, and most of the fields lie east of the river (section m4, "For the map").
 
@@ -517,7 +517,7 @@ Second reader: a fresh Claude helper who did not write this sheet, 27 December 2
 
 - **Touching:** homes share walls from the end of m2 on; in m1 and most of m2 huts stand apart. No paved town street was found for any mission: bare earth, at Giza beaten silt or limestone chips.
 - **Water:** m5 has a pool with a dyke, a basin and a channel before the town. In m8 Karnak is an island between two arms; its basin and canal come later, and so does every quay of dressed stone.
-- **Landing place of m4:** Elephantine had a bank of granite blocks. `../visual/town-boats.md` still says that none of m2 to m4 was found; its own source, here [60], names this one.
+- **Landing place of m4:** Elephantine had a bank of granite blocks. `../visual/town-boats.md`, whose own source, here [60], names this one, has been corrected.
 - **Walls:** none round the town in m1, m2 (only a log palisade inside it) and m8; none sure in m3 and m5; ring walls in m4 and m6, in m7 for state towns only.
 - **Graves of Giza** (m5) begin right behind the last houses. **Great houses** of m4 and m5 are 27 x 34 m, not 40 x 40 m.
 - **Direction:** table C is new; Lahun faces the four points of the compass.

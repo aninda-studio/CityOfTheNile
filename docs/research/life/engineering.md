@@ -289,7 +289,7 @@ brick [24]; working stress one fifth and one sixth of the breaking stress]
 
 | Face | Degrees from the ground | Back for each metre up | Source |
 |---|---|---|---|
-| Niched brick tombs, Dynasty 1 (m3) | upright; a plain one of the end of the dynasty 83 | 0; 12 cm | [20, p. 8] [21, p. 100] |
+| Niched brick tombs, Dynasty 1 (m3) | upright at Saqqara, leaning in noticeably at Naqada (`religion-works.md`); a plain one of the end of the dynasty 83 | 0; 12 cm | [20, p. 8] [21, p. 100] |
 | Brick mastabas up to Khufu | 85 or more under the plaster | 0-9 cm | [41, p. 6] |
 | Brick mastabas at Meidum | 70-82, mostly 74-76 | 14-37 cm, mostly 25-29 | [28, p. 12-15] |
 | Stone mastabas under Khufu (m5) | 73-77, mostly 74-75, in small steps 26-39 cm high and 8-11 cm deep | 23-31 cm | [41, app. A] |
@@ -335,7 +335,7 @@ The niched tomb is 2.5 times as long as wide, the game's only 1.3 times: 5 x 2 t
 | A schoolbook sum (after m8) | 383 m long, 29 m wide, 31.5 m high at the end (or 22 m, if the 60 cubits run along the side slope) | 1 in 12 (or 1 in 17) | [39, p. 90]; [1, p. 42-43] |
 
 - **For the game:** a hauling ramp rises 1 in 10 (at most 1 in 5, with stairs and posts beside it) and is 3.5 to 5 m wide
-  (0.75 to 1.1 tile). In m4 and m5 it is a bank of pale chips and clay between rough stone walls; brick only at the sun temple and
+  (0.75 to 1.1 tile). In m4 and m5 it is a bank of pale chips and clay (walls of rough stone along its sides are in no source, `religion-works.md`); brick only at the sun temple and
   in m7 and m8.
 - At 1 in 10 a height of 35 m needs 350 m of ramp. So show its first part only, or ramps that lean on the building [inferred].
 - Damp earth in a heap stands at 42 to 45 degrees [1, p. 42-43].
@@ -444,7 +444,7 @@ In m5 a tomb of this kind is stone: small steps of drab limestone filled with gr
 
 | Stage | Shows |
 |---|---|
-| platform | first in whitewashed brick; slanting brick ramps |
+| platform | the first building of brick, yellowish outside (`religion-works.md`); slanting brick ramps |
 | court | paving over the ramps, store rooms, basins, a wall |
 | obelisk | a base with sides of 76 degrees and a **thick, short obelisk built of blocks** |
 | altar | one low altar of white alabaster, in the open court east of the obelisk |
@@ -469,7 +469,7 @@ lies as a pale fan below the door (`religion-works.md`).
 | bases | a square **granite** block with a groove along one edge |
 | hauling | the shaft lying on a sledge over 30 m long, on a track of wet mud |
 | raising | leaning over a brick ramp, its foot in the groove (how it was done is unknown) |
-| gilding | upright, the point shining |
+| gilding | upright, the upper part pale gold (electrum), the lower part bare red granite; how far down the metal went is not known (`religion-works.md`) |
 
 ### 3.10 Tools by age
 
@@ -1000,6 +1000,6 @@ Second reader: a fresh Claude helper who did not write this sheet, 27 December 2
 - **Stone:** the white wall of the step pyramid stands from the first bench on; four white corner walls stand in the pit of a tomb; hauling ramps of brick only at the sun temple and in m7 and m8; columns of one stone in m5 and m6, of drums in m8; men haul the stone, not oxen; the great statue of m7 weighs about 70 t.
 - **Boats:** m3 has one pole near the bow, m5 paddles or oars; a cargo boat is about 3 x 1 tiles, a stone barge 5.5 to 6.5 tiles long; at Elephantine (m4) boats lay at a bank of granite blocks.
 - **Sources:** all 62 were opened, [22] only as an abstract, [2] and [3] at their second address.
-- **Sheets that say otherwise:** `town-boats.md` gives the basalt road 2.4 m, the survey [51] 2.1 m; `crafts-goods.md` puts stair wells after m8, the newest study [62] lets them begin with Dynasty 18; `weather-and-people.md` lets mud walls fall after 0.5 m of standing water, [8] says this only of loose bricks on the ground.
+- **Sheets that said otherwise,** all brought into line by 28 December 2026: `town-boats.md` on the width of the basalt road (2.1 m by the survey [51]), `crafts-goods.md` on stair wells (they begin with Dynasty 18 [62]), `weather-and-people.md` on mud walls in water ([8] speaks of loose bricks on the ground). This sheet itself was corrected after `religion-works.md`: the niched walls of Naqada lean, no stone walls beside the ramp of m5, the first sun temple yellowish and not whitewashed, more than the point of an obelisk shining.
 - **Still weak:** no ancient dike, ditch or canal has been measured, all sizes are of 1889 or worked out; loads of boats rest on boats of about 1800; the masts of m3 and m4; widths of vaults before m7; how much a roof bears.
 - **Keep plain or wait:** the kind of ramp at Khufu's pyramid and the raising of obelisks (nobody knows); everything burnt (section 7 is empty).

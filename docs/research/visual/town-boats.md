@@ -60,7 +60,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 - A clerk squats and writes down what is landed (seen). [15][29]
 - For m8: the gear of a laid-up ship in neat stacks on the shore: oars, mast, yards, sail (tomb of May at Amarna, c. 1340 BC). [72]
 - For m5: blocks of white limestone, on average 2.5 tonnes, brought on deck from Tura by a crew of about 40; [45] they wait on wooden sledges at the head of the ramp. [47, inferred]
-**When** One form if the bank is of earth. No landing place of the first dynasties has been found and none is pictured before the New Kingdom; even then, apart from basins in front of temples, the painters show only boats tied to pegs on the shore. [72] The brick casing and ramps are known from m5 on; leave them out for m2 to m4 if the picture allows it.
+**When** One form if the bank is of earth. No landing place of the first dynasties has been found on the open river but one: at Elephantine, about the age of m4, boats lay at a bank of granite blocks (engineering.md; town-plans.md). None is pictured before the New Kingdom; even then, apart from basins in front of temples, the painters show only boats tied to pegs on the shore. [72] The brick casing and ramps are known from m5 on; leave them out for m2 to m4 if the picture allows it.
 **Never** A quay of dressed stone with steps and rope holes: the one at Karnak is centuries later than m8. [32] No iron rings, cranes, pulleys, wooden piers on piles. The long stone jetty and the store of stone anchors belong to the Red Sea coast, not to the river. [8][81]
 **Look at** The Giza basin [23]; loading Hatshepsut's ships, Naville III, plate LXXIV [33]; Kenamun's ships at the quay [29].
 **The game says** Khufu's logbook and the harbour at Giza: confirmed by Tallet's edition; the haulers wrote of "She-Khufu", the pool of Khufu. [45] Boats north with the current, south on the wind: confirmed. [22] One word for "riverbank" and "marketplace": supported. The word *mrjt* (meryt) means river bank or landing place, and in texts of the tomb-builders' village also a market place [72]; its "local river-bank market" is known as well. [28] These texts are later than m8.
@@ -78,7 +78,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 **When** One form.
 **Never** A basin dug into the bank for the ferry (nothing speaks for it), a cable or chain ferry, a raft on inflated skins, a wooden pier, a bell, a hut with a sign.
 **Look at** The small tender with an awning at the lower edge of Lepsius II, plate 96 [31]; the small boats of Meryneith's harbour [15].
-**The game says** "There were no paved roads" is wrong: a road of sandstone slabs and petrified wood, 2.4 m wide, ran from the basalt quarries to Qasr al-Sagha in the northern Faiyum in the early third millennium BC, and a quarry road at Abusir was about 10 m wide. "Everything went on people's backs or on donkeys" is too strong: heavy stone went on sledges, and rare ox-carts are shown. [47] The width of 800 to 1,000 m is given without a source; an archaeologist of the Giza harbour reckons with 500 m near Cairo. [23] Better: "The river was a barrier and at the same time Egypt's great road. Paved roads were rare and served quarries; on land most loads went on people's backs or on donkeys, and heavy stone on sledges."
+**The game says** "There were no paved roads" was wrong of Egypt and is right of the valley, as the note now has it: in the desert a road of sandstone slabs and petrified wood, 2.1 m wide by the geologists' survey (engineering.md; 2.4 m in [47]), ran from the basalt quarries to Qasr al-Sagha in the northern Faiyum in the early third millennium BC, and a quarry road at Abusir was about 10 m wide. "Everything went on people's backs or on donkeys" is too strong: heavy stone went on sledges, and rare ox-carts are shown. [47] The width of 800 to 1,000 m is given without a source; an archaeologist of the Giza harbour reckons with 500 m near Cairo. [23] For the whole valley 800 to 1,000 m is right (land-plants.md, from its source 1).
 
 ### townCentre — the headman's or mayor's house (3x3 tiles, 13.8 m square; as the meeting ground in m1)
 **Show** (niched gate: m3 to m5)
@@ -108,7 +108,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 - If only two forms can be made: the porch for m6 to m8, the niched gate for m3 to m5, and let m2 use the meeting ground of m1 with a fence of posts. [guess]
 **Never** In m2: brick niches, a white plaster front, masts with pennants. In any mission: rows of windows, domes, stone columns or sloping gate towers of stone (those belong to temples).
 **Look at** Figures of the Nekhen gate in [2]; plan and pictures of the mayor's house [16][18]; Met 20.3.13, the porch and garden [37].
-**The game says** "Another wall between rich and poor" is confirmed: Petrie's plan of Lahun has a strip of "closely packed workmen's houses" outside "the thick wall" of the part with the great houses. [55] That the town centre is the game's own device: fair.
+**The game says** "a second wall that set one quarter of small houses apart": right. Petrie's plan of Lahun has a strip of "closely packed workmen's houses" outside "the thick wall" of the part with the great houses. [55] It is not a wall between rich and poor, as the game said before: the newest study finds small houses on both sides of it and takes it for the border of two districts under separate offices (N. Moeller, in *Essays for the Library of Seshat*, Chicago 2017, pp. 188–190; read on 27 December 2026). That the town centre is the game's own device: fair.
 
 ### meetingGround (m1; on the plot of the town centre, 3x3 tiles)
 **Show**
@@ -126,7 +126,7 @@ Missions: m1 c. 4500 BC, m2 c. 3500, m3 c. 3100, m4 c. 2650, m5 c. 2570, m6 c. 2
 **When** m1 only.
 **Never** Moulded mud brick (none is reported from this level [50]), benches, poles with flags, carved posts, an altar or idol, white plaster, a chief's seat, donkeys (the bones of about this age, from c. 4600 to 4400 BC, are only "thought to be" donkey [80]).
 **Look at** Plan and photographs of Level 1 at Tell el-Samara [50]; the mud bins at Badari, plates X and XI [58].
-**The game says** Supported: huts, hearths and pits are what is reported, and no shared place. [50] The fishing note "no boat is known from these villages" needs care: little clay boats, "rough little troughs", lay in graves of the Badari culture in the south, [58] and a survey of travel puts vessels in the fifth millennium BC. [46] Better: "No boat has been found in these villages, but small clay boats lay in graves of nearly the same age in the south."
+**The game says** Supported: huts, hearths and pits are what is reported, and no shared place. [50] The fishing note "no boat is known from these villages" needs care: little clay boats, "rough little troughs", lay in graves of the Badari culture in the south, [58] and a survey of travel puts vessels in the fifth millennium BC. [46] Nearer still: a clay model of a boat lay in the rubbish of Merimde itself (homes-food.md, fishing place of m1). The note now names it.
 
 ### scribes (2x2 tiles, 9.2 m square; m3 to m8)
 **Show**
@@ -418,14 +418,14 @@ All opened on 25 December 2026. Kind: P = peer-reviewed paper or academic book; 
 - **Ferry landing and ferry boat**: no picture, model or excavated place named as such.
 - **Shared meeting place of m1**: none reported. [50]
 - **Market before the 5th Dynasty**: neither picture nor text.
-- **Landing places of m2 to m4 on the river**: none found and none pictured. [72]
+- **Landing places of m2 to m4 on the river**: none pictured [72], and only one found, a bank of granite blocks at Elephantine of about the age of m4 (engineering.md).
 - **Guard tower before c. 1340 BC**: no picture and no measured ruin of a small post; the size given is a guess.
 - **Flags of gates and offices**: one possible post hole at Nekhen, [2] no colour, no shape.
 - **Awning or canopy over judges**: no source.
 - **Pennant of an expedition office**: no source.
 - **Hired donkeys before a court**: only in a search extract of the Petrie Museum's index of ostraca; the page itself could not be opened, so it is not used here.
 - **Measuring rope before the New Kingdom**: no picture found.
-- **Width of the river at 800 to 1,000 m**: not in the sources opened; 500 m near Cairo is the one figure read. [23]
+- **Width of the river at 800 to 1,000 m**: not in the sources opened for this sheet, but in land-plants.md; 500 m near Cairo is the one figure read here. [23]
 
 ## Check
 

@@ -6,9 +6,9 @@
 // one work reads the same wherever it is named.
 //
 // What may stand here: a work that was opened for the research, named in the "Sources" of a document in
-// docs/research. No encyclopaedia that everybody can write, no blog, nothing from memory, and no work that was only
-// seen quoted. "Abstract" says that no more than that was read. Authors and titles are names and are not translated;
-// links stand in the research.
+// docs/research, or for the notes themselves, named in docs/design/notes/history-notes.md. No encyclopaedia that
+// everybody can write, no blog, nothing from memory, and no work that was only seen quoted. "Abstract" says that no
+// more than that was read. Authors and titles are names and are not translated; links stand in the research.
 
 export const WORKS = {
   /** The river, the flood and the farming year. */
