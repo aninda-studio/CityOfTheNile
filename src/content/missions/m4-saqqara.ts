@@ -15,6 +15,7 @@
 // house of theirs). The king's men did fetch copper from Sinai: their slag and crucibles lie there.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 import { TURNING_STAND } from '../text/early-crafts.en';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m4';
 
@@ -225,5 +226,6 @@ export const M4_SAQQARA: MissionDef = {
   ],
   tutorial: TUTORIAL,
   readAs: READ_AS,
+  drawAs: FORMS.m4,
   historyCards: ['b.stepPyramid.h', 'b.mastaba.h', 'b.quarry.h', 'note.labour', 'b.expeditionOffice.h'],
 };

@@ -19,6 +19,7 @@
 // fetch; the king's pyramid beside the town, which the game has no work for; and every work of the
 // later kings in the lake country.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m7';
 
@@ -260,5 +261,6 @@ export const M7_FAIYUM: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
+  drawAs: FORMS.m7,
   historyCards: ['b.school.h', 'b.scribes.h', 'note.land', 'note.homes', 'b.physician.h'],
 };

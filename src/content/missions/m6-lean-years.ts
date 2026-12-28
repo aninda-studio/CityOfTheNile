@@ -22,6 +22,7 @@
 // that the town's homes and food follow other places and times, and that the physician's house and
 // the local court are guesses here. No pyramid and no mastaba are offered.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m6';
 
@@ -288,6 +289,7 @@ export const M6_LEAN_YEARS: MissionDef = {
   ],
   tutorial: TUTORIAL,
   readAs: READ_AS,
+  drawAs: FORMS.m6,
   historyCards: [
     'note.flood',
     'note.floodNames',

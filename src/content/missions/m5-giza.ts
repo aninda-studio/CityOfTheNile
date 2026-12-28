@@ -27,6 +27,7 @@
 // for speed instead.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 import { TURNING_STAND } from '../text/early-crafts.en';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m5';
 
@@ -299,6 +300,7 @@ export const M5_GIZA: MissionDef = {
   ],
   tutorial: TUTORIAL,
   readAs: READ_AS,
+  drawAs: FORMS.m5,
   historyCards: [
     'b.pyramid.h',
     'good.granite.h',

@@ -602,10 +602,11 @@ export interface MissionDef {
   readAs?: Readonly<Record<string, string>>;
   /**
    * Buildings this mission shows with another drawing: the building on the left is drawn, on the map
-   * and as an icon, with the drawing named on the right ('granary' as 'storePit'; the art lists the
-   * names it has). The footprint stays the building's own. A key that begins 'good:' gives a good
-   * another picture in the same way ('good:mudbrick' as a heap of dried mud). It changes nothing but
-   * pictures: the rules never read it.
+   * and as an icon, with the drawing named on the right ('granary' as 'storePit'). That is a name in the
+   * list of photographs (src/art/pictures.json); where the old drawings, which still make the icons, do
+   * not have it, they keep the building's own. The footprint stays the building's own. A key that begins
+   * 'good:' gives a good another picture in the same way ('good:mudbrick' as a heap of dried mud). It
+   * changes nothing but pictures: the rules never read it.
    */
   drawAs?: Readonly<Partial<Record<BuildingId | `good:${GoodId}`, string>>>;
 }

@@ -20,6 +20,7 @@
 // src/content/text/early-crafts.en.ts), and the note on bread and beer tells of this age's breweries.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 import { TURNING_STAND } from '../text/early-crafts.en';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m2';
 
@@ -186,6 +187,7 @@ export const M2_NEKHEN: MissionDef = {
   ],
   tutorial: TUTORIAL,
   readAs: READ_AS,
+  drawAs: FORMS.m2,
   // The note on bread and beer by the mission's own key: the briefing shows this card before `readAs` holds.
   historyCards: ['b.market.h', `${TEXT}.as.b.bakery.h`, 'note.floodNames', 'note.maat'],
 };

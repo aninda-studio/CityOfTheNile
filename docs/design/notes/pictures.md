@@ -14,7 +14,8 @@ designer's decisions and the contracts between the parts of the work.
    official bodies; no Wikipedia, blogs or travel sites) and has been checked by a second reader who opened
    the sources again. What nobody knows is marked as a guess there and stays plain in the picture. Where one
    form would be plainly wrong for some missions, the building gets an early and a late form (a mission's
-   `drawAs` table chooses).
+   `drawAs` table chooses; missions 2 to 7 take theirs from `src/content/missions/forms.ts`, mission 1 has
+   its own beside its words). A valley for free building has no date and shows every building's own picture.
 1. **Realistic.** The map should look like the real place photographed from the air on a clear afternoon:
    natural colours, worn hand-made surfaces, real plants, true proportions, light worked out by the laws of
    light. No outlines, no glow, no toy shapes, no candy colours. The sun stands in the west-south-west, 46

@@ -17,6 +17,7 @@
 // about this age, while the first plough known is painted in a tomb some centuries younger.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
 import { TURNING_STAND } from '../text/early-crafts.en';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m3';
 
@@ -212,5 +213,6 @@ export const M3_WHITE_WALLS: MissionDef = {
   ],
   tutorial: TUTORIAL,
   readAs: READ_AS,
+  drawAs: FORMS.m3,
   historyCards: ['b.whiteWalls.h', 'b.scribes.h', 'b.nilometer.h', 'b.market.h', 'b.expeditionOffice.h'],
 };

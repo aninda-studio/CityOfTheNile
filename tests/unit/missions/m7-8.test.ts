@@ -148,7 +148,7 @@ describe.each(PLANS)('mission $mission.id: what it offers', ({ mission, never, n
     expect(offered).toEqual(expect.arrayContaining(['scribes', 'school']));
     expect(mission.start.known).toContain('copperTools');
     // Mission 8 shows its great temple under its own name, the temple of Amun (ruling 1 of the
-    // historians' reports). Nothing else is read otherwise, and nothing is drawn otherwise.
+    // historians' reports). Nothing else is read otherwise. Mission 7 shows its temple in the form of its age.
     if (mission.id === 'm8') {
       expect(Object.keys(mission.readAs ?? {}).sort()).toEqual([
         'b.greatTemple',
@@ -156,7 +156,7 @@ describe.each(PLANS)('mission $mission.id: what it offers', ({ mission, never, n
         'b.greatTemple.h',
       ]);
     } else expect(mission.readAs).toBeUndefined();
-    expect(mission.drawAs).toBeUndefined();
+    expect(mission.drawAs).toEqual(mission.id === 'm7' ? { temple: 'templeEarly' } : undefined);
   });
 
   test('can build everything it offers: each discovery needed is known or can be learnt', () => {

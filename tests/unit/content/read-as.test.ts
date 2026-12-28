@@ -33,6 +33,7 @@ import {
   stockView,
 } from '../../../src/core';
 import { Actors } from '../../../src/render/actors';
+import { PICTURES } from '../../../src/render/pictures';
 import { categoriesOf, pictureOf } from '../../../src/ui/game/BottomBar';
 
 const owns = Object.prototype.hasOwnProperty;
@@ -198,12 +199,73 @@ describe('readAs and drawAs: the missions', () => {
     m8: M8_READ_AS,
   };
 
-  it('only mission 1 draws anything otherwise, and the others read otherwise only what is named here', () => {
+  it('the missions after the first read otherwise only what is named here', () => {
     for (const mission of CONTENT.missions) {
       if (mission.id === 'm1') continue;
       if (mission.id in READ_AS) expect(mission.readAs, mission.id).toEqual(READ_AS[mission.id]);
       else expect(mission.readAs, mission.id).toBeUndefined();
-      expect(mission.drawAs, mission.id).toBeUndefined();
+    }
+  });
+
+  // Which form belongs to which age: "When" under each building in docs/research/visual.
+  it('every age shows the form of a building that belongs to it', () => {
+    const form = (id: string, type: BuildingId): string =>
+      CONTENT.missions.find((m) => m.id === id)?.drawAs?.[type] ?? type;
+    const through = (type: BuildingId, ids: readonly string[]): string[] => ids.map((id) => form(id, type));
+    // The headman: an oval court with four great posts, then a gate folded into niches, then a house with a porch.
+    expect(through('townCentre', ['m2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'])).toEqual([
+      'townCentrePosts',
+      'townCentreEarly',
+      'townCentreEarly',
+      'townCentreEarly',
+      'townCentre',
+      'townCentre',
+      'townCentre',
+    ]);
+    // Posts, reeds and mats before the first dynasties are over; brick from the age of the pyramids on.
+    expect(through('shrine', ['m2', 'm3', 'm4', 'm8'])).toEqual([
+      'shrineEarly',
+      'shrineEarly',
+      'shrine',
+      'shrine',
+    ]);
+    // No town had a temple of stone before the New Kingdom.
+    expect(through('temple', ['m4', 'm5', 'm6', 'm7', 'm8'])).toEqual([
+      'templeEarly',
+      'templeEarly',
+      'templeEarly',
+      'templeEarly',
+      'temple',
+    ]);
+    expect(through('cemetery', ['m2', 'm3', 'm5', 'm8'])).toEqual([
+      'cemeteryEarly',
+      'cemetery',
+      'cemetery',
+      'cemetery',
+    ]);
+    // Benches of brick before Giza, blocks of pale stone beside its pyramids.
+    expect(through('mastaba', ['m3', 'm5'])).toEqual(['mastaba', 'mastabaStone']);
+    // Every age is open at once in a valley for free building, and mission 8 is the age of the usual pictures.
+    for (const mission of CONTENT.missions) {
+      if (/^(free|dev|m8)/.test(mission.id)) expect(mission.drawAs, mission.id).toBeUndefined();
+    }
+  });
+
+  it('draws a building only as something that has been photographed, on its own footprint', () => {
+    for (const mission of CONTENT.missions) {
+      const offered: string[] = [...mission.allowed.buildings, 'townCentre'];
+      for (const [type, name] of Object.entries<string | undefined>(mission.drawAs ?? {})) {
+        if (type.startsWith('good:')) continue;
+        const at = `${mission.id}: ${type} as ${name}`;
+        const own = PICTURES[type];
+        const form = name === undefined ? undefined : PICTURES[name];
+        expect(offered, at).toContain(type);
+        expect(form, at).toBeDefined();
+        expect([form?.w, form?.h], at).toEqual([own?.w, own?.h]);
+        // What turns with the water, grows or is built in stages does so in every form.
+        expect(form?.facings, at).toEqual(own?.facings);
+        expect((form?.steps.length ?? 0) > 0, at).toBe((own?.steps.length ?? 0) > 0);
+      }
     }
   });
 
