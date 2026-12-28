@@ -203,11 +203,8 @@ describe('beasts tied at home and shut in pens', () => {
       for (const b of y.town.beings) {
         // Turned to it, with the head down.
         if (!settled(b) || (b.actName !== 'feed' && b.actName !== 'drink')) continue;
-        const far = (x: number, z: number): number =>
-          Math.hypot(
-            b.x + (Math.cos(b.heading) * b.length) / 2 - x,
-            b.y + (Math.sin(b.heading) * b.length) / 2 - z,
-          );
+        const [mx, mz] = [b.x + Math.cos(b.heading) * b.mouth, b.y + Math.sin(b.heading) * b.mouth];
+        const far = (x: number, z: number): number => Math.hypot(mx - x, mz - z);
         if (b.actName === 'feed' && b.company.sort.name !== 'posts') {
           eats++;
           expect(Math.min(...b.company.laid.map((l) => far(l.x, l.y)))).toBeLessThan(0.14);
@@ -217,10 +214,6 @@ describe('beasts tied at home and shut in pens', () => {
           expect(piece && y.town.places.yardIn(piece)?.floor).toBeDefined();
           if (!piece) continue;
           // The muzzle is over something that stands there, or close beside it.
-          const [mx, mz] = [
-            b.x + (Math.cos(b.heading) * b.length) / 2,
-            b.y + (Math.sin(b.heading) * b.length) / 2,
-          ];
           const floor = y.town.places.yardIn(piece)?.floor;
           const close = [-0.07, 0, 0.07].some((dx) =>
             [-0.07, 0, 0.07].some((dz) => {
@@ -293,7 +286,14 @@ describe('beasts tied at home and shut in pens', () => {
     y.pass(60, () => {
       for (const act of acts()) day.add(act);
     });
-    for (const act of ['chew', 'feed', 'stand', 'alert', 'shake', 'drink']) expect(day).toContain(act);
+    for (const act of ['chew', 'feed', 'stand', 'alert', 'shake']) expect(day).toContain(act);
+    // They drink seldom, but in four minutes several of them do, each for a few seconds.
+    const drinks = new Map<number, number>();
+    y.pass(240, () => {
+      for (const b of y.town.beings)
+        if (b.actName === 'drink') drinks.set(b.who, (drinks.get(b.who) ?? 0) + 1 / 30);
+    });
+    expect([...drinks.values()].filter((seconds) => seconds > 2).length).toBeGreaterThan(3);
     y.at(1, 60);
     const lying = y.town.beings.filter((b) => ['chew', 'sleep', 'lie', 'down'].includes(b.actName));
     // Donkeys sleep on their feet, and some are still on the way home, with their man behind them.

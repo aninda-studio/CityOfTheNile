@@ -11,10 +11,11 @@ import type { Building, BuildingId, GameState, MissionDef, SimContext } from '..
 import { ageOf, climateOf } from './ages';
 import { Being, Leg } from './being';
 import { type Company, type CompanyKind, THINKS_EVERY } from './company';
-import { CrowdGrid, gapBetween } from './crowd';
+import { CrowdGrid, gapBetween, type Lying } from './crowd';
 import type { Piece } from './fabric';
 import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
 import { across, type Point } from './floors';
+import { roomInFold } from './folds';
 import { CALLING, type Ids } from './ids';
 import type { Kind, Walker } from './kinds';
 import { Land } from './land';
@@ -274,10 +275,47 @@ export class Town implements Ground {
       if (other === me || givesWay(other, me)) continue;
       const gap = Math.min(gapBetween(there, other), gapBetween(other, there));
       if (gap < 0 && gap < Math.min(gapBetween(me, other), gapBetween(other, me))) return false;
+      const asleep = sprawlOf(other);
+      if (asleep && bothWays(there, asleep) < 0 && bothWays(me, asleep) >= 0) return false;
     }
     return true;
   }
   private readonly beside: Being[] = [];
+
+  /**
+   * Whether it has room to sleep as its kind does, turned so: to lay its head back on its flank, or to roll over on its
+   * side, without its head in the fence or its legs in a neighbour. A litter that sleeps in one heap is no neighbour.
+   */
+  canSleep(me: Being, heading = me.heading): boolean {
+    const mine = me.sprawl(heading);
+    if (!mine) return true;
+    if (!this.isClear(me, mine)) return false;
+    const n = this.crowd.around(mine.x, mine.y, (mine.length + LONGEST) / 2, this.beside, MANY);
+    for (let k = 0; k < n; k++) {
+      const other = this.beside[k];
+      // Whoever walks past is gone in a moment.
+      if (other === me || other.speed > 0) continue;
+      if (other.company === me.company && (me.kind.huddles || other.kind.huddles)) continue;
+      const its = sprawlOf(other);
+      if (bothWays(mine, other) < 0 || (its && bothWays(mine, its) < 0)) return false;
+    }
+    return true;
+  }
+
+  /** Whether nothing that is built stands on a piece of ground beside somebody: no fence, no wall, no trough. */
+  private isClear(me: Being, { x, y, heading, length, breadth }: Lying): boolean {
+    const { door, doorOf } = me;
+    if (doorOf?.type === 'pasture') return roomInFold(doorOf, { x, y, heading, length, breadth }, []) >= 0;
+    const yard = door?.yard;
+    if (yard) return yard.floor.holds(x - yard.x, y - yard.y, heading, length, breadth);
+    // In the open: its middle, and the side that lies farther out than the body itself.
+    if (!this.dry(x, y)) return false;
+    const [c, s] = [Math.cos(heading), Math.sin(heading)];
+    const side = -s * (x - me.x) + c * (y - me.y) > 0 ? breadth / 2 : -breadth / 2;
+    for (const along of [-length / 2, 0, length / 2])
+      if (!this.ways.open(me.kind.walker, x + c * along - s * side, y + s * along + c * side)) return false;
+    return true;
+  }
 
   /** Whether one can walk straight to a point without coming up against anybody who stands or lies there. */
   clearTo(me: Being, x: number, y: number): boolean {
@@ -864,7 +902,7 @@ export class Town implements Ground {
   }
 
   private begin(me: Being, told: Step): boolean {
-    const step = told.do === 'stay' && me.air && me.skips === 0 ? aloft(me, told) : told;
+    const step = told.do === 'stay' ? this.asItCan(me, told) : told;
     me.step = step;
     me.stepTime = 0;
     me.arrived = true;
@@ -904,6 +942,12 @@ export class Town implements Ground {
       me.leg = firstLeg(me);
     }
     return true;
+  }
+
+  /** Whoever is still in the air circles until it can come down; and who has no room to sleep lies with its head up. */
+  private asItCan(me: Being, step: Stay): Step {
+    if (me.air && me.skips === 0) return aloft(me, step);
+    return step.act !== 'sleep' || this.canSleep(me, step.face ?? me.heading) ? step : headUp(step);
   }
 
   private lieDownAtOnce(me: Being, act: string): void {
@@ -1125,7 +1169,9 @@ export class Town implements Ground {
       return false;
     }
     if (!step.insists && me.stuck > HELD_UP) return this.givesUp(me);
-    const near = enters ? 0.3 : Math.max(step.near, 0.05 + me.speed * dt);
+    // The small ones can come to a stand nearer to a spot than the large ones.
+    const close = Math.min(0.05, me.length * 0.25);
+    const near = enters ? 0.3 : Math.max(step.near, close + me.speed * dt);
     if (left > near || (left > 0.06 && this.stillWades(me, step))) return this.tooLong(me, left);
     return this.atTheEnd(me, step);
   }
@@ -1562,6 +1608,11 @@ export class Town implements Ground {
     // The hours are those of its own day; while it walks they go slowly.
     me.needs.pass((passed / 10) * (walks ? 0.3 : 1), me.actName, this.heatFor(me), walks ? 0.6 : 0, shaded);
     if (me.hidden || me.air || me.leaving || me.skips > 0) return;
+    // Another has come to stand or to lie where it had laid its head: it lifts it.
+    if (me.actName === 'sleep' && me.step?.do === 'stay' && !this.canSleep(me)) {
+      me.step = headUp(me.step);
+      me.why = me.step.why;
+    }
     const { scares } = me.kind;
     if (scares >= STRANGE) this.unrest.note(me.x, me.y, passed * scares);
     if (me.calmIn > 0) me.calmIn -= passed;
@@ -1813,6 +1864,15 @@ function goes(me: Being): boolean {
   if (step === null || step.do === 'stay' || step.do === 'soar' || me.hidden) return false;
   return me.speed > 0.01 || me.air || step.do === 'go';
 }
+
+/** The nearest that two come to one another, whichever of them ends in the other. */
+const bothWays = (a: Lying, b: Lying): number => Math.min(gapBetween(a, b), gapBetween(b, a));
+
+/** The head that a sleeper has laid back, or the whole of it on its side; nothing of whoever is awake. */
+const sprawlOf = (b: Being): Lying | null => (b.actName === 'sleep' ? b.sprawl() : null);
+
+/** To lie awake instead of sleeping, for whoever has no room to lay its head back. */
+const headUp = (step: Stay): Stay => ({ ...step, act: 'lie', why: step.why === 'sleep' ? 'lie' : step.why });
 
 /** Whoever is still on the wing does nothing on the spot: it goes round over the place until that time is over. */
 function aloft(me: Being, step: Stay): Soar {

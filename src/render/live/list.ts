@@ -44,6 +44,8 @@ export interface Model {
   /** Longest side of its box in tiles, at size 1. */
   readonly longest: number;
   readonly length: number;
+  /** How far before its own origin the middle of the body lies, by which it stands on its place. */
+  readonly ahead: number;
 }
 
 const partOf = (span: Span): Part => ({ first: span[2], count: span[3] });
@@ -78,6 +80,7 @@ export class Models {
       far: partOf(entry.far ?? entry.near),
       longest: Math.max(...entry.box),
       length: entry.box[0],
+      ahead: entry.ahead ?? 0,
     };
     this.all.push(model);
     this.named.set(`${set}/${name}`, model);

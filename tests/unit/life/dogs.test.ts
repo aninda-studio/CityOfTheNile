@@ -11,6 +11,7 @@ import type { Being } from '../../../src/life/being';
 import type { CompanyKind } from '../../../src/life/company';
 import { HOUSEHOLDS } from '../../../src/life/errands';
 import { inTown } from './in-town';
+import { AtHerBelly } from './litter';
 import { addHerds } from './report';
 import { lifeOf, openTown, type TownName, wholeMap } from './towns';
 
@@ -112,11 +113,18 @@ describe('the day of a dog', () => {
   it('puppies lie in one heap at night, and tumble near the door by day', () => {
     const w = dogsOf('m8', [], JANUARY);
     w.at(2, 60);
-    for (const me of w.puppies()) {
-      const others = me.company.members.filter((m) => m.role === 'puppy' && m !== me);
-      expect(me.actName).toBe('sleep');
-      expect(Math.min(...others.map((m) => me.distanceTo(m.x, m.y)))).toBeLessThan(0.3);
-    }
+    expect(w.puppies().length).toBeGreaterThan(2);
+    // Now and then they crawl after their mother, when she has come home or rolled over; else they sleep.
+    const sleeps = { looks: 0, asleep: 0 };
+    w.pass(60, () => {
+      for (const me of w.puppies()) {
+        sleeps.looks++;
+        if (me.actName === 'sleep') sleeps.asleep++;
+        const others = me.company.members.filter((m) => m.role === 'puppy' && m !== me);
+        expect(Math.min(...others.map((m) => me.distanceTo(m.x, m.y)))).toBeLessThan(0.3);
+      }
+    });
+    expect(sleeps.asleep / sleeps.looks).toBeGreaterThan(0.85);
     w.at(9, 20);
     const did = new Set<string>();
     w.pass(60, () => {
@@ -126,6 +134,65 @@ describe('the day of a dog', () => {
       }
     });
     for (const act of ['run', 'pounce', 'sit', 'scratch']) expect([...did]).toContain(act);
+  });
+});
+
+describe('a dog asleep at the wall of its house', () => {
+  it('has the wall at its back and room for its legs', () => {
+    let asleep = 0;
+    const turned = new Set<boolean>();
+    for (const name of ['m1', 'm5', 'm8'] as const) {
+      const w = dogsOf(name, [], JANUARY);
+      w.at(1, 90);
+      for (const me of w.dogs()) {
+        const at = me.sprawl();
+        const bed = (me.company as Dogs).bedOf(me);
+        if (!at || !bed || me.actName !== 'sleep' || me.mix > 0 || me.distanceTo(bed.x, bed.y) > 0.15)
+          continue;
+        asleep++;
+        turned.add(me.mirrored);
+        // The tips of its feet lie as far out as the ground that is kept for it.
+        const far = (at.x - me.x) * -Math.sin(me.heading) + (at.y - me.y) * Math.cos(me.heading);
+        const out = far + (Math.sign(far) * at.breadth) / 2;
+        const feet = { x: me.x - Math.sin(me.heading) * out, y: me.y + Math.cos(me.heading) * out };
+        expect(w.town.ways.open('dog', feet.x, feet.y), `${name}: dog of house ${me.company.site}`).toBe(
+          true,
+        );
+      }
+    }
+    expect(asleep).toBeGreaterThan(20);
+    expect(turned.size).toBe(2);
+  });
+
+  it('has her puppies in a row at her belly, and never under her', () => {
+    let litters = 0;
+    for (const [name, seed] of [
+      ['m5', 1],
+      ['m5', 4],
+      ['m8', 1],
+      ['m8', 4],
+    ] as const) {
+      const w = inTown(name, [HERDS, HOUSEHOLDS, DOGS], { day: JANUARY, seed });
+      w.at(2, 60);
+      const packs = w.town.companies.filter((c): c is Dogs => c instanceof Dogs);
+      const homes = packs
+        .filter((c) => c.count((m) => m.role === 'puppy') > 0)
+        .map((c) => ({ at: new AtHerBelly(), mother: c.member('dog') as Being, c }));
+      w.pass(90, () => {
+        for (const { at, mother, c } of homes)
+          at.look(
+            mother,
+            c.members.filter((m) => m.role === 'puppy'),
+            1 / 30,
+          );
+      });
+      for (const { at } of homes) {
+        if (at.looks < 1000) continue;
+        litters++;
+        expect(at.well / at.looks, [...at.wrong].slice(0, 5).join('; ')).toBeGreaterThan(0.98);
+      }
+    }
+    expect(litters).toBeGreaterThan(4);
   });
 });
 

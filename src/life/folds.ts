@@ -5,7 +5,8 @@
 // ground, turned as it likes, and every night a little otherwise; none in the fence, on the fodder or in the way
 // of the others.
 import type { Building } from '../core/types';
-import { gapBetween, type Lying } from './crowd';
+import type { Being } from './being';
+import { behindTheHead, gapBetween, type Lying } from './crowd';
 import type { Spot } from './places';
 import type { Dice } from './scatter';
 
@@ -99,13 +100,14 @@ function toTheFence(fold: Fold, x: number, y: number): number {
 
 /**
  * The least clear ground that a body has there; `at` is measured on the map. Below 0 it stands in something. As soon
- * as it is found to be no more than `enough`, it is not measured any further.
+ * as it is found to be no more than `enough`, it is not measured any further. Whoever is `fed` holds its head over a tray.
  */
 export function roomInFold(
   b: Building,
   at: Lying,
   others: Iterable<Lying>,
   enough = Number.NEGATIVE_INFINITY,
+  fed = false,
 ): number {
   const fold = foldOf(b);
   const [x, y] = [at.x - b.x, at.y - b.y];
@@ -120,12 +122,11 @@ export function roomInFold(
   const body = { x, y, heading: way, length, breadth };
   for (const [fx, fy, r] of fold.full)
     least = Math.min(least, gapBetween(body, { x: fx, y: fy, heading: 0, length: r * 2, breadth: r * 2 }));
+  const trunk = fed ? behindTheHead(body) : body;
   for (const [tx, ty, turn] of fold.trays) {
     const heading = (turn * Math.PI) / 180;
-    least = Math.min(
-      least,
-      gapBetween(body, { x: tx, y: ty, heading, length: TRAY.long * 2, breadth: TRAY.broad * 2 }),
-    );
+    const tray = { x: tx, y: ty, heading, length: TRAY.long * 2, breadth: TRAY.broad * 2 };
+    least = Math.min(least, gapBetween(trunk, tray), gapBetween(tray, trunk));
   }
   for (const other of others) {
     if (least <= enough) return least;
@@ -212,7 +213,7 @@ export function bedIn(b: Building, me: Body, others: readonly Lying[], dice: Dic
 export function atTheTray(
   b: Building,
   k: number,
-  me: Body,
+  me: Body & Pick<Being, 'mouth'>,
   others: readonly Lying[],
   dice: Dice,
 ): Bed | null {
@@ -228,11 +229,12 @@ export function atTheTray(
     const askew = dice.between(-0.35, 0.35);
     const face = Math.atan2(-ny * side, -nx * side) + askew;
     const slip = dice.between(-0.6, 0.6) * TRAY.long;
-    // Its chin over the edge.
-    const far = me.length / 2 + TRAY.broad + 0.01;
+    // Its mouth well over the edge, and its knees outside when it lies down there.
+    const far = me.mouth + 0.03;
     const x = b.x + tx + Math.cos(along) * slip - Math.cos(face) * far;
     const y = b.y + ty + Math.sin(along) * slip - Math.sin(face) * far;
-    if (roomInFold(b, lying(me, x, y, face), others) >= 0) return { x, y, face, fed: true };
+    const room = roomInFold(b, lying(me, x, y, face), others, undefined, true);
+    if (room >= 0) return { x, y, face, fed: true };
   }
   return null;
 }

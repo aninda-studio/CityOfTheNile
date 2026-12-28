@@ -27,6 +27,7 @@ import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
 import { ageOfOne, counted, line, temperAmong } from '../telling';
 import type { BeingCard, Words } from '../types';
 import { Route } from '../ways';
+import { INTO_IT, type Size } from './beds';
 import {
   type Before,
   type Food,
@@ -116,11 +117,10 @@ const WORTH_WHILE = 0.5;
 const LATE = 16.2;
 /**
  * One heap of fodder for so many of them, and so far from the next, in tiles, cattle needing more room than sheep;
- * so far from its middle lies the mouth of one that eats there; and nearer than that nobody lies down.
+ * and nearer than that nobody lies down.
  */
 const TO_A_HEAP = 3;
 const HEAPS_APART = { cattle: 1.2, flock: 0.8 };
-const TO_THE_MOUTH = 0.075;
 const OFF_THE_HEAPS = 0.55;
 /** Places it looks at beside each heap, and in all; and whoever is hungry by less than this can wait and lies down to chew. */
 const PLACES = 3;
@@ -1080,8 +1080,8 @@ export class Herd extends Company {
     const without = this.members.filter((m) => this.isBeast(m) && !beds.has(m));
     const grown = without.filter((m) => !MOTHER[m.role] && m.role !== 'donkey');
     // Places for the largest of them, so that any may have any: the boldest takes the one nearest to the gate.
-    const length = Math.max(0, ...grown.map((m) => m.length));
-    const breadth = Math.max(0, ...grown.map((m) => m.breadth));
+    const most = (of: (m: Being) => number): number => Math.max(0, ...grown.map(of));
+    const [length, breadth, mouth] = [most((m) => m.length), most((m) => m.breadth), most((m) => m.mouth)];
     const all: Bed[] = [];
     const lying = (): Lying[] => [
       ...[...beds].map(([m, bed]) => ({ ...bed, heading: bed.face, length: m.length, breadth: m.breadth })),
@@ -1098,7 +1098,7 @@ export class Herd extends Company {
         draws.reduce((p, q) => (far(q) > far(p) ? q : p)),
       );
     }
-    for (const _ of grown) all.push(this.newBed(b, { length, breadth }, lying(), dice));
+    for (const _ of grown) all.push(this.newBed(b, { length, breadth, mouth }, lying(), dice));
     all.sort((p, q) => far(p) - far(q));
     grown.sort((p, q) => q.temper.bold - p.temper.bold || p.who - q.who);
     for (const [k, m] of grown.entries()) beds.set(m, all[k] as Bed);
@@ -1114,12 +1114,7 @@ export class Herd extends Company {
   }
 
   /** One before each tray, mostly; the others lie where there is clear ground. */
-  private newBed(
-    b: Building,
-    m: Pick<Lying, 'length' | 'breadth'>,
-    others: readonly Lying[],
-    dice: Dice,
-  ): Bed {
+  private newBed(b: Building, m: Size, others: readonly Lying[], dice: Dice): Bed {
     for (let k = 0; k < foldOf(b).trays.length; k++) {
       if (!dice.chance(0.6)) continue;
       const bed = atTheTray(b, k, m, others, dice);
@@ -1251,7 +1246,7 @@ export class Herd extends Company {
     for (let k = 0; k < Math.min(2 * round, MOST_PLACES); k++) {
       const { heap } = heaps[Math.floor((k % round) / PLACES)] as { heap: Spot };
       const face = k % PLACES < 2 ? towards(me, heap) + (dice.roll() - 0.5) * 1.2 : dice.roll() * Math.PI * 2;
-      const far = me.length / 2 + TO_THE_MOUTH;
+      const far = me.mouth + INTO_IT;
       const x = heap.x - Math.cos(face) * far;
       const y = heap.y - Math.sin(face) * far;
       if (!town.ways.open('herd', x, y) || !town.dry(x, y)) continue;

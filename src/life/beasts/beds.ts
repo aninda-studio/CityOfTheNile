@@ -13,16 +13,19 @@ export interface Bed extends Spot {
   readonly food: Point | null;
 }
 
-/** True measures in tiles. */
+/** True measures in tiles, and how far before its middle it has its mouth when it eats. */
 export interface Size {
   readonly length: number;
   readonly breadth: number;
+  readonly mouth: number;
 }
 
 /** How large the bundle is that one beast gets, against a whole armful for a herd. */
 export const bundleFor = (size: Size): number => Math.min(0.75, 0.3 + size.length);
+/** So far from the middle of a whole armful is the mouth of whoever eats of it: over its nearer half. */
+export const INTO_IT = 0.1;
 /** From the middle of a beast to that of the bundle over which it has its mouth. */
-export const toTheBundle = (size: Size): number => size.length / 2 + 0.075 * bundleFor(size);
+export const toTheBundle = (size: Size): number => size.mouth + INTO_IT * bundleFor(size);
 
 /** Tiles between the points that are looked at, and by how much each is moved by chance. */
 const GRID = 0.125;
@@ -38,7 +41,7 @@ const HIDDEN = 0.9;
 const WAYS_TO_TURN = 12;
 
 /** Somebody who lies in a bed, for measuring how far it is to the next. */
-export const inBed = ({ x, y, face }: Bed, { length, breadth }: Size): Lying => ({
+export const inBed = ({ x, y, face }: Bed, { length, breadth }: Omit<Size, 'mouth'>): Lying => ({
   x,
   y,
   heading: face,

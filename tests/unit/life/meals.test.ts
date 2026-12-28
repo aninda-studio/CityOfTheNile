@@ -31,8 +31,8 @@ const AROUND = [
 
 const eating = (m: Being): boolean => m.step?.do === 'stay' && EATS.has(m.actName);
 const mouthOf = (m: Being): { x: number; y: number } => ({
-  x: m.x + Math.cos(m.heading) * m.length * 0.5,
-  y: m.y + Math.sin(m.heading) * m.length * 0.5,
+  x: m.x + Math.cos(m.heading) * m.mouth,
+  y: m.y + Math.sin(m.heading) * m.mouth,
 });
 
 /** What each kind of beast was seen doing while its herd was on its ground, in looks. */

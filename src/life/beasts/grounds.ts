@@ -3,6 +3,7 @@
 // Where wild things find what they need: ground of a sort, or the open ground round a sort of building. And
 // how much of it there is, for a flock wants a piece of the valley to itself.
 import type { Building, BuildingId, MapState } from '../../core/types';
+import type { Being } from '../being';
 import { G } from '../land';
 import type { Spot, What, Wish } from '../places';
 import { type Dice, scatter } from '../scatter';
@@ -64,6 +65,8 @@ export function groundNear(
 export interface WallSpot extends Spot {
   /** The exact direction of the wall there, for whoever runs along it. */
   readonly along: number;
+  /** Where the open ground lies for somebody who looks along the wall: 1 to its right, -1 to its left. */
+  readonly open: number;
 }
 
 /**
@@ -87,10 +90,16 @@ export function atTheWall(town: Town, b: Building, by: WayOf): WallSpot[] {
       if (back >= 0.6) back = 0;
       const along = door.face + (Math.PI / 2) * side;
       const askew = (scatter(b.id, 53 + out.length, town.seed) - 0.5) * 0.7;
-      out.push({ x: x + ox * back, y: y + oy * back, face: along + askew, along });
+      out.push({ x: x + ox * back, y: y + oy * back, face: along + askew, along, open: side });
     }
   }
   return out;
+}
+
+/** Such a place for somebody who sleeps flat on its side: turned so that its back is at the wall and its legs have room. */
+export function backToTheWall(me: Being, { x, y, face, open }: WallSpot): Spot {
+  const legs = me.mirrored ? 1 : -1;
+  return { x, y, face: legs === open ? face : face + Math.PI };
 }
 
 interface Counted {

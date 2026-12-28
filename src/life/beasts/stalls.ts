@@ -12,7 +12,7 @@
 import { type Building, type BuildingId, Terrain } from '../../core/types';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
-import { gapBetween, type Lying } from '../crowd';
+import { behindTheHead, gapBetween, type Lying } from '../crowd';
 import type { Piece } from '../fabric';
 import { across, type Floor, type Point, type Yard } from '../floors';
 import { kindOf } from '../kinds';
@@ -24,7 +24,7 @@ import { ageOfOne, counted, placeOf, temperOf } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import type { Why } from '../whys';
-import { type Bed, bedsIn, bundleFor, inBed, type Size } from './beds';
+import { type Bed, bedsIn, bundleFor, INTO_IT, inBed, type Size } from './beds';
 import { type Doing, oneOf } from './common';
 import { fromTemples, homes, isGreat, type KeptKind, leftBy, ofAFlock } from './keeps';
 import { from, inSeason, type Season } from './presence';
@@ -95,7 +95,7 @@ const WORKS: readonly [from: number, to: number] = [6.5, 17];
 /** From no farther than that does anybody bring his donkey every morning, in tiles. */
 const FROM_AFAR = 34;
 /** The room that somebody takes who squats. */
-const SEAT: Size = { length: 0.15, breadth: 0.15 };
+const SEAT: Size = { length: 0.15, breadth: 0.15, mouth: 0 };
 
 const POSTS_FULL = 0.6;
 const PENS_FULL = 0.95;
@@ -851,8 +851,8 @@ const inside = (p: Piece, x: number, y: number): boolean =>
 const OVER_THE_RIM = 0.03;
 
 /** From the middle of a trough to that of a beast that stands before it and faces it so. */
-const toTheTrough = ([, , rx, ry]: Trough, face: number, length: number): number =>
-  1 / Math.hypot(Math.cos(face) / rx, Math.sin(face) / ry) - OVER_THE_RIM + length / 2;
+const toTheTrough = ([, , rx, ry]: Trough, face: number, mouth: number): number =>
+  1 / Math.hypot(Math.cos(face) / rx, Math.sin(face) / ry) - OVER_THE_RIM + mouth;
 
 /** Those at a post are tied: each has its side of the trough, and as far as the rope lets it a place to lie down. */
 class AtPost extends Enclosed {
@@ -887,7 +887,7 @@ class AtPost extends Enclosed {
         y: y + trough[1],
       };
       const face = -Math.PI / 2 + (scatter(this.seed + k, 62, n) - 0.5) * 2.4;
-      const far = toTheTrough(trough, face, size.length);
+      const far = toTheTrough(trough, face, size.mouth);
       const bed = {
         x: middle.x - Math.cos(face) * far,
         y: middle.y - Math.sin(face) * far,
@@ -967,7 +967,7 @@ class Penned extends Enclosed {
   private get heap(): { at: Point; far: (me: Being) => number } | null {
     for (const { kind, beds } of this.filled) {
       const at = beds[0]?.food;
-      if (at) return { at, far: (me) => me.length / 2 + 0.075 * bundleFor(kindOf(kind)) };
+      if (at) return { at, far: (me) => me.mouth + INTO_IT * bundleFor(kindOf(kind)) };
     }
     return null;
   }
@@ -996,7 +996,7 @@ class Penned extends Enclosed {
       const trough = piece && !young && dice.chance(0.35) ? this.trough(piece) : undefined;
       const water = piece && trough && { x: piece.x + trough[0], y: piece.y + trough[1] };
       const to = water
-        ? this.before(me, water, (face) => toTheTrough(trough, face, me.length))
+        ? this.before(me, water, (face) => toTheTrough(trough, face, me.mouth))
         : this.corner(me);
       const skips = young && dice.chance(0.6);
       if (to) yield go(to, skips ? 'play' : 'stroll', skips ? { ...inside, pace: 2.4 } : inside);
@@ -1038,9 +1038,8 @@ const isYoung = (me: Being): boolean => me.role === 'kid' || me.role === 'lamb';
 
 /** Whether whoever has its head over a trough, which is no floor, stands clear with the rest of it. */
 function standsClear(floor: Floor, x: number, y: number, face: number, { length, breadth }: Size): boolean {
-  const head = Math.max(0.1, length * 0.3);
-  const back = head / 2;
-  return floor.holds(x - Math.cos(face) * back, y - Math.sin(face) * back, face, length - head, breadth);
+  const trunk = behindTheHead({ x, y, heading: face, length, breadth });
+  return floor.holds(trunk.x, trunk.y, face, trunk.length, trunk.breadth);
 }
 
 const pieces = (town: Town, name: string): readonly number[] =>

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { Herd } from '../../../src/life/beasts/herd';
 import type { Being } from '../../../src/life/being';
 import { gapBetween, type Lying } from '../../../src/life/crowd';
-import { roomInFold } from '../../../src/life/folds';
+import { foldOf, roomInFold } from '../../../src/life/folds';
 import { herdOf, STARTS } from './herd-of';
 import type { TownName } from './towns';
 
@@ -17,6 +17,18 @@ const beasts = (h: Herd): Being[] => h.members.filter((m) => !PEOPLE.has(m.role)
 const inPen = (m: Being): boolean => m.door !== null && !m.hidden;
 /** The body of somebody as it lies now; a copy of the being itself would lack its measures. */
 const body = ({ x, y, heading, length, breadth }: Being): Lying => ({ x, y, heading, length, breadth });
+
+/** Whether somebody holds its mouth over one of the trays, which are 34 by 11 hundredths of a tile. */
+function overATray({ building: b }: Herd, m: Being): boolean {
+  if (!b) return false;
+  const x = m.x + Math.cos(m.heading) * m.mouth - b.x;
+  const y = m.y + Math.sin(m.heading) * m.mouth - b.y;
+  return foldOf(b).trays.some(([tx, ty, turn]) => {
+    const [c, s] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+    const [along, aside] = [c * (x - tx) + s * (y - ty), c * (y - ty) - s * (x - tx)];
+    return Math.abs(along) < 0.17 && Math.abs(aside) < 0.055;
+  });
+}
 
 /** How far somebody has come out through the gate of its pen; below 0 it is still inside. */
 function through(h: Herd, m: Being): number {
@@ -30,6 +42,7 @@ describe('a pen for the night', () => {
   it.each<TownName>(['m5', 'm8'])('has a clear place for every beast in %s', (name) => {
     const { herds } = herdOf(name, true, JANUARY);
     let crowded = 0;
+    let fed = 0;
     for (const h of herds) {
       const them = beasts(h).filter(inPen);
       const b = h.building;
@@ -39,11 +52,16 @@ describe('a pen for the night', () => {
       for (const m of them) {
         const others = them.filter((one) => one !== m).map(body);
         expect(others.every(({ length, breadth }) => length > 0 && breadth > 0)).toBe(true);
-        // Neither in the fence nor on a tray, and in nobody else.
-        expect(roomInFold(b, body(m), others), `${m.role} ${m.n} of ${h.site}`).toBeGreaterThan(-0.005);
+        // Neither in the fence nor on a tray, and in nobody else. Whoever eats has its head over the tray, and no more.
+        const eats = overATray(h, m);
+        if (eats) fed++;
+        const room = roomInFold(b, body(m), others, undefined, eats);
+        expect(room, `${m.role} ${m.n} of ${h.site}`).toBeGreaterThan(-0.005);
       }
     }
     expect(crowded).toBeGreaterThan(14);
+    expect(fed, 'at the two trays of each pen, side by side').toBeGreaterThan(herds.length);
+    expect(fed).toBeLessThanOrEqual(herds.length * 4);
   });
 });
 

@@ -5,6 +5,7 @@
 import type { Building } from '../core/types';
 import type { Clock } from './clock';
 import type { Company } from './company';
+import type { Lying } from './crowd';
 import type { Point } from './floors';
 import { CALLING, type Ids, NO_ACT } from './ids';
 import type { Kind } from './kinds';
@@ -229,6 +230,27 @@ export class Being {
 
   get breadth(): number {
     return this.kind.breadth * this.grown;
+  }
+
+  /** How far before its middle its mouth is when its head is down. */
+  get mouth(): number {
+    return this.kind.mouth * this.grown;
+  }
+
+  /** The ground beside its straight body that it takes up when it sleeps turned so; a mirror image lies the other way. */
+  sprawl(heading = this.heading): Lying | null {
+    const { sleeps } = this.kind;
+    if (!sleeps) return null;
+    const { grown } = this;
+    const [c, s] = [Math.cos(heading) * grown, Math.sin(heading) * grown];
+    const left = this.mirrored ? -sleeps.left : sleeps.left;
+    return {
+      x: this.x + c * sleeps.ahead + s * left,
+      y: this.y + s * sleeps.ahead - c * left,
+      heading,
+      length: sleeps.length * grown,
+      breadth: sleeps.breadth * grown,
+    };
   }
 
   /** A number that says how much room it is given: half its length and half its breadth, taken together. */

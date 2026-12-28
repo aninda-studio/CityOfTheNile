@@ -10,6 +10,7 @@ import { YARD_FLOCKS, YardFlock } from '../../../src/life/beasts/yardflock';
 import type { Being } from '../../../src/life/being';
 import { G } from '../../../src/life/land';
 import { type InTownWish, inTown } from './in-town';
+import { AtHerBelly } from './litter';
 import { runTo } from './report';
 import type { TestTown, TownName } from './towns';
 
@@ -247,6 +248,23 @@ describe('tame cranes', () => {
 });
 
 describe('a sow and her piglets', () => {
+  it('lie at noon, she flat on her side, and they in rows at her belly, on her left or on her right', () => {
+    const sides = new Set<boolean>();
+    for (const seed of [3, 5, 6, 7, 8]) {
+      const w = flocksOf('m1', { day: APRIL, seed });
+      for (const flock of w.of('pigs').filter((f) => young(f).length >= 5)) {
+        const mother = flock.member('grown') as Being;
+        const at = new AtHerBelly();
+        w.at(12, 120);
+        w.pass(90, () => at.look(mother, young(flock), 1 / 30));
+        if (at.looks < 3000) continue;
+        sides.add(mother.mirrored);
+        expect(at.well / at.looks, [...at.wrong].slice(0, 5).join('; ')).toBeGreaterThan(0.98);
+      }
+    }
+    expect([...sides].sort()).toEqual([false, true]);
+  });
+
   it('go to root by themselves, the piglets close to her, and lie at her belly at noon', () => {
     const w = findFlock('m1', 'pigs', APRIL, (f) => young(f).length >= 5);
     const { flock } = w;

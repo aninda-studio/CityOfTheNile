@@ -41,7 +41,8 @@ WAYS = dict(
     head=0.0, up=14.0, tail=9.0, ear=1.0,                                 # carriage of the head at rest, how far the neck rises on alert, sway of the tail, flick of the ear
     gaze=0.0,                                                               # how far the head goes aside once in a while as it stands
     walking=6.0,                                                            # how much lower the neck is carried at a walk than at rest
-    graze=36, drink=46, crane=0.965,                                        # how much steeper the head is held at grass and water; how far the neck is stretched for it
+    graze=22, drink=8, crane=0.965,                                         # how much steeper the head is held at grass (then nearly upright) and at water (then about 60 degrees); how far the neck is stretched for it
+    bows=1.0,                                                               # how far the withers go down for it: long legs and a short neck ask for more, and for forefeet set apart
     prick=0.0,                                                              # upright ears stay up when the face goes down (0 to 1)
     lie=0.455, lean=7.0,                                                    # how far the body sinks to lie, and how far it rolls on to one hip
     call=-24.0, gape=16.0,                                                 # head up for a call, jaw open
@@ -80,6 +81,7 @@ class Four:
             soles['hoof' + s] = [side(j['toeF'], q * w['fore'])]
         self.rig = Rig(group, name, bones, soles=soles, poles={'arm': (-1, 0, 0), 'thigh': (1, 0, 0), 'neck': (0, 0, 1)})
         self.rig.height = self.h
+        self.rig.centred = True
         self.name = name
 
     # ------------------------------------------------------------ flesh
@@ -332,6 +334,8 @@ class Four:
         p.move(z=(-0.012 - w['bob'] * (0.6 - 0.4 * beat)) * self.h, y=0.010 * self.h * math.sin(math.tau * (t - 0.05)))
         p.turn('root', right=w['sway'] * 0.9 * wave(t, 0.0), over=w['sway'] * math.sin(math.tau * (t - 0.03)))
         p.turn('chest', right=-w['sway'] * 1.7 * wave(t, 0.02), over=-w['sway'] * 1.6 * math.sin(math.tau * (t - 0.12)), down=-0.5 * beat)
+        if feeds:
+            self.bow(p, 5.0 * (w['bows'] - 1), 0.012 * (w['bows'] - 1))
         self.stride(p, t, gaits.even(gaits.WALK, self.ALL['walk'][0]), w['walk'] * share, w['lift'], w['wrist'])
         nod = wave(t, 0.10, 2)
         if feeds:
@@ -384,17 +388,22 @@ class Four:
 
     GRAZING = {'hoofL': (0.13, 0.01), 'hoofR': (-0.06, -0.005), 'footR': (0.05, 0), 'footL': (-0.07, 0)}
 
-    def bow(self, p, down=5.0):
+    def bow(self, p, down=5.0, sink=0.012):
         """Withers down, so that the mouth comes to the ground."""
-        p.move(z=-0.012 * self.h).turn('root', down=down * 0.35).turn('chest', down=down * 0.65)
+        p.move(z=-sink * self.h).turn('root', down=down * 0.35).turn('chest', down=down * 0.65)
+
+    def astride(self, feet):
+        """The forefeet farther apart and one of them farther ahead, for whoever has to bow deep."""
+        more = self.ways['bows'] - 1
+        return {foot: (x * (1 + 0.5 * more), y + (0.035 * more if foot == 'hoofR' else -0.035 * more)) if foot.startswith('hoof') else (x, y) for foot, (x, y) in feet.items()}
 
     def do_graze(self, p, t):
         """One forefoot ahead; the mouth goes to and fro over the grass and tears it off with short jerks."""
         steep = self.ways['graze']
         side = math.sin(math.tau * t)
-        self.bow(p)
+        self.bow(p, 5.0 * self.ways['bows'], 0.012 * self.ways['bows'])
         p.turn('root', over=0.7 * side)
-        self.plant(p, self.GRAZING, {'footL': 6})
+        self.plant(p, self.astride(self.GRAZING), {'footL': 6})
         tear = bump(t, 0.12, 0.10) + bump(t, 0.45, 0.10) + bump(t, 0.78, 0.10)
         self.muzzle(p, None, 0.012 + 0.020 * tear, steep - 3 * tear, right=11 * side, y=0.085 * side)
         p.set('jaw', down=9 * (0.5 - 0.5 * wave(t, 0.12, 3)))
@@ -403,8 +412,8 @@ class Four:
     def do_drink(self, p, t):
         """Lips on the water, which lies a little below the feet; the ears go with every swallow."""
         steep = self.ways['drink']
-        self.bow(p, 7)
-        self.plant(p, {'hoofL': (0.08, 0.015), 'hoofR': (0.02, -0.015), 'footL': (-0.05, 0)})
+        self.bow(p, 7.0 * self.ways['bows'], 0.012 * self.ways['bows'])
+        self.plant(p, self.astride({'hoofL': (0.08, 0.015), 'hoofR': (0.02, -0.015), 'footL': (-0.05, 0)}))
         gulp = wave(t, 0.0, 3)
         self.muzzle(p, None, -0.012 + 0.004 * gulp, steep + 1.2 * gulp)
         for s, q in (('R', 1), ('L', -1)):

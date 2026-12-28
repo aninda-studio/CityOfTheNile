@@ -21,6 +21,7 @@ import { ageOfOne, counted, placeOf, temperAmong } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import {
+  atTheBelly,
   type Before,
   type Doing,
   type Food,
@@ -738,16 +739,6 @@ export class YardFlock extends Company {
     }
   }
 
-  /** A place at the belly of a mother that lies, so many places from its middle; none where there is water or a wall. */
-  private atHerSide(me: Being, mother: Being, side: number, k: number): { x: number; y: number } | null {
-    const { town } = this;
-    const along = k * 0.045;
-    const off = mother.breadth * 0.5 + me.length * 0.5 + 0.015;
-    const [c, s] = [Math.cos(mother.heading), Math.sin(mother.heading)];
-    const at = { x: mother.x + c * along - s * side * off, y: mother.y + s * along + c * side * off };
-    return town.ways.open(me.kind.walker, at.x, at.y) && town.dry(at.x, at.y) ? at : null;
-  }
-
   /** Never far from her: they pick about where she feeds, and lie against her when she lies. */
   private *byTheMother(me: Being, same: () => boolean): Row {
     const { dice } = me;
@@ -761,24 +752,21 @@ export class YardFlock extends Company {
     while (same() && !mother.leaving) {
       const lies = ['lie', 'sleep', 'down'].includes(mother.actName);
       if (lies) {
-        // In a row at her belly, on the side where there is room for them.
-        const liked = scatter(this.seed, 75) < 0.5 ? 1 : -1;
-        const side = this.atHerSide(me, mother, liked, 0) ? liked : -liked;
-        const at = this.atHerSide(me, mother, side, me.n - this.young.length / 2 + 0.5);
+        const at = atTheBelly(me, mother, town, me.n);
+        const flat = mother.actName === 'sleep';
+        // She has got up, or has rolled over: it finds her belly anew.
+        const until = (): boolean => !same() || setsOut(mother) || (mother.actName === 'sleep') !== flat;
         if (!at) {
-          yield stay('sleep', dice.between(4, 9), 'rest', { until: () => !same() || setsOut(mother) });
+          yield stay('sleep', dice.between(4, 9), 'rest', { until });
           continue;
         }
-        if (me.distanceTo(at.x, at.y) > 0.07) yield go(at, 'mother', { near: 0.03, pace: 1.3 });
-        yield stay(
-          pigs && dice.chance(0.6) ? 'drink' : 'sleep',
-          dice.between(8, 20),
-          pigs ? 'suck' : 'rest',
-          {
-            face: mother.heading - (Math.PI / 2) * side,
-            until: () => !same() || setsOut(mother),
-          },
-        );
+        if (me.distanceTo(at.x, at.y) > 0.03) yield go(at, 'heap', { near: 0.015, pace: 1.3 });
+        // They suck when she lies flat, and else sleep.
+        const sucks = pigs && flat && dice.chance(0.6);
+        yield stay(sucks ? 'drink' : 'sleep', dice.between(8, 20), sucks ? 'suck' : 'rest', {
+          face: at.face,
+          until,
+        });
         continue;
       }
       const apart = (): boolean => !same() || me.distanceTo(mother.x, mother.y) > APART;

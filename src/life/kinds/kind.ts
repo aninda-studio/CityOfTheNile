@@ -58,6 +58,33 @@ export interface Look {
   readonly ages?: readonly number[];
 }
 
+/**
+ * The ground that a beast takes up beside its straight body when it sleeps: the middle of it so far ahead of its own
+ * and so far to the left, and how long and broad it is, in tiles.
+ */
+export interface Aside {
+  readonly ahead: number;
+  readonly left: number;
+  readonly length: number;
+  readonly breadth: number;
+}
+
+/** The head laid back on the flank, as cattle, sheep, goats and game sleep; `long`: from tail to nose as it stands. */
+export const headBack = (long: number): Aside => ({
+  ahead: 0.13 * long,
+  left: 0.24 * long,
+  length: 0.28 * long,
+  breadth: 0.24 * long,
+});
+
+/** Flat on its side, as pigs, dogs and cats sleep: its back lies where its middle was, and its legs point to the left. */
+export const onItsSide = (long: number): Aside => ({
+  ahead: 0,
+  left: 0.35 * long,
+  length: 0.98 * long,
+  breadth: 0.6 * long,
+});
+
 export interface Kind {
   readonly name: string;
   readonly set: SetName;
@@ -81,6 +108,15 @@ export interface Kind {
   /** Length and breadth of the room that a middling one of its kind takes, in tiles. */
   readonly length: number;
   readonly breadth: number;
+  /**
+   * How far before its middle a middling one has its mouth when its head is down to eat or to drink, in tiles: for
+   * whoever has a neck less than half its length (measured in the bodies, and tested against them).
+   */
+  readonly mouth: number;
+  /** What it takes up beside that when it sleeps; null for whoever sleeps as it stands or lies. */
+  readonly sleeps: Aside | null;
+  /** The young of one litter sleep in one heap, half on top of each other, and she who bore them does not mind them. */
+  readonly huddles: boolean;
   /** Smallest and largest of its kind against the model, which may be that of a larger or smaller cousin. */
   readonly size: readonly [number, number];
   /** The size of its body in the air against that on the ground: the two may be borrowed from different cousins. */
@@ -134,6 +170,9 @@ export function beast(told: Told): Kind {
     leans: 0.3,
     length: 0.3,
     breadth: 0.1,
+    mouth: (told.length ?? 0.3) / 2,
+    sleeps: null,
+    huddles: false,
     size: [0.92, 1.06],
     aloft: 1,
     wades: 0.12,

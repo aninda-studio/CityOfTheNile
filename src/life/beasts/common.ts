@@ -5,6 +5,7 @@
 import type { Being } from '../being';
 import type { Clock } from '../clock';
 import { G } from '../land';
+import type { Spot } from '../places';
 import type { Dice } from '../scatter';
 import { follow, go, type Row, type Step, waitFor } from '../steps';
 import type { Town } from '../town';
@@ -51,10 +52,10 @@ export const SOFT: Food = new Set([...GREEN, G.Bare, G.Sand, G.Parched]);
 export const grows = (town: Town, food: Food, x: number, y: number): boolean =>
   food.has(town.land.groundAt(x, y)) && town.dry(x, y);
 
-/** Whether there is anything of it under somebody's mouth, which is half its length before its middle. */
+/** Whether there is anything of it under somebody's mouth. */
 export function hasABite(me: Being, town: Town, food: Food): boolean {
   // Whoever has just arrived glides on for as long as its legs need to come to a stand.
-  const far = me.length * 0.5 + me.speed * me.kind.ease;
+  const far = me.mouth + me.speed * me.kind.ease;
   return grows(town, food, me.x + Math.cos(me.heading) * far, me.y + Math.sin(me.heading) * far);
 }
 
@@ -100,7 +101,7 @@ export function nextBite(
     const r = me.dice.between(least, most);
     const x = me.x + Math.cos(a) * r;
     const y = me.y + Math.sin(a) * r;
-    const [bx, by] = [x + Math.cos(a) * me.length * 0.5, y + Math.sin(a) * me.length * 0.5];
+    const [bx, by] = [x + Math.cos(a) * me.mouth, y + Math.sin(a) * me.mouth];
     if (food && !grows(town, food, bx, by)) continue;
     if (!town.dry(x, y)) continue;
     const cost = town.ways.cost(me.kind.walker, x, y);
@@ -108,6 +109,38 @@ export function nextBite(
       return { x, y };
   }
   return null;
+}
+
+/** So many of the young find room side by side at a mother's belly, between her legs; the next lie behind those. */
+const IN_A_ROW = 3;
+/** Where the belly of a mother is that lies flat on her side: so far from her middle line and behind her middle, in shares of her length. */
+const HER_BELLY = { off: 0.34, back: 0.15 };
+
+/**
+ * The place of the k-th of the young in the heap at a mother that lies, nose to her belly: on the side to which her legs
+ * point when she lies flat, so that she never rolls on them. Where a wall or water is on that side she cannot lie flat
+ * at all, and they lie on the other. Null where there is no room for this one.
+ */
+export function atTheBelly(me: Being, mother: Being, town: Town, k: number): Spot | null {
+  const flat = mother.actName === 'sleep' ? mother.sprawl() : null;
+  const [off, back] = flat
+    ? [flat.length * HER_BELLY.off, flat.length * HER_BELLY.back]
+    : [mother.breadth / 2, 0];
+  const [c, s] = [Math.cos(mother.heading), Math.sin(mother.heading)];
+  const place = (n: number, side: number): Spot => {
+    const row = Math.floor(n / IN_A_ROW);
+    const along = ((n % IN_A_ROW) - 1 + (row % 2) / 2) * (me.breadth + 0.008) - back;
+    const out = (off + me.length * (0.7 + row * 0.8)) * side;
+    return {
+      x: mother.x + c * along - s * out,
+      y: mother.y + s * along + c * out,
+      face: mother.heading - (Math.PI / 2) * side,
+    };
+  };
+  const open = ({ x, y }: Spot): boolean => town.ways.open(me.kind.walker, x, y) && town.dry(x, y);
+  const legs = mother.mirrored ? 1 : -1;
+  const at = place(k, open(place(0, legs)) ? legs : -legs);
+  return open(at) ? at : null;
 }
 
 /** The way from somebody to a point, as an angle. */

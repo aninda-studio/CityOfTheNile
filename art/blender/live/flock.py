@@ -22,7 +22,7 @@ SMALL = Four('small-stock', 0.66, joints=dict(
     croup=(-0.43, 0.985), waist=(-0.05, 0.84), neck=(0.44, 0.82), nape=(0.615, 1.05), poll=(0.765, 1.255), chin=(0.80, 1.125), nose=(1.045, 1.035),
     tail=[(-0.560, 0.880), (-0.628, 0.74), (-0.64, 0.56), (-0.63, 0.38)]),
     wide=dict(hip=0.10, hind=0.095, shoulder=0.10, fore=0.085, ear=0.055),
-    ways=dict(walk=1.12, trot=1.75, run=2.7, lift=0.10, high=0.20, nod=4.5, sway=1.8, bounce=0.05, up=10.0, walking=9.0, lie=0.48, lean=6.0, graze=30, drink=40, tail=7.0, ear=1.2,
+    ways=dict(walk=1.12, trot=1.75, run=2.7, lift=0.10, high=0.20, nod=4.5, sway=1.8, bounce=0.05, up=10.0, walking=9.0, lie=0.48, lean=6.0, graze=30, drink=26, tail=7.0, ear=1.2,
               call=-18.0, gape=15.0))
 SMALL.module = __name__
 SMALL.acts('stand alert walk trot run forage graze browse drink lie chew sleep shake scratch call down up swim')

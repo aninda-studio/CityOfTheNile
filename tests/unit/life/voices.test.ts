@@ -194,11 +194,12 @@ describe('who calls with a movement', () => {
         const me = all[k % all.length];
         w.look(me.x, me.y, 1);
         tell(w, me, 'call', 4 * pace);
-        if (w.listen(4).some((h) => h.who === me.who)) heard++;
+        // Up to three seconds after a voice no other of its kind begins.
+        if (w.listen(6).some((h) => h.who === me.who)) heard++;
       }
       return heard / times;
     };
-    expect(heardOf(1, 30)).toBeGreaterThan(0.85);
+    expect(heardOf(1, 30)).toBeGreaterThan(0.95);
     const fast = heardOf(3, 90);
     expect(fast).toBeGreaterThan(0.2);
     expect(fast).toBeLessThan(0.47);

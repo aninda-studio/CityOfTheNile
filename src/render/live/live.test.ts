@@ -6,7 +6,7 @@
 import * as fc from 'fast-check';
 import { Rectangle, Texture, TextureSource } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
-import type { LiveList, SetEntry } from '../../art/live-types';
+import type { LiveList, ModelEntry, SetEntry } from '../../art/live-types';
 import { Ids } from '../../life/ids';
 import type { ActRef, BodyRef, Figure, Trace, Weather } from '../../life/types';
 import { LifeClock, type Place } from './clock';
@@ -264,6 +264,29 @@ describe('figures packed for the chip', () => {
     for (const name of ['ox', 'cow', 'aurochs', 'hippo', 'crocodile'])
       expect(drawnFull(name), name).toBe(true);
     for (const name of ['donkey', 'sheep', 'dog', 'goose']) expect(drawnFull(name), name).toBe(false);
+  });
+
+  it('stand on their place by the middle of the body, and what they bear is put back with them', () => {
+    // The middle of this ox lies an eighth of a tile before the point from which its points are measured.
+    const beasts = entryOf(LIST);
+    const models = { ...beasts.models, ox: { ...(beasts.models.ox as ModelEntry), ahead: 0.125 } };
+    const list: LiveList = { ...LIST, sets: { beasts: { ...beasts, models } } };
+    const [ox, basket] = new Ids(list, {}).all as [BodyRef, BodyRef];
+    const p = new Packing(new Models(list), () => true);
+    const place = (row: number): number[] => [...p.floats.slice(row * ROW, row * ROW + 3)];
+    const near = (row: number, x: number, y: number, z: number): void =>
+      place(row).forEach((v, k) => {
+        expect(v).toBeCloseTo([x, y, z][k] as number, 5);
+      });
+    p.fill([figure({ body: ox, load: basket, size: 2 })], 1, 64);
+    near(0, 2.75, 4, 0);
+    near(1, 2.75, 4, 0);
+    p.fill([figure({ body: ox, load: basket, size: 2, heading: Math.PI / 2 })], 1, 64);
+    near(0, 3, 3.75, 0);
+    near(1, 3, 3.75, 0);
+    // On its way up a bank it turns about its middle: that stays where it is, and so its hind feet come lower.
+    p.fill([figure({ body: ox, size: 2, pitch: Math.PI / 6 })], 1, 64);
+    near(0, 3 - 0.25 * Math.cos(Math.PI / 6), 4, -0.125);
   });
 
   it('tell the chip who is a mirror image, and whatever such a one bears is turned with it', () => {

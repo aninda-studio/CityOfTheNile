@@ -388,7 +388,7 @@ function lookAhead(me: Being, towards: number, want: number, left: number, g: Gr
   let heed = Number.POSITIVE_INFINITY;
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
-    if (other === me || givesWay(other, me)) continue;
+    if (other === me || givesWay(other, me) || inOneHeap(me, other)) continue;
     const dx = other.x - me.x;
     const dy = other.y - me.y;
     const ahead = dx * hx + dy * hy;
@@ -477,7 +477,7 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
   let within = 0.4;
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
-    if (other === me || other.door || givesWay(other, me)) continue;
+    if (other === me || other.door || givesWay(other, me) || inOneHeap(me, other)) continue;
     const tiny = givesWay(me, other);
     if (!tiny && itsTurn(me, other, lies)) continue;
     const gap = gapBetween(me, other);
@@ -519,6 +519,13 @@ export function givesWay(me: Being, other: Being): boolean {
   if (set !== 'beasts' || other.kind.set !== 'people') return false;
   return length < SMALL.length && breadth < SMALL.breadth && !isDown(me);
 }
+
+/** Whether the other lies in the heap of its litter, sucks there or is on its way: its brothers and sisters crawl over it. */
+const inOneHeap = (me: Being, other: Being): boolean =>
+  me.kind.huddles &&
+  other.kind.huddles &&
+  other.company === me.company &&
+  (other.why === 'heap' || other.why === 'suck' || LYING.has(other.actName));
 
 /** Whether the other one of the two is to make room. */
 function itsTurn(me: Being, other: Being, lies: boolean): boolean {

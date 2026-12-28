@@ -18,8 +18,8 @@ const HALF_WIDE = 0.17;
 const beasts = (h: Herd): Being[] => h.members.filter((m) => EATS.has(m.role) && !m.leaving);
 /** Where its mouth is when its head is down, in tiles. */
 const mouth = (m: Being): { x: number; y: number } => ({
-  x: m.x + Math.cos(m.heading) * (m.length / 2 + 0.075),
-  y: m.y + Math.sin(m.heading) * (m.length / 2 + 0.075),
+  x: m.x + Math.cos(m.heading) * m.mouth,
+  y: m.y + Math.sin(m.heading) * m.mouth,
 });
 
 /** The herds of the town by the Great Pyramid while the river is up, at eight in the morning on their ground. */

@@ -71,6 +71,18 @@ export class CrowdGrid {
 /** A body lying somewhere on the map: where its middle is, which way it points, and how long and broad it is. */
 export type Lying = Pick<Being, 'x' | 'y' | 'heading' | 'length' | 'breadth'>;
 
+/** That body without its neck and head, which whoever eats from a trough or a tray holds over it. */
+export function behindTheHead({ x, y, heading, length, breadth }: Lying): Lying {
+  const head = Math.max(0.1, length * 0.3);
+  return {
+    x: x - (Math.cos(heading) * head) / 2,
+    y: y - (Math.sin(heading) * head) / 2,
+    heading,
+    length: length - head,
+    breadth,
+  };
+}
+
 /** Distance from a point to the line down the middle of a body. */
 function fromSpine(px: number, py: number, b: Lying, half: number): number {
   const c = Math.cos(b.heading);

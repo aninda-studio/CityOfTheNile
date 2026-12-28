@@ -17,7 +17,7 @@ PIG = Four('pig', 0.62, joints=dict(
     croup=(-0.50, 0.925), waist=(-0.05, 0.80), neck=(0.44, 0.76), nape=(0.62, 0.83), poll=(0.78, 0.88), chin=(0.80, 0.75), nose=(1.20, 0.58),
     tail=[(-0.68, 0.86), (-0.735, 0.76), (-0.75, 0.62)]),
     wide=dict(hip=0.115, hind=0.11, shoulder=0.115, fore=0.10, ear=0.07),
-    ways=dict(walk=1.05, trot=1.6, run=2.3, lift=0.08, high=0.14, nod=3.0, sway=2.8, bounce=0.035, up=8.0, walking=4.0, lie=0.50, lean=10.0, graze=38, drink=40, crane=0.93, tail=16.0,
+    ways=dict(walk=1.05, trot=1.6, run=2.3, lift=0.08, high=0.14, nod=3.0, sway=2.8, bounce=0.035, up=8.0, walking=4.0, lie=0.50, lean=10.0, graze=38, drink=28, crane=0.93, tail=16.0,
               ear=0.8, call=-14.0, gape=16.0, wrist=48))
 PIG.module = __name__
 PIG.acts('stand alert walk trot run drink lie shake call down up swim')

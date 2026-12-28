@@ -26,7 +26,10 @@ BODIES = {}              # (set, name): dict
 class Rig:
     """A skeleton: [(bone, parent or None, joint)], parents first. `soles`: {bone: [points that touch the
     ground]}, by which the check knows a planted foot. `poles`: {bone: the way the joint at its far end points in
-    the resting body}, forward if not told (a knee; an elbow points back); a name without R or L stands for both."""
+    the resting body}, forward if not told (a knee; an elbow points back); a name without R or L stands for both.
+
+    `centred`: its bodies are measured from the middle between the feet, but the game is to put them on their places by the
+    middle between tail and nose (`_ahead`). For whoever stands on four feet; a bird keeps its feet where it perches."""
 
     def __init__(self, group, name, bones, soles=None, poles=None):
         self.group, self.name = group, name
@@ -37,6 +40,7 @@ class Rig:
         self.soles = {b: np.atleast_2d(np.asarray(p, float)) for b, p in (soles or {}).items()}
         self.height = 0.3                       # for the check of planted feet: height of the whole body
         self.poles = dict(poles or {})
+        self.centred = False
         self.acts = {}
         if any(p is not None and p >= k for k, p in enumerate(self.parent)):
             raise ValueError(f'{name}: a bone stands before its parent')
@@ -479,6 +483,18 @@ def mended(place, tris):
     return np.array([t for t in tris if t is not None], dtype=np.int64)
 
 
+def _ahead(rig, mesh):
+    """How far (tiles) before the middle between its feet the middle of the standing beast lies, from tail to nose, because of its neck and head.
+    The lives reckon that everybody reaches as far before its place as behind it: so much is kept clear of fences, troughs and neighbours."""
+    from . import pose
+    first, last = 9.0, -9.0
+    for moves in pose.moments(rig, 'stand')[0]['moves'].astype(float):
+        w = mesh.weight[:, None]
+        x = (pose.apply(moves, mesh.bones[:, 0], mesh.place) * w + pose.apply(moves, mesh.bones[:, 1], mesh.place) * (1 - w))[:, 0]
+        first, last = min(first, x.min()), max(last, x.max())
+    return float(first + last) / 2
+
+
 def build(group, name):
     """The body as it is kept (store.py)."""
     d = BODIES[group, name]
@@ -486,4 +502,5 @@ def build(group, name):
     d['fn'](b)
     near, far = b.make(d['near'], d['far'])
     size = near.place.max(0) - near.place.min(0)
-    return dict(rig=d['rig'].name, kind=d['kind'], near=near, far=far, box=[float(v) for v in size], seats=b.seats)
+    ahead = _ahead(d['rig'], near) if d['rig'].centred and d['kind'] == 'body' else 0.0
+    return dict(rig=d['rig'].name, kind=d['kind'], near=near, far=far, box=[float(v) for v in size], ahead=ahead, seats=b.seats)

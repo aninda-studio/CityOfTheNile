@@ -262,7 +262,7 @@ export class Egrets extends Flock {
   private *onItsBack(me: Being, host: Being, same: () => boolean): Row {
     const { dice } = me;
     // Between the shoulders and the hips, or right on the shoulders.
-    const ahead = dice.between(-0.06, 0.1);
+    const ahead = dice.between(-0.12, 0.04);
     const c = Math.cos(host.heading) * host.scale;
     const s = Math.sin(host.heading) * host.scale;
     yield fly(

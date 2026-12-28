@@ -20,9 +20,10 @@ import { follow, go, goInto, type Row, stay } from '../steps';
 import { ageOfOne, counted, line, placeOf, type Traits, temperOf } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard, Words } from '../types';
+import { turnBetween } from '../walk';
 import type { Why } from '../whys';
-import { type Hours, inLegs, towards, within } from './common';
-import { atTheWall, type Ground, groundNear } from './grounds';
+import { atTheBelly, type Hours, inLegs, towards, within } from './common';
+import { atTheWall, backToTheWall, type Ground, groundNear, type WallSpot } from './grounds';
 import { chosen, homes, isGreat, leftBy, likelihood } from './keeps';
 import { type Births, from } from './presence';
 
@@ -128,30 +129,30 @@ export class Dogs extends Company {
 
   // ---------------------------------------------------------------- at home
 
-  private bed: Spot | null = null;
-  private bedFor = -1;
+  /** Where the picture shows them, or along the wall to both sides of the door, the best first; and the state of the land they are for. */
+  private beds: readonly (Spot | WallSpot)[] = [];
+  private bedsFor = -1;
 
   /** Its bed: in the dust against the wall, beside the door; the others of the house lie in a row with it. */
   bedOf(me: Being): Spot | null {
     const { town, building: b } = this;
     if (!b) return null;
-    if (this.bedFor !== town.land.rev) {
-      this.bedFor = town.land.rev;
-      this.bed = this.places(b)[0] ?? null;
+    if (this.bedsFor !== town.land.rev) {
+      this.bedsFor = town.land.rev;
+      const drawn = town.places.works(b).filter((p) => p.who === 'dog');
+      this.beds = drawn.length > 0 ? drawn : atTheWall(town, b, DRY);
     }
-    if (me.role !== 'hound' || me.n === 0) return this.bed;
-    return this.places(b)[me.n] ?? this.bed;
+    const at = this.beds[me.role === 'hound' ? me.n : 0] ?? this.beds[0];
+    if (!at) return null;
+    return 'open' in at ? backToTheWall(me, at) : at;
   }
 
-  /** Places along the wall to both sides of the door, the best one first. */
-  private places(b: Building): readonly Spot[] {
-    const drawn = this.town.places.works(b).filter((p) => p.who === 'dog');
-    return drawn.length > 0 ? drawn : atTheWall(this.town, b, DRY);
-  }
-
+  /** To its bed, or, when it is there already, round until it lies as it should. */
   private *toBed(me: Being): Row {
     const bed = this.bedOf(me);
-    if (bed && (me.hidden || me.distanceTo(bed.x, bed.y) > 0.12))
+    if (!bed) return;
+    const away = me.hidden || me.distanceTo(bed.x, bed.y) > 0.12;
+    if (away || Math.abs(turnBetween(me.heading, bed.face)) > 0.6)
       yield go(bed, 'home', { near: 0.06, by: DRY });
   }
 
@@ -535,16 +536,25 @@ export class Dogs extends Company {
     const bed = (mother && this.bedOf(mother)) ?? this.home;
     if (!bed) return;
     if (!within(clock, PUPPIES_UP) || dice.chance(0.18)) {
-      // Side by side at her belly, on the side away from the wall.
+      // At her belly when she lies on her bed, else side by side before it.
+      const hers = (): Spot | null => {
+        if (!mother || mother.hidden || mother.distanceTo(bed.x, bed.y) > 0.25) return null;
+        return ['lie', 'sleep'].includes(mother.actName) ? atTheBelly(me, mother, town, me.n) : null;
+      };
       const wall = b ? town.places.door(b).face : -Math.PI / 2;
-      const along = (me.n - 1.5) * 0.05;
-      const at = {
+      const along = (me.n - 1.5) * 0.035;
+      const at = hers() ?? {
         x: bed.x - Math.cos(wall) * 0.1 - Math.sin(wall) * along,
         y: bed.y - Math.sin(wall) * 0.1 + Math.cos(wall) * along,
         face: wall + dice.between(-0.4, 0.4),
       };
-      if (me.hidden || me.distanceTo(at.x, at.y) > 0.1) yield go(at, 'heap', { near: 0.06, pace: 1.6 });
-      yield stay('sleep', dice.between(12, 30), 'sleep');
+      if (me.hidden || me.distanceTo(at.x, at.y) > 0.03) yield go(at, 'heap', { near: 0.015, pace: 1.6 });
+      // She has come home, or has rolled over: it crawls after her.
+      const until = (): boolean => {
+        const there = hers();
+        return there !== null && me.distanceTo(there.x, there.y) > 0.04;
+      };
+      yield stay('sleep', dice.between(12, 30), 'sleep', { face: at.face, until });
       return;
     }
     const others = this.members.filter((m) => m.role === 'puppy' && m !== me && !m.hidden);

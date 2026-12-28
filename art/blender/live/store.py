@@ -125,7 +125,7 @@ def read():
             def part(span):
                 p0, pn, i0, i_n = span
                 return _mesh(points[p0:p0 + pn], indices[i0:i0 + i_n].reshape(-1, 3), s['reach'], s['colours'])
-            have['models'][name] = dict(rig=m['rig'], kind=m['kind'], box=m['box'], seats=m.get('seats', []), near=part(m['near']), far=part(m['far']) if 'far' in m else None)
+            have['models'][name] = dict(rig=m['rig'], kind=m['kind'], box=m['box'], ahead=m.get('ahead', 0.0), seats=m.get('seats', []), near=part(m['near']), far=part(m['far']) if 'far' in m else None)
     return out
 
 
@@ -202,6 +202,8 @@ def _write(have):
                     np_, ni = np_ + len(p), ni + len(i)
                 entry[level] = lies[raw]
             entry['box'] = [_short(v) for v in m['box']]
+            if m.get('ahead'):
+                entry['ahead'] = _short(m['ahead'])
             if m.get('seats'):
                 entry['seats'] = [[role, *(_short(v) for v in place)] for role, *place in m['seats']]
             models[name] = entry

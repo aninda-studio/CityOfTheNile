@@ -34,6 +34,12 @@ export interface ModelEntry {
   readonly far?: Span;
   /** Length, breadth and height of the resting body in tiles. */
   readonly box: readonly [length: number, breadth: number, height: number];
+  /**
+   * How far (tiles, at size 1) the middle of the standing body, from tail to nose, lies before the point from which
+   * its points are measured, which is the middle between its feet. The game puts it on its place by the middle of the
+   * body, and with it whatever it bears. Missing where the two are one, and for birds, whose feet are on their place.
+   */
+  readonly ahead?: number;
 }
 
 export interface SetEntry {

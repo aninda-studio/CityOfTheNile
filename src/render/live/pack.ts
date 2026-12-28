@@ -206,9 +206,12 @@ export class Packing {
     // A boat has its water line at height 0; everybody else is let down by the depth they stand in.
     const afloat = model.set === 'boats' && f.z <= 0.01;
     const inWater = f.sunk > 0 || afloat;
-    floats[o] = f.x;
-    floats[o + 1] = f.y;
-    floats[o + 2] = f.z - f.sunk;
+    // The body stands on its place by its middle; what it bears goes where the bearer goes.
+    const back = (body === f.body ? model : this.models.of(f.body))?.ahead ?? 0;
+    const level = back * f.size * Math.cos(f.pitch);
+    floats[o] = f.x - Math.cos(f.heading) * level;
+    floats[o + 1] = f.y - Math.sin(f.heading) * level;
+    floats[o + 2] = f.z - f.sunk - back * f.size * Math.sin(f.pitch);
     floats[o + 3] = f.size;
     floats[o + 4] = f.heading;
     floats[o + 5] = f.pitch;
