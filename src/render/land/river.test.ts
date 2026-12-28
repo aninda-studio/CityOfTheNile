@@ -10,7 +10,7 @@ import { newGame } from '../../core/sim';
 import { type MapState, Terrain } from '../../core/types';
 import { WaterEdge } from './edge';
 import { theForm } from './form';
-import { RiverGauge, shownLevel } from './tide';
+import { bankSills, Floor, isOpen, RiverGauge, shownLevel } from './tide';
 
 const VALLEYS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'free-small', 'free-medium', 'free-large'];
 const mapOf = (id: string): MapState => newGame(CONTENT, id, 'standard').state.map;
@@ -97,7 +97,8 @@ describe('the bed of the river', () => {
           widest = Math.max(widest, run);
         }
         expect(widest * STEP, `row ${y}`).toBeGreaterThan(1.2);
-        expect(Math.max(...profile), `row ${y}`).toBeGreaterThan(0.25);
+        // Seventy centimetres: a skiff and the ferry float all year.
+        expect(Math.max(...profile), `row ${y}`).toBeGreaterThan(0.15);
         widths.push(profile.filter((d) => d > 0).length / profile.length);
         // The flood covers all of it but the lip of the bank.
         const full = across(edge, map, y, 16);
@@ -140,21 +141,62 @@ describe('the bed of the river', () => {
     expect(pools.get(345)).toBeLessThan((pools.get(240) as number) / 2);
   });
 
-  it('leaves the banks as they are where no river runs from edge to edge', () => {
+  it('has no inner and no outer side where the river runs in two arms', () => {
     const map = mapOf('m1');
-    const none = { ...map, terrain: map.terrain.slice() };
-    // A lake with a corner of land in it has no inner and no outer side.
-    for (let i = 0; i < none.terrain.length; i++)
-      if (none.terrain[i] === Terrain.Water && i % map.w === 24) none.terrain[i] = Terrain.Soil;
-    const { flat } = theForm(none);
-    const rows = Array.from({ length: map.h }, (_, y) => y).filter((y) => {
+    const island = { ...map, terrain: map.terrain.slice() };
+    for (let y = 0; y < map.h; y++) {
       const [west, east] = banks(map, y);
-      return west < 24 && east > 25;
-    });
-    expect(rows.length).toBeGreaterThan(20);
-    const middle = rows[rows.length >> 1] as number;
-    const row = flat.subarray(middle * 4 * map.w * 4, (middle * 4 + 1) * map.w * 4);
-    expect(Math.max(...row)).toBeLessThan(0.6);
+      island.terrain[y * map.w + ((west + east) >> 1)] = Terrain.Soil;
+    }
+    expect(Math.max(...theForm(map).flat.subarray(0, 4000))).toBeGreaterThan(0.9);
+    expect(theForm(island).flat.every((v) => v === 0)).toBe(true);
+    // And the banks fall as steeply as everywhere before: at low water the river still fills its bed.
+    const edge = new WaterEdge(island);
+    for (let y = 8; y < map.h - 8; y++) {
+      const [west] = banks(map, y);
+      expect(edge.depth(west + 0.9, y + 0.5, K.lowWater), `row ${y}`).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('the floor under the river', () => {
+  const size = (v: number): number => {
+    const e = (v & 0x7c00) >> 10;
+    return e === 0 ? (v & 0x3ff) * 2 ** -24 : (1 + (v & 0x3ff) / 1024) * 2 ** (e - 15);
+  };
+
+  it('slopes down from its own bank, and gives way to open ground wherever some is near', () => {
+    const map = mapOf('m5');
+    const sills = floodSills(map);
+    const under = bankSills(map);
+    const floor = new Floor(map);
+    floor.follow(map, 0, true);
+    let banked = 0;
+    for (let i = 0; i < under.length; i++) {
+      const [x, y] = [i % map.w, Math.floor(i / map.w)];
+      const [sum, share] = [size(floor.data[i * 4] as number), size(floor.data[i * 4 + 1] as number)];
+      if (map.terrain[i] !== Terrain.Water) {
+        expect(under[i]).toBe(0);
+        expect(share).toBe(isOpen(map, i) ? 1 : 0);
+        continue;
+      }
+      // Faint enough to count for nothing beside land, and strong enough for the shader, which asks for a hundredth.
+      expect(share).toBeGreaterThan(0.02);
+      expect(share).toBeLessThan(0.05);
+      expect(sum / share).toBeCloseTo(under[i] as number, 1);
+      const round: number[] = [];
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const j = (y + dy) * map.w + x + dx;
+          if (x + dx < 0 || x + dx >= map.w || y + dy < 0 || y + dy >= map.h || !isOpen(map, j)) continue;
+          round.push((sills[j] as number) / QC);
+        }
+      if (round.length === 0) continue;
+      banked++;
+      expect(under[i]).toBeGreaterThanOrEqual(Math.min(...round) - 0.01);
+      expect(under[i]).toBeLessThanOrEqual(Math.max(...round) + 0.01);
+    }
+    expect(banked).toBeGreaterThan(150);
   });
 });
 

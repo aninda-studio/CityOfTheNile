@@ -115,6 +115,9 @@ A shown day takes about three minutes, and each company is at another hour of it
 - **How deep it is** is asked with `land.depthAt(x, y)`, which reckons as the painted water does (`src/render/land/edge.ts`): whoever changes the formula in the shader changes it there. `land.lasting(x, y)` leaves
   out what will have run off in 45 days. At the height of the flood nothing lasts in this sense: ask `places` for a `basin` then. `town.dry(x, y)` means dry now and for some weeks, `high` ground (`land.safe`) is where
   neither this flood nor the next one comes.
+- **The bare bed** is ground of its own (`G.Shelf`): sand of the river that has come out of the water, by the painted level and not by that of the rules. One walks on it, herds go down over it to drink, a crocodile
+  suns itself at its edge, and nobody builds or grazes there. The water off it is shallow for a tile and more: whoever dives must first run to where it is deep enough (`plunge` in `beasts/river.ts`), or it vanishes in
+  water to the ankles.
 - **A herd at a gate:** the pasture's gate is 0.32 tiles wide. The large go through its middle, the small on two sides (`sideIn`). How it goes changes when sizes change by one part in a hundred; run the herd tests
   after any change to `kinds/kept.ts`.
 - **How one comes to a stand:** at full pace until the way left is just enough to stop in (`stopsIn`), so that it stands within six hundredths of a tile of its goal and never goes past it. Beds, heaps and troughs are measured

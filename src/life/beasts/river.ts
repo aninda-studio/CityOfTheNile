@@ -530,8 +530,8 @@ export class Crocodiles extends OfTheRiver {
   }
 
   private *slides(me: Being): Row {
-    const water = nearestWater(me, this.town, 6);
-    if (water) yield go(water, 'flee', { pace: 4, near: 0.3 });
+    const water = plunge(me, this.town, DRAWS, 6) ?? nearestWater(me, this.town, 6);
+    if (water) yield go(water, 'flee', { pace: 4, near: 0.05 });
     yield stay('under', me.dice.between(10, 22), 'hide');
   }
 
@@ -544,6 +544,28 @@ export class Crocodiles extends OfTheRiver {
 const inTheseWaters = (me: Being, all: readonly Being[]): Partial<BeingCard> => ({
   lines: [counted('waters', kindred(me)), ...temperAmong(me, all, OF_THE_WILD)],
 });
+
+/**
+ * The nearest place where it can go down, straight over the sand and through the shallows: on a flat shelf that may be some
+ * metres from the water's edge, and nobody vanishes in water to the ankles.
+ */
+function plunge(me: Being, town: Town, deep: number, reach: number): { x: number; y: number } | null {
+  const { land, ways } = town;
+  for (let r = 0.1; r <= reach; r += 0.15) {
+    let best: { x: number; y: number } | null = null;
+    let most = deep;
+    for (let k = 0; k < 16; k++) {
+      const a = me.heading + (k * Math.PI) / 8;
+      const [x, y] = [me.x + Math.cos(a) * r, me.y + Math.sin(a) * r];
+      const depth = land.depthAt(x, y);
+      if (depth < most || !ways.open(me.kind.walker, x, y)) continue;
+      most = depth;
+      best = { x, y };
+    }
+    if (best) return best;
+  }
+  return null;
+}
 
 /** The water that is quickest reached, shallow or deep. */
 function nearestWater(me: Being, town: Town, reach: number): Spot | null {
@@ -598,8 +620,8 @@ export class Turtle extends OfTheRiver {
   }
 
   private *slips(me: Being): Row {
-    const water = me.sunk > 0.02 ? null : this.near(me, 'shallows', 5, { roam: 0, room: 0 });
-    if (water) yield go(water, 'flee', { pace: 3, near: 0.2 });
+    const water = me.sunk > SNOUT_OUT ? null : plunge(me, this.town, SNOUT_OUT * 1.4, 5);
+    if (water) yield go(water, 'flee', { pace: 3, near: 0.05 });
     yield stay('under', me.dice.between(12, 24), 'hide');
   }
 

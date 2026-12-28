@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { K } from '../../../src/core/constants';
 import { Feature, type GameState, Terrain } from '../../../src/core/types';
+import { G } from '../../../src/life/land';
 import { Dice } from '../../../src/life/scatter';
 import { WaterEdge } from '../../../src/render/land/edge';
 import { CUBIT } from '../../../src/render/land/form';
@@ -21,11 +22,13 @@ const SAME: readonly (readonly [chip: string, here: string])[] = [
   ['texture(uCloud, p * .0730 + .31)', 'MIDDLING = { often: 0.073, shift: 0.31 }'],
   ['texture(uCloud, p * .3230 + .67)', 'SMALL = { often: 0.323, shift: 0.67 }'],
   ['(middling.r - .5) * .42 + (small.a - .5) * .16', '(mid - 0.5) * 0.42 + (small - 0.5) * 0.16'],
+  ['scallop * (1. - .86 * clamp(-form.r, 0., 1.))', 'scallop * (1 - 0.86 * this.smooth(this.flat, x, y))'],
   ['p + (mid.ar - .5) * .7', 'x + (other - 0.5) * 0.7'],
   ['p + (mid.ar - .5) * .7', 'y + (mid - 0.5) * 0.7'],
   // The chip slopes evenly from the middle of a tile to that of the next.
   ['texture(uFloor, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap)', 'const u = gx - i;'],
   ['texture(uFloor, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap)', 'const v = gy - j;'],
+  ['floor_.g > .01 ? floor_.r / floor_.g : 60.', 'share > 0.01 ? sum / share : 60'],
   ['mix(sill, 2.5, smoothstep(-.12, .32, shore))', 'const t = step(-0.12, 0.32, shore)'],
   ['2.5 - (shore - .32) * 1.5', 'level - 2.5 + (shore - 0.32) * 1.5'],
   ['(mid.r - .5) * .9 + (small.r - .5) * .45', '(mid - 0.5) * 0.9 + (small - 0.5) * 0.45'],
@@ -67,10 +70,19 @@ describe('the edge of the painted water', () => {
       const midstream = tiles(state, (i, x, y) => all(i, x, y, true));
       const inland = tiles(state, (i, x, y) => all(i, x, y, false));
       expect(midstream.length).toBeGreaterThan(20);
-      for (const p of midstream) expect(edge.out(p.x, p.y)).toBeGreaterThan(0.32);
       for (const p of inland) expect(edge.out(p.x, p.y)).toBeLessThan(0);
-      // Out from the bank it grows deeper, and even at low water there is some.
-      for (const p of midstream) expect(edge.depth(p.x, p.y, K.lowWater)).toBeGreaterThan(0);
+      // The flood stands over the whole bed, to a man's hips at the least and nearly everywhere over his head.
+      for (const p of midstream) {
+        expect(edge.out(p.x, p.y)).toBeGreaterThan(0);
+        expect(edge.depth(p.x, p.y, 15.5)).toBeGreaterThan(0.2);
+      }
+      const drowns = midstream.filter((p) => edge.depth(p.x, p.y, 15.5) > 0.4);
+      expect(drowns.length / midstream.length).toBeGreaterThan(0.95);
+      // At low water some of its sand comes out, but the stream runs on through every row of tiles.
+      const runs = midstream.filter((p) => edge.depth(p.x, p.y, K.lowWater) > 0);
+      expect(runs.length / midstream.length).toBeGreaterThan(0.6);
+      expect(runs.length / midstream.length).toBeLessThan(0.95);
+      expect(new Set(runs.map((p) => p.y)).size).toBe(new Set(midstream.map((p) => p.y)).size);
     },
   );
 
@@ -124,7 +136,8 @@ describe('the living at the edge of the water', () => {
 
   it('what lasts is less than what is there while the river falls, and as much at low water', () => {
     const flood = inTown('flood', []).town.land;
-    const low = inTown('m5', []).town.land;
+    // Three weeks before the next flood the river has come to its lowest.
+    const low = inTown('dry', []).town.land;
     const wet = (land: typeof flood): { x: number; y: number }[] => {
       const list: { x: number; y: number }[] = [];
       for (let y = 0; y < land.h; y += 3)
@@ -136,6 +149,45 @@ describe('the living at the edge of the water', () => {
     const pools = wet(low);
     expect(pools.length).toBeGreaterThan(10);
     for (const { x, y } of pools) expect(low.lasting(x, y)).toBeGreaterThan(low.depthAt(x, y) - 0.02);
+    // In April it still sinks, by some two hands until June.
+    const april = inTown('m5', []).town.land;
+    const sinks = wet(april).map(({ x, y }) => april.depthAt(x, y) - april.lasting(x, y));
+    expect(sinks.length).toBeGreaterThan(10);
+    for (const by of sinks) {
+      expect(by).toBeGreaterThan(0.02);
+      expect(by).toBeLessThan(0.15);
+    }
+  });
+
+  it('the sand that the river leaves is ground to go on, and in the flood it is river again', () => {
+    for (const name of ['m1', 'm5', 'm8', 'dry'] as const) {
+      const { town, t } = inTown(name, []);
+      const { land, ways } = town;
+      const { terrain } = t.state.map;
+      const river = tiles(t.state, (i) => terrain[i] === Terrain.Water);
+      const bare = tiles(t.state, (i) => land.ground[i] === G.Shelf);
+      expect(bare.length / river.length, name).toBeGreaterThan(0.08);
+      expect(bare.length / river.length, name).toBeLessThan(0.45);
+      let ashore = 0;
+      for (const p of bare) {
+        expect(terrain[land.tile(p.x, p.y)]).toBe(Terrain.Water);
+        expect(land.depthAt(p.x, p.y)).toBe(0);
+        for (const walker of ['person', 'herd', 'wild', 'dog'] as const)
+          expect(ways.open(walker, p.x, p.y)).toBe(true);
+        expect(ways.open('boat', p.x, p.y)).toBe(false);
+        // Down from the bank and out on the sand with dry feet: next to nearly all of it lies the bank or more sand.
+        const near = [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ].filter(([dx, dy]) => land.depthAt(p.x + dx, p.y + dy) === 0);
+        if (near.length > 0) ashore++;
+      }
+      expect(ashore / bare.length, name).toBeGreaterThan(0.95);
+    }
+    const { land } = inTown('flood', []).town;
+    expect(land.ground.filter((g) => g === G.Shelf).length).toBe(0);
   });
 
   it('on a dike one walks dry above the water', () => {

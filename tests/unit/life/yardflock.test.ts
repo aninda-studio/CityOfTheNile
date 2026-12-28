@@ -144,7 +144,8 @@ describe('a day of geese', () => {
     let most = 0;
     /** Seconds in which they were on their way, and in which nearly all kept near another. */
     const way = { all: 0, close: 0, behind: 0 };
-    w.pass(75, () => {
+    // The last is out after a quarter of a minute, then they wait for the man; and the way takes them half a minute and more.
+    w.pass(110, () => {
       const seen = grown(flock).filter((m) => !m.hidden);
       most = Math.max(most, seen.length - out);
       out = seen.length;

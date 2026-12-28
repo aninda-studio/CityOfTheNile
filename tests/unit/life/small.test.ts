@@ -15,9 +15,9 @@ import type { Being } from '../../../src/life/being';
 import { Company, type CompanyKind } from '../../../src/life/company';
 import type { LifeView } from '../../../src/life/index';
 import { go, type Point, type Row, stay } from '../../../src/life/steps';
-import { type InTown, inTown } from './in-town';
+import { type InTown, inTown, riverAt } from './in-town';
 import { watch } from './one-company';
-import type { TownName } from './towns';
+import type { TestTown, TownName } from './towns';
 import { Checks } from './watch';
 
 /** Metres in tiles. */
@@ -393,8 +393,8 @@ describe('signs of life in the water', () => {
   const [signs, mullets] = WATERS as [CompanyKind, CompanyKind];
 
   /** Every mark that is left on the water in so many seconds of an hour, with the depth there. */
-  function marks(name: TownName, day: number, hour: number, seconds: number) {
-    const w = inTown(name, [signs], { day });
+  function marks(name: TownName, day: number, hour: number, seconds: number, before?: (t: TestTown) => void) {
+    const w = inTown(name, [signs], { day, before });
     w.at(hour, 1);
     const out: { kind: string; depth: number; size: number }[] = [];
     const { traces, land } = w.town;
@@ -408,8 +408,9 @@ describe('signs of life in the water', () => {
   }
 
   it('show themselves on water only, and not too often', () => {
+    // On the first of September the river fills its bed, and stands on the lowest fields.
     for (const name of ['m1', 'm5', 'flood'] as const) {
-      const all = marks(name, on(9, 1), 12, 60);
+      const all = marks(name, on(9, 1), 12, 60, name === 'flood' ? undefined : riverAt(15));
       expect(all.length).toBeGreaterThan(20);
       for (const mark of all) expect(mark.depth).toBeGreaterThan(0);
       expect(all.filter((mark) => mark.size > 0.06).length / 60).toBeLessThan(14);

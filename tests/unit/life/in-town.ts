@@ -2,6 +2,7 @@
 //
 // Some sorts of company in one of the saved towns, with the pieces that stand between its houses, and an hour
 // that can be held: a shown day takes three minutes, and without that the noon of a test would soon be evening.
+import { floodReachAt } from '../../../src/core/flood';
 import type { Being } from '../../../src/life/being';
 import type { CompanyKind } from '../../../src/life/company';
 import { type LifeView, TownLife } from '../../../src/life/index';
@@ -34,6 +35,15 @@ export interface InTownWish {
   /** What of it one looks at, asked at every step; the whole map from afar when nothing is said. */
   view?: (t: TestTown) => LifeView;
 }
+
+/** Lets the river stand so high, in cubits, for as long as the test lasts. */
+export const riverAt =
+  (cubits: number) =>
+  ({ state }: TestTown): void => {
+    state.flood.level = cubits;
+    state.map.water.set(floodReachAt(state.map, cubits));
+    state.map.waterRev++;
+  };
 
 export function inTown(name: TownName, companies: readonly CompanyKind[], wish: InTownWish = {}): InTown {
   const t = openTown(name);

@@ -248,6 +248,11 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   strays from it by up to half a cubit, so the water goes in tongues and leaves pools. Clods and tufts go under almost at once. Above the edge the ground is
   dark with wet, and a film of water throws the sky back. **Far from the river the flood stands still**: its silt sinks, the wind has little hold on it,
   and it lies there paler and smoother than the river, which stays brown and ruffled.
+- **The river's bed** (`river.ts`). The rules know a river of one width with two equal banks. The picture lets it cut the outer side of each bend, where the bank stands steep and dark
+  with deep water before it, and lay pale sand on the inner side, a flat shelf of one to two tiles that comes out as the water falls. Here and there a bar lies along the shelf; behind it a long pool stays until the
+  spring. A channel of about two tiles stays free everywhere. By the rules the river is at its lowest from the end of October on. **The painted one goes on falling until May** (`shownLevel` in `tide.ts`, after 4.2 of
+  `nature-in-numbers.md`): four fifths of the bed are under water at the beginning of December, seven tenths in March, a little more than half in May. Nothing in the rules hangs on it, for no field, marsh or
+  canal begins below eight cubits; a test asks for that on every map. How far each shelf reaches is a guess. The rules' river stays 5 or 6 tiles wide, so the bends keep their place.
 - **Where the water ends** is worked out twice: by the graphics chip for every point of the picture (`water-glsl.ts`), and by `edge.ts` for whoever swims, wades or
   lies on the bank. Both use the same smooth fields and the same picture of unevenness. A change to one is a change to the other; a test reads the shader's numbers and compares.
 - **What the old painting told the player must still be told**, at least as clearly: rich and poor soil, wet

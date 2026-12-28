@@ -5,11 +5,11 @@
 // so nobody floats on a bank or walks on the river. If the formula there is changed, it has to be changed here.
 import { QC } from '../../core/constants';
 import { floodSills } from '../../core/flood';
-import { Feature, type MapState, Terrain } from '../../core/types';
+import { type MapState, Terrain } from '../../core/types';
 import { CLOUD_SIZE, theCloud } from './cloud';
 import { CUBIT, FORM_SCALE, theForm } from './form';
 import { clamp, step } from './numbers';
-import { SILL_TOP } from './tide';
+import { bankSills, isOpen, SILL_TOP, UNDER_RIVER } from './tide';
 
 /** How often the picture of unevenness repeats in a tile, and how far it is shifted: as in the shaders. */
 const MIDDLING = { often: 0.073, shift: 0.31 } as const;
@@ -76,6 +76,7 @@ export class WaterEdge {
     const { w, h } = this.map;
     const other = cloudAt(this.cloud, x, y, MIDDLING, 3);
     const sills = floodSills(this.map);
+    const under = bankSills(this.map);
     const gx = clamp(x + (other - 0.5) * 0.7, 0, w) - 0.5;
     const gy = clamp(y + (mid - 0.5) * 0.7, 0, h) - 0.5;
     const i = Math.floor(gx);
@@ -86,18 +87,14 @@ export class WaterEdge {
     let share = 0;
     for (let k = 0; k < 4; k++) {
       const at = clamp(j + (k >> 1), 0, h - 1) * w + clamp(i + (k & 1), 0, w - 1);
-      const part = ((k & 1) === 1 ? u : 1 - u) * (k >= 2 ? v : 1 - v);
-      if (part === 0 || !this.open(at)) continue;
-      sum += part * Math.min(SILL_TOP, sills[at] / QC);
+      let part = ((k & 1) === 1 ? u : 1 - u) * (k >= 2 ? v : 1 - v);
+      const river = this.map.terrain[at] === Terrain.Water;
+      if (part === 0 || (river ? under[at] === 0 : !isOpen(this.map, at))) continue;
+      if (river) part *= UNDER_RIVER;
+      sum += part * (river ? under[at] : Math.min(SILL_TOP, sills[at] / QC));
       share += part;
     }
     return share > 0.01 ? sum / share : 60;
-  }
-
-  /** Open ground: the river, dikes and canals have lines of their own. */
-  private open(i: number): boolean {
-    const { terrain, feature } = this.map;
-    return terrain[i] !== Terrain.Water && feature[i] !== Feature.Dike && feature[i] !== Feature.Canal;
   }
 
   /** A field of the land's form between its samples. */

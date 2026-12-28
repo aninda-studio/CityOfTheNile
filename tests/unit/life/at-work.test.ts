@@ -2,19 +2,8 @@
 //
 // People at their work, whatever their trade: where nobody can work, nobody does.
 import { describe, expect, it } from 'vitest';
-import { floodReachAt } from '../../../src/core/flood';
 import { HOUSEHOLDS } from '../../../src/life/errands';
-import { inTown } from './in-town';
-import type { TestTown } from './towns';
-
-/** Lets the river stand so high, in cubits, for as long as the test lasts. */
-const riverAt =
-  (cubits: number) =>
-  ({ state }: TestTown): void => {
-    state.flood.level = cubits;
-    state.map.water.set(floodReachAt(state.map, cubits));
-    state.map.waterRev++;
-  };
+import { inTown, riverAt } from './in-town';
 
 describe('at work', () => {
   it('stands nobody deeper in the water than to the knee', () => {

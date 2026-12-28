@@ -19,6 +19,8 @@ const SHELF = 1.9;
 /** Beyond it lies the channel: so many times as fast as the distance grows its bed falls on the outer side, and on the inner. */
 const CUT = 2.6;
 const LAID = 1.1;
+/** Tiles that stay free between the two shelves, however wide they would be: the stream needs a bed. */
+const CHANNEL = 2;
 /** Second difference of the river's middle over four rows to each side at which a bend is as strong as they come. */
 const BENT = 1.6;
 /** The river flows up the picture, and what it lays down lies a little below the bend: so many rows. */
@@ -176,6 +178,11 @@ export function layBed(map: MapState, river: Float32Array, shore: Float32Array, 
     });
     const west = bank(between(course.west, row), 1 + more);
     const east = bank(between(course.east, row), 1 - more);
+    const across = (along[y * 2] as number) + (along[y * 2 + 1] as number);
+    const room = ((xe - xw) * across) / 2 - CHANNEL;
+    const share = Math.min(1, Math.max(LOW * 2, room) / (west.shelf + east.shelf));
+    west.shelf = Math.max(LOW, west.shelf * share);
+    east.shelf = Math.max(LOW, east.shelf * share);
     const from = Math.max(0, Math.floor((xw - ASHORE) * s));
     const to = Math.min(W - 1, Math.ceil((xe + ASHORE) * s));
     for (let x = from; x <= to; x++) {

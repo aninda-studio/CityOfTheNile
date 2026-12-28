@@ -154,7 +154,8 @@ describe('a crocodile', () => {
     const rings = ringsOfItsSize(w);
     w.pass(6, rings.look);
     expect(me.actName).toBe('under');
-    expect(w.life.town.land.depthAt(me.x, me.y)).toBeGreaterThan(0);
+    // Not where the water only wets its belly: off a flat shelf of sand it runs on until it can go down.
+    expect(w.life.town.land.depthAt(me.x, me.y)).toBeGreaterThan(0.1);
     // "It sinks backwards without a ripple", and comes up as quietly.
     w.pass(60, rings.look);
     expect(rings.seen()).toBe(0);

@@ -126,9 +126,59 @@ export class RiverGauge {
   }
 }
 
+/**
+ * How much the floor of a river tile counts beside open ground. On a flat shelf the bed still slopes down from the bank
+ * where no open tile is near any more, and there this little is all there is.
+ */
+export const UNDER_RIVER = 1 / 32;
+/** So many tiles out into the river its floor knows the bank it belongs to. */
+const BANK_REACHES = 4;
+
+const banks = new WeakMap<MapState, { rev: number; sills: Float32Array }>();
+
+/** For every tile of the river the sill of the bank it slopes down from, in cubits; 0 elsewhere, and far from any bank. Read only. */
+export function bankSills(map: MapState): Float32Array {
+  const known = banks.get(map);
+  if (known && known.rev === map.rev) return known.sills;
+  const { w, h, terrain } = map;
+  const sills = floodSills(map);
+  const out = known?.sills.fill(0) ?? new Float32Array(w * h);
+  /** Whether a tile has a sill to pass on: open ground at once, and a river tile from the round after it got its own. */
+  const has = Uint8Array.from(terrain, (_, i) => (isOpen(map, i) ? 1 : 0));
+  for (let round = 0; round < BANK_REACHES; round++) {
+    const reached: number[] = [];
+    for (let i = 0; i < out.length; i++) {
+      if (terrain[i] !== Terrain.Water || has[i] === 1) continue;
+      const [x, y] = [i % w, Math.floor(i / w)];
+      let sum = 0;
+      let n = 0;
+      for (let ny = Math.max(0, y - 1); ny <= Math.min(h - 1, y + 1); ny++)
+        for (let nx = Math.max(0, x - 1); nx <= Math.min(w - 1, x + 1); nx++) {
+          const j = ny * w + nx;
+          if (has[j] !== 1) continue;
+          sum +=
+            terrain[j] === Terrain.Water ? (out[j] as number) : Math.min(SILL_TOP, (sills[j] as number) / QC);
+          n++;
+        }
+      if (n === 0) continue;
+      out[i] = sum / n;
+      reached.push(i);
+    }
+    for (const i of reached) has[i] = 1;
+  }
+  banks.set(map, { rev: map.rev, sills: out });
+  return out;
+}
+
+/** Open ground: the river, dikes and canals have lines of their own. */
+export function isOpen(map: MapState, i: number): boolean {
+  const feature = map.feature[i];
+  return map.terrain[i] !== Terrain.Water && feature !== Feature.Dike && feature !== Feature.Canal;
+}
+
 /** The smooth floor over which the water spreads: four half-precision numbers a tile. */
 export class Floor {
-  /** Sill times share, share (for open ground); the same for canals. In cubits. */
+  /** Sill times share, share (for open ground and, faintly, for the river); the same for canals. In cubits. */
   readonly data: Uint16Array;
   private readonly shown: Float32Array;
   private readonly wanted: Float32Array;
@@ -169,13 +219,14 @@ export class Floor {
   /** Reads the sills of the map as it is now. Returns whether any tile changed. */
   private read(map: MapState, atOnce: boolean): boolean {
     const sills = floodSills(map);
+    const under = bankSills(map);
     let changed = false;
     for (let i = 0; i < sills.length; i++) {
       const water = map.terrain[i] === Terrain.Water;
       const feature = map.feature[i];
       // Dikes and canals are drawn by their own lines; the floor runs on beneath them from both sides.
       const kind = water ? 2 : feature === Feature.Dike ? 3 : feature === Feature.Canal ? 1 : 0;
-      const sill = Math.min(SILL_TOP, (sills[i] as number) / QC);
+      const sill = water ? (under[i] as number) : Math.min(SILL_TOP, (sills[i] as number) / QC);
       const before = this.kind[i];
       if (kind === before && sill === this.wanted[i]) continue;
       changed = true;
@@ -190,12 +241,13 @@ export class Floor {
 
   private write(i: number): void {
     const kind = this.kind[i];
-    const v = toHalf(this.shown[i] as number);
-    const one = 0x3c00;
+    const sill = this.shown[i] as number;
+    const open = kind === 0 ? 1 : kind === 2 && sill > 0 ? UNDER_RIVER : 0;
+    const canal = kind === 1 ? 1 : 0;
     const o = i * 4;
-    this.data[o] = kind === 0 ? v : 0;
-    this.data[o + 1] = kind === 0 ? one : 0;
-    this.data[o + 2] = kind === 1 ? v : 0;
-    this.data[o + 3] = kind === 1 ? one : 0;
+    this.data[o] = toHalf(sill * open);
+    this.data[o + 1] = toHalf(open);
+    this.data[o + 2] = toHalf(sill * canal);
+    this.data[o + 3] = toHalf(canal);
   }
 }
