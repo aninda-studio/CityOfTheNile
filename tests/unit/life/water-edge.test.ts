@@ -23,6 +23,9 @@ const SAME: readonly (readonly [chip: string, here: string])[] = [
   ['(middling.r - .5) * .42 + (small.a - .5) * .16', '(mid - 0.5) * 0.42 + (small - 0.5) * 0.16'],
   ['p + (mid.ar - .5) * .7', 'x + (other - 0.5) * 0.7'],
   ['p + (mid.ar - .5) * .7', 'y + (mid - 0.5) * 0.7'],
+  // The chip slopes evenly from the middle of a tile to that of the next.
+  ['texture(uFloor, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap)', 'const u = gx - i;'],
+  ['texture(uFloor, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap)', 'const v = gy - j;'],
   ['mix(sill, 2.5, smoothstep(-.12, .32, shore))', 'const t = step(-0.12, 0.32, shore)'],
   ['2.5 - (shore - .32) * 1.5', 'level - 2.5 + (shore - 0.32) * 1.5'],
   ['(mid.r - .5) * .9 + (small.r - .5) * .45', '(mid - 0.5) * 0.9 + (small - 0.5) * 0.45'],

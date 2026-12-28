@@ -87,8 +87,8 @@ One look:
 - **work** is laid over **idle**: it holds only what changes when the place is busy. The others stand alone.
 - `low`, `low2`: one sheet of small pictures each: `sx, sy` is the place on the sheet, then as above but at
   `small` pixels a tile. `shade-…` is the shadow on the ground (dark brown, transparent where light).
-  `flood-…` marks the strip of the picture that stands under flood water: rub it out of the picture
-  (`destination-out`) when the footprint is flooded.
+  `flood-…` marks the lowest strip of the picture, which goes under as soon as the footprint is flooded. What lies
+  deeper than that is worked out from the `-front` sheet: "What stands in the flood", below.
 - A look without `work`, `hurt` or `site…` has none: show `idle`. Building sites exist for the first rank
   and the first step only. Great works have neither `hurt` nor `site…`: their steps are their sites; show
   damage by laying mud colour through the flood strip.
@@ -124,7 +124,11 @@ Which drawing, which look:
   carpet and no rows; mud that is scratched and trodden, not turned into furrows; grain as high as a man's shoulder, which hides the bank behind
   it, shows its side towards the south and throws a shadow; thigh-high stubble that thins out in patches over about 85 days until the ground lies
   bare and cracked; flax blue for a fifth of its time only, brown-headed when it is ripe, and bare earth after it, because it is pulled up with its
-  roots. Within a plot the line between two stages strays from the edges of the tiles; a bank it never crosses. Neighbouring plots differ in tone.
+  roots. Neighbouring plots differ in tone.
+- **No edge of a field shows the tiles.** The outlines of the plots bend with the land by up to half a tile and turn their corners in a curve, because neither a
+  plough nor a hoe goes into a corner. Between plots runs a ridge a hand or two wide that serves as the path, green while the ground is damp and the colour of straw
+  later; the two oldest villages leave a strip of wild ground there instead. No ridge parts grain from flax within a plot. What only ripens or dries sooner changes over in broad
+  tongues; where men have reaped or sown there is one front, nearly straight. Bare ground dries from its high places on, whatever tile they lie in.
 - **Trees and plants are pictures like those of buildings**, in `src/art/pictures.json`, made from `art/blender/models/trees.py`: names `tree-<kind>` and
   `plant-<kind>` (`tree-palm`, `tree-palmgroup`, `tree-sycamore`, `tree-acacia`, `tree-thorn`, `tree-tamarisk`, `tree-willow`, `tree-persea`, `tree-dom`, `tree-dead`; `plant-papyrus`, `plant-reed`,
   `plant-lotus`, `plant-grass`, `plant-scrub`, `plant-stones`), footprint 1x1 (the palm group 2x2), several variants, no building sites, no damage, each with its shadow. The
@@ -221,14 +225,38 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
 - **Materials** are seamless textures of 4 by 4 tiles made in Blender (`art/blender/ground.py` into
   `public/art/land/`): sand, gravel, cracked black earth, wet silt, meadow, trodden earth, sown soil, the
   growth of grain and of flax, stubble, reed marsh, limestone, granite, and water ripples. The plates of the cracked
-  earth are about 0.7 m wide and the cracks a hand: a fine grain, never drawn lines.
+  earth are 0.3 to 0.5 m wide: a fine grain, never drawn lines. The cracks are hairs when the water has just gone and open
+  with the summer until a hand fits in (`bakedOf` in `tide.ts`). Sand has ripples a hand or two apart, gravel pebbles up to a hand, dark
+  flint and white quartz among them. Limestone that nobody has broken is worn, half under sand and no paler than the hills:
+  only a fresh face is white. Each ground is read at two places of its picture that change over with the noise, so that no repeat shows.
 - **Relief**: one height field (land, dikes up, canals down, the edge of the high desert as a cliff, and the
   fine relief of the textures) gives light and shade and short cast shadows from the same sun.
-- **Water**: colour by depth, moving ripples, glints, a wet dark edge on the shore, thin foam; brown with silt
-  in the flood season. Reduced motion holds it still.
+- **Water**: colour by depth, moving ripples, glints, thin foam. Reduced motion holds it still. The river is red-brown from
+  the first weeks of the flood until October and clears slowly; it is clear from the middle of February on and green for some weeks before the
+  next flood (`docs/research/visual/land-plants.md`, "river, banks and flood").
+- **The flood's edge is soft.** The floor over which the water spreads slopes evenly from the middle of one tile to that of the next, and the ground
+  strays from it by up to half a cubit, so the water goes in tongues and leaves pools. Clods and tufts go under almost at once. Above the edge the ground is
+  dark with wet, and a film of water throws the sky back. **Far from the river the flood stands still**: its silt sinks, the wind has little hold on it,
+  and it lies there paler and smoother than the river, which stays brown and ruffled.
 - **Where the water ends** is worked out twice: by the graphics chip for every point of the picture (`water-glsl.ts`), and by `edge.ts` for whoever swims, wades or
   lies on the bank. Both use the same smooth fields and the same picture of unevenness. A change to one is a change to the other; a test reads the shader's numbers and compares.
 - **What the old painting told the player must still be told**, at least as clearly: rich and poor soil, wet
   and dry, mounds, the stages of a field, empty fields that are damp enough to sow and those too dry, dry and
   full canals, whole and broken dikes, plans of works, deposits of limestone and granite. See the tables in
   `art-ground.md`.
+
+## What stands in the flood
+
+28 December 2026. Until then a flooded building or tree lost the lowest strip of its picture, whether the water was a hand deep or two metres, and its shadow lay on
+the water like a slab. Low places seemed to float: rows of drying bricks, mats, jars, a whole brickyard at Thebes with people at work on the river.
+
+- **Each picture knows the height of every point it shows.** The `-front` sheet holds how far south on the footprint the thing stands that is seen at a point. The
+  picture is taken from a known angle, so the distance up the screen between the point and the place where the thing stands gives its height (0.78 of it, decision 2).
+  `src/render/scene/wet.ts` rubs out what lies below the water and keeps the result, once for each look and depth.
+- **The depth is the river's true depth there**: the level of the day less the sills of the flooded tiles under the footprint, the middle of them, in steps of 0.04 tile (18 cm), 2 m at most. Without
+  a graphics chip the steps are twice as high, so that fewer pictures have to be made. At most three are made in a frame, and 40 MB of them are kept.
+- **What would rise less than half a metre out of the water is not shown at all.** Nobody leaves mats, jars and bricks in the flood, and half under water they seem to swim. A
+  place of which nothing is left to see is drowned; its shadow goes with it, and the shadow of what stands ends where the water begins.
+- **Nobody works in water over the knee** (0.1 tile; `KNEE` in `src/life/errands.ts`). Up to there a place that the rules allow to work in the flood goes on; deeper, its
+  people stay away and its fire is out.
+- A damaged building has no front sheet. It loses only the lowest strip.

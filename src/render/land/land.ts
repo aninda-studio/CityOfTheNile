@@ -35,7 +35,7 @@ import { LAND_FRAGMENT, LAND_VERTEX } from './land-glsl';
 import { BLOCK, LINE_SCALE, Lines } from './lines';
 import { chooseQuality, hopeless, middle, type Quality, qualityOn, stepsIn } from './pace';
 import { type Rect, Ring } from './ring';
-import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
+import { algaeOf, bakedOf, Floor, RiverGauge, siltOf } from './tide';
 import { WATER_FRAGMENT, WATER_VERTEX } from './water-glsl';
 
 /** Where the map lies on the screen, in device pixels. */
@@ -144,6 +144,8 @@ export class PaintedLand implements Land {
   private readonly landUniforms = new UniformGroup({
     uMap: { value: new Float32Array(2), type: 'vec2<f32>' },
     uLod: { value: 0, type: 'f32' },
+    uBaked: { value: 1, type: 'f32' },
+    uHoed: { value: 0, type: 'f32' },
   });
   private readonly waterUniforms = new UniformGroup({
     uScreen: { value: new Float32Array(2), type: 'vec2<f32>' },
@@ -300,6 +302,7 @@ export class PaintedLand implements Land {
     for (const { uniforms } of [this.landUniforms, this.waterUniforms]) {
       (uniforms.uMap as Float32Array).set([map.w, map.h]);
     }
+    this.landUniforms.uniforms.uHoed = plotsOf(map, missionId).hoed ? 1 : 0;
     this.ring.forget();
     return true;
   }
@@ -329,6 +332,7 @@ export class PaintedLand implements Land {
     seen.rev = map.rev;
     seen.cropRev = map.cropRev;
     seen.day = s.day;
+    this.landUniforms.uniforms.uBaked = bakedOf(dayOfYear(s.day));
     if (built) lines.notice(map, s.buildings);
     cells.pack(map, this.tilesInView());
     if (cells.changed) textures.tiles.update();

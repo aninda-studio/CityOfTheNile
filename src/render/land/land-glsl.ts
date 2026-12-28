@@ -30,6 +30,8 @@ uniform sampler2D uTiles;
 uniform sampler2D uLines;
 uniform vec2 uMap;
 uniform float uLod;
+uniform float uBaked;  // how far the summer has opened the cracks, 0 to 1
+uniform float uHoed;   // 1 before the plough: patches with wild ground between them, and no strips
 ${COMMON}
 ${groundConstants()}
 `;
@@ -48,6 +50,13 @@ vec4 wide(int kind, vec2 p, float k) {
   if (t <= 0.) return look(kind, p);
   vec4 b = look(kind, p + vec2(1.37, 2.61));
   return t >= 1. ? b : mix(look(kind, p), b, t);
+}
+
+// Cracked earth. When the water has just gone the cracks are hairs, and before it comes again a hand fits in.
+vec4 cracked(vec2 p, float k) {
+  vec4 t = wide(DRY, p, k);
+  t.rgb = mix(t.rgb, vec3(.545, .467, .376), (1. - uBaked) * .8 * (1. - smoothstep(.06, .20, t.a)));
+  return t;
 }
 
 // Lays a kind of ground over what is there. At the border the higher of the two shows: tufts and stones
@@ -125,41 +134,54 @@ ivec4 tileAt(vec2 g) {
   return ivec4(texelFetch(uTiles, c, 0) * 255. + .5);
 }
 
-// Distance from the nearest earth bank round the plot, in tiles.
+// Distance from the nearest edge of the plot, in tiles. No plough and no hoe goes into a corner: plots have round ones.
 float bankAt(int sides, vec2 g) {
   vec2 s = fract(g);
-  float d = 1.;
-  if ((sides & 1) != 0) d = min(d, s.y);
-  if ((sides & 2) != 0) d = min(d, 1. - s.x);
-  if ((sides & 4) != 0) d = min(d, 1. - s.y);
-  if ((sides & 8) != 0) d = min(d, s.x);
-  return d;
+  vec2 d = min(
+    vec2((sides & 8) != 0 ? s.x : 2., (sides & 1) != 0 ? s.y : 2.),
+    vec2((sides & 2) != 0 ? 1. - s.x : 2., (sides & 4) != 0 ? 1. - s.y : 2.));
+  float round_ = mix(.36, .5, uHoed);
+  vec2 c = max(round_ - d, 0.);
+  return min(c.x, c.y) > 0. ? round_ - length(c) : min(min(d.x, d.y), 1.);
 }
 
-// The tile whose crop stands at g. Within a plot, what was reaped or watered on one day does not end along the edges of
-// tiles: the line strays by \`stray\`, but never over a bank.
-ivec4 cropAt(vec2 g, vec2 stray, ivec4 t) {
-  int sides = t.g >> 4;
+// The tile beside t that lies at g + stray, or t itself where a bank would have to be crossed.
+ivec4 beside(vec2 g, vec2 stray, ivec4 t) {
   vec2 s = fract(g) + stray;
   int over_ = (s.x < 0. ? 8 : s.x >= 1. ? 2 : 0) | (s.y < 0. ? 1 : s.y >= 1. ? 4 : 0);
-  if (over_ == 0 || (over_ & sides) != 0) return t;
+  if (over_ == 0 || (over_ & (t.g >> 4)) != 0) return t;
   ivec4 u = tileAt(g + stray);
   int back = ((over_ & 3) << 2) | (over_ >> 2);
   return (u.g & 15) == 0 || ((u.g >> 4) & back) != 0 ? t : u;
+}
+
+// What a state of a field has standing: 0 nothing but earth and straw, 1 grain, 2 flax.
+int stands(int state) {
+  int s = state > ${FLAX} ? state - ${FLAX} : state;
+  return s < ${Field.Sown} || s == ${Field.Stubble} ? 0 : state > ${FLAX} ? 2 : 1;
+}
+
+// The tile whose crop stands at g. Nothing within a plot ends along the edges of tiles. What only grows better or worse,
+// or dries sooner, changes over in broad tongues; but where men have reaped or sown there is one front, nearly straight.
+ivec4 cropAt(vec2 g, vec2 stray, ivec4 t) {
+  ivec4 u = beside(g, stray, t);
+  return stands(u.g & 15) == stands(t.g & 15) ? u : beside(g, stray * .2, t);
 }
 
 Plot plotAt(vec2 g, vec2 stray) {
   ivec4 t = tileAt(g);
   Plot f;
   f.state = t.g & 15;
-  f.flax = f.state > ${FLAX};
+  f.flax = false;
   f.grown = f.tone = 0.;
   f.bank = 1.;
   if (f.state == 0) return f;
   f.bank = bankAt(t.g >> 4, g);
   f.tone = texelFetch(uSoil, ivec2(floor(g)), 0).b;
   t = cropAt(g, stray, t);
-  f.state = (t.g & 15) - (f.flax ? ${FLAX} : 0);
+  f.state = t.g & 15;
+  f.flax = f.state > ${FLAX};
+  if (f.flax) f.state -= ${FLAX};
   f.grown = float(t.b) / 255.;
   return f;
 }
@@ -188,8 +210,15 @@ void layCrop(Plot f, vec2 g, float share, float n, float m, float moist) {
   vec3 tint = vec3(1.);
   vec3 later = vec3(1.);
   float soft = .12;
-  if (f.state == ${Field.Dry}) { a = b = DRY; tint = BAKED; }
-  else if (f.state == ${Field.Ready}) { a = b = MUD; tint = vec3(.72, .70, .70); }
+  if (f.state < ${Field.Sown}) {
+    // Bare ground dries from its high places on, whatever tile they lie in.
+    a = DRY;
+    b = MUD;
+    t = smoothstep(.30, .62, moist);
+    tint = BAKED;
+    later = mix(vec3(1.02, .98, .94), vec3(.72, .70, .70), smoothstep(.45, .8, moist));
+    soft = .38;
+  }
   else if (f.state == ${Field.Sown}) { a = b = SOWN; }
   else if (f.state == ${Field.Stubble}) {
     // Grain leaves tall straw, which herds graze off and feet tread down in patches. Flax is pulled up with its roots
@@ -218,9 +247,11 @@ void layCrop(Plot f, vec2 g, float share, float n, float m, float moist) {
       tint = later = mix(vec3(1.), vec3(1.5, 1.18, .82), smoothstep(.86, 1., s) * .55);
     }
   }
-  vec3 own = mix(vec3(.90, .91, .93), vec3(1.10, 1.07, 1.02), f.tone);
-  if (t < .98) over(look(a, g), a, share, own * tint * (a == SOWN ? vec3(mix(1.08, .78, moist)) : vec3(1.)));
-  if (t > .02) lay(look(b, g), b, share * t, own * later, soft);
+  vec3 own = mix(vec3(.88, .895, .92), vec3(1.12, 1.085, 1.03), f.tone);
+  // Every plot shows another piece of the picture of its ground, and none shows the same piece twice.
+  vec2 q = g + floor(f.tone * 255.) * vec2(.37, .61);
+  if (t < .98) over(a == DRY ? cracked(q, m) : wide(a, q, m), a, share, own * tint * (a == SOWN ? vec3(mix(1.08, .78, moist)) : vec3(1.)));
+  if (t > .02) lay(b == DRY ? cracked(q, m) : wide(b, q, m), b, share * t, own * later, soft);
   if (hgt > .03) hgt = .03 + (hgt - .03) * .4;
 }
 `;
@@ -280,7 +311,10 @@ void main() {
   vec4 soil = texture(uSoil, loose);
   float shore = shoreAt(form.a, mid, small);
 
-  float moist = clamp(soil.r + (mid.r - .5) * .22 + (small.r - .5) * .12, 0., 1.);
+  // Moisture strays as the floor does over which the flood spreads (water-glsl.ts), so that the wet ground ends beside
+  // the water's edge and not across it; and what lies a little higher dries first.
+  float moist = texture(uSoil, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap).r;
+  moist = clamp(moist - (mid.r - .5) * .22 - (small.r - .5) * .12, 0., 1.);
   float marsh = smoothstep(.36, .62, kinds.r + (small.a - .5) * .30);
   float crest = smoothstep(.30, .78, kinds.g + (small.r - .5) * .35 + (mid.a - .5) * .75);
   // Where the water ends, the desert begins as if cut with a knife.
@@ -291,7 +325,7 @@ void main() {
 
   // ---- the black land
   if (sand < .995) {
-    float parched = 1. - smoothstep(.30, .56, moist);
+    float parched = 1. - smoothstep(.22, .66, moist);
     float silty = smoothstep(.74, .90, moist);
     if (parched > .02) {
       // Dusty crust, and stretches where the drying silt has split into plates.
@@ -300,9 +334,9 @@ void main() {
       col = toLight(t.rgb) * vec3(.45, .435, .455);
       rel = t.a;
       hgt = (t.a * 1.3333 - .3333) * TOP[ROCK];
-      if (split > .02) lay(wide(DRY, p, small.r), DRY, split, vec3(1.), .25);
+      if (split > .02) lay(cracked(p, small.r), DRY, split, vec3(1.), .25);
     }
-    if (parched < .98) over(wide(MUD, p, mid.a), MUD, parched > .02 ? 1. - parched : 1., mix(vec3(1.28, 1.24, 1.18), vec3(.92), silty));
+    if (parched < .98) lay(wide(MUD, p, mid.a), MUD, 1. - parched, mix(vec3(1.28, 1.24, 1.18), vec3(.92), silty), .42);
     // The bank of the river is paler and sandier than the basin behind it.
     if (crest > .02) over(wide(ROCK, p, small.a), ROCK, crest, vec3(.50, .455, .405) * mix(1.12, .74, moist));
     // Weeds and grass: everywhere a few, most where the ground has kept its water, none on fresh silt.
@@ -316,11 +350,15 @@ void main() {
     if (marsh > .02) {
       float open_ = smoothstep(.54, .74, mid.a + (small.r - .5) * .5);
       over(wide(REEDS, p, small.r), REEDS, marsh * (1. - open_ * .8), vec3(1.04, 1., .94));
+      // These are the low sedges: the flood bends them down and covers them whole. What stands out of it has a picture.
+      hgt = min(hgt, .05);
       // Still water between the reeds: dark, with a little of the sky in it, and soft wet mud round it.
       float hollow = marsh * open_ + (.3 - rel) * .45 + (small.g - .5) * .25;
       col *= 1. - .45 * smoothstep(.34, .52, hollow);
       float pool = smoothstep(.50, .66, hollow);
       col = mix(col, mix(vec3(.022, .026, .019), vec3(.150, .172, .170), clamp(.22 + (mid.r - .5) * 1.2, 0., 1.)), pool * .92);
+      // The pools lie lowest, and the flood is in them before it is round them.
+      hgt = mix(hgt, -.07, pool);
     }
     // Large stretches differ in tone: old soil and new, a field's worth of weeds, last year's works.
     col *= 1. + (big.r - .5) * .72 + (big.a - .5) * vec3(.34, .22, .06) + (mid.r - .5) * .30;
@@ -371,7 +409,8 @@ void main() {
   if (granite > .005) over(look(GRANITE, p), GRANITE, granite, vec3(1.));
 
   // ---- fields
-  vec2 plotted = p + (mid.ar - .5) * .30 + (small.ar - .5) * .12;
+  // The edges of the plots follow the lie of the land: long slow bends, and the crooked line of whoever dug them.
+  vec2 plotted = p + clamp((big.ar - .5) * .95 + (mid.ar - .5) * .24 + (small.ar - .5) * .08, -.46, .46);
   vec2 wander = clamp((mid.ar - .5) * 1.5 + (small.ra - .5) * .9, -.95, .95);
   Plot plot = plotAt(plotted, wander);
   Plot front = plotAt(plotted + vec2(0., .20), wander);
@@ -379,15 +418,19 @@ void main() {
   float reach = cropTall(front) * LIFT;
   bool leaning = reach > .02 && (front.state != plot.state || plot.bank < .09);
   if (plot.state != 0 || leaning) {
-    float half_ = .046 + (small.r - .5) * .045;
+    float broad = clamp(.5 + (small.r - .5) * 1.3 + (mid.a - .5) * 1.5, 0., 1.);
+    float half_ = mix(.014 + .046 * broad, .06 + .17 * broad, uHoed);
     float inside = smoothstep(half_ - .012, half_ + .034, plot.bank);
     float own = plot.bank < half_ ? 0. : cropTall(plot);
     bool hidden = false;
     if (plot.state != 0) {
-      // The low bank between plots: trodden earth with grass along it, lit on its sunny side.
+      // Between the plots a low ridge that serves as the path: bare where most feet go, overgrown elsewhere, green as
+      // long as the ground keeps its water and the colour of straw when it has given it up.
       if (inside < .99) {
-        over(look(GRASS, p), GRASS, .9, vec3(1.25, 1.12, .92));
-        col *= 1.06;
+        float fresh = smoothstep(.20, .55, moist);
+        over(wide(TRODDEN, p, mid.r), TRODDEN, .95, mix(vec3(.70, .655, .60), vec3(.50, .465, .43), fresh));
+        float grassy = clamp((small.a - .5) * 1.7 + (mid.r - .5) * 1.5 + mix(.42, .70, fresh) + uHoed * .3, 0., 1.);
+        over(wide(GRASS, p, small.r), GRASS, grassy, mix(vec3(1.62, 1.40, 1.12), vec3(1.06, 1.10, .80), fresh));
       }
       layCrop(plot, p, inside, small.a, mid.r, moist);
     }
@@ -421,8 +464,10 @@ void main() {
       }
       col *= mix(vec3(1.), SKYLIGHT * 1.35, smoothstep(.0, .05, above) * .8);
     }
-    float ridge = smoothstep(.0, .06, plot.bank) - smoothstep(.0, .06, plotAt(plotted + SUNWARD * .035, vec2(0.)).bank);
-    col *= 1. - clamp(ridge, -.5, .6) * .55;
+    if (!hidden) {
+      float ridge = smoothstep(.0, .05, plot.bank) - smoothstep(.0, .05, plotAt(plotted + SUNWARD * .03, vec2(0.)).bank);
+      col *= 1. - clamp(ridge, -.5, .6) * .4;
+    }
   }
 
   // ---- planned works, and the hole where a dike has given way

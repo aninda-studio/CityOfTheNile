@@ -666,17 +666,17 @@ def tracks(d, count, long, wide):
 
 @ground('sand', samples=24, top=0.05, tone='#d3b98f')
 def sand():
-    """Wind-blown sand of the low desert: long ripples across the north wind."""
+    """Wind-blown sand of the low desert: ripples a hand or two apart across the north wind, hardly to be seen from above."""
     swell = noise(1, 1.8, 2.4)
-    ripple = waves(2, 0.100, 97, 0.26, 0.2)
-    fine = waves(3, 0.052, 82, 0.3, 0.25)
+    ripple = waves(2, 0.046, 97, 0.30, 0.24)
+    fine = noise(3, 0.30, 1.5, 0.02)
     # Ripples are steep on the lee side; they fade a little where the sand lies packed.
     crest = step(-1.7, 1.9, ripple) ** 1.35
     where = 0.35 + 0.65 * step(-1.2, 0.6, noise(4, 1.0, 1.8))
     grain = noise(5, 0.12, 0.7, 0.008)
-    height = swell * 0.004 + (crest * 0.0076 * where + fine * 0.0006) + grain * 0.0005
-    colour = tones(crest * where * 0.62 + noise(6, 0.9, 1.5) * 0.09 + grain * 0.10,
-                   (-0.35, '#bb9f78'), (0.25, '#cbb08a'), (0.8, '#dac3a0'))
+    height = swell * 0.004 + crest * 0.0026 * where + fine * 0.0009 + grain * 0.0005
+    colour = tones(crest * where * 0.40 + noise(6, 0.9, 1.5) * 0.11 + fine * 0.05 + grain * 0.11,
+                   (-0.35, '#bb9f78'), (0.18, '#cbb08a'), (0.7, '#dac3a0'))
     bed(height, colour, rough=0.96)
     scatter(stones(7), spots(8, 420), 9, size=(0.006, 0.02), tall=0.03, side=0.05, sink=0.002,
             colours=stone_tones('#9d8467', '#84694e', '#c1ab8a', '#6a5747'))
@@ -693,42 +693,45 @@ def pebbles(seed, across, share, biggest, sink=0.3):
 
 @ground('gravel', samples=28, top=0.06, tone='#bda27c')
 def gravel():
-    """Desert pavement: sand swept away until pebbles and flint lie side by side."""
+    """Desert pavement: sand swept away until pebbles lie side by side, none larger than a hand. Flint has a dark skin
+    and quartz stays white, so the ground looks peppered (docs/research/visual/land-plants.md, "Low desert")."""
     base = noise(21, 1.0, 1.7)
     height = base * 0.004 + noise(22, 0.1, 0.8, 0.01) * 0.0009
     colour = tones(base * 0.22 + noise(23, 0.12, 0.7, 0.008) * 0.16, (-0.6, '#a58a69'), (0.0, '#b89d7a'), (0.6, '#cab18e'))
-    stone = [rgb(h) for h in ('#8b7358', '#a78c6b', '#6d5946', '#c4ae8c', '#57473a', '#97805f')]
-    for k, (across, share, big) in enumerate(((230, 0.55, 0.0085), (130, 0.42, 0.014), (72, 0.30, 0.022))):
+    stone = [rgb(h) for h in ('#8b7358', '#a78c6b', '#6d5946', '#d6c8ab', '#4f4035', '#97805f')]
+    for k, (across, share, big) in enumerate(((300, 0.50, 0.0055), (190, 0.42, 0.0080), (112, 0.30, 0.0125))):
         h, m = pebbles(24 + k, across, share, big)
         height = height + h * 0.85
         for i, c in enumerate(stone):
             mine = (m > 0) & (((m * 6).astype(int) % 6) == i)
             colour[mine] = c * (0.88 + 0.24 * ((m[mine] * 31.7) % 1))[:, None]
     bed(height, colour, rough=0.9, fine=190)
-    scatter(stones(31, 8), spots(32, 900, 0.03), 33, size=(0.018, 0.052), tall=0.05, side=0.06, sink=0.006,
-            colours=stone_tones('#8b7358', '#a78c6b', '#6d5946', '#c4ae8c', '#54453a'))
+    scatter(stones(31, 8), spots(32, 1300, 0.02), 33, size=(0.010, 0.026), tall=0.05, side=0.06, sink=0.003,
+            colours=stone_tones('#8b7358', '#a78c6b', '#6d5946', '#d6c8ab', '#4c3e33'))
 
 
 # ---------------------------------------------------------------- the black land
 
 @ground('dry', samples=28, top=0.03, tone='#8b7760')
 def dry():
-    """Black land dried out: grey-brown plates of silt, two thirds of a metre wide, with cracks between them that a hand fits into."""
-    _, wide_edge, mark = cells(41, 27, 0.9, bend=0.035)
-    _, thin_edge, small = cells(42, 60, 0.9, bend=0.025)
-    _, hair, _ = cells(43, 118, 0.9, bend=0.02)
+    """Black land dried out: grey-brown plates of silt, a step wide or less, with cracks between them that a hand fits
+    into. From a boat's mast it is a fine grain and no drawing of lines (docs/research/visual/land-plants.md, "Black
+    land, wet and dry")."""
+    _, wide_edge, mark = cells(41, 42, 0.9, bend=0.035)
+    _, thin_edge, small = cells(42, 88, 0.9, bend=0.025)
+    _, hair, _ = cells(43, 150, 0.9, bend=0.02)
     lump = noise(44, 0.8, 1.6)
     fine = noise(45, 0.12, 0.9, 0.008)
     some = step(-0.9, 0.8, noise(46, 1.1, 1.6))
-    main = (1 - step(0.002, 0.0125, wide_edge)) * step(-1.5, 0.1, noise(50, 0.7, 1.5) + noise(51, 0.2, 1.2) * 0.5)
-    second = (1 - step(0.001, 0.0065, thin_edge)) * (0.25 + 0.65 * some)
-    third = (1 - step(0.000, 0.0040, hair)) * 0.35 * some
-    curl = np.exp(-(wide_edge / 0.022)) * 0.35 + np.exp(-(thin_edge / 0.013)) * 0.22
-    height = lump * 0.0035 + curl * 0.006 + fine * 0.0012 - main * 0.032 - second * 0.012 - third * 0.004
+    main = (1 - step(0.002, 0.0105, wide_edge)) * step(-1.5, 0.3, noise(50, 0.7, 1.5) + noise(51, 0.2, 1.2) * 0.7)
+    second = (1 - step(0.001, 0.0055, thin_edge)) * (0.15 + 0.6 * some)
+    third = (1 - step(0.000, 0.0035, hair)) * 0.3 * some
+    curl = np.exp(-(wide_edge / 0.017)) * 0.35 + np.exp(-(thin_edge / 0.010)) * 0.22
+    height = lump * 0.0035 + curl * 0.005 + fine * 0.0012 - main * 0.019 - second * 0.008 - third * 0.003
     colour = tones(lump * 0.12 + (mark - 0.5) * 0.30 + (small - 0.5) * 0.26 + fine * 0.13 + curl * 0.25,
                    (-0.5, '#77634f'), (0.0, '#8c7761'), (0.55, '#a48f77'))
-    colour = mix(colour, rgb('#43352a'), np.clip(main * 0.85 + second * 0.6 + third * 0.35, 0, 1))
-    bed(height, colour, rough=0.97, fine=190)
+    colour = mix(colour, rgb('#4c3d30'), np.clip(main * 0.75 + second * 0.5 + third * 0.3, 0, 1))
+    bed(height, colour, rough=0.97, fine=220)
     scatter(stones(47, 6, rough=0.5, flat=0.8), spots(48, 700), 49, size=(0.008, 0.026), tall=0.03, side=0.05,
             sink=0.002, colours=stone_tones('#8a745d', '#7a6450', '#9a846b'))
 
@@ -1100,9 +1103,10 @@ def beds(seed, rows_, longest, waver):
     return np.minimum(across, near), mark
 
 
-@ground('limestone', samples=16, top=0.16, smooth=0.35, tone='#e2d2ab')
+@ground('limestone', samples=16, top=0.12, smooth=0.5, tone='#c2ab85')
 def limestone():
-    """Good building stone laid bare: pale beds stepping down, cut by straight joints, rubble in the corners."""
+    """Good building stone where nobody has broken it yet: worn beds in the tone of the hills, half under sand. Only a
+    fresh face is white, and that belongs to the quarry (docs/research/visual/land-plants.md, "Low desert")."""
     swell = noise(261, 1.3, 1.9)
     fine = noise(262, 0.16, 1.0, 0.008)
     edge, mark = beds(270, 7, 0.95, 0.06)
@@ -1114,16 +1118,21 @@ def limestone():
     hair = (1 - step(0.0, 0.005, crack)) * step(0.2, 1.4, noise(266, 0.7, 1.6))
     # Worn edges: every bed is a little rounded where it breaks off.
     worn = np.exp(-edge / 0.03)
-    height = (level * 0.115 + (small - 0.5) * 0.010 + swell * 0.005 + fine * 0.0018 - worn * 0.012
-              - joint * 0.016 - seam_ * 0.007 - hair * 0.004)
-    colour = tones((mark - 0.5) * 0.30 + (small - 0.5) * 0.26 + fine * 0.15 + swell * 0.10,
-                   (-0.5, '#c3b08a'), (0.0, '#dccba6'), (0.5, '#f0e4c8'))
-    colour = mix(colour, rgb('#a58a62'), np.clip(joint * 0.7 + seam_ * 0.45 + hair * 0.4, 0, 1))
-    bed(height, colour, rough=0.9, fine=190)
+    height = (level * 0.070 + (small - 0.5) * 0.008 + swell * 0.005 + fine * 0.0018 - worn * 0.014
+              - joint * 0.010 - seam_ * 0.004 - hair * 0.003)
+    colour = tones((mark - 0.5) * 0.26 + (small - 0.5) * 0.24 + fine * 0.17 + swell * 0.14,
+                   (-0.5, '#a38d6b'), (0.0, '#bda683'), (0.5, '#d3c19c'))
+    colour = mix(colour, rgb('#8f7656'), np.clip(joint * 0.5 + seam_ * 0.35 + hair * 0.3, 0, 1))
+    # The wind fills the low beds and every joint with sand, up to a level that wanders.
+    sea = 0.016 + noise(273, 1.5, 2.0) * 0.011
+    drift = step(-0.004, 0.006, sea - height)
+    height = np.where(drift > 0, height + (sea - height) * drift * 0.9, height) + fine * 0.0008
+    colour = mix(colour, tones(swell * 0.12 + fine * 0.18, (-0.5, '#b89d78'), (0.0, '#c8ae88'), (0.6, '#d6be9a')), drift)
+    bed(height, colour, rough=0.92, fine=190)
     rubble = spots(267, 760, 0.03)
     low = pick(level, rubble[:, 0], rubble[:, 1]) < 0.3
-    scatter(stones(268, 8, flat=0.6), rubble[low | (dice(269).random(len(rubble)) < 0.25)], 271, size=(0.02, 0.09), tall=0.09,
-            side=0.1, sink=0.006, colours=stone_tones('#e6d9b8', '#d3c298', '#bfa981'))
+    scatter(stones(268, 8, flat=0.6), rubble[low | (dice(269).random(len(rubble)) < 0.25)], 271, size=(0.012, 0.06), tall=0.09,
+            side=0.1, sink=0.004, colours=stone_tones('#c9b48f', '#b29a76', '#98815f'))
 
 
 @ground('granite', samples=16, top=0.22, smooth=0.35, tone='#a97f69')

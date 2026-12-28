@@ -29,9 +29,12 @@ function levelBefore(peak: number, doy: number): number {
   return doy <= 0 ? K.lowWater : riverLevel(peak, doy - 1);
 }
 
+/** The day, in the middle of February, from which the river is clear again. */
+const CLEAR = 235;
+
 /** How brown the water is with silt, 0 to 1, by the day of the year. See the notes for the sources. */
 export function siltOf(doy: number): number {
-  return step(K.riseStart + 4, K.riseStart + 30, doy) * (1 - step(K.fallStart + 6, K.fallEnd + 26, doy));
+  return step(K.riseStart + 4, K.riseStart + 30, doy) * (1 - step(K.fallStart + 6, CLEAR, doy));
 }
 
 /** How green the last low water before the flood is, 0 to 1: see the notes for the sources. */
@@ -40,6 +43,14 @@ export function algaeOf(doy: number): number {
     step(K.daysPerYear - 45, K.daysPerYear - 20, doy),
     1 - step(K.riseStart, K.riseStart + 10, doy),
   );
+}
+
+/**
+ * How wide the cracks in the bare earth stand open, 0 to 1: they close under the flood, are hairs when it has gone, and
+ * a hand wide in the hot months before the next.
+ */
+export function bakedOf(doy: number): number {
+  return Math.max(1 - step(K.riseEnd, K.fallEnd, doy), step(K.fallEnd + 20, 285, doy));
 }
 
 /** Follows the river's level through the day. */

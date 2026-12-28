@@ -105,6 +105,13 @@ describe('the plots of the fields', () => {
     }
   });
 
+  it('are dug with the hoe in the two oldest villages, and nowhere else', () => {
+    const hoed = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'free-large'].filter(
+      (m) => plotsOf(SIZE, m).hoed,
+    );
+    expect(hoed).toEqual(['m1', 'm2']);
+  });
+
   it('stay the same for the same land', () => {
     expect(plotsOf({ ...SIZE }, 'm5')).toBe(plotsOf(SIZE, 'm8'));
     expect(plotsOf(SIZE, 'm1')).not.toBe(plotsOf(SIZE, 'm5'));

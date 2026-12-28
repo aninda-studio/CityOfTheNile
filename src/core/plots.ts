@@ -15,6 +15,8 @@ export interface Plots {
   /** All tiles in the order in which they are worked: plot after plot, each from one end to the other. */
   readonly order: Uint32Array;
   readonly count: number;
+  /** Small patches, dug with the hoe before there were ploughs. */
+  readonly hoed: boolean;
 }
 
 /** Missions of the age before the plough and the measuring cord. */
@@ -41,7 +43,7 @@ class Surveyor implements Plots {
   constructor(
     private readonly w: number,
     h: number,
-    private readonly hoed: boolean,
+    readonly hoed: boolean,
   ) {
     this.of = new Uint16Array(w * h);
     this.order = new Uint32Array(w * h);

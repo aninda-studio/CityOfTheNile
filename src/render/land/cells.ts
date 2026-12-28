@@ -53,8 +53,8 @@ export function spentOf(map: MapState, i: number): number {
 }
 
 /**
- * Whether an earth bank runs between a field tile and its neighbour to the east (or south): round every
- * field, between plots, and between grain and flax. Both tiles get the same answer.
+ * Whether an earth bank runs between a field tile and its neighbour to the east (or south): round every field and
+ * between plots, whatever stands on them. Both tiles get the same answer.
  */
 export function bankBetween(
   states: Uint8Array,
@@ -67,7 +67,7 @@ export function bankBetween(
   const a = states[i] as number;
   const b = states[j] as number;
   if (!a && !b) return false;
-  return !a || !b || a > FLAX !== b > FLAX || plots[i] !== plots[j];
+  return !a || !b || plots[i] !== plots[j];
 }
 
 /** Bits of the four sides of a tile. */

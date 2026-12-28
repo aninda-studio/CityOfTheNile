@@ -76,8 +76,8 @@ export class WaterEdge {
     const gy = clamp(y + (mid - 0.5) * 0.7, 0, h) - 0.5;
     const i = Math.floor(gx);
     const j = Math.floor(gy);
-    const u = step(0, 1, gx - i);
-    const v = step(0, 1, gy - j);
+    const u = gx - i;
+    const v = gy - j;
     let sum = 0;
     let share = 0;
     for (let k = 0; k < 4; k++) {

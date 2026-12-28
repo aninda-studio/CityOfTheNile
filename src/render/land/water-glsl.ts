@@ -64,36 +64,41 @@ void main() {
   vec4 form = texture(uRelief, inMap / uMap);
   float shore = shoreAt(form.a, mid, small);
 
-  // The floor of the land: level round the middle of each tile, sloping between them.
-  vec2 g = clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) - .5;
-  vec2 i = floor(g);
-  g -= i;
-  g = g * g * (3. - 2. * g);
-  vec4 floor_ = texture(uFloor, (i + g + .5) / uMap);
+  // The floor of the land slopes evenly from the middle of one tile to that of the next.
+  vec4 floor_ = texture(uFloor, clamp(p + (mid.ar - .5) * .7, vec2(0.), uMap) / uMap);
   float sill = floor_.g > .01 ? floor_.r / floor_.g : 60.;
 
   // From the lip of the bank down to the river's low water, and on to its bed.
   float bed = mix(sill, 2.5, smoothstep(-.12, .32, shore));
   bed = shore > .32 ? 2.5 - (shore - .32) * 1.5 : bed;
-  float up = max(hgt, 0.) / CUBIT;
-  up *= 1. + .85 * smoothstep(1.4, 2.2, up);
   float uneven = (mid.r - .5) * .9 + (small.r - .5) * .45;
-  float depth = uLevel - bed - up - min(hgt, 0.) / CUBIT - uneven * (1. - smoothstep(-.2, .1, shore));
+  float level = uLevel - bed - uneven * (1. - smoothstep(-.2, .1, shore));
+  // Clods, tufts and rims go under almost at once: the water softens and flattens them. Dikes stand.
+  float up = max(hgt, 0.) / CUBIT;
+  float tall = smoothstep(.9, 2.2, up);
+  float depth = level - up * mix(.4, 1.85, tall) - min(hgt, 0.) / CUBIT;
   // A canal is filled from its own bed upwards.
   if (floor_.a > .02 && hgt < -.03) depth = max(depth, uLevel - floor_.b / floor_.a - (hgt + .30) / CUBIT);
 
   vec3 col = toLight(land.rgb);
-  // The ground just above the water is dark and wet.
-  float damp = smoothstep(-.75, -.05, depth) * (1. - step(.0, depth));
-  col *= mix(vec3(1.), vec3(.60, .58, .57), damp);
-
-  if (depth > 0.) {
+  if (depth <= 0.) {
+    // Above the water the ground has drunk its fill: darkest at the edge, and paler as it climbs.
+    float over = level - up * 1.85 * tall;
+    col *= mix(vec3(1.), vec3(.56, .54, .53), smoothstep(-1.5, -.1, over));
+    // The last film on the mud throws the sky back.
+    float film = smoothstep(-.42, -.02, over) * smoothstep(.40, .62, small.a + (mid.a - .5) * .4) * (1. - tall);
+    col = mix(col, vec3(.25, .29, .32), film * .22);
+  } else {
     float river = smoothstep(.1, 1.4, shore);
+    // Far from the river, in the back of the basin, the flood stands still: its silt sinks, the wind has little
+    // hold on it, and it lies there pale and smooth.
+    float still = smoothstep(2.5, 17., -shore + (mid.a - .5) * 9.);
+    float silt = uSilt * (1. - .45 * still);
     // Wind leaves smooth water between ruffled patches, longer than wide, torn and frayed at their edges.
     vec2 torn = p + vec2(mid.r - .5, mid.a - .5) * vec2(3.4, 6.) + vec2(small.a - .5, small.r - .5) * vec2(.8, 1.5);
     vec4 lanes = texture(uCloud, torn * vec2(.045, .028) + vec2(.0, uTime * .0016));
     float ruffled = smoothstep(.27, .74, lanes.r);
-    float wind = mix(.45, 1., river) * mix(.38, 1.25, ruffled);
+    float wind = mix(.45, 1., river) * mix(.38, 1.25, ruffled) * (1. - .55 * still);
     vec2 drift = vec2(.06, 1.) * uTime;
     vec2 wave = waves(p + drift * mix(.05, .34, river), vec2(.951, .309), 1.71) * .72
       + waves(p + drift * vec2(-1., 1.) * mix(.035, .22, river), vec2(.927, -.375), .93) * .62;
@@ -102,12 +107,13 @@ void main() {
     // What the water itself looks like by daylight.
     vec3 clear = mix(vec3(.040, .064, .060), vec3(.070, .098, .046), uAlgae);
     vec3 brown = vec3(.250, .148, .066) * mix(1., .80, smoothstep(2., 9., depth));
-    vec3 body = mix(clear, brown, uSilt);
-    body *= 1. + (lanes.a - .5) * .5 + (mid.a - .5) * .25;
+    vec3 pale = mix(vec3(.105, .112, .088), vec3(.258, .196, .118), uSilt);
+    vec3 body = mix(mix(clear, brown, uSilt), pale, still * max(uSilt, .35));
+    body *= 1. + (lanes.a - .5) * mix(.5, .22, still) + (mid.a - .5) * .25;
     // Silty water throws light back like a wall: its waves have a sunny and a shaded side.
-    body *= 1. - dot(wave, SUN.xy) * mix(.22, .34, uSilt);
-    float thick = mix(.62, 2.6, max(uSilt, uAlgae * .5));
-    vec3 through = exp(-depth * thick * mix(vec3(1.5, 1., 1.05), vec3(.85, 1.05, 1.35), uSilt));
+    body *= 1. - dot(wave, SUN.xy) * mix(.22, .34, silt);
+    float thick = mix(.62, 2.6, max(silt, uAlgae * .5));
+    vec3 through = exp(-depth * thick * mix(vec3(1.5, 1., 1.05), vec3(.85, 1.05, 1.35), silt));
     col = mix(body, col * vec3(.62, .60, .58), through);
 
     // The sky in it: more where a wave leans away from the eye.
@@ -115,7 +121,7 @@ void main() {
     vec3 sky = mix(vec3(.24, .31, .375), vec3(.55, .585, .585), lean);
     float shine = mix(.03, .30, lean * lean * lean) * smoothstep(.0, .35, depth);
     // Smooth water is a mirror, ruffled water is not.
-    shine += .06 * (1. - ruffled) * smoothstep(.1, .8, depth);
+    shine += mix(.06 * (1. - ruffled), .075 - .02 * ruffled, still) * smoothstep(.1, .8, depth);
     col = mix(col, sky, shine);
     // Now and then a wave throws the sun back.
     float glint = smoothstep(1.05, 1.55, dot(wave, vec2(.45, -.80)) + (small.a - .5) * .8);

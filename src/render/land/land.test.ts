@@ -19,7 +19,7 @@ import { BLOCK, LINE_REACH, LINE_SCALE, Line, Lines } from './lines';
 import { chance, noise, noiseField, spread, toHalf } from './numbers';
 import { chooseQuality, hopeless, middle, QUALITIES, qualityOn, stepsIn } from './pace';
 import { type Rect, Ring } from './ring';
-import { algaeOf, Floor, RiverGauge, siltOf } from './tide';
+import { algaeOf, bakedOf, Floor, RiverGauge, siltOf } from './tide';
 
 /** A plain valley: a river down the middle columns, soil beside it, sand at the edges. */
 function valley(w = 20, h = 12): MapState {
@@ -171,7 +171,7 @@ describe('what is packed for each tile', () => {
     expect(growthOf(map, i)).toBe(0);
   });
 
-  it('runs a bank round a field, between plots, and between grain and flax', () => {
+  it('runs a bank round a field and between plots, whatever stands on them', () => {
     const map = valley();
     const { of } = plotsOf(map, 'm5');
     map.crop.fill(Crop.Grain);
@@ -186,11 +186,11 @@ describe('what is packed for each tile', () => {
     };
     expect(bank(inside)).toBe(false);
     expect(bank(between)).toBe(true);
-    // The reapers have cut one tile and not the next: a step in the straw, and no bank from nowhere.
+    // The reapers have cut one tile and not the next, or flax was sown beside grain: no bank grows from nowhere.
     map.cropStage[inside] = CropStage.Ripe;
     expect(bank(inside)).toBe(false);
     map.crop[inside] = Crop.Flax;
-    expect(bank(inside)).toBe(true);
+    expect(bank(inside)).toBe(false);
     expect(bank(map.w * 2 + 4, true)).toBe(true);
     expect(bank(map.w + 4, true)).toBe(false);
   });
@@ -406,13 +406,30 @@ describe('the river through the day', () => {
     expect(gauge.level).toBeCloseTo(riverLevel(state.flood.peak, 60), 6);
   });
 
-  it('is brown in the flood, clear in winter and spring, green before the next flood', () => {
+  it('is brown in the flood, clears from November to February, and is green before the next flood', () => {
     expect(siltOf(60)).toBe(1);
-    expect(siltOf(200)).toBe(0);
-    expect(siltOf(0)).toBe(0);
+    const [november, december, january] = [129, 170, 205].map(siltOf) as [number, number, number];
+    expect(november).toBeGreaterThan(0.6);
+    expect(november).toBeLessThan(0.9);
+    expect(december).toBeLessThan(november - 0.2);
+    expect(january).toBeLessThan(december - 0.2);
+    expect(january).toBeGreaterThan(0);
+    for (const doy of [235, 280, 330, 364, 0]) expect(siltOf(doy), `day ${doy}`).toBe(0);
     expect(algaeOf(200)).toBe(0);
     expect(algaeOf(360)).toBeGreaterThan(0.9);
     expect(algaeOf(60)).toBe(0);
+  });
+
+  it('closes the cracks of the bare earth, and the sun opens them again until the next flood', () => {
+    expect(bakedOf(K.fallEnd)).toBe(0);
+    let before = 0;
+    for (let doy = K.fallEnd; doy <= K.daysPerYear + K.riseEnd; doy++) {
+      const now = bakedOf(doy % K.daysPerYear);
+      expect(now, `day ${doy}`).toBeGreaterThanOrEqual(before);
+      before = now;
+    }
+    expect(bakedOf(180)).toBeLessThan(0.4);
+    expect(bakedOf(290)).toBe(1);
   });
 });
 
