@@ -113,7 +113,7 @@ function markOf(me: Being, g: Ground): TraceKind | null {
   if (me.kind.set === 'boats') return me.speed > 0.05 ? 'wake' : null;
   if (me.sunk > 0.01) return 'ring';
   const ground = g.land.groundAt(me.x, me.y);
-  const bare = ground === G.Sand || ground === G.Bare || ground === G.Road;
+  const bare = ground === G.Sand || ground === G.Bare || ground === G.Road || ground === G.Parched;
   // A walk on dry ground raises a little dust under heavy hooves only; a run raises it under all.
   if (bare && (me.speed > 0.4 || me.length > 0.3)) return 'dust';
   return ground === G.Marsh || ground === G.Shelf ? 'print' : null;

@@ -506,7 +506,8 @@ describe('signs of life in the water', () => {
         if ((land.depth[i + 1] ?? 0) <= 0.02 || (land.shore[i + 1] ?? 0) === 0) continue;
         let sill = x + 0.5;
         while (sill < x + 1.5 && land.depthAt(sill + 0.05, y + 0.5) <= 0) sill += 0.05;
-        if (sill > x + 0.5 && sill < x + 1.5) edge = { x: sill, y: y + 0.5 };
+        // He is on his way: between two looks he comes a little farther, and is not to stand in the water then.
+        if (sill > x + 0.5 && sill < x + 1.5) edge = { x: sill - 0.03, y: y + 0.5 };
       }
       if (!edge) throw new Error('no still water in the test town');
       let n = 0;

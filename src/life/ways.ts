@@ -16,17 +16,17 @@ export type WayOf = Walker | 'ford';
 
 /**
  * What a tile of each ground costs, 0 for closed, in the order of `G`: closed, deep, shallow, marsh, grass,
- * bare, sown, growing, ripe, stubble, sand, rock, road, dike, dry canal, trees, the river's bare bed.
+ * bare, sown, growing, ripe, stubble, sand, rock, road, dike, dry canal, trees, the river's bare bed, a swamp's dry bed.
  * A road is 10. People wade only where the dry way round is long. A herd is kept off the crops; the wild keep off whatever men have made.
  */
 const COSTS: Readonly<Record<WayOf, readonly number[]>> = {
-  person: [0, 0, 95, 30, 16, 15, 32, 30, 70, 17, 18, 30, 10, 11, 60, 22, 18],
-  herd: [0, 0, 24, 18, 12, 12, 110, 170, 220, 12, 14, 34, 11, 14, 40, 18, 14],
-  ford: [0, 45, 20, 18, 12, 12, 110, 170, 220, 12, 14, 34, 11, 14, 40, 18, 14],
-  dog: [0, 90, 30, 24, 13, 12, 14, 18, 30, 12, 13, 16, 11, 11, 20, 13, 13],
-  wild: [0, 0, 14, 10, 12, 12, 16, 14, 18, 14, 14, 16, 34, 20, 20, 14, 13],
-  swimmer: [0, 10, 12, 14, 22, 26, 26, 24, 26, 26, 40, 90, 50, 40, 26, 40, 18],
-  boat: [0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  person: [0, 0, 95, 30, 16, 15, 32, 30, 70, 17, 18, 30, 10, 11, 60, 22, 18, 22],
+  herd: [0, 0, 24, 18, 12, 12, 110, 170, 220, 12, 14, 34, 11, 14, 40, 18, 14, 14],
+  ford: [0, 45, 20, 18, 12, 12, 110, 170, 220, 12, 14, 34, 11, 14, 40, 18, 14, 14],
+  dog: [0, 90, 30, 24, 13, 12, 14, 18, 30, 12, 13, 16, 11, 11, 20, 13, 13, 14],
+  wild: [0, 0, 14, 10, 12, 12, 16, 14, 18, 14, 14, 16, 34, 20, 20, 14, 13, 11],
+  swimmer: [0, 10, 12, 14, 22, 26, 26, 24, 26, 26, 40, 90, 50, 40, 26, 40, 18, 26],
+  boat: [0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
 /** What water that is on its way costs besides: nobody sets out over ground that will be deep when they get there. */
 const RISING = 90;

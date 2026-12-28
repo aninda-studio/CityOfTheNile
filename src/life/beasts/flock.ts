@@ -65,6 +65,8 @@ const CALM = 14;
 const IN_ONE_FLIGHT = 4;
 /** Water that wets no more than the toes, in tiles. */
 const FILM = 0.012;
+/** So far apart, in tiles, the points of a way are looked at. What is narrower than that among the reeds is a puddle. */
+const STRIDE = 0.04;
 /** Water that bears a duck, in tiles: a hand deep. */
 const BEARS = 0.03;
 /** Water over the fields on which a flock comes down although it will be gone in some weeks: a man's knee and more. */
@@ -406,6 +408,15 @@ export class Flock extends Company {
     return bough;
   }
 
+  /** Whether the straight way there is one for it all along: a crane walks round the pools, a duck does not cross the reeds. */
+  passes(me: Being, x: number, y: number): boolean {
+    const n = Math.ceil(me.distanceTo(x, y) / STRIDE);
+    for (let k = 1; k <= n; k++) {
+      if (!this.stands(me.x + ((x - me.x) * k) / n, me.y + ((y - me.y) * k) / n)) return false;
+    }
+    return true;
+  }
+
   /** Whether one of them can stand there, or swim there. */
   stands(x: number, y: number): boolean {
     const { town, habit } = this;
@@ -437,15 +448,31 @@ export class Flock extends Company {
     const sleeps = this.roosting && habit.roost !== undefined;
     const own = sleeps ? place : this.ownPlace(me);
     const reach = sleeps ? 0.35 : habit.spread * 0.6;
+    const room = Math.max(me.room + 0.02, me.length * 0.5);
     for (let k = 0; k < 12; k++) {
       const a = me.dice.roll() * Math.PI * 2;
       const r = k === 0 && !sleeps ? 0 : reach * Math.sqrt(me.dice.roll()) * (0.4 + k * 0.1);
       const x = own.x + Math.cos(a) * r;
       const y = own.y + Math.sin(a) * r;
-      if (town.taken(x, y, Math.max(me.room + 0.02, me.length * 0.5))) continue;
+      if (town.taken(x, y, room)) continue;
       if (sleeps ? this.sleepsAt(x, y) : this.stands(x, y)) return { x, y };
     }
-    return place;
+    if (sleeps) return place;
+    // A pool is smaller than the flock is wide: then the nearest free water round its middle.
+    return this.nearestTo(place, room) ?? place;
+  }
+
+  /** The nearest point round another on which one of them can come down, if there is any within its ground. */
+  private nearestTo({ x, y }: Spot, room: number): { x: number; y: number } | null {
+    const turn = this.dice.roll() * Math.PI * 2;
+    for (let k = 1; k <= 60; k++) {
+      // Each point a golden angle on and a little farther out: they fill a round evenly.
+      const a = turn + k * 2.39996;
+      const r = this.habit.spread * Math.sqrt(k / 60);
+      const [px, py] = [x + Math.cos(a) * r, y + Math.sin(a) * r];
+      if (this.stands(px, py) && !this.town.taken(px, py, room)) return { x: px, y: py };
+    }
+    return null;
   }
 
   /** Ducks and geese sleep on the water too, all others where they can stand, or on a bough above it. */

@@ -9,12 +9,10 @@ import { newGame } from '../../../src/core';
 import type { MapState } from '../../../src/core/types';
 import { WaterEdge } from '../../../src/render/land/edge';
 import { LAND_FRAGMENT } from '../../../src/render/land/land-glsl';
-import { staysWet, waterLeft } from '../../../src/render/land/swamp';
+import { bedAt, laneAt, staysWet, waterLeft } from '../../../src/render/land/swamp';
 import {
-  bedAt,
   isLasting,
   LOTUS,
-  laneAt,
   PAPYRUS,
   REED,
   type Reed,
@@ -26,7 +24,7 @@ import {
 const VALLEYS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'free-small', 'free-medium', 'free-large'];
 const mapOf = (id: string): MapState => newGame(CONTENT, id, 'standard').state.map;
 
-const HERE = ['reedbeds.ts', 'land/edge.ts', 'land/cloud.ts']
+const HERE = ['reedbeds.ts', 'land/swamp.ts', 'land/edge.ts', 'land/cloud.ts']
   .map((name) => readFileSync(new URL(`../../../src/render/${name}`, import.meta.url), 'utf8'))
   .join('');
 

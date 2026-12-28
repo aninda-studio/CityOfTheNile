@@ -13,6 +13,7 @@
 // each reach falls dry is a guess.
 import { K, QC } from '../../core/constants';
 import { type MapState, Terrain } from '../../core/types';
+import { BIG, cloudAt, MIDDLING, SMALL } from './cloud';
 import { clamp, noise, step } from './numbers';
 
 /** So many tiles on both sides of the line the distance to it is known. */
@@ -20,11 +21,29 @@ export const SWAMP_REACH = 1.25;
 
 /**
  * Between the reeds lie lanes of open water, and the reeds stand in closed beds with low sedge between them. Both go by the
- * unevenness that all share: from where to where it decides. The painter of the land and the plants
- * (src/render/reedbeds.ts) read the same numbers, so that nothing grows in the open water.
+ * unevenness that all share: from where to where it decides. The painter of the land, the plants (src/render/reedbeds.ts)
+ * and the painted edge of the water (edge.ts) read the same numbers, so that nothing grows in the open water and the duck
+ * finds it.
  */
 export const LANES = [0.54, 0.74] as const;
 export const BEDS = [0.42, 0.5] as const;
+/**
+ * Round a house and before the gate of a pen the ground has been filled up and trodden: so far from it, in tiles as lines.ts
+ * counts them, the pools begin, and there they are whole.
+ */
+export const FILLED = [0.62, 0.8] as const;
+
+/** How much of a point `inside` a swamp is an open lane between the plants, 0 to 1, as the painter of the land has it. */
+export function laneAt(x: number, y: number, inside: number): number {
+  const low = cloudAt(x, y, MIDDLING, 3) + (cloudAt(x, y, SMALL, 0) - 0.5) * 0.5;
+  return step(LANES[0], LANES[1], low) * step(-0.1, 0.25, inside);
+}
+
+/** How much of it lies in a closed bed. */
+export function bedAt(x: number, y: number, inside: number): number {
+  const thick = cloudAt(x, y, BIG, 0) + (cloudAt(x, y, MIDDLING, 0) - 0.5) * 0.4;
+  return step(BEDS[0], BEDS[1], thick) * step(0.05, 0.25, inside) * (1 - laneAt(x, y, inside));
+}
 
 /** Tiles beyond the edge of the map, and out into the river, for which the line goes on, so that it does not close there. */
 const MARGIN = 3;

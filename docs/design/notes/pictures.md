@@ -253,6 +253,13 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   spring. A channel of about two tiles stays free everywhere. By the rules the river is at its lowest from the end of October on. **The painted one goes on falling until May** (`shownLevel` in `tide.ts`, after 4.2 of
   `nature-in-numbers.md`): four fifths of the bed are under water at the beginning of December, seven tenths in March, a little more than half in May. Nothing in the rules hangs on it, for no field, marsh or
   canal begins below eight cubits; a test asks for that on every map. How far each shelf reaches is a guess. The rules' river stays 5 or 6 tiles wide, so the bends keep their place.
+- **The side arms** (`swamp.ts`) are what the rules call marsh: a strip at the desert's foot and, every 14 to 20 rows, an arm from the river to it. As tiles they were rungs of a ladder.
+  The picture draws one winding outline round them, never more than a tile from where the rules have them, and lets each arm end at the river in a gully through the bank. Through those gaps
+  the flood comes in first and fills the low ground by the desert before it goes over the bank (4.4 of `nature-in-numbers.md`; tested on every map at 8, 9, 10, 11 and 12 cubits).
+- **From December on the arms fall dry**, from the river inwards: cracked mud, straw-yellow reeds. At the desert's foot water stays all the year, less of it at the lowest (`staysWet`, `waterLeft`). When exactly is a guess.
+- **Reeds and papyrus stand in closed beds** with lanes of open water between them, not as single shrubs (`reedbeds.ts`). Papyrus keeps to the ground that stays wet, reeds go further out. The
+  flood goes over them as it does over a house, by its true depth. Nothing grows on bare sand, on a way, or where somebody has built, dug or planned.
+- **The pools lie in the lanes** and end before every house and pen, where the ground has been filled up and trodden, and under every field. They are up to a man's knee deep [guess], enough for a duck.
 - **Where the water ends** is worked out twice: by the graphics chip for every point of the picture (`water-glsl.ts`), and by `edge.ts` for whoever swims, wades or
   lies on the bank. Both use the same smooth fields and the same picture of unevenness. A change to one is a change to the other; a test reads the shader's numbers and compares.
 - **What the old painting told the player must still be told**, at least as clearly: rich and poor soil, wet

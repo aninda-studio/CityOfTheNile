@@ -132,6 +132,8 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 35. **Hippos and crocodiles mostly do nothing**, because the sheets say so: the hippo lies in the water by day and grazes in the dusk, the crocodile suns itself in the morning of the cool months and in the early
     and late hours of the hot ones. Each crocodile has a stretch of shore of its own and comes back to the same place on it.
 36. **Water birds land on water that stays**, or on the flooded fields. The first rule alone was too strict: at the height of the flood no water stays for long, and all of them waited beyond the edge of the map.
+    In winter ducks and coots lie on the pools between the reeds, each in its own place, and waders walk round those pools. The kingfisher looks along the river for a piece with a seat above it: a stem in the reeds that
+    really stands there, else a bough, and only then the bare bank.
 
 **Fright**
 

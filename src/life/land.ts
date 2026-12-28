@@ -9,6 +9,8 @@ import { floodSills, riverLevel } from '../core/flood';
 import { Crop, CropStage, Feature, type GameState, type MapState, Terrain } from '../core/types';
 import { crosses, onDam } from '../render/land/crossing';
 import { WaterEdge } from '../render/land/edge';
+import { layYards, toYard } from '../render/land/lines';
+import { staysWet, waterLeft } from '../render/land/swamp';
 import { shownLevel } from '../render/land/tide';
 
 /** Where a tree stands in its tile. */
@@ -21,6 +23,7 @@ export const G = {
   /** Water that has to be swum, and water to wade in: river, canal or flood. */
   Deep: 1,
   Shallow: 2,
+  /** Reeds and sedge on wet mud, with pools between them. */
   Marsh: 3,
   /** Black land without a crop: green after the flood, bare and cracked when it has dried out. */
   Grass: 4,
@@ -39,6 +42,8 @@ export const G = {
   Trees: 15,
   /** The bed of the river where the water has drawn back from it: damp sand. */
   Shelf: 16,
+  /** The bed of a swamp, or of an arm of the river, that has fallen dry: cracked mud and yellow reeds. */
+  Parched: 17,
 } as const;
 export type GroundId = (typeof G)[keyof typeof G];
 
@@ -55,6 +60,8 @@ export const TOO_DEEP = 0.17;
 const AHEAD = 45;
 /** Soil with less moisture than this is bare. */
 const GREEN = 18;
+/** A swamp that has less of its water left than this has no pool any more. */
+const PARCHED = 0.3;
 const FAR = 60;
 /** Seconds between two looks at water and crops, which change day by day; what is built is seen at once. */
 const LOOK_EVERY = 0.45;
@@ -67,6 +74,8 @@ interface Tiles {
   depth: Float32Array;
   soon: Float32Array;
   safe: Uint8Array;
+  left: Float32Array;
+  keeps: Float32Array;
 }
 
 const tilesOf = (n: number): Tiles => ({
@@ -74,6 +83,8 @@ const tilesOf = (n: number): Tiles => ({
   depth: new Float32Array(n),
   soon: new Float32Array(n),
   safe: new Uint8Array(n),
+  left: new Float32Array(n),
+  keeps: new Float32Array(n),
 });
 
 export class Land {
@@ -87,10 +98,15 @@ export class Land {
   soon = new Float32Array(0);
   /** 1 where no flood comes: not this year's, nor the next one as soon as that is foretold. A dike's crown is such ground. */
   safe = new Uint8Array(0);
+  /** How much of its water a swamp still has, 0 to 1, now and at the least in the next weeks; 0 where there is none. */
+  left = new Float32Array(0);
+  keeps = new Float32Array(0);
   /** Tiles to the nearest building, at most 60: how quiet it is. */
   quiet = new Uint8Array(0);
   /** Tiles from the nearest river tile, at most 60; and for river tiles 0. */
   shore = new Uint8Array(0);
+  /** The ground of the buildings, as lines.ts lays it. */
+  private yards = new Uint8Array(0);
   /** Rises when any of this has changed. */
   rev = 0;
   /**
@@ -115,6 +131,10 @@ export class Land {
   private laterRiver = 0;
   /** By how much the river will have fallen in some weeks, in tiles. */
   private falls = 0;
+  /** How long each tile of a swamp keeps its water, and what that number means today and in some weeks. */
+  private stays: Uint8Array = new Uint8Array(0);
+  private readonly leftOf = new Float32Array(256);
+  private readonly keepsOf = new Float32Array(256);
   /** Where the painted water ends, and the level that the picture shows at this moment: it follows that of the day. */
   private edge: WaterEdge | null = null;
   private shown = 0;
@@ -144,7 +164,10 @@ export class Land {
     if (this.done < 0 || atOnce) {
       if (!atOnce && !(changed && this.since >= LOOK_EVERY)) return false;
       if (other) this.allot(map);
-      if (built) spread(this.quiet, map, (i) => map.bld[i] !== 0);
+      if (built) {
+        spread(this.quiet, map, (i) => map.bld[i] !== 0);
+        layYards(map, s.buildings, this.yards);
+      }
       this.done = 0;
       this.turning = [];
       this.weigh(s);
@@ -156,9 +179,9 @@ export class Land {
     if (to < n) return false;
     this.done = -1;
     this.turned = atOnce ? null : this.turning;
-    const { ground, depth, soon, safe } = this;
+    const { ground, depth, soon, safe, left, keeps } = this;
     Object.assign(this, this.fresh);
-    this.fresh = { ground, depth, soon, safe };
+    this.fresh = { ground, depth, soon, safe, left, keeps };
     this.seen = {
       rev: map.rev,
       water: map.waterRev,
@@ -187,7 +210,9 @@ export class Land {
     this.fresh = tilesOf(n);
     this.quiet = new Uint8Array(n);
     this.shore = new Uint8Array(n);
+    this.yards = new Uint8Array(n);
     this.edge = new WaterEdge(map);
+    this.stays = staysWet(map);
     this.findRiver(map);
   }
 
@@ -213,12 +238,16 @@ export class Land {
     this.river = shownLevel(this.level, doy);
     this.laterRiver = Math.max(this.river, this.later);
     this.falls = Math.max(0, this.river - lowestAhead(s, doy)) * CUBIT;
+    for (let v = 1; v < 256; v++) {
+      this.leftOf[v] = waterLeft(v, doy);
+      this.keepsOf[v] = Math.min(this.leftOf[v], waterLeft(v, (doy + AHEAD) % K.daysPerYear));
+    }
   }
 
   /** What each tile is, and its water. */
   private sort(map: MapState, from: number, to: number): void {
-    const { ground, depth, soon, safe } = this.fresh;
-    const { level, later, peak, ground: was, soon: wasSoon, turning } = this;
+    const { ground, depth, soon, safe, left, keeps } = this.fresh;
+    const { level, later, peak, ground: was, soon: wasSoon, turning, stays, leftOf, keepsOf } = this;
     const sills = floodSills(map);
     const swell = (this.river - K.lowWater) * CUBIT;
     const laterSwell = (this.laterRiver - K.lowWater) * CUBIT;
@@ -237,6 +266,8 @@ export class Land {
         depth[i] = under ? Math.max(0.01, (level * QC - floor) / QC) * CUBIT : 0;
         soon[i] = Math.max(depth[i], sill < later * QC ? Math.max(0, (later * QC - floor) / QC) * CUBIT : 0);
       }
+      left[i] = leftOf[stays[i]];
+      keeps[i] = keepsOf[stays[i]];
       ground[i] = this.kindOfTile(map, i, depth[i], dam);
       safe[i] = terrain !== Terrain.Water && (sill >= peak * QC || ground[i] === G.Dike) ? 1 : 0;
       if (ground[i] !== was[i] || soon[i] > TOO_DEEP !== wasSoon[i] > TOO_DEEP) turning.push(i);
@@ -260,7 +291,7 @@ export class Land {
       if (stage === CropStage.Stubble) return G.Stubble;
     }
     if (map.terrain[i] === Terrain.Water) return G.Shelf;
-    if (map.terrain[i] === Terrain.Marsh) return G.Marsh;
+    if (map.terrain[i] === Terrain.Marsh) return this.leftOf[this.stays[i]] < PARCHED ? G.Parched : G.Marsh;
     if (map.terrain[i] === Terrain.Rock) return G.Rock;
     if (map.terrain[i] === Terrain.Sand) return G.Sand;
     return map.wet[i] >= GREEN ? G.Grass : G.Bare;
@@ -281,7 +312,13 @@ export class Land {
   depthAt(x: number, y: number): number {
     const here = this.tile(x, y);
     // A dike stands out of the water with its crown, and that is where one walks on it.
-    if (here < 0 || this.ground[here] === G.Dike || !this.nearWater(x, y, here)) return 0;
+    if (here < 0 || this.ground[here] === G.Dike) return 0;
+    return this.riverAt(x, y, here) + this.poolAt(x, y, here, this.left);
+  }
+
+  /** What stands there of the river, its flood and the canals. */
+  private riverAt(x: number, y: number, here: number): number {
+    if (!this.nearWater(x, y, here)) return 0;
     const { map, edge } = this;
     if (map && edge && map.feature[here] !== Feature.Canal) return Math.max(0, edge.depth(x, y, this.shown));
     // In a canal the water stands between its banks, and on both sides of a dam.
@@ -300,9 +337,22 @@ export class Land {
     return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
   }
 
+  /** The still water between the reeds of a swamp, of which so much is `left` on every tile. A road or a house lies above it. */
+  private poolAt(x: number, y: number, here: number, left: Float32Array): number {
+    const { map, edge } = this;
+    if (left[here] === 0 || !map || !edge) return 0;
+    if (map.feature[here] !== Feature.None || map.bld[here] !== 0) return 0;
+    const yard = this.quiet[here] < 2 ? toYard(this.yards, this.w, this.h, x, y) : 1;
+    return edge.pool(x, y, left, yard);
+  }
+
   /** How deep the water will still be at a point in some weeks; below 0 where it will have run off. A pool on the fields is soon gone. */
   lasting(x: number, y: number): number {
-    return this.depthAt(x, y) - this.falls;
+    const here = this.tile(x, y);
+    if (here < 0 || this.ground[here] === G.Dike) return -this.falls;
+    const pool = this.poolAt(x, y, here, this.keeps);
+    const river = this.riverAt(x, y, here) - this.falls;
+    return pool > 0 ? Math.max(0, river) + pool : river;
   }
 
   /** Where the painted water lies as seen from a point at its edge, as a direction; null when there is none within a tile. */

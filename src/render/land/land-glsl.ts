@@ -11,7 +11,7 @@ import { DAM } from './crossing';
 import { groundConstants, SPAN } from './grounds';
 import { LINE_REACH } from './lines';
 import { BLOCK_VERTEX, COMMON } from './shared-glsl';
-import { BEDS, LANES, SWAMP_REACH } from './swamp';
+import { BEDS, FILLED, LANES, SWAMP_REACH } from './swamp';
 
 export const LAND_VERTEX = BLOCK_VERTEX;
 
@@ -373,8 +373,9 @@ void main() {
       col *= 1. - closed * mix(.16, .24, fresh);
       // These are the low sedges: the flood bends them down and covers them whole. What stands out of it has a picture.
       hgt = min(hgt, .05);
-      // Still water between the reeds: dark, with a little of the sky in it, and soft wet mud round it.
-      float hollow = marsh * open_ + (.3 - rel) * .45 + (small.g - .5) * .25;
+      // Still water between the reeds: dark, with a little of the sky in it, and soft wet mud round it. None before a door.
+      float filled = 1. - smoothstep(${FILLED[0]}, ${FILLED[1]}, linesAt(p).y);
+      float hollow = marsh * open_ * (1. - filled) + (.3 - rel) * .45 + (small.g - .5) * .25;
       float sunk = (1. - full) * .8;
       col *= 1. - .45 * smoothstep(.34 + sunk, .52 + sunk, hollow);
       float pool = smoothstep(.50 + sunk, .66 + sunk, hollow);

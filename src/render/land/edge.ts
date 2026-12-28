@@ -3,13 +3,18 @@
 // Where the painted water ends, for one point and without the graphics chip: the formula of water-glsl.ts, less
 // the crumbs and furrows of the ground, which only the chip knows. By it a duck knows whether it is afloat, and
 // so nobody floats on a bank or walks on the river. If the formula there is changed, it has to be changed here.
+// The pools between the reeds are painted with the land, in land-glsl.ts: for them the same holds.
 import { QC } from '../../core/constants';
 import { floodSills } from '../../core/flood';
 import type { MapState } from '../../core/types';
-import { cloudAt, MIDDLING, SMALL } from './cloud';
+import { BIG, cloudAt, MIDDLING, SMALL } from './cloud';
 import { CUBIT, FORM_SCALE, theForm } from './form';
 import { clamp, step } from './numbers';
+import { FILLED, laneAt } from './swamp';
 import { FROM_BESIDE, Ground, groundOf, OF_SWAMP, SILL_TOP, sillsBeside } from './tide';
+
+/** How deep a pool between the reeds is in its middle, in tiles: up to a man's knee [guess]. */
+const POOL = 0.1;
 
 export class WaterEdge {
   private readonly shore: Float32Array;
@@ -82,6 +87,47 @@ export class WaterEdge {
     if (wet <= 0.003) return sill;
     const t = step(-0.35, 0.3, this.inSwamp(x, y, mid, other, small));
     return sill * (1 - t) + (low / wet) * t;
+  }
+
+  /**
+   * How deep the still water stands at a point between the reeds of a swamp, in tiles, when no flood is over it; 0 beside
+   * the pools. `left` says for every tile how much of its water a swamp still has, 0 to 1; `yard` is how far off the
+   * nearest building's ground is (`toYard` in lines.ts).
+   */
+  pool(x: number, y: number, left: Float32Array, yard: number): number {
+    const { w, h } = this.map;
+    const mid = cloudAt(x, y, MIDDLING, 0);
+    const other = cloudAt(x, y, MIDDLING, 3);
+    const small = cloudAt(x, y, SMALL, 0);
+    const fine = cloudAt(x, y, SMALL, 3);
+    const inside = this.inSwamp(x, y, mid, other, small);
+    const marsh = step(-0.13, 0.13, inside + (fine - 0.5) * 0.3);
+    const filled = 1 - step(FILLED[0], FILLED[1], yard);
+    const hollow = marsh * laneAt(x, y, inside) * (1 - filled) + (cloudAt(x, y, SMALL, 1) - 0.5) * 0.25;
+    if (hollow <= 0.5 || this.map.crop[this.plotAt(x, y, mid, other, small, fine)] !== 0) return 0;
+    // Between the middles of the tiles, as the chip reads it.
+    const gx = clamp(x + (mid - 0.5) * 0.9 + (small - 0.5) * 0.35 - 0.5, 0, w - 1.001);
+    const gy = clamp(y + (other - 0.5) * 0.9 + (fine - 0.5) * 0.35 - 0.5, 0, h - 1.001);
+    const i = Math.floor(gx);
+    const j = Math.floor(gy);
+    const u = gx - i;
+    const v = gy - j;
+    const o = j * w + i;
+    const wet =
+      (left[o] * (1 - u) + left[o + 1] * u) * (1 - v) + (left[o + w] * (1 - u) + left[o + w + 1] * u) * v;
+    const full = clamp(wet + (mid - 0.5) * 0.4, 0, 1);
+    const sunk = (1 - full) * 0.8;
+    return POOL * step(0.5 + sunk, 0.66 + sunk, hollow);
+  }
+
+  /** The tile whose field is painted at a point, over whatever lies there: the edges of the plots bend with the land. */
+  private plotAt(x: number, y: number, mid: number, other: number, small: number, fine: number): number {
+    const { w, h } = this.map;
+    const bend = (big: number, middling: number, least: number): number =>
+      clamp((big - 0.5) * 0.95 + (middling - 0.5) * 0.24 + (least - 0.5) * 0.08, -0.46, 0.46);
+    const px = x + bend(cloudAt(x, y, BIG, 3), other, fine);
+    const py = y + bend(cloudAt(x, y, BIG, 0), mid, small);
+    return clamp(Math.floor(py), 0, h - 1) * w + clamp(Math.floor(px), 0, w - 1);
   }
 
   /** Tiles from the painted edge of a swamp into it, negative outside, as far as `SWAMP_REACH`. */

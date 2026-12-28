@@ -8,6 +8,7 @@
 // From docs/research/life/birds.md and, for the bats, animals-wild.md, cards and part 4; heights are drawn in at
 // the scale of the map [guess].
 import type { BuildingId } from '../../core/types';
+import { clumpsOn, type Reed, seatOn } from '../../render/reedbeds';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
 import { G } from '../land';
@@ -22,6 +23,10 @@ import { atTheWall, type Ground, groundNear, tilesOf } from './grounds';
 import { from, inSeason, inTheSouth, type Season, shareOf, visits } from './presence';
 
 type AirManner = 'circle' | 'hang' | 'dart' | 'fish' | 'sally' | 'fruit';
+
+/** So far round the middle of a clump, in tiles, none of this may be: there scenery.ts leaves it out of the picture. */
+const ROOM = 0.35;
+const NO_REEDS: ReadonlySet<number> = new Set([G.Closed, G.Road, G.Dike, G.Canal, G.Trees]);
 
 /** How one kind lives in the air. */
 interface AirHabit {
@@ -42,8 +47,8 @@ interface AirHabit {
   readonly stays: readonly [least: number, most: number];
   /** Tiles from one such place to the next at most; 60 when nothing is said. */
   readonly reach?: number;
-  /** Where it sits and sleeps. */
-  readonly sits: readonly Ground[];
+  /** Where it sits and sleeps. In the reeds on a stem that stands there, wet or dry. */
+  readonly sits: readonly (Ground | 'reeds')[];
   /** It hangs deep in a crown or creeps into a crack of the wall, where nobody sees it. */
   readonly hides?: boolean;
 }
@@ -148,7 +153,7 @@ const HABITS: readonly AirHabit[] = [
     high: 1.15,
     wide: 2.5,
     stays: [60, 150],
-    sits: ['bank'],
+    sits: ['reeds', 'tree', 'bank'],
   },
   {
     kind: 'beeeater',
@@ -205,6 +210,11 @@ const HABITS: readonly AirHabit[] = [
 const NEEDS_A_SEAT: ReadonlySet<AirManner> = new Set(['fish', 'sally', 'fruit']);
 /** Tiles to their next place. */
 const NEXT = 14;
+/** Tiles from the water in which a fisher wants its seat, and how many pieces of the river it looks at for one. */
+const SEAT = 4;
+const LOOKS = 12;
+/** So far above the water a stem has to reach before a bird sits on it, in tiles. */
+const ABOVE = 0.15;
 
 class Fliers extends Company {
   /** The place over which they are, and how often that has changed. */
@@ -240,17 +250,20 @@ class Fliers extends Company {
     const { w, h } = town.land;
     const x = this.place?.x ?? dice.between(0.15, 0.85) * w;
     const y = this.place?.y ?? dice.between(0.15, 0.85) * h;
-    const list: readonly Ground[] = abed ? habit.sits : habit.over;
+    const list = abed ? habit.sits.filter((on): on is Ground => on !== 'reeds') : habit.over;
     // Those who hunt from a seat go on to the next reach of the river, not to the other end of the valley.
     const near = this.place && !abed && NEEDS_A_SEAT.has(habit.manner) ? [NEXT, 60] : [habit.reach ?? 60];
+    const wish = {
+      roam: abed ? 0.15 : 0.55,
+      quiet: abed ? 0 : habit.quiet,
+      least: this.place && !abed ? 4 : 0,
+    };
     for (const reach of abed ? [60] : near) {
       for (const ground of list) {
-        const spot = groundNear(town, ground, x, y, dice, {
-          reach,
-          roam: abed ? 0.15 : 0.55,
-          quiet: abed ? 0 : habit.quiet,
-          least: this.place && !abed ? 4 : 0,
-        });
+        let spot = groundNear(town, ground, x, y, dice, { ...wish, reach });
+        // The fisher looks along the river for a piece with a seat above it.
+        for (let k = 0; k < LOOKS && spot && !abed && habit.manner === 'fish' && !this.hasSeat(spot); k++)
+          spot = groundNear(town, ground, x, y, dice, { ...wish, reach, roam: 1 }) ?? spot;
         if (!spot) continue;
         this.place = spot;
         this.moves++;
@@ -284,8 +297,17 @@ class Fliers extends Company {
   private *settles(me: Being, reach: number, why: Why): Row {
     const { place, town, habit } = this;
     if (!place) return;
-    for (let k = 0; k < 6; k++) {
-      const on = me.dice.pick(habit.sits);
+    // The fisher wants to look down on the water: from a stem in the reeds, else from a bough, else from the bare bank.
+    const fisher = habit.manner === 'fish';
+    const tries = fisher ? habit.sits.length * 3 : 6;
+    for (let k = 0; k < tries; k++) {
+      const on = (fisher && habit.sits[Math.floor(k / 3)]) || me.dice.pick(habit.sits);
+      if (on === 'reeds') {
+        const stem = this.stemNear(me, place, Math.min(reach, SEAT * 2));
+        if (!stem) continue;
+        yield fly(stem, why);
+        return;
+      }
       if (on.startsWith('@')) {
         const crack = this.crack(me, on.slice(1) as BuildingId, reach);
         if (!crack) continue;
@@ -298,15 +320,49 @@ class Fliers extends Company {
         roam: 0.3,
       });
       if (!spot) continue;
-      const ground = town.land.groundAt(spot.x, spot.y);
-      // On a bough, on a bending stem of the reeds, or on the ground.
-      const z = ground === G.Trees ? me.dice.between(0.55, 0.95) : ground === G.Marsh ? 0.32 : 0;
+      // On a bough, or on the ground.
+      const z = town.land.groundAt(spot.x, spot.y) === G.Trees ? me.dice.between(0.55, 0.95) : 0;
       yield fly({ ...spot, z }, why);
       return;
     }
     // Nothing to sit on far and wide: it stays in the air. Only for the night, or beside the water, does it look on.
     if (why === 'sit' && !NEEDS_A_SEAT.has(habit.manner)) return;
     yield soar({ x: place.x, y: place.y, z: habit.high }, 8, why, { radius: habit.wide });
+  }
+
+  /** A stem that bears it, in the reeds round a point, where nobody sits on it yet. */
+  private stemNear(me: Being, { x, y }: Spot, reach: number): { x: number; y: number; z: number } | null {
+    const { land } = this.town;
+    const stems: Reed[] = [];
+    for (let dy = -reach; dy <= reach; dy++)
+      for (let dx = -reach; dx <= reach; dx++) stems.push(...this.stemsOn(land.tile(x + dx, y + dy)));
+    if (stems.length === 0) return null;
+    const seat = seatOn(me.dice.pick(stems), me.dice.roll());
+    return this.town.taken(seat.x, seat.y, me.room) ? null : seat;
+  }
+
+  /** The clumps of reeds and papyrus on a tile that stand out of the water, less those where somebody has built or dug. */
+  private stemsOn(tile: number): readonly Reed[] {
+    const { land } = this.town;
+    if (!land.map || tile < 0) return [];
+    return clumpsOn(land.map, tile).filter(
+      (r) =>
+        [-ROOM, ROOM].every((dx) =>
+          [-ROOM, ROOM].every((dy) => !NO_REEDS.has(land.groundAt(r.x + dx, r.y + dy))),
+        ) && seatOn(r, 0).z > land.depthAt(r.x, r.y) + ABOVE,
+    );
+  }
+
+  /** Whether there is anything near a point of the water from which one looks down on it. */
+  private hasSeat({ x, y }: Spot): boolean {
+    const { land } = this.town;
+    for (let dy = -SEAT; dy <= SEAT; dy++) {
+      for (let dx = -SEAT; dx <= SEAT; dx++) {
+        const tile = land.tile(x + dx, y + dy);
+        if (tile >= 0 && (land.ground[tile] === G.Trees || this.stemsOn(tile).length > 0)) return true;
+      }
+    }
+    return false;
   }
 
   /** High up in the wall of a building of that sort near by. */

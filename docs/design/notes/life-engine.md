@@ -118,6 +118,9 @@ A shown day takes about three minutes, and each company is at another hour of it
 - **The bare bed** is ground of its own (`G.Shelf`): sand of the river that has come out of the water, by the painted level and not by that of the rules. One walks on it, herds go down over it to drink, a crocodile
   suns itself at its edge, and nobody builds or grazes there. The water off it is shallow for a tile and more: whoever dives must first run to where it is deep enough (`plunge` in `beasts/river.ts`), or it vanishes in
   water to the ankles.
+- **A swamp is mud with pools.** `G.Marsh` is ground to walk on, and the pools between its reeds are water for `depthAt` as for the painter (`WaterEdge.pool`): ducks swim there, frogs sit at the edge. Whoever goes on foot is
+  given a place on wholly dry ground (`places.near`), and a flock that does not swim looks at the whole of its next step before it takes it (`Flock.passes`). Where the arm has fallen dry the ground is `G.Parched`:
+  cracked mud, dust, good to cross, nothing to eat.
 - **A herd at a gate:** the pasture's gate is 0.32 tiles wide. The large go through its middle, the small on two sides (`sideIn`). How it goes changes when sizes change by one part in a hundred; run the herd tests
   after any change to `kinds/kept.ts`.
 - **How one comes to a stand:** at full pace until the way left is just enough to stop in (`stopsIn`), so that it stands within six hundredths of a tile of its goal and never goes past it. Beds, heaps and troughs are measured

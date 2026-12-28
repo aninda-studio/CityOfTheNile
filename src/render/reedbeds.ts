@@ -10,10 +10,10 @@
 import { K } from '../core/constants';
 import { type MapState, Terrain } from '../core/types';
 import { scatter } from '../life/scatter';
-import { BIG, cloudAt, MIDDLING, SMALL } from './land/cloud';
+import { BIG, cloudAt } from './land/cloud';
 import { WaterEdge } from './land/edge';
 import { step } from './land/numbers';
-import { BEDS, LANES, staysWet, waterLeft } from './land/swamp';
+import { bedAt, laneAt, staysWet, waterLeft } from './land/swamp';
 
 export const PAPYRUS = 'plant-papyrus';
 export const REED = 'plant-reed';
@@ -56,18 +56,6 @@ const Throw = { x: 61, y: 62, size: 63, look: 64, own: 65, stands: 66 } as const
 
 /** Whether a swamp has water at the driest time of the year. */
 export const isLasting = (stays: number): boolean => waterLeft(stays, DRIEST) > 0.3;
-
-/** How much of a point `inside` a swamp is open water between the plants, 0 to 1, as the painter of the land has it. */
-export function laneAt(x: number, y: number, inside: number): number {
-  const low = cloudAt(x, y, MIDDLING, 3) + (cloudAt(x, y, SMALL, 0) - 0.5) * 0.5;
-  return step(LANES[0], LANES[1], low) * step(-0.1, 0.25, inside);
-}
-
-/** How much of it lies in a closed bed. */
-export function bedAt(x: number, y: number, inside: number): number {
-  const thick = cloudAt(x, y, BIG, 0) + (cloudAt(x, y, MIDDLING, 0) - 0.5) * 0.4;
-  return step(BEDS[0], BEDS[1], thick) * step(0.05, 0.25, inside) * (1 - laneAt(x, y, inside));
-}
 
 const known = new WeakMap<object, readonly Reed[]>();
 
@@ -121,6 +109,39 @@ function growBeds(map: MapState): Reed[] {
   });
   return all;
 }
+
+const byTile = new WeakMap<object, ReadonlyMap<number, readonly Reed[]>>();
+const NONE: readonly Reed[] = [];
+
+/** The clumps of papyrus and reeds that stand on a tile. */
+export function clumpsOn(map: MapState, tile: number): readonly Reed[] {
+  let all = byTile.get(map.terrain);
+  if (!all) {
+    const lists = new Map<number, Reed[]>();
+    for (const r of reedbedsOf(map)) {
+      if (r.name === LOTUS) continue;
+      const i = Math.floor(r.y) * map.w + Math.floor(r.x);
+      const list = lists.get(i);
+      if (list) list.push(r);
+      else lists.set(i, [r]);
+    }
+    all = lists;
+    byTile.set(map.terrain, all);
+  }
+  return all.get(tile) ?? NONE;
+}
+
+/** How high a small bird sits in a clump, beside a photograph of size 1: below the plumes of the reeds, or on a papyrus head. */
+const SEAT = { [REED]: 0.72, [PAPYRUS]: 0.88, [LOTUS]: 0 } as const;
+/** It sits on this side of the clump, so far from its middle, in tiles. */
+const IN_FRONT = 0.12;
+
+/** Where a small bird sits on a stem of a clump, by a throw from 0 to 1. */
+export const seatOn = (r: Reed, roll: number): { x: number; y: number; z: number } => ({
+  x: r.x + (roll - 0.5) * 0.5 * r.size,
+  y: r.y + IN_FRONT * r.size,
+  z: SEAT[r.name] * r.size,
+});
 
 /** What grows at a point `inside` a swamp whose water stays all year or not; null where it is open water, or only sedge. */
 function plantAt(x: number, y: number, inside: number, lasting: boolean, roll: number): Reed['name'] | null {

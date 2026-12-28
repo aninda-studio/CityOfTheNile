@@ -44,6 +44,37 @@ const SOFT_YARDS: Partial<Record<BuildingId, number>> = {
   quarry: 0.24,
 };
 
+/** The ground of a building reaches so far in from the edge of its tiles. */
+const YARD_IN = 0.04;
+
+/** What each tile is of the ground under and round buildings, written into `out`: 0 nothing, else 1 plus hundredths of a tile. */
+export function layYards(map: MapState, buildings: readonly Building[], out: Uint8Array): void {
+  out.fill(0);
+  for (const b of buildings) {
+    const value = 1 + Math.round((SOFT_YARDS[b.type] ?? 0) * 100);
+    for (let y = Math.max(0, b.y); y < Math.min(map.h, b.y + b.h); y++) {
+      for (let x = Math.max(0, b.x); x < Math.min(map.w, b.x + b.w); x++) out[y * map.w + x] = value;
+    }
+  }
+}
+
+/** The distance that is drawn round buildings, for one point: in tiles, 1 where none stands on the tiles beside. */
+export function toYard(yards: Uint8Array, w: number, h: number, x: number, y: number): number {
+  const tx = Math.floor(x);
+  const ty = Math.floor(y);
+  let least = 1;
+  for (let j = Math.max(0, ty - 1); j <= Math.min(h - 1, ty + 1); j++) {
+    for (let i = Math.max(0, tx - 1); i <= Math.min(w - 1, tx + 1); i++) {
+      const yard = yards[j * w + i] as number;
+      if (yard === 0) continue;
+      const dx = Math.max(0, i + YARD_IN - x, x - i - 1 + YARD_IN);
+      const dy = Math.max(0, j + YARD_IN - y, y - j - 1 + YARD_IN);
+      least = Math.min(least, Math.sqrt(dx * dx + dy * dy) + (yard - 1) / 100);
+    }
+  }
+  return least;
+}
+
 /** A pen that follows a path and writes, for every point near it, the distance to the path. */
 export class DistancePen implements CanvasPath {
   private x = 0;
@@ -168,7 +199,7 @@ export class Lines {
   private readonly signs: Int32Array;
   private readonly stale: Uint8Array;
   private readonly pen: DistancePen;
-  /** Extra distance of the yard each tile belongs to: 0 none, else 1 plus hundredths of a tile. */
+  /** The ground of the buildings, see `layYards`. */
   private readonly yards: Uint8Array;
 
   constructor(map: MapState) {
@@ -185,7 +216,7 @@ export class Lines {
 
   /** Looks for what has changed since the last call, and marks the blocks that have to be drawn again. */
   notice(map: MapState, buildings: readonly Building[]): void {
-    this.layYards(map, buildings);
+    layYards(map, buildings, this.yards);
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.columns; c++) {
         const k = r * this.columns + c;
@@ -241,7 +272,7 @@ export class Lines {
     if (yard) {
       pen.channel = Line.Yard;
       // Neighbouring tiles of a yard overlap, so that the ground under a building is one piece.
-      pen.stampBox(x + 0.04, y + 0.04, x + 0.96, y + 0.96, (yard - 1) / 100);
+      pen.stampBox(x + YARD_IN, y + YARD_IN, x + 1 - YARD_IN, y + 1 - YARD_IN, (yard - 1) / 100);
     }
     const feature = map.feature[i];
     if (feature === Feature.Road || crosses(map, x, y)) this.drawRoad(map, x, y);
@@ -342,16 +373,6 @@ export class Lines {
     pen.last = fades;
     pen.lineTo(bx, by);
     pen.last = 0;
-  }
-
-  private layYards(map: MapState, buildings: readonly Building[]): void {
-    this.yards.fill(0);
-    for (const b of buildings) {
-      const value = 1 + Math.round((SOFT_YARDS[b.type] ?? 0) * 100);
-      for (let y = Math.max(0, b.y); y < Math.min(map.h, b.y + b.h); y++) {
-        for (let x = Math.max(0, b.x); x < Math.min(map.w, b.x + b.w); x++) this.yards[y * map.w + x] = value;
-      }
-    }
   }
 
   /** Mixes everything that is drawn in and near a block into one number. */

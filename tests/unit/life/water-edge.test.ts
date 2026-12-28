@@ -142,25 +142,28 @@ describe('the living at the edge of the water', () => {
     },
   );
 
-  it('what lasts is less than what is there while the river falls, and as much at low water', () => {
+  it('what lasts of the river is less than what is there while it falls, and as much at low water', () => {
     const flood = inTown('flood', []).town.land;
     // Three weeks before the next flood the river has come to its lowest.
     const low = inTown('dry', []).town.land;
-    const wet = (land: typeof flood): { x: number; y: number }[] => {
+    // The pools of the swamps go by other rules: swamps.test.ts.
+    const wet = (land: typeof flood, ofRiver = true): { x: number; y: number }[] => {
       const list: { x: number; y: number }[] = [];
-      for (let y = 0; y < land.h; y += 3)
-        for (let x = 0; x < land.w; x += 3)
-          if (land.depthAt(x + 0.5, y + 0.5) > 0.05) list.push({ x: x + 0.5, y: y + 0.5 });
+      for (let y = 0; y < land.h; y += ofRiver ? 1 : 3)
+        for (let x = 0; x < land.w; x += ofRiver ? 1 : 3)
+          if (land.depthAt(x + 0.5, y + 0.5) > 0.05 && (!ofRiver || land.shore[y * land.w + x] === 0))
+            list.push({ x: x + 0.5, y: y + 0.5 });
       return list;
     };
-    for (const { x, y } of wet(flood)) expect(flood.lasting(x, y)).toBeLessThan(flood.depthAt(x, y) - 0.3);
-    const pools = wet(low);
-    expect(pools.length).toBeGreaterThan(10);
-    for (const { x, y } of pools) expect(low.lasting(x, y)).toBeGreaterThan(low.depthAt(x, y) - 0.02);
+    for (const { x, y } of wet(flood, false))
+      expect(flood.lasting(x, y)).toBeLessThan(flood.depthAt(x, y) - 0.3);
+    const river = wet(low);
+    expect(river.length).toBeGreaterThan(50);
+    for (const { x, y } of river) expect(low.lasting(x, y)).toBeGreaterThan(low.depthAt(x, y) - 0.02);
     // In April it still sinks, by some two hands until June.
     const april = inTown('m5', []).town.land;
     const sinks = wet(april).map(({ x, y }) => april.depthAt(x, y) - april.lasting(x, y));
-    expect(sinks.length).toBeGreaterThan(10);
+    expect(sinks.length).toBeGreaterThan(50);
     for (const by of sinks) {
       expect(by).toBeGreaterThan(0.02);
       expect(by).toBeLessThan(0.15);

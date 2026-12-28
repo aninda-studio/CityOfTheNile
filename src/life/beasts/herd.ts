@@ -127,7 +127,7 @@ const PLACES = 3;
 const MOST_PLACES = 24;
 const CAN_WAIT = 0.35;
 /** Ground on which fodder is laid: not in the corn, not on a road, not in a ditch. */
-const FOR_FODDER: Food = new Set([...SCRUB, G.Bare, G.Rock, G.Dike]);
+const FOR_FODDER: Food = new Set([...SCRUB, G.Bare, G.Rock, G.Dike, G.Parched]);
 /** The water's edge moves every day: only where it has come so deep over their place they look for another. */
 const OVER_THE_EDGE = 0.05;
 /** Tiles to the water; whoever has none so near drinks at home. */

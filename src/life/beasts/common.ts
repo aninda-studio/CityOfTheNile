@@ -44,8 +44,8 @@ export const GREEN: Food = new Set([G.Grass, G.Stubble, G.Marsh]);
 export const FIELDS: Food = new Set([...GREEN, G.Sown, G.Growing, G.Ripe]);
 /** The scattered scrub of the desert too, for whoever browses there. */
 export const SCRUB: Food = new Set([...GREEN, G.Sand]);
-/** Whatever is soft: there grain was strewn, or there is something to root for. */
-export const SOFT: Food = new Set([...GREEN, G.Bare, G.Sand]);
+/** Whatever is soft: there grain was strewn, or there is something to root for, as in the mud of a dry reed bed. */
+export const SOFT: Food = new Set([...GREEN, G.Bare, G.Sand, G.Parched]);
 
 /** Whether there is anything of it to eat at a point. The river may stand, or soon come, over a corner of a green tile. */
 export const grows = (town: Town, food: Food, x: number, y: number): boolean =>

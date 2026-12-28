@@ -85,6 +85,7 @@ export type What =
   | 'deep'
   /** Land of the valley over which the flood stands now, and a canal that carries water. */
   | 'basin'
+  /** Reeds and sedge on wet mud, with pools between them. */
   | 'marsh'
   | 'grass'
   /** Anything a herd can graze: grass, stubble, marsh, dry black land. */
@@ -125,7 +126,7 @@ export interface Wish {
   least?: number;
   /** All these distances as they are on foot, for `by`, round walls and water; else as the kite flies. */
   afoot?: boolean;
-  /** Only where the water will not be deeper in the next days than one can stand in, tiles. */
+  /** Only where the water is not deeper than one can stand in, nor will be in the next days, tiles. */
   soon?: number;
   /** How far it would rather go than have one person more about the place, in tiles: for the shy. */
   calm?: number;
@@ -153,6 +154,8 @@ const ASKEW = 0.9;
 const OFF_THE_BRINK = 0.2;
 /** What is lower than this throws no shade to lie in, in tiles. */
 const SHADE_LEAST = 0.35;
+/** Whoever looks for one of these wants to be in the water, or at its very edge. */
+const WATERS: ReadonlySet<What> = new Set(['bank', 'bed', 'shallows', 'deep', 'basin']);
 
 /** What a tile offers of shade. */
 const Shade = { None: 0, Tree: 1, EastOfWall: 2, NorthOfWall: 3 } as const;
@@ -350,6 +353,9 @@ export class Places {
     const { deep = 0, river = 99, brink = false, afoot = false } = wish;
     const home = by ? this.ways.near(by, x, y) : null;
     const walked = afoot && by !== undefined;
+    // The flood ends somewhere within a tile, and between the reeds there are pools: on foot one stands beside them.
+    const onFoot = by !== undefined && by !== 'swimmer' && by !== 'boat' && !WATERS.has(what);
+    const stands = soon < 99 || !onFoot ? soon : 0;
     if (walked) this.ways.around(by, x, y, reach);
     const cx = Math.floor(x);
     const cy = Math.floor(y);
@@ -375,6 +381,7 @@ export class Places {
           const spot = what === 'bank' ? this.bankIn(i, dice, brink) : this.spotIn(what, i, dice);
           if (!spot || (home && !this.ways.sameLand(home, spot.x, spot.y))) continue;
           if (deep > 0 && land.lasting(spot.x, spot.y) < deep) continue;
+          if (stands < 99 && land.depthAt(spot.x, spot.y) > stands) continue;
           if (room > 0 && this.taken(spot.x, spot.y, room)) continue;
           lowest = value;
           best = spot;
@@ -419,7 +426,12 @@ export class Places {
       case 'high':
         return (
           land.safe[i] === 1 &&
-          (g === G.Grass || g === G.Bare || g === G.Sand || g === G.Stubble || g === G.Marsh)
+          (g === G.Grass ||
+            g === G.Bare ||
+            g === G.Sand ||
+            g === G.Stubble ||
+            g === G.Marsh ||
+            g === G.Parched)
         );
       case 'shade':
         return this.shade[i] !== Shade.None && dry && g !== G.Closed;
