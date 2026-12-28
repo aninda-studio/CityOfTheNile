@@ -456,7 +456,7 @@ void main() {
     vec4 l = linesAt(w.at);
     float bank = 1. - smoothstep(.34, .40, l.z + n * .05);
     if (bank > .01) {
-      over(wide(TRODDEN, p, small.a), TRODDEN, bank, vec3(.66, .61, .55));
+      over(wide(TRODDEN, p, small.a), TRODDEN, bank, vec3(.72, .665, .60));
       over(look(GRASS, p), GRASS, bank * clamp(smoothstep(.10, .26, l.z) * .75 + (mid.a - .5) * .9, 0., 1.), vec3(1.25, 1.12, .9));
       over(look(TRODDEN, p), TRODDEN, (1. - smoothstep(.03, .10, l.z + n * .02)) * .95, vec3(.96, .92, .85));
     }
@@ -478,7 +478,8 @@ void main() {
       over(look(GRASS, p * 1.2), GRASS, foot * smoothstep(.46, .62, mid.r + (small.r - .5) * .6), vec3(.95, 1., .78));
     }
     worksLight = mix(vec3(w.light), vec3(0.), w.shade);
-    worksLight = SKYLIGHT + (1. - SKYLIGHT) * worksLight;
+    // The side away from the sun looks at sunlit ground, and that ground lights it.
+    worksLight = SKYLIGHT + (1. - SKYLIGHT) * worksLight + vec3(.125, .098, .066) * w.shade;
     hgt = w.z + hgt * .5;
   }
 
@@ -487,16 +488,22 @@ void main() {
     float edge = shore + (small.r - .5) * .10;
     float face = smoothstep(-.16, -.05, edge);
     vec2 up = normalize(form.gb + vec2(1e-5));
-    // The falling water has left little steps in the mud, one for every halt.
-    float steps = fract(edge * 9. + (mid.r - .5) * 3.);
+    // The falling water has left little steps in the mud, one for every halt; where the bank has crumbled and
+    // slid they are gone, and what fell lies below in clods.
+    vec4 crumb = texture(uCloud, p * 1.37 + .19);
+    float slid = smoothstep(.40, .60, mid.a + (crumb.r - .5) * .9);
+    float steps = fract(edge * 9. + (mid.r - .5) * 3. + (small.g - .5) * 1.3);
+    float halt = smoothstep(.0, .35, steps) * (1. - smoothstep(.75, 1., steps));
     vec3 mudTint = mix(vec3(1.22, 1.10, .96), vec3(.74, .70, .66), smoothstep(-.02, .30, edge));
     if (face > .01) {
-      over(look(MUD, p * vec2(1.3)), MUD, face, mudTint * (.86 + .26 * smoothstep(.0, .35, steps) * (1. - smoothstep(.75, 1., steps))));
+      over(look(MUD, p * vec2(1.3)), MUD, face, mudTint * (.88 + .20 * mix(halt, .55, slid)));
+      float clods = slid * smoothstep(-.10, .0, edge) * (1. - smoothstep(.12, .24, edge));
+      if (clods > .02) over(look(SOWN, p * 1.15), SOWN, clods * .9, vec3(1.02, .90, .78) * mix(1.12, .80, smoothstep(-.05, .2, edge)));
       // Farther out the river lays down pale sand.
       float bar = smoothstep(.35, 1.9, shore + (mid.r - .5) * 2.2);
       if (bar > .01) lay(look(SAND, p), SAND, bar, vec3(.62, .61, .57), .5);
       float steep = face * (1. - smoothstep(.26, .46, edge));
-      slope = mix(slope * (1. - face), up * .86, steep);
+      slope = mix(slope * (1. - face), up * .86 + (crumb.gb - .5) * mix(.5, 1.5, slid), steep);
       hgt = mix(hgt, 0., face);
     }
     // A lit lip where the bank breaks off.
