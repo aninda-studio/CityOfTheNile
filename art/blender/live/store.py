@@ -254,7 +254,7 @@ def _check(who, p, i, bones):
         raise ValueError(f'{who}: a normal is not of length one ({size.min():.2f} to {size.max():.2f})')
 
 
-ROOM = 3_000_000         # bytes for all four files
+ROOM = 4_000_000         # bytes for all four files; the same limit stands in scripts/check-weight.mjs
 MOST = {'people': 700, 'beasts': 700, 'boats': 2500, 'things': 2500}
 
 

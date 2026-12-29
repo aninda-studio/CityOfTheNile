@@ -40,7 +40,15 @@ export interface ModelEntry {
    * body, and with it whatever it bears. Missing where the two are one, and for birds, whose feet are on their place.
    */
   readonly ahead?: number;
+  /** Boats: where the crew has its places. */
+  readonly seats?: readonly SeatEntry[];
 }
+
+/**
+ * A place on a deck: what its man does there, tiles before the middle and to the right of it, the height of the deck
+ * above the water, and how far he is turned against the bow, in degrees: those who row look back over the stern.
+ */
+export type SeatEntry = readonly [role: string, ahead: number, side: number, height: number, turn: number];
 
 export interface SetEntry {
   /** Below `public/`; asked for with `?v=<mark>`, so that a new file is never taken for an old one. */

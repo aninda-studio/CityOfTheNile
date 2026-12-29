@@ -71,7 +71,7 @@ describe('the list of living bodies', () => {
       expect(set.file).toBe(`art/live/${name}.bin`);
       all += bytesOf(name).length;
     }
-    expect(all).toBeLessThanOrEqual(3 * 1024 * 1024);
+    expect(all).toBeLessThanOrEqual(4_000_000);
   });
 
   it.each(SETS)('%s: the mark is that of the file, so nobody is served an old one', (name, set) => {
@@ -230,4 +230,52 @@ describe('the coats', () => {
       for (const [m, all] of shares) expect(all, `mission ${m}`).toBeCloseTo(1, 2);
     },
   );
+});
+
+describe('the places of the crews', () => {
+  const boats = LIST.sets.boats as SetEntry;
+  const hulls = models(boats).filter(([, model]) => model.kind === 'body');
+  /** What a man can do aboard, and the act of the people with which he does it. */
+  const DOES: Readonly<Record<string, string>> = {
+    row: 'row',
+    paddle: 'paddle',
+    'paddle-left': 'paddle-left',
+    steer: 'steer',
+    helm: 'squat',
+    pole: 'pole',
+    fish: 'angle',
+    look: 'stand',
+    roof: 'haul',
+    deck: 'sit',
+    cargo: 'stand',
+  };
+
+  it('there are ten boats', () => {
+    expect(hulls.map(([name]) => name).sort()).toEqual(
+      'boat boat-m7 boat-m8 canoe crescent ship ship-m3 ship-m7 ship-m8 skiff'.split(' '),
+    );
+  });
+
+  it.each(hulls)('%s: each place lies on the deck, and the people have the act for it', (_name, model) => {
+    const acts = LIST.sets.people?.rigs.adult?.acts ?? {};
+    const [length, breadth] = model.box;
+    expect(model.seats?.length).toBeGreaterThan(2);
+    for (const [role, ahead, side, height] of model.seats ?? []) {
+      expect(Object.keys(DOES)).toContain(role);
+      expect(Object.keys(acts)).toContain(DOES[role]);
+      expect(Math.abs(ahead)).toBeLessThan(length / 2);
+      expect(Math.abs(side)).toBeLessThan(breadth / 2);
+      expect(height).toBeGreaterThan(role === 'roof' ? 0.25 : 0.02);
+      expect(height).toBeLessThan(role === 'roof' ? 0.5 : 0.25);
+    }
+  });
+
+  it.each(hulls)('%s: a rower for each oar, looking back; and somebody who steers', (_name, model) => {
+    const seats = model.seats ?? [];
+    const oars = (boats.rigs[model.rig]?.bones ?? []).filter((bone) => bone.startsWith('oar'));
+    const rowers = seats.filter(([role]) => role === 'row');
+    expect(rowers.length).toBe(oars.length);
+    for (const [, , , , turn] of rowers) expect(turn).toBe(180);
+    expect(seats.some(([role]) => role === 'steer' || role === 'helm' || role === 'pole')).toBe(true);
+  });
 });

@@ -31,7 +31,7 @@ const FULL = {
   'art/b/house-v0.webp': 18_000_000,
   'art/land/mud.webp': 1_500_000,
   'ui/paper.webp': 500_000,
-  'art/live/beasts.bin': 3_000_000,
+  'art/live/beasts.bin': 4_000_000,
   'art/voices/cow.mp3': 1_000_000,
   'assets/index.js': 1_500_000,
   'assets/scene.js': 1_000_000,
@@ -44,7 +44,7 @@ it('lets a build pass that weighs just what was decided', () => {
 
 it.each([
   ['art/b/one-more.webp', 'pictures and letters: 20.10 of 20 MB'],
-  ['art/live/people.bin', 'bodies of people, beasts and boats: 3.10 of 3 MB'],
+  ['art/live/people.bin', 'bodies of people, beasts and boats: 4.10 of 4 MB'],
   ['art/voices/goose.mp3', 'voices: 1.10 of 1 MB'],
   ['assets/more.js', 'scripts: 2.60 of 2.5 MB'],
 ])('refuses one that is heavier: %s', (path, says) => {

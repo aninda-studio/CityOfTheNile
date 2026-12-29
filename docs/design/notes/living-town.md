@@ -122,13 +122,15 @@ shape of the list is `src/art/live-types.ts`, which is the contract; in short (c
   "points": [byte, count], "indices": [byte, count], "poses": [byte, texels],
   "colours": ["#2b2019", …],           for the parts from the fourth on; parts 0 to 3 take the figure's own four colours
   "rigs":   { "ox": { "bones": ["root", "chest", …], "acts": { "walk": [at, 12, 0.55, 0, 0], "graze": [at, 6, 0, 2400, 0], … } }, … },
-  "models": { "ox": { "rig": "ox", "kind": "body", "near": [first point, points, first index, indices], "far": […], "box": [length, breadth, height] }, … }
+  "models": { "ox": { "rig": "ox", "kind": "body", "near": [first point, points, first index, indices], "far": […], "box": [length, breadth, height], "ahead": 0.02, "seats": [["steer", x, y, z, turn], …] }, … }
 }, "people": …, "boats": …, "things": … } }
 ```
 
 An act is `[first texel, moments, ground covered by one cycle in tiles, or 0, milliseconds of a cycle, or 0, 1 if done once and then held]`. Bodies of the same build share a skeleton (`man`, `worker`, `official` … on `adult`);
 a load or tool names the skeleton of its bearer, so a child's basket is a model of its own. Horns and a ram's curls are loads too: one cow, one goat and one sheep are enough for all breeds. What lies on the ground (a bundle of
 fodder) stands in the set `things`, on a skeleton of one bone, and has coats like a beast.
+`ahead`: how far the middle of a beast lies before the point between its feet; it is put on its place by that middle. `seats` (boats): where the crew sits or stands and what each does there: its role, its place on the deck,
+measured as the points are, and how far it is turned against the bow, in degrees. A mast with its sail, or laid down, is a load on the skeleton `rigging`, which every ship can bear.
 
 - **A point** is 16 bytes, little end first: x, y, z as signed 16-bit shares of `reach` and, as a fourth, how far the wind moves it (0 nothing, 32767 a loose hem, a mane, the edge of a sail); the normal as three signed bytes and the
   shade that lies in the folds (0 dark to 127 open) as a fourth; then four bytes: first bone, second bone, weight of the first (0 to 255), part.
@@ -140,7 +142,7 @@ fodder) stands in the set `things`, on a skeleton of one bone, and has coats lik
   their turnings, so that a straight blend between them is right. After the last frame comes the first again.
 - **What is carried or worked with** is a model of kind `load` or `tool` in the same set: its points hang on a bone of the bearer in the resting body, so it is
   drawn with the bearer's own place, act and moment.
-- `near` has at most 700 triangles for a person or beast, 2,500 for a boat; `far` about 180. Small birds and creatures need far fewer: what cannot be seen is not modelled. All four files together: at most 3 MB.
+- `near` has at most 700 triangles for a person or beast, 2,500 for a boat; `far` about 180. Small birds and creatures need far fewer: what cannot be seen is not modelled. All four files together: at most 4 MB. (29 December 2026: at most 3 MB until the people of all ranks and the boats were in. 136 beasts weigh 2.1 MB, 43 people with their 77 loads and tools and 169 movements 1.2 MB, ten boats with their rigging 0.4 MB; in the Android package, where they are packed, 1.7 MB in all.)
 - **Parts** 0 to 3 take the figure's own four colours (people: skin, hair, cloth, trim; beasts: coat, second colour, horn or beak, and one that each body uses in its own way); from 4 on they stand in the list as `"colours"`.
   Coats that differ from beast to beast (pied cattle, goats, dogs) are part 0 throughout: the graphics chip lays patches of the second colour over it, by the figure's `pied` and `seed`. Marks that every one of a kind has (the ibis's black head, the plover's bib) are parts.
 

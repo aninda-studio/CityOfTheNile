@@ -15,7 +15,7 @@ const build = resolve(process.argv[2] ?? join(root, 'dist'));
 /** What is weighed, which files those are, and what they may weigh together, in millions of bytes. */
 const PARTS = [
   { name: 'pictures and letters', files: /^(ui|icons|art\/(?!live\/|voices\/))/, most: 20 },
-  { name: 'bodies of people, beasts and boats', files: /^art\/live\//, most: 3 },
+  { name: 'bodies of people, beasts and boats', files: /^art\/live\//, most: 4 },
   { name: 'voices', files: /^art\/voices\//, most: 1 },
   { name: 'scripts', files: /^assets\/.*\.js$/, most: 2.5 },
 ];
