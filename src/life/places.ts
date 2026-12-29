@@ -499,6 +499,7 @@ export class Places {
    * when there is none. When the river stands over the whole of the way, she lies at its top.
    */
   landing(of: number, over: boolean): LandingPlace | null {
+    const { land } = this;
     const landing = this.landings.find(
       (l) => l.of === of && l.over === over && !l.stair && (over || !l.common),
     );
@@ -508,7 +509,9 @@ export class Places {
     const up = way[way.length - 1].x > top.x ? 1 : -1;
     const line = this.toTheBrink(way, 0, 0);
     const bow = line[line.length - 1];
-    const down = shortened(line, BEFORE_THE_BRINK);
+    // Where one gets on and off there must be dry ground for as long as that takes.
+    const dry = this.toTheBrink(way, 0, 0, (x, y) => land.soonAt(x, y));
+    const down = shortened(dry, BEFORE_THE_BRINK);
     const foot = down[down.length - 1];
     const from = down.length > 1 ? down[down.length - 2] : top;
     const to = down.length > 1 ? bow : next;
@@ -553,9 +556,13 @@ export class Places {
   }
 
   /** A way down as far as the brink of the water, so far to the right of its middle, and at its foot so far beside it. */
-  private toTheBrink(way: readonly WayPoint[], right: number, beside: number): Point[] {
-    const { land } = this;
-    const wet = way.findIndex((p) => land.depthAt(p.x, p.y) > 0);
+  private toTheBrink(
+    way: readonly WayPoint[],
+    right: number,
+    beside: number,
+    deep = (x: number, y: number): number => this.land.depthAt(x, y),
+  ): Point[] {
+    const wet = way.findIndex((p) => deep(p.x, p.y) > 0);
     const brink = wet < 0 ? way.length : wet;
     const out: Point[] = [];
     for (let k = 0; k < way.length; k++) {
@@ -567,12 +574,12 @@ export class Places {
       const off = right + (beside - right) * fan;
       let next = { x: x - ((after.y - before.y) / long) * off, y: y + ((after.x - before.x) / long) * off };
       const last = out[k - 1];
-      if (last && land.depthAt(next.x, next.y) > 0) {
+      if (last && deep(next.x, next.y) > 0) {
         // The brink lies between the two. Whoever fills a jar there squats right before it, and not in the water.
         let dry = last;
         for (let n = 0; n < 5; n++) {
           const mid = { x: (dry.x + next.x) / 2, y: (dry.y + next.y) / 2 };
-          if (land.depthAt(mid.x, mid.y) > 0) next = mid;
+          if (deep(mid.x, mid.y) > 0) next = mid;
           else dry = mid;
         }
         out.push(dry);

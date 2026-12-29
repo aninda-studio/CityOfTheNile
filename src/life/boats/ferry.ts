@@ -12,7 +12,7 @@ import { K } from '../../core/constants';
 import type { Building } from '../../core/types';
 import { lies } from '../afloat';
 import type { Being } from '../being';
-import { A_DAY } from '../clock';
+import { A_DAY, WALKING_PACE } from '../clock';
 import { Company, type CompanyKind } from '../company';
 import { hullOf, smallBoat } from '../kinds/boats';
 import type { LandingPlace } from '../places';
@@ -84,6 +84,10 @@ const AT_HOME = 0.7;
 /** A way winds: it is so much longer than the straight line. And while the flood is up nobody goes farther than that, in tiles. */
 const WINDS = 1.25;
 const IN_FLOOD = 6;
+/** Whoever has to stay at a landing and stands so near to the top of its way, in tiles, looks for a better place. */
+const CAMPS = 0.5;
+/** An errand on the other bank takes as long as a walk of so many tiles. */
+const THERE_AND_BACK = 10;
 /** What they gather on the other bank: at so many places, for so many seconds, so near the landing, and until that hour. */
 const GATHERS = { places: [2, 5], seconds: [9, 18], reach: 7, till: 16.5 } as const;
 
@@ -148,6 +152,11 @@ class Ferry extends Company {
 
   private vessel(boat: Being): Vessel {
     return trafficOf(this.town).join(boat);
+  }
+
+  /** Whoever has got on board is over on the same evening: until then the hours go by as slowly as on a walk. */
+  override haste(): number {
+    return this.laden || this.phase !== 'lies' ? WALKING_PACE : 1;
   }
 
   // ---------------------------------------------------------------- how they come
@@ -321,7 +330,9 @@ class Ferry extends Company {
   private riverIsFree(boat: Being): boolean {
     const [a, b] = [this.banks[0]?.berth.y ?? boat.y, this.banks[1]?.berth.y ?? boat.y];
     const takes = TAKES + FARTHER * Math.abs(a - b);
-    return trafficOf(this.town).isClear(this.vessel(boat), Math.min(a, b) - 1, Math.max(a, b) + 1, takes);
+    const traffic = trafficOf(this.town);
+    const side = traffic.fair.beside(boat.x, boat.y, traffic.level) < 0 ? -1 : 1;
+    return traffic.isClear(this.vessel(boat), Math.min(a, b) - 1, Math.max(a, b) + 1, takes, side);
   }
 
   /** Somebody is no longer waited for. */
@@ -486,7 +497,9 @@ class Ferry extends Company {
     if (!(me.skips > 0 && scatter(me.seed, 85) < 0.5)) yield stay('sit', me.dice.between(...BUSY), 'home');
     const side = this.sideOf(me);
     const { x, y } = this.banks[side]?.landing.top ?? me;
-    const may = (): boolean => this.takes(side) && this.inTime(me, me.distanceTo(x, y));
+    // Whoever only gathers over there wants to be back before the river rises.
+    const far = Math.max(me.distanceTo(x, y), this.livesOn(me) === side ? THERE_AND_BACK : 0);
+    const may = (): boolean => this.takes(side) && this.inTime(me, far);
     if (!may()) {
       yield waitFor(may, 60, 'sit', 'home');
       return;
@@ -498,7 +511,7 @@ class Ferry extends Company {
   /** Whether somebody who sets out now has gone so many tiles before the river comes up over the land. */
   private inTime(me: Being, far: number): boolean {
     const { day } = this.town;
-    if (day >= K.riseStart && day < K.fallEnd) return far < IN_FLOOD;
+    if (day >= K.riseStart && day < K.fallEnd) return day >= K.riseEnd || far < IN_FLOOD;
     const rises = K.riseStart + (day < K.riseStart ? 0 : K.daysPerYear);
     return day + (far * WINDS) / me.pace / A_DAY < rises;
   }
@@ -615,21 +628,41 @@ class Ferry extends Company {
     return spot && { ...spot, face: Math.atan2(top.y - spot.y, top.x - spot.x), act: '', inside: false };
   }
 
-  /** To a home on this bank, or on beyond the edge of the map. Whoever does not live there waits for the morning. */
+  /**
+   * To a home on this bank, or on beyond the edge of the map. Whoever does not live there waits for the ferry; and
+   * nobody sets out whose way will be under water before it is done.
+   */
   private *goesHome(me: Being): Row {
     const { town } = this;
     const side = this.sideOf(me);
     const home = this.homeOn(me, side);
     const door = home && town.places.door(home);
-    if (home && door && town.reaches(me, door.outX, door.outY)) {
-      if (yield goInto(home, 'home')) return;
-    } else if (home || (this.building && this.livesOn(me) !== side)) {
-      yield waitFor(() => !home && this.takes(side), home ? 20 : 60, 'squat', 'camp');
-      return;
+    if (home) {
+      const open = door && town.reaches(me, door.outX, door.outY);
+      if (open && this.inTime(me, me.distanceTo(door.outX, door.outY)) && (yield goInto(home, 'home')))
+        return;
+    } else if (!this.building || this.livesOn(me) === side) {
+      const edge = town.edgeFrom('person', me.x, me.y);
+      if (edge && this.inTime(me, me.distanceTo(edge.x, edge.y)) && (yield go(edge, 'away', { near: 0.3 }))) {
+        hide(me);
+        return;
+      }
     }
-    const edge = town.edgeFrom('person', me.x, me.y);
-    if (edge && (yield go(edge, 'away', { near: 0.3 }))) hide(me);
-    else yield stay('squat', 20, 'rest');
+    yield* this.camps(me, side);
+  }
+
+  /** Under the mat shade of the ferry or beside the landing, out of the others' way, until the water or the night is over. */
+  private *camps(me: Being, side: Side): Row {
+    const { clock, building } = this;
+    const top = this.banks[side]?.landing.top;
+    if (building && top && me.distanceTo(top.x, top.y) < CAMPS) {
+      const place = this.waitingPlace(me, side, building);
+      if (place) yield go(place, 'camp', place.inside ? { into: building } : {});
+    }
+    const night = clock.between(NIGHT, MORNING);
+    const over = (): boolean =>
+      clock.between(NIGHT, MORNING) !== night || (this.isStranger(me) && this.takes(side));
+    yield waitFor(over, 40, night ? 'sleep' : 'squat', 'camp');
   }
 
   /** The home on one of the banks to which somebody goes: always the same one, as long as it stands. */

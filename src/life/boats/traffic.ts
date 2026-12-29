@@ -139,6 +139,8 @@ const SLACKENS = 0.85;
 const DOUBTS = 1;
 /** Tiles between a boat that crosses and one that comes along; and the least pace at which that one is reckoned. */
 const CLEAR = 0.4;
+/** After so much of the time that it takes to go over the river she has left the side from which she set out. */
+const LEAVES_IT = 0.65;
 /** Whoever lies at the bank is not pushed out into the river while somebody comes past who is nearer than that, in tiles. */
 const PASSES = 5;
 const MOVED = 0.02;
@@ -329,6 +331,11 @@ export class Traffic {
     boat.x = x;
     boat.y = y;
     boat.heading = this.fair.at(y, this.level, REACH).down + (bound > 0 ? Math.PI : 0);
+    // Whatever way she had on, she had it on another course.
+    boat.through = 0;
+    boat.turning = 0;
+    boat.driftX = 0;
+    boat.driftY = 0;
   }
 
   /**
@@ -519,16 +526,24 @@ export class Traffic {
 
   /**
    * Whether nobody who goes up or down the river, or over it, comes between two rows in the next seconds: then one can
-   * cross there.
+   * cross there. `side`: she goes all the way over, from the west bank (-1) or the east bank (1); then whoever keeps to
+   * that side may come as soon as she has left it, and on the other side whoever is there now may have passed by then.
    */
-  isClear(v: Vessel, from: number, to: number, seconds: number): boolean {
+  isClear(v: Vessel, from: number, to: number, seconds: number, side: Bound = 0): boolean {
     return this.vessels.every((o) => {
       if (o === v || o.away || !this.knows(o)) return true;
       const { y, speed, length } = o.boat;
+      const { bound } = o;
       const room = length / 2 + CLEAR;
-      if (o.bound === 0) return !o.crosses || y > to + room || y < from - room;
-      const then = y + o.bound * Math.max(speed, SLOWEST) * seconds;
-      return Math.min(y, then) > to + room || Math.max(y, then) < from - room;
+      if (bound === 0) return !o.crosses || y > to + room || y < from - room;
+      const pace = Math.max(speed, SLOWEST);
+      const comes = ((bound > 0 ? from - y : y - to) - room) / pace;
+      const goes = ((bound > 0 ? to - y : y - from) + room) / pace;
+      // Up the river they keep to the west.
+      const near = side === -bound;
+      const enters = side === 0 || near ? 0 : seconds * (1 - LEAVES_IT);
+      const leaves = side !== 0 && near ? seconds * LEAVES_IT : seconds;
+      return comes > leaves || goes < enters;
     });
   }
 }

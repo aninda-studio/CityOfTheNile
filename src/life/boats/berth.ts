@@ -122,7 +122,7 @@ export function moors(helm: Helm, x: number, y: number, heading: number): Helm {
   return helm;
 }
 
-/** Ground beside which a boat may be tied up for a night: nobody's house, no canal, no reeds. */
+/** Ground beside which a boat may be tied up for a night, a dike or a path too: nobody's house, no canal, no reeds. */
 const MOORS: ReadonlySet<number> = new Set([
   G.Grass,
   G.Bare,
@@ -133,6 +133,8 @@ const MOORS: ReadonlySet<number> = new Set([
   G.Shelf,
   G.Parched,
   G.Trees,
+  G.Dike,
+  G.Road,
 ]);
 
 /** The water's edge at a row, on the west bank (-1) or the east bank (1); null where no boat can be tied up. */

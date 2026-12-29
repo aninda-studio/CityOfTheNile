@@ -33,8 +33,9 @@ const [OPENS, CLOSES] = [25, 285];
 /** Hours of the day in which paddlers go up the river, and in which somebody sets out down it: large boats, small ones. */
 const PADDLES = [6, 17.5] as const;
 const DOWN = { large: [6, 15], small: [5.5, 12.5] } as const;
-/** Between these a boat may be seen on her way when the town is opened, and between those her crew sleeps. */
-const BY_DAY = [5.5, 19] as const;
+/** Between these a boat may be on her way down when the town is opened: later she would not be off the map by night. */
+const BY_DAY = [5.5, 15] as const;
+/** Between these the crew sleeps. */
 const [NIGHT, MORNING] = [20, 5];
 /** The wind over the river by day, as a share of that which the weather gives: it is weaker in the valley of the south. */
 const OVER_WATER = { north: 0.95, south: 0.65 } as const;
@@ -46,6 +47,8 @@ const WAVE = 0.22;
 const GAINS = { on: 0.05, out: 0.07 };
 /** Nobody sets out when the wind, or the day of the paddlers, is over in so many hours. */
 const LASTS = 2.5;
+/** So many hours before that whoever is on the way looks for a place for the night. */
+const EARLY = 1;
 /** Seconds in which a sail comes down, and goes up: as in art/blender/live/boats.py, for the slowest of them. */
 const LOWERS = 7.9;
 const HOISTS = 16.8;
@@ -96,6 +99,12 @@ type Rig = 'set' | 'lower' | 'moored' | 'hoist' | 'laid';
 /** What one of the crew has to do. */
 type Task = 'steers' | 'drives' | 'hauls' | 'looks' | 'rests' | 'sleeps';
 
+/** Where somebody ties up for a night: a row of the west bank (-1) or of the east bank (1). */
+interface Spot {
+  readonly side: -1 | 1;
+  readonly row: number;
+}
+
 /** A place at the bank. */
 interface Place {
   readonly berth: Berth;
@@ -111,9 +120,9 @@ class Voyage extends Company {
   private next: 1 | -1 = 1;
   private rig: Rig = 'laid';
   private rigAt = 0;
-  /** The place for which she makes or where she lies, and its row at the west bank; null: at her dock. */
+  /** The place for which she makes or where she lies, and on which bank and row it is; null: at her dock. */
   private place: Place | null = null;
-  private row: number | null = null;
+  private spot: Spot | null = null;
   /** She has been at her dock on this voyage. */
   private called = false;
   /** Until then she stays where she is. */
@@ -190,7 +199,7 @@ class Voyage extends Company {
     const { boat } = v;
     this.changes(boat, 1);
     if (this.building) {
-      this.row = null;
+      this.spot = null;
       this.place = this.placeAt(boat, null);
       this.called = true;
     } else {
@@ -239,7 +248,7 @@ class Voyage extends Company {
     const { town, clock } = this;
     const { sails } = hullOf(boat.kind);
     const [from, to] = sails === 0 ? PADDLES : this.breeze;
-    if (out ? !clock.between(from, to - LASTS) : !clock.between(MORNING, to)) return false;
+    if (out ? !clock.between(from, to - LASTS) : !clock.between(MORNING, to - EARLY)) return false;
     if (sails === 0) return true;
     if (town.weather.dust > 0) return false;
     const { fair, level } = trafficOf(town);
@@ -273,7 +282,7 @@ class Voyage extends Company {
       if (this.setsOut(boat)) this.sets(v, this.next > 0 ? -BEYOND : town.land.h + BEYOND, this.next);
     } else if (phase === 'up') this.looksAhead(boat);
     else if (phase === 'to' || phase === 'in' || phase === 'lies') {
-      this.place = this.placeAt(boat, this.row) ?? this.place;
+      this.place = this.placeAt(boat, this.spot) ?? this.place;
       if (phase === 'lies' && this.castsOff(v)) this.phase = 'off';
     }
   }
@@ -300,7 +309,7 @@ class Voyage extends Company {
   /** On her way up: whether her dock is near, or it is time to look for a place at the bank. */
   private looksAhead(boat: Being): void {
     const { town } = this;
-    if (this.building && !this.called && this.row === null) {
+    if (this.building && !this.called && !this.spot) {
       const dock = this.placeAt(boat, null);
       const far = dock ? dock.off.y - boat.y : -1;
       if (far > 0.5 && far < SOONEST + stopsIn(boat.speed) + SEEKS) {
@@ -308,31 +317,34 @@ class Voyage extends Company {
         return;
       }
     }
-    if (this.place && this.row !== null) {
-      this.place = this.isFree(boat, this.place.berth) ? this.placeAt(boat, this.row) : null;
+    if (this.place && this.spot) {
+      this.place = this.isFree(boat, this.place.berth) ? this.placeAt(boat, this.spot) : null;
       if (this.place) return;
     }
     this.place = null;
     if (!this.goesUp(boat, false) && boat.y > 0 && boat.y < town.land.h) this.seeks(boat);
   }
 
-  /** The next free place at the west bank before her bow, where the others get past her. */
+  /**
+   * The next free place before her bow where the others get past her. At the west bank, along which she comes; where a
+   * town leaves nothing free there she goes over to the other one.
+   */
   private seeks(boat: Being): void {
-    const { town } = this;
-    const { fair } = trafficOf(town);
+    const { places } = this.town;
     const { length } = boat;
     const first = boat.y + length / 2 + SOONEST + stopsIn(boat.speed);
-    for (let row = first; row <= first + SEEKS; row += 0.5) {
-      const bow = brinkAt(town.land, fair, -1, row);
-      if (!bow || town.places.landsBetween(-1, row - length - ROOM.people, row + ROOM.people, ROOM.landing))
-        continue;
-      const place = this.placeAt(boat, row);
-      if (!place || !this.isFree(boat, place.berth) || this.leaves(boat, place.berth) < PASSES) continue;
-      this.row = row;
-      this.place = place;
-      return;
+    for (const side of [-1, 1] as const) {
+      for (let row = first; row <= first + SEEKS; row += 0.5) {
+        if (places.landsBetween(side, row - length - ROOM.people, row + ROOM.people, ROOM.landing)) continue;
+        const spot = { side, row };
+        const place = this.placeAt(boat, spot);
+        if (!place || !this.isFree(boat, place.berth) || this.leaves(boat, place) < PASSES) continue;
+        this.spot = spot;
+        this.place = place;
+        return;
+      }
     }
-    this.row = null;
+    this.spot = null;
     this.place = null;
   }
 
@@ -344,24 +356,25 @@ class Voyage extends Company {
     });
   }
 
-  /** Tiles of the channel that are free beside her when she lies at a place of the west bank. */
-  private leaves(boat: Being, { x, y, heading }: Berth): number {
+  /** Tiles of the channel that are free beside her when she lies at a place. */
+  private leaves(boat: Being, { berth: { x, y, heading }, side }: Place): number {
     const { fair, level } = trafficOf(this.town);
     const [c, s] = [Math.cos(heading) * boat.length, Math.sin(heading) * boat.length];
     let least = Number.POSITIVE_INFINITY;
     for (const at of [-0.5, -0.25, 0]) {
       const reach = fair.at(y + s * at, level);
       const aside = (x + c * at - reach.middle) / reach.wide;
-      least = Math.min(least, reach.east - aside - (at < -0.4 ? 0.1 : boat.breadth / 2));
+      const free = side < 0 ? reach.east - aside : reach.west + aside;
+      least = Math.min(least, free - (at < -0.4 ? 0.1 : boat.breadth / 2));
     }
     return least;
   }
 
-  /** Her berth at a row of the west bank, or at her dock. */
-  private placeAt(boat: Being, row: number | null): Place | null {
+  /** Her berth at a row of one of the banks, or at her dock. */
+  private placeAt(boat: Being, spot: Spot | null): Place | null {
     const { town, site } = this;
     const { fair, level } = trafficOf(town);
-    const bow = row === null ? town.places.landing(site, false)?.bow : brinkAt(town.land, fair, -1, row);
+    const bow = spot ? brinkAt(town.land, fair, spot.side, spot.row) : town.places.landing(site, false)?.bow;
     if (!bow) return null;
     const berth = berthAt(town.land, fair, boat, bow);
     const side = fair.beside(bow.x, bow.y, level) < 0 ? -1 : 1;
@@ -377,7 +390,7 @@ class Voyage extends Company {
     v.away = false;
     this.phase = bound > 0 ? 'up' : 'down';
     this.place = null;
-    this.row = null;
+    this.spot = null;
     this.called = false;
     this.rowsTill = 0;
   }
@@ -439,7 +452,7 @@ class Voyage extends Company {
         // Too late: she goes on, and looks for another one.
         this.called = true;
         this.place = null;
-        this.row = null;
+        this.spot = null;
       } else {
         const over = place.side > 0;
         const waits = over && !traffic.isClear(v, place.off.y - CROSSES - 0.5, place.off.y + STEERS, 25);
@@ -524,7 +537,7 @@ class Voyage extends Company {
       moors(helm, x, y, heading);
       if (this.phase === 'in' && lies(boat, helm)) {
         this.phase = 'lies';
-        this.until = town.seconds + (this.row === null ? this.dice.between(...AT_THE_DOCK) : AT_THE_BANK);
+        this.until = town.seconds + (this.spot ? AT_THE_BANK : this.dice.between(...AT_THE_DOCK));
       }
       return;
     }
@@ -539,7 +552,7 @@ class Voyage extends Company {
     this.phase = 'up';
     this.called = true;
     this.place = null;
-    this.row = null;
+    this.spot = null;
     v.bound = 1;
     v.lane = fair.beside(boat.x, boat.y, level);
   }

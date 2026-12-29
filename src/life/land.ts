@@ -63,6 +63,8 @@ const GREEN = 18;
 /** A swamp that has less of its water left than this has no pool any more. */
 const PARCHED = 0.3;
 const FAR = 60;
+/** Whoever steps ashore looks at how the river will stand in so many days, which are seconds to him. */
+const COMES = 6;
 /** Seconds between two looks at water and crops, which change day by day; what is built is seen at once. */
 const LOOK_EVERY = 0.45;
 /** In so many looks at the map the tiles are worked out anew when only water and crops have changed. */
@@ -138,6 +140,8 @@ export class Land {
   /** Where the painted water ends, and the level that the picture shows at this moment: it follows that of the day. */
   private edge: WaterEdge | null = null;
   private shown = 0;
+  /** By how much it rises within the next few seconds, in cubits. */
+  private rises = 0;
 
   /** How high the river stands in the picture at this moment, in cubits. */
   get cubits(): number {
@@ -163,6 +167,7 @@ export class Land {
     const other = this.map !== map;
     const river = shownLevel(s.flood.level, dayOfYear(s.day));
     this.shown = other ? river : this.shown + (river - this.shown) * Math.min(1, seconds * 3);
+    this.rises = Math.max(0, levelOn(s, dayOfYear(s.day) + COMES) - this.shown);
     const built = other || seen.rev !== map.rev;
     const atOnce = built || seen.shut !== this.shut;
     const days = Math.abs(s.day - seen.day);
@@ -323,6 +328,14 @@ export class Land {
     // A dike stands out of the water with its crown, and that is where one walks on it.
     if (here < 0 || this.ground[here] === G.Dike) return 0;
     return this.riverAt(x, y, here) + this.poolAt(x, y, here, this.left);
+  }
+
+  /** The same in a few seconds: in the first weeks of the flood the river comes up as fast as somebody gets off a boat. */
+  soonAt(x: number, y: number): number {
+    const now = this.depthAt(x, y);
+    const here = this.tile(x, y);
+    if (this.rises === 0 || !this.edge || here < 0 || this.ground[here] === G.Dike) return now;
+    return Math.max(now, this.edge.depth(x, y, this.shown + this.rises));
   }
 
   /** What stands there of the river, its flood and the canals. */
