@@ -149,8 +149,10 @@ export interface Helm {
   y: number;
   /** How fast she is driven through the water, tiles a second; 0: she drifts. */
   through: number;
-  /** What is seen of her: `row`, `paddle`, or `stand` with the oars shipped, also under sail. */
+  /** What is seen of her: `row`, or `stand` with the oars shipped, also under sail; and what is done with her sail. */
   act: string;
+  /** Her crew works oars, paddles or poles: only then can they help to stop her. */
+  driven: boolean;
   /** How the water runs where she is, tiles a second. */
   streamX: number;
   streamY: number;

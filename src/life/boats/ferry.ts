@@ -28,7 +28,7 @@ import {
 import { line, placeOf } from '../telling';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
-import { type Berth, berthAt, offBerth } from './berth';
+import { type Berth, berthAt, moors, offBerth } from './berth';
 import { onTheBank, putAboard, seatsOf, stemOf, strokeOf } from './crew';
 import { against, reachOf, trafficOf, type Vessel } from './traffic';
 
@@ -305,7 +305,8 @@ class Ferry extends Company {
       v.needs = reachOf(boat);
       if (this.phase === 'comes' && to && boat.y < to.off.y) this.phase = 'in';
       else {
-        traffic.keepsOn(v, boat.pace, this.stroke(boat), dt);
+        traffic.keepsOn(v, boat.pace, true, dt);
+        helm.act = helm.driven ? this.stroke(boat) : 'stand';
         return helm;
       }
     }
@@ -336,6 +337,7 @@ class Ferry extends Company {
         helm.berth = null;
         helm.through = against(boat, Math.hypot(helm.streamX, helm.streamY));
         helm.act = this.stroke(boat);
+        helm.driven = true;
         return helm;
       }
     }
@@ -602,18 +604,6 @@ const driversOf = (boat: Being) =>
 function hide(me: Being): void {
   me.hidden = true;
   me.claimX = -9;
-}
-
-/** Poles bring her to a point and hold her there, turned so. */
-function moors(helm: Helm, x: number, y: number, heading: number): Helm {
-  helm.x = x;
-  helm.y = y;
-  helm.berth = heading;
-  helm.through = 0;
-  helm.act = 'stand';
-  helm.streamX = 0;
-  helm.streamY = 0;
-  return helm;
 }
 
 export const FERRIES: CompanyKind = {

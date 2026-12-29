@@ -233,7 +233,7 @@ def aboard(name, act, colours, carried=(), roles=None, ppt=150, headings=(0, 90,
     """A boat on the water with its crew in their places: one column for each heading, one row for each moment of the act."""
     group, m, have, s = find(name)
     folk = pieces()['people']
-    rows = have.get(act, have['stand'])['moves'].astype(float)     # a boat that is paddled has no oars of its own
+    mine = have.get(act, have['stand'])                            # a boat that is paddled has no oars of its own
     things = [s['models'][c] for c in carried]
     long = wide or max(m['box'][:2]) * 1.12
     tall = max([m['box'][2]] + [c['box'][2] for c in things])
@@ -243,9 +243,9 @@ def aboard(name, act, colours, carried=(), roles=None, ppt=150, headings=(0, 90,
         for k, h in enumerate(headings):
             c = Canvas(W, H, ppt, water=True)
             at = (long / 2, H / ppt - long * 0.49)
-            moves = pose.blend(rows, t, 0)
-            for body in (m, *things):
-                put(c, body[level] or body['near'], moves if body['rig'] == m['rig'] else s['acts'][body['rig'] + ':stand']['moves'][0].astype(float), colours, at, h)
+            for body in (m, *things):                              # a sail has bones of its own, and acts of the same names
+                a = mine if body is m else s['acts'].get(f'{body["rig"]}:{act}') or s['acts'][body['rig'] + ':stand']
+                put(c, body[level] or body['near'], pose.blend(a['moves'].astype(float), t, a['once']), colours, at, h)
             a = math.radians(h)
             for n, (role, x, y, z, turn) in enumerate(m['seats']):
                 if role not in CREW or roles is not None and role not in roles:

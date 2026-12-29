@@ -23,6 +23,8 @@ export interface Vessel {
   bound: Bound;
   /** She is on her way over to the other bank: nobody goes round her, all wait. */
   crosses: boolean;
+  /** She is beyond the edge of the map, and in nobody's way. */
+  away: boolean;
   /** Tiles to each side of her middle line that she needs: up to the blades of her oars, if she has any out. */
   needs: number;
   /** Tiles to the east of the middle of the river on which she keeps, across the stream. */
@@ -92,12 +94,22 @@ export class Traffic {
     if (known) return known;
     this.vessels.splice(0, this.vessels.length, ...this.vessels.filter((v) => this.knows(v)));
     const { x, y, heading } = boat;
-    const helm: Helm = { x, y, through: 0, act: 'stand', streamX: 0, streamY: 0, berth: heading };
+    const helm: Helm = {
+      x,
+      y,
+      through: 0,
+      act: 'stand',
+      driven: false,
+      streamX: 0,
+      streamY: 0,
+      berth: heading,
+    };
     const vessel: Vessel = {
       boat,
       helm,
       bound: 0,
       crosses: false,
+      away: false,
       needs: boat.breadth / 2,
       lane: 0,
       most: Number.POSITIVE_INFINITY,
@@ -124,10 +136,10 @@ export class Traffic {
   }
 
   /**
-   * On up or down the river. `through`: how fast she would be driven through the water, `act`: what is seen of her
-   * then. Whoever comes down with oars or paddles takes them in beside another, and the stream bears her past.
+   * On up or down the river. `through`: how fast she would go through the water, `byHand`: with oars or paddles.
+   * Whoever comes down by hand takes them in beside another, and the stream bears her past.
    */
-  keepsOn(v: Vessel, through: number, act: string, dt: number): void {
+  keepsOn(v: Vessel, through: number, byHand: boolean, dt: number): void {
     const { boat, helm, bound } = v;
     const { fair, level, town } = this;
     if (town.seconds - v.looked >= LOOKS || v.looked < 0) this.looksRound(v);
@@ -140,10 +152,9 @@ export class Traffic {
     helm.berth = null;
     this.carries(v);
     const stream = Math.hypot(helm.streamX, helm.streamY);
-    const byHand = act !== 'stand';
     const rests = byHand && bound < 0 && v.close;
     helm.through = rests ? 0 : Math.max(0, Math.min(through, v.most + bound * stream));
-    helm.act = byHand && helm.through > 0.02 ? act : 'stand';
+    helm.driven = byHand && helm.through > 0.02;
   }
 
   /** Puts a boat into her lane at a row, for the opening of a town and for whoever comes in over its edge. */
@@ -176,7 +187,7 @@ export class Traffic {
     out.lo = -west + half + SPARE;
     out.hi = east - half - SPARE;
     for (const o of vessels) {
-      if (o === but || o.bound !== 0 || o.crosses || !this.knows(o)) continue;
+      if (o === but || o.bound !== 0 || o.crosses || o.away || !this.knows(o)) continue;
       const { boat } = o;
       if (Math.abs(boat.y - y) > (boat.length + length) / 2 + LANE * 2 * (1 / ROUND)) continue;
       const [c, s] = [Math.cos(boat.heading) * boat.length, Math.sin(boat.heading) * boat.length];
@@ -212,7 +223,7 @@ export class Traffic {
     const mine = this.fair.beside(boat.x, boat.y, this.level);
     if (v.waits && !this.comes(v.waits, v)) v.waits = null;
     for (const o of this.vessels) {
-      if (o === v || !this.knows(o)) continue;
+      if (o === v || o.away || !this.knows(o)) continue;
       const far = bound * (o.boat.y - boat.y);
       const both = (boat.length + o.boat.length) / 2;
       const gap = far - both;
@@ -232,7 +243,7 @@ export class Traffic {
 
   /** Whether one that comes down the river has not yet passed another. */
   private comes(o: Vessel, v: Vessel): boolean {
-    if (o.bound >= 0 || !this.knows(o)) return false;
+    if (o.bound >= 0 || o.away || !this.knows(o)) return false;
     return o.boat.y > v.boat.y - (o.boat.length + v.boat.length) / 2 - SPARE;
   }
 
@@ -257,7 +268,7 @@ export class Traffic {
    */
   isClear(v: Vessel, from: number, to: number, seconds: number): boolean {
     return this.vessels.every((o) => {
-      if (o === v || !this.knows(o)) return true;
+      if (o === v || o.away || !this.knows(o)) return true;
       const { y, speed, length } = o.boat;
       const room = length / 2 + CLEAR;
       if (o.bound === 0) return !o.crosses || y > to + room || y < from - room;

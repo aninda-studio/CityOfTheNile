@@ -93,7 +93,7 @@ function runs(me: Being, helm: Helm, dt: number): void {
   if (goal > me.through) me.through += (goal - me.through) * (1 - Math.exp(-dt / kind.ease));
   else {
     // The water takes her way from her, the more of it the faster she goes; her crew can help it with oars and poles.
-    const helped = helm.act === 'stand' ? 0 : kind.brake;
+    const helped = helm.driven ? kind.brake : 0;
     const lost = (me.through * me.through) / hullOf(kind).glides + helped;
     me.through = Math.max(goal, me.through - lost * dt);
   }

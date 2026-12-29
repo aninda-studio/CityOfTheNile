@@ -143,7 +143,10 @@ const seatOf = ([role, ahead, side, height, turn]: SeatEntry): Seat => ({
   turn: (turn * Math.PI) / 180,
 });
 
-/** The skeleton on which masts and sails hang: they are loads, and a boat with any skeleton may bear them. */
+/**
+ * The skeletons on which masts and sails hang begin with this word: they are loads, and a boat with any skeleton may
+ * bear them.
+ */
 const RIGGING = 'rigging';
 
 export class Ids {
@@ -226,10 +229,11 @@ export class Ids {
    */
   thingFor(name: string, bearer: BodyRef | null): BodyRef | null {
     if (!bearer) return null;
-    const rig = bearer.set === 'boats' ? RIGGING : bearer.rig;
+    const afloat = bearer.set === 'boats';
+    const fits = ({ rig }: BodyRef): boolean => (afloat ? rig.startsWith(RIGGING) : rig === bearer.rig);
     const own = this.named.get(name);
-    if (own?.rig === rig) return own;
-    for (const thing of this.family.get(name) ?? []) if (thing.rig === rig) return thing;
+    if (own && fits(own)) return own;
+    for (const thing of this.family.get(name) ?? []) if (fits(thing)) return thing;
     return null;
   }
 

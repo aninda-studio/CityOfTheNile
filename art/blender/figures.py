@@ -123,7 +123,7 @@ def tell(sizes):
     for group, s in sizes.items():
         whole += s['all']
         print(f'{group}: {s["all"] / 1000:.0f} kB ({s["models"]} bodies: points {s["points"] / 1000:.0f}, triangles {s["indices"] / 1000:.0f}; {s["rigs"]} skeletons: poses {s["poses"] / 1000:.0f})')
-    print(f'together {whole / 1e6:.2f} MB of 3')
+    print(f'together {whole / 1e6:.2f} MB of {store.ROOM / 1e6:.0f}')
 
 
 def option(args, name, otherwise=None, flag=False):

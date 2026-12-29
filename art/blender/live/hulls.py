@@ -297,7 +297,8 @@ def shipped(p, oars, back=78.0, up=0.10):
 # ---------------------------------------------------------------- mast and sail
 
 def sail(b, bone, x, top, foot, wide_top, wide_foot, belly, part, seam=None, rows=7, cols=8, wind=0.35, curl=0.0):
-    """A square sail before the mast, filled from behind. `curl`: how far the ends of the yards bend up."""
+    """A square sail before the mast, filled from behind. `bone`: one name, or one for each row from the top down.
+    `curl`: how far the ends of the yards bend up."""
     grid = []
     for i in range(rows):
         t = i / (rows - 1)

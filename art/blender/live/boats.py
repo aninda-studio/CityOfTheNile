@@ -30,13 +30,27 @@ def rig(name, oars=(), more=()):
     return r
 
 
-def acts(r, oars=(), helm=None, still=78.0, up=0.10):
+# What is done with a sail: it is down, comes down, or goes up. The hull has acts of the same names, in which her oars stay
+# as they are when she lies still: (moments, milliseconds, done once). Six men hoisted the great sail of a copy that was
+# sailed (docs/research/life/nature-in-numbers.md 6.4); how long that took is a guess.
+SAIL = dict(moored=(2, 6000, False), lower=(9, 7000, True), hoist=(13, 15000, True))
+
+
+def handles(r, lie, before=''):
+    for name, (_, ms, once) in SAIL.items():
+        r.act(before + name, moments=2, ms=ms, once=once)(lie)
+
+
+def acts(r, oars=(), helm=None, still=78.0, up=0.10, sails=False):
     """`stand`: the oars shipped along the side; `row`: they pull; the steering oar on its post goes a little to and fro."""
     @r.act('stand', moments=4, ms=6000)
     def lie(p, t):
         shipped(p, oars, still, up)
         if helm:
             p.set(helm, right=2.5 * math.sin(math.tau * t))
+
+    if sails:
+        handles(r, lie)
 
     if oars:
         @r.act('row', moments=12, ms=2500)
@@ -255,6 +269,35 @@ RIGGING = rig('rigging')
 acts(RIGGING)
 
 
+class Rows:
+    """The skeleton of a sail between two yards. The upper yard is hoisted and lowered; each row of the cloth has a bone of its
+    own, so that it comes down with the yard and lies in folds on the lower one. `drop`: how far the yard comes down."""
+
+    def __init__(self, name, rows, drop, belly):
+        self.rows, self.names = rows, ['yard', *(f'row{k}' for k in range(1, rows - 1)), 'root']
+        self.rig = rig(name, more=[(b, 'root', (0, 0, 0)) for b in self.names[:-1]])
+
+        def down(p, q):
+            for k, b in enumerate(self.names[:-1]):
+                fold = 0 if k == 0 else (0.018 if k % 2 else -0.014) - belly * 0.45
+                p.move(x=fold * q, z=-drop * (1 - k / (rows - 1)) * q, bone=b)
+
+        def gentle(t):
+            return t * t * (3 - 2 * t)
+
+        self.rig.act('stand', moments=2, ms=6000)(lambda p, t: down(p, 0))
+        for before in ('', 'paddle-') if name == 'rigging-ship' else ('',):
+            for act, how in dict(moored=lambda t: 1, lower=gentle, hoist=lambda t: 1 - gentle(t)).items():
+                moments, ms, once = SAIL[act]
+                self.rig.act(before + act, moments=moments, ms=ms, once=once)(lambda p, t, how=how: down(p, how(t)))
+
+    def brace(self, b, a, c, sag=0.05, n=6, **more):
+        """A rope from the upper yard to the deck: it comes down with it."""
+        a, c = np.asarray(a, float), np.asarray(c, float)
+        line = [a + (c - a) * t - (0, 0, 4 * sag * t * (1 - t)) for t in np.linspace(0, 1, n)]
+        b.tube([self.names[round(t * (self.rows - 1))] for t in np.linspace(0, 1, n)], line, 0.0030, part=ROPE, sides=3, tip=False, far=False, **more)
+
+
 def crew(b, hull, oars, steer, look, roof=(), cargo=(), paddle=()):
     for o in oars:
         b.seat('row', *o.seat, o.floor, 180)
@@ -274,13 +317,16 @@ def crew(b, hull, oars, steer, look, roof=(), cargo=(), paddle=()):
 SHIP = Hull(2.66, 0.78, mid=0.150, bow=0.270, stern=0.330, deck=0.062, draft=0.095, cut=(0.42, 0.36), high=(2.4, 2.4), flat=0.34, sharp=3.2, full=0.62, rows=17)
 SHIP_OARS = [Oar(SHIP, k + 1, x, arm=0.165, side=q, reach=0.43) for k, x in enumerate((-0.52, -0.29, -0.06, 0.17)) for q in (1, -1)]
 SHIP_RIG = rig('ship', SHIP_OARS)
-acts(SHIP_RIG, SHIP_OARS)
+acts(SHIP_RIG, SHIP_OARS, sails=True)
 HOUSE = dict(x0=-0.66, x1=0.12, half=0.155, tall=0.275)
 
 
 @SHIP_RIG.act('paddle', moments=2, ms=1700)
 def ship_paddled(p, t):
     stowed(p, SHIP_OARS, SHIP)
+
+
+handles(SHIP_RIG, ship_paddled, 'paddle-')
 
 
 @body(SHIP_RIG, 'ship', near=2400, far=700)
@@ -321,7 +367,10 @@ def stays(b, top, feet, r=0.0032):
         rope(b, 'root', top, f, ROPE, r=r, far=k % 2 == 0)
 
 
-@body(RIGGING, 'ship-sail', near=900, far=260, kind='load', mirror=False)
+SHIP_ROWS = Rows('rigging-ship', 7, 1.292, 0.105)
+
+
+@body(SHIP_ROWS.rig, 'ship-sail', near=900, far=260, kind='load', mirror=False)
 def ship_sail(b):
     """The mast is two poles close together, joined by rungs; five ropes run from its head to the stern. The sail is much taller than wide."""
     h, foot, top = SHIP, 0.34, 1.86
@@ -332,13 +381,13 @@ def ship_sail(b):
     for k in np.linspace(0.22, 0.94, 8):
         rod(b, 'root', leg(-1, k), leg(1, k), 0.0055, WOOD, far=False)
     yard, boom = top - 0.09, 0.40
-    for zz, half, r in ((yard, 0.50, 0.0105), (boom, 0.43, 0.0095)):
-        b.tube('root', [(foot + 0.030, y, zz + 0.012 * (1 - abs(y) / half)) for y in (-half, -half / 2, 0, half / 2, half)], [r * 0.6, r, r * 1.15, r, r * 0.6], part=WOOD, sides=5, tip=False, closed=True)
-    sail(b, 'root', foot + 0.045, yard - 0.008, boom + 0.010, 0.95, 0.82, 0.105, LINEN, SEAM)
+    for bone, zz, half, r in (('yard', yard, 0.50, 0.0105), ('root', boom, 0.43, 0.0095)):
+        b.tube(bone, [(foot + 0.030, y, zz + 0.012 * (1 - abs(y) / half)) for y in (-half, -half / 2, 0, half / 2, half)], [r * 0.6, r, r * 1.15, r, r * 0.6], part=WOOD, sides=5, tip=False, closed=True)
+    sail(b, SHIP_ROWS.names, foot + 0.045, yard - 0.008, boom + 0.010, 0.95, 0.82, 0.105, LINEN, SEAM)
     stays(b, (foot - 0.035, 0.0, top), [(-0.72, 0.30, 0.17), (-0.90, 0.27, 0.19), (-1.06, 0.0, 0.25), (-0.90, -0.27, 0.19), (-0.72, -0.30, 0.17)])
     rope(b, 'root', (foot, 0, top), h.edge(1.20, 0), ROPE, far=True)
     for q in (1, -1):                                               # the braces, from the ends of the yard to the man on the roof
-        rope(b, 'root', (foot + 0.03, q * 0.49, yard), (-0.42, q * 0.10, 0.46), ROPE, sag=0.05)
+        SHIP_ROWS.brace(b, (foot + 0.03, q * 0.49, yard), (-0.42, q * 0.10, 0.46))
 
 
 @body(RIGGING, 'ship-down', near=420, far=140, kind='load', mirror=False)
@@ -358,7 +407,7 @@ def ship_down(b):
 # The first kings: narrower, both ends a little raised, one pole near the bow with a square sail, a small house of matting aft; paddled.
 SHIP_3 = Hull(2.54, 0.60, mid=0.135, bow=0.330, stern=0.350, deck=0.058, draft=0.090, cut=(0.16, 0.16), high=(2.6, 2.6), flat=0.32, sharp=2.5, full=0.68, rows=17)
 SHIP_3_RIG = rig('ship-m3')
-acts(SHIP_3_RIG)
+acts(SHIP_3_RIG, sails=True)
 
 
 @body(SHIP_3_RIG, 'ship-m3', near=1500, far=460)
@@ -383,16 +432,19 @@ def ship_3(b):
     crew(b, h, [], [('steer', -0.86, 0.06), ('steer', -0.80, -0.10)], 0.66, cargo=[(0.08, 0.0), (0.36, 0.0)], paddle=(-0.64, -0.40, -0.16, 0.08, 0.32, 0.56))
 
 
-@body(RIGGING, 'ship-m3-sail', near=560, far=180, kind='load', mirror=False)
+SHIP_3_ROWS = Rows('rigging-ship-m3', 6, 0.722, 0.085)
+
+
+@body(SHIP_3_ROWS.rig, 'ship-m3-sail', near=560, far=180, kind='load', mirror=False)
 def ship_3_sail(b):
     h, foot, top = SHIP_3, 0.80, 1.34
     b.tube('root', [(foot, 0, h.deck(h.s(foot))), (foot, 0, 0.8), (foot, 0, top)], [0.016, 0.014, 0.009], part=POLE, sides=6, tip=False, closed=True)
-    for zz, half in ((top - 0.10, 0.44), (0.44, 0.44)):
-        rod(b, 'root', (foot + 0.022, -half, zz), (foot + 0.022, half, zz), 0.0092, WOOD, sides=5)
-    sail(b, 'root', foot + 0.034, top - 0.108, 0.450, 0.83, 0.83, 0.085, LINEN, SEAM, rows=6)
+    for bone, zz, half in (('yard', top - 0.10, 0.44), ('root', 0.44, 0.44)):
+        rod(b, bone, (foot + 0.022, -half, zz), (foot + 0.022, half, zz), 0.0092, WOOD, sides=5)
+    sail(b, SHIP_3_ROWS.names, foot + 0.034, top - 0.108, 0.450, 0.83, 0.83, 0.085, LINEN, SEAM, rows=6)
     stays(b, (foot, 0, top), [(-0.10, 0.27, 0.14), (-0.10, -0.27, 0.14), (1.20, 0.0, 0.30)])
     for q in (1, -1):
-        rope(b, 'root', (foot + 0.02, q * 0.43, top - 0.10), (0.02, q * 0.24, 0.15), ROPE, sag=0.03)
+        SHIP_3_ROWS.brace(b, (foot + 0.02, q * 0.43, top - 0.10), (0.02, q * 0.24, 0.15), sag=0.03)
 
 
 @body(RIGGING, 'ship-m3-down', near=300, far=110, kind='load', mirror=False)
@@ -408,7 +460,7 @@ SHIP_7 = Hull(2.50, 0.62, mid=0.125, bow=0.205, stern=0.300, deck=0.056, draft=0
 SHIP_7_OARS = [Oar(SHIP_7, k + 1, x, arm=0.165, side=q, reach=0.44) for k, x in enumerate((-0.34, -0.11, 0.12, 0.35)) for q in (1, -1)]
 POST_7 = (-0.86, 0.035, 0.60)
 SHIP_7_RIG = rig('ship-m7', SHIP_7_OARS, [('helm', 'root', POST_7)])
-acts(SHIP_7_RIG, SHIP_7_OARS, 'helm')
+acts(SHIP_7_RIG, SHIP_7_OARS, 'helm', sails=True)
 
 
 def shield(b, at, out, tall, coat='#7a5638'):
@@ -462,18 +514,21 @@ def banded_pole(b, a, c, r0, r1, parts):
         rod(b, 'root', a + (c - a) * t0, a + (c - a) * t1, r0 + (r1 - r0) * t0, part, r0 + (r1 - r0) * t1, sides=6)
 
 
-@body(RIGGING, 'ship-m7-sail', near=760, far=220, kind='load', mirror=False)
+SHIP_7_ROWS = Rows('rigging-ship-m7', 7, 1.012, 0.120)
+
+
+@body(SHIP_7_ROWS.rig, 'ship-m7-sail', near=760, far=220, kind='load', mirror=False)
 def ship_7_sail(b):
     """One pole before the middle, a square sail between two yards."""
     h, foot, top = SHIP_7, 0.24, 1.66
     rod(b, 'root', (foot, 0, h.deck(h.s(foot))), (foot, 0, top), 0.0165, '#b08a56', 0.010, sides=6)
     yard, boom = top - 0.12, 0.45
-    for zz, half in ((yard, 0.66), (boom, 0.66)):
-        b.tube('root', [(foot + 0.026, y, zz + 0.030 * (abs(y) / half) ** 2) for y in (-half, -half / 2, 0, half / 2, half)], [0.006, 0.0095, 0.011, 0.0095, 0.006], part=WOOD, sides=5, tip=False, closed=True)
-    sail(b, 'root', foot + 0.040, yard - 0.008, boom + 0.010, 1.26, 1.26, 0.120, LINEN, SEAM, rows=7, cols=10, curl=0.030)
+    for bone, zz, half in (('yard', yard, 0.66), ('root', boom, 0.66)):
+        b.tube(bone, [(foot + 0.026, y, zz + 0.030 * (abs(y) / half) ** 2) for y in (-half, -half / 2, 0, half / 2, half)], [0.006, 0.0095, 0.011, 0.0095, 0.006], part=WOOD, sides=5, tip=False, closed=True)
+    sail(b, SHIP_7_ROWS.names, foot + 0.040, yard - 0.008, boom + 0.010, 1.26, 1.26, 0.120, LINEN, SEAM, rows=7, cols=10, curl=0.030)
     stays(b, (foot, 0, top), [(1.12, 0.0, 0.19), (-0.40, 0.26, 0.16), (-0.40, -0.26, 0.16), (-1.10, 0.03, 0.40)])
     for q in (1, -1):
-        rope(b, 'root', (foot + 0.02, q * 0.64, yard + 0.03), (-0.72, q * 0.20, 0.17), ROPE, sag=0.05)
+        SHIP_7_ROWS.brace(b, (foot + 0.02, q * 0.64, yard + 0.03), (-0.72, q * 0.20, 0.17))
         for y in (0.22, 0.46):                                      # what carries the lower yard
             rope(b, 'root', (foot, 0, top - 0.02), (foot + 0.026, q * y, boom + 0.01), ROPE, r=0.0026)
 
@@ -497,6 +552,9 @@ SHIP_8_RIG = rig('ship-m8', SHIP_8_OARS, [(k, 'root', v) for k, v in POSTS_8.ite
 @SHIP_8_RIG.act('stand', moments=4, ms=6000)
 def ship_8_lies(p, t):
     shipped(p, SHIP_8_OARS)
+
+
+handles(SHIP_8_RIG, ship_8_lies)
 
 
 @SHIP_8_RIG.act('row', moments=12, ms=2500)
@@ -555,7 +613,10 @@ def ship_8(b):
     crew(b, h, SHIP_8_OARS, [('helm', -1.04, 0.0)], 0.98, roof=[(-0.10, 0.03, roof + 0.006)], cargo=[(0.42, 0.0), (0.70, 0.0)])
 
 
-@body(RIGGING, 'ship-m8-sail', near=1100, far=300, kind='load', mirror=False)
+SHIP_8_ROWS = Rows('rigging-ship-m8', 6, 0.662, 0.110)
+
+
+@body(SHIP_8_ROWS.rig, 'ship-m8-sail', near=1100, far=300, kind='load', mirror=False)
 def ship_8_sail(b):
     """Two yards of two poles each, much longer than the sail is high; a fan of ropes from the head of the mast carries the lower one."""
     h, foot, top, half = SHIP_8, 0.20, 1.52, 1.06
@@ -563,7 +624,7 @@ def ship_8_sail(b):
     yard, boom = 1.24, 0.50
     bent = lambda y, zz, up: (foot + 0.026, y, zz + up * (abs(y) / half) ** 2.0)
     ys = np.linspace(-half, half, 9)
-    b.tube('root', [bent(y, yard, 0.050) for y in ys], [0.006, *([0.0095] * 7), 0.006], part=WOOD, sides=5, tip=False, closed=True)
+    b.tube('yard', [bent(y, yard, 0.050) for y in ys], [0.006, *([0.0095] * 7), 0.006], part=WOOD, sides=5, tip=False, closed=True)
     b.tube('root', [bent(y, boom, 0.110) for y in ys], [0.006, *([0.0095] * 7), 0.006], part=WOOD, sides=5, tip=False, closed=True)
     rows = []
     for i in range(6):
@@ -577,11 +638,11 @@ def ship_8_sail(b):
         rows.append(row)
     rows = np.array(rows)
     for j in range(12):
-        b.sheet('root', rows[:, j:j + 2], LINEN if j % 2 else SEAM, wind=[0.35 * math.sin(math.pi * min(1.0, 0.1 + i / 5)) for i in range(6)])
+        b.sheet(SHIP_8_ROWS.names, rows[:, j:j + 2], LINEN if j % 2 else SEAM, wind=[0.35 * math.sin(math.pi * min(1.0, 0.1 + i / 5)) for i in range(6)])
     for q in (1, -1):
         for y in (0.18, 0.38, 0.58, 0.78, 0.98):
             rope(b, 'root', (foot, 0, top - 0.015), bent(q * y, boom, 0.110), ROPE, r=0.0026, far=y in (0.38, 0.78))
-        rope(b, 'root', bent(q * half * 0.98, yard, 0.050), (-0.74, q * 0.24, 0.17), ROPE, sag=0.05)
+        SHIP_8_ROWS.brace(b, bent(q * half * 0.98, yard, 0.050), (-0.74, q * 0.24, 0.17))
     stays(b, (foot, 0, top), [(1.16, 0.0, 0.27), (-1.00, 0.0, 0.30)])
 
 
