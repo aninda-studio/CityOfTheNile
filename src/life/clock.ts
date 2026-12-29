@@ -11,6 +11,8 @@
 //    there costs about half an hour, and the work at its end gets its time.
 import { scatter } from './scatter';
 
+/** Seconds that a day of the calendar takes at the calm pace (`DAY_MS` in src/app/session.ts). */
+export const A_DAY = 0.9;
 /** Seconds of the town's time that a day lasts if nobody goes far. */
 export const DAY_SECONDS = 180;
 /** Hours between which people are asleep and the clock runs faster, and how much faster. */

@@ -559,6 +559,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.ferry.steer': 'Steers. One oar over the stern is enough for that.',
   'life.doing.field': 'On the way to the fields.',
   'life.doing.glean': 'Picks up the ears that the reapers dropped.',
+  'life.doing.greens': 'Gathers greens and dry sticks to take home.',
+  'life.doing.greens.going': 'Looks for greens and dry sticks to take home.',
   'life.doing.hoe': 'Breaks up the soil with a hoe.',
   'life.doing.house': 'Busy in the house.',
   'life.doing.moor': 'Tied up at the bank.',

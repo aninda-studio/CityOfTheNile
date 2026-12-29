@@ -11,6 +11,7 @@ import type { Building, BuildingId, GameState, MissionDef, SimContext } from '..
 import { glide, putAfloat } from './afloat';
 import { ageOf, climateOf } from './ages';
 import { Being, Leg } from './being';
+import { A_DAY } from './clock';
 import { type Company, type CompanyKind, THINKS_EVERY } from './company';
 import { CrowdGrid, gapBetween, type Lying, nearestOf } from './crowd';
 import type { Piece } from './fabric';
@@ -110,9 +111,6 @@ const STRANGE = 0.7;
 /** Seconds with one person in sight in which a company gets half used to people, and in which it forgets them. */
 const GETS_USED = 60;
 const FORGETS = 900;
-
-/** Seconds that a day of the calendar takes at the calm pace (`DAY_MS` in src/app/session.ts). */
-const A_DAY = 0.9;
 
 /** The town's fabric for a state. It is asked at every look, and answers with the same list as long as nothing has changed. */
 export type FabricOf = (state: GameState, ctx: SimContext) => readonly Piece[];

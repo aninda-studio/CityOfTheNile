@@ -130,6 +130,7 @@ const OF_PEOPLE = [
   'ferry',
   'field',
   'glean',
+  'greens',
   'hoe',
   'house',
   'moor',
