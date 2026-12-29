@@ -66,8 +66,9 @@ const MISSES = 1;
 const DOWN = { near: 1.8, ahead: 1.2 };
 /** Where the river is so narrow that no more than that is left between the two, poles bring her all the way. */
 const NARROW = 0.5;
-/** For so many seconds the river has to be free before she sets out: that is how long she takes. */
+/** For so many seconds the river has to be free before she sets out, and so many more for each row up or down it. */
 const TAKES = 38;
+const FARTHER = 4;
 /** Whoever holds her walks to another place when the water has moved her so far, in tiles. */
 const MOVED = 0.12;
 
@@ -321,7 +322,8 @@ class Ferry extends Company {
 
   private riverIsFree(boat: Being): boolean {
     const [a, b] = [this.banks[0]?.berth.y ?? boat.y, this.banks[1]?.berth.y ?? boat.y];
-    return trafficOf(this.town).isClear(this.vessel(boat), Math.min(a, b) - 1, Math.max(a, b) + 1, TAKES);
+    const takes = TAKES + FARTHER * Math.abs(a - b);
+    return trafficOf(this.town).isClear(this.vessel(boat), Math.min(a, b) - 1, Math.max(a, b) + 1, takes);
   }
 
   /** Somebody is no longer waited for. */
@@ -388,12 +390,14 @@ class Ferry extends Company {
         helm.through = against(boat, Math.hypot(helm.streamX, helm.streamY));
         helm.act = this.stroke(boat);
         helm.driven = true;
+        traffic.fends(v, dt);
         return helm;
       }
     }
+    if (this.phase === 'lies') return traffic.lies(v, to.berth);
     const { x, y, heading } = to.berth;
     moors(helm, x, y, heading);
-    if (this.phase !== 'lies' && lies(boat, helm)) {
+    if (lies(boat, helm)) {
       this.phase = 'lies';
       this.since = this.town.seconds;
     }

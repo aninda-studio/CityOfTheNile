@@ -3,14 +3,17 @@
 // How the boats of one river keep out of one another's way. Each keeps to its right: whoever goes up the river stays
 // near its west bank, where the stream is weaker, and whoever comes down stays in the east. They go round a hull that
 // lies at the bank, no faster than the one before them, and take their oars in where they pass close to another. Where
-// the river is too narrow for two, the one that goes up waits below that place, if she can still stop there: the one
-// whom the stream carries cannot. That boats kept to one side is a guess; no rule of the kind has come down to us.
+// the river is too narrow for two, the one that goes up waits: the one whom the stream carries cannot. So she only goes
+// on from one place where two can pass to the next if she is there before the other. That boats kept to one side is a
+// guess; no rule of the kind has come down to us.
 import type { MapState } from '../../core/types';
 import type { Being } from '../being';
 import { hullOf } from '../kinds/boats';
 import { mps } from '../kinds/kind';
 import type { Helm } from '../steps';
 import type { Town } from '../town';
+import { turnBetween } from '../walk';
+import { type Berth, moors } from './berth';
 import { Fairway, type Reach } from './fairway';
 
 /** 1: up the river, to the south; -1: down it, to the north; 0: she lies at the bank, fishes or crosses. */
@@ -38,11 +41,18 @@ export interface Vessel {
   /** The most that she may make over the ground, for those before her; and whether one is close beside her. */
   most: number;
   close: boolean;
+  /** The stream has borne her off her lane, or she has to change it: her crew sees to that. */
+  strays: boolean;
+  /** Somebody is before her, not far to the side of her lane: then she does not just drift. */
+  heeds: boolean;
   /** Whom she lets through a narrow place, and the row at which she waits for that. */
   waits: Vessel | null;
   waitsAt: number;
-  /** When she looked round last, in seconds of the town. */
+  /** The farthest row at which she would wait for anybody who comes, for those behind her. */
+  holds: number;
+  /** When she looked round last, and far ahead, in seconds of the town. */
   looked: number;
+  lookedFar: number;
 }
 
 /** Between which bounds the middle of a hull has room at one row, in tiles to the east of the middle of the river. */
@@ -59,7 +69,10 @@ const APART = 0.2;
 const SPARE = 0.05;
 /** Two that are under way are not so exactly on their lanes: for passing they need so much more. */
 const WAVERS = 0.25;
-/** Round a hull at the bank one steers in good time: so many tiles aside for each length of one's own along the river; and back sooner. */
+/**
+ * Round a hull at the bank one steers in good time: so many tiles aside for each length of one's own along the river;
+ * and back sooner. Whoever waits before it stays at her own bank as long, and goes round it slowly.
+ */
 const ROUND = 0.36;
 const BACK = 0.3;
 /** Shares of a hull's length at which it is measured, and how much of its breadth it has there. */
@@ -80,8 +93,26 @@ const NEARER = 0.15;
 /** A change of lane is made in about so many seconds, and at most so many tiles at a time. */
 const SHIFTS = 1.5;
 const ASIDE = 0.6;
-/** So many seconds pass before she has answered to that and to her rudder: she looks so much farther ahead, in such steps. */
-const LEADS = 3;
+/**
+ * A hull that only drifts goes where the water goes, and no rudder turns her out of that. Off her lane by more tiles
+ * than the first her crew gives her way until it is less than the second: so many tiles a second, with oars; and with
+ * poles while another is close beside her. They have it on her in good time, too, when somebody is so many tiles before
+ * her and no more than so many to the side of her way.
+ */
+const [ASTRAY, TRUE] = [0.2, 0.06];
+const STEERS = { oars: 0.2, poles: 0.13 } as const;
+const HEEDS = { ahead: 6, aside: 0.5 } as const;
+/**
+ * And she points her bow at most so far out of the stream, in radians. Whoever is broadside on it has no way on that
+ * would take her across, and lies in everybody's way; aslant she gets over while the water bears her along.
+ */
+const LEANS = 0.7;
+const DRIVEN = 0.03;
+/**
+ * So many times the seconds in which she gathers way pass before she has answered to that and to her rudder: she looks
+ * so much farther ahead, in such steps.
+ */
+const LEADS = 0.5;
 const ROWS = 0.8;
 /** So much faster than she should go, in tiles a second, she is slowed down by hand; and so much of her pace that takes from her in a second. */
 const SLOWER = 0.02;
@@ -89,16 +120,33 @@ const BRAKES = mps(0.045);
 /** Tiles behind another at which one goes just as fast, and what is made of each tile more, in tiles a second. */
 const KEEPS = 1;
 const EASES = 0.3;
-/** Whoever is farther off than that, in tiles, needs no heed: before one's bow, and coming towards one. */
-const SEES = 5;
-const MEETS = 30;
-/** Tiles up and down the river that two need for passing each other; and in what steps a place for it is looked for. */
-const PASSES = 1.5;
-const STEPS = 0.5;
-/** Nobody knows exactly where they will meet: so many tiles up or down the river from there it may be. */
-const DOUBTS = 2;
+/** Whoever is farther off than that before one's bow, in tiles, needs no heed. */
+const SEES = 9;
+/**
+ * She who goes up looks so many tiles ahead for whoever comes, once in so many seconds, and goes through the lanes of
+ * both in such steps. Hulls are long and follow their lanes about a tile late: for passing each other at a place they
+ * need room from so many steps before it to so many beyond it.
+ */
+const MEETS = 60;
+const FAR = 1;
+const STEP = 0.75;
+const HERS = [-2, 1] as const;
+const ITS = [-2, 3] as const;
+/** She has to be at a place so many seconds before the other, and may turn out slower than reckoned by such a share. */
+const SOONER = 6;
+const SLACKENS = 0.85;
+/** Tiles more up and down the river in which they may meet. */
+const DOUBTS = 1;
 /** Tiles between a boat that crosses and one that comes along; and the least pace at which that one is reckoned. */
 const CLEAR = 0.4;
+/** Whoever lies at the bank is not pushed out into the river while somebody comes past who is nearer than that, in tiles. */
+const PASSES = 5;
+const MOVED = 0.02;
+/**
+ * Where two hulls touch all the same they rub along each other, and hands and poles push them off: by so many tiles a
+ * second for each tile that they are in each other's way, and at most by so many. Pushed at one end she turns as well.
+ */
+const FENDS = { each: 4, most: 0.3, turns: 3 } as const;
 const SLOWEST = 0.05;
 
 export class Traffic {
@@ -146,9 +194,13 @@ export class Traffic {
       goes: SLOWEST,
       most: Number.POSITIVE_INFINITY,
       close: false,
+      strays: false,
+      heeds: false,
       waits: null,
       waitsAt: 0,
+      holds: Number.POSITIVE_INFINITY,
       looked: -1,
+      lookedFar: -1,
     };
     this.vessels.push(vessel);
     return vessel;
@@ -170,8 +222,8 @@ export class Traffic {
 
   /**
    * On up or down the river. `through`: how fast she would go through the water, `byHand`: with oars or paddles,
-   * `most`: no faster than that over the ground. Whoever comes down by hand takes them in beside another, and the
-   * stream bears her past.
+   * `most`: no faster than that over the ground. Whoever comes down takes them in beside another, and the stream bears
+   * her past.
    */
   keepsOn(v: Vessel, through: number, byHand: boolean, dt: number, most = Number.POSITIVE_INFINITY): void {
     const { boat, helm, bound } = v;
@@ -180,33 +232,91 @@ export class Traffic {
     const y = boat.y + bound * (AHEAD + boat.length * LONGER) * slow;
     if (town.seconds - v.looked >= LOOKS || v.looked < 0) {
       this.looksRound(v);
-      // Whoever waits for another lets her have the way round what lies ahead.
-      const ahead = y + bound * boat.speed * LEADS;
-      v.keepsTo = this.laneAt(v, boat.y, v.waits ? Math.min(ahead, v.waitsAt) : ahead);
+      // Whoever comes to a stop for another lets her have the way round what lies ahead.
+      const ahead = y + bound * boat.speed * boat.kind.ease * LEADS;
+      v.keepsTo =
+        v.waits && v.waitsAt < ahead
+          ? this.laneAt(v, boat.y, v.waitsAt, true)
+          : this.laneAt(v, boat.y, ahead);
     }
     const shifts = boat.skips > 0 ? 1 : 1 - Math.exp(-dt / SHIFTS);
     v.lane += (v.keepsTo - v.lane) * shifts;
-    const off = v.lane - fair.beside(boat.x, boat.y, level);
-    const point = fair.point(y, v.lane + MENDS * Math.max(-ASIDE, Math.min(ASIDE, off)), level);
-    helm.x = point.x;
-    helm.y = y;
-    helm.berth = null;
+    const beside = fair.beside(boat.x, boat.y, level);
+    const off = v.lane - beside;
+    if (Math.abs(off) > ASTRAY) v.strays = true;
+    else if (Math.abs(off) < TRUE) v.strays = false;
     this.carries(v);
     const stream = Math.hypot(helm.streamX, helm.streamY);
     v.goes = Math.max(SLOWEST, through - bound * stream);
-    const rests = byHand && bound < 0 && v.close;
-    helm.through = rests ? 0 : Math.max(0, Math.min(through, Math.min(v.most, most) + bound * stream));
-    v.strokes = byHand && helm.through > 0.02;
+    const drifts = bound < 0 && (v.close || through < STEERS.oars);
+    const steers = drifts && (v.strays || v.heeds);
+    const aims = drifts && !steers ? beside : v.lane + MENDS * Math.max(-ASIDE, Math.min(ASIDE, off));
+    helm.x = fair.point(y, aims, level).x;
+    helm.y = y;
+    helm.berth = null;
+    if (bound < 0) leansAtMost(v, stream);
+    const wanted = !drifts
+      ? through
+      : steers
+        ? v.close
+          ? STEERS.poles
+          : STEERS.oars
+        : v.close
+          ? 0
+          : through;
+    helm.through = Math.max(0, Math.min(wanted, Math.min(v.most, most) + bound * stream));
+    v.strokes = (byHand || steers) && helm.through > 0.02 && !(bound < 0 && v.close);
     // Under sail too there are poles on board, and the bed is near.
     const slows = Math.min(v.most, most) < Number.POSITIVE_INFINITY && helm.through < boat.through - SLOWER;
-    helm.driven = v.strokes || slows;
+    helm.driven = v.strokes || steers || slows;
+    this.fends(v, dt);
+  }
+
+  /** Pushes a boat that is under way off all others that she touches. */
+  fends(v: Vessel, dt: number): void {
+    const { boat } = v;
+    for (const o of this.vessels) {
+      if (o === v || o.away || !this.knows(o)) continue;
+      const both = (boat.length + o.boat.length) / 2;
+      if (Math.abs(o.boat.y - boat.y) > both || Math.abs(o.boat.x - boat.x) > both) continue;
+      touches(boat, o.boat);
+      if (TOUCH.deep <= 0) continue;
+      const push = boat.skips > 0 ? TOUCH.deep : Math.min(FENDS.most, TOUCH.deep * FENDS.each) * dt;
+      boat.x += TOUCH.x * push;
+      boat.y += TOUCH.y * push;
+      const turns = Math.cos(boat.heading) * TOUCH.y - Math.sin(boat.heading) * TOUCH.x;
+      boat.heading += (turns * TOUCH.at * push * FENDS.turns) / boat.length;
+    }
+  }
+
+  /**
+   * Keeps a boat in her berth. That goes with the water's edge, and where the bed is flat a few inches less in the river
+   * are half a tile; but nobody pushes her out before the bow of one who comes past.
+   */
+  lies(v: Vessel, { x, y, heading }: Berth): Helm {
+    const { boat, helm } = v;
+    const moves = helm.berth === null || Math.hypot(helm.x - x, helm.y - y) > MOVED;
+    if (moves && helm.berth !== null && this.isPassed(boat)) return helm;
+    return moors(helm, x, y, heading);
+  }
+
+  /** Whether somebody is just going past a boat that lies at the bank, or soon will. */
+  private isPassed(boat: Being): boolean {
+    for (const o of this.vessels) {
+      if (o.bound === 0 || o.away || !this.knows(o)) continue;
+      const before = (boat.y - o.boat.y) * o.bound;
+      const both = (boat.length + o.boat.length) / 2;
+      if (before > -both && before < both + PASSES) return true;
+    }
+    return false;
   }
 
   /** Puts a boat into her lane at a row, for the opening of a town and for whoever comes in over its edge. */
   putInLane(v: Vessel, y: number, bound: 1 | -1): void {
     const { boat } = v;
     v.bound = bound;
-    v.lane = this.laneAt(v, y);
+    // She has long seen whoever lies before her.
+    v.lane = this.laneAt(v, y, y + bound * boat.length * 2);
     const { x } = this.fair.point(y, v.lane, this.level);
     boat.x = x;
     boat.y = y;
@@ -215,14 +325,14 @@ export class Traffic {
 
   /**
    * Tiles beside the middle of the river on which a boat goes, from one row to another: on her right, and no nearer to
-   * the other side than need be.
+   * the other side than need be. `waits`: she comes to a stop there for another.
    */
-  laneAt(v: Vessel, y: number, to = y): number {
+  laneAt(v: Vessel, y: number, to = y, waits = false): number {
     const { bound, boat } = v;
     const half = bound > 0 ? v.needs : boat.breadth / 2;
-    let { lo, hi } = this.room(y, half, v, ROOM);
+    let { lo, hi } = this.room(y, half, v, ROOM, waits);
     for (let far = ROWS; far <= Math.abs(to - y); far += ROWS) {
-      this.room(y + bound * far, half, v, ROOM);
+      this.room(y + bound * far, half, v, ROOM, waits);
       // What lies nearer goes before what lies farther off.
       if (ROOM.lo <= hi) lo = Math.max(lo, ROOM.lo);
       if (ROOM.hi >= lo) hi = Math.min(hi, ROOM.hi);
@@ -234,12 +344,22 @@ export class Traffic {
     return Math.max(lo, Math.min(hi, wanted));
   }
 
+  /**
+   * Tiles beside the middle of the river on which a small boat keeps that goes along one of the banks, -1 the west and
+   * 1 the east: as near to it as the water bears her, and round all who lie there.
+   */
+  laneBeside(v: Vessel, side: -1 | 1, y: number): number {
+    const { lo, hi } = this.room(y, v.boat.breadth / 2, v, ROOM);
+    if (lo > hi) return (lo + hi) / 2;
+    return side < 0 ? lo : hi;
+  }
+
   /** Where at a row the middle of a boat has room that needs `half` to each side: between the sides of the channel and all who lie there. */
-  private room(y: number, half: number, v: Vessel, out: Room): Room {
+  private room(y: number, half: number, v: Vessel, out: Room, waits = false): Room {
     const { fair, level, vessels } = this;
     const { west, east } = fair.at(y, level, REACH);
     const { length } = v.boat;
-    const round = ROUND / length;
+    const round = waits ? BACK : ROUND / length;
     out.lo = -west + half;
     out.hi = east - half;
     for (const o of vessels) {
@@ -261,22 +381,16 @@ export class Traffic {
     return out;
   }
 
-  /** Whether two that keep to their lanes, one up and one down the river, have room to pass each other at a row. */
-  private bothPass(up: Vessel, down: Vessel, y: number): boolean {
-    const needs = (up.boat.breadth + down.boat.breadth) / 2 + APART + WAVERS;
-    for (let d = -PASSES; d <= PASSES; d += PASSES / 2)
-      if (this.laneAt(down, y + d) - this.laneAt(up, y + d) < needs) return false;
-    return true;
-  }
-
   /** What there is to heed: who is before her, who comes towards her, and who is close beside her. */
   private looksRound(v: Vessel): void {
     const { boat, bound } = v;
     v.looked = this.town.seconds;
     let most = Number.POSITIVE_INFINITY;
     let close = false;
+    let heeds = false;
     const mine = this.fair.beside(boat.x, boat.y, this.level);
-    if (v.waits && !this.comes(v.waits, v)) v.waits = null;
+    if (bound > 0 && (v.looked - v.lookedFar >= FAR || v.lookedFar < 0)) this.looksFar(v);
+    if (v.waits) most = paceBefore(v.waitsAt - boat.y);
     for (const o of this.vessels) {
       if (o === v || o.away || !this.knows(o)) continue;
       const far = bound * (o.boat.y - boat.y);
@@ -286,14 +400,18 @@ export class Traffic {
         const aside = Math.abs(this.fair.beside(o.boat.x, o.boat.y, this.level) - mine);
         if (aside < v.needs + o.needs + (v.close ? 0.15 : SPARE)) close = true;
       }
-      if (far > 0 && gap < SEES) {
-        if (o.crosses) most = Math.min(most, EASES * (gap - CLEAR));
-        else if (o.bound === bound) most = Math.min(most, o.boat.speed + EASES * (gap - KEEPS));
+      if (far > -both && gap < HEEDS.ahead) {
+        const aside = Math.abs(this.fair.beside(o.boat.x, o.boat.y, this.level) - v.lane);
+        if (aside < (boat.breadth + o.boat.breadth) / 2 + APART + HEEDS.aside) heeds = true;
       }
-      if (bound > 0 && this.letsPass(v, o)) most = Math.min(most, paceBefore(v.waitsAt - boat.y));
+      if (far > 0 && gap < SEES) {
+        if (o.crosses) most = Math.min(most, behind(0, gap - CLEAR));
+        else if (o.bound === bound) most = Math.min(most, behind(o.boat.speed, gap - KEEPS));
+      }
     }
     v.most = most;
     v.close = close;
+    v.heeds = heeds;
   }
 
   /** Whether one that comes down the river has not yet passed another. */
@@ -302,27 +420,93 @@ export class Traffic {
     return o.boat.y > v.boat.y - (o.boat.length + v.boat.length) / 2 - SPARE;
   }
 
-  /**
-   * Whether she who goes up waits until the other has come down, because they would meet where only one has room; and
-   * then the last place before that where both have it. If she cannot stop there any more she goes on.
-   */
-  private letsPass(v: Vessel, o: Vessel): boolean {
-    if (v.waits === o) return true;
-    if (!this.comes(o, v)) return false;
-    const { y, speed } = v.boat;
-    const far = o.boat.y - y;
-    if (far < 0 || far > MEETS) return false;
-    const meets = y + (far * v.goes) / (v.goes + Math.max(o.goes, o.boat.speed));
-    let first = meets + DOUBTS;
-    while (first >= meets - DOUBTS && this.bothPass(v, o, first)) first -= 1;
-    if (first < meets - DOUBTS) return false;
-    for (let row = Math.min(first, meets) - STEPS; row > y + stopsIn(speed); row -= STEPS) {
-      if (!this.bothPass(v, o, row)) continue;
-      v.waits = o;
-      v.waitsAt = row;
-      return true;
+  /** For whom she who goes up has to stop, and where: for the one that stops her first. */
+  private looksFar(v: Vessel): void {
+    v.lookedFar = v.looked;
+    const { boat, waits } = v;
+    const { y } = boat;
+    // No farther than behind one of her own way who may have to wait, and not into the way of one who crosses.
+    let reach = Number.POSITIVE_INFINITY;
+    for (const o of this.vessels) {
+      const far = o.boat.y - y;
+      if (o === v || o.away || far <= 0 || !this.knows(o)) continue;
+      const both = (boat.length + o.boat.length) / 2;
+      if (o.crosses) reach = far - both < SEES ? Math.min(reach, o.boat.y - both - CLEAR) : reach;
+      else if (o.bound > 0) reach = Math.min(reach, o.holds - both - KEEPS);
     }
-    return false;
+    let least = Number.POSITIVE_INFINITY;
+    v.waits = null;
+    v.holds = Number.POSITIVE_INFINITY;
+    for (const o of this.vessels) {
+      if (o === v || !this.comes(o, v) || o.boat.y - y > MEETS) continue;
+      this.meets(v, o, reach, waits === o ? v.waitsAt : Number.NaN);
+      v.holds = Math.min(v.holds, PLAN.holds);
+      if (PLAN.stops >= least) continue;
+      least = PLAN.stops;
+      v.waits = o;
+      v.waitsAt = PLAN.stops;
+    }
+  }
+
+  /**
+   * Where she who goes up stops for one that comes down: at the farthest place that she reaches before the other, and
+   * where both have room. Nowhere, if they have it wherever they may meet. `reach`: farther up than that she does not
+   * get now; `now`: where she already waits, or is about to.
+   */
+  private meets(v: Vessel, o: Vessel, reach: number, now: number): void {
+    const { boat } = v;
+    const { y, speed, kind } = boat;
+    const needs = (boat.breadth + o.boat.breadth) / 2 + APART + WAVERS;
+    // The other may come with all her oars, or only drift; and it takes a while until she herself is under way.
+    const stream = Math.hypot(o.helm.streamX, o.helm.streamY);
+    const quick = Math.max(o.goes, o.boat.speed, o.boat.pace + stream);
+    const drifts = Math.max(SLOWEST, stream);
+    const late = kind.ease * Math.max(0, 1 - speed / v.goes);
+    const pace = v.goes * SLACKENS;
+    const far = Math.max(0, o.boat.y - y);
+    const soonest = Math.max(0, (far * pace - late * pace * quick) / (pace + quick));
+    const latest = (far * v.goes) / (v.goes + drifts);
+    const last = Math.ceil((latest + DOUBTS) / STEP) + ITS[1];
+    for (let k = HERS[0]; k <= last; k++) {
+      const row = y + k * STEP;
+      UNDER_WAY[k - HERS[0]] = this.laneAt(v, row);
+      WAITING[k - HERS[0]] = this.laneAt(v, row, row, true);
+      COMING[k - HERS[0]] = this.laneAt(o, row);
+    }
+    // Wherever they may meet under way.
+    let free = Number.POSITIVE_INFINITY;
+    const from = Math.max(0, Math.floor((soonest - DOUBTS) / STEP));
+    for (let k = from; k * STEP <= latest + DOUBTS; k++)
+      free = Math.min(free, y + k * STEP > reach ? 0 : between(UNDER_WAY, k));
+    let holds = Number.NaN;
+    let best = 0;
+    if (!Number.isNaN(now)) {
+      best = this.laneBetween(v, o, now);
+      holds = now;
+    }
+    for (let k = Math.ceil(stopsIn(speed) / STEP); k <= last - ITS[1]; k++) {
+      const row = y + k * STEP;
+      if (row > reach || late + (k * STEP) / pace + SOONER > (far - k * STEP) / quick) break;
+      const room = between(WAITING, k);
+      if (room < needs && room <= best) continue;
+      best = Math.min(room, needs);
+      holds = row;
+    }
+    PLAN.holds = Number.isNaN(holds) ? y : holds;
+    // Where there is no good place at all she takes the best, if it is better than to go on.
+    PLAN.stops = free >= needs || Number.isNaN(holds) || free > best ? Number.POSITIVE_INFINITY : holds;
+  }
+
+  /** Tiles between the lanes of two at a row where she who goes up has stopped. */
+  private laneBetween(up: Vessel, down: Vessel, y: number): number {
+    let hers = Number.NEGATIVE_INFINITY;
+    let its = Number.POSITIVE_INFINITY;
+    for (let k = HERS[0]; k <= HERS[1]; k++) {
+      const row = y + k * STEP;
+      hers = Math.max(hers, this.laneAt(up, row, row, true));
+    }
+    for (let k = ITS[0]; k <= ITS[1]; k++) its = Math.min(its, this.laneAt(down, y + k * STEP));
+    return its - hers;
   }
 
   /**
@@ -343,6 +527,73 @@ export class Traffic {
 
 const REACH: Reach = { middle: 0, west: 0, east: 0, down: 0, wide: 1 };
 const ROOM: Room = { lo: 0, hi: 0 };
+/** Where she stops for one that comes, if she does; and where she would. */
+const PLAN = { stops: 0, holds: 0 };
+/** The lanes of two that meet, step by step up the river: hers under way, hers where she waits, and the other's. */
+const UNDER_WAY: number[] = [];
+const WAITING: number[] = [];
+const COMING: number[] = [];
+
+/** Tiles between the lanes of two that meet so many steps ahead. */
+function between(hers: readonly number[], step: number): number {
+  let up = Number.NEGATIVE_INFINITY;
+  let down = Number.POSITIVE_INFINITY;
+  for (let k = HERS[0]; k <= HERS[1]; k++) up = Math.max(up, hers[step + k - HERS[0]] as number);
+  for (let k = ITS[0]; k <= ITS[1]; k++) down = Math.min(down, COMING[step + k - HERS[0]] as number);
+  return down - up;
+}
+
+/** How deep one hull is in another, the way in which it has to be pushed off, and where along it: its bow is at .5. */
+const TOUCH = { deep: 0, x: 0, y: 0, at: 0 };
+
+/** Works out where two hulls touch each other most. */
+function touches(a: Being, b: Being): void {
+  TOUCH.deep = 0;
+  pokes(a, b, false);
+  pokes(b, a, true);
+}
+
+/** How deep the ends and the sides of one hull are in another. `back`: it is the other that shall be pushed off. */
+function pokes(a: Being, b: Being, back: boolean): void {
+  const [ca, sa] = [Math.cos(a.heading) * a.length, Math.sin(a.heading) * a.length];
+  const [cb, sb] = [Math.cos(b.heading), Math.sin(b.heading)];
+  for (let k = 0; k < ALONG.length; k++) {
+    const dx = a.x + ca * ALONG[k] - b.x;
+    const dy = a.y + sa * ALONG[k] - b.y;
+    const along = Math.max(-0.5, Math.min(0.5, (dx * cb + dy * sb) / b.length));
+    const x = dx - cb * along * b.length;
+    const y = dy - sb * along * b.length;
+    const far = Math.hypot(x, y);
+    const deep = (BROAD[k] * a.breadth + broadAt(along) * b.breadth) / 2 - far;
+    if (deep <= TOUCH.deep || far < 1e-4) continue;
+    TOUCH.deep = deep;
+    TOUCH.x = (back ? -x : x) / far;
+    TOUCH.y = (back ? -y : y) / far;
+    TOUCH.at = back ? along : ALONG[k];
+  }
+}
+
+/** How much of its breadth a hull has at a share of its length from the middle, between the places of `BROAD`. */
+function broadAt(along: number): number {
+  const at = (along + 0.5) * (BROAD.length - 1);
+  const k = Math.min(BROAD.length - 2, Math.floor(at));
+  return BROAD[k] + ((BROAD[k + 1] as number) - BROAD[k]) * (at - k);
+}
+
+/** Brings the point for which she steers who comes down the river so near to the stream's own line that she need not turn farther out of it. */
+function leansAtMost({ boat, helm }: Vessel, stream: number): void {
+  const drives = Math.max(DRIVEN, boat.through, helm.through * 0.5);
+  const most = Math.atan2(drives * Math.sin(LEANS), stream + drives * Math.cos(LEANS));
+  const down = Math.atan2(helm.streamY, helm.streamX);
+  const dx = helm.x - boat.x;
+  const dy = helm.y - boat.y;
+  const off = turnBetween(down, Math.atan2(dy, dx));
+  if (Math.abs(off) <= most) return;
+  const far = Math.hypot(dx, dy);
+  const way = down + Math.sign(off) * most;
+  helm.x = boat.x + far * Math.cos(way);
+  helm.y = boat.y + far * Math.sin(way);
+}
 
 const rivers = new WeakMap<Town, Traffic>();
 
@@ -361,6 +612,10 @@ export const stopsIn = (speed: number): number => (speed * speed) / (2 * BRAKES)
 
 /** The most that she may make so many tiles before the place where she stops, in tiles a second. */
 export const paceBefore = (tiles: number): number => Math.sqrt(2 * BRAKES * Math.max(0, tiles));
+
+/** The most that one may make behind another who goes so fast, with so many tiles to spare: she may stop at any time. */
+const behind = (speed: number, spare: number): number =>
+  Math.min(speed + EASES * spare, Math.sqrt(speed * speed + 2 * BRAKES * Math.max(0, spare)));
 
 /** How fast a boat's crew drives her through the water when they take it easily and the stream is against her. */
 export function against(boat: Being, stream: number): number {

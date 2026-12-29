@@ -129,6 +129,7 @@ const OF_PEOPLE = [
   'downriver',
   'ferry',
   'field',
+  'fish',
   'glean',
   'greens',
   'hoe',

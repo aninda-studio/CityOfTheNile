@@ -45,6 +45,7 @@ export function putAboard(me: Being, boat: Being, { ahead, side, height, turn }:
   me.deckX = ahead;
   me.deckY = side;
   me.heading = boat.heading + turn;
+  me.bearer = boat;
 }
 
 /** How far on in their stroke a crew is, 0 to 1. */

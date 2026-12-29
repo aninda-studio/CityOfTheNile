@@ -417,7 +417,7 @@ class Voyage extends Company {
     if (this.rig === 'hoist' && town.seconds - this.rigAt > HOISTS) this.rig = 'set';
     if (this.phase === 'up') this.up(v, dt);
     else if (this.phase === 'down') this.down(v, dt);
-    else if (this.phase === 'to') this.to(v);
+    else if (this.phase === 'to') this.to(v, dt);
     else this.atTheBank(v);
     v.helm.act = this.shown(boat);
     return v.helm;
@@ -445,7 +445,7 @@ class Voyage extends Company {
         const stop = over ? CROSSES : STEERS;
         if (left < stop + 0.2 && !waits) {
           this.phase = 'to';
-          this.to(v);
+          this.to(v, dt);
           return;
         }
         const far = Math.max(0, left - stop);
@@ -475,7 +475,7 @@ class Voyage extends Company {
   }
 
   /** Slowly over to a point off the bank. */
-  private to(v: Vessel): void {
+  private to(v: Vessel, dt: number): void {
     const { boat, helm } = v;
     const { place } = this;
     if (!place) {
@@ -500,6 +500,7 @@ class Voyage extends Company {
     helm.berth = null;
     helm.through = Math.max(CREEPS, Math.min(SLOWS * far, paceBefore(far))) + stream;
     helm.driven = true;
+    trafficOf(this.town).fends(v, dt);
   }
 
   /** Brought in by poles and ropes, tied up there, and brought off again; or beyond the edge of the map. */
@@ -511,6 +512,10 @@ class Voyage extends Company {
     v.needs = boat.breadth / 2;
     if (this.phase === 'away' || !place) {
       moors(helm, boat.x, boat.y, boat.heading);
+      return;
+    }
+    if (this.phase === 'lies') {
+      trafficOf(town).lies(v, place.berth);
       return;
     }
     if (this.phase !== 'off') {

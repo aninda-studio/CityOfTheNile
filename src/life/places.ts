@@ -537,6 +537,16 @@ export class Places {
     });
   }
 
+  /** The rows at which boats land on the west bank (-1) or the east bank (1). */
+  boatsLand(side: -1 | 1): number[] {
+    const rows: number[] = [];
+    for (const { way, common, over, stair } of this.landings) {
+      const foot = way[way.length - 1];
+      if (!stair && (over || !common) && foot.x > way[0].x === side < 0) rows.push(foot.y);
+    }
+    return rows;
+  }
+
   /** A way down as far as it is dry, up to where one squats who dips a jar into the water. */
   private dryPart(way: readonly WayPoint[], right: number, beside: number): Point[] {
     return shortened(this.toTheBrink(way, right, beside), BEFORE_THE_BRINK);
