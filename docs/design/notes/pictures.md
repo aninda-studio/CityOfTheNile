@@ -112,8 +112,8 @@ Which drawing, which look:
 
 - **People, beasts, boats and the loads they carry are living bodies in three dimensions**, drawn by a layer of their own: Contracts 2, 3 and 4 of
   `living-town.md`. Their bodies are in `src/art/live.json` and `public/art/live/`, their layer in `src/render/live/`, their lives in `src/life/`, and
-  `src/render/scene/living.ts` joins them to the scene: after what stands and before the smoke, their shadows in the shadow layer. The beasts and birds are
-  all there. Of the people there is one body so far, and the boats are still the old flat drawings; nobody spends work on those.
+  `src/render/scene/living.ts` joins them to the scene: after what stands and before the smoke, their shadows in the shadow layer. The beasts and birds,
+  the people of every rank and ten boats are all there. The old flat figures and boats are only left where there is no WebGL 2.
 - **One wind** (`gust` in `src/life/weather.ts`) moves trees, reeds, smoke and pennants together, gusts travelling from north to south.
 - **What grows** is chosen in `src/render/scenery.ts`: the kind of a tree follows from the land as it was made and from a fixed scatter of the tiles, so that it
   is the same tree every time the town is opened. `src/render/scene/growth.ts` shows it and lets it sway.
@@ -129,8 +129,9 @@ Which drawing, which look:
   roots. Neighbouring plots differ in tone.
 - **No edge of a field shows the tiles.** The outlines of the plots bend with the land by up to half a tile and turn their corners in a curve, because neither a
   plough nor a hoe goes into a corner. Between plots runs a ridge a hand or two wide that serves as the path, green while the ground is damp and the colour of straw
-  later; the two oldest villages leave a strip of wild ground there instead. No ridge parts grain from flax within a plot. What only ripens or dries sooner changes over in broad
+  later; the two oldest villages leave a strip of wild ground there instead, and the tops of a crop lean over it as they lean over a ridge. No ridge parts grain from flax within a plot. What only ripens or dries sooner changes over in broad
   tongues; where men have reaped or sown there is one front, nearly straight. Bare ground dries from its high places on, whatever tile they lie in.
+- **Whoever goes into a field stands in it up to the thighs** and throws the shadow on the ears (`src/render/land/corn.ts`; `life-engine.md`). Until 29 December 2026 reapers walked on top of the grain like men on a carpet.
 - **Trees and plants are pictures like those of buildings**, in `src/art/pictures.json`, made from `art/blender/models/trees.py`: names `tree-<kind>` and
   `plant-<kind>` (`tree-palm`, `tree-palmgroup`, `tree-sycamore`, `tree-acacia`, `tree-thorn`, `tree-tamarisk`, `tree-hillock`, `tree-willow`, `tree-persea`, `tree-dom`, `tree-dead`; `plant-papyrus`, `plant-reed`,
   `plant-lotus`, `plant-grass`, `plant-scrub`, `plant-stones`), footprint 1x1 (the palm group 2x2), several variants, no building sites, no damage, each with its shadow. The
@@ -144,6 +145,8 @@ Which drawing, which look:
 - **A tamarisk on bare sand** mostly stands on the hillock of sand that it has caught (`tree-hillock`), round towards the north wind and with a low tongue behind it. The drift grows thinner on every side
   (`faded(…, gently=True)`), so that no line parts it from the painted ground. Before, a cushion of yellow sand with a cut edge belonged to one look of the tamarisk and would have stood on black land too.
 - **Standing plants** along marsh and banks, on fallow land and at the desert's edge by a fixed rule from the tile (ground, distance to water, crop state), few enough to stay fast, none at far zoom.
+  Reeds only in the beds of the swamps: "both stand in dense beds at the edge of still water" (`land-plants.md`). Until 29 December 2026 single clumps stood on the dry banks of canals too and looked like cut-out squares of stalks;
+  there halfa grass grows now, as the sheet has it for "banks of ditches, field edges, waste ground".
 - **The town's fabric** (`fab-<kind>`, Contract 5 of `living-town.md`) is drawn like buildings, in the same order from back to front.
 
 ## The engine: PixiJS
@@ -251,7 +254,7 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
 - **A way is trodden, not laid** (`docs/research/life/engineering.md`, 5): 1.5 to 2 m wide within a tile of 4.6 m, winding, dark on wet ground and pale on dry, with worn patches
   beside it; in the two oldest villages a footpath of a metre. In the desert it is paler than the sand, because the dark pebbles are swept aside, and lies between two broken
   lines of stones. Where it goes on beyond a canal, it crosses on earth and bundles of stalks (`crossing.ts`); the rules know nothing of that, but whoever walks does (`src/life/land.ts`).
-- **Canals and dikes are dug by hand**: no two edges alike, heaps of dug earth here and there and not in a row, reeds at the foot, mud in the bed. Beside a dike lie the
+- **Canals and dikes are dug by hand**: no two edges alike, heaps of dug earth here and there and not in a row, grass at the foot, mud in the bed. Beside a dike lie the
   shallow hollows from which its earth was taken, and its top is a trodden line. Ends run out into the ground. Dikes that touch only at a corner are one bank, because by the rules
   they hold the water. There is no plug of earth at the mouth of a canal, though the evidence has one: by the rules the water in it always follows the river.
 - **Natural rises are long low backs.** The rules have boxes of three by three tiles; away from the river's own bank the heights run into one another over several tiles (`form.ts`).

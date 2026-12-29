@@ -195,6 +195,7 @@ numbers, none from `Math.random`.
   layer of the scene read at its feet, so that it darkens when it walks into the shade of a wall or a tree.
 - Its shadow is the same body laid on the ground by the sun's rule (0.81 tile right and 0.53 up for each tile of height), drawn into the shadow layer.
 - In water it is cut off at `sunk` with a ring of light on the surface; a boat has its waterline at z = 0, heels and pitches a little, and leaves a wake: pieces of her track (`Trace.wake`), from which the shader works out the waves.
+- In a field it is hidden from the ground up to `Figure.corn` by a ragged edge of ears or straw, and its shadow lies on the ears and not on the ground (`hiddenBy` in `src/life/walk.ts`, heights from `src/render/land/corn.ts`).
 - The layer is given the size of the map (`LiveInput.map`): beyond its edge hulls and people are cut off, and sails and birds come out of a haze.
 - Up to 600 at a time, with the numbers of decision 9; the far models below 40 pixels a tile.
 - The weather is seen: haze and a paler distance in heat, streaming dust and a yellow light in the hot wind, low mist over water and wet
