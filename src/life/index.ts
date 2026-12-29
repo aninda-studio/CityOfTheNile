@@ -23,6 +23,12 @@ const MOST: Readonly<Record<Crowd, number>> = { all: 600, fewer: 350, few: 150, 
 const LEAST_PX = 1.6;
 /** Pictures count heights upwards by this share. */
 const RISE = 0.78;
+/** Of two that are under one's finger the one is meant whose middle is nearer: so much each tile counts. */
+const NEARER = 0.05;
+/** A hull is no broader than that share of its length, whatever its oars reach; so much of the length its sail takes up, at such shares of the mast. */
+const BEAM = 0.34;
+const CANVAS = 0.2;
+const SAIL = [0.35, 0.7, 1] as const;
 /** Classes of rank by which a crowd that is too large is thinned out, always the same people first. */
 const RANKS = 64;
 /** Beasts and birds are never more than this share of them, so that no flock crowds out the town: 220 of 600. */
@@ -122,7 +128,7 @@ export class TownLife implements Life {
     const { beings } = town;
     for (let k = 0; k < beings.length; k++) {
       const me = beings[k];
-      if (me.hidden || !town.inSight(me.x, me.y, me.z) || !me.body || !drawn[me.body.set]) continue;
+      if (!me.body || !drawn[me.body.set] || !town.isSeen(me)) continue;
       if (me.length * view.tile < LEAST_PX) continue;
       // Nothing is seen of whoever has gone under the brown water.
       if (me.sunk > me.body.box[2] * me.scale) continue;
@@ -197,13 +203,7 @@ export class TownLife implements Life {
     let who = 0;
     for (let k = 0; k < this.alive; k++) {
       const f = this.figures[k];
-      // One taps the middle of a body, or anywhere from its feet to its head.
-      const foot = f.y - RISE * f.z;
-      const head = foot - RISE * f.body.box[2] * f.size;
-      const dy = y > foot ? y - foot : y < head ? head - y : 0;
-      const half = f.body.box[0] * f.size * 0.5 * Math.abs(Math.cos(f.heading));
-      const dx = Math.max(0, Math.abs(x - f.x) - half);
-      const d = Math.hypot(dx, dy) + 0.05 * Math.hypot(x - f.x, y - (foot + head) / 2);
+      const d = f.body.set === 'boats' ? fromBoat(f, x, y) : fromBody(f, x, y);
       if (d >= nearest) continue;
       nearest = d;
       who = f.who;
@@ -294,10 +294,42 @@ export function createLife(parts: LifeParts = {}): TownLife {
   return new TownLife(parts);
 }
 
-/** The class of somebody; whoever rides on another's back is seen when that one is. */
+/** Tiles between a point of the screen and somebody. One taps the middle of a body, or anywhere from its feet to its head. */
+function fromBody(f: Figure, x: number, y: number): number {
+  const foot = f.y - RISE * f.z;
+  const head = foot - RISE * f.body.box[2] * f.size;
+  const dy = y > foot ? y - foot : y < head ? head - y : 0;
+  const half = f.body.box[0] * f.size * 0.5 * Math.abs(Math.cos(f.heading));
+  const dx = Math.max(0, Math.abs(x - f.x) - half);
+  return Math.hypot(dx, dy) + NEARER * Math.hypot(x - f.x, y - (foot + head) / 2);
+}
+
+/** The same for a boat: one taps her hull anywhere, or her sail. Whoever stands on her is nearer where he is tapped himself. */
+function fromBoat(f: Figure, x: number, y: number): number {
+  const c = Math.cos(f.heading);
+  const s = Math.sin(f.heading);
+  const over = (length: number, breadth: number, high: number): number => {
+    const dx = x - f.x;
+    const dy = y - f.y + RISE * high * f.size;
+    const along = Math.max(0, Math.abs(dx * c + dy * s) - (length / 2) * f.size);
+    const across = Math.max(0, Math.abs(dy * c - dx * s) - (breadth / 2) * f.size);
+    return Math.hypot(along, across);
+  };
+  const [length, breadth, high] = f.body.box;
+  const beam = Math.min(breadth, length * BEAM);
+  let least = Math.min(over(length, beam, 0), over(length, beam, high));
+  if (f.load) {
+    const [, yard, top] = f.load.box;
+    for (const share of SAIL) least = Math.min(least, over(length * CANVAS, yard, top * share));
+  }
+  return least + NEARER * Math.hypot(x - f.x, y - f.y);
+}
+
+/** The class of somebody; whoever rides on another's back is seen when that one is. Of the few boats and their crews none is left out. */
 function rankOf(me: Being): number {
   const { step } = me;
-  return Math.floor((step?.do === 'ride' ? step.whom : me).rank * RANKS);
+  const whom = step?.do === 'ride' ? step.whom : me;
+  return whom.kind.set === 'boats' ? 0 : Math.floor(whom.rank * RANKS);
 }
 
 /** The first class that is left out when there may be only so many, and how many are left. */

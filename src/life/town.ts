@@ -781,8 +781,13 @@ export class Town implements Ground {
     company.used *= Math.exp(-since / FORGETS);
   }
 
-  private isSeen(me: Being): boolean {
-    return !me.hidden && this.inSight(me.x, me.y, me.z);
+  /** Whether somebody is seen; whoever is on a boat, when she is, and she already by the top of her sail. */
+  isSeen(me: Being): boolean {
+    if (me.hidden) return false;
+    const { bearer } = me;
+    if (bearer && bearer.kind.set === 'boats') return this.isSeen(bearer);
+    const mast = me.kind.set === 'boats' && me.load ? me.load.box[2] * me.scale : 0;
+    return this.inSight(me.x, me.y, me.z + mast);
   }
 
   /** Whether somebody at a point, so high above the ground, is seen, or the shadow that they throw. */

@@ -25,6 +25,7 @@ const MENS_WORK: ReadonlySet<BuildingId> = new Set([
   'fishery',
   'pasture',
   'brickyard',
+  'dock',
 ]);
 /**
  * Women in the fields: in the first two missions nobody knows how the work was shared, so they come when there

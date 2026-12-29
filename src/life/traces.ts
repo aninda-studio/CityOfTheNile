@@ -23,8 +23,14 @@ const EVERY: Readonly<Record<TraceKind, number>> = {
   print: 0.14,
 };
 
+/** The arms of a wake run out behind a bow at 19.5 degrees to each side, however fast the boat goes. */
+const ARMS = Math.tan((19.5 * Math.PI) / 180);
+
 interface Kept extends Trace {
   lasts: number;
+  /** What the water takes along with it, in tiles a second. */
+  driftX: number;
+  driftY: number;
 }
 
 export class Traces {
@@ -40,6 +46,8 @@ export class Traces {
     heading: number,
     strength: number,
     later = 0,
+    driftX = 0,
+    driftY = 0,
   ): void {
     // When there are too many the oldest gives way.
     let at = this.count;
@@ -49,7 +57,7 @@ export class Traces {
     } else this.count++;
     let t = this.list[at];
     if (!t) {
-      t = { kind, x, y, size, heading, age: 0, strength, lasts: 1 };
+      t = { kind, x, y, size, heading, age: 0, strength, lasts: 1, driftX, driftY };
       this.list.push(t);
     }
     t.kind = kind;
@@ -58,6 +66,8 @@ export class Traces {
     t.size = size;
     t.heading = heading;
     t.strength = strength;
+    t.driftX = driftX;
+    t.driftY = driftY;
     t.lasts = kind === 'ring' ? Math.min(LONGEST, Math.max(LASTS.ring, size / RUNS)) : LASTS[kind];
     t.age = -later / t.lasts;
   }
@@ -66,6 +76,8 @@ export class Traces {
     for (let k = 0; k < this.count; k++) {
       const t = this.list[k];
       t.age += seconds / t.lasts;
+      t.x += t.driftX * seconds;
+      t.y += t.driftY * seconds;
       if (t.age < 1) continue;
       this.count--;
       this.list[k] = this.list[this.count];
@@ -88,7 +100,7 @@ export class Traces {
     me.since = 0;
     const size =
       kind === 'wake'
-        ? me.breadth * 4
+        ? me.breadth / 2 + me.through * LASTS.wake * ARMS
         : kind === 'dust'
           ? 0.12 + me.length * 0.3
           : kind === 'print'
@@ -105,7 +117,8 @@ export class Traces {
     const back = kind === 'print' ? 0 : me.length * 0.45;
     const x = me.x - Math.cos(me.heading) * back;
     const y = me.y - Math.sin(me.heading) * back;
-    this.add(kind, x, y, size, me.heading, strength);
+    // The stream that takes a boat along takes her wake along, too.
+    this.add(kind, x, y, size, me.heading, strength, 0, me.driftX, me.driftY);
   }
 }
 

@@ -56,7 +56,8 @@ describe('in the fields at harvest', () => {
     };
     const done = new Set<string>();
     const amiss = new Set<string>();
-    w.pass(75, () => {
+    // Some women pull flax for more than a minute before they glean.
+    w.pass(120, () => {
       for (const me of w.town.beings) {
         const { step } = me;
         if (me.hidden || step?.do !== 'stay' || !['reap', 'pull', 'glean'].includes(step.why)) continue;

@@ -168,6 +168,7 @@ export class Living {
       timeMs: o.reducedMotion ? 0 : o.timeMs,
       marked: this.markOf(o.markedBeing ?? 0),
       shade: shadows.standing,
+      map: f.s.map,
     });
     shadows.withLiving(layer.shaded ? layer.shadows : null);
   }

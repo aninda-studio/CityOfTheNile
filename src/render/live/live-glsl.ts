@@ -55,6 +55,17 @@ vec4 onScreen(vec2 at, float south) {
 vec2 seen(vec3 p) { return vec2(p.x, p.y - LIFT * p.z) * uView.z - uView.xy; }
 `;
 
+/** Nothing is drawn of what stands or lies beyond the edge of the map; shared by all fragment shaders of the living. */
+const EDGE = `
+uniform vec4 uEdge;    // the edges of the map: west, north, east, south, in tiles
+// How much is seen of a point above a place on the map. The edge cuts off a hull that comes in over it as it cuts off
+// the river; but a sail or a bird, high above it, comes out of the haze.
+float onMap(vec2 at, float high) {
+  vec2 in_ = min(at - uEdge.xy, uEdge.zw - at);
+  return clamp(min(in_.x, in_.y) / (.01 + .5 * clamp(high - .35, 0., 1.2)), 0., 1.);
+}
+`;
+
 // ---------------------------------------------------------------- what stands
 
 export const DEPTH_VERTEX = `${HEAD}
@@ -163,6 +174,7 @@ in vec2 vOver;    // the place on the map
 flat in vec4 vHow;
 flat in float vSize;
 uniform sampler2D uCloud;
+${EDGE}
 out vec4 colour;
 
 const vec3 SKYLIT = vec3(.86, .88, .84);   // the sky on the far side of a ripple
@@ -199,6 +211,7 @@ vec4 rings(float r, float age, float point, vec2 out_, float strength) {
 }
 
 void main() {
+  if (onMap(vOver, 0.) == 0.) discard;
   int kind = int(vHow.x + .5);
   float age = vHow.z;
   float strength = vHow.w;
@@ -344,18 +357,25 @@ void place(out vec3 at, out vec3 normal) {
 `;
 
 export const SHADOW_VERTEX = `${HEAD}${FIGURE}
+out vec2 vOver;
 void main() {
   vec3 at;
   vec3 normal;
   place(at, normal);
   // Below the water there is nothing to throw a shadow: it falls on the surface.
   float z = max(at.z, 0.);
-  gl_Position = onScreen((at.xy + z * vec2(${f(SHADOW_RIGHT)}, ${f(-SHADOW_UP)})) * uView.z - uView.xy, 0.);
+  vOver = at.xy + z * vec2(${f(SHADOW_RIGHT)}, ${f(-SHADOW_UP)});
+  gl_Position = onScreen(vOver * uView.z - uView.xy, 0.);
 }`;
 
 export const SHADOW_FRAGMENT = `${HEAD}
+in vec2 vOver;    // the place on the map
+${EDGE}
 out vec4 colour;
-void main() { colour = vec4(1.); }`;
+void main() {
+  if (onMap(vOver, 0.) == 0.) discard;
+  colour = vec4(1.);
+}`;
 
 export const BODY_VERTEX = `${HEAD}${FIGURE}
 uniform sampler2D uPalette;
@@ -369,6 +389,7 @@ out vec3 vMore;              // shade in the folds, height above the water, how 
 flat out vec3 vSecond;
 flat out vec4 vCoat;         // pied threshold, its number, size of the patches, whether it is in the water
 out vec3 vPart;              // whether it is the coat; how much it is a belly; whether it is mirrored
+out vec2 vOver;              // the place on the map
 
 vec3 toLight(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
 vec3 colourOf(uint c) { return toLight(vec3(c & 255u, (c >> 8) & 255u, (c >> 16) & 255u) / 255.); }
@@ -398,6 +419,7 @@ void main() {
   float threshold = pied <= 0. ? 9. : .5 - .17 * (pow(pied, .135) - pow(1. - min(pied, .999), .135)) / .1975;
   vCoat = vec4(threshold, iWas.w, .28 / (byteOf(iColours.y) * 2.), iTurn.w);
   vMore = vec3(max(aNormal.w, 0.), at.z, 1. - shadeAt(at.xy) * byteOf(iColours.z));
+  vOver = at.xy;
   gl_Position = onScreen(seen(at), at.y);
 }`;
 
@@ -409,9 +431,11 @@ in vec3 vMore;
 flat in vec3 vSecond;
 flat in vec4 vCoat;
 in vec3 vPart;
+in vec2 vOver;
 uniform sampler2D uCloud;
 uniform bool uOutside;
 uniform float uCoats;
+${EDGE}
 out vec4 colour;
 
 const vec3 SUN = ${vec(SUN)};
@@ -451,6 +475,8 @@ float patched(vec3 p) {
 }
 
 void main() {
+  float there = onMap(vOver, vMore.y);
+  if (there == 0.) discard;
   vec3 n = normalize(vNormal);
   // A cloth, an ear or a sail seen from behind. The normal is asked too: a stray triangle must not turn dark.
   bool behind = (gl_FrontFacing == uOutside) == (vPart.z > .5);
@@ -482,10 +508,10 @@ void main() {
   float gloss = pow(max(dot(n, normalize(SUN + EYE)), 0.), 22.) * sunny * open;
   seen += SUNLIGHT * gloss * (.018 + .12 * wet);
 
-  float alpha = 1.;
+  float alpha = there;
   if (vCoat.w > .5 && high < 0.) {
     // The river is brown: a hand's breadth down nothing is seen any more.
-    alpha = .72 * exp(high / .028);
+    alpha *= .72 * exp(high / .028);
     if (alpha < .02) discard;
     seen = mix(WATER, seen, exp(high / .02));
   }

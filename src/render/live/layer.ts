@@ -53,6 +53,8 @@ export interface LiveInput {
   marked: Marked | null;
   /** The shadows of all that stands, already drawn, or null when there are none. */
   shade: { texture: Texture; share: number } | null;
+  /** The size of the map in tiles, beyond whose edge nobody is seen; or null where there is no map. */
+  map: { w: number; h: number } | null;
 }
 
 /** For the read-out, for tests and for measurements. */
@@ -71,6 +73,8 @@ export interface LiveFigures {
 export const SHADOW_SHARE = 0.5;
 /** Tiles beyond the edge of the screen that still have a depth of their own. */
 const BEYOND = 12;
+/** So many tiles away is as good as no edge at all. */
+const NO_EDGE = 1e6;
 /** Pictures with more points than this are drawn with two samples at most: four would take 130 MB and more. */
 const LARGE = 3_600_000;
 
@@ -200,7 +204,7 @@ export class LiveLayer {
     if (this.shaded) this.drawShadows(input);
     (this.canvas as Canvas).begin();
     this.drawStanding(view);
-    this.drawTraces(view);
+    this.drawTraces(input);
     this.drawBodies(input);
     (this.canvas as Canvas).end();
     this.afterAll();
@@ -311,6 +315,12 @@ export class LiveLayer {
     gl.uniform4f(pass.uniform('uScreen'), 2 / width, 2 / height, north, 1 / tiles);
   }
 
+  private setEdge(pass: Program, { map }: LiveInput): void {
+    const at = pass.uniform('uEdge');
+    if (map) this.gl.uniform4f(at, 0, 0, map.w, map.h);
+    else this.gl.uniform4f(at, -NO_EDGE, -NO_EDGE, NO_EDGE, NO_EDGE);
+  }
+
   private setWind(pass: Program, { weather, timeMs }: LiveInput): void {
     const { wind, heading } = weather;
     // The clock starts afresh now and then: the chip's numbers are not fine enough for a whole evening.
@@ -324,6 +334,7 @@ export class LiveLayer {
     (this.shadowCanvas as Canvas).begin();
     pass.use();
     this.setView(pass, input.view);
+    this.setEdge(pass, input);
     this.setWind(pass, input);
     gl.uniform1i(pass.uniform('uPoses'), 0);
     let last: SetOnChip | null = null;
@@ -363,11 +374,12 @@ export class LiveLayer {
     gl.colorMask(true, true, true, true);
   }
 
-  private drawTraces(view: LiveView): void {
+  private drawTraces(input: LiveInput): void {
     const { gl, traceRows, tracePass: pass } = this;
     if (traceRows.count === 0) return;
     pass.use();
-    this.setView(pass, view);
+    this.setView(pass, input.view);
+    this.setEdge(pass, input);
     this.bind(0, this.cloud);
     gl.uniform1i(pass.uniform('uCloud'), 0);
     gl.enable(gl.BLEND);
@@ -383,6 +395,7 @@ export class LiveLayer {
     const { shade, view } = input;
     pass.use();
     this.setView(pass, view);
+    this.setEdge(pass, input);
     this.setWind(pass, input);
     ['uPoses', 'uPalette', 'uShade', 'uCloud'].forEach((name, unit) => {
       gl.uniform1i(pass.uniform(name), unit);

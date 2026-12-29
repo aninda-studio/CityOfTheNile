@@ -168,6 +168,7 @@ class Pen {
       timeMs,
       marked: null,
       shade: this.shadows.standing,
+      map: null,
     });
     this.shadows.withLiving(this.layer.shaded ? this.layer.shadows : null);
   }
