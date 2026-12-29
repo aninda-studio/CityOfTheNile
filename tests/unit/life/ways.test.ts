@@ -187,6 +187,8 @@ describe('who is near', () => {
       gone: false,
       bearer: null,
       holed: false,
+      kind: { length: 0.1 },
+      length: 0.1,
       ...more,
     }) as unknown as Being;
 
@@ -203,6 +205,18 @@ describe('who is near', () => {
     expect(out.slice(0, any)).not.toContain(dog);
     const wanted = grid.around(10, 10, 5, out, 32, (b) => b === dog);
     expect(out.slice(0, wanted)).toEqual([dog]);
+  });
+
+  it('is a boat too, with every part of her hull, once and among the first', () => {
+    const boat = someone(10, 14, { kind: { length: 2.6 }, length: 2.6 } as unknown as Partial<Being>);
+    const dog = someone(10, 14.5);
+    const grid = new CrowdGrid();
+    grid.fill([dog, boat], 20, 20);
+    const out: Being[] = [];
+    // Her bow may be within two tiles and a half of the point, although her middle is not.
+    expect(out.slice(0, grid.around(10, 11, 2.5, out, 32))).toEqual([boat]);
+    expect(grid.around(10, 9, 2.5, out, 32)).toBe(0);
+    expect(out.slice(0, grid.around(10, 14, 2.5, out, 32))).toEqual([boat, dog]);
   });
 
   it('is nobody who is indoors, in the air, down a hole or on a back', () => {

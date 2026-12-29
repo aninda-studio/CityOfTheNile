@@ -1,7 +1,7 @@
 # The engine of lives
 
 For whoever adds a company, a kind or a movement to the living town. What the town shall be is in `living-town.md`; what was decided on the animals is in
-`animals.md`; this note says how the machine in `src/life/` works and where it bites. State of 28 December 2026.
+`animals.md`, on the boats in `boats.md`; this note says how the machine in `src/life/` works and where it bites. State of 29 December 2026.
 
 ## The parts
 
@@ -11,10 +11,11 @@ For whoever adds a company, a kind or a movement to the living town. What the to
 | `company.ts` | the class to write: beings that belong together and to a place |
 | `companies.ts` | the list of all sorts of company. Its order is the order in which they are founded |
 | `being.ts` | one person or beast: place, speed, act, size, temper, clock, its rows of steps |
-| `steps.ts` | the steps of which a life is written: `go`, `stay`, `follow`, `fly`, `soar`, `ride`, `leap`, `waitFor` |
+| `steps.ts` | the steps of which a life is written: `go`, `stay`, `follow`, `fly`, `soar`, `ride`, `aboard`, `sail`, `leap`, `waitFor` |
 | `whys.ts` | the closed list of reasons. Each has its sentence on the card |
 | `walk.ts` | how a body moves over ground and through water |
 | `flight.ts` | how it flies, circles, darts, hangs, leaps |
+| `afloat.ts` | how a hull moves on the water |
 | `ways.ts` | the way from place to place over the tiles, for each sort of walker |
 | `land.ts`, `places.ts` | what each tile is now, how deep the water stands; and "the nearest quiet bank", "shade", "a rubbish heap" |
 | `floors.ts`, `folds.ts` | the inside of yards and pens: where one can stand, and the way round a wall inside a footprint |
@@ -24,6 +25,7 @@ For whoever adds a company, a kind or a movement to the living town. What the to
 | `crowd.ts`, `unrest.ts` | who stands near whom now; and where people have gone about in the last minutes |
 | `laid.ts`, `traces.ts` | what somebody has put down on the ground; rings, wakes and splashes on the water |
 | `ids.ts` | which body, movement and coat of the files belongs to a name |
+| `boats/` | the companies of the boats, their channel, their traffic and their places at the bank: `boats.md` |
 | `beasts/` | the companies of the animals. `presence.ts` says which wild kind is met in which mission and month, `keeps.ts` the same for the tame ones, `valley.ts` puts both together for the page "Beasts and birds" |
 | `errands.ts`, `hands.ts` | the people of the homes, still in a simple form |
 | `telling.ts` | the lines of the card. Words: `src/content/text/life.en.ts`, chosen by `src/ui/game/being-words.ts` |
@@ -100,6 +102,11 @@ A shown day takes about three minutes, and each company is at another hour of it
 - Where one is going, for those who follow, is told by the way it has come, as by the rope of a sledge (`goesTowards`). By the way it faces the whole file swung at each step it took aside. Whoever follows one that stands
   where it cannot get to, on the other bank, goes as near as it can and waits there.
 - `ride` puts somebody on a back or a deck. The rider's `bearer` moves it; it has no ways of its own and nothing gives way to it.
+- `aboard(boat, seat, act, …)` is a ride on which one walks: over the deck to the seat, up on a roof, and by a seat that lies on the bank back to the ground. The act begins, and its seconds count, when one is there.
+  The step after it must be able to begin on the ground: **a `go` neither lowers whoever still stands on a deck nor shows whoever was hidden by hand.** Bring them down by an `aboard` to the bank first, and set `me.hidden` back yourself.
+  A `sail` and a `ride` claim no room, so `town.taken` knows neither a boat nor her crew.
+- `sail(helm, seconds, why)` moves a boat. Its `helm` is asked at every look for the point to make for, the speed through the water, the stream, whether oars, poles or a sail drive her (`driven`; without it she only drifts and cannot be
+  turned), the act of her hull, and `berth`, the heading in which she is to lie: with it she is brought there by poles, without it she is under way. One object for each boat, written anew each time.
 - `stay('under', …)` is out of sight: a hippo on the river bed, a mouse in its hole. `town.putUnder` begins there. `me.holed` is a hole in the ground.
 - A `stay` for somebody in the air becomes circling, with the same reason.
 - An act on the spot begins only when the body stands. A call is heard when the body really does it (`Town.calls`), a quarter of a second later, when the mouth opens.
@@ -127,6 +134,9 @@ A shown day takes about three minutes, and each company is at another hour of it
   after any change to `kinds/kept.ts`.
 - **How one comes to a stand:** at full pace until the way left is just enough to stop in (`stopsIn`), so that it stands within six hundredths of a tile of its goal and never goes past it. Beds, heaps and troughs are measured
   as finely. Whoever is stopped on the way glides on, a cow about a hand's breadth: reckon with it before asking what lies under its mouth (`hasABite`).
+
+- **People and a rising river.** `town.waterComes` sends away whoever *stands* where the water comes up, also in the flood season where it will come within weeks; whoever is on a `go` walks on, by a way that was dry when it set out. The
+  calendar goes 95 days while somebody walks 25 tiles. So a company whose people walk far asks before they set out whether the way will hold (`inTime` in `boats/ferry.ts`). `land.soonAt(x, y)` tells how deep it will be in five seconds.
 
 ## Ways
 
@@ -189,5 +199,5 @@ Helpers for tests stand beside it: `in-town.ts` opens a town at a day and an hou
   Who does what in the fields is settled already (`hands.ts`, `errands.ts`), because the pictures of each age show it: men hoe, sow and reap, bent double until mission 7 and nearly upright in mission 8. Women reap
   only where nobody knows who did, in missions 1 and 2; from mission 7 on they glean behind the reapers, and in mission 8 they pull flax beside the men. That one field hand in four is then a woman, and that a field
   is gleaned for ten days, are guesses.
-- Boats with crews (`boats.ts`), feasts, burials, visitors and small scenes (`happenings.ts`).
+- Feasts, burials, visitors and small scenes (`happenings.ts`). What the boats still lack stands in `boats.md`.
 - Whatever joins beast and man: donkeys under loads, oxen before the plough and on the threshing floor, ropes from a hand to a collar.

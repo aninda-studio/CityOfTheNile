@@ -130,7 +130,7 @@ An act is `[first texel, moments, ground covered by one cycle in tiles, or 0, mi
 a load or tool names the skeleton of its bearer, so a child's basket is a model of its own. Horns and a ram's curls are loads too: one cow, one goat and one sheep are enough for all breeds. What lies on the ground (a bundle of
 fodder) stands in the set `things`, on a skeleton of one bone, and has coats like a beast.
 `ahead`: how far the middle of a beast lies before the point between its feet; it is put on its place by that middle. `seats` (boats): where the crew sits or stands and what each does there: its role, its place on the deck,
-measured as the points are, and how far it is turned against the bow, in degrees. A mast with its sail, or laid down, is a load on the skeleton `rigging`, which every ship can bear.
+measured as the points are, and how far it is turned against the bow, in degrees. A mast with its sail (`ship-sail`, `ship-m7-sail` …) is a load on a skeleton of its own, `rigging-ship`, `rigging-ship-m7` and so on, with acts of the same names as the hull's: `stand`, `moored` (the sail lies on its lower yard), and `lower` and `hoist`, which are done once. A load on another skeleton than its bearer's takes the bearer's act and moment if it has an act of that name. The mast laid down (`ship-down` …) is a load on `rigging`, which does nothing.
 
 - **A point** is 16 bytes, little end first: x, y, z as signed 16-bit shares of `reach` and, as a fourth, how far the wind moves it (0 nothing, 32767 a loose hem, a mane, the edge of a sail); the normal as three signed bytes and the
   shade that lies in the folds (0 dark to 127 open) as a fourth; then four bytes: first bone, second bone, weight of the first (0 to 255), part.
@@ -178,7 +178,7 @@ Parts: `folk.ts` (households: who lives where, ages, names, trades, from the sta
 number, so that nothing needs saving), `plan.ts` (a day's plan by trade, age, season, mission), `trades/` (the steps of
 each work), `places.ts` (doors, places, banks, wells, fields, shade), `ways.ts` (the way from place to place over the
 tiles: roads first, doors, no crops trodden, no water but fords and ferries; straightened), `walk.ts` (steering: pace,
-turning, giving way), `boats.ts`, `beasts/` (animals: `animals.md`), `weather.ts`,
+turning, giving way), `boats/` (`boats.md`), `beasts/` (animals: `animals.md`), `weather.ts`,
 `errands.ts` (what each home needs fetched, from the rules' own reach), `happenings.ts` (feasts, burials, visits, newcomers, alarms and small scenes),
 `footfall.ts`, `index.ts`.
 
@@ -194,7 +194,8 @@ numbers, none from `Math.random`.
 - Its light is the pictures' light: sun from the west-south-west, 46 degrees high, warm; blue sky from above; the fold shade of its points; and the shadow
   layer of the scene read at its feet, so that it darkens when it walks into the shade of a wall or a tree.
 - Its shadow is the same body laid on the ground by the sun's rule (0.81 tile right and 0.53 up for each tile of height), drawn into the shadow layer.
-- In water it is cut off at `sunk` with a ring of light on the surface; a boat has its waterline at z = 0, heels and pitches a little, and leaves a wake.
+- In water it is cut off at `sunk` with a ring of light on the surface; a boat has its waterline at z = 0, heels and pitches a little, and leaves a wake: pieces of her track (`Trace.wake`), from which the shader works out the waves.
+- The layer is given the size of the map (`LiveInput.map`): beyond its edge hulls and people are cut off, and sails and birds come out of a haze.
 - Up to 600 at a time, with the numbers of decision 9; the far models below 40 pixels a tile.
 - The weather is seen: haze and a paler distance in heat, streaming dust and a yellow light in the hot wind, low mist over water and wet
   fields on winter mornings, dark spots and rings on water in a shower, cloud shadows drifting over the valley, palms, reeds, crops, sails,
@@ -248,9 +249,11 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
 - **25 December 2026: the engine and the animals.** `src/life/` runs in the game with 42 kinds of birds and all beasts of `animals.md`. How the engine works, what a step can say and what is
   watched: `life-engine.md`. Changed against the contracts above: a kind has a size on the ground and another in the air (`size`, `aloft`), because the two bodies may come from different models;
   lengths and speeds are true ones; a step may lead into a pen (`gate`), wait for those behind (`waits`), creep (`gait`), leap, or ride on a back; the reasons of all steps are a closed list
-  (`whys.ts`), and the card says each in a sentence; `BeingCard` carries the reason and the act, no finished text; `Life.hear` says who is heard. The parts `plan.ts`, `trades/`, `boats.ts` and
+  (`whys.ts`), and the card says each in a sentence; `BeingCard` carries the reason and the act, no finished text; `Life.hear` says who is heard. The parts `plan.ts`, `trades/` and
   `happenings.ts` do not exist yet, and `folk.ts` stands in a first form as `errands.ts` and `hands.ts`.
 - **27 December 2026: the beasts after a fresh reader's forty findings.** Horns and the mother's fodder on the ground are bodies of their own (contract 2); yards have floors, read off the models by
   `art/blender/floors.py`, so whoever crosses one goes round what stands in it; whoever stands in a yard is hidden by it point by point; the living know the painted edge of the water. What was decided and why:
   `animals.md`, 16 to 48.
+- **29 December 2026: the boats.** Ten boats with their crews on every river from mission 2 on: ships under sail, ferries with passengers, fishermen on papyrus skiffs. They have taken the place of the old drawn boats. Changed against the contracts above:
+  a boat gathers way, glides and turns like a ship, but in a tighter curve, because the river of the map is only five tiles wide; `boats.ts` has become a folder. Decisions, guesses and what was given up: `boats.md`.
 - **The fabric** (contract 5) stands: `src/life/fabric.ts`, drawn by `src/render/scenery.ts`.
