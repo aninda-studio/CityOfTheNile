@@ -7,10 +7,11 @@
 // The yards, ovens and low walls between them (src/render/scenery.ts) are shown in the same way.
 import type { Texture } from 'pixi.js';
 import { type BuildingSprite, buildingHeight } from '../../art';
-import { seasonOf } from '../../core/calendar';
+import { dayOfYear, seasonOf } from '../../core/calendar';
 import { standsInFlood } from '../../core/map';
 import type { Building, Season } from '../../core/types';
 import { scatter } from '../../life/scatter';
+import { shownLevel } from '../land/tide';
 import type { StandingDepth } from '../live';
 import {
   type Cell,
@@ -34,7 +35,8 @@ import type { Smoke } from './smoke';
 import type { StandIns } from './stand-ins';
 import type { Photo } from './textures';
 import { type Frame, standsInWater, type Town } from './town';
-import { deepOver, type Flood, noteFlood, type WetPicture, type WetPictures, wetness } from './wet';
+import { depthAt, type Flood, Footing, mostlyDry, type Shore, wetness } from './under';
+import type { WetPicture, WetPictures } from './wet';
 
 /** The names of the small pictures on a look's sheets, by the state they belong to. */
 const nameEach = (what: string): Record<PictureState, string> => ({
@@ -62,10 +64,13 @@ const KNEE = 2;
 const TURN = 45;
 const IN_USE = 0.45;
 
+/** Buildings under which the ground is measured in one frame when something was built; the rest wait for the next. */
+const MEASURED_A_FRAME = 3;
+
 /** A piece of the town's fabric as the building it is drawn like, and the water it stands in. */
 interface Yard {
   as: Building;
-  flood: Flood | undefined;
+  footing: Footing;
 }
 
 /** What is remembered of a building from frame to frame: its look, while nothing that decides it has changed. */
@@ -76,7 +81,7 @@ interface Known {
   timer: number | undefined;
   built: number;
   files: LookFiles | null;
-  flood: Flood | undefined;
+  footing: Footing;
   /** The photograph it was last shown by, once that had risen. */
   last: Pictured | null;
   /** The frame it was last drawn in. */
@@ -114,6 +119,9 @@ export class BuildingLayer {
   private strength = 1;
   private readonly desc: BuildingSprite = blankSprite();
   private season: Season = 0;
+  /** The level of the river that the picture shows, in cubits. */
+  private river = 0;
+  private readonly turns = { left: 0 };
   private f: Frame | null = null;
 
   constructor(private readonly p: BuildingParts) {}
@@ -121,6 +129,8 @@ export class BuildingLayer {
   begin(f: Frame): void {
     this.f = f;
     this.season = seasonOf(f.s.day);
+    this.river = shownLevel(f.s.flood.level, dayOfYear(f.s.day));
+    this.turns.left = MEASURED_A_FRAME;
     this.fading = false;
     this.photographed = 0;
     this.drawn = 0;
@@ -133,8 +143,7 @@ export class BuildingLayer {
     const x = b.x * f.view.tilePx - f.view.left;
     const y = b.y * f.view.tilePx - f.view.top;
     const known = this.remember(f, b);
-    const wet = this.floodAt(f, b, known.flood);
-    known.flood = wet;
+    const wet = this.floodAt(f, b, known.footing);
     const { files } = known;
     if (files) {
       const wanted = stateOf(b, files.look);
@@ -153,7 +162,7 @@ export class BuildingLayer {
       for (const address of filesNow(files, wanted)) this.p.photos.want(address);
       if (this.p.photos.comes(files.body[wanted] ?? '')) return;
     }
-    this.putDrawing(f, b, wet, x, y);
+    this.putDrawing(f, b, x, y);
   }
 
   /** Puts a piece of the town's fabric down like a building. No old drawing ever stands in for it. */
@@ -162,21 +171,22 @@ export class BuildingLayer {
     if (!f) return;
     let yard = this.yards.get(g);
     if (!yard) {
-      yard = { as: yardAsBuilding(g), flood: undefined };
+      yard = { as: yardAsBuilding(g), footing: new Footing() };
       this.yards.set(g, yard);
     }
     const { as } = yard;
     const x = g.x * f.view.tilePx - f.view.left;
     const y = g.y * f.view.tilePx - f.view.top;
-    yard.flood = this.floodAt(f, as, yard.flood);
-    as.active = !yard.flood.wet && scatter(as.id, Math.floor(f.s.day / TURN + g.own)) < IN_USE;
+    const flood = this.floodAt(f, as, yard.footing);
+    const usable = !flood.wet || mostlyDry(flood);
+    as.active = usable && scatter(as.id, Math.floor(f.s.day / TURN + g.own)) < IN_USE;
     if (!this.inView(f, g.files, 'idle', x, y)) return;
     const shown = this.pictureOf(g.files, 'idle');
     if (!shown) {
       for (const address of filesNow(g.files, 'idle')) this.p.photos.want(address);
       return;
     }
-    this.putPhoto(f, as, shown, yard.flood, x, y, strength * this.risen(f, shown));
+    this.putPhoto(f, as, shown, flood, x, y, strength * this.risen(f, shown));
   }
 
   /** Forgets buildings that are gone, now and then. */
@@ -193,11 +203,9 @@ export class BuildingLayer {
     this.yards = new WeakMap();
   }
 
-  /** Whether the flood stands at a building now, and how deep. */
-  private floodAt(f: Frame, b: Building, before: Flood | undefined): Flood {
-    const { map, flood } = f.s;
-    const wet = standsInWater(map, b);
-    return noteFlood(before, wet, f.now, wet ? deepOver(map, b, flood.level) : 0);
+  /** Whether the flood stands at a building now, how deep, and where. */
+  private floodAt(f: Frame, b: Building, footing: Footing): Flood {
+    return footing.look(f.s.map, b, this.river, f.now, this.turns);
   }
 
   // ------------------------------------------------------------------ the look
@@ -213,7 +221,7 @@ export class BuildingLayer {
         timer: undefined,
         built: -1,
         files: null,
-        flood: undefined,
+        footing: new Footing(),
         last: null,
         seen: 0,
       };
@@ -280,27 +288,36 @@ export class BuildingLayer {
     const busy = state === 'idle' && isBusy(b, f.s.labour.worksHands);
     const work = busy && files.body.work ? photos.want(files.body.work) : null;
     const cells = state === 'idle' ? look.low : look.low2;
-    const share = cells?.[STRIP[state]] && low ? wetness(flood, f.now, f.o.reducedMotion) : 0;
-    const front = (this.p.depth || share > 0) && files.front ? photos.want(files.front) : null;
+    const soaked = cells?.[STRIP[state]] && low ? wetness(flood, f.now, f.o.reducedMotion) : 0;
+    const front = (this.p.depth || soaked > 0) && files.front ? photos.want(files.front) : null;
+    // Which part of it stands in the water can only be shown when it is known how high and how far south each thing stands.
+    const shore = front && look.front?.[state] ? flood.shore : null;
+    const onDryGround = mostlyDry(flood);
+    const share = onDryGround && !shore ? 0 : soaked;
     // Nobody grinds grain in a flooded yard, and no fire burns there; at the water's edge work goes on, but
     // only until the water stands at the knees.
-    const goesOn = share === 0 || (flood.deep <= KNEE && standsInFlood(f.ctx.content.buildings[b.type]));
-    const own: Shown = { body, work, low, front, cells, state, share, goesOn, wet: null };
-    if (share > 0) own.wet = this.wetPicture(files, own, flood.deep);
+    const goesOn =
+      share === 0 || onDryGround || (flood.deep <= KNEE && standsInFlood(f.ctx.content.buildings[b.type]));
+    const own: Shown = { body, work, low, front, cells, state, share, goesOn, shore, wet: null };
+    if (share > 0) own.wet = this.wetPicture(files, own, flood.deep, b);
     this.putShadow(files, own, x, y, f.view.tilePx);
     this.putBody(f, b, files, own, x, y);
-    if (busy) this.putSmoke(b, look.smoke, (goesOn ? 1 : 1 - share) * this.strength, x, y, f.view.tilePx);
+    if (busy) this.putSmoke(b, look.smoke, own, x, y, f.view.tilePx);
   }
 
   private putSmoke(
     b: Building,
     points: readonly SmokePoint[],
-    strength: number,
+    { goesOn, share, shore }: Shown,
     x: number,
     y: number,
     tilePx: number,
   ): void {
-    for (const at of points) this.p.smoke.add(x, y, tilePx, at, b.id * 3 + at[0], strength);
+    for (const at of points) {
+      const burns = goesOn && !(shore && depthAt(shore, at[0], at[1]) > 0);
+      const strength = (burns ? 1 : 1 - share) * this.strength;
+      this.p.smoke.add(x, y, tilePx, at, b.id * 3 + at[0], strength);
+    }
   }
 
   private putShadow(files: LookFiles, own: Shown, x: number, y: number, tilePx: number): void {
@@ -330,7 +347,7 @@ export class BuildingLayer {
     const cx = x + Math.round(box[0] * k) - box[0] * k;
     const cy = y + Math.round(box[1] * k) - box[1] * k;
     const cell = cells?.[STRIP[state]];
-    for (const part of wet ? [wet, own.goesOn && work ? this.wetWork(files, own) : null] : []) {
+    for (const part of wet ? [wet, own.goesOn && work ? this.wetWork(files, own, b) : null] : []) {
       if (!part) continue;
       standing.put(part.texture, cx + part.x * k, cy + part.y * k, k).alpha = strength;
       if (share >= 0.5) this.hide(f, b, files, own, part.texture, cx, cy, part.x, part.y);
@@ -379,12 +396,13 @@ export class BuildingLayer {
   }
 
   /** The building as it stands in water `deep` steps high. Until its sheet of heights has come, only its foot is taken away. */
-  private wetPicture(files: LookFiles, own: Shown, deep: number): WetPicture {
+  private wetPicture(files: LookFiles, own: Shown, deep: number, b: Building): WetPicture {
     const { look, drawing, body } = files;
-    const { state, low, front, cells } = own;
+    const { state, low, front, cells, shore } = own;
     const shade = shadeOf(own, own.goesOn);
-    const key = `${body[state]}${shade === SHADE.work ? '+' : ''}${front ? '' : ' by its strip'}`;
-    return this.p.wet.get(key, deep, () => ({
+    const how = shore ? ` of ${b.id}` : front ? '' : ' by its strip';
+    const key = `${body[state]}${shade === SHADE.work ? '+' : ''}${how}`;
+    return this.p.wet.get(key, shore ?? deep, () => ({
       body: own.body.texture,
       bodyBox: look.b[state] ?? [0, 0, 1, 1],
       low: low?.texture ?? null,
@@ -398,17 +416,21 @@ export class BuildingLayer {
     }));
   }
 
-  /** Those who work on in shallow water: of them nobody knows the heights, so the strip at the building's foot is taken. */
-  private wetWork(files: LookFiles, own: Shown): WetPicture {
+  /**
+   * What is laid over a building while work goes on in shallow water: of it nobody knows the heights, so the strip at the
+   * building's foot is taken. On a shore the place at which it is seen tells whether it lies on the dry part.
+   */
+  private wetWork(files: LookFiles, own: Shown, b: Building): WetPicture {
     const { look, drawing, body } = files;
-    return this.p.wet.get(`${body.work}`, 1, () => ({
+    const { shore } = own;
+    return this.p.wet.get(shore ? `${body.work} of ${b.id}` : `${body.work}`, shore ?? 1, () => ({
       body: (own.work as Photo).texture,
       bodyBox: look.b.work ?? [0, 0, 1, 1],
       low: own.low?.texture ?? null,
       strip: own.cells?.[STRIP[own.state]],
       shade: undefined,
-      front: null,
-      frontCell: undefined,
+      front: shore ? (own.front?.texture ?? null) : null,
+      frontCell: shore ? look.front?.[own.state] : undefined,
       ppt: drawing.ppt,
       small: drawing.small,
       h: drawing.h,
@@ -432,7 +454,7 @@ export class BuildingLayer {
 
   // ------------------------------------------------------------------ by the old drawing
 
-  private putDrawing(f: Frame, b: Building, flood: Flood, x: number, y: number): void {
+  private putDrawing(f: Frame, b: Building, x: number, y: number): void {
     const px = f.view.tilePx;
     const above = buildingHeight(b.type, b.level ?? 0) + 1;
     if (
@@ -442,7 +464,8 @@ export class BuildingLayer {
       y + (b.h + 1) * px <= 0
     )
       return;
-    const key = describeBuilding(this.desc, b, this.p.town.pictureIndex(b.type), this.season, flood.wet);
+    const wet = standsInWater(f.s.map, b);
+    const key = describeBuilding(this.desc, b, this.p.town.pictureIndex(b.type), this.season, wet);
     const d = this.p.standIns.building(this.desc, key);
     const k = px / d.px;
     const [left, top] = [Math.round(x - d.ox * k), Math.round(y - d.oy * k)];
@@ -486,6 +509,8 @@ interface Shown {
   share: number;
   /** Whether people work on in the water. */
   goesOn: boolean;
+  /** The depth point by point, where the water stands under a part of it only. */
+  shore: Shore | null;
   /** The same building as it stands in the water, or null where it is dry. */
   wet: WetPicture | null;
 }

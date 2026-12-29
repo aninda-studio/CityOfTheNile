@@ -318,6 +318,16 @@ the water like a slab. Low places seemed to float: rows of drying bricks, mats, 
   a graphics chip the steps are twice as high, so that fewer pictures have to be made. At most three are made in a frame, and 40 MB of them are kept.
 - **What would rise less than half a metre out of the water is not shown at all.** Nobody leaves mats, jars and bricks in the flood, and half under water they seem to swim. A
   place of which nothing is left to see is drowned; its shadow goes with it, and the shadow of what stands ends where the water begins.
+- **Where the water does not cover a place alike, the ground is measured point by point** (29 December 2026, `src/render/scene/under.ts`). A dock lies half on the bank and half
+  before it, and at the flood's edge a yard is wet on one side only. One depth for all of it drew grain heaps, jars and a boat on her trestles as if they floated, and
+  whatever had more dry tiles than wet ones stood on brown water with its feet dry. Now four points to a tile side ask the painter's own edge of the water how deep it is there. What stands on a dry
+  point stays as it is; what stands in the water is cut by the depth at its own foot. One depth still does for whatever is wholly under water on fairly even ground (1.5 cubits),
+  and nothing is measured while the river keeps to its bed (up to 8.5 cubits).
+- **From the brink the water grows deep by half a tile on a tile at most** (by eye). The pictures are made on level ground: cut by the true depth of a steep bank, a boat that lies
+  at the brink lost half her hull along a ragged line.
+- Each stage of the river needs a picture of its own there, for this one building. So the river is shown in stages of half a cubit (a whole one without a graphics chip), and the
+  same pictures serve again when it falls. The ground is measured once until something is built or dug, three buildings a frame at most. At Giza 43 of 134 buildings have to be measured in
+  the flood, at Thebes 35, in the first village 19: 3 to 6 ms in all, 10 to 22 ms in a browser without its optimiser; each change of the level costs 0.3 to 1 ms.
 - **Nobody works in water over the knee** (0.1 tile; `KNEE` in `src/life/errands.ts`). Up to there a place that the rules allow to work in the flood goes on; deeper, its
-  people stay away and its fire is out.
+  people stay away and its fire is out. A place that stays dry over the greater part of its ground goes on too, and a fire burns as long as its own hearth is dry.
 - A damaged building has no front sheet. It loses only the lowest strip.

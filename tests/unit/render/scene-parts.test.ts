@@ -26,14 +26,14 @@ import { fittingSize, sizeFor } from '../../../src/render/scene/stand-ins';
 import { standsInWater } from '../../../src/render/scene/town';
 import {
   DEEP_STEP,
-  type Dry,
   deepOver,
   noteFlood,
   RISE_MS,
+  type Shore,
   stepsOf,
-  WetPictures,
   wetness,
-} from '../../../src/render/scene/wet';
+} from '../../../src/render/scene/under';
+import { type Dry, WetPictures } from '../../../src/render/scene/wet';
 import { roomFor, type StandIn } from '../../../src/render/sprites';
 import { TILE } from '../../../src/render/types';
 
@@ -245,16 +245,16 @@ describe('the pictures of what stands in water', () => {
   function store(bytes = 1) {
     const made: string[] = [];
     const maker = {
-      make: (d: Dry, deep: number) => {
+      make: (d: Dry, deep: number, shore: Shore | null) => {
         const texture = new Texture();
-        texture.label = `${d.body.label} ${deep.toFixed(2)}`;
+        texture.label = `${d.body.label} ${shore ? `on ${shore.name}` : deep.toFixed(2)}`;
         made.push(texture.label);
         return { texture, x: 0, y: 0, shade: null, bytes };
       },
       destroy: vi.fn(),
     };
     const pictures = new WetPictures(maker);
-    const get = (name: string, deep: number): string => {
+    const get = (name: string, deep: number | Shore): string => {
       const body = new Texture();
       body.label = name;
       return pictures.get(name, deep, () => ({ body }) as unknown as Dry).texture.label ?? '';
@@ -273,6 +273,19 @@ describe('the pictures of what stands in water', () => {
       'house 0.08',
     ]);
     expect(t.made).toEqual(['house 0.08', 'house 0.12']);
+  });
+
+  it('are made once for each shore and level too, and serve again when the river falls', () => {
+    const t = store();
+    const shore = (name: string) => ({ name }) as unknown as Shore;
+    t.pictures.beginFrame();
+    expect([t.get('dock', shore('1 at 12')), t.get('dock', shore('1 at 12.5'))]).toEqual([
+      'dock on 1 at 12',
+      'dock on 1 at 12.5',
+    ]);
+    t.pictures.beginFrame();
+    expect(t.get('dock', shore('1 at 12'))).toBe('dock on 1 at 12');
+    expect(t.made).toHaveLength(2);
   });
 
   it('are not all made in one frame when the river has climbed a step: others stand in until then', () => {

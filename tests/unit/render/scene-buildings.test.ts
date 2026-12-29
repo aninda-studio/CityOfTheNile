@@ -27,7 +27,16 @@ vi.mock('../../../src/render/pictures', async (original) => {
       ...drawing,
       w: 2,
       h: 2,
-      looks: { '': { ...look(all), front: { idle: [4, 6, -3, -20, 94, 103] } } },
+      looks: {
+        '': {
+          ...look(all),
+          front: { idle: [4, 6, -3, -20, 94, 103] },
+          smoke: [
+            [1, 1.2, 0.4, 0.5],
+            [1, 3.2, 0.4, 0.5],
+          ],
+        },
+      },
     },
     pyramid: { ...drawing, w: 9, h: 9, steps: [0, 4], looks: { s00: look(['idle']), s01: look(['idle']) } },
   };
@@ -35,12 +44,15 @@ vi.mock('../../../src/render/pictures', async (original) => {
 });
 
 import { CONTENT } from '../../../src/content';
+import { QC } from '../../../src/core/constants';
+import { floodSills } from '../../../src/core/flood';
 import { createMap } from '../../../src/core/map';
 import { makeBuilding } from '../../../src/core/state';
 import {
   type Building,
   type BuildingId,
   type GameState,
+  type MapState,
   type SimContext,
   Terrain,
 } from '../../../src/core/types';
@@ -51,7 +63,8 @@ import { BuildingLayer, type BuildingParts } from '../../../src/render/scene/bui
 import { SpritePool } from '../../../src/render/scene/pool';
 import type { Photo } from '../../../src/render/scene/textures';
 import type { Frame } from '../../../src/render/scene/town';
-import { RISE_MS, type WetPictures } from '../../../src/render/scene/wet';
+import { RISE_MS, type Shore } from '../../../src/render/scene/under';
+import type { WetPictures } from '../../../src/render/scene/wet';
 import type { Scenery } from '../../../src/render/scenery';
 import { TILE } from '../../../src/render/types';
 
@@ -101,8 +114,8 @@ function stage() {
       },
     },
     wet: {
-      get: (key: string, deep: number, dry: Parameters<WetPictures['get']>[2]) => {
-        const name = `${key.replace('.webp?v=1', '')} in ${deep}`;
+      get: (key: string, deep: number | Shore, dry: Parameters<WetPictures['get']>[2]) => {
+        const name = `${key.replace('.webp?v=1', '')} in ${typeof deep === 'number' ? deep : 'part'}`;
         const shade = dry().shade ? { texture: drawn(`shade of ${name}`).texture, x: 0, y: 0 } : null;
         return { texture: drawn(`wet ${name}`).texture, x: 0, y: 0, shade, bytes: 0, used: 0 };
       },
@@ -151,8 +164,13 @@ for (let y = 0; y < W; y++) map.terrain[y * W] = Terrain.Water;
 map.elev.fill(0);
 const ctx = { content: CONTENT, mission: null } as unknown as SimContext;
 
+/** The same river, and a step in the land: north of row 13 it lies at 9 cubits, south of it at 17. */
+const step = createMap(W, W);
+for (let y = 0; y < W; y++) step.terrain[y * W] = Terrain.Water;
+for (let i = 0; i < W * W; i++) step.elev[i] = (i < 13 * W ? 9 : 17) * QC;
+
 beforeEach(() => {
-  map.water.fill(0);
+  drain();
   map.rev++;
 });
 
@@ -162,19 +180,33 @@ const finished = (type: BuildingId, more: Partial<Building> = {}): Building => (
   ...more,
 });
 
-function flood(b: Building): void {
-  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) map.water[y * W + x] = 1;
+/** The river comes over the land, as the rules let it. */
+function flood(level = Number.POSITIVE_INFINITY, on = map): void {
+  const sills = floodSills(on);
+  for (let i = 0; i < W * W; i++) on.water[i] = (sills[i] as number) < level * QC ? 1 : 0;
+  on.waterRev++;
+}
+
+function drain(): void {
+  map.water.fill(0);
+  map.waterRev++;
 }
 
 /** The river stands at two cubits when nothing else is said: six steps of water, over the knee. */
 function frame(
   b: Building,
   now = 0,
-  more: Partial<{ left: number; still: boolean; level: number }> = {},
+  more: Partial<{ left: number; still: boolean; level: number; on: MapState }> = {},
 ): Frame {
   const flood = { level: more.level ?? 2 };
   return {
-    s: { map, buildings: [b], day: 0, flood, labour: { worksHands: 4 } } as unknown as GameState,
+    s: {
+      map: more.on ?? map,
+      buildings: [b],
+      day: 0,
+      flood,
+      labour: { worksHands: 4 },
+    } as unknown as GameState,
     ctx,
     o: { reducedMotion: more.still ?? false } as Frame['o'],
     vp: makeViewport(800, 800, 1),
@@ -309,7 +341,7 @@ describe('a building in the flood', () => {
     more: { still?: boolean; level?: number } = {},
   ) {
     show(t, b, frame(b, NOW, more));
-    flood(b);
+    flood();
     show(t, b, frame(b, NOW + 1, more));
     return show(t, b, frame(b, NOW + 1 + after, more));
   }
@@ -345,7 +377,7 @@ describe('a building in the flood', () => {
     t.arrive(...known);
     const b = finished('bakery');
     rise(t, b, 2 * RISE_MS, { level: 1 });
-    map.water.fill(0);
+    drain();
     const gone = NOW + 9 * RISE_MS;
     show(t, b, frame(b, gone, { level: 0 }));
     const half = show(t, b, frame(b, gone + RISE_MS / 2, { level: 0 }));
@@ -399,6 +431,46 @@ describe('a building in the flood', () => {
   });
 });
 
+describe('a building that stands in the flood with one end only', () => {
+  const known = ['bakery', 'bakery-low', 'bakery-work', 'bakery-front'];
+  /** Six tiles long; its fires burn 1.2 and 3.2 tiles from its northern end. */
+  const long = (y: number) => finished('bakery', { x: 10, y, w: 2, h: 6, active: true });
+  const at14 = (b: Building) => frame(b, 0, { on: step, level: 14 });
+
+  it('is worked at on the dry ground, and only the fire there burns', () => {
+    const t = stage();
+    t.arrive(...known);
+    flood(14, step);
+    const b = long(11);
+    expect(show(t, b, at14(b))).toEqual({
+      standing: ['wet bakery+ of 1 in part', 'wet bakery-work of 1 in part'],
+      shadows: ['shade of bakery+ of 1 in part'],
+    });
+    expect(t.smoke.map((x) => x.strength)).toEqual([0, 1]);
+  });
+
+  it('is left to the river when most of it stands in deep water', () => {
+    const t = stage();
+    t.arrive(...known);
+    flood(14, step);
+    const b = long(9);
+    expect(show(t, b, at14(b)).standing).toEqual(['wet bakery of 1 in part']);
+    expect(t.smoke.filter((x) => x.strength > 0)).toEqual([]);
+  });
+
+  it('stands as if it were dry, or loses the strip at its foot, until its sheet of heights has come', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low', 'bakery-work');
+    flood(14, step);
+    const dry = long(11);
+    expect(show(t, dry, at14(dry)).standing).toEqual(['bakery', 'bakery-work']);
+    expect(t.smoke.map((x) => x.strength)).toEqual([1, 1]);
+    expect(t.asked).toContain('bakery-front.webp?v=1');
+    const wet = { ...long(9), id: 2 };
+    expect(show(t, wet, at14(wet)).standing).toEqual(['wet bakery by its strip in 10']);
+  });
+});
+
 describe('a great work', () => {
   it('is shown by the step it has reached, and covered with mud at the foot when it is damaged', () => {
     const t = stage();
@@ -428,9 +500,9 @@ describe('a yard between the buildings', () => {
   });
 
   /** Puts one yard into the scene, as one frame does. */
-  function put(t: ReturnType<typeof stage>, g: Scenery, strength = 1, now = 0, day = 0) {
+  function put(t: ReturnType<typeof stage>, g: Scenery, strength = 1, now = 0, day = 0, more = {}) {
     const { standing, shadows } = t.parts;
-    const f = frame(finished('granary'), now);
+    const f = frame(finished('granary'), now, more);
     (f.s as { day: number }).day = day;
     t.smoke.length = 0;
     standing.begin();
@@ -462,12 +534,26 @@ describe('a yard between the buildings', () => {
     const days = Array.from({ length: 40 }, (_, k) => put(t, g, 1, 0, k * 45).standing.length);
     expect(days.filter((n) => n === 2).length).toBeGreaterThan(8);
     expect(days.filter((n) => n === 1).length).toBeGreaterThan(8);
-    for (let y = 6; y < 8; y++) for (let x = 6; x < 8; x++) map.water[y * W + x] = 1;
-    put(t, g, 1, 1000);
+    // On the sixtieth day of forty years, when the river stands high.
+    flood();
+    put(t, g, 1, 1000, 60);
     for (let k = 0; k < 40; k++) {
-      expect(put(t, g, 1, 9000, k * 45).standing).toEqual(['wet bakery by its strip in 6']);
+      expect(put(t, g, 1, 9000, 60 + k * 365).standing).toEqual(['wet bakery by its strip in 6']);
       expect(t.smoke).toEqual([]);
     }
+  });
+
+  it('stays in use where only a corner of it lies in the water', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low', 'bakery-work', 'bakery-front');
+    flood(14, step);
+    const g = { ...yard(), y: 11, h: 6 };
+    const days = Array.from(
+      { length: 40 },
+      (_, k) => put(t, g, 1, 0, 60 + k * 365, { on: step, level: 14 }).standing.length,
+    );
+    expect(days.filter((n) => n === 2).length).toBeGreaterThan(8);
+    expect(days.filter((n) => n === 1).length).toBeGreaterThan(8);
   });
 
   it('steps back while the player places something: faint, with a faint shadow, and hiding nobody', () => {

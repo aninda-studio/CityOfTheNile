@@ -19,7 +19,8 @@ import type { SpritePool } from './pool';
 import type { Shadows } from './shadows';
 import type { Photo } from './textures';
 import type { Frame } from './town';
-import { deepOver, stepsOf, type WetPicture, type WetPictures } from './wet';
+import { deepOver, stepsOf } from './under';
+import type { WetPicture, WetPictures } from './wet';
 
 /** Below this zoom standing plants are specks and are left out; up to the second they come into view. */
 const PLANTS_FROM = 0.62;

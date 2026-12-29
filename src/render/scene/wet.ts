@@ -4,9 +4,11 @@
 // of its points stands, the height of every point over the ground is known; what lies under the water is rubbed
 // out here, together with all that hardly rises over it: jars, mats, rows of drying bricks. Nobody leaves such
 // things in the flood, and half under water they would seem to swim. The shadows go under with them. The result
-// is kept, once for each look and depth. In the scene the dry picture fades over the wet one while the water
-// comes or goes; after that the water climbs the walls in small steps, with the river. Why it is done so:
-// docs/design/notes/pictures.md, "What stands in the flood". Reeds turn to straw here too, in the water or out of it.
+// is kept, once for each look and depth; where the water does not cover the whole place alike (under.ts), once for
+// each building and stage of the river, and what stands on the dry part stays. In the scene the dry picture fades
+// over the wet one while the water comes or goes; after that the water climbs the walls in small steps, with the
+// river. Why it is done so: docs/design/notes/pictures.md, "What stands in the flood". Reeds turn to straw here too,
+// in the water or out of it.
 import {
   Container,
   Geometry,
@@ -20,82 +22,20 @@ import {
   UniformGroup,
   type WebGLRenderer,
 } from 'pixi.js';
-import { QC } from '../../core/constants';
-import { floodSills } from '../../core/flood';
-import type { MapState } from '../../core/types';
-import { DEVICE } from '../device';
-import { CUBIT } from '../land/form';
+import { byteTexture } from '../land/chip';
 import type { Box, Cell } from '../pictures';
 import { LIFT, SHADOW_RIGHT, SHADOW_UP } from './light';
 import { BYTES_PER_PIXEL } from './textures';
+import { DEEP_STEP, DEEPEST, FILM, MOST_POINTS, type Shore } from './under';
 
 /** Bytes kept before wet pictures that are no longer shown are dropped. */
 const BUDGET = 40 * 1024 * 1024;
-/** How long the water takes to climb a wall or to leave it; the land moves its water in the same time. */
-export const RISE_MS = 1000;
-
-/** The water at a wall is shown in steps of this height, in tiles (18 cm), so that a picture serves for some days. */
-export const DEEP_STEP = 0.04;
-/** The deepest that is shown: 2 m. */
-const DEEPEST = 11;
 /** What does not rise this far over the water, in tiles (nearly half a metre), is not shown at all. */
 const STANDS = 0.1;
+/** The deepest that is shown, in tiles. */
+const MOST_DEEP = DEEPEST * DEEP_STEP;
 /** Wet pictures made in one frame when others can stand in for a moment; the rest wait for the next. */
 const MOST_A_FRAME = 3;
-/** Without a graphics chip the water climbs in steps twice as high, so that fewer pictures have to be made. */
-const COARSE = 2;
-
-/** Whether a building stands in water, since when, and how deep it was when it last did, in steps. */
-export interface Flood {
-  wet: boolean;
-  since: number;
-  deep: number;
-}
-
-/** Notes whether a building stands in water now. One that is seen for the first time has always stood so. */
-export function noteFlood(flood: Flood | undefined, wet: boolean, now: number, deep = 1): Flood {
-  if (!flood) return { wet, since: Number.NEGATIVE_INFINITY, deep };
-  if (flood.wet !== wet) {
-    // Turned round half way: go back from where it is.
-    const left = Math.max(0, RISE_MS - (now - flood.since));
-    flood.wet = wet;
-    flood.since = now - left;
-  }
-  if (wet) flood.deep = deep;
-  return flood;
-}
-
-/** How far the water has climbed: 0 dry, 1 wet. */
-export function wetness(flood: Flood, now: number, still: boolean): number {
-  const share = still ? 1 : Math.min(1, Math.max(0, (now - flood.since) / RISE_MS));
-  return flood.wet ? share : 1 - share;
-}
-
-/** How deep water stands over the flooded part of a footprint when the river is at `level` cubits, in steps, 1 at least. */
-export function deepOver(
-  map: MapState,
-  b: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
-  level: number,
-): number {
-  const sills = floodSills(map);
-  let sum = 0;
-  let wet = 0;
-  for (let y = b.y; y < b.y + b.h; y++) {
-    for (let x = b.x; x < b.x + b.w; x++) {
-      const over = level - (sills[y * map.w + x] ?? 255) / QC;
-      if (over <= 0) continue;
-      sum += over;
-      wet++;
-    }
-  }
-  return stepsOf(wet > 0 ? (sum / wet) * CUBIT : 0);
-}
-
-/** A depth in tiles as steps, 1 at least. */
-export function stepsOf(tiles: number): number {
-  const by = DEVICE.slow ? COARSE : 1;
-  return Math.min(DEEPEST, Math.max(1, Math.round(tiles / (DEEP_STEP * by)) * by));
-}
 
 export interface WetPicture {
   texture: Texture;
@@ -148,6 +88,8 @@ uniform vec2 uSize;     // of the picture, in its own pixels
 uniform vec4 uCell;     // the front sheet's part: where it begins on the sheet, and from the footprint's corner
 uniform vec2 uCellSize; // none where there is no sheet
 uniform vec3 uMeasure;  // sheet pixels a tile, tiles that the sheet's numbers span, depth of the water
+uniform sampler2D uGround; // its depth point by point, where it does not cover the whole footprint alike
+uniform vec3 uParts;    // these points from west to east and north to south (none where it does), and to a tile
 out vec4 colour;
 
 float read(ivec2 i) {
@@ -161,7 +103,25 @@ float southAt(vec2 at) {
   if (v == 0.) v = max(max(read(i + ivec2(1, 0)), read(i - ivec2(1, 0))), max(read(i + ivec2(0, 1)), read(i - ivec2(0, 1))));
   return v > 0. ? v * uMeasure.y - 1. : -9.;
 }
+// The same between the points of the sheet, as long as one thing is seen at all four of them.
+float southBetween(vec2 at) {
+  vec2 p = at * uMeasure.x - uCell.zw - .5;
+  ivec2 i = ivec2(floor(p));
+  vec2 f = p - vec2(i);
+  vec4 v = vec4(read(i), read(i + ivec2(1, 0)), read(i + ivec2(0, 1)), read(i + ivec2(1, 1))) * uMeasure.y - 1.;
+  float least = min(min(v.x, v.y), min(v.z, v.w));
+  float most = max(max(v.x, v.y), max(v.z, v.w));
+  if (least <= -1. || most - least > .08) return southAt(at);
+  return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y);
+}
 float highAt(vec2 at, float south) { return (south - at.y) / ${LIFT.toFixed(2)}; }
+// How deep the water stands at a point of the footprint, in tiles; 0 where it is dry.
+float deepAt(vec2 place) {
+  if (uParts.x == 0.) return uMeasure.z;
+  vec2 at = clamp(place * uParts.z, vec2(.5), uParts.xy - .5) / ${MOST_POINTS.toFixed(1)};
+  float deep = textureLod(uGround, at, 0.).r * ${MOST_DEEP.toFixed(2)};
+  return deep < ${FILM.toFixed(2)} ? 0. : deep;
+}
 `;
 
 /** Of a photograph that which stands out of the water. */
@@ -179,13 +139,13 @@ void main() {
   vec4 c = texture(uPicture, vAt / uSize);
   if (c.a == 0.) discard;
   c.rgb = withered(c);
-  float deep = uMeasure.z;
+  vec2 at = (vAt + uCorner.xy) / uCorner.z;
+  float south = southBetween(at);
+  float deep = deepAt(vec2(at.x, south < -1.5 ? at.y : south));
   if (deep == 0.) {
     colour = c;
     return;
   }
-  vec2 at = (vAt + uCorner.xy) / uCorner.z;
-  float south = southAt(at);
   float high = highAt(at, south);
   if (high < deep - .02) discard;
   // Up the same thing, as long as it goes on: a wall, a post, the side of a heap.
@@ -209,32 +169,37 @@ void main() {
 
 /**
  * The same for a shadow. It is as much shorter as the water is deep. And from each of its points the way is gone
- * back towards the sun, to see whether it is something above the water that stands in the light.
+ * back towards the sun, to see whether it is something above the water that stands in the light. Where the water covers
+ * only a part of the ground a shadow on the dry part stays, and one on the water needs somebody to throw it.
  */
 const SHADE = `${HEIGHTS}
 uniform vec4 uPart;     // where the shadow begins on its sheet, and from the footprint's corner
 
 void main() {
   vec2 sheet = vec2(textureSize(uPicture, 0));
-  float deep = uMeasure.z;
+  vec2 from = (vAt + uPart.zw) / uMeasure.x;
+  bool inPart = uParts.x > 0.;
+  float deep = inPart ? 0. : uMeasure.z;
+  float cut = inPart ? 0. : deep + ${(STANDS / 2).toFixed(2)};
   vec2 fall = vec2(${SHADOW_RIGHT}, -${SHADOW_UP});
   vec4 c = vec4(1.);
   for (int k = 0; k <= 6; k++) {
-    vec2 q = vAt + fall * (deep + ${(STANDS / 2).toFixed(2)}) * uMeasure.x * float(k) / 6.;
+    vec2 q = vAt + fall * cut * uMeasure.x * float(k) / 6.;
     vec2 inside = step(vec2(.5), q) * step(q, uSize - .5);
     c = min(c, texture(uPicture, (uPart.xy + clamp(q, vec2(.5), uSize - .5)) / sheet) * inside.x * inside.y);
   }
   if (c.a == 0.) discard;
-  float held = uCellSize.x > 0. ? 0. : 1.;
-  vec2 from = (vAt + uPart.zw) / uMeasure.x;
+  float held = uCellSize.x > 0. && !(inPart && deepAt(from) == 0.) ? 0. : 1.;
   for (int k = 0; k < 28 && held == 0.; k++) {
     float n = float(k);
     float z = .04 + .05 * n + .003 * n * n;
     vec2 place = from - fall * z;
     vec2 seen = vec2(place.x, place.y - ${LIFT.toFixed(2)} * (z + deep));
     float south = southAt(seen);
+    float under = deepAt(vec2(seen.x, south));
+    float stands = under > 0. ? under + ${STANDS.toFixed(2)} : 0.;
     // Something is seen there that stands out of the water, and the way of the light leads through it or behind it.
-    if (highAt(seen, south) > deep + ${STANDS.toFixed(2)} && place.y < south + .05 && place.y > south - 1.2) held = 1.;
+    if (highAt(seen, south) > stands && place.y < south + .05 && place.y > south - 1.2) held = 1.;
   }
   colour = c * held;
 }`;
@@ -255,6 +220,7 @@ function makePass(fragment: string, name: string, own: Readonly<Record<string, 3
     uCell: 4,
     uCellSize: 2,
     uMeasure: 3,
+    uParts: 3,
     ...own,
   } as const)) {
     const value = new Float32Array(length);
@@ -270,6 +236,8 @@ function makePass(fragment: string, name: string, own: Readonly<Record<string, 3
       uPictureSampler: Texture.EMPTY.source.style,
       uFront: Texture.EMPTY.source,
       uFrontSampler: Texture.EMPTY.source.style,
+      uGround: Texture.EMPTY.source,
+      uGroundSampler: Texture.EMPTY.source.style,
     },
   });
   const geometry = new Geometry({
@@ -281,9 +249,9 @@ function makePass(fragment: string, name: string, own: Readonly<Record<string, 3
   return { mesh, shader, numbers, group };
 }
 
-/** Who makes a wet picture; `deep` is in tiles. */
+/** Who makes a wet picture; `deep` is in tiles, and `shore` counts instead of it where the water covers only a part. */
 export interface Maker {
-  make(d: Dry, deep: number): Omit<WetPicture, 'used'>;
+  make(d: Dry, deep: number, shore: Shore | null): Omit<WetPicture, 'used'>;
   destroy(): void;
 }
 
@@ -308,11 +276,13 @@ export class WetPictures {
   }
 
   /**
-   * The picture without what is under water that stands `deep` steps high, 0 where it is dry; `key` names the look, `dry`
-   * is only called to make it. When many are to be made at once, the picture of another depth may stand in for a moment.
+   * The picture without what is under water that stands `deep` steps high, 0 where it is dry, or as a shore says, point by
+   * point; `key` names the look, and with a shore the building too; `dry` is only called to make it. When many are to be
+   * made at once, the picture of another depth may stand in for a moment.
    */
-  get(key: string, deep: number, dry: () => Dry): WetPicture {
-    const name = `${key} ${deep}`;
+  get(key: string, deep: number | Shore, dry: () => Dry): WetPicture {
+    const shore = typeof deep === 'number' ? null : deep;
+    const name = `${key} ${shore ? shore.name : deep}`;
     const other = this.latest.get(key);
     let picture = this.kept.get(name);
     if (!picture && other && this.made >= MOST_A_FRAME) {
@@ -320,7 +290,10 @@ export class WetPictures {
       picture = other;
     }
     if (!picture) {
-      picture = { ...this.maker.make(dry(), deep * DEEP_STEP), used: 0 };
+      picture = {
+        ...this.maker.make(dry(), typeof deep === 'number' ? deep * DEEP_STEP : 0, shore),
+        used: 0,
+      };
       this.made++;
       this.kept.set(name, picture);
       this.bytes += picture.bytes;
@@ -363,6 +336,9 @@ export class WetMaker implements Maker {
   private readonly shadeStage = new Container();
   private readonly bodyPass = makePass(BODY, 'drowned body', { uCorner: 4 });
   private readonly shadePass = makePass(SHADE, 'drowned shade', { uPart: 4 });
+  /** The depths of the shore that is being used, one point each. */
+  private readonly ground = new Uint8Array(MOST_POINTS * MOST_POINTS * 4);
+  private readonly groundTexture = byteTexture(this.ground, MOST_POINTS, MOST_POINTS, true);
 
   constructor(private readonly renderer: WebGLRenderer) {
     this.strip.blendMode = 'erase';
@@ -377,18 +353,34 @@ export class WetMaker implements Maker {
       pass.shader.destroy();
     }
     for (const stage of [this.stage, this.bodyStage, this.shadeStage]) stage.destroy({ children: true });
+    this.groundTexture.destroy();
   }
 
-  make(d: Dry, deep: number): Omit<WetPicture, 'used'> {
+  make(d: Dry, deep: number, shore: Shore | null = null): Omit<WetPicture, 'used'> {
     const [x, y, width, height] = d.bodyBox;
     const texture = this.target(width, height, true);
+    this.lay(shore);
     if (deep === 0 || (d.front && d.frontCell)) this.withoutDrowned(d, deep, texture);
     else this.withoutStrip(d, texture);
     texture.source.updateMipmaps();
-    const shade = deep > 0 && d.low && d.shade ? this.shadeOf(d, d.low, d.shade, deep) : null;
+    const shade = (deep > 0 || shore) && d.low && d.shade ? this.shadeOf(d, d.low, d.shade, deep) : null;
     const small = shade ? shade.texture.width * shade.texture.height * 4 : 0;
     const bytes = Math.round(width * height * BYTES_PER_PIXEL) + small;
     return { texture, x, y, shade, bytes };
+  }
+
+  /** Tells both shaders how the water lies under the footprint. */
+  private lay(shore: Shore | null): void {
+    if (shore) {
+      const { w, deep } = shore;
+      for (let k = 0; k < deep.length; k++) {
+        const at = Math.floor(k / w) * MOST_POINTS + (k % w);
+        this.ground[at * 4] = Math.round(((deep[k] as number) / MOST_DEEP) * 255);
+      }
+      this.groundTexture.update();
+    }
+    for (const { numbers } of [this.bodyPass, this.shadePass])
+      numbers.uParts?.set(shore ? [shore.w, shore.h, shore.fine] : [0, 0, 0]);
   }
 
   private target(width: number, height: number, copies: boolean): RenderTexture {
@@ -429,6 +421,8 @@ export class WetMaker implements Maker {
     group.update();
     this.read(shader, 'uPicture', picture);
     this.read(shader, 'uFront', front ?? Texture.EMPTY);
+    shader.resources.uGround = this.groundTexture;
+    shader.resources.uGroundSampler = this.groundTexture.style;
     this.renderer.render({ container, target, clear: true, clearColor: NOTHING });
     this.read(shader, 'uPicture', Texture.EMPTY);
     this.read(shader, 'uFront', Texture.EMPTY);
