@@ -110,8 +110,12 @@ const WORTH = 16;
 const LEAST_GREEN = 0.3;
 /** Where nothing in reach will do it looks again after so many seconds. */
 const LATER = 12;
-/** So many days before the year turns they go up, for then the river begins to rise: [guess]. */
+/**
+ * So many days before the year turns they go up, for then the river begins to rise: [guess]. A herd that loses its
+ * ground to the water in the weeks before that goes up at once, not for a few days to another ground.
+ */
 const UP_BEFORE = 12;
+const UP_AT_ONCE = 25;
 /** For less than so much of an hour it does not lie down, and after this hour it looks for no other ground, but goes home. */
 const WORTH_WHILE = 0.5;
 const LATE = 16.2;
@@ -300,7 +304,8 @@ export class Herd extends Company {
     const wanted = this.stageNow();
     if (wanted !== this.stage) this.turnTo(wanted);
     // Water has come to where it stands, or the grass is under the plough: somewhere else.
-    else if (this.stage !== 'pen' && this.spoilt) this.turnTo(this.clock.between(LATE, 24) ? 'pen' : wanted);
+    else if (this.stage !== 'pen' && this.spoilt)
+      this.turnTo(this.clock.between(LATE, 24) ? 'pen' : this.daysLeft < UP_AT_ONCE ? 'high' : wanted);
   }
 
   private stageNow(): Stage {
@@ -312,13 +317,19 @@ export class Herd extends Company {
     if (!driven || !clock.between(5.6, 17.4)) return 'pen';
     // Whoever is at home so late goes out no more.
     if (stage === 'pen' && clock.between(LATE, 24)) return 'pen';
-    if (town.flood || town.day < UP_BEFORE || town.day >= K.daysPerYear - UP_BEFORE) return 'high';
+    if (town.flood || town.day < UP_BEFORE) return 'high';
+    if (this.daysLeft <= (stage === 'high' ? UP_AT_ONCE : UP_BEFORE)) return 'high';
     // In the great heat it is at the water by half past ten and rests until three; in winter it rests an hour.
     const hot = Math.max(0, town.weather.heat);
     const [drinks, lies, eats] = [11.5 - hot, 12.6 - hot, 13.6 + hot * 1.4];
     if (clock.between(drinks, stage === 'water' ? lies : lies - WORTH_WHILE)) return 'water';
     if (clock.between(drinks, stage === 'rest' ? eats : eats - WORTH_WHILE)) return 'rest';
     return 'graze';
+  }
+
+  /** Days until the year turns. */
+  private get daysLeft(): number {
+    return K.daysPerYear - this.town.day;
   }
 
   /** Whether water stands in the pen or before its gate, or will within weeks. */
