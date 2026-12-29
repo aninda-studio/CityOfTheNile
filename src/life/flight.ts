@@ -5,8 +5,9 @@
 // a kite goes round in slow circles, a swallow darts to and fro, a kestrel hangs on one spot.
 import type { Being } from './being';
 import type { Flight } from './kinds';
+import { mps } from './kinds/kind';
 import { scatter } from './scatter';
-import type { Fly, Leap, Soar } from './steps';
+import type { Fly, Leap, Point, Soar } from './steps';
 import type { Weather } from './types';
 import { type Ground, onTheSpot, turnBetween } from './walk';
 
@@ -19,6 +20,14 @@ const LAST = 0.16;
 const TOUCH = 0.22;
 /** Seconds of its approach after which it takes the straight way down. */
 const PATIENCE = 2.2;
+/** How high above its place it is where its approach begins, in tiles; and what a tile more on the way there adds. */
+const COMES_IN = 0.9;
+const SLOPE = 0.3;
+/**
+ * How fast it lets itself down at most, in tiles a second. Vultures that came down quickly from some hundred metres
+ * sank by 8.3 metres a second at the utmost (docs/research/life/birds.md, 1).
+ */
+const SINKS = mps(6);
 /** What the wind adds to the way over the ground of one who flies with it, as a share of its speed. */
 const DRIFT = 0.12;
 
@@ -26,6 +35,7 @@ const DRIFT = 0.12;
 export function takeOff(me: Being): void {
   me.air = true;
   me.coming = false;
+  me.winds = 0;
   me.flightTime = 0;
   me.speed = Math.max(me.speed, (me.kind.flight?.speed ?? 1) * 0.25);
   me.sunk = 0;
@@ -51,13 +61,26 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
   const late = me.flightTime > 14 + (far / wing.speed) * 2;
   const ax = to.x + wx * APPROACH;
   const ay = to.y + wy * APPROACH;
-  if (!me.coming && (late || Math.hypot(ax - me.x, ay - me.y) < 1.1 || far < 1.2)) {
-    me.coming = true;
-    me.aimIn = 0;
+  const off = Math.hypot(ax - me.x, ay - me.y);
+  if (!me.coming) {
+    const high = me.z - to.z;
+    // From high above its place no bird drops like a stone: it goes round and round until it is low enough. (Whoever
+    // comes down a slope at speed is always a little above it.)
+    const slope = COMES_IN + off * SLOPE * 1.3 + me.speed * 0.15;
+    if (!me.winds && high > slope + 0.3) me.winds = wayRound(me);
+    const before = Math.cos(me.heading) * (to.x - me.x) + Math.sin(me.heading) * (to.y - me.y);
+    const there = off < 1.1 && (!me.winds || before > far * 0.3);
+    if (high < 0.8 + far * 0.8 && (late || there || far < 1.2)) {
+      me.coming = true;
+      me.aimIn = 0;
+    } else if (me.winds) {
+      windDown(me, wing, to.z + COMES_IN, { x: ax, y: ay }, dt, weather, g);
+      return false;
+    }
   }
   const tx = me.coming ? to.x : ax;
   const ty = me.coming ? to.y : ay;
-  const height = Math.min(to.high || wing.height, to.z + 0.9 + Math.hypot(ax - me.x, ay - me.y) * 0.3);
+  const height = Math.min(to.high || wing.height, to.z + COMES_IN + off * SLOPE);
   // It spreads its tail and brakes: fast fliers more, so that all come in at about the same speed.
   const slow = me.coming ? Math.max(TOUCH, Math.min(0.75, 0.16 + far * 0.24)) : 1;
   const want = me.coming
@@ -74,9 +97,39 @@ export function flyOn(me: Being, to: Fly, dt: number, weather: Weather, g: Groun
     me.coming ? to.z + far * 0.42 : height,
     most,
     dt,
+    1,
+    SINKS,
   );
   beat(me, wingAct(me, wing, rise, far, g), dt, g);
   return false;
+}
+
+/** Which way round one goes that winds down: as it is turning already, else as all of its company do. */
+const wayRound = (me: Being): number =>
+  Math.abs(me.turning) > 0.05 ? Math.sign(me.turning) : scatter(me.company.seed, 32) < 0.5 ? 1 : -1;
+
+/**
+ * Round and round on still wings, lower and lower. The ring touches the beginning of its approach, so that it comes
+ * there against the wind.
+ */
+function windDown(
+  me: Being,
+  wing: Flight,
+  height: number,
+  at: Point,
+  dt: number,
+  weather: Weather,
+  g: Ground,
+): void {
+  const speed = wing.speed * wing.sails * windOver(me, weather);
+  const pull = EARTH * wing.agile;
+  const r = Math.max(0.8, (1.3 * speed * speed) / pull);
+  const x = at.x + Math.sin(weather.heading) * r * me.winds;
+  const y = at.y - Math.cos(weather.heading) * r * me.winds;
+  const towards = alongTheRing(me, x, y, r, me.winds);
+  onTheWing(me, wing, towards, speed, height, pull / Math.max(0.4, me.speed), dt, 1, SINKS);
+  const act = ['soar', 'glide'].find((name) => me.can(name, g.ids)) ?? 'fly';
+  beat(me, act, dt, g);
 }
 
 /**
@@ -108,9 +161,11 @@ export function leapOn(me: Being, to: Leap, time: number): boolean {
 
 /** The last hand's breadth: it lets itself down onto the very spot, be it a bough, a post or the edge of a roof. */
 function setDown(me: Being, to: Fly, far: number, dt: number, g: Ground): boolean {
-  me.speed += (0.18 + far * 0.5 - me.speed) * (1 - Math.exp(-dt * 6));
+  const down = me.z - to.z;
+  const left = Math.hypot(far, down);
+  me.speed += (0.18 + left * 0.5 - me.speed) * (1 - Math.exp(-dt * 6));
   const goes = me.speed * dt;
-  if (far <= goes || far < 0.004) {
+  if (left <= goes || left < 0.004) {
     me.x = to.x;
     me.y = to.y;
     touchDown(me, to, g);
@@ -118,9 +173,9 @@ function setDown(me: Being, to: Fly, far: number, dt: number, g: Ground): boolea
   }
   const ease = 1 - Math.exp(-dt * 6);
   if (far > 0.06) me.heading += turnBetween(me.heading, Math.atan2(to.y - me.y, to.x - me.x)) * ease;
-  me.x += ((to.x - me.x) / far) * goes;
-  me.y += ((to.y - me.y) / far) * goes;
-  me.z += (to.z - me.z) * Math.min(1, (goes / far) * 1.6);
+  me.x += ((to.x - me.x) / left) * goes;
+  me.y += ((to.y - me.y) / left) * goes;
+  me.z -= Math.min(SINKS * dt, down * Math.min(1, (goes / left) * 1.6));
   me.turning = 0;
   me.roll -= me.roll * ease;
   me.pitch += (0.5 - me.pitch) * ease;
@@ -184,6 +239,14 @@ export function soarOn(me: Being, to: Soar, dt: number, weather: Weather, g: Gro
 export const roundOf = (me: Being, to: Soar): number => to.radius * (0.7 + 0.6 * scatter(me.seed, 31));
 export const sideOf = (me: Being, to: Soar): number => to.side || (scatter(me.seed, 32) < 0.5 ? 1 : -1);
 
+/** The heading that keeps one on a ring round a point, or brings it there. */
+function alongTheRing(me: Being, x: number, y: number, r: number, side: number): number {
+  const [dx, dy] = [x - me.x, y - me.y];
+  // 0 on the ring, 1 far outside it, below 0 within.
+  const off = Math.max(-0.6, Math.min(1, (Math.hypot(dx, dy) - r) / r));
+  return Math.atan2(dy, dx) - side * (Math.PI / 2) * (off > 0 ? 1 - off : 1 - off * 0.7);
+}
+
 /** Slow circles on spread wings. Each keeps its own radius and height, so that no two fly the same ring. */
 function goRound(
   me: Being,
@@ -195,16 +258,11 @@ function goRound(
   weather: Weather,
   g: Ground,
 ): void {
-  const dx = x - me.x;
-  const dy = y - me.y;
-  const r = roundOf(me, to);
-  // 0 on the ring, 1 far outside it, below 0 within.
-  const off = Math.max(-0.6, Math.min(1, (Math.hypot(dx, dy) - r) / r));
-  const turn = (Math.PI / 2) * (off > 0 ? 1 - off : 1 - off * 0.7);
   const speed = wing.speed * wing.sails * windOver(me, weather);
   const most = (EARTH * wing.agile) / Math.max(0.4, me.speed);
   const height = to.z * (0.85 + 0.3 * scatter(me.seed, 33));
-  const rise = onTheWing(me, wing, Math.atan2(dy, dx) - sideOf(me, to) * turn, speed, height, most, dt);
+  const towards = alongTheRing(me, x, y, roundOf(me, to), sideOf(me, to));
+  const rise = onTheWing(me, wing, towards, speed, height, most, dt);
   const act = wingAct(me, wing, rise, 99, g);
   beat(me, act === 'glide' && me.can('soar', g.ids) ? 'soar' : act, dt, g);
 }
@@ -273,7 +331,8 @@ const windOver = (me: Being, weather: Weather): number =>
 
 /**
  * Turns towards a heading as sharply as `most` lets it, gains or loses speed and height, and moves on. Returns
- * how fast it climbs, tiles a second. `quick`: how much faster than usual it changes its height.
+ * how fast it climbs, tiles a second. `quick`: how much faster than usual it changes its height; `sinks`: how fast
+ * it loses it at most.
  */
 function onTheWing(
   me: Being,
@@ -284,6 +343,7 @@ function onTheWing(
   most: number,
   dt: number,
   quick = 1,
+  sinks = wing.climb * 1.2 * quick,
 ): number {
   me.speed += (speed - me.speed) * (1 - Math.exp(-dt / 0.55));
   const rate = Math.max(-most, Math.min(most, turnBetween(me.heading, towards) * 2.4 * quick));
@@ -295,10 +355,7 @@ function onTheWing(
   me.y += Math.sin(me.heading) * me.speed * dt;
 
   const before = me.z;
-  const rise = Math.max(
-    -wing.climb * 1.2 * quick,
-    Math.min(wing.climb * quick, (height - me.z) * 2.2 * quick),
-  );
+  const rise = Math.max(-sinks, Math.min(wing.climb * quick, (height - me.z) * 2.2 * quick));
   me.z = Math.max(0, me.z + rise * dt);
   const ease = 1 - Math.exp(-dt * 5);
   me.roll += (Math.atan((me.speed * me.turning) / EARTH) * 0.9 - me.roll) * ease;
@@ -306,6 +363,8 @@ function onTheWing(
   return rise;
 }
 
+/** Tiles a second downwards at which a bird leaves off beating its wings. */
+const GOES_DOWN = -0.35;
 /** Acts of beating wings, and how much quicker than in level flight they beat. */
 const BEATS: Readonly<Record<string, number>> = { fly: 1, rise: 1.25, land: 1.3, hover: 1.4 };
 
@@ -324,6 +383,8 @@ function wingAct(me: Being, wing: Flight, rise: number, far: number, g: Ground):
   if (me.coming)
     return far < 0.7 && me.can('land', g.ids) ? 'land' : me.can('glide', g.ids) ? 'glide' : 'fly';
   if (rise > wing.climb * 0.6 && me.flightTime < 1.4 && me.can('rise', g.ids)) return 'rise';
+  // Whoever loses height quickly holds its wings still.
+  if (rise < GOES_DOWN && me.can('glide', g.ids)) return 'glide';
   // Some beats, a glide, some beats: a bar of three seconds, its own for every bird.
   const bar = (me.flightTime / wing.bar + me.temper.lively) % 1;
   return rise < wing.climb * 0.3 && bar > 1 - wing.glide && me.can('glide', g.ids) ? 'glide' : 'fly';

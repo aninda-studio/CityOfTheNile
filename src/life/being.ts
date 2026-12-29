@@ -176,6 +176,8 @@ export class Being {
   sinceLook = 0;
   flightTime = 0;
   coming = false;
+  /** Which way round it goes while it winds down from high above its place; 0 if it does not. */
+  winds = 0;
   /** Where one that darts about in the air is off to at this moment, how high, and for how long yet. */
   aimX = 0;
   aimY = 0;

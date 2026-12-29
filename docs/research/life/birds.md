@@ -27,6 +27,7 @@ What each bird looks like, where it is month by month, how it moves and flies, h
 15. **At this scale a sparrow is 0.04 t.** A small bird is seen by its movement (hop, wag, dip), a flock by its shape. Spend models on kite, stork, crane, heron, egret, ibis, goose, duck, vulture, pelican; a few pixels will do for the rest.
 16. **m1–m3 have two birds that later missions lose:** the tall saddle-billed stork and the crested ibis [22] [21].
 17. **Tame ones** are only geese, ducks, cranes and doves in yards, a temple's pelicans from the 5th Dynasty [2, p. 342], and a heron tied as a decoy. No hens.
+18. **Coming down.** Sixteen African white-backed vultures that let themselves down quickly from 200–500 m sank by 0.2 to 8.3 m/s [27]; at its slowest sinking the same bird loses 0.76 m/s at 10 m/s of way [28]. So nothing that lands drops like a stone: at most about 6 m/s, the last man's height much slower [guess for all other kinds]. Only stooping hunters and plunging kingfishers fall.
 
 ## 2. Which kinds, in which mission
 
@@ -473,6 +474,8 @@ One main form a kind; its other forms are in the card. **"?" = [guess].** Source
 24. Z. Ákos, M. Nagy, T. Vicsek, "Comparing bird and human soaring strategies", *PNAS* 105, 2008, table 1. https://arxiv.org/abs/0902.0312 , opened 25 December 2026. Peer-reviewed tracking study.
 25. A. Flack, M. Nagy, W. Fiedler, I. D. Couzin, M. Wikelski, "From local collective behavior to global migratory patterns in white storks", *Science* 360, 2018, pp. 911–914. https://arxiv.org/abs/1807.05778 , opened 25 December 2026. Peer-reviewed tracking study.
 26. Magyar Madártani és Természetvédelmi Egyesület (BirdLife Hungary, with the national ringing centre), bird database, pages by kind. https://mme.hu/en/magyarorszagmadarai/madaradatbazis-gypful (griffon; the last six letters change with the kind), opened 25 December 2026. National ringing centre.
+27. V. A. Tucker, "Gliding Birds: Descending Flight of the White-Backed Vulture, *Gyps africanus*", *J. Exp. Biol.* 140, 1988, pp. 325–344. https://doi.org/10.1242/jeb.140.1.325 , abstract only, opened 28 December 2026. Peer-reviewed tracking study.
+28. C. J. Pennycuick, "Gliding Flight of the White-Backed Vulture *Gyps africanus*", *J. Exp. Biol.* 55, 1971, pp. 13–38. https://doi.org/10.1242/jeb.55.1.13 , abstract only, opened 28 December 2026. Peer-reviewed field study from a motor glider.
 
 ## Not found
 

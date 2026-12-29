@@ -147,6 +147,11 @@ A shown day takes about three minutes, and each company is at another hour of it
   through the wall beside it (`isBefore`). One search costs up to nine thousandths of a second without the optimiser, and there is about one in three seconds in a large town.
 - **`me.tie()`** gives a beast collar, rope and peg as long as it stays; the next step that moves it takes them off.
 
+## In the air
+
+- **A `fly` ends in an approach.** The bird makes for a point 2.4 tiles downwind of its place, comes lower on the way, turns into the wind (`me.coming`) and lets itself down. Who is too high above its place for that
+  goes round on still wings first (`me.winds`, `windDown`): from six tiles up, about once, for seven to twelve seconds. Nothing but a `plunge` sinks faster than `SINKS`.
+
 ## Fright
 
 - `Kind.shy` has three distances for a man who walks straight up: it looks up, it goes, it flees. `alarmAt` shortens them for the bold, for those who are used to people (`company.used`), for who only goes past, and

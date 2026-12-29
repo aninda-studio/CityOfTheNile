@@ -16,7 +16,7 @@ import { mps } from '../kinds/kind';
 import { Alarm } from '../needs';
 import type { Door, Spot } from '../places';
 import { scatter } from '../scatter';
-import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
+import { follow, go, goInto, type Row, type Step, stay, waitFor } from '../steps';
 import { ageOfOne, counted, placeOf, temperAmong } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
@@ -26,6 +26,7 @@ import {
   type Doing,
   type Food,
   GREEN,
+  HEAP,
   type Hours,
   hasABite,
   inFile,
@@ -39,7 +40,7 @@ import {
   within,
 } from './common';
 import { type Ground, groundNear } from './grounds';
-import { chosen, fromTemples, homes, isGreat, type KeptKind, leftBy, likelihood } from './keeps';
+import { chosen, fromTemples, homes, isGreat, type KeptKind, kept, leftBy, likelihood } from './keeps';
 import { type Births, daysOld, from, inSeason, type Season } from './presence';
 
 interface Young {
@@ -50,8 +51,6 @@ interface Young {
   readonly many: number;
   /** One brood or litter is born in each of these times. */
   readonly births: readonly Births[];
-  /** Tiles from one to the next in the string behind the mother. */
-  readonly gap: number;
 }
 
 interface Yard {
@@ -72,9 +71,8 @@ interface Yard {
   readonly noon: readonly Ground[];
   /** The ground on which they find something: nothing grows on a road, nor in the bed of a dry canal. */
   readonly food: Food;
-  /** How far apart they feed, and how far behind one another they walk. */
+  /** How far apart they feed. */
   readonly spread: number;
-  readonly gap: number;
   readonly feeds: readonly Doing[];
   readonly rests: readonly Doing[];
   /** The buildings that have such a yard; and at most one yard to so many homes, and never more than `most`. */
@@ -91,6 +89,8 @@ const PIGS_AT_THE_EDGE = 0.36;
 /** The man goes at 1.6 metres a second to keep up, and comes half a tile behind the last. */
 const BRISK = mps(1.6);
 const BEHIND = 0.55;
+/** So many seconds at most he waits indoors until they have moved off from the door. */
+const LETS_THEM_GO = 20;
 /** Tiles at most from where they fed to where they pass the heat. */
 const NOON = 8;
 /** To pass the heat they look within this part of the way first: geese walk slowly, and a hundred paces take them two minutes. */
@@ -107,10 +107,21 @@ const HANDFUL: readonly [number, number] = [18, 36];
 const LATER = 8;
 /** So many seconds at most they wait for one another before the door. */
 const GATHERS = 45;
+/** Tiles from the door at which the last and the first of them stand then: the first go farthest, so that the way out stays free. */
+const BEFORE_THE_DOOR = [0.35, 0.85] as const;
 /** The young let their mother go so many tiles before they run after her. */
 const APART = 0.45;
 /** The first of the file looks round when the next is so many tiles behind, and waits for it so many seconds. */
 const LAGS = 0.7;
+/**
+ * No row is as even as a string of beads. Between one and the next there is so much room in lengths of its body, mostly
+ * little and here and there a gap; some go beside the one before and not behind it; the last hangs back. [guess]
+ */
+const ROW = { least: 0.2, most: 1.5, mostly: 2.5, beside: 0.3, last: 1.2 } as const;
+/** Tiles by which each that has come to the end of the way lets the next one leave the row earlier. */
+const FANS_OUT = 0.12;
+/** How often, every few steps, one of the row finds something at the wayside: for so many seconds, then it runs after. */
+const HELD_UP = { grown: 0.03, young: 0.05, seconds: [0.7, 1.8] } as const;
 /** How often, between two mouthfuls, the boldest of the cranes goes for another. */
 const QUARRELS = 0.14;
 const WAITS = 9;
@@ -141,7 +152,6 @@ export const YARDS: readonly Yard[] = [
       few: 4,
       many: 8,
       births: [{ born: from(3, 1, 4, 20), stays: 50 }],
-      gap: 0.075,
     },
     keeper: true,
     out: [
@@ -154,13 +164,12 @@ export const YARDS: readonly Yard[] = [
     noon: ['bank', 'shade'],
     food: SOFT,
     spread: 1.1,
-    gap: 0.21,
     feeds: [
       ['graze', 5, 2.5, 7],
       ['peck', 3, 2, 5],
       ['alert', 1.2, 1, 3],
       ['preen', 0.8, 3, 7],
-      ['call', 0.3, 0.8, 1.6],
+      ['call', 0.2, 0.8, 1.6],
     ],
     rests: [
       ['sleep', 5, 10, 26],
@@ -197,7 +206,6 @@ export const YARDS: readonly Yard[] = [
     noon: ['shade'],
     food: SOFT,
     spread: 1,
-    gap: 0.3,
     feeds: [
       ['peck', 6, 1.5, 4],
       ['alert', 2, 1.5, 4],
@@ -233,20 +241,18 @@ export const YARDS: readonly Yard[] = [
         { born: from(2, 25, 4, 5), stays: 75 },
         { born: from(9, 25, 11, 5), stays: 75 },
       ],
-      gap: 0.11,
     },
     keeper: false,
     out: [
       [6, 9.5],
       [16.5, 20.5],
     ],
-    grounds: ['heap', 'marsh', 'stubble', 'rubbish', 'grass', 'open'],
+    grounds: ['heap', 'marsh', 'stubble', 'rubbish', 'grass', 'open', 'desert'],
     reach: 14,
     least: 1.5,
     noon: ['shade', 'bank'],
-    food: SOFT,
+    food: new Set([...SOFT, HEAP]),
     spread: 0.9,
-    gap: 0.42,
     feeds: [
       ['root', 8, 4, 12],
       ['alert', 0.8, 1, 2.5],
@@ -275,6 +281,20 @@ export const YARDS: readonly Yard[] = [
   },
 ];
 
+/** Whether they find their own way where the table of the ages calls them rare: then one house has a single one. */
+const isRare = (town: Town, habit: Yard): boolean =>
+  !habit.keeper && kept(habit.kind as KeptKind, town.age) === 'r';
+
+/** Whether somebody follows another, or one who follows it. */
+function runsAfter(m: Being, whom: Being): boolean {
+  let at: Being = m;
+  for (let k = 0; k < 12 && at.step?.do === 'follow'; k++) {
+    at = at.step.whom;
+    if (at === whom) return true;
+  }
+  return false;
+}
+
 type Stage = 'home' | 'feed' | 'rest' | 'call';
 
 /** What needs something under the bill or the snout. */
@@ -289,8 +309,10 @@ export class YardFlock extends Company {
   private file: readonly Being[] = [];
   /** Until when they do not look for another place, for there is none. */
   private later = 0;
-  /** Nothing grows where they are now, as when the water stands on the fields: the man strews grain for them. */
+  /** Hardly anything green grows where they are now, as when the water stands on the fields: the man strews grain for them. */
   private fed = false;
+  /** They come out one after another, and none sets out before the last is there. */
+  private gathering = false;
   /** Who has come to the end of this way. */
   private readonly there = new Set<Being>();
 
@@ -307,7 +329,8 @@ export class YardFlock extends Company {
     const { habit, town, seed } = this;
     const b = this.building;
     if (!b || b.built < 1) return;
-    const [few, many] = habit.group;
+    const alone = isRare(town, habit);
+    const [few, many] = alone ? [1, 1] : habit.group;
     const full = !habit.fullest || inSeason(town.day, [habit.fullest]) ? 1 : 0.6;
     this.keep('grown', habit.kind, Math.max(few * full, (few + (many - few) * scatter(seed, 72)) * full));
     const { young } = habit;
@@ -316,7 +339,7 @@ export class YardFlock extends Company {
       const great = isGreat(town, b);
       const grown = likelihood(habit.kind as KeptKind, town.age, great);
       const share = grown > 0 ? Math.min(1, likelihood(young.as, town.age, great) / grown) : 0;
-      const some = scatter(seed, 73) < 0.7 * share;
+      const some = !alone && scatter(seed, 73) < 0.7 * share;
       const litter = young.few + Math.floor(scatter(seed, 74) * (young.many - young.few + 1));
       // All of a brood have one birthday, and each time of the year its own.
       const birthday = (k: number): number => scatter(seed, 77, k);
@@ -352,6 +375,14 @@ export class YardFlock extends Company {
     const wanted = this.stageNow();
     if (wanted !== stage) this.turnTo(wanted);
     else if (place && stage !== 'home' && !town.dry(place.x, place.y)) this.turnTo(stage);
+    else if (place && this.gathering && this.indoors === 0) this.setOut(place);
+  }
+
+  /** All are out of the door: they set out as they stand, also those that have not come to their spot before it. */
+  private setOut(place: Spot): void {
+    this.gathering = false;
+    this.file = this.inOrder(place);
+    for (const m of this.members) if (m.step?.why === 'gather') this.town.thinkAgain(m);
   }
 
   private stageNow(): Stage {
@@ -379,8 +410,10 @@ export class YardFlock extends Company {
     } else this.later = 0;
     this.stage = stage;
     this.place = place;
-    this.fed = stage === 'feed' && this.habit.keeper && this.eatable(place) < BARREN;
+    this.fed =
+      stage === 'feed' && this.habit.keeper && shareWith(town, GREEN, place, this.habit.spread) < BARREN;
     this.turn++;
+    this.gathering = stage !== 'home' && this.indoors > 0;
     this.file = this.inOrder(place);
     this.there.clear();
     for (const m of this.members) {
@@ -426,6 +459,8 @@ export class YardFlock extends Company {
       if (!spot || !town.dry(spot.x, spot.y)) continue;
       const far = town.ways.afoot(town.land.tile(spot.x, spot.y)) / reach;
       const grass = this.eatable(spot);
+      // Without a man nobody strews grain for them there.
+      if (!habit.keeper && grass < BARREN) continue;
       const value = grass - far - k * BETTER + LUCK * dice.roll() - (grass < BARREN ? 1 : 0);
       if (value <= most) continue;
       most = value;
@@ -482,7 +517,11 @@ export class YardFlock extends Company {
       yield stay('clap', dice.between(2.5, 4), 'call');
       yield stay('pour', dice.between(3, 5), 'feed');
     } else {
-      if (me.hidden) yield waitFor(() => !same() || this.indoors === 0, GATHERS, 'stand', 'gate');
+      if (me.hidden) {
+        yield waitFor(() => !same() || this.indoors === 0, GATHERS, 'stand', 'gate');
+        // He comes out behind them, not into their midst.
+        yield waitFor(() => !same() || this.haveLeft(), LETS_THEM_GO, 'stand', 'gate');
+      }
       if (me.skips === 0) yield* this.drives(same);
       if (!same()) return;
       yield go(this.beside(place), stage, { near: 0.2 });
@@ -504,18 +543,38 @@ export class YardFlock extends Company {
     yield waitFor(() => !same() || this.hindmost() !== undefined, 8, 'stand', 'drive');
     for (let k = 0; k < 30 && same(); k++) {
       const whom = this.hindmost();
-      if (!whom) return;
-      yield follow(whom, 5, 'drive', {
-        behind: BEHIND,
-        until: () => !same() || !setsOut(whom),
-        most: BRISK,
-      });
+      // Once the last has come to the others he leaves them alone.
+      if (!whom || this.isAmong(whom)) return;
+      if (!setsOut(whom)) yield waitFor(() => !same() || setsOut(whom), 3, 'stand', 'drive');
+      else
+        yield follow(whom, 5, 'drive', {
+          behind: BEHIND,
+          until: () => !same() || whom !== this.hindmost() || this.isAmong(whom),
+          most: BRISK,
+        });
     }
   }
 
-  /** Who goes last of all that are still on their way: the smallest of the young, if there are any. */
+  /** Who goes last of all that are still on their way, one of the young if there are any; it may be held up just now. */
   private hindmost(): Being | undefined {
-    return [...this.file, ...this.young].filter((m) => this.onTheWay(m) && setsOut(m)).pop();
+    const mother = this.member('grown');
+    const young = this.young.filter((m) => this.onTheWay(m));
+    if (!mother || young.length === 0) return this.file.filter((m) => this.onTheWay(m)).pop();
+    const far = (m: Being): number => m.distanceTo(mother.x, mother.y);
+    return young.reduce((last, m) => (far(m) > far(last) ? m : last));
+  }
+
+  /** Whether somebody is as good as there: at the rim of the place where they feed or rest. */
+  private isAmong(m: Being): boolean {
+    const { stage, place, habit } = this;
+    return stage !== 'home' && place !== null && m.distanceTo(place.x, place.y) < habit.spread + FANS_OUT;
+  }
+
+  /** Whether none of them stands about before the door any more. */
+  private haveLeft(): boolean {
+    const { gate } = this;
+    const near = (m: Being): boolean => !!gate && m.distanceTo(gate.outX, gate.outY) < BEHIND;
+    return !this.members.some((m) => m.role !== 'keeper' && !m.leaving && (m.hidden || near(m)));
   }
 
   private onTheWay(m: Being): boolean {
@@ -552,13 +611,26 @@ export class YardFlock extends Company {
     return this.count((m) => m.role !== 'keeper' && !m.leaving && (m.hidden || m.door !== null));
   }
 
-  /** The nearest to the goal goes first, those that are still indoors come after it, and a mother with her young last. */
+  /**
+   * The nearest to the goal goes first, and after each one that stands next to it, so that nobody has to push through
+   * the others; those that are still indoors come after them, and a mother with her young last.
+   */
   private inOrder(place: Spot): Being[] {
-    const grown = this.members.filter((m) => m.role === 'grown' && !m.leaving);
     const mother = this.count((m) => m.role === 'young') > 0 ? this.member('grown') : undefined;
-    const rank = (m: Being): number =>
-      m === mother ? 2000 : m.hidden ? 1000 + m.n : m.distanceTo(place.x, place.y);
-    return grown.sort((a, b) => rank(a) - rank(b));
+    const grown = this.members.filter((m) => m.role === 'grown' && !m.leaving && m !== mother);
+    const left = grown.filter((m) => !m.hidden);
+    const file: Being[] = [];
+    while (left.length > 0) {
+      const last = file[file.length - 1];
+      const rank = (m: Being): number =>
+        m.distanceTo(place.x, place.y) * (last ? 0.5 : 1) + (last ? m.distanceTo(last.x, last.y) : 0);
+      const next = left.reduce((best, m) => (rank(m) < rank(best) ? m : best));
+      left.splice(left.indexOf(next), 1);
+      file.push(next);
+    }
+    file.push(...grown.filter((m) => m.hidden).sort((a, b) => a.n - b.n));
+    if (mother && !mother.leaving) file.push(mother);
+    return file;
   }
 
   /** Whom one goes behind: the next before it that is not there yet. */
@@ -593,10 +665,18 @@ export class YardFlock extends Company {
       yield waitFor(() => !same() || free(), GATHERS, 'stand', 'gate');
       if (!same()) return;
       // They gather before it, and set out when all are there.
-      const [x, y] = [gate.outX - Math.cos(gate.face) * 0.45, gate.outY - Math.sin(gate.face) * 0.45];
-      const spot = town.spotAround(me, x, y, 0.55, 0.01) ?? { x: gate.outX, y: gate.outY };
-      yield go(spot, 'gather', { near: 0.06, by: 'person' });
-      yield waitFor(() => !same() || this.indoors === 0, GATHERS, 'alert', 'gather');
+      const [last, first] = BEFORE_THE_DOOR;
+      const far = first - ((first - last) * row.indexOf(me)) / row.length;
+      const at = (tiles: number): { x: number; y: number } | null =>
+        town.spotAround(
+          me,
+          gate.outX - Math.cos(gate.face) * tiles,
+          gate.outY - Math.sin(gate.face) * tiles,
+          0.35,
+          0.01,
+        );
+      yield go(at(far) ?? at(last) ?? { x: gate.outX, y: gate.outY }, 'gather', { near: 0.06, by: 'person' });
+      yield waitFor(() => !same() || !this.gathering, GATHERS, 'alert', 'gather');
       if (!same()) return;
     }
     if (stage === 'call') {
@@ -619,16 +699,43 @@ export class YardFlock extends Company {
       const arrived = (): boolean => !same() || !mother || mother.hidden || there.has(mother);
       yield* this.inAString(me, () => arrived() || me.distanceTo(to.x, to.y) < near * 0.5);
     } else {
-      const arrived = (): boolean => !same() || me.distanceTo(to.x, to.y) < near;
+      // The more are there already, the sooner the next one leaves the row and goes to its own place.
+      const fansOut = (): number => (stage === 'home' ? 0 : there.size * FANS_OUT);
+      const arrived = (): boolean => !same() || me.distanceTo(to.x, to.y) < near + fansOut();
       const before = (): Before | null => {
         const whom = this.before(me);
-        return whom ? { whom, behind: habit.gap, side: 0 } : null;
+        return whom ? { whom, ...this.placeBehind(me, whom) } : null;
       };
-      yield* inFile(me, stage, arrived, before, 0.5);
+      yield* inFile(me, stage, arrived, before, 0.5, () => this.heldUp(me, HELD_UP.grown, arrived));
       const goal = stage === 'home' ? to : this.spotAt(me, to);
       if (!arrived()) yield go(goal, stage, { near: 0.2, by: 'person', waits: this.looksRound(me) });
     }
     if (same()) there.add(me);
+  }
+
+  /** How far behind the one before it somebody goes, and how far to the side. */
+  private placeBehind(me: Being, whom: Being): { behind: number; side: number } {
+    const { file } = this;
+    const left = scatter(me.seed, 45) < 0.5 ? -1 : 1;
+    const beside = (m: Being): boolean => scatter(m.seed, 47) < ROW.beside;
+    // Two side by side, never three.
+    if (me.role === whom.role && beside(me) && !beside(whom))
+      return { behind: me.length * 0.3, side: left * ((me.breadth + whom.breadth) / 2 + 0.02) };
+    const last = file.length > 3 && file[file.length - 1] === me ? ROW.last : 0;
+    const room = ROW.least + (ROW.most - ROW.least) * scatter(me.seed, 46) ** ROW.mostly + last;
+    return {
+      behind: (me.length + whom.length) / 2 + me.length * room,
+      side: left * me.breadth * 0.5 * scatter(me.seed, 48),
+    };
+  }
+
+  /** Something at the wayside, now and then. */
+  private heldUp(me: Being, often: number, there: () => boolean): Step | null {
+    const { dice } = me;
+    if (!dice.chance(often)) return null;
+    const { habit, town } = this;
+    const act = hasABite(me, town, habit.food) ? (habit.name === 'pigs' ? 'root' : 'peck') : 'alert';
+    return stay(act, dice.between(...HELD_UP.seconds), act === 'alert' ? 'look' : act, { until: there });
   }
 
   /** Whoever goes first stands when the next one lags behind, but not for ever. */
@@ -726,17 +833,44 @@ export class YardFlock extends Company {
 
   /** The first behind its mother, and each other one behind the one before it. */
   private *inAString(me: Being, there: () => boolean): Row {
-    const before = me.n > 0 ? this.member('young', me.n - 1) : this.member('grown');
-    const gap = (this.habit.young?.gap ?? 0.1) + (me.n === 0 ? 0.08 : 0);
-    if (!before) return;
-    for (let k = 0; k < 40 && !there() && !before.hidden; k++) {
+    const { dice } = me;
+    for (let k = 0; k < 40 && !there(); k++) {
+      const before = this.nextInTheString(me);
+      if (!before || before.hidden) return;
+      const stop = this.heldUp(me, HELD_UP.young, there);
+      if (stop) {
+        // The others run past it.
+        yield stop;
+        continue;
+      }
       if (!setsOut(before)) yield waitFor(() => there() || setsOut(before), 3, 'stand', 'mother');
-      yield follow(before, me.dice.between(2, 4), 'mother', {
-        behind: gap,
-        side: me.dice.between(-0.02, 0.02),
-        until: there,
+      const { behind, side } = this.placeBehind(me, before);
+      yield follow(before, dice.between(2, 4), 'mother', {
+        behind,
+        side: side + dice.between(-0.02, 0.02),
+        until: () => there() || (before.role === 'young' && !setsOut(before)),
       });
     }
+  }
+
+  /**
+   * Whom one of the young runs behind: the next of the others that is nearer to their mother and not held up, else
+   * herself. So the string is made as they stand, and nobody has to push through it to its place.
+   */
+  private nextInTheString(me: Being): Being | undefined {
+    const mother = this.member('grown');
+    if (!mother) return undefined;
+    const far = me.distanceTo(mother.x, mother.y);
+    let next = mother;
+    let least = far;
+    for (const m of this.members) {
+      if (m.role !== 'young' || m === me || m.hidden || m.leaving || m.gone || !setsOut(m)) continue;
+      const near = m.distanceTo(me.x, me.y);
+      if (near >= least || m.distanceTo(mother.x, mother.y) >= far || runsAfter(m, me)) continue;
+      least = near;
+      next = m;
+    }
+    return next;
   }
 
   /** Never far from her: they pick about where she feeds, and lie against her when she lies. */
@@ -835,7 +969,7 @@ export const YARD_FLOCKS: readonly CompanyKind[] = YARDS.map((habit) => ({
   name: habit.name,
   ofBuildings: true,
   sites: (town) => {
-    const most = Math.min(habit.most, Math.ceil(homes(town).length / habit.each));
+    const most = isRare(town, habit) ? 1 : Math.min(habit.most, Math.ceil(homes(town).length / habit.each));
     return habit
       .at(town)
       .slice(0, most)

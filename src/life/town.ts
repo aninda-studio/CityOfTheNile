@@ -935,6 +935,7 @@ export class Town implements Ground {
       me.claimY = step.y;
       if (!me.air && me.skips === 0) takeOff(me);
       me.coming = false;
+      me.winds = 0;
       me.flightTime = 0;
     } else if (step.do === 'soar') {
       me.claimX = -9;

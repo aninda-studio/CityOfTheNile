@@ -95,7 +95,7 @@ export const VOICES: Readonly<Record<string, Voice>> = {
   baboon: { of: 'baboon', loud: 98, pause: 3 },
   // Wild cats keep silent; the cat of the house speaks to people, in the evening.
   cat: { of: 'cat', loud: 76, stands: 70, hours: [[16, 23]], pause: 20 },
-  goose: { of: 'goose', loud: 95, stands: 300, flies: 20, joins: 0.35, pause: 3 },
+  goose: { of: 'goose', loud: 95, stands: 300, flies: 20, joins: 0.35, pause: 6 },
   tamecrane: { of: 'crane', loud: 100, stands: 260, hours: ON_PASSAGE, pause: 14 },
 
   // --- of the river, the desert and the reeds

@@ -145,14 +145,15 @@ describe('a gate', () => {
         first ??= { x: dog.x, y: dog.y };
         // The threshold of the gate itself is no floor.
         if (out(w, home, dog) > -0.2) return;
-        if (!floor.holds(dog.x - yard.x, dog.y - yard.y, dog.heading, 0.04, 0.02)) off += 1 / 30;
+        // Under a roof it may go, through a wall or a jar never.
+        if (!floor.bears(dog.x - yard.x, dog.y - yard.y, dog.heading, 0.04, 0.02)) off += 1 / 30;
       });
       const at: { x: number; y: number } = first ?? { x: -9, y: -9 };
       expect(Math.hypot(at.x - door.x, at.y - door.y), `comes out at the gate of ${home.id}`).toBeLessThan(
         0.2,
       );
-      // It cuts a corner now and then, for as long as the watcher of whole towns lets it (watch.ts).
-      expect(off, `off the floor of ${home.id}`).toBeLessThan(0.5);
+      // It cuts no corner; only the last of the gate, just before the yard begins, may be narrower than it is.
+      expect(off, `off the floor of ${home.id}`).toBeLessThan(0.35);
       expect(dog.distanceTo(best.x, best.y), `comes to its place at ${home.id}`).toBeLessThan(0.15);
       if (++tried >= 12) break;
     }

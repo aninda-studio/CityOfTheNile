@@ -226,6 +226,12 @@ export class Places {
     }
   }
 
+  /** Whether a point lies on such a heap. */
+  heapAt(x: number, y: number): boolean {
+    const i = this.land.tile(x, y);
+    return i >= 0 && this.heaps[i] === 1;
+  }
+
   // ---------------------------------------------------------------- buildings
 
   /** The ways into a building, the main one first. Never empty; `openDoor` says whether one can get out. */

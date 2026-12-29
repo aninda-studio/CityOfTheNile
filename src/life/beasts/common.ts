@@ -47,10 +47,12 @@ export const FIELDS: Food = new Set([...GREEN, G.Sown, G.Growing, G.Ripe]);
 export const SCRUB: Food = new Set([...GREEN, G.Sand]);
 /** Whatever is soft: there grain was strewn, or there is something to root for, as in the mud of a dry reed bed. */
 export const SOFT: Food = new Set([...GREEN, G.Bare, G.Sand, G.Parched]);
+/** Not a ground of its own: the ash and rubbish of the town, whatever they lie on. */
+export const HEAP = 99;
 
 /** Whether there is anything of it to eat at a point. The river may stand, or soon come, over a corner of a green tile. */
 export const grows = (town: Town, food: Food, x: number, y: number): boolean =>
-  food.has(town.land.groundAt(x, y)) && town.dry(x, y);
+  (food.has(town.land.groundAt(x, y)) || (food.has(HEAP) && town.places.heapAt(x, y))) && town.dry(x, y);
 
 /** Whether there is anything of it under somebody's mouth. */
 export function hasABite(me: Being, town: Town, food: Food): boolean {
@@ -189,7 +191,7 @@ export interface Before {
 /**
  * Keeps its place in a file until it is nearly there. Who goes before it is asked anew every few steps, so
  * that nobody waits for one that has been left behind. The first of all finds the way, and so does whoever
- * is left when the row is done.
+ * is left when the row is done. `stops` is what holds somebody up now and then, before it hurries after the others.
  */
 export function* inFile(
   me: Being,
@@ -197,6 +199,7 @@ export function* inFile(
   there: () => boolean,
   before: () => Before | null,
   loose = 1,
+  stops?: () => Step | null,
 ): Row {
   const { dice } = me;
   for (let k = 0; k < 60 && !there(); k++) {
@@ -210,6 +213,8 @@ export function* inFile(
       if (!setsOut(whom)) return;
       continue;
     }
+    const stop = stops?.();
+    if (stop) yield stop;
     // Never as in step: a little nearer, a little farther.
     yield follow(whom, dice.between(1.5, 4), why, {
       behind: next.behind + dice.between(-0.06, 0.1) * loose,

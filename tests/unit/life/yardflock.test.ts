@@ -9,6 +9,7 @@ import { fromTemples, isGreat } from '../../../src/life/beasts/keeps';
 import { YARD_FLOCKS, YardFlock } from '../../../src/life/beasts/yardflock';
 import type { Being } from '../../../src/life/being';
 import { G } from '../../../src/life/land';
+import type { Spot } from '../../../src/life/places';
 import { type InTownWish, inTown } from './in-town';
 import { AtHerBelly } from './litter';
 import { runTo } from './report';
@@ -98,6 +99,17 @@ describe('who keeps geese, cranes and pigs', () => {
     expect(all).toBeGreaterThan(8);
   });
 
+  it('beside the pyramid, where of a hundred bones one to three are of pigs, one house at most has a single one', () => {
+    let some = 0;
+    for (let seed = 1; seed <= 14; seed++) {
+      const pigs = flocksOf('m5', { day: APRIL, seed }).of('pigs');
+      expect(pigs.length).toBeLessThanOrEqual(1);
+      for (const f of pigs) expect(f.members.map((m) => m.role)).toEqual(['grown']);
+      some += pigs.length;
+    }
+    expect(some).toBeGreaterThan(0);
+  });
+
   it('goslings in spring, piglets in spring and in autumn, and fewer cranes in summer', () => {
     const has = (name: TownName, sort: string, day: number): number => {
       let n = 0;
@@ -166,6 +178,55 @@ describe('a day of geese', () => {
     expect(way.all).toBeGreaterThan(300);
     expect(way.close / way.all).toBeGreaterThan(0.85);
     expect(way.behind / way.all).toBeGreaterThan(0.75);
+  });
+
+  it('they set out as they stand, nobody in the way of another, and their file is not as even as a string of beads', () => {
+    let flocks = 0;
+    let abreast = 0;
+    let latest = 0;
+    for (let seed = 1; seed <= 9; seed++) {
+      const w = flocksOf('m8', { day: DECEMBER, seed, hour: 5 });
+      w.at(5, 5);
+      w.at(6.5, 0.5);
+      const f = w.of('geese').find((one) => one.place && fromDoor(w, one, one.place) >= 5);
+      if (!f) continue;
+      flocks++;
+      const all = grown(f);
+      // From when the last is out of the door until half of them are halfway.
+      let [gone, seconds] = [0, 0];
+      /** How far each went from the next one, whoever that was. */
+      const gaps: number[] = [];
+      let beside = false;
+      w.pass(100, () => {
+        const { place } = f;
+        if (!place || all.some((m) => m.hidden || m.door)) return;
+        const half = fromDoor(w, f, place) / 2;
+        const there = all.filter((m) => m.distanceTo(place.x, place.y) < half).length;
+        if (there * 2 < all.length) seconds += 1 / 30;
+        const walk = all.filter((m) => m.speed > 0.05 && m.step?.why === 'feed');
+        if (walk.length < all.length - 1 || gone++ % 90 !== 0) return;
+        for (const m of walk) {
+          const others = walk.filter((o) => o !== m).map((o) => o.distanceTo(m.x, m.y));
+          gaps.push(Math.min(...others));
+          const [c, s] = [Math.cos(m.heading), Math.sin(m.heading)];
+          beside ||= walk.some((o) => {
+            const [dx, dy] = [o.x - m.x, o.y - m.y];
+            const side = Math.abs(dy * c - dx * s);
+            return o !== m && Math.abs(dx * c + dy * s) < m.length * 0.5 && side > m.breadth && side < 0.25;
+          });
+        }
+      });
+      if (beside) abreast++;
+      const walk = fromDoor(w, f, f.place as Spot) / 2 / (all[0] as Being).kind.pace;
+      latest = Math.max(latest, seconds - walk);
+      gaps.sort((a, b) => a - b);
+      const at = (share: number): number => gaps[Math.floor(gaps.length * share)] ?? 0;
+      expect(at(0.9) / at(0.1), `the gaps in town ${seed}`).toBeGreaterThan(1.4);
+    }
+    expect(flocks).toBeGreaterThan(4);
+    expect(abreast).toBeGreaterThan(flocks / 2);
+    // Seconds that they need more than for the way itself. Before they lined up as they stood it was up to a minute.
+    expect(latest).toBeLessThan(30);
   });
 
   it('they feed, sleep through the heat, come running when he claps, and are indoors at night', () => {
@@ -265,6 +326,25 @@ describe('a sow and her piglets', () => {
     expect([...sides].sort()).toEqual([false, true]);
   });
 
+  it('go where they find something, to a heap of ash, a field or behind the houses, and root there', () => {
+    let flocks = 0;
+    for (const name of ['m1', 'm5', 'm8'] as const)
+      for (let seed = 1; seed <= 6; seed++) {
+        const w = flocksOf(name, { day: APRIL, seed });
+        const rooted = new Map(w.of('pigs').map((f) => [f, 0]));
+        w.at(6.5, 60);
+        w.pass(100, () => {
+          for (const f of rooted.keys())
+            if (grown(f).some((m) => m.actName === 'root')) rooted.set(f, (rooted.get(f) ?? 0) + 1 / 30);
+        });
+        for (const [f, seconds] of rooted) {
+          flocks++;
+          expect(seconds, `the pigs of ${f.site} in ${name}, town ${seed}`).toBeGreaterThan(25);
+        }
+      }
+    expect(flocks).toBeGreaterThan(8);
+  });
+
   it('go to root by themselves, the piglets close to her, and lie at her belly at noon', () => {
     const w = findFlock('m1', 'pigs', APRIL, (f) => young(f).length >= 5);
     const { flock } = w;
@@ -286,11 +366,12 @@ describe('a sow and her piglets', () => {
     w.at(12, 150);
     let sucks = 0;
     let lies = 0;
-    w.pass(60, () => {
+    // She lies flat for a quarter or half of a minute, then again up on her chest; they suck only while she lies flat.
+    w.pass(120, () => {
       if (['lie', 'sleep'].includes(mother.actName)) lies++;
       sucks = Math.max(sucks, young(flock).filter((p) => p.actName === 'drink').length);
     });
-    expect(lies).toBeGreaterThan(900);
+    expect(lies).toBeGreaterThan(1800);
     expect(sucks).toBeGreaterThan(0);
     w.at(22, 150);
     expect(flock.members.every((m) => m.hidden)).toBe(true);

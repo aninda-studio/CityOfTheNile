@@ -6,6 +6,7 @@ import type { TownLife } from '../../../src/life';
 import type { Being } from '../../../src/life/being';
 import { Company, type CompanyKind } from '../../../src/life/company';
 import { fly, go, type Row, type Step, soar, stay } from '../../../src/life/steps';
+import { turnBetween } from '../../../src/life/walk';
 import { lifeOf, NOTHING, openTown, type TestTown, wholeMap } from './towns';
 
 interface Lived {
@@ -104,6 +105,65 @@ describe('a bird that settles', () => {
     expect(l.me.air).toBe(false);
     expect(l.me.z).toBe(0.7);
     expect(l.me.distanceTo(38, 24)).toBeLessThan(0.02);
+  });
+});
+
+/** Metres a second at which a bird lets itself down at most; and what the watcher lets pass beside it. */
+const SINKS = 6;
+
+describe('a bird that comes down from high up', () => {
+  // Before, it kept its height until it was over the spot and then dropped by up to 260 metres a second.
+  it.each(['kite', 'vulture', 'crane', 'duck', 'ibis'])('goes round until it is low: %s', (kind) => {
+    const l = one(() => [fly({ x: 38, y: 24 }, 'sit')], kind, { x: 37, y: 23 });
+    l.me.air = true;
+    l.me.z = 6;
+    l.me.speed = l.me.kind.flight?.speed ?? 1;
+    let { z, heading } = l.me;
+    let took = 0;
+    let turned = 0;
+    let fastest = 0;
+    let lands = 0;
+    while (!l.done.includes('sit') && took < 30) {
+      l.pass(1 / 30);
+      took += 1 / 30;
+      fastest = Math.max(fastest, (z - l.me.z) * 30 * 4.6);
+      turned += Math.abs(turnBetween(heading, l.me.heading));
+      if (l.me.air) lands = l.me.heading;
+      ({ z, heading } = l.me);
+    }
+    expect(l.me.distanceTo(38, 24)).toBeLessThan(0.02);
+    expect(l.me.z).toBe(0);
+    expect(fastest).toBeLessThan(SINKS + 0.1);
+    // Once round and a little more, not for ever; and it comes in against the wind.
+    expect(took).toBeGreaterThan(7);
+    expect(took).toBeLessThan(15);
+    expect(turned / (Math.PI * 2)).toBeGreaterThan(0.8);
+    expect(turned / (Math.PI * 2)).toBeLessThan(2);
+    expect(Math.cos(lands - l.life.weather.heading)).toBeLessThan(-0.5);
+  });
+
+  it('lets itself down no faster in a whole town', () => {
+    for (const name of ['m1', 'm5', 'm8'] as const) {
+      const { state, ctx } = openTown(name);
+      const life = lifeOf(undefined, 9);
+      const heights = new Map<Being, number>();
+      let settled = 0;
+      for (let t = 0; t < 40; t += 1 / 30) {
+        life.update(state, ctx, wholeMap(state), 1 / 30);
+        for (const me of life.town.beings) {
+          const { step } = me;
+          const before = heights.get(me);
+          heights.delete(me);
+          const flies = me.air && step?.do === 'fly' && !step.plunge;
+          if (flies) heights.set(me, me.z);
+          if (before === undefined) continue;
+          if (!me.air) settled++;
+          const falls = flies ? (before - me.z) * 30 * 4.6 : 0;
+          expect(falls, `${me.kind.name} in ${name} at ${t.toFixed(1)}`).toBeLessThan(SINKS + 0.1);
+        }
+      }
+      expect(settled, name).toBeGreaterThan(20);
+    }
   });
 });
 

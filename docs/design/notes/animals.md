@@ -90,6 +90,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     themselves by signs (a ring on the water, a splash before somebody's feet), by voices and in words.
 20. **A herd is one of cattle, or one of sheep and goats**, never all together, because they graze differently; the mission says of what sort.
 21. **Yards belong to ranks.** Tame cranes, a gazelle, a monkey and flocks of geese stand only where the sheet has them: with the great, not at every door.
+    Pigs go where they find something, first of all to the heaps of ash and rubbish. At Giza, where one to three bones in a hundred are of pigs, one house at most has a single one and no litter.
 22. **Those of the river come with the river.** Hippos, crocodiles, turtles and monitors enter and leave where the water crosses the edge of the map, never
     where that edge is nearest: in a narrow map this is the desert, and a crocodile once lay eighty metres from the bank. When the flood runs off, whoever
     was left on the drying plain goes after the water. A test follows them through a year in three towns.
@@ -110,6 +111,8 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 27. **True speed, true length.** A cow walks a quarter of a tile in a second. The first version had them faster, so that more would happen; it looked
     like a film run too fast.
 28. **In the air a bird has a second body** with spread wings, and its own size there: a stork with folded wings is a post, a flying one is two metres wide.
+    It comes down as it would: whoever is high above its place goes round until it is low, turns into the wind, and never sinks by more than six metres a
+    second (vultures in a hurry were measured at eight at the utmost). Until 28 December 2026 a kite kept its height until it was over the spot, and then fell.
 29. **The young have birthdays.** Each kind has its months (calves November to May, kids in January and February, most lambs in March and April), each of the young its own day in them.
     It grows from day to day, keeps beside its mother, and joins and leaves the herd only at home in the pen.
 30. **No two herds are alike.** Cattle have long horns, short horns or none, in the shares of the painted tombs, age by age. Goats have twisted or sabre horns, ewes none. Among the
@@ -145,6 +148,9 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     and is followed, it goes on at once. A hedgehog does not run: it looks round more often than others, rolls up when one is about a metre away, and never gets used to people.
 38. **Beasts keep away from unrest**, not only from walls. A map of where people come and go decides where a wary kind settles, and it changes as the town does.
 39. **Bands of game walk in a loose file** behind an old female, the young beside their mothers, each at its own distance, and look back. Side by side they looked like a raft.
+    The geese and pigs of a yard come out one by one, the first going farthest from the door, and set out as they stand when the last is there: the nearest to the goal, and then always the one next to it. Their
+    file has gaps, and here and there two go abreast (how wide and how often is a guess); one finds something at the wayside and runs after the others; the man goes behind the last. Goslings and piglets run in
+    a string, each behind the next one that is nearer to its mother.
 40. **A falcon that drops puts up the doves and larks below it**, however near they come down again, and leaves storks in peace.
 
 **How one gets to know them**
@@ -187,6 +193,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 - *The shortest way for whoever flees.* It led a jackal past the very dog it ran from.
 - *A file that goes the way its first one faces.* At every step that one took aside the whole file swung like a gate. Now it follows the way that one has come.
 - *Geese sent to any open ground.* The open ground was the road.
+- *A flock lined up by its distance from the goal, or by number.* One in the middle of the heap before the door had to push through the others while all of them waited for it, for up to a minute.
 - *A flock of wild geese that feeds by day.* The sheets have it feeding at dusk, by night and in the early morning, and asleep at noon.
 - *Storks in the autumn in every town.* On their way south they come over Upper Egypt only; in spring one sees them everywhere.
 - *A donkey at every well, and donkeys brought from across the river.* Now each comes from the nearest house on the same bank.
