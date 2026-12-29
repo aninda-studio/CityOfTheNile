@@ -4,27 +4,32 @@
 // the water, dust behind hooves on dry ground, prints on wet ground, the wake of a boat. And the footfall:
 // how much each quarter of a tile is trodden, which stays for a long time and makes the paths.
 import type { Being } from './being';
-import { G } from './land';
-import type { Trace, TraceKind } from './types';
+import { G, type Land } from './land';
+import type { Trace, TraceKind, Wake } from './types';
 import type { Ground } from './walk';
 
-const MOST = 160;
+const MOST = 240;
 /** Seconds that a mark of each sort lasts; a ring as long as it takes to run out to its size. */
-const LASTS: Readonly<Record<TraceKind, number>> = { ring: 1.2, wake: 5, splash: 0.9, dust: 2.4, print: 14 };
+const LASTS: Readonly<Record<TraceKind, number>> = { ring: 1.2, wake: 14, splash: 0.9, dust: 2.4, print: 14 };
 /** Tiles a second at which a ring runs over the water, as small waves do (0.6 m/s), and the longest that one is seen. */
 const RUNS = 0.13;
 const LONGEST = 6;
+/** Tiles between two pieces of a wake; and how fast its arms run out to each side, at 19.5 degrees behind every boat. */
+export const WAKE_EVERY = 0.4;
+export const WAKE_ARMS = Math.SQRT1_2 / 2;
 /** Ground covered between two marks, in tiles. */
 const EVERY: Readonly<Record<TraceKind, number>> = {
   ring: 0.12,
-  wake: 0.28,
+  wake: WAKE_EVERY,
   splash: 0.1,
   dust: 0.16,
   print: 0.14,
 };
 
-/** The arms of a wake run out behind a bow at 19.5 degrees to each side, however fast the boat goes. */
-const ARMS = Math.tan((19.5 * Math.PI) / 180);
+/** The bow of a boat meets the water so much of her length before her middle. */
+const STEM = 0.47;
+/** Every so many seconds, and in steps of so many tiles, it is felt how far it is from a wake to the bank. */
+const FEELS = { step: 0.1, every: 0.6 };
 
 interface Kept extends Trace {
   lasts: number;
@@ -46,10 +51,22 @@ export class Traces {
     heading: number,
     strength: number,
     later = 0,
-    driftX = 0,
-    driftY = 0,
   ): void {
-    // When there are too many the oldest gives way.
+    const t = this.oneMore();
+    t.kind = kind;
+    t.x = x;
+    t.y = y;
+    t.size = size;
+    t.heading = heading;
+    t.strength = strength;
+    t.driftX = t.driftY = 0;
+    t.wake = undefined;
+    t.lasts = kind === 'ring' ? Math.min(LONGEST, Math.max(LASTS.ring, size / RUNS)) : LASTS[kind];
+    t.age = -later / t.lasts;
+  }
+
+  /** When there are too many the oldest gives way. */
+  private oneMore(): Kept {
     let at = this.count;
     if (at >= MOST) {
       at = 0;
@@ -57,27 +74,35 @@ export class Traces {
     } else this.count++;
     let t = this.list[at];
     if (!t) {
-      t = { kind, x, y, size, heading, age: 0, strength, lasts: 1, driftX, driftY };
+      t = {
+        kind: 'ring',
+        x: 0,
+        y: 0,
+        size: 0,
+        heading: 0,
+        age: 0,
+        strength: 0,
+        lasts: 1,
+        driftX: 0,
+        driftY: 0,
+      };
       this.list.push(t);
     }
-    t.kind = kind;
-    t.x = x;
-    t.y = y;
-    t.size = size;
-    t.heading = heading;
-    t.strength = strength;
-    t.driftX = driftX;
-    t.driftY = driftY;
-    t.lasts = kind === 'ring' ? Math.min(LONGEST, Math.max(LASTS.ring, size / RUNS)) : LASTS[kind];
-    t.age = -later / t.lasts;
+    return t;
   }
 
-  pass(seconds: number): void {
+  pass(seconds: number, land: Land): void {
     for (let k = 0; k < this.count; k++) {
       const t = this.list[k];
       t.age += seconds / t.lasts;
       t.x += t.driftX * seconds;
       t.y += t.driftY * seconds;
+      const { wake } = t;
+      if (wake) {
+        const looks = Math.floor(wake.seconds / FEELS.every);
+        wake.seconds += seconds;
+        if (Math.floor(wake.seconds / FEELS.every) > looks) spreads(t, wake, land);
+      }
       if (t.age < 1) continue;
       this.count--;
       this.list[k] = this.list[this.count];
@@ -98,28 +123,56 @@ export class Traces {
     me.since += covered;
     if (me.since < EVERY[kind]) return;
     me.since = 0;
-    const size =
-      kind === 'wake'
-        ? me.breadth / 2 + me.through * LASTS.wake * ARMS
-        : kind === 'dust'
-          ? 0.12 + me.length * 0.3
-          : kind === 'print'
-            ? 0.03
-            : 0.1 + me.breadth;
+    if (kind === 'wake') {
+      this.parts(me, g.land);
+      return;
+    }
+    const size = kind === 'dust' ? 0.12 + me.length * 0.3 : kind === 'print' ? 0.03 : 0.1 + me.breadth;
     const strength =
       kind === 'dust'
         ? Math.min(1, me.speed)
-        : kind === 'wake'
-          ? Math.min(1, me.through * 4)
-          : kind === 'ring'
-            ? Math.min(0.6, 0.15 + me.speed * 3) * me.kind.stirs
-            : 0.6;
+        : kind === 'ring'
+          ? Math.min(0.6, 0.15 + me.speed * 3) * me.kind.stirs
+          : 0.6;
     const back = kind === 'print' ? 0 : me.length * 0.45;
     const x = me.x - Math.cos(me.heading) * back;
     const y = me.y - Math.sin(me.heading) * back;
-    // The stream that takes a boat along takes her wake along, too.
-    this.add(kind, x, y, size, me.heading, strength, 0, me.driftX, me.driftY);
+    this.add(kind, x, y, size, me.heading, strength);
   }
+
+  /** The bow of a boat parts the water. The stream that takes her along takes her wake along, too. */
+  private parts(me: Being, land: Land): void {
+    const { through, length, heading } = me;
+    const t = this.oneMore();
+    t.kind = 'wake';
+    t.x = me.x + Math.cos(heading) * length * STEM;
+    t.y = me.y + Math.sin(heading) * length * STEM;
+    t.lasts = LASTS.wake;
+    t.size = through * t.lasts * WAKE_ARMS;
+    t.heading = heading;
+    t.age = 0;
+    t.strength = Math.min(1, through * 2.5);
+    t.driftX = me.driftX;
+    t.driftY = me.driftY;
+    t.wake = { seconds: 0, through, length, left: 0, right: 0 };
+    spreads(t, t.wake, land);
+  }
+}
+
+/** How far a wake can spread to each side before it comes to the bank. */
+function spreads(t: Kept, wake: Wake, land: Land): void {
+  const [c, s] = [Math.cos(t.heading), Math.sin(t.heading)];
+  const wet = (aside: number): boolean => land.depthAt(t.x - s * aside, t.y + c * aside) > 0;
+  const most = t.size + 2 * FEELS.step;
+  wake.left = toTheBank(wake.left, most, (d) => wet(-d));
+  wake.right = toTheBank(wake.right, most, wet);
+}
+
+function toTheBank(from: number, most: number, wet: (aside: number) => boolean): number {
+  let far = Math.min(from, most);
+  if (wet(far)) while (far < most && wet(far + FEELS.step)) far += FEELS.step;
+  else while (far > 0 && !wet(far)) far -= FEELS.step;
+  return Math.max(0, far);
 }
 
 function markOf(me: Being, g: Ground): TraceKind | null {

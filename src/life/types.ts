@@ -111,6 +111,20 @@ export interface Trace {
   /** 0 when it has just come, 1 when it is gone; below 0 it is still to come. */
   age: number;
   strength: number;
+  /** Of what a boat leaves behind. */
+  wake?: Wake;
+}
+
+/** A piece of a wake: the water that the bow of a boat has parted at one moment. */
+export interface Wake {
+  /** Seconds since then. */
+  seconds: number;
+  /** Tiles a second at which she went through the water, and how long she is. */
+  through: number;
+  length: number;
+  /** Tiles of water to the left and to the right of her way. */
+  left: number;
+  right: number;
 }
 
 /** The weather, the same for everything that moves. */

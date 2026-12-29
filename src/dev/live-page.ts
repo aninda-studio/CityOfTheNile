@@ -115,6 +115,17 @@ export interface SheetWish {
 }
 
 const KINDS: readonly TraceKind[] = ['ring', 'wake', 'splash', 'dust', 'print'];
+/** One mark; that of a boat as if a small one had gone to the right, one piece older than the next. */
+const mark = (kind: TraceKind, x: number, y: number, age: number): Trace => ({
+  kind,
+  x,
+  y,
+  size: kind === 'print' ? 0.05 : 0.3,
+  heading: 0,
+  age,
+  strength: 1,
+  wake: kind === 'wake' ? { seconds: age * 6, through: 0.4, length: 1.7, left: 0.5, right: 0.5 } : undefined,
+});
 const EARTH = 0xb39a75;
 const WATER = 0x7d6547;
 const NAME_W = 92;
@@ -259,15 +270,8 @@ class Stable {
     this.large.figures.length = 0;
     KINDS.slice(0, rows).forEach((kind, row) => {
       for (let k = 0; k < moments; k++) {
-        this.large.traces.push({
-          kind,
-          x: (k + 0.5) * cellW,
-          y: (row + 0.6) * cellH,
-          size: kind === 'print' ? 0.05 : 0.3,
-          heading: 0,
-          age: k / moments,
-          strength: 1,
-        });
+        const [x, y, age] = [(k + 0.5) * cellW, (row + 0.6) * cellH, k / moments];
+        this.large.traces.push(mark(kind, x, y, age));
       }
     });
   }
@@ -499,15 +503,7 @@ function herdOf(what: BodyRef, at: readonly [number, number], wish: HerdWish): H
 function leaveTraces(herd: Herd, [x, y]: readonly [number, number]): void {
   KINDS.forEach((kind, row) => {
     for (let k = 0; k < 6; k++) {
-      herd.traces.push({
-        kind,
-        x: x - 2 + k * 0.7,
-        y: y - 1.6 + row * 0.7,
-        size: kind === 'print' ? 0.05 : 0.3,
-        heading: 0,
-        age: k / 6,
-        strength: 1,
-      });
+      herd.traces.push(mark(kind, x - 2 + k * 0.7, y - 1.6 + row * 0.7, k / 6));
     }
   });
 }

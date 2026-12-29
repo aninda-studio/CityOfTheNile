@@ -3,11 +3,11 @@
 // The marks that the living leave for a moment (rings, wakes, splashes, dust, footprints) and the mark round
 // somebody the player has tapped, as rows of numbers for the chip. They lie on the ground and the water,
 // beneath all bodies.
-import type { Trace, Weather } from '../../life/types';
+import type { Trace, Wake, Weather } from '../../life/types';
 import { TRACE } from './live-glsl';
 
 /** Numbers for one mark. */
-export const TRACE_ROW = 8;
+export const TRACE_ROW = 12;
 /** More than this are not drawn. */
 const MOST = 800;
 /** The square a mark is drawn in is a little larger than the mark at its largest: soft edges need room. */
@@ -43,12 +43,13 @@ export class TraceRows {
       const t = traces[i] as Trace;
       // Those of an age below nothing have not begun yet.
       if (t.size * tilePx < LEAST_PX || t.age < 0 || t.age >= 1 || t.strength <= 0) continue;
+      if (t.kind === 'wake' && !t.wake) continue;
       // Dust hangs in the air: it rises a little and goes with the wind.
       const flies = t.kind === 'dust' ? t.age : 0;
       const away = flies * wind.wind * 0.35;
       const x = t.x + Math.cos(wind.heading) * away;
       const y = t.y + Math.sin(wind.heading) * away;
-      this.put(x, y, flies * 0.12, t.size, TRACE[t.kind], t.heading, t.age, t.strength);
+      this.put(x, y, flies * 0.12, t.size * ROOM, TRACE[t.kind], t.heading, t.age, t.strength, t.wake);
     }
     // The mark breathes a little, so that it is found again in a crowd.
     if (marked)
@@ -56,7 +57,7 @@ export class TraceRows {
         marked.x,
         marked.y,
         marked.z,
-        marked.size,
+        marked.size * ROOM,
         TRACE.mark,
         0,
         0,
@@ -73,8 +74,13 @@ export class TraceRows {
     heading: number,
     age: number,
     strength: number,
+    wake?: Wake,
   ): void {
-    this.numbers.set([x, y, z, size * ROOM, kind, heading, age, strength], this.count * TRACE_ROW);
+    const { numbers } = this;
+    const at = this.count * TRACE_ROW;
+    numbers.set([x, y, z, wake ? wake.length : size, kind, heading, age, strength], at);
+    if (wake) numbers.set([wake.seconds, wake.through, wake.left, wake.right], at + 8);
+    else numbers.fill(0, at + 8, at + 12);
     this.count++;
   }
 }

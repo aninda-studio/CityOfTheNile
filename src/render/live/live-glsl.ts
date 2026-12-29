@@ -8,6 +8,7 @@
 // way from light to colour, so that a cloth and a wall of one colour look alike side by side. The three numbers
 // that are not in that file (what the ground and a dull skin throw back) were fitted to balls of seven colours
 // rendered in Blender on the kit's stage: the two differ by at most 5 of 255 in the sun and 16 in the shade.
+import { WAKE_ARMS, WAKE_EVERY } from '../../life/traces';
 import { LIFT, SHADOW_RIGHT, SHADOW_UP } from '../scene/light';
 import { SLACK, WALL } from './depth';
 import { POSE_WIDTH } from './files';
@@ -141,40 +142,61 @@ void main() {
 
 // ---------------------------------------------------------------- traces and marks on the ground
 
+/** The kinds of marks, as numbers for the chip. */
+export const TRACE = { ring: 0, wake: 1, splash: 2, dust: 3, print: 4, mark: 5 } as const;
+
+/** What both shaders know of a wake. It is made of pieces that lie across the way of the boat and run into one another. */
+const WAKES = `
+const float WAKE = ${f(TRACE.wake)};
+const float PIECE = ${f(WAKE_EVERY)};     // tiles between two of them, and half of what each covers
+const float ARMS = ${f(WAKE_ARMS)};      // how fast its arms run out to the sides, for each tile that she goes on
+`;
+
 export const TRACE_VERTEX = `${HEAD}
 layout(location = 0) in vec2 aCorner;
-layout(location = 1) in vec4 iAt;    // place, height, half the side of the square in tiles
+layout(location = 1) in vec4 iAt;    // place, height, half the side of the square in tiles; of a wake the length of the boat
 layout(location = 2) in vec4 iHow;   // kind, heading, age, strength
-${VIEW}
+layout(location = 3) in vec4 iMore;  // of a wake: seconds, tiles a second, how far the water reaches to the left and the right
+${VIEW}${WAKES}
 out vec2 vAt;
 out vec2 vWorld;
 out vec2 vOver;
 flat out vec4 vHow;
+flat out vec4 vMore;
 flat out float vSize;
 void main() {
-  vec2 off = (aCorner * 2. - 1.) * iAt.w;
+  vec2 way = aCorner * 2. - 1.;
+  vec2 off = way * iAt.w;
   float c = cos(iHow.y);
   float s = sin(iHow.y);
   vAt = vec2(off.x * c + off.y * s, off.y * c - off.x * s);
+  if (iHow.x == WAKE) {
+    // No square but a strip, as broad as the wake is by now, or the river.
+    float broad = (iMore.x * iMore.y + PIECE) * ARMS + .25;
+    vAt = vec2(way.x * PIECE, way.y < 0. ? -min(broad, iMore.z) : min(broad, iMore.w));
+    off = vec2(vAt.x * c - vAt.y * s, vAt.x * s + vAt.y * c);
+  }
   vWorld = off;
   vHow = iHow;
+  vMore = iMore;
   vSize = iAt.w;
   vec2 at = iAt.xy + off;
   vOver = at;
   gl_Position = onScreen(seen(vec3(at, iAt.z)), at.y + .02);
 }`;
 
-/** The kinds of marks, as numbers for the chip. */
-export const TRACE = { ring: 0, wake: 1, splash: 2, dust: 3, print: 4, mark: 5 } as const;
-
 export const TRACE_FRAGMENT = `${HEAD}
 in vec2 vAt;      // tiles from the middle, x along the heading
 in vec2 vWorld;   // the same, x east and y south
 in vec2 vOver;    // the place on the map
 flat in vec4 vHow;
+flat in vec4 vMore;
 flat in float vSize;
 uniform sampler2D uCloud;
-${EDGE}
+uniform sampler2D uShade;    // the shadows of all that stands
+uniform sampler2D uLiving;   // and those of the living
+uniform vec4 uShadeAt;       // the size of each for a pixel of the screen; 0 if there are none
+${EDGE}${WAKES}
 out vec4 colour;
 
 const vec3 SKYLIT = vec3(.86, .88, .84);   // the sky on the far side of a ripple
@@ -182,16 +204,14 @@ const vec3 DEEP = vec3(.20, .16, .10);     // the brown water on the near side
 const vec3 EARTH = vec3(.80, .69, .52);
 const vec2 LIGHT = vec2(${f(SUN[0] / LEVEL)}, ${f(SUN[1] / LEVEL)});   // the way to the sun, over the ground
 
+// How much of the sun falls on the water here.
+float sunny() {
+  float shade = uShadeAt.x > 0. ? texture(uShade, gl_FragCoord.xy * uShadeAt.xy).a : 0.;
+  return 1. - (uShadeAt.z > 0. ? max(shade, texture(uLiving, gl_FragCoord.xy * uShadeAt.zw).a) : shade);
+}
 float hill(float d, float w) { return exp(-(d * d) / (w * w)); }
 vec4 over(vec4 above, vec4 below) { return above + below * (1. - above.a); }
 vec4 paint(vec3 c, float a) { a = clamp(a, 0., 1.); return vec4(c * a, a); }
-
-// A ripple: its slope towards the sun shines, the other is dark.
-vec4 ripple(float height, float sunward, float strength) {
-  float lit = height * (.55 + .45 * sunward);
-  float dark = height * (.55 - .45 * sunward);
-  return over(paint(SKYLIT, lit * strength), paint(DEEP, dark * strength * .8));
-}
 
 // How steep a wave is, from the middle outwards: it falls on the far side of its crest and rises on the near one.
 float steep(float d, float w) { return -2. * d / w * hill(d, w); }
@@ -210,6 +230,53 @@ vec4 rings(float r, float age, float point, vec2 out_, float strength) {
   return over(paint(SKYLIT, (max(facing, 0.) + glint) * strength), paint(DEEP, max(-facing, 0.) * strength * .8));
 }
 
+// The waves behind a point that goes through still water, as Kelvin worked them out. Within 19.5 degrees of its way
+// two sorts cross each other, some that run after it and some that run away to the side, and they are highest where
+// the wedge ends. \`to\`: tiles back from the point and aside; \`k\`: how close they stand, by its speed; \`fine\`: tiles
+// to a point of the screen. Gives how far the water leans back and aside.
+vec2 kelvin(vec2 to, float k, float fine, float torn) {
+  if (to.x <= 0.) return vec2(0.);
+  float u = to.x / max(to.y, .002);
+  float root = sqrt(max(u * u - 8., 0.));
+  float beyond = to.y - to.x * ARMS;
+  vec2 t = -vec2(u + root, u - root) * .25;
+  vec2 q = sqrt(1. + t * t);
+  vec2 lean = sin(k * q * (to.x + to.y * t) + torn);
+  lean *= .4 + .6 * lean * lean;   // steep crests, and broad troughs between them
+  // Waves that stand closer than the points of the screen are not drawn.
+  lean *= 1. - smoothstep(.16, .36, k * q * q * fine);
+  float arm = hill(beyond, beyond > 0. ? .03 + .03 * to.x : .05 + .12 * to.x);
+  float within = beyond > 0. ? hill(beyond, .04) : 1.;
+  lean *= vec2(arm, within * .3) * smoothstep(0., .25, to.x) / sqrt(sqrt(1. + to.x));
+  return lean.x * vec2(1., t.x) / q.x + lean.y * vec2(1., t.y) / q.y;
+}
+
+// The wake of a boat: waves from her bow, lower ones from her stern, and the water that she has stirred up.
+vec4 wake() {
+  float went = vMore.x * vMore.y;
+  float side = abs(vAt.y);
+  float fine = length(fwidth(vWorld)) * .16;
+  float k = ${f(9.81 / 4.6)} / (vMore.y * vMore.y);
+  vec2 back = vec2(went - vAt.x, went - vAt.x - vSize * .95);
+  vec4 chop = texture(uCloud, vOver * .62);
+  float torn = (chop.r - .5) * 2.2;
+  vec2 lean = kelvin(vec2(back.x, side), k, fine, torn) + kelvin(vec2(back.y, side), k, fine, torn) * .6;
+  float c = cos(vHow.y);
+  float s = sin(vHow.y);
+  vec2 sun = vec2(-dot(LIGHT, vec2(c, s)), dot(LIGHT, vec2(-s, c)) * sign(vAt.y));
+  float facing = dot(lean, sun) * mix(.45, 1., smoothstep(.22, .5, chop.a));
+  // Behind the stern a smooth strip with some foam in it.
+  float after = max(back.y, 0.);
+  float strip = smoothstep(-.04, .08, back.y) * hill(side, vSize * .13 + .05 * after) * exp(-after * 1.1);
+  float foam = smoothstep(.45, .8, texture(uCloud, vec2(back.y, vAt.y) * vec2(.55, 1.1) + vSize).a) * strip;
+  // Each piece runs into the next; it grows in behind her bow, and in the end it has faded away.
+  float fade = max(0., 1. - abs(vAt.x) / PIECE) * min(1., went / PIECE) * pow(1. - vHow.z, 1.3);
+  // It runs out on the bank.
+  fade *= smoothstep(0., .12, vAt.y < 0. ? vMore.z + vAt.y : vMore.w - vAt.y) * vHow.w;
+  return over(paint(SKYLIT, (max(facing, 0.) * 1.5 + foam * .7) * fade * mix(.3, 1., sunny())),
+              paint(DEEP, (max(-facing, 0.) * 1.2 + strip * .16) * fade));
+}
+
 void main() {
   if (onMap(vOver, 0.) == 0.) discard;
   int kind = int(vHow.x + .5);
@@ -220,20 +287,11 @@ void main() {
   float r = length(vWorld) / reach;
   float point = length(fwidth(vWorld)) / reach;
   vec2 out_ = vWorld / max(length(vWorld), .0001);
-  float sunward = dot(out_, normalize(vec2(${f(SUN[0])}, ${f(SUN[1])})));
   float fade = (1. - age) * (1. - age);
   if (kind == ${TRACE.ring}) {
     colour = rings(r, age, point, out_, strength * fade * .8);
   } else if (kind == ${TRACE.wake}) {
-    // The arms run out and back from the bow at 19.5 degrees; each trace is the short piece of both that was made here.
-    vec2 p = vAt / reach;
-    float side = abs(p.y);
-    float along = (side - age) * .334 - p.x * .943;
-    float across = (side - age) * .943 + p.x * .334;
-    float h = hill(across, max(.09 + .06 * age, point)) * hill(along, .42);
-    float churned = hill(p.y, .16 + .3 * age) * hill(p.x, .5) * (1. - smoothstep(0., .45, age));
-    float grain = texture(uCloud, vWorld * .9 + strength).a;
-    colour = over(paint(SKYLIT, churned * grain * strength * .7), ripple(h, sunward * p.y / (side + .06), strength * fade * .55));
+    colour = wake();
   } else if (kind == ${TRACE.splash}) {
     // Water torn up where the body goes in, and spray that flies apart and falls back bit by bit, over a ring.
     vec2 from = (vOver - vWorld).yx * .37 + vHow.y;

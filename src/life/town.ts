@@ -752,7 +752,7 @@ export class Town implements Ground {
       }
     }
     if (left) this.sweep();
-    this.traces.pass(dt);
+    this.traces.pass(dt, this.land);
     this.footfall.pass(dt);
     this.unrest.pass(dt);
   }

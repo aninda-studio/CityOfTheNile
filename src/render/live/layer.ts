@@ -380,8 +380,21 @@ export class LiveLayer {
     pass.use();
     this.setView(pass, input.view);
     this.setEdge(pass, input);
+    ['uCloud', 'uShade', 'uLiving'].forEach((name, unit) => {
+      gl.uniform1i(pass.uniform(name), unit);
+    });
+    const { shade } = input;
+    const living = this.shaded ? this.shadows.source : null;
     this.bind(0, this.cloud);
-    gl.uniform1i(pass.uniform('uCloud'), 0);
+    this.bind(1, shade ? this.handle(shade.texture) : this.cloud);
+    this.bind(2, living ? this.handle(this.shadows) : this.cloud);
+    gl.uniform4f(
+      pass.uniform('uShadeAt'),
+      shade ? shade.share / shade.texture.source.width : 0,
+      shade ? shade.share / shade.texture.source.height : 0,
+      living ? SHADOW_SHARE / living.width : 0,
+      living ? SHADOW_SHARE / living.height : 0,
+    );
     gl.enable(gl.BLEND);
     gl.depthMask(false);
     this.traceQuads.draw(traceRows.numbers, traceRows.count);
