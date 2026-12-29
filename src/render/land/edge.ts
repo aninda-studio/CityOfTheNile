@@ -70,15 +70,16 @@ export class WaterEdge {
       const part = ((k & 1) === 1 ? u : 1 - u) * (k >= 2 ? v : 1 - v);
       const ground = groundOf(this.map, at);
       const height = Math.min(SILL_TOP, own[at] / QC);
-      if (ground === Ground.Canal) {
-        low += part * height;
-        wet += part;
-      } else if (ground === Ground.Open) {
+      if (ground === Ground.Open) {
         sum += part * height;
         share += part;
       } else if (beside[at] > 0) {
         sum += part * FROM_BESIDE * beside[at];
         share += part * FROM_BESIDE;
+      }
+      if (ground === Ground.Canal) {
+        low += part * height;
+        wet += part;
       }
       if (swamp[at] === 0) continue;
       low += part * OF_SWAMP * swamp[at];

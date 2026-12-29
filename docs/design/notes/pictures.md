@@ -278,6 +278,14 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   strays from it by up to half a cubit, so the water goes in tongues and leaves pools. Clods and tufts go under almost at once. Above the edge the ground is
   dark with wet, and a film of water throws the sky back. **Far from the river the flood stands still**: its silt sinks, the wind has little hold on it,
   and it lies there paler and smoother than the river, which stays brown and ruffled.
+- **At a steep bank the water's line is as sharp as the picture allows**: it ends within one point, and both water and bank are seen in that point. Thin froth and chaff lie only along
+  the flood's own edge, where the ground is flat. Until 29 December 2026 they also lay over the pools that the flood leaves in the swamps and made pale patches of them with hard edges.
+  Tried and given up: telling from the slope of the depth how far off the edge is. The chip knows that slope only for blocks of two by two points, and the froth became rows of dots.
+- **A canal fills from its bed upwards** (29 December 2026). By the rules it is dug six cubits deep; the picture cuts it 2.6 cubits deep. So its water climbs less there than in truth: it
+  comes into the bed when the river does, stands at the lip when the flood reaches the land beside it, and leaves its last puddles on the mud when the river falls. The hollows beside a
+  dike are no canals, also where one lies next to them: before, canal water stood in them as a pale strip along the foot of the dike.
+- **Between ditches and dikes the ground is as high as the land they were made in** (`sillsBeside` in `tide.ts`). Where several lie side by side no open tile is near to tell the water how
+  high it has to come, and a corner of ground stayed dry in the deepest flood.
 - **The river's bed** (`river.ts`). The rules know a river of one width with two equal banks. The picture lets it cut the outer side of each bend, where the bank stands steep and dark
   with deep water before it, and lay pale sand on the inner side, a flat shelf of one to two tiles that comes out as the water falls. Here and there a bar lies along the shelf; behind it a long pool stays until the
   spring. A channel of about two tiles stays free everywhere. By the rules the river is at its lowest from the end of October on. **The painted one goes on falling until May** (`shownLevel` in `tide.ts`, after 4.2 of
@@ -293,8 +301,8 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   The picture draws one winding outline round them, never more than a tile from where the rules have them, and lets each arm end at the river in a gully through the bank. Through those gaps
   the flood comes in first and fills the low ground by the desert before it goes over the bank (4.4 of `nature-in-numbers.md`; tested on every map at 8, 9, 10, 11 and 12 cubits).
 - **From December on the arms fall dry**, from the river inwards: cracked mud, straw-yellow reeds. At the desert's foot water stays all the year, less of it at the lowest (`staysWet`, `waterLeft`). When exactly is a guess.
-- **Reeds and papyrus stand in closed beds** with lanes of open water between them, not as single shrubs (`reedbeds.ts`). Papyrus keeps to the ground that stays wet, reeds go further out. The
-  flood goes over them as it does over a house, by its true depth. Nothing grows on bare sand, on a way, or where somebody has built, dug or planned.
+- **Reeds and papyrus stand in closed beds** with lanes of open water between them, not as single shrubs (`reedbeds.ts`). Papyrus keeps to the ground that stays wet, reeds go further out. A
+  bed bends, and grows lower and thinner towards its rim; until 29 December 2026 each clump of reeds was a block of leaves with straight sides. The flood goes over them as it does over a house, by its true depth. Nothing grows on bare sand, on a way, or where somebody has built, dug or planned.
 - **Reeds are cut where reed cutters work** (`cutOf` in `reedbeds.ts`): all of them round the plot, and bites out of the beds up to some twenty metres off; how far is a guess. The picture of the
   workplace shows what lies on dry ground, bundles, stems laid out to dry and a skiff that is bound together, and no thicket of its own. Until 28 December 2026 it was a square block of green
   with a pool in it, which stood on the bank like a hedge. The papyrus maker's yard has lost its two living clumps for the same reason: they grow in water.

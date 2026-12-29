@@ -137,8 +137,9 @@ export function groundOf(map: MapState, i: number): number {
 }
 
 /**
- * How much the ground beside a tile of the river or of a swamp counts in it. The bank slopes down where no open tile is
- * near any more, and there this little is all there is.
+ * How much the ground beside a tile of the river or of a swamp counts in it, and the land in a tile of a canal or of a
+ * dike. The bank slopes down where no open tile is near any more, and there this little is all there is; so it is in a
+ * corner between ditches.
  */
 export const FROM_BESIDE = 1 / 32;
 /** With this share the sill of a swamp stands where a canal's stands with a whole one: so little that nobody takes it for a canal. */
@@ -147,7 +148,10 @@ export const OF_SWAMP = 1 / 64;
 const BANK_REACHES = 4;
 
 export interface Sills {
-  /** For every tile of the river or of a swamp the sill of the open ground beside it, in cubits; 0 elsewhere, and far from any. */
+  /**
+   * For every tile of the river or of a swamp the sill of the open ground beside it, in cubits; for one of a canal that of
+   * the land it was dug through, and for a dike its own. 0 elsewhere, and far from any.
+   */
   readonly beside: Float32Array;
   /** For every tile of a swamp its own sill, for those round it the mean of the swamp beside them; 0 elsewhere. */
   readonly swamp: Float32Array;
@@ -173,6 +177,10 @@ export function sillsBeside(map: MapState): Sills {
   for (let i = 0; i < n; i++) {
     ground[i] = groundOf(map, i);
     has[i] = ground[i] === Ground.Open ? 1 : 0;
+    const sill = own[i] as number;
+    // Works by hand have theirs from nobody, and hand it on to nobody: a dike is no bank.
+    if (ground[i] === Ground.Canal) beside[i] = cubits(Math.max(sill, map.elev[i] as number));
+    else if (ground[i] === Ground.Dike) beside[i] = cubits(sill);
   }
   for (let round = 0; round < BANK_REACHES; round++) {
     const reached: number[] = [];
@@ -222,11 +230,11 @@ export function sillsBeside(map: MapState): Sills {
 /** The smooth floor over which the water spreads: four half-precision numbers a tile. */
 export class Floor {
   /**
-   * In cubits. Sill times share, and share: of open ground, and faintly of the ground beside the river and the swamps. Then
-   * the same of canals, and faintly of the swamps themselves.
+   * In cubits. Sill times share, and share: of open ground, and faintly of the ground beside the river and the swamps, of
+   * that round the canals, and of dikes. Then the same of the canals' own beds, and faintly of the swamps'.
    */
   readonly data: Uint16Array;
-  /** Two sills a tile: the one of its ground, and the one of the swamp here or beside it. */
+  /** Two sills a tile: the one of its ground, and the one of the canal in it, or of the swamp here or beside it. */
   private readonly shown: Float32Array;
   private readonly wanted: Float32Array;
   private readonly kind: Uint8Array;
@@ -271,19 +279,18 @@ export class Floor {
     for (let i = 0; i < own.length; i++) {
       // Dikes and canals are drawn by their own lines; the floor runs on beneath them from both sides.
       const kind = groundOf(map, i);
-      const from = kind === Ground.River || kind === Ground.Swamp;
-      const sill = from ? (beside[i] as number) : cubits(own[i] as number);
-      const wet = swamp[i] as number;
+      const sill = kind === Ground.Open ? cubits(own[i] as number) : (beside[i] as number);
+      const bed = kind === Ground.Canal ? cubits(own[i] as number) : (swamp[i] as number);
       const before = this.kind[i];
       const o = i * 2;
-      if (kind === before && sill === this.wanted[o] && wet === this.wanted[o + 1]) continue;
+      if (kind === before && sill === this.wanted[o] && bed === this.wanted[o + 1]) continue;
       changed = true;
       this.kind[i] = kind;
       this.wanted[o] = sill;
-      this.wanted[o + 1] = wet;
+      this.wanted[o + 1] = bed;
       if (atOnce || kind !== before) {
         this.shown[o] = sill;
-        this.shown[o + 1] = wet;
+        this.shown[o + 1] = bed;
       } else this.moving = true;
       this.write(i);
     }
@@ -293,15 +300,13 @@ export class Floor {
   private write(i: number): void {
     const kind = this.kind[i];
     const sill = this.shown[i * 2] as number;
-    const wet = this.shown[i * 2 + 1] as number;
-    const from = (kind === Ground.River || kind === Ground.Swamp) && sill > 0;
-    const open = kind === Ground.Open ? 1 : from ? FROM_BESIDE : 0;
-    const canal = kind === Ground.Canal ? 1 : 0;
-    const swamp = wet > 0 ? OF_SWAMP : 0;
+    const bed = this.shown[i * 2 + 1] as number;
+    const open = kind === Ground.Open ? 1 : sill > 0 ? FROM_BESIDE : 0;
+    const wet = kind === Ground.Canal ? 1 : bed > 0 ? OF_SWAMP : 0;
     const o = i * 4;
     this.data[o] = toHalf(sill * open);
     this.data[o + 1] = toHalf(open);
-    this.data[o + 2] = toHalf(sill * canal + wet * swamp);
-    this.data[o + 3] = toHalf(canal + swamp);
+    this.data[o + 2] = toHalf(bed * wet);
+    this.data[o + 3] = toHalf(wet);
   }
 }

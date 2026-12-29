@@ -4,6 +4,7 @@
 // the fields, water in the canals. It runs for every picture on the screen, so it reads little. The depth
 // of the water is worked out for every point from the level of the river, the smooth floor of the land and
 // the fine relief kept with the land's picture; so the shore creeps, and furrows fill before their ridges.
+import { K } from '../../core/constants';
 import { RIPPLES, SPAN } from './grounds';
 import { COMMON } from './shared-glsl';
 import { SWAMP_REACH } from './swamp';
@@ -85,18 +86,31 @@ void main() {
   float up = max(hgt, 0.) / CUBIT;
   float tall = smoothstep(.9, 2.2, up);
   float depth = level - up * mix(.4, 1.85, tall) - min(hgt, 0.) / CUBIT;
-  // A canal is filled from its own bed upwards.
-  if (floor_.a > .02 && hgt < -.03) depth = max(depth, uLevel - floor_.b / floor_.a - (hgt + .30) / CUBIT);
+  // A canal fills from its own bed upwards. In the picture it is not as deep as in truth, so its water climbs less
+  // there, and comes to the lip when the flood does.
+  float ditch = -9.;
+  if (floor_.a > .02) {
+    float full = min((uLevel - floor_.b / floor_.a) / ${K.canalBed.toFixed(1)}, 1.);
+    ditch = (mix(-.31, -.035, full) - hgt) / CUBIT - 3. * (1. - smoothstep(.05, .2, floor_.a));
+    depth = max(depth, ditch);
+  }
 
   vec3 col = toLight(land.rgb);
-  if (depth <= 0.) {
+  vec3 bare = col;
+  // At a steep bank the water ends within a pixel, and both are seen in it.
+  float falls = max(fwidth(depth), .0001);
+  float covers = clamp(depth / falls + .5, 0., 1.);
+  if (covers < 1.) {
     // Above the water the ground has drunk its fill: darkest at the edge, and paler as it climbs.
-    float over = level - up * 1.85 * tall;
-    col *= mix(vec3(1.), vec3(.56, .54, .53), smoothstep(-1.5, -.1, over));
+    float over = max(level - up * 1.85 * tall, ditch);
+    bare *= mix(vec3(1.), vec3(.56, .54, .53), smoothstep(-1.5, -.1, over));
     // The last film on the mud throws the sky back.
     float film = smoothstep(-.42, -.02, over) * smoothstep(.40, .62, small.a + (mid.a - .5) * .4) * (1. - tall);
-    col = mix(col, vec3(.25, .29, .32), film * .22);
-  } else {
+    bare = mix(bare, vec3(.25, .29, .32), film * .22);
+  }
+  if (covers > 0.) {
+    // How deep it is over the part of the pixel that lies under it.
+    depth = max(depth, .5 * depth + .25 * falls);
     float river = smoothstep(.1, 1.4, shore);
     // Far from the river, in the back of the basin, the flood stands still: its silt sinks, the wind has little
     // hold on it, and it lies there pale and smooth.
@@ -135,11 +149,13 @@ void main() {
     float glint = smoothstep(1.05, 1.55, dot(wave, vec2(.45, -.80)) + (small.a - .5) * .8);
     col += vec3(1., .93, .78) * glint * .32 * river;
 
-    // Thin froth and chaff along the edge, where the ground is flat; at a steep bank it would be a dotted line.
+    // Thin froth and chaff along the flood's edge, where the ground is flat: at a steep bank it would be a dotted line,
+    // and in the hollows that the flood has left behind it would lie over everything.
     float froth = smoothstep(.02, .07, depth) * (1. - smoothstep(.10, .26, depth)) * smoothstep(.46, .62, small.r);
-    froth *= 1. - smoothstep(.03, .09, fwidth(depth));
+    froth *= (1. - smoothstep(.03, .09, falls)) * smoothstep(-.1, .02, level);
     col = mix(col, vec3(.52, .45, .34), froth * .34);
   }
+  col = mix(bare, col, covers);
 
   // Beyond the edges the land goes on for a little and sinks into darkness.
   float beyond = length(max(abs(p - uMap * .5) - uMap * .5, 0.));

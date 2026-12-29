@@ -452,17 +452,21 @@ def plant_papyrus():
 
 
 def _reeds(spots, m='tree-reedleaf', lean=(0.03, 0.06), leaf=(0.06, 0.115), wide=0.0085, plume=0.55, seed=0):
-    """Pieces of a reed bed (x, y, rx, ry, number, height): a wall of straight stems with a level, ragged top. The north wind
-    has combed the leaves one way, and the plumes hang over to the same side."""
+    """Pieces of a reed bed (x, y, rx, ry, number, height): a wall of straight stems with a ragged top. It has no straight front
+    and no square corners: towards its ends it bends, thins out and grows lower, with this year's shoots before the old stems.
+    The north wind has combed the leaves one way, and the plumes hang over to the same side."""
     c = _chance(f'reeds{seed}')
-    for x, y, rx, ry, n, h in spots:
-        u, v = c.uniform(-1, 1, n * 3), c.uniform(-1, 1, n * 3)
-        k = np.flatnonzero(np.abs(u) ** 4 + np.abs(v) ** 4 < c.uniform(0.55, 1.15, n * 3))[:n]      # a strip with frayed ends, not a round tuft
+    for i, (x, y, rx, ry, n, h) in enumerate(spots):
+        u, v = c.uniform(-1.12, 1.12, n * 4), c.uniform(-1, 1, n * 4)
+        k = np.flatnonzero(np.abs(u) ** 2.6 + np.abs(v) ** 3 < c.uniform(0.30, 1.22, n * 4))[:n]     # a strip with frayed ends, not a round tuft
         u, v, n = u[k], v[k], len(k)
-        foot = np.stack([x + rx * u, y + ry * v, 0 * u], axis=1)
-        wave = 0.05 * np.sin(u * 5.1 + seed) + 0.03 * np.sin(u * 11.3 + 2 * seed)
-        tall = h * (c.uniform(0.86, 1.05, n) + wave)
-        top = foot + np.stack([c.normal(lean[0], 0.022, n) * tall, c.normal(lean[1], 0.022, n) * tall, tall], axis=1)
+        turn = 1.9 * seed + 2.3 * i
+        bend = ry * (0.42 * np.sin(u * 2.4 + turn) + 0.20 * np.sin(u * 6.1 + 2 * turn))
+        foot = np.stack([x + rx * u, y + ry * v + bend, 0 * u], axis=1)
+        wave = 0.07 * np.sin(u * 4.3 + turn) + 0.04 * np.sin(u * 11.3 + 2 * turn)
+        ends = np.clip((np.abs(u) - 0.42) / 0.6, 0, 1.2) ** 1.3
+        tall = h * (c.uniform(0.84, 1.05, n) + wave) * (1 - ends * c.uniform(0.30, 0.62, n))
+        top = foot + np.stack([(c.normal(lean[0], 0.022, n) + 0.13 * u * ends) * tall, c.normal(lean[1], 0.022, n) * tall, tall], axis=1)
         stems(foot, top, 0.0038, m)
         per = 9
         t = np.tile(np.linspace(0.24, 0.97, per), n)[:, None] + c.normal(0, 0.03, (n * per, 1))
@@ -483,12 +487,13 @@ def _mace(x, y, rx, ry, n, h, seed=0):
     k = n * 7
     a, q = c.uniform(0, math.tau, k), np.sqrt(c.random(k))
     foot = np.stack([x + rx * q * np.cos(a), y + ry * q * np.sin(a), 0 * a], axis=1)
-    top = foot + np.stack([c.normal(0.02, 0.05, k), c.normal(0.05, 0.05, k), h * c.uniform(0.7, 1.05, k)], axis=1)
+    low = 1 - 0.38 * q ** 3                                  # lower towards the rim, and leaning out of the crowd
+    top = foot + np.stack([c.normal(0.02, 0.05, k) + 0.09 * q ** 3 * np.cos(a), c.normal(0.05, 0.05, k), h * low * c.uniform(0.7, 1.05, k)], axis=1)
     t = c.uniform(0, math.tau, k)
     blades(foot, top, np.stack([np.cos(t), np.sin(t), 0 * t], axis=1), 0.0105, 'tree-reedleaf', fold=0.1)
     a, q = c.uniform(0, math.tau, n), np.sqrt(c.random(n))
     foot = np.stack([x + rx * q * np.cos(a), y + ry * q * np.sin(a), 0 * a], axis=1)
-    top = foot + np.stack([c.normal(0.01, 0.03, n), c.normal(0.03, 0.03, n), h * c.uniform(0.85, 1.05, n)], axis=1)
+    top = foot + np.stack([c.normal(0.01, 0.03, n) + 0.07 * q ** 3 * np.cos(a), c.normal(0.03, 0.03, n), h * (1 - 0.30 * q ** 3) * c.uniform(0.85, 1.05, n)], axis=1)
     stems(foot, top, 0.0030, 'tree-reedleaf')
     d = _unit(top - foot)
     stems(top - d * 0.02, top + d * 0.045, 0.0085, 'tree-mace', taper=0.9)

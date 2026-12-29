@@ -7,9 +7,9 @@ import { CONTENT } from '../../content';
 import { K, QC } from '../../core/constants';
 import { floodSills, riverLevel } from '../../core/flood';
 import { newGame } from '../../core/sim';
-import { type MapState, Terrain } from '../../core/types';
+import { Feature, type MapState, Terrain } from '../../core/types';
 import { WaterEdge } from './edge';
-import { theForm } from './form';
+import { CUBIT, theForm } from './form';
 import { Floor, FROM_BESIDE, Ground, groundOf, OF_SWAMP, RiverGauge, shownLevel, sillsBeside } from './tide';
 
 const VALLEYS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'free-small', 'free-medium', 'free-large'];
@@ -177,18 +177,39 @@ describe('the floor under the river', () => {
     return list;
   };
 
+  /** Giza's valley with even land at 14 cubits round a point, a block of ditches west of it and one of dikes east of it. */
+  const worked = (): { map: MapState; x: number; y: number } => {
+    const map = structuredClone(mapOf('m5'));
+    const [cx, cy] = [30, 20];
+    for (let y = cy - 8; y <= cy + 8; y++)
+      for (let x = cx - 8; x <= cx + 8; x++) {
+        const i = y * map.w + x;
+        map.terrain[i] = Terrain.Soil;
+        map.feature[i] = Feature.None;
+        map.elev[i] = 14 * QC;
+        if (Math.abs(y - cy) > 1) continue;
+        if (Math.abs(x - cx + 4) <= 1) map.feature[i] = Feature.Canal;
+        else if (Math.abs(x - cx - 4) <= 1) {
+          map.feature[i] = Feature.Dike;
+          map.dikeHp[i] = 100;
+        }
+      }
+    return { map, x: cx, y: cy };
+  };
+
   it('slopes down from its own bank, and gives way to open ground wherever some is near', () => {
-    const map = mapOf('m5');
+    const { map } = worked();
     const { beside } = sillsBeside(map);
     const floor = new Floor(map);
     floor.follow(map, 0, true);
     let banked = 0;
+    let dug = 0;
     for (let i = 0; i < beside.length; i++) {
       const [sum, share] = [size(floor.data[i * 4] as number), size(floor.data[i * 4 + 1] as number)];
       const ground = groundOf(map, i);
-      if (ground !== Ground.River && ground !== Ground.Swamp) {
+      if (ground === Ground.Open) {
         expect(beside[i]).toBe(0);
-        expect(share).toBe(ground === Ground.Open ? 1 : 0);
+        expect(share).toBe(1);
         continue;
       }
       // Faint enough to count for nothing beside land, and strong enough for the shader, which asks for a hundredth.
@@ -196,6 +217,20 @@ describe('the floor under the river', () => {
       expect(share).toBeGreaterThan(0.02);
       expect(share).toBeLessThan(0.05);
       expect(sum / share).toBeCloseTo(beside[i] as number, 1);
+      const own = Math.min(24, (floodSills(map)[i] as number) / QC);
+      if (ground === Ground.Dike) {
+        // The top of the dike, by which the rules let the water over it.
+        expect(beside[i]).toBeCloseTo(own, 5);
+        dug++;
+        continue;
+      }
+      if (ground === Ground.Canal) {
+        // Not its bed: that has a place of its own in the floor.
+        expect(beside[i]).toBeCloseTo(Math.max(own, (map.elev[i] as number) / QC), 5);
+        expect(size(floor.data[i * 4 + 2] as number)).toBeCloseTo(own, 1);
+        dug++;
+        continue;
+      }
       const open = round(map, i, Ground.Open);
       if (open.length === 0) continue;
       banked++;
@@ -203,6 +238,21 @@ describe('the floor under the river', () => {
       expect(beside[i]).toBeLessThanOrEqual(Math.max(...open) + 0.01);
     }
     expect(banked).toBeGreaterThan(300);
+    expect(dug).toBe(18);
+  });
+
+  it('is as high as the land between ditches too, where no open tile is near', () => {
+    const { map, x, y } = worked();
+    const edge = new WaterEdge(map);
+    const land = Math.max(...round(map, y * map.w + x, Ground.Open));
+    for (const flood of [land + 1.5, land + 3]) {
+      // On the ditches it is as deep as on the land beside them, within the unevenness of the ground.
+      const [open, ditches, dikes] = [0, -4, 4].map((dx) => edge.depth(x + dx + 0.5, y + 0.5, flood));
+      expect(open).toBeGreaterThan(0);
+      expect(Math.abs((ditches as number) - (open as number))).toBeLessThan(1.2 * CUBIT);
+      // A dike of three tiles stands above it: by the rules the water does not come over one.
+      expect(dikes).toBeLessThan(0);
+    }
   });
 
   it('knows the bed of a swamp in its tiles and all round them, and nowhere else', () => {
