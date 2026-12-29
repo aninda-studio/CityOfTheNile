@@ -158,13 +158,20 @@ const WALKED: Readonly<Record<number, readonly [at: BuildingId, share: number]>>
   5: ['market', 0.35],
   8: ['dock', 0.2],
 };
+/** So long he stands at each stop, in seconds, and so far he goes to the next at most, in tiles: [guess]. */
+const STANDS: readonly [least: number, most: number] = [22, 45];
+const ONWARDS = 2.6;
+/** What they do meanwhile: they sit. */
 const HALTS: readonly Doing[] = [
-  ['sit', 5, 3, 8],
+  ['sit', 9, 6, 14],
   ['scratch', 2, 1.5, 3],
   ['yawn', 1.2, 1.4, 2],
-  ['alert', 2, 1.5, 4],
-  ['call', 0.4, 0.8, 1.4],
+  ['alert', 0.8, 1.5, 3],
+  ['call', 0.25, 0.8, 1.4],
 ];
+
+/** In the house, in its yard or in the gate. */
+const indoors = (m: Being): boolean => m.hidden || m.door !== null;
 
 export class Baboons extends Company {
   /** Rises whenever he goes on or stands still. */
@@ -220,23 +227,38 @@ export class Baboons extends Company {
     this.set(false);
     yield go(spot, 'baboons', { pace: 0.75, near: 0.15, waits: () => this.lag(me) });
     this.set(true);
-    yield stay(dice.pick(['stand', 'lean', 'talk']), dice.between(7, 16), 'baboons');
+    let left = dice.between(...STANDS);
+    while (left > 0 && this.out) {
+      const seconds = dice.between(6, 14);
+      yield stay(dice.pick(['stand', 'lean', 'talk']), seconds, 'baboons');
+      left -= seconds;
+    }
   }
 
-  /** They stop where they like: he waits for them. */
+  /** They stop where they like, and come out of the gate after him: he waits for them. */
   private lag(me: Being): boolean {
     return (
-      me.stepTime > 1 && this.members.some((m) => m !== me && !m.hidden && m.distanceTo(me.x, me.y) > 0.9)
+      !me.door &&
+      me.stepTime > 1 &&
+      this.members.some((m) => m !== me && (indoors(m) || m.distanceTo(me.x, me.y) > 0.9))
     );
   }
 
+  /** The next corner of the place, not far from where he stands. */
   private halt(me: Being, b: Building): Spot | null {
-    return groundNear(this.town, `@${b.type}`, b.x + b.w / 2, b.y + b.h / 2, me.dice, {
-      reach: 6,
-      by: DRY,
-      room: 0.2,
-      roam: 0.5,
-    });
+    const [x, y] = [b.x + b.w / 2, b.y + b.h / 2];
+    const wish = { reach: 6, by: DRY, room: 0.2, roam: 0.5 } as const;
+    let best: Spot | null = null;
+    let least = Number.POSITIVE_INFINITY;
+    for (let k = 0; k < 5; k++) {
+      const spot = groundNear(this.town, `@${b.type}`, x, y, me.dice, wish);
+      const far = spot ? me.distanceTo(spot.x, spot.y) : 0;
+      if (!spot || far < 0.7 || far >= least) continue;
+      if (far < ONWARDS) return spot;
+      best = spot;
+      least = far;
+    }
+    return best;
   }
 
   /** Before him, one to the left and one to the right, as on two short cords. */
@@ -245,11 +267,27 @@ export class Baboons extends Company {
     const man = this.member('keeper');
     if (!man || man.leaving) return;
     const { turn } = this;
-    const same = (): boolean => this.turn === turn && !man.hidden;
+    const same = (): boolean => this.turn === turn && !man.door && !man.hidden;
+    // Through the gate they go one behind the other: he, then the male, then the female.
+    const before = me.role === 'male' ? man : (this.member('male') ?? man);
     if (man.hidden) {
       const { house } = this;
+      if (!me.hidden && !before.hidden) {
+        yield waitFor(() => before.hidden || !man.hidden, 20, 'sit', 'home');
+        return;
+      }
       if (!me.hidden && house) yield goInto(house, 'home');
       yield waitFor(() => !man.hidden, 60, 'sit', 'home');
+      return;
+    }
+    if (indoors(me) ? indoors(man) || indoors(before) : man.door) {
+      const inside = indoors(me);
+      yield waitFor(
+        () => (inside ? !indoors(man) && !indoors(before) : man.hidden || !man.door),
+        20,
+        'sit',
+        'home',
+      );
       return;
     }
     const side = me.role === 'male' ? 0.17 : -0.17;

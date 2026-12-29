@@ -84,7 +84,7 @@ interface Yard {
 /** Tiles between a pig and the next temple. */
 const PIGS_FROM_TEMPLES = 8;
 /** Of the homes at the edge of the place, those that let pigs run, against the letters of the table. */
-const PIGS_AT_THE_EDGE = 0.36;
+const PIGS_AT_THE_EDGE = 0.55;
 
 /** The man goes at 1.6 metres a second to keep up, and comes half a tile behind the last. */
 const BRISK = mps(1.6);

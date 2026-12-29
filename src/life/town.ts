@@ -511,7 +511,11 @@ export class Town implements Ground {
     const long = seconds > 0.5;
     const steps = Math.max(1, Math.ceil(seconds / (long ? COARSE : FINE) - 1e-6));
     // The first look finds everybody in the middle of their day, even if the game is paused.
-    if (this.opening) for (let k = 0; k < 5 || (k < 16 && this.onTheirWay()); k++) this.pass(0.02, true);
+    if (this.opening) {
+      for (let k = 0; k < 5 || (k < 16 && this.onTheirWay()); k++) this.pass(0.02, true);
+      // From now on somebody looks: whoever has not arrived yet walks there.
+      for (const me of this.beings) me.skips = 0;
+    }
     this.opening = false;
     if (seconds <= 0) return;
     for (let k = 0; k < steps; k++) this.pass(seconds / steps, long);
@@ -716,11 +720,15 @@ export class Town implements Ground {
     let left = false;
     for (let k = 0; k < beings.length; k++) {
       const me = beings[k];
-      const turn = long || (k + look) % TURNS === 0;
+      // By its own number, not by its place in the list: that moves up when somebody before it is gone.
+      const turn = long || (me.who + look) % TURNS === 0;
       // Whoever is out of sight does not come into it from one look to the next, unless they fly.
       if (!turn && !me.seen && !me.air && !elsewhere) continue;
       const seen = !long && this.isSeen(me);
-      if (!seen && !turn) continue;
+      if (!seen && !turn) {
+        me.seen = false;
+        continue;
+      }
       if (seen && !me.seen) this.comeIntoSight(me);
       const passed = this.seconds - me.lived;
       me.lived = this.seconds;

@@ -179,7 +179,7 @@ describe('whoever is out of sight', () => {
       }
     });
     expect(came).toBeGreaterThan(30);
-    expect(latest).toBeLessThan(9 * LOOK);
+    expect(latest).toBeLessThan(8 * LOOK);
   });
 });
 

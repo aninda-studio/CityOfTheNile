@@ -52,6 +52,23 @@ export function likelihood(kind: KeptKind, age: number, great: boolean): number 
 export const ofAFlock = (kind: KeptKind, age: number, great: boolean): number =>
   kind === 'goat' && age === 1 ? 0.05 : likelihood(kind, age, great);
 
+/**
+ * Of all homes of small people so many have sheep, or goats, in their own yard: [guess], after the words of the table.
+ * "Everywhere" is most yards, "common" about every fourth, and "some" a few on the map.
+ */
+const WITH_A_FLOCK: Readonly<Record<string, number>> = { e: 0.8, c: 0.25, s: 0.08, r: 0.015 };
+/** The higher the rank, the seldomer: the beasts of the great stand elsewhere. [guess] */
+const BY_RANK: Readonly<Record<number, number>> = { 1: 1, 2: 1, 3: 0.7, 4: 0.4, 5: 0.15 };
+
+/** How many sheep and goats a home keeps in its yard: two or three where everybody has some, else one or two. */
+export function flockOf(town: Town, b: Building): number {
+  const [sheep, goats] = [kept('sheep', town.age), kept('goat', town.age)];
+  const none = (1 - (WITH_A_FLOCK[sheep] ?? 0)) * (1 - (WITH_A_FLOCK[goats] ?? 0));
+  if (!chosen(town, b, 'flock', (1 - none) * (BY_RANK[b.level ?? 1] ?? 0))) return 0;
+  const least = sheep === 'e' || goats === 'e' ? 2 : 1;
+  return least + (chosen(town, b, 'one more', 0.5) ? 1 : 0);
+}
+
 /** Days without food in a year after which few beasts are left in the yards, and what is left then: [guess]. */
 const EATEN_UP = 40;
 const SPARED = 0.3;

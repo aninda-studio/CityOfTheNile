@@ -186,6 +186,7 @@ interface Known {
   key: string;
   doors: readonly Door[];
   works: readonly WorkPlace[];
+  fires: readonly Point[];
   yard: Yard | null;
   height: number;
 }
@@ -248,6 +249,11 @@ export class Places {
     return this.about(b).works;
   }
 
+  /** The open hearths and ovens in its yard. */
+  fires(b: Building): readonly Point[] {
+    return this.about(b).fires;
+  }
+
   /** The floor of its yard, once it is finished; null where the workshop knows of none. */
   yard(b: Building): Yard | null {
     return this.about(b).yard;
@@ -301,6 +307,7 @@ export class Places {
       key,
       doors: this.findDoors(b, files).map((door) => ({ ...door, yard })),
       works: placesOf(b, files),
+      fires: b.built < 1 ? [] : firesOf(b, files),
       yard,
       height: heightOf(b, files),
     };
@@ -706,6 +713,10 @@ function placesOf(b: Building, files: LookFiles | null): WorkPlace[] {
   const { look } = files;
   return onTheMap(b.built >= 1 ? (look.folk ?? []) : (look.folkSite?.[stateOf(b, look)] ?? []), b);
 }
+
+/** Where the smoke of a picture rises from the ground, or from an oven that stands on it, and not from a roof. */
+const firesOf = (b: Building, files: LookFiles | null): Point[] =>
+  (files?.look.smoke ?? []).filter(([, , z]) => z < 0.4).map(([x, y]) => ({ x: b.x + x, y: b.y + y }));
 
 /** Places of a picture whose footprint has its corner at a tile. */
 const onTheMap = (list: readonly FolkPlace[], corner: { x: number; y: number }): WorkPlace[] =>

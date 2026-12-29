@@ -39,6 +39,8 @@ const ROUND_IT = 0.025;
 const LARGEST = 1.07;
 /** So near to a door or to somebody's workplace nobody lies down; and so near where there is no room else. */
 const OUT_OF_THE_WAY: readonly number[] = [0.32, 0.2];
+/** From an open fire to the skin of whoever lies there, and to its straw: a metre. */
+const FROM_THE_FIRE = 0.22;
 /** Clear space between two beasts that lie in one yard. */
 const BETWEEN = 0.03;
 /** How much being hidden behind a wall counts against the throw of the dice. */
@@ -66,6 +68,8 @@ export interface Wants {
   readonly comes?: boolean;
   /** Where nobody should be in the way: doors, and places where somebody works. */
   readonly busy: readonly Point[];
+  /** Hearths and ovens on its floor. */
+  readonly fires?: readonly Point[];
   /** Those who lie in the beds that are already given away. */
   readonly others?: readonly Lying[];
   /** The part of the yard that is meant, in tiles from its corner. */
@@ -121,7 +125,7 @@ function found(
   yard: Yard,
   size: Size,
   seed: number,
-  { most, fed, gate, comes = false, others = [] }: Wants,
+  { most, fed, gate, comes = false, fires = [], others = [] }: Wants,
   tries: readonly Try[],
   far: number,
 ): Bed[] {
@@ -137,7 +141,7 @@ function found(
     for (const at of tries) {
       if (beds.length >= most) break;
       if (at.clear < far) continue;
-      const bed = turnedIn(yard, size, at, seed, withFood && beds.length === 0);
+      const bed = turnedIn(yard, size, at, seed, withFood && beds.length === 0, fires);
       if (!bed || beds.some((b) => meets(b, bed, size))) continue;
       const me = inBed(bed, size);
       if (others.some((o) => gapBetween(me, o) < BETWEEN)) continue;
@@ -165,6 +169,7 @@ function turnedIn(
   at: Try,
   seed: number,
   fed: boolean,
+  fires: readonly Point[],
 ): Bed | null {
   const { x, y } = at;
   const length = size.length + 2 * ROUND_IT;
@@ -175,20 +180,26 @@ function turnedIn(
     const bit = 1 << k;
     if ((at.measured & bit) === 0) {
       at.measured |= bit;
-      if (floor.holds(x, y, face, length, breadth)) at.room |= bit;
+      const me = { x: left + x, y: top + y, heading: face, length: size.length, breadth: size.breadth };
+      const cool = fires.every((fire) => gapBetween(me, spot(fire)) > FROM_THE_FIRE);
+      if (cool && floor.holds(x, y, face, length, breadth)) at.room |= bit;
     }
     if ((at.room & bit) === 0) continue;
-    const spot = { x: left + x, y: top + y, face };
-    if (!fed) return { ...spot, food: null };
+    const here = { x: left + x, y: top + y, face };
+    if (!fed) return { ...here, food: null };
     const far = toTheBundle(size);
     const fx = x + Math.cos(face) * far;
     const fy = y + Math.sin(face) * far;
     const round = 0.13 * bundleFor(size);
-    if (floor.holds(fx, fy, face, 2 * round, 2 * round))
-      return { ...spot, food: { x: left + fx, y: top + fy } };
+    const food = { x: left + fx, y: top + fy };
+    if (fires.some((fire) => Math.hypot(fire.x - food.x, fire.y - food.y) < FROM_THE_FIRE + round)) continue;
+    if (floor.holds(fx, fy, face, 2 * round, 2 * round)) return { ...here, food };
   }
   return null;
 }
+
+/** A point, for measuring how far a body is from it. */
+const spot = ({ x, y }: Point): Lying => ({ x, y, heading: 0, length: 0, breadth: 0 });
 
 /** Two places of the same beast lie at least its own length apart, and its fodder is not slept on. */
 const meets = (a: Bed, b: Bed, { length }: Size): boolean =>

@@ -3,6 +3,7 @@
 // Wild birds on the ground and on the water, against docs/research/life/birds.md: how they mind a man, and the
 // falcon; where a duck sits; who feeds by night; and who of them is there in which weeks.
 import { describe, expect, it, vi } from 'vitest';
+import { stepDay } from '../../../src/core/sim';
 import { Flock, flocksOf } from '../../../src/life/beasts/flock';
 import { HABITS } from '../../../src/life/beasts/habits';
 import { SKY } from '../../../src/life/beasts/sky';
@@ -11,6 +12,7 @@ import type { CompanyKind } from '../../../src/life/company';
 import { G } from '../../../src/life/land';
 import { Alarm } from '../../../src/life/needs';
 import { go, type Row, stay } from '../../../src/life/steps';
+import { inTown } from './in-town';
 import { type Watched, watch } from './one-company';
 import { lifeOf, openTown, type TownName, wholeMap } from './towns';
 
@@ -138,6 +140,36 @@ describe('the falcon', () => {
       expect(w.life.town.dry(x, y)).toBe(true);
     }
   });
+
+  it.each(['m1', 'm5', 'm8'] as const)(
+    'eats on a bough or at the edge of the desert, never in the corn: %s',
+    (name) => {
+      const corn: readonly number[] = [G.Sown, G.Growing, G.Ripe, G.Stubble];
+      const seats = new Map<string, number>();
+      let falls = 0;
+      for (const seed of [1, 2]) {
+        const w = inTown(name, [{ ...falcons, sites: () => [1, 2] }], { day: JANUARY, hour: 9, seed });
+        const { town } = w;
+        const spy = vi.spyOn(town, 'fallsOn');
+        w.pass(180, () => {
+          for (const me of town.beings) {
+            if (me.air) continue;
+            const ground = town.land.groundAt(me.x, me.y);
+            const seat = corn.includes(ground)
+              ? 'corn'
+              : ground === G.Trees && me.z > 0.3
+                ? 'bough'
+                : 'ground';
+            seats.set(seat, (seats.get(seat) ?? 0) + 1);
+          }
+        });
+        falls += spy.mock.calls.length;
+      }
+      expect(falls).toBeGreaterThan(3);
+      expect(seats.get('bough') ?? 0).toBeGreaterThan(100);
+      expect(seats.get('corn')).toBeUndefined();
+    },
+  );
 });
 
 describe('water birds', () => {
@@ -165,6 +197,43 @@ describe('water birds', () => {
     }
     expect(swam).toBeGreaterThan(200);
     expect(dry).toEqual([]);
+  });
+
+  // In April the river falls fast: what was deep enough for a bird in the morning is a puddle in the evening.
+  it.each([
+    ['m1', JANUARY],
+    ['m5', JANUARY],
+    ['m8', JANUARY],
+    ['m5', 295],
+  ] as const)('dive only where the water hides them: %s, day %i', (name, day) => {
+    const t = openTown(name);
+    t.state.day += day - (t.state.day % 365);
+    const life = lifeOf(['coot', 'cormorant'].map(flocks), 9);
+    const { town } = life;
+    const were = new Map<Being, { x: number; y: number; under: boolean; dives: boolean }>();
+    const faults: string[] = [];
+    let dives = 0;
+    life.update(t.state, t.ctx, wholeMap(t.state), 0);
+    for (let k = 1; k <= 1200; k++) {
+      if (k % 9 === 0) stepDay(t.state, t.ctx);
+      life.update(t.state, t.ctx, wholeMap(t.state), 1 / 10);
+      for (const me of town.beings) {
+        const before = were.get(me);
+        const under = me.actName === 'under';
+        // The step has begun a look before the bird is seen to do it.
+        const begins = me.step?.do === 'stay' && me.step.act === 'under';
+        if (begins && before?.dives && !under) faults.push(`${me.kind.name} stands there instead of diving`);
+        if (under && !before?.under) {
+          dives++;
+          if (town.land.depthAt(me.x, me.y) < 0.07) faults.push(`${me.kind.name} dives into a puddle`);
+        }
+        if (before && !before.under && !me.air && Math.hypot(me.x - before.x, me.y - before.y) > 0.2)
+          faults.push(`${me.kind.name} is somewhere else at once`);
+        were.set(me, { x: me.x, y: me.y, under, dives: begins });
+      }
+    }
+    expect(faults).toEqual([]);
+    expect(dives).toBeGreaterThan(5);
   });
 
   it.each([

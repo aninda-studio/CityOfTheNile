@@ -10,10 +10,12 @@
 import type { Being } from '../being';
 import type { Clock } from '../clock';
 import { Company, type CompanyKind } from '../company';
+import { kindOf } from '../kinds';
 import { G } from '../land';
+import type { Long } from '../leeway';
 import { Alarm } from '../needs';
 import type { Spot } from '../places';
-import { scatter } from '../scatter';
+import { type Dice, scatter } from '../scatter';
 import { follow, go, type Row, stay, waitFor } from '../steps';
 import { counted, kindred, OF_THE_WILD, temperAmong } from '../telling';
 import type { Town } from '../town';
@@ -410,6 +412,15 @@ const STRETCH = 6;
 /** So far the edge of the water may move up or down the bank before it looks for another stretch, in tiles. */
 const MOVES = 0.8;
 const CRUISES = 2;
+/** How it crosses the sand: on its four legs, no faster than a man walks at leisure. */
+const HIGH_WALK = 1.15;
+/** Wet sand is still sand to lie on, in tiles of water. */
+const DAMP = 0.012;
+/** Places on its stretch that it looks at before it comes out, and ways to lie there. */
+const BEACHES = 6;
+const WAYS_TO_LIE = 4;
+/** How far the crown of a tree on the bank reaches beyond its own tile on the map, to either side and to the north. */
+const CROWN = { side: 0.4, north: 1.2 };
 
 export class Crocodiles extends OfTheRiver {
   /** Each lies at its own hour: they do not come out in step. */
@@ -454,7 +465,9 @@ export class Crocodiles extends OfTheRiver {
         if (!spot) break;
         const ground = town.land.groundAt(spot.x, spot.y);
         const sand = ground === G.Shelf || ground === G.Sand;
-        const value = Math.hypot(spot.x - x, spot.y - y) + (sand ? 0 : 12);
+        // Where trees stand along the water, or the bank is steep, none of them would come out to lie in the sun.
+        const lies = this.bedBehind(kindOf('crocodile'), spot, dice);
+        const value = Math.hypot(spot.x - x, spot.y - y) + (sand ? 0 : 12) + (lies ? 0 : 30);
         if (value >= least) continue;
         least = value;
         best = spot;
@@ -483,11 +496,9 @@ export class Crocodiles extends OfTheRiver {
     const suns = (): boolean => this.suns(me.clock);
     const by = 'swimmer' as const;
     if (suns() && !town.weather.dust) {
-      const room = me.length * 0.4;
-      const wish = { reach: STRETCH, by, roam: 0.6, room, quiet: 3, river: 2, brink: 0 };
-      const bank = town.places.near('bank', beach.x, beach.y, dice, wish);
-      if (bank) {
-        yield* this.inTheSun(me, bank);
+      const place = this.placeInTheSun(me, beach);
+      if (place) {
+        yield* this.inTheSun(me, place);
         return;
       }
     }
@@ -504,14 +515,94 @@ export class Crocodiles extends OfTheRiver {
     else yield stay('under', dice.between(10, 24), 'under');
   }
 
-  private *inTheSun(me: Being, bank: Spot): Row {
-    const { dice } = me;
-    // It lies along the water or with its head towards it, never with its tail in the way of its flight.
-    const face = bank.face + dice.between(-1.1, 1.1);
-    yield go({ ...bank, face }, 'sun', { near: 0.1, pace: CRUISES });
-    while (this.suns(me.clock)) {
+  /**
+   * Where the whole of it can lie on dry ground, a little back from the edge of the water. It lies along the water or
+   * with its head towards it, never with its tail in the way of its flight.
+   */
+  private placeInTheSun(me: Being, beach: Spot): { edge: Spot; bed: Spot } | null {
+    const { places } = this.town;
+    const { dice, length } = me;
+    const room = length * 0.4;
+    const wish = { reach: STRETCH, by: 'swimmer', roam: 0.6, room, quiet: 3, river: 2, brink: 0 } as const;
+    let best: { edge: Spot; bed: Spot } | null = null;
+    let most = 0;
+    for (let k = 0; k < BEACHES; k++) {
+      const edge = places.near('bank', beach.x, beach.y, dice, wish);
+      if (!edge) break;
+      const bed = this.bedBehind(me, edge, dice);
+      const worth = bed && !this.lieInTheWay(me, bed) ? this.worth(bed, edge) : 0;
+      if (!bed || worth <= most) continue;
+      most = worth;
+      best = { edge, bed };
+    }
+    return best;
+  }
+
+  /** Where one so long and broad can lie a little back from a point at the edge of the water. */
+  private bedBehind(size: Long, edge: Spot, dice: Dice): Spot | null {
+    const { length, breadth } = size;
+    const [c, s] = [Math.cos(edge.face), Math.sin(edge.face)];
+    for (let k = 0; k < WAYS_TO_LIE; k++) {
+      // On a narrow bank of sand it can only lie along it.
+      const face = edge.face + (k < WAYS_TO_LIE / 2 ? dice.between(-1.1, 1.1) : dice.pick([-1.5, 1.5]));
+      for (let back = breadth; back < length * 0.5 + 0.35; back += 0.07) {
+        const bed = { x: edge.x - c * back, y: edge.y - s * back, face };
+        if (this.liesDry(size, bed) && this.isSunny(size, bed)) return bed;
+      }
+    }
+    return null;
+  }
+
+  /** "Sand islands in mid-river rather than the bank", and rather sand than the grass of the bank, far from the houses. */
+  private worth({ x, y }: Spot, edge: Spot): number {
+    const { land } = this.town;
+    const ground = land.groundAt(x, y);
+    let island = false;
+    for (let r = 0.4; r < 2.5 && !island; r += 0.3)
+      island = land.depthAt(edge.x - Math.cos(edge.face) * r, edge.y - Math.sin(edge.face) * r) > DAMP * 3;
+    const quiet = Math.min(land.quiet[land.tile(x, y)], 9);
+    return quiet + (ground === G.Shelf || ground === G.Sand ? 4 : 0) + (island ? 6 : 0);
+  }
+
+  /** Neither its head nor its tail under a tree. */
+  private isSunny({ length }: Long, { x, y, face }: Spot): boolean {
+    const [c, s] = [Math.cos(face) * length * 0.4, Math.sin(face) * length * 0.4];
+    const { town } = this;
+    return inTheOpen(town, x, y) && inTheOpen(town, x + c, y + s) && inTheOpen(town, x - c, y - s);
+  }
+
+  /** Whether another lies there, or is on its way there. */
+  private lieInTheWay(me: Being, { x, y, face }: Spot): boolean {
+    return this.town.taken(x, y, me.length * 0.4, me) || !this.town.hasRoom(me, x, y, face);
+  }
+
+  /** Whether it would lie there with nothing in the water, from the snout to the tip of the tail. */
+  private liesDry({ length, breadth }: Long, { x, y, face }: Spot): boolean {
+    const { land, ways } = this.town;
+    const [c, s] = [Math.cos(face), Math.sin(face)];
+    // The snout first, which is nearest to the water.
+    for (let along = 0.5; along > -0.51; along -= 0.1) {
+      for (const across of [-0.4, 0, 0.4]) {
+        const px = x + c * along * length - s * across * breadth;
+        const py = y + s * along * length + c * across * breadth;
+        if (land.depthAt(px, py) > DAMP || !ways.open('swimmer', px, py)) return false;
+      }
+    }
+    return true;
+  }
+
+  private *inTheSun(me: Being, { edge, bed }: { edge: Spot; bed: Spot }): Row {
+    const { dice, length } = me;
+    const { land } = this.town;
+    const { face } = bed;
+    yield go(edge, 'sun', { near: 0.2, pace: CRUISES });
+    yield go(bed, 'sun', { near: 0.03, pace: HIGH_WALK });
+    const [x, y] = [bed.x + Math.cos(face) * length * 0.5, bed.y + Math.sin(face) * length * 0.5];
+    // It stays until the sun is no longer what it came for, or the river has come up to its snout.
+    const enough = (): boolean => !this.suns(me.clock) || land.depthAt(x, y) > DAMP;
+    while (!enough() && this.liesDry(me, bed)) {
       const act = dice.chance(0.55) ? 'gape' : 'lie';
-      yield stay(act, dice.between(12, 40), 'sun', { face, until: () => !this.suns(me.clock) });
+      yield stay(act, dice.between(12, 40), 'sun', { face, until: enough });
     }
   }
 
@@ -538,6 +629,15 @@ export class Crocodiles extends OfTheRiver {
   override card(me: Being): Partial<BeingCard> {
     return inTheseWaters(me, this.members);
   }
+}
+
+/** Whether the sun comes down on a point: a tree on the bank throws its crown over what lies to the north of its foot. */
+function inTheOpen({ land }: Town, x: number, y: number): boolean {
+  const { side, north } = CROWN;
+  for (let ty = Math.floor(y); ty <= y + north; ty++)
+    for (let tx = Math.floor(x - 1 - side) + 1; tx <= x + side; tx++)
+      if (land.groundAt(tx + 0.5, ty + 0.5) === G.Trees) return false;
+  return true;
 }
 
 /** How many of its kind there are in the river here, and whether this one lets people come near. */

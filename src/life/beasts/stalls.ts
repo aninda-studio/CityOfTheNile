@@ -9,6 +9,7 @@
 //
 // What there is of each in which age, and what one sees of them: docs/research/life/animals-kept.md, parts 2
 // to 5; the seconds, and how many yards have a beast, are guesses.
+import { K } from '../../core/constants';
 import { type Building, type BuildingId, Terrain } from '../../core/types';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
@@ -28,7 +29,7 @@ import { turnBetween } from '../walk';
 import type { Why } from '../whys';
 import { type Bed, bedsIn, bundleFor, INTO_IT, inBed, type Size } from './beds';
 import { type Doing, oneOf } from './common';
-import { fromTemples, homes, isGreat, type KeptKind, leftBy, ofAFlock } from './keeps';
+import { flockOf, fromTemples, homes, isGreat, type KeptKind, leftBy, ofAFlock } from './keeps';
 import { from, inSeason, type Season } from './presence';
 
 /** A beast that a yard may have, and in how many of a hundred such yards it is there. */
@@ -54,27 +55,14 @@ const AT_HOME: Readonly<Partial<Record<KeptKind, string>>> = {
 const KINDS: readonly KeptKind[] = [...new Set(Object.values(MAY).flat())];
 
 /**
- * What the yard of a house may have, by the rank of its people: [guess]. Goats and pigs belong to the small yards,
- * donkeys to whoever has something to carry, a cow for the milk to the great. Most yards have none.
+ * What the yard of a house may have beside its sheep and goats (`flockOf`), by the rank of its people: [guess]. Pigs
+ * belong to the small yards, donkeys to whoever has something to carry, a cow for the milk to the great.
  */
 const HOUSEHOLD: Readonly<Record<number, readonly Want[]>> = {
-  1: [
-    ['goat', 0.24],
-    ['goat', 0.1],
-    ['pig', 0.1],
-  ],
-  2: [
-    ['goat', 0.26],
-    ['pig', 0.1],
-  ],
-  3: [
-    ['goat', 0.24],
-    ['donkey', 0.12],
-  ],
-  4: [
-    ['donkey', 0.3],
-    ['goat', 0.1],
-  ],
+  1: [['pig', 0.1]],
+  2: [['pig', 0.1]],
+  3: [['donkey', 0.12]],
+  4: [['donkey', 0.3]],
   5: [
     ['donkey', 0.45],
     ['cow', 0.3],
@@ -103,8 +91,8 @@ const POSTS_FULL = 0.6;
 const PENS_FULL = 0.95;
 /** So far from a temple nobody keeps a pig, in tiles. */
 const PIGS_FROM_TEMPLES = 8;
-/** Beds that a beast has in its yard, beside the one where it feeds. */
-const TO_REST = 2;
+/** Beds that a beast has in its yard, beside the one where it feeds; and each of several in one yard. */
+const TO_REST = { alone: 2, together: 1 } as const;
 
 /** What each does while it stands about. */
 const STANDING: Readonly<Record<string, readonly Doing[]>> = {
@@ -200,6 +188,10 @@ export abstract class AtHome extends Company {
   protected abstract yard(): Yard | null;
   /** Where nobody should stand in the way: doors, and places where somebody works. */
   protected abstract busy(): readonly Point[];
+  /** The open fires in it. */
+  protected fires(): readonly Point[] {
+    return [];
+  }
   /** The building or piece that it stands in. */
   protected abstract way(): GoWish;
   /** The way in, which whoever stands inside is taken to have come by. */
@@ -209,7 +201,8 @@ export abstract class AtHome extends Company {
   protected pigs = true;
   /** Whose places these are, in the order of `wants`; and for which yard they were found. */
   protected filled: readonly Kept[] = [];
-  private found: { floor: Floor | null; great: boolean; pigs: boolean; wants: number } | null = null;
+  private found: { floor: Floor | null; great: boolean; pigs: boolean; wants: number; year: number } | null =
+    null;
 
   override muster(): void {
     // When the house has been rebuilt, they stand where its new yard has room for them.
@@ -225,11 +218,32 @@ export abstract class AtHome extends Company {
     }
   }
 
+  /** Its place is another now. Before anybody's eyes it walks there; a new wall only pushes it aside. */
   private moved(me: Being): void {
     const [bed] = this.bedsOf(me);
     if (!bed || me.leaving || !this.isHere(me)) return;
-    this.place(me, bed);
+    this.place(me, (me.seen && this.besideTheWall(me, bed)) || bed);
     this.town.thinkAgain(me);
+  }
+
+  /** The spot nearest to where it stands that has room for the whole of it, and a way to its place. */
+  private besideTheWall(me: Being, bed: Spot): Spot | null {
+    const yard = this.yard();
+    if (!yard) return null;
+    let asked = 0;
+    for (let far = 0; far < 1.2; far += 0.06)
+      for (let k = 0; k < (far > 0 ? 16 : 1); k++) {
+        const at = (k / 8) * Math.PI;
+        const [x, y] = [me.x + Math.cos(at) * far, me.y + Math.sin(at) * far];
+        const turn = [0, 0.4, -0.4, 0.8, -0.8, 1.6, -1.6].find(
+          (by) => this.onFloor(me, x, y, me.heading + by) && this.gap(me, x, y, me.heading + by) >= CLEAR,
+        );
+        if (turn === undefined) continue;
+        const spot = { x, y, face: me.heading + turn };
+        if (acrossTheYard(yard, me, spot, bed)) return spot;
+        if (++asked === 4) return null;
+      }
+    return null;
   }
 
   /** Whether it stands in this very yard, and not in that of the house from which it came. */
@@ -253,20 +267,25 @@ export abstract class AtHome extends Company {
     return this.count(isBeast);
   }
 
-  /** Finds out once for each yard who is kept there, and where in it they have room. True: this is another yard. */
+  /**
+   * Finds out once for each yard who is kept there, and where in it they have room: anew when it is another yard, and
+   * once a year, while nobody looks, since no beast lies in the same corner for ever. True: they have other places now.
+   */
   private fill(): boolean {
-    const { great, pigs, found } = this;
+    const { great, pigs, found, town } = this;
     const yard = this.yard();
     const wants = this.wants();
     const floor = yard?.floor ?? null;
+    const year = Math.floor(town.state.day / K.daysPerYear + scatter(this.seed, 65));
     if (
       found?.floor === floor &&
       found.great === great &&
       found.pigs === pigs &&
-      found.wants === wants.length
+      found.wants === wants.length &&
+      (found.year === year || this.members.some((m) => m.seen))
     )
       return false;
-    this.found = { floor, great, pigs, wants: wants.length };
+    this.found = { floor, great, pigs, wants: wants.length, year };
     this.filled = this.fillYard(yard, wants);
     this.laid.length = 0;
     for (const { kind, beds } of this.filled) {
@@ -304,12 +323,14 @@ export abstract class AtHome extends Company {
     others: readonly Lying[],
     _fed: boolean,
   ): readonly Bed[] {
-    return bedsIn(yard, kindOf(kind), this.seed + k, {
-      most: LOOSE.has(kind) ? 1 + TO_REST : 1,
+    const several = this.wants().filter(([who]) => LOOSE.has(who)).length > 1;
+    return bedsIn(yard, kindOf(kind), this.seed + k + 10 * (this.found?.year ?? 0), {
+      most: LOOSE.has(kind) ? 1 + (several ? TO_REST.together : TO_REST.alone) : 1,
       fed: grazes(kind),
       gate: this.gate(),
       comes: this.byDay,
       busy: this.busy(),
+      fires: this.fires(),
       others,
     });
   }
@@ -577,7 +598,7 @@ class Stall extends AtHome {
   protected override filledAnew(): void {
     const yard = this.yard();
     const others = this.filled.flatMap(({ kind, beds }) => beds.map((bed) => inBed(bed, kindOf(kind))));
-    const wants = { most: 1, fed: false, gate: this.gate(), busy: this.busy(), others };
+    const wants = { most: 1, fed: false, gate: this.gate(), busy: this.busy(), fires: this.fires(), others };
     this.seat = (yard && bedsIn(yard, SEAT, this.seed + 9, wants)[0]) ?? null;
   }
 
@@ -633,7 +654,7 @@ class Stall extends AtHome {
   /** Where nobody lives near enough to bring one, no donkey waits. */
   protected override wants(): readonly Want[] {
     const b = this.building;
-    return !b || (this.byDay && !this.from) ? [] : wantsOf(b);
+    return !b || (this.byDay && !this.from) ? [] : wantsOf(this.town, b);
   }
 
   protected override yard(): Yard | null {
@@ -646,6 +667,10 @@ class Stall extends AtHome {
     if (!b) return [];
     const { places } = this.town;
     return [...places.doors(b), ...places.works(b).filter((p) => !MAY[p.who])];
+  }
+
+  protected override fires(): readonly Point[] {
+    return this.building ? this.town.places.fires(this.building) : [];
   }
 
   protected override way(): GoWish {
@@ -700,8 +725,12 @@ class Stall extends AtHome {
 /** So far behind a donkey walks the man who drives it, in tiles. */
 const BEHIND = 0.42;
 
-const wantsOf = (b: Building): readonly Want[] =>
-  (b.type === 'house' ? HOUSEHOLD[b.level ?? 1] : AT_WORK[b.type]) ?? [];
+/** Which beasts a yard may have. Its sheep and goats come last: the others are larger, and find less room. */
+function wantsOf(town: Town, b: Building): readonly Want[] {
+  if (b.type !== 'house') return AT_WORK[b.type] ?? [];
+  const flock = Array.from({ length: flockOf(town, b) }, (): Want => ['goat', 1]);
+  return [...(HOUSEHOLD[b.level ?? 1] ?? []), ...flock];
+}
 
 /** Buildings whose beasts are nobody else's: the herds have their pastures, and dogs have a life of their own. */
 const YARDS: readonly BuildingId[] = ['house', ...(Object.keys(AT_WORK) as BuildingId[])];
@@ -711,7 +740,7 @@ const STALLS: CompanyKind = {
   ofBuildings: true,
   sites: (town) =>
     YARDS.flatMap((type) => town.buildings(type))
-      .filter((b) => b.built >= 1 && wantsOf(b).length > 0)
+      .filter((b) => b.built >= 1 && wantsOf(town, b).length > 0)
       .map((b) => b.id),
   found: (town, site, sort) => new Stall(town, site, sort),
 };

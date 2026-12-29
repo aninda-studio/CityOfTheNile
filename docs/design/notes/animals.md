@@ -92,6 +92,9 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 20. **A herd is one of cattle, or one of sheep and goats**, never all together, because they graze differently; the mission says of what sort.
 21. **Yards belong to ranks.** Tame cranes, a gazelle, a monkey and flocks of geese stand only where the sheet has them: with the great, not at every door.
     Pigs go where they find something, first of all to the heaps of ash and rubbish. At Giza, where one to three bones in a hundred are of pigs, one house at most has a single one and no litter.
+    How many yards have a kind follows the word of the sheet's table (part 2): "everywhere" is two or three head in most yards, "common" one or two in about every fourth, "some" a few on the map. The first
+    village therefore keeps about thirty sheep, against four before, Giza goats and sheep in about every third yard, and hounds are always fewer than dogs. The shares are guesses; a test counts eight towns
+    of each plan and holds them to the table.
 22. **Those of the river come with the river.** Hippos, crocodiles, turtles and monitors enter and leave where the water crosses the edge of the map, never
     where that edge is nearest: in a narrow map this is the desert, and a crocodile once lay eighty metres from the bank. When the flood runs off, whoever
     was left on the drying plain goes after the water. A test follows them through a year in three towns.
@@ -106,6 +109,8 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 24. **Dogs know their people and the wild.** A dog barks at a stranger who comes near its door, from behind the wall as well, and the card says at whom. It goes at the heel of
     its own people, and runs at a jackal that comes near; the barking spreads from yard to yard. It never catches it. In the first villages, where everybody knows everybody, it hardly barks
     at people.
+    Baboons do what their keeper does: he stands and talks, and they sit, scratch and yawn; when he goes on they follow one behind the other, the male first. They walk on the two leashes of the reliefs as soon
+    as the game has ropes; until then they keep within a man's length of him.
 25. **Egrets belong to a herd**, not to a place: they live on what its feet put up, and fly after it when it moves on.
 26. **One skeleton for many.** Thirty skeletons carry 124 bodies. A sheep moves like a goat of its weight; what sets a kind apart is its size, its pace, its body and
     what it does. Without this the bodies would not fit into three megabytes.
@@ -131,17 +136,19 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     Where it is fed the herdsman goes ahead with the first armfuls, so that they lie there when the herd comes. (That cattle follow the man with the fodder is what every keeper sees; no Egyptian source says it, so
     it is a guess.) The first to come go on to the farthest heap, straight up to it. Whoever finds no free place and is not hungry lies down to chew instead of standing about.
 33. **A yard is a room.** Where the floor of a yard is, how high it lies and what stands on it is read off the very model from which its picture was made (`art/blender/floors.py`). A beast at home has a
-    place where its fodder lies and two to rest, clear of walls, jars and the others, lies down in it exactly as it was measured, and goes out by the gate. It walks, stops and turns only where the whole of it has room from the
+    place where its fodder lies and one or two to rest, clear of walls, jars and the others and a metre from every open fire, lies down in it exactly as it was measured, and goes out by the gate. Once a year, while nobody looks,
+    the places in a yard are drawn anew; when the house is rebuilt before the player's eyes, the beasts walk to their new ones, and only a new wall pushes one aside. A beast walks, stops and turns only where the whole of it has room from the
     muzzle to the tail, and goes a few steps backwards out of a corner or from a trough. Goats, sheep, pigs and geese are loose in their yard, donkeys, cattle and the kinds of the desert
     are tied: no source for a goat on a peg was found. Whoever is tied wears a broad collar with a rope straight down to a peg, as the tombs show it for oryx (for donkeys and cattle that is a guess), and keeps to one place. At a post a
     quarter of them stand at the trough and the others each before a bundle of its own (a guess); those at the water drink once or twice in a day of their lives, and those in a pen after their dry fodder.
 34. **The river's edge is the painted one.** The living ask the same formula by which the water is drawn how deep it is at a point (`src/render/land/edge.ts`). So a hippo floats with its back
     just awash, a crocodile sinks without a ring, a duck does not swim on a bank, and nobody walks on the river.
 35. **Hippos and crocodiles mostly do nothing**, because the sheets say so: the hippo lies in the water by day and grazes in the dusk, the crocodile suns itself in the morning of the cool months and in the early
-    and late hours of the hot ones. Each crocodile has a stretch of shore of its own and comes back to the same place on it.
+    and late hours of the hot ones. Each crocodile has a stretch of shore of its own and comes back to the same place on it. There it lies with the whole of it on dry ground, the snout to the water, rather on a bar of
+    sand in the river than on the bank, far from the houses and not under a tree, and goes when the river comes up to its snout. (Before, up to six tenths of it lay over deep water, because only its middle was asked for.)
 36. **Water birds land on water that stays**, or on the flooded fields. The first rule alone was too strict: at the height of the flood no water stays for long, and all of them waited beyond the edge of the map.
     In winter ducks and coots lie on the pools between the reeds, each in its own place, and waders walk round those pools. The kingfisher looks along the river for a piece with a seat above it: a stem in the reeds that
-    really stands there, else a bough, and only then the bare bank.
+    really stands there, else a bough, and only then the bare bank. A bird dives only where the water hides it, knee-deep to a man (a guess): the river may fall under it while it is below.
 
 **Fright**
 

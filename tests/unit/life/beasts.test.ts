@@ -119,6 +119,75 @@ describe('a crocodile', () => {
     for (const me of w.beasts) expect(land.depthAt(me.x, me.y)).toBeGreaterThan(0);
   });
 
+  it.each([
+    ['m1', JANUARY, 11],
+    ['m5', JANUARY, 11],
+    ['m8', JANUARY, 11],
+    ['m1', 290, 7],
+    ['m5', 290, 7],
+    ['m8', 290, 7],
+  ] as const)('lies with the whole of it on dry ground, snout and tail: %s, day %i', (name, day, hour) => {
+    const w = watch(river('crocodile'), name, day, hour);
+    const { land } = w.life.town;
+    const inTheSun = (): Being[] =>
+      w.beasts.filter((me) => me.step?.why === 'sun' && me.step.do === 'stay' && me.speed === 0);
+    /** Tiles of water under the wettest part of it. */
+    const wettest = (me: Being): number => {
+      let deep = 0;
+      for (let k = -10; k <= 10; k++) {
+        const along = (k / 20) * me.length;
+        const at = [me.x + Math.cos(me.heading) * along, me.y + Math.sin(me.heading) * along] as const;
+        deep = Math.max(deep, land.depthAt(...at));
+      }
+      return deep;
+    };
+    let lay = 0;
+    let worst = 0;
+    w.at(hour, 0.1);
+    w.pass(60, () => {
+      for (const me of inTheSun()) {
+        lay++;
+        worst = Math.max(worst, wettest(me));
+      }
+    });
+    expect(lay).toBeGreaterThan(300);
+    // A finger of water at the edge is wet sand.
+    expect(worst).toBeLessThan(0.02);
+    // The river comes up: before it reaches more than their snouts they are gone.
+    const nile = w.town.state.flood;
+    let wet = 0;
+    w.pass(40, () => {
+      nile.level += 0.002;
+      for (const me of inTheSun()) wet = Math.max(wet, wettest(me));
+    });
+    expect(wet).toBeLessThan(0.04);
+  });
+
+  it.each(['m1', 'm5', 'm8'] as const)(
+    'comes out where no tree of the bank keeps the sun off: %s',
+    (name) => {
+      let lay = 0;
+      let shaded = 0;
+      for (const seed of [1, 2]) {
+        const w = inTown(name, [river('crocodile')], { day: JANUARY, hour: 11, seed });
+        const { land } = w.town;
+        /** A crown reaches some two paces beyond its tile to either side, and hides on the map what lies to the north. */
+        const under = (x: number, y: number): boolean =>
+          [-0.4, 0, 0.4].some((dx) => [0, 0.6, 1.2].some((dy) => land.groundAt(x + dx, y + dy) === G.Trees));
+        w.at(11, 0.1);
+        w.pass(60);
+        for (const me of w.town.beings) {
+          if (me.step?.why !== 'sun' || me.step.do !== 'stay') continue;
+          lay++;
+          const [c, s] = [Math.cos(me.heading) * me.length * 0.4, Math.sin(me.heading) * me.length * 0.4];
+          if (under(me.x, me.y) || under(me.x + c, me.y + s) || under(me.x - c, me.y - s)) shaded++;
+        }
+      }
+      expect(lay).toBeGreaterThanOrEqual(2);
+      expect(shaded).toBe(0);
+    },
+  );
+
   it('keeps its stretch of the shore while the river rises and falls by a hand', () => {
     const w = watch(river('crocodile'), 'm1', JANUARY, 11);
     const { flood: nile } = w.town.state;
@@ -508,6 +577,8 @@ describe('a flock', () => {
   it('goes up as one and comes down elsewhere', () => {
     const w = watch(ibises, 'm1', JANUARY, 10);
     w.at(10, 40);
+    // They may just be on their way to another ground.
+    for (let k = 0; k < 60 && w.beasts.some((me) => me.air); k++) w.pass(1);
     expect(w.beasts.every((me) => !me.air)).toBe(true);
     const middle = { x: w.beasts[0]?.x ?? 0, y: w.beasts[0]?.y ?? 0 };
     w.man.x = middle.x + 1;

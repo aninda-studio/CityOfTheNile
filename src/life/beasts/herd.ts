@@ -640,7 +640,7 @@ export class Herd extends Company {
       return;
     }
     const stays = (): boolean => man.step?.do === 'stay';
-    if (!stays() || me.hidden) {
+    if (!stays()) {
       yield follow(man, dice.between(6, 14), 'heel', {
         behind: dice.between(0.24, 0.36),
         side: me.seed % 2 === 0 ? 0.2 : -0.2,
@@ -650,10 +650,19 @@ export class Herd extends Company {
       return;
     }
     // Not under his feet: beside him, or where he looks.
-    const a = man.heading + (me.seed % 2 === 0 ? 1 : -1) * dice.between(0.6, 1.5);
-    const at = { x: man.x + Math.cos(a) * 0.36, y: man.y + Math.sin(a) * 0.36 };
-    if (me.distanceTo(man.x, man.y) > 0.55 && town.ways.open('person', at.x, at.y))
-      yield go(at, 'heel', { near: 0.08, by: 'person' });
+    if (me.hidden || me.distanceTo(man.x, man.y) > 0.55) {
+      for (const side of me.seed % 2 === 0 ? [1, -1] : [-1, 1]) {
+        const a = man.heading + side * dice.between(0.6, 1.5);
+        const at = { x: man.x + Math.cos(a) * 0.36, y: man.y + Math.sin(a) * 0.36 };
+        if (!town.ways.open('person', at.x, at.y)) continue;
+        yield go(at, 'heel', { near: 0.08, by: 'person' });
+        break;
+      }
+      if (me.hidden) {
+        yield stay('stand', 1, 'gate');
+        return;
+      }
+    }
     const act = dice.pick(['lie', 'lie', 'sleep', 'sit', 'sit', 'scratch', 'sniff']);
     const long = act === 'scratch' || act === 'sniff' ? dice.between(1.5, 3) : dice.between(6, 18);
     yield stay(act, long, 'heel', { until: () => away() || !stays() });

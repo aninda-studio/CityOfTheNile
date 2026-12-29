@@ -202,6 +202,7 @@ describe('the man with two baboons', () => {
     const seen = new Set<string>();
     let near = 0;
     let all = 0;
+    let sits = 0;
     let least = 99;
     w.at(9, 60);
     w.pass(300, () => {
@@ -212,6 +213,7 @@ describe('the man with two baboons', () => {
         if (ape.hidden) continue;
         all++;
         seen.add(ape.actName);
+        if (['sit', 'yawn', 'scratch'].includes(ape.actName)) sits++;
         if (ape.distanceTo(man.x, man.y) < 0.75) near++;
       }
     });
@@ -219,7 +221,32 @@ describe('the man with two baboons', () => {
     expect(near / all).toBeGreaterThan(0.85);
     expect(least).toBeLessThan(3);
     for (const act of ['sit', 'yawn', 'scratch']) expect(seen).toContain(act);
+    // They stop often.
+    expect(sits / all).toBeGreaterThan(0.35);
     w.at(13, 200);
     expect(w.company.members.every((m) => m.hidden)).toBe(true);
+  });
+
+  it('comes out of the gate and goes in by it before them, and they one behind the other', () => {
+    const w = findIn('m5', BABOONS);
+    const inTheGate = new Set<string>();
+    const order: string[] = [];
+    let abreast = 0;
+    const look = (): void => {
+      const those = w.company.members.filter((m) => m.door && !m.hidden);
+      if (those.length > 1) abreast++;
+      for (const { role } of those) {
+        if (!inTheGate.has(role)) order.push(role);
+        inTheGate.add(role);
+      }
+      for (const m of w.company.members) if (!m.door || m.hidden) inTheGate.delete(m.role);
+    };
+    for (const m of w.company.members) expect(m.hidden).toBe(true);
+    w.at(9, 0);
+    w.pass(60, look);
+    w.at(12, 0);
+    w.pass(200, look);
+    expect(order).toEqual(['keeper', 'male', 'female', 'keeper', 'male', 'female']);
+    expect(abreast).toBe(0);
   });
 });

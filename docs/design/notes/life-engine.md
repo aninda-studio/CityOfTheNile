@@ -53,7 +53,7 @@ and an entry in `companies.ts`: `{ name, sites: (town) => numbers, found: (town,
 - All chance comes from `dice` or `scatter`, never from `Math.random`: the same state and clock give the same town.
 - When a town is opened, everybody is put where they would be by now: `think(0)` once for each company, then passes in which steps are skipped (`me.skips`): a `go` puts somebody at its goal, a `follow` beside the one
   before, a short `stay` is over at once. **A wait of three seconds or more ends this for whoever has it**, and there they stand: so no row may begin with one if somebody is to be in place. A herd may be
-  out already. A test about its pen lets a day pass first.
+  out already. A test about its pen lets a day pass first. After these passes nobody skips a step any more: whoever has not arrived walks there, because somebody looks.
 - `me.temper.bold` and `me.temper.lively` may be told on the card only where they change what somebody does (`telling.ts` keeps the list).
 - `joins(role)` and `parts(me)` say whether somebody may come or go just now: a calf appears in the pen, not in the field. The fourth word of `keep` says for each number whether it is there at all.
 - `keepYoung(role, kind, most, births, birthday)` keeps the young of a year: each comes on its own day, grows (`me.grown`, `me.days`), and goes when it counts as grown.

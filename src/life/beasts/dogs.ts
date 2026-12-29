@@ -73,8 +73,9 @@ const QUIET_AFTER = 24;
 const HEARS_HOWL = 40;
 const ANSWERS_HOWL = 0.6;
 
-/** The homes that have a dog, and those whose bitch has puppies: [guess]. */
+/** The homes that have a dog, those of the rich that have hounds, and those whose bitch has puppies: [guess]. */
 const HOMES_WITH_DOG = 0.28;
+const RICH_WITH_HOUNDS = 0.35;
 const HOMES_WITH_PUPPIES = 0.24;
 /** From about 1900 BC on nearly every second one is of the small short-legged kind. */
 const SMALL_KIND = 0.45;
@@ -615,16 +616,21 @@ function* answers(me: Being, face: number, why: Why = 'bark'): Row {
 
 const dogsOf = (town: Town): Dogs[] => town.companies.filter((c): c is Dogs => c instanceof Dogs);
 
-/** Where hounds lie, and how many: [guess] but for the three or four of a great house. */
+/**
+ * Where hounds lie, and how many: [guess] but for the three or four of a great house. There are a few of them on a
+ * map, always fewer than dogs: about every third house of a rich man has some.
+ */
 function houndsAt(town: Town, b: Building): number {
   if (b.built < 1 || likelihood('hound', town.age, true) <= 0) return 0;
   const draw = scatter(b.id, 54, town.seed);
   if (b.type === 'huntersCamp') return town.age >= 3 ? 2 : 0;
-  if (b.type === 'expeditionOffice') return 1 + Math.floor(draw * 2);
-  if (b.type === 'court') return draw < 0.5 ? 1 : 0;
-  const great = b.type === 'townCentre' || (b.type === 'house' && isGreat(town, b));
-  if (!great || (town.age < 3 && draw > 0.2)) return 0;
-  return b.type === 'house' ? 1 + Math.floor(draw * 3) : 1 + Math.floor(draw * 2.4);
+  if (b.type === 'expeditionOffice') return 1;
+  if (b.type === 'court') return draw < 0.3 ? 1 : 0;
+  if (town.age < 3 && draw > 0.2) return 0;
+  if (b.type === 'townCentre') return 1 + Math.floor(draw * 2.4);
+  if (b.type !== 'house' || !isGreat(town, b) || draw >= RICH_WITH_HOUNDS) return 0;
+  const [least, more] = b.level === 5 ? [2, 3] : [1, 2];
+  return least + Math.floor((draw / RICH_WITH_HOUNDS) * more);
 }
 
 /** Buildings beside the homes of the great that have hounds. */

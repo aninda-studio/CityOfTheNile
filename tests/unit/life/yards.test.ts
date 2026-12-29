@@ -5,6 +5,7 @@
 // do there by day and by night.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { CATS } from '../../../src/life/beasts/cats';
 import { DOGS } from '../../../src/life/beasts/dogs';
 import { KEEPS, type KeptKind } from '../../../src/life/beasts/keeps';
 import { AT_HOME_SORTS, type Trough, troughOf } from '../../../src/life/beasts/stalls';
@@ -12,9 +13,10 @@ import type { Being } from '../../../src/life/being';
 import { gapBetween } from '../../../src/life/crowd';
 import type { Yard } from '../../../src/life/floors';
 import { G } from '../../../src/life/land';
+import { acrossTheYard } from '../../../src/life/leeway';
 import { PICTURES } from '../../../src/render/pictures';
 import { type InTown, inTown } from './in-town';
-import { setBuilding, type TestTown } from './towns';
+import { setBuilding, type TestTown, wholeMap } from './towns';
 import { onItsFloor } from './watch';
 
 const MARCH = 260;
@@ -90,6 +92,57 @@ describe('which beasts are kept in which age', () => {
   });
   it('and no kind is in the game that the sheet does not know', () => {
     expect(rows.flatMap(([, kinds]) => kinds).sort()).toEqual(Object.keys(KEEPS).sort());
+  });
+});
+
+describe('how many there are of a kind', () => {
+  /** Of the kinds that a home of small people may have: how many the letters of the sheet mean, for each home of the map. */
+  const HEADS: Readonly<Record<string, readonly [least: number, most: number]>> = {
+    // Two or three together in most yards.
+    e: [1.2, 3],
+    c: [0.15, 0.8],
+    // "A few on the map."
+    s: [0.02, 0.25],
+    r: [0, 0.05],
+    '-': [0, 0],
+  };
+  const OLD: Readonly<Record<string, KeptKind>> = {
+    sheep: 'sheep',
+    ram: 'sheep',
+    goat: 'goat',
+    dog: 'dog',
+    cur: 'dog',
+    hound: 'hound',
+    cat: 'cat',
+    donkey: 'donkey',
+  };
+  const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  it.each(['m1', 'm5', 'm8'] as const)('%s: as many as the word of the evidence sheet says', (name) => {
+    const all = new Map<KeptKind, number>();
+    let [homes, yards] = [0, 0];
+    for (const seed of SEEDS) {
+      const { t, town } = inTown(name, [...AT_HOME_SORTS, DOGS, CATS], { seed });
+      homes += t.state.buildings.filter((b) => b.type === 'house').length;
+      const at = new Set<number>();
+      for (const me of town.beings) {
+        const kind = OLD[me.kind.name];
+        if (!kind) continue;
+        all.set(kind, (all.get(kind) ?? 0) + 1);
+        if (kind === 'sheep' && me.company.building) at.add(me.company.building.id);
+      }
+      yards += at.size;
+    }
+    for (const kind of new Set(Object.values(OLD))) {
+      const letter = KEEPS[kind][(AGE[name] ?? 0) - 1] ?? '-';
+      const [least, most] = HEADS[letter] ?? [0, 0];
+      const each = (all.get(kind) ?? 0) / homes;
+      expect(each, `${kind}, which is "${letter}"`).toBeGreaterThanOrEqual(least);
+      expect(each, `${kind}, which is "${letter}"`).toBeLessThanOrEqual(most);
+    }
+    // "Sheep everywhere" are not many in one place, but some in most yards.
+    if (name === 'm1') expect(yards / homes).toBeGreaterThan(0.67);
+    else expect(yards / homes).toBeLessThan(0.4);
   });
 });
 
@@ -202,6 +255,93 @@ describe('beasts tied at home and shut in pens', () => {
     }
     expect(pairs).toBeGreaterThan(100);
     expect(alike / pairs).toBeLessThan(0.06);
+  });
+
+  it('keep a metre from every open fire, they and their straw', () => {
+    let beside = 0;
+    for (const name of ['m1', 'm5', 'm8'] as const) {
+      const y = inTown(name, AT_HOME_SORTS, { hour: 10 });
+      y.pass(60, () => {
+        for (const b of y.town.beings) {
+          const house = b.company.building;
+          if (!house || !settled(b) || b.kind.set !== 'beasts') continue;
+          for (const { x, y: at } of y.town.places.fires(house)) {
+            const fire = { x, y: at, heading: 0, length: 0, breadth: 0 };
+            expect(gapBetween(b, fire), `${b.kind.name} in ${house.type} ${house.id}`).toBeGreaterThan(0.2);
+            beside++;
+          }
+        }
+      });
+      for (const { x, y: at, size } of y.town.companies.flatMap((c) => c.laid)) {
+        for (const house of y.t.state.buildings) {
+          if (house.type !== 'house') continue;
+          for (const fire of y.town.places.fires(house))
+            expect(Math.hypot(fire.x - x, fire.y - at)).toBeGreaterThan(0.2 + 0.1 * size);
+        }
+      }
+    }
+    expect(beside).toBeGreaterThan(5000);
+  });
+
+  it('lie in other corners in another year, and nobody sees how they come there', () => {
+    let away = false;
+    const y = inTown('m5', AT_HOME_SORTS, {
+      hour: 10,
+      view: (t) => (away ? { ...wholeMap(t.state), x1: 0.1, y1: 0.1 } : wholeMap(t.state)),
+    });
+    const loose = (): Being[] =>
+      y.town.beings.filter((b) => b.company.sort.name === 'stalls' && LOOSE.has(b.kind.name));
+    const were = new Map(loose().map((b) => [b, { x: b.x, y: b.y }]));
+    const last = new Map<Being, { x: number; y: number }>();
+    let hops = 0;
+    y.t.state.day += 365;
+    y.pass(20, () => {
+      for (const b of loose()) {
+        const from = last.get(b);
+        if (from && b.distanceTo(from.x, from.y) > 0.05) hops++;
+        last.set(b, { x: b.x, y: b.y });
+      }
+    });
+    expect(hops).toBe(0);
+    away = true;
+    y.pass(8);
+    const elsewhere = loose().filter((b) => {
+      const from = were.get(b);
+      return !from || b.distanceTo(from.x, from.y) > 0.15;
+    });
+    expect(elsewhere.length).toBeGreaterThan(loose().length * 0.7);
+  });
+
+  it('walk to their new places when somebody looks on while their house is rebuilt: only a new wall pushes them', () => {
+    let [walked, pushed] = [0, 0];
+    for (const seed of [1, 2, 3]) {
+      const y = inTown('m5', AT_HOME_SORTS, { hour: 9, seed });
+      y.pass(2);
+      const stalls = y.town.beings.filter((b) => b.company.sort.name === 'stalls' && LOOSE.has(b.kind.name));
+      const stood = (b: Being) => ({ x: b.x, y: b.y, face: b.heading });
+      const last = new Map(stalls.map((b) => [b, stood(b)]));
+      for (const house of new Set(stalls.map((b) => b.company.building)))
+        if (house && (house.level ?? 1) < 3) house.level = (house.level ?? 1) + 1;
+      const ways = new Map<Being, number>();
+      y.pass(60, () => {
+        for (const b of stalls) {
+          const from = last.get(b);
+          if (!from || b.leaving || b.gone) continue;
+          const far = b.distanceTo(from.x, from.y);
+          last.set(b, stood(b));
+          if (far < 0.05) ways.set(b, (ways.get(b) ?? 0) + far);
+          else {
+            const yard = yardOf(y, b) as Yard;
+            const holds = yard.floor.holds(from.x - yard.x, from.y - yard.y, from.face, b.length, b.breadth);
+            expect(holds && acrossTheYard(yard, b, from, stood(b))).toBeFalsy();
+            pushed++;
+          }
+        }
+      });
+      walked += [...ways.values()].filter((far) => far > 0.1).length;
+    }
+    expect(walked).toBeGreaterThan(pushed);
+    expect(walked).toBeGreaterThan(20);
   });
 
   it('eat with their mouths over what is put down for them, and drink over the water', () => {

@@ -34,8 +34,8 @@ const STAYS = 0.75;
 const DRY = 'person';
 
 /** The share of homes and of granaries that have one, by the letter of the table: [guess]. */
-const HOMES: Readonly<Record<string, number>> = { r: 0.03, s: 0.12 };
-const GRANARIES: Readonly<Record<string, number>> = { r: 0.05, s: 0.17 };
+const HOMES: Readonly<Record<string, number>> = { r: 0.02, s: 0.08 };
+const GRANARIES: Readonly<Record<string, number>> = { r: 0.04, s: 0.12 };
 /** The first age with cats about the houses: before it there is one great man's cemetery, and no home. */
 const FIRST = 7;
 

@@ -166,18 +166,24 @@ function* swim(me: Being, flock: Flock, same: () => boolean): Row {
   }
 }
 
+/** Tiles of water that hide whoever dives, about knee-deep to a man, also when it falls a little meanwhile [guess]. */
+const HIDES = 0.08;
+
 /** Coots and cormorants go under: a small leap, a ring, nothing; and up again some way off. */
 function* dive(me: Being, flock: Flock, same: () => boolean): Row {
   const until = (): boolean => !same();
   const { dice } = me;
+  const { land } = flock.town;
   while (same()) {
     yield* flock.finds(me);
-    if (!flock.resting && dice.chance(0.55)) {
-      const next = nextStep(me, flock, 0.4, 1.2);
+    const deep = !flock.resting && land.depthAt(me.x, me.y) > HIDES;
+    const risen = deep && dice.chance(0.55) ? nextStep(me, flock, 0.4, 1.2) : null;
+    if (risen && land.depthAt(risen.x, risen.y) > HIDES) {
       yield stay('under', dice.between(4, 12), 'dive');
-      if (next && same()) {
-        me.x = next.x;
-        me.y = next.y;
+      // Only the water that has closed over it hides how it gets there.
+      if (same() && me.actName === 'under') {
+        me.x = risen.x;
+        me.y = risen.y;
       }
       yield stay('float', dice.between(1.5, 4), 'float', { until });
     } else yield stay(dice.chance(0.25) ? 'preen' : 'float', dice.between(3, 9), 'float', { until });
