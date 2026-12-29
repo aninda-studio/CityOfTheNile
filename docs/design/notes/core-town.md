@@ -10,7 +10,6 @@ the order of section 4.
 | For | Call |
 |---|---|
 | `sim.ts`, day step | `labour.updateLabour`, `farming.updateFarming`, `economy.updateProduction`, `construction.updateConstruction`, `housing.updateHousing` |
-| `sim.ts`, new year | `farming.newYearFarming(s)` clears the stubble (the farming step also does it on day-of-year 0, so calling it is optional) |
 | `sim.ts`, new game | `economy.storeCapacity(s, ctx)` gives `s.capacity` before the first day; `state.makeBuilding` already gives a site `paid: false` |
 | Labour panel | `s.labour`; `farming.fieldDemand(s)` for `farmDemand`; `farming.fieldCounts(s)`; `labour.servingOrder(s)`, `worksCalledUp(s)`, `workersToday(s)` |
 | Stock panel | `economy.monthlyChange(s, good)` for `perMonth`; `storeUsed`, `storeRoom`, `storeCapacity` |
@@ -72,10 +71,10 @@ who left on the first day of leaving), `log.homelessLeft` (n).
 - **Harvest before sowing** is strict: while ripe tiles wait, what is left of the day is carried for
   them and not spent on sowing.
 - The carry is capped at one harvest tile's work (4 labour-days).
-- **Stubble can be sown again** in the same year if the ground is still damp and it is not after day
-  200, as the design's definition of "sowable" says. With an ordinary flood the first crop ripens
-  after day 200, so this happens only on ground sown unusually early. (No longer so: a field bears one
-  crop a year. The last day for sowing is 180 since 29 December 2026.)
+- **A field bears one crop a year.** Stubble is not sown; it becomes bare ground 85 days after the cut or
+  under the flood, and by then the last day for sowing (180) has long gone by. The new year clears nothing:
+  a harvest may run over it. (Until 29 December 2026 all stubble went on the first day of the year.)
+- The count of fields reaped, for the goal `fields`, runs from the end of one flood to the end of the next.
 - The store distance of a harvest is read at the field tile itself.
 - The harvest statistic counts units that reached the stores, grain and flax together.
 - Fallow recovery applies to every bare soil tile, field or not: one point every 50 days below 40.

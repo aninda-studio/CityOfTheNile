@@ -70,7 +70,7 @@ and `commands.putBuilding(s, ctx, type, x, y)` (places a site with no checks at 
 
 Order as in section 4. At the first day of a year, before the flood step: the year's record is pushed
 to `stats.years`, `yearsWithoutFamine` goes up by one or back to nought, the yearly counts are
-cleared, then `newYearFlood`, `newYearFarming` and `newYearTrade`.
+cleared, then `newYearFlood` and `newYearTrade`. (The fields have no new year of their own any more.)
 
 ### Saving
 

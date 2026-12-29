@@ -186,5 +186,8 @@ Helpers for tests stand beside it: `in-town.ts` opens a town at a day and an hou
 ## Not there yet
 
 - The people: every rank with its home, age, trade and day (`folk.ts`, `plan.ts`, `trades/`), their bodies and tools. Today `errands.ts` lets them fetch water, go to work, rest at noon and sit before the door.
+  Who does what in the fields is settled already (`hands.ts`, `errands.ts`), because the pictures of each age show it: men hoe, sow and reap, bent double until mission 7 and nearly upright in mission 8. Women reap
+  only where nobody knows who did, in missions 1 and 2; from mission 7 on they glean behind the reapers, and in mission 8 they pull flax beside the men. That one field hand in four is then a woman, and that a field
+  is gleaned for ten days, are guesses.
 - Boats with crews (`boats.ts`), feasts, burials, visitors and small scenes (`happenings.ts`).
 - Whatever joins beast and man: donkeys under loads, oxen before the plough and on the threshing floor, ropes from a hand to a collar.

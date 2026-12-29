@@ -135,6 +135,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     A step to the next mouthful does not matter much: a beast takes it only where there is room, and whoever finds a neighbour there eats on somewhere else. Who is shoved off the grass lifts its head.
     Where it is fed the herdsman goes ahead with the first armfuls, so that they lie there when the herd comes. (That cattle follow the man with the fodder is what every keeper sees; no Egyptian source says it, so
     it is a guess.) The first to come go on to the farthest heap, straight up to it. Whoever finds no free place and is not hungry lies down to chew instead of standing about.
+    A herd whose ground the river will take before the year is out goes up to the high ground at once, and is not driven to one more pasture for the last days (25 days ahead: a guess).
 33. **A yard is a room.** Where the floor of a yard is, how high it lies and what stands on it is read off the very model from which its picture was made (`art/blender/floors.py`). A beast at home has a
     place where its fodder lies and one or two to rest, clear of walls, jars and the others and a metre from every open fire, lies down in it exactly as it was measured, and goes out by the gate. Once a year, while nobody looks,
     the places in a yard are drawn anew; when the house is rebuilt before the player's eyes, the beasts walk to their new ones, and only a new wall pushes one aside. A beast walks, stops and turns only where the whole of it has room from the
