@@ -66,6 +66,7 @@ function sentence(life: TownLife, me: Being, step: Step): string {
   }
   if (step.do === 'follow') return `goes after the ${step.whom.role} (${step.why})`;
   if (step.do === 'ride') return `${step.act} on the ${step.whom.role} (${step.why})`;
+  if (step.do === 'sail') return `is under way or at her berth (${step.why})`;
   if (step.do === 'soar') {
     const how = { round: 'circles', dart: 'darts about', hang: 'hangs in the air' }[step.way];
     return `${how} ${step.z.toFixed(1)} tiles high (${step.why}), over ${placeName(life, me).slice(3)}`;

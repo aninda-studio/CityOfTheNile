@@ -133,6 +133,37 @@ export interface Ride extends Told {
   turn: number;
   seconds: number;
   until: (() => boolean) | null;
+  /** On the deck of a boat: it walks to its seat, and its seconds begin when it is there. */
+  walks: boolean;
+  /** How far on in its act it is, 0 to 1, for a crew that rows as one; null: each in its own time. */
+  beat: (() => number) | null;
+}
+
+/**
+ * What the helm of a boat asks for at one moment. The company that has her keeps one of these for her, and writes it
+ * anew at every look.
+ */
+export interface Helm {
+  /** The point that she makes for. */
+  x: number;
+  y: number;
+  /** How fast she is driven through the water, tiles a second; 0: she drifts. */
+  through: number;
+  /** What is seen of her: `row`, `paddle`, or `stand` with the oars shipped, also under sail. */
+  act: string;
+  /** How the water runs where she is, tiles a second. */
+  streamX: number;
+  streamY: number;
+  /** Poles and ropes bring her to that point and hold her there, turned so; null: she is under way. */
+  berth: number | null;
+}
+
+/** A boat goes where her helm says, for as long as that is wanted. */
+export interface Sail extends Told {
+  do: 'sail';
+  helm: (me: Being, dt: number) => Helm;
+  seconds: number;
+  until: (() => boolean) | null;
 }
 
 /** One leap under the pull of the earth: a fish out of the water, a cat up on to a wall. */
@@ -149,7 +180,7 @@ export interface Leap extends Told {
   from: { x: number; y: number; z: number; sunk: number };
 }
 
-export type Step = Go | Stay | Follow | Fly | Soar | Ride | Leap;
+export type Step = Go | Stay | Follow | Fly | Soar | Ride | Sail | Leap;
 
 export interface Point {
   readonly x: number;
@@ -275,7 +306,50 @@ export function ride(
   seat: { ahead?: number; side?: number; height: () => number; turn?: number; until?: () => boolean },
 ): Ride {
   const { ahead = 0, side = 0, height, turn = 0, until = null } = seat;
-  return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until };
+  return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until, walks: false, beat: null };
+}
+
+/** A place on the deck of a boat (`BodyRef.seats`), or any other point of it. */
+export type Deck = Readonly<Pick<Ride, 'ahead' | 'side' | 'turn'> & { height: number }>;
+
+/**
+ * Goes to a place on board of a boat and does something there for so many seconds, or until something is so. Whoever
+ * comes from the bank steps over from where it stands.
+ */
+export function aboard(
+  boat: Being,
+  { ahead, side, height, turn }: Deck,
+  act: string,
+  seconds: number,
+  why: Why,
+  more: { until?: () => boolean; beat?: () => number } = {},
+): Ride {
+  const { until = null, beat = null } = more;
+  const deck = (): number => height;
+  return {
+    do: 'ride',
+    why,
+    whom: boat,
+    act,
+    ahead,
+    side,
+    height: deck,
+    turn,
+    seconds,
+    until,
+    walks: true,
+    beat,
+  };
+}
+
+/** Lets a boat go where her helm says, for so many seconds or until something is so. */
+export function sail(
+  helm: Sail['helm'],
+  seconds: number,
+  why: Why,
+  until: (() => boolean) | null = null,
+): Sail {
+  return { do: 'sail', why, helm, seconds, until };
 }
 
 /** Springs to a point: `high` tiles above it, or above where it is now if that is higher, is the top of its way. */

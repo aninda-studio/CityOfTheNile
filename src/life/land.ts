@@ -139,6 +139,11 @@ export class Land {
   private edge: WaterEdge | null = null;
   private shown = 0;
 
+  /** How high the river stands in the picture at this moment, in cubits. */
+  get cubits(): number {
+    return this.shown;
+  }
+
   /**
    * What stands on tiles besides that of which the map knows: 1 for shut, 2 for a tree. Give a new list whenever it
    * changes; the next look sees it.

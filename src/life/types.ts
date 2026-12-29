@@ -40,6 +40,20 @@ export interface BodyRef {
   readonly acts: Readonly<Record<string, ActRef>>;
   /** Length, breadth and height in tiles, at size 1. */
   readonly box: readonly [number, number, number];
+  /** Boats: where the crew has its places. */
+  readonly seats?: readonly Seat[];
+}
+
+/** A place on a deck, in tiles seen from the middle of a boat at its water line, at size 1. */
+export interface Seat {
+  /** What its man does there: `row`, `paddle`, `paddle-left`, `steer`, `helm`, `look`, `roof`; or `deck` and `cargo`. */
+  readonly role: string;
+  /** Before the middle, to the right of it, and how high the deck is there. */
+  readonly ahead: number;
+  readonly side: number;
+  readonly height: number;
+  /** How far he is turned against the bow, in radians: those who row look back over the stern. */
+  readonly turn: number;
 }
 
 /**

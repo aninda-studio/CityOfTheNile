@@ -8,10 +8,11 @@
 
 import { dayOfYear, seasonOf } from '../core/calendar';
 import type { Building, BuildingId, GameState, MissionDef, SimContext } from '../core/types';
+import { glide, putAfloat } from './afloat';
 import { ageOf, climateOf } from './ages';
 import { Being, Leg } from './being';
 import { type Company, type CompanyKind, THINKS_EVERY } from './company';
-import { CrowdGrid, gapBetween, type Lying } from './crowd';
+import { CrowdGrid, gapBetween, type Lying, nearestOf } from './crowd';
 import type { Piece } from './fabric';
 import { flyOn, leapOn, roundOf, sideOf, soarOn, takeOff } from './flight';
 import { across, type Point } from './floors';
@@ -33,6 +34,7 @@ import {
   type Point as Place,
   type Ride,
   type Row,
+  type Sail,
   type Soar,
   type Stay,
   type Step,
@@ -46,6 +48,7 @@ import {
   atHomeOnWater,
   floats,
   type Ground,
+  gait,
   givesWay,
   goesTowards,
   LYING,
@@ -97,6 +100,9 @@ const ELSEWHERE = 1;
 /** Whoever follows another goes in step with it within so many tiles of its place, and looks so far on along the way. */
 const IN_STEP = 1.2;
 const LOOKS_ON = 0.2;
+/** On board people go at this share of their pace, and step up or down so fast at most, in tiles a second. */
+const ON_BOARD = 0.7;
+const CLIMBS = 0.5;
 /** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
 const outside = (me: Being): number => 0.12 + me.length * 0.5;
 /** Whoever frightens the shy at least so much counts among the people who go about: men, boats and dogs. */
@@ -858,19 +864,24 @@ export class Town implements Ground {
     else if (step.do === 'follow') done = this.followOn(me, step, dt, seen);
     else if (step.do === 'fly') done = this.flyOnwards(me, step, dt, seen);
     else if (step.do === 'ride') done = this.rideOn(me, step, dt, seen);
+    else if (step.do === 'sail') done = this.sailOn(me, step, dt, seen);
     else if (step.do === 'leap') done = this.leapOnwards(me, step, dt, seen);
     else done = this.soarOnwards(me, step, dt, seen);
     if (me.squeeze > 0) me.squeeze -= dt;
     if (seen && !me.hidden) {
-      if (!me.air && step.do !== 'leap') {
+      if (step.do === 'sail') {
+        settle(me, dt, this, this.windMean);
+        // Her wake lies on the water, which goes with the stream: it tells of her way through it alone.
+        this.traces.leave(me, me.through * dt, this);
+      } else if (!me.air && step.do !== 'leap') {
         // Room is made slowly, so it is enough to see to it at every fourth look.
         if ((me.who + this.look) % 4 === 0) stepApart(me, dt * 4, this);
         sidle(me, dt, this);
         settle(me, dt, this, this.windMean);
-        this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
+        if (!me.bearer) this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
       } else if (me.mix > 0) me.mix = Math.max(0, me.mix - dt * 3);
     } else if (!me.hidden) this.inTheWater(me);
-    if (!me.air && !me.hidden && !me.door && me.kind.set !== 'boats' && (me.x !== x || me.y !== y))
+    if (!me.air && !me.hidden && !me.door && !me.bearer && step.do !== 'sail' && (me.x !== x || me.y !== y))
       this.footfall.tread(me);
     if (done) this.end(me, step);
   }
@@ -1494,6 +1505,7 @@ export class Town implements Ground {
       me.arrived = false;
       return true;
     }
+    if (step.walks) return this.onDeck(me, step, dt, seen);
     if (me.stepTime >= step.seconds || step.until?.()) return true;
     me.bearer = whom;
     me.door = null;
@@ -1520,6 +1532,74 @@ export class Town implements Ground {
     me.heading += seen ? Math.max(-turns, Math.min(turns, turn * (1 - Math.exp(-dt * 6)))) : turn;
     if (seen) this.doIt(me, step.act, dt);
     else this.lieDownAtOnce(me, step.act);
+    return false;
+  }
+
+  // ---------------------------------------------------------------- on board
+
+  /** Walks over the deck to its place on a boat, and does there what it is for. */
+  private onDeck(me: Being, step: Ride, dt: number, seen: boolean): boolean {
+    const { whom } = step;
+    const c = Math.cos(whom.heading);
+    const s = Math.sin(whom.heading);
+    if (me.bearer !== whom) {
+      const [x, y] = [me.x - whom.x, me.y - whom.y];
+      me.deckX = x * c + y * s;
+      me.deckY = y * c - x * s;
+      me.bearer = whom;
+      me.door = null;
+      me.doorOf = null;
+      me.hidden = false;
+      me.speed = 0;
+    }
+    const x = step.ahead - me.deckX;
+    const y = step.side - me.deckY;
+    const far = Math.hypot(x, y);
+    const walks = me.pace * ON_BOARD * dt;
+    const there = !seen || me.skips > 0 || far <= walks;
+    me.deckX += there ? x : (x / far) * walks;
+    me.deckY += there ? y : (y / far) * walks;
+    me.x = whom.x + c * me.deckX - s * me.deckY;
+    me.y = whom.y + s * me.deckX + c * me.deckY;
+    // The deck goes up and down with her, and a thwart or the roof of a deck house is a step higher.
+    const lifts = me.deckX * Math.sin(whom.pitch) - me.deckY * Math.sin(whom.roll);
+    const z = whom.z - whom.sunk + step.height() + lifts - me.z;
+    const climbs = CLIMBS * dt;
+    me.z += seen && me.skips === 0 ? Math.max(-climbs, Math.min(climbs, z)) : z;
+    me.sunk = 0;
+    me.afloat = false;
+    const turn = turnBetween(me.heading, whom.heading + (there ? step.turn : Math.atan2(y, x)));
+    const turns = me.kind.turn * dt;
+    const turned =
+      seen && me.skips === 0 ? Math.max(-turns, Math.min(turns, turn * (1 - Math.exp(-dt * 6)))) : turn;
+    me.heading += turned;
+    me.skips = 0;
+    me.turning = 0;
+    if (!there) {
+      // What it does there has not begun yet.
+      me.stepTime = 0;
+      me.speed = me.pace * ON_BOARD;
+      gait(me, walks, dt, this.ids);
+      return false;
+    }
+    me.speed = 0;
+    if (me.stepTime >= step.seconds || step.until?.()) return true;
+    if (seen) this.doIt(me, step.act, dt);
+    else this.lieDownAtOnce(me, step.act);
+    if (step.beat && me.actName === step.act) me.phase = step.beat();
+    return false;
+  }
+
+  /** A boat goes on as her helm says: driven, carried by the stream, or brought into her berth. */
+  private sailOn(me: Being, step: Sail, dt: number, seen: boolean): boolean {
+    if (me.stepTime >= step.seconds || step.until?.()) return true;
+    const helm = step.helm(me, dt);
+    me.underWay = helm.berth === null;
+    if (me.skips > 0) putAfloat(me, helm);
+    else glide(me, helm, dt);
+    me.skips = 0;
+    if (seen) this.doIt(me, helm.act, dt);
+    else this.lieDownAtOnce(me, helm.act);
     return false;
   }
 
@@ -1728,8 +1808,9 @@ export class Town implements Ground {
       if (me.length > awes || other.company === company) continue;
       if (other.kind === me.kind || other.z > 2) continue;
       if (scares >= STRANGE) about++;
-      const far = other.distanceTo(me.x, me.y);
-      const alarm = alarmAt(shy, far / scares, me.temper.bold, used, comingOf(other, me, far));
+      const at = nearestOf(other, me.x, me.y);
+      const far = me.distanceTo(at.x, at.y);
+      const alarm = alarmAt(shy, far / scares, me.temper.bold, used, comingOf(other, me, at, far));
       if (alarm <= worst) continue;
       worst = alarm;
       by = other;
@@ -1769,15 +1850,16 @@ export class Town implements Ground {
   /** Whom somebody who runs from one keeps off: from that one first, and from all others near who would frighten it. */
   private dangersFor(me: Being, by: Being, far: number): Danger[] {
     const { kind } = me;
-    const { x, y } = by;
+    const { x, y } = nearestOf(by, me.x, me.y);
     const dangers: Danger[] = [{ x, y, keeps: Math.min(KEEPS_OFF, me.distanceTo(x, y) * 0.85) }];
     const n = this.crowd.around(me.x, me.y, far * 1.5, this.others, MANY, frightens);
     for (const other of this.others.slice(0, n)) {
       if (other === by || other.company === me.company || other.kind === kind) continue;
       if (me.length > other.kind.awes) continue;
-      const near = me.distanceTo(other.x, other.y) * 0.85;
+      const at = nearestOf(other, me.x, me.y);
+      const near = me.distanceTo(at.x, at.y) * 0.85;
       const keeps = Math.min(1, kind.shy[2] * other.kind.scares, near);
-      if (keeps > 0.1) dangers.push({ x: other.x, y: other.y, keeps });
+      if (keeps > 0.1) dangers.push({ x: at.x, y: at.y, keeps });
     }
     return dangers;
   }
@@ -1794,7 +1876,7 @@ export class Town implements Ground {
     const { dice, kind } = me;
     const { walker } = kind;
     const swims = atHomeOnWater(kind);
-    let away = Math.atan2(me.y - by.y, me.x - by.x);
+    let away = Math.atan2(me.y - dangers[0].y, me.x - dangers[0].x);
     if (hole) {
       const turn = turnBetween(away, Math.atan2(hole.y - me.y, hole.x - me.x));
       away += Math.max(-HOMEWARD, Math.min(HOMEWARD, turn));
@@ -1857,13 +1939,13 @@ const frightens = (other: Being): boolean => other.kind.scares > 0;
 const MANY = 500;
 
 /** How somebody comes, seen by one so far off. */
-function comingOf(other: Being, me: Being, far: number): Coming {
-  const { speed } = other;
+function comingOf(other: Being, me: Being, at: { x: number; y: number }, far: number): Coming {
+  const { speed, step } = other;
   const towards =
     speed < 0.02 || far < 0.01
       ? 0
-      : (Math.cos(other.heading) * (me.x - other.x) + Math.sin(other.heading) * (me.y - other.y)) / far;
-  return { speed, busy: other.step?.do === 'stay', towards };
+      : (Math.cos(other.heading) * (me.x - at.x) + Math.sin(other.heading) * (me.y - at.y)) / far;
+  return { speed, busy: step?.do === 'stay' || (step?.do === 'sail' && !other.underWay), towards };
 }
 
 const sameDoor = (a: Door, b: Door): boolean => a.x === b.x && a.y === b.y;
@@ -1942,6 +2024,7 @@ function beforeTheGate(me: Being, door: Door, inner: Point): Point {
 function goes(me: Being): boolean {
   const { step } = me;
   if (step?.do === 'ride') return goes(step.whom);
+  if (step?.do === 'sail') return me.underWay;
   if (step === null || step.do === 'stay' || step.do === 'soar' || me.hidden) return false;
   return me.speed > 0.01 || me.air || step.do === 'go';
 }

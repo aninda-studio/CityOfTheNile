@@ -25,6 +25,15 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.kind.child': 'Small child',
 
   'life.kind.skiff': 'Papyrus skiff',
+  'life.kind.canoe': 'Paddled boat',
+  'life.kind.crescent': 'Great paddled boat',
+  'life.kind.boat': 'Rowing boat',
+  'life.kind.boat-m7': 'Rowing boat',
+  'life.kind.boat-m8': 'Rowing boat',
+  'life.kind.ship-m3': 'Cargo boat',
+  'life.kind.ship': 'Cargo boat',
+  'life.kind.ship-m7': 'Cargo boat',
+  'life.kind.ship-m8': 'Cargo boat',
 
   'life.kind.cow': 'Cow',
   'life.kind.ox': 'Ox',

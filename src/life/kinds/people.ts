@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// People and boats: docs/research/life/nature-in-numbers.md 1 and 6.
+// People: docs/research/life/nature-in-numbers.md 1.
 import { beast, type Kind, mps, type Told } from './kind';
 
 /** A person: a pace of their own, 1.3 m/s on the average, and the rule `dv/dt = (wanted - v) / 0.54 s`. */
@@ -57,26 +57,5 @@ export const PEOPLE: readonly Kind[] = [
     size: [0.85, 1.1],
     wades: 0.07,
     swims: 0,
-  }),
-];
-
-export const BOATS: readonly Kind[] = [
-  // A papyrus skiff with one or two men: 0.6 to 1 m/s, no brake, and it comes round in a curve.
-  beast({
-    name: 'skiff',
-    set: 'boats',
-    walker: 'boat',
-    pace: mps(0.85),
-    gaits: [{ act: 'row', speed: mps(1.3) }],
-    ease: 4,
-    brake: mps(0.12),
-    turn: 0.35,
-    grip: mps(0.35),
-    leans: -0.15,
-    length: 1,
-    breadth: 0.22,
-    size: [0.95, 1.05],
-    // A quiet boat may come nearer than somebody on foot.
-    scares: 0.7,
   }),
 ];

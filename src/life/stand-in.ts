@@ -4,7 +4,7 @@
 // companies ask for. The tests and the diary live by it, so that neither waits for the workshop. It is
 // never loaded by the game.
 import type { ActEntry, LiveList, ModelEntry, RigEntry, SetEntry } from '../art/live-types';
-import { Ids } from './ids';
+import { Ids, shippedList } from './ids';
 import type { Kind } from './kinds';
 import { BIRDS } from './kinds/birds';
 import { KEPT } from './kinds/kept';
@@ -48,6 +48,15 @@ const PERSON_STAYS = [
   'play',
   'watch',
   'alert',
+  'row',
+  'paddle',
+  'paddle-left',
+  'steer',
+  'pole',
+  'angle',
+  'spear',
+  'haul',
+  'fill',
 ];
 const CATTLE_MOVES: Moves = { walk: 0.36, forage: 0.2, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };
 const BEAST_STAYS = ['stand', 'lie', 'alert', 'graze', 'drink', 'chew', 'sleep', 'scratch', 'shake', 'feed'];
@@ -179,7 +188,8 @@ export function standInList(): LiveList {
         },
         { ...forKinds(beasts, [...BIRDS, ...KEPT, ...WILD]), ...TETHERS },
       ),
-      boats: set({ skiff: rig({}, ['stand', 'row']) }, { skiff: model('skiff', [1, 0.22, 0.2]) }),
+      // The boats are those of the game: their crews sit where the seats in them are.
+      boats: shippedList().sets.boats ?? set({ skiff: rig({}, ['stand', 'row']) }, {}),
       things: set({ laid: rig({}, ['stand']) }, { fodder: model('laid', [0.35, 0.35, 0.03]) }),
     },
   };

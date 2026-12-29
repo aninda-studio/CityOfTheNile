@@ -3,9 +3,9 @@
 // Bodies, loads, tools and their acts by name, looked up once in the list that the workshop writes
 // (src/art/live.json), and the coats they may wear (src/art/live-coats.json). Lives can be written before
 // every body is finished: an act that is missing falls back to `stand`, a missing body to nobody.
-import type { ActEntry, LiveList, SetName } from '../art/live-types';
+import type { ActEntry, LiveList, SeatEntry, SetName } from '../art/live-types';
 import { drawn } from './scatter';
-import type { ActRef, BodyRef } from './types';
+import type { ActRef, BodyRef, Seat } from './types';
 
 const LISTS = import.meta.glob<unknown>('../art/live*.json', { eager: true, import: 'default' });
 
@@ -135,6 +135,17 @@ const actRef = (name: string, [at, moments, stride, ms, once]: ActEntry): ActRef
   once: once === 1,
 });
 
+const seatOf = ([role, ahead, side, height, turn]: SeatEntry): Seat => ({
+  role,
+  ahead,
+  side,
+  height,
+  turn: (turn * Math.PI) / 180,
+});
+
+/** The skeleton on which masts and sails hang: they are loads, and a boat with any skeleton may bear them. */
+const RIGGING = 'rigging';
+
 export class Ids {
   /** All bodies, loads and tools; `slot` is the place in this list. */
   readonly all: BodyRef[] = [];
@@ -152,7 +163,7 @@ export class Ids {
         const rig = entry.rigs[model.rig];
         const acts: Record<string, ActRef> = {};
         for (const [act, at] of Object.entries(rig?.acts ?? {})) acts[act] = actRef(act, at);
-        const { box } = model;
+        const { box, seats } = model;
         this.add({
           set,
           name,
@@ -161,6 +172,7 @@ export class Ids {
           bones: rig?.bones.length ?? 0,
           acts,
           box,
+          ...(seats ? { seats: seats.map(seatOf) } : {}),
         });
       }
     }
@@ -182,12 +194,17 @@ export class Ids {
     return this.family.has(name);
   }
 
-  /** The body of that name, or of its family, that has the act; else the first of them; null for nobody. */
+  /**
+   * The body of that name, if it has the act, else one of its family that has it; else the first of them; null for
+   * nobody. The name itself comes first, or the boat of one age would turn into that of a later one.
+   */
   bodyOf(name: string, act: string): BodyRef | null {
     const list = this.family.get(name);
     if (!list) return null;
+    const own = this.named.get(name);
+    if (own?.acts[act]) return own;
     for (const body of list) if (body.acts[act]) return body;
-    return this.named.get(name) ?? list[0] ?? null;
+    return own ?? list[0] ?? null;
   }
 
   /** Whether some body of that name can do an act. */
@@ -203,10 +220,16 @@ export class Ids {
     return body.acts.stand ?? Object.values(body.acts)[0] ?? NO_ACT;
   }
 
-  /** A load or tool for a bearer with this skeleton: `basket`, or the `basket-…` made for a child. */
+  /**
+   * A load or tool for a bearer with this skeleton: `basket`, or the `basket-…` made for a child. The mast and the sail
+   * of a boat (`ship-sail`) are such loads too.
+   */
   thingFor(name: string, bearer: BodyRef | null): BodyRef | null {
     if (!bearer) return null;
-    for (const thing of this.family.get(name) ?? []) if (thing.rig === bearer.rig) return thing;
+    const rig = bearer.set === 'boats' ? RIGGING : bearer.rig;
+    const own = this.named.get(name);
+    if (own?.rig === rig) return own;
+    for (const thing of this.family.get(name) ?? []) if (thing.rig === rig) return thing;
     return null;
   }
 

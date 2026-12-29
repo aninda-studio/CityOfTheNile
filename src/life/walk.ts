@@ -69,7 +69,7 @@ export function wantedSpeed(me: Being, pace: number, heat: number): number {
   let v = me.pace * pace;
   if (me.bearing) v = Math.min(v, me.pace * 0.85);
   if (heat > 0.6) v *= 1 - 0.25 * (heat - 0.6);
-  if (me.sunk > 0 && kind.set !== 'boats') {
+  if (me.sunk > 0) {
     // The first 35 centimetres of water take nearly half of the speed, more depth takes little more.
     // Whoever flees swims harder too, but no more than three times as fast.
     if (me.afloat) v = Math.min(v, (kind.swims || kind.pace * 0.35) * Math.max(1, Math.min(pace, 3)));
@@ -117,10 +117,9 @@ export function walkTowards(
   }
   const off = turnBetween(me.heading, towards);
   const wide = Math.abs(off);
-  // Whoever has to turn far slows down for it, and turns on the spot when the goal lies behind; a boat needs way on.
-  if (kind.walker === 'boat') speed *= wide > 1.2 ? 0.4 : 1;
+  // Whoever has to turn far slows down for it, and turns on the spot when the goal lies behind.
   // Where the whole body needs its room it first turns, and then goes. A step before the end it no longer minds.
-  else if (me.careful && me.door) {
+  if (me.careful && me.door) {
     const astray = wide - 0.012 / Math.max(left, 0.012);
     if (astray > ASTRAY) speed *= astray > SHARP ? 0 : 0.3;
   } else if (wide > 0.35) speed *= wide > 1.5 ? 0 : Math.max(0, Math.cos(wide)) ** 2;
@@ -236,7 +235,7 @@ function treads(me: Being, { land }: Ground, x: number, y: number): boolean {
 // ---------------------------------------------------------------- the act of moving
 
 /** Chooses the act that fits the speed and advances it by the ground covered. */
-function gait(me: Being, covered: number, dt: number, ids: Ids): void {
+export function gait(me: Being, covered: number, dt: number, ids: Ids): void {
   const { kind } = me;
   // Turning on the spot is done with the feet too.
   const shuffled = Math.abs(me.turning) * dt * (0.04 + kind.length * 0.3);
@@ -256,7 +255,6 @@ function gait(me: Being, covered: number, dt: number, ids: Ids): void {
 function movingAct(me: Being): string {
   const { kind, body } = me;
   const has = (name: string): boolean => !body || body.acts[name] !== undefined;
-  if (kind.set === 'boats') return has('row') ? 'row' : 'stand';
   // It goes under while it still glides on.
   if (me.step?.do === 'stay' && me.step.act === 'under') return 'under';
   if (me.afloat && kind.swims > 0) {
@@ -346,10 +344,11 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
   const { kind } = me;
   const k = 1 - Math.exp(-dt * 5);
   if (kind.set === 'boats') {
-    // Small boats rock every two seconds, large ones every four.
-    const beat = g.seconds * (Math.PI / Math.max(1, kind.length)) + me.seed;
-    me.pitch = 0.012 * (0.4 + windy) * Math.sin(beat * 0.8);
-    me.roll += (0.025 * (0.4 + windy) * Math.sin(beat) + kind.leans * me.turning * me.speed - me.roll) * k;
+    // Small boats rock every two seconds, large ones every four; at the bank the water is quieter.
+    const beat = g.seconds * (Math.PI / Math.min(2, Math.max(1, kind.length))) + me.seed;
+    const rocks = (0.4 + windy) * (me.underWay ? 1 : 0.35);
+    me.pitch += (0.012 * rocks * Math.sin(beat * 0.8) - me.pitch) * k;
+    me.roll += (0.025 * rocks * Math.sin(beat) + kind.leans * me.turning * me.through - me.roll) * k;
     return;
   }
   const depth = waterRound(me, g.land);
@@ -399,7 +398,7 @@ function lookAhead(me: Being, towards: number, want: number, left: number, g: Gr
   let heed = Number.POSITIVE_INFINITY;
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
-    if (other === me || givesWay(other, me) || inOneHeap(me, other)) continue;
+    if (other === me || givesWay(other, me) || inOneHeap(me, other) || isAshoreOf(other, me)) continue;
     const dx = other.x - me.x;
     const dy = other.y - me.y;
     const ahead = dx * hx + dy * hy;
@@ -489,6 +488,7 @@ export function stepApart(me: Being, dt: number, g: Ground): void {
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
     if (other === me || other.door || givesWay(other, me) || inOneHeap(me, other)) continue;
+    if (isAshoreOf(other, me)) continue;
     const tiny = givesWay(me, other);
     if (!tiny && itsTurn(me, other, lies)) continue;
     const gap = gapBetween(me, other);
@@ -537,6 +537,10 @@ const inOneHeap = (me: Being, other: Being): boolean =>
   other.kind.huddles &&
   other.company === me.company &&
   (other.why === 'heap' || other.why === 'suck' || LYING.has(other.actName));
+
+/** Whether the other is a boat at the bank of whoever walks there: her stem stands over the brink, and they step round it. */
+const isAshoreOf = (boat: Being, me: Being): boolean =>
+  boat.kind.set === 'boats' && me.kind.walker !== 'swimmer';
 
 /** Whether the other one of the two is to make room. */
 function itsTurn(me: Being, other: Being, lies: boolean): boolean {

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Every kind of being by its name. What is told of a kind stands in kinds/kind.ts; the numbers stand with
-// the kinds: people and boats, kept beasts, wild beasts, birds.
+// the kinds: people, kept beasts, wild beasts, birds, boats.
 import { BIRDS } from './kinds/birds';
+import { BOATS } from './kinds/boats';
 import { KEPT } from './kinds/kept';
 import { beast, type Kind, type Told } from './kinds/kind';
-import { BOATS, PEOPLE } from './kinds/people';
+import { PEOPLE } from './kinds/people';
 import { WILD } from './kinds/wild';
 
 export { type Flight, type Gait, type Kind, mps, type Walker, wings } from './kinds/kind';

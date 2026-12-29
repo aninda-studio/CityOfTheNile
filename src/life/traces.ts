@@ -98,7 +98,7 @@ export class Traces {
       kind === 'dust'
         ? Math.min(1, me.speed)
         : kind === 'wake'
-          ? Math.min(1, me.speed * 4)
+          ? Math.min(1, me.through * 4)
           : kind === 'ring'
             ? Math.min(0.6, 0.15 + me.speed * 3) * me.kind.stirs
             : 0.6;
@@ -110,7 +110,7 @@ export class Traces {
 }
 
 function markOf(me: Being, g: Ground): TraceKind | null {
-  if (me.kind.set === 'boats') return me.speed > 0.05 ? 'wake' : null;
+  if (me.kind.set === 'boats') return me.through > 0.05 ? 'wake' : null;
   if (me.sunk > 0.01) return 'ring';
   const ground = g.land.groundAt(me.x, me.y);
   const bare = ground === G.Sand || ground === G.Bare || ground === G.Road || ground === G.Parched;

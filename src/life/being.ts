@@ -95,6 +95,13 @@ export class Being {
   air = false;
   /** Whose back or deck it is on. */
   bearer: Being | null = null;
+  /** Where on the deck of a boat it stands: tiles before her middle and to the right of it. */
+  deckX = 0;
+  deckY = 0;
+  /** A boat's way through the water, the way she points, and how the water carries her; tiles a second (afloat.ts). */
+  through = 0;
+  driftX = 0;
+  driftY = 0;
 
   // --- what it is about
   readonly rows: Going[] = [];
