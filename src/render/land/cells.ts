@@ -51,20 +51,31 @@ export function spentOf(map: MapState, i: number): number {
   return Math.round(clamp((map.cropAge[i] as number) / K.stubbleDays, 0, 1) * 255);
 }
 
+/** Plots differ a little in tone: other seed, other soil, another day of sowing. By plot, 0 to 255. */
+export const toneOf = (plot: number): number => Math.round(chance(plot, 0, 71) * 255);
+
+/** The third byte of a field: the growth of its crop, uneven from plot to plot, or what is gone of its stubble. */
+export function lookOf(map: MapState, i: number, tone: number): number {
+  const stage = map.cropStage[i];
+  if (stage === CropStage.Stubble) return spentOf(map, i);
+  if (stage !== CropStage.Growing) return 0;
+  return Math.round(clamp(growthOf(map, i) + (tone / 127.5 - 1) * UNEVEN, 0, 255));
+}
+
 /**
  * Whether an earth bank runs between a field tile and its neighbour to the east (or south): round every field and
  * between plots, whatever stands on them. Both tiles get the same answer.
  */
 export function bankBetween(
-  states: Uint8Array,
+  fields: Uint8Array,
   plots: Uint16Array,
   w: number,
   i: number,
   south: boolean,
 ): boolean {
   const j = south ? i + w : i + 1;
-  const a = states[i] as number;
-  const b = states[j] as number;
+  const a = fields[i] as number;
+  const b = fields[j] as number;
   if (!a && !b) return false;
   return !a || !b || plots[i] !== plots[j];
 }
@@ -74,6 +85,24 @@ export const North = 1;
 export const East = 2;
 export const South = 4;
 export const West = 8;
+
+/** The sides of a field tile along which an earth bank runs. `fields` is 0 where there is no field. */
+export function banksOf(
+  fields: Uint8Array,
+  plots: Uint16Array,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+): number {
+  const i = y * w + x;
+  let sides = 0;
+  if (y === 0 || bankBetween(fields, plots, w, i - w, true)) sides |= North;
+  if (x === w - 1 || bankBetween(fields, plots, w, i, false)) sides |= East;
+  if (y === h - 1 || bankBetween(fields, plots, w, i, true)) sides |= South;
+  if (x === 0 || bankBetween(fields, plots, w, i - 1, false)) sides |= West;
+  return sides;
+}
 
 /** Which sides of tile i have the same plan, or the finished work the plan will extend, beyond them. */
 function planJoins(map: MapState, i: number, kind: number): number {
@@ -114,7 +143,7 @@ export class Cells {
   /** Whether the moisture changed anywhere at the last `pack`. */
   soilChanged = false;
   private readonly states: Uint8Array;
-  /** Plots differ a little in tone: other seed, other soil, another day of sowing. By plot, 0 to 255. */
+  /** `toneOf` for every plot. */
   private readonly tones: Uint8Array;
 
   constructor(
@@ -125,12 +154,13 @@ export class Cells {
     this.tiles = new Uint8Array(w * h * 4);
     this.soil = new Uint8Array(w * h * 4);
     this.states = new Uint8Array(w * h);
-    this.tones = Uint8Array.from({ length: plots.count }, (_, n) => Math.round(chance(n, 0, 71) * 255));
+    this.tones = Uint8Array.from({ length: plots.count }, (_, n) => toneOf(n));
   }
 
   /** Packs the map as it is on a day of the year. `inView`: only changes in these tiles are named in `struck`. Allocates nothing. */
   pack(map: MapState, inView: Readonly<Block>, doy: number): void {
     const { w, h, states, tiles, soil, struck } = this;
+    const { of } = this.plots;
     const n = w * h;
     struck.clear();
     this.changed = this.soilChanged = false;
@@ -141,8 +171,9 @@ export class Cells {
         const breached = map.feature[i] === Feature.Dike && map.dikeHp[i] === 0 ? BREACHED : 0;
         const kind = (map.terrain[i] as number) | ((map.feature[i] as number) << 3) | breached;
         const state = states[i] as number;
-        const field = state ? state | (this.banks(x, y, i) << 4) : 0;
-        const growth = state ? this.look(map, i) : 0;
+        const own = state ? (this.tones[of[i] as number] as number) : 0;
+        const field = state ? state | (banksOf(states, of, w, h, x, y) << 4) : 0;
+        const growth = state ? lookOf(map, i, own) : 0;
         const plan = map.plan[i] as number;
         const planned = plan ? (plan === Feature.Canal ? 2 : 1) | (planJoins(map, i, plan) << 2) : 0;
         const o = i * 4;
@@ -160,38 +191,16 @@ export class Cells {
         }
         const wet = Math.round((map.wet[i] as number) * 2.55);
         const cover = state || map.feature[i] === Feature.Trees ? 255 : 0;
-        const tone = state ? (this.tones[this.plots.of[i] as number] as number) : 0;
         const lasts = stays[i] as number;
         const left = lasts > 0 ? Math.round(waterLeft(lasts, doy) * 255) : 0;
-        if (soil[o] !== wet || soil[o + 1] !== cover || soil[o + 2] !== tone || soil[o + 3] !== left) {
+        if (soil[o] !== wet || soil[o + 1] !== cover || soil[o + 2] !== own || soil[o + 3] !== left) {
           soil[o] = wet;
           soil[o + 1] = cover;
-          soil[o + 2] = tone;
+          soil[o + 2] = own;
           soil[o + 3] = left;
           this.soilChanged = true;
         }
       }
     }
-  }
-
-  /** The third byte of a field: the growth of its crop, uneven from plot to plot, or what is gone of its stubble. */
-  private look(map: MapState, i: number): number {
-    const stage = map.cropStage[i];
-    if (stage === CropStage.Stubble) return spentOf(map, i);
-    if (stage !== CropStage.Growing) return 0;
-    const tone = this.tones[this.plots.of[i] as number] as number;
-    return Math.round(clamp(growthOf(map, i) + (tone / 127.5 - 1) * UNEVEN, 0, 255));
-  }
-
-  /** The sides of a field tile along which an earth bank runs. */
-  private banks(x: number, y: number, i: number): number {
-    const { w, h, states } = this;
-    const { of } = this.plots;
-    let sides = 0;
-    if (y === 0 || bankBetween(states, of, w, i - w, true)) sides |= North;
-    if (x === w - 1 || bankBetween(states, of, w, i, false)) sides |= East;
-    if (y === h - 1 || bankBetween(states, of, w, i, true)) sides |= South;
-    if (x === 0 || bankBetween(states, of, w, i - 1, false)) sides |= West;
-    return sides;
   }
 }

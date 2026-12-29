@@ -331,7 +331,7 @@ layout(location = 0) in vec4 aPlace;    // shares of uReach; how far the wind mo
 layout(location = 1) in vec4 aNormal;   // and the shade in the folds
 layout(location = 2) in uvec4 aBones;   // first, second, weight of the first, part
 layout(location = 3) in vec4 iAt;       // place of the feet, size
-layout(location = 4) in vec4 iTurn;     // heading, pitch, roll; whether it is in the water
+layout(location = 4) in vec4 iTurn;     // heading, pitch, roll; 1 in the water, below 0 the height up to which corn hides it
 layout(location = 5) in vec4 iNow;      // two rows of the poses, the way between them; how much of the act before is left
 layout(location = 6) in vec4 iWas;      // the same for the act before; its own number from 0 to 1
 layout(location = 7) in uvec4 iColours; // four colours; with them pied, length, how near the ground, whether mirrored
@@ -420,9 +420,10 @@ void main() {
   vec3 at;
   vec3 normal;
   place(at, normal);
-  // Below the water there is nothing to throw a shadow: it falls on the surface.
-  float z = max(at.z, 0.);
-  vOver = at.xy + z * vec2(${f(SHADOW_RIGHT)}, ${f(-SHADOW_UP)});
+  // Below the water there is nothing to throw a shadow: it falls on the surface. In a field it falls on the corn.
+  float corn = max(-iTurn.w, 0.);
+  float z = max(at.z - corn, 0.);
+  vOver = at.xy + z * vec2(${f(SHADOW_RIGHT)}, ${f(-SHADOW_UP)}) - vec2(0., corn * ${f(LIFT)});
   gl_Position = onScreen(vOver * uView.z - uView.xy, 0.);
 }`;
 
@@ -445,7 +446,7 @@ out vec3 vRest;
 out vec3 vColour;
 out vec3 vMore;              // shade in the folds, height above the water, how much is under the sun
 flat out vec3 vSecond;
-flat out vec4 vCoat;         // pied threshold, its number, size of the patches, whether it is in the water
+flat out vec4 vCoat;         // pied threshold, its number, size of the patches, whether it is in the water or in the corn
 out vec3 vPart;              // whether it is the coat; how much it is a belly; whether it is mirrored
 out vec2 vOver;              // the place on the map
 
@@ -572,6 +573,15 @@ void main() {
     alpha *= .72 * exp(high / .028);
     if (alpha < .02) discard;
     seen = mix(WATER, seen, exp(high / .02));
+  }
+  if (vCoat.w < 0.) {
+    // The stalks before it hide its legs, no two of one height, and between them it is dim.
+    float stalk = texture(uCloud, vec2(vOver.x * 2.9, vOver.y * .35)).r - .5;
+    float ear = texture(uCloud, vec2(vOver.x * 7.1, vOver.y * .61) + .37).a;
+    float edge = -vCoat.w * (.9 + stalk * 1.6 + .8 * smoothstep(.62, .78, ear));
+    alpha *= smoothstep(edge - .014, edge + .004, high);
+    if (alpha < .02) discard;
+    seen *= mix(.62, 1., smoothstep(edge, edge + .05, high));
   }
   colour = vec4(toSeen(seen) * alpha, alpha);
 }`.replace('LIFT_', f(LIFT));

@@ -169,6 +169,7 @@ const figure = (more: Partial<Figure> = {}): Figure => ({
   seed: 1,
   mirrored: false,
   sunk: 0,
+  corn: 0,
   who: 1,
   ...more,
 });
@@ -317,6 +318,18 @@ describe('figures packed for the chip', () => {
     p.fill([figure({ sunk: 0.125 }), figure({ z: 0.5 })], 2, 64);
     expect([p.floats[2], p.floats[7]]).toEqual([-0.125, 1]);
     expect([p.floats[ROW + 2], p.floats[ROW + 7]]).toEqual([0.5, 0]);
+  });
+
+  it('stand in the corn with their feet on the ground, and what they bear is hidden by it as they are', () => {
+    const p = packing();
+    p.fill([figure({ corn: 0.125, load: BASKET }), figure({ corn: 0.125, z: 0.5 })], 2, 64);
+    const rows = [0, 1, 2].map((k) => [p.floats[k * ROW + 2], p.floats[k * ROW + 7]]);
+    expect(rows.sort((a, b) => a[0] - b[0])).toEqual([
+      [0, -0.125],
+      [0, -0.125],
+      // A bird that has flown up out of it is seen whole.
+      [0.5, 0],
+    ]);
   });
 
   it('carry their colours with red in the lowest byte, and beside the first how pied they are', () => {

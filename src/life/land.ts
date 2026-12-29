@@ -6,7 +6,9 @@
 import { dayOfYear } from '../core/calendar';
 import { K, QC } from '../core/constants';
 import { floodSills, riverLevel } from '../core/flood';
+import { plotsOf } from '../core/plots';
 import { Crop, CropStage, Feature, type GameState, type MapState, Terrain } from '../core/types';
+import { Corn } from '../render/land/corn';
 import { crosses, onDam } from '../render/land/crossing';
 import { WaterEdge } from '../render/land/edge';
 import { layYards, toYard } from '../render/land/lines';
@@ -139,6 +141,7 @@ export class Land {
   private readonly keepsOf = new Float32Array(256);
   /** Where the painted water ends, and the level that the picture shows at this moment: it follows that of the day. */
   private edge: WaterEdge | null = null;
+  private corn: Corn | null = null;
   private shown = 0;
   /** By how much it rises within the next few seconds, in cubits. */
   private rises = 0;
@@ -176,7 +179,7 @@ export class Land {
     const changed = moves || seen.water !== map.waterRev || seen.crop !== map.cropRev || days >= 12;
     if (this.done < 0 || atOnce) {
       if (!atOnce && !(changed && this.since >= LOOK_EVERY)) return false;
-      if (other) this.allot(map);
+      if (other) this.allot(map, s.missionId);
       if (built) {
         spread(this.quiet, map, (i) => map.bld[i] !== 0);
         layYards(map, s.buildings, this.yards);
@@ -214,7 +217,7 @@ export class Land {
     this.shut = null;
   }
 
-  private allot(map: MapState): void {
+  private allot(map: MapState, missionId: string): void {
     const n = map.w * map.h;
     this.map = map;
     this.w = map.w;
@@ -225,6 +228,7 @@ export class Land {
     this.shore = new Uint8Array(n);
     this.yards = new Uint8Array(n);
     this.edge = new WaterEdge(map);
+    this.corn = new Corn(map, plotsOf(map, missionId));
     this.stays = staysWet(map);
     this.findRiver(map);
   }
@@ -336,6 +340,11 @@ export class Land {
     const here = this.tile(x, y);
     if (this.rises === 0 || !this.edge || here < 0 || this.ground[here] === G.Dike) return now;
     return Math.max(now, this.edge.depth(x, y, this.shown + this.rises));
+  }
+
+  /** How high the grain, flax or stubble stands round a point, and before it as one looks, in tiles; 0 beside the fields. */
+  cornAt(x: number, y: number): number {
+    return this.corn?.hides(x, y) ?? 0;
   }
 
   /** What stands there of the river, its flood and the canals. */

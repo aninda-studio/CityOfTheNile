@@ -356,6 +356,7 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
   // To the very end: what still seemed to stand a hair deep in water would go as slowly as one who wades.
   const deep = sinking(me, depth);
   me.sunk = Math.abs(deep - me.sunk) < 0.001 ? deep : me.sunk + (deep - me.sunk) * k;
+  me.corn = Math.abs(me.amid - me.corn) < 0.001 ? me.amid : me.corn + (me.amid - me.corn) * k;
   const lean = kind.leans > 0 ? Math.atan((me.speed * me.turning) / EARTH) * kind.leans : 0;
   me.roll += (lean - me.roll) * k;
 }
@@ -367,13 +368,29 @@ export const waterRound = (me: Being, land: Land): number =>
 /** Whether water so deep is deeper than it can stand in. */
 export const floats = (me: Being, depth: number): boolean => me.kind.set !== 'boats' && depth > me.kind.wades;
 
+const tallness = (me: Being): number => (me.body?.box[2] ?? me.kind.length * 0.6) * me.scale;
+
+/**
+ * Whoever goes through the corn parts it, and one looks down between the stalks: so much of their height hides the
+ * legs. But never more than so much of its own height, or children, dogs and birds would drown in it.
+ */
+const PARTED = 0.4;
+const SHOWS = 0.45;
+
+/** Up to which height the crop hides somebody who has come to where it stands. */
+export function hiddenBy(me: Being, land: Land): number {
+  if (me.door || me.z > 0 || me.bearer || me.kind.set === 'boats') return 0;
+  const tall = land.cornAt(me.x, me.y);
+  return tall > 0 ? Math.min(tall * PARTED, tallness(me) * SHOWS) : 0;
+}
+
 /** How far water so deep comes up on it: the depth it stands in, or as much of it as lies under water when it swims. */
 export function sinking(me: Being, depth: number): number {
   if (me.door) return 0;
   const { wades, draws, folds } = me.kind;
   const under = me.actName === 'under';
   if (!under && depth <= wades) return depth;
-  const height = (me.body?.box[2] ?? me.kind.length * 0.6) * me.scale;
+  const height = tallness(me);
   // Gone under the water, down into its hole, or into a crack high up in the wall.
   if (under) return height * Math.max(1.1, draws + 0.25);
   return Math.min(me.actName === 'float' ? depth + folds : depth, height * draws);

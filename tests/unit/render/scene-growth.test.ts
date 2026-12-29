@@ -332,7 +332,7 @@ describe('a clump of reeds', () => {
     }
   });
 
-  it('is not drowned as a lily, which rises with the water, nor on the bank of a ditch', () => {
+  it('is not drowned as a lily, which rises with the water, nor where it stands in no swamp', () => {
     const t = arrived();
     expect(seen(t, 'plant-lotus', 255, 100, 12)).toBe('plant-lotus');
     expect(seen(t, 'plant-reed', undefined, 100, 12)).toBe('plant-reed');
@@ -350,7 +350,7 @@ describe('a clump of reeds', () => {
     t.arrive('plant-reed-front');
     expect(seen(t, 'plant-reed', 1, 41, 10)).toBe(straw(2, 6));
     expect(seen(t, 'plant-reed', 1, 90, 10)).toBe('wet plant-reed.webp?v=1 in 6');
-    // Papyrus and lilies stand only where the water stays, and the reeds of a ditch are watered.
+    // Papyrus and lilies stand only where the water stays.
     for (const [name, stays] of [
       ['plant-papyrus', 255],
       ['plant-lotus', 255],

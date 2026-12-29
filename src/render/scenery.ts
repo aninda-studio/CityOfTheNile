@@ -279,10 +279,8 @@ const PLANTS: Readonly<Record<Bed, readonly (readonly [name: string, share: numb
     ['plant-grass', 0.13],
     ['plant-scrub', 0.02],
   ],
-  ditch: [
-    ['plant-grass', 0.17],
-    ['plant-reed', 0.07],
-  ],
+  // Halfa grass. Reeds stand in beds at the edge of still water (reedbeds.ts): one clump by itself on a dry bank is none.
+  ditch: [['plant-grass', 0.2]],
   fallow: [
     ['plant-grass', 0.07],
     ['plant-scrub', 0.012],

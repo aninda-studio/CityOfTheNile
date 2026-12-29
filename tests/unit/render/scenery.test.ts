@@ -285,15 +285,15 @@ describe('standing plants', () => {
     }
   });
 
-  it('lets reeds grow along a canal too', () => {
+  it('lets grass grow along a canal, and no clump of reeds by itself: they stand in beds in still water', () => {
     const dug = valley();
     for (let y = 2; y < 58; y++) dug.feature[at(dug, 18, y)] = Feature.Canal;
-    const reeds = plantsOf(dug, 5).filter((g) => g.name === 'plant-reed' && g.stays === undefined);
-    expect(reeds.length).toBeGreaterThan(0);
-    for (const g of reeds) {
-      expect(Math.abs(g.x - 18)).toBe(1);
-      expect(terrainOf(g)).toBe(Terrain.Soil);
-    }
+    const beside = (m: MapState): Scenery[] => plantsOf(m, 5).filter((g) => Math.abs(g.x - 18) === 1);
+    expect(new Set(beside(dug).map((g) => g.name))).toEqual(new Set(['plant-grass']));
+    expect(beside(dug).length).toBeGreaterThan(beside(valley()).length);
+    // Every clump of reeds on the whole map belongs to a swamp.
+    for (const m of [dug, ...(['m1', 'm5', 'm8'] as const).map((name) => openTown(name).state.map)])
+      for (const g of plantsOf(m, 5)) if (g.name === 'plant-reed') expect(g.stays).toBeGreaterThan(0);
   });
 
   it('thins out the desert from the first ages to the last', () => {

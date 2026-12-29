@@ -43,7 +43,7 @@ const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, a
 /** What is the same in everything that only lies there. */
 const AT_REST = {
   ...{ load: null, tool: null, z: 0, pitch: 0, roll: 0 },
-  ...{ phase: 0, fromPhase: 0, mix: 0, pied: 0, mirrored: false, sunk: 0, who: 0 },
+  ...{ phase: 0, fromPhase: 0, mix: 0, pied: 0, mirrored: false, sunk: 0, corn: 0, who: 0 },
 } as const satisfies Partial<Figure>;
 
 export interface LifeParts {
@@ -195,6 +195,7 @@ export class TownLife implements Life {
     f.seed = me.seed;
     f.mirrored = me.mirrored;
     f.sunk = me.sunk;
+    f.corn = me.corn;
     f.who = me.who;
   }
 
@@ -286,6 +287,7 @@ function newFigure(): Figure {
     seed: 0,
     mirrored: false,
     sunk: 0,
+    corn: 0,
     who: 0,
   };
 }

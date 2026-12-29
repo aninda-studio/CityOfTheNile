@@ -69,6 +69,7 @@ function figureOf(what: BodyRef, act: ActRef, coat: number): Figure {
     seed: coat,
     mirrored: false,
     sunk: 0,
+    corn: 0,
     who: 1,
   };
 }

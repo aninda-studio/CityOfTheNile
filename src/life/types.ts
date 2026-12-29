@@ -94,6 +94,8 @@ export interface Figure {
   mirrored: boolean;
   /** How deep it stands or lies in water, in tiles: what is below the surface is dimly seen, or not at all. */
   sunk: number;
+  /** Up to which height the grain, flax or stubble it stands in hides it, in tiles; 0 beside the fields. */
+  corn: number;
   /** For a tap and for the card. 0 when it is nobody in particular. */
   who: number;
 }

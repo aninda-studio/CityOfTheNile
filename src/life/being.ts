@@ -53,6 +53,9 @@ export class Being {
   sunk = 0;
   /** The water bears it: it is deeper than its legs can stand in. */
   afloat = false;
+  /** Up to which height the crop round it hides it, and up to which it will when it has gone on into it or out of it. */
+  corn = 0;
+  amid = 0;
 
   readonly dice: Dice;
   readonly temper: Temper;

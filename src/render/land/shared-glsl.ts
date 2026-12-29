@@ -7,6 +7,9 @@ import { CUBIT, SUN_RISE, SUN_X, SUN_Y } from './form';
 /** A thing one tile high rises this many tiles on the screen (docs/design/notes/pictures.md, decision 2). */
 export const LIFT = 0.78;
 
+/** How tall a crop stands on the fields, in tiles: grain to a man's shoulder, flax to the waist, stubble to the thigh. */
+export const CROP_TALL = { grain: 0.27, flax: 0.19, stubble: 0.14 } as const;
+
 const f = (v: number): string => v.toFixed(4);
 
 /** Cosine and sine of the sun's height. */

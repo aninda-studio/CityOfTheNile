@@ -11,7 +11,7 @@ import { DAM } from './crossing';
 import { groundConstants, SPAN } from './grounds';
 import { STAIR, STAIRS } from './landings';
 import { LINE_REACH } from './lines';
-import { BLOCK_VERTEX, COMMON } from './shared-glsl';
+import { BLOCK_VERTEX, COMMON, CROP_TALL } from './shared-glsl';
 import { BEDS, FILLED, LANES, SWAMP_REACH } from './swamp';
 
 export const LAND_VERTEX = BLOCK_VERTEX;
@@ -203,11 +203,12 @@ Plot plotAt(vec2 g, vec2 stray) {
   return f;
 }
 
-// How tall what stands on a plot is, in tiles: grain to a man's shoulder, flax to the waist, stubble to the thigh.
+// How tall what stands on a plot is, in tiles. corn.ts asks the same without the chip: change both together.
 float cropTall(Plot f) {
-  if (f.state == ${Field.Ripe}) return f.flax ? .19 : .27;
-  if (f.state == ${Field.Growing}) return (f.flax ? .19 : .27) * smoothstep(.10, .72, f.grown);
-  return f.state == ${Field.Stubble} && !f.flax ? .14 * (1. - smoothstep(.15, .7, f.grown)) : 0.;
+  float full = f.flax ? ${CROP_TALL.flax.toFixed(2)} : ${CROP_TALL.grain.toFixed(2)};
+  if (f.state == ${Field.Ripe}) return full;
+  if (f.state == ${Field.Growing}) return full * smoothstep(.10, .72, f.grown);
+  return f.state == ${Field.Stubble} && !f.flax ? ${CROP_TALL.stubble.toFixed(2)} * (1. - smoothstep(.15, .7, f.grown)) : 0.;
 }
 
 // How tall the crop is at g: the banks between the plots are bare.
@@ -403,9 +404,9 @@ void main() {
   vec2 wander = clamp((mid.ar - .5) * 1.5 + (small.ra - .5) * .9, -.95, .95);
   Plot plot = plotAt(plotted, wander);
   Plot front = plotAt(plotted + vec2(0., .20), wander);
-  // The tops of tall crops lean up the screen over the bank or the path behind them.
+  // The tops of tall crops lean up the screen over the bank or the path behind them, which is broad beside hoed patches.
   float reach = cropTall(front) * LIFT;
-  bool leaning = reach > .02 && (front.state != plot.state || plot.bank < .09);
+  bool leaning = reach > .02 && (front.state != plot.state || plot.bank < mix(.09, .27, uHoed));
   if (plot.state != 0 || leaning) {
     float broad = clamp(.5 + (small.r - .5) * 1.3 + (mid.a - .5) * 1.5, 0., 1.);
     float half_ = mix(.014 + .046 * broad, .06 + .17 * broad, uHoed);

@@ -52,6 +52,7 @@ import {
   gait,
   givesWay,
   goesTowards,
+  hiddenBy,
   LYING,
   onTheSpot,
   onWater,
@@ -816,6 +817,7 @@ export class Town implements Ground {
 
   private comeIntoSight(me: Being): void {
     this.inTheWater(me);
+    me.corn = me.amid = me.air ? 0 : hiddenBy(me, this.land);
     me.aside = 0;
     me.sidles = 0;
     me.mix = 0;
@@ -883,8 +885,11 @@ export class Town implements Ground {
         // Her wake lies on the water, which goes with the stream: it tells of her way through it alone.
         this.traces.leave(me, me.through * dt, this);
       } else if (!me.air && step.do !== 'leap') {
-        // Room is made slowly, so it is enough to see to it at every fourth look.
-        if ((me.who + this.look) % 4 === 0) stepApart(me, dt * 4, this);
+        // Room is made slowly, and nobody is out of the corn at one stride: every fourth look is enough for both.
+        if ((me.who + this.look) % 4 === 0) {
+          stepApart(me, dt * 4, this);
+          me.amid = hiddenBy(me, this.land);
+        }
         sidle(me, dt, this);
         settle(me, dt, this, this.windMean);
         if (!me.bearer) this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
