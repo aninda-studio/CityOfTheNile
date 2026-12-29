@@ -23,7 +23,7 @@ interface Shape {
 
 /** So much of a bow lies on the bank, in tiles. */
 const DRAWN_UP = 0.08;
-/** The channel that is left free for others, in tiles: a small boat gets through nearly everywhere, a ship when the river is up. */
+/** The channel that is left free for others, in tiles: enough for the broadest ship. */
 const LEAVES = 1;
 /** The least angle between a boat and the stream; and that at which she lies where there is room: a small boat, a ship. */
 const ALONG = 0.14;
@@ -33,7 +33,7 @@ const LARGE = 0.38;
 const SHIP = 2;
 /** Water that she needs beside her on the side of the bank, in tiles, and how far she is moved out for it at most. */
 const AFLOAT = 0.02;
-const OUT = 0.6;
+const OUT = 1.6;
 /** Where along her, as a share of her length from the middle to the bow, it is looked whether she lies in the water. */
 const LOOKED_AT = [-0.45, -0.25, 0, 0.2];
 
@@ -48,24 +48,24 @@ export function berthAt(land: Land, fair: Fairway, boat: Shape, bow: Point): Ber
   const aside = (bow.x - middle) / wide;
   const atWest = aside < 0;
   const free = (atWest ? east - aside : west + aside) - LEAVES;
-  let angle = boat.length > SHIP ? LARGE : SMALL;
-  while (angle > ALONG && reachesOut(boat, angle) > free) angle -= 0.04;
-  const heading = down + Math.PI + (atWest ? angle : -angle);
-  const [c, s] = [Math.cos(heading), Math.sin(heading)];
-  const back = boat.length / 2 - DRAWN_UP;
-  let [x, y] = [bow.x - c * back, bow.y - s * back];
-  // The bank is no straight line: where it comes out beside her she lies a little farther off.
-  const [ox, oy] = atWest ? [-s, c] : [s, -c];
-  const [px, py] = [ox * boat.breadth * 0.38, oy * boat.breadth * 0.38];
-  for (let out = 0; out < OUT; out += 0.05) {
-    const wet = LOOKED_AT.every(
-      (at) => land.depthAt(x + c * boat.length * at + px, y + s * boat.length * at + py) > AFLOAT,
-    );
-    if (wet) break;
-    x -= ox * 0.05;
-    y -= oy * 0.05;
+  const { length, breadth } = boat;
+  for (let angle = length > SHIP ? LARGE : SMALL; ; angle = Math.max(ALONG, angle - 0.06)) {
+    const heading = down + Math.PI + (atWest ? angle : -angle);
+    const [c, s] = [Math.cos(heading), Math.sin(heading)];
+    const back = length / 2 - DRAWN_UP;
+    let [x, y] = [bow.x - c * back, bow.y - s * back];
+    // The bank is no straight line: where it comes out beside her, or before a bay in it, she lies farther off.
+    const [ox, oy] = atWest ? [-s, c] : [s, -c];
+    const wet = (at: number): boolean =>
+      land.depthAt(x + c * length * at + ox * breadth * 0.38, y + s * length * at + oy * breadth * 0.38) >
+      AFLOAT;
+    let out = 0;
+    for (; out < OUT && !LOOKED_AT.every(wet); out += 0.05) {
+      x -= ox * 0.05;
+      y -= oy * 0.05;
+    }
+    if (angle <= ALONG || out + reachesOut(boat, angle) <= free) return { x, y, heading };
   }
-  return { x, y, heading };
 }
 
 /** Water under a hull that floats free, in tiles; how far off her berth she does so; how far a crew turns her there. */

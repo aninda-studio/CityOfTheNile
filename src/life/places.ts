@@ -524,6 +524,19 @@ export class Places {
     };
   }
 
+  /**
+   * Whether people come down to the water on a stretch of the west bank (-1) or the east bank (1), between two rows,
+   * or boats land there or within `apart` tiles of it.
+   */
+  landsBetween(side: -1 | 1, from: number, to: number, apart: number): boolean {
+    return this.landings.some(({ way, common, over }) => {
+      const foot = way[way.length - 1];
+      if (foot.x > way[0].x !== side < 0) return false;
+      const room = common && !over ? 0 : apart;
+      return foot.y > from - room && foot.y < to + room;
+    });
+  }
+
   /** A way down as far as it is dry, up to where one squats who dips a jar into the water. */
   private dryPart(way: readonly WayPoint[], right: number, beside: number): Point[] {
     return shortened(this.toTheBrink(way, right, beside), BEFORE_THE_BRINK);

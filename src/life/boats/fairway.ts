@@ -3,36 +3,43 @@
 // Where the river bears a boat. Its bed is no trough: on the inner side of every bend sand shelves out under the
 // water, and at low water in spring a hull has only half of the river's breadth to swim in. For every half row of the
 // map this keeps the middle of that channel and how far it reaches to both sides, once for the lowest water and once
-// for full banks; between the two it moves with the river. The bed is the painted one (src/render/land/river.ts), so
-// nobody sails over a sand bank.
+// for full banks; between the two it moves with the river. The bed and the banks are the painted ones
+// (src/render/land/river.ts and edge.ts), so nobody sails over a sand bank.
 import { K } from '../../core/constants';
 import type { MapState } from '../../core/types';
-import { CUBIT, FORM_SCALE, theForm } from '../../render/land/form';
+import { WaterEdge } from '../../render/land/edge';
+import { FORM_SCALE, theForm } from '../../render/land/form';
 
-/** Water that bears the largest boat, in tiles: half a metre. */
-export const BEARS = 0.1;
 /** The two heights of the river, in cubits, for which the channel is kept: the least, and full banks. */
 const LOW = K.lowWater;
 const FULL = 6.5;
-/** The painted edge wavers about the line of the bank by so much, in tiles: that much is left free. */
-const WAVERS = 0.1;
 /**
- * Tiles from the line of the bank out into the river at which the bed lies `BEARS` under water so high: worked out from
- * the formula of edge.ts, for the bed of the river and for the slope of a bank of ordinary height.
+ * Tiles from the line of the bank out into the river at which the bed lies a foot under water so high, by the formula
+ * of edge.ts. That is enough for the side of a hull, for she is round below; under the middle of her the water is then
+ * half a metre deep, and bears the largest boat.
  */
-const OUT_AT_LOW = 0.32 + (BEARS / CUBIT - (LOW - 2.5)) / 1.5 + WAVERS;
-const OUT_AT_FULL = 0.2 + WAVERS;
+const OUT_AT_LOW = 0.33;
+const OUT_AT_FULL = 0.2;
+/** The painted edge wavers about the line of the bank by less than that, in tiles. */
+const WAVERS = 0.4;
 /** Two rows for each tile. */
 const ROWS = 2;
-/** The middle is that of so many tiles up and down the river; and beside a hull it is as narrow as anywhere so near. */
+/** The middle is that of so many tiles up and down the river, and the sides are those of so many. */
 const BENDS = 2;
-const HULL = 0.75;
-const SOFT = 1;
+const SOFT = 0.5;
+/**
+ * A hull is straight and the river is not: in a bend her bow and her stern come near the outer bank. She reaches so many
+ * tiles to either side of the middle of her length, and beyond so many of them she grows narrower, by so much a tile.
+ */
+const HULL = 1.4;
+const BLUNT = 0.6;
+const TAPERS = 0.48;
 /** The stream: in the middle of the river at the lowest water, and when it stands `BRIM` cubits high; tiles a second. */
 const SLOW = 0.14;
 const FAST = 0.3;
 const BRIM = 16;
-/** Beside its banks a river runs more slowly: so many tiles from the edge it has its full pace. */
+/** Over the shallows beside the channel the water creeps; so many tiles farther out it has its full pace. */
+const SHALLOWS = 0.2;
 const FREE = 1.3;
 
 /** The channel at one height of the river, for every half row. */
@@ -55,7 +62,12 @@ export interface Reach {
   wide: number;
 }
 
+/** Where the channel is narrower than that, in tiles, there is no river, but a map without one or a ford. */
+const NONE = 0.5;
+
 export class Fairway {
+  /** Whether a boat gets from one end of the map to the other. */
+  readonly through: boolean;
   private readonly low: Course;
   private readonly full: Course;
   private readonly rows: number;
@@ -64,6 +76,8 @@ export class Fairway {
     this.rows = map.h * ROWS + 1;
     this.low = courseAt(map, OUT_AT_LOW);
     this.full = courseAt(map, OUT_AT_FULL);
+    const { west, east } = this.low;
+    this.through = west.every((w, k) => w + (east[k] as number) > NONE);
   }
 
   /** The channel at a row, with the river `level` cubits high. Beyond the map it runs straight on. */
@@ -98,7 +112,7 @@ export class Fairway {
     const { middle, west, east, wide } = this.at(y, level, HERE);
     const pace = SLOW + (FAST - SLOW) * clamp((level - LOW) / (BRIM - LOW), 0);
     const off = Math.min((x - middle) / wide + west, east - (x - middle) / wide);
-    return pace * Math.cbrt(clamp((off + 0.1) / FREE, 0.05));
+    return pace * Math.cbrt(clamp((off - SHALLOWS) / FREE, 0.05));
   }
 
   private of(low: Float32Array, full: Float32Array, y: number, high: number): number {
@@ -124,15 +138,21 @@ interface Stretch {
   from: number;
 }
 
-/** The channel for every half row: its bends made smooth, and never broader than it is beside the length of a hull. */
+/** The channel for every half row: its bends made smooth, and never broader than it is for the whole length of a hull. */
 function courseAt(map: MapState, out: number): Course {
   const { shore } = theForm(map);
+  const edge = new WaterEdge(map);
   const [w, h] = [map.w * FORM_SCALE, map.h * FORM_SCALE];
   const n = map.h * ROWS + 1;
   const rows: Stretch[][] = [];
+  const line = new Float32Array(w);
   for (let k = 0; k < n; k++) {
     const y = Math.min(h - 1, Math.round((k / ROWS) * FORM_SCALE));
-    rows.push(stretchesOf(shore, y * w, w, out));
+    for (let i = 0; i < w; i++) {
+      const far = shore[y * w + i] as number;
+      line[i] = Math.abs(far - out) < WAVERS ? edge.out((i + 0.5) / FORM_SCALE, (y + 0.5) / FORM_SCALE) : far;
+    }
+    rows.push(stretchesOf(line, out));
   }
   // Round a bar in the middle of the river the channel keeps to one side of it: to that on which more of it is broad.
   for (let k = 1; k < n; k++) {
@@ -165,33 +185,44 @@ function courseAt(map: MapState, out: number): Course {
     west.map((v, k) => (v + (east[k] as number)) / 2),
     BENDS * ROWS,
   );
-  const across = middle.map((_, k) => {
-    const [a, b] = [Math.max(0, k - 1), Math.min(n - 1, k + 1)];
-    return 1 / Math.hypot(1, (((middle[b] as number) - (middle[a] as number)) * ROWS) / (b - a));
-  });
-  const free = (side: Float32Array): Float32Array => mean(least(side, HULL * ROWS), SOFT * ROWS);
-  return {
-    middle,
-    west: free(west.map((v, k) => ((middle[k] as number) - v) * (across[k] as number))),
-    east: free(east.map((v, k) => (v - (middle[k] as number)) * (across[k] as number))),
-  };
+  /** Tiles across the stream from the middle to one side of the channel, for a hull that points along it: -1 west, 1 east. */
+  const free = (side: Float32Array, to: -1 | 1): Float32Array =>
+    mean(
+      side.map((_, k) => {
+        const [a, b] = [Math.max(0, k - 1), Math.min(n - 1, k + 1)];
+        const slope = (((middle[b] as number) - (middle[a] as number)) * ROWS) / (b - a);
+        const long = Math.hypot(1, slope);
+        let least = Number.POSITIVE_INFINITY;
+        for (let d = -Math.ceil(HULL * ROWS); d <= HULL * ROWS; d++) {
+          const tiles = d / ROWS;
+          const along = Math.abs(tiles) * long;
+          if (k + d < 0 || k + d >= n || along > HULL) continue;
+          const far = (to * ((side[k + d] as number) - (middle[k] as number) - slope * tiles)) / long;
+          least = Math.min(least, far + TAPERS * Math.max(0, along - BLUNT));
+        }
+        return least;
+      }),
+      SOFT * ROWS,
+    );
+  return { middle, west: free(west, -1), east: free(east, 1) };
 }
 
 /** Where in a row of samples the river is at least so far out from its banks. */
-function stretchesOf(shore: Float32Array, row: number, w: number, out: number): Stretch[] {
+function stretchesOf(shore: Float32Array, out: number): Stretch[] {
   const list: Stretch[] = [];
+  const w = shore.length;
   const add = (west: number, east: number): void => {
     list.push({ west, east, total: east - west, from: -1 });
   };
   /** Where between two samples the line lies, in tiles; a sample stands in the middle of its cell. */
   const line = (i: number): number => {
-    const a = shore[row + i] as number;
-    const b = shore[row + i + 1] as number;
+    const a = shore[i] as number;
+    const b = shore[i + 1] as number;
     return (i + 0.5 + (out - a) / (b - a)) / FORM_SCALE;
   };
-  let west = shore[row] >= out ? 0 : -1;
+  let west = shore[0] >= out ? 0 : -1;
   for (let i = 0; i < w - 1; i++) {
-    const [a, b] = [shore[row + i] >= out, shore[row + i + 1] >= out];
+    const [a, b] = [shore[i] >= out, shore[i + 1] >= out];
     if (!a && b) west = line(i);
     else if (a && !b && west >= 0) {
       add(west, line(i));
@@ -200,15 +231,6 @@ function stretchesOf(shore: Float32Array, row: number, w: number, out: number): 
   }
   if (west >= 0) add(west, w / FORM_SCALE);
   return list;
-}
-
-/** The smallest of all values within so many rows. */
-function least(list: Float32Array, within: number): Float32Array {
-  return list.map((v, k) => {
-    let low = v;
-    for (let d = -Math.ceil(within); d <= within; d++) low = Math.min(low, list[k + d] ?? low);
-    return low;
-  });
 }
 
 /** The mean of all values within so many rows, those near counting for more. */

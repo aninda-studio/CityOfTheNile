@@ -69,6 +69,8 @@ export const GROUPS: Readonly<Record<string, readonly string[]>> = {
     'yardduck',
   ],
   perched: ['kite', 'falcon', 'vulture', 'griffon', 'crow', 'raven', 'owl'],
+  // The boats with a mast.
+  ships: ['ship-m3', 'ship', 'ship-m7', 'ship-m8'],
 };
 
 /** Under which names the words for a being may stand: its kind, its groups, and its whole set (`people`). */

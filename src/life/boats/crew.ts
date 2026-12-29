@@ -3,6 +3,7 @@
 // What the crews of all boats share: their places on board, the time in which they row or paddle, and the step from
 // the bank over the stem.
 import type { Being } from '../being';
+import { type Hull, hullOf } from '../kinds/boats';
 import type { Deck, Point } from '../steps';
 import type { Seat } from '../types';
 
@@ -15,6 +16,15 @@ const RAIL = 0.16;
 /** The places that a boat has for certain roles (art/blender/live/boats.py). */
 export const seatsOf = (boat: Being, ...roles: string[]): readonly Seat[] =>
   (boat.body?.seats ?? []).filter(({ role }) => roles.includes(role));
+
+/** The places of those who drive her with oars or with paddles, that nearest to the bow first. */
+export const driversOf = (boat: Being, by: Hull['by'] = hullOf(boat.kind).by): readonly Seat[] =>
+  [...seatsOf(boat, ...(by === 'row' ? ['row'] : ['paddle', 'paddle-left']))].sort(
+    (a, b) => b.ahead - a.ahead,
+  );
+
+/** Where somebody stands or sits for whom she has no place of his own. */
+export const AMIDSHIPS: Deck = { ahead: 0, side: 0, height: 0.06, turn: 0 };
 
 /** The point of a boat over which one comes on board of her when she lies with her bow on the bank. */
 export const stemOf = (boat: Being): Deck => ({ ahead: boat.length * STEM, side: 0, height: RAIL, turn: 0 });

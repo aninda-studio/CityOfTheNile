@@ -10,7 +10,7 @@ import type { Building } from '../../core/types';
 import { lies } from '../afloat';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
-import { smallBoat } from '../kinds/boats';
+import { hullOf, smallBoat } from '../kinds/boats';
 import type { LandingPlace } from '../places';
 import { scatter } from '../scatter';
 import {
@@ -29,7 +29,7 @@ import { line, placeOf } from '../telling';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
 import { type Berth, berthAt, moors, offBerth } from './berth';
-import { onTheBank, putAboard, seatsOf, stemOf, strokeOf } from './crew';
+import { AMIDSHIPS, driversOf, onTheBank, putAboard, seatsOf, stemOf, strokeOf } from './crew';
 import { against, reachOf, trafficOf, type Vessel } from './traffic';
 
 /**
@@ -53,7 +53,7 @@ const NEAR = { off: 0.15, turn: 0.3, there: 0.3 };
 /** Where the river is so narrow that no more than that is left between the two, poles bring her all the way. */
 const NARROW = 0.5;
 /** For so many seconds the river has to be free before she sets out: that is how long she takes. */
-const TAKES = 25;
+const TAKES = 38;
 /** Whoever holds her walks to another place when the water has moved her so far, in tiles. */
 const MOVED = 0.12;
 
@@ -306,12 +306,12 @@ class Ferry extends Company {
       if (this.phase === 'comes' && to && boat.y < to.off.y) this.phase = 'in';
       else {
         traffic.keepsOn(v, boat.pace, true, dt);
-        helm.act = helm.driven ? this.stroke(boat) : 'stand';
+        helm.act = v.strokes ? this.stroke(boat) : 'stand';
         return helm;
       }
     }
     v.bound = 0;
-    v.crosses = this.phase !== 'lies';
+    v.crosses = this.phase === 'off' || this.phase === 'over';
     v.needs = boat.breadth / 2;
     if (!to) return helm;
     if (this.phase === 'off' && from) {
@@ -352,7 +352,7 @@ class Ferry extends Company {
 
   /** What is seen of her while her crew drives her: paddles are no part of a boat, oars are. */
   private stroke(boat: Being): string {
-    return seatsOf(boat, 'row').length > 0 ? 'row' : 'stand';
+    return hullOf(boat.kind).by === 'row' ? 'row' : 'stand';
   }
 
   // ---------------------------------------------------------------- what each of them does
@@ -592,13 +592,7 @@ class Ferry extends Company {
 
 /** So many tiles beyond the edge of the map she has come from, or is gone. */
 const BEYOND = 3;
-const AMIDSHIPS: Deck = { ahead: 0, side: 0, height: 0.06, turn: 0 };
-
 const isCrew = (me: Being): boolean => me.role === 'steersman' || me.role === 'rower';
-
-/** The places of those who drive her, that nearest to the bow first. */
-const driversOf = (boat: Being) =>
-  [...seatsOf(boat, 'row', 'paddle', 'paddle-left')].sort((a, b) => b.ahead - a.ahead);
 
 /** Out of sight, beyond the edge of the map. */
 function hide(me: Being): void {

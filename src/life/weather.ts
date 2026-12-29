@@ -25,7 +25,7 @@ const WIND: Readonly<Record<Climate, readonly number[]>> = {
   south: [4.6, 4.6, 4.6, 4.2, 3.6, 3.4, 3.5, 3.7, 4, 4.2, 4.3, 4.6],
 };
 /** What counts as a fresh breeze, 1 in `Weather.wind`, m/s: the afternoon of an ordinary day is about 0.7. */
-const FRESH = 7;
+export const FRESH = 7;
 /** The map shows the light of the afternoon, when the wind is a quarter stronger than the day's mean. */
 const AFTERNOON = 1.25;
 
