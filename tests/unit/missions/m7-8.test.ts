@@ -865,16 +865,16 @@ describe('mission 8: homes of the fifth rank', () => {
     expect(M8_WASET.mastery).toContainEqual({ k: 'homes', level: 5, n: 4 });
   });
 
-  // `every`: whether the same game also meets the other two mastery goals, the obelisks in time and the
-  // city. On hard no starting day does. Which days succeed is in the notes (`missions.md`, 12.1): they
-  // change with every small change of the rules, so look for others there before you doubt the goal.
+  // The same game also meets the other two mastery goals, the obelisks in time and the city. Which days
+  // succeed is in the notes (`missions.md`, 12.1): they change with every small change of the rules, so
+  // look for others there before you doubt the goal.
   test.each([
-    ['gentle', 875, 10, true],
-    ['standard', 1375, 10, true],
-    ['hard', 1375, 11, false],
+    ['gentle', 1000, 10],
+    ['standard', 1375, 10],
+    ['hard', 1375, 10],
   ] as const)(
-    'a scripted game on %s: with a temple and a school beside the same homes from day %i, the goal is met and the mission won within %i years',
-    (difficulty, from, years, every) => {
+    'a scripted game on %s: with a temple and a school beside the same homes from day %i, all three mastery goals are met and the mission won within %i years',
+    (difficulty, from, years) => {
       let schools = 0;
       const run = play({
         content: CONTENT,
@@ -891,9 +891,8 @@ describe('mission 8: homes of the fifth rank', () => {
       expect(run.lostOn).toBe(-1);
       expect(wonInYear(run)).toBeLessThanOrEqual(years);
       const mastery = goalViews(run.s, run.ctx).filter((g) => g.mastery);
-      const fifthRank = M8_WASET.mastery.findIndex((g) => g.k === 'homes');
-      expect(mastery[fifthRank].done).toBe(true);
-      if (every) expect(mastery.filter((g) => !g.done)).toEqual([]);
+      expect(mastery).toHaveLength(M8_WASET.mastery.length);
+      expect(mastery.filter((g) => !g.done)).toEqual([]);
       // The best homes did not eat the works' share: both stand, and there is incense to spare.
       expect(run.s.stock.incense).toBeGreaterThan(0);
     },
