@@ -63,8 +63,9 @@ who left on the first day of leaving), `log.homelessLeft` (n).
 ### Fields (5.5)
 
 - "Growing" tiles, for the hands they ask, are those sown or growing.
-- A crop is 0 days old on the day it is sown; it shows at age 10 and ripens at age 105. A crop that
-  ripens today can be cut today.
+- A crop is 0 days old on the day it is sown; it shows at age 10 and ripens at age 150 (grain) or 120
+  (flax); both took 105 days until 29 December 2026 (`missions.md`, 13). A crop that ripens today can be
+  cut today.
 - **Waste.** `cropYield` is a whole number of tenths, so three parts in a hundred cannot be taken
   exactly. The whole part of the loss is taken and the fraction is spread over the days (a different
   day for each tile). A crop that has wasted to nothing becomes stubble without counting as harvested.
