@@ -177,9 +177,7 @@ class Ferry extends Company {
     if (boat.skips > 0 && this.banks[1] && scatter(this.seed, 83) < 0.5) this.at = 1;
     const berth = this.banks[this.at]?.berth;
     if (!berth) return;
-    boat.x = berth.x;
-    boat.y = berth.y;
-    boat.heading = berth.heading;
+    trafficOf(town).putInBerth(this.vessel(boat), berth);
     if (boat.skips > 0 || !town.inSight(berth.x, berth.y)) return;
     this.phase = 'comes';
     trafficOf(town).putInLane(this.vessel(boat), town.land.h + BEYOND, -1);
@@ -699,7 +697,10 @@ class Ferry extends Company {
   override card(me: Being): Partial<BeingCard> {
     const { building } = this;
     if (me.role === 'boat') return { title: { key: 'life.title.ferry' } };
-    if (!isCrew(me)) return {};
+    if (!isCrew(me)) {
+      const home = this.homeOn(me, this.livesOn(me));
+      return { lines: home ? [line('home', placeOf(home))] : [] };
+    }
     return {
       title: { key: 'life.title.ferryman' },
       lines: building ? [line('work', placeOf(building))] : [],

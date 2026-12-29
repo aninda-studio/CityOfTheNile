@@ -201,11 +201,12 @@ class Voyage extends Company {
       this.goesAway(v, 1);
       return;
     }
-    const { x, y, heading } = this.place.berth;
-    Object.assign(boat, { x, y, heading });
+    trafficOf(this.town).putInBerth(v, this.place.berth);
     this.phase = 'lies';
     if (this.rig === 'set') this.rig = 'moored';
-    this.until = this.town.seconds + this.dice.between(AT_THE_BANK, AT_THE_DOCK[0]);
+    // Whoever is tied up at the bank waits for nothing but the wind.
+    const most = this.building ? AT_THE_DOCK[0] : 3 * AT_THE_BANK;
+    this.until = this.town.seconds + this.dice.between(AT_THE_BANK, most);
   }
 
   // ---------------------------------------------------------------- where she goes, and when
@@ -655,10 +656,10 @@ class Voyage extends Company {
 
   override card(me: Being): Partial<BeingCard> {
     const { building } = this;
-    const lines = building ? [line('calls', placeOf(building))] : [];
-    if (me.role === 'boat') return { lines };
+    const place = building && placeOf(building);
+    if (me.role === 'boat') return { lines: place ? [line('calls', place)] : [] };
     const title = me.role === 'steersman' || me.role === 'lookout' ? me.role : 'boatman';
-    return { title: { key: `life.title.${title}` }, lines };
+    return { title: { key: `life.title.${title}` }, lines: place ? [line('crew', place)] : [] };
   }
 }
 

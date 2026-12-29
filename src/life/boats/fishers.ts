@@ -133,10 +133,8 @@ class Fishers extends Company {
     this.looks(boat);
     const { berth } = this;
     if (!berth) return;
-    boat.x = berth.x;
-    boat.y = berth.y;
-    boat.heading = berth.heading;
     const v = trafficOf(town).join(boat);
+    trafficOf(town).putInBerth(v, berth);
     if (boat.skips > 0) {
       if (!this.goesOut || !this.clock.between(DAWN, HOME)) return;
       this.way = this.dice.chance(0.5) ? 1 : -1;
@@ -510,8 +508,9 @@ class Fishers extends Company {
 
   override card(me: Being): Partial<BeingCard> {
     const { building, boat } = this;
-    const lines = building ? [line('work', placeOf(building))] : [];
-    return me === boat ? { lines } : { title: { key: 'life.title.fisher' }, lines };
+    const place = building && placeOf(building);
+    if (me === boat) return { lines: place ? [line('belongs', place)] : [] };
+    return { title: { key: 'life.title.fisher' }, lines: place ? [line('work', place)] : [] };
   }
 }
 

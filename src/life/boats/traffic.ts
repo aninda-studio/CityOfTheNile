@@ -300,6 +300,14 @@ export class Traffic {
     return moors(helm, x, y, heading);
   }
 
+  /** Puts a boat into her berth, for the opening of a town. */
+  putInBerth({ boat, helm }: Vessel, { x, y, heading }: Berth): void {
+    boat.x = x;
+    boat.y = y;
+    boat.heading = heading;
+    moors(helm, x, y, heading);
+  }
+
   /** Whether somebody is just going past a boat that lies at the bank, or soon will. */
   private isPassed(boat: Being): boolean {
     for (const o of this.vessels) {

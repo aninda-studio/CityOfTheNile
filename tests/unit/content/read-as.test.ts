@@ -428,6 +428,13 @@ function goodsOfM1(): GoodId[] {
   return [...goods];
 }
 
+/**
+ * Nobody lays or moulds bricks in mission 1. And nobody has a boat: what people do on one, or while they wait for the
+ * ferry, is never said there, which tests/unit/life/boats.test.ts makes sure of.
+ */
+const NOBODY_THERE =
+  /^life\.(doing\.(work\.(lay|mould)|cross|ferry|upriver|downriver|moor|fish)|line\.crew)\b/;
+
 /** Every text of mission 1 that these tests can reach, as [where it is from, the words shown]. */
 function textsOfM1(): [string, string][] {
   const out: [string, string][] = [];
@@ -460,11 +467,12 @@ function textsOfM1(): [string, string][] {
     for (const cost of option.cost) say(`good.${cost.good}`);
   }
   for (const row of stockView(state, ctx).rows) say(`good.${row.good}`);
-  // The card of a living being: what it is doing, what is particular about it, whose it is and where. Nobody lays
-  // or moulds bricks here, and the notes on the kinds tell of all ages: they give the year.
+  // The card of a living being: what it is doing, what is particular about it, whose it is and where. The notes on
+  // the kinds tell of all ages: they give the year.
   const places = buildings.map((id) => `life.place.${id}`);
   for (const key of Object.keys(TEXT_EN)) {
-    if (/^life\.(doing|temper|age|house)\./.test(key) && !/work\.(lay|mould)$/.test(key)) say(key);
+    if (NOBODY_THERE.test(key)) continue;
+    if (/^life\.(doing|temper|age|house)\./.test(key)) say(key);
     if (/^life\.line\./.test(key)) for (const place of places) say(key, { place });
   }
   // Every alert, line of advice, log entry and panel text, whichever of them the mission meets.

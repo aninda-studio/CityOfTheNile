@@ -68,6 +68,16 @@ describe('what somebody is doing, in words', () => {
     expect(key('woman', 'eat', 'eat', 'people')).toBe('life.doing.eat.people');
   });
 
+  it('says of a boat what a boat does, and never what a man on her does in a movement of the same name', () => {
+    expect(key('worker', 'ferry', 'stand', 'people')).toBe('life.doing.ferry.stand');
+    expect(key('boat', 'ferry', 'stand', 'boats')).toBe('life.doing.ferry.boats');
+    expect(key('boat', 'ferry', 'going', 'boats')).toBe('life.doing.ferry.boats.going');
+    expect(key('skiff', 'moor', 'stand', 'boats')).toBe('life.doing.moor');
+    expect(key('ship', 'moor', 'moored', 'boats')).toBe('life.doing.moor.ships');
+    expect(key('ship-m8', 'moor', 'hoist', 'boats')).toBe('life.doing.moor.boats.hoist');
+    expect(key('ship', 'downriver', 'going', 'boats')).toBe('life.doing.downriver.ships');
+  });
+
   it('puts the lines of a card together, and what is known with its source', () => {
     const { title, doing, lines } = beingInWords({
       who: 1,
