@@ -109,6 +109,8 @@ const LATER = 8;
 const GATHERS = 45;
 /** Tiles from the door at which the last and the first of them stand then: the first go farthest, so that the way out stays free. */
 const BEFORE_THE_DOOR = [0.35, 0.85] as const;
+/** So often a pig looks for another place when there is no room on its side where it wants to lie. */
+const MOVES_OVER = 3;
 /** The young let their mother go so many tiles before they run after her. */
 const APART = 0.45;
 /** The first of the file looks round when the next is so many tiles behind, and waits for it so many seconds. */
@@ -805,10 +807,40 @@ export class YardFlock extends Company {
       // They lie up the bank, not with their feet in the water.
       yield go(this.spotAt(me, place), 'rest', { near: 0.08, pace: 0.7 });
     }
+    let moves = 0;
+    let flat = true;
     while (same()) {
-      const [act, , least, most] = oneOf(dice, this.habit.rests);
+      const face = this.roomToSprawl(me);
+      if (face === null && moves++ < MOVES_OVER) {
+        yield go(this.spotAt(me, place), 'rest', { near: 0.08, pace: 0.7 });
+        continue;
+      }
+      // It gets up to turn round: nobody turns while it lies.
+      if (face !== null && face !== me.heading)
+        yield stay('stand', dice.between(1, 2), 'rest', { face, until });
+      const [chosen, , least, most] = oneOf(dice, this.habit.rests);
+      // Again and again she rolls over on to her side, so that her litter can suck.
+      const act = !flat && this.suckles(me) ? 'sleep' : chosen;
+      flat = act === 'sleep';
       yield stay(act, dice.between(least, most), 'rest', { until });
     }
+  }
+
+  private suckles(me: Being): boolean {
+    return (
+      this.habit.name === 'pigs' &&
+      me === this.member('grown') &&
+      this.members.some((m) => m.role === 'young' && !m.leaving)
+    );
+  }
+
+  /** The way it would have to face to lie on its side where it is, the nearest to how it stands; null if there is none. */
+  private roomToSprawl(me: Being): number | null {
+    for (let k = 0; k < 8; k++) {
+      const face = me.heading + (k % 2 === 1 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 4);
+      if (this.town.canSleep(me, face)) return face;
+    }
+    return null;
   }
 
   /** "Always fighting": one runs at another, and that one gives way. */

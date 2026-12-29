@@ -376,6 +376,28 @@ describe('a sow and her piglets', () => {
     w.at(22, 150);
     expect(flock.members.every((m) => m.hidden)).toBe(true);
   });
+
+  it('no sow keeps her litter waiting: each finds room on her side at noon, and more than half of them suck', () => {
+    let sows = 0;
+    for (const seed of [1, 5, 8]) {
+      const w = flocksOf('m1', { day: APRIL, seed });
+      w.at(6.5, 110);
+      w.at(12, 150);
+      const litters = w.of('pigs').filter((f) => young(f).length >= 5);
+      const suck = litters.map(() => 0);
+      w.pass(60, () => {
+        litters.forEach((f, i) => {
+          const now = young(f).filter((p) => p.actName === 'drink').length;
+          suck[i] = Math.max(suck[i] ?? 0, now / young(f).length);
+        });
+      });
+      sows += litters.length;
+      litters.forEach((f, i) => {
+        expect(suck[i], `the litter of ${f.site} in town ${seed}`).toBeGreaterThan(0.5);
+      });
+    }
+    expect(sows).toBeGreaterThan(4);
+  });
 });
 
 describe('when the river stands on the fields', () => {
