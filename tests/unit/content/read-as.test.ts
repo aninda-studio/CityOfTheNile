@@ -433,7 +433,7 @@ function goodsOfM1(): GoodId[] {
  * ferry, is never said there, which tests/unit/life/boats.test.ts makes sure of.
  */
 const NOBODY_THERE =
-  /^life\.(doing\.(work\.(lay|mould)|cross|ferry|upriver|downriver|moor|fish)|line\.crew)\b/;
+  /^life\.(doing\.(work\.(lay|mould)|cross|dock|ferry|upriver|downriver|moor|fish)|line\.crew)\b/;
 
 /** Every text of mission 1 that these tests can reach, as [where it is from, the words shown]. */
 function textsOfM1(): [string, string][] {

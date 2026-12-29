@@ -582,14 +582,20 @@ class Voyage extends Company {
     return phase === 'lies' || phase === 'in' || phase === 'off' ? 'moor' : 'upriver';
   }
 
+  /** The same for the boat herself: at her dock she does not wait for the wind before her sail goes up. */
+  private get hers(): Why {
+    const calls = this.building && this.phase === 'lies' && !this.spot && this.rig !== 'hoist';
+    return calls ? 'dock' : this.why;
+  }
+
   override *live(me: Being): Row {
-    const { why } = this;
+    const { hers } = this;
     if (me === this.boat)
       yield sail(
         (boat, dt) => this.helm(boat, dt),
         Number.POSITIVE_INFINITY,
-        why,
-        () => this.why !== why,
+        hers,
+        () => this.hers !== hers,
       );
     else yield* this.works(me);
   }
@@ -670,7 +676,7 @@ class Voyage extends Company {
   override card(me: Being): Partial<BeingCard> {
     const { building } = this;
     const place = building && placeOf(building);
-    if (me.role === 'boat') return { lines: place ? [line('calls', place)] : [] };
+    if (me.role === 'boat') return { lines: place && this.hers !== 'dock' ? [line('calls', place)] : [] };
     const title = me.role === 'steersman' || me.role === 'lookout' ? me.role : 'boatman';
     return { title: { key: `life.title.${title}` }, lines: place ? [line('crew', place)] : [] };
   }

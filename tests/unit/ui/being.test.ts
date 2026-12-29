@@ -75,6 +75,7 @@ describe('what somebody is doing, in words', () => {
     expect(key('skiff', 'moor', 'stand', 'boats')).toBe('life.doing.moor');
     expect(key('ship', 'moor', 'moored', 'boats')).toBe('life.doing.moor.ships');
     expect(key('ship-m8', 'moor', 'hoist', 'boats')).toBe('life.doing.moor.boats.hoist');
+    expect(key('ship-m8', 'dock', 'moored', 'boats')).toBe('life.doing.dock');
     expect(key('ship', 'downriver', 'going', 'boats')).toBe('life.doing.downriver.ships');
   });
 

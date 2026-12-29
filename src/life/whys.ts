@@ -125,6 +125,7 @@ const OF_PEOPLE = [
   'camp',
   'cross',
   'cutOff',
+  'dock',
   'doorstep',
   'downriver',
   'ferry',

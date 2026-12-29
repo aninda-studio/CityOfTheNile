@@ -537,6 +537,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.cross.going': 'On the way to the ferry.',
   'life.doing.cross.sit': 'Crosses the river.',
   'life.doing.cutOff': 'Cannot get through: the water has cut the way.',
+  'life.doing.dock': 'Lies at the dock for a night or two.',
   'life.doing.doorstep': 'Busy before the door of the house.',
   'life.doing.doorstep.going': 'On the way to the doorstep.',
   'life.doing.downriver': 'On the way north with the stream.',

@@ -244,6 +244,9 @@ class Year {
   northUnderSail = 0;
   southUnderSail = 0;
   northWithout = 0;
+  /** Seconds in which a ship says that it lies at its dock, and those in which none is near. */
+  docked = 0;
+  astray = 0;
   overboard = 0;
   empty = 0;
   sunk = 0;
@@ -329,6 +332,11 @@ class Year {
     const first = this.idle.get(boat);
     if (!first && !this.last.has(boat)) this.idle.set(boat, { x, y });
     else if (first && Math.hypot(x - first.x, y - first.y) > 3) this.idle.delete(boat);
+    if (boat.why === 'dock') {
+      const dock = boat.company.building;
+      this.docked += dt;
+      if (!dock || Math.hypot(x - dock.x - 1.5, y - dock.y - 1) > 4) this.astray += dt;
+    }
     if (!underWay) return;
     const { fair, level } = trafficOf(town);
     const { down } = fair.at(y, level);
@@ -406,6 +414,11 @@ describe.each([
     // A sail that has just been set, before she has way on.
     expect(year.northUnderSail).toBeLessThan(3);
     expect(year.northWithout).toBeGreaterThan(name === 'm8' ? 60 : -1);
+  });
+
+  it('has one lie at the dock, and say so there only', () => {
+    expect(year.docked).toBeGreaterThan(60);
+    expect(year.astray).toBe(0);
   });
 
   it('has the whole crew on board, in its place, and in time with the oars', () => {
@@ -585,7 +598,7 @@ describe('the first village', () => {
     r.pass(60, () => {
       for (const me of r.life.town.beings) {
         if (isBoat(me)) seen.add(me.kind.name);
-        if (/^(cross|ferry|upriver|downriver|moor|fish|greens|camp)$/.test(me.why)) seen.add(me.why);
+        if (/^(cross|dock|ferry|upriver|downriver|moor|fish|greens|camp)$/.test(me.why)) seen.add(me.why);
       }
     });
     expect([...seen]).toEqual([]);
