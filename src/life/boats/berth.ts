@@ -68,6 +68,47 @@ export function berthAt(land: Land, fair: Fairway, boat: Shape, bow: Point): Ber
   return { x, y, heading };
 }
 
+/** Water under a hull that floats free, in tiles; how far off her berth she does so; how far a crew turns her there. */
+const FREE = 0.06;
+const [NEAREST, FARTHEST] = [0.5, 1.7];
+const TURNS = 1;
+const ALL_ALONG = [-0.46, -0.23, 0, 0.23, 0.46];
+
+/**
+ * The place nearest to a berth where a boat floats free, whether she points a little to the one bank or to the other:
+ * there a crew turns her before she sets out, and from there she is brought in.
+ */
+export function offBerth(land: Land, fair: Fairway, boat: Shape, { x, y, heading }: Berth): Point {
+  const { down, middle } = fair.at(y, land.cubits, REACH);
+  // Astern, and out into the river.
+  const east = x < middle ? 1 : -1;
+  const dx = -Math.cos(heading) - Math.sin(down) * east;
+  const dy = -Math.sin(heading) + Math.cos(down) * east;
+  const all = Math.hypot(dx, dy);
+  let best: Point = { x, y };
+  let most = Number.NEGATIVE_INFINITY;
+  for (let far = NEAREST; far <= FARTHEST; far += 0.1) {
+    const at = { x: x + (dx / all) * far, y: y + (dy / all) * far };
+    const least = Math.min(
+      depthUnder(land, boat, at, down + Math.PI + TURNS),
+      depthUnder(land, boat, at, down + Math.PI - TURNS),
+    );
+    if (least > most) [best, most] = [at, least];
+    if (least > FREE) break;
+  }
+  return best;
+}
+
+/** The least depth under the keel of a boat, and at its sides amidships. */
+function depthUnder(land: Land, { length, breadth }: Shape, { x, y }: Point, heading: number): number {
+  const [c, s] = [Math.cos(heading), Math.sin(heading)];
+  let least = Number.POSITIVE_INFINITY;
+  for (const at of ALL_ALONG) least = Math.min(least, land.depthAt(x + c * length * at, y + s * length * at));
+  for (const side of [-0.45, 0.45])
+    least = Math.min(least, land.depthAt(x - s * breadth * side, y + c * breadth * side));
+  return least;
+}
+
 /** Ground beside which a boat may be tied up for a night: nobody's house, no canal, no reeds. */
 const MOORS: ReadonlySet<number> = new Set([
   G.Grass,

@@ -13,17 +13,32 @@ import { Company, type CompanyKind } from '../company';
 import { smallBoat } from '../kinds/boats';
 import type { LandingPlace } from '../places';
 import { scatter } from '../scatter';
-import { aboard, type Deck, go, goInto, type Helm, type Row, sail, stay, waitFor } from '../steps';
+import {
+  aboard,
+  type Deck,
+  go,
+  goInto,
+  type Helm,
+  type Point,
+  type Row,
+  sail,
+  stay,
+  waitFor,
+} from '../steps';
 import { line, placeOf } from '../telling';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
-import { type Berth, berthAt } from './berth';
+import { type Berth, berthAt, offBerth } from './berth';
 import { onTheBank, putAboard, seatsOf, stemOf, strokeOf } from './crew';
 import { against, reachOf, trafficOf, type Vessel } from './traffic';
 
-/** The hours between which she sets out, and those between which the crew sleeps. */
+/**
+ * The hours between which people come down to her; until when she still takes those along who wait on the other bank,
+ * since she goes home in the evening; and the hours between which her crew sleeps.
+ */
 const FROM = 5.5;
 const TILL = 18.5;
+const LAST = 19.8;
 const [NIGHT, MORNING] = [20.2, 5];
 /** Seconds that she waits for one more when somebody is on board, or when somebody waits on the other bank. */
 const WAITS = 12;
@@ -31,8 +46,7 @@ const WAITS = 12;
 const HOLDS = 6;
 /** Whoever does not get on board or ashore in so many seconds loses the turn. */
 const A_TURN = 30;
-/** Poles bring her so many tiles off the bank before she is driven, turned so far out of the stream; and in again from there. */
-const OFF = 0.75;
+/** Before she is driven poles bring her off the bank and turn her so far out of the stream. */
 const SLANT = 0.5;
 /** She is off, or there, when she is so near to that point (tiles), and nearly turned as she shall be. */
 const NEAR = { off: 0.15, turn: 0.3, there: 0.3 };
@@ -43,8 +57,8 @@ const TAKES = 25;
 /** Whoever holds her walks to another place when the water has moved her so far, in tiles. */
 const MOVED = 0.12;
 
-/** Those who often have something to do on the other bank, one of each. */
-const GUESTS = ['man', 'woman', 'worker', 'workwoman', 'elder'] as const;
+/** Those who often have something to do on the other bank, and how many of each. */
+const GUESTS = { man: 2, woman: 2, worker: 2, workwoman: 1, elder: 1 } as const;
 /** For so many seconds they are busy there, or at home. */
 const BUSY = [40, 130] as const;
 /** So many homes near a landing are asked for, and none farther off than that, in tiles. */
@@ -59,6 +73,8 @@ const across = (side: Side): Side => (side === 0 ? 1 : 0);
 interface Bank {
   readonly landing: LandingPlace;
   readonly berth: Berth;
+  /** Where she floats free before it. */
+  readonly off: Point;
   /** Whether one gets down there with dry feet, now and for the next weeks. */
   readonly dry: boolean;
 }
@@ -95,7 +111,7 @@ class Ferry extends Company {
     if (!this.boat) return;
     this.keep('steersman', 'worker', 1);
     this.keep('rower', 'worker', 2);
-    for (const guest of GUESTS) this.keep(guest, guest, 1);
+    for (const [guest, count] of Object.entries(GUESTS)) this.keep(guest, guest, count);
   }
 
   private get boat(): Being | undefined {
@@ -168,10 +184,15 @@ class Ferry extends Company {
     }
   }
 
-  /** Whether she goes to and fro at all now. */
-  private get serves(): boolean {
+  /** Whether people get down to her on both banks. */
+  private get dry(): boolean {
     const [own, other] = this.banks;
-    return this.clock.between(FROM, TILL) && own !== null && other !== null && own.dry && other.dry;
+    return own !== null && other !== null && own.dry && other.dry;
+  }
+
+  /** Whether somebody who waits on that bank is still taken over today. */
+  private takes(side: Side): boolean {
+    return this.dry && this.clock.between(FROM, side === 1 ? LAST : TILL);
   }
 
   private get asleep(): boolean {
@@ -183,11 +204,13 @@ class Ferry extends Company {
     const { fair } = trafficOf(town);
     for (const side of SIDES) {
       const landing = town.places.landing(site, side === 1);
-      this.banks[side] = landing && {
-        landing,
-        berth: berthAt(town.land, fair, boat, landing.bow),
-        dry: town.dry(landing.top.x, landing.top.y),
-      };
+      if (!landing) {
+        this.banks[side] = null;
+        continue;
+      }
+      const berth = berthAt(town.land, fair, boat, landing.bow);
+      const off = offBerth(town.land, fair, boat, berth);
+      this.banks[side] = { landing, berth, off, dry: town.dry(landing.top.x, landing.top.y) };
     }
   }
 
@@ -198,11 +221,11 @@ class Ferry extends Company {
     return fair.beside(me.x, me.y, level) < 0 === fair.beside(top.x, top.y, level) < 0 ? 0 : 1;
   }
 
-  /** Who gets out here next: whoever sits nearest to the bow. When she goes no more today all get out. */
+  /** Who gets out here next: whoever sits nearest to the bow. When the flood stops her all get out. */
   private nextOut(boat: Being): Being | null {
     let next: Being | null = null;
     for (const me of this.seats) {
-      if (!me || me.bearer !== boat || (this.serves && this.from.get(me) === this.at)) continue;
+      if (!me || me.bearer !== boat || (this.dry && this.from.get(me) === this.at)) continue;
       if (!next || me.deckX > next.deckX) next = me;
     }
     return next;
@@ -210,7 +233,7 @@ class Ferry extends Company {
 
   /** Who gets in here next, if there is a place left: whoever has waited longest. */
   private nextIn(): Being | null {
-    if (!this.serves || this.freeSeat() < 0) return null;
+    if (!this.takes(this.at) || this.freeSeat() < 0) return null;
     for (const me of this.waiting) if (this.sideOf(me) === this.at) return me;
     return null;
   }
@@ -228,12 +251,16 @@ class Ferry extends Company {
 
   /** Whether it is time to go over. */
   private setsOut(): boolean {
-    const waited = this.town.seconds - this.since;
-    if (!this.serves) return this.at === 1 && this.banks[0] !== null;
+    const { at, dry } = this;
+    const waited = this.town.seconds - this.since > WAITS;
+    // Home, where she lies by night and as long as the flood is over the landings.
+    if (at === 1 && !(dry && this.clock.between(FROM, TILL)))
+      return this.banks[0] !== null && (waited || !dry);
+    if (!dry) return false;
     if (this.freeSeat() < 0) return true;
-    if (waited < WAITS) return false;
+    if (!waited) return false;
     if (this.seats.some((me) => me)) return true;
-    for (const me of this.waiting) if (this.sideOf(me) !== this.at) return true;
+    if (this.takes(across(at))) for (const me of this.waiting) if (this.sideOf(me) !== at) return true;
     return false;
   }
 
@@ -276,7 +303,7 @@ class Ferry extends Company {
       v.bound = -1;
       v.crosses = false;
       v.needs = reachOf(boat);
-      if (this.phase === 'comes' && to && boat.y < to.berth.y + OFF) this.phase = 'in';
+      if (this.phase === 'comes' && to && boat.y < to.off.y) this.phase = 'in';
       else {
         traffic.keepsOn(v, boat.pace, this.stroke(boat), dt);
         return helm;
@@ -287,8 +314,7 @@ class Ferry extends Company {
     v.needs = boat.breadth / 2;
     if (!to) return helm;
     if (this.phase === 'off' && from) {
-      const near = offTheBank(from.berth);
-      const far = offTheBank(to.berth);
+      const [near, far] = [from.off, to.off];
       const up = traffic.fair.at(near.y, traffic.level).down + Math.PI;
       const heading = up + (far.x > near.x ? -SLANT : SLANT);
       if (Math.hypot(far.x - near.x, far.y - near.y) < NARROW) this.phase = 'in';
@@ -300,7 +326,7 @@ class Ferry extends Company {
       else return moors(helm, near.x, near.y, heading);
     }
     if (this.phase === 'over') {
-      const { x, y } = offTheBank(to.berth);
+      const { x, y } = to.off;
       if (boat.distanceTo(x, y) < NEAR.there) this.phase = 'in';
       else {
         v.needs = reachOf(boat);
@@ -403,8 +429,8 @@ class Ferry extends Company {
     // When the town is opened some of them are on the way already, or wait.
     if (!(me.skips > 0 && scatter(me.seed, 85) < 0.5)) yield stay('sit', me.dice.between(...BUSY), 'home');
     if (!building) return;
-    if (!this.serves) {
-      yield waitFor(() => this.serves, 60, 'sit', 'home');
+    if (!this.takes(0)) {
+      yield waitFor(() => this.takes(0), 60, 'sit', 'home');
       return;
     }
     if (!me.door) me.hidden = false;
@@ -416,8 +442,8 @@ class Ferry extends Company {
     }
     this.waiting.add(me);
     const act = place.act || (scatter(me.seed, 86) < 0.6 ? 'squat' : 'stand');
-    while (this.turn !== me && this.serves) {
-      yield waitFor(() => this.turn === me || !this.serves, 60, act, 'cross');
+    while (this.turn !== me && this.takes(side)) {
+      yield waitFor(() => this.turn === me || !this.takes(side), 60, act, 'cross');
     }
     this.waiting.delete(me);
     const seat = this.freeSeat();
@@ -577,12 +603,6 @@ function hide(me: Being): void {
   me.hidden = true;
   me.claimX = -9;
 }
-
-/** The point to which poles bring a boat off her berth, straight astern. */
-const offTheBank = ({ x, y, heading }: Berth): { x: number; y: number } => ({
-  x: x - Math.cos(heading) * OFF,
-  y: y - Math.sin(heading) * OFF,
-});
 
 /** Poles bring her to a point and hold her there, turned so. */
 function moors(helm: Helm, x: number, y: number, heading: number): Helm {
