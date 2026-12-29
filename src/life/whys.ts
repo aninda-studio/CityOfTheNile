@@ -128,6 +128,7 @@ const OF_PEOPLE = [
   'field',
   'hoe',
   'house',
+  'pull',
   'reap',
   'scoop',
   'sow',

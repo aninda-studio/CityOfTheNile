@@ -678,7 +678,7 @@ describe('a tile card', () => {
       { key: 'line.tileSoil', args: { wet: 0, need: K.sowMoisture } },
       { key: 'line.tileWater' },
     ]);
-    // A field: too dry, then damp, then sown, then too late in the year.
+    // A field: too dry, then damp, then sown, then cut, then too late in the year.
     map.crop[at(3, 3)] = Crop.Grain;
     l.s.day = 130;
     expect(keys(3, 3)?.[1]).toBe('line.fieldTooDry');
@@ -695,6 +695,12 @@ describe('a tile card', () => {
       args: { crop: 'crop.1', stage: 'stage.crop.2', n: 4.5 },
       tone: 'plain',
     });
+    // Stubble has borne its crop, on whatever day one asks: before the new year, after it, and when others are sown.
+    map.cropStage[at(3, 3)] = CropStage.Stubble;
+    for (const day of [250, 370, 370 + 130]) {
+      l.s.day = day;
+      expect(keys(3, 3)?.[1]).toBe('line.fieldStubble');
+    }
     map.cropStage[at(3, 3)] = CropStage.Empty;
     l.s.day = 250;
     expect(keys(3, 3)?.[1]).toBe('line.fieldTooLate');

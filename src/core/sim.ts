@@ -10,7 +10,7 @@ import { DIFF_INDEX, K, QC } from './constants';
 import { updateConstruction } from './construction';
 import { storeCapacity, updateProduction } from './economy';
 import { updateEvents } from './events';
-import { newYearFarming, updateFarming } from './farming';
+import { updateFarming } from './farming';
 import { drawPeak, floodSills, newYearFlood, updateFlood } from './flood';
 import { updateHousing } from './housing';
 import { updateKnowledge } from './knowledge';
@@ -332,7 +332,10 @@ export function newGame(content: Content, missionId: string, difficulty: Difficu
 
 // ---------------------------------------------------------------- the day step
 
-/** New-year work: the year that ended goes into the record, and the yearly counts start again. */
+/**
+ * New-year work: the year that ended goes into the record, and the yearly counts start again. The fields
+ * know no new year: a late harvest goes on over it, and stubble lies until it is gone (farming.ts).
+ */
 function newYear(s: GameState, ctx: SimContext): void {
   const stats = s.stats;
   stats.years.push({
@@ -345,10 +348,8 @@ function newYear(s: GameState, ctx: SimContext): void {
   });
   stats.yearsWithoutFamine = stats.hungerDaysThisYear === 0 ? stats.yearsWithoutFamine + 1 : 0;
   stats.harvestThisYear = 0;
-  stats.fieldsHarvestedThisYear = 0;
   stats.hungerDaysThisYear = 0;
   newYearFlood(s, ctx);
-  newYearFarming(s);
   newYearTrade(s);
 }
 

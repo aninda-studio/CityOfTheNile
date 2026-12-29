@@ -236,7 +236,7 @@ export interface MapState {
   dikeHp: Uint8Array; // 0..100 condition of a dike tile; 0 = breached
   crop: Uint8Array; // CropId: the tile is a field of this crop (0 = not a field)
   cropStage: Uint8Array; // CropStageId
-  cropAge: Uint8Array; // days since sowing, on stubble since the harvest, capped at 255
+  cropAge: Uint8Array; // days since sowing, on stubble since the harvest; capped at 255
   cropYield: Uint8Array; // expected yield fixed at sowing, in tenths of a unit
   bld: Uint16Array; // id of the building standing here, 0 if none
   /** Bumped when terrain, features, plans or building footprints change. */
@@ -633,6 +633,8 @@ export interface FloodReport {
   buildingsLost: number;
   dikesBreached: number;
   foodLost: number;
+  /** Ripe fields the river took before they were cut. Not there when there were none. */
+  ripeLost?: number;
 }
 
 export interface FloodState {
@@ -793,7 +795,9 @@ export interface YearRecord {
 
 export interface StatsState {
   years: YearRecord[];
+  /** Units of grain and flax that reached the stores since the new year. */
   harvestThisYear: number;
+  /** Fields reaped in the latest harvest: the count starts again when the flood has gone, not at the new year. */
   fieldsHarvestedThisYear: number;
   hungerDaysThisYear: number;
   yearsWithoutFamine: number;

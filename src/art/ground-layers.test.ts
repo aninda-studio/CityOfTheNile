@@ -6,7 +6,6 @@
 // every tile size and at the map's edges; stillness when motion is reduced. How the pictures look is
 // judged on the sheet (dev-ground.html), which also compares pixels for seams.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { K } from '../core/constants';
 import { daysToRipe } from '../core/farming';
 import { createMap } from '../core/map';
 import { Crop, CropStage, Feature, type MapState, Terrain } from '../core/types';
@@ -604,7 +603,8 @@ describe('drawGroundCover', () => {
       for (let age = 10; age < ripe; age++)
         expect(growthStep(age + 1, crop)).toBeGreaterThanOrEqual(growthStep(age, crop));
     }
-    expect(growthStep(K.flaxDays, Crop.Flax)).toBeGreaterThan(growthStep(K.flaxDays - 30, Crop.Grain));
+    // Sown on one day, flax is a step ahead of the grain beside it before either is ripe.
+    expect([growthStep(95, Crop.Flax), growthStep(95, Crop.Grain)]).toEqual([3, 2]);
   });
 
   it('shows a breached dike differently from a sound one, and a plan differently from both', () => {

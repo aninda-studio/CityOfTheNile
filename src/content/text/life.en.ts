@@ -522,6 +522,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.field': 'On the way to the fields.',
   'life.doing.hoe': 'Breaks up the soil with a hoe.',
   'life.doing.house': 'Busy in the house.',
+  'life.doing.pull': 'Pulls up the flax, root and all.',
   'life.doing.reap': 'Cuts the grain.',
   'life.doing.scoop': 'Fills the jar.',
   'life.doing.sow': 'Sowing.',

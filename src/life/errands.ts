@@ -5,7 +5,7 @@
 // on: households with names, ages and trades take its place one after another (living-town.md, Contract 3).
 //
 // The hours: docs/research/life/day-and-year.md 1.1 to 1.4 and 1.15.
-import type { Building, BuildingId } from '../core/types';
+import { type Building, type BuildingId, Crop } from '../core/types';
 import type { Being } from './being';
 import { Company, type CompanyKind } from './company';
 import { FIELDS, handsOf } from './hands';
@@ -38,6 +38,9 @@ const FIELD_WORK: readonly (readonly [What, Why])[] = [
   ['sown', 'sow'],
   ['growing', 'hoe'],
 ];
+
+/** From this mission on men reap almost upright and hold the flax lower on the stem (life/work-steps.md). */
+const UPRIGHT = 8;
 
 class Household extends Company {
   protected override readonly ownHours = true;
@@ -169,7 +172,7 @@ class Household extends Company {
         yield* this.aboutTheHouse(me, home);
         return;
       }
-      const [spot, act] = found;
+      const [spot, work] = found;
       if (!(yield go(spot, 'field', { near: 0.2 }))) {
         yield* this.cutOff(me, home);
         return;
@@ -177,15 +180,27 @@ class Household extends Company {
       // Along the row, a little further after every few strokes.
       const along = me.dice.pick([0, Math.PI / 2, Math.PI, -Math.PI / 2]);
       for (let k = 0; k < 5 && me.hour < until; k++) {
-        yield stay(act, me.dice.between(5, 10), act, { face: along });
+        const [act, why] = this.doneBy(work, me);
+        yield stay(act, me.dice.between(5, 10), why, { face: along });
         const next = { x: me.x + Math.cos(along) * 0.3, y: me.y + Math.sin(along) * 0.3 };
         const g = this.town.places;
         const i = this.town.land.tile(next.x, next.y);
         if (i < 0 || !FIELD_WORK.some(([what]) => g.fits(what, i)) || this.town.taken(next.x, next.y, 0.1))
           break;
-        yield go(next, act, { pace: 0.5 });
+        yield go(next, why, { pace: 0.5 });
       }
     }
+  }
+
+  /** The movement of a work, and the word for it, at the spot where one stands: grain is cut, flax is pulled up. */
+  private doneBy(work: Why, me: Being): readonly [string, Why] {
+    if (work !== 'reap') return [work, work];
+    const { land, state, age } = this.town;
+    const upright = age >= UPRIGHT ? '-up' : '';
+    const i = land.tile(me.x, me.y);
+    return i >= 0 && state.map.crop[i] === Crop.Flax
+      ? [`pluck${upright}`, 'pull']
+      : [`reap${upright}`, 'reap'];
   }
 
   private fieldNear(me: Being): [Spot, Why] | null {

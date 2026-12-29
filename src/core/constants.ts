@@ -44,6 +44,7 @@ export const K = {
   flaxDays: 120, // and to flax that can be pulled
   ripeGrace: 30, // days a ripe crop stands before it starts to waste
   ripeLoss: 0.03, // share of the yield lost per day after that
+  stubbleDays: 85, // days until the stubble is grazed off and trodden down, and the ground lies bare
   grainYield: 6, // units from one tile sown in soil that is wet through
   flaxYield: 4,
   oxPloughSowFactor: 0.6,

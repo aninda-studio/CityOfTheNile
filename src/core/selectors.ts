@@ -625,6 +625,7 @@ function fieldLines(s: GameState, tile: number): Line[] {
     const tone: Tone = stage === CropStage.Ripe ? 'good' : 'plain';
     return [say('line.fieldCrop', { crop, stage: `stage.crop.${stage}`, n: map.cropYield[tile] / 10 }, tone)];
   }
+  if (stage === CropStage.Stubble) return [say('line.fieldStubble', { crop })];
   if (map.water[tile] === 1) return [say('line.fieldUnderWater', { crop })];
   const doy = dayOfYear(s.day);
   if (isSowable(map, tile, doy))

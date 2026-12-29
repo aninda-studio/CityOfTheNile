@@ -34,6 +34,12 @@ const FULL_YIELD_WET = 80;
 const ACC_FARM = 'farm';
 /** The year in which a lost harvest was last written to the log, in `s.acc`. */
 const ACC_LOST_YEAR = 'harvestLostYear';
+/**
+ * Day of the year on which the count of fields reaped starts again. A harvest that comes in late runs
+ * over the new year, up to the day on which the river reaches the fields; what is cut in those weeks
+ * still belongs to it. Nothing sown this year can be ripe before the water has gone.
+ */
+export const NEW_HARVEST_DAY = K.fallEnd;
 
 // Tile codes read in the loops over the whole map, kept at hand so that those loops stay tight.
 const { Empty, Sown, Growing, Ripe, Stubble } = CropStage;
@@ -58,8 +64,9 @@ function slowStep(day: number, rate: number): number {
 
 /**
  * True if this field tile can be sown today: bare, out of the water, damp enough and early enough.
- * A field bears one crop a year, as the flooded land of Egypt did: stubble is not sown again, and
- * becomes bare ground at the new year.
+ * A field bears one crop a year, as the flooded land of Egypt did: stubble is not sown again, and by
+ * the time it has gone the year is too old for sowing. Stubble of last year goes under the flood, or
+ * is gone before the sowing where the water did not come.
  */
 export function isSowable(map: MapState, tile: number, doy: number): boolean {
   if (map.crop[tile] === Crop.None || doy > SOW_LAST_DAY) return false;
@@ -163,8 +170,12 @@ function growAll(s: GameState): number {
     const stage = cropStage[i];
     if (stage === Empty) continue;
     if (stage === Stubble) {
-      // Only for the eye: old stubble is grazed off and trodden down.
-      map.cropAge[i] = Math.min(255, map.cropAge[i] + 1);
+      // Grazed off and trodden down, whatever the calendar says; the flood takes it sooner.
+      map.cropAge[i] += 1;
+      if (map.cropAge[i] >= K.stubbleDays) {
+        clearCrop(map, i, Empty);
+        changed = true;
+      }
       continue;
     }
     if (growTile(s, i)) changed = true;
@@ -250,24 +261,10 @@ function sow(s: GameState, days: number): number {
   return days;
 }
 
-// ---------------------------------------------------------------- the year and the day
-
-/** New-year work: last year's stubble is cleared, so the fields show bare before the flood. */
-export function newYearFarming(s: GameState): void {
-  const map = s.map;
-  const cropStage = map.cropStage;
-  let changed = false;
-  for (let i = 0; i < cropStage.length; i++) {
-    if (cropStage[i] !== Stubble) continue;
-    cropStage[i] = Empty;
-    changed = true;
-  }
-  if (changed) map.cropRev += 1;
-}
+// ---------------------------------------------------------------- the day
 
 export function updateFarming(s: GameState, ctx: SimContext): void {
-  // Harmless if the calendar step has already done it.
-  if (dayOfYear(s.day) === 0) newYearFarming(s);
+  if (dayOfYear(s.day) === NEW_HARVEST_DAY) s.stats.fieldsHarvestedThisYear = 0;
   const ripe = growAll(s);
   const hands = Math.max(0, s.labour.farmHands);
   const carried: number | undefined = s.acc[ACC_FARM];

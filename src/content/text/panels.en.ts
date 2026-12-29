@@ -282,8 +282,11 @@ export const TEXT: Readonly<Record<string, string>> = {
   'panel.flood.lost': 'Buildings lost',
   'panel.flood.breached': 'Dikes breached',
   'panel.flood.foodLost': 'Food spoilt',
+  'panel.flood.ripeLost': 'Ripe fields drowned',
   'panel.flood.allWatered': 'Every field took the water. Sow as the ground comes clear.',
   'panel.flood.someDry': 'The dry fields will bear nothing this year. A canal can carry the water further.',
+  'panel.flood.ripe':
+    'The river came before the harvest was in. It wants more hands next time, or fewer fields.',
   'panel.flood.noFields': 'There were no fields to water. Mark some out before the next flood.',
   'panel.flood.harm': 'The water did harm. Build on higher ground, or hold it off with a dike.',
   'panel.flood.see': 'See it on the map',

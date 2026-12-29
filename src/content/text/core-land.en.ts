@@ -321,6 +321,7 @@ export const TEXT: Record<string, string> = {
   'line.fieldUnderWater':
     'A field of {crop}, under water. The soil is soaking up the water the crop will live on.',
   'line.fieldSowable': 'A field of {crop}, damp enough to sow. Expect about {n} at harvest.',
+  'line.fieldStubble': 'The {crop} is in. A field bears one crop a year.',
   'line.fieldTooLate': 'A field of {crop}. It is too late to sow this year.',
   'line.fieldTooDry': 'A field of {crop}, too dry to sow. It needs the flood, a canal or a shaduf.',
   'line.dikeSound': 'A sound dike. It holds water back up to {cubits} cubits above this ground.',
@@ -340,6 +341,8 @@ export const TEXT: Record<string, string> = {
   // ---------------------------------------------------------------- the log: land and town
   'log.floodPeak': 'The flood has reached its peak: {peak} cubits.',
   'log.floodReport': 'The flood of {peak} cubits has gone. Fields watered: {watered}; left dry: {dry}.',
+  'log.floodRipe':
+    'The river took {n} ripe fields before anybody had cut them. The harvest wants more hands, or fewer fields.',
   'log.floodDamage': 'Flood damage. Buildings damaged: {damaged}; lost: {lost}; dikes breached: {breached}.',
   'log.harvestLost': 'The stores were full: {n} of the harvest was left to rot. Build a granary.',
   'log.hungerLeaving': 'There is no food. {n} people have left, and more will follow each day.',

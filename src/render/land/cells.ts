@@ -46,12 +46,9 @@ export function growthOf(map: MapState, i: number): number {
 /** How far a plot may be ahead of its neighbours or behind them, in the numbers of `growthOf`. */
 const UNEVEN = 22;
 
-/** After so many days the stubble is grazed off, pulled and trodden down, and the ground lies bare. */
-const STUBBLE_DAYS = 85;
-
-/** How much of the stubble is gone since the harvest, 0 to 255. */
+/** How much of the stubble is gone since the harvest, 0 to 255. When all is gone the rules make it bare ground. */
 export function spentOf(map: MapState, i: number): number {
-  return Math.round(clamp((map.cropAge[i] as number) / STUBBLE_DAYS, 0, 1) * 255);
+  return Math.round(clamp((map.cropAge[i] as number) / K.stubbleDays, 0, 1) * 255);
 }
 
 /**

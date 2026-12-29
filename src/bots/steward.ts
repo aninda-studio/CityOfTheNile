@@ -33,7 +33,7 @@ import {
   type SimContext,
   Terrain,
 } from '../core';
-import { SOW_LAST_DAY } from '../core/farming';
+import { NEW_HARVEST_DAY, SOW_LAST_DAY } from '../core/farming';
 import { fieldHandsAsked } from '../core/labour';
 import {
   answerCard,
@@ -740,17 +740,30 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return sum;
   }
 
-  /** Grain fields with the crop still on them, and those reaped since the new year. */
+  /**
+   * Grain fields with this season's crop still on them, and those of them that are reaped. What is ripe
+   * before the flood has gone, or was cut before then, is the tail of last year's harvest.
+   */
   function grainFields(): { standing: number; reaped: number } {
-    const { crop, cropStage } = see.s.map;
+    const { crop, cropStage, cropAge } = see.s.map;
+    const season = see.hud.date.dayOfYear - NEW_HARVEST_DAY;
     let standing = 0;
     let reaped = 0;
     for (let i = 0; i < crop.length; i++) {
       if (crop[i] !== Crop.Grain) continue;
-      if (cropStage[i] === CropStage.Stubble) reaped += 1;
-      else if (cropStage[i] !== CropStage.Empty) standing += 1;
+      const stage = cropStage[i];
+      if (stage === CropStage.Stubble) reaped += cropAge[i] <= season ? 1 : 0;
+      else if (stage === CropStage.Ripe) standing += season > 0 ? 1 : 0;
+      else if (stage !== CropStage.Empty) standing += 1;
     }
     return { standing, reaped };
+  }
+
+  /** The part of a harvest that is grain: the records count grain and flax together. */
+  function shareOfGrain(): number {
+    const grain = fieldsOf(see, Crop.Grain) * K.grainYield;
+    const flax = fieldsOf(see, Crop.Flax) * K.flaxYield;
+    return grain > 0 ? grain / (grain + flax) : 0;
   }
 
   /**
@@ -764,7 +777,9 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const { years, harvestThisYear } = see.s.stats;
     const onTheStalk = standing * GRAIN_PER_FIELD;
     if (onTheStalk > 0 && reaped === 0) return onTheStalk;
-    return Math.max(years[years.length - 1]?.harvest ?? 0, harvestThisYear + onTheStalk) * LEAN_YEAR;
+    const share = shareOfGrain();
+    const lastYear = (years[years.length - 1]?.harvest ?? 0) * share;
+    return Math.max(lastYear, harvestThisYear * share + onTheStalk) * LEAN_YEAR;
   }
 
   /** Bread and beer the crews of the great works under way eat in a day: as many hands as the sites take and the town can spare. */
