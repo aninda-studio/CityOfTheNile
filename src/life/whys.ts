@@ -126,6 +126,7 @@ const OF_PEOPLE = [
   'cutOff',
   'doorstep',
   'field',
+  'glean',
   'hoe',
   'house',
   'pull',

@@ -769,14 +769,23 @@ describe('mission 7: how the steward won the new land', () => {
   test(
     'on hard too, and later than on standard, taken over four valleys',
     () => {
-      const [{ hardYears }] = PLANS;
-      expect(wonInYear(game(M7_FAIYUM, 'hard', hardYears))).toBeLessThanOrEqual(hardYears);
+      const [{ years, hardYears }] = PLANS;
+      const [standard, hard] = [
+        wonInYear(game(M7_FAIYUM, 'standard', years)),
+        wonInYear(game(M7_FAIYUM, 'hard', hardYears)),
+      ];
+      expect(hard).toBeLessThanOrEqual(hardYears);
+      expect(hard).toBeGreaterThanOrEqual(standard);
       // One game says little: a change of a day anywhere moves the end by months either way.
-      const days = (difficulty: Difficulty): number =>
-        [undefined, 11, 12, 13]
-          .map((seed) => game(M7_FAIYUM, difficulty, hardYears, seed).milestones.get('mission won'))
-          .reduce<number>((sum, day) => sum + (day ?? Number.POSITIVE_INFINITY), 0);
-      expect(days('hard')).toBeGreaterThan(days('standard'));
+      const days = (difficulty: Difficulty): number[] =>
+        [undefined, 11, 12, 13].map(
+          (seed) => game(M7_FAIYUM, difficulty, hardYears, seed).milestones.get('mission won') ?? -1,
+        );
+      const all = { standard: days('standard'), hard: days('hard') };
+      // A game that is not won has no day to compare.
+      expect([...all.standard, ...all.hard].filter((day) => day < 0)).toEqual([]);
+      const mean = (of: number[]): number => of.reduce((sum, day) => sum + day, 0) / of.length;
+      expect(mean(all.hard)).toBeGreaterThan(mean(all.standard));
     },
     LONG,
   );
@@ -819,7 +828,7 @@ describe('mission 8: how the steward built at Waset', () => {
  * The school is begun on the first morning its goods are in store, for papyrus is scarce here and the
  * steward gives up a site that has waited for five months.
  */
-function templeAndSchool(from: number): (s: GameState, ctx: SimContext) => void {
+function templeAndSchool(from: number, schoolBegun: () => void): (s: GameState, ctx: SimContext) => void {
   const near = (home: Building, x: number, y: number, steps: number): boolean =>
     Math.abs(home.x + 1 - x) + Math.abs(home.y + 1 - y) <= steps;
   /** Places the building by the most of `homes`, on ground that all but the highest floods spare. Returns those near it. */
@@ -847,6 +856,7 @@ function templeAndSchool(from: number): (s: GameState, ctx: SimContext) => void 
     if (s.day <= from || begun || !inStore(s)) return;
     begun = true;
     placeBy(s, ctx, 'school', served, 12);
+    schoolBegun();
   };
 }
 
@@ -865,13 +875,18 @@ describe('mission 8: homes of the fifth rank', () => {
   ] as const)(
     'a scripted game on %s: with a temple and a school beside the same homes from day %i, the goal is met and the mission won within %i years',
     (difficulty, from, years, every) => {
+      let schools = 0;
       const run = play({
         content: CONTENT,
         mission: M8_WASET.id,
         difficulty,
         years,
-        eachDay: templeAndSchool(from),
+        eachDay: templeAndSchool(from, () => {
+          schools += 1;
+        }),
       });
+      // Without it the script would prove nothing: whatever came of the homes, the steward did alone.
+      expect(schools).toBe(1);
       expect(run.broken).toBe('');
       expect(run.lostOn).toBe(-1);
       expect(wonInYear(run)).toBeLessThanOrEqual(years);

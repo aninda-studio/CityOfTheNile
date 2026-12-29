@@ -547,10 +547,10 @@ describe('mission 5: how the steward built the pyramid', () => {
     LONG,
   );
 
-  // One game says little: a change of a day anywhere moves the end by months either way. So the middle
-  // one of the three counts.
+  // This is the valley that every player gets. In other valleys the steward is late in half of the games
+  // (docs/design/notes/missions.md, 13), and a small change of the rules moves the end by months either way.
   test(
-    'inside the time of the mastery goal in two games of three',
+    'inside the time of the mastery goal, on every difficulty',
     () => {
       const [{ years, hardYears }] = PLANS;
       const finished = [
@@ -559,10 +559,8 @@ describe('mission 5: how the steward built the pyramid', () => {
         game(M5_GIZA, 'hard', hardYears),
       ].map((run) => run.milestones.get('pyramid finished') ?? Number.POSITIVE_INFINITY);
       const speed = M5_GIZA.mastery.find((g) => g.k === 'before');
-      const middle = finished.sort((a, b) => a - b)[1];
-      expect(Math.floor(middle / K.daysPerYear) + 1).toBeLessThanOrEqual(
-        speed?.k === 'before' ? speed.year : 0,
-      );
+      const year = speed?.k === 'before' ? speed.year : 0;
+      expect(finished.map((day) => Math.floor(day / K.daysPerYear) + 1 <= year)).toEqual([true, true, true]);
     },
     LONG,
   );

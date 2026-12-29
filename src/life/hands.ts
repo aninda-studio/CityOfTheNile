@@ -10,7 +10,10 @@ import type { Town } from './town';
 /** The number of the fields, which are no building. */
 export const FIELDS = 0;
 
-/** Whose work it was, where the research says (docs/research/egypt/06): women baked, wove and ran the market. */
+/**
+ * Whose work it was, where the research says (docs/research/egypt/06, docs/research/life/work-steps.md): women
+ * baked, wove and ran the market; only men are shown fishing, herding, and at bricks and stone.
+ */
 const WOMENS_WORK: ReadonlySet<BuildingId> = new Set(['bakery', 'weaver', 'market']);
 const MENS_WORK: ReadonlySet<BuildingId> = new Set([
   'quarry',
@@ -19,7 +22,17 @@ const MENS_WORK: ReadonlySet<BuildingId> = new Set([
   'coppersmith',
   'scribes',
   'temple',
+  'fishery',
+  'pasture',
+  'brickyard',
 ]);
+/**
+ * Women in the fields: in the first two missions nobody knows how the work was shared, so they come when there
+ * are too few men. From the third on no picture shows them there, but for winnowing. From the seventh on they
+ * glean behind the reapers, and later pull flax beside them: one in four of the hands. [guess]
+ */
+const GLEANERS = { from: 7, every: 4 };
+const NO_WOMEN_FROM = 3;
 /** Tiles that somebody is taken to live farther off when the work is not usual for them. */
 const UNUSUAL = 40;
 /** Tiles by which a place that one cannot walk to seems farther. */
@@ -52,14 +65,17 @@ export class Hands {
     const { town } = this;
     if (town.seconds - this.given < EVERY) return;
     this.given = town.seconds;
+    // What only men did is given out first, then the fields, and the rest to whoever is left.
     const wanted = new Map<number, number>();
+    const others = new Map<number, number>();
     for (const b of town.buildings()) {
       if (b.type === 'house' || town.staffedBy(b.type)) continue;
       const n = Math.round(b.staff);
-      if (n > 0) wanted.set(b.id, n);
+      if (n > 0) (isMens(b) ? wanted : others).set(b.id, n);
     }
     const fields = Math.round(town.state.labour.farmHands);
     if (fields > 0) wanted.set(FIELDS, fields);
+    for (const [job, n] of others) wanted.set(job, n);
     this.keepCrews(wanted);
     this.fill(wanted);
   }
@@ -86,7 +102,8 @@ export class Hands {
       this.crews.set(job, crew);
       const b = this.town.building(job);
       while (crew.length < n && free.length > 0) {
-        const k = nearestOf(this.town, free, b);
+        const k = b ? nearestOf(this.town, free, b) : fieldHand(this.town.age, free, crew.length);
+        if (k < 0) break;
         const me = free.splice(k, 1)[0];
         crew.push(me);
         this.jobs.set(me.who, job);
@@ -99,12 +116,18 @@ function canWork(me: Being): boolean {
   return !me.leaving && (me.role === 'man' || me.role === 'woman');
 }
 
-function nearestOf(town: Town, free: readonly Being[], b: Building | undefined): number {
-  if (!b) {
-    // The fields take men before women, whoever comes first.
-    const man = free.findIndex((m) => m.role === 'man');
-    return Math.max(0, man);
-  }
+/** Building was men's work too, whatever it is that is built. */
+const isMens = (b: Building): boolean => MENS_WORK.has(b.type) || b.built < 1 || b.stage !== undefined;
+
+/** The place in the list of the next one for the fields, when so many go already; -1 when nobody is left for them. */
+function fieldHand(age: number, free: readonly Being[], going: number): number {
+  const gleans = age >= GLEANERS.from && going % GLEANERS.every === GLEANERS.every - 1;
+  const first = free.findIndex((m) => m.role === (gleans ? 'woman' : 'man'));
+  return first >= 0 || (age >= NO_WOMEN_FROM && !gleans) ? first : 0;
+}
+
+/** The place in the list of whoever lives nearest to a job. */
+function nearestOf(town: Town, free: readonly Being[], b: Building): number {
   const there = town.places.door(b);
   const land = town.ways.near('person', there.outX, there.outY);
   let best = 0;
@@ -113,7 +136,7 @@ function nearestOf(town: Town, free: readonly Being[], b: Building | undefined):
     const me = free[k];
     const home = me.company.building;
     if (!home) continue;
-    const unusual = me.role === 'man' ? WOMENS_WORK.has(b.type) : MENS_WORK.has(b.type);
+    const unusual = me.role === 'man' ? WOMENS_WORK.has(b.type) : isMens(b);
     let d = Math.abs(home.x - b.x) + Math.abs(home.y - b.y) + (unusual ? UNUSUAL : 0);
     if (d >= least) continue;
     // Whoever lives on the other side of the river comes last.

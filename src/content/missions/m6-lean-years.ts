@@ -60,9 +60,8 @@ const TUTORIAL: readonly TutorialStepDef[] = [
  * on and a falling one, then five lean years with the worst in the fifth and the sixth, and a slow
  * return. A flood of 12 waters about three fifths of the basin and one of 11 less than half: the
  * higher fields stay dry unless a canal reaches them, and the stores of the good years must carry
- * the town. With this script a careful steward's stores fall to four weeks of food on standard and
- * to two weeks on gentle (where its town is larger), and nobody goes hungry
- * (docs/design/notes/missions.md).
+ * the town. With this script a careful steward's stores fall to a few days of food on standard at the
+ * worst, and nobody goes hungry (docs/design/notes/missions.md, 12).
  */
 const FLOODS: readonly number[] = [15.0, 14.6, 13.0, 11.8, 11.2, 11.0, 12.2, 11.4, 13.0, 15.0];
 

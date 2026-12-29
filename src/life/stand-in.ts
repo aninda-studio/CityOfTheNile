@@ -37,6 +37,7 @@ const PERSON_STAYS = [
   'hoe',
   'reap',
   'reap-up',
+  'glean',
   'pluck',
   'pluck-up',
   'sow',

@@ -32,14 +32,32 @@ const DETOUR = 9;
 /** Nobody works where the water stands deeper than this, in tiles: over the knee. */
 const KNEE = 0.1;
 
+/** Something to do in the fields: on what ground, on which crop if not on any, and by what name. */
+interface FieldWork {
+  on: What;
+  crop?: number;
+  why: Why;
+}
+const REAP: FieldWork = { on: 'ripe', crop: Crop.Grain, why: 'reap' };
+const PULL: FieldWork = { on: 'ripe', crop: Crop.Flax, why: 'pull' };
+const GLEAN: FieldWork = { on: 'stubble', crop: Crop.Grain, why: 'glean' };
+
 /** What there is to do in the fields, in the order in which it cannot wait. */
-const FIELD_WORK: readonly (readonly [What, Why])[] = [
-  ['ripe', 'reap'],
-  ['sown', 'sow'],
-  ['growing', 'hoe'],
+const FIELD_WORK: readonly FieldWork[] = [
+  { on: 'ripe', why: 'reap' },
+  { on: 'sown', why: 'sow' },
+  { on: 'growing', why: 'hoe' },
 ];
 
-/** From this mission on men reap almost upright and hold the flax lower on the stem (life/work-steps.md). */
+/** Days for which ears are still picked up behind the reapers. [guess] */
+const GLEANED = 10;
+/** Fields that one looks at before one gives up. */
+const TRIES = 6;
+
+/**
+ * From this mission on one reaps almost upright, and pulls flax hardly stooping, with both hands round a bunch
+ * between hip and knee; before it both were done bent (docs/research/life/work-steps.md, "Reap" and "Flax").
+ */
 const UPRIGHT = 8;
 
 class Household extends Company {
@@ -172,50 +190,63 @@ class Household extends Company {
         yield* this.aboutTheHouse(me, home);
         return;
       }
-      const [spot, work] = found;
-      if (!(yield go(spot, 'field', { near: 0.2 }))) {
+      if (!(yield go(found, 'field', { near: 0.2 }))) {
         yield* this.cutOff(me, home);
         return;
       }
       // Along the row, a little further after every few strokes.
       const along = me.dice.pick([0, Math.PI / 2, Math.PI, -Math.PI / 2]);
       for (let k = 0; k < 5 && me.hour < until; k++) {
-        const [act, why] = this.doneBy(work, me);
-        yield stay(act, me.dice.between(5, 10), why, { face: along });
+        const work = this.workAt(me, me.x, me.y);
+        if (!work) break;
+        yield stay(this.movement(work), me.dice.between(5, 10), work.why, { face: along });
         const next = { x: me.x + Math.cos(along) * 0.3, y: me.y + Math.sin(along) * 0.3 };
-        const g = this.town.places;
-        const i = this.town.land.tile(next.x, next.y);
-        if (i < 0 || !FIELD_WORK.some(([what]) => g.fits(what, i)) || this.town.taken(next.x, next.y, 0.1))
-          break;
-        yield go(next, why, { pace: 0.5 });
+        if (!this.workAt(me, next.x, next.y) || this.town.taken(next.x, next.y, 0.1)) break;
+        yield go(next, work.why, { pace: 0.5 });
       }
     }
   }
 
-  /** The movement of a work, and the word for it, at the spot where one stands: grain is cut, flax is pulled up. */
-  private doneBy(work: Why, me: Being): readonly [string, Why] {
-    if (work !== 'reap') return [work, work];
-    const { land, state, age } = this.town;
-    const upright = age >= UPRIGHT ? '-up' : '';
-    const i = land.tile(me.x, me.y);
-    return i >= 0 && state.map.crop[i] === Crop.Flax
-      ? [`pluck${upright}`, 'pull']
-      : [`reap${upright}`, 'reap'];
+  /**
+   * What somebody does in the fields. The women who come there glean behind the reapers, and from the eighth
+   * mission on pull flax beside the men; how it was shared in the first villages nobody knows.
+   */
+  private fieldWorkOf(me: Being): readonly FieldWork[] {
+    const { age } = this.town;
+    if (me.role === 'man' || age <= 2) return FIELD_WORK;
+    return age >= UPRIGHT ? [PULL, GLEAN] : [GLEAN];
   }
 
-  private fieldNear(me: Being): [Spot, Why] | null {
-    const reach = me.hidden ? 34 : 9;
-    for (const [what, act] of FIELD_WORK) {
-      const spot = this.near(me, what, reach, { roam: 0.3, room: 0.3 });
-      if (spot) return [spot, act];
+  /** The work that waits for somebody at a point: grain is cut, flax is pulled up. */
+  private workAt(me: Being, x: number, y: number): FieldWork | null {
+    const { land, places, state } = this.town;
+    const i = land.tile(x, y);
+    if (i < 0) return null;
+    const { crop, cropAge } = state.map;
+    for (const work of this.fieldWorkOf(me)) {
+      if (!places.fits(work.on, i)) continue;
+      if (work.crop !== undefined && work.crop !== crop[i]) continue;
+      if (work === GLEAN && cropAge[i] > GLEANED) continue;
+      return work.on !== 'ripe' ? work : crop[i] === Crop.Flax ? PULL : REAP;
     }
-    return me.hidden ? null : this.fieldNearHome(me);
+    return null;
   }
 
-  private fieldNearHome(me: Being): [Spot, Why] | null {
-    for (const [what, act] of FIELD_WORK) {
-      const spot = this.near(me, what, 34, { roam: 0.3, room: 0.3 });
-      if (spot) return [spot, act];
+  private movement({ why }: FieldWork): string {
+    const upright = this.town.age >= UPRIGHT ? '-up' : '';
+    return why === 'reap' ? `reap${upright}` : why === 'pull' ? `pluck${upright}` : why;
+  }
+
+  private fieldNear(me: Being): Spot | null {
+    for (const reach of me.hidden ? [34] : [9, 34]) {
+      for (const { on } of this.fieldWorkOf(me)) {
+        // Not every field of the kind will do: half of the stubble is old, and flax stands among the grain.
+        for (let k = 0; k < TRIES; k++) {
+          const spot = this.near(me, on, reach, { roam: 0.3, room: 0.3 });
+          if (!spot) break;
+          if (this.workAt(me, spot.x, spot.y)) return spot;
+        }
+      }
     }
     return null;
   }

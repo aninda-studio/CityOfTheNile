@@ -520,6 +520,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.doorstep': 'Busy before the door of the house.',
   'life.doing.doorstep.going': 'On the way to the doorstep.',
   'life.doing.field': 'On the way to the fields.',
+  'life.doing.glean': 'Picks up the ears that the reapers dropped.',
   'life.doing.hoe': 'Breaks up the soil with a hoe.',
   'life.doing.house': 'Busy in the house.',
   'life.doing.pull': 'Pulls up the flax, root and all.',
