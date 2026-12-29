@@ -15,7 +15,7 @@ export interface Region {
   drift: number;
 }
 
-const NORTH: Region = { rock: [1.08, 1.09, 0.97], drift: 0.25 };
+const NORTH: Region = { rock: [1.08, 1.055, 0.97], drift: 0.25 };
 const THEBES: Region = { rock: [0.86, 0.78, 0.69], drift: 0.25 };
 /**
  * By mission. The hills south of Esna are of brown sandstone, the plateau of Saqqara of light yellow limestone with

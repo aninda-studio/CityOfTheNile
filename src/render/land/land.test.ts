@@ -502,6 +502,75 @@ describe('roads, dikes and canals', () => {
     expect(lines.columns).toBe(Math.ceil(map.w / BLOCK));
     expect(lines.rows).toBe(1);
   });
+
+  /** A valley in which some tiles carry a road, a dike or a canal, and the distances that are drawn in it. */
+  const works = (
+    feature: number,
+    tiles: readonly (readonly [x: number, y: number])[],
+    more: (map: MapState) => void = () => {},
+  ): ((x: number, y: number, kind: number) => number) => {
+    const own = valley();
+    for (const [x, y] of tiles) {
+      own.feature[at(own, x, y)] = feature;
+      if (feature === Feature.Dike) own.dikeHp[at(own, x, y)] = 100;
+    }
+    more(own);
+    const drawn = new Lines(own);
+    drawn.notice(own, []);
+    for (let b = drawn.nextStale(0, 0); b >= 0; b = drawn.nextStale(0, 0)) drawn.draw(own, b);
+    return (x, y, kind) =>
+      ((drawn.data[
+        (Math.floor(y * LINE_SCALE) * drawn.w + Math.floor(x * LINE_SCALE)) * 4 + kind
+      ] as number) /
+        255) *
+      LINE_REACH;
+  };
+  const row = (y: number, from: number, to: number): [number, number][] =>
+    Array.from({ length: to - from }, (_, k) => [from + k, y]);
+
+  it('takes a road on over a canal, but only where it lies on both sides of it', () => {
+    const ditch = (own: MapState): void => {
+      for (let y = 2; y < 9; y++) own.feature[at(own, 15, y)] = Feature.Canal;
+    };
+    const across = works(Feature.Road, [...row(5, 11, 15), ...row(5, 16, 20)], ditch);
+    expect(across(15.5, 5.5, Line.Road)).toBeLessThan(0.25);
+    expect(across(15.5, 5.5, Line.Canal)).toBeLessThan(0.15);
+    // Beside the crossing the ditch lies open.
+    expect(across(15.5, 3.5, Line.Road)).toBeGreaterThan(0.7);
+    // A road that ends at the canal ends there.
+    const until = works(Feature.Road, row(5, 11, 15), ditch);
+    expect(until(14.5, 5.5, Line.Road)).toBeLessThan(0.25);
+    expect(until(15.9, 5.5, Line.Road)).toBeGreaterThan(0.7);
+  });
+
+  it('joins two dikes that touch at a corner, for they hold the water between them', () => {
+    const corner = [...row(4, 11, 15), ...row(5, 15, 19)];
+    const joined = works(Feature.Dike, corner);
+    // From the middle of the one over the corner to the middle of the other there is no gap.
+    for (let t = 0; t <= 1; t += 0.1) expect(joined(14.5 + t, 4.5 + t, Line.Dike)).toBeLessThan(0.2);
+    // One that has been breached holds nothing, so nothing leads over to it.
+    const broken = works(Feature.Dike, corner, (own) => {
+      own.dikeHp[at(own, 15, 5)] = 0;
+    });
+    expect(broken(15.3, 5.3, Line.Dike)).toBeGreaterThan(0.4);
+  });
+
+  it.each([
+    ['dike', Feature.Dike, Line.Dike],
+    ['canal', Feature.Canal, Line.Canal],
+  ] as const)('lets a %s run out into the ground and not end as if cut off', (_name, feature, line) => {
+    // Far from the river, into which a canal would run on.
+    const lone = works(feature, row(5, 2, 6));
+    const along = [3.5, 5.5, 5.6, 5.7, 5.8, 5.9].map((x) => lone(x, 5.5, line));
+    // At its full height or depth over the whole of its tiles but the last half, and there less with every step.
+    expect(along[0]).toBeLessThan(0.15);
+    for (let k = 2; k < along.length; k++)
+      expect(along[k] as number).toBeGreaterThanOrEqual((along[k - 1] as number) - 0.01);
+    expect((along[5] as number) - (along[1] as number)).toBeGreaterThan(0.12);
+    // It still fills its last tile, for that holds or carries the water too.
+    expect(along[5]).toBeLessThan(0.5);
+    expect(lone(6.6, 5.5, line)).toBeGreaterThan(0.6);
+  });
 });
 
 describe('the river through the day', () => {
