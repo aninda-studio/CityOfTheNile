@@ -28,7 +28,9 @@ function nextStep(me: Being, flock: Flock, least: number, most: number): { x: nu
     const r = dice.between(least, most) * (strays && far > 1.2 ? 1.6 : 1);
     const x = me.x + Math.cos(a) * r;
     const y = me.y + Math.sin(a) * r;
-    if (flock.passes(me, x, y) && !flock.town.taken(x, y, me.room + 0.015)) return { x, y };
+    if (!flock.passes(me, x, y) || flock.town.taken(x, y, me.room + 0.015)) continue;
+    // Round somebody who stands before it there may be a pool.
+    if (flock.town.clearTo(me, x, y)) return { x, y };
   }
   return null;
 }

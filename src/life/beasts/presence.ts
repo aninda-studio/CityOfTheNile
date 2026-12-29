@@ -144,6 +144,8 @@ const SHARE: Readonly<Record<string, number>> = { e: 1, c: 0.75, s: 0.2, r: 0.03
 
 /** Seconds for which a group stays in the valley, or stays away: a little more than two shown days. */
 const VISIT = 400;
+/** In the first so many seconds of a town, its first year, nobody comes who is met once in years. */
+const EVERYDAY_FIRST = 329;
 /** Whoever has not come yet stays away when its time in the valley is all but over: so many days before the end. */
 const TOO_LATE = 20;
 
@@ -151,14 +153,20 @@ const TOO_LATE = 20;
 export const shareOf = (kind: string, age: number): number => SHARE[MET[kind]?.[age - 1] ?? '-'] ?? 0;
 
 /**
- * Whether the k-th group of a kind is in the valley at this moment. Each group comes and goes by its own
- * times, always the same for the same town.
+ * Whether the k-th group of a kind is in the valley at this moment. Each group comes and goes by its own times, by
+ * the days for which the town has stood: the same saved game always finds the same guests, and a later one others.
  */
-export function visits(town: Town, name: string, kind: string, k: number): boolean {
+export function visits(
+  town: Pick<Town, 'age' | 'seed' | 'stood'>,
+  name: string,
+  kind: string,
+  k: number,
+): boolean {
   const share = shareOf(kind, town.age);
   if (share >= 1 || share <= 0) return share > 0;
+  if (share <= SHARE.r && town.stood < EVERYDAY_FIRST) return false;
   const seed = seedOf(seedOfWord(name), k, town.seed);
-  return scatter(seed, Math.floor(town.seconds / VISIT + scatter(seed, 1)), 3) < share;
+  return scatter(seed, Math.floor(town.stood / VISIT + scatter(seed, 1)), 3) < share;
 }
 
 /**

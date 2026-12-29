@@ -105,12 +105,17 @@ const STRANGE = 0.7;
 const GETS_USED = 60;
 const FORGETS = 900;
 
+/** Seconds that a day of the calendar takes at the calm pace (`DAY_MS` in src/app/session.ts). */
+const A_DAY = 0.9;
+
 /** The town's fabric for a state. It is asked at every look, and answers with the same list as long as nothing has changed. */
 export type FabricOf = (state: GameState, ctx: SimContext) => readonly Piece[];
 
 export class Town implements Ground {
   /** Seconds of the town's own time since it was opened. */
   seconds = 0;
+  /** Seconds for which it had stood before that: the days of its calendar at the calm pace. */
+  private before = 0;
   readonly land = new Land();
   readonly ways = new Ways(this.land);
   /** Where people go about, for the shy that look for quiet ground. */
@@ -607,9 +612,15 @@ export class Town implements Ground {
 
   private open(state: GameState): void {
     this.opening = true;
+    this.before = state.day * A_DAY;
     this.takeAge(state);
     this.footfall.allot(state.map.w, state.map.h);
     this.unrest.open(state.map, state.buildings);
+  }
+
+  /** Seconds for which the town has stood: whoever comes seldom goes by this, and not by when somebody opens the game. */
+  get stood(): number {
+    return this.before + this.seconds;
   }
 
   private agedFor: MissionDef | null = null;

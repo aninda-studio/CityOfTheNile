@@ -74,7 +74,8 @@ const ON_PASSAGE: readonly Hours[] = [
 
 /**
  * The voices by kind (src/life/kinds/), or by kind and coat where one body stands for several species. A kind that is
- * not here is silent: ibises and storks because they are, the others because no free recording was found.
+ * not here is silent: storks because they only clatter, at the nest, and do not nest in Egypt; the others because no
+ * free recording was found.
  */
 export const VOICES: Readonly<Record<string, Voice>> = {
   // --- kept
@@ -139,7 +140,16 @@ export const VOICES: Readonly<Record<string, Voice>> = {
   raven: { of: 'raven', loud: 95, stands: 60, flies: 40, joins: 0.4, pause: 6 },
   // Alone it bears the full glare of noon.
   kite: { of: 'kite', loud: 90, stands: 45, flies: 34, noon: true, joins: 0.2, pause: 6 },
-  'falcon kestrel': { of: 'falcon', loud: 90, stands: 120, flies: 60, fled: 10, pause: 8 },
+  // Round its eggs and young: laid from the end of March to the end of May.
+  'falcon kestrel': {
+    of: 'falcon',
+    loud: 90,
+    stands: 120,
+    flies: 60,
+    fled: 10,
+    months: [from(3, 15, 7, 15)],
+    pause: 8,
+  },
   swallow: { of: 'swallow', loud: 74, stands: 50, flies: 45, joins: 0.4 },
   // In rings round the cliffs.
   swift: { of: 'swift', loud: 84, flies: 100, hours: EARLY_AND_LATE, joins: 0.6 },

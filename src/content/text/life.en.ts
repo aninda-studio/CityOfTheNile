@@ -244,7 +244,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.flies.beeeater': 'Sails out after a bee, snaps, and goes back to its twig.',
 
   'life.doing.float': 'Rests on the water.',
-  'life.doing.float.hippos': 'Lies in the water up to its eyes.',
+  'life.doing.float.hippos': 'Lies in the water. Eyes, ears and back are out.',
   'life.doing.float.turtle': 'Drifts just under the surface, its snout out like a pipe.',
 
   'life.doing.fly': 'On the wing to a better place.',
@@ -433,7 +433,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.stall': 'Back to its own place.',
 
   'life.doing.stand': 'Stands, and wants for nothing.',
-  'life.doing.stand.game': 'Does nothing. Most of its day goes that way.',
+  'life.doing.stand.game': 'Does nothing, and is in no hurry to end it.',
   'life.doing.stand.going': 'Walks about.',
   'life.doing.stand.young': 'Has stopped short. In a moment it will be off again.',
 
@@ -798,8 +798,7 @@ export const TEXT: Readonly<Record<string, string>> = {
     'No duck was netted more gladly. Pintail drakes lie in the net painted for Khnumhotep at Beni Hasan, c. 1900 BC.',
   'life.note.teal':
     "The excavators of Tell el-Dab'a in the Delta counted some 1,370 bones of ducks. The teal is among the smallest of them and leaves the water in one jump.",
-  'life.note.coot':
-    "It feeds with the ducks and falls into the net with them. At Tell el-Dab'a 233 of its bones were found.",
+  'life.note.coot': "It falls into the net with the ducks. At Tell el-Dab'a 233 of its bones were found.",
   'life.note.moorhen':
     'Three of its bones were found at Merimde, one of the first farming villages at the edge of the Delta.',
   'life.note.lapwing':
@@ -809,7 +808,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.plover':
     'No ancient picture or bone of it is known. It lived on the bare sand banks, buried its eggs and wetted the sand over them; today it is gone from Egypt.',
   'life.note.avocet':
-    "In the tomb of Djehutihotep, c. 1850 BC, avocets hang in bunches from the roof beam of the fowlers' hut, tied by the wings.",
+    "Tied by the wings, avocets hang in bunches from the roof beam of the fowlers' hut in the tomb of Djehutihotep, c. 1850 BC.",
   'life.note.kingfisher':
     'The carvers of the 5th Dynasty already had both moments: the bird that hovers and the bird that falls.',
   'life.note.hoopoe':
@@ -825,15 +824,15 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.yellowwagtail':
     "One kind stays all year, in the fields rather than at the water's edge. Others only pass: in mid-April they go north in large flocks, an ornithologist wrote in 1872.",
   'life.note.quail':
-    'In a carving of the 6th Dynasty some five men hold a fine net over the stubble while about ten quail fly up.',
+    'Some five men hold a fine net over the stubble while about ten quail fly up. The carving is of the 6th Dynasty.',
   'life.note.crow':
     'A naturalist on the Nile saw one crow drive three griffon vultures off a carcass, and wrote it down in 1864.',
   'life.note.raven':
-    'It nested on the pyramids every year, an ornithologist wrote in 1872. It keeps to the desert side and is not found in the Delta.',
+    'In 1872 it still nested on the pyramids every year. It keeps to the desert side and is not found in the Delta.',
   'life.note.kite':
     'Two kites on a heap of fish walk at each other, lift a foot with open claws, then jump and kick. Somebody had watched that closely for the tomb of Niankhkhnum and Khnumhotep, 5th Dynasty.',
   'life.note.vulture':
-    'Day after day it cleared the offal round the villages and then went to a sand bank to drink, an ornithologist wrote in 1872.',
+    'Day after day it cleared the offal round the villages and then went to a sand bank to drink. So it was in 1872.',
   'life.note.griffon': 'The sign for mother is a vulture, and in some pictures at least it is this one.',
   'life.note.falcon':
     "The holy falcon of the pictures is no single bird: lanner, peregrine, hobby and Eleonora's falcon all went into it.",
@@ -846,21 +845,21 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.sandgrouse':
     'It lives in the desert and comes to the river early and towards sunset to drink. In the tomb of Baqet, c. 2000 BC, it has its name beside it.',
   'life.note.cow':
-    'In a tomb at Meir, c. 1950 BC, a herdsman carries the calf on his back, and its mother walks close behind with her head up.',
+    'The herdsman carries the calf on his back, and its mother walks close behind with her head up: a tomb at Meir, c. 1950 BC.',
   'life.note.ox':
     'Of 150 cattle painted between c. 2450 BC and c. 1840 BC, 125 have long horns, 5 short ones and 20 none at all. Those without horns never pull a plough.',
   'life.note.calf':
     'In the tomb of Ptahhotep, c. 2350 BC, tethered calves strain at their ropes toward their mothers.',
   'life.note.donkey':
-    'In the middle of a painted drove, c. 1900 BC, one donkey lies on its back with all four legs in the air.',
+    'One of them lies on its back with all four legs in the air, in the middle of a drove painted c. 1900 BC.',
   'life.note.foal':
     'In a painted drove at Beni Hasan, c. 2000 BC, one foal has lain down while the others walk on.',
   'life.note.sheep': 'The flocks of one great estate of the pyramid age were counted. The sheep came to 974.',
   'life.note.ram':
     'The old kind has level corkscrew horns and a mane at the throat. From c. 1900 BC rams with curled horns walk beside it; one painted flock has three of each.',
   'life.note.lamb':
-    "The old farmers' almanac of the Nile valley gives two days for the lambs: 10 February and 25 August.",
-  'life.note.goat': 'In carvings of the pyramid age men fell a tree, and the goats have come for the leaves.',
+    'An almanac that farmers on the Nile used in 1878 has two days for the lambs: 10 February and 25 August.',
+  'life.note.goat': 'Where men fell a tree the goats come for the leaves. The pyramid age has carved it.',
   'life.note.kid':
     'Carried in the arms, or on the shoulder of a man who leads a calf: so two painters at Beni Hasan show it, c. 2000 BC and c. 1900 BC.',
   'life.note.pig':
@@ -868,15 +867,16 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.piglet':
     'In the villages of our own day a sow has two litters a year, in March and in October, five to eight at a time.',
   'life.note.dog':
-    'On a wall of the pyramid age the herdsman sleeps with his crook in his hand. His dog, at his feet, sleeps too.',
+    'The herdsman sleeps with his crook in his hand. His dog, at his feet, sleeps too. Both are on a wall of the pyramid age.',
   'life.note.cur':
     'Seven small figures of it survive from the 12th Dynasty: short legs, a curly tail, drooping ears. It was the common dog of house and village.',
-  'life.note.hound': 'Hounds had names. Two that are known: Ebony, and Breath-of-life-of-Senbi.',
+  'life.note.hound':
+    'Hounds had names. Two that are known: Breath-of-life-of-Senbi, c. 1960 BC, and Ebony, c. 1470 BC.',
   'life.note.puppy': 'A carving of the pyramid age has puppies in it. Their ears hang.',
   'life.note.cat':
     'A male, a female and four kittens lay in one pit at Hierakonpolis, from before the kings. The kittens were born out of season, and a cat does that only when people feed it.',
   'life.note.goose':
-    'In a painting at Beni Hasan, c. 2000 BC, a goose flies up out of the flock and the man hooks it by the neck with his crook. The ten others walk on.',
+    'One flies up out of the flock, and the man hooks it by the neck with his crook. The ten others walk on. So it is painted at Beni Hasan, c. 2000 BC.',
   'life.note.gosling':
     'Downy young that cannot fly yet walk with the geese in four tombs of the pyramid age.',
   'life.note.yardduck':
@@ -886,13 +886,13 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.monkey':
     "From the pyramid age on painters put it under its lady's chair, where it pulls an onion to pieces or empties a basket. Monkeys came from the south, and only great houses had one.",
   'life.note.baboon':
-    'In a carving of the 5th Dynasty a keeper walks two baboons through the market on leashes, and the male has a boy by the leg who was reaching into a fruit basket.',
+    'A keeper walks two of them through the market on leashes, and the male has a boy by the leg who was reaching into a fruit basket. That was carved in the 5th Dynasty.',
   'life.note.pen-oryx':
-    "In Mereruka's tomb, c. 2300 BC, gazelle, ibex, addax and oryx stand on broad rope collars and eat from box mangers, like cattle.",
+    "Gazelle, ibex, addax and oryx wear broad rope collars and eat from box mangers, like cattle. So they stand in Mereruka's tomb, c. 2300 BC.",
   'life.note.pen-ibex':
     "When it was led out to be shown, one man held it by the horns and muzzle and another pushed from behind. So it is carved in Mereruka's tomb, c. 2300 BC.",
   'life.note.pen-gazelle':
-    'In the tomb of Ptahhotep, c. 2350 BC, two gazelles come home from the desert in two baskets on one yoke.',
+    'Two gazelles come home from the desert in two baskets on one yoke, in the tomb of Ptahhotep, c. 2350 BC.',
   'life.note.hippo':
     '"The hippopotamus hath devoured the rest": so a school text of c. 1250 BC tells what became of the farmer\'s corn.',
   'life.note.hippocalf':
@@ -906,7 +906,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.note.mullet':
     'It jumps over the net. So the men who draw it hold the edge of the net high out of the water.',
   'life.note.gazelle':
-    "In Qenamun's tomb, c. 1420 BC, one lies asleep in a hollow, curled up like a dog, its head on its flank.",
+    "Curled up like a dog, its head on its flank, one lies asleep in a hollow in Qenamun's tomb, c. 1420 BC.",
   'life.note.fawn':
     'Twenty minutes after its birth it can stand. Then it lies hidden, and its mother watches from afar and prances about to draw danger off.',
   'life.note.hartebeest':
@@ -927,15 +927,15 @@ export const TEXT: Readonly<Record<string, string>> = {
     'The jackal of Egypt is now classed as a small wolf. It sleeps by day in old tombs and comes down to the gardens at sunset.',
   'life.note.fox': "The painters' favourite moment: a fox sniffs at a young beast that is just being born.",
   'life.note.hyena':
-    "In Mereruka's tomb, c. 2300 BC, men push food into hyenas that are held or tied. Why, nobody knows.",
+    "Men push food into hyenas that are held or tied: Mereruka's tomb, c. 2300 BC. Why, nobody knows.",
   'life.note.hare':
     "In Qenamun's tomb, c. 1420 BC, one lies flat in its hollow with its ears along its back.",
   'life.note.hedgehog':
-    "In Ptahhotep's tomb, c. 2350 BC, the hunt goes by and a hedgehog comes out of its hillock with a grasshopper or a cricket in its mouth.",
+    "The hunt goes by, and a hedgehog comes out of its hillock with a grasshopper or a cricket in its mouth. It is in Ptahhotep's tomb, c. 2350 BC.",
   'life.note.mongoose':
-    "In Mereruka's marsh, c. 2300 BC, it climbs a papyrus stem toward a nest, a man pulls it back by the tail, and two kingfishers dive at it.",
+    "It climbs a papyrus stem toward a nest, a man pulls it back by the tail, and two kingfishers dive at it. All this goes on in Mereruka's marsh, c. 2300 BC.",
   'life.note.junglecat':
-    'In a painting of c. 1900 BC a yellow-brown cat with a ringed tail sits on a papyrus stem.',
+    'Yellow-brown, with a ringed tail, it sits on a papyrus stem in a painting of c. 1900 BC.',
   'life.note.boar':
     'No bones of wild boar are known in Egypt from before farming, so these may be farm pigs gone wild. They lived in the reed beds of the Delta and the Faiyum until about 1900.',
   'life.note.striped': 'Only the young are striped. The dark bristles come later.',

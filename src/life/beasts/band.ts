@@ -19,7 +19,7 @@ import { follow, go, type Row, type Step, stay, waitFor } from '../steps';
 import { OF_A_BAND, temperAmong, together } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
-import { type Food, GREEN, grows, type Hours, nextBite, SCRUB, SOFT, towards, within } from './common';
+import { type Food, GREEN, grows, type Hours, nextBite, towards, within } from './common';
 import { type Ground, groundNear, tilesOf } from './grounds';
 import { inSeason, type Season, shareOf, visits } from './presence';
 
@@ -38,8 +38,9 @@ export interface Roams {
   readonly quiet: number;
   /** When it comes to the river. */
   readonly drinks?: { readonly year?: Season; readonly at: readonly Hours[] };
-  /** When it feeds in the hot months; in mild weather it feeds all day. */
+  /** When it feeds in the hot months; in mild weather it feeds all day, unless it is one that keeps to its hours. */
   readonly feeds: readonly Hours[];
+  readonly keepsHours?: boolean;
   /** How it takes its food. */
   readonly bite: 'graze' | 'browse' | 'root' | 'peck';
   /** How far they stand from the middle of the band, tiles, and seconds on one ground. */
@@ -80,8 +81,12 @@ const NEARLY_THERE = 1.8;
 const CALM = 14;
 /** Faster than any of them: each runs as fast as its kind can. */
 const FULL_SPEED = 40;
-/** What there is to eat for those who live on the rocks. */
-const LEDGES: Food = new Set([...SCRUB, G.Rock]);
+/** What the game of the desert lives on: scrub, and the dry grass and stubble at its edge. It does not go into the reeds. */
+const DESERT: Food = new Set([G.Sand, G.Grass, G.Stubble]);
+/** For those who live on the rocks, for the ostrich that picks up seeds, and where any of them stands or lies. */
+const LEDGES: Food = new Set([...DESERT, G.Rock]);
+const PICKS: Food = new Set([...DESERT, G.Bare]);
+const DRY_LAND: ReadonlySet<number> = new Set([...LEDGES, ...PICKS, G.Trees]);
 
 export class Band extends Company {
   stage: Stage = 'feed';
@@ -143,7 +148,7 @@ export class Band extends Company {
     const { drinks } = habit;
     if (drinks && (!drinks.year || inSeason(town.day, [drinks.year])) && within(clock, drinks.at))
       return 'water';
-    return within(clock, town.weather.heat > HOT ? habit.feeds : MILD) ? 'feed' : 'rest';
+    return within(clock, habit.keepsHours || town.weather.heat > HOT ? habit.feeds : MILD) ? 'feed' : 'rest';
   }
 
   /** Whether a place is still good: dry, and no house has been built beside it. */
@@ -224,7 +229,7 @@ export class Band extends Company {
     const mother = me.role === 'young' ? this.motherOf(me) : undefined;
     // Whoever has just come in over the edge goes on to its place too, however near that is.
     if (me.claimX < 0 || me.distanceTo(place.x, place.y) > habit.spread + 0.6) {
-      const spot = this.town.spotAround(me, place.x, place.y, habit.spread, 0.08) ?? place;
+      const spot = this.town.spotAround(me, place.x, place.y, habit.spread, 0.08, this.stands) ?? place;
       if (this.flees) yield* this.flee(me, spot, same);
       else if (me.skips > 0) yield go(spot, stage, { near: 0.25 });
       // The young go beside their mothers, wherever these are in the file.
@@ -238,9 +243,19 @@ export class Band extends Company {
 
   /** The beasts of the river land want grass; those of the desert live on its scrub, and find it on the ledges too. */
   private get eats(): Food {
+    if (!this.ofTheDesert) return GREEN;
+    if (this.habit.grounds[0] === 'cliff') return LEDGES;
+    return this.habit.bite === 'peck' ? PICKS : DESERT;
+  }
+
+  private get ofTheDesert(): boolean {
     const [first] = this.habit.grounds;
-    if (first === 'cliff') return LEDGES;
-    return first === 'desert' || first === 'desertEdge' ? (this.habit.bite === 'peck' ? SOFT : SCRUB) : GREEN;
+    return first === 'cliff' || first === 'desert' || first === 'desertEdge';
+  }
+
+  /** Where they stand and lie: those of the river land anywhere. */
+  private get stands(): ReadonlySet<number> | null {
+    return this.ofTheDesert && this.stage !== 'water' ? DRY_LAND : null;
   }
 
   private motherOf(me: Being): Being | undefined {

@@ -80,8 +80,9 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 **Who is there**
 
 16. **Seldom means seldom.** The sheets say of a wild kind that it was there every day, most weeks, a few times a year or once in years. So a band of
-    gazelles comes for a while and is gone again, and most games never see a hyena. A visit is thrown from the town's own seed: the same
-    town has the same guests.
+    gazelles comes for a while and is gone again, and most games never see a hyena. A visit is thrown from the town's own seed and the days for
+    which it has stood: the same saved game has the same guests, and a later one has others. In the first year nobody comes who was met once in
+    years. (When only the seconds since the opening counted, three wild asses and two ostriches greeted every player of Giza each time.)
 17. **Whoever is out at night goes into a hole by day** and is not drawn: the game has no night light, so jackal, fox, hyena, hedgehog and
     bat are met at dusk and at dawn. The barn owl and the night heron have bodies, but nobody sends them out: they would only be seen in the dark.
 18. **The smallest live only where one is looking.** A lizard on a wall is a few points of light. Lizards, rats and mice are told only while the map is seen
@@ -121,6 +122,8 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 **Food, rest and the ground**
 
 31. **Nobody eats where nothing grows.** Every mouthful asks for grass, stubble, marsh or young corn under the mouth, not only for free ground: cattle once grazed on roads and in the sand.
+    The game of the desert lives on scrub, dry grass and stubble and stands on nothing else; wild asses once grazed among the reeds. They and the
+    barbary sheep keep to their hours at dusk and dawn in winter too, when gazelles feed all day.
     Where the land is bare or under water a herd is fed: its people lay out bundles of straw and reeds, and the beasts stand round them.
 32. **A herd at pasture moves with its food.** Between two mouthfuls a beast creeps on for a hand's breadth with its head down. Time goes slowly for a herd that feeds or lies, and faster while it walks,
     so that one sees what it does most of the day. Counted from morning to noon in three towns, pen and road included, a cow now eats for a fifth to a third of the time and lies for a tenth to a fifth; on its ground it eats for half of the time and walks for a sixth. Before, it walked for half of the day.
@@ -165,7 +168,8 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 **Voices**
 
 44. **Recordings, not oscillators.** Birds were first made from sine tones. A made call is at best like the bird, a recorded one is the bird, and whoever knows
-    the valley hears that. Free field recordings were found for 40 kinds of voices; who has none is silent, and storks and ibises are silent because they are.
+    the valley hears that. Free field recordings were found for 40 kinds of voices; who has none is silent. Ibises are
+    among them, though the sacred ibis croaks in flight. Storks are silent because they only clatter at the nest, and they do not nest in Egypt.
 45. **The voice belongs to the movement.** Where a head is large enough to be seen, the voice comes a quarter of a second after the movement began, when the mouth
     opens, and is left out if the movement was broken off.
 46. **The ear is where the eye is**, a hundred metres above the ground at the usual distance. The air swallows high tones first. So a crane is heard over

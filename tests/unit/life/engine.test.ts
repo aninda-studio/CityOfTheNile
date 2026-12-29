@@ -154,7 +154,8 @@ describe('a bird that comes down from high up', () => {
           const { step } = me;
           const before = heights.get(me);
           heights.delete(me);
-          const flies = me.air && step?.do === 'fly' && !step.plunge;
+          // Beyond the edge of the map nobody sees it, and it goes the short way.
+          const flies = me.air && me.seen && step?.do === 'fly' && !step.plunge;
           if (flies) heights.set(me, me.z);
           if (before === undefined) continue;
           if (!me.air) settled++;

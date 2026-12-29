@@ -220,6 +220,57 @@ describe('a band of the desert', () => {
     for (const me of w.beasts) expect(land.quiet[land.tile(me.x, me.y)]).toBeGreaterThanOrEqual(3);
   });
 
+  it.each([
+    ['wildass', 'm1'],
+    ['wildass', 'm5'],
+    ['gazelle', 'm8'],
+    ['oryx', 'm1'],
+    ['ostrich', 'm5'],
+  ] as const)(
+    'stands on sand, dry grass and stubble, never in the reeds or on a road: %s in %s',
+    (kind, town) => {
+      let stands = 0;
+      let wrong = 0;
+      for (const hour of [6, 12, 17.5]) {
+        const w = watch(band(kind), town, JANUARY, hour);
+        const { land } = w.life.town;
+        w.at(hour, 5);
+        w.pass(60, () => {
+          for (const me of w.beasts) {
+            if (me.step?.do !== 'stay' || me.step.why === 'look') continue;
+            stands++;
+            const ground = land.groundAt(me.x, me.y);
+            if (ground === G.Marsh || ground === G.Road || ground === G.Parched) wrong++;
+          }
+        });
+      }
+      expect(stands).toBeGreaterThan(5000);
+      expect(wrong / stands).toBeLessThan(0.01);
+    },
+  );
+
+  it('the shyest feed at dusk and before the day is warm, in the coolest month too', () => {
+    const eats = (kind: string, town: 'm1' | 'm5', hour: number): number => {
+      const w = watch(band(kind), town, JANUARY, hour);
+      w.at(hour, 10);
+      let eaten = 0;
+      let all = 0;
+      w.pass(60, () => {
+        for (const me of w.beasts) {
+          all++;
+          if (me.actName === 'graze' || me.actName === 'browse' || me.actName === 'forage') eaten++;
+        }
+      });
+      return eaten / all;
+    };
+    expect(eats('wildass', 'm5', 17.5)).toBeGreaterThan(0.25);
+    expect(eats('wildass', 'm5', 7)).toBeGreaterThan(0.25);
+    expect(eats('wildass', 'm5', 12)).toBe(0);
+    expect(eats('barbarysheep', 'm1', 12)).toBe(0);
+    // "Winter all day": the gazelle.
+    expect(eats('gazelle', 'm1', 12)).toBeGreaterThan(0.25);
+  });
+
   it('has one with its head up while the others eat', () => {
     const w = watch(band('gazelle'), 'm1', JANUARY, 9);
     w.at(9, 40);
@@ -270,10 +321,18 @@ describe('a band of the desert', () => {
   });
 
   it('is not put to flight by one much smaller than itself', () => {
-    const w = inTown('m1', [band('aurochs'), { ...prowler('junglecat'), sites: () => [1] }], {
-      day: JANUARY,
-      hour: 8,
-    });
+    const there = { sites: () => [1] };
+    const w = inTown(
+      'm1',
+      [
+        { ...band('aurochs'), ...there },
+        { ...prowler('junglecat'), ...there },
+      ],
+      {
+        day: JANUARY,
+        hour: 8,
+      },
+    );
     w.at(8, 40);
     const bull = w.town.beings.find((me) => me.kind.name === 'aurochs' && me.role === 'grown') as Being;
     const cat = w.town.beings.find((me) => me.kind.name === 'junglecat') as Being;

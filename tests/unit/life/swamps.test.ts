@@ -202,7 +202,8 @@ describe('who goes on foot', () => {
 function inTheReeds(kind: string): CompanyKind {
   const habit = HABITS.find((h) => (h.name ?? h.kind) === kind);
   if (!habit) throw new Error(`no flock ${kind}`);
-  return flocksOf({ ...habit, grounds: ['marsh'] });
+  // Which of them are in the valley today is another matter: here they are.
+  return { ...flocksOf({ ...habit, grounds: ['marsh'] }), sites: () => [1, 2, 3] };
 }
 
 describe('birds of the swamp', () => {
@@ -245,8 +246,7 @@ describe('birds of the swamp', () => {
           else if (town.land.depthAt(m.x, m.y) > 0.06) tooDeep++;
         }
       });
-      // A puddle a foot across on its way may be deeper.
-      expect(tooDeep / all, name).toBeLessThan(0.001);
+      expect(tooDeep / all, name).toBeLessThan(0.0002);
       // In two minutes a flock goes to another ground once at most: some twelve seconds in the air.
       expect(up / all, `${name}: in the air`).toBeLessThan(0.15);
     }
@@ -284,7 +284,8 @@ describe('birds of the swamp', () => {
           continue;
         }
         onStems++;
-        const beside = [0, -1, 1, -map.w, map.w].flatMap((d) => clumpsOn(map, tile + d));
+        const row = [-map.w, 0, map.w];
+        const beside = row.flatMap((r) => [-1, 0, 1].flatMap((d) => clumpsOn(map, tile + r + d)));
         const under = beside.find((r) => {
           const [first, last] = [seatOn(r, 0), seatOn(r, 1)];
           const along = x > Math.min(first.x, last.x) - 0.02 && x < Math.max(first.x, last.x) + 0.02;

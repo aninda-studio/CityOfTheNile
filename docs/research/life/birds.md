@@ -335,7 +335,7 @@ Unless a line says otherwise: lengths, colours and legs [3]; wings [10], or [26]
 - **Moves.** Kestrel hangs on quickly beating wings [4], 10–20 m above a field, then dives [20]. Lanner breeds yearly on the pyramids [3, p. 188], hunts quail and doves [20].
 - **Small scenes.** Kites and crows pester the kestrel, which screams [6, p. 24]. A hundred in one clump of palms while locusts streamed past below [3, p. 194].
 - **The holy falcon** of the pictures is a mixture of lanner, peregrine, hobby and Eleonora's falcon [1, p. 174].
-- **Voice.** Kestrel "kee-kee-kee" near its young, lanner "kak-kak" [20].
+- **Voice.** Kestrel "kee-kee-kee" near its young, lanner "kak-kak" [20]. Round Cairo the kestrel lays from the end of March to the end of May, some pairs twice [29]; at a nest with eggs the cock was heard screaming in April 2014 [30]. So it is heard from mid-March to mid-July [inferred].
 
 ### owl (barn owl, little owl)
 - **Looks.** Barn: L 0.34 m (0.07 t), H 0.30, W 1.07 [20]; tawny and grey above, white mask and belly, dark eyes. Little: L 0.22, H 0.20, W 0.56 [20]; brown with cream spots, yellow eyes.
@@ -476,6 +476,8 @@ One main form a kind; its other forms are in the card. **"?" = [guess].** Source
 26. Magyar Madártani és Természetvédelmi Egyesület (BirdLife Hungary, with the national ringing centre), bird database, pages by kind. https://mme.hu/en/magyarorszagmadarai/madaradatbazis-gypful (griffon; the last six letters change with the kind), opened 25 December 2026. National ringing centre.
 27. V. A. Tucker, "Gliding Birds: Descending Flight of the White-Backed Vulture, *Gyps africanus*", *J. Exp. Biol.* 140, 1988, pp. 325–344. https://doi.org/10.1242/jeb.140.1.325 , abstract only, opened 28 December 2026. Peer-reviewed tracking study.
 28. C. J. Pennycuick, "Gliding Flight of the White-Backed Vulture *Gyps africanus*", *J. Exp. Biol.* 55, 1971, pp. 13–38. https://doi.org/10.1242/jeb.55.1.13 , abstract only, opened 28 December 2026. Peer-reviewed field study from a motor glider.
+29. W. Raw, "Field Notes on the Birds of Lower Egypt", *The Ibis*, eleventh series, 3, 1921, p. 364. https://archive.org/details/biostor-284454 , opened 29 December 2026. Field notes of 1915–1919, before the dams.
+30. The American University in Cairo, "AUC Team First in Africa to Observe Kestrel Falcon Breeding", 4 May 2014. https://www.aucegypt.edu/news/stories/auc-team-first-africa-observe-kestrel-falcon-breeding , opened 29 December 2026. University news on a study under way.
 
 ## Not found
 

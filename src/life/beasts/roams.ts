@@ -78,6 +78,7 @@ export const ROAMS: readonly Roams[] = [
     most: 1,
     grounds: ['cliff', 'desertEdge'],
     quiet: 5,
+    keepsHours: true,
     feeds: [
       [5, 8],
       [17, 20],
@@ -116,8 +117,9 @@ export const ROAMS: readonly Roams[] = [
     fright: 'faces',
   },
   {
-    // It grazes at dusk and by night, scents a man, and is gone.
+    // It grazes at dusk and by night, scents a man, and is gone. Nobody sees it feed at noon, in winter either.
     kind: 'wildass',
+    keepsHours: true,
     group: [2, 5],
     each: 240,
     most: 1,

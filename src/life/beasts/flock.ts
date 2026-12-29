@@ -67,6 +67,8 @@ const IN_ONE_FLIGHT = 4;
 const FILM = 0.012;
 /** So far apart, in tiles, the points of a way are looked at. What is narrower than that among the reeds is a puddle. */
 const STRIDE = 0.04;
+/** And so far to either side of it. */
+const BESIDE = 0.03;
 /** Water that bears a duck, in tiles: a hand deep. */
 const BEARS = 0.03;
 /** Water over the fields on which a flock comes down although it will be gone in some weeks: a man's knee and more. */
@@ -410,9 +412,19 @@ export class Flock extends Company {
 
   /** Whether the straight way there is one for it all along: a crane walks round the pools, a duck does not cross the reeds. */
   passes(me: Being, x: number, y: number): boolean {
-    const n = Math.ceil(me.distanceTo(x, y) / STRIDE);
+    const far = me.distanceTo(x, y);
+    const n = Math.ceil(far / STRIDE);
+    // It does not walk as straight as a line: whoever cannot swim keeps clear of a pool beside its way too.
+    const aside = this.swims || far === 0 ? 0 : BESIDE / far;
+    const [dx, dy] = [x - me.x, y - me.y];
     for (let k = 1; k <= n; k++) {
-      if (!this.stands(me.x + ((x - me.x) * k) / n, me.y + ((y - me.y) * k) / n)) return false;
+      const [at, on] = [me.x + (dx * k) / n, me.y + (dy * k) / n];
+      if (!this.stands(at, on)) return false;
+      if (
+        aside &&
+        !(this.stands(at - dy * aside, on + dx * aside) && this.stands(at + dy * aside, on - dx * aside))
+      )
+        return false;
     }
     return true;
   }
