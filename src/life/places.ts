@@ -88,6 +88,8 @@ export interface WayDown {
 /** Where a boat lands: the way down to her, as far as right before her stem, and the point of the water's edge on which that is drawn up. */
 export interface LandingPlace extends WayDown {
   readonly bow: Point;
+  /** Beside her stem, on that side from which the river comes: where one stands who holds her. */
+  readonly beside: Spot;
 }
 
 /** What can be looked for in the open. */
@@ -171,6 +173,8 @@ export const OFF_THE_BRINK = 0.2;
 const ABREAST = [0, 0.18, -0.18, 0.36, -0.36, 0.54, -0.54];
 /** The same where a ferry lands, on that side of its boat from which the river comes: her stern lies on the other. */
 const BESIDE_A_BOAT = [0.42, 0.6];
+/** So far beside her stem stands the man who holds her, on that side too. */
+const AT_THE_BOW = 0.2;
 /** On a way down to the river each keeps so far to the right of its middle, that those with full jars get past. */
 const TO_THE_RIGHT = 0.09;
 /** So many tiles farther one goes to a way down at whose top nobody waits. */
@@ -491,8 +495,8 @@ export class Places {
   }
 
   /**
-   * The place at which the boat of a building lands, on the building's own side of the river or `over` on the other. Null
-   * when there is none, and when the river stands so high that nobody gets down to it dry.
+   * The place at which the boat of a building lands, on the building's own side of the river or `over` on the other; null
+   * when there is none. When the river stands over the whole of the way, she lies at its top.
    */
   landing(of: number, over: boolean): LandingPlace | null {
     const landing = this.landings.find(
@@ -500,20 +504,23 @@ export class Places {
     );
     if (!landing) return null;
     const way = seenOf(landing);
-    const [top] = way;
-    if (this.land.depthAt(top.x, top.y) > 0) return null;
+    const [top, next] = way;
+    const up = way[way.length - 1].x > top.x ? 1 : -1;
     const line = this.toTheBrink(way, 0, 0);
     const bow = line[line.length - 1];
     const down = shortened(line, BEFORE_THE_BRINK);
-    if (down.length < 2) return null;
     const foot = down[down.length - 1];
-    const from = down[down.length - 2];
-    const face = Math.atan2(bow.y - from.y, bow.x - from.x);
+    const from = down.length > 1 ? down[down.length - 2] : top;
+    const to = down.length > 1 ? bow : next;
+    const face = Math.atan2(to.y - from.y, to.x - from.x);
+    const holds = this.dryPart(way, 0, AT_THE_BOW * up);
+    const { x, y } = holds[holds.length - 1];
     return {
       top: { x: top.x, y: top.y, face },
       foot: { ...foot, face, way: down.slice(1) },
       back: down.slice(0, -1).reverse(),
       bow,
+      beside: { x, y, face: Math.atan2(bow.y - y, bow.x - x) },
     };
   }
 

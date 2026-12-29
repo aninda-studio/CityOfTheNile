@@ -416,6 +416,12 @@ export class Town implements Ground {
     me.heading = door.face + Math.PI;
   }
 
+  /** Somebody has come on to the ground of a building otherwise than by its door, over the water: by that it goes on. */
+  standsIn(me: Being, b: Building): void {
+    me.door = this.places.door(b);
+    me.doorOf = b;
+  }
+
   /** Puts somebody new at the edge of the map, on the side that is nearest to a point. */
   putAtEdge(me: Being, x = me.x, y = me.y): void {
     me.x = x;

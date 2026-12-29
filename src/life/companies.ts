@@ -17,12 +17,14 @@ import { SMALL } from './beasts/small';
 import { AT_HOME_SORTS } from './beasts/stalls';
 import { WATERS } from './beasts/waters';
 import { YARD_FLOCKS } from './beasts/yardflock';
+import { FERRIES } from './boats/ferry';
 import type { CompanyKind } from './company';
 import { HOUSEHOLDS } from './errands';
 
 export const COMPANIES: readonly CompanyKind[] = [
   HERDS,
   HOUSEHOLDS,
+  FERRIES,
   ...AT_HOME_SORTS,
   DOGS,
   ...YARD_FLOCKS,
