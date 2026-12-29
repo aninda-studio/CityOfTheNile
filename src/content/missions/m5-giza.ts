@@ -88,7 +88,7 @@ export const M5_GIZA: MissionDef = {
   start: {
     people: 80,
     stock: {
-      grain: 600,
+      grain: 720,
       fish: 80,
       rations: 120,
       reeds: 120,

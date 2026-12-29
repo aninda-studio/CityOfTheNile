@@ -94,7 +94,7 @@ export const M6_LEAN_YEARS: MissionDef = {
   start: {
     people: 70,
     stock: {
-      grain: 500,
+      grain: 600,
       fish: 60,
       rations: 40,
       reeds: 100,
@@ -229,7 +229,7 @@ export const M6_LEAN_YEARS: MissionDef = {
       // harvest. Refusing is allowed: it costs some ma'at and nothing else, and neither request is a
       // main goal.
       id: 'm6.aid1',
-      day: dayOf(4, 250),
+      day: dayOf(4, 295),
       good: 'grain',
       n: 400,
       days: 200,
@@ -239,7 +239,7 @@ export const M6_LEAN_YEARS: MissionDef = {
     {
       // After the worst harvest of the ten years: the gift is about a month of the town's own food.
       id: 'm6.aid2',
-      day: dayOf(6, 250),
+      day: dayOf(6, 295),
       good: 'grain',
       n: 600,
       days: 240,

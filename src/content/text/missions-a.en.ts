@@ -208,7 +208,7 @@ const M2: Record<string, string> = {
     'The fields around Nubt, downriver, have given a poor harvest. Its people ask for {n} measures of {good}, and offer timber in return.',
   'card.m2.feast.title': 'A feast at the great court',
   'card.m2.feast.text':
-    'The harvest is in and people are gathering at the court of the shrine. A feast of bread and beer would be long remembered.',
+    'People are gathering at the court of the shrine. A feast of bread and beer would be long remembered.',
   'card.m2.feast.o1': 'Hold a great feast',
   'card.m2.feast.o2': 'Hold a modest one',
   'card.m2.feast.o3': 'Not this year',

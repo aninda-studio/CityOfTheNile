@@ -197,6 +197,28 @@ describe('fields: growth', () => {
     expect(l.s.map.cropYield[i]).toBe(10 * K.grainYield);
   });
 
+  it('ripens flax a month before the grain beside it, and lets it stand as long before it wastes', () => {
+    const l = farm(2);
+    const [flax, grain] = [field(l, 0), field(l, 1)];
+    l.s.map.crop[flax] = Crop.Flax;
+    setCrop(l, flax, Growing, K.flaxDays - 1, 40);
+    setCrop(l, grain, Growing, K.flaxDays - 1, 60);
+    farmDay(l, 0);
+    expect(l.s.map.cropStage[flax]).toBe(Ripe);
+    expect(l.s.map.cropStage[grain]).toBe(Growing);
+    expect(K.growDays - K.flaxDays).toBe(30);
+    farmDays(l, K.ripeGrace, 0);
+    expect(l.s.map.cropStage[grain]).toBe(Ripe);
+    expect(l.s.map.cropYield[flax]).toBe(40);
+    farmDays(l, 3, 0);
+    expect(l.s.map.cropYield[flax]).toBeLessThan(40);
+    expect(l.s.map.cropYield[grain]).toBe(60);
+  });
+
+  it('has the last seed ripe before the next flood is even foretold', () => {
+    expect(SOW_LAST_DAY + K.growDays).toBeLessThanOrEqual(K.forecastStartDay);
+  });
+
   it('bumps the crop revision when a stage changes, and only then', () => {
     const l = farm(1);
     setCrop(l, field(l), Sown, 5);
@@ -263,7 +285,7 @@ describe('fields: harvest', () => {
   it('brings flax in as flax', () => {
     const l = farm(1, SHEMU);
     l.s.map.crop[field(l)] = Crop.Flax;
-    setCrop(l, field(l), Ripe, K.growDays, 28);
+    setCrop(l, field(l), Ripe, K.flaxDays, 28);
     farmDay(l, 10);
     expect(l.s.stock.flax).toBeCloseTo(2.8, 6);
     expect(l.s.stock.grain).toBe(0);

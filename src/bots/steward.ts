@@ -198,7 +198,7 @@ const GARDEN_SAFE = 16;
  */
 const HARVEST_DAYS = 50;
 /** About when the grain comes in, as a day of the year. */
-const HARVEST_DAY = 225;
+const HARVEST_DAY = 270;
 /** Grain a careful steward counts on from one field in an ordinary year, and in a lean one. */
 const GRAIN_PER_FIELD = 3;
 const LEAN_YEAR = 0.7;
@@ -213,10 +213,13 @@ const RATIONS_TO_BEGIN = 30;
 const RATIONS_TO_RESUME = 40;
 /** People from which a settlement is expected to have a shrine. */
 const SHRINE_FROM_PEOPLE = 50;
+/** How full the bar of a standing must be for a few shrines to do the rest, and how many those few are. */
+const STANDING_NEAR = 0.9;
+const SHRINES_FOR_STANDING = 4;
 /** The day of the year from which earth is moved: the harvest is in and the farmers are free. */
-const DRY_MONTHS_FROM = 245;
+const DRY_MONTHS_FROM = 290;
 /** The day of the year on which a canal is ordered. */
-const CANAL_DAY = 250;
+const CANAL_DAY = 295;
 const CANALS_AT_MOST = 3;
 /** A forecast is taken as a warning once its range is no wider than this many cubits. */
 const FORECAST_TRUSTED_WIDTH = 4;
@@ -1047,9 +1050,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const hungry = unfed[Math.floor(unfed.length / 2)];
     // Past a few more markets than a town of this size keeps, another is no cure for hunger: it would
     // only take the hands that the potter and the bakery wait for.
-    const marketsEnough =
-      see.count('market') >=
-      URGENT_MARKETS_MORE + SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / PEOPLE_PER_MARKET);
+    const marketsEnough = see.count('market') >= URGENT_MARKETS_MORE + servicesAtMost('market');
     if (hungry && !see.all('market').some((b) => !b.active) && !(see.offers('market') && marketsEnough)) {
       // Where the mission has no market, a granary beside the homes hands them their food.
       const type = see.offers('market') ? 'market' : 'granary';
@@ -1068,6 +1069,12 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return see.all(type).some((b) => sameQuarter(b) && near(b));
   }
 
+  /** Buildings of one kind of service that are plenty for a town of this size. */
+  function servicesAtMost(type: BuildingId): number {
+    const each = type === 'market' ? PEOPLE_PER_MARKET : PEOPLE_PER_SERVICE;
+    return SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / each);
+  }
+
   /** A service placed where the homes that ask for it stand, once those there already are at work. */
   function serviceFor(list: Want[], type: BuildingId, askers: Building[], atLeast = 0): void {
     const idle = see.all(type).some((b) => !b.active);
@@ -1075,10 +1082,22 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const asker = unserved[Math.floor(unserved.length / 2)];
     // A home that still asks with this many about is cut off by water or by walls: one more beside it
     // would stand as idle as the last, and take a worker from the bakery.
-    const each = type === 'market' ? PEOPLE_PER_MARKET : PEOPLE_PER_SERVICE;
-    const plenty = see.count(type) >= SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / each);
+    const plenty = see.count(type) >= servicesAtMost(type);
     if (see.count(type) < atLeast) list.push({ type, where: amongWorks });
     else if (asker && !idle && !plenty) list.push({ type, where: () => closeTo(asker, SERVICE_LOOK) });
+  }
+
+  /**
+   * True while a goal's standing is held up by the town and not by its people: they are enough, and
+   * the bar stops a little short of full. A town can stand so for years, with every home content and
+   * nothing left to ask for. What helps then is one more thing that a town is known by.
+   */
+  function standingNearlyReached(): boolean {
+    return see.ctx.mission.goals.some((goal, i) => {
+      const mark = see.s.goals[i];
+      if (goal.k !== 'rank' || !mark || mark.done) return false;
+      return see.hud.people >= (K.rankPeople[goal.n] ?? 0) && mark.progress >= STANDING_NEAR;
+    });
   }
 
   /** The careless steward's whole plan: homes, and whatever the alerts shout about. */
@@ -1173,6 +1192,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     more('bakery', Math.max(forHomes, bakeriesForCrews()), forStores);
     more('cemetery', see.hud.rank >= 1 ? 1 : 0, onRock);
     serviceFor(list, 'court', asking('line.advicePlace:b.court'), see.done('bakery') > 0 ? 1 : 0);
+    const shrinesAtMost = servicesAtMost('shrine') + SHRINES_FOR_STANDING;
+    if (standingNearlyReached()) more('shrine', Math.min(see.count('shrine') + 1, shrinesAtMost));
   }
 
   function knowledgeWants(list: Want[]): void {

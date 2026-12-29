@@ -150,7 +150,7 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---- goods
   'good.grain.h':
-    "The grains of Egypt were emmer, a kind of wheat, for bread, and barley for beer. It was sown on the wet soil in October and November and reaped five to six months later, first in the south, with no further watering, so one summer's flood decided the next year's food. In the game the grain ripens faster than that.",
+    "The grains of Egypt were emmer, a kind of wheat, for bread, and barley for beer. It was sown on the wet soil in October and November and reaped five to six months later, first in the south, with no further watering, so one summer's flood decided the next year's food. In the game it takes five months wherever it grows.",
   'good.fish.h':
     "Fish were plentiful in every season: tilapia, catfish, Nile perch and others. Split and dried in the sun, they kept, and were given out as part of workmen's pay.",
   'good.vegetables.h':
@@ -176,7 +176,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'good.pottery.h':
     "Fired clay jars, bowls and bread moulds, needed by every household. In the builders' town at Giza broken bread pots lie in hundreds of thousands of pieces.",
   'good.flax.h':
-    'Flax was a winter field crop, grown like the grain on land that the flood had left wet. Its stems give the fibre for linen and rope, and its seed can be pressed for oil.',
+    'Flax was a winter field crop, grown like the grain on land that the flood had left wet, and pulled up whole, not cut, some weeks before the grain was ripe. Its stems give the fibre for linen and rope, and its seed can be pressed for oil.',
   'good.linen.h':
     'Linen, woven from flax, clothed almost everyone, in grades from coarse cloth to a fine, nearly transparent weave. Cloth was also a common means of payment.',
   'good.papyrus.h':

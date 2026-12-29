@@ -820,7 +820,7 @@ export class YardFlock extends Company {
         yield stay('stand', dice.between(1, 2), 'rest', { face, until });
       const [chosen, , least, most] = oneOf(dice, this.habit.rests);
       // Again and again she rolls over on to her side, so that her litter can suck.
-      const act = !flat && this.suckles(me) ? 'sleep' : chosen;
+      const act: string = !flat && this.suckles(me) ? 'sleep' : chosen;
       flat = act === 'sleep';
       yield stay(act, dice.between(least, most), 'rest', { until });
     }

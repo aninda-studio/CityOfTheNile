@@ -183,7 +183,7 @@ export const M3_WHITE_WALLS: MissionDef = {
   requests: [
     {
       id: 'm3.kingsGrain',
-      day: dayOf(3, 260),
+      day: dayOf(3, 305),
       good: 'grain',
       n: 150,
       days: 200,

@@ -77,7 +77,7 @@ export const M7_FAIYUM: MissionDef = {
   start: {
     people: 60,
     stock: {
-      grain: 450,
+      grain: 540,
       fish: 60,
       rations: 40,
       reeds: 100,
@@ -210,7 +210,7 @@ export const M7_FAIYUM: MissionDef = {
     {
       // Asked after the second harvest, so that it falls inside the mission and not after its end.
       id: 'm7.residence',
-      day: dayOf(2, 260),
+      day: dayOf(2, 305),
       good: 'grain',
       n: 300,
       days: 150,

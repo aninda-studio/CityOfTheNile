@@ -76,7 +76,7 @@ export const M4_SAQQARA: MissionDef = {
   start: {
     people: 60,
     stock: {
-      grain: 420,
+      grain: 510,
       fish: 60,
       rations: 60,
       reeds: 100,

@@ -89,7 +89,7 @@ export const M8_WASET: MissionDef = {
   start: {
     people: 90,
     stock: {
-      grain: 650,
+      grain: 780,
       fish: 80,
       rations: 100,
       reeds: 120,

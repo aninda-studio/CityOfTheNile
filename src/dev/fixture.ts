@@ -18,6 +18,7 @@
 // it but the first town centre and fields: that is what the ground art is judged on.
 import { CONTENT, missionById } from '../content';
 import { K, QC } from '../core/constants';
+import { daysToRipe } from '../core/farming';
 import { floodReachAt } from '../core/flood';
 import { Band, findStartSite, generateLand, type Land } from '../core/mapgen';
 import { emptyState, makeBuilding, makeContext } from '../core/state';
@@ -327,7 +328,7 @@ function sowForSeason(
   else if (season === 'dry') sow(land, x0, y0, x1, y1, crop, CropStage.Stubble, 0);
   else if (season === 'growing') {
     // The late blocks are being sown from the north; the rest stand green.
-    if (!late) sow(land, x0, y0, x1, y1, crop, CropStage.Growing, 70);
+    if (!late) sow(land, x0, y0, x1, y1, crop, CropStage.Growing, Math.round(daysToRipe(crop) * 0.65));
     else {
       const mid = Math.floor((y0 + y1) / 2);
       sow(land, x0, y0, x1, mid, crop, CropStage.Growing, 18);
@@ -335,7 +336,7 @@ function sowForSeason(
     }
   } else {
     // The early blocks are being cut from the north; the late ones still stand ripe.
-    sow(land, x0, y0, x1, y1, crop, CropStage.Ripe, K.growDays + 4);
+    sow(land, x0, y0, x1, y1, crop, CropStage.Ripe, daysToRipe(crop) + 4);
     if (!late) sow(land, x0, y0, x1, y0 + Math.floor((y1 - y0) / 3), crop, CropStage.Stubble, 0);
   }
 }

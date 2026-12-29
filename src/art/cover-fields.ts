@@ -10,6 +10,7 @@
 // one behind it, as in the rest of the map. Everything stays inside its own tile and is placed by tile
 // coordinates, so fields meet without a seam.
 import { K } from '../core/constants';
+import { daysToRipe } from '../core/farming';
 import { Crop, CropStage, type MapState } from '../core/types';
 import { type Ctx2D, lineW, vary } from './brush';
 import { alpha, mix, SOIL_TONES } from './ground-tones';
@@ -64,8 +65,8 @@ export function isField(map: MapState, x: number, y: number): boolean {
  * How far a growing crop has come, in four steps (0 sprouts .. 3 nearly ripe). The picture changes only
  * when this does, so a renderer that caches the cover can use it to know when to repaint.
  */
-export function growthStep(age: number): number {
-  const t = (age - GROW_START) / (K.growDays - GROW_START);
+export function growthStep(age: number, crop: number): number {
+  const t = (age - GROW_START) / (daysToRipe(crop) - GROW_START);
   return Math.max(0, Math.min(3, Math.floor(t * 4)));
 }
 
@@ -363,7 +364,7 @@ function fillHeads(c: Ctx2D, p: Plot, h: number): void {
 }
 
 function drawGrowing(c: Ctx2D, p: Plot, flax: boolean, age: number): void {
-  const step = growthStep(age);
+  const step = growthStep(age, flax ? Crop.Flax : Crop.Grain);
   fillBed(c, p, BED_SOWN);
   if (step === 0) {
     strokeFurrows(c, p, FURROW, Math.max(1, p.s / 24));

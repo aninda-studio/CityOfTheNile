@@ -142,7 +142,7 @@ export const NOTE_WORKS: Readonly<Record<string, readonly string[]>> = {
   'good.granite.h': [monuments.petrieGizeh, early.pyramidArt, economy.harrellQuarries],
   'good.copper.h': [economy.davey, economy.lucas, economy.haring],
   'good.pottery.h': [economy.nicholsonPottery, monuments.murray],
-  'good.flax.h': [river.butzer, economy.lingRoth, economy.lucas],
+  'good.flax.h': [river.butzer, pictures.foadenNotes, economy.lingRoth, economy.lucas],
   'good.linen.h': [economy.lingRoth, economy.haring],
   'good.papyrus.h': [economy.leach, economy.vymazalovaAccounts, society.woods],
   'good.tools.h': [economy.lucas, economy.davey],

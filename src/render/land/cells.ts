@@ -4,6 +4,7 @@
 // features, the state of a field, how far its crop has grown, plans. A second, softer picture holds the
 // moisture. Both are small enough to be packed afresh every day. Nothing here touches PixiJS.
 import { K } from '../../core/constants';
+import { daysToRipe } from '../../core/farming';
 import type { Plots } from '../../core/plots';
 import { Crop, CropStage, Feature, type MapState, Terrain } from '../../core/types';
 import { type Block, Blocks } from './blocks';
@@ -38,7 +39,7 @@ export function fieldState(map: MapState, i: number): number {
 
 /** How far a crop has come from sprout to ripeness, 0 to 255. */
 export function growthOf(map: MapState, i: number): number {
-  const t = ((map.cropAge[i] as number) - GROW_START) / (K.growDays - GROW_START);
+  const t = ((map.cropAge[i] as number) - GROW_START) / (daysToRipe(map.crop[i] as number) - GROW_START);
   return Math.round(clamp(t, 0, 1) * 255);
 }
 

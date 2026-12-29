@@ -20,7 +20,7 @@ import { plotsOf } from './plots';
 import { Crop, CropStage, type GameState, type GoodId, type MapState, type SimContext } from './types';
 
 /** Last day of the year on which seed still has time to ripen before the next flood. */
-export const SOW_LAST_DAY = 200;
+export const SOW_LAST_DAY = 180;
 /** Days from sowing until the shoots show. */
 const SPROUT_DAYS = 10;
 /** Sowing and harvest are each spread over about this many days, which sets the hands they ask for. */
@@ -109,6 +109,9 @@ export function yieldIfSown(map: MapState, tile: number): number {
 
 // ---------------------------------------------------------------- growth
 
+/** Days from sowing until a crop is ripe. Flax goes first: it is pulled in the month before the grain is cut. */
+export const daysToRipe = (crop: number): number => (crop === Crop.Flax ? K.flaxDays : K.growDays);
+
 function clearCrop(map: MapState, tile: number, stage: number): void {
   map.cropStage[tile] = stage;
   map.cropAge[tile] = 0;
@@ -133,15 +136,16 @@ function growTile(s: GameState, tile: number): boolean {
   const age = Math.min(255, map.cropAge[tile] + 1);
   map.cropAge[tile] = age;
   const stage = map.cropStage[tile];
+  const ripeAt = daysToRipe(map.crop[tile]);
   if (stage === Sown && age >= SPROUT_DAYS) {
     map.cropStage[tile] = Growing;
     return true;
   }
-  if (stage === Growing && age >= K.growDays) {
+  if (stage === Growing && age >= ripeAt) {
     map.cropStage[tile] = Ripe;
     return true;
   }
-  if (stage !== Ripe || age <= K.growDays + K.ripeGrace) return false;
+  if (stage !== Ripe || age <= ripeAt + K.ripeGrace) return false;
   const left = map.cropYield[tile] - wasteToday(s.day, tile, map.cropYield[tile]);
   map.cropYield[tile] = Math.max(0, left);
   // Nothing worth cutting is left: the field is as good as stubble.

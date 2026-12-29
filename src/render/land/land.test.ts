@@ -306,6 +306,10 @@ describe('what is packed for each tile', () => {
     map.crop[i] = Crop.Flax;
     map.cropStage[i] = CropStage.Growing;
     expect(fieldState(map, i)).toBe(Field.Growing + FLAX);
+    map.cropAge[i] = K.flaxDays;
+    expect(growthOf(map, i)).toBe(255);
+    map.crop[i] = Crop.Grain;
+    expect(growthOf(map, i)).toBeLessThan(220);
     map.cropAge[i] = K.growDays;
     expect(growthOf(map, i)).toBe(255);
     map.cropAge[i] = 0;
