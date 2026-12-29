@@ -85,6 +85,11 @@ export interface WayDown {
   readonly back: readonly Point[];
 }
 
+/** Where a boat lands: the way down to her, as far as right before her stem, and the point of the water's edge on which that is drawn up. */
+export interface LandingPlace extends WayDown {
+  readonly bow: Point;
+}
+
 /** What can be looked for in the open. */
 export type What =
   /** Dry ground at the water's edge, facing the water; and the water's edge itself, to drink standing in it. */
@@ -164,6 +169,8 @@ const ASKEW = 0.9;
 export const OFF_THE_BRINK = 0.2;
 /** Where those who draw water at the foot of a way down stand beside one another, in tiles to its right or left. */
 const ABREAST = [0, 0.18, -0.18, 0.36, -0.36, 0.54, -0.54];
+/** The same where a ferry lands, on that side of its boat from which the river comes: her stern lies on the other. */
+const BESIDE_A_BOAT = [0.42, 0.6];
 /** On a way down to the river each keeps so far to the right of its middle, that those with full jars get past. */
 const TO_THE_RIGHT = 0.09;
 /** So many tiles farther one goes to a way down at whose top nobody waits. */
@@ -430,32 +437,30 @@ export class Places {
 
   /** The top of the nearest way down to the river from a point, for whoever fetches water; null when there is none. */
   landingNear(x: number, y: number, by: WayOf, reach: number): Spot | null {
-    const way = this.troddenNear(x, y, by, reach);
-    if (!way) return null;
-    const [top, next] = way;
+    const landing = this.troddenNear(x, y, by, reach);
+    if (!landing) return null;
+    const [top, next] = seenOf(landing);
     return { x: top.x, y: top.y, face: Math.atan2(next.y - top.y, next.x - top.x) };
   }
 
   /** The common way down (src/render/land/landings.ts) that begins nearest to a point and is not under the flood. */
-  private troddenNear(x: number, y: number, by: WayOf, reach: number): readonly WayPoint[] | null {
+  private troddenNear(x: number, y: number, by: WayOf, reach: number): Landing | null {
     const { land, ways } = this;
     const home = ways.near(by, x, y);
-    let way: readonly WayPoint[] | null = null;
+    let landing: Landing | null = null;
     let least = reach;
     for (const l of this.landings) {
       if (!l.common) continue;
-      // The first steps are not yet to be seen on the open ground, where everybody comes from another side.
-      const trodden = l.way.slice(l.way.findIndex((p) => p.wide > 0));
-      const [top] = trodden;
+      const [top] = seenOf(l);
       let far = Math.hypot(top.x - x, top.y - y);
       if (far >= least || !ways.sameLand(home, top.x, top.y) || land.depthAt(top.x, top.y) > 0) continue;
       // Rather a little farther than to one where somebody is waiting, or about to come.
       if (far > 1 && this.taken(top.x, top.y, 0.1)) far = Math.min(far + QUEUE, reach - 0.01);
       if (far >= least) continue;
       least = far;
-      way = trodden;
+      landing = l;
     }
-    return way;
+    return landing;
   }
 
   /**
@@ -464,10 +469,13 @@ export class Places {
    */
   wayDown(x: number, y: number, by: WayOf, reach: number): WayDown | null {
     const { land } = this;
-    const way = this.troddenNear(x, y, by, reach);
-    if (!way) return null;
+    const landing = this.troddenNear(x, y, by, reach);
+    if (!landing) return null;
+    const way = seenOf(landing);
     const [top] = way;
-    for (const beside of ABREAST) {
+    // To the right of whoever goes to the east is the south, from where the river comes.
+    const up = way[way.length - 1].x > top.x ? 1 : -1;
+    for (const beside of landing.over ? BESIDE_A_BOAT.map((d) => d * up) : ABREAST) {
       const down = this.dryPart(way, TO_THE_RIGHT, beside);
       const foot = down[down.length - 1];
       if (down.length < 2 || this.taken(foot.x, foot.y, 0.1)) continue;
@@ -482,8 +490,40 @@ export class Places {
     return null;
   }
 
-  /** A way down as far as the brink of the water, so far to the right of its middle, and at its foot so far beside it. */
+  /**
+   * The place at which the boat of a building lands, on the building's own side of the river or `over` on the other. Null
+   * when there is none, and when the river stands so high that nobody gets down to it dry.
+   */
+  landing(of: number, over: boolean): LandingPlace | null {
+    const landing = this.landings.find(
+      (l) => l.of === of && l.over === over && !l.stair && (over || !l.common),
+    );
+    if (!landing) return null;
+    const way = seenOf(landing);
+    const [top] = way;
+    if (this.land.depthAt(top.x, top.y) > 0) return null;
+    const line = this.toTheBrink(way, 0, 0);
+    const bow = line[line.length - 1];
+    const down = shortened(line, BEFORE_THE_BRINK);
+    if (down.length < 2) return null;
+    const foot = down[down.length - 1];
+    const from = down[down.length - 2];
+    const face = Math.atan2(bow.y - from.y, bow.x - from.x);
+    return {
+      top: { x: top.x, y: top.y, face },
+      foot: { ...foot, face, way: down.slice(1) },
+      back: down.slice(0, -1).reverse(),
+      bow,
+    };
+  }
+
+  /** A way down as far as it is dry, up to where one squats who dips a jar into the water. */
   private dryPart(way: readonly WayPoint[], right: number, beside: number): Point[] {
+    return shortened(this.toTheBrink(way, right, beside), BEFORE_THE_BRINK);
+  }
+
+  /** A way down as far as the brink of the water, so far to the right of its middle, and at its foot so far beside it. */
+  private toTheBrink(way: readonly WayPoint[], right: number, beside: number): Point[] {
     const { land } = this;
     const wet = way.findIndex((p) => land.depthAt(p.x, p.y) > 0);
     const brink = wet < 0 ? way.length : wet;
@@ -510,7 +550,7 @@ export class Places {
       }
       out.push(next);
     }
-    return shortened(out, BEFORE_THE_BRINK);
+    return out;
   }
 
   /** Whether a tile is of the wanted sort. */
@@ -689,6 +729,9 @@ export class Places {
     };
   }
 }
+
+/** A way down from the first step that is to be seen; on the open ground above it everybody comes from another side. */
+const seenOf = ({ way }: Landing): readonly WayPoint[] => way.slice(way.findIndex((p) => p.wide > 0));
 
 /** A line of points without its last bit, so many tiles of it. */
 function shortened(line: readonly Point[], by: number): Point[] {

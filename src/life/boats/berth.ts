@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Where a boat lies at the bank: with her bow drawn up on it (docs/research/visual/town-boats.md, dock and ferry) and
+// pointing up the river, so that the stream presses her stern to the bank and not away from it
+// (docs/research/life/nature-in-numbers.md 6.5). The less room the river has for those who pass, the closer along the
+// bank she lies; and when the water falls or rises she goes with it.
+import { G, type Land } from '../land';
+import type { Point } from '../steps';
+import type { Fairway, Reach } from './fairway';
+
+/** Where the middle of a boat is that lies at the bank, and the way she points. */
+export interface Berth {
+  readonly x: number;
+  readonly y: number;
+  readonly heading: number;
+}
+
+/** What has to be known of a hull. */
+interface Shape {
+  readonly length: number;
+  readonly breadth: number;
+}
+
+/** So much of a bow lies on the bank, in tiles. */
+const DRAWN_UP = 0.08;
+/** The channel that is left free for others, in tiles: a small boat gets through nearly everywhere, a ship when the river is up. */
+const LEAVES = 1;
+/** The least angle between a boat and the stream; and that at which she lies where there is room: a small boat, a ship. */
+const ALONG = 0.14;
+const SMALL = 0.7;
+const LARGE = 0.38;
+/** Longer than that it is a ship. */
+const SHIP = 2;
+/** Water that she needs beside her on the side of the bank, in tiles, and how far she is moved out for it at most. */
+const AFLOAT = 0.02;
+const OUT = 0.6;
+/** Where along her, as a share of her length from the middle to the bow, it is looked whether she lies in the water. */
+const LOOKED_AT = [-0.45, -0.25, 0, 0.2];
+
+/** Tiles that a hull reaches out into the river from the water's edge, turned so far away from the bank. */
+const reachesOut = ({ length, breadth }: Shape, angle: number): number =>
+  (length - DRAWN_UP) * Math.sin(angle) + breadth * 0.4 * Math.cos(angle);
+
+/** The berth of a boat whose bow is drawn up on the bank at a point of the water's edge. */
+export function berthAt(land: Land, fair: Fairway, boat: Shape, bow: Point): Berth {
+  const level = land.cubits;
+  const { down, west, east, wide, middle } = fair.at(bow.y, level, REACH);
+  const aside = (bow.x - middle) / wide;
+  const atWest = aside < 0;
+  const free = (atWest ? east - aside : west + aside) - LEAVES;
+  let angle = boat.length > SHIP ? LARGE : SMALL;
+  while (angle > ALONG && reachesOut(boat, angle) > free) angle -= 0.04;
+  const heading = down + Math.PI + (atWest ? angle : -angle);
+  const [c, s] = [Math.cos(heading), Math.sin(heading)];
+  const back = boat.length / 2 - DRAWN_UP;
+  let [x, y] = [bow.x - c * back, bow.y - s * back];
+  // The bank is no straight line: where it comes out beside her she lies a little farther off.
+  const [ox, oy] = atWest ? [-s, c] : [s, -c];
+  const [px, py] = [ox * boat.breadth * 0.38, oy * boat.breadth * 0.38];
+  for (let out = 0; out < OUT; out += 0.05) {
+    const wet = LOOKED_AT.every(
+      (at) => land.depthAt(x + c * boat.length * at + px, y + s * boat.length * at + py) > AFLOAT,
+    );
+    if (wet) break;
+    x -= ox * 0.05;
+    y -= oy * 0.05;
+  }
+  return { x, y, heading };
+}
+
+/** Ground beside which a boat may be tied up for a night: nobody's house, no canal, no reeds. */
+const MOORS: ReadonlySet<number> = new Set([
+  G.Grass,
+  G.Bare,
+  G.Sown,
+  G.Growing,
+  G.Stubble,
+  G.Sand,
+  G.Shelf,
+  G.Parched,
+  G.Trees,
+]);
+
+/** The water's edge at a row, on the west bank (-1) or the east bank (1); null where no boat can be tied up. */
+export function brinkAt(land: Land, fair: Fairway, side: -1 | 1, y: number): Point | null {
+  const { middle, west, east, wide } = fair.at(y, land.cubits, REACH);
+  const from = middle + (side < 0 ? -west : east) * wide;
+  for (let out = 0; out < 3; out += 0.1) {
+    if (land.depthAt(from + side * out, y) > 0) continue;
+    let [wet, dry] = [out - 0.1, out];
+    for (let n = 0; n < 4; n++) {
+      const mid = (wet + dry) / 2;
+      if (land.depthAt(from + side * mid, y) > 0) wet = mid;
+      else dry = mid;
+    }
+    const x = from + side * dry;
+    const holds = [0.4, 1.1].every((on) => MOORS.has(land.groundAt(x + side * on, y)));
+    return holds ? { x, y } : null;
+  }
+  return null;
+}
+
+const REACH: Reach = { middle: 0, west: 0, east: 0, down: 0, wide: 1 };

@@ -22,6 +22,8 @@ export interface Landing {
   readonly common: boolean;
   /** A flight of steps between two walls, and no trodden earth: the gauge of the river. */
   readonly stair: boolean;
+  /** On the other side of the river: there the boat of that ferry lands. */
+  readonly over: boolean;
   /** From the top of the bank down to the lowest water. */
   readonly way: readonly WayPoint[];
 }
@@ -54,6 +56,8 @@ const APART = 6;
 const BESIDE = 3;
 const ROADS_APART = 4;
 const SLANT = 3;
+/** Rows up and down the river from a ferry in which its boat may find a landing on the other bank. */
+const OPPOSITE = 9;
 
 /** Tiles from the line of the bank at which the way begins to go down, and at which it lies under the lowest water. */
 const LIP = -0.12;
@@ -114,6 +118,7 @@ export function landingsOf(map: MapState, buildings: readonly Building[]): reado
     side: number,
     foot: number,
     slant: number,
+    over = false,
   ): void => {
     const way = [...start];
     const from = way[way.length - 1] as WayPoint;
@@ -142,7 +147,39 @@ export function landingsOf(map: MapState, buildings: readonly Building[]): reado
       const t = Math.max(0, Math.min(1, (out - LIP) / (FOOT - LIP)));
       way.push({ x, y, wide: from.wide + (foot - from.wide) * t });
     }
-    list.push({ of, common, stair: false, way });
+    list.push({ of, common, stair: false, over, way });
+  };
+
+  /** The way up the other bank for those whom a ferry brings over: right opposite, or as near to that as there is room. */
+  const across = (b: Building, { x: fx, y: fy }: WayPoint): void => {
+    const { slant, foot } = PLACES.ferry as Shape;
+    // The middle of the river in the row looked at last, down the river and up it.
+    const middles = [Math.floor(fx), Math.floor(fx)];
+    for (let k = 0; k <= OPPOSITE * 2; k++) {
+      const y = Math.floor(fy) + (k % 2 === 0 ? -k / 2 : (k + 1) / 2);
+      const from = [0, 1, -1, 2, -2, 3, -3].map((d) => middles[k % 2] + d).find((x) => isRiver(x, y));
+      if (from === undefined) continue;
+      let [west, east] = [from, from];
+      while (isRiver(west, y)) west--;
+      while (isRiver(east, y)) east++;
+      const middle = Math.floor((west + east) / 2);
+      if (k === 0) middles.fill(middle);
+      else middles[k % 2] = middle;
+      const away = b.x + b.w / 2 < (west + east + 1) / 2 ? 1 : -1;
+      const x = away > 0 ? east : west;
+      const i = y * w + x;
+      if (!inMap(x, y) || bld[i] !== 0 || crop[i] !== 0) continue;
+      if (terrain[i] !== Terrain.Soil && terrain[i] !== Terrain.Sand) continue;
+      if (feature[i] !== Feature.None && !isRoad(x, y)) continue;
+      if (list.some(({ way: [top] }) => Math.hypot(top.x - x - 0.5, top.y - y - 0.5) < BESIDE)) continue;
+      const start = [
+        { x: x + 0.5 + away * 0.45, y: y + 0.5, wide: LANE - 0.34 },
+        { x: x + 0.5, y: y + 0.5, wide: LANE },
+      ];
+      // At the end of a road people come for water as well, and draw it beside the boat.
+      down(b.id, isRoad(x, y), start, away > 0 ? 0 : 1, foot, slant, true);
+      return;
+    }
   };
 
   for (const b of buildings) {
@@ -165,8 +202,9 @@ export function landingsOf(map: MapState, buildings: readonly Building[]): reado
     const x = b.x + b.w / 2 + dx * (b.w / 2 - shape.from);
     const y = b.y + b.h / 2 + dy * (b.h / 2 - shape.from);
     if (b.type === 'nilometer')
-      list.push({ of: b.id, common: false, stair: true, way: flight(edge, x, y, dx, dy) });
+      list.push({ of: b.id, common: false, stair: true, over: false, way: flight(edge, x, y, dx, dy) });
     else down(b.id, false, [{ x, y, wide }], side, Math.min(wide, shape.foot), shape.slant);
+    if (b.type === 'ferry') across(b, list[list.length - 1].way.slice(-1)[0]);
   }
 
   // A road that ends at the river leads somebody down to it.

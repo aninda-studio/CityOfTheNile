@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The ways down to the river. Every landing, fishery and gauge on the bank has one, and so have the homes; each leads to
-// the lowest water of the year, slantwise where the bank is steep, and through nothing that stands there. When a new one
-// is trodden, only the ground near it is painted again.
+// The ways down to the river. Every landing, fishery and gauge on the bank has one, a ferry a second on the other bank,
+// and so have the homes; each leads to the lowest water of the year, slantwise where the bank is steep, and through
+// nothing that stands there. When a new one is trodden, only the ground near it is painted again.
 import { describe, expect, it } from 'vitest';
 import { K } from '../../../src/core/constants';
 import { type Building, Feature, Terrain } from '../../../src/core/types';
@@ -45,8 +45,9 @@ describe('the ways down to the river', () => {
     const there = buildings.filter((b) => AT_THE_RIVER.has(b.type) && b.built >= 1);
     expect(there.length).toBeGreaterThan(2);
     for (const b of there) {
-      const own = ways.filter((l) => l.of === b.id);
+      const own = ways.filter((l) => l.of === b.id && !l.over);
       expect(own, b.type).toHaveLength(1);
+      expect(ways.filter((l) => l.of === b.id && l.over)).toHaveLength(b.type === 'ferry' ? 1 : 0);
       const [{ way, common, stair }] = own as [Landing];
       const [top] = way as [WayPoint];
       expect(top.x > b.x && top.x < b.x + b.w && top.y > b.y && top.y < b.y + b.h, b.type).toBe(true);
@@ -72,15 +73,15 @@ describe('the ways down to the river', () => {
       const { map, buildings } = town.state;
       const { w, bld, crop, feature, terrain } = map;
       const at = (x: number, y: number): number => Math.floor(y) * w + Math.floor(x);
-      for (const { of, common, way } of waysOf(town)) {
+      for (const { of, common, over, way } of waysOf(town)) {
         for (const p of way) {
           const i = at(p.x, p.y);
-          expect(bld[i] === 0 || bld[i] === of, `${bld[i]} at ${p.x},${p.y}`).toBe(true);
+          expect(bld[i] === 0 || (bld[i] === of && !over), `${bld[i]} at ${p.x},${p.y}`).toBe(true);
           expect(crop[i]).toBe(0);
           expect(feature[i]).not.toBe(Feature.Canal);
         }
         const home = buildings.find((b) => b.id === of);
-        if (!common || !home) continue;
+        if (!common || over || !home) continue;
         const top = way.find((p) => p.wide > 0) as WayPoint;
         const [mx, my] = [home.x + home.w / 2, home.y + home.h / 2];
         for (let t = 0; t <= 1; t += 0.02)
@@ -100,7 +101,9 @@ describe('the ways down to the river', () => {
       for (const l of waysOf(town)) {
         if (l.stair) continue;
         const [long, short] = lengths(edge, l.way);
-        if (l.common) {
+        // Where a ferry lands on the other bank, there is room for a boat's bow, common or not.
+        if (l.over) expect((l.way[l.way.length - 1] as WayPoint).wide).toBeGreaterThan(1.5 * LANE);
+        else if (l.common) {
           for (const p of l.way) expect(p.wide).toBeLessThanOrEqual(LANE);
           if (short < 1) steep.push(long / short);
           else if (short > 1.4 && short < 4) flat.push(long / short);
@@ -123,9 +126,48 @@ describe('the ways down to the river', () => {
       for (const b of ways) {
         if (a === b) continue;
         const far = apart(topOf(a), topOf(b));
-        // Two roads may come to the river nearer to each other than two homes send for water.
-        expect(far).toBeGreaterThanOrEqual(!b.common ? 2.9 : a.of === 0 || b.of === 0 ? 4 : 6);
+        // Two roads may come to the river nearer to each other than two homes send for water; and a ferry lands at the
+        // end of a road.
+        const roads = a.of === 0 || b.of === 0 || a.over || b.over;
+        expect(far).toBeGreaterThanOrEqual(!b.common ? 2.9 : roads ? 4 : 6);
       }
+  });
+
+  it('lets the boat of a ferry land right across the river, on open ground', () => {
+    let ferries = 0;
+    for (const name of TOWNS) {
+      const { state } = openTown(name);
+      const { map, buildings } = state;
+      const { w, terrain, bld, crop } = map;
+      const ways = theLandings(map, buildings);
+      for (const b of buildings) {
+        if (b.type !== 'ferry') continue;
+        ferries++;
+        const [here, there] = [false, true].map((over) =>
+          ways.find((l) => l.of === b.id && l.over === over),
+        ) as [Landing, Landing];
+        const [from, to] = [here.way[here.way.length - 1], there.way[there.way.length - 1]] as [
+          WayPoint,
+          WayPoint,
+        ];
+        // The river is five tiles broad, and it is crossed nearly straight: nobody rows a boat far against the stream.
+        expect(Math.abs(to.y - from.y)).toBeLessThan(4);
+        const between: number[] = [];
+        for (let t = 0; t <= 1; t += 0.02) {
+          const [x, y] = [from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t];
+          between.push(terrain[Math.floor(y) * w + Math.floor(x)] as number);
+        }
+        expect(between.filter((t) => t !== Terrain.Water)).toEqual([]);
+        // Each bank has its own.
+        const middle = (from.x + to.x) / 2;
+        expect(Math.sign(topOf(here).x - middle)).toBe(-Math.sign(topOf(there).x - middle));
+        const top = topOf(there);
+        const i = Math.floor(top.y) * w + Math.floor(top.x);
+        expect([Terrain.Soil, Terrain.Sand]).toContain(terrain[i]);
+        expect([bld[i], crop[i]]).toEqual([0, 0]);
+      }
+    }
+    expect(ferries).toBeGreaterThan(1);
   });
 
   it('is worked out once for a map, and again when something is built there', () => {
@@ -197,7 +239,7 @@ describe('the painter of the ways down', () => {
     expect(drawAll()).toEqual([]);
     // The first way that a home has trodden goes when the home does.
     const before = waysOf(town);
-    const gone = before.find((l) => l.common && l.of !== 0) as Landing;
+    const gone = before.find((l) => l.common && l.of !== 0 && !l.over) as Landing;
     const home = buildings.find((b) => b.id === gone.of) as Building;
     buildings.splice(buildings.indexOf(home), 1);
     for (let i = 0; i < map.bld.length; i++) if (map.bld[i] === home.id) map.bld[i] = 0;
