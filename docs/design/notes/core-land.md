@@ -43,7 +43,7 @@ Map generation (`mapgen.ts`), the river and flood (`flood.ts`) and reach (`pathi
 | Start site height against `K.floodMax` | 20 and 21 cubits | Ground at exactly 20 cubits floods when the peak is above 20. Either the design's "dry" should be 21 cubits or `floodMax` 20. |
 | `K.dikeBreachDamage` | 34 | Three days from overtopping to breach. As the basin is already wet by then, the breach only costs repair. A dike that held for a few days against a slightly higher river would be more interesting. |
 | `K.floodDamagePerDay` | 10 | A home at 12 cubits is lost after 10 days; an ordinary flood stands there for about 55. Clear, perhaps harsh on a first mission. |
-| `K.wetDecay` | 0.45 | Soil stays sowable for about 111 days after the water leaves; ground at 12 cubits can be sown until about day 200, which is the sowing limit in 5.5. Good as it is. |
+| `K.wetDecay` | 0.45 | Soil stays sowable for about 111 days after the water leaves; ground at 12 cubits could be sown until about day 200. Good as it is. (The sowing limit in 5.5 was day 200 then; it is day 180 since 29 December 2026.) |
 | Soil flooded on generated maps | 28% at 13 cubits, 75% at 16, 90% at 17, 97% at 19 | Mean of 30 seeds on a 96 by 128 map. Fits the design's low, good and high floods. |
 | Timings on the development machine, 96 by 128 | flood step 0.6 ms; reach rebuild 2.1 ms with 200 buildings; map 2.5 ms | Reach is rebuilt on every day the water moves (about 100 days a year). If a phone needs more room in its 4 ms day, rebuild on those days only when a flooded tile lies within reach of a source. |
 

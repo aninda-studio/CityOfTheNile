@@ -73,7 +73,8 @@ who left on the first day of leaving), `log.homelessLeft` (n).
 - The carry is capped at one harvest tile's work (4 labour-days).
 - **Stubble can be sown again** in the same year if the ground is still damp and it is not after day
   200, as the design's definition of "sowable" says. With an ordinary flood the first crop ripens
-  after day 200, so this happens only on ground sown unusually early.
+  after day 200, so this happens only on ground sown unusually early. (No longer so: a field bears one
+  crop a year. The last day for sowing is 180 since 29 December 2026.)
 - The store distance of a harvest is read at the field tile itself.
 - The harvest statistic counts units that reached the stores, grain and flax together.
 - Fallow recovery applies to every bare soil tile, field or not: one point every 50 days below 40.
@@ -151,7 +152,7 @@ who left on the first day of leaving), `log.homelessLeft` (n).
 
 ## Numbers that live in the code, not in `constants.ts`
 
-All come from the technical design. `farming.ts`: last sowing day 200, shoots at 10 days, work spread
+All come from the technical design. `farming.ts`: last sowing day 180 (it was 200), shoots at 10 days, work spread
 over 15 days, fallow limit 40, three harvest effects a day, full yield at moisture 80.
 `economy.ts`: 2% waste of the excess, granary design 1.25 and half spoilage, eight trees within five
 tiles, date grove 730 days, hunters 1.2, 150 and 0.2, discovery boost 1.5, 30-day flow.

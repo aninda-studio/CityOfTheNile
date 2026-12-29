@@ -104,7 +104,7 @@
 
 | Key | In the research | The works that carry it |
 |---|---|---|
-| `good.grain.h` | E1 6, 12 and 13; work-steps.md | Malleson 2026; Willcocks 1889 |
+| `good.grain.h` | E1 6, 12 and 13; work-steps.md; land-plants.md (when it is ripe) | Malleson 2026; Willcocks 1889 |
 | `good.fish.h` | E1 10; E5 3; small-life.md | Butzer 1976; Linseele and others 2014; Vymazalová 2016 |
 | `good.vegetables.h` | E5 1.3; E1 3 and 11 | Vymazalová 2016; Butzer 1976 |
 | `good.meat.h` | E1 14; animals-kept.md. No. 19 | Linseele and others 2014; Bailleul-LeSuer 2012, pp. 25–29 |
@@ -117,7 +117,7 @@
 | `good.granite.h` | E7 1 and 3.2. No. 84 | Petrie 1883, p. 212; Metropolitan Museum 1999, p. 221; Harrell and Storemyr 2009 |
 | `good.copper.h` | E5 4.3 and 1.3; crafts-goods.md. No. 9 | Davey and Hayes 2023; Lucas 1948; Haring 2009 |
 | `good.pottery.h` | E5 2.1 and 4.1 | Nicholson 2009; Murray and Lehner 2011 |
-| `good.flax.h` | E1 13; E5 4.1 | Butzer 1976; Ling Roth 1913; Lucas 1948 (the oil) |
+| `good.flax.h` | E1 13; E5 4.1; land-plants.md (when it is pulled) | Butzer 1976; Foaden 1904 (when it is pulled); Ling Roth 1913; Lucas 1948 (the oil) |
 | `good.linen.h` | E5 4.1; E6 6.2 | Ling Roth 1913; Haring 2009 |
 | `good.papyrus.h` | E5 4.1; E6 6.7; scribes-desk.md | Leach 2009, pp. 2–3; Vymazalová 2005 (black and red); Woods 2010 |
 | `good.tools.h` | E7 3.4; E5 5 | Lucas 1948; Davey and Hayes 2023 |

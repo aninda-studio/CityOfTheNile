@@ -27,6 +27,7 @@ import {
   type MissionDef,
   newGame,
   type SimContext,
+  seasonOf,
   Terrain,
 } from '../../../src/core';
 import { maatParts } from '../../../src/core/maat';
@@ -268,8 +269,30 @@ describe('missions 1 to 4: the valley can hold what the goals ask', () => {
 
 // ---------------------------------------------------------------- the steward plays
 
-function game(mission: MissionDef, difficulty: Difficulty, years: number): Run {
-  return play({ content: CONTENT, mission: mission.id, difficulty, years });
+function game(
+  mission: MissionDef,
+  difficulty: Difficulty,
+  years: number,
+  eachDay?: (s: GameState) => void,
+): Run {
+  return play({ content: CONTENT, mission: mission.id, difficulty, years, eachDay });
+}
+
+/** The number of Shemu among the seasons: the one in which the grain was cut. */
+const SHEMU = 2;
+
+/** Counts the field tiles reaped in each game day by day, and those of them that were reaped in Shemu. */
+class Reaping {
+  all = 0;
+  inShemu = 0;
+  private soFar = 0;
+  readonly look = (s: GameState): void => {
+    const now = s.stats.fieldsHarvestedThisYear;
+    const today = Math.max(0, now - this.soFar);
+    this.soFar = now;
+    this.all += today;
+    if (seasonOf(s.day) >= SHEMU) this.inShemu += today;
+  };
 }
 
 function show(title: string, run: Run): void {
@@ -286,9 +309,10 @@ describe.each(PLANS)('mission $mission.id: the steward plays', ({ mission, years
   let standard: Run;
   let gentle: Run;
   let hard: Run;
+  const reaping = new Reaping();
 
   beforeAll(() => {
-    standard = game(mission, 'standard', years);
+    standard = game(mission, 'standard', years, reaping.look);
     gentle = game(mission, 'gentle', years);
     // On hard the game need only be sound: three years show that, and four cover mission 1's poor flood.
     hard = game(mission, 'hard', Math.min(years, 4));
@@ -314,6 +338,12 @@ describe.each(PLANS)('mission $mission.id: the steward plays', ({ mission, years
     expect(hard.rows.length).toBe(Math.min(years, 4));
     expect(hard.broken).toBe('');
     expect([...hard.refused]).toEqual([]);
+  });
+
+  test('cuts its grain in the season of the harvest', () => {
+    // Only the flax and the first fields to dry after the flood are ripe before Shemu.
+    expect(reaping.all).toBeGreaterThan(500);
+    expect(reaping.inShemu / reaping.all).toBeGreaterThan(0.8);
   });
 
   test('is won neither at once nor by one goal alone', () => {

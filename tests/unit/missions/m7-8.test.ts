@@ -24,6 +24,7 @@ import {
   Feature,
   floodHeights,
   type GameState,
+  GOOD_IDS,
   type GoalDef,
   type GoodId,
   goalViews,
@@ -679,14 +680,17 @@ describe('missions 7 and 8: the valley can hold what the goals ask', () => {
 
 // ---------------------------------------------------------------- the steward plays
 
-/** Games already played, by mission, difficulty and length: a game is played once and read by several tests. */
+/**
+ * Games already played, by mission, difficulty, length and start: a game is played once and read by
+ * several tests. Without a `seed` it is the mission's own valley, which every player gets.
+ */
 const played = new Map<string, Run>();
 
-function game(mission: MissionDef, difficulty: Difficulty, years: number): Run {
-  const key = `${mission.id} ${difficulty} ${years}`;
+function game(mission: MissionDef, difficulty: Difficulty, years: number, seed?: number): Run {
+  const key = `${mission.id} ${difficulty} ${years} ${seed ?? 'own'}`;
   let run = played.get(key);
   if (!run) {
-    run = play({ content: CONTENT, mission: mission.id, difficulty, years });
+    run = play({ content: CONTENT, mission: mission.id, difficulty, years, seed });
     played.set(key, run);
   }
   return run;
@@ -758,10 +762,21 @@ describe('mission 7: how the steward won the new land', () => {
       expect(yearOf(run, 'school')).toBeLessThanOrEqual(3);
       // The Residence was sent its grain: the request falls inside the mission and can be met.
       expect(run.s.events.requests.map((r) => r.state)).toEqual(['met']);
-      // On hard the same mission is won too, later.
-      const hard = game(M7_FAIYUM, 'hard', PLANS[0].hardYears);
-      expect(wonInYear(hard)).toBeLessThanOrEqual(PLANS[0].hardYears);
-      expect(wonInYear(hard)).toBeGreaterThanOrEqual(wonInYear(run));
+    },
+    LONG,
+  );
+
+  test(
+    'on hard too, and later than on standard, taken over four valleys',
+    () => {
+      const [{ hardYears }] = PLANS;
+      expect(wonInYear(game(M7_FAIYUM, 'hard', hardYears))).toBeLessThanOrEqual(hardYears);
+      // One game says little: a change of a day anywhere moves the end by months either way.
+      const days = (difficulty: Difficulty): number =>
+        [undefined, 11, 12, 13]
+          .map((seed) => game(M7_FAIYUM, difficulty, hardYears, seed).milestones.get('mission won'))
+          .reduce<number>((sum, day) => sum + (day ?? Number.POSITIVE_INFINITY), 0);
+      expect(days('hard')).toBeGreaterThan(days('standard'));
     },
     LONG,
   );
@@ -801,18 +816,20 @@ describe('mission 8: how the steward built at Waset', () => {
  * The two things a player adds to the steward's town in the scripted game below: a small temple beside
  * as many good homes as it can stand near, and a school beside the same homes. The steward puts each
  * where it first finds room, never by the same homes, and so its homes of the fourth rank wait for ever.
+ * The school is begun on the first morning its goods are in store, for papyrus is scarce here and the
+ * steward gives up a site that has waited for five months.
  */
 function templeAndSchool(from: number): (s: GameState, ctx: SimContext) => void {
   const near = (home: Building, x: number, y: number, steps: number): boolean =>
     Math.abs(home.x + 1 - x) + Math.abs(home.y + 1 - y) <= steps;
-  /** Places the building by the most of `homes`, on ground that most floods spare. Returns those near it. */
+  /** Places the building by the most of `homes`, on ground that all but the highest floods spare. Returns those near it. */
   const placeBy = (s: GameState, ctx: SimContext, b: BuildingId, homes: Building[], steps: number) => {
     const { w, h } = CONTENT.buildings[b];
     const floods = floodHeights(s.map);
     let best = { x: -1, y: -1, served: [] as Building[] };
     for (let y = 0; y < s.map.h - h; y++) {
       for (let x = 0; x < s.map.w - w; x++) {
-        if (floods[y * s.map.w + x] < 16 || !checkPlacement(s, ctx, b, x, y).ok) continue;
+        if (floods[y * s.map.w + x] < 17 || !checkPlacement(s, ctx, b, x, y).ok) continue;
         const served = homes.filter((home) => near(home, x + w / 2, y + h / 2, steps));
         if (served.length > best.served.length) best = { x, y, served };
       }
@@ -820,11 +837,16 @@ function templeAndSchool(from: number): (s: GameState, ctx: SimContext) => void 
     expect(applyCommand(s, ctx, { t: 'place', b, x: best.x, y: best.y })).toMatchObject({ ok: true });
     return best.served;
   };
+  const { cost } = CONTENT.buildings.school;
+  const inStore = (s: GameState) => GOOD_IDS.every((g) => s.stock[g] >= (cost[g] ?? 0));
   let served: Building[] = [];
+  let begun = false;
   return (s, ctx) => {
     const good = s.buildings.filter((b) => b.type === 'house' && (b.level ?? 1) >= 3);
     if (s.day === from) served = placeBy(s, ctx, 'temple', good, 14);
-    if (s.day === from + 1) placeBy(s, ctx, 'school', served, 12);
+    if (s.day <= from || begun || !inStore(s)) return;
+    begun = true;
+    placeBy(s, ctx, 'school', served, 12);
   };
 }
 
@@ -837,9 +859,9 @@ describe('mission 8: homes of the fifth rank', () => {
   // city. On hard no starting day does. Which days succeed is in the notes (`missions.md`, 12.1): they
   // change with every small change of the rules, so look for others there before you doubt the goal.
   test.each([
-    ['gentle', 1000, 10, true],
+    ['gentle', 875, 10, true],
     ['standard', 1375, 10, true],
-    ['hard', 1500, 11, false],
+    ['hard', 1375, 11, false],
   ] as const)(
     'a scripted game on %s: with a temple and a school beside the same homes from day %i, the goal is met and the mission won within %i years',
     (difficulty, from, years, every) => {

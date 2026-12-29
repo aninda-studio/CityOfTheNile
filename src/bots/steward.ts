@@ -33,6 +33,7 @@ import {
   type SimContext,
   Terrain,
 } from '../core';
+import { SOW_LAST_DAY } from '../core/farming';
 import { fieldHandsAsked } from '../core/labour';
 import {
   answerCard,
@@ -214,8 +215,8 @@ const RATIONS_TO_RESUME = 40;
 /** People from which a settlement is expected to have a shrine. */
 const SHRINE_FROM_PEOPLE = 50;
 /** How full the bar of a standing must be for a few shrines to do the rest, and how many those few are. */
-const STANDING_NEAR = 0.9;
-const SHRINES_FOR_STANDING = 4;
+const STANDING_NEAR = 0.8;
+const SHRINES_FOR_STANDING = 8;
 /** The day of the year from which earth is moved: the harvest is in and the farmers are free. */
 const DRY_MONTHS_FROM = 290;
 /** The day of the year on which a canal is ordered. */
@@ -739,35 +740,45 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return sum;
   }
 
-  /**
-   * Grain the steward expects at the next harvest: from the crop growing in the fields or, once the
-   * reaping has begun and until the next sowing, a cautious share of the latest harvest: what has been
-   * reaped with what still stands. Fields only marked out promise nothing yet.
-   */
-  function grainExpected(): number {
+  /** Grain fields with the crop still on them, and those reaped since the new year. */
+  function grainFields(): { standing: number; reaped: number } {
     const { crop, cropStage } = see.s.map;
     let standing = 0;
+    let reaped = 0;
     for (let i = 0; i < crop.length; i++) {
-      const stage = cropStage[i];
-      if (crop[i] === Crop.Grain && stage !== CropStage.Empty && stage !== CropStage.Stubble) standing += 1;
+      if (crop[i] !== Crop.Grain) continue;
+      if (cropStage[i] === CropStage.Stubble) reaped += 1;
+      else if (cropStage[i] !== CropStage.Empty) standing += 1;
     }
-    const { years, harvestThisYear } = see.s.stats;
-    const onTheStalk = standing * GRAIN_PER_FIELD;
-    if (onTheStalk > 0 && harvestThisYear === 0) return onTheStalk;
-    return Math.max(years[years.length - 1]?.harvest ?? 0, harvestThisYear + onTheStalk) * LEAN_YEAR;
+    return { standing, reaped };
   }
 
   /**
-   * Grain that the crews of the great works under way will eat in a year as bread and beer: as many
-   * hands as the sites take and the town can spare, through the flood season for which they are called.
+   * Grain the steward expects at the next harvest: from the crop growing in the fields or, once the
+   * reaping has begun and until the next sowing, a cautious share of the latest harvest: what has been
+   * reaped with what still stands. Fields only marked out promise nothing yet. The flax, pulled a month
+   * before, says nothing about the grain.
    */
-  function crewsEat(): number {
+  function grainExpected(): number {
+    const { standing, reaped } = grainFields();
+    const { years, harvestThisYear } = see.s.stats;
+    const onTheStalk = standing * GRAIN_PER_FIELD;
+    if (onTheStalk > 0 && reaped === 0) return onTheStalk;
+    return Math.max(years[years.length - 1]?.harvest ?? 0, harvestThisYear + onTheStalk) * LEAN_YEAR;
+  }
+
+  /** Bread and beer the crews of the great works under way eat in a day: as many hands as the sites take and the town can spare. */
+  function crewsEatADay(): number {
     let asked = 0;
     for (const b of worksUnderWay()) asked += see.ctx.content.monuments[b.type]?.maxWorkers ?? 0;
-    const crew = Math.min(asked, see.hud.workers * CREW_SHARE);
+    return Math.min(asked, see.hud.workers * CREW_SHARE) * K.rationsPerWorksDay;
+  }
+
+  /** Grain that goes into that bread in a year, through the flood season for which the crews are called up. */
+  function crewsEat(): number {
     const bakery = see.def('bakery').production;
     const grainPerRation = (bakery?.inputs?.grain ?? 1) / (bakery?.outputs.rations ?? 1);
-    return crew * K.rationsPerWorksDay * K.seasonDays * grainPerRation;
+    return crewsEatADay() * K.seasonDays * grainPerRation;
   }
 
   /**
@@ -788,7 +799,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     // What the crews of a great work are paid in bread is not there for the town to eat.
     const toEat = Math.max(0, grainExpected() - crewsEat());
     const byGrain = toEat / (K.foodPerPersonDay * K.daysPerYear * (1 - FRESH_SHARE_AT_MOST));
-    const grainMatters = see.s.stats.years.length > 0 || see.s.stats.harvestThisYear > 0;
+    // Before the first sowing is over there is no saying what the fields will give.
+    const grainMatters = see.s.stats.years.length > 0 || see.hud.date.dayOfYear > SOW_LAST_DAY;
     return Math.min(toHarvest, toNextYear, grainMatters ? byGrain : Number.POSITIVE_INFINITY);
   }
 
@@ -985,16 +997,21 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   }
 
   /**
-   * One bakery more than there are while the crews of a great work go short of bread and the grain is
-   * there to bake: a great work eats far more than the town it stands beside.
+   * One bakery more than there are while the grain is there to bake: when the crews of a great work go
+   * short of bread, and in the dry months, when the harvest is in and the crews of the coming flood
+   * season can be reckoned. A great work eats far more than the town it stands beside, and a bakery
+   * that is only thought of when the bread is gone is finished when the crews have gone home.
    */
-  function bakeriesForCrews(): number {
+  function bakeriesForCrews(forHomes: number): number {
     const have = see.count('bakery');
     if (worksUnderWay().length === 0 || have === 0 || have >= BAKERIES_WITH_CREWS_AT_MOST) return 0;
+    const fed = see.hud.foodDays >= FOOD_FOR_MORE_BREAD_DAYS && see.stock.grain >= GRAIN_FOR_MORE_BREAD;
     const short = see.hasAlert('unpaidRations') || see.stock.rations < RATIONS_TO_RESUME;
     const allBaking = see.running('bakery') === have;
-    const fed = see.hud.foodDays >= FOOD_FOR_MORE_BREAD_DAYS && see.stock.grain >= GRAIN_FOR_MORE_BREAD;
-    return short && allBaking && fed ? have + 1 : 0;
+    const baking = see.def('bakery').production;
+    const bakedADay = (baking?.outputs.rations ?? 1) / (baking?.days ?? 1);
+    const ahead = see.hud.date.dayOfYear >= DRY_MONTHS_FROM && have < forHomes + crewsEatADay() / bakedADay;
+    return fed && (ahead || (short && allBaking)) ? have + 1 : 0;
   }
 
   /**
@@ -1189,7 +1206,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       Math.floor(people / 170) + (worksUnderWay().length > 0 ? 1 : 0),
     );
     const forHomes = see.done('shrine') > 0 || breadAsked ? 1 + bakeries : 0;
-    more('bakery', Math.max(forHomes, bakeriesForCrews()), forStores);
+    more('bakery', Math.max(forHomes, bakeriesForCrews(forHomes)), forStores);
     more('cemetery', see.hud.rank >= 1 ? 1 : 0, onRock);
     serviceFor(list, 'court', asking('line.advicePlace:b.court'), see.done('bakery') > 0 ? 1 : 0);
     const shrinesAtMost = servicesAtMost('shrine') + SHRINES_FOR_STANDING;
