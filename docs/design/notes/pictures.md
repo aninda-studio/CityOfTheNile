@@ -63,7 +63,7 @@ of a stand-in such as `storePit`):
           "looks": { "w": {...}, "e": {...} } }
 ```
 
-- `ppt`: picture pixels for one tile. `small`: the same for shadows and flood strips.
+- `ppt`: picture pixels for one tile. `small`: the same for the small sheets (shadows, strips under flood water, heights).
 - The name of a look is made of the parts the drawing has, in this order: `l<rank>`, `v<variant>` (only if
   `variants` > 1), the side the water lies on (`w`, `e`, `n`, `s`), `s<index of the step, two digits>`.
   Examples: `l3v1`, `v0`, `e`, `s07`, and the empty name for a drawing with a single look.
@@ -75,25 +75,29 @@ One look:
 
 ```
 { "b": { "idle":[x,y,w,h], "work":[…], "hurt":[…], "site0":[…] … "site3":[…] },
-  "low":  { "shade-idle":[sx,sy,x,y,w,h], "shade-work":[…], "flood-idle":[…] },
-  "low2": { "shade-hurt":[…], "flood-hurt":[…], "shade-site0":[…], "flood-site0":[…] … },
+  "low":  { "shade-idle":[sx,sy,x,y,w,h] },
+  "low2": { "shade-hurt":[…], "flood-hurt":[…], "shade-site0":[…] … },
+  "front": { "idle":[sx,sy,x,y,w,h], "site0":[…] … },
   "smoke": [[x,y,z,size], …],
   "v": "8 letters that change when the pictures change" }
 ```
 
 - Files lie in `public/art/b/`. With `F` = drawing name, then `-` and the look's name if it has one:
-  `F.webp` (idle), `F-work.webp`, `F-hurt.webp`, `F-site0.webp` … `F-site3.webp`, `F-low.webp`, `F-low2.webp`.
+  `F.webp` (idle), `F-work.webp`, `F-hurt.webp`, `F-site0.webp` … `F-site3.webp`, `F-low.webp`, `F-low2.webp`, `F-front.webp`.
   Ask for them with `?v=<v>` so that a new picture is never taken for an old one.
 - `b`: where the picture's top left corner lies, in picture pixels from the footprint's north-west corner
   (negative above and to the left), and its size. The picture holds nothing else.
 - **work** is laid over **idle**: it holds only what changes when the place is busy. The others stand alone.
-- `low`, `low2`: one sheet of small pictures each: `sx, sy` is the place on the sheet, then as above but at
-  `small` pixels a tile. `shade-…` is the shadow on the ground (dark brown, transparent where light).
-  `flood-…` marks the lowest strip of the picture, which goes under as soon as the footprint is flooded. What lies
-  deeper than that is worked out from the `-front` sheet: "What stands in the flood", below.
+- `low`, `low2`, `front`: one sheet of small pictures each: `sx, sy` is the place on the sheet, then as above but at
+  `small` pixels a tile. `shade-…` is the shadow on the ground (dark brown, transparent where light); the busy look throws the shadow of
+  the idle one. The `-front` sheet says how far south each point stands, and so what goes under in the flood: "What stands in the
+  flood", below. A damaged look has no front sheet: `flood-hurt` marks the lowest strip of its picture, which goes under instead.
+- **Nothing lies on these sheets that the game does not ask for** (30 December 2026). A shadow of the busy look, which was that of the idle one in 375 of
+  376 looks, and strips for what has a front sheet were left out: 1.55 MB of 4.18. The finished sheets were packed anew, without a new photograph.
+  `picture-looks.test.ts` asks for exactly these cells.
 - A look without `work`, `hurt` or `site…` has none: show `idle`. Building sites exist for the first rank
   and the first step only. Great works have neither `hurt` nor `site…`: their steps are their sites; show
-  damage by laying mud colour through the flood strip.
+  damage by laying mud colour through the strip at their foot, `flood-idle`, which only drawings with steps have.
 - `smoke`: where smoke rises while the place is busy, in tiles from the footprint's corner, `z` upwards (on the
   screen: `0.78 z` above the point).
 
@@ -358,3 +362,5 @@ the water like a slab. Low places seemed to float: rows of drying bricks, mats, 
 - **Nobody works in water over the knee** (0.1 tile; `KNEE` in `src/life/errands.ts`). Up to there a place that the rules allow to work in the flood goes on; deeper, its
   people stay away and its fire is out. A place that stays dry over the greater part of its ground goes on too, and a fire burns as long as its own hearth is dry.
 - A damaged building has no front sheet. It loses only the lowest strip.
+- **Until its front sheet has come, a building or a tree stands in the flood as if it were dry**, for a moment and with nobody at work in it. Before 30 December it lost
+  its lowest strip meanwhile; those strips weighed 0.72 MB, as much as eight looks of a workshop.

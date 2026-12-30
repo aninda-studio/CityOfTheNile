@@ -52,11 +52,11 @@ export interface WetPicture {
 export interface Dry {
   body: Texture;
   bodyBox: Box;
-  /** The sheet with the small pictures of the shadows and the flood's lowest strip, and their places on it. */
+  /** The sheet with the small pictures of the shadows and, of a damaged look, of the strip at its foot; their places on it. */
   low: Texture | null;
   strip: Cell | undefined;
   shade: Cell | undefined;
-  /** The sheet that tells how far south each point stands; without it only the lowest strip is taken away. */
+  /** The sheet that tells how far south each point stands; without it only the strip is taken away. */
   front: Texture | null;
   frontCell: Cell | undefined;
   /** Picture pixels a tile, pixels of the small sheets a tile, and how many tiles deep the footprint is. */

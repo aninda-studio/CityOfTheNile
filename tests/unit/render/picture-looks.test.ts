@@ -408,13 +408,24 @@ describe('the list that is shipped', () => {
     }
   });
 
-  it('has a shadow for every state that stands alone', () => {
+  it('has a shadow for every state that stands alone, and tells what of it goes under in the flood', () => {
     for (const [name, d] of drawings) {
       for (const [tag, l] of Object.entries(d.looks)) {
-        for (const state of Object.keys(l.b)) {
-          const sheet = state === 'idle' || state === 'work' ? l.low : l.low2;
-          expect(sheet?.[`shade-${state}`], `${name} ${tag} ${state}`).toBeDefined();
+        const small: Record<string, string[]> = { low: [], low2: [] };
+        for (const state of Object.keys(l.b) as PictureState[]) {
+          // What is laid over the idle look while the place is busy throws no shadow of its own.
+          if (state === 'work') continue;
+          const which = `${name} ${tag} ${state}`;
+          const cells = small[state === 'idle' ? 'low' : 'low2'] as string[];
+          cells.push(`shade-${state}`);
+          // By the heights of all that is seen; of a damaged look, and for the mud on a great work, by the strip at its foot.
+          if (state === 'hurt') expect(l.front?.hurt, which).toBeUndefined();
+          else expect(l.front?.[state], which).toBeDefined();
+          if (state === 'hurt' || (state === 'idle' && d.steps.length > 0)) cells.push(`flood-${state}`);
         }
+        // Nothing else lies on the small sheets: what nobody asks for only makes the game heavier.
+        expect(Object.keys(l.low ?? {}).sort(), `${name} ${tag}`).toEqual((small.low as string[]).sort());
+        expect(Object.keys(l.low2 ?? {}).sort(), `${name} ${tag}`).toEqual((small.low2 as string[]).sort());
       }
     }
   });

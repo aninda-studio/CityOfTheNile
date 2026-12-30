@@ -307,10 +307,12 @@ SHADE, MUD = (38, 24, 20), (92, 70, 52)
 def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
     """The finished pictures of every look, and their entry in the list the game reads.
 
-    For each look: <look>.webp (idle), <look>-work.webp (what changes when it is busy: people, fire, open
-    doors, laid over the idle picture), <look>-hurt.webp, <look>-site0..3.webp; and small sheets with the
-    shadows on the ground and the strips that stand under flood water: <look>-low.webp for the idle and
-    the busy look, <look>-low2.webp for the others; and <look>-front.webp, which tells what stands before what.
+    For each look: <look>.webp (idle), <look>-work.webp (what changes when it is busy: fire, open doors, laid
+    over the idle picture), <look>-hurt.webp, <look>-site0..3.webp; small sheets with the shadows on the ground:
+    <look>-low.webp for the idle look, which the busy one throws too, <look>-low2.webp for the others; and
+    <look>-front.webp, which tells what stands before what, and so how high everything is and what goes under
+    in the flood. A damaged look has no such sheet, and a damaged great work is shown by mud at its foot: for
+    these two the strip that stands under flood water lies beside the shadows.
     People and beasts are not painted: the list says where they stand. A look that fails does not hold up
     the others; the names of those that failed are given back."""
     pictures, listing = (os.path.join(OUT, 'b'), os.path.join(OUT, 'pictures.json')) if 'NILE_OUT' in os.environ else (PICTURES, LISTING)
@@ -354,9 +356,11 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
                 digest, size = save(cut, file + ('' if state == 'idle' else '-' + state))
                 marks, weight = marks + digest, weight + size
                 rec['b'][state] = place
-            sheet = near if state in ('idle', 'work') else far
+            if state == 'work':
+                continue
+            sheet = near if state == 'idle' else far
             sheet.append(('shade-' + state,) + _trim(_mask(shot['shadow'], SHADE), x0, y0, small(m)))
-            if state != 'work':
+            if state == 'hurt' or (state == 'idle' and m['steps']):
                 wet = shot['flood'].resize(shot['shadow'].size, Image.BILINEAR)
                 sheet.append(('flood-' + state,) + _trim(_mask(wet, MUD), x0, y0, small(m)))
         for key, cells in (('low', near), ('low2', far)):

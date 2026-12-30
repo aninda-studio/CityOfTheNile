@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The buildings of the scene: each is shown by its photograph (what stands, what is laid over it while
-// people work there, its shadow, its smoke, the strip under flood water). While that is on its way, what stood
+// people work there, its shadow, its smoke, what flood water hides of it). While that is on its way, what stood
 // there before stays; if nothing did, the place is empty until the photograph rises on it. Only where there is
 // none, or it failed to come, does the old drawing stand in. Which photograph is decided in src/render/pictures.ts.
 // The yards, ovens and low walls between them (src/render/scenery.ts) are shown in the same way.
@@ -285,21 +285,28 @@ export class BuildingLayer {
     const sheet = state === 'idle' ? files.low : files.low2;
     const low = sheet ? photos.want(sheet) : null;
     this.strength = strength;
-    const busy = state === 'idle' && isBusy(b, f.s.labour.worksHands);
-    const work = busy && files.body.work ? photos.want(files.body.work) : null;
     const cells = state === 'idle' ? look.low : look.low2;
-    const soaked = cells?.[STRIP[state]] && low ? wetness(flood, f.now, f.o.reducedMotion) : 0;
-    const front = (this.p.depth || soaked > 0) && files.front ? photos.want(files.front) : null;
-    // Which part of it stands in the water can only be shown when it is known how high and how far south each thing stands.
-    const shore = front && look.front?.[state] ? flood.shore : null;
+    const strip = cells?.[STRIP[state]];
+    const water = low && (look.front?.[state] || strip) ? wetness(flood, f.now, f.o.reducedMotion) : 0;
+    const front = (this.p.depth || water > 0) && files.front ? photos.want(files.front) : null;
+    // Which part of it stands in the water can only be shown when it is known how high and how far south each thing
+    // stands. A damaged look has no sheet that says so: it loses the strip at its foot.
+    const known = front !== null && look.front?.[state] !== undefined;
+    const soaked = known || strip ? water : 0;
+    const shore = known ? flood.shore : null;
     const onDryGround = mostlyDry(flood);
     const share = onDryGround && !shore ? 0 : soaked;
+    // Until that sheet has come it stands in the flood as if it were dry, but nobody is at work there.
+    const waits = water > soaked && !onDryGround;
+    const busy = state === 'idle' && !waits && isBusy(b, f.s.labour.worksHands);
+    const work = busy && files.body.work ? photos.want(files.body.work) : null;
     // Nobody grinds grain in a flooded yard, and no fire burns there; at the water's edge work goes on, but
     // only until the water stands at the knees.
     const goesOn =
       share === 0 || onDryGround || (flood.deep <= KNEE && standsInFlood(f.ctx.content.buildings[b.type]));
-    const own: Shown = { body, work, low, front, cells, state, share, goesOn, shore, wet: null };
-    if (share > 0) own.wet = this.wetPicture(files, own, flood.deep, b);
+    const { deep } = flood;
+    const own: Shown = { body, work, low, front, cells, state, share, goesOn, shore, deep, wet: null };
+    if (share > 0) own.wet = this.wetPicture(files, own, b);
     this.putShadow(files, own, x, y, f.view.tilePx);
     this.putBody(f, b, files, own, x, y);
     if (busy) this.putSmoke(b, look.smoke, own, x, y, f.view.tilePx);
@@ -329,7 +336,7 @@ export class BuildingLayer {
       const { texture, x: left, y: top } = wet.shade;
       pool.put(texture, x + left * k, y + top * k, k).alpha = share * this.strength;
     }
-    const name = shadeOf(own, own.goesOn || share < 0.5);
+    const name = SHADE[own.state];
     const cell = own.cells?.[name];
     if (!cell || !own.low || share === 1) return;
     pool.put(own.low.cell(name, cell), x + cell[2] * k, y + cell[3] * k, k).alpha =
@@ -395,19 +402,17 @@ export class BuildingLayer {
     this.p.depth?.building(picture, cx + px * k, cy + py * k, k, { top: cy, north: b.y, h: b.h }, sheet);
   }
 
-  /** The building as it stands in water `deep` steps high. Until its sheet of heights has come, only its foot is taken away. */
-  private wetPicture(files: LookFiles, own: Shown, deep: number, b: Building): WetPicture {
+  /** The building as it stands in the water. Where nothing is known of its heights, only its foot is taken away. */
+  private wetPicture(files: LookFiles, own: Shown, b: Building): WetPicture {
     const { look, drawing, body } = files;
     const { state, low, front, cells, shore } = own;
-    const shade = shadeOf(own, own.goesOn);
-    const how = shore ? ` of ${b.id}` : front ? '' : ' by its strip';
-    const key = `${body[state]}${shade === SHADE.work ? '+' : ''}${how}`;
-    return this.p.wet.get(key, shore ?? deep, () => ({
+    const how = shore ? ` of ${b.id}` : front && look.front?.[state] ? '' : ' by its strip';
+    return this.p.wet.get(`${body[state]}${how}`, shore ?? own.deep, () => ({
       body: own.body.texture,
       bodyBox: look.b[state] ?? [0, 0, 1, 1],
       low: low?.texture ?? null,
       strip: cells?.[STRIP[state]],
-      shade: cells?.[shade],
+      shade: cells?.[SHADE[state]],
       front: front?.texture ?? null,
       frontCell: look.front?.[state],
       ppt: drawing.ppt,
@@ -417,20 +422,20 @@ export class BuildingLayer {
   }
 
   /**
-   * What is laid over a building while work goes on in shallow water: of it nobody knows the heights, so the strip at the
-   * building's foot is taken. On a shore the place at which it is seen tells whether it lies on the dry part.
+   * What is laid over a building while work goes on in shallow water. Its fires and open doors belong to what is seen
+   * behind them, so they go by the heights of the building itself.
    */
   private wetWork(files: LookFiles, own: Shown, b: Building): WetPicture {
     const { look, drawing, body } = files;
     const { shore } = own;
-    return this.p.wet.get(shore ? `${body.work} of ${b.id}` : `${body.work}`, shore ?? 1, () => ({
+    return this.p.wet.get(shore ? `${body.work} of ${b.id}` : `${body.work}`, shore ?? own.deep, () => ({
       body: (own.work as Photo).texture,
       bodyBox: look.b.work ?? [0, 0, 1, 1],
       low: own.low?.texture ?? null,
-      strip: own.cells?.[STRIP[own.state]],
+      strip: undefined,
       shade: undefined,
-      front: shore ? (own.front?.texture ?? null) : null,
-      frontCell: shore ? look.front?.[own.state] : undefined,
+      front: own.front?.texture ?? null,
+      frontCell: look.front?.[own.state],
       ppt: drawing.ppt,
       small: drawing.small,
       h: drawing.h,
@@ -509,13 +514,10 @@ interface Shown {
   share: number;
   /** Whether people work on in the water. */
   goesOn: boolean;
+  /** How deep the water stands under all of it, in steps. */
+  deep: number;
   /** The depth point by point, where the water stands under a part of it only. */
   shore: Shore | null;
   /** The same building as it stands in the water, or null where it is dry. */
   wet: WetPicture | null;
-}
-
-/** The name of the shadow a building throws, with or without its people. */
-function shadeOf(own: Shown, peopled: boolean): string {
-  return peopled && own.work !== null && own.cells?.[SHADE.work] ? SHADE.work : SHADE[own.state];
 }

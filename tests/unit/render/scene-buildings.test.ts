@@ -2,7 +2,7 @@
 //
 // How a building comes into the scene: by its photographs, which rise on an empty place or over what stood
 // there when they come late, and by the old drawing where there is none; with work laid over it, its shadow, its
-// smoke, and the strip under flood water taken away. The list of photographs, the store and the chip are played
+// smoke, and what flood water hides taken away. The list of photographs, the store and the chip are played
 // by the tests.
 import { Texture } from 'pixi.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,13 +12,20 @@ vi.mock('../../../src/render/pictures', async (original) => {
   const all = ['idle', 'work', 'hurt', 'site0', 'site1', 'site2', 'site3'];
   const cells = (what: string, states: string[]) =>
     Object.fromEntries(states.map((state) => [`${what}-${state}`, [1, 1, 0, 0, 100, 100]]));
+  // As the workshop makes them: nothing tells the heights of a damaged look, so the strip at its foot is marked.
   const look = (states: string[]) => ({
     b: Object.fromEntries(states.map((state) => [state, [-10, -64, 300, 330]])),
-    low: { ...cells('shade', ['idle', 'work']), ...cells('flood', ['idle']) },
-    low2: { ...cells('shade', states.slice(2)), ...cells('flood', states.slice(2)) },
+    low: cells('shade', ['idle']),
+    low2: { ...cells('shade', states.slice(2)), ...cells('flood', ['hurt']) },
+    front: Object.fromEntries(
+      states
+        .filter((state) => state !== 'work' && state !== 'hurt')
+        .map((s) => [s, [4, 6, -3, -20, 94, 103]]),
+    ),
     smoke: [[1, 1.2, 0.4, 0.5]],
     v: '1',
   });
+  const step = { ...look(['idle']), low: { ...cells('shade', ['idle']), ...cells('flood', ['idle']) } };
   const drawing = { ppt: 128, small: 40, variants: 1, levels: [], facings: [], steps: [] };
   const list = {
     granary: { ...drawing, w: 3, h: 3, looks: { '': look(all) } },
@@ -30,7 +37,6 @@ vi.mock('../../../src/render/pictures', async (original) => {
       looks: {
         '': {
           ...look(all),
-          front: { idle: [4, 6, -3, -20, 94, 103] },
           smoke: [
             [1, 1.2, 0.4, 0.5],
             [1, 3.2, 0.4, 0.5],
@@ -38,7 +44,7 @@ vi.mock('../../../src/render/pictures', async (original) => {
         },
       },
     },
-    pyramid: { ...drawing, w: 9, h: 9, steps: [0, 4], looks: { s00: look(['idle']), s01: look(['idle']) } },
+    pyramid: { ...drawing, w: 9, h: 9, steps: [0, 4], looks: { s00: step, s01: step } },
   };
   return { ...real, PICTURES: list };
 });
@@ -283,12 +289,12 @@ describe('a building with photographs', () => {
     expect(show(t, next).standing).toEqual(['granary-site1']);
   });
 
-  it('has its work laid over it, its working shadow and its smoke only while it is busy', () => {
+  it('has its work laid over it and its smoke only while it is busy, and always the same shadow', () => {
     const t = stage();
     t.arrive('granary', 'granary-low', 'granary-work');
     const busy = show(t, finished('granary', { active: true }));
     expect(busy.standing).toEqual(['granary', 'granary-work']);
-    expect(busy.shadows).toEqual(['granary-low#shade-work']);
+    expect(busy.shadows).toEqual(['granary-low#shade-idle']);
     expect(t.smoke).toEqual([{ strength: 1 }]);
     expect(show(t, finished('granary', { active: false })).standing).toEqual(['granary']);
     expect(t.smoke).toEqual([]);
@@ -385,14 +391,32 @@ describe('a building in the flood', () => {
     expect(show(t, b, frame(b, gone + RISE_MS, { level: 0 })).standing).toEqual(['bakery']);
   });
 
-  it('loses only the strip at its foot until its sheet of heights has come', () => {
+  it('stands as if it were dry until its sheet of heights has come, but nobody works there', () => {
     const t = stage();
-    t.arrive('bakery', 'bakery-low');
-    expect(rise(t, finished('bakery'), 2 * RISE_MS).standing).toEqual(['wet bakery by its strip in 6']);
+    t.arrive('bakery', 'bakery-low', 'bakery-work');
+    const b = finished('bakery', { active: true });
+    expect(rise(t, b, 2 * RISE_MS)).toEqual({ standing: ['bakery'], shadows: ['bakery-low#shade-idle'] });
+    expect(t.smoke).toEqual([]);
     expect(t.asked).toContain('bakery-front.webp?v=1');
     t.arrive('bakery-front');
-    const b = finished('bakery');
     expect(show(t, b, frame(b, NOW + 5 * RISE_MS)).standing).toEqual(['wet bakery in 6']);
+  });
+
+  it('loses the strip at its foot when it is damaged, for nothing tells how high its ruins stand', () => {
+    const t = stage();
+    t.arrive('bakery', 'bakery-low', 'bakery-hurt', 'bakery-low2', 'bakery-front');
+    expect(rise(t, finished('bakery', { hp: 40 }), 2 * RISE_MS)).toEqual({
+      standing: ['wet bakery-hurt by its strip in 6'],
+      shadows: ['shade of bakery-hurt by its strip in 6'],
+    });
+  });
+
+  it('goes under while it is being built, too', () => {
+    const t = stage();
+    t.arrive('bakery-site1', 'bakery-low2', 'bakery-front');
+    expect(rise(t, finished('bakery', { built: 0.3 }), 2 * RISE_MS).standing).toEqual([
+      'wet bakery-site1 in 6',
+    ]);
   });
 
   it('changes at once when motion is reduced', () => {
@@ -403,14 +427,15 @@ describe('a building in the flood', () => {
 
   it('has nobody at work in the water and no fire', () => {
     const t = stage();
-    t.arrive('granary', 'granary-low', 'granary-work');
+    t.arrive('granary', 'granary-low', 'granary-work', 'granary-front');
     for (const level of [0.4, 2]) {
       map.water.fill(0);
       const b = finished('granary', { active: true, id: 10 + level });
-      const deep = level < 1 ? 1 : 6;
+      // Hardly deeper than the ground is uneven, the water is measured point by point.
+      const how = level < 1 ? `of ${b.id} in part` : 'in 6';
       expect(rise(t, b, 2 * RISE_MS, { level })).toEqual({
-        standing: [`wet granary by its strip in ${deep}`],
-        shadows: [`shade of granary by its strip in ${deep}`],
+        standing: [`wet granary ${how}`],
+        shadows: [`shade of granary ${how}`],
       });
       expect(t.smoke.filter((x) => x.strength > 0)).toEqual([]);
     }
@@ -418,15 +443,16 @@ describe('a building in the flood', () => {
 
   it('is worked at up to the knees where work belongs at the water, and no deeper', () => {
     const t = stage();
-    t.arrive('fishery', 'fishery-low', 'fishery-work');
+    t.arrive('fishery', 'fishery-low', 'fishery-work', 'fishery-front');
     const shallow = rise(t, finished('fishery', { active: true }), 2 * RISE_MS, { level: 0.7 });
-    expect(shallow.standing).toEqual(['wet fishery+ by its strip in 2', 'wet fishery-work in 1']);
-    expect(shallow.shadows).toEqual(['shade of fishery+ by its strip in 2']);
-    expect(t.smoke).toEqual([{ strength: 1 }]);
+    expect(shallow.standing).toEqual(['wet fishery of 1 in part', 'wet fishery-work of 1 in part']);
+    expect(shallow.shadows).toEqual(['shade of fishery of 1 in part']);
+    // Its hearth lies in the water.
+    expect(t.smoke).toEqual([{ strength: 0 }]);
     const b = finished('fishery', { active: true });
     const deep = show(t, b, frame(b, NOW + 5 * RISE_MS, { level: 1.1 }));
-    expect(deep.standing).toEqual(['wet fishery by its strip in 3']);
-    expect(deep.shadows).toEqual(['shade of fishery by its strip in 3']);
+    expect(deep.standing).toEqual(['wet fishery in 3']);
+    expect(deep.shadows).toEqual(['shade of fishery in 3']);
     expect(t.smoke.filter((x) => x.strength > 0)).toEqual([]);
   });
 });
@@ -443,8 +469,8 @@ describe('a building that stands in the flood with one end only', () => {
     flood(14, step);
     const b = long(11);
     expect(show(t, b, at14(b))).toEqual({
-      standing: ['wet bakery+ of 1 in part', 'wet bakery-work of 1 in part'],
-      shadows: ['shade of bakery+ of 1 in part'],
+      standing: ['wet bakery of 1 in part', 'wet bakery-work of 1 in part'],
+      shadows: ['shade of bakery of 1 in part'],
     });
     expect(t.smoke.map((x) => x.strength)).toEqual([0, 1]);
   });
@@ -458,7 +484,7 @@ describe('a building that stands in the flood with one end only', () => {
     expect(t.smoke.filter((x) => x.strength > 0)).toEqual([]);
   });
 
-  it('stands as if it were dry, or loses the strip at its foot, until its sheet of heights has come', () => {
+  it('stands as if it were dry until its sheet of heights has come, and is worked at if most of it is', () => {
     const t = stage();
     t.arrive('bakery', 'bakery-low', 'bakery-work');
     flood(14, step);
@@ -467,7 +493,8 @@ describe('a building that stands in the flood with one end only', () => {
     expect(t.smoke.map((x) => x.strength)).toEqual([1, 1]);
     expect(t.asked).toContain('bakery-front.webp?v=1');
     const wet = { ...long(9), id: 2 };
-    expect(show(t, wet, at14(wet)).standing).toEqual(['wet bakery by its strip in 10']);
+    expect(show(t, wet, at14(wet)).standing).toEqual(['bakery']);
+    expect(t.smoke).toEqual([]);
   });
 });
 
@@ -529,7 +556,7 @@ describe('a yard between the buildings', () => {
 
   it('is in use on some days and idle on others, and never in the flood', () => {
     const t = stage();
-    t.arrive('bakery', 'bakery-low', 'bakery-work');
+    t.arrive('bakery', 'bakery-low', 'bakery-work', 'bakery-front');
     const g = yard();
     const days = Array.from({ length: 40 }, (_, k) => put(t, g, 1, 0, k * 45).standing.length);
     expect(days.filter((n) => n === 2).length).toBeGreaterThan(8);
@@ -538,7 +565,7 @@ describe('a yard between the buildings', () => {
     flood();
     put(t, g, 1, 1000, 60);
     for (let k = 0; k < 40; k++) {
-      expect(put(t, g, 1, 9000, 60 + k * 365).standing).toEqual(['wet bakery by its strip in 6']);
+      expect(put(t, g, 1, 9000, 60 + k * 365).standing).toEqual(['wet bakery in 6']);
       expect(t.smoke).toEqual([]);
     }
   });

@@ -68,7 +68,7 @@ export interface Look {
 export interface Drawing {
   w: number;
   h: number;
-  /** Picture pixels for one tile, and the same for shadows and flood strips. */
+  /** Picture pixels for one tile, and the same for the small sheets: shadows, strips under flood water, heights. */
   ppt: number;
   small: number;
   variants: number;
@@ -112,7 +112,10 @@ export interface LookFiles {
   readonly drawing: Drawing;
   readonly look: Look;
   readonly body: Readonly<Partial<Record<PictureState, string>>>;
-  /** The sheet with the shadows and flood strips of the idle and the busy look, and that of the others. */
+  /**
+   * The sheet with the shadow of the idle look, which the busy one throws too, and that with the shadows of the others. A
+   * damaged look and the steps of a great work also have the strip there that lies at their foot.
+   */
   readonly low: string | null;
   readonly low2: string | null;
   /** The sheet that says what stands in front of what. */

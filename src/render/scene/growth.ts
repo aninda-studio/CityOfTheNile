@@ -190,17 +190,16 @@ export class GrowthLayer {
     const reeds = g.stays !== undefined && g.name !== LOTUS;
     if (!low || (g.kind !== 'tree' && !reeds)) return null;
     const wanted = this.deepAt(g);
+    // It stands as if it were dry until the sheet of its heights has come.
     const front = sheet && wanted > 0 ? this.p.photos.want(sheet) : null;
-    // Of reeds it would be seen if only a strip of the foot were taken away: they wait for the sheet of their heights.
-    const deep = reeds && !front ? 0 : wanted;
+    const deep = front ? wanted : 0;
     const straw = g.stays !== undefined && g.name === REED ? strawSteps(g.stays, this.doy, g.own) : 0;
     if (deep === 0 && straw === 0) return null;
-    const how = `${straw > 0 ? ` straw ${straw}` : ''}${deep === 0 || front ? '' : ' by its strip'}`;
-    return this.p.wet.get(`${names.idle}${how}`, deep, () => ({
+    return this.p.wet.get(`${names.idle}${straw > 0 ? ` straw ${straw}` : ''}`, deep, () => ({
       body: body.texture,
       bodyBox: box,
       low: low.texture,
-      strip: look.low?.['flood-idle'],
+      strip: undefined,
       shade: look.low?.['shade-idle'],
       front: front?.texture ?? null,
       frontCell: look.front?.idle,

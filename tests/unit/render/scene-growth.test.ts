@@ -46,7 +46,7 @@ const DRAWING: Drawing = {
   looks: {
     '': {
       b: { idle: [-64, -256, 256, 384] },
-      low: { 'shade-idle': [1, 1, 20, -100, 180, 160], 'flood-idle': [200, 1, 10, 40, 44, 20] },
+      low: { 'shade-idle': [1, 1, 20, -100, 180, 160] },
       front: { idle: [1, 1, -32, -128, 128, 192] },
       smoke: [],
       v: '1',
@@ -223,8 +223,8 @@ describe('a tree', () => {
     const dry = feet(show(t, thing('tree-palm')));
     expect(t.asked).not.toContain('tree-palm-front.webp?v=1');
     map.water[8 * W + 6] = 1;
-    // Its sheet of heights is fetched only now: until it has come, the strip at its foot is taken away.
-    expect(labelOf(show(t, thing('tree-palm')).sprite)).toBe('wet tree-palm.webp?v=1 by its strip in 6');
+    // Its sheet of heights is fetched only now: until it has come, it stands as if it were dry.
+    expect(labelOf(show(t, thing('tree-palm')).sprite)).toBe('tree-palm');
     expect(t.asked).toContain('tree-palm-front.webp?v=1');
     t.arrive('tree-palm-front');
     const wet = show(t, thing('tree-palm'));
@@ -316,7 +316,7 @@ describe('a clump of reeds', () => {
       const t = arrived();
       expect(seen(t, name, 255, 100)).toBe(name);
       expect(seen(t, name, 255, 100, 8)).toBe(name);
-      // It would be seen if only the strip at their foot were taken away: they wait for the sheet of their heights.
+      // They wait for the sheet of their heights.
       expect(t.asked).not.toContain(`${name}-front.webp?v=1`);
       expect(seen(t, name, 255, 100, 10)).toBe(name);
       expect(t.asked).toContain(`${name}-front.webp?v=1`);
