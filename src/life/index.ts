@@ -19,6 +19,8 @@ export { gust, wind } from './weather';
 
 /** Most figures at a time by what the player chose or the device can draw (living-town.md, decision 9). */
 const MOST: Readonly<Record<Crowd, number>> = { all: 600, fewer: 350, few: 150, none: 0 };
+/** Things that lie about are small and plain: so many of them take the place of one of the living. */
+const THINGS = 4;
 /** Whoever is smaller than this on the screen is left out, in device pixels. */
 const LEAST_PX = 1.6;
 /** Pictures count heights upwards by this share. */
@@ -138,7 +140,7 @@ export class TownLife implements Life {
       (me.body.set === 'beasts' ? beasts : people)[rankOf(me)]++;
     }
     const lying = this.lyingInSight(view);
-    const most = MOST[this.crowd] - lying.length;
+    const most = MOST[this.crowd] - Math.ceil(lying.length / THINGS);
     const [lastBeast, kept] = thinned(beasts, Math.min(most, Math.round(MOST[this.crowd] * BEASTS)));
     const [last] = thinned(people, most - kept);
     let count = 0;
@@ -174,11 +176,11 @@ export class TownLife implements Life {
   private writeThing(k: number, thing: Laid): void {
     const f = this.figures[k] ?? newFigure();
     this.figures[k] = f;
-    const { body, act, x, y, z, sunk, heading, pitch, size, colours, seed } = thing;
+    const { body, act, x, y, z, sunk, heading, pitch, roll, size, colours, seed } = thing;
     // The earth hides the foot of a stake as corn hides the legs of whoever stands in it.
     const corn = thing.rooted ? IN_THE_EARTH : 0;
     // The same figure may have been somebody in the picture before.
-    Object.assign(f, AT_REST, { body, act, from: act, x, y, z, sunk, corn, heading, pitch, size });
+    Object.assign(f, AT_REST, { body, act, from: act, x, y, z, sunk, corn, heading, pitch, roll, size });
     Object.assign(f, { colours, seed });
   }
 

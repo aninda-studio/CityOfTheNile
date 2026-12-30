@@ -6,6 +6,7 @@ import { stepDay } from '../../../src/core/sim';
 import { Feature } from '../../../src/core/types';
 import type { TownLife } from '../../../src/life';
 import type { Being } from '../../../src/life/being';
+import type { Cargo } from '../../../src/life/boats/cargo';
 import { deckAt, seatsOf } from '../../../src/life/boats/crew';
 import { FERRIES } from '../../../src/life/boats/ferry';
 import { FISHERS } from '../../../src/life/boats/fishers';
@@ -379,9 +380,17 @@ export class Crews {
   sails = 0;
   among = 0;
   fouls = 0;
+  /**
+   * Boats with goods on deck; of that time what one of the crew stands, sits, walks or lies in them; and how often there
+   * are others on board than a moment ago, in full view.
+   */
+  laden = 0;
+  trampled = 0;
+  swapped = 0;
   /** What is seen of somebody for longer than a glance while the card says something else. */
   readonly untrue = new Set<string>();
   private readonly since = new Map<Being, { act: string; seconds: number; untrue: number }>();
+  private readonly goods = new Map<Being, readonly unknown[]>();
   private looks = 0;
 
   constructor(private readonly life: TownLife) {}
@@ -390,6 +399,10 @@ export class Crews {
     const { town } = this.life;
     const { h } = town.land;
     this.looks++;
+    for (const { members } of town.companies) {
+      const boat = members.find(isBoat);
+      if (boat) this.cargo(boat, members, dt);
+    }
     const ships = town.beings.filter((me) => isLarge(me) && !me.hidden && me.y > 0 && me.y < h);
     for (const ship of ships) {
       const crew = ship.company.members.filter((me) => isCrew(me) && me.bearer === ship);
@@ -398,6 +411,21 @@ export class Crews {
       this.bank(ship, crew, dt);
       this.aloft(ship, ships, dt);
       for (const me of [ship, ...crew]) this.words(me, dt);
+    }
+  }
+
+  private cargo(boat: Being, crew: readonly Being[], dt: number): void {
+    const { cargo } = boat.company as unknown as { cargo?: Cargo | null };
+    const was = this.goods.get(boat);
+    this.goods.delete(boat);
+    if (!cargo || boat.hidden || boat.y < 0 || boat.y > this.life.town.land.h) return;
+    const things = cargo.pieces.map(({ thing }) => thing);
+    this.goods.set(boat, things);
+    if (was && (was.length !== things.length || was.some((thing, k) => thing !== things[k]))) this.swapped++;
+    if (things.length > 0) this.laden += dt;
+    for (const me of crew) {
+      if (me === boat || me.bearer !== boat || me.hidden) continue;
+      if (cargo.pieces.some((piece) => isAmong(piece, me))) this.trampled += dt;
     }
   }
 
@@ -482,6 +510,19 @@ export class Crews {
     was.untrue = says.test(key) ? 0 : was.untrue + 1;
     if (was.untrue > 1) this.untrue.add(`${actName}: ${key}`);
   }
+}
+
+/** Whether somebody's feet are in a thing on deck, or any part of him once he lies: across the way he faces. */
+function isAmong({ thing }: Cargo['pieces'][number], me: Being): boolean {
+  const [long, broad] = thing.body.box;
+  const [c, s] = [Math.cos(thing.heading), Math.sin(thing.heading)];
+  const isLying = me.actName === 'sleep' && me.stepTime > 3;
+  const parts = isLying ? [-0.15, -0.075, 0, 0.075, 0.15] : [0];
+  return parts.some((part) => {
+    const [dx, dy] = [me.x - Math.sin(me.heading) * part, me.y + Math.cos(me.heading) * part];
+    const [ahead, side] = [(dx - thing.x) * c + (dy - thing.y) * s, (dy - thing.y) * c - (dx - thing.x) * s];
+    return Math.abs(ahead) < long / 2 + 0.015 && Math.abs(side) < broad / 2 + 0.015;
+  });
 }
 
 /** Where somebody is on a deck: ahead of her middle, to her right, and how high. */

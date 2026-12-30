@@ -13,15 +13,17 @@ import { lifeOf, openTown, type TestTown, wholeMap } from './towns';
 /** As near as a player comes, so that no sparrow is left out for being too small. */
 const near = (t: TestTown): LifeView => ({ ...wholeMap(t.state), tile: 96 });
 
-/** Who is drawn, and how many of them are beasts and birds. */
-function drawn(life: TownLife, t: TestTown, crowd: Crowd): { who: Set<number>; beasts: number; all: number } {
+/** Who is drawn, how many of them are beasts and birds, and how many places all take up: four things lie on one. */
+function drawn(life: TownLife, t: TestTown, crowd: Crowd) {
   life.crowd = crowd;
   life.update(t.state, t.ctx, near(t), 0);
   const figures = life.figures.slice(0, life.count);
+  const things = figures.filter((f) => f.body.set === 'things').length;
   return {
     who: new Set(figures.map((f) => f.who)),
     beasts: figures.filter((f) => f.body.set === 'beasts').length,
     all: figures.length,
+    places: figures.length - things + Math.ceil(things / 4),
   };
 }
 
@@ -41,7 +43,7 @@ describe('who is seen in a full town', () => {
   it.each(LIMITS)('crowd "%s": at most %i figures, at most %i of them animals', (crowd, most, mostBeasts) => {
     expect(beasts).toBeGreaterThan(mostBeasts);
     const seen = drawn(life, t, crowd);
-    expect(seen.all).toBeLessThanOrEqual(most);
+    expect(seen.places).toBeLessThanOrEqual(most);
     expect(seen.beasts).toBeLessThanOrEqual(mostBeasts);
     // Nor are they thinned out more than need be: a class of rank is a sixty-fourth of all.
     expect(seen.beasts).toBeGreaterThan(mostBeasts * 0.8);
@@ -149,12 +151,13 @@ describe('a bird on the back of a beast', () => {
   });
 });
 
-/** Twelve heaps of fodder in every row, and forty cows between them. */
+/** Rows of twelve heaps of fodder, four beside each other, and sixty cows between them. */
 class AtHeaps extends Company {
   override muster(): void {
     this.keep('cow', 'cow', 60);
     if (this.laid.length > 0) return;
-    for (let k = 0; k < 120; k++) this.lay('fodder', 5 + (k % 12) * 3, 5 + Math.floor(k / 12) * 3);
+    for (let k = 0; k < 480; k++)
+      this.lay('fodder', 5 + (k % 12) * 3 + (k % 4) * 0.2, 5 + (Math.floor(k / 12) % 10) * 3);
   }
   override arrive(me: Being): void {
     me.x = 6.5 + (me.n % 12) * 3;
@@ -166,7 +169,7 @@ class AtHeaps extends Company {
 }
 
 describe('what lies on the ground', () => {
-  it('is drawn as well and counts among the figures, not among the beasts', () => {
+  it('is drawn as well, and four things take the place of one of the living, but not of the beasts alone', () => {
     const sort: CompanyKind = {
       name: 'heaps',
       sites: () => [1],
@@ -177,16 +180,15 @@ describe('what lies on the ground', () => {
     life.update(t.state, t.ctx, near(t), 0);
     for (let k = 0; k < 30; k++) life.update(t.state, t.ctx, near(t), 1 / 30);
     for (const [crowd, most, mostBeasts] of LIMITS) {
-      const { all, beasts } = drawn(life, t, crowd);
-      const heaps = life.figures.slice(0, life.count).filter((f) => f.body.set === 'things').length;
-      expect(heaps).toBe(120);
-      expect(all).toBe(heaps + beasts);
-      expect(all).toBeLessThanOrEqual(most);
+      const { all, beasts, places } = drawn(life, t, crowd);
+      expect(all).toBe(480 + beasts);
+      expect(places).toBe(120 + beasts);
+      expect(places).toBeLessThanOrEqual(most);
       expect(beasts).toBeLessThanOrEqual(mostBeasts);
       // With few figures there is little room left beside the heaps, with many there is room for all of them.
-      expect(beasts).toBeLessThanOrEqual(most - heaps);
-      if (crowd === 'all') expect(beasts).toBe(60);
-      else expect(beasts).toBeGreaterThan(0);
+      if (crowd === 'few') expect(beasts).toBeLessThanOrEqual(30);
+      else expect(beasts).toBe(60);
+      expect(beasts).toBeGreaterThan(0);
     }
   });
 });

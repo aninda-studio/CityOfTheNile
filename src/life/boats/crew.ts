@@ -146,6 +146,9 @@ const MAST = 0.06;
 const ROUND = 0.1;
 /** Seconds for which one is bent down at the door of the house before one is in, or upright again. */
 const CREEPS = 0.8;
+/** So far from the goods on the open deck one walks past them, and nearer than that nobody comes to them, in tiles. */
+const BESIDE = 0.055;
+const TOUCHES = 0.03;
 /** In a small boat: how high an oarsman's bench is over the floor; and so far from her middle one goes past the others, in tiles. */
 const BENCH = 0.0735;
 const PAST = 0.075;
@@ -154,6 +157,20 @@ function houseOf(boat: Being): House | null {
   const [front, back] = seatsOf(boat, 'corner');
   const doors = seatsOf(boat, 'door');
   return front && back && doors.length > 0 ? { front, back, doors } : null;
+}
+
+/** The part of her open deck on which goods stand: from there to there along her, and from left to right. */
+export interface Hold {
+  readonly from: number;
+  readonly to: number;
+  readonly left: number;
+  readonly right: number;
+}
+
+/** Null: what she is made for leaves no room for them. */
+export function holdOf(boat: Being): Hold | null {
+  const [a, b] = seatsOf(boat, 'cargo');
+  return a && b ? { from: a.ahead, to: b.ahead, left: a.side, right: b.side } : null;
 }
 
 const apart = (a: Spot, b: Spot): number => Math.hypot(a.ahead - b.ahead, a.side - b.side);
@@ -194,9 +211,9 @@ export function deckAt(boat: Being, ahead: number): number {
   return last.height + (next.height - last.height) * share;
 }
 
-/** The points on the way from one place of a deck to another: round the house and the mast, and in and out by the door. */
+/** The points on the way from one place of a deck to another: round the house, the goods and the mast, and in and out by the door. */
 export function wayOver(boat: Being, from: Spot, to: Spot): Deck[] {
-  const way = roundTheHouse(boat, from, to);
+  const way = roundTheGoods(boat, from, roundTheHouse(boat, from, to), to);
   const { mast } = hullOf(boat.kind);
   if (mast === 0) return way;
   let last = from;
@@ -237,6 +254,81 @@ function roundTheHouse(boat: Being, from: Spot, to: Spot): Deck[] {
   round(house, a, b, via);
   if (b !== to) via(b.ahead, b.side);
   return way;
+}
+
+/** Whether the straight way from one point to another leads through a rectangle, or so near past it. */
+function leadsThrough(a: Spot, b: Spot, { from, to, left, right }: Hold, near: number): boolean {
+  let [first, last] = [0, 1];
+  const sides = [
+    [a.ahead, b.ahead - a.ahead, from - near, to + near],
+    [a.side, b.side - a.side, left - near, right + near],
+  ];
+  for (const [at, goes, least, most] of sides) {
+    if (Math.abs(goes) < 1e-9) {
+      if (at <= least || at >= most) return false;
+      continue;
+    }
+    const [s, t] = [(least - at) / goes, (most - at) / goes];
+    first = Math.max(first, Math.min(s, t));
+    last = Math.min(last, Math.max(s, t));
+  }
+  return first < last;
+}
+
+/**
+ * On a large boat the way leads round the place of the goods too, whether there are any or not: past those of its
+ * corners by which it is shortest. In a small one people sit there when nobody has goods with them.
+ */
+function roundTheGoods(boat: Being, from: Spot, way: readonly Deck[], to: Spot): Deck[] {
+  const hold = houseOf(boat) && holdOf(boat);
+  if (!hold) return [...way];
+  const [back, front] = [hold.from - BESIDE, hold.to + BESIDE];
+  const [left, right] = [hold.left - BESIDE, hold.right + BESIDE];
+  const corners: readonly Spot[] = [
+    { ahead: back, side: left },
+    { ahead: front, side: left },
+    { ahead: front, side: right },
+    { ahead: back, side: right },
+  ];
+  const bars = (a: Spot, b: Spot): boolean => leadsThrough(a, b, hold, TOUCHES);
+  const round: Deck[] = [];
+  let last = from;
+  for (const next of [...way, to]) {
+    if (bars(last, next))
+      for (const { ahead, side } of shortest(last, next, corners, bars))
+        round.push({ ahead, side, height: deckAt(boat, ahead), turn: 0 });
+    if (next !== to) round.push(next as Deck);
+    last = next;
+  }
+  return round;
+}
+
+/** The corners past which one gets from one point to another on the shortest way, one way round or the other. */
+function shortest(
+  from: Spot,
+  to: Spot,
+  corners: readonly Spot[],
+  bars: (a: Spot, b: Spot) => boolean,
+): Spot[] {
+  let best: Spot[] = [];
+  let least = Number.POSITIVE_INFINITY;
+  for (let first = 0; first < corners.length; first++)
+    for (const step of [1, corners.length - 1]) {
+      const path: Spot[] = [];
+      let far = 0;
+      let last = from;
+      for (let n = 0; n < corners.length - 1; n++) {
+        const corner = corners[(first + n * step) % corners.length];
+        if (bars(last, corner)) break;
+        far += apart(last, corner);
+        path.push(corner);
+        last = corner;
+        if (bars(corner, to) || far + apart(corner, to) >= least) continue;
+        least = far + apart(corner, to);
+        best = [...path];
+      }
+    }
+  return best;
 }
 
 /** Round the house from one point beside it, before it or behind it to another: past its corners. */

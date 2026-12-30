@@ -19,11 +19,12 @@ import { scatter } from '../scatter';
 import { aboard, type Helm, type Point, type Row, sail } from '../steps';
 import { line, placeOf } from '../telling';
 import type { Town } from '../town';
-import type { BeingCard } from '../types';
+import type { BeingCard, Words } from '../types';
 import { turnBetween } from '../walk';
 import { FRESH } from '../weather';
 import type { State, Why } from '../whys';
 import { type Berth, berthAt, brinkAt, offBerth } from './berth';
+import { Cargo } from './cargo';
 import { goesOver, isInHouse, putAboard, sideTo, strokeOf } from './crew';
 import { Crew, type Post, type Trim } from './duties';
 import { Mooring } from './mooring';
@@ -106,6 +107,8 @@ const SLANT = 0.4;
 const ASIDE = 0.45;
 /** With less way than that over the ground, tiles a second, whoever lets another pass stands still for those who look on. */
 const STANDS = 0.04;
+/** Those with whom a town trades and who live down the river from it: a ship that calls at its dock comes from them. */
+const DOWNRIVER: ReadonlySet<string> = new Set(['delta', 'itjtawy', 'north', 'nubt']);
 /**
  * Up the river; steering for a place at the bank; brought in there; tied up; brought off again; down the river; and
  * beyond the edge of the map.
@@ -163,6 +166,8 @@ class Voyage extends Company {
   private waits = false;
   /** Under way up the river, she has stopped for another. */
   private lets = false;
+  /** What she has on her deck. */
+  private cargo: Cargo | null = null;
   /** The rope that holds her at the bank; what has to be done with it; and until when she is ready to go. */
   private rope: Mooring | null = null;
   private asks: Trim['rope'] = '';
@@ -223,6 +228,7 @@ class Voyage extends Company {
     const { town, seed } = this;
     this.paddles = !this.small && drivenBy(boat.kind, town.age, scatter(seed, 88)) === 'paddle';
     this.crew = new Crew(boat, this.paddles ? 'paddle' : hullOf(boat.kind).by);
+    this.cargo = new Cargo(boat, this.laid, seed);
     if (!this.goesDownOnly) this.rope = new Mooring(boat);
     this.starts(trafficOf(town).join(boat));
     this.orders(boat);
@@ -505,9 +511,10 @@ class Voyage extends Company {
     this.until = town.seconds + this.dice.between(...BEYOND_IT);
   }
 
-  /** Mast and sail for the way up the river, or for the way down. Where nobody sees it. */
+  /** Other goods, and mast and sail for the way up the river or for the way down. Where nobody sees it. */
   private changes(v: Vessel, bound: 1 | -1): void {
     const { boat } = v;
+    this.cargo?.changes(bound);
     if (v.mast === 0) return;
     this.wants = 'set';
     this.rigs(v, bound > 0 ? 'set' : 'laid');
@@ -862,12 +869,21 @@ class Voyage extends Company {
     } else while (boat && !boat.gone) yield* this.works(me);
   }
 
+  /** From where a ship comes that calls at the dock. */
+  private from(): Words[] {
+    if (!this.building) return [];
+    const names = this.town.mission.partners.map(({ id }) => id.split('.').pop() ?? '');
+    const from = names.find((name) => DOWNRIVER.has(name));
+    return from ? [line(`from.${from}`)] : [];
+  }
+
   override card(me: Being): Partial<BeingCard> {
     const { building } = this;
     const place = building && placeOf(building);
     if (me.role === 'boat') {
       const { hers, state } = this;
-      return { why: hers, act: state, lines: place && hers !== 'dock' ? [line('calls', place)] : [] };
+      const calls = place && hers !== 'dock' ? [line('calls', place)] : [];
+      return { why: hers, act: state, lines: [...calls, ...this.from(), ...(this.cargo?.told() ?? [])] };
     }
     const title = me.role === 'steersman' || me.role === 'lookout' ? me.role : 'boatman';
     const work = this.rope?.does(me);

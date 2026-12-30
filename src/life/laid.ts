@@ -16,9 +16,10 @@ export interface Laid {
   /** How high over the ground its own point is; and how deep it stands in water, 0 on dry land. */
   z: number;
   sunk: number;
-  /** The way it points, and how steeply it goes up on that way, in radians. */
+  /** The way it points; how steeply it goes up on that way, and down on its right side, in radians. */
   heading: number;
   pitch: number;
+  roll: number;
   size: number;
   readonly colours: [number, number, number, number];
   readonly seed: number;
@@ -44,7 +45,7 @@ export function thingAt(
   return {
     body,
     act: ids.actOf(body, 'stand'),
-    ...{ x, y, z: 0, sunk: 0, heading: 0, pitch: 0, size: 1, rooted: false },
+    ...{ x, y, z: 0, sunk: 0, heading: 0, pitch: 0, roll: 0, size: 1, rooted: false },
     colours: coat ? [...coat.colours] : [0x9d8550, 0xc4ad73, 0x8b884d, 0x8b884d],
     seed,
     moves,

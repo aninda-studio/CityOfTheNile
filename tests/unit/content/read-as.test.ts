@@ -459,7 +459,7 @@ function goodsOfM1(): GoodId[] {
  * sure of.
  */
 const NOBODY_THERE =
-  /^life\.(doing\.(carry\.(bricks|mortar)|work\.(lay|mould)|cross|dock|ferry|upriver|downriver|moor|fish)|line\.crew)\b/;
+  /^life\.(doing\.(carry\.(bricks|mortar)|work\.(lay|mould)|cross|dock|ferry|upriver|downriver|moor|fish)|line\.(crew|from|load))\b/;
 
 /** The building, or the drawing of one, at which alone a sentence is said: `life.doing.work.<building>.<act>`. */
 const saidAt = (key: string): string | undefined =>

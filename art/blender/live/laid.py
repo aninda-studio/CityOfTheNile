@@ -222,8 +222,8 @@ COATS = {
     'mooring-long': [coat('palm fibre', 0.7, FROM_2, '#8f7a52'), coat('grass', 0.3, FROM_2, '#a08a58')],
     'post': [coat('acacia', 1.0, FROM_2, '#7d6448', '#8f7a52')],
     'gangplank': [coat('sycamore', 0.6, FROM_2, '#a98e67', '#80684a'), coat('grey with age', 0.4, FROM_2, '#978669', '#6f604b')],
-    # the cloth, and the cord
-    'sack': [coat('linen', 0.7, FROM_2, '#c6b795', '#7a6544'), coat('old linen', 0.2, FROM_2, '#ad9c78', '#6f5a3c'), coat('hide', 0.1, FROM_2, '#8f7250', '#5f4a32')],
+    # the cloth, yellow as in docs/research/visual/town-boats.md, "storehouse", and the cord
+    'sack': [coat('linen', 0.55, FROM_2, '#b39c69', '#75603e'), coat('old linen', 0.35, FROM_2, '#998459', '#6a5638'), coat('hide', 0.1, FROM_2, '#84684a', '#5f4a32')],
     'jar': [coat('red clay', 0.4, FROM_2, '#a4603e', '#6b5644'), coat('pale clay', 0.6, FROM_2, '#c0a981', '#6b5644')],
     'bale': [coat('linen', 0.7, FROM_2, '#ddd3be', '#cfc4ab', '#94794f'), coat('raw linen', 0.3, FROM_2, '#c9b993', '#bba981', '#7d6642')],
     # the canes, their ribs, and two sorts of loaves

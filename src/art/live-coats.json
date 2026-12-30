@@ -4953,21 +4953,21 @@
     "sack": [
       {
         "name": "linen",
-        "colours": ["#c6b795", "#7a6544", "#7a6544", "#7a6544"],
+        "colours": ["#b39c69", "#75603e", "#75603e", "#75603e"],
         "pied": 0,
-        "common": 0.7,
+        "common": 0.55,
         "missions": [2, 3, 4, 5, 6, 7, 8]
       },
       {
         "name": "old linen",
-        "colours": ["#ad9c78", "#6f5a3c", "#6f5a3c", "#6f5a3c"],
+        "colours": ["#998459", "#6a5638", "#6a5638", "#6a5638"],
         "pied": 0,
-        "common": 0.2,
+        "common": 0.35,
         "missions": [2, 3, 4, 5, 6, 7, 8]
       },
       {
         "name": "hide",
-        "colours": ["#8f7250", "#5f4a32", "#5f4a32", "#5f4a32"],
+        "colours": ["#84684a", "#5f4a32", "#5f4a32", "#5f4a32"],
         "pied": 0,
         "common": 0.1,
         "missions": [2, 3, 4, 5, 6, 7, 8]

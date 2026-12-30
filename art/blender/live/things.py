@@ -167,8 +167,8 @@ TIP = 0.838                                                       # the top of t
 def sack_shoulder(f, b):
     """A sack of grain over the right shoulder."""
     line = [(0.215, 0.092, 0.800), (0.150, 0.092, 0.858), (0.030, 0.090, 0.915), (-0.095, 0.092, 0.878), (-0.180, 0.095, 0.800)]
-    b.tube('chest', np.array(line) * f.h, [0.030 * f.h, 0.066 * f.h, 0.082 * f.h, 0.080 * f.h, 0.040 * f.h], part='#cbbfa2', sides=8, tip=False, closed=True)
-    b.tube('chest', np.array([(0.205, 0.092, 0.810), (0.238, 0.092, 0.776)]) * f.h, [0.018 * f.h, 0.034 * f.h], part='#cbbfa2', sides=6, tip=False, closed=True, far=False)
+    b.tube('chest', np.array(line) * f.h, [0.030 * f.h, 0.066 * f.h, 0.082 * f.h, 0.080 * f.h, 0.040 * f.h], part='#b39c69', sides=8, tip=False, closed=True)
+    b.tube('chest', np.array([(0.205, 0.092, 0.810), (0.238, 0.092, 0.776)]) * f.h, [0.018 * f.h, 0.034 * f.h], part='#b39c69', sides=6, tip=False, closed=True, far=False)
 
 
 @thing('jar-shoulder', 150, 50, young=True)

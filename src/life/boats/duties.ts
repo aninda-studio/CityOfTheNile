@@ -9,7 +9,7 @@ import type { Being } from '../being';
 import type { Hull } from '../kinds/boats';
 import type { Deck } from '../steps';
 import type { Seat } from '../types';
-import { AMIDSHIPS, driversOf, oarFor, poleAt, seatsOf, steersOf } from './crew';
+import { AMIDSHIPS, driversOf, holdOf, oarFor, poleAt, seatsOf, steersOf } from './crew';
 
 /** What one of the crew has to do. */
 export type Task =
@@ -41,6 +41,8 @@ export interface Trim {
 
 /** Hands on a large boat. */
 const HANDS = 8;
+/** Whoever lies along the ship takes up so many tiles before and behind his middle, and to each side. */
+const LIES = { along: 0.18, aside: 0.05 };
 
 export class Crew {
   readonly steers: readonly Seat[];
@@ -79,10 +81,21 @@ export class Crew {
     this.beds = this.bedsOf();
   }
 
+  /** Whether there is room to lie at a place beside the goods on her deck. */
+  private isBesideGoods({ ahead, side }: Seat): boolean {
+    const hold = holdOf(this.boat);
+    if (!hold) return true;
+    const { along, aside } = LIES;
+    const { from, to, left, right } = hold;
+    return ahead + along <= from || ahead - along >= to || side + aside <= left || side - aside >= right;
+  }
+
   /** Whoever sits nearest to a place on the open deck lies there; what the look-out and the steersmen leave of the cabin comes last. */
   private bedsOf(): (Seat | undefined)[] {
     const beds: (Seat | undefined)[] = this.hands.map(() => undefined);
-    const open = [...seatsOf(this.boat, 'lie')].sort((a, b) => Math.abs(b.ahead) - Math.abs(a.ahead));
+    const open = seatsOf(this.boat, 'lie')
+      .filter((bed) => this.isBesideGoods(bed))
+      .sort((a, b) => Math.abs(b.ahead) - Math.abs(a.ahead));
     const inside = this.cabin.slice(1, Math.max(1, this.cabin.length - this.steers.length));
     for (const bed of [...open, ...inside]) {
       let nearest = -1;

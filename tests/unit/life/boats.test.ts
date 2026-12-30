@@ -302,6 +302,11 @@ describe.each([
     expect([crews.walled, crews.astray]).toEqual([0, 0]);
   });
 
+  it('has goods on her deck to which nobody comes too near, and lets nobody see them change', () => {
+    expect(crews.laden).toBeGreaterThan(500);
+    expect([crews.trampled, crews.swapped]).toEqual([0, 0]);
+  });
+
   it('keeps the yard of a ship under sail out of the trees and off other ships', () => {
     expect(crews.sails).toBeGreaterThan(100);
     expect([crews.among, crews.fouls]).toEqual([0, 0]);
@@ -774,7 +779,10 @@ describe('the river of a town', () => {
     const inMap = theirs.filter(({ y }) => y > 0 && y < life.town.land.h);
     expect(inMap.length).toBeGreaterThan(30);
     expect(inMap.filter((me) => !drawn.has(me.who)).map((me) => me.kind.name)).toEqual([]);
-    expect(life.count).toBeLessThanOrEqual(150);
+    // Four things on her deck, or on the ground, take the place of one of the living.
+    const things = life.figures.slice(0, life.count).filter((f) => f.body.set === 'things').length;
+    expect(things).toBeGreaterThan(20);
+    expect(life.count - things + Math.ceil(things / 4)).toBeLessThanOrEqual(150);
   });
 
   it('finds a boat under a finger anywhere on her deck, and her crew where they stand', () => {

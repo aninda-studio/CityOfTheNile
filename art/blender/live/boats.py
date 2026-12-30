@@ -88,10 +88,13 @@ def sides(b, hull, role, x):
 
 
 def hold(b, hull, *rooms):
-    """Where goods stand on the open deck: (from, to, half the breadth); a pair of places for each. Beside them there is room to walk and to lie."""
-    for x0, x1, half in rooms:
-        for x in (x0, x1):
-            b.seat('cargo', x, half, hull.deck(hull.s(x)))
+    """
+    Where goods stand on the open deck: (from, to, its left edge, its right edge); two opposite corners of it are noted. Beside it there is room to
+    walk and to lie; where a boat is narrow it lies to the left of her middle, so that there is some on her right.
+    """
+    for x0, x1, left, right in rooms:
+        for x, y in ((x0, left), (x1, right)):
+            b.seat('cargo', x, y, hull.deck(hull.s(x)))
 
 
 def bed(b, hull, x, y, turn):
@@ -315,7 +318,7 @@ def crescent(b):
     ties(b, h)
     climbs(b, h, 0.90)
     sides(b, h, 'plank', 0.90)
-    hold(b, h, (0.40, 0.80, 0.065))
+    hold(b, h, (0.48, 0.80, -0.045, 0.045))
     ways(b, h, -0.39, 0.39, 0.200, 0.39, 0.0)
 
 
@@ -341,7 +344,7 @@ def small(name, hull, plan, coat):
         for x, y in plan['deck']:
             b.seat('deck', x, y, hull.deck(hull.s(x)))
         beds(b, hull, *plan['lie'])
-        hold(b, hull, (-0.32, 0.26, 0.140))
+        hold(b, hull, (-0.34, -0.10, -0.140, 0.140))
         ties(b, hull)
         climbs(b, hull)
     return make
@@ -510,7 +513,7 @@ SHIP_RIG = rig('ship', SHIP_OARS)
 acts(SHIP_RIG, SHIP_OARS, sails=True)
 HOUSE = dict(x0=-0.66, x1=0.12, half=0.155, tall=0.275)
 SHIP_CREW = dict(steer=((-0.85, 0.22), (-0.90, -0.22)), look=1.03, pole=-0.70, haul=(0.262, (0.155, -0.075, -0.305, -0.535)), roof=(-0.46, 0.0, SHIP.deck(0.5) + HOUSE['tall'] + 0.008),
-                 cargo=((0.45, 0.98, 0.130),), paddle=(-0.70, -0.46, -0.22, 0.02, 0.26, 0.50), lie=((0.55, 0.215), (0.90, 0.200)), cabin=(-0.47, -0.12), plank=0.86)
+                 cargo=((0.45, 0.98, -0.130, 0.130),), paddle=(-0.70, -0.46, -0.22, 0.02, 0.26, 0.50), lie=((0.55, 0.215), (0.90, 0.200)), cabin=(-0.47, -0.12), plank=0.86)
 
 
 @SHIP_RIG.act('paddle', moments=2, ms=1700)
@@ -610,7 +613,7 @@ def ship_down(b):
 
 # The first kings: narrower, both ends a little raised, one pole near the bow with a square sail, a small house of matting aft; paddled.
 SHIP_3 = Hull(2.54, 0.60, mid=0.135, bow=0.330, stern=0.350, deck=0.058, draft=0.090, cut=(0.16, 0.16), high=(2.6, 2.6), flat=0.32, sharp=2.5, full=0.68, rows=17)
-SHIP_3_CREW = dict(steer=((-0.86, 0.095), (-0.81, -0.115)), look=1.00, pole=-0.66, haul=(0.100, (0.58, 0.38, 0.18, -0.02)), cargo=((0.03, 0.62, 0.075),),
+SHIP_3_CREW = dict(steer=((-0.86, 0.095), (-0.81, -0.115)), look=1.00, pole=-0.66, haul=(0.100, (0.58, 0.38, 0.18, -0.02)), cargo=((0.03, 0.62, -0.090, 0.045),),
                    paddle=(-0.64, -0.40, -0.16, 0.08, 0.32, 0.56), lie=((0.08, 0.150), (0.43, 0.140)), cabin=(-0.34,), plank=0.68)
 SHIP_3_RIG = rig('ship-m3')
 acts(SHIP_3_RIG, sails=True)
@@ -667,7 +670,7 @@ def ship_3_down(b):
 SHIP_7 = Hull(2.50, 0.62, mid=0.125, bow=0.205, stern=0.300, deck=0.056, draft=0.090, cut=(0.0, 0.10), high=(3.0, 2.4), flat=0.34, sharp=2.6, full=0.68, rows=17)
 SHIP_7_OARS = [Oar(SHIP_7, k + 1, x, arm=0.165, side=q, reach=0.44) for k, x in enumerate((-0.34, -0.11, 0.12, 0.35)) for q in (1, -1)]
 POST_7 = (-0.86, 0.035, 0.60)
-SHIP_7_CREW = dict(helm=('helm', -0.91, -0.10), look=1.00, pole=-0.80, haul=(0.0, (0.07, -0.11, -0.29)), cargo=((0.68, 0.92, 0.130),), lie=((0.76, 0.106),), cabin=(-0.59,), plank=0.84)
+SHIP_7_CREW = dict(helm=('helm', -0.91, -0.10), look=1.00, pole=-0.80, haul=(0.0, (0.07, -0.11, -0.29)), cargo=((0.66, 0.92, -0.130, 0.030),), lie=((0.76, 0.106),), cabin=(-0.59,), plank=0.84)
 SHIP_7_RIG = rig('ship-m7', SHIP_7_OARS, [('helm', 'root', POST_7)])
 acts(SHIP_7_RIG, SHIP_7_OARS, 'helm', sails=True)
 
@@ -761,7 +764,7 @@ def ship_7_down(b):
 SHIP_8 = Hull(2.76, 0.70, mid=0.140, bow=0.315, stern=0.345, deck=0.058, draft=0.090, cut=(0.30, 0.28), high=(3.4, 3.4), flat=0.44, sharp=3.4, full=0.66, rows=17)
 SHIP_8_OARS = [Oar(SHIP_8, k + 1, x, arm=0.165, side=q, reach=0.43) for k, x in enumerate((-0.56, -0.33, -0.10, 0.13)) for q in (1, -1)]
 POSTS_8 = {'helmR': (-0.93, 0.185, 0.46), 'helmL': (-0.93, -0.185, 0.46)}
-SHIP_8_CREW = dict(helm=('helms', -0.905, 0.0), look=0.98, pole=-0.72, haul=(0.275, (0.09, -0.11, -0.31, -0.51)), cargo=((0.34, 0.80, 0.105),), lie=((0.50, 0.190), (0.84, 0.170)), cabin=(-0.17,), plank=0.78)
+SHIP_8_CREW = dict(helm=('helms', -0.905, 0.0), look=0.98, pole=-0.72, haul=(0.275, (0.09, -0.11, -0.31, -0.51)), cargo=((0.34, 0.80, -0.105, 0.105),), lie=((0.50, 0.190), (0.84, 0.170)), cabin=(-0.17,), plank=0.78)
 SHIP_8_RIG = rig('ship-m8', SHIP_8_OARS, [(k, 'root', v) for k, v in POSTS_8.items()])
 
 
