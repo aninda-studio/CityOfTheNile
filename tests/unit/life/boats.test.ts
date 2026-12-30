@@ -6,13 +6,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { removeBuilding } from '../../../src/core/construction';
 import { stepDay } from '../../../src/core/sim';
-import type { TownLife } from '../../../src/life';
+import { Feature } from '../../../src/core/types';
 import { glide, lies, putAfloat } from '../../../src/life/afloat';
 import type { Being } from '../../../src/life/being';
-import { FERRIES } from '../../../src/life/boats/ferry';
-import { FISHERS, HUTS } from '../../../src/life/boats/fishers';
-import { trafficOf } from '../../../src/life/boats/traffic';
-import { TRADERS, VOYAGES } from '../../../src/life/boats/voyages';
+import { HUTS } from '../../../src/life/boats/fishers';
+import { VOYAGES } from '../../../src/life/boats/voyages';
 import { A_DAY } from '../../../src/life/clock';
 import { COMPANIES } from '../../../src/life/companies';
 import { Company, type CompanyKind } from '../../../src/life/company';
@@ -20,14 +18,9 @@ import { floorOf } from '../../../src/life/floors';
 import { mps } from '../../../src/life/kinds/kind';
 import { type Helm, type Row, stay } from '../../../src/life/steps';
 import type { Trace } from '../../../src/life/types';
-import { turnBetween } from '../../../src/life/walk';
 import { PICTURES } from '../../../src/render/pictures';
-import { lifeOf, NOTHING, openTown, type TestTown, type TownName, wholeMap } from './towns';
-
-const OF_THE_RIVER = [FERRIES, FISHERS, TRADERS, VOYAGES];
-const isBoat = (me: Being): boolean => me.kind.set === 'boats';
-const isLarge = (me: Being): boolean => me.kind.name.startsWith('ship');
-const isCrew = (me: Being): boolean => /^(steersman|rower|hand|lookout|ropes|poleman|fisher)$/.test(me.role);
+import { Crews, isBoat, isLarge, overlap, type River, river, Year } from './river';
+import { lifeOf, NOTHING, openTown, wholeMap } from './towns';
 
 // ---------------------------------------------------------------- a hull by itself
 
@@ -142,6 +135,28 @@ describe('a hull on the water', () => {
     },
   );
 
+  it('is not carried off at once when she is let go with her bow to the stream', () => {
+    const boat = hull('ship');
+    boat.heading = Math.PI / 2;
+    const stream = -0.2;
+    const held = helm({ x: 0, y: 0, berth: Math.PI / 2 });
+    until(boat, held, () => false, 5);
+    expect([boat.speed, boat.through]).toEqual([0, 0]);
+    // She is where she was: but the water has been running past her, and that is way that she has on.
+    glide(boat, helm({ x: 0, y: 1000, streamY: stream }), 1 / 30);
+    expect(boat.through).toBeCloseTo(-stream, 2);
+    expect(boat.speed).toBeLessThan(0.01);
+    // With a sail that draws she goes on from there, and never back.
+    const under = helm({ x: 0, y: 1000, through: 0.32, streamY: stream });
+    let back = 0;
+    until(boat, under, () => {
+      back = Math.min(back, boat.y);
+      return boat.y > 0.5;
+    });
+    expect(back).toBeGreaterThan(-0.05);
+    expect(boat.y).toBeGreaterThan(0.5);
+  });
+
   it('comes round slowly, and a ship is turned on the spot by poles in less than a minute', () => {
     const quarter = (name: string): number => {
       const boat = hull(name);
@@ -165,228 +180,21 @@ describe('a hull on the water', () => {
 
 // ---------------------------------------------------------------- a town in which the days go by
 
-interface River {
-  readonly t: TestTown;
-  readonly life: TownLife;
-  /** Lets so many seconds pass, and the days with them; `seen` is called after every look. */
-  pass(seconds: number, seen?: (dt: number) => void): void;
-  /** From now on it is that hour for everybody, or no longer. */
-  hour: number | null;
-}
-
-function river(name: TownName, hour: number, sorts: readonly CompanyKind[] = OF_THE_RIVER): River {
-  const t = openTown(name);
-  const life = lifeOf(sorts, hour);
-  const look = (dt: number): void => life.update(t.state, t.ctx, wholeMap(t.state), dt);
-  look(0);
-  let days = 0;
-  const it: River = {
-    t,
-    life,
-    hour: null,
-    pass(seconds, seen) {
-      const dt = 1 / 20;
-      for (let s = 0; s < seconds - 1e-9; s += dt) {
-        if (it.hour !== null) for (const c of life.town.companies) c.clock.hour = it.hour;
-        look(dt);
-        days += dt / A_DAY;
-        if (days >= 1) {
-          days--;
-          stepDay(t.state, t.ctx);
-          t.state.fx.length = 0;
-        }
-        seen?.(dt);
-      }
-    },
-  };
-  return it;
-}
-
-/** Tiles by which a point lies within a hull; below 0 it lies beside it. Hulls are full amidships and run out to a point. */
-function within(boat: Being, x: number, y: number): number {
-  const [c, s] = [Math.cos(boat.heading), Math.sin(boat.heading)];
-  const [dx, dy] = [x - boat.x, y - boat.y];
-  const along = Math.min(1, Math.abs(dx * c + dy * s) / (boat.length / 2));
-  return (boat.breadth / 2) * (1 - along ** 4) - Math.abs(dy * c - dx * s);
-}
-
-/** Tiles by which two hulls are in each other's way, felt along the sides of both. */
-function overlap(a: Being, b: Being): number {
-  if (Math.hypot(a.x - b.x, a.y - b.y) > (a.length + b.length) / 2) return 0;
-  let most = 0;
-  for (const [one, other] of [
-    [a, b],
-    [b, a],
-  ]) {
-    const [c, s] = [Math.cos(one.heading), Math.sin(one.heading)];
-    for (let k = -8; k <= 8; k++) {
-      const along = (k / 8) * (one.length / 2);
-      const half = (one.breadth / 2) * (1 - (k / 8) ** 4);
-      for (const side of [-half, half])
-        most = Math.max(most, within(other, one.x + c * along - s * side, one.y + s * along + c * side));
-    }
-  }
-  return most;
-}
-
-/** What was seen on the river in a year. Every number is the worst of its sort, or a sum of seconds. */
-class Year {
-  readonly boats = new Set<string>();
-  /** Large boats that have not left the place where they were at first. */
-  readonly idle = new Map<Being, { x: number; y: number }>();
-  touch = 0;
-  touching = 0;
-  aground = 0;
-  dry = 0;
-  ends = 0;
-  jump = 0;
-  spin = 0;
-  northUnderSail = 0;
-  southUnderSail = 0;
-  northWithout = 0;
-  /** Seconds in which a ship says that it lies at its dock, and those in which none is near. */
-  docked = 0;
-  astray = 0;
-  overboard = 0;
-  empty = 0;
-  sunk = 0;
-  outOfStep = 0;
-  strokes = 0;
-  deep = 0;
-  crossed = 0;
-  fishing = 0;
-  /**
-   * Seconds under way by night, without anybody on board who has to be taken home; and of the crews who spend it on
-   * board, the seconds asleep, at rest, and at work.
-   */
-  nightly = 0;
-  asleep = 0;
-  dozing = 0;
-  toiling = 0;
-  private readonly last = new Map<Being, { x: number; y: number; heading: number }>();
-  private readonly from = new Map<Being, number>();
-
-  constructor(private readonly life: TownLife) {}
-
-  look(dt: number): void {
-    const { town } = this.life;
-    const { land } = town;
-    const inMap = ({ y }: Being): boolean => y > 0 && y < land.h;
-    const boats = town.beings.filter((me) => isBoat(me) && !me.hidden && inMap(me));
-    for (const [k, boat] of boats.entries()) {
-      this.boats.add(boat.kind.name);
-      let touches = 0;
-      for (const other of boats.slice(k + 1)) touches = Math.max(touches, overlap(boat, other));
-      this.touch = Math.max(this.touch, touches);
-      if (touches > 0.03) this.touching += dt;
-      this.water(boat, dt);
-      const was = this.last.get(boat);
-      if (was) {
-        this.jump = Math.max(this.jump, Math.hypot(boat.x - was.x, boat.y - was.y) / dt);
-        this.spin = Math.max(this.spin, Math.abs(turnBetween(was.heading, boat.heading)) / dt);
-      }
-      if (isLarge(boat)) this.ship(boat, dt);
-    }
-    this.last.clear();
-    for (const boat of boats) this.last.set(boat, { x: boat.x, y: boat.y, heading: boat.heading });
-    for (const me of town.beings) if (!isBoat(me) && !me.hidden) this.lookAt(me, dt, inMap);
-    for (const { members, clock } of town.companies) {
-      const boat = members.find(isBoat);
-      if (!boat || boat.hidden || !inMap(boat)) continue;
-      // Each company has its own hours: a day of theirs is longer the more of them are on the way.
-      const laden = members.some((me) => me.bearer === boat && !isCrew(me));
-      if (clock.between(21.5, 4.5) && !laden) this.night(boat, members.filter(isCrew), dt);
-      if (!boat.underWay) continue;
-      const crew = members.filter(isCrew);
-      if (crew.length === 0 || crew.some((me) => me.bearer !== boat)) this.empty += dt;
-    }
-  }
-
-  private night(boat: Being, crew: readonly Being[], dt: number): void {
-    if (boat.underWay) this.nightly += dt;
-    for (const me of crew) {
-      if (me.bearer !== boat) continue;
-      if (me.actName === 'sleep') this.asleep += dt;
-      else if (/^(squat|sit)$/.test(me.actName)) this.dozing += dt;
-      else this.toiling += dt;
-    }
-  }
-
-  /** Whether there is water under her middle and, with way on, under both her ends. */
-  private water(boat: Being, dt: number): void {
-    const { land } = this.life.town;
-    const { x, y, heading, length, underWay, speed } = boat;
-    if (land.depthAt(x, y) <= 0) this[underWay ? 'aground' : 'dry'] += dt;
-    if (!underWay || speed < 0.12) return;
-    for (const end of [-0.45, 0.45]) {
-      const at = y + Math.sin(heading) * length * end;
-      if (at < 0 || at > land.h) continue;
-      if (land.depthAt(x + Math.cos(heading) * length * end, at) <= 0) this.ends += dt;
-    }
-  }
-
-  /** Which way a ship goes, and with what rigging. */
-  private ship(boat: Being, dt: number): void {
-    const { town } = this.life;
-    const { x, y, heading, through, driftX, driftY, underWay, actName } = boat;
-    const first = this.idle.get(boat);
-    if (!first && !this.last.has(boat)) this.idle.set(boat, { x, y });
-    else if (first && Math.hypot(x - first.x, y - first.y) > 3) this.idle.delete(boat);
-    if (boat.why === 'dock') {
-      const dock = boat.company.building;
-      this.docked += dt;
-      if (!dock || Math.hypot(x - dock.x - 1.5, y - dock.y - 1) > 4) this.astray += dt;
-    }
-    if (!underWay) return;
-    const { fair, level } = trafficOf(town);
-    const { down } = fair.at(y, level);
-    // Over the ground and up the river, which is to the south.
-    const up =
-      -(driftX + through * Math.cos(heading)) * Math.cos(down) -
-      (driftY + through * Math.sin(heading)) * Math.sin(down);
-    const rig = boat.load?.name ?? '';
-    if (rig.endsWith('-sail') && actName === 'stand' && up < -0.05) this.northUnderSail += dt;
-    if (rig.endsWith('-sail') && up > 0.05) this.southUnderSail += dt;
-    if (rig.endsWith('-down') && up < -0.05) this.northWithout += dt;
-  }
-
-  private lookAt(me: Being, dt: number, inMap: (me: Being) => boolean): void {
-    const { town } = this.life;
-    const { bearer } = me;
-    const { fair, level } = trafficOf(town);
-    const side = Math.sign(fair.beside(me.x, me.y, level));
-    if (!bearer) {
-      const from = this.from.get(me);
-      if (from !== undefined && from !== side && /^(man|woman|worker|workwoman|elder)$/.test(me.role))
-        this.crossed++;
-      this.from.delete(me);
-      this.deep = Math.max(this.deep, town.land.depthAt(me.x, me.y));
-      return;
-    }
-    if (!this.from.has(me)) this.from.set(me, side);
-    if (bearer.hidden || !inMap(bearer)) return;
-    // One of the ferry's men stands in the shallows and holds her.
-    if (me.z > 0) this.sunk = Math.max(this.sunk, me.sunk);
-    if (bearer.underWay && within(bearer, me.x, me.y) < -0.03) this.overboard += dt;
-    if (me.actName === 'row' && bearer.actName === 'row' && me.mix <= 0 && bearer.mix <= 0) {
-      this.strokes += dt;
-      const off = Math.abs(me.phase - bearer.phase);
-      if (Math.min(off, 1 - off) > 0.03) this.outOfStep += dt;
-    }
-    if (me.actName === 'angle') this.fishing += dt;
-  }
-}
-
 describe.each([
   ['m5', ['boat', 'ship', 'skiff']],
   ['m8', ['boat-m8', 'ship-m8', 'skiff']],
 ] as const)('a year on the river of %s', (name, kinds) => {
   let year: Year;
+  let crews: Crews;
   let r: River;
   beforeAll(() => {
     r = river(name, 8);
     year = new Year(r.life);
-    r.pass(365 * A_DAY, (dt) => year.look(dt));
+    crews = new Crews(r.life);
+    r.pass(365 * A_DAY, (dt) => {
+      year.look(dt);
+      crews.look(dt);
+    });
   }, 60_000);
 
   it('shows the boats of its age and no others', () => {
@@ -434,6 +242,34 @@ describe.each([
     expect(year.asleep).toBeGreaterThan((year.asleep + year.dozing) / 4);
   });
 
+  it('has the hands haul at the rope when the sail goes up or comes down, and only then', () => {
+    expect(crews.moving).toBeGreaterThan(30);
+    expect(crews.unmanned).toBeLessThan(1);
+    expect(crews.idle).toBeLessThan(1);
+    // The mast is laid down on the roof of the house on deck: whoever has his place up there comes down before that.
+    expect(crews.beneath).toBe(0);
+  });
+
+  it('has a ship pushed in to the bank and off again with poles, away from the side where they are put down', () => {
+    expect(crews.moved).toBeGreaterThan(5);
+    expect(crews.unpoled).toBeLessThan(5);
+    expect(crews.wrong).toBeLessThan(1);
+  });
+
+  it('lets nobody walk through a wall of the house on deck, or lie anywhere but at a place for it', () => {
+    expect(crews.asleep).toBeGreaterThan(200);
+    expect([crews.walled, crews.astray]).toEqual([0, 0]);
+  });
+
+  it('keeps the yard of a ship under sail out of the trees and off other ships', () => {
+    expect(crews.sails).toBeGreaterThan(100);
+    expect([crews.among, crews.fouls]).toEqual([0, 0]);
+  });
+
+  it('says on the card what is seen of a ship and of each of her crew', () => {
+    expect([...crews.untrue]).toEqual([]);
+  });
+
   it('takes people over the river, has men fish, and lets nobody wade in deep water', () => {
     expect(year.crossed).toBeGreaterThan(1);
     expect(year.fishing).toBeGreaterThan(20);
@@ -450,6 +286,44 @@ describe('the river of a town', () => {
     const boats = boatsOf(river('m8', 23));
     expect(boats.length).toBeGreaterThan(5);
     for (const boat of boats) expect([boat.kind.name, boat.underWay]).toEqual([boat.kind.name, false]);
+  });
+
+  it('has nobody on the roof of the house on deck while the mast lies on it', () => {
+    // In the winter there is water enough for ships, and at that start one of them is on her way down.
+    const t = openTown('m5');
+    t.state.day = 365 + 170;
+    t.state.seed = 4;
+    stepDay(t.state, t.ctx);
+    const r = river(t, 9, [VOYAGES]);
+    const crews = new Crews(r.life);
+    const ropes = r.life.town.beings.filter(
+      (me) => me.role === 'ropes' && me.bearer?.load?.name === 'ship-down',
+    );
+    expect(ropes.length).toBeGreaterThan(0);
+    r.pass(60, (dt) => crews.look(dt));
+    expect(crews.laid).toBeGreaterThan(50);
+    expect(crews.beneath).toBe(0);
+  });
+
+  it('steers a ship with a wide yard round trees whose branches hang over the river', () => {
+    const t = openTown('m8');
+    t.state.seed = 1;
+    const { map } = t.state;
+    for (const [x, y] of [
+      [30, 36],
+      [29, 37],
+      [29, 38],
+    ])
+      map.feature[y * map.w + x] = Feature.Trees;
+    map.rev++;
+    const r = river(t, 12.5, [VOYAGES]);
+    const crews = new Crews(r.life);
+    const ship = r.life.town.beings.find((me) => isLarge(me) && me.company.site === 1);
+    r.pass(185, (dt) => crews.look(dt));
+    // She has gone past them, under sail.
+    expect(ship?.y).toBeGreaterThan(40);
+    expect(crews.sails).toBeGreaterThan(150);
+    expect(crews.among).toBe(0);
   });
 
   it('pushes two that have run into each other apart, without a leap', () => {

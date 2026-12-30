@@ -808,7 +808,7 @@ class Voyage extends Company {
   private idles(me: Being): Partial<BeingCard> {
     const { boat, trim, phase } = this;
     const { task, act } = this.postOf(me);
-    if (task === 'sleeps' && act !== 'sleep') return { act: 'watch' };
+    if (task === 'sleeps' && act !== 'sleep' && me.actName === act) return { act: 'watch' };
     if (task !== 'rests' || phase !== 'up' || trim.mast || !boat) return {};
     const rest: State = 'rest';
     return { act: rest };

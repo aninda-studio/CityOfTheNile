@@ -78,9 +78,21 @@ function courseTo(me: Being, { x, y, through }: Helm): number {
   return Math.atan2(ty, tx) + (drives > 0.02 ? Math.asin(within(-across / drives, 0.97)) : 0);
 }
 
+/**
+ * Let go by poles and ropes she goes on over the ground as she went, or stays where she is: but the water runs past her,
+ * and so she has way on through it. If her bow points up the river the stream takes a while to carry her down.
+ */
+function letGo(me: Being, { streamX, streamY }: Helm): void {
+  const [c, s] = [Math.cos(me.heading), Math.sin(me.heading)];
+  me.through = (me.driftX - streamX) * c + (me.driftY - streamY) * s;
+  me.driftX -= me.through * c;
+  me.driftY -= me.through * s;
+}
+
 /** Under way. */
 function runs(me: Being, helm: Helm, dt: number): void {
   const { kind } = me;
+  if (me.through === 0) letGo(me, helm);
   // The water takes her along with it, but not at once: she has weight.
   const taken = 1 - Math.exp(-dt / TAKES);
   me.driftX += (helm.streamX - me.driftX) * taken;
@@ -101,7 +113,7 @@ function runs(me: Being, helm: Helm, dt: number): void {
   me.y += (me.driftY + me.through * Math.sin(me.heading)) * dt;
 }
 
-/** Brought into her berth, or held there while the water rises and falls: `drift` is now all the way that she has. */
+/** Brought into her berth, or held there while the water rises and falls: `drift` is now all the way that she has over the ground. */
 function warps(me: Being, helm: Helm, berth: number, dt: number): void {
   me.driftX += me.through * Math.cos(me.heading);
   me.driftY += me.through * Math.sin(me.heading);

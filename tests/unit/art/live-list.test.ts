@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import listFile from '../../../src/art/live.json';
 import coatsFile from '../../../src/art/live-coats.json';
 import type { ActEntry, LiveList, ModelEntry, SetEntry, Span } from '../../../src/art/live-types';
+import { hullOf } from '../../../src/life/kinds/boats';
 import { PEOPLE } from '../../../src/life/kinds/people';
 
 interface Coat {
@@ -385,6 +386,15 @@ describe('the places of the crews', () => {
   );
 
   const housed = hulls.filter(([, model]) => seatsOf(model, 'corner').length > 0);
+
+  it('the game knows how far their yards reach out to each side, and which of them have a mast', () => {
+    for (const [name] of hulls) {
+      const { yard, mast } = hullOf({ name });
+      const sail = boats.models[`${name}-sail`];
+      expect([name, mast > 0]).toEqual([name, sail !== undefined]);
+      expect(yard, name).toBeCloseTo((sail?.box[1] ?? 0) / 2, 2);
+    }
+  });
 
   it('the five large boats have a house on deck, the small ones none', () => {
     expect(housed.map(([name]) => name).sort()).toEqual('crescent ship ship-m3 ship-m7 ship-m8'.split(' '));
