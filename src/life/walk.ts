@@ -270,13 +270,16 @@ function movingAct(me: Being): string {
   const runs = me.speed > brisk && WEIGHS_NOTHING.has(me.bearing);
   if (me.bearing && has(me.bearing) && !runs) return me.bearing;
   if (me.step?.do === 'go' && me.step.gait && has(me.step.gait)) return me.step.gait;
+  // The old only stroll: when they hurry they take their short steps faster.
+  let fastest = 'walk';
   for (const { act, speed } of kind.gaits) {
+    if (!has(act)) continue;
     // It keeps the gait it has until the speed is clearly that of another.
     const limit = me.actName === act ? speed * 1.08 : speed * 0.94;
-    if (me.speed <= limit && has(act)) return act;
+    if (me.speed <= limit) return act;
+    fastest = act;
   }
-  const fastest = kind.gaits[kind.gaits.length - 1]?.act ?? 'walk';
-  return has(fastest) ? fastest : 'walk';
+  return fastest;
 }
 
 /** What those who are at home on the water do there as well as on land. */

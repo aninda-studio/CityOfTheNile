@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { Building } from '../../../src/core/types';
 import type { Being } from '../../../src/life/being';
 import { Company, type CompanyKind } from '../../../src/life/company';
+import { Ids } from '../../../src/life/ids';
 import { Alarm } from '../../../src/life/needs';
 import { Dice } from '../../../src/life/scatter';
 import { follow, go, type Row, type Step, stay } from '../../../src/life/steps';
@@ -86,6 +87,35 @@ function out(w: InTown, b: Building, me: Being): number {
   const { x, y, face } = w.town.places.door(b);
   return -((me.x - x) * Math.cos(face) + (me.y - y) * Math.sin(face));
 }
+
+describe('whoever gets on', () => {
+  it('moves the feet: every body of the game has a gait for each pace at which it goes', () => {
+    const glides = new Map<Being, number>();
+    const amiss = new Set<string>();
+    let old = 0;
+    for (const name of ['m1', 'm8'] as const) {
+      const w = inTown(name, undefined, { ids: new Ids(), hour: 7 });
+      const look = (): void => {
+        for (const me of w.town.beings) {
+          const { body, kind } = me;
+          const unseen = me.hidden || me.holed || !body || kind.set === 'boats';
+          const carried = me.bearer || me.air || me.afloat || me.step?.do === 'leap';
+          const goes = !unseen && !carried && me.speed > 0.05;
+          if (goes && body.rig === 'old') old++;
+          const seconds = goes && !(me.act.stride > 0) ? (glides.get(me) ?? 0) + 1 / 30 : 0;
+          glides.set(me, seconds);
+          if (seconds > 0.3) amiss.add(`${kind.name} is asked to ${me.actName} and shown to ${me.act.name}`);
+        }
+      };
+      for (const hour of [7, 12, 17]) {
+        w.at(hour);
+        w.pass(12, look);
+      }
+    }
+    expect(old).toBeGreaterThan(200);
+    expect([...amiss]).toEqual([]);
+  });
+});
 
 describe('a gate', () => {
   it('is not gone in at again by one who is sent elsewhere while it still stands in it', () => {

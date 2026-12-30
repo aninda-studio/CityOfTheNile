@@ -629,14 +629,5 @@ export class Fields {
   }
 }
 
-const FIELDS = new WeakMap<Town, Fields>();
-
 /** The fields of a town, as those see them who work there. */
-export function fieldsOf(town: Town): Fields {
-  let fields = FIELDS.get(town);
-  if (!fields) {
-    fields = new Fields(town);
-    FIELDS.set(town, fields);
-  }
-  return fields;
-}
+export const fieldsOf = (town: Town): Fields => town.inCommon(Fields);

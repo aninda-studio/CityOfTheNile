@@ -7,7 +7,7 @@
 // on from one place where two can pass to the next if she is there before the other. The yard of a sail reaches out
 // farther than the hull under it: it is kept clear of other ships and of the trees on the bank, but passes over small
 // boats. That boats kept to one side is a guess; no rule of the kind has come down to us.
-import { Feature, type MapState } from '../../core/types';
+import { Feature } from '../../core/types';
 import type { Being } from '../being';
 import { hullOf, largeBoat } from '../kinds/boats';
 import { mps } from '../kinds/kind';
@@ -176,10 +176,8 @@ export class Traffic {
   private readonly trees: { readonly west: Float32Array; readonly east: Float32Array };
   private treesRev = -1;
 
-  constructor(
-    private readonly town: Town,
-    readonly map: MapState,
-  ) {
+  constructor(private readonly town: Town) {
+    const { map } = town.state;
     this.fair = new Fairway(map);
     this.widest = hullOf({ name: largeBoat(town.age) }).yard;
     this.lane = Math.max(LANE, (this.widest + BROADEST / 2 + APART) / 2);
@@ -473,7 +471,8 @@ export class Traffic {
   }
 
   private treesBeside(): { readonly west: Float32Array; readonly east: Float32Array } {
-    const { map, trees, fair, level } = this;
+    const { trees, fair, level } = this;
+    const { map } = this.town.state;
     if (this.treesRev === map.rev) return trees;
     this.treesRev = map.rev;
     const { w, h, feature } = map;
@@ -493,7 +492,7 @@ export class Traffic {
 
   /** Whether a mast would stand among the branches of a tree, or a yard on it that reaches so far out to each side. */
   isUnderTree(x: number, y: number, heading: number, aloft: number): boolean {
-    const { w, h, feature } = this.map;
+    const { w, h, feature } = this.town.state.map;
     const [c, s] = [Math.cos(heading), Math.sin(heading)];
     const most = aloft + CROWN;
     for (let j = Math.max(0, Math.floor(y - most)); j <= Math.min(h - 1, Math.floor(y + most)); j++)
@@ -736,17 +735,8 @@ function leansAtMost({ boat, helm }: Vessel, stream: number): void {
   helm.y = boat.y + far * Math.sin(way);
 }
 
-const rivers = new WeakMap<Town, Traffic>();
-
 /** The traffic on the river of a town. */
-export function trafficOf(town: Town): Traffic {
-  let traffic = rivers.get(town);
-  if (!traffic || traffic.map !== town.state.map) {
-    traffic = new Traffic(town, town.state.map);
-    rivers.set(town, traffic);
-  }
-  return traffic;
-}
+export const trafficOf = (town: Town): Traffic => town.inCommon(Traffic);
 
 /** Tiles over the ground in which a crew with poles brings its boat to a stop. */
 export const stopsIn = (speed: number): number => (speed * speed) / (2 * BRAKES);

@@ -2,7 +2,7 @@
 //
 // Where wild things find what they need: ground of a sort, or the open ground round a sort of building. And
 // how much of it there is, for a flock wants a piece of the valley to itself.
-import type { Building, BuildingId, MapState } from '../../core/types';
+import type { Building, BuildingId } from '../../core/types';
 import type { Being } from '../being';
 import { G } from '../land';
 import type { Spot, What, Wish } from '../places';
@@ -115,7 +115,6 @@ const STANDS = 8;
 /** Counts the ground of a town, each sort only when somebody asks, and again after some time if the land has changed. */
 class Census {
   private readonly known = new Map<string, Counted>();
-  private map: MapState | null = null;
 
   constructor(private readonly town: Town) {}
 
@@ -126,9 +125,6 @@ class Census {
       for (const b of town.buildings(ground.slice(1) as BuildingId)) if (b.built >= 1) n++;
       return n * ROUND_A_BUILDING;
     }
-    // The same town may have been opened anew, on other land.
-    if (this.map !== town.land.map) this.known.clear();
-    this.map = town.land.map;
     const key = `${ground}/${quiet}/${close}`;
     const known = this.known.get(key);
     if (known && (known.rev === town.land.rev || town.seconds < known.at + STANDS)) return known.tiles;
@@ -143,14 +139,7 @@ class Census {
   }
 }
 
-const COUNTED = new WeakMap<Town, Census>();
-
 /** Tiles of a sort of ground that are at least `quiet` and at most `close` tiles from buildings. */
 export function tilesOf(town: Town, ground: Ground, quiet = 0, close = 99): number {
-  let census = COUNTED.get(town);
-  if (!census) {
-    census = new Census(town);
-    COUNTED.set(town, census);
-  }
-  return census.tiles(ground, quiet, close);
+  return town.inCommon(Census).tiles(ground, quiet, close);
 }

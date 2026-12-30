@@ -291,14 +291,5 @@ function nearestOf(town: Town, free: readonly Being[], b: Building, role: string
   return best;
 }
 
-const HANDS = new WeakMap<Town, Hands>();
-
 /** The hands of a town. */
-export function handsOf(town: Town): Hands {
-  let hands = HANDS.get(town);
-  if (!hands) {
-    hands = new Hands(town);
-    HANDS.set(town, hands);
-  }
-  return hands;
-}
+export const handsOf = (town: Town): Hands => town.inCommon(Hands);

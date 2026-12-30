@@ -780,6 +780,11 @@ class Voyage extends Company {
     const { boat } = this;
     if (me === boat) {
       if (this.phase === 'lies' || this.phase === 'in' || this.phase === 'to') this.pushesOff();
+      else if (this.phase === 'up') {
+        // She was making for it: now she passes it by.
+        this.place = null;
+        this.spot = null;
+      }
       yield sail(
         (b, dt) => this.helm(b, dt),
         Number.POSITIVE_INFINITY,

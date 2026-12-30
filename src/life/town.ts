@@ -171,6 +171,8 @@ export class Town implements Ground {
   private readonly byId = new Map<number, Building>();
   private readonly byType = new Map<BuildingId, Building[]>();
   private readonly companyOf = new Map<string, Company>();
+  /** What its companies have in common, by its class: the hands and their work, the traffic on the river, the fields. */
+  private readonly common = new Map<unknown, unknown>();
   private nextWho = 1;
   private opening = false;
   private mapRev = -1;
@@ -227,6 +229,19 @@ export class Town implements Ground {
   /** The number of the tile on which a piece has its corner: the site of a company that belongs to it. */
   siteOf(piece: Piece): number {
     return piece.y * this.land.w + piece.x;
+  }
+
+  /**
+   * The one thing of its class that all companies of this town have in common. It is made when somebody first asks for
+   * it, and it is forgotten with everybody else: what is kept in a table beside the town outlives its people, and would
+   * then give the work of those who are gone to whoever bears their numbers now.
+   */
+  inCommon<T>(Sort: new (town: Town) => T): T {
+    const known = this.common.get(Sort) as T | undefined;
+    if (known) return known;
+    const made = new Sort(this);
+    this.common.set(Sort, made);
+    return made;
   }
 
   /** Workplaces whose people some company brings itself. */
@@ -635,6 +650,7 @@ export class Town implements Ground {
     this.companies.length = 0;
     this.beings.length = 0;
     this.companyOf.clear();
+    this.common.clear();
     this.byWho.clear();
     this.ways.forget();
     this.land.forget();

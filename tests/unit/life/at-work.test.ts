@@ -3,10 +3,13 @@
 // People at their work, whatever their trade: where nobody can work, nobody does; and in the fields each does
 // what the pictures of the time show.
 import { describe, expect, it } from 'vitest';
+import { CONTENT } from '../../../src/content';
 import { Crop, CropStage } from '../../../src/core';
+import { deserialize, serialize } from '../../../src/core/save';
 import type { Being } from '../../../src/life/being';
 import { HOUSEHOLDS } from '../../../src/life/errands';
-import { inTown, riverAt } from './in-town';
+import { FIELDS, handsOf } from '../../../src/life/hands';
+import { type InTown, inTown, riverAt } from './in-town';
 import type { TestTown, TownName } from './towns';
 
 describe('at work', () => {
@@ -28,6 +31,39 @@ describe('at work', () => {
     });
     expect([...wet]).toEqual([]);
     expect(dry).toBeGreaterThan(1000);
+  });
+});
+
+describe('who works where', () => {
+  /** How many have work at each building and in the fields; and those who have a place at which they cannot stand. */
+  const given = ({ town }: InTown): { places: Record<string, number>; amiss: string[] } => {
+    const hands = handsOf(town);
+    const places: Record<string, number> = {};
+    const amiss: string[] = [];
+    for (const me of town.beings) {
+      const job = hands.jobOf(me);
+      if (job === undefined) continue;
+      places[job] = (places[job] ?? 0) + 1;
+      if (me.role !== 'man' && me.role !== 'woman') amiss.push(`a ${me.role} works at ${job}`);
+      const b = town.building(job);
+      const seat = b && hands.seatOf(me, b);
+      if (job !== FIELDS && !seat?.place && !seat?.beyond) amiss.push(`${me.who} has no place at ${job}`);
+    }
+    return { places, amiss };
+  };
+
+  it('is given out anew when the game goes back a step or another one is opened', () => {
+    const w = inTown('m5', undefined, { hour: 9 });
+    w.pass(20);
+    const before = given(w);
+    expect(before.amiss).toEqual([]);
+    expect(Object.values(before.places).reduce((a, b) => a + b, 0)).toBeGreaterThan(80);
+    // What was kept comes back into the same state, with a map of its own; and one more home stands there.
+    Object.assign(w.t.state, deserialize(serialize(w.t.state), CONTENT));
+    const home = w.t.state.buildings.findIndex((b) => b.type === 'house');
+    w.t.state.buildings.push(...w.t.state.buildings.splice(home, 1));
+    w.pass(3);
+    expect(given(w)).toEqual(before);
   });
 });
 

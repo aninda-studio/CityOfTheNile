@@ -9,9 +9,10 @@ import { stepDay } from '../../../src/core/sim';
 import { Feature } from '../../../src/core/types';
 import { glide, lies, putAfloat } from '../../../src/life/afloat';
 import type { Being } from '../../../src/life/being';
+import { FERRIES } from '../../../src/life/boats/ferry';
 import { HUTS } from '../../../src/life/boats/fishers';
 import { trafficOf } from '../../../src/life/boats/traffic';
-import { VOYAGES } from '../../../src/life/boats/voyages';
+import { TRADERS, VOYAGES } from '../../../src/life/boats/voyages';
 import { A_DAY } from '../../../src/life/clock';
 import { COMPANIES } from '../../../src/life/companies';
 import { Company, type CompanyKind } from '../../../src/life/company';
@@ -374,6 +375,58 @@ describe('the river of a town', () => {
     for (let k = 0; k < 40; k++) life.update(t.state, t.ctx, NOTHING, 0.1);
     expect(skiff.gone).toBe(true);
     expect(town.company('fishers', fishery)).toBeUndefined();
+  });
+
+  describe('whose building is pulled down at a bad moment', () => {
+    /** What a company of boats has in mind just now. */
+    interface Mind {
+      phase: string;
+      seats?: ({ bearer: unknown } | null)[];
+      place?: unknown;
+    }
+
+    /** Pulls down the building of a boat as soon as `now` holds; seconds until she is gone with all her crew. */
+    const goneAfter = (r: River, sort: string, now: (it: Mind) => boolean): number => {
+      const { town } = r.life;
+      const company = town.companies.find((c) => c.sort.name === sort);
+      const { building } = company ?? {};
+      if (!company || !building) throw new Error(`no ${sort}`);
+      const mind = company as unknown as Mind;
+      for (let s = 0; !now(mind); s += 0.5) {
+        if (s > 1500) throw new Error('the moment never came');
+        r.pass(0.5);
+      }
+      removeBuilding(r.t.state, r.t.ctx, building);
+      const year = new Year(r.life);
+      let seconds = 0;
+      for (; seconds < 400 && town.company(sort, building.id); seconds += 5) r.pass(5, (dt) => year.look(dt));
+      expect([year.aground, year.overboard, year.jump < 0.7, year.spin < 0.6]).toEqual([0, 0, true, true]);
+      return seconds;
+    };
+
+    it('takes away a ferry to which somebody is on the way', () => {
+      const r = river('m5', 9, [FERRIES]);
+      const late = ({ phase, seats = [] }: Mind): boolean =>
+        phase === 'lies' && seats.some((me) => me && !me.bearer);
+      expect(goneAfter(r, 'ferries', late)).toBeLessThan(300);
+    });
+
+    it('takes away a ferry that has no landing on the other bank', () => {
+      const r = river('m5', 9, [FERRIES]);
+      const { places } = r.life.town;
+      const { landing } = places;
+      places.landing = (of, over) => (over ? null : landing.call(places, of, over));
+      r.life.reset();
+      r.pass(5);
+      expect(goneAfter(r, 'ferries', ({ phase }) => phase === 'lies')).toBeLessThan(300);
+    });
+
+    it('takes away a ship that is making for her dock', () => {
+      const r = river('m8', 13, [TRADERS]);
+      r.hour = 13;
+      const near = ({ phase, place }: Mind): boolean => phase === 'up' && place !== null;
+      expect(goneAfter(r, 'traders', near)).toBeLessThan(400);
+    });
   });
 
   it('shows a wake behind whoever has way on, and below whom the stream runs past: it goes with the stream and ends at the banks', () => {

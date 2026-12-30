@@ -29,6 +29,7 @@ import {
   serialize,
   stepDay,
 } from '../../../src/core';
+import { lifeOf, wholeMap } from '../life/towns';
 
 const NOW = 1_800_000_000_000;
 
@@ -734,6 +735,55 @@ describe('undo', () => {
     // The spot is free again and the game goes on.
     expect(session.check({ t: 'place', b: 'house', ...spot }).ok).toBe(true);
     expect(fastForward(session, 30)).toBe(30);
+  });
+
+  it('leaves everybody who looks at the town the map and the buildings that they hold', () => {
+    const { session, s } = started();
+    expect(session.command({ t: 'place', b: 'house', ...homeSpot(session) }).ok).toBe(true);
+    // A day later the first home may no longer be taken back, only what is done after it.
+    fastForward(session, 1);
+    const kept = structuredClone({ map: s.map, buildings: s.buildings });
+    const { map } = s;
+    const { bld, feature, planWork } = map;
+    const homes = [...s.buildings];
+    expect(session.command({ t: 'place', b: 'house', ...homeSpot(session) }).ok).toBe(true);
+    // Whatever happens to a building in the meantime is taken back with the rest.
+    Object.assign(homes[0], { hp: 7, idleDays: 3 });
+    const revs = [map.rev, map.waterRev, map.cropRev];
+    expect(session.undo()).toBe(true);
+
+    expect(s.map).toBe(map);
+    for (const list of ['bld', 'feature', 'planWork'] as const)
+      expect(s.map[list]).toBe({ bld, feature, planWork }[list]);
+    expect(s.buildings).toHaveLength(homes.length);
+    s.buildings.forEach((b, k) => {
+      expect(b).toBe(homes[k]);
+    });
+    // And in them stands again what stood there before, to the last tile.
+    expect(s.buildings).toEqual(kept.buildings);
+    const [rev, waterRev, cropRev] = revs.map((n) => n + 1);
+    expect(s.map).toEqual({ ...kept.map, rev, waterRev, cropRev });
+  });
+
+  it('lets the people of the town go on with what they were at', () => {
+    const { session, s } = started();
+    const life = lifeOf(undefined, 9);
+    const looks = (n: number): void => {
+      const ctx = session.ctx();
+      if (!ctx) throw new Error('no game');
+      for (; n > 0; n--) life.update(s, ctx, wholeMap(s), 0.1);
+    };
+    looks(100);
+    expect(session.command({ t: 'place', b: 'house', ...homeSpot(session) }).ok).toBe(true);
+    looks(1);
+    const there = life.town.beings.map((me) => ({ me, x: me.x, y: me.y }));
+    expect(there.filter(({ me }) => me.role === 'man' || me.role === 'woman').length).toBeGreaterThan(15);
+    expect(session.undo()).toBe(true);
+    looks(1);
+    for (const { me, x, y } of there) {
+      expect(life.town.being(me.who)).toBe(me);
+      expect(Math.hypot(me.x - x, me.y - y)).toBeLessThan(0.5);
+    }
   });
 
   it('takes back a painting', () => {

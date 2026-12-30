@@ -380,12 +380,14 @@ class Ferry extends Company {
     v.bound = 0;
     v.crosses = this.phase === 'off' || this.phase === 'over';
     v.needs = boat.breadth / 2;
-    if (!to) return helm;
     if (this.phase === 'off' && from) {
-      const [near, far] = [from.off, to.off];
-      const up = traffic.fair.at(near.y, traffic.level).down + Math.PI;
-      const heading = up + (far.x > near.x ? -SLANT : SLANT);
-      if (Math.hypot(far.x - near.x, far.y - near.y) < NARROW) this.phase = 'in';
+      const { fair, level } = traffic;
+      const near = from.off;
+      // Whoever leaves for good, or has no landing on the other bank, only has to get clear of this one.
+      const far = this.closing ? null : (to?.off ?? null);
+      const over = far ? far.x > near.x : fair.beside(near.x, near.y, level) < 0;
+      const heading = fair.at(near.y, level).down + Math.PI + (over ? -SLANT : SLANT);
+      if (far && Math.hypot(far.x - near.x, far.y - near.y) < NARROW) this.phase = 'in';
       else if (
         boat.distanceTo(near.x, near.y) < NEAR.off &&
         Math.abs(turnBetween(boat.heading, heading)) < NEAR.turn
@@ -394,6 +396,7 @@ class Ferry extends Company {
         this.left = Number.POSITIVE_INFINITY;
       } else return traffic.holds(v, near.x, near.y, heading);
     }
+    if (!to) return helm;
     if (this.phase === 'over') {
       const { off } = to;
       const left = boat.distanceTo(off.x, off.y);
@@ -747,6 +750,8 @@ class Ferry extends Company {
   /** Off the bank as soon as her crew is on board, and then down the river. */
   private leaves(boat: Being, dt: number): Helm {
     this.held = false;
+    // Whoever had a place on board and was still on the way to her turns back.
+    for (let k = 0; k < this.seats.length; k++) if (this.seats[k]?.bearer !== boat) this.seats[k] = null;
     if (this.phase === 'lies' && this.allAboard(boat)) {
       this.at = across(this.at);
       this.phase = 'off';
