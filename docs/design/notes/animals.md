@@ -98,6 +98,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 22. **Those of the river come with the river.** Hippos, crocodiles, turtles and monitors enter and leave where the water crosses the edge of the map, never
     where that edge is nearest: in a narrow map this is the desert, and a crocodile once lay eighty metres from the bank. When the flood runs off, whoever
     was left on the drying plain goes after the water. A test follows them through a year in three towns.
+    All others come out of the haze beyond the map and go into it, on foot or on the wing (30 December 2026); before, a gazelle stood on the last tile all at once, or was gone. Whom the flood cuts off stays until it can leave.
 
 **How they live**
 
@@ -105,7 +106,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     stay lying and chew until three before them are left to go. Sheep and goats go through two and two, cattle one by one, and each keeps behind the one before it. Outside they stand two and two beside the
     way until the last has come up, and are home by the same gate before sunset. On the road cattle go in two calm files, the second of each pair half a length behind the first, a calf at its mother's flank. In the
     pen each has a bed of its own on clear ground, the bold near the gate, the donkeys deepest, because they go last, the young at the flank of their mothers that is turned away from the gate: of 1,121 beds in two
-    towns on four days none lay in another. Whoever is sold or grown up vanishes from its bed, and only while nobody looks, a minute later at the latest.
+    towns on four days none lay in another. The herdsman goes behind with his stick held out over the last backs; while they feed he leans on it, or squats and lays it beside him. Whoever is sold or grown up vanishes from its bed, and only while nobody looks, a minute later at the latest.
 24. **Dogs know their people and the wild.** A dog barks at a stranger who comes near its door, from behind the wall as well, and the card says at whom. It goes at the heel of
     its own people, and runs at a jackal that comes near; the barking spreads from yard to yard. It never catches it. In the first villages, where everybody knows everybody, it hardly barks
     at people.
@@ -120,7 +121,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     It comes down as it would: whoever is high above its place goes round until it is low, turns into the wind, and never sinks by more than six metres a
     second (vultures in a hurry were measured at eight at the utmost). Until 28 December 2026 a kite kept its height until it was over the spot, and then fell.
 29. **The young have birthdays.** Each kind has its months (calves November to May, kids in January and February, most lambs in March and April), each of the young its own day in them.
-    It grows from day to day, keeps beside its mother, and joins and leaves the herd only at home in the pen.
+    It grows from day to day, keeps beside its mother, and joins and leaves the herd only at home in the pen. A puppy or a piglet that comes to drink goes round its lying mother to her belly, past her nose or her rump, and does not climb over her.
 30. **No two herds are alike.** Cattle have long horns, short horns or none, in the shares of the painted tombs, age by age. Goats have twisted or sabre horns, ewes none. Among the
     sheep goes a ram: until mission 6 the tall haired breed with level corkscrew horns, from mission 7 beside it the later one with curled horns and a fleece.
 

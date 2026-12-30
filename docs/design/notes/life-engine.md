@@ -1,7 +1,7 @@
 # The engine of lives
 
 For whoever adds a company, a kind or a movement to the living town. What the town shall be is in `living-town.md`; what was decided on the animals is in
-`animals.md`, on the boats in `boats.md`; this note says how the machine in `src/life/` works and where it bites. State of 29 December 2026.
+`animals.md`, on the boats in `boats.md`; this note says how the machine in `src/life/` works and where it bites. State of 30 December 2026.
 
 ## The parts
 
@@ -27,7 +27,11 @@ For whoever adds a company, a kind or a movement to the living town. What the to
 | `ids.ts` | which body, movement and coat of the files belongs to a name |
 | `boats/` | the companies of the boats, their channel, their traffic and their places at the bank: `boats.md` |
 | `beasts/` | the companies of the animals. `presence.ts` says which wild kind is met in which mission and month, `keeps.ts` the same for the tame ones, `valley.ts` puts both together for the page "Beasts and birds" |
-| `errands.ts`, `hands.ts` | the people of the homes, still in a simple form |
+| `errands.ts` | the day of the people in the homes, still in a simple form: water, work, rest, the doorstep |
+| `hands.ts` | who works where: as many as the rules count there, by rank, by sex and by the age of the mission |
+| `atwork.ts`, `handwork.ts`, `loads.ts` | work at the places that the pictures name: the movement, the tool, the load, and the way to and fro with it |
+| `fieldwork.ts` | rows of reapers and hoers, the sower, gleaners and a piper, where the corn is painted and not where the tiles have it |
+| `wardrobe.ts`, `sticks.ts` | who wears what; the stick of herdsmen, drivers and old men |
 | `telling.ts` | the lines of the card. Words: `src/content/text/life.en.ts`, chosen by `src/ui/game/being-words.ts` |
 | `voices.ts` | who is heard, and when. Sounds: `audio.md` |
 
@@ -94,7 +98,8 @@ A shown day takes about three minutes, and each company is at another hour of it
   instead of stopping them. `insists: false` is for steps that do not matter: whoever is held up for half a second leaves it and thinks again. Without it a grazing cow trod to and fro for a quarter of a minute
   because a neighbour stood on its next bite. Ask `town.hasRoom` and `town.clearTo` before such a step; they are cheap.
 - **A goal may bring its own way** (`Point.way`, the ends of its straight stretches). With `trodden: true` one keeps to that way and not to a side of one's own, and goes on over the dry edge of a tile that is river by the count:
-  so people go down the bank. Without it a flight or a detour keeps the side on which its walker always goes.
+  so people go down the bank. Without it a flight or a detour keeps the side on which its walker always goes. **Such a trodden way is kept when the land changes on the way**, because its walker has seen it itself; any other is
+  asked for anew by the tiles. Until 30 December 2026 it was asked for anew too, and with a calendar that turns every second whoever went down to the water stopped in the middle of the last dry tile.
 - A `go` that takes far too long is broken off. If less than a tile was left, it counts as arrived: ask how far it is to the spot before anything depends on it.
 - `follow` keeps `behind` and `side` of another; `towards` says where that one is going, if the way it faces does not; `most` is the quickest it hurries. Beside a wall it keeps in the track of the one
   before, and through a gate it goes the way of the one before. Three or more in a row walk like a raft unless each has its own distance and waits until the one before has set out (`inFile`, `band.ts`). Nobody
@@ -103,12 +108,14 @@ A shown day takes about three minutes, and each company is at another hour of it
   where it cannot get to, on the other bank, goes as near as it can and waits there.
 - `ride` puts somebody on a back or a deck. The rider's `bearer` moves it; it has no ways of its own and nothing gives way to it.
 - `aboard(boat, seat, act, …)` is a ride on which one walks: over the deck to the seat, up on a roof, and by a seat that lies on the bank back to the ground. The act begins, and its seconds count, when one is there.
+  `on` says how high the deck lies where one is on the way: without it men walked across a curved deck at the height of their goal.
   The step after it must be able to begin on the ground: **a `go` neither lowers whoever still stands on a deck nor shows whoever was hidden by hand.** Bring them down by an `aboard` to the bank first, and set `me.hidden` back yourself.
   A `sail` and a `ride` claim no room, so `town.taken` knows neither a boat nor her crew.
 - `sail(helm, seconds, why)` moves a boat. Its `helm` is asked at every look for the point to make for, the speed through the water, the stream, whether oars, poles or a sail drive her (`driven`; without it she only drifts and cannot be
   turned), the act of her hull, and `berth`, the heading in which she is to lie: with it she is brought there by poles, without it she is under way. One object for each boat, written anew each time.
 - `stay('under', …)` is out of sight: a hippo on the river bed, a mouse in its hole. `town.putUnder` begins there. `me.holed` is a hole in the ground.
 - A `stay` for somebody in the air becomes circling, with the same reason.
+- **Whoever waits with something in the hands holds it as on the way**: for each manner of bearing there is a standing movement (`hands-still`, `yoke-still`, `staff-still` …), and `stand` takes it by itself (`atRest` in `walk.ts`).
 - An act on the spot begins only when the body stands. A call is heard when the body really does it (`Town.calls`), a quarter of a second later, when the mouth opens.
 
 ## Size, speed, room
@@ -119,6 +126,7 @@ A shown day takes about three minutes, and each company is at another hour of it
   circle round their goal.
 - **Who gives way:** the tiny to the large and small beasts to people, quickly. Of two equals who have come to stand in one another, the one that walks makes room, else the one that came to the town
   later; whoever lies is left lying. A big one pushes a small one aside more than the other way round. Whoever cannot get on for 2.2 seconds takes a step to the side, turns and goes round, and after two tries squeezes past.
+  Nobody goes round the tiny, round those of its own heap of young, round its mother who lies there to be sucked, or round a boat at the bank to which it goes.
 - **Water:** those who are at home on it (`atHomeOnWater`) float and drift; others swim if `Kind.swims` says so, else they stay out of what is deeper than `wades`. How deep the body lies: `draws`. How much it
   stirs the water: `stirs`.
 - **How deep it is** is asked with `land.depthAt(x, y)`, which reckons as the painted water does (`src/render/land/edge.ts`): whoever changes the formula in the shader changes it there. `land.lasting(x, y)` leaves
@@ -141,6 +149,15 @@ A shown day takes about three minutes, and each company is at another hour of it
 
 - **People and a rising river.** `town.waterComes` sends away whoever *stands* where the water comes up, also in the flood season where it will come within weeks; whoever is on a `go` walks on, by a way that was dry when it set out. The
   calendar goes 95 days while somebody walks 25 tiles. So a company whose people walk far asks before they set out whether the way will hold (`inTime` in `boats/ferry.ts`). `land.soonAt(x, y)` tells how deep it will be in five seconds.
+
+## Over the edge of the map
+
+- **Whoever comes or goes does so through the haze** (30 December 2026). Land, river and all that lives fade out over 1.25 tiles beyond the edge (`OUTSKIRTS` in `src/render/land/water-glsl.ts`). If somebody looks there, a newcomer
+  is set 1.4 tiles out and walks in; else it begins on the first tile inside. `town.dismiss` lets one go out in the same way, after the farewell of its company (`depart`). `yield* town.over(me, why)` leads out whoever will come back:
+  a hedgehog whose hole lies beyond the edge, a man who lives over there. Birds come from three tiles out, large boats from three, skiffs from two.
+- **Beside the map there is no ground**: `land.holds(x, y)` is false there and `groundAt` says closed. Only a trodden `go` with a way of its own leads across, and nobody leaves footprints there.
+- **Whom the flood or a wall keeps from leaving waits**, tries again every half minute, and is taken away only while nobody looks. Before, a fawn was taken off a wet plain in the middle of the map before one's eyes.
+- `tests/unit/life/edge.test.ts` goes through the first village and asks of everybody who is new or gone where they were at the last look. Doors, holes and the water under which somebody dived are the only other ways out.
 
 ## Ways
 
@@ -174,7 +191,7 @@ A shown day takes about three minutes, and each company is at another hour of it
 - `town.unrest.at(x, y)` says about how many people go about there: a wish with `calm` keeps away from it.
 - A flock that was put up is not put up again at once, and one that was driven off twice leaves the ground.
 - **Which way it flees** (`town.awayFrom`): straight on, at most at a right angle to whoever comes; where walls stand there, round their corner (`ways.out`), keeping off that one and off everybody else it fears on every step of
-  the way; past the other only out of a dead end. The step gets the way with it (`Go.way`), or the engine would look for a shorter one, and the shorter one led a jackal past the dog.
+  the way; past the other only out of a dead end. A small one in the corner of its tile goes at least to the middle of it: an empty way once sent a goose to nowhere. The step gets the way with it (`Go.way`), or the engine would look for a shorter one, and the shorter one led a jackal past the dog.
 - **A new fright takes the place of the last** (`interrupt(me, row, true)`). An interrupted flight used to be taken up again, so that a beast frightened twice ran back to
   where it had been running at first, past the very one that had turned it. A prowler that a dog has seen off bends towards its hole, as far as the dog leaves room (`awayFrom`, last argument).
 - When a flight is over call `me.gotAway()`: it looks back, and whoever comes after it frightens it anew. Else it stood there for up to seven seconds and let them come.
@@ -199,9 +216,7 @@ Helpers for tests stand beside it: `in-town.ts` opens a town at a day and an hou
 
 ## Not there yet
 
-- The people: every rank with its home, age, trade and day (`folk.ts`, `plan.ts`, `trades/`), their bodies and tools. Today `errands.ts` lets them fetch water, go to work, rest at noon and sit before the door.
-  Who does what in the fields is settled already (`hands.ts`, `errands.ts`), because the pictures of each age show it: men hoe, sow and reap, bent double until mission 7 and nearly upright in mission 8. Women reap
-  only where nobody knows who did, in missions 1 and 2; from mission 7 on they glean behind the reapers, and in mission 8 they pull flax beside the men. That one field hand in four is then a woman, and that a field
-  is gleaned for ten days, are guesses.
+- The people: every rank with its home, age, trade and day (`folk.ts`, `plan.ts`, `trades/`). Today `errands.ts` lets them fetch water, go to work, rest at noon and sit before the door. Their bodies, dress, tools and the
+  movements of their work are there (`living-town.md`, progress of 30 December 2026); their households, their names and the order of steps in each trade are not.
 - Feasts, burials, visitors and small scenes (`happenings.ts`). What the boats still lack stands in `boats.md`.
 - Whatever joins beast and man: donkeys under loads, oxen before the plough and on the threshing floor, ropes from a hand to a collar.

@@ -130,7 +130,7 @@ An act is `[first texel, moments, ground covered by one cycle in tiles, or 0, mi
 a load or tool names the skeleton of its bearer, so a child's basket is a model of its own. Horns and a ram's curls are loads too: one cow, one goat and one sheep are enough for all breeds. What lies on the ground (a bundle of
 fodder) stands in the set `things`, on a skeleton of one bone, and has coats like a beast.
 `ahead`: how far the middle of a beast lies before the point between its feet; it is put on its place by that middle. `seats` (boats): where the crew sits or stands and what each does there: its role, its place on the deck,
-measured as the points are, and how far it is turned against the bow, in degrees. A mast with its sail (`ship-sail`, `ship-m7-sail` …) is a load on a skeleton of its own, `rigging-ship`, `rigging-ship-m7` and so on, with acts of the same names as the hull's: `stand`, `moored` (the sail lies on its lower yard), and `lower` and `hoist`, which are done once. A load on another skeleton than its bearer's takes the bearer's act and moment if it has an act of that name. The mast laid down (`ship-down` …) is a load on `rigging`, which does nothing.
+measured as the points are, and how far it is turned against the bow, in degrees. The roles of those places say what is done there: `row`, `paddle`, `steer`, `helm`, `look`, `pole`, `haul`, `roof`, `lie`, `cabin`; `door` and `corner` are nobody's place, they lead round the deck house (`boats.md`, 7). A mast with its sail (`ship-sail`, `ship-m7-sail` …) is a load on a skeleton of its own, `rigging-ship`, `rigging-ship-m7` and so on, with acts of the same names as the hull's: `stand`, `moored` (the sail lies on its lower yard), and `lower` and `hoist`, which are done once. A load on another skeleton than its bearer's takes the bearer's act and moment if it has an act of that name. The mast laid down (`ship-down` …) is a load on `rigging`, which does nothing.
 
 - **A point** is 16 bytes, little end first: x, y, z as signed 16-bit shares of `reach` and, as a fourth, how far the wind moves it (0 nothing, 32767 a loose hem, a mane, the edge of a sail); the normal as three signed bytes and the
   shade that lies in the folds (0 dark to 127 open) as a fourth; then four bytes: first bone, second bone, weight of the first (0 to 255), part.
@@ -141,8 +141,9 @@ measured as the points are, and how far it is turned against the bow, in degrees
   point goes from the resting body to `turn(q, p) + shift`, with `turn(q, p) = p + 2 q x (q x p + qw p)`. Neighbouring rows keep the sign of
   their turnings, so that a straight blend between them is right. After the last frame comes the first again.
 - **What is carried or worked with** is a model of kind `load` or `tool` in the same set: its points hang on a bone of the bearer in the resting body, so it is
-  drawn with the bearer's own place, act and moment.
-- `near` has at most 700 triangles for a person or beast, 2,500 for a boat; `far` about 180. Small birds and creatures need far fewer: what cannot be seen is not modelled. All four files together: at most 4 MB. (29 December 2026: at most 3 MB until the people of all ranks and the boats were in. 136 beasts weigh 2.1 MB, 43 people with their 77 loads and tools and 169 movements 1.2 MB, ten boats with their rigging 0.4 MB; in the Android package, where they are packed, 1.7 MB in all.)
+  drawn with the bearer's own place, act and moment. An old man's skeleton has the joints of a grown one's in the same shares of its height, so he holds and carries whatever was made for them (`sharesThings` in `ids.ts`). A child holds nothing yet.
+- **Standing still with a load is a movement of its own**: `head-still`, `yoke-still`, `staff-still` and so on, one for each manner of bearing something on the way.
+- `near` has at most 700 triangles for a person or beast, 2,500 for a boat; `far` about 180. Small birds and creatures need far fewer: what cannot be seen is not modelled. All four files together: at most 4 MB. (At most 3 MB until the people of all ranks and the boats were in. 30 December 2026: 136 beasts weigh 2.1 MB, 44 people with 105 loads and tools 1.2 MB, ten boats with their rigging 0.4 MB, together 3.8 MB.)
 - **Parts** 0 to 3 take the figure's own four colours (people: skin, hair, cloth, trim; beasts: coat, second colour, horn or beak, and one that each body uses in its own way); from 4 on they stand in the list as `"colours"`.
   Coats that differ from beast to beast (pied cattle, goats, dogs) are part 0 throughout: the graphics chip lays patches of the second colour over it, by the figure's `pied` and `seed`. Marks that every one of a kind has (the ibis's black head, the plover's bib) are parts.
 
@@ -194,9 +195,9 @@ numbers, none from `Math.random`.
 - Its light is the pictures' light: sun from the west-south-west, 46 degrees high, warm; blue sky from above; the fold shade of its points; and the shadow
   layer of the scene read at its feet, so that it darkens when it walks into the shade of a wall or a tree.
 - Its shadow is the same body laid on the ground by the sun's rule (0.81 tile right and 0.53 up for each tile of height), drawn into the shadow layer.
-- In water it is cut off at `sunk` with a ring of light on the surface; a boat has its waterline at z = 0, heels and pitches a little, and leaves a wake: pieces of her track (`Trace.wake`), from which the shader works out the waves.
+- In water it is cut off at `sunk` with a ring of light on the surface; a boat has its waterline at z = 0, heels and pitches a little, and leaves a wake: pieces of her track (`Trace.wake`), from which the shader works out the waves. One that is held in the stream leaves a small one below her stern. A sail lets a part of the sunlight through (`uLinen`).
 - In a field it is hidden from the ground up to `Figure.corn` by a ragged edge of ears or straw, and its shadow lies on the ears and not on the ground (`hiddenBy` in `src/life/walk.ts`, heights from `src/render/land/corn.ts`).
-- The layer is given the size of the map (`LiveInput.map`): beyond its edge hulls and people are cut off, and sails and birds come out of a haze.
+- The layer is given the size of the map (`LiveInput.map`): beyond its edge bodies, shadows and marks fade into the haze over the same 1.25 tiles as the river. (Until 30 December 2026 hulls and people were cut off at the edge like paper.)
 - Up to 600 at a time, with the numbers of decision 9; the far models below 40 pixels a tile.
 - The weather is seen: haze and a paler distance in heat, streaming dust and a yellow light in the hot wind, low mist over water and wet
   fields on winter mornings, dark spots and rings on water in a shower, cloud shadows drifting over the valley, palms, reeds, crops, sails,
@@ -257,4 +258,15 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
   `animals.md`, 16 to 48.
 - **29 December 2026: the boats.** Ten boats with their crews on every river from mission 2 on: ships under sail, ferries with passengers, fishermen on papyrus skiffs. They have taken the place of the old drawn boats. Changed against the contracts above:
   a boat gathers way, glides and turns like a ship, but in a tighter curve, because the river of the map is only five tiles wide; `boats.ts` has become a folder. Decisions, guesses and what was given up: `boats.md`.
+- **30 December 2026: people at work, after a fresh reader had looked at place, dress and movement.** What is done where was in the pictures all along (contract 1); now it has bodies.
+  - *Dress* (`wardrobe.ts`): one body for each dress, chosen by the age of the mission, by who somebody is and by what they are about: the street, heavy work, grain and flour, a herd, nets, ropes, a cold morning, an office, a temple, a
+    guard's post, a great house. One changes indoors only. How many of a kind wear what is a guess wherever the sheet gives no number.
+  - *Work at a place* (`handwork.ts`): each word of the pictures is a movement with its own tool, or a load that is taken up with bent knees, borne somewhere and set down. One grinds kneeling until mission 6 and standing at a bench from 7 on.
+  - *The fields* (`fieldwork.ts`): three to five reapers in a row before the standing corn, bent double until mission 7 and nearly upright in 8; hoers side by side with the sower ahead of them; sheaves bound in missions 3 to 7; one man with
+    a long pipe among the reapers in 5 and 6; women who glean from 7 on, and pull flax beside the men in 8. Women reap only where nobody knows who did, in missions 1 and 2. That one field hand in four is then a woman, and that
+    a field is gleaned for ten days, are guesses.
+  - *Sticks* (`sticks.ts`): a herdsman holds his out over the last backs, leans on it while they feed, or squats beside it; an old man leans on his.
+  - *Heights* are those of the bones: men 1.61 to 1.68 m, women 1.50 to 1.54 m.
+  - *Words*: the sentence on a card goes by the reason, the place and the movement (`BeingCard.at`), about 150 of them. What mission 1 can show is tested for words of later ages.
+  - *Not yet*: households, names, the order of steps in each trade, and work beasts with their drivers. A child has nothing in its hands.
 - **The fabric** (contract 5) stands: `src/life/fabric.ts`, drawn by `src/render/scenery.ts`.

@@ -45,7 +45,7 @@ designer's decisions and the contracts between the parts of the work.
 7. **Budget.** Pictures at most 20 MB in all, the Android package under 25 MB (before: 3 MB). A mission loads only
    what it can show. The game must stay offline and ask for no permission. This changes section 9 of the
    technical design. (28 December 2026: the scripts were to stay under 1.5 MB, which was the whole game before PixiJS,
-   the life of the town and the lists of 1,800 pictures. They now weigh 2.0 MB, 0.6 MB as they come over the line, and may
+   the life of the town and the lists of 1,800 pictures. They now weigh 2.3 MB, 0.7 MB as they come over the line, and may
    weigh 2.5. `npm run build` weighs every build and refuses one that is too heavy.)
 8. **Still honest.** What the pictures show follows the research notes; guesses are owned up to in the
    notes as before.
@@ -125,8 +125,10 @@ Which drawing, which look:
 - **What a field looks like** follows `docs/research/visual/land-plants.md`, "fields" and "flax" (second-checked): seed strewn by hand, so an even
   carpet and no rows; mud that is scratched and trodden, not turned into furrows; grain as high as a man's shoulder, which hides the bank behind
   it, shows its side towards the south and throws a shadow; thigh-high stubble that thins out in patches over about 85 days until the ground lies
-  bare and cracked; flax blue for a fifth of its time only, brown-headed when it is ripe, and bare earth after it, because it is pulled up with its
-  roots. Neighbouring plots differ in tone.
+  bare and cracked; flax blue for a fifth of its time only, brown-headed when it is ripe, and bare dark earth with a few forgotten stalks after it, because it is pulled up with its
+  roots. Neighbouring plots differ in tone. Young corn comes up everywhere at once, first as a green haze over the mud and then as a stand; until 29 December 2026 it came in round spots.
+- **No corn is green in the flood.** The rules let a field be sown from a certain day on: grain from 23 September, flax from 23 October (`missions.md`, 14). Before, every field that was dry and damp enough took seed on any day,
+  and the picture showed fresh green beside the highest water.
 - **No edge of a field shows the tiles.** The outlines of the plots bend with the land by up to half a tile and turn their corners in a curve, because neither a
   plough nor a hoe goes into a corner. Between plots runs a ridge a hand or two wide that serves as the path, green while the ground is damp and the colour of straw
   later; the two oldest villages leave a strip of wild ground there instead, and the tops of a crop lean over it as they lean over a ridge. No ridge parts grain from flax within a plot. What only ripens or dries sooner changes over in broad
@@ -147,6 +149,10 @@ Which drawing, which look:
 - **Standing plants** along marsh and banks, on fallow land and at the desert's edge by a fixed rule from the tile (ground, distance to water, crop state), few enough to stay fast, none at far zoom.
   Reeds only in the beds of the swamps: "both stand in dense beds at the edge of still water" (`land-plants.md`). Until 29 December 2026 single clumps stood on the dry banks of canals too and looked like cut-out squares of stalks;
   there halfa grass grows now, as the sheet has it for "banks of ditches, field edges, waste ground".
+- **A clump of reeds is a wall of upright stems** on a dark foot of last year's leaves and litter, its leaves rise off the stems and its plumes hang to one side (29 December 2026). The first ones hung over
+  on all sides like a weeping willow, and a fresh reader took them for that.
+- **Water lilies flower from the middle of August until October or November**, each patch from its own day on (`blooms` in `reedbeds.ts`); after that only the leaves lie there. So there are two pictures of each patch, leaf for leaf the same, one with flowers and one without.
+  The sheet says that the white kind flowers from summer to autumn (`land-plants.md`); the days are a guess.
 - **The town's fabric** (`fab-<kind>`, Contract 5 of `living-town.md`) is drawn like buildings, in the same order from back to front.
 
 ## The engine: PixiJS
@@ -259,13 +265,13 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   nearest of each. The shader makes their shapes, ragged edges and relief from these numbers, sharp at every zoom.
 - **A way is trodden, not laid** (`docs/research/life/engineering.md`, 5): 1.5 to 2 m wide within a tile of 4.6 m, winding, dark on wet ground and pale on dry, with worn patches
   beside it; in the two oldest villages a footpath of a metre. In the desert it is paler than the sand, because the dark pebbles are swept aside, and lies between two broken
-  lines of stones. Where it goes on beyond a canal, it crosses on earth and bundles of stalks (`crossing.ts`); the rules know nothing of that, but whoever walks does (`src/life/land.ts`).
+  lines of stones; single stones stand on both sides. Where a road crosses a river arm that has fallen dry, the arm's cracked mud lies under it and no water. Where it goes on beyond a canal, it crosses on earth and bundles of stalks (`crossing.ts`); the rules know nothing of that, but whoever walks does (`src/life/land.ts`).
 - **Canals and dikes are dug by hand**: no two edges alike, heaps of dug earth here and there and not in a row, grass at the foot, mud in the bed. Beside a dike lie the
   shallow hollows from which its earth was taken, and its top is a trodden line. Ends run out into the ground. Dikes that touch only at a corner are one bank, because by the rules
   they hold the water. There is no plug of earth at the mouth of a canal, though the evidence has one: by the rules the water in it always follows the river.
 - **Natural rises are long low backs.** The rules have boxes of three by three tiles; away from the river's own bank the heights run into one another over several tiles (`form.ts`).
 - **The desert** (`desert.ts`) is gravel for the most part, with sand in hollows. The rules have two bands with nearly straight edges. The picture bends the edge towards the fields by up to 0.85 tile, lets
-  it run over the last furrows, and blows thin sand over the black land on the west side only: a few patches, and much at missions 6 and 7. The rock behind it stands in steps: broken stone, a wall, a
+  it run over the last furrows, and blows thin sand over the black land on the west side only: a few patches, and at missions 6 and 7 long low tongues that lie over the western fields. (Whoever works there is still hidden by the corn that the sand has covered: rare, and left so.) The rock behind it stands in steps: broken stone, a wall, a
   ledge, a second wall, a slope to the flat top. Every twenty to thirty tiles a dry valley comes down through it and spreads its gravel at the edge of the fields. The stone has the tone of its place: brown
   sandstone in mission 2, light yellow in 1, 3 and 4, grey with a touch of brown at Giza, light brown at Thebes. For missions 6 and 7 no description was found; 6 has the tone of Thebes and 7 that of the north [guess].
 - **Materials** are seamless textures of 4 by 4 tiles made in Blender (`art/blender/ground.py` into
@@ -275,15 +281,19 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   with the summer until a hand fits in (`bakedOf` in `tide.ts`). Sand has ripples a hand or two apart, gravel pebbles up to a hand, dark
   flint and white quartz among them. Limestone that nobody has broken is worn, half under sand and no paler than the hills:
   only a fresh face is white. Each ground is read at two places of its picture that change over with the noise, so that no repeat shows.
+- **The last rows of every ground picture are mended when it is read** (`mendSeam` in `grounds.ts`). In the files the colours stand above the heights, and the packing lets a bluish tint of the heights run up into them; it showed as a straight line at every fourth tile.
 - **Relief**: one height field (land, dikes up, canals down, the edge of the high desert as a cliff, and the
   fine relief of the textures) gives light and shade and short cast shadows from the same sun.
 - **Water**: colour by depth, moving ripples, glints, thin foam. Reduced motion holds it still. The river is red-brown from
   July until October and clears slowly; it is clear from the middle of February on, and green for a good two weeks in June before the brown water
   comes all at once (`docs/research/visual/land-plants.md`, "river, banks and flood").
+- **The waves of the river are two patterns, each at one speed**, laid over each other: a slow one that weighs more near the banks and a quick one that weighs more in the middle. One pattern that went faster in the middle was pulled out of shape a little more with every
+  second, and after a minute and a half of play the banks were lined with streaks. All pictures that anybody had looked at were taken in the first seconds. In a shader `uTime` may now only be multiplied by numbers (`shader-texts.test.ts`), and a picture of water
+  is also to be taken after some minutes.
 - **The flood's edge is soft.** The floor over which the water spreads slopes evenly from the middle of one tile to that of the next, and the ground
   strays from it by up to half a cubit, so the water goes in tongues and leaves pools. Clods and tufts go under almost at once. Above the edge the ground is
   dark with wet, and a film of water throws the sky back. **Far from the river the flood stands still**: its silt sinks, the wind has little hold on it,
-  and it lies there paler and smoother than the river, which stays brown and ruffled.
+  and it lies there paler and smoother than the river, which stays brown and ruffled. Its water is as thick as the river's: from a hand's breadth on hardly anything shines through, no plot, no ridge and no road, and the towns lie in one closed brown sheet.
 - **At a steep bank the water's line is as sharp as the picture allows**: it ends within one point, and both water and bank are seen in that point. Thin froth and chaff lie only along
   the flood's own edge, where the ground is flat. Until 29 December 2026 they also lay over the pools that the flood leaves in the swamps and made pale patches of them with hard edges.
   Tried and given up: telling from the slope of the depth how far off the edge is. The chip knows that slope only for blocks of two by two points, and the froth became rows of dots.
@@ -294,7 +304,7 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   high it has to come, and a corner of ground stayed dry in the deepest flood.
 - **The river's bed** (`river.ts`). The rules know a river of one width with two equal banks. The picture lets it cut the outer side of each bend, where the bank stands steep and dark
   with deep water before it, and lay pale sand on the inner side, a flat shelf of one to two tiles that comes out as the water falls. Here and there a bar lies along the shelf; behind it a long pool stays until the
-  spring. A channel of about two tiles stays free everywhere. By the rules the river is at its lowest from the end of October on. **The painted one goes on falling until May** (`shownLevel` in `tide.ts`, after 4.2 of
+  spring. Low ridges of sand run along the shelf, with a brown pool here and there between them. A channel of about two tiles stays free everywhere. By the rules the river is at its lowest from the end of October on. **The painted one goes on falling until May** (`shownLevel` in `tide.ts`, after 4.2 of
   `nature-in-numbers.md`): four fifths of the bed are under water at the beginning of December, seven tenths in March, a little more than half in May. Nothing in the rules hangs on it, for no field, marsh or
   canal begins below eight cubits; a test asks for that on every map. How far each shelf reaches is a guess. The rules' river stays 5 or 6 tiles wide, so the bends keep their place.
 - **Ways are worn down the bank** (`landings.ts`) wherever people go to the water: at every dock, ferry and fishery, at the end of a road that reaches the river, and from homes that stand near it, one for
@@ -302,7 +312,7 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   steep bank and straight over a flat one (5.3 of `docs/research/life/engineering.md`), as far as the river at its lowest, so that the foot goes under as it rises. The slope is painted by the land and not
   part of the building's picture. People fetch their water by these ways. Which homes and roads have one, and how wide it is, is a guess: no such path has been dug up.
 - **The gauge of the river is a flight of stone steps** between two low walls with lines for the levels, pale sandstone, painted into the bank by the same shader. The river covers it step by step as it rises and leaves
-  it dark and muddy as it falls. The shader has room for four of them on a map (`STAIRS`); a fifth would stand there without its steps.
+  it dark and muddy as it falls. The stair sinks between its walls, so that one sees into it. The shader has room for four of them on a map (`STAIRS`); a fifth would stand there without its steps.
 - **The side arms** (`swamp.ts`) are what the rules call marsh: a strip at the desert's foot and, every 14 to 20 rows, an arm from the river to it. As tiles they were rungs of a ladder.
   The picture draws one winding outline round them, never more than a tile from where the rules have them, and lets each arm end at the river in a gully through the bank. Through those gaps
   the flood comes in first and fills the low ground by the desert before it goes over the bank (4.4 of `nature-in-numbers.md`; tested on every map at 8, 9, 10, 11 and 12 cubits).
@@ -319,6 +329,9 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
   and dry, mounds, the stages of a field, empty fields that are damp enough to sow and those too dry, dry and
   full canals, whole and broken dikes, plans of works, deposits of limestone and granite. See the tables in
   `art-ground.md`. (Granite is painted fresh and pink, as in a quarry. No map has any today: it comes from Aswan by ship.)
+
+- **The land ends in a haze and not in an edge.** Beyond the last tile land and river fade over 1.25 tiles into the dark ground of the screen (`OUTSKIRTS` in `water-glsl.ts`), and since 30 December 2026 so does all that lives, with its shadow and its wake. Boats, birds and beasts
+  come out of that haze (`life-engine.md`, "Over the edge of the map").
 
 ## What stands in the flood
 

@@ -128,6 +128,7 @@ contract 2 of `docs/design/notes/living-town.md`; the measures come from the evi
 python art/blender/figures.py list                   # skeletons, movements, bodies
 python art/blender/figures.py build farm             # one file of live/ into the cache
 python art/blender/figures.py look cow walk graze    # a sheet of it, as the game shows it: art/blender/out/live-cow.png
+python art/blender/figures.py aboard ship row        # a boat with her crew at their places: art/blender/out/aboard-ship.png
 python art/blender/figures.py make farm              # into the game's files
 npx biome check --write src/art/live.json src/art/live-coats.json
 ```
@@ -147,5 +148,5 @@ npx biome check --write src/art/live.json src/art/live-coats.json
 - **Loads, tools and horns are things of their own** on the bearer's skeleton, drawn in the bearer's first four colours. So one goat is enough for four sorts of horns.
 - **What a herd does most is not standing still.** Beasts that feed have the movement `forage`: a creeping step with the mouth on the ground.
 - **Coats** stand in `COATS` of each file, with the missions they belong to and how common they are. In every age the shares of a kind have to add up to one.
-- **Weight:** at most 700 triangles near by and about 180 from afar, small birds far fewer; all bodies together at most 3 MB. A movement costs 16 bytes for each bone and moment, so a skeleton is shared wherever it
+- **Weight:** at most 700 triangles near by and about 180 from afar, small birds far fewer; all bodies together at most 4 MB. A movement costs 16 bytes for each bone and moment, so a skeleton is shared wherever it
   can be.
