@@ -48,12 +48,10 @@ def small(m):
 
 def load():
     for path in sorted(glob.glob(os.path.join(HERE, 'models', '*.py'))):
-        name = os.path.basename(path)[:-3]
-        before = set(stage.MODELS)
-        spec = importlib.util.spec_from_file_location('models.' + name, path)
+        spec = importlib.util.spec_from_file_location('models.' + os.path.basename(path)[:-3], path)
         spec.loader.exec_module(importlib.util.module_from_spec(spec))
-        for m in set(stage.MODELS) - before:
-            HOME_OF[m] = name
+    for m, how in stage.MODELS.items():             # one file may use the parts of another, whichever is read first
+        HOME_OF[m] = how['fn'].__module__.split('.')[-1]
 
 
 def looks(m):
