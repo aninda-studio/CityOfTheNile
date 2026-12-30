@@ -165,6 +165,8 @@ export interface Helm {
   streamY: number;
   /** Poles and ropes bring her to that point and hold her there, turned so; null: she is under way. */
   berth: number | null;
+  /** How her crew holds her in the stream, whichever way that carries her; null: she points so that she comes to her point. */
+  points: number | null;
 }
 
 /** A boat goes where her helm says, for as long as that is wanted. */

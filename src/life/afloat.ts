@@ -67,8 +67,9 @@ export function lies(me: Being, helm: Helm): boolean {
   );
 }
 
-/** The way she has to point to come to her goal: into the stream, by as much as it sets her off. */
-function courseTo(me: Being, { x, y, through }: Helm): number {
+/** The way she has to point to come to her goal, unless her crew holds her otherwise: into the stream, by as much as it sets her off. */
+function courseTo(me: Being, { x, y, through, points }: Helm): number {
+  if (points !== null) return points;
   const far = me.distanceTo(x, y);
   if (far < 0.05) return me.heading;
   const tx = (x - me.x) / far;

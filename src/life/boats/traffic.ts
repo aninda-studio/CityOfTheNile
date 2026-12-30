@@ -32,6 +32,8 @@ export interface Vessel {
   readonly lets: Vessel[];
   /** She makes ready beside the bank to go on up the river: whoever comes up behind her waits, the others go round her. */
   readies: boolean;
+  /** The rows through which a small boat goes just now, over the river or along a bank: others of her kind wait until she is through. */
+  readonly sweeps: { from: number; to: number };
   /** She is beyond the edge of the map, and in nobody's way. */
   away: boolean;
   /** Her crew rows or paddles just now. */
@@ -128,6 +130,12 @@ const HEEDS = { ahead: 6, aside: 0.5 } as const;
 const LEANS = 0.7;
 const DRIVEN = 0.03;
 /**
+ * Whoever gets on more slowly than that against the stream, or waits in it, steers for no point: she holds her bow into
+ * the stream, and so far aslant that the water sets her over to her lane in about so many seconds, but no farther. And
+ * for all that she falls back her crew puts on so many times more.
+ */
+const BREASTS = { below: 0.08, seconds: 4.5, leans: 0.4, slips: 3 } as const;
+/**
  * So many times the seconds in which she gathers way pass before she has answered to that and to her rudder: she looks
  * so much farther ahead, in such steps.
  */
@@ -160,6 +168,8 @@ const DOUBTS = 1;
 const CLEAR = 0.4;
 /** After so much of the time that it takes to go over the river her bow is on the other side, and her stern has left the first. */
 const [ENTERS, LEAVES_IT] = [0.25, 0.65];
+/** A small boat needs so many tiles more up and down the river than the rows between which her middle goes. */
+const SWEEPS = 0.5;
 /** Whoever lies at the bank is not pushed out into the river while somebody comes past who is nearer than that, in tiles. */
 const PASSES = 5;
 const MOVED = 0.02;
@@ -208,6 +218,7 @@ export class Traffic {
       streamX: 0,
       streamY: 0,
       berth: heading,
+      points: null,
     };
     const vessel: Vessel = {
       boat,
@@ -216,6 +227,7 @@ export class Traffic {
       crosses: false,
       lets: [],
       readies: false,
+      sweeps: { from: Number.POSITIVE_INFINITY, to: Number.NEGATIVE_INFINITY },
       away: false,
       strokes: false,
       needs: boat.breadth / 2,
@@ -243,9 +255,25 @@ export class Traffic {
     return !boat.gone && this.town.being(boat.who) === boat;
   }
 
+  /** Notes the rows through which a small boat goes now; without any she keeps still. */
+  sweeps({ sweeps }: Vessel, a = Number.NaN, b = a): void {
+    const still = Number.isNaN(a);
+    sweeps.from = still ? Number.POSITIVE_INFINITY : Math.min(a, b) - SWEEPS;
+    sweeps.to = still ? Number.NEGATIVE_INFINITY : Math.max(a, b) + SWEEPS;
+  }
+
+  /** Whether another small boat goes through the rows between two just now. */
+  isSwept(v: Vessel, a: number, b: number): boolean {
+    const [from, to] = [Math.min(a, b) - SWEEPS, Math.max(a, b) + SWEEPS];
+    return this.vessels.some(
+      (o) => o !== v && !o.away && o.sweeps.from < to && o.sweeps.to > from && this.knows(o),
+    );
+  }
+
   /** How the water runs where a boat is. */
   carries({ boat, helm }: Vessel): void {
     const { fair, level } = this;
+    helm.points = null;
     const pace = fair.stream(boat.x, boat.y, level);
     const { down } = fair.at(boat.y, level, REACH);
     helm.streamX = pace * Math.cos(down);
@@ -301,7 +329,9 @@ export class Traffic {
     helm.x = fair.point(y, aims, level).x;
     helm.y = y;
     helm.berth = null;
+    const may = Math.min(v.most, most);
     if (bound < 0) leansAtMost(v, stream);
+    const falls = bound > 0 ? Math.max(0, may - breasts(v, stream, aims - beside)) : 0;
     const wanted = !drifts
       ? through
       : steers
@@ -311,10 +341,11 @@ export class Traffic {
         : v.close
           ? 0
           : through;
-    helm.through = Math.max(0, Math.min(wanted, Math.min(v.most, most) + bound * stream));
+    const back = may < Number.POSITIVE_INFINITY ? falls * BREASTS.slips : 0;
+    helm.through = Math.max(0, Math.min(wanted, may + bound * stream + back));
     v.strokes = (byHand || steers) && helm.through > 0.02 && !(bound < 0 && v.close);
     // Under sail too there are poles on board, and the bed is near.
-    const slows = Math.min(v.most, most) < Number.POSITIVE_INFINITY && helm.through < boat.through - SLOWER;
+    const slows = may < Number.POSITIVE_INFINITY && helm.through < boat.through - SLOWER;
     helm.driven = v.strokes || steers || slows;
     this.fends(v, dt);
   }
@@ -753,6 +784,21 @@ function leansAtMost({ boat, helm }: Vessel, stream: number): void {
   const way = down + Math.sign(off) * most;
   helm.x = boat.x + far * Math.cos(way);
   helm.y = boat.y + far * Math.sin(way);
+}
+
+/**
+ * What she makes over the ground, up the river; and if that is little, how she points to come over to her lane, which
+ * lies `aside` tiles to the east of her.
+ */
+function breasts({ boat, helm }: Vessel, stream: number, aside: number): number {
+  const up = Math.atan2(-helm.streamY, -helm.streamX);
+  const [c, s] = [Math.cos(up), Math.sin(up)];
+  const made = boat.driftX * c + boat.driftY * s + boat.through * Math.cos(boat.heading - up);
+  if (made > BREASTS.below) return made;
+  const over = (aside * s) / BREASTS.seconds / Math.max(DRIVEN, boat.through, stream);
+  helm.points =
+    up - Math.asin(Math.max(-1, Math.min(1, over / Math.sin(BREASTS.leans))) * Math.sin(BREASTS.leans));
+  return made;
 }
 
 /** The traffic on the river of a town. */

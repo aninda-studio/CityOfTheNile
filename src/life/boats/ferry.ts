@@ -3,9 +3,11 @@
 // The ferries. A small boat with three men goes to and fro between two landings (src/render/land/landings.ts) from the
 // early morning to the evening, and takes across whoever has come down to her: docs/research/visual/town-boats.md,
 // ferry. She lies with her bow on the bank, where one of the men holds her by her rope; people step over the stem one
-// after another, those first who get out. Then he who steers pushes her off with a long pole, she goes over with her bow
-// in the stream, and with the pole he brings her in. When nobody comes for a while he who holds her ties the rope to a
-// stake. While the river stands over one of the landings she rests, and by night her crew sleeps on board.
+// after another, those first who get out. Then he who steers pushes her off with a long pole. All the way over her bow
+// points up the river (docs/research/life/nature-in-numbers.md, boats): where the other landing lies farther down, the
+// stream carries her there while the oars rest, and it takes her way off before she is there. With the pole he brings
+// her in. When nobody comes for a while he who holds her ties the rope to a stake. While the river stands over one of
+// the landings she rests, and by night her crew sleeps on board.
 // Most of the people live on that bank on which there are homes, and gather on the other what they can carry back;
 // some live far off on the other. Who wants to go over, how often and what for, and how long she waits for others,
 // are guesses.
@@ -16,6 +18,7 @@ import type { Being } from '../being';
 import { A_DAY, WALKING_PACE } from '../clock';
 import { Company, type CompanyKind } from '../company';
 import { hullOf, smallBoat } from '../kinds/boats';
+import { mps } from '../kinds/kind';
 import type { LandingPlace } from '../places';
 import { scatter } from '../scatter';
 import {
@@ -78,11 +81,26 @@ const NEAR = { off: 0.15, turn: 0.3, there: 0.3 };
 /** If the stream carries her past that point, poles take over as soon as she is no farther from it than this. */
 const MISSES = 1;
 /**
- * If the other landing lies farther down the river than `near` tiles, she first goes out into the middle: she makes
- * for a point so many tiles down the river from her, and no nearer to the landing than that. So she always turns in
- * deep water, and comes to the landing from above it.
+ * All the way over her bow points into the stream, as ferrymen hold a boat, and at most so far out of it, in radians: where
+ * the other landing lies down the river the stream carries her there, with no more than such a share of its own pace, and
+ * at every landing she comes in against it. In the bends she makes for a point so many tiles up or down the river from her.
  */
-const DOWN = { near: 1.8, ahead: 1.2 };
+const LEANS = 0.85;
+const DRIFTS = 0.8;
+const AHEAD = 0.8;
+/** Farther than that from the middle, in tiles, the water beside the first bank is slack: out of it she is driven with at least so much way. */
+const SLACK = 0.3;
+const OUT = 0.08;
+/**
+ * She comes to the landing with no more than so many tiles a second over the ground, and loses no more than that in a
+ * second. It takes her crew so many seconds to change her way through the water, though they pull so much harder for it.
+ */
+const LANDS = { with: 0.09, loses: mps(0.08), late: 2, harder: 3 } as const;
+/** For less way than that through the water, tiles a second, a few strokes will do, and then her oars rest for a while. */
+const EASY = 0.12;
+const RESTS = { above: 1.2, below: 0.9, spare: 0.015 } as const;
+/** So many tiles before the landing he who steers takes his pole. */
+const POLES = 1.5;
 /** Where the river is so narrow that no more than that is left between the two, poles bring her all the way. */
 const NARROW = 0.5;
 /** For so many seconds the river has to be free before she sets out, and so many more for each row up or down it. */
@@ -130,7 +148,7 @@ interface Bank {
 type Phase = 'comes' | 'lies' | 'off' | 'over' | 'in' | 'leaves';
 
 /** What one of the crew has to do. */
-type Task = 'steers' | 'poles' | 'drives' | 'sits' | 'holds' | 'sleeps' | 'ties' | 'loosens';
+type Task = 'steers' | 'readies' | 'poles' | 'drives' | 'sits' | 'holds' | 'sleeps' | 'ties' | 'loosens';
 
 class Ferry extends Company {
   private phase: Phase = 'lies';
@@ -393,8 +411,11 @@ class Ferry extends Company {
     const [a, b] = [this.banks[0]?.berth.y ?? boat.y, this.banks[1]?.berth.y ?? boat.y];
     const takes = (this.rope?.holds ? UNTIES : 0) + TAKES + FARTHER * Math.abs(a - b);
     const traffic = trafficOf(this.town);
+    const v = this.vessel(boat);
     const side = traffic.fair.beside(boat.x, boat.y, traffic.level) < 0 ? -1 : 1;
-    return traffic.isClear(this.vessel(boat), Math.min(a, b) - 1, Math.max(a, b) + 1, takes, side);
+    return (
+      !traffic.isSwept(v, a, b) && traffic.isClear(v, Math.min(a, b) - 1, Math.max(a, b) + 1, takes, side)
+    );
   }
 
   /** Somebody is no longer waited for. */
@@ -418,6 +439,7 @@ class Ferry extends Company {
       v.bound = -1;
       v.crosses = false;
       v.needs = reachOf(boat);
+      traffic.sweeps(v);
       if (this.phase === 'comes' && to && boat.y < to.off.y) this.phase = 'in';
       else {
         traffic.keepsOn(v, boat.pace, true, dt);
@@ -428,6 +450,9 @@ class Ferry extends Company {
     v.bound = 0;
     v.crosses = this.phase === 'off' || this.phase === 'over';
     v.needs = boat.breadth / 2;
+    // From the moment at which she makes ready the fishermen leave the way to her.
+    const isStill = this.phase === 'lies' && this.town.seconds >= this.readyTill;
+    traffic.sweeps(v, isStill ? undefined : from?.berth.y, to?.berth.y);
     if (this.phase === 'off' && from) {
       const { fair, level } = traffic;
       const near = from.off;
@@ -442,6 +467,7 @@ class Ferry extends Company {
       ) {
         this.phase = 'over';
         this.left = Number.POSITIVE_INFINITY;
+        v.strokes = true;
       } else return traffic.holds(v, near.x, near.y, heading);
     }
     if (!to) return helm;
@@ -451,22 +477,7 @@ class Ferry extends Company {
       const past = left < MISSES && left > this.left;
       this.left = left;
       if (left < NEAR.there || past) this.phase = 'in';
-      else {
-        v.needs = reachOf(boat);
-        traffic.carries(v);
-        const { x, y } =
-          boat.y > off.y + DOWN.near
-            ? traffic.fair.point(Math.max(off.y, boat.y - DOWN.ahead), 0, traffic.level)
-            : off;
-        helm.x = x;
-        helm.y = y;
-        helm.berth = null;
-        helm.through = against(boat, Math.hypot(helm.streamX, helm.streamY));
-        helm.act = this.stroke(boat);
-        helm.driven = true;
-        traffic.fends(v, dt);
-        return helm;
-      }
+      else return this.glides(v, off, dt);
     }
     if (this.phase === 'lies') return traffic.lies(v, to.berth);
     const { x, y, heading } = to.berth;
@@ -475,6 +486,67 @@ class Ferry extends Company {
       this.phase = 'lies';
       this.since = this.town.seconds;
     }
+    return helm;
+  }
+
+  /** Her crew leaves it to the stream just now to carry her over. */
+  private get floats(): boolean {
+    const { boat } = this;
+    return boat !== undefined && !this.vessel(boat).strokes;
+  }
+
+  /** Over the river to a point beside the other bank, with her bow in the stream. */
+  private glides(v: Vessel, there: Point, dt: number): Helm {
+    const { boat, helm } = v;
+    const traffic = trafficOf(this.town);
+    const { fair, level } = traffic;
+    v.needs = reachOf(boat);
+    traffic.carries(v);
+    let { x, y } = there;
+    const rows = y - boat.y;
+    const aside = fair.beside(boat.x, boat.y, level);
+    const goal = fair.beside(x, y, level);
+    if (Math.abs(rows) > AHEAD) {
+      y = boat.y + Math.sign(rows) * AHEAD;
+      x = fair.point(y, aside + ((goal - aside) * AHEAD) / Math.abs(rows), level).x;
+    }
+    // The way to that point: down the stream, and over it to the other bank.
+    const stream = Math.hypot(helm.streamX, helm.streamY);
+    const [dx, dy] = [helm.streamX / stream, helm.streamY / stream];
+    const side = Math.sign(goal);
+    const far = Math.max(1e-3, boat.distanceTo(x, y));
+    const down = ((x - boat.x) * dx + (y - boat.y) * dy) / far;
+    const over = (side * ((y - boat.y) * dx - (x - boat.x) * dy)) / far;
+    // Over the ground she goes there as fast as her crew can make her in this stream, slower towards the end, and down the
+    // river only so fast that her bow stays up. What the stream does not do is left for the oars.
+    const most = against(boat, stream);
+    let goes = down * stream + Math.sqrt(Math.max(0, most * most - stream * stream * over * over));
+    const left = Math.max(0, this.left - NEAR.there - boat.speed * LANDS.late);
+    goes = Math.min(goes, Math.sqrt(LANDS.with * LANDS.with + 2 * LANDS.loses * left));
+    if (down > 0) goes = Math.min(goes, (DRIFTS * stream) / down);
+    const off = Math.acos(Math.max(-1, Math.min(1, down)));
+    const slant = off + LEANS;
+    if (slant < Math.PI) goes = Math.min(goes, (stream * Math.sin(LEANS)) / Math.sin(slant));
+    const isSlack = aside * side < -SLACK;
+    const across = Math.max(isSlack ? OUT * Math.sin(LEANS) : 0, goes * over);
+    const up = Math.max(isSlack ? OUT * Math.cos(LEANS) : 0, stream - goes * down);
+    const through = Math.hypot(across, up);
+    let leans = Math.atan2(across, up);
+    // With more way on than she needs she is held nearer to the stream, or she would be over long before she is down.
+    if (!isSlack && down > 0 && boat.through > through)
+      leans = Math.min(leans, Math.max(0, Math.asin(Math.min(1, (stream * over) / boat.through)) - off));
+    helm.x = x;
+    helm.y = y;
+    helm.berth = null;
+    helm.points = Math.atan2(-dy, -dx) - side * leans;
+    const isEasy = through < EASY;
+    const above = through * (isEasy ? RESTS.above : 1) + RESTS.spare;
+    if (boat.through > above) v.strokes = false;
+    else if (boat.through < through * (isEasy ? RESTS.below : 1)) v.strokes = true;
+    helm.through = v.strokes ? Math.min(most, boat.through + (above - boat.through) * LANDS.harder) : through;
+    helm.act = v.strokes ? this.stroke(boat) : 'stand';
+    helm.driven = v.strokes || boat.through > above;
+    traffic.fends(v, dt);
     return helm;
   }
 
@@ -510,8 +582,11 @@ class Ferry extends Company {
     if (phase === 'lies' && this.asks && me === this.bowman) return this.asks;
     if (this.asleep) return 'sleeps';
     const pushed = phase === 'off' || phase === 'in';
-    if (me.role === 'steersman') return pushed ? 'poles' : phase === 'lies' ? 'sits' : 'steers';
-    if (!pushed && phase !== 'lies') return 'drives';
+    if (me.role === 'steersman') {
+      if (phase === 'over' && this.left < POLES) return 'readies';
+      return pushed ? 'poles' : phase === 'lies' ? 'sits' : 'steers';
+    }
+    if (!pushed && phase !== 'lies') return phase === 'over' && this.floats ? 'sits' : 'drives';
     return this.held && phase === 'lies' && me === this.bowman ? 'holds' : 'sits';
   }
 
@@ -519,7 +594,8 @@ class Ferry extends Company {
   private seatOf(me: Being, boat: Being): Deck {
     const seats = me.role === 'steersman' ? seatsOf(boat, 'steer') : driversOf(boat);
     const own = seats[Math.min(me.n, seats.length - 1)] ?? AMIDSHIPS;
-    if (this.taskOf(me) !== 'poles') return own;
+    const task = this.taskOf(me);
+    if (task !== 'poles' && task !== 'readies') return own;
     // Off from the side of the bank that she leaves; in to the other from that of the river.
     const leaves = this.phase === 'off';
     const { x, y } = this.banks[leaves ? across(this.at) : this.at]?.berth ?? boat;
@@ -540,7 +616,7 @@ class Ferry extends Company {
     }
     const at = this.seatOf(me, boat);
     const until = (): boolean =>
-      this.taskOf(me) !== task || (task === 'poles' && this.seatOf(me, boat) !== at);
+      this.taskOf(me) !== task || ((task === 'poles' || task === 'readies') && this.seatOf(me, boat) !== at);
     const beside = this.banks[this.at]?.landing.beside;
     if (task === 'holds' && beside) {
       rope.takenBy(me);
@@ -567,8 +643,15 @@ class Ferry extends Company {
     yield* goesOver(me, boat, at, 'ferry', until);
     if (until()) return;
     const stroke = driversOf(boat)[me.n]?.role ?? 'row';
-    const act = { steers: 'steer', poles: 'pole', drives: stroke, sits: 'sit', holds: 'stand' }[task];
-    me.hold(act === 'pole' || act.startsWith('paddle') ? act : oarFor(act));
+    const act = {
+      steers: 'steer',
+      readies: 'pole-still',
+      poles: 'pole',
+      drives: stroke,
+      sits: 'sit',
+      holds: 'stand',
+    }[task];
+    me.hold(act.startsWith('pole') ? 'pole' : act.startsWith('paddle') ? act : oarFor(act));
     const beat = task === 'drives' ? { beat: () => strokeOf(boat, stroke) } : {};
     yield aboard(boat, at, act, Number.POSITIVE_INFINITY, 'ferry', { until, ...beat });
   }
@@ -819,7 +902,11 @@ class Ferry extends Company {
 
   override card(me: Being): Partial<BeingCard> {
     const { building } = this;
-    if (me.role === 'boat') return { title: { key: 'life.title.ferry' }, ...this.rests() };
+    if (me.role === 'boat')
+      return {
+        title: { key: 'life.title.ferry' },
+        ...(this.phase === 'lies' ? this.rests() : { act: 'going' }),
+      };
     if (!isCrew(me)) {
       const home = this.homeOn(me, this.livesOn(me));
       return { lines: home ? [line('home', placeOf(home))] : [] };
@@ -832,9 +919,12 @@ class Ferry extends Company {
     };
   }
 
-  /** Whether she waits for nobody just now: by night, and while the river stands over a landing. */
+  /**
+   * Why one of her crew sits still, if it is not for the sake of those who want to go over: the stream or a pole does
+   * the work just now; or, as with herself, it is night, or the river stands over a landing.
+   */
   private rests(): { readonly act?: State } {
-    if (this.phase !== 'lies') return {};
+    if (this.phase !== 'lies') return { act: 'rest' };
     return this.asleep ? { act: 'night' } : this.dry ? {} : { act: 'flood' };
   }
 }

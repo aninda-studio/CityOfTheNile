@@ -66,6 +66,7 @@ const helm = (more: Partial<Helm>): Helm => ({
   streamX: 0,
   streamY: 0,
   berth: null,
+  points: null,
   ...more,
 });
 

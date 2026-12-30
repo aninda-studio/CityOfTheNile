@@ -6,13 +6,14 @@ import { stepDay } from '../../../src/core/sim';
 import { Feature } from '../../../src/core/types';
 import type { TownLife } from '../../../src/life';
 import type { Being } from '../../../src/life/being';
-import { seatsOf } from '../../../src/life/boats/crew';
+import { deckAt, seatsOf } from '../../../src/life/boats/crew';
 import { FERRIES } from '../../../src/life/boats/ferry';
 import { FISHERS } from '../../../src/life/boats/fishers';
+import type { Mooring, Stake } from '../../../src/life/boats/mooring';
 import { trafficOf } from '../../../src/life/boats/traffic';
 import { TRADERS, VOYAGES } from '../../../src/life/boats/voyages';
 import { A_DAY } from '../../../src/life/clock';
-import type { CompanyKind } from '../../../src/life/company';
+import type { Company, CompanyKind } from '../../../src/life/company';
 import { hullOf } from '../../../src/life/kinds/boats';
 import { turnBetween } from '../../../src/life/walk';
 import { doingKey } from '../../../src/ui/game/being-words';
@@ -126,8 +127,33 @@ export class Year {
   asleep = 0;
   dozing = 0;
   toiling = 0;
+  /**
+   * A ferry on her way over, in seconds; how far her bow is out of the stream, in radians; and with what pace over the
+   * ground she comes to where the poles take over.
+   */
+  over = 0;
+  broadside = 0;
+  lands = 0;
+  /**
+   * Seconds in which a boat that has a rope lies at the bank and it holds her, tied to a stake or in somebody's hands, or
+   * somebody is at work with it; and in which nothing does. And those in which she goes although she is still tied.
+   */
+  tied = 0;
+  loose = 0;
+  dragged = 0;
+  /** How often her rope has been tied to a stake, and untied; and how often without anybody who knelt there. */
+  knots = 0;
+  byNobody = 0;
+  /** Water in which somebody walks who belongs to a boat; and whoever is taken over and swims, in seconds. */
+  wading = 0;
+  swept = 0;
+  /** By how much somebody who sleeps on the open deck lies otherwise than the deck, in radians; and how steep that is at most. */
+  crooked = 0;
+  steep = 0;
   private readonly last = new Map<Being, { x: number; y: number; heading: number }>();
   private readonly from = new Map<Being, number>();
+  private readonly paces = new Map<Being, number>();
+  private readonly stakes = new Map<Being, Stake | null>();
 
   constructor(private readonly life: TownLife) {}
 
@@ -153,16 +179,54 @@ export class Year {
     this.last.clear();
     for (const boat of boats) this.last.set(boat, { x: boat.x, y: boat.y, heading: boat.heading });
     for (const me of town.beings) if (!isBoat(me) && !me.hidden) this.lookAt(me, dt, inMap);
-    for (const { members, clock } of town.companies) {
+    for (const company of town.companies) {
+      const { members, clock } = company;
       const boat = members.find(isBoat);
       if (!boat || boat.hidden || !inMap(boat)) continue;
+      this.crossing(boat, dt);
+      this.rope(boat, company, dt);
       // Each company has its own hours: a day of theirs is longer the more of them are on the way.
       const laden = members.some((me) => me.bearer === boat && !isCrew(me));
       if (clock.between(21.5, 4.5) && !laden) this.night(boat, members.filter(isCrew), dt);
       if (!boat.underWay) continue;
       const crew = members.filter(isCrew);
-      if (crew.length === 0 || crew.some((me) => me.bearer !== boat)) this.empty += dt;
+      if (crew.length === 0 || crew.some((me) => me.bearer !== boat || me.ashore)) this.empty += dt;
     }
+  }
+
+  private crossing(boat: Being, dt: number): void {
+    if (boat.why !== 'ferry') return;
+    const pace = this.paces.get(boat);
+    this.paces.delete(boat);
+    if (!boat.underWay) {
+      if (pace !== undefined) this.lands = Math.max(this.lands, pace);
+      return;
+    }
+    const { fair, level } = trafficOf(this.life.town);
+    const up = fair.at(boat.y, level).down + Math.PI;
+    this.paces.set(boat, boat.speed);
+    this.over += dt;
+    this.broadside = Math.max(this.broadside, Math.abs(turnBetween(up, boat.heading)));
+  }
+
+  private rope(boat: Being, company: Company, dt: number): void {
+    const { rope, phase } = company as unknown as { rope?: Mooring | null; phase: string };
+    if (!rope) return;
+    const { at, holds, isLoose } = rope;
+    const was = this.stakes.get(boat);
+    this.stakes.set(boat, at);
+    if (was !== undefined && was !== at) {
+      this.knots++;
+      const { x, y } = (at ?? was) as Stake;
+      const kneels = company.members.some((me) => me.actName === 'bind' && me.distanceTo(x, y) < 0.13);
+      if (!kneels) this.byNobody++;
+    }
+    if (phase !== 'lies') {
+      if (at) this.dragged += dt;
+      return;
+    }
+    const isHeld = company.members.some((me) => me.ashore && me.actName === 'hands-still');
+    this[holds || !isLoose || isHeld ? 'tied' : 'loose'] += dt;
   }
 
   private night(boat: Being, crew: readonly Being[], dt: number): void {
@@ -228,6 +292,9 @@ export class Year {
     }
     if (!this.from.has(me)) this.from.set(me, side);
     if (bearer.hidden || !inMap(bearer)) return;
+    if (me.ashore && !me.afloat) this.wading = Math.max(this.wading, me.sunk);
+    if (me.afloat && !isCrew(me)) this.swept += dt;
+    if (me.actName === 'sleep' && me.stepTime > 3 && !me.ashore) this.lies(bearer, me);
     // One of the ferry's men stands in the shallows and holds her.
     if (me.z > 0) this.sunk = Math.max(this.sunk, me.sunk);
     if (bearer.underWay && within(bearer, me.x, me.y) < -0.03) this.overboard += dt;
@@ -237,6 +304,17 @@ export class Year {
       if (Math.min(off, 1 - off) > 0.03) this.outOfStep += dt;
     }
     if (me.actName === 'angle') this.fishing += dt;
+  }
+
+  /** Whoever lies on the open deck lies as it rises there, and not level in the air or with an arm in the planks. */
+  private lies(boat: Being, me: Being): void {
+    const bed = seatsOf(boat, 'lie').find((at) => Math.hypot(at.ahead - me.deckX, at.side - me.deckY) < 0.03);
+    if (!bed) return;
+    const rises = Math.atan((deckAt(boat, bed.ahead + 0.12) - deckAt(boat, bed.ahead - 0.12)) / 0.24);
+    const turn = me.heading - boat.heading;
+    this.steep = Math.max(this.steep, Math.abs(rises));
+    const [pitch, roll] = [rises * Math.cos(turn), rises * Math.sin(turn)];
+    this.crooked = Math.max(this.crooked, Math.abs(me.pitch - pitch), Math.abs(me.roll - roll));
   }
 }
 

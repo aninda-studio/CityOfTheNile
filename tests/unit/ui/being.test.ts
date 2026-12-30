@@ -86,6 +86,9 @@ describe('what somebody is doing, in words', () => {
     expect(key('ship', 'moor', 'night', 'boats')).toBe('life.doing.moor.boats.night');
     expect(key('boat', 'ferry', 'flood', 'boats')).toBe('life.doing.ferry.boats.flood');
     expect(key('boat', 'dock', 'low', 'boats')).toBe('life.doing.dock.boats.low');
+    // Whoever sits still while the ferry is on her way does not wait for people.
+    expect(key('worker', 'ferry', 'rest', 'people')).toBe('life.doing.ferry.rest');
+    expect(key('worker', 'ferry', 'pole-still', 'people')).toBe('life.doing.ferry.pole-still');
     // And of each of her crew what he does.
     expect(key('worker', 'moor', 'haul', 'people')).toBe('life.doing.moor.haul');
     expect(key('worker', 'moor', 'pole', 'people')).toBe('life.doing.moor.pole');

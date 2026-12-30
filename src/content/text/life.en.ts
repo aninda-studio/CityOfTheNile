@@ -597,6 +597,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.ferry.hands-still': 'Holds the boat while people step over the bow.',
   'life.doing.ferry.loosens': 'Unties the rope from its stake.',
   'life.doing.ferry.pole': 'Pushes with the pole. At the landing the river is shallow.',
+  'life.doing.ferry.pole-still': 'Has the pole ready for the landing.',
+  'life.doing.ferry.rest': 'Rests for a moment. The river does some of the rowing.',
   'life.doing.ferry.sit': 'Waits for people who want to cross.',
   'life.doing.ferry.sleep': 'Asleep in the boat.',
   'life.doing.ferry.stand': 'Goes to another place on board.',

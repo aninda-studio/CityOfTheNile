@@ -66,6 +66,8 @@ const THERE = 0.12;
 /** To turn her about he pushes her so far out, and lets her swing round; then she points so nearly across the river. */
 const OUT = 0.5;
 const TURNED = 0.35;
+/** Beside another boat she has not begun to swing while there is more than that left to turn. */
+const SWINGS = 1.3;
 /** So many seconds the river must be free of others for going round one who lies at the bank, and for turning about. */
 const ROUND = 25;
 /** He who fishes sits so far turned to the river, in radians. */
@@ -189,8 +191,11 @@ class Fishers extends Company {
   /** On to another place, or home. To turn about they need the river for themselves. */
   private setsOut(v: Vessel, goal: number | null, phase: 'off' | 'goes'): void {
     const { y } = v.boat;
-    const way = (goal ?? this.berth?.y ?? y) > y ? 1 : -1;
-    if (way !== this.way && !trafficOf(this.town).isClear(v, y - 1, y + 1, ROUND)) return;
+    const row = goal ?? this.berth?.y ?? y;
+    const way = row > y ? 1 : -1;
+    const traffic = trafficOf(this.town);
+    if (traffic.isSwept(v, y, row)) return;
+    if (way !== this.way && !traffic.isClear(v, y - 1, y + 1, ROUND)) return;
     this.phase = way === this.way ? phase : 'turns';
     this.goal = goal;
     this.way = way;
@@ -323,6 +328,7 @@ class Fishers extends Company {
     if (this.phase === 'comes' || this.phase === 'leaves') {
       v.bound = -1;
       v.needs = reachOf(boat);
+      traffic.sweeps(v);
       if (this.phase === 'leaves' || !berth || boat.y > berth.y + 0.3) {
         traffic.keepsOn(v, boat.pace, true, dt);
         helm.act = 'stand';
@@ -332,6 +338,8 @@ class Fishers extends Company {
       this.phase = 'in';
     }
     v.bound = 0;
+    const isStill = this.phase === 'lies' || this.phase === 'fishes';
+    traffic.sweeps(v, isStill ? undefined : boat.y, this.goal ?? berth?.y);
     if (!berth) return traffic.holds(v, boat.x, boat.y, boat.heading);
     const { fair, level } = traffic;
     const { down } = fair.at(boat.y, level);
@@ -345,8 +353,15 @@ class Fishers extends Company {
     if (this.phase === 'turns') {
       // The bow swings out over the river, and not over the bank.
       const across = down + (side < 0 ? Math.PI / 2 : -Math.PI / 2);
-      const at = fair.point(this.last, traffic.laneBeside(v, side, this.last) - side * OUT, level);
-      if (Math.abs(turnBetween(boat.heading, across)) > TURNED) return traffic.holds(v, at.x, at.y, across);
+      const { length } = boat;
+      const isAlone = this.lyingBetween(v, this.last - length, this.last + length).length === 0;
+      const out = isAlone ? OUT : OUT + length / 2;
+      const at = fair.point(this.last, traffic.laneBeside(v, side, this.last) - side * out, level);
+      const left = Math.abs(turnBetween(boat.heading, across));
+      // Beside another she is pushed out first, or her stern would sweep over it.
+      if (!isAlone && left > SWINGS && boat.distanceTo(at.x, at.y) > THERE)
+        return traffic.holds(v, at.x, at.y, along + Math.PI);
+      if (left > TURNED) return traffic.holds(v, at.x, at.y, across);
       this.phase = 'goes';
     }
     if (this.phase === 'goes') {
@@ -382,8 +397,12 @@ class Fishers extends Company {
     const others = this.lyingBetween(v, Math.min(boat.y, next), Math.max(boat.y, next));
     if (others.some((o) => (o.boat.y - boat.y) * way > (o.boat.length + boat.length) / 2 + 0.3)) {
       const rows = others.flatMap(({ boat: { y, length } }) => [y - length, y + length]);
-      if (!traffic.isClear(v, Math.min(...rows), Math.max(...rows), ROUND))
-        return traffic.holds(v, boat.x, boat.y, boat.heading);
+      if (!traffic.isClear(v, Math.min(...rows), Math.max(...rows), ROUND)) {
+        // She waits at the bank and not in the middle of the river, where they want to pass.
+        const here = this.besideBank(v, boat.y);
+        const { down } = traffic.fair.at(boat.y, traffic.level);
+        return traffic.holds(v, here.x, here.y, way > 0 ? down + Math.PI : down);
+      }
     }
     const at = this.besideBank(v, boat.y + way * Math.min(AHEAD, left));
     traffic.carries(v);
