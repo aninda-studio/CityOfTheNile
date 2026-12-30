@@ -68,7 +68,7 @@ describe('whoever fetches water', () => {
       expect(trips.size).toBeGreaterThan(name === 'm1' ? 7 : 25);
       // The others live where the river is nearer than any of the ways, or behind a side arm.
       expect(onAWay / trips.size).toBeGreaterThan(0.8);
-      expect(farthest).toBeLessThan(0.45);
+      expect(farthest, 'tiles from the brink').toBeLessThan(0.3);
       expect(deepest, 'over the ankles').toBeLessThan(0.035);
       expect(nearest).toBeGreaterThan(0.15);
       // Between top and foot they keep to it. Whoever waited beside the top comes in from there.
@@ -86,11 +86,12 @@ describe('whoever fetches water', () => {
       for (const me of w.town.beings) {
         if (me.hidden || me.step?.do !== 'go') continue;
         if (me.step.why === 'water') out.add(me.bearing);
-        else if (me.step.why === 'waterHome') home.add(me.bearing);
+        else if (me.step.why === 'waterHome') home.add(`${me.role}: ${me.bearing}`);
       }
     });
     expect([...out]).toEqual(['hands']);
-    expect([...home]).toEqual(['shoulder']);
+    // Boys and girls bear it before them all the way.
+    expect([...home].sort()).toEqual(['woman: shoulder', 'young: hands']);
   });
 
   it('waits above while there is no room at the foot', () => {

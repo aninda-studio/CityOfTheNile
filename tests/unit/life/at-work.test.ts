@@ -4,6 +4,7 @@
 // what the pictures of the time show.
 import { describe, expect, it } from 'vitest';
 import { Crop, CropStage } from '../../../src/core';
+import type { Being } from '../../../src/life/being';
 import { HOUSEHOLDS } from '../../../src/life/errands';
 import { inTown, riverAt } from './in-town';
 import type { TestTown, TownName } from './towns';
@@ -46,40 +47,76 @@ describe('in the fields at harvest', () => {
   };
 
   /** Who was seen at what, as "man: reap", with the times at which the ground did not fit the work. */
-  const seenIn = (name: TownName): { done: Set<string>; amiss: Set<string> } => {
+  const seenIn = (
+    name: TownName,
+  ): { done: Set<string>; amiss: Set<string>; rows: { most: number; share: number } } => {
     const w = inTown(name, [HOUSEHOLDS], { hour: 8, before: harvest });
     const { map } = w.t.state;
-    const fits = (why: string, x: number, y: number): boolean => {
-      const i = w.town.land.tile(x, y);
-      if (map.cropStage[i] === CropStage.Stubble) return why === 'glean' && map.cropAge[i] < 10;
-      return why === (map.crop[i] === Crop.Flax ? 'pull' : 'reap');
+    const { land } = w.town;
+    /** What is painted at a place: the edges of the fields are bent, and not those of the tiles. */
+    const seen = (x: number, y: number): string => {
+      const i = land.fieldAt(x, y);
+      if (i < 0) return '';
+      if (map.cropStage[i] === CropStage.Stubble) return map.cropAge[i] < 10 ? 'glean' : 'stubble';
+      return map.crop[i] === Crop.Flax ? 'pull' : 'reap';
     };
+    /** Whoever cuts stands before the corn, not in it, and has it within an arm's length; ears are picked up underfoot. */
+    const fits = (why: string, { x, y, heading }: Being): boolean => {
+      const here = seen(x, y);
+      if (why === 'glean') return here === why;
+      if (here === 'pull' || here === 'reap') return false;
+      for (let d = 0.02; d <= 0.2; d += 0.02) {
+        const there = seen(x + Math.cos(heading) * d, y + Math.sin(heading) * d);
+        if (there === 'pull' || there === 'reap') return there === why;
+      }
+      return false;
+    };
+    /** The others who are at the same work side by side with somebody, and look the same way. */
+    const beside = (me: Being, back: number): number =>
+      w.town.beings.filter((m) => {
+        if (m === me || m.hidden || m.step?.why !== me.step?.why || m.actName === 'flute') return false;
+        const ahead = (m.x - me.x) * Math.cos(me.heading) + (m.y - me.y) * Math.sin(me.heading);
+        const off = (m.y - me.y) * Math.cos(me.heading) - (m.x - me.x) * Math.sin(me.heading);
+        const alike = Math.cos(m.heading - me.heading) > 0.95;
+        return alike && Math.abs(ahead - back) < 0.45 && Math.abs(off) < 1.25;
+      }).length;
     const done = new Set<string>();
     const amiss = new Set<string>();
+    let alone = 0;
+    let inRows = 0;
+    let most = 0;
     // Some women pull flax for more than a minute before they glean.
     w.pass(120, () => {
       for (const me of w.town.beings) {
         const { step } = me;
         if (me.hidden || step?.do !== 'stay' || !['reap', 'pull', 'glean'].includes(step.why)) continue;
+        if (step.act !== me.actName) continue;
         done.add(`${me.role}: ${step.act}`);
-        // Whoever stands at the edge of a field has its corn before the feet.
-        const right = [0, 0.1, -0.1].some(
-          (d) => fits(step.why, me.x + d, me.y) || fits(step.why, me.x, me.y + d),
-        );
+        // Whoever plays for the reapers stands behind them; everybody else has the crop before them.
+        const right = step.act === 'flute' ? beside(me, 0.6) >= 2 : fits(step.why, me);
         if (!right) amiss.add(`${step.act} at ${me.x.toFixed(2)}, ${me.y.toFixed(2)}`);
+        if (step.why === 'glean' || step.act === 'flute') continue;
+        const others = beside(me, 0);
+        most = Math.max(most, others + 1);
+        if (others > 0) inRows++;
+        else alone++;
       }
     });
-    return { done, amiss };
+    return { done, amiss, rows: { most, share: inRows / (inRows + alone) } };
   };
 
   it('cuts the grain and pulls the flax, bent to the ground, and no woman is at it in the age of the pyramids', () => {
-    const { done, amiss } = seenIn('m5');
+    const { done, amiss, rows } = seenIn('m5');
     expect([...amiss]).toEqual([]);
-    expect([...done].sort()).toEqual(['man: pluck', 'man: reap']);
+    expect([...done].sort()).toEqual(['man: flute', 'man: pluck', 'man: reap']);
+    expect(rows.most).toBe(5);
+    expect(rows.share).toBeGreaterThan(0.8);
   });
 
   it('does both almost upright in the eighth mission, where women pull flax too and glean behind the reapers', () => {
-    const { done, amiss } = seenIn('m8');
+    const { done, amiss, rows } = seenIn('m8');
+    expect(rows.most).toBe(5);
+    expect(rows.share).toBeGreaterThan(0.8);
     expect([...amiss]).toEqual([]);
     expect([...done].sort()).toEqual(['man: pluck-up', 'man: reap-up', 'woman: glean', 'woman: pluck-up']);
   });

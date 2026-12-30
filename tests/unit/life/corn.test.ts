@@ -9,6 +9,7 @@ import { plotsOf } from '../../../src/core/plots';
 import { HOUSEHOLDS } from '../../../src/life/errands';
 import { G } from '../../../src/life/land';
 import { Dice } from '../../../src/life/scatter';
+import { go, type Row, stay } from '../../../src/life/steps';
 import { Corn } from '../../../src/render/land/corn';
 import { LAND_FRAGMENT } from '../../../src/render/land/land-glsl';
 import { CROP_TALL } from '../../../src/render/land/shared-glsl';
@@ -31,7 +32,7 @@ const SAME: readonly (readonly [chip: string, here: string])[] = [
   ['mix(.014 + .046 * broad, .06 + .17 * broad, uHoed)', '0.06 + 0.17 * broad : 0.014 + 0.046 * broad'],
   ['mix(.36, .5, uHoed)', 'plots.hoed ? 0.5 : 0.36'],
   ['min(c.x, c.y) > 0. ? round_ - length(c)', 'Math.min(cx, cy) > 0 ? round - Math.hypot(cx, cy)'],
-  ['f.bank < half_ ? 0. : cropTall(f)', '< bare) return 0;'],
+  ['f.bank < half_ ? 0. : cropTall(f)', '< bare) return -1;'],
   ['s < 3 || s == 6 ? 0 : state > 6 ? 2 : 1', 'kind === Field.Stubble ? 0 : state > FLAX ? 2 : 1'],
   ['u : beside(g, stray * .2, t)', 'gx - col + wx * 0.2, gy - row + wy * 0.2'],
   ['full * smoothstep(.10, .72, f.grown)', 'full * step(0.1, 0.72,'],
@@ -112,6 +113,41 @@ describe('how high the corn stands', () => {
       expect(beyond[beyond.length - 1]).toBe(0);
     }
   });
+
+  it('tells which tile is painted at a point: something stands wherever one is told, and nothing on the banks between', () => {
+    const { state } = openTown('m5');
+    const { map } = state;
+    // Every field bears ripe grain or ripe flax, in blocks of three tiles.
+    for (let i = 0; i < map.crop.length; i++) {
+      if (map.crop[i] === Crop.None) continue;
+      map.crop[i] = Math.floor((i % map.w) / 3) % 2 === 0 ? Crop.Grain : Crop.Flax;
+      map.cropStage[i] = CropStage.Ripe;
+      map.cropAge[i] = 150;
+    }
+    const corn = cornOf(state);
+    let inside = 0;
+    let banks = 0;
+    let bent = 0;
+    for (let y = 0.05; y < map.h; y += 0.21)
+      for (let x = 0.05; x < map.w; x += 0.21) {
+        const i = corn.tileAt(x, y);
+        const own = Math.floor(y) * map.w + Math.floor(x);
+        if (i < 0) {
+          if (map.crop[own] !== Crop.None) banks++;
+          continue;
+        }
+        inside++;
+        const tall = map.crop[i] === Crop.Grain ? CROP_TALL.grain : CROP_TALL.flax;
+        expect(corn.hides(x, y)).toBeGreaterThanOrEqual(tall - 1e-9);
+        // The edges are bent, but no crop is painted two tiles from its own.
+        if (i !== own) bent++;
+        expect(Math.abs((i % map.w) + 0.5 - x)).toBeLessThan(2);
+        expect(Math.abs(Math.floor(i / map.w) + 0.5 - y)).toBeLessThan(2);
+      }
+    expect(inside).toBeGreaterThan(8000);
+    expect(banks).toBeGreaterThan(400);
+    expect(bent / inside).toBeGreaterThan(0.1);
+  });
 });
 
 describe('in the fields', () => {
@@ -128,10 +164,28 @@ describe('in the fields', () => {
     state.labour.farmHands = 90;
   };
 
-  it('the corn hides the reapers to their knees and nobody on the roads, and lets go of whoever comes out of it', () => {
+  it('the corn hides whoever goes through it to the knees and nobody on the roads, and lets go of whoever comes out of it', () => {
     const w = inTown('m5', [HOUSEHOLDS], { hour: 8, before: ripe });
     const { land } = w.town;
-    const reapers = new Set<number>();
+    const { map } = w.t.state;
+    // Nobody has a reason to walk through standing corn, so some are sent into the middle of it and out again.
+    const deep = Array.from(map.crop, (_, i) => i).filter((i) =>
+      [-1, 0, 1].every((d) => [-1, 0, 1].every((e) => land.ground[i + d + e * map.w] === G.Ripe)),
+    );
+    function* through(i: number): Row {
+      yield go({ x: (i % map.w) + 0.5, y: Math.floor(i / map.w) + 0.5 }, 'tend', { near: 0.1 });
+      yield stay('stand', 3, 'tend');
+    }
+    let sent = 0;
+    for (const me of w.town.beings) {
+      if (me.role !== 'man' || me.hidden || sent >= 40) continue;
+      const near = deep.find((i) => me.distanceTo((i % map.w) + 0.5, Math.floor(i / map.w) + 0.5) < 5);
+      if (near === undefined) continue;
+      w.town.interrupt(me, through(near));
+      sent++;
+    }
+    expect(sent).toBeGreaterThan(24);
+    const inCorn = new Set<number>();
     let onRoads = 0;
     let quickest = 0;
     const before = new Map<number, number>();
@@ -146,8 +200,10 @@ describe('in the fields', () => {
         // A child has as much of itself above it as a man.
         expect(f.corn).toBeLessThanOrEqual(0.45 * f.body.box[2] * f.size + 1e-9);
         const here = land.groundAt(f.x, f.y);
-        if (me.step?.why === 'reap' && me.step.do === 'stay' && me.speed === 0 && f.corn > 0.09)
-          reapers.add(f.who);
+        if (me.step?.why === 'tend' && me.step.do === 'stay' && me.speed === 0) {
+          expect(f.corn).toBeGreaterThan(0.09);
+          inCorn.add(f.who);
+        }
         const byAField = [-1, 0, 1].some((d) =>
           [-1, 0, 1].some((e) => land.groundAt(f.x + d, f.y + e) === G.Ripe),
         );
@@ -157,7 +213,7 @@ describe('in the fields', () => {
         }
       }
     });
-    expect(reapers.size).toBeGreaterThan(20);
+    expect(inCorn.size).toBeGreaterThan(20);
     expect(onRoads).toBeGreaterThan(500);
     // No jumps: in a thirtieth of a second no more than a hand's breadth.
     expect(quickest).toBeLessThan(0.025);

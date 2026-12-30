@@ -15,6 +15,7 @@ import { Dice, scatter, seedOf, seedOfWord } from './scatter';
 import { go, type Row } from './steps';
 import type { Town } from './town';
 import type { BeingCard } from './types';
+import { usualWear, type Wear } from './wardrobe';
 
 /** A sort of company: which of them there are now, and how one is founded. */
 export interface CompanyKind {
@@ -103,6 +104,11 @@ export abstract class Company {
    */
   startled(_me: Being, _by: Being, _alarm: number): Row | 'again' | 'calm' | null {
     return null;
+  }
+
+  /** What somebody new has on. */
+  outfit(me: Being): Wear {
+    return usualWear(me.kind.name);
   }
 
   /** How somebody new comes: put them where they come from. The usual way is out of the door of the site. */

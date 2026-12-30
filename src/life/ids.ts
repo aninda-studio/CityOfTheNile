@@ -71,6 +71,8 @@ export const NO_ACT: ActRef = { name: 'stand', at: 0, moments: 1, stride: 0, ms:
 
 /** Acts with which a voice goes: each begins with the mouth still shut, and is heard when it opens (voices.ts). */
 export const CALLING: ReadonlySet<string> = new Set(['call', 'howl']);
+/** Movements that begin with the hands still empty, and take something up in the midst of it (loads.ts). */
+export const TAKES_UP: ReadonlySet<string> = new Set(['lift', 'fill']);
 
 /** What is seen instead of an act that has not been made for a body yet; at the end of every row comes `stand`. */
 const INSTEAD: Readonly<Record<string, string>> = {

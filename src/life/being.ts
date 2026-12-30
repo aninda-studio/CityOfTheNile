@@ -6,7 +6,7 @@ import type { Building } from '../core/types';
 import type { Clock } from './clock';
 import type { Company } from './company';
 import type { Lying } from './crowd';
-import { CALLING, type Ids, NO_ACT } from './ids';
+import { CALLING, type Ids, NO_ACT, TAKES_UP } from './ids';
 import type { Kind } from './kinds';
 import { type Look, lookOf } from './kinds/kind';
 import type { Stand } from './leeway';
@@ -84,6 +84,8 @@ export class Being {
   /** How it is made, where its kind knows several ways; and the horns that go with it. */
   readonly look: Look | null;
   horns: BodyRef | null = null;
+  /** The dress that somebody has on, which is the name of a body (wardrobe.ts); empty for all who wear their own coat. */
+  wears = '';
   colours: [number, number, number, number] = [0x8a6a4c, 0x1c1712, 0xe4dcc8, 0xc8bfa8];
   pied = 0;
   /** Every second beast is the mirror image of its model, or a whole herd would lie on the same hip. */
@@ -227,7 +229,18 @@ export class Being {
 
   /** Names of the bodies it may have: the first that exists is taken. */
   get bodies(): readonly string[] {
+    if (this.wears) return [this.wears, ...this.kind.bodies];
     return this.look?.bodies ?? this.kind.bodies;
+  }
+
+  /** Changes its dress: it goes on with what it does in the other body. */
+  putOn(dress: string, ids: Ids): void {
+    this.wears = dress;
+    if (!this.body) return;
+    const { actName } = this;
+    this.body = null;
+    this.actName = '';
+    this.doAct(actName, ids);
   }
 
   /**
@@ -298,10 +311,12 @@ export class Being {
 
   /**
    * Takes something up: a load, and the act it walks with while it bears it (`head`, `shoulder`, `hands`,
-   * `yoke`). Loads that nobody has made yet are not seen, but the walk is that of a bearer.
+   * `yoke`). A jar is made once for the hands and once for the shoulder: the one that belongs to the walk is taken.
+   * Loads that nobody has made yet are not seen, but the walk is that of a bearer.
    */
   carry(thing: string, walk: string): void {
-    this.load = this.company.town.ids.thingFor(thing, this.body);
+    const { ids } = this.company.town;
+    this.load = ids.thingFor(`${thing}-${walk}`, this.body) ?? ids.thingFor(thing, this.body);
     this.bearing = walk;
   }
 
@@ -314,6 +329,12 @@ export class Being {
   /** Takes a tool in hand, or puts it away with an empty name. */
   hold(tool: string): void {
     this.tool = tool ? this.company.town.ids.thingFor(tool, this.body) : null;
+  }
+
+  /** Has nothing in the hands any more. */
+  empties(): void {
+    this.hold('');
+    this.putDown();
   }
 
   /** Ties it to a peg where it stands, for as long as it stays there. */
@@ -347,10 +368,10 @@ export class Being {
       this.fromPhase = this.phase;
       this.mix = 1;
     } else return;
-    // Two ways of walking go on in step with each other; what is done once and what is heard begin at their
-    // beginning, and everything else anywhere, or a whole herd would chew as one.
+    // Two ways of walking go on in step with each other; what is done once, what is heard and what takes up a load
+    // begin at their beginning, and everything else anywhere, or a whole herd would chew as one.
     if (!(act.stride > 0 && this.from.stride > 0))
-      this.phase = act.once || CALLING.has(name) ? 0 : scatter(this.seed, 6, act.at);
+      this.phase = act.once || CALLING.has(name) || TAKES_UP.has(name) ? 0 : scatter(this.seed, 6, act.at);
     this.act = act;
   }
 
@@ -365,10 +386,8 @@ export class Being {
   private bodyFor(act: string, ids: Ids): BodyRef | null {
     if (this.body?.acts[act] && this.body.name.endsWith(WING) === (this.air && this.kind.flight !== null))
       return this.body;
-    const early = this.company.town.age <= 2 && this.kind.set === 'people';
     for (const name of this.bodies) {
       if (this.air && ids.has(name + WING)) return ids.bodyOf(name + WING, act);
-      if (early && ids.has(`early-${name}`)) return ids.bodyOf(`early-${name}`, act);
       if (ids.has(name)) return ids.bodyOf(name, act);
     }
     return null;

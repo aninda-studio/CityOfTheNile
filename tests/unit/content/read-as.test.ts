@@ -429,11 +429,15 @@ function goodsOfM1(): GoodId[] {
 }
 
 /**
- * Nobody lays or moulds bricks in mission 1. And nobody has a boat: what people do on one, or while they wait for the
- * ferry, is never said there, which tests/unit/life/boats.test.ts makes sure of.
+ * Nobody carries, lays or moulds bricks in mission 1 (tests/unit/life/handwork.test.ts). And nobody has a boat: what
+ * people do on one, or while they wait for the ferry, is never said there, which tests/unit/life/boats.test.ts makes
+ * sure of.
  */
 const NOBODY_THERE =
-  /^life\.(doing\.(work\.(lay|mould)|cross|dock|ferry|upriver|downriver|moor|fish)|line\.crew)\b/;
+  /^life\.(doing\.(carry\.(bricks|mortar)|work\.(lay|mould)|cross|dock|ferry|upriver|downriver|moor|fish)|line\.crew)\b/;
+
+/** The building at which alone a sentence is said: `life.doing.work.<building>.<act>`. */
+const saidAt = (key: string): string | undefined => /^life\.doing\.\w+\.(\w+)\.\w+$/.exec(key)?.[1];
 
 /** Every text of mission 1 that these tests can reach, as [where it is from, the words shown]. */
 function textsOfM1(): [string, string][] {
@@ -472,6 +476,8 @@ function textsOfM1(): [string, string][] {
   const places = buildings.map((id) => `life.place.${id}`);
   for (const key of Object.keys(TEXT_EN)) {
     if (NOBODY_THERE.test(key)) continue;
+    const at = saidAt(key);
+    if (at && at in CONTENT.buildings && !buildings.includes(at as BuildingId)) continue;
     if (/^life\.(doing|temper|age|house)\./.test(key)) say(key);
     if (/^life\.line\./.test(key)) for (const place of places) say(key, { place });
   }

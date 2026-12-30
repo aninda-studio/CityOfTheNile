@@ -54,6 +54,11 @@ for (const drawing of Object.values(pictures as unknown as PictureList))
     for (const places of [look.folk ?? [], ...Object.values(look.folkSite ?? {})])
       for (const place of places) ACTS.add(place[4]);
 
+/** What people carry: of whoever carries `sack-shoulder` it is said that it is a sack. */
+const LOADS = new Set(
+  Object.keys((live as unknown as LiveList).sets.people?.models ?? {}).map((name) => name.split('-')[0]),
+);
+
 /** Kinds of which nothing is told yet, because they are not met in the game yet. */
 const UNTOLD = ['horse', 'loft-dove'];
 
@@ -98,6 +103,9 @@ describe('the words for the living: coverage', () => {
       const [why, first, second, ...rest] = key.slice(11).split('.');
       if (!whys.has(why) || rest.length > 0) return true;
       if (first === undefined) return false;
+      if (why === 'carry' && second === undefined && LOADS.has(first)) return false;
+      // At work it also counts where that is; which of these can be read is asked in life/handwork.test.ts.
+      if (why === 'work' && second !== undefined && first in CONTENT.buildings) return !ACTS.has(second);
       return second === undefined
         ? !names.has(first) && !ACTS.has(first)
         : !names.has(first) || !ACTS.has(second);

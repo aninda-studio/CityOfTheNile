@@ -347,6 +347,11 @@ export class Land {
     return this.corn?.hides(x, y) ?? 0;
   }
 
+  /** The tile whose field is painted at a point, for its edges are bent; -1 on the banks between the plots and beside the fields. */
+  fieldAt(x: number, y: number): number {
+    return this.corn?.tileAt(x, y) ?? -1;
+  }
+
   /** What stands there of the river, its flood and the canals. */
   private riverAt(x: number, y: number, here: number): number {
     if (!this.nearWater(x, y, here)) return 0;

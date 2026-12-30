@@ -47,6 +47,7 @@ import type { LifeView, Weather } from './types';
 import { Unrest } from './unrest';
 import {
   atHomeOnWater,
+  atRest,
   floats,
   type Ground,
   gait,
@@ -55,11 +56,11 @@ import {
   hiddenBy,
   LYING,
   onTheSpot,
-  onWater,
   SHARP,
   settle,
   sidle,
   sinking,
+  standing,
   standStill,
   stepApart,
   turnBetween,
@@ -67,6 +68,7 @@ import {
   wantedSpeed,
   waterRound,
 } from './walk';
+import { dressOf, type Wear } from './wardrobe';
 import { CLEARANCE, type Danger, Route, Ways } from './ways';
 import { type Climate, easeWeather, gust, mildWeather, weatherOf } from './weather';
 
@@ -226,9 +228,7 @@ export class Town implements Ground {
   /** Whether a kind has a body; everybody has one as long as no list of bodies is there at all. */
   hasBody(kind: Kind): boolean {
     if (this.ids.all.length === 0) return true;
-    return kind.bodies.some(
-      (name) => this.ids.has(name) || (kind.set === 'people' && this.ids.has(`early-${name}`)),
-    );
+    return kind.bodies.some((name) => this.ids.has(name));
   }
 
   /** How warm it feels to somebody at this hour of their day: -1 cold, 0 mild, 1 the greatest heat. */
@@ -447,9 +447,10 @@ export class Town implements Ground {
     this.byWho.set(me.who, me);
     this.beings.push(me);
     me.actName = '';
+    me.putOn(this.dressFor(me, company.outfit(me)), this.ids);
     me.doAct('stand', this.ids);
     me.mix = 0;
-    this.dress(me);
+    this.colour(me);
     if (this.opening) me.skips = 3;
     const side = (scatter(seed, 8) - 0.5) * 2 * (CLEARANCE - 0.02);
     const other = (scatter(seed, 9) - 0.5) * 2 * (CLEARANCE - 0.02);
@@ -458,7 +459,29 @@ export class Town implements Ground {
     return me;
   }
 
-  private dress(me: Being): void {
+  private dressFor(me: Being, wear: Wear): string {
+    const { name } = me.kind;
+    const dress = dressOf(name, wear, this.age, scatter(me.seed, 23));
+    return this.ids.has(dress) ? dress : '';
+  }
+
+  /** Whether what somebody has on will do for something. */
+  isDressed(me: Being, wear: Wear): boolean {
+    return this.dressFor(me, wear) === me.wears;
+  }
+
+  /** Dresses somebody for something. Nobody changes in the street: only whoever is indoors does. */
+  wear(me: Being, wear: Wear): void {
+    if (!me.hidden || this.isDressed(me, wear)) return;
+    me.putOn(this.dressFor(me, wear), this.ids);
+    // Other cloth, but the same skin and hair.
+    const [skin, hair] = me.colours;
+    this.colour(me);
+    me.colours[0] = skin;
+    me.colours[1] = hair;
+  }
+
+  private colour(me: Being): void {
     for (const name of me.bodies) {
       const coat = this.ids.coatOf(name, this.age, scatter(me.seed, 7));
       if (!coat) continue;
@@ -999,7 +1022,7 @@ export class Town implements Ground {
   }
 
   private lieDownAtOnce(me: Being, act: string): void {
-    me.doAct(act, this.ids);
+    me.doAct(standing(me, act), this.ids);
     me.mix = 0;
     if (me.act.once) me.phase = 1;
   }
@@ -1168,7 +1191,7 @@ export class Town implements Ground {
     // Out into the lane, or from the gate into its own yard.
     me.heading = door.face + (me.leg === Leg.Within && door.yard ? 0 : Math.PI);
     me.speed = 0;
-    me.doAct('stand', this.ids);
+    me.doAct(atRest(me), this.ids);
     me.mix = 0;
     return true;
   }
@@ -1179,7 +1202,9 @@ export class Town implements Ground {
     const { enter } = me;
     const { route } = me;
     const inside = me.leg === Leg.Within || me.leg === Leg.In || me.leg === Leg.Door;
-    const ok = inside || this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
+    const known = step.trodden && step.way !== null;
+    const ok =
+      inside || known || this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
     this.ways.drop(route);
     if (!ok) return this.givesUp(me);
     if (me.kind.set !== 'boats' && !inside) this.wearIn(me, route.x0, route.y0, route.x1, route.y1);
@@ -1380,7 +1405,7 @@ export class Town implements Ground {
 
   /** Does an act on the spot. What is done lying begins with lying down, if its body has an act for that. */
   private doIt(me: Being, wish: string, dt: number): void {
-    const act = onWater(me, wish);
+    const act = standing(me, wish);
     // Another stands in the way: up first, and a few steps aside.
     if (me.sidles > 0 && !me.afloat && act !== 'under') {
       if (this.onItsFeet(me, dt, true)) me.doAct('walk', this.ids);

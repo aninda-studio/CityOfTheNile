@@ -22,6 +22,26 @@ export class Corn {
   /** Up to which height what grows round a point, and before it as one looks, stands before somebody there; in tiles, 0 beside the fields. */
   hides(x: number, y: number): number {
     if (!this.isNear(x, y)) return 0;
+    const { gx, gy, wx, wy, bare } = this.bent(x, y);
+    let most = 0;
+    for (let k = 0; k < BEFORE.steps; k++) {
+      const off = k * BEFORE.apart;
+      if (most >= CROP_TALL.grain - off / LIFT) break;
+      const i = this.painted(gx, gy + off, wx, wy, bare);
+      if (i >= 0) most = Math.max(most, tallOn(this.map, this.plots, i) - off / LIFT);
+    }
+    return most;
+  }
+
+  /** The tile whose field is painted at a point; -1 on the bare banks between the plots and beside the fields. */
+  tileAt(x: number, y: number): number {
+    if (!this.isNear(x, y)) return -1;
+    const { gx, gy, wx, wy, bare } = this.bent(x, y);
+    return this.painted(gx, gy, wx, wy, bare);
+  }
+
+  /** Where a point lies in the bent fields, by how much their crops run into each other there, and how wide the banks are. */
+  private bent(x: number, y: number): { gx: number; gy: number; wx: number; wy: number; bare: number } {
     const big = cloudAt(x, y, BIG, 0) - 0.5;
     const broader = cloudAt(x, y, BIG, 3) - 0.5;
     const mid = cloudAt(x, y, MIDDLING, 0) - 0.5;
@@ -33,14 +53,7 @@ export class Corn {
     const wx = clamp(other * 1.5 + small * 0.9, -0.95, 0.95);
     const wy = clamp(mid * 1.5 + fine * 0.9, -0.95, 0.95);
     const broad = clamp(0.5 + small * 1.3 + other * 1.5, 0, 1);
-    const bare = this.plots.hoed ? 0.06 + 0.17 * broad : 0.014 + 0.046 * broad;
-    let most = 0;
-    for (let k = 0; k < BEFORE.steps; k++) {
-      const off = k * BEFORE.apart;
-      if (most >= CROP_TALL.grain - off / LIFT) break;
-      most = Math.max(most, this.standing(gx, gy + off, wx, wy, bare) - off / LIFT);
-    }
-    return most;
+    return { gx, gy, wx, wy, bare: this.plots.hoed ? 0.06 + 0.17 * broad : 0.014 + 0.046 * broad };
   }
 
   /** Whether there is a field on the tile or on one beside it: no edge of a plot is painted farther off. */
@@ -53,20 +66,20 @@ export class Corn {
     return false;
   }
 
-  /** How tall the crop is at a point of the bent fields: the banks between the plots are bare. */
-  private standing(gx: number, gy: number, wx: number, wy: number, bare: number): number {
+  /** The tile whose crop covers a point of the bent fields; -1 where there is none: the banks between the plots are bare. */
+  private painted(gx: number, gy: number, wx: number, wy: number, bare: number): number {
     const { map, plots } = this;
     const { w, h, crop } = map;
     const col = Math.floor(gx);
     const row = Math.floor(gy);
-    if (col < 0 || row < 0 || col >= w || row >= h) return 0;
+    if (col < 0 || row < 0 || col >= w || row >= h) return -1;
     const i = row * w + col;
-    if (crop[i] === 0) return 0;
+    if (crop[i] === 0) return -1;
     const sides = banksOf(crop, plots.of, w, h, col, row);
-    if (bankAt(sides, gx - col, gy - row, plots.hoed ? 0.5 : 0.36) < bare) return 0;
+    if (bankAt(sides, gx - col, gy - row, plots.hoed ? 0.5 : 0.36) < bare) return -1;
     const u = this.beside(i, sides, gx - col + wx, gy - row + wy);
     const same = standsOn(map, u) === standsOn(map, i);
-    return tallOn(map, plots, same ? u : this.beside(i, sides, gx - col + wx * 0.2, gy - row + wy * 0.2));
+    return same ? u : this.beside(i, sides, gx - col + wx * 0.2, gy - row + wy * 0.2);
   }
 
   /** The tile beside i in which a point lies that is counted from its corner, or i itself where a bank would have to be crossed. */

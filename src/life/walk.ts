@@ -240,7 +240,7 @@ export function gait(me: Being, covered: number, dt: number, ids: Ids): void {
   // Turning on the spot is done with the feet too.
   const shuffled = Math.abs(me.turning) * dt * (0.04 + kind.length * 0.3);
   if (me.speed <= STILL && Math.abs(me.turning) < 0.5) {
-    if (me.act.stride > 0 || me.actName === 'walk') me.doAct(onWater(me, 'stand'), ids);
+    if (me.act.stride > 0 || me.actName === 'walk') me.doAct(atRest(me), ids);
     onTheSpot(me, dt);
     return;
   }
@@ -314,6 +314,27 @@ export function onWater(me: Being, act: string): string {
   if (!atHomeOnWater(me.kind)) return TREADS.find(has) ?? act;
   if (ON_THE_WATER.has(act) && has(act)) return act;
   return (INSTEAD_AFLOAT[act] ?? RESTS).find(has) ?? act;
+}
+
+/** Every way of bearing something has a form for whoever stands with it: `shoulder-still`. */
+const AT_REST = '-still';
+
+/** What somebody does who only stands there: whoever bears something keeps hold of it. */
+export function atRest(me: Being): string {
+  const { body, bearing } = me;
+  const still = bearing && !me.afloat ? bearing + AT_REST : '';
+  return still && body?.acts[still] ? still : onWater(me, 'stand');
+}
+
+/**
+ * What somebody does on the spot of whom an act is asked. An act of going cannot be done there: without ground to cover
+ * it would stop in the middle of a stride, one foot in the air. So they stand, the load where the act has it.
+ */
+export function standing(me: Being, act: string): string {
+  if (act === 'stand') return atRest(me);
+  if (me.afloat || !((me.body?.acts[act]?.stride ?? 0) > 0)) return onWater(me, act);
+  const still = act + AT_REST;
+  return me.body?.acts[still] ? still : atRest(me);
 }
 
 /** Lets an act that is done on the spot go on by the clock. */

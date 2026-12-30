@@ -5,7 +5,7 @@
 // This file is the contract between the lives and the scene that draws them (docs/design/notes/
 // living-town.md, Contracts 3 and 4). Nothing here draws, and nothing here changes the state of the game.
 import type { SetName } from '../art/live-types';
-import type { GameState, SimContext } from '../core/types';
+import type { BuildingId, GameState, SimContext } from '../core/types';
 import type { Why } from './whys';
 
 export type { SetName } from '../art/live-types';
@@ -165,6 +165,8 @@ export interface BeingCard {
    */
   why: Why;
   act: string;
+  /** Where it works, if that is in a building: the same movement may be other work there. */
+  at?: BuildingId;
 }
 
 /** From where the town is heard: over the middle of the picture, so high, and how far the picture reaches to each side; in tiles. */
