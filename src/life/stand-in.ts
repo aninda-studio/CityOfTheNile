@@ -52,10 +52,17 @@ const PERSON_STAYS = [
   'paddle',
   'paddle-left',
   'steer',
+  'steer-left',
+  'helm',
+  'helms',
+  'sound',
   'pole',
+  'pole-still',
+  'hands-still',
   'angle',
   'spear',
   'haul',
+  'braces',
   'fill',
 ];
 const CATTLE_MOVES: Moves = { walk: 0.36, forage: 0.2, trot: 0.6, run: 1.1, wade: 0.3, swim: 0.3 };

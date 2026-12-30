@@ -402,11 +402,11 @@ class Fishers extends Company {
     else yield* this.goesHome(me);
   }
 
-  /** Where one of them has his place on the skiff. He who fishes sits turned to the river. */
+  /** Where one of them has his place on the skiff. He who fishes is turned to the river, with the line and with the spear. */
   private seatOf(me: Being, boat: Being): Deck {
     if (me.role === 'poleman') return seatsOf(boat, 'pole')[0] ?? AMIDSHIPS;
     const seat = seatsOf(boat, 'fish')[0] ?? AMIDSHIPS;
-    return this.phase === 'fishes' && !this.spears ? { ...seat, turn: this.side * this.way * ASIDE } : seat;
+    return this.phase === 'fishes' ? { ...seat, turn: this.side * this.way * ASIDE } : seat;
   }
 
   private *works(me: Being, boat: Being): Row {
@@ -421,7 +421,7 @@ class Fishers extends Company {
     let act = 'squat';
     let tool = '';
     if (me.role === 'poleman' && phase !== 'lies')
-      [act, tool] = [phase === 'fishes' ? 'staff-still' : 'pole', 'pole'];
+      [act, tool] = [phase === 'fishes' ? 'pole-still' : 'pole', 'pole'];
     else if (phase === 'fishes') [act, tool] = spears ? ['spear', 'fishspear'] : ['angle', 'line'];
     me.hold(tool);
     yield aboard(boat, seat, act, Number.POSITIVE_INFINITY, 'fish', { until });

@@ -254,6 +254,14 @@ export class TownLife implements Life {
   }
 }
 
+/** The same is said of whoever does a thing on the left of a boat, or with another sort of oar. */
+const SAID: Readonly<Record<string, string>> = {
+  'steer-left': 'steer',
+  helm: 'steer',
+  helms: 'steer',
+  'paddle-left': 'paddle',
+};
+
 /**
  * The act that somebody is about, also while they still sit down to it; `going` on the way to somewhere else, which
  * is not said of one that feeds as it goes.
@@ -262,7 +270,8 @@ function seenAt(me: Being): string {
   const { step } = me;
   if (step?.do === 'go' && step.gait === 'forage') return 'forage';
   if (me.underWay) return 'going';
-  return step && 'act' in step ? step.act : me.actName;
+  const act = step && 'act' in step ? step.act : me.actName;
+  return SAID[act] ?? act;
 }
 
 function newFigure(): Figure {

@@ -21,7 +21,7 @@ import { KEPT } from '../../../src/life/kinds/kept';
 import { PEOPLE } from '../../../src/life/kinds/people';
 import { WILD } from '../../../src/life/kinds/wild';
 import { OF_A_BAND, OF_A_FLOCK, OF_THE_WILD } from '../../../src/life/telling';
-import { WHYS } from '../../../src/life/whys';
+import { STATES, WHYS } from '../../../src/life/whys';
 import type { PictureList } from '../../../src/render/pictures';
 import { GROUPS } from '../../../src/ui/game/being-words';
 import { NEVER, ONLY_DENIED, sentences, YEAR_WITHOUT_C } from './plain-words';
@@ -30,8 +30,12 @@ const BEASTS = [...BIRDS, ...KEPT, ...WILD].map((kind) => kind.name);
 const KINDS = [...BEASTS, ...PEOPLE.map((kind) => kind.name), ...BOATS.map((kind) => kind.name)];
 const SETS = ['people', 'beasts', 'boats'];
 
-/** Every movement that a body has, that a picture asks for at one of its places, or that has a name of its own in the air. */
-const ACTS = new Set([
+/**
+ * Every movement that a body has, that a picture asks for at one of its places, or that has a name of its own in the
+ * air; and what is said of a boat in the place of one.
+ */
+const ACTS = new Set<string>([
+  ...STATES,
   'going',
   'under',
   'dive',
@@ -94,6 +98,11 @@ describe('the words for the living: coverage', () => {
 
   it('has a sentence for every reason that anybody may have', () => {
     expect(WHYS.filter((why) => !has(`life.doing.${why}`))).toEqual([]);
+  });
+
+  it('has one for all that is said of a boat in the place of a movement', () => {
+    const said = keysOf('life.doing.').map((key) => key.split('.').pop());
+    expect(STATES.filter((state) => !said.includes(state))).toEqual([]);
   });
 
   it('has no sentence for a reason, a kind or a movement that there is not', () => {

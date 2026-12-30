@@ -696,19 +696,31 @@ def bow(f, b):
     b.tube('handL', [at(-0.078, 0.436), at(-0.078, -0.396)], 0.0022 * f.h, part=WHITE, sides=3, tip=False, far=False)
 
 
+# The boatmen's shafts lie with the end that works at -x of the fist (`shaft`, shore.py). How long they were no sheet says: these lengths follow from the
+# height of the rail over the water and the men's reach.
+
+def _oar(f, b, hand, q):
+    """The steering oar of the small boats and of the ships before mission 7: 3.9 m, held in the hands, red-brown, the blade a long leaf that stands on edge."""
+    g = np.array(grip(f)) * (1, q, 1)
+    rod(f, b, hand, tuple(g + (0.300, 0, 0)), tuple(g - (1.560, 0, 0)), 0.0105, '#84543a')
+    b.tube(hand, [f.at(tuple(g - (x, 0, 0))) for x in (1.540, 1.660, 1.960, 2.070)], [v * f.h for v in (0.012, 0.050, 0.046, 0.010)], part='#84543a', sides=4, tip=False, closed=True, flat=((0, 1, 0), 0.24))
+
+
 @tool('oar', 40, 20)
 def oar(f, b):
-    """The steering oar of the small boats and of the ships before mission 7: 3.3 m, held in the hands, red-brown, the blade a long leaf that stands on edge."""
-    g = np.array(grip(f))
-    rod(f, b, 'handR', tuple(g - (0.280, 0, 0)), tuple(g + (1.250, 0, 0)), 0.0105, '#84543a')
-    b.tube('handR', [f.at(tuple(g + (x, 0, 0))) for x in (1.230, 1.340, 1.620, 1.720)], [v * f.h for v in (0.012, 0.050, 0.046, 0.010)], part='#84543a', sides=4, tip=False, closed=True, flat=((0, 1, 0), 0.24))
+    _oar(f, b, 'handR', 1)
+
+
+@tool('oar-left', 40, 20)
+def oar_left(f, b):
+    _oar(f, b, 'handL', -1)
 
 
 def _paddle(f, b, hand, q):
-    """1.3 m, with a pointed blade."""
+    """1.6 m, with a pointed blade that meets the water with its broad side."""
     g = np.array(grip(f)) * (1, q, 1)
-    rod(f, b, hand, tuple(g - (0.240, 0, 0)), tuple(g + (0.330, 0, 0)), 0.0090, WOOD)
-    b.tube(hand, [f.at(tuple(g + (x, 0, 0))) for x in (0.310, 0.400, 0.500, 0.600)], [v * f.h for v in (0.012, 0.044, 0.036, 0.002)], part='#a07c50', sides=4, flat=((0, 1, 0), 0.22))
+    rod(f, b, hand, tuple(g + (0.300, 0, 0)), tuple(g - (0.450, 0, 0)), 0.0090, WOOD)
+    b.tube(hand, [f.at(tuple(g - (x, 0, 0))) for x in (0.430, 0.510, 0.600, 0.690)], [v * f.h for v in (0.012, 0.044, 0.036, 0.002)], part='#a07c50', sides=4, flat=((0, 0, 1), 0.22))
 
 
 @tool('paddle', 40, 20)
@@ -723,18 +735,18 @@ def paddle_left(f, b):
 
 @tool('pole', 14, 8)
 def pole(f, b):
-    """The long pole of a skiff, 4.5 m, forked below; +x is its foot."""
+    """The long pole of a skiff and of the man in the bow, 4.5 m."""
     g = np.array(grip(f))
-    rod(f, b, 'handR', tuple(g - (0.900, 0, 0)), tuple(g + (1.750, 0, 0)), 0.0090, '#8e7146')
+    rod(f, b, 'handR', tuple(g + (0.900, 0, 0)), tuple(g - (1.750, 0, 0)), 0.0090, '#8e7146')
 
 
 @tool('fishspear', 30, 14)
 def fishspear(f, b):
-    """Two prongs on a long shaft."""
+    """Two prongs on a long shaft, 2.6 m in all."""
     g = np.array(grip(f))
-    rod(f, b, 'handR', tuple(g - (0.620, 0, 0)), tuple(g + (0.620, 0, 0)), 0.0062, '#a78f57')
+    rod(f, b, 'handR', tuple(g + (0.420, 0, 0)), tuple(g - (1.010, 0, 0)), 0.0062, '#a78f57')
     for y in (-0.018, 0.018):
-        b.tube('handR', [f.at(tuple(g + (0.610, y * 0.3, 0))), f.at(tuple(g + (0.640, y, 0))), f.at(tuple(g + (0.760, y, 0)))], 0.0035 * f.h, part=DARK, sides=3, far=y > 0)
+        b.tube('handR', [f.at(tuple(g - (1.000, y * 0.3, 0))), f.at(tuple(g - (1.030, y, 0))), f.at(tuple(g - (1.150, y, 0)))], 0.0035 * f.h, part=DARK, sides=3, far=y > 0)
 
 
 @tool('line', 20, 10)

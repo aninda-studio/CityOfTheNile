@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the crews of all boats share: their places on board, the time in which they row or paddle, and the step from
-// the bank over the stem.
+// What the crews of all boats share: their places on board, the time in which they row or paddle, the step from the
+// bank over the stem, and the way from one place on a deck to another.
 import type { Being } from '../being';
 import { type Hull, hullOf } from '../kinds/boats';
-import type { Deck, Point } from '../steps';
-import type { Seat } from '../types';
+import { aboard, type Deck, type Point, type Row } from '../steps';
+import type { BodyRef, Seat } from '../types';
+import type { Why } from '../whys';
 
 /** A stroke with paddles takes so many seconds; that with oars is the boat's own act, and her crew goes by it. */
 const PADDLES = 1.7;
@@ -13,15 +14,61 @@ const PADDLES = 1.7;
 const STEM = 0.44;
 const RAIL = 0.16;
 
-/** The places that a boat has for certain roles (art/blender/live/boats.py). */
+const NONE: readonly Seat[] = [];
+/** Lists of places, kept for each hull: they are asked for at every look, and the same place is always the same object. */
+const PLACES = new WeakMap<BodyRef, Map<string, readonly Seat[]>>();
+
+function placesOf(
+  { body }: Being,
+  name: string,
+  among: (seats: readonly Seat[]) => readonly Seat[],
+): readonly Seat[] {
+  if (!body) return NONE;
+  let kept = PLACES.get(body);
+  if (!kept) {
+    kept = new Map();
+    PLACES.set(body, kept);
+  }
+  let places = kept.get(name);
+  if (!places) {
+    places = among(body.seats ?? NONE);
+    kept.set(name, places);
+  }
+  return places;
+}
+
+/** The places that a boat has for certain roles (art/blender/live/boats.py), in the order in which they are listed there. */
 export const seatsOf = (boat: Being, ...roles: string[]): readonly Seat[] =>
-  (boat.body?.seats ?? []).filter(({ role }) => roles.includes(role));
+  placesOf(boat, roles.join(' '), (seats) => seats.filter(({ role }) => roles.includes(role)));
 
 /** The places of those who drive her with oars or with paddles, that nearest to the bow first. */
-export const driversOf = (boat: Being, by: Hull['by'] = hullOf(boat.kind).by): readonly Seat[] =>
-  [...seatsOf(boat, ...(by === 'row' ? ['row'] : ['paddle', 'paddle-left']))].sort(
-    (a, b) => b.ahead - a.ahead,
+export function driversOf(boat: Being, by: Hull['by'] = hullOf(boat.kind).by): readonly Seat[] {
+  const roles = by === 'row' ? ['row'] : ['paddle', 'paddle-left'];
+  return placesOf(boat, `driven by ${by}`, (seats) =>
+    seats.filter(({ role }) => roles.includes(role)).sort((a, b) => b.ahead - a.ahead),
   );
+}
+
+/** The places of those who steer her. What each does there is called like the place. */
+export const steersOf = (boat: Being): readonly Seat[] =>
+  seatsOf(boat, 'steer', 'steer-left', 'helm', 'helms');
+
+/** What a man has in his hands for that: an oar of his own; one that lies on a post belongs to the boat. */
+export const oarFor = (act: string): string =>
+  act === 'steer' ? 'oar' : act === 'steer-left' ? 'oar-left' : '';
+
+/** Which bank is on which side of a boat that points up the river: the west (-1) on her right (1). */
+export const sideTo = (bank: -1 | 1): -1 | 1 => (bank < 0 ? 1 : -1);
+
+/**
+ * Where the long pole is put down to the bed of the river: on her right side (1) or on her left (-1), at the bow or at
+ * the stern. A small boat has one such place on each side.
+ */
+export function poleAt(boat: Being, side: -1 | 1, atStern: boolean): Seat | undefined {
+  const poles = seatsOf(boat, 'pole');
+  const k = side > 0 ? 0 : 1;
+  return (atStern ? poles[k + 2] : undefined) ?? poles[k];
+}
 
 /** Where somebody stands or sits for whom she has no place of his own. */
 export const AMIDSHIPS: Deck = { ahead: 0, side: 0, height: 0.06, turn: 0 };
@@ -51,3 +98,135 @@ export function putAboard(me: Being, boat: Being, { ahead, side, height, turn }:
 /** How far on in their stroke a crew is, 0 to 1. */
 export const strokeOf = (boat: Being, act: string): number =>
   act === 'row' ? boat.phase : (boat.company.town.seconds / PADDLES) % 1;
+
+// ---------------------------------------------------------------- the way over the deck
+
+/** A point of a deck, as one sees it from above. */
+type Spot = Pick<Deck, 'ahead' | 'side'>;
+
+/** The deck house, or two one behind the other: the lane beside it has its corners there, on the right; and one goes in at the doors. */
+interface House {
+  readonly front: Seat;
+  readonly back: Seat;
+  readonly doors: readonly Seat[];
+}
+
+/** So near to her middle line, in tiles, one is inside of it, or on its roof. */
+const INDOORS = 0.1;
+/** Points that are nearer to each other than that, in tiles, count as one; and so far along the lane one goes straight. */
+const SAME = 0.04;
+const NEXT = 0.12;
+
+function houseOf(boat: Being): House | null {
+  const [front, back] = seatsOf(boat, 'corner');
+  const doors = seatsOf(boat, 'door');
+  return front && back && doors.length > 0 ? { front, back, doors } : null;
+}
+
+const apart = (a: Spot, b: Spot): number => Math.hypot(a.ahead - b.ahead, a.side - b.side);
+
+const isIn = ({ front, back, doors }: House, at: Spot): boolean =>
+  Math.abs(at.side) < INDOORS &&
+  at.ahead < front.ahead - SAME &&
+  at.ahead > back.ahead + SAME &&
+  !doors.some((door) => apart(door, at) < SAME);
+
+/** The door of the place in the house that is nearest to somebody. Of two houses each has its own, and two places. */
+function doorOf(boat: Being, { doors }: House, at: Spot): Seat {
+  let k = 0;
+  let least = Number.POSITIVE_INFINITY;
+  for (const [n, bed] of seatsOf(boat, 'cabin').entries()) {
+    const far = apart(bed, at);
+    if (far >= least) continue;
+    least = far;
+    k = n >> 1;
+  }
+  return doors[Math.min(doors.length - 1, k)];
+}
+
+/** On which side of her middle line a point is: 1 right, -1 left, 0 on it. */
+const sideOf = ({ side }: Spot): number => (Math.abs(side) < SAME ? 0 : Math.sign(side));
+
+/** How high her deck is so far before her middle: it rises to both ends. */
+function deckAt(boat: Being, ahead: number): number {
+  const places = placesOf(boat, 'along her deck', (seats) =>
+    seats.filter(({ role }) => role !== 'roof').sort((a, b) => a.ahead - b.ahead),
+  );
+  const k = places.findIndex((place) => place.ahead >= ahead);
+  const next = places[k < 0 ? places.length - 1 : k];
+  const last = places[Math.max(0, k - 1)] ?? next;
+  if (!next || !last) return AMIDSHIPS.height;
+  const long = next.ahead - last.ahead;
+  const share = long > 1e-6 ? Math.max(0, Math.min(1, (ahead - last.ahead) / long)) : 1;
+  return last.height + (next.height - last.height) * share;
+}
+
+/** The points on the way from one place of a deck to another: round the deck house, and in and out by its door. */
+export function wayOver(boat: Being, from: Spot, to: Spot): Deck[] {
+  const house = houseOf(boat);
+  const way: Deck[] = [];
+  if (!house) return way;
+  const via = (ahead: number, side: number): void => {
+    const point = { ahead, side };
+    if (apart(way[way.length - 1] ?? from, point) >= SAME)
+      way.push({ ...point, height: deckAt(boat, ahead), turn: 0 });
+  };
+  const a = isIn(house, from) ? doorOf(boat, house, from) : from;
+  const b = isIn(house, to) ? doorOf(boat, house, to) : to;
+  // From one bed to that beside it.
+  if (a === b) return way;
+  if (a !== from) via(a.ahead, a.side);
+  round(house, a, b, via);
+  if (b !== to) via(b.ahead, b.side);
+  return way;
+}
+
+/** Round the house from one point beside it, before it or behind it to another: past its corners. */
+function round({ front, back }: House, a: Spot, b: Spot, via: (ahead: number, side: number) => void): void {
+  const lane = front.side;
+  const endOf = ({ ahead }: Spot): Seat | null =>
+    ahead > front.ahead - SAME ? front : ahead < back.ahead + SAME ? back : null;
+  const [from, to] = [endOf(a), endOf(b)];
+  const [here, there] = [sideOf(a), sideOf(b)];
+  if (from && from === to) {
+    // Before a door there may be the mast.
+    if ((here === 0) !== (there === 0)) via(from.ahead, lane * (here || there));
+    return;
+  }
+  if (from) {
+    const side = lane * (there || here || 1);
+    via(from.ahead, side);
+    via(to ? to.ahead : b.ahead, side);
+    return;
+  }
+  if (to) {
+    const side = lane * (here || there || 1);
+    via(a.ahead, side);
+    via(to.ahead, side);
+    return;
+  }
+  if (here * there >= 0) {
+    if (Math.abs(a.ahead - b.ahead) < NEXT) return;
+    via(a.ahead, lane * (here || there || 1));
+    via(b.ahead, lane * (here || there || 1));
+    return;
+  }
+  const over = ({ ahead }: Seat): number => Math.abs(a.ahead - ahead) + Math.abs(b.ahead - ahead);
+  const end = over(front) <= over(back) ? front : back;
+  via(a.ahead, lane * here);
+  via(end.ahead, lane * here);
+  via(end.ahead, lane * there);
+  via(b.ahead, lane * there);
+}
+
+/** Goes over the deck to one of her places, with empty hands. Whoever has no wish to be there any more stops at the next corner. */
+export function* goesOver(me: Being, boat: Being, to: Deck, why: Why, until: () => boolean): Row {
+  if (me.bearer !== boat || me.skips > 0) return;
+  const from = { ahead: me.deckX, side: me.deckY };
+  if (apart(from, to) < SAME) return;
+  me.hold('');
+  for (const point of [...wayOver(boat, from, to), to]) {
+    yield aboard(boat, point, 'stand', 0, why);
+    if (until()) return;
+  }
+}

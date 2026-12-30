@@ -135,7 +135,7 @@ class Body:
         """A few-sided tube along a line: a horn, a tail, a cord. `bones`: one name, or one for each point of the line.
         `r`: half its thickness, one number or one for each point. `flat`: (axis, share). `both`: also on the left.
         `wind`: one number or one for each point. `far`: whether the plain body has it too. `tip`: it runs out to a point
-        at the end. `closed`: its root is seen too, and does not sit in the body."""
+        at the end. `closed`: its root is seen too, and does not sit in the body. `far='only'`: the plain body alone has it (so for all thin parts)."""
         self._thin(dict(what='tube', bones=bones, line=np.asarray(line, float), r=r, part=part, sides=sides, wind=wind, flat=flat, far=far, tip=tip, closed=closed), both)
 
     def sheet(self, bones, rows, part=0, wind=0.0, both=False, far=True, two=True):
@@ -283,7 +283,7 @@ class Body:
     def _thin_meshes(self, level):
         out = []
         for d, side in self.thin:
-            if level == 'far' and not d['far']:
+            if not d['far'] if level == 'far' else d['far'] == 'only':
                 continue
             m = getattr(self, '_' + d['what'])(d, level)
             if side < 0:

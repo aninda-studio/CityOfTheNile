@@ -4,25 +4,28 @@
 // wind, or are paddled in the age before there were sails; to the north they lay the mast down and go with the
 // stream, by oars or paddles for a while and then drifting: docs/research/visual/town-boats.md, "boats". Hours,
 // months and paces: docs/research/life/nature-in-numbers.md 6 and weather-and-people.md, "boats' day". When the wind
-// dies, or blows hot from the south, they come to the bank and are tied up there, and by night the crew sleeps on
-// board. Nobody has modelled a small boat with a sail yet, so those are seen on their way down only.
+// dies, or blows hot from the south, they come to the bank: the hands haul the sail down, poles bring her in, and she
+// is tied up there; by night the crew sleeps on board (what each of them does: duties.ts). Nobody has modelled a small
+// boat with a sail yet, so those are seen on their way down only.
 // How many there are, how long they stay at a dock and how long they row before they rest are guesses.
 
 import { lies } from '../afloat';
 import type { Being } from '../being';
+import { WALKING_PACE } from '../clock';
 import { Company, type CompanyKind } from '../company';
-import { drivenBy, hullOf, largeBoat, smallBoat } from '../kinds/boats';
+import { aloftOf, drivenBy, hullOf, largeBoat, smallBoat } from '../kinds/boats';
 import { mps } from '../kinds/kind';
 import { scatter } from '../scatter';
-import { aboard, type Deck, type Helm, type Point, type Row, sail } from '../steps';
+import { aboard, type Helm, type Point, type Row, sail } from '../steps';
 import { line, placeOf } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
 import { FRESH } from '../weather';
-import type { Why } from '../whys';
+import type { State, Why } from '../whys';
 import { type Berth, berthAt, brinkAt, moors, offBerth } from './berth';
-import { AMIDSHIPS, driversOf, putAboard, seatsOf, strokeOf } from './crew';
+import { goesOver, putAboard, sideTo, strokeOf } from './crew';
+import { Crew, type Post, type Trim } from './duties';
 import { against, paceBefore, reachOf, stopsIn, trafficOf, type Vessel } from './traffic';
 
 /** One boat for so many rows of the map, and never fewer or more than so many. */
@@ -35,8 +38,11 @@ const PADDLES = [6, 17.5] as const;
 const DOWN = { large: [6, 15], small: [5.5, 12.5] } as const;
 /** Between these a boat may be on her way down when the town is opened: later she would not be off the map by night. */
 const BY_DAY = [5.5, 15] as const;
-/** Between these the crew sleeps. */
+/** Between these the crew sleeps. In the hour before the first they lie down one after another, and get up so within the last. */
 const [NIGHT, MORNING] = [20, 5];
+const [TURNS_IN, GETS_UP] = [1, 0.6];
+/** Those who steer her and look out do so within the first so much of that hour. */
+const FIRST = 0.3;
 /** The wind over the river by day, as a share of that which the weather gives: it is weaker in the valley of the south. */
 const OVER_WATER = { north: 0.95, south: 0.65 } as const;
 /** Seconds in which two thirds of a change of the wind are felt by a sail. */
@@ -50,8 +56,11 @@ const LASTS = 2.5;
 /** So many hours before that whoever is on the way looks for a place for the night. */
 const EARLY = 1;
 /** Seconds in which a sail comes down, and goes up: as in art/blender/live/boats.py, for the slowest of them. */
-const LOWERS = 7.9;
-const HOISTS = 16.8;
+const LOWERS = 10.2;
+const HOISTS = 20.2;
+/** It does not move before the hands stand at its rope, each so near to his place, in tiles; but nobody waits longer than that. */
+const AT_IT = 0.03;
+const GATHERS = 5;
 /** Seconds that she lies at a dock at least, and at the bank; and that she is beyond the edge of the map. */
 const AT_THE_DOCK = [200, 400] as const;
 const AT_THE_BANK = 20;
@@ -64,29 +73,33 @@ const DRIFTS = [15, 30] as const;
 /** She looks for a place at the bank within so many tiles of the first that she can reach; the places of others get so much room. */
 const SEEKS = 11;
 const ROOM = { ship: 0.8, landing: 1.5, people: 0.8 };
-/** Beside her so much of the channel must be free that the broadest ship gets past her. */
+/** Beside her so much of the channel must be free that the broadest ship gets past her: her hull, or a yard with so much more. */
 const PASSES = 1;
+const YARDS = 0.4;
 /** So many tiles before a place she steers for it; if it lies across the river she waits for a free moment farther off. */
 const STEERS = 1.5;
 const CROSSES = 2.5;
+/** She gets over it slowly, so many tiles a second on the whole; and so many seconds later she is out of the others' way. */
+const GETS_OVER = 0.12;
+const OUT_OF_IT = 8;
 /** The nearer she is to it the slower she goes: tiles a second for each tile, but no less than that. */
 const SLOWS = 0.3;
 const CREEPS = 0.05;
 /** Tiles more than she needs for a stop within which nothing is sought. */
 const SOONEST = 2.5;
 /** So many tiles before she turns to it her sail comes down. */
-const FURLS = 1.8;
-/** Seconds that it takes her to come off the bank and to gather way. */
-const COMES_OFF = 25;
+const FURLS = 2.6;
+/** Seconds that it takes to push her off the bank; and until her sail is set and she has gathered way. */
+const PUSHES_OFF = 10;
+const COMES_OFF = 34;
+/** Tiles that are left between the bank and the end of her yard when the sail goes up. */
+const CLEARS = 0.1;
 /** She is off the bank when she is so near to the point there, in tiles, and nearly turned as she shall be. */
 const NEAR = { off: 0.2, turn: 0.3, there: 0.3 };
 /** From the east bank she points a little to the west when she sets out, in radians. */
 const SLANT = 0.4;
 /** Whoever is farther from her lane than that is still crossing the river. */
 const ASIDE = 0.45;
-/** Hands on a large boat. */
-const HANDS = 8;
-
 /**
  * Up the river; steering for a place at the bank; brought in there; tied up; brought off again; down the river; and
  * beyond the edge of the map.
@@ -95,9 +108,6 @@ type Phase = 'up' | 'to' | 'in' | 'lies' | 'off' | 'down' | 'away';
 
 /** Her sail stands, comes down, lies on its lower yard, goes up; or there is none, or the mast is laid down with it. */
 type Rig = 'set' | 'lower' | 'moored' | 'hoist' | 'laid';
-
-/** What one of the crew has to do. */
-type Task = 'steers' | 'drives' | 'hauls' | 'looks' | 'rests' | 'sleeps';
 
 /** Where somebody ties up for a night: a row of the west bank (-1) or of the east bank (1). */
 interface Spot {
@@ -120,13 +130,25 @@ class Voyage extends Company {
   private next: 1 | -1 = 1;
   private rig: Rig = 'laid';
   private rigAt = 0;
+  /** What her sail shall be; what the hands have been called to its rope for; and until when she waits for them. */
+  private wants: 'set' | 'moored' = 'set';
+  private calls: 'lower' | 'hoist' | null = null;
+  private callsTill = 0;
+  private crew: Crew | null = null;
+  /** What goes on on board; and a number that goes up whenever that changes, so that nobody need ask more than that. */
+  private trim: Trim = { busy: false, strokes: false, poles: 0, mast: false, sail: false, hauls: false };
+  private told = '';
+  private turn = 0;
   /** The place for which she makes or where she lies, and on which bank and row it is; null: at her dock. */
   private place: Place | null = null;
   private spot: Spot | null = null;
   /** She has been at her dock on this voyage. */
   private called = false;
-  /** Until then she stays where she is. */
+  /** Until then she stays where she is; and she would set out, but the river is not free. */
   private until = 0;
+  private waits = false;
+  /** She is off the bank, and nobody comes in whose way she would be before she is on her side of the river. */
+  private free = false;
   /** The crew drives her down the river, or lets her drift, until then. */
   private rows = true;
   private rowsTill = 0;
@@ -147,20 +169,24 @@ class Voyage extends Company {
   override muster(): void {
     const { town, small } = this;
     this.keep('boat', small ? smallBoat(town.age) : largeBoat(town.age), 1);
-    const { boat } = this;
-    if (!boat) return;
-    this.keep('steersman', 'worker', seatsOf(boat, 'steer', 'helm').length);
-    this.keep('hand', 'worker', Math.min(HANDS, this.benches(boat).length));
-    this.keep('lookout', 'man', seatsOf(boat, 'look').length);
-    this.keep('ropes', 'worker', Math.min(1, seatsOf(boat, 'roof').length));
+    const { crew } = this;
+    if (!crew) return;
+    this.keep('steersman', 'worker', crew.steers.length);
+    this.keep('hand', 'worker', crew.hands.length);
+    this.keep('lookout', 'man', crew.look.length);
+    this.keep('ropes', 'worker', crew.roof.length);
   }
 
   private get boat(): Being | undefined {
     return this.members.find((me) => me.role === 'boat' && !me.gone);
   }
 
-  private benches(boat: Being) {
-    return driversOf(boat, this.paddles ? 'paddle' : hullOf(boat.kind).by);
+  /**
+   * Under way the hours go by slowly, and so they do while a crew brings her in or off: that is done within one of them.
+   * And whoever only waits until others have passed does not wait for half a day.
+   */
+  override haste(): number {
+    return this.waits || this.phase === 'in' || this.phase === 'off' ? WALKING_PACE : 1;
   }
 
   // ---------------------------------------------------------------- how they come
@@ -168,14 +194,22 @@ class Voyage extends Company {
   override arrive(me: Being): void {
     const { boat } = this;
     if (me === boat) this.launch(me);
-    else if (boat) putAboard(me, boat, this.seatOf(me, boat));
+    else if (boat) putAboard(me, boat, this.postOf(me).at);
   }
 
   /** When the town is opened she is somewhere on the river, or lies at the bank or her dock; else she comes to it. */
   private launch(boat: Being): void {
-    const { town, seed, site, clock } = this;
-    const v = trafficOf(town).join(boat);
+    const { town, seed } = this;
     this.paddles = !this.small && drivenBy(boat.kind, town.age, scatter(seed, 88)) === 'paddle';
+    this.crew = new Crew(boat, this.paddles ? 'paddle' : hullOf(boat.kind).by);
+    this.starts(trafficOf(town).join(boat));
+    this.orders(boat);
+  }
+
+  /** Where she is, and what she is about, when she is seen for the first time. */
+  private starts(v: Vessel): void {
+    const { boat } = v;
+    const { town, seed, site, clock } = this;
     const { h } = town.land;
     if (boat.skips === 0) {
       this.goesAway(v, this.goesDownOnly ? -1 : 1);
@@ -197,7 +231,7 @@ class Voyage extends Company {
   /** Lies at her dock, or at the bank to the south of a row. */
   private rests(v: Vessel, row: number): void {
     const { boat } = v;
-    this.changes(boat, 1);
+    this.changes(v, 1);
     if (this.building) {
       this.spot = null;
       this.place = this.placeAt(boat, null);
@@ -212,7 +246,8 @@ class Voyage extends Company {
     }
     trafficOf(this.town).putInBerth(v, this.place.berth);
     this.phase = 'lies';
-    if (this.rig === 'set') this.rig = 'moored';
+    this.wants = 'moored';
+    if (this.rig === 'set') this.rigs(v, 'moored');
     // Whoever is tied up at the bank waits for nothing but the wind.
     const most = this.building ? AT_THE_DOCK[0] : 3 * AT_THE_BANK;
     this.until = this.town.seconds + this.dice.between(AT_THE_BANK, most);
@@ -283,7 +318,7 @@ class Voyage extends Company {
     } else if (phase === 'up') this.looksAhead(boat);
     else if (phase === 'to' || phase === 'in' || phase === 'lies') {
       this.place = this.placeAt(boat, this.spot) ?? this.place;
-      if (phase === 'lies' && this.castsOff(v)) this.phase = 'off';
+      if (phase === 'lies' && this.castsOff(v)) this.pushesOff();
     }
   }
 
@@ -301,9 +336,17 @@ class Voyage extends Company {
   /** From the bank: when the wind is up, and nobody comes along whom she would hinder. */
   private castsOff(v: Vessel): boolean {
     const { town, place } = this;
-    if (!place || town.seconds < this.until || !this.inSeason || !this.goesUp(v.boat, true)) return false;
-    const { y } = place.off;
-    return trafficOf(town).isClear(v, y - 3, y + 2, COMES_OFF);
+    const goes = town.seconds >= this.until && this.inSeason && this.goesUp(v.boat, true);
+    const y = place?.off.y ?? v.boat.y;
+    const clear = goes && trafficOf(town).isClear(v, y - 3, y + 2, PUSHES_OFF, 0, COMES_OFF);
+    this.waits = goes && !clear;
+    return clear && place !== null;
+  }
+
+  private pushesOff(): void {
+    this.phase = 'off';
+    this.waits = false;
+    this.free = false;
   }
 
   /** On her way up: whether her dock is near, or it is time to look for a place at the bank. */
@@ -333,12 +376,14 @@ class Voyage extends Company {
     const { places } = this.town;
     const { length } = boat;
     const first = boat.y + length / 2 + SOONEST + stopsIn(boat.speed);
+    const passes = Math.max(PASSES, trafficOf(this.town).widest + YARDS);
     for (const side of [-1, 1] as const) {
       for (let row = first; row <= first + SEEKS; row += 0.5) {
         if (places.landsBetween(side, row - length - ROOM.people, row + ROOM.people, ROOM.landing)) continue;
         const spot = { side, row };
         const place = this.placeAt(boat, spot);
-        if (!place || !this.isFree(boat, place.berth) || this.leaves(boat, place) < PASSES) continue;
+        if (!place || !this.isFree(boat, place.berth) || this.leaves(boat, place) < passes) continue;
+        if (this.isUnderTrees(boat, place)) continue;
         this.spot = spot;
         this.place = place;
         return;
@@ -354,6 +399,19 @@ class Voyage extends Company {
       if (o.boat === boat || o.boat.gone || o.bound !== 0 || o.away) return true;
       return Math.abs(o.boat.y - y) > (o.boat.length + boat.length) / 2 + ROOM.ship;
     });
+  }
+
+  /** Whether her mast would stand among the branches of a tree there, or her yards when the sail is set again. */
+  private isUnderTrees(boat: Being, { berth, off }: Place): boolean {
+    const traffic = trafficOf(this.town);
+    const { mast } = traffic.join(boat);
+    if (mast === 0) return false;
+    const { x, y, heading } = berth;
+    const [c, s] = [Math.cos(heading), Math.sin(heading)];
+    if (traffic.isUnderTree(x + c * mast, y + s * mast, heading, aloftOf(boat, true))) return true;
+    const up = traffic.fair.at(off.y, traffic.level).down + Math.PI;
+    const [cu, su] = [Math.cos(up), Math.sin(up)];
+    return traffic.isUnderTree(off.x + cu * mast, off.y + su * mast, up, aloftOf(boat, false));
   }
 
   /** Tiles of the channel that are free beside her when she lies at a place. */
@@ -385,7 +443,7 @@ class Voyage extends Company {
 
   /** Under way at a row, in her lane. */
   private sets(v: Vessel, row: number, bound: 1 | -1): void {
-    this.changes(v.boat, bound);
+    this.changes(v, bound);
     trafficOf(this.town).putInLane(v, row, bound);
     v.away = false;
     this.phase = bound > 0 ? 'up' : 'down';
@@ -398,7 +456,7 @@ class Voyage extends Company {
   /** Beyond the edge of the map, from where she comes back another time. */
   private goesAway(v: Vessel, next: 1 | -1): void {
     const { town } = this;
-    this.changes(v.boat, next);
+    this.changes(v, next);
     trafficOf(town).putInLane(v, next > 0 ? -BEYOND : town.land.h + BEYOND, next);
     v.bound = 0;
     v.away = true;
@@ -408,18 +466,42 @@ class Voyage extends Company {
   }
 
   /** Mast and sail for the way up the river, or for the way down. Where nobody sees it. */
-  private changes(boat: Being, bound: 1 | -1): void {
-    const { name } = boat.kind;
-    if (hullOf(boat.kind).sails === 0) return;
-    this.rig = bound > 0 ? 'set' : 'laid';
-    boat.carry(bound > 0 ? `${name}-sail` : `${name}-down`, '');
+  private changes(v: Vessel, bound: 1 | -1): void {
+    const { boat } = v;
+    if (v.mast === 0) return;
+    this.wants = 'set';
+    this.rigs(v, bound > 0 ? 'set' : 'laid');
+    boat.carry(`${boat.kind.name}-${bound > 0 ? 'sail' : 'down'}`, '');
   }
 
-  /** Begins to lower or to hoist her sail, if she has one. */
-  private hauls(rig: 'lower' | 'hoist'): void {
-    if (this.rig === 'laid') return;
+  /** From now on her sail is set, comes down and so on; and so far her yards reach out to each side then. */
+  private rigs(v: Vessel, rig: Rig): void {
     this.rig = rig;
     this.rigAt = this.town.seconds;
+    this.calls = null;
+    v.aloft = rig === 'laid' ? v.boat.breadth / 2 : aloftOf(v.boat, rig === 'moored');
+  }
+
+  /** Works on her sail until it is as it shall be: the hands are called to the rope, and when they are there it moves. */
+  private tends(v: Vessel): void {
+    const { rig, wants, calls } = this;
+    const { seconds } = this.town;
+    if (rig === 'lower' && seconds - this.rigAt > LOWERS) this.rigs(v, 'moored');
+    else if (rig === 'hoist' && seconds - this.rigAt > HOISTS) this.rigs(v, 'set');
+    else if (rig === wants || (rig !== 'set' && rig !== 'moored')) this.calls = null;
+    else if (!calls) {
+      this.calls = rig === 'set' ? 'lower' : 'hoist';
+      this.callsTill = seconds + GATHERS;
+    } else if (seconds > this.callsTill || this.areAtIt()) this.rigs(v, calls);
+  }
+
+  /** Whether all who haul stand at the rope. */
+  private areAtIt(): boolean {
+    return this.members.every((me) => {
+      if (me.role !== 'hand') return true;
+      const { task, at } = this.postOf(me);
+      return task !== 'hauls' || Math.hypot(me.deckX - at.ahead, me.deckY - at.side) < AT_IT;
+    });
   }
 
   private helm(boat: Being, dt: number): Helm {
@@ -427,12 +509,13 @@ class Voyage extends Company {
     const traffic = trafficOf(town);
     const v = traffic.join(boat);
     this.feels(dt);
-    if (this.rig === 'lower' && town.seconds - this.rigAt > LOWERS) this.rig = 'moored';
-    if (this.rig === 'hoist' && town.seconds - this.rigAt > HOISTS) this.rig = 'set';
+    v.readies = this.phase === 'off';
     if (this.phase === 'up') this.up(v, dt);
     else if (this.phase === 'down') this.down(v, dt);
     else if (this.phase === 'to') this.to(v, dt);
     else this.atTheBank(v);
+    this.tends(v);
+    this.orders(boat);
     v.helm.act = this.shown(boat);
     return v.helm;
   }
@@ -444,8 +527,10 @@ class Voyage extends Company {
     const byHand = hullOf(boat.kind).sails === 0;
     v.bound = 1;
     v.needs = byHand ? reachOf(boat) : boat.breadth / 2;
-    let most = Number.POSITIVE_INFINITY;
-    const { place } = this;
+    const { place, rig } = this;
+    this.wants = 'set';
+    // If her place is taken from her when her sail has come down already, poles hold her until it is up again.
+    let most = rig === 'moored' || rig === 'hoist' ? CREEPS : Number.POSITIVE_INFINITY;
     if (place) {
       const left = place.off.y - boat.y;
       if (left < -0.5) {
@@ -455,7 +540,8 @@ class Voyage extends Company {
         this.spot = null;
       } else {
         const over = place.side > 0;
-        const waits = over && !traffic.isClear(v, place.off.y - CROSSES - 0.5, place.off.y + STEERS, 25);
+        const takes = boat.distanceTo(place.off.x, place.off.y) / GETS_OVER + OUT_OF_IT;
+        const waits = over && !traffic.isClear(v, place.off.y - CROSSES - 0.5, place.off.y + STEERS, takes);
         const stop = over ? CROSSES : STEERS;
         if (left < stop + 0.2 && !waits) {
           this.phase = 'to';
@@ -464,7 +550,7 @@ class Voyage extends Company {
         }
         const far = Math.max(0, left - stop);
         most = Math.max(waits ? 0 : CREEPS, Math.min(SLOWS * far, paceBefore(far)));
-        if (far < FURLS && this.rig === 'set') this.hauls('lower');
+        if (far < FURLS) this.wants = 'moored';
       }
     }
     const stream = fair.stream(boat.x, boat.y, level);
@@ -500,7 +586,7 @@ class Voyage extends Company {
     const far = boat.distanceTo(x, y);
     v.bound = 1;
     v.crosses = place.side > 0;
-    if (this.rig === 'set') this.hauls('lower');
+    this.wants = 'moored';
     if (far < NEAR.there || y < boat.y - 0.1) {
       this.phase = 'in';
       this.atTheBank(v);
@@ -532,22 +618,39 @@ class Voyage extends Company {
       trafficOf(town).lies(v, place.berth);
       return;
     }
-    if (this.phase !== 'off') {
-      const { x, y, heading } = place.berth;
-      moors(helm, x, y, heading);
-      if (this.phase === 'in' && lies(boat, helm)) {
+    const traffic = trafficOf(town);
+    const { fair, level } = traffic;
+    const { berth, off } = place;
+    if (this.phase === 'in') {
+      // Her yards come down where there is room for them, and only then she is brought in.
+      if (this.rig === 'set' || this.rig === 'lower') {
+        moors(helm, off.x, off.y, fair.at(off.y, level).down + Math.PI);
+        return;
+      }
+      moors(helm, berth.x, berth.y, berth.heading);
+      if (lies(boat, helm)) {
         this.phase = 'lies';
         this.until = town.seconds + (this.spot ? AT_THE_BANK : this.dice.between(...AT_THE_DOCK));
       }
       return;
     }
-    v.crosses = true;
-    if (this.rig === 'moored') this.hauls('hoist');
-    const { fair, level } = trafficOf(town);
-    const { x, y } = place.off;
+    const { x, y } = off;
     const heading = fair.at(y, level).down + Math.PI + (place.side > 0 ? SLANT : 0);
     moors(helm, x, y, heading);
-    if (this.rig === 'hoist' || boat.distanceTo(x, y) > NEAR.off) return;
+    const isThere = boat.distanceTo(x, y) <= NEAR.off;
+    v.crosses = !isThere;
+    // From the east bank she has to get over to her own side, and makes ready for that only when nobody comes.
+    if (!this.free) {
+      const takes = COMES_OFF - PUSHES_OFF + (2 * Math.abs(v.lane)) / GETS_OVER;
+      this.free = place.side < 0 || traffic.isClear(v, y - 1, y + CROSSES, takes);
+    }
+    // And her yards go up as soon as they have room again.
+    const room = Math.min(
+      aloftOf(boat, false) - boat.breadth / 2 + CLEARS,
+      Math.hypot(x - berth.x, y - berth.y) - NEAR.off,
+    );
+    this.wants = this.free && boat.distanceTo(berth.x, berth.y) >= room ? 'set' : 'moored';
+    if (!this.free || !isThere || (this.rig !== 'set' && this.rig !== 'laid')) return;
     if (Math.abs(turnBetween(boat.heading, heading)) > NEAR.turn) return;
     this.phase = 'up';
     this.called = true;
@@ -575,17 +678,62 @@ class Voyage extends Company {
 
   // ---------------------------------------------------------------- what each of them does
 
-  /** Which way she goes, or that she lies at the bank. */
+  /** Which way she goes, or that she lies at the bank, is brought in or off, or that her sail is on its way up or down. */
   private get why(): Why {
-    const { phase } = this;
+    const { phase, rig, calls } = this;
     if (phase === 'down' || (phase === 'away' && this.next < 0)) return 'downriver';
-    return phase === 'lies' || phase === 'in' || phase === 'off' ? 'moor' : 'upriver';
+    if (phase !== 'up' && phase !== 'away') return 'moor';
+    return calls || rig === 'lower' || rig === 'moored' || rig === 'hoist' ? 'moor' : 'upriver';
   }
 
-  /** The same for the boat herself: at her dock she does not wait for the wind before her sail goes up. */
+  /** The same for the boat herself: at her dock she does not wait for the wind. */
   private get hers(): Why {
-    const calls = this.building && this.phase === 'lies' && !this.spot && this.rig !== 'hoist';
-    return calls ? 'dock' : this.why;
+    return this.building && this.phase === 'lies' && !this.spot ? 'dock' : this.why;
+  }
+
+  /** What else there is to be told of her: what is done with her sail, or how it is with her at the bank. */
+  private get state(): State | 'going' | 'lower' | 'moored' | 'hoist' {
+    const { phase, rig, calls } = this;
+    if (calls || rig === 'lower' || rig === 'hoist') return calls ?? (rig === 'lower' ? 'lower' : 'hoist');
+    if (phase === 'off') return 'off';
+    if (phase !== 'lies') return 'going';
+    if (this.clock.between(NIGHT, MORNING)) return 'night';
+    return this.inSeason ? 'moored' : 'low';
+  }
+
+  /** What goes on on board just now. Whoever has something else to do then learns it at once. */
+  private orders(boat: Being): void {
+    const { phase, rig, calls, place, clock } = this;
+    const bank = place ? sideTo(place.side) : 0;
+    // They push her in from the side of the river, and off from that of the bank; on her last way to it as well.
+    const comes = phase === 'to' || phase === 'in' || (phase === 'up' && rig === 'moored');
+    const poles = comes ? (-bank as -1 | 0 | 1) : phase === 'off' ? bank : 0;
+    const strokes = this.strokes(boat);
+    // Every few minutes of the hour somebody may lie down, or get up.
+    const told = [phase, rig, calls, poles, strokes, Math.floor(clock.hour * 12)].join(' ');
+    if (told === this.told) return;
+    this.told = told;
+    this.turn++;
+    this.trim = {
+      busy: phase !== 'lies' && phase !== 'away',
+      strokes,
+      poles,
+      mast: rig !== 'laid',
+      sail: rig === 'set' || rig === 'lower' || rig === 'hoist' || calls !== null,
+      hauls: rig === 'lower' || rig === 'hoist' || calls !== null,
+    };
+  }
+
+  /** The hands lie down one after another within an hour of the evening, those who answer for the boat first. */
+  private isAsleep(me: Being): boolean {
+    if (this.phase !== 'lies') return false;
+    const own = scatter(me.seed, 94);
+    const late = me.role === 'hand' ? own : own * FIRST;
+    return this.clock.between(NIGHT - TURNS_IN * (1 - late), MORNING + GETS_UP * own);
+  }
+
+  private postOf(me: Being): Post {
+    return (this.crew as Crew).postOf(me, this.trim, this.isAsleep(me));
   }
 
   override *live(me: Being): Row {
@@ -600,61 +748,29 @@ class Voyage extends Company {
     else yield* this.works(me);
   }
 
-  private taskOf(me: Being): Task {
-    const { phase, rig, boat, clock } = this;
-    if (phase === 'lies' && clock.between(NIGHT, MORNING)) return 'sleeps';
-    const still = phase === 'lies' || phase === 'away';
-    if (me.role === 'steersman') return still ? 'rests' : 'steers';
-    if (me.role === 'lookout') return still ? 'rests' : 'looks';
-    if (rig === 'lower' || rig === 'hoist') {
-      // The man on the roof has the ropes; where there is none, two of the hands do it.
-      if (me.role === 'ropes') return 'hauls';
-      if (me.n < 2 && boat && seatsOf(boat, 'roof').length === 0) return 'hauls';
-    }
-    if (me.role === 'hand' && boat && this.strokes(boat)) return 'drives';
-    return 'rests';
-  }
-
-  private seatOf(me: Being, boat: Being): Deck {
-    if (me.role === 'steersman') return seatsOf(boat, 'steer', 'helm')[me.n] ?? AMIDSHIPS;
-    if (me.role === 'lookout') return seatsOf(boat, 'look')[0] ?? AMIDSHIPS;
-    if (me.role === 'ropes') return seatsOf(boat, 'roof')[0] ?? AMIDSHIPS;
-    // Fewer than she has room for sit in the middle, two and two.
-    const benches = this.benches(boat);
-    const free = Math.max(0, benches.length - HANDS);
-    return benches[Math.floor(free / 4) * 2 + me.n] ?? AMIDSHIPS;
-  }
-
   private *works(me: Being): Row {
     const { boat, why } = this;
     if (!boat) return;
-    const task = this.taskOf(me);
-    const until = (): boolean => this.taskOf(me) !== task || this.why !== why;
-    const seat = this.seatOf(me, boat);
-    const steers = seatsOf(boat, 'steer').length > 0;
-    if (task === 'drives') {
-      const stroke = this.benches(boat).find((s) => s === seat)?.role ?? 'row';
-      me.hold(stroke === 'row' ? '' : stroke);
-      yield aboard(boat, seat, stroke, Number.POSITIVE_INFINITY, why, {
-        until,
-        beat: () => strokeOf(boat, stroke),
-      });
-      return;
-    }
-    me.hold(task === 'steers' && steers ? 'oar' : '');
+    const { task, at, act, tool } = this.postOf(me);
+    let { turn } = this;
+    let over = false;
+    const until = (): boolean => {
+      if (over || turn === this.turn) return over;
+      turn = this.turn;
+      const now = this.postOf(me);
+      over = now.task !== task || now.at !== at || this.why !== why;
+      return over;
+    };
+    yield* goesOver(me, boat, at, why, until);
+    if (until()) return;
+    me.hold(tool);
     if (task === 'rests') {
-      const act = me.dice.pick(['sit', 'sit', 'sit', 'squat', 'eat']);
-      yield aboard(boat, seat, act, me.dice.between(20, 60), why, { until });
-      return;
+      const rests = me.dice.pick(['sit', 'sit', 'sit', 'squat', 'eat']);
+      yield aboard(boat, at, rests, me.dice.between(20, 60), why, { until });
+    } else {
+      const beat = task === 'drives' ? { beat: () => strokeOf(boat, act) } : {};
+      yield aboard(boat, at, act, Number.POSITIVE_INFINITY, why, { until, ...beat });
     }
-    // Every other man finds room to lie down.
-    const act = {
-      steers: steers ? 'steer' : 'squat',
-      looks: 'stand',
-      hauls: 'haul',
-      sleeps: me.role === 'hand' && me.n % 4 < 2 ? 'sleep' : 'squat',
-    }[task];
-    yield aboard(boat, seat, act, Number.POSITIVE_INFINITY, why, { until });
   }
 
   // ---------------------------------------------------------------- the end, and the card
@@ -663,7 +779,7 @@ class Voyage extends Company {
   override *depart(me: Being): Row {
     const { boat } = this;
     if (me === boat) {
-      if (this.phase === 'lies' || this.phase === 'in' || this.phase === 'to') this.phase = 'off';
+      if (this.phase === 'lies' || this.phase === 'in' || this.phase === 'to') this.pushesOff();
       yield sail(
         (b, dt) => this.helm(b, dt),
         Number.POSITIVE_INFINITY,
@@ -676,9 +792,26 @@ class Voyage extends Company {
   override card(me: Being): Partial<BeingCard> {
     const { building } = this;
     const place = building && placeOf(building);
-    if (me.role === 'boat') return { lines: place && this.hers !== 'dock' ? [line('calls', place)] : [] };
+    if (me.role === 'boat') {
+      const { hers, state } = this;
+      return { why: hers, act: state, lines: place && hers !== 'dock' ? [line('calls', place)] : [] };
+    }
     const title = me.role === 'steersman' || me.role === 'lookout' ? me.role : 'boatman';
-    return { title: { key: `life.title.${title}` }, lines: place ? [line('crew', place)] : [] };
+    return {
+      title: { key: `life.title.${title}` },
+      lines: place ? [line('crew', place)] : [],
+      ...this.idles(me),
+    };
+  }
+
+  /** Whoever sits up by night keeps watch; and it is no wind that lets a crew with paddles rest on its way up the river. */
+  private idles(me: Being): Partial<BeingCard> {
+    const { boat, trim, phase } = this;
+    const { task, act } = this.postOf(me);
+    if (task === 'sleeps' && act !== 'sleep') return { act: 'watch' };
+    if (task !== 'rests' || phase !== 'up' || trim.mast || !boat) return {};
+    const rest: State = 'rest';
+    return { act: rest };
   }
 }
 

@@ -3,8 +3,9 @@
 // The ferries. A small boat with three men goes to and fro between two landings (src/render/land/landings.ts) from the
 // early morning to the evening, and takes across whoever has come down to her: docs/research/visual/town-boats.md,
 // ferry. She lies with her bow on the bank, where one of the men holds her; people step over the stem one after
-// another, those first who get out. Then poles bring her off, she goes over with her bow in the stream, and poles
-// bring her in. While the river stands over one of the landings she rests, and by night her crew sleeps on board.
+// another, those first who get out. Then he who steers pushes her off with a long pole, she goes over with her bow in
+// the stream, and with the pole he brings her in. While the river stands over one of the landings she rests, and by
+// night her crew sleeps on board.
 // Most of the people live on that bank on which there are homes, and gather on the other what they can carry back;
 // some live far off on the other. Who wants to go over, how often and what for, and how long she waits for others,
 // are guesses.
@@ -32,8 +33,21 @@ import {
 import { line, placeOf } from '../telling';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
+import type { State } from '../whys';
 import { type Berth, berthAt, moors, offBerth } from './berth';
-import { AMIDSHIPS, driversOf, onTheBank, putAboard, seatsOf, stemOf, strokeOf } from './crew';
+import {
+  AMIDSHIPS,
+  driversOf,
+  goesOver,
+  oarFor,
+  onTheBank,
+  poleAt,
+  putAboard,
+  seatsOf,
+  sideTo,
+  stemOf,
+  strokeOf,
+} from './crew';
 import { against, reachOf, trafficOf, type Vessel } from './traffic';
 
 /**
@@ -109,7 +123,7 @@ interface Bank {
 type Phase = 'comes' | 'lies' | 'off' | 'over' | 'in' | 'leaves';
 
 /** What one of the crew has to do. */
-type Task = 'steers' | 'drives' | 'sits' | 'holds' | 'sleeps';
+type Task = 'steers' | 'poles' | 'drives' | 'sits' | 'holds' | 'sleeps';
 
 class Ferry extends Company {
   private phase: Phase = 'lies';
@@ -441,24 +455,34 @@ class Ferry extends Company {
   }
 
   private taskOf(me: Being): Task {
+    const { phase } = this;
     if (this.asleep) return 'sleeps';
-    if (me.role === 'steersman') return 'steers';
-    if (this.phase === 'over' || this.phase === 'comes' || this.phase === 'leaves') return 'drives';
-    return this.held && this.phase === 'lies' && me === this.bowman ? 'holds' : 'sits';
+    const pushed = phase === 'off' || phase === 'in';
+    if (me.role === 'steersman') return pushed ? 'poles' : phase === 'lies' ? 'sits' : 'steers';
+    if (!pushed && phase !== 'lies') return 'drives';
+    return this.held && phase === 'lies' && me === this.bowman ? 'holds' : 'sits';
   }
 
-  /** Where one of the crew has his place while she is under way. */
+  /** Where one of the crew has his place while she is under way; the same place is always the same object. */
   private seatOf(me: Being, boat: Being): Deck {
     const seats = me.role === 'steersman' ? seatsOf(boat, 'steer') : driversOf(boat);
-    return seats[Math.min(me.n, seats.length - 1)] ?? AMIDSHIPS;
+    const own = seats[Math.min(me.n, seats.length - 1)] ?? AMIDSHIPS;
+    if (this.taskOf(me) !== 'poles') return own;
+    // Off from the side of the bank that she leaves; in to the other from that of the river.
+    const leaves = this.phase === 'off';
+    const { x, y } = this.banks[leaves ? across(this.at) : this.at]?.berth ?? boat;
+    const { fair, level } = trafficOf(this.town);
+    const atWest = fair.beside(x, y, level) < 0;
+    return poleAt(boat, sideTo(atWest === leaves ? -1 : 1), true) ?? own;
   }
 
   private *works(me: Being): Row {
     const { boat } = this;
     if (!boat) return;
     const task = this.taskOf(me);
-    const until = (): boolean => this.taskOf(me) !== task;
     const at = this.seatOf(me, boat);
+    const until = (): boolean =>
+      this.taskOf(me) !== task || (task === 'poles' && this.seatOf(me, boat) !== at);
     if (task === 'holds') {
       const beside = (): Deck => {
         const bank = this.banks[this.at];
@@ -470,7 +494,7 @@ class Ferry extends Company {
         const { ahead, side } = beside();
         return Math.hypot(ahead - place.ahead, side - place.side) > MOVED;
       };
-      yield aboard(boat, place, 'stand', Number.POSITIVE_INFINITY, 'ferry', {
+      yield aboard(boat, place, 'hands-still', Number.POSITIVE_INFINITY, 'ferry', {
         until: () => until() || moved(),
       });
       return;
@@ -484,9 +508,11 @@ class Ferry extends Company {
       yield aboard(boat, bed, 'sleep', Number.POSITIVE_INFINITY, 'ferry', { until });
       return;
     }
+    yield* goesOver(me, boat, at, 'ferry', until);
+    if (until()) return;
     const stroke = driversOf(boat)[me.n]?.role ?? 'row';
-    const act = task === 'steers' ? 'steer' : task === 'drives' ? stroke : 'sit';
-    me.hold(act === 'steer' ? 'oar' : act === 'row' || act === 'sit' ? '' : act);
+    const act = { steers: 'steer', poles: 'pole', drives: stroke, sits: 'sit' }[task];
+    me.hold(act === 'pole' || act.startsWith('paddle') ? act : oarFor(act));
     const beat = task === 'drives' ? { beat: () => strokeOf(boat, stroke) } : {};
     yield aboard(boat, at, act, Number.POSITIVE_INFINITY, 'ferry', { until, ...beat });
   }
@@ -729,7 +755,7 @@ class Ferry extends Company {
 
   override card(me: Being): Partial<BeingCard> {
     const { building } = this;
-    if (me.role === 'boat') return { title: { key: 'life.title.ferry' } };
+    if (me.role === 'boat') return { title: { key: 'life.title.ferry' }, ...this.rests() };
     if (!isCrew(me)) {
       const home = this.homeOn(me, this.livesOn(me));
       return { lines: home ? [line('home', placeOf(home))] : [] };
@@ -737,7 +763,14 @@ class Ferry extends Company {
     return {
       title: { key: 'life.title.ferryman' },
       lines: building ? [line('work', placeOf(building))] : [],
+      ...(this.taskOf(me) === 'sits' ? this.rests() : {}),
     };
+  }
+
+  /** Whether she waits for nobody just now: by night, and while the river stands over a landing. */
+  private rests(): { readonly act?: State } {
+    if (this.phase !== 'lies') return {};
+    return this.asleep ? { act: 'night' } : this.dry ? {} : { act: 'flood' };
   }
 }
 

@@ -46,7 +46,11 @@ export interface BodyRef {
 
 /** A place on a deck, in tiles seen from the middle of a boat at its water line, at size 1. */
 export interface Seat {
-  /** What its man does there: `row`, `paddle`, `paddle-left`, `steer`, `helm`, `look`, `roof`; or `deck` and `cargo`. */
+  /**
+   * What its man does there: `row`, `paddle`, `paddle-left`, `steer`, `steer-left`, `helm`, `helms`, `look`, `pole`,
+   * `haul`, `fish`, `roof`; where one sits (`deck`) or lies (`lie`, `cabin`) and where a load has its place (`cargo`); and
+   * the `corner` and `door` of the deck house, past which the ways over the deck go.
+   */
   readonly role: string;
   /** Before the middle, to the right of it, and how high the deck is there. */
   readonly ahead: number;

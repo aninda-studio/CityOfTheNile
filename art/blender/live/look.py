@@ -221,12 +221,15 @@ def sheet(name, colours, pied=0.0, acts=None, ppt=160, moments=6, headings=(35, 
     return path, min(low)
 
 
-# Who sits in which place of a boat, and what he does there while the oars go (`row`) and while they rest.
+# Who has which place on a boat, what he does there, and what he holds. Rowers and paddlers squat while the boat has no act of theirs.
 CREW = {
-    'row': ('worker', 'row', 'squat', None), 'paddle': ('early-man', 'paddle', 'squat', 'paddle'), 'paddle-left': ('early-man', 'paddle-left', 'squat', 'paddle-left'),
-    'steer': ('worker', 'steer', 'steer', 'oar'), 'helm': ('worker', 'squat', 'squat', None), 'look': ('worker', 'stand', 'stand', None), 'pole': ('worker', 'pole', 'pole', 'pole'),
-    'roof': ('worker', 'stand', 'pull', None), 'deck': ('man', 'squat', 'squat', None), 'fish': ('early-man', 'spear', 'spear', 'fishspear'),
+    'row': ('worker', 'row', None), 'paddle': ('early-man', 'paddle', 'paddle'), 'paddle-left': ('early-man', 'paddle-left', 'paddle-left'),
+    'steer': ('worker', 'steer', 'oar'), 'steer-left': ('worker', 'steer-left', 'oar-left'), 'helm': ('worker', 'helm', None), 'helms': ('worker', 'helms', None),
+    'look': ('man', 'sound', 'pole'), 'pole': ('worker', 'pole', 'pole'), 'haul': ('worker', 'haul', None), 'roof': ('worker', 'braces', None),
+    'lie': ('worker', 'sleep', None), 'cabin': ('worker', 'sleep', None), 'deck': ('man', 'squat', None), 'fish': ('early-man', 'spear', 'fishspear'),
 }
+STROKES = ('row', 'paddle', 'paddle-left')
+BY_REQUEST = ('pole', 'haul', 'lie', 'cabin')                       # places that the same men take at other times
 
 
 def aboard(name, act, colours, carried=(), roles=None, ppt=150, headings=(0, 90, 180, 270), times=(0.0,), out=None, level='near', wide=None):
@@ -248,14 +251,14 @@ def aboard(name, act, colours, carried=(), roles=None, ppt=150, headings=(0, 90,
                 put(c, body[level] or body['near'], pose.blend(a['moves'].astype(float), t, a['once']), colours, at, h)
             a = math.radians(h)
             for n, (role, x, y, z, turn) in enumerate(m['seats']):
-                if role not in CREW or roles is not None and role not in roles:
+                if role not in CREW or (role in BY_REQUEST if roles is None else role not in roles):
                     continue
-                who, busy, idle, tool = CREW[role]
+                who, busy, tool = CREW[role]
                 man = folk['models'][who]
-                deed = busy if act == 'row' or role in ('steer', 'pole', 'fish') else idle
+                deed = 'squat' if role in STROKES and act not in STROKES else busy
                 key = f'{man["rig"]}:{deed}'
                 d = folk['acts'].get(key) or folk['acts'][f'{man["rig"]}:stand']
-                own = t if deed in ('row', 'paddle', 'paddle-left') else (t + 0.37 * n) % 1
+                own = t if deed in STROKES else (t + 0.37 * n) % 1
                 spot = at[0] + x * math.cos(a) - y * math.sin(a), at[1] + x * math.sin(a) + y * math.cos(a)
                 p = pose.blend(d['moves'].astype(float), own, 0)
                 dress = [['#7a4a30', '#1f1712', '#d9d0bc', '#c9bca0'], ['#6d4029', '#1f1712', '#cfc4ab', '#b9a988'], ['#83523a', '#241a14', '#e0d7c4', '#c9bca0']][n % 3]

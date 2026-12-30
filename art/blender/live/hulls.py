@@ -13,6 +13,7 @@ from .shore import fists
 
 M = 1 / 4.6                                                         # a metre in tiles
 MAN = 1.65 * M                                                      # a grown man, for whatever hands must reach
+PLANK = 0.058                                                       # a plank of the deck, some 27 centimetres broad
 
 
 def strip(b, bones, rows, part, out, both=False, far=True, wind=0.0):
@@ -150,29 +151,62 @@ class Hull:
         strip(b, 'root', rail, part, (0, 0.3, 1), both=True)
         strip(b, 'root', inside, part if inner is None else inner, (0, -1, 0.1), both=True, far=False)
 
-    def boards(self, b, parts, bars=None, bays=16, wide=0.024, bar=0.022, keelson=False, ends=(0.03, 0.97)):
-        """The deck: boards of `parts` in turn, laid across; `bars`: the colour of the beams that show between them."""
+    def boards(self, b, parts, bars=None, bays=16, wide=0.024, bar=0.022, keelson=False, ends=(0.03, 0.97), tones=()):
+        """The deck: loose planks laid across, no two of the same breadth and some of two lengths. `parts` and `tones`: the shades of their wood;
+        `bars`: the colour of the beams that show between them, one for each bay. The plain body has one piece for a bay."""
         inner = lambda s: max(0.0, self.wide(s) - wide - 0.003)
+        piece = lambda part, s0, s1, y0=-1, y1=1, up=0.0: (part, [(self.x(q), y * inner(q), self.deck(q) + up) for q, y in ((s0, y0), (s0, y1), (s1, y1), (s1, y0))], (0, 0, 1))
         cut = np.linspace(ends[0], ends[1], bays + 1)
-        faces = []
+        t = bar / self.length / 2 if bars else 0.0
+        if bars:
+            cells(b, 'root', [piece(bars, s - t, s + t, up=0.002) for s in cut[:-1]])
+        cells(b, 'root', [piece(parts[k % len(parts)], cut[k] + t, cut[k + 1] - t) for k in range(bays)], far='only')
+        rng, woods, last, planks = np.random.default_rng(round(self.length * 100)), [*parts, *tones], -1, []
+        self.laid = []                                              # from where to where each plank goes, for the places that are worn
         for k in range(bays):
-            s0, s1 = cut[k], cut[k + 1]
-            if bars:
-                t = bar / self.length
-                faces.append((bars, [(self.x(q), y * inner(q), self.deck(q) + 0.002) for q, y in ((s0 - t / 2, -1), (s0 - t / 2, 1), (s0 + t / 2, 1), (s0 + t / 2, -1))], (0, 0, 1)))
-                s0, s1 = s0 + t / 2, s1 - t / 2
-            faces.append((parts[k % len(parts)], [(self.x(q), y * inner(q), self.deck(q)) for q, y in ((s0, -1), (s0, 1), (s1, 1), (s1, -1))], (0, 0, 1)))
-        cells(b, 'root', faces)
+            n = max(1, round((cut[k + 1] - cut[k]) * self.length / PLANK))
+            at = np.cumsum([0.0, *rng.uniform(0.6, 1.4, n)])
+            at = cut[k] + t + (cut[k + 1] - cut[k] - 2 * t) * at / at[-1]
+            for s0, s1 in zip(at, at[1:]):
+                self.laid.append((s0, s1))
+                joint = rng.uniform(-0.6, 0.6)
+                for y0, y1 in ((-1, joint), (joint, 1)) if rng.random() < 0.3 else ((-1, 1),):
+                    last = int(rng.choice([w for w in range(len(woods)) if w != last or len(woods) == 1]))
+                    planks.append(piece(woods[last], s0, s1, y0, y1))
+        cells(b, 'root', planks, far=False)
         if keelson:
             line = [[(self.x(s), y * min(bar * 0.6, inner(s)), self.deck(s) + 0.003) for y in (-1, 1)] for s in np.linspace(ends[0], ends[1], 9)]
             strip(b, 'root', line, bars, (0, 0, 1), far=False)
 
-    def ends(self, b, part, edge, at=(0.08, 0.92), wide=0.024):
-        """The little decks that close the hull at both ends, level with the rail, and the rail that runs across an end cut square."""
+    def patch(self, b, x, y, rx, ry, *colours, up=0.0025):
+        """A place on the deck that feet have worn pale, or that is dark with water. It keeps to the planks: each has taken it a little differently."""
+        rng, faces = np.random.default_rng(round(1000 * (x + 3) + 100 * (y + 3))), []
+        for k, (s0, s1) in enumerate(self.laid):
+            x0, x1 = self.x(s0) + 0.002, self.x(s1) - 0.002
+            if min(x1, x + rx) - max(x0, x - rx) < 0.4 * (x1 - x0):
+                continue
+            u = ((x0 + x1) / 2 - x) / (rx + 0.02)
+            w = ry * math.sqrt(max(0.0, 1 - u * u))
+            left, right = (y + q * w * rng.uniform(0.75, 1.15) for q in (-1, 1))
+            slant = rng.uniform(-0.012, 0.012, 2)
+            faces.append((colours[k % len(colours)], [(px, py, self.deck(self.s(px)) + up) for px, py in
+                          ((x0, left), (x0, right), (x1, right + slant[1]), (x1, left + slant[0]))], (0, 0, 1)))
+        cells(b, 'root', faces, far=False)
+
+    def ends(self, b, part, edge, at=(0.08, 0.92), wide=0.024, tones=()):
+        """The little decks that close the hull at both ends, level with the rail, and the rail that runs across an end cut square.
+        With `tones` they are laid of planks, as the deck is."""
         inner = lambda s: max(0.0, self.wide(s) - wide * 0.5)
+        rng = np.random.default_rng(round(self.length * 1000))
         for s0, s1, q in ((0.0, at[0], -1), (at[1], 1.0, 1)):
             rows = [[(self.x(s), y * inner(s), self.rail(s) - 0.003) for y in (-1, 0, 1)] for s in np.linspace(s0, s1, 3)]
-            strip(b, 'root', rows, part, (0, 0, 1))
+            strip(b, 'root', rows, part, (0, 0, 1), far='only' if tones else True)
+            if tones:
+                n = max(2, round((s1 - s0) * self.length / PLANK))
+                cut = np.cumsum([0.0, *rng.uniform(0.7, 1.3, n)])
+                cut = s0 + (s1 - s0) * cut / cut[-1]
+                cells(b, 'root', [(tones[(k + (q > 0)) % len(tones)], [(self.x(s), y * inner(s), self.rail(s) - 0.003) for s, y in ((a, -1), (a, 1), (c, 1), (c, -1))], (0, 0, 1))
+                                  for k, (a, c) in enumerate(zip(cut, cut[1:]))], far=False)
             s = s0 if q > 0 else s1                                 # the step down to the deck
             x, w = self.x(s), inner(s)
             cells(b, 'root', [(part, [(x, -w, self.deck(s)), (x, w, self.deck(s)), (x, w, self.rail(s) - 0.003), (x, -w, self.rail(s) - 0.003)], (-q, 0, 0))], far=False)
@@ -278,7 +312,8 @@ class Oar:
         at = lambda out: tuple(self.pin + np.array([0.0, self.side * c, -s]) * out)
         r = 0.0068
         b.tube(self.name, [at(-self.arm / c - 0.030), at(self.reach * 0.78)], r, part=shaft, sides=4, tip=False, closed=True)
-        b.tube(self.name, [at(self.reach * q) for q in (0.74, 0.84, 1.02, 1.12)], [r, broad, broad * 0.9, r * 0.7], part=blade, sides=4, tip=False, closed=True, flat=((0, self.side * s, c), 0.24))
+        # the leaf stands on edge, so that its broad side meets the water when he pulls
+        b.tube(self.name, [at(self.reach * q) for q in (0.74, 0.84, 1.02, 1.12)], [r, broad, broad * 0.9, r * 0.7], part=blade, sides=4, tip=False, closed=True, flat=((1, 0, 0), 0.24))
 
 
 def stroke(p, oars, t):
@@ -296,7 +331,27 @@ def shipped(p, oars, back=78.0, up=0.10):
 
 # ---------------------------------------------------------------- mast and sail
 
-def sail(b, bone, x, top, foot, wide_top, wide_foot, belly, part, seam=None, rows=7, cols=8, wind=0.35, curl=0.0):
+def bulge(t):
+    """How full a sail is between its yards, from the upper one (0) to the lower one (1): it is laced to both."""
+    return max(0.0, math.sin(math.pi * t ** 1.1)) ** 0.7
+
+
+def cloths(b, bones, grid, parts, wind=0.35, patch=None):
+    """A sail of narrow cloths sewn side by side, each a little lighter or darker than the next, as linen is. `patch`: (row, cloth, colour) of a place that
+    has been mended."""
+    rows, cols = grid.shape[:2]
+    blows = [wind * bulge(i / (rows - 1)) for i in range(rows)]
+    for j in range(cols - 1):
+        b.sheet(bones, grid[:, j:j + 2], parts[(j * 5 + j * j) % len(parts)], wind=blows)
+    if patch:
+        i, j, colour = patch
+        q = lambda di, dj: grid[i, j] * (1 - di) * (1 - dj) + grid[i + 1, j] * di * (1 - dj) + grid[i, j + 1] * (1 - di) * dj + grid[i + 1, j + 1] * di * dj
+        name = lambda k: bones if isinstance(bones, str) else bones[k]
+        for out in (0.0022, -0.0022):
+            b.sheet([name(i), name(i + 1)], [[q(di, dj) + (out, 0, 0) for dj in (0.12, 0.88)] for di in (0.15, 0.80)], colour, wind=[blows[i], blows[i + 1]], far=False)
+
+
+def sail(b, bone, x, top, foot, wide_top, wide_foot, belly, parts, rows=7, cols=8, wind=0.35, curl=0.0, patch=None):
     """A square sail before the mast, filled from behind. `bone`: one name, or one for each row from the top down.
     `curl`: how far the ends of the yards bend up."""
     grid = []
@@ -308,16 +363,10 @@ def sail(b, bone, x, top, foot, wide_top, wide_foot, belly, part, seam=None, row
         row = []
         for j in range(cols):
             q = 2 * j / (cols - 1) - 1
-            full = (1 - abs(q) ** 2.3) * (0.30 + 0.70 * math.sin(math.pi * min(1.0, 0.12 + t * 0.92)))
+            full = (1 - abs(q) ** 2.3) * bulge(t)
             row.append((x + belly * full, half * q, z0 + curl * q * q * (1 if t < 0.5 else 0.8) + 0.012 * math.sin(math.pi * t) * (1 - q * q)))
         grid.append(row)
-    grid = np.array(grid)
-    if not seam:
-        b.sheet(bone, grid, part, wind=[wind * math.sin(math.pi * min(1.0, 0.1 + i / (rows - 1))) for i in range(rows)])
-        return grid
-    for j in range(cols - 1):                                       # cloth after cloth, sewn side by side
-        b.sheet(bone, grid[:, j:j + 2], part if j % 2 else seam, wind=[wind * math.sin(math.pi * min(1.0, 0.1 + i / (rows - 1))) for i in range(rows)])
-    return grid
+    cloths(b, bone, np.array(grid), parts, wind, patch)
 
 
 def rolled(b, bone, a, c, r, cloth, tie, ties=6):

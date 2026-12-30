@@ -18,17 +18,20 @@ export interface Hull {
    * ship makes 0.42 of it, one with a small sail or a full load 0.3.
    */
   readonly sails: number;
+  /** Tiles from her middle line to the ends of her yards, and from her middle to her mast; 0 without a mast. */
+  readonly yard: number;
+  readonly mast: number;
 }
 
 type Shape = Told & Hull & { readonly length: number; readonly breadth: number };
 /** What the middling boat of a size does not need to be told. */
-type Usual = 'pace' | 'ease' | 'brake' | 'turn' | 'glides' | 'sails';
+type Usual = 'pace' | 'ease' | 'brake' | 'turn' | 'glides' | 'sails' | 'yard' | 'mast';
 type Mine = Omit<Shape, Usual> & Partial<Pick<Shape, Usual>>;
 
 const HULLS = new Map<string, Hull>();
 
-function boat({ by, glides, reach, sails, ...told }: Shape): Kind {
-  HULLS.set(told.name, { by, glides, reach, sails });
+function boat({ by, glides, reach, sails, yard, mast, ...told }: Shape): Kind {
+  HULLS.set(told.name, { by, glides, reach, sails, yard, mast });
   return beast({
     set: 'boats',
     walker: 'boat',
@@ -51,6 +54,8 @@ const small = (told: Mine): Kind =>
     turn: 0.3,
     glides: 8,
     sails: 0,
+    yard: 0,
+    mast: 0,
     // A quiet boat may come nearer than somebody on foot.
     scares: 0.7,
     ...told,
@@ -65,6 +70,8 @@ const large = (told: Mine): Kind =>
     turn: 0.12,
     glides: 26,
     sails: 0,
+    yard: 0,
+    mast: 0,
     scares: 1,
     ...told,
   });
@@ -79,6 +86,8 @@ export const BOATS: readonly Kind[] = [
     reach: 0.2,
     glides: 2,
     sails: 0,
+    yard: 0,
+    mast: 0,
     pace: mps(0.8),
     ease: 3,
     brake: mps(0.2),
@@ -101,17 +110,62 @@ export const BOATS: readonly Kind[] = [
   small({ name: 'boat', length: 1.66, breadth: 0.54, by: 'row', reach: 0.64 }),
   small({ name: 'boat-m7', length: 1.74, breadth: 0.5, by: 'row', reach: 0.61 }),
   small({ name: 'boat-m8', length: 1.84, breadth: 0.48, by: 'row', reach: 0.6 }),
-  large({ name: 'ship-m3', length: 2.54, breadth: 0.6, by: 'paddle', reach: 0.45, sails: 0.3 }),
-  large({ name: 'ship', length: 2.66, breadth: 0.78, by: 'row', reach: 0.8, sails: 0.42 }),
-  large({ name: 'ship-m7', length: 2.5, breadth: 0.62, by: 'row', reach: 0.72, sails: 0.42 }),
-  large({ name: 'ship-m8', length: 2.76, breadth: 0.7, by: 'row', reach: 0.75, sails: 0.42 }),
+  large({
+    name: 'ship-m3',
+    length: 2.54,
+    breadth: 0.6,
+    by: 'paddle',
+    reach: 0.45,
+    sails: 0.3,
+    yard: 0.44,
+    mast: 0.8,
+  }),
+  large({
+    name: 'ship',
+    length: 2.66,
+    breadth: 0.78,
+    by: 'row',
+    reach: 0.8,
+    sails: 0.42,
+    yard: 0.5,
+    mast: 0.34,
+  }),
+  large({
+    name: 'ship-m7',
+    length: 2.5,
+    breadth: 0.62,
+    by: 'row',
+    reach: 0.72,
+    sails: 0.42,
+    yard: 0.66,
+    mast: 0.24,
+  }),
+  large({
+    name: 'ship-m8',
+    length: 2.76,
+    breadth: 0.7,
+    by: 'row',
+    reach: 0.75,
+    sails: 0.42,
+    yard: 1.06,
+    mast: 0.2,
+  }),
 ];
 
 /** What a boat has that nobody else has. */
-export function hullOf({ name }: Kind): Hull {
+export function hullOf({ name }: Pick<Kind, 'name'>): Hull {
   const hull = HULLS.get(name);
   if (!hull) throw new Error(`"${name}" is no boat.`);
   return hull;
+}
+
+/** Yards that reach farther out than that, in tiles, are turned along the hull when the sail is down (art/blender/live/boats.py). */
+const TURNED = 0.6;
+
+/** Tiles from her middle line to the farthest that her hull and her yards reach: while the sail stands or moves, and when it is down. */
+export function aloftOf({ kind }: { readonly kind: Kind }, down: boolean): number {
+  const { yard } = hullOf(kind);
+  return Math.max(kind.breadth / 2, down && yard > TURNED ? 0 : yard);
 }
 
 /** The boat of the ferries, of small errands and of a few men, in each of the eight ages. */
