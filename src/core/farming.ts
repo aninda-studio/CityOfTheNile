@@ -49,7 +49,6 @@ export const NEW_HARVEST_DAY = K.fallEnd;
 // Tile codes read in the loops over the whole map, kept at hand so that those loops stay tight.
 const { Empty, Sown, Growing, Ripe, Stubble } = CropStage;
 const NO_CROP = Crop.None;
-const FLAX = Crop.Flax;
 
 export interface FieldCounts {
   /** Every tile marked as a field. */
@@ -84,12 +83,8 @@ export function isSowable(map: MapState, tile: number, doy: number): boolean {
 /** How the fields stand today. */
 export function fieldCounts(s: GameState): FieldCounts {
   // The arrays are taken out of the map once: this loop runs over every tile, every day.
-  const { crop, cropStage, water, wet } = s.map;
+  const { crop, cropStage } = s.map;
   const doy = dayOfYear(s.day);
-  const sowing = doy <= SOW_LAST_DAY;
-  const grain = sowing && doy >= K.grainFrom;
-  const flax = sowing && doy >= K.flaxFrom;
-  const damp = K.sowMoisture;
   const counts: FieldCounts = { fields: 0, sowable: 0, growing: 0, ripe: 0 };
   for (let i = 0; i < crop.length; i++) {
     if (crop[i] === NO_CROP) continue;
@@ -97,9 +92,7 @@ export function fieldCounts(s: GameState): FieldCounts {
     const stage = cropStage[i];
     if (stage === Ripe) counts.ripe += 1;
     else if (stage === Sown || stage === Growing) counts.growing += 1;
-    // The same test as `isSowable`, for a tile already known to be a field.
-    else if (stage === Empty && (crop[i] === FLAX ? flax : grain) && water[i] === 0 && wet[i] >= damp)
-      counts.sowable += 1;
+    else if (stage === Empty && isSowable(s.map, i, doy)) counts.sowable += 1;
   }
   return counts;
 }
@@ -127,7 +120,7 @@ export function yieldIfSown(map: MapState, tile: number): number {
 
 // ---------------------------------------------------------------- growth
 
-/** Days from sowing until a crop is ripe. Flax goes first: it is pulled in the month before the grain is cut. */
+/** Days from sowing until a crop is ripe. Flax needs a month less, and goes into the ground a month later. */
 export const daysToRipe = (crop: number): number => (crop === Crop.Flax ? K.flaxDays : K.growDays);
 
 function clearCrop(map: MapState, tile: number, stage: number): void {

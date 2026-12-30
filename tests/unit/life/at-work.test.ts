@@ -67,6 +67,43 @@ describe('who works where', () => {
   });
 });
 
+describe('in the fields at sowing time', () => {
+  /** Wet, bare earth on every field, with hands enough: how many hoe and sow within a minute on this day of the year. */
+  const atIt = (doy: number, crop: number): number => {
+    const w = inTown('m5', [HOUSEHOLDS], {
+      hour: 8,
+      day: doy,
+      before: ({ state }) => {
+        const { map } = state;
+        for (let i = 0; i < map.crop.length; i++) {
+          if (map.crop[i] === Crop.None) continue;
+          map.crop[i] = crop;
+          map.cropStage[i] = CropStage.Empty;
+          map.wet[i] = 100;
+          map.water[i] = 0;
+        }
+        map.cropRev++;
+        state.labour.farmHands = 90;
+      },
+    });
+    const seen = new Set<number>();
+    w.pass(60, () => {
+      for (const me of w.town.beings)
+        if (!me.hidden && me.step && ['hoe', 'sow'].includes(me.step.why)) seen.add(me.who);
+    });
+    return seen.size;
+  };
+
+  it('hoes and sows from the first day of the season to its last, and on no other', () => {
+    expect(atIt(89, Crop.Grain)).toBe(0);
+    expect(atIt(90, Crop.Grain)).toBeGreaterThan(10);
+    expect(atIt(119, Crop.Flax)).toBe(0);
+    expect(atIt(120, Crop.Flax)).toBeGreaterThan(10);
+    expect(atIt(180, Crop.Grain)).toBeGreaterThan(10);
+    expect(atIt(181, Crop.Grain)).toBe(0);
+  });
+});
+
 describe('in the fields at harvest', () => {
   /** A third of the fields is ripe grain, a third ripe flax, and a third was cut lately, or long ago in every second row. */
   const harvest = ({ state }: TestTown): void => {

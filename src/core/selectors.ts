@@ -723,7 +723,7 @@ function labourNote(s: GameState): Line {
   const fields = fieldCounts(s);
   if (fields.ripe > 0) return say('line.labourHarvest', { n: fields.ripe });
   if (fields.sowable > 0) return say('line.labourSowing', { n: fields.sowable });
-  if (seasonOf(s.day) === 0 && fields.fields > 0) return say('line.labourAkhet');
+  if (seasonOf(s.day) === 0 && fields.fields > 0 && fields.growing === 0) return say('line.labourAkhet');
   return say('line.labourCalm', { n: Math.floor(lab.free + EPS) });
 }
 

@@ -252,8 +252,10 @@ class Fishers extends Company {
     const at = berth?.y ?? row;
     const [from, to] = [Math.min(v.boat.y, row, at), Math.max(v.boat.y, row, at)];
     if (row < EDGE || row > town.land.h - EDGE) return true;
+    // A landing beside their own shuts off the river on its own side only, and not on the other.
+    const [north, south] = [row < at ? from - 1 : from, row > at ? to + 1 : to];
     return (
-      town.places.boatsLand(side).some((y) => Math.abs(y - at) > 0.6 && y > from - 1 && y < to + 1) ||
+      town.places.boatsLand(side).some((y) => Math.abs(y - at) > 0.6 && y > north && y < south) ||
       this.lyingBetween(v, from, to).length > 0
     );
   }
@@ -414,7 +416,12 @@ class Fishers extends Company {
     const changes = (): boolean => this.phase !== phase || this.spears !== spears;
     const seat = this.seatOf(me, boat);
     if (phase === 'lies' && !this.waitsForTheOther) {
-      yield* this.getsOff(me, boat);
+      if (this.isLandDry) yield* this.getsOff(me, boat);
+      // The river has come up behind them: their bank and their hut stand in the water, and the skiff does not.
+      else
+        yield aboard(boat, seat, 'squat', 60, 'moor', {
+          until: () => this.phase !== phase || this.isLandDry,
+        });
       return;
     }
     const until = phase === 'lies' ? () => this.phase !== 'lies' || !this.waitsForTheOther : changes;
@@ -430,6 +437,12 @@ class Fishers extends Company {
   /** At the landing in the morning, until both are there and she is pushed off. */
   private get waitsForTheOther(): boolean {
     return this.goesOut && this.clock.between(DAWN, OUT_BY);
+  }
+
+  /** Whether the way from the skiff up to the hut is out of the water. */
+  private get isLandDry(): boolean {
+    const { town, landing, hut } = this;
+    return landing !== null && hut !== null && [landing.top, hut].every(({ x, y }) => town.dry(x, y));
   }
 
   /** Out of the hut and down to the skiff, when it is time. He who fishes gets on board after the other. */
@@ -461,8 +474,8 @@ class Fishers extends Company {
 
   /** Up to the hut with the catch: he who fishes goes first. */
   private *getsOff(me: Being, boat: Being): Row {
-    const { building, landing, town } = this;
-    if (!building || !landing) return;
+    const { building, town } = this;
+    if (!building || !this.landing) return;
     const fisher = this.member('fisher');
     me.hold('');
     if (me !== fisher && fisher?.bearer === boat) {
@@ -471,7 +484,9 @@ class Fishers extends Company {
       });
     }
     yield aboard(boat, stemOf(boat), 'stand', 0, 'fish');
-    yield aboard(boat, onTheBank(boat, landing.foot), 'stand', 0, 'fish');
+    // While he waited for the other the river may have risen by a man's height: he steps to where the water ends now.
+    const { landing } = this;
+    if (landing) yield aboard(boat, onTheBank(boat, landing.foot), 'stand', 0, 'fish');
     town.standsIn(me, building);
     if (me === fisher && !Number.isNaN(this.last)) me.carry('fish-yoke', 'yoke');
     yield* this.goesHome(me);

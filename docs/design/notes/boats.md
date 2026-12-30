@@ -114,13 +114,13 @@ The stream is 0.14 tiles a second at the lowest water and 0.3 in the flood, the 
 ## 9. The fishermen
 
 - Two men live in the reed hut of the fishery, for "fishers lived in small cabins of reeds". They set out at dawn, one poles, the other fishes with a line sitting, or in missions 2 and 3 at every second place standing with a spear, turned to the river. They are back before noon, and he who fished carries the catch up on a yoke.
-- They stay within seven tiles of their landing, close to their own bank, and never at a place that another skiff makes for. While the flood stands at the landing they stay at home.
+- They stay within seven tiles of their landing, close to their own bank, and never at a place that another skiff makes for. A landing of others close beside theirs shuts off the river on that side only. While the flood stands at the landing they stay at home; if it catches them on the water they come back and stay on their skiff until bank and hut are dry.
 - No skiff lies at a fishery whose landing is next to that of a dock or a ferry: a ship would lie on top of her.
 - **Guesses:** that the first four fisheries of a town have one, how long they stay at a place, that nobody fishes near a landing.
 
 ## 10. What is pulled down
 
-The ferry leaves down the river for good. The ship of a dock casts off and goes on her way. The skiff of a fishery, whose men have gone, lies there until nobody looks.
+The ferry leaves down the river for good, whatever she was at: a passenger who has not come on board yet loses his place, and she turns down the stream without a landing on the other bank to make for. The ship of a dock casts off and goes on her way, or passes the place by if she was still coming up to it. The skiff of a fishery, whose men have gone, lies there until nobody looks.
 
 ## 11. What one sees
 

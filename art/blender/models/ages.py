@@ -13,7 +13,7 @@ from nile import stage
 from nile.earth import ramp, swell
 from nile.flesh import cloud
 from nile.materials import M, faded
-from models.crafts import DISH, ROUNDJAR, grass_bundles, hollow, over, ring_of_stones, rows, stain, turned
+from models.crafts import DISH, ROUNDJAR, grass_bundles, hollow, over, own, ring_of_stones, rows, stain, turned
 from models.fabric import brush, lying_jar, mat, matfence, mound, mudwall, ribs, sherds, stalks, strew, sunk_jar, thorns
 from models.food import building, folk, grain_sack, measure, pit, scattered, spill, straw
 
@@ -564,8 +564,8 @@ def firing_heap(x, y, r, h, salt=0):
     spill(x, y, r * 1.75, 'ages-ash', 0.008, squash=0.82, seed=salt)
     spill(x + r * 0.1, y + r * 0.30, r * 1.30, 'ages-crust', 0.007, squash=0.74, seed=salt + 1)
     on = mound([(x, y, r, r * 0.88, h), (x - r * 0.34, y + r * 0.12, r * 0.58, r * 0.52, h * 0.84), (x + r * 0.36, y - r * 0.10, r * 0.52, r * 0.48, h * 0.78)], 'ages-bank', 0.009, salt=salt, cell=0.017)
-    sherds(x, y, r * 0.95, r * 0.82, 210, on=on, m='breadpotred', salt=salt, size=0.028)
-    strew(x, y, r * 0.8, r * 0.7, 60, 'potblack', 0.022, on=on, salt=salt + 2)
+    for k, (m, n) in enumerate((('potbuff', 75), ('potdry', 70), ('breadpotred', 38), ('potblack', 45))):
+        sherds(x, y, r * 0.95, r * 0.82, n, on=on, m=own(m), salt=salt + 3 * k, size=0.027)
     c = rng(f'draws{x:.2f}{salt}')
     for i in range(9):                              # holes by which it draws, sooty round the edge
         a, q = i * 2.4 + c.uniform(-0.3, 0.3), r * (0.30 + 0.06 * i)
@@ -669,7 +669,8 @@ def potter_early():
         # the last fire: ash and broken pots, and what came out of it whole
         spill(spent[0], spent[1], 0.34, 'ages-ash', 0.012, squash=0.78, seed=5)
         spill(spent[0] - 0.02, spent[1] + 0.02, 0.22, 'ages-crust', 0.012, squash=0.74, seed=6)
-        sherds(spent[0], spent[1], 0.28, 0.20, 130, m='breadpotred', salt=3, size=0.030)
+        for k, (m, n) in enumerate((('breadpotred', 48), ('potbuff', 46), ('potblack', 30))):
+            sherds(spent[0], spent[1], 0.28, 0.20, n, m=own(m), salt=3 + k, size=0.030)
         turned([(spent[0] + 0.15 * math.cos(a) * q, spent[1] + 0.11 * math.sin(a) * q, 0.012, 0.8, 70 * (i % 3 == 0), 40 * i) for i, (a, q) in enumerate(((0.3, 1), (1.5, 0.8), (2.6, 1.1), (3.9, 0.9), (5.0, 0.6), (5.8, 1.2), (0, 0)))], ROUNDJAR, 'potred')
         turned(rows(fired[0], fired[1], 5, 2, 0.088, 0.086, 4 + v), over(ROUNDJAR), 'potred')
         turned(rows(fired[0] + 0.46, fired[1] + 0.02, 2, 2, 0.092, 0.09, 6), over(ROUNDJAR), 'potbuff')

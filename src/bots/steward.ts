@@ -769,8 +769,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   /**
    * Grain the steward expects at the next harvest: from the crop growing in the fields or, once the
    * reaping has begun and until the next sowing, a cautious share of the latest harvest: what has been
-   * reaped with what still stands. Fields only marked out promise nothing yet. The flax, pulled a month
-   * before, says nothing about the grain.
+   * reaped with what still stands. Fields only marked out promise nothing yet. The flax, which ripens beside
+   * it, says nothing about the grain.
    */
   function grainExpected(): number {
     const { standing, reaped } = grainFields();

@@ -57,6 +57,7 @@ and an entry in `companies.ts`: `{ name, sites: (town) => numbers, found: (town,
 - `keep(role, kind, count)` asks for so many. New ones arrive; one too many goes after 25 seconds, because numbers in the state waver. `town.dismiss` sends somebody away at once.
 - A kind without a body does not appear. In the tests every kind has one with every act (`stand-in.ts`): **a new act has to be added there by hand.**
 - All chance comes from `dice` or `scatter`, never from `Math.random`: the same state and clock give the same town.
+- What several companies share (who works where, the rows in the fields, the traffic on the river, the count of the ground) belongs to `town.inCommon(Class)`: one of each for a town, made when first asked for and gone when another game is opened. Do not keep a table beside the town: people are numbered from 1 again in every game, and until 30 December 2026 four such tables gave the work of those who were gone to whoever bore their numbers next.
 - When a town is opened, everybody is put where they would be by now: `think(0)` once for each company, then passes in which steps are skipped (`me.skips`): a `go` puts somebody at its goal, a `follow` beside the one
   before, a short `stay` is over at once. **A wait of three seconds or more ends this for whoever has it**, and there they stand: so no row may begin with one if somebody is to be in place. A herd may be
   out already. A test about its pen lets a day pass first. After these passes nobody skips a step any more: whoever has not arrived walks there, because somebody looks.

@@ -164,6 +164,26 @@ describe('fields: sowing', () => {
     expect(K.grainFrom).toBeGreaterThan(K.fallStart);
   });
 
+  it('counts as ready to be sown what may be sown, on every day of the year and at every dampness', () => {
+    // Nobody sows here: five fields of each crop lie bare all year, one of them under water.
+    const l = farm(10);
+    const { map } = l.s;
+    const damp = [K.sowMoisture - 1, K.sowMoisture, 100, 100, 100];
+    for (let n = 0; n < 10; n++) {
+      map.crop[field(l, n)] = n < 5 ? Crop.Grain : Crop.Flax;
+      map.wet[field(l, n)] = damp[n % 5];
+      map.water[field(l, n)] = n % 5 === 3 ? 1 : 0;
+      if (n % 5 === 4) setCrop(l, field(l, n), Stubble, 0, 0);
+    }
+    for (let doy = 0; doy < K.daysPerYear; doy++) {
+      l.s.day = doy;
+      const inSeason = (from: number): number => (doy >= from && doy <= 180 ? 2 : 0);
+      expect(fieldCounts(l.s).sowable, `day ${doy}`).toBe(inSeason(90) + inSeason(120));
+      const may = [...Array(10).keys()].filter((n) => isSowable(map, field(l, n), doy));
+      expect(may.length, `day ${doy}`).toBe(fieldCounts(l.s).sowable);
+    }
+  });
+
   it('asks no hands for fields that wait for their season', () => {
     const l = farm(12, 60);
     expect(fieldDemand(l.s)).toBe(0);

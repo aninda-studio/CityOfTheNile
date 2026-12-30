@@ -75,9 +75,13 @@ runSelfTest(session, () => drawOneFrame());
   extra days count), on `leave()`, and, with `saveInBackground`, when the app goes to the
   background. A refused autosave is silent; `lastProblem(session)` says why.
 - **Undo** keeps the serialised game from just before the last successful `place` or `paint` (about
-  1.4 ms on a full-size map on a desktop) and puts it back **into the same state and context
-  objects**, so nothing that holds them goes stale. The map's three change counters are moved
-  forward, not back, so the renderer redraws. It is refused once a day has passed, and also after
+  1.4 ms on a full-size map on a desktop) and puts it back **into the same state, context, map and
+  building objects** and the same typed arrays, so nothing that holds them goes stale: for the
+  painted land and for the living town an undo is a change of the map like any other, and
+  everybody goes on with what they were at. (Until 30 December 2026 the map was a new object after
+  every undo; the whole land was then laid out anew and the town began its day again.) The map's
+  three change counters are moved forward, not back, so the renderer redraws. It is refused once a
+  day has passed, and also after
   any other successful command (a card answered, an order of work changed), because putting the
   snapshot back would take that back too.
 - **Refusals.** `start` lets the `Error` of `newGame` through: its message is a sentence for the

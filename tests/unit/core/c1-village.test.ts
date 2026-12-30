@@ -26,6 +26,7 @@ import {
   yearOf,
 } from '../../../src/core';
 import { storeCapacity } from '../../../src/core/economy';
+import { SOW_LAST_DAY } from '../../../src/core/farming';
 import { needMet } from '../../../src/core/needs';
 import { ensureCache } from '../../../src/core/pathing';
 import {
@@ -701,9 +702,17 @@ describe('a tile card', () => {
       l.s.day = day;
       expect(keys(3, 3)?.[1]).toBe('line.fieldStubble');
     }
+    // Bare and damp: seed goes in up to the last day of the sowing, and from the next one on it is too late.
     map.cropStage[at(3, 3)] = CropStage.Empty;
-    l.s.day = 250;
-    expect(keys(3, 3)?.[1]).toBe('line.fieldTooLate');
+    for (const [day, says] of [
+      [SOW_LAST_DAY, 'line.fieldSowable'],
+      [SOW_LAST_DAY + 1, 'line.fieldTooLate'],
+      [250, 'line.fieldTooLate'],
+      [K.daysPerYear - 1, 'line.fieldTooLate'],
+    ] as const) {
+      l.s.day = day;
+      expect(keys(3, 3)?.[1], `day ${day}`).toBe(says);
+    }
     // Damp, but its season has not come: each crop says when it does. Dry ground wants water first.
     for (const [crop, day] of [
       [Crop.Grain, 60],
@@ -772,6 +781,11 @@ describe('the note of the labour panel', () => {
     for (let y = 2; y < 6; y++) for (let x = 2; x < 6; x++) map.crop[y * map.w + x] = Crop.Grain;
     l.s.day = 30;
     expect(labourView(l.s, l.ctx).note).toEqual({ key: 'line.labourAkhet' });
+    // The first seed comes up while the flood season is not over yet: then the fields neither rest nor lie under water.
+    l.s.day = 115;
+    map.cropStage[3 * map.w + 3] = CropStage.Growing;
+    expect(labourView(l.s, l.ctx).note.key).toBe('line.labourCalm');
+    map.cropStage[3 * map.w + 3] = CropStage.Empty;
     l.s.day = 130;
     map.wet.fill(90);
     const sowing = labourView(l.s, l.ctx);

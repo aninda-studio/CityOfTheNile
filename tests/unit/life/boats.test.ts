@@ -10,7 +10,7 @@ import { Feature } from '../../../src/core/types';
 import { glide, lies, putAfloat } from '../../../src/life/afloat';
 import type { Being } from '../../../src/life/being';
 import { FERRIES } from '../../../src/life/boats/ferry';
-import { HUTS } from '../../../src/life/boats/fishers';
+import { FISHERS, HUTS } from '../../../src/life/boats/fishers';
 import { trafficOf } from '../../../src/life/boats/traffic';
 import { TRADERS, VOYAGES } from '../../../src/life/boats/voyages';
 import { A_DAY } from '../../../src/life/clock';
@@ -288,6 +288,27 @@ describe('the river of a town', () => {
     const boats = boatsOf(river('m8', 23));
     expect(boats.length).toBeGreaterThan(5);
     for (const boat of boats) expect([boat.kind.name, boat.underWay]).toEqual([boat.kind.name, false]);
+  });
+
+  it('has every skiff go out fishing, and its men on board as long as their bank and hut stand in the water', () => {
+    // At Giza one of the four lies close below a landing of boats. A year goes by, and a flood with it.
+    const r = river('m5', 5, [FISHERS]);
+    const out = new Map<number, number>();
+    let afloat = 0;
+    let deepest = 0;
+    r.pass(500, (dt) => {
+      const { town } = r.life;
+      for (const me of town.beings) {
+        const { site } = me.company;
+        if (isBoat(me)) out.set(site, (out.get(site) ?? 0) + (me.underWay ? dt : 0));
+        else if (me.bearer) afloat += me.step?.why === 'moor' ? dt : 0;
+        else if (!me.hidden) deepest = Math.max(deepest, town.land.depthAt(me.x, me.y));
+      }
+    });
+    expect(out.size).toBe(4);
+    for (const [site, seconds] of out) expect(seconds, `skiff of ${site}`).toBeGreaterThan(60);
+    expect(deepest).toBeLessThan(0.05);
+    expect(afloat).toBeGreaterThan(20);
   });
 
   it('has nobody on the roof of the house on deck while the mast lies on it', () => {
