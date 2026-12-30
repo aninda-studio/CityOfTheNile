@@ -22,7 +22,7 @@ import type { Town } from '../town';
 import type { BeingCard, Words } from '../types';
 import { turnBetween } from '../walk';
 import type { Why } from '../whys';
-import { atTheBelly, type Hours, inLegs, towards, within } from './common';
+import { atTheBelly, type Hours, inLegs, toTheBelly, towards, within } from './common';
 import { atTheWall, backToTheWall, type Ground, groundNear, type WallSpot } from './grounds';
 import { chosen, homes, isGreat, leftBy, likelihood } from './keeps';
 import { type Births, from } from './presence';
@@ -549,11 +549,12 @@ export class Dogs extends Company {
         y: bed.y - Math.sin(wall) * 0.1 + Math.cos(wall) * along,
         face: wall + dice.between(-0.4, 0.4),
       };
-      if (me.hidden || me.distanceTo(at.x, at.y) > 0.03) yield go(at, 'heap', { near: 0.015, pace: 1.6 });
+      if (me.hidden || !mother) yield go(at, 'heap', { near: 0.015, pace: 1.6 });
+      else if (me.distanceTo(at.x, at.y) > 0.025) yield* toTheBelly(me, mother, at, 1.6);
       // She has come home, or has rolled over: it crawls after her.
       const until = (): boolean => {
         const there = hers();
-        return there !== null && me.distanceTo(there.x, there.y) > 0.04;
+        return there !== null && me.distanceTo(there.x, there.y) > 0.03;
       };
       yield stay('sleep', dice.between(12, 30), 'sleep', { face: at.face, until });
       return;

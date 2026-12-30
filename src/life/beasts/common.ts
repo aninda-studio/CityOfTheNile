@@ -90,6 +90,9 @@ export function shareWith(
   return n / LOOKS;
 }
 
+/** One comes to a stand up to a hand's breadth beside where one meant to: at the edge of the flood that ground is dry too. */
+const BESIDE = 0.05;
+
 /** The next mouthful lies a little before it, rarely behind; and only where there is something to eat and room to stand on dry ground. */
 export function nextBite(
   me: Being,
@@ -105,7 +108,8 @@ export function nextBite(
     const y = me.y + Math.sin(a) * r;
     const [bx, by] = [x + Math.cos(a) * me.mouth, y + Math.sin(a) * me.mouth];
     if (food && !grows(town, food, bx, by)) continue;
-    if (!town.dry(x, y)) continue;
+    const [sx, sy] = [Math.sin(a) * BESIDE, -Math.cos(a) * BESIDE];
+    if (!town.dry(x, y) || !town.dry(x + sx, y + sy) || !town.dry(x - sx, y - sy)) continue;
     const cost = town.ways.cost(me.kind.walker, x, y);
     if (cost > 0 && cost < GOOD && !town.taken(x, y, me.room, me) && town.hasRoom(me, x, y, a))
       return { x, y };
@@ -143,6 +147,26 @@ export function atTheBelly(me: Being, mother: Being, town: Town, k: number): Spo
   const legs = mother.mirrored ? 1 : -1;
   const at = place(k, open(place(0, legs)) ? legs : -legs);
   return open(at) ? at : null;
+}
+
+/**
+ * To her belly, or beside her where that is elsewhere. Whoever comes from behind her back goes round her first, past her
+ * rump or her nose, whichever is nearer, and does not crawl over her.
+ */
+export function* toTheBelly(me: Being, mother: Being, at: Spot, pace: number): Row {
+  const [c, s] = [Math.cos(mother.heading), Math.sin(mother.heading)];
+  const out = (x: number, y: number): number => c * (y - mother.y) - s * (x - mother.x);
+  const along = c * (me.x - mother.x) + s * (me.y - mother.y);
+  const end = (mother.length + me.length) / 2 + 0.02;
+  if (
+    me.distanceTo(mother.x, mother.y) < mother.length * 2 &&
+    out(me.x, me.y) * out(at.x, at.y) < 0 &&
+    Math.abs(along) < end
+  ) {
+    const past = along < 0 ? -end : end;
+    yield go({ x: mother.x + c * past, y: mother.y + s * past }, 'heap', { near: 0.02, pace });
+  }
+  yield go(at, 'heap', { near: 0.015, pace });
 }
 
 /** The way from somebody to a point, as an angle. */

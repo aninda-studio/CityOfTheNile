@@ -869,9 +869,9 @@ describe('mission 8: homes of the fifth rank', () => {
   // succeed is in the notes (`missions.md`, 12.1): they change with every small change of the rules, so
   // look for others there before you doubt the goal.
   test.each([
-    ['gentle', 1000, 10],
-    ['standard', 1375, 10],
-    ['hard', 1375, 10],
+    ['gentle', 1375, 10],
+    ['standard', 1350, 10],
+    ['hard', 1575, 10],
   ] as const)(
     'a scripted game on %s: with a temple and a school beside the same homes from day %i, all three mastery goals are met and the mission won within %i years',
     (difficulty, from, years) => {

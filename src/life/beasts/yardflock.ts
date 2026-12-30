@@ -37,6 +37,7 @@ import {
   SOFT,
   setsOut,
   shareWith,
+  toTheBelly,
   towards,
   within,
 } from './common';
@@ -943,7 +944,7 @@ export class YardFlock extends Company {
           yield stay('sleep', dice.between(4, 9), 'rest', { until });
           continue;
         }
-        if (me.distanceTo(at.x, at.y) > 0.03) yield go(at, 'heap', { near: 0.015, pace: 1.3 });
+        if (me.distanceTo(at.x, at.y) > 0.03) yield* toTheBelly(me, mother, at, 1.3);
         // They suck when she lies flat, and else sleep.
         const sucks = pigs && flat && dice.chance(0.6);
         yield stay(sucks ? 'drink' : 'sleep', dice.between(8, 20), sucks ? 'suck' : 'rest', {

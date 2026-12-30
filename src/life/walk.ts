@@ -442,6 +442,7 @@ function lookAhead(me: Being, towards: number, want: number, left: number, g: Gr
   for (let k = 0; k < n; k++) {
     const other = NEAR[k];
     if (other === me || givesWay(other, me) || inOneHeap(me, other) || isAshoreOf(other, me)) continue;
+    if (isItsMother(me, other)) continue;
     const dx = other.x - me.x;
     const dy = other.y - me.y;
     const ahead = dx * hx + dy * hy;
@@ -580,6 +581,14 @@ const inOneHeap = (me: Being, other: Being): boolean =>
   other.kind.huddles &&
   other.company === me.company &&
   (other.why === 'heap' || other.why === 'suck' || LYING.has(other.actName));
+
+/** Whether the other is the mother that lies there, and it is on its way to her: it does not stop a step before her. */
+const isItsMother = (me: Being, other: Being): boolean =>
+  me.kind.huddles &&
+  me.why === 'heap' &&
+  other.company === me.company &&
+  !other.kind.huddles &&
+  LYING.has(other.actName);
 
 /** Whether the other is a boat at the bank of whoever walks there: her stem stands over the brink, and they step round it. */
 const isAshoreOf = (boat: Being, me: Being): boolean =>

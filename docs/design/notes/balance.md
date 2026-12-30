@@ -312,7 +312,7 @@ These are levers that every player has. No rule was changed to hide them. Togeth
 
 (30 December 2026: seed has its season now, grain from day 90 and flax from day 120; `missions.md`, 14. The steward therefore counts on the harvest for day 276 instead of 270.)
 
-The tables of the development mission, printed afresh on 29 December; they replace those of 25 December.
+The tables of the development mission, printed afresh on 29 December, a day before the later sowing; they replace those of 25 December.
 
 Standard, 15 years (won in year 3, day 154):
 
