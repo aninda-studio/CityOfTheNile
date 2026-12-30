@@ -16,6 +16,7 @@ import { aboard, type Deck, go, type Helm, type Point, type Row, sail, stay, wai
 import { line, placeOf } from '../telling';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
+import type { Wear } from '../wardrobe';
 import { type Berth, berthAt, moors } from './berth';
 import { AMIDSHIPS, onTheBank, putAboard, seatsOf, stemOf } from './crew';
 import { reachOf, trafficOf, type Vessel } from './traffic';
@@ -89,6 +90,11 @@ class Fishers extends Company {
   private berth: Berth | null = null;
   /** The west bank is -1, the east bank 1. */
   private side: -1 | 1 = -1;
+
+  /** What those wear who are wet all morning. */
+  override outfit(): Wear {
+    return 'nets';
+  }
 
   override muster(): void {
     const { building, town } = this;

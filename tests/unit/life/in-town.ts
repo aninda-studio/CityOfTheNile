@@ -5,6 +5,7 @@
 import { floodReachAt } from '../../../src/core/flood';
 import type { Being } from '../../../src/life/being';
 import type { CompanyKind } from '../../../src/life/company';
+import type { Ids } from '../../../src/life/ids';
 import { type LifeView, TownLife } from '../../../src/life/index';
 import { standIns } from '../../../src/life/stand-in';
 import type { Town } from '../../../src/life/town';
@@ -24,6 +25,8 @@ export interface InTown {
 }
 
 export interface InTownWish {
+  /** The bodies, tools and loads: hand-made ones when nothing is said; `new Ids()` are the game's own. */
+  ids?: Ids;
   /** The day of the year; day 0 is 25 June. Water and corn stay as they were saved. */
   day?: number;
   /** Another town of the same plan: which homes have what changes with it. */
@@ -45,12 +48,17 @@ export const riverAt =
     state.map.waterRev++;
   };
 
-export function inTown(name: TownName, companies: readonly CompanyKind[], wish: InTownWish = {}): InTown {
+/** `companies`: which sorts live there; all of them when nothing is said. */
+export function inTown(
+  name: TownName,
+  companies: readonly CompanyKind[] | undefined,
+  wish: InTownWish = {},
+): InTown {
   const t = openTown(name);
   if (wish.day !== undefined) t.state.day += wish.day - (t.state.day % 365);
   if (wish.seed !== undefined) t.state.seed = wish.seed;
   wish.before?.(t);
-  const life = new TownLife({ ids: standIns(), fabric: fabricOf, companies, hour: wish.hour });
+  const life = new TownLife({ ids: wish.ids ?? standIns(), fabric: fabricOf, companies, hour: wish.hour });
   let held = -1;
   const look = (dt: number): void =>
     life.update(t.state, t.ctx, wish.view ? wish.view(t) : wholeMap(t.state), dt);
