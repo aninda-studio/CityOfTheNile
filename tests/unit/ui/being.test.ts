@@ -89,6 +89,13 @@ describe('what somebody is doing, in words', () => {
     // Whoever sits still while the ferry is on her way does not wait for people.
     expect(key('worker', 'ferry', 'rest', 'people')).toBe('life.doing.ferry.rest');
     expect(key('worker', 'ferry', 'pole-still', 'people')).toBe('life.doing.ferry.pole-still');
+    // Nor does whoever lets others pass first, or sits in the ferry before it has left.
+    expect(key('boat', 'ferry', 'waits', 'boats')).toBe('life.doing.ferry.boats.waits');
+    expect(key('worker', 'ferry', 'waits', 'people')).toBe('life.doing.ferry.waits');
+    expect(key('woman', 'cross', 'waits', 'people')).toBe('life.doing.cross.waits');
+    expect(key('ship', 'upriver', 'waits', 'boats')).toBe('life.doing.upriver.boats.waits');
+    expect(key('boat-m8', 'upriver', 'waits', 'boats')).toBe('life.doing.upriver.boats.waits');
+    expect(key('worker', 'upriver', 'waits', 'people')).toBe('life.doing.upriver.waits');
     // And of each of her crew what he does.
     expect(key('worker', 'moor', 'haul', 'people')).toBe('life.doing.moor.haul');
     expect(key('worker', 'moor', 'pole', 'people')).toBe('life.doing.moor.pole');

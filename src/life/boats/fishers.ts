@@ -39,6 +39,8 @@ const SINCE = 2;
 const DAWN = 4.8;
 const OUT_BY = 8.8;
 const HOME = 10.7;
+/** If the river leaves their landing dry only after that hour, they stay on board until dawn. */
+const DUSK = 20;
 /** On the water an hour of their day goes by more slowly: else they would fish at one place only, and be home. */
 const LINGERS = 0.25;
 /** Seconds that they stay at one place. */
@@ -97,8 +99,9 @@ class Fishers extends Company {
   /** The row of the last place, or of the landing, from which they set out. */
   private last = Number.NaN;
   private until = 0;
-  /** With the spear, and not with the line, at this place. */
+  /** With the spear, and not with the line, at this place; and she lies still there: before that no line goes out. */
   private spears = false;
+  private settled = false;
   private landing: LandingPlace | null = null;
   private berth: Berth | null = null;
   /** The west bank is -1, the east bank 1. */
@@ -241,6 +244,7 @@ class Fishers extends Company {
   private starts(): void {
     const { town, dice } = this;
     this.phase = 'fishes';
+    this.settled = false;
     this.until = town.seconds + dice.between(...STAYS);
     this.spears = town.age <= 3 && dice.chance(0.5);
   }
@@ -373,7 +377,12 @@ class Fishers extends Company {
     }
     if (this.phase === 'fishes') {
       const at = this.besideBank(v, this.goal ?? boat.y);
-      return traffic.holds(v, at.x, at.y, along);
+      traffic.holds(v, at.x, at.y, along);
+      if (!this.settled && lies(boat, helm)) {
+        this.settled = true;
+        this.until = town.seconds + this.dice.between(...STAYS);
+      }
+      return helm;
     }
     if (this.phase === 'lies') return traffic.lies(v, berth);
     traffic.holds(v, berth.x, berth.y, berth.heading);
@@ -404,7 +413,8 @@ class Fishers extends Company {
         return traffic.holds(v, here.x, here.y, way > 0 ? down + Math.PI : down);
       }
     }
-    const at = this.besideBank(v, boat.y + way * Math.min(AHEAD, left));
+    // Always the same way ahead, also when the place is nearer: to a point close beside her she would swing round.
+    const at = this.besideBank(v, boat.y + way * AHEAD);
     traffic.carries(v);
     const stream = Math.hypot(helm.streamX, helm.streamY);
     const goes = Math.max(CREEPS, Math.min(PACE, SLOWS * left));
@@ -443,25 +453,30 @@ class Fishers extends Company {
 
   private *works(me: Being, boat: Being): Row {
     const { phase, spears } = this;
-    const changes = (): boolean => this.phase !== phase || this.spears !== spears;
+    const fishes = this.isStill;
+    const changes = (): boolean => this.phase !== phase || this.spears !== spears || this.isStill !== fishes;
     const seat = this.seatOf(me, boat);
     if (phase === 'lies' && !this.waitsForTheOther) {
-      if (this.isLandDry) yield* this.getsOff(me, boat);
+      if (this.mayLand) yield* this.getsOff(me, boat);
       // The river has come up behind them: their bank and their hut stand in the water, and the skiff does not.
       else
         yield aboard(boat, seat, 'squat', 60, 'moor', {
-          until: () => this.phase !== phase || this.isLandDry,
+          until: () => this.phase !== phase || this.mayLand,
         });
       return;
     }
     const until = phase === 'lies' ? () => this.phase !== 'lies' || !this.waitsForTheOther : changes;
     let act = 'squat';
     let tool = '';
-    if (me.role === 'poleman' && phase !== 'lies')
-      [act, tool] = [phase === 'fishes' ? 'pole-still' : 'pole', 'pole'];
-    else if (phase === 'fishes') [act, tool] = spears ? ['spear', 'fishspear'] : ['angle', 'line'];
+    if (me.role === 'poleman' && phase !== 'lies') [act, tool] = [fishes ? 'pole-still' : 'pole', 'pole'];
+    else if (fishes) [act, tool] = spears ? ['spear', 'fishspear'] : ['angle', 'line'];
     me.hold(tool);
     yield aboard(boat, seat, act, Number.POSITIVE_INFINITY, 'fish', { until });
+  }
+
+  /** At a place for fishing, where the pole holds her still. */
+  private get isStill(): boolean {
+    return this.phase === 'fishes' && this.settled;
   }
 
   /** At the landing in the morning, until both are there and she is pushed off. */
@@ -469,10 +484,11 @@ class Fishers extends Company {
     return this.goesOut && this.clock.between(DAWN, OUT_BY);
   }
 
-  /** Whether the way from the skiff up to the hut is out of the water. */
-  private get isLandDry(): boolean {
-    const { town, landing, hut } = this;
-    return landing !== null && hut !== null && [landing.top, hut].every(({ x, y }) => town.dry(x, y));
+  /** Whether they go up to their hut: the way there is out of the water, and it is not the middle of the night. */
+  private get mayLand(): boolean {
+    const { town, landing, hut, clock } = this;
+    if (!landing || !hut || !clock.between(DAWN, DUSK)) return false;
+    return [landing.top, hut].every(({ x, y }) => town.dry(x, y));
   }
 
   /** Out of the hut and down to the skiff, when it is time. He who fishes gets on board after the other. */
@@ -560,7 +576,10 @@ class Fishers extends Company {
   override card(me: Being): Partial<BeingCard> {
     const { building, boat } = this;
     const place = building && placeOf(building);
-    if (me === boat) return { lines: place ? [line('belongs', place)] : [] };
+    if (me === boat) {
+      const goes = this.phase !== 'lies' && !this.isStill;
+      return { lines: place ? [line('belongs', place)] : [], ...(goes ? { act: 'going' } : {}) };
+    }
     return { title: { key: 'life.title.fisher' }, lines: place ? [line('work', place)] : [] };
   }
 }

@@ -104,6 +104,8 @@ const NEAR = { off: 0.2, turn: 0.3, there: 0.3 };
 const SLANT = 0.4;
 /** Whoever is farther from her lane than that is still crossing the river. */
 const ASIDE = 0.45;
+/** With less way than that over the ground, tiles a second, whoever lets another pass stands still for those who look on. */
+const STANDS = 0.04;
 /**
  * Up the river; steering for a place at the bank; brought in there; tied up; brought off again; down the river; and
  * beyond the edge of the map.
@@ -159,6 +161,8 @@ class Voyage extends Company {
   /** Until then she stays where she is; and she would set out, but the river is not free, or her rope not untied. */
   private until = 0;
   private waits = false;
+  /** Under way up the river, she has stopped for another. */
+  private lets = false;
   /** The rope that holds her at the bank; what has to be done with it; and until when she is ready to go. */
   private rope: Mooring | null = null;
   private asks: Trim['rope'] = '';
@@ -561,8 +565,10 @@ class Voyage extends Company {
     const { boat } = v;
     const traffic = trafficOf(this.town);
     const { fair, level } = traffic;
+    let waits = false;
     const byHand = hullOf(boat.kind).sails === 0;
     v.bound = 1;
+    v.lands = null;
     v.needs = byHand ? reachOf(boat) : boat.breadth / 2;
     const { place, rig } = this;
     this.wants = 'set';
@@ -578,7 +584,7 @@ class Voyage extends Company {
       } else {
         const over = place.side > 0;
         const takes = boat.distanceTo(place.off.x, place.off.y) / GETS_OVER + OUT_OF_IT;
-        const waits = over && !traffic.isClear(v, place.off.y - CROSSES - 0.5, place.off.y + STEERS, takes);
+        waits = over && !traffic.isClear(v, place.off.y - CROSSES - 0.5, place.off.y + STEERS, takes);
         const stop = over ? CROSSES : STEERS;
         if (left < stop + 0.2 && !waits) {
           this.phase = 'to';
@@ -592,6 +598,7 @@ class Voyage extends Company {
     }
     const stream = fair.stream(boat.x, boat.y, level);
     traffic.keepsOn(v, this.pace(boat, stream), byHand, dt, most);
+    this.lets = (waits || v.waits !== null) && boat.speed < STANDS;
     v.crosses = Math.abs(fair.beside(boat.x, boat.y, level) - v.lane) > ASIDE;
     if (boat.y > this.town.land.h + BEYOND) this.goesAway(v, -1);
   }
@@ -623,6 +630,7 @@ class Voyage extends Company {
     const far = boat.distanceTo(x, y);
     v.bound = 1;
     v.crosses = place.side > 0;
+    v.lands = place.berth;
     this.wants = 'moored';
     if (far < NEAR.there || y < boat.y - 0.1) {
       this.phase = 'in';
@@ -647,6 +655,7 @@ class Voyage extends Company {
     const traffic = trafficOf(town);
     v.bound = 0;
     v.crosses = false;
+    v.lands = null;
     v.needs = boat.breadth / 2;
     if (this.phase === 'away' || !place) {
       traffic.holds(v, boat.x, boat.y, boat.heading);
@@ -738,6 +747,7 @@ class Voyage extends Company {
     const { phase, rig, calls } = this;
     if (calls || rig === 'lower' || rig === 'hoist') return calls ?? (rig === 'lower' ? 'lower' : 'hoist');
     if (phase === 'off') return 'off';
+    if (phase === 'up' && this.lets) return 'waits';
     if (phase !== 'lies') return 'going';
     if (this.isNight) return 'night';
     return this.inSeason ? 'moored' : 'low';
@@ -868,14 +878,17 @@ class Voyage extends Company {
     };
   }
 
-  /** Whoever sits up by night keeps watch; and it is no wind that lets a crew with paddles rest on its way up the river. */
+  /**
+   * Whoever sits up by night keeps watch; and on the way up the river it is no wind that lets a crew rest while they
+   * wait for another boat to pass, or have paddles.
+   */
   private idles(me: Being): Partial<BeingCard> {
-    const { boat, trim, phase } = this;
+    const { trim, phase, lets } = this;
     const { task, act } = this.postOf(me);
     if (task === 'sleeps' && act !== 'sleep' && me.actName === act) return { act: 'watch' };
-    if (task !== 'rests' || phase !== 'up' || trim.mast || !boat) return {};
-    const rest: State = 'rest';
-    return { act: rest };
+    if (task !== 'rests' || phase !== 'up' || me.actName === 'eat' || (trim.mast && !lets)) return {};
+    const state: State = lets ? 'waits' : 'rest';
+    return { act: state };
   }
 }
 

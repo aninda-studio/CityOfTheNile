@@ -28,6 +28,8 @@ export interface Vessel {
   bound: Bound;
   /** She is on her way over to the other bank: nobody goes round her, all wait. */
   crosses: boolean;
+  /** And the berth for which she makes there: whoever waits already keeps to the lane on which he passes it. */
+  lands: Berth | null;
   /** But those go on who will be past before she has come over to their side: for them she did not wait either. */
   readonly lets: Vessel[];
   /** She makes ready beside the bank to go on up the river: whoever comes up behind her waits, the others go round her. */
@@ -225,6 +227,7 @@ export class Traffic {
       helm,
       bound: 0,
       crosses: false,
+      lands: null,
       lets: [],
       readies: false,
       sweeps: { from: Number.POSITIVE_INFINITY, to: Number.NEGATIVE_INFINITY },
@@ -330,7 +333,7 @@ export class Traffic {
     helm.y = y;
     helm.berth = null;
     const may = Math.min(v.most, most);
-    if (bound < 0) leansAtMost(v, stream);
+    if (bound < 0) leansAtMost(v);
     const falls = bound > 0 ? Math.max(0, may - breasts(v, stream, aims - beside)) : 0;
     const wanted = !drifts
       ? through
@@ -473,15 +476,17 @@ export class Traffic {
       return fair.beside(middle + slope * along, y + along, level);
     };
     for (const o of vessels) {
-      if (o === v || o.bound !== 0 || bars(o, v) || o.away || !this.knows(o)) continue;
+      if (o === v || o.away) continue;
       const { boat } = o;
-      if (Math.abs(boat.y - y) > (boat.length + length) / 2 + (LANE * 2) / round) continue;
-      const [c, s] = [Math.cos(boat.heading) * boat.length, Math.sin(boat.heading) * boat.length];
-      const atWest = fair.beside(boat.x, boat.y, level) < 0;
+      const at = bars(o, v) ? o.lands : o.bound === 0 ? boat : null;
+      if (!at || !this.knows(o)) continue;
+      if (Math.abs(at.y - y) > (boat.length + length) / 2 + (LANE * 2) / round) continue;
+      const [c, s] = [Math.cos(at.heading) * boat.length, Math.sin(at.heading) * boat.length];
+      const atWest = fair.beside(at.x, at.y, level) < 0;
       const isShip = boat.length > SHIP;
       for (let k = 0; k < ALONG.length; k++) {
-        const py = boat.y + s * ALONG[k];
-        const aside = fair.beside(boat.x + c * ALONG[k], py, level);
+        const py = at.y + s * ALONG[k];
+        const aside = fair.beside(at.x + c * ALONG[k], py, level);
         const far = Math.max(0, Math.abs(y - py) - length * 0.3);
         const passed = v.bound * (y - py) > 0;
         const taper = (passed ? BACK : round) * far;
@@ -574,7 +579,7 @@ export class Traffic {
         if (aside < (boat.breadth + o.boat.breadth) / 2 + APART + HEEDS.aside) heeds = true;
       }
       if (far > 0 && gap < SEES) {
-        if (bars(o, v)) most = Math.min(most, behind(0, gap - CLEAR));
+        if (bars(o, v)) most = Math.min(most, behind(0, bound * (nearest(o, bound) - boat.y) - both - CLEAR));
         else if (o.bound === bound) most = Math.min(most, behind(o.boat.speed, gap - KEEPS));
       }
     }
@@ -600,7 +605,7 @@ export class Traffic {
       const far = o.boat.y - y;
       if (o === v || o.away || far <= 0 || !this.knows(o)) continue;
       const both = (boat.length + o.boat.length) / 2;
-      if (bars(o, v)) reach = far - both < SEES ? Math.min(reach, o.boat.y - both - CLEAR) : reach;
+      if (bars(o, v)) reach = far - both < SEES ? Math.min(reach, nearest(o, 1) - both - CLEAR) : reach;
       else if (o.bound > 0) reach = Math.min(reach, o.holds - both - KEEPS);
     }
     let least = Number.POSITIVE_INFINITY;
@@ -716,6 +721,10 @@ export class Traffic {
 const bars = (o: Vessel, v: Vessel): boolean =>
   (o.crosses && !o.lets.includes(v)) || (o.readies && v.bound > 0);
 
+/** The row nearest to whoever comes along the river to which the middle of a boat gets that goes over it: the stream bears her down. */
+const nearest = ({ boat, sweeps }: Vessel, bound: Bound): number =>
+  bound > 0 ? Math.min(boat.y, sweeps.from + SWEEPS) : Math.max(boat.y, sweeps.to - SWEEPS);
+
 const REACH: Reach = { middle: 0, west: 0, east: 0, down: 0, wide: 1 };
 const ROOM: Room = { lo: 0, hi: 0, yardLo: 0, yardHi: 0 };
 /** Where she stops for one that comes, if she does; and where she would. */
@@ -771,19 +780,29 @@ function broadAt(along: number): number {
   return BROAD[k] + ((BROAD[k + 1] as number) - BROAD[k]) * (at - k);
 }
 
-/** Brings the point for which she steers who comes down the river so near to the stream's own line that she need not turn farther out of it. */
-function leansAtMost({ boat, helm }: Vessel, stream: number): void {
+/**
+ * Brings the point for which she steers who comes down the river so near to the way on which the water bears her that she
+ * need not turn farther out of it. In a bend that is not yet the way of the stream there: a hull turns into it later.
+ */
+function leansAtMost({ boat, helm }: Vessel): void {
   const drives = Math.max(DRIVEN, boat.through, helm.through * 0.5);
-  const most = Math.atan2(drives * Math.sin(LEANS), stream + drives * Math.cos(LEANS));
-  const down = Math.atan2(helm.streamY, helm.streamX);
   const dx = helm.x - boat.x;
   const dy = helm.y - boat.y;
-  const off = turnBetween(down, Math.atan2(dy, dx));
-  if (Math.abs(off) <= most) return;
+  const wants = Math.atan2(dy, dx);
+  let way = leaning(wants, helm.streamX, helm.streamY, drives);
+  if (Math.hypot(boat.driftX, boat.driftY) > DRIVEN) way = leaning(way, boat.driftX, boat.driftY, drives);
+  if (way === wants) return;
   const far = Math.hypot(dx, dy);
-  const way = down + Math.sign(off) * most;
   helm.x = boat.x + far * Math.cos(way);
   helm.y = boat.y + far * Math.sin(way);
+}
+
+/** The way nearest to that one which she makes good without pointing farther than that out of such a water. */
+function leaning(way: number, waterX: number, waterY: number, drives: number): number {
+  const most = Math.atan2(drives * Math.sin(LEANS), Math.hypot(waterX, waterY) + drives * Math.cos(LEANS));
+  const down = Math.atan2(waterY, waterX);
+  const off = turnBetween(down, way);
+  return Math.abs(off) <= most ? way : down + Math.sign(off) * most;
 }
 
 /**

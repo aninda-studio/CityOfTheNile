@@ -104,8 +104,8 @@ const POLES = 1.5;
 /** Where the river is so narrow that no more than that is left between the two, poles bring her all the way. */
 const NARROW = 0.5;
 /** For so many seconds the river has to be free before she sets out, and so many more for each row up or down it. */
-const TAKES = 38;
-const FARTHER = 4;
+const TAKES = 30;
+const FARTHER = 13;
 /** Whoever holds her walks to another place when the water has moved her so far, in tiles. */
 const MOVED = 0.12;
 /** And whoever wants to get in, when he stands so far from where one does by then. */
@@ -178,6 +178,8 @@ class Ferry extends Company {
   private rope: Mooring | null = null;
   private asks: '' | 'ties' | 'loosens' = '';
   private readyTill = 0;
+  /** She would set out now, if the river were free. */
+  private goes = false;
 
   override muster(): void {
     const { town } = this;
@@ -248,6 +250,7 @@ class Ferry extends Company {
     const { town, boat, turn } = this;
     if (!boat || this.closing) return;
     this.lookAtTheBanks(boat);
+    this.goes = false;
     if (this.phase !== 'lies') return;
     if (turn && (turn.gone || turn.leaving || town.seconds - this.turnAt > A_TURN)) this.forget(turn);
     if (this.turn) return;
@@ -266,6 +269,7 @@ class Ferry extends Company {
     }
     if (this.leaving.size > 0 || !this.haveSatDown(boat)) return;
     const goes = this.setsOut();
+    this.goes = goes;
     const holds = this.takes(this.at) ? HOLDS.byDay : HOLDS.late;
     if (goes || (!this.laden && seconds - this.since > holds)) this.held = false;
     const isFree = goes && this.riverIsFree(boat);
@@ -285,6 +289,11 @@ class Ferry extends Company {
     // While somebody holds her by it, or she only waits for the others on the river, nobody ties her up.
     if (!rope.holds && (held || goes)) return '';
     return rope.wants(goes && ready, this.asleep);
+  }
+
+  /** She lies at the bank, ready to go, until others have passed. */
+  private get letsPass(): boolean {
+    return this.phase === 'lies' && this.goes && this.town.seconds >= this.readyTill;
   }
 
   /** The way that people take down to her where no building is, so that nobody stumbles over a stake there. */
@@ -438,6 +447,7 @@ class Ferry extends Company {
     if (this.phase === 'comes' || this.phase === 'leaves') {
       v.bound = -1;
       v.crosses = false;
+      v.lands = null;
       v.needs = reachOf(boat);
       traffic.sweeps(v);
       if (this.phase === 'comes' && to && boat.y < to.off.y) this.phase = 'in';
@@ -449,6 +459,7 @@ class Ferry extends Company {
     }
     v.bound = 0;
     v.crosses = this.phase === 'off' || this.phase === 'over';
+    v.lands = to?.berth ?? null;
     v.needs = boat.breadth / 2;
     // From the moment at which she makes ready the fishermen leave the way to her.
     const isStill = this.phase === 'lies' && this.town.seconds >= this.readyTill;
@@ -583,11 +594,22 @@ class Ferry extends Company {
     if (this.asleep) return 'sleeps';
     const pushed = phase === 'off' || phase === 'in';
     if (me.role === 'steersman') {
-      if (phase === 'over' && this.left < POLES) return 'readies';
+      if (this.isPoleReady) return 'readies';
       return pushed ? 'poles' : phase === 'lies' ? 'sits' : 'steers';
     }
     if (!pushed && phase !== 'lies') return phase === 'over' && this.floats ? 'sits' : 'drives';
     return this.held && phase === 'lies' && me === this.bowman ? 'holds' : 'sits';
+  }
+
+  /**
+   * He who steers has his pole ready: shortly before the landing, and there until another has her by the rope; and
+   * again when she is about to leave, from the moment at which nothing else holds her.
+   */
+  private get isPoleReady(): boolean {
+    const { phase, rope, goes, asks } = this;
+    if (phase === 'over') return this.left < POLES;
+    if (phase !== 'lies' || !rope) return false;
+    return goes ? !rope.holds || asks === 'loosens' : rope.isLoose;
   }
 
   /** Where one of the crew has his place while she is under way; the same place is always the same object. */
@@ -597,8 +619,8 @@ class Ferry extends Company {
     const task = this.taskOf(me);
     if (task !== 'poles' && task !== 'readies') return own;
     // Off from the side of the bank that she leaves; in to the other from that of the river.
-    const leaves = this.phase === 'off';
-    const { x, y } = this.banks[leaves ? across(this.at) : this.at]?.berth ?? boat;
+    const leaves = this.phase === 'off' || (this.phase === 'lies' && this.goes);
+    const { x, y } = this.banks[this.phase === 'off' ? across(this.at) : this.at]?.berth ?? boat;
     const { fair, level } = trafficOf(this.town);
     const atWest = fair.beside(x, y, level) < 0;
     return poleAt(boat, sideTo(atWest === leaves ? -1 : 1), true) ?? own;
@@ -890,6 +912,7 @@ class Ferry extends Company {
   /** Off the bank as soon as she is untied and her crew on board, and then down the river. */
   private leaves(boat: Being, dt: number): Helm {
     this.held = false;
+    this.goes = true;
     this.asks = this.phase === 'lies' ? (this.rope?.wants(true, false) ?? '') : '';
     // Whoever had a place on board and was still on the way to her turns back.
     for (let k = 0; k < this.seats.length; k++) if (this.seats[k]?.bearer !== boat) this.seats[k] = null;
@@ -909,7 +932,9 @@ class Ferry extends Company {
       };
     if (!isCrew(me)) {
       const home = this.homeOn(me, this.livesOn(me));
-      return { lines: home ? [line('home', placeOf(home))] : [] };
+      const waits: State = 'waits';
+      const sits = this.phase === 'lies' && me.bearer === this.boat && me.actName === 'sit';
+      return { lines: home ? [line('home', placeOf(home))] : [], ...(sits ? { act: waits } : {}) };
     }
     const work = this.rope?.does(me);
     return {
@@ -921,11 +946,13 @@ class Ferry extends Company {
 
   /**
    * Why one of her crew sits still, if it is not for the sake of those who want to go over: the stream or a pole does
-   * the work just now; or, as with herself, it is night, or the river stands over a landing.
+   * the work just now; or, as with herself, it is night, the river stands over a landing, or others are on the river.
    */
   private rests(): { readonly act?: State } {
     if (this.phase !== 'lies') return { act: 'rest' };
-    return this.asleep ? { act: 'night' } : this.dry ? {} : { act: 'flood' };
+    if (this.asleep) return { act: 'night' };
+    if (!this.dry) return { act: 'flood' };
+    return this.letsPass ? { act: 'waits' } : {};
   }
 }
 
