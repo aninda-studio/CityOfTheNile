@@ -144,6 +144,10 @@ export interface Ride extends Told {
   ashore: Point | null;
   /** Where the water between her and the bank is too deep to stand in it swims; whoever is only taken over does not. */
   swims: boolean;
+  /** How high the plank is that leads from the bank to her rail, where he is on it; null: he is not. */
+  over: (() => number | null) | null;
+  /** How fast he goes there, in tiles a second, for those who go one behind the other; 0: each as he does. */
+  pace: number;
 }
 
 /**
@@ -317,12 +321,28 @@ export function ride(
   seat: { ahead?: number; side?: number; height: () => number; turn?: number; until?: () => boolean },
 ): Ride {
   const { ahead = 0, side = 0, height, turn = 0, until = null } = seat;
-  const on = { rise: 0, walks: false, inside: false, beat: null, ashore: null, swims: false };
+  const on = {
+    rise: 0,
+    walks: false,
+    inside: false,
+    beat: null,
+    ashore: null,
+    swims: false,
+    over: null,
+    pace: 0,
+  };
   return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until, ...on };
 }
 
 /** Whoever does that has his whole length on the planks. */
 const LIES: ReadonlySet<string> = new Set(['sleep']);
+
+/** How somebody goes who changes from a boat to the bank, or back: see `Ride`. */
+interface OnTheWay {
+  swims?: boolean;
+  over?: () => number | null;
+  pace?: number;
+}
 
 /** A place on the deck of a boat (`BodyRef.seats`), or any other point of it. */
 export type Deck = Readonly<Pick<Ride, 'ahead' | 'side' | 'turn'> & { height: number; rise?: number }>;
@@ -343,10 +363,10 @@ export function aboard(
     beat?: () => number;
     on?: () => number;
     inside?: boolean;
-    swims?: boolean;
-  } = {},
+  } & OnTheWay = {},
 ): Ride {
-  const { until = null, beat = null, on = (): number => height, inside = false, swims = false } = more;
+  const { until = null, beat = null, on = (): number => height, inside = false } = more;
+  const { swims = false, over = null, pace = 0 } = more;
   return {
     do: 'ride',
     why,
@@ -364,6 +384,8 @@ export function aboard(
     beat,
     ashore: null,
     swims,
+    over,
+    pace,
   };
 }
 
@@ -377,7 +399,7 @@ export function ashore(
   act: string,
   seconds: number,
   why: Why,
-  more: { until?: () => boolean; swims?: boolean } = {},
+  more: { until?: () => boolean } & OnTheWay = {},
 ): Ride {
   const step = aboard(boat, { ahead: 0, side: 0, height: 0, turn: 0 }, act, seconds, why, more);
   step.ashore = to;

@@ -156,7 +156,20 @@ export type Why = (typeof WHYS)[number];
  * What a card may say of a boat, or of those on board, in the place of a movement: that she is tied up for the night,
  * that the river is too low for her, or stands over the way down to her, and that poles push her off; that a crew with
  * paddles takes a rest; that somebody makes her fast at the bank, or unties her; and that they wait: for others on the
- * river to pass, or in the ferry for her to leave. Each has a sentence of its own, `life.doing.<why>.<state>`.
+ * river to pass, or in the ferry for her to leave; and that goods are carried ashore at a dock, or on board, over a
+ * plank that somebody has to haul out first. Each has a sentence of its own, `life.doing.<why>.<state>`.
  */
-export const STATES = ['night', 'low', 'flood', 'off', 'rest', 'ties', 'loosens', 'waits'] as const;
+export const STATES = [
+  'night',
+  'low',
+  'flood',
+  'off',
+  'rest',
+  'ties',
+  'loosens',
+  'waits',
+  'plank',
+  'unloads',
+  'loads',
+] as const;
 export type State = (typeof STATES)[number];

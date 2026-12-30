@@ -12,6 +12,7 @@ import { K } from '../../core/constants';
 import type { BuildingId } from '../../core/types';
 import { outOf } from '../afloat';
 import type { Being } from '../being';
+import type { Ids } from '../ids';
 import { type Laid, thingAt } from '../laid';
 import { G, TRUNK } from '../land';
 import { scatter, seedOf } from '../scatter';
@@ -24,7 +25,7 @@ import { deckAt, goesOver, onTheBank, pointOf, seatsOf, sideTo, stemOf } from '.
 import { trafficOf } from './traffic';
 
 /** Turns of the rope round a stake, or its other end in somebody's hand: on the map, and over the ground. */
-interface End {
+export interface End {
   readonly x: number;
   readonly y: number;
   readonly z: number;
@@ -124,6 +125,25 @@ const LONGER = [0.75, 1.5];
 const PIECE = 0.12;
 
 const apart = (a: Pick<End, 'x' | 'y'>, b: Pick<End, 'x' | 'y'>): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** The ropes that have been made, from the shortest to the longest. */
+export const ropesOf = (ids: Ids): BodyRef[] => ROPES.flatMap((name) => ids.bodyOf(name, 'stand') ?? []);
+
+/** Hangs a rope from one point to another. False: it would be so short that nothing is seen of it. */
+export function spans(rope: Laid, ropes: readonly BodyRef[], a: End, b: End): boolean {
+  const far = apart(a, b);
+  const long = Math.hypot(far, b.z - a.z);
+  if (long < PIECE) return false;
+  const k = LONGER.filter((most) => long > most).length;
+  rope.body = ropes[k] ?? rope.body;
+  rope.size = long / rope.body.box[0];
+  rope.x = a.x;
+  rope.y = a.y;
+  rope.z = a.z;
+  rope.heading = Math.atan2(b.y - a.y, b.x - a.x);
+  rope.pitch = Math.atan2(b.z - a.z, far);
+  return true;
+}
 
 /** Where he kneels at a stake; the place on her rail over which he gets there, null when he is ashore already; and how far he swims. */
 interface Way {
@@ -244,6 +264,8 @@ export class Mooring {
   /** Where she lay when no place has been found for a stake: nobody looks for one again there before that second. */
   private vain: Pick<End, 'x' | 'y'> | null = null;
   private notBefore = 0;
+  /** A plank lies over her rail on the side of the bank: nobody climbs over it there. */
+  planked = false;
   private readonly ropes: readonly BodyRef[];
 
   constructor(
@@ -254,7 +276,7 @@ export class Mooring {
     const { company, seed } = boat;
     const { ids, age } = company.town;
     stakesOf(company.town).join(this);
-    this.ropes = ROPES.flatMap((name) => ids.bodyOf(name, 'stand') ?? []);
+    this.ropes = ropesOf(ids);
     const rope = thingAt(ids, ROPES[0] as string, age, boat.x, boat.y, seed, (thing) => this.hangs(thing));
     if (!rope) return;
     // Where it sags as far as the ground the ground hides it.
@@ -341,20 +363,7 @@ export class Mooring {
   private hangs(rope: Laid): boolean {
     const { boat, ropes } = this;
     const end = boat.gone || boat.hidden ? null : this.end;
-    if (!end) return false;
-    const { x, y, z } = this.tie;
-    const far = apart(end, { x, y });
-    const long = Math.hypot(far, end.z - z);
-    if (long < PIECE) return false;
-    const k = LONGER.filter((most) => long > most).length;
-    rope.body = ropes[k] ?? rope.body;
-    rope.size = long / rope.body.box[0];
-    rope.x = x;
-    rope.y = y;
-    rope.z = z;
-    rope.heading = Math.atan2(end.y - y, end.x - x);
-    rope.pitch = Math.atan2(end.z - z, far);
-    return true;
+    return end !== null && spans(rope, ropes, this.tie, end);
   }
 
   // ---------------------------------------------------------------- which stake
@@ -491,7 +500,7 @@ export class Mooring {
   private get rails(): readonly Deck[] {
     const { boat } = this;
     const bank = sideTo(this.inland(boat).bank);
-    const plank = seatsOf(boat, 'plank').find(({ side }) => side * bank > 0);
+    const plank = this.planked ? undefined : seatsOf(boat, 'plank').find(({ side }) => side * bank > 0);
     return plank ? [stemOf(boat, bank), plank] : [stemOf(boat, bank)];
   }
 

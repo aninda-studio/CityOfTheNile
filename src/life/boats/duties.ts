@@ -3,8 +3,8 @@
 // What each man has to do on a boat that goes up and down the river, and at which of her places: who steers, who looks
 // out and feels for the bed with a long pole, who hauls at the rope of the sail, who has the ropes of its yard in his
 // hands up on the roof of the deck house, who pushes her off with a pole, and who sleeps where
-// (docs/research/visual/town-boats.md, "boats"; docs/research/life/ranks.md 5.2). Who of the hands does which, and who
-// gets one of the few places to lie down, are guesses.
+// (docs/research/visual/town-boats.md, "boats"; docs/research/life/ranks.md 5.2). At a dock some of the hands carry her
+// goods over the plank (loading.ts). Who of them does which, and who gets one of the few places to lie down, are guesses.
 import type { Being } from '../being';
 import type { Hull } from '../kinds/boats';
 import type { Deck } from '../steps';
@@ -13,7 +13,17 @@ import { AMIDSHIPS, driversOf, holdOf, oarFor, poleAt, seatsOf, steersOf } from 
 
 /** What one of the crew has to do. */
 export type Task =
-  'steers' | 'sounds' | 'drives' | 'poles' | 'hauls' | 'braces' | 'rests' | 'sleeps' | 'ties' | 'loosens';
+  | 'steers'
+  | 'sounds'
+  | 'drives'
+  | 'poles'
+  | 'hauls'
+  | 'braces'
+  | 'rests'
+  | 'sleeps'
+  | 'ties'
+  | 'loosens'
+  | 'carries';
 
 /** What he has to do, at which place, and with what in his hands. The same place is always the same object. */
 export interface Post {
@@ -37,12 +47,18 @@ export interface Trim {
   readonly hauls: boolean;
   /** What has to be done with the rope that holds her at the bank. */
   readonly rope: 'ties' | 'loosens' | '';
+  /** So many of the hands carry goods over the plank, which lies on that side of her. */
+  readonly carry: number;
+  readonly plank: -1 | 1;
 }
 
 /** Hands on a large boat. */
 const HANDS = 8;
 /** Whoever lies along the ship takes up so many tiles before and behind his middle, and to each side. */
 const LIES = { along: 0.18, aside: 0.05 };
+/** Of the hands so many carry goods at most, and each needs so much room along the place where they stand. */
+const PORTERS = 4;
+const NEEDS = 0.125;
 
 export class Crew {
   readonly steers: readonly Seat[];
@@ -56,6 +72,8 @@ export class Crew {
   /** The hand who is nearest to the stern, on her right and on her left. */
   private readonly last: Readonly<Record<-1 | 1, number>>;
   private readonly cabin: readonly Seat[];
+  /** Those of the hands who carry goods when the bank is on her right, or on her left. */
+  private readonly porters: Readonly<Record<-1 | 1, readonly number[]>>;
   /** On the roof there is room to lie along the ship. */
   private readonly aloft: readonly Deck[];
 
@@ -79,7 +97,29 @@ export class Crew {
     const spare = Math.max(0, right.length - rope.length);
     this.ropes = this.hands.map((_, n) => (right.includes(n) ? rope[right.indexOf(n) - spare] : undefined));
     this.beds = this.bedsOf();
+    this.porters = { 1: this.portersOf(1), [-1]: this.portersOf(-1) };
   }
+
+  /**
+   * Those who sit nearest to the goods on the side of the bank, so that nobody else sits where they go past; the one who
+   * sits nearest to the bow goes first. He who sees to her rope does not carry.
+   */
+  private portersOf(bank: -1 | 1): number[] {
+    const hold = holdOf(this.boat);
+    if (!hold) return [];
+    const most = Math.min(PORTERS, Math.floor((hold.to - hold.from + 0.05) / NEEDS));
+    const far = ({ ahead, side }: Seat): number =>
+      Math.abs(ahead - (hold.from + hold.to) / 2) + (side * bank > 0 ? 0 : 1);
+    const hands = this.hands.map((seat, n) => ({ seat, n })).slice(1);
+    hands.sort((a, b) => far(a.seat) - far(b.seat));
+    return hands
+      .slice(0, most)
+      .sort((a, b) => b.seat.ahead - a.seat.ahead)
+      .map(({ n }) => n);
+  }
+
+  /** The numbers of those hands who carry goods when the bank is on her right (1) or on her left (-1), the first first. */
+  readonly gang = (bank: -1 | 1): readonly number[] => this.porters[bank];
 
   /** Whether there is room to lie at a place beside the goods on her deck. */
   private isBesideGoods({ ahead, side }: Seat): boolean {
@@ -144,6 +184,10 @@ export class Crew {
     const at = this.placeOf(me, trim);
     // The hand who sits nearest to the bow sees to that, and before he lies down.
     if (ashore && me.role === 'hand' && me.n === 0) return { task: ashore, at, act: 'stand', tool: '' };
+    if (trim.carry > 0 && me.role === 'hand') {
+      const k = this.porters[trim.plank].indexOf(me.n);
+      if (k >= 0 && k < trim.carry) return { task: 'carries', at, act: 'stand', tool: '' };
+    }
     if (asleep) {
       const bed = this.bedOf(me);
       return { task: 'sleeps', at: bed ?? at, act: bed ? 'sleep' : 'squat', tool: '' };

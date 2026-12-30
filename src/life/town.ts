@@ -977,6 +977,8 @@ export class Town implements Ground {
     else if (step.do === 'leap') done = this.leapOnwards(me, step, dt, seen);
     else done = this.soarOnwards(me, step, dt, seen);
     if (me.squeeze > 0) me.squeeze -= dt;
+    // Whoever is on a plank between a boat and the bank is on neither.
+    const onGround = !me.bearer || (me.ashore && me.z === 0);
     if (seen && !me.hidden) {
       if (step.do === 'sail') {
         settle(me, dt, this, this.windMean);
@@ -988,10 +990,10 @@ export class Town implements Ground {
         }
         sidle(me, dt, this);
         settle(me, dt, this, this.windMean);
-        if (!me.bearer || me.ashore) this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
+        if (onGround) this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
       } else if (me.mix > 0) me.mix = Math.max(0, me.mix - dt * 3);
     } else if (!me.hidden) this.inTheWater(me);
-    const treads = !me.air && !me.hidden && !me.door && (!me.bearer || me.ashore) && step.do !== 'sail';
+    const treads = !me.air && !me.hidden && !me.door && onGround && step.do !== 'sail';
     if (treads && (me.x !== x || me.y !== y)) this.footfall.tread(me);
     if (done) this.end(me, step);
   }
@@ -1683,7 +1685,8 @@ export class Town implements Ground {
     const far = Math.hypot(x, y);
     const atOnce = !seen || me.skips > 0;
     // Only on dry land does one walk as fast as ever.
-    const pace = me.afloat ? me.kind.swims : me.pace * (me.z + me.sunk > 0 ? ON_BOARD : 1);
+    const own = me.pace * (me.z + me.sunk > 0 ? ON_BOARD : 1);
+    const pace = me.afloat ? me.kind.swims : step.pace || own;
     const walks = pace * dt;
     const there = atOnce || far <= walks;
     me.deckX += there ? x : (x / far) * walks;
@@ -1727,9 +1730,16 @@ export class Town implements Ground {
   }
 
   /** How high the feet are of whoever goes over a deck, or between it and the bank: below 0 where he wades or swims. */
-  private footing(me: Being, { whom, ashore, height, swims }: Ride): number {
+  private footing(me: Being, { whom, ashore, height, swims, over }: Ride): number {
+    const out = outOf(whom, me.deckX, me.deckY);
+    const plank = over?.() ?? null;
+    if (plank !== null) {
+      me.ashore = out > 0;
+      me.afloat = false;
+      return plank;
+    }
     // Past her rail he steps down at once, and up when he comes near to it.
-    me.ashore = outOf(whom, me.deckX, me.deckY) > (ashore ? STEPS.down : STEPS.up);
+    me.ashore = out > (ashore ? STEPS.down : STEPS.up);
     const depth = me.ashore ? Math.max(0, this.land.depthAt(me.x, me.y)) : 0;
     me.afloat = swims && me.kind.swims > 0 && floats(me, depth);
     // Whoever is only taken over goes as on a bank that is no deeper than he can stand in.

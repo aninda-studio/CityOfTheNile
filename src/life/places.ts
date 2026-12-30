@@ -200,12 +200,21 @@ export interface Post {
   readonly z: number;
 }
 
+/** Mats on the ground on which goods are put down: their corner, and how far they reach from there. */
+export interface Pile {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
 interface Known {
   key: string;
   doors: readonly Door[];
   works: readonly WorkPlace[];
   fires: readonly Point[];
   posts: readonly Post[];
+  piles: readonly Pile[];
   yard: Yard | null;
   height: number;
 }
@@ -278,6 +287,11 @@ export class Places {
     return this.about(b).posts;
   }
 
+  /** The mats for goods in its picture, once it is finished: the first for what comes ashore, the second for what goes on board. */
+  piles(b: Building): readonly Pile[] {
+    return this.about(b).piles;
+  }
+
   /** The floor of its yard, once it is finished; null where the workshop knows of none. */
   yard(b: Building): Yard | null {
     return this.about(b).yard;
@@ -338,6 +352,10 @@ export class Places {
       works: placesOf(b, files),
       fires: b.built < 1 ? [] : firesOf(b, files),
       posts: b.built < 1 ? [] : (files?.look.posts ?? []).map(([x, y, z]) => ({ x: b.x + x, y: b.y + y, z })),
+      piles:
+        b.built < 1
+          ? []
+          : (files?.look.piles ?? []).map(([x, y, w, h]) => ({ x: b.x + x, y: b.y + y, w, h })),
       yard,
       height: heightOf(b, files),
     };
