@@ -193,11 +193,19 @@ const WATERS: ReadonlySet<What> = new Set(['bank', 'bed', 'shallows', 'deep', 'b
 /** What a tile offers of shade. */
 const Shade = { None: 0, Tree: 1, EastOfWall: 2, NorthOfWall: 3 } as const;
 
+/** A stake for the ropes of boats: where the rope goes round it, `z` tiles over the ground. */
+export interface Post {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
 interface Known {
   key: string;
   doors: readonly Door[];
   works: readonly WorkPlace[];
   fires: readonly Point[];
+  posts: readonly Post[];
   yard: Yard | null;
   height: number;
 }
@@ -265,6 +273,11 @@ export class Places {
     return this.about(b).fires;
   }
 
+  /** The stakes in its picture to which boats are tied, once it is finished. */
+  posts(b: Building): readonly Post[] {
+    return this.about(b).posts;
+  }
+
   /** The floor of its yard, once it is finished; null where the workshop knows of none. */
   yard(b: Building): Yard | null {
     return this.about(b).yard;
@@ -324,6 +337,7 @@ export class Places {
       doors: this.findDoors(b, files).map((door) => ({ ...door, yard })),
       works: placesOf(b, files),
       fires: b.built < 1 ? [] : firesOf(b, files),
+      posts: b.built < 1 ? [] : (files?.look.posts ?? []).map(([x, y, z]) => ({ x: b.x + x, y: b.y + y, z })),
       yard,
       height: heightOf(b, files),
     };

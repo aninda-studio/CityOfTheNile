@@ -8,7 +8,7 @@ import type { Being } from './being';
 const LARGE = 1.2;
 
 /** Whether somebody is on the ground and to be seen. */
-const isThere = (b: Being): boolean => !(b.hidden || b.air || b.gone || b.bearer || b.holed);
+const isThere = (b: Being): boolean => !(b.hidden || b.air || b.gone || (b.bearer && !b.ashore) || b.holed);
 
 export class CrowdGrid {
   private w = 0;

@@ -109,8 +109,9 @@ def mooring_long(b):
 @body(LAID, 'post', near=150, far=40)
 def post(b):
     """A stake as thick as a leg, driven in, its head beaten broad; three turns of the rope round it. It leans away from the boat, which lies before it."""
+    # Its foot is in the earth, pointed: the game shows only what stands out of the ground, and lets it sink in at each blow.
     a = (-0.16, 0.0, 1.0)
-    turned(b, (0, 0, -0.10), [(0.070, 0.0), (0.068, 0.62), (0.086, 0.655), (0.078, 0.685), (0.0, 0.690)], 0, 8, axis=a)
+    turned(b, (0.0672, 0, -0.42), [(0.016, 0.0), (0.070, 0.16), (0.068, 0.94), (0.086, 0.975), (0.078, 1.005), (0.0, 1.010)], 0, 8, axis=a)
     for k in range(3):
         h = 0.20 + 0.048 * k
         turned(b, (-0.16 * (h + 0.10), 0.0, h), [(0.070, -0.022), (0.094, 0.0), (0.070, 0.022)], 1, 8, axis=a, far=False)

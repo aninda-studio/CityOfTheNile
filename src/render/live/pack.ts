@@ -217,8 +217,10 @@ export class Packing {
     floats[o + 4] = f.heading;
     floats[o + 5] = f.pitch;
     floats[o + 6] = f.roll;
-    // Below 0 it says that the body stands in the corn, and up to which height the stalks before it reach.
-    floats[o + 7] = inWater ? 1 : f.corn > 0 && f.z <= 0.01 ? -f.corn : 0;
+    // Below 0 it says that the body stands in the corn, and up to which height the stalks before it reach. A stake
+    // that is being driven into the ground stands in it whatever its height.
+    const hides = f.corn > 0 && (f.z <= 0.01 || model.set === 'things');
+    floats[o + 7] = inWater ? 1 : hides ? -f.corn : 0;
     const now = momentOf(this.now, actFor(body, f, f.act), f.phase, body.bones);
     floats[o + 8] = now.a;
     floats[o + 9] = now.b;

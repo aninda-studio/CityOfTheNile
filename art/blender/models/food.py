@@ -736,10 +736,9 @@ def reed_hut(x, y, w, d, h):
 
 
 def splitting_board(x, y):
-    """A sloping board propped on a peg, a fish on it, and the scraps beside it."""
-    rod((x + 0.07, y, 0), (x + 0.07, y, 0.07), 0.010, 'woodup')
-    box(x - 0.09, y - 0.045, 0.19, 0.09, 0.014, 'woodpale', z=0.030, tilt=-20, bevel=0.004)
-    split_fish([(x, y, 0)], 0.052, 0.95)
+    """A low block of wood, a fish on it, and the scraps beside it."""
+    box(x - 0.09, y - 0.05, 0.19, 0.10, 0.036, 'woodpale', turn=6, bevel=0.010)
+    split_fish([(x, y, 0)], 0.038, 0.95)
     scattered(x - 0.03, y + 0.09, 26, 0.09, 0.018, 'bonebits', name='scraps')
 
 
@@ -747,11 +746,11 @@ def splitting_board(x, y):
 def fishery():
     v, step = variant(), building()
     if v == 0:
-        hut, rail, raft, board, basket_at = (0.20, 0.17, 0.50, 0.44, 0.44), (0.86, 0.30, 0.98), (1.28, 1.62, 1.04, -7), (0.44, 1.12), (0.92, 1.18)
+        hut, rail, board, basket_at = (0.20, 0.17, 0.50, 0.44, 0.44), (0.86, 0.30, 0.98), (0.44, 1.12), (0.92, 1.18)
         rows, coil, brazier = [(1.12 + 0.105 * i, 0.72 + 0.115 * j, 78) for j in range(3) for i in range(7)], (0.20, 1.52), (0.22, 0.86)
         mat = (1.05, 0.63, 0.80, 0.37)
     else:
-        hut, rail, raft, board, basket_at = (1.30, 0.15, 0.48, 0.42, 0.43), (0.12, 0.62, 1.02), (0.66, 1.70, 1.00, 5), (1.36, 1.14), (1.72, 1.28)
+        hut, rail, board, basket_at = (1.30, 0.15, 0.48, 0.42, 0.43), (0.12, 0.62, 1.02), (1.36, 1.14), (1.72, 1.28)
         rows, coil, brazier = [(0.20 + 0.112 * i, 1.02 + 0.115 * j, 94) for j in range(3) for i in range(7)], (1.76, 1.62), (1.80, 0.86)
         mat = (0.12, 0.93, 0.84, 0.37)
     stage.mass(hut[0], hut[1], 0.05, 0.05, hut[4], True)
@@ -777,13 +776,6 @@ def fishery():
         mat_on_ground(*mat, 'reed')
         c = rng('gaps')
         split_fish([(p[0] + c.uniform(-.012, .012), p[1] + c.uniform(-.012, .012), p[2] + c.uniform(-14, 14)) for p in rows if c.random() < 0.84])
-        for i, (dx, dy, m) in enumerate(((0, 0, 'reedx'),)):        # one raft drawn up on the bank, its pole beside it
-            papyrus_boat(raft[0], raft[1], raft[2], 0.20, m=m, turn=raft[3])
-        a = math.radians(raft[3])
-        px, py = raft[0] - 0.02, raft[1] - 0.20
-        rod((px - 0.42 * math.cos(a), py - 0.42 * math.sin(a), 0.012), (px + 0.36 * math.cos(a), py + 0.36 * math.sin(a), 0.014), 0.009, 'woodpale')
-        for q in (-1, 1):                                       # its foot is forked
-            rod((px + 0.35 * math.cos(a), py + 0.35 * math.sin(a), 0.014), (px + 0.41 * math.cos(a), py + 0.41 * math.sin(a) + q * 0.022, 0.014), 0.006, 'woodpale')
         splitting_board(*board)
         bx, by = basket_at                                      # the morning's catch: a few big fish, not a heap of small ones
         basket(bx, by, 0.075, 0.07)

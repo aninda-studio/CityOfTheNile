@@ -321,6 +321,9 @@ describe('the places of the crews', () => {
   ] as const;
   const LIES_HIGH = 0.09;
 
+  /** Where her rope is made fast, where one steps on board, and where a plank from the bank lies. */
+  const ON_THE_RAIL: readonly string[] = ['tie', 'over', 'plank'];
+
   type Corner = readonly [ahead: number, side: number, high: number];
 
   /** How high the surfaces of a hull are over a point of it, from the keel up. Her oars, which move, do not count. */
@@ -366,7 +369,8 @@ describe('the places of the crews', () => {
     const levels = levelsOf(model);
     expect(model.seats?.length).toBeGreaterThan(2);
     for (const [role, ahead, side, height] of model.seats ?? []) {
-      if (role === 'tie') continue;
+      // What lies on her rail and not on her deck: these have tests of their own below.
+      if (ON_THE_RAIL.includes(role)) continue;
       expect(Object.keys(DOES)).toContain(role);
       expect(Object.keys(acts)).toContain(DOES[role]);
       expect(Math.abs(ahead)).toBeLessThan(length / 2);
@@ -386,11 +390,50 @@ describe('the places of the crews', () => {
     expect(ties.length).toBe(1);
     for (const [, ahead, side, height] of ties) {
       // Before everybody's place, also before that of the look-out at the bow.
-      for (const [role, at] of model.seats ?? []) if (role !== 'tie') expect(ahead).toBeGreaterThan(at + 0.1);
+      for (const [role, at] of model.seats ?? [])
+        if (role !== 'tie') expect(ahead).toBeGreaterThan(at + (role === 'over' ? 0 : 0.1));
       expect(side).toBe(0);
       expect(offDeck(levelsOf(model)(ahead, side), height)).toBeLessThan(0.013);
     }
   });
+
+  it.each(hulls)('%s: one steps on board over her rail, at the bow', (name, model) => {
+    const levels = levelsOf(model);
+    const over = seatsOf(model, 'over');
+    // The prow of the crescent curls up high above a man's head: there one comes in on either side of it.
+    expect(over.map(([, , side]) => Math.sign(side))).toEqual(name === 'crescent' ? [1, -1] : [0]);
+    for (const [, ahead, side, height] of over) {
+      expect(ahead).toBe(over[0]?.[1]);
+      expect(Math.abs(side)).toBeCloseTo(Math.abs(over[0]?.[2] ?? 0), 5);
+      expect(offDeck(levels(ahead, side), height), `${ahead} ${side}`).toBeLessThan(0.013);
+      // Nothing of her stands in his way there up to a man's head.
+      expect(levels(ahead, side).filter((level) => level > height + 0.013 && level < height + 0.33)).toEqual(
+        [],
+      );
+      if (name === 'crescent') continue;
+      // Everybody who works or lies on board has his place behind it.
+      for (const [role, at] of model.seats ?? [])
+        if (!ON_THE_RAIL.includes(role)) expect(ahead, role).toBeGreaterThan(at + 0.05);
+    }
+  });
+
+  it.each(hulls.filter(([, model]) => seatsOf(model, 'cabin').length > 0))(
+    '%s: a plank from the bank finds her rail, on either side',
+    (_name, model) => {
+      const levels = levelsOf(model);
+      const [right, left, ...more] = seatsOf(model, 'plank');
+      if (!right || !left) throw new Error('no place for a plank');
+      expect(more).toEqual([]);
+      expect(right[2]).toBeGreaterThan(0.1);
+      expect(left).toEqual([left[0], right[1], -right[2], right[3], -right[4]]);
+      for (const [, ahead, side, height] of [right, left]) {
+        expect(offDeck(levels(ahead, side), height), `${side}`).toBeLessThan(0.013);
+        // It is her outermost board: just beside it there is nothing of her any more at that height.
+        const beside = levels(ahead, side + Math.sign(side) * 0.05);
+        expect(beside.filter((level) => level > height - 0.03)).toEqual([]);
+      }
+    },
+  );
 
   it.each(moored)(
     '%s: whoever sleeps on deck lies on the planks from head to feet, in nobody and in no wall',

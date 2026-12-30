@@ -144,6 +144,8 @@ def cells(m, look):
     starts = [(x, y) for x, y, z, *_ in stage.now.folk if z < 0.12] + list(stage.now.doors)
     if not any(water[min(int(y * PER), water.shape[0] - 1), min(int(x * PER), water.shape[1] - 1)] for x, y, *_ in stage.now.folk):
         floor[water] = np.nan
+    for x, y, w, d in stage.now.piles:                  # goods lie there most of the time
+        floor[int(y * PER):math.ceil((y + d) * PER), int(x * PER):math.ceil((x + w) * PER)] = np.nan
     level = np.round(np.nan_to_num(floor, nan=99.0) / RISE)
     good = reached(floor, starts) & (level < LEVELS)
     return np.where(good, 1 + 2 * np.minimum(level, LEVELS) + roofed, 0).astype(int)

@@ -141,6 +141,7 @@ def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood', 'front'
         out['front'] = ImageChops.multiply(z.getchannel('R'), z.getchannel('A').point(lambda v: 255 if v > 127 else 0))
     out['smoke'] = list(stage.now.smokes)
     out['folk'], out['doors'] = list(stage.now.folk), list(stage.now.doors)
+    out['posts'], out['piles'] = list(stage.now.posts), list(stage.now.piles)
     out['frame'] = (x0, y0, x1, y1)
     return out
 
@@ -341,8 +342,9 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
                 rec['smoke'] = [list(p) for p in shot['smoke']]
                 if shot['folk']:
                     rec['folk'] = [list(p) for p in shot['folk']]
-                if shot['doors']:
-                    rec['doors'] = [list(p) for p in shot['doors']]
+                for noted in ('doors', 'posts', 'piles'):
+                    if shot[noted]:
+                        rec[noted] = [list(p) for p in shot[noted]]
             elif state.startswith('site') and shot['folk']:
                 rec.setdefault('folkSite', {})[state] = [list(p) for p in shot['folk']]
             if state == 'idle' or state.startswith('site'):

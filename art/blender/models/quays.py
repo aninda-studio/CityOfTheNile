@@ -37,14 +37,29 @@ class Shore:
         act = PAINTED.get(act, act) if stage.now.painted else act
         person(x, y, act, self.turn(way), **how)
 
+    def mats(self, u, v, along, inland):
+        """Two mats side by side, for goods that come and go: (u, v) is the middle of the place."""
+        c = stage.rng(f'mats{u}')
+        w, d = (along, inland) if self.side in 'ns' else (inland, along)
+        x, y = self.at(u, v)
+        pile(x - w / 2, y - d / 2, w, d)
+        with item():
+            for q in (-1, 1):
+                wide = w > d
+                mw, md = (w * 0.47, d * 0.9) if wide else (w * 0.9, d * 0.47)
+                mx, my = (x + q * w * 0.25, y) if wide else (x, y + q * d * 0.25)
+                box(mx - mw / 2, my - md / 2, mw, md, 0.007, 'reed', turn=c.uniform(-5, 5), bevel=0.002)
+
 
 def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
-    """A heavy stake driven in with mallets, its head beaten broad; turns of rope round it, perhaps a rope to a point."""
+    """A heavy stake driven in with mallets, its head beaten broad; turns of rope round it, perhaps the end of one. The
+    game ties its boats to it."""
     x, y = s.at(u, v)
     z = 0
     a = math.radians(s.inland)
     k = h * math.tan(math.radians(lean))
     tx, ty = x + k * math.cos(a), y + k * math.sin(a)
+    post(x + (tx - x) * 0.4, y + (ty - y) * 0.4, z + h * 0.4)
     ready = state() == 'site3' or (state() == 'site2' and u < s.L * 0.6)      # the last thing done on a new landing place
     with stage.only('site') if ready else item():
         rod((x, y, z - 0.02), (tx, ty, z + h), r, 'trunk', r2=r * 0.92, n=10)
@@ -56,91 +71,6 @@ def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
         if rope:
             p, e = (x + (tx - x) * 0.4, y + (ty - y) * 0.4, z + h * 0.4), rope
             tube([tuple(p[k] + (e[k] - p[k]) * t - (0.10 * t * (1 - t) if k == 2 else 0) for k in range(3)) for t in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1)], 0.0075, 'rope', n=5)
-
-
-def sheer(t, length, h):
-    """Height of a hull's rim, from the stern (-1) to the bow (1): the ends rise."""
-    return h + length * 0.105 * abs(t) ** 2.6
-
-
-def keel(t, length, h):
-    """Height of a hull's bottom above the line that it lies on: flat in the middle, lifted at the ends."""
-    return (sheer(t, length, h) - 0.022) * max(0.0, (abs(t) - 0.42) / 0.58) ** 1.7
-
-
-def hull(cx, cy, angle, length, wide, h=0.15, base=0.0, tip=0.0, m='town-boatwood', thwarts=5, deck=(-0.55, 0.1), rail='town-boatred', worn=False):
-    """A working river boat, broad and flat, lying on the bank: short thick planks joined edge to edge, ends hanging over.
-    `angle`: the way its bow points; `base`, `tip`: height of the ground under stern and bow. Gives the place of a point in it."""
-    a = math.radians(angle)
-    rows, ring = 25, 11
-
-    def half(t):
-        return wide / 2 * (1 - 0.66 * abs(t) ** 2.8) * (1 - 0.08 * t)
-
-    def rim(t):
-        return sheer(t, length, h)
-
-    def low(t):
-        return keel(t, length, h)
-
-    def at(t, q, z):
-        lx, ly = t * length / 2, q
-        ground = base + (tip - base) * (t + 1) / 2
-        return (cx + lx * math.cos(a) - ly * math.sin(a), cy + lx * math.sin(a) + ly * math.cos(a), ground + z)
-    outer, inner = [], []
-    for i in range(rows):
-        t = i / (rows - 1) * 2 - 1
-        for k in range(ring):
-            q = k / (ring - 1) * 2 - 1
-            z = low(t) + (rim(t) - low(t)) * abs(q) ** 3.0
-            outer.append(at(t, half(t) * q, z))
-            inner.append(at(t * 0.985, (half(t) - 0.013) * q, max(z + 0.012 * (1 - abs(q) ** 6), low(t) + 0.012)))
-    n = len(outer)
-    faces = []
-    for i in range(rows - 1):
-        for k in range(ring - 1):
-            j = i * ring + k
-            faces += [(j, j + 1, j + ring + 1, j + ring), (n + j, n + j + ring, n + j + ring + 1, n + j + 1)]
-        for k in (0, ring - 1):
-            j = i * ring + k
-            faces.append((j, j + ring, n + j + ring, n + j))
-    for i in (0, rows - 1):
-        faces += [(i * ring + k, i * ring + k + 1, n + i * ring + k + 1, n + i * ring + k) for k in range(ring - 1)]
-    mesh(outer + inner, faces, m, smooth=False, name='hull')
-    for q in (-1, 1):                                   # the gunwale, a line of worn red
-        tube([at(t / 12, q * (half(t / 12) - 0.004), rim(t / 12) + 0.004) for t in range(-12, 13)], 0.0105, rail or m, n=6)
-        # the seams of the planks, broken joints
-        for lift in (0.42, 0.74):
-            tube([at(t / 12, q * (half(t / 12) * (lift ** (1 / 3.0)) + 0.0015), low(t / 12) + (rim(t / 12) - low(t / 12)) * lift) for t in range(-10, 11)], 0.0024, 'dark', n=4)
-    for i in range(thwarts):                            # beams across, let through the sides
-        t = -0.62 + 1.24 * i / max(1, thwarts - 1)
-        rod(at(t, -half(t) - 0.012, rim(t) - 0.024), at(t, half(t) + 0.012, rim(t) - 0.024), 0.0125, 'wood', n=7)
-    if deck:                                            # loose boards laid on the beams, one or two gone
-        c = stage.rng(f'deck{cx:.2f}')
-        k = round((deck[1] - deck[0]) * length / 2 / 0.052)
-        for i in range(k):
-            if c.random() < 0.14:
-                continue
-            t = deck[0] + (deck[1] - deck[0]) * (i + 0.5) / k
-            w = half(t) - 0.02
-            d = 0.044 / length
-            p = [at(t - d, -w, rim(t) - 0.012), at(t + d, -w + c.uniform(0, .01), rim(t) - 0.012), at(t + d, w - c.uniform(0, .015), rim(t) - 0.012), at(t - d, w, rim(t) - 0.012)]
-            mesh(p + [(x, y, z + 0.009) for x, y, z in p], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'woodpale', 0.002)
-    return lambda t, q, z=0.0: at(t, q * half(t), rim(t) + z)
-
-
-custom('town-boatred', base='#8d4c36', shade='#6f3a29', light='#a56a50', kind='paint', bump=0.15)
-custom('town-boatwood', base='#a98455', shade='#866440', light='#c09c6c', bump=0.35, grain=18)
-
-
-def plank(s, u0, v0, u1, v1, wide=0.075, up0=0.0, up1=0.0, m='woodpale'):
-    """One long plank from (u0, v0) to (u1, v1) on the bank."""
-    a, b = s.at(u0, v0), s.at(u1, v1)
-    z0, z1 = 0.006 + up0, 0.006 + up1
-    d = math.hypot(b[0] - a[0], b[1] - a[1])
-    nx, ny = -(b[1] - a[1]) / d * wide / 2, (b[0] - a[0]) / d * wide / 2
-    p = [(a[0] - nx, a[1] - ny, z0), (b[0] - nx, b[1] - ny, z1), (b[0] + nx, b[1] + ny, z1), (a[0] + nx, a[1] + ny, z0)]
-    mesh(p + [(x, y, z + 0.016) for x, y, z in p], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m, 0.004)
 
 
 def pole_on_ground(s, u0, v0, u1, v1, r=0.011, up=0.0, blade=False, m='wood'):
@@ -182,64 +112,38 @@ def washed_up(s, spots):
 
 @model('dock', 3, 2, facings=('w', 'e', 'n', 's'), uneven=0.5)
 def dock():
+    """A bank trodden smooth, with heavy stakes for the ropes of the ships and a clerk's mat. The ships themselves, the
+    plank to their decks, and whatever is landed or waits to be taken along come and go: the game puts them there."""
     s = Shore()
-    c = rng()
     deep = s.D > 2.5                                    # three tiles inland and two along the shore, or the other way
-    # a boat hauled up at one end, on logs and wedged upright
-    bu, bv, blen = (0.42, 0.86, 1.5) if deep else (0.5, 0.74, 1.36)
-    x, y = s.at(bu, bv)
-    with item():
-        stern, bow = 0.036, 0.056
-        in_boat = hull(x, y, s.turn(-5), blen, 0.46, base=stern, tip=bow)
-        for t, w in ((-0.2, 0.5), (0.24, 0.2)):         # wedges that keep it upright
-            for q in (-1, 1):
-                a, b = s.at(bu + 0.17 * q, bv + t), s.at(bu + 0.29 * q, bv + t + 0.05 * w)
-                rod((*a, stern + (bow - stern) * (t / blen + 0.5) + 0.05), (*b, 0.01), 0.013, 'bark', n=7)
-        for v in (bv - 0.26, bv + 0.02, bv + 0.30):
-            r = (stern + (bow - stern) * ((v - bv) / blen + 0.5)) / 2
-            rod((*s.at(bu - 0.2, v), r), (*s.at(bu + 0.21, v + 0.02), r), r, 'trunk', n=9)
-        rope_in(in_boat)
-    # mooring stakes; the first holds the boat, the others wait for those that come
-    stake(s, bu + 0.38, 0.98 if deep else 0.92, 0.2, rope=in_boat(0.86, 0.2, 0.0))
-    stake(s, 1.24 if deep else 1.3, 0.40, 0.21, 0.028)
-    stake(s, 1.84 if deep else 2.12, 0.36, 0.18, 0.025, 12)
-    if not deep:
-        stake(s, 2.82, 0.42, 0.2, 0.027, 5)
+    for u, v, h, r, lean in ((0.80, 0.98, 0.2, 0.026, 8), (1.24, 0.40, 0.21, 0.028, 8), (1.84, 0.36, 0.18, 0.025, 12)) if deep else ((0.88, 0.92, 0.2, 0.026, 8), (1.30, 0.40, 0.21, 0.028, 8), (2.12, 0.36, 0.18, 0.025, 12), (2.82, 0.42, 0.2, 0.027, 5)):
+        stake(s, u, v, h, r, lean)
     with item():
         for u, v, r in ((1.10, 0.55, 0.06), (1.74 if deep else 2.0, 0.55, 0.07)):
             coil(s, u, v, r)
-        # one long plank, ready to be pushed out to a deck
-        pu = 1.52 if deep else 1.66
-        plank(s, pu + 0.05, 1.02, pu - 0.02, 0.03, 0.085, up0=0.012, up1=0.022)
-        # oars, poles and a mast off the boat
-        pole_on_ground(s, bu + 0.30, 1.02, bu + 0.36, 0.2, blade=True)
-        pole_on_ground(s, bu + 0.345, 1.0, bu + 0.42, 0.24, blade=True)
-    goods(s, c, deep)
+        # the clerk's place: a mat, his box and pot
+        u, v = (1.62, 1.86) if deep else (1.44, 1.62)
+        x, y = s.at(u, v)
+        box(x - 0.14, y - 0.11, 0.28, 0.22, 0.008, 'reed', turn=9, bevel=0.002)
+        x, y = s.at(u + 0.14, v + 0.04)
+        box(x - 0.04, y - 0.025, 0.08, 0.05, 0.045, 'wood', turn=20, bevel=0.004)
+        bowl(x + 0.02, y + 0.07, 0.022, 'potpale')
+    # mats for what has been landed, and for what is to go
+    for u, v, along, inland in ((0.44, 2.34, 0.66, 0.56), (1.40, 2.52, 0.74, 0.44)) if deep else ((2.48, 1.50, 0.66, 0.56), (0.60, 1.58, 0.74, 0.44)):
+        s.mats(u, v, along, inland)
     poles(s, 0.5, 0.95)
     washed_up(s, ((1.15, 1.25, 70), (1.62, 1.05, 60), (0.9, 1.5, 40)) if deep else ((1.5, 1.05, 70), (2.2, 0.95, 60), (1.2, 1.2, 40)))
     with working():
         if deep:
             s.folk(1.62, 1.86, 'write', 200, wear='long', hair='wig', who='official')
             s.folk(1.50, 0.86, 'shoulder', 0, holds='sack', wear='loin', phase=0.2)
-            s.folk(1.40, 0.42, 'hammer', 160, wear='loin')
-            s.folk(1.06, 1.60, 'lift', 60, wear='loin')
+            s.folk(1.735, 0.385, 'hammer', 90, wear='loin')     # at the last stake, out of the way of a ship's own man
+            s.folk(0.55, 1.98, 'lift', 0, wear='loin')
         else:
             s.folk(1.44, 1.62, 'write', 200, wear='long', hair='wig', who='official')
             s.folk(1.66, 0.84, 'shoulder', 0, holds='sack', wear='loin', phase=0.2)
-            s.folk(2.27, 0.44, 'hammer', 170, wear='loin')
-            s.folk(1.94, 1.36, 'lift', 60, wear='loin')
-
-
-def rope_in(p):
-    """What is left in a boat laid up: a coil, a bailing jar, a folded mat."""
-    x, y, z = p(0.34, 0.1, -0.085)
-    for i in range(3):
-        r = 0.045 - 0.004 * i
-        tube([(x + r * math.cos(t * math.tau / 12), y + r * math.sin(t * math.tau / 12), z + 0.012 * i) for t in range(13)], 0.008, 'rope', n=5)
-    x, y, z = p(-0.12, -0.3, 0.0)
-    jar(x, y, 0.7, 'pot', z=z)
-    x, y, z = p(-0.3, 0.2, 0.0)
-    box(x - 0.05, y - 0.05, 0.12, 0.09, 0.025, 'reed', z=z, turn=20, bevel=0.006)
+            s.folk(2.715, 0.43, 'hammer', 90, wear='loin')
+            s.folk(2.06, 1.50, 'lift', 90, wear='loin')
 
 
 def coil(s, u, v, r):
@@ -256,43 +160,6 @@ def poles(s, u, v, n=5):
             for i in range(n if state() == 'site1' else n - 3):
                 a, b = s.at(u + 0.062 * i, v), s.at(u + 0.03 + 0.06 * i, v + 0.42)
                 rod((*a, 0.03), (*b, 0.03), 0.026, 'trunk', n=9)
-
-
-def goods(s, c, deep):
-    """What has been landed and waits to be carried off: heaps, sacks, jars, timber."""
-    at = s.at
-    with item():
-        big = ((0.42, 2.4, 0.25, 0.19), (0.93, 2.5, 0.16, 0.11)) if deep else ((2.58, 1.42, 0.25, 0.19), (2.15, 1.66, 0.16, 0.11))
-        for u, v, r, h in big:                          # round-topped heaps of grain on mats
-            x, y = at(u, v)
-            box(x - r * 1.1, y - r * 0.98, r * 2.2, r * 1.96, 0.008, 'reed', turn=c.uniform(-8, 8), bevel=0.002)
-            heap(x, y, r, h, 'grain', z=0.004, rough=0.05, seed=int(u * 10))
-        u0, v0 = (1.3, 2.42) if deep else (1.42, 1.3)
-        for i in range(9):                              # sacks thrown in a pile
-            k, up = (i % 3, 0) if i < 6 else (i % 3 * 0.75 + 0.4, 0.062)
-            x, y = at(u0 + 0.092 * k + c.uniform(-.012, .012), v0 + 0.09 * (i // 3 if i < 6 else 0.5) + c.uniform(-.012, .012))
-            sack(x, y, c.uniform(0.85, 1.08), 'linen' if i % 4 else 'hide', z=up, turn=c.uniform(0, 180))
-        u0, v0 = (1.72, 2.2) if deep else (0.98, 1.56)
-        for i in range(10):                             # jars in two rows, one fallen
-            x, y = at(u0 + (0.105 * (i // 5) if deep else 0.1 * (i % 5) - 0.2), v0 + (0.1 * (i % 5) if deep else 0.105 * (i // 5)))
-            if i != 7:
-                tall_jar(x, y, c.uniform(0.85, 1.05), 'potpale' if c.random() < 0.7 else 'pot')
-        if deep:
-            for i in range(5):                          # squared timber and poles
-                a, b = at(0.24 + 0.07 * i, 1.72 + 0.03 * (i % 2)), at(0.27 + 0.066 * i, 2.02)
-                rod((*a, 0.03), (*b, 0.03), 0.028, 'trunk', n=9)
-        else:
-            for i in range(5):
-                k, up = (i, 0) if i < 3 else (i - 2.5, 0.05)
-                a, b = at(0.14, 1.74 + 0.064 * k), at(0.62 + 0.05 * (i % 3), 1.77 + 0.062 * k)
-                rod((*a, 0.03 + up), (*b, 0.03 + up), 0.029 - 0.003 * (i % 2), 'trunk', n=9)
-        # the clerk's place: a mat, his box and pot
-        u, v = (1.62, 1.86) if deep else (1.44, 1.62)
-        x, y = at(u, v)
-        box(x - 0.14, y - 0.11, 0.28, 0.22, 0.008, 'reed', turn=9, bevel=0.002)
-        x, y = at(u + 0.14, v + 0.04)
-        box(x - 0.04, y - 0.025, 0.08, 0.05, 0.045, 'wood', turn=20, bevel=0.004)
-        bowl(x + 0.02, y + 0.07, 0.022, 'potpale')
 
 
 @model('ferry', 1, 2, facings=('w', 'e', 'n', 's'), uneven=0.5)

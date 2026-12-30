@@ -29,6 +29,8 @@ const NEARER = 0.05;
 const BEAM = 0.34;
 const CANVAS = 0.2;
 const SAIL = [0.35, 0.7, 1] as const;
+/** Of what is rooted in the ground nothing is seen below so many tiles over it. */
+const IN_THE_EARTH = 0.003;
 /** Classes of rank by which a crowd that is too large is thinned out, always the same people first. */
 const RANKS = 64;
 /** Beasts and birds are never more than this share of them, so that no flock crowds out the town: 220 of 600. */
@@ -42,8 +44,8 @@ const NOBODY: BodyRef = { set: 'people', name: '', slot: 0, rig: '', bones: 0, a
 
 /** What is the same in everything that only lies there. */
 const AT_REST = {
-  ...{ load: null, tool: null, z: 0, pitch: 0, roll: 0 },
-  ...{ phase: 0, fromPhase: 0, mix: 0, pied: 0, mirrored: false, sunk: 0, corn: 0, who: 0 },
+  ...{ load: null, tool: null, roll: 0 },
+  ...{ phase: 0, fromPhase: 0, mix: 0, pied: 0, mirrored: false, who: 0 },
 } as const satisfies Partial<Figure>;
 
 export interface LifeParts {
@@ -151,25 +153,33 @@ export class TownLife implements Life {
     this.count = count;
   }
 
-  /** The things on the ground that are drawn: those near enough to be more than a dot. */
+  /** The things without life that are drawn: those near enough to be more than a dot. */
   private lyingInSight(view: LifeView): readonly Laid[] {
     const { lying, town, drawn } = this;
     lying.length = 0;
-    for (const { laid } of town.companies)
-      for (const thing of laid) {
-        const { body, x, y } = thing;
-        if (drawn[body.set] && town.inSight(x, y, 0) && body.box[0] * view.tile >= LEAST_PX)
-          lying.push(thing);
+    const see = (things: readonly Laid[]): void => {
+      for (let k = 0; k < things.length; k++) {
+        const thing = things[k];
+        const { body, moves } = thing;
+        if (!drawn[body.set] || body.box[0] * view.tile < LEAST_PX) continue;
+        if (moves && !moves(thing)) continue;
+        if (town.inSight(thing.x, thing.y, 0)) lying.push(thing);
       }
+    };
+    see(town.laid);
+    for (const { laid } of town.companies) if (laid.length > 0) see(laid);
     return lying;
   }
 
   private writeThing(k: number, thing: Laid): void {
     const f = this.figures[k] ?? newFigure();
     this.figures[k] = f;
-    const { body, act, x, y, heading, size, colours, seed } = thing;
+    const { body, act, x, y, z, sunk, heading, pitch, size, colours, seed } = thing;
+    // The earth hides the foot of a stake as corn hides the legs of whoever stands in it.
+    const corn = thing.rooted ? IN_THE_EARTH : 0;
     // The same figure may have been somebody in the picture before.
-    Object.assign(f, AT_REST, { body, act, from: act, x, y, heading, size, colours, seed });
+    Object.assign(f, AT_REST, { body, act, from: act, x, y, z, sunk, corn, heading, pitch, size });
+    Object.assign(f, { colours, seed });
   }
 
   private write(k: number, me: Being): void {

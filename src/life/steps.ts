@@ -140,6 +140,8 @@ export interface Ride extends Told {
   inside: boolean;
   /** How far on in its act it is, 0 to 1, for a crew that rows as one; null: each in its own time. */
   beat: (() => number) | null;
+  /** Its place is a point of the bank beside the boat, and stays there when the river moves her; null: it is on board. */
+  ashore: Point | null;
 }
 
 /**
@@ -311,7 +313,7 @@ export function ride(
   seat: { ahead?: number; side?: number; height: () => number; turn?: number; until?: () => boolean },
 ): Ride {
   const { ahead = 0, side = 0, height, turn = 0, until = null } = seat;
-  const on = { rise: 0, walks: false, inside: false, beat: null };
+  const on = { rise: 0, walks: false, inside: false, beat: null, ashore: null };
   return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until, ...on };
 }
 
@@ -323,7 +325,7 @@ export type Deck = Readonly<Pick<Ride, 'ahead' | 'side' | 'turn'> & { height: nu
 
 /**
  * Goes to a place on board of a boat and does something there for so many seconds, or until something is so. Whoever
- * comes from the bank steps over from where it stands. `on`: how high the deck is where he is on his way there;
+ * comes from the bank walks to her rail and steps over it. `on`: how high the deck is where he is on his way there;
  * `inside`: the place is in the deck house, and he has crept in at its door before.
  */
 export function aboard(
@@ -350,7 +352,25 @@ export function aboard(
     walks: true,
     inside,
     beat,
+    ashore: null,
   };
+}
+
+/**
+ * Steps from a boat to a point of the bank beside her, or from there to another, and does something there. He belongs
+ * to her all the while and goes straight there: the point has to be near, and nothing may stand in the way.
+ */
+export function ashore(
+  boat: Being,
+  to: Point,
+  act: string,
+  seconds: number,
+  why: Why,
+  until?: () => boolean,
+): Ride {
+  const step = aboard(boat, { ahead: 0, side: 0, height: 0, turn: 0 }, act, seconds, why, { until });
+  step.ashore = to;
+  return step;
 }
 
 /** Lets a boat go where her helm says, for so many seconds or until something is so. */

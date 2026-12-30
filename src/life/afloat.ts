@@ -140,3 +140,11 @@ function warps(me: Being, helm: Helm, berth: number, dt: number): void {
   me.x += me.driftX * dt;
   me.y += me.driftY * dt;
 }
+
+/** How far a point of a boat's frame is outside of her hull, seen from above, in tiles; below 0: so far within her rail. */
+export function outOf({ length, breadth }: Being, ahead: number, side: number): number {
+  const half = length / 2;
+  const along = Math.abs(ahead) / half;
+  if (along >= 1) return Math.hypot((along - 1) * half, side);
+  return Math.abs(side) - (breadth / 2) * (1 - along * along * along * along);
+}

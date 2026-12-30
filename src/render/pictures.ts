@@ -60,6 +60,10 @@ export interface Look {
   folkSite?: Readonly<Partial<Record<PictureState, readonly FolkPlace[]>>>;
   /** Middles of the sills, the main door first: tiles from the footprint's corner. */
   doors?: readonly (readonly [x: number, y: number])[];
+  /** Stakes in the ground for the ropes of boats: where a rope goes round each, and how high over the ground. */
+  posts?: readonly (readonly [x: number, y: number, z: number])[];
+  /** Places on the ground for goods that come and go. */
+  piles?: readonly (readonly [x: number, y: number, w: number, h: number])[];
   smoke: readonly SmokePoint[];
   /** Changes when the pictures change. */
   v: string;

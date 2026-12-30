@@ -8,7 +8,7 @@
 
 import { dayOfYear, seasonOf } from '../core/calendar';
 import type { Building, BuildingId, GameState, MissionDef, SimContext } from '../core/types';
-import { glide, putAfloat } from './afloat';
+import { glide, outOf, putAfloat } from './afloat';
 import { ageOf, climateOf } from './ages';
 import { Being, Leg } from './being';
 import { A_DAY } from './clock';
@@ -20,6 +20,7 @@ import { across, type Point } from './floors';
 import { roomInFold } from './folds';
 import { CALLING, type Ids } from './ids';
 import type { Kind, Walker } from './kinds';
+import type { Laid } from './laid';
 import { Land } from './land';
 import { acrossTheYard, intoTheYard, outOfTheYard, type Stance, type Stand } from './leeway';
 import { Alarm, alarmAt, type Coming, heatAt } from './needs';
@@ -116,6 +117,8 @@ const LOOKS_ON = 0.2;
 /** On board people go at this share of their pace, and step up or down so fast at most, in tiles a second. */
 const ON_BOARD = 0.7;
 const CLIMBS = 0.5;
+/** So far outside of her rail, in tiles, one has stepped off her, or lifts his foot to step on board. */
+const STEPS = { down: 0.02, up: 0.1 } as const;
 /** In a third of a second whoever lies down on a sloping deck has tilted by two thirds. */
 const SETTLES = 3;
 /** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
@@ -166,6 +169,8 @@ export class Town implements Ground {
 
   readonly companies: Company[] = [];
   readonly beings: Being[] = [];
+  /** What stands or lies about and belongs to no company: a stake that one crew has left in the bank for the next. */
+  readonly laid: Laid[] = [];
   /** For the diary: told of every step that begins and ends. Null in the game. */
   diary: ((me: Being, step: Step, ended: boolean) => void) | null = null;
 
@@ -651,6 +656,7 @@ export class Town implements Ground {
   reset(): void {
     this.companies.length = 0;
     this.beings.length = 0;
+    this.laid.length = 0;
     this.companyOf.clear();
     this.common.clear();
     this.byWho.clear();
@@ -876,7 +882,7 @@ export class Town implements Ground {
   isSeen(me: Being): boolean {
     if (me.hidden) return false;
     const { bearer } = me;
-    if (bearer && bearer.kind.set === 'boats') return this.isSeen(bearer);
+    if (bearer && bearer.kind.set === 'boats' && !me.ashore) return this.isSeen(bearer);
     const mast = me.kind.set === 'boats' && me.load ? me.load.box[2] * me.scale : 0;
     return this.inSight(me.x, me.y, me.z + mast);
   }
@@ -980,11 +986,11 @@ export class Town implements Ground {
         }
         sidle(me, dt, this);
         settle(me, dt, this, this.windMean);
-        if (!me.bearer) this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
+        if (!me.bearer || me.ashore) this.traces.leave(me, Math.hypot(me.x - x, me.y - y), this);
       } else if (me.mix > 0) me.mix = Math.max(0, me.mix - dt * 3);
     } else if (!me.hidden) this.inTheWater(me);
-    if (!me.air && !me.hidden && !me.door && !me.bearer && step.do !== 'sail' && (me.x !== x || me.y !== y))
-      this.footfall.tread(me);
+    const treads = !me.air && !me.hidden && !me.door && (!me.bearer || me.ashore) && step.do !== 'sail';
+    if (treads && (me.x !== x || me.y !== y)) this.footfall.tread(me);
     if (done) this.end(me, step);
   }
 
@@ -1045,7 +1051,10 @@ export class Town implements Ground {
       step.do === 'fly' ||
       step.do === 'follow' ||
       (step.do === 'go' && me.distanceTo(step.x, step.y) > ELSEWHERE);
-    if (step.do !== 'ride') me.bearer = null;
+    if (step.do !== 'ride') {
+      me.bearer = null;
+      me.ashore = false;
+    }
     this.diary?.(me, step, false);
     if (step.do === 'stay') {
       me.stepHour = step.hour < 0 ? 0 : me.clock.day * 24 + step.hour + (step.hour <= me.clock.hour ? 24 : 0);
@@ -1074,7 +1083,9 @@ export class Town implements Ground {
       if (!me.air) takeOff(me);
     } else if (step.do === 'leap') this.spring(me, step);
     else {
-      me.claimX = -9;
+      const at = step.do === 'ride' ? step.ashore : null;
+      me.claimX = at ? at.x : -9;
+      me.claimY = at ? at.y : -9;
       me.leg = firstLeg(me);
     }
     return true;
@@ -1642,9 +1653,9 @@ export class Town implements Ground {
 
   // ---------------------------------------------------------------- on board
 
-  /** Walks over the deck to its place on a boat, and does there what it is for. */
+  /** Walks over the deck to its place on a boat, or over her rail to one on the bank, and does there what it is for. */
   private onDeck(me: Being, step: Ride, dt: number, seen: boolean): boolean {
-    const { whom } = step;
+    const { whom, ashore } = step;
     const c = Math.cos(whom.heading);
     const s = Math.sin(whom.heading);
     if (me.bearer !== whom) {
@@ -1657,29 +1668,38 @@ export class Town implements Ground {
       me.speed = 0;
     }
     me.hidden = step.inside;
-    const x = step.ahead - me.deckX;
-    const y = step.side - me.deckY;
+    let { ahead, side } = step;
+    let faces = whom.heading + step.turn;
+    if (ashore) {
+      const [dx, dy] = [ashore.x - whom.x, ashore.y - whom.y];
+      ahead = dx * c + dy * s;
+      side = dy * c - dx * s;
+      faces = ashore.face ?? me.heading;
+    }
+    const x = ahead - me.deckX;
+    const y = side - me.deckY;
     const far = Math.hypot(x, y);
-    const walks = me.pace * ON_BOARD * dt;
-    const there = !seen || me.skips > 0 || far <= walks;
+    const atOnce = !seen || me.skips > 0;
+    // Only on dry land does one walk as fast as ever.
+    const pace = me.pace * (me.z + me.sunk > 0 ? ON_BOARD : 1);
+    const walks = pace * dt;
+    const there = atOnce || far <= walks;
     me.deckX += there ? x : (x / far) * walks;
     me.deckY += there ? y : (y / far) * walks;
     me.x = whom.x + c * me.deckX - s * me.deckY;
     me.y = whom.y + s * me.deckX + c * me.deckY;
-    // The deck goes up and down with her, and a thwart or the roof of a deck house is a step higher.
-    const lifts = me.deckX * Math.sin(whom.pitch) - me.deckY * Math.sin(whom.roll);
-    const z = whom.z - whom.sunk + step.height() + lifts - me.z;
+    const stood = me.z - me.sunk;
+    const rises = this.footing(me, step) - stood;
     const climbs = CLIMBS * dt;
-    me.z += seen && me.skips === 0 ? Math.max(-climbs, Math.min(climbs, z)) : z;
-    me.sunk = 0;
+    const stands = stood + (atOnce ? rises : Math.max(-climbs, Math.min(climbs, rises)));
+    me.z = Math.max(0, stands);
+    me.sunk = Math.max(0, -stands);
     me.afloat = false;
-    const turn = turnBetween(me.heading, whom.heading + (there ? step.turn : Math.atan2(y, x)));
+    const turn = turnBetween(me.heading, there ? faces : whom.heading + Math.atan2(y, x));
     const turns = me.kind.turn * dt;
-    const turned =
-      seen && me.skips === 0 ? Math.max(-turns, Math.min(turns, turn * (1 - Math.exp(-dt * 6)))) : turn;
-    me.heading += turned;
+    me.heading += atOnce ? turn : Math.max(-turns, Math.min(turns, turn * (1 - Math.exp(-dt * 6))));
     // Whoever lies there lies as the deck does, and gets up straight again.
-    const settles = seen && me.skips === 0 ? 1 - Math.exp(-dt * SETTLES) : 1;
+    const settles = atOnce ? 1 : 1 - Math.exp(-dt * SETTLES);
     const rise = there ? step.rise : 0;
     me.roll += (rise * Math.sin(step.turn) - me.roll) * settles;
     me.pitch += (rise * Math.cos(step.turn) - me.pitch) * settles;
@@ -1688,7 +1708,7 @@ export class Town implements Ground {
     if (!there) {
       // What it does there has not begun yet.
       me.stepTime = 0;
-      me.speed = me.pace * ON_BOARD;
+      me.speed = pace;
       gait(me, walks, dt, this.ids);
       return false;
     }
@@ -1703,6 +1723,17 @@ export class Town implements Ground {
       if (seen) this.traces.strokes(me, whom, was);
     }
     return false;
+  }
+
+  /** How high the feet are of whoever goes over a deck, or between it and the bank: below 0 where he wades. */
+  private footing(me: Being, { whom, ashore, height }: Ride): number {
+    // Past her rail he steps down at once, and up when he comes near to it.
+    me.ashore = outOf(whom, me.deckX, me.deckY) > (ashore ? STEPS.down : STEPS.up);
+    if (me.ashore) return -Math.min(me.kind.wades, Math.max(0, this.land.depthAt(me.x, me.y)));
+    if (ashore) return me.z - me.sunk;
+    // The deck goes up and down with her, and a thwart or the roof of a deck house is a step higher.
+    const lifts = me.deckX * Math.sin(whom.pitch) - me.deckY * Math.sin(whom.roll);
+    return whom.z - whom.sunk + height() + lifts;
   }
 
   /** A boat goes on as her helm says: driven, carried by the stream, or brought into her berth. */

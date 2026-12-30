@@ -408,7 +408,7 @@ const SHOWS = 0.45;
 
 /** Up to which height the crop hides somebody who has come to where it stands. */
 export function hiddenBy(me: Being, land: Land): number {
-  if (me.door || me.z > 0 || me.bearer || me.kind.set === 'boats') return 0;
+  if (me.door || me.z > 0 || (me.bearer && !me.ashore) || me.kind.set === 'boats') return 0;
   const tall = land.cornAt(me.x, me.y);
   return tall > 0 ? Math.min(tall * PARTED, tallness(me) * SHOWS) : 0;
 }

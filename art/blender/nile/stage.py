@@ -50,6 +50,8 @@ class Now:
     smokes = []
     folk = []           # places where people and beasts are: (x, y, z, face, act, who, thing)
     doors = []          # middles of sills: (x, y)
+    posts = []          # stakes to which a boat can be tied: (x, y, height of the rope round them)
+    piles = []          # places for goods that come and go: (x, y, w, d)
     pits = []           # outlines of holes dug into the ground: lists of (x, y)
     painted = True      # paint people and beasts into the picture (a modeller's look), or only note their places
 
@@ -210,6 +212,16 @@ def door(x, y, z=0.0):
         now.doors.append((round(x if now.flip is None else now.flip - x, 2), round(y, 2)))
 
 
+def post(x, y, z):
+    """Notes a stake to which the game may tie a boat, and how high the rope goes round it."""
+    now.posts.append((round(x if now.flip is None else now.flip - x, 3), round(y, 3), round(z, 3)))
+
+
+def pile(x, y, w, d):
+    """Notes a free place on which goods lie that come and go. Nothing is painted there: the game puts them down."""
+    now.piles.append((round(x if now.flip is None else now.flip - x - w, 2), round(y, 2), round(w, 2), round(d, 2)))
+
+
 def dig(outline):
     """Opens the ground inside an outline [(x, y), ...], so that what lies below z = 0 is lit and seen (water-holes,
     trenches). Line the hole yourself: `terrain` in shapes.py makes the sides and the bottom."""
@@ -235,7 +247,7 @@ def fresh():
     from . import materials
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials.forget()
-    now.objects, now.masses, now.feet, now.smokes, now.folk, now.doors, now.pits, now.tag, now.flip = {}, [], [], [], [], [], [], ['solid'], None
+    now.objects, now.masses, now.feet, now.smokes, now.folk, now.doors, now.posts, now.piles, now.pits, now.tag, now.flip = {}, [], [], [], [], [], [], [], [], ['solid'], None
     s = bpy.context.scene
     r, c = s.render, s.cycles
     r.engine = 'CYCLES'
