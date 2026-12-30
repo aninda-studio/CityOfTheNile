@@ -770,10 +770,11 @@ describe('the ring of painted land', () => {
 });
 
 describe('the pictures of the ground', () => {
-  it('gives every ground a number in the shader and a plain tone until its picture is there', () => {
+  it('gives every ground its layer and its height in the shader, and a plain tone until its picture is there', () => {
     const text = groundConstants();
+    expect(text.split('\n')).toHaveLength(GROUNDS.length);
     for (const [i, g] of GROUNDS.entries())
-      expect(text).toContain(`const int ${g.name.toUpperCase()} = ${i};`);
+      expect(text).toContain(`const vec2 ${g.name.toUpperCase()} = vec2(${i}., ${g.top.toFixed(3)});`);
     const plain = new Uint8Array(16);
     plainLayer(0, plain);
     expect([...plain.slice(0, 3)]).toEqual([0xd3, 0xb9, 0x8f]);

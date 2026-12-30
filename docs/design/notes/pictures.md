@@ -159,6 +159,9 @@ graphics chip. It is used for the map and for nothing else.
 - Version pinned exactly (`pixi.js` 8.24.0). Tried on 25 December 2026 under the game's own security rule:
   works with `import 'pixi.js/unsafe-eval'` (which does **without** making code from text; the rule in
   `index.html` is never loosened), about 105 KB when compressed.
+- **No list of constants in a shader** (`const float X[3] = float[](…)`), and none that is worked out as one: the software renderer of the
+  Android emulator (an old SwiftShader) lays it over the shader's own numbers and says nothing. The land was black there for two days while every
+  number, asked back, was right. A list becomes a `vec2` for each entry (`groundConstants`) or a picture; a test reads all shader texts for it.
 - `WebGLRenderer` only (WebGL 2; our shaders are GLSL ES 3.00). No ticker, no `Application`, no `Assets`, no
   workers, no text, no events: the game has its own loop, loader and touch handling. `manageImports: false`,
   and only the extensions that are used are imported.

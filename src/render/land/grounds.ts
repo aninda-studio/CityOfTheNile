@@ -45,11 +45,15 @@ export const SPAN = 4;
 /** The part of a file below the picture: the height map at half size on the left. */
 export const FILE_HEIGHT = PICTURE + PICTURE / 2;
 
-/** The names of the kinds of ground as whole numbers for the shaders. */
+/**
+ * The kinds of ground for the shaders: which layer of the stack each is, and how high it rises. The two go together
+ * because a list of heights, from which the shader takes one by its number, is what the software renderer of the
+ * Android emulator cannot bear: it puts such a list where the shader's own numbers lie, and the land turns black.
+ */
 export function groundConstants(): string {
-  const names = GROUNDS.map((g, i) => `const int ${g.name.toUpperCase()} = ${i};`);
-  const tops = GROUNDS.map((g) => g.top.toFixed(3)).join(', ');
-  return `${names.join('\n')}\nconst float TOP[${GROUNDS.length}] = float[](${tops});`;
+  return GROUNDS.map((g, i) => `const vec2 ${g.name.toUpperCase()} = vec2(${i}., ${g.top.toFixed(3)});`).join(
+    '\n',
+  );
 }
 
 /**

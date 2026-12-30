@@ -48,10 +48,10 @@ vec3 col = vec3(0.);   // the ground so far, as light
 float rel = .25;       // its relief as the pictures store it, 0 to 1
 float hgt = 0.;        // its relief in tiles
 
-vec4 look(int kind, vec2 p) { return textureLod(uGround, vec3(p * ${(1 / SPAN).toFixed(4)}, float(kind)), uLod); }
+vec4 look(vec2 kind, vec2 p) { return textureLod(uGround, vec3(p * ${(1 / SPAN).toFixed(4)}, kind.x), uLod); }
 
 // The same ground from two places of its picture, changing over with the noise k, so that no repeat shows.
-vec4 wide(int kind, vec2 p, float k) {
+vec4 wide(vec2 kind, vec2 p, float k) {
   float t = smoothstep(.44, .56, k);
   if (t <= 0.) return look(kind, p);
   vec4 b = look(kind, p + vec2(1.37, 2.61));
@@ -67,14 +67,14 @@ vec4 cracked(vec2 p, float k) {
 
 // Lays a kind of ground over what is there. At the border the higher of the two shows: tufts and stones
 // of one stand in the hollows of the other. \`soft\` is half the width of the change, of a share of 1.
-void lay(vec4 t, int kind, float share, vec3 tint, float soft) {
+void lay(vec4 t, vec2 kind, float share, vec3 tint, float soft) {
   float play = (t.a - rel) * .9 * (1. - abs(2. * share - 1.));
   float a = smoothstep(.5 - soft, .5 + soft, share + play);
   col = mix(col, toLight(t.rgb) * tint, a);
   rel = mix(rel, t.a, a);
-  hgt = mix(hgt, (t.a * 1.3333 - .3333) * TOP[kind], a);
+  hgt = mix(hgt, (t.a * 1.3333 - .3333) * kind.y, a);
 }
-void over(vec4 t, int kind, float share, vec3 tint) { lay(t, kind, share, tint, .12); }
+void over(vec4 t, vec2 kind, float share, vec3 tint) { lay(t, kind, share, tint, .12); }
 `;
 
 /** Dikes and canals: their cross-section, and what of them is seen from the camera's height. */
@@ -222,8 +222,8 @@ const vec3 BAKED = vec3(1.12, 1.08, 1.02);
 
 // \`n\` and \`m\` are unevenness of the size of a stride and of a house.
 void layCrop(Plot f, vec2 g, float share, float n, float m, float moist) {
-  int a = MUD;
-  int b = MUD;
+  vec2 a = MUD;
+  vec2 b = MUD;
   float t = 0.;
   vec3 tint = vec3(1.);
   vec3 later = vec3(1.);
@@ -351,7 +351,7 @@ void main() {
       vec4 t = split > .98 ? vec4(0.) : wide(ROCK, p, small.a);
       col = toLight(t.rgb) * vec3(.45, .435, .455);
       rel = t.a;
-      hgt = (t.a * 1.3333 - .3333) * TOP[ROCK];
+      hgt = (t.a * 1.3333 - .3333) * ROCK.y;
       if (split > .02) lay(cracked(p, small.r), DRY, split, vec3(1.), .25);
     }
     if (parched < .98) lay(wide(MUD, p, mid.a), MUD, 1. - parched, mix(vec3(1.28, 1.24, 1.18), vec3(.92), silty), .42);
@@ -469,10 +469,9 @@ void main() {
   if (sand > .005) {
     float drift = stone.a + (small.r - .5) * .20 + (big.a - .5) * .5;
     vec4 t;
-    int kind = SAND;
     float loose_ = smoothstep(.46, .76, drift);
     vec4 s = vec4(0.);
-    if (loose_ < 1.) { t = wide(GRAVEL, p, mid.a); kind = GRAVEL; lay(t, GRAVEL, sand, vec3(1.), .24); }
+    if (loose_ < 1.) { t = wide(GRAVEL, p, mid.a); lay(t, GRAVEL, sand, vec3(1.), .24); }
     if (loose_ > 0.) { s = wide(SAND, p, small.a); lay(s, SAND, min(sand, loose_), vec3(1.02, 1., .97), .40); }
     // Broken stone lies in cones at the foot of the cliffs.
     float steep = length(form.gb);
