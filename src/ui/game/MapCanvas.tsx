@@ -8,6 +8,7 @@
 // the player sees over the map (bars, sheets) is drawn by others.
 import { useEffect, useRef } from 'preact/hooks';
 import type { AudioScene } from '../../app/contract';
+import type { MapShows } from '../../app/selftest';
 import type { Fx, GameState, ReachId, SimContext } from '../../core';
 import { hudView } from '../../core';
 import { attachGestures } from '../../input/gestures';
@@ -40,6 +41,8 @@ export interface MapHandle {
   aim(): void;
   /** Draws one frame now, as the frame loop does (the self-test asks for this). */
   drawFrame(): void;
+  /** How much of the present game is on the screen (the self-test asks for this too). */
+  shows(): MapShows;
   /** Where a tile's centre is on the screen, in CSS pixels. */
   screenOf(tx: number, ty: number): { x: number; y: number };
   renderer(): Renderer;
@@ -133,6 +136,8 @@ export function MapCanvas(props: MapCanvasProps) {
     let seen: GameState | null = null;
     /** True while the pictures of the town are on their way: nothing is drawn, and no time passes. */
     let waiting = false;
+    /** Whether the veil is off the map of the game in `seen`. */
+    let unveiled = false;
     let timeMs = 0;
     let lastFrame = performance.now();
     let sceneDue = 0;
@@ -237,6 +242,7 @@ export function MapCanvas(props: MapCanvasProps) {
     /** Lays the veil over the map until the pictures of a town are there (or have taken too long). */
     function awaitPictures(s: GameState, ctx: SimContext): void {
       waiting = true;
+      unveiled = false;
       veil?.classList.remove('is-lifted');
       void whenPictured(renderer, s, ctx).then(() => {
         if (seen === s) waiting = false;
@@ -319,6 +325,7 @@ export function MapCanvas(props: MapCanvasProps) {
       stepGlide(now);
       draw();
       veil?.classList.add('is-lifted');
+      unveiled = seen !== null;
       hearTown(dt);
     }
 
@@ -384,6 +391,10 @@ export function MapCanvas(props: MapCanvasProps) {
       },
       aim,
       drawFrame: draw,
+      shows() {
+        if (!unveiled || seen !== session.state()) return 'nothing';
+        return renderer.stats.chunksPending === 0 ? 'whole' : 'partly';
+      },
       screenOf: (tx, ty) => renderer.screenOf(tx, ty),
       renderer: () => renderer,
     };

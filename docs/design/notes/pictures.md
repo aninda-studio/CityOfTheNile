@@ -162,6 +162,9 @@ graphics chip. It is used for the map and for nothing else.
 - **No list of constants in a shader** (`const float X[3] = float[](…)`), and none that is worked out as one: the software renderer of the
   Android emulator (an old SwiftShader) lays it over the shader's own numbers and says nothing. The land was black there for two days while every
   number, asked back, was right. A list becomes a `vec2` for each entry (`groundConstants`) or a picture; a test reads all shader texts for it.
+  Such faults can be looked for without an emulator: `libEGL.so` and `libGLESv2.so` from the folder `lib64/gles_swiftshader` of Google's emulator package run
+  under Chromium (`--use-gl=angle --use-angle=gles-egl`, their folder in `LD_LIBRARY_PATH`). That renderer needs 25 to 35 seconds to learn the land's
+  shader before it paints the first picture; phones do not use it.
 - `WebGLRenderer` only (WebGL 2; our shaders are GLSL ES 3.00). No ticker, no `Application`, no `Assets`, no
   workers, no text, no events: the game has its own loop, loader and touch handling. `manageImports: false`,
   and only the extensions that are used are imported.

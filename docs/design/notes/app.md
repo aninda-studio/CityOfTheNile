@@ -181,9 +181,14 @@ runSelfTest(session, () => drawOneFrame());
 - Every 30 days it looks for numbers that are not numbers and counts below nought, draws a frame
   through the function it is given and waits for the browser to show it. At the end it saves to the
   **automatic slot**, loads it and compares the two games as text.
+- It begins when the map shows the new game, 60 seconds at most: before its first picture the graphics chip has to
+  learn how to paint, for which the old renderer of the Android emulator needs half a minute.
+- The verdict waits until the loaded game is on the screen with all its pictures, 10 seconds at most: a loaded
+  game lies under a veil at first, and the emulator's check, which takes its picture two seconds after the
+  verdict, once found nothing but the veil. Pictures still missing then are no fault; an empty map is one.
 - It fails, with the reason in the line, on: a thrown error (from the game or from drawing), a
-  broken number, a lost mission, a refused save or load, a loaded game that differs, or more than
-  55 seconds of real time. It always writes exactly one line.
+  broken number, a lost mission, a refused save or load, a loaded game that differs, a map that does not show the
+  game, or more than 40 seconds of real time for the two years. It always writes exactly one line.
 - On the development mission the village grows from 24 to 50 people; in Chromium on the machine
   that ran it, with the real renderer at 412 by 915, the whole test took under a second.
 
