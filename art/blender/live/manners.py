@@ -62,15 +62,16 @@ def lean(f, p, t):
 
 @act('sleep', moments=6, ms=5600)
 def sleep(f, p, t):
-    """On the right side with drawn-up knees, the head on the arm. The head lies to the right of the way he faces."""
+    """On the right side with drawn-up knees, the head on the hand. The head lies to the right of the way he faces."""
     s = math.sin(math.tau * t)
-    f.hips(p, z=0.066, over=88, down=2)
-    p.turn('waist', down=10, over=-3).turn('chest', down=14 + 1.2 * s, over=-5).turn('neck', down=12, over=4)
+    f.hips(p, z=0.122, over=86, down=2)
+    p.turn('waist', down=10, over=2).turn('chest', down=14 + 1.2 * s, over=2).turn('neck', down=12, over=10)
     for side, a, b in (('R', -58, 84), ('L', -72, 96)):
         p.turn('thigh' + side, down=a).turn('shin' + side, down=b).turn('foot' + side, down=22)
-    p.turn('thighL', over=9)
+    p.turn('thighL', over=-5)
     head = p.world('head')[1] / f.h
-    f.hand(p, 'R', (head[0] + 0.030, head[1] + 0.010, 0.022), pole=(0.9, 0.5, -0.2))
+    # The elbow lies on the ground before the chest, and the hand comes back from it to the cheek.
+    f.hand(p, 'R', (head[0] + 0.030, head[1] + 0.010, 0.030), pole=(0.5, -0.87, -0.05))
     f.hand(p, 'L', (0.190, 0.130, 0.035), pole=(0.5, 0.2, 0.9))
 
 

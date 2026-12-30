@@ -24,7 +24,7 @@ import { turnBetween } from '../walk';
 import { FRESH } from '../weather';
 import type { State, Why } from '../whys';
 import { type Berth, berthAt, brinkAt, offBerth } from './berth';
-import { goesOver, putAboard, sideTo, strokeOf } from './crew';
+import { goesOver, isInHouse, putAboard, sideTo, strokeOf } from './crew';
 import { Crew, type Post, type Trim } from './duties';
 import { against, paceBefore, reachOf, stopsIn, trafficOf, type Vessel } from './traffic';
 
@@ -769,7 +769,8 @@ class Voyage extends Company {
       yield aboard(boat, at, rests, me.dice.between(20, 60), why, { until });
     } else {
       const beat = task === 'drives' ? { beat: () => strokeOf(boat, act) } : {};
-      yield aboard(boat, at, act, Number.POSITIVE_INFINITY, why, { until, ...beat });
+      const inside = task === 'sleeps' && isInHouse(at);
+      yield aboard(boat, at, act, Number.POSITIVE_INFINITY, why, { until, inside, ...beat });
     }
   }
 

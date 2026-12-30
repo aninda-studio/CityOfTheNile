@@ -38,6 +38,7 @@ import { type Berth, berthAt, offBerth } from './berth';
 import {
   AMIDSHIPS,
   driversOf,
+  gangway,
   goesOver,
   oarFor,
   onTheBank,
@@ -85,6 +86,8 @@ const TAKES = 38;
 const FARTHER = 4;
 /** Whoever holds her walks to another place when the water has moved her so far, in tiles. */
 const MOVED = 0.12;
+/** And whoever wants to get in, when he stands so far from where one does by then. */
+const ELSEWHERE = 0.2;
 
 /** Those who often have something to do on the other bank, and how many of each. */
 const GUESTS = { man: 2, woman: 2, worker: 2, workwoman: 1, elder: 1 } as const;
@@ -225,7 +228,7 @@ class Ferry extends Company {
       this.turnAt = town.seconds;
       return;
     }
-    if (this.leaving.size > 0) return;
+    if (this.leaving.size > 0 || !this.haveSatDown(boat)) return;
     const goes = this.setsOut();
     if (goes || (!this.laden && town.seconds - this.since > HOLDS)) this.held = false;
     if (goes && this.allAboard(boat) && this.riverIsFree(boat)) {
@@ -338,7 +341,12 @@ class Ferry extends Company {
   private allAboard(boat: Being): boolean {
     const crew = this.members.filter(isCrew);
     if (crew.some((me) => me.bearer !== boat || me.speed > 0 || me.deckX > boat.length * 0.4)) return false;
-    return this.seats.every((me) => !me || (me.bearer === boat && me.speed === 0));
+    return this.haveSatDown(boat);
+  }
+
+  /** Nobody who goes along is still on the way to a place, so that he who holds her can get in after them. */
+  private haveSatDown(boat: Being): boolean {
+    return this.seats.every((me) => !me || (me.bearer === boat && me.speed === 0 && me.actName === 'sit'));
   }
 
   private riverIsFree(boat: Being): boolean {
@@ -506,8 +514,8 @@ class Ferry extends Company {
     if (me.deckX > boat.length / 2 - 0.1) yield aboard(boat, stemOf(boat), 'stand', 0, 'ferry');
     if (task === 'sleeps') {
       me.hold('');
-      const deck = seatsOf(boat, 'deck');
-      const bed = deck[me.role === 'steersman' ? deck.length - 1 : me.n] ?? at;
+      const beds = seatsOf(boat, 'lie');
+      const bed = beds[me.role === 'steersman' ? beds.length - 1 : me.n] ?? at;
       yield aboard(boat, bed, 'sleep', Number.POSITIVE_INFINITY, 'ferry', { until });
       return;
     }
@@ -600,6 +608,10 @@ class Ferry extends Company {
       yield go(top, 'cross', { near: 0.15 });
       yield go(foot, 'cross', { pace: 0.8, trodden: true });
     }
+    // While he came down the river has come up, and she with it: he steps back to where her bow lies now.
+    const now = this.banks[side]?.landing.foot ?? foot;
+    if (me.distanceTo(now.x, now.y) > ELSEWHERE)
+      yield go({ ...now, way: [now] }, 'cross', { pace: 0.8, trodden: true });
     if (this.turn !== me || this.phase !== 'lies' || this.at !== side) {
       this.forget(me);
       yield* this.goesHome(me);
@@ -613,19 +625,19 @@ class Ferry extends Company {
     const { boat, building, town } = this;
     const seat = boat && (seatsOf(boat, 'deck')[this.seats.indexOf(me)] ?? AMIDSHIPS);
     if (!boat || !seat) return;
-    const inside = { ...this.seatOf(me, boat), turn: 0, height: seat.height };
+    const way = gangway(boat, seat);
     if (me.bearer !== boat) {
       yield aboard(boat, stemOf(boat), 'stand', 0, 'cross');
       // The next one may come.
       if (this.turn === me) this.turn = null;
       this.since = town.seconds;
-      yield aboard(boat, inside, 'stand', 0, 'cross');
+      for (const point of way) yield aboard(boat, point, 'stand', 0, 'cross');
     }
     yield aboard(boat, seat, 'sit', Number.POSITIVE_INFINITY, 'cross', { until: () => this.turn === me });
     const side = this.at;
     const bank = this.banks[side];
     if (!bank || !building) return;
-    yield aboard(boat, inside, 'stand', 0, 'cross');
+    for (const point of [...way].reverse()) yield aboard(boat, point, 'stand', 0, 'cross');
     yield aboard(boat, stemOf(boat), 'stand', 0, 'cross');
     yield aboard(boat, onTheBank(boat, bank.landing.foot), 'stand', 0, 'cross');
     this.seats[this.seats.indexOf(me)] = null;

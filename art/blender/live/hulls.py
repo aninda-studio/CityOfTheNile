@@ -47,6 +47,35 @@ def box(b, bone, lo, hi, part, far=True, bottom=False):
     b.solid(bone, p, faces, part=part, far=far)
 
 
+PAINTED = {2: '#b89c70', 3: '#a68a60'}                              # what the boards that take a colour of the boat's own look like, about
+
+
+def mixed(one, two, share):
+    """A colour between two, both written as #rrggbb."""
+    return '#' + ''.join(f'{round(int(one[k:k + 2], 16) * (1 - share) + int(two[k:k + 2], 16) * share):02x}' for k in (1, 3, 5))
+
+
+class Worn:
+    """A way over a deck that feet have worn pale, or a place that is dark with water: [(x, y, half its breadth)] from the stern to the bow."""
+
+    def __init__(self, way, colour, strong=0.5, painted=PAINTED):
+        self.way, self.colour, self.strong, self.painted = np.array(sorted(way), float), colour, strong, painted
+
+    def at(self, x):
+        """Its middle and half its breadth there."""
+        w = self.way
+        return np.interp(x, w[:, 0], w[:, 1]), np.interp(x, w[:, 0], w[:, 2], left=0, right=0) + 0.004
+
+    def on(self, wood):
+        """The colour of this wood in its middle: one still tells the boards apart there."""
+        return mixed(self.painted.get(wood, wood), self.colour, self.strong)
+
+
+def spot(x, y, rx, ry, colour, strong=0.5, painted=PAINTED):
+    """A round place on the deck that is worn or wet."""
+    return Worn([(x + rx * u, y, ry * math.sqrt(1 - u * u)) for u in np.linspace(-1, 1, 9)], colour, strong, painted)
+
+
 def rod(b, bone, a, c, r, part, r2=None, sides=4, far=True, both=False):
     b.tube(bone, [a, c], [r, r if r2 is None else r2], part=part, sides=sides, tip=False, closed=True, far=far, both=both)
 
@@ -156,9 +185,10 @@ class Hull:
         strip(b, 'root', rail, part, (0, 0.3, 1), both=True)
         strip(b, 'root', inside, part if inner is None else inner, (0, -1, 0.1), both=True, far=False)
 
-    def boards(self, b, parts, bars=None, bays=16, wide=0.024, bar=0.022, keelson=False, ends=(0.03, 0.97), tones=()):
+    def boards(self, b, parts, bars=None, bays=16, wide=0.024, bar=0.022, keelson=False, ends=(0.03, 0.97), tones=(), worn=()):
         """The deck: loose planks laid across, no two of the same breadth and some of two lengths. `parts` and `tones`: the shades of their wood;
-        `bars`: the colour of the beams that show between them, one for each bay. The plain body has one piece for a bay."""
+        `bars`: the colour of the beams that show between them, one for each bay; `worn`: where feet and water have left their marks, what is named
+        first lies on top. The plain body has one piece for a bay."""
         inner = lambda s: max(0.0, self.wide(s) - wide - 0.003)
         piece = lambda part, s0, s1, y0=-1, y1=1, up=0.0: (part, [(self.x(q), y * inner(q), self.deck(q) + up) for q, y in ((s0, y0), (s0, y1), (s1, y1), (s1, y0))], (0, 0, 1))
         cut = np.linspace(ends[0], ends[1], bays + 1)
@@ -166,37 +196,35 @@ class Hull:
         if bars:
             cells(b, 'root', [piece(bars, s - t, s + t, up=0.002) for s in cut[:-1]])
         cells(b, 'root', [piece(parts[k % len(parts)], cut[k] + t, cut[k + 1] - t) for k in range(bays)], far='only')
-        rng, woods, last, planks = np.random.default_rng(round(self.length * 100)), [*parts, *tones], -1, []
-        self.laid = []                                              # from where to where each plank goes, for the places that are worn
+        rng, woods, last = np.random.default_rng(round(self.length * 100)), [*parts, *tones], -1
         for k in range(bays):
             n = max(1, round((cut[k + 1] - cut[k]) * self.length / PLANK))
             at = np.cumsum([0.0, *rng.uniform(0.6, 1.4, n)])
             at = cut[k] + t + (cut[k + 1] - cut[k] - 2 * t) * at / at[-1]
             for s0, s1 in zip(at, at[1:]):
-                self.laid.append((s0, s1))
                 joint = rng.uniform(-0.6, 0.6)
                 for y0, y1 in ((-1, joint), (joint, 1)) if rng.random() < 0.3 else ((-1, 1),):
                     last = int(rng.choice([w for w in range(len(woods)) if w != last or len(woods) == 1]))
-                    planks.append(piece(woods[last], s0, s1, y0, y1))
-        cells(b, 'root', planks, far=False)
+                    self.plank(b, woods[last], s0, s1, y0, y1, inner, worn)
         if keelson:
             line = [[(self.x(s), y * min(bar * 0.6, inner(s)), self.deck(s) + 0.003) for y in (-1, 1)] for s in np.linspace(ends[0], ends[1], 9)]
             strip(b, 'root', line, bars, (0, 0, 1), far=False)
 
-    def patch(self, b, x, y, rx, ry, *colours, up=0.0025):
-        """A place on the deck that feet have worn pale, or that is dark with water. It keeps to the planks: each has taken it a little differently."""
-        rng, faces = np.random.default_rng(round(1000 * (x + 3) + 100 * (y + 3))), []
-        for k, (s0, s1) in enumerate(self.laid):
-            x0, x1 = self.x(s0) + 0.002, self.x(s1) - 0.002
-            if min(x1, x + rx) - max(x0, x - rx) < 0.4 * (x1 - x0):
-                continue
-            u = ((x0 + x1) / 2 - x) / (rx + 0.02)
-            w = ry * math.sqrt(max(0.0, 1 - u * u))
-            left, right = (y + q * w * rng.uniform(0.75, 1.15) for q in (-1, 1))
-            slant = rng.uniform(-0.012, 0.012, 2)
-            faces.append((colours[k % len(colours)], [(px, py, self.deck(self.s(px)) + up) for px, py in
-                          ((x0, left), (x0, right), (x1, right + slant[1]), (x1, left + slant[0]))], (0, 0, 1)))
-        cells(b, 'root', faces, far=False)
+    def plank(self, b, wood, s0, s1, y0, y1, inner, worn):
+        """One board from y0 to y1 (shares of the breadth of the deck). Where a worn way crosses it, it goes over slowly from its own wood into the
+        colour of the way: there is no edge. Points between its ends also let the shade of the sides fade towards the middle."""
+        s = (s0 + s1) / 2
+        way = next((w for w in worn if w.at(self.x(s))[1] > 0.015), None)
+        if way:
+            columns = [(lambda s, v=v: way.at(self.x(s))[0] + v * way.at(self.x(s))[1], way.on(wood) if abs(v) < 1 else wood) for v in (-1, -0.4, 0.4, 1)]
+        else:
+            columns = [(lambda s, v=v: v * inner(s), wood) for v in (-0.45, 0.45)]
+        left, right = (lambda s: y0 * inner(s)), (lambda s: y1 * inner(s))
+        columns = [(y, c) for y, c in columns if left(s) + 0.008 < y(s) < right(s) - 0.008]
+        columns = [(left, wood), *columns, (right, wood)]
+        points = [(self.x(q), y(q), self.deck(q)) for q in (s1, s0) for y, _ in columns]
+        n = len(columns)
+        b.solid('root', points, [(k, k + 1, k + 1 + n, k + n) for k in range(n - 1)], part=[c for _ in range(2) for _, c in columns], far=False)
 
     def ends(self, b, part, edge, at=(0.08, 0.92), wide=0.024, tones=()):
         """The little decks that close the hull at both ends, level with the rail, and the rail that runs across an end cut square.

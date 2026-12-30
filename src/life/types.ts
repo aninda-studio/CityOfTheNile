@@ -58,6 +58,8 @@ export interface Seat {
   readonly height: number;
   /** How far he is turned against the bow, in radians: those who row look back over the stern. */
   readonly turn: number;
+  /** For whoever lies there: how steeply the deck rises to the bow, in radians. */
+  readonly rise: number;
 }
 
 /**

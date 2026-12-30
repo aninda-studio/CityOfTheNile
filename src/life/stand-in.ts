@@ -197,7 +197,10 @@ export function standInList(): LiveList {
       ),
       // The boats are those of the game: their crews sit where the seats in them are.
       boats: shippedList().sets.boats ?? set({ skiff: rig({}, ['stand', 'row']) }, {}),
-      things: set({ laid: rig({}, ['stand']) }, { fodder: model('laid', [0.35, 0.35, 0.03]) }),
+      // And so are the things that lie about.
+      things:
+        shippedList().sets.things ??
+        set({ laid: rig({}, ['stand']) }, { fodder: model('laid', [0.35, 0.35, 0.03]) }),
     },
   };
 }

@@ -129,12 +129,15 @@ export interface Ride extends Told {
   ahead: number;
   side: number;
   height: () => number;
-  /** The way it faces, against that of its bearer. */
+  /** The way it faces, against that of its bearer; and how steeply the deck rises to the bow under whoever lies there. */
   turn: number;
+  rise: number;
   seconds: number;
   until: (() => boolean) | null;
   /** On the deck of a boat: it walks to its seat, and its seconds begin when it is there. */
   walks: boolean;
+  /** Its place is in the deck house, where nobody sees it. */
+  inside: boolean;
   /** How far on in its act it is, 0 to 1, for a crew that rows as one; null: each in its own time. */
   beat: (() => number) | null;
 }
@@ -308,25 +311,30 @@ export function ride(
   seat: { ahead?: number; side?: number; height: () => number; turn?: number; until?: () => boolean },
 ): Ride {
   const { ahead = 0, side = 0, height, turn = 0, until = null } = seat;
-  return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until, walks: false, beat: null };
+  const on = { rise: 0, walks: false, inside: false, beat: null };
+  return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until, ...on };
 }
 
+/** Whoever does that has his whole length on the planks. */
+const LIES: ReadonlySet<string> = new Set(['sleep']);
+
 /** A place on the deck of a boat (`BodyRef.seats`), or any other point of it. */
-export type Deck = Readonly<Pick<Ride, 'ahead' | 'side' | 'turn'> & { height: number }>;
+export type Deck = Readonly<Pick<Ride, 'ahead' | 'side' | 'turn'> & { height: number; rise?: number }>;
 
 /**
  * Goes to a place on board of a boat and does something there for so many seconds, or until something is so. Whoever
- * comes from the bank steps over from where it stands. `on`: how high the deck is where he is on his way there.
+ * comes from the bank steps over from where it stands. `on`: how high the deck is where he is on his way there;
+ * `inside`: the place is in the deck house, and he has crept in at its door before.
  */
 export function aboard(
   boat: Being,
-  { ahead, side, height, turn }: Deck,
+  { ahead, side, height, turn, rise = 0 }: Deck,
   act: string,
   seconds: number,
   why: Why,
-  more: { until?: () => boolean; beat?: () => number; on?: () => number } = {},
+  more: { until?: () => boolean; beat?: () => number; on?: () => number; inside?: boolean } = {},
 ): Ride {
-  const { until = null, beat = null, on = (): number => height } = more;
+  const { until = null, beat = null, on = (): number => height, inside = false } = more;
   return {
     do: 'ride',
     why,
@@ -336,9 +344,11 @@ export function aboard(
     side,
     height: on,
     turn,
+    rise: LIES.has(act) ? rise : 0,
     seconds,
     until,
     walks: true,
+    inside,
     beat,
   };
 }

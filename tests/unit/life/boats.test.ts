@@ -9,6 +9,7 @@ import { stepDay } from '../../../src/core/sim';
 import { Feature } from '../../../src/core/types';
 import { glide, lies, putAfloat } from '../../../src/life/afloat';
 import type { Being } from '../../../src/life/being';
+import { driversOf, gangway, seatsOf, steersOf, stemOf } from '../../../src/life/boats/crew';
 import { FERRIES } from '../../../src/life/boats/ferry';
 import { FISHERS, HUTS } from '../../../src/life/boats/fishers';
 import { trafficOf } from '../../../src/life/boats/traffic';
@@ -655,6 +656,58 @@ describe('the river of a town', () => {
     expect(found.hull).toBe(found.all);
     expect(found.own).toBeGreaterThan(found.all / 4);
     expect(found.crew).toBeGreaterThan(20);
+  });
+});
+
+describe('the deck of a boat', () => {
+  it.each(['canoe', 'boat', 'boat-m7', 'boat-m8'])(
+    'lets whoever gets into a %s pass by those who sit in her',
+    (name) => {
+      const boat = hull(name);
+      const seats = seatsOf(boat, 'deck');
+      expect(seats.length).toBeGreaterThan(3);
+      // He who sits nearest to the bow stands ashore and holds her.
+      const crew = [...driversOf(boat).slice(1), ...steersOf(boat)];
+      for (const seat of seats) {
+        const way = [stemOf(boat), ...gangway(boat, seat), seat];
+        // Seats are taken from the stern on.
+        const others = [...crew, ...seats.filter(({ ahead }) => ahead < seat.ahead)];
+        let nearest = Number.POSITIVE_INFINITY;
+        for (const [k, to] of way.entries()) {
+          const from = way[k - 1] ?? to;
+          for (let q = 0; q <= 1; q += 0.05) {
+            const ahead = from.ahead + (to.ahead - from.ahead) * q;
+            const side = from.side + (to.side - from.side) * q;
+            for (const other of others)
+              nearest = Math.min(nearest, Math.hypot(ahead - other.ahead, side - other.side));
+          }
+        }
+        // As broad as a man sits is a tenth of a tile.
+        expect(nearest, `${seat.ahead} ${seat.side}`).toBeGreaterThan(0.075);
+      }
+    },
+  );
+
+  it('is left by night by whoever has his bed in the house: he creeps in at its door, and out again', () => {
+    const r = river('m5', 19, [VOYAGES]);
+    const was = new Map<Being, boolean>();
+    const ways: string[] = [];
+    r.pass(75, () => {
+      for (const me of r.life.town.beings) {
+        const boat = me.bearer;
+        if (isBoat(me) || !boat || boat.hidden || !isLarge(boat)) continue;
+        const before = was.get(me);
+        was.set(me, me.hidden);
+        if (before === undefined || before === me.hidden) continue;
+        const { ahead, side } = seatsOf(boat, 'door')[0];
+        expect(Math.hypot(me.deckX - ahead, me.deckY - side)).toBeLessThan(0.05);
+        ways.push(me.hidden ? 'in' : 'out');
+        // Head first, both ways: the bed lies before the door.
+        if (!me.hidden) expect(Math.cos(me.heading - boat.heading)).toBeLessThan(-0.9);
+      }
+    });
+    expect(ways.filter((way) => way === 'in').length).toBeGreaterThan(3);
+    expect(ways.filter((way) => way === 'out').length).toBeGreaterThan(3);
   });
 });
 

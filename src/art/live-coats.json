@@ -51,6 +51,22 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
+    "bale": [
+      {
+        "name": "linen",
+        "colours": ["#ddd3be", "#cfc4ab", "#94794f", "#94794f"],
+        "pied": 0,
+        "common": 0.7,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "raw linen",
+        "colours": ["#c9b993", "#bba981", "#7d6642", "#7d6642"],
+        "pied": 0,
+        "common": 0.3,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "banded": [
       {
         "name": "light brown 1",
@@ -230,6 +246,22 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
+    "basket": [
+      {
+        "name": "bread",
+        "colours": ["#b8965a", "#7a5a34", "#b98d55", "#a67844"],
+        "pied": 0,
+        "common": 0.6,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "onions and greens",
+        "colours": ["#ad9058", "#7a5a34", "#c9bf9a", "#6f8248"],
+        "pied": 0,
+        "common": 0.4,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "bat-wing": [
       {
         "name": "fruit bat",
@@ -237,6 +269,22 @@
         "pied": 0,
         "common": 1.0,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "beam": [
+      {
+        "name": "acacia",
+        "colours": ["#8d6b48", "#b08d62", "#b08d62", "#b08d62"],
+        "pied": 0,
+        "common": 0.5,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "sycamore",
+        "colours": ["#a98a60", "#c0a274", "#c0a274", "#c0a274"],
+        "pied": 0,
+        "common": 0.5,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
       }
     ],
     "beeeater": [
@@ -350,14 +398,21 @@
     "boat": [
       {
         "name": "bare wood",
-        "colours": ["#93714a", "#7a3d2a", "#b89c70", "#a68a60"],
+        "colours": ["#93714a", "#7a3d2a", "#b89c70", "#ebe4d2"],
         "pied": 0,
-        "common": 0.6,
+        "common": 0.35,
+        "missions": [3, 4, 5, 6]
+      },
+      {
+        "name": "bare wood, old",
+        "colours": ["#85694a", "#6b4636", "#a4916f", "#ebe4d2"],
+        "pied": 0,
+        "common": 0.25,
         "missions": [3, 4, 5, 6]
       },
       {
         "name": "yellow",
-        "colours": ["#b38f49", "#7a3d2a", "#b89c70", "#a68a60"],
+        "colours": ["#b38f49", "#7a3d2a", "#b89c70", "#ebe4d2"],
         "pied": 0,
         "common": 0.4,
         "missions": [3, 4, 5, 6]
@@ -366,23 +421,30 @@
     "boat-m7": [
       {
         "name": "ochre",
-        "colours": ["#b9924a", "#86402c", "#d3c8b0", "#c9bda2"],
+        "colours": ["#b9924a", "#86402c", "#d3c8b0", "#ebe4d2"],
         "pied": 0,
-        "common": 1.0,
+        "common": 0.6,
+        "missions": [7]
+      },
+      {
+        "name": "ochre, old",
+        "colours": ["#a98a52", "#7a4534", "#bfb39a", "#ebe4d2"],
+        "pied": 0,
+        "common": 0.4,
         "missions": [7]
       }
     ],
     "boat-m8": [
       {
         "name": "yellow",
-        "colours": ["#b18c47", "#7d4a2e", "#b79a6c", "#a5885c"],
+        "colours": ["#b18c47", "#7d4a2e", "#b79a6c", "#ebe4d2"],
         "pied": 0,
         "common": 0.6,
         "missions": [8]
       },
       {
         "name": "bare wood",
-        "colours": ["#8f6d47", "#6e472e", "#b79a6c", "#a5885c"],
+        "colours": ["#8f6d47", "#6e472e", "#a4916f", "#ebe4d2"],
         "pied": 0,
         "common": 0.4,
         "missions": [8]
@@ -572,14 +634,14 @@
     "canoe": [
       {
         "name": "green over white",
-        "colours": ["#8ba083", "#d8d2be", "#a08a5e", "#8d7850"],
+        "colours": ["#8ba083", "#d8d2be", "#a08a5e", "#ebe4d2"],
         "pied": 0,
         "common": 0.7,
         "missions": [2]
       },
       {
         "name": "white",
-        "colours": ["#cfc9b4", "#94a68b", "#a08a5e", "#8d7850"],
+        "colours": ["#cfc9b4", "#94a68b", "#8f7a52", "#ebe4d2"],
         "pied": 0,
         "common": 0.3,
         "missions": [2]
@@ -1230,9 +1292,16 @@
     "crescent": [
       {
         "name": "green over white",
-        "colours": ["#84a07f", "#dad4c0", "#a48f63", "#907b54"],
+        "colours": ["#84a07f", "#dad4c0", "#a48f63", "#ebe4d2"],
         "pied": 0,
-        "common": 1.0,
+        "common": 0.6,
+        "missions": [2]
+      },
+      {
+        "name": "dull green",
+        "colours": ["#7c9275", "#cfc8b2", "#8c784f", "#ebe4d2"],
+        "pied": 0,
+        "common": 0.4,
         "missions": [2]
       }
     ],
@@ -2667,6 +2736,22 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
+    "gangplank": [
+      {
+        "name": "sycamore",
+        "colours": ["#a98e67", "#80684a", "#80684a", "#80684a"],
+        "pied": 0,
+        "common": 0.6,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "grey with age",
+        "colours": ["#978669", "#6f604b", "#6f604b", "#6f604b"],
+        "pied": 0,
+        "common": 0.4,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "gazelle": [
       {
         "name": "red-brown",
@@ -3288,6 +3373,22 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
+    "jar": [
+      {
+        "name": "red clay",
+        "colours": ["#a4603e", "#6b5644", "#6b5644", "#6b5644"],
+        "pied": 0,
+        "common": 0.4,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "pale clay",
+        "colours": ["#c0a981", "#6b5644", "#6b5644", "#6b5644"],
+        "pied": 0,
+        "common": 0.6,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "junglecat": [
       {
         "name": "sandy-grey",
@@ -3803,6 +3904,22 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
+    "mat": [
+      {
+        "name": "rushes",
+        "colours": ["#b79d62", "#94793f", "#94793f", "#94793f"],
+        "pied": 0,
+        "common": 0.6,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "old rushes",
+        "colours": ["#a18c5e", "#7f6a40", "#7f6a40", "#7f6a40"],
+        "pied": 0,
+        "common": 0.4,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "mongoose": [
       {
         "name": "speckled",
@@ -3828,6 +3945,54 @@
         "pied": 0,
         "common": 1.0,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "mooring": [
+      {
+        "name": "palm fibre",
+        "colours": ["#8f7a52", "#8f7a52", "#8f7a52", "#8f7a52"],
+        "pied": 0,
+        "common": 0.7,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "grass",
+        "colours": ["#a08a58", "#a08a58", "#a08a58", "#a08a58"],
+        "pied": 0,
+        "common": 0.3,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "mooring-long": [
+      {
+        "name": "palm fibre",
+        "colours": ["#8f7a52", "#8f7a52", "#8f7a52", "#8f7a52"],
+        "pied": 0,
+        "common": 0.7,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "grass",
+        "colours": ["#a08a58", "#a08a58", "#a08a58", "#a08a58"],
+        "pied": 0,
+        "common": 0.3,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "mooring-short": [
+      {
+        "name": "palm fibre",
+        "colours": ["#8f7a52", "#8f7a52", "#8f7a52", "#8f7a52"],
+        "pied": 0,
+        "common": 0.7,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "grass",
+        "colours": ["#a08a58", "#a08a58", "#a08a58", "#a08a58"],
+        "pied": 0,
+        "common": 0.3,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
       }
     ],
     "mullet": [
@@ -4480,6 +4645,15 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
+    "post": [
+      {
+        "name": "acacia",
+        "colours": ["#7d6448", "#8f7a52", "#8f7a52", "#8f7a52"],
+        "pied": 0,
+        "common": 1.0,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "priest": [
       {
         "name": "light brown 1",
@@ -4776,6 +4950,29 @@
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
       }
     ],
+    "sack": [
+      {
+        "name": "linen",
+        "colours": ["#c6b795", "#7a6544", "#7a6544", "#7a6544"],
+        "pied": 0,
+        "common": 0.7,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "old linen",
+        "colours": ["#ad9c78", "#6f5a3c", "#6f5a3c", "#6f5a3c"],
+        "pied": 0,
+        "common": 0.2,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      },
+      {
+        "name": "hide",
+        "colours": ["#8f7250", "#5f4a32", "#5f4a32", "#5f4a32"],
+        "pied": 0,
+        "common": 0.1,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
     "saddlebill": [
       {
         "name": "black-and-white",
@@ -4896,57 +5093,113 @@
     "ship": [
       {
         "name": "yellow",
-        "colours": ["#b99348", "#3f3024", "#b89c70", "#a68a60"],
+        "colours": ["#b99348", "#3f3024", "#b89c70", "#d9ceb6"],
         "pied": 0,
-        "common": 0.6,
+        "common": 0.3,
+        "missions": [4, 5, 6]
+      },
+      {
+        "name": "yellow, old",
+        "colours": ["#a88c50", "#4a3a2c", "#a08a66", "#ebe4d2"],
+        "pied": 0,
+        "common": 0.3,
         "missions": [4, 5, 6]
       },
       {
         "name": "red",
-        "colours": ["#8a4a33", "#3f3024", "#b89c70", "#a68a60"],
+        "colours": ["#8a4a33", "#3f3024", "#b89c70", "#c3b493"],
         "pied": 0,
-        "common": 0.4,
+        "common": 0.2,
+        "missions": [4, 5, 6]
+      },
+      {
+        "name": "red, old",
+        "colours": ["#7f5140", "#46362a", "#a4916f", "#a8956f"],
+        "pied": 0,
+        "common": 0.2,
         "missions": [4, 5, 6]
       }
     ],
     "ship-m3": [
       {
         "name": "yellow",
-        "colours": ["#b99a55", "#cfc4a8", "#b89c70", "#a68a60"],
+        "colours": ["#b99a55", "#cfc4a8", "#b89c70", "#c3b493"],
         "pied": 0,
-        "common": 0.5,
+        "common": 0.3,
+        "missions": [3]
+      },
+      {
+        "name": "yellow, old",
+        "colours": ["#a88f59", "#bfb498", "#a08a66", "#ebe4d2"],
+        "pied": 0,
+        "common": 0.2,
         "missions": [3]
       },
       {
         "name": "bare wood",
-        "colours": ["#93714a", "#6b4a30", "#b89c70", "#a68a60"],
+        "colours": ["#93714a", "#6b4a30", "#b89c70", "#d9ceb6"],
         "pied": 0,
-        "common": 0.5,
+        "common": 0.3,
+        "missions": [3]
+      },
+      {
+        "name": "bare wood, old",
+        "colours": ["#84694b", "#5f4633", "#a4916f", "#a8956f"],
+        "pied": 0,
+        "common": 0.2,
         "missions": [3]
       }
     ],
     "ship-m7": [
       {
         "name": "ochre",
-        "colours": ["#bb944a", "#86402c", "#d3c8b0", "#c9bda2"],
+        "colours": ["#bb944a", "#86402c", "#d3c8b0", "#d9ceb6"],
         "pied": 0,
-        "common": 1.0,
+        "common": 0.4,
+        "missions": [7]
+      },
+      {
+        "name": "ochre, new",
+        "colours": ["#c59b48", "#93422b", "#dcd2bc", "#c3b493"],
+        "pied": 0,
+        "common": 0.25,
+        "missions": [7]
+      },
+      {
+        "name": "ochre, old",
+        "colours": ["#a98a52", "#7a4534", "#bfb39a", "#ebe4d2"],
+        "pied": 0,
+        "common": 0.35,
         "missions": [7]
       }
     ],
     "ship-m8": [
       {
         "name": "yellow",
-        "colours": ["#b8924a", "#7d3c28", "#b79a6c", "#a5885c"],
+        "colours": ["#b8924a", "#7d3c28", "#b79a6c", "#c3b493"],
         "pied": 0,
-        "common": 0.6,
+        "common": 0.35,
+        "missions": [8]
+      },
+      {
+        "name": "yellow, old",
+        "colours": ["#a68a50", "#70432f", "#a08a66", "#a8956f"],
+        "pied": 0,
+        "common": 0.25,
         "missions": [8]
       },
       {
         "name": "bare wood",
-        "colours": ["#93714a", "#6e472e", "#b79a6c", "#a5885c"],
+        "colours": ["#93714a", "#6e472e", "#b79a6c", "#d9ceb6"],
         "pied": 0,
-        "common": 0.4,
+        "common": 0.2,
+        "missions": [8]
+      },
+      {
+        "name": "bare wood, old",
+        "colours": ["#84694b", "#634633", "#a4916f", "#ebe4d2"],
+        "pied": 0,
+        "common": 0.2,
         "missions": [8]
       }
     ],
@@ -5191,6 +5444,15 @@
         "pied": 0,
         "common": 1.0,
         "missions": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ],
+    "stone-block": [
+      {
+        "name": "white limestone",
+        "colours": ["#d8ceb8", "#c3b79f", "#7d6448", "#7d6448"],
+        "pied": 0,
+        "common": 1.0,
+        "missions": [2, 3, 4, 5, 6, 7, 8]
       }
     ],
     "stork": [

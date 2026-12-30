@@ -116,6 +116,8 @@ const LOOKS_ON = 0.2;
 /** On board people go at this share of their pace, and step up or down so fast at most, in tiles a second. */
 const ON_BOARD = 0.7;
 const CLIMBS = 0.5;
+/** In a third of a second whoever lies down on a sloping deck has tilted by two thirds. */
+const SETTLES = 3;
 /** So near to the ground before a door one is out of it. Beasts of a herd push through a gate side by side. */
 const outside = (me: Being): number => 0.12 + me.length * 0.5;
 /** Whoever frightens the shy at least so much counts among the people who go about: men, boats and dogs. */
@@ -1652,9 +1654,9 @@ export class Town implements Ground {
       me.bearer = whom;
       me.door = null;
       me.doorOf = null;
-      me.hidden = false;
       me.speed = 0;
     }
+    me.hidden = step.inside;
     const x = step.ahead - me.deckX;
     const y = step.side - me.deckY;
     const far = Math.hypot(x, y);
@@ -1676,6 +1678,11 @@ export class Town implements Ground {
     const turned =
       seen && me.skips === 0 ? Math.max(-turns, Math.min(turns, turn * (1 - Math.exp(-dt * 6)))) : turn;
     me.heading += turned;
+    // Whoever lies there lies as the deck does, and gets up straight again.
+    const settles = seen && me.skips === 0 ? 1 - Math.exp(-dt * SETTLES) : 1;
+    const rise = there ? step.rise : 0;
+    me.roll += (rise * Math.sin(step.turn) - me.roll) * settles;
+    me.pitch += (rise * Math.cos(step.turn) - me.pitch) * settles;
     me.skips = 0;
     me.turning = 0;
     if (!there) {

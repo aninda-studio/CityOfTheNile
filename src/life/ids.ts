@@ -144,12 +144,13 @@ const actRef = (name: string, [at, moments, stride, ms, once]: ActEntry): ActRef
   once: once === 1,
 });
 
-const seatOf = ([role, ahead, side, height, turn]: SeatEntry): Seat => ({
+const seatOf = ([role, ahead, side, height, turn, rise = 0]: SeatEntry): Seat => ({
   role,
   ahead,
   side,
   height,
   turn: (turn * Math.PI) / 180,
+  rise: (rise * Math.PI) / 180,
 });
 
 /**

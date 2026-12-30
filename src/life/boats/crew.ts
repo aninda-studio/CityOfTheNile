@@ -4,7 +4,7 @@
 // bank over the stem, and the way from one place on a deck to another.
 import type { Being } from '../being';
 import { type Hull, hullOf } from '../kinds/boats';
-import { aboard, type Deck, type Point, type Row } from '../steps';
+import { aboard, type Deck, type Point, type Row, type Step } from '../steps';
 import type { BodyRef, Seat } from '../types';
 import type { Why } from '../whys';
 
@@ -118,6 +118,11 @@ const SAME = 0.04;
 const NEXT = 0.12;
 /** A place that is higher over the deck than that, in tiles, is on the roof of the house: one climbs up to it there. */
 const CLIMBS = 0.05;
+/** Seconds for which one is bent down at the door of the house before one is in, or upright again. */
+const CREEPS = 0.8;
+/** In a small boat: how high an oarsman's bench is over the floor; and so far from her middle one goes past the others, in tiles. */
+const BENCH = 0.0735;
+const PAST = 0.075;
 
 function houseOf(boat: Being): House | null {
   const [front, back] = seatsOf(boat, 'corner');
@@ -221,9 +226,13 @@ function round({ front, back }: House, a: Spot, b: Spot, via: (ahead: number, si
   via(b.ahead, lane * there);
 }
 
+/** Whether a place is a bed in the deck house: nobody sees who lies there. */
+export const isInHouse = (at: Deck): boolean => (at as Partial<Seat>).role === 'cabin';
+
 /**
  * Goes over the deck to one of her places, with empty hands, up and down with it as it rises to both ends. Whoever has
- * no wish to be there any more stops at the next corner.
+ * no wish to be there any more stops at the next corner. A deck house is lower than a man: one creeps in and out at its
+ * door, and is out of sight inside.
  */
 export function* goesOver(me: Being, boat: Being, to: Deck, why: Why, until: () => boolean): Row {
   if (me.bearer !== boat || me.skips > 0) return;
@@ -231,9 +240,35 @@ export function* goesOver(me: Being, boat: Being, to: Deck, why: Why, until: () 
   if (apart(from, to) < SAME) return;
   me.hold('');
   const on = (): number => deckAt(boat, me.deckX);
-  for (const point of [...wayOver(boat, from, to), to]) {
+  const way = wayOver(boat, from, to);
+  /** Bent down at the door, on the way to a bed; whoever comes out of it looks the other way. */
+  const creeps = (door: Deck, bed: Spot, out: boolean): Step => {
+    const turn = bed.ahead < door.ahead === out ? 0 : Math.PI;
+    return aboard(boat, { ...door, turn }, 'squat', CREEPS, why, { on });
+  };
+  if (me.hidden && way[0]) yield creeps(way[0], from, true);
+  for (const point of isInHouse(to) ? way : [...way, to]) {
     const climbs = Math.abs(point.height - deckAt(boat, point.ahead)) > CLIMBS;
     yield aboard(boat, point, 'stand', 0, why, climbs ? {} : { on });
     if (until()) return;
   }
+  const door = way[way.length - 1];
+  if (isInHouse(to) && door) yield creeps(door, to, false);
+}
+
+/**
+ * The points past which one gets from the stem of a small boat to a seat in her: over the place of the man who stands
+ * ashore and holds her, and past the others of her crew, on the side where they do not sit.
+ */
+export function gangway(boat: Being, seat: Deck): Deck[] {
+  const { height } = seat;
+  const way: Deck[] = [];
+  for (const [k, { role, ahead, side }] of driversOf(boat).entries()) {
+    if (ahead < seat.ahead) break;
+    // An oarsman's bench is a step higher than the floor.
+    if (k === 0) way.push({ ahead, side, turn: 0, height: height + (role === 'row' ? BENCH : 0) });
+    else if (way[0] && ahead < way[0].ahead - SAME)
+      way.push({ ahead, side: side < 0 ? PAST : -PAST, turn: 0, height });
+  }
+  return way;
 }

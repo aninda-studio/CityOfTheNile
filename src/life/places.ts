@@ -174,7 +174,7 @@ const ABREAST = [0, 0.18, -0.18, 0.36, -0.36, 0.54, -0.54];
 /** The same where a ferry lands, on that side of its boat from which the river comes: her stern lies on the other. */
 const BESIDE_A_BOAT = [0.42, 0.6];
 /** So far beside her stem stands the man who holds her, on that side too. */
-const AT_THE_BOW = 0.2;
+const AT_THE_BOW = 0.26;
 /** On a way down to the river each keeps so far to the right of its middle, that those with full jars get past. */
 const TO_THE_RIGHT = 0.09;
 /** So many tiles farther one goes to a way down at whose top nobody waits. */

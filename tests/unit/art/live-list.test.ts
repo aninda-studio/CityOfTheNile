@@ -309,6 +309,17 @@ describe('the places of the crews', () => {
     corner: 'stand',
     door: 'stand',
   };
+  /** Somebody asleep, from his feet to his head: so far to the right of where he stood, and from there to there before it. */
+  const SLEEPER = [
+    [-0.155, 0.03, 0.06],
+    [-0.1, 0.015, 0.08],
+    [-0.045, -0.03, 0.1],
+    [0, -0.03, 0.09],
+    [0.06, -0.02, 0.084],
+    [0.1, -0.005, 0.061],
+    [0.16, 0.022, 0.075],
+  ] as const;
+  const LIES_HIGH = 0.09;
 
   type Corner = readonly [ahead: number, side: number, high: number];
 
@@ -355,6 +366,7 @@ describe('the places of the crews', () => {
     const levels = levelsOf(model);
     expect(model.seats?.length).toBeGreaterThan(2);
     for (const [role, ahead, side, height] of model.seats ?? []) {
+      if (role === 'tie') continue;
       expect(Object.keys(DOES)).toContain(role);
       expect(Object.keys(acts)).toContain(DOES[role]);
       expect(Math.abs(ahead)).toBeLessThan(length / 2);
@@ -367,20 +379,64 @@ describe('the places of the crews', () => {
     }
   });
 
-  const beds = hulls.filter(([, model]) => seatsOf(model, 'lie', 'cabin').length > 0);
+  const moored = hulls.filter(([name]) => name !== 'skiff');
 
-  it.each(beds)(
-    '%s: whoever sleeps lies on the planks from head to feet, in the house under its roof',
+  it.each(moored)('%s: the rope that holds her is made fast at her bow', (_name, model) => {
+    const ties = seatsOf(model, 'tie');
+    expect(ties.length).toBe(1);
+    for (const [, ahead, side, height] of ties) {
+      // Before everybody's place, also before that of the look-out at the bow.
+      for (const [role, at] of model.seats ?? []) if (role !== 'tie') expect(ahead).toBeGreaterThan(at + 0.1);
+      expect(side).toBe(0);
+      expect(offDeck(levelsOf(model)(ahead, side), height)).toBeLessThan(0.013);
+    }
+  });
+
+  it.each(moored)(
+    '%s: whoever sleeps on deck lies on the planks from head to feet, in nobody and in no wall',
     (_name, model) => {
       const levels = levelsOf(model);
-      for (const [role, ahead, side, height, turn] of seatsOf(model, 'lie', 'cabin')) {
+      const beds = seatsOf(model, 'lie');
+      expect(beds.length).toBeGreaterThan(1);
+      const bodies = beds.map(([, ahead, side, height, turn, rise = 0]) => {
+        expect(Math.abs(turn)).toBe(90);
+        const q = Math.sign(turn);
+        // He faces the rail or the middle of the deck, and lies along it.
+        return SLEEPER.map(([right, from, to]) => {
+          const ax = ahead - q * right;
+          const floor = height + (ax - ahead) * Math.tan((rise * Math.PI) / 180);
+          for (const before of [from, (from + to) / 2, to]) {
+            const at = side + q * before;
+            const over = levels(ax, at);
+            const where = `${ahead} ${side}: ${ax.toFixed(3)} ${at.toFixed(3)}`;
+            expect(offDeck(over, floor), where).toBeLessThan(0.013);
+            expect(
+              over.filter((z) => z > floor + 0.013 && z < floor + LIES_HIGH),
+              where,
+            ).toEqual([]);
+          }
+          const [a, b] = [side + q * from, side + q * to];
+          return { ahead: ax, from: Math.min(a, b), to: Math.max(a, b) };
+        });
+      });
+      for (const [k, a] of bodies.entries())
+        for (const b of bodies.slice(k + 1))
+          for (const p of a)
+            for (const r of b)
+              if (Math.abs(p.ahead - r.ahead) < 0.02)
+                expect(Math.max(p.from, r.from), `${p.ahead}`).toBeGreaterThan(Math.min(p.to, r.to));
+    },
+  );
+
+  it.each(hulls.filter(([, model]) => seatsOf(model, 'cabin').length > 0))(
+    '%s: whoever sleeps in the deck house has its floor under him and its roof above',
+    (_name, model) => {
+      const levels = levelsOf(model);
+      for (const [, ahead, side, height, turn] of seatsOf(model, 'cabin')) {
         expect(Math.abs(turn)).toBe(90);
         for (const along of [-0.12, 0, 0.12])
-          expect(
-            offDeck(levels(ahead + along, side), height),
-            `${role} ${ahead + along} ${side}`,
-          ).toBeLessThan(0.03);
-        if (role === 'cabin') expect(Math.max(...levels(ahead, side))).toBeGreaterThan(height + 0.15);
+          expect(offDeck(levels(ahead + along, side), height)).toBeLessThan(0.03);
+        expect(Math.max(...levels(ahead, side))).toBeGreaterThan(height + 0.15);
       }
     },
   );

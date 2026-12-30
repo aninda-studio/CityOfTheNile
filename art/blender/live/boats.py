@@ -16,14 +16,15 @@ import math
 
 import numpy as np
 
-from .hulls import M, MAN, Hull, Oar, banded, box, bulge, cells, chequered, cloths, rod, rolled, rope, sail, shipped, strip, stroke, vaulted
+from .hulls import M, MAN, Hull, Oar, Worn, banded, box, bulge, cells, chequered, cloths, rod, rolled, rope, sail, shipped, spot, strip, stroke, vaulted
 from .kit import Rig, body
 from .shore import HELM, HELMS, ROPES
 
-ROPE, DARK = '#8f7a52', '#2b2119'
-LINEN, MENDED = ('#d9ceb6', '#d5c9b0', '#dcd2bb', '#d7ccb5'), '#c8bb9d'     # the cloths of a sail, and a patch on it
-PLANKS = ('#ad9166', '#c0a57a', '#9d8259')                           # boards among those that a boat is painted with
-WORN, WET, STRAW = ('#c4ab80', '#b79c70'), ('#7f6643', '#8b724c'), '#b79d62'
+ROPE, DOOR = '#8f7a52', '#2b2119'
+LINEN = ('#d9ceb6', '#d5c9b0', '#dcd2bb', '#d7ccb5')                 # the cloths of a sail
+MENDED = 3                                                          # a patch on it: older cloth or newer, each boat has her own colour for it
+PLANKS = ('#ad9166', '#c0a57a', '#9d8259', '#a68a60')                # boards that all have, beside those in a colour of the boat's own
+WORN, WET = '#d2bd96', '#5f4a2e'
 BLACK, OCHRE, RED, WHITE = '#33281e', '#c09a4c', '#8a3f2b', '#ddd3bf'
 MAT, MATDARK, WOOD, POLE = '#b99c63', '#84683d', '#8a6947', '#a3855a'
 
@@ -63,12 +64,39 @@ def lookout(b, hull, x):
     b.seat('look', x, hull.wide(s) - STANDS, hull.floor(s))
 
 
+def ties(b, hull):
+    """Where the rope is made fast that holds her at the bank: at the bow, on the rail or round the stem."""
+    x = hull.length * 0.45
+    b.seat('tie', x, 0.0, hull.rail(hull.s(x)) + 0.004)
+
+
+def hold(b, hull, *rooms):
+    """Where goods stand on the open deck: (from, to, half the breadth); a pair of places for each. Beside them there is room to walk and to lie."""
+    for x0, x1, half in rooms:
+        for x in (x0, x1):
+            b.seat('cargo', x, half, hull.deck(hull.s(x)))
+
+
+def bed(b, hull, x, y, turn):
+    """A place to lie along the hull on the open deck. A man is a third of a tile long, and the deck rises to both ends: he lies as it is there."""
+    head, hips, feet = (hull.deck(hull.s(x + far)) for far in (0.13, 0.0, -0.13))
+    b.seat('lie', x, y, (head + 2 * hips + feet) / 4, turn, math.degrees(math.atan2(head - feet, 0.26)))
+
+
+def beds(b, hull, *places):
+    """Where the crew of a small boat lies by night: (x, y, the way he faces)."""
+    for x, y, turn in places:
+        bed(b, hull, x, y, turn)
+
+
 def sleepers(b, hull, places, cabin=()):
-    """Where they lie by night: along the hull on the open deck, on both sides of its middle, and out of sight in the cabin."""
-    for role, spots in (('lie', places), ('cabin', [(x, 0.045) for x in cabin])):
-        for x, y in spots:
-            for q in (1, -1):
-                b.seat(role, x, q * y, hull.deck(hull.s(x)), 90 * q)
+    """Where they lie by night: along the hull on the open deck, along both rails, and out of sight in the cabin."""
+    for x, y in places:
+        for q in (1, -1):
+            bed(b, hull, x, q * y, q * 90)
+    for x in cabin:
+        for q in (1, -1):
+            b.seat('cabin', x, q * 0.045, hull.deck(hull.s(x)), 90 * q)
 
 
 def ways(b, hull, x0, x1, lane, *doors):
@@ -193,14 +221,16 @@ def canoe(b):
     """A plain hull with pointed, raised ends, three times as long as broad, as the clay boats of the graves show it."""
     CANOE.skin(b, 0)
     CANOE.cap(b, 1, wide=0.018, inner=0)
-    CANOE.boards(b, (2, 3), bays=9, wide=0.018, ends=(0.13, 0.87), tones=('#97815a', '#a99366', '#857049'))
+    CANOE.boards(b, (2, '#97815a'), bays=9, wide=0.018, ends=(0.13, 0.87), tones=('#a99366', '#857049', '#9f8a63'))
     CANOE.ends(b, 0, 1, (0.13, 0.87), 0.018)
     for x, q in ((0.30, 1), (0.06, -1), (-0.18, 1)):
         paddler(b, CANOE, x, q)
     steersman(b, CANOE, -0.46, 0.0)
     poles(b, CANOE, -0.46)
-    for x, y in ((0.18, -0.05), (-0.04, 0.05), (-0.29, -0.05), (0.42, 0.0)):
+    for x, y in ((0.18, -0.05), (-0.04, 0.05), (-0.29, -0.05), (0.42, -0.055)):
         b.seat('deck', x, y, CANOE.deck(CANOE.s(x)))
+    beds(b, CANOE, (0.22, 0.03, 90), (-0.14, -0.05, -90), (-0.16, 0.07, 90))
+    ties(b, CANOE)
 
 
 CRESCENT = Hull(2.60, 0.62, mid=0.125, bow=0.50, stern=0.52, deck=0.060, draft=0.095, cut=(0.10, 0.10), high=(2.6, 2.6), flat=0.26, sharp=2.2, full=0.80, rows=17)
@@ -215,11 +245,10 @@ def crescent(b):
     h = CRESCENT
     h.skin(b, 0)
     h.cap(b, 1, wide=0.022, inner=0)
-    h.boards(b, (2, 3), bays=13, wide=0.022, ends=(0.10, 0.90), tones=('#97815a', '#ab9468', '#857049'))
+    way = [(0.335, 0.0, 0.08), (0.44, -0.02, 0.11), (0.66, 0.0, 0.07), (0.82, 0.03, 0.07), (0.96, 0.03, 0.02)]
+    h.boards(b, (2, '#97815a'), bays=13, wide=0.022, ends=(0.10, 0.90), tones=('#ab9468', '#857049', '#9f8a63'),
+             worn=[spot(0.96, 0.03, 0.08, 0.09, '#5d4e33'), spot(-0.78, 0.02, 0.10, 0.13, '#5d4e33'), Worn(way, '#c4b080')])
     h.ends(b, 0, 1, (0.10, 0.90), 0.022)
-    h.patch(b, 0.52, -0.02, 0.13, 0.06, '#b19b70')
-    h.patch(b, 0.94, 0.03, 0.05, 0.07, '#6f5f41')
-    h.patch(b, -0.78, 0.02, 0.06, 0.10, '#75643f')
     for x0, x1 in ((-0.33, -0.05), (0.05, 0.33)):
         z, tall, y = h.deck(0.5), 0.265, 0.125
         for q in (1, -1):
@@ -233,7 +262,7 @@ def crescent(b):
                 top = z + tall
                 line = [(x, q * y, top - 0.02), (x, q * y, top + 0.075), (x, q * (y + 0.022), top + 0.102), (x, q * (y + 0.040), top + 0.082), (x, q * (y + 0.028), top + 0.060)]
                 b.tube('root', line, 0.0062, part='#6d3524', sides=4, tip=False, far=False)
-        cells(b, 'root', [(DARK, [(x1 + 0.002, -0.045, z + 0.01), (x1 + 0.002, 0.045, z + 0.01), (x1 + 0.002, 0.045, z + 0.19), (x1 + 0.002, -0.045, z + 0.19)], (1, 0, 0))], far=False)
+        cells(b, 'root', [(DOOR, [(x1 + 0.002, -0.045, z + 0.01), (x1 + 0.002, 0.045, z + 0.01), (x1 + 0.002, 0.045, z + 0.19), (x1 + 0.002, -0.045, z + 0.19)], (1, 0, 0))], far=False)
     # the standard beside the after cabin: a pole with two streamers
     z = h.deck(0.5)
     rod(b, 'root', (-0.375, 0.10, z), (-0.375, 0.10, z + 0.62), 0.0075, '#7a4a30')
@@ -263,7 +292,9 @@ def crescent(b):
         steersman(b, h, -0.80, q * 0.105)
     lookout(b, h, 1.00)
     poles(b, h, 1.00, -0.66)
-    sleepers(b, h, [(0.54, 0.153), (-0.52, 0.153)], cabin=(0.19, -0.19))
+    sleepers(b, h, [(0.54, 0.140), (-0.52, 0.140)], cabin=(0.19, -0.19))
+    ties(b, h)
+    hold(b, h, (0.40, 0.80, 0.065))
     ways(b, h, -0.39, 0.39, 0.200, 0.39, 0.0)
 
 
@@ -288,6 +319,9 @@ def small(name, hull, plan, coat):
         poles(b, hull, plan['pole'])
         for x, y in plan['deck']:
             b.seat('deck', x, y, hull.deck(hull.s(x)))
+        beds(b, hull, *plan['lie'])
+        hold(b, hull, (-0.32, 0.26, 0.140))
+        ties(b, hull)
     return make
 
 
@@ -300,37 +334,40 @@ def plain(b, h):
     """Broad and shallow, the ends cut square and hanging over the water: thick short planks, bare wood and a red line."""
     h.skin(b, 0, line=1)
     h.cap(b, 1, wide=0.026, inner=0)
-    h.boards(b, (2, 3), bars=0, bays=8, wide=0.026, bar=0.030, ends=(0.09, 0.91), tones=PLANKS)
-    h.ends(b, 2, 1, (0.09, 0.91), 0.026, tones=(PLANKS[0], 3, PLANKS[2]))
+    h.boards(b, (2, PLANKS[0]), bars=0, bays=8, wide=0.026, bar=0.030, ends=(0.09, 0.91), tones=PLANKS[1:], worn=trodden(h))
+    h.ends(b, 2, 1, (0.09, 0.91), 0.026, tones=(PLANKS[0], PLANKS[3], PLANKS[2]))
     h.seams(b, '#5f452e')
-    trodden(b, h)
 
 
-def trodden(b, h):
+def trodden(h):
     """Where people step over the bow it is wet, and where they sit and walk the wood is worn."""
     s = h.length / 1.66
-    h.patch(b, 0.62 * s, 0.02, 0.055, 0.085, *WET)
-    h.patch(b, 0.10 * s, 0.01, 0.16, 0.055, *WORN)
-    h.patch(b, -0.55 * s, 0.03, 0.07, 0.07, *WORN)
+    way = [(-0.66, 0.03, 0.02), (-0.56, 0.03, 0.10), (-0.40, 0.0, 0.06), (-0.10, 0.02, 0.08), (0.10, 0.01, 0.12), (0.32, 0.0, 0.07), (0.56, 0.01, 0.02)]
+    return [spot(0.62 * s, 0.02, 0.10, 0.12, WET), Worn([(x * s, y, w) for x, y, w in way], WORN)]
 
 
-small('boat', BOAT, dict(pull=0.36, arm=0.170, steer=(-0.63, 0.035), pole=-0.60, deck=PLACES, oar=(POLE, WOOD)), plain)
+small('boat', BOAT, dict(pull=0.36, arm=0.170, steer=(-0.63, 0.035), pole=-0.60, deck=PLACES, oar=(POLE, WOOD),
+                         lie=((0.14, 0.11, 90), (-0.02, -0.11, -90), (-0.44, 0.03, 90))), plain)
 
 BOAT_7 = Hull(1.74, 0.50, mid=0.105, bow=0.185, stern=0.240, deck=0.050, draft=0.080, cut=(0.0, 0.12), high=(2.8, 2.4), flat=0.34, sharp=2.5, full=0.72, rows=15)
 
 
-def striped(b, h, bays=11, curl=1.0):
+WHITED = {2: '#d3c8b0'}                                             # the boards of these boats are painted white
+
+
+def striped(b, h, bays=11, curl=1.0, worn=()):
     """The boats of the models in the tombs: yellow ochre, a dark red rail, white loose boards between red cross-bars, the stern curled up."""
     h.skin(b, 0)
     h.cap(b, 1, wide=0.026, inner=0)
-    h.boards(b, (2,), bars=1, bays=bays, wide=0.026, bar=0.026, keelson=True, ends=(0.10, 0.88), tones=('#cabfa6', '#dad0ba', '#c4b89e'))
+    h.boards(b, (2,), bars=1, bays=bays, wide=0.026, bar=0.026, keelson=True, ends=(0.10, 0.88), tones=('#cabfa6', '#dad0ba', '#c4b89e'), worn=worn)
     h.ends(b, 0, 1, (0.10, 0.88), 0.026)
     x, z = h.x(0.0), h.rail(0.0)
     line = [(x + 0.100, 0, z - 0.050), (x + 0.010, 0, z - 0.005), (x - 0.055 * curl, 0, z + 0.075 * curl), (x - 0.060 * curl, 0, z + 0.150 * curl), (x - 0.010, 0, z + 0.195 * curl), (x + 0.050, 0, z + 0.180 * curl)]
     b.tube('root', line, [0.026, 0.030, 0.026, 0.021, 0.017, 0.012], part=0, sides=6, tip=False, closed=True, flat=((0, 1, 0), 0.75))
 
 
-small('boat-m7', BOAT_7, dict(pull=0.36, arm=0.142, steer=(-0.59, 0.0), pole=-0.56, deck=PLACES, oar=(RED, WHITE)), striped)
+small('boat-m7', BOAT_7, dict(pull=0.36, arm=0.142, steer=(-0.59, 0.0), pole=-0.56, deck=PLACES, oar=(RED, WHITE),
+                              lie=((0.12, 0.10, 90), (-0.04, -0.10, -90), (-0.44, 0.02, 90))), striped)
 
 BOAT_8 = Hull(1.84, 0.48, mid=0.100, bow=0.235, stern=0.265, deck=0.046, draft=0.075, cut=(0.30, 0.30), high=(3.0, 3.0), flat=0.40, sharp=3.0, full=0.72, rows=15)
 
@@ -339,13 +376,13 @@ def late(b, h):
     """Long and low with raised ends, yellow; the ends of the deck beams show in a row under the rail."""
     h.skin(b, 0)
     h.cap(b, 1, wide=0.024, inner=0)
-    h.boards(b, (2, 3), bays=11, wide=0.024, ends=(0.09, 0.91), tones=PLANKS)
-    h.ends(b, 2, 1, (0.09, 0.91), 0.024, tones=(PLANKS[0], 3, PLANKS[2]))
+    h.boards(b, (2, PLANKS[0]), bays=11, wide=0.024, ends=(0.09, 0.91), tones=PLANKS[1:], worn=trodden(h))
+    h.ends(b, 2, 1, (0.09, 0.91), 0.024, tones=(PLANKS[0], PLANKS[3], PLANKS[2]))
     h.beam_ends(b, '#6b4a2e', n=9, size=0.020, low=0.030, span=(0.22, 0.78))
-    trodden(b, h)
 
 
-small('boat-m8', BOAT_8, dict(pull=0.38, arm=0.142, steer=(-0.66, 0.045), pole=-0.62, deck=PLACES, oar=(POLE, WOOD)), late)
+small('boat-m8', BOAT_8, dict(pull=0.38, arm=0.142, steer=(-0.66, 0.045), pole=-0.62, deck=PLACES, oar=(POLE, WOOD),
+                              lie=((0.14, 0.09, 90), (-0.02, -0.09, -90), (-0.46, 0.02, 90))), late)
 
 
 # ---------------------------------------------------------------- the ships with sails
@@ -437,9 +474,9 @@ def crew(b, hull, oars=(), steer=(), helm=None, look=0.0, pole=0.0, haul=None, r
         b.seat('haul', x, haul[0], hull.deck(hull.s(x)))
     if roof:
         b.seat('roof', *roof)
-    for x, y in cargo:
-        b.seat('cargo', x, y, hull.deck(hull.s(x)))
+    hold(b, hull, *cargo)
     sleepers(b, hull, lie, cabin)
+    ties(b, hull)
 
 
 # The Old Kingdom: broad, shallow, the ends cut square; a long deck house of coloured matting, a mast on two legs, a tall narrow sail.
@@ -449,7 +486,7 @@ SHIP_RIG = rig('ship', SHIP_OARS)
 acts(SHIP_RIG, SHIP_OARS, sails=True)
 HOUSE = dict(x0=-0.66, x1=0.12, half=0.155, tall=0.275)
 SHIP_CREW = dict(steer=((-0.85, 0.22), (-0.90, -0.22)), look=1.03, pole=-0.70, haul=(0.262, (0.155, -0.075, -0.305, -0.535)), roof=(-0.46, 0.0, SHIP.deck(0.5) + HOUSE['tall'] + 0.008),
-                 cargo=((0.52, 0.0), (0.78, 0.0)), paddle=(-0.70, -0.46, -0.22, 0.02, 0.26, 0.50), lie=((0.58, 0.155), (0.88, 0.155)), cabin=(-0.47, -0.12))
+                 cargo=((0.45, 0.98, 0.130),), paddle=(-0.70, -0.46, -0.22, 0.02, 0.26, 0.50), lie=((0.55, 0.215), (0.90, 0.200)), cabin=(-0.47, -0.12))
 
 
 @SHIP_RIG.act('paddle', moments=2, ms=1700)
@@ -460,16 +497,13 @@ def ship_paddled(p, t):
 handles(SHIP_RIG, ship_paddled, 'paddle-')
 
 
-def aboard(b, h, door, open_, stern):
-    """What feet, water and people leave on the deck of a ship: worn before the door and at the steersmen's place, wet at the bow; a mat to sit on."""
-    h.patch(b, door + 0.10, 0.01, 0.09, 0.10, *WORN)
-    h.patch(b, door + 0.36, -0.03, 0.17, 0.06, *WORN)
-    h.patch(b, stern, 0.02, 0.07, 0.13, *WORN)
-    h.patch(b, h.length * 0.405, 0.04, 0.045, 0.10, *WET)
-    x, y, a = open_, -0.13, math.radians(7)
-    corner = lambda u, v, up: h.on(x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a), up)
-    cells(b, 'root', [(STRAW, [corner(u, v, 0.004) for u, v in ((-0.12, -0.065), (-0.12, 0.065), (0.12, 0.065), (0.12, -0.065))], (0, 0, 1))]
-          + [('#94793f', [corner(u, v, 0.0052) for u, v in ((-0.12, w), (-0.12, w + 0.012), (0.12, w + 0.012), (0.12, w))], (0, 0, 1)) for w in (-0.050, 0.038)], far=False)
+def walked(h, door, mast, stern):
+    """What feet and water leave on the deck of a ship: a worn way from the door past the foot of the mast to the bow, where one steps over it and
+    it is wet; worn at the steersmen's place, too."""
+    bow = h.length * 0.405
+    far = [((door + mast) / 2, -0.02, 0.07)] if mast - door > 0.5 else []
+    way = [(door + 0.005, 0.0, 0.09), (door + 0.10, 0.01, 0.13), *far, (mast, 0.0, 0.16), (mast + 0.14, -0.02, 0.08), ((mast + bow) / 2, 0.03, 0.065), (bow - 0.12, 0.04, 0.08), (bow, 0.04, 0.02)]
+    return [spot(bow, 0.04, 0.10, 0.15, WET), spot(stern, 0.02, 0.13, 0.17, WORN), Worn(way, WORN)]
 
 
 @body(SHIP_RIG, 'ship', near=2400, far=700)
@@ -477,10 +511,9 @@ def ship(b):
     h, x0, x1, y, tall = SHIP, HOUSE['x0'], HOUSE['x1'], HOUSE['half'], HOUSE['tall']
     h.skin(b, 0, line=1)
     h.cap(b, 1, wide=0.028, inner=0)
-    h.boards(b, (2, 3), bays=14, wide=0.028, ends=(0.08, 0.92), tones=PLANKS)
-    h.ends(b, 2, 1, (0.08, 0.92), 0.028, tones=(PLANKS[0], 3, PLANKS[2]))
+    h.boards(b, (2, PLANKS[0]), bays=14, wide=0.028, ends=(0.08, 0.92), tones=PLANKS[1:], worn=walked(h, 0.12, 0.34, -0.86))
+    h.ends(b, 2, 1, (0.08, 0.92), 0.028, tones=(PLANKS[0], PLANKS[3], PLANKS[2]))
     h.seams(b, '#5a4028')
-    aboard(b, h, 0.12, 0.72, -0.86)
     z = h.deck(0.5)
     for q in (1, -1):
         cells(b, 'root', banded((x0, q * y, z), (x1 - x0, 0, 0), (0, 0, tall * 0.42), [(OCHRE, 7), (BLACK, 1.1), (OCHRE, 1.6), (BLACK, 1.1)], (0, q, 0)))
@@ -488,7 +521,7 @@ def ship(b):
         cells(b, 'root', banded((x0, q * y, z + tall * 0.84), (x1 - x0, 0, 0), (0, 0, tall * 0.16), [(BLACK, 1), (OCHRE, 1.8)], (0, q, 0)))
     for x, q in ((x0, -1), (x1, 1)):                                # the front with its white panel between red posts, the back with the way in
         cells(b, 'root', [(OCHRE, [(x, -y, z), (x, y, z), (x, y, z + tall), (x, -y, z + tall)], (q, 0, 0))])
-        cells(b, 'root', [(WHITE if q > 0 else DARK, [(x + q * 0.003, yy, zz) for yy, zz in ((-0.075, z + 0.012), (0.075, z + 0.012), (0.075, z + tall * 0.82), (-0.075, z + tall * 0.82))], (q, 0, 0))])
+        cells(b, 'root', [(WHITE if q > 0 else DOOR, [(x + q * 0.003, yy, zz) for yy, zz in ((-0.075, z + 0.012), (0.075, z + 0.012), (0.075, z + tall * 0.82), (-0.075, z + tall * 0.82))], (q, 0, 0))])
         for yy in (-y + 0.006, y - 0.006):
             box(b, 'root', (min(x, x + q * 0.016), yy - 0.008, z), (max(x, x + q * 0.016), yy + 0.008, z + tall + 0.006), RED, far=False)
     roof = z + tall
@@ -553,8 +586,8 @@ def ship_down(b):
 
 # The first kings: narrower, both ends a little raised, one pole near the bow with a square sail, a small house of matting aft; paddled.
 SHIP_3 = Hull(2.54, 0.60, mid=0.135, bow=0.330, stern=0.350, deck=0.058, draft=0.090, cut=(0.16, 0.16), high=(2.6, 2.6), flat=0.32, sharp=2.5, full=0.68, rows=17)
-SHIP_3_CREW = dict(steer=((-0.86, 0.095), (-0.81, -0.115)), look=1.00, pole=-0.66, haul=(0.100, (0.58, 0.38, 0.18, -0.02)), cargo=((0.08, 0.0), (0.36, 0.0)),
-                   paddle=(-0.64, -0.40, -0.16, 0.08, 0.32, 0.56), lie=((0.10, 0.140), (0.45, 0.140)), cabin=(-0.34,))
+SHIP_3_CREW = dict(steer=((-0.86, 0.095), (-0.81, -0.115)), look=1.00, pole=-0.66, haul=(0.100, (0.58, 0.38, 0.18, -0.02)), cargo=((0.03, 0.62, 0.075),),
+                   paddle=(-0.64, -0.40, -0.16, 0.08, 0.32, 0.56), lie=((0.08, 0.150), (0.43, 0.140)), cabin=(-0.34,))
 SHIP_3_RIG = rig('ship-m3')
 acts(SHIP_3_RIG, sails=True)
 
@@ -564,10 +597,9 @@ def ship_3(b):
     h = SHIP_3
     h.skin(b, 0)
     h.cap(b, 1, wide=0.024, inner=0)
-    h.boards(b, (2, 3), bays=13, wide=0.024, ends=(0.09, 0.91), tones=PLANKS)
-    h.ends(b, 2, 1, (0.09, 0.91), 0.024, tones=(PLANKS[0], 3, PLANKS[2]))
+    h.boards(b, (2, PLANKS[0]), bays=13, wide=0.024, ends=(0.09, 0.91), tones=PLANKS[1:], worn=walked(h, -0.12, 0.80, -0.80))
+    h.ends(b, 2, 1, (0.09, 0.91), 0.024, tones=(PLANKS[0], PLANKS[3], PLANKS[2]))
     h.seams(b, '#5a4028')
-    aboard(b, h, -0.12, 0.42, -0.80)
     x0, x1, y, tall, z = -0.56, -0.12, 0.120, 0.250, h.deck(0.5)
     for q in (1, -1):
         cells(b, 'root', banded((x0, q * y, z), (x1 - x0, 0, 0), (0, 0, tall), [(MAT, 5), (MATDARK, 0.7), (MAT, 4), (MATDARK, 0.7), (MAT, 2)], (0, q, 0)))
@@ -575,7 +607,7 @@ def ship_3(b):
         box(b, 'root', (x1 - 0.016, min(q * y, q * (y + 0.010)), z), (x1, max(q * y, q * (y + 0.010)), z + tall + 0.02), WOOD, far=False)
     for x, q in ((x0, -1), (x1, 1)):
         cells(b, 'root', [(MAT, [(x, -y, z), (x, y, z), (x, y, z + tall), (x, -y, z + tall)], (q, 0, 0))])
-    cells(b, 'root', [(DARK, [(x1 + 0.003, yy, zz) for yy, zz in ((-0.05, z + 0.01), (0.05, z + 0.01), (0.05, z + 0.20), (-0.05, z + 0.20))], (1, 0, 0))])
+    cells(b, 'root', [(DOOR, [(x1 + 0.003, yy, zz) for yy, zz in ((-0.05, z + 0.01), (0.05, z + 0.01), (0.05, z + 0.20), (-0.05, z + 0.20))], (1, 0, 0))])
     roof = [[(x, yy, z + tall + 0.026 * (1 - (yy / y) ** 2) + 0.004) for yy in (-y * 1.12, -y * 0.5, 0.0, y * 0.5, y * 1.12)] for x in (x0 - 0.02, (x0 + x1) / 2, x1 + 0.02)]
     strip(b, 'root', roof, '#c0a771', (0, 0, 1))
     b.lathe('root', (0.94, -0.11, h.deck(h.s(0.94))), [(0.018, 0.0), (0.042, 0.004), (0.045, 0.016), (0.032, 0.022), (0.018, 0.018)], part=ROPE, sides=8, far=False)
@@ -611,7 +643,7 @@ def ship_3_down(b):
 SHIP_7 = Hull(2.50, 0.62, mid=0.125, bow=0.205, stern=0.300, deck=0.056, draft=0.090, cut=(0.0, 0.10), high=(3.0, 2.4), flat=0.34, sharp=2.6, full=0.68, rows=17)
 SHIP_7_OARS = [Oar(SHIP_7, k + 1, x, arm=0.165, side=q, reach=0.44) for k, x in enumerate((-0.34, -0.11, 0.12, 0.35)) for q in (1, -1)]
 POST_7 = (-0.86, 0.035, 0.60)
-SHIP_7_CREW = dict(helm=('helm', -0.91, -0.10), look=1.00, pole=-0.80, haul=(0.0, (0.07, -0.11, -0.29)), cargo=((0.72, 0.0),), lie=((0.78, 0.140),), cabin=(-0.59,))
+SHIP_7_CREW = dict(helm=('helm', -0.91, -0.10), look=1.00, pole=-0.80, haul=(0.0, (0.07, -0.11, -0.29)), cargo=((0.68, 0.92, 0.130),), lie=((0.76, 0.106),), cabin=(-0.59,))
 SHIP_7_RIG = rig('ship-m7', SHIP_7_OARS, [('helm', 'root', POST_7)])
 acts(SHIP_7_RIG, SHIP_7_OARS, 'helm', sails=True)
 
@@ -629,9 +661,8 @@ def shield(b, at, out, tall, coat='#7a5638'):
 @body(SHIP_7_RIG, 'ship-m7', near=2400, far=700)
 def ship_7(b):
     h = SHIP_7
-    striped(b, h, bays=15, curl=1.55)
-    h.patch(b, -0.34, 0.0, 0.05, 0.08, '#b9ab8d')
-    h.patch(b, 0.95, 0.03, 0.05, 0.07, '#9c8a68')
+    way = [(-0.41, 0.0, 0.08), (-0.30, 0.0, 0.10), (-0.10, 0.0, 0.065), (0.20, 0.0, 0.08), (0.60, 0.02, 0.06), (0.94, 0.03, 0.02)]
+    striped(b, h, bays=15, curl=1.55, worn=[spot(0.94, 0.03, 0.08, 0.10, '#6a5a3e', painted=WHITED), Worn(way, '#8d7b59', painted=WHITED)])
     z = h.deck(h.s(-0.55))
     vaulted(b, -0.76, -0.42, 0.140, lambda x: z, 0.300, '#cdbb90', rib=RED, ribs=(0.03, 0.5, 0.97), n=11, front='#c2ae80')
     cells(b, 'root', [(RED, [(-0.417, yy, zz) for yy, zz in ((-0.055, z), (0.055, z), (0.055, z + 0.21), (-0.055, z + 0.21))], (1, 0, 0))])
@@ -662,8 +693,10 @@ def ship_7(b):
     ways(b, h, -0.80, -0.36, 0.186, -0.36)
 
 
+MAST_7 = ['#b08a56', '#b08a56', '#b08a56', RED, '#d8cdb8', '#5f7a4c', RED, '#d8cdb8']      # one mast of the models is banded red, white and green
+
+
 def banded_pole(b, a, c, r0, r1, parts):
-    """One mast is banded red, white and green in the models."""
     a, c = np.asarray(a, float), np.asarray(c, float)
     n = len(parts)
     for k, part in enumerate(parts):
@@ -678,7 +711,7 @@ SHIP_7_ROWS = Rows('rigging-ship-m7', 7, 1.012, 0.120, 0.24, swings=70, loose=(0
 def ship_7_sail(b):
     """One pole before the middle, a square sail between two yards."""
     h, foot, top = SHIP_7, 0.24, 1.66
-    rod(b, 'root', (foot, 0, h.deck(h.s(foot))), (foot, 0, top), 0.0165, '#b08a56', 0.010, sides=6)
+    banded_pole(b, (foot, 0, h.deck(h.s(foot))), (foot, 0, top), 0.0165, 0.010, MAST_7)
     yard, boom = top - 0.12, 0.45
     for bone, zz, half in (('yard', yard, 0.66), ('boom', boom, 0.66)):
         b.tube(bone, [(foot + 0.026, y, zz + 0.030 * (abs(y) / half) ** 2) for y in (-half, -half / 2, 0, half / 2, half)], [0.006, 0.0095, 0.011, 0.0095, 0.006], part=WOOD, sides=5, tip=False, closed=True)
@@ -696,7 +729,7 @@ def ship_7_down(b):
     """The mast lies on its white fork and on the cabin, the sail rolled up beside it."""
     w = SHIP_7.deck(SHIP_7.s(0.62)) + 0.225
     roof = SHIP_7.deck(SHIP_7.s(-0.55)) + 0.318
-    banded_pole(b, (0.84, 0.0, w - 0.012), (-0.72, 0.0, roof), 0.0165, 0.010, ['#b08a56', '#b08a56', '#b08a56', RED, '#d8cdb8', '#5f7a4c', RED, '#d8cdb8'])
+    banded_pole(b, (0.84, 0.0, w - 0.012), (-0.72, 0.0, roof), 0.0165, 0.010, MAST_7)
     rolled(b, 'root', (0.70, 0.062, w + 0.012), (-0.60, 0.062, roof - 0.004), 0.033, LINEN[0], ROPE, ties=7)
 
 
@@ -704,7 +737,7 @@ def ship_7_down(b):
 SHIP_8 = Hull(2.76, 0.70, mid=0.140, bow=0.315, stern=0.345, deck=0.058, draft=0.090, cut=(0.30, 0.28), high=(3.4, 3.4), flat=0.44, sharp=3.4, full=0.66, rows=17)
 SHIP_8_OARS = [Oar(SHIP_8, k + 1, x, arm=0.165, side=q, reach=0.43) for k, x in enumerate((-0.56, -0.33, -0.10, 0.13)) for q in (1, -1)]
 POSTS_8 = {'helmR': (-0.93, 0.185, 0.46), 'helmL': (-0.93, -0.185, 0.46)}
-SHIP_8_CREW = dict(helm=('helms', -0.905, 0.0), look=0.98, pole=-0.72, haul=(0.275, (0.09, -0.11, -0.31, -0.51)), cargo=((0.42, 0.0), (0.70, 0.0)), lie=((0.52, 0.160),), cabin=(-0.17,))
+SHIP_8_CREW = dict(helm=('helms', -0.905, 0.0), look=0.98, pole=-0.72, haul=(0.275, (0.09, -0.11, -0.31, -0.51)), cargo=((0.34, 0.80, 0.105),), lie=((0.50, 0.190), (0.84, 0.170)), cabin=(-0.17,))
 SHIP_8_RIG = rig('ship-m8', SHIP_8_OARS, [(k, 'root', v) for k, v in POSTS_8.items()])
 
 
@@ -740,10 +773,9 @@ def ship_8(b):
     h = SHIP_8
     h.skin(b, 0, line=1)
     h.cap(b, 1, wide=0.026, inner=0)
-    h.boards(b, (2, 3), bays=14, wide=0.026, ends=(0.09, 0.91), tones=PLANKS)
-    h.ends(b, 2, 1, (0.09, 0.91), 0.026, tones=(PLANKS[0], 3, PLANKS[2]))
+    h.boards(b, (2, PLANKS[0]), bays=14, wide=0.026, ends=(0.09, 0.91), tones=PLANKS[1:], worn=walked(h, 0.10, 0.20, -0.86))
+    h.ends(b, 2, 1, (0.09, 0.91), 0.026, tones=(PLANKS[0], PLANKS[3], PLANKS[2]))
     h.beam_ends(b, '#5f3f28', n=13, size=0.022, low=0.040, span=(0.20, 0.80))
-    aboard(b, h, 0.10, 0.66, -0.86)
     x0, x1, y, tall, z = -0.44, 0.10, 0.150, 0.285, h.deck(0.5)
     dark, pale = '#8a3f2b', '#d6c29a'
     for q in (1, -1):
@@ -818,23 +850,31 @@ def ship_8_down(b):
 
 
 # ---------------------------------------------------------------- how they are painted
-#        the hull; the rail and the beams; the boards; what lies between them
+#        the hull; the rail and the beams; some of the boards; the patch in the sail: of the same linen, new and pale, old, or of dark stuff
 
-def coat(name, share, missions, hull, rail, boards, other):
-    return dict(name=name, colours=[hull, rail, boards, other], pied=0, common=share, missions=missions)
+NONE, NEW, OLD, DARK = LINEN[0], '#ebe4d2', '#c3b493', '#a8956f'
+
+
+def coat(name, share, missions, hull, rail, boards, patch):
+    return dict(name=name, colours=[hull, rail, boards, patch], pied=0, common=share, missions=missions)
 
 
 COATS = {
     'skiff': [coat('yellow', 0.6, [2, 3, 4, 5, 6, 7], '#a5966a', '#5f5036', '#857650', '#bfb286'),
               coat('greenish', 0.4, [2, 3, 4, 5, 6, 7], '#8d8f5c', '#5f5236', '#71754a', '#aba672'),
               coat('green', 1.0, [8], '#7f8a55', '#c9bc92', '#677246', '#98a068')],
-    'canoe': [coat('green over white', 0.7, [2], '#8ba083', '#d8d2be', '#a08a5e', '#8d7850'), coat('white', 0.3, [2], '#cfc9b4', '#94a68b', '#a08a5e', '#8d7850')],
-    'crescent': [coat('green over white', 1.0, [2], '#84a07f', '#dad4c0', '#a48f63', '#907b54')],
-    'boat': [coat('bare wood', 0.6, [3, 4, 5, 6], '#93714a', '#7a3d2a', '#b89c70', '#a68a60'), coat('yellow', 0.4, [3, 4, 5, 6], '#b38f49', '#7a3d2a', '#b89c70', '#a68a60')],
-    'boat-m7': [coat('ochre', 1.0, [7], '#b9924a', '#86402c', '#d3c8b0', '#c9bda2')],
-    'ship-m3': [coat('yellow', 0.5, [3], '#b99a55', '#cfc4a8', '#b89c70', '#a68a60'), coat('bare wood', 0.5, [3], '#93714a', '#6b4a30', '#b89c70', '#a68a60')],
-    'ship': [coat('yellow', 0.6, [4, 5, 6], '#b99348', '#3f3024', '#b89c70', '#a68a60'), coat('red', 0.4, [4, 5, 6], '#8a4a33', '#3f3024', '#b89c70', '#a68a60')],
-    'ship-m7': [coat('ochre', 1.0, [7], '#bb944a', '#86402c', '#d3c8b0', '#c9bda2')],
-    'ship-m8': [coat('yellow', 0.6, [8], '#b8924a', '#7d3c28', '#b79a6c', '#a5885c'), coat('bare wood', 0.4, [8], '#93714a', '#6e472e', '#b79a6c', '#a5885c')],
-    'boat-m8': [coat('yellow', 0.6, [8], '#b18c47', '#7d4a2e', '#b79a6c', '#a5885c'), coat('bare wood', 0.4, [8], '#8f6d47', '#6e472e', '#b79a6c', '#a5885c')],
+    'canoe': [coat('green over white', 0.7, [2], '#8ba083', '#d8d2be', '#a08a5e', NEW), coat('white', 0.3, [2], '#cfc9b4', '#94a68b', '#8f7a52', NEW)],
+    'crescent': [coat('green over white', 0.6, [2], '#84a07f', '#dad4c0', '#a48f63', NEW), coat('dull green', 0.4, [2], '#7c9275', '#cfc8b2', '#8c784f', NEW)],
+    'boat': [coat('bare wood', 0.35, [3, 4, 5, 6], '#93714a', '#7a3d2a', '#b89c70', NEW), coat('bare wood, old', 0.25, [3, 4, 5, 6], '#85694a', '#6b4636', '#a4916f', NEW),
+             coat('yellow', 0.4, [3, 4, 5, 6], '#b38f49', '#7a3d2a', '#b89c70', NEW)],
+    'boat-m7': [coat('ochre', 0.6, [7], '#b9924a', '#86402c', '#d3c8b0', NEW), coat('ochre, old', 0.4, [7], '#a98a52', '#7a4534', '#bfb39a', NEW)],
+    'ship-m3': [coat('yellow', 0.3, [3], '#b99a55', '#cfc4a8', '#b89c70', OLD), coat('yellow, old', 0.2, [3], '#a88f59', '#bfb498', '#a08a66', NEW),
+                coat('bare wood', 0.3, [3], '#93714a', '#6b4a30', '#b89c70', NONE), coat('bare wood, old', 0.2, [3], '#84694b', '#5f4633', '#a4916f', DARK)],
+    'ship': [coat('yellow', 0.3, [4, 5, 6], '#b99348', '#3f3024', '#b89c70', NONE), coat('yellow, old', 0.3, [4, 5, 6], '#a88c50', '#4a3a2c', '#a08a66', NEW),
+             coat('red', 0.2, [4, 5, 6], '#8a4a33', '#3f3024', '#b89c70', OLD), coat('red, old', 0.2, [4, 5, 6], '#7f5140', '#46362a', '#a4916f', DARK)],
+    'ship-m7': [coat('ochre', 0.4, [7], '#bb944a', '#86402c', '#d3c8b0', NONE), coat('ochre, new', 0.25, [7], '#c59b48', '#93422b', '#dcd2bc', OLD),
+                coat('ochre, old', 0.35, [7], '#a98a52', '#7a4534', '#bfb39a', NEW)],
+    'ship-m8': [coat('yellow', 0.35, [8], '#b8924a', '#7d3c28', '#b79a6c', OLD), coat('yellow, old', 0.25, [8], '#a68a50', '#70432f', '#a08a66', DARK),
+                coat('bare wood', 0.2, [8], '#93714a', '#6e472e', '#b79a6c', NONE), coat('bare wood, old', 0.2, [8], '#84694b', '#634633', '#a4916f', NEW)],
+    'boat-m8': [coat('yellow', 0.6, [8], '#b18c47', '#7d4a2e', '#b79a6c', NEW), coat('bare wood', 0.4, [8], '#8f6d47', '#6e472e', '#a4916f', NEW)],
 }

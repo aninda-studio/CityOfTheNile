@@ -145,7 +145,8 @@ class Body:
         self._thin(dict(what='sheet', bones=bones, rows=np.asarray(rows, float), part=part, wind=wind, far=far, two=two), both)
 
     def solid(self, bone, points, faces, part=0, both=False, far=True, smooth=False, wind=0.0):
-        """Points and flat faces (seen from outside when they run as the hands of a clock on (x, y) seen from above… see mesh.py)."""
+        """Points and flat faces (seen from outside when they run as the hands of a clock on (x, y) seen from above… see mesh.py).
+        `part`: one colour, or a list with one for each point: between two of them the colour changes slowly."""
         self._thin(dict(what='solid', bones=bone, points=np.asarray(points, float), faces=faces, part=part, far=far, smooth=smooth, wind=wind), both)
 
     def lathe(self, bone, middle, profile, part=0, sides=12, axis=(0, 0, 1), far=True, wind=0.0, smooth=True):
@@ -153,14 +154,16 @@ class Body:
         self._thin(dict(what='lathe', bones=bone, middle=np.asarray(middle, float), profile=profile, part=part, sides=sides, axis=np.asarray(axis, float), far=far, wind=wind, smooth=smooth), False)
 
     def _thin(self, d, both):
-        d['part'] = self.part(d['part'])
+        d['part'] = [self.part(p) for p in d['part']] if isinstance(d['part'], list) else self.part(d['part'])
         self.thin.append((d, 1))
         if both:
             self.thin.append((d, -1))
 
-    def seat(self, role, x, y, z, turn=0):
-        """A place for somebody of a boat's crew: his feet at (x, y, z) of the resting body, turned to its right by `turn` degrees."""
-        self.seats.append([role, float(x), float(y), float(z), float(turn)])
+    def seat(self, role, x, y, z, turn=0, rise=0):
+        """A place for somebody of a boat's crew: his feet at (x, y, z) of the resting body, turned to its right by `turn` degrees. `rise`: for
+        whoever lies there, by how many degrees the deck rises to the bow."""
+        place = [role, float(x), float(y), float(z), float(turn)]
+        self.seats.append(place + [float(rise)] if rise else place)
 
     # -------------------------------------------------------- making the mesh
 
@@ -362,7 +365,7 @@ class Body:
 
     def _piece(self, place, normal, weights, wind, part, tris):
         return dict(place=np.array(place, float), normal=np.array(normal, float), weights=np.array(weights, float), wind=np.array(wind, float),
-                    part=np.full(len(place), part), tris=np.array(tris, int).reshape(-1, 3))
+                    part=np.array(part, int) if isinstance(part, list) else np.full(len(place), part), tris=np.array(tris, int).reshape(-1, 3))
 
     def _sheet(self, d, level):
         rows = d['rows']
@@ -407,7 +410,8 @@ class Body:
             normal += [(p - middle) / np.linalg.norm(p - middle) for p in c] if d['smooth'] else [n] * len(c)
             tris += [(at, at + k, at + k + 1) for k in range(1, len(c) - 1)]
         w = self._hang([d['bones']] * len(place))
-        return self._piece(place, normal, w, [d['wind']] * len(place), d['part'], tris)
+        part = [d['part'][k] for f in d['faces'] for k in f] if isinstance(d['part'], list) else d['part']
+        return self._piece(place, normal, w, [d['wind']] * len(place), part, tris)
 
     def _lathe(self, d, level):
         sides = d['sides'] if level == 'near' else max(5, d['sides'] // 2)
