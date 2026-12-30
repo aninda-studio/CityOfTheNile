@@ -107,7 +107,7 @@ const AT_MOST = 9;
 const TIES = 4;
 const UNTIES = 3;
 /** Whoever finds no place for a stake looks again after so many seconds; sooner when the river has moved her so far. */
-const LATER = 90;
+const LATER = 15;
 const ELSEWHERE = 0.6;
 
 /** Where the hands are, in tiles before somebody, to his right and over the ground: with the rope behind him, and with it held. */

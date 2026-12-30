@@ -12,7 +12,7 @@ import type { Being } from '../../../src/life/being';
 import { driversOf, gangway, seatsOf, steersOf, stemOf } from '../../../src/life/boats/crew';
 import { FERRIES } from '../../../src/life/boats/ferry';
 import { FISHERS, HUTS } from '../../../src/life/boats/fishers';
-import { trafficOf } from '../../../src/life/boats/traffic';
+import { against, trafficOf } from '../../../src/life/boats/traffic';
 import { TRADERS, VOYAGES } from '../../../src/life/boats/voyages';
 import { A_DAY } from '../../../src/life/clock';
 import { COMPANIES } from '../../../src/life/companies';
@@ -20,11 +20,12 @@ import { Company, type CompanyKind } from '../../../src/life/company';
 import { floorOf } from '../../../src/life/floors';
 import { mps } from '../../../src/life/kinds/kind';
 import type { Land } from '../../../src/life/land';
-import { type Helm, type Row, stay } from '../../../src/life/steps';
+import { type Helm, type Row, sail, stay } from '../../../src/life/steps';
 import { Traces } from '../../../src/life/traces';
 import type { Trace } from '../../../src/life/types';
+import { turnBetween } from '../../../src/life/walk';
 import { PICTURES } from '../../../src/render/pictures';
-import { Crews, isBoat, isLarge, overlap, type River, river, within, Year } from './river';
+import { Crews, isBoat, isCrew, isLarge, overlap, type River, river, within, Year } from './river';
 import { lifeOf, NOTHING, openTown, wholeMap } from './towns';
 
 // ---------------------------------------------------------------- a hull by itself
@@ -315,7 +316,77 @@ describe.each([
     expect(year.fishing).toBeGreaterThan(20);
     expect(year.deep).toBeLessThan(0.2);
   });
+
+  it('has the ferry go over with her bow in the stream, and come to the other bank with hardly any way on', () => {
+    expect(year.over).toBeGreaterThan(40);
+    expect(year.broadside).toBeLessThan(1.05);
+    expect(year.lands).toBeLessThan(0.14);
+  });
+
+  it('lets those whom it takes over walk ashore through shallow water: nobody has to swim', () => {
+    expect(year.swept).toBe(0);
+    expect(year.wading).toBeLessThan(0.25);
+  });
+
+  it('ties up every boat that has a rope while she lies at the bank, and unties her before she goes', () => {
+    expect(year.knots).toBeGreaterThan(2);
+    expect(year.tied).toBeGreaterThan(300);
+    expect([year.dragged, year.byNobody]).toEqual([0, 0]);
+    // While a crew looks for a place, or the hand is on his way to it.
+    expect(year.loose).toBeLessThan(10);
+  });
+
+  it('lays whoever sleeps on the open deck along it as it rises to the ends of the boat', () => {
+    expect(year.steep).toBeGreaterThan(0.12);
+    expect(year.crooked).toBeLessThan(0.1);
+  });
+
+  it('has a line in the water only from a skiff that lies still', () => {
+    expect(year.casts).toBe(0);
+  });
 });
+
+/** How a boat goes that a test steers: from which row, up the river or down it, and how fast she may go over the ground. */
+interface Course {
+  readonly name: string;
+  readonly y: number;
+  readonly bound: 1 | -1;
+  most: number;
+}
+
+/** A boat without a crew, which keeps to her lane as all do. */
+class Steered extends Company {
+  course: Course | null = null;
+
+  override muster(): void {
+    this.keep('boat', (this.course as Course).name, 1);
+  }
+
+  override *live(boat: Being): Row {
+    const { y, bound } = this.course as Course;
+    const traffic = trafficOf(this.town);
+    const v = traffic.join(boat);
+    v.needs = boat.breadth / 2;
+    traffic.putInLane(v, y, bound);
+    const sails = (_: Being, dt: number): Helm => {
+      const through = bound > 0 ? against(boat, traffic.fair.stream(boat.x, boat.y, traffic.level)) : 0;
+      traffic.keepsOn(v, through, bound > 0, dt, (this.course as Course).most);
+      return v.helm;
+    };
+    yield sail(sails, 1000, 'upriver');
+  }
+}
+
+/** A river on which nobody goes but the boats that a test steers; it begins on that day of the second year. */
+function steered(name: 'm5' | 'm8', day: number, courses: readonly Course[]): [River, readonly Being[]] {
+  const t = openTown(name);
+  t.state.day = 365 + day;
+  stepDay(t.state, t.ctx);
+  const found: CompanyKind['found'] = (town, site, sort) =>
+    Object.assign(new Steered(town, site, sort), { course: courses[site - 1] });
+  const r = river(t, 12, [{ name: 'steered', sites: () => courses.map((_, k) => k + 1), found }]);
+  return [r, r.life.town.beings.filter(isBoat)];
+}
 
 /** The boats that are on the map, of all companies. */
 const boatsOf = ({ life }: River): Being[] =>
@@ -387,6 +458,57 @@ describe('the river of a town', () => {
     expect(crews.among).toBe(0);
   });
 
+  it('lets a ship that has to wait hold her place, and her lane, while the river rises round her', () => {
+    const courses = [30, 60, 75].map((y): Course => ({ name: 'ship', y, bound: 1, most: 0 }));
+    const [r, ships] = steered('m5', 0, courses);
+    const traffic = trafficOf(r.life.town);
+    const low = traffic.level;
+    r.pass(45, () => {
+      for (const [k, ship] of ships.entries()) {
+        const { lane } = traffic.join(ship);
+        expect(Math.abs(traffic.fair.beside(ship.x, ship.y, traffic.level) - lane)).toBeLessThan(0.35);
+        expect(Math.abs(ship.y - courses[k].y)).toBeLessThan(0.5);
+      }
+    });
+    expect(traffic.level - low).toBeGreaterThan(8);
+  });
+
+  it('never lets a ship that comes down lie across the river, not even where she has to change sides', () => {
+    const course: Course = { name: 'ship', y: 100, bound: -1, most: Number.POSITIVE_INFINITY };
+    const [r, [ship]] = steered('m5', 330, [course]);
+    const traffic = trafficOf(r.life.town);
+    const v = traffic.join(ship);
+    let next = 90;
+    r.pass(160, () => {
+      const { fair, level } = traffic;
+      if (ship.y < next) {
+        next -= 14;
+        ship.x = fair.point(ship.y, v.lane - 1.2, level).x;
+      }
+      expect(Math.abs(turnBetween(fair.at(ship.y, level).down, ship.heading))).toBeLessThan(0.7);
+    });
+    expect(ship.y).toBeLessThan(70);
+  });
+
+  it('has a ship that goes up wait below all rows down which the stream bears a ferry, and round the place where she will lie', () => {
+    const [r, [ship, ferry]] = steered('m5', 95, [
+      { name: 'ship', y: 40, bound: 1, most: Number.POSITIVE_INFINITY },
+      { name: 'boat', y: 58, bound: 1, most: 0 },
+    ]);
+    const traffic = trafficOf(r.life.town);
+    const [v, o] = [traffic.join(ship), traffic.join(ferry)];
+    o.crosses = true;
+    traffic.sweeps(o, 52, 58.3);
+    r.pass(90);
+    expect(ship.speed).toBeLessThan(0.02);
+    expect(ship.y + ship.length / 2).toBeGreaterThan(50);
+    expect(ship.y + ship.length / 2).toBeLessThan(52);
+    const aside = traffic.laneAt(v, 58) + 0.5;
+    const { x, y } = traffic.fair.point(58, aside, traffic.level);
+    o.lands = { x, y, heading: ferry.heading };
+    expect(Math.abs(traffic.laneAt(v, 58) - aside)).toBeGreaterThan((ship.breadth + ferry.breadth) / 2);
+  });
+
   it('pushes two that have run into each other apart, without a leap', () => {
     const r = river('m8', 13);
     const [one, other] = boatsOf(r).filter((me) => me.underWay && !isLarge(me));
@@ -400,6 +522,25 @@ describe('the river of a town', () => {
     });
     expect(overlap(one, other)).toBeLessThan(0.04);
     expect(fastest).toBeLessThan(0.8);
+  });
+
+  it('hands people over the stem of the ferry, too, where the water under it is deeper than they can stand in', () => {
+    const t = openTown('m8');
+    t.state.day = 365 + 300;
+    t.state.seed = 3;
+    stepDay(t.state, t.ctx);
+    const r = river(t, 8, [FERRIES]);
+    const { beings, land } = r.life.town;
+    let deep = 0;
+    r.pass(90, (dt) => {
+      for (const me of beings) {
+        if (!me.ashore || isCrew(me)) continue;
+        if (land.depthAt(me.x, me.y) > me.kind.wades) deep += dt;
+        expect(me.afloat).toBe(false);
+        expect(me.sunk).toBeLessThan(me.kind.wades + 0.01);
+      }
+    });
+    expect(deep).toBeGreaterThan(1);
   });
 
   it('loses the boats of a ferry, a dock and a fishery that are pulled down', () => {

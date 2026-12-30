@@ -15,6 +15,7 @@ import { TRADERS, VOYAGES } from '../../../src/life/boats/voyages';
 import { A_DAY } from '../../../src/life/clock';
 import type { Company, CompanyKind } from '../../../src/life/company';
 import { hullOf } from '../../../src/life/kinds/boats';
+import { G } from '../../../src/life/land';
 import { turnBetween } from '../../../src/life/walk';
 import { doingKey } from '../../../src/ui/game/being-words';
 import { lifeOf, openTown, type TestTown, type TownName, wholeMap } from './towns';
@@ -93,6 +94,8 @@ export function overlap(a: Being, b: Being): number {
   return most;
 }
 
+const OPEN_GROUND: ReadonlySet<number> = new Set([G.Grass, G.Bare, G.Stubble, G.Sand, G.Shelf, G.Parched]);
+
 /** What was seen on the river in a year. Every number is the worst of its sort, or a sum of seconds. */
 export class Year {
   readonly boats = new Set<string>();
@@ -135,8 +138,9 @@ export class Year {
   broadside = 0;
   lands = 0;
   /**
-   * Seconds in which a boat that has a rope lies at the bank and it holds her, tied to a stake or in somebody's hands, or
-   * somebody is at work with it; and in which nothing does. And those in which she goes although she is still tied.
+   * Seconds in which a boat that has a rope lies at the bank and something holds her: the rope, tied to a stake or in
+   * somebody's hands, or a pole; or somebody is at work with the rope. And those by day in which nothing does although
+   * there is dry ground by her bow; and those in which she goes although she is still tied.
    */
   tied = 0;
   loose = 0;
@@ -144,6 +148,8 @@ export class Year {
   /** How often her rope has been tied to a stake, and untied; and how often without anybody who knelt there. */
   knots = 0;
   byNobody = 0;
+  /** Seconds in which a line is in the water from a skiff that does not lie still. (With the rising river all creep up the bank.) */
+  casts = 0;
   /** Water in which somebody walks who belongs to a boat; and whoever is taken over and swims, in seconds. */
   wading = 0;
   swept = 0;
@@ -225,8 +231,23 @@ export class Year {
       if (at) this.dragged += dt;
       return;
     }
-    const isHeld = company.members.some((me) => me.ashore && me.actName === 'hands-still');
-    this[holds || !isLoose || isHeld ? 'tied' : 'loose'] += dt;
+    const isHeld = company.members.some(
+      (me) => (me.ashore && me.actName === 'hands-still') || (!me.ashore && me.actName === 'pole-still'),
+    );
+    if (holds || !isLoose || isHeld) this.tied += dt;
+    else if (company.clock.between(5, 20) && this.hasBank(boat)) this.loose += dt;
+  }
+
+  /** Whether there is dry and open ground for a stake near her bow. */
+  private hasBank({ x, y, heading, length }: Being): boolean {
+    const { town } = this.life;
+    for (let k = 0; k < 24; k++)
+      for (const far of [0.6, 0.9, 1.2]) {
+        const px = x + Math.cos(heading) * (length / 2) + Math.cos((k * Math.PI) / 12) * far;
+        const py = y + Math.sin(heading) * (length / 2) + Math.sin((k * Math.PI) / 12) * far;
+        if (OPEN_GROUND.has(town.land.groundAt(px, py)) && town.dry(px, py)) return true;
+      }
+    return false;
   }
 
   private night(boat: Being, crew: readonly Being[], dt: number): void {
@@ -303,7 +324,9 @@ export class Year {
       const off = Math.abs(me.phase - bearer.phase);
       if (Math.min(off, 1 - off) > 0.03) this.outOfStep += dt;
     }
-    if (me.actName === 'angle') this.fishing += dt;
+    if (me.actName !== 'angle') return;
+    this.fishing += dt;
+    if (bearer.speed > 0.06) this.casts += dt;
   }
 
   /** Whoever lies on the open deck lies as it rises there, and not level in the air or with an arm in the planks. */
