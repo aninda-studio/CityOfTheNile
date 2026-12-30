@@ -100,13 +100,17 @@ void main() {
   // At a steep bank the water ends within a pixel, and both are seen in it.
   float falls = max(fwidth(depth), .0001);
   float covers = clamp(depth / falls + .5, 0., 1.);
+  // The fields fall by half a cubit in a tile, the bank of the river by many.
+  float flat_ = 1. - smoothstep(-2.6, -.6, shore);
   if (covers < 1.) {
-    // Above the water the ground has drunk its fill: darkest at the edge, and paler as it climbs.
+    // Above the water the ground has drunk its fill: darkest at the edge, and paler as it climbs. On flat land that is a
+    // strip a few steps wide, and beyond it the ground is as dry as it was.
     float over = max(level - up * 1.85 * tall, ditch);
-    bare *= mix(vec3(1.), vec3(.56, .54, .53), smoothstep(-1.5, -.1, over));
+    float drunk = mix(smoothstep(-1.5, -.1, over), smoothstep(-.46, -.04, over), flat_);
+    bare *= mix(vec3(1.), mix(vec3(.56, .54, .53), vec3(.46, .435, .42), flat_), drunk);
     // The last film on the mud throws the sky back.
     float film = smoothstep(-.42, -.02, over) * smoothstep(.40, .62, small.a + (mid.a - .5) * .4) * (1. - tall);
-    bare = mix(bare, vec3(.25, .29, .32), film * .22);
+    bare = mix(bare, mix(vec3(.25, .29, .32), vec3(.255, .235, .205), flat_), film * .22);
   }
   if (covers > 0.) {
     // How deep it is over the part of the pixel that lies under it.
@@ -114,7 +118,7 @@ void main() {
     float river = smoothstep(.1, 1.4, shore);
     // Far from the river, in the back of the basin, the flood stands still: its silt sinks, the wind has little
     // hold on it, and it lies there pale and smooth.
-    float still = smoothstep(2.5, 17., -shore + (mid.a - .5) * 9.);
+    float still = smoothstep(2.5, 17., -shore + (mid.a - .5) * 3.);
     float silt = uSilt * (1. - .45 * still);
     // Wind leaves smooth water between ruffled patches, longer than wide, torn and frayed at their edges.
     vec2 torn = p + vec2(mid.r - .5, mid.a - .5) * vec2(3.4, 6.) + vec2(small.a - .5, small.r - .5) * vec2(.8, 1.5);
@@ -129,12 +133,13 @@ void main() {
     // What the water itself looks like by daylight.
     vec3 clear = mix(vec3(.040, .064, .060), vec3(.070, .098, .046), uAlgae);
     vec3 brown = vec3(.250, .148, .066) * mix(1., .80, smoothstep(2., 9., depth));
-    vec3 pale = mix(vec3(.105, .112, .088), vec3(.258, .196, .118), uSilt);
+    vec3 pale = mix(vec3(.105, .112, .088), vec3(.272, .200, .114), uSilt);
     vec3 body = mix(mix(clear, brown, uSilt), pale, still * max(uSilt, .35));
-    body *= 1. + (lanes.a - .5) * mix(.5, .22, still) + (mid.a - .5) * .25;
+    body *= 1. + (lanes.a - .5) * mix(.5, .10, still) + (mid.a - .5) * mix(.25, .07, still);
     // Silty water throws light back like a wall: its waves have a sunny and a shaded side.
     body *= 1. - dot(wave, SUN.xy) * mix(.22, .34, silt);
-    float thick = mix(.62, 2.6, max(silt, uAlgae * .5));
+    // Through the brown water of the flood a hand is lost before the wrist is wet.
+    float thick = mix(.62, mix(4.6, 9.5, smoothstep(1., 4., -shore)), silt) + uAlgae * .9;
     vec3 through = exp(-depth * thick * mix(vec3(1.5, 1., 1.05), vec3(.85, 1.05, 1.35), silt));
     col = mix(body, col * vec3(.62, .60, .58), through);
 
@@ -154,6 +159,10 @@ void main() {
     float froth = smoothstep(.02, .07, depth) * (1. - smoothstep(.10, .26, depth)) * smoothstep(.46, .62, small.r);
     froth *= (1. - smoothstep(.03, .09, falls)) * smoothstep(-.1, .02, level);
     col = mix(col, vec3(.52, .45, .34), froth * .34);
+    // On still flat water the very edge is drawn as a thin bright line.
+    float brink = smoothstep(.004, .022, depth) * (1. - smoothstep(.030, .075, depth)) * flat_ * (1. - tall);
+    brink *= 1. - smoothstep(2., 4.5, depth / falls);
+    col = mix(col, vec3(.40, .365, .305), brink * smoothstep(-.1, .02, level) * .5);
   }
   col = mix(bare, col, covers);
 

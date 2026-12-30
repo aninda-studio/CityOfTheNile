@@ -792,6 +792,26 @@ describe('the pictures of the ground', () => {
     expect([...out.slice(-4)]).toEqual([200, 200, 200, 60]);
   });
 
+  it('gives the rows where colour and height meet in a file their own tint back', () => {
+    const file = new Uint8ClampedArray(PICTURE * FILE_HEIGHT * 4);
+    const paint = (from: number, to: number, r: number, g: number, b: number) => {
+      for (let o = from * PICTURE * 4; o < to * PICTURE * 4; o += 4) file.set([r, g, b, 255], o);
+    };
+    paint(0, PICTURE, 200, 170, 120);
+    paint(PICTURE, FILE_HEIGHT, 60, 60, 60);
+    // As the files come out of their packing: as light as ever, but the last rows of the sand have turned grey…
+    paint(PICTURE - 6, PICTURE, 190, 172, 143);
+    // …and the first row of the height map sandy.
+    paint(PICTURE, PICTURE + 1, 74, 57, 35);
+    const out = new Uint8Array(PICTURE * PICTURE * 4);
+    joinHeight(file, out);
+    const off = [0, 0, 0, 0];
+    for (let o = 0; o < out.length; o += 4)
+      for (const [k, right] of [200, 170, 120, 60].entries())
+        off[k] = Math.max(off[k] as number, Math.abs((out[o + k] as number) - right));
+    expect(Math.max(...off)).toBeLessThanOrEqual(2);
+  });
+
   it('makes a cloud of middling tone that joins at its edges', () => {
     const cloud = makeCloud();
     let sum = 0;

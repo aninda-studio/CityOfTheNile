@@ -56,11 +56,55 @@ export function groundConstants(): string {
   );
 }
 
+const lightAt = (file: Uint8ClampedArray, o: number): number =>
+  0.299 * (file[o] as number) + 0.587 * (file[o + 1] as number) + 0.114 * (file[o + 2] as number);
+
+/** How much of one colour (0 red, 2 blue) a row of a file holds beyond its light, on the average. */
+function tintOf(file: Uint8ClampedArray, row: number, colour: 0 | 2): number {
+  const from = row * PICTURE * 4;
+  let sum = 0;
+  for (let o = from; o < from + PICTURE * 4; o += 4) sum += (file[o + colour] as number) - lightAt(file, o);
+  return sum / PICTURE;
+}
+
+/** So many rows of the picture above the height map have taken on some of its grey. */
+const STAINED = 8;
+
+/**
+ * A file keeps its colours at half the size and in blocks, and where its two parts meet they run from one into the other:
+ * the last rows of the picture turn grey, and the first of the height map takes on the tint of the ground. On the map that
+ * showed as a straight bluish line at every fourth tile. How light these rows are is right: they get back the tint of the
+ * rows round them.
+ */
+function mendSeam(file: Uint8ClampedArray): void {
+  const n = PICTURE;
+  const clean = [0, 1, 2, 3, n - STAINED - 4, n - STAINED - 3, n - STAINED - 2, n - STAINED - 1];
+  let red = 0;
+  let blue = 0;
+  for (const row of clean) {
+    red += tintOf(file, row, 0) / clean.length;
+    blue += tintOf(file, row, 2) / clean.length;
+  }
+  for (let row = n - STAINED; row < n; row++) {
+    const more = red - tintOf(file, row, 0);
+    const bluer = blue - tintOf(file, row, 2);
+    const green = -(0.299 * more + 0.114 * bluer) / 0.587;
+    for (let o = row * n * 4; o < (row + 1) * n * 4; o += 4) {
+      file[o] = (file[o] as number) + more;
+      file[o + 1] = (file[o + 1] as number) + green;
+      file[o + 2] = (file[o + 2] as number) + bluer;
+    }
+  }
+  for (let o = n * n * 4; o < (n + 1) * n * 4; o += 4) file[o] = lightAt(file, o);
+}
+
 /**
  * Joins the two parts of a file, colour above and height map below, into one picture with the height in
  * the fourth channel. The height map is smoothed to the picture's size; it repeats like the picture.
+ * Whatever has run from one part into the other is put right in the file itself first.
  */
 export function joinHeight(file: Uint8ClampedArray, out: Uint8Array): void {
+  mendSeam(file);
   const n = PICTURE;
   const half = n / 2;
   for (let y = 0; y < n; y++) {
