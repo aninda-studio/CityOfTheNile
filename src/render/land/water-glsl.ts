@@ -9,6 +9,9 @@ import { RIPPLES, SPAN } from './grounds';
 import { COMMON } from './shared-glsl';
 import { SWAMP_REACH } from './swamp';
 
+/** So many tiles beyond the edges of the map nothing is seen any more of land, river and ships. */
+export const OUTSKIRTS = 1.25;
+
 export const WATER_VERTEX = `#version 300 es
 in vec2 aPosition;
 out vec2 vScreen;
@@ -54,6 +57,11 @@ vec2 waves(vec2 p) { return textureLod(uGround, vec3(p * ${(1 / SPAN).toFixed(4)
 vec2 waves(vec2 p, vec2 turn, float scale) {
   vec2 w = waves(vec2(p.x * turn.x + p.y * turn.y, p.y * turn.x - p.x * turn.y) * scale);
   return vec2(w.x * turn.x - w.y * turn.y, w.x * turn.y + w.y * turn.x);
+}
+// Two patterns that cross each other, the one gone so many tiles down the river, the other not quite as far.
+vec2 crossed(vec2 p, float gone) {
+  return waves(p + vec2(.06, 1.) * gone, vec2(.951, .309), 1.71) * .72
+    + waves(p + vec2(-.04, .65) * gone, vec2(.927, -.375), .93) * .62;
 }
 
 void main() {
@@ -125,9 +133,12 @@ void main() {
     vec4 lanes = texture(uCloud, torn * vec2(.045, .028) + vec2(.0, uTime * .0016));
     float ruffled = smoothstep(.27, .74, lanes.r);
     float wind = mix(.45, 1., river) * mix(.38, 1.25, ruffled) * (1. - .55 * still);
-    vec2 drift = vec2(.06, 1.) * uTime;
-    vec2 wave = waves(p + drift * mix(.05, .34, river), vec2(.951, .309), 1.71) * .72
-      + waves(p + drift * vec2(-1., 1.) * mix(.035, .22, river), vec2(.927, -.375), .93) * .62;
+    // Waves that the stream bears along, and beside the banks and over the fields others that hardly move from the spot.
+    // One pattern that went faster here and slower there would be pulled out of shape, a little more every second, and
+    // after some minutes of play nothing would be left of it but streaks.
+    vec2 wave = vec2(0.);
+    if (river < 1.) wave += crossed(p + 2.3, uTime * .05) * sqrt(1. - river);
+    if (river > 0.) wave += crossed(p, uTime * .34) * sqrt(river);
     wave *= wind * smoothstep(.0, 1.2, depth);
 
     // What the water itself looks like by daylight.
@@ -168,7 +179,7 @@ void main() {
 
   // Beyond the edges the land goes on for a little and sinks into darkness.
   float beyond = length(max(abs(p - uMap * .5) - uMap * .5, 0.));
-  float fade = smoothstep(.0, 1.25, beyond + (mid.r - .5) * .7 * step(.0001, beyond));
+  float fade = smoothstep(.0, ${OUTSKIRTS.toFixed(2)}, beyond + (mid.r - .5) * .7 * step(.0001, beyond));
   // Air and dust between the eye and the ground take a little of all colours away.
   vec3 seen = toSeen(col);
   seen = mix(vec3(dot(seen, vec3(.30, .55, .15))), seen, .91);

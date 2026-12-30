@@ -125,7 +125,10 @@ const mark = (kind: TraceKind, x: number, y: number, age: number): Trace => ({
   heading: 0,
   age,
   strength: 1,
-  wake: kind === 'wake' ? { seconds: age * 6, through: 0.4, length: 1.7, left: 0.5, right: 0.5 } : undefined,
+  wake:
+    kind === 'wake'
+      ? { seconds: age * 6, through: 0.4, length: 1.7, breadth: 0.5, left: 0.5, right: 0.5 }
+      : undefined,
 });
 const EARTH = 0xb39a75;
 const WATER = 0x7d6547;

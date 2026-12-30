@@ -5,6 +5,7 @@
 // how much each quarter of a tile is trodden, which stays for a long time and makes the paths.
 import type { Being } from './being';
 import { G, type Land } from './land';
+import type { Helm } from './steps';
 import type { Trace, TraceKind, Wake } from './types';
 import type { Ground } from './walk';
 
@@ -18,9 +19,8 @@ const LONGEST = 6;
 export const WAKE_EVERY = 0.4;
 export const WAKE_ARMS = Math.SQRT1_2 / 2;
 /** Ground covered between two marks, in tiles. */
-const EVERY: Readonly<Record<TraceKind, number>> = {
+const EVERY: Readonly<Record<Exclude<TraceKind, 'wake'>, number>> = {
   ring: 0.12,
-  wake: WAKE_EVERY,
   splash: 0.1,
   dust: 0.16,
   print: 0.14,
@@ -28,8 +28,10 @@ const EVERY: Readonly<Record<TraceKind, number>> = {
 
 /** The bow of a boat meets the water so much of her length before her middle. */
 const STEM = 0.47;
+/** Water that goes past a hull more slowly than that closes behind it without a trace, in tiles a second. */
+const PARTED = 0.05;
 /** Every so many seconds, and in steps of so many tiles, it is felt how far it is from a wake to the bank. */
-const FEELS = { step: 0.1, every: 0.6 };
+const FEELS = { step: 0.1, every: 0.4 };
 
 interface Kept extends Trace {
   lasts: number;
@@ -123,10 +125,6 @@ export class Traces {
     me.since += covered;
     if (me.since < EVERY[kind]) return;
     me.since = 0;
-    if (kind === 'wake') {
-      this.parts(me, g.land);
-      return;
-    }
     const size = kind === 'dust' ? 0.12 + me.length * 0.3 : kind === 'print' ? 0.03 : 0.1 + me.breadth;
     const strength =
       kind === 'dust'
@@ -140,21 +138,42 @@ export class Traces {
     this.add(kind, x, y, size, me.heading, strength);
   }
 
-  /** The bow of a boat parts the water. The stream that takes her along takes her wake along, too. */
-  private parts(me: Being, land: Land): void {
-    const { through, length, heading } = me;
+  /**
+   * A boat in sight parts the water. Her wake lies on the river and goes with the stream, and so it tells of her way
+   * through the water alone. Whoever drifts has none. But she who is held by poles or ropes has one, too: the stream runs
+   * past her as if she went up the river, and what it leaves behind lies below her.
+   */
+  wakes(me: Being, { berth, streamX, streamY }: Helm, seconds: number, land: Land): void {
+    const held = berth !== null;
+    const [c, s] = [Math.cos(me.heading), Math.sin(me.heading)];
+    const wayX = held ? me.driftX - streamX : me.through * c;
+    const wayY = held ? me.driftY - streamY : me.through * s;
+    const through = Math.hypot(wayX, wayY);
+    if (through <= PARTED || (held && land.depthAt(me.x, me.y) <= 0)) return;
+    me.since += through * seconds;
+    if (me.since < WAKE_EVERY) return;
+    me.since = 0;
+    // What of her the water meets on that way: held aslant she is shorter to it, and broader.
+    const along = Math.abs(wayX * c + wayY * s) / through;
+    const across = Math.abs(wayX * s - wayY * c) / through;
+    const length = me.length * along;
+    const breadth = me.breadth * along + me.length * across;
+    // It begins at her bow. But the stream is slow: where she is held, most of it would be gone before it came out below
+    // her. There it begins under her stern, as old as if it had come all along her.
+    const past = held ? Math.max(0, length * STEM * 2 - WAKE_EVERY) : 0;
     const t = this.oneMore();
     t.kind = 'wake';
-    t.x = me.x + Math.cos(heading) * length * STEM;
-    t.y = me.y + Math.sin(heading) * length * STEM;
+    t.x = me.x + (wayX / through) * (length * STEM - past);
+    t.y = me.y + (wayY / through) * (length * STEM - past);
     t.lasts = LASTS.wake;
-    t.size = through * t.lasts * WAKE_ARMS;
-    t.heading = heading;
+    t.heading = Math.atan2(wayY, wayX);
     t.age = 0;
-    t.strength = Math.min(1, through * 2.5);
-    t.driftX = me.driftX;
-    t.driftY = me.driftY;
-    t.wake = { seconds: 0, through, length, left: 0, right: 0 };
+    // What runs past her in the shelter of the bank is slow, but it never stops.
+    t.strength = Math.min(1, through * (held ? 5 : 2.5));
+    t.driftX = held ? streamX : me.driftX;
+    t.driftY = held ? streamY : me.driftY;
+    t.size = through * t.lasts * WAKE_ARMS + breadth / 2;
+    t.wake = { seconds: past / through, through, length, breadth, left: 0, right: 0 };
     spreads(t, t.wake, land);
   }
 }
@@ -175,8 +194,7 @@ function toTheBank(from: number, most: number, wet: (aside: number) => boolean):
   return Math.max(0, far);
 }
 
-function markOf(me: Being, g: Ground): TraceKind | null {
-  if (me.kind.set === 'boats') return me.through > 0.05 ? 'wake' : null;
+function markOf(me: Being, g: Ground): Exclude<TraceKind, 'wake'> | null {
   if (me.sunk > 0.01) return 'ring';
   const ground = g.land.groundAt(me.x, me.y);
   const bare = ground === G.Sand || ground === G.Bare || ground === G.Road || ground === G.Parched;
@@ -217,7 +235,9 @@ export class Footfall {
 
   /** Somebody of that weight has gone over a point. Each quarter tile is counted once for each time it is entered. */
   tread(me: Being): void {
-    const cell = Math.floor(me.y * PARTS) * this.w + Math.floor(me.x * PARTS);
+    const column = Math.floor(me.x * PARTS);
+    if (column < 0 || column >= this.w) return;
+    const cell = Math.floor(me.y * PARTS) * this.w + column;
     if (cell === me.trodden) return;
     me.trodden = cell;
     this.press(cell, TREAD * (me.length > 0.3 ? 2 : 1));

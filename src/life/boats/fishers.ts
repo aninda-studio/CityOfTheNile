@@ -17,7 +17,7 @@ import { line, placeOf } from '../telling';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
 import type { Wear } from '../wardrobe';
-import { type Berth, berthAt, moors } from './berth';
+import { type Berth, berthAt } from './berth';
 import { AMIDSHIPS, onTheBank, putAboard, seatsOf, stemOf } from './crew';
 import { reachOf, trafficOf, type Vessel } from './traffic';
 
@@ -319,21 +319,21 @@ class Fishers extends Company {
       this.phase = 'in';
     }
     v.bound = 0;
-    if (!berth) return moors(helm, boat.x, boat.y, boat.heading);
+    if (!berth) return traffic.holds(v, boat.x, boat.y, boat.heading);
     const { fair, level } = traffic;
     const { down } = fair.at(boat.y, level);
     const along = way > 0 ? down + Math.PI : down;
     if (this.phase === 'off') {
       const at = this.besideBank(v, berth.y);
       if (boat.distanceTo(at.x, at.y) > THERE || Math.abs(turnBetween(boat.heading, along)) > TURNED)
-        return moors(helm, at.x, at.y, along);
+        return traffic.holds(v, at.x, at.y, along);
       this.phase = 'goes';
     }
     if (this.phase === 'turns') {
       // The bow swings out over the river, and not over the bank.
       const across = down + (side < 0 ? Math.PI / 2 : -Math.PI / 2);
       const at = fair.point(this.last, traffic.laneBeside(v, side, this.last) - side * OUT, level);
-      if (Math.abs(turnBetween(boat.heading, across)) > TURNED) return moors(helm, at.x, at.y, across);
+      if (Math.abs(turnBetween(boat.heading, across)) > TURNED) return traffic.holds(v, at.x, at.y, across);
       this.phase = 'goes';
     }
     if (this.phase === 'goes') {
@@ -345,10 +345,10 @@ class Fishers extends Company {
     }
     if (this.phase === 'fishes') {
       const at = this.besideBank(v, this.goal ?? boat.y);
-      return moors(helm, at.x, at.y, along);
+      return traffic.holds(v, at.x, at.y, along);
     }
     if (this.phase === 'lies') return traffic.lies(v, berth);
-    moors(helm, berth.x, berth.y, berth.heading);
+    traffic.holds(v, berth.x, berth.y, berth.heading);
     if (this.phase === 'in' && lies(boat, helm)) this.phase = 'lies';
     return helm;
   }
@@ -370,7 +370,7 @@ class Fishers extends Company {
     if (others.some((o) => (o.boat.y - boat.y) * way > (o.boat.length + boat.length) / 2 + 0.3)) {
       const rows = others.flatMap(({ boat: { y, length } }) => [y - length, y + length]);
       if (!traffic.isClear(v, Math.min(...rows), Math.max(...rows), ROUND))
-        return moors(helm, boat.x, boat.y, boat.heading);
+        return traffic.holds(v, boat.x, boat.y, boat.heading);
     }
     const at = this.besideBank(v, boat.y + way * Math.min(AHEAD, left));
     traffic.carries(v);

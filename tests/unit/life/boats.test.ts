@@ -10,6 +10,7 @@ import { Feature } from '../../../src/core/types';
 import { glide, lies, putAfloat } from '../../../src/life/afloat';
 import type { Being } from '../../../src/life/being';
 import { HUTS } from '../../../src/life/boats/fishers';
+import { trafficOf } from '../../../src/life/boats/traffic';
 import { VOYAGES } from '../../../src/life/boats/voyages';
 import { A_DAY } from '../../../src/life/clock';
 import { COMPANIES } from '../../../src/life/companies';
@@ -19,7 +20,7 @@ import { mps } from '../../../src/life/kinds/kind';
 import { type Helm, type Row, stay } from '../../../src/life/steps';
 import type { Trace } from '../../../src/life/types';
 import { PICTURES } from '../../../src/render/pictures';
-import { Crews, isBoat, isLarge, overlap, type River, river, Year } from './river';
+import { Crews, isBoat, isLarge, overlap, type River, river, within, Year } from './river';
 import { lifeOf, NOTHING, openTown, wholeMap } from './towns';
 
 // ---------------------------------------------------------------- a hull by itself
@@ -375,9 +376,10 @@ describe('the river of a town', () => {
     expect(town.company('fishers', fishery)).toBeUndefined();
   });
 
-  it('shows a wake behind whoever has way on: it goes with the stream and ends at the banks', () => {
+  it('shows a wake behind whoever has way on, and below whom the stream runs past: it goes with the stream and ends at the banks', () => {
     const r = river('m8', 13);
     const { land } = r.life.town;
+    const { fair } = trafficOf(r.life.town);
     const seen = new Map<Trace, { x: number; y: number; seconds: number }>();
     let [pieces, beside, looks, dry, drifts] = [0, 0, 0, 0, 0];
     r.pass(60, () => {
@@ -389,9 +391,16 @@ describe('the river of a town', () => {
           drifts = Math.max(drifts, was.y - y);
           was.seconds = wake.seconds;
         } else {
-          // A new piece: there is a boat with way on, whose it is.
+          // A new piece: there is a boat whose it is, with way on as it tells, or held while the river runs.
           pieces++;
-          if (!boatsOf(r).some((me) => me.distanceTo(x, y) < me.length && me.through > 0.04)) beside++;
+          const hers = boatsOf(r).some(
+            (me) =>
+              me.distanceTo(x, y) < me.length &&
+              (me.through > 0
+                ? me.through > 0.04 && Math.cos(me.heading - heading) > 0.99
+                : fair.stream(me.x, me.y, land.cubits) > 0.04),
+          );
+          if (!hers) beside++;
           seen.set(trace, { x, y, seconds: wake.seconds });
         }
         for (const [far, way] of [
@@ -408,10 +417,45 @@ describe('the river of a town', () => {
     });
     expect(pieces).toBeGreaterThan(80);
     expect(beside).toBe(0);
-    // How far it is to the banks is felt twice a second, while the stream takes the piece along.
+    // How far it is to the banks is felt five times in two seconds, while the stream takes the piece along.
     expect(dry).toBeLessThan(looks / 300);
     // The river runs to the north.
     expect(drifts).toBeGreaterThan(0.8);
+  });
+
+  it('lets the stream leave its trace below a boat that is held in it', () => {
+    const r = river('m8', 13);
+    const { land } = r.life.town;
+    const { fair } = trafficOf(r.life.town);
+    const seen = new Map<Trace, { x: number; y: number; seconds: number }>();
+    const found = { pieces: 0, awry: 0, beside: 0, broad: 0, gone: 0 };
+    r.pass(60, () => {
+      for (const trace of r.life.traces.slice(0, r.life.traceCount)) {
+        const { wake, x, y, heading } = trace;
+        if (!wake) continue;
+        const was = seen.get(trace);
+        if (was && was.seconds <= wake.seconds) {
+          // Five seconds later the river has taken it along, out from under her.
+          if (was.seconds < 0 || wake.seconds - was.seconds < 5) continue;
+          if (Math.hypot(x - was.x, y - was.y) > 0.25 && y < was.y) found.gone++;
+          was.seconds = -1;
+          continue;
+        }
+        const hers = boatsOf(r).find((me) => me.through === 0 && me.speed < 0.01 && within(me, x, y) > 0);
+        if (!hers) continue;
+        found.pieces++;
+        const { down } = fair.at(hers.y, land.cubits);
+        // As if she went up the river, however she lies.
+        if (Math.cos(heading - down - Math.PI) < 0.97) found.awry++;
+        const slant = Math.abs(Math.sin(hers.heading - heading));
+        if (wake.breadth > hers.breadth + slant * hers.length) found.broad++;
+        if (Math.abs(wake.through - fair.stream(hers.x, hers.y, land.cubits)) > 0.02) found.beside++;
+        seen.set(trace, { x, y, seconds: wake.seconds });
+      }
+    });
+    expect(found.pieces).toBeGreaterThan(20);
+    expect(found).toMatchObject({ awry: 0, beside: 0, broad: 0 });
+    expect(found.gone).toBeGreaterThan(found.pieces / 2);
   });
 
   it('never leaves a boat or one of her crew out of a crowded picture', () => {

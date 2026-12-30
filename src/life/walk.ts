@@ -229,10 +229,10 @@ function swimsOver(me: Being, g: Ground, x: number, y: number): boolean {
   return me.route.by === 'ford' && me.step?.do === 'go' && g.ways.open('ford', x, y);
 }
 
-/** A trodden way goes on over the dry edge of a tile that is river by the count. */
+/** A trodden way goes on over the dry edge of a tile that is river by the count, and over the edge of the map. */
 function treads(me: Being, { land }: Ground, x: number, y: number): boolean {
   if (me.step?.do !== 'go' || !me.step.trodden) return false;
-  return land.groundAt(x, y) !== G.Closed && land.depthAt(x, y) <= 0;
+  return !land.holds(x, y) || (land.groundAt(x, y) !== G.Closed && land.depthAt(x, y) <= 0);
 }
 
 // ---------------------------------------------------------------- the act of moving

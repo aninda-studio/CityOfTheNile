@@ -518,19 +518,20 @@ export class Flock extends Company {
     return 'again';
   }
 
-  /** The point beyond the edge of the map from which this company comes and to which it goes: the nearest of three. */
+  /** The point in the haze beyond the edge of the map from which this company comes and to which it goes: the nearest of three. */
   private beyond(way: number): { x: number; y: number } {
     const { w, h } = this.town.land;
     const { x, y } = this.place ?? { x: w / 2, y: h / 2 };
-    let best = { x, y: -2 };
+    const out = 3;
+    let best = { x, y: -out };
     let least = Number.POSITIVE_INFINITY;
     for (let k = 0; k < 3; k++) {
       const along = scatter(this.seed, way, k * 2 + 2);
       const side = Math.floor(scatter(this.seed, way, k * 2 + 1) * 4);
       const at =
         side < 2
-          ? { x: along * w, y: side === 0 ? -2 : h + 2 }
-          : { x: side === 2 ? -2 : w + 2, y: along * h };
+          ? { x: along * w, y: side === 0 ? -out : h + out }
+          : { x: side === 2 ? -out : w + out, y: along * h };
       const d = Math.hypot(at.x - x, at.y - y);
       if (d >= least) continue;
       least = d;
@@ -550,7 +551,7 @@ export class Flock extends Company {
   override *depart(me: Being): Row {
     if (!me.air) yield waitFor(() => false, me.dice.between(0, 1.2), 'alert', 'alert');
     const to = this.beyond(22);
-    yield fly({ x: to.x + me.dice.between(-2, 2), y: to.y + me.dice.between(-2, 2), z: 2 }, 'away', {
+    yield fly({ x: to.x + me.dice.between(-1.5, 1.5), y: to.y + me.dice.between(-1.5, 1.5), z: 2 }, 'away', {
       through: true,
     });
   }

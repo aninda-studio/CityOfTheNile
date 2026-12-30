@@ -163,6 +163,17 @@ describe('a way out', () => {
     expect(open.out('dog', { x: 3.5, y: 1.5 }, [close], 6, () => false)).toBeNull();
   });
 
+  it('is no farther than the middle of its own tile for a small one in the corner of it, and never nowhere', () => {
+    const { ways } = plan('#####', '#...#', '#...#', '#...#', '#####');
+    const goose = { x: 2.1, y: 2.1 };
+    const child = { x: 1.6, y: 1.6, keeps: 0.3 };
+    const middle = (x: number, y: number): boolean => Math.floor(x) === 2 && Math.floor(y) === 2;
+    expect(ways.out('person', goose, [child], 0.9, middle)).toEqual([{ x: 2.5, y: 2.5 }]);
+    // But not when the way to it leads past whoever comes.
+    const before = { x: 2.35, y: 2.35, keeps: 0.3 };
+    expect(ways.out('person', goose, [before], 0.9, middle)).toBeNull();
+  });
+
   it('is walked as it was seen, without a search', () => {
     const { ways } = plan('......', '..##..', '..##..', '......');
     const route = new Route();

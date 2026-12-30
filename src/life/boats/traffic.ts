@@ -14,7 +14,7 @@ import { mps } from '../kinds/kind';
 import type { Helm } from '../steps';
 import type { Town } from '../town';
 import { turnBetween } from '../walk';
-import { type Berth, moors } from './berth';
+import type { Berth } from './berth';
 import { Fairway, type Reach } from './fairway';
 
 /** 1: up the river, to the south; -1: down it, to the north; 0: she lies at the bank, fishes or crosses. */
@@ -249,6 +249,19 @@ export class Traffic {
     helm.streamY = pace * Math.sin(down);
   }
 
+  /** Poles and ropes bring a boat to a point and hold her there, turned so, while the stream runs past her. */
+  holds(v: Vessel, x: number, y: number, heading: number): Helm {
+    this.carries(v);
+    const { helm } = v;
+    helm.x = x;
+    helm.y = y;
+    helm.berth = heading;
+    helm.through = 0;
+    helm.act = 'stand';
+    helm.driven = false;
+    return helm;
+  }
+
   /**
    * On up or down the river. `through`: how fast she would go through the water, `byHand`: with oars or paddles,
    * `most`: no faster than that over the ground. Whoever comes down takes them in beside another, and the stream bears
@@ -327,16 +340,17 @@ export class Traffic {
   lies(v: Vessel, { x, y, heading }: Berth): Helm {
     const { boat, helm } = v;
     const moves = helm.berth === null || Math.hypot(helm.x - x, helm.y - y) > MOVED;
-    if (moves && helm.berth !== null && this.isPassed(boat)) return helm;
-    return moors(helm, x, y, heading);
+    if (moves && helm.berth !== null && this.isPassed(boat)) return this.holds(v, helm.x, helm.y, helm.berth);
+    return this.holds(v, x, y, heading);
   }
 
   /** Puts a boat into her berth, for the opening of a town. */
-  putInBerth({ boat, helm }: Vessel, { x, y, heading }: Berth): void {
+  putInBerth(v: Vessel, { x, y, heading }: Berth): void {
+    const { boat } = v;
     boat.x = x;
     boat.y = y;
     boat.heading = heading;
-    moors(helm, x, y, heading);
+    this.holds(v, x, y, heading);
   }
 
   /** Whether somebody is just going past a boat that lies at the bank, or soon will. */

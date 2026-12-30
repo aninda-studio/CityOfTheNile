@@ -321,6 +321,11 @@ export class Land {
     return tx < 0 || ty < 0 || tx >= this.w || ty >= this.h ? -1 : ty * this.w + tx;
   }
 
+  /** Whether a point lies on the map. */
+  holds(x: number, y: number): boolean {
+    return this.tile(x, y) >= 0;
+  }
+
   groundAt(x: number, y: number): GroundId {
     const i = this.tile(x, y);
     return i < 0 ? G.Closed : (this.ground[i] as GroundId);

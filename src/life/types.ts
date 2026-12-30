@@ -125,9 +125,11 @@ export interface Trace {
 export interface Wake {
   /** Seconds since then. */
   seconds: number;
-  /** Tiles a second at which she went through the water, and how long she is. */
+  /** Tiles a second at which she went through the water, and how long she is along that way. */
   through: number;
   length: number;
+  /** Tiles that she takes up across that way: more than her own breadth if she is held aslant in the stream. */
+  breadth: number;
   /** Tiles of water to the left and to the right of her way. */
   left: number;
   right: number;

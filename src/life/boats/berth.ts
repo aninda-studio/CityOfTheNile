@@ -5,7 +5,7 @@
 // (docs/research/life/nature-in-numbers.md 6.5). The less room the river has for those who pass, the closer along the
 // bank she lies; and when the water falls or rises she goes with it.
 import { G, type Land } from '../land';
-import type { Helm, Point } from '../steps';
+import type { Point } from '../steps';
 import type { Fairway, Reach } from './fairway';
 
 /** Where the middle of a boat is that lies at the bank, and the way she points. */
@@ -107,19 +107,6 @@ function depthUnder(land: Land, { length, breadth }: Shape, { x, y }: Point, hea
   for (const side of [-0.45, 0.45])
     least = Math.min(least, land.depthAt(x - s * breadth * side, y + c * breadth * side));
   return least;
-}
-
-/** Poles and ropes bring her to a point and hold her there, turned so. */
-export function moors(helm: Helm, x: number, y: number, heading: number): Helm {
-  helm.x = x;
-  helm.y = y;
-  helm.berth = heading;
-  helm.through = 0;
-  helm.act = 'stand';
-  helm.driven = false;
-  helm.streamX = 0;
-  helm.streamY = 0;
-  return helm;
 }
 
 /** Ground beside which a boat may be tied up for a night, a dike or a path too: nobody's house, no canal, no reeds. */

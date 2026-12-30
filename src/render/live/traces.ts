@@ -78,7 +78,11 @@ export class TraceRows {
   ): void {
     const { numbers } = this;
     const at = this.count * TRACE_ROW;
-    numbers.set([x, y, z, wake ? wake.length : size, kind, heading, age, strength], at);
+    // A wake lies flat on the water: in place of a height it has half the breadth of the boat.
+    numbers.set(
+      [x, y, wake ? wake.breadth / 2 : z, wake ? wake.length : size, kind, heading, age, strength],
+      at,
+    );
     if (wake) numbers.set([wake.seconds, wake.through, wake.left, wake.right], at + 8);
     else numbers.fill(0, at + 8, at + 12);
     this.count++;

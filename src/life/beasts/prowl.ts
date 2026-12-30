@@ -232,7 +232,10 @@ export class Prowler extends Company {
     if (me.actName !== 'under') {
       const den = this.denOf(me);
       if (den) yield go(den, 'den', { near: 0.15 });
-      else yield go(this.town.edgeNear(me), 'den', { near: 0.3 });
+      else {
+        yield go(this.town.edgeNear(me), 'den', { near: 0.3 });
+        yield* this.town.over(me, 'den');
+      }
     }
     yield stay('under', 40, 'den', { until: () => this.out });
   }

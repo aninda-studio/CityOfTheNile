@@ -14,6 +14,12 @@ const LISTS = [
   new RegExp(`\\b${TYPE}\\s*\\[[^\\]]*\\]\\s*\\(`),
 ];
 
+/** Where a shader asks for the clock, and the one thing it may do with it: to go on at a speed that is a number. */
+const CLOCK = /^(?!.*(?:uniform|u\.uTime|uTime:)).*\buTime\b.*$/gm;
+const ONE_SPEED = /\buTime \* \d*\.?\d+[,)]/g;
+const isEven = (line: string): boolean =>
+  (line.match(ONE_SPEED) ?? []).length === (line.match(/\buTime\b/g) ?? []).length;
+
 function* sources(folder: URL): Generator<URL> {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     if (entry.isDirectory()) yield* sources(new URL(`${entry.name}/`, folder));
@@ -50,5 +56,17 @@ describe('the texts of the shaders', () => {
         LISTS.some((list) => list.test(text)),
         text,
       ).toBe(false);
+  });
+
+  it('move every pattern at one speed: with a speed that changes from place to place streaks grow out of it', () => {
+    const lines = [...sources(RENDER)].flatMap((file) => readFileSync(file, 'utf8').match(CLOCK) ?? []);
+    expect(lines.length).toBeGreaterThan(2);
+    expect(lines.filter((line) => !isEven(line))).toEqual([]);
+    for (const line of [
+      'vec2 q = p + vec2(0., uTime * mix(.05, .34, river));',
+      'wave += crossed(p, uTime * river);',
+      'a = f(uTime * .1) + f(uTime * .2 * depth);',
+    ])
+      expect([line.match(CLOCK)?.length, isEven(line)]).toEqual([1, false]);
   });
 });

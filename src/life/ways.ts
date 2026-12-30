@@ -346,7 +346,10 @@ export class Ways {
       for (const i of rings[long]) {
         if (paces.get(i) !== long) continue;
         const far = off(middle(i), whom);
-        if (far > now + Math.min(1.5, reach * 0.3)) found.push({ i, worth: far - (0.3 * long) / ACROSS });
+        // A small one in the corner of its tile may have to go no farther than to the middle of it.
+        const open = i !== start || this.past(by, me, middle(i), dangers);
+        if (open && far > now + Math.min(1.5, reach * 0.3))
+          found.push({ i, worth: far - (0.3 * long) / ACROSS });
         const x = i % w;
         const west = x > 0 && cost[i - 1] !== 0;
         const east = x < w - 1 && cost[i + 1] !== 0;
@@ -364,6 +367,7 @@ export class Ways {
     found.sort((a, b) => b.worth - a.worth);
     const best = found.find(({ i }) => good(middle(i).x, middle(i).y));
     if (!best) return null;
+    if (best.i === start) return [middle(start)];
     const tiles: Point[] = [];
     for (let i = best.i; i >= 0 && i !== start; i = before.get(i) ?? -1) tiles.push(middle(i));
     // From here to the end, each stretch as long as it can be.

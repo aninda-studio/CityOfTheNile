@@ -71,6 +71,7 @@ import {
 import { dressOf, type Wear } from './wardrobe';
 import { CLEARANCE, type Danger, Route, Ways } from './ways';
 import { type Climate, easeWeather, gust, mildWeather, weatherOf } from './weather';
+import type { Why } from './whys';
 
 /** The longest step in which somebody in sight moves, and the step in which much time is made up at once. */
 const FINE = 0.1;
@@ -95,6 +96,14 @@ const MUSTERS = 4;
 const FOUNDS_EVERY = 2;
 /** How far outside the picture people are still followed in full, in tiles. */
 const MARGIN = 1.5;
+/**
+ * So far beyond the edge of the map the haze has swallowed whoever is there (`OUTSKIRTS` in
+ * src/render/land/water-glsl.ts), and whoever stands so near to the edge has come to it, in tiles.
+ */
+const BEYOND = 1.4;
+const AT_THE_EDGE = 1;
+/** So often at most whoever wants to leave the map and is cut off tries it again, every half minute. */
+const TRIES = 10;
 /** Pictures count heights upwards by this share. */
 const RISE = 0.78;
 /** Water that is on its way and deeper than this drives everybody off who only stands there, in tiles. */
@@ -404,6 +413,31 @@ export class Town implements Ground {
     return best;
   }
 
+  /** The point in the haze straight beyond the edge of the map from a place beside it; null for one farther in. */
+  private beyond(x: number, y: number): { x: number; y: number } | null {
+    const { w, h } = this.land;
+    const least = Math.min(x, y, w - x, h - y);
+    if (least < 0 || least > AT_THE_EDGE) return null;
+    if (least === x) return { x: -BEYOND, y };
+    if (least === y) return { x, y: -BEYOND };
+    return least === w - x ? { x: w + BEYOND, y } : { x, y: h + BEYOND };
+  }
+
+  /** Whether one sees somebody go or stand on the ground. */
+  private isAbroad(me: Being): boolean {
+    if (!me.seen || me.hidden || me.air || me.bearer || me.actName === 'under') return false;
+    return me.kind.walker !== 'boat' && this.land.holds(me.x, me.y);
+  }
+
+  /** On over the edge of the map, for one in sight who has come to it, until nothing is seen of them any more. */
+  *over(me: Being, why: Why): Row {
+    const out = this.isAbroad(me) ? this.beyond(me.x, me.y) : null;
+    if (!out) return;
+    // As fast as they have come to the edge.
+    const pace = Math.max(1, me.speed / wantedSpeed(me, 1, this.heatFor(me)));
+    yield go({ ...out, way: [out] }, why, { near: 0.1, pace, trodden: true });
+  }
+
   /** Puts somebody new indoors: they come out by the door with their first step. */
   putInside(me: Being, home: Building): void {
     const door = this.places.door(home);
@@ -425,7 +459,9 @@ export class Town implements Ground {
   putAtEdge(me: Being, x = me.x, y = me.y): void {
     me.x = x;
     me.y = y;
-    const at = this.edgeNear(me);
+    const edge = this.edgeNear(me);
+    // Whoever is looked at there does not stand on the spot all at once, but comes in out of the haze.
+    const at = (!this.opening && this.inSight(edge.x, edge.y) && this.beyond(edge.x, edge.y)) || edge;
     me.x = at.x;
     me.y = at.y;
     me.heading = Math.atan2(y - at.y, x - at.x);
@@ -502,7 +538,20 @@ export class Town implements Ground {
     }
     this.drop(me);
     me.rows.length = 0;
-    me.rows.push({ row: me.company.depart(me), step: null });
+    me.rows.push({ row: this.leaves(me), step: null });
+  }
+
+  /**
+   * Goes as its company goes. Nobody vanishes before one's eyes: whom the flood has cut off, say, waits until nobody
+   * looks, and tries again now and then.
+   */
+  private *leaves(me: Being): Row {
+    yield* me.company.depart(me);
+    for (let tries = 0; tries < TRIES && this.isAbroad(me); tries++) {
+      if (!this.beyond(me.x, me.y)) yield go(this.edgeNear(me), 'away', { near: 0.3 });
+      yield* this.over(me, 'away');
+      if (this.isAbroad(me)) yield stay('stand', 30, 'away', { until: () => !me.seen });
+    }
   }
 
   /**
@@ -905,8 +954,6 @@ export class Town implements Ground {
     if (seen && !me.hidden) {
       if (step.do === 'sail') {
         settle(me, dt, this, this.windMean);
-        // Her wake lies on the water, which goes with the stream: it tells of her way through it alone.
-        this.traces.leave(me, me.through * dt, this);
       } else if (!me.air && step.do !== 'leap') {
         // Room is made slowly, and nobody is out of the corn at one stride: every fourth look is enough for both.
         if ((me.who + this.look) % 4 === 0) {
@@ -1202,9 +1249,10 @@ export class Town implements Ground {
     const { enter } = me;
     const { route } = me;
     const inside = me.leg === Leg.Within || me.leg === Leg.In || me.leg === Leg.Door;
-    const known = step.trodden && step.way !== null;
     const ok =
-      inside || known || this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
+      inside ||
+      isKnown(step) ||
+      this.ways.joined(step.by ?? me.kind.walker, route.x0, route.y0, route.x1, route.y1);
     this.ways.drop(route);
     if (!ok) return this.givesUp(me);
     if (me.kind.set !== 'boats' && !inside) this.wearIn(me, route.x0, route.y0, route.x1, route.y1);
@@ -1237,7 +1285,7 @@ export class Town implements Ground {
       if (seen) this.idle(me, dt);
       return false;
     }
-    if (route.rev !== this.ways.revOf(route.by) && !this.ways.holds(route, me.x, me.y)) {
+    if (!isKnown(step) && route.rev !== this.ways.revOf(route.by) && !this.ways.holds(route, me.x, me.y)) {
       this.askWay(me, step);
       return false;
     }
@@ -1637,6 +1685,7 @@ export class Town implements Ground {
     if (me.skips > 0) putAfloat(me, helm);
     else glide(me, helm, dt);
     me.skips = 0;
+    if (seen && !me.hidden) this.traces.wakes(me, helm, dt, this.land);
     if (seen) this.doIt(me, helm.act, dt);
     else this.lieDownAtOnce(me, helm.act);
     return false;
@@ -2070,6 +2119,9 @@ function goes(me: Being): boolean {
 
 /** The nearest that two come to one another, whichever of them ends in the other. */
 const bothWays = (a: Lying, b: Lying): number => Math.min(gapBetween(a, b), gapBetween(b, a));
+
+/** A trodden way that somebody has seen itself: it keeps to it, also where the count of tiles knows of none. */
+const isKnown = (step: Go): boolean => step.trodden && step.way !== null;
 
 /** The head that a sleeper has laid back, or the whole of it on its side; nothing of whoever is awake. */
 const sprawlOf = (b: Being): Lying | null => (b.actName === 'sleep' ? b.sprawl() : null);

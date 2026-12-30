@@ -482,12 +482,12 @@ describe('marks on the ground', () => {
 
   it('carry for a wake what its waves are worked out from, and nothing of it for the others', () => {
     const rows = new TraceRows();
-    const wake = { seconds: 3, through: 0.4, length: 1.75, left: 0.5, right: 1.25 };
+    const wake = { seconds: 3, through: 0.4, length: 1.75, breadth: 0.75, left: 0.5, right: 1.25 };
     rows.fill([trace({ kind: 'wake', wake }), trace({ kind: 'wake' }), trace({})], 3, 64, calm, null, 0);
     // A wake that nobody can tell anything of is left out.
     expect(rows.count).toBe(2);
     const row = (k: number) => [...rows.numbers.slice(k * TRACE_ROW, (k + 1) * TRACE_ROW)];
-    expect(row(0)).toEqual([1, 2, 0, 1.75, TRACE.wake, 0, 0.5, 1, 3, Math.fround(0.4), 0.5, 1.25]);
+    expect(row(0)).toEqual([1, 2, 0.375, 1.75, TRACE.wake, 0, 0.5, 1, 3, Math.fround(0.4), 0.5, 1.25]);
     expect(row(1).slice(4)).toEqual([TRACE.ring, 0, 0.5, 1, 0, 0, 0, 0]);
   });
 

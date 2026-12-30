@@ -34,7 +34,7 @@ import { line, placeOf } from '../telling';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
 import type { State } from '../whys';
-import { type Berth, berthAt, moors, offBerth } from './berth';
+import { type Berth, berthAt, offBerth } from './berth';
 import {
   AMIDSHIPS,
   driversOf,
@@ -392,7 +392,7 @@ class Ferry extends Company {
       ) {
         this.phase = 'over';
         this.left = Number.POSITIVE_INFINITY;
-      } else return moors(helm, near.x, near.y, heading);
+      } else return traffic.holds(v, near.x, near.y, heading);
     }
     if (this.phase === 'over') {
       const { off } = to;
@@ -419,7 +419,7 @@ class Ferry extends Company {
     }
     if (this.phase === 'lies') return traffic.lies(v, to.berth);
     const { x, y, heading } = to.berth;
-    moors(helm, x, y, heading);
+    traffic.holds(v, x, y, heading);
     if (lies(boat, helm)) {
       this.phase = 'lies';
       this.since = this.town.seconds;
@@ -670,6 +670,7 @@ class Ferry extends Company {
     } else if (!this.building || this.livesOn(me) === side) {
       const edge = town.edgeFrom('person', me.x, me.y);
       if (edge && this.inTime(me, me.distanceTo(edge.x, edge.y)) && (yield go(edge, 'away', { near: 0.3 }))) {
+        yield* town.over(me, 'away');
         hide(me);
         return;
       }

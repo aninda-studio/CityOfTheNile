@@ -23,7 +23,7 @@ import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
 import { FRESH } from '../weather';
 import type { State, Why } from '../whys';
-import { type Berth, berthAt, brinkAt, moors, offBerth } from './berth';
+import { type Berth, berthAt, brinkAt, offBerth } from './berth';
 import { goesOver, putAboard, sideTo, strokeOf } from './crew';
 import { Crew, type Post, type Trim } from './duties';
 import { against, paceBefore, reachOf, stopsIn, trafficOf, type Vessel } from './traffic';
@@ -607,27 +607,27 @@ class Voyage extends Company {
   private atTheBank(v: Vessel): void {
     const { boat, helm } = v;
     const { town, place } = this;
+    const traffic = trafficOf(town);
     v.bound = 0;
     v.crosses = false;
     v.needs = boat.breadth / 2;
     if (this.phase === 'away' || !place) {
-      moors(helm, boat.x, boat.y, boat.heading);
+      traffic.holds(v, boat.x, boat.y, boat.heading);
       return;
     }
     if (this.phase === 'lies') {
-      trafficOf(town).lies(v, place.berth);
+      traffic.lies(v, place.berth);
       return;
     }
-    const traffic = trafficOf(town);
     const { fair, level } = traffic;
     const { berth, off } = place;
     if (this.phase === 'in') {
       // Her yards come down where there is room for them, and only then she is brought in.
       if (this.rig === 'set' || this.rig === 'lower') {
-        moors(helm, off.x, off.y, fair.at(off.y, level).down + Math.PI);
+        traffic.holds(v, off.x, off.y, fair.at(off.y, level).down + Math.PI);
         return;
       }
-      moors(helm, berth.x, berth.y, berth.heading);
+      traffic.holds(v, berth.x, berth.y, berth.heading);
       if (lies(boat, helm)) {
         this.phase = 'lies';
         this.until = town.seconds + (this.spot ? AT_THE_BANK : this.dice.between(...AT_THE_DOCK));
@@ -636,7 +636,7 @@ class Voyage extends Company {
     }
     const { x, y } = off;
     const heading = fair.at(y, level).down + Math.PI + (place.side > 0 ? SLANT : 0);
-    moors(helm, x, y, heading);
+    traffic.holds(v, x, y, heading);
     const isThere = boat.distanceTo(x, y) <= NEAR.off;
     v.crosses = !isThere;
     // From the east bank she has to get over to her own side, and makes ready for that only when nobody comes.

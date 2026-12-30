@@ -431,6 +431,7 @@ export class LiveLayer {
         this.bind(1, set.palette);
         gl.uniform1i(pass.uniform('uOutside'), set.turnsRight ? 1 : 0);
         gl.uniform1f(pass.uniform('uCoats'), run.set === 'beasts' ? 1 : 0);
+        gl.uniform1f(pass.uniform('uLinen'), run.set === 'boats' ? 1 : 0);
         last = set;
       }
       set.draw(run.part, run.at, run.count);
