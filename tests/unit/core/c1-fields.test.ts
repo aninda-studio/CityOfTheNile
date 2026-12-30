@@ -8,6 +8,7 @@ import {
   isSowable,
   NEW_HARVEST_DAY,
   SOW_LAST_DAY,
+  sowingFrom,
   updateFarming,
   yieldIfSown,
 } from '../../../src/core/farming';
@@ -139,11 +140,42 @@ describe('fields: sowing', () => {
     expect(countStage(late, Sown)).toBe(0);
   });
 
+  it('sows grain from the fourth month of Akhet and flax from the first of Peret, however damp the ground is before', () => {
+    // Ground that is wet through all year, as beside a canal, and hands enough on every day of it.
+    const l = farm(2, K.daysPerYear - 1);
+    const [flax, grain] = [field(l, 0), field(l, 1)];
+    l.s.map.crop[flax] = Crop.Flax;
+    const sownOn = new Map<number, number>();
+    for (let doy = 0; doy <= SOW_LAST_DAY; doy++) {
+      l.s.map.wet.fill(100);
+      l.s.day = K.daysPerYear + doy;
+      const [mayFlax, mayGrain] = [isSowable(l.s.map, flax, doy), isSowable(l.s.map, grain, doy)];
+      expect(fieldCounts(l.s).sowable, `day ${doy}`).toBe(Number(mayFlax) + Number(mayGrain));
+      l.s.day -= 1;
+      farmDay(l, 20);
+      for (const tile of [flax, grain])
+        if (l.s.map.cropStage[tile] === Sown && !sownOn.has(tile)) sownOn.set(tile, doy);
+    }
+    expect(sownOn.get(grain)).toBe(90);
+    expect(sownOn.get(flax)).toBe(120);
+    expect([sowingFrom(Crop.Grain), sowingFrom(Crop.Flax)]).toEqual([90, 120]);
+    // Both are months of the game's own calendar, and the river has begun to fall by then.
+    expect([90 / 30, 120 / 30]).toEqual([3, 4]);
+    expect(K.grainFrom).toBeGreaterThan(K.fallStart);
+  });
+
+  it('asks no hands for fields that wait for their season', () => {
+    const l = farm(12, 60);
+    expect(fieldDemand(l.s)).toBe(0);
+    l.s.day = K.grainFrom;
+    expect(fieldDemand(l.s)).toBe(Math.ceil((12 * K.sowWork) / 15));
+  });
+
   it('bears one crop a year: stubble is not sown again, however early and damp', () => {
-    const l = farm(2);
+    const l = farm(2, K.grainFrom - 1);
     setCrop(l, field(l, 0), Stubble, 0, 0);
-    expect(isSowable(l.s.map, field(l, 0), 10)).toBe(false);
-    expect(isSowable(l.s.map, field(l, 1), 10)).toBe(true);
+    expect(isSowable(l.s.map, field(l, 0), K.grainFrom)).toBe(false);
+    expect(isSowable(l.s.map, field(l, 1), K.grainFrom)).toBe(true);
     farmDay(l, 10);
     expect(l.s.map.cropStage[field(l, 0)]).toBe(Stubble);
     expect(l.s.map.cropStage[field(l, 1)]).toBe(Sown);
@@ -487,7 +519,7 @@ describe('fields: the water in the soil is all that counts', () => {
     const l = land(map, scriptedFlood(16));
     const low = at(map, 3, 3); // 12 cubits: under water for most of the flood
     const rim = at(map, 5, 3); // a quarter cubit under the peak: the last ground an ordinary flood covers
-    const brief = at(map, 7, 3); // as high, and shut off from the water after twelve days
+    const brief = at(map, 7, 3); // as high, and shut off from the water after fifteen days
     const passed = at(map, 9, 3); // as high, and shut off after four
     for (const i of [rim, brief, passed]) map.elev[i] = 15.75 * QC;
     for (const i of [low, rim, brief, passed]) map.crop[i] = Crop.Grain;
@@ -507,17 +539,26 @@ describe('fields: the water in the soil is all that counts', () => {
     expect(map.wet[passed]).toBeLessThan(K.sowMoisture);
     expect(isSowable(map, passed, dayOfYear(l.s.day))).toBe(false);
 
-    shutOff(brief, 12);
-    expect(isSowable(map, brief, dayOfYear(l.s.day))).toBe(true);
-    expect(yieldIfSown(map, brief)).toBeLessThan(full);
-    expect(yieldIfSown(map, brief)).toBeGreaterThanOrEqual(full / 2);
-    // 12 days at K.soakPerDay, less at most a day's drying: three quarters of a full crop.
-    expect(yieldIfSown(map, brief)).toBeGreaterThanOrEqual(Math.round((full * (12 * K.soakPerDay - 1)) / 80));
+    shutOff(brief, 15);
+    const shutOn = dayOfYear(l.s.day);
 
     // An ordinary flood stands long enough on everything it covers, the rim included.
     while (map.water[rim] === 1) floodDay(l);
     expect(map.floodDays[rim]).toBeGreaterThanOrEqual(80 / K.soakPerDay);
     expect(yieldIfSown(map, rim)).toBe(full);
+
+    // The first day of the sowing: ground that was wet through still is, for all that has dried in the meantime.
+    while (dayOfYear(l.s.day) < K.grainFrom) floodDay(l);
+    expect(isSowable(map, rim, K.grainFrom)).toBe(true);
+    expect(yieldIfSown(map, rim)).toBeGreaterThanOrEqual(full * 0.95);
+    expect(isSowable(map, brief, K.grainFrom)).toBe(true);
+    expect(yieldIfSown(map, brief)).toBeLessThan(full * 0.9);
+    expect(yieldIfSown(map, brief)).toBeGreaterThanOrEqual(full / 2);
+    // 15 days at K.soakPerDay, less what has dried since the water was shut off.
+    const left = 15 * K.soakPerDay - Math.ceil((K.grainFrom - shutOn + 1) * K.wetDecay);
+    expect(yieldIfSown(map, brief)).toBeGreaterThanOrEqual(Math.round((full * left) / 80));
+    expect(isSowable(map, passed, K.grainFrom)).toBe(false);
+
     while (map.water[low] === 1) floodDay(l);
     expect(map.floodDays[low]).toBeGreaterThan(map.floodDays[rim]);
     expect(yieldIfSown(map, low)).toBe(full);

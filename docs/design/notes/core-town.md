@@ -152,7 +152,7 @@ who left on the first day of leaving), `log.homelessLeft` (n).
 
 ## Numbers that live in the code, not in `constants.ts`
 
-All come from the technical design. `farming.ts`: last sowing day 180 (it was 200), shoots at 10 days, work spread
+All come from the technical design. `farming.ts`: last sowing day 180 (it was 200; the first days, 90 for grain and 120 for flax, are `K.grainFrom` and `K.flaxFrom`), shoots at 10 days, work spread
 over 15 days, fallow limit 40, three harvest effects a day, full yield at moisture 80.
 `economy.ts`: 2% waste of the excess, granary design 1.25 and half spoilage, eight trees within five
 tiles, date grove 730 days, hunters 1.2, 150 and 0.2, discovery boost 1.5, 30-day flow.

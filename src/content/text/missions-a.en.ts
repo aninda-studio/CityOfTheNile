@@ -47,7 +47,7 @@ const M1: Record<string, string> = {
     'Open Tools, choose Grain field and drag over the low ground the flood covers. Mark at least twelve tiles; only wet ground can be sown.',
   'mission.m1.tut.sowing.title': 'Wait for the water to fall',
   'mission.m1.tut.sowing.text':
-    'The season is shown at the top. When the flood drains away, the season of growing begins and the fields are sown by themselves.',
+    'The season is shown at the top. When the flood drains away, late in Akhet, the wet fields are sown by themselves.',
   'mission.m1.tut.store.title': 'A store for the grain',
   'mission.m1.tut.store.text':
     'Open Food and place a Store pit on ground that stays dry, near the fields. Without a store the harvest is lost.',

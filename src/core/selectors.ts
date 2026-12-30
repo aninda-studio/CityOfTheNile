@@ -21,7 +21,7 @@ import {
   underWater,
 } from './economy';
 import { goodsList } from './events';
-import { fieldCounts, fieldDemand, isSowable, SOW_LAST_DAY, yieldIfSown } from './farming';
+import { fieldCounts, fieldDemand, isSowable, SOW_LAST_DAY, sowingFrom, yieldIfSown } from './farming';
 import { floodHeights } from './flood';
 import {
   declinePatience,
@@ -631,6 +631,8 @@ function fieldLines(s: GameState, tile: number): Line[] {
   if (isSowable(map, tile, doy))
     return [say('line.fieldSowable', { crop, n: yieldIfSown(map, tile) / 10 }, 'good')];
   if (doy > SOW_LAST_DAY) return [say('line.fieldTooLate', { crop })];
+  if (doy < sowingFrom(map.crop[tile]) && map.wet[tile] >= K.sowMoisture)
+    return [say(`line.fieldTooEarly.${map.crop[tile]}`)];
   return [say('line.fieldTooDry', { crop }, 'warn')];
 }
 

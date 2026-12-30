@@ -310,7 +310,9 @@ Grain now ripens in 150 days and flax in 120; both took 105, so that the reaping
 
 These are levers that every player has. No rule was changed to hide them. Together they won back about half of the time that the later harvest had cost the White Walls, and most or all of it at the other great works (`missions.md`, 13).
 
-The tables of the development mission, printed afresh; they replace those of 25 December.
+(30 December 2026: seed has its season now, grain from day 90 and flax from day 120; `missions.md`, 14. The steward therefore counts on the harvest for day 276 instead of 270.)
+
+The tables of the development mission, printed afresh on 29 December; they replace those of 25 December.
 
 Standard, 15 years (won in year 3, day 154):
 

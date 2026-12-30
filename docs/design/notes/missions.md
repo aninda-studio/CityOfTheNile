@@ -521,7 +521,7 @@ Mission 8:
 | Nine tenths cut by day | 237 to 277 (17 February to 29 March) | 279 to 318 (31 March to 9 May) |
 | The last cut on day | (not counted) | 339 to 364 (30 May to 24 June) |
 
-The fields are green from November to the end of February and golden in March and April. By the harvests of 1904 that is still about a month early for the south and two for the north, though inside the months that the older sources give. The reason is the river: in the game the water leaves the land in September and October, on the same days in every valley, and the seed follows it. The flax is further off: the first of it is pulled between 15 and 26 January and half of it by the first week of February, where the evidence says March. It is sown as early as the grain, because the game has no sowing day of its own for it. A longer growing time was not taken: at 150 days the tail of the harvest already runs over the new year in towns that are short of hands.
+The fields are green from November to the end of February and golden in March and April. By the harvests of 1904 that is still about a month early for the south and two for the north, though inside the months that the older sources give. The reason is the river: in the game the water leaves the land in September and October, on the same days in every valley, and the seed follows it. The flax was further off: it was sown as early as the grain, so that the first of it was pulled between 15 and 26 January, where the evidence says March; the next day it was given a sowing day of its own (14). A longer growing time was not taken: at 150 days the tail of the harvest already runs over the new year in towns that are short of hands.
 
 **Numbers that follow from it.** The first harvest comes 45 days later, so missions 4 to 8 start with bread for 45 days more: grain 510 (was 420), 720 (600), 600 (500), 540 (450), 780 (650). Four requests that follow the harvest come 45 days later: mission 3 (day 305 of year 3), mission 6 (day 295 of years 4 and 6), mission 7 (day 305 of year 2). The feast card of mission 2 no longer names a season, because a card may come on any day. Yields, work, the moisture a seed needs and the waste of ripe corn are as they were. A saved game from before needs no change: its crops go on growing.
 
@@ -553,6 +553,35 @@ The fields are green from November to the end of February and golden in March an
 - "The pyramid inside the time of its mastery goal" asked one game on standard; it asks all three (gentle, standard, hard) now, in the valley that a player gets. For it the game on hard is played nine years instead of four.
 - "Mission 7 on hard is won later than on standard" holds in the player's valley as before, and now also in the mean over four valleys, all eight games of which must be won.
 - Homes of the fifth rank (12.1): other starting days, a script that builds as a player would, and all three mastery goals on every difficulty (before, on hard, not the obelisks in time). The test fails if the script's school was never begun.
+
+## 14. When sowing may begin (30 December 2026)
+
+**What was wrong.** A field took seed on any day on which it was free, dry and damp enough. High fields that a canal or a short flood had wetted were sown in July and August, and green corn stood in the middle of the flood; flax was sown with the first grain in September and stood in flower in December. A fresh reviewer of the pictures found both. The evidence: grain "was sown on the wet soil in October and November" (the game's own note, `good.grain.h`, from `land-plants.md`); flax was sown "from the end of October to the end of November" and pulled in March (G. P. Foaden, *Notes on Egyptian Agriculture*, 1904).
+
+**What holds now.** Each crop has its first day (`sowingFrom` in `farming.ts`), and both are borders that a player can see in the calendar:
+
+| | From | Until | Ripe |
+|---|---|---|---|
+| Grain | day 90, the first of the fourth month of Akhet (23 September) | day 180 | from day 240, the first of Shemu |
+| Flax | day 120, the first of Peret (23 October) | day 180 | from day 240 (20 February) |
+
+23 September is a week early for the first seed. It was taken because the month begins there, because most games start on day 95, and because hardly any land is clear before October anyway: in the eight missions half of the fields are sown by days 101 to 118 (4 to 21 October) and nine tenths by days 121 to 148. Fields that wait for their season ask for no hands. A field that is damp too early says so on its card ("Seed goes in from the fourth month of Akhet"), and the calendar names both days under the falling flood.
+
+**Whole games.** Eight missions, three difficulties, four seeds: 96 games under the old rule and 96 under the new one; the computer player differs only in the day named below. None was lost in either. Half of the crop is cut some five days later (days 263 to 279 instead of 258 to 271), the harvest of a year is up to six hundredths smaller, and the great works stand as early as before, give or take the luck of the river:
+
+| | Before | Now |
+|---|---|---|
+| White Walls (m3) | 4.80, all 12 | 5.11, all 12 |
+| Step Pyramid (m4) | 6.31, 11 of 12 | 6.59, all 12 |
+| Pyramid (m5) | 8.61, all 12, 6 inside the goal of speed | 8.68, 11 of 12, 7 inside it |
+| Obelisks (m8) | 7.65, all 12, 7 inside | 7.33, 11 of 12, 9 inside |
+| Great temple (m8) | 8.25, all 12 | 7.84, 11 of 12 |
+
+People went hungry for 18 days in one game of the 96 (mission 8 on standard), in none before.
+
+**What the steward had to learn.** It reckoned with the harvest for day 270. In one game on hard at Thebes, long after its win, it let the town grow to 1,149 people on that reckoning; the new grain came a week later than it had thought, and a year after the first empty day everybody had gone. It now reckons with day 276, the middle of the harvest in the same 96 games, and that town stands.
+
+**Tests.** New in `c1-fields.test.ts`: grain goes in from the first of the fourth month of Akhet and flax from the first of Peret, however damp the ground is before; fields that wait ask for no hands. New in `c1-village.test.ts`: what the card says of them. Changed on purpose: the tests that sowed on day 0 now begin on the first day of sowing, and the large made-up town of the speed test starts with bread for one month more, because the corn it used to sow in summer is gone.
 
 ## Progress
 

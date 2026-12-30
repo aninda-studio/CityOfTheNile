@@ -113,7 +113,8 @@ function bigTown(): Land {
   applyCommand(s, ctx, { t: 'paint', tool: 'grain', tiles: fields });
   for (const good of ['grain', 'fish', 'reeds', 'mudbrick', 'wood', 'pottery', 'flax', 'papyrus'] as const)
     s.stock[good] = 400;
-  s.stock.grain = 4000;
+  // Bread until the first harvest, which begins in the ninth month.
+  s.stock.grain = 4400;
   s.capacity = storeCapacity(s, ctx);
   s.flood.peak = drawPeak(s, ctx, 1);
   updateFlood(s, ctx);

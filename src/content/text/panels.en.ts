@@ -39,7 +39,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'panel.calendar.phase.lowOne': 'The river is low. It starts to rise tomorrow.',
   'panel.calendar.phase.rising': 'The river is rising. The fields go under water.',
   'panel.calendar.phase.peak': 'The flood stands at its height.',
-  'panel.calendar.phase.falling': 'The water is drawing back. Sow as the fields come clear.',
+  'panel.calendar.phase.falling':
+    'The water is drawing back. Grain is sown from the fourth month of Akhet, flax when Peret begins.',
   'panel.calendar.gauge': 'The river gauge, in cubits. The river today: {n}.',
   'panel.calendar.gaugeToday': 'today',
   'panel.calendar.gaugeForecast': 'forecast',

@@ -322,6 +322,8 @@ export const TEXT: Record<string, string> = {
     'A field of {crop}, under water. The soil is soaking up the water the crop will live on.',
   'line.fieldSowable': 'A field of {crop}, damp enough to sow. Expect about {n} at harvest.',
   'line.fieldStubble': 'The {crop} is in. A field bears one crop a year.',
+  'line.fieldTooEarly.1': 'A field of grain, damp enough. Seed goes in from the fourth month of Akhet.',
+  'line.fieldTooEarly.2': 'A field of flax, damp enough. Its seed goes in when Peret begins.',
   'line.fieldTooLate': 'A field of {crop}. It is too late to sow this year.',
   'line.fieldTooDry': 'A field of {crop}, too dry to sow. It needs the flood, a canal or a shaduf.',
   'line.dikeSound': 'A sound dike. It holds water back up to {cubits} cubits above this ground.',

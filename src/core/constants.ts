@@ -37,6 +37,8 @@ export const K = {
 
   // ---- fields
   sowMoisture: 50, // least moisture for sowing
+  grainFrom: 90, // day of the year from which grain is sown: the first of the fourth month of Akhet
+  flaxFrom: 120, // and flax: the first day of Peret
   sowWork: 2, // labour-days to sow one tile
   harvestWork: 4, // labour-days to harvest one tile
   careWork: 0.02, // workers needed per growing tile

@@ -704,6 +704,25 @@ describe('a tile card', () => {
     map.cropStage[at(3, 3)] = CropStage.Empty;
     l.s.day = 250;
     expect(keys(3, 3)?.[1]).toBe('line.fieldTooLate');
+    // Damp, but its season has not come: each crop says when it does. Dry ground wants water first.
+    for (const [crop, day] of [
+      [Crop.Grain, 60],
+      [Crop.Grain, K.grainFrom - 1],
+      [Crop.Flax, K.grainFrom],
+      [Crop.Flax, K.flaxFrom - 1],
+    ] as const) {
+      map.crop[at(3, 3)] = crop;
+      l.s.day = K.daysPerYear + day;
+      map.wet[at(3, 3)] = 90;
+      expect(keys(3, 3)?.[1], `day ${day}`).toBe(`line.fieldTooEarly.${crop}`);
+      l.s.day += 1;
+      const last = day + 1 === (crop === Crop.Flax ? K.flaxFrom : K.grainFrom);
+      expect(keys(3, 3)?.[1] === 'line.fieldSowable', `day ${day + 1}`).toBe(last);
+      map.wet[at(3, 3)] = 10;
+      expect(keys(3, 3)?.[1]).toBe('line.fieldTooDry');
+    }
+    map.crop[at(3, 3)] = Crop.Grain;
+    l.s.day = 250;
     map.water[at(3, 3)] = 1;
     expect(keys(3, 3)).toEqual(['line.tileUnderWater', 'line.fieldUnderWater', 'line.tileWater']);
     // Earthworks and other features.
@@ -879,6 +898,7 @@ describe('the English text for the land, the town and play', () => {
       'line.storeFill.': ['food', 'goods', 'bulk'],
       'line.adviceNoRoom.': ['food', 'goods', 'bulk'],
       'line.adviceGood.': ['pottery', 'linen', 'rations', 'fine'],
+      'line.fieldTooEarly.': ['1', '2'],
     };
     for (const key of keys) {
       if (!key.endsWith('.')) has(key);

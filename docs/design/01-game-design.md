@@ -35,8 +35,8 @@ A year has 365 days, as in the Egyptian civil calendar: three seasons of four 30
 
 | Season | Days of the year | The river | The fields | The people |
 |---|---|---|---|---|
-| Akhet (flood) | 1 to 120 | Rises, stands, then falls | Under water; the flood leaves water in the soil and fresh silt on it | Field hands are free for the great works; the dikes are watched |
-| Peret (growing) | 121 to 240 | Low | Sow while the soil is damp; crops grow | Sowing needs many hands early on |
+| Akhet (flood) | 1 to 120 | Rises, stands, then falls | Under water; the flood leaves water in the soil and fresh silt on it. In the fourth month, as the land comes clear, the first grain is sown | Field hands are free for the great works; the dikes are watched |
+| Peret (growing) | 121 to 240 | Low | Grain and flax are sown while the soil is damp; crops grow | Sowing needs many hands early on |
 | Shemu (harvest) | 241 to 360 | Lowest | Harvest, then bare | Harvest needs the most hands of the year; afterwards dikes and canals are dug and mended |
 | The five days | 361 to 365 | Starting to stir | Bare | The days between the years (the birthdays of gods, thought unlucky); the new year opens on day 1 |
 
@@ -95,7 +95,7 @@ The ladder is the game's own simplification, and the history notes say so: in Eg
 ## 7. Work and labour
 
 - There is one pool of workers. Every workplace asks for hands; the pool is shared out by five priorities the player can reorder; the order to begin with is **services**, **food**, **building**, **crafts**, **great works**. Every kind of work first gets half of what it asks, so that nothing stands wholly idle; the rest goes by priority. The fields may call on half the workers at most.
-- Fields ask for labour only when there is something to do: sowing early in Peret, harvesting early in Shemu. In Akhet they ask for none.
+- Fields ask for labour only when there is something to do: sowing from the fourth month of Akhet (grain) and the first of Peret (flax) until the soil is dry, harvesting in Shemu. While the flood stands they ask for none.
 - **Call-up for great works.** The player chooses: never, during Akhet only (the default), or all year (faster, but it lowers ma'at). The duty always has a cost: people working on state projects are paid in rations of bread and beer, the labour panel says how many rations the call-up eats each day, and if the rations run out, work slows and ma'at falls.
 - The labour panel shows, for today, who is working where and how many are free, in plain words.
 

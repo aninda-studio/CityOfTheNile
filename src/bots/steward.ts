@@ -198,8 +198,8 @@ const GARDEN_SAFE = 16;
  * many, so the reaping runs for about 50 days in all.
  */
 const HARVEST_DAYS = 50;
-/** About when the grain comes in, as a day of the year. */
-const HARVEST_DAY = 270;
+/** About when half of the grain has come in, as a day of the year. */
+const HARVEST_DAY = 276;
 /** Grain a careful steward counts on from one field in an ordinary year, and in a lean one. */
 const GRAIN_PER_FIELD = 3;
 const LEAN_YEAR = 0.7;
