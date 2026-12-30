@@ -21,21 +21,25 @@ export const FORMS: Readonly<Record<'m2' | 'm3' | 'm4' | 'm5' | 'm6' | 'm7', For
     cemetery: 'cemeteryEarly',
     granary: 'granaryEarly',
     bakery: 'bakeryVats',
+    potter: 'potterEarly',
   },
   m3: {
     townCentre: 'townCentreEarly',
     shrine: 'shrineEarly',
     granary: 'granaryRooms',
     bakery: 'bakeryBank',
+    potter: 'potterEarly',
   },
   m4: {
     townCentre: 'townCentreEarly',
     temple: 'templeEarly',
+    potter: 'potterEarly',
   },
   m5: {
     townCentre: 'townCentreEarly',
     temple: 'templeEarly',
     mastaba: 'mastabaStone',
+    potter: 'potterEarly',
   },
   m6: {
     temple: 'templeEarly',

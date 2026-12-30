@@ -260,6 +260,16 @@ describe('readAs and drawAs: the missions', () => {
       'bakery',
       'bakery',
     ]);
+    // Pots built by hand and fired in a low heap; the wheel and the tower kiln are sure from mission 6 on.
+    expect(through('potter', ['m2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'])).toEqual([
+      'potterEarly',
+      'potterEarly',
+      'potterEarly',
+      'potterEarly',
+      'potter',
+      'potter',
+      'potter',
+    ]);
     // Every age is open at once in a valley for free building, and mission 8 is the age of the usual pictures.
     for (const mission of CONTENT.missions) {
       if (/^(free|dev|m8)/.test(mission.id)) expect(mission.drawAs, mission.id).toBeUndefined();

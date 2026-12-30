@@ -18,7 +18,9 @@ import { COMPANIES } from '../../../src/life/companies';
 import { Company, type CompanyKind } from '../../../src/life/company';
 import { floorOf } from '../../../src/life/floors';
 import { mps } from '../../../src/life/kinds/kind';
+import type { Land } from '../../../src/life/land';
 import { type Helm, type Row, stay } from '../../../src/life/steps';
+import { Traces } from '../../../src/life/traces';
 import type { Trace } from '../../../src/life/types';
 import { PICTURES } from '../../../src/render/pictures';
 import { Crews, isBoat, isLarge, overlap, type River, river, within, Year } from './river';
@@ -136,6 +138,40 @@ describe('a hull on the water', () => {
       expect(aside).toBeLessThan(0.1);
     },
   );
+
+  it('parts the water by the pace at which she goes through it, whoever drives her', () => {
+    const open = { depthAt: () => 1 } as unknown as Land;
+    /** The first piece of her wake, and where along her it begins: 0.5 is her bow, -0.5 her stern. */
+    const wakeOf = (way: Partial<Being>, at: Partial<Helm>): { strength: number; begins: number } => {
+      const boat = Object.assign(hull('boat'), way, { since: 9 });
+      const traces = new Traces();
+      traces.wakes(boat, helm(at), 1 / 30, open);
+      expect(traces.count).toBe(1);
+      const { strength, x } = traces.list[0];
+      return { strength, begins: x / boat.length };
+    };
+    // Rowed down the river, and pushed with poles so that as much water goes past her.
+    const rowed = wakeOf({ through: 0.24, driftX: 0.1 }, { streamX: 0.1 });
+    const poled = wakeOf({ driftX: 0.34 }, { streamX: 0.1, berth: 0 });
+    expect(rowed.strength).toBeCloseTo(0.6, 2);
+    expect(poled.strength).toBeCloseTo(rowed.strength, 5);
+    expect(rowed.begins).toBeGreaterThan(0.4);
+    expect(poled.begins).toBeCloseTo(rowed.begins, 5);
+    // The faster she goes, the clearer it is; and of one who drifts there is nothing.
+    expect(wakeOf({ through: 0.12 }, {}).strength).toBeCloseTo(0.3, 2);
+    const drifts = new Traces();
+    drifts.wakes(
+      Object.assign(hull('boat'), { driftX: 0.2, since: 9 }),
+      helm({ streamX: 0.2 }),
+      1 / 30,
+      open,
+    );
+    expect(drifts.count).toBe(0);
+    // She who lies still has her small wake below her, on the side to which the river runs.
+    const moored = wakeOf({}, { streamX: -0.24, berth: 0 });
+    expect(moored.begins).toBeLessThan(-0.15);
+    expect(moored.strength).toBeGreaterThan(rowed.strength);
+  });
 
   it('is not carried off at once when she is let go with her bow to the stream', () => {
     const boat = hull('ship');
@@ -530,6 +566,57 @@ describe('the river of a town', () => {
     expect(found.pieces).toBeGreaterThan(20);
     expect(found).toMatchObject({ awry: 0, beside: 0, broad: 0 });
     expect(found.gone).toBeGreaterThan(found.pieces / 2);
+  });
+
+  it('leaves a small ring on the water where the blade of an oar has come out of it', () => {
+    const r = river('m5', 9, [FERRIES]);
+    r.hour = 9;
+    const { town } = r.life;
+    /** Where a mark lies in the boat's own measure: tiles ahead of her middle, tiles to her right. */
+    const inHer = (boat: Being, { x, y }: Trace): [number, number] => {
+      const [c, s] = [Math.cos(boat.heading), Math.sin(boat.heading)];
+      const [dx, dy] = [x - boat.x, y - boat.y];
+      return [dx * c + dy * s, dy * c - dx * s];
+    };
+    const phases = new Map<Being, number>();
+    const laid = new Map<Trace, { boat: Being; ahead: number; age: number }>();
+    const found = { strokes: 0, rings: 0, missing: 0, behind: 0 };
+    r.pass(240, () => {
+      const fresh: Trace[] = [];
+      for (const ring of r.life.traces.slice(0, r.life.traceCount)) {
+        // Those of the passengers who wade to her are larger.
+        if (ring.kind !== 'ring' || ring.size !== 0.15) continue;
+        const was = laid.get(ring);
+        if (!was || was.age > ring.age) {
+          fresh.push(ring);
+          continue;
+        }
+        // She glides on, and it stays with the water.
+        const [ahead] = inHer(was.boat, ring);
+        if (was.age < 0.75 && ring.age >= 0.75 && ahead < was.ahead - 0.08) found.behind++;
+        was.age = ring.age;
+      }
+      found.rings += fresh.length;
+      for (const me of town.beings) {
+        const rows = me.actName === 'row' && me.bearer !== null;
+        const was = phases.get(me) ?? 1;
+        phases.set(me, rows ? me.phase : 1);
+        if (!me.bearer || !rows || was >= 0.58 || me.phase < 0.58) continue;
+        // His hands have come to his ribs, and the blade is lifted: far out on his own side, and a little astern of him.
+        found.strokes++;
+        const own = Math.sign(me.deckY);
+        for (const ring of fresh) {
+          const [ahead, side] = inHer(me.bearer, ring);
+          const [astern, out] = [me.deckX - ahead, side * own - me.deckY * own];
+          if (out > 0.4 && out < 0.6 && astern > 0.1 && astern < 0.25)
+            laid.set(ring, { boat: me.bearer, ahead, age: ring.age });
+        }
+      }
+      found.missing += fresh.filter((ring) => laid.get(ring)?.age !== ring.age).length;
+    });
+    expect(found.strokes).toBeGreaterThan(20);
+    expect(found).toMatchObject({ rings: found.strokes, missing: 0 });
+    expect(found.behind).toBeGreaterThan(found.rings * 0.7);
   });
 
   it('never leaves a boat or one of her crew out of a crowded picture', () => {

@@ -30,6 +30,19 @@ const EVERY: Readonly<Record<Exclude<TraceKind, 'wake'>, number>> = {
 const STEM = 0.47;
 /** Water that goes past a hull more slowly than that closes behind it without a trace, in tiles a second. */
 const PARTED = 0.05;
+/** A boat that goes over the ground more slowly than that lies still, or nearly so. */
+const LIES_STILL = 0.06;
+/**
+ * Where the blade of an oar or a paddle leaves the water: at that moment of the stroke, so many tiles astern of his
+ * seat who holds it, and so many out from it (`fists` and `_paddle` in art/blender/live/shore.py).
+ */
+const BLADES: Readonly<Record<string, { moment: number; astern: number; out: number }>> = {
+  row: { moment: 0.58, astern: 0.17, out: 0.5 },
+  paddle: { moment: 0.58, astern: 0.07, out: 0.15 },
+  'paddle-left': { moment: 0.58, astern: 0.07, out: -0.15 },
+};
+/** The small ring that it leaves there. */
+const PUDDLE = { size: 0.15, strength: 0.5 };
 /** Every so many seconds, and in steps of so many tiles, it is felt how far it is from a wake to the bank. */
 const FEELS = { step: 0.1, every: 0.4 };
 
@@ -54,6 +67,18 @@ export class Traces {
     strength: number,
     later = 0,
   ): void {
+    this.mark(kind, x, y, size, heading, strength, later);
+  }
+
+  private mark(
+    kind: TraceKind,
+    x: number,
+    y: number,
+    size: number,
+    heading: number,
+    strength: number,
+    later = 0,
+  ): Kept {
     const t = this.oneMore();
     t.kind = kind;
     t.x = x;
@@ -65,6 +90,7 @@ export class Traces {
     t.wake = undefined;
     t.lasts = kind === 'ring' ? Math.min(LONGEST, Math.max(LASTS.ring, size / RUNS)) : LASTS[kind];
     t.age = -later / t.lasts;
+    return t;
   }
 
   /** When there are too many the oldest gives way. */
@@ -138,6 +164,27 @@ export class Traces {
     this.add(kind, x, y, size, me.heading, strength);
   }
 
+  /** One of a crew in sight is at the oar, or has a paddle: `was` and now, by the stroke. The blade leaves a ring behind. */
+  strokes(me: Being, boat: Being, was: number): void {
+    const blade = BLADES[me.actName];
+    if (!blade || was >= blade.moment || me.phase < blade.moment) return;
+    const [c, s] = [Math.cos(boat.heading), Math.sin(boat.heading)];
+    const ahead = me.deckX - blade.astern;
+    const side = me.deckY + (me.actName === 'row' && me.deckY < 0 ? -blade.out : blade.out);
+    const { size, strength } = PUDDLE;
+    const t = this.mark(
+      'ring',
+      boat.x + ahead * c - side * s,
+      boat.y + ahead * s + side * c,
+      size,
+      0,
+      strength,
+    );
+    // It stays with the water, and the boat goes on without it.
+    t.driftX = boat.driftX;
+    t.driftY = boat.driftY;
+  }
+
   /**
    * A boat in sight parts the water. Her wake lies on the river and goes with the stream, and so it tells of her way
    * through the water alone. Whoever drifts has none. But she who is held by poles or ropes has one, too: the stream runs
@@ -158,9 +205,11 @@ export class Traces {
     const across = Math.abs(wayX * s - wayY * c) / through;
     const length = me.length * along;
     const breadth = me.breadth * along + me.length * across;
-    // It begins at her bow. But the stream is slow: where she is held, most of it would be gone before it came out below
-    // her. There it begins under her stern, as old as if it had come all along her.
-    const past = held ? Math.max(0, length * STEM * 2 - WAKE_EVERY) : 0;
+    // It begins at her bow. But the stream is slow: where she lies still, most of it would be gone before it came out below
+    // her. There it begins under her stern, as old as if it had come all along her. Nor does what runs past her there ever
+    // stop: slow as it is, it shows more clearly than what a boat under way leaves behind her at that pace.
+    const still = held ? Math.max(0, 1 - Math.hypot(me.driftX, me.driftY) / LIES_STILL) : 0;
+    const past = still * Math.max(0, length * STEM * 2 - WAKE_EVERY);
     const t = this.oneMore();
     t.kind = 'wake';
     t.x = me.x + (wayX / through) * (length * STEM - past);
@@ -168,8 +217,7 @@ export class Traces {
     t.lasts = LASTS.wake;
     t.heading = Math.atan2(wayY, wayX);
     t.age = 0;
-    // What runs past her in the shelter of the bank is slow, but it never stops.
-    t.strength = Math.min(1, through * (held ? 5 : 2.5));
+    t.strength = Math.min(1, through * 2.5 * (1 + still));
     t.driftX = held ? streamX : me.driftX;
     t.driftY = held ? streamY : me.driftY;
     t.size = through * t.lasts * WAKE_ARMS + breadth / 2;

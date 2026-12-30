@@ -1687,9 +1687,14 @@ export class Town implements Ground {
     }
     me.speed = 0;
     if (me.stepTime >= step.seconds || step.until?.()) return true;
+    // Whoever only now takes the oar has not pulled yet.
+    const was = me.actName === step.act ? me.phase : 1;
     if (seen) this.doIt(me, step.act, dt);
     else this.lieDownAtOnce(me, step.act);
-    if (step.beat && me.actName === step.act) me.phase = step.beat();
+    if (step.beat && me.actName === step.act) {
+      me.phase = step.beat();
+      if (seen) this.traces.strokes(me, whom, was);
+    }
     return false;
   }
 

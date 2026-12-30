@@ -772,6 +772,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.work.physician.sit': 'Waits to be seen.',
   'life.doing.work.potter.squat': 'Sees to the fire of the kiln.',
   'life.doing.work.potter.tread': 'Treads the clay until it is soft.',
+  'life.doing.work.potterEarly.bake': 'Keeps the heap over the pots burning slowly.',
+  'life.doing.work.potterEarly.knead': 'Rolls clay into coils for the next jar.',
   'life.doing.work.pyramid.lay': 'Sets a stone in its place.',
   'life.doing.work.quarry.blow': 'Blows up a fire on the rock, so that it cracks.',
   'life.doing.work.quarry.count': 'Measures a block with the rod.',

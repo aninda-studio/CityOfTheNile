@@ -207,6 +207,9 @@ const vec3 SKYLIT = vec3(.86, .88, .84);   // the sky on the far side of a rippl
 const vec3 DEEP = vec3(.20, .16, .10);     // the brown water on the near side
 const vec3 EARTH = vec3(.80, .69, .52);
 const vec2 LIGHT = vec2(${f(SUN[0] / LEVEL)}, ${f(SUN[1] / LEVEL)});   // the way to the sun, over the ground
+// Whoever looks from the south sees more than the sun on the slopes of long waves: those that lean away to the north
+// mirror the bright sky over the horizon. The two together light both arms of a wake alike.
+const vec2 SHINE = LIGHT + vec2(0., -.6);
 
 // How much of the sun falls on the water here.
 float sunny() {
@@ -236,13 +239,12 @@ vec4 rings(float r, float age, float point, vec2 out_, float strength) {
 
 // The waves behind a point that goes through still water, as Kelvin worked them out. Within 19.5 degrees of its way
 // two sorts cross each other, some that run after it and some that run away to the side, and they are highest where
-// the wedge ends. \`to\`: tiles back from the point and to its right; \`pace\`: its speed; \`k\`: how close they stand, by
+// the wedge ends. \`to\`: tiles back from the point and out to one side; \`pace\`: its speed; \`k\`: how close they stand, by
 // that; \`fine\`: tiles to a point of the screen; \`torn\`: how far the eddies have shifted the water, in tiles. Gives how
-// far the water leans back and to the right.
+// far the water leans back and out.
 vec2 kelvin(vec2 to, float pace, float k, float fine, float torn) {
   if (to.x <= 0.) return vec2(0.);
-  float right = to.y < 0. ? -1. : 1.;
-  to.y *= right;
+  to.y = max(to.y, 0.);
   float u = to.x / max(to.y, .002);
   float root = sqrt(max(u * u - 8., 0.));
   float beyond = to.y - to.x * ARMS;
@@ -258,7 +260,7 @@ vec2 kelvin(vec2 to, float pace, float k, float fine, float torn) {
   float arm = hill(beyond, beyond > 0. ? .03 + .03 * to.x : .05 + .12 * to.x);
   float within = beyond > 0. ? hill(beyond, .04) : 1.;
   lean *= vec2(arm, within * .3) * smoothstep(0., .25, to.x) / sqrt(sqrt(1. + to.x));
-  return (lean.x * vec2(1., t.x) / q.x + lean.y * vec2(1., t.y) / q.y) * vec2(1., right);
+  return lean.x * vec2(1., t.x) / q.x + lean.y * vec2(1., t.y) / q.y;
 }
 
 // The wake of a boat: waves from her bow, lower ones from her stern, and the water that she has stirred up.
@@ -267,11 +269,16 @@ vec4 wake() {
   float went = vMore.x * pace;
   float fine = length(fwidth(vWorld)) * .16;
   float k = ${f(9.81 / 4.6)} / (pace * pace);
-  vec2 bow = vec2(went - vAt.x, vAt.y);
-  vec2 stern = vec2(bow.x - vSize * .95, vAt.y);
+  float back = went - vAt.x;
+  float out_ = abs(vAt.y);
   vec4 chop = texture(uCloud, vOver * .62);
   float torn = (chop.r - .5) * .2;
-  vec2 lean = kelvin(bow, pace, k, fine, torn) + kelvin(stern, pace, k, fine, torn) * .6;
+  // They begin where her sides push the water away and let it come together again: at the shoulders behind her bow, and
+  // at the quarters before her stern.
+  vec2 lean = kelvin(vec2(back - vSize * .14, out_ - vBroad * .75), pace, k, fine, torn) +
+    kelvin(vec2(back - vSize * .9, out_ - vBroad * .55), pace, k, fine, torn) * .6;
+  if (vAt.y < 0.) lean.y = -lean.y;
+  vec2 stern = vec2(back - vSize * .95, vAt.y);
   // Behind the stern a smooth strip with some foam in it; along its sides, where the water runs past it, it curls.
   float after = max(stern.x, 0.);
   float starts = smoothstep(-.04, .08, stern.x);
@@ -283,15 +290,18 @@ vec4 wake() {
     starts * exp(-after * .7) * 1.1;
   float c = cos(vHow.y);
   float s = sin(vHow.y);
-  vec2 sun = vec2(-dot(LIGHT, vec2(c, s)), dot(LIGHT, vec2(-s, c)));
+  vec2 shine = vec2(-dot(SHINE, vec2(c, s)), dot(SHINE, vec2(-s, c)));
   // Long waves run on through the ripples of the wind, short ones are broken by them.
-  float facing = dot(lean, sun) * mix(mix(.45, 0., smoothstep(24., 44., k)), 1., smoothstep(.22, .5, chop.a));
+  lean *= mix(mix(.45, .15, smoothstep(24., 44., k)), 1., smoothstep(.22, .5, chop.a));
+  // Of a wave that leans neither to the light nor away from it both flanks glitter a little.
+  float facing = dot(lean, shine);
+  float bright = max(facing, 0.) + abs(dot(lean, vec2(-shine.y, shine.x))) * .4;
   // Each piece runs into the next; it grows in behind her bow, and in the end it has faded away.
   float fade = max(0., 1. - abs(vAt.x) / PIECE) * min(1., went / PIECE) * pow(1. - vHow.z, 1.3);
   // It runs out on the bank.
   fade *= smoothstep(0., .12, vAt.y < 0. ? vMore.z + vAt.y : vMore.w - vAt.y) * vHow.w;
-  return over(paint(SKYLIT, (max(facing, 0.) * 1.5 + foam * .7) * fade * mix(.3, 1., sunny())),
-              paint(DEEP, (max(-facing, 0.) * 1.2 + strip * .24) * fade));
+  return over(paint(SKYLIT, (bright * 1.6 + foam * .7) * fade * mix(.3, 1., sunny())),
+              paint(DEEP, (max(-facing, 0.) * 1.3 + strip * .24) * fade));
 }
 
 void main() {
@@ -538,6 +548,17 @@ vec3 toSeen(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
 }
 
+// The light that a thin round shaft gives back over its whole breadth: how much of the sun it catches, and how far it
+// looks up to the sky. "along" is any direction in which its surface turns away. (The means over half a circle.)
+vec2 shaft(vec3 n, vec3 along) {
+  vec3 axis = normalize(cross(n, along) + 1e-5);
+  vec3 sun = SUN - axis * dot(axis, SUN);
+  vec3 front = normalize(EYE - axis * dot(axis, EYE) + 1e-5);
+  float strong = max(length(sun), 1e-4);
+  float c = clamp(dot(sun, front) / strong, -1., 1.);
+  return vec2(strong * .25 * ((3.1416 - acos(c)) * c + sqrt(1. - c * c)), .5 + .39 * front.z);
+}
+
 // Patches with ragged edges, laid over the resting body: both flanks differ, and no two beasts are alike.
 float patched(vec3 p) {
   if (vCoat.x > 5.) return 0.;
@@ -558,6 +579,14 @@ void main() {
   // A cloth, an ear or a sail seen from behind. The normal is asked too: a stray triangle must not turn dark.
   bool behind = (gl_FrontFacing == uOutside) == (vPart.z > .5);
   if (behind && dot(n, EYE) < 0.) n = -n;
+  // A pole or an oar is two or three points thick. One of them would show its lit side and the next its dark one, by
+  // turns, like a twisted cord. Where the surface turns so fast every point gets the light of the whole breadth.
+  vec3 right = dFdx(vNormal);
+  vec3 below = dFdy(vNormal);
+  vec3 along = dot(right, right) > dot(below, below) ? right : below;
+  float thin = smoothstep(.3, .7, length(along));
+  vec2 whole = shaft(n, along);
+  float facing = dot(n, SUN);
   float open = clamp(vMore.x, 0., 1.);
   float high = vMore.y;
   float sunny = vMore.z;
@@ -575,16 +604,15 @@ void main() {
   float wet = vCoat.w > .5 ? smoothstep(.035, .0, high) : 0.;
   base *= 1. - .38 * wet;
 
-  float up = .5 + .5 * n.z;
+  float up = mix(.5 + .5 * n.z, whole.y, thin);
   // In the shade of a wall the earth beside it still lies in the sun and lights the body from all sides.
   vec3 around = mix(GROUND * mix(.6, 1., sunny), SKY * mix(1.4, 1., sunny), up) * open;
-  float facing = dot(n, SUN);
-  vec3 light = SUNLIGHT * max(facing, 0.) * sunny * mix(.45, 1., open);
+  vec3 light = SUNLIGHT * mix(max(facing, 0.), whole.x, thin) * sunny * mix(.45, 1., open);
   // Through linen comes a good part of the sun that falls on its other side.
   light += SUNLIGHT * max(-facing, 0.) * sunny * vMore.w * .3;
   vec3 seen = (base + ${f(SHEEN)}) * (light + around);
   // A little of the sun is thrown back at the eye by hair, oiled skin and wet hide.
-  float gloss = pow(max(dot(n, normalize(SUN + EYE)), 0.), 22.) * sunny * open;
+  float gloss = pow(max(dot(n, normalize(SUN + EYE)), 0.), 22.) * sunny * open * (1. - thin);
   seen += SUNLIGHT * gloss * (.018 + .12 * wet);
 
   float alpha = there;
