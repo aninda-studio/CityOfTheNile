@@ -81,7 +81,8 @@ function namesOf(card: Pick<BeingCard, 'set' | 'kind'>): string[] {
 
 /**
  * The key of the sentence that says what it is doing and why. What is done in this very movement at one sort of
- * building goes first (`life.doing.work.fishery.mend`). What a kind does in it goes before what everybody does in it
+ * building goes first (`life.doing.work.fishery.mend`), and before that what is done at the form that the building has
+ * in this age (`life.doing.work.bakeryVats.stir`). What a kind does in it goes before what everybody does in it
  * (`life.doing.graze.sheep.going`, `life.doing.graze.going`), and that before what the kind does for this reason
  * whatever the movement (`life.doing.graze.sheep`, `life.doing.graze`). A boat does not stand or row as a man does:
  * what is said of a movement is said of her only where she is named.
@@ -90,7 +91,7 @@ export function doingKey(card: Pick<BeingCard, 'set' | 'kind' | 'why' | 'act' | 
   const plain = `life.doing.${card.why}`;
   const names = namesOf(card);
   const tries = [
-    ...(card.at ? [`${plain}.${card.at}.${card.act}`] : []),
+    ...(card.at ?? []).map((place) => `${plain}.${place}.${card.act}`),
     ...names.map((name) => `${plain}.${name}.${card.act}`),
     ...(card.set === 'boats' ? [] : [`${plain}.${card.act}`]),
     ...names.map((name) => `${plain}.${name}`),

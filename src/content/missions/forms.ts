@@ -19,10 +19,14 @@ export const FORMS: Readonly<Record<'m2' | 'm3' | 'm4' | 'm5' | 'm6' | 'm7', For
     townCentre: 'townCentrePosts',
     shrine: 'shrineEarly',
     cemetery: 'cemeteryEarly',
+    granary: 'granaryEarly',
+    bakery: 'bakeryVats',
   },
   m3: {
     townCentre: 'townCentreEarly',
     shrine: 'shrineEarly',
+    granary: 'granaryRooms',
+    bakery: 'bakeryBank',
   },
   m4: {
     townCentre: 'townCentreEarly',

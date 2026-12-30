@@ -7,8 +7,7 @@ import { describe, expect, it } from 'vitest';
 import pictures from '../../../src/art/pictures.json';
 import { CONTENT } from '../../../src/content';
 import { TEXT as LIFE } from '../../../src/content/text/life.en';
-import type { BuildingId } from '../../../src/core/types';
-import { type Hand, handAt, handOutside, suppliesFor } from '../../../src/life/handwork';
+import { type Hand, handAt, handOutside, namesOfWork, suppliesFor } from '../../../src/life/handwork';
 import { Ids } from '../../../src/life/ids';
 import { type PictureList, pictureName } from '../../../src/render/pictures';
 import { doingKey } from '../../../src/ui/game/being-words';
@@ -18,9 +17,8 @@ const BEASTS = new Set(['ox', 'cow', 'calf', 'donkey', 'goat', 'sheep', 'goose',
 const ids = new Ids();
 
 interface Asked {
-  readonly type: BuildingId;
-  /** On a building site what is done is no trade yet. */
-  readonly site: boolean;
+  /** Under which names its words may stand: those of its drawing, its type or its building site. */
+  readonly at: readonly string[];
   readonly hand: Hand;
   /** The picture that asks for it, and in which mission. */
   readonly from: string;
@@ -38,7 +36,8 @@ function asked(): Asked[] {
     for (const type of ['townCentre', ...mission.allowed.buildings] as const) {
       const name = pictureName(LIST, type, mission);
       const from = `${name} in ${mission.id}`;
-      const add = (hand: Hand, site: boolean): number => all.push({ type, site, hand, from });
+      const add = (hand: Hand, site: boolean): number =>
+        all.push({ at: namesOfWork(type, name, site), hand, from });
       for (const look of Object.values(LIST[name]?.looks ?? {})) {
         const finished = CONTENT.buildings[type].jobs > 0 || LIST[name].steps ? (look.folk ?? []) : [];
         for (const [places, site] of [
@@ -83,10 +82,9 @@ describe('work at the places of the pictures', () => {
   it('has a sentence of its own for every movement and every load, and no sentence that nobody could read', () => {
     const read = new Set(['life.doing.work', 'life.doing.work.going']);
     const without = new Set<string>();
-    for (const { type, site, hand, from } of ASKED) {
-      const at = site ? {} : { at: type };
+    for (const { at, hand, from } of ASKED) {
       const says = (why: 'work' | 'carry', act: string): void => {
-        const key = doingKey({ set: 'people', kind: 'worker', why, act, ...at });
+        const key = doingKey({ set: 'people', kind: 'worker', why, act, at });
         read.add(key);
         if (key === `life.doing.${why}`) without.add(`${why}: ${act} (${from})`);
       };

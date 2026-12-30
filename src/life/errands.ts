@@ -11,6 +11,7 @@ import type { Being } from './being';
 import { Company, type CompanyKind } from './company';
 import { fieldsOf } from './fieldwork';
 import { FIELDS, handsOf, rankOf } from './hands';
+import { namesOfWork } from './handwork';
 import { BEFORE_THE_BRINK, type Spot } from './places';
 import { scatter } from './scatter';
 import { go, goInto, type Row, type Step, stay, stayTill } from './steps';
@@ -374,9 +375,9 @@ class Household extends Company {
     if (at) lines.push(line('work', placeOf(at)));
     // Of whoever carries something it is said what that is: `sack` of the load `sack-shoulder`.
     const load = me.why === 'carry' ? me.load?.name.split('-')[0] : undefined;
-    // As long as it is only a building site, what is done there is no trade yet.
-    const there = at && (at.built >= 1 || at.stage !== undefined);
-    return { lines, ...(there ? { at: at.type } : {}), ...(load ? { act: load } : {}) };
+    const drawing = at && this.town.places.drawingOf(at);
+    const names = at && drawing && namesOfWork(at.type, drawing, at.built < 1 && at.stage === undefined);
+    return { lines, ...(names ? { at: names } : {}), ...(load ? { act: load } : {}) };
   }
 }
 

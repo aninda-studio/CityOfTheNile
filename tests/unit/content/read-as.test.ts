@@ -245,6 +245,21 @@ describe('readAs and drawAs: the missions', () => {
     ]);
     // Benches of brick before Giza, blocks of pale stone beside its pyramids.
     expect(through('mastaba', ['m3', 'm5'])).toEqual(['mastaba', 'mastabaStone']);
+    // Pits and low bins of mud, a yard with small bins of brick, then the round granaries of the pyramid age.
+    expect(through('granary', ['m1', 'm2', 'm3', 'm4', 'm8'])).toEqual([
+      'storePit',
+      'granaryEarly',
+      'granaryRooms',
+      'granary',
+      'granary',
+    ]);
+    // Before the pyramid age: great clay vats in the open over a slow fire, as dug up at Hierakonpolis and Abydos.
+    expect(through('bakery', ['m2', 'm3', 'm4', 'm8'])).toEqual([
+      'bakeryVats',
+      'bakeryBank',
+      'bakery',
+      'bakery',
+    ]);
     // Every age is open at once in a valley for free building, and mission 8 is the age of the usual pictures.
     for (const mission of CONTENT.missions) {
       if (/^(free|dev|m8)/.test(mission.id)) expect(mission.drawAs, mission.id).toBeUndefined();
@@ -436,8 +451,9 @@ function goodsOfM1(): GoodId[] {
 const NOBODY_THERE =
   /^life\.(doing\.(carry\.(bricks|mortar)|work\.(lay|mould)|cross|dock|ferry|upriver|downriver|moor|fish)|line\.crew)\b/;
 
-/** The building at which alone a sentence is said: `life.doing.work.<building>.<act>`. */
-const saidAt = (key: string): string | undefined => /^life\.doing\.\w+\.(\w+)\.\w+$/.exec(key)?.[1];
+/** The building, or the drawing of one, at which alone a sentence is said: `life.doing.work.<building>.<act>`. */
+const saidAt = (key: string): string | undefined =>
+  /^life\.doing\.\w+\.(\w+)\.\w+$/.exec(key)?.[1].replace(/Site$/, '');
 
 /** Every text of mission 1 that these tests can reach, as [where it is from, the words shown]. */
 function textsOfM1(): [string, string][] {
@@ -474,10 +490,11 @@ function textsOfM1(): [string, string][] {
   // The card of a living being: what it is doing, what is particular about it, whose it is and where. The notes on
   // the kinds tell of all ages: they give the year.
   const places = buildings.map((id) => `life.place.${id}`);
+  const shown: string[] = buildings.flatMap((id) => [id, M1.drawAs?.[id] ?? id]);
   for (const key of Object.keys(TEXT_EN)) {
     if (NOBODY_THERE.test(key)) continue;
     const at = saidAt(key);
-    if (at && at in CONTENT.buildings && !buildings.includes(at as BuildingId)) continue;
+    if (at && (at in CONTENT.buildings || at in PICTURES) && !shown.includes(at)) continue;
     if (/^life\.(doing|temper|age|house)\./.test(key)) say(key);
     if (/^life\.line\./.test(key)) for (const place of places) say(key, { place });
   }

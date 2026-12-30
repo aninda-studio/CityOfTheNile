@@ -108,13 +108,16 @@ describe('the words for the living: coverage', () => {
   it('has no sentence for a reason, a kind or a movement that there is not', () => {
     const whys = new Set<string>(WHYS);
     const names = new Set([...KINDS, ...Object.keys(GROUPS), ...SETS]);
+    // The forms that a building has in one age or another, and what goes on at the building site of each.
+    const places = new Set([...Object.keys(CONTENT.buildings), ...Object.keys(pictures)]);
+    for (const drawing of Object.keys(pictures)) places.add(`${drawing}Site`);
     const strays = keysOf('life.doing.').filter((key) => {
       const [why, first, second, ...rest] = key.slice(11).split('.');
       if (!whys.has(why) || rest.length > 0) return true;
       if (first === undefined) return false;
       if (why === 'carry' && second === undefined && LOADS.has(first)) return false;
       // At work it also counts where that is; which of these can be read is asked in life/handwork.test.ts.
-      if (why === 'work' && second !== undefined && first in CONTENT.buildings) return !ACTS.has(second);
+      if (why === 'work' && second !== undefined && places.has(first)) return !ACTS.has(second);
       return second === undefined
         ? !names.has(first) && !ACTS.has(first)
         : !names.has(first) || !ACTS.has(second);

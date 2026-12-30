@@ -104,6 +104,8 @@ const HANDS: Readonly<Record<string, Hand>> = {
   watch: does('stand'),
   'watch staff': STAFF,
   write: does('write', 'pen'),
+  // Feeding a fire through a hole at the foot of the works.
+  stoke: does('bake', 'poker'),
   // Standing before a heap, with the board on the left palm.
   'write board': does('write-up', 'board'),
   yoke: takes('pots', 'yoke'),
@@ -175,6 +177,16 @@ const IN_THE_OPEN: Readonly<Partial<Record<BuildingId, Hand>>> = {
 };
 
 export const handOutside = (type: BuildingId): Hand | null => IN_THE_OPEN[type] ?? null;
+
+/**
+ * Under which names the words for work at a building may stand (src/ui/game/being-words.ts), the narrowest first: the
+ * drawing that it has in this age, then its type. As long as it is only a building site, what is done there is no
+ * trade yet: `bakeryVatsSite`.
+ */
+export function namesOfWork(type: BuildingId, drawing: string, isSite: boolean): string[] {
+  if (isSite) return [`${drawing}Site`];
+  return drawing === type ? [type] : [drawing, type];
+}
 
 /** What is brought to a building site: reeds and mud in the first villages, then bricks and mortar, or rubble and water. */
 const REEDS_AND_MUD: readonly Hand[] = [REEDS, RUBBLE, takes('wood', 'head'), RUBBLE];

@@ -306,12 +306,17 @@ export class Places {
     return { x, y, face: scatter(b.id, k, 5) < 0.5 ? EAST + 0.3 : WEST - 0.3 };
   }
 
+  /** The name of the drawing that stands for a building in this mission: many had another form in an early age. */
+  drawingOf(b: Building): string {
+    return pictureName(PICTURES, b.type, this.mission);
+  }
+
   private about(b: Building): Known {
     const key = `${b.level ?? 0}/${b.built < 1 ? Math.floor(b.built * 4) : 4}/${b.stage ?? 0}`;
     const known = this.known.get(b.id);
     if (known?.key === key) return known;
     const map = this.map as MapState;
-    const files = lookOf(PICTURES, pictureName(PICTURES, b.type, this.mission), b, map);
+    const files = lookOf(PICTURES, this.drawingOf(b), b, map);
     const floor = files && b.built >= 1 ? floorOf(files.name, files.drawing.w, files.drawing.h) : null;
     const yard = floor && { floor, x: b.x, y: b.y };
     const fresh: Known = {
