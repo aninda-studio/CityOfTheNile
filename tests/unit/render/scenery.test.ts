@@ -32,7 +32,9 @@ import {
 import { openTown } from '../life/towns';
 
 const KINDS = [...TREES.map((t) => t.name), 'tree-palmgroup', 'tree-persea', 'tree-hillock'];
-const PLANTS = ['papyrus', 'reed', 'lotus', 'grass', 'scrub', 'stones'].map((p) => `plant-${p}`);
+const PLANTS = ['papyrus', 'reed', 'lotus', 'lotusLeaves', 'grass', 'scrub', 'stones'].map(
+  (p) => `plant-${p}`,
+);
 
 /** As if every kind had been photographed with three looks. */
 function drawing(name: string, w = 1): Drawing {
@@ -227,6 +229,10 @@ describe('standing plants', () => {
       expect(x).toBeGreaterThan(27);
       expect(x).toBeLessThan(33);
       expect([Terrain.Marsh, Terrain.Soil, Terrain.Sand]).toContain(terrainOf(g));
+      // Lilies alone have a second look for the time without flowers: the same patch, leaf for leaf.
+      expect(g.bare?.name).toBe(
+        g.name === 'plant-lotus' ? g.files.name.replace('lotus', 'lotusLeaves') : undefined,
+      );
     });
   });
 

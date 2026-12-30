@@ -7,11 +7,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { newGame } from '../../../src/core';
+import { K } from '../../../src/core/constants';
 import type { Building, BuildingId, MapState } from '../../../src/core/types';
 import { WaterEdge } from '../../../src/render/land/edge';
 import { LAND_FRAGMENT } from '../../../src/render/land/land-glsl';
 import { bedAt, laneAt, staysWet, waterLeft } from '../../../src/render/land/swamp';
 import {
+  blooms,
   cutOf,
   isLasting,
   LOTUS,
@@ -258,5 +260,27 @@ describe('the colour of the reeds', () => {
     for (let doy = 100; doy < 300; doy++) if (steps(doy).size > 1) mixed++;
     expect(mixed).toBeGreaterThan(10);
     expect(mixed).toBeLessThan(60);
+  });
+});
+
+describe('the flowers of the lilies', () => {
+  const OWN = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 0.999];
+  /** How many of the patches are in flower. */
+  const many = (doy: number): number => OWN.filter((own) => blooms(doy, own)).length;
+
+  it('open in August and are over in November, one patch some days before another', () => {
+    // Midsummer to the beginning of August, and from the middle of November on through winter and spring: leaves alone.
+    for (let doy = 0; doy < K.daysPerYear; doy++)
+      if (doy < 40 || doy > 141) expect(many(doy), `day ${doy}`).toBe(0);
+    // Some on the 15th of August, all of them from September to the middle of October.
+    expect(many(51)).toBeGreaterThan(0);
+    expect(many(51)).toBeLessThan(OWN.length);
+    for (let doy = 68; doy < 112; doy++) expect(many(doy), `day ${doy}`).toBe(OWN.length);
+    // Each opens once a year and shuts once.
+    for (const own of OWN) {
+      let turns = 0;
+      for (let doy = 1; doy < K.daysPerYear; doy++) if (blooms(doy, own) !== blooms(doy - 1, own)) turns++;
+      expect(turns).toBe(2);
+    }
   });
 });

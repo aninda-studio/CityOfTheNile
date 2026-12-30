@@ -339,6 +339,25 @@ describe('a clump of reeds', () => {
     expect(t.asked.filter((address) => address.includes('-front'))).toEqual([]);
   });
 
+  it('has flowers as a lily only from August to November, and for the rest of the year its leaves alone', () => {
+    const t = arrived();
+    t.arrive('plant-lotusLeaves', 'plant-lotusLeaves-low');
+    const bare = lookFiles({ 'plant-lotusLeaves': DRAWING }, 'plant-lotusLeaves', '') as LookFiles;
+    const lily = (day: number, more: Partial<Scenery> = { bare }) =>
+      show(t, thing('plant-lotus', { stays: 255, ...more }), frame({ map: arm, day }));
+    for (const day of [0, 40, 150, 205, 300, 364]) {
+      expect(labelOf(lily(day).sprite), `day ${day}`).toBe('plant-lotusLeaves');
+      expect(labelOf(lily(day).shade), `day ${day}`).toBe('plant-lotusLeaves-low#shade-idle');
+    }
+    for (const day of [70, 100]) expect(labelOf(lily(day).sprite), `day ${day}`).toBe('plant-lotus');
+    // The leaves lie where they lay, and what has no second drawing is the same all year.
+    expect(lily(150).sprite?.position).toMatchObject({
+      x: lily(100).sprite?.position.x,
+      y: lily(100).sprite?.position.y,
+    });
+    expect(labelOf(lily(150, {}).sprite)).toBe('plant-lotus');
+  });
+
   it('turns to straw where the water has gone, half so in winter where it stays, and green with the flood', () => {
     const t = arrived();
     const straw = (much: number, deep = 0) => `wet plant-reed.webp?v=1 straw ${much} in ${deep}`;

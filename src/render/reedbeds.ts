@@ -3,7 +3,8 @@
 // The plants of the swamps. Papyrus and reeds stand in closed beds some tiles long, a wall of stems with a dark foot;
 // between the beds lie lanes of open water with lilies, or low sedge for a stretch. Reeds stand along the edges and in
 // the arms of the river that fall dry in winter, papyrus and lilies only where the water stays all year. In winter the
-// reeds are half straw, and where the water has gone they are yellow until the next flood.
+// reeds are half straw, and where the water has gone they are yellow until the next flood. Lilies flower from the middle
+// of August until the autumn ends; for the rest of the year there are only their leaves.
 //
 // Where reed cutters work, the beds round their place are cut down: all of it close by, then bite after bite.
 //
@@ -20,6 +21,8 @@ import { bedAt, laneAt, staysWet, waterLeft } from './land/swamp';
 export const PAPYRUS = 'plant-papyrus';
 export const REED = 'plant-reed';
 export const LOTUS = 'plant-lotus';
+/** The same patches of lilies without their flowers. */
+export const LOTUS_LEAVES = 'plant-lotusLeaves';
 
 /** A clump of papyrus or reeds, or a patch of lilies. */
 export interface Reed {
@@ -199,6 +202,14 @@ const GREENS = [245, 285] as const;
 const WINTER = 0.5;
 /** Days in which new shoots stand up between the dead stems, after the flood has come. */
 const SHOOTS = [40, 85] as const;
+
+/** Days on which the first and the last of the lilies open their flowers, and on which they are over: August to November. */
+const OPENS = [44, 64] as const;
+const SHUTS = [112, 140] as const;
+
+/** Whether a patch of lilies has flowers on a day of the year. */
+export const blooms = (doy: number, own: number): boolean =>
+  doy >= OPENS[0] + own * (OPENS[1] - OPENS[0]) && doy < SHUTS[0] + own * (SHUTS[1] - SHUTS[0]);
 
 /** How much of the reeds is straw on a day of the year, 0 to 1. */
 export function strawAt(stays: number, doy: number): number {

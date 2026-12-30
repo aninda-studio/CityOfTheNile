@@ -11,7 +11,7 @@ import { CUBIT } from '../land/form';
 import { sillsBeside } from '../land/tide';
 import type { StandingDepth } from '../live';
 import type { Box, LookFiles, PictureStore } from '../pictures';
-import { LOTUS, PAPYRUS, REED, strawSteps } from '../reedbeds';
+import { blooms, LOTUS, PAPYRUS, REED, strawSteps } from '../reedbeds';
 import { FOOT_X, FOOT_Y, isWild, type Scenery } from '../scenery';
 import { TILE } from '../types';
 import { LIFT, SHADOW_UP } from './light';
@@ -121,7 +121,7 @@ export class GrowthLayer {
   put(g: Scenery): boolean {
     const { f, p } = this;
     if (!f || this.hides(g, f)) return true;
-    const { files } = g;
+    const files = g.bare && !blooms(this.doy, g.own) ? g.bare : g.files;
     const box = files.look.b.idle;
     if (!box) return true;
     const px = f.view.tilePx;

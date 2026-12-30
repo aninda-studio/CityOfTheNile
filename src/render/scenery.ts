@@ -33,7 +33,7 @@ import {
   type PictureList,
   pictureName,
 } from './pictures';
-import { type Reed, reedbedsOf, theCut } from './reedbeds';
+import { LOTUS, LOTUS_LEAVES, type Reed, reedbedsOf, theCut } from './reedbeds';
 
 /** Where the foot of a tree or plant stands in its photograph: in the middle of the tile, a little above its south edge. */
 export const FOOT_X = TRUNK.x;
@@ -45,6 +45,8 @@ export interface Scenery {
   /** Its drawing in the list of pictures. */
   name: string;
   files: LookFiles;
+  /** What it looks like in the time of the year when it has no flowers, if that differs. */
+  bare?: LookFiles;
   /** Footprint in tiles. */
   x: number;
   y: number;
@@ -380,6 +382,7 @@ function growReeds(
     if (!free(r.x - ROOM, r.y + ROOM) || !free(r.x + ROOM, r.y + ROOM)) continue;
     const files = lookNumbered(list, r.name, r.look);
     if (!files) continue;
+    const bare = r.name === LOTUS ? lookNumbered(list, LOTUS_LEAVES, r.look) : null;
     const [x, y] = [Math.floor(r.x), Math.floor(r.y)];
     out.push({
       kind: 'plant',
@@ -395,6 +398,7 @@ function growReeds(
       rise: riseOf(files),
       own: r.own,
       stays: r.stays,
+      ...(bare ? { bare } : {}),
     });
   }
 }

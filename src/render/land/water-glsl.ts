@@ -139,7 +139,7 @@ void main() {
     // Silty water throws light back like a wall: its waves have a sunny and a shaded side.
     body *= 1. - dot(wave, SUN.xy) * mix(.22, .34, silt);
     // Through the brown water of the flood a hand is lost before the wrist is wet.
-    float thick = mix(.62, mix(4.6, 9.5, smoothstep(1., 4., -shore)), silt) + uAlgae * .9;
+    float thick = mix(.62, mix(4.6, 15., smoothstep(1., 4., -shore)), silt) + uAlgae * .9;
     vec3 through = exp(-depth * thick * mix(vec3(1.5, 1., 1.05), vec3(.85, 1.05, 1.35), silt));
     col = mix(body, col * vec3(.62, .60, .58), through);
 

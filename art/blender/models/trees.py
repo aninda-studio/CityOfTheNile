@@ -27,6 +27,10 @@ custom('tree-halfadry', base='#d6c59b', shade='#b8a47a', light='#e8dcba', bump=0
 custom('tree-dustleaf', base='#a3a687', shade='#83866a', light='#bfc1a4', bump=0.05, grain=40, through=0.15)
 custom('tree-dustleafdry', base='#b5a988', shade='#94896b', light='#cdc3a5', bump=0.05, grain=40, through=0.15)
 custom('tree-reedleaf', base='#86905e', shade='#687246', light='#a4ac7c', bump=0.1, grain=40, through=0.25)
+custom('tree-reedblade', base='#8c9869', shade='#6c784e', light='#b0ba8d', bump=0.1, grain=40, through=0.22)   # grey-green, never emerald
+custom('tree-reedold', base='#84784f', shade='#5f5638', light='#a79a6e', bump=0.2, grain=40)                      # last year's stems and leaves, low down
+custom('tree-reedfoot', base='#3a3828', shade='#29281c', light='#504c37', bump=0.5, grain=26)                     # what lies between the stems: shade, litter, black water
+custom('tree-reedplume', base='#b8a28b', shade='#96806b', light='#d6c6b0', bump=0.1, grain=40, through=0.4)
 custom('tree-papyrus', base='#717f57', shade='#566441', light='#8f9c74', bump=0.1, grain=30, through=0.12)
 custom('tree-papyrusmop', base='#9ca97a', shade='#7e8c5e', light='#b9c498', bump=0.05, grain=40, through=0.25)   # dusty green, as the sheet has it
 custom('tree-mace', base='#6a4327', shade='#4f2f1a', light='#865a38', bump=0.4)
@@ -451,39 +455,73 @@ def plant_papyrus():
         stems(top[half:], top[half:] + lean * 0.22, 0.004, 'thatch')
 
 
-def _reeds(spots, m='tree-reedleaf', lean=(0.03, 0.06), leaf=(0.06, 0.115), wide=0.0085, plume=0.55, seed=0):
-    """Pieces of a reed bed (x, y, rx, ry, number, height): a wall of straight stems with a ragged top. It has no straight front
-    and no square corners: towards its ends it bends, thins out and grows lower, with this year's shoots before the old stems.
-    The north wind has combed the leaves one way, and the plumes hang over to the same side."""
+def _foot(x, y, rx, ry, bend, seed):
+    """The dark ground of a stand: no light comes down between the stems, and what falls stays lying. It runs out softly."""
+    c = _chance(f'reedfoot{seed}{x:.2f}')
+    u, v = np.meshgrid(np.linspace(-1.35, 1.35, 60), np.linspace(-1.6, 1.6, 34))
+    rough = sum(c.uniform(0.5, 1) * np.sin(u * k * c.uniform(0.8, 1.2) + v * k * c.uniform(-0.6, 0.6) + c.uniform(0, 6)) for k in (3, 5, 9, 14)) * 0.05
+    share = np.clip((1.02 - (np.abs(u) ** 2.4 + np.abs(v) ** 2.6) ** 0.42 + rough) / 0.42, 0, 1)
+    gx, gy = x + rx * u, y + ry * v + bend(u)
+    n = u.shape[1]
+    q = (np.arange(u.shape[0] - 1)[:, None] * n + np.arange(n - 1)[None]).ravel()
+    faces = np.stack([q, q + n, q + n + 1, q + 1], axis=1)
+    faces = faces[share.ravel()[faces].max(axis=1) > 0.02]
+    if stage.now.flip is not None:
+        faces = faces[:, ::-1]
+    o = cloud(np.stack([gx, gy, np.full_like(gx, 0.001)], axis=-1).reshape(-1, 3), faces, faded(M('tree-reedfoot'), gently=True), smooth=True, name='reedfoot')
+    if o is not None:
+        o.data.attributes.new('share', 'FLOAT', 'POINT').data.foreach_set('value', share.ravel().astype(np.float32))
+        o.visible_shadow = False
+
+
+def _reeds(spots, lean=(0.05, 0.05), leaf=(0.055, 0.105), wide=0.0090, plume=0.62, seed=0):
+    """Pieces of a reed bed (x, y, rx, ry, number, height): a closed wall of straight stems on a dark foot. It has no
+    straight front and no square corners: towards its ends it bends, thins out and grows lower. Low down stand last year's
+    stems and dead leaves, higher up the leaves rise off the stems; the wind has turned them all to one side, and to the
+    same side the plumes hang over."""
     c = _chance(f'reeds{seed}')
     for i, (x, y, rx, ry, n, h) in enumerate(spots):
+        turn = 1.9 * seed + 2.3 * i
+
+        def bend(u, ry=ry, turn=turn):
+            return ry * (0.42 * np.sin(u * 2.4 + turn) + 0.20 * np.sin(u * 6.1 + 2 * turn))
+
+        _foot(x, y, rx, ry, bend, f'{seed}{i}')
         u, v = c.uniform(-1.12, 1.12, n * 4), c.uniform(-1, 1, n * 4)
         k = np.flatnonzero(np.abs(u) ** 2.6 + np.abs(v) ** 3 < c.uniform(0.30, 1.22, n * 4))[:n]     # a strip with frayed ends, not a round tuft
         u, v, n = u[k], v[k], len(k)
-        turn = 1.9 * seed + 2.3 * i
-        bend = ry * (0.42 * np.sin(u * 2.4 + turn) + 0.20 * np.sin(u * 6.1 + 2 * turn))
-        foot = np.stack([x + rx * u, y + ry * v + bend, 0 * u], axis=1)
+        foot = np.stack([x + rx * u, y + ry * v + bend(u), 0 * u], axis=1)
         wave = 0.07 * np.sin(u * 4.3 + turn) + 0.04 * np.sin(u * 11.3 + 2 * turn)
         ends = np.clip((np.abs(u) - 0.42) / 0.6, 0, 1.2) ** 1.3
         tall = h * (c.uniform(0.84, 1.05, n) + wave) * (1 - ends * c.uniform(0.30, 0.62, n))
-        top = foot + np.stack([(c.normal(lean[0], 0.022, n) + 0.13 * u * ends) * tall, c.normal(lean[1], 0.022, n) * tall, tall], axis=1)
-        stems(foot, top, 0.0038, m)
-        per = 9
-        t = np.tile(np.linspace(0.24, 0.97, per), n)[:, None] + c.normal(0, 0.03, (n * per, 1))
-        base = np.repeat(foot, per, axis=0)
-        p = base + (np.repeat(top, per, axis=0) - base) * t
-        a = c.normal(1.32, 0.62, n * per)                       # towards the south, some way to the east
-        d = _unit(np.stack([np.cos(a), np.sin(a), c.uniform(0.05, 1.15, n * per)], axis=1))
+        top = foot + np.stack([(c.normal(lean[0], 0.016, n) + 0.10 * u * ends) * tall, c.normal(lean[1], 0.016, n) * tall, tall], axis=1)
+        stems(foot, foot + (top - foot) * 0.45, 0.0042, 'tree-reedold', taper=0.9)
+        stems(foot + (top - foot) * 0.40, top, 0.0040, 'tree-reedblade', taper=0.6)
+        # The foot: dead leaves and broken stems that nobody has cleared, closed as thatch.
+        per = 5
+        base = np.repeat(foot, per, axis=0) + c.normal(0, 1, (n * per, 3)) * (0.016, 0.012, 0)
+        long = c.uniform(0.07, 0.24, n * per)[:, None] * np.repeat(tall / h, per)[:, None]
+        d = _unit(np.stack([c.normal(0.10, 0.22, n * per), c.normal(0.06, 0.16, n * per), np.ones(n * per)], axis=1))
+        a = c.uniform(0, math.pi, n * per)
+        blades(base, base + d * long, np.stack([np.cos(a), np.sin(a), 0 * a], axis=1), 0.0100, 'tree-reedold')
+        # The leaves: they leave the stem steeply and rise.
+        per = 10
+        t = np.tile(np.linspace(0.34, 0.99, per), n)[:, None] + c.normal(0, 0.03, (n * per, 1))
+        p = np.repeat(foot, per, axis=0) + np.repeat(top - foot, per, axis=0) * t
+        a = c.normal(0.55, 0.55, n * per)                       # to the east and a little south
+        d = _unit(np.stack([np.cos(a), np.sin(a), c.uniform(0.75, 2.1, n * per)], axis=1))
         long = c.uniform(*leaf, n * per)[:, None]
-        blades(p, p + d * long, _unit(np.cross(d, (0.0, 0.1, 1.0))), wide, m)
+        blades(p, p + d * long, _unit(np.cross(d, (0.0, 0.1, 1.0))), wide, 'tree-reedblade')
         k = c.random(n) < plume
-        for _ in range(4):
-            blades(top[k] - (0, 0, 0.012), top[k] + c.normal(0, 0.009, top[k].shape) + (0.014, 0.034, 0.052), _unit(c.normal(0, 1, top[k].shape)), 0.012, 'plume')
+        for _ in range(7):
+            tip = top[k] + c.normal(0, 0.010, top[k].shape) + (0.030, 0.012, 0.050)
+            blades(top[k] - (0, 0, 0.010), tip, _unit(c.normal(0, 1, top[k].shape)), 0.013, 'tree-reedplume')
 
 
 def _mace(x, y, rx, ry, n, h, seed=0):
     """Reed mace: narrow upright leaves from the ground, brown heads like sausages on straight stalks."""
     c = _chance(f'mace{seed}')
+    _foot(x, y, rx * 0.95, ry * 0.95, lambda u: 0 * u, f'mace{seed}')
     k = n * 7
     a, q = c.uniform(0, math.tau, k), np.sqrt(c.random(k))
     foot = np.stack([x + rx * q * np.cos(a), y + ry * q * np.sin(a), 0 * a], axis=1)
@@ -518,7 +556,17 @@ def plant_reed():
 @grown
 def plant_lotus():
     """Pads flat on the water, a broken skin; few flowers. White lotus in the first look, blue in the second, both in the third."""
-    v = variant()
+    _lilies(variant())
+
+
+@model('plant-lotusLeaves', 1, 1, variants=3, margin=(0.3, 0.4, 0.4, 0.3), **TREE)
+@grown
+def plant_lotus_leaves():
+    """The same patches, leaf for leaf, from the end of autumn until the next summer, when lilies have no flowers."""
+    _lilies(variant(), flowers=False)
+
+
+def _lilies(v, flowers=True):
     c = _chance('lotus')
     plants_ = (((0.30, 0.52), (0.52, 0.70), (0.66, 0.44), (0.24, 0.82)), ((0.62, 0.60), (0.80, 0.78), (0.42, 0.78)), ((0.36, 0.42), (0.62, 0.80), (0.20, 0.62), (0.76, 0.52), (0.44, 0.66)))[v]
     pads = []
@@ -537,6 +585,8 @@ def plant_lotus():
             a = c.uniform(0, math.tau)
             blue = v == 1 or (v == 2 and i % 2)
             fx, fy, fz = x + 0.10 * math.cos(a), y + 0.10 * math.sin(a), c.uniform(0.02, 0.045) if blue else 0.012
+            if not flowers:
+                continue
             stems([(fx, fy, 0)], [(fx, fy, fz)], 0.003, 'tree-pad')
             for ring, (n, rise, long) in enumerate(((8, 0.45, 0.036), (7, 1.0, 0.030))):
                 t = np.arange(n) * math.tau / n + ring * 0.4
