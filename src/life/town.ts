@@ -55,6 +55,7 @@ import {
   givesWay,
   goesTowards,
   hiddenBy,
+  isOnDeck,
   LYING,
   onTheSpot,
   SHARP,
@@ -921,6 +922,7 @@ export class Town implements Ground {
 
   /** How deep it is in the water at this moment, and whether the water bears it, without easing into it. */
   private inTheWater(me: Being): void {
+    if (isOnDeck(me)) return;
     const depth = me.air ? 0 : waterRound(me, this.land);
     me.sunk = me.air ? 0 : sinking(me, depth);
     me.afloat = floats(me, depth);

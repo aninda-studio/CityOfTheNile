@@ -28,6 +28,8 @@ export interface Vessel {
   bound: Bound;
   /** She is on her way over to the other bank: nobody goes round her, all wait. */
   crosses: boolean;
+  /** But those go on who will be past before she has come over to their side: for them she did not wait either. */
+  readonly lets: Vessel[];
   /** She makes ready beside the bank to go on up the river: whoever comes up behind her waits, the others go round her. */
   readies: boolean;
   /** She is beyond the edge of the map, and in nobody's way. */
@@ -90,6 +92,8 @@ const WAVERS = 0.25;
  */
 const ROUND = 0.36;
 const BACK = 0.3;
+/** In a bend a hull still points where the river ran so many tiles before. */
+const LATE = 0.6;
 /** Shares of a hull's length at which it is measured, and how much of its breadth it has there. */
 const ALONG = [-0.5, -0.25, 0, 0.25, 0.5];
 const BROAD = [0.1, 0.85, 1, 0.85, 0.1];
@@ -154,8 +158,8 @@ const SLACKENS = 0.85;
 const DOUBTS = 1;
 /** Tiles between a boat that crosses and one that comes along; and the least pace at which that one is reckoned. */
 const CLEAR = 0.4;
-/** After so much of the time that it takes to go over the river she has left the side from which she set out. */
-const LEAVES_IT = 0.65;
+/** After so much of the time that it takes to go over the river her bow is on the other side, and her stern has left the first. */
+const [ENTERS, LEAVES_IT] = [0.25, 0.65];
 /** Whoever lies at the bank is not pushed out into the river while somebody comes past who is nearer than that, in tiles. */
 const PASSES = 5;
 const MOVED = 0.02;
@@ -210,6 +214,7 @@ export class Traffic {
       helm,
       bound: 0,
       crosses: false,
+      lets: [],
       readies: false,
       away: false,
       strokes: false,
@@ -428,6 +433,14 @@ export class Traffic {
     out.yardLo = Number.NEGATIVE_INFINITY;
     out.yardHi = Number.POSITIVE_INFINITY;
     if (v.aloft > half) this.clearOfTrees(v, y, out);
+    // She is straight and the river is not: at other rows than her middle her hull is nearer to one of the banks.
+    const { middle } = REACH;
+    const { down } = fair.at(y - v.bound * LATE, level, REACH);
+    const slope = Math.cos(down) / Math.sin(down);
+    const swings = (row: number): number => {
+      const along = Math.max(-length / 2, Math.min(length / 2, row - y));
+      return fair.beside(middle + slope * along, y + along, level);
+    };
     for (const o of vessels) {
       if (o === v || o.bound !== 0 || bars(o, v) || o.away || !this.knows(o)) continue;
       const { boat } = o;
@@ -442,14 +455,15 @@ export class Traffic {
         const passed = v.bound * (y - py) > 0;
         const taper = (passed ? BACK : round) * far;
         const broad = (BROAD[k] * boat.breadth) / 2;
+        const swing = swings(py);
         const clear = broad + half + APART - taper;
-        if (atWest) out.lo = Math.max(out.lo, aside + clear);
-        else out.hi = Math.min(out.hi, aside - clear);
+        if (atWest) out.lo = Math.max(out.lo, aside + clear - swing);
+        else out.hi = Math.min(out.hi, aside - clear - swing);
         if (!isShip) continue;
         // Her yards beside the other's hull, and beside its yards where its mast stands.
         const yards = (k === 2 || k === 3 ? Math.max(broad, o.aloft) : broad) + v.aloft + SPARE - taper;
-        if (atWest) out.yardLo = Math.max(out.yardLo, aside + yards);
-        else out.yardHi = Math.min(out.yardHi, aside - yards);
+        if (atWest) out.yardLo = Math.max(out.yardLo, aside + yards - swing);
+        else out.yardHi = Math.min(out.yardHi, aside - yards - swing);
       }
     }
     return out;
@@ -641,7 +655,8 @@ export class Traffic {
    * `up`: so many seconds count for those who go up the river, if she is longer in their way than in that of the others.
    */
   isClear(v: Vessel, from: number, to: number, most: number, side: Bound = 0, up = most): boolean {
-    return this.vessels.every((o) => {
+    v.lets.length = 0;
+    const isFree = this.vessels.every((o) => {
       if (o === v || o.away || !this.knows(o)) return true;
       const { y, speed, length } = o.boat;
       const { bound } = o;
@@ -655,15 +670,20 @@ export class Traffic {
       const goes = ((bound > 0 ? to - y : y - from) + room) / pace;
       // Up the river they keep to the west.
       const near = side === -bound;
-      const enters = side === 0 || near ? 0 : seconds * (1 - LEAVES_IT);
+      const enters = side === 0 || near ? 0 : seconds * ENTERS;
       const leaves = side !== 0 && near ? seconds * LEAVES_IT : seconds;
-      return comes > leaves || goes < enters;
+      if (comes > leaves) return true;
+      if (goes < enters) v.lets.push(o);
+      return goes < enters;
     });
+    if (!isFree) v.lets.length = 0;
+    return isFree;
   }
 }
 
 /** Whether one boat has to wait for another who is before her, and may not go round her. */
-const bars = (o: Vessel, { bound }: Vessel): boolean => o.crosses || (o.readies && bound > 0);
+const bars = (o: Vessel, v: Vessel): boolean =>
+  (o.crosses && !o.lets.includes(v)) || (o.readies && v.bound > 0);
 
 const REACH: Reach = { middle: 0, west: 0, east: 0, down: 0, wide: 1 };
 const ROOM: Room = { lo: 0, hi: 0, yardLo: 0, yardHi: 0 };

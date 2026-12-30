@@ -172,7 +172,12 @@ class Ferry extends Company {
   }
 
   private get boat(): Being | undefined {
-    return this.member('boat') ?? this.members.find((me) => me.role === 'boat' && !me.gone);
+    return this.of('boat');
+  }
+
+  /** One of those who belong to the boat; also while they leave with her. */
+  private of(role: string, n = 0): Being | undefined {
+    return this.member(role, n) ?? this.members.find((me) => me.role === role && me.n === n && !me.gone);
   }
 
   private vessel(boat: Being): Vessel {
@@ -497,7 +502,7 @@ class Ferry extends Company {
 
   /** The one of the two who sits nearest to the bow gets out and holds her. */
   private get bowman(): Being | undefined {
-    return this.member('rower', 0);
+    return this.of('rower');
   }
 
   private taskOf(me: Being): Task {

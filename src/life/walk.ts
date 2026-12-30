@@ -380,15 +380,20 @@ export function settle(me: Being, dt: number, g: Ground, windy: number): void {
     me.roll += (0.025 * rocks * Math.sin(beat) + kind.leans * me.turning * me.through - me.roll) * k;
     return;
   }
+  me.corn = Math.abs(me.amid - me.corn) < 0.001 ? me.amid : me.corn + (me.amid - me.corn) * k;
+  // Whoever goes over a deck, or beside her, stands and leans as he does there (town.ts onDeck).
+  if (isOnDeck(me)) return;
   const depth = waterRound(me, g.land);
   me.afloat = floats(me, depth);
   // To the very end: what still seemed to stand a hair deep in water would go as slowly as one who wades.
   const deep = sinking(me, depth);
   me.sunk = Math.abs(deep - me.sunk) < 0.001 ? deep : me.sunk + (deep - me.sunk) * k;
-  me.corn = Math.abs(me.amid - me.corn) < 0.001 ? me.amid : me.corn + (me.amid - me.corn) * k;
   const lean = kind.leans > 0 ? Math.atan((me.speed * me.turning) / EARTH) * kind.leans : 0;
   me.roll += (lean - me.roll) * k;
 }
+
+/** Whether somebody goes about on a boat, or beside her as one of hers. */
+export const isOnDeck = ({ step }: Being): boolean => step?.do === 'ride' && step.walks;
 
 /** How deep the water is where somebody stands; none in a doorway, or above the ground. */
 export const waterRound = (me: Being, land: Land): number =>
