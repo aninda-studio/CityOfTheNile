@@ -12,7 +12,8 @@ import type { Seat } from '../types';
 import { AMIDSHIPS, driversOf, oarFor, poleAt, seatsOf, steersOf } from './crew';
 
 /** What one of the crew has to do. */
-export type Task = 'steers' | 'sounds' | 'drives' | 'poles' | 'hauls' | 'braces' | 'rests' | 'sleeps';
+export type Task =
+  'steers' | 'sounds' | 'drives' | 'poles' | 'hauls' | 'braces' | 'rests' | 'sleeps' | 'ties' | 'loosens';
 
 /** What he has to do, at which place, and with what in his hands. The same place is always the same object. */
 export interface Post {
@@ -34,6 +35,8 @@ export interface Trim {
   readonly mast: boolean;
   readonly sail: boolean;
   readonly hauls: boolean;
+  /** What has to be done with the rope that holds her at the bank. */
+  readonly rope: 'ties' | 'loosens' | '';
 }
 
 /** Hands on a large boat. */
@@ -124,8 +127,10 @@ export class Crew {
 
   /** What he has to do now. */
   postOf(me: Being, trim: Trim, asleep: boolean): Post {
-    const { busy, poles, strokes, sail, hauls } = trim;
+    const { busy, poles, strokes, sail, hauls, rope: ashore } = trim;
     const at = this.placeOf(me, trim);
+    // The hand who sits nearest to the bow sees to that, and before he lies down.
+    if (ashore && me.role === 'hand' && me.n === 0) return { task: ashore, at, act: 'stand', tool: '' };
     if (asleep) {
       const bed = this.bedOf(me);
       return { task: 'sleeps', at: bed ?? at, act: bed ? 'sleep' : 'squat', tool: '' };

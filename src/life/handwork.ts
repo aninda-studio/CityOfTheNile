@@ -117,6 +117,8 @@ const THERE: Readonly<Partial<Record<BuildingId, Readonly<Record<string, Hand>>>
   // Metal is beaten with a round stone in the bare hand.
   coppersmith: { hammer: does('beat', 'stone') },
   goldsmith: { hammer: does('beat', 'stone') },
+  // A stake for the ropes is driven into the bank.
+  dock: { hammer: does('chisel', 'mallet') },
   // Granite gives way to nothing but balls of harder stone.
   quarry: { pound: POUNDER },
   obelisks: { hammer: POUNDER },

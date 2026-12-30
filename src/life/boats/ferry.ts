@@ -2,10 +2,10 @@
 //
 // The ferries. A small boat with three men goes to and fro between two landings (src/render/land/landings.ts) from the
 // early morning to the evening, and takes across whoever has come down to her: docs/research/visual/town-boats.md,
-// ferry. She lies with her bow on the bank, where one of the men holds her; people step over the stem one after
-// another, those first who get out. Then he who steers pushes her off with a long pole, she goes over with her bow in
-// the stream, and with the pole he brings her in. While the river stands over one of the landings she rests, and by
-// night her crew sleeps on board.
+// ferry. She lies with her bow on the bank, where one of the men holds her by her rope; people step over the stem one
+// after another, those first who get out. Then he who steers pushes her off with a long pole, she goes over with her bow
+// in the stream, and with the pole he brings her in. When nobody comes for a while he who holds her ties the rope to a
+// stake. While the river stands over one of the landings she rests, and by night her crew sleeps on board.
 // Most of the people live on that bank on which there are homes, and gather on the other what they can carry back;
 // some live far off on the other. Who wants to go over, how often and what for, and how long she waits for others,
 // are guesses.
@@ -20,6 +20,7 @@ import type { LandingPlace } from '../places';
 import { scatter } from '../scatter';
 import {
   aboard,
+  ashore,
   type Deck,
   go,
   goInto,
@@ -41,7 +42,6 @@ import {
   gangway,
   goesOver,
   oarFor,
-  onTheBank,
   poleAt,
   putAboard,
   seatsOf,
@@ -49,6 +49,7 @@ import {
   stemOf,
   strokeOf,
 } from './crew';
+import { Mooring } from './mooring';
 import { against, reachOf, trafficOf, type Vessel } from './traffic';
 
 /**
@@ -63,8 +64,11 @@ const [NIGHT, MORNING] = [20.2, 5];
 const WAITS = 12;
 /** But nobody sits on board longer than so many seconds for the sake of those who come after him. */
 const PATIENT = 30;
-/** Whoever holds her sits down again when for so many seconds nobody has come. */
-const HOLDS = 6;
+/** Whoever holds her ties her up when for so many seconds nobody has come; and when nobody will, for so many. */
+const HOLDS = { byDay: 14, late: 2 };
+/** Seconds that it takes to untie her; and once that has begun nobody else gets in for so many seconds. */
+const UNTIES = 12;
+const READY = 35;
 /** Whoever does not get on board or ashore in so many seconds loses the turn. */
 const A_TURN = 30;
 /** Before she is driven poles bring her off the bank and turn her so far out of the stream. */
@@ -126,7 +130,7 @@ interface Bank {
 type Phase = 'comes' | 'lies' | 'off' | 'over' | 'in' | 'leaves';
 
 /** What one of the crew has to do. */
-type Task = 'steers' | 'poles' | 'drives' | 'sits' | 'holds' | 'sleeps';
+type Task = 'steers' | 'poles' | 'drives' | 'sits' | 'holds' | 'sleeps' | 'ties' | 'loosens';
 
 class Ferry extends Company {
   private phase: Phase = 'lies';
@@ -150,8 +154,12 @@ class Ferry extends Company {
   private since = 0;
   /** How far she was from the other bank at the last look. */
   private left = Number.POSITIVE_INFINITY;
-  /** People get on board or ashore here: one of the men stands on the bank and holds her. */
+  /** People get on board or ashore here: one of the men stands on the bank and holds her, unless she is tied up. */
   private held = false;
+  /** Her rope; what has to be done with it; and until when she is ready to go over. */
+  private rope: Mooring | null = null;
+  private asks: '' | 'ties' | 'loosens' = '';
+  private readyTill = 0;
 
   override muster(): void {
     const { town } = this;
@@ -173,7 +181,7 @@ class Ferry extends Company {
 
   /** Whoever has got on board is over on the same evening: until then the hours go by as slowly as on a walk. */
   override haste(): number {
-    return this.laden || this.phase !== 'lies' ? WALKING_PACE : 1;
+    return this.laden || this.asks !== '' || this.phase !== 'lies' ? WALKING_PACE : 1;
   }
 
   // ---------------------------------------------------------------- how they come
@@ -197,6 +205,7 @@ class Ferry extends Company {
   /** She lies at her landing; if somebody looks at it who has just had the ferry built, she comes down the river first. */
   private launch(boat: Being): void {
     const { town } = this;
+    this.rope = new Mooring(boat, () => this.lane);
     this.lookAtTheBanks(boat);
     this.since = town.seconds;
     // When the town is opened she may just as well lie on the other side.
@@ -204,6 +213,7 @@ class Ferry extends Company {
     const berth = this.banks[this.at]?.berth;
     if (!berth) return;
     trafficOf(town).putInBerth(this.vessel(boat), berth);
+    if (boat.skips > 0) this.rope.tiesAtOnce();
     if (boat.skips > 0 || !town.inSight(berth.x, berth.y)) return;
     this.phase = 'comes';
     trafficOf(town).putInLane(this.vessel(boat), town.land.h + BEYOND, -1);
@@ -218,23 +228,46 @@ class Ferry extends Company {
     if (this.phase !== 'lies') return;
     if (turn && (turn.gone || turn.leaving || town.seconds - this.turnAt > A_TURN)) this.forget(turn);
     if (this.turn) return;
-    // Those who come down the way wait until those who go up have passed.
-    const next = this.nextOut(boat) ?? (this.leaving.size > 0 ? null : this.nextIn());
+    const { seconds } = town;
+    // Those who come down the way wait until those who go up have passed; and once she is ready to go, until she is back.
+    const waits = this.leaving.size > 0 || seconds < this.readyTill;
+    const next = this.nextOut(boat) ?? (waits ? null : this.nextIn());
     if (next) {
       this.held = true;
-      this.since = town.seconds;
+      this.since = seconds;
+      this.asks = this.ropeAsks(false, false);
       if (!this.isHeld(boat)) return;
       this.turn = next;
-      this.turnAt = town.seconds;
+      this.turnAt = seconds;
       return;
     }
     if (this.leaving.size > 0 || !this.haveSatDown(boat)) return;
     const goes = this.setsOut();
-    if (goes || (!this.laden && town.seconds - this.since > HOLDS)) this.held = false;
-    if (goes && this.allAboard(boat) && this.riverIsFree(boat)) {
+    const holds = this.takes(this.at) ? HOLDS.byDay : HOLDS.late;
+    if (goes || (!this.laden && seconds - this.since > holds)) this.held = false;
+    const isFree = goes && this.riverIsFree(boat);
+    if (isFree) this.readyTill = seconds + READY;
+    this.asks = this.ropeAsks(goes, isFree || seconds < this.readyTill);
+    if (isFree && this.allAboard(boat)) {
       this.at = across(this.at);
       this.phase = 'off';
+      this.readyTill = 0;
     }
+  }
+
+  /** What has to be done with her rope. `goes`: she wants to set out; `ready`: and the river is free, or was just now. */
+  private ropeAsks(goes: boolean, ready: boolean): '' | 'ties' | 'loosens' {
+    const { rope, held } = this;
+    if (!rope) return '';
+    // While somebody holds her by it, or she only waits for the others on the river, nobody ties her up.
+    if (!rope.holds && (held || goes)) return '';
+    return rope.wants(goes && ready, this.asleep);
+  }
+
+  /** The way that people take down to her where no building is, so that nobody stumbles over a stake there. */
+  private get lane(): readonly Point[] {
+    const landing = this.banks[this.at]?.landing;
+    return landing ? [landing.top, ...(landing.foot.way ?? []), landing.bow] : [];
   }
 
   /** Whether people get down to her on both banks. */
@@ -331,14 +364,16 @@ class Ferry extends Company {
     return false;
   }
 
-  /** The one who holds her has come to his place on the bank. */
+  /** She is tied up, or the one who holds her has come to his place on the bank. */
   private isHeld(boat: Being): boolean {
+    if (this.rope?.holds) return true;
     const me = this.bowman;
-    return me?.bearer === boat && me.speed === 0 && me.deckX > boat.length / 2;
+    return me?.bearer === boat && me.speed === 0 && me.ashore && me.actName === 'hands-still';
   }
 
-  /** The crew is at its places, and whoever goes along has sat down. */
+  /** The crew is at its places, nothing holds her, and whoever goes along has sat down. */
   private allAboard(boat: Being): boolean {
+    if (this.rope && !this.rope.isLoose) return false;
     const crew = this.members.filter(isCrew);
     if (crew.some((me) => me.bearer !== boat || me.speed > 0 || me.deckX > boat.length * 0.4)) return false;
     return this.haveSatDown(boat);
@@ -351,7 +386,7 @@ class Ferry extends Company {
 
   private riverIsFree(boat: Being): boolean {
     const [a, b] = [this.banks[0]?.berth.y ?? boat.y, this.banks[1]?.berth.y ?? boat.y];
-    const takes = TAKES + FARTHER * Math.abs(a - b);
+    const takes = (this.rope?.holds ? UNTIES : 0) + TAKES + FARTHER * Math.abs(a - b);
     const traffic = trafficOf(this.town);
     const side = traffic.fair.beside(boat.x, boat.y, traffic.level) < 0 ? -1 : 1;
     return traffic.isClear(this.vessel(boat), Math.min(a, b) - 1, Math.max(a, b) + 1, takes, side);
@@ -467,6 +502,7 @@ class Ferry extends Company {
 
   private taskOf(me: Being): Task {
     const { phase } = this;
+    if (phase === 'lies' && this.asks && me === this.bowman) return this.asks;
     if (this.asleep) return 'sleeps';
     const pushed = phase === 'off' || phase === 'in';
     if (me.role === 'steersman') return pushed ? 'poles' : phase === 'lies' ? 'sits' : 'steers';
@@ -488,30 +524,34 @@ class Ferry extends Company {
   }
 
   private *works(me: Being): Row {
-    const { boat } = this;
-    if (!boat) return;
+    const { boat, rope } = this;
+    if (!boat || !rope) return;
+    rope.drops(me);
     const task = this.taskOf(me);
+    if (task === 'ties' || task === 'loosens') {
+      yield* task === 'ties' ? rope.makesFast(me, 'ferry') : rope.loosens(me, 'ferry');
+      this.asks = '';
+      return;
+    }
     const at = this.seatOf(me, boat);
     const until = (): boolean =>
       this.taskOf(me) !== task || (task === 'poles' && this.seatOf(me, boat) !== at);
-    if (task === 'holds') {
-      const beside = (): Deck => {
-        const bank = this.banks[this.at];
-        return bank ? onTheBank(boat, bank.landing.beside) : at;
-      };
-      if (me.deckX < boat.length / 2 - 0.1) yield aboard(boat, stemOf(boat), 'stand', 0, 'ferry');
-      const place = beside();
+    const beside = this.banks[this.at]?.landing.beside;
+    if (task === 'holds' && beside) {
+      rope.takenBy(me);
+      if (!me.ashore) yield aboard(boat, stemOf(boat), 'stand', 0, 'ferry');
+      const place = this.banks[this.at]?.landing.beside ?? beside;
       const moved = (): boolean => {
-        const { ahead, side } = beside();
-        return Math.hypot(ahead - place.ahead, side - place.side) > MOVED;
+        const now = this.banks[this.at]?.landing.beside ?? place;
+        return Math.hypot(now.x - place.x, now.y - place.y) > MOVED;
       };
-      yield aboard(boat, place, 'hands-still', Number.POSITIVE_INFINITY, 'ferry', {
+      yield ashore(boat, place, 'hands-still', Number.POSITIVE_INFINITY, 'ferry', {
         until: () => until() || moved(),
       });
       return;
     }
     // Over the stem again.
-    if (me.deckX > boat.length / 2 - 0.1) yield aboard(boat, stemOf(boat), 'stand', 0, 'ferry');
+    if (me.ashore) yield* rope.comesBack(me, 'ferry');
     if (task === 'sleeps') {
       me.hold('');
       const beds = seatsOf(boat, 'lie');
@@ -522,7 +562,7 @@ class Ferry extends Company {
     yield* goesOver(me, boat, at, 'ferry', until);
     if (until()) return;
     const stroke = driversOf(boat)[me.n]?.role ?? 'row';
-    const act = { steers: 'steer', poles: 'pole', drives: stroke, sits: 'sit' }[task];
+    const act = { steers: 'steer', poles: 'pole', drives: stroke, sits: 'sit', holds: 'stand' }[task];
     me.hold(act === 'pole' || act.startsWith('paddle') ? act : oarFor(act));
     const beat = task === 'drives' ? { beat: () => strokeOf(boat, stroke) } : {};
     yield aboard(boat, at, act, Number.POSITIVE_INFINITY, 'ferry', { until, ...beat });
@@ -639,7 +679,7 @@ class Ferry extends Company {
     if (!bank || !building) return;
     for (const point of [...way].reverse()) yield aboard(boat, point, 'stand', 0, 'cross');
     yield aboard(boat, stemOf(boat), 'stand', 0, 'cross');
-    yield aboard(boat, onTheBank(boat, bank.landing.foot), 'stand', 0, 'cross');
+    yield ashore(boat, bank.landing.foot, 'stand', 0, 'cross');
     this.seats[this.seats.indexOf(me)] = null;
     this.leaving.add(me);
     if (this.turn === me) this.turn = null;
@@ -759,9 +799,10 @@ class Ferry extends Company {
     } else yield* this.goesHome(me);
   }
 
-  /** Off the bank as soon as her crew is on board, and then down the river. */
+  /** Off the bank as soon as she is untied and her crew on board, and then down the river. */
   private leaves(boat: Being, dt: number): Helm {
     this.held = false;
+    this.asks = this.phase === 'lies' ? (this.rope?.wants(true, false) ?? '') : '';
     // Whoever had a place on board and was still on the way to her turns back.
     for (let k = 0; k < this.seats.length; k++) if (this.seats[k]?.bearer !== boat) this.seats[k] = null;
     if (this.phase === 'lies' && this.allAboard(boat)) {
@@ -778,10 +819,11 @@ class Ferry extends Company {
       const home = this.homeOn(me, this.livesOn(me));
       return { lines: home ? [line('home', placeOf(home))] : [] };
     }
+    const work = this.rope?.does(me);
     return {
       title: { key: 'life.title.ferryman' },
       lines: building ? [line('work', placeOf(building))] : [],
-      ...(this.taskOf(me) === 'sits' ? this.rests() : {}),
+      ...(work ? { act: work } : this.taskOf(me) === 'sits' ? this.rests() : {}),
     };
   }
 

@@ -529,6 +529,14 @@ def chisel(f, b):
     rod(f, b, 'handL', tuple(g - (0.060, 0, 0)), tuple(g + (0.070, 0, 0)), 0.0070, COPPER)
 
 
+@tool('mallet', 60, 24)
+def mallet(f, b):
+    """The heavy mallet that drives a stake into the bank: a club, handle and head of one piece of wood."""
+    g = np.array(grip(f))
+    rod(f, b, 'handR', tuple(g - (0.050, 0, 0)), tuple(g + (0.080, 0, 0)), 0.0105, WOOD)
+    b.tube('handR', [f.at(tuple(g + (x, 0, 0))) for x in (0.068, 0.096, 0.200, 0.216)], [v * f.h for v in (0.016, 0.037, 0.045, 0.035)], part='#7d5c3c', sides=8, tip=False, closed=True)
+
+
 @tool('ball', 50, 20)
 def ball(f, b):
     """A pounder of dolerite, about 5.5 kg."""

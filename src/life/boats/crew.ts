@@ -10,9 +10,11 @@ import type { Why } from '../whys';
 
 /** A stroke with paddles takes so many seconds; that with oars is the boat's own act, and her crew goes by it. */
 const PADDLES = 1.7;
-/** Over the stem one gets on board: so far before the middle, as a share of her length, and that high above the water. */
+/** Over the stem of a boat whose list of places says nothing of it: so far before the middle, as a share of her length, and that high above the water. */
 const STEM = 0.44;
 const RAIL = 0.16;
+/** Places that do not lie on her deck: on the roof of the house, and on her rail. */
+const OFF_DECK: ReadonlySet<string> = new Set(['roof', 'tie', 'over', 'plank']);
 
 const NONE: readonly Seat[] = [];
 /** Lists of places, kept for each hull: they are asked for at every look, and the same place is always the same object. */
@@ -73,14 +75,35 @@ export function poleAt(boat: Being, side: -1 | 1, atStern: boolean): Seat | unde
 /** Where somebody stands or sits for whom she has no place of his own. */
 export const AMIDSHIPS: Deck = { ahead: 0, side: 0, height: 0.06, turn: 0 };
 
-/** The point of a boat over which one comes on board of her when she lies with her bow on the bank. */
-export const stemOf = (boat: Being): Deck => ({ ahead: boat.length * STEM, side: 0, height: RAIL, turn: 0 });
+/**
+ * The place on a boat's rail over which one comes on board of her when she lies with her bow on the bank. Where the prow
+ * curls up high there is one on either side of it: 1 is on her right.
+ */
+export function stemOf(boat: Being, side: -1 | 1 = 1): Deck {
+  const [right, left] = seatsOf(boat, 'over');
+  const over = side < 0 ? (left ?? right) : right;
+  return over ?? { ahead: boat.length * STEM, side: 0, height: RAIL, turn: 0 };
+}
 
-/** A place on the bank, seen from a boat: for whoever steps ashore, or stands there and holds her. */
-export function onTheBank(boat: Being, { x, y, face = boat.heading }: Point): Deck {
+/** A place on the bank, seen from a boat. */
+export function onTheBank(boat: Being, { x, y }: Pick<Point, 'x' | 'y'>): Pick<Deck, 'ahead' | 'side'> {
   const [c, s] = [Math.cos(boat.heading), Math.sin(boat.heading)];
   const [dx, dy] = [x - boat.x, y - boat.y];
-  return { ahead: dx * c + dy * s, side: dy * c - dx * s, height: 0, turn: face - boat.heading };
+  return { ahead: dx * c + dy * s, side: dy * c - dx * s };
+}
+
+/** Where a place on board is on the map, and how high over the ground: she turns, pitches and rolls with it. */
+export function pointOf(
+  boat: Being,
+  { ahead, side, height }: Pick<Deck, 'ahead' | 'side' | 'height'>,
+): { x: number; y: number; z: number } {
+  const [c, s] = [Math.cos(boat.heading), Math.sin(boat.heading)];
+  const lifts = ahead * Math.sin(boat.pitch) - side * Math.sin(boat.roll);
+  return {
+    x: boat.x + c * ahead - s * side,
+    y: boat.y + s * ahead + c * side,
+    z: boat.z - boat.sunk + height + lifts,
+  };
 }
 
 /** Puts somebody new on board at once, at a place on her deck. */
@@ -118,6 +141,9 @@ const SAME = 0.04;
 const NEXT = 0.12;
 /** A place that is higher over the deck than that, in tiles, is on the roof of the house: one climbs up to it there. */
 const CLIMBS = 0.05;
+/** Nobody walks so near past the foot of the mast, in tiles: he goes round it that far from her middle line. */
+const MAST = 0.06;
+const ROUND = 0.1;
 /** Seconds for which one is bent down at the door of the house before one is in, or upright again. */
 const CREEPS = 0.8;
 /** In a small boat: how high an oarsman's bench is over the floor; and so far from her middle one goes past the others, in tiles. */
@@ -155,9 +181,9 @@ function doorOf(boat: Being, { doors }: House, at: Spot): Seat {
 const sideOf = ({ side }: Spot): number => (Math.abs(side) < SAME ? 0 : Math.sign(side));
 
 /** How high her deck is so far before her middle: it rises to both ends. */
-function deckAt(boat: Being, ahead: number): number {
+export function deckAt(boat: Being, ahead: number): number {
   const places = placesOf(boat, 'along her deck', (seats) =>
-    seats.filter(({ role }) => role !== 'roof').sort((a, b) => a.ahead - b.ahead),
+    seats.filter(({ role }) => !OFF_DECK.has(role)).sort((a, b) => a.ahead - b.ahead),
   );
   const k = places.findIndex((place) => place.ahead >= ahead);
   const next = places[k < 0 ? places.length - 1 : k];
@@ -168,8 +194,33 @@ function deckAt(boat: Being, ahead: number): number {
   return last.height + (next.height - last.height) * share;
 }
 
-/** The points on the way from one place of a deck to another: round the deck house, and in and out by its door. */
+/** The points on the way from one place of a deck to another: round the house and the mast, and in and out by the door. */
 export function wayOver(boat: Being, from: Spot, to: Spot): Deck[] {
+  const way = roundTheHouse(boat, from, to);
+  const { mast } = hullOf(boat.kind);
+  if (mast === 0) return way;
+  let last = from;
+  for (let k = 0; k <= way.length; k++) {
+    const next = way[k] ?? to;
+    const share = (mast - last.ahead) / (next.ahead - last.ahead);
+    if (share > 0 && share < 1) {
+      const side = last.side + (next.side - last.side) * share;
+      if (Math.abs(side) < MAST) {
+        const beside = side || last.side || next.side || 1;
+        way.splice(k++, 0, {
+          ahead: mast,
+          side: Math.sign(beside) * ROUND,
+          height: deckAt(boat, mast),
+          turn: 0,
+        });
+      }
+    }
+    last = next;
+  }
+  return way;
+}
+
+function roundTheHouse(boat: Being, from: Spot, to: Spot): Deck[] {
   const house = houseOf(boat);
   const way: Deck[] = [];
   if (!house) return way;

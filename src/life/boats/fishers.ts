@@ -12,13 +12,24 @@ import { lies } from '../afloat';
 import type { Being } from '../being';
 import { Company, type CompanyKind } from '../company';
 import type { LandingPlace } from '../places';
-import { aboard, type Deck, go, type Helm, type Point, type Row, sail, stay, waitFor } from '../steps';
+import {
+  aboard,
+  ashore,
+  type Deck,
+  go,
+  type Helm,
+  type Point,
+  type Row,
+  sail,
+  stay,
+  waitFor,
+} from '../steps';
 import { line, placeOf } from '../telling';
 import type { BeingCard } from '../types';
 import { turnBetween } from '../walk';
 import type { Wear } from '../wardrobe';
 import { type Berth, berthAt } from './berth';
-import { AMIDSHIPS, onTheBank, putAboard, seatsOf, stemOf } from './crew';
+import { AMIDSHIPS, putAboard, seatsOf, stemOf } from './crew';
 import { reachOf, trafficOf, type Vessel } from './traffic';
 
 /** So many of a town's fisheries have a skiff; before the second mission nobody is known to have had one. */
@@ -486,7 +497,7 @@ class Fishers extends Company {
     yield aboard(boat, stemOf(boat), 'stand', 0, 'fish');
     // While he waited for the other the river may have risen by a man's height: he steps to where the water ends now.
     const { landing } = this;
-    if (landing) yield aboard(boat, onTheBank(boat, landing.foot), 'stand', 0, 'fish');
+    if (landing) yield ashore(boat, landing.foot, 'stand', 0, 'fish');
     town.standsIn(me, building);
     if (me === fisher && !Number.isNaN(this.last)) me.carry('fish-yoke', 'yoke');
     yield* this.goesHome(me);

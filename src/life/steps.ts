@@ -142,6 +142,8 @@ export interface Ride extends Told {
   beat: (() => number) | null;
   /** Its place is a point of the bank beside the boat, and stays there when the river moves her; null: it is on board. */
   ashore: Point | null;
+  /** Where the water between her and the bank is too deep to stand in it swims; whoever is only taken over does not. */
+  swims: boolean;
 }
 
 /**
@@ -313,7 +315,7 @@ export function ride(
   seat: { ahead?: number; side?: number; height: () => number; turn?: number; until?: () => boolean },
 ): Ride {
   const { ahead = 0, side = 0, height, turn = 0, until = null } = seat;
-  const on = { rise: 0, walks: false, inside: false, beat: null, ashore: null };
+  const on = { rise: 0, walks: false, inside: false, beat: null, ashore: null, swims: false };
   return { do: 'ride', why, whom, act, ahead, side, height, turn, seconds, until, ...on };
 }
 
@@ -334,9 +336,15 @@ export function aboard(
   act: string,
   seconds: number,
   why: Why,
-  more: { until?: () => boolean; beat?: () => number; on?: () => number; inside?: boolean } = {},
+  more: {
+    until?: () => boolean;
+    beat?: () => number;
+    on?: () => number;
+    inside?: boolean;
+    swims?: boolean;
+  } = {},
 ): Ride {
-  const { until = null, beat = null, on = (): number => height, inside = false } = more;
+  const { until = null, beat = null, on = (): number => height, inside = false, swims = false } = more;
   return {
     do: 'ride',
     why,
@@ -353,6 +361,7 @@ export function aboard(
     inside,
     beat,
     ashore: null,
+    swims,
   };
 }
 
@@ -366,9 +375,9 @@ export function ashore(
   act: string,
   seconds: number,
   why: Why,
-  until?: () => boolean,
+  more: { until?: () => boolean; swims?: boolean } = {},
 ): Ride {
-  const step = aboard(boat, { ahead: 0, side: 0, height: 0, turn: 0 }, act, seconds, why, { until });
+  const step = aboard(boat, { ahead: 0, side: 0, height: 0, turn: 0 }, act, seconds, why, more);
   step.ashore = to;
   return step;
 }

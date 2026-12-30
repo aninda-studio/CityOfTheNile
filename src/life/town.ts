@@ -1681,7 +1681,7 @@ export class Town implements Ground {
     const far = Math.hypot(x, y);
     const atOnce = !seen || me.skips > 0;
     // Only on dry land does one walk as fast as ever.
-    const pace = me.pace * (me.z + me.sunk > 0 ? ON_BOARD : 1);
+    const pace = me.afloat ? me.kind.swims : me.pace * (me.z + me.sunk > 0 ? ON_BOARD : 1);
     const walks = pace * dt;
     const there = atOnce || far <= walks;
     me.deckX += there ? x : (x / far) * walks;
@@ -1694,7 +1694,6 @@ export class Town implements Ground {
     const stands = stood + (atOnce ? rises : Math.max(-climbs, Math.min(climbs, rises)));
     me.z = Math.max(0, stands);
     me.sunk = Math.max(0, -stands);
-    me.afloat = false;
     const turn = turnBetween(me.heading, there ? faces : whom.heading + Math.atan2(y, x));
     const turns = me.kind.turn * dt;
     me.heading += atOnce ? turn : Math.max(-turns, Math.min(turns, turn * (1 - Math.exp(-dt * 6))));
@@ -1725,11 +1724,14 @@ export class Town implements Ground {
     return false;
   }
 
-  /** How high the feet are of whoever goes over a deck, or between it and the bank: below 0 where he wades. */
-  private footing(me: Being, { whom, ashore, height }: Ride): number {
+  /** How high the feet are of whoever goes over a deck, or between it and the bank: below 0 where he wades or swims. */
+  private footing(me: Being, { whom, ashore, height, swims }: Ride): number {
     // Past her rail he steps down at once, and up when he comes near to it.
     me.ashore = outOf(whom, me.deckX, me.deckY) > (ashore ? STEPS.down : STEPS.up);
-    if (me.ashore) return -Math.min(me.kind.wades, Math.max(0, this.land.depthAt(me.x, me.y)));
+    const depth = me.ashore ? Math.max(0, this.land.depthAt(me.x, me.y)) : 0;
+    me.afloat = swims && me.kind.swims > 0 && floats(me, depth);
+    // Whoever is only taken over goes as on a bank that is no deeper than he can stand in.
+    if (me.ashore) return -(me.afloat ? sinking(me, depth) : Math.min(me.kind.wades, depth));
     if (ashore) return me.z - me.sunk;
     // The deck goes up and down with her, and a thwart or the roof of a deck house is a step higher.
     const lifts = me.deckX * Math.sin(whom.pitch) - me.deckY * Math.sin(whom.roll);
