@@ -123,4 +123,23 @@ describe.each(TOWNS)('the people of %s', (name, age) => {
     });
     expect([...held].map(([what, seconds]) => `${what} for ${seconds.toFixed(1)} s`)).toEqual([]);
   });
+
+  it('give the old a stick to walk and lean on, and let nobody lean on nothing', () => {
+    const doing = new Set<string>();
+    const empty = new Map<Being, number>();
+    const wrong = new Set<string>();
+    // By now it is late in the afternoon, when the old sit before the doors.
+    w.pass(45, () => {
+      for (const me of people(w)) {
+        const leans = !me.hidden && /^(staff|lean)/.test(me.actName);
+        if (leans) doing.add(`${me.kind.name} ${me.actName}`);
+        // For the moment in which one thing ends and the next begins the hand may be empty.
+        const seconds = leans && !me.tool ? (empty.get(me) ?? 0) + 1 / 30 : 0;
+        empty.set(me, seconds);
+        if (seconds > 0.3) wrong.add(`${me.role}: ${me.actName} with an empty hand`);
+      }
+    });
+    expect([...wrong]).toEqual([]);
+    expect([...doing]).toEqual(expect.arrayContaining(['elder staff', 'elder lean']));
+  });
 });

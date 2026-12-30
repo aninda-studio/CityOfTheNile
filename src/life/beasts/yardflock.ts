@@ -17,6 +17,7 @@ import { Alarm } from '../needs';
 import type { Door, Spot } from '../places';
 import { scatter } from '../scatter';
 import { follow, go, goInto, type Row, type Step, stay, waitFor } from '../steps';
+import { drivesWithStick, lowersStick, takesStick, watches } from '../sticks';
 import { ageOfOne, counted, placeOf, temperAmong } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
@@ -506,7 +507,7 @@ export class YardFlock extends Company {
     if (!b) return;
     if (stage === 'home' || !place) {
       if (!me.hidden) {
-        yield* this.drives(same);
+        yield* this.drives(me, same);
         yield waitFor(() => !same() || this.count((m) => m !== me && !m.hidden) === 0, 30, 'lean', 'gate');
         if (!same()) return;
         yield goInto(b, 'home');
@@ -516,37 +517,52 @@ export class YardFlock extends Company {
     }
     if (stage === 'call') {
       // They know it, and come running with their wings half open.
+      me.empties();
       yield stay('clap', dice.between(2.5, 4), 'call');
-      yield stay('pour', dice.between(3, 5), 'feed');
+      yield* this.strews(me);
     } else {
+      takesStick(me);
       if (me.hidden) {
         yield waitFor(() => !same() || this.indoors === 0, GATHERS, 'stand', 'gate');
         // He comes out behind them, not into their midst.
         yield waitFor(() => !same() || this.haveLeft(), LETS_THEM_GO, 'stand', 'gate');
       }
-      if (me.skips === 0) yield* this.drives(same);
+      if (me.skips === 0) yield* this.drives(me, same);
       if (!same()) return;
       yield go(this.beside(place), stage, { near: 0.2 });
     }
     let eaten = Number.NEGATIVE_INFINITY;
     while (same()) {
       const stray = stage === 'feed' ? this.strayed(place) : undefined;
-      if (stray) yield follow(stray, 4, 'drive', { behind: BEHIND, towards: place });
+      if (stray) {
+        drivesWithStick(me);
+        yield follow(stray, 4, 'drive', { behind: BEHIND, towards: place });
+        lowersStick(me);
+      }
       if (this.fed && this.town.seconds >= eaten) {
-        yield stay('pour', dice.between(3, 5), 'feed');
+        yield* this.strews(me);
         eaten = this.town.seconds + dice.between(...HANDFUL);
       }
-      yield stay(dice.chance(0.55) ? 'lean' : 'squat', dice.between(7, 18), 'mind', { until: () => !same() });
+      yield* watches(me, dice.chance(0.55), dice.between(7, 18), 'mind', () => !same());
       if (same() && dice.chance(0.3)) yield go(this.beside(place), 'mind', { near: 0.2, pace: 0.7 });
     }
   }
 
-  private *drives(same: () => boolean): Row {
+  /** Grain out of the basket on the arm, a handful at a time. */
+  private *strews(me: Being): Row {
+    me.empties();
+    me.hold('armbasket');
+    yield stay('feed', me.dice.between(3, 5), 'feed');
+    takesStick(me);
+  }
+
+  private *drives(me: Being, same: () => boolean): Row {
     yield waitFor(() => !same() || this.hindmost() !== undefined, 8, 'stand', 'drive');
+    drivesWithStick(me);
     for (let k = 0; k < 30 && same(); k++) {
       const whom = this.hindmost();
       // Once the last has come to the others he leaves them alone.
-      if (!whom || this.isAmong(whom)) return;
+      if (!whom || this.isAmong(whom)) break;
       if (!setsOut(whom)) yield waitFor(() => !same() || setsOut(whom), 3, 'stand', 'drive');
       else
         yield follow(whom, 5, 'drive', {
@@ -555,6 +571,7 @@ export class YardFlock extends Company {
           most: BRISK,
         });
     }
+    lowersStick(me);
   }
 
   /** Who goes last of all that are still on their way, one of the young if there are any; it may be held up just now. */

@@ -4,6 +4,7 @@
 // sorted so that all of one model lie together and are drawn in one call. Nothing here draws, and nothing
 // is made anew from frame to frame.
 import type { SetName } from '../../art/live-types';
+import { sharesThings } from '../../life/ids';
 import type { ActRef, BodyRef, Figure } from '../../life/types';
 import type { Model, Models, Part } from './list';
 
@@ -239,6 +240,6 @@ export class Packing {
 
 /** The same act in the file of what is borne, which may be another file than the bearer's with its own poses. */
 function actFor(body: BodyRef, f: Figure, act: ActRef): ActRef {
-  if (body === f.body || (body.set === f.body.set && body.rig === f.body.rig)) return act;
+  if (body === f.body || (body.set === f.body.set && sharesThings(body.rig, f.body.rig))) return act;
   return body.acts[act.name] ?? body.acts.stand ?? Object.values(body.acts)[0] ?? act;
 }

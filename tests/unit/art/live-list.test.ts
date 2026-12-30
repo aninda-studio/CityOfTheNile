@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import listFile from '../../../src/art/live.json';
 import coatsFile from '../../../src/art/live-coats.json';
 import type { ActEntry, LiveList, ModelEntry, SetEntry, Span } from '../../../src/art/live-types';
+import { PEOPLE } from '../../../src/life/kinds/people';
 
 interface Coat {
   readonly name: string;
@@ -23,6 +24,8 @@ const COATS = coatsFile as unknown as { v: number; kinds: Record<string, readonl
 const SETS = Object.entries(LIST.sets) as [string, SetEntry][];
 const HEX = /^#[0-9a-f]{6}$/;
 const POINT = 16;
+/** A tile is so many metres wide. */
+const METRES = 4.6;
 const TEXEL = 8;
 
 const FILES = new Map(
@@ -153,6 +156,51 @@ describe.each(SETS)('the bodies of %s', (name, set) => {
         a[2] * (b[0] * c[1] - b[1] * c[0]);
     }
     expect(space).toBeGreaterThan(0);
+  });
+});
+
+describe('the bodies of people', () => {
+  const set = LIST.sets.people as SetEntry;
+  const file = bytesOf('people');
+  const bodies = models(set).filter(([, model]) => model.kind === 'body');
+  /** The points of a body: their height above the ground in tiles, and the bones on which each hangs. */
+  const pointsOf = ([first, count]: Span): { high: number; bones: number[] }[] =>
+    Array.from({ length: count }, (_, k) => {
+      const at = set.points[0] + (first + k) * POINT;
+      const share = file.readUInt8(at + 14);
+      const bones = [
+        ...(share > 8 ? [file.readUInt8(at + 12)] : []),
+        ...(share < 247 ? [file.readUInt8(at + 13)] : []),
+      ];
+      return { high: (file.readInt16LE(at + 4) / 32767) * set.reach, bones };
+    });
+
+  it.each(bodies)('%s has both arms and both legs, from near and from afar', (id, model) => {
+    const names = set.rigs[model.rig]?.bones ?? [];
+    expect(names).toHaveLength(17);
+    for (const [which, span] of spans(model)) {
+      const bare = new Set(names);
+      for (const { bones } of pointsOf(span)) for (const bone of bones) bare.delete(names[bone] ?? '');
+      // Whoever has wrapped a cloak round them keeps the arms in it.
+      const inTheCloak = /cloaked/.test(id) ? names.filter((bone) => /^(arm|fore|hand)/.test(bone)) : [];
+      expect([...bare].sort(), `${id}, ${which}`).toEqual(inTheCloak.sort());
+    }
+  });
+
+  it('are as tall as the bones from the graves say, women shorter than men', () => {
+    const tall = (id: string): number =>
+      Math.max(...pointsOf((set.models[id] as ModelEntry).near).map((p) => p.high)) * METRES;
+    const middle = (kind: string): number => {
+      const [small, large] = PEOPLE.find((k) => k.name === kind)?.size ?? [0, 0];
+      return (small + large) / 2;
+    };
+    // The averages of men and of women in docs/research/visual/people-animals.md, part 1.
+    const man = tall('worker') * middle('man');
+    expect(man).toBeGreaterThan(1.61);
+    expect(man).toBeLessThan(1.68);
+    const woman = tall('worker') * middle('woman');
+    expect(woman).toBeGreaterThan(1.5);
+    expect(woman).toBeLessThan(1.54);
   });
 });
 

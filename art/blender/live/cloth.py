@@ -138,12 +138,13 @@ def band(f, b, part='#c9b890', top=0.578, ends=0.36):
     b.pair('root', at('thigh', z=0.012, y=-0.006, x=-0.010), at('waist', y=0.030, x=-0.004), 0.061 * h, 0.053 * h)
     b.pair('waist', at('waist', y=0.030), at('chest', y=0.036, z=-0.03), 0.053 * h, 0.057 * h)
     b.pair('thighR', at('thigh', z=-0.010, x=-0.008), at('thigh', z=-0.060, x=-0.006), 0.067 * h, 0.062 * h)
-    for q, x, bones in ((1, f.front(b, top - 0.02, 0.0), ['root', 'root', 'root']), (-1, f.back(b, top - 0.02, 0.0), ['root', 'root', 'root'])):
-        wide = 0.046 if q > 0 else 0.056
-        rows = [[at((q * (x + 0.004), -q * wide * 0.8, top - 0.012)), at((q * (x + 0.004), q * wide * 0.8, top - 0.012))][::-1],
-                [at((q * (x + 0.012), -q * wide, 0.48)), at((q * (x + 0.012), q * wide, 0.48))][::-1],
-                [at((q * (x + 0.012), -q * wide * 0.9, ends)), at((q * (x + 0.012), q * wide * 0.9, ends + 0.010))][::-1]]
-        b.sheet(bones, rows, part=part, wind=[0.0, 0.2, 0.8], two=True)
+    for q, reach, wide in ((1, f.front, 0.046), (-1, f.back, 0.056)):
+        rows, x = [], 0.0
+        for z, share, off in ((top - 0.012, 0.8, 0.004), (0.525, 0.95, 0.007), (0.480, 1.0, 0.008), (ends, 0.9, 0.0)):
+            # Over the loins it lies on the cloth, and from there it hangs straight down.
+            x = max(x, *(reach(b, z, y) + off for y in (0.0, wide * 0.5, wide * 0.9))) if z > 0.45 else x
+            rows.append([at((q * x, -q * wide * share, z)), at((q * x, q * wide * share, z + (0.0 if z > ends else 0.010)))][::-1])
+        b.sheet(['root'] * 4, rows, part=part, wind=[0.0, 0.1, 0.25, 0.8], two=True)
 
 
 def stiff_kilt(f, b, hem=0.270, top=0.600, out=0.115, wide=0.105, part=LINEN):

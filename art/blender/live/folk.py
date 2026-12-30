@@ -97,6 +97,7 @@ class Folk:
     def flesh(self, b, woman=False, stout=1.0, arms=1.0, legs=1.0, bosom=0.0, belly=0.0, head=1.0, nose=1.0, armless=False):
         """The bare body. `stout` thickens the trunk, `arms` and `legs` the limbs; `belly` hangs over the belt. `armless`: they are under a cloak."""
         h, at, cone = self.h, self.at, b.cone
+        limb = b.cone if b.mirror else b.pair                     # a body made whole gets its left arm and leg here
         b.layers[-1].update(cell=0.0030 * h / 0.36, soft=0.020 * h)
         b.layers[-1]['cuts'].append(((0, 0, 0), (0, 0, -1)))
         w = 0.92 if woman else 1.0
@@ -105,7 +106,7 @@ class Folk:
         b.pair('waist', at('waist', y=0.030), at('chest', y=0.036), 0.046 * h * stout, 0.052 * h * stout * w)
         b.pair('chest', at('chest', y=0.036, x=0.004), at('chest', y=0.046, z=0.062, x=0.004), 0.052 * h * stout * w, 0.053 * h * stout * w)
         b.pair('chest', at('chest', y=0.048, z=0.066, x=0.012), at('neck', y=0.040, z=-0.026), 0.048 * h * w, 0.030 * h)
-        b.pair('chest', at('neck', y=0.018, z=-0.004), at('arm', y=-0.014, z=0.004), 0.027 * h, 0.033 * h * w)           # the slope of the shoulders
+        b.pair('chest', at('neck', y=0.016, z=0.012), at('arm', y=-0.014, z=0.000), 0.029 * h, 0.033 * h * w)            # the slope of the shoulders
         if belly:
             cone('waist', at('waist', x=0.028 + 0.030 * belly, z=0.012), at('waist', x=0.024 + 0.022 * belly, z=0.055), 0.050 * h * (1 + belly * 0.5), 0.045 * h, soft=0.05 * h)
         if bosom:
@@ -118,7 +119,7 @@ class Folk:
         cone('head', at_head(0.054, 0.058), at_head(0.066, 0.036), 0.006 * k, 0.0085 * k * nose, fine=2.4, soft=0.008 * h)      # nose
         # arms
         q = self.p
-        cone = (lambda *a, **k: None) if armless else b.cone
+        cone = (lambda *a, **k: None) if armless else limb
         cone('armR', at('arm', z=0.002), at(q['arm'] + (q['fore'] - q['arm']) * 0.35), 0.034 * h * arms * w, 0.029 * h * arms * w, fine=1.4)
         cone('armR', at(q['arm'] + (q['fore'] - q['arm']) * 0.35), at('fore'), 0.029 * h * arms * w, 0.0215 * h * arms * w, fine=1.4)
         belly_ = q['fore'] + (q['hand'] - q['fore']) * 0.28
@@ -127,7 +128,7 @@ class Folk:
         cone('handR', at('hand'), at('palm'), 0.0145 * h, 0.0190 * h, flat=((0, 1, 0), 0.62), fine=1.8)
         cone('handR', at('palm'), at('tips'), 0.0185 * h, 0.0100 * h, flat=((0, 1, 0), 0.62), fine=1.8)
         # legs
-        cone = b.cone
+        cone = limb
         thigh, shin, foot = q['thigh'], q['shin'], q['foot']
         cone('thighR', at('thigh', z=-0.010), at(thigh + (shin - thigh) * 0.45), 0.059 * h * legs, 0.049 * h * legs)
         cone('thighR', at(thigh + (shin - thigh) * 0.45), at('shin', z=0.010), 0.049 * h * legs, 0.034 * h * legs, fine=1.3)

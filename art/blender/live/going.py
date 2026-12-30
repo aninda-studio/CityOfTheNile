@@ -199,6 +199,20 @@ def drive(f, p, t):
     f.hold(p, 'R', f.on(p, 'chest', 0.120 + 0.06 * k, 0.190, 0.780 + 0.10 * k), turning(down=-78 + 40 * k, right=8), pole=(-0.3, 0.9, -0.5))
 
 
+@act('drive-still', moments=8, ms=5600)
+def drive_still(f, p, t):
+    """The beasts have stopped, and so has he: the stick held out over their backs, now a little higher, now lower."""
+    s = math.sin(math.tau * t)
+    f.hips(p, y=-0.008 + 0.003 * s, z=f.p['root'][2] - 0.008, down=1, over=2.0)
+    p.turn('waist', over=-2.2)
+    f.feet(p, r=(0.045, 0.014, 16, 0.12), l=(-0.010, 0.004, 12, 0.05))
+    f.breathe(p, t)
+    f.arm(p, 'L', fwd=4 - s, out=8, bend=20)
+    f.face(p, down=3, right=12 * math.sin(math.tau * (t + 0.2)))
+    k = 0.5 - 0.5 * math.cos(math.tau * t)
+    f.hold(p, 'R', f.on(p, 'chest', 0.140 + 0.03 * k, 0.190, 0.790 + 0.04 * k), turning(down=-34 + 14 * k, right=6), pole=(-0.3, 0.9, -0.5))
+
+
 @act('pull', moments=12, stride=0.82 * M)
 def pull(f, p, t):
     """On the hauling rope that runs at the right side at the height of the hips: upright, one hand before the body and one behind, short steps
@@ -208,6 +222,20 @@ def pull(f, p, t):
     f.face(p, down=2)
     f.hand(p, 'L', (0.235, 0.085, 0.555), pole=(-0.3, 0.9, -0.6))
     f.hand(p, 'R', (-0.115, 0.140, 0.515), pole=(-0.9, 0.5, 0.1))
+
+
+@act('pull-still', moments=12, ms=4200)
+def pull_still(f, p, t):
+    """On the same rope while the block does not move: all lean into it, hold it taut, and give way again. The hips keep the nine degrees by
+    which the rope is drawn at them."""
+    a = ease(t, 0.04, 0.34) * (1 - ease(t, 0.62, 0.92))
+    f.hips(p, x=-0.030 + 0.055 * a, z=f.p['root'][2] - 0.030 - 0.020 * a, down=9)
+    f.spine(p, down=1 + 9 * a, right=8)
+    f.feet(p, r=(-0.150, 0.010, 14, 0.08), l=(0.080, 0.012, 6, 0.08))
+    f.face(p, down=3 + 4 * a)
+    x, z = 0.055 * a, -0.020 * a
+    f.hand(p, 'L', (0.205 + x, 0.085, 0.555 + z), pole=(-0.3, 0.9, -0.6))
+    f.hand(p, 'R', (-0.145 + x, 0.140, 0.515 + z), pole=(-0.9, 0.5, 0.1))
 
 
 @act('sling', moments=12, stride=0.70 * M)

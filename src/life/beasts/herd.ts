@@ -24,6 +24,7 @@ import { Alarm } from '../needs';
 import { type Door, GATE, type Spot, sideIn, type What } from '../places';
 import { Dice, scatter, seedOf } from '../scatter';
 import { follow, go, goInto, type Row, stay, waitFor } from '../steps';
+import { drivesWithStick, lowersStick, takesStick, watches } from '../sticks';
 import { ageOfOne, counted, line, temperAmong } from '../telling';
 import type { BeingCard, Words } from '../types';
 import { Route } from '../ways';
@@ -495,6 +496,7 @@ export class Herd extends Company {
       yield* this.homeAgain(me);
       return;
     }
+    takesStick(me);
     // When the town is opened he is with them already.
     const comes = me.skips === 0;
     if (comes && me.door) {
@@ -510,23 +512,27 @@ export class Herd extends Company {
     yield* this.laysFodder(me, same);
     if (!same()) return;
     yield go(this.besideHerd(me, place), stage, { near: 0.3 });
-    if (stage === 'water') yield stay('drink', 3, 'drink');
+    if (stage === 'water') {
+      me.empties();
+      yield stay('drink', 3, 'drink');
+    }
+    const until = (): boolean => !same();
     while (same()) {
       const stray = stage === 'graze' && !this.member('boy') ? this.stray(place) : undefined;
-      if (stray) yield follow(stray, 5, 'drive', { behind: 0.7 });
+      if (stray) {
+        drivesWithStick(me);
+        yield follow(stray, 5, 'drive', { behind: 0.7 });
+      }
       // He leans on his staff, or squats with his head on his knees.
-      yield stay(
-        me.dice.chance(0.4) ? 'lean' : 'squat',
-        me.dice.between(8, 20),
-        stage === 'rest' ? 'shade' : 'mind',
-        {
-          until: () => !same(),
-        },
-      );
+      const why = stage === 'rest' ? 'shade' : 'mind';
+      yield* watches(me, me.dice.chance(0.4), me.dice.between(8, 20), why, until);
       if (!same() || stage === 'rest') continue;
       // Up there with them for the night.
-      while (same() && !this.clock.between(4.5, 20.5))
-        yield stay('sleep', me.dice.between(20, 40), 'sleep', { until: () => !same() });
+      while (same() && !this.clock.between(4.5, 20.5)) {
+        me.empties();
+        yield stay('sleep', me.dice.between(20, 40), 'sleep', { until });
+      }
+      takesStick(me);
       // Now and then he goes round to another side.
       if (me.dice.chance(0.35)) yield go(this.besideHerd(me, place), 'mind', { near: 0.3, pace: 0.7 });
     }
@@ -550,7 +556,9 @@ export class Herd extends Company {
           heaps.splice(heaps.indexOf(heap), 1);
           continue;
         }
+        me.empties();
         yield stay('lift', me.dice.between(1.5, 2.5), 'feed', { face: towards(me, heap) });
+        takesStick(me);
         if (!same()) return;
       }
       this.lay('fodder', heap.x, heap.y);
@@ -576,9 +584,10 @@ export class Herd extends Company {
     const done = (): boolean => !same() || this.onTheWay() === 0;
     // They do not all start at the first call.
     yield waitFor(() => !same() || this.onTheWay() > 0, 6, 'stand', 'drive');
+    drivesWithStick(me);
     for (let k = 0; k < 20 && !done(); k++) {
       const last = this.hindmost();
-      if (!last) return;
+      if (!last) break;
       yield follow(last, 6, 'drive', {
         behind: me.role === 'boy' ? BEHIND * 0.8 : BEHIND,
         side: me.role === 'boy' ? 0.5 : 0,
@@ -588,6 +597,7 @@ export class Herd extends Company {
         most: BRISK,
       });
     }
+    lowersStick(me);
   }
 
   /** The boy goes along, fetches those who have strayed, and plays. */
@@ -606,9 +616,12 @@ export class Herd extends Company {
     yield go(this.besideHerd(me, place), stage, { near: 0.3 });
     while (same()) {
       const stray = this.stray(place);
-      if (stray && stage === 'graze') yield follow(stray, 5, 'drive', { behind: 0.7 });
-      else
-        yield stay(me.dice.pick(['sit', 'play', 'squat']), me.dice.between(6, 16), 'mind', {
+      if (stray && stage === 'graze') {
+        drivesWithStick(me);
+        yield follow(stray, 5, 'drive', { behind: 0.7 });
+        lowersStick(me);
+      } else
+        yield stay(me.dice.pick(['sit', 'toss', 'squat']), me.dice.between(6, 16), 'mind', {
           until: () => !same(),
         });
     }

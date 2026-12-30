@@ -230,7 +230,7 @@ export class Baboons extends Company {
     let left = dice.between(...STANDS);
     while (left > 0 && this.out) {
       const seconds = dice.between(6, 14);
-      yield stay(dice.pick(['stand', 'lean', 'talk']), seconds, 'baboons');
+      yield stay(dice.pick(['stand', 'stand', 'talk']), seconds, 'baboons');
       left -= seconds;
     }
   }

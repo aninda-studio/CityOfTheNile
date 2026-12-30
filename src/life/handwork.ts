@@ -66,6 +66,7 @@ const HANDS: Readonly<Record<string, Hand>> = {
   lay: does('lay', 'brick'),
   lead: WALKS,
   lean: does('lean', 'staff'),
+  lever: does('lever', 'lever'),
   lift: LIFTS,
   'lift basket': LIFTS,
   mould: does('mould', 'mould'),

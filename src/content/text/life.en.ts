@@ -241,10 +241,10 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.face': 'Faces whoever comes. It will not be the first to run.',
 
   'life.doing.feed': 'On the way to better grazing.',
+  'life.doing.feed.feed': 'Strews grain for them.',
   'life.doing.feed.lift': 'Shakes out straw and cut reeds for them.',
   'life.doing.feed.people': 'Takes them out to feed.',
   'life.doing.feed.pigs': 'Off to the ash heap. Nobody needs to show it the way.',
-  'life.doing.feed.pour': 'Pours out grain for them.',
   'life.doing.feed.stock': 'Eats straw and cut reeds. There is no grass to be had just now.',
   'life.doing.feed.stock.going': 'On the way to its fodder. There is no grass to be had just now.',
   'life.doing.feed.stock.stand': 'Waits until there is room at the fodder.',
@@ -347,7 +347,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.meet.going': 'Off to see who that other dog is.',
 
   'life.doing.mind': 'Keeps an eye on the beasts.',
-  'life.doing.mind.play': 'Plays, with one eye on the beasts.',
+  'life.doing.mind.toss': 'Throws stones at a mark, with one eye on the beasts.',
 
   'life.doing.mother': 'Keeps close to its mother.',
   'life.doing.nurse': 'Lies still for its puppies.',
@@ -566,6 +566,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.dock': 'Lies at the dock for a night or two.',
   'life.doing.doorstep': 'Busy before the door of the house.',
   'life.doing.doorstep.going': 'On the way to the doorstep.',
+  'life.doing.doorstep.lean': 'Leans on the stick, and sees who goes by.',
   'life.doing.doorstep.mend': 'Mends something that was good enough yesterday.',
   'life.doing.doorstep.sieve': 'Sieves the flour.',
   'life.doing.doorstep.sit': 'Sits before the door.',

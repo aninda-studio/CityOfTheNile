@@ -18,6 +18,13 @@ export function shippedList(): LiveList {
   return list?.v === 2 ? list : EMPTY;
 }
 
+/** Skeletons whose bones lie like those of another (art/blender/live/builds.py): the old hold and bear what grown people do. */
+const LIKE: Readonly<Record<string, string>> = { old: 'adult' };
+
+/** Whether what was made for one skeleton lies right in the hands and on the back of another. */
+export const sharesThings = (made: string, bearer: string): boolean =>
+  made === bearer || LIKE[bearer] === made;
+
 /** What one of a kind may look like. */
 export interface Coat {
   readonly name: string;
@@ -232,7 +239,8 @@ export class Ids {
   thingFor(name: string, bearer: BodyRef | null): BodyRef | null {
     if (!bearer) return null;
     const afloat = bearer.set === 'boats';
-    const fits = ({ rig }: BodyRef): boolean => (afloat ? rig.startsWith(RIGGING) : rig === bearer.rig);
+    const fits = ({ rig }: BodyRef): boolean =>
+      afloat ? rig.startsWith(RIGGING) : sharesThings(rig, bearer.rig);
     const own = this.named.get(name);
     if (own && fits(own)) return own;
     for (const thing of this.family.get(name) ?? []) if (fits(thing)) return thing;

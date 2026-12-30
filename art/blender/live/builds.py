@@ -22,12 +22,12 @@ CHILD = Folk('child', 0.94, arms=0.90, joints=dict(
     arm=(-0.008, 0.096, 0.728), thigh=(0.0, 0.050, 0.452), shin=(0.006, 0.054, 0.240), foot=(-0.012, 0.055, 0.042)))
 
 BEAR = 'head shoulder yoke hands tray bag tool hip'               # each with its `-still`
-ADULT.acts('stand walk stroll run staff staff-still lead drive pull sling plough sow swim wade ' + ' '.join(f'{b} {b}-still' for b in BEAR.split()))
+ADULT.acts('stand walk stroll run staff staff-still lead drive drive-still pull pull-still sling plough sow swim wade ' + ' '.join(f'{b} {b}-still' for b in BEAR.split()))
 ADULT.acts('sit squat stool lean sleep talk greet bow prostrate humble shade cover cower shiver fan pray offer mourn dance clap flute harp drink eat')
 ADULT.acts('hoe reap reap-up pluck pluck-up glean bind winnow sieve sweep fork pour fill draw shaduf pick')
 ADULT.acts('lift lever heave chisel hammer beat polish saw adze chop mould tread lay turn blow mend write write-up count')
 ADULT.acts('grind quern pound knead bake stir spin weave loom wash milk feed feed-low')
 ADULT.acts('haul angle spear row paddle paddle-left pole steer split')
 OLD.acts('stand stroll staff staff-still sit squat stool lean sleep talk greet cover cower shiver pray drink eat mend spin split')
-YOUTH.acts('stand walk run sit squat sleep head head-still hands hands-still bag bag-still drive swim talk greet cover shiver eat sweep glean juggle jump toss wave')
+YOUTH.acts('stand walk run sit squat sleep head head-still hands hands-still bag bag-still drive drive-still swim talk greet cover shiver eat sweep glean juggle jump toss wave')
 CHILD.acts('stand walk run sit squat sleep cover shiver eat jump toss dig wave')

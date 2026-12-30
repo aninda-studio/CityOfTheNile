@@ -24,18 +24,23 @@ def lift(f, p, t):
     f.both(p, (0.215 + 0.050 * a, 0.0, 0.545 - 0.440 * a), apart=0.092, pole=(-0.6, 0.9, 0.0))
 
 
+LEVER = 1.02                                                      # from the right hand to its far end, as a share of the height
+
+
 @act('lever', moments=12, ms=2800)
 def lever(f, p, t):
-    """The end of a long wooden lever is pressed down with the weight of the body, held, and let up."""
+    """The end of a long wooden lever is pressed down with the weight of the body, held, and let up. Its other end stays where it is, on the
+    ground a man's length ahead."""
     a = ease(t, 0.06, 0.40) * (1 - ease(t, 0.60, 0.92))
     f.hips(p, x=-0.030 + 0.025 * a, z=f.p['root'][2] - 0.012 - 0.085 * a, down=8 + 18 * a)
     f.spine(p, down=8 + 20 * a)
     f.feet(p, r=(-0.095, 0.014, 16, 0.12), l=(0.060, 0.014, 8, 0.14))
     f.face(p, down=14 + 14 * a)
     z = 0.700 - 0.310 * a
-    m = turning(down=-4 + 20 * a)
-    f.hold(p, 'R', (0.205, 0.022, z), m, pole=(-0.6, 1.0, 0.3))
-    f.hold(p, 'L', (0.290, -0.022, z - 0.085 * math.sin(math.radians(20 * a - 4)) - 0.004), m, pole=(-0.4, 1.0, 0.3))
+    slope = math.asin((z - 0.045) / LEVER)
+    m = turning(down=math.degrees(slope))
+    f.hold(p, 'R', (0.205, 0.0, z), m, pole=(-0.6, 1.0, 0.3))
+    f.hold(p, 'L', (0.205 + 0.100 * math.cos(slope), 0.0, z - 0.100 * math.sin(slope)), m, pole=(-0.4, 1.0, 0.3))
 
 
 @act('heave', moments=12, ms=2600)

@@ -31,20 +31,23 @@ function person(told: Told): Kind {
   });
 }
 
+/** Their body is made 1.65 m tall, as men were; women were 1.50 to 1.54 m on the average (people-animals.md, part 1). */
+const OF_WOMEN = [0.88, 0.965] as const;
+
 /** Every body of people has an early form for the first two missions (`early-man`). */
 export const PEOPLE: readonly Kind[] = [
   person({ name: 'man', bodies: ['man', 'worker'] }),
   person({ name: 'worker', bodies: ['worker', 'man'] }),
   person({ name: 'herdsman', bodies: ['worker', 'man'] }),
   person({ name: 'driver', bodies: ['worker', 'man'] }),
-  person({ name: 'woman', bodies: ['woman', 'workwoman'], pace: mps(1.2), size: [0.93, 1.02] }),
-  person({ name: 'workwoman', bodies: ['workwoman', 'woman'], pace: mps(1.2), size: [0.93, 1.02] }),
+  person({ name: 'woman', bodies: ['woman', 'workwoman'], pace: mps(1.2), size: OF_WOMEN }),
+  person({ name: 'workwoman', bodies: ['workwoman', 'woman'], pace: mps(1.2), size: OF_WOMEN }),
   person({ name: 'elder', bodies: ['elder'], pace: mps(0.85), size: [0.93, 1.0], turn: 2.5, swims: 0 }),
   person({
     name: 'crone',
     bodies: ['crone', 'elder'],
     pace: mps(0.8),
-    size: [0.92, 0.99],
+    size: [0.88, 0.96],
     turn: 2.5,
     swims: 0,
   }),

@@ -23,7 +23,7 @@ def man(b):
     ADULT.wrap(b)
 
 
-@body(A, 'worker', near=580, far=165)
+@body(A, 'worker', near=580, far=200)
 def worker(b):
     """The linen loincloth of field, river and herd, m4 to m8."""
     ADULT.flesh(b)
@@ -31,7 +31,7 @@ def worker(b):
     cloth.loincloth(ADULT, b)
 
 
-@body(A, 'banded', near=560, far=165)
+@body(A, 'banded', near=560, far=245)
 def banded(b):
     """m3, field hands: still the narrow band of m2, but the hair cropped."""
     ADULT.flesh(b)
@@ -273,7 +273,7 @@ def first_woman(b):
     cloth.bushy(ADULT, b, room=0.008, back=-0.070)
 
 
-@body(A, 'early-man', near=640, far=180)
+@body(A, 'early-man', near=640, far=250)
 def early_man(b):
     """m2: the narrow band with its ends hanging, bushy hair down to the shoulders, some with a trimmed beard."""
     ADULT.flesh(b)
@@ -364,13 +364,14 @@ FINE = ('#e8e2d4', '#e4dccb')
 WHITE = ('#b9b2a6',) * 4
 
 COATS = {
-    **{k: coats(LINENS, LINENS) for k in ('man', 'man-bob', 'curly', 'woman', 'woman-late', 'reader', 'cloaked', 'cloaked-woman')},
+    # One in ten has gone grey, whatever they have on: who changes keeps skin and hair (src/life/town.ts, `wear`).
+    **{k: coats(LINENS, LINENS, grey=0.10) for k in ('man', 'man-bob', 'curly', 'woman', 'woman-late', 'reader', 'cloaked', 'cloaked-woman')},
     **{k: coats(WORN, WORN, grey=0.10) for k in ('worker', 'banded', 'net', 'shirt', 'herdsman', 'workwoman')},
     **{k: coats(FINE, FINE, skins=('light brown', 'brown', 'dark brown')) for k in ('official', 'official-long', 'official-fine', 'priest', 'sem', 'guard')},
     'stout': coats(FINE, FINE, grey=0.35, skins=('light brown', 'brown', 'dark brown')),
     **{k: coats(FINE[:1], ('#3f8478',), skins=('light brown', 'brown', 'dark brown')) for k in ('noble', 'noble-fine', 'lady', 'lady-late')},
     'nubian': [dict(name=n, colours=[s, '#171210', '#ddd3be', t], pied=0, common=c, missions=ALWAYS) for n, s, t, c in (('red leather', '#3f2c23', '#8a3f2a', 0.5), ('brown leather', '#4a3327', '#7a5636', 0.5))],
-    **{k: coats(('#b9a888', '#a8956f'), ('#5b4436', '#6a5240')) for k in ('first-man', 'first-caped', 'first-woman', 'early-man', 'early-woman')},
+    **{k: coats(('#b9a888', '#a8956f'), ('#5b4436', '#6a5240'), grey=0.10) for k in ('first-man', 'first-caped', 'first-woman', 'early-man', 'early-woman')},
     **{k: coats(LINENS[:2], LINENS[:2], hair=WHITE) for k in ('elder', 'crone', 'elder-cloaked')},
     **{k: coats(('#b9a888',), ('#5b4436',), hair=WHITE) for k in ('early-elder', 'early-crone')},
     **{k: coats(LINENS[:2], LINENS[:2]) for k in ('boy', 'boy-lock', 'girl', 'child', 'child-girl')},

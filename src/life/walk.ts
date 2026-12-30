@@ -62,12 +62,15 @@ export function turnBetween(from: number, to: number): number {
   return d;
 }
 
+/** A stick, or a hoe over the shoulder: with these one goes as fast as with empty hands, and runs if need be. */
+const WEIGHS_NOTHING: ReadonlySet<string> = new Set(['staff', 'drive', 'tool']);
+
 /** The speed it wants when it goes at `pace` times its own: slower with a load, in water and in great heat. */
 export function wantedSpeed(me: Being, pace: number, heat: number): number {
   const { kind } = me;
   const top = kind.gaits[kind.gaits.length - 1]?.speed ?? me.pace;
   let v = me.pace * pace;
-  if (me.bearing) v = Math.min(v, me.pace * 0.85);
+  if (me.bearing && !WEIGHS_NOTHING.has(me.bearing)) v = Math.min(v, me.pace * 0.85);
   if (heat > 0.6) v *= 1 - 0.25 * (heat - 0.6);
   if (me.sunk > 0) {
     // The first 35 centimetres of water take nearly half of the speed, more depth takes little more.
@@ -263,7 +266,9 @@ function movingAct(me: Being): string {
     if (has('float')) return 'float';
   }
   if (me.sunk > WADES_FROM && has('wade')) return 'wade';
-  if (me.bearing && has(me.bearing)) return me.bearing;
+  const brisk = kind.gaits[kind.gaits.length - 2]?.speed ?? Number.POSITIVE_INFINITY;
+  const runs = me.speed > brisk && WEIGHS_NOTHING.has(me.bearing);
+  if (me.bearing && has(me.bearing) && !runs) return me.bearing;
   if (me.step?.do === 'go' && me.step.gait && has(me.step.gait)) return me.step.gait;
   for (const { act, speed } of kind.gaits) {
     // It keeps the gait it has until the speed is clearly that of another.

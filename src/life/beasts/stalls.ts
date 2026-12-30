@@ -22,6 +22,7 @@ import { Alarm } from '../needs';
 import type { Door, Spot } from '../places';
 import { scatter } from '../scatter';
 import { follow, type GoWish, go, goInto, type Row, stay } from '../steps';
+import { drivesWithStick, lowersStick } from '../sticks';
 import { ageOfOne, counted, placeOf, temperOf } from '../telling';
 import type { Town } from '../town';
 import type { BeingCard } from '../types';
@@ -614,7 +615,9 @@ class Stall extends AtHome {
     }
     const last = this.hindmost((m) => !m.leaving && !this.isHere(m));
     if (last) {
+      drivesWithStick(me);
       yield follow(last, 5, 'drive', { behind: BEHIND, until: () => this.isHere(last) });
+      lowersStick(me);
       return;
     }
     const { seat } = this;
@@ -641,8 +644,10 @@ class Stall extends AtHome {
       for (;;) {
         const whom = this.members.filter((m) => isBeast(m) && m.leaving && !m.gone && !m.hidden).pop();
         if (!whom) break;
+        drivesWithStick(me);
         yield follow(whom, 5, 'drive', { behind: BEHIND, until: () => whom.gone || whom.hidden });
       }
+      lowersStick(me);
     }
     yield* super.depart(me);
   }

@@ -14,6 +14,7 @@ import { FIELDS, handsOf, rankOf } from './hands';
 import { BEFORE_THE_BRINK, type Spot } from './places';
 import { scatter } from './scatter';
 import { go, goInto, type Row, type Step, stay, stayTill } from './steps';
+import { STICK, takesStick } from './sticks';
 import { line, placeOf } from './telling';
 import type { BeingCard } from './types';
 import type { Wear } from './wardrobe';
@@ -36,6 +37,9 @@ const RESTS: readonly Doing[] = [
   ['talk', ''],
   ['squat', ''],
 ];
+/** An old man has his stick with him, and an old woman her spindle. */
+const OLD_MANS: readonly Doing[] = [...RESTS, ['lean', STICK], ['lean', STICK]];
+const OLD_WOMANS: readonly Doing[] = [...RESTS, ['spin', 'spindle']];
 const WOMENS: readonly Doing[] = [
   ['spin', 'spindle'],
   ['sieve', 'sieve'],
@@ -52,6 +56,8 @@ const WRAPPED: readonly Doing[] = [
   ['squat', ''],
   ['stand', ''],
 ];
+
+const isOldMan = (me: Being): boolean => me.kind.name === 'elder';
 
 class Household extends Company {
   protected override readonly ownHours = true;
@@ -278,7 +284,9 @@ class Household extends Company {
       yield stay(me.hidden ? 'grind' : 'sit', me.dice.between(15, 35), 'house');
       return;
     }
-    yield* this.beforeTheDoor(me, home, me.role === 'old' ? RESTS : me.role === 'man' ? MENS : WOMENS);
+    const doings =
+      me.role === 'man' ? MENS : me.role === 'woman' ? WOMENS : isOldMan(me) ? OLD_MANS : OLD_WOMANS;
+    yield* this.beforeTheDoor(me, home, doings);
   }
 
   private *play(me: Being, home: Building): Row {
@@ -303,7 +311,7 @@ class Household extends Company {
 
   private *evening(me: Being, home: Building): Row {
     if (me.hour < 19.5 && this.town.weather.heat > -0.5 && me.dice.chance(0.7)) {
-      yield* this.beforeTheDoor(me, home, RESTS);
+      yield* this.beforeTheDoor(me, home, isOldMan(me) ? OLD_MANS : RESTS);
       return;
     }
     yield* this.inside(me, home);
@@ -328,11 +336,16 @@ class Household extends Company {
       return;
     }
     me.empties();
+    // Under a cloak no hand is free, for a stick neither.
+    const stick = isOldMan(me) && !wraps;
+    if (stick) takesStick(me);
     yield go(spot, 'doorstep', { near: 0.12 });
     const [act, tool] = me.dice.pick(wraps ? WRAPPED : doings);
+    me.empties();
     me.hold(tool);
     yield stay(act, me.dice.between(15, 40), 'doorstep', { face: door.face + Math.PI });
-    me.hold('');
+    me.empties();
+    if (stick) takesStick(me);
   }
 
   /** The water, or a wall, stands between them and where they wanted to go: they do not try again for a while. */

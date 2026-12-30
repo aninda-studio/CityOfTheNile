@@ -4,7 +4,7 @@
     LOADS are named by what and how: `basket-head`, `sack-shoulder`, `pots-yoke`, `jar-hands`, `duck-bag`. The second word is the act that bears it (going.py).
     TOOLS lie along +x through the resting right fist, and the act turns the hand: `staff`, `sickle`, `hoe`.
 
-The old take the things of grown people (their bones lie alike); for the young some are made again in their size, `basket-head-youth`.
+The old take the things of grown people (their bones lie alike: `sharesThings` in src/life/ids.ts); for the young some are made again in their size, `basket-head-youth`.
 Shapes and measures: docs/research/visual/people-animals.md, part 2, and docs/research/visual/crafts-goods.md.
 """
 import math
@@ -12,8 +12,10 @@ import math
 import numpy as np
 
 from .builds import ADULT, YOUTH
+from .craft import LEVER
 from .field import BLADE, HANDLE, NARROW
 from .kit import body
+from .pose import turning
 
 WOOD, DARK, POT, PALE, BLACK = '#8c6a48', '#6c4e33', '#a4603e', '#c6b08a', '#3a241a'
 CANE, RIB, LINEN, MUD, BRICK = '#b8965a', '#7a5a34', '#ddd3be', '#66523f', '#8d775c'
@@ -432,6 +434,13 @@ def cane(f, b):
     rod(f, b, 'handR', tuple(g - (0.655, 0, 0)), tuple(g + (0.130, 0, 0)), 0.0080, '#86673f')
 
 
+@tool('crook', 14, 8)
+def crook(f, b):
+    """The same stick as `cane`, held near its foot and stretched out over the backs of cattle or geese."""
+    g = grip(f)
+    rod(f, b, 'handR', tuple(g - (0.130, 0, 0)), tuple(g + (0.655, 0, 0)), 0.0080, '#86673f')
+
+
 @tool('stick', 14, 8, young=True)
 def stick(f, b):
     """A drover's stick."""
@@ -837,6 +846,24 @@ def rope(f, b):
     c = np.array([0.0, 0.112, 0.535])
     way = np.array([math.cos(a), 0, math.sin(a)])
     b.tube('root', [f.at(tuple(c - way * 0.52)), f.at(tuple(c)), f.at(tuple(c + way * 0.52))], 0.0085 * f.h, part=ROPE, sides=4, tip=False, closed=True)
+
+
+@tool('lever', 14, 8)
+def lever(f, b):
+    """A pole of hard wood to shift blocks with, longer than a man."""
+    g = np.array(grip(f))
+    rod(f, b, 'handR', tuple(g - (0.130, 0, 0)), tuple(g + (LEVER, 0, 0)), 0.0150, '#7d5c3c', sides=5, end=0.0190)
+
+
+@tool('sheaf', 90, 36)
+def sheaf(f, b):
+    """The sheaf on the ground before whoever binds it. It hangs on the hips, which do not move in the act `bind`: they are 0.215 high and lean
+    26 degrees, and here that is taken back."""
+    back, hips = turning(down=-26), np.array(f.p['root'])
+    lies = lambda y, z: f.at(tuple(hips + back @ np.array([0.245, y, z - 0.215])))
+    line_ = [(-0.250, 0.052), (-0.120, 0.050), (0.0, 0.040), (0.110, 0.056), (0.215, 0.074), (0.290, 0.048)]
+    b.tube('root', [lies(y, r) for y, r in line_[:5]], [r * f.h for _, r in line_[:5]], part=STRAW, sides=8, tip=False, closed=True)
+    b.tube('root', [lies(y, r + 0.004) for y, r in line_[3:]], [(r + 0.004) * f.h for _, r in line_[3:]], part=GRAIN, sides=8, tip=False, closed=True)
 
 
 @tool('band', 24, 12)
