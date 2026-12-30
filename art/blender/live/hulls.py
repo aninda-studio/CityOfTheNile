@@ -72,6 +72,7 @@ class Hull:
     def __init__(self, length, breadth, mid, bow, stern, deck=0.055, draft=0.085, cut=(0.0, 0.0), high=(2.0, 2.0), flat=0.42, sharp=2.4, full=0.75, rows=15):
         self.length, self.breadth, self.mid, self.bow, self.stern = length, breadth, mid, bow, stern
         self.under, self.draft, self.cut, self.high, self.flat, self.sharp, self.full = deck, draft, cut, high, flat, sharp, full
+        self.closed = (0.0, 1.0)                                    # from where to where her deck is open: see `ends`
         self.rows = [0.5 - 0.5 * math.cos(math.pi * k / (rows - 1)) * (0.72 + 0.28 * abs(math.cos(math.pi * k / (rows - 1)))) for k in range(rows)]
 
     def x(self, s):
@@ -98,6 +99,10 @@ class Hull:
     def deck(self, s):
         a = abs(2 * s - 1)
         return self.rail(s) - self.under * (1 - 0.86 * ease(a, 0.45, 0.97))
+
+    def floor(self, s):
+        """What one stands on: the deck, or one of the little decks that close the ends (`ends`)."""
+        return self.deck(s) if self.closed[0] < s < self.closed[1] else self.rail(s) - 0.003
 
     def on(self, x, y=0.0, z=0.0):
         """A point so high above the deck."""
@@ -196,6 +201,7 @@ class Hull:
     def ends(self, b, part, edge, at=(0.08, 0.92), wide=0.024, tones=()):
         """The little decks that close the hull at both ends, level with the rail, and the rail that runs across an end cut square.
         With `tones` they are laid of planks, as the deck is."""
+        self.closed = at
         inner = lambda s: max(0.0, self.wide(s) - wide * 0.5)
         rng = np.random.default_rng(round(self.length * 1000))
         for s0, s1, q in ((0.0, at[0], -1), (at[1], 1.0, 1)):

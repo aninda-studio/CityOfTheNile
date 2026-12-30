@@ -116,6 +116,8 @@ const INDOORS = 0.1;
 /** Points that are nearer to each other than that, in tiles, count as one; and so far along the lane one goes straight. */
 const SAME = 0.04;
 const NEXT = 0.12;
+/** A place that is higher over the deck than that, in tiles, is on the roof of the house: one climbs up to it there. */
+const CLIMBS = 0.05;
 
 function houseOf(boat: Being): House | null {
   const [front, back] = seatsOf(boat, 'corner');
@@ -219,14 +221,19 @@ function round({ front, back }: House, a: Spot, b: Spot, via: (ahead: number, si
   via(b.ahead, lane * there);
 }
 
-/** Goes over the deck to one of her places, with empty hands. Whoever has no wish to be there any more stops at the next corner. */
+/**
+ * Goes over the deck to one of her places, with empty hands, up and down with it as it rises to both ends. Whoever has
+ * no wish to be there any more stops at the next corner.
+ */
 export function* goesOver(me: Being, boat: Being, to: Deck, why: Why, until: () => boolean): Row {
   if (me.bearer !== boat || me.skips > 0) return;
   const from = { ahead: me.deckX, side: me.deckY };
   if (apart(from, to) < SAME) return;
   me.hold('');
+  const on = (): number => deckAt(boat, me.deckX);
   for (const point of [...wayOver(boat, from, to), to]) {
-    yield aboard(boat, point, 'stand', 0, why);
+    const climbs = Math.abs(point.height - deckAt(boat, point.ahead)) > CLIMBS;
+    yield aboard(boat, point, 'stand', 0, why, climbs ? {} : { on });
     if (until()) return;
   }
 }

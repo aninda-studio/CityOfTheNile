@@ -79,6 +79,20 @@ describe('what somebody is doing, in words', () => {
     expect(key('ship', 'downriver', 'going', 'boats')).toBe('life.doing.downriver.ships');
   });
 
+  it('says what is done with her at the bank, and how it is with her there', () => {
+    for (const state of ['going', 'off', 'night', 'low', 'lower', 'hoist'])
+      expect(key('boat', 'moor', state, 'boats'), state).toBe(`life.doing.moor.boats.${state}`);
+    // A ship is called one only where there is nothing else to tell.
+    expect(key('ship', 'moor', 'night', 'boats')).toBe('life.doing.moor.boats.night');
+    expect(key('boat', 'ferry', 'flood', 'boats')).toBe('life.doing.ferry.boats.flood');
+    expect(key('boat', 'dock', 'low', 'boats')).toBe('life.doing.dock.boats.low');
+    // And of each of her crew what he does.
+    expect(key('worker', 'moor', 'haul', 'people')).toBe('life.doing.moor.haul');
+    expect(key('worker', 'moor', 'pole', 'people')).toBe('life.doing.moor.pole');
+    expect(key('worker', 'moor', 'braces', 'people')).toBe('life.doing.moor.braces');
+    expect(key('man', 'downriver', 'sound', 'people')).toBe('life.doing.downriver.sound');
+  });
+
   it('puts the lines of a card together, and what is known with its source', () => {
     const { title, doing, lines } = beingInWords({
       who: 1,

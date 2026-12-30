@@ -282,21 +282,65 @@ describe('the coats', () => {
 
 describe('the places of the crews', () => {
   const boats = LIST.sets.boats as SetEntry;
+  const file = bytesOf('boats');
   const hulls = models(boats).filter(([, model]) => model.kind === 'body');
+  const seatsOf = (model: ModelEntry, ...roles: string[]) =>
+    (model.seats ?? []).filter(([role]) => roles.includes(role));
   /** What a man can do aboard, and the act of the people with which he does it. */
   const DOES: Readonly<Record<string, string>> = {
     row: 'row',
     paddle: 'paddle',
     'paddle-left': 'paddle-left',
     steer: 'steer',
-    helm: 'squat',
+    'steer-left': 'steer-left',
+    helm: 'helm',
+    helms: 'helms',
     pole: 'pole',
     fish: 'angle',
-    look: 'stand',
-    roof: 'haul',
+    look: 'sound',
+    haul: 'haul',
+    roof: 'braces',
     deck: 'sit',
     cargo: 'stand',
+    lie: 'sleep',
+    cabin: 'sleep',
+    // On these one only sets foot: beside the deck house, and before its door.
+    corner: 'stand',
+    door: 'stand',
   };
+
+  type Corner = readonly [ahead: number, side: number, high: number];
+
+  /** How high the surfaces of a hull are over a point of it, from the keel up. Her oars, which move, do not count. */
+  function levelsOf(model: ModelEntry): (ahead: number, side: number) => number[] {
+    const [first, , from, indices] = model.near;
+    const bones = boats.rigs[model.rig]?.bones ?? [];
+    const faces: [Corner, Corner, Corner][] = [];
+    for (let i = 0; i < indices; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => {
+        const point = first + file.readUInt16LE(boats.indices[0] + (from + i + k) * 2);
+        const at = boats.points[0] + point * POINT;
+        const [ahead, side, high] = [0, 2, 4].map((o) => (file.readInt16LE(at + o) / 32767) * boats.reach);
+        return { moves: bones[file.readUInt8(at + 12)] !== 'root', corner: [ahead, side, high] as unknown };
+      });
+      if (!a || !b || !c || a.moves || b.moves || c.moves) continue;
+      faces.push([a.corner as Corner, b.corner as Corner, c.corner as Corner]);
+    }
+    return (x, y) =>
+      faces
+        .flatMap(([a, b, c]) => {
+          const all = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+          if (Math.abs(all) < 1e-9) return [];
+          const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / all;
+          const v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / all;
+          return Math.min(u, v, 1 - u - v) < -1e-6 ? [] : [u * a[2] + v * b[2] + (1 - u - v) * c[2]];
+        })
+        .sort((p, q) => p - q);
+  }
+
+  /** Tiles from a point to the nearest surface over or under it. */
+  const offDeck = (levels: readonly number[], high: number): number =>
+    Math.min(...levels.map((level) => Math.abs(level - high)));
 
   it('there are ten boats', () => {
     expect(hulls.map(([name]) => name).sort()).toEqual(
@@ -307,14 +351,69 @@ describe('the places of the crews', () => {
   it.each(hulls)('%s: each place lies on the deck, and the people have the act for it', (_name, model) => {
     const acts = LIST.sets.people?.rigs.adult?.acts ?? {};
     const [length, breadth] = model.box;
+    const levels = levelsOf(model);
     expect(model.seats?.length).toBeGreaterThan(2);
     for (const [role, ahead, side, height] of model.seats ?? []) {
       expect(Object.keys(DOES)).toContain(role);
       expect(Object.keys(acts)).toContain(DOES[role]);
       expect(Math.abs(ahead)).toBeLessThan(length / 2);
       expect(Math.abs(side)).toBeLessThan(breadth / 2);
-      expect(height).toBeGreaterThan(role === 'roof' ? 0.25 : 0.02);
-      expect(height).toBeLessThan(role === 'roof' ? 0.5 : 0.25);
+      // Six centimetres: no foot sinks in farther than that or stands higher above the planks.
+      expect(offDeck(levels(ahead, side), height), `${role} ${ahead} ${side}`).toBeLessThan(0.013);
+      expect(height).toBeGreaterThan(0.02);
+      // He who has the yard's ropes stands on the deck house, over the others' heads.
+      if (role === 'roof') expect(height).toBeGreaterThan(0.25);
+    }
+  });
+
+  const beds = hulls.filter(([, model]) => seatsOf(model, 'lie', 'cabin').length > 0);
+
+  it.each(beds)(
+    '%s: whoever sleeps lies on the planks from head to feet, in the house under its roof',
+    (_name, model) => {
+      const levels = levelsOf(model);
+      for (const [role, ahead, side, height, turn] of seatsOf(model, 'lie', 'cabin')) {
+        expect(Math.abs(turn)).toBe(90);
+        for (const along of [-0.12, 0, 0.12])
+          expect(
+            offDeck(levels(ahead + along, side), height),
+            `${role} ${ahead + along} ${side}`,
+          ).toBeLessThan(0.03);
+        if (role === 'cabin') expect(Math.max(...levels(ahead, side))).toBeGreaterThan(height + 0.15);
+      }
+    },
+  );
+
+  const housed = hulls.filter(([, model]) => seatsOf(model, 'corner').length > 0);
+
+  it('the five large boats have a house on deck, the small ones none', () => {
+    expect(housed.map(([name]) => name).sort()).toEqual('crescent ship ship-m3 ship-m7 ship-m8'.split(' '));
+  });
+
+  it.each(housed)('%s: one gets past the house on either side, and to its door', (_name, model) => {
+    const levels = levelsOf(model);
+    const [front, back] = seatsOf(model, 'corner');
+    if (!front || !back) throw new Error('no way past the house');
+    // Up to a man's head nothing stands over the planks where he goes.
+    const isFree = (ahead: number, side: number): boolean => {
+      const all = levels(ahead, side);
+      const high = front[3] + ((back[3] - front[3]) * (front[1] - ahead)) / (front[1] - back[1]);
+      const deck = all.reduce((a, b) => (Math.abs(a - high) < Math.abs(b - high) ? a : b));
+      return !all.some((level) => level > deck + 0.03 && level < deck + 0.33);
+    };
+    expect(front[2]).toBeCloseTo(back[2], 5);
+    for (let k = 0; k <= 40; k++) {
+      const ahead = front[1] + ((back[1] - front[1]) * k) / 40;
+      for (const side of [-front[2], front[2]]) expect(isFree(ahead, side), `${ahead} ${side}`).toBe(true);
+    }
+    // Between the beds and the door there is no wall; the door stands before the first bed or behind the last.
+    const doors = seatsOf(model, 'door');
+    const cabin = seatsOf(model, 'cabin');
+    expect(doors.length).toBe(Math.ceil(cabin.length / (doors.length > 1 ? 2 : cabin.length)));
+    for (const [, ahead, side] of doors) {
+      expect(side).toBe(0);
+      expect(ahead).toBeLessThanOrEqual(front[1] + 1e-6);
+      expect(ahead).toBeGreaterThanOrEqual(back[1] - 1e-6);
     }
   });
 
@@ -324,6 +423,6 @@ describe('the places of the crews', () => {
     const rowers = seats.filter(([role]) => role === 'row');
     expect(rowers.length).toBe(oars.length);
     for (const [, , , , turn] of rowers) expect(turn).toBe(180);
-    expect(seats.some(([role]) => role === 'steer' || role === 'helm' || role === 'pole')).toBe(true);
+    expect(seatsOf(model, 'steer', 'steer-left', 'helm', 'helms', 'pole').length).toBeGreaterThan(0);
   });
 });

@@ -316,7 +316,7 @@ export type Deck = Readonly<Pick<Ride, 'ahead' | 'side' | 'turn'> & { height: nu
 
 /**
  * Goes to a place on board of a boat and does something there for so many seconds, or until something is so. Whoever
- * comes from the bank steps over from where it stands.
+ * comes from the bank steps over from where it stands. `on`: how high the deck is where he is on his way there.
  */
 export function aboard(
   boat: Being,
@@ -324,10 +324,9 @@ export function aboard(
   act: string,
   seconds: number,
   why: Why,
-  more: { until?: () => boolean; beat?: () => number } = {},
+  more: { until?: () => boolean; beat?: () => number; on?: () => number } = {},
 ): Ride {
-  const { until = null, beat = null } = more;
-  const deck = (): number => height;
+  const { until = null, beat = null, on = (): number => height } = more;
   return {
     do: 'ride',
     why,
@@ -335,7 +334,7 @@ export function aboard(
     act,
     ahead,
     side,
-    height: deck,
+    height: on,
     turn,
     seconds,
     until,

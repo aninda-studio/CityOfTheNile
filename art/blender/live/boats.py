@@ -47,7 +47,7 @@ def steersman(b, hull, x, y):
 def poler(b, hull, x, q):
     """With the long pole at his right: on the left side of the boat he therefore looks to the stern."""
     s = hull.s(x)
-    b.seat('pole', x, q * (hull.wide(s) - STANDS), hull.deck(s), 0 if q > 0 else 180)
+    b.seat('pole', x, q * (hull.wide(s) - STANDS), hull.floor(s), 0 if q > 0 else 180)
 
 
 def poles(b, hull, *places):
@@ -60,7 +60,7 @@ def poles(b, hull, *places):
 def lookout(b, hull, x):
     """In the bow at the right rail, clear of the rope that holds the mast: his sounding pole goes down outside."""
     s = hull.s(x)
-    b.seat('look', x, hull.wide(s) - STANDS, hull.deck(s))
+    b.seat('look', x, hull.wide(s) - STANDS, hull.floor(s))
 
 
 def sleepers(b, hull, places, cabin=()):
@@ -263,7 +263,7 @@ def crescent(b):
         steersman(b, h, -0.80, q * 0.105)
     lookout(b, h, 1.00)
     poles(b, h, 1.00, -0.66)
-    sleepers(b, h, [(0.60, 0.153), (-0.62, 0.153)], cabin=(0.19, -0.19))
+    sleepers(b, h, [(0.54, 0.153), (-0.52, 0.153)], cabin=(0.19, -0.19))
     ways(b, h, -0.39, 0.39, 0.200, 0.39, 0.0)
 
 
@@ -449,7 +449,7 @@ SHIP_RIG = rig('ship', SHIP_OARS)
 acts(SHIP_RIG, SHIP_OARS, sails=True)
 HOUSE = dict(x0=-0.66, x1=0.12, half=0.155, tall=0.275)
 SHIP_CREW = dict(steer=((-0.85, 0.22), (-0.90, -0.22)), look=1.03, pole=-0.70, haul=(0.262, (0.155, -0.075, -0.305, -0.535)), roof=(-0.46, 0.0, SHIP.deck(0.5) + HOUSE['tall'] + 0.008),
-                 cargo=((0.52, 0.0), (0.78, 0.0)), paddle=(-0.70, -0.46, -0.22, 0.02, 0.26, 0.50), lie=((0.60, 0.155), (0.92, 0.155)), cabin=(-0.47, -0.12))
+                 cargo=((0.52, 0.0), (0.78, 0.0)), paddle=(-0.70, -0.46, -0.22, 0.02, 0.26, 0.50), lie=((0.58, 0.155), (0.88, 0.155)), cabin=(-0.47, -0.12))
 
 
 @SHIP_RIG.act('paddle', moments=2, ms=1700)
