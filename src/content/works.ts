@@ -82,6 +82,8 @@ export const WORKS = {
     pyramidArt: 'Egyptian Art in the Age of the Pyramids (The Metropolitan Museum of Art, New York, 1999)',
     rossel:
       'S. Rossel and others, "Domestication of the donkey: timing, processes, and indicators", Proceedings of the National Academy of Sciences 105 (2008), abstract',
+    souliman:
+      'Z. Souliman, "Models of granaries from Tell el-Dabaa-Qanan", poster, Ninth Delta Survey Conference (Egypt Exploration Society)',
     teeterBefore:
       'E. Teeter (ed.), Before the Pyramids: The Origins of Egyptian Civilization (Oriental Institute, Chicago, 2011)',
     vanNeer: 'W. Van Neer, "La pêche dans le Nil égyptien durant la Préhistoire", Archéo-Nil 4 (1994)',

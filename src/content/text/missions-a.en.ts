@@ -163,6 +163,10 @@ const M1: Record<string, string> = {
 const M2: Record<string, string> = {
   ...turningStand('mission.m2'),
   ...firstBreweries('mission.m2'),
+  'mission.m2.as.b.granary.h':
+    'Built pits for grain first appear between c. 3800 and c. 3500 BC, and small clay models show round bins from about this time. The excavators of Nekhen speak of grain stores near its breweries. How many bins stood together, and in what kind of yard, is not known: the few low ones shown here, half sunk in the ground, are a reasoned guess.',
+  'mission.m2.as.b.storehouse.h':
+    'No storehouse built of brick is known from this age. What has been found is simpler: pits lined with mud, jars sunk in the ground up to the neck, and low round bins of mud, one of them closed with a rough slab of limestone. That such stores stood together behind a fence is a guess.',
   'mission.m2.title': 'Nekhen',
   'mission.m2.place': 'Nekhen, in the far south',
   'mission.m2.date': 'c. 3500 BC',

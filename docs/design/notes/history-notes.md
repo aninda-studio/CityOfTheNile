@@ -51,10 +51,10 @@
 | `b.brickyard.h` | E5 4.1; E7 4.5; engineering.md | Emery, "Mud-Brick" and "Mud-Brick Architecture", both 2011 |
 | `b.woodcutter.h` | E1 10; E2 8; land-plants.md | Butzer 1976; Lucas 1948; Breasted 1906, I §§ 146–148 (the forty ships) |
 | `b.quarry.h` | E7 3.1; crafts-goods.md. No. 5 | Harrell and Storemyr 2009; Bloxam 2010, pp. 2–7 (fire on p. 4); Engelbach 1922, pp. 12–13 (dolerite is tough) and 1923; Lightbody 2016 |
-| `b.potter.h` | E5 4.1; crafts-goods.md. No. 6 | Nicholson 2009 and 2010; Knoblauch 2026, p. 250 (one kiln of the Middle Kingdom in Nubia, its ash judged by eye: mainly grass) |
+| `b.potter.h` | E5 4.1; crafts-goods.md. No. 6 | Nicholson 2009 and 2010; Knoblauch 2026, p. 250 (one kiln of the Middle Kingdom in Nubia, its ash judged by eye: mainly grass); the first kiln pictured: the tomb of Ti, c. 2450 BC, plates LXVI and LXXI (crafts-goods.md, "When") |
 | `b.weaver.h` | E6 6.2; E5 1.5 and 4.1; crafts-goods.md | Ling Roth 1913; Hayes 1965 (first signs of weaving); Haring 2009 |
 | `b.papyrusMaker.h` | E5 4.1 and 2.1; crafts-goods.md | Leach 2009, pp. 2–3; Tallet 2017 |
-| `b.coppersmith.h` | E5 4.3; crafts-goods.md. No. 7 | Davey and Hayes 2023, pp. 22 and 25; Lucas 1948, p. 253 |
+| `b.coppersmith.h` | E5 4.3; crafts-goods.md. No. 7 | Davey and Hayes 2023, pp. 11–28 (the lidded crucible with the fire inside, 12 by 9 cm; pp. 22 and 25); Lucas 1948, p. 253 |
 | `b.goldsmith.h` | E5 4.1 and 4.3; crafts-goods.md | Klemm and others 2001; Harrell 2012, pp. 4–13; Lucas 1948 |
 | `b.storehouse.h` | E5 1.1; town-boats.md. No. 66 | Eyre 1999, p. 46; Haring 2009; Katary 2011 |
 | `b.market.h` | E5 1.2 and 1.5; town-boats.md. No. 69 | Bárta, "Fetekti"; Haring 2009. That an earlier market is a guess is said in the note |
@@ -151,6 +151,8 @@
 | `mission.m1.as.b.pasture.h` | E2 3; animals-kept.md | Linseele and others 2014; Hayes 1965 |
 | `mission.m1.as.good.mudbrick.h` | E2 3. Nos 62 and 64 | Teeter 2011, pp. 45–47; Hayes 1965, pp. 104–107 |
 | `mission.m2.as.b.bakery.h`, `mission.m3.as.b.bakery.h` | homes-food.md; E2 5 | Hierakonpolis Expedition, HK24 and HK11C; Teeter 2011; Peet and Loat 1913; Harvard Gazette 2021 (Abydos: long buildings with about forty vats each, more than 5,917 US gallons at a time, about 22,400 litres) |
+| `mission.m2.as.b.granary.h` | homes-food.md, granary, "When" (m2) | Bardoňová 2019, p. 49 (built round pits c. 3800–3500 BC); Souliman (clay models); Teeter 2011, pp. 33–44 (silos near the breweries of Nekhen). That no row and no yard is known is said in the note |
+| `mission.m2.as.b.storehouse.h` | town-boats.md, storehouse, "When" (m2) | Moeller 2016, chapter 4 (pits lined with mud, sunk jars, bins; no store of brick); Brunton and Caton-Thompson 1928 (the bin with its slab, somewhat older). The fence and the yard are a guess, and the note says so |
 | `mission.m2.as.disc.pottersWheel.h`, and the same in m3 and m4; m5 has a note of its own | crafts-goods.md. No. 16 | Nicholson 2009, p. 5; Wodzińska 2009–2010 (a turning device without an axle in the middle); Doherty 2021, pp. 300–301 (when the wheel came, and what was still made by hand) |
 | `mission.m8.as.b.greatTemple.h` | E3 4.2; religion-works.md. Nos 12 and 112 | Sullivan 2010; Digital Karnak; the Egyptian ministry; University of Memphis |
 

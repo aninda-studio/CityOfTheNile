@@ -27,10 +27,10 @@ const TEXT = 'mission.m2';
 /**
  * The potter's wheel is about a thousand years younger than this mission: it is shown as the low
  * turning stand that came before it. The note on bread and beer tells of the breweries of this age, not of
- * the bakeries of Giza.
+ * the bakeries of Giza, and those on the stores tell of pits and bins, not of the magazines of kings.
  */
 const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
-  [...TURNING_STAND, 'b.bakery.h'].map((key) => [key, `${TEXT}.as.${key}`]),
+  [...TURNING_STAND, 'b.bakery.h', 'b.granary.h', 'b.storehouse.h'].map((key) => [key, `${TEXT}.as.${key}`]),
 );
 
 const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({

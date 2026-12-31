@@ -164,7 +164,8 @@ def stain(x, y, rx, ry, tone, strength=0.8, salt=0, z=0.004, wave=9.0):
     nt.links.new(both.outputs[0], out.inputs[0])
     n = 24
     with stage.item():
-        mesh([(x + rx * 1.25 * math.cos(math.tau * i / n), y + ry * 1.25 * math.sin(math.tau * i / n), z) for i in range(n)], [tuple(range(n))], m, name='stain')
+        o = mesh([(x + rx * 1.25 * math.cos(math.tau * i / n), y + ry * 1.25 * math.sin(math.tau * i / n), z) for i in range(n)], [tuple(range(n))], m, name='stain')
+        o.visible_shadow = False
 
 
 def hollow(x, y, a, b, deep, tones, steps=0, floor=0.62):

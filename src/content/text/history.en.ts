@@ -52,13 +52,13 @@ export const TEXT: Readonly<Record<string, string>> = {
 
   // ---- buildings: crafts
   'b.potter.h':
-    'Pots were the containers of daily life: beer jars, bread moulds, cooking pots and storage jars. Everyday wares were made of Nile mud, which fires red-brown. At first they were baked in heaps or pits; by the pyramid age there were round kilns of brick, and one of a later age, dug up in Nubia, had burned mostly grass.',
+    'Pots were the containers of daily life: beer jars, bread moulds, cooking pots and storage jars. Everyday wares were made of Nile mud, which fires red-brown. At first they were baked in pits or heaps, under mud and broken pots; round kilns of brick are first pictured c. 2450 BC, and one of a later age, dug up in Nubia, had burned mostly grass.',
   'b.weaver.h':
     'Almost all clothing was linen, woven from flax and usually left undyed. Women probably sold cloth at market, and linen was a common means of payment. The first known signs of weaving in Egypt come from its earliest farming sites.',
   'b.papyrusMaker.h':
     'Papyrus is a tall plant of the marshes. Its pith was sliced, laid in two crossed layers, beaten and dried into sheets for writing. The oldest written papyri yet found are the logbook of a boat crew that carried stone for the Great Pyramid.',
   'b.coppersmith.h':
-    'The working metal of the pyramid age was copper, often with a little arsenic from the ore, which makes it harder. The ore came from the Eastern Desert and Sinai; the metal was melted over charcoal, and men blew the fire through long pipes. Copper chisels, saws and drills cut wood and stone, and flint tools stayed in use beside them.',
+    'The working metal of the pyramid age was copper, often with a little arsenic from the ore, which makes it harder. The ore came from the Eastern Desert and Sinai; the metal was melted in lidded clay pots about 12 cm wide, with the charcoal burning inside them, and men blew the fire through long pipes. Copper chisels, saws and drills cut wood and stone, and flint tools stayed in use beside them.',
   'b.goldsmith.h':
     'Gold came from mines in the Eastern Desert and in Nubia, to the south. Goldsmiths made collars, amulets and ornaments, set with stones such as carnelian and turquoise.',
 

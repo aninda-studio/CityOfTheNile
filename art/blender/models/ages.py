@@ -558,7 +558,7 @@ def bakery_bank():
         fence = ()
     else:
         banks = ((0.06, 0.32, 2.20, 0.56, 12, 0), (0.62, 1.22, 2.30, 0.54, 13, 3))
-        bin_at, jars_at, wood, sieve_at = (2.64, 0.50), ((2.42, 0.80), (2.54, 0.84), (2.66, 0.86), (2.78, 0.82)), (0.32, 1.80), (0.30, 1.34)
+        bin_at, jars_at, wood, sieve_at = (2.64, 0.50), ((2.90, 0.70), (2.93, 0.82), (2.89, 0.93), (2.82, 1.03)), (0.32, 1.80), (0.30, 1.34)
         fence = ((0.08, 0.14), (0.80, 0.10), (1.62, 0.13))
 
     def stretch(k, t):
@@ -591,7 +591,8 @@ def bakery_bank():
                 rod((bin_at[0] - 0.14, bin_at[1] + 0.03 * i, 0.012), (bin_at[0] + 0.02, bin_at[1] + 0.03 * i + 0.008, 0.014), 0.0115, 'breadpotred', n=7)
             if step in (1, 2):
                 folk(wood[0], wood[1] - 0.24, 'tread', 's', wear='loin', who='early-man')
-                folk(banks[0][0] + 1.4, banks[0][1] + banks[0][3] + 0.13, 'lay', 'n', wear='loin', who='early-man')
+                done = banks[0][4] * (step - 0.4) / 2.3     # at the end of the row that is growing
+                folk(banks[0][0] + 0.13 + 0.174 * done, banks[0][1] + banks[0][3] + 0.10, 'lay', 'n', wear='loin', who='early-man')
         return
     for k, bank in enumerate(banks):
         x, y, w, d, n, open_ = bank
@@ -814,7 +815,7 @@ def potter_early():
                 matfence(fence[:step], 0.24, coat=0.1, salt=v)
             if step in (1, 2):
                 folk(clay_at[0] + (0.40 if v == 0 else -0.40), clay_at[1] - 0.08, 'hoe', 'w' if v == 0 else 'e', wear='loin', holds='hoe', who='early-man')
-                folk(bank[2][0] + (0.26 if v == 0 else -0.26), bank[2][1] + 0.26, 'daub', 'n', wear='loin', who='early-man')
+                folk(bank[2][0] + (0.26 if v == 0 else -0.26), bank[2][1] + 0.26, 'lay', 'n', wear='loin', who='early-man')
         return
     # the whole yard is trodden earth full of broken pots; they lie thickest where the fires are
     beaten(0.02, 0.62, 1.96, 1.34, 'ages-floor', salt=v + 20, soft=0.8)

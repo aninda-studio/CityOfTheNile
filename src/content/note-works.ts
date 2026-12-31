@@ -170,6 +170,8 @@ export const NOTE_WORKS: Readonly<Record<string, readonly string[]>> = {
   'mission.m1.as.b.pasture.h': [early.linseele, early.hayesAncient],
   'mission.m1.as.good.mudbrick.h': [early.teeterBefore, early.hayesAncient],
   'mission.m2.as.b.bakery.h': FIRST_BREWERIES,
+  'mission.m2.as.b.granary.h': [economy.bardonova, early.souliman, early.teeterBefore],
+  'mission.m2.as.b.storehouse.h': [early.moellerUrbanism, pictures.brunton],
   'mission.m3.as.b.bakery.h': FIRST_BREWERIES,
   'mission.m2.as.disc.pottersWheel.h': TURNING_STAND,
   'mission.m3.as.disc.pottersWheel.h': TURNING_STAND,

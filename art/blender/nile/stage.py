@@ -392,10 +392,17 @@ def everything():
 
 
 def join_all():
-    """One object for the whole model: quicker to render than hundreds."""
-    parts = everything()
+    """One object for the whole model: quicker to render than hundreds. A second one for the films that lie on the ground
+    (trodden earth, ash, washed-down mud): they throw no shadow, and no corner is darkened by them."""
+    solids, films = [o for o in everything() if o.visible_shadow], [o for o in everything() if not o.visible_shadow]
+    _join('whole', solids)
+    _join('films', films)
+
+
+def _join(name, parts):
     if len(parts) < 2:
         return
+    dark, spread = parts[0].visible_shadow, all(o.visible_diffuse for o in parts)
     dep = bpy.context.evaluated_depsgraph_get()
     import bmesh
     mats, slot, verts = [], {}, []
@@ -415,12 +422,13 @@ def join_all():
         for f in bm.faces[start:]:
             f.material_index = table[min(f.material_index, len(table) - 1)]
         bpy.data.meshes.remove(me)
-    whole = bpy.data.meshes.new('whole')
+    whole = bpy.data.meshes.new(name)
     bm.to_mesh(whole)
     bm.free()
     for m in mats:
         whole.materials.append(m)
     for o in parts:
         bpy.data.objects.remove(o, do_unlink=True)
-    o = bpy.data.objects.new('whole', whole)
+    o = bpy.data.objects.new(name, whole)
+    o.visible_shadow, o.visible_diffuse = dark, spread
     bpy.context.collection.objects.link(o)

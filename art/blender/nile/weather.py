@@ -112,4 +112,5 @@ def skirts():
         for f in me.polygons:
             f.use_smooth = True
         o = bpy.data.objects.new('skirt', me)
+        o.visible_shadow = False
         bpy.context.collection.objects.link(o)

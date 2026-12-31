@@ -189,9 +189,17 @@ describe('readAs and drawAs: the missions', () => {
     'life.doing.work.turn': `mission.${id}.as.life.doing.work.turn`,
   });
 
-  /** What each mission other than the first reads otherwise. In missions 2 and 3 also the note on bread and beer. */
+  /**
+   * What each mission other than the first reads otherwise. In missions 2 and 3 also the note on bread and beer, and
+   * in mission 2, before the first kings, those on the granary and the storehouse.
+   */
   const READ_AS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-    m2: { ...turningStand('m2'), 'b.bakery.h': 'mission.m2.as.b.bakery.h' },
+    m2: {
+      ...turningStand('m2'),
+      'b.bakery.h': 'mission.m2.as.b.bakery.h',
+      'b.granary.h': 'mission.m2.as.b.granary.h',
+      'b.storehouse.h': 'mission.m2.as.b.storehouse.h',
+    },
     m3: { ...turningStand('m3'), 'b.bakery.h': 'mission.m3.as.b.bakery.h' },
     m4: turningStand('m4'),
     m5: turningStand('m5'),
