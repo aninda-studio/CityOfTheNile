@@ -58,6 +58,8 @@ export interface Go extends Told {
   way: readonly Point[] | null;
   /** That way is trodden into the ground: it keeps to it and to no side of its own, also over the dry bed of the river. */
   trodden: boolean;
+  /** At the brink of water that is deeper than this, in tiles, it stops. */
+  deep: number;
 }
 
 export interface Stay extends Told {
@@ -214,7 +216,18 @@ export interface StayWish {
 export type GoWish = Partial<
   Pick<
     Go,
-    'pace' | 'near' | 'by' | 'into' | 'gate' | 'face' | 'waits' | 'atMost' | 'gait' | 'insists' | 'trodden'
+    | 'pace'
+    | 'near'
+    | 'by'
+    | 'into'
+    | 'gate'
+    | 'face'
+    | 'waits'
+    | 'atMost'
+    | 'gait'
+    | 'insists'
+    | 'trodden'
+    | 'deep'
   >
 >;
 
@@ -239,6 +252,7 @@ export function go(to: Point, why: Why, wish: GoWish = {}): Go {
     insists: wish.insists ?? true,
     way: to.way ?? null,
     trodden: wish.trodden ?? false,
+    deep: wish.deep ?? Number.POSITIVE_INFINITY,
   };
 }
 

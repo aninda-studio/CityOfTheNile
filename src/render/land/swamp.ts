@@ -290,21 +290,46 @@ export function withoutSwamps(map: MapState): Float32Array {
 
 /**
  * The gully in which an arm runs out through the bank: as a distance into the river, `foot` where it meets the river and
- * `lip` where it has climbed to the bed of the arm, `inland` tiles from there. At low water it lies dry.
+ * `lip` where it has climbed to the bed of the arm, `inland` tiles from there. At low water it lies dry. In its last
+ * `fades` tiles it runs out into the bed of the arm, so that it has no edge there.
  */
-const GULLY = { foot: 0.17, lip: -0.17, inland: 1.3 } as const;
+const GULLY = { foot: 0.17, lip: -0.17, inland: 1.3, fades: 0.8 } as const;
 
 /**
  * Where an arm meets the river its bank has a gap: the flood has run in there every summer, and out again every autumn.
  * The distances into the river, `out` in its bed as it was laid and `ashore` before that, go on inland in the gully, so
- * that the line of the bank bends round it.
+ * that the line of the bank bends round it. Its sides are those of the arm as it is painted, with the same small bends:
+ * `W` points across, `scale` to a tile.
  */
-export function cutMouths(swamp: Float32Array, ashore: Float32Array, out: Float32Array): void {
+export function cutMouths(
+  swamp: Float32Array,
+  ashore: Float32Array,
+  out: Float32Array,
+  W: number,
+  scale: number,
+): void {
+  const H = swamp.length / W;
+  const painted = (x: number, y: number): number => {
+    const small = cloudAt(x, y, SMALL, 0) - 0.5;
+    const fine = cloudAt(x, y, SMALL, 3) - 0.5;
+    const u = clamp(
+      (x + (cloudAt(x, y, MIDDLING, 0) - 0.5) * 0.9 + small * 0.35) * scale - 0.5,
+      0,
+      W - 1.001,
+    );
+    const v = clamp((y + (cloudAt(x, y, MIDDLING, 3) - 0.5) * 0.9 + fine * 0.35) * scale - 0.5, 0, H - 1.001);
+    const [a, b] = [u - Math.floor(u), v - Math.floor(v)];
+    const o = Math.floor(v) * W + Math.floor(u);
+    const row = (k: number): number => (swamp[k] as number) * (1 - a) + (swamp[k + 1] as number) * a;
+    return row(o) * (1 - b) + row(o + W) * b;
+  };
   for (let i = 0; i < swamp.length; i++) {
-    const inside = swamp[i] as number;
     const far = ashore[i] as number;
-    if (inside <= 0 || far <= -GULLY.inland || far >= 2) continue;
-    const open = step(0, 0.4, inside);
+    // The bends are less than a tile wide: farther out no point of the arm is painted.
+    if ((swamp[i] as number) <= -1 || far <= -GULLY.inland || far >= 2) continue;
+    const inside = painted(((i % W) + 0.5) / scale, (Math.floor(i / W) + 0.5) / scale);
+    if (inside <= 0) continue;
+    const open = step(0, 0.4, inside) * step(-GULLY.inland, GULLY.fades - GULLY.inland, far);
     const at = GULLY.foot + ((GULLY.foot - GULLY.lip) * Math.min(0, far)) / GULLY.inland;
     const laid = out[i] as number;
     if (far < at) ashore[i] = far + (at - far) * open;

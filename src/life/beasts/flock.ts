@@ -429,6 +429,11 @@ export class Flock extends Company {
     return true;
   }
 
+  /** How deep the water may be at most into which one of them steps on its feet. */
+  get brink(): number {
+    return this.swims ? Number.POSITIVE_INFINITY : this.habit.deep;
+  }
+
   /** Whether one of them can stand there, or swim there. */
   stands(x: number, y: number): boolean {
     const { town, habit } = this;

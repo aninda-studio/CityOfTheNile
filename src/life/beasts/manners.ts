@@ -56,7 +56,7 @@ function* probe(me: Being, flock: Flock, same: () => boolean): Row {
     if (flock.resting) continue;
     yield stay('probe', me.dice.between(1.7, 5), 'probe', { until });
     const next = nextStep(me, flock, 0.1, 0.34);
-    if (next && same()) yield go(next, 'probe', { near: 0.04, pace: 0.9 });
+    if (next && same()) yield go(next, 'probe', { near: 0.04, pace: 0.9, deep: flock.brink });
   }
 }
 
@@ -68,7 +68,7 @@ function* sweep(me: Being, flock: Flock, same: () => boolean): Row {
     if (flock.resting) continue;
     yield stay('sweep', me.dice.between(1, 2.4), 'sweep', { until });
     const next = nextStep(me, flock, 0.2, 0.55);
-    if (next && same()) yield go(next, 'sweep', { near: 0.05, pace: 1.1 });
+    if (next && same()) yield go(next, 'sweep', { near: 0.05, pace: 1.1, deep: flock.brink });
   }
 }
 
@@ -85,7 +85,7 @@ function* stalk(me: Being, flock: Flock, same: () => boolean): Row {
     yield stay(dice.chance(0.7) ? 'alert' : 'stand', dice.between(6, 24), 'stalk', { until });
     for (let k = 1 + Math.floor(dice.roll() * 3); k > 0 && same(); k--) {
       const next = nextStep(me, flock, 0.07, 0.2);
-      if (next) yield go(next, 'stalk', { near: 0.03, pace: 0.7 });
+      if (next) yield go(next, 'stalk', { near: 0.03, pace: 0.7, deep: flock.brink });
       yield stay('alert', dice.between(0.6, 2.2), 'stalk', { until });
     }
     if (same() && dice.chance(0.45)) {
@@ -104,7 +104,7 @@ function* run(me: Being, flock: Flock, same: () => boolean): Row {
     yield* between(me, flock, same);
     if (flock.resting) continue;
     const next = nextStep(me, flock, 0.18, 0.7);
-    if (next) yield go(next, 'run', { near: 0.05, pace: dice.between(1.6, 2.8) });
+    if (next) yield go(next, 'run', { near: 0.05, pace: dice.between(1.6, 2.8), deep: flock.brink });
     yield stay('alert', dice.between(0.4, 1.7), 'look', { until });
     if (same() && dice.chance(0.6)) yield stay('peck', dice.between(0.9, 1.8), 'peck', { until });
   }
@@ -118,7 +118,7 @@ function* pick(me: Being, flock: Flock, same: () => boolean): Row {
     if (flock.resting) continue;
     yield stay('peck', me.dice.between(1.2, 4.2), 'peck', { until });
     const next = nextStep(me, flock, 0.05, 0.3);
-    if (next && same()) yield go(next, 'peck', { near: 0.03 });
+    if (next && same()) yield go(next, 'peck', { near: 0.03, deep: flock.brink });
   }
 }
 
@@ -142,7 +142,7 @@ function* hop(me: Being, flock: Flock, same: () => boolean): Row {
   while (same()) {
     yield stay('peck', me.dice.between(0.5, 1.8), 'peck', { until });
     const next = nextStep(me, flock, 0.03, 0.16);
-    if (next && same()) yield go(next, 'peck', { near: 0.02, pace: 1.3 });
+    if (next && same()) yield go(next, 'peck', { near: 0.02, pace: 1.3, deep: flock.brink });
     if (me.dice.chance(0.12)) yield stay('alert', me.dice.between(0.4, 1.4), 'look', { until });
   }
 }

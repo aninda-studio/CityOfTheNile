@@ -379,7 +379,7 @@ export function formOf(map: MapState): Form {
   const out = shoreDistance(river, W, H);
   const ashore = out.slice();
   const { gentle, flat } = layBed(map, river, out, s);
-  cutMouths(swamp, ashore, out);
+  cutMouths(swamp, ashore, out, W, s);
   const relief = new Float32Array(n * 4);
   for (let y = 0, i = 0; y < H; y++) {
     for (let x = 0; x < W; x++, i++) {
