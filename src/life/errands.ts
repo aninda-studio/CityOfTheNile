@@ -147,6 +147,7 @@ class Household extends Company {
     yield* this.dresses(me, home, b ? wornAt(town, me, b) : me.role === 'man' ? 'toil' : 'town');
     const on = (): boolean => me.hour < until && handsOf(town).jobOf(me) === job;
     const ended = yield* b ? atWork(town, me, b, on) : fieldsOf(town).work(me, on);
+    if (b) handsOf(town).leaves(me, b);
     if (ended === 'nothing') yield* this.aboutTheHouse(me, home);
     else if (ended === 'cutOff') yield* this.cutOff(me, home);
   }

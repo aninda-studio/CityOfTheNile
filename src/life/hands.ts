@@ -26,6 +26,26 @@ const EITHER: ReadonlySet<BuildingId> = new Set(['garden', 'dateGrove', 'shrine'
  * lacking women come. From the third on no picture shows them at men's work, and a place rather stays empty.
  */
 const KNOWN_FROM = 3;
+/**
+ * Where the work goes by turns: in a workshop or a store there is more to do than there are hands, and nobody does the
+ * same thing all day. Whoever comes back to it in the morning or from the noon rest goes to what has been left undone
+ * longest. In a school or a temple everybody has a place of their own.
+ */
+export const BY_TURNS: ReadonlySet<BuildingId> = new Set([
+  'bakery',
+  'coppersmith',
+  'granary',
+  'market',
+  'potter',
+  'reedCutter',
+  'storehouse',
+]);
+/**
+ * The figure in the picture that writes, counts or weighs there. Where the work goes by turns it is the one of the crew
+ * who stands highest, and he stays at it; but whoever is alone there does the work itself.
+ */
+const CLERK = 'official';
+const CLERKS_RANK = 3;
 /** From this age on women glean behind the reapers, and later pull flax beside them: one in four of the hands. [guess] */
 const GLEANERS = { from: 7, every: 4 };
 
@@ -86,6 +106,8 @@ interface Deal {
   readonly works: readonly WorkPlace[];
   readonly folk: readonly WorkPlace[];
   readonly seats: (Being | undefined)[];
+  /** Since which second of the town each place has been left; the lowest is the next that is taken. */
+  readonly left: number[];
 }
 
 /**
@@ -113,18 +135,28 @@ export class Hands {
     return this.jobs.get(me.who);
   }
 
-  /** Which of the places at work is theirs. They keep it as long as the picture of the building stays the same. */
+  /** Which of the places at work is theirs. They keep it until they leave it, or the picture of the building changes. */
   seatOf(me: Being, b: Building): Seat {
     const works = this.town.places.works(b);
     let deal = this.deals.get(b.id);
     if (deal?.works !== works || !deal.seats.includes(me)) {
       const crew = this.crews.get(b.id);
       if (!crew?.includes(me)) return NONE;
-      deal = dealt(works, crew, deal);
+      deal = dealt(b, works, crew, deal);
       this.deals.set(b.id, deal);
     }
     const at = deal.seats.indexOf(me);
     return { place: deal.folk[at] ?? null, beyond: Math.max(0, at - deal.folk.length) };
+  }
+
+  /** Somebody's morning or afternoon at work is over. Where it goes by turns, their place is there for the next one now. */
+  leaves(me: Being, b: Building): void {
+    const deal = this.deals.get(b.id);
+    if (!deal || !BY_TURNS.has(b.type)) return;
+    const at = deal.seats.indexOf(me);
+    if (at < 0 || (deal.folk[at]?.who === CLERK && deal.seats.filter(Boolean).length > 1)) return;
+    deal.seats[at] = undefined;
+    if (at < deal.folk.length) deal.left[at] = this.town.seconds;
   }
 
   /** Gives out the work of the day, if that has not been done lately. */
@@ -209,14 +241,25 @@ export class Hands {
 
   /** The place in the list of the free of whoever goes there next; -1 when nobody is left for it. */
   private nextFor(job: number, crew: readonly Being[], free: readonly Being[]): number {
-    const role = this.wantsWoman(job, crew) ? 'woman' : 'man';
     const b = this.town.building(job);
-    const k = b ? nearestOf(this.town, free, b, role) : lowestOf(free, role);
+    const usual = b && this.usualRank(b, crew);
+    const next = (role: string): number =>
+      b && usual ? nearestOf(this.town, free, b, usual, role) : lowestOf(free, role);
+    const role = this.wantsWoman(job, crew) ? 'woman' : 'man';
+    const k = next(role);
     if (k >= 0) return k;
     // A man may take a woman's place. The other way round only where nobody knows better.
     if (role === 'man' && this.town.age >= KNOWN_FROM) return -1;
-    const other = role === 'man' ? 'woman' : 'man';
-    return b ? nearestOf(this.town, free, b, other) : lowestOf(free, other);
+    return next(role === 'man' ? 'woman' : 'man');
+  }
+
+  /** Of what rank the next one of a crew should be: where one of them keeps the books, that is the first. */
+  private usualRank(b: Building, crew: readonly Being[]): number {
+    if (b.built < 1 || b.stage !== undefined) return LOWEST;
+    const usual = RANK_OF[b.type] ?? LOWEST;
+    if (crew.length > 0 || b.staff < 1.5 || !BY_TURNS.has(b.type)) return usual;
+    const clerk = this.town.places.works(b).some((p) => p.who === CLERK);
+    return clerk ? Math.max(usual, CLERKS_RANK) : usual;
   }
 }
 
@@ -228,20 +271,37 @@ const womenIn = (crew: readonly Being[]): number => crew.filter((m) => m.role ==
 
 /**
  * Deals out the places of a picture. Whoever has one keeps it; then those come for whom one is drawn, a woman at the
- * grinding stone and a man at the kiln, and then the others take what is left.
+ * grinding stone and a man at the kiln, and then the others take what is left. Of several places they take the one that
+ * was left first; where the work does not go by turns, or has not begun yet, the first in the picture.
  */
-function dealt(works: readonly WorkPlace[], crew: readonly Being[], before: Deal | undefined): Deal {
+function dealt(
+  b: Building,
+  works: readonly WorkPlace[],
+  crew: readonly Being[],
+  before: Deal | undefined,
+): Deal {
+  const turns = BY_TURNS.has(b.type);
   const same = before?.works === works ? before : undefined;
   const folk = same?.folk ?? works.filter((p) => !BEASTS.has(p.who));
+  // Not every potter begins with the same piece of work.
+  const left = same?.left ?? folk.map((_, k) => (turns ? -1 - scatter(b.id, 31, k) : 0));
   const seats: (Being | undefined)[] = (same?.seats ?? []).map((m) =>
     m && crew.includes(m) ? m : undefined,
   );
-  const fits = (me: Being, k: number): boolean => FOR_WOMEN.has(folk[k].who) === (me.role === 'woman');
+  const clerks = turns ? folk.findIndex((p) => p.who === CLERK) : -1;
+  if (clerks >= 0 && !seats[clerks] && crew.length > 1) {
+    const standing = crew.filter((m) => m.role === 'man' && !seats.includes(m));
+    if (standing.length > 0) seats[clerks] = standing.reduce((a, m) => (rankOf(m) > rankOf(a) ? m : a));
+  }
+  const fits = (me: Being, k: number): boolean =>
+    k !== clerks && FOR_WOMEN.has(folk[k].who) === (me.role === 'woman');
   for (const strict of [true, false]) {
     for (const me of crew) {
       if (seats.includes(me)) continue;
-      const k = folk.findIndex((_, at) => !seats[at] && (!strict || fits(me, at)));
-      if (k >= 0) seats[k] = me;
+      let next = -1;
+      for (let k = 0; k < folk.length; k++)
+        if (!seats[k] && (!strict || fits(me, k)) && (next < 0 || left[k] < left[next])) next = k;
+      if (next >= 0) seats[next] = me;
     }
   }
   for (const me of crew) {
@@ -250,7 +310,7 @@ function dealt(works: readonly WorkPlace[], crew: readonly Being[], before: Deal
     while (seats[k]) k++;
     seats[k] = me;
   }
-  return { works, folk, seats };
+  return { works, folk, seats, left };
 }
 
 /** The place in the list of whoever of a role goes into the fields first: the lower somebody stands, the sooner. */
@@ -268,11 +328,10 @@ function lowestOf(free: readonly Being[], role: string): number {
   return best;
 }
 
-/** The place in the list of whoever of a role lives nearest to a job, and is of the rank for it. */
-function nearestOf(town: Town, free: readonly Being[], b: Building, role: string): number {
+/** The place in the list of whoever of a role lives nearest to a job, and is of the usual rank for it. */
+function nearestOf(town: Town, free: readonly Being[], b: Building, usual: number, role: string): number {
   const there = town.places.door(b);
   const land = town.ways.near('person', there.outX, there.outY);
-  const usual = b.built < 1 || b.stage !== undefined ? LOWEST : (RANK_OF[b.type] ?? LOWEST);
   let best = -1;
   let least = Number.POSITIVE_INFINITY;
   for (let k = 0; k < free.length; k++) {

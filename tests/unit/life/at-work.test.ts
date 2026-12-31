@@ -6,9 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { Crop, CropStage } from '../../../src/core';
 import { deserialize, serialize } from '../../../src/core/save';
+import { makeContext } from '../../../src/core/state';
 import type { Being } from '../../../src/life/being';
 import { HOUSEHOLDS } from '../../../src/life/errands';
-import { FIELDS, handsOf } from '../../../src/life/hands';
+import { BY_TURNS, FIELDS, handsOf, rankOf } from '../../../src/life/hands';
 import { type InTown, inTown, riverAt } from './in-town';
 import type { TestTown, TownName } from './towns';
 
@@ -65,6 +66,60 @@ describe('who works where', () => {
     w.pass(3);
     expect(given(w)).toEqual(before);
   });
+});
+
+describe('where the work goes by turns', () => {
+  const BEASTS = new Set(['ox', 'donkey', 'goat', 'sheep', 'dog']);
+
+  it.each(['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'])(
+    'gets everything done in time that the pictures show, and one man keeps the books: %s',
+    (mission) => {
+      const w = inTown(mission === 'm1' || mission === 'm8' ? mission : 'm5', [HOUSEHOLDS], {
+        hour: 9,
+        // The town of the fifth mission as it would look in another age.
+        before: (t) => {
+          t.state.missionId = mission;
+          t.ctx = makeContext(CONTENT, t.state);
+          for (const b of t.state.buildings)
+            if (BY_TURNS.has(b.type)) b.staff = CONTENT.buildings[b.type].jobs;
+        },
+      });
+      const { town } = w;
+      const hands = handsOf(town);
+      const undone: string[] = [];
+      let kinds = 0;
+      for (const b of w.t.state.buildings) {
+        if (!BY_TURNS.has(b.type) || b.built < 1) continue;
+        const crew = town.beings.filter((me) => hands.jobOf(me) === b.id);
+        const places = town.places.works(b).filter((p) => !BEASTS.has(p.who));
+        // In the smallest towns there are not hands enough for everything at once.
+        if (crew.length < CONTENT.buildings[b.type].jobs) continue;
+        kinds++;
+        const done = new Set<unknown>();
+        const clerks = new Set<Being>();
+        for (let shift = 0; shift < 14; shift++) {
+          const now = crew.map((me) => hands.seatOf(me, b).place);
+          expect(new Set(now.filter(Boolean)).size).toBe(now.filter(Boolean).length);
+          now.forEach((place, k) => {
+            done.add(place);
+            if (place?.who === 'official') clerks.add(crew[k]);
+          });
+          // They leave one after the other, and each comes back before the next one leaves.
+          w.pass(0.1);
+          const me = crew[shift % crew.length];
+          hands.leaves(me, b);
+          if (shift % 2 === 0) hands.seatOf(me, b);
+        }
+        for (const p of places) if (!done.has(p)) undone.push(`${b.type}: ${p.act} (${p.who})`);
+        const clerk = places.some((p) => p.who === 'official');
+        expect(clerks.size, `${b.type}: those who count`).toBe(clerk ? 1 : 0);
+        const best = Math.max(...crew.filter((me) => me.role === 'man').map(rankOf));
+        for (const me of clerks) expect(rankOf(me), `${b.type}: rank`).toBe(best);
+      }
+      expect(kinds).toBeGreaterThan(1);
+      expect([...new Set(undone)]).toEqual([]);
+    },
+  );
 });
 
 describe('in the fields at sowing time', () => {

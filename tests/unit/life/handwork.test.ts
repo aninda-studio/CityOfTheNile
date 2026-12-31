@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import pictures from '../../../src/art/pictures.json';
 import { CONTENT } from '../../../src/content';
 import { TEXT as LIFE } from '../../../src/content/text/life.en';
+import { BY_TURNS } from '../../../src/life/hands';
 import { type Hand, handAt, handOutside, namesOfWork, suppliesFor } from '../../../src/life/handwork';
 import { Ids } from '../../../src/life/ids';
 import { type PictureList, pictureName } from '../../../src/render/pictures';
@@ -16,12 +17,35 @@ const LIST = pictures as unknown as PictureList;
 const BEASTS = new Set(['ox', 'cow', 'calf', 'donkey', 'goat', 'sheep', 'goose', 'duck', 'pig', 'dog']);
 const ids = new Ids();
 
+/**
+ * What those would be at who are drawn at a place but do not work there: judges and petitioners, the sick, a scribe's
+ * customer, mourners, the elders at the town centre, women at the well. They do not come yet, so nobody reads these.
+ */
+const GUESTS = [
+  'bow',
+  'cemetery.offer',
+  'court.stool',
+  'court.talk',
+  'draw',
+  'eat',
+  'lean',
+  'physician.pound',
+  'scribes.talk',
+  'squat',
+  'stool',
+  'talk',
+  'townCentre.squat',
+  'townCentre.staff-still',
+];
+
 interface Asked {
   /** Under which names its words may stand: those of its drawing, its type or its building site. */
   readonly at: readonly string[];
   readonly hand: Hand;
   /** The picture that asks for it, and in which mission. */
   readonly from: string;
+  /** False for a place in the picture that nobody takes: there are more of them than hands, and no turns. */
+  readonly done: boolean;
 }
 
 /** Everything that a picture, a yard without figures or a building site asks of anybody in any mission. */
@@ -36,17 +60,21 @@ function asked(): Asked[] {
     for (const type of ['townCentre', ...mission.allowed.buildings] as const) {
       const name = pictureName(LIST, type, mission);
       const from = `${name} in ${mission.id}`;
-      const add = (hand: Hand, site: boolean): number =>
-        all.push({ at: namesOfWork(type, name, site), hand, from });
+      const { jobs } = CONTENT.buildings[type];
+      const add = (hand: Hand, site: boolean, done = true): number =>
+        all.push({ at: namesOfWork(type, name, site), hand, from, done });
       for (const look of Object.values(LIST[name]?.looks ?? {})) {
-        const finished = CONTENT.buildings[type].jobs > 0 || LIST[name].steps ? (look.folk ?? []) : [];
-        for (const [places, site] of [
-          [finished, false],
-          [Object.values(look.folkSite ?? {}).flat(), true],
-        ] as const)
-          for (const [, , , , act, who, thing] of places)
-            if (!BEASTS.has(who))
-              for (const woman of [false, true]) add(handAt(type, act, thing ?? '', age, woman), site);
+        const people = (look.folk ?? []).filter((p) => !BEASTS.has(p[5]));
+        const grows = LIST[name].steps.length > 0;
+        const every = grows || BY_TURNS.has(type);
+        for (const woman of [false, true]) {
+          if (jobs > 0 || grows)
+            people.forEach(([, , , , act, , thing], k) => {
+              add(handAt(type, act, thing ?? '', age, woman), false, every || k < jobs);
+            });
+          for (const [, , , , act, who, thing] of Object.values(look.folkSite ?? {}).flat())
+            if (!BEASTS.has(who)) add(handAt(type, act, thing ?? '', age, woman), true);
+        }
       }
       const outside = handOutside(type);
       if (outside) add(outside, false);
@@ -82,10 +110,10 @@ describe('work at the places of the pictures', () => {
   it('has a sentence of its own for every movement and every load, and no sentence that nobody could read', () => {
     const read = new Set(['life.doing.work', 'life.doing.work.going']);
     const without = new Set<string>();
-    for (const { at, hand, from } of ASKED) {
+    for (const { at, hand, from, done } of ASKED) {
       const says = (why: 'work' | 'carry', act: string): void => {
         const key = doingKey({ set: 'people', kind: 'worker', why, act, at });
-        read.add(key);
+        if (done) read.add(key);
         if (key === `life.doing.${why}`) without.add(`${why}: ${act} (${from})`);
       };
       if (hand.load) says('carry', hand.load);
@@ -93,7 +121,8 @@ describe('work at the places of the pictures', () => {
     }
     expect([...without]).toEqual([]);
     const work = Object.keys(LIFE).filter((key) => /^life\.doing\.work\b/.test(key));
-    expect(work.filter((key) => !read.has(key))).toEqual([]);
+    const unread = work.filter((key) => !read.has(key)).map((key) => key.slice('life.doing.work.'.length));
+    expect(unread.sort()).toEqual(GUESTS);
   });
 
   it('lets only women grind, carries and lays no bricks before there were any, and shows no jar on a head', () => {
