@@ -34,6 +34,8 @@ export interface River {
   pass(seconds: number, seen?: (dt: number) => void): void;
   /** From now on it is that hour for everybody, or no longer. */
   hour: number | null;
+  /** From now on it is that day of the year, and the river stands as it does then, or no longer. */
+  day: number | null;
 }
 
 export function river(
@@ -50,6 +52,7 @@ export function river(
     t,
     life,
     hour: null,
+    day: null,
     pass(seconds, seen) {
       const dt = 1 / 20;
       for (let s = 0; s < seconds - 1e-9; s += dt) {
@@ -58,6 +61,8 @@ export function river(
         days += dt / A_DAY;
         if (days >= 1) {
           days--;
+          const { state } = t;
+          if (it.day !== null) state.day = 365 * Math.floor(state.day / 365) + it.day - 1;
           stepDay(t.state, t.ctx);
           t.state.fx.length = 0;
         }

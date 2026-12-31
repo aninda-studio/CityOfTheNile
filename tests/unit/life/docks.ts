@@ -38,15 +38,21 @@ interface Ship {
 }
 
 interface Seen {
-  heaps: readonly (readonly Piece[])[];
-  readonly loads: Map<Being, string>;
   readonly at: Map<Being, { x: number; y: number; z: number }>;
   phase: string;
   round: number;
 }
 
-/** What somebody carries: the rope of the ship is no part of her goods. */
-const loadOf = ({ bearing }: Being): string => (bearing === 'lead' ? '' : bearing);
+/** What lay on deck and on the mats, and what everybody near them had in his hands. */
+interface Goods {
+  readonly heaps: readonly (readonly Piece[])[];
+  readonly loads: Map<Being, string>;
+  readonly lies: boolean;
+}
+
+/** What somebody carries: the rope of the ship is no part of her goods, and a stick or a tool no load. */
+const NO_LOADS: readonly string[] = ['lead', 'staff', 'drive', 'tool'];
+const loadOf = ({ bearing }: Being): string => (NO_LOADS.includes(bearing) ? '' : bearing);
 
 /** The line from the foot of a plank to its head. */
 const lineOf = ({ boat, loading }: Ship): readonly [Point, Point] | null => {
@@ -107,9 +113,16 @@ export class Docks {
   crossed = 0;
   /** She leaves although somebody is ashore or has something in his hands, or the plank is out. */
   leftBehind = 0;
+  /** What men of the town have carried off the mats, and what they have put down there; how often while her crew was at work. */
+  cleared = 0;
+  brought = 0;
+  meddled = 0;
+  /** So near to each other two of them bend down. */
+  elbows = 9;
   /** Where the worst of it was. */
   readonly notes = new Map<string, string>();
   private readonly seen = new Map<Being, Seen>();
+  private readonly lay = new Map<Being, Goods>();
 
   constructor(private readonly life: TownLife) {}
 
@@ -135,15 +148,33 @@ export class Docks {
     for (const boat of this.seen.keys())
       if (!ships.some((ship) => ship.boat === boat)) this.seen.delete(boat);
     for (const ship of ships) this.at(ship, dt);
+    // What lies on the mats stays there while she is away.
+    for (const ship of this.life.town.companies as unknown as Ship[])
+      if (ship.boat && ship.loading) this.goods(ship, ships.includes(ship) && ship.phase === 'lies', dt);
+  }
+
+  /** People of the town on the ground of the dock at which a ship calls. */
+  private townsmen({ boat }: Ship): Being[] {
+    const { town } = this.life;
+    const dock = town.building(boat.company.site);
+    if (!dock) return [];
+    return town.beings.filter(
+      (me) =>
+        me.kind.set === 'people' &&
+        me.company !== boat.company &&
+        !me.hidden &&
+        me.x > dock.x &&
+        me.x < dock.x + dock.w &&
+        me.y > dock.y &&
+        me.y < dock.y + dock.h,
+    );
   }
 
   private at(ship: Ship, dt: number): void {
-    const { boat, cargo, loading, phase } = ship;
-    const { quay } = loading;
+    const { boat, loading, phase } = ship;
     const crew = boat.company.members.filter((me) => isCrew(me) && me.bearer === boat && !me.hidden);
     const porters = crew.filter((me) => loading.does(me) !== '');
     const gang = crew.filter(({ role, n }) => role === 'hand' && loading.gang.includes(n));
-    const heaps = [cargo, quay?.landed, quay?.ready].map((heap) => [...(heap?.pieces ?? [])]);
     const was = this.seen.get(boat);
     if (loading.isOn) {
       this.working += dt;
@@ -152,7 +183,6 @@ export class Docks {
     }
     if (phase === 'lies') this.feet(ship, gang, dt);
     if (was) {
-      if (was.phase === 'lies' && phase === 'lies') this.goods(ship, was, heaps, crew);
       this.moves(crew, was);
       this.rounds += Math.max(0, loading.round - was.round);
       if (was.phase === 'lies' && phase !== 'lies') {
@@ -162,8 +192,6 @@ export class Docks {
       }
     }
     this.seen.set(boat, {
-      heaps,
-      loads: new Map(crew.map((me) => [me, loadOf(me)])),
       at: new Map(crew.map((me) => [me, { x: me.deckX, y: me.deckY, z: me.z - me.sunk }])),
       phase,
       round: loading.round,
@@ -247,21 +275,64 @@ export class Docks {
     }
   }
 
+  private goods(ship: Ship, lies: boolean, dt: number): void {
+    const { boat, cargo, loading } = ship;
+    const { quay } = loading;
+    const heaps = [cargo, quay?.landed, quay?.ready].map((heap) => [...(heap?.pieces ?? [])]);
+    const hands = boat.company.members.filter(
+      (me) => me.role === 'hand' && me.bearer === boat && !me.hidden && !boat.hidden,
+    );
+    const townsmen = this.townsmen(ship);
+    this.atTheMats(townsmen, [...(heaps[1] ?? []), ...(heaps[2] ?? [])], dt);
+    const was = this.lay.get(boat);
+    const near = [...hands, ...townsmen];
+    if (was) this.changes(ship, was, heaps, near, lies);
+    this.lay.set(boat, { heaps, loads: new Map(near.map((me) => [me, loadOf(me)])), lies });
+  }
+
+  private atTheMats(townsmen: readonly Being[], goods: readonly Piece[], dt: number): void {
+    const bent = townsmen.filter((me) => me.actName === 'lift');
+    for (const me of townsmen) {
+      if (goods.some((piece) => gapTo(piece, me) < 0.01)) {
+        this.trampled += dt;
+        this.note('trampled', me);
+      }
+      for (const other of bent) {
+        const far = Math.hypot(other.x - me.x, other.y - me.y);
+        if (other === me || !bent.includes(me) || far >= this.elbows) continue;
+        this.elbows = far;
+        this.note('elbows', me, far.toFixed(3));
+      }
+    }
+  }
+
   /** Whoever bends down for a thing, or with one, has it in his hands afterwards, or no longer: one for each of them. */
-  private goods(ship: Ship, was: Seen, heaps: readonly (readonly Piece[])[], crew: readonly Being[]): void {
-    const hands = crew.filter((me) => {
-      if (me.role !== 'hand' || !was.loads.has(me) || was.loads.get(me) === loadOf(me)) return false;
+  private changes(
+    ship: Ship,
+    was: Goods,
+    heaps: readonly (readonly Piece[])[],
+    near: readonly Being[],
+    lies: boolean,
+  ): void {
+    const { town } = this.life;
+    const hands = near.filter((me) => {
+      if (!was.loads.has(me) || was.loads.get(me) === loadOf(me)) return false;
       if (me.actName === 'lift' && (was.loads.get(me) !== '') !== (loadOf(me) !== '')) return true;
       this.conjured++;
       this.note('conjured', me, ship.phase);
       return false;
     });
     heaps.forEach((now, k) => {
+      // What she has on board changes beyond the edge of the map as well.
+      if (k === 0 && !(was.lies && lies)) return;
       const before = was.heaps[k] ?? [];
       const come = now.filter((piece) => !before.includes(piece));
       const gone = before.filter((piece) => !now.includes(piece));
       if (k === 0) this.shipped += come.length;
       if (k === 1) this.landed += come.length;
+      if (k > 0)
+        for (const { thing } of come)
+          this.soaked = Math.max(this.soaked, town.land.depthAt(thing.x, thing.y));
       for (const piece of [...come, ...gone]) {
         const isGone = gone.includes(piece);
         const far = hands.map((me) => ((loadOf(me) !== '') === isGone ? gapTo(piece, me) : 9));
@@ -269,11 +340,17 @@ export class Docks {
         const [me] = hands.splice(Math.max(0, n), 1);
         if (!me || least > 1) {
           this.swapped++;
-          this.notes.set('swapped', `${this.life.town.seconds.toFixed(2)} heap ${k} ${piece.good} ${isGone}`);
-        } else if (least > this.reach) {
-          this.reach = least;
-          this.note('reach', me, `${piece.good} in heap ${k}`);
+          this.notes.set('swapped', `${town.seconds.toFixed(2)} heap ${k} ${piece.good} ${isGone}`);
+          continue;
         }
+        if (me.company !== ship.boat.company) {
+          if (isGone) this.cleared++;
+          else this.brought++;
+          if (ship.loading.isOn) this.meddled++;
+        }
+        if (least <= this.reach) continue;
+        this.reach = least;
+        this.note('reach', me, `${piece.good} in heap ${k}`);
       }
     });
     this.conjured += hands.length;
@@ -283,10 +360,12 @@ export class Docks {
   get told(): Record<string, number> {
     const { working, rounds, landed, shipped, nearest, idle, trampled, wet, inAir, falls, jumps } = this;
     const { soaked, swapped, conjured, reach, footWet, nearStake, crossed, leftBehind } = this;
+    const { cleared, brought, meddled, elbows } = this;
     const all = { working, rounds, landed, shipped, nearest, idle, trampled, wet, inAir, falls, jumps };
     const more = { soaked, swapped, conjured, reach, footWet, nearStake, crossed, leftBehind };
+    const town = { cleared, brought, meddled, elbows };
     return Object.fromEntries(
-      Object.entries({ ...all, ...more }).map(([name, n]) => [name, Math.round(n * 1000) / 1000]),
+      Object.entries({ ...all, ...more, ...town }).map(([name, n]) => [name, Math.round(n * 1000) / 1000]),
     );
   }
 }

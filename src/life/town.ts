@@ -1131,6 +1131,8 @@ export class Town implements Ground {
       if (me.door.inner) straightOn(me);
       else if (step.hide) out(me, me.door);
       else if (me.hidden) into(me, me.door, step);
+      // Whoever knows the ground well goes straight there, also where the picture has things lying about.
+      else if (step.trodden) straightOn(me);
       else about(me, me.door, step);
       me.leg = Leg.Within;
       return;

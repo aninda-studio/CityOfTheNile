@@ -15,6 +15,7 @@ import { across } from '../floors';
 import { mps } from '../kinds/kind';
 import { type Laid, thingAt } from '../laid';
 import { G } from '../land';
+import { type Chore, type Quayside, quaysidesOf } from '../quayside';
 import { aboard, ashore, type Point, type Ride, type Row } from '../steps';
 import type { Town } from '../town';
 import type { BodyRef, Seat } from '../types';
@@ -88,6 +89,16 @@ const LATER = 8;
 const STUCK = 90;
 /** What lies on the mats is under water then. */
 const DROWNED = 0.1;
+/**
+ * If the men of the dock have not asked for so long, nobody carries away what lies there; and if one of them has not
+ * done for so long what he had set out to do, he does something else now.
+ */
+const TENDED = 100;
+const FORGOTTEN = 150;
+/** Two of them stand so far from each other at a heap, at least. */
+const ELBOWS = 0.14;
+/** The hours in which men come from the houses near by. */
+const BY_DAY = [5.5, 18] as const;
 /**
  * A round takes about fifty days of the river's year. From the day on from which it could come up before the men are
  * back, and until it stands at its highest, they begin none.
@@ -442,19 +453,35 @@ class Plank {
   }
 }
 
-export class Loading {
+/** What one of the men of the dock has set out to do. */
+interface Errand {
+  readonly heap: Pile;
+  readonly piece: Piece | null;
+  readonly slot: Slot | null;
+  readonly since: number;
+  /** He is in between the things, or bends down for one. */
+  isIn: boolean;
+}
+
+export class Loading implements Quayside {
   /** The men are at work, or the plank is being brought out or in. */
   private isOn = false;
-  /** On this visit everything has been done that can be done. */
+  /** On this visit everything has been done that can be done; and she lies at the dock, or has not turned round yet since. */
   private isDone = false;
+  private isHere = false;
   private notBefore = 0;
   private quay: Quay | null = null;
   private plank: Plank | null = null;
   /** Which of the hands carry, that one first who goes first. */
   private gang: readonly number[] = [];
   private bank: -1 | 1 = 1;
-  /** What she takes on board next, each thing at its place on deck. */
+  /** What she is to take on board next, each thing at its place on deck; and that of it which lies ready for her. */
+  private wished: readonly Slot[] = [];
   private next: readonly Slot[] = [];
+  /** Places on the mats that the men of the dock have still to fill for her; what they are about; and when one asked last. */
+  private wanted: readonly Slot[] = [];
+  private readonly errands = new Map<Being, Errand>();
+  private askedAt = Number.NEGATIVE_INFINITY;
   private onDeck: Site | null = null;
   private onLanded: Site | null = null;
   private onReady: Site | null = null;
@@ -490,7 +517,9 @@ export class Loading {
     private readonly gangs: (bank: -1 | 1) => readonly number[],
     /** Whether somebody sees to her rope, or would do so if nobody stood in his way. */
     private readonly isAtRope: () => boolean,
-  ) {}
+  ) {
+    quaysidesOf(this.town).opens(boat.company.site, this);
+  }
 
   private get town(): Town {
     return this.boat.company.town;
@@ -568,39 +597,175 @@ export class Loading {
   }
 
   /**
-   * Before she comes others have carried away what the last ship brought, and have made ready what she takes on board:
-   * where nobody looks.
+   * Before she comes the men of the dock carry away what the last ship brought, and make ready what she takes on board:
+   * thing by thing, and where nobody looks all at once.
    */
   refills(): void {
+    this.isHere = false;
     const quay = this.atTheQuay();
     if (!quay || this.isOn) return;
     const { landed, ready } = quay;
     const { town, boat, cargo } = this;
+    // What was meant for her the last time, and has been left behind, is still meant for her.
+    if (ready.pieces.length + this.wanted.length === 0) {
+      this.wished = cargo.plans(-1);
+      const numbers = countOf(this.wished);
+      const some = (good: Good, all: number): number => Math.min(all, numbers.get(good) ?? 0);
+      const seed = this.wished[0]?.seed ?? 0;
+      this.wanted = planned(town.ids, ready.room, loadFrom(numbers, quay), some, seed);
+    }
     if (boat.skips === 0 && (landed.isSeen || ready.isSeen)) return;
     landed.empties();
-    ready.empties();
-    const next = cargo.plans(-1);
-    const numbers = countOf(next);
-    const some = (good: Good, all: number): number => Math.min(all, numbers.get(good) ?? 0);
-    const slots = planned(town.ids, ready.room, loadFrom(numbers, quay), some, next[0]?.seed ?? 0);
-    for (const slot of slots) ready.adds(slot);
-    // If the mats have no room for one of them it stays out of the ship too: the last, which lies on top.
-    for (const [good] of numbers) numbers.set(good, slots.filter((slot) => slot.good === good).length);
-    this.next = next.filter(({ good }) => {
+    for (const slot of this.wanted) ready.adds(slot);
+    this.wanted = [];
+  }
+
+  /** What does not lie ready for her, because the mats have no room for it or nobody has brought it, stays out of the ship: the last, which lies on top. */
+  private readyFor({ ready }: Quay): readonly Slot[] {
+    const numbers = countOf(ready.pieces);
+    return this.wished.filter(({ good }) => {
       const left = numbers.get(good) ?? 0;
       numbers.set(good, left - 1);
       return left > 0;
     });
   }
 
+  // ---------------------------------------------------------------- the men of the dock
+
+  /** While she lies there and has still to be laden nothing more is put down for her. */
+  private get mayBring(): boolean {
+    return !this.isHere || this.isDone;
+  }
+
+  get calls(): boolean {
+    if (this.isOn || !this.quay || !this.boat.company.clock.between(...BY_DAY)) return false;
+    const { landed, ready } = this.quay;
+    const things = landed.pieces.length + (this.mayBring ? this.wanted.length : 0);
+    if (things === 0) return false;
+    let taken = 0;
+    for (const { heap } of this.errands.values()) if (heap === landed || this.mayBring) taken++;
+    return things > taken && landed.isDry && ready.isDry;
+  }
+
+  /** Of what lies on the first heap that which is nearest to the land: so nobody shuts himself in. */
+  offers(me: Being): Chore | null {
+    const quay = this.asks(me);
+    if (!quay) return null;
+    const { landed } = quay;
+    const [piece] = freeIn(landed.pieces)
+      .filter((it) => this.isLeft(it))
+      .sort((a, b) => this.crowdAt(landed, a) - this.crowdAt(landed, b) || a.side - b.side);
+    if (!piece) return null;
+    this.errands.set(me, { heap: landed, piece, slot: null, since: this.town.seconds, isIn: false });
+    const isFree = (): boolean => freeIn(landed.pieces).includes(piece);
+    return this.chore(me, landed, piece, isFree, () => landed.removes(piece));
+  }
+
+  /** Of the places that wait for something that which is farthest from the land, once what lies under it is there. */
+  awaits(me: Being): Chore | null {
+    const quay = this.asks(me);
+    if (!quay || !this.mayBring) return null;
+    const { ready } = quay;
+    const [slot] = this.wanted.filter((it) => this.isLeft(it)).sort((a, b) => a.up - b.up || b.side - a.side);
+    if (!slot) return null;
+    this.errands.set(me, { heap: ready, piece: null, slot, since: this.town.seconds, isIn: false });
+    const isFree = (): boolean =>
+      this.wanted.includes(slot) &&
+      !this.wanted.some((other) => other !== slot && liesOn(slot, other, this.boxOf(slot.good)));
+    return this.chore(me, ready, slot, isFree, () => {
+      ready.adds(slot);
+      this.wanted = this.wanted.filter((other) => other !== slot);
+    });
+  }
+
+  /** Nobody has taken it in hand yet. */
+  private isLeft(thing: Slot): boolean {
+    for (const { piece, slot } of this.errands.values()) if (piece === thing || slot === thing) return false;
+    return true;
+  }
+
+  /** How many others are, or will be, too near to it for one more beside them. */
+  private crowdAt(heap: Pile, thing: Slot): number {
+    let n = 0;
+    for (const errand of this.errands.values()) if (!this.hasRoom(errand, heap, thing)) n++;
+    return n;
+  }
+
+  /** One of them asks what there is to do. What others have not done for a long time they have forgotten. */
+  private asks(me: Being): Quay | null {
+    const { errands, town } = this;
+    this.askedAt = town.seconds;
+    errands.delete(me);
+    for (const [other, { since }] of errands)
+      if (other.gone || town.seconds - since > FORGOTTEN) errands.delete(other);
+    const quay = this.isOn ? null : this.atTheQuay();
+    return quay?.landed.isDry && quay.ready.isDry ? quay : null;
+  }
+
+  /** Whether there is room for one more beside somebody who is at a heap, or will be. */
+  private hasRoom({ heap, piece, slot }: Errand, at: Pile, { ahead }: Slot): boolean {
+    const other = piece ?? slot;
+    return heap !== at || !other || Math.abs(other.ahead - ahead) >= ELBOWS;
+  }
+
+  /** `isFree`: it can be taken off the heap, or put down on it. */
+  private chore(me: Being, heap: Pile, thing: Slot, isFree: () => boolean, moves: () => void): Chore {
+    const { errands } = this;
+    const { ahead } = thing;
+    const [load, bears] = BORNE[thing.good];
+    const lane = heap.room.left - PAST.ashore;
+    // He goes in between the things as far as his feet have room, or until his hands are at it.
+    const nearest = (): Spot => {
+      let at = { ahead, side: lane };
+      while (at.side < thing.side - REACH) {
+        const next = { ahead, side: at.side + 0.02 };
+        if (!heap.isClear(ahead, next.side, FEET) || !this.isBeside(thing, next, -1)) break;
+        at = next;
+      }
+      return at;
+    };
+    const his = (): Errand | null => {
+      const errand = errands.get(me);
+      return errand && (errand.piece ?? errand.slot) === thing ? errand : null;
+    };
+    return {
+      ...{ load, bears },
+      get via() {
+        return heap.at({ ahead, side: lane }, Math.PI / 2);
+      },
+      get at() {
+        return heap.at(nearest(), Math.PI / 2);
+      },
+      enters: () => {
+        const errand = his();
+        if (!errand || this.isOn || !isFree()) return false;
+        let isAlone = true;
+        for (const other of errands.values())
+          if (other !== errand && other.isIn && !this.hasRoom(other, heap, thing)) isAlone = false;
+        errand.isIn ||= isAlone;
+        return errand.isIn;
+      },
+      does: () => {
+        if (!his() || this.isOn || !isFree()) return false;
+        moves();
+        return true;
+      },
+      ends: () => {
+        if (his()) errands.delete(me);
+      },
+    };
+  }
+
   /** She has come to the dock. */
   arrives(): void {
+    this.isHere = true;
     this.isDone = false;
     this.notBefore = 0;
   }
 
   /** When the town is opened the men are in the middle of it. */
   opens(): void {
+    this.isHere = true;
     this.thinks(true);
     if (!this.isOn || !this.quay || !this.onLanded) return;
     const { cargo, onLanded } = this;
@@ -620,11 +785,19 @@ export class Loading {
   thinks(isTime: boolean): void {
     const { town, boat, cargo } = this;
     if (this.isOn && town.seconds - this.wentAt > STUCK) this.stops();
+    // As long as nothing can be carried the men of the dock are not late.
+    if (!isTime || !this.isLow || !this.quay?.landed.isDry) this.askedAt = town.seconds;
     if (this.isOn || this.isDone || !isTime || !this.isLow || town.seconds < this.notBefore) return;
     const quay = this.atTheQuay();
     const hold = holdOf(boat);
     if (!quay || !hold) return;
     const { landed, ready } = quay;
+    if (landed.pieces.length > 0 && cargo.pieces.length > 0 && town.seconds - this.askedAt < TENDED) {
+      // The men of the dock are about to make room for what she has brought.
+      this.notBefore = town.seconds + LATER;
+      return;
+    }
+    this.next = this.readyFor(quay);
     this.toLand = landed.pieces.length === 0 ? cargo.pieces.length : 0;
     this.toBring = this.toLand === cargo.pieces.length ? Math.min(ready.pieces.length, this.next.length) : 0;
     if (this.toLand + this.toBring === 0) {
@@ -667,6 +840,7 @@ export class Loading {
     this.stops();
     this.quay?.landed.empties();
     this.quay?.ready.empties();
+    quaysidesOf(this.town).closes(this.boat.company.site, this);
   }
 
   /** Once nobody needs it any more the plank is taken in. */

@@ -12,8 +12,8 @@ export type Ended = 'done' | 'cutOff' | 'nothing';
 export type Work = Generator<Step, Ended, boolean>;
 
 /** Seconds until the hands are at the load, and from there until one stands upright again. */
-const DOWN = 1.2;
-const UP = 2.1;
+export const DOWN = 1.2;
+export const UP = 2.1;
 
 /** Bends down to a load and comes up with it. */
 export function* takesUp(me: Being, load: string, bears: string, why: Why): Generator<Step, void, boolean> {

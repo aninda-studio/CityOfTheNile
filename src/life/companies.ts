@@ -22,6 +22,7 @@ import { FISHERS } from './boats/fishers';
 import { TRADERS, VOYAGES } from './boats/voyages';
 import type { CompanyKind } from './company';
 import { HOUSEHOLDS } from './errands';
+import { PORTERS } from './porters';
 
 export const COMPANIES: readonly CompanyKind[] = [
   HERDS,
@@ -44,4 +45,5 @@ export const COMPANIES: readonly CompanyKind[] = [
   ...SKY,
   ...SMALL,
   ...WATERS,
+  PORTERS,
 ];

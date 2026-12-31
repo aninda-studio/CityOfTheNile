@@ -9,6 +9,8 @@ import { handsOf } from './hands';
 import { type Hand, handAt, handOutside, suppliesFor } from './handwork';
 import { setsDown, takesUp, type Work } from './loads';
 import type { WorkPlace } from './places';
+import { carriesOne } from './porters';
+import { type Quayside, quaysidesOf } from './quayside';
 import { go, goInto, type Point, stay } from './steps';
 import type { Town } from './town';
 import type { Wear } from './wardrobe';
@@ -27,6 +29,9 @@ const STROLL = 0.7;
 /** On a building site everything is fetched from at least so far off, and at most. */
 const STORE = { least: 0.9, most: 1.9 };
 
+/** Those of a dock's men who carry, by what the picture has them do. */
+const CARRIERS: ReadonlySet<string> = new Set(['shoulder', 'lift']);
+
 const isSite = (b: Building): boolean => b.built < 1 || b.stage !== undefined;
 
 /**
@@ -38,6 +43,7 @@ export function* atWork(town: Town, me: Being, b: Building, on: () => boolean): 
   const { outX, outY } = places.door(b);
   if (!town.dry(outX, outY) || !town.reaches(me, outX, outY)) return 'nothing';
   const hands = handsOf(town);
+  const quay = b.type === 'dock' && !isSite(b) ? quaysidesOf(town).of(b.id) : null;
   let did = false;
   while (on()) {
     const { place, beyond } = hands.seatOf(me, b);
@@ -50,7 +56,9 @@ export function* atWork(town: Town, me: Being, b: Building, on: () => boolean): 
     const at = place ?? (hand ? places.within(b, beyond) : null);
     const drowned = (): boolean => at !== null && land.depthAt(at.x, at.y) > KNEE;
     if (drowned()) return did ? 'done' : 'nothing';
-    if (place && hand?.walks) {
+    if (place && quay && CARRIERS.has(place.act)) {
+      if ((yield* tends(town, me, b, place, quay, () => still() && !drowned())) !== 'done') return 'cutOff';
+    } else if (place && hand?.walks) {
       if ((yield* carries(town, me, b, place, hand, () => still() && !drowned())) !== 'done') return 'cutOff';
     } else if (at && hand) {
       if (!(yield go(at, 'work', { into: b }))) return 'cutOff';
@@ -109,6 +117,27 @@ function* carries(
     yield stay('stand', me.dice.between(1, 4), 'carry', { face });
     if (!on()) break;
     yield go(from, 'fetch', { into: b });
+  }
+  return 'done';
+}
+
+/** At a dock: what a ship has landed goes into the stores, and what the next one takes on board comes from there. Else he sits by. */
+function* tends(
+  town: Town,
+  me: Being,
+  b: Building,
+  place: WorkPlace,
+  quay: Quayside,
+  on: () => boolean,
+): Work {
+  const { face } = place;
+  me.empties();
+  while (on()) {
+    const ended = yield* carriesOne(town, me, b, quay);
+    if (ended === 'cutOff') return ended;
+    if (ended === 'done') continue;
+    if (!(yield go(place, 'work', { into: b }))) return 'cutOff';
+    yield stay(me.dice.pick(['stand', 'squat']), me.dice.between(6, 14), 'work', { face });
   }
   return 'done';
 }

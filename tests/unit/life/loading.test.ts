@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// How a ship at the dock is unloaded and laden: what her crew carries over the plank, and that none of them comes to harm
-// or into another's way. docks.ts writes down what is seen there. That men went over one long plank in a file, with sacks
-// on the shoulder, is seen (docs/research/visual/town-boats.md); who goes when, and how the plank is handled, is a guess.
+// How a ship at the dock is unloaded and laden: what her crew carries over the plank, what men of the town carry between
+// the dock and the houses, and that none of them comes to harm or into another's way. docks.ts writes down what is seen
+// there. That men went over one long plank in a file, with sacks on the shoulder, is seen (docs/research/visual/town-boats.md);
+// who goes when, and how the plank is handled, is a guess.
 import { describe, expect, it } from 'vitest';
 import { removeBuilding } from '../../../src/core/construction';
 import { stepDay } from '../../../src/core/sim';
@@ -11,6 +12,8 @@ import type { Cargo, Heap, Piece } from '../../../src/life/boats/cargo';
 import type { Hold } from '../../../src/life/boats/crew';
 import type { Mooring } from '../../../src/life/boats/mooring';
 import { TRADERS } from '../../../src/life/boats/voyages';
+import type { CompanyKind } from '../../../src/life/company';
+import { PORTERS } from '../../../src/life/porters';
 import { Docks } from './docks';
 import { isCrew, isLarge, type River, river } from './river';
 import { NOTHING, openTown, setBuilding } from './towns';
@@ -34,7 +37,10 @@ interface Trader {
     readonly round: number;
     readonly plank: { readonly isOut: boolean; readonly isIn: boolean } | null;
     readonly quay: { readonly landed: Mats; readonly ready: Mats } | null;
+    /** Places on the mats that men of the town have still to fill. */
+    readonly wanted: readonly unknown[];
     does(me: Being): string;
+    arrives(): void;
     refills(): void;
   };
 }
@@ -45,6 +51,7 @@ function dockOf(
   day: number,
   at: readonly [number, number] | null = null,
   hour = 8,
+  sorts: readonly CompanyKind[] = [TRADERS],
 ): River {
   const t = openTown(name);
   const { state, ctx } = t;
@@ -55,7 +62,7 @@ function dockOf(
   }
   state.day = 365 + day;
   stepDay(state, ctx);
-  return river(t, hour, [TRADERS]);
+  return river(t, hour, sorts);
 }
 
 const traderOf = ({ life }: River): Trader => {
@@ -234,10 +241,141 @@ describe('men who carry goods between a ship and the dock', () => {
     expect([(landed?.length ?? 0) > 2, ready?.length]).toEqual([true, 0]);
     loading.refills();
     expect(lies()).toEqual([landed, ready]);
+    // So many are to be brought by men of the town; when nobody looks they lie there at once.
+    const { length } = loading.wanted;
     r.life.update(state, ctx, NOTHING, 0.05);
     loading.refills();
     const [now, next] = lies();
-    expect([now?.length, (next?.length ?? 0) > 2]).toEqual([0, true]);
+    expect([length > 2, now?.length, next?.length, loading.wanted.length]).toEqual([true, 0, length, 0]);
+  });
+});
+
+describe('men of the town at a dock', () => {
+  const portersOf = ({ life }: River): readonly Being[] =>
+    life.town.beings.filter(({ role }) => role === 'porter');
+
+  /** After it her crew has done its work, and it stays ten o'clock on a day on which the river leaves the dock alone. */
+  const unloaded = (r: River, seen?: (dt: number) => void): Trader['loading'] => {
+    const { loading } = traderOf(r);
+    r.day = 150;
+    until(r, 260, () => !loading.holds, seen);
+    r.hour = 10;
+    return loading;
+  };
+
+  it.each([
+    ['m5', null],
+    ['m5', [55, 12]],
+    ['m8', null],
+    ['m8', [37, 25]],
+  ] as const)(
+    'carry into the houses what a ship has landed, and bring what the next takes: %s, dock at %j',
+    (name, at) => {
+      const r = dockOf(name, 150, at, 8, [TRADERS, PORTERS]);
+      const docks = new Docks(r.life);
+      const look = (dt: number): void => docks.look(dt);
+      const loading = unloaded(r, look);
+      const { landed, ready } = loading.quay ?? {};
+      const all = landed?.pieces.length ?? 0;
+      until(r, 400, () => landed?.pieces.length === 0, look);
+      expect([all > 2, docks.cleared, landed?.pieces.length]).toEqual([true, all, 0]);
+      // As if she had turned round for her next voyage.
+      loading.refills();
+      const wanted = loading.wanted.length;
+      until(r, 400, () => loading.wanted.length === 0, look);
+      expect([wanted > 2, docks.brought, ready?.pieces.length]).toEqual([true, wanted, wanted]);
+      // Every thing goes through somebody's hands, on dry ground, and never while her crew is at work there.
+      expect([docks.swapped, docks.conjured, docks.meddled]).toEqual([0, 0, 0]);
+      expect([docks.trampled, docks.soaked]).toEqual([0, 0]);
+      expect(docks.reach).toBeLessThan(0.23);
+      // Two who bend down have room beside each other.
+      expect(docks.elbows).toBeGreaterThan(0.12);
+    },
+  );
+
+  it('make room for a ship that finds the mats still full; where nobody comes she keeps her goods', () => {
+    for (const isServed of [true, false]) {
+      const r = dockOf('m5', 150, null, 8, isServed ? [TRADERS, PORTERS] : [TRADERS]);
+      const { cargo } = traderOf(r);
+      const loading = unloaded(r);
+      // As if the next one came at once, and goods for her were still in the houses: they stay there until there is room.
+      while (cargo.pieces.length < 3) cargo.changes(1);
+      loading.refills();
+      loading.arrives();
+      const { landed, ready } = loading.quay ?? {};
+      expect(loading.wanted.length).toBeGreaterThan(2);
+      const goods = goodsOf(cargo);
+      const before = landed?.pieces.length ?? 0;
+      let least = before;
+      until(
+        r,
+        260,
+        () => loading.holds,
+        () => {
+          least = Math.min(least, landed?.pieces.length ?? 0);
+        },
+      );
+      expect([before > 2, loading.holds, least]).toEqual([true, isServed, isServed ? 0 : before]);
+      expect(ready?.pieces.length).toBe(0);
+      if (!isServed) expect(goodsOf(cargo)).toEqual(goods);
+    }
+  });
+
+  it('leave the mats to the crew of a ship that comes while they are at it, and take home what they were bringing', () => {
+    const r = dockOf('m5', 150, null, 8, [TRADERS, PORTERS]);
+    const docks = new Docks(r.life);
+    const look = (dt: number): void => docks.look(dt);
+    const loading = unloaded(r, look);
+    until(r, 400, () => loading.quay?.landed.pieces.length === 0, look);
+    loading.refills();
+    const isLaden = (me: Being): boolean => me.bearing !== '' && !me.hidden;
+    until(r, 200, () => docks.brought > 0 && portersOf(r).some(isLaden), look);
+    const { brought } = docks;
+    const laden = portersOf(r).filter(isLaden);
+    loading.arrives();
+    until(r, 30, () => loading.holds, look);
+    expect([brought > 0, laden.length > 0, loading.holds]).toEqual([true, true, true]);
+    let isHome = false;
+    until(
+      r,
+      260,
+      () => !loading.holds,
+      (dt) => {
+        look(dt);
+        isHome ||= laden.every(({ hidden, bearing }) => hidden && bearing === '');
+      },
+    );
+    expect([docks.brought - brought, docks.meddled, docks.swapped, docks.conjured]).toEqual([0, 0, 0, 0]);
+    expect(isHome).toBe(true);
+    // What they had not brought yet does not come on board either.
+    expect(loading.wanted.length).toBeGreaterThan(0);
+  });
+
+  it('come by day only, and wait indoors when there is nothing to do', () => {
+    const r = dockOf('m5', 150, null, 8, [TRADERS, PORTERS]);
+    const areIndoors = (): boolean => portersOf(r).every(({ hidden }) => hidden);
+    let isAbroad = false;
+    const loading = unloaded(r, () => {
+      isAbroad ||= traderOf(r).loading.holds && !areIndoors();
+    });
+    expect([portersOf(r).length, isAbroad]).toEqual([3, false]);
+    r.hour = 22;
+    r.pass(100);
+    expect([areIndoors(), (loading.quay?.landed.pieces.length ?? 0) > 2]).toEqual([true, true]);
+    r.hour = 9;
+    r.pass(25);
+    expect(areIndoors()).toBe(false);
+  });
+
+  it('take home what they carry when the dock is pulled down', () => {
+    const r = dockOf('m5', 150, null, 8, [TRADERS, PORTERS]);
+    const { state, ctx } = r.t;
+    unloaded(r);
+    until(r, 60, () => portersOf(r).some(({ bearing }) => bearing !== ''));
+    expect(portersOf(r).some(({ bearing }) => bearing !== '')).toBe(true);
+    for (const b of state.buildings.filter(({ type }) => type === 'dock')) removeBuilding(state, ctx, b);
+    until(r, 60, () => portersOf(r).length === 0);
+    expect(portersOf(r)).toEqual([]);
   });
 });
 

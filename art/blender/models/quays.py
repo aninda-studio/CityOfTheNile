@@ -136,14 +136,15 @@ def dock():
     with working():
         if deep:
             s.folk(1.62, 1.86, 'write', 200, wear='long', hair='wig', who='official')
-            s.folk(1.50, 0.86, 'shoulder', 0, holds='sack', wear='loin', phase=0.2)
             s.folk(1.735, 0.385, 'hammer', 90, wear='loin')     # at the last stake, out of the way of a ship's own man
-            s.folk(0.55, 1.98, 'lift', 0, wear='loin')
+            # the two who carry: landward of the mats, for on the side of the water a ship's own men go to and fro
+            s.folk(1.08, 2.90, 'shoulder', 205, holds='sack', wear='loin', phase=0.2)
+            s.folk(0.86, 2.84, 'lift', 155, wear='loin')
         else:
             s.folk(1.44, 1.62, 'write', 200, wear='long', hair='wig', who='official')
-            s.folk(1.66, 0.84, 'shoulder', 0, holds='sack', wear='loin', phase=0.2)
             s.folk(2.715, 0.43, 'hammer', 90, wear='loin')
-            s.folk(2.06, 1.50, 'lift', 90, wear='loin')
+            s.folk(1.52, 1.86, 'shoulder', 205, holds='sack', wear='loin', phase=0.2)
+            s.folk(1.30, 1.80, 'lift', 155, wear='loin')
 
 
 def coil(s, u, v, r):
