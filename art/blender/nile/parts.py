@@ -21,19 +21,26 @@ def walls(x, y, w, d, h, m='mud', parapet=0.085, thick=0.075, lean=0.012, door=N
     beams    number of roof beams whose ends show under the parapet of the south wall
     """
     top = h + parapet
-    k = lean * top / max(0.2, top)
+    lean_ = lean * top / max(0.2, top)
 
-    def side(x0, y0, w0, d0):
+    def side(x0, y0, w0, d0, foot=0.0):
         # each wall is a bar whose foot is a little wider than its top on the outside
-        pts = [(x0 - (k if x0 <= x + 1e-6 else 0), y0 - (k if y0 <= y + 1e-6 else 0), z),
-               (x0 + w0 + (k if x0 + w0 >= x + w - 1e-6 else 0), y0 - (k if y0 <= y + 1e-6 else 0), z),
-               (x0 + w0 + (k if x0 + w0 >= x + w - 1e-6 else 0), y0 + d0 + (k if y0 + d0 >= y + d - 1e-6 else 0), z),
-               (x0 - (k if x0 <= x + 1e-6 else 0), y0 + d0 + (k if y0 + d0 >= y + d - 1e-6 else 0), z),
+        k = lean_ * (1 - foot / top)
+        pts = [(x0 - (k if x0 <= x + 1e-6 else 0), y0 - (k if y0 <= y + 1e-6 else 0), z + foot),
+               (x0 + w0 + (k if x0 + w0 >= x + w - 1e-6 else 0), y0 - (k if y0 <= y + 1e-6 else 0), z + foot),
+               (x0 + w0 + (k if x0 + w0 >= x + w - 1e-6 else 0), y0 + d0 + (k if y0 + d0 >= y + d - 1e-6 else 0), z + foot),
+               (x0 - (k if x0 <= x + 1e-6 else 0), y0 + d0 + (k if y0 + d0 >= y + d - 1e-6 else 0), z + foot),
                (x0, y0, z + top), (x0 + w0, y0, z + top), (x0 + w0, y0 + d0, z + top), (x0, y0 + d0, z + top)]
         mesh(pts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m, 0.014)
 
     side(x, y, w, thick)
-    side(x, y + d - thick, w, thick)
+    gap = bool(door) and stage.state().startswith('site')
+    if gap:                     # while the wall rises its doorway is a gap; what lies over the lintel comes last
+        side(x, y + d - thick, door[0], thick)
+        side(x + door[0] + door[1], y + d - thick, w - door[0] - door[1], thick)
+        side(x + door[0], y + d - thick, door[1], thick, foot=door[2] + 0.042)
+    else:
+        side(x, y + d - thick, w, thick)
     side(x, y + thick * 0.6, thick, d - thick * 1.2)
     side(x + w - thick, y + thick * 0.6, thick, d - thick * 1.2)
     stage.mass(x, y, w, d, top, m in STONE)
@@ -43,7 +50,7 @@ def walls(x, y, w, d, h, m='mud', parapet=0.085, thick=0.075, lean=0.012, door=N
             bx = x + w * (i + 0.7) / (beams + 0.4)
             rod((bx, y + d - 0.03, z + h - 0.045), (bx, y + d + 0.045, z + h - 0.045), 0.014, 'wood')
     if door:
-        doorway(x + door[0], y + d, door[1], door[2], frame, z=z, shut=shut)
+        doorway(x + door[0], y + d, door[1], door[2], frame, z=z, shut=shut, gap=gap)
     for wx, wz in windows:
         window(x + wx, y + d, z + wz)
 
@@ -55,27 +62,36 @@ def block(x, y, w, d, h, m='limestone', lean=0.0, z=0.0, bevel=0.012):
     return o
 
 
-def doorway(x, y, w, h, frame='wood', z=0.0, shut=None, leaf='woodup', deep=0.02):
-    """An opening in a south wall whose face is at y. Dark inside while people work, a plank door when not."""
+def doorway(x, y, w, h, frame='wood', z=0.0, shut=None, leaf='woodup', deep=0.02, gap=False):
+    """An opening in a south wall whose face is at y. Dark inside while people work, a plank door when not. `gap`: the wall
+    itself is open there, and nothing has to be painted dark."""
     stage.door(x + w / 2, y, z)
     if frame:
         box(x - 0.032, y - 0.03, 0.036, 0.065, h + 0.01, frame, z=z, bevel=0.005)
         box(x + w - 0.004, y - 0.03, 0.036, 0.065, h + 0.01, frame, z=z, bevel=0.005)
         box(x - 0.05, y - 0.03, w + 0.10, 0.07, 0.042, frame, z=z + h, bevel=0.006)
+    if gap:
+        return
     closed = (stage.state() in ('idle', 'hurt')) if shut is None else shut
     if closed:
         box(x, y - 0.02, w, 0.042, h, leaf, z=z, bevel=0.003)
         for t in (0.34, 0.67):      # the joints between its planks
             box(x + w * t - 0.003, y - 0.02, 0.006, 0.0435, h, 'dark', z=z, bevel=0)
     else:
-        box(x, y - 0.02, w, deep + 0.018, h, 'dark', z=z, bevel=0)
+        _opening(box(x, y - 0.02, w, deep + 0.018, h, 'dark', z=z, bevel=0))
+
+
+def _opening(o):
+    """Marks what is painted dark for an opening: on a building site it never stands higher than the wall round it."""
+    if o:
+        o['opening'] = True
 
 
 def window(x, y, z, w=0.085, h=0.055, frame=None):
     """A small high opening in a south wall whose face is at y."""
     if frame:
         box(x - 0.014, y - 0.02, w + 0.028, 0.032, h + 0.028, frame, z=z - 0.014, bevel=0.004)
-    box(x, y - 0.02, w, 0.038 if frame else 0.034, h, 'dark', z=z, bevel=0)
+    _opening(box(x, y - 0.02, w, 0.038 if frame else 0.034, h, 'dark', z=z, bevel=0))
 
 
 def reeds(points, m='reed', thick=0.006, seed='reeds', across=None):

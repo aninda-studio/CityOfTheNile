@@ -106,6 +106,7 @@ def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood', 'front'
         ground.is_holdout = False
         out['body'] = Image.open(os.path.join(tmp, 'body.png')).convert('RGBA')
     if 'shadow' in only:
+        stage.shine(*stage.LIGHT_ON_GROUND)
         ground.visible_camera, ground.is_shadow_catcher = True, True
         for o in things:
             o.visible_camera = False

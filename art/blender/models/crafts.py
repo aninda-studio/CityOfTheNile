@@ -146,8 +146,11 @@ def stain(x, y, rx, ry, tone, strength=0.8, salt=0, z=0.004, wave=9.0):
     span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = 1.0, 0.3
     span.inputs['To Min'].default_value, span.inputs['To Max'].default_value = 0.0, strength
     nt.links.new(edge, span.inputs[0])
+    rim = node('ShaderNodeMapRange')                # nothing is left of it where the sheet that carries it ends
+    rim.inputs['From Min'].default_value, rim.inputs['From Max'].default_value = 1.2, 0.85
+    nt.links.new(far, rim.inputs[0])
     seen = node('ShaderNodeLightPath').outputs['Is Camera Ray']
-    share = calc('MULTIPLY', span.outputs[0], seen)
+    share = calc('MULTIPLY', calc('MULTIPLY', span.outputs[0], rim.outputs[0]), seen)
     ramp = node('ShaderNodeValToRGB')
     how = OWN.get(tone) or materials.TABLE[tone]
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.38, 0.64

@@ -107,6 +107,7 @@ TABLE = {
     'plume': dict(base='#a5896a', shade='#836a4e', light='#c1a88a', bump=0.1, grain=40, through=0.3),
     'bark': dict(base='#5f4d3d', shade='#45372b', light='#7b6754', bump=1.0, fibre='z'),
     'barkpale': dict(base='#94835f', shade='#756548', light='#ad9d7b', bump=0.8, fibre='z'),
+    'datesripe': dict(base='#5f341e', shade='#442213', light='#7e4a2c', bump=0.3, rough=0.6),
     'dates': dict(base='#9a5327', shade='#7a3c17', light='#ba703f', bump=0.3),
     'water': dict(base='#46584f', shade='#33423c', light='#627365', bump=0.25, rough=0.12, grain=6),     # river water standing in a vessel: green-brown, the sky lies on it
     'sill': dict(base='#bfb091', shade='#9c8b69', light='#d3c7aa', bump=0.6, grain=20, speckle=0.3),      # a threshold of limestone, worn and full of dust
@@ -161,7 +162,16 @@ def faded(m, gently=False):
     cut.inputs['From Min'].default_value, cut.inputs['From Max'].default_value = (0.55, 1.40) if gently else (0.86, 1.04)
     link(line.outputs[0], cut.inputs[0])
     clear, both = nodes.new('ShaderNodeBsdfTransparent'), nodes.new('ShaderNodeMixShader')
-    link(cut.outputs[0], both.inputs[0])
+    if gently:                                      # and where the share is nothing there is nothing, whatever the grain says
+        most, less = nodes.new('ShaderNodeMath'), nodes.new('ShaderNodeMath')
+        most.operation, most.inputs[1].default_value = 'MULTIPLY', 3.0
+        less.operation = 'MINIMUM'
+        link(share.outputs['Fac'], most.inputs[0])
+        link(cut.outputs[0], less.inputs[0])
+        link(most.outputs[0], less.inputs[1])
+        link(less.outputs[0], both.inputs[0])
+    else:
+        link(cut.outputs[0], both.inputs[0])
     link(clear.outputs[0], both.inputs[1])
     link(seen, both.inputs[2])
     link(both.outputs[0], out.inputs[0])

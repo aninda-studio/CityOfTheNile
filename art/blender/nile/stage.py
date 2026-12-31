@@ -28,8 +28,11 @@ LIFT = 0.78              # how far one tile of height goes up the screen (docs/d
 # Tops are bright, south faces are lit from the side and show their relief, shadows fall to the right.
 SUN_AZIMUTH = 33
 SUN_HEIGHT = 46
-SUN = 3.9               # sun and sky as on a clear day: about three parts of direct light to one of sky
-SKY = 0.31
+# Sun and sky of an average day: 0.35 of the light on level ground came from the sky in twelve years of measuring at Cairo
+# (Robaa 2006, https://doi.org/10.1002/joc.1349). With less, whatever lies in the shade of a wall turns black.
+LIGHT = (3.6, 0.50)
+# The same when shadows on the ground are taken: how dark they are the game decides (`SKYLIGHT` in its shaders), for this light.
+LIGHT_ON_GROUND = (3.9, 0.31)
 
 MODELS = {}
 
@@ -52,6 +55,7 @@ class Now:
     doors = []          # middles of sills: (x, y)
     posts = []          # stakes to which a boat can be tied: (x, y, height of the rope round them)
     piles = []          # places for goods that come and go: (x, y, w, d)
+    drums = []          # those of the masses that are round bins of brick and rise as rings on a building site
     pits = []           # outlines of holes dug into the ground: lists of (x, y)
     painted = True      # paint people and beasts into the picture (a modeller's look), or only note their places
 
@@ -192,6 +196,8 @@ def mass(x, y, w, d, h, stone=False, round=False):
     if now.tag[-1] in ('solid', 'core'):
         x = x if now.flip is None else now.flip - x - w
         now.masses.append((x, y, w, d, h, stone))
+        if round and now.tag[-1] == 'core':
+            now.drums.append(now.masses[-1])
         now.feet.append((x, y, w, d, h, stone, round))
 
 
@@ -247,7 +253,8 @@ def fresh():
     from . import materials
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials.forget()
-    now.objects, now.masses, now.feet, now.smokes, now.folk, now.doors, now.posts, now.piles, now.pits, now.tag, now.flip = {}, [], [], [], [], [], [], [], [], ['solid'], None
+    now.objects, now.tag, now.flip = {}, ['solid'], None
+    now.masses, now.feet, now.smokes, now.folk, now.doors, now.posts, now.piles, now.drums, now.pits = [], [], [], [], [], [], [], [], []
     s = bpy.context.scene
     r, c = s.render, s.cycles
     r.engine = 'CYCLES'
@@ -280,14 +287,23 @@ def _light(s):
         out = nodes.new('ShaderNodeOutputWorld')
         w.node_tree.links.new(bg.outputs[0], out.inputs[0])
     bg.inputs[0].default_value = (0.70, 0.82, 1.0, 1)
-    bg.inputs[1].default_value = SKY
     lamp = bpy.data.lights.new('sun', 'SUN')
-    lamp.energy, lamp.color, lamp.angle = SUN, (1.0, 0.915, 0.78), math.radians(1.1)
+    lamp.color, lamp.angle = (1.0, 0.915, 0.78), math.radians(1.1)
     o = bpy.data.objects.new('sun', lamp)
+    shine(*LIGHT)
     bpy.context.collection.objects.link(o)
     a, e = math.radians(SUN_AZIMUTH), math.radians(SUN_HEIGHT)
     run = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), -math.sin(e)))
     o.rotation_euler = run.to_track_quat('-Z', 'Y').to_euler()
+
+
+def shine(sun, sky):
+    """How strong the sun and the sky are."""
+    bpy.data.lights['sun'].energy = sun
+    nodes = bpy.context.scene.world.node_tree.nodes
+    next(n for n in nodes if n.type == 'BACKGROUND').inputs[1].default_value = sky
+    if 'above' in nodes:                            # the ground is open somewhere: see _no_sky_below
+        nodes['above'].inputs[1].default_value = sky
 
 
 def frame(x0, y0, x1, y1, ppt):
@@ -331,7 +347,7 @@ def _no_sky_below():
     way, part, up = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeSeparateXYZ'), nt.nodes.new('ShaderNodeMath')
     up.operation, up.inputs[1].default_value = 'GREATER_THAN', 0.0
     strong = nt.nodes.new('ShaderNodeMath')
-    strong.operation, strong.inputs[1].default_value = 'MULTIPLY', SKY
+    strong.name, strong.operation, strong.inputs[1].default_value = 'above', 'MULTIPLY', bg.inputs[1].default_value
     nt.links.new(way.outputs['Generated'], part.inputs[0])
     nt.links.new(part.outputs['Z'], up.inputs[0])
     nt.links.new(up.outputs[0], strong.inputs[0])
