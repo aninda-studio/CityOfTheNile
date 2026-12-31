@@ -159,6 +159,7 @@ class Voyage extends Company {
     busy: false,
     strokes: false,
     poles: 0,
+    still: false,
     mast: false,
     sail: false,
     hauls: false,
@@ -818,12 +819,17 @@ class Voyage extends Company {
     const rope = phase === 'lies' ? this.asks : '';
     const carry = (phase === 'lies' && this.loading?.needs) || 0;
     const bank = place ? sideTo(place.side) : 0;
-    // They push her in from the side of the river, and off from that of the bank; on her last way to it as well.
-    const comes = phase === 'to' || phase === 'in' || (phase === 'up' && rig === 'moored');
-    const poles = comes ? (-bank as -1 | 0 | 1) : phase === 'off' ? bank : 0;
+    // They push her in from the side of the river, and off from that of the bank. The poles are ready as soon as her sail
+    // is down; and once she is untied they hold her until the river is clear.
+    const nears = phase === 'up' && rig === 'moored';
+    const isHeld = this.waits && rope === '' && this.rope !== null && !this.rope.holds;
+    const comes = phase === 'to' || phase === 'in' || nears;
+    const poles = comes ? (-bank as -1 | 0 | 1) : phase === 'off' || isHeld ? bank : 0;
     const strokes = this.strokes(boat);
     // Every few minutes of the hour somebody may lie down, or get up.
-    const told = [phase, rig, calls, poles, strokes, rope, carry, Math.floor(clock.hour * 12)].join(' ');
+    const told = [phase, rig, calls, poles, isHeld, strokes, rope, carry, Math.floor(clock.hour * 12)].join(
+      ' ',
+    );
     if (told === this.told) return;
     this.told = told;
     this.turn++;
@@ -831,6 +837,7 @@ class Voyage extends Company {
       busy: phase !== 'lies' && phase !== 'away',
       strokes,
       poles,
+      still: nears || isHeld,
       mast: rig !== 'laid',
       sail: rig === 'set' || rig === 'lower' || rig === 'hoist' || calls !== null,
       hauls: rig === 'lower' || rig === 'hoist' || calls !== null,

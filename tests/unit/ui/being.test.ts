@@ -101,6 +101,16 @@ describe('what somebody is doing, in words', () => {
     expect(key('worker', 'moor', 'pole', 'people')).toBe('life.doing.moor.pole');
     expect(key('worker', 'moor', 'braces', 'people')).toBe('life.doing.moor.braces');
     expect(key('man', 'downriver', 'sound', 'people')).toBe('life.doing.downriver.sound');
+    // Poles that are only held ready push nothing yet.
+    expect(key('worker', 'moor', 'pole-still', 'people')).toBe('life.doing.moor.pole-still');
+  });
+
+  it('says of a ship at the dock which way her goods go, and so does each of those who carry them', () => {
+    for (const state of ['unloads', 'loads']) {
+      expect(key('ship', 'dock', state, 'boats')).toBe(`life.doing.dock.boats.${state}`);
+      expect(key('worker', 'moor', state, 'people')).toBe(`life.doing.moor.${state}`);
+    }
+    expect(key('worker', 'moor', 'plank', 'people')).toBe('life.doing.moor.plank');
   });
 
   it('puts the lines of a card together, and what is known with its source', () => {

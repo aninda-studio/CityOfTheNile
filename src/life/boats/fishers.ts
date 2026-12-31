@@ -65,6 +65,8 @@ const SLOWS = 0.3;
 const CREEPS = 0.04;
 /** They are there when it is no farther than this, in tiles. */
 const THERE = 0.12;
+/** Somebody comes past so close that she is pushed aside: faster than so nobody has a line in the water. */
+const STIRS = 0.05;
 /** To turn her about he pushes her so far out, and lets her swing round; then she points so nearly across the river. */
 const OUT = 0.5;
 const TURNED = 0.35;
@@ -381,7 +383,7 @@ class Fishers extends Company {
       if (!this.settled && lies(boat, helm)) {
         this.settled = true;
         this.until = town.seconds + this.dice.between(...STAYS);
-      }
+      } else if (boat.speed > STIRS) this.settled = false;
       return helm;
     }
     if (this.phase === 'lies') return traffic.lies(v, berth);

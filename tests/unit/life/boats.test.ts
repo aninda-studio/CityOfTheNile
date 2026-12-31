@@ -25,6 +25,7 @@ import { Traces } from '../../../src/life/traces';
 import type { Trace } from '../../../src/life/types';
 import { turnBetween } from '../../../src/life/walk';
 import { PICTURES } from '../../../src/render/pictures';
+import { Docks } from './docks';
 import { Crews, isBoat, isCrew, isLarge, overlap, type River, river, within, Year } from './river';
 import { lifeOf, NOTHING, openTown, wholeMap } from './towns';
 
@@ -227,14 +228,18 @@ describe.each([
 ] as const)('a year on the river of %s', (name, kinds) => {
   let year: Year;
   let crews: Crews;
+  let docks: Docks;
   let r: River;
   beforeAll(() => {
     r = river(name, 8);
     year = new Year(r.life);
     crews = new Crews(r.life);
-    r.pass(365 * A_DAY, (dt) => {
+    docks = new Docks(r.life);
+    // And a quarter: a ship that is laden takes her time, and lies at the bank the night after that.
+    r.pass(1.25 * 365 * A_DAY, (dt) => {
       year.look(dt);
       crews.look(dt);
+      docks.look(dt);
     });
   }, 60_000);
 
@@ -305,6 +310,12 @@ describe.each([
   it('has goods on her deck to which nobody comes too near, and lets nobody see them change', () => {
     expect(crews.laden).toBeGreaterThan(500);
     expect([crews.trampled, crews.swapped]).toEqual([0, 0]);
+  });
+
+  it('has her crew carry them ashore, and others on board, with their own hands, and leaves nobody behind', () => {
+    expect([docks.landed, docks.shipped].every((n) => n > 2)).toBe(true);
+    expect([docks.swapped, docks.conjured, docks.trampled, docks.inAir]).toEqual([0, 0, 0, 0]);
+    expect([docks.crossed, docks.leftBehind]).toEqual([0, 0]);
   });
 
   it('keeps the yard of a ship under sail out of the trees and off other ships', () => {

@@ -83,7 +83,9 @@ export class Docks {
   shipped = 0;
   /** Two of a crew come so near to each other, while one of them carries or goes over the plank. */
   nearest = 9;
-  /** One of them stands in what lies on the mats; so deep one stands in water; or is between ship and bank without a plank. */
+  /** Somebody hauls although the plank does not move. */
+  idle = 0;
+  /** One of them stands in goods on the mats or on deck; so deep one stands in water; or is between ship and bank without a plank. */
   trampled = 0;
   wet = 0;
   inAir = 0;
@@ -109,8 +111,11 @@ export class Docks {
 
   /** What there is of ships at the docks of the town. */
   get ships(): Ship[] {
-    const ships = this.life.town.companies as unknown as Ship[];
-    return ships.filter(({ boat, loading }) => boat && loading);
+    const { companies, land } = this.life.town;
+    const ships = companies as unknown as Ship[];
+    return ships.filter(
+      ({ boat, loading }) => boat && loading && !boat.hidden && boat.y > 0 && boat.y < land.h,
+    );
   }
 
   private note(what: string, me: Being, more = ''): void {
@@ -121,7 +126,11 @@ export class Docks {
   }
 
   look(dt: number): void {
-    for (const ship of this.ships) this.at(ship, dt);
+    const { ships } = this;
+    // Whoever has been away comes back at another place.
+    for (const boat of this.seen.keys())
+      if (!ships.some((ship) => ship.boat === boat)) this.seen.delete(boat);
+    for (const ship of ships) this.at(ship, dt);
   }
 
   private at(ship: Ship, dt: number): void {
@@ -171,10 +180,11 @@ export class Docks {
   }
 
   private men(ship: Ship, crew: readonly Being[], porters: readonly Being[], dt: number): void {
-    const { boat, loading } = ship;
+    const { boat, cargo, loading } = ship;
     const { quay, plank } = loading;
-    const onMats = [...(quay?.landed.pieces ?? []), ...(quay?.ready.pieces ?? [])];
+    const goods = [...(quay?.landed.pieces ?? []), ...(quay?.ready.pieces ?? []), ...cargo.pieces];
     for (const me of porters) {
+      if (me.actName === 'haul' && (!plank || plank.isOut || plank.isIn)) this.idle += dt;
       for (const other of crew) {
         if (other === me || Math.abs(other.z - me.z) > 0.25) continue;
         const far = Math.hypot(other.x - me.x, other.y - me.y);
@@ -182,11 +192,11 @@ export class Docks {
         this.nearest = far;
         this.note('nearest', me, `${other.role}${other.n} ${other.actName} ${far.toFixed(3)}`);
       }
-      if (!me.ashore && outOf(boat, me.deckX, me.deckY) <= 0) continue;
-      if (onMats.some((piece) => gapTo(piece, me) < 0.01)) {
+      if (goods.some((piece) => gapTo(piece, me) < 0.01)) {
         this.trampled += dt;
         this.note('trampled', me);
       }
+      if (!me.ashore && outOf(boat, me.deckX, me.deckY) <= 0) continue;
       if (me.sunk > this.wet) {
         this.wet = me.sunk;
         this.note('wet', me);
@@ -250,9 +260,9 @@ export class Docks {
 
   /** All of it in one line. */
   get told(): Record<string, number> {
-    const { working, rounds, landed, shipped, nearest, trampled, wet, inAir, falls, jumps } = this;
+    const { working, rounds, landed, shipped, nearest, idle, trampled, wet, inAir, falls, jumps } = this;
     const { swapped, conjured, reach, footWet, nearStake, crossed, leftBehind } = this;
-    const all = { working, rounds, landed, shipped, nearest, trampled, wet, inAir, falls, jumps };
+    const all = { working, rounds, landed, shipped, nearest, idle, trampled, wet, inAir, falls, jumps };
     const more = { swapped, conjured, reach, footWet, nearStake, crossed, leftBehind };
     return Object.fromEntries(
       Object.entries({ ...all, ...more }).map(([name, n]) => [name, Math.round(n * 1000) / 1000]),

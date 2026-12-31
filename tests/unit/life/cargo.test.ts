@@ -282,7 +282,9 @@ describe('the card of a ship', () => {
       for (const { good } of cargo.pieces) counts.set(good, (counts.get(good) ?? 0) + 1);
       const lines = r.life.describe(ship.who)?.lines ?? [];
       const told = lines.filter(({ key }) => key.startsWith('life.line.load.'));
-      expect(told.length).toBe(counts.size);
+      // A trader whose goods have just gone ashore has nothing to count.
+      if (counts.size === 0) expect(told).toEqual([{ key: 'life.line.load.none' }]);
+      else expect(told.length).toBe(counts.size);
       for (const [k, [good, n]] of [...counts].entries()) {
         const name = `life.line.load.${k > 0 ? 'also.' : ''}${good}`;
         expect(told[k].key).toBe(n === 1 ? `${name}.one` : name);

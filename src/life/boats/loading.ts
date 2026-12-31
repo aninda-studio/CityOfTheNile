@@ -763,8 +763,8 @@ export class Loading {
         ...{ heap: cargo, front: bank, plan },
         lane: bank * (edge + PAST.onDeck),
         columns: columnsAt(plan, gang.length, 1, room),
-        // On deck there is no room for getting past one another: there the whole row of them stays as it is.
-        row: () => columnsAt(plan, gang.length, 1, room),
+        // On deck there is no room for getting past one another: there the whole row of them goes to what is left.
+        row: (at) => columnsAt(at, gang.length, 1, room),
         along: (me) => (me.ashore ? null : me.deckX),
         goes: (me, { ahead, side }, turn, act, seconds, why, until) =>
           aboard(boat, { ahead, side, height: deckAt(boat, ahead), turn }, act, seconds, why, {
@@ -811,17 +811,17 @@ export class Loading {
     return this.town.ids.bodyOf(good, 'stand')?.box ?? [0, 0, 0];
   }
 
-  /** Whether somebody's feet have room beside a place in a heap once it is filled. */
-  private isBeside(slot: Slot, { ahead, side }: Spot): boolean {
+  /** Whether somebody's feet have room beside a place in a heap once it is filled, and the way back out of the heap is free. */
+  private isBeside(slot: Slot, { ahead, side }: Spot, front: 1 | -1): boolean {
     const [long, broad] = roomOf(this.boxOf(slot.good), slot.turn);
-    return Math.abs(slot.ahead - ahead) > long / 2 + FEET || Math.abs(slot.side - side) > broad / 2 + FEET;
+    return Math.abs(slot.ahead - ahead) > long / 2 + FEET || front * (side - slot.side) > broad / 2 + FEET;
   }
 
   /**
    * The places of a heap that can be filled now with a thing of a sort: what lies under them is there, and nobody stands
    * where it would come to lie.
    */
-  private emptyIn({ heap, plan }: Site, good: Good, me?: Being): Slot[] {
+  private emptyIn({ heap, plan, front }: Site, good: Good, me?: Being): Slot[] {
     const { filled } = this;
     const box = this.boxOf(good);
     const others = this.others(me);
@@ -830,7 +830,7 @@ export class Loading {
         slot.good === good &&
         !filled.has(slot) &&
         others.every((other) => other.slot !== slot) &&
-        others.every(({ stands }) => stands?.heap !== heap || this.isBeside(slot, stands.at)) &&
+        others.every(({ stands }) => stands?.heap !== heap || this.isBeside(slot, stands.at, front)) &&
         plan.every((other) => filled.has(other) || !liesOn(slot, other, box)),
     );
   }
@@ -846,7 +846,7 @@ export class Loading {
     return freeIn(heap.pieces).filter((piece) => !kept.has(piece));
   }
 
-  /** How far from the middle line of a heap he stands who reaches for a place in it: as near as what lies there lets him. */
+  /** Where he stands who reaches for a place in a heap: he goes in as far as what lies there lets him, or until he is at it. */
   private standsAt(
     me: Being,
     { heap, front, lane }: Site,
@@ -856,12 +856,15 @@ export class Loading {
   ): Spot {
     // Where another is just about to put something down there will be no room either.
     const slots = this.others(me).flatMap(({ slot, stands }) => (slot && stands?.heap === heap ? slot : []));
-    for (let far = REACH; ; far += 0.02) {
-      const at = { ahead: column, side: side + front * far };
-      if (front * at.side >= front * lane) return { ahead: column, side: lane };
-      if (heap.isClear(column, at.side, FEET, but) && slots.every((slot) => this.isBeside(slot, at)))
-        return at;
+    const near = front * side + REACH;
+    let at = { ahead: column, side: lane };
+    while (front * at.side > near) {
+      const next = { ahead: column, side: front * Math.max(near, front * at.side - 0.02) };
+      if (!heap.isClear(column, next.side, FEET, but)) break;
+      if (!slots.every((slot) => this.isBeside(slot, next, front))) break;
+      at = next;
     }
+    return at;
   }
 
   // ---------------------------------------------------------------- the men
@@ -1023,9 +1026,13 @@ export class Loading {
     yield aboard(boat, at, 'stand', MOVES + 0.1, why, { ...this.walks(me) });
   }
 
-  /** Where each of them stands in this round: on deck in the whole row, ashore before what is left to take and what is still empty. */
+  /** Where each of them stands in this round: before what is left to take, and ashore before what is still empty. */
   private linesUp(): void {
-    const { gang, onDeck, onLanded, onReady, filled, lands, brings } = this;
+    const { gang, onDeck, onLanded, onReady, filled, lands, brings, cargo } = this;
+    if (onDeck && lands > 0) {
+      const left = onDeck.plan.filter((slot) => (cargo.pieces as readonly Slot[]).includes(slot));
+      onDeck.columns = onDeck.row(left, lands);
+    }
     for (const [{ n }, porter] of this.porters) if (onDeck) this.comesTo(porter, onDeck, gang.indexOf(n));
     if (onLanded)
       onLanded.columns = onLanded.row(

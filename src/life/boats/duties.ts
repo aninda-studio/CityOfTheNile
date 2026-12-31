@@ -39,8 +39,9 @@ export interface Trim {
   readonly busy: boolean;
   /** Her crew drives her with oars or paddles. */
   readonly strokes: boolean;
-  /** On which side of her the poles are out: 1 her right, -1 her left, 0 none. */
+  /** On which side of her the poles are out: 1 her right, -1 her left, 0 none; and whether they are only held there. */
   readonly poles: -1 | 0 | 1;
+  readonly still: boolean;
   /** Her mast stands; its sail is up, or on its way up or down; and the hands are wanted at its rope. */
   readonly mast: boolean;
   readonly sail: boolean;
@@ -193,7 +194,7 @@ export class Crew {
       return { task: 'sleeps', at: bed ?? at, act: bed ? 'sleep' : 'squat', tool: '' };
     }
     const pole = poles === 0 ? undefined : this.poleOf(me, poles);
-    if (pole) return { task: 'poles', at: pole, act: 'pole', tool: 'pole' };
+    if (pole) return { task: 'poles', at: pole, act: trim.still ? 'pole-still' : 'pole', tool: 'pole' };
     const rests: Post = { task: 'rests', at, act: 'sit', tool: '' };
     if (me.role === 'ropes') return sail ? { task: 'braces', at, act: 'braces', tool: '' } : rests;
     if (me.role === 'steersman') {

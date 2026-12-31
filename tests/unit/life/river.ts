@@ -342,11 +342,22 @@ export class Year {
   }
 }
 
+/** What she carries, and how that goes ashore at a dock: ./docks.ts looks at that. */
+interface Trades {
+  readonly cargo?: Cargo | null;
+  readonly loading?: { readonly holds: boolean; does(me: Being): string } | null;
+}
+
+const tradesOf = ({ company }: Being): Trades => company as unknown as Trades;
+/** Somebody hauls the plank up to her rail, and not her sail. */
+const isAtPlank = (me: Being): boolean => tradesOf(me).loading?.does(me) === 'plank';
+
 /** What is said of somebody on board who does a thing: the last part of the key of the sentence. */
 const SAID: Readonly<Record<string, RegExp>> = {
   haul: /\.haul$/,
   braces: /\.braces$/,
   pole: /\.pole$/,
+  'pole-still': /\.pole-still$/,
   sound: /\.sound$/,
   sleep: /\.sleep$/,
   row: /\.row$/,
@@ -382,7 +393,7 @@ export class Crews {
   fouls = 0;
   /**
    * Boats with goods on deck; of that time what one of the crew stands, sits, walks or lies in them; and how often there
-   * are others on board than a moment ago, in full view.
+   * are others on board than a moment ago, in full view, although nobody carries any.
    */
   laden = 0;
   trampled = 0;
@@ -415,13 +426,14 @@ export class Crews {
   }
 
   private cargo(boat: Being, crew: readonly Being[], dt: number): void {
-    const { cargo } = boat.company as unknown as { cargo?: Cargo | null };
+    const { cargo, loading } = tradesOf(boat);
     const was = this.goods.get(boat);
     this.goods.delete(boat);
     if (!cargo || boat.hidden || boat.y < 0 || boat.y > this.life.town.land.h) return;
     const things = cargo.pieces.map(({ thing }) => thing);
     this.goods.set(boat, things);
-    if (was && (was.length !== things.length || was.some((thing, k) => thing !== things[k]))) this.swapped++;
+    const isSame = !was || (was.length === things.length && was.every((thing, k) => thing === things[k]));
+    if (!isSame && !loading?.holds) this.swapped++;
     if (things.length > 0) this.laden += dt;
     for (const me of crew) {
       if (me === boat || me.bearer !== boat || me.hidden) continue;
@@ -430,7 +442,7 @@ export class Crews {
   }
 
   private rigging(ship: Being, crew: readonly Being[], dt: number): void {
-    const hauls = crew.filter((me) => me.actName === 'haul').length;
+    const hauls = crew.filter((me) => me.actName === 'haul' && !isAtPlank(me)).length;
     if (/hoist|lower/.test(ship.actName)) {
       this.moving += dt;
       if (hauls < 2) this.unmanned += dt;
@@ -445,7 +457,8 @@ export class Crews {
     const isDown = ship.load?.name.endsWith('-down') ?? false;
     if (isDown) this.laid += dt;
     for (const me of crew) {
-      const { x: ahead, y: side, z } = onDeck(ship, me);
+      // Whoever is out of sight in the house is not looked at in every moment: he goes by his place on deck.
+      const { x: ahead, y: side, z } = me.hidden ? { x: me.deckX, y: me.deckY, z: me.z } : onDeck(ship, me);
       const isAt = ahead > from + 0.1 && ahead < to - 0.1 && Math.abs(side) < corners[0].side - 0.1;
       const isAloft = z > 0.22;
       if (isAt && isAloft && isDown) this.beneath += dt;
@@ -462,15 +475,14 @@ export class Crews {
     const card = this.life.describe(ship.who);
     if (card?.why !== 'moor' || !/^(off|going)$/.test(card.act)) return;
     this.moved += dt;
-    const poles = crew.filter((me) => me.actName === 'pole');
-    if (poles.length === 0) this.unpoled += dt;
+    if (!crew.some((me) => me.actName.startsWith('pole'))) this.unpoled += dt;
     // To the right of her she goes so fast over the river, in tiles a second.
     const { heading, driftX, driftY, through } = ship;
     const { down } = fair.at(ship.y, level);
     const [dx, dy] = [driftX + through * Math.cos(heading), driftY + through * Math.sin(heading)];
     const toRight = (dy * Math.cos(down) - dx * Math.sin(down)) * Math.cos(heading - down);
     if (Math.abs(toRight) < 0.02) return;
-    for (const me of poles) if (onDeck(ship, me).y * toRight > 0) this.wrong += dt;
+    for (const me of crew) if (me.actName === 'pole' && onDeck(ship, me).y * toRight > 0) this.wrong += dt;
   }
 
   private aloft(ship: Being, ships: readonly Being[], dt: number): void {
@@ -503,7 +515,7 @@ export class Crews {
     }
     was.seconds += dt;
     if (was.seconds < 0.4 || (this.looks + me.who) % 10 > 0) return;
-    const says = (isBoat(me) ? OF_SAILS : SAID)[actName];
+    const says = isAtPlank(me) && actName === 'haul' ? /\.plank$/ : (isBoat(me) ? OF_SAILS : SAID)[actName];
     const card = says && this.life.describe(me.who);
     if (!card) return;
     const key = doingKey(card);
