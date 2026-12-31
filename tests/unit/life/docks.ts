@@ -16,6 +16,8 @@ import { isCrew } from './river';
 interface Inside {
   isOn: boolean;
   round: number;
+  /** Which of the hands carry. */
+  gang: readonly number[];
   does(me: Being): string;
   quay: { landed: Heap; ready: Heap } | null;
   plank: {
@@ -89,6 +91,8 @@ export class Docks {
   trampled = 0;
   wet = 0;
   inAir = 0;
+  /** So deep a thing on the mats lies in water while they carry others to it, or from it. */
+  soaked = 0;
   /** So far somebody is lifted up or let down at one look, or goes at one look, in tiles. */
   falls = 0;
   jumps = 0;
@@ -138,6 +142,7 @@ export class Docks {
     const { quay } = loading;
     const crew = boat.company.members.filter((me) => isCrew(me) && me.bearer === boat && !me.hidden);
     const porters = crew.filter((me) => loading.does(me) !== '');
+    const gang = crew.filter(({ role, n }) => role === 'hand' && loading.gang.includes(n));
     const heaps = [cargo, quay?.landed, quay?.ready].map((heap) => [...(heap?.pieces ?? [])]);
     const was = this.seen.get(boat);
     if (loading.isOn) {
@@ -145,6 +150,7 @@ export class Docks {
       this.plankOf(ship, dt);
       this.men(ship, crew, porters, dt);
     }
+    if (phase === 'lies') this.feet(ship, gang, dt);
     if (was) {
       if (was.phase === 'lies' && phase === 'lies') this.goods(ship, was, heaps, crew);
       this.moves(crew, was);
@@ -176,13 +182,19 @@ export class Docks {
     for (const post of building ? town.places.posts(building) : [])
       this.nearStake = Math.min(this.nearStake, farFrom(line, post));
     const [tie] = seatsOf(boat, 'tie');
-    if (rope?.holds && rope.at && tie && cross(line, [pointOf(boat, tie), rope.at])) this.crossed += dt;
+    if (!rope?.holds || !rope.at || !tie || !cross(line, [pointOf(boat, tie), rope.at])) return;
+    this.crossed += dt;
+    const ends = [...line, pointOf(boat, tie), rope.at].map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`);
+    this.notes.set('crossed', `until ${town.seconds.toFixed(2)}: ${ends.join(' ')}`);
   }
 
   private men(ship: Ship, crew: readonly Being[], porters: readonly Being[], dt: number): void {
-    const { boat, cargo, loading } = ship;
+    const { cargo, loading } = ship;
     const { quay, plank } = loading;
-    const goods = [...(quay?.landed.pieces ?? []), ...(quay?.ready.pieces ?? []), ...cargo.pieces];
+    const { land } = this.life.town;
+    const onMats = [...(quay?.landed.pieces ?? []), ...(quay?.ready.pieces ?? [])];
+    for (const { thing } of onMats) this.soaked = Math.max(this.soaked, land.depthAt(thing.x, thing.y));
+    const goods = [...onMats, ...cargo.pieces];
     for (const me of porters) {
       if (me.actName === 'haul' && (!plank || plank.isOut || plank.isIn)) this.idle += dt;
       for (const other of crew) {
@@ -196,12 +208,21 @@ export class Docks {
         this.trampled += dt;
         this.note('trampled', me);
       }
+    }
+  }
+
+  /** What there is under the feet of those who carry, also when nobody carries any more: ground, water, or the plank. */
+  private feet({ boat, loading }: Ship, gang: readonly Being[], dt: number): void {
+    const { land } = this.life.town;
+    for (const me of gang) {
       if (!me.ashore && outOf(boat, me.deckX, me.deckY) <= 0) continue;
-      if (me.sunk > this.wet) {
-        this.wet = me.sunk;
-        this.note('wet', me);
+      // How deep somebody stands is written down only as far as his legs go: the water itself is asked.
+      const deep = me.z > 0 ? 0 : land.depthAt(me.x, me.y);
+      if (deep > this.wet) {
+        this.wet = deep;
+        this.note('wet', me, deep.toFixed(3));
       }
-      if (me.z > 0.03 && plank?.under(me) === null) {
+      if (me.z > 0.03 && (loading.plank?.under(me) ?? null) === null) {
         this.inAir += dt;
         this.note('inAir', me);
       }
@@ -261,9 +282,9 @@ export class Docks {
   /** All of it in one line. */
   get told(): Record<string, number> {
     const { working, rounds, landed, shipped, nearest, idle, trampled, wet, inAir, falls, jumps } = this;
-    const { swapped, conjured, reach, footWet, nearStake, crossed, leftBehind } = this;
+    const { soaked, swapped, conjured, reach, footWet, nearStake, crossed, leftBehind } = this;
     const all = { working, rounds, landed, shipped, nearest, idle, trampled, wet, inAir, falls, jumps };
-    const more = { swapped, conjured, reach, footWet, nearStake, crossed, leftBehind };
+    const more = { soaked, swapped, conjured, reach, footWet, nearStake, crossed, leftBehind };
     return Object.fromEntries(
       Object.entries({ ...all, ...more }).map(([name, n]) => [name, Math.round(n * 1000) / 1000]),
     );

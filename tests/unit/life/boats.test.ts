@@ -303,7 +303,8 @@ describe.each([
   });
 
   it('lets nobody walk through a wall of the house on deck, or lie anywhere but at a place for it', () => {
-    expect(crews.asleep).toBeGreaterThan(200);
+    // How many nights fall into the year depends on how long her crew carry goods. A whole one is watched below.
+    expect(crews.asleep).toBeGreaterThan(100);
     expect([crews.walled, crews.astray]).toEqual([0, 0]);
   });
 
@@ -314,7 +315,9 @@ describe.each([
 
   it('has her crew carry them ashore, and others on board, with their own hands, and leaves nobody behind', () => {
     expect([docks.landed, docks.shipped].every((n) => n > 2)).toBe(true);
-    expect([docks.swapped, docks.conjured, docks.trampled, docks.inAir]).toEqual([0, 0, 0, 0]);
+    expect([docks.swapped, docks.conjured, docks.trampled, docks.inAir, docks.soaked]).toEqual([
+      0, 0, 0, 0, 0,
+    ]);
     expect([docks.crossed, docks.leftBehind]).toEqual([0, 0]);
   });
 
@@ -414,6 +417,18 @@ describe('the river of a town', () => {
     expect(boats.length).toBeGreaterThan(5);
     for (const boat of boats) expect([boat.kind.name, boat.underWay]).toEqual([boat.kind.name, false]);
   });
+
+  it.each(['m5', 'm8'] as const)(
+    'sends every crew of %s to bed for the night, each man to a place for it',
+    (name) => {
+      const r = river(name, 19);
+      const crews = new Crews(r.life);
+      r.pass(60, (dt) => crews.look(dt));
+      expect(crews.asleep).toBeGreaterThan(500);
+      expect([crews.walled, crews.astray]).toEqual([0, 0]);
+      expect([...crews.untrue]).toEqual([]);
+    },
+  );
 
   it('has every skiff go out fishing, and its men on board as long as their bank and hut stand in the water', () => {
     // At Giza one of the four lies close below a landing of boats. A year goes by, and a flood with it.

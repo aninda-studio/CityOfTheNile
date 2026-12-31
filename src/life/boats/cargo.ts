@@ -26,6 +26,8 @@ interface Way {
   readonly close: readonly [number, number];
   /** Radians by which one is turned at most, to either side. */
   readonly turns: number;
+  /** It always lies along the heap, also where more of them would have room across it: so men can get at it from the side. */
+  readonly isLong?: true;
 }
 
 const WAYS: Readonly<Record<Good, Way>> = {
@@ -33,7 +35,7 @@ const WAYS: Readonly<Record<Good, Way>> = {
   sack: { layers: 3, settles: 0.8, close: [0.9, 0.76], turns: 0.09 },
   bale: { layers: 2, settles: 1, close: [1.06, 1.06], turns: 0.04 },
   basket: { layers: 1, settles: 1, close: [1.05, 1.05], turns: Math.PI },
-  beam: { layers: 3, settles: 1, close: [1, 1.1], turns: 0.005 },
+  beam: { layers: 3, settles: 1, close: [1, 1.1], turns: 0.005, isLong: true },
   'stone-block': { layers: 1, settles: 1, close: [1.08, 1.08], turns: 0.02 },
 };
 
@@ -146,13 +148,14 @@ function layersOf(rows: number, files: number, most: number): [number, number][]
 export function stow(
   room: Hold,
   [long, broad, high]: BodyRef['box'],
-  { layers, settles, close }: Way,
+  { layers, settles, close, isLong }: Way,
   most: number,
   at = 0,
 ): Stowed[] {
   const [length, breadth] = [room.to - room.from, room.right - room.left];
   const [along, across] = [long * close[0], broad * close[1]];
-  const turned = fits(length, across) * fits(breadth, along) > fits(length, along) * fits(breadth, across);
+  const turned =
+    !isLong && fits(length, across) * fits(breadth, along) > fits(length, along) * fits(breadth, across);
   const [step, wide] = turned ? [across, along] : [along, across];
   let [rows, files] = [fits(length, step), fits(breadth, wide)];
   if (rows === 0 || files === 0) return [];

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../../src/content';
 import { TEXT_EN } from '../../../src/content/text';
 import type { Being } from '../../../src/life/being';
-import { Cargo, type Good } from '../../../src/life/boats/cargo';
+import { Cargo, type Good, planned } from '../../../src/life/boats/cargo';
 import { deckAt, type Hold, holdOf, pointOf, seatsOf, wayOver } from '../../../src/life/boats/crew';
 import { Crew } from '../../../src/life/boats/duties';
 import { TRADERS, VOYAGES } from '../../../src/life/boats/voyages';
@@ -212,6 +212,18 @@ describe('goods on deck', () => {
       }
     }
     expect(lost).toEqual({ crescent: 0, ship: 0, 'ship-m3': 0, 'ship-m7': 1, 'ship-m8': 0 });
+  });
+});
+
+describe('goods on the mats of a dock', () => {
+  it('lie with their long side to the men who carry them, however many would have room the other way round', () => {
+    const { ids } = river('m5', 8, []).life.town;
+    const mats = { from: -0.33, to: 0.33, left: -0.28, right: 0.28 };
+    for (const n of [3, 7, 12]) {
+      const beams = planned(ids, mats, [['beam', 1]], (_, all) => Math.min(all, n), 5);
+      expect(beams).toHaveLength(n);
+      expect(beams.filter(({ turn }) => Math.abs(Math.sin(turn)) > 0.1)).toEqual([]);
+    }
   });
 });
 

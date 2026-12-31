@@ -20,7 +20,18 @@ import type { Town } from '../town';
 import type { BodyRef, Seat } from '../types';
 import { turnBetween } from '../walk';
 import type { Why } from '../whys';
-import { type Cargo, freeIn, type Good, Heap, liesOn, type Piece, planned, roomOf, type Slot } from './cargo';
+import {
+  type Cargo,
+  freeIn,
+  type Good,
+  Heap,
+  type Load,
+  liesOn,
+  type Piece,
+  planned,
+  roomOf,
+  type Slot,
+} from './cargo';
 import { deckAt, goesOver, type Hold, holdOf, onTheBank, pointOf, seatsOf } from './crew';
 import { type Mooring, ropesOf, spans } from './mooring';
 
@@ -117,10 +128,12 @@ class Pile extends Heap {
     return (x - this.middle.x) * Math.cos(this.heading) + (y - this.middle.y) * Math.sin(this.heading);
   }
 
+  /** No water stands on its mats, or will in a moment. */
   get isDry(): boolean {
     const { land } = this.town;
-    const { x, y } = this.middle;
-    return land.depthAt(x, y) <= 0 && land.soonAt(x, y) <= WET;
+    const { from, to, left, right } = this.room;
+    const corners = [from, to].flatMap((ahead) => [left, right].map((side) => this.at({ ahead, side })));
+    return corners.every(({ x, y }) => land.depthAt(x, y) <= 0 && land.soonAt(x, y) <= WET);
   }
 
   get isSeen(): boolean {
@@ -151,6 +164,26 @@ interface Quay {
   /** What has come ashore; and what is to go on board. */
   readonly landed: Pile;
   readonly ready: Pile;
+}
+
+/** At which end of both heaps the first of the men stands: at that end of the first heap where the second is. */
+const firstAt = ({ landed, ready }: Quay): 1 | -1 =>
+  landed.along(ready.at({ ahead: 0, side: 0 })) > 0 ? 1 : -1;
+
+/** How many things of each sort there are, in the order in which they lie. */
+function countOf(slots: readonly Slot[]): Map<Good, number> {
+  const numbers = new Map<Good, number>();
+  for (const { good } of slots) numbers.set(good, (numbers.get(good) ?? 0) + 1);
+  return numbers;
+}
+
+/**
+ * Goods of a deck as they lie on the mats: sort beside sort in such an order that each of the men has the same sort before
+ * him there and on deck, where the first of them stands nearest to the bow and the first sort lies farthest from it.
+ */
+function loadFrom(numbers: ReadonlyMap<Good, number>, quay: Quay): Load {
+  const goods = [...numbers.keys()].map((good) => [good, 1 / numbers.size] as const);
+  return firstAt(quay) > 0 ? goods : goods.reverse();
 }
 
 /** A heap as those see it who work at it. */
@@ -547,11 +580,9 @@ export class Loading {
     landed.empties();
     ready.empties();
     const next = cargo.plans(-1);
-    const numbers = new Map<Good, number>();
-    for (const { good } of next) numbers.set(good, (numbers.get(good) ?? 0) + 1);
-    const load = [...numbers.keys()].map((good) => [good, 1 / numbers.size] as const);
+    const numbers = countOf(next);
     const some = (good: Good, all: number): number => Math.min(all, numbers.get(good) ?? 0);
-    const slots = planned(town.ids, ready.room, load, some, next[0]?.seed ?? 0);
+    const slots = planned(town.ids, ready.room, loadFrom(numbers, quay), some, next[0]?.seed ?? 0);
     for (const slot of slots) ready.adds(slot);
     // If the mats have no room for one of them it stays out of the ship too: the last, which lies on top.
     for (const [good] of numbers) numbers.set(good, slots.filter((slot) => slot.good === good).length);
@@ -776,7 +807,7 @@ export class Loading {
     };
     // From one heap to the other they go in the order in which they come, so that nobody gets past another there: the
     // first of them stands at that end of the first heap where the second is, and at the far end of the second.
-    const first = landed.along(ready.at({ ahead: 0, side: 0 })) > 0 ? 1 : -1;
+    const first = firstAt(quay);
     const mats = (heap: Pile, plan: readonly Slot[]): Site => {
       const { from, to } = heap.room;
       const reaches = plan.map((slot) => slot.side + roomOf(this.boxOf(slot.good), slot.turn)[1] / 2);
@@ -791,10 +822,9 @@ export class Loading {
       };
     };
     const old = [...cargo.pieces];
-    const numbers = new Map<Good, number>();
-    for (const { good } of old) numbers.set(good, (numbers.get(good) ?? 0) + 1);
-    const load = [...numbers.keys()].map((good) => [good, 1 / numbers.size] as const);
+    const numbers = countOf(old);
     const some = (good: Good): number => numbers.get(good) ?? 0;
+    const load = loadFrom(numbers, quay);
     const comes = this.toLand > 0 ? planned(town.ids, landed.room, load, some, old[0]?.seed ?? 0) : [];
     this.onDeck = deck(old);
     this.aboardNext = deck(this.next);
@@ -920,8 +950,9 @@ export class Loading {
       porter.site = null;
       yield* this.goesAshore(me, why, onDeck.lane);
       if (porter.bears) {
-        yield* this.walksTo(me, plank.end, onLanded, k, why);
+        // His place is his as soon as he is on his way to it: the one behind him may be at his own before he is there.
         this.comesTo(porter, onLanded, k);
+        yield* this.walksTo(me, onLanded, porter.column, why);
         yield* this.puts(me, porter, k, onLanded, why);
       }
       if (k < brings) {
@@ -929,16 +960,20 @@ export class Loading {
         if (porter.site) yield this.waits(me, porter, -Math.PI / 2, why, () => !this.isOn || this.over === k);
         this.over++;
         yield* this.changesOver(me, porter, onLanded, onReady, k, why);
-        this.comesTo(porter, onReady, k);
         this.there++;
         yield* this.takes(me, porter, k, onReady, why);
       } else this.there++;
       const isNext = (): boolean =>
         this.there === men && this.back === men - 1 - k && this.isBehind(me, k + 1);
       yield this.waits(me, porter, -Math.PI / 2, why, () => !this.isOn || isNext());
-      if (this.back === 0) yield* this.sets(me, porter, why);
+      const isFirst = this.back === 0;
+      if (isFirst) {
+        yield* this.stepsBack(me, porter, why);
+        yield* this.sets(me, why);
+      }
       this.back++;
       this.wentAt = this.town.seconds;
+      if (!isFirst) yield* this.stepsBack(me, porter, why);
       porter.site = null;
       yield* this.comesAboard(me, why, onDeck.lane);
       this.comesTo(porter, aboardNext, k);
@@ -1066,12 +1101,11 @@ export class Loading {
   }
 
   /** Before the first of them goes back he moves the foot of the plank, if the water has come there meanwhile. */
-  private *sets(me: Being, porter: Porter, why: Why): Row {
+  private *sets(me: Being, why: Why): Row {
     const { plank, quay, boat } = this;
     if (!plank || !quay || this.isGood(plank, plank.at, quay)) return;
     const foot = this.footOf(plank, quay);
     if (!foot) return;
-    yield* this.stepsBack(me, porter, why);
     const [a, b] = [plank.end, pointOf(boat, plank.rail)];
     const heading = Math.atan2(b.y - a.y, b.x - a.x);
     const at = { x: a.x - Math.cos(heading) * REACH, y: a.y - Math.sin(heading) * REACH, face: heading };
@@ -1082,11 +1116,16 @@ export class Loading {
     yield ashore(boat, at, 'lift', MOVES + 0.1, why, this.walks(me));
   }
 
+  /** The point behind his place at a heap on the dock where one gets past those who stand there, and off its mats. */
+  private behind(heap: Pile, lane: number, column: number): Point {
+    const { x, y } = heap.at({ ahead: column, side: Math.max(lane + BACK, heap.room.right + FEET) });
+    return { x, y };
+  }
+
   /** Behind those who still stand at a heap. */
-  private *stepsBack(me: Being, { site, column }: Pick<Porter, 'site' | 'column'>, why: Why): Row {
+  private *stepsBack(me: Being, { site, column }: Porter, why: Why): Row {
     if (!(site?.heap instanceof Pile)) return;
-    const { x, y } = site.heap.at({ ahead: column, side: site.lane + BACK });
-    yield ashore(this.boat, { x, y }, 'stand', 0, why, this.walks(me));
+    yield ashore(this.boat, this.behind(site.heap, site.lane, column), 'stand', 0, why, this.walks(me));
   }
 
   /** He hauls the head of the plank up to her rail by its rope, or lets it down. */
@@ -1144,23 +1183,18 @@ export class Loading {
     });
   }
 
-  /** From a point of the bank to his place before a heap on the dock. */
-  private *walksTo(me: Being, from: Point, site: Site, k: number, why: Why): Row {
-    const to = (site.heap as Pile).at({ ahead: site.columns[k] ?? 0, side: site.lane });
-    for (const point of this.wayAshore({ x: from.x, y: from.y }, to))
-      yield ashore(this.boat, { x: point.x, y: point.y }, 'stand', 0, why, this.walks(me));
+  /** From where he is on the bank to a heap on the dock, up to the point behind his place there. */
+  private *walksTo(me: Being, { heap, lane }: Site, column: number, why: Why): Row {
+    for (const { x, y } of this.wayAshore({ x: me.x, y: me.y }, this.behind(heap as Pile, lane, column)))
+      yield ashore(this.boat, { x, y }, 'stand', 0, why, this.walks(me));
   }
 
   /** From one heap on the dock to the other, behind those who still stand there; also he who comes from the plank with empty hands. */
   private *changesOver(me: Being, porter: Porter, from: Site, to: Site, k: number, why: Why): Row {
     if (porter.site) yield* this.stepsBack(me, porter, why);
-    else {
-      const { x, y } = (from.heap as Pile).at({ ahead: 0, side: from.lane + BACK });
-      for (const point of this.wayAshore({ x: me.x, y: me.y }, { x, y }))
-        yield ashore(this.boat, { x: point.x, y: point.y }, 'stand', 0, why, this.walks(me));
-    }
-    porter.site = null;
-    yield* this.stepsBack(me, { site: to, column: to.columns[k] ?? 0 }, why);
+    else yield* this.walksTo(me, from, 0, why);
+    this.comesTo(porter, to, k);
+    yield* this.stepsBack(me, porter, why);
   }
 
   /** Bends down for a thing of a heap, and comes up with it on his shoulder or on his head. */
@@ -1174,8 +1208,9 @@ export class Loading {
       const cost = (at: Spot): number =>
         4 * aside(at) + 0.3 * Math.abs(at.ahead - porter.column) - 0.6 * front * at.side;
       [piece] = this.looseIn(site).sort((a, b) => cost(a) - cost(b));
-      // Whoever stands in his way there will soon be gone.
-      if (piece && (aside(piece) < SIDEWAYS || this.men === this.gang.length)) break;
+      // Whoever stands in his way there will soon be gone, or has just bent down for what lies on something nearer.
+      const isBusy = this.others(me).some((other) => other.piece && other.stands?.heap === heap);
+      if (piece && (aside(piece) < SIDEWAYS || (this.men === this.gang.length && !isBusy))) break;
       yield site.goes(me, { ahead: porter.column, side: lane }, inward, 'stand', LOOKS, why);
     }
     if (!piece) return;
@@ -1208,7 +1243,9 @@ export class Loading {
       const cost = (at: Slot): number =>
         4 * aside(at) + 0.3 * Math.abs(at.ahead - porter.column) + 1.5 * front * at.side + 9 * at.up;
       [slot] = this.emptyIn(site, bears.good, me).sort((a, b) => cost(a) - cost(b));
-      if (slot) break;
+      // Perhaps one of the others is just putting down what the next thing can lie on, nearer to him.
+      const isBusy = this.others(me).some((other) => other.slot && other.stands?.heap === heap);
+      if (slot && (aside(slot) < SIDEWAYS || !isBusy)) break;
       yield site.goes(me, { ahead: porter.column, side: lane }, inward, 'stand', LOOKS, why);
     }
     slot ??= site.plan.find((other) => other.good === bears.good && !this.filled.has(other));
