@@ -378,6 +378,8 @@ const SAID: Readonly<Record<string, RegExp>> = {
   helms: /\.steer$/,
   steer: /\.steer$/,
 };
+/** Whoever sits while she is brought to the bank or leaves it says that he has no part in that. */
+const IS_MOVED = /moor\.boats\.(going|off|lower|hoist)$/;
 /** And of a ship with whose sail something is done. */
 const OF_SAILS: Readonly<Record<string, RegExp>> = { hoist: /\.hoist$/, lower: /\.lower$/ };
 
@@ -439,7 +441,7 @@ export class Crews {
       this.bank(ship, crew, dt);
       this.camp(ship, crew, dt);
       this.aloft(ship, ships, dt);
-      for (const me of [ship, ...crew]) this.words(me, dt);
+      for (const me of [ship, ...crew]) this.words(me, ship, dt);
     }
   }
 
@@ -556,7 +558,7 @@ export class Crews {
   }
 
   /** The card is asked twice a second. Whoever takes up something new is seen in the old movement for a moment. */
-  private words(me: Being, dt: number): void {
+  private words(me: Being, ship: Being, dt: number): void {
     const { actName } = me;
     const was = this.since.get(me);
     if (was?.act !== actName) {
@@ -565,7 +567,9 @@ export class Crews {
     }
     was.seconds += dt;
     if (was.seconds < 0.4 || (this.looks + me.who) % 10 > 0) return;
-    const says = isAtPlank(me) && actName === 'haul' ? /\.plank$/ : (isBoat(me) ? OF_SAILS : SAID)[actName];
+    let says = isAtPlank(me) && actName === 'haul' ? /\.plank$/ : (isBoat(me) ? OF_SAILS : SAID)[actName];
+    const hers = /^(sit|squat)$/.test(actName) ? this.life.describe(ship.who) : null;
+    if (hers && IS_MOVED.test(doingKey(hers))) says = /\.clears$/;
     const card = says && this.life.describe(me.who);
     if (!card) return;
     const key = doingKey(card);

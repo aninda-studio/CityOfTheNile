@@ -2,8 +2,8 @@
 //
 // What those of a crew do on deck who have nothing to do. The two of one bench turn to each other now and then and talk;
 // else one sits, one eats or drinks, one twists cord, and one shades his eyes and looks out over the river, each for a
-// while and each with his face to another side. On a voyage with a fair wind most of the hours are like that. All of it is a guess:
-// docs/research/life/ranks.md 2.7 knows only that they sat in the shade of the sail.
+// while and each with his face to another side. On a voyage with a fair wind most of the hours are like that. All of it
+// is a guess: docs/research/life/ranks.md 2.7 knows only that they sat in the shade of the sail.
 import type { Being } from '../being';
 import { scatter } from '../scatter';
 import { aboard, type Deck, type Step } from '../steps';

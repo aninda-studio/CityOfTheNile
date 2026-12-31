@@ -1,7 +1,7 @@
 # The engine of lives
 
 For whoever adds a company, a kind or a movement to the living town. What the town shall be is in `living-town.md`; what was decided on the animals is in
-`animals.md`, on the boats in `boats.md`; this note says how the machine in `src/life/` works and where it bites. State of 30 December 2026.
+`animals.md`, on the boats in `boats.md`; this note says how the machine in `src/life/` works and where it bites. State of 31 December 2026.
 
 ## The parts
 
@@ -11,7 +11,7 @@ For whoever adds a company, a kind or a movement to the living town. What the to
 | `company.ts` | the class to write: beings that belong together and to a place |
 | `companies.ts` | the list of all sorts of company. Its order is the order in which they are founded |
 | `being.ts` | one person or beast: place, speed, act, size, temper, clock, its rows of steps |
-| `steps.ts` | the steps of which a life is written: `go`, `stay`, `follow`, `fly`, `soar`, `ride`, `aboard`, `sail`, `leap`, `waitFor` |
+| `steps.ts` | the steps of which a life is written: `go`, `stay`, `follow`, `fly`, `soar`, `ride`, `aboard`, `ashore`, `sail`, `leap`, `waitFor` |
 | `whys.ts` | the closed list of reasons. Each has its sentence on the card |
 | `walk.ts` | how a body moves over ground and through water |
 | `flight.ts` | how it flies, circles, darts, hangs, leaps |
@@ -23,7 +23,8 @@ For whoever adds a company, a kind or a movement to the living town. What the to
 | `kinds/` | what is true of a kind: length, speed, weight in a curve, how near a man may come, and the looks that it is seen in |
 | `clock.ts`, `weather.ts`, `needs.ts` | hours, wind and heat, hunger and thirst, and how alarmed the shy are by one who comes |
 | `crowd.ts`, `unrest.ts` | who stands near whom now; and where people have gone about in the last minutes |
-| `laid.ts`, `traces.ts` | what somebody has put down on the ground; rings, wakes and splashes on the water |
+| `laid.ts`, `traces.ts` | things without life: what somebody has put down, goods, ropes, stakes, planks, mats; rings, wakes and splashes on the water |
+| `quayside.ts`, `porters.ts` | what there is to carry at a dock between two ships, and the men of the town who do it |
 | `ids.ts` | which body, movement and coat of the files belongs to a name |
 | `boats/` | the companies of the boats, their channel, their traffic and their places at the bank: `boats.md` |
 | `beasts/` | the companies of the animals. `presence.ts` says which wild kind is met in which mission and month, `keeps.ts` the same for the tame ones, `valley.ts` puts both together for the page "Beasts and birds" |
@@ -64,7 +65,8 @@ and an entry in `companies.ts`: `{ name, sites: (town) => numbers, found: (town,
 - `me.temper.bold` and `me.temper.lively` may be told on the card only where they change what somebody does (`telling.ts` keeps the list).
 - `joins(role)` and `parts(me)` say whether somebody may come or go just now: a calf appears in the pen, not in the field. The fourth word of `keep` says for each number whether it is there at all.
 - `keepYoung(role, kind, most, births, birthday)` keeps the young of a year: each comes on its own day, grows (`me.grown`, `me.days`), and goes when it counts as grown.
-- `lay('fodder', x, y)` puts something on the ground (`this.laid`). It is drawn like a body, takes the place of one figure, and is neither tapped nor walked round: so it has to be low.
+- `lay('fodder', x, y)` puts something on the ground (`this.laid`). It is drawn like a body, four of them count as one figure in a crowded picture, and it is neither tapped nor walked round: so it has to be low, or its company
+  keeps everybody off it. A thing that does not lie still has `moves`, which puts it where it belongs at every look and says whether anything is seen of it: goods go with the ship, a rope follows her bow, the tide covers a stake.
 - What a kind may look like stands in `Kind.looks`: a share for each look, by age. `me.look` is drawn once from the seed; `me.horns` hangs on the head as a load.
 
 ## In turns
@@ -100,7 +102,8 @@ A shown day takes about three minutes, and each company is at another hour of it
   because a neighbour stood on its next bite. Ask `town.hasRoom` and `town.clearTo` before such a step; they are cheap.
 - **A goal may bring its own way** (`Point.way`, the ends of its straight stretches). With `trodden: true` one keeps to that way and not to a side of one's own, and goes on over the dry edge of a tile that is river by the count:
   so people go down the bank. Without it a flight or a detour keeps the side on which its walker always goes. **Such a trodden way is kept when the land changes on the way**, because its walker has seen it itself; any other is
-  asked for anew by the tiles. Until 30 December 2026 it was asked for anew too, and with a calendar that turns every second whoever went down to the water stopped in the middle of the last dry tile.
+  asked for anew by the tiles. Inside a yard it leads straight past things that the drawing of the floor shows as closed. Until 30 December 2026 it was asked for anew too, and with a calendar that turns every second whoever went down to the water stopped in the middle of the last dry tile.
+- `deep` says at how much water a walker stops: a crane that wades goes no farther than to the brink of a deep pool, although its goal lies beyond it.
 - A `go` that takes far too long is broken off. If less than a tile was left, it counts as arrived: ask how far it is to the spot before anything depends on it.
 - `follow` keeps `behind` and `side` of another; `towards` says where that one is going, if the way it faces does not; `most` is the quickest it hurries. Beside a wall it keeps in the track of the one
   before, and through a gate it goes the way of the one before. Three or more in a row walk like a raft unless each has its own distance and waits until the one before has set out (`inFile`, `band.ts`). Nobody
@@ -112,6 +115,8 @@ A shown day takes about three minutes, and each company is at another hour of it
   `on` says how high the deck lies where one is on the way: without it men walked across a curved deck at the height of their goal.
   The step after it must be able to begin on the ground: **a `go` neither lowers whoever still stands on a deck nor shows whoever was hidden by hand.** Bring them down by an `aboard` to the bank first, and set `me.hidden` back yourself.
   A `sail` and a `ride` claim no room, so `town.taken` knows neither a boat nor her crew.
+- `ashore(boat, point, act, …)` takes one of a crew to a point of the bank beside her, or from one to the next. He stays hers all the while (`me.bearer`, `me.ashore`), goes straight there, wades, and swims where he must. So whoever writes such a row looks for the way first (`boats/bank.ts`) and
+  brings him back over her rail at the end. His place counts for `town.taken`. **Whoever is aboard gets no `stay` and no `go`**: both drop him from the boat.
 - `sail(helm, seconds, why)` moves a boat. Its `helm` is asked at every look for the point to make for, the speed through the water, the stream, whether oars, poles or a sail drive her (`driven`; without it she only drifts and cannot be
   turned), the act of her hull, and `berth`, the heading in which she is to lie: with it she is brought there by poles, without it she is under way. One object for each boat, written anew each time.
 - `stay('under', …)` is out of sight: a hippo on the river bed, a mouse in its hole. `town.putUnder` begins there. `me.holed` is a hole in the ground.

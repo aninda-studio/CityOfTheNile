@@ -149,7 +149,7 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     and late hours of the hot ones. Each crocodile has a stretch of shore of its own and comes back to the same place on it. There it lies with the whole of it on dry ground, the snout to the water, rather on a bar of
     sand in the river than on the bank, far from the houses and not under a tree, and goes when the river comes up to its snout. (Before, up to six tenths of it lay over deep water, because only its middle was asked for.)
 36. **Water birds land on water that stays**, or on the flooded fields. The first rule alone was too strict: at the height of the flood no water stays for long, and all of them waited beyond the edge of the map.
-    In winter ducks and coots lie on the pools between the reeds, each in its own place, and waders walk round those pools. The kingfisher looks along the river for a piece with a seat above it: a stem in the reeds that
+    In winter ducks and coots lie on the pools between the reeds, each in its own place, and waders walk round those pools and stop at the brink of a deep one, although what they are after may lie beyond it. The kingfisher looks along the river for a piece with a seat above it: a stem in the reeds that
     really stands there, else a bough, and only then the bare bank. A bird dives only where the water hides it, knee-deep to a man (a guess): the river may fall under it while it is below.
 
 **Fright**

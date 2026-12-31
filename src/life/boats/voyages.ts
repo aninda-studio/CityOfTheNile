@@ -1013,14 +1013,17 @@ class Voyage extends Company {
   }
 
   /**
-   * Whoever sits up by night keeps watch; and on the way up the river it is no wind that lets a crew rest while they
-   * wait for another boat to pass, or have paddles.
+   * Whoever sits up by night keeps watch; who has no part in it when she comes to the bank or leaves does not simply
+   * wait for that to be over; and on the way up the river it is no wind that lets a crew rest while they wait for
+   * another boat to pass, or have paddles.
    */
   private idles(me: Being): Partial<BeingCard> {
     const { trim, phase, lets } = this;
     const { task, act } = this.postOf(me);
     if (task === 'sleeps' && act !== 'sleep' && me.actName === act) return { act: 'watch' };
-    if (task !== 'rests' || phase !== 'up' || !IDLE.has(me.actName) || (trim.mast && !lets)) return {};
+    if (task !== 'rests' || !IDLE.has(me.actName)) return {};
+    if (phase !== 'lies' && this.why === 'moor') return { act: 'clears' };
+    if (phase !== 'up' || (trim.mast && !lets)) return {};
     const state: State = lets ? 'waits' : 'rest';
     return { act: state };
   }
