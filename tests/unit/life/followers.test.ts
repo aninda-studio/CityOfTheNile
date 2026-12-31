@@ -148,6 +148,26 @@ describe('cattle egrets', () => {
     expect(went).toBeGreaterThanOrEqual(2);
   });
 
+  it('keep their feet out of deep water while the cattle go to drink', () => {
+    for (const name of ['m5', 'm8'] as const) {
+      const w = egretsOf(name, JANUARY);
+      w.settles(8);
+      let [onFoot, tooDeep] = [0, 0];
+      for (const hour of [10, 11, 12, 13, 14]) {
+        w.at(hour, 0.1);
+        w.pass(30, () => {
+          for (const me of w.flocks.flatMap((f) => f.members)) {
+            if (me.air || me.hidden || me.z > 0 || me.bearer) continue;
+            onFoot++;
+            if (w.life.town.land.depthAt(me.x, me.y) > me.kind.wades + 0.06) tooDeep++;
+          }
+        });
+      }
+      expect(onFoot).toBeGreaterThan(50000);
+      expect(tooDeep / onFoot).toBeLessThan(0.0005);
+    }
+  });
+
   it('sleep in the trees when the herd is in its pen', () => {
     const w = egretsOf('m5', JANUARY);
     w.at(9, 30);

@@ -37,7 +37,7 @@ function nextStep(me: Being, flock: Flock, least: number, most: number): { x: nu
 
 /** What all of them do between bites: look up, put their feathers in order, sleep through the heat. */
 function* between(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   yield* flock.finds(me);
   if (flock.resting) {
     yield stay(me.dice.chance(0.6) ? 'sleep' : 'preen', me.dice.between(6, 16), 'rest', { until });
@@ -50,7 +50,7 @@ function* between(me: Being, flock: Flock, same: () => boolean): Row {
 }
 
 function* probe(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   while (same()) {
     yield* between(me, flock, same);
     if (flock.resting) continue;
@@ -62,7 +62,7 @@ function* probe(me: Being, flock: Flock, same: () => boolean): Row {
 
 /** Spoonbills and avocets walk through the shallows without a stop and swing the open bill from side to side. */
 function* sweep(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   while (same()) {
     yield* between(me, flock, same);
     if (flock.resting) continue;
@@ -74,7 +74,7 @@ function* sweep(me: Being, flock: Flock, same: () => boolean): Row {
 
 /** A heron: for half a minute it might be a stick. One slow step; then the bill has shot out and is back. */
 function* stalk(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   const { dice } = me;
   while (same()) {
     if (flock.resting) {
@@ -98,7 +98,7 @@ function* stalk(me: Being, flock: Flock, same: () => boolean): Row {
 
 /** Plovers, lapwings, wagtails and larks run a few steps, stop dead, look, and tip forward. */
 function* run(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   const { dice } = me;
   while (same()) {
     yield* between(me, flock, same);
@@ -112,7 +112,7 @@ function* run(me: Being, flock: Flock, same: () => boolean): Row {
 
 /** Crows, doves, cranes, quail, vultures: a few steps, a few pecks. */
 function* pick(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   while (same()) {
     yield* between(me, flock, same);
     if (flock.resting) continue;
@@ -124,7 +124,7 @@ function* pick(me: Being, flock: Flock, same: () => boolean): Row {
 
 /** Geese graze like sheep: the head stays down over the same few blades, then two steps, and down again. */
 function* graze(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   const { dice } = me;
   while (same()) {
     yield* between(me, flock, same);
@@ -138,7 +138,7 @@ function* graze(me: Being, flock: Flock, same: () => boolean): Row {
 
 /** Sparrows are never still: two hops, a peck, up and down again a hand farther on. */
 function* hop(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   while (same()) {
     yield stay('peck', me.dice.between(0.5, 1.8), 'peck', { until });
     const next = nextStep(me, flock, 0.03, 0.16);
@@ -149,7 +149,7 @@ function* hop(me: Being, flock: Flock, same: () => boolean): Row {
 
 /** Ducks and geese on the water: they drift, paddle on, dip their heads, stand on them. */
 function* swim(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   const { dice } = me;
   while (same()) {
     yield* flock.finds(me);
@@ -171,7 +171,7 @@ const HIDES = 0.08;
 
 /** Coots and cormorants go under: a small leap, a ring, nothing; and up again some way off. */
 function* dive(me: Being, flock: Flock, same: () => boolean): Row {
-  const until = (): boolean => !same();
+  const until = flock.leavesOff(me, same);
   const { dice } = me;
   const { land } = flock.town;
   while (same()) {

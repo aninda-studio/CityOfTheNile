@@ -24,6 +24,8 @@ const PERSON_MOVES: Moves = {
   drive: 0.27,
   wade: 0.22,
   swim: 0.3,
+  // The sower scatters as he walks.
+  sow: 0.23,
 };
 const PERSON_STAYS = [
   'stand',
@@ -40,7 +42,6 @@ const PERSON_STAYS = [
   'glean',
   'pluck',
   'pluck-up',
-  'sow',
   'lift',
   'lean',
   'spin',

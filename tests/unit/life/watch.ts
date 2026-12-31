@@ -335,8 +335,9 @@ export class Checks {
 
     if (watched) this.feet(me, was, moved, dt);
     const ground = town.land.groundAt(me.x, me.y);
-    // Under the eaves of a house, or in a crack of its wall, there is room for a sparrow.
-    const wall = ground === G.Closed && !me.door && me.z < 0.2;
+    // Under the eaves of a house, or in a crack of its wall, there is room for a sparrow; and beyond the edge of the
+    // map, where one comes from and goes to, nothing is closed: the land only has no word for the ground there.
+    const wall = ground === G.Closed && town.land.holds(me.x, me.y) && !me.door && me.z < 0.2;
     was.wall = wall ? was.wall + dt : 0;
     if (wall && was.wall >= 0.3 && was.wall - dt < 0.3) this.tell('in a wall', me);
     this.inTheYard(me, was, dt);

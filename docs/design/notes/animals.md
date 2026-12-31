@@ -112,7 +112,9 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
     at people.
     Baboons do what their keeper does: he stands and talks, and they sit, scratch and yawn; when he goes on they follow one behind the other, the male first. They walk on the two leashes of the reliefs as soon
     as the game has ropes; until then they keep within a man's length of him.
-25. **Egrets belong to a herd**, not to a place: they live on what its feet put up, and fly after it when it moves on.
+25. **Egrets belong to a herd**, not to a place: they live on what its feet put up, and fly after it when it moves on. While their cow stands in the water they wait on
+    the bank (31 December 2026); before, one in forty of those with the herds of mission 8
+    stood in water over its back.
 26. **One skeleton for many.** Thirty skeletons carry 124 bodies. A sheep moves like a goat of its weight; what sets a kind apart is its size, its pace, its body and
     what it does. Without this the bodies would not fit into three megabytes.
 27. **True speed, true length.** A cow walks a quarter of a tile in a second. The first version had them faster, so that more would happen; it looked
@@ -151,6 +153,9 @@ compare, so evidence and game cannot drift apart. Which kinds have a line on the
 36. **Water birds land on water that stays**, or on the flooded fields. The first rule alone was too strict: at the height of the flood no water stays for long, and all of them waited beyond the edge of the map.
     In winter ducks and coots lie on the pools between the reeds, each in its own place, and waders walk round those pools and stop at the brink of a deep one, although what they are after may lie beyond it. The kingfisher looks along the river for a piece with a seat above it: a stem in the reeds that
     really stands there, else a bough, and only then the bare bank. A bird dives only where the water hides it, knee-deep to a man (a guess): the river may fall under it while it is below.
+    Birds that cannot swim take only ground that the rising river will not have within the next seconds, leave off as soon as it has come up about
+    their feet, and turn away on the wing when the place they fly to goes under (31 December 2026). Before, the flood chased a pair of lapwings
+    along the whole river, and they came down in water over their heads.
 
 **Fright**
 

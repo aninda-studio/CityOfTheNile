@@ -12,6 +12,7 @@ import type { CompanyKind } from '../../../src/life/company';
 import { G } from '../../../src/life/land';
 import { Alarm } from '../../../src/life/needs';
 import { go, type Row, stay } from '../../../src/life/steps';
+import { atHomeOnWater } from '../../../src/life/walk';
 import { inTown } from './in-town';
 import { type Watched, watch } from './one-company';
 import { lifeOf, openTown, type TownName, wholeMap } from './towns';
@@ -261,6 +262,43 @@ describe('water birds', () => {
       if (me.actName !== 'graze') continue;
       expect([G.Grass, G.Growing, G.Sown, G.Stubble, G.Marsh]).toContain(land.groundAt(me.x, me.y));
     }
+  });
+});
+
+describe('those who cannot swim', () => {
+  // From the middle of July the river comes up by a hand's breadth in a day, and at last it goes over its banks.
+  it.each(['m1', 'm5', 'm8'] as const)('are gone before the flood stands round them: %s', (name) => {
+    const t = openTown(name);
+    t.state.day += (20 - (t.state.day % 365) + 365) % 365;
+    const sorts = HABITS.filter((h) => h.manner !== 'swim' && h.manner !== 'dive');
+    const life = lifeOf(
+      sorts.map((h) => ({ ...flocksOf(h), sites: () => [1, 2] })),
+      8,
+    );
+    const { town } = life;
+    const wet = new Map<Being, number>();
+    let [onFoot, tooDeep, longest] = [0, 0, 0];
+    life.update(t.state, t.ctx, wholeMap(t.state), 0);
+    for (let k = 1; k <= 600; k++) {
+      if (k % 9 === 0) stepDay(t.state, t.ctx);
+      life.update(t.state, t.ctx, wholeMap(t.state), 1 / 10);
+      for (const me of town.beings) {
+        const stands = !me.air && !me.hidden && me.z === 0 && !atHomeOnWater(me.kind);
+        const deep = stands && town.land.depthAt(me.x, me.y) > me.kind.wades + 0.12;
+        const long = deep ? (wet.get(me) ?? 0) + 1 / 10 : 0;
+        wet.set(me, long);
+        longest = Math.max(longest, long);
+        if (stands) onFoot++;
+        if (deep) tooDeep++;
+      }
+    }
+    expect(onFoot).toBeGreaterThan(100000);
+    expect(tooDeep / onFoot).toBeLessThan(0.0015);
+    // One waits a moment for its turn to go up.
+    expect(longest).toBeLessThan(2);
+    // Nor does the water chase them from one place to the next all day long.
+    const flocks = town.companies.filter((c): c is Flock => c instanceof Flock);
+    expect(flocks.reduce((sum, f) => sum + f.moves, 0) / flocks.length).toBeLessThan(2);
   });
 });
 

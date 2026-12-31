@@ -124,6 +124,10 @@ export class Flock extends Company {
       this.moveOn(0);
       return;
     }
+    // Nobody who cannot swim walks on through what has risen about it.
+    if (!this.floats && !this.swims)
+      for (const m of this.members)
+        if (m.step?.do === 'go' && m.z === 0 && !m.air && this.lost(m.x, m.y)) town.thinkAgain(m);
     if (night !== this.roosting) {
       this.roosting = night;
       // To the trees, or out to feed. Whoever sleeps where it stands only does something else there.
@@ -152,8 +156,10 @@ export class Flock extends Company {
    */
   private misplaced(): boolean {
     const { town, place } = this;
-    if (town.seconds < this.movedAt + 3 || !place || this.inTrees) return false;
+    if (!place || this.inTrees) return false;
+    // The flood may have it before they are there.
     if (this.lost(place.x, place.y)) return true;
+    if (town.seconds < this.movedAt + 3) return false;
     let down = 0;
     let lost = 0;
     for (const m of this.members) {
@@ -169,6 +175,11 @@ export class Flock extends Company {
     const depth = this.town.land.depthAt(x, y);
     if (this.swims) return depth < BEARS / 3;
     return !this.floats && depth > Math.max(FILM, this.habit.deep * 1.3);
+  }
+
+  /** When one of them leaves off what it does on the spot: they all go elsewhere, or the water has risen about it. */
+  leavesOff(me: Being, same: () => boolean): () => boolean {
+    return () => !same() || (me.z === 0 && !me.air && this.lost(me.x, me.y));
   }
 
   /** Back to the water on foot, if it has run away from under a duck; and out of it, if it has risen about a plover. */
@@ -280,7 +291,10 @@ export class Flock extends Company {
         const spot = groundNear(town, ground, x, y, dice, basin ? { ...wish, deep: 0 } : wish);
         if (!spot) break;
         // Shallow by the count of the tiles, but not where the painted water is.
-        const good = night && habit.roost ? this.sleepsAt(spot.x, spot.y) : this.stands(spot.x, spot.y);
+        const good =
+          night && habit.roost
+            ? this.sleepsAt(spot.x, spot.y)
+            : this.stands(spot.x, spot.y) && this.lasts(spot);
         if (this.members.length > 0 && !good) continue;
         if (basin && town.land.depthAt(spot.x, spot.y) < BASIN) continue;
         const value = from ? from.distanceTo(spot.x, spot.y) - Math.hypot(spot.x - x, spot.y - y) * 0.4 : 0;
@@ -297,9 +311,15 @@ export class Flock extends Company {
     return false;
   }
 
+  /** Whether the flood will not have a place before those who cannot swim have come down there. */
+  private lasts({ x, y }: Spot): boolean {
+    return this.swims || this.floats || this.town.land.soonAt(x, y) <= Math.max(FILM, this.habit.deep);
+  }
+
   /** All of them go up, one after another, and over to a place. */
   protected flyTo(place: Spot): void {
     const { habit, town, dice } = this;
+    const drowned = this.place !== null && this.lost(this.place.x, this.place.y);
     this.place = place;
     this.moves++;
     this.movedAt = town.seconds;
@@ -307,7 +327,8 @@ export class Flock extends Company {
     this.drift = dice.roll() * Math.PI * 2;
     this.bored = dice.between(habit.stays[0], habit.stays[1]);
     this.round = null;
-    for (const m of this.members) if (!m.air) town.thinkAgain(m);
+    // Whoever is on the wing comes down first, unless there is only water left below it.
+    for (const m of this.members) if (!m.air || drowned) town.thinkAgain(m);
   }
 
   /** The whole flock gives way on foot, or paddles off: its middle shifts to the side turned away from somebody. */
@@ -366,7 +387,7 @@ export class Flock extends Company {
     if (this.roosting) {
       while (same()) {
         if (me.z === 0) yield* this.finds(me);
-        const until = (): boolean => !same();
+        const until = this.leavesOff(me, same);
         // Those who are out by night doze by day: one looks up, one shifts its feet, one is at its feathers.
         const roll = this.light && me.z === 0 ? me.dice.roll() : 0;
         if (roll < 0.6) yield stay('sleep', me.dice.between(10, 25), 'roost', { until });
@@ -460,7 +481,7 @@ export class Flock extends Company {
   }
 
   /** Where it comes down: its own place, or a free one near it. */
-  private spotFor(me: Being, place: Spot): { x: number; y: number } {
+  protected spotFor(me: Being, place: Spot): { x: number; y: number } {
     const { town, habit } = this;
     const sleeps = this.roosting && habit.roost !== undefined;
     const own = sleeps ? place : this.ownPlace(me);

@@ -139,8 +139,8 @@ export class Egrets extends Flock {
     return best;
   }
 
-  /** Beside the head of its beast, where the grass moves, or at its hind feet. */
-  private beside(me: Being, beast: Being): { x: number; y: number } {
+  /** Beside the head of its beast, where the grass moves, or at its hind feet; null while the beast stands in water. */
+  private beside(me: Being, beast: Being): { x: number; y: number } | null {
     const { dice } = me;
     const { town } = this;
     const c = Math.cos(beast.heading);
@@ -152,12 +152,18 @@ export class Egrets extends Flock {
       const y = beast.y + s * ahead + c * side;
       if (this.stands(x, y) && !town.taken(x, y, me.room + 0.02)) return { x, y };
     }
-    return { x: beast.x - s * 0.4, y: beast.y + c * 0.4 };
+    const flank = { x: beast.x - s * 0.4, y: beast.y + c * 0.4 };
+    return this.stands(flank.x, flank.y) ? flank : null;
+  }
+
+  /** Where it comes down by its beast; on the bank if that one stands in water. */
+  private downBy(me: Being, beast: Being): { x: number; y: number } {
+    return this.beside(me, beast) ?? (this.place ? this.spotFor(me, this.place) : me);
   }
 
   override ownPlace(me: Being): { x: number; y: number } {
     const host = this.hostOf(me);
-    return host ? this.beside(me, host) : super.ownPlace(me);
+    return (host && this.beside(me, host)) ?? super.ownPlace(me);
   }
 
   protected override *feed(me: Being, same: () => boolean): Row {
@@ -173,14 +179,17 @@ export class Egrets extends Flock {
   /** One thing after another beside its beast; it is asked again after each few of them. */
   private *atItsBeast(me: Being, host: Being, same: () => boolean): Row {
     const { dice } = me;
-    const until = (): boolean => !same();
+    const until = this.leavesOff(me, same);
+    yield* this.finds(me);
     const far = me.distanceTo(host.x, host.y);
-    if (far > FLIES_FROM) {
-      yield fly(this.beside(me, host), 'follow', { high: LOW });
-      return;
-    }
     if (far > BESIDE + host.length * 0.5) {
-      yield go(this.beside(me, host), 'follow', { pace: 2.6, near: 0.06 });
+      const to = this.beside(me, host);
+      if (!to) {
+        // It waits on the bank while its beast drinks or bathes, and looks out for another.
+        this.by.delete(me.who);
+        yield stay('alert', dice.between(1.5, 4), 'look', { until });
+      } else if (far > FLIES_FROM) yield fly(to, 'follow', { high: LOW });
+      else yield go(to, 'follow', { pace: 2.6, near: 0.06, deep: this.brink });
       return;
     }
     const roll = dice.roll();
@@ -204,7 +213,8 @@ export class Egrets extends Flock {
     // A step or two, the neck swaying; then a dart, and the stab.
     const darts = dice.chance(0.4);
     const next = this.stepBy(me, host, darts);
-    if (next) yield go(next, darts ? 'dart' : 'strut', { pace: darts ? 3.2 : 0.8, near: 0.03 });
+    const pace = darts ? 3.2 : 0.8;
+    if (next) yield go(next, darts ? 'dart' : 'strut', { pace, near: 0.03, deep: this.brink });
     if (!same()) return;
     if (dice.chance(darts ? 0.85 : 0.35)) yield stay('peck', dice.between(0.7, 1.3), 'stab', { until });
     else yield stay('alert', dice.between(0.5, 2.2), 'look', { until });
@@ -213,7 +223,7 @@ export class Egrets extends Flock {
   /** A step that keeps it beside its beast. */
   private stepBy(me: Being, host: Being, darts: boolean): { x: number; y: number } | null {
     const { dice } = me;
-    const to = this.beside(me, host);
+    const to = this.downBy(me, host);
     for (let k = 0; k < 4; k++) {
       const a = towards(me, to) + (dice.roll() - 0.5) * (0.8 + k * 0.6);
       const r = darts ? dice.between(0.12, 0.3) : dice.between(0.05, 0.16);
@@ -242,7 +252,7 @@ export class Egrets extends Flock {
     if (!this.stands(at.x, at.y)) return;
     // Somebody bigger may shove it aside, and there are no flies to be had from the air.
     const until = (): boolean => !same() || !LIES.has(host.actName) || me.distanceTo(at.x, at.y) > SHOVED;
-    yield go(at, 'flies', { near: 0.03, pace: 0.9 });
+    yield go(at, 'flies', { near: 0.03, pace: 0.9, deep: this.brink });
     // Another beast lies in the way.
     if (!me.arrived) return;
     const face = Math.atan2(host.y + s * host.length * 0.4 - at.y, host.x + c * host.length * 0.4 - at.x);
@@ -278,7 +288,7 @@ export class Egrets extends Flock {
       const seconds = act === 'peck' ? dice.between(0.8, 1.6) : dice.between(4, 14);
       yield ride(host, act, seconds, 'back', { ahead, height, turn, until });
     }
-    yield fly(this.beside(me, host), 'follow', { high: LOW });
+    yield fly(this.downBy(me, host), 'follow', { high: LOW });
   }
 
   /** Whether all the others are farther on in the way in which they work through the herd. */
@@ -307,7 +317,7 @@ export class Egrets extends Flock {
     }
     if (!first || first === this.by.get(me.who)?.beast) return;
     this.by.set(me.who, { beast: first, till: town.seconds + me.dice.between(KEEPS[0], KEEPS[1]) });
-    yield fly(this.beside(me, first), 'front', { high: LOW });
+    yield fly(this.downBy(me, first), 'front', { high: LOW });
   }
 
   // ---------------------------------------------------------------- a man comes
@@ -324,7 +334,7 @@ export class Egrets extends Flock {
   }
 
   private *flitTo(me: Being, beast: Being): Row {
-    yield fly(this.beside(me, beast), 'follow', { high: LOW });
+    yield fly(this.downBy(me, beast), 'follow', { high: LOW });
   }
 
   override card(me: Being): Partial<BeingCard> {
