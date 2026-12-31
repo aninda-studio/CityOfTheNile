@@ -34,6 +34,7 @@ import {
   type Slot,
 } from './cargo';
 import { deckAt, goesOver, type Hold, holdOf, onTheBank, pointOf, seatsOf } from './crew';
+import { besideLine, doCross } from './lines';
 import { type Mooring, ropesOf, spans } from './mooring';
 
 /** How each sort of thing is borne: its name among the loads (art/blender/live/things.py), and where on him. */
@@ -137,6 +138,15 @@ class Pile extends Heap {
   /** How far along the shore a point of the map is, seen from its middle. */
   along({ x, y }: Pick<Point, 'x' | 'y'>): number {
     return (x - this.middle.x) * Math.cos(this.heading) + (y - this.middle.y) * Math.sin(this.heading);
+  }
+
+  /** Whether a point of the map is so far from its mats. */
+  isOff({ x, y }: Pick<Point, 'x' | 'y'>, by: number): boolean {
+    const [c, s] = [Math.cos(this.heading), Math.sin(this.heading)];
+    const [dx, dy] = [x - this.middle.x, y - this.middle.y];
+    const [ahead, side] = [dx * c + dy * s, dy * c - dx * s];
+    const { from, to, left, right } = this.room;
+    return ahead < from - by || ahead > to + by || side < left - by || side > right + by;
   }
 
   /** No water stands on its mats, or will in a moment. */
@@ -256,22 +266,8 @@ function columnsAt(
   return Array.from({ length: men }, (_, k) => middle + first * (half - k * space));
 }
 
-/** Whether two lines cross, each from one point to another. */
-function cross(a: Point, b: Point, c: Point, d: Point): boolean {
-  const side = (p: Point, q: Point, r: Point): number =>
-    Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
-  return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
-}
-
 const apart = (a: Pick<Point, 'x' | 'y'>, b: Pick<Point, 'x' | 'y'>): number =>
   Math.hypot(a.x - b.x, a.y - b.y);
-
-/** Tiles between a point and the nearest point of a line. */
-function beside(a: Point, b: Point, p: Point): number {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const share = within(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy), 0, 1);
-  return Math.hypot(p.x - a.x - dx * share, p.y - a.y - dy * share);
-}
 
 const eased = (share: number): number => share * share * (3 - 2 * share);
 
@@ -898,12 +894,12 @@ export class Loading implements Quayside {
 
   private isClear(head: Point, foot: Point, building: Building): boolean {
     const { town, rope, boat } = this;
-    if (town.places.posts(building).some((post) => beside(head, foot, post) < CLEAR)) return false;
+    if (town.places.posts(building).some((post) => besideLine(head, foot, post) < CLEAR)) return false;
     const stake = rope?.at;
     if (!stake) return true;
     const [tie] = seatsOf(boat, 'tie');
-    if (beside(head, foot, stake) < CLEAR) return false;
-    return !tie || !cross(head, foot, pointOf(boat, tie), stake);
+    if (besideLine(head, foot, stake) < CLEAR) return false;
+    return !tie || !doCross(head, foot, pointOf(boat, tie), stake);
   }
 
   /** Whether one steps from there on to dry ground, and gets to the mats with dry feet, and from the one to the other. */
@@ -930,6 +926,16 @@ export class Loading implements Quayside {
   }
 
   // ---------------------------------------------------------------- the ways ashore
+
+  /** Whether there is open floor round a point on the ground of her dock, so far to all sides, and no goods lie there. */
+  isFloor(at: Pick<Point, 'x' | 'y'>, room: number): boolean {
+    const quay = this.atTheQuay();
+    const yard = quay && this.town.places.yard(quay.building);
+    if (!yard) return false;
+    const [x, y] = [at.x - yard.x, at.y - yard.y];
+    const isFree = yard.floor.height(x, y) === 0 && yard.floor.holds(x, y, 0, 2 * room, 2 * room);
+    return isFree && quay.landed.isOff(at, room) && quay.ready.isOff(at, room);
+  }
 
   private isInYard({ x, y }: Point): boolean {
     const { x: x0, y: y0, w, h } = this.quay?.building ?? { x: 0, y: 0, w: 0, h: 0 };

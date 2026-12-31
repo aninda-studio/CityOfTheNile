@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// What the crews of all boats share: their places on board, the time in which they row or paddle, the step from the
-// bank over the stem, and the way from one place on a deck to another.
+// What the crews of all boats share: their places on board, the time in which they row or paddle, the step over her
+// rail to the bank and back, and the way from one place on a deck to another.
+import { outOf } from '../afloat';
 import type { Being } from '../being';
 import { type Hull, hullOf } from '../kinds/boats';
 import { aboard, type Deck, type Point, type Row, type Step } from '../steps';
@@ -85,8 +86,49 @@ export function stemOf(boat: Being, side: -1 | 1 = 1): Deck {
   return over ?? { ahead: boat.length * STEM, side: 0, height: RAIL, turn: 0 };
 }
 
+/** The place on her deck where somebody is, and the way he faces. */
+export const whereOn = (boat: Being, { deckX, deckY, heading }: Being): Deck => ({
+  ahead: deckX,
+  side: deckY,
+  height: deckAt(boat, deckX),
+  turn: heading - boat.heading,
+});
+
+/** Before somebody steps over her bow he stands so far behind it, and so far beside the rail where he goes over that, in tiles. */
+const BEHIND = 0.15;
+const ASIDE = 0.115;
+
+/** The place on deck just behind one of those on her rail. */
+export function behindRail(boat: Being, { ahead: at, side: over, turn }: Deck): Deck {
+  // Where one goes over her side the rail is beside him and not before him.
+  const ahead = Math.abs(over) > 0.05 ? at : at - BEHIND;
+  const side = Math.sign(over) * Math.max(0, Math.abs(over) - ASIDE);
+  return { ahead, side, height: deckAt(boat, ahead), turn };
+}
+
+/** Goes over the deck to the place behind her rail, and stands there. */
+export function* toTheRail(me: Being, boat: Being, rail: Deck, why: Why): Row {
+  const behind = behindRail(boat, rail);
+  yield* goesOver(me, boat, behind, why, () => false);
+  yield aboard(boat, behind, 'stand', 0, why);
+}
+
+/** Over her rail to go ashore, or back on board from there: he steps up on it where it is, and not before. */
+export function* overRail(me: Being, boat: Being, rail: Deck, why: Why, out: boolean): Row {
+  const behind = behindRail(boat, rail);
+  const on = (): number => {
+    const far = Math.hypot(me.deckX - rail.ahead, me.deckY - rail.side);
+    return me.ashore || outOf(boat, me.deckX, me.deckY) > -0.06 || far < 0.08 ? rail.height : behind.height;
+  };
+  yield aboard(boat, rail, 'stand', 0, why, { on, swims: true });
+  if (!out) yield aboard(boat, behind, 'stand', 0, why, { on });
+}
+
 /** A place on the bank, seen from a boat. */
-export function onTheBank(boat: Being, { x, y }: Pick<Point, 'x' | 'y'>): Pick<Deck, 'ahead' | 'side'> {
+export function onTheBank(
+  boat: Pick<Being, 'x' | 'y' | 'heading'>,
+  { x, y }: Pick<Point, 'x' | 'y'>,
+): Pick<Deck, 'ahead' | 'side'> {
   const [c, s] = [Math.cos(boat.heading), Math.sin(boat.heading)];
   const [dx, dy] = [x - boat.x, y - boat.y];
   return { ahead: dx * c + dy * s, side: dy * c - dx * s };

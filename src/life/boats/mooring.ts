@@ -21,7 +21,18 @@ import type { Town } from '../town';
 import type { BodyRef } from '../types';
 import { turnBetween } from '../walk';
 import type { Why } from '../whys';
-import { deckAt, goesOver, onTheBank, pointOf, seatsOf, sideTo, stemOf } from './crew';
+import {
+  behindRail,
+  onTheBank,
+  overRail,
+  pointOf,
+  seatsOf,
+  sideTo,
+  stemOf,
+  toTheRail,
+  whereOn,
+} from './crew';
+import { besideLine } from './lines';
 import { trafficOf } from './traffic';
 
 /** Turns of the rope round a stake, or its other end in somebody's hand: on the map, and over the ground. */
@@ -55,7 +66,15 @@ const TREE = 0.3;
 const LANE = 0.2;
 
 /** Open ground into which one drives a stake; that on which something grows only where there is no other. */
-const OPEN: ReadonlySet<number> = new Set([G.Grass, G.Bare, G.Stubble, G.Sand, G.Shelf, G.Parched, G.Trees]);
+export const OPEN: ReadonlySet<number> = new Set([
+  G.Grass,
+  G.Bare,
+  G.Stubble,
+  G.Sand,
+  G.Shelf,
+  G.Parched,
+  G.Trees,
+]);
 const TILLED: ReadonlySet<number> = new Set([...OPEN, G.Sown, G.Growing, G.Ripe]);
 /** Where there is nothing but trodden ground he drives it in at the brink, so many tiles from the water, where nobody walks. */
 const TRODDEN: ReadonlySet<number> = new Set([...TILLED, G.Road]);
@@ -95,9 +114,7 @@ const SIDES = [0.5, -0.5, 0.67, -0.67, 0.35, -0.35, 1].map((share) => share * Ma
 /** Room that he needs there; and so far he keeps from her side. */
 const ROOM = 0.08;
 const CLEAR = 0.05;
-/** He picks up the end of the rope so far behind the bow over which he goes, or beside her rail, in so many seconds. */
-const BEHIND = 0.15;
-const ASIDE = 0.115;
+/** He picks up the end of the rope behind the rail over which he goes, in so many seconds. */
 const PICKS_UP = 1.2;
 /** Blows that drive a stake home, how high it stands before the first, and the moment of the act at which the mallet falls. */
 const BLOWS = 5;
@@ -369,7 +386,7 @@ export class Mooring {
   // ---------------------------------------------------------------- which stake
 
   /** On which bank she lies, 1 the east and -1 the west; and the way that leads straight inland there. */
-  private inland(tie: End): { bank: -1 | 1; inland: number } {
+  private inland(tie: Pick<End, 'x' | 'y'>): { bank: -1 | 1; inland: number } {
     const { fair, level } = trafficOf(this.town);
     const bank = fair.beside(tie.x, tie.y, level) < 0 ? -1 : 1;
     return { bank, inland: fair.at(tie.y, level).down + (bank * Math.PI) / 2 };
@@ -496,10 +513,14 @@ export class Mooring {
 
   // ---------------------------------------------------------------- what is done with it
 
+  /** On which side of her the bank is at which she lies. */
+  get bank(): -1 | 1 {
+    return sideTo(this.inland(this.boat).bank);
+  }
+
   /** The places on her rail over which one goes ashore: over her bow, and on a ship over her side, where a plank would lie. */
-  private get rails(): readonly Deck[] {
-    const { boat } = this;
-    const bank = sideTo(this.inland(boat).bank);
+  get rails(): readonly Deck[] {
+    const { boat, bank } = this;
     const plank = this.planked ? undefined : seatsOf(boat, 'plank').find(({ side }) => side * bank > 0);
     return plank ? [stemOf(boat, bank), plank] : [stemOf(boat, bank)];
   }
@@ -573,8 +594,8 @@ export class Mooring {
     }
     this.leavesBy = first.rail;
     if (!me.ashore) {
-      yield* this.toTheRail(me, why);
-      yield aboard(boat, this.behind, 'lift', PICKS_UP, why);
+      yield* toTheRail(me, boat, this.rail, why);
+      yield aboard(boat, behindRail(boat, this.rail), 'lift', PICKS_UP, why);
     }
     // Meanwhile the river has moved her, or somebody has sat down there.
     const found = this.finds(me);
@@ -585,7 +606,7 @@ export class Mooring {
     const { at, kneels } = found;
     if (found.rail && found.rail !== this.leavesBy) {
       this.leavesBy = found.rail;
-      yield* this.toTheRail(me, why);
+      yield* toTheRail(me, boat, found.rail, why);
     }
     this.vain = null;
     this.takenBy(me);
@@ -619,14 +640,14 @@ export class Mooring {
     const first = reachable();
     if (first && !me.ashore) {
       this.leavesBy = first.rail;
-      yield* this.toTheRail(me, why);
+      yield* toTheRail(me, boat, this.rail, why);
     }
     const at = reachable()?.kneels;
     if (!at) {
       // Nobody gets to the stake any more, or it is there no longer: he lets go of the rope from on board.
       this.stake = null;
       if (me.ashore) yield* this.over(me, why, false);
-      else yield aboard(boat, this.where(me), 'stand', 0.5, why);
+      else yield aboard(boat, whereOn(this.boat, me), 'stand', 0.5, why);
       this.drops(me);
       return;
     }
@@ -651,40 +672,13 @@ export class Mooring {
     this.vain = { x: this.boat.x, y: this.boat.y };
     this.drops(me);
     if (me.ashore) yield* this.over(me, why, false);
-    else yield aboard(this.boat, this.where(me), 'stand', 1, why);
+    else yield aboard(this.boat, whereOn(this.boat, me), 'stand', 1, why);
   }
 
-  /** The place on deck where somebody is. */
-  private where({ deckX, deckY }: Being): Deck {
-    return { ahead: deckX, side: deckY, height: deckAt(this.boat, deckX), turn: 0 };
-  }
-
-  /** The place on deck just behind that rail. */
-  private get behind(): Deck {
-    const { rail, boat } = this;
-    // Where one goes over her side it is beside him and not before him.
-    const across = Math.abs(rail.side) > 0.05;
-    const ahead = across ? rail.ahead : rail.ahead - BEHIND;
-    const side = Math.sign(rail.side) * Math.max(0, Math.abs(rail.side) - ASIDE);
-    return { ahead, side, height: deckAt(boat, ahead), turn: rail.turn };
-  }
-
-  private *toTheRail(me: Being, why: Why): Row {
-    const { boat } = this;
-    yield* goesOver(me, boat, this.behind, why, () => false);
-    yield aboard(boat, this.behind, 'stand', 0, why);
-  }
-
-  /** Over her rail: he steps up on it where it is, and not before. */
+  /** Over her rail, with the end of the rope. */
   private *over(me: Being, why: Why, out: boolean): Row {
     if (!out) this.leavesBy = this.returnsBy(me);
-    const { boat, rail, behind } = this;
-    const on = (): number => {
-      const far = Math.hypot(me.deckX - rail.ahead, me.deckY - rail.side);
-      return me.ashore || outOf(boat, me.deckX, me.deckY) > -0.06 || far < 0.08 ? rail.height : behind.height;
-    };
-    yield aboard(boat, rail, 'stand', 0, why, { on, swims: true });
-    if (!out) yield aboard(boat, behind, 'stand', 0, why, { on });
+    yield* overRail(me, this.boat, this.rail, why, out);
   }
 }
 
@@ -710,25 +704,11 @@ function isByWater(land: Town['land'], x: number, y: number): boolean {
 }
 
 /** Whether a point is nearer than so many tiles to the trunk of a tree. */
-function isAtTree(land: Town['land'], x: number, y: number, near: number): boolean {
-  for (const [dx, dy] of [
-    [0, 0],
-    [near, 0],
-    [-near, 0],
-    [0, near],
-    [0, -near],
-  ] as const) {
-    const [tx, ty] = [Math.floor(x + dx), Math.floor(y + dy)];
-    if (land.groundAt(tx + 0.5, ty + 0.5) !== G.Trees) continue;
-    if (Math.hypot(tx + TRUNK.x - x, ty + TRUNK.y - y) < near) return true;
-  }
+export function isAtTree(land: Town['land'], x: number, y: number, near: number): boolean {
+  for (let ty = Math.floor(y - near); ty <= y + near; ty++)
+    for (let tx = Math.floor(x - near); tx <= x + near; tx++) {
+      const far = Math.hypot(tx + TRUNK.x - x, ty + TRUNK.y - y);
+      if (far < near && land.groundAt(tx + 0.5, ty + 0.5) === G.Trees) return true;
+    }
   return false;
-}
-
-/** Tiles between a point and the nearest point of a line from one point to another. */
-function besideLine(a: Pick<End, 'x' | 'y'>, b: Pick<End, 'x' | 'y'>, p: Pick<End, 'x' | 'y'>): number {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const all = dx * dx + dy * dy;
-  const share = all > 1e-9 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / all)) : 0;
-  return Math.hypot(p.x - a.x - dx * share, p.y - a.y - dy * share);
 }

@@ -22,6 +22,7 @@ CANE, RIB, LINEN, MUD, BRICK = '#b8965a', '#7a5a34', '#ddd3be', '#66523f', '#8d7
 COPPER, FLINT, REED, STRAW, BREAD = '#a9683f', '#cbc3b0', '#8f9a58', '#c4a765', '#b4854a'
 DOUGH, FISH, HIDE, STONE, LIME = '#dccaa4', '#8f978f', '#75503a', '#56534c', '#d6ccb6'
 ROPE, GRAIN, GREEN, WHITE, FIG = '#a48b60', '#c39f4e', '#6f8646', '#e8e0d0', '#5d3a44'
+MAT, RUSH = '#b79d62', '#94793f'                                  # as in laid.py
 M = 1 / 1.65                                                      # a metre, as a share of the height of a grown man
 
 
@@ -209,6 +210,19 @@ def reeds_shoulder(f, b):
 def sheaf_shoulder(f, b):
     """Grain or flax, tied round the middle."""
     bundle(f, b, 'chest', [(0.34, 0.104, 0.812), (0.10, 0.100, 0.892), (-0.12, 0.102, 0.888), (-0.36, 0.112, 0.800)], 0.058, STRAW, ties=(0.45, 0.55), ends=1.65, tie='#9b7f45')
+
+
+@thing('mat-shoulder', 70, 22)
+def mat_shoulder(f, b):
+    """His sleeping mat, rolled up and tied twice: as long as it is broad when it lies (`mat` in laid.py), .68 m."""
+    y, z, half, r = 0.104, TIP + 0.046, 0.34 * M, 0.040
+    b.tube('chest', [f.at((0.02 - half, y, z - 0.004)), f.at((0.02 + half, y, z - 0.010))], r * f.h, part=MAT, sides=8, tip=False, closed=True)
+    # The loose edge lies on the roll, and at the ends one sees how it is wound.
+    b.sheet('chest', [[f.at((0.02 - half, y + s * r * math.cos(a), z + r * math.sin(a))), f.at((0.02 + half, y + s * r * math.cos(a), z - 0.006 + r * math.sin(a)))]
+                      for s, a in ((1.05, 1.15), (1.20, 0.70), (1.24, 0.30))], part=RUSH, two=True, far=False)
+    for x in (-0.55, 0.55):
+        c = 0.02 + x * half
+        b.tube('chest', [f.at((c - 0.009, y, z - 0.007)), f.at((c + 0.009, y, z - 0.007))], r * 1.10 * f.h, part=ROPE, sides=8, tip=False, far=False)
 
 
 @thing('net-shoulder', 80, 30)

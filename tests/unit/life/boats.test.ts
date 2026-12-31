@@ -284,8 +284,10 @@ describe.each([
   it('leaves the river to itself by night: whoever is on board sleeps or dozes', () => {
     expect(year.nightly).toBe(0);
     expect(year.toiling).toBeLessThan(2);
-    // On the deck of a ship there is room for half of her hands to lie down.
-    expect(year.asleep).toBeGreaterThan((year.asleep + year.dozing) / 4);
+    // For whom there is no room on deck, he finds it on the bank: few sit it out, for want of dry ground.
+    const all = year.asleep + year.dozing + year.beds;
+    expect(year.asleep).toBeGreaterThan(all / 2);
+    expect(year.beds).toBeLessThan(all / 10);
   });
 
   it('has the hands haul at the rope when the sail goes up or comes down, and only then', () => {
@@ -305,7 +307,7 @@ describe.each([
   it('lets nobody walk through a wall of the house on deck, or lie anywhere but at a place for it', () => {
     // How many nights fall into the year depends on how long her crew carry goods. A whole one is watched below.
     expect(crews.asleep).toBeGreaterThan(100);
-    expect([crews.walled, crews.astray]).toEqual([0, 0]);
+    expect([crews.walled, crews.astray, crews.trodden]).toEqual([0, 0, 0]);
   });
 
   it('has goods on her deck to which nobody comes too near, and lets nobody see them change', () => {
@@ -425,7 +427,8 @@ describe('the river of a town', () => {
       const crews = new Crews(r.life);
       r.pass(60, (dt) => crews.look(dt));
       expect(crews.asleep).toBeGreaterThan(500);
-      expect([crews.walled, crews.astray]).toEqual([0, 0]);
+      expect(crews.camped).toBeGreaterThan(100);
+      expect([crews.walled, crews.astray, crews.trodden]).toEqual([0, 0, 0]);
       expect([...crews.untrue]).toEqual([]);
     },
   );

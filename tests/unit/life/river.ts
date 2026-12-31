@@ -10,12 +10,13 @@ import type { Cargo } from '../../../src/life/boats/cargo';
 import { deckAt, seatsOf } from '../../../src/life/boats/crew';
 import { FERRIES } from '../../../src/life/boats/ferry';
 import { FISHERS } from '../../../src/life/boats/fishers';
-import type { Mooring, Stake } from '../../../src/life/boats/mooring';
+import { isAtTree, type Mooring, type Stake } from '../../../src/life/boats/mooring';
 import { trafficOf } from '../../../src/life/boats/traffic';
 import { TRADERS, VOYAGES } from '../../../src/life/boats/voyages';
 import { A_DAY } from '../../../src/life/clock';
 import type { Company, CompanyKind } from '../../../src/life/company';
 import { hullOf } from '../../../src/life/kinds/boats';
+import type { Laid } from '../../../src/life/laid';
 import { G } from '../../../src/life/land';
 import { turnBetween } from '../../../src/life/walk';
 import { doingKey } from '../../../src/ui/game/being-words';
@@ -130,11 +131,12 @@ export class Year {
   fishing = 0;
   /**
    * Seconds under way by night, without anybody on board who has to be taken home; and of the crews who spend it on
-   * board, the seconds asleep, at rest, and at work.
+   * board or beside her, the seconds asleep, at rest, on the way to a mat on the bank or back from it, and at work.
    */
   nightly = 0;
   asleep = 0;
   dozing = 0;
+  beds = 0;
   toiling = 0;
   /**
    * A ferry on her way over, in seconds; how far her bow is out of the stream, in radians; and with what pace over the
@@ -262,6 +264,7 @@ export class Year {
       if (me.bearer !== boat) continue;
       if (me.actName === 'sleep') this.asleep += dt;
       else if (/^(squat|sit)$/.test(me.actName)) this.dozing += dt;
+      else if (me.step?.why === 'ashore') this.beds += dt;
       else this.toiling += dt;
     }
   }
@@ -367,6 +370,10 @@ const SAID: Readonly<Record<string, RegExp>> = {
   sleep: /\.sleep$/,
   row: /\.row$/,
   eat: /\.eat$/,
+  talk: /\.talk$/,
+  mend: /\.mend$/,
+  drink: /\.drink$/,
+  shade: /\.shade$/,
   helm: /\.steer$/,
   helms: /\.steer$/,
   steer: /\.steer$/,
@@ -385,9 +392,14 @@ export class Crews {
   laid = 0;
   beneath = 0;
   walled = 0;
-  /** Asleep, and of that time what is spent beside the places for it. */
+  /**
+   * Asleep, and of that time what is spent beside the places for it: those on board, and on the bank a mat of one's own
+   * on dry ground, where no other mat lies. Asleep on the bank; and somebody's feet on a mat that is not his.
+   */
   asleep = 0;
   astray = 0;
+  camped = 0;
+  trodden = 0;
   /** She is moved at the bank; of that time without a pole; and poles put down on the wrong side of her. */
   moved = 0;
   unpoled = 0;
@@ -425,6 +437,7 @@ export class Crews {
       this.rigging(ship, crew, dt);
       this.house(ship, crew, dt);
       this.bank(ship, crew, dt);
+      this.camp(ship, crew, dt);
       this.aloft(ship, ships, dt);
       for (const me of [ship, ...crew]) this.words(me, dt);
     }
@@ -470,7 +483,39 @@ export class Crews {
       if (isAt && !isAloft && me.actName !== 'sleep' && Math.abs(side) > 0.05) this.walled += dt;
       if (me.actName !== 'sleep') continue;
       this.asleep += dt;
+      if (me.ashore) continue;
       if (!beds.some((bed) => Math.hypot(bed.ahead - ahead, bed.side - side) < 0.03)) this.astray += dt;
+    }
+  }
+
+  /** Whoever finds no room on board sleeps on the bank beside her. */
+  private camp({ company }: Being, crew: readonly Being[], dt: number): void {
+    const { town } = this.life;
+    const mats = company.laid.filter(({ body }) => body.name === 'mat');
+    const isOn = (mat: Laid, me: Being, more: number): boolean => {
+      const [c, s] = [Math.cos(mat.heading), Math.sin(mat.heading)];
+      const [dx, dy] = [me.x - mat.x, me.y - mat.y];
+      const [long, broad] = mat.body.box;
+      return Math.abs(dx * c + dy * s) < long / 2 + more && Math.abs(dy * c - dx * s) < broad / 2 + more;
+    };
+    for (const me of crew) {
+      if (!me.ashore) continue;
+      const under = mats.filter((mat) => isOn(mat, me, 0));
+      if (me.actName !== 'sleep') {
+        // His own is the one to which he goes, or from which he comes: that of nobody else who is there.
+        const others = under.filter((mat) =>
+          crew.some((o) => o !== me && o.ashore && Math.hypot(o.x - mat.x, o.y - mat.y) < 0.05),
+        );
+        if (others.length > 0 || isAtTree(town.land, me.x, me.y, 0.08)) this.trodden += dt;
+        continue;
+      }
+      this.camped += dt;
+      const [own] = under;
+      const lies = own && Math.hypot(own.x - me.x, own.y - me.y) < 0.02;
+      const along = own ? Math.abs(Math.cos(own.heading - me.heading)) : 1;
+      const isApart = !crew.some((o) => o !== me && o.ashore && Math.hypot(o.x - me.x, o.y - me.y) < 0.2);
+      const isDry = town.land.depthAt(me.x, me.y) <= 0 && me.sunk <= 0.02;
+      if (!lies || under.length > 1 || along > 0.05 || !isApart || !isDry) this.astray += dt;
     }
   }
 
