@@ -31,10 +31,12 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 
 import bpy  # noqa: E402
+import numpy as np  # noqa: E402
 from PIL import Image, ImageChops, ImageDraw, ImageFilter  # noqa: E402
 
 from listing import LISTING, PICTURES, note  # noqa: E402
 from nile import stage, states, weather  # noqa: E402
+from nile.underfoot import lit  # noqa: E402
 
 OUT = os.environ.get('NILE_OUT', os.path.join(HERE, 'out'))
 FLOOD = 0.075            # height of flood water standing round a building, in tiles
@@ -280,6 +282,14 @@ def _mask(alpha, colour):
     return im
 
 
+def _shade(shot, m, state):
+    """How dark the ground is; and under a mat or a paved floor how dark it is on top of that, for those who stand there."""
+    if state == 'hurt':         # nobody works in a damaged building, and it has no sheet of heights
+        return shot['shadow']
+    body = shot['body'].getchannel('A').resize(shot['shadow'].size, Image.BOX)
+    return Image.fromarray(lit(*(np.asarray(i) for i in (shot['shadow'], shot['front'], body)), small(m), m['h'], shot['frame'][1]))
+
+
 def _pack(cells, mode='RGBA'):
     """Puts small pictures on one sheet: [(name, picture, place), ...] -> sheet, {name: [sx, sy, x, y, w, h]}."""
     cells = [c for c in cells if c[1] is not None]
@@ -359,7 +369,7 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
             if state == 'work':
                 continue
             sheet = near if state == 'idle' else far
-            sheet.append(('shade-' + state,) + _trim(_mask(shot['shadow'], SHADE), x0, y0, small(m)))
+            sheet.append(('shade-' + state,) + _trim(_mask(_shade(shot, m, state), SHADE), x0, y0, small(m)))
             if state == 'hurt' or (state == 'idle' and m['steps']):
                 wet = shot['flood'].resize(shot['shadow'].size, Image.BILINEAR)
                 sheet.append(('flood-' + state,) + _trim(_mask(wet, MUD), x0, y0, small(m)))

@@ -92,6 +92,12 @@ One look:
   `small` pixels a tile. `shade-…` is the shadow on the ground (dark brown, transparent where light); the busy look throws the shadow of
   the idle one. The `-front` sheet says how far south each point stands, and so what goes under in the flood: "What stands in the
   flood", below. A damaged look has no front sheet: `flood-hurt` marks the lowest strip of its picture, which goes under instead.
+- **The shadow sheet also says how light it is on a mat** (31 December 2026). The living ask it how much of the sun they get where they stand. Under a mat, a paved
+  floor or a low step the ground is always dark, so until then whoever knelt on a mat in the sun was drawn as if in deep shade, and a sack on it too. Under everything
+  lower than .3 tile the sheet now holds the light that falls on its top: 0 in the sun, 188 of 255 where only the sky lights it. `art/blender/nile/underfoot.py` works
+  that out from the sheet of heights, by looking from each point towards the sun; nothing changes that a player sees of the shadow itself, because the picture lies over it.
+  Of 1,692 places of people in finished buildings 324 had neither sun nor sky before and 52 have none now, nearly all of them behind walls. The shadows of the living
+  still fall on the land only: none is seen on a mat, a paved floor or a ship's deck.
 - **Nothing lies on these sheets that the game does not ask for** (30 December 2026). A shadow of the busy look, which was that of the idle one in 375 of
   376 looks, and strips for what has a front sheet were left out: 1.55 MB of 4.18. The finished sheets were packed anew, without a new photograph.
   `picture-looks.test.ts` asks for exactly these cells.
@@ -318,7 +324,8 @@ A PixiJS `Mesh` that covers the screen, with a shader of our own (GLSL ES 3.00),
 - **The gauge of the river is a flight of stone steps** between two low walls with lines for the levels, pale sandstone, painted into the bank by the same shader. The river covers it step by step as it rises and leaves
   it dark and muddy as it falls. The stair sinks between its walls, so that one sees into it. The shader has room for four of them on a map (`STAIRS`); a fifth would stand there without its steps.
 - **The side arms** (`swamp.ts`) are what the rules call marsh: a strip at the desert's foot and, every 14 to 20 rows, an arm from the river to it. As tiles they were rungs of a ladder.
-  The picture draws one winding outline round them, never more than a tile from where the rules have them, and lets each arm end at the river in a gully through the bank. Through those gaps
+  The picture draws one winding outline round them, never more than a tile from where the rules have them, and lets each arm end at the river in a gully through the bank, which has the arm's own bent
+  sides and runs out in its bed. (Until 31 December 2026 it ended at once, and where somebody had built on an arm the wet ground had a square corner.) Through those gaps
   the flood comes in first and fills the low ground by the desert before it goes over the bank (4.4 of `nature-in-numbers.md`; tested on every map at 8, 9, 10, 11 and 12 cubits).
 - **From December on the arms fall dry**, from the river inwards: cracked mud, straw-yellow reeds. At the desert's foot water stays all the year, less of it at the lowest (`staysWet`, `waterLeft`). When exactly is a guess.
 - **Reeds and papyrus stand in closed beds** with lanes of open water between them, not as single shrubs (`reedbeds.ts`). Papyrus keeps to the ground that stays wet, reeds go further out. A
