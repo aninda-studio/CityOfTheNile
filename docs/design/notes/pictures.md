@@ -116,6 +116,34 @@ Which drawing, which look:
   `src/core/state.ts`): a look that its neighbours of the same kind do not have. What stands keeps its look for good. The table of
   looks there has to agree with the photographs; `tests/unit/core/looks.test.ts` holds the two together.
 
+## Buildings in the form of their age
+
+Three thousand years lie between mission 1 and mission 8. Where one picture would be plainly wrong in part of
+them, the building has a form for each age. `src/content/missions/forms.ts` names them by mission (mission 1
+has a table of its own in `m1-village.ts`); the rules,
+the footprint and the words of the build bar stay the building's own. What was seen in which age stands under
+"When" in the entry of the evidence sheet.
+
+| Building | Forms in the game | Still missing |
+|---|---|---|
+| town centre | `meetingGround` m1, `townCentrePosts` m2, `townCentreEarly` m3 to m5, own m6 to m8 | |
+| shrine, temple, cemetery, mastaba | `shrineEarly` m2 and m3, `templeEarly` m4 to m7, `cemeteryEarly` m2, `mastabaStone` m5 | a white chapel in m7; a plain plastered bench with two niches for m4 |
+| granary | `storePit` m1, `granaryEarly` m2, `granaryRooms` m3, own m4 to m8 | m6 to m8: hatch halfway up, a stair to a walk behind the bins; the square block with four pointed corners is right for m6 and m7 only |
+| brewery and bakery | `bakeryVats` m2, `bakeryBank` m3, own m4 to m8 | m7 and m8: a closed ochre house with an open middle, drum ovens, long thin bread cones |
+| potter | `potterEarly` m2 to m5, own m6 to m8 | |
+| fishery | `fishingPlace` m1, own m2 to m8 | the sloping board for splitting fish of m7 and m8 |
+| storehouse | `storehousePits` m2, `storehouseRooms` m3, own (three vaults) m4 to m8 | |
+| coppersmith | `coppersmithEarly` m3 to m6, own m7 and m8 | m8: bellows trodden with the feet, a row of clay funnels on a big mould |
+| cattle yard | own | m1 and m2: the mat fence without shade roof and foot ropes; m3 to m6 and m8: an oval pen of mud brick, chest-high; m7: plain ochre walls with one low door |
+| homes | five ranks, own | ranks 2 and 3 in m2: posts, reeds and mud, a rounded roof, one door in the short wall; rank 3 in m3: brick rooms round a court; rank 5 in m4 to m7: no wind scoops, square store rooms, a court with columned shade |
+| woodcutter, brickyard, date grove | own | m1 and m2: flint axe, no planks; m2: a few lumpy bricks shaped by hand; m3 to m6: a clump of palms, no planted grove |
+
+**To add one:** a model in `art/blender/models/ages.py` on the footprint of the building; its pictures (`bake.py
+bake NAME`, then `listing.py tidy` and `npm run format`); its floors (`floors.py make NAME`); its name in
+`forms.ts` and in the test "draws a building only as something that has been photographed"; sentences in
+`life.en.ts` (`life.doing.work.NAME.act`) where the usual one for a movement does not fit. All forms together
+have to stay under the limit for pictures.
+
 ## What moves, and what grows
 
 **Changed on 25 December 2026. There are no sheets of small figures any more, and no `atlases.json`.**

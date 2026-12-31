@@ -13,7 +13,7 @@
 import { K } from '../core/constants';
 import { type Building, type MapState, Terrain } from '../core/types';
 import { scatter } from '../life/scatter';
-import { BIG, cloudAt, MIDDLING } from './land/cloud';
+import { BIG, cloudAt, type Reading } from './land/cloud';
 import { WaterEdge } from './land/edge';
 import { step } from './land/numbers';
 import { bedAt, laneAt, staysWet, waterLeft } from './land/swamp';
@@ -61,6 +61,8 @@ const Throw = { x: 61, y: 62, size: 63, look: 64, own: 65, stands: 66 } as const
 
 /** So far from the plot of the reed cutters, in tiles, everything has been cut, and so far off nothing. */
 const CUT = { bare: 0.8, whole: 4.4 } as const;
+/** Wider than the patches of the land, so that clumps which stand side by side are mostly cut together. */
+const BITES: Reading = { often: 0.044, shift: 0.31 };
 
 /** Whether a swamp has water at the driest time of the year. */
 export const isLasting = (stays: number): boolean => waterLeft(stays, DRIEST) > 0.3;
@@ -130,7 +132,7 @@ export function cutOf(map: MapState, buildings: readonly Building[]): ReadonlySe
       const [dx, dy] = [Math.max(b.x - r.x, r.x - b.x - b.w, 0), Math.max(b.y - r.y, r.y - b.y - b.h, 0)];
       far = Math.min(far, Math.sqrt(dx * dx + dy * dy));
     }
-    const bites = 0.5 + (cloudAt(r.x, r.y, MIDDLING, 0) - 0.5) * 1.8 + (r.own - 0.5) * 0.25;
+    const bites = 0.5 + (cloudAt(r.x, r.y, BITES, 0) - 0.5) * 1.8 + (r.own - 0.5) * 0.25;
     if (far < CUT.whole && step(CUT.bare, CUT.whole, far) <= Math.max(0, bites)) cut.add(r);
   }
   return cut;

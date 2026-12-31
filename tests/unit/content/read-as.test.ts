@@ -253,6 +253,14 @@ describe('readAs and drawAs: the missions', () => {
       'granary',
       'granary',
     ]);
+    // No store of brick is known from before the first kings, and no vault over one from before the pyramid age.
+    expect(through('storehouse', ['m2', 'm3', 'm4', 'm5', 'm8'])).toEqual([
+      'storehousePits',
+      'storehouseRooms',
+      'storehouse',
+      'storehouse',
+      'storehouse',
+    ]);
     // Before the pyramid age: great clay vats in the open over a slow fire, as dug up at Hierakonpolis and Abydos.
     expect(through('bakery', ['m2', 'm3', 'm4', 'm8'])).toEqual([
       'bakeryVats',
@@ -269,6 +277,14 @@ describe('readAs and drawAs: the missions', () => {
       'potter',
       'potter',
       'potter',
+    ]);
+    // The fire inside small lidded crucibles until the end of the Old Kingdom, then one low hearth on the ground.
+    expect(through('coppersmith', ['m3', 'm4', 'm5', 'm6', 'm7'])).toEqual([
+      'coppersmithEarly',
+      'coppersmithEarly',
+      'coppersmithEarly',
+      'coppersmithEarly',
+      'coppersmith',
     ]);
     // Every age is open at once in a valley for free building, and mission 8 is the age of the usual pictures.
     for (const mission of CONTENT.missions) {
