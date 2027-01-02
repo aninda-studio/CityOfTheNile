@@ -11,11 +11,21 @@
 //
 // Guessed or borrowed from later evidence, and said to be so on the card: the call-up paid in bread
 // and beer (known from later reigns), sledges and ramps (how this pyramid's stone was moved is not
-// recorded), the physician's house (the research has Old Kingdom physicians only from a standard work
-// it did not re-read), and copper as the cargo of the Sinai expedition.
+// recorded), and the physician's house (physicians are known at the courts of the pyramid age, but no
+// house of theirs). The king's men did fetch copper from Sinai: their slag and crucibles lie there.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+import { TURNING_STAND } from '../text/early-crafts.en';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m4';
+
+/**
+ * The first potter's wheels known are of a later age than this mission: here the discovery is the low turning
+ * stand that came before them.
+ */
+const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
+  TURNING_STAND.map((key) => [key, `${TEXT}.as.${key}`]),
+);
 
 const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({
   key: `card.${id}.o${n}`,
@@ -66,7 +76,7 @@ export const M4_SAQQARA: MissionDef = {
   start: {
     people: 60,
     stock: {
-      grain: 420,
+      grain: 510,
       fish: 60,
       rations: 60,
       reeds: 100,
@@ -215,13 +225,7 @@ export const M4_SAQQARA: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
-  historyCards: [
-    'b.stepPyramid.h',
-    'b.mastaba.h',
-    'b.quarry.h',
-    'note.labour',
-    'b.expeditionOffice.h',
-    'note.sources.early',
-    'note.sources.monuments',
-  ],
+  readAs: READ_AS,
+  drawAs: FORMS.m4,
+  historyCards: ['b.stepPyramid.h', 'b.mastaba.h', 'b.quarry.h', 'note.labour', 'b.expeditionOffice.h'],
 };

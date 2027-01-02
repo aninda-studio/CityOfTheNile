@@ -89,6 +89,7 @@ jobs:
           pip install --quiet -r art/blender/requirements.txt
 
       - name: Take the pictures
+        shell: bash         # so that a failure is not hidden by the filter behind it
         env:
           WHAT: ${{ needs.plan.outputs.what }}
           SHARE: ${{ matrix.share }}
@@ -100,6 +101,7 @@ jobs:
           python art/blender/bake.py bake "${LIST[@]}" --share "$SHARE/$MACHINES" | grep -v '^[0-9][0-9]:'
 
       - name: Keep this share
+        if: ${{ !cancelled() }}     # what was made before a failure is kept; the run still shows red
         uses: actions/upload-artifact@v7
         with:
           name: pictures-${{ matrix.share }}
@@ -110,6 +112,7 @@ jobs:
   collect:
     name: Put the shares together
     needs: render
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

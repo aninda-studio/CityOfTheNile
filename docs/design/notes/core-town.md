@@ -10,7 +10,6 @@ the order of section 4.
 | For | Call |
 |---|---|
 | `sim.ts`, day step | `labour.updateLabour`, `farming.updateFarming`, `economy.updateProduction`, `construction.updateConstruction`, `housing.updateHousing` |
-| `sim.ts`, new year | `farming.newYearFarming(s)` clears the stubble (the farming step also does it on day-of-year 0, so calling it is optional) |
 | `sim.ts`, new game | `economy.storeCapacity(s, ctx)` gives `s.capacity` before the first day; `state.makeBuilding` already gives a site `paid: false` |
 | Labour panel | `s.labour`; `farming.fieldDemand(s)` for `farmDemand`; `farming.fieldCounts(s)`; `labour.servingOrder(s)`, `worksCalledUp(s)`, `workersToday(s)` |
 | Stock panel | `economy.monthlyChange(s, good)` for `perMonth`; `storeUsed`, `storeRoom`, `storeCapacity` |
@@ -63,17 +62,19 @@ who left on the first day of leaving), `log.homelessLeft` (n).
 ### Fields (5.5)
 
 - "Growing" tiles, for the hands they ask, are those sown or growing.
-- A crop is 0 days old on the day it is sown; it shows at age 10 and ripens at age 105. A crop that
-  ripens today can be cut today.
+- A crop is 0 days old on the day it is sown; it shows at age 10 and ripens at age 150 (grain) or 120
+  (flax); both took 105 days until 29 December 2026 (`missions.md`, 13). A crop that ripens today can be
+  cut today.
 - **Waste.** `cropYield` is a whole number of tenths, so three parts in a hundred cannot be taken
   exactly. The whole part of the loss is taken and the fraction is spread over the days (a different
   day for each tile). A crop that has wasted to nothing becomes stubble without counting as harvested.
 - **Harvest before sowing** is strict: while ripe tiles wait, what is left of the day is carried for
   them and not spent on sowing.
 - The carry is capped at one harvest tile's work (4 labour-days).
-- **Stubble can be sown again** in the same year if the ground is still damp and it is not after day
-  200, as the design's definition of "sowable" says. With an ordinary flood the first crop ripens
-  after day 200, so this happens only on ground sown unusually early.
+- **A field bears one crop a year.** Stubble is not sown; it becomes bare ground 85 days after the cut or
+  under the flood, and by then the last day for sowing (180) has long gone by. The new year clears nothing:
+  a harvest may run over it. (Until 29 December 2026 all stubble went on the first day of the year.)
+- The count of fields reaped, for the goal `fields`, runs from the end of one flood to the end of the next.
 - The store distance of a harvest is read at the field tile itself.
 - The harvest statistic counts units that reached the stores, grain and flax together.
 - Fallow recovery applies to every bare soil tile, field or not: one point every 50 days below 40.
@@ -151,7 +152,7 @@ who left on the first day of leaving), `log.homelessLeft` (n).
 
 ## Numbers that live in the code, not in `constants.ts`
 
-All come from the technical design. `farming.ts`: last sowing day 200, shoots at 10 days, work spread
+All come from the technical design. `farming.ts`: last sowing day 180 (it was 200; the first days, 90 for grain and 120 for flax, are `K.grainFrom` and `K.flaxFrom`), shoots at 10 days, work spread
 over 15 days, fallow limit 40, three harvest effects a day, full yield at moisture 80.
 `economy.ts`: 2% waste of the excess, granary design 1.25 and half spoilage, eight trees within five
 tiles, date grove 730 days, hunters 1.2, 150 and 0.2, discovery boost 1.5, 30-day flow.

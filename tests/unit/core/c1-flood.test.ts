@@ -540,7 +540,7 @@ describe('moisture', () => {
     expect(map.wet[at(map, idle.x + 1, idle.y)]).toBe(0);
   });
 
-  it('loses a standing crop that goes under water, but not stubble', () => {
+  it('loses whatever stands on a field that goes under water, down to the stubble, and counts what was ripe', () => {
     const map = riverPlain(8, 2, 12);
     setGround(map, 5, 0, 7, 1, 19);
     setFields(map, 1, 0, 7, 0);
@@ -554,11 +554,12 @@ describe('moisture', () => {
     map.cropStage[at(map, 6, 0)] = CropStage.Growing;
     const rev = map.cropRev;
     floodUntil(l, K.riseEnd);
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < stages.length; k++) {
       expect(map.cropStage[at(map, 1 + k, 0)]).toBe(CropStage.Empty);
+      expect(map.cropAge[at(map, 1 + k, 0)]).toBe(0);
       expect(map.cropYield[at(map, 1 + k, 0)]).toBe(0);
     }
-    expect(map.cropStage[at(map, 4, 0)]).toBe(CropStage.Stubble);
+    expect(l.s.flood.tally.ripeLost).toBe(1);
     // The field on high ground is untouched, and all of them are still fields.
     expect(map.cropStage[at(map, 6, 0)]).toBe(CropStage.Growing);
     expect(map.crop[at(map, 1, 0)]).not.toBe(0);
@@ -750,6 +751,24 @@ describe('the flood year', () => {
     const entry = l.s.events.log.find((e) => e.key === 'log.floodReport');
     expect(entry?.args).toMatchObject({ peak: 16, watered: 12, dry: 6 });
     expect(entry?.day).toBe(K.fallEnd + 1);
+  });
+
+  it('tells of the ripe fields the river took, and says nothing of them when there were none', () => {
+    const map = riverPlain(12, 3, 12);
+    setFields(map, 1, 0, 6, 0);
+    const l = land(map, scriptedFlood(16, 16));
+    startFlood(l, 16);
+    for (let x = 1; x <= 5; x++) map.cropStage[at(map, x, 0)] = x < 5 ? CropStage.Ripe : CropStage.Growing;
+    floodUntil(l, K.fallEnd + 1);
+    expect(l.s.flood.lastReport?.ripeLost).toBe(4);
+    const told = () => l.s.events.log.filter((e) => e.key === 'log.floodRipe');
+    expect(told()).toEqual([{ day: K.fallEnd + 1, key: 'log.floodRipe', args: { n: 4 } }]);
+    // Next year the river finds the fields bare.
+    floodUntil(l, 0);
+    floodUntil(l, K.fallEnd + 1);
+    expect(l.s.flood.lastReport).toMatchObject({ year: 2 });
+    expect(l.s.flood.lastReport?.ripeLost).toBeUndefined();
+    expect(told()).toHaveLength(1);
   });
 
   it('counts a field as watered if a canal or a shaduf keeps it damp', () => {

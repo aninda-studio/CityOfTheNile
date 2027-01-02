@@ -162,7 +162,7 @@ export function ToolSheet({ options, pick, close }: ToolSheetProps) {
 }
 
 /** The panels that have no chip of their own in the top strip. */
-const MORE_PANELS: readonly PanelId[] = ['labour', 'stores', 'knowledge', 'trade', 'log'];
+const MORE_PANELS: readonly PanelId[] = ['labour', 'stores', 'knowledge', 'trade', 'log', 'beasts'];
 
 export interface MoreSheetProps {
   open(panel: PanelId): void;

@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/copy-licences.mjs && node scripts/make-service-worker.mjs",
+    "build": "vite build && node scripts/copy-licences.mjs && node scripts/make-service-worker.mjs && node scripts/check-weight.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "biome check .",

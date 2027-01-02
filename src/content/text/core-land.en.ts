@@ -56,7 +56,8 @@ export const TEXT: Record<string, string> = {
   'b.brickyard': 'Brickyard',
   'b.brickyard.d': 'Makes mud bricks from river mud. Build it beside the river or a marsh.',
   'b.woodcutter': 'Woodcutter',
-  'b.woodcutter.d': 'Cuts wood from groves nearby. It needs trees within a few steps.',
+  'b.woodcutter.d':
+    'Cuts wood from a grove within a few steps. Single trees on the bank are not enough for it.',
   'b.quarry': 'Quarry',
   'b.quarry.d': 'Cuts limestone, or granite where it stands on granite. Build it on an outcrop.',
   'b.potter': 'Potter',
@@ -98,7 +99,7 @@ export const TEXT: Record<string, string> = {
   'b.cemetery': 'Cemetery',
   'b.cemetery.d': "A burial ground in the desert. A village without one loses ma'at.",
   'b.mastaba': 'Mastaba tomb',
-  'b.mastaba.d': 'A flat-topped brick tomb for a high official, built in stages.',
+  'b.mastaba.d': 'A flat-topped tomb for a high official, of brick and later of stone, built in stages.',
   'b.whiteWalls': 'The White Walls',
   'b.whiteWalls.d':
     'The walls of the new capital, built in stages. Their brick and white plaster are a guess.',
@@ -139,7 +140,7 @@ export const TEXT: Record<string, string> = {
   'why.needsBank': 'It must stand beside the river or a marsh.',
   'why.needsMarsh': 'It must stand beside a marsh, where the reeds grow.',
   'why.needsDeposit': 'It must stand on an outcrop of stone.',
-  'why.needsTrees': 'It needs trees close by.',
+  'why.needsTrees': 'It needs a grove close by. Single trees are not enough.',
   'why.tooFarFromWater': 'It is too far from water. Build nearer the river, a canal or a well.',
   'why.needsLastingWater':
     'It is too far from water that lasts all year. Build nearer the river or a well: a canal runs dry after the flood.',
@@ -223,7 +224,7 @@ export const TEXT: Record<string, string> = {
   'terrain.0': 'River',
   'terrain.1': 'Marsh',
   'terrain.2': 'Black land',
-  'terrain.3': 'Desert sand',
+  'terrain.3': 'Desert gravel and sand',
   'terrain.4': 'Rock',
   'feature.0': 'Open ground',
   'feature.1': 'Road',
@@ -303,7 +304,8 @@ export const TEXT: Record<string, string> = {
   'line.adviceFewTrees': 'Few trees stand near, so little wood is cut. Build nearer a grove.',
   'line.adviceHunting': 'Game is scarce near so many people. Turn to fishing, fields and cattle.',
   'line.adviceTools': 'Copper tools in store would speed this work.',
-  'line.adviceScribes': "Too few scribes for a town this size, so work is slower. Build a scribes' office.",
+  'line.adviceScribes':
+    "There are too few scribes for a town of this size. Build a scribes' office, and work will go faster.",
   'line.adviceRepair': 'Damaged. Builders will repair it; mud bricks in store make it faster.',
 
   // ---------------------------------------------------------------- tile cards
@@ -320,6 +322,9 @@ export const TEXT: Record<string, string> = {
   'line.fieldUnderWater':
     'A field of {crop}, under water. The soil is soaking up the water the crop will live on.',
   'line.fieldSowable': 'A field of {crop}, damp enough to sow. Expect about {n} at harvest.',
+  'line.fieldStubble': 'The {crop} is in. A field bears one crop a year.',
+  'line.fieldTooEarly.1': 'A field of grain, damp enough. Seed goes in from the fourth month of Akhet.',
+  'line.fieldTooEarly.2': 'A field of flax, damp enough. Its seed goes in when Peret begins.',
   'line.fieldTooLate': 'A field of {crop}. It is too late to sow this year.',
   'line.fieldTooDry': 'A field of {crop}, too dry to sow. It needs the flood, a canal or a shaduf.',
   'line.dikeSound': 'A sound dike. It holds water back up to {cubits} cubits above this ground.',
@@ -339,6 +344,8 @@ export const TEXT: Record<string, string> = {
   // ---------------------------------------------------------------- the log: land and town
   'log.floodPeak': 'The flood has reached its peak: {peak} cubits.',
   'log.floodReport': 'The flood of {peak} cubits has gone. Fields watered: {watered}; left dry: {dry}.',
+  'log.floodRipe':
+    'The river took {n} ripe fields before anybody had cut them. The harvest wants more hands, or fewer fields.',
   'log.floodDamage': 'Flood damage. Buildings damaged: {damaged}; lost: {lost}; dikes breached: {breached}.',
   'log.harvestLost': 'The stores were full: {n} of the harvest was left to rot. Build a granary.',
   'log.hungerLeaving': 'There is no food. {n} people have left, and more will follow each day.',

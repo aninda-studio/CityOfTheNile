@@ -91,8 +91,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'ui.history.changed': 'What the game changed',
   'ui.history.notes': 'More about this time',
   'ui.history.sources': 'Sources',
-  'ui.history.sources.all':
-    'Every work read for the history in the game is listed under "About and sources".',
+  'ui.history.sources.all': 'Every work that the game rests on is listed under "About and sources".',
   'ui.history.none': 'No history has been written for this place yet.',
 
   // ---- pause menu
@@ -216,6 +215,8 @@ export const TEXT: Readonly<Record<string, string>> = {
     'Three small libraries that PixiJS uses: colord, copyright (c) 2020 Vlad Shilov; eventemitter3, copyright (c) 2014 Arnout Kazemier; ismobilejs, copyright (c) 2019 Kai Mallea. MIT licence.',
   'ui.about.others.preact':
     'Preact, which draws the menus and panels. Copyright (c) 2015-present Jason Miller. MIT licence.',
+  'ui.about.others.letters':
+    'Letters for the game, cut down from Gentium Book and renamed as its licence asks. Copyright (c) 2003-2025 SIL Global. SIL Open Font Licence 1.1.',
   'ui.about.others.androidx':
     'In the Android app: AndroidX, building blocks that many such apps share, with small parts of Guava and JSpecify. Copyright The Android Open Source Project, The Guava Authors, The JSpecify Authors. Apache licence 2.0.',
   'ui.about.others.kotlin':
@@ -228,7 +229,12 @@ export const TEXT: Readonly<Record<string, string>> = {
     'Not in the game, only among its source files: the Gradle wrapper, which fetches the tool that builds the Android app. Apache licence 2.0.',
   'ui.about.made': 'How it was made',
   'ui.about.made.text':
-    'An AI system, Claude Code, did the work: research, design, program, pictures, sound and these words. The owner of the project asked for the game and decides where it goes. No historian has checked the game yet. Some of the pictures were taken of models built in Blender, a free 3D program. The rest the game draws itself. It also makes every sound as you play; there are no recordings in it.',
+    'An AI system, Claude Code, did the work: research, design, program, pictures, sound and these words. The owner of the project asked for the game and decides where it goes. No historian has checked the game yet. Some of the pictures were taken of models built in Blender, a free 3D program. The rest the game draws itself. It also makes its music and most other sounds as you play. Only the animals have voices that people recorded.',
+  'ui.about.voices': 'The voices of the animals',
+  'ui.about.voices.text':
+    'The animals call with the voices of real ones. People recorded them outdoors and put the recordings on iNaturalist for others to use. For the game, single calls were cut out, the wind and the water behind them made quieter, and all of them brought to one loudness. A calf is a cow played higher. The calls as cut are under CC BY-SA 4.0. No person has checked them yet. Two programs that know animals by their voices were asked instead, one for birds and one for beasts. The second was unsure of the cow, did not know the hippopotamus and took the baboon for a dog. Of the donkey there is only the end of a bray, and the jackal was recorded in Bulgaria, for want of a free recording from Egypt.',
+  'ui.about.voices.makers': 'Who recorded them',
+  'ui.about.voices.one': '{animal}: {by}, {land}, {year}. {licence}. {page}',
   'ui.about.history': 'About the history',
   'ui.about.history.text':
     'The game simplifies, and says where. The great works stand much smaller beside the people than they were: a pyramid 230 metres wide would not fit into a map that holds a whole town. Each mission has a history card: what is known, what is uncertain and what the game changed. The decisions put to you during play are made-up situations, of kinds the sources describe.',

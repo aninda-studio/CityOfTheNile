@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Asserts facts about the release APK that we promise to players: it asks for no permissions,
-# supports the Android versions we say it does and is not a debuggable build. It also reads who
-# signed it: with EXPECT_RELEASE_KEY=true a temporary (debug) key is an error, and in CI the
+# supports the Android versions we say it does, is not a debuggable build and weighs less than 25 MB.
+# It also reads who signed it: with EXPECT_RELEASE_KEY=true a temporary (debug) key is an error, and in CI the
 # answer is passed on as the step output "signed_with" (release or temporary).
 set -euo pipefail
 
@@ -47,4 +47,8 @@ fi
 if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "signed_with=$signed_with" >> "$GITHUB_OUTPUT"; fi
 size=$(stat -c %s "$APK")
 echo "APK size: $((size / 1024)) KiB"
+if [ "$size" -ge 25000000 ]; then
+  echo "::error::The APK weighs $size bytes, but it must stay under 25 MB (docs/design/notes/pictures.md, decision 7)."
+  exit 1
+fi
 echo "APK checks passed."

@@ -277,6 +277,7 @@ function soakAndDry(s: GameState, st: Scratch): void {
   const n = map.w * map.h;
   const drying = slowStep(s.day, K.wetDecay);
   let cropsLost = false;
+  let ripeLost = 0;
   let canals = 0;
   for (let i = 0; i < n; i++) {
     const t = terrain[i];
@@ -287,7 +288,9 @@ function soakAndDry(s: GameState, st: Scratch): void {
       // The ground drinks for as long as the water stands on it: a flood that only passes over a
       // field leaves it too dry to sow, and one that stays a fortnight leaves it less than full.
       if (wet[i] < 100) wet[i] = Math.min(100, wet[i] + K.soakPerDay);
-      if (cropStage[i] !== CropStage.Empty && cropStage[i] !== CropStage.Stubble) {
+      // A crop drowns, and the silt lies over last year's stubble.
+      if (cropStage[i] !== CropStage.Empty) {
+        if (cropStage[i] === CropStage.Ripe) ripeLost++;
         clearCrop(map, i);
         cropsLost = true;
       }
@@ -299,6 +302,7 @@ function soakAndDry(s: GameState, st: Scratch): void {
   }
   if (canals > 0) seep(map, st, canals);
   if (cropsLost) map.cropRev++;
+  if (ripeLost > 0) s.flood.tally.ripeLost = (s.flood.tally.ripeLost ?? 0) + ripeLost;
 }
 
 function clearCrop(map: MapState, i: number): void {
@@ -471,6 +475,7 @@ function report(s: GameState): void {
   tally.fieldsDry = dry;
   s.flood.lastReport = { ...tally, foodLost: Math.round(tally.foodLost) };
   logEvent(s, 'log.floodReport', { peak: tally.peak, watered, dry });
+  if (tally.ripeLost) logEvent(s, 'log.floodRipe', { n: tally.ripeLost });
   if (tally.buildingsDamaged + tally.buildingsLost + tally.dikesBreached > 0) {
     logEvent(s, 'log.floodDamage', {
       damaged: tally.buildingsDamaged,

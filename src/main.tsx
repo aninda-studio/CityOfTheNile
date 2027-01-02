@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Where the app is put together: the bridge to Android, the storage, the settings, the progress and
-// the one session, then the interface on top of them. The sound is started by the interface itself
-// (src/ui/App.tsx), because it may begin only after a touch. See docs/design/notes/app.md.
+// Where the app is put together: the bridge to Android, the storage, the settings, the progress, the list
+// of beasts met and the one session, then the interface on top of them. The sound is started by the
+// interface itself (src/ui/App.tsx), because it may begin only after a touch. See docs/design/notes/app.md.
 import { render } from 'preact';
 import { startInstall } from './app/install';
+import { createMet } from './app/met';
 import { getNative } from './app/native';
 import { createProgress } from './app/progress';
 import { createSession, saveInBackground } from './app/session';
@@ -28,12 +29,13 @@ const native = getNative();
 const storage = selfTest ? createStorage(createMemoryStore()) : createStorage(undefined, native);
 const settings = createSettings(storage);
 const progress = createProgress(storage);
+const met = createMet(storage);
 const session = createSession(CONTENT, { storage, settings, progress, now: () => Date.now() });
 saveInBackground(session, native);
 // The web version is kept on the device; the tests and their hooks want no such memory.
 if (!selfTest && !withHooks) startInstall(native, storage);
 
-const parts: AppParts = { session, settings, storage, progress, native };
+const parts: AppParts = { session, settings, storage, progress, met, native };
 const mapHandle: { current: MapHandle | null } = { current: null };
 const appHandle: { current: AppHandle | null } = { current: null };
 

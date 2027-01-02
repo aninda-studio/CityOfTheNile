@@ -69,6 +69,42 @@ function addLayer(out: Float32Array, waves: number, seed: number, size: number):
   }
 }
 
+/** The sizes at which the shaders read the picture: how often it repeats in a tile, and how far it is shifted. */
+export interface Reading {
+  readonly often: number;
+  readonly shift: number;
+}
+export const BIG: Reading = { often: 0.0192, shift: 0 };
+export const MIDDLING: Reading = { often: 0.073, shift: 0.31 };
+export const SMALL: Reading = { often: 0.323, shift: 0.67 };
+
+/** One channel of the picture at a point of the map, 0 to 1, as the chip reads it from close by. */
+export function cloudAt(x: number, y: number, { often, shift }: Reading, channel: number): number {
+  const cloud = theCloud();
+  const n = CLOUD_SIZE;
+  const u = (x * often + shift) * n - 0.5;
+  const v = (y * often + shift) * n - 0.5;
+  const i = Math.floor(u);
+  const j = Math.floor(v);
+  const fx = u - i;
+  const fy = v - j;
+  // The size is a power of two: this wraps round, below zero as well.
+  const a = i & (n - 1);
+  const b = (i + 1) & (n - 1);
+  const top = (j & (n - 1)) * n;
+  const low = ((j + 1) & (n - 1)) * n;
+  const north = cloud[(top + a) * 4 + channel] * (1 - fx) + cloud[(top + b) * 4 + channel] * fx;
+  const south = cloud[(low + a) * 4 + channel] * (1 - fx) + cloud[(low + b) * 4 + channel] * fx;
+  return (north * (1 - fy) + south * fy) / 255;
+}
+
+/** The one picture that all share. Read only. */
+export const theCloud = (): Uint8Array => {
+  kept ??= makeCloud();
+  return kept;
+};
+let kept: Uint8Array | null = null;
+
 /**
  * The picture, four bytes a point: height, its slope east, its slope south, and a second height that has
  * nothing to do with the first. Heights have their mean at half and spread over most of the range.

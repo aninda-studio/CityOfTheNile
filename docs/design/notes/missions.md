@@ -1,6 +1,6 @@
-# Missions 1 to 6: notes
+# The missions: notes
 
-Sections 1 to 8 are about missions 1 to 4; section 9 is about missions 5 and 6.
+Sections 1 to 8 are about missions 1 to 4, section 9 about missions 5 and 6, section 10 about missions 7 and 8 and free building. Section 12 holds the results that count today, section 13 tells why grain now takes five months.
 
 Files: `src/content/missions/m1-village.ts`, `m2-nekhen.ts`, `m3-white-walls.ts`, `m4-saqqara.ts`, `sources.ts`; text in `src/content/text/missions-a.en.ts`; proof in `tests/unit/missions/m1-4.test.ts`.
 
@@ -231,7 +231,7 @@ Each valley offers every building and every discovery (the shaduf too, which no 
 - **Half a cargo from Punt meets the incense goal** (goal 20, cargo 40): a voyage that comes home poor does not cost the mission. The temple's last stage takes 20 incense as well, so a full game needs one good voyage or two poor ones.
 - **Mission 7 has no great work.** The king's pyramid stood beside the town, but the game's pyramids are those of Saqqara and Giza; the card says the pyramid is not built. The draft offered a mastaba; it is out, since nothing asks for one.
 - **Mission 7 has no voyage to Punt and homes only to the fourth rank.** The design introduces Punt in mission 8, and the research found voyages recorded for other kings of the dynasty and none for Senusret II. Without incense or gold the fifth rank cannot be reached, so it is not offered; the mastery goal asks for seven homes of the fourth rank, after the seven great houses of the real town.
-- **The request in each mission falls inside the game.** Mission 7's grain for the Residence is asked on day 260 of year 2 (the draft asked in year 4, after the steward had won); mission 8's bread and beer for Opet falls due on day 45 of year 3, in the second month of the flood season, where the research puts the festival.
+- **The request in each mission falls inside the game.** Mission 7's grain for the Residence is asked on day 305 of year 2, when the harvest is coming in (day 260 until section 13; the draft asked in year 4, after the steward had won); mission 8's bread and beer for Opet falls due on day 45 of year 3, in the second month of the flood season, where the research puts the festival.
 - **Three cards for each mission**, all invented situations of kinds the sources describe (ruling 6): the yearly measuring of the fields, families for the new land, a count of the households (mission 7); a crack in the stone at the quarry, which names nobody, trees from Punt, the festival of the Valley (mission 8). Every card has a choice that costs nothing.
 - **Free building has no date and says so.** `yearBC` is 2500 for the calendar only; the date shown is "no single age", and the card says that the things offered are more than a thousand years apart in history.
 - **Free building can also be lost through ma'at.** The task says a valley is lost only by losing all its people. The core loses any mission when ma'at stays at 3 or less for 90 days (technical design 5.14), and a mission cannot switch that off. The briefing therefore names both ways honestly (request 2).
@@ -253,7 +253,7 @@ In the mission files, against the drafts:
 
 | Where | Was | Is | Why |
 |---|---|---|---|
-| m7, request for grain | 400 on day 240 of year 4, 200 days | 300 on day 260 of year 2, 150 days | It fell after the win; 300 is what the second harvest can spare |
+| m7, request for grain | 400 on day 240 of year 4, 200 days | 300 on day 260 of year 2, 150 days (since section 13: day 305) | It fell after the win; 300 is what the second harvest can spare |
 | m7, highest rank of homes | 5 | 4 | The fifth rank needs incense or jewellery, which nothing here brings |
 | m7, tutorial step "cut" | 4 tiles of canal | 2 | The ridge is two tiles wide |
 | m7, journey to Punt | 200 days, 30 incense | removed | See 10.3 |
@@ -314,36 +314,38 @@ No mission's numbers were retuned: goals, stores, floods and maps are as they we
 
 ## 12. After the loose ends of the rules, second half (25 December 2026)
 
-This section replaces the table of section 11, and the remarks of 10.8 on the fifth rank and the granite. All games are the steward's, from each mission's own seed. "Won" is year and day; "least food" is the fewest days of food on any day of the years played.
+This section replaces the table of section 11, and the remarks of 10.8 on the fifth rank and the granite. All games are the steward's, from each mission's own seed, **played again on 30 December 2026 with grain of five months, flax of four (section 13) and the later sowing (section 14)**. "Won" is year and day; "least food" is the fewest days of food on any day of the years played.
 
 | Mission | Gentle | Standard | Hard | Least food, days (gentle, standard, hard) |
 |---|---|---|---|---|
-| 1 | 4, 1 | 4, 1 | 4, 1 | 119, 98, 88 |
-| 2 | 3, 73 | 4, 117 | 3, 99 | 109, 78, 61 |
-| 3 | 4, 124 | 5, 18 | 5, 40 | 108, 97, 78 |
-| 4 | 5, 337 | 5, 351 | 6, 44 | 38, 35, 35 |
-| 5 | 7, 275 | 7, 54 | 8, 326 | 0, 6, 20 |
-| 6 | 11, 1 | 11, 1 | 11, 130 | 38, 32, 8 |
-| 7 | 3, 266 | 3, 258 | 3, 264 | 126, 126, 107 |
-| 8 | 8, 19 | 7, 18 | 9, 111 | 66, 122, 0 |
+| 1 | 4, 1 | 4, 1 | 4, 1 | 111, 94, 88 |
+| 2 | 3, 145 | 3, 204 | 3, 153 | 108, 78, 61 |
+| 3 | 5, 106 | 5, 224 | 5, 65 | 108, 97, 78 |
+| 4 | 6, 13 | 6, 11 | 5, 297 | 52, 68, 35 |
+| 5 | 8, 323 | 8, 90 | 8, 7 | 0, 0, 0 |
+| 6 | 11, 1 | 11, 1 | 11, 1 | 77, 3, 34 |
+| 7 | 3, 305 | 3, 314 | 4, 305 | 124, 108, 93 |
+| 8 | 7, 91 | 7, 56 | 8, 87 | 59, 104, 84 |
 
-**Numbers.** No goal, store, flood or map of any mission was retuned. One rule was added to a mission: the boats from Tura (m5) also wait for the pyramid to come to its casing.
+**Numbers.** No goal, flood or map of any mission was retuned. One rule was added to a mission: the boats from Tura (m5) also wait for the pyramid to come to its casing. The stores at the start of missions 4 to 8 and four days of requests changed with section 13.
 
-**Where it is close.** On hard the steward's stores touch nothing in mission 8 (year 4), and in mission 5 on gentle in the ninth year, two years after the win; nobody left for hunger. These are single games, and a game changes with every small change of the steward. With other seeds (three more on each difficulty) mission 8 was won in all twelve games and mission 5 in eleven; one game of mission 5 on standard was still being played, not lost, after eleven years.
+**Where it is close.** In mission 5 the steward's stores touch nothing for a while on every difficulty: on gentle and standard in year 10, after the win, on hard in years 5 to 7, while the pyramid is still being built; nobody left for hunger. These are single games, and a game changes with every small change of the steward. With other seeds (three more on each difficulty) no mission was lost in 96 games. Two of them were not yet won when their years were over (mission 5 on hard after ten years, mission 8 on standard after eleven), and in the second people went hungry for 18 days.
 
 ### 12.1 Mission 8: four homes of the fifth rank
 
-The goal stays as it is. The steward still never meets it, because it never puts a temple and a school beside the same homes. Incense was not what was wanting (40 to 165 in store).
+The goal stays as it is. The steward does not aim at it, because it never means to put a temple and a school beside the same homes. Incense was not what was wanting (19 to 216 in store at the end).
 
-A scripted game shows that a player can meet it: the steward's town, to which one small temple and one school are added beside the same good homes. It was played from eight starting days on each difficulty, nine years each:
+A scripted game shows that a player can meet it: the steward's town, to which one small temple and one school are added beside the same good homes. It was played from many starting days, last on 30 December 2026 with the later sowing of section 14: on gentle from eight (day 750, then every 125 days to day 1625), on standard and on hard from 36 (every 25 days), ten or eleven years each:
 
-| | Goal met | Goal met and mission won in nine years | All three mastery goals |
-|---|---|---|---|
-| Gentle | 5 of 8 | 5 | 5 |
-| Standard | 5 of 8 | 5 | 4 |
-| Hard | 1 of 8 | 0 (played on, it is won in year 10, day 34) | 0 |
+| | Goal met | Goal met and mission won | All three mastery goals | The days that meet all three |
+|---|---|---|---|---|
+| Gentle | 7 of 8 | 7 | 5 | 875, 1000, 1375, 1500, 1625 |
+| Standard | 23 of 36 | 23 | 3 | 800, 1075, 1350 |
+| Hard | 20 of 36 | 20 | 2 | 1575, 1600 |
 
-No game was lost. On hard the goal is a stiff one: it can be met, but that game missed the goal of obelisks by year 7 (as the steward's own hard game does) and was won about nine months later than the steward's own. The test (`m7-8.test.ts`, "mission 8: homes of the fifth rank") plays one starting day of each difficulty that is known to succeed: it proves that the goal can be met, not that it is easy.
+No game was lost, and the mission was won in all 80. The obelisks stood in time in every game on gentle and standard and in four of 36 on hard; the city was reached in five of eight, eleven of 36 and eleven of 36. The test (`m7-8.test.ts`, "mission 8: homes of the fifth rank") plays one starting day of each difficulty that is known to succeed (gentle 1375, standard 1350, hard 1575) and asks for all three mastery goals in each. It proves that the goals can be met together, not that it is easy. Which days succeed changes with every small change of the rules, because a single game does: before the later sowing the days for standard and hard were 1375 and 1625, and 1000 and 1375.
+
+**The script learnt two things on 29 December.** With the new calendar only three of the 24 games met the goal, and nothing in the rules was the reason. The script began its school at once, whether or not the four papyrus for it were in store; the steward, which clears away any site that has waited 150 days, pulled it down again before they came. And it built the temple on ground that a high flood takes. A player does neither: the script now waits until the school's goods are in store and builds only where all but the highest floods stay out (17 cubits, before 16). That gave 14 games of 24 (nine on ground from 16 cubits), and 12 of 24 once a late harvest counted as one (section 13). The table above is of the day after, with the later sowing as well.
 
 ### 12.2 Mission 8: the granite for the obelisks
 
@@ -354,157 +356,232 @@ Why it waited more than four years:
 3. **A fault of the rules, put right.** Homes that improve took the wood as fast as it was cut, so the twenty for the boats never gathered. Homes now leave the cost of the dearest known journey in store while the king's office stands.
 4. By design, and kept: the journey takes 210 days, the office comes with the second rank, and about one journey in seven brings half a load.
 
-Store room was never short. On its own map on standard the works now wait 434 days for granite (about 1,210 before). Over twelve games the mean is 476 days (727 to 794 before).
+Store room was never short. On its own map on standard the works then waited 434 days for granite (about 1,210 before). Over twelve games the mean was 476 days (727 to 794 before). (Counted on 25 December 2026, and not again with the grain of five months.)
 
 ### 12.3 Mission 6: easier on hard than on standard?
 
-No difficulty setting works the wrong way round: starting food, patience, the spread of floods and the share of poor journeys all grow harsher from gentle to hard (`tests/unit/core/c5-difficulty.test.ts`). The floods of mission 6 are written down and are the same on every difficulty. The steward simply settled fewer people on hard and so had more food for each. In today's games the least food is 38, 32 and 8 days on gentle, standard and hard. On another seed the old order can still come back, for the same reason.
+No difficulty setting works the wrong way round: starting food, patience, the spread of floods and the share of poor journeys all grow harsher from gentle to hard (`tests/unit/core/c5-difficulty.test.ts`). The floods of mission 6 are written down and are the same on every difficulty. The steward simply settled fewer people on hard and so had more food for each. In today's games the least food is 77, 3 and 34 days on gentle, standard and hard, with 601 people on standard when it is least and 538 on hard. The order says nothing about the difficulty: the steward lays out another town in each game.
 
 ### 12.4 Year by year
 
-Standard, all eight missions. The last lines go on after the win.
+Standard, all eight missions. The last lines go on after the win. "Harvest" is what came into the stores from one new year to the next, so a harvest that is brought in late counts in two years.
 
 Mission 1:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1      65         13 0 0 0 0                 98       64 (56)   village   15.0      945            0
-       2      90         18 0 0 0 0                429       62 (62)   village   15.4     1638            0
-       3      90         18 0 0 0 0                766       66 (62)   village   12.2     1364            0
-       4      90         18 0 0 0 0                917       62 (62)   village   14.6     1278            0
+       1      65         13 0 0 0 0                 94       64 (56)   village   15.0      942            0
+       2      90         18 0 0 0 0                419       62 (62)   village   15.4     1648            0
+       3      90         18 0 0 0 0                757       66 (62)   village   12.2     1368            0
+       4      90         18 0 0 0 0                909       62 (62)   village   14.6     1277            0
 
 Mission 2:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     119         0 17 0 0 0                 78       77 (49)   village   15.3      770            0
-       2     302        0 11 25 0 0                228       91 (71)   village   15.0     2749            0
-       3     302        0 11 25 0 0                206       85 (79)   village   13.5     2971            0
-       4     302        0 11 25 0 0                242       89 (79)      town   15.6     3631            0
-       5     302        0 11 25 0 0                321       83 (79)      town   16.7     3619            0
+       1      96         1 13 0 0 0                 78       66 (50)   village   15.3      715            0
+       2     298         2 0 32 0 0                230       97 (59)      town   15.0     2186            0
+       3     298         2 0 32 0 0                157       87 (78)      town   13.4     2927            0
+       4     298         2 0 32 0 0                179       91 (78)      town   14.2     3257            0
+       5     298         2 0 32 0 0                224       87 (74)      town   15.9     3552            0
 
 Mission 3:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     189         0 27 0 0 0                 97       75 (50)   village   15.2     1613            0
-       2     270         0 0 30 0 0                124       88 (61)   village   14.7     3508            0
-       3     405         0 0 45 0 0                165       90 (65)      town   15.6     5739            0
-       4     378         0 0 42 0 0                205       91 (60)      town   18.0     7175            0
-       5     378         0 0 42 0 0                533       97 (80)      town   18.0     7017            0
-       6     378         0 0 42 0 0                855       93 (82)      town   14.9     7079            0
-       7     378         0 0 42 0 0                999       93 (83)      town   14.9     7073            0
+       1     193         5 24 0 0 0                 97       78 (49)   village   15.2     1459            0
+       2     306         0 0 34 0 0                142       88 (68)      town   14.7     4054            0
+       3     390         1 1 42 0 0                158       96 (72)      town   15.6     7059            0
+       4     363         1 1 39 0 0                364       84 (76)      town   18.0     7367            0
+       5     363         1 1 39 0 0                671       95 (72)      town   18.0     7326            0
+       6     363         1 1 39 0 0                999       92 (82)      town   15.0     7027            0
+       7     363         1 1 39 0 0                999       92 (82)      town   14.3     6885            0
 
 Mission 4:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     152         1 21 0 0 0                104       84 (51)   village   16.2     2152            0
-       2     313         0 1 34 0 0                168       88 (72)      town   15.2     4014            0
-       3     486         0 0 54 0 0                159       96 (63)      town   15.9     5883            0
-       4     558         0 0 62 0 0                 69       85 (63)      town   16.1     7228            0
-       5     610         0 1 67 0 0                 41       93 (55)      town   15.4     6949            0
-       6     610         0 1 67 0 0                 35       93 (77)      town   13.7     7112            0
-       7     610         0 1 67 0 0                 47       93 (75)      town   15.8     8168            0
-       8     622         0 1 63 4 0                122       93 (86)      town   13.7     7456            0
-       9     622         0 1 63 4 0                117       95 (83)      town   15.9     8165            0
+       1     147         0 21 0 0 0                 68       81 (51)   village   16.2     1893            0
+       2     315         0 0 35 0 0                100       84 (75)      town   15.2     4628            0
+       3     506         0 8 51 0 0                 91       83 (69)      town   16.2     7373            0
+       4     531         0 0 59 0 0                 73       85 (63)      town   14.4     7203            0
+       5     531         0 0 59 0 0                 69       85 (60)      town   14.8     7324            0
+       6     531         0 0 59 0 0                221       93 (79)      town   13.4     6653            0
+       7     531         0 0 59 0 0                352       93 (79)      town   15.7     7325            0
+       8     546         0 0 54 5 0                473       94 (79)      town   13.7     6724            0
+       9     546         0 0 54 5 0                568       96 (80)      town   15.9     7297            0
 
 Mission 5:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     266         0 38 0 0 0                131       78 (49)   village   16.1     2156            0
-       2     448         2 6 44 0 0                120       87 (71)      town   15.0     4852            0
-       3     564         2 5 7 38 0                 75       91 (67)      town   16.4     6683            0
-       4     564         2 5 7 38 0                 62       91 (58)      town   14.5     6851            0
-       5     594         8 5 7 38 0                 46       94 (64)      town   15.1     6447            0
-       6     621        2 5 12 39 0                 36       92 (59)      town   14.4     6852            0
-       7     784        2 3 21 47 0                 36      100 (69)      city   16.6     7001            0
-       8     799        2 3 44 31 0                  6      100 (61)      city   15.4     7045            0
-       9     835        2 3 32 43 0                 10      100 (70)      city   14.7     7029            0
+       1     238         0 34 0 0 0                111       77 (49)   village   16.1     2019            0
+       2     412         8 1 41 0 0                154       74 (69)      town   15.0     5568            0
+       3     453         6 0 47 0 0                162       86 (67)      town   15.4     6746            0
+       4     567       12 0 31 19 0                152       86 (67)      town   16.1     6800            0
+       5     567       12 0 31 19 0                 81       86 (61)      town   15.7     6747            0
+       6     567       12 0 31 19 0                 43       86 (64)      town   13.0     5791            0
+       7     509        12 5 42 3 0                 33       84 (58)      town   16.1     6342            0
+       8     677       16 0 41 19 0                 43      100 (73)      city   14.3     6670            0
+       9     802        5 0 53 25 0                 22      100 (73)      city   15.7     6812            0
 
 Mission 6:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     412         0 1 45 0 0                104       90 (51)      town   15.0     2464            0
-       2     484        0 10 46 0 0                 43       84 (57)      town   14.6     5227            0
-       3     571        0 19 38 8 0                 41       86 (74)      town   13.0     7381            0
-       4     571        0 19 38 8 0                148       96 (85)      town   11.8     6189            0
-       5     571        0 19 38 8 0                135       91 (84)      town   11.2     4997            0
-       6     547        0 19 46 0 0                 82       91 (83)      town   11.0     4422            0
-       7     547        0 19 46 0 0                 32       94 (74)      town   12.2     6849            0
-       8     571        0 19 38 8 0                111       88 (83)      town   11.4     5522            0
-       9     571        0 19 38 8 0                112       88 (78)      town   13.0     7776            0
-      10     575        1 19 38 8 0                204       91 (82)      town   15.0     9368            0
-      11     586       0 19 37 10 0                368       89 (81)      town   16.5     9258            0
+       1     317         3 44 0 0 0                 68       82 (51)   village   15.0     2207            0
+       2     502        0 10 48 0 0                 77       84 (68)      town   14.6     5294            0
+       3     537        0 15 48 0 0                 52       89 (73)      town   13.0     7015            0
+       4     579       0 15 34 14 0                 91       95 (82)      town   11.8     5900            0
+       5     537        0 15 48 0 0                 46       87 (70)      town   11.2     4900            0
+       6     537        0 15 48 0 0                 27       91 (70)      town   11.0     4340            0
+       7     601        0 19 52 0 0                  3       89 (43)      town   12.2     5724            0
+       8     603        0 18 53 0 0                 26       85 (60)      town   11.4     5060            0
+       9     603        0 18 53 0 0                 29       89 (69)      town   13.0     7045            0
+      10     615        0 18 49 4 0                119       88 (72)      town   15.0     8239            0
+      11     615        0 18 49 4 0                232       88 (76)      town   13.8     7616            0
 
 Mission 7:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     171         0 0 19 0 0                126       92 (51)   village   17.7      905            0
-       2     261         0 0 29 0 0                129       89 (66)      town   16.2     4241            0
-       3     321         0 0 9 20 0                257       87 (74)      town   16.1     5613            0
-       4     339         0 0 3 26 0                447       90 (68)      town   14.4     5742            0
-       5     339         0 0 3 26 0                594       91 (77)      town   12.0     2003            0
-       6     339         0 0 3 26 0                450       89 (69)      town   13.7     5583            0
+       1     133         0 19 0 0 0                108       88 (51)   village   17.7      795            0
+       2     246         0 3 25 0 0                117       89 (66)      town   16.2     4044            0
+       3     312         0 3 3 22 0                230       87 (77)      town   16.1     5504            0
+       4     312         0 3 3 22 0                451       89 (79)      town   14.4     5601            0
+       5     312         0 3 3 22 0                662       89 (81)      town   12.0     1748            0
+       6     312         0 3 3 22 0                497       87 (82)      town   13.7     5470            0
 
 Mission 8:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     182         0 26 0 0 0                126       78 (51)   village   15.8     2160            0
-       2     427         0 7 42 0 0                167       96 (68)      town   15.4     4984            0
-       3     510        0 0 30 20 0                122       89 (72)      town   16.1     7493            0
-       4     591         0 0 3 47 0                170      100 (67)      town   14.9     8711            0
-       5     619         0 4 3 47 0                128       93 (63)      town   15.4     9671            0
-       6     619         0 4 3 47 0                170       97 (69)      town   14.3     9498            0
-       7     619         0 4 3 47 0                241      100 (96)      city   13.3     9048            0
-       8     619         0 4 3 47 0                306      100 (98)      city   13.5     8999            0
-       9     619         0 4 3 47 0                335      100 (98)      city   14.8     9856            0
-      10     619         0 4 3 47 0                435      100 (98)      city   14.8     9869            0
+       1     182         0 26 0 0 0                104       78 (51)   village   15.8     2045            0
+       2     444         0 3 47 0 0                158       96 (72)      town   15.4     5939            0
+       3     479        0 5 32 13 0                144       89 (71)      town   15.9     6859            0
+       4     573         0 0 9 41 0                173       97 (71)      town   14.8     7791            0
+       5     573         0 0 9 41 0                120       98 (79)      town   16.6     7404            0
+       6     573         0 0 9 41 0                107      100 (82)      town   14.8     7421            0
+       7     573         0 0 9 41 0                125      100 (91)      town   13.5     6786            0
+       8     573         0 0 9 41 0                138      100 (98)      town   13.6     7045            0
+       9     573         0 0 9 41 0                160     100 (100)      town   14.8     7539            0
+      10     573         0 0 9 41 0                213     100 (100)      town   14.8     7532            0
 
 Hard, the three missions where it is closest.
 
 Mission 5:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     217         0 31 0 0 0                106       82 (49)   village   16.4     1598            0
-       2     442        0 4 30 12 0                 96       90 (67)      town   15.0     4870            0
-       3     508         0 4 8 34 0                 81       83 (62)      town   17.6     6061            0
-       4     599        0 5 16 35 0                 61       91 (60)      town   17.3     6012            0
-       5     599        0 5 16 35 0                 38       91 (57)      town   16.3     5856            0
-       6     653        0 5 22 35 0                 34       77 (68)      town   12.5     4981            0
-       7     617        0 5 34 23 0                 20       86 (47)      town   16.5     5874            0
-       8     629        0 5 30 27 0                 31      100 (54)      city   14.2     5948            0
-       9     724         0 7 7 51 0                 37       99 (88)      city   12.9     5728            0
+       1     203         0 29 0 0 0                 96       79 (49)   village   16.4     1908            0
+       2     536        2 12 50 0 0                105       84 (70)      town   15.0     6982            0
+       3     802        0 1 39 37 0                 44       88 (71)      town   17.6     8027            0
+       4     733        4 18 65 1 0                  8       79 (55)      town   15.9     7709            0
+       5     765        4 43 48 1 0                  0       80 (25)      town   16.2     7154            0
+       6     554        4 46 46 0 0                  0       76 (29)      town   14.6     5797            0
+       7     699        2 83 12 0 0                  0       80 (33)      town   18.6     7521            0
+       8     795        2 38 55 2 0                 80       94 (81)      city   16.6     7961            0
+       9     895        2 3 80 12 0                 61       97 (84)      city   15.1     7972            0
 
 Mission 6:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     371         0 53 0 0 0                 94       78 (51)   village   15.0     2347            0
-       2     575         0 2 57 4 0                 53       88 (59)      town   14.6     5989            0
-       3     592         0 1 53 9 0                 38       88 (77)      town   13.0     6464            0
-       4     565         0 1 62 0 0                 77       98 (86)      town   11.8     5417            0
-       5     565         0 1 62 0 0                 49       85 (66)      town   11.2     4425            0
-       6     565         0 1 62 0 0                 25       84 (56)      town   11.0     3919            0
-       7     565         0 1 62 0 0                  8       97 (47)      town   12.2     6001            0
-       8     565         0 1 62 0 0                 40       82 (63)      town   11.4     4880            0
-       9     565         0 1 62 0 0                 29       90 (66)      town   13.0     6637            0
-      10     592         0 1 53 9 0                 70       93 (86)      town   15.0     7954            0
-      11     653        2 1 36 26 0                122       93 (82)      town   16.9     7825            0
+       1     295        10 35 0 0 0                 72       81 (51)   village   15.0     2176            0
+       2     538         0 1 59 0 0                 75       88 (68)      town   14.6     5532            0
+       3     538         0 1 59 0 0                 34       91 (69)      town   13.0     6101            0
+       4     598        0 1 39 20 0                104       99 (86)      town   11.8     6114            0
+       5     538         0 1 59 0 0                 74       91 (86)      town   11.2     4990            0
+       6     538         0 1 59 0 0                 50       99 (68)      town   11.0     4413            0
+       7     538         0 1 59 0 0                 37       93 (71)      town   12.2     6056            0
+       8     538         0 1 59 0 0                 76       89 (83)      town   11.4     5498            0
+       9     542        0 1 46 13 0                 70       93 (79)      town   13.0     7185            0
+      10     610        0 1 35 24 0                106       93 (84)      town   15.0     9295            0
+      11     610        0 1 35 24 0                224       93 (89)      town   13.5     7810            0
 
 Mission 8:
 
     year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
-       1     324         6 42 0 0 0                106       78 (51)   village   16.0     2251            0
-       2     507        0 0 23 25 0                100      100 (59)      town   15.5     5483            0
-       3     454        3 10 41 0 0                 53       94 (66)      town   16.2     4420            0
-       4     525         0 3 48 6 0                  0       90 (42)      town   16.3     6504            0
-       5     681         0 0 9 50 0                 35       97 (63)      town   16.0     7616            0
-       6     693        0 0 41 27 0                 21       95 (54)      town   15.4     7327            0
-       7     663        2 0 59 11 0                 26       91 (57)      town   15.1     7516            0
-       8     671       0 17 36 19 0                 13       98 (61)      town   16.1     8003            0
-       9     775        0 1 28 43 0                 26      100 (73)      city   16.1     8006            0
-      10     830        0 1 11 59 1                 37      100 (92)      city   13.5     7461            0
+       1     182         0 26 0 0 0                 84       80 (51)   village   16.0     2048            0
+       2     315         0 0 35 0 0                212       90 (68)      town   15.5     4442            0
+       3     445       0 12 22 15 0                150       85 (72)      town   14.9     6135            0
+       4     561         0 0 9 40 0                144       92 (72)      town   13.4     7098            0
+       5     561         0 0 9 40 0                148       92 (69)      town   14.9     7360            0
+       6     561         0 0 9 40 0                 94       92 (65)      town   14.9     7475            0
+       7     561         0 0 9 40 0                123       97 (70)      town   14.9     7611            0
+       8     561         0 0 9 40 0                167      100 (85)      town   15.6     7306            0
+       9     561         0 0 9 40 0                212     100 (100)      town   15.8     7347            0
+      10     561         0 0 9 40 0                265     100 (100)      town   15.1     7242            0
 
 ### 12.5 Requests to owners of other files
 
 - `src/content/text/missions-b.en.ts`: `mission.m5.tut.boats.text` should say that the boats can go once plank boats are learnt **and the pyramid has come to its casing**; the sentence on plank boats in `mission.m5.changed` should name the casing stage too (`m5-6.test.ts` checks its wording).
 - `src/content/text/missions-c.en.ts`: mission 8's tutorials say "under Great works"; the button of the bar reads "Works".
+
+## 13. Grain in five months, flax in four (29 December 2026)
+
+**What was wrong.** Grain and flax both ripened 105 days after sowing. Half of the fields are sown by the first week of October, so the corn turned golden in January, half of it was cut between 22 January and 13 February, and the harvest fell in Peret, the season of growth. A fresh reviewer of the pictures found it. The evidence says otherwise: grain ripens five to six months after sowing, in April in the south and in May and June in the north (`docs/research/visual/land-plants.md`, "Grain field"); the harvest lay "about six months later, February to May" (`docs/research/life/day-and-year.md`); flax was sown from the end of October to the end of November and pulled in March (G. P. Foaden, *Notes on Egyptian Agriculture*, 1904). The design wants it too: Shemu is the season of the harvest (`01-game-design.md`).
+
+| | Was | Is |
+|---|---|---|
+| Grain ripens after | 105 days | 150 days (`K.growDays`) |
+| Flax ripens after | 105 days | 120 days (`K.flaxDays`) |
+| Last day for sowing | 200 | 180 (`SOW_LAST_DAY`), so that the last field is ripe before the next flood is foretold |
+| Half of the crop cut by day | 211 to 233 (22 January to 13 February) | 253 to 278 (5 to 30 March) |
+| Nine tenths cut by day | 237 to 277 (17 February to 29 March) | 279 to 318 (31 March to 9 May) |
+| The last cut on day | (not counted) | 339 to 364 (30 May to 24 June) |
+
+The fields are green from November to the end of February and golden in March and April. By the harvests of 1904 that is still about a month early for the south and two for the north, though inside the months that the older sources give. The reason is the river: in the game the water leaves the land in September and October, on the same days in every valley, and the seed follows it. The flax was further off: it was sown as early as the grain, so that the first of it was pulled between 15 and 26 January, where the evidence says March; the next day it was given a sowing day of its own (14). A longer growing time was not taken: at 150 days the tail of the harvest already runs over the new year in towns that are short of hands.
+
+**Numbers that follow from it.** The first harvest comes 45 days later, so missions 4 to 8 start with bread for 45 days more: grain 510 (was 420), 720 (600), 600 (500), 540 (450), 780 (650). Four requests that follow the harvest come 45 days later: mission 3 (day 305 of year 3), mission 6 (day 295 of years 4 and 6), mission 7 (day 305 of year 2). The feast card of mission 2 no longer names a season, because a card may come on any day. Yields, work, the moisture a seed needs and the waste of ripe corn are as they were. A saved game from before needs no change: its crops go on growing.
+
+**A harvest that runs over the new year is one harvest.** The fresh review of this change found what the longer time had brought with it. In 56 of the 96 games below some ripe corn still stands on the last day of a year (in the players' own valleys at most 14 fields of several hundred), and the rules were written for a harvest that is over by then. Stubble was cleared on the first day of the year, so a field that was cut a week later stayed stubble, and bore nothing, for a whole year; and the goal that counts the fields of a year cut one harvest in two. Now:
+
+- stubble becomes bare ground 85 days after the cut (`K.stubbleDays`, the time the picture of the field takes to fade) or under the flood, whatever the calendar says;
+- the count of the fields reaped starts again when the flood has gone (`NEW_HARVEST_DAY`, day 118) and not at the new year. The grain and flax of a year, in the tables above and in the stores' account, still run from new year to new year;
+- when the river takes ripe corn, the log and the flood's report say how many fields, and what helps: more hands or fewer fields. It happened to five fields in 96 games.
+
+**Whole games.** All eight missions, three difficulties and four seeds each, in both calendars: 96 games and 96 games. None was lost in either. People went hungry in two games of the old calendar (25 and 4 days) and in none of the new.
+
+**When the great works stand.** The steward's crews are called up in the flood season, and a harvest that comes a season later changes what they can eat. Twelve games for each mission (seven, eight, ten and ten years long), mean year and share of a year:
+
+| | Old calendar | New calendar, the steward as it was | New calendar, the steward and the rules as they are |
+|---|---|---|---|
+| White Walls (m3) | 4.55, all 12 | 5.04, all 12 | 4.80, all 12 |
+| Step Pyramid (m4) | 6.23, all 12 | 6.60, all 12 | 6.31, 11 of 12 |
+| Pyramid (m5) | 8.06, 7 of 12 | 8.96, 9 of 12 | 8.61, all 12 |
+| Obelisks (m8) | 7.74, all 12 | 8.03, all 12 | 7.65, all 12 |
+| Great temple (m8) | 8.17, 11 of 12 | 8.44, 11 of 12 | 8.25, all 12 |
+
+(A mean counts only the works that were finished, so a column with fewer of them looks better than it is.) The steward had lost up to a year because it reasoned by the old calendar; what it learnt is in `balance.md`, same date. The goals of speed stay as they are: the pyramid by the end of year 8 is met in six games of twelve (six before) and on all three difficulties in the valley that a player gets; the obelisks by the end of year 7 in seven (six before). The year of the obelisks rests on the record (10.3) and may not be moved for the game's sake; that of the pyramid is the game's own.
+
+**Tests that changed, and why.**
+
+- New: the grain of missions 1 to 4 is cut in its season. More than eight tenths of the reaping must fall in Shemu; with the old calendar it was 19, 18, 30 and 21 in a hundred.
+- New: flax ripens a month before the grain beside it, and the last seed is ripe before the next flood is foretold (`c1-fields.test.ts`).
+- New: stubble goes by its own age and under the flood; a harvest over the new year is one harvest; what the flood's report says of drowned corn (`c1-fields`, `c1-flood`, `c1-village`).
+- "The pyramid inside the time of its mastery goal" asked one game on standard; it asks all three (gentle, standard, hard) now, in the valley that a player gets. For it the game on hard is played nine years instead of four.
+- "Mission 7 on hard is won later than on standard" holds in the player's valley as before, and now also in the mean over four valleys, all eight games of which must be won.
+- Homes of the fifth rank (12.1): other starting days, a script that builds as a player would, and all three mastery goals on every difficulty (before, on hard, not the obelisks in time). The test fails if the script's school was never begun.
+
+## 14. When sowing may begin (30 December 2026)
+
+**What was wrong.** A field took seed on any day on which it was free, dry and damp enough. High fields that a canal or a short flood had wetted were sown in July and August, and green corn stood in the middle of the flood; flax was sown with the first grain in September and stood in flower in December. A fresh reviewer of the pictures found both. The evidence: grain "was sown on the wet soil in October and November" (the game's own note, `good.grain.h`, from `land-plants.md`); flax was sown "from the end of October to the end of November" and pulled in March (G. P. Foaden, *Notes on Egyptian Agriculture*, 1904).
+
+**What holds now.** Each crop has its first day (`sowingFrom` in `farming.ts`), and both are borders that a player can see in the calendar:
+
+| | From | Until | Ripe |
+|---|---|---|---|
+| Grain | day 90, the first of the fourth month of Akhet (23 September) | day 180 | from day 240, the first of Shemu |
+| Flax | day 120, the first of Peret (23 October) | day 180 | from day 240 (20 February) |
+
+23 September is a week early for the first seed. It was taken for the player's sake, and not because the land is still covered: a season that begins with a month of the calendar can be read there, and every mission opens on day 95, when the first fields have to take seed. By then the river has left most of them: on 22 September 100, 41, 16, 52, 28, 100, 75 and 55 of 100 fields lie dry in missions 1 to 8, on day 95 all of them but for mission 3 (78). How far the sowing gets is then a matter of hands: half of the fields are sown by days 101 to 118 (4 to 21 October) and nine tenths by days 121 to 148. Fields that wait for their season ask for no hands. A field that is damp too early says so on its card ("Seed goes in from the fourth month of Akhet"), and the calendar names both days under the falling flood.
+
+**Whole games.** Eight missions, three difficulties, four seeds: 96 games under the old rule and 96 under the new one; the computer player differs only in the day named below. None was lost in either. Half of the crop is cut some five days later (days 263 to 279 instead of 258 to 271), the harvest of a year is up to six hundredths smaller, and the great works stand as early as before, give or take the luck of the river:
+
+| | Before | Now |
+|---|---|---|
+| White Walls (m3) | 4.80, all 12 | 5.11, all 12 |
+| Step Pyramid (m4) | 6.31, 11 of 12 | 6.59, all 12 |
+| Pyramid (m5) | 8.61, all 12, 6 inside the goal of speed | 8.68, 11 of 12, 7 inside it |
+| Obelisks (m8) | 7.65, all 12, 7 inside | 7.33, 11 of 12, 9 inside |
+| Great temple (m8) | 8.25, all 12 | 7.84, 11 of 12 |
+
+People went hungry for 18 days in one game of the 96 (mission 8 on standard), in none before.
+
+**What the steward had to learn.** It reckoned with the harvest for day 270. In one game on hard at Thebes, long after its win, it let the town grow to 1,149 people on that reckoning; the new grain came a week later than it had thought, and a year after the first empty day everybody had gone. It now reckons with day 276, the middle of the harvest in the same 96 games, and that town stands.
+
+**Tests.** New in `c1-fields.test.ts`: grain goes in from the first of the fourth month of Akhet and flax from the first of Peret, however damp the ground is before; fields that wait ask for no hands. New in `c1-village.test.ts`: what the card says of them. Changed on purpose: the tests that sowed on day 0 now begin on the first day of sowing, and the large made-up town of the speed test starts with bread for one month more, because the corn it used to sow in summer is gone.
 
 ## Progress
 

@@ -6,6 +6,7 @@
 // every tile size and at the map's edges; stillness when motion is reduced. How the pictures look is
 // judged on the sheet (dev-ground.html), which also compares pixels for seams.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { daysToRipe } from '../core/farming';
 import { createMap } from '../core/map';
 import { Crop, CropStage, Feature, type MapState, Terrain } from '../core/types';
 import type { Ctx2D } from './brush';
@@ -553,11 +554,11 @@ describe('drawGroundCover', () => {
     add(CropStage.Empty, 0, 20, Crop.Grain);
     add(CropStage.Empty, 0, 80, Crop.Grain);
     add(CropStage.Sown, 2, 80, Crop.Grain);
-    for (const age of [12, 40, 65, 95]) add(CropStage.Growing, age, 60, Crop.Grain);
-    add(CropStage.Ripe, 110, 40, Crop.Grain);
+    for (const age of [12, 60, 95, 140]) add(CropStage.Growing, age, 60, Crop.Grain);
+    add(CropStage.Ripe, 155, 40, Crop.Grain);
     add(CropStage.Stubble, 0, 20, Crop.Grain);
-    add(CropStage.Growing, 65, 60, Crop.Flax);
-    add(CropStage.Ripe, 110, 40, Crop.Flax);
+    add(CropStage.Growing, 75, 60, Crop.Flax);
+    add(CropStage.Ripe, 125, 40, Crop.Flax);
     expect(looks.size).toBe(11);
   });
 
@@ -593,11 +594,17 @@ describe('drawGroundCover', () => {
   });
 
   it('counts growth in four steps from sprouting to nearly ripe', () => {
-    expect(growthStep(0)).toBe(0);
-    expect(growthStep(10)).toBe(0);
-    expect(growthStep(104)).toBe(3);
-    expect(growthStep(255)).toBe(3);
-    for (let age = 10; age < 105; age++) expect(growthStep(age + 1)).toBeGreaterThanOrEqual(growthStep(age));
+    for (const crop of [Crop.Grain, Crop.Flax]) {
+      const ripe = daysToRipe(crop);
+      expect(growthStep(0, crop)).toBe(0);
+      expect(growthStep(10, crop)).toBe(0);
+      expect(growthStep(ripe - 1, crop)).toBe(3);
+      expect(growthStep(255, crop)).toBe(3);
+      for (let age = 10; age < ripe; age++)
+        expect(growthStep(age + 1, crop)).toBeGreaterThanOrEqual(growthStep(age, crop));
+    }
+    // Sown on one day, flax is a step ahead of the grain beside it before either is ripe.
+    expect([growthStep(95, Crop.Flax), growthStep(95, Crop.Grain)]).toEqual([3, 2]);
   });
 
   it('shows a breached dike differently from a sound one, and a plan differently from both', () => {

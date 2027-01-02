@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Chance for the sound: which note comes next, when a bird calls. It has its own seed, apart from the
+// Chance for the sound: which note comes next, when a ripple runs up the bank. It has its own seed, apart from the
 // simulation's, so that what is heard never changes what happens in the game.
 import { rand } from '../core/rng';
 

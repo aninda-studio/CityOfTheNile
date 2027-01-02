@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The flood report, shown once a year when the water has gone: how high the river rose and what that
-// height is called, the fields watered and left dry, what was damaged, one line of advice, and a
+// height is called, the fields watered and left dry, ripe fields it took, what was damaged, one line of advice, and a
 // button that closes the report and shows that flood on the map.
 import type { FloodReport as FloodReportData } from '../../core';
 import { t } from '../game/text';
@@ -16,6 +16,7 @@ function advice(report: FloodReportData): { key: string; tone: 'good' | 'warn' |
   if (report.buildingsDamaged + report.buildingsLost + report.dikesBreached > 0) {
     return { key: 'panel.flood.harm', tone: 'bad' };
   }
+  if (report.ripeLost) return { key: 'panel.flood.ripe', tone: 'warn' };
   if (report.fieldsDry > 0) return { key: 'panel.flood.someDry', tone: 'warn' };
   if (report.fieldsWatered > 0) return { key: 'panel.flood.allWatered', tone: 'good' };
   return { key: 'panel.flood.noFields', tone: 'warn' };
@@ -56,6 +57,9 @@ export function FloodReport({ report, close, showOnMap }: FloodReportProps) {
           value={report.fieldsDry}
           tone={report.fieldsDry > 0 ? 'warn' : undefined}
         />
+        {report.ripeLost ? (
+          <Fact label={t('panel.flood.ripeLost')} value={report.ripeLost} tone="warn" />
+        ) : null}
         <Fact
           label={t('panel.flood.damaged')}
           value={report.buildingsDamaged}

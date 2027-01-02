@@ -23,12 +23,13 @@ GitHub runs all of them for every pull request, builds every package and starts 
 - **`[skip ci]` in a commit message switches off everything**, the pictures too. A green mark can therefore be many commits older than the code. Never put it on the last commit of a piece of work, nor on a change to `art/blender/ORDER`, which orders new pictures.
 - **Pushes to `claude/...` are checked through their pull request only.** Without a pull request nothing runs.
 - **A passed self-test says nothing about the screen.** It once passed on the Android emulator in front of an empty map. `scripts/ci/map-seen.mjs` now looks at the kept pictures; look at them yourself, too (`emulator-results`, `desktop-results-*`).
-- **GitHub's machines have no graphics chip**, and most cloud machines have none either. The map is then drawn by the processor and one picture can take a second. Tests wait for the thing itself (`openPlay`, `atRest` and `playOn` in `tests/e2e/helpers.ts`), never for a fixed time.
+- **No unit test compiles a shader.** After a change to one, build and look at one picture: a refused shader shows as an error in the page and a missing map. The Android emulator's renderer also turns the land black, without an error, when a shader holds a list of constants (`shader-texts.test.ts` looks for them).
+- **GitHub's machines have no graphics chip**, and most cloud machines have none either. The map is then drawn by the processor and one picture can take a second. Tests wait for the thing itself (`openPlay`, `atRest` and `playOn` in `tests/e2e/helpers.ts`), never for a fixed time. A test that passes here and fails there: run it with `sh scripts/dev/like-github.sh npx playwright test --workers 2 …`, which gives the browser as little processor time as it gets there.
 - **A tap right after a flick never reaches the page.** Chromium drops it for about a tenth of a second, which only a test's finger on a fast machine is quick enough to notice. `drag` in `tests/e2e/play.spec.ts` therefore rests before it lifts.
 - **`src/art/pictures.json` is written by the picture maker** and fails the style check until `npm run format` has run.
 - **Electron does not start as root**, so the desktop tests fail in a root shell. GitHub runs them properly.
 - **electron-builder signs nothing in a pull request** unless `CSC_FOR_PULL_REQUEST` is set, not even "ad hoc", and a Mac refuses an unsigned program. The workflow sets it.
-- **A new library, typeface or other work by someone else** has to be named in `THIRD-PARTY-NOTICES.md` and on the About screen. Two tests ask for libraries; for anything else nothing will remind you. For Android, `android/gradle/verification-metadata.xml` needs its checksum as well (how: `libs.versions.toml`).
+- **A new library, typeface or other work by someone else** has to be named in `THIRD-PARTY-NOTICES.md` and on the About screen. Tests ask for libraries and for the makers of recordings; for anything else nothing will remind you. For Android, `android/gradle/verification-metadata.xml` needs its checksum as well (how: `libs.versions.toml`).
 
 ## Rules
 

@@ -294,7 +294,7 @@ describe('the day step', () => {
     expect(game.state.fx).not.toContainEqual({ k: 'harvest', tile: 0 });
   });
 
-  it('does the work of the new year: the record, the counts, the flood, the stubble and the trade', () => {
+  it('does the work of the new year: the record, the counts, the flood and the trade, but not in the fields', () => {
     const game = newGame(CONTENT, 'dev', 'standard');
     const s = game.state;
     stepUntil(game, (x) => dayOfYear(x.day) === K.daysPerYear - 1);
@@ -317,15 +317,18 @@ describe('the day step', () => {
       { year: 1, people, peak: firstPeak, harvest: 123, maat, hungerDays: s.stats.years[0]?.hungerDays },
     ]);
     expect(s.stats.harvestThisYear).toBe(0);
-    expect(s.stats.fieldsHarvestedThisYear).toBe(0);
     expect(s.stats.hungerDaysThisYear).toBeLessThanOrEqual(1);
     expect(s.flood.peak).toBe(forecast);
     expect(s.flood.nextPeak).toBe(0);
     expect(s.flood.history).toEqual([firstPeak]);
     expect(s.flood.tally.year).toBe(2);
     expect(s.map.floodDays[field]).toBe(0);
-    expect(s.map.cropStage[field]).toBe(CropStage.Empty);
     expect(s.trade.orders[0]?.done).toBe(0);
+    // Stubble lies on, and the harvest is still the one that was begun before the new year.
+    expect(s.map.cropStage[field]).toBe(CropStage.Stubble);
+    expect(s.stats.fieldsHarvestedThisYear).toBe(45);
+    stepUntil(game, (x) => dayOfYear(x.day) === K.fallEnd);
+    expect(s.stats.fieldsHarvestedThisYear).toBe(0);
   });
 
   it('counts the years without famine, and starts again after a hungry one', () => {

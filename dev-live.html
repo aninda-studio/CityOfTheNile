@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The stable</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #b39a75;
+        color: #1d140c;
+        font: 13px/1.3 system-ui, sans-serif;
+      }
+      body.herd {
+        height: 100%;
+        overflow: hidden;
+        background: #241b14;
+      }
+      #hand {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        align-items: center;
+        padding: 6px 10px;
+        background: #e9dcc2;
+        border-bottom: 1px solid #7a6242;
+      }
+      #hand label {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      body.still #hand {
+        display: none;
+      }
+      #yard {
+        position: relative;
+      }
+      #yard canvas {
+        display: block;
+      }
+      #names span {
+        position: absolute;
+        white-space: pre;
+        pointer-events: none;
+      }
+      #town {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+      }
+      body.herd #town {
+        display: block;
+      }
+      body.herd #yard {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="hand">
+      <label>body <select id="body"></select></label>
+      <label>tile <input id="size" type="range" min="16" max="400" value="160" /></label>
+      <label>moment <input id="moment" type="range" min="0" max="1" step="0.005" value="0" /></label>
+      <label><input id="play" type="checkbox" checked /> moves</label>
+      <label>faces <input id="face" type="range" min="0" max="360" value="25" /></label>
+      <label><input id="wade" type="checkbox" /> wading</label>
+      <label><input id="shade" type="checkbox" /> shade</label>
+      <label>wind <input id="wind" type="range" min="0" max="1.6" step="0.05" value="0.5" /></label>
+      <label>coat <input id="coat" type="number" min="0" max="999" value="1" style="width: 4em" /></label>
+      <output id="says"></output>
+    </form>
+    <div id="yard">
+      <canvas id="pen"></canvas>
+      <div id="names"></div>
+    </div>
+    <canvas id="town" aria-label="A test town with a herd in it"></canvas>
+    <script type="module" src="/src/dev/live-page.ts"></script>
+  </body>
+</html>

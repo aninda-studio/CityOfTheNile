@@ -105,7 +105,7 @@ function soilLook(map: MapState, i: number): number {
   const tone = soilTone(wet);
   if (!map.crop[i]) return tone;
   const stage = map.cropStage[i];
-  const growing = stage === CropStage.Growing ? growthStep(map.cropAge[i] ?? 0) : 0;
+  const growing = stage === CropStage.Growing ? growthStep(map.cropAge[i] ?? 0, map.crop[i] ?? 0) : 0;
   const ready = stage === CropStage.Empty && wet >= K.sowMoisture ? 1 : 0;
   return tone | (growing << 4) | (ready << 7);
 }

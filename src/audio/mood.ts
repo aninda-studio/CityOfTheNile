@@ -15,7 +15,6 @@ export interface BackgroundMix {
   riverTone: number;
   wind: number;
   reeds: number;
-  birdsPerMinute: number;
   /** The sounds of work: 0 when the view is far, the game paused or a menu shown. */
   work: number;
   workPerMinute: number;
@@ -40,7 +39,6 @@ export const MIX_LIMITS = {
   riverTone: [400, 1100],
   wind: [0.2, 1],
   reeds: [0.1, 1],
-  birdsPerMinute: [1, 10],
   work: [0, 1],
   workPerMinute: [6, 20],
 } as const;
@@ -105,12 +103,12 @@ const COLOURS: Record<Season, Colour> = {
   },
 };
 
-/** Wind, reeds, birds a minute and bouts of work a minute, by season. */
-const AIR: Record<Season, readonly [number, number, number, number]> = {
-  0: [0.5, 0.35, 4, 10],
-  1: [0.6, 0.8, 9, 14],
-  2: [0.85, 0.6, 6, 20],
-  3: [0.7, 0.6, 6, 8],
+/** Wind, reeds and bouts of work a minute, by season. */
+const AIR: Record<Season, readonly [number, number, number]> = {
+  0: [0.5, 0.35, 10],
+  1: [0.6, 0.8, 14],
+  2: [0.85, 0.6, 20],
+  3: [0.7, 0.6, 8],
 };
 
 /** Below this ma'at the music is at its thinnest and darkest; above the second it is fully at ease. */
@@ -164,7 +162,7 @@ export function musicMood(scene: AudioScene): MusicMood {
 
 export function backgroundMix(scene: AudioScene): BackgroundMix {
   const season = seasonOf(scene);
-  const [wind, reeds, birds, bouts] = AIR[season];
+  const [wind, reeds, bouts] = AIR[season];
   const flood = share(scene.flood);
   const near = share((share(scene.closeness) - WORK_FROM) / (WORK_FULL - WORK_FROM));
   const here = scene.playing ? 1 : 0.6;
@@ -175,7 +173,6 @@ export function backgroundMix(scene: AudioScene): BackgroundMix {
     // High water covers the reed beds and stills the banks a little.
     wind: within(wind * (season === FLOOD ? 1 : 1 - 0.2 * flood), L.wind),
     reeds: within(reeds * (1 - 0.4 * flood), L.reeds),
-    birdsPerMinute: within(birds * here, L.birdsPerMinute),
     // Smooth at both ends, so that work comes and goes gently as the player zooms.
     work: scene.playing && !scene.paused ? near * near * (3 - 2 * near) : 0,
     workPerMinute: within(bouts, L.workPerMinute),

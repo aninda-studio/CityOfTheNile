@@ -5,13 +5,13 @@
 // beside it, with the first school of scribes of the campaign.
 //
 // History (docs/research/egypt/03, sections 2.2, 2.3 and 6.5; 06, section 6.1; 08, A2): the town is
-// well known from its excavation: a walled grid with a few great houses and many small ones (seven
-// great houses or ten, by the account), and papers of accounts, census and medicine, most of them
-// some fifty years later than the mission. The works in the lake country are another matter. Senusret II is the king
-// usually credited with beginning them; no text of his time describes them, the dike at the mouth of
-// the canal is a modern reconstruction and the land gained is unknown. So the canal, the basin and
-// the area asked for are the game's own, and the history card says so. Egyptian names throughout:
-// Ta-she, Mer-wer, Ra-henet, Shedet, Itjtawy. Copper is still the everyday metal.
+// well known from its excavation: a walled grid with ten great houses and many small ones, and papers
+// of accounts, households, law and medicine, most of them from some forty years after the mission on.
+// The works in the lake country are another matter. Senusret II is the king usually credited with
+// beginning them; no text of his time that we found describes them, the dike at the mouth of the
+// channel is a modern reconstruction and the land gained is unknown. So the canal, the basin and the
+// area asked for are the game's own, and the history card says so. Egyptian names throughout: Ta-she,
+// Mer-wer, Ra-henet, Shedet, Itjtawy. Copper is still the everyday metal.
 //
 // What the mission leaves out, and why (docs/design/notes/missions.md, section 10): the voyage to
 // Punt, which the design keeps for mission 8 and which the research records under other kings of this
@@ -19,6 +19,7 @@
 // fetch; the king's pyramid beside the town, which the game has no work for; and every work of the
 // later kings in the lake country.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m7';
 
@@ -76,7 +77,7 @@ export const M7_FAIYUM: MissionDef = {
   start: {
     people: 60,
     stock: {
-      grain: 450,
+      grain: 540,
       fish: 60,
       rations: 40,
       reeds: 100,
@@ -167,8 +168,8 @@ export const M7_FAIYUM: MissionDef = {
     { k: 'have', b: 'school', n: 1 },
     { k: 'foodDays', n: 150 },
   ],
-  // Seven great houses by one account of the real town, ten by another (document 6, section 6.1):
-  // seven homes of the best rank the mission has.
+  // Of the ten great houses of the real town seven stood in a row along its north wall (Petrie's plan;
+  // document 3, section 2.3): seven homes of the best rank the mission has.
   mastery: [
     { k: 'fields', n: 1300 },
     { k: 'homes', level: 4, n: 7 },
@@ -193,9 +194,9 @@ export const M7_FAIYUM: MissionDef = {
   ],
   expeditions: [
     {
-      // The mines of Sinai were worked under this dynasty by accounts the research could not check
-      // (document 3, section 2.6, "unverified"; document 8, A5, "not re-checked"), and the history
-      // card says so. That a party went from this town is the game's own.
+      // The mines of Sinai were worked under this dynasty, and this king's name has been found there
+      // (The Inscriptions of Sinai, parts I and II). That a party went from this town is the game's
+      // own, and the history card says so.
       id: 'm7.sinai',
       days: 100,
       workers: 25,
@@ -209,7 +210,7 @@ export const M7_FAIYUM: MissionDef = {
     {
       // Asked after the second harvest, so that it falls inside the mission and not after its end.
       id: 'm7.residence',
-      day: dayOf(2, 260),
+      day: dayOf(2, 305),
       good: 'grain',
       n: 300,
       days: 150,
@@ -260,13 +261,6 @@ export const M7_FAIYUM: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
-  historyCards: [
-    'b.school.h',
-    'b.scribes.h',
-    'note.land',
-    'note.homes',
-    'b.physician.h',
-    'note.sources.later',
-    'note.sources.society',
-  ],
+  drawAs: FORMS.m7,
+  historyCards: ['b.school.h', 'b.scribes.h', 'note.land', 'note.homes', 'b.physician.h'],
 };

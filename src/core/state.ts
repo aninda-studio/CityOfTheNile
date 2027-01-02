@@ -109,6 +109,33 @@ export function emptyState(
   };
 }
 
+/** Buildings are seen as neighbours up to this distance from middle to middle, in tiles. */
+const NEARBY = 9;
+
+/** How many looks a kind of building has, where they are not two. A test holds this against the photographs. */
+const LOOKS: Partial<Record<BuildingId, number>> = { house: 4, well: 3 };
+
+/**
+ * The `variant` of a new building, chosen so that it does not look like its neighbours of the same kind, or like
+ * the farthest of them if there are too many. What stands keeps its look when something is built beside it.
+ */
+export function lookApart(standing: readonly Building[], b: Building): number {
+  const looks = LOOKS[b.type] ?? 2;
+  const alike = new Array<number>(looks).fill(0);
+  for (const other of standing) {
+    if (other.type !== b.type || other.id === b.id) continue;
+    // One twin next door is worse than several farther down the lane. Squares only: roots differ between machines.
+    const apart = Math.max(1, (other.x - b.x) ** 2 + (other.y - b.y) ** 2);
+    if (apart < NEARBY * NEARBY) (alike[other.variant % looks] as number) += 1 / (apart * apart);
+  }
+  let best = b.variant;
+  for (let k = 1; k < looks; k++) {
+    const other = (b.variant + k) % 16;
+    if ((alike[other % looks] as number) < (alike[best % looks] as number)) best = other;
+  }
+  return best;
+}
+
 /** A building record with every common field set. It is not added to the state or the map. */
 export function makeBuilding(content: Content, id: number, type: BuildingId, x: number, y: number): Building {
   const def = content.buildings[type];
@@ -126,7 +153,7 @@ export function makeBuilding(content: Content, id: number, type: BuildingId, x: 
     eff: 0,
     buf: 0,
     paused: false,
-    variant: (id * 7 + x * 13 + y * 31) % 16,
+    variant: (id * 7) % 16,
     active: false,
   };
   if (type === 'house') {

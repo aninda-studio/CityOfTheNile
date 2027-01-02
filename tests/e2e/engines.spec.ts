@@ -111,14 +111,19 @@ test('the first mission starts, takes a home, is saved, and goes on after the pa
 });
 
 const TYPES: Record<string, string> = {
+  '.bin': 'application/octet-stream',
   '.css': 'text/css',
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.json': 'application/json',
+  '.md': 'text/markdown',
+  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.txt': 'text/plain',
   '.webmanifest': 'application/manifest+json',
   '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
 };
 
 /** The game on a website of the test's own, in a folder below the host's address as on GitHub Pages. */
@@ -161,7 +166,33 @@ const title = (page: Page): Locator => page.locator('[data-screen="title"]');
 async function visit(page: Page, address: string): Promise<void> {
   await page.goto(address);
   await expect(title(page)).toBeVisible();
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  await page.evaluate(async () => {
+    // "ready" is answered when the worker begins to take over. A page opened in that very moment is still
+    // asked of the website as well by Safari's engine, so wait until the worker is in charge.
+    const { active } = await navigator.serviceWorker.ready;
+    while (active?.state !== 'activated') await new Promise((done) => setTimeout(done, 10));
+  });
+}
+
+/**
+ * Has the worker keep every picture, body and voice. The page asks for them a few at a time and with pauses,
+ * once the game has been running for a while; here the lots follow one another at once.
+ */
+async function keepAll(page: Page): Promise<void> {
+  const left = await page.evaluate(async () => {
+    const { active } = await navigator.serviceWorker.ready;
+    if (!active) return Number.NaN;
+    for (;;) {
+      const { port1, port2 } = new MessageChannel();
+      const answer = new Promise<number>((done) => {
+        port1.onmessage = ({ data }: MessageEvent<number>) => done(data);
+      });
+      active.postMessage({ ask: 'keep', seen: [] }, [port2]);
+      const count = await answer;
+      if (count <= 0) return count;
+    }
+  });
+  expect(left, 'pictures that could not be kept').toBe(0);
 }
 
 test('after one visit the game starts and plays without the internet, below any address', async ({
@@ -201,17 +232,20 @@ test('a new version waits for the next start and then replaces the old one as a 
 
     const address = await website.open();
     await visit(page, address);
+    await keepAll(page);
+    // The first page was opened before there was a worker, and it may still be fetching its pictures by itself.
+    await page.goto('about:blank');
     website.folder = folder;
     website.asked = [];
 
     // The old version still starts, whole, while the new one is fetched beside it.
-    await page.reload();
+    await page.goto(address);
     await expect(title(page)).toBeVisible();
     await expect(page).toHaveTitle('Civilization of the Nile');
     await expect
       .poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting))
       .toBe(true);
-    // What has not changed is not fetched again. The worker's own file does not count: a browser looks at
+    // What has not changed, the pictures too, is not fetched again. The worker's own file does not count: a browser looks at
     // it when a page is opened and again when the page registers it, and Firefox may do both.
     const fetched = website.asked.filter((file) => file !== 'sw.js');
     expect(fetched.sort()).toEqual(['assets/index-next.js', 'index.html']);

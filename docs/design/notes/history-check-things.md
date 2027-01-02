@@ -2,6 +2,8 @@
 
 24 December 2026. Every statement of historical fact in the names, descriptions and history notes of buildings, goods, discoveries, great works and decision cards, in the general notes and in the list of sources, read against the research in `docs/research/egypt/` (cited as E1 to E8, with the section) and `docs/research/00-synthesis.md`.
 
+**Read a second time on 27 and 28 December 2026.** Where a row below disagrees with `history-check-second-reading.md`, that file holds: 113 sentences have changed since.
+
 ## Progress
 
 (One line per file as soon as it is checked and corrected. A successor begins where these lines end.)

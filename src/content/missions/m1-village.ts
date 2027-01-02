@@ -4,22 +4,23 @@
 // from an empty river bank to a village that has come through three floods, one of them poor.
 //
 // History (docs/research/egypt/02, section 3): the first farmers of the north lived mainly on fish,
-// with crops as food that could be stored. They had no mud brick, no metal, no boats that we know of
-// and no cemetery; so the mission offers no brickyard, no trade and no burial ground, homes stay
-// reed huts, and there is nothing to learn. The flood enters the basin through its old channels by
-// itself: nobody digs here yet.
+// with crops as food that could be stored. They had no mud brick, no metal and no burial ground apart
+// from the village; so the mission offers no brickyard, no trade and no cemetery, homes stay reed
+// huts, and there is nothing to learn. They had boats, by a small clay model from Merimde, but what
+// one looked like is not known, so none is shown. The flood enters the basin through its old channels
+// by itself: nobody digs here yet.
 //
 // Three things of the rules had not been invented yet, so the mission shows each under the name and
 // the drawing of what this age had in its place (designer's ruling 5 of 24 December 2026; `readAs`
-// and `drawAs` below): the granary as a store pit (itself known only from standard accounts), the mud
-// bricks that pay for it as dried mud (slabs of it, as in the huts of Merimde) and the fishing wharf
-// as a fishing place on the bank (no boats). The rules are untouched: the pit holds what a granary
-// holds and costs what a granary costs.
+// and `drawAs` below): the granary as a store pit (176 of them were dug out in the Faiyum), the mud
+// bricks that pay for it as dried mud (lumps of it, as in the round buildings of Merimde) and the
+// fishing wharf as a fishing place on the bank, without boats. The rules are untouched: the pit holds
+// what a granary holds and costs what a granary costs.
 //
 // The town centre, which every mission has, is shown in the same way as a meeting ground: an open
 // yard with a shade, a hearth and the common store. No such place has been found in these villages;
-// its note says so. And the two lines that advise a storehouse, which the mission does not offer,
-// read otherwise here.
+// its note says so. And the lines that advise a storehouse, which the mission does not offer, or speak of
+// scribes, who came with writing, read otherwise here.
 import type {
   BuildingId,
   CardDef,
@@ -28,6 +29,7 @@ import type {
   MissionDef,
   TutorialStepDef,
 } from '../../core/types';
+import { NO_WRITING } from '../text/early-crafts.en';
 
 const TEXT = 'mission.m1';
 
@@ -36,8 +38,9 @@ const TEXT = 'mission.m1';
  * text is in src/content/text/missions-a.en.ts. A name is three keys (the name, `.d` for what it does,
  * `.h` for its history note), because the interface asks for each by itself. The rest are the note
  * on homes (the general one speaks of brick houses), the note on pastures (the general one speaks of
- * the plough and of Giza) and the lines of advice, the alerts and the hints that name a granary, mud
- * bricks, a wharf, a storehouse, scribes, walls, a dike or a town.
+ * the plough and of Giza), the lines of advice, the alerts and the hints that name a granary, mud
+ * bricks, a wharf, a storehouse, scribes, walls, a dike or a town, and the places as the cards of
+ * living beings name them ("Works at the store pits").
  */
 const READ_OTHERWISE: readonly string[] = [
   'b.granary',
@@ -66,7 +69,7 @@ const READ_OTHERWISE: readonly string[] = [
   'line.adviceEnoughFood',
   'line.adviceNoStore',
   'line.adviceRepair',
-  'line.adviceScribes',
+  ...NO_WRITING,
   'line.tileRiver',
   'log.harvestLost',
   'card.rebuild.text',
@@ -78,6 +81,9 @@ const READ_OTHERWISE: readonly string[] = [
   'ui.tip.reserve',
   'ui.tip.maat.order',
   'ui.leave.finished',
+  'life.place.granary',
+  'life.place.fishery',
+  'life.place.townCentre',
 ];
 
 const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
@@ -92,7 +98,7 @@ const DRAW_AS: Readonly<Partial<Record<BuildingId | `good:${GoodId}`, string>>> 
   granary: 'storePit',
   fishery: 'fishingPlace',
   townCentre: 'meetingGround',
-  // The reed cutter's own drawing has a laden skiff; this age had no boats that we know of.
+  // The reed cutter's own drawing has a laden skiff; what a boat of this age looked like is not known.
   reedCutter: 'reedBank',
   'good:mudbrick': 'driedMud',
 };
@@ -231,7 +237,6 @@ export const M1_VILLAGE: MissionDef = {
     `${TEXT}.as.b.fishery.h`,
     `${TEXT}.as.good.mudbrick.h`,
     'b.huntersCamp.h',
-    'note.sources.early',
   ],
   readAs: READ_AS,
   drawAs: DRAW_AS,

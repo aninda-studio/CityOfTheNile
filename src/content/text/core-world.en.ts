@@ -43,8 +43,8 @@ export const TEXT: Record<string, string> = {
   // ---------------------------------------------------------------- stages of the great works
   'stage.mastaba.pit': 'Burial pit',
   'stage.mastaba.chamber': 'Burial chamber',
-  'stage.mastaba.superstructure': 'Brick tomb above ground',
-  'stage.mastaba.facade': 'Panelled outer face',
+  'stage.mastaba.superstructure': 'Tomb above ground',
+  'stage.mastaba.facade': 'Outer face',
   'stage.whiteWalls.footings': 'Footings',
   'stage.whiteWalls.walls': 'Brick walls',
   'stage.whiteWalls.gate': 'Gateway',

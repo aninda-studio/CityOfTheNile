@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Hears the game's sound by measuring it, since a script has no ears. It opens the sound test page
-// (dev-audio.html) in a headless browser, has the page render 20 seconds of each scene and every
-// effect into memory with the game's own sound code, and prints for each:
+// (dev-audio.html) in a headless browser, has the page render 20 seconds of each scene, every effect
+// and every call of every animal into memory with the game's own sound code, and prints for each:
 //
 //   peak       the largest sample; 1.0 is the most a device can play, and above it sound crackles
 //   loud       loudness in decibels below full scale (dB): the whole, and the loudest short stretch
@@ -10,6 +10,9 @@
 //   low/mid/high   the share of the energy under 250 Hz, from 250 Hz to 4 kHz, and above 4 kHz
 //   step       the largest jump between two neighbouring samples: a click would show here
 //   length     for an effect, how long it lasts
+//   enters     for a call, how long after its beginning the voice is there
+//   begins/ends    for a call, how far its first and last hundredth of a second lie under its loudest
+//                  tenth: a recording cut through the middle of a sound would show here
 //
 // It then checks the numbers against the limits below, and checks on the live engine that nothing
 // is started before the first touch and that putting the app away stops the audio clock.
@@ -57,6 +60,26 @@ const LIMITS = {
   lengthLong: 4,
   lengthFlood: 1.8,
   lengthShort: 1.3,
+  /**
+   * A call that arrives with 60 dB: its loudest tenth of a second lies between these, whoever calls. (All recordings
+   * are equally loud to the ear, which hears deep tones less well; so by the plain power measured here a cow is
+   * some 9 dB above a kite.)
+   */
+  callFloor: -30,
+  callCeiling: -18,
+  /** Its first and last hundredth of a second lie at least this far under its loudest tenth. */
+  callEdges: 12,
+  /** The voice is there this many seconds after the call began. */
+  callEnters: 0.25,
+  /**
+   * From as far as it can be heard a call is still as loud as the background of every season in that octave where it
+   * stands out most. The ear needs less: it picks a tone out of a noise that is some 9 dB louder in its octave.
+   */
+  callOverBackground: 0,
+  /** High voices make large steps by themselves; in the others one shows a click. */
+  callHigh: 0.5,
+  /** A lively stretch with many animals is louder than the same without them by no more than this. */
+  valleyLouder: 6,
 };
 
 const SEASON_SCENES = ['flood', 'growing', 'harvest'];
@@ -161,6 +184,7 @@ function combine(measures) {
     low: bands[0] / total,
     mid: bands[1] / total,
     high: bands[2] / total,
+    octaves: measures[0].octaves.map((_, i) => mean((m) => m.octaves[i]) / total),
     length: Math.max(...measures.map((m) => m.length)),
     sources: Math.max(...measures.map((m) => m.sources)),
     together: Math.max(...measures.map((m) => m.together)),
@@ -240,6 +264,92 @@ async function measureEffects(page) {
   for (const sound of sounds)
     results[sound] = combine([await page.evaluate((s) => window.__audioDev.renderEffect(s, 1), sound)]);
   return results;
+}
+
+/** Every call of every voice as it arrives with 60 dB, and the first of each from as far as it can be heard. */
+async function measureCalls(page) {
+  const voices = await page.evaluate(() => window.__audioDev.voices);
+  const near = {};
+  const far = {};
+  const take = async (voice, nth, from) => {
+    const m = await page.evaluate(([v, n, f]) => window.__audioDev.renderCall(v, n, f), [voice, nth, from]);
+    const under = (power) => dB(m.loudest) - dB(power);
+    return {
+      ...combine([m]),
+      piece: m.piece,
+      enters: m.enters,
+      begins: under(m.begins),
+      ends: under(m.ends),
+    };
+  };
+  for (const [voice, calls] of voices) {
+    for (let nth = 0; nth < calls; nth++) near[`${voice} ${nth + 1}`] = await take(voice, nth, 'near');
+    far[voice] = await take(voice, 0, 'far');
+  }
+  return { near, far };
+}
+
+/** The same scene and music, without any animal and with one every second and a half. */
+async function measureValley(page, seeds) {
+  const results = {};
+  for (const scene of ['growing', 'near-harvest']) {
+    const quiet = [];
+    const lively = [];
+    for (const seed of seeds) {
+      quiet.push(await page.evaluate(([s, n]) => window.__audioDev.renderScene(s, 'all', n), [scene, seed]));
+      lively.push(
+        await page.evaluate(([s, n]) => window.__audioDev.renderValley(s, 'all', n), [scene, seed]),
+      );
+    }
+    results[`${scene}, nobody calls`] = combine(quiet);
+    results[`${scene}, 12 calls`] = combine(lively);
+  }
+  return results;
+}
+
+function callRow(name, r) {
+  const share = (v) => `${Math.round(v * 100)}`.padStart(3);
+  return (
+    `${name.padEnd(20)} peak ${fixed(r.peak, 3, 5)}  loudest ${fixed(r.loudest)}  ` +
+    `low/mid/high ${share(r.low)} ${share(r.mid)} ${share(r.high)} %  step ${fixed(r.step, 3, 5)}  ` +
+    `piece ${fixed(r.piece, 2, 4)} s  enters ${fixed(r.enters, 2, 4)} s  begins ${fixed(r.begins, 0, 4)}  ends ${fixed(r.ends, 0, 4)}`
+  );
+}
+
+/** How far a call's loudest moment stands above a background, in that octave above 250 Hz in which it does so most. */
+function standsOut(call, background) {
+  const over = call.octaves.map((share, i) => dB(share) - dB(background.octaves[i]));
+  return call.loudest - background.loud + Math.max(...over.slice(1));
+}
+
+function checkCalls({ near, far }, backgrounds, problems) {
+  for (const [name, r] of Object.entries(near)) {
+    if (r.peak >= LIMITS.peakOrdinary) problems.push(`${name}: the peak is ${r.peak.toFixed(3)}.`);
+    if (r.loudest < LIMITS.callFloor || r.loudest > LIMITS.callCeiling)
+      problems.push(`${name}: its loudest tenth of a second is at ${r.loudest.toFixed(1)} dB.`);
+    if (r.begins < LIMITS.callEdges) problems.push(`${name}: it begins in the middle of a sound.`);
+    if (r.ends < LIMITS.callEdges) problems.push(`${name}: it is cut off at its end.`);
+    if (r.enters > LIMITS.callEnters) problems.push(`${name}: silence for ${r.enters.toFixed(2)} s first.`);
+    if (r.mid + r.high < LIMITS.over250Effect)
+      problems.push(`${name}: ${Math.round(r.low * 100)} % of the energy is under 250 Hz, lost on a phone.`);
+    if (r.step > LIMITS.step && r.high < LIMITS.callHigh)
+      problems.push(`${name}: a jump of ${r.step.toFixed(3)} between samples (a click?).`);
+  }
+  for (const [voice, r] of Object.entries(far)) {
+    const over = Math.min(...backgrounds.map((background) => standsOut(r, background)));
+    if (over < LIMITS.callOverBackground)
+      problems.push(`${voice}: from afar it is lost in the background (${over.toFixed(1)} dB).`);
+  }
+}
+
+function checkValley(valley, problems) {
+  for (const [name, r] of Object.entries(valley))
+    if (r.peak >= LIMITS.peakOrdinary) problems.push(`${name}: the peak is ${r.peak.toFixed(3)}.`);
+  for (const scene of ['growing', 'near-harvest']) {
+    const more = valley[`${scene}, 12 calls`].loud - valley[`${scene}, nobody calls`].loud;
+    if (more > LIMITS.valleyLouder)
+      problems.push(`${scene}: the animals make it ${more.toFixed(1)} dB louder.`);
+  }
 }
 
 function checkScenes({ scenes, results }, problems) {
@@ -323,9 +433,23 @@ async function run(page, seeds, problems) {
   const musicLoud = Math.max(...SEASON_SCENES.map((scene) => scenes.results[`${scene} (music)`].loud));
   checkEffects(effects, musicLoud, problems);
 
+  const calls = await measureCalls(page);
+  console.log('\nCalls of the animals: each alone, full volume, as it arrives with 60 dB');
+  for (const [name, r] of Object.entries(calls.near)) console.log(callRow(name, r));
+  const backgrounds = SEASON_SCENES.map((scene) => scenes.results[`${scene} (background)`]);
+  console.log('\nThe first of each from as far as it can be heard; over = above the background, by season');
+  for (const [name, r] of Object.entries(calls.far))
+    console.log(`${callRow(name, r)}  over ${backgrounds.map((b) => fixed(standsOut(r, b), 0, 4)).join('')}`);
+  checkCalls(calls, backgrounds, problems);
+
+  const valley = await measureValley(page, seeds);
+  console.log('\nA lively stretch: 20 seconds with music and background, without the animals and with them');
+  for (const [name, r] of Object.entries(valley)) console.log(row(name, r, false));
+  checkValley(valley, problems);
+
   const crowd = combine([await page.evaluate(() => window.__audioDev.renderCrowd(1))]);
   console.log(
-    '\nThe worst moment: the busiest scene from close by, with every loud effect on the same instant',
+    '\nThe worst moment: the busiest scene from close by, every loud effect and six animals on the same instant',
   );
   console.log(row('everything at once', crowd, false));
   if (crowd.peak >= LIMITS.peak) problems.push(`Everything at once: the peak is ${crowd.peak.toFixed(3)}.`);
@@ -338,7 +462,11 @@ async function run(page, seeds, problems) {
   console.log(
     `\nMusic at its loudest season: ${musicLoud.toFixed(1)} dB. Effects: ${quietestEffect.toFixed(1)} to ${loudestEffect.toFixed(1)} dB.`,
   );
-  return { limits: LIMITS, scenes: scenes.results, effects, crowd, change };
+  const heard = Object.values(calls.near).map((r) => r.loudest);
+  console.log(
+    `Calls that arrive with 60 dB: ${Math.min(...heard).toFixed(1)} to ${Math.max(...heard).toFixed(1)} dB.`,
+  );
+  return { limits: LIMITS, scenes: scenes.results, effects, calls, valley, crowd, change };
 }
 
 async function main() {

@@ -3,6 +3,7 @@
 
     python bake.py look  MODEL [MODEL ...]   quick pictures of every state on one sheet, to look at
     python bake.py bake  MODEL [MODEL ...]   finished pictures and their list, for the game
+    python bake.py check MODEL [MODEL ...]   builds every look in every state without pictures: does all of it stand?
     python bake.py list                      the models there are, and their looks
 
 `all` stands for every model; `homes:*` for every model of models/homes.py. A name may carry a look, that
@@ -23,16 +24,19 @@ import os
 import sys
 import tempfile
 import time
+import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 
 import bpy  # noqa: E402
+import numpy as np  # noqa: E402
 from PIL import Image, ImageChops, ImageDraw, ImageFilter  # noqa: E402
 
 from listing import LISTING, PICTURES, note  # noqa: E402
 from nile import stage, states, weather  # noqa: E402
+from nile.underfoot import lit  # noqa: E402
 
 OUT = os.environ.get('NILE_OUT', os.path.join(HERE, 'out'))
 FLOOD = 0.075            # height of flood water standing round a building, in tiles
@@ -46,12 +50,10 @@ def small(m):
 
 def load():
     for path in sorted(glob.glob(os.path.join(HERE, 'models', '*.py'))):
-        name = os.path.basename(path)[:-3]
-        before = set(stage.MODELS)
-        spec = importlib.util.spec_from_file_location('models.' + name, path)
+        spec = importlib.util.spec_from_file_location('models.' + os.path.basename(path)[:-3], path)
         spec.loader.exec_module(importlib.util.module_from_spec(spec))
-        for m in set(stage.MODELS) - before:
-            HOME_OF[m] = name
+    for m, how in stage.MODELS.items():             # one file may use the parts of another, whichever is read first
+        HOME_OF[m] = how['fn'].__module__.split('.')[-1]
 
 
 def looks(m):
@@ -66,7 +68,8 @@ def looks(m):
     return out
 
 
-def build(m, look, state):
+def build(m, look, state, whole=True):
+    """Sets up one look in one state. `whole`: joined into one object for the camera, or each part still by itself."""
     stage.fresh()
     n = stage.now
     n.model, n.state, n.variant, n.level, n.facing, n.at = m, state, look['variant'], look['level'], look['facing'], look['at']
@@ -78,7 +81,8 @@ def build(m, look, state):
         states.hurt(m['w'], m['h'])
     if not state.startswith('site'):
         weather.skirts()
-    stage.join_all()
+    if whole:
+        stage.join_all()
     for o in stage.everything():
         weather.bend(o, m['uneven'])
 
@@ -99,10 +103,12 @@ def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood', 'front'
     tmp = tempfile.mkdtemp(prefix='nile')
     things = stage.everything()
     if 'body' in only:
-        ground.visible_camera = False
+        ground.visible_camera = ground.is_holdout = bool(stage.now.pits)     # the ground hides what lies under it, and is not seen
         stage.shoot(os.path.join(tmp, 'body.png'), samples)
+        ground.is_holdout = False
         out['body'] = Image.open(os.path.join(tmp, 'body.png')).convert('RGBA')
     if 'shadow' in only:
+        stage.shine(*stage.LIGHT_ON_GROUND)
         ground.visible_camera, ground.is_shadow_catcher = True, True
         for o in things:
             o.visible_camera = False
@@ -140,6 +146,7 @@ def shoot(m, look, state, samples, ppt, only=('body', 'shadow', 'flood', 'front'
         out['front'] = ImageChops.multiply(z.getchannel('R'), z.getchannel('A').point(lambda v: 255 if v > 127 else 0))
     out['smoke'] = list(stage.now.smokes)
     out['folk'], out['doors'] = list(stage.now.folk), list(stage.now.doors)
+    out['posts'], out['piles'] = list(stage.now.posts), list(stage.now.piles)
     out['frame'] = (x0, y0, x1, y1)
     return out
 
@@ -278,6 +285,14 @@ def _mask(alpha, colour):
     return im
 
 
+def _shade(shot, m, state):
+    """How dark the ground is; and under a mat or a paved floor how dark it is on top of that, for those who stand there."""
+    if state == 'hurt':         # nobody works in a damaged building, and it has no sheet of heights
+        return shot['shadow']
+    body = shot['body'].getchannel('A').resize(shot['shadow'].size, Image.BOX)
+    return Image.fromarray(lit(*(np.asarray(i) for i in (shot['shadow'], shot['front'], body)), small(m), m['h'], shot['frame'][1]))
+
+
 def _pack(cells, mode='RGBA'):
     """Puts small pictures on one sheet: [(name, picture, place), ...] -> sheet, {name: [sx, sy, x, y, w, h]}."""
     cells = [c for c in cells if c[1] is not None]
@@ -304,82 +319,123 @@ SHADE, MUD = (38, 24, 20), (92, 70, 52)
 def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
     """The finished pictures of every look, and their entry in the list the game reads.
 
-    For each look: <look>.webp (idle), <look>-work.webp (what changes when it is busy: people, fire, open
-    doors, laid over the idle picture), <look>-hurt.webp, <look>-site0..3.webp; and small sheets with the
-    shadows on the ground and the strips that stand under flood water: <look>-low.webp for the idle and
-    the busy look, <look>-low2.webp for the others; and <look>-front.webp, which tells what stands before what.
-    People and beasts are not painted: the list says where they stand."""
+    For each look: <look>.webp (idle), <look>-work.webp (what changes when it is busy: fire, open doors, laid
+    over the idle picture), <look>-hurt.webp, <look>-site0..3.webp; small sheets with the shadows on the ground:
+    <look>-low.webp for the idle look, which the busy one throws too, <look>-low2.webp for the others; and
+    <look>-front.webp, which tells what stands before what, and so how high everything is and what goes under
+    in the flood. A damaged look has no such sheet, and a damaged great work is shown by mud at its foot: for
+    these two the strip that stands under flood water lies beside the shadows.
+    People and beasts are not painted: the list says where they stand. A look that fails does not hold up
+    the others; the names of those that failed are given back."""
     pictures, listing = (os.path.join(OUT, 'b'), os.path.join(OUT, 'pictures.json')) if 'NILE_OUT' in os.environ else (PICTURES, LISTING)
     os.makedirs(pictures, exist_ok=True)
 
-    def save(im, name, quality=84):
+    def save(im, name, quality=76):         # beside 84 no eye finds the difference at twice the size, and it weighs a third less
         path = os.path.join(pictures, name + '.webp')
-        im.save(path, 'WEBP', quality=quality, method=6, alpha_quality=88)
+        im.save(path, 'WEBP', quality=quality, method=6, alpha_quality=60)
         with open(path, 'rb') as f:
             digest = hashlib.sha256(f.read()).hexdigest()[:6]
         return digest, os.path.getsize(path)
 
+    def make(m, name, look):
+        """One look: its pictures saved, its entry for the list given back."""
+        t = time.time()
+        tag = name.partition('/')[2]
+        file = m['name'] + ('-' + tag if tag else '')
+        states_of = states_for(m, look)
+        rec, near, far, fronts, idle, weight, marks = dict(b={}, smoke=[]), [], [], [], None, 0, ''
+        for state in states_of:
+            shot = shoot(m, look, state, samples, m['ppt'], painted=False)
+            x0, y0 = shot['frame'][0], shot['frame'][1]
+            body = finish(shot['body'])
+            if state == 'idle':
+                idle = body
+            if state == 'work':
+                body = _changed(body, idle)
+                rec['smoke'] = [list(p) for p in shot['smoke']]
+                if shot['folk']:
+                    rec['folk'] = [list(p) for p in shot['folk']]
+                for noted in ('doors', 'posts', 'piles'):
+                    if shot[noted]:
+                        rec[noted] = [list(p) for p in shot[noted]]
+            elif state.startswith('site') and shot['folk']:
+                rec.setdefault('folkSite', {})[state] = [list(p) for p in shot['folk']]
+            if state == 'idle' or state.startswith('site'):
+                box = shot['front'].getbbox()
+                if box:
+                    fronts.append((state, shot['front'].crop(box), [box[0] + round(x0 * small(m)), box[1] + round(y0 * small(m)), box[2] - box[0], box[3] - box[1]]))
+            cut, place = _trim(body, x0, y0, m['ppt'])
+            if cut is not None:
+                # A building site stands for some weeks of the calendar only, and is packed more tightly.
+                digest, size = save(cut, file + ('' if state == 'idle' else '-' + state), 70 if state.startswith('site') else 76)
+                marks, weight = marks + digest, weight + size
+                rec['b'][state] = place
+            if state == 'work':
+                continue
+            sheet = near if state == 'idle' else far
+            sheet.append(('shade-' + state,) + _trim(_mask(_shade(shot, m, state), SHADE), x0, y0, small(m)))
+            if state == 'hurt' or (state == 'idle' and m['steps']):
+                wet = shot['flood'].resize(shot['shadow'].size, Image.BILINEAR)
+                sheet.append(('flood-' + state,) + _trim(_mask(wet, MUD), x0, y0, small(m)))
+        for key, cells in (('low', near), ('low2', far)):
+            sheet, at = _pack(cells)
+            if sheet is not None:
+                digest, size = save(sheet, file + '-' + key, 64)
+                marks, weight = marks + digest, weight + size
+                rec[key] = at
+        sheet, at = _pack(fronts, 'L')
+        if sheet is not None:
+            path = os.path.join(pictures, file + '-front.webp')
+            sheet.convert('RGB').save(path, 'WEBP', lossless=True, quality=100, method=6)
+            with open(path, 'rb') as f:
+                marks += hashlib.sha256(f.read()).hexdigest()[:6]
+            weight += os.path.getsize(path)
+            rec['front'] = at
+        rec['v'] = hashlib.sha256(marks.encode()).hexdigest()[:8]
+        print(f"{name}  {len(states_of)} states  {weight / 1024:.0f} KB  {time.time() - t:.0f} s", flush=True)
+        return rec
+
+    failed = []
     for m, wanted in pick(names, share):
         entry = dict(w=m['w'], h=m['h'], ppt=m['ppt'], small=small(m), variants=m['variants'], levels=list(m['levels']), facings=list(m['facings']), steps=list(m['steps']), looks={})
         for name, look in looks(m):
             if wanted is not None and name not in wanted:
                 continue
-            t = time.time()
-            tag = name.partition('/')[2]
-            file = m['name'] + ('-' + tag if tag else '')
-            states_of = ['idle', 'work']
-            if m['hurt']:
-                states_of.append('hurt')
-            if m['site'] and look['level'] in (0, 1) and look['step'] == 0:
-                states_of += STATES[3:]
-            rec, near, far, fronts, idle, weight, marks = dict(b={}, smoke=[]), [], [], [], None, 0, ''
-            for state in states_of:
-                shot = shoot(m, look, state, samples, m['ppt'], painted=False)
-                x0, y0 = shot['frame'][0], shot['frame'][1]
-                body = finish(shot['body'])
-                if state == 'idle':
-                    idle = body
-                if state == 'work':
-                    body = _changed(body, idle)
-                    rec['smoke'] = [list(p) for p in shot['smoke']]
-                    if shot['folk']:
-                        rec['folk'] = [list(p) for p in shot['folk']]
-                    if shot['doors']:
-                        rec['doors'] = [list(p) for p in shot['doors']]
-                elif state.startswith('site') and shot['folk']:
-                    rec.setdefault('folkSite', {})[state] = [list(p) for p in shot['folk']]
-                if state == 'idle' or state.startswith('site'):
-                    box = shot['front'].getbbox()
-                    if box:
-                        fronts.append((state, shot['front'].crop(box), [box[0] + round(x0 * small(m)), box[1] + round(y0 * small(m)), box[2] - box[0], box[3] - box[1]]))
-                cut, place = _trim(body, x0, y0, m['ppt'])
-                if cut is not None:
-                    digest, size = save(cut, file + ('' if state == 'idle' else '-' + state))
-                    marks, weight = marks + digest, weight + size
-                    rec['b'][state] = place
-                sheet = near if state in ('idle', 'work') else far
-                sheet.append(('shade-' + state,) + _trim(_mask(shot['shadow'], SHADE), x0, y0, small(m)))
-                if state != 'work':
-                    wet = shot['flood'].resize(shot['shadow'].size, Image.BILINEAR)
-                    sheet.append(('flood-' + state,) + _trim(_mask(wet, MUD), x0, y0, small(m)))
-            for key, cells in (('low', near), ('low2', far)):
-                sheet, at = _pack(cells)
-                if sheet is not None:
-                    digest, size = save(sheet, file + '-' + key, 70)
-                    marks, weight = marks + digest, weight + size
-                    rec[key] = at
-            sheet, at = _pack(fronts, 'L')
-            if sheet is not None:
-                path = os.path.join(pictures, file + '-front.webp')
-                sheet.convert('RGB').save(path, 'WEBP', lossless=True, quality=100, method=6)
-                with open(path, 'rb') as f:
-                    marks += hashlib.sha256(f.read()).hexdigest()[:6]
-                weight += os.path.getsize(path)
-                rec['front'] = at
-            rec['v'] = hashlib.sha256(marks.encode()).hexdigest()[:8]
-            entry['looks'][tag] = rec
-            print(f"{name}  {len(states_of)} states  {weight / 1024:.0f} KB  {time.time() - t:.0f} s", flush=True)
-        note(listing, m['name'], entry, wanted is not None, {n.partition('/')[2] for n, _ in looks(m)})
+            try:
+                entry['looks'][name.partition('/')[2]] = make(m, name, look)
+            except Exception:       # one look that fails must not cost the others, but it is never passed over in silence
+                traceback.print_exc(file=sys.stdout)
+                failed.append(name)
+        if entry['looks']:
+            note(listing, m['name'], entry, wanted is not None, {n.partition('/')[2] for n, _ in looks(m)})
+    return failed
+
+
+def states_for(m, look):
+    """The states one look is photographed in."""
+    out = ['idle', 'work']
+    if m['hurt']:
+        out.append('hurt')
+    if m['site'] and look['level'] in (0, 1) and look['step'] == 0:
+        out += STATES[3:]
+    return out
+
+
+def check(names, share=None):
+    """Builds every look in every state and takes no pictures: the names of those that cannot be built."""
+    failed, count, t = [], 0, time.time()
+    for m, wanted in pick(names, share):
+        for name, look in looks(m):
+            for state in states_for(m, look) if wanted is None or name in wanted else ():
+                stage.now.painted = False
+                count += 1
+                try:
+                    build(m, look, state)
+                except Exception:
+                    traceback.print_exc(file=sys.stdout)
+                    failed.append(name + ' ' + state)
+    print(count, 'states built,', len(failed), 'failed,', round(time.time() - t), 's')
+    return failed
 
 
 def pick(names, share=None):
@@ -420,9 +476,11 @@ if __name__ == '__main__':
             print(f"{HOME_OF[name]:12} {name:16} {m['w']}x{m['h']}  {' '.join(n.partition('/')[2] or '-' for n, _ in looks(m))}")
     elif sys.argv[1] == 'look':
         look_at(sys.argv[2:])
-    elif sys.argv[1] == 'bake':
+    elif sys.argv[1] in ('bake', 'check'):
         args = sys.argv[2:]
         part = args.pop(args.index('--share') + 1) if '--share' in args else None
-        bake([a for a in args if a != '--share'], part)
+        lost = {'bake': bake, 'check': check}[sys.argv[1]]([a for a in args if a != '--share'], part)
+        if lost:
+            sys.exit('FAILED: ' + ', '.join(lost))
     else:
         sys.exit(__doc__)

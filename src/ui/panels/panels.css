@@ -970,3 +970,50 @@
   padding: 0 0 8px;
   text-align: left;
 }
+
+/* ---------------------------------------------------------------- beasts and birds */
+
+/* A list ruled in advance: a line for every kind, empty until one of them has been looked at. The lines
+   themselves part one place from the next. */
+.p-beasts-part {
+  margin-top: 22px;
+}
+
+.p-beasts {
+  list-style: none;
+}
+
+.p-beasts-line {
+  border-bottom: 1px solid var(--rule);
+}
+
+.p-beasts-blank {
+  height: 27px;
+}
+
+.p-beasts-name {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.p-beasts-name > span {
+  flex: 1;
+}
+
+.p-beasts-name > .glyph {
+  color: var(--ink-soft);
+}
+
+.p-beasts .known {
+  margin: 0;
+  padding: 0 0 10px;
+  border-top: 0;
+}

@@ -7,6 +7,9 @@ import { CUBIT, SUN_RISE, SUN_X, SUN_Y } from './form';
 /** A thing one tile high rises this many tiles on the screen (docs/design/notes/pictures.md, decision 2). */
 export const LIFT = 0.78;
 
+/** How tall a crop stands on the fields, in tiles: grain to a man's shoulder, flax to the waist, stubble to the thigh. */
+export const CROP_TALL = { grain: 0.27, flax: 0.19, stubble: 0.14 } as const;
+
 const f = (v: number): string => v.toFixed(4);
 
 /** Cosine and sine of the sun's height. */
@@ -32,9 +35,11 @@ vec3 toSeen(vec3 light) { return sqrt(max(light, 0.)); }
 float writeHeight(float z) { return .5 + .5 * sign(z) * sqrt(min(abs(z) / .4, 1.)); }
 float readHeight(float v) { float s = v * 2. - 1.; return .4 * s * abs(s); }
 
-// How far a point lies out in the river, given the smooth distance: the bank is scalloped, never a clean curve.
-float shoreAt(float smooth_, vec4 middling, vec4 small) {
-  return smooth_ + (middling.r - .5) * .42 + (small.a - .5) * .16;
+// How far a point lies out in the river, given the form of the land there: the bank is scalloped, never a clean curve.
+// On a flat shelf of sand the same scallops would tear the water's edge to pieces.
+float shoreAt(vec4 form, vec4 middling, vec4 small) {
+  float scallop = (middling.r - .5) * .42 + (small.a - .5) * .16;
+  return form.a + scallop * (1. - .86 * clamp(-form.r, 0., 1.) * smoothstep(-.12, .10, form.a));
 }
 `;
 

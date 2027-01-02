@@ -34,7 +34,12 @@ interface Hooks {
       check(cmd: unknown): { ok: boolean };
     };
   };
-  map(): { screenOf(tx: number, ty: number): Point; showTile(tx: number, ty: number): void };
+  map(): {
+    screenOf(tx: number, ty: number): Point;
+    showTile(tx: number, ty: number): void;
+    aim(): void;
+    renderer(): { beingAt(x: number, y: number): number };
+  };
 }
 
 declare global {
@@ -67,6 +72,43 @@ const startMission = (page: Page): Promise<void> => startDev(page);
 const screenOf = (page: Page, tile: Tile): Promise<Point> =>
   page.evaluate(([x, y]) => window.__nileApp.map().screenOf(x, y), [tile.x, tile.y]);
 
+/** Waits until the map has come to rest: a tap or a card lets it glide, and on a slow machine that takes its time. */
+const mapAtRest = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const map = window.__nileApp.map();
+    const where = () =>
+      new Promise<string>((done) =>
+        requestAnimationFrame(() => {
+          const { x, y } = map.screenOf(0, 0);
+          done(`${x} ${y}`);
+        }),
+      );
+    let was = await where();
+    for (let same = 0; same < 2; ) {
+      const now = await where();
+      same = now === was ? same + 1 : 0;
+      was = now;
+    }
+  });
+
+/**
+ * Taps a tile of the map. People and beasts go about there, and a finger on one of them asks who that is
+ * (living.spec.ts), so this waits for a moment in which nobody is in the way.
+ */
+async function tapTile(page: Page, tile: Tile): Promise<void> {
+  await page.waitForFunction(
+    ([x, y]) => {
+      const map = window.__nileApp.map();
+      const at = map.screenOf(x, y);
+      return map.renderer().beingAt(at.x, at.y) === 0;
+    },
+    [tile.x, tile.y] as const,
+    { polling: 'raf' },
+  );
+  const at = await screenOf(page, tile);
+  await page.touchscreen.tap(at.x, at.y);
+}
+
 /** How `findTiles` looks: how many tiles, how many in a row must be touchable, and whether to look off the screen. */
 interface Search {
   count?: number;
@@ -74,6 +116,8 @@ interface Search {
   wide?: number;
   /** Look at the whole valley, not only at what can be touched as the map stands. */
   anywhere?: boolean;
+  /** Nobody may stand or lie there now. */
+  empty?: boolean;
 }
 
 /**
@@ -83,7 +127,7 @@ interface Search {
  */
 function findTiles(page: Page, body: string, search: Search = {}): Promise<Tile[]> {
   return page.evaluate(
-    ([test, n, wide, anywhere]) => {
+    ([test, n, wide, anywhere, empty]) => {
       const { session } = window.__nileApp.services;
       const map = window.__nileApp.map();
       const s = session.state();
@@ -98,6 +142,7 @@ function findTiles(page: Page, body: string, search: Search = {}): Promise<Tile[
       // button. A tile counts as touchable only if the map is all there is for 24 pixels round it.
       const onMap = (x: number, y: number) => {
         const at = map.screenOf(x, y);
+        if (empty && map.renderer().beingAt(at.x, at.y) !== 0) return false;
         return [-24, 0, 24].every((dx) =>
           [-24, 0, 24].every((dy) => document.elementFromPoint(at.x + dx, at.y + dy) === canvas),
         );
@@ -122,7 +167,7 @@ function findTiles(page: Page, body: string, search: Search = {}): Promise<Tile[
       }
       return found;
     },
-    [body, search.count ?? 1, search.wide ?? 1, search.anywhere ?? false] as const,
+    [body, search.count ?? 1, search.wide ?? 1, search.anywhere ?? false, search.empty ?? false] as const,
   );
 }
 
@@ -131,14 +176,14 @@ function findTiles(page: Page, body: string, search: Search = {}): Promise<Tile[
  * five tiles high, so what a test needs is often not in view: the map is then moved to the nearest
  * such place, as a player would drag it there, and the tile is looked for again.
  */
-async function reachTile(page: Page, body: string, what: string, wide = 1): Promise<Tile> {
-  const [inView] = await findTiles(page, body, { wide });
+async function reachTile(page: Page, body: string, what: string, wide = 1, empty = false): Promise<Tile> {
+  const [inView] = await findTiles(page, body, { wide, empty });
   if (inView) return inView;
   for (const far of await findTiles(page, body, { count: 8, anywhere: true })) {
     await page.evaluate(([x, y]) => window.__nileApp.map().showTile(x, y), [far.x, far.y]);
-    // The map glides to the place; wait until it has come to rest.
-    await page.waitForTimeout(400);
-    const [now] = await findTiles(page, body, { wide });
+    // The map glides to the place.
+    await mapAtRest(page);
+    const [now] = await findTiles(page, body, { wide, empty });
     if (now) return now;
   }
   throw new Error(`The valley has no ${what} that a finger can reach.`);
@@ -245,7 +290,7 @@ test('a home is placed by touch and people move in within a month', async ({ pag
   await expect(confirm).toBeEnabled();
 
   // Dragging the map one tile to the west puts the home one tile further east.
-  await page.waitForTimeout(400);
+  await mapAtRest(page);
   const here = await screenOf(page, spot);
   const next = await screenOf(page, { x: spot.x + 1, y: spot.y });
   const tile = next.x - here.x;
@@ -291,6 +336,31 @@ test('undo takes back the home just placed', async ({ page }) => {
   await expect.poll(() => homes(page)).toBe(before + 1);
   await bar.locator('[data-act="undo"]').tap();
   await expect.poll(() => homes(page)).toBe(before);
+});
+
+test('a home stands where the finger was, though the bar changes while the map is on its way there', async ({
+  page,
+}) => {
+  await startMission(page);
+  await page.locator('[data-speed="0"]').tap();
+  const before = await homes(page);
+  await page.locator('[data-point="cat.housing"]').tap();
+  await page.locator('[data-building="house"]').tap();
+  const [spot] = await findTiles(page, HOME_FITS_TWICE);
+  // What a slow phone does: the new bar is measured when the map has already set off for the tapped spot.
+  await page.evaluate(() =>
+    window.addEventListener('pointerup', () => window.__nileApp.map().aim(), { once: true }),
+  );
+  const at = await screenOf(page, spot);
+  await page.touchscreen.tap(at.x, at.y);
+  await page.locator('[data-bar="placing"] [data-act="confirm"]').tap();
+  await expect.poll(() => homes(page)).toBe(before + 1);
+  const newest = await page.evaluate(() => {
+    const all = window.__nileApp.services.session.state().buildings.filter((b) => b.type === 'house');
+    const { x, y } = all.reduce((a, b) => (b.id > a.id ? b : a));
+    return { x, y };
+  });
+  expect(newest).toEqual(spot);
 });
 
 test('a refused spot says why and cannot be confirmed', async ({ page }) => {
@@ -388,13 +458,12 @@ test('a building card opens on a tap and closes three ways', async ({ page }) =>
   // The map moves when a card opens, so the home to tap is looked for afresh each time: the nearest
   // one to the town that no control lies over.
   const tapHome = async () => {
-    const [home] = await findTiles(page, IS_HOME);
+    const [home] = await findTiles(page, IS_HOME, { empty: true });
     expect(home, 'a home that can be touched').toBeTruthy();
-    const at = await screenOf(page, home);
-    await page.touchscreen.tap(at.x, at.y);
+    await tapTile(page, home);
     await expect(card).toBeVisible();
     // The map glides to bring the home clear of the card.
-    await page.waitForTimeout(400);
+    await mapAtRest(page);
   };
 
   await tapHome();
@@ -408,9 +477,8 @@ test('a building card opens on a tap and closes three ways', async ({ page }) =>
 
   // A tap on the map beside it closes the card.
   await tapHome();
-  const [open] = await findTiles(page, IS_OPEN);
-  const beside = await screenOf(page, open);
-  await page.touchscreen.tap(beside.x, beside.y);
+  const [open] = await findTiles(page, IS_OPEN, { empty: true });
+  await tapTile(page, open);
   await expect(card).toHaveCount(0);
   await expect(page.locator('.sheet')).toHaveCount(0);
 
@@ -429,9 +497,8 @@ test('a building card opens on a tap and closes three ways', async ({ page }) =>
 
 test('a building card keeps its note on the history folded until asked', async ({ page }) => {
   await startMission(page);
-  const [home] = await findTiles(page, IS_HOME);
-  const at = await screenOf(page, home);
-  await page.touchscreen.tap(at.x, at.y);
+  const [home] = await findTiles(page, IS_HOME, { empty: true });
+  await tapTile(page, home);
   const card = page.locator('[data-sheet="building"]');
   await expect(card).toBeVisible();
   const button = card.locator('[data-act="history-note"]');
@@ -488,9 +555,8 @@ test("a home at the water's edge is told that no dike can stand on the river sid
 
 test('open ground has a card of its own', async ({ page }) => {
   await startMission(page);
-  const row = await reachTile(page, FIELD_ROW, 'open ground where grain can be sown');
-  const at = await screenOf(page, row);
-  await page.touchscreen.tap(at.x, at.y);
+  const row = await reachTile(page, FIELD_ROW, 'open ground where grain can be sown', 1, true);
+  await tapTile(page, row);
   const card = page.locator('[data-sheet="ground"]');
   await expect(card).toBeVisible();
   await expect(card).not.toContainText(/fertil/i);
@@ -662,9 +728,8 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
     await page.locator('[data-lens="reach"]').tap();
   },
   'building card': async (page) => {
-    const [home] = await findTiles(page, IS_HOME);
-    const at = await screenOf(page, home);
-    await page.touchscreen.tap(at.x, at.y);
+    const [home] = await findTiles(page, IS_HOME, { empty: true });
+    await tapTile(page, home);
     await expect(page.locator('[data-sheet="building"]')).toBeVisible();
   },
   'more sheet': async (page) => {

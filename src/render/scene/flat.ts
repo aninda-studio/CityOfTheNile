@@ -280,7 +280,8 @@ export class FlatPainting implements Visitor {
 /** Most tiles anything in the list rises above its footprint. */
 export function tallestOf(items: readonly Standing[]): number {
   let tallest = treeHeight();
-  for (const { building: b } of items) {
+  for (const { building: b, grown } of items) {
+    if (grown) tallest = Math.max(tallest, grown.rise * grown.size);
     if (!b) continue;
     // Homes change rank without the map changing, so allow for the tallest rank now.
     const rise = buildingHeight(b.type, b.level === undefined ? 0 : 5);

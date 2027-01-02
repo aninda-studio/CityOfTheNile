@@ -132,10 +132,17 @@ describe('the scene dials', () => {
     expect([...near].sort((a, b) => a - b)).toEqual(near);
   });
 
-  it('quieten the river and the birds on the menus', () => {
+  it('quieten the river on the menus, and have no say over the animals: these are heard where they stand', () => {
     const play = backgroundMix(scene({}));
     const menu = backgroundMix(scene({ playing: false }));
     expect(menu.river).toBeLessThan(play.river);
-    expect(menu.birdsPerMinute).toBeLessThan(play.birdsPerMinute);
+    expect(Object.keys(play).sort()).toEqual([
+      'reeds',
+      'river',
+      'riverTone',
+      'wind',
+      'work',
+      'workPerMinute',
+    ]);
   });
 });

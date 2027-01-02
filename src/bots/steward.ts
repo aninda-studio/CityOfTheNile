@@ -33,6 +33,7 @@ import {
   type SimContext,
   Terrain,
 } from '../core';
+import { NEW_HARVEST_DAY, SOW_LAST_DAY } from '../core/farming';
 import { fieldHandsAsked } from '../core/labour';
 import {
   answerCard,
@@ -197,8 +198,8 @@ const GARDEN_SAFE = 16;
  * many, so the reaping runs for about 50 days in all.
  */
 const HARVEST_DAYS = 50;
-/** About when the grain comes in, as a day of the year. */
-const HARVEST_DAY = 225;
+/** About when half of the grain has come in, as a day of the year. */
+const HARVEST_DAY = 276;
 /** Grain a careful steward counts on from one field in an ordinary year, and in a lean one. */
 const GRAIN_PER_FIELD = 3;
 const LEAN_YEAR = 0.7;
@@ -213,10 +214,13 @@ const RATIONS_TO_BEGIN = 30;
 const RATIONS_TO_RESUME = 40;
 /** People from which a settlement is expected to have a shrine. */
 const SHRINE_FROM_PEOPLE = 50;
+/** How full the bar of a standing must be for a few shrines to do the rest, and how many those few are. */
+const STANDING_NEAR = 0.8;
+const SHRINES_FOR_STANDING = 8;
 /** The day of the year from which earth is moved: the harvest is in and the farmers are free. */
-const DRY_MONTHS_FROM = 245;
+const DRY_MONTHS_FROM = 290;
 /** The day of the year on which a canal is ordered. */
-const CANAL_DAY = 250;
+const CANAL_DAY = 295;
 const CANALS_AT_MOST = 3;
 /** A forecast is taken as a warning once its range is no wider than this many cubits. */
 const FORECAST_TRUSTED_WIDTH = 4;
@@ -737,34 +741,59 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   }
 
   /**
-   * Grain the steward expects at the next harvest: from the crop growing in the fields or, once the
-   * reaping has begun and until the next sowing, a cautious share of the latest harvest: what has been
-   * reaped with what still stands. Fields only marked out promise nothing yet.
+   * Grain fields with this season's crop still on them, and those of them that are reaped. What is ripe
+   * before the flood has gone, or was cut before then, is the tail of last year's harvest.
    */
-  function grainExpected(): number {
-    const { crop, cropStage } = see.s.map;
+  function grainFields(): { standing: number; reaped: number } {
+    const { crop, cropStage, cropAge } = see.s.map;
+    const season = see.hud.date.dayOfYear - NEW_HARVEST_DAY;
     let standing = 0;
+    let reaped = 0;
     for (let i = 0; i < crop.length; i++) {
+      if (crop[i] !== Crop.Grain) continue;
       const stage = cropStage[i];
-      if (crop[i] === Crop.Grain && stage !== CropStage.Empty && stage !== CropStage.Stubble) standing += 1;
+      if (stage === CropStage.Stubble) reaped += cropAge[i] <= season ? 1 : 0;
+      else if (stage === CropStage.Ripe) standing += season > 0 ? 1 : 0;
+      else if (stage !== CropStage.Empty) standing += 1;
     }
-    const { years, harvestThisYear } = see.s.stats;
-    const onTheStalk = standing * GRAIN_PER_FIELD;
-    if (onTheStalk > 0 && harvestThisYear === 0) return onTheStalk;
-    return Math.max(years[years.length - 1]?.harvest ?? 0, harvestThisYear + onTheStalk) * LEAN_YEAR;
+    return { standing, reaped };
+  }
+
+  /** The part of a harvest that is grain: the records count grain and flax together. */
+  function shareOfGrain(): number {
+    const grain = fieldsOf(see, Crop.Grain) * K.grainYield;
+    const flax = fieldsOf(see, Crop.Flax) * K.flaxYield;
+    return grain > 0 ? grain / (grain + flax) : 0;
   }
 
   /**
-   * Grain that the crews of the great works under way will eat in a year as bread and beer: as many
-   * hands as the sites take and the town can spare, through the flood season for which they are called.
+   * Grain the steward expects at the next harvest: from the crop growing in the fields or, once the
+   * reaping has begun and until the next sowing, a cautious share of the latest harvest: what has been
+   * reaped with what still stands. Fields only marked out promise nothing yet. The flax, which ripens beside
+   * it, says nothing about the grain.
    */
-  function crewsEat(): number {
+  function grainExpected(): number {
+    const { standing, reaped } = grainFields();
+    const { years, harvestThisYear } = see.s.stats;
+    const onTheStalk = standing * GRAIN_PER_FIELD;
+    if (onTheStalk > 0 && reaped === 0) return onTheStalk;
+    const share = shareOfGrain();
+    const lastYear = (years[years.length - 1]?.harvest ?? 0) * share;
+    return Math.max(lastYear, harvestThisYear * share + onTheStalk) * LEAN_YEAR;
+  }
+
+  /** Bread and beer the crews of the great works under way eat in a day: as many hands as the sites take and the town can spare. */
+  function crewsEatADay(): number {
     let asked = 0;
     for (const b of worksUnderWay()) asked += see.ctx.content.monuments[b.type]?.maxWorkers ?? 0;
-    const crew = Math.min(asked, see.hud.workers * CREW_SHARE);
+    return Math.min(asked, see.hud.workers * CREW_SHARE) * K.rationsPerWorksDay;
+  }
+
+  /** Grain that goes into that bread in a year, through the flood season for which the crews are called up. */
+  function crewsEat(): number {
     const bakery = see.def('bakery').production;
     const grainPerRation = (bakery?.inputs?.grain ?? 1) / (bakery?.outputs.rations ?? 1);
-    return crew * K.rationsPerWorksDay * K.seasonDays * grainPerRation;
+    return crewsEatADay() * K.seasonDays * grainPerRation;
   }
 
   /**
@@ -785,7 +814,8 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     // What the crews of a great work are paid in bread is not there for the town to eat.
     const toEat = Math.max(0, grainExpected() - crewsEat());
     const byGrain = toEat / (K.foodPerPersonDay * K.daysPerYear * (1 - FRESH_SHARE_AT_MOST));
-    const grainMatters = see.s.stats.years.length > 0 || see.s.stats.harvestThisYear > 0;
+    // Before the first sowing is over there is no saying what the fields will give.
+    const grainMatters = see.s.stats.years.length > 0 || see.hud.date.dayOfYear > SOW_LAST_DAY;
     return Math.min(toHarvest, toNextYear, grainMatters ? byGrain : Number.POSITIVE_INFINITY);
   }
 
@@ -982,16 +1012,21 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
   }
 
   /**
-   * One bakery more than there are while the crews of a great work go short of bread and the grain is
-   * there to bake: a great work eats far more than the town it stands beside.
+   * One bakery more than there are while the grain is there to bake: when the crews of a great work go
+   * short of bread, and in the dry months, when the harvest is in and the crews of the coming flood
+   * season can be reckoned. A great work eats far more than the town it stands beside, and a bakery
+   * that is only thought of when the bread is gone is finished when the crews have gone home.
    */
-  function bakeriesForCrews(): number {
+  function bakeriesForCrews(forHomes: number): number {
     const have = see.count('bakery');
     if (worksUnderWay().length === 0 || have === 0 || have >= BAKERIES_WITH_CREWS_AT_MOST) return 0;
+    const fed = see.hud.foodDays >= FOOD_FOR_MORE_BREAD_DAYS && see.stock.grain >= GRAIN_FOR_MORE_BREAD;
     const short = see.hasAlert('unpaidRations') || see.stock.rations < RATIONS_TO_RESUME;
     const allBaking = see.running('bakery') === have;
-    const fed = see.hud.foodDays >= FOOD_FOR_MORE_BREAD_DAYS && see.stock.grain >= GRAIN_FOR_MORE_BREAD;
-    return short && allBaking && fed ? have + 1 : 0;
+    const baking = see.def('bakery').production;
+    const bakedADay = (baking?.outputs.rations ?? 1) / (baking?.days ?? 1);
+    const ahead = see.hud.date.dayOfYear >= DRY_MONTHS_FROM && have < forHomes + crewsEatADay() / bakedADay;
+    return fed && (ahead || (short && allBaking)) ? have + 1 : 0;
   }
 
   /**
@@ -1047,9 +1082,7 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const hungry = unfed[Math.floor(unfed.length / 2)];
     // Past a few more markets than a town of this size keeps, another is no cure for hunger: it would
     // only take the hands that the potter and the bakery wait for.
-    const marketsEnough =
-      see.count('market') >=
-      URGENT_MARKETS_MORE + SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / PEOPLE_PER_MARKET);
+    const marketsEnough = see.count('market') >= URGENT_MARKETS_MORE + servicesAtMost('market');
     if (hungry && !see.all('market').some((b) => !b.active) && !(see.offers('market') && marketsEnough)) {
       // Where the mission has no market, a granary beside the homes hands them their food.
       const type = see.offers('market') ? 'market' : 'granary';
@@ -1068,6 +1101,12 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     return see.all(type).some((b) => sameQuarter(b) && near(b));
   }
 
+  /** Buildings of one kind of service that are plenty for a town of this size. */
+  function servicesAtMost(type: BuildingId): number {
+    const each = type === 'market' ? PEOPLE_PER_MARKET : PEOPLE_PER_SERVICE;
+    return SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / each);
+  }
+
   /** A service placed where the homes that ask for it stand, once those there already are at work. */
   function serviceFor(list: Want[], type: BuildingId, askers: Building[], atLeast = 0): void {
     const idle = see.all(type).some((b) => !b.active);
@@ -1075,10 +1114,22 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
     const asker = unserved[Math.floor(unserved.length / 2)];
     // A home that still asks with this many about is cut off by water or by walls: one more beside it
     // would stand as idle as the last, and take a worker from the bakery.
-    const each = type === 'market' ? PEOPLE_PER_MARKET : PEOPLE_PER_SERVICE;
-    const plenty = see.count(type) >= SERVICES_FOR_A_HAMLET + Math.floor(see.hud.people / each);
+    const plenty = see.count(type) >= servicesAtMost(type);
     if (see.count(type) < atLeast) list.push({ type, where: amongWorks });
     else if (asker && !idle && !plenty) list.push({ type, where: () => closeTo(asker, SERVICE_LOOK) });
+  }
+
+  /**
+   * True while a goal's standing is held up by the town and not by its people: they are enough, and
+   * the bar stops a little short of full. A town can stand so for years, with every home content and
+   * nothing left to ask for. What helps then is one more thing that a town is known by.
+   */
+  function standingNearlyReached(): boolean {
+    return see.ctx.mission.goals.some((goal, i) => {
+      const mark = see.s.goals[i];
+      if (goal.k !== 'rank' || !mark || mark.done) return false;
+      return see.hud.people >= (K.rankPeople[goal.n] ?? 0) && mark.progress >= STANDING_NEAR;
+    });
   }
 
   /** The careless steward's whole plan: homes, and whatever the alerts shout about. */
@@ -1170,9 +1221,11 @@ export function createSteward(options: Partial<StewardOptions> = {}): Steward {
       Math.floor(people / 170) + (worksUnderWay().length > 0 ? 1 : 0),
     );
     const forHomes = see.done('shrine') > 0 || breadAsked ? 1 + bakeries : 0;
-    more('bakery', Math.max(forHomes, bakeriesForCrews()), forStores);
+    more('bakery', Math.max(forHomes, bakeriesForCrews(forHomes)), forStores);
     more('cemetery', see.hud.rank >= 1 ? 1 : 0, onRock);
     serviceFor(list, 'court', asking('line.advicePlace:b.court'), see.done('bakery') > 0 ? 1 : 0);
+    const shrinesAtMost = servicesAtMost('shrine') + SHRINES_FOR_STANDING;
+    if (standingNearlyReached()) more('shrine', Math.min(see.count('shrine') + 1, shrinesAtMost));
   }
 
   function knowledgeWants(list: Want[]): void {

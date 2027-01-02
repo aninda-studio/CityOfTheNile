@@ -129,6 +129,8 @@ describe('building: raising a site', () => {
     buildDay(l, 10);
     expect(granary.built).toBe(1);
     expect(l.s.fx).toEqual([{ k: 'built', id: granary.id }]);
+    // The day is kept, so that yards and rubbish can grow round what has stood for a while.
+    expect(granary.since).toBe(l.s.day);
     expect(l.s.map.rev).toBe(rev + 1);
   });
 

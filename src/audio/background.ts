@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// The background: the river, the wind in the reeds, a few birds and, when the view is close, faint
-// sounds of work. All of it sits far below the music. The river and the wind are standing layers of
-// filtered noise that slow waves keep moving; birds and work are small sounds strewn by chance.
+// The background: the river, the wind in the reeds and, when the view is close, faint sounds of work. All
+// of it sits far below the music. The river and the wind are standing layers of filtered noise that slow
+// waves keep moving; work is small sounds strewn by chance. The animals are not in it: they are heard one
+// by one, where they stand (calls.ts).
 import type { Dice } from './dice';
-import { filter, hiss, type Kit, noiseSource, oscillator, placed, swell, tone } from './kit';
+import { filter, hiss, type Kit, noiseSource, oscillator, placed, tone } from './kit';
 import type { BackgroundMix } from './mood';
 
 export interface Background {
   /** Sets the levels. Changes are heard over a few seconds, or at once if `atOnce`. */
   setMix(mix: BackgroundMix, atOnce: boolean): void;
-  /** When false no birds or work are made at all. */
+  /** When false no work is made at all. */
   setHeard(heard: boolean): void;
-  /** Hands the audio clock every bird call and bout of work that starts before `horizon`. */
+  /** Hands the audio clock every bout of work that starts before `horizon`. */
   scheduleUntil(horizon: number, now: number): void;
 }
 
@@ -21,7 +22,6 @@ const RIVER_LEVEL = 0.075;
 const RIPPLE_LEVEL = 0.04;
 const WIND_LEVEL = 0.07;
 const REEDS_LEVEL = 0.03;
-const BIRD_LEVEL = 0.028;
 const WORK_LEVEL = 0.16;
 /** Seconds over which the layers follow a new mix. */
 const MIX_EASE = 1.5;
@@ -65,51 +65,6 @@ function layer(
     .connect(level)
     .connect(placed(kit, pan, out));
   return { level, colour };
-}
-
-/** A few quick falling cheeps, as of a sparrow or a wagtail. */
-function cheeps(kit: Kit, out: AudioNode, t: number, level: number, pan: number): void {
-  const count = 2 + kit.dice.int(4);
-  let at = t;
-  for (let i = 0; i < count; i++) {
-    const hz = kit.dice.between(2300, 3500);
-    tone(kit, out, at, { hz: hz * 1.15, to: hz * 0.85, glide: 0.05, attack: 0.008, fall: 0.018, level, pan });
-    at += kit.dice.between(0.09, 0.15);
-  }
-}
-
-/** Three soft low hoots: the hoopoe, which the Egyptians painted often. */
-function hoots(kit: Kit, out: AudioNode, t: number, level: number, pan: number): void {
-  const hz = kit.dice.between(500, 560);
-  for (let i = 0; i < 3; i++)
-    tone(kit, out, t + i * 0.22, {
-      hz,
-      to: hz * 0.94,
-      glide: 0.1,
-      attack: 0.02,
-      fall: 0.04,
-      level: level * 1.4,
-      pan,
-    });
-}
-
-/** One note that rises and falls: a swallow over the water. */
-function warble(kit: Kit, out: AudioNode, t: number, level: number, pan: number): void {
-  const shape = swell(kit, t, 0.02, 0.1, 0.09, level);
-  const voice = oscillator(kit, 'sine', kit.dice.between(1900, 2300), t, shape.end);
-  voice.frequency.linearRampToValueAtTime(kit.dice.between(2900, 3300), t + 0.09);
-  voice.frequency.linearRampToValueAtTime(kit.dice.between(2300, 2600), t + 0.2);
-  voice.connect(shape.node).connect(placed(kit, pan, out));
-}
-
-function birdCall(kit: Kit, out: AudioNode, t: number): void {
-  // Some birds are near and some far.
-  const level = BIRD_LEVEL * kit.dice.between(0.35, 1);
-  const pan = kit.dice.between(-0.8, 0.8);
-  const kind = kit.dice.next();
-  if (kind < 0.55) cheeps(kit, out, t, level, pan);
-  else if (kind < 0.75) hoots(kit, out, t, level, pan);
-  else warble(kit, out, t, level, pan);
 }
 
 /** A wooden mallet: a few even knocks. */
@@ -188,7 +143,6 @@ export function createBackground(kit: Kit, out: AudioNode): Background {
 
   let mix: BackgroundMix | null = null;
   let heard = true;
-  let nextBird = t0 + kit.dice.between(0.5, 3);
   let nextWork = t0 + kit.dice.between(0.3, 2);
 
   function set(param: AudioParam, value: number, atOnce: boolean): void {
@@ -214,12 +168,7 @@ export function createBackground(kit: Kit, out: AudioNode): Background {
     scheduleUntil(horizon, now) {
       if (mix === null) return;
       // After a stall, begin again from now instead of making up what was missed.
-      if (nextBird < now) nextBird = now + kit.dice.between(0.2, 2);
       if (nextWork < now) nextWork = now + kit.dice.between(0.2, 2);
-      while (nextBird < horizon) {
-        if (heard) birdCall(kit, out, nextBird);
-        nextBird += waitFor(kit.dice, mix.birdsPerMinute);
-      }
       while (nextWork < horizon) {
         if (heard && mix.work > WORK_HEARD_FROM) workBout(kit, work, nextWork);
         nextWork += waitFor(kit.dice, mix.workPerMinute);

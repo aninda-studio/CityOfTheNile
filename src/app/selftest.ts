@@ -2,8 +2,8 @@
 //
 // The self-test (`?selftest=1`). It plays two game years of the development mission inside the real app
 // with a small script of its own, draws a frame every thirty days through the app's own renderer,
-// saves, loads and compares, looks for numbers that have gone wrong, and writes one console line
-// that the Android emulator test waits for:
+// saves, loads and compares, looks for numbers that have gone wrong, waits until the loaded game is on
+// the screen, and writes one console line that the Android emulator test waits for:
 //
 //   NILE_SELFTEST PASS {"people":64,"days":730,"frames":24,"ms":2150}
 //   NILE_SELFTEST FAIL {"people":0,"days":212,"frames":7,"ms":900,"reason":"..."}
@@ -25,10 +25,20 @@ export interface SelfTestReport {
   reason?: string;
 }
 
+/** How much of the present game the map shows: nothing yet, all but some pictures that are still on their way, or all. */
+export type MapShows = 'nothing' | 'partly' | 'whole';
+
 const DAYS = 2 * 365;
 const FRAME_EVERY = 30;
-/** The emulator test allows a minute; a phone too slow for that fails with a reason instead of hanging. */
-const TIME_LIMIT_MS = 55_000;
+/** So long the two years may take; a phone too slow for that fails with a reason instead of hanging. */
+const TIME_LIMIT_MS = 40_000;
+/**
+ * So long the map may take to show the new game: before its first picture the graphics chip has to learn how to paint,
+ * and the old renderer of the Android emulator needs half a minute for that.
+ */
+const FIRST_MAP_LIMIT_MS = 60_000;
+/** And so long to show the game that has been loaded, with all its pictures. */
+const MAP_LIMIT_MS = 10_000;
 /** How far from the town centre, in tiles, the script looks for room. */
 const SEARCH_RADIUS = 14;
 /** How often the script tries again to place something it found no room for, and how often at most. */
@@ -278,17 +288,31 @@ interface Tally {
   frames: number;
 }
 
+/** Waits for the map: until it shows the game at all, or the whole of it. Returns whether it does in time. */
+async function mapComes(shows: () => MapShows, wanted: MapShows, most: number): Promise<boolean> {
+  const from = clock();
+  for (;;) {
+    const now = shows();
+    if (now === 'whole' || now === wanted) return true;
+    // Pictures that are slow to come are no fault, for an old drawing stands in for each; a map that never comes is one.
+    if (clock() - from > most) return now === 'partly';
+    await breathe();
+  }
+}
+
 /** Plays the two years. Returns what went wrong, or null. */
 async function playThrough(
   session: Session,
   renderFrame: () => void,
+  mapShows: () => MapShows,
   tally: Tally,
-  t0: number,
 ): Promise<string | null> {
   const mission = testMission(session);
   if (!mission) return `The game has no mission "${SELF_TEST_MISSION}" to play.`;
   session.start(mission.id, 'standard');
   session.setSpeed(0);
+  if (!(await mapComes(mapShows, 'partly', FIRST_MAP_LIMIT_MS))) return 'The map does not show the new game.';
+  const from = clock();
   const script = createScript(session);
   for (let day = 0; day < DAYS; day++) {
     script(day);
@@ -300,25 +324,32 @@ async function playThrough(
     renderFrame();
     tally.frames += 1;
     await breathe();
-    if (clock() - t0 > TIME_LIMIT_MS)
-      return `Too slow: ${tally.days} days took ${Math.round(clock() - t0)} ms.`;
+    if (clock() - from > TIME_LIMIT_MS)
+      return `Too slow: ${tally.days} days took ${Math.round(clock() - from)} ms.`;
   }
   const fault = faultIn(play(session).s) ?? saveAndLoadFault(session);
   session.setSpeed(0);
-  return fault;
+  if (fault) return fault;
+  // A loaded game lies under a veil until its pictures are there. Whoever looks at the screen after the verdict has to
+  // see the game and not the veil.
+  return (await mapComes(mapShows, 'whole', MAP_LIMIT_MS)) ? null : 'The map does not show the loaded game.';
 }
 
 /**
  * Runs the self-test on the given session and writes its one line to the console. `renderFrame`
- * draws the map as the play screen does. It saves into the first named place, so the app should
- * give it a session whose saves the player will not miss.
+ * draws the map as the play screen does; `mapShows` says how much of the game is on the screen. It saves
+ * into the first named place, so the app should give it a session whose saves the player will not miss.
  */
-export async function runSelfTest(session: Session, renderFrame: () => void): Promise<SelfTestReport> {
+export async function runSelfTest(
+  session: Session,
+  renderFrame: () => void,
+  mapShows: () => MapShows = () => 'whole',
+): Promise<SelfTestReport> {
   const t0 = clock();
   const tally: Tally = { days: 0, frames: 0 };
   let reason: string | null;
   try {
-    reason = await playThrough(session, renderFrame, tally, t0);
+    reason = await playThrough(session, renderFrame, mapShows, tally);
   } catch (error) {
     reason = error instanceof Error ? error.message : String(error);
   }

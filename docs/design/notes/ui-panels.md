@@ -19,6 +19,7 @@ every file here fills one of its names.
 | `GoalsPanel.tsx` | Goals with a bar; open requests with days left, a hand-over button or the reason; mastery goals. |
 | `LogPanel.tsx` | The last 60 events, newest first, each with its date. |
 | `HistoryPanel.tsx` | History notes by subject (place, notes, buildings, goods, discoveries). |
+| `BeastsPanel.tsx` | "Beasts and birds": a ruled line for every kind that lives in this valley and age (`src/life/beasts/valley.ts`), by where one comes upon it. A line is empty until the player has tapped one of the kind; then it has the name, and a tap on the name opens what is known of it and from which work. No count, no prize, and nothing that says what is missing. |
 | `DecisionCard.tsx` | The story, the answers with their effects; an answer that cannot be paid is switched off and says why. It cannot be closed. |
 | `FloodReport.tsx` | The height and its name, six figures, a line of advice, and two buttons: close, or close and see that height on the map. |
 | `parts.tsx`, `panels.css` | What the panels share: `Section`, `Fact`, `Note`, `Told`, `Refusal`, `Stepper`, `Meter`, `GoodLabel`; the helpers `say`, `days`, `measures`, `listOf`, `send`. All class names begin with `p-`. |
@@ -57,6 +58,7 @@ The English is in `src/content/text/panels.en.ts` (keys `panel.*`), added to the
 | `data-option="<n>"` | An answer on the decision card. |
 | `data-refusal` | Every sentence that says why something cannot be done. |
 | `data-subject="<id>"` | The subjects of the history panel. |
+| `data-place="<place>"`, `data-beast="<kind>"` | The parts of the page of beasts and birds, and its written lines. Empty lines have no mark. |
 
 ## Decisions and departures
 

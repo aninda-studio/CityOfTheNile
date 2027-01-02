@@ -4,7 +4,7 @@
 // ordered for later, survives a missing file, and never keeps more than its budget of memory allows,
 // except for what is on the screen. The chip and the network are played by the tests.
 import { describe, expect, it } from 'vitest';
-import { type Decoded, NoPicture, PictureStore } from '../../../src/render/pictures';
+import { type Decoded, NoPicture, PictureStore, RISES_MS } from '../../../src/render/pictures';
 
 /** One picture of 30 by 10 pixels takes 1600 bytes with its smaller copies. */
 const BYTES = 1600;
@@ -127,6 +127,85 @@ describe('ordering pictures beforehand', () => {
     });
     await t.settle();
     expect(done).toBe(true);
+  });
+});
+
+describe('a picture that comes late', () => {
+  it('rises from the moment it comes, and only if the map had asked for it before', async () => {
+    const t = makeStore();
+    void t.store.order(['ahead', 'late']);
+    expect(t.store.want('late')).toBeNull();
+    t.wait(1000);
+    await t.give('ahead');
+    await t.give('late');
+    expect(t.store.want('ahead')).not.toBeNull();
+    expect([t.store.risen('ahead'), t.store.risen('late')]).toEqual([1, 0]);
+    t.wait(RISES_MS / 2);
+    expect(t.store.risen('late')).toBe(0.5);
+    t.wait(RISES_MS);
+    expect(t.store.risen('late')).toBe(1);
+  });
+
+  it('is on its way from the moment it is asked for until it is there or has failed once', async () => {
+    const t = makeStore();
+    expect(t.store.comes('a')).toBe(false);
+    t.store.want('a');
+    expect(t.store.comes('a')).toBe(true);
+    await t.fail('a', new TypeError('broken off'));
+    expect(t.store.comes('a')).toBe(false);
+    // While it is tried again something has to stand in for it: nobody knows whether it will ever come.
+    t.wait(1e6);
+    t.store.want('a');
+    expect(t.asked).toEqual(['a', 'a']);
+    expect(t.store.comes('a')).toBe(false);
+    await t.give('a');
+    expect(t.store.comes('a')).toBe(false);
+  });
+});
+
+describe('a line on which nothing comes', () => {
+  it('is waited for a quarter of a minute; then the old drawings stand in for all that is still on its way', async () => {
+    const t = makeStore();
+    const all = ['1', '2', '3', '4', '5', '6', '7', '8'];
+    void t.store.order(all);
+    expect(t.store.givenUp).toBe(0);
+    t.wait(14_000);
+    await t.give('1');
+    // One has come, so the line is only slow.
+    t.wait(14_000);
+    expect(t.store.givenUp).toBe(0);
+    expect(all.slice(1).every((a) => t.store.comes(a))).toBe(true);
+    t.wait(1500);
+    expect(t.store.givenUp).toBe(1);
+    expect(all.some((a) => t.store.comes(a))).toBe(false);
+    // What comes in the end is shown all the same, and the others do not leave their places empty again.
+    await t.give('2');
+    expect(t.store.want('2')).toBe('texture of 2');
+    expect(t.store.comes('3')).toBe(false);
+    expect(t.store.givenUp).toBe(1);
+  });
+
+  it('is judged afresh for what is asked for later', () => {
+    const t = makeStore();
+    t.store.want('a');
+    t.wait(16_000);
+    expect(t.store.givenUp).toBe(1);
+    t.store.want('b');
+    expect([t.store.comes('a'), t.store.comes('b')]).toEqual([false, true]);
+    t.wait(16_000);
+    expect(t.store.givenUp).toBe(2);
+    expect(t.store.comes('b')).toBe(false);
+  });
+
+  it('is not one that is not used: a map that has all it needs waits for nothing', async () => {
+    const t = makeStore();
+    t.store.want('a');
+    await t.give('a');
+    t.wait(1e6);
+    expect(t.store.givenUp).toBe(0);
+    t.store.want('b');
+    expect(t.store.givenUp).toBe(0);
+    expect(t.store.comes('b')).toBe(true);
   });
 });
 

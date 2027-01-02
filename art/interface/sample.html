@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+  All pieces of the interface, used as the game should use them, on the land.
+  Open it from a server at the repository's root: /art/interface/sample.html
+  Another picture of the land: ?land=address -->
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Paper, pen, bone and ebony</title>
+<style>
+@font-face { font-family: Steward; font-weight: 400; src: url(../../public/ui/letters-regular.woff2) format("woff2"); }
+@font-face { font-family: Steward; font-weight: 700; src: url(../../public/ui/letters-bold.woff2) format("woff2"); }
+@font-face { font-family: Steward; font-style: italic; src: url(../../public/ui/letters-italic.woff2) format("woff2"); }
+:root { --ink: #261e19; --red: #8c2a16; --pale: #f0e5ca; --ui: "../../public/ui"; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.3 Steward; color: var(--ink); font-variant-numeric: lining-nums; display: flex; flex-wrap: wrap; gap: 14px; background: #3a3128; }
+.screen { position: relative; width: 412px; height: 915px; overflow: hidden; background: var(--land) 0 0 / 412px; }
+.board { position: relative; width: 838px; background: var(--land) 0 -60px / 838px; padding: 24px 20px; display: flex; flex-wrap: wrap; gap: 26px 14px; align-items: flex-start; }
+h1, h2, p { margin: 0; }
+b, .red { color: var(--red); }
+
+/* ---- a sheet: the quiet paper in the middle, the frame of nine parts round it. The frame reaches over the paper and thins out there. */
+.sheet { border: 10px solid transparent; padding: 8px 12px 10px;
+  background: url(../../public/ui/paper.webp) 0 0 / 320px padding-box;
+  border-image: url(../../public/ui/sheet-frame.webp) 48 / 24px round; }
+/* a slip pushed in from the left: no left side */
+.slip { border-left: 0; border-image-width: 24px 24px 24px 0; }
+/* a sheet that comes up from below: no lower side */
+.foot { position: absolute; left: -7px; right: -7px; bottom: 0; border-bottom: 0; border-image-width: 24px 24px 0; }
+/* ---- the strip at the top */
+.strip { position: absolute; inset: 0 0 auto; height: 116px; background: url(../../public/ui/strip.webp) 0 100% / 512px 116px repeat-x; }
+/* ---- pen lines: two blunt ends that stay, a middle that repeats at its own size, whatever the length */
+.rule { border-top: 10px solid transparent; border-image: var(--line) 20 32 0 32 / 10px 16px 0 16px repeat; margin: -3px 0 -4px; }
+.upright { border-left: 10px solid transparent; border-image: var(--line) 32 0 32 20 / 16px 0 16px 10px repeat; margin: 0 -5px; align-self: stretch; }
+/* ---- labels: the box is the slab itself; string, thickness and shadow lie outside it */
+.label { font: 700 16px/1.15 Steward; min-width: 76px; min-height: 48px; padding: 2px 16px; color: var(--ink); background: none; border: 1px solid transparent;
+  border-image: var(--slab) 66 60 48 60 fill / 33px 30px 24px 30px / 15px 6px 8px 4px stretch;
+  text-shadow: 0 .6px 0 rgb(255 247 226 / .55); }
+.label.l { padding-left: 25px; } .label.r { padding-right: 25px; }
+.label.ebony { color: var(--pale); text-shadow: 0 -.7px 0 rgb(0 0 0 / .7); }
+.label.none { color: #54483b; font-weight: 400; }
+.label:active { transform: translateY(1.5px); }
+.row { display: flex; flex-wrap: wrap; gap: 20px 12px; }
+table { border-collapse: collapse; width: 100%; } td, th { text-align: right; padding: 3px 0; font-weight: 400; } td:first-child, th:first-child { text-align: left; }
+.pic { display: block; }
+.say { font-size: 13px; }
+.tick { display: inline-block; width: 20px; height: 20px; vertical-align: -5px; background: var(--t) 0 0 / 20px; }
+.chosen { padding-bottom: 8px; background: url(../../public/ui/under-red.webp) 0 100% / 100% 12px no-repeat; color: var(--red); font-weight: 700; }
+</style>
+<body>
+<section class="screen" id="play">
+  <div class="strip" style="padding:7px 10px 0; display:flex">
+    <div style="flex:1.15"><b>Day 9</b><br>Shemu 2, y. 3<br><span class="say">2 of 4 goals</span></div>
+    <i class="upright" style="height:62px;--line:url(../../public/ui/line-v1-black.webp)"></i>
+    <div style="flex:1;padding-left:8px"><b>River</b><br>3.0 cubits</div>
+    <i class="upright" style="height:62px;--line:url(../../public/ui/line-v2-black.webp)"></i>
+    <div style="flex:.8;padding-left:8px"><b>People</b><br>441</div>
+    <i class="upright" style="height:62px;--line:url(../../public/ui/line-v3-black.webp)"></i>
+    <div style="flex:.8;padding-left:8px"><b>Grain</b><br>382 days</div>
+    <i class="upright" style="height:62px;--line:url(../../public/ui/line-v1-black.webp)"></i>
+    <div style="flex:.5;padding-left:8px"><b>Maʾat</b><br>88</div>
+    <img class="pic" src="../../public/ui/today-red.webp" width="12" height="36" style="position:absolute;left:262px;top:70px">
+    <div class="rule" style="position:absolute;left:4px;width:264px;top:92px;--line:url(../../public/ui/line-h1-black.webp)"></div>
+  </div>
+  <div class="sheet slip" style="position:absolute;top:132px;left:0;width:300px">The mission is won. You may play on.</div>
+  <div class="sheet slip" style="position:absolute;top:196px;left:0;width:244px"><span class="red">Barley is owing:</span> 60 measures to the bakers by the canal.</div>
+  <div style="position:absolute;right:12px;top:560px;display:grid;gap:24px;justify-items:end">
+    <button class="label r" style="--slab:url(../../public/ui/label-bone-b-narrow.webp)">Lens</button>
+    <button class="label l" style="--slab:url(../../public/ui/label-bone-c-narrow.webp)">Menu</button>
+    <button class="label r ebony" style="--slab:url(../../public/ui/label-ebony-d-narrow.webp)">Halt</button>
+  </div>
+  <div style="position:absolute;left:14px;top:770px;display:flex;gap:12px">
+    <button class="label l" style="--slab:url(../../public/ui/label-bone-a-wide.webp)">Let go</button>
+    <button class="label none" style="--slab:url(../../public/ui/label-pale-b-narrow.webp)">Turn</button>
+    <button class="label r ebony" style="--slab:url(../../public/ui/label-ebony-b-wide.webp)">Set it down</button>
+  </div>
+  <div class="sheet foot" style="height:78px;display:flex;gap:16px;font-size:18px;white-space:nowrap;padding:8px 14px">
+    <span>Homes</span><span class="chosen" style="height:34px">Food</span><span>Water</span><span>Materials</span><span>Crafts</span><span>Stores</span>
+  </div>
+</section>
+<section class="screen">
+  <div class="sheet" style="position:absolute;left:4px;right:4px;top:60px;">
+    <h1 class="red" style="font-size:22px">The bakery by the canal</h1>
+    <p style="margin:4px 0 8px">Bread goes out every day, but the ovens stand cold after noon: there is not enough barley. Four of six hands have come.</p>
+    <div style="position:relative">
+    <table>
+      <tr class="red"><th>Goods<th>asked<th>given<th>owing
+      <tr><td>Barley<td>1&#8239;240<td>1&#8239;180<td class="red">60
+      <tr><td>Emmer<td>3&#8239;617<td>3&#8239;617<td>0
+      <tr><td>Firewood<td>2&#8239;094<td>1&#8239;871<td class="red">223
+      <tr><td>Water, jars<td>11&#8239;508<td>9&#8239;730<td class="red">1&#8239;778
+    </table>
+    <div class="rule" style="--line:url(../../public/ui/line-h2-black.webp)"></div>
+    <table class="red"><tr><th><b>Sum</b><th><b>18&#8239;459</b><th><b>16&#8239;398</b><th><b>2&#8239;061</b></table>
+    <div class="rule" style="--line:url(../../public/ui/line-h4-red.webp)"></div>
+    </div>
+    <p style="margin:12px 0 4px"><i class="tick" style="--t:url(../../public/ui/tick-1-black.webp)"></i> A well within forty paces<br>
+    <i class="tick" style="--t:url(../../public/ui/tick-3-black.webp)"></i> A granary that is not empty<br>
+    <i class="tick" style="--t:url(../../public/ui/tick-2-red.webp)"></i> <span class="red">Two more hands, from the crews of the dyke</span></p>
+    <p style="margin:8px 0"><i>Words of the time:</i> mꜣꜥt, ꜣḫt, Ḥꜥpy, pr-ḥḏ, šmw, ẖnmw, ṯꜣty, ḏꜣḏꜣ. A year has 3 × 120 days and 5 more; ½ of the field, ¼ of the seed.</p>
+    <p class="say" style="margin-bottom:26px">13 points: No store room for food: build a granary. 1234567890. Čeština, Türkçe, Tiếng Việt, Íslenska, Polski żółw.</p>
+    <div class="row" style="justify-content:space-between">
+      <button class="label l" style="--slab:url(../../public/ui/label-bone-a-narrow.webp)">Close</button>
+      <button class="label none" style="--slab:url(../../public/ui/label-pale-a-wide.webp)">Move it</button>
+      <button class="label r ebony" style="--slab:url(../../public/ui/label-ebony-b-wide.webp)">Send barley</button>
+    </div>
+    <p class="say" style="margin-top:14px">It cannot be moved while bread is in the ovens.</p>
+  </div>
+  <div class="sheet" style="position:absolute;left:20px;width:330px;top:680px;height:190px">
+    <img class="pic" src="../../public/ui/join.webp" style="position:absolute;left:180px;top:3px;width:36px;height:164px;object-fit:cover">
+    <b>Where two sheets of the roll are pasted</b><p>the paper is twice as thick, and darker.</p>
+  </div>
+</section>
+<section class="board" id="board"></section>
+<script>
+const ui = (n) => `../../public/ui/${n}.webp`;
+const land = new URLSearchParams(location.search).get('land') ?? '../../docs/media/valley-portrait.png';
+document.documentElement.style.setProperty('--land', `url("${land}")`);
+let h = '';
+for (const k of ['bone', 'ebony', 'pale']) for (const s of ['narrow', 'wide']) for (const l of k === 'pale' ? 'abc' : 'abcd')
+  h += `<button class="label ${'ac'.includes(l) ? 'l' : 'r'} ${k === 'pale' ? 'none' : k}" style="min-width:${s === 'wide' ? 144 : 88}px;--slab:url(${ui(`label-${k}-${l}-${s}`)})">${k === 'ebony' ? 'Build' : 'Learn'}</button>`;
+h += `<button class="label l" style="width:230px;--slab:url(${ui('label-bone-a-wide')})">A long one, on two lines, as it may come in German</button>`;
+h += `<div class="sheet" style="width:600px"><div style="display:flex;gap:18px"><div style="flex:1">`;
+for (const c of ['black', 'red']) for (const n of [1, 2, 3, 4]) h += `<div class="rule" style="margin:6px 0;--line:url(${ui(`line-h${n}-${c}`)})"></div>`;
+h += '</div>';
+for (const c of ['black', 'red']) for (const n of [1, 2, 3, 4]) h += `<i class="upright" style="height:128px;margin:0;--line:url(${ui(`line-v${n}-${c}`)})"></i>`;
+h += '</div>';
+for (const c of ['black', 'red']) { for (const n of ['tick-1', 'tick-2', 'tick-3', 'dot', 'under']) h += `<img src="${ui(`${n}-${c}`)}" style="zoom:.5;margin-right:20px">`; }
+h += `<img src="${ui('today-red')}" style="zoom:.5"></div>`;
+h += `<div style="width:8px;height:300px;background:url(${ui('string')}) 0 0/8px"></div>`;
+for (const e of ['top', 'bottom', 'left', 'right']) h += `<div style="${'top bottom'.includes(e) ? 'width:320px;height:24px' : 'width:24px;height:200px'};background:url(${ui(`edge-${e}`)}) 0 0/${'top bottom'.includes(e) ? '320px 24px' : '24px 320px'}"></div>`;
+document.getElementById('board').innerHTML = h;
+</script>
+</body>
+</html>

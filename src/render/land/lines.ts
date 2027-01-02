@@ -8,8 +8,10 @@
 //
 // The curves are the same ones the old painting uses (src/art/cover-lines.ts). They are drawn with a pen
 // that writes distances instead of colours, so no canvas is needed and the work can be tested.
-import { joinMask, sideDx, sideDy, traceTrack } from '../../art/cover-lines';
+import { joinMask, middleX, middleY, sideDx, sideDy, traceTrack } from '../../art/cover-lines';
 import { type Building, type BuildingId, Feature, type MapState, Terrain } from '../../core/types';
+import { crosses } from './crossing';
+import { LANE, theLandings, type WayPoint } from './landings';
 
 /** Points a tile. */
 export const LINE_SCALE = 8;
@@ -25,6 +27,10 @@ const ROAD_STRAY = 0.2;
 const DIKE_STRAY = 0.12;
 const CANAL_STRAY = 0.08;
 
+/** So many tiles farther from the line than it is seems the very end of a dike or of a canal: it is that much lower. */
+const DIKE_FADES = 0.32;
+const CANAL_FADES = 0.2;
+
 /** The four distances of a point, in the order in which they are stored. */
 export const Line = { Road: 0, Yard: 1, Dike: 2, Canal: 3 } as const;
 
@@ -39,6 +45,37 @@ const SOFT_YARDS: Partial<Record<BuildingId, number>> = {
   quarry: 0.24,
 };
 
+/** The ground of a building reaches so far in from the edge of its tiles. */
+const YARD_IN = 0.04;
+
+/** What each tile is of the ground under and round buildings, written into `out`: 0 nothing, else 1 plus hundredths of a tile. */
+export function layYards(map: MapState, buildings: readonly Building[], out: Uint8Array): void {
+  out.fill(0);
+  for (const b of buildings) {
+    const value = 1 + Math.round((SOFT_YARDS[b.type] ?? 0) * 100);
+    for (let y = Math.max(0, b.y); y < Math.min(map.h, b.y + b.h); y++) {
+      for (let x = Math.max(0, b.x); x < Math.min(map.w, b.x + b.w); x++) out[y * map.w + x] = value;
+    }
+  }
+}
+
+/** The distance that is drawn round buildings, for one point: in tiles, 1 where none stands on the tiles beside. */
+export function toYard(yards: Uint8Array, w: number, h: number, x: number, y: number): number {
+  const tx = Math.floor(x);
+  const ty = Math.floor(y);
+  let least = 1;
+  for (let j = Math.max(0, ty - 1); j <= Math.min(h - 1, ty + 1); j++) {
+    for (let i = Math.max(0, tx - 1); i <= Math.min(w - 1, tx + 1); i++) {
+      const yard = yards[j * w + i] as number;
+      if (yard === 0) continue;
+      const dx = Math.max(0, i + YARD_IN - x, x - i - 1 + YARD_IN);
+      const dy = Math.max(0, j + YARD_IN - y, y - j - 1 + YARD_IN);
+      least = Math.min(least, Math.sqrt(dx * dx + dy * dy) + (yard - 1) / 100);
+    }
+  }
+  return least;
+}
+
 /** A pen that follows a path and writes, for every point near it, the distance to the path. */
 export class DistancePen implements CanvasPath {
   private x = 0;
@@ -47,6 +84,12 @@ export class DistancePen implements CanvasPath {
   private startY = 0;
   /** The kind of line being drawn. */
   channel = 0;
+  /**
+   * What is added to the distance at the beginning of the next line and at its end. A line that fades runs out into the
+   * ground; with less than 0 it is broader than others of its kind.
+   */
+  first = 0;
+  last = 0;
   /** The points that may be written: x0..x1-1 by y0..y1-1. */
   x0 = 0;
   y0 = 0;
@@ -105,10 +148,11 @@ export class DistancePen implements CanvasPath {
   /** Writes the distance to the line from a to b wherever it is the shortest yet. Lengths are in tiles. */
   private stamp(ax: number, ay: number, bx: number, by: number): void {
     const s = LINE_SCALE;
-    const left = Math.max(this.x0, Math.floor((Math.min(ax, bx) - LINE_REACH) * s));
-    const right = Math.min(this.x1, Math.ceil((Math.max(ax, bx) + LINE_REACH) * s) + 1);
-    const top = Math.max(this.y0, Math.floor((Math.min(ay, by) - LINE_REACH) * s));
-    const foot = Math.min(this.y1, Math.ceil((Math.max(ay, by) + LINE_REACH) * s) + 1);
+    const reach = LINE_REACH + Math.max(0, -this.first, -this.last);
+    const left = Math.max(this.x0, Math.floor((Math.min(ax, bx) - reach) * s));
+    const right = Math.min(this.x1, Math.ceil((Math.max(ax, bx) + reach) * s) + 1);
+    const top = Math.max(this.y0, Math.floor((Math.min(ay, by) - reach) * s));
+    const foot = Math.min(this.y1, Math.ceil((Math.max(ay, by) + reach) * s) + 1);
     const dx = bx - ax;
     const dy = by - ay;
     const long = dx * dx + dy * dy;
@@ -117,7 +161,8 @@ export class DistancePen implements CanvasPath {
       for (let i = left; i < right; i++) {
         const px = (i + 0.5) / s;
         const t = long > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / long)) : 0;
-        this.write(i, j, Math.hypot(ax + dx * t - px, ay + dy * t - py));
+        const more = this.first + (this.last - this.first) * t;
+        this.write(i, j, Math.hypot(ax + dx * t - px, ay + dy * t - py) + more);
       }
     }
   }
@@ -140,10 +185,36 @@ export class DistancePen implements CanvasPath {
   }
 
   private write(i: number, j: number, distance: number): void {
-    const v = distance >= LINE_REACH ? 255 : Math.round((distance / LINE_REACH) * 255);
+    const v = distance >= LINE_REACH ? 255 : Math.round((Math.max(0, distance) / LINE_REACH) * 255);
     const o = (j * this.across + i) * 4 + this.channel;
     if (v < (this.out[o] as number)) this.out[o] = v;
   }
+}
+
+/** A trodden way down to the river, with the box that holds all that is drawn of it, in tiles. */
+interface WayDown {
+  way: readonly WayPoint[];
+  left: number;
+  top: number;
+  right: number;
+  foot: number;
+  /** A number that changes with its course. */
+  sign: number;
+}
+
+function wayDown(way: readonly WayPoint[]): WayDown {
+  const wide = LINE_REACH + Math.max(...way.map((p) => p.wide));
+  let sign = way.length;
+  for (const p of way)
+    sign = Math.imul(sign ^ Math.round((p.x * 97 + p.y * 9973 + p.wide * 31) * 64), 16777619);
+  return {
+    way,
+    left: Math.min(...way.map((p) => p.x)) - wide,
+    top: Math.min(...way.map((p) => p.y)) - wide,
+    right: Math.max(...way.map((p) => p.x)) + wide,
+    foot: Math.max(...way.map((p) => p.y)) + wide,
+    sign,
+  };
 }
 
 /** Keeps the distances for one map, block by block. */
@@ -159,8 +230,9 @@ export class Lines {
   private readonly signs: Int32Array;
   private readonly stale: Uint8Array;
   private readonly pen: DistancePen;
-  /** Extra distance of the yard each tile belongs to: 0 none, else 1 plus hundredths of a tile. */
+  /** The ground of the buildings, see `layYards`. */
   private readonly yards: Uint8Array;
+  private ways: readonly WayDown[] = [];
 
   constructor(map: MapState) {
     this.w = map.w * LINE_SCALE;
@@ -176,7 +248,8 @@ export class Lines {
 
   /** Looks for what has changed since the last call, and marks the blocks that have to be drawn again. */
   notice(map: MapState, buildings: readonly Building[]): void {
-    this.layYards(map, buildings);
+    layYards(map, buildings, this.yards);
+    this.ways = theLandings(map, buildings).flatMap((l) => (l.stair ? [] : [wayDown(l.way)]));
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.columns; c++) {
         const k = r * this.columns + c;
@@ -222,7 +295,27 @@ export class Lines {
     for (let y = Math.max(0, ty - 2); y < Math.min(map.h, ty + BLOCK + 2); y++) {
       for (let x = Math.max(0, tx - 2); x < Math.min(map.w, tx + BLOCK + 2); x++) this.drawTile(map, x, y);
     }
+    for (const w of this.waysIn(tx, ty)) this.drawWay(w.way);
     this.stale[block] = 0;
+  }
+
+  /** The ways down of which something is seen in a block. */
+  private waysIn(tx: number, ty: number): readonly WayDown[] {
+    return this.ways.filter((w) => w.left < tx + BLOCK && w.right > tx && w.top < ty + BLOCK && w.foot > ty);
+  }
+
+  /** A way down to the river is a road that is as broad as its points say. */
+  private drawWay(way: readonly WayPoint[]): void {
+    const { pen } = this;
+    pen.channel = Line.Road;
+    for (let k = 1; k < way.length; k++) {
+      const [from, to] = [way[k - 1], way[k]];
+      pen.first = LANE - from.wide;
+      pen.last = LANE - to.wide;
+      pen.moveTo(from.x, from.y);
+      pen.lineTo(to.x, to.y);
+    }
+    pen.first = pen.last = 0;
   }
 
   private drawTile(map: MapState, x: number, y: number): void {
@@ -232,18 +325,22 @@ export class Lines {
     if (yard) {
       pen.channel = Line.Yard;
       // Neighbouring tiles of a yard overlap, so that the ground under a building is one piece.
-      pen.stampBox(x + 0.04, y + 0.04, x + 0.96, y + 0.96, (yard - 1) / 100);
+      pen.stampBox(x + YARD_IN, y + YARD_IN, x + 1 - YARD_IN, y + 1 - YARD_IN, (yard - 1) / 100);
     }
     const feature = map.feature[i];
-    if (feature === Feature.Road) this.drawRoad(map, x, y);
-    else if (feature === Feature.Dike) this.drawDike(map, x, y, i);
+    if (feature === Feature.Road || crosses(map, x, y)) this.drawRoad(map, x, y);
+    if (feature === Feature.Dike) this.drawDike(map, x, y, i);
     else if (feature === Feature.Canal) this.drawCanal(map, x, y);
   }
 
   private drawRoad(map: MapState, x: number, y: number): void {
     const { pen } = this;
     const isRoad = (tx: number, ty: number): boolean =>
-      tx >= 0 && ty >= 0 && tx < map.w && ty < map.h && map.feature[ty * map.w + tx] === Feature.Road;
+      tx >= 0 &&
+      ty >= 0 &&
+      tx < map.w &&
+      ty < map.h &&
+      (map.feature[ty * map.w + tx] === Feature.Road || crosses(map, tx, ty));
     pen.channel = Line.Road;
     const mask = joinMask(isRoad, x, y);
     traceTrack(pen, mask, x, y, x, y, 1, ROAD_STRAY);
@@ -252,7 +349,7 @@ export class Lines {
       pen.stampBox(x + 0.5, y + 0.5, x + 1.5, y + 1.5);
   }
 
-  /** A bank along the middle of the tiles. A breached tile keeps a stump at each side. */
+  /** A bank along the middle of the tiles. A breached tile keeps a stump at each side, washed down towards the hole. */
   private drawDike(map: MapState, x: number, y: number, i: number): void {
     const { pen } = this;
     const isDike = (tx: number, ty: number): boolean =>
@@ -264,13 +361,23 @@ export class Lines {
         if (!((mask >> k) & 1)) continue;
         const sx = x + 0.5 + sideDx(k) * 0.5;
         const sy = y + 0.5 + sideDy(k) * 0.5;
-        pen.moveTo(sx, sy);
-        pen.lineTo(sx - sideDx(k) * 0.02, sy - sideDy(k) * 0.02);
+        this.fade(sx, sy, sx - sideDx(k) * 0.2, sy - sideDy(k) * 0.2, DIKE_FADES);
       }
       return;
     }
-    traceTrack(pen, mask, x, y, x, y, 1, DIKE_STRAY);
-    this.runOut(mask, x, y, 0.46);
+    // Two tiles that touch at a corner hold the water between them, so the bank goes on over the corner.
+    let corners = 0;
+    for (const dx of [-1, 1]) {
+      for (const dy of [-1, 1]) {
+        if (!isDike(x + dx, y + dy) || isDike(x + dx, y) || isDike(x, y + dy)) continue;
+        if (map.dikeHp[(y + dy) * map.w + x + dx] === 0) continue;
+        corners++;
+        pen.moveTo(middleX(x, y, x, 1, DIKE_STRAY), middleY(x, y, y, 1, DIKE_STRAY));
+        pen.lineTo(x + 0.5 + dx * 0.5, y + 0.5 + dy * 0.5);
+      }
+    }
+    if (mask !== 0 || corners === 0) traceTrack(pen, mask, x, y, x, y, 1, DIKE_STRAY);
+    if (corners === 0) this.runOut(mask, x, y, 0.46, DIKE_FADES);
   }
 
   /** A ditch along the middle of the tiles; it runs on into the river, to meet the water at its lowest. */
@@ -284,7 +391,7 @@ export class Lines {
     pen.channel = Line.Canal;
     const mask = joinMask(joins, x, y);
     traceTrack(pen, mask, x, y, x, y, 1, CANAL_STRAY);
-    this.runOut(mask, x, y, 0.3);
+    this.runOut(mask, x, y, 0.42, CANAL_FADES);
     for (let k = 0; k < 4; k++) {
       if (!isWater(x + sideDx(k), y + sideDy(k))) continue;
       const sx = x + 0.5 + sideDx(k) * 0.46;
@@ -296,32 +403,29 @@ export class Lines {
 
   /**
    * A line that ends in a tile runs on past the middle of it: water is held (or carried) by the whole
-   * tile, so the bank must not look as if there were a gap beside it.
+   * tile, so the bank must not look as if there were a gap beside it. On these last steps it gets lower
+   * and narrower, for no bank and no ditch ends as if cut off.
    */
-  private runOut(mask: number, x: number, y: number, far: number): void {
-    const { pen } = this;
+  private runOut(mask: number, x: number, y: number, far: number, fades: number): void {
     const mx = x + 0.5;
     const my = y + 0.5;
     if (mask === 0) {
-      pen.moveTo(mx - far * 0.6, my);
-      pen.lineTo(mx + far * 0.6, my);
+      this.fade(mx, my, mx - far, my, fades);
+      this.fade(mx, my, mx + far, my, fades);
       return;
     }
     for (let k = 0; k < 4; k++) {
-      if (mask !== 1 << k) continue;
-      pen.moveTo(mx, my);
-      pen.lineTo(mx - sideDx(k) * far, my - sideDy(k) * far);
+      if (mask === 1 << k) this.fade(mx, my, mx - sideDx(k) * far, my - sideDy(k) * far, fades);
     }
   }
 
-  private layYards(map: MapState, buildings: readonly Building[]): void {
-    this.yards.fill(0);
-    for (const b of buildings) {
-      const value = 1 + Math.round((SOFT_YARDS[b.type] ?? 0) * 100);
-      for (let y = Math.max(0, b.y); y < Math.min(map.h, b.y + b.h); y++) {
-        for (let x = Math.max(0, b.x); x < Math.min(map.w, b.x + b.w); x++) this.yards[y * map.w + x] = value;
-      }
-    }
+  /** A line that runs out into the ground. */
+  private fade(ax: number, ay: number, bx: number, by: number, fades: number): void {
+    const { pen } = this;
+    pen.moveTo(ax, ay);
+    pen.last = fades;
+    pen.lineTo(bx, by);
+    pen.last = 0;
   }
 
   /** Mixes everything that is drawn in and near a block into one number. */
@@ -338,6 +442,7 @@ export class Lines {
         h = Math.imul(h ^ (line | broken | ((this.yards[i] as number) << 4)), 16777619);
       }
     }
+    for (const w of this.waysIn(tx, ty)) h = Math.imul(h ^ w.sign, 16777619);
     return h;
   }
 }

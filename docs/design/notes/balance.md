@@ -9,6 +9,10 @@ tables again:
 Every game is the development mission (`dev`) from its usual seed, with the steward told to build a
 mastaba. The same game played twice gives the same table, line for line (checked in two separate runs).
 
+**Read the last dated section first.** Since 29 December 2026 grain takes 150 days and flax 120; every
+table and day above that section was played with 105 for both, when the first harvest came on day 202
+instead of 247.
+
 ## In short
 
 - **No number in `src/core/constants.ts`, `src/content/` or `src/core/mapgen.ts` was changed.** Three
@@ -293,6 +297,87 @@ What the steward learnt:
 - **To send a journey the town is waiting for** (`src/bots/journeys.ts`): it closes workshops for a day to find the hands, lets no lesser journey go first, and sends none on a morning when a card, a request or a feast has just drawn on the stores.
 - **To stop at the wharves it needs.** No wharf past the second is begun on a day when the stores hold all the fish they may. It still ends with six or seven in the larger missions: there the stores have grown, fish is no longer at its limit, and every wharf is at work. Waiting longer than a day before building cost missions 5 and 8 about half a year.
 - **To pave a way over the reeds** for homes that a flood channel shuts in.
+
+## 29 December 2026: the harvest in its season
+
+Grain now ripens in 150 days and flax in 120; both took 105, so that the reaping fell in the middle of winter. Why, with the evidence, the numbers that follow from it and the results of all eight missions: `missions.md`, 13. Here is what the steward had to learn, each point from a game that stalled or lost time:
+
+- **Flax is not grain.** It was pulled a month earlier when this was written; since 30 December, when it got a sowing season of its own, both can ripen from the same day (`missions.md`, 14). The steward took the first flax for the beginning of the grain harvest, counted a third less grain for the year and let fields and homes wait. It keeps the two apart now.
+- **The first crop counts as soon as it is sown.** Until its first harvest the steward knew nothing of its own yields and let the town grow by hope: at Thebes 270 people stood against a crop for 213, and the stores were empty for 75 days of the second year. From the last day of sowing on it reckons with what stands in the fields.
+- **Bread for the crews is baked before the flood.** The crews of the great works stood idle for want of bread in every flood season while 2,400 to 3,700 grain lay in store, because a bakery was thought of only when the bread was gone. Now it adds one at a time in the dry months, when the town is fed and has grain.
+- **A standing nearly reached is finished.** On gentle, mission 2 could stand for ever at 86 hundredths of the standing "town" with full stores and no place for one more home. When four fifths are reached, up to eight shrines more than usual may stand (14 for 280 people).
+- **This season's fields only.** What is ripe while the river is still high is last year's tail. It counted for next year's bread, and flax counted as grain.
+
+These are levers that every player has. No rule was changed to hide them. Together they won back about half of the time that the later harvest had cost the White Walls, and most or all of it at the other great works (`missions.md`, 13).
+
+(30 December 2026: seed has its season now, grain from day 90 and flax from day 120; `missions.md`, 14. The steward therefore counts on the harvest for day 276 instead of 270.)
+
+The tables of the development mission, printed afresh on 29 December, a day before the later sowing; they replace those of 25 December.
+
+Standard, 15 years (won in year 3, day 154):
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1      98         0 14 0 0 0                 89       75 (50)   village   14.8      751            0
+       2     234         0 0 26 0 0                150       98 (74)   village   15.1     1774            0
+       3     412         0 1 45 0 0                112       94 (78)      town   14.6     5608            0
+       4     466        0 1 27 18 0                204       97 (92)      town   13.2     4640            0
+       5     466        0 1 27 18 0                211       97 (93)      town   14.9     5844            0
+       6     466        0 1 27 18 0                286      100 (93)      town   13.9     5164            0
+       7     466        0 1 27 18 0                280      100 (93)      town   16.2     5847            0
+       8     466        0 1 27 18 0                309       97 (93)      town   15.8     5847            0
+       9     466        0 1 27 18 0                339       97 (93)      town   15.1     5843            0
+      10     466        0 1 27 18 0                362       97 (93)      town   13.9     5161            0
+      11     466        0 1 27 18 0                340       97 (93)      town   14.0     5161            0
+      12     481        3 1 27 18 0                323      100 (93)      town   15.8     5846            0
+      13     495        2 4 27 18 0                324       96 (91)      town   15.9     5633            0
+      14     566       1 12 21 24 0                255       97 (90)      town   17.9     5537            0
+      15     566       1 12 21 24 0                232       96 (90)      town   14.6     5360            0
+
+Gentle, 15 years (won in year 2, day 337):
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1      98         0 14 0 0 0                107       66 (50)   village   14.9      761            0
+       2     330         0 6 32 0 0                127       88 (62)   village   15.0     2930            0
+       3     423         0 0 47 0 0                 71      100 (78)      town   14.7     5629            0
+       4     423         0 0 47 0 0                208       95 (91)      town   13.3     4670            0
+       5     440         0 0 40 7 0                287       96 (91)      town   14.3     5297            0
+       6     477        0 0 29 18 0                293       97 (93)      town   14.1     5167            0
+       7     477        0 0 29 18 0                292       98 (93)      town   14.7     5496            0
+       8     477        0 0 29 18 0                314      100 (93)      town   14.4     5298            0
+       9     477        0 0 29 18 0                309       97 (93)      town   14.6     5494            0
+      10     477        0 0 29 18 0                326       97 (93)      town   15.0     5675            0
+      11     477        0 0 29 18 0                339       97 (93)      town   14.6     5496            0
+      12     487        2 0 29 18 0                336       99 (93)      town   14.9     5676            0
+      13     531        3 0 16 31 0                290      100 (94)      town   15.3     5509            0
+      14     531        3 0 16 31 0                260       98 (93)      town   16.1     5508            0
+      15     531        3 0 16 31 0                255       98 (93)      town   14.9     5507            0
+
+Hard, 15 years (won in year 2, day 343):
+
+    year  people  homes by rank 1-5  food days (least)  maat (least)  standing  flood  harvest  hunger days
+       1     112         0 16 0 0 0                 74       74 (49)   village   14.7      751            0
+       2     353        7 11 27 0 0                111       93 (73)      town   15.1     3075            0
+       3     446         0 2 48 0 0                 60      100 (77)      town   14.4     5409            0
+       4     446         0 2 48 0 0                166       94 (90)      town   11.3     3089            0
+       5     511        0 1 28 21 0                133       97 (82)      town   13.4     4767            0
+       6     491        0 5 28 17 0                135       97 (92)      town   12.9     4445            0
+       7     491        0 5 28 17 0                123       98 (92)      town   14.3     5442            0
+       8     496        0 4 28 18 0                162      100 (92)      town   13.7     4960            0
+       9     491        0 5 28 17 0                169       97 (93)      town   14.2     5303            0
+      10     491        0 5 28 17 0                198       97 (93)      town   15.0     5831            0
+      11     491        0 5 28 17 0                243       97 (92)      town   14.2     5306            0
+      12     501        2 5 28 17 0                242       98 (92)      town   14.9     5832            0
+      13     526        3 1 28 21 0                210       99 (92)      town   15.7     5688            0
+      14     547        3 4 28 21 0                193       96 (91)      town   17.3     5632            0
+      15     547        3 4 28 21 0                190       96 (92)      town   14.7     5455            0
+
+The free valleys, ten years, people at each year's end (none lost, no day of hunger):
+
+| Valley | Gentle | Standard | Hard |
+|---|---|---|---|
+| Small | 147 270 270 270 270 270 270 270 270 270 | 133 277 277 277 277 277 277 277 277 277 | 119 277 277 277 277 277 277 310 310 310 |
+| Wide | 147 349 414 414 414 462 503 552 552 557 | 126 288 441 441 441 472 474 540 594 618 | 105 293 379 439 439 439 540 608 608 608 |
+| Great | 145 336 612 476 612 828 828 828 828 828 | 147 339 608 556 583 723 795 780 795 795 | 154 306 594 492 573 729 835 843 851 860 |
 
 ## Asked of others
 

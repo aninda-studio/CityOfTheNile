@@ -71,6 +71,24 @@ function callSafely(call: () => void): void {
   }
 }
 
+/**
+ * Makes an object the same as another without another being put in its place, and gives it back: whoever holds it, or
+ * one of its lists of numbers, holds the right thing afterwards.
+ */
+function putBack<T extends object>(here: T, kept: T): T {
+  const [to, from] = [here, kept] as [Record<string, unknown>, Record<string, unknown>];
+  for (const key of Object.keys(to)) if (!(key in from)) delete to[key];
+  for (const [key, value] of Object.entries(from)) {
+    const list = to[key];
+    if (isList(value) && isList(list) && value.length === list.length) list.set(value);
+    else to[key] = value;
+  }
+  return here;
+}
+
+const isList = (it: unknown): it is Uint8Array | Uint16Array =>
+  it instanceof Uint8Array || it instanceof Uint16Array;
+
 /** Which serious alerts are showing, one bit each. */
 function seriousAlerts(s: GameState): number {
   let bits = 0;
@@ -239,9 +257,10 @@ export function createSession(content: Content, deps: SessionDeps): Session {
   }
 
   /**
-   * Puts the snapshot back into the same state object, so that whoever holds the state or the
-   * context keeps holding the right thing. The change counters of the map only ever go up, or the
-   * renderer would take its cached ground for current.
+   * Puts the snapshot back into the same objects: the state, its context, the map with its tables, and the buildings
+   * that stand there still. Whoever holds them keeps holding the right thing, and for the painted land and the people
+   * of the town a step back is a change like any other and not another valley, in which everything would begin anew.
+   * The change counters of the map only ever go up, or the renderer would take its cached ground for current.
    */
   function restore(g: Game, text: string): boolean {
     let old: GameState;
@@ -250,10 +269,16 @@ export function createSession(content: Content, deps: SessionDeps): Session {
     } catch {
       return false;
     }
-    const map = g.state.map;
+    const { map, buildings } = g.state;
     old.map.rev = Math.max(old.map.rev, map.rev) + 1;
     old.map.waterRev = Math.max(old.map.waterRev, map.waterRev) + 1;
     old.map.cropRev = Math.max(old.map.cropRev, map.cropRev) + 1;
+    old.map = putBack(map, old.map);
+    const standing = new Map(buildings.map((b) => [b.id, b]));
+    old.buildings = old.buildings.map((b) => {
+      const same = standing.get(b.id);
+      return same ? putBack(same, b) : b;
+    });
     Object.assign(g.state, old);
     g.ctx.cache = makeContext(content, g.state).cache;
     return true;

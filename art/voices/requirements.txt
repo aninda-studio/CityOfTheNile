@@ -1,0 +1,8 @@
+# For cutting, cleaning, packing and looking (make.py) ...
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+imageio-ffmpeg==0.8.2
+matplotlib==3.11.2
+# ... and for the two programs that listen (listen.py).
+ai-edge-litert==2.5.0

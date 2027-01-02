@@ -24,6 +24,7 @@ import {
   Feature,
   floodHeights,
   type GameState,
+  GOOD_IDS,
   type GoalDef,
   type GoodId,
   goalViews,
@@ -148,7 +149,7 @@ describe.each(PLANS)('mission $mission.id: what it offers', ({ mission, never, n
     expect(offered).toEqual(expect.arrayContaining(['scribes', 'school']));
     expect(mission.start.known).toContain('copperTools');
     // Mission 8 shows its great temple under its own name, the temple of Amun (ruling 1 of the
-    // historians' reports). Nothing else is read otherwise, and nothing is drawn otherwise.
+    // historians' reports). Nothing else is read otherwise. Mission 7 shows its temple in the form of its age.
     if (mission.id === 'm8') {
       expect(Object.keys(mission.readAs ?? {}).sort()).toEqual([
         'b.greatTemple',
@@ -156,7 +157,7 @@ describe.each(PLANS)('mission $mission.id: what it offers', ({ mission, never, n
         'b.greatTemple.h',
       ]);
     } else expect(mission.readAs).toBeUndefined();
-    expect(mission.drawAs).toBeUndefined();
+    expect(mission.drawAs).toEqual(mission.id === 'm7' ? { temple: 'templeEarly' } : undefined);
   });
 
   test('can build everything it offers: each discovery needed is known or can be learnt', () => {
@@ -264,7 +265,7 @@ describe('mission 7: what is new in the lake country', () => {
     expect(mission.historyCards).not.toContain('good.incense.h');
   });
 
-  test('the seven homes of the mastery goal recall the seven great houses of the real town', () => {
+  test('the seven homes of the mastery goal recall the row of great houses along the north wall of the town', () => {
     expect(mission.mastery).toContainEqual({ k: 'homes', level: 4, n: 7 });
     expect(mission.mastery).toContainEqual({ k: 'deliver', request: 'm7.residence' });
   });
@@ -370,13 +371,9 @@ describe.each(PLANS)('mission $mission.id: text', ({ mission }) => {
     expect(TEXT_EN[`${root}.date`]).toBe(`c. ${mission.yearBC} BC`);
     const cited = MISSION_SOURCES[mission.id];
     expect(cited.length).toBeGreaterThanOrEqual(2);
-    // Every citation is one the research documents list: a work, or a Wikipedia article they read.
+    // Every citation is a work that was opened for the game and stands in the list of the About screen.
     const works = new Set(SOURCES.flatMap((group) => group.works));
-    const articles = new Set(SOURCES.flatMap((group) => group.wikipedia));
-    for (const line of cited) {
-      const article = /^Wikipedia, "(.+)"$/.exec(line)?.[1];
-      expect(article ? articles.has(article) : works.has(line), line).toBe(true);
-    }
+    for (const line of cited) expect(works.has(line), line).toBe(true);
     expect(new Set(cited).size).toBe(cited.length);
     expect(TEXT_EN[`${root}.sources`].split('\n')).toEqual([...cited]);
   });
@@ -436,7 +433,7 @@ describe('missions 7 and 8: wording', () => {
     // Egyptian names; the Greek ones only to say that they are later.
     for (const name of ['Ta-she', 'Mer-wer', 'Ra-henet', 'Hetep-Senusret'])
       expect(m7('known'), name).toContain(name);
-    expect(m7('known')).toMatch(/"Moeris" is a later, Greek name/);
+    expect(m7('known')).toMatch(/"Moeris", the later, Greek name for the lake/);
     for (const [key, text] of textsOf('m7')) {
       // A citation carries the title of the work it cites, whatever names that uses.
       if (key.endsWith('.sources')) continue;
@@ -447,16 +444,24 @@ describe('missions 7 and 8: wording', () => {
     expect(m7('known')).toContain('Copper, not bronze, was still the everyday metal');
     expect(m7('changed')).toMatch(/king's pyramid beside it is not built in the game/);
     // Most of the papers are later than the mission, and the game's own works are called so.
-    expect(m7('known')).toMatch(/c\. 1825 BC, about fifty years after this mission/);
+    expect(m7('known')).toMatch(
+      /Most of them are later than this mission: the temple's papers belong mostly to the next two reigns/,
+    );
     expect(m7('changed')).toMatch(/are the game's own/);
-    expect(m7('changed')).toMatch(/none for Senusret II/);
-    // What could not be checked is said to be so.
-    expect(m7('changed')).toMatch(/by accounts we could not check/);
-    expect(m7('changed')).toMatch(/standard histories, which we could not re-read, place such schools/);
-    // Where the accounts of the town differ, both are given, and no single count is stated as known.
-    expect(m7('unsure')).toMatch(/Accounts of the town differ/);
-    expect(m7('unsure')).toMatch(/One counts seven great houses of about 2,700 square metres/);
-    expect(m7('unsure')).toMatch(/another, ten great houses of about 2,520/);
+    // The harbour for Punt was his too, but nothing says that he sent ships there.
+    expect(m7('changed')).toMatch(
+      /the inscribed stone of his first year, from a valley near by, does not speak of Punt, so there is no voyage/,
+    );
+    // What is known of the age and not of this town or this party is said to be so.
+    expect(m7('changed')).toMatch(/Sinai is the game's own, but such parties went in this age/);
+    expect(m7('changed')).toMatch(
+      /such schools are first known from this age\. That Hetep-Senusret had one is not/,
+    );
+    // The excavator's plan settles the count of the great houses; which name was whose part is a late finding.
+    expect(m7('known')).toMatch(/ten great houses of about 2,500 square metres/);
+    expect(m7('unsure')).toMatch(
+      /The papyri use two names\. By the latest study Hetep-Senusret was the larger/,
+    );
     // The local court is a guess for this date, as the cards of missions 5 and 6 say of theirs.
     expect(m7('changed')).toMatch(/The local court is our guess for this date/);
     expect(m7('unsure')).toMatch(/estimates run from about 3,000 to 9,000/);
@@ -474,14 +479,20 @@ describe('missions 7 and 8: wording', () => {
     expect(m8('brief')).toMatch(/Amun's own temple at Ipet-sut/);
     for (const [key, text] of textsOf('m8')) {
       expect(text, key).not.toMatch(/(her|Hatshepsut's) (great )?temple at (Ipet-sut|Karnak)/i);
+      // A citation carries the title of the work it cites, whatever names that uses.
+      if (key.endsWith('.sources')) continue;
       expect(text, key).not.toMatch(/Hypostyle|Luxor|Memnon|Ramesseum|Medinet|Deir el-/);
     }
-    // Seven months, in the words the ruling asks for; no years for the building of the terraced temple.
+    // Seven months, in the words the ruling asks for. Of the years of the terraced temple only what the
+    // builders' own dated notes give, and "about" before the year in which it was begun.
     expect(m8('known')).toMatch(
       /the inscription on its base says that the work in the quarry took seven months/,
     );
-    expect(m8('unsure')).toMatch(/By the one account we found, it was more than ten years in building/);
-    for (const [key, text] of textsOf('m8')) expect(text, key).not.toMatch(/1460|years 7|year 7 /);
+    expect(m8('unsure')).toMatch(/begun by about year 7 of the reign/);
+    expect(m8('unsure')).toMatch(/the builders' own dated notes run from year 10 to year 20/);
+    for (const [key, text] of textsOf('m8')) {
+      expect(text, key).not.toMatch(/1460|years 7|(?<!by about )year 7 /);
+    }
     // The obelisk left in the quarry is not said to be hers.
     expect(m8('unsure')).toMatch(/often linked with her, but that is not proven/);
     for (const [key, text] of textsOf('m8')) {
@@ -489,25 +500,36 @@ describe('missions 7 and 8: wording', () => {
     }
     // Where the evidence is thin, the card says so.
     expect(m8('unsure')).toMatch(/Where Punt lay is still argued/);
-    expect(m8('unsure')).toMatch(/Who designed the terraced temple is not known/);
-    expect(m8('unsure')).toMatch(/We did not find the size of the ships/);
+    expect(m8('unsure')).toMatch(
+      /often called its designer too, but we found no text of the time that says so/,
+    );
+    expect(m8('unsure')).toMatch(
+      /perhaps 20 metres long and nearly 5 wide: a copy built after the reliefs is of that size, and it sailed/,
+    );
+    expect(m8('unsure')).toMatch(
+      /may be of about her time, though the harbour is said to have been no longer usable by then/,
+    );
+    expect(m8('unsure')).toMatch(/How many men they carried is not known/);
     // The king's fleet came home before the mission begins: the player's voyage is the game's own.
     expect(m8('changed')).toMatch(/c\. 1471 BC, the year before this mission begins/);
     expect(m8('changed')).toMatch(/are the game's own/);
     // Bronze and the shaduf.
-    expect(m8('changed')).toMatch(/In the New Kingdom, the age of this mission, bronze became the main/);
+    expect(m8('changed')).toMatch(
+      /In the New Kingdom, the age of this mission, bronze became common beside copper/,
+    );
     expect(m8('changed')).toMatch(/The shaduf is left out/);
     // The gold of the obelisks' last stage: electrum on their upper parts, by the inscription on the
-    // base, and never a gilded shaft (ruling 3 of the historians' reports).
-    expect(m8('changed')).toMatch(/by the inscription on its base, in the one translation we found/);
+    // base and by two pictures of the time, and never a gilded shaft (ruling 3 of the historians' reports).
+    expect(m8('changed')).toMatch(/by the inscription on its base, the upper parts of the standing obelisk/);
+    expect(m8('changed')).toMatch(/Two tombs of the time show such obelisks red below and yellow above/);
+    expect(m8('changed')).toMatch(/How far down the shafts the metal went is not known/);
     expect(m8('changed')).toMatch(/upper parts .* were of electrum, a natural mix of gold and silver/);
     for (const [key, text] of textsOf('m8')) expect(text, key).not.toMatch(/gild|gilt/i);
-    // What rests on one account, on standard works nobody re-read, or on no source at all.
-    expect(m8('known')).toMatch(/by the standard histories, the widow of Thutmose II/);
-    expect(m8('unsure')).toMatch(/Standard histories, which we could not re-read, say/);
-    expect(m8('unsure')).toMatch(
-      /local courts and of physicians rests on evidence two to three centuries later/,
-    );
+    // Whose widow she was, and what nobody found: where she lived, what the city looked like, its courts.
+    expect(m8('known')).toMatch(/the widow of her half-brother Thutmose II/);
+    expect(m8('unsure')).toMatch(/how many people lived in it, we did not find/);
+    expect(m8('unsure')).toMatch(/where she mostly lived we did not find/);
+    expect(m8('unsure')).toMatch(/What is known of local courts comes from two to three centuries after her/);
     expect(M8_WASET.historyCards).toContain('b.rockTomb.h');
     expect(m8('known')).not.toMatch(/one barge/);
     expect(m8('after')).toMatch(/24 days or more/);
@@ -658,14 +680,17 @@ describe('missions 7 and 8: the valley can hold what the goals ask', () => {
 
 // ---------------------------------------------------------------- the steward plays
 
-/** Games already played, by mission, difficulty and length: a game is played once and read by several tests. */
+/**
+ * Games already played, by mission, difficulty, length and start: a game is played once and read by
+ * several tests. Without a `seed` it is the mission's own valley, which every player gets.
+ */
 const played = new Map<string, Run>();
 
-function game(mission: MissionDef, difficulty: Difficulty, years: number): Run {
-  const key = `${mission.id} ${difficulty} ${years}`;
+function game(mission: MissionDef, difficulty: Difficulty, years: number, seed?: number): Run {
+  const key = `${mission.id} ${difficulty} ${years} ${seed ?? 'own'}`;
   let run = played.get(key);
   if (!run) {
-    run = play({ content: CONTENT, mission: mission.id, difficulty, years });
+    run = play({ content: CONTENT, mission: mission.id, difficulty, years, seed });
     played.set(key, run);
   }
   return run;
@@ -737,10 +762,30 @@ describe('mission 7: how the steward won the new land', () => {
       expect(yearOf(run, 'school')).toBeLessThanOrEqual(3);
       // The Residence was sent its grain: the request falls inside the mission and can be met.
       expect(run.s.events.requests.map((r) => r.state)).toEqual(['met']);
-      // On hard the same mission is won too, later.
-      const hard = game(M7_FAIYUM, 'hard', PLANS[0].hardYears);
-      expect(wonInYear(hard)).toBeLessThanOrEqual(PLANS[0].hardYears);
-      expect(wonInYear(hard)).toBeGreaterThanOrEqual(wonInYear(run));
+    },
+    LONG,
+  );
+
+  test(
+    'on hard too, and later than on standard, taken over four valleys',
+    () => {
+      const [{ years, hardYears }] = PLANS;
+      const [standard, hard] = [
+        wonInYear(game(M7_FAIYUM, 'standard', years)),
+        wonInYear(game(M7_FAIYUM, 'hard', hardYears)),
+      ];
+      expect(hard).toBeLessThanOrEqual(hardYears);
+      expect(hard).toBeGreaterThanOrEqual(standard);
+      // One game says little: a change of a day anywhere moves the end by months either way.
+      const days = (difficulty: Difficulty): number[] =>
+        [undefined, 11, 12, 13].map(
+          (seed) => game(M7_FAIYUM, difficulty, hardYears, seed).milestones.get('mission won') ?? -1,
+        );
+      const all = { standard: days('standard'), hard: days('hard') };
+      // A game that is not won has no day to compare.
+      expect([...all.standard, ...all.hard].filter((day) => day < 0)).toEqual([]);
+      const mean = (of: number[]): number => of.reduce((sum, day) => sum + day, 0) / of.length;
+      expect(mean(all.hard)).toBeGreaterThan(mean(all.standard));
     },
     LONG,
   );
@@ -780,18 +825,20 @@ describe('mission 8: how the steward built at Waset', () => {
  * The two things a player adds to the steward's town in the scripted game below: a small temple beside
  * as many good homes as it can stand near, and a school beside the same homes. The steward puts each
  * where it first finds room, never by the same homes, and so its homes of the fourth rank wait for ever.
+ * The school is begun on the first morning its goods are in store, for papyrus is scarce here and the
+ * steward gives up a site that has waited for five months.
  */
-function templeAndSchool(from: number): (s: GameState, ctx: SimContext) => void {
+function templeAndSchool(from: number, schoolBegun: () => void): (s: GameState, ctx: SimContext) => void {
   const near = (home: Building, x: number, y: number, steps: number): boolean =>
     Math.abs(home.x + 1 - x) + Math.abs(home.y + 1 - y) <= steps;
-  /** Places the building by the most of `homes`, on ground that most floods spare. Returns those near it. */
+  /** Places the building by the most of `homes`, on ground that all but the highest floods spare. Returns those near it. */
   const placeBy = (s: GameState, ctx: SimContext, b: BuildingId, homes: Building[], steps: number) => {
     const { w, h } = CONTENT.buildings[b];
     const floods = floodHeights(s.map);
     let best = { x: -1, y: -1, served: [] as Building[] };
     for (let y = 0; y < s.map.h - h; y++) {
       for (let x = 0; x < s.map.w - w; x++) {
-        if (floods[y * s.map.w + x] < 16 || !checkPlacement(s, ctx, b, x, y).ok) continue;
+        if (floods[y * s.map.w + x] < 17 || !checkPlacement(s, ctx, b, x, y).ok) continue;
         const served = homes.filter((home) => near(home, x + w / 2, y + h / 2, steps));
         if (served.length > best.served.length) best = { x, y, served };
       }
@@ -799,11 +846,17 @@ function templeAndSchool(from: number): (s: GameState, ctx: SimContext) => void 
     expect(applyCommand(s, ctx, { t: 'place', b, x: best.x, y: best.y })).toMatchObject({ ok: true });
     return best.served;
   };
+  const { cost } = CONTENT.buildings.school;
+  const inStore = (s: GameState) => GOOD_IDS.every((g) => s.stock[g] >= (cost[g] ?? 0));
   let served: Building[] = [];
+  let begun = false;
   return (s, ctx) => {
     const good = s.buildings.filter((b) => b.type === 'house' && (b.level ?? 1) >= 3);
     if (s.day === from) served = placeBy(s, ctx, 'temple', good, 14);
-    if (s.day === from + 1) placeBy(s, ctx, 'school', served, 12);
+    if (s.day <= from || begun || !inStore(s)) return;
+    begun = true;
+    placeBy(s, ctx, 'school', served, 12);
+    schoolBegun();
   };
 }
 
@@ -812,29 +865,34 @@ describe('mission 8: homes of the fifth rank', () => {
     expect(M8_WASET.mastery).toContainEqual({ k: 'homes', level: 5, n: 4 });
   });
 
-  // `every`: whether the same game also meets the other two mastery goals, the obelisks in time and the
-  // city. On hard it does not, and the mission takes longer: most starting days fail there.
+  // The same game also meets the other two mastery goals, the obelisks in time and the city. Which days
+  // succeed is in the notes (`missions.md`, 12.1): they change with every small change of the rules, so
+  // look for others there before you doubt the goal.
   test.each([
-    ['gentle', 1000, 10, true],
-    ['standard', 1250, 10, true],
-    ['hard', 1250, 11, false],
+    ['gentle', 1375, 10],
+    ['standard', 1350, 10],
+    ['hard', 1575, 10],
   ] as const)(
-    'a scripted game on %s: with a temple and a school beside the same homes from day %i, the goal is met and the mission won within %i years',
-    (difficulty, from, years, every) => {
+    'a scripted game on %s: with a temple and a school beside the same homes from day %i, all three mastery goals are met and the mission won within %i years',
+    (difficulty, from, years) => {
+      let schools = 0;
       const run = play({
         content: CONTENT,
         mission: M8_WASET.id,
         difficulty,
         years,
-        eachDay: templeAndSchool(from),
+        eachDay: templeAndSchool(from, () => {
+          schools += 1;
+        }),
       });
+      // Without it the script would prove nothing: whatever came of the homes, the steward did alone.
+      expect(schools).toBe(1);
       expect(run.broken).toBe('');
       expect(run.lostOn).toBe(-1);
       expect(wonInYear(run)).toBeLessThanOrEqual(years);
       const mastery = goalViews(run.s, run.ctx).filter((g) => g.mastery);
-      const fifthRank = M8_WASET.mastery.findIndex((g) => g.k === 'homes');
-      expect(mastery[fifthRank].done).toBe(true);
-      if (every) expect(mastery.filter((g) => !g.done)).toEqual([]);
+      expect(mastery).toHaveLength(M8_WASET.mastery.length);
+      expect(mastery.filter((g) => !g.done)).toEqual([]);
       // The best homes did not eat the works' share: both stand, and there is incense to spare.
       expect(run.s.stock.incense).toBeGreaterThan(0);
     },

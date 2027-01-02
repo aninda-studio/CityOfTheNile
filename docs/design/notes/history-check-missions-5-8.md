@@ -2,6 +2,8 @@
 
 24 December 2026. The accuracy pass, part two of three. Every statement of historical fact that a player reads in missions 5 and 6 was set beside the research in `docs/research/egypt/` and the designer's rulings. This file lists each statement, what supports it and what was done. Missions 7 and 8 and free building follow in the second half of the file, checked the same day by a second engineer: their totals begin at "Totals for missions 7 and 8 and free building".
 
+**Read a second time on 27 and 28 December 2026.** Where a row below disagrees with `history-check-second-reading.md`, that file holds: 113 sentences have changed since.
+
 ## Progress
 
 (One line for each file as soon as it is checked and corrected. Whoever takes this work over begins where the lines end.)

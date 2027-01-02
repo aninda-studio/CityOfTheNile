@@ -297,7 +297,7 @@ const LEAN_YEAR = 0.7;
 /** Days of food kept in hand beyond what the sums need: for bread and beer, spoiling and a lean flood. */
 const SPARE_DAYS = 75;
 /** About when the grain comes in, as a day of the year. */
-const HARVEST_DAY = 215;
+const HARVEST_DAY = 260;
 const GRANARY_HOLDS = 600;
 const START_HOMES = 8;
 /** The town the player is aiming at: well past the two hundred the test asks for. */

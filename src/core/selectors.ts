@@ -21,7 +21,7 @@ import {
   underWater,
 } from './economy';
 import { goodsList } from './events';
-import { fieldCounts, fieldDemand, isSowable, SOW_LAST_DAY, yieldIfSown } from './farming';
+import { fieldCounts, fieldDemand, isSowable, SOW_LAST_DAY, sowingFrom, yieldIfSown } from './farming';
 import { floodHeights } from './flood';
 import {
   declinePatience,
@@ -625,11 +625,14 @@ function fieldLines(s: GameState, tile: number): Line[] {
     const tone: Tone = stage === CropStage.Ripe ? 'good' : 'plain';
     return [say('line.fieldCrop', { crop, stage: `stage.crop.${stage}`, n: map.cropYield[tile] / 10 }, tone)];
   }
+  if (stage === CropStage.Stubble) return [say('line.fieldStubble', { crop })];
   if (map.water[tile] === 1) return [say('line.fieldUnderWater', { crop })];
   const doy = dayOfYear(s.day);
   if (isSowable(map, tile, doy))
     return [say('line.fieldSowable', { crop, n: yieldIfSown(map, tile) / 10 }, 'good')];
   if (doy > SOW_LAST_DAY) return [say('line.fieldTooLate', { crop })];
+  if (doy < sowingFrom(map.crop[tile]) && map.wet[tile] >= K.sowMoisture)
+    return [say(`line.fieldTooEarly.${map.crop[tile]}`)];
   return [say('line.fieldTooDry', { crop }, 'warn')];
 }
 
@@ -720,7 +723,7 @@ function labourNote(s: GameState): Line {
   const fields = fieldCounts(s);
   if (fields.ripe > 0) return say('line.labourHarvest', { n: fields.ripe });
   if (fields.sowable > 0) return say('line.labourSowing', { n: fields.sowable });
-  if (seasonOf(s.day) === 0 && fields.fields > 0) return say('line.labourAkhet');
+  if (seasonOf(s.day) === 0 && fields.fields > 0 && fields.growing === 0) return say('line.labourAkhet');
   return say('line.labourCalm', { n: Math.floor(lab.free + EPS) });
 }
 

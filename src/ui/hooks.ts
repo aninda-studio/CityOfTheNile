@@ -5,6 +5,7 @@
 import { createContext } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AudioEngine, Session, Settings, SoundId } from '../app/contract';
+import type { MetStore } from '../app/met';
 import type { HapticKind, Native } from '../app/native';
 import type { ProgressStore } from '../app/progress';
 import type { SettingsStore } from '../app/settings';
@@ -18,6 +19,8 @@ export interface Services {
   settings: SettingsStore;
   storage: GameStorage;
   progress: ProgressStore;
+  /** The kinds of beasts and birds that the player has looked at closely. */
+  met: MetStore;
   native: Native;
   /** The sound, or null while it has not loaded or where there is none. Ask every time. */
   audio(): AudioEngine | null;

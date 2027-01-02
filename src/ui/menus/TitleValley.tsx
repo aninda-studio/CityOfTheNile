@@ -26,6 +26,8 @@ const DRIFT_ALONG_MS = 96_000;
 const DRIFT_ACROSS_MS = 150_000;
 /** Frames drawn after a change of size even when nothing moves, so that every picture has loaded. */
 const SETTLE_FRAMES = 4;
+/** The valley may stay under its veil for so long until its pictures are there: the buttons before it can be used meanwhile. */
+const PATIENCE_MS = 10_000;
 /** The flood height the lens would show; the lens is off, but the renderer wants a number. */
 const NO_LENS_LEVEL = 16;
 
@@ -53,7 +55,7 @@ export function TitleValley({ content, still }: TitleValleyProps) {
     let frame = 0;
     /** True while the pictures of the valley are on their way. */
     let waiting = true;
-    void whenPictured(renderer, state, content).then(() => {
+    void whenPictured(renderer, state, ctx, PATIENCE_MS).then(() => {
       waiting = false;
     });
 

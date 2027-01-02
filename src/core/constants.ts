@@ -37,12 +37,16 @@ export const K = {
 
   // ---- fields
   sowMoisture: 50, // least moisture for sowing
+  grainFrom: 90, // day of the year from which grain is sown: the first of the fourth month of Akhet
+  flaxFrom: 120, // and flax: the first day of Peret
   sowWork: 2, // labour-days to sow one tile
   harvestWork: 4, // labour-days to harvest one tile
   careWork: 0.02, // workers needed per growing tile
-  growDays: 105, // days from sowing to ripe
+  growDays: 150, // days from sowing to ripe grain
+  flaxDays: 120, // and to flax that can be pulled
   ripeGrace: 30, // days a ripe crop stands before it starts to waste
   ripeLoss: 0.03, // share of the yield lost per day after that
+  stubbleDays: 85, // days until the stubble is grazed off and trodden down, and the ground lies bare
   grainYield: 6, // units from one tile sown in soil that is wet through
   flaxYield: 4,
   oxPloughSowFactor: 0.6,

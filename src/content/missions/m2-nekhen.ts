@@ -10,13 +10,32 @@
 // the shrine of a named god: that the falcon god was worshipped here this early is inferred from
 // later evidence. The market is a guess at this date and the history card says so.
 //
-// Early here, and said to be so on the card: the brickyard and mud-brick homes (the houses found at
-// Nekhen were of wooden posts; mud brick in bulk at this date is unverified in the research), and
-// dikes and canals (the oldest evidence is a macehead of c. 3100 BC: document 1, section 11). The
+// Early or guessed here, and said to be so on the card: dikes and canals (the oldest evidence is a
+// macehead of c. 3100 BC: document 1, section 11), and the brickyard and mud-brick homes (the houses
+// found at Nekhen were of wooden posts; Nubt had houses and a thick wall of brick in this age). The
 // local court and the river trade with Nubt and Tjeni are the game's own, and the card says so.
+//
+// The potter's wheel of the rules is about a thousand years younger than this town. What potters had
+// was a low stand that turns slowly, so missions 2 to 5 show the discovery as that (`readAs` below;
+// src/content/text/early-crafts.en.ts), and the note on bread and beer tells of this age's breweries.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+import { NO_WRITING, TURNING_STAND } from '../text/early-crafts.en';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m2';
+
+/**
+ * The potter's wheel is about a thousand years younger than this mission: it is shown as the low
+ * turning stand that came before it. The note on bread and beer tells of the breweries of this age, not of
+ * the bakeries of Giza, and those on the stores tell of pits and bins, not of the magazines of kings. And there
+ * is no writing yet: nobody asks for more scribes.
+ */
+const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
+  [...TURNING_STAND, ...NO_WRITING, 'b.bakery.h', 'b.granary.h', 'b.storehouse.h'].map((key) => [
+    key,
+    `${TEXT}.as.${key}`,
+  ]),
+);
 
 const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({
   key: `card.${id}.o${n}`,
@@ -171,5 +190,8 @@ export const M2_NEKHEN: MissionDef = {
     },
   ],
   tutorial: TUTORIAL,
-  historyCards: ['b.market.h', 'b.bakery.h', 'note.floodNames', 'note.maat', 'note.sources.early'],
+  readAs: READ_AS,
+  drawAs: FORMS.m2,
+  // The note on bread and beer by the mission's own key: the briefing shows this card before `readAs` holds.
+  historyCards: ['b.market.h', `${TEXT}.as.b.bakery.h`, 'note.floodNames', 'note.maat'],
 };

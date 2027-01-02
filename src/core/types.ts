@@ -236,7 +236,7 @@ export interface MapState {
   dikeHp: Uint8Array; // 0..100 condition of a dike tile; 0 = breached
   crop: Uint8Array; // CropId: the tile is a field of this crop (0 = not a field)
   cropStage: Uint8Array; // CropStageId
-  cropAge: Uint8Array; // days since sowing, capped at 255
+  cropAge: Uint8Array; // days since sowing, on stubble since the harvest; capped at 255
   cropYield: Uint8Array; // expected yield fixed at sowing, in tenths of a unit
   bld: Uint16Array; // id of the building standing here, 0 if none
   /** Bumped when terrain, features, plans or building footprints change. */
@@ -294,6 +294,12 @@ export interface Building {
   paused: boolean;
   /** Small fixed number for visual variety. */
   variant: number;
+  /**
+   * The day (`GameState.day`) on which it was finished. Absent for what stood there when the mission began and
+   * in games saved before this was kept: older than anyone needs to know. Only the look of the town asks
+   * for it (yards and rubbish grow round what has stood for a while); no rule does.
+   */
+  since?: number;
   /** Finished, switched on, in repair and staffed well enough to serve: set daily by the labour step. */
   active: boolean;
   /**
@@ -579,12 +585,12 @@ export interface MissionDef {
   cards: readonly CardDef[];
   tutorial?: readonly TutorialStepDef[];
   /**
-   * What the mission's history card shows after its own three parts (`${text}.known`, `.unsure` and
-   * `.changed`), as text keys in the order they are shown. A key that is the title of a group of
-   * sources (`note.sources.<subject>`, see src/content/sources.ts) lists that group's works; any
-   * other key that has text is shown as a note under the name of its subject: `b.<id>.h` for a
-   * building, `good.<id>.h` for a good, `disc.<id>.h` for a discovery, `note.<name>` for a note that
-   * stands alone. A key without text is left out.
+   * The notes the mission's history card shows after its own three parts (`${text}.known`, `.unsure`
+   * and `.changed`), as text keys in the order they are shown, each under the name of its subject:
+   * `b.<id>.h` for a building, `good.<id>.h` for a good, `disc.<id>.h` for a discovery, `note.<name>`
+   * for a note that stands alone, and `${text}.as.<key>` for a note that this mission reads otherwise
+   * (the card is also read in the briefing, before `readAs` holds). A key without text is left out. The
+   * works behind each note (src/content/note-works.ts) are listed at the card's end by themselves.
    */
   historyCards: readonly string[];
   /**
@@ -596,10 +602,11 @@ export interface MissionDef {
   readAs?: Readonly<Record<string, string>>;
   /**
    * Buildings this mission shows with another drawing: the building on the left is drawn, on the map
-   * and as an icon, with the drawing named on the right ('granary' as 'storePit'; the art lists the
-   * names it has). The footprint stays the building's own. A key that begins 'good:' gives a good
-   * another picture in the same way ('good:mudbrick' as a heap of dried mud). It changes nothing but
-   * pictures: the rules never read it.
+   * and as an icon, with the drawing named on the right ('granary' as 'storePit'). That is a name in the
+   * list of photographs (src/art/pictures.json); where the old drawings, which still make the icons, do
+   * not have it, they keep the building's own. The footprint stays the building's own. A key that begins
+   * 'good:' gives a good another picture in the same way ('good:mudbrick' as a heap of dried mud). It
+   * changes nothing but pictures: the rules never read it.
    */
   drawAs?: Readonly<Partial<Record<BuildingId | `good:${GoodId}`, string>>>;
 }
@@ -626,6 +633,8 @@ export interface FloodReport {
   buildingsLost: number;
   dikesBreached: number;
   foodLost: number;
+  /** Ripe fields the river took before they were cut. Not there when there were none. */
+  ripeLost?: number;
 }
 
 export interface FloodState {
@@ -786,7 +795,9 @@ export interface YearRecord {
 
 export interface StatsState {
   years: YearRecord[];
+  /** Units of grain and flax that reached the stores since the new year. */
   harvestThisYear: number;
+  /** Fields reaped in the latest harvest: the count starts again when the flood has gone, not at the new year. */
   fieldsHarvestedThisYear: number;
   hungerDaysThisYear: number;
   yearsWithoutFamine: number;

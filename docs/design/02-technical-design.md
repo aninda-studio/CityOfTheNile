@@ -103,12 +103,13 @@ Add `mounds` rises inside the basin (soil, 19 to 21 cubits, 3 to 5 tiles across)
 ### 5.5 Fields (`farming.ts`)
 
 - A field tile is any tile with `crop != 0`. Stages: `Empty`, `Sown`, `Growing`, `Ripe`, `Stubble`.
-- **Sowable:** stage `Empty` (a field bears one crop a year, as the flooded land did: stubble is not sown again), not covered by water, `wet >= K.sowMoisture`, and `doy <= 200`.
-- Today's labour-days = `farmHands * productivity` plus the carry in `acc.farm`. Spend first on harvest (ripe tiles in index order, `K.harvestWork` each), then on sowing (`sowWork` each). Carry what is left, up to one tile's worth.
+- **Sowable:** stage `Empty` (a field bears one crop a year, as the flooded land did: stubble is not sown again), not covered by water, `wet >= K.sowMoisture`, not before the crop's own season (`sowingFrom`: grain from `K.grainFrom`, day 90, the first of the fourth month of Akhet; flax from `K.flaxFrom`, day 120, the first of Peret), and `doy <= SOW_LAST_DAY` (180), so that the last grain is ripe on day 330, when the river gauges give their first forecast. A field that is damp enough before its season says on its card when the seed goes in. (Until 30 December 2026 seed went in on any day from the new year on, also in the flood; why that changed: `notes/missions.md`, 14.)
+- Today's labour-days = `farmHands * productivity` plus the carry in `acc.farm`. Spend first on harvest (ripe tiles, `K.harvestWork` each), then on sowing (`sowWork` each). Both go plot after plot in the fixed order of `src/core/plots.ts`: strips side by side from the third mission on, small uneven patches before it; over the land from north to south, with a front made ragged by chance (up to 12 tiles before or behind). Carry what is left, up to one tile's worth.
 - **Sow:** stage `Sown`, age 0, `cropYield = round(10 * base * max(0.5, min(1, wet/80)))` where base is `K.grainYield` or `K.flaxYield`. There is no soil fertility: one crop a year did not exhaust land the flood covered (research document 1, section 9). What the ground gives depends on its moisture alone.
-- **Grow:** age rises daily; `Growing` at 10 days; `Ripe` at `K.growDays`. A ripe crop older than `K.growDays + K.ripeGrace` loses `K.ripeLoss` of its yield a day.
-- **Harvest:** add `cropYield/10 * reachFactor(store distance at the tile)` of grain or flax to the stores (what does not fit is lost, with an alert); stage `Stubble`; count it in the year's statistics; `fx harvest` (at most a few per day).
-- At new year all `Stubble` becomes `Empty`.
+- **Grow:** age rises daily; `Growing` at 10 days; `Ripe` when the crop has had its days (`daysToRipe`): grain `K.growDays` (150), flax `K.flaxDays` (120). A ripe crop that stands more than `K.ripeGrace` days longer loses `K.ripeLoss` of its yield a day. (Until 29 December 2026 both had 105 days, and the harvest fell in the middle of winter; the evidence is in `docs/research/visual/land-plants.md`, what the change did to the missions in `notes/missions.md`, 13.)
+- **Harvest:** add `cropYield/10 * reachFactor(store distance at the tile)` of grain or flax to the stores (what does not fit is lost, with an alert); stage `Stubble`; count it in the statistics; `fx harvest` (at most a few per day). The count of fields (`stats.fieldsHarvestedThisYear`, asked by the goal `fields`) starts again when the flood has gone (`NEW_HARVEST_DAY`, day 118), so that a harvest which runs over the new year is one harvest; the amount of the year (`harvestThisYear`) starts at the new year.
+- On stubble the age counts the days since the harvest, because it is grazed off and trodden down. After `K.stubbleDays` (85), or under water, it becomes `Empty`; the new year changes nothing on the fields.
+- When the river takes ripe corn, the flood's report counts the fields (`ripeLost`) and the log names them.
 
 ### 5.6 Stores and production (`economy.ts`)
 
@@ -221,7 +222,7 @@ One function per view type in `views.ts`: `hudView`, `buildOptions`, `paintOptio
 - The view is from above and slightly in front. Ground tiles are squares of `TILE` world pixels; a building stands on its footprint and rises up the screen, hiding part of what is behind (north of) it.
 - Layers, back to front: ground (terrain, shore, height shading); field marks and crops; canals, dikes, roads, plans; river and flood water with moving ripples; shadows; things that stand up, sorted by the south edge of their footprint (trees, buildings, great works, people, boats); lens tint; ghost; effects (sparkles, dust, floating numbers).
 - Ground is cached in chunks of 16 by 16 tiles and redrawn only when `map.rev` or `cropRev` changes; water is drawn over it each frame from `map.water` with a cheap animated pattern. Building sprites are cached per type, level, stage and zoom step.
-- The camera never shows more than a small margin beyond the map. Zoom from `ZOOM_MIN` to `ZOOM_MAX`; device pixel ratio is capped at 2.
+- The camera never shows more than a small margin beyond the map. Zoom from `ZOOM_MIN` to `ZOOM_MAX`; device pixel ratio is capped at 2, and at 1 on a machine that turns out to have no graphics chip (`notes/pictures.md`, "The pace").
 - Every building type must be recognisable at zoom 1 on a phone and distinct in silhouette, not only in colour.
 - Reduced motion switches off ripples, sways and walking figures.
 - Target: 60 frames a second on a mid-range phone, never under 30 on a low-end one, on a map of 96 by 128 tiles with 400 buildings.
@@ -247,6 +248,8 @@ One function per view type in `views.ts`: `hudView`, `buildOptions`, `paintOptio
 
 ## 9. Budgets
 
-- Web bundle under 1.5 MB uncompressed; release APK under 3 MB.
+- The build at most 20 MB of pictures and letters, 4 MB of bodies, 1 MB of voices and 2.5 MB of scripts (about 0.7 MB as they
+  come over the line); release APK under 25 MB. `npm run build` and `scripts/ci/check-apk.sh` refuse more. (Before the painted
+  pictures, the living town and PixiJS: a web bundle of 1.5 MB, an APK of 3 MB.)
 - Start to title screen under 2 seconds on a mid-range phone.
 - A day step under 4 ms on a mid-range phone at 400 buildings.

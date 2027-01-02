@@ -29,6 +29,8 @@ export interface Viewport {
   /** Backing store size in device pixels. */
   pxW: number;
   pxH: number;
+  /** How many of the points across that the device could show the canvas has: 1, or less where it was made coarser. */
+  share: number;
 }
 
 /** Where the map sits on the canvas this frame, in whole device pixels. */
@@ -58,14 +60,17 @@ export function clampZoom(zoom: number): number {
   return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom));
 }
 
-export function makeViewport(cssW: number, cssH: number, dpr: number): Viewport {
-  const d = capDpr(dpr);
+/** `most`: more device pixels than this for one of the page's are not used, though the screen may have them. */
+export function makeViewport(cssW: number, cssH: number, dpr: number, most = DPR_MAX): Viewport {
+  const full = capDpr(dpr);
+  const d = Math.min(full, most);
   return {
     cssW: Math.max(0, cssW),
     cssH: Math.max(0, cssH),
     dpr: d,
     pxW: Math.max(0, Math.round(cssW * d)),
     pxH: Math.max(0, Math.round(cssH * d)),
+    share: d / full,
   };
 }
 

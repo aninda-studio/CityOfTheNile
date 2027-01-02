@@ -13,8 +13,13 @@ The scripts are under the game's licence (GPL-3.0-or-later); the pictures are CC
 | `blender/models/` | the models, one file for each group of buildings |
 | `blender/bake.py` | takes the pictures |
 | `blender/listing.py` | keeps the list of pictures that the game reads |
+| `blender/floors.py` | reads off the models where one can stand and walk in a yard |
+| `blender/ground.py` | makes the seamless pictures of sand, earth, crops, reeds and rock |
+| `blender/live/`, `blender/figures.py` | the bodies of whatever moves: people, beasts, birds, their loads and tools |
 | `../public/art/` | the finished pictures (WebP) |
+| `voices/` | the voices of the animals: field recordings under free licences, cut and cleaned (its own [README](voices/README.md)) |
 | `../src/art/pictures.json` | their list: sizes, places, shadows, where smoke rises |
+| `../src/art/floors.json`, `../src/art/live.json` | the lists of floors and of moving bodies |
 | `../.github/workflows/pictures.yml` | makes all pictures on GitHub's machines, many at a time |
 
 ## The look
@@ -81,7 +86,7 @@ The function describes the finished, busy building once. The kit makes the other
 |---|---|
 | idle | leaves out what is in `working()`; doors made with `doorway` are shut |
 | work | everything; people and beasts as places for living figures |
-| building site, 4 steps | cuts the walls at rising heights, leaves out `core`, `item`, `fragile`, adds pegs, brick, scaffolds, builders |
+| building site, 4 steps | cuts the walls at rising heights, leaves out `core`, `item`, `fragile`, adds pegs, brick, scaffolds, builders; a model with `site='own'` gets only the pegs, and says itself (`building()`, `only('site')`) what lies about |
 | damaged | breaks a corner out of the largest rooms, adds rubble, cracks and flood mud, leaves out `fragile` |
 
 So put walls and stairs in plain, roofs and inner solids in `core()` (the kit's `walls` does it), loose
@@ -104,3 +109,44 @@ python art/blender/listing.py tidy                   # drops pictures that are n
 ```
 
 The sheet also shows each picture at the size it has on a telephone. Judge that row first.
+
+**After every change to a model with a yard, a pen or a court** its floor has to be read anew, or people and beasts go by the old walls:
+
+```
+python art/blender/floors.py look bakery             # the floor as a picture: art/blender/out/floor-bakery-….png
+python art/blender/floors.py make bakery             # into src/art/floors.json
+```
+
+A place for somebody (`person`, `goat` and so on) must lie on that floor, and the floor must lead from there to the door.
+
+## Moving bodies
+
+Whatever moves on the map is a body in three dimensions, posed and lit by the graphics chip while the game runs. What such a body is, and what the game expects of it, is
+contract 2 of `docs/design/notes/living-town.md`; the measures come from the evidence sheets, as everywhere.
+
+```
+python art/blender/figures.py list                   # skeletons, movements, bodies
+python art/blender/figures.py build farm             # one file of live/ into the cache
+python art/blender/figures.py look cow walk graze    # a sheet of it, as the game shows it: art/blender/out/live-cow.png
+python art/blender/figures.py aboard ship row        # a boat with her crew at their places: art/blender/out/aboard-ship.png
+python art/blender/figures.py make farm              # into the game's files
+npx biome check --write src/art/live.json src/art/live-coats.json
+```
+
+`look` draws from the cache: after a change `build` comes first.
+
+| File in `live/` | What it gives |
+|---|---|
+| `kit.py`, `mesh.py` | the class `Body`: cones round the bones, sheets, tubes, turned shapes, melted into one skin |
+| `pose.py`, `gaits.py` | turning joints, reaching for a point, planting a foot; waves and steps |
+| `folk.py`, `cloth.py` | people: postures from the feet up, and what they wear |
+| `four.py`, `paw.py`, `bird.py` | beasts on hooves, on paws, on two legs with folded or spread wings |
+| the others | the bodies and movements themselves, by kind of beast or by work |
+
+- **Cones that follow one another along a back or a leg belong to one `chain`.** Else they swell where they meet, and the beast has humps at withers and hips.
+- **`build` says when a hand or a foot falls short** of the place where it should be. More than about three hundredths of the height is seen.
+- **Loads, tools and horns are things of their own** on the bearer's skeleton, drawn in the bearer's first four colours. So one goat is enough for four sorts of horns.
+- **What a herd does most is not standing still.** Beasts that feed have the movement `forage`: a creeping step with the mouth on the ground.
+- **Coats** stand in `COATS` of each file, with the missions they belong to and how common they are. In every age the shares of a kind have to add up to one.
+- **Weight:** at most 700 triangles near by and about 180 from afar, small birds far fewer; all bodies together at most 4 MB. A movement costs 16 bytes for each bone and moment, so a skeleton is shared wherever it
+  can be.

@@ -286,7 +286,7 @@ def climber(points, m='fig', wide=0.05, seed=0):
 
 # ---------------------------------------------------------------- waterside plants
 
-def papyrus_clump(x, y, n=26, h=0.72, spread=0.16, seed=0, m='papyrusgreen', heads=True):
+def papyrus_clump(x, y, n=26, h=0.72, spread=0.16, seed=0, m='papyrusgreen', heads=True, mop='papyrushead'):
     """Papyrus standing in water or wet ground: leafless three-sided stems 2 to 4 m tall, each with a mop of
     fine rays."""
     if not stage.wanted():
@@ -308,8 +308,8 @@ def papyrus_clump(x, y, n=26, h=0.72, spread=0.16, seed=0, m='papyrusgreen', hea
         mid = base + d * length[:, None] * 0.6
         end = mid + _unit(d + (0, 0, -0.55)) * length[:, None] * 0.45
         flat = _unit(np.cross(d, c.normal(0, 1, (n * rays, 3))))
-        blades(base, mid + (mid - base) * 0.12, flat, 0.0034, 'papyrushead')
-        blades(mid, end, flat, 0.0032, 'papyrushead')
+        blades(base, mid + (mid - base) * 0.12, flat, 0.0034, mop)
+        blades(mid, end, flat, 0.0032, mop)
 
 
 def reed_bed(x, y, w, d, n=130, h=0.5, seed=0, m='reedgreen', plumes=True):

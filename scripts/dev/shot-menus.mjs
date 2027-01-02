@@ -139,7 +139,7 @@ function addSampleMissions() {
         { id: 'tutorial.sample.first', done: { k: 'tap' }, point: 'cat.housing' },
         { id: 'tutorial.sample.second', done: { k: 'built', b: 'house', n: 99 }, point: 'chip.food' },
       ],
-      historyCards: ['note.land', 'b.granary.h', 'note.sources.river'],
+      historyCards: ['note.land', 'b.granary.h'],
     }),
     sample(2, { goals: [{ k: 'have', b: 'temple', n: 1 }], mastery: [{ k: 'population', n: 400 }] }),
     sample(3, { goals: [{ k: 'population', n: 800 }] }),

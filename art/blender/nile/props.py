@@ -44,8 +44,15 @@ def basket(x, y, r=0.06, h=0.075, full=None, z=0.0, m='basket'):
     lathe(x, y, [(r * 0.78, 0), (r, h * 0.55), (r * 0.98, h), (r * 0.86, h), (r * 0.8, h * 0.6)], m, z, n=18)
     if full:
         chance = stage.rng(f'basket{x:.2f}{y:.2f}')
-        if full in ('grain', 'charcoal', 'silt', 'clay', 'mudwet'):
+        if full in ('grain', 'emmer', 'charcoal', 'silt', 'clay', 'mudwet'):
             lathe(x, y, [(r * 0.86, 0), (r * 0.6, h * 0.35), (0.003, h * 0.55)], full, z + h * 0.8, n=16)
+        elif full == 'dates':                       # as long as a thumb, dark, by the hundred
+            lathe(x, y, [(r * 0.86, 0), (r * 0.62, h * 0.24), (0.003, h * 0.36)], 'datesripe', z + h * 0.8, n=16)
+            for i in range(60):
+                q = 0.80 * math.sqrt((i + 0.5) / 60)
+                a, turn = i * 2.39996 + chance.uniform(-0.3, 0.3), chance.uniform(0, math.tau)
+                px, py, pz = x + r * q * math.cos(a), y + r * q * math.sin(a), z + h * (0.8 + 0.40 * (1 - q * q)) + 0.002
+                rod((px - 0.0052 * math.cos(turn), py - 0.0052 * math.sin(turn), pz), (px + 0.0052 * math.cos(turn), py + 0.0052 * math.sin(turn), pz + chance.uniform(-0.002, 0.002)), 0.0046, 'datesripe' if i % 4 else 'dates', n=6)
         else:
             for i in range(7):
                 a, q = i * 2.4, r * 0.62 * math.sqrt(i / 7)
@@ -86,7 +93,8 @@ def kiln(x, y, r=0.17, h=0.36, m='mud', lit=True):
 
 
 def _fire():
-    """The glow of a fire: made on first use, since it shines by itself."""
+    """The glow of a fire: made on first use, since it shines by itself. Embers, not a lamp: a black crust, cracks that
+    glow red, and yellow only where the air reaches."""
     import bpy
     from . import materials
     if 'fire' not in materials._made:
@@ -96,8 +104,18 @@ def _fire():
         nt.nodes.clear()
         out = nt.nodes.new('ShaderNodeOutputMaterial')
         e = nt.nodes.new('ShaderNodeEmission')
-        e.inputs[0].default_value = (1.0, 0.32, 0.05, 1)
-        e.inputs[1].default_value = 2.4
+        place, noise, tone = nt.nodes.new('ShaderNodeNewGeometry'), nt.nodes.new('ShaderNodeTexNoise'), nt.nodes.new('ShaderNodeValToRGB')
+        noise.inputs['Scale'].default_value = 85
+        noise.inputs['Detail'].default_value = 3
+        steps = ((0.40, (0.020, 0.004, 0.002, 1)), (0.49, (0.62, 0.065, 0.010, 1)), (0.58, (1.0, 0.27, 0.035, 1)), (0.70, (1.0, 0.62, 0.20, 1)))
+        while len(tone.color_ramp.elements) < len(steps):
+            tone.color_ramp.elements.new(0.5)
+        for stop, (at, colour) in zip(tone.color_ramp.elements, steps):
+            stop.position, stop.color = at, colour
+        e.inputs[1].default_value = 2.2
+        nt.links.new(place.outputs['Position'], noise.inputs['Vector'])
+        nt.links.new(noise.outputs[0], tone.inputs[0])
+        nt.links.new(tone.outputs[0], e.inputs[0])
         nt.links.new(e.outputs[0], out.inputs[0])
         materials._made['fire'] = m
     return True
@@ -151,11 +169,26 @@ def loaf(x, y, z=0.0, r=0.026, kind='cone'):
 
 
 def bale(x, y, w=0.13, d=0.09, h=0.08, m='linen', z=0.0, turn=0.0):
-    """A corded bale."""
-    box(x, y, w, d, h, m, z=z, turn=turn, bevel=0.022)
-    if turn == 0:
-        for t in (0.28, 0.72):
-            box(x + w * t - 0.005, y - 0.003, 0.01, d + 0.006, h + 0.004, 'rope', z=z, bevel=0.002)
+    """A soft bale, bulging between the two cords that hold it. x, y: its corner; it turns about its own middle."""
+    chance = stage.rng(f'bale{x:.2f}{y:.2f}')
+    a, cx, cy = math.radians(turn), x + w / 2, y + d / 2
+    along, round_ = 27, 20
+    ties = (0.27 + chance.uniform(-0.03, 0.03), 0.73 + chance.uniform(-0.03, 0.03))
+    sag = [chance.uniform(-0.05, 0.05) for _ in range(6)]
+
+    def skin(t, q, out=1.0):
+        end = max(0.0, 1 - abs(2 * t - 1) ** 6) ** 0.42
+        tight = 1 - sum(0.20 * math.exp(-((t - p) / 0.045) ** 2) for p in ties)
+        k = (0.30 + 0.70 * end) * tight * out * (1 + sag[0] * math.sin(5 * t + sag[1] * 40) + 0.5 * sag[2] * math.sin(3 * q + 9 * t))
+        c, s = math.cos(q), math.sin(q)
+        u, v = (t - 0.5) * w, d / 2 * k * math.copysign(abs(c) ** 0.62, c)
+        up = h / 2 * (1 - (1 - tight) * 0.6) * (1 + k / tight * math.copysign(abs(s) ** 0.62, s))
+        return cx + u * math.cos(a) - v * math.sin(a), cy + u * math.sin(a) + v * math.cos(a), z + max(0.0, up)
+    v = [skin(i / (along - 1), math.tau * j / round_) for i in range(along) for j in range(round_)]
+    f = [(i * round_ + j, i * round_ + (j + 1) % round_, (i + 1) * round_ + (j + 1) % round_, (i + 1) * round_ + j) for i in range(along - 1) for j in range(round_)]
+    mesh(v, f + [tuple(range(round_)), tuple(range((along - 1) * round_, along * round_))], m, smooth=True, name='bale')
+    for t in ties:
+        tube([skin(t, math.tau * j / 18, 1.03) for j in range(19)], 0.0042, 'rope', n=5)
 
 
 def reed_bundle(x, y, length=0.3, r=0.03, m='reedgreen', turn=0.0, z=0.0, up=False):

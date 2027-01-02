@@ -2,6 +2,8 @@
 
 24 December 2026. The accuracy pass, part one of three. Every statement of historical fact that a player reads in missions 1 to 4 was set beside the research in `docs/research/egypt/` (document 2 above all) and the designer's rulings. This file lists each statement, what supports it and what was done.
 
+**Read a second time on 27 and 28 December 2026.** Where a row below disagrees with `history-check-second-reading.md`, that file holds: 113 sentences have changed since.
+
 ## Progress
 
 (One line for each file as soon as it is checked and corrected. Whoever takes this work over begins where the lines end.)

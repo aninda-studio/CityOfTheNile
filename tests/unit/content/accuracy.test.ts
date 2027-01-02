@@ -285,6 +285,9 @@ describe('accuracy: the words that give a myth away', () => {
     const claim = /\b[Tt]he (very )?(first|oldest|earliest)\b/;
     const hedged =
       /\b(known|found|recorded|one of|called|said to|tradition|standard (histories|works|accounts))\b/i;
-    expect(caught(claim, new RegExp(`${hedged.source}|${NOT_A_CLAIM.source}`, 'i'))).toEqual([]);
+    // What is said of one beast in the player's own town ("The first of them to take fright") is no history, and
+    // tests/unit/content/life.test.ts sees to it that none is told there. The notes on beasts are held to the rule.
+    const history = SHOWN.filter(([where]) => !/^life\.(doing|line|temper)\./.test(where));
+    expect(caught(claim, new RegExp(`${hedged.source}|${NOT_A_CLAIM.source}`, 'i'), history)).toEqual([]);
   });
 });

@@ -62,6 +62,84 @@ describe('the self-test', () => {
     expect(json.days).toBe(730);
   });
 
+  it('begins when the new game is on the map, and gives its verdict when the loaded one is there whole', async () => {
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((line: string) => void lines.push(line));
+    const session = testSession();
+    const asked = new Map<unknown, number>();
+    let frames = 0;
+    const report = await runSelfTest(
+      session,
+      () => {
+        frames += 1;
+      },
+      () => {
+        const game = session.state();
+        const n = (asked.get(game) ?? 0) + 1;
+        asked.set(game, n);
+        // Of the new game a part is enough; it is asked for before the first day, the loaded one after the last.
+        expect(frames).toBe(asked.size === 1 ? 0 : 24);
+        expect(lines).toHaveLength(0);
+        return n < 5 ? 'nothing' : n < 9 ? 'partly' : 'whole';
+      },
+    );
+    expect([...asked.values()]).toEqual([5, 9]);
+    expect(report.reason).toBeUndefined();
+    expect(lines).toHaveLength(1);
+  });
+
+  it('fails when the map stays empty, at the start or after loading, and forgives pictures that are late', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const now = performance.now.bind(performance);
+    const run = async (first: 'nothing' | 'partly', loaded: 'nothing' | 'partly') => {
+      const session = testSession();
+      let game: unknown = null;
+      const waited = [0, 0];
+      vi.spyOn(performance, 'now').mockImplementation(() => now() + waited[0] + waited[1]);
+      const report = await runSelfTest(
+        session,
+        () => {},
+        () => {
+          game ??= session.state();
+          const which = session.state() === game ? 0 : 1;
+          waited[which] += 1500;
+          return which === 0 ? first : loaded;
+        },
+      );
+      return { reason: report.reason, days: report.days, waited };
+    };
+    const empty = await run('nothing', 'partly');
+    expect(empty).toMatchObject({ reason: 'The map does not show the new game.', days: 0 });
+    expect(empty.waited[0]).toBeGreaterThanOrEqual(60_000);
+    expect(empty.waited[0]).toBeLessThan(65_000);
+    const lost = await run('partly', 'nothing');
+    expect(lost).toMatchObject({ reason: 'The map does not show the loaded game.', days: 730 });
+    expect(lost.waited[1]).toBeGreaterThan(9000);
+    expect(lost.waited[1]).toBeLessThan(15_000);
+    expect((await run('partly', 'partly')).reason).toBeUndefined();
+  });
+
+  it('fails when the two years take too long, and does not count the wait for the first picture', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const now = performance.now.bind(performance);
+    let ahead = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now() + ahead);
+    let first = true;
+    const report = await runSelfTest(
+      testSession(),
+      () => {
+        ahead += 6000;
+      },
+      () => {
+        if (first) ahead += 50_000;
+        first = false;
+        return 'whole';
+      },
+    );
+    expect(report.days).toBe(210);
+    expect(report.reason).toMatch(/^Too slow: 210 days took 4[2-4]\d{3} ms\.$/);
+  });
+
   it('fails with the reason, and still writes its line, when drawing throws', async () => {
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((line: string) => void lines.push(line));

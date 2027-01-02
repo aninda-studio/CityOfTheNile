@@ -275,7 +275,7 @@ None loosened; each follows a ruling.
 
 ### 8. For the designer
 
-- **A second crop in one year.** A field sown by day 95 is cut by day 200 and may be sown again on its stubble if the soil is still at 50: design 5.5 allows stubble to be sown. It gives about 4 of grain against 6 (moisture 53). Before, the fertility a crop took made the second one poor; now only the drying does. History knows one crop a year on basin land. If that is wanted, stubble should not be sowable until the new year: one line in `isSowable`.
+- **A second crop in one year.** A field sown by day 95 is cut by day 200 and may be sown again on its stubble if the soil is still at 50: design 5.5 allows stubble to be sown. It gives about 4 of grain against 6 (moisture 53). Before, the fertility a crop took made the second one poor; now only the drying does. History knows one crop a year on basin land. If that is wanted, stubble should not be sowable until the new year: one line in `isSowable`. (Done since: stubble is not sown again. It becomes bare ground 85 days after the cut or under the flood; with grain that takes five months there would be no time for a second crop either.)
 - **The crest of the development map is two tiles wide**, and the town outgrows its bank in the second year. See `core-land.md`, "What a mission author must know".
 - **5.1 should say** that the ground soaks at `K.soakPerDay`, if the soaking stays.
 

@@ -22,6 +22,7 @@
 // that the town's homes and food follow other places and times, and that the physician's house and
 // the local court are guesses here. No pyramid and no mastaba are offered.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
+import { FORMS } from './forms';
 
 const TEXT = 'mission.m6';
 
@@ -59,9 +60,8 @@ const TUTORIAL: readonly TutorialStepDef[] = [
  * on and a falling one, then five lean years with the worst in the fifth and the sixth, and a slow
  * return. A flood of 12 waters about three fifths of the basin and one of 11 less than half: the
  * higher fields stay dry unless a canal reaches them, and the stores of the good years must carry
- * the town. With this script a careful steward's stores fall to four weeks of food on standard and
- * to two weeks on gentle (where its town is larger), and nobody goes hungry
- * (docs/design/notes/missions.md).
+ * the town. With this script a careful steward's stores fall to a few days of food on standard at the
+ * worst, and nobody goes hungry (docs/design/notes/missions.md, 12).
  */
 const FLOODS: readonly number[] = [15.0, 14.6, 13.0, 11.8, 11.2, 11.0, 12.2, 11.4, 13.0, 15.0];
 
@@ -93,7 +93,7 @@ export const M6_LEAN_YEARS: MissionDef = {
   start: {
     people: 70,
     stock: {
-      grain: 500,
+      grain: 600,
       fish: 60,
       rations: 40,
       reeds: 100,
@@ -228,7 +228,7 @@ export const M6_LEAN_YEARS: MissionDef = {
       // harvest. Refusing is allowed: it costs some ma'at and nothing else, and neither request is a
       // main goal.
       id: 'm6.aid1',
-      day: dayOf(4, 250),
+      day: dayOf(4, 295),
       good: 'grain',
       n: 400,
       days: 200,
@@ -238,7 +238,7 @@ export const M6_LEAN_YEARS: MissionDef = {
     {
       // After the worst harvest of the ten years: the gift is about a month of the town's own food.
       id: 'm6.aid2',
-      day: dayOf(6, 250),
+      day: dayOf(6, 295),
       good: 'grain',
       n: 600,
       days: 240,
@@ -288,6 +288,7 @@ export const M6_LEAN_YEARS: MissionDef = {
   ],
   tutorial: TUTORIAL,
   readAs: READ_AS,
+  drawAs: FORMS.m6,
   historyCards: [
     'note.flood',
     'note.floodNames',
@@ -296,7 +297,5 @@ export const M6_LEAN_YEARS: MissionDef = {
     // The governor's tomb: the common note tells of governors' tombs first, then of the kings'.
     'b.rockTomb.h',
     'note.maat',
-    'note.sources.river',
-    'note.sources.early',
   ],
 };

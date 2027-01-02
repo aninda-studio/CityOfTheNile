@@ -20,7 +20,7 @@ The designer keeps this list. Each line is a change that fell between two packag
 - The copper icon shows an oxhide ingot, a shape the research knows only from a shipwreck of the late fourteenth century BC. Draw a plain lump or bar of copper (`src/art/icons-goods.ts`).
 - Docks, ferries, the fishery and the nilometer should face the river. If the building table has no way to say so, turn the drawing towards the nearest water when it is placed.
 - Smoke and pennants should move when motion is not reduced.
-- The pictures in `docs/media/` show the old land and must all be retaken.
+- The pictures in `docs/media/` show the old land and must all be retaken. (done on 2 January 2027, with the painted land and the pictures from models: `node scripts/dev/shot-render.mjs --media`)
 
 ## From the land engineer (24 December 2026)
 

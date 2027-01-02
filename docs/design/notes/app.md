@@ -39,6 +39,7 @@ runSelfTest(session, () => drawOneFrame());
 | `storage.ts` | `createStorage(store?, native?): GameStorage`, `createMemoryStore()`, `deviceStore()`, `saveInfo`, `SAVE_SLOTS`, types `SaveProblem`, `StorageVerdict`, `LoadResult`, `SlotStatus` | `list()`, `slots()`, `info`, `save`, `load`, `remove`, `exportSave`, `importSave`, `exportText`, `importText`, `readJson`, `writeJson` |
 | `settings.ts` | `createSettings(storage, apply?): SettingsStore` (`get`, `set(patch)`, `reset`, `subscribe`), `applySettings`, `cleanSettings`, `LARGE_TEXT_CLASS`, `REDUCED_MOTION_CLASS` | |
 | `progress.ts` | `createProgress(storage): ProgressStore` (`get`, `recordWin`, `recordGame`, `reset`, `subscribe`), `missionOpen(content, progress, id)`, `bestWin`, `winOf` | |
+| `met.ts` | `createMet(storage): MetStore` (`has(kind)`, `meet(kind)`, `subscribe`), `cleanMet` | Which kinds of beasts and birds the player has ever tapped. Kept on the device under `nile.beasts`, not in a saved game: it goes with the player from valley to valley |
 | `native.ts` | `getNative()`, `createNative(env?)`, types `Native`, `NativeBridge`, `NileHooks`, `Insets`, `HapticKind` | `pushBack`, `onPause`, `onResume`, `onInsets`, `haptic`, `keepScreenOn`, `exit`, `exportFile`, `importFile` |
 | `gestures.ts` | `createRecogniser(options?)`, `attachGestures(element, handlers, options?)`, `dispatchGestures` | Positions are CSS pixels relative to the element, as `MapRenderer.tileAt` and `zoomAt` take them |
 | `placement.ts` | `createPlacement(session): PlacementController`, `lineOfTiles`, `PLACING_FLOOD_CUBITS` | `view()`, `ghost()`, `pickBuilding`, `pickPaint`, `aim`, `strokeStart/To/End/Cancel`, `setMoveMode`, `confirm`, `cancel`, `undo` |
@@ -74,9 +75,13 @@ runSelfTest(session, () => drawOneFrame());
   extra days count), on `leave()`, and, with `saveInBackground`, when the app goes to the
   background. A refused autosave is silent; `lastProblem(session)` says why.
 - **Undo** keeps the serialised game from just before the last successful `place` or `paint` (about
-  1.4 ms on a full-size map on a desktop) and puts it back **into the same state and context
-  objects**, so nothing that holds them goes stale. The map's three change counters are moved
-  forward, not back, so the renderer redraws. It is refused once a day has passed, and also after
+  1.4 ms on a full-size map on a desktop) and puts it back **into the same state, context, map and
+  building objects** and the same typed arrays, so nothing that holds them goes stale: for the
+  painted land and for the living town an undo is a change of the map like any other, and
+  everybody goes on with what they were at. (Until 30 December 2026 the map was a new object after
+  every undo; the whole land was then laid out anew and the town began its day again.) The map's
+  three change counters are moved forward, not back, so the renderer redraws. It is refused once a
+  day has passed, and also after
   any other successful command (a card answered, an order of work changed), because putting the
   snapshot back would take that back too.
 - **Refusals.** `start` lets the `Error` of `newGame` through: its message is a sentence for the
@@ -180,9 +185,14 @@ runSelfTest(session, () => drawOneFrame());
 - Every 30 days it looks for numbers that are not numbers and counts below nought, draws a frame
   through the function it is given and waits for the browser to show it. At the end it saves to the
   **automatic slot**, loads it and compares the two games as text.
+- It begins when the map shows the new game, 60 seconds at most: before its first picture the graphics chip has to
+  learn how to paint, for which the old renderer of the Android emulator needs half a minute.
+- The verdict waits until the loaded game is on the screen with all its pictures, 10 seconds at most: a loaded
+  game lies under a veil at first, and the emulator's check, which takes its picture two seconds after the
+  verdict, once found nothing but the veil. Pictures still missing then are no fault; an empty map is one.
 - It fails, with the reason in the line, on: a thrown error (from the game or from drawing), a
-  broken number, a lost mission, a refused save or load, a loaded game that differs, or more than
-  55 seconds of real time. It always writes exactly one line.
+  broken number, a lost mission, a refused save or load, a loaded game that differs, a map that does not show the
+  game, or more than 40 seconds of real time for the two years. It always writes exactly one line.
 - On the development mission the village grows from 24 to 50 people; in Chromium on the machine
   that ran it, with the real renderer at 412 by 915, the whole test took under a second.
 

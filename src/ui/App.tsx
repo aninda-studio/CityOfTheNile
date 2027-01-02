@@ -28,6 +28,7 @@ const PLAIN_LOOK: MapLook = {
   lensReach: 'store',
   selectedId: 0,
   markTile: -1,
+  markedBeing: 0,
 };
 
 /**
@@ -102,7 +103,11 @@ function SelfTest({ services }: { services: Services }) {
 
   useEffect(() => {
     // The test saves and loads; main.tsx gave its session a store that is not the player's.
-    void runSelfTest(session, () => handle.current?.drawFrame()).then(setReport);
+    void runSelfTest(
+      session,
+      () => handle.current?.drawFrame(),
+      () => handle.current?.shows() ?? 'nothing',
+    ).then(setReport);
     return () => placement.destroy();
   }, [session, placement]);
 
@@ -124,6 +129,7 @@ function SelfTest({ services }: { services: Services }) {
         placement={placement}
         look={PLAIN_LOOK}
         onTap={() => {}}
+        onTapBeing={() => {}}
         handle={handle}
         runClock={false}
       />

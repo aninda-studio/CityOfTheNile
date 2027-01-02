@@ -13,14 +13,17 @@ export const START_PAGE = `${ORIGIN}/index.html`;
 
 /** The kinds of file a build holds. A file of any other kind is not served. */
 const TYPES = /** @type {Readonly<Record<string, string>>} */ ({
+  '.bin': 'application/octet-stream',
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
 });
 
 /**

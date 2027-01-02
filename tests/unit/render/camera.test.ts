@@ -32,7 +32,13 @@ describe('viewport', () => {
     expect(capDpr(1.25)).toBe(1.25);
     expect(capDpr(0.5)).toBe(1);
     expect(capDpr(Number.NaN)).toBe(1);
-    expect(makeViewport(412, 915, 3)).toMatchObject({ dpr: 2, pxW: 824, pxH: 1830 });
+    expect(makeViewport(412, 915, 3)).toMatchObject({ dpr: 2, pxW: 824, pxH: 1830, share: 1 });
+  });
+
+  it('can be held to fewer points than the screen has, and says how many are left', () => {
+    expect(makeViewport(412, 915, 3, 1)).toMatchObject({ dpr: 1, pxW: 412, pxH: 915, share: 0.5 });
+    expect(makeViewport(412, 915, 1.5, 1).share).toBeCloseTo(1 / 1.5);
+    expect(makeViewport(1440, 900, 1, 1)).toMatchObject({ dpr: 1, share: 1 });
   });
 
   it('draws tiles a whole number of device pixels wide at every zoom', () => {

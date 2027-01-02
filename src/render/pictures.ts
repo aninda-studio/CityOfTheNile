@@ -5,6 +5,7 @@
 // decodes and keeps the files. The contract between the workshop and the game is in
 // docs/design/notes/pictures.md; how a picture comes onto the screen is the business of src/render/scene/.
 import { type BuildingSprite, drawnAs } from '../art';
+import { bring } from '../art/bring';
 import { riseOf } from '../art/buildings/works-kit';
 import LIST from '../art/pictures.json';
 import {
@@ -34,10 +35,35 @@ export type Cell = readonly [sx: number, sy: number, x: number, y: number, w: nu
 /** Where smoke rises while the place is busy: tiles from the footprint's corner, `z` upwards; and how thick it is. */
 export type SmokePoint = readonly [x: number, y: number, z: number, size: number];
 
+/**
+ * Where somebody stands or works: tiles from the footprint's corner (`z` up), the way they face in degrees
+ * (0 east, 90 south), the act, who it is, and what is held ("" for nothing).
+ */
+export type FolkPlace = readonly [
+  x: number,
+  y: number,
+  z: number,
+  face: number,
+  act: string,
+  who: string,
+  thing: string,
+];
+
 export interface Look {
   b: Readonly<Partial<Record<PictureState, Box>>>;
   low?: Readonly<Record<string, Cell>>;
   low2?: Readonly<Record<string, Cell>>;
+  /** How far south each point of the picture stands (docs/design/notes/living-town.md, Contract 1), by state. */
+  front?: Readonly<Partial<Record<PictureState, Cell>>>;
+  /** Places for people and beasts while the place is busy, and on its building site. */
+  folk?: readonly FolkPlace[];
+  folkSite?: Readonly<Partial<Record<PictureState, readonly FolkPlace[]>>>;
+  /** Middles of the sills, the main door first: tiles from the footprint's corner. */
+  doors?: readonly (readonly [x: number, y: number])[];
+  /** Stakes in the ground for the ropes of boats: where a rope goes round each, and how high over the ground. */
+  posts?: readonly (readonly [x: number, y: number, z: number])[];
+  /** Places on the ground for goods that come and go. */
+  piles?: readonly (readonly [x: number, y: number, w: number, h: number])[];
   smoke: readonly SmokePoint[];
   /** Changes when the pictures change. */
   v: string;
@@ -46,7 +72,7 @@ export interface Look {
 export interface Drawing {
   w: number;
   h: number;
-  /** Picture pixels for one tile, and the same for shadows and flood strips. */
+  /** Picture pixels for one tile, and the same for the small sheets: shadows, strips under flood water, heights. */
   ppt: number;
   small: number;
   variants: number;
@@ -85,12 +111,19 @@ export function lookName(d: Drawing, p: LookParts): string {
  * drawn. An address is a file's name with the mark of its contents: `temple-hurt.webp?v=d5b5b647`.
  */
 export interface LookFiles {
+  /** The name of the drawing and of its look: `house-l2v0`. */
+  readonly name: string;
   readonly drawing: Drawing;
   readonly look: Look;
   readonly body: Readonly<Partial<Record<PictureState, string>>>;
-  /** The sheet with the shadows and flood strips of the idle and the busy look, and that of the others. */
+  /**
+   * The sheet with the shadow of the idle look, which the busy one throws too, and that with the shadows of the others. A
+   * damaged look and the steps of a great work also have the strip there that lies at their foot.
+   */
   readonly low: string | null;
   readonly low2: string | null;
+  /** The sheet that says what stands in front of what. */
+  readonly front: string | null;
 }
 
 function filesOf(name: string, tag: string, drawing: Drawing, look: Look): LookFiles {
@@ -101,11 +134,13 @@ function filesOf(name: string, tag: string, drawing: Drawing, look: Look): LookF
     body[state] = address(state === 'idle' ? '' : `-${state}`);
   }
   return {
+    name: base,
     drawing,
     look,
     body,
     low: look.low ? address('-low') : null,
     low2: look.low2 ? address('-low2') : null,
+    front: look.front ? address('-front') : null,
   };
 }
 
@@ -259,16 +294,19 @@ export function isBusy(b: Building, worksHands: number): boolean {
 
 const NOT_IDLE: readonly PictureState[] = ['work', 'hurt', 'site0', 'site1', 'site2', 'site3'];
 
-/** The files without which a building cannot be shown as it stands: its picture, what is laid over it, its shadow. */
+/**
+ * The files without which a building cannot be shown as it stands: its picture, what is laid over it, its
+ * shadow, and what tells the people who walk there whether they are behind it.
+ */
 export function filesNow(files: LookFiles, state: PictureState): string[] {
   const out = [files.body[state], state === 'idle' ? files.body.work : undefined];
-  out.push((state === 'idle' ? files.low : files.low2) ?? undefined);
+  out.push((state === 'idle' ? files.low : files.low2) ?? undefined, files.front ?? undefined);
   return out.filter((address) => address !== undefined);
 }
 
 /** Every file of a look. */
 export function filesAll(files: LookFiles): string[] {
-  const out = [files.body.idle, files.low ?? undefined];
+  const out = [files.body.idle, files.low ?? undefined, files.front ?? undefined];
   for (const state of NOT_IDLE) out.push(files.body[state]);
   out.push(files.low2 ?? undefined);
   return out.filter((address) => address !== undefined);
@@ -282,10 +320,23 @@ export interface PictureSet {
   later: string[];
 }
 
-/** The pictures of what stands on the map, and of what the player may build there. */
-export function pictureSet(list: PictureList, s: GameState, mission: MissionDef | null): PictureSet {
+/**
+ * The pictures of what stands on the map, the `scenery` between the buildings included, and of what the player
+ * may build there.
+ */
+export function pictureSet(
+  list: PictureList,
+  s: GameState,
+  mission: MissionDef | null,
+  scenery: readonly { kind: string; files: LookFiles }[] = [],
+): PictureSet {
   const first = new Set<string>();
   const later = new Set<string>();
+  for (const { kind, files } of scenery) {
+    // Yards are drawn like buildings; of a tree or a plant only the picture and its shadow are needed.
+    if (kind === 'piece') for (const address of filesNow(files, 'idle')) first.add(address);
+    else for (const address of [files.body.idle, files.low]) if (address) first.add(address);
+  }
   for (const b of s.buildings) {
     const files = lookOf(list, pictureName(list, b.type, mission), b, s.map);
     if (!files) continue;
@@ -347,6 +398,13 @@ const AT_ONCE = 6;
 /** A fetch that failed for another reason than a missing file is tried again after so long, and at most so often. */
 const RETRY_MS = 4000;
 const TRIES_MAX = 4;
+/** A picture that comes after the map has been shown grows visible in this time. */
+export const RISES_MS = 350;
+/**
+ * When no picture at all has come for so long, the map waits no longer: the old drawings stand in for all that is still
+ * on its way. Without this a town would stay empty for as long as the line is dead.
+ */
+const SILENT_MS = 15_000;
 /** Once this share of the budget is full, nothing more is fetched that nobody has asked to see yet. */
 const LATER_SHARE = 0.75;
 /** A picture with its smaller copies (mipmaps) takes a third more room than the picture alone. */
@@ -360,6 +418,11 @@ interface Entry<T> {
   used: number;
   tries: number;
   failedAt: number;
+  /** Whether the map has given up waiting for it: see `givenUp`. */
+  late: boolean;
+  /** Whether the map asked for it before it was here, and when it came: then it rises slowly, see `risen`. */
+  missed: boolean;
+  cameAt: number;
   /** Who waits for it to arrive or to fail. */
   waiting: (() => void)[];
 }
@@ -376,6 +439,9 @@ export class PictureStore<D extends Decoded, T> {
   private loading = 0;
   private bytes = 0;
   private frame = 0;
+  /** When a picture last came, or when the first was asked for after a pause; and how often the map gave up waiting. */
+  private heardAt = 0;
+  private gaveUp = 0;
   /** Raised by `reset`, so that a picture still on its way from before is not kept. */
   private age = 0;
 
@@ -397,12 +463,15 @@ export class PictureStore<D extends Decoded, T> {
   want(address: string): T | null {
     const e = this.entries.get(address);
     if (!e) {
-      this.add(address).used = this.frame;
+      const added = this.add(address);
+      added.used = this.frame;
+      added.missed = true;
       this.urgent.push(address);
       this.fetchMore();
       return null;
     }
     e.used = this.frame;
+    if (e.kept === null) e.missed = true;
     if (e.state === 'waiting') this.hurry(address);
     else if (e.state === 'failed') this.tryAgain(address, e);
     return e.kept;
@@ -414,6 +483,37 @@ export class PictureStore<D extends Decoded, T> {
     if (!e?.kept) return null;
     e.used = this.frame;
     return e.kept;
+  }
+
+  /**
+   * How often the map has given up waiting, because nothing came for `SILENT_MS`. Ask at every look at the map: it is
+   * found out here, and when the number has risen the map looks different.
+   */
+  get givenUp(): number {
+    if (this.loading === 0 || this.now() - this.heardAt < SILENT_MS) return this.gaveUp;
+    this.heardAt = this.now();
+    this.gaveUp++;
+    for (const e of this.entries.values()) e.late = e.state === 'waiting' || e.state === 'loading';
+    return this.gaveUp;
+  }
+
+  /**
+   * Whether a picture is on its way and nothing has gone wrong so far. Its place on the map is left empty for so
+   * long; one that failed to come, or that keeps the map waiting too long, is stood in for by the old drawing.
+   */
+  comes(address: string): boolean {
+    const e = this.entries.get(address);
+    if (!e || e.late) return false;
+    return (e.state === 'waiting' && e.tries === 0) || (e.state === 'loading' && e.tries === 1);
+  }
+
+  /** How far a picture that was missed on the map has risen since it came, 0 to 1. One that was here in time is there at once. */
+  risen(address: string): number {
+    const e = this.entries.get(address);
+    if (!e?.missed || e.kept === null) return 1;
+    const share = Math.max(0, (this.now() - e.cameAt) / RISES_MS);
+    if (share >= 1) e.missed = false;
+    return Math.min(1, share);
   }
 
   /** Orders pictures for later. The promise is kept when each of them is here or has failed; it never breaks. */
@@ -469,6 +569,9 @@ export class PictureStore<D extends Decoded, T> {
       used: -1,
       tries: 0,
       failedAt: 0,
+      late: false,
+      missed: false,
+      cameAt: 0,
       waiting: [],
     };
     this.entries.set(address, e);
@@ -532,7 +635,7 @@ export class PictureStore<D extends Decoded, T> {
     const age = this.age;
     e.state = 'loading';
     e.tries++;
-    this.loading++;
+    if (this.loading++ === 0) this.heardAt = this.now();
     let picture: D | null = null;
     try {
       picture = await this.parts.load(address);
@@ -555,6 +658,8 @@ export class PictureStore<D extends Decoded, T> {
     e.kept = this.parts.make(picture, address);
     e.bytes = bytes;
     e.state = 'ready';
+    e.cameAt = this.now();
+    this.heardAt = e.cameAt;
     // One that was only ordered counts as used now, or the next frame would drop it again.
     if (e.used < 0) e.used = this.frame;
     this.bytes += bytes;
@@ -564,8 +669,8 @@ export class PictureStore<D extends Decoded, T> {
 
 /** Fetches and decodes a picture that is shipped with the game. */
 export async function loadPicture(address: string): Promise<ImageBitmap> {
-  const answer = await fetch(`${import.meta.env.BASE_URL}art/b/${address}`);
-  if (!answer.ok) throw new NoPicture(address);
+  const file = await bring(`art/b/${address}`);
+  if (!file) throw new NoPicture(address);
   // Said outright, because browsers differ in what they do unasked: colours already thinned by the alpha.
-  return createImageBitmap(await answer.blob(), { premultiplyAlpha: 'premultiply' });
+  return createImageBitmap(file, { premultiplyAlpha: 'premultiply' });
 }

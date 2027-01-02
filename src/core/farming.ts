@@ -8,7 +8,7 @@
 // all. What a field gives depends on how wet its soil is when it is sown, and on nothing else.
 //
 // A field is a tile with a crop mark. Nothing here walks: the farm hands the labour step grants are
-// turned into labour-days and spent on tiles in index order, harvest before sowing.
+// turned into labour-days and spent on tiles plot after plot (plots.ts), harvest before sowing.
 import { dayOfYear, yearOf } from './calendar';
 import { K } from './constants';
 import { addStock } from './economy';
@@ -16,10 +16,16 @@ import { logEvent } from './events';
 import { knows } from './knowledge';
 import { productivity } from './maat';
 import { reachFactor, reachOfTile } from './pathing';
+import { plotsOf } from './plots';
 import { Crop, CropStage, type GameState, type GoodId, type MapState, type SimContext } from './types';
 
 /** Last day of the year on which seed still has time to ripen before the next flood. */
-export const SOW_LAST_DAY = 200;
+export const SOW_LAST_DAY = 180;
+/**
+ * Day of the year from which a crop is sown. Ground that is damp sooner waits for its season: beside a canal the seed
+ * would come up in high summer and drown, and what goes in with the first falling water would stand ripe in the cold.
+ */
+export const sowingFrom = (crop: number): number => (crop === Crop.Flax ? K.flaxFrom : K.grainFrom);
 /** Days from sowing until the shoots show. */
 const SPROUT_DAYS = 10;
 /** Sowing and harvest are each spread over about this many days, which sets the hands they ask for. */
@@ -33,6 +39,12 @@ const FULL_YIELD_WET = 80;
 const ACC_FARM = 'farm';
 /** The year in which a lost harvest was last written to the log, in `s.acc`. */
 const ACC_LOST_YEAR = 'harvestLostYear';
+/**
+ * Day of the year on which the count of fields reaped starts again. A harvest that comes in late runs
+ * over the new year, up to the day on which the river reaches the fields; what is cut in those weeks
+ * still belongs to it. Nothing sown this year can be ripe before the water has gone.
+ */
+export const NEW_HARVEST_DAY = K.fallEnd;
 
 // Tile codes read in the loops over the whole map, kept at hand so that those loops stay tight.
 const { Empty, Sown, Growing, Ripe, Stubble } = CropStage;
@@ -56,12 +68,14 @@ function slowStep(day: number, rate: number): number {
 }
 
 /**
- * True if this field tile can be sown today: bare, out of the water, damp enough and early enough.
- * A field bears one crop a year, as the flooded land of Egypt did: stubble is not sown again, and
- * becomes bare ground at the new year.
+ * True if this field tile can be sown today: bare, out of the water, damp enough, and neither too early nor too late.
+ * A field bears one crop a year, as the flooded land of Egypt did: stubble is not sown again, and by
+ * the time it has gone the year is too old for sowing. Stubble of last year goes under the flood, or
+ * is gone before the sowing where the water did not come.
  */
 export function isSowable(map: MapState, tile: number, doy: number): boolean {
-  if (map.crop[tile] === Crop.None || doy > SOW_LAST_DAY) return false;
+  const crop = map.crop[tile];
+  if (crop === Crop.None || doy < sowingFrom(crop) || doy > SOW_LAST_DAY) return false;
   if (map.cropStage[tile] !== Empty) return false;
   return map.water[tile] === 0 && map.wet[tile] >= K.sowMoisture;
 }
@@ -69,9 +83,8 @@ export function isSowable(map: MapState, tile: number, doy: number): boolean {
 /** How the fields stand today. */
 export function fieldCounts(s: GameState): FieldCounts {
   // The arrays are taken out of the map once: this loop runs over every tile, every day.
-  const { crop, cropStage, water, wet } = s.map;
-  const sowing = dayOfYear(s.day) <= SOW_LAST_DAY;
-  const damp = K.sowMoisture;
+  const { crop, cropStage } = s.map;
+  const doy = dayOfYear(s.day);
   const counts: FieldCounts = { fields: 0, sowable: 0, growing: 0, ripe: 0 };
   for (let i = 0; i < crop.length; i++) {
     if (crop[i] === NO_CROP) continue;
@@ -79,8 +92,7 @@ export function fieldCounts(s: GameState): FieldCounts {
     const stage = cropStage[i];
     if (stage === Ripe) counts.ripe += 1;
     else if (stage === Sown || stage === Growing) counts.growing += 1;
-    // The same test as `isSowable`, for a tile already known to be a field.
-    else if (stage === Empty && sowing && water[i] === 0 && wet[i] >= damp) counts.sowable += 1;
+    else if (stage === Empty && isSowable(s.map, i, doy)) counts.sowable += 1;
   }
   return counts;
 }
@@ -108,6 +120,9 @@ export function yieldIfSown(map: MapState, tile: number): number {
 
 // ---------------------------------------------------------------- growth
 
+/** Days from sowing until a crop is ripe. Flax needs a month less, and goes into the ground a month later. */
+export const daysToRipe = (crop: number): number => (crop === Crop.Flax ? K.flaxDays : K.growDays);
+
 function clearCrop(map: MapState, tile: number, stage: number): void {
   map.cropStage[tile] = stage;
   map.cropAge[tile] = 0;
@@ -132,15 +147,16 @@ function growTile(s: GameState, tile: number): boolean {
   const age = Math.min(255, map.cropAge[tile] + 1);
   map.cropAge[tile] = age;
   const stage = map.cropStage[tile];
+  const ripeAt = daysToRipe(map.crop[tile]);
   if (stage === Sown && age >= SPROUT_DAYS) {
     map.cropStage[tile] = Growing;
     return true;
   }
-  if (stage === Growing && age >= K.growDays) {
+  if (stage === Growing && age >= ripeAt) {
     map.cropStage[tile] = Ripe;
     return true;
   }
-  if (stage !== Ripe || age <= K.growDays + K.ripeGrace) return false;
+  if (stage !== Ripe || age <= ripeAt + K.ripeGrace) return false;
   const left = map.cropYield[tile] - wasteToday(s.day, tile, map.cropYield[tile]);
   map.cropYield[tile] = Math.max(0, left);
   // Nothing worth cutting is left: the field is as good as stubble.
@@ -156,7 +172,16 @@ function growAll(s: GameState): number {
   let changed = false;
   for (let i = 0; i < cropStage.length; i++) {
     const stage = cropStage[i];
-    if (stage === Empty || stage === Stubble) continue;
+    if (stage === Empty) continue;
+    if (stage === Stubble) {
+      // Grazed off and trodden down, whatever the calendar says; the flood takes it sooner.
+      map.cropAge[i] += 1;
+      if (map.cropAge[i] >= K.stubbleDays) {
+        clearCrop(map, i, Empty);
+        changed = true;
+      }
+      continue;
+    }
     if (growTile(s, i)) changed = true;
     if (cropStage[i] === Ripe) ripe += 1;
   }
@@ -187,7 +212,7 @@ function noteHarvestLost(s: GameState, lost: number): void {
   logEvent(s, 'log.harvestLost', { n: Math.max(1, Math.round(lost)) });
 }
 
-/** Spends labour-days on ripe tiles in index order. Returns what is left and whether ripe tiles remain. */
+/** Spends labour-days on ripe tiles, plot after plot. Returns what is left and whether ripe tiles remain. */
 function harvest(
   s: GameState,
   ctx: SimContext,
@@ -196,10 +221,12 @@ function harvest(
 ): { days: number; waiting: boolean } {
   const map = s.map;
   const cropStage = map.cropStage;
+  const { order } = plotsOf(map, s.missionId);
   let left = ripe;
   let cut = 0;
   let lost = 0;
-  for (let i = 0; i < cropStage.length && left > 0 && days >= K.harvestWork; i++) {
+  for (let k = 0; k < order.length && left > 0 && days >= K.harvestWork; k++) {
+    const i = order[k];
     if (cropStage[i] !== Ripe) continue;
     lost += harvestTile(s, ctx, i);
     days -= K.harvestWork;
@@ -218,15 +245,17 @@ function sowTile(map: MapState, tile: number): void {
   map.cropAge[tile] = 0;
 }
 
-/** Spends labour-days on sowable tiles in index order. Returns what is left. */
+/** Spends labour-days on sowable tiles, plot after plot. Returns what is left. */
 function sow(s: GameState, days: number): number {
   const map = s.map;
   const doy = dayOfYear(s.day);
   const work = sowWorkOf(s);
-  if (doy > SOW_LAST_DAY) return days;
+  if (doy < Math.min(K.grainFrom, K.flaxFrom) || doy > SOW_LAST_DAY) return days;
   const crop = map.crop;
+  const { order } = plotsOf(map, s.missionId);
   let sown = 0;
-  for (let i = 0; i < crop.length && days >= work; i++) {
+  for (let k = 0; k < order.length && days >= work; k++) {
+    const i = order[k];
     if (crop[i] === NO_CROP || !isSowable(map, i, doy)) continue;
     sowTile(map, i);
     days -= work;
@@ -236,24 +265,10 @@ function sow(s: GameState, days: number): number {
   return days;
 }
 
-// ---------------------------------------------------------------- the year and the day
-
-/** New-year work: last year's stubble is cleared, so the fields show bare before the flood. */
-export function newYearFarming(s: GameState): void {
-  const map = s.map;
-  const cropStage = map.cropStage;
-  let changed = false;
-  for (let i = 0; i < cropStage.length; i++) {
-    if (cropStage[i] !== Stubble) continue;
-    cropStage[i] = Empty;
-    changed = true;
-  }
-  if (changed) map.cropRev += 1;
-}
+// ---------------------------------------------------------------- the day
 
 export function updateFarming(s: GameState, ctx: SimContext): void {
-  // Harmless if the calendar step has already done it.
-  if (dayOfYear(s.day) === 0) newYearFarming(s);
+  if (dayOfYear(s.day) === NEW_HARVEST_DAY) s.stats.fieldsHarvestedThisYear = 0;
   const ripe = growAll(s);
   const hands = Math.max(0, s.labour.farmHands);
   const carried: number | undefined = s.acc[ACC_FARM];

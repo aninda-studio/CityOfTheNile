@@ -1,19 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
-import { dayOfYear } from '../../../src/core/calendar';
+import { dayOfYear, yearOf } from '../../../src/core/calendar';
 import { K, QC } from '../../../src/core/constants';
 import {
   fieldCounts,
   fieldDemand,
   isSowable,
-  newYearFarming,
+  NEW_HARVEST_DAY,
   SOW_LAST_DAY,
+  sowingFrom,
   updateFarming,
   yieldIfSown,
 } from '../../../src/core/farming';
 import { productivity } from '../../../src/core/maat';
 import { MAP_ARRAYS } from '../../../src/core/map';
 import { ensureCache, reachFactor, reachOfTile } from '../../../src/core/pathing';
+import { plotsOf } from '../../../src/core/plots';
 import { Crop, CropStage, type MapState } from '../../../src/core/types';
 import {
   addBuilding,
@@ -55,6 +57,11 @@ function farm(tiles = 12, day = PERET, w = 60): Land {
   l.s.day = day;
   ensureCache(l.s, l.ctx);
   return l;
+}
+
+/** The field tiles in the order in which they are worked: plot after plot. */
+function inTurn(l: Land): number[] {
+  return [...plotsOf(l.s.map, l.s.missionId).order].filter((tile) => l.s.map.crop[tile] !== Crop.None);
 }
 
 /** One day of field work with this many farm hands. */
@@ -133,14 +140,80 @@ describe('fields: sowing', () => {
     expect(countStage(late, Sown)).toBe(0);
   });
 
+  it('sows grain from the fourth month of Akhet and flax from the first of Peret, however damp the ground is before', () => {
+    // Ground that is wet through all year, as beside a canal, and hands enough on every day of it.
+    const l = farm(2, K.daysPerYear - 1);
+    const [flax, grain] = [field(l, 0), field(l, 1)];
+    l.s.map.crop[flax] = Crop.Flax;
+    const sownOn = new Map<number, number>();
+    for (let doy = 0; doy <= SOW_LAST_DAY; doy++) {
+      l.s.map.wet.fill(100);
+      l.s.day = K.daysPerYear + doy;
+      const [mayFlax, mayGrain] = [isSowable(l.s.map, flax, doy), isSowable(l.s.map, grain, doy)];
+      expect(fieldCounts(l.s).sowable, `day ${doy}`).toBe(Number(mayFlax) + Number(mayGrain));
+      l.s.day -= 1;
+      farmDay(l, 20);
+      for (const tile of [flax, grain])
+        if (l.s.map.cropStage[tile] === Sown && !sownOn.has(tile)) sownOn.set(tile, doy);
+    }
+    expect(sownOn.get(grain)).toBe(90);
+    expect(sownOn.get(flax)).toBe(120);
+    expect([sowingFrom(Crop.Grain), sowingFrom(Crop.Flax)]).toEqual([90, 120]);
+    // Both are months of the game's own calendar, and the river has begun to fall by then.
+    expect([90 / 30, 120 / 30]).toEqual([3, 4]);
+    expect(K.grainFrom).toBeGreaterThan(K.fallStart);
+  });
+
+  it('counts as ready to be sown what may be sown, on every day of the year and at every dampness', () => {
+    // Nobody sows here: five fields of each crop lie bare all year, one of them under water.
+    const l = farm(10);
+    const { map } = l.s;
+    const damp = [K.sowMoisture - 1, K.sowMoisture, 100, 100, 100];
+    for (let n = 0; n < 10; n++) {
+      map.crop[field(l, n)] = n < 5 ? Crop.Grain : Crop.Flax;
+      map.wet[field(l, n)] = damp[n % 5];
+      map.water[field(l, n)] = n % 5 === 3 ? 1 : 0;
+      if (n % 5 === 4) setCrop(l, field(l, n), Stubble, 0, 0);
+    }
+    for (let doy = 0; doy < K.daysPerYear; doy++) {
+      l.s.day = doy;
+      const inSeason = (from: number): number => (doy >= from && doy <= 180 ? 2 : 0);
+      expect(fieldCounts(l.s).sowable, `day ${doy}`).toBe(inSeason(90) + inSeason(120));
+      const may = [...Array(10).keys()].filter((n) => isSowable(map, field(l, n), doy));
+      expect(may.length, `day ${doy}`).toBe(fieldCounts(l.s).sowable);
+    }
+  });
+
+  it('asks no hands for fields that wait for their season', () => {
+    const l = farm(12, 60);
+    expect(fieldDemand(l.s)).toBe(0);
+    l.s.day = K.grainFrom;
+    expect(fieldDemand(l.s)).toBe(Math.ceil((12 * K.sowWork) / 15));
+  });
+
   it('bears one crop a year: stubble is not sown again, however early and damp', () => {
-    const l = farm(2);
+    const l = farm(2, K.grainFrom - 1);
     setCrop(l, field(l, 0), Stubble, 0, 0);
-    expect(isSowable(l.s.map, field(l, 0), 10)).toBe(false);
-    expect(isSowable(l.s.map, field(l, 1), 10)).toBe(true);
+    expect(isSowable(l.s.map, field(l, 0), K.grainFrom)).toBe(false);
+    expect(isSowable(l.s.map, field(l, 1), K.grainFrom)).toBe(true);
     farmDay(l, 10);
     expect(l.s.map.cropStage[field(l, 0)]).toBe(Stubble);
     expect(l.s.map.cropStage[field(l, 1)]).toBe(Sown);
+  });
+
+  it('bears one crop a year on whatever day it is sown, though the ground stays damp and hands stand ready', () => {
+    for (const crop of [Crop.Grain, Crop.Flax]) {
+      for (const first of [0, 30, 60, 118, 150, SOW_LAST_DAY - 1]) {
+        const l = farm(3, first);
+        for (let n = 0; n < 3; n++) l.s.map.crop[field(l, n)] = crop;
+        const { stock } = l.s;
+        while (dayOfYear(l.s.day) < K.daysPerYear - 1) farmDay(l, 20);
+        const each = (crop === Crop.Flax ? K.flaxYield : K.grainYield) * 3;
+        const got = crop === Crop.Flax ? stock.flax : stock.grain;
+        expect(got, `${crop} sown from day ${first}`).toBeLessThanOrEqual(each);
+        expect(got, `${crop} sown from day ${first}`).toBeGreaterThan(each * 0.8);
+      }
+    }
   });
 
   it('sows only as many tiles as the hands can manage, and carries the rest of the day over', () => {
@@ -150,9 +223,12 @@ describe('fields: sowing', () => {
       farmDay(l, 3);
       expect(countStage(l, Sown), `day ${day}`).toBe(Math.floor((day * perDay) / K.sowWork));
     }
-    // Index order: the fields nearest the start of the row are sown first.
-    expect(l.s.map.cropStage[field(l, 0)]).toBe(Sown);
-    expect(l.s.map.cropStage[field(l, 11)]).toBe(Empty);
+    // Plot after plot: those whose turn comes first are sown first.
+    const stages = inTurn(l).map((tile) => l.s.map.cropStage[tile]);
+    const sown = countStage(l, Sown);
+    expect(sown).toBeGreaterThan(0);
+    expect(stages.slice(0, sown).every((stage) => stage === Sown)).toBe(true);
+    expect(stages.slice(sown).every((stage) => stage === Empty)).toBe(true);
   });
 
   it('sows nothing without hands', () => {
@@ -188,6 +264,28 @@ describe('fields: growth', () => {
     expect(l.s.map.cropYield[i]).toBe(10 * K.grainYield);
   });
 
+  it('ripens flax a month before the grain beside it, and lets it stand as long before it wastes', () => {
+    const l = farm(2);
+    const [flax, grain] = [field(l, 0), field(l, 1)];
+    l.s.map.crop[flax] = Crop.Flax;
+    setCrop(l, flax, Growing, K.flaxDays - 1, 40);
+    setCrop(l, grain, Growing, K.flaxDays - 1, 60);
+    farmDay(l, 0);
+    expect(l.s.map.cropStage[flax]).toBe(Ripe);
+    expect(l.s.map.cropStage[grain]).toBe(Growing);
+    expect(K.growDays - K.flaxDays).toBe(30);
+    farmDays(l, K.ripeGrace, 0);
+    expect(l.s.map.cropStage[grain]).toBe(Ripe);
+    expect(l.s.map.cropYield[flax]).toBe(40);
+    farmDays(l, 3, 0);
+    expect(l.s.map.cropYield[flax]).toBeLessThan(40);
+    expect(l.s.map.cropYield[grain]).toBe(60);
+  });
+
+  it('has the last seed ripe before the next flood is even foretold', () => {
+    expect(SOW_LAST_DAY + K.growDays).toBeLessThanOrEqual(K.forecastStartDay);
+  });
+
   it('bumps the crop revision when a stage changes, and only then', () => {
     const l = farm(1);
     setCrop(l, field(l), Sown, 5);
@@ -211,11 +309,31 @@ describe('fields: growth', () => {
     expect(l.s.map.cropStage[i]).toBe(Ripe);
   });
 
+  it('lets stubble lie for its days and then go, whatever the calendar says', () => {
+    for (const day of [3, 250, K.daysPerYear - 20]) {
+      const l = farm(2, day);
+      setCrop(l, field(l, 0), Stubble, 0, 0);
+      setCrop(l, field(l, 1), Empty, 0, 0);
+      l.s.map.wet.fill(0);
+      const { cropRev } = l.s.map;
+      farmDays(l, K.stubbleDays - 1, 10);
+      expect(l.s.map.cropAge[field(l, 0)]).toBe(K.stubbleDays - 1);
+      expect(l.s.map.cropStage[field(l, 0)], `cut on day ${day}`).toBe(Stubble);
+      expect(l.s.map.cropAge[field(l, 1)]).toBe(0);
+      expect(l.s.map.cropRev).toBe(cropRev);
+      farmDay(l, 10);
+      expect(l.s.map.cropStage[field(l, 0)], `cut on day ${day}`).toBe(Empty);
+      expect(l.s.map.cropAge[field(l, 0)]).toBe(0);
+      expect(l.s.map.cropRev).toBe(cropRev + 1);
+      expect(l.s.stock.grain).toBe(0);
+    }
+  });
+
   it('leaves only stubble when a crop has wasted away altogether', () => {
     const l = farm(1);
     const i = field(l);
     setCrop(l, i, Ripe, 200, 2);
-    farmDays(l, 120, 0);
+    while (l.s.map.cropStage[i] === Ripe && l.s.map.cropAge[i] < 255) farmDay(l, 0);
     expect(l.s.map.cropStage[i]).toBe(Stubble);
     expect(l.s.stock.grain).toBe(0);
     expect(l.s.stats.fieldsHarvestedThisYear).toBe(0);
@@ -237,7 +355,7 @@ describe('fields: harvest', () => {
   it('brings flax in as flax', () => {
     const l = farm(1, SHEMU);
     l.s.map.crop[field(l)] = Crop.Flax;
-    setCrop(l, field(l), Ripe, K.growDays, 28);
+    setCrop(l, field(l), Ripe, K.flaxDays, 28);
     farmDay(l, 10);
     expect(l.s.stock.flax).toBeCloseTo(2.8, 6);
     expect(l.s.stock.grain).toBe(0);
@@ -264,8 +382,12 @@ describe('fields: harvest', () => {
       farmDay(l, 6);
       expect(countStage(l, Stubble), `day ${day}`).toBe(Math.floor((day * perDay) / K.harvestWork));
     }
-    expect(l.s.map.cropStage[field(l, 0)]).toBe(Stubble);
-    expect(l.s.map.cropStage[field(l, 11)]).toBe(Ripe);
+    // Plot after plot: those whose turn comes first are cut first.
+    const stages = inTurn(l).map((tile) => l.s.map.cropStage[tile]);
+    const cut = countStage(l, Stubble);
+    expect(cut).toBeGreaterThan(0);
+    expect(stages.slice(0, cut).every((stage) => stage === Stubble)).toBe(true);
+    expect(stages.slice(cut).every((stage) => stage === Ripe)).toBe(true);
   });
 
   it('harvests before it sows, and keeps a short day for the grain that waits', () => {
@@ -417,7 +539,7 @@ describe('fields: the water in the soil is all that counts', () => {
     const l = land(map, scriptedFlood(16));
     const low = at(map, 3, 3); // 12 cubits: under water for most of the flood
     const rim = at(map, 5, 3); // a quarter cubit under the peak: the last ground an ordinary flood covers
-    const brief = at(map, 7, 3); // as high, and shut off from the water after twelve days
+    const brief = at(map, 7, 3); // as high, and shut off from the water after fifteen days
     const passed = at(map, 9, 3); // as high, and shut off after four
     for (const i of [rim, brief, passed]) map.elev[i] = 15.75 * QC;
     for (const i of [low, rim, brief, passed]) map.crop[i] = Crop.Grain;
@@ -437,17 +559,26 @@ describe('fields: the water in the soil is all that counts', () => {
     expect(map.wet[passed]).toBeLessThan(K.sowMoisture);
     expect(isSowable(map, passed, dayOfYear(l.s.day))).toBe(false);
 
-    shutOff(brief, 12);
-    expect(isSowable(map, brief, dayOfYear(l.s.day))).toBe(true);
-    expect(yieldIfSown(map, brief)).toBeLessThan(full);
-    expect(yieldIfSown(map, brief)).toBeGreaterThanOrEqual(full / 2);
-    // 12 days at K.soakPerDay, less at most a day's drying: three quarters of a full crop.
-    expect(yieldIfSown(map, brief)).toBeGreaterThanOrEqual(Math.round((full * (12 * K.soakPerDay - 1)) / 80));
+    shutOff(brief, 15);
+    const shutOn = dayOfYear(l.s.day);
 
     // An ordinary flood stands long enough on everything it covers, the rim included.
     while (map.water[rim] === 1) floodDay(l);
     expect(map.floodDays[rim]).toBeGreaterThanOrEqual(80 / K.soakPerDay);
     expect(yieldIfSown(map, rim)).toBe(full);
+
+    // The first day of the sowing: ground that was wet through still is, for all that has dried in the meantime.
+    while (dayOfYear(l.s.day) < K.grainFrom) floodDay(l);
+    expect(isSowable(map, rim, K.grainFrom)).toBe(true);
+    expect(yieldIfSown(map, rim)).toBeGreaterThanOrEqual(full * 0.95);
+    expect(isSowable(map, brief, K.grainFrom)).toBe(true);
+    expect(yieldIfSown(map, brief)).toBeLessThan(full * 0.9);
+    expect(yieldIfSown(map, brief)).toBeGreaterThanOrEqual(full / 2);
+    // 15 days at K.soakPerDay, less what has dried since the water was shut off.
+    const left = 15 * K.soakPerDay - Math.ceil((K.grainFrom - shutOn + 1) * K.wetDecay);
+    expect(yieldIfSown(map, brief)).toBeGreaterThanOrEqual(Math.round((full * left) / 80));
+    expect(isSowable(map, passed, K.grainFrom)).toBe(false);
+
     while (map.water[low] === 1) floodDay(l);
     expect(map.floodDays[low]).toBeGreaterThan(map.floodDays[rim]);
     expect(yieldIfSown(map, low)).toBe(full);
@@ -455,9 +586,8 @@ describe('fields: the water in the soil is all that counts', () => {
 
   it('gives the same crop whatever grew there before', () => {
     const l = farm(2);
-    // One tile bore a crop last year (its stubble was cleared at the new year); its neighbour lay bare.
-    setCrop(l, field(l, 0), Stubble, 0, 0);
-    newYearFarming(l.s);
+    // One tile bore a crop last year, and the last of its stubble goes today; its neighbour lay bare.
+    setCrop(l, field(l, 0), Stubble, K.stubbleDays - 1, 0);
     expect(yieldIfSown(l.s.map, field(l, 0))).toBe(yieldIfSown(l.s.map, field(l, 1)));
     farmDay(l, 10);
     expect(l.s.map.cropStage[field(l, 0)]).toBe(Sown);
@@ -475,24 +605,50 @@ describe('fields: the water in the soil is all that counts', () => {
 });
 
 describe('fields: the year', () => {
-  it('clears the stubble at the new year', () => {
-    const l = farm(3);
-    setCrop(l, field(l, 0), Stubble, 0, 0);
-    setCrop(l, field(l, 1), Ripe, K.growDays);
-    const rev = l.s.map.cropRev;
-    newYearFarming(l.s);
-    expect(l.s.map.cropStage[field(l, 0)]).toBe(Empty);
-    expect(l.s.map.cropStage[field(l, 1)]).toBe(Ripe);
-    expect(l.s.map.cropRev).toBe(rev + 1);
+  it('counts a harvest that runs over the new year as one, and starts again when the flood has gone', () => {
+    const l = farm(12, K.daysPerYear - 4);
+    l.s.map.wet.fill(0);
+    for (let n = 0; n < 12; n++) setCrop(l, field(l, n), Ripe, K.growDays);
+    const hands = K.harvestWork / productivity(l.s);
+    let reaped = 0;
+    while (countStage(l, Ripe) > 0) {
+      farmDay(l, hands);
+      expect(l.s.stats.fieldsHarvestedThisYear).toBeGreaterThanOrEqual(reaped);
+      reaped = l.s.stats.fieldsHarvestedThisYear;
+    }
+    expect(yearOf(l.s.day)).toBe(2);
+    expect(reaped).toBe(12);
+    while (dayOfYear(l.s.day) < NEW_HARVEST_DAY - 1) farmDay(l, hands);
+    expect(l.s.stats.fieldsHarvestedThisYear).toBe(12);
+    farmDay(l, hands);
+    expect(l.s.stats.fieldsHarvestedThisYear).toBe(0);
+    // Nothing sown this year can be ripe by then, so the count never loses a field of its own.
+    expect(NEW_HARVEST_DAY).toBeLessThan(Math.min(K.growDays, K.flaxDays));
   });
 
-  it('does the same on the first day of the year without being told', () => {
-    const l = farm(1);
-    setCrop(l, field(l), Stubble, 0, 0);
-    l.s.map.wet.fill(0);
-    l.s.day = 364;
-    farmDay(l, 0);
-    expect(l.s.map.cropStage[field(l)]).toBe(Empty);
+  it('gives a field cut after the new year its next crop, like the one beside it that the river took', () => {
+    const map = riverPlain(12, 3, 12);
+    const l = land(map, scriptedFlood(16));
+    addBuilding(l, 'granary', 0, 0).built = 1;
+    l.s.capacity = { food: 2000, goods: 2000, bulk: 2000 };
+    setFields(map, 4, 1, 6, 1);
+    startFlood(l, 16);
+    const tiles = [4, 5, 6].map((x) => at(map, x, 1));
+    for (const i of tiles) setCrop(l, i, Ripe, K.growDays, 60);
+    const day = (hands: number): void => {
+      floodDay(l);
+      l.s.labour.farmHands = hands;
+      updateFarming(l.s, l.ctx);
+    };
+    while (countStage(l, Ripe) > 2) day(1);
+    const cut = tiles.filter((i) => map.cropStage[i] === Stubble);
+    expect(cut).toHaveLength(1);
+    expect(dayOfYear(l.s.day)).toBeLessThan(10);
+    while (dayOfYear(l.s.day) < SOW_LAST_DAY) day(dayOfYear(l.s.day) > K.riseEnd ? 5 : 0);
+    for (const i of tiles) {
+      expect([Sown, Growing] as number[]).toContain(map.cropStage[i]);
+      expect(map.cropYield[i]).toBe(map.cropYield[tiles[0] as number]);
+    }
   });
 
   it('counts the fields by what they need', () => {
@@ -525,11 +681,14 @@ describe('fields: the year', () => {
     expect(l.s.people).toBe(10);
     expect(l.s.stats.fieldsHarvestedThisYear).toBe(20);
     expect(l.s.stats.harvestThisYear).toBeCloseTo(20 * K.grainYield, 4);
-    expect(countStage(l, Stubble)).toBe(20);
+    expect(countStage(l, Stubble) + countStage(l, Empty)).toBe(20);
     // What the fields gave, less what eight people ate and what spoiled, is in the granary.
     expect(l.s.stock.grain).toBeGreaterThan(60 + 84 - 8 * (245 / 30) - 3);
+    // The first stubble is gone by now. The new year finds the rest still lying, and the next sowing finds none.
     townDay(l); // day 364
     townDay(l); // the new year
+    expect(countStage(l, Stubble)).toBeGreaterThan(10);
+    for (let day = 1; day < K.stubbleDays; day++) townDay(l);
     expect(countStage(l, Stubble)).toBe(0);
   });
 });

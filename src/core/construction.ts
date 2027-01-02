@@ -148,6 +148,7 @@ function repairAll(s: GameState, ctx: SimContext, days: number): number {
 
 function finishSite(s: GameState, b: Building): void {
   b.built = 1;
+  b.since = s.day;
   s.fx.push({ k: 'built', id: b.id });
   // The reach fields and the renderer's caches are keyed on the map revision.
   s.map.rev += 1;

@@ -4,6 +4,9 @@ import { CONTENT } from '../../../src/content';
 import { createMap } from '../../../src/core/map';
 import { makeBuilding } from '../../../src/core/state';
 import { type Building, type BuildingId, Feature } from '../../../src/core/types';
+import type { Piece } from '../../../src/life/fabric';
+import { PICTURES } from '../../../src/render/pictures';
+import { growScenery } from '../../../src/render/scenery';
 import {
   collectStanding,
   compareStanding,
@@ -73,6 +76,38 @@ describe('order of standing things', () => {
     expect(compareStanding(tree, b)).toBeLessThan(0);
     expect(compareStanding(a, a)).toBe(0);
     expect([a, b, tree].sort(compareStanding)).toEqual([tree, b, a]);
+  });
+
+  it('draws a low wall beneath the houses it runs between, whichever way it runs', () => {
+    const map = createMap(24, 24);
+    const wall = { look: 0, of: 1, closed: true };
+    const orderOf = (homes: [number, number][], piece: Piece): (string | undefined)[] => {
+      const houses = homes.map(([x, y], k) => makeBuilding(CONTENT, k + 1, 'house', x, y));
+      const list = collectStanding(map, houses, typeIndexOf, growScenery(PICTURES, map, 5, [piece], []));
+      const built = list.filter((s) => s.grown?.kind !== 'plant' && s.grown?.kind !== 'tree');
+      return built.map((s) => s.grown?.name ?? `house ${s.building?.id}`);
+    };
+    for (const y of [8, 9])
+      expect(
+        orderOf(
+          [
+            [4, 8],
+            [8, 8],
+          ],
+          { ...wall, name: 'fab-wall', x: 6, y, w: 2, h: 1 },
+        ),
+        `row ${y}`,
+      ).toEqual(['fab-wall', 'house 1', 'house 2']);
+    // From north to south it stands before the one and behind the other.
+    expect(
+      orderOf(
+        [
+          [4, 4],
+          [4, 8],
+        ],
+        { ...wall, name: 'fab-wallDown', x: 4, y: 6, w: 1, h: 2 },
+      ),
+    ).toEqual(['house 1', 'fab-wallDown', 'house 2']);
   });
 
   it('leaves out trees under a building and carries what the sprite key needs', () => {
