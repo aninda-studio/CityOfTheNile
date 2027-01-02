@@ -84,6 +84,11 @@ def state():
     return now.state
 
 
+def building():
+    """0 to 3 on a building site, else None."""
+    return int(now.state[4]) if now.state.startswith('site') else None
+
+
 def variant():
     """Which of the looks is being made, from 0."""
     return now.variant

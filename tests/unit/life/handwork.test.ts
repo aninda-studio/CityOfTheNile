@@ -140,4 +140,23 @@ describe('work at the places of the pictures', () => {
       expect(handAt('bakery', 'grind', '', age, false).act, `a man in age ${age}`).toBe('pound');
     expect([...wrong]).toEqual([]);
   });
+
+  it('brings bricks only to what is walled with them, and not to a hole, a grove, a market or a landing place', () => {
+    const brick = ({ hand }: Asked): boolean =>
+      ['bricks', 'mortar'].includes(hand.load) || hand.tool === 'brick' || hand.act === 'lay';
+    const sites = new Map<string, boolean>();
+    for (const a of ASKED) {
+      const name = /^(\w+)Site$/.exec(a.at[0] ?? '')?.[1];
+      if (name && !/ in m[12]$/.test(a.from)) sites.set(name, (sites.get(name) ?? false) || brick(a));
+    }
+    const without = [...sites].filter(([, bricks]) => !bricks).map(([name]) => name);
+    expect(without.sort()).toEqual(
+      [
+        ...['brickyard', 'dateGrove', 'dock', 'ferry', 'fishery', 'garden', 'huntersCamp', 'market'],
+        ...['nilometer', 'pasture', 'quarry', 'reedCutter', 'shaduf', 'well', 'woodcutter'],
+        // Of stone.
+        ...['greatTemple', 'obelisks', 'pyramid', 'rockTomb', 'stepPyramid', 'sunTemple'],
+      ].sort(),
+    );
+  });
 });

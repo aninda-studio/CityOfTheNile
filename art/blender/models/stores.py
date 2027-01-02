@@ -390,12 +390,43 @@ def litter(x, y, r, n, m, size=0.012):
     reeds(lines, own(m), thick=0.0036, seed=f'litter{x}{y}')
 
 
-@model('market', 2, 2, variants=2)
+SHADES = (([(0.20, 0.32), (0.84, 0.22), (0.90, 0.62), (0.25, 0.72)], (0.40, 0.41, 0.34, 0.32)),
+          ([(1.02, 0.20), (1.56, 0.30), (1.50, 0.62), (0.97, 0.54)], (0.38, 0.39, 0.31, 0.32)))
+
+
+def new_market():
+    """Nothing is built here: poles and mats are brought, the shade is put up, and the first baskets come. Returns False where
+    the market is held."""
+    step = building()
+    if step is None:
+        return False
+    v = variant()
+    corners, heights = SHADES[v]
+    x, y = ((0.55, 1.00), (1.26, 0.86))[v]
+    with only('site'):
+        if step in (1, 2):
+            for i in range(3 - step):
+                rod((x - 0.24, y + 0.10 + 0.05 * i, 0.014), (x + 0.26, y + 0.12 + 0.045 * i, 0.014), 0.012, 'woodup')
+            reed_bundle(x + 0.02, y, 0.52, 0.036, 'reed', turn=4)
+            person(x - 0.05, y + 0.28, 'bundle', 'n', wear='loin')
+        if step == 2:
+            for (px, py), h in zip(corners, heights):
+                rod((px, py, 0), (px, py, h + 0.05), 0.0125, 'woodup', r2=0.0095)
+        if step == 3:
+            mat_shade(corners, heights, salt=3 * v)
+            big_basket(x - 0.15, y - 0.06, 0.088, full='onions')
+            big_basket(x + 0.06, y - 0.03, 0.078, full='greens')
+    return True
+
+
+@model('market', 2, 2, variants=2, site='own')
 def market():
     # no building: sellers on bare ground behind their baskets, gaps between them, the middle left to those who buy
+    if new_market():
+        return
     if variant() == 0:
         with fragile():
-            mat_shade([(0.20, 0.32), (0.84, 0.22), (0.90, 0.62), (0.25, 0.72)], (0.40, 0.41, 0.34, 0.32), salt=0)
+            mat_shade(*SHADES[0], salt=0)
         with item():
             big_basket(0.36, 0.92, 0.092, full='loaves')
             big_basket(0.57, 0.95, 0.078, full='loaves')
@@ -427,7 +458,7 @@ def market():
             person(0.80, 1.52, 'squat', 'w')
     else:
         with fragile():
-            mat_shade([(1.02, 0.20), (1.56, 0.30), (1.50, 0.62), (0.97, 0.54)], (0.38, 0.39, 0.31, 0.32), salt=3)
+            mat_shade(*SHADES[1], salt=3)
             mat_shade([(0.18, 0.86), (0.56, 0.78), (0.62, 1.10), (0.23, 1.18)], (0.38, 0.37, 0.30, 0.29), m='cane', worn=0.2, salt=5)
         with item():
             big_basket(1.12, 0.80, 0.092, full='onions')

@@ -773,6 +773,8 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.work.dock.chisel': 'Drives a peg home with the mallet.',
   'life.doing.work.dock.lift': 'Carries goods between the bank and the stores, one load after another.',
   'life.doing.work.dock.write': 'Writes down what comes ashore.',
+  'life.doing.work.dockSite.chisel': 'Drives a stake into the bank, for the ropes of the boats.',
+  'life.doing.work.dockSite.hoe': 'Hoes the bank level.',
   'life.doing.work.expeditionOffice.count': 'Counts the jars that are to go along.',
   'life.doing.work.expeditionOffice.lift': 'Gets a load ready for the donkeys.',
   'life.doing.work.ferry.squat': 'Waits at the landing.',
@@ -841,6 +843,7 @@ export const TEXT: Readonly<Record<string, string>> = {
   'life.doing.work.whiteWalls.count': 'Looks along the wall to see whether it is straight.',
   'life.doing.work.whiteWalls.staff-still': 'Keeps the gate, staff in hand.',
   'life.doing.work.whiteWalls.stand': 'Keeps watch.',
+  'life.doing.work.woodcutterSite.chop': 'Fells a tree.',
 
   // ---------------------------------------------------------------- whose it is, where it lives and with whom
 

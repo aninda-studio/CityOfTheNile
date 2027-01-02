@@ -5,7 +5,9 @@ import math
 import numpy as np
 
 from nile import *
+from nile import stage
 from nile.earth import apart, dig_low, grains, ramp, ribbon, rim, soils, swell
+from models.materials import hoe
 
 # How deep the digging has got at each of the four pictures of a building site.
 DUG = {'site0': 0.0, 'site1': 0.35, 'site2': 0.7, 'site3': 1.0}
@@ -66,7 +68,7 @@ def hole(cx, cy, rx, ry, deep, way, long=0.5, spoil=None, salt=0, level_=0.70, d
         y0, y1 = max(within[1], cy - ry * wide), min(within[3], cy + ry * wide)
         terrain(x0, y0, x1 - x0, y1 - y0, height, soils(), tone, cell=0.010, pit=True)
     dig(rim(height, cx, cy, 0.62))
-    if dug() > 0.5:
+    if dug() > 0.5 and level_ < 1:
         water(cx - rx * (1 + long * 0.5), cy - ry, 2 * rx * (1 + long * 0.5), 2 * ry, zw)
     return lambda x, y: float(height(np.array([x]), np.array([y]))[0])
 
@@ -80,6 +82,21 @@ def coil(x, y, r=0.035, turns=4):
         q = r * (1 - 0.10 * math.sin(i * 0.31) - 0.05 * c.random())
         pts.append((x + q * math.cos(a) + 0.004 * math.sin(i * 0.2), y + q * math.sin(a) * 0.9, 0.005 + 0.0045 * i / 14))
     tube(pts + [(x + r * 1.7, y + r * 0.6, 0.004), (x + r * 2.4, y + r * 0.2, 0.004)], 0.0034, 'rope', n=5)
+
+
+def diggers(baskets, tool, man):
+    """What lies by a hole that is being dug: baskets in which the mud is carried out, the first of them full, and a hoe. `man`:
+    (x, y, face, z) of the one who digs."""
+    step = building()
+    if not step:
+        return
+    with only('site'):
+        for i, (x, y) in enumerate(baskets):
+            basket(x, y, 0.052 - 0.004 * i, 0.042, full='mudwet' if i < 3 - step else None)
+        hoe(*tool)
+        if step < 3:
+            x, y, face, z = man
+            person(x, y, 'hoe', face, holds='hoe', wear='loin', z=z)
 
 
 def jar_place(x, y, n=3, size=1.25, salt=0):
@@ -112,12 +129,13 @@ def yoke(x, y, turn=0.0, size=0.9):
             tube([(x + dx * q * 0.9, y + dy * q * 0.9, 0.02), (jx, jy, 0.10 * size), (jx + 0.02, jy + 0.03, 0.05), (jx + 0.05, jy + 0.05, 0.004)], 0.0032, 'rope', n=4)
 
 
-@model('well', 1, 1, variants=3, uneven=0.7)
+@model('well', 1, 1, variants=3, uneven=0.7, site='own')
 def well():
     v = variant()
     if v == 0:      # a round hole, the way down on the east; the jar place under a mat
         z = hole(0.38, 0.62, 0.28, 0.25, 0.25, way=15, long=0.55, spoil=235) or (lambda x, y: 0)
         jar_place(0.70, 0.27, 3)
+        diggers(((0.66, 0.22), (0.79, 0.29), (0.88, 0.20)), (0.84, 0.88, 150), (0.59, 0.66, 'w', z(0.59, 0.66)))
         with fragile():
             pole_shade(0.60, 0.13, 0.31, 0.20, 0.36, over=0.035, post=0.010, slope=0.05)
             grass(0.10, 0.22, 0.07, 0.07, 60, 'leafdry')
@@ -134,6 +152,7 @@ def well():
             tree(0.80, 0.24, 0.62, 0.20, 'tamarisk', seed=4)
             grass(0.10, 0.90, 0.06, 0.06, 60, 'reedgreen')
         jar_place(0.50, 0.22, 2, 1.35)
+        diggers(((0.55, 0.22), (0.69, 0.27), (0.60, 0.33)), (0.66, 0.92, 170), (0.58, 0.63, 'w', z(0.58, 0.63)))
         yoke(0.70, 0.90, -8)
         with working():
             person(0.58, 0.63, 'scoop', 'w', holds='jar', wear='loin', z=z(0.58, 0.63))
@@ -145,6 +164,7 @@ def well():
                 grass(x, y, 0.065, 0.09, 70, 'reedgreen' if i % 2 else 'leaf', seed=i)
         z = hole(0.65, 0.63, 0.24, 0.25, 0.26, way=165, long=0.55, spoil=320, salt=5) or (lambda x, y: 0)
         jar_place(0.62, 0.17, 4, 1.1)
+        diggers(((0.62, 0.15), (0.75, 0.20), (0.86, 0.13)), (0.20, 0.84, 20), (0.46, 0.70, 'e', z(0.46, 0.70)))
         with item():
             tall_jar(0.12, 0.86, 1.15, lid=None)
             tall_jar(0.19, 0.90, 1.1, lid=None)
@@ -156,7 +176,7 @@ def well():
 
 # ---------------------------------------------------------------- the shaduf
 
-@model('shaduf', 1, 1, facings=('w', 'e', 'n', 's'), uneven=0.7)
+@model('shaduf', 1, 1, facings=('w', 'e', 'n', 's'), uneven=0.7, site='own')
 def shaduf():
     """Free play only: a mud pillar, a pole rocking on it, a lump of mud against a bucket; a runnel leads to small beds."""
     side = facing()
@@ -201,7 +221,8 @@ def shaduf():
         return np.floor(np.clip(up, 0, 0.99) * 9 + 0.55 * grains(x, y))
 
     with paving():
-        terrain(0.01, 0.01, 0.98, 0.98, height, soils(), tone, cell=0.0105, pit=True)
+        if dug() > 0:
+            terrain(0.01, 0.01, 0.98, 0.98, height, soils(), tone, cell=0.0105, pit=True)
         if dug() > 0.5:
             xs, ys = zip(*(turn(u, v) for u, v in ((0.06, 0.70), (0.72, 0.99))))
             water(min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys), zw)
@@ -216,6 +237,12 @@ def shaduf():
     u0, v0 = 0.40, 0.55
     px, py, _ = at(u0, v0, 0)
     lathe(px, py, [(0.088, 0), (0.074, 0.03), (0.062, 0.20), (0.054, 0.36), (0.048, 0.44), (0.030, 0.462)], 'mudplain', n=18)
+    if building():          # the pillar rises with the work; its pole lies ready beside it
+        stage.mass(px - 0.05, py - 0.05, 0.10, 0.10, 0.462)
+        with only('site'):
+            rod(at(0.06, 0.674, 0.016), at(0.80, 0.652, 0.012), 0.015, custom('polewood', base='#8a5a3f', shade='#6b432e', light='#a27355', bump=0.4), r2=0.008, n=8)
+        x, y, _ = at(0.15, 0.66, 0)
+        diggers((at(0.17, 0.48, 0)[:2], at(0.28, 0.58, 0)[:2]), (*at(0.62, 0.47, 0)[:2], 40), (x, y, side, 0))
     with core():
         rod(at(u0 - 0.055, v0, 0.468), at(u0 + 0.055, v0, 0.472), 0.012, 'wood', n=7)
     with fragile():
@@ -259,7 +286,7 @@ def shaduf():
 
 # ---------------------------------------------------------------- where the height of the flood is read
 
-@model('nilometer', 1, 2, facings=('w', 'e', 'n', 's'), uneven=0.45)
+@model('nilometer', 1, 2, facings=('w', 'e', 'n', 's'), uneven=0.45, site='own')
 def nilometer():
     """The head of a flight of steps that runs down the bank between two walls. The steps are part of the bank: the painter
     of the land makes them (src/render/land/land-glsl.ts), so that the river can cover them one by one. They begin three
@@ -275,7 +302,7 @@ def nilometer():
         (xa, ya), (xb, yb) = at(u0, v0), at(u1, v1)
         box(min(xa, xb), min(ya, yb), abs(xb - xa), abs(yb - ya), z1 - z0, m, z=z0, bevel=bevel)
     c = rng('head')
-    begun = int(state()[4]) if state().startswith('site') else None
+    begun = building()
     out = {'w': 180, 'e': 0, 'n': 270, 's': 90}[side]   # towards the river, in degrees
     if begun is not None:                               # a trench with cords along it, and what will line it
         with only('site'):
@@ -286,8 +313,9 @@ def nilometer():
                 x, y = at(u, v)
                 cut_stone(x - 0.075, y - 0.055, 0.15, 0.11, 0.085, 'sandstone', c.uniform(-9, 9), 0.09 * (k // 6))
             if begun:
-                u, v = (mid - 0.62, 0.42) if wide == 2 else (0.42, 1.72)
-                heap(*at(u, v), 0.17 + 0.03 * begun, 0.05 + 0.02 * begun, 'mudfoot', rough=0.3, seed=5)
+                u, v = (mid - 0.62, 0.42) if wide == 2 else (0.42, 1.76)
+                heap(*at(u, v), 0.15 + 0.02 * begun, 0.05 + 0.02 * begun, 'mudfoot', rough=0.12, seed=5)
+                hoe(*at(u + 0.24, v + 0.04), 30)
     with paving():                                      # big worn slabs where one steps down
         rows = ((0.755, 0.985),) if deep == 1 else ((0.755, 1.0), (1.005, 1.23))
         if begun is None or begun > 1:

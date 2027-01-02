@@ -86,7 +86,7 @@ The function describes the finished, busy building once. The kit makes the other
 |---|---|
 | idle | leaves out what is in `working()`; doors made with `doorway` are shut |
 | work | everything; people and beasts as places for living figures |
-| building site, 4 steps | cuts the walls at rising heights, leaves out `core`, `item`, `fragile`, adds pegs, brick, scaffolds, builders |
+| building site, 4 steps | cuts the walls at rising heights, leaves out `core`, `item`, `fragile`, adds pegs, brick, scaffolds, builders; a model with `site='own'` gets only the pegs, and says itself (`building()`, `only('site')`) what lies about |
 | damaged | breaks a corner out of the largest rooms, adds rubble, cracks and flood mud, leaves out `fragile` |
 
 So put walls and stairs in plain, roofs and inner solids in `core()` (the kit's `walls` does it), loose

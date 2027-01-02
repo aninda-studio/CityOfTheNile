@@ -45,11 +45,6 @@ def folk(x, y, act, face='s', **how):
     person(x, y, LOOKS.get(act, act) if stage.now.painted else act, face, **how)
 
 
-def building():
-    """0 to 3 on a building site, else None."""
-    return int(state()[4]) if state().startswith('site') else None
-
-
 def chance(name):
     return np.random.default_rng(rng(name).getrandbits(32))
 

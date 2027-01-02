@@ -33,6 +33,7 @@ const REEDS = takes('reeds', 'shoulder');
 const SACK = takes('sack', 'shoulder');
 const BASKET = takes('basket', 'head');
 const RUBBLE = takes('earth', 'hands');
+const WOOD = takes('wood', 'head');
 
 /** By the word of the picture, and by that word with what the figure in the picture holds: the narrower goes first. */
 const HANDS: Readonly<Record<string, Hand>> = {
@@ -131,7 +132,7 @@ const THERE: Readonly<Partial<Record<BuildingId, Readonly<Record<string, Hand>>>
   // Flint is struck with a round stone.
   huntersCamp: { chisel: does('beat', 'stone'), scoop: does('polish', 'rubber') },
   pasture: { 'squat reeds': does('feed-low') },
-  woodcutter: { hands: takes('wood', 'head') },
+  woodcutter: { hands: WOOD },
   // The bucket on its pole, pulled down and let up again.
   shaduf: { lift: does('shaduf') },
 };
@@ -190,12 +191,35 @@ export function namesOfWork(type: BuildingId, drawing: string, isSite: boolean):
   return drawing === type ? [type] : [drawing, type];
 }
 
-/** What is brought to a building site: reeds and mud in the first villages, then bricks and mortar, or rubble and water. */
-const REEDS_AND_MUD: readonly Hand[] = [REEDS, RUBBLE, takes('wood', 'head'), RUBBLE];
+/** What is brought to the site of a house: reeds and mud in the first villages, then bricks and mortar; rubble and water where it is of stone. */
+const REEDS_AND_MUD: readonly Hand[] = [REEDS, RUBBLE, WOOD, RUBBLE];
 const BRICKS_AND_MORTAR: readonly Hand[] = [takes('bricks', 'hands'), takes('mortar', 'head'), RUBBLE];
-const RUBBLE_AND_WATER: readonly Hand[] = [RUBBLE, takes('stone', 'hands'), takes('pots', 'yoke')];
+const STONE = takes('stone', 'hands');
+const WATER = takes('pots', 'yoke');
+const RUBBLE_AND_WATER: readonly Hand[] = [RUBBLE, STONE, WATER];
+
+/** Places without a wall of brick: what is dug out there, and what they are made with. */
+const WITHOUT_WALLS: Readonly<Partial<Record<BuildingId, readonly Hand[]>>> = {
+  brickyard: [RUBBLE, WATER],
+  dateGrove: [RUBBLE, WATER],
+  dock: [RUBBLE, WOOD],
+  ferry: [WOOD, REEDS],
+  fishery: [REEDS, WOOD],
+  garden: [RUBBLE, WATER],
+  huntersCamp: [REEDS, WOOD],
+  market: [REEDS, BASKET],
+  nilometer: [RUBBLE, STONE],
+  pasture: [REEDS, WOOD],
+  quarry: [RUBBLE, WATER, WOOD],
+  reedCutter: [REEDS],
+  shaduf: [RUBBLE],
+  well: [RUBBLE],
+  woodcutter: [WOOD],
+};
 
 export function suppliesFor(type: BuildingId, age: number): readonly Hand[] {
+  const own = WITHOUT_WALLS[type];
+  if (own) return own;
   if (OF_STONE.has(type)) return RUBBLE_AND_WATER;
   return age < BRICKS_FROM ? REEDS_AND_MUD : BRICKS_AND_MORTAR;
 }

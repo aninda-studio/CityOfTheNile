@@ -60,7 +60,7 @@ def stake(s, u, v, h=0.2, r=0.026, lean=8, rope=None):
     k = h * math.tan(math.radians(lean))
     tx, ty = x + k * math.cos(a), y + k * math.sin(a)
     post(x + (tx - x) * 0.4, y + (ty - y) * 0.4, z + h * 0.4)
-    ready = state() == 'site3' or (state() == 'site2' and u < s.L * 0.6)      # the last thing done on a new landing place
+    ready = building() == 3 or (building() == 2 and u < s.L * 0.6)            # the last thing done on a new landing place
     with stage.only('site') if ready else item():
         rod((x, y, z - 0.02), (tx, ty, z + h), r, 'trunk', r2=r * 0.92, n=10)
         lathe(tx, ty, [(r * 0.92, 0), (r * 1.18, 0.012), (r * 1.0, 0.02)], 'woodpale', z + h - 0.006, n=12)
@@ -110,7 +110,7 @@ def washed_up(s, spots):
         rod((*a, 0.03), (*b, 0.03), 0.028, 'trunk', r2=0.022, n=9)
 
 
-@model('dock', 3, 2, facings=('w', 'e', 'n', 's'), uneven=0.5)
+@model('dock', 3, 2, facings=('w', 'e', 'n', 's'), uneven=0.5, site='own')
 def dock():
     """A bank trodden smooth, with heavy stakes for the ropes of the ships and a clerk's mat. The ships themselves, the
     plank to their decks, and whatever is landed or waits to be taken along come and go: the game puts them there."""
@@ -132,6 +132,17 @@ def dock():
     for u, v, along, inland in ((0.44, 2.34, 0.66, 0.56), (1.40, 2.52, 0.74, 0.44)) if deep else ((2.48, 1.50, 0.66, 0.56), (0.60, 1.58, 0.74, 0.44)):
         s.mats(u, v, along, inland)
     poles(s, 0.5, 0.95)
+    if building():                                      # first the slope is trodden and hoed level, then the stakes are driven in
+        with stage.only('site'):
+            u, v = (1.50, 1.30) if deep else (1.90, 1.20)
+            for du, dv in ((0, 0), (0.15, 0.06)):
+                basket(*s.at(u + du, v + dv), 0.055, 0.045, full='silt' if building() == 1 else None)
+            if building() > 1:
+                coil(s, 1.10, 0.55, 0.06)
+            if building() == 1:
+                s.folk(u - 0.28, v - 0.20, 'hoe', 180, holds='hoe', wear='loin')
+            if building() == 2:
+                s.folk(*((1.135, 0.425) if deep else (1.195, 0.425)), 'hammer', 90, wear='loin')
     washed_up(s, ((1.15, 1.25, 70), (1.62, 1.05, 60), (0.9, 1.5, 40)) if deep else ((1.5, 1.05, 70), (2.2, 0.95, 60), (1.2, 1.2, 40)))
     with working():
         if deep:
@@ -156,14 +167,14 @@ def coil(s, u, v, r):
 
 def poles(s, u, v, n=5):
     """On a building site: the timber that was brought for the stakes and the plank."""
-    if state() in ('site1', 'site2'):
+    if building() in (1, 2):
         with stage.only('site'):
-            for i in range(n if state() == 'site1' else n - 3):
+            for i in range(n if building() == 1 else n - 3):
                 a, b = s.at(u + 0.062 * i, v), s.at(u + 0.03 + 0.06 * i, v + 0.42)
                 rod((*a, 0.03), (*b, 0.03), 0.026, 'trunk', n=9)
 
 
-@model('ferry', 1, 2, facings=('w', 'e', 'n', 's'), uneven=0.5)
+@model('ferry', 1, 2, facings=('w', 'e', 'n', 's'), uneven=0.5, site='own')
 def ferry():
     """The least that can be: one stake at the head of the slope, pole and paddle, a mat on four poles where people wait.
     The boat itself lies down at the water, wherever that is."""
@@ -187,6 +198,13 @@ def ferry():
         for py, h in ((y0, 0.42), (y1, 0.37)):
             rod((x0 - 0.05, py, h), (x1 + 0.05, py, h + 0.01), 0.010, 'bark')
         reed_roof(x0 - 0.05, y0 - 0.05, x1 - x0 + 0.1, y1 - y0 + 0.1, 0.435, slope=0.05, ragged=0.04, thick=0.01)
+    if building():                                      # reeds for the shade, and then its poles
+        with stage.only('site'):
+            for i in range(4 - building()):
+                reed_bundle(*s.at(su, sv + (0.08 if deep else -0.08) + 0.085 * i), 0.44, 0.032, ('reed', 'reedgreen')[i % 2], turn=(0 if s.side in 'ns' else 90) + 4 * i - 5)
+            if building() > 2:
+                for px, py in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+                    rod((px, py, 0), (px, py, 0.44 - (0.05 if py == y1 else 0)), 0.0125, 'bark')
     with item():
         for du, dv, k in ((-0.36, -0.12, 0.9), (-0.34, 0.02, 1.1), (-0.30, 0.13, 0.75)) if deep else ((-0.36, 0.06, 0.95), (-0.33, 0.17, 1.1), (0.33, 0.12, 0.8)):
             px, py = s.at(su + du, sv + dv)

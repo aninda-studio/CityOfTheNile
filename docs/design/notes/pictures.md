@@ -158,6 +158,10 @@ serious), and what follows from it for every form to come:
   that differ only in what lies about are one look.
 - **A building site shows what was built.** A round bin begins as a ring of single bricks and grows as an open drum, a doorway is a gap
   until its lintel lies, and nothing that only work leaves behind, such as ash, lies there yet (`states.py`, `parts.py`).
+- **What is not walled with brick gets no bricks, clay or scaffold.** Such a model says itself what lies about while the place is made
+  (`site='own'`): baskets of mud beside a well, reeds and poles at a ferry, stakes at a dock, trees that still stand where woodcutters will
+  work; and a quarry is a whole hill at first, into which the cut is driven from its foot. People bring the same things there
+  (`WITHOUT_WALLS` in `src/life/handwork.ts`).
 - **Damage shows how it was built.** A wall breaks along its bricks. Behind the break the roof of the room has come down: a hole with a
   ragged edge, its beams still hanging from one wall, on the floor the mud of the roof and whatever stood on it. A vault has no beams
   (`stage.mass(vault=…)`). Under an upper storey, and where two rooms prop each other up, nothing falls.
