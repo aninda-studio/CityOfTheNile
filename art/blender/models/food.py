@@ -36,7 +36,7 @@ custom('roughpot', base='#8f5f45', shade='#6c4433', light='#a87a5d', bump=0.4)
 custom('reedgrey', base='#a8966f', shade='#857351', light='#c0b08a', bump=0.8, fibre='z')     # mats that have stood a summer
 
 # On a modeller's sheet the acts of the living town are painted with the nearest pose the kit has.
-LOOKS = {'scoop': 'bend', 'head': 'carry', 'shoulder': 'carry', 'hands': 'reach', 'split': 'kneel', 'grind': 'kneel', 'stir': 'reach', 'squat': 'sit', 'lean': 'stand',
+LOOKS = {'scoop': 'bend', 'head': 'carry', 'shoulder': 'carry', 'hands': 'reach', 'split': 'kneel', 'grind': 'kneel', 'stir': 'reach', 'stir-vat': 'reach', 'squat': 'sit', 'lean': 'stand',
          'tend': 'kneel', 'bake': 'kneel', 'pound': 'up', 'knead': 'bend', 'pour': 'bend', 'pluck': 'reach', 'count': 'stand', 'haul': 'pull', 'spear': 'stand', 'climb': 'up',
          'bundle': 'bend', 'chisel': 'kneel', 'blow': 'kneel', 'tread': 'walk', 'hoe': 'stand', 'watch': 'stand', 'cut': 'bend', 'glean': 'bend', 'wrap': 'stand', 'talk': 'stand', 'eat': 'sit'}
 
@@ -503,6 +503,7 @@ def loaves(x, y, w, d, seed=0):
     """Bread cooling on a mat: tall cones from the pots, flat rounds and ovals."""
     c = rng(f'loaves{x:.2f}{seed}')
     mat_on_ground(x, y, w, d, 'reed')
+    keep_off(x, y, w, d)
     nx, ny = round(w / 0.082), round(d / 0.082)
     for j in range(ny):
         for i in range(nx):
@@ -800,6 +801,7 @@ def fishery():
         draped_net(rail[0], rail[1], rail[2], 0.30)
     with item():
         mat_on_ground(*mat, 'reed')
+        keep_off(*mat)
         c = rng('gaps')
         split_fish([(p[0] + c.uniform(-.012, .012), p[1] + c.uniform(-.012, .012), p[2] + c.uniform(-14, 14)) for p in rows if c.random() < 0.84])
         splitting_board(*board)
@@ -1581,6 +1583,8 @@ def drying_floor(x, y):
     """Dates drying on clean ground ringed with stones, a mat with whole bunches, and a big plaited basket."""
     c = chance(f'dates{x:.2f}')
     r = 0.20
+    keep_off(x - r, y - r * 0.82, 2 * r, 1.64 * r, round=True)
+    keep_off(x + 0.27, y - 0.12, 0.30, 0.22)
     for i in range(17):
         a = i * math.tau / 17
         s = c.uniform(0.016, 0.028)

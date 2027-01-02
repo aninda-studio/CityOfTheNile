@@ -276,4 +276,9 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
   the noon rest goes to what has been left undone longest; the one of the highest rank keeps the books and stays at it (`BY_TURNS` and `CLERK` in `hands.ts`, `errands.ts`). `at-work.test.ts` changes the shifts in one place of each kind in all
   eight ages until everything in its picture has been done. Some whom the pictures show at a court, a physician's, an office, a cemetery, a town centre or a well are guests: they do not come yet.
   *Weak*: who fetches water where the bank is steep now and then wades to the hip before he turns back (4 of 445 ways in mission 8).
+- **2 January 2027: people go round whatever lies or stands in a yard.** What was no higher than a step had counted as floor, so people walked over hot vats, heaps
+  of grain, fresh bricks, fish and linen laid out to dry, looms, beds of onions and graves. Now floor is only what was built or laid to be trodden on. What
+  work has brought there (`item`, `fragile`, `work` in `stage.py`) is none, save a bare mat; nor is a round thing of mud, nor the top of a wall, nor what a model itself asks to be kept
+  clear (`keep_off`); ash and rubbish that have grown into the ground are (`litter`). Steps, terraces, quays, spoil heaps and quarry floors are still walked on. The
+  ground of all 223 looks was read anew, and a test names some forty places that nobody may tread on (`floors.test.ts`).
 - **The fabric** (contract 5) stands: `src/life/fabric.ts`, drawn by `src/render/scenery.ts`.

@@ -26,6 +26,49 @@ const LOOKS = Object.entries(PICTURES).flatMap(([name, drawing]) =>
   }),
 );
 
+/** What nobody treads on, and where it lies in the picture: the look, then west, north, east and south in tiles. */
+const IN_THE_WAY: readonly (readonly [what: string, look: string, ...within: number[]])[] = [
+  ['vats over a fire', 'bakeryVats-v0', 0.24, 0.36, 1.88, 1.18],
+  ['vats over a fire', 'bakeryVats-v1', 0.26, 0.4, 1.04, 0.96],
+  ['vats over a fire', 'bakeryVats-v1', 1.62, 0.54, 2.7, 1.08],
+  ['vats over a fire', 'bakeryBank-v0', 0.16, 0.3, 2.84, 0.66],
+  ['vats over a fire', 'bakeryBank-v0', 0.16, 1.24, 1.84, 1.58],
+  ['vats over a fire', 'bakeryBank-v1', 0.16, 0.42, 2.16, 0.78],
+  ['vats over a fire', 'bakeryBank-v1', 0.72, 1.32, 2.82, 1.66],
+  ['a heap of grain', 'granaryEarly-v0', 1.1, 1.92, 1.3, 2.04],
+  ['a heap of grain', 'granaryEarly-v1', 1.76, 1.9, 1.96, 2.02],
+  ['a heap of grain', 'granaryRooms-v0', 1.4, 1.62, 1.6, 1.78],
+  ['a heap of grain', 'granaryRooms-v1', 1.26, 1.5, 1.42, 1.62],
+  ['a heap of grain', 'granary-v0', 0.62, 1.66, 0.82, 1.78],
+  ['a heap of grain', 'granary-v1', 1.5, 1.66, 1.68, 1.78],
+  ['the mat over a store pit', 'storehousePits-v0', 1.66, 0.6, 1.86, 0.72],
+  ['the mat over a store pit', 'storehousePits-v0', 2.14, 0.78, 2.34, 0.94],
+  ['the mat over a store pit', 'storehousePits-v1', 0.96, 0.54, 1.16, 0.7],
+  ['the mat over a store pit', 'storehousePits-v1', 0.42, 1.2, 0.58, 1.32],
+  ['a heap in which pots are fired', 'potterEarly-v0', 0.36, 0.42, 0.68, 0.66],
+  ['a heap in which pots are fired', 'potterEarly-v1', 1.28, 0.44, 1.6, 0.68],
+  ['a pit of wet clay', 'potterEarly-v0', 0.26, 1.48, 0.54, 1.6],
+  ['a pit of wet clay', 'potterEarly-v1', 1.4, 1.52, 1.64, 1.64],
+  ['kilns', 'potter-v0', 0.34, 0.4, 1.0, 0.8],
+  ['bricks laid out to dry', 'brickyard-v0', 1.12, 1.1, 1.58, 1.78],
+  ['bricks laid out to dry', 'brickyard-v0', 1.78, 0.8, 2.26, 1.78],
+  ['bricks laid out to dry', 'brickyard-v1', 1.38, 0.2, 1.84, 1.08],
+  ['bricks laid out to dry', 'brickyard-v1', 0.88, 1.38, 1.82, 1.82],
+  ['a loom', 'weaver-v0', 0.34, 1.0, 0.92, 1.2],
+  ['a loom', 'weaver-v1', 1.02, 1.0, 1.58, 1.2],
+  ['papyrus stems', 'papyrusMaker', 1.24, 0.5, 1.72, 1.3],
+  ['beds of vegetables', 'garden-v0', 0.2, 0.5, 0.56, 1.6],
+  ['beds of vegetables', 'garden-v0', 0.8, 0.5, 1.14, 1.6],
+  ['beds of vegetables', 'garden-v1', 0.5, 0.4, 1.06, 0.54],
+  ['fish on a mat', 'fishery-v0', 1.1, 0.68, 1.78, 0.96],
+  ['a net of wattle', 'fishingPlace-v0', 1.02, 1.58, 1.66, 1.72],
+  ['cut reeds', 'reedCutter-v0', 0.3, 0.86, 0.96, 1.08],
+  ['cut reeds', 'reedCutter-v0', 0.2, 1.4, 0.7, 1.52],
+  ['a grave', 'cemeteryEarly', 1.3, 1.46, 1.52, 1.6],
+  ['a grave', 'cemeteryEarly', 0.9, 1.86, 1.08, 1.98],
+  ['the goldsmith’s bench', 'goldsmith', 0.32, 1.16, 0.5, 1.26],
+];
+
 describe('the floors of the pictures', () => {
   it('belong to looks that there are, and have their size', () => {
     expect(LOOKS.length).toBe(Object.keys(LIST.looks).length);
@@ -64,6 +107,22 @@ describe('the floors of the pictures', () => {
     }
     expect(on.length).toBeGreaterThan(560);
     expect(off).toEqual([]);
+  });
+
+  it('leave out what is hot, wet, sown, or laid out to dry: whoever passes goes round it', () => {
+    const trodden = IN_THE_WAY.flatMap(([what, key, x0 = 0, y0 = 0, x1 = 0, y1 = 0]) => {
+      const here = LOOKS.find((one) => one.key === key);
+      if (!here) return [`no ${key}`];
+      const spots = Array.from({ length: 49 }, (_, k): [number, number] => [
+        x0 + ((x1 - x0) * (k % 7)) / 6,
+        y0 + ((y1 - y0) * Math.floor(k / 7)) / 6,
+      ]);
+      const bare = spots.filter(([x, y]) => here.floor.floored(x, y));
+      return bare.length > 0
+        ? [`${what}: ${key} ${bare.map((at) => at.map((n) => n.toFixed(2)).join(',')).join(' ')}`]
+        : [];
+    });
+    expect(trodden).toEqual([]);
   });
 
   it('and most of those have a way there from the door', () => {

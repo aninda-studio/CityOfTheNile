@@ -216,6 +216,8 @@ def mat(x, y, w, d, turn=0, m='reedx', spread=None, z=0.0):
         pts.append((x + px * math.cos(a) - py * math.sin(a), y + px * math.sin(a) + py * math.cos(a), z + 0.010))
     sheet(pts, m, 0.006, 8, 0.0, 0.0012, 3)
     if spread:
+        if z == 0:
+            keep_off(x - w / 2, y - d / 2, w, d)
         strew(x, y, w * 0.40, d * 0.38, int(9000 * w * d), spread, 0.011, on=lambda i, j: z + 0.009)
 
 
@@ -269,23 +271,38 @@ def thorns(points, h=0.17, wide=0.09, per=190, salt=0):
         stems(f, f + _unit(c.normal(0, 1, (len(j), 3))) * 0.013, 0.0011, 'fab-twiggrey')
 
 
-def matfence(points, h=0.22, coat=0.0, salt=0, gap=None):
-    """Posts with reed mats tied between them; `coat`: how much of it still wears a thin skin of mud."""
+def matfence(points, h=0.22, coat=0.0, salt=0, gap=None, down=()):
+    """Posts with reed mats tied between them; `coat`: how much of it still wears a thin skin of mud. `down`: the stretches (0 the
+    first) that have been pushed over, towards the inside: the posts are snapped, the mats lie on the ground."""
     c = rng(f'matfence{points[0]}{salt}')
-    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+    mx, my = (sum(p[k] for p in points) / len(points) for k in (0, 1))
+    for stretch, ((x0, y0), (x1, y1)) in enumerate(zip(points, points[1:])):
         long = math.hypot(x1 - x0, y1 - y0)
         n = max(1, round(long / 0.24))
         at = lambda t: (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)  # noqa: E731
+        lies = stretch in down
+        ix, iy = (y1 - y0) / long, (x0 - x1) / long             # square to the stretch, towards the middle of the yard
+        if ix * (mx - x0) + iy * (my - y0) < 0:
+            ix, iy = -ix, -iy
         for i in range(n + 1):
             px, py = at(i / n)
             tall = h * c.uniform(1.02, 1.28)
-            rod((px, py, 0), (px + c.uniform(-0.02, 0.02), py + c.uniform(-0.012, 0.012), tall), c.uniform(0.010, 0.014), 'woodup', r2=0.009)
+            sway, lean, thick = c.uniform(-0.02, 0.02), c.uniform(-0.012, 0.012), c.uniform(0.010, 0.014)
+            if lies:
+                rod((px, py, 0), (px + 0.4 * sway + 0.012 * ix, py + 0.4 * lean + 0.012 * iy, 0.045 + 1.2 * abs(sway)), thick, 'woodup', r2=0.006)
+                rod((px + 0.03 * ix, py + 0.03 * iy, 0.016), (px + 2.5 * sway + tall * 0.86 * ix, py + 2.5 * sway + tall * 0.86 * iy, 0.020), thick, 'woodup', r2=0.009)
+            else:
+                rod((px, py, 0), (px + sway, py + lean, tall), thick, 'woodup', r2=0.009)
         for i in range(n):
             (ax, ay), (bx, by) = at(i / n), at((i + 1) / n)
-            if gap and i in gap:
+            if gap and i in gap and not lies:
                 continue
             ha, hb = h * c.uniform(0.80, 1.0), h * c.uniform(0.80, 1.0)
             muddy = c.random() < coat
+            if lies:
+                fa, fb, near = ha * 0.96, hb * 0.96, 0.05 + 0.02 * (i % 2)
+                sheet([(ax + near * ix, ay + near * iy, 0.022), (bx + near * ix, by + near * iy, 0.012), (bx + (near + fb) * ix, by + (near + fb) * iy, 0.026), (ax + (near + fa) * ix, ay + (near + fa) * iy, 0.012)], ('thatch', 'fab-hairmat')[i % 2], 0.008, 7, 0, 0.006, 2.5)
+                continue
             sheet([(ax, ay + 0.008, ha), (bx, by + 0.008, hb), (bx, by + 0.014, 0.004), (ax, ay + 0.014, 0.004)], 'mudplain' if muddy else c.choice(('thatch', 'fab-hairmat', 'thatch')), 0.014 if muddy else 0.008, 6, 0, 0.005, 1.5)
             for z in (0.35, 0.8):
                 rod((ax, ay + 0.018, ha * z), (bx, by + 0.018, hb * z), 0.0035, 'rope', n=5)

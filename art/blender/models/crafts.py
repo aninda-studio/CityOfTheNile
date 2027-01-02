@@ -379,6 +379,9 @@ def strip(p, q, wide, z=0.006, m='linen', salt=0, fringe=True, wave=0.5):
     dx, dy = q[0] - p[0], q[1] - p[1]
     long = math.hypot(dx, dy)
     ux, uy = dx / long, dy / long
+    if z < 0.05:                                    # nobody treads on clean linen
+        hx, hy = wide / 2 * abs(uy), wide / 2 * abs(ux)
+        keep_off(min(p[0], q[0]) - hx, min(p[1], q[1]) - hy, abs(dx) + 2 * hx, abs(dy) + 2 * hy)
     nl, nw = max(6, round(long / 0.022)), 9
     a, b, e = c.uniform(0, 6), c.uniform(0, 6), c.uniform(24, 34)
     v, f = [], []
@@ -614,6 +617,8 @@ def coil(x, y, r):
 def sheets_drying(x, y, nx, ny, step=0.079, size=0.064, z=0.012, gaps=0.08, salt=0):
     """Fresh sheets of papyrus lying flat in the sun, pale straw with faint bands where the strips lie."""
     c = rng(f'sheets{salt}')
+    if z < 0.05:
+        keep_off(x - step / 2, y - step / 2, nx * step, ny * step * 1.12)
     for m, share in (('papyrus', 0.0), (own('papyrusfresh'), 0.62)):
         v, f = [], []
         d = rng(f'sheets{salt}')

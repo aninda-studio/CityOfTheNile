@@ -169,8 +169,14 @@ serious), and what follows from it for every form to come:
 - **What lies flat is not cut out.** Trodden earth, ash, stains and washed-down mud thin out to nothing. They are joined into an object of
   their own that throws no shadow (`_join` in `stage.py`): the dirt that a material gathers in its corners had taken their clear
   edges for a wall, so that straight lines showed wherever one such sheet lay over another.
-- **Goods are known by their shape.** Bales bulge between two cords, dates are a heap of small dark fruit, grain poured out lies as a
-  cone of thirty degrees and never as a ball, ears lie in sheaves, tall jars lie side by side with their necks one way.
+- **Goods are known by their shape.** Cloth and hides lie folded on one another in flat packs: the folds show in the sides, the cords cut in
+  (a bale that bulges between two cords reads as a barrel). Dates are a heap of small dark fruit, grain poured out lies as a cone of thirty
+  degrees and never as a ball, ears lie in sheaves, tall jars lie side by side with their necks one way, and pots that stand show the
+  dark of their mouths, because without it they read as eggs.
+- **What stands at a wall stands in its light.** The light of the pictures comes from the west, so a bin whose foot lies in the shadow of the west wall is lost in
+  the dark. In the granary of mission 3 they stand a step away from it.
+- **A yard without walls breaks too.** The water lays a stretch of its fence flat and snaps the posts, a bin of mud slumps open and the grain
+  runs out of it, and raw pots are clay again.
 - **Work moves on.** Along a bank of vats some are heated, some cool under a cover, some are empty and some are being mended; the stoke
   holes stand at uneven distances, and only the heated ones glow.
 

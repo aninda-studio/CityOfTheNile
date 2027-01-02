@@ -124,6 +124,92 @@ def trough_stone(x, y, turn=0):
     strew(x, y, 0.17, 0.13, 90, 'chaff', 0.010)
 
 
+def pack(x, y, w, d, h, m, turn=0, layers=5):
+    """Cloth or hides, folded, laid flat on one another and tied: two cords across and one along. It is soft: the folds show in its
+    sides, the cords cut in, and its corners hang. x, y: its middle."""
+    if not stage.wanted():
+        return
+    c, a = chance(f'pack{x:.2f}{y:.2f}'), math.radians(turn)
+    n, up, inward = 88, layers * 6, 11
+    t = (np.arange(n) + 0.5) * math.tau / n
+    ox, oy = np.sign(np.cos(t)) * np.abs(np.cos(t)) ** 0.40 * w / 2, np.sign(np.sin(t)) * np.abs(np.sin(t)) ** 0.40 * d / 2
+    ties = (-0.25 * w, 0.23 * w)
+    slip, loose = c.uniform(-0.0045, 0.0045, (layers, 2)), c.uniform(0.965, 1.02, layers)
+
+    def tight(u, v):
+        return np.maximum(np.maximum(*(np.exp(-((u - q) / 0.011) ** 2) for q in ties)), np.exp(-(v / 0.010) ** 2))
+
+    def top(u, v):
+        p, q = np.minimum(1, np.abs(2 * u / w)), np.minimum(1, np.abs(2 * v / d))
+        return h * (1.0 + 0.07 * (1 - p * p) * (1 - q * q) - 0.20 * (p * q) ** 5 + 0.03 * np.sin(31 * u + 47 * v) - 0.13 * tight(u, v))
+    rows = []
+    for k in range(up + 1):                         # the sides, fold upon fold
+        z, fold = k / up, min(layers - 1, k * layers // up)
+        part = (z * layers) % 1.0 if k < up else 1.0
+        out = 1 - 0.060 * (1 - abs(math.sin(math.pi * part)) ** 0.5)
+        out = (out * loose[fold] - 0.055 * tight(ox, oy)) * (1 - 0.05 * (z > 0.97))
+        rows.append(np.stack([ox * out + slip[fold, 0], oy * out + slip[fold, 1], z * top(ox, oy)], axis=-1))
+    for k in range(1, inward + 1):                  # and the top
+        q = 0.95 * (1 - k / inward) ** 0.8
+        u, v = ox * q + slip[-1, 0], oy * q + slip[-1, 1]
+        rows.append(np.stack([u, v, top(u, v)], axis=-1))
+    p = np.concatenate(rows)
+    i = (np.arange(len(rows) - 1)[:, None] * n + np.arange(n)[None]).ravel()
+    j = (np.arange(len(rows) - 1)[:, None] * n + (np.arange(n)[None] + 1) % n).ravel()
+    faces = np.stack([i, j, j + n, i + n], axis=1)
+    place = lambda q: np.stack([x + q[:, 0] * math.cos(a) - q[:, 1] * math.sin(a), y + q[:, 0] * math.sin(a) + q[:, 1] * math.cos(a), q[:, 2]], axis=-1)  # noqa: E731
+    cloud(place(p), faces[:, ::-1] if stage.now.flip is None else faces, m, smooth=True, name='pack')
+    for q, across in ((ties[0], True), (ties[1], True), (0.0, False)):
+        far = (d if across else w) / 2
+        line = [(-0.968 * far, 0.004), (-0.968 * far, 0.5 * h), (-0.955 * far, 0.86 * h)] + [(s * far, None) for s in np.linspace(-0.90, 0.90, 9)] + [(0.955 * far, 0.86 * h), (0.968 * far, 0.5 * h), (0.968 * far, 0.004)]
+        spots = np.array([((q, s) if across else (s, q)) + (float(top(*((q, s) if across else (s, q)))) + 0.0025 if z is None else z,) for s, z in line])
+        tube([tuple(r) for r in place(spots)], 0.0036, 'rope', n=5)
+    knot = place(np.array([(ties[0], 0.0, float(top(ties[0], 0.0)) + 0.005), (ties[0] + 0.022, 0.014, float(top(ties[0] + 0.02, 0.014)) + 0.003), (ties[0] - 0.006, 0.024, float(top(ties[0] - 0.006, 0.024)) + 0.003)]))
+    ball(*knot[0], 0.0080, 'rope', rz=0.0055, n=8)
+    for end in knot[1:]:
+        rod(tuple(knot[0]), tuple(end), 0.0032, 'rope', n=5)
+
+
+def slumped(x, y, r=0.110, h=0.196, way=60, m='ages-bin', full='emmer'):
+    """A bin of mud that stood in water: one side of it has come down, and the grain has run out after it. `way`: where to (0 east,
+    90 south)."""
+    if not stage.wanted():
+        return
+    c, a0 = chance(f'slumped{x:.2f}{y:.2f}'), math.radians(way)
+    n, rows = 60, 9
+    t = np.arange(n) * math.tau / n
+    fell = ramp(0.5 + 0.5 * np.cos(t - a0), 0.45, 0.80)
+    high = h * (1 - 0.90 * fell) * (1 + 0.05 * np.sin(5 * t + 1) + 0.035 * np.sin(11 * t))
+    at = lambda z: r * np.interp(z / h, (0, 0.06, 0.20, 0.42, 0.64, 0.82, 0.94, 1.0), (1.05, 1.02, 0.99, 0.93, 0.83, 0.69, 0.55, 0.48))  # noqa: E731
+    skins = [(high * k / rows, 0.0) for k in range(rows + 1)] + [(high * (1 - k / rows) + 0.002, 0.016) for k in range(rows + 1)]
+    p = np.concatenate([np.stack([x + (at(z) - thin) * np.cos(t), y + (at(z) - thin) * np.sin(t), z], axis=-1) for z, thin in skins])
+    i = (np.arange(len(skins) - 1)[:, None] * n + np.arange(n)[None]).ravel()
+    j = (np.arange(len(skins) - 1)[:, None] * n + (np.arange(n)[None] + 1) % n).ravel()
+    faces = np.stack([i, j, j + n, i + n], axis=1)
+    cloud(p, faces[:, ::-1] if stage.now.flip is None else faces, m, smooth=True, name='slumped')
+    out = lambda q: (x + q * r * math.cos(a0), y + q * r * math.sin(a0))  # noqa: E731
+    lathe(x - 0.2 * r * math.cos(a0), y - 0.2 * r * math.sin(a0), [(r * 0.84, 0), (r * 0.5, h * 0.20), (0.003, h * 0.26)], full, 0.012, n=26)
+    spill(*out(1.25), r * 1.25, full, 0.030, squash=0.8, seed=4)
+    spill(*out(1.15), r * 1.7, 'mudwet', 0.006, squash=0.8, seed=5)
+    for k in range(9):                              # the wall itself, in lumps
+        q, s = c.uniform(0.9, 2.1), a0 + c.uniform(-0.65, 0.65)
+        ball(x + q * r * math.cos(s), y + q * r * math.sin(s), 0.010, c.uniform(0.016, 0.034), m, rz=c.uniform(0.010, 0.019), n=10, rough=0.22, seed=k)
+
+
+def melted(x, y, groups, salt=0):
+    """Raw pots that the rain or the river has reached: clay again, and a few of them still to be made out."""
+    long = max(n * 2 * max(r for r, _ in SHAPES[kind]) * size for kind, n, size in groups)
+    c = rng(f'melted{x:.2f}{y:.2f}{salt}')
+    for k in range(3):
+        spill(x + long * (0.2 + 0.3 * k), y + 0.05 + 0.03 * (k % 2), 0.13, 'crafts.potwet' if k != 1 else 'mudwet', 0.012, squash=0.7, seed=salt + k)
+    for k in range(7):
+        px, py, s = x + long * (k + 0.5) / 7 + c.uniform(-0.02, 0.02), y + c.uniform(-0.01, 0.13), c.uniform(0.7, 1.15)
+        if k % 3 == 1:                              # the foot of a pot, its wall sunk outwards
+            lathe(px, py, [(0.046 * s, 0), (0.050 * s, 0.010 * s), (0.040 * s, 0.021 * s), (0.030 * s, 0.022 * s), (0.022 * s, 0.010 * s), (0.003, 0.008 * s)], own('potdry'), 0.006, n=18, squash=c.uniform(0.72, 0.95), turn=c.uniform(0, 90))
+        else:
+            ball(px, py, 0.010, 0.026 * s, own('potwet'), ry=0.021 * s, rz=0.014 * s, n=12, rough=0.16, seed=k)
+
+
 # ---------------------------------------------------------------- grain, about 3500 BC
 
 EARLY_BINS = (
@@ -255,8 +341,8 @@ def granary_rooms():
         low_wall(1.02, 0.92, 0.36, 0.08, 0.34, 'mud')
         low_wall(1.62, 0.92, 0.36, 0.08, 0.34, 'mud')
         inner = ((1.26, 0.46, .150, .33, 1), (1.62, 0.44, .160, .35, 2))
-        yard = ((2.54, 1.33, .165, .36, 2), (2.60, 2.30, .155, .33, 1), (0.44, 1.36, .170, .37, 1), (0.41, 1.83, .145, .31, 1), (0.47, 2.29, .150, .33, 1))
-        heap_at, size, mat_at, sacks_at, jars_at = (1.50, 1.70), 0.205, (0.98, 2.24), (2.02, 2.32), ((2.36, 2.56), (2.46, 2.61), (2.25, 2.60))
+        yard = ((2.54, 1.33, .165, .36, 2), (2.60, 2.30, .155, .33, 1), (0.62, 1.36, .170, .37, 1), (0.60, 1.83, .145, .31, 1), (0.64, 2.29, .150, .33, 1))
+        heap_at, size, mat_at, sacks_at, jars_at = (1.50, 1.70), 0.205, (1.06, 2.24), (2.02, 2.32), ((2.36, 2.56), (2.46, 2.61), (2.25, 2.60))
         stone, clerk = (0.92, 1.74), (2.04, 1.46)
         roof = (0.12, 0.16, 0.46)
     else:           # a long wing on the east side, the bins in a row under the north wall
@@ -267,7 +353,7 @@ def granary_rooms():
         low_wall(1.98, 0.90, 0.08, 0.22, 0.34, 'mud')
         low_wall(1.98, 1.40, 0.08, 0.24, 0.34, 'mud')
         inner = ((2.32, 1.32, .150, .32, 1), (2.66, 1.29, .145, .31, 1))
-        yard = ((1.26, 0.51, .165, .36, 1), (0.44, 0.52, .175, .38, 2), (0.86, 0.47, .155, .34, 1), (1.66, 0.48, .145, .31, 1), (0.46, 1.16, .150, .32, 1), (0.43, 1.70, .160, .34, 2))
+        yard = ((1.32, 0.51, .165, .36, 1), (0.62, 0.52, .175, .38, 2), (0.975, 0.47, .155, .34, 1), (1.65, 0.48, .145, .31, 1), (0.63, 1.16, .150, .32, 1), (0.62, 1.70, .160, .34, 2))
         heap_at, size, mat_at, sacks_at, jars_at = (1.34, 1.56), 0.165, (1.02, 2.30), (1.56, 2.40), ((2.52, 2.56), (2.62, 2.50), (2.70, 2.60))
         stone, clerk = (0.80, 2.02), (1.62, 1.18)
         roof = (2.02, 0.16, 0.47)
@@ -288,6 +374,7 @@ def granary_rooms():
         for i, (dx, dy, r, full) in enumerate(((-0.30, 0.10, 0.055, 'emmer'), (-0.24, 0.23, 0.050, None)) if v == 0 else ((0.27, 0.13, 0.052, None), (0.36, 0.05, 0.047, 'emmer'), (0.33, 0.21, 0.055, 'emmer'))):
             basket(hx + dx, hy + dy, r, 0.048, full=full)
         mat_on_ground(mat_at[0], mat_at[1], 0.38, 0.28, 'reedgrey')
+        keep_off(*mat_at, 0.38, 0.28)
         spill(mat_at[0] + 0.19, mat_at[1] + 0.14, 0.12, 'emmer', 0.012)
         for dx, dy, way in ((0, 0, None), (0.12, 0.05, None), (0.03, 0.12, None), (0.16, 0.17, 200))[v:]:
             grain_sack(sacks_at[0] + dx, sacks_at[1] + dy, way)
@@ -300,7 +387,7 @@ def granary_rooms():
         folk(fx - 0.01, fy + 0.15, 'reach', 'n', wear='loin')
         folk(hx + (0.06 if v == 0 else -0.10), hy + size + 0.15, 'scoop', 'n', holds='grain', wear='loin')
         folk(stone[0] + 0.14, stone[1] + 0.02, 'pound', 'w', wear='loin')
-        folk(mat_at[0] - 0.16, mat_at[1] - 0.10, 'head', 'n', holds='basket', wear='loin', phase=0.2)
+        folk(mat_at[0] + (-0.16 if v == 0 else 0.20), mat_at[1] - (0.10 if v == 0 else 0.13), 'head', 'n', holds='basket', wear='loin', phase=0.2)
         folk(*clerk, 'count', 'w' if v == 0 else 200, wear='long')
 
 
@@ -447,12 +534,14 @@ def bakery_vats():
         pit_at, wood, jars_at, sieve_at = (2.48, 0.62), (2.30, 1.62), ((2.14, 1.10), (2.26, 1.16), (2.40, 1.12)), (0.42, 1.72)
         fence = ((0.10, 1.10), (0.08, 0.20), (0.86, 0.10), (1.66, 0.13))
         holes = (0.40, 0.72, 1.02, 1.36, 1.66)
+        stirred, side = (0, 10), 1                  # the vat at the east end
     else:
         places = ((0.16, 0.30, 0.98, 0.76, ((0.38, 0.53), (0.65, 0.49), (0.91, 0.55), (0.42, 0.82), (0.68, 0.79), (0.93, 0.83))),
                  (1.52, 0.44, 1.28, 0.74, ((1.78, 0.65), (2.05, 0.61), (2.32, 0.66), (2.58, 0.63), (1.70, 0.93), (1.98, 0.90), (2.27, 0.95), (2.55, 0.91))))
         pit_at, wood, jars_at, sieve_at = (0.60, 1.60), (1.36, 1.74), ((1.28, 0.62), (1.36, 0.76), (1.24, 0.84)), (2.36, 1.70)
         fence = ((1.40, 0.16), (2.20, 0.14), (2.90, 0.24), (2.92, 0.92))
         holes = (0.34, 0.66, 0.96, 1.78, 2.12, 2.46)
+        stirred, side = (1, 4), -1                  # the vat at the west end of the eastern one
     kinds = ('mash', 'crust', 'mash', 'lid', 'crust', 'mash', 'mash', 'crust', 'lid', 'mash', 'crust', 'mash', 'mash', 'lid', 'crust', 'mash')
     if step is not None:
         with only('site'):
@@ -484,7 +573,7 @@ def bakery_vats():
         beaten(x - 0.12, y + d - 0.16, w + 0.24, 0.50, 'ages-ash', salt=k + 5, soft=1.0)
         raised(x, y, w, d, z, salt=v * 3 + k, mouths=[(px, py, r) for (px, py), r in zip(vats, wide)])
         for i, ((px, py), r) in enumerate(zip(vats, wide)):
-            mouth(px, py, z, r, kinds[(i * 5 + k * 3) % 16], seed=i)
+            mouth(px, py, z, r, 'mash' if (k, i) == stirred else kinds[(i * 5 + k * 3) % 16], seed=i)
         # the low wall along the front, of sherds and mud, with the marks of the hands that smeared it
         front = y + d + 0.012
         cuts = [q for q in holes if x < q < x + w]
@@ -505,15 +594,13 @@ def bakery_vats():
         sieve_jar(*sieve_at)
         basket(sieve_at[0] + 0.30, sieve_at[1] + 0.04, 0.06, 0.055, full='grain')
         bowl(sieve_at[0] + 0.16, sieve_at[1] - 0.08, 0.036, 'town-blacktop')
-        stirrer = places[0]
-        rod((stirrer[0] + 0.10, stirrer[1] + stirrer[3] + 0.16, 0.010), (stirrer[0] + 0.56, stirrer[1] + stirrer[3] + 0.20, 0.014), 0.008, 'wood')
     with working():
         x, y, w, d, vats = places[-1]
         folk(holes[-1] + 0.02, y + d + 0.17, 'stoke', 'n', wear='loin', who='early-man')
-        x, y, w, d, vats = places[0]
-        folk(holes[1] + 0.12, y + d + 0.13, 'stir', 'n', wear='loin', who='early-man')
+        px, py = places[stirred[0]][4][stirred[1]]
+        folk(px + side * 0.233, py, 'stir-vat', 'w' if side > 0 else 'e', wear='loin', who='early-man')
         folk(sieve_at[0] - 0.13, sieve_at[1], 'sieve', 'e', woman=True, who='early-woman')
-        folk(jars_at[1][0], jars_at[1][1] + 0.28, 'head', 'n', holds='jar', wear='loin', who='early-man', phase=0.2)
+        folk(jars_at[1][0] - 0.12 * v, jars_at[1][1] + 0.28 + 0.06 * v, 'head', 'n', holds='jar', wear='loin', who='early-man', phase=0.2)
         folk(wood[0] - 0.30, wood[1] - 0.02, 'head', 'w', holds='jar', wear='loin', who='early-man', phase=0.7)
     for x, y, w, d, vats in places:
         for t in ((0.18, 0.5, 0.82) if len(places) == 1 else (0.3, 0.72)):
@@ -544,6 +631,7 @@ def bakery_bank():
     def vats(bank):                                 # the second row stands in the gaps of the first
         x, y, w, d, n, _ = bank
         return [(x + 0.13 + 0.174 * i + 0.087 * j + 0.006 * math.sin(i * 5 + j), y + d * (0.31, 0.70)[j]) for j in (0, 1) for i in range(n - j)]
+    stirred = vats(banks[1 - v])[banks[1 - v][4] - 1]   # the vat at the east end, beside which there is room to stand
     if step is not None:
         with only('site'):
             for k, bank in enumerate(banks):
@@ -581,7 +669,7 @@ def bakery_bank():
         c = rng(f'bank{k}{v}')
         for i, (px, py) in enumerate(shut):
             now_ = stretch(k, (px - x) / w)
-            what = {'heated': c.choice(('mash', 'mash', 'mash', 'mash', 'lid')), 'cooling': c.choice(('lid', 'lid', 'lid', 'mash')), 'empty': c.choice(('crust', 'crust', 'crust', 'crust', 'mash')), 'mended': 'crust'}[now_]
+            what = 'mash' if (px, py) == stirred else {'heated': c.choice(('mash', 'mash', 'mash', 'mash', 'lid')), 'cooling': c.choice(('lid', 'lid', 'lid', 'mash')), 'empty': c.choice(('crust', 'crust', 'crust', 'crust', 'mash')), 'mended': 'crust'}[now_]
             mouth(px, py, z, r * (1 + 0.05 * math.sin(i * 2.3)), what, seed=i)
             if now_ == 'mended' and py > y + d * 0.5:       # fresh mud daubed round the pots, and more of it on a mat
                 beaten(px - 0.13, py - 0.20, 0.26, 0.32, 'ages-mended', salt=i, soft=0.6, high=z + 0.012)
@@ -611,13 +699,11 @@ def bakery_bank():
         sieve_jar(*sieve_at)
         bowl(sieve_at[0] + 0.02, sieve_at[1] + 0.16, 0.036, 'pot')
         basket(bin_at[0] - 0.02, bin_at[1] + 0.27, 0.055, 0.05, full='grain')
-        a = banks[0]
-        rod((a[0] + a[2] * 0.40, a[1] + a[3] + 0.20, 0.010), (a[0] + a[2] * 0.40 + 0.46, a[1] + a[3] + 0.17, 0.014), 0.008, 'wood')
         jars(((2.04, 1.02), (2.16, 1.00)) if v == 0 else ((0.40, 1.12), (0.48, 1.20)), 'potpale', 1.1)
     with working():
         a, b = banks[0], banks[1]
         folk(a[0] + 0.62, a[1] + a[3] + 0.16, 'stoke', 'n', wear='loin')
-        folk(a[0] + 1.60, a[1] + a[3] + 0.11, 'stir', 'n', wear='loin')
+        folk(stirred[0] + 0.236, stirred[1], 'stir-vat', 'w', wear='loin')
         folk(b[0] + 0.96, b[1] + b[3] + 0.15, 'stoke', 'n', wear='loin')
         folk(sieve_at[0] - 0.13, sieve_at[1] + 0.02, 'sieve', 'e', wear='loin')
         folk(a[0] + a[2] - 0.42, a[1] + a[3] + 0.26, 'head', 'w', holds='jar', wear='loin', phase=0.2)
@@ -684,27 +770,30 @@ def firing_heap(x, y, r, h, salt=0):
     return on
 
 
-def heap_set(x, y, r, rows_=3, salt=0):
-    """The next load: jars and bowls set close together on straw, one layer on the other, not covered yet."""
+def heap_set(x, y, r, salt=0):
+    """The next load, not covered yet: on a bed of straw jars stand close together with their dark mouths up, bowls are stacked in one
+    another, a few jars lie on top, and there is straw between them all."""
     straw(x - r * 1.3, y - r, r * 2.6, r * 2.0, 260, 0.05, 'fab-straw')
     c = rng(f'set{x:.2f}')
-    jars_, bowls = [], []
-    for k in range(rows_):
-        q = r * (0.92 - 0.30 * k)
-        for ring in range(max(1, round(q / 0.07))):
-            t = q - ring * 0.072
-            m = max(1, round(math.tau * t / 0.078))
-            for i in range(m):
-                a = math.tau * (i + 0.5 * k) / m
-                px, py = x + t * math.cos(a) + c.uniform(-.007, .007), y + 0.86 * t * math.sin(a)
-                if (i + ring + k) % 5 in (1, 2):
-                    bowls.append((px, py, 0.014 + 0.050 * k, c.uniform(0.62, 0.86), c.uniform(-14, 14), c.uniform(0, 360)))
-                else:
-                    jars_.append((px, py, 0.012 + 0.052 * k, c.uniform(0.60, 0.84), c.uniform(-14, 14), c.uniform(0, 360)))
-    turned(jars_, over(ROUNDJAR), 'potdry')
-    turned(bowls, over(DISH), 'potdry', 14)
-    turned([(x + r * 0.55, y + r * 1.08, 0.030, 0.8, 90, 12)], BEERPOT, 'potdry', 16)
-    stalks(x, y, r * 1.1, r * 0.95, 150, 'fab-straw', 0.06)
+    up, bowls, gap, k = [], [], 0.074, 0
+    for row in range(-2, 3):
+        for i in range(-3, 4):
+            px, py = (i + 0.5 * (row % 2)) * gap, row * gap * 0.84
+            if (px / r) ** 2 + (py / (0.84 * r)) ** 2 > 1.0:
+                continue
+            px, py, k = x + px + c.uniform(-.006, .006), y + py + c.uniform(-.005, .005), k + 1
+            if k % 4 == 2:
+                s = c.uniform(0.60, 0.72)
+                bowls += [(px + 0.002 * (j % 2), py, 0.006 + 0.0125 * j, s, c.uniform(0, 4), 90 * j) for j in range(4)]
+            else:
+                up.append((px, py, 0.004, c.uniform(0.66, 0.86), c.uniform(0, 7), c.uniform(0, 360)))
+    turned(up, ROUNDJAR, 'potdry', 16)
+    turned([(px, py, z, s, lean, way) for px, py, z, s, lean, way in up], [(0.0205, 0.0965), (0.002, 0.096)], 'dark', 12)
+    turned(bowls, DISH, 'potdry', 16)
+    turned([(x - r * 0.52, y - r * 0.10, 0.108, 0.72, 88, 150), (x + r * 0.30, y + r * 0.12, 0.110, 0.70, 88, 20)], ROUNDJAR, 'potdry', 16)
+    turned([(x + r * 0.55, y + r * 1.10, 0.030, 0.8, 90, 12)], BEERPOT, 'potdry', 16)
+    stalks(x, y, r * 1.05, r * 0.90, 130, 'fab-straw', 0.06)
+    stalks(x, y, r * 0.80, r * 0.60, 40, 'fab-straw', 0.06, on=lambda i, j: 0.066)
 
 
 def low_stand(x, y, size=0.75):
@@ -804,10 +893,11 @@ def potter_early():
     keep_off(clay_at[0] - clay_at[2] * 1.06, clay_at[1] - clay_at[3] * 1.06, clay_at[2] * 2.12, clay_at[3] * 2.12, round=True)
     stain(trodden[0], trodden[1], 0.34, 0.26, 'clayheap', 0.75)
     stain(stand[0], stand[1] + 0.02, 0.26, 0.18, 'clayheap', 0.45)
+    hurt = state() == 'hurt'
     with core():
         firing_heap(*burning, salt=v)
-        windbreak(bank, v)
-    matfence(fence, 0.24, coat=0.12, salt=v)
+        windbreak(bank, v, 0.62 if hurt else 1.0)
+    matfence(fence, 0.24, coat=0.12, salt=v, down=(1,) if hurt else ())
     with item():
         boulders(stones)
         boulders(edge, 30)
@@ -825,8 +915,12 @@ def potter_early():
         for i, (group, m) in enumerate(fired_):
             put_out(fired[0] + 0.04 * i, fired[1] + 0.115 * i, (group,), m, 4 + v + i)
         heap_set(*next_, salt=v)
-        put_out(*wet, wet_, 'potwet', 1 + v)
-        put_out(*dry, dry_, 'potdry', 2 + v)
+        if hurt:                                    # what was not fired yet is mud again
+            melted(*wet, wet_, 1 + v)
+            melted(*dry, dry_, 2 + v)
+        else:
+            put_out(*wet, wet_, 'potwet', 1 + v)
+            put_out(*dry, dry_, 'potdry', 2 + v)
         low_stand(*stand)
         clay_coils(*coils_at, turn=(8, -6)[v])
         turned([(stand[0] + 0.02, stand[1] - 0.18, 0, 0.9), (stand[0] + 0.12, stand[1] - 0.16, 0, 0.75)], ROUNDJAR, 'potwet')
@@ -835,7 +929,7 @@ def potter_early():
     with working():
         folk(stand[0] - 0.13, stand[1] + 0.02, 'turn', 'e', wear='loin', who='early-man')
         folk(coils_at[0] - 0.02, coils_at[1] + 0.17, 'knead', 'n', wear='loin', who='early-man')
-        folk(trodden[0], trodden[1] + 0.02, 'tread', 's', wear='loin', who='early-man', phase=0.2)
+        folk(clay_at[0] + (0.17 if v == 0 else -0.17), clay_at[1], 'tread', 's', wear='loin', who='early-man', phase=0.2, z=-0.04)
         folk(burning[0] + (0.40 if v == 0 else -0.40), burning[1] + 0.22, 'stoke', 'w' if v == 0 else 'e', wear='loin', who='early-man')
         folk(fired[0] + 0.18, fired[1] + (0.30 if v == 0 else 0.15), 'hands', 'n', holds='jar', wear='loin', who='early-man')
     smoke(burning[0], burning[1], burning[3] + 0.02, 1.1)
@@ -974,10 +1068,14 @@ def storehouse_pits():
         return
     stage.door(*at['door'])
     beaten(*at['floor'], salt=5 + 3 * variant(), holes=[(x, y, r * 1.02) for x, y, r, _ in open_])
-    matfence(fence, 0.24, coat=0.22, salt=3, gap=(4,) if variant() == 0 else (7,))
+    hurt = state() == 'hurt'
+    matfence(fence, 0.24, coat=0.22, salt=3, gap=(4,) if variant() == 0 else (7,), down=(0, 1) if hurt else ())
     with core():
         for i, (x, y, lid) in enumerate(bins):
-            clay_bin(x, y, 0.110 - 0.006 * (i % 3 == 1), 0.196 - 0.014 * (i % 3 == 1), lid=lid, m='ages-binold' if i == 3 else 'ages-bin')
+            if hurt and i == 2:                     # the one that stands lowest
+                slumped(x, y, way=40 if variant() == 0 else 140)
+            else:
+                clay_bin(x, y, 0.110 - 0.006 * (i % 3 == 1), 0.196 - 0.014 * (i % 3 == 1), lid=lid, m='ages-binold' if i == 3 else 'ages-bin')
     for x, y, r, deep in open_:
         pit_rim(x, y, r, x)
         mud_pit(x, y, r, deep)
@@ -996,8 +1094,8 @@ def storehouse_pits():
         for x, y, r, full in at['full']:
             basket(x, y, r, 0.055, full)
         rolled_mats(*at['rolls'])
-        for x, y, w, turn, m in at['bales']:
-            bale(x, y, w, 0.11, 0.070, m, turn=turn)
+        for i, (x, y, w, turn, m) in enumerate(at['bales']):
+            pack(x + w / 2, y + 0.055, w * 1.05, 0.115, 0.058 + 0.006 * (i % 2), m, turn, layers=4 + i % 2)
         mat(*at['old_mat'], 'thatch')
         lying_jar(*at['fallen'][:3], 'pot', at['fallen'][3])
         sherds(*at['broken'], 0.16, 0.10, 26, salt=4)
@@ -1036,11 +1134,6 @@ def shade_of_reeds(x0, x1, y0, y1, posts, h=0.33):
         rod((x0, yy, h + 0.011), (x1 - 0.01, yy, h + 0.009), 0.0045, 'rope', n=5)
 
 
-def mended(x, y, w, d, z, salt=0):
-    """Where the rain had come through a flat roof and fresh mud was spread: darker than the rest, without an edge."""
-    beaten(x, y, w, d, 'ages-mended', salt=salt, soft=0.30, high=z + 0.0035)
-
-
 def swept_sealings(places):
     """Sealings broken off a door and swept from its sill."""
     for k, (sx, sy) in enumerate(places):
@@ -1063,8 +1156,9 @@ def storehouse_rooms():
         walls(*east, 0.42, 'mud', parapet=0.05, door=(0.30, 0.17, 0.32), thick=thick, shut=True)
         walls(0.97, 0.20, 1.06, 0.74, 0.36, 'mud', parapet=0.045, door=(0.20, 0.17, 0.30), windows=((0.72, 0.27),), beams=6, thick=thick)
         with fragile():
-            mended(0.30, 0.86, 0.50, 0.56, 0.45, 4)
-            basket(0.70, 1.62, 0.050, 0.045, full='mudwet', z=0.45)
+            mat(0.50, 1.02, 0.40, 0.46, 4, 'reedx', z=0.45)
+            basket(0.68, 1.58, 0.050, 0.045, z=0.45)
+            basket(0.79, 1.66, 0.045, 0.040, full='dates', z=0.45)
             for i, (yy, m) in enumerate(((0.52, 'reedgrey'), (1.02, 'reedx'))):     # mats put out to dry on the other roof, and jars turned over
                 mat(2.40 + 0.05 * i, yy, 0.36, 0.40, 5 - 12 * i, m, z=0.42)
             for i, (xx, yy) in enumerate(((2.24, 1.54), (2.35, 1.61), (2.25, 1.70))):
@@ -1080,8 +1174,8 @@ def storehouse_rooms():
             store_jars([(2.59, 2.47)], 'potpale', salt=3)
             for x, y, z, turn in ((1.76, 2.56, 0, 78), (1.85, 2.58, 0, 96), (1.80, 2.57, 0.066, 88), (1.96, 2.62, 0, 70)):    # sacks, bales and baskets on their way in or out
                 full_sack(x, y, z, turn)
-            bale(1.56, 1.06, 0.17, 0.11, 0.075, 'hide', turn=6)
-            bale(1.60, 1.19, 0.15, 0.10, 0.070, 'sackcloth', turn=-11)
+            pack(1.645, 1.10, 0.18, 0.12, 0.066, 'hide', 6)
+            pack(1.675, 1.245, 0.16, 0.11, 0.056, 'sackcloth', -11, layers=4)
             rolled_mats(0.36, 2.64, 4, 0.26)
             for x, y, r, full in ((1.20, 1.16, 0.060, 'dates'), (1.33, 1.12, 0.052, None), (1.24, 1.02, 0.050, 'dates')):
                 basket(x, y, r, 0.066, full)
@@ -1098,9 +1192,9 @@ def storehouse_rooms():
     walls(*north, 0.41, 'mud', parapet=0.045, door=(1.46, 0.17, 0.32), windows=((0.34, 0.30), (0.92, 0.30)), beams=9, thick=thick)
     walls(*east, 0.45, 'mud', parapet=0.05, door=(0.34, 0.17, 0.33), thick=thick)
     with fragile():
-        mended(1.02, 0.36, 0.72, 0.38, 0.41, 7)
-        mended(2.16, 1.62, 0.44, 0.34, 0.45, 8)
         mat(0.52, 0.55, 0.44, 0.34, -6, 'reedx', z=0.41)
+        mat(1.24, 0.58, 0.40, 0.32, 5, 'reedgrey', z=0.41)
+        basket(1.60, 0.66, 0.048, 0.042, z=0.41)
         for i, (xx, yy) in enumerate(((2.30, 0.58), (2.40, 0.66), (2.28, 0.70), (2.62, 0.50))):
             jar(xx, yy, 0.85 - 0.08 * (i % 3), ('potpale', 'pot', 'pot', 'potpale')[i], z=0.45)
         shade_of_reeds(0.26, 1.22, 0.99, 1.42, (0.34, 0.80, 1.16), 0.35)
@@ -1113,9 +1207,9 @@ def storehouse_rooms():
         for x, y, z, turn in ((0.72, 1.12, 0, 82), (0.81, 1.10, 0, 101), (0.90, 1.13, 0, 86), (0.77, 1.11, 0.066, 93)):
             full_sack(x, y, z, turn)
         straw(0.60, 1.60, 1.0, 0.8, 46, 0.030, 'chaff')
-        bale(1.36, 2.30, 0.18, 0.12, 0.078, 'sackcloth', turn=-14)
-        bale(1.50, 2.44, 0.16, 0.10, 0.070, 'hide', turn=10)
-        bale(1.31, 2.47, 0.15, 0.10, 0.068, 'hide', turn=58)
+        pack(1.45, 2.34, 0.19, 0.13, 0.064, 'sackcloth', -14)
+        pack(1.59, 2.50, 0.17, 0.11, 0.058, 'hide', 10, layers=4)
+        pack(1.37, 2.53, 0.16, 0.11, 0.054, 'hide', 62, layers=4)
         for x, y, r, full in ((1.10, 1.14, 0.056, None), (1.66, 2.30, 0.060, 'dates')):
             basket(x, y, r, 0.066, full)
         rolled_mats(1.86, 2.62, 3, 0.28)
@@ -1160,8 +1254,10 @@ def coppersmith_early():
     two = ((fx - 0.0285, fy + 0.003, 152), (fx + 0.0285, fy, 27))
     court(0.1, 0.12, 1.8, 1.76, 0.24, 'mud', gate=(1.26, 0.34))
     walls(1.02, 0.14, 0.86, 0.54, 0.46, 'mud', door=(0.16, 0.17, 0.32), windows=((0.62, 0.33),), beams=4)
-    stain(0.44, 0.47, 0.25, 0.27, 'charcoal', 0.9, salt=1)
-    beaten(fx - 0.27, fy - 0.17, 0.54, 0.40, 'ages-ashbed', salt=2, soft=0.95, high=0.003)
+    with item():
+        stain(0.44, 0.47, 0.25, 0.27, 'charcoal', 0.9, salt=1)
+    if building() is None:
+        beaten(fx - 0.27, fy - 0.17, 0.54, 0.40, 'ages-ashbed', salt=2, soft=0.95, high=0.003)
     with item():
         # charcoal where it was tipped out, and a basket of it not far from the fire
         heap(0.36, 0.42, 0.21, 0.15, 'charcoal', rough=0.10, seed=6)

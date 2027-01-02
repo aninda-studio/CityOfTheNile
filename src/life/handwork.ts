@@ -95,6 +95,8 @@ const HANDS: Readonly<Record<string, Hand>> = {
   'stand basket': takes('basket', 'hands'),
   'stand staff': STAFF,
   stir: does('stir', 'stirrer'),
+  // From beside a hot vat that stands sunk in a bank of mud.
+  'stir-vat': does('stir-vat', 'vat-pole'),
   stroll: WALKS,
   teach: does('talk'),
   tend: does('mend'),
@@ -118,6 +120,9 @@ const THERE: Readonly<Partial<Record<BuildingId, Readonly<Record<string, Hand>>>
   // Metal is beaten with a round stone in the bare hand.
   coppersmith: { hammer: does('beat', 'stone') },
   goldsmith: { hammer: does('beat', 'stone') },
+  // What goes into a store or comes out of it in a basket is grain, not somebody's dinner.
+  granary: { 'head basket': takes('grain', 'head') },
+  storehouse: { 'head basket': takes('grain', 'head') },
   // A stake for the ropes is driven into the bank.
   dock: { hammer: does('chisel', 'mallet') },
   // Granite gives way to nothing but balls of harder stone.

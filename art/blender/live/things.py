@@ -130,7 +130,10 @@ def basket_head(f, b):
 def grain_head(f, b):
     """A round basket of grain on its way into the store or out of it."""
     ring(f, b)
-    basket(f, b, 'head', (f.p['crown'][0], 0.0, TOP + 0.012), 0.095, 0.142, 0.088, fill=GRAIN, heap=0.30)
+    x, _, z = at = (f.p['crown'][0], 0.0, TOP + 0.012)
+    basket(f, b, 'head', at, 0.095, 0.142, 0.088)
+    turned(f, b, 'head', (x, 0.0, z + 0.064), [(0.131, 0.0), (0.0, 0.004)], '#8f7340', 9)
+    turned(f, b, 'head', (x + 0.012, -0.016, z + 0.064), [(0.104, 0.0), (0.070, 0.022), (0.022, 0.040), (0.0, 0.041)], '#ad8c4c', 8)
 
 
 @thing('cane-head', 170, 56)
