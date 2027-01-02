@@ -280,5 +280,5 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
   of grain, fresh bricks, fish and linen laid out to dry, looms, beds of onions and graves. Now floor is only what was built or laid to be trodden on. What
   work has brought there (`item`, `fragile`, `work` in `stage.py`) is none, save a bare mat; nor is a round thing of mud, nor the top of a wall, nor what a model itself asks to be kept
   clear (`keep_off`); ash and rubbish that have grown into the ground are (`litter`). Steps, terraces, quays, spoil heaps and quarry floors are still walked on. The
-  ground of all 223 looks was read anew, and a test names some forty places that nobody may tread on (`floors.test.ts`).
+  ground of all 223 looks was read anew, and a test names 51 places that nobody may tread on, from hot vats to dates spread in the sun (`floors.test.ts`).
 - **The fabric** (contract 5) stands: `src/life/fabric.ts`, drawn by `src/render/scenery.ts`.
