@@ -7,9 +7,11 @@
 The pictures of a building do not tell the game what in them is floor, what is wall, jar or oven, and what lies under
 a roof. So the model at work is looked at from above, sixteen times along each side of a tile. A cell is floor when
 nothing stands on it that is higher than a step, and when it can be come to from a door or from a place where the
-picture has somebody. Holes in the ground are no floor, nor is water where nobody in the picture wades. Floor with
-something over it lower than the sky (a reed roof, an awning, a room) is marked, for whoever stands there is hidden by
-it.
+picture has somebody. Holes in the ground are no floor, nor is water where nobody in the picture wades, nor anything
+that lies or stands about, however low: nobody treads on a fish, a basket or a heap of grain, nor in the gap between two
+of them. What is built and yet not to be trodden on, a bank with hot vats in it, the model names itself (`stage.keep_off`).
+Floor with something over it lower than the sky (a reed roof, an awning, a room) is marked, for whoever stands there is
+hidden by it.
 
 Each look is one line of text: rows from north to south, cells from west to east, runs of the same cell as a letter
 and a number. `a` is no floor; `b` open floor, `c` floor under a roof, on the ground; `d` and `e` the same one step of
@@ -35,12 +37,14 @@ from nile import stage  # noqa: E402
 
 LIST = os.path.join(HERE, '..', '..', 'src', 'art', 'floors.json')
 PER = 16                 # cells along one side of a tile
-HEAD = 0.33              # so high a man reaches, in tiles: what hangs lower cannot be gone under
+HEAD = 0.295             # so high a man reaches, in tiles (1.71 m): what hangs lower cannot be gone under
 STEP = 0.036             # the highest step that one takes without thinking
 RISE = 0.04              # tiles of height for one letter
 LEVELS = 12              # floors higher than so many of them are left out: nobody but a builder goes there
 HOLE = -0.02             # what lies lower than this is a pit and not a floor
 WATER = ('water', 'pond')  # materials whose names hold one of these words are water
+LOOSE = ('item', 'fragile', 'work')     # how the kit marks what is not built: jars, stores, tools, awnings, goods in hand
+THIN = 0.017             # one walks on a mat, and on nothing thicker that lies about
 LARGEST = 20             # square tiles: the great works are left out
 DOWN, UP = Vector((0, 0, -1)), Vector((0, 0, 1))
 CROSS = [Vector(way) for way in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0))]
@@ -48,9 +52,11 @@ ROUND = [Vector((math.cos(a), math.sin(a), 0)) for a in (0.3, 1.1, 1.9, 2.7, 3.5
 
 
 def tree():
-    """The whole model as one tree of faces, and for each face whether it is water."""
+    """The whole model as one tree of faces, and for each face whether it is water, and whether it is of something that only
+    lies or stands there."""
     dep = bpy.context.evaluated_depsgraph_get()
-    points, faces, wet = [], [], []
+    points, faces, wet, loose = [], [], [], []
+    lying = {o.name for tag in LOOSE for o in stage.now.objects.get(tag, [])}
     for o in stage.everything():
         me = o.evaluated_get(dep).to_mesh()
         at = len(points)
@@ -58,8 +64,9 @@ def tree():
         points += [o.matrix_world @ v.co for v in me.vertices]
         faces += [tuple(at + i for i in p.vertices) for p in me.polygons]
         wet += [water[p.material_index] for p in me.polygons]
+        loose += [o.name in lying] * len(me.polygons)
         o.to_mesh_clear()
-    return BVHTree.FromPolygons(points, faces, epsilon=0.0), wet
+    return BVHTree.FromPolygons(points, faces, epsilon=0.0), wet, loose
 
 
 def within(bvh, at):
@@ -85,10 +92,11 @@ def crossed(bvh, x, y, floor):
     return False
 
 
-def heights(bvh, wet, w, h):
+def heights(bvh, wet, loose, w, h):
     """Three tables, rows from north to south: the height of the floor of each cell (nan: none), whether it is roofed and
     whether it is water."""
-    floor, roofed, water = np.full((h * PER, w * PER), np.nan), np.zeros((h * PER, w * PER), bool), np.zeros((h * PER, w * PER), bool)
+    size = (h * PER, w * PER)
+    floor, roofed, water, goods = np.full(size, np.nan), np.zeros(size, bool), np.zeros(size, bool), np.zeros(size, bool)
     for j in range(h * PER):
         for i in range(w * PER):
             x, y = (i + 0.5) / PER, -(j + 0.5) / PER
@@ -98,7 +106,8 @@ def heights(bvh, wet, w, h):
                 continue
             water[j, i] = hit is not None and wet[face]
             if top <= HEAD:
-                floor[j, i] = np.nan if crossed(bvh, x, y, max(0.0, top)) else max(0.0, top)
+                goods[j, i] = hit is not None and loose[face] and top > THIN
+                floor[j, i] = np.nan if goods[j, i] or crossed(bvh, x, y, max(0.0, top)) else max(0.0, top)
                 continue
             at = Vector((x, y, HEAD))
             if within(bvh, at) or within(bvh, Vector((x, y, HEAD * 0.4))):
@@ -108,23 +117,31 @@ def heights(bvh, wet, w, h):
                 continue
             water[j, i] = under is not None and wet[face]
             z = 0.0 if under is None else max(0.0, under.z)
-            floor[j, i] = np.nan if crossed(bvh, x, y, z) else z
+            goods[j, i] = under is not None and loose[face] and z > THIN
+            floor[j, i] = np.nan if goods[j, i] or crossed(bvh, x, y, z) else z
             roofed[j, i] = True
+    floor[between(goods)] = np.nan
     return floor, roofed, water
 
 
+def between(goods):
+    """The cells with something lying close by on both sides of them: no foot finds room there."""
+    g = np.pad(goods, 1)
+    return (g[1:-1, :-2] & g[1:-1, 2:]) | (g[:-2, 1:-1] & g[2:, 1:-1])
+
+
 def reached(floor, starts):
-    """The cells to which one can come from the starts, step by step."""
+    """The cells to which one can come from the starts, step by step. A start: where, and how high the floor may be there."""
     seen = np.zeros(floor.shape, bool)
     rows, cols = floor.shape
     todo = []
-    for x, y in starts:
+    for x, y, high in starts:
         j, i = int(y * PER), int(x * PER)
         # A sill or a place may lie half a cell inside a wall.
         for dj in (0, -1, 1, -2, 2):
             for di in (0, -1, 1, -2, 2):
                 a, b = j + dj, i + di
-                if 0 <= a < rows and 0 <= b < cols and floor[a, b] < 0.12 and not seen[a, b]:
+                if 0 <= a < rows and 0 <= b < cols and floor[a, b] < high and not seen[a, b]:
                     seen[a, b] = True
                     todo.append((a, b))
     while todo:
@@ -139,13 +156,18 @@ def reached(floor, starts):
 def cells(m, look):
     """The cells of one look at work, as numbers: 0 no floor, else 1 + twice the level, and one more under a roof."""
     stage.now.painted = False
-    bake.build(m, look, 'work')
+    bake.build(m, look, 'work', whole=False)
     floor, roofed, water = heights(*tree(), m['w'], m['h'])
-    starts = [(x, y) for x, y, z, *_ in stage.now.folk if z < 0.12] + list(stage.now.doors)
+    starts = [(x, y, max(0.0, z) + STEP) for x, y, z, *_ in stage.now.folk if z < 0.12] + [(x, y, 0.06 + STEP) for x, y in stage.now.doors]
     if not any(water[min(int(y * PER), water.shape[0] - 1), min(int(x * PER), water.shape[1] - 1)] for x, y, *_ in stage.now.folk):
         floor[water] = np.nan
     for x, y, w, d in stage.now.piles:                  # goods lie there most of the time
         floor[int(y * PER):math.ceil((y + d) * PER), int(x * PER):math.ceil((x + w) * PER)] = np.nan
+    cy, cx = (np.mgrid[:floor.shape[0], :floor.shape[1]] + 0.5) / PER
+    bins = [(x, y, w, d, True) for x, y, w, d, _, _, round_ in stage.now.feet if round_]    # bins, ovens, kilns: low at the foot, and no stair
+    for x, y, w, d, oval in stage.now.kept + bins:
+        u, v = np.abs(cx - x - w / 2) * 2 / w, np.abs(cy - y - d / 2) * 2 / d
+        floor[(u * u + v * v < 1) if oval else (u < 1) & (v < 1)] = np.nan
     level = np.round(np.nan_to_num(floor, nan=99.0) / RISE)
     good = reached(floor, starts) & (level < LEVELS)
     return np.where(good, 1 + 2 * np.minimum(level, LEVELS) + roofed, 0).astype(int)

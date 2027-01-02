@@ -456,9 +456,8 @@ def ash_floor(x, y, w, d, deep):
     def height(gx, gy):
         return deep * (0.9 + 0.16 * np.sin(gx * 11 + p[0]) * np.cos(gy * 9 + p[1]) + 0.10 * np.sin(gx * 27 + p[2]) * np.sin(gy * 31 + p[3]))
 
-    with paving():
-        with item():                    # it comes with the fires, not with the walls
-            terrain(x, y, w, d, height, 'ashfloor', cell=0.02, name='ashes')
+    with litter():                      # it comes with the fires, not with the walls
+        terrain(x, y, w, d, height, 'ashfloor', cell=0.02, name='ashes')
 
 
 def vat(x, y, r=0.085, h=0.09, z=0.0, full='dough', m='breadburnt'):
@@ -1022,6 +1021,7 @@ def waffle(x, y, nx, ny, crops, wet, seed=0):
     kind or None; wet: function (i, j) -> 0 dry, 1 damp, 2 water still standing."""
     c = chance(f'waffle{x:.2f}{y:.2f}')
     w, d, h = nx * STEP, ny * STEP, 0.026
+    keep_off(x + 0.02, y + 0.02, w - 0.04, d - 0.04)        # one walks on the rim and not among the onions
     box(x - 0.012, y - 0.012, w + 0.024, d + 0.024, 0.008, 'beddry', bevel=0)
     # the lines between the squares wander a little, as they were drawn by hand
     gx = x + STEP * np.arange(nx + 1)[:, None] + c.normal(0, 0.0045, (nx + 1, ny + 1))

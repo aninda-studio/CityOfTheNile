@@ -70,6 +70,8 @@ def mudwall(points, h, thick=0.06, m='mud', salt=0, rough=1.0, wander=0.012):
         high = max(0.012, np.interp(s / whole, [q[0] for q in hs], [q[1] for q in hs]) * (1 + 0.07 * rough * _wave(s * 1.7, seed)) + c.uniform(-0.007, 0.007) * rough)
         t = thick / 2 * (1 + 0.10 * _wave(s * 1.3, seed + 4))
         low = min(1.0, high / 0.10)
+        if high > 0.04:                                 # nobody walks along the top of a wall, be it ever so low
+            stage.keep_off(p[0] - 0.045, p[1] - 0.045, 0.09, 0.09, round=True)
         for off, z in ((-t - 0.024 * low - 0.006, 0), (-t - 0.004, min(0.03, high * 0.4)), (-t * 0.93, high * 0.86), (-t * 0.55, high), (t * 0.55, high * 0.995), (t * 0.93, high * 0.86), (t + 0.004, min(0.03, high * 0.4)), (t + 0.024 * low + 0.006, 0)):
             v.append((p[0] + side[0] * off, p[1] + side[1] * off, z))
     for i in range(n):
@@ -1040,16 +1042,18 @@ def _midden(bumps, spread, n, salt=0):
 @model('fab-ash', 2, 2, variants=3, **FABRIC)
 def fab_ash():
     v = variant()
-    with item():
+    with litter():
         if v == 0:
             m = _midden([(0.70, 0.85, 0.52, 0.44, 0.17), (1.28, 0.72, 0.42, 0.36, 0.13), (1.10, 1.24, 0.50, 0.38, 0.10), (0.50, 1.36, 0.30, 0.24, 0.07), (1.62, 1.12, 0.20, 0.20, 0.05)], [(0.72, 0.90, 0.60, 0.52), (1.32, 0.98, 0.52, 0.56), (0.80, 1.45, 0.55, 0.34)], 330)
-            lying_jar(1.34, 1.30, 1.1, turn=40, z=m(1.34, 1.30))
-            lathe(0.62, 1.12, [(0.030, 0), (0.055, 0.03), (0.060, 0.05), (0.050, 0.046), (0.03, 0.02)], 'pot', m(0.62, 1.12) - 0.012, n=16)
-            brush(1.50, 0.62, 0.22, 0.05, 0.03, 16, 40)
+            with item():
+                lying_jar(1.34, 1.30, 1.1, turn=40, z=m(1.34, 1.30))
+                lathe(0.62, 1.12, [(0.030, 0), (0.055, 0.03), (0.060, 0.05), (0.050, 0.046), (0.03, 0.02)], 'pot', m(0.62, 1.12) - 0.012, n=16)
+                brush(1.50, 0.62, 0.22, 0.05, 0.03, 16, 40)
         elif v == 1:    # the tip has crept down the slope towards the south
             m = _midden([(0.52, 0.52, 0.38, 0.32, 0.15), (0.86, 0.80, 0.40, 0.36, 0.13), (1.22, 1.12, 0.42, 0.36, 0.11), (1.46, 1.52, 0.34, 0.26, 0.06), (0.60, 1.20, 0.26, 0.26, 0.05)], [(0.60, 0.66, 0.50, 0.46), (1.12, 1.05, 0.52, 0.46), (1.42, 1.56, 0.40, 0.28)], 330)
-            lying_jar(0.90, 1.08, 1.0, 'potpale', turn=110, z=m(0.90, 1.08))
-            tuft(0.34, 1.10, 0.06, 0.08, 60)
+            with item():
+                lying_jar(0.90, 1.08, 1.0, 'potpale', turn=110, z=m(0.90, 1.08))
+                tuft(0.34, 1.10, 0.06, 0.08, 60)
         else:           # old, sunk and grown over; a fresh grey load on one side
             m = mound([(0.86, 0.90, 0.72, 0.60, 0.13), (1.36, 1.30, 0.40, 0.34, 0.08)], 'fab-mudmelt', 0.010, salt=2)
             for x, y, rx, ry in ((0.86, 0.95, 0.75, 0.62), (1.35, 1.30, 0.44, 0.38)):
@@ -1057,7 +1061,8 @@ def fab_ash():
                 strew(x, y, rx, ry, 200, 'fab-ash', 0.012, on=m)
                 strew(x, y, rx, ry, 9, 'fab-bone', 0.010, on=m)
             for x, y in ((0.62, 1.38), (1.18, 0.70), (0.34, 0.92), (1.52, 1.52)):
-                tuft(x, y, 0.07, 0.09, 70)
+                with item():
+                    tuft(x, y, 0.07, 0.09, 70)
             _midden([(1.40, 0.62, 0.22, 0.18, 0.07), (1.62, 0.78, 0.14, 0.12, 0.05)], [(1.46, 0.68, 0.30, 0.24)], 260, salt=5)
     with working():
         act(1.62, 1.40 if v != 1 else 0.76, 'pour', 'w', 'bend', woman=True, holds='basket')
@@ -1068,17 +1073,20 @@ def fab_ash():
 @model('fab-ashSmall', 1, 1, variants=3, **FABRIC)
 def fab_ash_small():
     v = variant()
-    with item():
+    with litter():
         if v == 0:
             m = _midden([(0.42, 0.44, 0.30, 0.26, 0.09), (0.64, 0.62, 0.22, 0.20, 0.06)], [(0.48, 0.52, 0.40, 0.34)], 380)
-            lying_jar(0.30, 0.72, 0.9, turn=15, z=m(0.30, 0.72))
+            with item():
+                lying_jar(0.30, 0.72, 0.9, turn=15, z=m(0.30, 0.72))
         elif v == 1:
             m = _midden([(0.60, 0.46, 0.26, 0.24, 0.07), (0.32, 0.56, 0.20, 0.17, 0.05), (0.58, 0.74, 0.15, 0.12, 0.03)], [(0.50, 0.54, 0.40, 0.34)], 360, salt=1)
-            brush(0.36, 0.40, 0.22, 0.05, 0.03, 14, 60)
+            with item():
+                brush(0.36, 0.40, 0.22, 0.05, 0.03, 14, 60)
         else:           # sweepings of the potter's and the kitchen side: more sherd than ash
             m = _midden([(0.50, 0.52, 0.34, 0.26, 0.06)], [(0.50, 0.54, 0.41, 0.35)], 230, salt=2)
             sherds(0.48, 0.52, 0.34, 0.28, 80, on=m, salt=7, size=0.020)
-            tuft(0.80, 0.80, 0.05, 0.07, 45)
+            with item():
+                tuft(0.80, 0.80, 0.05, 0.07, 45)
     with working():
         if v == 0:
             dog(0.66, 0.84, 'w', act='lie' if stage.now.painted else 'stand')
@@ -1167,6 +1175,7 @@ def _waffle(x, y, nx, ny, step=0.088, rim=0.020, salt=0, late=0.25):
     """A bed of small squares parted by low rims of mud, one plant or a tuft in each, some empty."""
     c = _chance(f'waffle{x:.2f}{y:.2f}{salt}')
     w, d, h = nx * step + rim, ny * step + rim, 0.034
+    stage.keep_off(x + 0.03, y + 0.03, w - 0.06, d - 0.06)
     box(x, y, w, d, h * 0.62, 'fab-soilwet', bevel=0)
     for i in range(nx + 1):
         box(x + i * step, y, rim, d, h + c.uniform(-0.004, 0.004), 'mudplain', bevel=0.007)
@@ -1256,6 +1265,7 @@ def fab_plot_small():
 def _patch(x, y, rx, ry, salt=0):
     """Ground scratched with a hoe: uneven, no grid, a few plants."""
     c = _chance(f'patch{salt}')
+    stage.keep_off(x - rx * 0.86, y - ry * 0.86, rx * 1.72, ry * 1.72, round=True)
     m = mound([(x - rx * 0.16, y - ry * 0.2, rx * 0.84, ry * 0.76, 0.018), (x + rx * 0.3, y + ry * 0.3, rx * 0.70, ry * 0.64, 0.016)], 'fab-soilwet', 0.010, salt=salt)
     strew(x, y, rx, ry, int(2500 * rx * ry), 'muddark', 0.018, on=m, thick=0.6)
     with stage.fragile():

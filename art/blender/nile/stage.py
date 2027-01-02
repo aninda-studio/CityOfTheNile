@@ -55,6 +55,7 @@ class Now:
     doors = []          # middles of sills: (x, y)
     posts = []          # stakes to which a boat can be tied: (x, y, height of the rope round them)
     piles = []          # places for goods that come and go: (x, y, w, d)
+    kept = []           # places that are low enough to tread on and that nobody treads on: (x, y, w, d, oval)
     drums = []          # those of the masses that are round bins of brick and rise as rings on a building site
     vaults = {}         # those of the masses that lie under a vault of brick, and the height of the floor below it
     pits = []           # outlines of holes dug into the ground: lists of (x, y)
@@ -143,6 +144,7 @@ SHOWN = {
     'core': ('idle', 'work', 'hurt'),            # roofs, inside of walls: not on a site
     'paving': ('idle', 'work', 'site', 'hurt'),  # floors and basins that lie on the ground: whole from the first
     'item': ('idle', 'work', 'hurt'),            # jars, tools, stores
+    'litter': ('idle', 'work', 'hurt'),          # what lies so thick that one walks on it: the ash of a bakery, a rubbish heap
     'fragile': ('idle', 'work'),                 # awnings, poles, plants: gone when damaged
     'work': ('work',),                           # people, fires, open doors
     'site': ('site',),                           # scaffolding, heaps of brick
@@ -172,6 +174,11 @@ def paving():
 def item():
     """Loose things: jars, tools, stores. Left out on a building site."""
     return _tagged('item')
+
+
+def litter():
+    """Ash and rubbish that have grown into the ground people walk on. Left out on a building site."""
+    return _tagged('litter')
 
 
 def fragile():
@@ -237,6 +244,13 @@ def pile(x, y, w, d):
     now.piles.append((round(x if now.flip is None else now.flip - x - w, 2), round(y, 2), round(w, 2), round(d, 2)))
 
 
+def keep_off(x, y, w, d, round=False):
+    """Notes what is built no higher than a step and is yet no place to tread on: a bank with hot vats in it, a clay pit, a
+    grave, a bed of onions. `round`: an oval that fills the box. floors.py asks for it."""
+    if wanted():
+        now.kept.append((x if now.flip is None else now.flip - x - w, y, w, d, round))
+
+
 def dig(outline):
     """Opens the ground inside an outline [(x, y), ...], so that what lies below z = 0 is lit and seen (water-holes,
     trenches). Line the hole yourself: `terrain` in shapes.py makes the sides and the bottom."""
@@ -263,7 +277,7 @@ def fresh():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials.forget()
     now.objects, now.tag, now.flip = {}, ['solid'], None
-    now.masses, now.feet, now.smokes, now.folk, now.doors, now.posts, now.piles, now.drums, now.pits = [], [], [], [], [], [], [], [], []
+    now.masses, now.feet, now.smokes, now.folk, now.doors, now.posts, now.piles, now.kept, now.drums, now.pits = [], [], [], [], [], [], [], [], [], []
     now.vaults = {}
     s = bpy.context.scene
     r, c = s.render, s.cycles

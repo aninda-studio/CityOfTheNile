@@ -316,6 +316,7 @@ def raised(x, y, w, d, h, m='ages-bank', salt=0, slope=0.075, wander=0.030, mout
     hollow where a vat stands in it."""
     if not stage.wanted():
         return
+    keep_off(x, y, w, d + 0.045)                    # with the low wall before it
     gx, gy = np.meshgrid(np.arange(x - 0.06, x + w + 0.06, cell), np.arange(y - 0.06, y + d + 0.06, cell))
     qx, qy = np.abs(gx - x - w / 2) - (w / 2 - round_), np.abs(gy - y - d / 2) - (d / 2 - round_)
     inside = round_ - np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) - np.minimum(np.maximum(qx, qy), 0)
@@ -383,6 +384,7 @@ def stoke_hole(x, y, wide=0.040, high=0.044, fire=False, out=0.13):
 
 def bare_vat(x, y, r, h=0.115, bars=15, broken=0.0):
     """A vat where the bank has been opened: the pot, narrow below, and the ring of fire bars of clay leaning on it."""
+    keep_off(x - r * 1.75, y - r * 1.75, r * 3.5, r * 3.5, round=True)
     lathe(x, y, [(r * 0.30, 0), (r * 0.62, h * 0.30), (r * 0.88, h * 0.66), (r, h * 0.97), (r * 1.02, h), (r * 0.88, h), (r * 0.80, h * 0.86)], 'ages-vat', n=22)
     lathe(x, y, [(r * 0.86, 0), (0.003, -0.002)], 'ages-crust', h * 0.88, n=18)
     c = rng(f'bars{x:.2f}{y:.2f}')
@@ -411,6 +413,7 @@ BEERPOT = [(0.008, 0), (0.024, 0.022), (0.034, 0.062), (0.035, 0.100), (0.027, 0
 def pot_pit(x, y, r=0.26, salt=0):
     """Tall jars for the beer, fired in an open pit beside the works: ash, sherds, and what is ready to be taken out, laid side by side
     and on top of each other, the necks all one way."""
+    keep_off(x - r * 1.05, y - r * 0.80, r * 2.1, r * 1.45, round=True)
     beaten(x - r * 1.45, y - r * 1.10, r * 2.9, r * 2.4, 'ages-ash', salt=salt + 60, soft=1.0, high=0.0034)
     beaten(x - r * 1.02, y - r * 0.72, r * 2.04, r * 1.6, 'ages-soot', salt=salt + 61, soft=0.9, high=0.0040)
     c = rng(f'pit{x:.2f}{salt}')
@@ -666,6 +669,7 @@ def put_out(x, y, groups, m, salt=0, shapes=SHAPES):
 
 def firing_heap(x, y, r, h, salt=0):
     """Pots in layers with straw and brushwood, covered over with mud and broken pots. It smokes for a day and a night."""
+    keep_off(x - r * 1.06, y - r * 0.94, r * 2.12, r * 1.88, round=True)
     beaten(x - r * 2.3, y - r * 1.75, r * 4.6, r * 3.9, 'ages-ash', salt=salt + 70, soft=1.0, high=0.0030)
     beaten(x - r * 1.55, y - r * 1.05, r * 3.1, r * 2.6, 'ages-soot', salt=salt + 71, soft=0.9, high=0.0036)
     on = mound([(x, y, r, r * 0.88, h), (x - r * 0.34, y + r * 0.12, r * 0.58, r * 0.52, h * 0.84), (x + r * 0.36, y - r * 0.10, r * 0.52, r * 0.48, h * 0.78)], 'ages-bank', 0.009, salt=salt, cell=0.017)
@@ -728,6 +732,8 @@ def windbreak(points, salt=0, share=1.0):
     for (x0, y0), (x1, y1) in zip(points, points[1:]):
         n = max(2, round(math.hypot(x1 - x0, y1 - y0) / 0.085))
         bumps += [(x0 + (x1 - x0) * i / n + c.uniform(-.014, .014), y0 + (y1 - y0) * i / n + c.uniform(-.012, .012), c.uniform(0.075, 0.105), c.uniform(0.070, 0.095), share * c.uniform(0.066, 0.104)) for i in range(n + 1)]
+    for x, y, rx, ry, _ in bumps:
+        keep_off(x - rx, y - ry, 2 * rx, 2 * ry, round=True)
     on = mound(bumps, 'ages-bank', 0.007, salt=salt + 11, cell=0.017)
     for k, m in enumerate(('breadpotred', 'potbuff', 'potblack')):
         for i, (x, y, rx, ry, _) in enumerate(bumps[k::3]):
@@ -795,6 +801,7 @@ def potter_early():
         sherds(1.0, 0.98, 0.98, 0.94, n, m=own(m), salt=20 + k + 5 * v, size=0.018)
         sherds(1.0, 0.56, 0.92, 0.50, n, m=own(m), salt=40 + k + 5 * v, size=0.022)
     hollow(*clay_at, 0.05, ring, floor=0.75)
+    keep_off(clay_at[0] - clay_at[2] * 1.06, clay_at[1] - clay_at[3] * 1.06, clay_at[2] * 2.12, clay_at[3] * 2.12, round=True)
     stain(trodden[0], trodden[1], 0.34, 0.26, 'clayheap', 0.75)
     stain(stand[0], stand[1] + 0.02, 0.26, 0.18, 'clayheap', 0.45)
     with core():
@@ -807,6 +814,7 @@ def potter_early():
         heap(trodden[0], trodden[1], 0.12, 0.10, 'clay', rough=0.07, seed=4)
         sunk_jar(*jar_at, 0.052)
         # the last fire: ash and broken pots, and what came out of it whole
+        keep_off(spent[0] - 0.27, spent[1] - 0.18, 0.54, 0.36, round=True)
         beaten(spent[0] - 0.44, spent[1] - 0.32, 0.88, 0.70, 'ages-ash', salt=v + 30, soft=1.0, high=0.0032)
         beaten(spent[0] - 0.26, spent[1] - 0.18, 0.52, 0.40, 'ages-soot', salt=v + 31, soft=0.9, high=0.0040)
         for k, (m, n) in enumerate((('breadpotred', 48), ('potbuff', 46), ('potblack', 30))):

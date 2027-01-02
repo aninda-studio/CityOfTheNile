@@ -422,6 +422,7 @@ def pit(x, y, r=0.11, lid=False):
 
 def bread_oven(x, y, r=0.085):
     """A big jar without a bottom packed round with mud, thick with ash (about half a metre inside)."""
+    keep_off(x - r * 1.25, y - r * 1.25, r * 2.5, r * 2.5, round=True)
     lathe(x, y, [(r * 1.25, 0), (r * 1.2, 0.05), (r * 1.02, 0.105), (r * 0.8, 0.13), (r * 0.62, 0.128), (r * 0.6, 0.09)], 'daub', n=22)
     lathe(x, y, [(r * 0.62, 0), (r * 0.6, 0.002)], 'charcoal', z=0.085, n=16)
     with item():

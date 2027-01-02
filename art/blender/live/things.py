@@ -23,6 +23,7 @@ COPPER, FLINT, REED, STRAW, BREAD = '#a9683f', '#cbc3b0', '#8f9a58', '#c4a765', 
 DOUGH, FISH, HIDE, STONE, LIME = '#dccaa4', '#8f978f', '#75503a', '#56534c', '#d6ccb6'
 ROPE, GRAIN, GREEN, WHITE, FIG = '#a48b60', '#c39f4e', '#6f8646', '#e8e0d0', '#5d3a44'
 MAT, RUSH = '#b79d62', '#94793f'                                  # as in laid.py
+LOAF, CRUST = '#8d6a45', '#6f4f33'                                # emmer bread: brown, darker where it lay on the embers
 M = 1 / 1.65                                                      # a metre, as a share of the height of a grown man
 
 
@@ -114,9 +115,22 @@ def ring(f, b):
 def basket_head(f, b):
     """A round basket of bread and vegetables."""
     ring(f, b)
-    at = (f.p['crown'][0], 0.0, TOP + 0.012)
+    x, _, z = at = (f.p['crown'][0], 0.0, TOP + 0.012)
     basket(f, b, 'head', at, 0.095, 0.142, 0.088)
-    heaped(f, b, 'head', at, [(0.055, 0.03, 0.068), (-0.045, 0.055, 0.068), (-0.030, -0.055, 0.068), (0.050, -0.045, 0.070), (0.0, 0.0, 0.084)], 0.050, BREAD)
+    turned(f, b, 'head', (x, 0.0, z + 0.052), [(0.126, 0.0), (0.0, 0.012)], RIB, 8)
+    # flat loaves that lean on one another, and a bunch of onions with their green
+    for k, (i, j, up, r, lean, way) in enumerate(((0.058, 0.030, 0.070, 0.062, 24, 200), (-0.050, 0.048, 0.072, 0.058, 20, 310), (-0.040, -0.052, 0.074, 0.060, 26, 70), (0.010, 0.000, 0.092, 0.056, 12, 120))):
+        a, w = math.radians(lean), math.radians(way)
+        turned(f, b, 'head', (x + i, j, z + up), [(r * 0.84, 0.0), (r, 0.009), (r * 0.80, 0.021), (0.0, 0.027)], LOAF if k % 3 else CRUST, 7, axis=(math.sin(a) * math.cos(w), math.sin(a) * math.sin(w), math.cos(a)))
+    for k, (i, j) in enumerate(((0.066, -0.070), (0.044, -0.086), (0.086, -0.050))):
+        b.tube('head', [f.at((x + i, j, z + 0.084)), f.at((x + i * 1.35, j * 1.30, z + 0.104)), f.at((x + i * 1.9, j * 1.62, z + 0.070))], [0.017 * f.h, 0.010 * f.h, 0.004 * f.h], part=GREEN, sides=4, tip=False, closed=True, far=k == 0)
+
+
+@thing('grain-head', 120, 50, young=True)
+def grain_head(f, b):
+    """A round basket of grain on its way into the store or out of it."""
+    ring(f, b)
+    basket(f, b, 'head', (f.p['crown'][0], 0.0, TOP + 0.012), 0.095, 0.142, 0.088, fill=GRAIN, heap=0.30)
 
 
 @thing('cane-head', 170, 56)
@@ -637,6 +651,13 @@ def stirrer(f, b):
     """A stick for mash, dye or glue."""
     g = np.array(grip(f))
     rod(f, b, 'handR', tuple(g - (0.440, 0, 0)), tuple(g + (0.060, 0, 0)), 0.0085, DARK)
+
+
+@tool('vat-pole', 14, 8)
+def vat_pole(f, b):
+    """A pole of a metre and a half, for the mash in a hot vat that one does not come close to."""
+    g = np.array(grip(f))
+    rod(f, b, 'handR', tuple(g - (0.095, 0, 0)), tuple(g + (0.745, 0, 0)), 0.0085, DARK, end=0.0120)
 
 
 @tool('poker', 14, 8)

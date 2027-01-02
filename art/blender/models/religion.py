@@ -425,6 +425,7 @@ def _mound(x, y, rx, ry, h, seed, m='graveclay', turn=0.0):
     """A low heap over a pit grave, slumped and wind-worn."""
     c = rng(f'mound{seed}')
     co, si, r = math.cos(math.radians(turn)), math.sin(math.radians(turn)), max(rx, ry) * 1.35
+    keep_off(x - math.hypot(rx * co, ry * si), y - math.hypot(rx * si, ry * co), 2 * math.hypot(rx * co, ry * si), 2 * math.hypot(rx * si, ry * co), round=True)
 
     def height(X, Y):
         flat = np.stack([np.ravel(X), np.ravel(Y), np.zeros(X.size)], axis=1)

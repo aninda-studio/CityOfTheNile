@@ -86,6 +86,22 @@ def stir(f, p, t):
     f.hold(p, 'L', at - (0, 0.004, 0), m, pole=(-0.4, 1.0, -0.3))
 
 
+@act('stir-vat', moments=12, ms=3000)
+def stir_vat(f, p, t):
+    """Beside a hot vat that is sunk in a bank of mud: from the edge of the bank the end of a long pole goes round in the mash."""
+    s, c = math.sin(math.tau * t), math.cos(math.tau * t)
+    f.hips(p, x=-0.022 + 0.020 * c, z=f.p['root'][2] - 0.030, down=14 + 4 * c)
+    f.spine(p, down=13 + 4 * c, right=7 * s)
+    f.feet(p, r=(-0.120, 0.030, 20, 0.14), l=(0.095, 0.020, 10, 0.10))
+    f.face(p, down=27)
+    tip = np.array([0.815 + 0.085 * c, 0.085 * s, 0.225])
+    grip = np.array([0.185 + 0.040 * c, 0.035 * s, 0.640 - 0.012 * c])
+    way = (tip - grip) / np.linalg.norm(tip - grip)
+    m = turning(down=-math.degrees(math.asin(way[2])), right=math.degrees(math.atan2(way[1], way[0])))
+    f.hold(p, 'R', grip + (0, 0.004, 0), m, pole=(-0.5, 1.0, -0.3))
+    f.hold(p, 'L', grip + way * 0.140 - (0, 0.004, 0), m, pole=(-0.3, 1.0, -0.5))
+
+
 @act('spin', moments=12, ms=2600)
 def spin(f, p, t):
     """Upright: the thread runs through the raised left hand, the right rolls the spindle down the thigh and lets it drop and turn."""

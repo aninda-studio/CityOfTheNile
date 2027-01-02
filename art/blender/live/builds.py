@@ -26,7 +26,7 @@ ADULT.acts('stand walk stroll run staff staff-still lead drive drive-still pull 
 ADULT.acts('sit squat stool lean sleep talk greet bow prostrate humble shade cover cower shiver fan pray offer mourn dance clap flute harp drink eat')
 ADULT.acts('hoe reap reap-up pluck pluck-up glean bind winnow sieve sweep fork pour fill draw shaduf pick')
 ADULT.acts('lift lever heave chisel hammer beat polish saw adze chop mould tread lay turn blow mend write write-up count')
-ADULT.acts('grind quern pound knead bake stir spin weave loom wash milk feed feed-low')
+ADULT.acts('grind quern pound knead bake stir stir-vat spin weave loom wash milk feed feed-low')
 ADULT.acts('haul angle spear row paddle paddle-left pole pole-still sound steer steer-left helm helms braces split')
 OLD.acts('stand stroll staff staff-still sit squat stool lean sleep talk greet cover cower shiver pray drink eat mend spin split')
 YOUTH.acts('stand walk run sit squat sleep head head-still hands hands-still bag bag-still drive drive-still swim talk greet cover shiver eat sweep glean juggle jump toss wave')

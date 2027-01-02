@@ -68,7 +68,8 @@ def looks(m):
     return out
 
 
-def build(m, look, state):
+def build(m, look, state, whole=True):
+    """Sets up one look in one state. `whole`: joined into one object for the camera, or each part still by itself."""
     stage.fresh()
     n = stage.now
     n.model, n.state, n.variant, n.level, n.facing, n.at = m, state, look['variant'], look['level'], look['facing'], look['at']
@@ -80,7 +81,8 @@ def build(m, look, state):
         states.hurt(m['w'], m['h'])
     if not state.startswith('site'):
         weather.skirts()
-    stage.join_all()
+    if whole:
+        stage.join_all()
     for o in stage.everything():
         weather.bend(o, m['uneven'])
 
