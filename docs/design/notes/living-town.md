@@ -271,4 +271,8 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
   - *Not yet*: households, names, the order of steps in each trade, and work beasts with their drivers. A child has nothing in its hands.
 - **31 December 2026: the river at work.** Ropes, stakes and mallets; jars, sacks, bales, baskets, beams and white stone on deck and on the mats of the docks; a plank with a file of men; two men of the dock and three from the houses near by, who carry between the mats and the stores; crews who talk, eat, mend and drink when
   they have nothing to do, and sleep on the bank when there is no room on board. Things without life have become a set of bodies that a company may move (`laid.ts`), and four of them count as one figure (decision 9). `boats.md`, 5 to 9.
+- **31 December 2026: work by turns.** In a workshop or a store there are more places in the picture than hands. Until then each hand took the first free
+  one and stayed at it for ever, so that what tells the age (the coils of the early potter, the pipes of the smith) was often never done. Now whoever comes back to work in the morning or from
+  the noon rest goes to what has been left undone longest; the one of the highest rank keeps the books and stays at it (`BY_TURNS` and `CLERK` in `hands.ts`, `errands.ts`). `at-work.test.ts` changes the shifts in one place of each kind in all
+  eight ages until everything in its picture has been done. Some whom the pictures show at a court, a physician's, an office, a cemetery, a town centre or a well are guests: they do not come yet.
 - **The fabric** (contract 5) stands: `src/life/fabric.ts`, drawn by `src/render/scenery.ts`.

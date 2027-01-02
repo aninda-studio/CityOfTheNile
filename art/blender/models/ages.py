@@ -16,7 +16,7 @@ from nile.materials import M, faded
 from nile.props import _fire as glow
 from models.crafts import BASIN, DISH, EWER, ROUNDJAR, balance, blade, chips, embers, grass_bundles, hollow, mat_on_roof, over, own, pipe, ring_of_stones, rows, stain, turned
 from models.fabric import brush, lying_jar, mat, matfence, mound, mudwall, ribs, sherds, stalks, strew, sunk_jar, thorns
-from models.food import LIFT, building, chance, folk, grain_sack, measure, pit, scattered, spill, straw
+from models.food import LIFT, building, chance, folk, grain_cone, grain_sack, measure, pit, scattered, spill, straw
 from models.stores import full_sack, rolled_mats, sealed, store_jars
 
 custom('ages-bin', base='#a08c70', shade='#837058', light='#b5a287', kind='earth', bump=0.9, grain=9)             # mud laid on by hand, not brick
@@ -115,34 +115,6 @@ def sheaf(x, y, turn=0, z=0.0, long=0.17):
     reeds(heads, 'emmer', thick=0.0074, seed=f'heads{x:.2f}')
     lathe_at = at(-0.04 * long, 0, 0)
     tube([(lathe_at[0] - 0.024 * math.sin(a) * math.cos(k * math.tau / 12), lathe_at[1] + 0.024 * math.cos(a) * math.cos(k * math.tau / 12), z + 0.022 + 0.021 * math.sin(k * math.tau / 12)) for k in range(13)], 0.0030, 'thatch', n=5)
-
-
-def grain_cone(x, y, r, bite=70, salt=0, m='emmer'):
-    """Grain tipped out on a swept floor: a low cone as steep as grain lies, with a tip, loose grain round its foot, and a bite where a
-    measure went in (`bite`: the side, in degrees, 90 south)."""
-    if not stage.wanted():
-        return
-    a = math.radians(bite)
-    bx, by = x + r * 0.86 * math.cos(a), y + r * 0.86 * math.sin(a)
-    cell = 0.0125
-    n = round(r * 1.35 / cell)
-    gx, gy = np.meshgrid(x + np.arange(-n, n + 1) * cell, y + np.arange(-n, n + 1) * cell)
-    far = np.hypot(gx - x, (gy - y) * 1.06) / r + 0.07 * swell(gx, gy, 0.22, salt + 40) + 0.025 * swell(gx, gy, 0.06, salt + 41)
-    slope = 0.60                                    # grain lies at about thirty degrees
-    gz = r * slope * np.where(far < 0.16, 1 - 0.55 * far - 0.045, 1 - far)
-    gone = np.hypot(gx - bx, gy - by) / (r * 0.52)
-    gz = np.minimum(gz, r * slope * np.maximum(0.0, 0.95 * gone - 0.30))
-    gz = np.maximum(gz, 0.0) + 0.0016 * swell(gx, gy, 0.03, salt + 42) * (gz > 0.004)
-    lies = gz > 0.0008
-    w = 2 * n + 1
-    k = (np.arange(w - 1)[:, None] * w + np.arange(w - 1)[None]).ravel()
-    faces = np.stack([k, k + w, k + w + 1, k + 1], axis=1)
-    faces = faces[lies.ravel()[faces].any(axis=1)]
-    if stage.now.flip is not None:
-        faces = faces[:, ::-1]
-    cloud(np.stack([gx, gy, np.maximum(gz, 0.0006)], axis=-1).reshape(-1, 3), faces, M(m), smooth=True, name='graincone')
-    strew(x, y, r * 1.22, r * 1.14, 260, m, 0.0062, salt=salt)
-    strew(bx, by, r * 0.62, r * 0.50, 90, m, 0.0062, salt=salt + 1)
 
 
 def trough_stone(x, y, turn=0):

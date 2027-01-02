@@ -7,7 +7,10 @@ import numpy as np
 
 from nile import *
 from nile import plants, stage
+from nile.earth import swell
 from nile.flesh import cloud, skin
+from nile.materials import M
+from models.fabric import strew
 
 LIFT = stage.LIFT
 
@@ -291,7 +294,8 @@ def store_pit():
 
 def bin_(x, y, r, h, hatch=True, open_=False):
     """A round grain bin: a short upright drum that closes to a rounded top, a knob of clay in the hole on top, and low in its
-    side a small square hatch with frame and shutter. Everything of grey mud."""
+    side a small square hatch with frame and shutter. Everything of grey mud. Call it in core(): on a building site it rises
+    as an open drum."""
     foot = [(1.02, 0), (1.03, 0.04), (1.0, 0.12), (0.995, 0.30), (0.97, 0.47), (0.90, 0.63), (0.77, 0.77), (0.58, 0.88), (0.36, 0.955), (0.19, 0.985)]
     lathe(x, y, [(r * a, h * b) for a, b in foot] + [(r * 0.17, h * 0.99)], 'binmud', n=34)
     stage.mass(x - r, y - r, 2 * r, 2 * r, h, round=True)
@@ -310,6 +314,34 @@ def bin_(x, y, r, h, hatch=True, open_=False):
             ball(x, face + 0.004, z + 0.008, 0.02, 'emmer', rx=0.036, ry=0.018, rz=0.022, n=10)
         else:
             rod((x - 0.02, face + 0.009, z + w * 0.5), (x + 0.02, face + 0.009, z + w * 0.5), 0.006, 'wood')
+
+
+def grain_cone(x, y, r, bite=70, salt=0, m='emmer'):
+    """Grain tipped out on a swept floor: a low cone as steep as grain lies, with a tip, loose grain round its foot, and a bite where a
+    measure went in (`bite`: the side, in degrees, 90 south)."""
+    if not stage.wanted():
+        return
+    a = math.radians(bite)
+    bx, by = x + r * 0.86 * math.cos(a), y + r * 0.86 * math.sin(a)
+    cell = 0.0125
+    n = round(r * 1.35 / cell)
+    gx, gy = np.meshgrid(x + np.arange(-n, n + 1) * cell, y + np.arange(-n, n + 1) * cell)
+    far = np.hypot(gx - x, (gy - y) * 1.06) / r + 0.07 * swell(gx, gy, 0.22, salt + 40) + 0.025 * swell(gx, gy, 0.06, salt + 41)
+    slope = 0.60                                    # grain lies at about thirty degrees
+    gz = r * slope * np.where(far < 0.16, 1 - 0.55 * far - 0.045, 1 - far)
+    gone = np.hypot(gx - bx, gy - by) / (r * 0.52)
+    gz = np.minimum(gz, r * slope * np.maximum(0.0, 0.95 * gone - 0.30))
+    gz = np.maximum(gz, 0.0) + 0.0016 * swell(gx, gy, 0.03, salt + 42) * (gz > 0.004)
+    lies = gz > 0.0008
+    w = 2 * n + 1
+    k = (np.arange(w - 1)[:, None] * w + np.arange(w - 1)[None]).ravel()
+    faces = np.stack([k, k + w, k + w + 1, k + 1], axis=1)
+    faces = faces[lies.ravel()[faces].any(axis=1)]
+    if stage.now.flip is not None:
+        faces = faces[:, ::-1]
+    cloud(np.stack([gx, gy, np.maximum(gz, 0.0006)], axis=-1).reshape(-1, 3), faces, M(m), smooth=True, name='graincone')
+    strew(x, y, r * 1.22, r * 1.14, 260, m, 0.0062, salt=salt)
+    strew(bx, by, r * 0.62, r * 0.50, 90, m, 0.0062, salt=salt + 1)
 
 
 def gateway(x, y, w, h, thick=0.08):
@@ -361,8 +393,9 @@ def granary():
         row = [(0.46, 0.55, .25, .635), (0.955, 0.52, .255, .66), (1.46, 0.54, .25, .64), (1.95, 0.53, .24, .61), (2.50, 0.62, .205, .50), (2.52, 1.04, .205, .51), (2.54, 1.45, .19, .47)]
         poles, ladder_at = (0.36, 2.04, 0.765, 0.40), (0.64, 1.08, 0.47)
         heap_at, scribe, donkey_at = (1.62, 1.70), (0.88, 1.92), (2.42, 2.22)
-    for i, (x, y, r, h) in enumerate(row):
-        bin_(x, y, r, h, hatch='open' if i == (1, 2)[v] and state() == 'work' else True, open_=i == (3, 0)[v])
+    with core():
+        for i, (x, y, r, h) in enumerate(row):
+            bin_(x, y, r, h, hatch='open' if i == (1, 2)[v] and state() == 'work' else True, open_=i == (3, 0)[v])
     with fragile():                                 # two poles from bin to bin, on which the men with the sacks walk
         x0, x1, y, z = poles
         for dy, dz in ((0.0, 0.0), (0.045, -0.026)):
@@ -370,9 +403,7 @@ def granary():
         ladder(*ladder_at, lean=0.27, rungs=5)
     x, y = heap_at
     with item():
-        spill(x, y, 0.36, 'chaff', 0.006, squash=0.75)
-        spill(x, y, 0.30, 'emmer', 0.03, squash=0.85, seed=2)
-        grain_heap(x, y, 0.23, 0.20, 'emmer')
+        grain_cone(x, y, 0.29, bite=100, salt=v)
         measure(x + 0.30, y + 0.05)
         measure(x + 0.24, y - 0.20, tipped=True)
         basket(x - 0.30, y + 0.06, 0.055, 0.05, full='emmer', m='basket')
@@ -431,7 +462,8 @@ def ash_floor(x, y, w, d, deep):
         return deep * (0.9 + 0.16 * np.sin(gx * 11 + p[0]) * np.cos(gy * 9 + p[1]) + 0.10 * np.sin(gx * 27 + p[2]) * np.sin(gy * 31 + p[3]))
 
     with paving():
-        terrain(x, y, w, d, height, 'ashfloor', cell=0.02, name='ashes')
+        with item():                    # it comes with the fires, not with the walls
+            terrain(x, y, w, d, height, 'ashfloor', cell=0.02, name='ashes')
 
 
 def vat(x, y, r=0.085, h=0.09, z=0.0, full='dough', m='breadburnt'):

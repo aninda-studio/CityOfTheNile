@@ -70,7 +70,7 @@ def vaults():
             t = np.where(bare(gx, gy, *p), 2, t)
         return t
     if state() == 'hurt':       # one vault breaks at its front corner, the others stand
-        stage.mass(1.96, NORTH, 0.86, FRONT - NORTH, SPRING + 0.32)
+        stage.mass(1.96, NORTH, 0.86, FRONT - NORTH, SPRING + 0.32, vault=0.0)
     else:
         stage.mass(0.12, NORTH, 2.76, FRONT - NORTH, SPRING + 0.36)
     if state() == 'site3':      # the vaults are laid last, ring upon ring from the north wall
@@ -178,7 +178,7 @@ def storehouse():
     # outer walls thick, inner ones shared by two rooms
     block(0.12, NORTH, 0.11, FRONT - NORTH - 0.02, SPRING - 0.004, 'mud', lean=0.006)
     block(2.77, NORTH, 0.11, FRONT - NORTH - 0.02, SPRING - 0.004, 'mud', lean=0.006)
-    block(0.13, NORTH - 0.02, 2.74, 0.11, SPRING - 0.004, 'mud', lean=0.006)
+    (box if state() == 'hurt' else block)(0.13, NORTH - 0.02, 2.74, 0.11, SPRING - 0.004, 'mud', lean=0.006)     # where it breaks nobody would see it
     for x, w in ((1.03, 0.08), (1.90, 0.08)):
         box(x, NORTH + 0.06, w, FRONT - NORTH - 0.12, SPRING, 'mud')
     vaults()

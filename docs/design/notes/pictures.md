@@ -21,6 +21,10 @@ designer's decisions and the contracts between the parts of the work.
    light. No outlines, no glow, no toy shapes, no candy colours. The sun stands in the west-south-west, 46
    degrees high (an afternoon of spring or autumn in Egypt), so a thing one tile high throws a shadow 0.81
    tile to the right and 0.53 tile up the screen. Land, figures, trees and boats follow this light.
+   A third of the light on level ground (0.35) comes from the sky, as it was measured at Cairo from 1992 to
+   2003 (S. M. Robaa, International Journal of Climatology, 2006, https://doi.org/10.1002/joc.1349, abstract
+   read). Until 31 December 2026 it was less, and whatever stood in the shade of a wall turned black. How dark
+   the shadows on the ground are is decided by the game, not by the pictures.
 2. **Angle.** The ground is seen from straight above, so every tile stays square and no rule, footprint or
    touch target changes. Heights go up the screen by **0.78** of their measure: a thing one tile high rises
    0.78 tile (`LIFT` in `art/blender/nile/stage.py`). That is a camera looking down at 52 degrees. The old
@@ -143,6 +147,27 @@ bake NAME`, then `listing.py tidy` and `npm run format`); its floors (`floors.py
 `forms.ts` and in the test "draws a building only as something that has been photographed"; sentences in
 `life.en.ts` (`life.doing.work.NAME.act`) where the usual one for a movement does not fit. All forms together
 have to stay under the limit for pictures.
+
+**What a fresh reader found in the eight oldest workshops and stores** (31 December 2026, fifteen remarks, four of them
+serious), and what follows from it for every form to come:
+
+- **What tells the age has to be seen.** The smith's lidded crucible is 12 cm wide, three points on a telephone: nobody saw it. It is
+  drawn 2.1 times its size, the only thing in these yards that is, and the history card gives the true width. The pictures of a
+  place where work goes by turns ask for more places than there are hands: in time all of it is done (`living-town.md`).
+- **A store stands in numbers, so it has two looks** (`variants=2`): another plan of rooms, other pits, another way in. Two looks
+  that differ only in what lies about are one look.
+- **A building site shows what was built.** A round bin begins as a ring of single bricks and grows as an open drum, a doorway is a gap
+  until its lintel lies, and nothing that only work leaves behind, such as ash, lies there yet (`states.py`, `parts.py`).
+- **Damage shows how it was built.** A wall breaks along its bricks. Behind the break the roof of the room has come down: a hole with a
+  ragged edge, its beams still hanging from one wall, on the floor the mud of the roof and whatever stood on it. A vault has no beams
+  (`stage.mass(vault=…)`). Under an upper storey, and where two rooms prop each other up, nothing falls.
+- **What lies flat is not cut out.** Trodden earth, ash, stains and washed-down mud thin out to nothing. They are joined into an object of
+  their own that throws no shadow (`_join` in `stage.py`): the dirt that a material gathers in its corners had taken their clear
+  edges for a wall, so that straight lines showed wherever one such sheet lay over another.
+- **Goods are known by their shape.** Bales bulge between two cords, dates are a heap of small dark fruit, grain poured out lies as a
+  cone of thirty degrees and never as a ball, ears lie in sheaves, tall jars lie side by side with their necks one way.
+- **Work moves on.** Along a bank of vats some are heated, some cool under a cover, some are empty and some are being mended; the stoke
+  holes stand at uneven distances, and only the heated ones glow.
 
 ## What moves, and what grows
 

@@ -165,6 +165,7 @@ def stain(x, y, rx, ry, tone, strength=0.8, salt=0, z=0.004, wave=9.0):
     n = 24
     with stage.item():
         o = mesh([(x + rx * 1.25 * math.cos(math.tau * i / n), y + ry * 1.25 * math.sin(math.tau * i / n), z) for i in range(n)], [tuple(range(n))], m, name='stain')
+    if o is not None:                               # there is none on a building site
         o.visible_shadow = False
 
 

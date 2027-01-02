@@ -373,7 +373,7 @@ def vault(x, y, w, d, h, side=0.18, m='mudplain', front='mud', door=None, rings=
     v = [(px, y, pz) for px, pz in outline] + [(px, y + d, pz) for px, pz in outline]
     f = [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)] + [tuple(range(k)), tuple(range(k, 2 * k))]
     mesh(v, f, m, 0.012, smooth=False, name='vault')
-    stage.mass(x, y, w, d, h)
+    stage.mass(x, y, w, d, h, vault=h * 0.3)
     # the front wall stands a little proud of the vault
     v = [(px, y + d - 0.01, pz * 1.03 if pz else 0) for px, pz in outline] + [(px, y + d + 0.035, pz * 1.03 if pz else 0) for px, pz in outline]
     mesh(v, f, front, 0.008, name='front')

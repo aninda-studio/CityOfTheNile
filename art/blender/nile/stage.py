@@ -56,6 +56,7 @@ class Now:
     posts = []          # stakes to which a boat can be tied: (x, y, height of the rope round them)
     piles = []          # places for goods that come and go: (x, y, w, d)
     drums = []          # those of the masses that are round bins of brick and rise as rings on a building site
+    vaults = {}         # those of the masses that lie under a vault of brick, and the height of the floor below it
     pits = []           # outlines of holes dug into the ground: lists of (x, y)
     painted = True      # paint people and beasts into the picture (a modeller's look), or only note their places
 
@@ -191,13 +192,16 @@ def register(o):
     now.objects.setdefault(now.tag[-1], []).append(o)
 
 
-def mass(x, y, w, d, h, stone=False, round=False):
-    """Notes a standing solid, for scaffolding, for the damaged look and for the washed-down mud at its foot."""
+def mass(x, y, w, d, h, stone=False, round=False, vault=None):
+    """Notes a standing solid, for scaffolding, for the damaged look and for the washed-down mud at its foot. `vault`: it lies
+    under a vault of brick, and this is the height of the floor that is seen where the vault has fallen in."""
     if now.tag[-1] in ('solid', 'core'):
         x = x if now.flip is None else now.flip - x - w
         now.masses.append((x, y, w, d, h, stone))
         if round and now.tag[-1] == 'core':
             now.drums.append(now.masses[-1])
+        if vault is not None:
+            now.vaults[now.masses[-1]] = vault
         now.feet.append((x, y, w, d, h, stone, round))
 
 
@@ -255,6 +259,7 @@ def fresh():
     materials.forget()
     now.objects, now.tag, now.flip = {}, ['solid'], None
     now.masses, now.feet, now.smokes, now.folk, now.doors, now.posts, now.piles, now.drums, now.pits = [], [], [], [], [], [], [], [], []
+    now.vaults = {}
     s = bpy.context.scene
     r, c = s.render, s.cycles
     r.engine = 'CYCLES'
