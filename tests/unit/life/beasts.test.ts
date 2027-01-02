@@ -229,6 +229,48 @@ describe('a crocodile', () => {
     w.pass(60, rings.look);
     expect(rings.seen()).toBe(0);
   });
+
+  it.each(['m1', 'm5', 'm8'] as const)('lies down nowhere near one who camps on its bank: %s', (name) => {
+    const w = watch(river('crocodile'), name, JANUARY, 11);
+    w.at(11, 60);
+    const inTheSun = (): Being[] => w.beasts.filter((m) => m.step?.why === 'sun' && m.step.do === 'stay');
+    const [me] = inTheSun();
+    // Ships' crews moor at the very banks that it likes: one of them stands where it lay, and does nothing.
+    [w.man.x, w.man.y] = [me.x, me.y];
+    w.pass(8);
+    expect(inTheSun()).not.toContain(me);
+    let [lay, wet] = [0, 0];
+    let nearest = 99;
+    w.pass(200, () => {
+      for (const m of inTheSun()) {
+        if (m.sunk > 0.02) wet++;
+        else {
+          lay++;
+          nearest = Math.min(nearest, m.distanceTo(w.man.x, w.man.y));
+        }
+      }
+    });
+    // Farther along its stretch of the shore there is sand enough; and nobody "lies in the sun" in the water.
+    expect(lay / 30).toBeGreaterThan(20);
+    expect(wet).toBeLessThan(5);
+    expect(nearest).toBeGreaterThan(me.kind.shy[1] - 0.05);
+  });
+
+  it.each(['m1', 'm5', 'm8'] as const)(
+    'slides away before the last who comes by as before the first: %s',
+    (name) => {
+      const w = watch(river('crocodile'), name, JANUARY, 11);
+      w.at(11, 60);
+      const me = w.beasts.find((m) => m.step?.why === 'sun' && m.step.do === 'stay') as Being;
+      // A whole season of people who went by and did nothing; and one more, who stands at his work near its tail.
+      w.company.used = 1;
+      const [c, s] = [Math.cos(me.heading), Math.sin(me.heading)];
+      [w.man.x, w.man.y] = [me.x - c * 0.9, me.y - s * 0.9];
+      w.pass(6);
+      expect(me.step?.why).not.toBe('sun');
+      expect(me.sunk).toBeGreaterThan(0.05);
+    },
+  );
 });
 
 describe('the hot wind of spring with its dust', () => {

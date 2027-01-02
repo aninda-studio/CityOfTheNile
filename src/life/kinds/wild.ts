@@ -100,6 +100,8 @@ export const WILD: readonly Kind[] = [
     // All but the hippo.
     awes: m(2.8),
     shy: shy(26),
+    // "Many boats drive them away": it slides into the water before the last as before the first.
+    wary: true,
   }),
   beast({
     name: 'turtle',

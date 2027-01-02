@@ -10,6 +10,7 @@
 import type { Being } from '../being';
 import type { Clock } from '../clock';
 import { Company, type CompanyKind } from '../company';
+import { nearestOf } from '../crowd';
 import { kindOf } from '../kinds';
 import { G } from '../land';
 import type { Long } from '../leeway';
@@ -419,6 +420,8 @@ const DAMP = 0.012;
 /** Places on its stretch that it looks at before it comes out, and ways to lie there. */
 const BEACHES = 6;
 const WAYS_TO_LIE = 4;
+/** Whoever is about where it would lie: so many are looked at. */
+const NEAR: Being[] = new Array(16);
 /** How far the crown of a tree on the bank reaches beyond its own tile on the map, to either side and to the north. */
 const CROWN = { side: 0.4, north: 1.2 };
 
@@ -530,7 +533,8 @@ export class Crocodiles extends OfTheRiver {
       const edge = places.near('bank', beach.x, beach.y, dice, wish);
       if (!edge) break;
       const bed = this.bedBehind(me, edge, dice);
-      const worth = bed && !this.lieInTheWay(me, bed) ? this.worth(bed, edge) : 0;
+      const free = bed && !this.lieInTheWay(me, bed) && !this.isDisturbed(me, bed);
+      const worth = free ? this.worth(bed, edge) : 0;
       if (!bed || worth <= most) continue;
       most = worth;
       best = { edge, bed };
@@ -576,6 +580,20 @@ export class Crocodiles extends OfTheRiver {
     return this.town.taken(x, y, me.length * 0.4, me) || !this.town.hasRoom(me, x, y, face);
   }
 
+  /** Whether somebody is about there before whom it would go back into the water: ships' crews camp on the banks that it likes. */
+  private isDisturbed(me: Being, { x, y }: Spot): boolean {
+    const goes = me.kind.shy[1];
+    const n = this.town.crowd.around(x, y, goes, NEAR, NEAR.length, ({ kind }) => kind.scares > 0);
+    for (let k = 0; k < n; k++) {
+      const other = NEAR[k];
+      const { scares, awes } = other.kind;
+      if (other.company === this || me.length > awes) continue;
+      const at = nearestOf(other, x, y);
+      if (Math.hypot(at.x - x, at.y - y) < goes * scares) return true;
+    }
+    return false;
+  }
+
   /** Whether it would lie there with nothing in the water, from the snout to the tip of the tail. */
   private liesDry({ length, breadth }: Long, { x, y, face }: Spot): boolean {
     const { land, ways } = this.town;
@@ -598,8 +616,10 @@ export class Crocodiles extends OfTheRiver {
     yield go(edge, 'sun', { near: 0.2, pace: CRUISES });
     yield go(bed, 'sun', { near: 0.03, pace: HIGH_WALK });
     const [x, y] = [bed.x + Math.cos(face) * length * 0.5, bed.y + Math.sin(face) * length * 0.5];
-    // It stays until the sun is no longer what it came for, or the river has come up to its snout.
-    const enough = (): boolean => !this.suns(me.clock) || land.depthAt(x, y) > DAMP;
+    // It stays until the sun is no longer what it came for, or the river has come up to its snout. Whoever has been
+    // driven off looks for another place later, where nobody is about.
+    const enough = (): boolean =>
+      !this.suns(me.clock) || land.depthAt(x, y) > DAMP || me.distanceTo(bed.x, bed.y) > 0.1;
     while (!enough() && this.liesDry(me, bed)) {
       const act = dice.chance(0.55) ? 'gape' : 'lie';
       yield stay(act, dice.between(12, 40), 'sun', { face, until: enough });
