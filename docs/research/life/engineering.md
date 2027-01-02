@@ -1,7 +1,7 @@
 # How things were built so that they stood and worked
 
 *For the modellers and the programmers: numbers, sections, slopes, spans.
-This sheet is being written (25 December 2026); parts marked "to come" are not finished.
+Written on 25 December 2026. Sections 7 and 8, marked "to come", were never written: nothing in the game rests on them.
 Sections 1 to 6 were opened again by a second reader on 27 December 2026 (see "Check" at the end).*
 
 Marks after every point: [n] attested in source n; [n, inferred] drawn from a source by reasoning;

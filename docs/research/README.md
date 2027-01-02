@@ -1,8 +1,10 @@
 # Research for Civilization of the Nile
 
-This folder holds the research behind the game: a critical review of the reference playlist, a review of comparable games, and the history of Egypt along the Nile. Start with the [synthesis](00-synthesis.md). The research documents are the authority for every statement of history in the game.
+This folder holds the research behind the game: a critical review of the reference playlist, a review of comparable games, and the history of Egypt along the Nile. Start with the [synthesis](00-synthesis.md). The research documents are the authority for every statement of history in the game. Where they differ from the evidence sheets of the pictures and the people (`visual/` and `life/`, listed below), the sheets win.
 
-**Status on 24 December 2026: research phase complete.** All fourteen documents have been drafted and fact-checked. The playlist review was checked against the analysts' notes and the caption transcripts, with one web request; the other thirteen were checked against web sources.
+**Status on 2 January 2027.** Two layers lie on top of each other. The fourteen documents of 23 and 24 December 2026 are described next; the sheets in `visual/` and `life/` were written from 25 December on, each from sources that were opened for it, and have a section of their own.
+
+**The first layer, 24 December 2026.** All fourteen documents have been drafted and fact-checked. The playlist review was checked against the analysts' notes and the caption transcripts, with one web request; the other thirteen were checked against web sources.
 
 ## How the research was done
 
@@ -31,7 +33,36 @@ Words are counted with `wc -w` (which also counts table rules). "Sources" counts
 | [egypt/08-sites-gazetteer-and-pitfalls.md](egypt/08-sites-gazetteer-and-pitfalls.md) | Sites for a campaign, a proposed mission arc, authentic names, myths to avoid | 9,530 | 29 | 12, 3 |
 | **Total, documents 01 to egypt/08** | | **116,066** | **435** | **249, 65** |
 
-Working notes, not separately fact-checked:
+## The evidence sheets
+
+One sheet was written before the models, the people and the animals that rest on it. It says what is attested, with the number of its source after every point, what follows by reasoning, and what nobody knows (`[guess]`). Museums, universities, excavation reports, peer-reviewed work and official bodies count as sources; encyclopaedias, blogs and travel sites do not. Then somebody who had not written it opened the sources again: what was looked up, what was wrong and what changed stands under "Check" at the end of each sheet, and so does what could not be opened again. The two sheets on scribes have had no such second reading, and nothing in the game rests on them.
+
+| Sheet | What it covers |
+|---|---|
+| [visual/land-plants.md](visual/land-plants.md) | The valley, river, flood, desert, ways, fields and plants, seen from the air; light and scale |
+| [visual/homes-food.md](visual/homes-food.md) | Homes of every rank, granaries, bakeries and breweries, gardens, byres, date groves, the places of hunters and fishers |
+| [visual/crafts-goods.md](visual/crafts-goods.md) | Workshops, brickyards, quarries, wells, water lifts, the river gauge, and what the goods looked like |
+| [visual/religion-works.md](visual/religion-works.md) | Shrines, temples, cemeteries, tombs and the great works |
+| [visual/town-boats.md](visual/town-boats.md) | Stores, market, docks and ferries, the headman's house, offices, court, school, physician, guards, and the boats |
+| [visual/people-animals.md](visual/people-animals.md) | Bodies, dress and hair; who did which work, and how; coats, horns and builds of the animals |
+| [visual/scribes-desk.md](visual/scribes-desk.md), [visual/scribes-sheets.md](visual/scribes-sheets.md) | What a scribe wrote, on and with what (no second reading by somebody else) |
+| [life/day-and-year.md](life/day-and-year.md) | What ordinary people did, hour by hour and month by month |
+| [life/work-steps.md](life/work-steps.md) | Every kind of work, step by step: posture, tools, weights, pace |
+| [life/ranks.md](life/ranks.md) | Every rank from the king to the captive, how many, and how one tells them apart |
+| [life/who-they-were.md](life/who-they-were.md) | Households, ages, trades, names and speech |
+| [life/people-and-places.md](life/people-and-places.md) | How people used each place of the town, and their manners |
+| [life/weather-and-people.md](life/weather-and-people.md) | Heat, cold, wind, dust, rain and flood, and what people did about them |
+| [life/town-plans.md](life/town-plans.md) | How real towns were laid out, mission by mission |
+| [life/engineering.md](life/engineering.md) | How walls, roofs, dikes, canals, roads and boats were built so that they held (sections 7 and 8 are not written) |
+| [life/nature-in-numbers.md](life/nature-in-numbers.md) | Speeds, weights, flood, wind, heat and growth in figures |
+| [life/animals-kept.md](life/animals-kept.md) | The beasts and birds of house, yard and herd |
+| [life/animals-wild.md](life/animals-wild.md) | Wild beasts and reptiles near a farming town |
+| [life/birds.md](life/birds.md) | The birds of river, fields and town, month by month |
+| [life/small-life.md](life/small-life.md) | Fish, frogs, insects and other small life |
+
+## Working notes
+
+Not separately fact-checked:
 
 - `playlist/`: one analyst note for each of the four videos and one on the game's public context (46,131 words in all). The playlist review is built on them.
 - `tech-decisions.md`: what the game is built with and why (694 words).

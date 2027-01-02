@@ -275,4 +275,5 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
   one and stayed at it for ever, so that what tells the age (the coils of the early potter, the pipes of the smith) was often never done. Now whoever comes back to work in the morning or from
   the noon rest goes to what has been left undone longest; the one of the highest rank keeps the books and stays at it (`BY_TURNS` and `CLERK` in `hands.ts`, `errands.ts`). `at-work.test.ts` changes the shifts in one place of each kind in all
   eight ages until everything in its picture has been done. Some whom the pictures show at a court, a physician's, an office, a cemetery, a town centre or a well are guests: they do not come yet.
+  *Weak*: who fetches water where the bank is steep now and then wades to the hip before he turns back (4 of 445 ways in mission 8).
 - **The fabric** (contract 5) stands: `src/life/fabric.ts`, drawn by `src/render/scenery.ts`.

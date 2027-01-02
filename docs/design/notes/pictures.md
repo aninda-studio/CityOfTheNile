@@ -427,5 +427,7 @@ the water like a slab. Low places seemed to float: rows of drying bricks, mats, 
 - **Nobody works in water over the knee** (0.1 tile; `KNEE` in `src/life/errands.ts`). Up to there a place that the rules allow to work in the flood goes on; deeper, its
   people stay away and its fire is out. A place that stays dry over the greater part of its ground goes on too, and a fire burns as long as its own hearth is dry.
 - A damaged building has no front sheet. It loses only the lowest strip.
+- **Weak:** a roof of reeds or a mat on poles with gaps in it is cut by the water inside its gaps too, which shows as a few dark dashes (the shade in the
+  storehouse of mission 3); small things that stand half in the water crumble into dots at their edge.
 - **Until its front sheet has come, a building or a tree stands in the flood as if it were dry**, for a moment and with nobody at work in it. Before 30 December it lost
   its lowest strip meanwhile; those strips weighed 0.72 MB, as much as eight looks of a workshop.
