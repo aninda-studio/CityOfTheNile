@@ -19,7 +19,7 @@
 // was a low stand that turns slowly, so missions 2 to 5 show the discovery as that (`readAs` below;
 // src/content/text/early-crafts.en.ts), and the note on bread and beer tells of this age's breweries.
 import type { CardOptionDef, MissionDef, TutorialStepDef } from '../../core/types';
-import { TURNING_STAND } from '../text/early-crafts.en';
+import { NO_WRITING, TURNING_STAND } from '../text/early-crafts.en';
 import { FORMS } from './forms';
 
 const TEXT = 'mission.m2';
@@ -27,10 +27,14 @@ const TEXT = 'mission.m2';
 /**
  * The potter's wheel is about a thousand years younger than this mission: it is shown as the low
  * turning stand that came before it. The note on bread and beer tells of the breweries of this age, not of
- * the bakeries of Giza, and those on the stores tell of pits and bins, not of the magazines of kings.
+ * the bakeries of Giza, and those on the stores tell of pits and bins, not of the magazines of kings. And there
+ * is no writing yet: nobody asks for more scribes.
  */
 const READ_AS: Readonly<Record<string, string>> = Object.fromEntries(
-  [...TURNING_STAND, 'b.bakery.h', 'b.granary.h', 'b.storehouse.h'].map((key) => [key, `${TEXT}.as.${key}`]),
+  [...TURNING_STAND, ...NO_WRITING, 'b.bakery.h', 'b.granary.h', 'b.storehouse.h'].map((key) => [
+    key,
+    `${TEXT}.as.${key}`,
+  ]),
 );
 
 const option = (id: string, n: number, effects: Omit<CardOptionDef, 'key'> = {}): CardOptionDef => ({

@@ -24,6 +24,38 @@ export const turningStand = (mission: string, note = BEFORE_THE_WHEEL): Words =>
   [`${mission}.as.life.doing.work.turn`]: 'Turns the pot on a low stand.',
 });
 
+/** The common keys that speak of scribes, for the missions from before there was any writing (1 and 2). */
+export const NO_WRITING = [
+  'line.adviceScribes',
+  'panel.knowledge.how',
+  'panel.knowledge.records',
+  'panel.knowledge.recordsNote',
+  'panel.knowledge.load',
+  'panel.knowledge.capacity',
+  'panel.knowledge.meter',
+  'panel.knowledge.over',
+  'panel.knowledge.fine',
+  'panel.maat.order.down',
+  'panel.labour.excused',
+] as const;
+
+/** What a place without writing has in place of its scribes: the heads of its people. */
+export const noWriting = (mission: string, place: 'village' | 'town'): Words => ({
+  [`${mission}.as.line.adviceScribes`]: `There is more here than anyone can keep count of. In a smaller ${place} work would go faster.`,
+  [`${mission}.as.panel.knowledge.how`]: 'Knowledge grows a little with every head.',
+  [`${mission}.as.panel.knowledge.records`]: 'Kept in mind',
+  [`${mission}.as.panel.knowledge.recordsNote`]:
+    'There is no writing yet. For every finished building and every field somebody has to remember who gave what and what is still to be done.',
+  [`${mission}.as.panel.knowledge.load`]: 'To be remembered',
+  [`${mission}.as.panel.knowledge.capacity`]: 'What people can remember',
+  [`${mission}.as.panel.knowledge.meter`]: 'To be remembered: {load}, of {capacity} that people can',
+  [`${mission}.as.panel.knowledge.over`]: `There is more to remember than anyone can, and good order suffers. A smaller ${place} works better.`,
+  [`${mission}.as.panel.knowledge.fine`]: 'People can remember all of it.',
+  [`${mission}.as.panel.maat.order.down`]:
+    'Buildings stand damaged, or there is more to remember than anyone can.',
+  [`${mission}.as.panel.labour.excused`]: 'No great work is built here, so nobody is called up.',
+});
+
 /** The breweries of the age before the pyramids, for missions 2 and 3; the common note tells of the bakeries of Giza. */
 export const firstBreweries = (mission: string): Words => ({
   [`${mission}.as.b.bakery.h`]:

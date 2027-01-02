@@ -304,7 +304,8 @@ export const TEXT: Record<string, string> = {
   'line.adviceFewTrees': 'Few trees stand near, so little wood is cut. Build nearer a grove.',
   'line.adviceHunting': 'Game is scarce near so many people. Turn to fishing, fields and cattle.',
   'line.adviceTools': 'Copper tools in store would speed this work.',
-  'line.adviceScribes': "Too few scribes for a town this size, so work is slower. Build a scribes' office.",
+  'line.adviceScribes':
+    "There are too few scribes for a town of this size. Build a scribes' office, and work will go faster.",
   'line.adviceRepair': 'Damaged. Builders will repair it; mud bricks in store make it faster.',
 
   // ---------------------------------------------------------------- tile cards

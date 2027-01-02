@@ -19,8 +19,8 @@
 //
 // The town centre, which every mission has, is shown in the same way as a meeting ground: an open
 // yard with a shade, a hearth and the common store. No such place has been found in these villages;
-// its note says so. And the two lines that advise a storehouse, which the mission does not offer,
-// read otherwise here.
+// its note says so. And the lines that advise a storehouse, which the mission does not offer, or speak of
+// scribes, who came with writing, read otherwise here.
 import type {
   BuildingId,
   CardDef,
@@ -29,6 +29,7 @@ import type {
   MissionDef,
   TutorialStepDef,
 } from '../../core/types';
+import { NO_WRITING } from '../text/early-crafts.en';
 
 const TEXT = 'mission.m1';
 
@@ -68,7 +69,7 @@ const READ_OTHERWISE: readonly string[] = [
   'line.adviceEnoughFood',
   'line.adviceNoStore',
   'line.adviceRepair',
-  'line.adviceScribes',
+  ...NO_WRITING,
   'line.tileRiver',
   'log.harvestLost',
   'card.rebuild.text',

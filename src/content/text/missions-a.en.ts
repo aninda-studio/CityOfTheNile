@@ -8,7 +8,7 @@
 // unverified, disputed or not found, the text says so. Decision cards and requests are the game's own
 // events: they name no real person and claim nothing about what happened.
 import { MISSION_SOURCES } from '../missions/sources';
-import { firstBreweries, turningStand } from './early-crafts.en';
+import { firstBreweries, noWriting, turningStand } from './early-crafts.en';
 
 /** A mission's sources as the history card shows them: one citation to a line. */
 const sources = (id: string): string => (MISSION_SOURCES[id] ?? []).join('\n');
@@ -132,8 +132,7 @@ const M1: Record<string, string> = {
     'The stores hold enough {good} for now; room is kept for the harvest. More store pits hold more.',
   'mission.m1.as.line.adviceNoStore': 'No store can be reached from here. Dig a store pit on this bank.',
   'mission.m1.as.line.adviceRepair': 'Damaged. Builders will repair it; dried mud in store makes it faster.',
-  'mission.m1.as.line.adviceScribes':
-    'There is more here than anyone can keep count of, so work is slower. A smaller village works better.',
+  ...noWriting('mission.m1', 'village'),
   'mission.m1.as.line.tileRiver': 'The river. Fishing places stand on its bank.',
   'mission.m1.as.log.harvestLost':
     'The stores were full: {n} of the harvest was left to rot. Dig a store pit.',
@@ -163,10 +162,11 @@ const M1: Record<string, string> = {
 const M2: Record<string, string> = {
   ...turningStand('mission.m2'),
   ...firstBreweries('mission.m2'),
+  ...noWriting('mission.m2', 'town'),
   'mission.m2.as.b.granary.h':
     'Built pits for grain first appear between c. 3800 and c. 3500 BC, and small clay models show round bins from about this time. The excavators of Nekhen speak of grain stores near its breweries. How many bins stood together, and in what kind of yard, is not known: the few low ones shown here, half sunk in the ground, are a reasoned guess.',
   'mission.m2.as.b.storehouse.h':
-    'No storehouse built of brick is known from this age. What has been found is simpler: pits lined with mud, jars sunk in the ground up to the neck, and low round bins of mud, one of them closed with a rough slab of limestone. That such stores stood together behind a fence is a guess.',
+    'No storehouse built of brick is known from this age. What has been found is simpler: pits lined with mud, jars sunk in the ground up to the neck, and, from a somewhat earlier age, low round bins of mud, one of them closed with a rough slab of limestone. That such stores stood together behind a fence is a guess.',
   'mission.m2.title': 'Nekhen',
   'mission.m2.place': 'Nekhen, in the far south',
   'mission.m2.date': 'c. 3500 BC',

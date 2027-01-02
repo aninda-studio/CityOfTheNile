@@ -23,6 +23,7 @@ import {
 } from '../../../src/art';
 import { CONTENT } from '../../../src/content';
 import { readAs, showTextOf, TEXT_EN, tr } from '../../../src/content/text';
+import { NO_WRITING } from '../../../src/content/text/early-crafts.en';
 import {
   type BuildingId,
   buildOptions,
@@ -191,11 +192,12 @@ describe('readAs and drawAs: the missions', () => {
 
   /**
    * What each mission other than the first reads otherwise. In missions 2 and 3 also the note on bread and beer, and
-   * in mission 2, before the first kings, those on the granary and the storehouse.
+   * in mission 2, before the first kings, those on the granary and the storehouse, and what is said of scribes.
    */
   const READ_AS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     m2: {
       ...turningStand('m2'),
+      ...Object.fromEntries(NO_WRITING.map((key) => [key, `mission.m2.as.${key}`])),
       'b.bakery.h': 'mission.m2.as.b.bakery.h',
       'b.granary.h': 'mission.m2.as.b.granary.h',
       'b.storehouse.h': 'mission.m2.as.b.storehouse.h',
@@ -435,7 +437,7 @@ describe('readAs and drawAs: the missions', () => {
   it('draws a building only as a drawing the art has, and only a building the mission has', () => {
     // The town centre is offered by no mission: every settlement begins with one.
     const buildings: string[] = [...M1.allowed.buildings, 'townCentre'];
-    const goods: string[] = goodsOfM1().map(goodDrawAsKey);
+    const goods: string[] = goodsOf().map(goodDrawAsKey);
     for (const [key, name] of Object.entries<string | undefined>(M1.drawAs ?? {})) {
       if (key.startsWith('good:')) {
         expect(otherGoodDrawings(), key).toContain(name);
@@ -465,11 +467,11 @@ describe('readAs and drawAs: the missions', () => {
 
 // ---------------------------------------------------------------- mission 1 on screen
 
-/** Every good mission 1 can hold: what it starts with, what its buildings make or cost, and grain. */
-function goodsOfM1(): GoodId[] {
-  const goods = new Set<GoodId>(Object.keys(M1.start.stock) as GoodId[]);
+/** Every good a mission can hold, mission 1 if none is named: what it starts with, what its buildings make or cost, and grain. */
+function goodsOf(mission: MissionDef = M1): GoodId[] {
+  const goods = new Set<GoodId>(Object.keys(mission.start.stock) as GoodId[]);
   goods.add('grain');
-  for (const id of M1.allowed.buildings) {
+  for (const id of mission.allowed.buildings) {
     const def = CONTENT.buildings[id];
     for (const good of Object.keys(def.cost) as GoodId[]) goods.add(good);
     for (const good of Object.keys(def.production?.outputs ?? {}) as GoodId[]) goods.add(good);
@@ -489,31 +491,31 @@ const NOBODY_THERE =
 const saidAt = (key: string): string | undefined =>
   /^life\.doing\.\w+\.(\w+)\.\w+$/.exec(key)?.[1].replace(/Site$/, '');
 
-/** Every text of mission 1 that these tests can reach, as [where it is from, the words shown]. */
-function textsOfM1(): [string, string][] {
+/** Every text of a mission (the first, if none is named) that these tests can reach, as [where it is from, the words shown]. */
+function textsOf(mission: MissionDef = M1): [string, string][] {
   const out: [string, string][] = [];
   const say = (key: string, args?: Record<string, string | number>): void => {
     out.push([key, tr(key, args)]);
   };
-  const buildings: BuildingId[] = [...M1.allowed.buildings, 'townCentre'];
+  const buildings: BuildingId[] = [...mission.allowed.buildings, 'townCentre'];
   for (const id of buildings) for (const form of ['', '.d', '.h']) say(`b.${id}${form}`);
-  for (const good of goodsOfM1()) for (const form of ['', '.h']) say(`good.${good}${form}`);
+  for (const good of goodsOf(mission)) for (const form of ['', '.h']) say(`good.${good}${form}`);
   for (const part of ['title', 'place', 'date', 'line', 'brief', 'known', 'unsure', 'changed', 'after']) {
-    say(`${M1.text}.${part}`);
+    say(`${mission.text}.${part}`);
   }
-  for (const step of M1.tutorial ?? []) for (const form of ['title', 'text']) say(`${step.id}.${form}`);
-  const own = new Set(M1.cards.map((card) => card.id));
-  for (const card of [...M1.cards, ...CONTENT.cards.filter((c) => !own.has(c.id))]) {
+  for (const step of mission.tutorial ?? []) for (const form of ['title', 'text']) say(`${step.id}.${form}`);
+  const own = new Set(mission.cards.map((card) => card.id));
+  for (const card of [...mission.cards, ...CONTENT.cards.filter((c) => !own.has(c.id))]) {
     if (card.chance === 0) continue;
     // A card that waits for a building the mission does not offer never turns up in it.
-    if (card.needsBuilding && !M1.allowed.buildings.includes(card.needsBuilding)) continue;
+    if (card.needsBuilding && !mission.allowed.buildings.includes(card.needsBuilding)) continue;
     say(`card.${card.id}.title`);
     say(`card.${card.id}.text`);
     for (const option of card.options) say(option.key);
   }
-  for (const key of M1.historyCards) if (has(key)) say(key);
+  for (const key of mission.historyCards) if (has(key)) say(key);
   // What a game of the mission says at its start: goals, the build sheet, the stores.
-  const { state, ctx } = newGame(CONTENT, 'm1', 'standard');
+  const { state, ctx } = newGame(CONTENT, mission.id, 'standard');
   for (const goal of goalViews(state, ctx)) say(goal.line.key, goal.line.args);
   for (const option of buildOptions(state, ctx)) {
     if (!option.available) continue;
@@ -524,7 +526,7 @@ function textsOfM1(): [string, string][] {
   // The card of a living being: what it is doing, what is particular about it, whose it is and where. The notes on
   // the kinds tell of all ages: they give the year.
   const places = buildings.map((id) => `life.place.${id}`);
-  const shown: string[] = buildings.flatMap((id) => [id, M1.drawAs?.[id] ?? id]);
+  const shown: string[] = buildings.flatMap((id) => [id, mission.drawAs?.[id] ?? id]);
   for (const key of Object.keys(TEXT_EN)) {
     if (NOBODY_THERE.test(key)) continue;
     const at = saidAt(key);
@@ -537,20 +539,20 @@ function textsOfM1(): [string, string][] {
     if (/^(alert|line|log|panel|goal)\./.test(key)) say(key);
   }
   // The three texts the interface keeps in its own tables, as the mission would have them read.
-  for (const key of Object.keys(M1_READ_AS)) say(key);
+  for (const key of Object.keys(mission.readAs ?? {})) say(key);
   return out;
 }
 
 describe('mission 1 on screen', () => {
   it('is checked against the later words, which the usual texts do carry', () => {
     // Without the mission the same list is full of them: the check below is not an empty one.
-    const usual = textsOfM1().filter(([, text]) => LATER_WORDS.test(text));
+    const usual = textsOf().filter(([, text]) => LATER_WORDS.test(text));
     expect(usual.length).toBeGreaterThan(10);
   });
 
   it('never says granary, mud brick or wharf', () => {
     showTextOf(M1);
-    const texts = textsOfM1();
+    const texts = textsOf();
     expect(texts.length).toBeGreaterThan(100);
     for (const [key, text] of texts) expect(text, key).not.toMatch(LATER_WORDS);
   });
@@ -558,15 +560,27 @@ describe('mission 1 on screen', () => {
   it('names nothing else of a later age, except to say that its own age had none', () => {
     const said = (text: string): string => text.replace(HAD_NONE, '').replace(THE_CLAY_BOAT, '');
     // The usual texts are full of such words, and the notes of the mission do deny some.
-    expect(textsOfM1().filter(([, text]) => OUT_OF_AGE.test(said(text))).length).toBeGreaterThan(15);
+    expect(textsOf().filter(([, text]) => OUT_OF_AGE.test(said(text))).length).toBeGreaterThan(15);
     showTextOf(M1);
-    const texts = textsOfM1();
+    const texts = textsOf();
     expect(texts.some(([, text]) => said(text) !== text)).toBe(true);
     for (const [key, text] of texts) expect(said(text), key).not.toMatch(OUT_OF_AGE);
     // The clay boat is spoken of in two places, and in both it is a model from Merimde.
     const spoken = new Set(texts.filter(([, text]) => THE_CLAY_BOAT.test(text)).map(([, text]) => text));
     expect(spoken.size).toBe(2);
     for (const text of spoken) expect(text).toMatch(/\bclay (model|boat)\b[^.]*\bMerimde\b/);
+  });
+
+  it.each(['m1', 'm2'])('speaks of no scribe before there was any writing: mission %s', (id) => {
+    const mission = missionOf(id);
+    expect(mission.allowed.buildings).not.toContain('scribes');
+    const ofScribes = (): string[] =>
+      textsOf(mission)
+        .filter(([, text]) => /scribe/i.test(text))
+        .map(([key]) => key);
+    expect(ofScribes()).toEqual(expect.arrayContaining(['line.adviceScribes', 'panel.knowledge.over']));
+    showTextOf(mission);
+    expect(ofScribes()).toEqual([]);
   });
 
   it('names the three things in the words of its age', () => {
