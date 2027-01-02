@@ -129,8 +129,8 @@ describe('whoever fetches water', () => {
     expect(places.landingNear(top.x, top.y, 'person', 1)).toMatchObject({ x: top.x, y: top.y });
   });
 
-  it('goes to the edge of the flood where that is nearer', () => {
-    const w = morning('m5', 16.5);
+  it.each([16, 16.5, 17.5])('goes to the edge of the flood where that is nearer: %d cubits', (cubits) => {
+    const w = morning('m5', cubits);
     const { land } = w.town;
     let deepest = 0;
     const trips = new Set<object>();

@@ -37,6 +37,7 @@ interface Hooks {
   map(): {
     screenOf(tx: number, ty: number): Point;
     showTile(tx: number, ty: number): void;
+    aim(): void;
     renderer(): { beingAt(x: number, y: number): number };
   };
 }
@@ -335,6 +336,31 @@ test('undo takes back the home just placed', async ({ page }) => {
   await expect.poll(() => homes(page)).toBe(before + 1);
   await bar.locator('[data-act="undo"]').tap();
   await expect.poll(() => homes(page)).toBe(before);
+});
+
+test('a home stands where the finger was, though the bar changes while the map is on its way there', async ({
+  page,
+}) => {
+  await startMission(page);
+  await page.locator('[data-speed="0"]').tap();
+  const before = await homes(page);
+  await page.locator('[data-point="cat.housing"]').tap();
+  await page.locator('[data-building="house"]').tap();
+  const [spot] = await findTiles(page, HOME_FITS_TWICE);
+  // What a slow phone does: the new bar is measured when the map has already set off for the tapped spot.
+  await page.evaluate(() =>
+    window.addEventListener('pointerup', () => window.__nileApp.map().aim(), { once: true }),
+  );
+  const at = await screenOf(page, spot);
+  await page.touchscreen.tap(at.x, at.y);
+  await page.locator('[data-bar="placing"] [data-act="confirm"]').tap();
+  await expect.poll(() => homes(page)).toBe(before + 1);
+  const newest = await page.evaluate(() => {
+    const all = window.__nileApp.services.session.state().buildings.filter((b) => b.type === 'house');
+    const { x, y } = all.reduce((a, b) => (b.id > a.id ? b : a));
+    return { x, y };
+  });
+  expect(newest).toEqual(spot);
 });
 
 test('a refused spot says why and cannot be confirmed', async ({ page }) => {

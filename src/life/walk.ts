@@ -225,8 +225,12 @@ function passes(me: Being, g: Ground, x: number, y: number): boolean {
   return g.land.groundAt(x, y) !== G.Closed || g.land.groundAt(me.x, me.y) === G.Closed;
 }
 
-/** Whether the next step would lead into deeper water than it wants to stand in, though it only makes room for another. */
+/**
+ * Whether the next step would lead into deeper water than it wants to stand in, though it only makes room for another.
+ * Nor does whoever has come to the brink, and turns to the water to fill a jar, roll on into it.
+ */
 function atABrink({ step, x: hereX, y: hereY }: Being, { land }: Ground, x: number, y: number): boolean {
+  if (step?.do === 'stay') return land.depthAt(hereX, hereY) <= 0 && land.depthAt(x, y) > 0;
   if (step?.do !== 'go' || step.deep === Number.POSITIVE_INFINITY) return false;
   return land.depthAt(x, y) > step.deep && land.depthAt(hereX, hereY) <= step.deep;
 }

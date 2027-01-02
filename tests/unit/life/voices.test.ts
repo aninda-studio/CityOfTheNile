@@ -175,12 +175,26 @@ describe('who calls with a movement', () => {
   it('is not heard while its body cannot be drawn, though the frogs may be', () => {
     const w = listenTo('flood', null, { day: SEPTEMBER, zoom: 0.6 });
     w.hold(20);
-    const heard = w.listen(240);
-    expect(seenOf(heard).length).toBeGreaterThan(5);
+    w.listen(20);
+    const eight = callers(w).slice(0, 8);
+    /** One after the other lifts its head, each in the middle of the picture; how many of them are heard? */
+    const heardOf = (): number => {
+      let heard = 0;
+      for (const me of eight) {
+        w.look(me.x, me.y, 1);
+        tell(w, me, 'call', 4);
+        if (w.listen(6).some((h) => h.who === me.who)) heard++;
+      }
+      return heard;
+    };
     w.life.drawable = (set) => set === 'people';
+    expect(heardOf()).toBe(0);
+    w.look(eight[0].x, eight[0].y, 0.6);
     const silent = w.listen(240);
     expect(seenOf(silent)).toEqual([]);
     expect(silent.length).toBeGreaterThan(0);
+    w.life.drawable = () => true;
+    expect(heardOf()).toBe(8);
   });
 
   it('is heard once in three times when the town runs three times as fast, so that it is no noisier', () => {

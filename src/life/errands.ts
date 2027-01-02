@@ -30,6 +30,8 @@ const JUGGLES = 7;
 const FILLED = 3.8;
 /** So near to a place, in tiles, one need not take another step. */
 const A_HAND = 0.04;
+/** Water so deep, in tiles, comes up to the ankles: 12 centimetres. */
+const OVER_THE_FEET = 0.026;
 
 /** What is done before the door, with the tool for it. Women spin and sieve, and men mend (people-animals.md, "Who did which work"). */
 type Doing = readonly [act: string, tool: string];
@@ -240,6 +242,8 @@ class Household extends Company {
         if (town.land.depthAt(me.x + cx * far, me.y + cy * far) <= 0) continue;
         const more = Math.max(0, far - BEFORE_THE_BRINK);
         const spot = { x: me.x + cx * more, y: me.y + cy * more, face, free: more <= A_HAND };
+        // Where others squat at the brink one steps past them on the wet sand, but not into the river.
+        if (town.land.depthAt(spot.x, spot.y) > OVER_THE_FEET) continue;
         if (spot.free || !town.taken(spot.x, spot.y, 0.1, me)) return { ...spot, free: true };
         nearest ??= spot;
       }

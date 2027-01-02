@@ -193,10 +193,21 @@ export function MapCanvas(props: MapCanvasProps) {
       return { x: (part.left + part.right) / 2, y: (part.top + part.bottom) / 2 };
     }
 
-    /** Points the ghost at the tile in the middle of the clear part of the map. */
+    /**
+     * Points the ghost at the tile in the middle of the clear part of the map. While the map glides to a tapped spot
+     * this is the tile that will be there when it has arrived: a bar may change its height on the way.
+     */
     function aim(): void {
+      const cam = renderer.camera;
+      const { x, y } = cam;
+      if (glide) {
+        cam.x = glide.toX;
+        cam.y = glide.toY;
+      }
       const at = focus();
       const centre = renderer.tileAt(at.x, at.y);
+      cam.x = x;
+      cam.y = y;
       placement.aim(centre.x, centre.y);
     }
 
@@ -219,6 +230,7 @@ export function MapCanvas(props: MapCanvasProps) {
     function bring(tx: number, ty: number, sx: number, sy: number): void {
       const cam = renderer.camera;
       const from = { x: cam.x, y: cam.y };
+      glide = null;
       const at = renderer.screenOf(tx, ty);
       // panBy takes the distance the ground should move on the screen, as a finger would drag it.
       renderer.panBy(sx - at.x, sy - at.y);
