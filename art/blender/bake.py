@@ -364,7 +364,8 @@ def bake(names, share=None, samples=int(os.environ.get('NILE_SAMPLES', '96'))):
                     fronts.append((state, shot['front'].crop(box), [box[0] + round(x0 * small(m)), box[1] + round(y0 * small(m)), box[2] - box[0], box[3] - box[1]]))
             cut, place = _trim(body, x0, y0, m['ppt'])
             if cut is not None:
-                digest, size = save(cut, file + ('' if state == 'idle' else '-' + state))
+                # A building site stands for some weeks of the calendar only, and is packed more tightly.
+                digest, size = save(cut, file + ('' if state == 'idle' else '-' + state), 70 if state.startswith('site') else 76)
                 marks, weight = marks + digest, weight + size
                 rec['b'][state] = place
             if state == 'work':

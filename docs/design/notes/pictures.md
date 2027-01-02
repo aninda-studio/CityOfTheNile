@@ -50,7 +50,8 @@ designer's decisions and the contracts between the parts of the work.
    what it can show. The game must stay offline and ask for no permission. This changes section 9 of the
    technical design. (28 December 2026: the scripts were to stay under 1.5 MB, which was the whole game before PixiJS,
    the life of the town and the lists of 1,800 pictures. They now weigh 2.3 MB, 0.7 MB as they come over the line, and may
-   weigh 2.5. `npm run build` weighs every build and refuses one that is too heavy.)
+   weigh 2.5. `npm run build` weighs every build and refuses one that is too heavy.) The picture of a building site is
+   seen for some weeks of the calendar only and is packed more tightly than the others (70 instead of 76 in `bake.py`).
 8. **Still honest.** What the pictures show follows the research notes; guesses are owned up to in the
    notes as before.
 9. **Scale.** A person 1.65 m tall is 0.36 tile, so a tile is about 4.6 m, and homes and workshops keep that
